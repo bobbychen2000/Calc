@@ -136,7 +136,7 @@ def spa_well(L, W):
     return L - SPA + DAM + b['nw'], W - SPA + DAM + b['sw'], L - b['se'], W - b['ne']
 
 
-def _face(g, mat, pts, toward):
+def _face(g, mat, pts, toward, **kw):
     """Planar polygon whose normal points toward `toward`."""
     pts = np.asarray(pts, float)
     q = np.roll(pts, -1, 0)
@@ -145,7 +145,7 @@ def _face(g, mat, pts, toward):
                   ((pts[:, 0] - q[:, 0]) * (pts[:, 1] + q[:, 1])).sum()])
     if n @ np.asarray(toward, float) < 0:
         pts = pts[::-1]
-    g.poly(mat, pts)
+    g.poly(mat, pts, **kw)
 
 
 def _top(g, mat, x0, y0, x1, y1, z):
@@ -181,10 +181,48 @@ def _block(g, mat, x0, y0, x1, y1, z_top, z_bot, faces='xXyY'):
             _face(g, mat, [(x0, y, zb(x0)), (x1, y, zb(x1)), (x1, y, z_top), (x0, y, z_top)], nrm)
 
 
+def _on(P, Q, axis, v):
+    """The point of the line P-Q whose coordinate `axis` is v."""
+    return P + (Q - P) * ((v - P[axis]) / (Q[axis] - P[axis]))
+
+
+def coping_courses(L, W, outer):
+    """The coping as four courses of stones in the local plan: [(axis the course runs along, [stone polygon, ...])].
+
+    The NW lid band runs through the west corner and stops LID_END short of the NE wall line; the NE course's corner
+    stone closes the north corner; both long courses run through to the SE end's outer corners and the SE end's five
+    stones lie between them (frame 022700, p26).  outer = the surveyed ring's corners W N E S (local x, y)."""
+    OW, ON, OE, OS = (np.asarray(p, float) for p in outer)
+    ov, xl = OVERHANG, LID_EDGE
+    y_lid = W - LID_END
+    p_w = np.array([xl, _on(OS, OW, 0, xl)[1]])              # the lid edge's line on the SW outer edge
+    q_s = _on(OE, OS, 1, ov)                                 # the SE outer edge at the long courses' inner lines
+    q_n = _on(OE, OS, 1, W - ov)
+
+    def run(axis, lines):
+        """Stones between consecutive joint lines (inner point, outer point), each drawn back JOINT from its joints."""
+        d = np.eye(2)[axis] * (1.0 if lines[-1][0][axis] > lines[0][0][axis] else -1.0)
+        return [np.array([i0 + d * JOINT, i1 - d * JOINT, o1 - d * JOINT, o0 + d * JOINT])
+                for (i0, o0), (i1, o1) in zip(lines[:-1], lines[1:])]
+
+    lid = run(1, [(p_w, OW)] + [(np.array([xl, y]), _on(OW, ON, 1, y)) for y in LID_JOINTS + (y_lid,)])
+    x0 = NE_JOINTS[0]
+    corner = np.array([_on(OW, ON, 1, y_lid) + (0, JOINT), (xl, y_lid + JOINT), (xl, W - ov), (x0 - JOINT, W - ov),
+                       _on(ON, OE, 0, x0) - (JOINT, 0), ON])                    # the north corner stone (an L)
+    ne = [corner] + run(0, [(np.array([x, W - ov]), _on(ON, OE, 0, x)) for x in NE_JOINTS if x < q_n[0] - 0.3]
+                        + [(q_n, OE)])
+    sw = run(0, [(np.array([xl, ov]), p_w)] + [(np.array([x, ov]), _on(OS, OW, 0, x)) for x in SW_JOINTS
+                                                if x < q_s[0] - 0.3] + [(q_s, OS)])
+    ys = np.linspace(ov, W - ov, SE_STONES + 1)
+    se = run(1, [(np.array([L - ov, y]), _on(OE, OS, 1, y)) for y in ys])
+    return [(1, lid), (0, ne), (0, sw), (1, se)]
+
+
 def build():
     o, ex, ey, L, W = _frame()
     g = Geo()                                    # local coordinates
     wl = -WATER_DROP
+    xw = WALL_NW                                 # the NW wall's face (the cover's mouth lies between it and the lid)
     xs, ys = L - SPA, W - SPA                    # the spa's outer faces toward the pool
     xi, yi = xs + DAM, ys + DAM                  # its inner faces
     prof = [(f * L, d) for f, d in DEPTH]
@@ -193,7 +231,7 @@ def build():
         return wl - float(np.interp(x, [p[0] for p in prof], [p[1] for p in prof]))
 
     # ---- floor (strips along the length; the deep ones darker) and the plaster walls ------------------------------
-    xk = sorted(set([0.0, L, xs] + [p[0] for p in prof]))
+    xk = sorted(set([xw, L, xs] + [p[0] for p in prof if p[0] > xw]))
     cuts = []
     for a, b in zip(xk[:-1], xk[1:]):
         n = max(1, int(math.ceil((b - a) / 1.0)))
@@ -208,55 +246,63 @@ def build():
                 _face(g, mat, [(x0, y, fz(x0)), (x1, y, fz(x1)), (x1, y, TILE_BOT), (x0, y, TILE_BOT)], nrm)
         if x0 >= xs - 1e-9:                      # the spa's outer wall along the pool (below its mosaic band)
             _face(g, mat, [(x0, ys, fz(x0)), (x1, ys, fz(x1)), (x1, ys, TILE_BOT), (x0, ys, TILE_BOT)], (0, -1, 0))
-    _vwall(g, PLASTER_DEEP, (0, 0), (0, W), fz(0), TILE_BOT, (1, 0, 0))             # NW end
+    _vwall(g, PLASTER_DEEP, (xw, 0), (xw, W), fz(xw), TILE_BOT, (1, 0, 0))          # NW end
     _vwall(g, PLASTER, (L, 0), (L, ys), fz(L), TILE_BOT, (-1, 0, 0))                # SE end
     _vwall(g, PLASTER, (xs, ys), (xs, W), fz(xs), TILE_BOT, (-1, 0, 0))             # spa wall toward the NW
 
     # ---- waterline tile, shadow gap, coping -----------------------------------------------------------------------
     zt = -(COPING_T + GAP)
-    for a, b, nrm in (((0, 0), (L, 0), (0, 1, 0)), ((L, 0), (L, ys), (-1, 0, 0)), ((0, W), (xs, W), (0, -1, 0)),
-                      ((0, 0), (0, W), (1, 0, 0))):
+    for a, b, nrm in (((LID_EDGE, 0), (L, 0), (0, 1, 0)), ((L, 0), (L, ys), (-1, 0, 0)),
+                      ((LID_EDGE, W), (xs, W), (0, -1, 0))):
         _vwall(g, 'pool_tile', a, b, TILE_BOT, zt, nrm)
         _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
-    # coping: inner edge = the water rectangle moved OVERHANG into the pool, outer edge = the surveyed ring
+    # coping: four courses of stones between the surveyed outer ring and the inner edge (the water rectangle moved
+    # OVERHANG into the pool on three sides; the lid stones' edge at the cover end)
     cop = plan.aerial_ring(plan.site('site.pool_coping')['poly'], 0.0)
     outer = np.stack([(cop - o) @ ex, (cop - o) @ ey], 1)                 # local; order W N E S like the water
-    inner = np.array([(OVERHANG, OVERHANG), (OVERHANG, W - OVERHANG), (L - OVERHANG, W - OVERHANG),
+    inner = np.array([(LID_EDGE, OVERHANG), (LID_EDGE, W - OVERHANG), (L - OVERHANG, W - OVERHANG),
                       (L - OVERHANG, OVERHANG)])
     g.poly('coping_joint', [(p[0], p[1], -JOINT) for p in outer[::-1]],
            holes=[[(p[0], p[1], -JOINT) for p in inner[::-1]]])
-    for i in range(4):
-        j = (i + 1) % 4
-        a, b, A, B = inner[i], inner[j], outer[i], outer[j]
-        n = max(1, int(round(np.linalg.norm(B - A) / STONE)))
-        for k in range(n):
-            t0, t1 = k / n, (k + 1) / n
-            q = np.array([a + (b - a) * t0, a + (b - a) * t1, B + (A - B) * (1 - t1), A + (B - A) * t0])
-            c = q.mean(0)
-            d = q - c
-            q = c + d * (1 - JOINT / np.maximum(np.linalg.norm(d, axis=1), 1e-6))[:, None]
-            _face(g, 'coping', [(p[0], p[1], 0.0) for p in q], (0, 0, 1))
-        nrm = np.array([L / 2, W / 2]) - (a + b) / 2                      # inner face, looking into the pool
+    period, u0, free = COPING_PATCH
+    k = 0
+    for axis, stones in coping_courses(L, W, outer):
+        d = np.eye(2)[axis]
+        for q in stones:
+            sa = q @ d
+            if k % 2 == 0 or sa.max() - sa.min() > free:      # u from the start of the patch's joint-free run ...
+                uu, org = d, d * (sa.min() - u0)
+            else:                                             # ... or mirrored, ending just before its joint
+                uu, org = -d, d * (sa.min() + u0 - 0.045 + period)
+            org = org + np.eye(2)[1 - axis] * (q @ np.eye(2)[1 - axis]).min() + 0.37 * k * np.eye(2)[1 - axis]
+            _face(g, 'coping', [(p[0], p[1], 0.0) for p in q], (0, 0, 1), uv_u=(uu[0], uu[1], 0.0),
+                  uv_o=(org[0], org[1], 0.0))
+            k += 1
+    for i in range(4):                                                    # the inner faces, looking into the pool
+        a, b = inner[i], inner[(i + 1) % 4]
+        nrm = np.array([L / 2, W / 2]) - (a + b) / 2
         _vwall(g, 'coping', a, b, -COPING_T, 0.0, (nrm[0], nrm[1], 0))
     # the underside of the overhang (seen from low across the water)
-    g.poly('pool_gap', [(p[0], p[1], -COPING_T) for p in [(0, 0), (0, W), (L, W), (L, 0)]],
-           holes=[[(p[0], p[1], -COPING_T) for p in inner]])
+    for x0, y0, x1, y1 in ((LID_EDGE, 0.0, L, OVERHANG), (LID_EDGE, W - OVERHANG, L, W), (L - OVERHANG, 0.0, L, W)):
+        _face(g, 'pool_gap', [(x0, y0, -COPING_T), (x1, y0, -COPING_T), (x1, y1, -COPING_T), (x0, y1, -COPING_T)],
+              (0, 0, -1))
 
-    # ---- automatic cover: lid strip along the NW end, just under the coping, its fascia down into the water -------
-    z_lid = -0.035
-    _top(g, LID, OVERHANG, OVERHANG, COVER_W, W - OVERHANG, z_lid)
-    _top(g, 'pool_gap', OVERHANG + 0.13, OVERHANG, OVERHANG + 0.14, W - OVERHANG, z_lid + 0.001)    # the lid's joint
-    _vwall(g, LID, (COVER_W, OVERHANG), (COVER_W, W - OVERHANG), z_lid - 0.03, z_lid, (1, 0, 0))
-    _vwall(g, 'pool_gap', (COVER_W, 0), (COVER_W, W), wl - 0.10, z_lid - 0.03, (1, 0, 0))
+    # ---- automatic cover: the vault's mouth between the lid stones and the NW wall, the parked leading-edge bar ----
+    _top(g, 'pool_gap', LID_EDGE, 0.0, xw, W, SLOT_Z)                                 # the wall's top, in the dark
+    _vwall(g, 'pool_gap', (LID_EDGE, 0), (LID_EDGE, W), SLOT_Z, -COPING_T, (1, 0, 0))
+    _vwall(g, 'pool_tile', (xw, 0), (xw, W), TILE_BOT, SLOT_Z, (1, 0, 0))
+    cb = COVER_BAR
+    g.cylinder(BAR, (cb['x'], cb['y0'], cb['z']), (cb['x'], W - cb['y1'], cb['z']), cb['r'], n=14)
+    # the lid's joint runs on across the SW coping (a dark line in p23 and p26)
+    _top(g, 'pool_gap', LID_EDGE - 0.006, outer[0][1] + 0.01, LID_EDGE + 0.006, OVERHANG, 0.003)
 
     # ---- steps and ledges ------------------------------------------------------------------------------------------
     for along, out, dep in reversed(STEPS_S):                             # south corner, nested from the corner
         _block(g, PLASTER, L - along, 0.0, L, out, wl - dep, fz, faces='xY')
-    s = STEPS_W
-    for k in range(s['n']):                                               # west corner, along the SW wall
-        x0 = s['x0'] + k * s['run']
-        _block(g, PLASTER, x0, 0.0, x0 + s['run'], s['out'], wl - (k + 1) * s['rise'], fz(0),
-               faces='xXY' if k == 0 else 'XY')
+    x0 = xw
+    for x1, dep in STEPS_W:                                               # west corner: bench + two treads along the SW wall
+        _block(g, PLASTER, x0, 0.0, x1, STEPS_W_OUT, wl - dep, fz(0), faces='XY')
+        x0 = x1
     e = LEDGE_N
     _block(g, PLASTER, e['x0'], W - e['out'], e['x1'], W, wl - e['depth'], fz(0), faces='xXy')
 
@@ -288,7 +334,7 @@ def build():
     st = SPA_STEP                                                         # entry step block in the east corner
     _block(g, PLASTER, L - st[0], W - st[0], L, W, sw - st[1], zb, faces='xy')
     cx, cy, hx, hy = (wx0 + wx1) / 2, (wy0 + wy1) / 2, SPA_FIT[0] / 2, SPA_FIT[1] / 2
-    for dx, dy in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)):                   # four round floor fittings (aerial, 022100)
+    for dx, dy in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)):                   # four round floor fittings (aerial, 022700)
         _disc(g, 'pool_light', (cx + dx, cy + dy, zw + 0.004), (0, 0, 1), 0.10)
     for fx in (0.3, 0.7):                                                 # jets in the SW bench's back wall
         _disc(g, 'pool_fitting', (xi + (L - xi) * fx, yi + 0.004, sw - 0.25), (0, 1, 0), 0.035, seg=8)
@@ -307,7 +353,7 @@ def build():
 
     # ---- water -----------------------------------------------------------------------------------------------------
     water = Geo()
-    pool_rects = [(0.0, 0.0, xs, W), (xs, 0.0, L, ys)]
+    pool_rects = [(xw, 0.0, xs, W), (xs, 0.0, L, ys)]
     for r in pool_rects:
         _top(water, 'pool_water', r[0], r[1], r[2], r[3], wl)
     spa_rect = (xi, yi, L, W)
@@ -321,13 +367,14 @@ def build():
         return [round(float(v), 3) for v in (t + R @ np.array([x, y, z]))]
 
     info = dict(origin=world(0, 0), ex=[round(float(v), 4) for v in ex], ey=[round(float(v), 4) for v in ey],
-                length=round(L, 3), width=round(W, 3), water_z=wl, spa_water_z=sw, coping_z=0.0,
+                length=round(L, 3), width=round(W, 3), water_z=wl, spa_water_z=sw, coping_z=0.0, dam_z=zd,
                 depth=[[round(a, 2), d] for a, d in prof],
                 pool_water=[[world(r[0], r[1], wl), world(r[2], r[1], wl), world(r[2], r[3], wl),
                              world(r[0], r[3], wl)] for r in pool_rects],
                 spa_water=[world(spa_rect[0], spa_rect[1], sw), world(spa_rect[2], spa_rect[1], sw),
                            world(spa_rect[2], spa_rect[3], sw), world(spa_rect[0], spa_rect[3], sw)],
-                lights=[world(x, 0, -d) for x, d in LIGHTS], spa=[world(xs, ys), world(L, ys), world(L, W), world(xs, W)])
+                lights=[world(x, 0, -d) for x, d in LIGHTS], spa=[world(xs, ys), world(L, ys), world(L, W), world(xs, W)],
+                cover_bar=[world(cb['x'], cb['y0'], cb['z']), world(cb['x'], W - cb['y1'], cb['z'])])
     return [Part('pool_shell', shell, group='site', extras=info),
             Part('pool_water', wat, group='site', extras=dict(kind='water', water_z=wl))]
 
