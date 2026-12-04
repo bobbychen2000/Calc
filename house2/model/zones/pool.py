@@ -112,6 +112,9 @@ LIGHTS = ((8.15, 0.42),)     # on the SW wall: (x, depth under the coping top)
 DRAINS = ((2.3, 2.5), (2.3, 3.45))
 DECK_FITTINGS = ((12.75, 4.98, 0.055),)      # small white round lid on the SE coping beside the spa (p21 ray): x, y, r
 SKIMMERS = ((10.72, -0.62), (2.29, 6.60), (4.34, 7.07), (7.43, -1.05), (8.69, 6.50))    # deck lids (local x, y)
+# skimmer mouths in the NE wall under two of those lids (p22: dark slots 0.44 m wide from the coping to the water at x
+# 2.07-2.49 and 8.49-8.92; p23 2.16-2.60); no slot under the lid at x 4.34; the SW wall's face is not seen closely
+SKIMMER = dict(x=(2.33, 8.71), w=0.44, bot=-0.21, deep=0.16)
 # coping stones: joints along each course (frame 022700 at 39 px / m; the lid stones from p26's rays)
 STONE = 1.235
 SW_JOINTS = tuple(0.62 + STONE * k for k in range(10))           # local x, from the lid band's edge
@@ -261,10 +264,23 @@ def build():
 
     # ---- waterline tile, shadow gap, coping -----------------------------------------------------------------------
     zt = -(COPING_T + GAP)
-    for a, b, nrm in (((LID_EDGE, 0), (L, 0), (0, 1, 0)), ((L, 0), (L, ys), (-1, 0, 0)),
-                      ((LID_EDGE, W), (xs, W), (0, -1, 0))):
-        _vwall(g, TILE, a, b, TILE_BOT, zt, nrm)
+    sk = SKIMMER
+    mouths = [[(x - sk['w'] / 2, W, sk['bot']), (x + sk['w'] / 2, W, sk['bot']), (x + sk['w'] / 2, W, zt - 0.004),
+               (x - sk['w'] / 2, W, zt - 0.004)] for x in sk['x']]
+    for a, b, nrm, holes in (((LID_EDGE, 0), (L, 0), (0, 1, 0), ()), ((L, 0), (L, ys), (-1, 0, 0), ()),
+                             ((LID_EDGE, W), (xs, W), (0, -1, 0), mouths)):
+        _face(g, TILE, [(a[0], a[1], TILE_BOT), (b[0], b[1], TILE_BOT), (b[0], b[1], zt), (a[0], a[1], zt)], nrm,
+              holes=holes)
         _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
+    for m in mouths:                                 # the skimmer mouths in the NE wall: dark throats, a white weir float
+        (x0, _, z0), (x1, _, z1) = m[0], m[2]
+        y1 = W + sk['deep']
+        _vwall(g, 'pool_gap', (x0, y1), (x1, y1), z0, z1, (0, -1, 0))
+        _vwall(g, 'pool_gap', (x0, W), (x0, y1), z0, z1, (1, 0, 0))
+        _vwall(g, 'pool_gap', (x1, W), (x1, y1), z0, z1, (-1, 0, 0))
+        _face(g, 'pool_gap', [(x0, W, z1), (x1, W, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, -1))
+        _face(g, 'pool_gap', [(x0, W, z0), (x1, W, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, 1))
+        _disc(g, 'pool_fitting', ((x0 + x1) / 2, y1 - 0.004, wl + 0.035), (0, -1, 0), 0.022, seg=8)
     # coping: four courses of stones between the surveyed outer ring and the inner edge (the water rectangle moved
     # OVERHANG into the pool on three sides; the lid stones' edge at the cover end)
     cop = plan.aerial_ring(plan.site('site.pool_coping')['poly'], 0.0)

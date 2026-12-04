@@ -471,6 +471,7 @@ uniform float uPlRound;     // share of the crown's round form in the shading no
 uniform vec4 uPlFar;        // far sheets: share of open fields, of roofs, haze start (m), haze distance (m)
 uniform vec4 uPlBloom;     // flowers on the top leaves: colour, share
 uniform vec3 uPlAir;       // see-through crowns: share of real holes (trees), greying of the lit leaves (sky sheen), gap tone
+uniform float uPlLow;      // low plants (crown centre near the ground): their colour x this
 ${FOL_FLAT}vec4 vPlC = vec4( 0.0 );
 float plCR = -1.0;           // the crown's radius (m), < 0 where the mesh carries no crown
 float plIn = 1.0;            // depth in the crown: 0 at its centre, 1 at its rim
@@ -623,7 +624,7 @@ const FOL_FRAG = `
   {      // lit leaves carry the sky's sheen: lighter and greyer than their green (the hero's birch 101 110 77, p19's poplars 93 112 99)
     float plLum = dot( diffuseColor.rgb, vec3( 0.25, 0.6, 0.15 ) );
     diffuseColor.rgb = mix( diffuseColor.rgb, plLum * vec3( 0.96, 1.0, 1.02 ), uPlAir.y * mix( 1.0, 0.3, plLow ) * smoothstep( 0.25, 0.8, plLeafH ) );
-    diffuseColor.rgb *= mix( 1.0, 1.22, plLow );      // low plants in the beds: fresh growth, lighter than the trees' crowns
+    diffuseColor.rgb *= mix( 1.0, uPlLow, plLow );      // low plants in the beds: fresh growth, lighter than the trees' crowns
   }
   if ( ! gl_FrontFacing ) diffuseColor.rgb *= mix( 0.3, 0.62, plAiry );
 }
@@ -775,6 +776,7 @@ function foliage(ctx, spec) {
     uPlCl: { value: new THREE.Vector2(spec.cluster ?? (spec.kind === 'needle' ? 0.24 : 0.34), spec.clusterBump ?? 0.07) },
     uPlBloom: { value: new THREE.Vector4(...(spec.bloom || [1, 1, 1, 0])) },
     uPlAir: { value: new THREE.Vector3(spec.airy ?? 0.5, spec.grey ?? 0.15, spec.gap ?? 0.5) },
+    uPlLow: { value: spec.low ?? 1.15 },
   };
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {
@@ -814,7 +816,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-12' + (spec.far ? 'f' : '');
+  m.customProgramCacheKey = () => 'h2-foliage-13' + (spec.far ? 'f' : '');
   return m;
 }
 
@@ -883,7 +885,7 @@ const LEAVES = {
   // 101 110 77, p01 97 112 93, p19 poplars 93 112 99 against the render's 62 73 31): sunlit leaves carry the sky's
   // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
   pl_leaf: { color: [0.105, 0.150, 0.045], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
-  pl_leaf_light: { color: [0.40, 0.47, 0.215], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.4, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45 },
+  pl_leaf_light: { color: [0.40, 0.47, 0.215], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.4, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.55 },      // (low: the shrubs of this name are no birches -- a mid green)
   pl_leaf_dark: { color: [0.050, 0.072, 0.030], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.12, gap: 0.4 },
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
@@ -995,7 +997,7 @@ export function register(lib) {
     [-19.5, -19.9, -16.9, -17.3, -0.9, 0.45]];      // the slab (its top at 0.28; the terrain under it stays out), the entry's steps
   const STEPS = /(^|_)(steps|stairs?|treads?)(_|$)/i;
   lib.add('bluestone', (ctx) => {
-    const m = flag(ctx, { boxTint: { boxes: PORCH_FLOOR, k: [0.29, 0.305, 0.325] } });
+    const m = flag(ctx, { boxTint: { boxes: PORCH_FLOOR, k: [0.33, 0.305, 0.275] } });
     m.onBeforeRender = (renderer, scene, camera, geometry, object) => {
       if (!ctx.get || object.material !== m) return;
       if (STEPS.test(object.name) || (object.parent && STEPS.test(object.parent.name))) {
