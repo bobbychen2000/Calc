@@ -122,6 +122,12 @@ NE_JOINTS = tuple(0.05 + 1.24 * k for k in range(11))            # local x; the 
 LID_JOINTS = (0.87, 2.14, 3.17, 4.58)                            # local y along the NW lid band
 LID_END = 0.24                                                   # ... which ends this far short of the NE wall line
 SE_STONES = 5
+# the water sheets: the border whose UV carries the distance to the wall (the look's meniscus line), and the WHITE-MODEL
+# LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) leans away
+# from the sun and down, so the white model's opaque water shows them as darker lines; the finished look's water takes
+# its normal from the ripple field and draws them like the water round them
+WATER_EDGE, LINE_W = 0.06, 0.03
+LINE_NORMAL = (0.24, -0.90, -0.36)
 # model/swatch.py's 'coping' patch: (period along u, where its joint-free run starts, the run's length)
 COPING_PATCH = (1.41, 0.315, 1.385)
 
@@ -228,6 +234,61 @@ def coping_courses(L, W, outer):
     ys = np.linspace(ov, W - ov, SE_STONES + 1)
     se = run(1, [(np.array([L - ov, y]), _on(OE, OS, 1, y)) for y in ys])
     return [(1, lid), (0, ne), (0, sw), (1, se)]
+
+
+def _strip(pts, w):
+    """A thin polygon of width w along an open polyline of axis-parallel segments (mitred at its corners)."""
+    pts = np.asarray(pts, float)
+    d = [(b - a) / np.linalg.norm(b - a) for a, b in zip(pts[:-1], pts[1:])]
+    nl = [np.array([-v[1], v[0]]) for v in d]
+    left = [pts[0] + nl[0] * w / 2] + [p + (n0 + n1) * w / 2 for p, n0, n1 in zip(pts[1:-1], nl[:-1], nl[1:])] \
+        + [pts[-1] + nl[-1] * w / 2]
+    right = [pts[0] - nl[0] * w / 2] + [p - (n0 + n1) * w / 2 for p, n0, n1 in zip(pts[1:-1], nl[:-1], nl[1:])] \
+        + [pts[-1] - nl[-1] * w / 2]
+    return np.array(left + right[::-1])
+
+
+def _sheet(geo, mat, ring, z, lines=(), rings=(), line_n=UP):
+    """A water surface over the plan polygon `ring` (counter-clockwise, axis-parallel edges, every edge a tiled wall).
+
+    UV = (0, distance to the wall in metres) on a WATER_EDGE-wide border and (0, 1) inside: the water look draws the
+    meniscus from it.  lines (thin polygons) and rings ((x0, y0, x1, y1) rectangles drawn as LINE_W-wide frames) are
+    cut out of the sheet and laid back in with the normal line_n: the finished look's water takes its normal from
+    the ripple field, so they cannot be seen there, while the white model's plain water shades them darker -- the
+    outlines of the steps, ledges and benches under the water (WHITE-MODEL LINES in the module docstring)."""
+    ring = np.asarray(ring, float)
+    n = len(ring)
+    e = WATER_EDGE
+    q = []
+    for i in range(n):                                   # the ring moved e inward
+        d0, d1 = ring[i] - ring[i - 1], ring[(i + 1) % n] - ring[i]
+        d0, d1 = d0 / np.linalg.norm(d0), d1 / np.linalg.norm(d1)
+        q.append(ring[i] + e * (np.array([-d0[1], d0[0]]) + np.array([-d1[1], d1[0]])))
+    q = np.array(q)
+    m = geo.mesh(mat)
+
+    def add(poly, nrm, v, holes=()):
+        tmp = Geo().poly(mat, [(p[0], p[1], z) for p in poly], holes=[[(p[0], p[1], z) for p in h] for h in holes])
+        t = tmp.mesh(mat)
+        a_, b_, c_ = t.V[t.F[:, 0]], t.V[t.F[:, 1]], t.V[t.F[:, 2]]
+        F = np.where((np.cross(b_ - a_, c_ - a_)[:, 2] < 0)[:, None], t.F[:, ::-1], t.F)     # every triangle faces up
+        uv = np.c_[np.zeros(len(t.V)), np.full(len(t.V), 1.0) if v is None else v]
+        m.add(t.V, np.tile(nrm, (len(t.V), 1)), uv, F)
+
+    for i in range(n):
+        j = (i + 1) % n
+        add([ring[i], ring[j], q[j], q[i]], UP, [0.0, 0.0, e, e])
+    h = LINE_W / 2
+    frames = [(r[0] - h, r[1] - h, r[2] + h, r[3] + h) for r in rings]
+    rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    add(q, UP, None, holes=[list(l) for l in lines] + [rect(*f) for f in frames])
+    for l in lines:
+        add(l, line_n, None)
+    for (x0, y0, x1, y1), f in zip(rings, frames):
+        o_, i_ = rect(*f), rect(x0 + h, y0 + h, x1 - h, y1 - h)
+        for k in range(4):
+            add([o_[k], o_[(k + 1) % 4], i_[(k + 1) % 4], i_[k]], line_n, None)
+        add(i_, UP, None)
 
 
 def build():
@@ -381,15 +442,24 @@ def build():
         _disc(g, 'pool_fitting', (x, y, 0.005), (0, 0, 1), r, seg=10)
 
     # ---- water -----------------------------------------------------------------------------------------------------
-    water = Geo()
-    pool_rects = [(xw, 0.0, xs, W), (xs, 0.0, L, ys)]
-    for r in pool_rects:
-        _top(water, 'pool_water', r[0], r[1], r[2], r[3], wl)
-    spa_rect = (xi, yi, L, W)
-    _top(water, 'spa_water', *spa_rect, sw)
-
     R = np.array([[ex[0], ey[0], 0.0], [ex[1], ey[1], 0.0], [0.0, 0.0, 1.0]])
     t = np.array([o[0], o[1], 0.0])
+    water = Geo()
+    line_n = R.T @ np.asarray(LINE_NORMAL, float)                         # the white-model lines' normal, local
+    line_n = line_n / np.linalg.norm(line_n)
+    e0, h = WATER_EDGE + 0.01, LINE_W / 2
+    lines = [_strip([(L - al, e0), (L - al, out), (L - e0, out)], LINE_W) for al, out, dep in STEPS_S]
+    x0 = xw + e0
+    for x1, dep in STEPS_W:                                               # each tread: its outer edge and its nosing
+        lines.append(_strip([(x0, STEPS_W_OUT), (x1, STEPS_W_OUT), (x1, e0)], LINE_W))
+        x0 = x1 + h + 0.01
+    lines.append(_strip([(xw + e0, W - e['out']), (e['x1'], W - e['out']), (e['x1'], W - e0)], LINE_W))
+    pool_ring = [(xw, 0.0), (L, 0.0), (L, ys), (xs, ys), (xs, W), (xw, W)]
+    _sheet(water, 'pool_water', pool_ring, wl, lines=lines, line_n=line_n)
+    spa_rect = (xi, yi, L, W)
+    _sheet(water, 'spa_water', [(xi, yi), (L, yi), (L, W), (xi, W)], sw, rings=[(wx0, wy0, wx1, wy1)], line_n=line_n)
+    pool_rects = [(xw, 0.0, xs, W), (xs, 0.0, L, ys)]
+
     shell, wat = Geo().merge(g, R=R, t=t), Geo().merge(water, R=R, t=t)
 
     def world(x, y, z=0.0):

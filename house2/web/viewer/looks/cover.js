@@ -33,6 +33,7 @@ uniform mat4 uCovPV;            // world -> the map's clip space
 uniform vec4 uCovK;             // on, lowest height, height range, distance range
 uniform vec4 uCovB;             // bounce: floors, walls, ceilings near the open, ceilings deep under the roof
 float covBack = 0.0;            // share of the removed sky light to give back as bounce while a still refines
+float covUnder = 0.0;           // how far the point is under a roof (0 open .. 1 deep under it)
 float covAmbient( vec3 wp, vec3 wn ) {
   float up = max( wn.y, 0.0 ), down = max( - wn.y, 0.0 ), side = 1.0 - abs( wn.y );
   float kDown = uCovB.z;
@@ -54,6 +55,7 @@ float covAmbient( vec3 wp, vec3 wn ) {
   kDown = mix( uCovB.z, uCovB.w, smoothstep( 0.25, 2.6, D ) );
   float k = up * mix( 1.0, kFloor, cov ) + side * mix( 1.0, kWall, cov ) + down * kDown;
   covBack = cov * ( up * uCovB.x * ( 1.0 - fFloor ) + side * uCovB.y * ( 1.0 - fWall ) );
+  covUnder = cov * ( up * ( 1.0 - fFloor ) + side * ( 1.0 - fWall ) + down );
   return k;
 }
 `;
@@ -81,6 +83,9 @@ const MAIN = /* glsl */`
       if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) );
     #endif
     iblIrradiance = iblIrradiance * covK + uSkyOff * covW * covBack;
+    // under a roof the blue zenith is what the roof hides: the light left comes from the low sky and off the sunlit
+    // ground and walls -- near neutral, a little warm (a table top under the porch is grey in p23, not navy)
+    iblIrradiance = mix( iblIrradiance, dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.05, 1.0, 0.93 ), 0.85 * covUnder );
     radiance *= mix( 1.0, covK, 0.75 );
   #endif
 }
@@ -117,7 +122,7 @@ export class Cover {
       uCovPV: { value: new THREE.Matrix4() },
       uCovK: { value: new THREE.Vector4(0, Y_MIN, Y_RANGE, D_MAX) },
       // bounce (share of the open light that is left with no sky in sight): floors, walls, ceilings near the open, deep
-      uCovB: { value: on ? new THREE.Vector4(0.16, 0.24, 0.62, 0.36) : new THREE.Vector4(1, 1, 1, 1) },
+      uCovB: { value: on ? new THREE.Vector4(0.27, 0.27, 0.62, 0.38) : new THREE.Vector4(1, 1, 1, 1) },
     };
     this.state = on ? 0 : 2;       // 0 idle, 1 asked, 2 built / off
   }
@@ -134,7 +139,7 @@ export class Cover {
         .replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <lights_fragment_end>', MAIN + '#include <lights_fragment_end>');
     };
-    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-3'; };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-4'; };
     return m;
   }
 
