@@ -57,12 +57,13 @@ const C = {
   timber: [0.34, 0.24, 0.13],
   edging: [0.055, 0.047, 0.04],
   timberDark: [0.050, 0.036, 0.027],       // the arbor's dark stain
-  woodGrey: [0.155, 0.135, 0.115],         // weathered cedar of the play structure: silver-grey boards, darker brown-grey ones (p19, p22)
-  teakGrey: [0.20, 0.19, 0.18],           // silvered teak frames: p22 in sun ~ the flagstone's shade, f134 76 74 74 beside a flagstone of 193
+  woodGrey: [0.285, 0.27, 0.255],          // weathered cedar of the play structure: silver-grey (p19 posts 138 133 132, beams 168 165 162, p22 150 140 138; r3's brown read 99 89 71)
+  teakGrey: [0.275, 0.262, 0.25],         // silvered teak frames (p26 in sun 179 171 172, p23's table 128 120 111, p24's chair at full size: pale silver-grey boards)
   picket: [0.25, 0.215, 0.175],           // the garden's pickets: browner and newer than the play set (p28)
+  fence: [0.235, 0.215, 0.195],           // the cedar fence behind the fireplace: weathered grey-brown boards (p23), not house 1's orange
   slide: [0.030, 0.19, 0.095],
   umbrella: [0.10, 0.10, 0.105],
-  cushion: [0.175, 0.16, 0.165],          // taupe-grey canvas: p22 sunlit 120 112 115, shaded 80 76 80 (the render read 137-158 at 0.30)
+  cushion: [0.255, 0.235, 0.235],         // taupe-grey canvas: p26 sunlit 183 170 168, p22 120 112 115 (two exposures: between them)
   pillow: [0.36, 0.38, 0.41],             // the throw pillows: light blue-grey print (p22)
   rope: [0.52, 0.48, 0.38],
 };
@@ -80,9 +81,11 @@ function metal(ctx, color, roughness, metalness) {
 const timberLook = (ctx, color, roughness = 0.85, amount = 0.3) => surface(ctx, { color, roughness,
   detail: { kind: 'fibre', size: 0.17, albedo: amount, normal: 0.4 }, macro: { s1: 1.9, s2: 7.3, amount: 0.16 } });
 // weathered outdoor wood: silver-grey boards beside browner, darker ones, streaky grain (p19's play set, p23 / p24 teak)
+// r3b: the fibre tile at +-55 % drew one fine pinstripe hatch over every member, whichever way it ran (wicker); the
+// boards now differ from one another (macro, ~0.3 m) with a faint grain, and no brown cast
 const weathered = (ctx, color, roughness = 0.9) => surface(ctx, { color, roughness,
-  detail: { kind: 'fibre', size: 0.13, sizeV: 0.6, albedo: 0.55, normal: 0.5 },
-  macro: { s1: 0.38, s2: 1.45, amount: 0.32, tint: [1.18, 1.0, 0.82], tintAmount: 0.45 } });
+  detail: { kind: 'fibre', size: 0.21, sizeV: 0.9, albedo: 0.16, normal: 0.22 },
+  macro: { s1: 0.31, s2: 1.15, amount: 0.26, tint: [1.07, 1.0, 0.92], tintAmount: 0.3 } });
 
 // ------------------------------------------------------------------------------------------------ cedar shingle siding
 function cedarTex(ctx) {
@@ -459,9 +462,11 @@ uniform float uPlVar;       // crown-to-crown variation of tone and hue
 uniform float uPlRound;     // share of the crown's round form in the shading normal
 uniform vec4 uPlFar;        // far sheets: share of open fields, of roofs, haze start (m), haze distance (m)
 uniform vec4 uPlBloom;     // flowers on the top leaves: colour, share
+uniform vec3 uPlAir;       // see-through crowns: share of real holes (trees), greying of the lit leaves (sky sheen), gap tone
 ${FOL_FLAT}vec4 vPlC = vec4( 0.0 );
 float plCR = -1.0;           // the crown's radius (m), < 0 where the mesh carries no crown
 float plIn = 1.0;            // depth in the crown: 0 at its centre, 1 at its rim
+float plOne = 0.0;           // 1: the crown is one piece (a lobe, a single lump): its whole surface is its outside
 vec3 plCh = vec3( 0.5 );     // three random numbers per crown
 float plClump = 0.5;
 float plLeafH = 0.5;
@@ -492,8 +497,10 @@ float plClusters( vec3 q, out float id ) {
 const FOL_FRAG = `
 {
   if ( vPlCu.y >= 1024.0 && vPlCu.x > 0.0 ) {
+    float plR10 = floor( vPlCu.y / 1024.0 );
+    plOne = step( 2048.0, plR10 );
     vPlC = vec4( floor( vPlCu.x / 4096.0 ) * 0.2 - 400.0, mod( vPlCu.y, 1024.0 ) * 0.1 - 10.0, mod( vPlCu.x, 4096.0 ) * 0.2 - 400.0,
-      1000.0 + floor( vPlCu.y / 1024.0 ) * 0.1 );
+      1000.0 + ( plR10 - 2048.0 * plOne ) * 0.1 );
   }
   plCR = vPlC.w - 1000.0;
   if ( plCR > 0.0 ) {
@@ -513,7 +520,8 @@ const FOL_FRAG = `
   #else
   vec4 plC = plTri( uPlNoise, vPlP * uPlS.x, plW );
   vec4 plC2 = plTri( uPlNoise, vPlP.yzx * ( uPlS.x * 2.9 ) + 0.37, plW.yzx );
-  vec4 plL = plTri( uPlLeaf, vPlP * uPlS.y, plW );
+  vec3 plW4 = plW * plW * plW; plW4 /= ( plW4.x + plW4.y + plW4.z );      // the leaves: one projection, not a blur of three
+  vec4 plL = plTri( uPlLeaf, vPlP * uPlS.y, plW4 );
   {      // leaf clusters (the photos' crowns at 5-40 m: rounded clusters of leaves, lit on top, dark gaps between them)
     float plSz = uPlCl.x * ( plCR > 0.0 ? clamp( plCR / 3.0, 0.5, 1.25 ) : 1.0 );
     vec3 plQ = vPlP / plSz;
@@ -530,15 +538,22 @@ const FOL_FRAG = `
   float plNdv = abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
   float plEdge = 1.0 - plNdv;
   float plCov = plLeafH * ( 0.4 + 1.0 * plClump );
-  // a gap in the near leaves shows the crown's dark inside (the far side's back faces), not the wall or sky behind it:
-  // the back faces are cut at the outline only -- r2's white specks through the middle of the entry shrubs
-  if ( plCov < ( gl_FrontFacing ? uPlK.x : 0.0 ) + uPlK.y * plEdge * plEdge * ( gl_FrontFacing ? 1.0 : 0.6 ) ) discard;
+  // The outline is ragged: leaves cut out where the surface turns from the eye (only there -- r3 ate into every face
+  // seen at a slant, and the hedges showed the wall behind them through grey holes).  Inside the outline a gap between
+  // the outer leaves is PAINTED dark, the crown's inside -- except in the crowns of trees (centre well above the
+  // ground), where the gaps are real: sky and the far side's leaves show through a birch, never through a hedge.
+  float plRim = smoothstep( 0.62, 1.0, plEdge );
+  float plTree = plCR > 0.0 ? smoothstep( 1.2, 2.2, vPlC.y ) : 0.0;
+  float plAiry = uPlAir.x * plTree;
+  if ( plCov < uPlK.y * plRim * ( gl_FrontFacing ? 1.0 : 0.6 ) + uPlK.x * plAiry ) discard;      // (the far side's leaves are cut the same way: sky shows through)
+  float plGap = gl_FrontFacing ? ( 1.0 - plAiry ) * ( 1.0 - smoothstep( uPlK.x * 0.75, uPlK.x * 0.75 + 0.14, plCov ) ) : 0.0;
   // (r3: the hollows a little less deep -- at 10 - 30 m the photos' crowns are mostly lit sprays with small dark gaps;
   // r2's range read as dark camouflage blotches in the play / entry views)
   float plShade = mix( uPlK.z, 1.0, smoothstep( 0.05, 0.8, plLeafH ) ) * mix( 0.5, 1.12, plClump );
   vec3 plHue = mix( vec3( 1.0 + uPlK.w, 1.0, 1.0 - uPlK.w ), vec3( 1.0 - uPlK.w, 1.0, 1.0 + 0.6 * uPlK.w ), plL.b );
   diffuseColor.rgb *= plShade * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plC.b ) * ( 0.82 + 0.36 * plCid );
-  diffuseColor.rgb = mix( diffuseColor.rgb, uPlBloom.rgb * ( 0.7 + 0.3 * plClump ) * ( 0.85 + 0.3 * plL.g ), step( 1.0 - uPlBloom.a, plL.b ) * smoothstep( 0.3, 0.55, plLeafH ) );
+  // (flowering TREES are mostly blossom; the low plants of the same name -- lavender, azalea -- a third of that)
+  diffuseColor.rgb = mix( diffuseColor.rgb, uPlBloom.rgb * ( 0.7 + 0.3 * plClump ) * ( 0.85 + 0.3 * plL.g ), step( 1.0 - uPlBloom.a * mix( 0.35, 1.0, plTree ), plL.b ) * smoothstep( 0.3, 0.55, plLeafH ) );
   {      // one crown is not the next: tone and hue per crown (olive / yellow-green / blue-green), a slow drift besides
     vec4 plV = texture2D( uPlNoise, vPlP.xz * 0.083 + 0.19 ), plV2 = texture2D( uPlNoise, vPlP.zx * 0.031 + 0.63 );
     float plT = clamp( ( plV.r + plV2.g - 1.0 ) * 2.2, -1.0, 1.0 ), plU = clamp( ( plV.b + plV2.r - 1.0 ) * 2.2, -1.0, 1.0 );
@@ -547,7 +562,7 @@ const FOL_FRAG = `
     diffuseColor.rgb *= mix( vec3( 1.0 ), plU > 0.0 ? vec3( 1.16, 1.03, 0.78 ) : vec3( 0.80, 0.95, 1.10 ), uPlVar * abs( plU ) );
     // inside the crown the leaves shade each other: what a gap in the outer leaves shows is dark; the crown's
     // underside sees little sky
-    diffuseColor.rgb *= mix( 0.48, 1.0, smoothstep( 0.30, 0.92, plIn ) );
+    diffuseColor.rgb *= mix( mix( 0.48, 1.0, smoothstep( 0.30, 0.92, plIn ) ), 1.0, plOne );
     if ( plCR > 0.0 ) diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( -0.75, 0.45, ( vPlP.y - vPlC.y ) / plCR ) );
   }
   #ifdef PL_FAR
@@ -570,7 +585,12 @@ const FOL_FRAG = `
     diffuseColor.rgb = mix( diffuseColor.rgb, plH2 > 0.62 ? vec3( 0.36, 0.17, 0.09 ) : vec3( 0.42, 0.42, 0.40 ), plRoof );
   }
   #endif
-  if ( ! gl_FrontFacing ) diffuseColor.rgb *= 0.3;
+  diffuseColor.rgb *= mix( 1.0, uPlAir.z, plGap );
+  {      // lit leaves carry the sky's sheen: lighter and greyer than their green (the hero's birch 101 110 77, p19's poplars 93 112 99)
+    float plLum = dot( diffuseColor.rgb, vec3( 0.25, 0.6, 0.15 ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, plLum * vec3( 0.96, 1.0, 1.02 ), uPlAir.y * smoothstep( 0.25, 0.8, plLeafH ) );
+  }
+  if ( ! gl_FrontFacing ) diffuseColor.rgb *= mix( 0.3, 0.62, plAiry );
 }
 `;
 const FOL_BUMP = `
@@ -689,8 +709,8 @@ function prepFoliage(geo) {
     if (l > 0) nrm.setXYZ(i, NS[3 * w] / l, NS[3 * w + 1] / l, NS[3 * w + 2] / l);
     const t = T.get(cf(comp[w]));
     const ix = Math.round((t.c[0] + 400) * 5), iz = Math.round((t.c[2] + 400) * 5), iy = Math.round((t.c[1] + 10) * 10), ir = Math.round(t.r * 10);
-    const ok = !t.big && ix >= 1 && ix < 4096 && iz >= 0 && iz < 4096 && iy >= 0 && iy < 1024 && ir >= 1 && ir < 4096;
-    uva.setXY(i, ok ? ix * 4096 + iz : 0, ok ? ir * 1024 + iy : 0);
+    const ok = !t.big && ix >= 1 && ix < 4096 && iz >= 0 && iz < 4096 && iy >= 0 && iy < 1024 && ir >= 1 && ir < 2048;
+    uva.setXY(i, ok ? ix * 4096 + iz : 0, ok ? (ir + (t.list.length === 1 ? 2048 : 0)) * 1024 + iy : 0);
   }
   nrm.needsUpdate = true;
   uva.needsUpdate = true;
@@ -719,6 +739,7 @@ function foliage(ctx, spec) {
     uPlFar: { value: new THREE.Vector4(...(spec.land || [0, 0, 150, 1400])) },
     uPlCl: { value: new THREE.Vector2(spec.cluster ?? (spec.kind === 'needle' ? 0.24 : 0.34), spec.clusterBump ?? 0.07) },
     uPlBloom: { value: new THREE.Vector4(...(spec.bloom || [1, 1, 1, 0])) },
+    uPlAir: { value: new THREE.Vector3(spec.airy ?? 0.5, spec.grey ?? 0.15, spec.gap ?? 0.3) },
   };
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {
@@ -750,7 +771,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-7' + (spec.far ? 'f' : '');
+  m.customProgramCacheKey = () => 'h2-foliage-9' + (spec.far ? 'f' : '');
   return m;
 }
 
@@ -815,19 +836,24 @@ function bark(ctx, spec) {
 // (p22's Japanese maple 68 79 24 against 48 64 20, the hero's birch 102 112 73 against 64 76 46): the broadleaf
 // albedos raised ~1.4 x and turned toward yellow; the evergreen belts (pl_leaf_dark, conifers) stay dark olive
 const LEAVES = {
-  pl_leaf: { color: [0.098, 0.150, 0.034], vary: 1.2 },
-  pl_leaf_light: { color: [0.165, 0.225, 0.046], through: [0.85, 1.0, 0.2, 0.6], vary: 1.1 },
-  pl_leaf_dark: { color: [0.054, 0.078, 0.030], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.3, vary: 1.2 },
-  pl_leaf_yellow: { color: [0.23, 0.26, 0.045], through: [0.9, 1.0, 0.15, 0.6] },
-  pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.3, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7 },
-  pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.33, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6] },
-  pl_leaf_conifer: { color: [0.026, 0.048, 0.027], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2] },
-  pl_blossom: { color: [0.085, 0.13, 0.036], leaf: 0.3, clump: 1.6, bump: [0.35, 0.03], hue: 0.08, vary: 0.4, bloom: [0.80, 0.78, 0.73, 0.42] },
-  yard_vine: { color: [0.07, 0.12, 0.03], leaf: 0.36, clump: 2.4, bump: [0.2, 0.03], bloom: [0.78, 0.45, 0.52, 0.30] },      // climbing roses over the arbor (p20)
-  pl_far_canopy: { color: [0.075, 0.088, 0.048], clump: 23, leaf: 9, bump: [2.0, 0.4], up: 0, cut: [-1, 0], depth: 0.6, twoSided: false, far: true, land: [0.55, 0.26, 120, 1150] },
-  pl_far_hill: { color: [0.10, 0.11, 0.08], clump: 310, leaf: 131, bump: [10.0, 1.5], up: 0, cut: [-1, 0], depth: 0.85, twoSided: false, far: true, land: [0.4, 0.10, 120, 1000] },
-  foliage_dark: { color: [0.036, 0.058, 0.024], depth: 0.25 },
-  ground_far: { color: [0.12, 0.13, 0.085], clump: 70, leaf: 31, bump: [1.0, 0.2], up: 0, cut: [-1, 0], depth: 0.8, twoSided: false, far: true, land: [0.45, 0, 120, 1150] },
+  // r3b, through the photo cameras: the birches and poplars read lighter and GREYER than a leaf's green (hero birch
+  // 101 110 77, p01 97 112 93, p19 poplars 93 112 99 against the render's 62 73 31): sunlit leaves carry the sky's
+  // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
+  pl_leaf: { color: [0.105, 0.150, 0.045], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
+  pl_leaf_light: { color: [0.215, 0.265, 0.095], through: [0.85, 1.0, 0.3, 0.6], vary: 1.0, airy: 1.0, grey: 0.4, leaf: 0.7, cut: [0.34, 1.3], depth: 0.4 },
+  pl_leaf_dark: { color: [0.050, 0.072, 0.030], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.12, gap: 0.22 },
+  pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
+  pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
+  pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },
+  pl_leaf_conifer: { color: [0.026, 0.048, 0.027], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
+  // the dogwood by the porch, the flowering trees (hero, p01 in spring): white blossom on nearly bare twigs -- four
+  // fifths of the 'leaves' are flowers, the rest young leaves, the crown see-through
+  pl_blossom: { color: [0.13, 0.15, 0.07], leaf: 0.5, clump: 1.6, bump: [0.35, 0.03], hue: 0.08, vary: 0.3, bloom: [0.86, 0.85, 0.80, 0.8], airy: 1.0, grey: 0.2, cut: [0.42, 1.3], depth: 0.5 },
+  yard_vine: { color: [0.07, 0.12, 0.03], leaf: 0.36, clump: 2.4, bump: [0.2, 0.03], bloom: [0.78, 0.45, 0.52, 0.30], airy: 0.3 },      // climbing roses over the arbor (p20)
+  pl_far_canopy: { color: [0.075, 0.088, 0.048], clump: 23, leaf: 9, bump: [2.0, 0.4], up: 0, cut: [-1, 0], depth: 0.6, twoSided: false, far: true, land: [0.55, 0.26, 120, 1150], airy: 0, grey: 0 },
+  pl_far_hill: { color: [0.10, 0.11, 0.08], clump: 310, leaf: 131, bump: [10.0, 1.5], up: 0, cut: [-1, 0], depth: 0.85, twoSided: false, far: true, land: [0.4, 0.10, 120, 1000], airy: 0, grey: 0 },
+  foliage_dark: { color: [0.036, 0.058, 0.024], depth: 0.25, airy: 0 },
+  ground_far: { color: [0.12, 0.13, 0.085], clump: 70, leaf: 31, bump: [1.0, 0.2], up: 0, cut: [-1, 0], depth: 0.8, twoSided: false, far: true, land: [0.45, 0, 120, 1150], airy: 0, grey: 0 },
 };
 
 // ------------------------------------------------------------------------------------------------ registry
@@ -1011,6 +1037,8 @@ export function register(lib) {
   lib.add('yard_tire', (ctx) => paint(ctx, [0.02, 0.02, 0.021], 0.85));
   lib.add('yard_rope', (ctx) => timberLook(ctx, C.rope, 0.95, 0.45));
   lib.add('yard_pot_grey', (ctx) => paint(ctx, [0.20, 0.20, 0.21], 0.75));
+  lib.add('pl_planter', (ctx) => paint(ctx, [0.27, 0.27, 0.255], 0.8));      // the square grey planter (p23)
+  lib.add('fence_wood', (ctx) => weathered(ctx, C.fence, 0.92));
 
   // ---- planting
   for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliage(ctx, spec));

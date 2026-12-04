@@ -349,6 +349,18 @@ SEAT = [(1361, 1239), (1974, 1386), (1974, 1611), (1361, 1367)]
 # its cap line and its foot meet on the horizon far to the right: the quad follows them)
 BLOCK24 = [(0, 748), (245, 748), (245, 875), (0, 875)]
 BLOCK23 = [(262, 845.4), (462, 833.2), (462, 977.9), (262, 997.1)]
+# the cedar shingles (TL, TR, BR, BL pixels of upright wall rectangles: A, D, the porch wall and p21's laid out
+# through the fitted cameras on the model's walls and then frozen here, so a moved wall does not move the patch;
+# B, C picked in the photo, where that recessed wall's courses run level; the sizes are those at which a course
+# comes out 0.140 m, the looks' drawn exposure): the hero's upper storey left of the big window (A), either side
+# of the downspout under the eave's shade (B, C), the diagonal entry wing under its gable (D), the taupe wall under
+# the porch roof; p21's sunlit rear wall right of the balcony
+SIDING_A = [(125.4, 259.0), (203.8, 279.5), (194.3, 639.3), (114.6, 626.4)]
+SIDING_B = [(698, 470), (758, 470), (758, 722), (698, 722)]
+SIDING_C = [(772, 470), (862, 470), (862, 722), (772, 722)]
+SIDING_D = [(875.1, 448.9), (982.1, 450.2), (982.3, 631.5), (874.6, 630.7)]
+SIDING_PORCH = [(87.9, 873.4), (215.6, 885.6), (206.5, 1244.2), (76.8, 1244.7)]
+SIDING_REAR = [(1507.4, 729.8), (1619.3, 728.6), (1621.2, 851.5), (1509.1, 852.7)]
 
 PHOTOS = dict(p18='photos/p18_150f57.jpg', p22='photos/p22_50e8b3.jpg', p26='photos/p26_cacb52.jpg', p19='photos/p19_1e145e.jpg',
               p23='photos/p23_e4717a.jpg', p20='photos/p20_f249da.jpg', p27='photos/p27_8c90d5.jpg', p29='photos/p29_ddf5dc.jpg', p28='photos/p28_7ae0dd.jpg', p21='photos/p21_160d78.jpg',
@@ -406,24 +418,26 @@ SWATCHES = [
          pieces=[dict(photo='p29', px=(1240, 1160), off=(-1.25, -0.875), size=(3.0, 4.0))]),
     # cedar shingle siding.  r3b: cut from the hero at full size (150 px/m: every shingle, the dark butt lines and
     # the gaps; the r3 patch from p21's rear wall was a blur of sd 5 -- "painted vinyl" beyond the looks' fade): four
-    # strips of the upper storey between its windows, corners and the downspout, each 0.45 - 0.65 m wide, brought
-    # onto one 0.140 m course grid (the looks lane's drawn shingle has the same exposure) and quilted in blocks of
-    # four courses.  Tone: the hero's shaded upper wall 96 109 125 = the r3 render; p21's sunlit rear wall 84 92 103
-    # against 83 97 115 -- the sky's blue is in the light, not the stain: blue down 11 %, red up 5 %.
-    # The taupe names (the walls under the front porch roof) wear the same patch: the looks lane tints them
+    # strips of the upper storey between its windows, corners and the downspout, each 0.5 - 0.7 m wide, brought onto
+    # one 0.140 m course grid (the looks lane's drawn shingle has the same exposure) and quilted in blocks of four
+    # courses, so every course line runs through.  The hero's wall stands in open shade and is even; p21's sunlit
+    # rear wall shows what the shade hides -- every shingle its own grey (sd 14 at the render's resolution against
+    # the r3 render's 2): its tones, averaged over each shingle face of the quilt (macro cells), go under the hero's
+    # lines.  Tone: the hero's shaded upper wall 96 109 125 = the r3 render; p21's sunlit rear wall 84 92 103 against
+    # 83 97 115 -- the sky's blue is in the light, not the stain: blue down 9 %, red up 5 % (hero 0.97 1.03 1.07,
+    # p21 1.06 1.02 0.96 after).  The taupe names (the walls under the front porch roof) wear the same patch: the
+    # looks lane tints them
     dict(name='siding', mats=['siding_shingle'] + ([] if TAUPE_PATCH else TAUPE_NAMES), ppm=150, course=0.14,
-         delight=0.5, contrast=1.1, clip=(0.5, 1.4), albedo=(0.189, 0.215, 0.256), expect='siding_shingle',
+         delight=0.5, contrast=1.1, clip=(0.5, 1.4), albedo=(0.189, 0.215, 0.256),
          quilt=dict(size=(2.3, 2.1), block=0.36, overlap=0.1, courses=(4, 1), seed=4),
-         macro=dict(piece=dict(photo='p21', px=(1580, 760), off=(-0.29, -0.545), size=(2.0, 2.2)), sigma=0.035, gain=2.4, delight=1.0, sat=0.3,
+         macro=dict(piece=dict(photo='p21', quad=SIDING_REAR, size=(2.16, 2.38)), sigma=0.035, gain=2.4, delight=1.0, sat=0.3,
                     level_rows=True, cells=0.93),
-         pieces=[dict(photo='hero', px=(160, 450), off=(0.0, 0.0), size=(0.44, 1.9)),
-                 dict(photo='hero', px=(760, 560), off=(-0.25, -0.075), size=(0.54, 1.75)),
-                 dict(photo='hero', px=(760, 560), off=(0.50, 0.0), size=(0.66, 1.7)),
-                 dict(photo='hero', px=(925, 540), off=(0.02, 0.0), size=(0.60, 1.04))]),
+         pieces=[dict(photo='hero', quad=SIDING_A, size=(0.49, 2.11)), dict(photo='hero', quad=SIDING_B, size=(0.40, 1.68)),
+                 dict(photo='hero', quad=SIDING_C, size=(0.60, 1.68)), dict(photo='hero', quad=SIDING_D, size=(0.65, 1.13))]),
     dict(name='sidingtaupe', mats=TAUPE_NAMES if TAUPE_PATCH else [], ppm=150, course=0.14,
-         delight=0.5, contrast=1.0, clip=(0.4, 1.4), albedo=(0.115, 0.095, 0.062), expect='siding_shingle',
+         delight=0.5, contrast=1.0, clip=(0.4, 1.4), albedo=(0.115, 0.095, 0.062),
          quilt=dict(size=(1.8, 2.1), block=0.36, overlap=0.1, courses=(4, 1), seed=6),
-         pieces=[dict(photo='hero', px=(190, 1050), off=(-0.23, -0.065), size=(0.7, 1.83))]),
+         pieces=[dict(photo='hero', quad=SIDING_PORCH, size=(0.80, 2.10))]),
     # driveway pavers: the sunlit field in front of the garage (aerial), clear of the bare trees' shadows
     dict(name='pavers', mats=['paver_drive'], ppm=64, delight=0.8, contrast=1.2, clip=(0.7, 1.35), albedo=(0.43, 0.36, 0.295),
          expect='paver_drive',
@@ -439,10 +453,12 @@ SWATCHES = [
     # render's khaki 117 119 29; p18's vivid yellow-green (128 130 31: low sun through the blades, seen at a grazing
     # angle) wants less blue than those -- the viewer adds the sky's sheen there whatever the albedo (render blue 56
     # at 0.028, 75 at 0.064): 0.048 between them
-    dict(name='turf', mats=['turf_synthetic'], ppm=32, delight=1.5, contrast=0.9, clip=(0.8, 1.25), albedo=(0.165, 0.19, 0.048),
+    dict(name='turf', mats=['turf_synthetic'], ppm=32, delight=1.5, contrast=0.9, clip=(0.8, 1.25), albedo=(0.165, 0.198, 0.048),
          expect='turf_synthetic', pieces=[dict(photo='p29', px=(1975, 1485), off=(0.0, 0.0), size=(11.0, 6.2))]),
-    # bark mulch: sunlit beds read (140-157, 98-108, 75-81) in the hero / p27: orange-brown, not chocolate
-    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.2, albedo=(0.25, 0.117, 0.064),
+    # bark mulch: sunlit beds read (140-157, 98-108, 75-81) in the hero / p27: orange-brown, not chocolate.  r3b: under
+    # the el-50 sun the aerial's sunlit beds 147 98 69 against 126 81 52 (red right, green and blue low: too red a
+    # brown), p24's / p26's shaded beds neutral dark brown
+    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.2, albedo=(0.25, 0.13, 0.082),
          expect='mulch', pieces=[dict(photo='p29', px=(1400, 1480), off=(1.47, -1.69), size=(1.8, 2.0))]),
     # wood chips: the grain from the play yard in p19 at 160-330 px/m (two sunlit fields between the swing frame's
     # legs and chains), quilted (chips have no grain direction); r3b: under it the aerial's own mottle of a clear
@@ -478,7 +494,7 @@ SWATCHES = [
     # field -- moss and grass patches, leaf drifts, what is left of the bare trees a soft shade.  Greyer and darker
     # than the aerial's winter tone (p18's bank 125 106 101 against the r3 render's 155 140 112)
     dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.1,
-         albedo=(0.225, 0.18, 0.155), expect='orchard_soil', clip=(0.6, 1.5),
+         albedo=(0.225, 0.18, 0.14), expect='orchard_soil', clip=(0.6, 1.5),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=17),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0)), sigma=0.3, gain=0.9, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),
@@ -492,9 +508,11 @@ SWATCHES = [
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),
                  dict(photo='p29', px=(2215, 1175), off=(0.0, 0.0), size=(1.8, 1.0))]),
     # the retaining walls' grey split-face block: two different walls side by side -- the one behind the fire terrace
-    # in p24 (open shade, ~170 px/m) and the one west of the lawn in p23 (overcast, ~205 px/m); r3b: the r3 tile
-    # was p24's piece and its own mirror image (a kaleidoscope, a weed tuft every 1.27 m: painted over now).  The
-    # blocks' own tones kept (charcoal to tan-grey).  Warm grey in the sun (p22: 122 110 96), neutral in the shade.
+    # in p24 (open shade, ~170 px/m) and the one west of the lawn in p23 (overcast, ~205 px/m).  r3b: the r3 tile was
+    # p24's piece and its own mirror image (a kaleidoscope: it correlated 0.97 with its mirror, a weed tuft every
+    # 1.27 m -- covered now with the next block's face).  The blocks' own tones kept (charcoal to tan-grey), the
+    # black damp stains bent in (clip).  Warm grey in the sun (p22: 122 110 96), neutral in the shade; 15 % darker
+    # than r3: every photo has the walls darker than the render (p24's open shade the least: 0.87).
     # The walls the ground lane names 'fieldstone' are grey block unless the build also has 'wall_block' -- then
     # 'fieldstone' is the stacked stone (p22: the low terrace wall, the stair cheeks) and wears the stone patch below
     dict(name='wallblock', mats=['fieldstone', 'wall_block'], unless=dict(fieldstone='wall_block'), ppm=128,
@@ -502,11 +520,12 @@ SWATCHES = [
          pieces=[dict(photo='p24', quad=BLOCK24, size=(1.43, 0.74), heal=[(0.78, 0.99, 0.08, 0.26, -0.5, 0.0)], crop=(0.0, 1.43, 0.04, 0.70)),
                  dict(photo='p23', quad=BLOCK23, size=(0.985, 0.73), crop=(0.06, 0.84, 0.0, 0.66))]),
     # caps: the seat wall's bluestone cap top in p24 (open shade: a smooth grey stone, faint mottle).  yard_stone_cap
-    # (the fireplace's hearth / mantel / crown, the seat walls): a darker blue-grey than the terrace.  wall_cap /
-    # block_cap (the block walls' capstones, the stair treads): the block's own grey (p24: no light band along the
-    # walls; p22's stair treads dark grey)
+    # (the fireplace's hearth / mantel / crown, the seat walls): a darker blue-grey than the terrace (p24 102 109 104
+    # against the render's 112 116 119 at 0.235; p21 level).  wall_cap / block_cap (the block walls' capstones, the
+    # block stairs' treads): the block's own grey (p24: no light band along the walls; p22's stair treads dark grey).
+    # The thermal treads (stone_tread, bluestone_thermal, porch_stone) keep the looks' drawn dark slabs: no patch
     dict(name='cap', mats=['yard_stone_cap'], ppm=128, blur=0.7, delight=0.25, contrast=0.55, sat=0.6, clip=(0.75, 1.3),
-         albedo=(0.235, 0.24, 0.24),
+         albedo=(0.25, 0.26, 0.265),
          pieces=[dict(photo='p24', quad=CAP_TOP, size=(0.52, 0.42))]),
     dict(name='wallcap', mats=['wall_cap', 'block_cap'], ppm=128, blur=0.7, delight=0.25, contrast=0.55, sat=0.6, clip=(0.75, 1.3),
          albedo=(0.18, 0.175, 0.165),
@@ -522,9 +541,10 @@ SWATCHES = [
                [dict(photo='p24', quad=SEAT, size=(3.0, 0.46), crop=(1.6, 2.85, 0.0, 0.46), flip=True),
                 dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 1.25, 0.0, 0.82), flip=True)]]),
     # the piers, the chimneys and the house's stone base: the same quarry mix (hero / p01: warm brown-grey in the
-    # porch's shade, muted), a shade darker and less colourful than the fireplace
+    # porch's shade, muted), a shade darker and less colourful than the fireplace; r3b: more neutral (the hero's
+    # shaded piers 56 54 53 / 73 70 66 against the render's tan 95 85 74; p01's sunlit ones are tan)
     dict(name='veneer', mats=['stone_veneer'], ppm=160, delight=0.5, contrast=0.8, sat=0.8, clip=(0.45, 1.5),
-         albedo=(0.20, 0.162, 0.122), overlap=0.1,
+         albedo=(0.185, 0.158, 0.128), overlap=0.1,
          cols=[[dict(photo='p24', quad=SEAT, size=(3.0, 0.46), crop=(1.6, 2.85, 0.0, 0.46)),
                 dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 1.25, 0.0, 0.82), flip=True)],
                [dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 0.74, 0.82, 2.10), flip=True)],
@@ -651,9 +671,9 @@ def make(cams, parts=None, debug=None, prefix='swatch_', only=None):
             Pc = int(round(S['course'] * ppm))
             for ps in C:
                 for i, a in enumerate(ps):
-                    ps[i], pm, cc = course_align(a, Pc)      # (a wall the model has a little nearer or farther
-                    if abs(pm / Pc - 1) > 0.2:               # than it stands comes out 10 - 15 % small or large)
-                        print('swatch %s: a course of %.1f px against %d' % (S['name'], pm, Pc))
+                    ps[i], pm, cc = course_align(a, Pc)
+                    if cc < 0.3 or abs(pm / Pc - 1) > 0.12:      # no courses found, or the piece's size is off
+                        print('swatch %s: a course of %.1f px against %d (corr %.2f)' % (S['name'], pm, Pc, cc))
                     if debug:
                         print('   %s piece: course %.1f px (corr %.2f) -> %d' % (S['name'], pm, cc, Pc))
         ov = max(8, int(0.1 * ppm))
