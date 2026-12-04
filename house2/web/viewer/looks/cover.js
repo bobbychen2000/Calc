@@ -13,9 +13,14 @@
 //     wall     (2 th + sin 2 th) / pi          the band 0 .. th of a uniform sky on an upright face
 //     floor    sin^2 th (all round at the edge of the roof, half the horizon deep inside)
 //     ceiling  no sky: the light off the ground, less of it the deeper under the roof
-// plus what the neighbouring surfaces bounce (BOUNCE).  That factor multiplies the image-based light, diffuse and
-// (mostly) specular.  While a still refines (uSkyOff > 0) the sky samples do the shadowing: the factor then only acts on
-// the unshadowed remainder, and the bounce the removed sky light would have brought is given back.
+// plus what the neighbouring surfaces bounce (uCovB).  That factor multiplies the image-based light, diffuse and
+// (mostly) specular.  Under a roof that light is also turned neutral (the blue zenith is what the roof hides), and an
+// up-facing face there takes an upright face's light (it is lit from the sides).  Everywhere, an upright face turned
+// toward the sun's side of the sky gets a little more ambient light than one turned away (form in the shade).
+// While a still refines (uSkyOff > 0) the sky samples do the shadowing: the factor then only acts on the unshadowed
+// remainder, the bounce the removed sky light would have brought is given back, and the remainder is kept from going
+// below the unsampled share per channel (the stage subtracts one mean sky colour: shaded paving turned navy).
+// ?cover=0 turns all of it off (A / B).
 //
 // Wiring (../materials.js): cover.hook(material) patches a MeshStandardMaterial's shader, cover.request(renderer,
 // scene) -- from any material's onBeforeRender -- builds the map after the first frame and asks for another frame.
