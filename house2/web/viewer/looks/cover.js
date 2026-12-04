@@ -191,7 +191,10 @@ export class Cover {
     box.getSize(sz);
     const half = Math.min(64, Math.max(sz.x, sz.z) / 2 + 1.5);
     const max = renderer.capabilities.maxTextureSize || 2048;
-    const S = Math.min(max, this.ctx.quality === 'low' ? 1024 : 2048), cell = 2 * half / S;
+    // 2048 cells a side (~4 cm) on a desktop, 1024 on the low tier and on touch devices (a quarter of the memory)
+    let small = this.ctx.quality === 'low';
+    try { small = small || matchMedia('(pointer: coarse)').matches; } catch (e) { /* no page */ }
+    const S = Math.min(max, small ? 1024 : 2048), cell = 2 * half / S;
     // one camera for both passes: looking straight up from under the lot (right = +X, up = +Z)
     const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0, 40);
     cam.position.set(c.x, -12, c.z);
