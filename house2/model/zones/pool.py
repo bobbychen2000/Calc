@@ -68,6 +68,9 @@ from model.kit import Geo, Part, UP
 
 # the deep end needs no material of its own: the viewer's water look (looks/water.js) absorbs light with the real depth
 PLASTER, PLASTER_DEEP, MOSAIC, BAR = 'pool_plaster', 'pool_plaster', 'spa_mosaic', 'pool_cover_bar'
+# the waterline band is the dam's own 2 in mosaic (p22: 5-6 cm joints on the NE and SE walls, light where the sun is on
+# it, as on the dam; frame 022700: the end beam's mottled top) -- not a separate 6 in tile
+TILE = MOSAIC
 MATERIALS = {
     PLASTER: dict(color=(0.42, 0.62, 0.66), roughness=0.9),            # grey-turquoise plaster, treads, benches
     MOSAIC: dict(color=(0.45, 0.43, 0.44), roughness=0.25, metallic=0.2),   # iridescent glass mosaic of the spa dam
@@ -260,7 +263,7 @@ def build():
     zt = -(COPING_T + GAP)
     for a, b, nrm in (((LID_EDGE, 0), (L, 0), (0, 1, 0)), ((L, 0), (L, ys), (-1, 0, 0)),
                       ((LID_EDGE, W), (xs, W), (0, -1, 0))):
-        _vwall(g, 'pool_tile', a, b, TILE_BOT, zt, nrm)
+        _vwall(g, TILE, a, b, TILE_BOT, zt, nrm)
         _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
     # coping: four courses of stones between the surveyed outer ring and the inner edge (the water rectangle moved
     # OVERHANG into the pool on three sides; the lid stones' edge at the cover end)
@@ -298,8 +301,8 @@ def build():
     _top(g, 'pool_gap', LID_EDGE, 0.0, b0, W, TROUGH_Z)                               # the trough: floor and walls
     _vwall(g, 'pool_gap', (LID_EDGE, 0), (LID_EDGE, W), TROUGH_Z, -COPING_T, (1, 0, 0))
     _vwall(g, 'pool_gap', (b0, 0), (b0, W), TROUGH_Z, bz, (-1, 0, 0))
-    _top(g, 'pool_tile', b0, 0.0, b1, W, bz)                                          # the beam's tiled top and face
-    _vwall(g, 'pool_tile', (b1, 0), (b1, W), TILE_BOT, bz, (1, 0, 0))
+    _top(g, TILE, b0, 0.0, b1, W, bz)                                          # the beam's tiled top and face
+    _vwall(g, TILE, (b1, 0), (b1, W), TILE_BOT, bz, (1, 0, 0))
     cr = COVER_ROLL
     g.cylinder(BAR, (cr['x'], cr['y0'], cr['z'][0]), (cr['x'], W - cr['y1'], cr['z'][1]), cr['r'], n=20)
     # the lid's joint runs on across the SW coping (a dark line in p23 and p26)
@@ -322,14 +325,15 @@ def build():
     _top(g, MOSAIC, xs, yi, xi, W, zd)
     _vwall(g, MOSAIC, (xs, ys), (L, ys), TILE_BOT, zd, (0, -1, 0))        # outer faces, mosaic to under the water
     _vwall(g, MOSAIC, (xs, ys), (xs, W), TILE_BOT, zd, (-1, 0, 0))
-    _vwall(g, 'pool_gap', (L - OVERHANG, ys), (L - OVERHANG, yi), zd, -COPING_T, (-1, 0, 0))   # under the coping at
-    _vwall(g, 'pool_gap', (xs, W - OVERHANG), (xi, W - OVERHANG), zd, -COPING_T, (0, -1, 0))   # the dam's two ends
+    for a, b, nrm in (((L, ys), (L, yi), (-1, 0, 0)), ((xs, W), (xi, W), (0, -1, 0))):     # the pool walls' tile over
+        _vwall(g, TILE, a, b, zd, zt, nrm)                                               # the dam's two ends (p22)
+        _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
     sw = -SPA_DROP
     zb, zw = sw - SPA_BENCH_D, sw - SPA_WELL_D
     for a, b, nrm, dam in (((xi, yi), (L, yi), (0, 1, 0), True), ((xi, yi), (xi, W), (1, 0, 0), True),
                            ((xi, W), (L, W), (0, -1, 0), False), ((L, yi), (L, W), (-1, 0, 0), False)):
         top = zd if dam else zt
-        _vwall(g, MOSAIC if dam else 'pool_tile', a, b, TILE_BOT, top, nrm)
+        _vwall(g, MOSAIC if dam else TILE, a, b, TILE_BOT, top, nrm)
         if not dam:
             _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
         _vwall(g, PLASTER, a, b, zb, TILE_BOT, nrm)
