@@ -62,9 +62,25 @@ const MAIN = /* glsl */`
   vec3 covWp = cameraPosition + ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz;
   vec3 covWn = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
   float covK = covAmbient( covWp, covWn );
+  #if NUM_DIR_LIGHTS > 0
+  {      // the sky is brighter round the sun than opposite it, and the sunlit ground bounces from that side: an upright
+         // face turned toward the sun's side takes a little more of the ambient light than one turned away (the two
+         // faces of a column in the shade differ, as in the photos; without it white trim in shade is one flat tone)
+    vec3 covSun = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;
+    covK *= 1.0 + 0.14 * ( 1.0 - abs( covWn.y ) ) * dot( normalize( covWn.xz + 1e-5 ), normalize( covSun.xz + 1e-5 ) );
+  }
+  #endif
   irradiance *= covK;
   #if defined( USE_ENVMAP ) && defined( STANDARD )
-    iblIrradiance = iblIrradiance * covK + uSkyOff * ( 0.5 + 0.5 * covWn.y ) * covBack;
+    float covW = 0.5 + 0.5 * covWn.y;
+    #ifdef ENVMAP_TYPE_CUBE_UV
+      // While a still refines, the stage takes the sampled share of the sky's light out of the image-based light as
+      // one mean colour: on an up-facing surface that can be more than the light there is (the zenith is darker and
+      // bluer than the mean), per channel -- red went to zero and shaded paving turned navy, covered floors black.
+      // Never less than what the unsampled share (30 %) leaves, in the light's own colour.
+      if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) );
+    #endif
+    iblIrradiance = iblIrradiance * covK + uSkyOff * covW * covBack;
     radiance *= mix( 1.0, covK, 0.75 );
   #endif
 }
@@ -118,7 +134,7 @@ export class Cover {
         .replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <lights_fragment_end>', MAIN + '#include <lights_fragment_end>');
     };
-    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-1'; };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-3'; };
     return m;
   }
 

@@ -467,7 +467,7 @@ SWATCHES = [
          albedo=(0.66, 0.46, 0.262), expect='wood_chips',
          quilt=dict(size=(4.0, 4.0), block=0.7, overlap=0.18, aug=True, seed=3),
          macro=dict(pieces=[dict(photo='p29', px=(2130, 700), off=(0.0, 0.0), size=(1.6, 5.4), turn=1),
-                             dict(photo='p29', px=(2132, 842), off=(0.0, 0.0), size=(3.7, 2.2))], sigma=0.12, gain=1.5, delight=2.5, sat=0.6,
+                             dict(photo='p29', px=(2132, 842), off=(0.0, 0.0), size=(3.7, 2.2))], sigma=0.12, gain=1.8, delight=2.5, sat=0.6,
                     clip=(0.04, 0.995)),
          cols=[[dict(photo='p19', plane=dict(z=1.88, u=(14.95, 16.25), v=(-5.6, -2.35)))],
                [dict(photo='p19', plane=dict(z=1.88, u=(13.05, 13.7), v=(-6.5, -1.9)))]]),

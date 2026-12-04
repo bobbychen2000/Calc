@@ -2,7 +2,7 @@
 material by NAME with its own library (web/viewer/materials.js LIBRARY).  Names used by the builders must exist
 in both tables; build.py reports any that do not."""
 MATERIALS = {
-    'siding_lap': dict(color=(0.87, 0.86, 0.83), roughness=0.72),
+    'siding_lap': dict(color=(0.29, 0.285, 0.27), roughness=0.8),            # grey-taupe lap boards (the rear bay, frame 134)
     'siding_shingle': dict(color=(0.18, 0.21, 0.26), roughness=0.85),        # grey cedar shingle (the siding swatch's mean, p21 / hero)
     'siding_bb': dict(color=(0.87, 0.86, 0.83), roughness=0.75),
     'trim_white': dict(color=(0.90, 0.89, 0.86), roughness=0.6),
@@ -27,7 +27,7 @@ MATERIALS = {
     'pool_tile': dict(color=(0.028, 0.115, 0.275), roughness=0.3),
     'pool_water': dict(color=(0.041, 0.47, 0.67), roughness=0.05, alpha=0.86),
     'pergola_metal': dict(color=(0.044, 0.047, 0.051), roughness=0.5, metallic=0.5),
-    'fence_wood': dict(color=(0.32, 0.10, 0.034), roughness=0.85),
+    'fence_wood': dict(color=(0.235, 0.215, 0.195), roughness=0.9),         # weathered grey-brown cedar boards (p23)
     'lawn': dict(color=(0.078, 0.195, 0.025), roughness=1.0),
     'mulch': dict(color=(0.10, 0.042, 0.019), roughness=1.0),
     'soil': dict(color=(0.068, 0.045, 0.030), roughness=1.0),
@@ -43,8 +43,8 @@ MATERIALS = {
     'foliage_red': dict(color=(0.37, 0.023, 0.012), roughness=0.9),
     'bark': dict(color=(0.11, 0.087, 0.061), roughness=1.0),
     'furniture_dark': dict(color=(0.034, 0.037, 0.042), roughness=0.7),
-    'furniture_wood': dict(color=(0.25, 0.10, 0.037), roughness=0.7),
-    'cushion': dict(color=(0.175, 0.16, 0.165), roughness=0.95),           # taupe-grey canvas (p22)
+    'furniture_wood': dict(color=(0.195, 0.187, 0.18), roughness=0.85),    # silvered teak (p22 / p24 / frame 134)
+    'cushion': dict(color=(0.19, 0.177, 0.178), roughness=0.95),           # taupe-grey canvas (p22 / p26)
     'neighbor_wall': dict(color=(0.46, 0.49, 0.51), roughness=0.9),
     'neighbor_roof': dict(color=(0.107, 0.109, 0.117), roughness=0.95),
     'interior_glow': dict(color=(1.0, 0.76, 0.43), roughness=1.0, emissive=(1.0, 0.58, 0.25)),

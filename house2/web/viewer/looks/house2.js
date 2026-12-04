@@ -7,24 +7,32 @@
 //
 // PATTERN MODULES (metres, the kit's UVs):
 //   siding_shingle   cedar shingles, 0.140 exposure (butts at v = k * 0.140), shingles 0.085 - 0.235 wide; tile 1.6 x 1.12
-//   bluestone        full-range flagstone, random ashlar on a 0.305 grid (pieces up to 1.22 x 0.915), 12 mm joints; tile 3.66
-//   fieldstone       the retaining walls: grey split-face block in 0.10 / 0.05 courses (p18, p23, p24); tile 2.4 x 1.2
-//   stone_veneer     piers, chimney, house base: grey-brown / tan ashlar, pieces 0.10 - 0.35 x 0.05 - 0.20 (hero, p01); tile 1.6
-//   yard_fieldstone  the fireplace's ashlar veneer, pieces 0.10 - 0.40; tile 1.6
+//   bluestone, walk_flagstone   full-range flagstone, random ashlar on a 0.305 grid (pieces up to 0.915), 12 mm joints;
+//                    tile 3.66, laid in PLAN at 45.8 deg (square to the pool), never in the mesh's UVs
+//   stone_veneer     piers, chimney, house base: quartzite blocks 0.25 - 0.80 long in courses of 0.15 - 0.30; tile 2.4
+//   yard_fieldstone  the fireplace's ashlar veneer of the same stone, courses 0.10 - 0.30, stones 0.15 - 0.50; tile 2.4
+//   fieldstone       the low stacked-stone garden walls: the same stone in courses of 0.05 - 0.15; tile 2.4
+//   wall_block       the retaining walls: grey split-face block in 0.10 / 0.05 courses (p18, p23, p24); tile 2.4 x 1.2
+//   stone_tread, bluestone_thermal   thermal bluestone slabs 0.61 wide; siding_lap boards of 0.152
 //   solar            156 mm cells; spa_mosaic 25 mm glass tiles; vent_louvre blades every 45 mm
 // PHOTO SWATCHES (../materials.js applySwatch): the patches are ~1 cm a pixel -- right from the drone, a blur at eye
 // level.  Looks that draw their own pieces pass `swatchFade: [from, to]` (metres from the eye): the drawn stones /
 // shingles / chips up close, the photo patch beyond -- and the drawn look takes the patch's MEAN colour
 // (textures.js surface() swatchMatch), so the hand-over is never a step in tone whatever albedo model/swatch.py sets;
 // the colours below then only set the look's own variation and its tone where no patch exists (white-model builds,
-// ?swatch=0).  `worldUV` lays flagstone in plan (square to the pool) whatever the terrain mesh's UVs are, and keeps
-// the mesh's facets out of its shading.  Each stone has its own patch now (fieldstone = the grey block of p18,
-// yard_fieldstone / stone_veneer = the fireplace's stone).
-// PLANTING: the zone's crowns are flat-shaded lumpy blobs without usable UVs.  `foliage` shades them in WORLD space
-// (three-plane projection): a field of clumps bends the normal and opens dark hollows, a tile of leaves gives the
-// grain, and the faces that turn away from the eye are eaten into by the leaf pattern (the blob is drawn two-sided,
-// so a hole shows the dark inside of the crown) -- a ragged, leafy outline instead of a polygon's.  Bark is projected
-// the same way from the sides.
+// ?swatch=0).  Each stone has its own patch (wall_block = the grey block of p18, yard_fieldstone / fieldstone /
+// stone_veneer = the fireplace's stone).
+// PLACES (textures.js surface() boxTint: boxes in plan, model metres): finishes the zones have not named yet are told
+// apart by WHERE they are -- the taupe shingle of the walls under the front porch (TAUPE_BOXES), the thermal bluestone
+// of the front porch's slab and the entry's steps (PORCH_FLOOR).  Both step aside once the names exist.
+// SHADE UNDER THE ROOFS is not in any colour here: ./cover.js darkens the image-based light under porches and eaves
+// for every lit material (one plan map of the ceilings, built from the scene after the first frame).
+// PLANTING: the zone's crowns are lumps without usable UVs.  `foliage` shades them in WORLD space (three-plane
+// projection): a field of clumps bends the normal and opens dark hollows, a tile of leaves gives the grain.  The
+// outline is ragged (leaves cut out where the surface turns from the eye).  Inside it a gap between the leaves is
+// PAINTED dark on hedges and low plants (nothing behind shows through) and a real hole in the crowns of trees (the
+// far side's leaves and the sky show: a birch is see-through).  Low plants (crown centre near the ground) are
+// lighter, finer and keep less blossom than the trees of the same material.  Bark is projected from the sides.
 import * as THREE from 'three';
 import {
   prng, srgb8, smooth, timed, addNoise, fbm, coursed, rasterRects, packNR, texture, canvasTexture, tileCanvas, shared,
@@ -57,13 +65,13 @@ const C = {
   timber: [0.34, 0.24, 0.13],
   edging: [0.055, 0.047, 0.04],
   timberDark: [0.050, 0.036, 0.027],       // the arbor's dark stain
-  woodGrey: [0.215, 0.197, 0.187],         // weathered cedar of the play structure: silver-grey (p19 posts 138 133 132, beams 168 165 162, p22 150 140 138; r3's brown read 99 89 71)
-  teakGrey: [0.235, 0.225, 0.215],        // silvered teak frames (p26 in sun 179 171 172, p23's table 128 120 111, p24's chair at full size: pale silver-grey boards)
+  woodGrey: [0.215, 0.197, 0.187],         // weathered cedar of the play structure: silver-grey (p19 posts 138 133 132, beams 168 165 162, p22 roof 150 140 139; r3's brown read 99 89 71)
+  teakGrey: [0.195, 0.187, 0.18],         // silvered teak frames: between the photos' exposures (p26 in sun 179 171 172, p23's table 128 120 111, frame 134 / p22 ~70)
   picket: [0.25, 0.215, 0.175],           // the garden's pickets: browner and newer than the play set (p28)
   fence: [0.235, 0.215, 0.195],           // the cedar fence behind the fireplace: weathered grey-brown boards (p23), not house 1's orange
   slide: [0.030, 0.19, 0.095],
   umbrella: [0.10, 0.10, 0.105],
-  cushion: [0.215, 0.20, 0.20],           // taupe-grey canvas: p26 sunlit 183 170 168, p22 120 112 115 (two exposures: between them)
+  cushion: [0.19, 0.177, 0.178],          // taupe-grey canvas: p26 sunlit 183 170 168, p22 120 112 115, frame 134 ~75 (three exposures: between them)
   pillow: [0.36, 0.38, 0.41],             // the throw pillows: light blue-grey print (p22)
   rope: [0.52, 0.48, 0.38],
 };
@@ -243,10 +251,10 @@ const STONE = { joint: 0.009, jointColor: [0.035, 0.03, 0.026], jointDepth: 0.01
 // cleft face in low relief, sanded joints darker than the stone.  (r3's palette of plain pastel fills -- peach, lilac,
 // pale blue -- read as vinyl tiles.)  The patch sets the mean (sunlit 199 193 186).
 const FLAG = {
-  seed: 12366, tile: 3.66, units: 12, layout: (rnd) => ashlar(12, rnd, 3, 3, 0.45), joint: 0.016, jointColor: [0.20, 0.185, 0.165], jointDepth: 0.005,
+  seed: 12366, tile: 3.66, units: 12, layout: (rnd) => ashlar(12, rnd, 3, 3, 0.45), joint: 0.012, jointColor: [0.25, 0.235, 0.21], jointDepth: 0.005,
   bevel: 0.012, bevelDepth: 0.0012, round: 2.5, chip: 0.6, cleft: 0.0022, cleft2: 0.0016, lip: 0.0018, cloud: 0.14, grain: 0.10, speck: 0.05, rough: 0.84, toneVar: 0.16, vein: 0.4, edgeAO: 0.14,
-  mottle: { stains: [[[0.56, 0.44, 0.30], 0.30], [[0.47, 0.30, 0.17], 0.14], [[0.40, 0.43, 0.46], 0.26], [[0.60, 0.585, 0.56], 0.18], [[0.30, 0.29, 0.28], 0.12]], amount: 0.6, s1: 1.6, s2: 4, band: 0, lines: 0.06 },
-  palette: [[[0.52, 0.515, 0.50], 0.30], [[0.43, 0.46, 0.49], 0.22], [[0.47, 0.46, 0.45], 0.14], [[0.56, 0.49, 0.39], 0.16], [[0.50, 0.39, 0.27], 0.07], [[0.58, 0.565, 0.53], 0.08], [[0.36, 0.37, 0.39], 0.03]],
+  mottle: { stains: [[[0.54, 0.455, 0.335], 0.28], [[0.45, 0.33, 0.215], 0.12], [[0.40, 0.43, 0.46], 0.28], [[0.60, 0.585, 0.56], 0.20], [[0.30, 0.29, 0.28], 0.12]], amount: 0.6, s1: 1.6, s2: 4, band: 0, lines: 0.06 },
+  palette: [[[0.52, 0.515, 0.50], 0.30], [[0.43, 0.46, 0.49], 0.23], [[0.47, 0.46, 0.45], 0.15], [[0.54, 0.485, 0.405], 0.15], [[0.48, 0.395, 0.295], 0.06], [[0.58, 0.565, 0.53], 0.08], [[0.36, 0.37, 0.39], 0.03]],
 };
 // the fireplace and its seat wall: ashlar veneer of that quartzite in courses of 10 - 30 cm, stones 15 - 50 cm long,
 // a third of the taller courses laid as two thinner stones (p24)
@@ -875,7 +883,7 @@ const LEAVES = {
   // 101 110 77, p01 97 112 93, p19 poplars 93 112 99 against the render's 62 73 31): sunlit leaves carry the sky's
   // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
   pl_leaf: { color: [0.105, 0.150, 0.045], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
-  pl_leaf_light: { color: [0.30, 0.36, 0.14], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.4, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45 },
+  pl_leaf_light: { color: [0.40, 0.47, 0.215], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.4, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45 },
   pl_leaf_dark: { color: [0.050, 0.072, 0.030], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.12, gap: 0.4 },
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
@@ -918,7 +926,7 @@ export function register(lib) {
   ];
   // k x the grey patch's mean (0.176, 0.217, 0.276) = albedo (0.22, 0.18, 0.14): hero under the porch 65-67 56-60 41-46
   // (render 68 60 46 with the cover map's shade)
-  const TAUPE_K = [1.24, 0.84, 0.50];
+  const TAUPE_K = [1.24, 0.82, 0.45];
   const shingle = (ctx, mode) => surface(ctx, { ...cedarTex(ctx), color: C.shingleSiding, roughness: 0.9, swatchFade: [14, 40],
     ...(mode === 'all' ? { heightTint: { y0: 1e4, y1: 1e4 + 1, k: TAUPE_K } } : mode === 'boxes' ? { boxTint: { boxes: TAUPE_BOXES, k: TAUPE_K } } : {}),
     detail: { kind: 'fibre', size: 0.21, albedo: 0.1, normal: 0.15 }, macro: { s1: 4.3, s2: 15, amount: 0.05, tint: [1.06, 1.0, 0.93], tintAmount: 0.25 } });
@@ -999,7 +1007,8 @@ export function register(lib) {
   });
   // the front walks (ground zone): the same stone, in plan as well -- along the walk's own UVs the slabs fanned out
   // into wedges round every bend
-  for (const n of ['bluestone_walk', 'flagstone_walk', 'walk_flagstone']) lib.add(n, (ctx) => flag(ctx));
+  // (a shade under the terrace's tone: hero 197 185 174, p01 166 156 144 in the sun, where the terrace's patch rendered 235 / 201)
+  for (const n of ['bluestone_walk', 'flagstone_walk', 'walk_flagstone']) lib.add(n, (ctx) => flag(ctx, { heightTint: { y0: 1e4, y1: 1e4 + 1, k: [0.78, 0.78, 0.80] } }));
   const thermal = (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2thermal', THERMAL), color: [1, 1, 1], roughness: 1.0,
     detail: { kind: 'grit', size: 0.25, albedo: 0.14, normal: 0.25, rough: 0.04 }, macro: { s1: 3.3, s2: 11, amount: 0.05 } });
   for (const n of ['bluestone_thermal', 'stone_tread', 'porch_stone']) lib.add(n, thermal);
@@ -1062,6 +1071,8 @@ export function register(lib) {
     detail: { kind: 'blades', size: 0.45, albedo: 0.3, normal: 0.35 }, macro: { s1: 8.3, s2: 37, amount: 0.18, tint: [1.2, 1.06, 0.8], tintAmount: 0.4 } }));
   lib.add('pool_cover_lid', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.06, grain: 0.05, speck: 0.03, warm: 0.02, relief: 0.0004 }),
     color: [0.55, 0.56, 0.55], roughness: 0.82, detail: { kind: 'grit', size: 0.24, albedo: 0.14, normal: 0.2 } }));
+
+  lib.add('pool_cover_bar', (ctx) => paint(ctx, [0.70, 0.71, 0.72], 0.45));      // the cover's white leading-edge tube (p23, p26)
 
   // ---- yard
   lib.add('yard_timber_dark', (ctx) => timberLook(ctx, C.timberDark, 0.7, 0.25));

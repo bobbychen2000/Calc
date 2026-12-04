@@ -317,13 +317,13 @@ const MAIN_FRAGMENT = /* glsl */`
         vec3 gW = glzWorld(vGlzW, gR, gSunD, gSunC, gSky, gRA, 0.001, 0.0);      // the sky, the ground below the horizon
         float gLw = max(dot(gW, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
         float gBlue = smoothstep(0.05, 0.35, (gW.b - gW.r) / gLw) * smoothstep(-0.02, 0.08, gTn);
-        vec3 gSkyP = gLw * vec3(0.50, 1.03, 1.9) * mix(0.82, 1.0, smoothstep(0.1, 0.7, gTn)) * 0.33;
+        vec3 gSkyP = gLw * vec3(0.50, 1.03, 1.9) * mix(0.82, 1.0, smoothstep(0.1, 0.7, gTn)) * 0.37;
         glzSpec = mix(gW * gF, gSkyP, gBlue * smoothstep(-0.03, 0.12, gTn));
         // the tree line: crowns of two sizes round the horizon, a muted green about as bright as the sky in the pane
         // (the hero's left window: the birch's sprays over the lower panes) -- a weak mirror shows no lime green
         float gXa = (atan(gR.z, gR.x) + dot(vGlzW.xz, vec2(0.006, 0.004))) / 6.2832, gU, gId, gU2, gId2;
         float gC1 = glzCrowns(gXa * 64.0, 64.0, 1.0, gU, gId), gC2 = glzCrowns(gXa * 170.0 + 0.4, 170.0, 9.0, gU2, gId2);
-        float gSk = 0.08 + 0.20 * gC1 + 0.07 * gC2 + 0.05 * (glzF2(vec2(gXa * 900.0, gTn * 40.0)) - 0.5);
+        float gSk = 0.04 + 0.16 * gC1 + 0.06 * gC2 + 0.04 * (glzF2(vec2(gXa * 900.0, gTn * 40.0)) - 0.5);      // crowns to 5 - 14 deg: sky above them from the lawn (p01: 84 113 146)
         float gTree = (1.0 - smoothstep(gSk - 0.02 - gRA, gSk + 0.02 + gRA, gTn)) * smoothstep(-0.05, 0.02, gTn);
         float gClump = glzF2(vec2(gXa * 520.0, gTn * 46.0) + gId);
         vec3 gLeaf = mix(vec3(0.30, 0.40, 0.20), vec3(0.62, 0.80, 0.40), gClump) * mix(0.75, 1.1, glzH(gId * 3.1 + 0.2));
@@ -384,7 +384,7 @@ function glassMaterial(ctx, shared) {
       // perfectly smooth pane would only add fireflies
       .replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;', 'vec3 totalSpecular = glzSpec;');
   };
-  m.customProgramCacheKey = () => 'glazing-glass-11-' + ss;
+  m.customProgramCacheKey = () => 'glazing-glass-12-' + ss;
   return m;
 }
 

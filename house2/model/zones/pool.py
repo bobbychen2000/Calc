@@ -1,4 +1,4 @@
-"""Zone 'pool' of house 2: the 20 x 40 ft pool with its coping, the automatic cover's parked leading-edge bar at the NW
+"""Zone 'pool' of house 2: the 20 x 40 ft pool with its coping, the automatic cover's roll in its open trough at the NW
 end, two flights of entry steps, the deep-end ledge, the square spa in its east corner, lights, drains, skimmer lids and
 the water surfaces.
 
@@ -29,17 +29,20 @@ Read from the images:
                0.43 m apart, a step block 0.42 m square in the east corner
     steps S    3 treads in the south corner, edges parallel to the SW wall, nested; the top one narrow (p21 and
                frame 154700 rays at refracted depths; frame 022700: outer corners 1.3 / 0.35, 2.2 / 1.1, 2.6 / 1.45)
-    steps W    a long top tread (swim-out bench) along the SW wall from the NW wall to 1.55 m, then two treads to 1.95
-               and 2.33 m, 0.40 m out from the wall (aerial and frame 022700 at refracted depths agree within 5 cm; the
-               dark bars between them are the risers' shadows; frame 154700 shows the flight from the side)
-    ledge N    a ledge on the NE wall 0.28-1.50 m from the NW end, 0.40 m wide, ~0.45 m deep (frame 022700: its sunlit
+    steps W    a long top tread (swim-out bench) along the SW wall from the end wall to 1.55 m, then two 12 in treads
+               to 1.86 and 2.17 m, 0.40 m out from the wall (frame 022700 drawn through the water with Snell's law: the
+               dark bars between them are the risers; the aerial agrees within 0.1 m; frame 154700 shows the flight
+               from the side)
+    ledge N    a ledge on the NE wall from the end wall to 1.50 m from the NW end, 0.40 m wide, ~0.45 m deep (frame 022700: its sunlit
                outer strip; p26: the slab under the water beside the bar)
-    cover      NO lid strip in the water: the automatic cover's white leading-edge bar (a tube ~0.09 m across, standing
-               ~0.04 m proud of the deck: p26 0.05 m, p23 0.07 m high, 0.09-0.14 m wide from above) lies parked along the
-               NW end between the lid stones' edge and the tiled wall, which stands ~0.09 m inside that edge (aerial and
-               frame 022700: stone | dark gap | white bar | tile band | water).  The bar runs from the SW wall line to
-               0.22 m short of the NE wall (p26 0.16, p23 0.24), where the lid band ends against the NE course's corner
-               stone; the lid's joint runs on across the SW coping as a dark line (p23, p26)
+    cover      NO lid strip in the water: at the NW end the automatic cover's white ROLL lies in an open trough between
+               the lid stones' edge (x -0.03) and the pool's end wall.  From above (aerial, frame 022700: stone | dark
+               gap | white band 0.17-0.20 m | dark line | mottled tile strip | water) it is the chord of a ~0.22 m roll
+               at deck level; p26 and p23 see its top 0.035-0.06 m over the stone (a little higher at the NE end) with
+               litter against its foot.  It runs from the SW wall line to 0.135 m short of the NE wall line (p26 0.13,
+               p23 0.14).  The end wall is a beam with a tiled top ~0.12 m wide just above the water (the mottled
+               strip; shaded in the winter aerial); the lid band ends 0.24 m short of the NE wall against the NE
+               course's corner stone, and its joint runs on across the SW coping as a dark line (p23, p26)
     coping     4 ft stones (frame 022700: joints every 48 px = 1.24 m; SW side at 0.62 + 1.235 k from the NW end, NE
                side at 0.05 + 1.24 k), five across the SE end; the NW end = the cover vault's lid stones (p26: joints at
                y 0.87 / 2.14 / 3.17 / 4.58, ending at 5.80)
@@ -68,7 +71,7 @@ PLASTER, PLASTER_DEEP, MOSAIC, BAR = 'pool_plaster', 'pool_plaster', 'spa_mosaic
 MATERIALS = {
     PLASTER: dict(color=(0.42, 0.62, 0.66), roughness=0.9),            # grey-turquoise plaster, treads, benches
     MOSAIC: dict(color=(0.45, 0.43, 0.44), roughness=0.25, metallic=0.2),   # iridescent glass mosaic of the spa dam
-    BAR: dict(color=(0.86, 0.87, 0.88), roughness=0.45),              # the cover's white leading-edge tube (p23, p26)
+    BAR: dict(color=(0.86, 0.87, 0.88), roughness=0.45),              # the automatic cover's white roll (p23, p26)
     'pool_light': dict(color=(0.85, 0.92, 0.95), roughness=0.3, emissive=(0.25, 0.4, 0.45)),
     'pool_fitting': dict(color=(0.82, 0.83, 0.82), roughness=0.5),
     'pool_gap': dict(color=(0.012, 0.013, 0.015), roughness=0.9),
@@ -91,14 +94,17 @@ SPA_BENCH = dict(sw=0.45, nw=0.45, ne=0.42, se=0.44)      # bench widths; the fo
 SPA_BENCH_D, SPA_WELL_D = 0.45, 0.80
 SPA_STEP = (0.42, 0.22)      # east-corner step block: (side, depth under the spa water)
 SPA_FIT = (0.83, 0.43)       # spacing of the four floor fittings along x, y (frame 022700; p21 shows the NW pair)
-# the cover end (NW): the vault's lid stones end at x LID_EDGE; the tiled wall stands WALL_NW inside the water outline;
-# between them the cover's mouth, where the leading-edge bar lies parked (axis x, z; radius; from y0 to W - y1)
-LID_EDGE, WALL_NW, SLOT_Z = -0.008, 0.09, -0.055
-COVER_BAR = dict(x=0.04, z=-0.005, r=0.045, y0=0.04, y1=0.22)
+# the cover end (NW): the lid stones end at x LID_EDGE; beyond them an open trough holds the cover's roll (axis x, z;
+# radius; from y0 to W - y1), whose top stands a few cm over the deck; the pool's end wall is a beam (x BEAM[0] .. BEAM[1],
+# top BEAM[2]) between the trough and the water
+LID_EDGE, TROUGH_Z = -0.03, -0.19
+COVER_ROLL = dict(x=0.085, z=(-0.088, -0.072), r=0.11, y0=0.015, y1=0.135)     # z: at the SW end, at the NE end
+BEAM = (0.18, 0.30, -0.06)
+WALL_NW = BEAM[1]
 STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.10, 0.45), (2.6, 1.45, 0.70))    # (along the SW wall, out from it, depth)
-STEPS_W = ((1.55, 0.30), (1.95, 0.60), (2.33, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
+STEPS_W = ((1.55, 0.30), (1.86, 0.60), (2.17, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
 STEPS_W_OUT = 0.40
-LEDGE_N = dict(x0=0.28, x1=1.50, out=0.40, depth=0.45)
+LEDGE_N = dict(x0=WALL_NW, x1=1.50, out=0.40, depth=0.45)
 LIGHTS = ((8.15, 0.42),)     # on the SW wall: (x, depth under the coping top)
 DRAINS = ((2.3, 2.5), (2.3, 3.45))
 DECK_FITTINGS = ((12.75, 4.98, 0.055),)      # small white round lid on the SE coping beside the spa (p21 ray): x, y, r
@@ -287,12 +293,15 @@ def build():
         _face(g, 'pool_gap', [(x0, y0, -COPING_T), (x1, y0, -COPING_T), (x1, y1, -COPING_T), (x0, y1, -COPING_T)],
               (0, 0, -1))
 
-    # ---- automatic cover: the vault's mouth between the lid stones and the NW wall, the parked leading-edge bar ----
-    _top(g, 'pool_gap', LID_EDGE, 0.0, xw, W, SLOT_Z)                                 # the wall's top, in the dark
-    _vwall(g, 'pool_gap', (LID_EDGE, 0), (LID_EDGE, W), SLOT_Z, -COPING_T, (1, 0, 0))
-    _vwall(g, 'pool_tile', (xw, 0), (xw, W), TILE_BOT, SLOT_Z, (1, 0, 0))
-    cb = COVER_BAR
-    g.cylinder(BAR, (cb['x'], cb['y0'], cb['z']), (cb['x'], W - cb['y1'], cb['z']), cb['r'], n=14)
+    # ---- automatic cover: the open trough at the NW end with the cover's roll, the beam between it and the water ----
+    b0, b1, bz = BEAM
+    _top(g, 'pool_gap', LID_EDGE, 0.0, b0, W, TROUGH_Z)                               # the trough: floor and walls
+    _vwall(g, 'pool_gap', (LID_EDGE, 0), (LID_EDGE, W), TROUGH_Z, -COPING_T, (1, 0, 0))
+    _vwall(g, 'pool_gap', (b0, 0), (b0, W), TROUGH_Z, bz, (-1, 0, 0))
+    _top(g, 'pool_tile', b0, 0.0, b1, W, bz)                                          # the beam's tiled top and face
+    _vwall(g, 'pool_tile', (b1, 0), (b1, W), TILE_BOT, bz, (1, 0, 0))
+    cr = COVER_ROLL
+    g.cylinder(BAR, (cr['x'], cr['y0'], cr['z'][0]), (cr['x'], W - cr['y1'], cr['z'][1]), cr['r'], n=20)
     # the lid's joint runs on across the SW coping (a dark line in p23 and p26)
     _top(g, 'pool_gap', LID_EDGE - 0.006, outer[0][1] + 0.01, LID_EDGE + 0.006, OVERHANG, 0.003)
 
@@ -374,7 +383,7 @@ def build():
                 spa_water=[world(spa_rect[0], spa_rect[1], sw), world(spa_rect[2], spa_rect[1], sw),
                            world(spa_rect[2], spa_rect[3], sw), world(spa_rect[0], spa_rect[3], sw)],
                 lights=[world(x, 0, -d) for x, d in LIGHTS], spa=[world(xs, ys), world(L, ys), world(L, W), world(xs, W)],
-                cover_bar=[world(cb['x'], cb['y0'], cb['z']), world(cb['x'], W - cb['y1'], cb['z'])])
+                cover_roll=[world(cr['x'], cr['y0'], cr['z'][0]), world(cr['x'], W - cr['y1'], cr['z'][1])])
     return [Part('pool_shell', shell, group='site', extras=info),
             Part('pool_water', wat, group='site', extras=dict(kind='water', water_z=wl))]
 
