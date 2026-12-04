@@ -169,7 +169,8 @@ export class Cover {
       uniforms: { tGround: { value: rtG.texture }, uSize: { value: new THREE.Vector2(S, S) } }, extensions: { derivatives: true } });
 
     const keep = { rt: renderer.getRenderTarget(), over: scene.overrideMaterial, col: renderer.getClearColor(new THREE.Color()), a: renderer.getClearAlpha(),
-      auto: renderer.autoClear, vis: meshes.map((o) => o.visible), tm: renderer.toneMapping };
+      auto: renderer.autoClear, vis: meshes.map((o) => o.visible), tm: renderer.toneMapping, shadow: renderer.shadowMap.needsUpdate };
+    renderer.shadowMap.needsUpdate = false;      // (the shadow maps are not redrawn with half the scene hidden)
     const show = (fn) => meshes.forEach((o, i) => { o.visible = keep.vis[i] && !skip(o) && fn(o); });
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.autoClear = true;
@@ -202,6 +203,7 @@ export class Cover {
       renderer.setClearColor(keep.col, keep.a);
       renderer.autoClear = keep.auto;
       renderer.toneMapping = keep.tm;
+      renderer.shadowMap.needsUpdate = keep.shadow;
       rtG.dispose(); rtC.dispose(); matG.dispose(); matC.dispose();
     }
 

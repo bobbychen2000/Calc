@@ -485,10 +485,18 @@ SWATCHES = [
          quilt=dict(size=(3.0, 3.0), block=0.5, overlap=0.14, aug=True, seed=5),
          pieces=[dict(photo='p29', px=(2245, 287), off=(-1.2, 0.0), size=(2.0, 1.3)),
                  dict(photo='p29', px=(2109, 232), off=(0.0, -0.6), size=(1.2, 2.4))]),
-    # the raised beds' soil (aerial: the south-west bed, which has no plant in it): dark and neutral (27 28 26 there)
-    dict(name='soil', mats=['yard_soil', 'soil'], ppm=64, blur=0.8, delight=0.5, contrast=0.45, sat=0.5, clip=(0.7, 1.35),
+    # the raised beds' soil (aerial: the south-west bed, which has no plant in it): dark and neutral (27 28 26 there,
+    # in the trees' shade), quilted to 2.5 m at low contrast (the r3 tile, 1.8 m, drew cloud blotches on a diagonal)
+    dict(name='soil', mats=['yard_soil'], ppm=64, blur=0.8, delight=0.5, contrast=0.45, sat=0.5, clip=(0.7, 1.35),
          albedo=(0.055, 0.047, 0.04), expect='yard_soil',
          quilt=dict(size=(3.0, 3.0), block=0.5, overlap=0.14, aug=True, seed=7),
+         pieces=[dict(photo='p29', px=(2043, 352), off=(0.0, 0.0), size=(1.5, 1.5))]),
+    # the planted strip between the play yard and the garden ('soil'): the same patch, the tone of open ground
+    # (the video's top-down 111 100 94 in the sun); at the beds' albedo it sank to a navy-black hole in the trees'
+    # shade (the viewer's tone curve crushes a linear 0.02)
+    dict(name='soilbed', mats=['soil'], ppm=64, blur=0.8, delight=0.5, contrast=0.5, sat=0.5, clip=(0.7, 1.35),
+         albedo=(0.115, 0.095, 0.078), expect='yard_soil',
+         quilt=dict(size=(3.0, 3.0), block=0.5, overlap=0.14, aug=True, seed=11),
          pieces=[dict(photo='p29', px=(2043, 352), off=(0.0, 0.0), size=(1.5, 1.5))]),
     # the orchard bank's bare soil (aerial): the grain quilted from two clear pieces, under it the bank's own 6 m
     # field -- moss and grass patches, leaf drifts, what is left of the bare trees a soft shade.  Greyer and darker

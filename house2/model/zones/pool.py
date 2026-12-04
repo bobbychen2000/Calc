@@ -1,5 +1,6 @@
-"""Zone 'pool' of house 2: the 20 x 40 ft pool with its coping, automatic-cover lid, two flights of entry steps,
-deep-end ledge, the square spa in its east corner, lights, drains, skimmer lids and the water surfaces (white model).
+"""Zone 'pool' of house 2: the 20 x 40 ft pool with its coping, the automatic cover's parked leading-edge bar at the NW
+end, two flights of entry steps, the deep-end ledge, the square spa in its east corner, lights, drains, skimmer lids and
+the water surfaces.
 
 Plan: survey/site.json through model/plan.py.  The water outline (site.pool_water at z 0) is fitted by a true
 rectangle (12.63 x 6.05 m; the four surveyed corners lie within 3 cm of it); the coping's OUTER outline is the surveyed
@@ -11,24 +12,48 @@ LOCAL FRAME (metres; `_frame()`):
     y       across, SW wall (y 0) -> NE wall (y W)
     The spa fills the EAST corner: x in [L - SPA, L], y in [W - SPA, W].
 
+PLAN REFERENCE (round 3): the aerial p29 (33 px / m) and the SfM top-down video frames 021500-022700 (39 px / m) both put
+the water rectangle, the dam's outer and inner edges and the steps within ~1 px (3 cm) of this layout.  The ground
+photographs' cameras fitted on the model (p22, p26, p20: 2-4 px rms) and p21's near field (its camera is tied to the
+house, 20 m away: the NE coping line beside the spa is 30 px out) show 0.1-0.2 m residuals round the spa and the east
+corner that are theirs, not the pool's: nothing is moved for them.
+
 Read from the images:
-    spa        2.42 m square outside; its mosaic-topped dam (0.34 m wide) on the two pool sides lies a step BELOW the
-               coping, just above the water (its plan outline from the aerial projected into p21 and frame 154700
-               fits the outer corner at z -0.14 and the inner at -0.09 in both: DAM_Z -0.11) -- not raised above the
-               deck; inside a bench ring ~0.47 m wide round a central foot well (aerial; p21 rays put the SW bench's
-               front 0.4-0.5 m from the dam), four floor fittings 0.87 x 0.46 m apart (aerial, frame 022100; p21
-               shows the NW pair), a step block in the east corner (aerial; weak)
+    spa        2.42 m square outside; its mosaic-topped dam (0.34 m wide, six 2 in tiles) on the two pool sides lies a
+               step BELOW the coping, just above the water -- not raised above the deck.  p22 (side-on from the SW, 11-13
+               m): at the dam's S end, its W corner and its N end the top edge sits 0.105-0.11 m under the coping's top
+               edge above it and 0.04 m over the waterline (the outer face and its mirror image in the water are ONE
+               tile row each: together they read as a 0.08-0.10 m kerb); p21's meniscus glints put the spa water 0.05
+               under the dam top; frame 154700 and p26 agree (DAM_Z -0.11).  Inside a bench ring 0.42-0.45 m wide round
+               a foot well (frame 022700 with refraction: benches SW 0.45, NW 0.45, SE 0.44), four floor fittings 0.83 x
+               0.43 m apart, a step block 0.42 m square in the east corner
     steps S    3 treads in the south corner, edges parallel to the SW wall, nested; the top one narrow (p21 and
-               frame 154700 rays at refracted depths: outer corners 1.3 / 0.2-0.35, 2.25 / 1.1, 2.65 / 1.35; aerial)
-    steps W    narrow steps along the SW wall from 0.5 m past the west corner, descending toward the SE (aerial)
-    ledge N    a ledge on the NE wall 0.5-1.75 m from the north corner (frame 022100's light strip; aerial)
-    cover      the lid strip 0.28 m wide along the NW end, inside the water outline (aerial: bright double strip)
+               frame 154700 rays at refracted depths; frame 022700: outer corners 1.3 / 0.35, 2.2 / 1.1, 2.6 / 1.45)
+    steps W    a long top tread (swim-out bench) along the SW wall from the NW wall to 1.55 m, then two treads to 1.95
+               and 2.33 m, 0.40 m out from the wall (aerial and frame 022700 at refracted depths agree within 5 cm; the
+               dark bars between them are the risers' shadows; frame 154700 shows the flight from the side)
+    ledge N    a ledge on the NE wall 0.28-1.50 m from the NW end, 0.40 m wide, ~0.45 m deep (frame 022700: its sunlit
+               outer strip; p26: the slab under the water beside the bar)
+    cover      NO lid strip in the water: the automatic cover's white leading-edge bar (a tube ~0.09 m across, standing
+               ~0.04 m proud of the deck: p26 0.05 m, p23 0.07 m high, 0.09-0.14 m wide from above) lies parked along the
+               NW end between the lid stones' edge and the tiled wall, which stands ~0.09 m inside that edge (aerial and
+               frame 022700: stone | dark gap | white bar | tile band | water).  The bar runs from the SW wall line to
+               0.22 m short of the NE wall (p26 0.16, p23 0.24), where the lid band ends against the NE course's corner
+               stone; the lid's joint runs on across the SW coping as a dark line (p23, p26)
+    coping     4 ft stones (frame 022700: joints every 48 px = 1.24 m; SW side at 0.62 + 1.235 k from the NW end, NE
+               side at 0.05 + 1.24 k), five across the SE end; the NW end = the cover vault's lid stones (p26: joints at
+               y 0.87 / 2.14 / 3.17 / 4.58, ending at 5.80)
     light      one on the SW wall 8.15 m from the NW end (p21 ray onto the wall plane; apparent depth 0.37)
-    drains     two on the deep floor (the aerial's bright dots: x 2.3, y 2.55 / 3.55)
+    drains     two on the deep floor (frame 022700's bright dots at refracted depth: x 2.3, y 2.5 / 3.45)
     deck lids  three round lids read in the aerial (0.6-1.0 m outside the long walls), two more from p21's rays at z 0,
                a small white one on the SE coping beside the spa (p21)
-Typical values (not measurable): water 0.14 m under the coping top, depths 2.4 m (NW) -> 1.0 m (SE), tread depths,
-spa bench 0.45 m / well 0.95 m under its water, coping 50 mm thick, tile band 0.24 m."""
+    water      0.145 m under the coping top (p22: SE and NE walls, 0.135-0.15)
+Typical values (not measurable): depths 2.4 m (NW) -> 1.0 m (SE), tread depths, spa bench 0.45 m / well 0.80 m under
+its water, coping 50 mm thick, tile band to 0.30 m.
+
+Coping UVs: every stone carries u along its course starting just past the photo patch's own joint (model/swatch.py
+'coping': a 1.41 m strip with one joint at u 0.29-0.31), alternate stones mirrored, so the patch's joint never shows
+inside a stone (COPING_PATCH)."""
 from __future__ import annotations
 
 import math
@@ -39,11 +64,11 @@ from model import plan
 from model.kit import Geo, Part, UP
 
 # the deep end needs no material of its own: the viewer's water look (looks/water.js) absorbs light with the real depth
-PLASTER, PLASTER_DEEP, MOSAIC, LID = 'pool_plaster', 'pool_plaster', 'spa_mosaic', 'pool_cover_lid'
+PLASTER, PLASTER_DEEP, MOSAIC, BAR = 'pool_plaster', 'pool_plaster', 'spa_mosaic', 'pool_cover_bar'
 MATERIALS = {
     PLASTER: dict(color=(0.42, 0.62, 0.66), roughness=0.9),            # grey-turquoise plaster, treads, benches
     MOSAIC: dict(color=(0.45, 0.43, 0.44), roughness=0.25, metallic=0.2),   # iridescent glass mosaic of the spa dam
-    LID: dict(color=(0.60, 0.62, 0.64), roughness=0.35, metallic=0.8),      # automatic-cover lid
+    BAR: dict(color=(0.86, 0.87, 0.88), roughness=0.45),              # the cover's white leading-edge tube (p23, p26)
     'pool_light': dict(color=(0.85, 0.92, 0.95), roughness=0.3, emissive=(0.25, 0.4, 0.45)),
     'pool_fitting': dict(color=(0.82, 0.83, 0.82), roughness=0.5),
     'pool_gap': dict(color=(0.012, 0.013, 0.015), roughness=0.9),
@@ -53,28 +78,40 @@ MATERIALS = {
 }
 
 # ---- sizes (metres) -------------------------------------------------------------------------------------------------
-WATER_DROP = 0.14            # water surface under the coping top
-SPA_DROP = 0.17              # spa water under the coping top (two tile rows under the dam top, p21)
-DAM_Z = -0.11                # top of the spa's mosaic dam: a step below the coping (p21, frame 154700), just above the water
+WATER_DROP = 0.145           # water surface under the coping top (p22: 0.135-0.15 on the NE and SE walls)
+SPA_DROP = 0.16              # spa water under the coping top (p21: the meniscus glints 0.05 under the dam top)
+DAM_Z = -0.11                # top of the spa's mosaic dam: a step below the coping, 0.04 above the water (p22, r3)
 COPING_T, OVERHANG, GAP = 0.05, 0.02, 0.01
 TILE_BOT = -0.30             # bottom of the waterline tile band
-STONE = 0.61                 # coping stone length
-JOINT = 0.004
+JOINT = 0.004                # half a coping joint
 DEPTH = ((0.0, 2.4), (0.30, 2.4), (0.62, 1.1), (1.0, 1.0))     # (fraction of the length from the NW end, water depth)
 DEEP_UNTIL = 0.46            # floor strips whose middle lies before this fraction take the darker plaster
 SPA, DAM = 2.42, 0.34
-SPA_BENCH = dict(sw=0.47, nw=0.47, ne=0.47, se=0.47)      # bench widths; the foot well is what they leave
+SPA_BENCH = dict(sw=0.45, nw=0.45, ne=0.42, se=0.44)      # bench widths; the foot well is what they leave
 SPA_BENCH_D, SPA_WELL_D = 0.45, 0.80
-SPA_STEP = (0.45, 0.22)      # east-corner step block: (side, depth under the spa water)
-SPA_FIT = (0.87, 0.46)       # spacing of the four floor fittings along x, y (aerial; p21 shows the NW pair)
-COVER_W = 0.28
+SPA_STEP = (0.42, 0.22)      # east-corner step block: (side, depth under the spa water)
+SPA_FIT = (0.83, 0.43)       # spacing of the four floor fittings along x, y (frame 022700; p21 shows the NW pair)
+# the cover end (NW): the vault's lid stones end at x LID_EDGE; the tiled wall stands WALL_NW inside the water outline;
+# between them the cover's mouth, where the leading-edge bar lies parked (axis x, z; radius; from y0 to W - y1)
+LID_EDGE, WALL_NW, SLOT_Z = -0.008, 0.09, -0.055
+COVER_BAR = dict(x=0.04, z=-0.005, r=0.045, y0=0.04, y1=0.22)
 STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.10, 0.45), (2.6, 1.45, 0.70))    # (along the SW wall, out from it, depth)
-STEPS_W = dict(x0=0.5, run=0.53, out=0.40, n=4, rise=0.30)
-LEDGE_N = dict(x0=0.5, x1=1.75, out=0.48, depth=0.5)
+STEPS_W = ((1.55, 0.30), (1.95, 0.60), (2.33, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
+STEPS_W_OUT = 0.40
+LEDGE_N = dict(x0=0.28, x1=1.50, out=0.40, depth=0.45)
 LIGHTS = ((8.15, 0.42),)     # on the SW wall: (x, depth under the coping top)
-DRAINS = ((2.3, 2.55), (2.3, 3.55))
+DRAINS = ((2.3, 2.5), (2.3, 3.45))
 DECK_FITTINGS = ((12.75, 4.98, 0.055),)      # small white round lid on the SE coping beside the spa (p21 ray): x, y, r
 SKIMMERS = ((10.72, -0.62), (2.29, 6.60), (4.34, 7.07), (7.43, -1.05), (8.69, 6.50))    # deck lids (local x, y)
+# coping stones: joints along each course (frame 022700 at 39 px / m; the lid stones from p26's rays)
+STONE = 1.235
+SW_JOINTS = tuple(0.62 + STONE * k for k in range(10))           # local x, from the lid band's edge
+NE_JOINTS = tuple(0.05 + 1.24 * k for k in range(11))            # local x; the first closes the north corner stone
+LID_JOINTS = (0.87, 2.14, 3.17, 4.58)                            # local y along the NW lid band
+LID_END = 0.24                                                   # ... which ends this far short of the NE wall line
+SE_STONES = 5
+# model/swatch.py's 'coping' patch: (period along u, where its joint-free run starts, the run's length)
+COPING_PATCH = (1.41, 0.315, 1.385)
 
 
 def _frame():
