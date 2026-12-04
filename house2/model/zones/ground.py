@@ -309,6 +309,26 @@ def _profile(c, zs, x, y):
     return out
 
 
+def _extra_polys(specs):
+    """EXTRA_SURF as (material, plan polygon, level, before): each polygon cut off at the wall lines it reaches (what
+    lies beyond a wall, seen from the polygon's middle, is the other side's ground)."""
+    from shapely.geometry import LineString, Polygon
+    out = []
+    for mat, px, lvl, before in EXTRA_SURF:
+        pg = Polygon(_at(px, lvl)).buffer(0)
+        ref = np.asarray(Polygon(plan.aerial_ring(plan.SITE[before]['poly'], lvl)).centroid.coords[0])
+        for sp in specs:
+            L = LineString(sp['line'])
+            if L.distance(pg) > 0.5:
+                continue
+            a, b = (L.buffer(d, single_sided=True) for d in (2.5, -2.5))
+            far = a if np.linalg.norm(np.asarray(a.centroid.coords[0]) - ref) > \
+                np.linalg.norm(np.asarray(b.centroid.coords[0]) - ref) else b
+            pg = pg.difference(far)
+        out.append((mat, pg.buffer(0), lvl, before))
+    return out
+
+
 def _legs(eid):
     """A PROFILES entry as a list of (line px, levels) legs."""
     v = PROFILES[eid]
@@ -400,16 +420,20 @@ def refine_dtm(xs, ys, Zb):
     st = xs[1] - xs[0]
     Z = Zb.copy()
     fixed = np.zeros(Z.shape, bool)
-    for eid in plan.REGIONS:
-        if eid in plan.SITE and 'poly' in plan.SITE[eid]:
+    for eid in plan.REGIONS:                            # (profiled / twisted areas: their own outline below -- the
+        if eid in plan.SITE and 'poly' in plan.SITE[eid] and eid not in PROFILES and eid not in TWISTS:   # plan's
             fixed |= contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], plan.REGIONS[eid])).buffer(0), X, Y)
-    for eid, px in POLY_FIX.items():                    # corrected outlines: the area's level out to the new line
+    for eid, px in POLY_FIX.items():                    # outline at the REGIONS level left a fringe of stale cells)                    # corrected outlines: the area's level out to the new line
         m = contains_xy(Polygon(plan.aerial_ring(px, plan.REGIONS[eid])).buffer(0), X, Y)
         Z[m] = plan._region_level(eid, np.c_[X[m], Y[m]])
         fixed |= m
     for eid in PROFILES:
         m = contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0), X, Y)
         Z[m] = _prof_level(eid, X[m], Y[m])
+        fixed |= m
+    for _, pg, lvl, _ in _extra_polys(specs):           # e.g. the turf up to the foot of the lawn walls and steps
+        m = contains_xy(pg, X, Y)
+        Z[m] = lvl
         fixed |= m
     for eid, tw in TWISTS.items():
         lv = 0.5 * (tw['z_near'] + max(tw['z_far']))
@@ -843,7 +867,9 @@ WALK_LEGS = {
         [(1458, 1226), (1500, 1226), (1536, 1226)],                                      # the branch toward the lawn
     ],
 }
-STOOP = dict(x=(-0.60, 0.32), y=(-17.75, -16.55), top=0.08)   # the patio wing's east door (sill 0.25): one riser down
+# the patio wing's east door (house: sill 0.25, centre y -17.15; p18 reads its frame ~0.35 m further south): one riser
+# down, long enough for either position
+STOOP = dict(x=(-0.60, 0.32), y=(-18.05, -16.60), top=0.08)
 
 
 def _entry_pad():
@@ -1037,9 +1063,9 @@ def _terrain():
         polys.append((mat, Polygon(_ring(eid)).buffer(0).buffer(GROW, join_style='mitre')))
         if eid == 'site.driveway':
             polys.append(('paver_drive', apron))
-        for mat2, px, lvl, before in EXTRA_SURF:
+        for mat2, pg2, lvl, before in _extra_polys(_G['walls']):
             if before == eid:                            # placed before the SURFACES entry `before`
-                polys.insert(len(polys) - 1, (mat2, Polygon(_at(px, lvl)).buffer(0)))
+                polys.insert(len(polys) - 1, (mat2, pg2))
     for eid in PADS:                                     # a pad's margin takes its area's material
         k = [i for i, (mat, pg) in enumerate(polys) if mat == dict(SURFACES)[eid]
              and pg.contains(pad_polygon(eid).buffer(-PADS[eid]['pad'] - 0.5))][0]
