@@ -24,7 +24,10 @@ Read from the images:
                m): at the dam's S end, its W corner and its N end the top edge sits 0.105-0.11 m under the coping's top
                edge above it and 0.04 m over the waterline (the outer face and its mirror image in the water are ONE
                tile row each: together they read as a 0.08-0.10 m kerb); p21's meniscus glints put the spa water 0.05
-               under the dam top; frame 154700 and p26 agree (DAM_Z -0.11).  Inside a bench ring 0.42-0.45 m wide round
+               under the dam top; frame 154700 and p26 agree (DAM_Z -0.11).  p20 looks down on it from 13 m: the ray
+               through the dam's W corner meets the model's corner within 0.16 m at z -0.11, 0.66 m toward the SE at
+               z 0 and 2.45 m at z +0.40 -- the "0.5 m nearer the SE edge" of round 2 was the corner taken at deck
+               height.  Inside a bench ring 0.42-0.45 m wide round
                a foot well (frame 022700 with refraction: benches SW 0.45, NW 0.45, SE 0.44), four floor fittings 0.83 x
                0.43 m apart, a step block 0.42 m square in the east corner
     steps S    3 treads in the south corner, edges parallel to the SW wall, nested; the top one narrow (p21 and
@@ -33,8 +36,8 @@ Read from the images:
                to 1.86 and 2.17 m, 0.40 m out from the wall (frame 022700 drawn through the water with Snell's law: the
                dark bars between them are the risers; the aerial agrees within 0.1 m; frame 154700 shows the flight
                from the side)
-    ledge N    a ledge on the NE wall from the end wall to 1.50 m from the NW end, 0.40 m wide, ~0.45 m deep (frame 022700: its sunlit
-               outer strip; p26: the slab under the water beside the bar)
+    ledge N    a ledge on the NE wall from the end wall to 1.50 m from the NW end, 0.40 m wide, ~0.45 m deep (frame
+               022700: its sunlit outer strip; p26: the slab under the water beside the roll)
     cover      NO lid strip in the water: at the NW end the automatic cover's white ROLL lies in an open trough between
                the lid stones' edge (x -0.03) and the pool's end wall.  From above (aerial, frame 022700: stone | dark
                gap | white band 0.17-0.20 m | dark line | mottled tile strip | water) it is the chord of a ~0.22 m roll
@@ -49,7 +52,9 @@ Read from the images:
     light      one on the SW wall 8.15 m from the NW end (p21 ray onto the wall plane; apparent depth 0.37)
     drains     two on the deep floor (frame 022700's bright dots at refracted depth: x 2.3, y 2.5 / 3.45)
     deck lids  three round lids read in the aerial (0.6-1.0 m outside the long walls), two more from p21's rays at z 0,
-               a small white one on the SE coping beside the spa (p21)
+               a small white one on the SE coping beside the spa (p21); under two of the NE lids the skimmer mouths,
+               dark slots 0.44 m wide in the NE wall from the coping down to the water (p22, p23, p26)
+    tile       the waterline band is the dam's own 2 in mosaic (p22's sunlit SE wall, p21's dam faces), dark in shade
     water      0.145 m under the coping top (p22: SE and NE walls, 0.135-0.15)
 Typical values (not measurable): depths 2.4 m (NW) -> 1.0 m (SE), tread depths, spa bench 0.45 m / well 0.80 m under
 its water, coping 50 mm thick, tile band to 0.30 m.
@@ -59,9 +64,13 @@ Coping UVs: every stone carries u along its course starting just past the photo 
 inside a stone (COPING_PATCH; the one 1.41 m lid stone carries it 3 cm from its end).
 
 WHITE-MODEL LINES: the white model draws water as a plain opaque sheet, which hid the steps.  The water sheets carry
-5 cm strips over the edges of the entry steps, the ledge and the spa's foot well whose NORMAL leans down and away
-from the sun: plain shading draws them as darker lines, while the finished look's water takes its normal from the ripple
-field and shows no trace of them (LINE_W, LINE_NORMAL)."""
+5 cm strips over the edges of the entry steps, the ledge and the spa's foot well whose NORMAL points straight down:
+plain shading draws them as darker lines (sky-lit from below only), while the finished look's water takes its normal
+from the ripple field and shows no trace of them (LINE_W, LINE_NORMAL).
+
+SHADOW LIDS: hidden downward-facing sheets under the deck, through the cover roll and inside the end beam make the
+pool's walls cast their shadows onto the floor (build(): the water look tests the shadow where the light entered the
+water plane, and single upward faces cast nothing)."""
 from __future__ import annotations
 
 import math
@@ -127,11 +136,12 @@ NE_JOINTS = tuple(0.05 + 1.24 * k for k in range(11))            # local x; the 
 LID_JOINTS = (0.87, 2.14, 3.17, 4.58)                            # local y along the NW lid band
 LID_END = 0.24                                                   # ... which ends this far short of the NE wall line
 SE_STONES = 5
-SHADOW_LID = 2.0             # how far the hidden shadow sheet runs under the deck round the pool (see build())
+SHADOW_LID = 1.2             # how far the hidden shadow sheet runs under the deck round the pool (see build());
+                             # the patio is level that far (it dips beyond 1.5 m at the north corner)
 # the water sheets: the border whose UV carries the distance to the wall (the look's meniscus line), and the WHITE-MODEL
-# LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) leans away
-# from the sun and down, so the white model's opaque water shows them as darker lines; the finished look's water takes
-# its normal from the ripple field and draws them like the water round them
+# LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) points
+# down, so the white model's opaque water shows them as darker lines; the finished look's water takes its normal from
+# the ripple field and draws them like the water round them
 WATER_EDGE, LINE_W = 0.06, 0.05
 LINE_NORMAL = (0.0, 0.0, -1.0)
 # model/swatch.py's 'coping' patch: (period along u, where its joint-free run starts, the run's length)
@@ -301,7 +311,7 @@ def build():
     o, ex, ey, L, W = _frame()
     g = Geo()                                    # local coordinates
     wl = -WATER_DROP
-    xw = WALL_NW                                 # the NW wall's face (the cover's mouth lies between it and the lid)
+    xw = WALL_NW                                 # the NW wall's face (the trough and the beam lie outside it)
     xs, ys = L - SPA, W - SPA                    # the spa's outer faces toward the pool
     xi, yi = xs + DAM, ys + DAM                  # its inner faces
     prof = [(f * L, d) for f, d in DEPTH]
@@ -447,21 +457,26 @@ def build():
     for x, y, r in DECK_FITTINGS:
         _disc(g, 'pool_fitting', (x, y, 0.005), (0, 0, 1), r, seg=10)
 
-    # ---- water -----------------------------------------------------------------------------------------------------
-    # ---- shadow lid ------------------------------------------------------------------------------------------------
+    # ---- shadow lids -----------------------------------------------------------------------------------------------
     # The water look decides an underwater point's sun shadow where its light ENTERED the water plane (refraction), and
-    # the viewer's shadow map holds back faces only: the deck, the coping, the dam's and the end beam's tops are
-    # single upward faces and cast nothing, so light "entered" through them and the walls' shadows on the floor were
-    # hollow (a thin line 0.3-0.7 m from the wall, lit plaster between: the aerial render of round 2; the photographs
-    # show a solid dark band along the sunward walls).  One downward-facing sheet just above the water plane closes
-    # everything round the two water surfaces: under the deck, inside the dam and the beam, across the cover trough.
-    # It is hidden inside those bodies and culled from above (it faces down); it only casts.
-    m_ = SHADOW_LID
-    zl = wl + 0.008
-    lid = [(xw - m_, -m_), (L + m_, -m_), (L + m_, W + m_), (xw - m_, W + m_)]
-    openings = [[(xw, 0.0), (L, 0.0), (L, ys), (xs, ys), (xs, W), (xw, W)], [(xi, yi), (L, yi), (L, W), (xi, W)]]
-    _face(g, 'pool_gap', [(x, y, zl) for x, y in lid], (0, 0, -1), holes=[[(x, y, zl) for x, y in h] for h in openings])
+    # the viewer's shadow map holds back faces only: the deck, the coping, the cover roll and the end beam are seen
+    # from their lit side and cast nothing there, so light "entered" through them and the walls' shadows on the floor
+    # were hollow (a thin line 0.3-0.7 m from the wall with lit plaster behind it: round 2's aerial render; the
+    # photographs show a solid dark band along the sunward walls).  Downward-facing sheets close those bodies for the
+    # shadow map: under the deck and the coping, through the roll over its trough, inside the beam.  They face down
+    # (culled from every view above them, hidden inside their bodies from the water's mirror) and stand more than the
+    # shadow map's depth bias (5.5 cm along the ray) above the water plane.  The spa's dam stands only 3.5 cm over
+    # the water: no hidden sheet can do the same for it (open issue).
+    m_, ov = SHADOW_LID, OVERHANG
+    _face(g, 'pool_gap', [(LID_EDGE - m_, -m_, -0.01), (L + m_, -m_, -0.01), (L + m_, W + m_, -0.01),
+                          (LID_EDGE - m_, W + m_, -0.01)], (0, 0, -1),
+          holes=[[(LID_EDGE, ov, -0.01), (L - ov, ov, -0.01), (L - ov, W - ov, -0.01), (LID_EDGE, W - ov, -0.01)]])
+    _face(g, 'pool_gap', [(LID_EDGE, ov, -0.03), (b0, ov, -0.03), (b0, W - ov, -0.03), (LID_EDGE, W - ov, -0.03)],
+          (0, 0, -1))
+    _face(g, 'pool_gap', [(b0, ov, bz - 0.004), (b1, ov, bz - 0.004), (b1, W - ov, bz - 0.004), (b0, W - ov, bz - 0.004)],
+          (0, 0, -1))
 
+    # ---- water -----------------------------------------------------------------------------------------------------
     R = np.array([[ex[0], ey[0], 0.0], [ex[1], ey[1], 0.0], [0.0, 0.0, 1.0]])
     t = np.array([o[0], o[1], 0.0])
     water = Geo()
