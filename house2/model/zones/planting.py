@@ -6,30 +6,38 @@ into the high oblique p28 (out/tmp/planting/tracks.py) and the spring orbit fram
 height is a typical one for the species (marked 'typ' in TREES).
 
 Parts:
-  plant_trees     the 21 site trees.  Open-limbed forms (open_tree: a trunk to the fork, ascending limbs, one leaf
-                  cluster per limb on the crown's envelope; FORMS holds each tree's envelope as p21 / the aerial show
-                  it): the two airy patio trees and the small one at the house's NE corner, the tall planter maple,
-                  the closed domes of the Japanese maples, the small lawn / bed trees; the two white-birch clumps by
-                  the front porch (birch: separate white trunks, an irregular oval crown, a weeping skirt); the big
-                  spreading tree at the motor court's NW corner; five compact fruit trees on the orchard terrace.
+  plant_trees     the site trees.  Forms as the photographs show them (FORMS / TREES hold each tree's evidence):
+                  the crape myrtles of the patio (vase_tree: one tan trunk, a flat-topped vase of limbs, small leaf
+                  tufts at the branch ends only -- the house shows through), the Japanese maples (open_tree with
+                  `fine` pads: layered sprays on ascending limbs; the three-stemmed one in the terrace planter, the
+                  domes by the stairs / the arbor / in the lawn planter, the upright coral-bark maple left of the
+                  fireplace), the white-birch group of THREE trunks right of the entry (birch: thin arching limbs,
+                  hanging sprays, a ragged curtain down to ~2.2 m), the little dogwood by the porch, the big spreading
+                  tree at the motor court's NW corner, five open fruit trees on the orchard terrace, the square grey
+                  planter with a standard tree on the north porch (planter_tree).
                   Every crown keeps CLEAR (0.42 m) from the house and never reaches under a roof (the house zone's
-                  mesh is the obstacle: _obstacle / house_bad; clusters are shrunk, pushed off or dropped).
+                  mesh is the obstacle: _obstacle / house_bad; lumps are shrunk, pushed off or dropped).
   plant_shrubs    the 10 round shrubs, the three hedges (a row of clipped balls west of the synthetic lawn, the hedge
-                  mass along the gravel path, the tall west boundary screen), low mounds in the planting beds (dense in
-                  the front beds) and the two shrubs flanking the entry steps
+                  mass along the gravel path, the tall west boundary screen), the bed plants: small mounds on the
+                  mulch where the aerial shows them (BED_PLANTS / BED_SHRUBS, aerial pixels) or at the density the
+                  ground photographs show (BED_SCATTER), and the two loose shrubs flanking the entry steps
   plant_belts     the tree belts inside the aerial's footprint: north (dark evergreen oaks; a low line NW of the
-                  pool), east (leafy trees), south (the yellow-green screen with a few birches), west (a lower
-                  screen), each with a closed hedge / understorey along its lot side; four crown forms and a spread
-                  of sizes (belt_tree), none on the driveway's run to the lot edge; all broadleaf, kept under the
-                  sight lines of the views that see the yard (SIGHT_EYES)
+                  pool; the big live oak behind the fireplace), east (leafy trees), south (the yellow-green screen
+                  with a few birches), west (a lower screen), each with a closed hedge / understorey along its lot
+                  side that hangs over the retaining walls' tops; four crown forms and a spread of sizes (belt_tree),
+                  none on the driveway's run to the lot edge; all broadleaf, kept under the sight lines of the views
+                  that see the yard (SIGHT_EYES)
   plant_context   beyond the aerial: neighbour buildings seen in p28 (positions = p28 rays on the ground plane, +-2 m:
                   the tile-roofed house south of the lot and the one across its road, the shake-roofed building at the
                   SW corner, the grey-roofed house and the pool + pool house to the west), trees around them in
                   clumps with clearings between (small garden trees, oaks, a few big crowns, single tall conifers and
-                  three far conifer clumps; none on zone ground's street / lane), standing on the far ground as zone
-                  ground lays it (_far_z), three columnar poplars, a far canopy and wooded hills on the horizon.
+                  three far conifer clumps; two coarse lumps each beyond 60 m; none on zone ground's street / lane, a
+                  row of tall trees along the lane's east side), standing on the far ground as zone ground lays it
+                  (_far_z), three columnar poplars, a far canopy and wooded hills on the horizon.
 
-Crowns are flat-shaded displaced icospheres ("blobs"); trunks 5/6-sided tapered tubes.  Everything is seeded.
+Crowns are lumps (displaced icospheres) with SHARED vertices and smooth normals (r3, the looks lane's request: the
+foliage look shades the round form, not facets; the GLB is half the size); trunks are round-shaded tapered tubes.
+Everything is seeded.
 """
 from __future__ import annotations
 
@@ -70,7 +78,7 @@ MATERIALS = {
 }
 
 # ---- the site trees: kind, crown-top height above the ground (m), how the height was found ------------------------
-#   kind: big / birch / fruit / blossom; the others are built by their FORMS entry (the kind is a label)
+#   kind: big / fruit / blossom; the others are built by their FORMS entry (the kind is a label); the birches: BIRCHES
 TREES = {
     'tree_big_nw': ('big', 12.0, 'p28 ray: crown 5..11.5 m'),
     'tree_lawn1': ('round', 5.0, 'typ (young ornamental)'),
@@ -412,17 +420,6 @@ def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light')):
         rr = r * 0.36
         blob(geo, leaf[0], (x + 0.3 * r * math.cos(a), y + 0.3 * r * math.sin(a), z + h - rr * 0.78),
              (rr, rr, rr * 0.75), rs, level=1)
-
-
-def fruit_tree(geo, xy, h, r, rs):
-    """A compact round-headed fruit tree: one crown on a short stem (the in-leaf frames show tight balls)."""
-    x, y = xy
-    z = _gz(x, y)
-    tube(geo, 'pl_bark', [(x, y, z - 0.1), (x, y, z + 0.45 * h)], [0.07, 0.05], n=5)
-    blob(geo, 'pl_leaf', (x, y, z + 0.66 * h), (r, r, 0.36 * h), rs, level=1, lump=0.16)
-    a = rs.uniform(0, 6.28)
-    blob(geo, 'pl_leaf', (x + 0.35 * r * math.cos(a), y + 0.35 * r * math.sin(a), z + 0.78 * h), (0.6 * r, 0.6 * r, 0.22 * h),
-         rs, level=0, lump=0.16)
 
 
 def _prof(t, tw):
@@ -1046,7 +1043,7 @@ def shrubs():
         big.append((q, r, hh, mat))
         keep_off.append(Point(q).buffer(r + 0.15))
     keep_off = unary_union(keep_off + [_poly('site.hedge_path'), _poly('site.hedge_lawn_west')])
-    mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf_light', 'pl_leaf', 'pl_leaf_maple', 'pl_blossom']
+    mats = ['pl_leaf_light', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_dark', 'pl_leaf_maple', 'pl_blossom']    # lavender, perennials
     nb = 0
 
     def mound(q, r, rs, hh=None):
@@ -1100,7 +1097,14 @@ def shrubs():
         if allbeds is not None and not allbeds.buffer(-0.4).contains(pt):
             from shapely.ops import nearest_points
             pt = nearest_points(allbeds.buffer(-0.4), pt)[0]
-        _ball(geo, 'pl_leaf', pt.x, pt.y, 0.6, 1.25, rs, level=1, lump=0.15)
+        # hero: loose, airy shrubs (a rose bush left, a 1.2 m shrub right of the steps), not clipped balls
+        zq = _gz(pt.x, pt.y)
+        for i in range(6):
+            a = i * 1.047 + rs.uniform(-0.3, 0.3)
+            k = rs.uniform(0.15, 0.45)
+            rr = rs.uniform(0.28, 0.40)
+            blob(geo, 'pl_leaf_light' if i % 3 else 'pl_leaf', (pt.x + k * math.cos(a), pt.y + k * math.sin(a),
+                 zq + rs.uniform(0.3, 0.8)), (rr, rr, rr * 1.1), rs, level=0, lump=0.3, zmin=zq - 0.03)
     return Part('plant_shrubs', geo, group='plants', extras=dict(bed_plants=nb))
 
 

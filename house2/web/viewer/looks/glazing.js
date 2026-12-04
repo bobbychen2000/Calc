@@ -34,6 +34,8 @@ const MAIN_VERTEX = /* glsl */`
 const PARS_FRAGMENT = /* glsl */`
 uniform float uGlzDusk;      // 0 day, 1 dusk
 uniform float uGlzEnvK;      // 1 / gain of the image-based light: reflections match the sky as it looks
+uniform vec4 uGlzPool;       // a pool the ground-floor panes may mirror: centre x, z, half length, half width (three axes)
+uniform vec3 uGlzPoolR;      // ... its long axis (cos, sin) and the level of the terrace
 varying vec2 vGlzUv;
 varying vec3 vGlzW;
 varying vec3 vGlzN;
@@ -180,7 +182,7 @@ float glzCrowns(float x, float N, float sd, out float u, out float id) {
 
 // What a pane mirrors: the sky of the image-based light, a line of trees (round crowns, a few conifers, the fresh
 // greens of spring), neighbouring houses between them, a clipped screen and hedge at their foot, lawn and paving below.
-vec3 glzWorld(vec3 P, vec3 R, vec3 sunDir, vec3 sunCol, vec3 skyAmb, float aa, float tk) {
+vec3 glzWorld(vec3 P, vec3 R, vec3 sunDir, vec3 sunCol, vec3 skyAmb, float aa, float tk, float houses) {
   vec3 col = vec3(0.0);
   #ifdef ENVMAP_TYPE_CUBE_UV
     col = textureCubeUV(envMap, normalize(vec3(R.x, max(R.y, 0.0), R.z)), 0.02).rgb * uGlzEnvK;
@@ -215,7 +217,7 @@ vec3 glzWorld(vec3 P, vec3 R, vec3 sunDir, vec3 sunCol, vec3 skyAmb, float aa, f
   float q1 = glzH(hi * 3.3 + 0.7), q2 = glzH(hi * 5.1 + 1.9), q3 = glzH(hi * 6.7 + 4.3);
   float hw = 0.2 + 0.2 * q2, du = abs(hf - 0.5) / hw, wallH = 0.085 + 0.05 * q3, ea = aa / (0.5236 * hw);
   float roofH = wallH + 0.085 * max(0.0, 1.0 - du) * (0.5 + 0.5 * q2);
-  float inX = (1.0 - smoothstep(1.0 - ea, 1.0 + ea, du)) * step(0.4, q1);
+  float inX = (1.0 - smoothstep(1.0 - ea, 1.0 + ea, du)) * step(0.4, q1) * houses;
   vec3 wallC = (q2 > 0.5 ? vec3(0.80, 0.79, 0.76) : vec3(0.31, 0.36, 0.41)) * (sunE * front + skyAmb);
   float sx = (hf - 0.5) / hw * 2.6, wy = tn / wallH;
   float win = (1.0 - smoothstep(0.26 - ea * 2.6, 0.26 + ea * 2.6, abs(fract(sx + 0.5) - 0.5))) * smoothstep(0.34 - aa * 8.0, 0.34 + aa * 8.0, wy) * (1.0 - smoothstep(0.74 - aa * 8.0, 0.74 + aa * 8.0, wy));
@@ -284,10 +286,12 @@ const MAIN_FRAGMENT = /* glsl */`
       gRoom = glzRoom(vec3(gP, 0.0), normalize(gRd), gS, gW, gHead, gKind, gShade, gSky, gAA);
     #endif
     if (gPlain > 0.5) gRoom = vec4(mix(vec3(0.016, 0.018, 0.020), vec3(0.95, 0.70, 0.40) * (0.35 + 0.65 * glzH(gS + 0.5)), uGlzDusk), 0.04);
-    // reflection: the pane is not quite flat (a plain pane a little flatter: its warped bands read as a swirl)
-    float gWob = mix(1.0, 0.35, gPlain);
+    // reflection: the pane is not quite flat (a plain pane a little flatter: its warped bands read as a swirl); every
+    // window of plain panes leans a hair its own way, so two windows side by side do not mirror one and the same sky
+    float gWob = mix(1.0, 0.6, gPlain);
     vec3 gNn = normalize(gNw + gWob * gT * (0.011 * sin(gP.x * 2.3 + gS) + 0.006 * sin(gP.y * 3.1 + gS * 1.7))
-      + gWob * vec3(0.0, 1.0, 0.0) * (0.008 * sin(gP.y * 1.9 + gP.x * 0.7 + gS * 2.3)));
+      + gWob * vec3(0.0, 1.0, 0.0) * (0.008 * sin(gP.y * 1.9 + gP.x * 0.7 + gS * 2.3))
+      + gPlain * (gT * 0.03 * (glzH(gS * 1.3 + 0.7) - 0.5) + vec3(0.0, 1.0, 0.0) * 0.03 * (glzH(gS * 2.1 + 3.3) - 0.5)));
     float gC = clamp(dot(-gV, gNn), 0.0, 1.0);
     float gF = 0.15 + 0.85 * pow(1.0 - gC, 5.0);                          // insulated unit: four surfaces
     vec3 gR = reflect(gV, gNn);
@@ -298,35 +302,46 @@ const MAIN_FRAGMENT = /* glsl */`
     #endif
     float gRA = clamp(length(fwidth(gR)) * 1.2, 0.003, 0.2);
     if (gPlain < 0.5) {
-      glzSpec = glzWorld(vGlzW, gR, gSunD, gSunC, gSky, gRA, 1.0) * gF;
+      glzSpec = glzWorld(vGlzW, gR, gSunD, gSunC, gSky, gRA, 1.0, 1.0) * gF;
     } else {
-      // No room behind (uncoded panes): the pane is a dark mirror.  A low, grey-green tree line in it (tk 0.3).
-      vec3 gW = glzWorld(vGlzW, gR, gSunD, gSunC, gSky, gRA, mix(0.3, 0.5, gUp));      // upper: the tree line to ~13 deg
+      // No room behind (uncoded panes): the pane is a dark mirror of the garden -- trees all round the lot (no
+      // neighbours' houses: the hedges and belts hide them), the sky above them.
       float gTn = gR.y / max(length(gR.xz), 1e-4);
       float gL;
       if (gUp > 0.5) {
-        // UPPER STOREY: open sky above -- the panes mirror it deep blue at ~0.55 of the sky they face (hero: upper
-        // panes sRGB 75-84 122-142 175-221 under a sky of 127 168 239), the ground below the horizon only at the
-        // pane's Fresnel (seen from the drone the windows stay dark, p28 / p29); a knee for the sun's glint
-        // the sky in the pane is deeper than the sky beside it (polarised by the reflection): its blue pushed to the
-        // hero's (0.33, 1.04, 2.4) x luminance -- the trees and houses mirrored keep their own colours
+        // UPPER STOREY: the sky over a tree line that reaches 12 - 28 deg (the belts round the lot, the birches at
+        // the front): from the ground the panes show crowns below and sky above them, darker toward the sill -- not
+        // one blue card (hero at full size; right window 40 78 128, left 75 107 140, p01 76 112 149 under a sky of
+        // 127 168 239).  The sky in the pane is deeper than the sky beside it (polarised by the reflection); seen from
+        // the drone the panes look down at the ground and stay dark (p28 / p29).
+        vec3 gW = glzWorld(vGlzW, gR, gSunD, gSunC, gSky, gRA, 1.15, 0.0);
         float gLw = max(dot(gW, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
         float gBlue = smoothstep(0.05, 0.35, (gW.b - gW.r) / gLw) * smoothstep(-0.02, 0.08, gTn);
-        gW = mix(gW, gLw * vec3(0.33, 1.04, 2.4), gBlue);
-        glzSpec = gW * mix(gF, mix(0.55, 0.46, gBlue), smoothstep(-0.03, 0.12, gTn));
+        gW = mix(gW * 0.8, gLw * vec3(0.50, 1.03, 1.9) * mix(0.82, 1.0, smoothstep(0.1, 0.7, gTn)), gBlue);
+        glzSpec = gW * mix(gF, mix(0.50, 0.29, gBlue), smoothstep(-0.03, 0.12, gTn));
         gL = dot(glzSpec, vec3(0.2126, 0.7152, 0.0722));
         glzSpec /= 1.0 + max(gL - 0.6, 0.0) * 1.5;
       } else {
-        // GROUND FLOOR: every ground-floor window and door of this house stands under a porch roof (the wraparound
-        // front porch, the rear loggia, the north porch): above eye level the pane mirrors the porch ceiling in shade,
-        // the sunlit garden only in a band about the horizon, the porch floor below -- the panes read near black
-        // (hero: 32 31 31), the door's lites catch the garden as light glints, never a green sheet
+        // GROUND FLOOR: every ground-floor window and door of this house stands under a porch roof: above eye level
+        // the pane mirrors the porch ceiling in shade, the garden only in a band about the horizon; below it the porch
+        // floor near the pane and, beyond the porch, the terrace in the sun -- and the pool where the ray lands in it
+        // (p21: the loggia's doors carry the pool's turquoise and the bright paving) -- the panes read near black from
+        // the front (hero: 32 31 31), never a green sheet
+        vec3 gW = glzWorld(vGlzW, gR, gSunD, gSunC, gSky, gRA, 0.3, 0.0);
         vec3 gCeil = vec3(0.80, 0.78, 0.72) * gSky * 0.08;
         float gBand = smoothstep(0.10, 0.03, gTn) * smoothstep(-0.09, -0.02, gTn);
-        vec3 gFloor = gW * 0.35;
+        float gT0 = max(vGlzW.y - uGlzPoolR.z, 0.3) / max(-gR.y, 0.03);
+        vec2 gHit = vGlzW.xz + gR.xz * gT0, gQ = gHit - uGlzPool.xy;
+        gQ = vec2(gQ.x * uGlzPoolR.x + gQ.y * uGlzPoolR.y, gQ.y * uGlzPoolR.x - gQ.x * uGlzPoolR.y);
+        float gIn = (1.0 - smoothstep(uGlzPool.z - 0.15, uGlzPool.z + 0.15, abs(gQ.x))) * (1.0 - smoothstep(uGlzPool.w - 0.15, uGlzPool.w + 0.15, abs(gQ.y)));
+        float gSunH = max(length(gSunD.xz), 1e-4);
+        float gOpen = smoothstep(-0.25, 0.35, dot(gNw.xz, gSunD.xz) / gSunH);      // the house's own shadow lies in front of the panes that face away from the sun
+        vec3 gLit = gSunC * 0.3183 * max(gSunD.y, 0.0) * gOpen + gSky;
+        vec3 gTer = mix(vec3(0.46, 0.44, 0.40), vec3(0.035, 0.26, 0.33) * 1.4, gIn) * gLit;
+        vec3 gFloor = mix(gW * 0.35, gTer, smoothstep(2.2, 4.5, gT0 * length(gR.xz)) * (1.0 - smoothstep(30.0, 60.0, gT0)));
         glzSpec = mix(mix(gFloor, gCeil, smoothstep(-0.02, 0.06, gTn)), gW * 0.65, gBand);
         gL = dot(glzSpec, vec3(0.2126, 0.7152, 0.0722));
-        glzSpec = mix(vec3(gL), glzSpec, 0.4) * gF;                     // dimly seen: a grey-green, not a green
+        glzSpec = mix(vec3(gL), glzSpec, mix(0.4, 0.85, smoothstep(0.0, -0.08, gTn))) * gF;      // dimly seen: a grey-green, not a green; the terrace keeps its colour
       }
     }
     totalEmissiveRadiance += gRoom.rgb * (1.0 - gF) * vec3(0.87, 0.91, 0.89);
@@ -343,6 +358,8 @@ function glassMaterial(ctx, shared) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uGlzDusk = shared.uGlzDusk;
     shader.uniforms.uGlzEnvK = shared.uGlzEnvK;
+    shader.uniforms.uGlzPool = SITE.uGlzPool;
+    shader.uniforms.uGlzPoolR = SITE.uGlzPoolR;
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', PARS_VERTEX + 'void main() {')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n' + MAIN_VERTEX);
@@ -353,9 +370,12 @@ function glassMaterial(ctx, shared) {
       // perfectly smooth pane would only add fireflies
       .replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;', 'vec3 totalSpecular = glzSpec;');
   };
-  m.customProgramCacheKey = () => 'glazing-glass-8-' + ss;
+  m.customProgramCacheKey = () => 'glazing-glass-9-' + ss;
   return m;
 }
+
+// what a property tells its panes (set by its look module): the pool to mirror, the terrace's level
+export const SITE = { uGlzPool: { value: [0, 0, -1, -1] }, uGlzPoolR: { value: [1, 0, 0] } };
 
 export function register(lib) {
   const shared = { uGlzDusk: { value: 0 }, uGlzEnvK: { value: 1 } };

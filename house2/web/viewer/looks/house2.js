@@ -31,6 +31,7 @@ import {
   surface, flatNR, macroNoise,
 } from './textures.js';
 import { C as SC, q, bk, put, pick, paint, grooveTex, shingleTex, groundTex, strokes, canvasNR, css, lawnTex, mulchTex, PAVER, coursedTex } from './surfaces.js';
+import { SITE as GLASS_SITE } from './glazing.js';
 
 // ------------------------------------------------------------------------------------------------ colours
 const C = {
@@ -45,6 +46,7 @@ const C = {
   flag: [1.0, 0.965, 0.91],
   coping: [0.60, 0.61, 0.60],              // thermal bluestone coping, light grey (p22 216 218 218)
   wallCap: [0.46, 0.47, 0.47],
+  blockCap: [0.30, 0.30, 0.295],
   stoneCap: [0.36, 0.38, 0.40],
   chips: [1.25, 1.2, 1.1],
   turf: [1.35, 1.12, 1.8],
@@ -145,32 +147,56 @@ function ashlar(units, rnd, maxW, maxH, stop = 0.55) {
 }
 
 // pieces with joints (flagstone, veneer, dry-stacked walls): o.layout(rnd) gives the rects in units of a
-// o.units x o.unitsV tile of o.tile x o.tileV metres
+// o.units x o.unitsV tile of o.tile x o.tileV metres.
+// o.mottle = { stains: [[rgb, share], ...], amount, s1, s2 (pixels of noise per pixel), band }: natural stone is never
+// one tone -- every piece carries blotches of two stains of its own (rust, cream, manganese dark, grey) with soft-edged
+// borders, and bedding streaks along the course (the fireplace's quartzite in p24, the flagstones of p22 at full size:
+// r3's one-colour rectangles with thin outlines read as tiles).  o.edgeAO: the piece darkens toward its joints.
 function piecesTex(ctx, key, o) {
   return shared(key, () => timed(key, () => {
     const w = q(ctx, o.size || 1024), W = o.tile, H = o.tileV || o.tile, h = Math.round(w * H / W), upx = w / o.units, rnd = prng(o.seed);
     const { A, B, W: Wn, S, M } = bk(ctx);
+    const mo = o.mottle || null, pxs = (o.size || 1024) / w;      // the noise is laid in full-size pixels on the low tier too
     const rects = o.layout(rnd).map((r) => {
       const c = pick(o.palette, rnd()), c2 = pick(o.palette, rnd()), l = 1 + (rnd() - 0.5) * o.toneVar;
+      const q1 = mo ? pick(mo.stains, rnd()) : c, q2 = mo ? pick(mo.stains, rnd()) : c;
       return { x0: r.x0 * upx, x1: r.x1 * upx, y0: r.y0 * upx, y1: r.y1 * upx, col: [c[0] * l, c[1] * l, c[2] * l], col2: [c2[0] * l, c2[1] * l, c2[2] * l],
+        s1: q1, s2: q2, t1: -0.25 + rnd() * 0.75, t2: -0.1 + rnd() * 0.7, bd: rnd(),
         ox: (rnd() * S) | 0, oy: (rnd() * S) | 0, off: rnd() - 0.5, tx: (rnd() - 0.5), ty: (rnd() - 0.5) };
     });
     const { id, edge } = rasterRects(w, h, rects, o.round || 0);
     const alb = new Uint8Array(w * h * 4), hgt = new Float32Array(w * h), rgh = new Float32Array(w * h);
     const jw = o.joint * w / W * 0.5, J = o.jointColor, bev = o.bevel * w / W, vein = o.vein || 0, tilt = (o.tilt || 0) / upx;
+    const eao = o.edgeAO ?? 0.12, f1 = mo ? (mo.s1 || 3) * pxs : 0, f2 = mo ? (mo.s2 || 6) * pxs : 0, band = mo ? mo.band ?? 0.5 : 0, rough2 = o.cleft2 ?? 0;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = y * w + x, s = rects[id[i]] || rects[0];
         const a = A[((y + s.oy) & M) * S + ((x + s.ox) & M)], b = B[((y + s.oy) & M) * S + ((x + s.ox) & M)], wn = Wn[(i * 7) & (S * S - 1)];
         const e = edge[i] + (o.chip || 0) * b;
         const m = smooth(jw - 0.7, jw + 0.7, e), bv = bev > 0 ? smooth(jw, jw + bev, e) : 1;
-        const l = (1 + o.cloud * a + o.grain * b + o.speck * wn) * (0.88 + 0.12 * bv);
+        const l = (1 + o.cloud * a + o.grain * b + o.speck * wn) * (1 - eao + eao * bv);
         const k = vein ? smooth(-0.1, 0.4, A[((y * 2 + s.ox) & M) * S + ((x * 2 + s.oy) & M)]) * vein : 0;      // a second tone bleeding through the piece
         const c = s.col, d = s.col2;
-        const cr = (c[0] + (d[0] - c[0]) * k) * l, cg = (c[1] + (d[1] - c[1]) * k) * l, cb = (c[2] + (d[2] - c[2]) * k) * l;
+        let cr = c[0] + (d[0] - c[0]) * k, cg = c[1] + (d[1] - c[1]) * k, cb = c[2] + (d[2] - c[2]) * k;
+        let hm = 0;
+        if (mo) {
+          // two stains per piece: blotches of ~10-20 cm and of ~5-8 cm, stretched along the bed (band)
+          const yb = (y * (1 + band)) | 0;
+          const n1 = A[((yb * f1 + s.oy) & M) * S + (((x * f1) | 0) + s.ox & M)] + 0.35 * b;
+          const n2 = A[((yb * f2 + s.ox * 3) & M) * S + (((x * f2) | 0) + s.oy * 5 & M)] + 0.25 * b;
+          const k1 = smooth(s.t1, s.t1 + 0.22, n1) * mo.amount, k2 = smooth(s.t2, s.t2 + 0.16, n2) * mo.amount * 0.85;
+          cr += (s.s1[0] - cr) * k1; cg += (s.s1[1] - cg) * k1; cb += (s.s1[2] - cb) * k1;
+          cr += (s.s2[0] - cr) * k2; cg += (s.s2[1] - cg) * k2; cb += (s.s2[2] - cb) * k2;
+          // faint bedding lines (the stone splits along them)
+          const st = B[((y * 5 + s.oy) & M) * S + ((x >> 2) + s.ox & M)];
+          const lk = 1 - (mo.lines ?? 0.1) * smooth(0.25, 0.7, st) * (0.4 + 0.6 * s.bd);
+          cr *= lk; cg *= lk; cb *= lk;
+          hm = n1 * 0.6 + n2 * 0.4;
+        }
+        cr *= l; cg *= l; cb *= l;
         put(alb, i * 4, J[0] + (cr - J[0]) * m, J[1] + (cg - J[1]) * m, J[2] + (cb - J[2]) * m);
         const cx = x - (s.x0 + s.x1) * 0.5, cy = y - (s.y0 + s.y1) * 0.5;
-        hgt[i] = m * (o.cleft * a + o.cleft * 0.4 * b + o.lip * s.off + tilt * (cx * s.tx + cy * s.ty)) - (1 - bv) * o.bevelDepth - (1 - m) * o.jointDepth;
+        hgt[i] = m * (o.cleft * a + o.cleft * 0.4 * b + rough2 * hm + o.lip * s.off + tilt * (cx * s.tx + cy * s.ty)) - (1 - bv) * o.bevelDepth - (1 - m) * o.jointDepth;
         rgh[i] = o.rough + (1 - m) * (0.97 - o.rough) + 0.05 * b;
       }
     }
@@ -178,45 +204,58 @@ function piecesTex(ctx, key, o) {
   }));
 }
 
-// full-range flagstone: light grey, blue-grey, buff, tan-rust, lilac (p21, p22: mean sunlit 199 193 186)
-const FLAG = {
-  seed: 12366, tile: 3.66, units: 12, layout: (rnd) => ashlar(12, rnd, 3, 3, 0.45), joint: 0.014, jointColor: [0.27, 0.25, 0.22], jointDepth: 0.004,
-  bevel: 0.006, bevelDepth: 0.0008, round: 1.5, cleft: 0.0016, lip: 0.0015, cloud: 0.16, grain: 0.09, speck: 0.04, rough: 0.82, toneVar: 0.14, vein: 0.55,
-  // (r3: f134 / p22 at full size show a third of the slabs buff, tan or rust beside the blue-greys -- more of them, and
-  // more distinct, than r2's mix; the patch still sets the mean)
-  palette: [[[0.55, 0.555, 0.55], 0.24], [[0.45, 0.495, 0.535], 0.24], [[0.60, 0.53, 0.43], 0.18], [[0.55, 0.42, 0.30], 0.08], [[0.50, 0.49, 0.50], 0.13], [[0.62, 0.60, 0.55], 0.09], [[0.50, 0.44, 0.40], 0.04]],
-};
-// the fireplace and seat wall: tan / rust / grey / cream ashlar veneer (p24)
-const FIRE = {
-  seed: 77, size: 512, tile: 1.6, units: 16, layout: (rnd) => ashlar(16, rnd, 4, 3, 0.5), joint: 0.008, jointColor: [0.05, 0.045, 0.04], jointDepth: 0.012,
-  bevel: 0.012, bevelDepth: 0.004, round: 2, chip: 1.0, cleft: 0.006, lip: 0.012, tilt: 0.004, cloud: 0.16, grain: 0.1, speck: 0.04, rough: 0.9, toneVar: 0.34, vein: 0.55,
-  // p22 / p24 / p26 at full size: near-black browns beside cream and grey pieces, rust stains -- far more contrast than a
-  // one-tone tan (the drawn look takes the swatch's mean; these set its spread)
-  palette: [[[0.40, 0.33, 0.25], 0.22], [[0.33, 0.22, 0.14], 0.14], [[0.32, 0.315, 0.31], 0.18], [[0.52, 0.46, 0.37], 0.12], [[0.15, 0.125, 0.10], 0.14],
-    [[0.40, 0.38, 0.35], 0.10], [[0.44, 0.27, 0.15], 0.10]],
-};
-// porch piers, the chimney, the house's stone base: the same quarry as the fireplace in a smaller ashlar -- pieces
-// 10 - 35 cm wide, 5 - 20 cm high, grey-brown and tan, dark joints (the hero's piers at full size, p01, p28's chimney)
-// r3: laid in COURSES of 10 - 20 cm with stones 15 - 40 cm long (the guillotine ashlar cut 5 cm x 20 cm slivers that
-// stacked into vertical stripes on the piers), a narrower, greyer spread (the hero's piers in shade: grey-brown, low
-// contrast; the patch's mean sets the tone)
-const PIER = {
-  seed: 404, tile: 1.6, units: 32, layout: (rnd) => courses([3, 2, 4, 2, 3, 3, 2, 4, 3, 2, 4], 3, 8, 32)(rnd), joint: 0.007, jointColor: [0.05, 0.045, 0.04], jointDepth: 0.012,
-  bevel: 0.01, bevelDepth: 0.004, round: 1.5, chip: 1.0, cleft: 0.006, lip: 0.01, tilt: 0.004, cloud: 0.12, grain: 0.1, speck: 0.04, rough: 0.92, toneVar: 0.18, vein: 0.3,
-  palette: [[[0.30, 0.28, 0.25], 0.30], [[0.26, 0.235, 0.20], 0.24], [[0.33, 0.32, 0.30], 0.18], [[0.36, 0.31, 0.25], 0.13], [[0.20, 0.18, 0.16], 0.15]],
-};
-// courses of stones in units of 5 cm: rows = course heights, lengths lo .. hi units, a random start per course
-const courses = (rows, lo, hi, W = 48) => (rnd) => {
+// courses of stones in units (5 cm): rows = course heights, lengths lo .. hi units, a random start per course; a course
+// of at least 4 units is here and there laid as two thinner stones on top of each other (split = share of such stones)
+const courses = (rows, lo, hi, W = 48, split = 0) => (rnd) => {
   const out = [];
   let y = 0;
   for (const hh of rows) {
     let x = Math.floor(rnd() * 6);
     const end = x + W;
-    while (x < end) { let len = lo + Math.floor(rnd() * (hi - lo + 1)); if (end - x - len < lo) len = end - x; out.push({ x0: x, x1: x + len, y0: y, y1: y + hh }); x += len; }
+    while (x < end) {
+      let len = lo + Math.floor(rnd() * (hi - lo + 1));
+      if (end - x - len < lo) len = end - x;
+      if (hh >= 4 && rnd() < split) {
+        const h1 = 2 + Math.floor(rnd() * (hh - 3));
+        out.push({ x0: x, x1: x + len, y0: y, y1: y + h1 }, { x0: x, x1: x + len, y0: y + h1, y1: y + hh });
+      } else out.push({ x0: x, x1: x + len, y0: y, y1: y + hh });
+      x += len;
+    }
     y += hh;
   }
   return out;
 };
+
+// the quartzite of this property (the fireplace in p24 / p23 / p26, the house's base in p01, the piers in the hero):
+// cream, buff and grey pieces with rust and near-black stains, split faces, tight dark joints.  LINEAR albedos of the
+// stone in the sun; the photo patch's mean sets the tone of the whole (surface() swatchMatch).
+const QUARTZITE = [[[0.50, 0.44, 0.34], 0.26], [[0.41, 0.35, 0.26], 0.20], [[0.33, 0.32, 0.30], 0.18], [[0.45, 0.42, 0.37], 0.16], [[0.37, 0.25, 0.15], 0.10], [[0.20, 0.165, 0.135], 0.10]];
+const STAINS = [[[0.40, 0.23, 0.11], 0.24], [[0.58, 0.52, 0.42], 0.28], [[0.10, 0.085, 0.07], 0.18], [[0.35, 0.345, 0.335], 0.18], [[0.30, 0.19, 0.10], 0.12]];
+const STONE = { joint: 0.009, jointColor: [0.035, 0.03, 0.026], jointDepth: 0.016, bevel: 0.016, bevelDepth: 0.006, round: 2.5, chip: 1.2, cleft: 0.007, cleft2: 0.006, lip: 0.012,
+  tilt: 0.004, cloud: 0.18, grain: 0.12, speck: 0.05, rough: 0.9, toneVar: 0.30, vein: 0.35, edgeAO: 0.3,
+  mottle: { stains: STAINS, amount: 0.7, s1: 3, s2: 7, band: 0.6, lines: 0.12 }, palette: QUARTZITE };
+
+// full-range flagstone (p21, p22, p26 at full size): natural-cleft slabs 0.3 - 0.9 m in a random ashlar -- warm light
+// greys and blue-greys, a fifth of them buff or tan, a few rust; every slab clouded and veined with a second tone, the
+// cleft face in low relief, sanded joints darker than the stone.  (r3's palette of plain pastel fills -- peach, lilac,
+// pale blue -- read as vinyl tiles.)  The patch sets the mean (sunlit 199 193 186).
+const FLAG = {
+  seed: 12366, tile: 3.66, units: 12, layout: (rnd) => ashlar(12, rnd, 3, 3, 0.45), joint: 0.016, jointColor: [0.20, 0.185, 0.165], jointDepth: 0.005,
+  bevel: 0.012, bevelDepth: 0.0012, round: 2.5, chip: 0.6, cleft: 0.0022, cleft2: 0.0016, lip: 0.0018, cloud: 0.14, grain: 0.10, speck: 0.05, rough: 0.84, toneVar: 0.16, vein: 0.4, edgeAO: 0.14,
+  mottle: { stains: [[[0.56, 0.44, 0.30], 0.30], [[0.47, 0.30, 0.17], 0.14], [[0.40, 0.43, 0.46], 0.26], [[0.60, 0.585, 0.56], 0.18], [[0.30, 0.29, 0.28], 0.12]], amount: 0.6, s1: 1.6, s2: 4, band: 0, lines: 0.06 },
+  palette: [[[0.52, 0.515, 0.50], 0.30], [[0.43, 0.46, 0.49], 0.22], [[0.47, 0.46, 0.45], 0.14], [[0.56, 0.49, 0.39], 0.16], [[0.50, 0.39, 0.27], 0.07], [[0.58, 0.565, 0.53], 0.08], [[0.36, 0.37, 0.39], 0.03]],
+};
+// the fireplace and its seat wall: ashlar veneer of that quartzite in courses of 10 - 30 cm, stones 15 - 50 cm long,
+// a third of the taller courses laid as two thinner stones (p24)
+const FIRE = { ...STONE, seed: 77, tile: 2.4, units: 48, layout: courses([4, 3, 5, 3, 4, 6, 3, 4, 5, 3, 4, 4], 3, 10, 48, 0.3) };
+// porch piers, the chimney, the house's stone base: the same stone in LARGER blocks -- 25 - 80 cm long, 15 - 30 cm high
+// (p01's garage base at full size, the hero's piers: blocks 20 - 30 cm high); r3's 10 - 20 cm courses read as brick
+const PIER = { ...STONE, seed: 404, tile: 2.4, units: 48, layout: courses([4, 5, 3, 6, 4, 5, 4, 6, 3, 5, 3], 5, 16, 48, 0.12), toneVar: 0.24,
+  mottle: { stains: STAINS, amount: 0.75, s1: 2.2, s2: 6, band: 0.8, lines: 0.12 } };
+// the low garden walls and the stair's cheek walls by the fireplace (ground zone 'fieldstone', p22 / p24): the same
+// stone dry-stacked in thin courses of 5 - 15 cm
+const LEDGE = { ...STONE, seed: 515, tile: 2.4, units: 48, layout: courses([2, 3, 2, 1, 3, 2, 2, 3, 1, 2, 3, 2, 2, 3, 2, 1, 2, 3, 2, 3, 2, 2], 3, 11, 48, 0), joint: 0.006, jointDepth: 0.02,
+  lip: 0.016, toneVar: 0.26, mottle: { stains: STAINS, amount: 0.7, s1: 3, s2: 7, band: 1.5, lines: 0.16 } };
 // retaining walls: grey split-face concrete block, 10 cm courses with a few 5 cm ones, units 20 - 60 cm, one grey with
 // a little warm / cool drift; the face is broken stone, so the relief is strong and the joints thin (p18, p23, p24)
 const BLOCK = {
@@ -225,16 +264,16 @@ const BLOCK = {
   bevel: 0.006, bevelDepth: 0.004, round: 1.0, chip: 1.4, cleft: 0.009, lip: 0.006, tilt: 0.002, cloud: 0.10, grain: 0.16, speck: 0.08, rough: 0.95, toneVar: 0.10, vein: 0.15,
   palette: [[[0.20, 0.195, 0.185], 0.40], [[0.18, 0.172, 0.16], 0.28], [[0.22, 0.215, 0.205], 0.18], [[0.165, 0.165, 0.168], 0.14]],
 };
-// thermal-finish bluestone of the front steps and porch floor: even blue-grey slabs 0.61 wide (hero: the treads darker
-// and bluer than the full-range walk below them)
+// thermal-finish bluestone of the steps' treads (hero's entry 73 79 86 in the porch's shade, p22's stair 34 36 44 under
+// the tree): even dark blue-grey slabs 0.61 wide, sawn edges
 const THERMAL = {
   seed: 610, tile: 2.44, units: 8, layout: (rnd) => {      // units of 0.305 m: rows of 2, slabs 2 - 4 long
     const out = [];
     for (let y = 0; y < 8; y += 2) { let x = (y / 2) % 2 ? 1 : 0; x -= 2; while (x < 6) { const l = 2 + Math.floor(rnd() * 3); out.push({ x0: Math.max(0, x), x1: Math.min(8, x + l), y0: y, y1: y + 2 }); x += l; } }
     return out.filter((r) => r.x1 > r.x0);
-  }, joint: 0.006, jointColor: [0.09, 0.09, 0.09], jointDepth: 0.003,
-  bevel: 0.004, bevelDepth: 0.0008, round: 0.5, cleft: 0.0005, lip: 0.0008, cloud: 0.08, grain: 0.1, speck: 0.05, rough: 0.85, toneVar: 0.08, vein: 0.25,
-  palette: [[[0.20, 0.215, 0.235], 0.5], [[0.18, 0.19, 0.205], 0.3], [[0.225, 0.23, 0.235], 0.2]],
+  }, joint: 0.006, jointColor: [0.07, 0.07, 0.07], jointDepth: 0.003,
+  bevel: 0.004, bevelDepth: 0.0008, round: 0.5, cleft: 0.0005, lip: 0.0008, cloud: 0.10, grain: 0.1, speck: 0.05, rough: 0.85, toneVar: 0.10, vein: 0.25,
+  palette: [[[0.150, 0.165, 0.185], 0.5], [[0.135, 0.145, 0.16], 0.3], [[0.17, 0.175, 0.185], 0.2]],
 };
 const FIREBRICK = {
   seed: 5, size: 256, tile: 0.92, units: 16, rows: 12, choices: [4], joint: 0.009, jointColor: [0.20, 0.18, 0.16], jointDepth: 0.003,
@@ -793,6 +832,9 @@ const LEAVES = {
 
 // ------------------------------------------------------------------------------------------------ registry
 export function register(lib) {
+  // the pool the loggia's doors mirror (model: centre (0.11, -0.14), 12.63 x 6.05 m, long axis along (0.709, -0.705)); the deck is z = 0
+  GLASS_SITE.uGlzPool.value = [0.11, 0.14, 6.3, 3.0];
+  GLASS_SITE.uGlzPoolR.value = [0.709, 0.705, 0.0];
   lib.onTime(() => { const k = envK(lib.ctx); for (const m of metals) m.envMapIntensity = k * (m.userData.envK || 1); });
   const jointed = (m, ctx) => { m.userData.swatchNR = flatNR(ctx); return m; };      // a photo swatch brings its own joints
 
@@ -863,13 +905,20 @@ export function register(lib) {
   lib.add('dish_white', (ctx) => paint(ctx, [0.72, 0.72, 0.70], 0.4));
 
   // ---- paving, walls, grounds
-  // the zones lay the flights of steps (ground_steps) in the terrace's name: their treads are thermal-finish bluestone,
-  // blue-grey and dark (hero's entry, p22's stair: 24 26 30 in shade against the terrace's light full-range stone) --
-  // such a mesh is handed the treads' entry on its first draw (until the zones name the treads themselves)
+  // Flagstone lies in PLAN, square to the pool (45.8 deg: the entry's diagonal door wall has the same turn, and the hero's
+  // walk runs with it), whatever UVs the terrain, the walks or the house's slabs carry -- one orientation everywhere.
+  const flag = (ctx, extra = {}) => surface(ctx, { ...piecesTex(ctx, 'h2flag', FLAG), color: C.flag, roughness: 1.0, swatchFade: [22, 60], worldUV: 0.80,
+    detail: { kind: 'grit', size: 0.27, albedo: 0.2, normal: 0.3, rough: 0.05 }, macro: { s1: 7.9, s2: 29, amount: 0.07, tint: [1.05, 1.0, 0.93], tintAmount: 0.3 }, ...extra });
+  // The house zone lays the FRONT porch's slab and the entry's steps in the terrace's name; they are thermal bluestone,
+  // dark blue-grey (hero: treads 73 79 86 in the porch's shade beside a walk of 197 185 174) -- the slab's boxes in
+  // plan (x0, y0, x1, y1, z0, z1; the rear loggia's floor at 0.15 is the light full-range stone, p21) are toned down
+  // until those faces carry 'bluestone_thermal' / 'stone_tread'.  A flight of steps laid as its own mesh in this name
+  // (ground_steps & co.) is handed the treads' look on its first draw.
+  const PORCH_FLOOR = [[-23.4, -17.0, -19.2, -6.2, 0.08, 0.45], [-22.0, -20.0, -14.9, -13.6, 0.08, 0.45], [-16.3, -23.7, -6.3, -16.9, 0.08, 0.45],
+    [-19.5, -19.9, -16.9, -17.3, -0.9, 0.45]];      // the slab (its top at 0.28; the terrain under it stays out), the entry's steps
   const STEPS = /(^|_)(steps|stairs?|treads?)(_|$)/i;
   lib.add('bluestone', (ctx) => {
-    const m = surface(ctx, { ...piecesTex(ctx, 'h2flag', FLAG), color: C.flag, roughness: 1.0, swatchFade: [22, 60], worldUV: 0.80,      // laid square to the pool and the house (45.8 deg in plan)
-      detail: { kind: 'grit', size: 0.27, albedo: 0.2, normal: 0.3, rough: 0.05 }, macro: { s1: 7.9, s2: 29, amount: 0.07, tint: [1.05, 1.0, 0.93], tintAmount: 0.3 } });
+    const m = flag(ctx, { boxTint: { boxes: PORCH_FLOOR, k: [0.29, 0.305, 0.325] } });
     m.onBeforeRender = (renderer, scene, camera, geometry, object) => {
       if (!ctx.get || object.material !== m) return;
       if (STEPS.test(object.name) || (object.parent && STEPS.test(object.parent.name))) {
@@ -879,10 +928,9 @@ export function register(lib) {
     };
     return m;
   });
-  // the front walks, should the ground zone give them their own name with UVs running along the walk
-  const walk = (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2flag', FLAG), color: C.flag, roughness: 1.0, swatchFade: [22, 60], level: true,
-    detail: { kind: 'grit', size: 0.27, albedo: 0.2, normal: 0.3, rough: 0.05 }, macro: { s1: 7.9, s2: 29, amount: 0.07, tint: [1.05, 1.0, 0.93], tintAmount: 0.3 } });
-  for (const n of ['bluestone_walk', 'flagstone_walk', 'walk_flagstone']) lib.add(n, walk);
+  // the front walks (ground zone): the same stone, in plan as well -- along the walk's own UVs the slabs fanned out
+  // into wedges round every bend
+  for (const n of ['bluestone_walk', 'flagstone_walk', 'walk_flagstone']) lib.add(n, (ctx) => flag(ctx));
   const thermal = (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2thermal', THERMAL), color: [1, 1, 1], roughness: 1.0,
     detail: { kind: 'grit', size: 0.25, albedo: 0.14, normal: 0.25, rough: 0.04 }, macro: { s1: 3.3, s2: 11, amount: 0.05 } });
   for (const n of ['bluestone_thermal', 'stone_tread', 'porch_stone']) lib.add(n, thermal);
@@ -896,17 +944,17 @@ export function register(lib) {
   const cap = (color) => (ctx) => surface(ctx, { ...groundTex(ctx, 'h2cap', { tile: 1.1, ox: 71, oy: 733, cloud: 0.1, grain: 0.07, speck: 0.04, warm: 0.02, relief: 0.0006 }),
     color, roughness: 0.85, detail: { kind: 'grit', size: 0.22, albedo: 0.2, normal: 0.3 }, macro: { s1: 2.3, s2: 7.9, amount: 0.1 } });
   lib.add('wall_cap', cap(C.wallCap));
+  lib.add('block_cap', cap(C.blockCap));      // the grey block walls' cap units (p23 / p24: the block's own grey, a shade lighter)
   lib.add('yard_stone_cap', cap(C.stoneCap));
   // retaining walls: the grey split-face block (its own patch from p18 sets the tone; the drawn block takes it)
-  const block = (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2block', BLOCK), color: [1, 1, 1], roughness: 1.0, swatchFade: [25, 70],
-    detail: { kind: 'grit', size: 0.23, albedo: 0.18, normal: 0.55 }, macro: { s1: 3.1, s2: 11, amount: 0.07 } });
-  lib.add('fieldstone', block);
-  lib.add('wall_block', block);
-  lib.add('yard_fieldstone', (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2fire', FIRE), color: [0.70, 0.66, 0.62], roughness: 1.0, swatchFade: [25, 70],
-    detail: { kind: 'grit', size: 0.23, albedo: 0.2, normal: 0.45 }, macro: { s1: 2.1, s2: 6.7, amount: 0.06 } }));
-  // piers, chimney, the house's stone base: a smaller ashlar of the fireplace's stone, toned by its patch (same quarry)
-  lib.add('stone_veneer', (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2pier', PIER), color: [1, 1, 1], roughness: 1.0, swatchFade: [25, 70],
-    detail: { kind: 'grit', size: 0.23, albedo: 0.2, normal: 0.45 }, macro: { s1: 2.1, s2: 6.7, amount: 0.06 } }));
+  const stone = (key, spec) => (ctx) => surface(ctx, { ...piecesTex(ctx, key, spec), color: [1, 1, 1], roughness: 1.0, swatchFade: [25, 70],
+    detail: { kind: 'grit', size: 0.23, albedo: 0.2, normal: 0.5 }, macro: { s1: 2.6, s2: 8.3, amount: 0.07 } });
+  lib.add('wall_block', stone('h2block', BLOCK));
+  // the low stacked-stone garden walls and the stair's cheek walls (ground zone 'fieldstone'): the quartzite in thin courses
+  lib.add('fieldstone', stone('h2ledge', LEDGE));
+  lib.add('yard_fieldstone', stone('h2fire', FIRE));
+  // piers, chimney, the house's stone base: the same stone in larger blocks, toned by its own patch
+  lib.add('stone_veneer', stone('h2pier', PIER));
   lib.add('pl_nb_stone', (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2fire', FIRE), color: [1, 1, 1], roughness: 1.0 }));
   // the firebox: brick under years of soot -- near black in p22 / p24 / p26, the brick courses barely showing
   lib.add('yard_firebrick', (ctx) => surface(ctx, { ...coursedTex(ctx, 'h2firebrick', FIREBRICK), color: [0.22, 0.2, 0.19], roughness: 1.0,
