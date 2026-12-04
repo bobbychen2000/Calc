@@ -163,7 +163,7 @@ PROFILES = {
 # cap (0.50) to the play area's south edge, which itself rises east (p19: 1.65 at its SW corner, ~2.2 at its SE);
 # p18 puts the ground at fruit_1 / fruit_2 (v 1105) at 1.0 / 1.13 and shows no shelf behind the cap
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.75, 2.20), z_near=0.42, pow=0.9),
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.75, 2.20), z_near=0.38, pow=0.9),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
 # on the outline, so the fence line and a margin outside it are on the garden's level), and whose surrounding
@@ -250,6 +250,9 @@ def _wall_specs(zf):
             if np.linalg.norm(_inset(line, d).mean(0) - c) > np.linalg.norm(_inset(line, -d).mean(0) - c):
                 d = -d
             line = _inset(line, d)
+            for k, k2 in ((0, 1), (-1, -2)):                # the ends too: the run-on puts the end face on the outline
+                e = line[k] - line[k2]
+                line[k] = line[k] - e / max(np.linalg.norm(e), 1e-9) * w / 2
         out.append(dict(name=name, line=line, w=w, top=top, mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
     return out
 
@@ -778,7 +781,8 @@ def _hard_zone():
 
 
 def _soft_z(hard):
-    """The soft surfaces' ground: gz, eased down DIP within DIP_W of the paving."""
+    """The soft surfaces' ground in the strip beside the paving: gz, down DIP at the paving's edge, back to gz DIP_W
+    from it (linear: the strip is one row of triangles across)."""
     import shapely
     shapely.prepare(hard)
     edge = hard.boundary
@@ -786,20 +790,36 @@ def _soft_z(hard):
     def zf(x, y):
         x, y = np.asarray(x, float), np.asarray(y, float)
         z = gz(x, y)
-        near = np.zeros(x.shape, bool)
-        x0, y0, x1, y1 = hard.bounds
-        box = (x > x0 - DIP_W) & (x < x1 + DIP_W) & (y > y0 - DIP_W) & (y < y1 + DIP_W)
-        if box.any():
-            pts = shapely.points(x[box], y[box])
-            d = shapely.distance(edge, pts)
-            d[shapely.contains(hard, pts)] = 0.0
-            t = np.clip(d / DIP_W, 0, 1)
-            near[box] = True
-            zz = z[box] - DIP * (1 - t * t * (3 - 2 * t))
-            z = z.copy()
-            z[box] = zz
-        return z
+        pts = shapely.points(x.ravel(), y.ravel())
+        d = shapely.distance(edge, pts).reshape(x.shape)
+        d[shapely.contains(hard, pts).reshape(x.shape)] = 0.0
+        return z - DIP * (1 - np.clip(d / DIP_W, 0, 1))
     return zf
+
+
+def _strip(geo, mat, pg, zf):
+    """Mesh a thin plan polygon (the soft strip beside the paving) by ear-cutting its boundary, sampled every 0.25 m:
+    its triangles span the strip, so the ease from the paving's edge to the ground is one clean ramp."""
+    import mapbox_earcut as earcut
+    import shapely
+    if pg.is_empty:
+        return
+    pg = shapely.segmentize(pg, 0.25)
+    P2 = []
+    for p in getattr(pg, 'geoms', [pg]):
+        if p.geom_type != 'Polygon' or p.area < 1e-5:
+            continue
+        rings = [np.asarray(p.exterior.coords)[:-1]] + [np.asarray(h.coords)[:-1] for h in p.interiors]
+        allp = np.vstack(rings)
+        tri = earcut.triangulate_float64(allp, np.cumsum([len(r) for r in rings]).astype(np.uint32))
+        P2.append(allp[tri.reshape(-1, 3)])
+    if not P2:
+        return
+    P2 = np.vstack(P2)
+    x, y = P2[..., 0].ravel(), P2[..., 1].ravel()
+    z = zf(x, y).reshape(P2.shape[:2])
+    N = _normals(zf, x, y, h=0.05).reshape(P2.shape[:2] + (3,))
+    _tris(geo, mat, np.concatenate([P2, z[..., None]], -1), N=N)
 
 
 def _skirt(geo, mat, pg, others, zf=None):
@@ -879,6 +899,7 @@ def _terrain():
         polys.insert(k, (dict(SURFACES)[eid], pad_polygon(eid)))
     hard = _hard_zone().union(apron)
     soft = _soft_z(hard)
+    band = hard.buffer(DIP_W, join_style='round')
     pieces = []
     for mat, pg in polys:
         pg = pg.intersection(ext).difference(taken)
@@ -886,7 +907,8 @@ def _terrain():
             _surface(geo, mat, pg, uvf=_leg_uv if mat == 'walk_flagstone' else None)
             pieces.append((mat, pg))
         else:
-            _surface(geo, mat, pg, zf=soft)
+            _surface(geo, mat, pg.difference(band))
+            _strip(geo, mat, pg.intersection(band), soft)
         taken = unary_union([taken, pg])
     # under the house's roofs (walls, and the roofed open floors: covered patios, porches): flagstone, not mulch;
     # the surveyed beds inside the eave line are already taken (the outline is the eave: placed at eave height)
@@ -901,7 +923,8 @@ def _terrain():
     # the rest: mulch inside the aerial's footprint, far ground outside it
     img = Polygon(plan.aerial_ring([(0, 0), (2500, 0), (2500, 1875), (0, 1875)], 0.0)).buffer(0)
     rest = ext.difference(taken)
-    _surface(geo, 'mulch', rest.intersection(img), zf=soft)
+    _surface(geo, 'mulch', rest.intersection(img).difference(band))
+    _strip(geo, 'mulch', rest.intersection(img).intersection(band), soft)
     _surface(geo, 'ground_far', rest.difference(img))
     return geo, apron
 

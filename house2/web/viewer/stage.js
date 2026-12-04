@@ -71,7 +71,12 @@ export class Stage {
     this.controls.maxPolarAngle = Math.PI * 0.497;
     this.controls.minDistance = 2;
     this.controls.maxDistance = 220;
-    this.controls.addEventListener('change', () => { this.fixed = null; this.needs = true; });
+    this.controls.addEventListener('change', () => {
+      const off = this.fixed && this.fixed.full;
+      this.fixed = null;
+      if (off) this.resize();                          // leave the photograph's off-centre window
+      this.needs = true;
+    });
     this.controls.addEventListener('start', () => { this.design = null; });   // the user moves: resizes keep their camera
 
     this.sky = new SkyDome();
@@ -162,8 +167,17 @@ export class Stage {
     const m = new THREE.Matrix4().makeBasis(right, down.clone().negate(), fwd.clone().negate());
     this.camera.quaternion.setFromRotationMatrix(m);
     this.camera.position.copy(toGL(cam.C));
-    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(cam.h / 2 / cam.f));
-    this.fixed = { aspect: cam.w / cam.h };
+    // an off-centre principal point (keystone-corrected photographs, fitted level): the photograph is a window of a
+    // larger centred frame [full w, full h, x0, y0, w, h]
+    const cx = cam.cx ?? cam.w / 2, cy = cam.cy ?? cam.h / 2;
+    let full = null, fh = cam.h;
+    if (Math.abs(cx - cam.w / 2) > 0.5 || Math.abs(cy - cam.h / 2) > 0.5) {
+      const W = 2 * Math.max(cx, cam.w - cx), H = 2 * Math.max(cy, cam.h - cy);
+      full = [W, H, W / 2 - cx, H / 2 - cy, cam.w, cam.h];
+      fh = H;
+    }
+    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(fh / 2 / cam.f));
+    this.fixed = { aspect: cam.w / cam.h, full };
     this.design = null;
     this.controls.target.copy(this.camera.position).addScaledVector(fwd, 15);
     this.resize();
@@ -200,8 +214,16 @@ export class Stage {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     if (this.design && !this.fixed) this.frameDesign(w / h);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    const full = this.fixed && this.fixed.full;
+    this.camera.userData.baseView = full || null;
+    if (full) {
+      this.camera.aspect = full[0] / full[1];
+      this.camera.setViewOffset(...full);              // updates the projection
+    } else {
+      if (this.camera.view) this.camera.clearViewOffset();
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+    }
     this.needs = true;
   }
 

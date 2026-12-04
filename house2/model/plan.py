@@ -41,7 +41,7 @@ SITE = {e['id']: e for e in json.load(open(os.path.join(HERE, 'survey', 'site.js
 FLOOR = 0.45            # main floor
 REAR_PATIO_FLOOR = 0.15  # covered rear patios (BG / PB), a step above the deck
 NCP_FLOOR = 0.36        # north porch: 2 risers above the deck
-FRONT_PORCH_FLOOR = 0.42
+FRONT_PORCH_FLOOR = 0.28
 FRONT_WALK = -0.30      # front porch floor - 4 risers
 EAVE_1, EAVE_2 = 3.40, 6.40
 

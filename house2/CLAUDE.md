@@ -60,6 +60,11 @@ photos (CPU, ~20 min).
 - Cameras fitted on the MODEL (photos the drone never saw): hero / p01 in survey/cams_world.json (pairs_world.json),
   every other photo / video frame in survey/photo_cams/<name>.cam.json (+ .pairs.json; tools/fit_world.py PAIRS OUT);
   model/frame.py world_cams() loads SfM < cams_fixed < cams_world < photo_cams (the last wins).
+  Keystone-corrected real-estate photos (p01: verticals straightened) are fitted LEVEL with a free principal point
+  ("level": true in the pairs file: p01 5.0 px against 12 px tilted); the viewer renders such cameras as an
+  off-centre window (stage.js setPhotoCamera, meta cameras carry cx / cy).
+- Sun: build.SUN az 345 (shadows toward -Y, as in the aerial), el 50: the winter aerial reads ~35 deg, the spring
+  video / ground photos the look follows have level ground ~1.3x brighter.
 
 ## Builder conventions (zones)
 - `model/plan.py` is the shared plan: `aerial_xy(uv, z)` / `aerial_ring(poly, z)` (aerial pixel -> world at height z:

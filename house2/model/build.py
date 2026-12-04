@@ -30,7 +30,8 @@ VIEWS = {
 }
 # The sun as in the daylight photographs: on the REAR side of the lot (the aerial's shadows fall toward the street, a
 # 3 m pergola throws 5 m), so the street front stands in open shade.  az from +Y toward +X.
-SUN = dict(az=345.0, el=35.0)        # house 2: the aerial's shadows fall toward the image bottom (-Y): sun to the north
+SUN = dict(az=345.0, el=50.0)        # the aerial's shadows fall toward the image bottom (-Y): sun on the +Y side.  el: the winter
+# aerial reads ~35 deg; the spring video / ground photos the look follows have level ground ~1.3x brighter -> ~50 deg
 # photographs cast onto the model in the viewer (web/viewer/photo.js): registered camera, output file, the parts of
 # the image never used (0..1 from the top-left: burnt-in titles and watermarks) and a weight
 # `cut`: polygons (original pixels) painted in the key colour, which the viewer never uses: things that stand in front
@@ -141,6 +142,8 @@ def build(zones=None, out='house'):
     wc = frame.world_cams()
     for k, c in wc.items():
         cams[k] = dict(w=c['w'], h=c['h'], f=c['f'], R=np.round(c['R'], 8).tolist(), C=np.round(c['C'], 4).tolist())
+        if abs(c.get('cx', c['w'] / 2) - c['w'] / 2) > 0.5 or abs(c.get('cy', c['h'] / 2) - c['h'] / 2) > 0.5:
+            cams[k].update(cx=float(c['cx']), cy=float(c['cy']))        # off-centre principal point (level-fitted photos)
     meta = dict(glb=out + '.glb', centre=[float(v) for v in (V.min(0) + V.max(0)) / 2], sun=SUN, views=views,
                 start=next(iter(views)), cameras=cams, projectors=projectors(wc) if zones is None else [],
                 swatches=swatch.make(wc, parts) if zones is None else {},     # patches cut from the photographs

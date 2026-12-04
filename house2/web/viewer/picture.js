@@ -104,7 +104,9 @@ export class Picture {
     if (!this.frame || this.w !== W || this.h !== H) this.size(W, H);
     // (1) sub-pixel jitter
     const jx = i ? halton(i, 2) - 0.5 : 0, jy = i ? halton(i, 3) - 0.5 : 0;
-    cam.setViewOffset(W, H, jx, jy, W, H);
+    const bv = cam.userData.baseView;                  // a photo camera with an off-centre principal point (stage.js)
+    if (bv) cam.setViewOffset(bv[0], bv[1], bv[2] + jx * bv[4] / W, bv[3] + jy * bv[5] / H, bv[4], bv[5]);
+    else cam.setViewOffset(W, H, jx, jy, W, H);
     // (2) the sun within its disc
     const sun = st.sun, home = this.sunHome.copy(sun.position);
     const dir = home.clone().sub(sun.target.position), dist = dir.length();
@@ -148,7 +150,7 @@ export class Picture {
     r.render(this.quadScene, this.cam);
     // restore
     r.toneMapping = tm;
-    cam.clearViewOffset();
+    if (bv) cam.setViewOffset(...bv); else cam.clearViewOffset();
     sun.position.copy(home);
     this.skyLight.intensity = 0;
     this.skyOff.value.set(0, 0, 0);
