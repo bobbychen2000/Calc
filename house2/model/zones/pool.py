@@ -127,6 +127,7 @@ NE_JOINTS = tuple(0.05 + 1.24 * k for k in range(11))            # local x; the 
 LID_JOINTS = (0.87, 2.14, 3.17, 4.58)                            # local y along the NW lid band
 LID_END = 0.24                                                   # ... which ends this far short of the NE wall line
 SE_STONES = 5
+SHADOW_LID = 2.0             # how far the hidden shadow sheet runs under the deck round the pool (see build())
 # the water sheets: the border whose UV carries the distance to the wall (the look's meniscus line), and the WHITE-MODEL
 # LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) leans away
 # from the sun and down, so the white model's opaque water shows them as darker lines; the finished look's water takes
@@ -447,6 +448,20 @@ def build():
         _disc(g, 'pool_fitting', (x, y, 0.005), (0, 0, 1), r, seg=10)
 
     # ---- water -----------------------------------------------------------------------------------------------------
+    # ---- shadow lid ------------------------------------------------------------------------------------------------
+    # The water look decides an underwater point's sun shadow where its light ENTERED the water plane (refraction), and
+    # the viewer's shadow map holds back faces only: the deck, the coping, the dam's and the end beam's tops are
+    # single upward faces and cast nothing, so light "entered" through them and the walls' shadows on the floor were
+    # hollow (a thin line 0.3-0.7 m from the wall, lit plaster between: the aerial render of round 2; the photographs
+    # show a solid dark band along the sunward walls).  One downward-facing sheet just above the water plane closes
+    # everything round the two water surfaces: under the deck, inside the dam and the beam, across the cover trough.
+    # It is hidden inside those bodies and culled from above (it faces down); it only casts.
+    m_ = SHADOW_LID
+    zl = wl + 0.008
+    lid = [(xw - m_, -m_), (L + m_, -m_), (L + m_, W + m_), (xw - m_, W + m_)]
+    openings = [[(xw, 0.0), (L, 0.0), (L, ys), (xs, ys), (xs, W), (xw, W)], [(xi, yi), (L, yi), (L, W), (xi, W)]]
+    _face(g, 'pool_gap', [(x, y, zl) for x, y in lid], (0, 0, -1), holes=[[(x, y, zl) for x, y in h] for h in openings])
+
     R = np.array([[ex[0], ey[0], 0.0], [ex[1], ey[1], 0.0], [0.0, 0.0, 1.0]])
     t = np.array([o[0], o[1], 0.0])
     water = Geo()
