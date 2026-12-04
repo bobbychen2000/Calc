@@ -80,10 +80,10 @@ TREES = {
     'tree_patio_a': ('multi', 7.2, 'p28 ray ~7 m (above the two-storey eave 6.4)'),
     'tree_patio_b': ('multi', 7.0, 'p28 ray ~6.5-7 m'),
     'jmaple_upper': ('maple_coral', 6.3, 'p22 pole at the trunk: top 6.3 m over the bed; bare aerial: radial lean 108 px = 5.5-6.9 m'),
-    'jmaple_stairs': ('maple', 5.3, 'p28 ray ~4.5 m; p21 (in leaf): top 18 deg up at 5.5 m = 5.4 m'),
+    'jmaple_stairs': ('maple', 5.2, 'p28 ray ~4.5 m; p21 (in leaf): top 18 deg up at 5.5 m = 5.4 m; p22: 5.1 m'),
     'jmaple_planter': ('maple_tall', 6.5, 'orbit frame 159.5 s: slim, ~6.5 m, 2-2.5 m wide; p21: left edge to the frame top'),
     'jmaple_arbor_se': ('maple', 5.4, 'orbit frame: about the arbor + 1.5 m'),
-    'tree_planter_lawn': ('round', 7.5, 'orbit frame 159.5 s: a broad light-green crown'),
+    'tree_planter_lawn': ('maple', 6.2, 'p18 pole at its range (21.7 m): top 6.0 m, crown 6.8 m wide; orbit frame 159.5 s: a broad light-green crown'),
     'tree_play_ne': ('light', 5.0, 'p28'),
     'fruit_1': ('fruit', 4.0, 'p28 ray 3.5-4 m'),
     'fruit_2': ('fruit', 3.6, 'p28 ray'),
@@ -109,13 +109,16 @@ BIRCHES = [
     dict(name='birch_T2', foot=(-18.10, -23.68), h=11.0, r=2.3, tr=0.11, lean=(-0.5, -0.4), limbs=15, skirt=2.1),
     dict(name='birch_T3', foot=(-17.10, -24.80), h=12.0, r=3.0, tr=0.12, lean=(0.3, -0.5), limbs=21, skirt=2.3),
 ]
-# the square planter with a standard tree (p23): rim corners (636, 1036) / (743, 1047) / (843, 1025) on p23's rays at 0.6 m
-PLANTER_TREE = (-9.22, 8.34)
+# the square grey planter with a standard tree: p21 (spring) shows it on the north porch's paving beside the corner
+# column, 38 px (0.7 m) south of the column's centre, its rim 27 px (0.5 m) above the column's foot at the same range;
+# p23 (winter, from under the roof) shows it beyond the column to its right, a 0.46 m rim (105 px a face at 45 deg).
+# (p23's fitted camera puts it 2.6 m further NE, on the lawn: the well-registered p21 wins.)
+PLANTER_TREE = (-11.0, 5.9)
 
 # Views that are known to see these surfaces unobstructed by the boundary trees (camera centres in world metres, from
 # the registered p28 and the orbit frames at 159.5 s / 125.0 s / 144.0 s): belt and backdrop trees stay under the
 # sight lines from these eyes to the surfaces (plant heights are otherwise statistical there).
-SIGHT_EYES = [(62.9, 40.1, 42.3), (33.0, 14.3, 30.3), (9.1, -47.0, 29.1), (-5.5, -47.9, 38.5)]
+SIGHT_EYES = [(50.6, 33.6, 38.1), (33.0, 14.3, 30.3), (9.1, -47.0, 29.1), (-5.5, -47.9, 38.5)]     # p28 as re-fitted (r3)
 SIGHT_TARGETS = ['site.play_area', 'site.garden_enclosure', 'site.pool_water', 'site.lawn_synthetic', 'site.orchard',
                  'site.patio_pool']
 
@@ -385,13 +388,13 @@ def multi_tree(geo, xy, h, r, rs, leaf='pl_leaf', bark='pl_bark_tan', stems=4, s
         blob(geo, leaf, (t[0], t[1], t[2] - 0.75 * rr - droop * h * 0.1), (rr, rr, rr * (0.9 + droop)), rs, level=1)
 
 
-def big_tree(geo, xy, h, r, rs):
+def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light')):
     """The very large spreading tree: a 0.5 m trunk forking at ~3 m into heavy limbs, a wide domed crown."""
     x, y = xy
     z = _gz(x, y)
     fork = np.array([x, y, z + 3.0])
     tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 1.2), fork], [0.34, 0.26, 0.24], n=8)
-    blob(geo, 'pl_leaf', (x, y, z + 0.66 * h), (0.55 * r, 0.55 * r, 0.30 * h), rs, level=2)
+    blob(geo, leaf[0], (x, y, z + 0.66 * h), (0.55 * r, 0.55 * r, 0.30 * h), rs, level=2)
     n = 7
     a0 = rs.uniform(0, 6.28)
     for i in range(n):
@@ -401,11 +404,11 @@ def big_tree(geo, xy, h, r, rs):
         c = np.array([x + k * math.cos(a), y + k * math.sin(a), z + h * rs.uniform(0.50, 0.62)])
         mid = (fork + c) / 2 + (0, 0, 0.6)
         tube(geo, 'pl_bark', [fork, mid, c], [0.17, 0.11, 0.04], n=5)
-        blob(geo, 'pl_leaf' if i % 3 else 'pl_leaf_light', c, (rr, rr, rr * 0.72), rs, level=2)
+        blob(geo, leaf[0] if i % 3 else leaf[1], c, (rr, rr, rr * 0.72), rs, level=1)
     for i in range(4):                                                  # the crown's upper tier
         a = a0 + 0.5 + i * 6.283 / 4
         rr = r * 0.36
-        blob(geo, 'pl_leaf', (x + 0.3 * r * math.cos(a), y + 0.3 * r * math.sin(a), z + h - rr * 0.78),
+        blob(geo, leaf[0], (x + 0.3 * r * math.cos(a), y + 0.3 * r * math.sin(a), z + h - rr * 0.78),
              (rr, rr, rr * 0.75), rs, level=1)
 
 
@@ -443,7 +446,7 @@ def limb(geo, bark, a, c, r0, sag=0.12, n=5):
 
 def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, fork=None, tw=0.5, n=10, cl=0.32,
               flat=0.7, tr=None, off=(0.0, 0.0), lump=0.22, shell=0.9, leaf2=None, stems=1, level=1, fine=0, pad=0.3,
-              rise=0.5):
+              rise=0.5, splay=(0.25, 0.4)):
     """An open-limbed tree: a trunk to the fork, ascending limbs, each carrying one leaf cluster.  The clusters lie on
     the crown's envelope (centre line foot -> foot + off, from `clear` to h above the ground, radius r * _prof, widest
     at the fraction tw of its depth) and stay inside it; cl = cluster radius / r, n clusters: small cl = airy (the
@@ -468,7 +471,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
         a0 = rs.uniform(0, 6.28)
         for i in range(stems):
             a = a0 + i * 6.283 / stems + rs.uniform(-0.3, 0.3)
-            k = rs.uniform(0.25, 0.4) * r
+            k = rs.uniform(*splay) * r
             F = np.array([foot[0] + off[0] * 0.2 + k * math.cos(a), foot[1] + off[1] * 0.2 + k * math.sin(a),
                           z + fork * rs.uniform(0.9, 1.25)])
             b = (foot[0] + 0.1 * math.cos(a), foot[1] + 0.1 * math.sin(a), z - 0.15)
@@ -587,7 +590,7 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=2.2, le
 
 
 def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=7, leaf='pl_leaf_light', leaf2='pl_leaf',
-              bark='pl_bark_tan', tuft=(0.24, 0.40), per_end=2):
+              bark='pl_bark_tan', tuft=(0.22, 0.36), per_end=3):
     """A crape myrtle as p21 / p23 show the patio trees: ONE smooth tan trunk forking at `fork` m into steep limbs
     that fan out into a broad, nearly flat-topped vase (each limb forks again twice), and small leaf tufts at the
     branch ends and along their last metre only -- about 40 % of the crown's outline is leaves, the house shows
@@ -631,7 +634,7 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=7, l
     nt = 0
     for P in ends:
         for j in range(per_end):
-            f = 1.0 - 0.30 * j - rs.uniform(0.0, 0.12)
+            f = 1.0 - 0.22 * j - rs.uniform(0.0, 0.10)
             c, d = _along(P, f)
             rr = rs.uniform(*tuft) * (1.0 if j == 0 else 0.85)
             side = np.array([-d[1], d[0], 0.0])
@@ -641,12 +644,13 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=7, l
     return nt
 
 
-def planter_tree(geo, c, rs, side=0.60, foot=0.46, height=0.62, crown=(1.9, 0.75, 0.44)):
-    """The square grey planter with a small standard tree at the lawn's edge by the north porch's column (p23: rim
-    corners on the camera's rays at 0.6 m -> a 0.6 m square, 0.62 high, tapering to its foot; a staked, leaning stem;
-    a round head of dark glossy leaves 1.5 m wide, 1.45 .. 2.35 m up, bronze new growth)."""
+def planter_tree(geo, c, rs, side=0.46, foot=0.36, height=0.50, crown=(1.43, 0.54, 0.31)):
+    """The square grey planter with a small standard tree on the north porch's paving by its corner column (p21 / p23:
+    a 0.46 m square rim, 0.5 m high, tapering to its foot; a staked, leaning stem; a round head of dark glossy leaves
+    1.1 m wide, 0.6 m deep, its middle 0.93 m above the rim, bronze new growth).  crown = (centre above the foot,
+    radius, half depth)."""
     x, y = c
-    z = _gz(x, y)
+    z = max(_gz(x, y), plan.NCP_FLOOR)
     a, b = foot / 2, side / 2
     lo = [np.array([x + sx * a, y + sy * a, z - 0.02]) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     hi = [np.array([x + sx * b, y + sy * b, z + height]) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -663,15 +667,15 @@ def planter_tree(geo, c, rs, side=0.60, foot=0.46, height=0.62, crown=(1.9, 0.75
         j = (i + 1) % 4
         geo.poly('pl_planter', [inn[j], inn[i], inn[i] - (0, 0, 0.05), inn[j] - (0, 0, 0.05)])
     zc, rc, hc = crown
-    top = np.array([x + 0.22, y + 0.05, z + zc - 0.25])
-    tube(geo, 'pl_bark', [(x + 0.02, y, z + height - 0.06), (x + 0.12, y + 0.02, z + 1.1), top], [0.028, 0.024, 0.018], n=5)
-    tube(geo, 'pl_bark_tan', [(x - 0.10, y - 0.02, z + height - 0.06), (x + 0.26, y + 0.06, z + zc - 0.15)], [0.02, 0.02], n=4)
+    top = np.array([x + 0.22, y + 0.05, z + zc - 0.5 * hc])
+    tube(geo, 'pl_bark', [(x + 0.02, y, z + height - 0.06), (x + 0.12, y + 0.02, z + 0.5 * (height + zc)), top], [0.024, 0.02, 0.016], n=5)
+    tube(geo, 'pl_bark_tan', [(x - 0.10, y - 0.02, z + height - 0.06), (x + 0.26, y + 0.06, z + zc - 0.1)], [0.018, 0.018], n=4)
     blob(geo, 'pl_leaf_dark', (top[0], top[1], z + zc), (rc, rc, hc), rs, level=1, lump=0.2)
     for i in range(5):
         an = i * 1.2566 + rs.uniform(0, 0.6)
-        rr = rs.uniform(0.2, 0.3)
+        rr = rs.uniform(0.15, 0.22)
         blob(geo, 'pl_leaf_maple' if i % 2 else 'pl_leaf_dark',
-             (top[0] + 0.62 * rc * math.cos(an), top[1] + 0.62 * rc * math.sin(an), z + zc + rs.uniform(0.0, 0.3)),
+             (top[0] + 0.62 * rc * math.cos(an), top[1] + 0.62 * rc * math.sin(an), z + zc + rs.uniform(0.0, 0.6) * hc),
              (rr, rr, rr * 0.8), rs, level=0, lump=0.25)
 
 
@@ -702,13 +706,21 @@ def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
     form = rs.choice(4, p=(0.34, 0.26, 0.2, 0.2)) if form is None else form
     lump = rs.uniform(0.16, 0.30)
     lv = 0 if (far or r < 2.2) else 1
-    if far >= 3 and form == 3:
-        form = 0
+    if far >= 3:                                # 60 m and more beyond the lot: two coarse lumps on a stem (r3 budget)
+        tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.45 * h)], [0.03 * h, 0.015 * h], n=4)
+        k = (0.74, 0.86, 0.6, 0.7)[form]
+        blob(geo, leaf, (x, y, z + (0.57, 0.68, 0.6, 0.64)[form] * h), (k * r, k * r, (0.44, 0.32, 0.42, 0.36)[form] * h),
+             rs, level=0, lump=0.6 * lump)
+        a = a0 = rs.uniform(0, 6.28)
+        rr = r * rs.uniform(0.5, 0.66)
+        blob(geo, leaf, (x + 0.5 * r * math.cos(a), y + 0.5 * r * math.sin(a), z + h * rs.uniform(0.36, 0.56)),
+             (rr, rr, 0.85 * rr), rs, level=0, lump=0.6 * lump)
+        return
     a0 = rs.uniform(0, 6.28)
     if form == 0:
         tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.45 * h)], [0.025 * h, 0.012 * h], n=4)
         blob(geo, leaf, (x, y, z + 0.57 * h), (0.74 * r, 0.74 * r, 0.44 * h), rs, level=1, lump=lump)
-        for i in range(3 if far < 2 else 4 - far):
+        for i in range(3 if far < 2 else 1):
             a = a0 + i * 2.094 + rs.uniform(-0.3, 0.3)
             rr = r * rs.uniform(0.42, 0.60)
             zc = z + h * rs.uniform(0.30, 0.55)
@@ -717,7 +729,7 @@ def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
     elif form == 1:
         tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.5 * h)], [0.035 * h, 0.02 * h], n=5)
         blob(geo, leaf, (x, y, z + 0.70 * h), (0.80 * r, 0.80 * r, 0.30 * h), rs, level=1, lump=lump)
-        n = 5 if not far else 5 - far
+        n = 5 if not far else (4 if far < 2 else 2)
         for i in range(n):
             a = a0 + i * 6.283 / n + rs.uniform(-0.3, 0.3)
             rr = r * rs.uniform(0.40, 0.55)
@@ -821,17 +833,17 @@ FORMS = {
     'tree_patio_a': dict(kind='vase', r=3.0, foot_px=(1132, 788), fork=2.3, tr=0.13, limbs=7, off=(0.0, -0.4)),
     'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.14, limbs=7),
     'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.09, limbs=6, tuft=(0.2, 0.34)),
-    'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.5, fork=0.55, tw=0.55, n=22, cl=0.27, flat=0.65, tr=0.075,
-                           off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, fine=3, pad=0.32, rise=0.9,
+    'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.5, fork=1.3, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
+                           off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=3, pad=0.32, rise=0.9,
                            leaf='pl_leaf_maple', leaf2='pl_leaf_light'),
-    'jmaple_stairs': dict(r=2.5, clear=1.9, fork=0.8, tw=0.25, n=28, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
-                          leaf='pl_leaf_maple', leaf2='pl_leaf_light', lump=0.26, fine=4, pad=0.34, rise=0.2),
-    'jmaple_arbor_se': dict(k=1.05, clear=1.6, fork=0.7, tw=0.25, n=24, cl=0.38, flat=0.8, tr=0.09, shell=0.72,
+    'jmaple_stairs': dict(r=2.5, clear=1.5, fork=0.8, tw=0.25, n=36, cl=0.33, flat=0.8, tr=0.10, shell=0.72,
+                          leaf='pl_leaf_maple', leaf2='pl_leaf_light', lump=0.26, fine=5, pad=0.36, rise=0.2),
+    'jmaple_arbor_se': dict(k=1.05, clear=1.6, fork=0.7, tw=0.25, n=30, cl=0.31, flat=0.8, tr=0.09, shell=0.72,
                             leaf='pl_leaf_maple', lump=0.2, fine=4, pad=0.34, rise=0.2),
-    'jmaple_upper': dict(r=1.6, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=15, cl=0.36, flat=0.8, tr=0.07,
+    'jmaple_upper': dict(r=1.9, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=18, cl=0.36, flat=0.8, tr=0.07,
                          shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=3, pad=0.4, rise=0.8,
                          bark='pl_bark_tan'),
-    'tree_planter_lawn': dict(k=1.2, clear=2.4, fork=1.6, tw=0.45, n=16, cl=0.38, flat=0.75, shell=0.6,
+    'tree_planter_lawn': dict(k=1.2, clear=1.9, fork=1.5, tw=0.3, n=20, cl=0.36, flat=0.75, shell=0.6,
                               leaf='pl_leaf_maple', leaf2='pl_leaf_light', fine=4, pad=0.34, rise=0.35),
     'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6),
     'tree_court_recess': dict(k=1.1, clear=1.8, fork=1.4, tw=0.45, n=7, cl=0.42, flat=0.8, shell=0.6),
@@ -873,7 +885,10 @@ def site_trees():
         elif kind == 'big':
             big_tree(geo, c, h, r * LEAFY, rs)
         elif kind == 'fruit':
-            fruit_tree(geo, c, h, min(r, 1.2), rs)
+            # p18 (in leaf, 16 m away): low forks, spreading limbs, a crown as wide as the bare one of the aerial
+            # (fruit_1: 4 m), loose leaf clumps -- not the tight balls r2 read off the orbit frames
+            open_tree(geo, c, h, 0.95 * r, rs, clear=0.36 * h, fork=0.28 * h, tw=0.4, n=12, cl=0.40, flat=0.7,
+                      shell=0.55, level=0, tr=0.075)
         elif kind == 'blossom':
             round_tree(geo, c, h, 0.8 * r, rs, leaf='pl_blossom', level=1, nsat=3, clear=0.4 * h, lean=0.0)
         else:
@@ -896,8 +911,54 @@ SHRUBS = {   # height / radius; material
 }
 
 
-FRONT_BEDS = ('bed_porch', 'bed_birch', 'bed_landing', 'bed_front_south', 'bed_lawn1_corner', 'bed_drive_corner')
 ENTRY_SHRUBS = [(-20.6, -19.4), (-19.0, -21.3)]
+# Bed plants (r3: the judge found the front beds a dense shrub mass; the aerial shows mulch with small plants).
+# Where the winter aerial has the bed in the sun, every plant is where the aerial shows it: BED_PLANTS = aerial pixels
+# (x, y, radius) of the green dots on the mulch (found by colour inside the surveyed bed outlines, checked on overlays;
+# the radius is the dot's core, the plant is drawn (r + 2.5 px) x 1.25: a perennial in spring).  BED_SHRUBS = the larger
+# single shrubs: the two clipped balls left of the SE walk, the bare-stemmed shrubs along the curved walk (p01: rose
+# bushes in leaf and bloom there in spring), the red-leaved shrubs of the upper terrace (p23).
+# Beds the aerial has in the shade (the front beds under the house's shadow, the rear terraces) are scattered at the
+# density the ground photographs show: BED_SCATTER = bed -> (grid step m, share kept, (r min, r max)); None = bare.
+BED_PLANTS = {
+    'bed_front_south': [(1238, 1484, 5), (1253, 1465, 4), (1259, 1482, 4), (1273, 1463, 4), (1283, 1479, 5),
+        (1311, 1475, 5), (1312, 1456, 4), (1375, 1448, 4), (1383, 1444, 3), (1384, 1420, 5),
+        (1399, 1406, 5), (1404, 1430, 7), (1414, 1387, 7), (1433, 1355, 7), (1435, 1393, 6),
+        (1441, 1376, 5), (1443, 1335, 6), (1451, 1352, 8), (1459, 1339, 4)],
+    'bed_se_wing': [(1186, 1379, 3), (1188, 1371, 4), (1216, 1325, 3), (1221, 1404, 5), (1241, 1322, 3),
+        (1253, 1412, 4), (1273, 1408, 3), (1295, 1404, 5), (1333, 1313, 3), (1362, 1322, 3),
+        (1377, 1352, 6), (1378, 1285, 5), (1379, 1297, 4), (1384, 1312, 6), (1387, 1330, 6),
+        (1393, 1317, 3)],
+    'bed_lawn1_corner': [(425, 1002, 3), (431, 1016, 9), (438, 983, 4), (444, 1003, 5), (465, 1011, 7), (466, 981, 6)],
+    'bed_drive_corner': [(242, 1321, 5), (247, 1298, 4), (259, 1283, 6), (259, 1312, 4), (282, 1282, 6)],
+    'bed_patio_nw': [(1013, 472, 3), (1015, 478, 3), (1016, 439, 3), (1019, 465, 3), (1024, 475, 3), (1042, 479, 3)],
+    'bed_patio_tree': [(1122, 943, 3), (1142, 926, 3), (1144, 909, 3), (1147, 946, 5), (1179, 870, 3), (1214, 837, 3),
+        (1279, 938, 4)],
+}
+BED_SHRUBS = [   # aerial px x, y, radius px; height m; material
+    (1413, 1196, 24, 1.1, 'pl_leaf'), (1415, 1258, 26, 1.2, 'pl_leaf'),
+    (1187, 1501, 15, 1.1, 'pl_leaf'), (1247, 1493, 14, 1.0, 'pl_leaf'), (1290, 1487, 14, 1.1, 'pl_leaf'),
+    (1344, 1478, 15, 1.2, 'pl_leaf'), (1410, 1558, 15, 1.1, 'pl_leaf'), (1427, 1413, 15, 1.2, 'pl_leaf'),
+    (1341, 1367, 14, 1.0, 'pl_leaf'), (1313, 1390, 14, 1.1, 'pl_leaf'), (1273, 1401, 13, 1.0, 'pl_leaf'),
+    (1236, 1407, 13, 1.0, 'pl_leaf'),
+    (1335, 157, 13, 0.9, 'pl_leaf_red'), (1405, 192, 12, 0.85, 'pl_leaf_red'), (1550, 327, 13, 0.9, 'pl_leaf_red'),
+]
+BED_SCATTER = {
+    'bed_porch': (0.95, 0.85, (0.24, 0.42)), 'bed_birch': (0.95, 0.85, (0.24, 0.42)),
+    'bed_landing': (0.95, 0.85, (0.24, 0.40)),            # hero / p01: lavender and perennials, mulch between them
+    'bed_front_south': (1.5, 0.55, (0.20, 0.34)),         # only its shaded west part (x < FRONT_SOUTH_SHADE)
+    'bed_south_strip': (1.7, 0.5, (0.2, 0.34)), 'bed_se_wing': None, 'bed_lawn1_corner': None,
+    'bed_drive_corner': None, 'bed_lawn_south': None, 'bed_nw_tree': (2.2, 0.4, (0.22, 0.36)),
+    'bed_west': (1.7, 0.5, (0.24, 0.42)), 'bed_garage': (1.2, 0.6, (0.22, 0.36)),
+    'bed_court_recess': (1.1, 0.7, (0.22, 0.38)), 'bed_maple_round': (1.2, 0.6, (0.22, 0.36)),
+    'bed_north_side': (1.7, 0.5, (0.24, 0.42)),
+    'bed_upper_terrace': (0.95, 0.9, (0.2, 0.32)),        # the aerial: rows of grassy tufts at ~0.9 m
+    'bed_lounge': (1.0, 0.85, (0.2, 0.34)), 'bed_lawn_terrace': (1.0, 0.9, (0.2, 0.32)),      # p23: lavender / grasses
+    'bed_patio_nw': (1.1, 0.6, (0.24, 0.42)), 'bed_rear_courtyard': (0.95, 0.8, (0.24, 0.42)),
+    'bed_patio_tree': (0.95, 0.8, (0.24, 0.42)),          # p21: lavender, low dark shrubs under the crape myrtles
+    'bed_maple_stairs': (1.0, 0.8, (0.24, 0.42)),
+}
+FRONT_SOUTH_SHADE = -6.3        # world x of the house's shadow edge across bed_front_south in the aerial (px 1167)
 
 
 def _ball(geo, mat, x, y, r, h, rs, level=1, lump=0.12):
@@ -965,17 +1026,45 @@ def shrubs():
         blob(geo, 'pl_leaf_dark' if rs.rand() < 0.6 else 'pl_leaf', (x, y, z + 0.5 * h), (r, r, 0.55 * h), rs, level=1,
              lump=0.2, zmin=z)
         y += r * 1.5
-    # bed plants: low flat mounds (lavender / perennials), dense in the front beds either side of the entry (hero
-    # shows them filled), sparser elsewhere; clear of the trees' feet and the surveyed shrubs
+    # bed plants: low mounds (lavender / perennials) where the aerial shows them, scattered where it cannot (see
+    # BED_PLANTS / BED_SCATTER); clear of the trees' feet and the surveyed shrubs
     from shapely.geometry import Polygon
     keep_off = []
     for name in list(TREES) + list(SHRUBS):
         c, r = _crown(name, 2.0, zc=1.0)
         keep_off.append(Point(c).buffer(0.45 if name in TREES else r + 0.2))
     keep_off += [Point(b['foot']).buffer(0.4) for b in BIRCHES] + [Point(PLANTER_TREE).buffer(0.5)]
+    big = []
+    for u, v, rp, hh, mat in BED_SHRUBS:
+        q = _foot_px((u, v))
+        r = (rp + 1.5) * 0.0302 * 1.12
+        big.append((q, r, hh, mat))
+        keep_off.append(Point(q).buffer(r + 0.15))
     keep_off = unary_union(keep_off + [_poly('site.hedge_path'), _poly('site.hedge_lawn_west')])
     mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf_light', 'pl_leaf', 'pl_leaf_maple', 'pl_blossom']
     nb = 0
+
+    def mound(q, r, rs, hh=None):
+        hh = (rs.uniform(0.95, 1.5) * r if rs.rand() < 0.85 else rs.uniform(1.6, 2.2) * r) if hh is None else hh
+        z = _gz(q[0], q[1])
+        return blob(geo, mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5], (q[0], q[1], z + 0.25 * hh),
+                    (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
+
+    rs = _seed('bed_plants')
+    for eid, L in BED_PLANTS.items():
+        for u, v, rp in L:
+            q = _foot_px((u, v))
+            if keep_off.contains(Point(q)):
+                continue
+            nb += mound(q, (rp + 2.5) * 0.0302 * 1.25, rs)
+    for q, r, hh, mat in big:                               # the single shrubs: a ball with a shoulder or two
+        z = _gz(q[0], q[1])
+        blob(geo, mat, (q[0], q[1], z + 0.5 * hh), (r, r, 0.55 * hh), rs, level=1, lump=0.2, zmin=z - 0.03)
+        for i in range(2):
+            a = rs.uniform(0, 6.28)
+            rr = r * rs.uniform(0.5, 0.65)
+            blob(geo, mat, (q[0] + 0.55 * r * math.cos(a), q[1] + 0.55 * r * math.sin(a), z + hh * rs.uniform(0.45, 0.8)),
+                 (rr, rr, rr * 0.9), rs, level=0, lump=0.25, zmin=z - 0.03)
     beds = {}
     for e in plan.SITE.values():
         if e['type'] != 'planting_bed' or 'poly' not in e:
@@ -985,18 +1074,19 @@ def shrubs():
         except Exception:
             continue
     for eid, pg in beds.items():
+        spec = BED_SCATTER.get(eid.split('.')[-1], (1.1, 0.7, (0.24, 0.42)))
+        if spec is None:
+            continue
+        step, share, (r0, r1) = spec
         rs = _seed(eid)
-        front = eid.split('.')[-1] in FRONT_BEDS
-        pg = pg.buffer(-0.3 if front else -0.45).difference(keep_off)
-        for q in _scatter(pg, 0.62 if front else 1.05, rs, jitter=0.4):
-            if rs.rand() < (0.08 if front else 0.2):
+        pg = pg.buffer(-0.35).difference(keep_off)
+        if eid.endswith('bed_front_south'):
+            from shapely.geometry import box
+            pg = pg.intersection(box(-1e3, -1e3, FRONT_SOUTH_SHADE, 1e3))
+        for q in _scatter(pg, step, rs, jitter=0.4):
+            if rs.rand() > share:
                 continue
-            r = rs.uniform(0.30, 0.50) if front else rs.uniform(0.26, 0.50)
-            hh = rs.uniform(0.30, 0.50) if rs.rand() < 0.85 else rs.uniform(0.6, 0.9)
-            z = _gz(q[0], q[1])
-            blob(geo, mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5], (q[0], q[1], z + 0.25 * hh),
-                 (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
-            nb += 1
+            nb += mound(q, rs.uniform(r0, r1), rs)
     # the ~1 m shrubs flanking the entry steps (hero rays at the steps' range), kept inside the beds
     allbeds = unary_union(list(beds.values())) if beds else None
     rs = _seed('entry_shrubs')
@@ -1042,8 +1132,8 @@ def _belt(geo, pg, step, rs, pick, inner):
 def _hedge(geo, pg, rs, mats, h0, h1):
     """The closed understorey / clipped hedge along a belt's lot side: mounds to the ground, 2.5-4 m high."""
     n = 0
-    inner = pg.buffer(-1.1)
-    for g in getattr(inner, 'geoms', [inner]):
+    inner = pg.buffer(-0.75)        # r3: the mounds hang 0.4-0.75 m over the belt's edge = over the retaining walls'
+    for g in getattr(inner, 'geoms', [inner]):     # tops, as p22 / p18 show (the walls stood bare and too light)
         if g.is_empty:
             continue
         ext = g.exterior
@@ -1052,7 +1142,7 @@ def _hedge(geo, pg, rs, mats, h0, h1):
             q = ext.interpolate(d)
             q = (q.x, q.y)
             r = rs.uniform(1.15, 1.5)
-            d += r * 1.4
+            d += r * 1.55
             if not _near_lot(q, pg, 4.0):
                 continue
             z = _gz(q[0], q[1])
@@ -1179,6 +1269,11 @@ def belts():
         for g in getattr(pg, 'geoms', [pg]):
             if g.area > 4.0:
                 nh += _hedge(geo, g, _seed(name), mats, h0, h1)
+    # the big live oak NE of the fireplace (r3): p22 sees its dark dome behind the fireplace, 11.4 m wide, top 12 m over
+    # the pool deck at its range (25 m); in p28 it hides the fireplace and the pool's north corner (the aerial's
+    # canopy pixel (1680, 180) meets p28's crown top at 8 m, 3.5 m SW of the stem).  It stands above the sight lines
+    # that keep the belt low elsewhere.
+    big_tree(geo, (10.0, 12.0), 12.0 - _gz(10.0, 12.0), 5.6, _seed('oak_fireplace'), leaf=('pl_leaf_dark', 'pl_leaf'))
     # frame 137.2 s (from the fireplace toward the SW): a rounded ~10 m crown and a tall dark evergreen at the frame's
     # left edge, both in the south belt behind the arbor (directions from that frame, range = the belt)
     rs = _seed('south_extra')
@@ -1187,7 +1282,7 @@ def belts():
     tube(geo, 'pl_bark', [(3.6, -33.0, z - 0.2), (3.6, -33.0, z + 8.0)], [0.3, 0.15], n=5)
     blob(geo, 'pl_leaf_dark', (3.6, -33.0, z + 9.0), (3.2, 3.2, 7.0), rs, level=2, lump=0.2)
     blob(geo, 'pl_leaf_dark', (4.6, -33.8, z + 6.0), (2.6, 2.6, 4.2), rs, level=1, lump=0.2)
-    return Part('plant_belts', geo, group='trees', extras=dict(trees=n + 2, hedge=nh))
+    return Part('plant_belts', geo, group='trees', extras=dict(trees=n + 3, hedge=nh))
 
 
 # ---- context: neighbours, surrounding trees, far canopy, hills -----------------------------------------------------
@@ -1274,7 +1369,7 @@ def context():
     mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_yellow']
     n = 0
     lotc = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
-    for q in _scatter(ring, 8.6, rs, jitter=0.48):
+    for q in _scatter(ring, 7.4, rs, jitter=0.48):
         x, y = q
         d = max(abs(x - lotc[0]) - (x1 - x0) / 2, abs(y - lotc[1]) - (y1 - y0) / 2)
         # clumps and gaps: a slow field decides how many grid points carry a tree (15 .. 90 %)
@@ -1302,6 +1397,13 @@ def context():
             r *= max(0.6, cap / h)
             h = cap
         belt_tree(geo, q, h, r, rs, mats[rs.randint(len(mats))], z=zg - 0.1, far=1 + (d > 28) + (d > 60))
+        n += 1
+    # a row of tall trees along the east side of the lane to the street (p28: tall bare crowns in a line there; zone
+    # ground's lane runs x -40.6 .. -35.0 from y -42 to -89)
+    for i, yy in enumerate((-50.0, -58.5, -66.0, -74.5, -82.0)):
+        q = (-32.6 + rs.uniform(-0.4, 0.4), yy + rs.uniform(-1.0, 1.0))
+        belt_tree(geo, q, rs.uniform(15.0, 18.5), rs.uniform(3.0, 3.7), rs, ('pl_leaf', 'pl_leaf_light')[i % 2],
+                  z=_far_z(q[0], q[1]) - 0.1, form=2, far=2)
         n += 1
     # the columnar poplars seen SE of the lot in the spring frames (beyond the south belt; position approximate)
     for q, h in (((14.0, -41.0), 19.0), ((17.5, -42.5), 21.0), ((21.0, -41.5), 18.0)):
