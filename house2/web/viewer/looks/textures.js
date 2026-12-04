@@ -304,6 +304,12 @@ uniform float surfDetailRough;
 #ifdef SURF_FACE
 uniform vec3 surfFaceK;         // the colour x this on the upright faces, x 1 on the level ones
 #endif
+#ifdef SURF_BTINT
+varying vec3 vSurfW;
+uniform vec4 surfBT[ 4 ];       // boxes in plan (three axes): x0, z0, x1, z1
+uniform vec2 surfBTy[ 4 ];      // ... and in height
+uniform vec3 surfBTk;           // the colour x this inside a box
+#endif
 #ifdef SURF_SWATCH
 uniform sampler2D surfSwatch;   // a photo patch that takes over from the drawn pattern with distance
 uniform vec4 surfSwatchP;       // uv scale (1 / m) x, y; fade from .. to (m from the eye)
@@ -332,6 +338,17 @@ diffuseColor.rgb *= mix( surfHTk, vec3( 1.0 ), smoothstep( surfHT.x, surfHT.y, v
 #endif
 #ifdef SURF_FACE
 diffuseColor.rgb *= mix( surfFaceK, vec3( 1.0 ), smoothstep( 0.5, 0.8, abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ).y ) ) );
+#endif
+#ifdef SURF_BTINT
+{
+  float surfIn = 0.0;
+  for ( int i = 0; i < 4; i++ ) {
+    vec4 b = surfBT[ i ];
+    vec2 e = min( vSurfW.xz - b.xy, b.zw - vSurfW.xz );
+    surfIn = max( surfIn, smoothstep( 0.0, 0.12, min( min( e.x, e.y ), min( vSurfW.y - surfBTy[ i ].x, surfBTy[ i ].y - vSurfW.y ) ) ) );
+  }
+  diffuseColor.rgb *= mix( vec3( 1.0 ), surfBTk, surfIn );
+}
 #endif
 `;
 const FRAG_ROUGH = `
@@ -442,6 +459,18 @@ export function surface(ctx, o) {
     U.surfHT = { value: new THREE.Vector2(o.heightTint.y0, o.heightTint.y1) };
     U.surfHTk = { value: new THREE.Vector3(...o.heightTint.k) };
   }
+  if (o.boxTint) {      // { boxes: [[x0, y0, x1, y1, z0, z1], ...] (model metres, at most 4), k: [r, g, b] }: the colour x k inside
+    m.defines.SURF_BTINT = '';
+    const bx = [], by = [];
+    for (let i = 0; i < 4; i++) {
+      const b = o.boxTint.boxes[i] || [1e6, 1e6, 1e6, 1e6, 0, 0];
+      bx.push(new THREE.Vector4(b[0], -b[3], b[2], -b[1]));
+      by.push(new THREE.Vector2(b[4], b[5]));
+    }
+    U.surfBT = { value: bx };
+    U.surfBTy = { value: by };
+    U.surfBTk = { value: new THREE.Vector3(...o.boxTint.k) };
+  }
   if (o.faceK) {      // [r, g, b]: the upright faces' colour x this (a tile band whose top and faces differ)
     m.defines.SURF_FACE = '';
     U.surfFaceK = { value: new THREE.Vector3(...o.faceK) };
@@ -455,14 +484,14 @@ export function surface(ctx, o) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <uv_pars_vertex>', '#include <uv_pars_vertex>\nvarying vec2 vSurfUv;\n#ifdef SURF_HTINT\nvarying float vSurfY;\n#endif\n#ifdef SURF_WORLD_UV\nuniform vec2 surfWorldRot;\n#endif')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSurfUv = uv;\n#ifdef SURF_HTINT\nvSurfY = ( modelMatrix * vec4( position, 1.0 ) ).y;\n#endif\n#ifdef SURF_WORLD_UV\nif ( abs( normalize( mat3( modelMatrix ) * normal ).y ) > 0.6 ) { vec4 surfW = modelMatrix * vec4( position, 1.0 ); vSurfUv = vec2( surfWorldRot.x * surfW.x - surfWorldRot.y * surfW.z, - surfWorldRot.y * surfW.x - surfWorldRot.x * surfW.z );\n#ifdef USE_MAP\nvMapUv = ( mapTransform * vec3( vSurfUv, 1.0 ) ).xy;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv = ( normalMapTransform * vec3( vSurfUv, 1.0 ) ).xy;\n#endif\n}\n#endif');
+      .replace('#include <uv_pars_vertex>', '#include <uv_pars_vertex>\nvarying vec2 vSurfUv;\n#ifdef SURF_HTINT\nvarying float vSurfY;\n#endif\n#ifdef SURF_BTINT\nvarying vec3 vSurfW;\n#endif\n#ifdef SURF_WORLD_UV\nuniform vec2 surfWorldRot;\n#endif')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSurfUv = uv;\n#ifdef SURF_HTINT\nvSurfY = ( modelMatrix * vec4( position, 1.0 ) ).y;\n#endif\n#ifdef SURF_BTINT\nvSurfW = ( modelMatrix * vec4( position, 1.0 ) ).xyz;\n#endif\n#ifdef SURF_WORLD_UV\nif ( abs( normalize( mat3( modelMatrix ) * normal ).y ) > 0.6 ) { vec4 surfW = modelMatrix * vec4( position, 1.0 ); vSurfUv = vec2( surfWorldRot.x * surfW.x - surfWorldRot.y * surfW.z, - surfWorldRot.y * surfW.x - surfWorldRot.x * surfW.z );\n#ifdef USE_MAP\nvMapUv = ( mapTransform * vec3( vSurfUv, 1.0 ) ).xy;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv = ( normalMapTransform * vec3( vSurfUv, 1.0 ) ).xy;\n#endif\n}\n#endif');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n' + FRAG_PARS)
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_ALBEDO)
       .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
       .replace('#include <normal_fragment_maps>', FRAG_NORMAL);
   };
-  m.customProgramCacheKey = () => 'surfaces-3';
+  m.customProgramCacheKey = () => 'surfaces-4';
   return m;
 }

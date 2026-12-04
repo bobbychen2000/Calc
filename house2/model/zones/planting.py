@@ -101,13 +101,15 @@ SHIFT = {'tree_porch': (0.2, -0.33)}      # hero render vs photo: the crown sat 
 # through the trunks; the range comes from the bare winter aerial, where each trunk's image runs along those rays and
 # ends at its foot (T1 at px (792, 1339), T2's thin stem at (775, 1390)).  T3 = the upright trunk whose shaded foot is at
 # px (810, 1436) by the roof corner (its image is exactly radial), on p01's ray (x 2129) at 11.7 m.
-# Heights: p01 (level camera) cuts the crowns off at its top edge = 10.6 m up at the trunks' range; p28: white limbs
-# to 10-11 m, twigs to ~12 m; T3's radial image in the aerial (267 px) = 13 m.  (The r2 judge's "9-10 m" does not fit
-# p01.)  Crown radii: hero / p01: the curtain's left edge 2.7-2.9 m NW of T1; p01: > 3 m beyond T3 to the right.
+# Heights: p18 (in leaf, from the SE over the roof; poles at the feet): the group's rounded top 13.7 m on T1's pole,
+# 12.8 m at T3's; front drone frame 15.0 s: 12-13 m; p01 (level camera) cuts the crowns off at its top edge = 10.6 m
+# at the trunks' range; p28: white limbs to 10-11 m, twigs to ~12 m; T3's radial image in the aerial (267 px) = 13 m.
+# (The r2 judge's "9-10 m" fits none of them.)  Crown: p18: 8 m wide for the group and broad up to ~11 m, a domed
+# top; hero / p01: the curtain's left edge 2.7-2.9 m NW of T1; p01: > 3 m beyond T3 to the right.
 BIRCHES = [
-    dict(name='birch_T1', foot=(-17.85, -22.40), h=12.5, r=2.9, tr=0.19, lean=(-0.7, 0.3), limbs=24, skirt=2.1),
-    dict(name='birch_T2', foot=(-18.10, -23.68), h=11.0, r=2.3, tr=0.11, lean=(-0.5, -0.4), limbs=15, skirt=2.1),
-    dict(name='birch_T3', foot=(-17.10, -24.80), h=12.0, r=3.0, tr=0.12, lean=(0.3, -0.5), limbs=21, skirt=2.3),
+    dict(name='birch_T1', foot=(-17.85, -22.40), h=13.6, r=2.9, tr=0.19, lean=(-0.7, 0.3), limbs=26, skirt=2.1),
+    dict(name='birch_T2', foot=(-18.10, -23.68), h=11.5, r=2.3, tr=0.11, lean=(-0.5, -0.4), limbs=15, skirt=2.1),
+    dict(name='birch_T3', foot=(-17.10, -24.80), h=12.8, r=3.0, tr=0.12, lean=(0.3, -0.5), limbs=23, skirt=2.3),
 ]
 # the square grey planter with a standard tree: p21 (spring) shows it on the north porch's paving beside the corner
 # column, 38 px (0.7 m) south of the column's centre, its rim 27 px (0.5 m) above the column's foot at the same range;
@@ -554,32 +556,32 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=2.2, le
     ns = 0
     for i in range(limbs):
         t = (i + rs.uniform(0.15, 0.85)) / limbs                     # 0 = the lowest limb .. 1 = the top
-        S = trunk_at(z + h * (0.36 + 0.58 * t))
+        S = trunk_at(z + h * (0.27 + 0.67 * t))
         a = a0 + i * 2.39996 + rs.uniform(-0.4, 0.4)
         d = np.array([math.cos(a), math.sin(a), 0.0])
-        reach = r * (1.0 - 0.72 * t ** 1.5) * rs.uniform(0.72, 1.05)
+        reach = r * (1.0 - 0.5 * t ** 2.2) * rs.uniform(0.72, 1.05)      # broad to ~0.8 h, a domed top (p18)
         up = reach * rs.uniform(0.45, 0.8)
         L3 = np.array([S, S + d * reach * 0.45 + (0, 0, up), S + d * reach * 0.82 + (0, 0, up * 0.95),
                        S + d * reach + (0, 0, up * 0.62)])
         if house_bad(L3[1:], 0.25).any():
             continue
         tube(geo, 'pl_bark_white', L3, [0.045 * (1 - 0.45 * t), 0.03, 0.02, 0.008], n=4)
-        k = 6 if reach > 2.2 else (5 if reach > 1.5 else (4 if reach > 0.9 else 3))
+        k = 9 if reach > 2.2 else (7 if reach > 1.5 else (5 if reach > 0.9 else 3))
         for j in range(k):
             f = 0.22 + 0.78 * (j + rs.uniform(0.2, 1.0)) / k
             P, _ = _along(L3, min(f, 1.0))
-            Ls = rs.uniform(1.3, 3.2) * (1.0 - 0.45 * t) * (0.65 + 0.55 * f)    # the outer sprays hang longest
+            Ls = rs.uniform(1.6, 4.2) * (1.0 - 0.55 * t) * (0.65 + 0.55 * f)    # the outer sprays hang longest
             bot = max(P[2] - Ls, z + skirt + abs(rs.normal(scale=0.9)))
             Ls = P[2] + 0.1 - bot
             if Ls < 0.6:
                 continue
-            w = rs.uniform(0.13, 0.23) * (0.8 + 0.4 * min(Ls, 2.4) / 2.4)
+            w = rs.uniform(0.09, 0.17) * (0.8 + 0.4 * min(Ls, 2.4) / 2.4)
             ax = np.array([d[0] * 0.12, d[1] * 0.12, -1.0])
             ax /= np.linalg.norm(ax)
             side = np.array([-d[1], d[0], 0.0])
             c = P + (0, 0, 0.1) + ax * Ls * 0.5 + side * rs.uniform(-0.45, 0.45)
-            mat = 'pl_leaf_light' if rs.rand() < 0.78 else 'pl_leaf'
-            ns += blob(geo, mat, c, (Ls * 0.5, w * 1.5, w), rs, level=level, lump=0.30,
+            mat = 'pl_leaf_light' if rs.rand() < 0.88 else 'pl_leaf'
+            ns += blob(geo, mat, c, (Ls * 0.5, w * 1.7, w), rs, level=level, lump=0.30,
                        R=np.stack([ax, side, np.cross(ax, side)], 1))
     for i in range(4):                                               # the top: small upright tufts round the leader
         a = a0 + i * 1.7
@@ -729,7 +731,7 @@ def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
     elif form == 1:
         tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.5 * h)], [0.035 * h, 0.02 * h], n=5)
         blob(geo, leaf, (x, y, z + 0.70 * h), (0.80 * r, 0.80 * r, 0.30 * h), rs, level=1, lump=lump)
-        n = 5 if not far else (4 if far < 2 else 2)
+        n = 5 if not far else (4 if far < 2 else 1)
         for i in range(n):
             a = a0 + i * 6.283 / n + rs.uniform(-0.3, 0.3)
             rr = r * rs.uniform(0.40, 0.55)
@@ -739,7 +741,7 @@ def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
     elif form == 2:
         tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.35 * h)], [0.022 * h, 0.012 * h], n=4)
         blob(geo, leaf, (x, y, z + 0.60 * h), (0.58 * r, 0.58 * r, 0.42 * h), rs, level=1, lump=lump)
-        for i in range(2):
+        for i in range(2 if far < 2 else 1):
             a = a0 + i * 3.14 + rs.uniform(-0.6, 0.6)
             rr = r * rs.uniform(0.36, 0.48)
             zc = z + h * rs.uniform(0.34, 0.5)
@@ -748,14 +750,14 @@ def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
     else:
         top = np.array([x + rs.normal(scale=0.04 * h), y + rs.normal(scale=0.04 * h), z + 0.8 * h])
         tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.42 * h), top], [0.03 * h, 0.022 * h, 0.008 * h], n=5)
-        n = 6 if not far else 5 - far
+        n = 6 if not far else (4 if far < 2 else 2)
         for i in range(n):
             a = a0 + i * 2.39996
             t = (i + 0.5) / n
             rr = r * rs.uniform(0.40, 0.58)
             k = r * (0.62 - 0.45 * abs(t - 0.4)) * rs.uniform(0.6, 1.0)
             blob(geo, leaf, (top[0] + k * math.cos(a), top[1] + k * math.sin(a), z + h * (0.50 + 0.42 * t) - 0.5 * rr),
-                 (rr, rr, 0.75 * rr), rs, level=1 if i < (3 if far < 2 else 1) else lv, lump=lump)
+                 (rr, rr, 0.75 * rr), rs, level=1 if i < (3 if not far else 1) else lv, lump=lump)
 
 
 _SIGHT = None
@@ -828,23 +830,24 @@ def _seed(name):
 #   jmaple_upper       the upright yellow-green tree left of the fireplace in p22 (a coral-bark maple: pink-red bare
 #                      twigs in the winter aerial, r2 had it red-leaved and 3 m): foot at the low end of the bare crown,
 #                      aerial px (1424, 243), in the upper terrace bed; 3.2 m wide in p22, bare to ~2 m
-#   tree_planter_lawn  p20's left foreground: palmate leaves = a large green Japanese maple in the lawn's planter
+#   tree_planter_lawn  p20's left foreground: palmate leaves = a large green Japanese maple in the lawn's planter;
+#                      p18 (21.7 m away): a broad low dome 6.8 m wide, top 6.0 m, foliage down to ~1.7 m
 FORMS = {
     'tree_patio_a': dict(kind='vase', r=3.0, foot_px=(1132, 788), fork=2.3, tr=0.13, limbs=7, off=(0.0, -0.4)),
     'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.14, limbs=7),
     'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.09, limbs=6, tuft=(0.2, 0.34)),
     'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.5, fork=1.3, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
-                           off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=3, pad=0.32, rise=0.9,
+                           off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=4, pad=0.34, rise=0.35,
                            leaf='pl_leaf_maple', leaf2='pl_leaf_light'),
-    'jmaple_stairs': dict(r=2.5, clear=1.5, fork=0.8, tw=0.25, n=36, cl=0.33, flat=0.8, tr=0.10, shell=0.72,
-                          leaf='pl_leaf_maple', leaf2='pl_leaf_light', lump=0.26, fine=5, pad=0.36, rise=0.2),
+    'jmaple_stairs': dict(r=2.65, clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
+                          leaf='pl_leaf_light', leaf2='pl_leaf_maple', lump=0.26, fine=5, pad=0.42, rise=0.2),
     'jmaple_arbor_se': dict(k=1.05, clear=1.6, fork=0.7, tw=0.25, n=30, cl=0.31, flat=0.8, tr=0.09, shell=0.72,
                             leaf='pl_leaf_maple', lump=0.2, fine=4, pad=0.34, rise=0.2),
-    'jmaple_upper': dict(r=1.9, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=18, cl=0.36, flat=0.8, tr=0.07,
-                         shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=3, pad=0.4, rise=0.8,
+    'jmaple_upper': dict(r=1.9, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=24, cl=0.42, flat=0.8, tr=0.07,
+                         shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=4, pad=0.45, rise=0.4,
                          bark='pl_bark_tan'),
-    'tree_planter_lawn': dict(k=1.2, clear=1.9, fork=1.5, tw=0.3, n=20, cl=0.36, flat=0.75, shell=0.6,
-                              leaf='pl_leaf_maple', leaf2='pl_leaf_light', fine=4, pad=0.34, rise=0.35),
+    'tree_planter_lawn': dict(r=3.4, clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
+                              leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3),
     'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6),
     'tree_court_recess': dict(k=1.1, clear=1.8, fork=1.4, tw=0.45, n=7, cl=0.42, flat=0.8, shell=0.6),
     'tree_play_ne': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6, leaf='pl_leaf_light'),
@@ -890,7 +893,9 @@ def site_trees():
             open_tree(geo, c, h, 0.95 * r, rs, clear=0.36 * h, fork=0.28 * h, tw=0.4, n=12, cl=0.40, flat=0.7,
                       shell=0.55, level=0, tr=0.075)
         elif kind == 'blossom':
-            round_tree(geo, c, h, 0.8 * r, rs, leaf='pl_blossom', level=1, nsat=3, clear=0.4 * h, lean=0.0)
+            # hero / p01: a thin stem, a few bare ascending twigs with small tufts of white blossom, sky between them
+            open_tree(geo, c, h, 0.9 * r, rs, leaf='pl_blossom', clear=0.42 * h, fork=0.38 * h, tw=0.5, n=9, cl=0.30,
+                      flat=0.7, shell=0.5, level=0, tr=0.035, fine=2, pad=0.5, rise=0.5)
         else:
             round_tree(geo, c, h, r * LEAFY, rs, level=2 if r > 2.5 else 1)
     nb = 0
@@ -1369,7 +1374,7 @@ def context():
     mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_yellow']
     n = 0
     lotc = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
-    for q in _scatter(ring, 7.4, rs, jitter=0.48):
+    for q in _scatter(ring, 7.6, rs, jitter=0.48):
         x, y = q
         d = max(abs(x - lotc[0]) - (x1 - x0) / 2, abs(y - lotc[1]) - (y1 - y0) / 2)
         # clumps and gaps: a slow field decides how many grid points carry a tree (15 .. 90 %)

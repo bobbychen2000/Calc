@@ -19,6 +19,7 @@ import * as fixtures from './looks/fixtures.js';
 import * as glazing from './looks/glazing.js';
 import * as furniture from './looks/furniture.js';
 import * as house2 from './looks/house2.js';      // this property's own finishes: registered last, overrides the shared ones
+import { Cover, NO_COVER } from './looks/cover.js';   // sky occlusion under the roofs (porches, eaves): one plan map, every lit material
 
 export const FALLBACK = {
   siding_lap: { color: 0xf1f0ec, roughness: 0.72 },
@@ -86,6 +87,7 @@ export class Materials {
     // a look may hand one mesh another entry of the library (onBeforeRender: object.material = ctx.get(name)), e.g. the
     // flagstone name on a flight of steps wearing the treads' stone
     this.ctx.get = (name) => this.get(name);
+    this.cover = new Cover(this.ctx);
     const lib = {
       add: (name, entry, kind) => { this.entries.set(name, entry); if (kind) this.kinds.set(name, kind); },
       onTime: (fn) => this.timeFns.push(fn),
@@ -122,6 +124,15 @@ export class Materials {
     }
     m.name = name;
     this.applySwatch(name, m);
+    // the light under the roofs (looks/cover.js): every lit material but glass, water and the crowns takes the cover
+    // map; any material's first draw asks for the map to be built (it needs the scene, which only a draw call hands over)
+    const k = this.kind(name), cover = this.cover;
+    if (m.isMeshStandardMaterial && !k.glass && !k.water && !NO_COVER.test(name)) cover.hook(m);
+    const before = m.onBeforeRender;
+    m.onBeforeRender = function (renderer, scene, camera, geometry, object, group) {
+      cover.request(renderer, scene);
+      before.call(this, renderer, scene, camera, geometry, object, group);
+    };
     if (this.hook) this.hook(m);
     this.cache.set(name, m);
     return m;
