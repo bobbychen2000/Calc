@@ -132,7 +132,7 @@ SE_STONES = 5
 # from the sun and down, so the white model's opaque water shows them as darker lines; the finished look's water takes
 # its normal from the ripple field and draws them like the water round them
 WATER_EDGE, LINE_W = 0.06, 0.05
-LINE_NORMAL = (0.24, -0.90, -0.36)
+LINE_NORMAL = (0.0, 0.0, -1.0)
 # model/swatch.py's 'coping' patch: (period along u, where its joint-free run starts, the run's length)
 COPING_PATCH = (1.4141, 0.33, 1.36)
 

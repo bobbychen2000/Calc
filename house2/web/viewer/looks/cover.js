@@ -92,7 +92,7 @@ const MAIN = /* glsl */`
       // as light as the chair backs, p21: the loggia's floor a mid grey; with the zenith's light they went black).
       if ( covUp > 0.01 ) {
         vec3 covS = 0.5 * ( getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.70, 0.25, 0.66, 0.0 ) ).xyz ) ) + getIBLIrradiance( normalize( ( viewMatrix * vec4( - 0.66, 0.25, - 0.70, 0.0 ) ).xyz ) ) );
-        iblIrradiance = mix( iblIrradiance, covS * 0.45, covUp );
+        iblIrradiance = mix( iblIrradiance, covS * 0.6, covUp );
       }
     #endif
     // under a roof the blue zenith is what the roof hides: the light left comes from the low sky and off the sunlit
