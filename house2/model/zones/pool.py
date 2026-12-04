@@ -55,8 +55,13 @@ Typical values (not measurable): depths 2.4 m (NW) -> 1.0 m (SE), tread depths, 
 its water, coping 50 mm thick, tile band to 0.30 m.
 
 Coping UVs: every stone carries u along its course starting just past the photo patch's own joint (model/swatch.py
-'coping': a 1.41 m strip with one joint at u 0.29-0.31), alternate stones mirrored, so the patch's joint never shows
-inside a stone (COPING_PATCH)."""
+'coping': a 1.414 m strip with one joint at u 0.29-0.32), alternate stones mirrored, so the patch's joint never shows
+inside a stone (COPING_PATCH; the one 1.41 m lid stone carries it 3 cm from its end).
+
+WHITE-MODEL LINES: the white model draws water as a plain opaque sheet, which hid the steps.  The water sheets carry
+5 cm strips over the edges of the entry steps, the ledge and the spa's foot well whose NORMAL leans down and away
+from the sun: plain shading draws them as darker lines, while the finished look's water takes its normal from the ripple
+field and shows no trace of them (LINE_W, LINE_NORMAL)."""
 from __future__ import annotations
 
 import math
@@ -67,14 +72,14 @@ from model import plan
 from model.kit import Geo, Part, UP
 
 # the deep end needs no material of its own: the viewer's water look (looks/water.js) absorbs light with the real depth
-PLASTER, PLASTER_DEEP, MOSAIC, BAR = 'pool_plaster', 'pool_plaster', 'spa_mosaic', 'pool_cover_bar'
+PLASTER, PLASTER_DEEP, MOSAIC, ROLL = 'pool_plaster', 'pool_plaster', 'spa_mosaic', 'pool_cover_roll'
 # the waterline band is the dam's own 2 in mosaic (p22: 5-6 cm joints on the NE and SE walls, light where the sun is on
 # it, as on the dam; frame 022700: the end beam's mottled top) -- not a separate 6 in tile
 TILE = MOSAIC
 MATERIALS = {
     PLASTER: dict(color=(0.42, 0.62, 0.66), roughness=0.9),            # grey-turquoise plaster, treads, benches
     MOSAIC: dict(color=(0.45, 0.43, 0.44), roughness=0.25, metallic=0.2),   # iridescent glass mosaic of the spa dam
-    BAR: dict(color=(0.86, 0.87, 0.88), roughness=0.45),              # the automatic cover's white roll (p23, p26)
+    ROLL: dict(color=(0.86, 0.87, 0.88), roughness=0.45),             # the automatic cover's white roll (p23, p26)
     'pool_light': dict(color=(0.85, 0.92, 0.95), roughness=0.3, emissive=(0.25, 0.4, 0.45)),
     'pool_fitting': dict(color=(0.82, 0.83, 0.82), roughness=0.5),
     'pool_gap': dict(color=(0.012, 0.013, 0.015), roughness=0.9),
@@ -126,10 +131,10 @@ SE_STONES = 5
 # LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) leans away
 # from the sun and down, so the white model's opaque water shows them as darker lines; the finished look's water takes
 # its normal from the ripple field and draws them like the water round them
-WATER_EDGE, LINE_W = 0.06, 0.03
+WATER_EDGE, LINE_W = 0.06, 0.05
 LINE_NORMAL = (0.24, -0.90, -0.36)
 # model/swatch.py's 'coping' patch: (period along u, where its joint-free run starts, the run's length)
-COPING_PATCH = (1.41, 0.315, 1.385)
+COPING_PATCH = (1.4141, 0.33, 1.36)
 
 
 def _frame():
@@ -358,8 +363,8 @@ def build():
             sa = q @ d
             if k % 2 == 0 or sa.max() - sa.min() > free:      # u from the start of the patch's joint-free run ...
                 uu, org = d, d * (sa.min() - u0)
-            else:                                             # ... or mirrored, ending just before its joint
-                uu, org = -d, d * (sa.min() + u0 - 0.045 + period)
+            else:                                             # ... or mirrored, ending where that run ends
+                uu, org = -d, d * (sa.min() + u0 + free)
             org = org + np.eye(2)[1 - axis] * (q @ np.eye(2)[1 - axis]).min() + 0.37 * k * np.eye(2)[1 - axis]
             _face(g, 'coping', [(p[0], p[1], 0.0) for p in q], (0, 0, 1), uv_u=(uu[0], uu[1], 0.0),
                   uv_o=(org[0], org[1], 0.0))
@@ -381,7 +386,7 @@ def build():
     _top(g, TILE, b0, 0.0, b1, W, bz)                                          # the beam's tiled top and face
     _vwall(g, TILE, (b1, 0), (b1, W), TILE_BOT, bz, (1, 0, 0))
     cr = COVER_ROLL
-    g.cylinder(BAR, (cr['x'], cr['y0'], cr['z'][0]), (cr['x'], W - cr['y1'], cr['z'][1]), cr['r'], n=20)
+    g.cylinder(ROLL, (cr['x'], cr['y0'], cr['z'][0]), (cr['x'], W - cr['y1'], cr['z'][1]), cr['r'], n=20)
     # the lid's joint runs on across the SW coping (a dark line in p23 and p26)
     _top(g, 'pool_gap', LID_EDGE - 0.006, outer[0][1] + 0.01, LID_EDGE + 0.006, OVERHANG, 0.003)
 

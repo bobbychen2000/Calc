@@ -34,6 +34,7 @@ uniform vec4 uCovK;             // on, lowest height, height range, distance ran
 uniform vec4 uCovB;             // bounce: floors, walls, ceilings near the open, ceilings deep under the roof
 float covBack = 0.0;            // share of the removed sky light to give back as bounce while a still refines
 float covUnder = 0.0;           // how far the point is under a roof (0 open .. 1 deep under it)
+float covUp = 0.0;              // ... for a face that looks up (a floor, a table top)
 float covAmbient( vec3 wp, vec3 wn ) {
   float up = max( wn.y, 0.0 ), down = max( - wn.y, 0.0 ), side = 1.0 - abs( wn.y );
   float kDown = uCovB.z;
@@ -56,6 +57,7 @@ float covAmbient( vec3 wp, vec3 wn ) {
   float k = up * mix( 1.0, kFloor, cov ) + side * mix( 1.0, kWall, cov ) + down * kDown;
   covBack = cov * ( up * uCovB.x * ( 1.0 - fFloor ) + side * uCovB.y * ( 1.0 - fWall ) );
   covUnder = cov * ( up * ( 1.0 - fFloor ) + side * ( 1.0 - fWall ) + down );
+  covUp = cov * up * ( 1.0 - fFloor );
   return k;
 }
 `;
@@ -83,6 +85,16 @@ const MAIN = /* glsl */`
       if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) );
     #endif
     iblIrradiance = iblIrradiance * covK + uSkyOff * covW * covBack;
+    #ifdef ENVMAP_TYPE_CUBE_UV
+      // A floor or a table top under a roof is not lit from the zenith (the roof) but from the sides: the low sky, the
+      // sunlit garden.  The image-based light of an up-facing normal is the zenith's -- the darkest there is in the
+      // shade -- so such a face takes the light an upright face gets instead (p23: the table top under the porch is
+      // as light as the chair backs, p21: the loggia's floor a mid grey; with the zenith's light they went black).
+      if ( covUp > 0.01 ) {
+        vec3 covS = 0.5 * ( getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.70, 0.25, 0.66, 0.0 ) ).xyz ) ) + getIBLIrradiance( normalize( ( viewMatrix * vec4( - 0.66, 0.25, - 0.70, 0.0 ) ).xyz ) ) );
+        iblIrradiance = mix( iblIrradiance, covS * 0.45, covUp );
+      }
+    #endif
     // under a roof the blue zenith is what the roof hides: the light left comes from the low sky and off the sunlit
     // ground and walls -- near neutral, a little warm (a table top under the porch is grey in p23, not navy)
     iblIrradiance = mix( iblIrradiance, dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.05, 1.0, 0.93 ), 0.85 * covUnder );
@@ -139,7 +151,7 @@ export class Cover {
         .replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <lights_fragment_end>', MAIN + '#include <lights_fragment_end>');
     };
-    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-4'; };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-5'; };
     return m;
   }
 
