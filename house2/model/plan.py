@@ -72,7 +72,7 @@ REGIONS = {
     'site.planter_lawn': 0.40,          # raised planter west of the lawn steps, wall top (0.50) level with the lawn wall
     'site.planter_terrace': 0.50,       # lower planter behind the chevron wall (frame 133400: cap ~0.6 above the deck)
     'site.hedge_path': 1.65,            # hedge strip between the planter wall and the gravel path (points 1.6-1.8)
-    'site.play_area': 2.00,             # n 6097: 1.8 (west) .. 2.2 (east); p19 bundle points rise north too (SLOPES)
+    'site.play_area': 2.00,             # n 6097: 1.8 (west) .. 2.2 (east), rising north too (SLOPES)
     # site.strip_garden_play has no level of its own: it is the bank between the garden (2.55, carried to its fence
     # line and a margin: ground.PADS), the path (1.9-2.5) and the play area (1.85-2.2) -- the membrane between them
     'site.garden_enclosure': 2.55,      # n 608
@@ -83,14 +83,16 @@ REGIONS = {
     'site.orchard': 1.20,               # 1.9-2.0 along the play area, a bank down to the lawn wall (SLOPES)
     'site.driveway': -0.40,             # n 90, p30 -0.26; level along the garage, falls toward the street (SLOPES)
     'site.walk_front': FRONT_WALK,
+    # the front lawns lie flush with the walk and the driveway round them (hero / p01: no kerb, no bank): planes
+    # between the walk (-0.30) and the driveway, which falls south from the motor court (SLOPES)
     'site.lawn_front_upper': -0.35,
-    'site.lawn_front_lower': -0.55,
+    'site.lawn_front_lower': -0.50,
     'site.bed_porch': -0.25,
     'site.bed_landing': -0.30,
     'site.bed_birch': -0.30,
     'site.bed_garage': -0.30,
     'site.bed_court_recess': -0.30,
-    'site.bed_front_south': -0.45,
+    'site.bed_front_south': -0.32,       # the walk (-0.30 .. -0.10) runs through it, flush
     'site.bed_south_strip': -0.80,
     'site.bed_north_side': -0.15,
     'site.bed_se_wing': -0.10,
@@ -102,14 +104,19 @@ SLOPES = {
     'site.driveway': (((100, 540), -0.30), ((500, 540), -0.30), ((120, 1750), -0.95)),
     'site.lawn_side_north': (((1270, 342), -0.05), ((1060, 359), -0.05), ((1120, 177), -0.22)),
     'site.bed_maple_stairs': (((1668, 500), 0.35), ((1668, 660), 0.35), ((1775, 580), 1.70)),
-    # the chips: p19's bundle (with frames 125.0 / 139.0 / 140.5 s and the aerial) puts the edging's SW corner at 1.65,
-    # the A-frame's north foot 2.08, the stand's feet 2.25 / 2.30, the slide's foot 2.39 (a plane through them within
-    # 1 cm: +0.039 / m east, +0.040 / m north); the east corners held near the garden pad (2.55) and the SfM east value
-    'site.play_area': (((1815, 896), 1.65), ((1851, 542), 2.08), ((1950, 497), 2.25), ((2006, 495), 2.30),
-                       ((2140, 546), 2.39), ((2327, 895), 2.20), ((2336, 450), 2.55)),
+    # the chips: the timber edging's corners (aerial board corners) triangulated in the SfM frame 125900 (SW 1.78,
+    # NW 2.13) and p28 (SW 1.74, SE 2.0); p19's ray heights along the west board 1.69 / 1.77 / 1.88 / 2.02 (v 880 /
+    # 800 / 700 / 560) and its bundle (A-frame north foot 2.08, the stand's feet 2.25) agree with the plane through
+    # SW 1.76, NW 2.10, SE 2.00 (NE 2.34): +0.017 / m east, +0.027 / m north.  (p18 reads the south board ~0.25 m lower:
+    # its camera, fitted on the lawn and the house, is out by 11-15 px at that range -- not used here)
+    'site.play_area': (((1815.5, 900.7), 1.76), ((1818, 464.5), 2.10), ((2319, 892.5), 2.00), ((2328.5, 451), 2.34)),
     # the lawn wall's cap is at 0.50: the bank rises straight from just under the cap (p18: no shelf) at ~0.15 / m to
     # the play area's edge; p18 puts the ground at the fruit trees (v 1105) at 1.0 (fruit_1) / 1.13 (fruit_2)
     'site.orchard': (((1900, 905), 1.90), ((2300, 905), 2.05), ((1950, 1212), 0.46), ((2300, 1208), 0.46)),
+    'site.lawn_front_upper': (((300, 968), -0.30), ((478, 1050), -0.30), ((225, 1055), -0.35), ((228, 1200), -0.47),
+                              ((400, 1216), -0.33)),
+    'site.lawn_front_lower': (((455, 1237), -0.30), ((618, 1331), -0.30), ((750, 1505), -0.33), ((290, 1300), -0.56),
+                              ((290, 1614), -0.83), ((795, 1616), -0.55)),
     'site.trees_north': (((400, 60), 0.80), ((1300, 60), 1.20), ((2100, 60), 2.40), ((1300, 140), 1.20)),
     'site.trees_east': (((2420, 500), 2.45), ((2420, 1100), 1.00), ((2420, 1500), -0.20), ((2480, 1100), 1.00)),
     'site.trees_south': (((300, 1750), -1.00), ((1200, 1720), -0.60), ((2300, 1700), -0.55), ((1200, 1850), -0.70)),

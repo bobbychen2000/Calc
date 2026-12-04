@@ -48,6 +48,8 @@ MATERIALS = {
     'block_cap': dict(color=(0.19, 0.185, 0.175), roughness=0.88),
     # the walks' flagstone (= bluestone's colour; its own name so that a slab texture can run along the walk's UVs)
     'walk_flagstone': dict(color=(0.21, 0.25, 0.29), roughness=0.8),
+    # the patio stairs' treads: dark thermal bluestone slabs over stacked-stone risers (p22 / p26)
+    'stone_tread': dict(color=(0.115, 0.125, 0.135), roughness=0.75),
     'handrail_black': dict(color=(0.012, 0.012, 0.013), roughness=0.5, metallic=0.5),
     'grate_metal': dict(color=(0.05, 0.052, 0.055), roughness=0.6, metallic=0.6),
     'lid_green': dict(color=(0.03, 0.16, 0.06), roughness=0.7),
@@ -60,6 +62,21 @@ RISE = 0.17
 NORMAL_H = 0.20     # central-difference step of the terrain's smooth normals (m)
 HARD = ('bluestone', 'walk_flagstone', 'paver_drive')     # paving: DIP proud of the soft surfaces round it
 DIP, DIP_W = 0.04, 0.35
+# grass stands proud of the beds round it (a cut lawn edge: a crisp border at any distance, also in the white model)
+LAWN_UP = {'lawn': 0.035, 'turf_synthetic': 0.025}
+# the terrain between the measured areas: smoothed (SMOOTH m gaussian; not the paving, the walled / measured rear
+# areas of KEEP_IDS, nor within WALL_KEEP of a wall line), then eased onto the paving's level within EASE_R of its
+# edge -- the lawns and beds meet the walks flush (hero / p01), with no cell-sized scallops along the curved edges
+SMOOTH, EASE_R, WALL_KEEP = 0.6, 1.6, 0.75
+HARD_IDS = ('site.walk_front', 'site.walk_rear_curved', 'site.patio_pool', 'site.driveway')
+KEEP_IDS = ('site.lawn_synthetic', 'site.play_area', 'site.planter_terrace', 'site.bed_upper_terrace',
+            'site.hedge_lawn_west', 'site.bed_lawn_south', 'site.bed_maple_round', 'site.garden_enclosure')
+# survey outlines corrected in round 3 (aerial pixels).  The play area: the timber edging's centre line, corner by
+# corner on the aerial (the surveyed west edge u 1822 was ~0.2 m east of the board: p19); ground.PLAY_RING is this ring
+# on the terrain (world metres) for the yard zone's edging
+POLY_FIX = {
+    'site.play_area': [(1818, 464.5), (2328.5, 451), (2319, 892.5), (1815.5, 900.7)],
+}
 
 # surface partition, first wins: (site id, material)
 SURFACES = [
@@ -145,25 +162,45 @@ LAWN_STEPS = dict(u=(1803, 1866), v_top=1154, v_bottom=1212, z_top=0.91, treads=
 # point of the line.  The gravel path: level beside the play area, up to the garden's level at its gate, down to the
 # top of the lawn steps at its south end.  The driveway: the motor court level, then the fall to the gate.
 PROFILES = {
-    'site.path_gravel': ([(1975, 315), (1880, 318), (1812, 365), (1797, 500), (1796, 880), (1822, 968), (1850, 1045),
-                          (1841, 1150)], [2.55, 2.35, 2.00, 1.80, 1.80, 1.37, 0.99, 0.91]),
+    # the gravel path: along the play area it lies on the chips' plane (the edging board's top by p19's rays: 1.69 /
+    # 1.77 / 1.88 / 2.02 at v 880 / 800 / 700 / 560 = the plane's west edge within 0.08), up to the garden's level at
+    # its gate, down to the top of the lawn steps at
+    # its south end; at the head of the patio stairs 1.95 (p22 / p26: the aerial ray of the top riser meets the
+    # landing's edge at 2.0, the top tread's nosing at 1.84)
+    'site.path_gravel': ([(1975, 315), (1880, 318), (1812, 365), (1797, 500), (1797, 693), (1796, 880), (1822, 968),
+                          (1850, 1045), (1841, 1150)], [2.55, 2.38, 2.20, 2.07, 1.95, 1.78, 1.37, 0.99, 0.91]),
     # the raised planter west of the lawn steps: its west part behind the low (0.20) front wall, its east part behind
     # the 0.50 / 0.80 walls by the steps
     'site.planter_lawn': ([(1660, 1178), (1766, 1178), (1778, 1178), (1800, 1178)], [0.10, 0.10, 0.45, 0.45]),
-    # the hedge strip west of the path: 1.65 beside the level part (SfM 1.6-1.8 incl. the hedge), then down with the
-    # path toward the lawn steps (p18: the planter's north-east wall, which holds it, tops at ~1.07)
-    'site.hedge_path': ([(1749, 730), (1749, 900), (1790, 990), (1805, 1050), (1790, 1110)], [1.65, 1.65, 1.25, 1.00, 0.98]),
+    # the hedge strip west of the path: with the path (SfM 1.6-1.8 incl. the hedge), then down with it toward the
+    # lawn steps (p18: the planter's north-east wall, which holds it, tops at ~1.07)
+    'site.hedge_path': ([(1749, 730), (1749, 900), (1790, 990), (1805, 1050), (1790, 1110)], [1.82, 1.66, 1.25, 1.00, 0.98]),
     # the bed east of the fireplace: behind the fieldstone wall (cap 0.50) up to the upper terrace wall at u 1718
-    # (top 1.50), then the upper bed rising to the path (1.80)
-    'site.bed_maple_stairs': ([(1668, 580), (1712, 580), (1724, 580), (1790, 580)], [0.42, 0.42, 1.40, 1.75]),
+    # (top 1.50), then the upper bed rising to the path
+    'site.bed_maple_stairs': ([(1668, 580), (1712, 580), (1724, 580), (1790, 580)], [0.42, 0.42, 1.40, 1.90]),
     'site.driveway': ([(150, 300), (150, 1000), (150, 1750), (150, 1875)], [-0.30, -0.30, -0.95, -1.05]),
+    # the front walk (several legs: a list of (line, levels)): level with the motor court and the foot of the porch
+    # steps (plan.FRONT_WALK), its connector falls with the driveway it joins (-0.51 at v 1236), and its run along
+    # the house's south side rises to the rear walk (the rear patio is 0.30 above the front walk)
+    'site.walk_front': [
+        ([(505, 967), (505, 1117), (500, 1160), (480, 1200), (450, 1230)], [-0.30] * 5),
+        ([(450, 1235), (400, 1243), (350, 1251), (300, 1253), (229, 1236)], [-0.30, -0.33, -0.40, -0.46, -0.51]),
+        ([(590, 1268), (647, 1326), (639, 1393), (690, 1450), (745, 1482), (797, 1484), (853, 1480), (941, 1461),
+          (1017, 1458), (1187, 1452)], [-0.30] * 7 + [-0.24, -0.19, -0.08]),
+        ([(565, 1240), (650, 1268), (735, 1272)], [-0.30] * 3),
+    ],
+    'site.walk_rear_curved': [
+        ([(1180, 1446), (1254, 1438), (1323, 1425), (1370, 1400), (1398, 1361), (1416, 1323), (1433, 1272),
+          (1458, 1225), (1456, 1190), (1452, 1140), (1458, 1090), (1470, 1068)], [-0.08, -0.06] + [-0.05] * 10),
+        ([(1458, 1226), (1500, 1226), (1536, 1226)], [-0.05] * 3),
+    ],
 }
 # twisted areas: the level over the aerial box (u0, u1) x (v0, v1) -- z_far along v0 (from u0 to u1), z_near along v1
 # (level), the bank between them convex (t ** pow, t = 0 at v1): the orchard rises from just under the lawn wall's
-# cap (0.50) to the play area's south edge, which itself rises east (p19: 1.65 at its SW corner, ~2.2 at its SE);
-# p18 puts the ground at fruit_1 / fruit_2 (v 1105) at 1.0 / 1.13 and shows no shelf behind the cap
+# cap (0.50) to the play area's south edge, which itself rises east (1.76 at its SW corner, 2.0 at its SE: plan
+# SLOPES); p18 puts the ground at fruit_1 / fruit_2 (v 1105) at 1.0 / 1.13 and shows no shelf behind the cap
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.75, 2.20), z_near=0.38, pow=0.9),
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.38, pow=0.9),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
 # on the outline, so the fence line and a margin outside it are on the garden's level), and whose surrounding
@@ -272,6 +309,52 @@ def _profile(c, zs, x, y):
     return out
 
 
+def _legs(eid):
+    """A PROFILES entry as a list of (line px, levels) legs."""
+    v = PROFILES[eid]
+    return v if isinstance(v, list) else [v]
+
+
+def _prof_med(eid):
+    return float(np.median(np.concatenate([np.asarray(zs, float) for _, zs in _legs(eid)])))
+
+
+def _prof_level(eid, x, y):
+    """A profiled area's level at world points: the level of the nearest point of its legs."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    best = np.full(len(x), np.inf)
+    out = np.zeros(len(x))
+    P = np.stack([x, y], -1)
+    for cl, zs in _legs(eid):
+        zs = np.asarray(zs, float)
+        c = _at(cl, zs)
+        z = _profile(c, zs, x, y)
+        d = np.full(len(x), np.inf)
+        for a, b in zip(c[:-1], c[1:]):
+            ab = b - a
+            t = np.clip(((P - a) @ ab) / (ab @ ab), 0, 1)
+            d = np.minimum(d, ((P - (a + t[:, None] * ab)) ** 2).sum(1))
+        m = d < best
+        best[m], out[m] = d[m], z[m]
+    return out
+
+
+def _poly(eid):
+    """A site element's outline in aerial pixels (POLY_FIX: the round-3 corrections)."""
+    return POLY_FIX.get(eid, plan.SITE[eid]['poly'])
+
+
+def play_ring():
+    """The play area's timber edging (centre line) as a world ring on the terrain: ground.PLAY_RING."""
+    return _on(POLY_FIX['site.play_area'], gz)
+
+
+def __getattr__(name):
+    if name == 'PLAY_RING':
+        return play_ring()
+    raise AttributeError(name)
+
+
 def _membrane(Z, fixed):
     """Laplace membrane over the free cells (natural boundary at the grid's border)."""
     from scipy.sparse import coo_matrix
@@ -320,10 +403,13 @@ def refine_dtm(xs, ys, Zb):
     for eid in plan.REGIONS:
         if eid in plan.SITE and 'poly' in plan.SITE[eid]:
             fixed |= contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], plan.REGIONS[eid])).buffer(0), X, Y)
-    for eid, (cl, zs) in PROFILES.items():
-        zs = np.asarray(zs, float)
-        m = contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], float(np.median(zs)))).buffer(0), X, Y)
-        Z[m] = _profile(_at(cl, zs), zs, X[m], Y[m])
+    for eid, px in POLY_FIX.items():                    # corrected outlines: the area's level out to the new line
+        m = contains_xy(Polygon(plan.aerial_ring(px, plan.REGIONS[eid])).buffer(0), X, Y)
+        Z[m] = plan._region_level(eid, np.c_[X[m], Y[m]])
+        fixed |= m
+    for eid in PROFILES:
+        m = contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0), X, Y)
+        Z[m] = _prof_level(eid, X[m], Y[m])
         fixed |= m
     for eid, tw in TWISTS.items():
         lv = 0.5 * (tw['z_near'] + max(tw['z_far']))
@@ -346,8 +432,7 @@ def refine_dtm(xs, ys, Zb):
                 else:
                     other |= m
         for eid in PROFILES:
-            other |= contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'],
-                                                          float(np.median(PROFILES[eid][1])))).buffer(0), X, Y)
+            other |= contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0), X, Y)
         for eid, pd in PADS.items():
             pg = pad_polygon(eid, more=1.5 * st)
             m = contains_xy(pg, X, Y) & ~contains_xy(_pad_keep(eid), X, Y)
@@ -414,7 +499,69 @@ def refine_dtm(xs, ys, Zb):
         filled |= new
         fixed2 |= new
         todo &= ~new
-    return _membrane(Z, fixed2)
+    Z = _membrane(Z, fixed2)
+    return _smooth_ease(X, Y, Z, dmin, ep)
+
+
+def _smooth_ease(X, Y, Z, dwall, ep):
+    """Smooth the terrain between the measured areas and ease it onto the paving (see SMOOTH / EASE_R)."""
+    import shapely
+    from scipy.ndimage import gaussian_filter
+    from shapely import contains_xy
+    from shapely.geometry import Polygon
+    st = X[0, 1] - X[0, 0]
+    hard = []                                           # (plan polygon, level function)
+    for eid in HARD_IDS:
+        lv = _prof_med(eid) if eid in PROFILES else plan.REGIONS[eid]
+        pg = Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], lv)).buffer(0)
+        hard.append((pg, (lambda x, y, e=eid: _prof_level(e, x, y)) if eid in PROFILES else
+                     (lambda x, y, e=eid: plan._region_level(e, np.c_[x, y]))))
+    if ep is not None:
+        hard.append((ep['poly'].buffer(0.3), lambda x, y: np.full(len(x), plan.FRONT_WALK)))
+    keep = dwall < WALL_R + WALL_KEEP
+    hmask = np.zeros(Z.shape, bool)
+    for pg, _ in hard:
+        hmask |= contains_xy(pg, X, Y)
+    for eid in KEEP_IDS + tuple(k for k in PROFILES if k not in HARD_IDS) + tuple(TWISTS):
+        lv = _prof_med(eid) if eid in PROFILES else plan.REGIONS[eid]
+        keep |= contains_xy(Polygon(plan.aerial_ring(_poly(eid), lv)).buffer(1.5 * st), X, Y)
+    for eid in PADS:
+        keep |= contains_xy(pad_polygon(eid, more=2.5 * st), X, Y)
+    for f in _flights_plan():
+        keep |= contains_xy(Polygon(f).buffer(1.0), X, Y)
+    soft = ~keep & ~hmask
+    Zb = gaussian_filter(Z, SMOOTH / st, mode='nearest')
+    Z = Z.copy()
+    Z[soft] = Zb[soft]
+    # ease onto the nearest paving edge's level
+    dbest = np.full(Z.shape, np.inf)
+    zh = np.zeros(Z.shape)
+    for pg, lf in hard:
+        x0, y0, x1, y1 = pg.bounds
+        mb = soft & (X > x0 - EASE_R) & (X < x1 + EASE_R) & (Y > y0 - EASE_R) & (Y < y1 + EASE_R)
+        if not mb.any():
+            continue
+        pts = shapely.points(X[mb], Y[mb])
+        d = shapely.distance(pg, pts)
+        q = shapely.get_coordinates(shapely.shortest_line(pg, pts)).reshape(-1, 2, 2)[:, 0]
+        upd = d < dbest[mb]
+        db, zz = dbest[mb], zh[mb]
+        db[upd], zz[upd] = d[upd], lf(q[upd, 0], q[upd, 1])
+        dbest[mb], zh[mb] = db, zz
+    m = soft & (dbest < EASE_R)
+    t = 1 - dbest[m] / EASE_R
+    w = t * t * (3 - 2 * t)
+    Z[m] = Z[m] + (zh[m] - Z[m]) * w
+    return Z
+
+
+def _flights_plan():
+    """The flights' plan rectangles from the survey alone (refine_dtm runs before gz exists)."""
+    e = plan.site('site.stairs_patio_path')
+    L = LAWN_STEPS
+    return [plan.aerial_ring(e['poly'], 0.9),
+            plan.aerial_ring([(L['u'][0], L['v_top']), (L['u'][1], L['v_top']), (L['u'][1], L['v_bottom']),
+                              (L['u'][0], L['v_bottom'])], 0.3)]
 
 
 def _twist(tw, x, y):
@@ -443,7 +590,7 @@ def _pad_keep(eid):
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     return unary_union([Polygon(plan.aerial_ring(plan.SITE[k]['poly'], plan.REGIONS[eid])).buffer(0)
-                        for k in PROFILES])
+                        for k in PROFILES if k not in HARD_IDS or k == 'site.driveway'])
 
 
 def _grid():
@@ -517,8 +664,8 @@ def wall_footprints():
 def _ring(eid):
     """A site polygon as a world ring at its level (REGIONS; sloping / unlisted areas: on the terrain)."""
     if eid in plan.REGIONS and eid not in plan.SLOPES and eid not in PROFILES:
-        return plan.aerial_ring(plan.site(eid)['poly'], plan.REGIONS[eid])
-    return _on(plan.site(eid)['poly'], gz)
+        return plan.aerial_ring(_poly(eid), plan.REGIONS[eid])
+    return _on(_poly(eid), gz)
 
 
 def _px(pts, z=None):
@@ -780,9 +927,9 @@ def _hard_zone():
     return _G['hard']
 
 
-def _soft_z(hard):
-    """The soft surfaces' ground in the strip beside the paving: gz, down DIP at the paving's edge, back to gz DIP_W
-    from it (linear: the strip is one row of triangles across)."""
+def _soft_z(hard, up=0.0):
+    """The soft surfaces' ground: gz + up (grass: LAWN_UP), in the strip beside the paving down to DIP under the
+    paving's edge and back within DIP_W of it (linear: the strip is one row of triangles across)."""
     import shapely
     shapely.prepare(hard)
     edge = hard.boundary
@@ -793,7 +940,7 @@ def _soft_z(hard):
         pts = shapely.points(x.ravel(), y.ravel())
         d = shapely.distance(edge, pts).reshape(x.shape)
         d[shapely.contains(hard, pts).reshape(x.shape)] = 0.0
-        return z - DIP * (1 - np.clip(d / DIP_W, 0, 1))
+        return z + up - (DIP + up) * (1 - np.clip(d / DIP_W, 0, 1))
     return zf
 
 
@@ -822,9 +969,9 @@ def _strip(geo, mat, pg, zf):
     _tris(geo, mat, np.concatenate([P2, z[..., None]], -1), N=N)
 
 
-def _skirt(geo, mat, pg, others, zf=None):
+def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04):
     """The vertical edge of a paving piece down to the eased soft ground (not where another hard piece or a hole is
-    beside it)."""
+    beside it); also the cut edge of a lawn above the beds (depth: how far down it reaches)."""
     import shapely
     from shapely.geometry import Point
     zf = zf or gz
@@ -848,7 +995,7 @@ def _skirt(geo, mat, pg, others, zf=None):
                 k = max(1, int(np.ceil(L / (STEP / 2))))
                 Q = a + (b - a) * np.linspace(0, 1, k + 1)[:, None]
                 zt = zf(Q[:, 0], Q[:, 1])
-                zb = zt - DIP - 0.04
+                zb = zt - depth
                 for i in range(k):
                     A, B = Q[i], Q[i + 1]
                     T.append([(A[0], A[1], zt[i]), (B[0], B[1], zt[i + 1]), (B[0], B[1], zb[i + 1])])
@@ -900,12 +1047,18 @@ def _terrain():
     hard = _hard_zone().union(apron)
     soft = _soft_z(hard)
     band = hard.buffer(DIP_W, join_style='round')
-    pieces = []
+    pieces, grass = [], []
+    softs = {up: _soft_z(hard, up) for up in set(LAWN_UP.values())}
     for mat, pg in polys:
         pg = pg.intersection(ext).difference(taken)
         if mat in HARD:
             _surface(geo, mat, pg, uvf=_leg_uv if mat == 'walk_flagstone' else None)
             pieces.append((mat, pg))
+        elif mat in LAWN_UP:                             # grass: proud of the beds, eased under the paving's edge
+            zf = softs[LAWN_UP[mat]]
+            _surface(geo, mat, pg.difference(band), zf=zf)
+            _strip(geo, mat, pg.intersection(band), zf)
+            grass.append((mat, pg))
         else:
             _surface(geo, mat, pg.difference(band))
             _strip(geo, mat, pg.intersection(band), soft)
@@ -920,6 +1073,11 @@ def _terrain():
     hard_all = unary_union([q for _, q in pieces] + [holes, pg])
     for mat, q in pieces:
         _skirt(geo, mat, q, unary_union([hard_all.difference(q.buffer(0.02)), holes, under]), zf=gz)
+    # the lawns' cut edges above the beds (not along paving, walls, steps or another lawn)
+    lawns = unary_union([q for _, q in grass])
+    for mat, q in grass:
+        _skirt(geo, mat, q, unary_union([hard_all, lawns.difference(q.buffer(0.02))]).buffer(0.08),
+               zf=softs[LAWN_UP[mat]], depth=LAWN_UP[mat] + 0.03)
     # the rest: mulch inside the aerial's footprint, far ground outside it
     img = Polygon(plan.aerial_ring([(0, 0), (2500, 0), (2500, 1875), (0, 1875)], 0.0)).buffer(0)
     rest = ext.difference(taken)
@@ -1027,7 +1185,7 @@ def _flight_frame(lo_a, lo_b, hi_a, hi_b, sides='mean', widen=(0.0, 0.0)):
 
 
 def _flight(geo, lo_a, lo_b, hi_a, hi_b, z_lo, z_hi, n_treads=None, landing=0.0, cheeks=(True, True),
-            rail=None, mat='bluestone', sides='mean', widen=(0.0, 0.0), tread=None):
+            rail=None, mat='bluestone', sides='mean', widen=(0.0, 0.0), tread=None, slab=0.0):
     """A straight flight between the bottom edge (lo_a, lo_b) at z_lo and the top edge (hi_a, hi_b) at z_hi (plan
     points; a / b are the two sides).  n risers = n_treads + 1; `landing`: length of the level top part (m)."""
     o, d, s, wa, wb, L = _flight_frame(lo_a, lo_b, hi_a, hi_b, sides, widen)
@@ -1045,8 +1203,12 @@ def _flight(geo, lo_a, lo_b, hi_a, hi_b, z_lo, z_hi, n_treads=None, landing=0.0,
         top = (i + 1) * rise
         if x1 - x0 < 1e-6:                                  # no landing: the top riser, its tread is the ground above
             x1, top = L + 0.30, top - 0.01
-        geo.obox(mat, org, ex, ey, ez, (x0, w0, zb), (x1, w1, top), faces='xXyYZ',     # solid to below the ground
-                 mats={'Z': tread} if tread else None)
+        if slab:                                           # a tread slab with a nosing over the riser's stone
+            geo.obox(mat, org, ex, ey, ez, (x0, w0, zb), (x1, w1, top - slab), faces='xXyY')
+            geo.obox(tread, org, ex, ey, ez, (x0 - 0.03, w0, top - slab), (x1, w1, top), faces='xXyYZz')
+        else:
+            geo.obox(mat, org, ex, ey, ez, (x0, w0, zb), (x1, w1, top), faces='xXyYZ',  # solid to below the ground
+                     mats={'Z': tread} if tread else None)
     ct = 0.32
     for on, wy, sg in ((cheeks[0], w0, -1), (cheeks[1], w1, 1)):
         if not on:
@@ -1095,7 +1257,8 @@ def _flights():
     # p22 x p26 (round 3): the bottom step's nosing ends triangulate to (8.41, -1.93, 0.17) / (8.38, -3.41, 0.15): the
     # north side fits, the south side (the cheek's inner face) is 0.09 m further north than the mean of the aerial edges
     out.append(dict(name='patio_stairs', lo=lo, hi=hi, z_lo=z_lo, z_hi=z_hi, n_treads=len(rx) - 1, landing=land,
-                    cheeks=(True, True), rail='a', sides='mean', widen=(0.0, -0.09)))
+                    cheeks=(False, True), rail='a', sides='mean', widen=(0.0, -0.09), mat='fieldstone',
+                    tread='stone_tread', slab=0.05))
     # lawn steps: from the path's south end down to the turf at the lawn wall's face (descending south = +v), between
     # the raised planter's east wall and the return wall; black handrail on the east side (p18)
     L = LAWN_STEPS
@@ -1118,7 +1281,7 @@ def _steps():
     for f in _flights():
         _flight(geo, f['lo'][0], f['lo'][1], f['hi'][0], f['hi'][1], f['z_lo'], f['z_hi'], n_treads=f['n_treads'],
                 landing=f['landing'], cheeks=f['cheeks'], rail=f['rail'], sides=f['sides'], widen=f['widen'],
-                mat=f.get('mat', 'bluestone'), tread=f.get('tread'))
+                mat=f.get('mat', 'bluestone'), tread=f.get('tread'), slab=f.get('slab', 0.0))
         info[f['name']] = dict(z_lo=round(f['z_lo'], 2), z_hi=round(f['z_hi'], 2), risers=f['n_treads'] + 1)
     return geo, info
 
@@ -1172,9 +1335,10 @@ def _details():
     a, b = _px([((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1)])
     wd = np.linalg.norm(_px([(x0, y0)])[0] - _px([(x1, y0)])[0])
     _slab(geo, 'timber', (a + b) / 2, b - a, np.linalg.norm(b - a), wd, 0.17)
-    # white header board on the synthetic lawn's south edge
+    # light board lying in the mulch along the synthetic lawn's south edge (aerial u 2001-2182, v 1615-1617: ~0.1 m
+    # wide, just outside the turf; south of p18's frame)
     line = _px(plan.site('site.edging_lawn_south')['polyline'])
-    _slab(geo, 'trim_white', line.mean(0), line[1] - line[0], np.linalg.norm(line[1] - line[0]), 0.06, 0.14)
+    _slab(geo, 'trim_white', line.mean(0) - (0, 0.08), line[1] - line[0], np.linalg.norm(line[1] - line[0]), 0.10, 0.09)
     # dark edging along the gravel path
     ring = _px(plan.site('site.path_gravel')['poly'])
     for a, b in zip(ring, np.roll(ring, -1, 0)):
