@@ -950,7 +950,7 @@ export function register(lib) {
   // lap boards (the rear bay's panels between its windows, frame 134 at full size: grey-taupe boards of ~15 cm): should
   // the house zone name them 'siding_lap', they are painted boards of their own tone, not the shingle's photo patch
   lib.add('siding_lap', (ctx) => {
-    const m = surface(ctx, { ...grooveTex(ctx, 'h2lap', false, 0.152, 0.014, 0.008), color: [0.29, 0.285, 0.27], roughness: 0.8,
+    const m = surface(ctx, { ...grooveTex(ctx, 'h2lap', false, 0.152, 0.014, 0.008), color: [0.28, 0.265, 0.235], roughness: 0.8,
       detail: { kind: 'grit', size: 0.23, albedo: 0.04, normal: 0.08 }, macro: { s1: 3.1, s2: 11, amount: 0.04 } });
     m.userData.swatchOwn = true;
     return m;

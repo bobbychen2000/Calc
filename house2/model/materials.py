@@ -2,7 +2,7 @@
 material by NAME with its own library (web/viewer/materials.js LIBRARY).  Names used by the builders must exist
 in both tables; build.py reports any that do not."""
 MATERIALS = {
-    'siding_lap': dict(color=(0.29, 0.285, 0.27), roughness=0.8),            # grey-taupe lap boards (the rear bay, frame 134)
+    'siding_lap': dict(color=(0.28, 0.265, 0.235), roughness=0.8),            # grey-taupe lap boards (the rear bay, frame 134)
     'siding_shingle': dict(color=(0.18, 0.21, 0.26), roughness=0.85),        # grey cedar shingle (the siding swatch's mean, p21 / hero)
     'siding_bb': dict(color=(0.87, 0.86, 0.83), roughness=0.75),
     'trim_white': dict(color=(0.90, 0.89, 0.86), roughness=0.6),
