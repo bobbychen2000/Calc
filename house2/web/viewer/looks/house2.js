@@ -997,7 +997,7 @@ export function register(lib) {
     [-19.5, -19.9, -16.9, -17.3, -0.9, 0.45]];      // the slab (its top at 0.28; the terrain under it stays out), the entry's steps
   const STEPS = /(^|_)(steps|stairs?|treads?)(_|$)/i;
   lib.add('bluestone', (ctx) => {
-    const m = flag(ctx, { boxTint: { boxes: PORCH_FLOOR, k: [0.33, 0.305, 0.275] } });
+    const m = flag(ctx, { boxTint: { boxes: PORCH_FLOOR, k: [0.315, 0.305, 0.295] } });
     m.onBeforeRender = (renderer, scene, camera, geometry, object) => {
       if (!ctx.get || object.material !== m) return;
       if (STEPS.test(object.name) || (object.parent && STEPS.test(object.parent.name))) {
@@ -1074,7 +1074,7 @@ export function register(lib) {
   lib.add('pool_cover_lid', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.06, grain: 0.05, speck: 0.03, warm: 0.02, relief: 0.0004 }),
     color: [0.55, 0.56, 0.55], roughness: 0.82, detail: { kind: 'grit', size: 0.24, albedo: 0.14, normal: 0.2 } }));
 
-  lib.add('pool_cover_bar', (ctx) => paint(ctx, [0.70, 0.71, 0.72], 0.45));      // the cover's white leading-edge tube (p23, p26)
+  for (const n of ['pool_cover_bar', 'pool_cover_roll']) lib.add(n, (ctx) => paint(ctx, [0.70, 0.71, 0.72], 0.45));      // the automatic cover's white roll / leading-edge tube (p23, p26)
 
   // ---- yard
   lib.add('yard_timber_dark', (ctx) => timberLook(ctx, C.timberDark, 0.7, 0.25));
