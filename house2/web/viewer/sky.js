@@ -3,7 +3,7 @@
 //
 // The dome (day) is fitted to the sunny listing photos and video frames through their registered cameras
 // (out/tmp/light: p01 / hero, p18-p26, the rear video frames; cloudless): an elevation gradient for the side of the sky
-// AWAY from the sun -- the horizon haze (200, 224, 248) at 0-5 deg, (86, 137, 210) at 20, (49, 115, 206) at 30 (p26,
+// AWAY from the sun -- the horizon haze (200, 224, 248) at 0-5 deg, (74, 130, 210) at 20, (49, 115, 206) at 30 (p26,
 // anti-sun: (56, 118, 208)), a deep blue zenith -- and the sun's side brighter by toward x ((1 + cos angle) / 2)^1.5
 // (fitted at 30 deg elevation on p26 (anti-sun), p22 (100 deg off the sun: (86, 137, 224)) and p01 (57 deg off:
 // (119, 161, 236); 20 deg elevation (133, 173, 236), 10 deg (184, 211, 240))) plus the circumsolar glow (p18, 13 deg
@@ -16,7 +16,7 @@ import * as THREE from 'three';
 // light: the lighting copy (the legacy gradient: horizon .. mid over sin(el) 0 .. 0.22, .. zenith over 0.15 .. 0.85).
 export const SKIES = {
   day: {
-    dome: [[0, 0xc8e0f8], [4, 0xbcd6f2], [10, 0xa0bbda], [20, 0x5689d2], [30, 0x3173ce], [45, 0x2a66c4], [90, 0x2860bc]],
+    dome: [[0, 0xc8e0f8], [4, 0xbcd6f2], [10, 0x9abcee], [20, 0x4a82d2], [30, 0x3173ce], [45, 0x2a66c4], [90, 0x2860bc]],
     toward: [0.225, 0.27, 0.30], towardP: 1.5,
     glowCol: [0.9, 0.85, 0.6], glowW: 0.25,
     ground: 0x7d8a72, sun: 0xfff6e4, clouds: 0.0,           // every sunny image is cloudless

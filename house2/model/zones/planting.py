@@ -1641,9 +1641,13 @@ def belts():
         return 'oak', rs.uniform(7.0, 11.0), rs.uniform(2.8, 4.0), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_light')[
             rs.randint(3) if u > 0.4 else 0]
 
-    def east(q, rs):                                    # r3b: 10-14 m (p26 / p27 / p19: a tall screen over the lawn)
+    def east(q, rs):
+        # r3b: a tall screen over the lawn, by stretch from the skylines of p19 / p26 / p27 (rays to the belt): north of
+        # y -12 (beside the play area) 8-11 m -- the tops read 9.6-12.4 m over the deck there, 10-14 m put crowns in
+        # those photos' sky --, 10-14 m round the redwoods, 12-15 m south of y -26 (p27: 14-17 m over the deck)
         u = rs.rand()
-        return 'oak', rs.uniform(10.0, 14.0), rs.uniform(3.0, 4.2), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_yellow')[
+        lo, hi = (8.0, 11.0) if q[1] > -12.0 else ((12.0, 15.0) if q[1] < -26.0 else (10.0, 14.0))
+        return 'oak', rs.uniform(lo, hi), rs.uniform(3.0, 4.2), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_yellow')[
             0 if u < 0.5 else 1 if u < 0.85 else 2]
 
     def south(q, rs):

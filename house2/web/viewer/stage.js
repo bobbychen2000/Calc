@@ -35,23 +35,25 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
     }`);
 
 // Light, calibrated on the sunny photographs and video frames through their registered cameras (out/tmp/light):
-//   sun     the sun's intensity at the level elevation (three's units: a surface facing it gets sun / pi x albedo)
-//   env     the image-based light's gain (sky.js light copy)
-//   level   G: what a level surface in the sun receives (sun / pi sin el + the sky), as an albedo multiplier; the
-//           exposure keeps it there whatever the sun's height (levelK: share of that correction), as a photographer
-//           exposes each view: sunlit flagstone (albedo ~0.42) ~0.57 display, sunlit white (0.85) facing the sun ~245.
-// The hierarchy that follows (the photos' display-referred ratios): the open sky on level ground ~0.15 of the sun's
-// light (flagstone in the house shadow 0.12 of sunlit flagstone in p01 / hero, 0.06-0.08 under trees), an upright
-// face in open shade ~0.28 G (white trim in open shade 0.62-0.69 of sunlit flagstone, p01 / hero / p21), a face lit
-// at cos 0.38 ~2.7x the same face in shade.  Porch interiors and soffits take less still (looks/cover.js).
+//   sun      the sun's intensity (three's units: a surface facing it gets sun / pi x albedo)
+//   env      the image-based light's gain (sky.js light copy)
+//   levelEl  the exposure keeps G -- what a level sunlit surface receives, sun / pi sin el + the sky, ~1.28 at 45 deg --
+//            whatever the sun's height (levelK: the share of that correction), as a photographer exposes each view:
+//            sunlit flagstone ~0.55 display (p01 0.48-0.71), sunlit white facing the sun ~245.
+// The hierarchy that follows, matched on SAME-SURFACE ratios in the photos (display-referred, out/tmp/light/final.py):
+// the sky on level ground ~0.15 G (flagstone in the porch shadow 0.11-0.15 of sunlit flagstone, p01 0.12), an upright
+// face in open shade ~0.14 G (the eave band on a sunlit shingle wall 0.13 of the wall, video 0.11-0.13), a face lit at
+// cos 0.36 ~4x the same face in its shade.  Porch interiors and soffits take less still (looks/cover.js).  The listing
+// photos' grade lifts large shaded areas (a shaded grey shingle wall reads 0.14 there, as bright as it could be only at
+// albedo ~0.8 under this light): that is not copied -- the hierarchy is the light's, the albedos the looks'.
 export const LOOK = {
-  day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff5e8, env: 0.95, level: 1.40, levelEl: 45, levelK: 0.7 },
+  day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff5e8, env: 0.95, levelEl: 45, levelK: 0.7 },
   dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45 },
   shadow: { size: 4096, half: 34, near: 1, far: 220, bias: -0.00025, normalBias: 0.035, radius: 2.5 },
   // phones: a quarter of the shadow map's memory (34 MB instead of 134); texels 3.3 cm instead of 1.7, so twice the bias
   shadowPhone: { size: 2048, normalBias: 0.07 },
-  // Backlit views (looking toward the sun's side of the sky) open up a little, as the photographs of a facade in open
-  // shade do; each named view now has its own sun on its facade, so this rarely acts.
+  // Views looking toward the sun's side of the sky open up a little, as the photographs of a facade in open shade do
+  // (p01 / hero: x1.12).  The named views' own suns light the faces they show, so it hardly acts there.
   backlit: 0.25,
 };
 
@@ -111,7 +113,7 @@ export class Stage {
     this.skyMean = new THREE.Color(0, 0, 0);
     this.skyGround = new THREE.Color(0, 0, 0);
     this.eUp = 0;                           // the sky's irradiance / pi on a level surface (luminance), for the level
-    this.levelExp = 1;                      // exposure factor that keeps a level sunlit surface at LOOK.level
+    this.levelExp = 1;                      // exposure factor for the sun's height (placeSun)
     this.sunAnim = null;                    // a sun swept between two views' times of day
     window.addEventListener('resize', () => this.resize());
     // iOS may take the GPU back (memory pressure, the app in the background): three re-creates its own resources on
@@ -177,7 +179,7 @@ export class Stage {
     // A camera exposes for the light on the scene: a level sunlit surface keeps its value whatever the sun's height,
     // in part (levelK) -- a high summer sun still reads a little brighter than a low one.
     this.levelExp = 1;
-    if (L.level && this.eUp > 0) {
+    if (L.levelEl && this.eUp > 0) {
       const c = this.sun.color, lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
       const G = (e) => L.sun * lum / Math.PI * Math.sin(THREE.MathUtils.degToRad(Math.max(e, 3))) + this.eUp;
       this.levelExp = Math.pow(G(L.levelEl) / G(this.sunDir.el), L.levelK);
