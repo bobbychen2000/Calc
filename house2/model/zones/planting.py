@@ -2456,7 +2456,7 @@ def shrubs():
 
 
 # ---- tree belts inside the aerial's footprint -----------------------------------------------------------------------
-def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=()):
+def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=(), cards=None, bury=None):
     """Trees on a jittered grid inside the belt polygon (one in seven left out, sizes spread: a belt is a ragged
     screen, not a row of equal crowns); a crown may overhang the lot side by over(q) (1 m) at most, stays under the
     sight lines of the views that see the yard (sight_cap; skip: lines not kept) and behind a retaining wall's face
@@ -2465,12 +2465,14 @@ def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=()):
     n = 0
     for q in _scatter(pg.buffer(-0.8), step, rs, jitter=0.42):
         kind, h, r, leaf = pick(q, rs)
-        if rs.rand() < 0.14:
+        if rs.rand() < BELT_DROP:
             continue
         if any(math.hypot(q[0] - a[0], q[1] - a[1]) < ra for a, ra in avoid):
             continue
-        k = rs.choice((0.72, 0.88, 1.0, 1.0, 1.18))
-        h, r = h * k, r * (0.5 + 0.5 * k) * rs.uniform(0.85, 1.1)
+        # round 5 (planting judge, v015000 / p28 / v140500: rows of separate equal round heads, the ground between them):
+        # heights +-30 %, radii +-40 %, and never under 0.6 x the spacing -- neighbouring crowns overlap by >= 30 % of
+        # their radius --, the high-crowned form (a bare stem to 0.4 h) only at a belt's edges
+        h, r = h * rs.uniform(0.72, 1.3), max(r * rs.uniform(0.62, 1.4), BELT_OVERLAP * step * rs.uniform(0.95, 1.12))
         d_in = pg.boundary.distance(Point(q))
         r = min(r, max(1.4, d_in + (1.0 if over is None else over(q)))) if _near_lot(q, pg) else r
         q, _ = behind_walls(q, 1.1 * r, 0.3)
@@ -2484,9 +2486,25 @@ def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=()):
             multi_tree(geo, q, h, r, rs, leaf='pl_leaf_light', bark='pl_bark_white', stems=3, spread=0.4, crown=0.6,
                        level=1, tr=0.08)
         else:
-            belt_tree(geo, q, h, r, rs, leaf)
+            form = None if d_in < 2.5 else int(rs.choice(3, p=(0.42, 0.33, 0.25)))
+            lot = _near_lot(q, pg)
+            fr = (1.0 - _sstep(d_in, 5.0, 12.0)) if (lot and cards is not None) else 0.0
+            belt_tree(geo, q, h, r, rs, BELT_MAT.get(leaf, leaf), form=form, cards=cards, bury=bury, fringe=fr)
+            # the understorey: a low dark mass under the crown (the photos' belts are closed to the ground)
+            ru = _rs2('under', q[0], q[1])
+            zg = _gz(q[0], q[1])
+            rr, hu = r * ru.uniform(0.6, 0.85), ru.uniform(1.3, 2.4)
+            cu = (q[0] + ru.normal(scale=0.25 * r), q[1] + ru.normal(scale=0.25 * r), zg + 0.42 * hu)
+            blob(geo, 'pl_leaf_hedge', cu, (rr * 1.15, rr, 0.6 * hu), ru, level=1 if d_in < 9.0 and lot else 0,
+                 lump=0.2, zmin=zg - 0.05, jag=0.25, notch=0.15)
         n += 1
     return n
+
+
+BELT_DROP = 0.05            # round 5: share of a belt's grid points left out (r3b 0.14: holes to the ground)
+BELT_OVERLAP = 0.6          # round 5: a belt crown's radius >= this x the grid spacing
+BELT_MAT = {'pl_leaf': 'pl_leaf_belt', 'pl_leaf_dark': 'pl_leaf_belt_dark', 'pl_leaf_light': 'pl_leaf_belt_light',
+            'pl_leaf_yellow': 'pl_leaf_belt_yellow'}
 
 
 def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='hedge'):
@@ -2726,12 +2744,15 @@ def belts():
         redwood(geo, (x, y), top - _gz(x, y), r, rs)
         n += 1
     avoid = [((x, y), r + 1.2) for (x, y), top, r in REDWOODS]
+    bcards, bbury = (_Cards(), []) if CARDS else (None, None)       # round 5: the belt crowns' fringe cards
     for pg, step, name, pick, kw in ((pn, 4.4, 'belt_n', north, {}),
                                      (pe, 4.3, 'belt_e', east, dict(skip=SIGHT_SKIP['east'], avoid=avoid)),
                                      (ps, 3.9, 'belt_s', south, dict(over=south_over)), (pw, 4.6, 'belt_w', west, {})):
         for g in getattr(pg, 'geoms', [pg]):
             if g.area > 4.0:
-                n += _belt(geo, g, step, _seed(name), pick, lot, **kw)
+                n += _belt(geo, g, step, _seed(name), pick, lot, cards=bcards, bury=bbury, **kw)
+    if bcards is not None:
+        bcards.flush(geo, clear=0.3, bury=bbury)
     # the screens are closed down to the ground: a hedge / understorey mass along each belt's lot side (frame 125.0 s:
     # a yellow-green hedge wall behind the north retaining wall; 159.5 s: a dark clipped hedge along the south side)
     nh = 0
