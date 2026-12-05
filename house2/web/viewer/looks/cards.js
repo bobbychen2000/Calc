@@ -712,7 +712,7 @@ function barkMaterial(ctx, spec) {
         return mix( mix( bkH( i ), bkH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( bkH( i + vec2( 0.0, 1.0 ) ), bkH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`)
       .replace('#include <map_fragment>', spec.kind === 0 ? `#include <map_fragment>
       {
-        vec2 p = vBk;                                       // u round the stem, v up it (m)
+        vec2 p = vec2( vBk.x, - vBk.y );                   // u round the stem, v up it (m; glTF stores -v)
         float fw = max( fwidth( p.y ), fwidth( p.x ) );
         // lenticels: rows every ~1.7 cm, in each a dash 2-6 cm long where a hash says so, ~3-4 mm high
         float rowH = 0.017, ri = floor( p.y / rowH ), fy = fract( p.y / rowH );
