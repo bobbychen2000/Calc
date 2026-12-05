@@ -380,9 +380,26 @@ def _wall_obstacle(z0):
     cache = W.setdefault('obs', {})
     if key not in cache:
         g = unary_union([LineString([sg['a'], sg['b']]).buffer(sg['w'] / 2, cap_style=2) for sg in W['segs']
-                         if sg['top'] > z0 + 0.1])
+                         if sg['top'] > z0 + 0.1] + _fireplace_fp())
         cache[key] = (g, prep(g))
     return cache[key]
+
+
+def _fireplace_fp():
+    """(round 5) zone yard's outdoor fireplace -- its stone body and hearth wall, on yard's fitted frame -- as a wall
+    obstacle: the red shrub beyond its NW end had stood 0.1 m into the body once yard refitted it (p24)."""
+    W = _walls()
+    if 'fire' not in W:
+        W['fire'] = []
+        try:
+            from shapely.geometry import Polygon
+            from model.zones import yard
+            Lf = yard._fp_frame()
+            for x0, y0, x1, y1 in ((-1.30, 0.0, 1.30, 1.25), (-2.03, -0.54, 2.36, 0.02)):
+                W['fire'].append(Polygon([Lf.pt(x, y)[:2] for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]))
+        except Exception:
+            pass
+    return W['fire']
 
 
 def _bed_level(q):
