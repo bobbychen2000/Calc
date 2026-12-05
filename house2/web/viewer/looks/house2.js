@@ -870,9 +870,10 @@ const FOL_FRAG = `
     diffuseColor.rgb *= mix( vec3( 1.0 ), plU > 0.0 ? vec3( 1.16, 1.03, 0.78 ) : vec3( 0.80, 0.95, 1.10 ), uPlVar * abs( plU ) );
     // inside the crown the leaves shade each other: what a gap in the outer leaves shows is dark; the crown's
     // underside sees little sky
-    // (round 5: deeper -- the photos' p10 under the crowns reaches 10-20; r4 0.48 / 0.55)
-    diffuseColor.rgb *= mix( mix( 0.36, 1.0, smoothstep( 0.30, 0.92, plIn ) ), 1.0, plOne );
-    if ( plCR > 0.0 ) diffuseColor.rgb *= mix( 0.44, 1.0, smoothstep( -0.75, 0.45, ( vPlP.y - vPlC.y ) / plCR ) );
+    // (round 5: tried 0.36 / 0.44 -- the ground views' belts went 0.8 x darker (p22 median 43 -> 34, photo 54) while
+    // their p10 already matched the photos'; r4's kept)
+    diffuseColor.rgb *= mix( mix( 0.48, 1.0, smoothstep( 0.30, 0.92, plIn ) ), 1.0, plOne );
+    if ( plCR > 0.0 ) diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( -0.75, 0.45, ( vPlP.y - vPlC.y ) / plCR ) );
   }
   #ifdef PL_FAR
   {      // land use seen from far off (p28): open fields and dry grass, darker groves, light roofs among the trees
@@ -1168,7 +1169,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-17' + (spec.far ? 'f' : '') + (vol ? '3' : '') + FOL_DEFS.join('');
+  m.customProgramCacheKey = () => 'h2-foliage-18' + (spec.far ? 'f' : '') + (vol ? '3' : '') + FOL_DEFS.join('');
   return m;
 }
 

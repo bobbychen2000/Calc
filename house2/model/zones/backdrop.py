@@ -56,16 +56,80 @@ CX, CY = (X0 + X1) / 2, (Y0 + Y1) / 2          # the lot's centre: the far field
 # foot over the bay's sector need the distant rise x (1 + 0.0045 d + 0.00005 d^2), d = deg from 221.2 (0.92 at 195 deg,
 # 1.16 at 248; fitted on the photo rows of 5 azimuths x 4 radii), full within 40 deg, faded out by 62.  bay: the water
 # from 1380 m to the hills' foot - 30 m (the shader's bdLand; p28 rows 307 .. 294).
-TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(135.0, 0.13), flat=(650.0, 1180.0), B=(41.0, 0.0, -41.0),
+TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(135.0, 0.13, 1100.0, 0.5), flat=(650.0, 1180.0), B=(41.0, 0.0, -41.0),
             B2=(22.0, 0.0, 18.0), rim=1840.0, rh=(1520.0, 200.0), H=(95.0, 205.0, 0.22),
             tilt=(221.2, 40.0, 62.0, 0.0045, 0.00005), bay=(1380.0, 30.0))
-# (r10) the rim's skyline over the bay's sector: p28's own skyline (rows 230-290, cols 4-2500 every 12 px) cast through
-# its camera onto the rim cylinder (z at r = rim every 1.5 deg from 186 deg; medians of 3): the sine law's skyline had
-# stepped along the sheet's facets and stood ~26 px low at col 2300.  Blended into the law over 6 deg at both ends.
-# Then corrected once by the render's skyline rows against the photo's (r10/prof2.py: median -4.6 m, ~5 px high).
-PROFILE = (186.0, 1.5, [107.8, 101.9, 95.4, 90.7, 88.2, 79.2, 78.1, 76.3, 76.9, 75.3, 72.5, 75.0, 77.1, 80.6, 87.2,
-                         92.6, 94.0, 91.5, 89.9, 91.2, 91.4, 90.3, 90.8, 87.8, 86.4, 95.4, 97.4, 91.1, 88.0, 84.4,
-                         82.8, 86.5, 87.5, 89.6, 90.8, 86.1, 83.1, 82.7, 83.0, 83.8, 85.2, 85.2, 88.6, 89.7, 93.0, 96.0])
+# (round 5) THE RIM TABLE: the skyline, p28's pitch correction and the near rise, every 1.5 deg round the full circle
+# (NK knots from azimuth 0 = +X; the viewer reads the same table as a 240 x 1 float texture, bd.terr.tab).
+#   0 the rim's skyline height: the sine law (H) with two measured stretches blended in over 6 deg -- p28's own skyline
+#     (rows 230-290 cast through its REFITTED camera onto the rim cylinder, medians of 3) and the approach frame's
+#     (15.0 s, cols 0-1362: the forested ridge NE, 55-300 m; the knots past 82 deg are cut by near crowns and left out).
+#     The approach frame's ridge stood ~1.1 deg high on the law (round-5 far-field judge).
+#   1, 2 p28's refit: the camera lane's refitted p28 looks 0.74-1.08 deg lower along the far rays than the camera every
+#     far feature was surveyed / fitted on (the bay had sat 0.65 deg ABOVE the old camera's horizontal).  The far
+#     ground is dropped by dz = -(tan d(a) . dcam - e(a)) (dcam = plan distance from p28's eye), faded in over 100-380 m:
+#     a point of the old fit seen through the old camera at pixel uv lies on the new camera's ray through uv (residuals
+#     < 0.5 m), so the fields, the freeway, the flats, the bay and the hills keep their rows in p28 and their plan places.
+#     Stored as tan d x w and e x w (w: the sector, 186-249 deg blended over 6 deg).
+#   3 the NEAR RISE toward the north / north-east: the approach frame's neighbours and vineyard stand on a hillside that
+#     rises from the lot -- their bases' rays from the drone (23.6 m up) put the ground ~11-19 m up at 70-180 m, ~28 m
+#     at 170 m due north, ~34 m at 220 m NE (house sizes 12-30 m; heights by storeys agree).  Z x cos(a - 62 deg)^2,
+#     over NEAR['r'] (it begins at the sheet's inner ring, where zone ground's flat far ground meets it), 60 % of it
+#     fading again over NEAR['out'] (the far hillside keeps the old law: a house at 720 m sits on it).
+NK = 240
+P28_RIM = (187.5, 1.5, [82.7, 80.8, 75.3, 72.0, 62.1, 60.8, 59.1, 57.5, 55.7, 54.9, 54.9, 56.8, 60.3, 66.7, 71.4, 71.4,
+                        69.6, 68.2, 67.9, 67.6, 66.5, 66.5, 64.4, 64.4, 69.6, 69.6, 65.5, 62.4, 58.5, 58.5, 61.8, 62.6,
+                        64.9, 64.9, 60.2, 59.4, 59.4, 59.4, 60.1, 61.5, 62.2, 63.6])
+V15_RIM = (25.5, 1.5, [302.6, 302.3, 298.7, 298.7, 301.3, 301.3, 300.5, 293.2, 286.8, 276.5, 271.9, 266.9, 255.6, 254.3,
+                       253.3, 253.4, 253.3, 248.5, 246.7, 246.7, 247.7, 247.7, 245.3, 243.8, 243.0, 243.8, 241.8, 241.8,
+                       220.0, 215.2, 205.1, 196.8, 188.1, 188.1, 188.5, 188.5, 185.8, 185.8, 185.8])
+P28_DROP = (186.0, 3.0, [0.741, 0.791, 0.785, 0.781, 0.784, 0.788, 0.797, 0.809, 0.822, 0.832, 0.846, 0.86, 0.874,
+                         0.894, 0.909, 0.926, 0.949, 0.972, 0.992, 1.017, 1.045, 1.077],
+            [1.82, 2.35, 2.22, 2.1, 2.04, 1.98, 1.98, 2.01, 2.03, 2.01, 2.03, 2.05, 2.05, 2.14, 2.14, 2.16, 2.25, 2.33,
+             2.37, 2.46, 2.57, 2.71], (100.0, 380.0))
+NEAR = dict(z=27.0, a=62.0, p=2.0, r=(80.0, 165.0), out=(300.0, 700.0, 0.6))
+_TAB = None
+
+
+def _ss(e0, e1, v):
+    t = np.clip((np.asarray(v, float) - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def rim_table():
+    """(NK, 4): skyline height, tan(drop) x w, e x w, near-rise height -- at azimuths 0, 1.5, ... deg."""
+    global _TAB
+    if _TAB is None:
+        T = TERR
+        deg = np.arange(NK) * 360.0 / NK
+        a = np.radians(deg)
+        wne = np.maximum(0.0, np.cos(a - T['aNE'])) ** 2
+        n = 0.5 * np.sin(5 * a + 1.3) + 0.3 * np.sin(11 * a + 4.1) + 0.2 * np.sin(23 * a + 0.7)
+        h = T['z0'] + (T['H'][0] + T['H'][1] * wne) * (1 + T['H'][2] * n)
+        for a0, st, P in (P28_RIM, V15_RIM):
+            P = np.asarray(P, float)
+            a1 = a0 + st * (len(P) - 1)
+            pv = np.interp(deg, a0 + st * np.arange(len(P)), P)
+            w = _ss(a0 - 6.0, a0, deg) * (1.0 - _ss(a1, a1 + 6.0, deg))
+            h = h + (pv - h) * w
+        a0, st, dl, ee, _r = P28_DROP
+        g = a0 + st * np.arange(len(dl))
+        w = _ss(g[0] - 6.0, g[0], deg) * (1.0 - _ss(g[-1], g[-1] + 6.0, deg))
+        td = np.tan(np.radians(np.interp(deg, g, dl))) * w
+        ev = np.interp(deg, g, ee) * w
+        near = NEAR['z'] * np.maximum(0.0, np.cos(np.radians(deg - NEAR['a']))) ** NEAR['p']
+        _TAB = np.stack([h, td, ev, near], -1)
+    return _TAB
+
+
+def _tab_at(deg):
+    tab = rim_table()
+    u = np.asarray(deg, float) / (360.0 / NK)
+    i0 = np.floor(u).astype(int)
+    f = (u - i0)[..., None]
+    return tab[i0 % NK] * (1 - f) + tab[(i0 + 1) % NK] * f
+
+
 # (r10) the far field starts at 88 m (was 126): the mesh ring could not close the canopy between the lot and 150 m
 # within the zone's 50k triangles (p28 / the orbit show it closed); the shader's crowns take over from RR
 RS, RR, HMAX = 88.0, 104.0, 15.0               # sheet: from RS (on the ground) to full height at RR; crown layer depth
@@ -80,7 +144,7 @@ def terrain(x, y):
     a = np.arctan2(dy, dx)
     wne = np.maximum(0.0, np.cos(a - T['aNE'])) ** 2
     wsw = np.maximum(0.0, np.cos(a - T['aSW'])) ** 2
-    ss = lambda e0, e1, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - e0) / (e1 - e0), 0.0, 1.0))
+    ss = _ss
     b = T['B'][0] + T['B'][1] * wsw + T['B'][2] * wne
     rh = T['rh'][0] + T['rh'][1] * wsw
     b2 = T['B2'][0] + T['B2'][1] * wsw + T['B2'][2] * wne
@@ -88,18 +152,16 @@ def terrain(x, y):
     tc, tw0, tw1, tl, tq = T['tilt']
     dl = np.mod(deg - tc + 180.0, 360.0) - 180.0
     f = 1.0 + (1.0 - ss(tw0, tw1, np.abs(dl))) * (tl * dl + tq * dl * dl)
-    base = (T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0])
-            + f * (b * ss(T['flat'][0], T['flat'][1], r) + b2 * np.clip((r - T['flat'][1]) / (rh - T['flat'][1]), 0.0, 1.0)))
-    n = 0.5 * np.sin(5 * a + 1.3) + 0.3 * np.sin(11 * a + 4.1) + 0.2 * np.sin(23 * a + 0.7)
-    h = T['z0'] + (T['H'][0] + T['H'][1] * wne) * (1 + T['H'][2] * n)
-    a0, st, P = PROFILE
-    P = np.asarray(P)
-    u = np.clip((deg - a0) / st, 0.0, len(P) - 1.0)
-    i = np.minimum(np.floor(u).astype(int), len(P) - 2)
-    pv = P[i] + (P[i + 1] - P[i]) * (u - i)
-    a1 = a0 + st * (len(P) - 1)
-    wp = ss(a0 - 6.0, a0, deg) * (1.0 - ss(a1, a1 + 6.0, deg))
-    h = h + (pv - h) * wp
+    row = _tab_at(deg)
+    h, td, ev, near = row[..., 0], row[..., 1], row[..., 2], row[..., 3]
+    dcam = np.hypot(x - P28_EYE[0], y - P28_EYE[1])
+    # (round 5) the climb toward the ridge halves from foot[2] out: at 0.13 to the rim the ground itself had stood 10 m
+    # over the measured ridge (a skyline 8-13 px high in the approach frame)
+    rf = np.minimum(r, T['foot'][2]) + T['foot'][3] * np.maximum(0.0, r - T['foot'][2])
+    base = (T['z0'] + T['foot'][1] * wne * np.maximum(0.0, rf - T['foot'][0])
+            + f * (b * ss(T['flat'][0], T['flat'][1], r) + b2 * np.clip((r - T['flat'][1]) / (rh - T['flat'][1]), 0.0, 1.0))
+            + near * ss(*NEAR['r'], r) * (1.0 - NEAR['out'][2] * ss(NEAR['out'][0], NEAR['out'][1], r))
+            - (td * dcam - ev) * ss(*P28_DROP[4], r))
     return base + (np.maximum(h, base + 10.0) - base) * ss(rh, T['rim'], r)
 
 
@@ -191,7 +253,7 @@ CONIFER_CLUMPS = [(-105.0, -95.0), (95.0, 80.0), (-30.0, 120.0), (-160.0, -120.0
 # p28's camera (world metres) and the near half of the big field W of the lot that it sees over the trees (rows 215-260
 # of the 2000-px comparison): the ring's crowns and the far field's first ~70 m toward it stay under those sight lines
 # (r5: the field's near half had been hidden behind 12-16 m crowns at 150-200 m that p28 shows as lawns and bare trees)
-P28_EYE = (50.6, 33.6, 38.1)
+P28_EYE = (51.3, 33.7, 39.1)          # (round 5) the camera lane's refitted p28
 _FIELD_PTS = None
 
 
@@ -617,7 +679,8 @@ def far_sheet():
     bd = dict(c=rnd((CX, CY)), rs=RS, rr=RR, hmax=HMAX,
               terr=dict(z0=TERR['z0'], aNE=TERR['aNE'], aSW=TERR['aSW'], foot=rnd(TERR['foot']), flat=rnd(TERR['flat']),
                         B=rnd(TERR['B']), B2=rnd(TERR['B2']), rim=TERR['rim'], rh=rnd(TERR['rh']), H=rnd(TERR['H']),
-                        tilt=rnd(TERR['tilt']), bay=rnd(TERR['bay']), prof=[PROFILE[0], PROFILE[1]] + rnd(PROFILE[2])),
+                        tilt=rnd(TERR['tilt']), bay=rnd(TERR['bay']), nk=NK, tab=rnd(np.ravel(rim_table() * [1, 1e4, 1, 1])),
+                        near=rnd(NEAR['r'] + NEAR['out']), drop=rnd(P28_DROP[4]), eye=rnd(P28_EYE[:2])),
               mask=dict(c=rnd((CX, CY)), half=720.0, n=1024),
               clear=[rnd(c) for c in clear], clearPolys=[rnd(np.ravel(p)) for p in polys],
               fields=[rnd(np.ravel(f)) for f in FIELDS],

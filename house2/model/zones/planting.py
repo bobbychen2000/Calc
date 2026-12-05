@@ -1460,7 +1460,7 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
     for L3, d, reach, t in LIMBS:
         side0 = np.array([-d[1], d[0], 0.0])
         nc = 2 + int(reach > 1.4) + int(reach > 2.3)
-        fs = np.sort(rs2.uniform(0.3, 1.0, nc))
+        fs = np.sort(rs2.uniform(B['f0'], 1.0, nc))
         for f in fs:
             P, dv = _along(L3, float(f))
             n = int(round(B['per_clump'] * (0.7 + 0.5 * f) * rs2.uniform(0.7, 1.3)))
@@ -1504,7 +1504,9 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
 
 # round 5: the birches' clumped sprays (birch): length range (m), width / length (the atlas cell is 1 : 2), sprays a
 # clump (x 0.7-1.2 along the limb), the share of the low outer limbs' sprays that hang longer, the hem (m over the foot)
-BIRCH_SPRAY = dict(len=(0.45, 0.95), w=0.5, per_clump=9, long=0.3, hem=2.6)
+# (first r5 cut 0.45-0.95 m / hem 2.6 m: at p01 the crown read thin, bare white stems below ~3 m where the photo's
+# leaves come down to the porch rail ~1.5 m -- larger sprays, the hem 1.7 m, clumps from 0.2 of each limb)
+BIRCH_SPRAY = dict(len=(0.6, 1.2), w=0.55, per_clump=11, long=0.3, hem=1.7, f0=0.2)
 
 
 def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, leaf='pl_leaf_light', leaf2='pl_leaf',
