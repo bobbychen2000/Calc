@@ -267,16 +267,22 @@ PROFILES = {
     # 1.77 / 1.88 / 2.02 at v 880 / 800 / 700 / 560 = the plane's west edge within 0.08), up to the garden's level at
     # its gate, down to the top of the lawn steps at
     # its south end; at the head of the patio stairs 1.95 (p22 / p26: the aerial ray of the top riser meets the
-    # landing's edge at 2.0, the top tread's nosing at 1.84)
+    # landing's edge at 2.0, the top tread's nosing at 1.84).  Round 5: beside the orchard it stays with the orchard's
+    # plateau (the SfM's gravel-coloured points on it: 1.74 / 1.70 / 1.65 / 1.52 / 1.48 at y -10 .. -15, where it was
+    # 1.48 .. 0.94) and climbs from the lawn steps' top (0.91) in its last ~1.5 m (p18: the gravel rises behind the
+    # steps' return wall, above its 1.10 top)
     'site.path_gravel': ([(1975, 315), (1880, 318), (1812, 365), (1797, 500), (1797, 693), (1796, 880), (1822, 968),
-                          (1850, 1045), (1841, 1150)], [2.55, 2.38, 2.20, 2.07, 1.95, 1.78, 1.37, 0.99, 0.91]),
+                          (1850, 1045), (1845, 1105), (1841, 1150)],
+                         [2.55, 2.38, 2.20, 2.07, 1.95, 1.78, 1.70, 1.60, 1.42, 0.91]),
     # the raised planter west of the lawn steps: its west part behind the low (0.20) front wall, its east part behind
     # the 0.50 / 0.80 walls by the steps
     'site.planter_lawn': ([(1660, 1178), (1766, 1178), (1778, 1178), (1800, 1178)], [0.10, 0.10, 0.45, 0.45]),
     # the hedge strip west of the path: with the path (SfM 1.6-1.8 incl. the hedge), then down with it toward the
-    # lawn steps (p18: the planter's north-east wall, which holds it, tops at ~1.07)
-    'site.hedge_path': ([(1749, 730), (1749, 900), (1790, 990), (1805, 1050), (1790, 1110)],
-                        [1.82, 1.66, 1.25, 1.00, 0.98]),
+    # lawn steps (p18: the planter's north-east wall, which holds it, tops at ~1.07); round 5: raised with the path to
+    # y -13.2 (1.66 / 1.25 / 1.00 -> 1.72 / 1.60 / 1.45), falling inside the bed to 1.0 by y -14.05, where the
+    # stepped wall hedge_path_sw (top 0.95) begins
+    'site.hedge_path': ([(1749, 730), (1749, 900), (1790, 990), (1805, 1050), (1798, 1080), (1790, 1110)],
+                        [1.82, 1.72, 1.60, 1.45, 1.00, 0.98]),
     # the bed east of the fireplace: behind the low fieldstone wall (cap 0.50) up to the upper block wall's face
     # (x 9.69; top 1.50), then the upper bed from its back face (x 10.1; SHELVES holds it at the top) rising to the
     # path (pixels at their levels: x 8.6 / 9.62 at 0.45, 10.16 at 1.45, 11.0 at 1.60, 12.2 at 1.92, y 0.4)
@@ -310,8 +316,11 @@ PROFILES = {
 # low over t 0.3-0.6); fruit_2's trunk base (aerial ray into p28) ~1.4, fruit_1's ~1.15 (t 0.33); fit t0 0.08 / cvx 4
 # (rms 0.09 of the rise; t0 0.12 / 4.75 fits better but leaves a 1 m trench behind the cap that p18 does not show).
 # p18's old trunk-ray heights (1.08 / 1.15 at v 1105) came from a camera the camera lane is refitting.
+# `relax` (m): the guessed tree-belt plane beside it (site.trees_east, 1.0-1.4 there; the SfM sees only canopy) gives
+# way within that distance, so the plateau's east edge falls as a bank under the evergreens, not a 0.7 m step.
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.30, t0=0.08, cvx=4.0),
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.30, t0=0.08, cvx=4.0,
+                         relax=3.0),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
 # on the outline, so the fence line and a margin outside it are on the garden's level), and whose surrounding
@@ -618,7 +627,7 @@ def refine_dtm(xs, ys, Zb):
         m = contains_xy(ep['poly'].buffer(0.3), X, Y)
         Z[m] = plan.FRONT_WALK
         fixed |= m
-    if PADS:
+    if PADS or any('relax' in tw for tw in TWISTS.values()):
         belt = np.zeros(Z.shape, bool)
         other = fixed & False
         for eid in plan.REGIONS:
@@ -630,6 +639,16 @@ def refine_dtm(xs, ys, Zb):
                     other |= m
         for eid in PROFILES:
             other |= contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0), X, Y)
+        for eid, tw in TWISTS.items():                  # a twisted area's guessed tree-belt neighbour gives way
+            if 'relax' in tw:
+                lv = 0.5 * (tw['z_near'] + max(tw['z_far']))
+                src = Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], lv)).buffer(0)
+                x0, y0, x1, y1 = src.bounds
+                r = tw['relax']
+                mb = belt & ~other & (X > x0 - r) & (X < x1 + r) & (Y > y0 - r) & (Y < y1 + r)
+                near = np.zeros(Z.shape, bool)
+                near[mb] = shapely.distance(src, shapely.points(X[mb], Y[mb])) < r
+                fixed &= ~near
         for eid, pd in PADS.items():
             pg = pad_polygon(eid, more=1.5 * st)
             m = contains_xy(pg, X, Y) & ~contains_xy(_pad_keep(eid), X, Y)
