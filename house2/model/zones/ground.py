@@ -126,7 +126,7 @@ SURFACES = [
 # surfaces that are not survey elements: (material, aerial pixels, level), placed before the SURFACES entry `before`
 EXTRA_SURF = [
     # the turf runs to the foot of the lawn walls (p18; the surveyed polygon stops ~0.4 m short of them)
-    ('turf_synthetic', [(1657, 1205), (2345, 1200), (2345, 1614), (2320, 1614), (2320, 1226), (1657, 1232)], -0.45,
+    ('turf_synthetic', [(1657, 1205), (2345, 1200), (2345, 1614), (2320, 1614), (2320, 1226), (1657, 1232)], -0.18,
      'site.lawn_synthetic'),
 ]
 # paved areas no survey element covers (world polygons, material, height above the terrain grid; the soft ground
@@ -153,7 +153,7 @@ WALLS = {
     'site.wall_planter_chevron': (0.36, 0.50),          # p22 x p26: the cap's corner at the stairs (8.45, -3.37, 0.50);
                                                         # p26's cap rows 926-912 along it = 0.50 (frame 133400's 0.6 out)
     'site.wall_planter_mid': (0.36, ('above', 0.10)),   # block (p26: the grey band behind the chevron planter)
-    'site.wall_lawn_north': (0.40, 0.50),               # cap 0.45-0.5 (aerial ray into frame 144000), 0.95 above the turf
+    'site.wall_lawn_north': (0.40, 0.68),               # p18 (roof / play camera): cap 0.68-0.71, 0.86 above the turf
     'site.wall_lawn_east': (0.85, ('above', 0.10)),
 }
 # (wall material, cap material) per wall; the rest fieldstone / wall_cap

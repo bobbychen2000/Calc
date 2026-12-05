@@ -653,6 +653,8 @@ uniform sampler3D uPlCl3;   // the baked clump volume (clumpVolume)
 uniform vec4 uPlCl3M;
 uniform vec2 uPlRel;        // the emboss relief of the clusters, of the big clumps       // its means (clusters, big clumps), big clumps' size x the clusters', their share in the form
 uniform vec2 uPlSt;         // the octaves' statistic: mean, sd (clumpVolume)
+uniform float uPlLod;       // the volume's LOD bias (r4b: -1.5 -- a cell is 8 texels: at 0 its mips blurred the octaves
+                            // flat at ~6-8 px a cell, long before their own fade at 1.6-3.3 px)
 uniform vec4 uPlTex;        // r4b: tone contrast of the octaves' sum, gap share, gain cap, sprigs' frequency x the clusters'
 float plBig = 0.5, plBigId = 0.5, plBigF = 0.5, plLimb = 0.5;
 #endif
@@ -724,34 +726,34 @@ const FOL_FRAG = `
     #if NUM_DIR_LIGHTS > 0
       plSunQ = inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix );
     #endif
-    vec4 plV3 = texture( uPlCl3, plQ * 0.125, 0.5 );
+    vec4 plV3 = texture( uPlCl3, plQ * 0.125, uPlLod );
     plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
     float plQw = length( fwidth( plQ ) );
     float plK = 1.0 - smoothstep( 0.30, 0.62, plQw );      // shown above ~3.3 px a cluster, gone under ~1.6 px
     plBumpH = mix( uPlCl3M.x * 1.15, plDome * 1.15, 1.0 - smoothstep( 0.05, 0.11, plQw ) );      // the bump: > ~10 px only
     plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
     float plS1 = ( plV3.r * ( 0.6 + 0.4 * plV3.a ) - uPlSt.x ) / uPlSt.y;
-    float plE1 = texture( uPlCl3, ( plQ + plSunQ * 0.22 ) * 0.125, 0.5 ).r;
+    float plE1 = texture( uPlCl3, ( plQ + plSunQ * 0.22 ) * 0.125, uPlLod ).r;
     float plRel = ( plV3.r - plE1 ) * plK;
     // the sprigs: what the leaves' clumps are made of at 3-30 m (the photos' grain); their own sun-side emboss
     vec3 plQ0 = plQ.zxy * uPlTex.w + 1.7 + plOfs.yzx * 3.1;
-    vec4 plV0 = texture( uPlCl3, plQ0 * 0.125, 0.5 );
+    vec4 plV0 = texture( uPlCl3, plQ0 * 0.125, uPlLod );
     float plK0 = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQ0 ) ) );
     float plS0 = ( plV0.r * ( 0.6 + 0.4 * plV0.a ) - uPlSt.x ) / uPlSt.y;
-    float plE0 = texture( uPlCl3, ( plQ0 + plSunQ.zxy * 0.3 ) * 0.125, 0.5 ).r;
+    float plE0 = texture( uPlCl3, ( plQ0 + plSunQ.zxy * 0.3 ) * 0.125, uPlLod ).r;
     float plRel0 = ( plV0.r - plE0 ) * plK0;
     {      // the BIG clumps (the lumps a crown's surface is built of) and the LIMBS (~2.7 x them: what a crown shows from
            // 40-150 m, p28 / p18's far belts)
       vec3 plQb = vPlP.zxy / ( plSz * uPlCl3M.z ) + plOfs.yzx + 3.7 + ( plC2.rgb - 0.5 ) * 0.9;
-      vec4 plVb = texture( uPlCl3, plQb * 0.125, 0.5 );
+      vec4 plVb = texture( uPlCl3, plQb * 0.125, uPlLod );
       float plKb = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQb ) ) );
       plBig = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), plKb );
       plBigF = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), 1.0 - smoothstep( 0.045, 0.10, length( fwidth( plQb ) ) ) );      // the bump's: > ~10 px a clump
-      float plE2 = texture( uPlCl3, ( plQb + plSunQ.zxy * 0.2 ) * 0.125, 0.5 ).r;
+      float plE2 = texture( uPlCl3, ( plQb + plSunQ.zxy * 0.2 ) * 0.125, uPlLod ).r;
       vec3 plQl = vPlP.yzx / ( plSz * uPlCl3M.z * 2.7 ) + plOfs.zxy + 5.3 + ( plC.gbr - 0.5 ) * 0.7;
-      vec4 plVl = texture( uPlCl3, plQl * 0.125, 0.5 );
+      vec4 plVl = texture( uPlCl3, plQl * 0.125, uPlLod );
       float plKl3 = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQl ) ) );
-      float plE3 = texture( uPlCl3, ( plQl + plSunQ.yzx * 0.2 ) * 0.125, 0.5 ).r;
+      float plE3 = texture( uPlCl3, ( plQl + plSunQ.yzx * 0.2 ) * 0.125, uPlLod ).r;
       plLimb = mix( uPlCl3M.y, plVl.r * ( 0.55 + 0.45 * plVl.a ), plKl3 );
       float plSb = ( plVb.r * ( 0.6 + 0.4 * plVb.a ) - uPlSt.x ) / uPlSt.y, plSl = ( plVl.r * ( 0.6 + 0.4 * plVl.a ) - uPlSt.x ) / uPlSt.y;
       // the sum, its variance kept as the finer octaves fade (gain up to uPlTex.z)
@@ -895,7 +897,11 @@ const FOL_BUMP = `
     if ( dot( plCn, plCn ) > 1e-6 ) normal = normalize( mix( normal, normalize( plCn ), uPlRound ) );
   }
   #ifdef PL_CL3D
+  #ifdef PL_NOBUMP
+  float plHt = 0.0;
+  #else
   float plHt = 0.5 * uPlS.z * plForm + ( uPlS.w + uPlCl.y ) * plBumpH;      // r4b: half the form bump (it read as boulders)
+  #endif
   #else
   float plHt = uPlS.z * plForm + ( uPlS.w + uPlCl.y ) * plBumpH;
   #endif
@@ -1018,11 +1024,25 @@ function prepFoliage(geo) {
 /** spec = { color (linear), clump (m), leaf (m, the leaf tile's size), bump: [clumps, leaves] (m), cut: [face-on, outline],
  *           depth, hue, through: [r, g, b, k], kind: 'broad' | 'needle', rough, twoSided, round (share of the crown's
  *           round form in the shading) } */
+// look development (r4b): ?fol={json} merged into every near foliage spec, ?fol_<name>={json} into one (e.g.
+// ?fol_pl_leaf_hedge={"color":[0.08,0.1,0.02],"tex":[0.6,0.6,2.2,4.2]}); ?foldef=A,B adds shader defines (PL_NOBUMP)
+const FOL_Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+function folSpec(name, spec) {
+  let o = spec;
+  for (const k of (spec.far ? [] : ['fol', 'fol_' + name])) {
+    const v = FOL_Q.get(k);
+    if (!v) continue;
+    try { o = { ...o, ...JSON.parse(v) }; } catch (e) { console.warn(k + ': not JSON', e); }
+  }
+  return o;
+}
+const FOL_DEFS = (FOL_Q.get('foldef') || '').split(',').filter(Boolean);
+
 function foliage(ctx, spec) {
   const two = spec.twoSided !== false;
   const m = new THREE.MeshStandardMaterial({ roughness: spec.rough ?? 0.82, metalness: 0, side: two ? THREE.DoubleSide : THREE.FrontSide });
   m.color.setRGB(spec.color[0], spec.color[1], spec.color[2], THREE.LinearSRGBColorSpace);
-  m.shadowSide = THREE.FrontSide;
+  m.shadowSide = spec.shadowSide === 'back' ? THREE.BackSide : THREE.FrontSide;
   m.envMapIntensity = 0.85;
   const th = spec.through || [0.75, 1.0, 0.25, 0.4], cut = spec.cut || [0.17, 1.3], bump = spec.bump || [0.9, 0.035];
   const U = {
@@ -1047,6 +1067,7 @@ function foliage(ctx, spec) {
     U.uPlCl3M = { value: new THREE.Vector4(vol.userData.mean[0], vol.userData.mean[1], spec.big ?? 2.8, spec.bigK ?? 1) };
     U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [0.8, 0.55])) };
     U.uPlSt = { value: new THREE.Vector2(...vol.userData.stat) };
+    U.uPlLod = { value: spec.lod ?? -1.5 };
     U.uPlTex = { value: new THREE.Vector4(...(spec.tex || [0.55, 0.6, 2.2, 4.2])) };
   }
   m.userData.foliage = U;
@@ -1081,6 +1102,7 @@ function foliage(ctx, spec) {
   };
   if (spec.far) m.defines = { PL_FAR: '' };
   else if (vol) m.defines = { PL_CL3D: '' };
+  if (!spec.far && FOL_DEFS.length) { m.defines = m.defines || {}; for (const d of FOL_DEFS) m.defines[d] = ''; }
   // (after the frame: attributes set in the middle of a draw are cached by three's vertex-array state before they are
   // uploaded, and the crowns would draw without normals until the next change)
   m.onBeforeRender = (renderer, scene, camera, geometry) => {
@@ -1090,7 +1112,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-15' + (spec.far ? 'f' : '') + (vol ? '3' : '');
+  m.customProgramCacheKey = () => 'h2-foliage-15' + (spec.far ? 'f' : '') + (vol ? '3' : '') + FOL_DEFS.join('');
   return m;
 }
 
@@ -1433,7 +1455,7 @@ export function register(lib) {
   lib.add('fence_wood', (ctx) => weathered(ctx, C.fence, 0.92));
 
   // ---- planting
-  for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliage(ctx, spec));
+  for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliage(ctx, folSpec(name, spec)));
   lib.add('pl_bark', (ctx) => bark(ctx, { color: [0.20, 0.165, 0.13], kind: 'furrow', tile: [0.5, 1.4], bump: 0.02 }));
   lib.add('bark', (ctx) => bark(ctx, { color: [0.20, 0.165, 0.13], kind: 'furrow', tile: [0.5, 1.4], bump: 0.02 }));
   lib.add('pl_bark_white', (ctx) => bark(ctx, { color: [0.80, 0.78, 0.72], kind: 'birch', tile: [0.45, 0.9], bump: 0.004, rough: 0.8 }));

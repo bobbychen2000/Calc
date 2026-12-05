@@ -61,15 +61,17 @@ REGIONS = {
     'site.bed_rear_courtyard': 0.05,
     'site.bed_upper_terrace': 0.50,     # between the low stone wall and the grey block wall (points 0.5-0.8 incl. plants)
     # synthetic lawn: the SfM points of the lawn shot tilt from -2.2 (west) to -0.5 (east) over 20 m (the lawn frames'
-    # depth is biased: leaves on the turf triangulate 0.5 m inside the wall).  p18 (round 3): the lawn steps' 8 nosings
-    # sit on the rows of 0.17 m risers rising from -0.45 (976 / 961 / 947 / 933 / 919 / 905 / 892 / 879 against the
-    # photo's 977 / 963 / 949 / 934 / 920 / 907 / 893 / 880; 0.24 m risers from -0.70 put them 13 px apart at the foot),
-    # and the wall's courses (5 + cap) give ~0.95 m under its 0.50 cap -> level at -0.45
-    'site.lawn_synthetic': -0.45,
-    'site.bed_lawn_south': -0.42,
-    'site.hedge_lawn_west': -0.42,
-    'site.bed_maple_round': -0.35,
-    'site.planter_lawn': 0.40,          # raised planter west of the lawn steps, wall top (0.50) level with the lawn wall
+    # depth is biased: leaves on the turf triangulate 0.5 m inside the wall).  Round 5 (checker r5): p18 through a
+    # camera fitted on the roofs and the play area's edging alone (rms 4 px, no lawn points: the round-3 reading came
+    # from a camera fitted on the lawn itself) puts the lawn wall's cap at 0.68-0.71 (x 15-18.6), the wall's foot (grey
+    # block -> green turf) at -0.16..-0.20 (v 1006 / 1060 / 1111 at u 1450 / 1900 / 2350) and the lawn steps' 8 nosing
+    # rows on 8 risers from -0.18 to 1.05 (mean 0.5 px, sd 0.7; -0.45 .. 0.91 was 13-23 px off); the camera lane's p18
+    # pairs hold the cap at 0.65 -> level at -0.18 (it was -0.45)
+    'site.lawn_synthetic': -0.18,
+    'site.bed_lawn_south': -0.15,
+    'site.hedge_lawn_west': -0.15,
+    'site.bed_maple_round': -0.12,      # between the patio (0) and the lawn, the walk's branch down to the turf
+    'site.planter_lawn': 0.55,          # raised planter west of the lawn steps (p18: its walls 0.37 / 0.70 / 0.96)
     'site.planter_terrace': 0.50,       # lower planter behind the chevron wall (frame 133400: cap ~0.6 above the deck)
     'site.hedge_path': 1.65,            # hedge strip between the planter wall and the gravel path (points 1.6-1.8)
     'site.play_area': 2.00,             # n 6097: 1.8 (west) .. 2.2 (east), rising north too (SLOPES)
@@ -110,9 +112,9 @@ SLOPES = {
     # SW 1.76, NW 2.10, SE 2.00 (NE 2.34): +0.017 / m east, +0.027 / m north.  (p18 reads the south board ~0.25 m lower:
     # its camera, fitted on the lawn and the house, is out by 11-15 px at that range -- not used here)
     'site.play_area': (((1815.5, 900.7), 1.76), ((1818, 464.5), 2.10), ((2319, 892.5), 2.00), ((2328.5, 451), 2.34)),
-    # the lawn wall's cap is at 0.50, the play area's edge 1.9-2.05; the plane only seeds the membrane: the refined
+    # the lawn wall's cap is at 0.68, the play area's edge 1.9-2.05; the plane only seeds the membrane: the refined
     # ground is zone ground's TWISTS mound (round 5: SfM points, level with the play edge from about mid-orchard)
-    'site.orchard': (((1900, 905), 1.90), ((2300, 905), 2.05), ((1950, 1212), 0.46), ((2300, 1208), 0.46)),
+    'site.orchard': (((1900, 905), 1.90), ((2300, 905), 2.05), ((1950, 1212), 0.60), ((2300, 1208), 0.60)),
     'site.lawn_front_upper': (((300, 968), -0.30), ((478, 1050), -0.30), ((225, 1055), -0.35), ((228, 1200), -0.47),
                               ((400, 1216), -0.33)),
     'site.lawn_front_lower': (((455, 1237), -0.30), ((618, 1331), -0.30), ((750, 1505), -0.33), ((290, 1300), -0.56),

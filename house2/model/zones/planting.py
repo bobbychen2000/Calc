@@ -837,9 +837,12 @@ def _pad_cards(cards, mat, cell, c, radii, R, nfn, rs2, n=6, size=(0.75, 1.0), f
 # atlas cells: 0 yellow-green, 1 mid green, 2 dark olive, 3 dark blue-green).
 HEDGE_BODY = {'pl_leaf_light': ('pl_leaf_hedge_yg', (0,)), 'pl_leaf': ('pl_leaf_hedge', (1, 2)),
               'pl_leaf_dark': ('pl_leaf_hedge', (2, 3))}
-HEDGE_FRINGE = dict(size=0.66, density=0.6, top=0.05, tilt=(0.55, 1.05), out=(0.97, 1.05))   # card size (m; x
-#   0.75-1.3 = 0.5-0.86), cards per size^2 of the shell's upper part, tilt out of the surface (rad: half of each card
-#   stands 0.15-0.35 m proud -- r4 first try 0.35-0.85 lay flat on the bodies and drew no outline)
+HEDGE_FRINGE = dict(size=0.75, density=1.3, top=-0.2, tilt=(0.52, 1.05), out=(0.86, 0.97))   # card size (m; x
+#   0.75-1.3 = 0.56-0.98), cards per size^2 of the shell's upper part, tilt out of the surface (rad: half of each card
+#   stands 0.15-0.35 m proud -- r4 first try 0.35-0.85 lay flat on the bodies and drew no outline).  r4b (checker: the
+#   fringe sparse, flat on the core like decals, the outline still a smooth sausage chain): 0.75 m cards at 1.3 per
+#   size^2 over the UPPER 40 % of a mound (top -0.2), their middles 3-14 % inside the core (out): pivoted in the core,
+#   tilted 30-60 deg out of it, so 15-35 cm of leaves stand past its outline
 HEDGE_OVER = 0.35           # r4b: a hedge mound on a wall's bank reaches this far past the wall's low face (p22 / p18)
 HEDGE_STEP = 2.3            # mound spacing x r along the hedge (was 1.55 for round mounds: the long ones still overlap)
 HEDGE_ALONG = 2.1           # a hedge mound is this much longer along the hedge's line than across it (r4: the round
@@ -1210,6 +1213,9 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
     return placed
 
 
+LIMB_N4 = 0.02              # r4b: a card tree's limb thinner than this (m, its root radius) is a four-sided tube
+
+
 def _limb_card(geo, bark, att, c, tr, rs2):
     """Round 4 (cards checker r2: straight dark limbs radiating from one hub, like an umbrella's frame): a limb to the
     cluster at c branching off the nearest attach point below it -- a fork, or a point along a limb already placed --,
@@ -1238,7 +1244,7 @@ def _limb_card(geo, bark, att, c, tr, rs2):
     if house_bad(P[1:], 0.15).any():
         return False
     rad = np.interp(np.linspace(0, 1, len(P)), (0, 0.5, 1), (r0, r0 * 0.6, max(0.004, r0 * 0.3)))
-    tube(geo, bark, P, rad, n=5)
+    tube(geo, bark, P, rad, n=5 if r0 >= LIMB_N4 else 4)        # r4b: twigs under 2 cm four-sided (the budget)
     for f in (0.35, 0.6, 0.8):
         q, _ = _along(P, f)
         att.append((q, float(np.interp(f, (0, 0.5, 1), (r0, r0 * 0.6, r0 * 0.3)))))
