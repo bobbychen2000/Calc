@@ -235,9 +235,12 @@ WALL_LINES = {
     # both lie on the fireplace frame's local y 0.88-0.98 -- so the body stands astride it: the NW leg ends 0.15 m
     # inside the body's NW side, the SE run (terrace_upper_se) starts 0.15 m inside its SE side (p24: the block wall
     # meets the fireplace's right side at mid-depth)
+    # tops re-read on the 14:18 joint-BA cameras (cap's top arris at the photos' rows; the north wall's east part, 1.48,
+    # read 1.47-1.50 in p23 / p24 on the same cameras, p22 ~0.07 low there): NW leg p23 1.43-1.46, p24 1.46; the SE run
+    # p23 1.42, p24 1.43-1.45 (u 2240-2450, rows 821-833) -- both were ~0.05 high at 1.50
     'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.07, 7.44)],
-                                    tops=[1.47, 1.48, 1.50, 1.50]),
-    'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.68)], tops=[1.50, 1.50, 1.50]),
+                                    tops=[1.47, 1.46, 1.45, 1.45]),
+    'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.68)], tops=[1.44, 1.44, 1.44]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
     # round 5 second pass: the lawn wall straight along the camera lane's cap edge (p18 rearN fit: the cap's lower front
     # edge at y -18.17 .. -18.18, z 0.62, x 14.4 .. 22.4, from the lawn frames + the aerial; the model's cap 0.68 - 0.06

@@ -429,7 +429,7 @@ export class Stage {
     }
     this.skyMean.multiplyScalar(1 / 64);
     this.eUp = eUp / 64;                   // as an albedo multiplier (irradiance / pi), like the sun's term below
-    this.skyGround.copy(groundRadiance(key, L.env)).multiplyScalar(Math.PI);
+    this.skyGround.copy(groundRadiance(key, L.env, this._white)).multiplyScalar(Math.PI);
     this.picture.skyGround.value.copy(this.skyGround);      // always: the canopy term splits sky and ground every frame
     const d = this.placeSun();
     this.sky.set(key, d);
@@ -962,6 +962,12 @@ export class Stage {
   // the sun's side of the sky at the shaded faces, as a photographer would.  It was 1.5x while one winter sun left
   // every showcase facade in shade; with the views' own suns that made the shade read as bright as the sun.  Steep
   // views (the aerial) are never opened.
+  // No per-view tone grade (2026-12-05, out/tmp/light_r5): the listing photos' HDR grade lifts their shade (covered
+  // trim 1.6-2.0x the render in hero / p01 / p21) while the video frames of the same faces read darker than the render
+  // (v25000: covered trim 0.58x, open-shade trim 0.32x, at the same sunlit paving) -- the light sits between the two
+  // cameras' curves.  A display gamma 0.75 for the photo views brought hero's covered trim / ceiling / shaded paving
+  // within 5-16 % but its shingle walls and roofs to 2.4 / 3.6x (sum |ln ratio| 4.0 -> 3.0), and p01 (the same shoot,
+  // within 10 % but for the covered trim) moved away in 7 of its 8 classes (1.2 -> 3.2): not used.
   meter() {
     const L = LOOK[this.skyKey];
     let k = 1;

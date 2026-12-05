@@ -42,13 +42,17 @@ export const SKIES = {
       // 0xc4beb0 before that (every shaded face over white paving).
       bounce: 0xb0aa9c, nadir: 0x403e38, groundW: 0.4,
       desat: 0.8,               // the lighting copy is less blue than the sky looks (shaded paving: B/R ~1.5 in p01)
-      // ... toward the horizon less so (desatLo at the horizon, desat from sin el 0.6 up; the ground keeps desat):
-      // an UPRIGHT face in open shade sees mostly the low sky, which desat 0.8 had turned near neutral (its light B/R
-      // 1.14, the face's in the render 1.05 against the photos' 1.21-1.32: hero's / v25000's open-shade trim, linear,
-      // out/tmp/light_r5); 0.25 there: an upright face's light 1.32, a level face's 1.59 (was 1.43; the photos' shaded
-      // paving 1.56 against the render's 1.28-1.47), the luminance of every direction unchanged.  Not in the white
-      // model (environment / skyRadiance `neutral`): the clay keeps the uniform desat.
-      desatLo: 0.25,
+      // ... toward the horizon less so (desatLo at the horizon, desat from sin el 0.6 up), and the ground (desatG): an
+      // UPRIGHT face in open shade sees mostly the low sky, which desat 0.8 had turned near neutral (its light B/R 1.14,
+      // the face's in the render 1.05 against the photos' 1.21-1.32: hero's / v25000's open-shade trim, linear,
+      // out/tmp/light_r5).  0.25 at the horizon alone turned the faces under the porch roofs blue as well (hero's covered
+      // trim 1.02 -> 1.22 against the photos' 0.83-1.15): there the light is mostly the sunlit ground's bounce, which is
+      // warm (sunlit paving / lawn x the sun), and desat 0.8 had made it neutral too -- 0.3 on the ground keeps them
+      // where they were.  The lighting copy's light: an upright face 1.14 -> 1.26, one under a porch roof ~1.07 -> 1.09,
+      // a level face 1.43 -> 1.59 (the photos' shaded paving 1.56 against the render's 1.28-1.47); the luminance of
+      // every direction unchanged.  Not in the white model (environment / skyRadiance / groundRadiance `neutral`): the
+      // clay keeps the uniform desat.
+      desatLo: 0.25, desatG: 0.3,
     },
     lightDesat: 0.8,            // (read by looks/water.js)
   },
@@ -101,7 +105,7 @@ varying vec3 vDir;
 uniform vec3 uZenith, uMid, uHorizon, uGround, uNadir, uSun, uCloudLit, uCloudShade, uSunDir, uToward, uGlowCol, uTFade;
 uniform vec3 uStopC[${NSTOP}];
 uniform float uStopE[${NSTOP}];
-uniform float uGlow, uClouds, uScale, uTime, uDesat, uDesatLo, uAlpha, uStops, uTowardP, uGlowW, uGroundW, uDisc;
+uniform float uGlow, uClouds, uScale, uTime, uDesat, uDesatLo, uDesatG, uAlpha, uStops, uTowardP, uGlowW, uGroundW, uDisc;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -139,8 +143,8 @@ void main() {
   }
   vec3 gnd = uGroundW > 0.0 ? uNadir + (uGround - uNadir) * exp(-max(-e, 0.0) / uGroundW) : uGround;
   col = mix(gnd, col, smoothstep(-0.04, 0.0, e));
-  // (the lighting copy: desatLo at the horizon .. desat from sin el 0.6 up and below the horizon; the dome: none)
-  float dz = mix(uDesat, mix(uDesatLo, uDesat, smoothstep(0.0, 0.6, e)), smoothstep(-0.04, 0.0, e));
+  // (the lighting copy: desatLo at the horizon .. desat from sin el 0.6 up, desatG below the horizon; the dome: none)
+  float dz = mix(uDesatG, mix(uDesatLo, uDesat, smoothstep(0.0, 0.6, e)), smoothstep(-0.04, 0.0, e));
   col = mix(col, vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), dz);
   gl_FragColor = vec4(min(col, vec3(1.0)) * uScale, uAlpha);
   #include <colorspace_fragment>
@@ -151,6 +155,7 @@ const C = (h) => new THREE.Color(h);                           // sRGB hex -> li
 function uniforms(k, sunDir, scale, lighting = false, neutral = false) {
   const L = k.light || {};
   const dz = lighting ? (L.desat || 0) : 0, dzLo = lighting && !neutral && L.desatLo != null ? L.desatLo : dz;
+  const dzG = lighting && !neutral && L.desatG != null ? L.desatG : dz;
   const stops = !lighting && k.dome ? k.dome : [[0, 0], [90, 0]];
   const stopC = [], stopE = [];
   for (let i = 0; i < NSTOP; i++) {
@@ -166,7 +171,7 @@ function uniforms(k, sunDir, scale, lighting = false, neutral = false) {
     uTFade: { value: v3(!lighting && k.tFade ? k.tFade : [0, 0, 1]) },
     uCloudLit: { value: C(k.cloudLit) }, uCloudShade: { value: C(k.cloudShade) }, uSunDir: { value: sunDir.clone() },
     uGlow: { value: lighting ? (L.glow ?? 0) : (k.glow ?? 0) }, uClouds: { value: lighting ? 0 : k.clouds },
-    uScale: { value: scale }, uTime: { value: 0 }, uDesat: { value: dz }, uDesatLo: { value: dzLo }, uAlpha: { value: 1 },
+    uScale: { value: scale }, uTime: { value: 0 }, uDesat: { value: dz }, uDesatLo: { value: dzLo }, uDesatG: { value: dzG }, uAlpha: { value: 1 },
     uStops: { value: !lighting && k.dome ? 1 : 0 }, uStopC: { value: stopC }, uStopE: { value: stopE },
     uToward: { value: v3(k.toward) }, uTowardP: { value: k.towardP || 1 }, uGlowCol: { value: v3(k.glowCol) },
     uGlowW: { value: k.glowW || 0.3 }, uDisc: { value: k.disc ?? 1 },
@@ -222,7 +227,8 @@ export function skyRadiance(time, d, gain = 1, neutral = false) {
   if (e < 0) col = groundAt(L, e).lerp(col, ss(-0.04, 0.0, e));
   const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
   const dz = L.desat || 0, dzLo = !neutral && L.desatLo != null ? L.desatLo : dz;
-  const dd = dz + (dzLo + (dz - dzLo) * ss(0.0, 0.6, e) - dz) * ss(-0.04, 0.0, e);
+  const dzG = !neutral && L.desatG != null ? L.desatG : dz;
+  const dd = dzG + (dzLo + (dz - dzLo) * ss(0.0, 0.6, e) - dzG) * ss(-0.04, 0.0, e);
   return col.lerp(new THREE.Color(lum, lum, lum), dd).multiplyScalar((L.scale ?? 1) * gain);
 }
 
@@ -230,7 +236,7 @@ export function skyRadiance(time, d, gain = 1, neutral = false) {
 // toward a horizontal normal (as the environment map holds it).  The stage's shader takes this x (1 - n.y) / 2 as the
 // ground's part of the image-based light (picture.js: the part not replaced by sky samples; the canopy map: the
 // part shaded under the crowns by the ground's own shade, not by the crowns' cover of the sky).
-export function groundRadiance(time, gain = 1) {
+export function groundRadiance(time, gain = 1, neutral = false) {
   const L = SKIES[time].light, acc = new THREE.Color(0, 0, 0);
   let w = 0;
   for (let i = 0; i < 24; i++) {           // depression 0 .. 90 deg, azimuth folded: weight cos(depr) cos(depr) (dw, n.d)
@@ -240,5 +246,6 @@ export function groundRadiance(time, gain = 1) {
   }
   const col = acc.multiplyScalar(1 / w);
   const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
-  return col.lerp(new THREE.Color(lum, lum, lum), L.desat || 0).multiplyScalar((L.scale ?? 1) * gain);
+  const dzG = !neutral && L.desatG != null ? L.desatG : L.desat || 0;
+  return col.lerp(new THREE.Color(lum, lum, lum), dzG).multiplyScalar((L.scale ?? 1) * gain);
 }

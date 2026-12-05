@@ -75,8 +75,11 @@ const MAIN = /* glsl */`
   {      // the sky is brighter round the sun than opposite it, and the sunlit ground bounces from that side: an upright
          // face turned toward the sun's side takes a little more of the ambient light than one turned away (the two
          // faces of a column in the shade differ, as in the photos; without it white trim in shade is one flat tone)
+    // (2026-12-05: x how bright the sun is -- 0.14 by day (sun 5.3), 0.05 under the overcast deck, whose brightening
+    // toward the hidden sun is faint: p23 / p24 now have a fixed az / el, so the term is deterministic there)
     vec3 covSun = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;
-    covK *= 1.0 + 0.14 * ( 1.0 - abs( covWn.y ) ) * dot( normalize( covWn.xz + 1e-5 ), normalize( covSun.xz + 1e-5 ) );
+    float covSunL = dot( directionalLights[ 0 ].color, vec3( 0.2126, 0.7152, 0.0722 ) );
+    covK *= 1.0 + 0.14 * clamp( covSunL / 4.0, 0.35, 1.0 ) * ( 1.0 - abs( covWn.y ) ) * dot( normalize( covWn.xz + 1e-5 ), normalize( covSun.xz + 1e-5 ) );
   }
   #endif
   irradiance *= covK;
@@ -99,6 +102,8 @@ const MAIN = /* glsl */`
       // as light as the chair backs, p21: the loggia's floor a mid grey; with the zenith's light they went black).
       if ( covUp > 0.01 ) {
         vec3 covS = 0.5 * ( getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.70, 0.25, 0.66, 0.0 ) ).xyz ) ) + getIBLIrradiance( normalize( ( viewMatrix * vec4( - 0.66, 0.25, - 0.70, 0.0 ) ).xyz ) ) );
+        // (0.8 measured 2026-12-05: p23's covered deck 0.66 -> 0.73 of its open deck (photo 0.96), but p21's loggia
+        // floor 1.23 -> 1.55 x the photo's: kept at 0.6)
         iblIrradiance = mix( iblIrradiance, covS * 0.6, covUp );
       }
     #endif
@@ -143,7 +148,10 @@ export class Cover {
       // bounce (share of the open light that is left with no sky in sight): floors, walls, ceilings near the open, deep
       // r4: walls / floors under a roof keep less bounce (0.27: the eave bands and the walls under the porches read too
       // light against the photos), the ceilings more (the porch ceilings and soffits at half the photos' level)
-      uCovB: { value: on ? new THREE.Vector4(0.20, 0.18, 0.80, 0.60) : new THREE.Vector4(1, 1, 1, 1) },
+      // 2026-12-05: walls 0.18 -> 0.24 (looks lane; covered columns 0.55-0.64 of the photos in hero / p01 / p21).  It
+      // acts where a wall sees little sky (fWall small: deep under a roof); the walls under the porches and eaves of the
+      // photo views see the sky up to 45-60 deg (fWall 0.85-0.95), so it moves their classes < 1 % (out/tmp/light_r5)
+      uCovB: { value: on ? new THREE.Vector4(0.20, 0.24, 0.80, 0.60) : new THREE.Vector4(1, 1, 1, 1) },
     };
     this.state = on ? 0 : 2;       // 0 idle, 1 asked, 2 built / off
   }
@@ -160,7 +168,7 @@ export class Cover {
         .replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <lights_fragment_end>', MAIN + '#include <lights_fragment_end>');
     };
-    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-5'; };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-6'; };
     return m;
   }
 
