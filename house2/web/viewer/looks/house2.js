@@ -642,6 +642,7 @@ float plX = 0.0, plXv = 0.0;   // r4b (PL_CL3D): the octaves' normalised sum (~u
 float plXd = 0.0;              // r4c: the sum of the octaves shown above ~8 px only -- what the ragged cut-out reads (no pixel holes)
 float plS0g = 0.0, plK0g = 0.0; // r4c: the sprigs' normalised dome and how far they show (the crisp cut reads these)
 float plKc = 0.0;              // r4c: how far the sprigs / clusters show (the crisp cut only there: no blotches far off)
+float plVr = 1.0;              // round 5: the albedo variation's share -- halved where the clusters span over ~3 px
 float plBumpH = -1.0;        // the leaf / cluster height the bump reads (< 0: plLeafH); band-limited harder than the colour
 vec3 plSun = vec3( 0.0 );
 vec3 plThrough = vec3( 0.0 );
@@ -736,6 +737,9 @@ const FOL_FRAG = `
     plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
     float plQw = length( fwidth( plQ ) );
     float plK = 1.0 - smoothstep( 0.30, 0.62, plQw );      // shown above ~3.3 px a cluster, gone under ~1.6 px
+    // round 5 (planting judge: 'crumpled yellow-on-black camouflage' up close): the tone variation halved where the
+    // clusters are seen (over ~3 px) -- the crowns' form and the gaps carry the grain there, not a mottle
+    plVr = 1.0 - 0.5 * plK;
     plBumpH = mix( uPlCl3M.x * 1.15, plDome * 1.15, 1.0 - smoothstep( 0.05, 0.11, plQw ) );      // the bump: > ~10 px only
     plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
     float plS1 = ( plV3.r * ( 0.6 + 0.4 * plV3.a ) - uPlSt.x ) / uPlSt.y;
@@ -845,12 +849,17 @@ const FOL_FRAG = `
   #ifdef PL_CL3D
   // r4b: the leaves' tone = exp( contrast x the octaves' sum ), mean 1 (log-normal: dark gaps, lit sprigs -- the photos'
   // p10 / p50 / p90 spread), the form-scale clumps a gentle swell on it
-  float plShade = exp( uPlTex.x * plX - 0.5 * uPlTex.x * uPlTex.x * plXv ) * mix( mix( 0.72, 0.84, plLow ), 1.1, plClump ) * ( 1.0 + uPlCut.w * plHi );
+  float plCt = uPlTex.x * plVr;
+  float plShade = exp( plCt * plX - 0.5 * plCt * plCt * plXv ) * ( 1.0 + ( mix( mix( 0.72, 0.84, plLow ), 1.1, plClump ) - 1.0 ) * plVr ) * ( 1.0 + uPlCut.w * plHi );
   #else
   float plShade = mix( mix( uPlK.z, 0.62, plLow ), 1.0, smoothstep( 0.05, 0.8, plLeafH ) ) * mix( mix( 0.5, 0.72, plLow ), 1.12, plClump );
   #endif
   vec3 plHue = mix( vec3( 1.0 + uPlK.w, 1.0, 1.0 - uPlK.w ), vec3( 1.0 - uPlK.w, 1.0, 1.0 + 0.6 * uPlK.w ), plL.b );
-  diffuseColor.rgb *= plShade * plRelief * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plMac ) * ( 0.88 + 0.24 * plCid );
+  diffuseColor.rgb *= plShade * plRelief * ( 1.0 + ( 0.56 * plL.g - 0.28 ) * plVr ) * plHue * ( 1.0 + ( 0.4 * plMac - 0.2 ) * plVr ) * ( 1.0 + ( 0.24 * plCid - 0.12 ) * plVr );
+  #ifdef PL_CL3D
+  // round 5: the lit sprigs lighter, not yellower (the judge's 'yellow speckle on the lit faces')
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), 0.45 * plHi );
+  #endif
   // (flowering TREES are mostly blossom; the low plants of the same name -- lavender, azalea -- a third of that)
   diffuseColor.rgb = mix( diffuseColor.rgb, uPlBloom.rgb * ( 0.7 + 0.3 * plClump ) * ( 0.85 + 0.3 * plL.g ), step( 1.0 - uPlBloom.a * mix( 1.0, 0.35, plLow ), plL.b ) * smoothstep( 0.3, 0.55, plLeafH ) );
   {      // one crown is not the next: tone and hue per crown (olive / yellow-green / blue-green), a slow drift besides
@@ -861,8 +870,9 @@ const FOL_FRAG = `
     diffuseColor.rgb *= mix( vec3( 1.0 ), plU > 0.0 ? vec3( 1.16, 1.03, 0.78 ) : vec3( 0.80, 0.95, 1.10 ), uPlVar * abs( plU ) );
     // inside the crown the leaves shade each other: what a gap in the outer leaves shows is dark; the crown's
     // underside sees little sky
-    diffuseColor.rgb *= mix( mix( 0.48, 1.0, smoothstep( 0.30, 0.92, plIn ) ), 1.0, plOne );
-    if ( plCR > 0.0 ) diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( -0.75, 0.45, ( vPlP.y - vPlC.y ) / plCR ) );
+    // (round 5: deeper -- the photos' p10 under the crowns reaches 10-20; r4 0.48 / 0.55)
+    diffuseColor.rgb *= mix( mix( 0.36, 1.0, smoothstep( 0.30, 0.92, plIn ) ), 1.0, plOne );
+    if ( plCR > 0.0 ) diffuseColor.rgb *= mix( 0.44, 1.0, smoothstep( -0.75, 0.45, ( vPlP.y - vPlC.y ) / plCR ) );
   }
   #ifdef PL_FAR
   {      // land use seen from far off (p28): open fields and dry grass, darker groves, light roofs among the trees
@@ -910,7 +920,7 @@ const FOL_FRAG = `
   }
   #endif
   #ifdef PL_CL3D
-  diffuseColor.rgb *= mix( 1.0, uPlAir.z * 0.6, plGap );      // (r4c: deeper -- the photos' p10 is 0.2-0.3 x their p50)
+  diffuseColor.rgb *= mix( 1.0, uPlAir.z * 0.45, plGap );      // (r4c: deeper -- the photos' p10 is 0.2-0.3 x their p50; r5 0.6 -> 0.45)
   #else
   diffuseColor.rgb *= mix( 1.0, uPlAir.z, plGap );
   #endif
@@ -1108,13 +1118,13 @@ function foliage(ctx, spec) {
   if (vol) {
     U.uPlCl3 = { value: vol };
     U.uPlCl3M = { value: new THREE.Vector4(vol.userData.mean[0], vol.userData.mean[1], spec.big ?? 2.8, spec.bigK ?? 1) };
-    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [0.45, 0.3])) };
+    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [0.32, 0.3])) };      // (r5: the sprigs' emboss 0.45 -> 0.32)
     U.uPlSt = { value: new THREE.Vector2(...vol.userData.stat) };
     U.uPlLod = { value: spec.lod ?? -1.5 };
     U.uPlTex = { value: new THREE.Vector4(...(spec.tex || [0.6, 0.75, 1.4, 4.2])) };
     U.uPlF0 = { value: new THREE.Vector2(...(spec.f0 || [0.40, 0.80])) };
     U.uPlWt = { value: new THREE.Vector4(...(spec.wt || [1.0, 0.5, 0.25, 0.18])) };
-    U.uPlCut = { value: new THREE.Vector4(...(spec.cutX || [-0.45, 0.55, 1.0, 0.8])) };
+    U.uPlCut = { value: new THREE.Vector4(...(spec.cutX || [-0.45, 0.55, 1.0, 0.35])) };      // (r5: lit gain 0.8 -> 0.35)
   }
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {
@@ -1158,7 +1168,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-16' + (spec.far ? 'f' : '') + (vol ? '3' : '') + FOL_DEFS.join('');
+  m.customProgramCacheKey = () => 'h2-foliage-17' + (spec.far ? 'f' : '') + (vol ? '3' : '') + FOL_DEFS.join('');
   return m;
 }
 
@@ -1229,13 +1239,21 @@ const LEAVES = {
   pl_leaf: { color: [0.15, 0.215, 0.050], vary: 1.2, airy: 0.55, grey: 0.10, leaf: 0.6 },
   pl_leaf_light: { color: [0.34, 0.405, 0.175], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.18, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.62 },      // (low: the shrubs of this name are no birches -- a mid green)
   pl_leaf_dark: { color: [0.165, 0.19, 0.082], depth: 0.25, through: [0.7, 1.0, 0.3, 0.55], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.10, gap: 0.4 },
-  pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
+  // (round 5, planting judge: masses too saturated and yellow -- (0.23, 0.26, 0.05) -> (0.17, 0.20, 0.07))
+  pl_leaf_yellow: { color: [0.17, 0.20, 0.070], through: [0.9, 1.0, 0.25, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
+  // round 5 (planting judge: v015000 belts b* 16-18 / sat 0.41-0.46 against 6-9 / 0.31-0.33, p28 L p90 170 against 116):
+  // the lot's belts in their own names -- ~0.75 x the site trees' albedo, the blue channel ~1.6 x (b* ~ -8), the crown-
+  // to-crown hue swing less yellow
+  pl_leaf_belt: { color: [0.110, 0.158, 0.064], vary: 0.75, airy: 0.4, grey: 0.12, leaf: 0.6, gap: 0.4 },
+  pl_leaf_belt_dark: { color: [0.118, 0.138, 0.084], depth: 0.25, through: [0.7, 1.0, 0.35, 0.5], leaf: 0.45, vary: 0.8, airy: 0.2, grey: 0.10, gap: 0.35 },
+  pl_leaf_belt_light: { color: [0.215, 0.27, 0.14], through: [0.85, 1.0, 0.4, 0.8], vary: 0.7, airy: 0.5, grey: 0.15, leaf: 0.65, depth: 0.4, gap: 0.4 },
+  pl_leaf_belt_yellow: { color: [0.135, 0.158, 0.082], through: [0.9, 1.0, 0.3, 0.6], vary: 0.7, airy: 0.45, grey: 0.14, leaf: 0.6, gap: 0.4 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
   pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },
   // r4 (blobs lane): the hedges' bodies under their fringe cards -- a leaf-textured dark green core, not near-black;
   // dense (never see-through), small clusters.  p22's yellow-green screen: the mass 57 64 30, p10 15 / p50 44
   pl_leaf_hedge: { color: [0.085, 0.108, 0.020], up: 0.6, depth: 0.22, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.04, gap: 0.5, cluster: 0.30, big: 2.6 },
-  pl_leaf_hedge_yg: { color: [0.17, 0.20, 0.042], up: 0.55, depth: 0.25, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
+  pl_leaf_hedge_yg: { color: [0.16, 0.19, 0.062], up: 0.55, depth: 0.25, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
   pl_leaf_conifer: { color: [0.05, 0.075, 0.040], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
   // the dogwood by the porch, the flowering trees (hero, p01 in spring): white blossom on nearly bare twigs -- four
   // fifths of the 'leaves' are flowers, the rest young leaves, the crown see-through

@@ -599,11 +599,14 @@ CARDS = os.environ.get('PLANT_CARDS', '1') != '0'
 C_BIRCH, C_PATIO, C_MAPLE, C_SHRUB, C_OAK = ('pl_leaf_card_birch', 'pl_leaf_card_patio', 'pl_leaf_card_maple',
                                              'pl_leaf_card_shrub', 'pl_leaf_card_oak')
 C_HEDGE = 'pl_leaf_card_hedge'          # round 4 (blobs lane): the hedges' fringe cards
-CARD_LAYOUT = {C_BIRCH: (4, 2), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2), C_HEDGE: (2, 2)}      # atlas cells
+C_BELT = 'pl_leaf_card_belt'            # round 5: the belts' fringe (the hedge atlas; a darker tone, a phone-tier LOD)
+CARD_LAYOUT = {C_BIRCH: (4, 2), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2), C_HEDGE: (2, 2),
+               C_BELT: (2, 2)}      # atlas cells
 CARD_MARGIN = 0.006
 # the GLB's plain factors (other glTF viewers: no atlas there, the cards show as tinted quads)
 for _n, _c in ((C_BIRCH, (0.30, 0.36, 0.15)), (C_PATIO, (0.34, 0.40, 0.17)), (C_MAPLE, (0.22, 0.30, 0.08)),
-               (C_SHRUB, (0.15, 0.22, 0.08)), (C_OAK, (0.06, 0.09, 0.035)), (C_HEDGE, (0.09, 0.12, 0.04))):
+               (C_SHRUB, (0.15, 0.22, 0.08)), (C_OAK, (0.06, 0.09, 0.035)), (C_HEDGE, (0.09, 0.12, 0.04)),
+               (C_BELT, (0.07, 0.10, 0.045))):
     MATERIALS[_n] = dict(color=_c, roughness=0.8, double=True)
 # shrub atlas cells (looks/cards.js): 0 round green leaves, 1 bronze-red, 2 lavender, 3 grassy blades, 4 white
 # blossom on twigs (the dogwood), 5 dark glossy green, 6 lime green, 7 a perennial with pink flowers (the beds' blooms); maple: 0 green-bronze palmate sprays, 1 lime,
@@ -882,7 +885,7 @@ HEDGE_ALONG = 2.1           # a hedge mound is this much longer along the hedge'
 
 
 def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None, size=None, top=None, R=None,
-                  shade=(3, 7)):
+                  shade=(3, 7), mat=C_HEDGE):
     """Fringe cards over a hedge mound (centre c, radii; R: its axes as columns) from its top down to `top` of its depth
     below the middle, tilted out of the surface so that about half of each card stands proud of it; one tint class per
     mound (+-1 a card).  Cards that would reach below zmin are left out.  Returns the number placed."""
@@ -899,7 +902,7 @@ def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None
         d = _unit((((V - c0) @ Rm) / rr ** 2) @ Rm.T)
         return _unit(d + np.array([0.0, 0.0, 0.3]))
     n0 = cards.n
-    _shell(cards, C_HEDGE, cells, rs2, c, radii * 0.97, n, size, nfn, R=Rm, tilt=F['tilt'], top=top, out=F['out'],
+    _shell(cards, mat, cells, rs2, c, radii * 0.97, n, size, nfn, R=Rm, tilt=F['tilt'], top=top, out=F['out'],
            zmin=None if zmin is None else zmin + 0.03, shade=shade, tag=tag, tints=int(rs2.randint(8)))
     return cards.n - n0
 
@@ -1785,7 +1788,7 @@ def _belt_crown(geo, xy, h, r, rs, leaf, z, form, cards, bury, fringe):
     lump = rs.uniform(0.16, 0.30)
     jg, nt = BELT_JAG
     lumps = []
-    fine = fringe > 0.02 or r >= 3.0          # away from the lot a small tree's shoulders are 20-face lumps (budget)
+    fine = fringe > 0.02 or r >= 3.8          # away from the lot a small tree's shoulders are 20-face lumps (budget)
 
     def put(c, rad, level=1):
         if lumps and not fine:
@@ -1837,7 +1840,7 @@ def _belt_crown(geo, xy, h, r, rs, leaf, z, form, cards, bury, fringe):
             tag = 'belt%d' % len(bury)
             _hedge_fringe(cards, cells, c, rad, _rs2('beltfr', c[0], c[1], c[2]), zmin=z + 0.3, tag=tag,
                           size=F['size'] * (1.0 + 0.25 * _sstep(rad.max(), 2.0, 3.5)), density=F['density'] * fringe,
-                          top=F['top'])
+                          top=F['top'], mat=C_BELT)
             bury.append((c, rad, tag, None))
     return lumps
 

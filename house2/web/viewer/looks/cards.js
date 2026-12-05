@@ -395,8 +395,9 @@ const LEAVES = {
   pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 2], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.6, 1.4], vary: [0.16, 0.05, 0.3], env: 0.5, envD: 1.0,
     gain: [3.4, 3.4, 3.6], sat: 0.82, thrMax: 0.8, leafSun: 1.2, tip: [0.45, 0.9], occ: [0.15, 0.16, 0.15], glint: [0.5, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
-  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.7, 1.2], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 0.9,
-    gain: [1.0, 1.0, 0.92], sat: 0.95, thrMax: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
+  // (round 5, issue 12: the backlit patio crape myrtles read near-black at p21 / v133400 -- more light through the leaves)
+  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [0.95, 1.0, 0.75, 1.6], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 1.0,
+    gain: [1.0, 1.0, 0.92], sat: 0.95, thrMax: 1.0, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
       cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
   pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.75, 0.8, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.5, envD: 0.85,
@@ -422,12 +423,18 @@ const LEAVES = {
   // (r4c checker: the fringe read pale / flat over the bodies -- the sky in the cards' reflections: env 0.7 -> 0.35, a
   // little darker and more saturated, the cards' tone the body's)
   pl_leaf_card_hedge: { size: [1024, 1024], atlas: [2, 2], seed: 666, rough: 0.8, cut: 0.4, sway: 0.004, through: [0.7, 0.85, 0.3, 0.5], vary: [0.14, 0.05, 0.35], env: 0.35, envD: 0.85,
-    gain: [0.92, 0.92, 0.84], sat: 1.15, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.35, 0.4, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
+    gain: [0.92, 0.92, 0.84], sat: 1.0, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.35, 0.4, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     // (~2100 leaves a cell: the cells' coverage ~0.85, so a distant (mipmapped) card stays a leafy mass -- 900 leaves
     // covered ~40 % of the cell and the cards faded to scattered flakes beyond ~10 m)
     // (r4c checker: 4 cm leaves read coarse on a clipped hedge -- 3 cm, ~1.8 x as many: the same coverage)
     draw: drawCluster(PAL.hedgeMid, { n: 3700, len: 0.030, wid: 0.5, rad: 0.47, core: 0.5, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.75,
       cells: [{ pal: PAL.hedgeYG }, { pal: PAL.hedgeMid }, { pal: PAL.hedgeOlive }, { pal: PAL.hedgeBlue, gloss: 0.25 }] }) },
+  // round 5: the lot's belts' fringe (planting.py _belt_crown) -- the hedge atlas (shared, no new texture), a darker,
+  // less saturated tone (v015000's belts read b* 16-18 / saturation 0.41-0.46 against the photo's 6-9 / 0.31-0.33), and
+  // on the phone tier faded out from 38 to 50 m from the eye (the judge's frame-time ratio: the belts' fringe)
+  pl_leaf_card_belt: { atlasOf: 'pl_leaf_card_hedge', size: [1024, 1024], atlas: [2, 2], seed: 666, rough: 0.8, cut: 0.4, sway: 0.006,
+    through: [0.7, 0.85, 0.4, 0.45], vary: [0.14, 0.05, 0.35], env: 0.3, envD: 0.8, gain: [0.74, 0.78, 0.78], sat: 0.78, tip: [0.2, 1.0],
+    occ: [0.3, 0.22, 0.12], glint: [0.25, 0.4, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3], farPhone: [38, 50] },
   // (round 4 blobs: gain 1 read the live oaks 0.55-0.7 x the photos' values in p22 / p28 -- 'olive, lit on top'; r4c: the
   // fireplace oak still 37 against 73 at p22 and greyer there (sat 0.36): x 1.25, less saturated)
   pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,
@@ -472,6 +479,7 @@ const ATLASES = new Map();
 const BUILDS = new Map();
 function atlasStart(ctx, name, spec) {
   const half = PHONE || ctx.quality === 'low';               // phones: half-size atlases (a quarter of the memory)
+  if (ctx.quality === 'low') LOW = true;
   const W = half ? spec.size[0] / 2 : spec.size[0], H = half ? spec.size[1] / 2 : spec.size[1];
   const cv = makeCanvas(W, H);
   const st = { name, spec, ctx, W, H, cv, c: cv.getContext('2d', { willReadFrequently: true }), k: 0, n: spec.atlas[0] * spec.atlas[1], ms: 0 };
@@ -506,6 +514,7 @@ function atlasStep(st) {
     (window.__cardsAtlas = window.__cardsAtlas || {})[st.name] = { ms: st.ms, block: st.block || 0, canvas: st.cv, w: W, h: H };
 }
 function atlasTexture(ctx, name, spec) {
+  if (spec.atlasOf) return atlasTexture(ctx, spec.atlasOf, LEAVES[spec.atlasOf]);     // (round 5) a shared atlas
   if (ATLASES.has(name)) return ATLASES.get(name);
   const st = BUILDS.get(name) || atlasStart(ctx, name, spec), t0 = performance.now();
   st.block = 0;
@@ -516,7 +525,7 @@ function atlasTexture(ctx, name, spec) {
 // background: one step per task (~10-60 ms each), between the loader's own tasks
 function prebuildAtlases(ctx) {
   if (typeof setTimeout === 'undefined' || typeof document === 'undefined' || Q.get('cardPrebuild') === '0') return;
-  const names = Object.keys(LEAVES);
+  const names = Object.keys(LEAVES).filter((n) => !LEAVES[n].atlasOf);
   const tick = () => {
     const name = names.find((n) => !ATLASES.has(n));
     if (!name) return;
@@ -536,6 +545,7 @@ function prebuildAtlases(ctx) {
 // with the frame (the passes average it); 2 a plain cut-out of the same coverage (no MSAA at all).
 const COVER_PARS = /* glsl */`
 uniform vec2 uPlCov;
+uniform vec3 uPlFar;
 uniform vec2 uPlTex;
 uniform vec4 uPlMode;
 float plCov = 1.0;
@@ -557,7 +567,8 @@ const COVER_FRAG = /* glsl */`
   vec3 plNg = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );
   float plEdge = smoothstep( uPlMode.z, uPlMode.w, abs( dot( plNg, normalize( vViewPosition ) ) ) );
   float plSharp = clamp( ( plA - alphaTest ) / max( fwidth( plA ), 1e-4 ) + 0.5, 0.0, 1.0 );
-  plCov = mix( plSharp, smoothstep( uPlCov.x, uPlCov.y, plA ), clamp( plLod - 0.3, 0.0, 1.0 ) ) * plEdge;
+  plCov = mix( plSharp, smoothstep( uPlCov.x, uPlCov.y, plA ), clamp( plLod - uPlFar.z, 0.0, 1.0 ) ) * plEdge
+    * ( 1.0 - smoothstep( uPlFar.x, uPlFar.y, length( vViewPosition ) ) );
   if ( uPlMode.x > 1.5 ) {
     if ( plCov < 0.5 ) discard;
     plCov = 1.0;
@@ -604,11 +615,18 @@ function msaaOf(ctx) {
   return samples >= 2 && Q.get('a2c') !== '0';
 }
 // the mode follows the target the material is drawn into (picture.js's refinement targets have 0 samples)
+let LOW = false;
+const LOW_TIER = () => PHONE || LOW;
 function coverUniforms(m, map, spec, a2c) {
   const U = {
     uPlTex: { value: new THREE.Vector2(map.image.width, map.image.height) },
     uPlCov: { value: new THREE.Vector2(...(spec.cov || [0.08, 0.62])) },
     uPlMode: { value: new THREE.Vector4(a2c ? 0 : 2, 0, ...(spec.edge || [0.12, 0.3])) },
+    // (round 5) a distance fade (m from the eye: full .. gone) -- the phone tier's LOD of the belts' fringe cards
+    // .z: the mip level where the sharp cut hands over to the mipmapped ramp -- 0.3; on the half-size atlases of the
+    // phone tier one level earlier, at the same footprint on the screen as the full atlas (the judge: the phone's birch
+    // speckle, high-pass sd 31.3 against the desktop's 22.8 at the same 800 px)
+    uPlFar: { value: new THREE.Vector3(...((LOW_TIER(spec) && spec.farPhone) || [1e6, 2e6]), LOW_TIER(spec) ? -0.7 : 0.3) },
   };
   m.onBeforeRender = (renderer) => {
     const rt = renderer.getRenderTarget();
@@ -619,6 +637,7 @@ function coverUniforms(m, map, spec, a2c) {
 }
 
 function foliageMaterial(ctx, name, spec) {
+  if (ctx.quality === 'low') LOW = true;
   const map = atlasTexture(ctx, name, spec);
   const a2c = msaaOf(ctx);
   const m = new THREE.MeshStandardMaterial({ map, roughness: spec.rough, metalness: 0, side: THREE.DoubleSide, alphaTest: spec.cut });
@@ -691,6 +710,8 @@ function foliageMaterial(ctx, name, spec) {
         }`);
     const lightsChunk = lights[0] + '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )' + dir.join('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
     sh.fragmentShader = sh.fragmentShader
+      // (round 5) past the far fade nothing is shaded (the phone's belt fringe beyond ~50 m)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if ( length( vViewPosition ) > uPlFar.y ) discard;')
       .replace('#include <common>', `#include <common>
       uniform vec3 uPlThrough;
       uniform vec3 uPlVar;
@@ -786,7 +807,7 @@ function foliageMaterial(ctx, name, spec) {
       }`)
       .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );');
   };
-  m.customProgramCacheKey = () => 'cards-leaf-2-' + (a2c ? 'a2c' : 'cut');
+  m.customProgramCacheKey = () => 'cards-leaf-3-' + (a2c ? 'a2c' : 'cut');
   return m;
 }
 
@@ -814,7 +835,7 @@ export function clayCutMaterial(ctx, name, clay) {
       // the back faces they read as dark flakes all over the white crowns and hedges (round 4 blobs)
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
   };
-  m.customProgramCacheKey = () => 'cards-clay-3-' + (a2c ? 'a2c' : 'cut');
+  m.customProgramCacheKey = () => 'cards-clay-4-' + (a2c ? 'a2c' : 'cut');
   return m;
 }
 
