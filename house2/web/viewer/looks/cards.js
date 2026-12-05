@@ -800,9 +800,12 @@ export function clayCutMaterial(ctx, name, clay) {
       // the atlas gives the alpha only: the colour stays clay
       .replace('#include <map_fragment>', '#ifdef USE_MAP\n\tdiffuseColor.a *= texture2D( map, vMapUv ).a;\n#endif')
       .replace('#include <alphatest_fragment>', COVER_FRAG)
-      .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );');
+      .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );')
+      // the normals are the crown's (bent outward), for both faces of a card -- as the finished look does: flipped on
+      // the back faces they read as dark flakes all over the white crowns and hedges (round 4 blobs)
+      .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
   };
-  m.customProgramCacheKey = () => 'cards-clay-2-' + (a2c ? 'a2c' : 'cut');
+  m.customProgramCacheKey = () => 'cards-clay-3-' + (a2c ? 'a2c' : 'cut');
   return m;
 }
 
