@@ -202,7 +202,7 @@ def near_trees(geo, rs, cs, L):
         # clumps and gaps: a slow field decides how many grid points carry a tree
         f = (math.sin(x / 23.0 + 1.3) * math.cos(y / 19.0 + 0.7) + 0.6 * math.sin((x + y) / 31.0 + 2.1)
              + 0.4 * math.sin((x - 2 * y) / 17.0))
-        if rs.rand() > min(0.95, max(0.25, 0.70 + 0.27 * f)) - 0.08 * d / 105:
+        if rs.rand() > min(0.97, max(0.29, 0.74 + 0.27 * f)) - 0.08 * d / 105:     # (r5: +0.04, a closer canopy)
             continue
         zg = ground(x, y)
         u = rs.rand()
@@ -217,6 +217,8 @@ def near_trees(geo, rs, cs, L):
             h, r = rs.uniform(7.5, 12.0), rs.uniform(3.2, 4.8)           # the oaks
         else:
             h, r = rs.uniform(12.0, 16.0), rs.uniform(5.0, 6.6)          # a few big ones
+        if d > 16:          # (r5) the outer ring's two-lump crowns cover less than r: grown so the canopy closes as in
+            r *= 1.2        # the orbit frames instead of showing the ground between the trees
         cap = sight_cap(x, y, r) - zg
         if cap < 4.0:
             continue
@@ -251,7 +253,8 @@ def far_conifers(geo, rs):
         for k in range(rs.randint(6, 11)):
             a, d = rs.uniform(0, 6.283), 12.0 * math.sqrt(rs.rand())
             pts.append((cx + d * math.cos(a), cy + d * math.sin(a), 1.0))
-    for k in range(130):                               # singly, thinning out with distance
+    for k in range(60):                                # singly, thinning out with distance (r5: 130 read as a
+                                                       # forest of spikes over the canopy; p28 shows a few)
         a = rs.uniform(0, 6.283)
         d = RR + 6 + (750 - RR) * rs.rand() ** 1.6
         pts.append((CX + d * math.cos(a), CY + d * math.sin(a), 0.0))
@@ -260,7 +263,7 @@ def far_conifers(geo, rs):
             continue
         z = float(terrain(x, y)) - 0.3
         h = rs.uniform(22, 34) if grove else rs.uniform(16, 28)
-        r = h * rs.uniform(0.13, 0.17)
+        r = h * rs.uniform(0.17, 0.22)                 # (r5: broader, redwood-like; 0.13-0.17 read as spikes)
         m = 'pl_far_conifer'
         cone(geo, m, (x, y), r, z + 0.18 * h, z + 0.62 * h, rs, n=6)
         cone(geo, m, (x, y), 0.68 * r, z + 0.5 * h, z + h, rs, n=5)

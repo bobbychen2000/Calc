@@ -84,15 +84,22 @@ NC_EDGE = -10.70                         # the recess floor's east edge there (p
 NC_Y_N = 5.72                            # NC north wall (the upper storey's, after the round-3 roof shift: 5.71-5.76)
 DIAG = ((-10.8, -7.7), (-7.7, -10.7))    # the core's NE-facing 45 deg upper wall; the ground wall below is set back
 DIAG_BACK = 1.5
-PB_ROOM = (-9.0, -17.9, -0.6, -14.3)     # the enclosed part of the patio wing (x0, y0, x1, y1)
-PB_COL_Y = -11.46                        # column line of its covered patio
-# round 3 rear: PB's two-bay colonnade (p20, p21, frames 154700 / 133400): the NE column ~0.45 square (p20 0.46, 154700
-# 0.40, 133400 0.45) at (-0.65, -11.46), the NW one a wider pier (0.62-0.69 in p21 / 154700 / 133400) at x -7.46; both on
-# plinths ~0.28 tall and ~0.06 wider; the beam's underside at 3.06-3.13, its top 3.45-3.50 (154700 / 133400)
-PB_COLS = ((-0.65, PB_COL_Y, 0.46), (-7.46, PB_COL_Y, 0.62))
+# round 3 rear (checker r3): the enclosed part's north wall stands at y -13.52 -- the window / door trim corners
+# triangulated on the SfM frames 137200 + 154700 (+ 133400 for the door), residuals 0-2 px, at y -13.44 .. -13.59
+PB_ROOM = (-9.0, -17.9, -0.6, -13.52)    # the enclosed part of the patio wing (x0, y0, x1, y1)
+PB_COL_Y = -11.33                        # column line of its covered patio
+# PB's two-bay colonnade, round 3 (checker r3): column silhouettes fitted in four frames -- the NE column 0.37 square at
+# (-0.42, -11.36) (137200 / 154700 / 133400 / 136000, residuals 1-4 px), the NW pier ~0.65 at (-7.10, -11.26) (154700 +
+# p21 widths, 137200 / 133400 single edges, 2-5 px).  Both on a plain base block ~0.30 tall and ~0.10 wider (base top
+# z 0.73-0.75 in 137200 / 154700; p20 / p21: ~0.33), a plain cap block under the beam; beam 3.08-3.46 (154700 / 133400)
+PB_COLS = ((-0.42, -11.36, 0.37), (-7.10, -11.26, 0.65))
 PB_BEAM = (3.08, 3.46)
-PB_STEP_X = (-3.20, -0.30)               # the NE corner's steps: along the north edge from x -3.2, round the corner,
+# the PB colonnade / court floor is at the main floor, not the BG patio's: the NE column's base sits on z 0.42-0.44
+# (137200 / 154700), the north door's threshold 0.48 / 0.58 (154700 + 133400), the court doors' 0.43 (137200)
+PB_FLOOR = 0.44
+PB_STEP_X = (-3.20, -0.15)               # the NE corner's steps: along the north edge from x -3.2, round the corner,
 PB_STEP_Y = (-13.60, -11.10)             # and down the east edge to y -13.6 (p20: two risers, stone faces, bluestone)
+COURT_STEPS = ((-8.285, -9.615), 2.40)   # the court's two risers down its NE edge, centred on its doors (137200: 2.3-2.6 m)
 # front colonnade (p01: the 4 west-run columns as pairs of the camera fit, rms 7 px): the column line stands ~1.15 m
 # inside the eave (deep overhang with exposed rafter tails), the box beam's underside at 3.12
 # round 3: p01 is keystone-corrected (a LEVEL camera with a shifted principal point fits its 14 roof pairs at 5.9 px, the
@@ -422,9 +429,10 @@ def _bx(geo, mat, o, r, n, x0, x1, z0, z1, y0, y1, faces='xXyYzZ'):
     _lbox(geo, mat, o, r, n, (x0, y0, z0), (x1, y1, z1), faces)
 
 
-def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, glass='glass'):
+def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, glass='glass', zm_frac=0.58, rows=2):
     """This house's window in a hole w x h (o = its lower-left corner on the wall face, r right, n out): cream casing,
-    `units` dark-bronze units side by side, each a 2 x 2 divided upper part over one large lower lite."""
+    `units` dark-bronze units side by side, each a 2 x 2 divided upper part over one large lower lite (zm_frac = the
+    divider's height; rows = 1: one row of top lights, a transom band)."""
     c = casing
     _bx(geo, TRIM, o, r, n, -c, 0, -0.02, h + c, -0.02, 0.035)
     _bx(geo, TRIM, o, r, n, w, w + c, -0.02, h + c, -0.02, 0.035)
@@ -439,11 +447,12 @@ def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, gl
         for (xa, xb, za, zb) in ((x0, x0 + f, 0, h), (x1 - f, x1, 0, h), (x0 + f, x1 - f, 0, f), (x0 + f, x1 - f, h - f, h)):
             _bx(geo, FRAME, o, r, n, xa, xb, za, zb, -0.06, -0.015, 'xXyYzZ'.replace('y', ''))
         if divided:
-            zm = h * 0.58
+            zm = h * zm_frac
             _bx(geo, FRAME, o, r, n, x0 + f, x1 - f, zm - 0.022, zm + 0.022, -0.06, -0.03, 'YzZ')
             _bx(geo, FRAME, o, r, n, (x0 + x1) / 2 - 0.012, (x0 + x1) / 2 + 0.012, zm + 0.022, h - f, -0.06, -0.04, 'xXY')
-            zq = (zm + h - f) / 2
-            _bx(geo, FRAME, o, r, n, x0 + f, x1 - f, zq - 0.012, zq + 0.012, -0.06, -0.04, 'YzZ')
+            if rows > 1:
+                zq = (zm + h - f) / 2
+                _bx(geo, FRAME, o, r, n, x0 + f, x1 - f, zq - 0.012, zq + 0.012, -0.06, -0.04, 'YzZ')
 
 
 def door(geo, o, r, n, w, h, leaves=1, kind='glass', casing=0.11, mat=None, lights=0):
@@ -619,8 +628,7 @@ def footprints(planes):
     # round 3 rear: after the two-storey roof shift (+0.17 m north) the south wing's upper wall west of the bump-out lies
     # at y -21.30, so W4's wall (y -21.5, x -13.21 .. -9.34) is filled out to that line again
     G = G.union(box(-13.21, -21.52, -12.0, -21.25))
-    ne = PB_COLS[0]
-    patio_pb = box(PB_ROOM[0], PB_ROOM[3], ne[0] + ne[2] / 2 + 0.12, PB_COL_Y + PB_COLS[1][2] / 2 + 0.06)
+    patio_pb = box(PB_ROOM[0], PB_ROOM[3], PB_STEP_X[1], PB_STEP_Y[1])          # the floor's NE corner at the steps
     patio_pb = patio_pb.union(diag).difference(G)
     patio_bg = unary_union([box(BG_X_GROUND, BG_Y[0] - 0.35, BG_X_EDGE, BG_Y[1] + 0.35),
                             box(BG_X_GROUND, BG_Y[1], NC_EDGE, NC_Y_S + 0.01),
@@ -752,21 +760,54 @@ def _rear_column(geo, x, y, z0, z1, s, plinth=0.28):
     geo.box(TRIM, (x - h - 0.07, y - h - 0.07, z1 - 0.09), (x + h + 0.07, y + h + 0.07, z1), 'xXyYz')
 
 
-def bg_gable_infill(geo, xp, y0, y1, zh, p2, apex_z):
-    """The balcony gable's face (p21 / frame 137200, round 3 rear): a shingle panel set 0.10 m back behind cream trim --
-    the frieze beam at the post heads, a horizontal collar about halfway up and a king post from the collar to the apex
-    (no louvre)."""
+BG_FRIEZE = (0.12, 0.34)                 # the gable's frieze beam: top over the gable's eave, depth (p21, checker r3:
+#                                          the white band at v 662-686 = z 6.29-6.63; it was 0.30 lower)
+BG_COLLAR_Z = 7.03                       # the collar's underside (p21: on the photo's band within ~2 px)
+
+
+def _pb_column(geo, x, y, z0, z1, s, base=0.30, cap=0.10):
+    """PB colonnade column (round 3 rear, checker r3): a plain square base block ~0.30 tall and 0.10 wider than the
+    shaft (137200 / 154700: base top at z 0.73-0.75 over the floor's 0.44; p20 / p21), a square shaft and a plain cap
+    block under the beam (no stepped capital, no tall plinth)."""
+    h = s / 2
+    geo.box(TRIM, (x - h - 0.05, y - h - 0.05, z0 - 0.02), (x + h + 0.05, y + h + 0.05, z0 + base), 'xXyYZ')
+    geo.box(TRIM, (x - h, y - h, z0 + base), (x + h, y + h, z1 - cap), 'xXyY')
+    geo.box(TRIM, (x - h - 0.04, y - h - 0.04, z1 - cap), (x + h + 0.04, y + h + 0.04, z1), 'xXyYz')
+
+
+def bg_gable_infill(geo, xp, y0, y1, zh, p2):
+    """The balcony gable's face (p21 / frame 137200): a shingle panel set 0.10 m back behind cream trim -- the frieze
+    beam at the post heads (built by rear()), a horizontal collar, and above it a triangle recessed a further 0.10 m
+    inside two raking battens parallel to the bargeboards, a king post from the collar to the apex (no louvre)."""
     ym = (y0 + y1) / 2
-    x = xp - 0.10
-    wall(geo, WALL, (x, y0 - 0.3), (x, y1 + 0.3), zh, p2)
-    half = (y1 - y0) / 2 + 0.5                       # the eave corners lie ~0.5 m outside the posts
-    zc = zh + 0.42 * (apex_z - zh)                   # p21: the collar on the photo's band (overlay within ~3 px)
-    hw = half * (apex_z - zc) / (apex_z - zh) - 0.20
+    zc = BG_COLLAR_Z
+    a, b = np.array([xp - 0.10, y0 - 0.3]), np.array([xp - 0.10, y1 + 0.3])
+    top = np.array(wall_top(p2, a, b, zh))
+    L = float(b[1] - a[1])
+    ss = np.linspace(0.0, L, 121)
+    zz = np.minimum(np.interp(ss, top[:, 0], top[:, 1]), zc)
+    keep = [0] + [i for i in range(1, len(ss) - 1) if abs(zz[i - 1] + zz[i + 1] - 2 * zz[i]) > 1e-4] + [len(ss) - 1]
+    P = lambda s_, z_: np.array([a[0], a[1] + s_, z_])                 # noqa: E731
+    geo.poly(WALL, [P(0, zh), P(L, zh)] + [P(ss[i], zz[i]) for i in reversed(keep)], uv_u=np.array([0, 1.0, 0]),
+             uv_o=P(0, 0.0))                                           # under the collar
+    k = int(np.argmax(top[:, 1]))
+    apex = float(top[k, 1])
+    sl = float(np.interp(zc, top[:k + 1, 1], top[:k + 1, 0]))
+    sr = float(np.interp(zc, top[k:, 1][::-1], top[k:, 0][::-1]))
+    wall(geo, WALL, (xp - 0.20, a[1] + sl - 0.04), (xp - 0.20, a[1] + sr + 0.04), zc - 0.08, p2)   # recessed field
+    half = (sr - sl) / 2
+    hw = half - 0.45                                                   # the collar ends on the inner rakes
+    slope = (apex - zc) / max(half, 1e-3)
     o = np.array([xp + 0.02, 0.0, 0.0])
     sec = [(-0.06, -0.10), (0.06, -0.10), (0.06, 0.10), (-0.06, 0.10)]
-    geo.prism(TRIM, sec, o + (0, ym - hw, zc), o + (0, ym + hw, zc), up=(0, 0, 1.0))                 # collar
+    geo.prism(TRIM, sec, o + (0, ym - hw - 0.08, zc + 0.10), o + (0, ym + hw + 0.08, zc + 0.10), up=(0, 0, 1.0))  # collar
+    zk = zc + 0.20 + hw * slope - 0.08                                 # the inner rakes meet over the king post
+    rk = [(-0.075, -0.05), (0.075, -0.05), (0.075, 0.05), (-0.075, 0.05)]
+    xr = xp - 0.05
+    for sd in (-1, 1):                                                 # raking battens (p21: inside the bargeboards)
+        geo.prism(TRIM, rk, (xr, ym + sd * hw, zc + 0.20), (xr, ym, zk), up=(1.0, 0, 0))
     sec2 = [(-0.075, -0.06), (0.075, -0.06), (0.075, 0.06), (-0.075, 0.06)]
-    geo.prism(TRIM, sec2, o + (0, ym, zc), o + (0, ym, apex_z - 0.22), up=(0, 1.0, 0))                 # king post
+    geo.prism(TRIM, sec2, o + (0, ym, zc + 0.20), o + (0, ym, zk), up=(0, 1.0, 0))                 # king post
 
 
 def rear(geo, fp, planes, eaves):
@@ -777,16 +818,16 @@ def rear(geo, fp, planes, eaves):
     # balcony floor + its cream fascia band, posts below and above, header beams, the gable face
     geo.box('bluestone', (xw - 0.05, y0 - 0.14, zf - 0.06), (xp + 0.14, y1 + 0.14, zf))
     geo.box(TRIM, (xw - 0.05, y0 - 0.20, zf - 0.60), (xp + 0.20, y1 + 0.20, zf - 0.06), 'xXyYz')      # p21: ~0.55 deep
-    zh = eaves['balcony_gable_2st'] - 0.22
+    zh = eaves['balcony_gable_2st'] + BG_FRIEZE[0]                  # the frieze's top (p21: 6.63)
+    zd = zh - BG_FRIEZE[1]                                           # its underside = the upper posts' heads (6.29)
     for y in (y0, y1):
         column_sq(geo, xp, y, PATIO_FLOOR, zf - 0.60, s=0.42)             # p21 / frame 134000: 0.40-0.45
-        column_sq(geo, xp, y, zf, zh - 0.30, s=0.38)
-        beam(geo, (xw, y), (xp, y), zh - 0.30, zh, t=0.22)
+        column_sq(geo, xp, y, zf, zd, s=0.38)
+        beam(geo, (xw, y), (xp, y), zd, zh, t=0.22)
         railing(geo, (xw, y), (xp, y), zf, h=1.0, inset=0.13)          # p21: cap ~0.96 over the floor, 0.17 m pitch
-    beam(geo, (xp, y0), (xp, y1), zh - 0.30, zh, t=0.24, e0=0.45, e1=0.45)   # frieze across the gable
+    beam(geo, (xp, y0), (xp, y1), zd, zh, t=0.24, e0=0.45, e1=0.45)   # frieze across the gable
     railing(geo, (xp, y0), (xp, y1), zf, h=1.0, inset=0.13)
-    apex = max(float(np.max(p['rp'].pts[:, 2])) for p in planes if p['src']['id'] in ('bg_n', 'bg_s'))
-    bg_gable_infill(geo, xp, y0, y1, zh, p2, apex)
+    bg_gable_infill(geo, xp, y0, y1, zh, p2)
     for y, sd in ((y0, -1), (y1, 1)):
         knee_brace(geo, (xp + 0.12, y, zh - 0.92), (1, 0, 0), (0, sd, 0), size=0.78)
     # BG patio: two risers down to the deck along its east edge (frame 137200)
@@ -801,23 +842,31 @@ def rear(geo, fp, planes, eaves):
     # the court: beam and column
     (ax, ay), (bx, by) = DIAG
     cc = (ax + 0.25, ay - 0.25)
-    column_sq(geo, cc[0], cc[1], PATIO_FLOOR, zb, s=0.30, ang=np.pi / 4)
+    column_sq(geo, cc[0], cc[1], PB_FLOOR, zb, s=0.30, ang=np.pi / 4)
     beam(geo, DIAG[0], DIAG[1], zb - 0.10, Z2, t=0.24, e1=-0.45)      # stops short of the PB roof at the far end
     beam(geo, cc, (xp, y0), zb - 0.05, Z2, t=0.20)
     # patio wing PB: a two-bay colonnade along its pool side and down its east side (round 3 rear), floor, steps
     zb0, zb1 = PB_BEAM
     for x, y, sz in PB_COLS:
-        _rear_column(geo, x, y, PATIO_FLOOR, zb0, sz)
+        _pb_column(geo, x, y, PB_FLOOR, zb0, sz)
     ne, nw = PB_COLS
     beam(geo, ne[:2], nw[:2], zb0, zb1, t=0.30, e0=0.30, e1=0.10)
     beam(geo, ne[:2], (ne[0], PB_ROOM[3]), zb0, zb1, t=0.30, e0=0.30, e1=0.0)
-    for key in ('patio_pb', 'patio_bg'):
+    for key, zf_ in (('patio_pb', PB_FLOOR), ('patio_bg', PATIO_FLOOR)):
         for g in _rings(fp[key], 0.3):
-            geo.extrude('bluestone', np.array(g.exterior.coords)[:-1], PATIO_FLOOR - 0.9, PATIO_FLOOR)
+            geo.extrude('stone_veneer', np.array(g.exterior.coords)[:-1], zf_ - 0.9, zf_, mat_top='bluestone',
+                        cap_bottom=False)
     xe, yn = PB_STEP_X[1], PB_STEP_Y[1]                         # the floor's NE corner
     _steps(geo, lambda k0, k1: unary_union([box(PB_STEP_X[0], yn + k0, xe + k1, yn + k1),
                                             box(xe + k0, PB_STEP_Y[0], xe + k1, yn + k1)]),
-           PATIO_FLOOR, foot=(xe + 0.9, yn + 0.9))
+           PB_FLOOR, foot=(xe + 0.9, yn + 0.9))
+    # the court (in front of its doors on the set-back diagonal wall): two risers down its NE edge (137200)
+    (cx_, cy_), cw = COURT_STEPS
+    al, m = np.array([-0.7071, 0.7071]), np.array([0.7071, 0.7071])
+    c0 = np.array([cx_, cy_])
+    _steps(geo, lambda k0, k1: Polygon([c0 - al * cw / 2 + m * k0, c0 + al * cw / 2 + m * k0,
+                                        c0 + al * cw / 2 + m * k1, c0 - al * cw / 2 + m * k1]),
+           PB_FLOOR, foot=tuple(c0 + m * 0.9))
     # the PB east door's stoop (sill 0.25 over the terrain at ~-0.09): a landing and one step
     dy = -17.15
     xd = PB_ROOM[2]
@@ -842,7 +891,7 @@ def rear(geo, fp, planes, eaves):
                 plan.NCP_FLOOR - 0.9, plan.NCP_FLOOR)
     # stone-clad section at the north end of PB's east face (p28 / p18 / frame 137200)
     x1 = PB_ROOM[2]
-    geo.box('stone_veneer', (x1 - 0.2, PB_ROOM[3] - 1.5, PATIO_FLOOR - 0.5), (x1 + 0.06, PB_ROOM[3] + 0.06, zb0 - 0.02), 'XyY')
+    geo.box('stone_veneer', (x1 - 0.2, PB_ROOM[3] - 1.5, -0.4), (x1 + 0.06, PB_ROOM[3] + 0.06, zb0 - 0.02), 'XyY')
 
 
 # =====================================================================================================================
@@ -899,7 +948,7 @@ def front_columns():
     """The wraparound porch's columns on its street sides (p01 through the fitted camera): west run, SW corner, the
     bend left of the entry, the two entry columns, and their mirror images about the entry's axis; then the south and
     east legs (aerial: the porch roof runs on round the south wing to the patio wing's south wall; column line 1 m
-    inside the eave like the front, even bays -- no photograph shows these two legs)."""
+    inside the eave like the front, even bays; p18 sees the east leg's three shafts)."""
     M, t, n, half, eave = entry_frame()
     c = M[0] - M[1]
     mir = lambda q: (q[1] + c, q[0] - c)                              # noqa: E731  (reflection in the entry's axis)
@@ -909,11 +958,14 @@ def front_columns():
     el, er = tuple(M - t * 1.25 + n * 0.6), tuple(M + t * 1.25 + n * 0.6)
     se0 = mir((COL_X_MIRROR, ys))
     south = [(x, se0[1]) for x in np.linspace(se0[0], COL_X_E, 4)[1:]]
-    east = [(COL_X_E, (se0[1] + PB_ROOM[1]) / 2)]
+    # round 3 rear (checker r3): p18 shows the east leg with THREE shafts -- the SE corner, one midway and one at its
+    # north end under the eave corner it shares with PB (p18 u ~563 / ~678 / ~783); even bays from the corner to y -18.4
+    east = [(COL_X_E, float(y)) for y in np.linspace(se0[1], EAST_LEG_END, 3)[1:]]
     return west + [sw, bl, el, er, mir(bl), se0] + south + east
 
 
 COL_X_E = -6.60                          # east leg's column line (eave -5.6)
+EAST_LEG_END = -18.40                    # its northernmost column, 0.5 m short of PB's south wall (p18)
 PORCH_END_N = (-19.2, COL_Y_N)           # the west leg's north end: the beam returns to the west wall (x -19.16) here
 PORCH_END_E = (COL_X_E, PB_ROOM[1])      # the east leg ends on the patio wing's south wall
 FLOOR_OUT = 0.10                         # porch floor edge outside the column line
@@ -1319,10 +1371,14 @@ OPENINGS = [
     ('win', 'u', (-13.60, NC_Y_N), 4.40, 2.40, 1.45, dict(units=3)),                    # NC north, upper
     ('win', 'u', (-9.39, -9.03), 4.90, 2.40, 1.45, dict(units=3)),                      # court, the diagonal wall
     ('win', 'u', (-10.79, -6.55), 4.70, 0.90, 1.35, {}),                                # court, CC east wall
-    ('door', 'g', (-9.61, -10.94), PATIO_FLOOR + 0.05, 1.70, 2.40, dict(kind='glass', leaves=2)),   # French doors
-    ('win', 'g', (-6.40, PB_ROOM[3]), 0.80, 1.80, 2.00, dict(units=2)),                 # PB patio back wall
-    ('win', 'g', (-8.55, PB_ROOM[3]), 0.80, 0.70, 2.00, {}),
-    ('door', 'g', (-1.45, PB_ROOM[3]), PATIO_FLOOR + 0.05, 0.92, 2.40, dict(kind='glass')),
+    ('door', 'g', (-9.61, -10.94), PB_FLOOR + 0.02, 1.70, 2.40, dict(kind='glass', leaves=2)),     # French doors
+    # PB's north wall (round 3 rear, checker r3; trim corners triangulated on 137200 + 154700, the door also on 133400):
+    # a 3-unit window with a band of top lights, outer trim x -3.61 .. -6.31, head trim top 3.12-3.17, sill board's
+    # underside 1.17; the narrow one (154700 on the wall plane) -7.68 .. -8.64 at the same heights; the glazed door's
+    # casing -0.85 .. -1.92, its head trim 3.12-3.14 (the door sits right of the NE column, not behind it)
+    ('win', 'g', (-4.96, PB_ROOM[3]), 1.22, 2.42, 1.79, dict(units=3, zm_frac=0.82, rows=1)),
+    ('win', 'g', (-8.16, PB_ROOM[3]), 1.22, 0.68, 1.79, dict(zm_frac=0.82, rows=1)),
+    ('door', 'g', (-1.385, PB_ROOM[3]), PB_FLOOR + 0.02, 0.87, 2.54, dict(kind='glass', casing=0.10)),
     ('door', 'g', (PB_ROOM[2], -17.15), 0.25, 0.92, 2.25, dict(kind='solid')),          # PB east wall
 ]
 

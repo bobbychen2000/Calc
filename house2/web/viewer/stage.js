@@ -68,12 +68,20 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
 // darkened by it (they are the cover)
 export const CANOPY = /^(pl_leaf|pl_blossom|pl_bark|pl_rose|bark$|foliage|yard_vine|yard_umbrella)/;
 export { CANOPY_LEAF };
-const CAN = { yMin: -5, yRange: 45, tau: 0.15, ground: 0.3, reach: 45 };
+// tau: the sky a crown lets through where a ray crosses it; open: crowns that let more through -- the weeping birches'
+// hanging strands by the entry (p01 / hero: the walk in their shade reads as bright as the open shade by the rear
+// patio, 0.13 / 0.14 of the sunlit flagstone against 0.115; at 0.15 the walk under them came out 0.62-0.72x the photos)
+// minH: plants lower than this over their own ground are not canopy (the bed plants along the front walk had hidden
+// its low sky as if they were crowns: hero's walk V 0.69, now 0.8x)
+const CAN = { yMin: -5, yRange: 45, tau: 0.15, ground: 0.3, reach: 45, minH: 1.2,
+  open: [[/^pl_leaf_card_birch/, 0.5], [/^pl_bark_white/, 0.5]] };
+const canTau = (n) => { for (const [re, t] of CAN.open) if (re.test(n)) return t; return CAN.tau; };
 const CAN_VERT = /* glsl */`varying float vY;
 void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const CAN_FRAG = /* glsl */`varying float vY;
+uniform float uTau;
 void main() { float h = clamp( ( vY - ( ${CAN.yMin.toFixed(1)} ) ) / ${CAN.yRange.toFixed(1)}, 0.0, 1.0 ) * 255.0;
-  gl_FragColor = vec4( floor( h ) / 255.0, fract( h ), 0.0, 1.0 ); }`;
+  gl_FragColor = vec4( floor( h ) / 255.0, fract( h ), uTau, 1.0 ); }`;
 
 // Light, calibrated on the sunny photographs and video frames through their registered cameras (out/tmp/light):
 //   sun      the sun's intensity (three's units: a surface facing it gets sun / pi x albedo)
@@ -378,9 +386,14 @@ export class Stage {
     cam.updateMatrixWorld(true);
     const rt = new THREE.WebGLRenderTarget(S, S, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
       generateMipmaps: false });
-    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: CAN_FRAG, side: THREE.DoubleSide });
+    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: CAN_FRAG, side: THREE.DoubleSide,
+      uniforms: { uTau: { value: CAN.tau } } });
+    // each crown writes its own transmission (B) while the override material draws it
+    const setTau = function () { mat.uniforms.uTau.value = this.userData.canTau; mat.uniformsNeedUpdate = true; };
+    const obr = meshes.map((o) => o.onBeforeRender);
     const keep = { rt: r.getRenderTarget(), over: scene.overrideMaterial, col: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(),
       auto: r.autoClear, vis: meshes.map((o) => o.visible), tm: r.toneMapping, shadow: r.shadowMap.needsUpdate };
+    meshes.forEach((o) => { o.userData.canTau = o.userData.matName ? canTau(o.userData.matName) : CAN.tau; o.onBeforeRender = setTau; });
     const px = [new Uint8Array(S * S * 4), new Uint8Array(S * S * 4), new Uint8Array(S * S * 4)];
     const P = cam.projectionMatrix.elements;
     try {
@@ -405,7 +418,7 @@ export class Stage {
       pass(other, false, px[2]);            // the ground, roofs, walls' tops
     } finally {
       scene.overrideMaterial = keep.over;
-      meshes.forEach((o, i) => { o.visible = keep.vis[i]; });
+      meshes.forEach((o, i) => { o.visible = keep.vis[i]; o.onBeforeRender = obr[i]; });
       r.setRenderTarget(keep.rt);
       r.setClearColor(keep.col, keep.a);
       r.autoClear = keep.auto;
@@ -416,9 +429,10 @@ export class Stage {
     }
     const N = S * S, NaN_ = -1e9;
     const dec = (p, i) => (p[i * 4 + 3] > 127 ? CAN.yMin + (p[i * 4] + p[i * 4 + 1] / 255) / 255 * CAN.yRange : NaN_);
-    const top = new Float32Array(N), bot = new Float32Array(N), gnd = new Float32Array(N);
+    const top = new Float32Array(N), bot = new Float32Array(N), gnd = new Float32Array(N), tau = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       top[i] = dec(px[0], i); bot[i] = dec(px[1], i);
+      tau[i] = Math.min(px[0][i * 4 + 2], px[1][i * 4 + 3] > 127 ? px[1][i * 4 + 2] : 255) / 255;
       const g = dec(px[2], i);
       gnd[i] = g > NaN_ / 2 ? g : 0;
     }
@@ -445,7 +459,7 @@ export class Stage {
       sA.push(sDx.length);
     }
     const H = [0.3, 1.2, 4.0], vis = [new Float32Array(N), new Float32Array(N), new Float32Array(N)];
-    const blocked = new Uint8Array(NB);
+    const blocked = new Float32Array(NB), tMin = Math.min(CAN.tau, ...CAN.open.map((o) => o[1])) + 1e-3;
     let tStart = performance.now();
     for (let y = 0; y < S; y++) {
       for (let x = 0; x < S; x++) {
@@ -454,19 +468,20 @@ export class Stage {
           const zs = gnd[i] + H[h];
           let vu = 0, vs = 0;
           for (let a = 0; a < NA; a++) {
-            blocked.fill(0);
+            blocked.fill(1);
             let nb = 0;
             for (let q = sA[a]; q < sA[a + 1]; q++) {
               const xx = x + sDx[q], yy = y + sDy[q], rr = sR[q];
               if (xx < 0 || yy < 0 || xx >= S || yy >= S) break;
               const j = yy * S + xx, tp = top[j];
-              if (tp < -1e8 || tp <= zs) continue;
+              if (tp < -1e8 || tp <= zs || tp - gnd[j] < CAN.minH) continue;
               const lo = (bot[j] - zs) / rr, hi = (tp - zs) / rr;
-              for (let k = 0; k < NB; k++) if (!blocked[k] && tanC[k] > lo && tanC[k] < hi) { blocked[k] = 1; nb++; }
+              const tj = tau[j];      // a bin takes the densest crown it crosses (not the product: one crown spans cells)
+              for (let k = 0; k < NB; k++) if (tj < blocked[k] && tanC[k] > lo && tanC[k] < hi) { blocked[k] = tj; if (tj <= tMin) nb++; }
               if (nb === NB) break;
             }
             for (let k = 0; k < NB; k++) {
-              const f = blocked[k] ? CAN.tau : 1;
+              const f = blocked[k];
               vu += wUp[k] * f; vs += wSide[k] * f;
             }
           }
@@ -500,7 +515,7 @@ export class Stage {
     // texture row 0 = the bottom of the image = the map's +z (three) edge; column 0 its -x edge
     U.uCanXf.value.set(c.x - half, c.z + half, 1 / (2 * half), 0);
     U.uCanK.value.x = opts.off ? 0 : 1;
-    this.canopyData = { out, S, x0: c.x - half, z0: c.z + half, k: 1 / (2 * half) };
+    this.canopyData = { out, S, x0: c.x - half, z0: c.z + half, k: 1 / (2 * half), top, tau };
     let mean = 0, under = 0;
     for (let i = 0; i < N; i++) { mean += vis[0][i]; if (vis[0][i] < 0.6) under++; }
     this.canopyInfo = { size: S, cell, half, meanUp: mean / N, under: under / N, ms: Math.round(performance.now() - t0) };

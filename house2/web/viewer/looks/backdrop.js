@@ -48,8 +48,10 @@ function skyUniforms() {
     uBdStopC: { value: v.c }, uBdStopE: { value: v.e }, uBdToward: { value: v.toward }, uBdTowardP: { value: v.towardP },
     uBdTFade: { value: v.tFade }, uBdGlowCol: { value: v.glowCol }, uBdGlowW: { value: v.glowW },
     uBdExp: { value: 1 },
-    // haze: start (m), length toward the bay, toward the ridge, power
-    uBdHaze: { value: new THREE.Vector4(140, 1750, 2900, 2.0) },
+    // haze toward the bay (p28: the canopy stays warm olive to ~800 m, the flats beyond ~1.1 km are as blue as the
+    // hills) and toward the ridge (the approach frame's clearer air): start (m), length, power
+    uBdHaze: { value: new THREE.Vector4(620, 560, 1.5, 0) },
+    uBdHaze2: { value: new THREE.Vector4(140, 2900, 2.0, 0) },
   };
 }
 const SKY_U = skyUniforms();
@@ -68,7 +70,7 @@ uniform vec3 uBdStopC[${NSTOP}];
 uniform float uBdStopE[${NSTOP}];
 uniform vec3 uBdToward, uBdTFade, uBdGlowCol;
 uniform float uBdTowardP, uBdGlowW, uBdExp;
-uniform vec4 uBdHaze;
+uniform vec4 uBdHaze, uBdHaze2;
 uniform vec2 uBdC0;
 varying vec3 vBdP;
 vec3 bdSunW() {
@@ -93,8 +95,9 @@ vec3 bdDome( vec3 d ) {
 // the share of the sky's colour in front of a point at distance dist, azimuth weight wne (toward the ridge: a clearer day
 // in the approach frame than in p28's haze over the bay)
 float bdHazeK( float dist, float wne ) {
-  float L = mix( uBdHaze.y, uBdHaze.z, wne );
-  return 1.0 - exp( - pow( max( dist - uBdHaze.x, 0.0 ) / L, uBdHaze.w ) );
+  float k0 = 1.0 - exp( - pow( max( dist - uBdHaze.x, 0.0 ) / uBdHaze.y, uBdHaze.z ) );
+  float k1 = 1.0 - exp( - pow( max( dist - uBdHaze2.x, 0.0 ) / uBdHaze2.y, uBdHaze2.z ) );
+  return mix( k0, k1, wne );
 }
 // the colour of the air in front of far land: bluer and deeper than the pale horizon (p28's hills 144 180 213 under a
 // horizon of 214 230 245): the dome a few degrees up
@@ -175,8 +178,9 @@ vec4 bdLand( vec2 q ) {
   dens = mix( dens, 0.9 * mix( 0.6, 1.1, n1 ), hills );
   float house = mix( mix( 0.26, 0.40, wne ), 0.72, flats ) * mix( 0.6, 1.3, n3 );
   house = mix( house, 0.10, hills );
-  float open = smoothstep( 0.62, 0.70, n1 * 0.6 + n3 * 0.4 ) * ( 1.0 - 0.6 * flats );
-  open = max( open, hills * smoothstep( 0.66, 0.74, n2 * 0.5 + n1 * 0.5 ) * 0.9 );
+  // (toward the ridge the approach frame shows the slopes wooded to the skyline: few clearings there)
+  float open = smoothstep( 0.64, 0.72, n1 * 0.6 + n3 * 0.4 ) * ( 1.0 - 0.6 * flats ) * ( 1.0 - 0.8 * wne );
+  open = max( open, hills * smoothstep( 0.66, 0.74, n2 * 0.5 + n1 * 0.5 ) * 0.9 * ( 1.0 - wne ) );
   // the bay: a strip under the hills toward p28's view, its shore ragged
   // toward the bay the flats end in open marsh (no trees, no houses: the bay stays in sight over them)
   float marsh = smoothstep( 0.70, 0.78, cos( a - uBdT0.z ) ) * bdSS( 1180.0, 1300.0, r );
@@ -349,10 +353,10 @@ vec3 bdHazeCol = vec3( 0.8 );
     vec3 alb = bSp < 0.30 ? vec3( 0.080, 0.082, 0.032 )        // olive (live oaks)
              : bSp < 0.46 ? vec3( 0.040, 0.050, 0.024 )        // dark green
              : bSp < 0.54 ? vec3( 0.13, 0.125, 0.032 )         // yellow-green
-             : bSp < 0.62 ? vec3( 0.050, 0.062, 0.048 )        // blue-green
+             : bSp < 0.62 ? vec3( 0.055, 0.064, 0.040 )        // blue-green (grey-green oaks)
              : bSp < 0.68 ? vec3( 0.026, 0.040, 0.028 )        // conifers
              : vec3( 0.125, 0.100, 0.085 );                    // bare winter crowns (grey-brown twigs)
-    bdAlb = alb * ( 0.70 + 0.60 * fract( bZ * 5.7 + bSp * 3.1 ) ) * ( 0.85 + 0.30 * tone ) * mix( 1.0, 0.85 + 0.3 * bdVN( qh * 1.3 ), lk );
+    bdAlb = alb * vec3( 1.12, 1.0, 0.78 ) * ( 0.70 + 0.60 * fract( bZ * 5.7 + bSp * 3.1 ) ) * ( 0.85 + 0.30 * tone ) * mix( 1.0, 0.85 + 0.3 * bdVN( qh * 1.3 ), lk );
     float foot0 = bT - ( cone > 0.5 ? bT : bHv );
     bdAO = mix( 0.42, 1.0, smoothstep( foot0, bT, hz ) );
   } else if ( hHouse > 0.05 && hz > 0.08 ) {
