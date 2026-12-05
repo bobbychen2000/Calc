@@ -831,11 +831,11 @@ def _pad_cards(cards, mat, cell, c, radii, R, nfn, rs2, n=6, size=(0.75, 1.0), f
 # atlas cells: 0 yellow-green, 1 mid green, 2 dark olive, 3 dark blue-green).
 HEDGE_BODY = {'pl_leaf_light': ('pl_leaf_hedge_yg', (0,)), 'pl_leaf': ('pl_leaf_hedge', (1, 2)),
               'pl_leaf_dark': ('pl_leaf_hedge', (2, 3))}
-HEDGE_FRINGE = dict(size=0.66, density=0.42, top=0.05, tilt=(0.55, 1.05), out=(0.97, 1.05))   # card size (m; x
+HEDGE_FRINGE = dict(size=0.66, density=0.6, top=0.05, tilt=(0.55, 1.05), out=(0.97, 1.05))   # card size (m; x
 #   0.75-1.3 = 0.5-0.86), cards per size^2 of the shell's upper part, tilt out of the surface (rad: half of each card
 #   stands 0.15-0.35 m proud -- r4 first try 0.35-0.85 lay flat on the bodies and drew no outline)
-HEDGE_STEP = 1.9            # mound spacing x r along the hedge (was 1.55 for round mounds: the long ones still overlap)
-HEDGE_ALONG = 1.45          # a hedge mound is this much longer along the hedge's line than across it (r4: the round
+HEDGE_STEP = 2.3            # mound spacing x r along the hedge (was 1.55 for round mounds: the long ones still overlap)
+HEDGE_ALONG = 2.1           # a hedge mound is this much longer along the hedge's line than across it (r4: the round
 #   mounds read as a row of eggs in the close views; long overlapping ones run into one wall with a bumpy top)
 
 

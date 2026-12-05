@@ -20,7 +20,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 from model.kit import Geo, Part
-from model.massing_kit import RoofPlane, roof_planes, wall, wall_top
+from model.massing_kit import RoofPlane, roof_planes, roof_underside, wall, wall_top
 from model import plan
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -327,8 +327,10 @@ def entry_gable(geo, planes):
     x1 = half - (zbt - us(half)) / tn
     za = us(0.0) + 0.01
     tri = [E(c - t * x1, zbt), E(c + t * x1, zbt), E(c, za)]
-    geo.poly(WALL, tri[::-1])
-    geo.poly(WALL, tri)
+    # round 5 (looks lane): the pediment's shingles are the porch walls' taupe (hero / p01: brown-taupe between the
+    # beam and the rakes, the grey of the upper storey above) -- named, not tinted by a position box in the look
+    geo.poly(WALL_PORCH, tri[::-1])
+    geo.poly(WALL_PORCH, tri)
     corbel(geo, E(c, za - 0.01), -n3, t3, L=za - 0.01 - zbt, D=0.20, w=0.18)
     for sgn in (-1, 1):
         q = M + t * sgn * 1.25 + n * (0.6 - 0.19)                     # hero: 0.16 wide, down past the capital by 0.17
@@ -673,6 +675,66 @@ def garage_wainscot(geo, fp):
         geo.extrude(mat, ring, zg if za is None else za, zb, cap_bottom=za is not None)
 
 
+FG_VENT_DROP = 0.18          # the front gable vent's base above the gable's eave line (gable_trim)
+
+
+def _fg_split():
+    """The front gable FG's wall face in plan (a point on it, its direction) and the height of its frieze band (hero:
+    a cream band under the louvred vent runs across the gable wall; above it the field is the dark taupe-brown of the
+    porch walls, below it the grey shingle of the upper storey)."""
+    P = {p['id']: np.array(p['poly']) for p in ROOF['planes']}
+    l, r = P['fg_nw'][0], P['fg_se'][3]
+    rr = (r - l) * [1, 1, 0]
+    rr = rr / np.linalg.norm(rr)
+    n = np.array([rr[1], -rr[0], 0.0])
+    mid = np.array([(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, 0.0]) - n * OVERHANG[2]
+    return mid[:2], rr[:2], (l[2] + r[2]) / 2 + FG_VENT_DROP - 0.05
+
+
+def _split_profile(top, zs):
+    """A wall's top profile [(s, z)] cut at zs: the profile clipped to z <= zs, and the polygons [(s, z)] above zs."""
+    lo, hi, run = [], [], None
+    for i, (s, z) in enumerate(top):
+        if i:
+            s0, z0_ = top[i - 1]
+            if (z0_ - zs) * (z - zs) < 0:
+                sc = s0 + (s - s0) * (zs - z0_) / (z - z0_)
+                lo.append((sc, zs))
+                if run is None:
+                    run = [(sc, zs)]
+                else:
+                    run.append((sc, zs))
+                    hi.append(run)
+                    run = None
+        lo.append((s, min(z, zs)))
+        if z > zs:
+            if run is None:
+                run = [(s, zs)]
+            run.append((s, z))
+    if run is not None:
+        run.append((run[-1][0], zs))
+        hi.append(run)
+    return lo, [h for h in hi if len(h) >= 3]
+
+
+def _wall_top_split(geo, mat, mat_hi, a, b, z0, planes, zs, holes, reveal_mat, reveal):
+    """wall() with its part above zs in mat_hi (every opening lies below zs)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    lo, hi = _split_profile(wall_top(planes, a, b, z0), zs)
+    r, n, L = _frame(a, b)
+    P = lambda s, z: np.array([a[0], a[1], 0.0]) + r * s + np.array([0, 0, z])   # noqa: E731
+    ring = [P(0, z0), P(L, z0)] + [P(s, z) for s, z in reversed(lo)]
+    hs = []
+    for (s0, zb, s1, zt) in holes:
+        hs.append([P(s0, zb), P(s1, zb), P(s1, zt), P(s0, zt)])
+        inn = -n * reveal
+        for p, q in ((P(s0, zb), P(s1, zb)), (P(s1, zb), P(s1, zt)), (P(s1, zt), P(s0, zt)), (P(s0, zt), P(s0, zb))):
+            geo.poly(reveal_mat, [p, p + inn, q + inn, q])
+    geo.poly(mat, ring, holes=hs, uv_u=r, uv_o=P(0, 0.0))
+    for h in hi:
+        geo.poly(mat_hi, [P(s, z) for s, z in reversed(h)], uv_u=r, uv_o=P(0, 0.0))
+
+
 def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None, porch=None):
     """porch: plan of the front porch floor -- a ground-storey wall facing it (the probe 0.3 m out of the wall's middle
     half inside it) is WALL_PORCH, the walls under the front porch roof (the looks tint only those)."""
@@ -702,7 +764,12 @@ def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None, porch=None):
             probe = [Point(*(a + (b - a) * f + n[:2] * 0.3)) for f in (0.3, 0.5, 0.7)]
             if sum(porch.contains(q) for q in probe) >= 2:
                 mat = WALL_PORCH
-        wall(geo, mat, a, b, z0, planes, holes=holes, reveal_mat=TRIM, reveal=0.07)
+        fg = _fg_split() if storey == 'u' else None
+        if fg is not None and abs(r[:2] @ fg[1]) > 0.995 and abs(((a + b) / 2 - fg[0]) @ n[:2]) < 0.25 and L > 1.0:
+            # round 5: the front gable's field above its frieze band is the taupe of the porch walls (hero), named
+            _wall_top_split(geo, mat, WALL_PORCH, a, b, z0, planes, fg[2], holes, TRIM, 0.07)
+        else:
+            wall(geo, mat, a, b, z0, planes, holes=holes, reveal_mat=TRIM, reveal=0.07)
         for op, s0, zs in items:
             kind, st, pt, _, w, h = op[:6]
             kw = op[6] if len(op) > 6 else {}
@@ -800,10 +867,17 @@ def bg_gable_infill(geo, xp, y0, y1, zh, p2):
     ym = (y0 + y1) / 2
     zc = BG_COLLAR_Z
     a, b = np.array([xp - 0.10, y0 - 0.3]), np.array([xp - 0.10, y1 + 0.3])
-    top = np.array(wall_top(p2, a, b, zh))
+    # round 5 (roof_details' check): the panel's top is the GABLE's underside only (bg_n / bg_s); its ends past the
+    # gable's valleys had taken the core roof behind (z 7.8) and stood 0.9-1.2 m through the bg roof and an a4 module
     L = float(b[1] - a[1])
     ss = np.linspace(0.0, L, 121)
-    zz = np.interp(ss, top[:, 0], top[:, 1])
+    zz = []
+    for s_ in ss:
+        q = a + (b - a) * min(max(s_, 0.02), L - 0.02) / L
+        z_ = roof_underside(p2, q[0], q[1], zh)
+        zz.append(zh if z_ is None else z_)
+    zz = np.array(zz)
+    top = np.c_[ss, zz]
     keep = [0] + [i for i in range(1, len(ss) - 1) if abs(zz[i - 1] + zz[i + 1] - 2 * zz[i]) > 1e-4] + [len(ss) - 1]
     P = lambda s_, z_: np.array([a[0], a[1] + s_, z_])                 # noqa: E731
     geo.poly(WALL, [P(0, zh), P(L, zh)] + [P(ss[i], zz[i]) for i in reversed(keep)], uv_u=np.array([0, 1.0, 0]),
@@ -855,7 +929,7 @@ def rear(geo, fp, planes, eaves):
         railing(geo, (xw, y), (xp, y), zf, h=1.0, inset=0.13)          # p21: cap ~0.96 over the floor, 0.17 m pitch
     beam(geo, (xp, y0), (xp, y1), zd, zh, t=0.24, e0=0.45, e1=0.45)   # frieze across the gable
     railing(geo, (xp, y0), (xp, y1), zf, h=1.0, inset=0.13)
-    bg_gable_infill(geo, xp, y0, y1, zh, p2)
+    bg_gable_infill(geo, xp, y0, y1, zh, [p['rp'] for p in planes if p['src']['id'] in ('bg_n', 'bg_s')])
     for y, sd in ((y0, -1), (y1, 1)):
         knee_brace(geo, (xp + 0.12, y, zh - 0.92), (1, 0, 0), (0, sd, 0), size=0.78)
     # BG patio: two risers down to the deck along its east edge (frame 137200)
@@ -1336,6 +1410,10 @@ def gable_trim(geo, planes):
             knee_brace(geo, mid + up * (a[2] - brace - 0.42), n, rr, size=brace)
             return
         corbel(geo, mid + up * us(0.0), n, rr, L=us(0.0) - (ze + drop), D=0.17, w=0.14)
+        # round 5 (hero): the cream band under the vent runs on across the gable wall to the tall corbels
+        ub = half - 0.28 - 0.09
+        o = mid + up * (ze + drop) + n * 0.03
+        geo.prism(TRIM, [(-0.05, -0.02), (0.05, -0.02), (0.05, 0.03), (-0.05, 0.03)], o - rr * ub, o + rr * ub, up=n)
         for sgn in (-1, 1):
             u = half - 0.28
             corbel(geo, mid + rr * sgn * u + up * (us(u) + 0.01), n, rr, L=0.94, D=0.22, w=0.19)
