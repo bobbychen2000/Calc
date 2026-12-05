@@ -358,7 +358,8 @@ export class Stage {
   // The canopy map: the plan of the lot from straight above in cells of ~0.4 m -- the crowns' top and bottom heights
   // and the highest other surface (ground, roof) -- then, on the CPU, for every cell and three heights over that
   // surface (0.3, 1.2, 4 m) the share of the sky the crowns leave: 12 azimuths marched out to 45 m, an elevation band
-  // hidden where a crown stands between its bottom and top; a crown lets tau of the light through (gaps).  Weighted as
+  // hidden where a crown stands between its bottom and top; a crown lets its tau of the light through (gaps: CAN.tau,
+  // the open birches CAN.open; plants under CAN.minH over their own ground are no crowns).  Weighted as
   // an up-facing face (sin^2 bands) at 0.3 m, as an upright one (cos^2) at 1.2 and 4 m.  Drawn once after the load
   // (~1-3 s); the sun does not enter.  The materials read it through the picture hook (the ShaderChunk patch above).
   async buildCanopy(opts = {}) {

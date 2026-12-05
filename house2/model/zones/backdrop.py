@@ -39,12 +39,13 @@ CX, CY = (X0 + X1) / 2, (Y0 + Y1) / 2          # the lot's centre: the far field
 
 # ---- the far terrain (the viewer evaluates the same law: looks/backdrop.js bdTerrain) -----------------------------------
 # a = azimuth about the lot's centre (0 = +X, 90 deg = +Y).  wNE: toward the approach frame's ridge (az 52 deg), wSW:
-# toward p28's bay (az 221 deg).  Toward the ridge the land climbs from 170 m out (the approach frame: the wooded
-# hillside with houses ~1.9 deg up at ~400 m, ~4.7 deg at ~1 km, the ridge 5.5-8.6 deg); elsewhere it is level to
+# toward p28's bay (az 221 deg).  Toward the ridge the land climbs from 135 m out (r5; it climbed from 170 m: the
+# approach frame's wooded hillside with houses ~1.9 deg up at ~400 m, ~4.7 deg at ~1 km, the ridge 5.5-8.6 deg; the
+# climb starts outside RS, so the sheet's inner ring stays on the flat far ground); elsewhere it is level to
 # 650 m, the distant flats rise to B by 1180 m and on by B2 to the hills' foot rh (toward the bay: marsh, then the
 # bay, a strip tilted up to the hills' foot so that its far side shows over its width as in p28, rows 278-295 through
 # p28's camera); from rh the hills rise to the rim's skyline H (toward the bay 74-116 m: p28 rows 216-278).
-TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(170.0, 0.11), flat=(650.0, 1180.0), B=(41.0, 0.0, -41.0),
+TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(135.0, 0.13), flat=(650.0, 1180.0), B=(41.0, 0.0, -41.0),
             B2=(22.0, 11.0, 18.0), rim=1840.0, rh=(1520.0, 200.0), H=(95.0, 205.0, 0.22))
 RS, RR, HMAX = 126.0, 150.0, 15.0              # sheet: from RS (on the ground) to full height at RR; crown layer depth
 
@@ -139,6 +140,36 @@ CONIFER_CLUMPS = [(-105.0, -95.0), (95.0, 80.0), (-30.0, 120.0), (-160.0, -120.0
                   (180.0, 60.0), (-210.0, 40.0)]
 
 
+# p28's camera (world metres) and the near half of the big field W of the lot that it sees over the trees (rows 215-260
+# of the 2000-px comparison): the ring's crowns and the far field's first ~70 m toward it stay under those sight lines
+# (r5: the field's near half had been hidden behind 12-16 m crowns at 150-200 m that p28 shows as lawns and bare trees)
+P28_EYE = (50.6, 33.6, 38.1)
+FIELD_VIEW_CLEAR = [(-165.0, -80.0, 38.0, 30.0, 27.0)]       # (x, y, half length, half width, angle deg)
+_FIELD_PTS = None
+
+
+def _field_pts():
+    global _FIELD_PTS
+    if _FIELD_PTS is None:
+        from shapely.geometry import Point, Polygon
+        poly = Polygon(FIELDS[0])
+        x0, y0, x1, y1 = poly.bounds
+        pts = [(x, y) for x in np.arange(x0, x1, 10.0) for y in np.arange(y0, y1, 10.0) if poly.contains(Point(x, y))]
+        _FIELD_PTS = np.array([(x, y, float(terrain(x, y))) for x, y in pts])
+    return _FIELD_PTS
+
+
+def view_cap(x, y, r):
+    """Highest crown top at (x, y) that stays under p28's sight lines to the field's near half."""
+    S = _field_pts()
+    e = np.asarray(P28_EYE)
+    d = S[:, :2] - e[:2]
+    t = np.clip(((np.array([x, y]) - e[:2]) * d).sum(1) / (d ** 2).sum(1), 0.0, 1.0)
+    lat = np.linalg.norm(e[:2] + t[:, None] * d - np.array([x, y]), axis=1)
+    m = (lat < r + 0.5) & (t > 0.3) & (t < 0.98)
+    return float((e[2] + t * (S[:, 2] - e[2]))[m].min()) - 0.3 if m.any() else 1e9
+
+
 def _keepouts():
     from shapely.geometry import Point, Polygon, box, LineString
     from shapely import affinity
@@ -202,7 +233,8 @@ def near_trees(geo, rs, cs, L):
         # clumps and gaps: a slow field decides how many grid points carry a tree
         f = (math.sin(x / 23.0 + 1.3) * math.cos(y / 19.0 + 0.7) + 0.6 * math.sin((x + y) / 31.0 + 2.1)
              + 0.4 * math.sin((x - 2 * y) / 17.0))
-        if rs.rand() > min(0.97, max(0.29, 0.74 + 0.27 * f)) - 0.08 * d / 105:     # (r5: +0.04, a closer canopy)
+        # (r5: +0.04, and no wide gaps within 30 m of the lot: the orbit frames show the canopy closed round it)
+        if rs.rand() > min(0.97, max(0.29 if d > 30 else 0.62, 0.74 + 0.27 * f)) - 0.08 * d / 105:
             continue
         zg = ground(x, y)
         u = rs.rand()
@@ -217,9 +249,10 @@ def near_trees(geo, rs, cs, L):
             h, r = rs.uniform(7.5, 12.0), rs.uniform(3.2, 4.8)           # the oaks
         else:
             h, r = rs.uniform(12.0, 16.0), rs.uniform(5.0, 6.6)          # a few big ones
-        if d > 16:          # (r5) the outer ring's two-lump crowns cover less than r: grown so the canopy closes as in
-            r *= 1.2        # the orbit frames instead of showing the ground between the trees
-        cap = sight_cap(x, y, r) - zg
+        # (r5) grown so the canopy closes as in the orbit frames instead of showing the ground between the trees (the
+        # outer ring's two-lump crowns cover less than r)
+        r *= 1.25 if d > 16 else 1.12
+        cap = min(sight_cap(x, y, r), view_cap(x, y, r)) - zg
         if cap < 4.0:
             continue
         if cap < h:
@@ -316,6 +349,7 @@ def far_sheet():
         clear.append([nb['c'][0], nb['c'][1], nb['size'][0] / 2 + 3.0, nb['size'][1] / 2 + 3.0, nb['ang']])
     for x, y, L, W, ang, _e, _r in MID_HOUSES:
         clear.append([x, y, L / 2 + 4.0, W / 2 + 4.0, ang])
+    clear += [list(c) for c in FIELD_VIEW_CLEAR]
     rnd = lambda v: [round(float(t), 2) for t in v]
     bd = dict(c=rnd((CX, CY)), rs=RS, rr=RR, hmax=HMAX,
               terr=dict(z0=TERR['z0'], aNE=TERR['aNE'], aSW=TERR['aSW'], foot=rnd(TERR['foot']), flat=rnd(TERR['flat']),

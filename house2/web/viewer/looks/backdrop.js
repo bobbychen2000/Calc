@@ -94,16 +94,20 @@ vec3 bdDome( vec3 d ) {
 }
 // the share of the sky's colour in front of a point at distance dist, azimuth weight wne (toward the ridge: a clearer day
 // in the approach frame than in p28's haze over the bay)
-float bdHazeK( float dist, float wne ) {
+float bdHazeK( float dist, float wne ) {      // wne here: the weight of the BAY's law (bdWsw)
   float k0 = 1.0 - exp( - pow( max( dist - uBdHaze.x, 0.0 ) / uBdHaze.y, uBdHaze.z ) );
   float k1 = 1.0 - exp( - pow( max( dist - uBdHaze2.x, 0.0 ) / uBdHaze2.y, uBdHaze2.z ) );
-  return mix( k0, k1, wne );
+  return mix( k1, k0, wne );
 }
 // the colour of the air in front of far land: bluer and deeper than the pale horizon (p28's hills 144 180 213 under a
 // horizon of 214 230 245): the dome a few degrees up
 vec3 bdAir( vec3 d ) {
   vec3 e = normalize( vec3( d.x, max( d.y, 0.0 ) + 0.12, d.z ) );
   return bdDome( e ) * 0.94;
+}
+float bdWsw( vec2 q ) {      // toward p28's bay (az 221 deg) and ~60 deg either side: the hazier air of p28
+  vec2 d = q - uBdC0;
+  return smoothstep( -0.2, 0.6, cos( atan( d.y, d.x ) - 3.86 ) );
 }
 float bdWne( vec2 q ) {
   vec2 d = q - uBdC0;
@@ -415,7 +419,7 @@ vec3 bdHazeCol = vec3( 0.8 );
   }
   // ---- aerial perspective
   float dist = length( bdHit - cameraPosition );
-  bdHaze = bdHazeK( dist, wne );
+  bdHaze = bdHazeK( dist, bdWsw( qh ) );
   bdHazeCol = bdAir( normalize( bdHit - cameraPosition ) );
   {      // the rim's hills (toward the bay: ~15 km off in truth) deep in the haze; toward the ridge they stay green
     float hill = bdSS( uBdT2.w + uBdT3.x * max( 0.0, cos( atan( qh.y - uBdC0.y, qh.x - uBdC0.x ) - uBdT0.z ) ), uBdT0.w, rh );
@@ -561,7 +565,7 @@ function hazed(ctx, color, rough = 0.9) {
     sh.fragmentShader = sh.fragmentShader
       .replace('void main() {', HAZE_PARS + '\nvoid main() {')
       .replace('#include <tonemapping_fragment>', `#include <tonemapping_fragment>
-      float bdHaze = bdHazeK( length( vBdP - cameraPosition ), bdWne( vec2( vBdP.x, - vBdP.z ) ) );
+      float bdHaze = bdHazeK( length( vBdP - cameraPosition ), bdWsw( vec2( vBdP.x, - vBdP.z ) ) );
       vec3 bdHazeCol = bdAir( normalize( vBdP - cameraPosition ) );
       ` + HAZE_OUT);
   };
