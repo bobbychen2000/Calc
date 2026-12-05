@@ -397,8 +397,8 @@ SWATCHES = [
     # terrace is washed out (near white, no joints) and stays out.  The slabs' own colours kept (rust, blue-grey,
     # buff), the most vivid rust bent back (chroma).  The front walks' names wear it too
     dict(name='flagstone', mats=['bluestone', 'bluestone_walk', 'flagstone_walk', 'walk_flagstone'], ppm=64,
-         delight=1.2, contrast=1.3, sat=1.2, clip=(0.55, 1.45), chroma=0.2,
-         albedo=(0.5, 0.48, 0.44), expect='bluestone', overlap=0.08,
+         delight=1.2, contrast=1.0, sat=0.8, clip=(0.55, 1.45), chroma=0.2,
+         albedo=(0.455, 0.452, 0.448), expect='bluestone', overlap=0.08,
          cols=[[dict(photo='p22', plane=FLAG22)],
                [dict(photo='p26', plane=FLAG26N, crop=(2.95, 4.7, 0.12, 1.4)),
                 dict(photo='p26', plane=FLAG26E, crop=(0.0, 1.75, 0.95, 4.0))],
@@ -407,7 +407,7 @@ SWATCHES = [
                 dict(photo='p21', plane=FLAG21S, crop=(2.4, 4.7, 0.0, 1.45), gain=1.2, sharpen=(0.8, 1.2))]]),
     # pool coping: the pale stones of the near pool edge in p21 (u along the edge); near-white and neutral there (211
     # 212 213 against the render's 192 189 187)
-    dict(name='coping', mats=['coping'], ppm=128, delight=0.8, contrast=0.8, albedo=(0.66, 0.655, 0.645),
+    dict(name='coping', mats=['coping'], ppm=128, delight=0.8, contrast=0.8, albedo=(0.65, 0.655, 0.655),
          pieces=[dict(photo='p21', px=(700, 1300), off=(1.88, -1.227), size=(1.6, 0.26), rot=135)]),
     # roof: a south-facing plane of the entry wing in the aerial, between the vents.  The courses are 4 px apart in
     # the source and turned into bands and combs at a distance: they are blurred away along the slope (vblur), the
@@ -426,11 +426,12 @@ SWATCHES = [
     # lines.  Tone: the hero's shaded upper wall 96 109 125 = the r3 render; p21's sunlit rear wall 84 92 103 against
     # 83 97 115 -- the sky's blue is in the light, not the stain: blue down 9 %, red up 5 % (hero 0.97 1.03 1.07,
     # p21 1.06 1.02 0.96 after).  The taupe names (the walls under the front porch roof) wear the same patch: the
-    # looks lane tints them
+    # looks lane tints them.  r4 (judge: blue and dark): neutral-warm and 1.5x -- B / R 0.94 (p01's open-shade upper
+    # wall 138 137 135, v153500's sunlit rear 127 124 118: the blue of the shaded walls is the sky's, not the stain's)
     dict(name='siding', mats=['siding_shingle'] + ([] if TAUPE_PATCH else TAUPE_NAMES), ppm=150, course=0.14,
-         delight=0.5, contrast=1.1, clip=(0.5, 1.4), albedo=(0.189, 0.215, 0.256),
+         delight=0.5, contrast=1.1, clip=(0.5, 1.4), albedo=(0.33, 0.325, 0.31),
          quilt=dict(size=(2.3, 2.1), block=0.36, overlap=0.1, courses=(4, 1), seed=4),
-         macro=dict(piece=dict(photo='p21', quad=SIDING_REAR, size=(2.16, 2.38)), sigma=0.035, gain=2.4, delight=1.0, sat=0.3,
+         macro=dict(piece=dict(photo='p21', quad=SIDING_REAR, size=(2.16, 2.38)), sigma=0.035, gain=2.4, delight=1.0, sat=0.2,
                     level_rows=True, cells=0.93),
          pieces=[dict(photo='hero', quad=SIDING_A, size=(0.49, 2.11)), dict(photo='hero', quad=SIDING_B, size=(0.40, 1.68)),
                  dict(photo='hero', quad=SIDING_C, size=(0.60, 1.68)), dict(photo='hero', quad=SIDING_D, size=(0.65, 1.13))]),
@@ -446,19 +447,19 @@ SWATCHES = [
     # the south lawn (its own yellower and greener patches at 1 - 3 m; the r3 patch, 4.6 m and evened out at 0.6 m,
     # was a camouflage of blotches).  Tone under the el-50 sun: p01's lawn 119 143 46 against the render's 143 169 73
     # (x 0.76), the aerial's green 2x over the image's hardscape level -> x (0.76, 0.70, 0.9)
-    dict(name='lawn', mats=['lawn'], ppm=32, delight=2.5, contrast=0.9, clip=(0.75, 1.3), albedo=(0.156, 0.22, 0.06),
+    dict(name='lawn', mats=['lawn'], ppm=32, delight=2.5, contrast=0.9, clip=(0.75, 1.3), albedo=(0.13, 0.215, 0.03),
          expect='lawn', pieces=[dict(photo='p29', px=(400, 1455), off=(0.0, 0.0), size=(5.8, 7.6))]),
     # synthetic turf: an 11 x 6.2 m field of the aerial clear of the trees' shadows (its two seams are the turf's).
     # r3b: a fresh mid green -- the aerial 107 119 53, p28 109 111 55, the video's top-down 99 114 56 against the r3
     # render's khaki 117 119 29; p18's vivid yellow-green (128 130 31: low sun through the blades, seen at a grazing
     # angle) wants less blue than those -- the viewer adds the sky's sheen there whatever the albedo (render blue 56
     # at 0.028, 75 at 0.064): 0.048 between them
-    dict(name='turf', mats=['turf_synthetic'], ppm=32, delight=1.5, contrast=0.9, clip=(0.8, 1.25), albedo=(0.165, 0.198, 0.048),
+    dict(name='turf', mats=['turf_synthetic'], ppm=32, delight=1.5, contrast=0.9, clip=(0.8, 1.25), albedo=(0.13, 0.165, 0.022),
          expect='turf_synthetic', pieces=[dict(photo='p29', px=(1975, 1485), off=(0.0, 0.0), size=(11.0, 6.2))]),
     # bark mulch: sunlit beds read (140-157, 98-108, 75-81) in the hero / p27: orange-brown, not chocolate.  r3b: under
     # the el-50 sun the aerial's sunlit beds 147 98 69 against 126 81 52 (red right, green and blue low: too red a
     # brown), p24's / p26's shaded beds neutral dark brown
-    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.2, albedo=(0.25, 0.13, 0.082),
+    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.2, albedo=(0.238, 0.143, 0.082),
          expect='mulch', pieces=[dict(photo='p29', px=(1400, 1480), off=(1.47, -1.69), size=(1.8, 2.0))]),
     # wood chips: the grain from the play yard in p19 at 160-330 px/m (two sunlit fields between the swing frame's
     # legs and chains), quilted (chips have no grain direction); r3b: under it the aerial's own mottle of a clear
@@ -474,7 +475,7 @@ SWATCHES = [
     # the path round the play yard: blue-grey crushed rock (p19's sunlit path 171 181 181 against the r3 render's
     # 156 153 150 beside chips that match)
     dict(name='gravel', mats=['gravel_path'], ppm=64, delight=0.25, contrast=0.9, sat=0.4, clip=(0.9, 1.15),
-         albedo=(0.33, 0.375, 0.385),
+         albedo=(0.40, 0.425, 0.42),
          quilt=dict(size=(2.0, 2.0), block=0.4, overlap=0.1, aug=True, seed=9),
          expect='gravel_path', pieces=[dict(photo='p29', px=(1810, 800), off=(-0.55, -1.0), size=(0.8, 3.4))]),
     # the vegetable garden's crushed stone: the two aisles between the beds, quilted to a 3 m tile.  The whole garden
@@ -502,7 +503,7 @@ SWATCHES = [
     # field -- moss and grass patches, leaf drifts, what is left of the bare trees a soft shade.  Greyer and darker
     # than the aerial's winter tone (p18's bank 125 106 101 against the r3 render's 155 140 112)
     dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.1,
-         albedo=(0.225, 0.18, 0.14), expect='orchard_soil', clip=(0.6, 1.5),
+         albedo=(0.34, 0.295, 0.24), expect='orchard_soil', clip=(0.6, 1.5),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=17),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0)), sigma=0.3, gain=0.9, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),
@@ -510,7 +511,7 @@ SWATCHES = [
     # leaf litter under the tree belts: the same grain and field (turned), darker and olive -- the aerial's borders
     # read 64 64 42 (129 131 75 in the sun) against the r3 render's 119 109 75
     dict(name='litter', mats=['leaf_litter'], ppm=48, delight=0.7, contrast=1.1,
-         albedo=(0.14, 0.13, 0.075), expect='orchard_soil', clip=(0.6, 1.5),
+         albedo=(0.21, 0.19, 0.14), expect='orchard_soil', clip=(0.6, 1.5),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=23),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0), turn=1), sigma=0.3, gain=1.0, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),

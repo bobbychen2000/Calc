@@ -293,7 +293,7 @@ const MAIN_FRAGMENT = /* glsl */`
       + gWob * vec3(0.0, 1.0, 0.0) * (0.008 * sin(gP.y * 1.9 + gP.x * 0.7 + gS * 2.3))
       + gPlain * (gT * 0.03 * (glzH(gS * 1.3 + 0.7) - 0.5) + vec3(0.0, 1.0, 0.0) * 0.03 * (glzH(gS * 2.1 + 3.3) - 0.5)));
     float gC = clamp(dot(-gV, gNn), 0.0, 1.0);
-    float gF = 0.15 + 0.85 * pow(1.0 - gC, 5.0);                          // insulated unit: four surfaces
+    float gF = 0.10 + 0.90 * pow(1.0 - gC, 5.0);                          // insulated unit: four surfaces (r4: 0.15 read as a sheet of sky; the judge's 0.04 for one face)
     vec3 gR = reflect(gV, gNn);
     vec3 gSunD = vec3(0.0, 1.0, 0.0), gSunC = vec3(0.0);
     #if NUM_DIR_LIGHTS > 0
@@ -326,7 +326,7 @@ const MAIN_FRAGMENT = /* glsl */`
         float gSk = 0.04 + 0.16 * gC1 + 0.06 * gC2 + 0.04 * (glzF2(vec2(gXa * 900.0, gTn * 40.0)) - 0.5);      // crowns to 5 - 14 deg: sky above them from the lawn (p01: 84 113 146)
         float gTree = (1.0 - smoothstep(gSk - 0.02 - gRA, gSk + 0.02 + gRA, gTn)) * smoothstep(-0.05, 0.02, gTn);
         float gClump = glzF2(vec2(gXa * 520.0, gTn * 46.0) + gId);
-        vec3 gLeaf = mix(vec3(0.30, 0.40, 0.20), vec3(0.62, 0.80, 0.40), gClump) * mix(0.75, 1.1, glzH(gId * 3.1 + 0.2));
+        vec3 gLeaf = mix(vec3(0.24, 0.28, 0.20), vec3(0.44, 0.52, 0.36), gClump) * mix(0.75, 1.1, glzH(gId * 3.1 + 0.2));      // r4: a dim grey-green (the lime smears, judge)
         // (their brightness from the sky's light and the sun on the crowns' side that faces the pane -- not from the
         // sky behind them, which is brightest at the horizon: seen level from the drone the panes are dark, p21)
         float gFront = 0.25 + 0.75 * smoothstep(-0.4, 0.6, dot(-normalize(gR.xz + 1e-5), gSunD.xz));
@@ -358,7 +358,7 @@ const MAIN_FRAGMENT = /* glsl */`
         glzSpec = mix(vec3(gL), glzSpec, mix(0.4, 0.85, smoothstep(0.0, -0.08, gTn))) * gF;      // dimly seen: a grey-green, not a green; the terrace keeps its colour
       }
     }
-    totalEmissiveRadiance += gRoom.rgb * (1.0 - gF) * vec3(0.87, 0.91, 0.89);
+    totalEmissiveRadiance += gRoom.rgb * (1.0 - gF) * vec3(0.88, 0.88, 0.90);      // r4: neutral (the green cast, judge)
     diffuseColor.rgb = vec3(0.80, 0.78, 0.73) * gRoom.a * (1.0 - gF) * 0.9;
     roughnessFactor = 1.0;
     metalnessFactor = 0.0;

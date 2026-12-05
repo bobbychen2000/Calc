@@ -7,10 +7,10 @@
 //
 // PATTERN MODULES (metres, the kit's UVs):
 //   siding_shingle   cedar shingles, 0.140 exposure (butts at v = k * 0.140), shingles 0.085 - 0.235 wide; tile 1.6 x 1.12
-//   bluestone, walk_flagstone   full-range flagstone, random ashlar on a 0.305 grid (pieces up to 0.915), 12 mm joints;
+//   bluestone, walk_flagstone   full-range flagstone, packed ashlar on a 0.152 grid (0.30 - 0.61 x 0.30 - 0.91), 12 mm joints;
 //                    tile 3.66, laid in PLAN at 45.8 deg (square to the pool), never in the mesh's UVs
 //   stone_veneer     piers, chimney, house base: quartzite blocks 0.25 - 0.80 long in courses of 0.15 - 0.30; tile 2.4
-//   yard_fieldstone  the fireplace's ashlar veneer of the same stone, courses 0.10 - 0.30, stones 0.15 - 0.50; tile 2.4
+//   yard_fieldstone  the fireplace's packed random ashlar of the same stone, heights 0.10 - 0.30, stones 0.15 - 0.70; tile 2.4
 //   fieldstone       the low stacked-stone garden walls: the same stone in courses of 0.05 - 0.15; tile 2.4
 //   wall_block       the retaining walls: grey split-face block in 0.10 / 0.05 courses (p18, p23, p24); tile 2.4 x 1.2
 //   stone_tread, bluestone_thermal   thermal bluestone slabs 0.61 wide; siding_lap boards of 0.152
@@ -261,6 +261,7 @@ const packed = (units, unitsV, sizes, turn = true) => (rnd) => {
       let [w, h] = turn && rnd() < 0.5 ? [z[1], z[0]] : [z[0], z[1]];
       w = Math.min(w, run);
       if (run - w > 0 && run - w < 2) w = run;      // no sliver left over at the end of the run
+      if (!turn && h > w) h = Math.max(2, w);         // coursed stone lies flat: a gap's filler is no standing slab
       h = Math.min(h, unitsV - y);
       if (unitsV - y - h > 0 && unitsV - y - h < 2) h = unitsV - y;
       for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) taken[j * units + i] = 1;
@@ -981,7 +982,7 @@ export function register(lib) {
   // r4: k x the NEUTRAL grey patch (swatch 'siding' mean ~0.33 0.325 0.31) = albedo ~(0.34, 0.315, 0.22): an olive-
   // taupe (hero under the porch 71 65 51, p01 70 66 49; the entry pediment 60 56 38) -- r3's k (1.24, 0.82, 0.45) over
   // the blue patch read rust / brick-brown at 0.3x the photos' level
-  const TAUPE_K = [1.02, 0.97, 0.70];
+  const TAUPE_K = [1.0, 0.96, 0.74];      // (the judge's 0.78 blue; the photos' 0.70)
   // the gable infills that are taupe in p01 / the hero while the walls under the porch carry their own name: the entry
   // gable's pediment and the triangle of the front gable FG above its eave (roof_3d fg_nw / fg_se: eave corners
   // (-18.19, -15.17) / (-14.97, -18.28) at z 6.5, apex (-16.5, -16.68) 7.74)

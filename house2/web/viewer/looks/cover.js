@@ -87,7 +87,9 @@ const MAIN = /* glsl */`
       // one mean colour: on an up-facing surface that can be more than the light there is (the zenith is darker and
       // bluer than the mean), per channel -- red went to zero and shaded paving turned navy, covered floors black.
       // Never less than what the unsampled share (30 %) leaves, in the light's own colour.
-      if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) );
+      // (r4: times the crowns' sky visibility -- under the trees this floor had put the shade of a refined still back
+      // to the open sky's)
+      if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) * canV );
     #endif
     iblIrradiance = iblIrradiance * covK + uSkyOff * covW * covBack;
     #ifdef ENVMAP_TYPE_CUBE_UV
@@ -139,7 +141,9 @@ export class Cover {
       uCovPV: { value: new THREE.Matrix4() },
       uCovK: { value: new THREE.Vector4(0, Y_MIN, Y_RANGE, D_MAX) },
       // bounce (share of the open light that is left with no sky in sight): floors, walls, ceilings near the open, deep
-      uCovB: { value: on ? new THREE.Vector4(0.27, 0.27, 0.62, 0.38) : new THREE.Vector4(1, 1, 1, 1) },
+      // r4: walls / floors under a roof keep less bounce (0.27: the eave bands and the walls under the porches read too
+      // light against the photos), the ceilings more (the porch ceilings and soffits at half the photos' level)
+      uCovB: { value: on ? new THREE.Vector4(0.20, 0.18, 0.80, 0.60) : new THREE.Vector4(1, 1, 1, 1) },
     };
     this.state = on ? 0 : 2;       // 0 idle, 1 asked, 2 built / off
   }

@@ -175,7 +175,7 @@ function birchStrand(c, R, pts, o) {
   while (s < total) {
     const [x, y, da] = at(s), t = s / total;
     side = -side;
-    const b = pick(R, o.tones ?? [0.4, 0.6, 0.78, 0.95, 1.1, 1.25]);
+    const b = pick(R, o.tones ?? [0.32, 0.52, 0.75, 0.98, 1.2, 1.42]);
     const sa = da + side * (0.25 + R() * 0.4), sl = 0.06 + R() * 0.08;
     const bx = x + Math.cos(sa) * sl, by = y + Math.sin(sa) * sl;
     stroke(c, x, y, bx, by, 0.004, css(pal.twig, 0.9 + 0.2 * R()));
@@ -349,7 +349,8 @@ const PAL = {
   patio: { main: [[150, 166, 80], [166, 180, 90], [134, 150, 70], [158, 172, 100]], accent: [[196, 198, 120], [146, 130, 82], [112, 132, 60]], twig: [118, 100, 80] },
   shrub: { main: [[70, 100, 42], [80, 112, 46], [62, 90, 38], [76, 106, 50]], accent: [[110, 136, 62], [56, 80, 34]], twig: [70, 58, 44] },
   // the beds' fine perennials (salvia, catmint, rose leaves): yellow-green and grey-green mixed
-  fine: { main: [[96, 122, 56], [108, 132, 64], [92, 112, 72], [104, 120, 84], [86, 110, 50]], accent: [[132, 150, 92], [120, 134, 106], [70, 92, 42]], twig: [80, 70, 52] },
+  // (r2: the beds read uniformly pale grey-green against the photos' mix of mid / dark greens and grey lavender)
+  fine: { main: [[84, 116, 48], [98, 128, 56], [70, 98, 40], [100, 118, 82], [62, 90, 36], [90, 110, 70]], accent: [[132, 152, 88], [118, 132, 104], [52, 76, 30]], twig: [80, 70, 52] },
   bronze: { main: [[110, 66, 46], [124, 78, 52], [96, 58, 42], [118, 88, 58]], accent: [[90, 100, 52], [104, 110, 60], [140, 96, 64]], twig: [72, 48, 40] },
   dark: { main: [[40, 62, 30], [48, 72, 34], [34, 54, 26], [52, 76, 40]], accent: [[78, 98, 52], [30, 44, 22]], twig: [60, 50, 40] },
   lime: { main: [[132, 160, 62], [146, 172, 70], [118, 146, 56], [140, 166, 84]], accent: [[176, 186, 96], [100, 128, 48]], twig: [90, 78, 60] },
@@ -371,11 +372,11 @@ const PAL = {
 // distant (mipmapped) coverage ramp; edge: [lo, hi] of |N.V| over which an edge-on card fades out (no smears);
 // atlas: cells [columns, rows]; size: [width, height] px
 const LEAVES = {
-  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.0], vary: [0.22, 0.05, 0.25], env: 0.5, envD: 1.0,
-    gain: [1.75, 1.75, 1.6], sat: 1.0, tip: [0.35, 0.9], occ: [0.3, 0.2, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
+  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.4], vary: [0.22, 0.05, 0.25], env: 0.5, envD: 1.0,
+    gain: [2.0, 2.0, 1.75], sat: 1.15, thrMax: 0.8, leafSun: 0.8, tip: [0.35, 0.9], occ: [0.3, 0.2, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
-  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.4, 0.8], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 0.9,
-    gain: [1.2, 1.2, 1.1], sat: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
+  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.7, 1.2], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 0.9,
+    gain: [1.0, 1.0, 0.92], sat: 0.95, thrMax: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
       cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
   pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.5, 0.5, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.7, envD: 0.85,
@@ -386,7 +387,7 @@ const LEAVES = {
           : drawMaple(PAL.maple, { n: 60, size: 0.08, sparse: true, accent: 0.3 }))(c, R) },
   // shrub cells: fine leaves (r4 checker: the beds' plants are airy, fine-textured), 0 a grey / yellow-green perennial
   pl_leaf_card_shrub: { size: [2048, 1024], atlas: [4, 2], seed: 333, rough: 0.85, cut: 0.4, sway: 0.01, through: [0.9, 1.0, 0.4, 0.5], vary: [0.10, 0.04, 0.4], env: 0.8, envD: 0.9,
-    gain: [1, 1, 1], sat: 0.92, tip: [0.2, 1.0], occ: [0.4, 0.3, 0.2], glint: [0.35, 0.4, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
+    gain: [1.1, 1.1, 1.05], sat: 1.0, tip: [0.2, 1.0], occ: [0.4, 0.3, 0.2], glint: [0.35, 0.4, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: (c, R, k) => [
       drawCluster(PAL.fine, { n: 760, len: 0.045, wid: 0.5, rad: 0.44, belly: 0.42, tipw: 0.6, gloss: 0.06, holes: 0.35, accent: 0.3 }),
       drawCluster(PAL.bronze, { n: 520, len: 0.06, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, accent: 0.35, holes: 0.25 }),
@@ -573,8 +574,8 @@ function foliageMaterial(ctx, name, spec) {
     uPlAtlas: { value: new THREE.Vector2(spec.atlas[0], spec.atlas[1]) },
     uPlThrough: { value: new THREE.Vector3(spec.through[0], spec.through[1], spec.through[2]).multiplyScalar(spec.through[3]) },
     uPlVar: { value: new THREE.Vector3(...spec.vary) },
-    uPlLook: { value: new THREE.Vector4(spec.sat ?? 1, spec.tip ? spec.tip[0] : 0, spec.tip ? spec.tip[1] : 1, 0) },
-    uPlOcc: { value: new THREE.Vector3(...occ) },
+    uPlLook: { value: new THREE.Vector4(spec.sat ?? 1, spec.tip ? spec.tip[0] : 0, spec.tip ? spec.tip[1] : 1, spec.leafSun ?? 0.6) },
+    uPlOcc: { value: new THREE.Vector4(occ[0], occ[1], occ[2], spec.thrMax ?? 0.6) },
     uPlGl: { value: new THREE.Vector4(...gl) },
     uPlRefl: { value: (spec.env ?? 0.8) / (spec.envD ?? 1.0) },
     ...coverUniforms(m, map, spec, a2c),
@@ -611,6 +612,12 @@ function foliageMaterial(ctx, name, spec) {
           // light while a still refines) are already the sky in the leaves' own reflections (getIBLRadiance below)
           plTipL += directLight.color * smoothstep( 0.6, 0.9, dot( geometryNormal, directLight.direction ) );
           plGlint += directLight.color * plGlintSun( directLight.direction, geometryViewDir );
+          // each leaf's own facing (the hashed per-leaf normal, turned to the eye) instead of the crown's smooth one: on
+          // the side of a crown away from the sun some leaves still catch it (the photos' bright leaves among dark ones);
+          // where a leaf is under a pixel, its expected value (no hash noise)
+          float plNL0 = dot( geometryNormal, directLight.direction );
+          float plLeafL = mix( saturate( dot( plGlN, directLight.direction ) ), 0.8 * smoothstep( -0.9, 1.0, plNL0 ), plGlFar );
+          plLeafSun += directLight.color * ( plLeafL - saturate( plNL0 ) );
           #endif
         }`);
     const lightsChunk = lights[0] + '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )' + dir.join('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
@@ -619,7 +626,7 @@ function foliageMaterial(ctx, name, spec) {
       uniform vec3 uPlThrough;
       uniform vec3 uPlVar;
       uniform vec4 uPlLook;
-      uniform vec3 uPlOcc;
+      uniform vec4 uPlOcc;
       uniform vec4 uPlGl;
       uniform float uPlRefl;
       varying vec3 vPl;
@@ -633,6 +640,7 @@ function foliageMaterial(ctx, name, spec) {
       vec3 plThroughL = vec3( 0.0 );
       vec3 plTipL = vec3( 0.0 );
       vec3 plGlint = vec3( 0.0 );
+      vec3 plLeafSun = vec3( 0.0 );
       vec3 plHash3( vec2 p ) {
         vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) );
         q += dot( q, q.yxz + 33.33 );
@@ -681,7 +689,8 @@ function foliageMaterial(ctx, name, spec) {
         reflectedLight.indirectDiffuse *= mix( uPlOcc.x, 1.0, plS2 );
         reflectedLight.indirectSpecular *= mix( uPlOcc.y, 1.0, plS2 ) * uPlRefl;
         vec3 plTr = plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough ) * mix( uPlOcc.z, 1.0, plS2 );
-        reflectedLight.directDiffuse += min( plTr, 0.6 * plThroughL * BRDF_Lambert( material.diffuseColor ) );
+        reflectedLight.directDiffuse += min( plTr, uPlOcc.w * plThroughL * BRDF_Lambert( material.diffuseColor ) );
+        reflectedLight.directDiffuse += uPlLook.w * plLeafSun * BRDF_Lambert( material.diffuseColor );
         // the sun-facing outer tips: a lift toward a pale, desaturated green (the photos' bright leaf edges)
         float plTip = uPlLook.y * pow( clamp( vPl.z, 0.0, 1.0 ), uPlLook.z ) * smoothstep( 3.0, 7.0, vPl.y );
         float plLm = dot( material.diffuseColor, vec3( 0.2126, 0.7152, 0.0722 ) );

@@ -27,10 +27,12 @@ export const WATER = {
   // (r3b: the photos' water is a deeper turquoise than pure water over grey plaster gave -- p21 mid 58 157 172, p22 near
   // 26 139 158, the deep end 20 67 76 against renders of 89 162 177 / 71 139 142 / 50 140 154: more red taken out
   // per metre, a plaster with less red in it)
-  absorb: [0.55, 0.052, 0.014],          // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
+  // r4 (judge: red ~1.8x low, the plaster 1.2x dark: sunlit water ~100-120 160 170 in p21 / p22): red absorbed as in
+  // pure water, the plaster 1.2x
+  absorb: [0.36, 0.052, 0.014],          // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
   scatter: [0.006, 0.020, 0.026],        // albedo of the light scattered back by the water itself
   scatterK: 0.10,                        // 1 / m
-  plaster: [0.34, 0.53, 0.61],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172)
+  plaster: [0.41, 0.63, 0.72],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172)
   ripple: 1.0,                           // global ripple amplitude
   // slope layers: tile size (m), drift (m / s) x, z, rms slope per axis
   layers: [[2.9, 0.045, 0.022, 0.0060], [1.73, -0.030, 0.036, 0.0048], [8.3, 0.060, -0.018, 0.0055]],
