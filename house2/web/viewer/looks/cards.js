@@ -416,7 +416,9 @@ const LEAVES = {
   // north screen), 1 mid green, 2 dark olive, 3 dark blue-green
   pl_leaf_card_hedge: { size: [1024, 1024], atlas: [2, 2], seed: 666, rough: 0.8, cut: 0.4, sway: 0.004, through: [0.7, 0.85, 0.3, 0.5], vary: [0.14, 0.05, 0.35], env: 0.7, envD: 0.85,
     gain: [1, 1, 1], sat: 1.0, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.35, 0.4, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
-    draw: drawCluster(PAL.hedgeMid, { n: 900, len: 0.032, wid: 0.5, rad: 0.47, core: 0.45, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.55,
+    // (~2100 leaves a cell: the cells' coverage ~0.85, so a distant (mipmapped) card stays a leafy mass -- 900 leaves
+    // covered ~40 % of the cell and the cards faded to scattered flakes beyond ~10 m)
+    draw: drawCluster(PAL.hedgeMid, { n: 2100, len: 0.040, wid: 0.5, rad: 0.47, core: 0.5, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.75,
       cells: [{ pal: PAL.hedgeYG }, { pal: PAL.hedgeMid }, { pal: PAL.hedgeOlive }, { pal: PAL.hedgeBlue, gloss: 0.25 }] }) },
   pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,
     gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
