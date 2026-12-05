@@ -775,6 +775,7 @@ def _rear_column(geo, x, y, z0, z1, s, plinth=0.28):
 BG_FRIEZE = (0.12, 0.34)                 # the gable's frieze beam: top over the gable's eave, depth (p21, checker r3:
 #                                          the white band at v 662-686 = z 6.29-6.63; it was 0.30 lower)
 BG_COLLAR_Z = 7.03                       # the collar's underside (p21: on the photo's band within ~2 px)
+BG_VENT = (1.44, 7.90)                   # the louvred vent's frame: outside half width, outside apex (p21)
 
 
 def _pb_column(geo, x, y, z0, z1, s, base=0.30, cap=0.10):
@@ -788,38 +789,47 @@ def _pb_column(geo, x, y, z0, z1, s, base=0.30, cap=0.10):
 
 
 def bg_gable_infill(geo, xp, y0, y1, zh, p2):
-    """The balcony gable's face (p21 / frame 137200): a shingle panel set 0.10 m back behind cream trim -- the frieze
-    beam at the post heads (built by rear()), a horizontal collar, and above it a triangle recessed a further 0.10 m
-    inside two raking battens parallel to the bargeboards, a king post from the collar to the apex (no louvre)."""
+    """The balcony gable's face (p21 / frame 137200): a shingle panel set 0.10 m back behind the frieze beam (built by
+    rear()), and in it a triangular LOUVRED VENT in a cream frame -- its bottom rail is the 'collar' (underside z 7.03),
+    two rakes parallel to the bargeboards up to an apex just under them, a wide king post, dark louvres in the triangle
+    (p21 at ~62 px / m: frame 2 x 1.44 m wide outside, apex 7.90, trim ~0.10, king post ~0.20; round 3 rear)."""
     ym = (y0 + y1) / 2
     zc = BG_COLLAR_Z
     a, b = np.array([xp - 0.10, y0 - 0.3]), np.array([xp - 0.10, y1 + 0.3])
     top = np.array(wall_top(p2, a, b, zh))
     L = float(b[1] - a[1])
     ss = np.linspace(0.0, L, 121)
-    zz = np.minimum(np.interp(ss, top[:, 0], top[:, 1]), zc)
+    zz = np.interp(ss, top[:, 0], top[:, 1])
     keep = [0] + [i for i in range(1, len(ss) - 1) if abs(zz[i - 1] + zz[i + 1] - 2 * zz[i]) > 1e-4] + [len(ss) - 1]
     P = lambda s_, z_: np.array([a[0], a[1] + s_, z_])                 # noqa: E731
     geo.poly(WALL, [P(0, zh), P(L, zh)] + [P(ss[i], zz[i]) for i in reversed(keep)], uv_u=np.array([0, 1.0, 0]),
-             uv_o=P(0, 0.0))                                           # under the collar
-    k = int(np.argmax(top[:, 1]))
-    apex = float(top[k, 1])
-    sl = float(np.interp(zc, top[:k + 1, 1], top[:k + 1, 0]))
-    sr = float(np.interp(zc, top[k:, 1][::-1], top[k:, 0][::-1]))
-    wall(geo, WALL, (xp - 0.20, a[1] + sl - 0.04), (xp - 0.20, a[1] + sr + 0.04), zc - 0.08, p2)   # recessed field
-    half = (sr - sl) / 2
-    hw = half - 0.45                                                   # the collar ends on the inner rakes
-    slope = (apex - zc) / max(half, 1e-3)
-    o = np.array([xp + 0.02, 0.0, 0.0])
-    sec = [(-0.06, -0.10), (0.06, -0.10), (0.06, 0.10), (-0.06, 0.10)]
-    geo.prism(TRIM, sec, o + (0, ym - hw - 0.08, zc + 0.10), o + (0, ym + hw + 0.08, zc + 0.10), up=(0, 0, 1.0))  # collar
-    zk = zc + 0.20 + hw * slope - 0.08                                 # the inner rakes meet over the king post
-    rk = [(-0.075, -0.05), (0.075, -0.05), (0.075, 0.05), (-0.075, 0.05)]
-    xr = xp - 0.05
-    for sd in (-1, 1):                                                 # raking battens (p21: inside the bargeboards)
-        geo.prism(TRIM, rk, (xr, ym + sd * hw, zc + 0.20), (xr, ym, zk), up=(1.0, 0, 0))
-    sec2 = [(-0.075, -0.06), (0.075, -0.06), (0.075, 0.06), (-0.075, 0.06)]
-    geo.prism(TRIM, sec2, o + (0, ym, zc + 0.20), o + (0, ym, zk), up=(0, 1.0, 0))                 # king post
+             uv_o=P(0, 0.0))                                           # the shingle panel
+    hw, zk = BG_VENT                                                   # the frame's outside: half width, apex
+    t = 0.10                                                           # trim width
+    xf = xp - 0.06                                                     # trim: 0.08 proud of the panel
+    slope = (zk - zc) / hw
+    k_in = t * np.sqrt(1 + slope ** 2) / slope                         # the rakes' inside, along the bottom
+    hi = hw - k_in - t / slope                                         # inside half width at the rail's top
+    zi = zk - t * np.sqrt(1 + slope ** 2)                              # inside apex
+    A, B = (np.array([xp - 0.09, ym + sd * hi, zc + t]) for sd in (-1, 1))
+    C = np.array([xp - 0.09, ym, zi])
+    geo.poly('vent_louvre', [A, B, C])                                 # the dark field, 1 cm proud of the panel
+    n_sl = max(3, int((zi - zc - t) / 0.10))
+    for i in range(1, n_sl):
+        f = i / n_sl
+        z = zc + t + (zi - zc - t) * f
+        w = hi * (1 - f)
+        geo.prism('vent_louvre', [(-0.012, -0.012), (0.012, -0.012), (0.012, 0.012), (-0.012, 0.012)],
+                  (xp - 0.075, ym - w, z), (xp - 0.075, ym + w, z), up=(0, 0, 1.0), cap=False)       # louvre slats
+    sec = [(-t / 2, -0.04), (t / 2, -0.04), (t / 2, 0.04), (-t / 2, 0.04)]
+    geo.prism(TRIM, [(-0.04, -t / 2), (0.04, -t / 2), (0.04, t / 2), (-0.04, t / 2)],
+              (xf, ym - hw, zc + t / 2), (xf, ym + hw, zc + t / 2), up=(0, 0, 1.0))            # bottom rail = collar
+    for sd in (-1, 1):                                                 # the rakes, from the rail's ends to the apex
+        p0 = np.array([xf, ym + sd * (hw - t / (2 * slope) * np.sqrt(1 + slope ** 2)), zc])
+        p1 = np.array([xf, ym, zk - t / 2 * np.sqrt(1 + slope ** 2)])
+        geo.prism(TRIM, sec, p0, p1, up=(1.0, 0, 0))
+    geo.prism(TRIM, [(-0.09, -0.04), (0.09, -0.04), (0.09, 0.04), (-0.09, 0.04)],
+              (xf, ym, zc + t), (xf, ym, zi + 0.02), up=(1.0, 0, 0))                          # king post
 
 
 def rear(geo, fp, planes, eaves):

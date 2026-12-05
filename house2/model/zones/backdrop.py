@@ -159,9 +159,28 @@ def _field_pts():
     return _FIELD_PTS
 
 
+_HOUSE_PTS = None
+
+
+def _house_pts():
+    """The surveyed mid houses' eave corners and centres (p28 shows them over bare winter crowns)."""
+    global _HOUSE_PTS
+    if _HOUSE_PTS is None:
+        P = []
+        for x, y, L, W, ang, eave, _r in MID_HOUSES:
+            ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            zg = float(ground(x, y)) + eave
+            P.append((x, y, zg + 1.0))
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                P.append((x + ca * sx * L / 2 - sa * sy * W / 2, y + sa * sx * L / 2 + ca * sy * W / 2, zg))
+        _HOUSE_PTS = np.array(P)
+    return _HOUSE_PTS
+
+
 def view_cap(x, y, r):
-    """Highest crown top at (x, y) that stays under p28's sight lines to the field's near half."""
-    S = _field_pts()
+    """Highest crown top at (x, y) that stays under p28's sight lines to the field's near half and to the surveyed mid
+    houses (r5: the ring's crowns and the conifer groves had hidden most of the houses p28 shows)."""
+    S = np.vstack([_field_pts(), _house_pts()])
     e = np.asarray(P28_EYE)
     d = S[:, :2] - e[:2]
     t = np.clip(((np.array([x, y]) - e[:2]) * d).sum(1) / (d ** 2).sum(1), 0.0, 1.0)
@@ -296,6 +315,10 @@ def far_conifers(geo, rs):
             continue
         z = float(terrain(x, y)) - 0.3
         h = rs.uniform(22, 34) if grove else rs.uniform(16, 28)
+        cap = view_cap(x, y, 0.2 * h) - z      # (r5) not over p28's sight lines to the field / mid houses
+        if cap < 0.6 * h:
+            continue
+        h = min(h, cap)
         r = h * rs.uniform(0.17, 0.22)                 # (r5: broader, redwood-like; 0.13-0.17 read as spikes)
         m = 'pl_far_conifer'
         cone(geo, m, (x, y), r, z + 0.18 * h, z + 0.62 * h, rs, n=6)
@@ -350,6 +373,13 @@ def far_sheet():
     for x, y, L, W, ang, _e, _r in MID_HOUSES:
         clear.append([x, y, L / 2 + 4.0, W / 2 + 4.0, ang])
     clear += [list(c) for c in FIELD_VIEW_CLEAR]
+    # (r5) a yard in front of each surveyed mid house toward p28's camera: the far field's crowns there had hidden the
+    # houses p28 shows over bare winter trees
+    for x, y, L, W, ang, _e, _r in MID_HOUSES:
+        d = np.array(P28_EYE[:2]) - (x, y)
+        d /= np.linalg.norm(d)
+        c = np.array((x, y)) + d * 16.0
+        clear.append([c[0], c[1], 14.0, max(L, W) / 2 + 3.0, math.degrees(math.atan2(d[1], d[0]))])
     rnd = lambda v: [round(float(t), 2) for t in v]
     bd = dict(c=rnd((CX, CY)), rs=RS, rr=RR, hmax=HMAX,
               terr=dict(z0=TERR['z0'], aNE=TERR['aNE'], aSW=TERR['aSW'], foot=rnd(TERR['foot']), flat=rnd(TERR['flat']),

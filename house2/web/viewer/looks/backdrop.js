@@ -51,7 +51,7 @@ function skyUniforms() {
     // haze toward the bay (p28: the canopy stays warm olive to ~800 m, the flats beyond ~1.1 km are as blue as the
     // hills) and toward the ridge (the approach frame's clearer air): start (m), length, power
     uBdHaze: { value: new THREE.Vector4(620, 560, 1.5, 0) },
-    uBdHaze2: { value: new THREE.Vector4(140, 2900, 2.0, 0) },
+    uBdHaze2: { value: new THREE.Vector4(140, 3300, 2.0, 0) },
   };
 }
 const SKY_U = skyUniforms();
@@ -213,6 +213,10 @@ float bdHouse( vec2 q, out vec4 hh, out vec4 hh2, out vec2 hc, out vec2 lp, out 
   return eave + 0.45 * min( hs.y - abs( lp.y ), hs.x - abs( lp.x ) );
 }
 // the height of the field over the ground at q (model x, y); ramp: the layer's share at the sheet's inner edge
+// (r5) groves and low scrub over ~30-100 m: one slow field lifts / lowers the crowns together, so the canopy undulates
+// instead of showing one even grain of equal domes (the approach frame's hillside); read at the sample point (it
+// changes little across a crown)
+float bdGrove( vec2 q ) { return 0.55 + 0.9 * ( bdVN( q / 70.0 + 5.3 ) * 0.65 + bdVN( q / 29.0 + 1.7 ) * 0.35 ); }
 float bdField( vec2 q, float ramp, vec4 m ) {
   vec4 hh, hh2; vec2 hc, lp, hs; float ang;
   float free = ( 1.0 - m.r ) * ( 1.0 - m.g ) * ( 1.0 - m.b ) * ( 1.0 - bdLandP.w );
@@ -221,6 +225,7 @@ float bdField( vec2 q, float ramp, vec4 m ) {
   vec2 hq = q / BD_HC;
   vec2 p = q / BD_S, b = floor( p - 0.5 );
   float dens = bdLandP.x * free * ramp * ramp * ( 1.0 - bdLandP.w );
+  float grove = bdGrove( q );
   for ( int j = 0; j < 2; j++ ) for ( int i = 0; i < 2; i++ ) {
     vec2 c = b + vec2( float( i ), float( j ) );
     vec4 k = bdH4( c );
@@ -237,7 +242,7 @@ float bdField( vec2 q, float ramp, vec4 m ) {
     float R = BD_S * ( 0.42 + 0.32 * k.z ) * ( 0.88 + 0.12 * sin( 3.0 * atan( dd.y, dd.x ) + 6.28 * k.x ) );
     float d2 = dot( dd, dd );
     if ( d2 >= R * R ) continue;
-    float T = min( ( 4.5 + 9.5 * fract( k.z * 7.31 + k.y * 3.17 ) ) * ( 0.9 + 0.2 * k.z ), ( uBdL.z - 1.0 ) * ramp + 1.0 );
+    float T = min( ( 4.5 + 9.5 * fract( k.z * 7.31 + k.y * 3.17 ) ) * ( 0.9 + 0.2 * k.z ) * grove, ( uBdL.z - 1.0 ) * ramp + 1.0 );
     float sp = fract( k.y * 13.7 + k.x * 5.3 );
     // bare winter crowns (p28, toward the bay) -- none toward the ridge, where the spring approach frame shows every
     // crown in leaf: lacy, the ray passes their twigs at random
@@ -314,6 +319,7 @@ vec3 bdHazeCol = vec3( 0.8 );
   float hHouse = bdHouse( qh, hh, hh2, hc, lp, hs, ang ) * free * ( 1.0 - bdLandP.w );
   float best = 0.0, bR = 1.0, bT = 1.0, bHv = 1.0, bSp = 0.0, bZ = 0.5, cone = 0.0;
   vec2 bC = qh;
+  float grove = bdGrove( qh );
   {
     vec2 p = qh / BD_S, b = floor( p - 0.5 );
     float dens = bdLandP.x * free * ramp * ramp * ( 1.0 - bdLandP.w );
@@ -334,7 +340,7 @@ vec3 bdHazeCol = vec3( 0.8 );
       float R = BD_S * ( 0.42 + 0.32 * k.z ) * ( 0.88 + 0.12 * sin( 3.0 * atan( dd.y, dd.x ) + 6.28 * k.x ) );
       float d2 = dot( dd, dd );
       if ( d2 >= R * R ) continue;
-      float T = min( ( 4.5 + 9.5 * fract( k.z * 7.31 + k.y * 3.17 ) ) * ( 0.9 + 0.2 * k.z ), ( uBdL.z - 1.0 ) * ramp + 1.0 );
+      float T = min( ( 4.5 + 9.5 * fract( k.z * 7.31 + k.y * 3.17 ) ) * ( 0.9 + 0.2 * k.z ) * grove, ( uBdL.z - 1.0 ) * ramp + 1.0 );
       float sp = fract( k.y * 13.7 + k.x * 5.3 );
       float Hv = min( 0.78 * R, T - 1.0 );
       bool cn = sp > 0.62 && sp <= 0.68;
@@ -480,7 +486,7 @@ function farField(ctx) {
       if (o) { m.userData.bdReady = true; setup(U, o.userData.bd); if (ctx.changed) ctx.changed(); }
     }
   };
-  m.customProgramCacheKey = () => 'h2-backdrop-far-1';
+  m.customProgramCacheKey = () => 'h2-backdrop-far-2';
   return m;
 }
 
