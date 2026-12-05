@@ -92,7 +92,9 @@ _SESSIONS = [((14000, 16000), dict(az=33.0, el=59.0)), ((24000, 28300), dict(az=
              ((21500, 22800), dict(az=29.5, el=65.0)),
              ((123500, 126500), dict(az=26.5, el=66.0)),         # tip 26.0-26.6 / 65.7 (3 frames)
              ((139000, 141500), dict(az=27.0, el=67.0)),         # tip 27.2 / 66.5 (5 frames)
-             ((142000, 146000), dict(az=28.0, el=66.0)), ((157500, 160500), dict(az=28.0, el=66.0)),  # no tip in view
+             # lawn: no tip in view; AUC 10-20 / 67.5-72.5 (0.815) with 28 / 66 on its plateau (0.80) -- the AUC's azimuth
+             # sat within 6 deg and its elevation 8-14 deg high on the tip-measured moves; high orbit: not measured
+             ((142000, 146000), dict(az=28.0, el=66.0)), ((157500, 160500), dict(az=28.0, el=66.0)),
              # rear ground moves: AUC peaks 50 / 60 (153.5-156.2 s: 0.909 over 45-55 / 57.5-60; 130-131.8 s: 60 / 62.5, a
              # flat ridge 50-80; 136-137.8 s: 40-50 / 55-60) with 48 / 61 inside every plateau, and the samples whose
              # light the two suns predict differently side with neither (v153500 / 154400-156200 / 136000 split): kept.

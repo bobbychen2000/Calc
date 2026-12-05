@@ -562,9 +562,11 @@ def arbor():
     L.box(geo, CAP, (lx0 - 0.04, gy1 + 0.04, 0.90), (lx1 + 0.04, ly1 + 0.04, 0.95))
     L.box(geo, STONE, (3.69, ly1, -0.45), (3.89, -0.96, 0.86), 'xXY')
     L.box(geo, CAP, (3.67, ly1, 0.86), (3.91, -0.96, 0.90), 'xXzZ')
-    xg, yg = 2.16, (gy0 + gy1) / 2                  # p20 (SfM, 4 px): the lid 316 px = ~1.0 m long, centred under the SE beam
-    L.box(geo, STEEL, (xg - 0.52, gy0 + 0.05, 0.95), (xg + 0.52, gy1 - 0.05, 1.12))
-    a_, b_ = L.pt(xg - 0.51, yg - 0.03, 1.12), L.pt(xg + 0.51, yg - 0.03, 1.12)
+    # the grill under the middle of the SE beam: round 5, the hood top's two ends on p20 (pinhole, rms 1.06) cut with the
+    # hood's mid plane: local x 1.60 / 2.66 -> centre 2.13, half-length 0.53 (r3 2.16 / 0.51; the r3 checker's 2.10 / 0.55)
+    xg, yg, hl = 2.13, (gy0 + gy1) / 2, 0.53
+    L.box(geo, STEEL, (xg - hl - 0.01, gy0 + 0.05, 0.95), (xg + hl + 0.01, gy1 - 0.05, 1.12))
+    a_, b_ = L.pt(xg - hl, yg - 0.03, 1.12), L.pt(xg + hl, yg - 0.03, 1.12)
     geo.prism_smooth(STEEL, [(0.25 * math.cos(t), 0.22 * math.sin(t)) for t in np.linspace(0, math.pi, 9)] +
                      [(-0.25, 0.0)], a_, b_)                                                   # the rounded lid
     L.box(geo, STEEL, (xg - 0.49, gy1 - 0.01, 0.30), (xg + 0.49, gy1 + 0.015, 0.84), 'xXYzZ')   # doors
@@ -1015,9 +1017,18 @@ def fences():
     geo = Geo()
     # a low timber edge round the chips.  site.fence_play_north is NOT built: the picket shadows on the chips are the
     # garden's south fence's (they span exactly the garden's width; frame 139300 shows no fence at the play edge)
-    ring = plan.site_ring('site.play_area')
+    # round 5: on ground.PLAY_RING (the ground lane's edging line, its west board re-fitted on p19 and the aerial) and on
+    # ground's terrain, in ~1 m pieces so the boards follow the ground between the corners (14 m / 12 m edges)
+    try:
+        from model.zones import ground as GR
+        ring, zf = np.asarray(GR.PLAY_RING, float)[:, :2], lambda x, y: float(GR.gz(x, y))
+    except Exception:
+        ring, zf = plan.site_ring('site.play_area'), gz
     for a, b in zip(ring, np.roll(ring, -1, 0)):
-        bar(geo, PICKET, (a[0], a[1], gz(*a) + 0.06), (b[0], b[1], gz(*b) + 0.06), 0.10, 0.16)
+        n = max(1, int(math.ceil(np.linalg.norm(b - a) / 1.0)))
+        for i in range(n):
+            p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+            bar(geo, PICKET, (p[0], p[1], zf(*p) + 0.06), (q[0], q[1], zf(*q) + 0.06), 0.10, 0.16)
     # board fence on the upper terrace behind the fireplace: p22 shows weathered VERTICAL boards with gaps to the
     # right (SE) of the fireplace only, so only that stretch of the survey's guessed line is built (hidden in the aerial)
     a, b = plan.ground_ring(plan.site('site.fence_upper_terrace')['polyline'])
@@ -1092,7 +1103,7 @@ def small():
 # placed by its top face through p28's camera at its height (units 0.80, cart lid 1.08, bag 0.75) and drawn back over
 # the photo (svc28c): the units 0.3 m off the wall (y 7.06), the cart and bag along it
 SERVICE_UNITS = ((-19.08, 7.80), (-20.15, 7.72))
-SERVICE_CART = (-21.33, 7.48)
+SERVICE_CART = (-21.33, 7.52)
 SERVICE_BAG = (-22.05, 8.20)
 
 

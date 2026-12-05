@@ -760,8 +760,7 @@ def gutter_runs():
 
 
 def gutters(geo):
-    """A cream box gutter along every built eave run (gutter_runs); downspouts at the ends of the longer runs that
-    reach the ground."""
+    """A cream box gutter along every built eave run (gutter_runs); the photographed downspouts (SPOUTS)."""
     runs = gutter_runs()
     for k, P in enumerate(runs):
         a, b = np.r_[P['a'][:2], P['za']], np.r_[P['b'][:2], P['zb']]

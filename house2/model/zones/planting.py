@@ -71,6 +71,16 @@ MATERIALS = {
     'pl_leaf_birch': dict(color=(0.17, 0.30, 0.07), roughness=0.9),       # the weeping birch's hanging strands (r3b:
     #   their own name, so the look can make them a bright, back-lit, fine-leafed veil -- hero ~(102, 112, 73) sRGB)
     'pl_rose': dict(color=(0.62, 0.16, 0.24), roughness=0.9),             # rose blooms on the tree roses (p27, p01)
+    # round 5 (planting judge): the tree roses' blooms in four colours (p27: pink, cerise, pale yellow, cream heads)
+    'pl_rose_cerise': dict(color=(0.55, 0.05, 0.16), roughness=0.9),
+    'pl_rose_yellow': dict(color=(0.80, 0.62, 0.22), roughness=0.9),
+    'pl_rose_cream': dict(color=(0.82, 0.76, 0.62), roughness=0.9),
+    # round 5 (planting judge): the lot's BELTS in their own names (the backdrop keeps pl_leaf / _dark / _light): darker
+    # (x ~0.75) and less yellow than the site trees' crowns (v015000 b* 16-18 against 6-9, p28 p90 1.2-1.5 x the photo)
+    'pl_leaf_belt': dict(color=(0.07, 0.15, 0.04), roughness=0.95),
+    'pl_leaf_belt_dark': dict(color=(0.03, 0.065, 0.025), roughness=0.95),
+    'pl_leaf_belt_light': dict(color=(0.11, 0.20, 0.05), roughness=0.95),
+    'pl_leaf_belt_yellow': dict(color=(0.14, 0.18, 0.06), roughness=0.95),
     'pl_blossom': dict(color=(0.80, 0.80, 0.72), roughness=0.95),         # the white-flowering porch tree
     'pl_bark': dict(color=(0.11, 0.09, 0.07), roughness=1.0),
     'pl_bark_white': dict(color=(0.74, 0.72, 0.66), roughness=0.9),       # birch
@@ -426,11 +436,31 @@ def _probe(V, F):
     return np.vstack([V, T.mean(1), (T[:, 0] + T[:, 1]) / 2, (T[:, 1] + T[:, 2]) / 2, (T[:, 2] + T[:, 0]) / 2])
 
 
-def blob(geo, mat, c, r, rs, level=1, lump=0.22, zmin=None, guard=True, R=None):
+def _jag(U, c, jag, notch):
+    """Round 5 (planting judge: 'smooth moss-covered boulders, closed ellipsoid outlines'): a radial scale per unit
+    direction U -- 2 octaves of 3-D noise (+-jag) and 2-4 NOTCHES (dents notch deep, ~25-35 deg wide: the gaps between a
+    crown's limbs) -- from a stream seeded by the centre c alone (the plant streams stay as they were)."""
+    c = np.asarray(c, float)
+    rj = np.random.RandomState(int(abs(c[0] * 7919.0 + c[1] * 104729.0 + c[2] * 1301.0)) % 2147483629)
+    e = np.zeros(len(U))
+    for f, a in ((2.3, 1.0), (4.6, 0.5)):
+        e += a * np.sin(f * (U @ rj.normal(size=3)) + rj.uniform(0, 6.28)) * np.cos(f * 0.8 * (U @ rj.normal(size=3))
+                                                                                 + rj.uniform(0, 6.28))
+    e /= max(float(np.abs(e).max()), 1e-6)
+    s = 1.0 + jag * e
+    if notch > 0:
+        for _ in range(rj.randint(2, 5)):
+            d = _unit(rj.normal(size=3) * (1.0, 1.0, 0.6))
+            w = np.exp(-(1.0 - U @ d) / rj.uniform(0.06, 0.12))
+            s *= 1.0 - notch * rj.uniform(0.7, 1.15) * w
+    return np.maximum(s, 0.35)
+
+
+def blob(geo, mat, c, r, rs, level=1, lump=0.22, zmin=None, guard=True, R=None, jag=0.0, notch=0.0):
     """A lumpy ellipsoid: centre c, radii r (scalar or 3), smooth-shaded.  zmin: nothing hangs below this height.
     R: 3 x 3, its columns are the directions of the three radii (a hanging spray, a pad along its branch).
     guard: near the house it is shrunk / pushed away until it is clear (dropped if it cannot be); returns True if
-    it was placed."""
+    it was placed.  jag / notch (round 5, opt-in): a ragged hull (_jag)."""
     U, F = _ico(level)
     r = np.broadcast_to(np.asarray(r, float), (3,))
     d = np.zeros(len(U))
@@ -440,6 +470,8 @@ def blob(geo, mat, c, r, rs, level=1, lump=0.22, zmin=None, guard=True, R=None):
         d += a * np.sin(f * (U @ k) + rs.uniform(0, 6.28)) * np.cos(f * 0.7 * (U @ k2) + rs.uniform(0, 6.28))
     c = np.asarray(c, float)
     D = U * (1.0 + lump * d)[:, None] * r
+    if jag or notch:
+        D = D * _jag(U, c, jag, notch)[:, None]
     if R is not None:
         D = D @ np.asarray(R, float).T
     V = D + c
@@ -1688,13 +1720,85 @@ def poplar(geo, xy, h, r, rs, z=None):
     blob(geo, 'pl_leaf', (x, y, z + 0.58 * h), (r, r, 0.43 * h), rs, level=1, lump=0.12)
 
 
-def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
+BELT_JAG = (0.30, 0.22)        # round 5: the lot belts' crown hulls -- noise +-30 %, notches 22 % deep (_jag)
+BELT_FRINGE = dict(size=0.6, density=0.42, top=-0.05)      # their leaf-card fringe near the lot (x the tree's share)
+BELT_CELLS = {'pl_leaf_belt_dark': (2, 3), 'pl_leaf_belt': (1, 2), 'pl_leaf_belt_light': (0, 1),
+              'pl_leaf_belt_yellow': (0, 1)}
+
+
+def _belt_crown(geo, xy, h, r, rs, leaf, z, form, cards, bury, fringe):
+    """Round 5 (planting judge: the belts read as rows of separate round heads / moss boulders): a lot-belt tree whose
+    lumps have RAGGED hulls (BELT_JAG: noise + notches, level 1 throughout) and, near the lot (fringe > 0), a fringe
+    of leaf cards over their upper part in the crown's own colour (BELT_CELLS) -- a leafy, broken outline.  The forms
+    are r3b's (0 round, 1 broad, 2 upright, 3 high-crowned), the stream's draws as before."""
+    x, y = xy
+    form = rs.choice(4, p=(0.34, 0.26, 0.2, 0.2)) if form is None else form
+    lump = rs.uniform(0.16, 0.30)
+    jg, nt = BELT_JAG
+    lumps = []
+
+    def put(c, rad, level=1):
+        if blob(geo, leaf, c, rad, rs, level=level, lump=lump, jag=jg, notch=nt):
+            lumps.append((np.asarray(c, float), np.asarray(np.broadcast_to(rad, (3,)), float)))
+    if form == 0:
+        tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.45 * h)], [0.025 * h, 0.012 * h], n=4)
+        put((x, y, z + 0.57 * h), (0.78 * r, 0.78 * r, 0.44 * h))
+        a0 = rs.uniform(0, 6.28)
+        for i in range(3):
+            a = a0 + i * 2.094 + rs.uniform(-0.3, 0.3)
+            rr = r * rs.uniform(0.46, 0.64)
+            zc = z + h * rs.uniform(0.30, 0.55)
+            put((x + 0.55 * r * math.cos(a), y + 0.55 * r * math.sin(a), zc), (rr, rr, min(rr, zc - z - 0.6)))
+    elif form == 1:
+        tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.5 * h)], [0.035 * h, 0.02 * h], n=5)
+        put((x, y, z + 0.70 * h), (0.82 * r, 0.82 * r, 0.32 * h))
+        a0 = rs.uniform(0, 6.28)
+        for i in range(5):
+            a = a0 + i * 6.283 / 5 + rs.uniform(-0.3, 0.3)
+            rr = r * rs.uniform(0.42, 0.58)
+            zc = z + h * rs.uniform(0.48, 0.66)
+            put((x + 0.68 * r * math.cos(a), y + 0.68 * r * math.sin(a), zc), (rr, rr, 0.72 * rr))
+    elif form == 2:
+        tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.35 * h)], [0.022 * h, 0.012 * h], n=4)
+        put((x, y, z + 0.60 * h), (0.62 * r, 0.62 * r, 0.42 * h))
+        a0 = rs.uniform(0, 6.28)
+        for i in range(2):
+            a = a0 + i * 3.14 + rs.uniform(-0.6, 0.6)
+            rr = r * rs.uniform(0.38, 0.50)
+            zc = z + h * rs.uniform(0.34, 0.5)
+            put((x + 0.45 * r * math.cos(a), y + 0.45 * r * math.sin(a), zc), (rr, rr, 1.3 * rr))
+    else:
+        top = np.array([x + rs.normal(scale=0.04 * h), y + rs.normal(scale=0.04 * h), z + 0.8 * h])
+        tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.42 * h), top], [0.03 * h, 0.022 * h, 0.008 * h], n=5)
+        a0 = rs.uniform(0, 6.28)
+        for i in range(6):
+            a = a0 + i * 2.39996
+            t = (i + 0.5) / 6
+            rr = r * rs.uniform(0.42, 0.60)
+            k = r * (0.62 - 0.45 * abs(t - 0.4)) * rs.uniform(0.6, 1.0)
+            put((top[0] + k * math.cos(a), top[1] + k * math.sin(a), z + h * (0.50 + 0.42 * t) - 0.5 * rr),
+                (rr, rr, 0.75 * rr))
+    if cards is not None and fringe > 0.02:
+        cells = BELT_CELLS.get(leaf, (1, 2))
+        F = BELT_FRINGE
+        for c, rad in lumps:
+            tag = 'belt%d' % len(bury)
+            _hedge_fringe(cards, cells, c, rad, _rs2('beltfr', c[0], c[1], c[2]), zmin=z + 0.3, tag=tag,
+                          size=F['size'] * (1.0 + 0.25 * _sstep(rad.max(), 2.0, 3.5)), density=F['density'] * fringe,
+                          top=F['top'])
+            bury.append((c, rad, tag, None))
+    return lumps
+
+
+def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False, cards=None, bury=None, fringe=0.0):
     """A cheap backdrop / belt tree.  Forms (drawn at random unless given), so that a belt is not a row of copies:
     0 round (a crown with three shoulders, closed to ~1 m over the ground), 1 broad oak (a low wide dome with lobes
     round its rim), 2 upright oval, 3 high-crowned (a bare stem to 0.4 h, loose clusters).  far: 0 in the lot's belts, 1 / 2 / 3 = the
     surroundings by distance (fewer shoulders, coarser lobes)."""
     x, y = xy
     z = _gz(x, y) if z is None else z
+    if not far:
+        return _belt_crown(geo, (x, y), h, r, rs, leaf, z, form, cards, bury, fringe)
     form = rs.choice(4, p=(0.34, 0.26, 0.2, 0.2)) if form is None else form
     lump = rs.uniform(0.16, 0.30)
     lv = 0 if (far or r < 2.2) else 1
