@@ -333,13 +333,17 @@ const FLAG = {
 // smaller stones and more of them (12 - 45 cm, a few 60 cm), packed so no course runs on, every joint wandering ~2 cm (the
 // stones bow and lean like split fieldstone), 16 mm of recessed grey mortar, a cooler palette (grey-blue, olive-grey and
 // charcoal beside the buff and rust)
-const FIRE_PAL = [[[0.48, 0.43, 0.34], 0.18], [[0.56, 0.52, 0.45], 0.10], [[0.42, 0.30, 0.19], 0.12], [[0.32, 0.34, 0.355], 0.16],
-  [[0.37, 0.375, 0.34], 0.14], [[0.15, 0.14, 0.13], 0.10], [[0.43, 0.37, 0.27], 0.10], [[0.25, 0.25, 0.235], 0.10]];
-const FIRE = { ...STONE, seed: 79, tile: 2.4, units: 80, palette: FIRE_PAL, toneVar: 0.55, joint: 0.016, jointColor: [0.12, 0.118, 0.11], jointDepth: 0.02,
-  bevel: 0.02, bevelDepth: 0.008, round: 3.5, chip: 1.8, warp: [0.02, 0.22],
-  mottle: { stains: STAINS, amount: 0.45, s1: 3, s2: 8, band: 0.5, lines: 0.10 },
-  layout: packed(80, 80, [[4, 3, 0.07], [6, 3, 0.08], [5, 4, 0.10], [8, 4, 0.10], [6, 5, 0.10], [10, 5, 0.09], [7, 6, 0.09], [12, 6, 0.08],
-    [9, 7, 0.07], [14, 7, 0.05], [10, 9, 0.06], [16, 8, 0.04], [5, 5, 0.04], [18, 6, 0.03]], false) };
+// r4c (the r4b render at p24, full size: the stones read ~5x too dark, a busy mosaic of 12 cm pebbles in black joints;
+// p24 shows 20 - 55 cm stones in thin grey joints, buff / cream / rust / blue-grey, front face 164 150 135): 4 cm units,
+// stones 16 - 56 x 8 - 24 cm, 10 mm of grey mortar and a narrow bevel, the palette lighter and back toward p24's buff
+// (an olive-grey and a blue-grey kept for p23's cooler read), the joints still wandering
+const FIRE_PAL = [[[0.52, 0.45, 0.34], 0.20], [[0.60, 0.55, 0.47], 0.12], [[0.45, 0.31, 0.19], 0.12], [[0.36, 0.37, 0.38], 0.14],
+  [[0.40, 0.40, 0.35], 0.14], [[0.17, 0.155, 0.14], 0.08], [[0.47, 0.39, 0.28], 0.12], [[0.29, 0.285, 0.27], 0.08]];
+const FIRE = { ...STONE, seed: 79, tile: 2.4, units: 60, palette: FIRE_PAL, toneVar: 0.50, joint: 0.010, jointColor: [0.21, 0.205, 0.19], jointDepth: 0.016,
+  bevel: 0.012, bevelDepth: 0.005, round: 3, chip: 1.2, warp: [0.016, 0.3],
+  mottle: { stains: STAINS, amount: 0.35, s1: 3, s2: 8, band: 0.5, lines: 0.10 },
+  layout: packed(60, 60, [[4, 2, 0.06], [6, 2, 0.06], [5, 3, 0.09], [8, 3, 0.10], [6, 4, 0.10], [10, 4, 0.10], [7, 5, 0.09], [12, 5, 0.09],
+    [9, 6, 0.08], [14, 6, 0.06], [11, 4, 0.07], [5, 5, 0.04], [13, 3, 0.04], [8, 5, 0.02]], false) };
 // porch piers, the chimney, the house's stone base: the same stone in LARGER blocks -- 25 - 80 cm long, 15 - 30 cm high
 // (p01's garage base at full size, the hero's piers: blocks 20 - 30 cm high); r3's 10 - 20 cm courses read as brick
 const PIER = { ...STONE, seed: 404, tile: 2.4, units: 48, layout: courses([4, 5, 3, 6, 4, 5, 4, 6, 3, 5, 3], 5, 16, 48, 0.12), toneVar: 0.24,
@@ -1085,11 +1089,13 @@ export function register(lib) {
   // 10 - 30 m their tabs and their relief beat with the pixels into chevrons; the patch beyond is blurred along the slope).
   // The sky's light x 0.55: the sky-lit planes read 1.6x the photos' in the obliques (p28 160 against 124), the
   // sunlit ones of the top-down view hardly change
-  // r4b (checker: still ~1.5x light at v153500 / v25000 while p28 matches -- the view-dependent part): specular 0.05,
-  // the sky's light x 0.25
-  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.05, envMapIntensity: 0.25,
+  // r4b (checker: still ~1.5x light at v153500 / v25000 while p28 matches -- "the view-dependent part"): specular 0.15
+  // -> 0.05.  The sky's light stays x 0.55: at 0.25 v153500's patio roof read 149 against 150 (it is the direct sun on a
+  // plane the photo shows in shade: the session's sun, light lane) while p28's shaded planes, already near-black
+  // against the photo's ~90, went darker still
+  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.05, envMapIntensity: 0.55,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
-  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.05, envMapIntensity: 0.25,
+  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.05, envMapIntensity: 0.55,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
   lib.add('solar', (ctx) => {
     const m = new THREE.MeshStandardMaterial({ map: solarTex(ctx), roughness: 0.16, metalness: 0.0 });
@@ -1197,8 +1203,9 @@ export function register(lib) {
     detail: { kind: 'grit', size: 0.19, albedo: 0.15, normal: 0.4 }, macro: { s1: 3.7, s2: 12, amount: 0.08 } }));
   const soil = (key, color, ox, macro) => (ctx) => surface(ctx, { ...groundTex(ctx, key, { tile: 1.5, ox, oy: 222, cloud: 0.2, grain: 0.18, speck: 0.14, warm: 0.04, relief: 0.004, chips: 0.03, chipTone: 1.5 }),
     color, roughness: 1.0, swatchFade: [12, 40], detail: { kind: 'grit', size: 0.21, albedo: 0.3, normal: 0.5 }, macro: macro || { s1: 3.7, s2: 12, amount: 0.18 } });
-  // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow olive / brown drift
-  lib.add('orchard_soil', soil('h2orchard', C.orchard, 411, { s1: 0.55, s2: 2.3, amount: 0.24, tint: [0.92, 1.04, 0.85], tintAmount: 0.35 }));
+  // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow brown drift (p18 at full
+  // size: warm brown, R > G > B -- not olive)
+  lib.add('orchard_soil', soil('h2orchard', C.orchard, 411, { s1: 0.55, s2: 2.3, amount: 0.24, tint: [1.06, 0.98, 0.86], tintAmount: 0.35 }));
   lib.add('yard_soil', soil('h2bedsoil', [0.085, 0.06, 0.042], 655));
   lib.add('timber', (ctx) => timberLook(ctx, C.timber));
   lib.add('edging_dark', (ctx) => timberLook(ctx, C.edging, 0.8, 0.15));

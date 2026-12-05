@@ -640,7 +640,9 @@ export class Stage {
     const float = r.capabilities.isWebGL2 && !!r.extensions.get('EXT_color_buffer_float');
     const rt = new THREE.WebGLRenderTarget(S, S, { type: float ? THREE.FloatType : THREE.UnsignedByteType, depthBuffer: true,
       minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
-    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: BNC_FRAG, side: THREE.DoubleSide });
+    // (front faces only, as the materials draw them from above: the open top of a massing box shows its floor, not the
+    // inside of its underside -- the upper storey over the rear patio)
+    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: BNC_FRAG, side: THREE.FrontSide });
     const meshes = [];
     const under = (o, re) => { for (let p = o, i = 0; p && i < 5; p = p.parent, i++) if (re.test(p.name || '')) return true; return false; };
     const box = new THREE.Box3();

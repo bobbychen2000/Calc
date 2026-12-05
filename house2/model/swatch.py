@@ -476,8 +476,9 @@ SWATCHES = [
     # the path round the play yard: blue-grey crushed rock (p19's sunlit path 171 181 181 against the r3 render's
     # 156 153 150 beside chips that match)
     # r4b (checker: now a little light and cool -- p19 153 158 150 against 172 174 174): 0.87 x, B ~0.95 G
+    # r4c (p19's sunlit path 138 134 125 against r4b's 162 164 155): a further 0.85 x, R ~ G > B
     dict(name='gravel', mats=['gravel_path'], ppm=64, delight=0.25, contrast=0.9, sat=0.4, clip=(0.9, 1.15),
-         albedo=(0.335, 0.365, 0.347),
+         albedo=(0.295, 0.293, 0.272),
          quilt=dict(size=(2.0, 2.0), block=0.4, overlap=0.1, aug=True, seed=9),
          expect='gravel_path', pieces=[dict(photo='p29', px=(1810, 800), off=(-0.55, -1.0), size=(0.8, 3.4))]),
     # the vegetable garden's crushed stone: the two aisles between the beds, quilted to a 3 m tile.  The whole garden
@@ -505,8 +506,10 @@ SWATCHES = [
     # field -- moss and grass patches, leaf drifts, what is left of the bare trees a soft shade.  Greyer and darker
     # than the aerial's winter tone (p18's bank 125 106 101 against the r3 render's 155 140 112)
     # r4b (checker: p18's bank a smooth grey-mauve, 141 124 118 against the photo's olive-tan 124 122 105): G ~ R
+    # r4c (re-measured on the sunlit bank, 1100 px, x 700-1000 / y 355-395: photo 117 104 92, the judge's / checker's /
+    # r4b renders 173 / 194 / 182 -- every round 2.2-2.6x too light in linear): 0.57 x, warm brown (R / B 1.57)
     dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.2,
-         albedo=(0.29, 0.29, 0.215), expect='orchard_soil', clip=(0.55, 1.55),
+         albedo=(0.165, 0.14, 0.105), expect='orchard_soil', clip=(0.55, 1.55),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=17),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0)), sigma=0.3, gain=0.9, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),

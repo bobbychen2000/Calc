@@ -142,8 +142,8 @@ const HAZE_OUT = /* glsl */`
 const NPROF = 48;
 const FAR_PARS = /* glsl */`
 uniform vec4 uBdT0, uBdT1, uBdT2, uBdT3, uBdT4, uBdT5, uBdT6, uBdL;
-uniform float uBdProf[ ${NPROF} ];
-uniform vec3 uBdProfA;       // the rim's skyline profile: first azimuth (deg), step, knots
+uniform sampler2D uBdProfT;  // the rim's skyline profile (knots in a 1-row float texture: a uniform array indexed by a
+uniform vec3 uBdProfA;       // computed int stepped the skyline in SwiftShader); first azimuth (deg), step, knots
 uniform sampler2D uBdMask;
 uniform vec3 uBdMaskB;
 uniform vec2 uBdPz;          // the projection's z row (depth of the hit)
@@ -168,7 +168,7 @@ float bdTerrain( vec2 q ) {
   if ( uBdProfA.z > 1.5 ) {
     float u = clamp( ( deg - uBdProfA.x ) / uBdProfA.y, 0.0, uBdProfA.z - 1.0 );
     int i = int( min( floor( u ), uBdProfA.z - 2.0 ) );
-    float pv = mix( uBdProf[ i ], uBdProf[ i + 1 ], u - float( i ) );
+    float pv = mix( texelFetch( uBdProfT, ivec2( i, 0 ), 0 ).r, texelFetch( uBdProfT, ivec2( i + 1, 0 ), 0 ).r, u - float( i ) );
     float a1 = uBdProfA.x + uBdProfA.y * ( uBdProfA.z - 1.0 );
     h = mix( h, pv, bdSS( uBdProfA.x - 6.0, uBdProfA.x, deg ) * ( 1.0 - bdSS( a1, a1 + 6.0, deg ) ) );
   }
@@ -188,6 +188,9 @@ vec4 bdMaskAt( vec2 q ) {
   vec2 uv = ( q - uBdMaskB.xy ) / uBdMaskB.z;
   if ( uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 ) return vec4( 0.0 );
   return texture2D( uBdMask, uv );
+}
+float bdShore( float r, float a ) {
+  return smoothstep( 0.70, 0.78, cos( a - uBdT0.z ) ) * bdSS( uBdT6.z - 230.0, uBdT6.z - 130.0, r );
 }
 float bdFarHill( float r, float a ) { return bdSS( 1350.0, 1500.0, r ) * smoothstep( 0.25, 0.55, cos( a - uBdT0.z ) ); }
 // land use at a point (slow: every few steps): x tree density, y house share, z open grass, w water (the bay)
@@ -214,6 +217,10 @@ vec4 bdLand( vec2 q ) {
   // r5 marsh drew a pale band there), then the bay from uBdT6.z to the hills' foot - uBdT6.w, its shore ragged
   float town = sec * bdSS( 1150.0, 1250.0, r ) * ( 1.0 - bdSS( uBdT6.z - 20.0, uBdT6.z + 10.0, r ) );
   dens = mix( dens, 0.42 * mix( 0.7, 1.2, n2 ), town ); house = mix( house, 0.9, town ); open *= 1.0 - town;
+  // the shore's last ~150 m: low and flat (p28's pale strip of flats right under the bay; p28's far rays come in
+  // level there -- the camera stands below the lifted flats -- so anything tall hid the bay)
+  float shore = bdShore( r, a );
+  dens *= 1.0 - 0.9 * shore; house *= 1.0 - 0.9 * shore;
   float bay = smoothstep( 0.74, 0.80, cos( a - uBdT0.z ) ) * bdSS( uBdT6.z - 15.0, uBdT6.z + 15.0, r + 25.0 * ( n2 - 0.5 ) )
             * ( 1.0 - bdSS( rhl - uBdT6.w - 25.0, rhl - uBdT6.w, r + 40.0 * ( n1 - 0.5 ) ) );
   // (r10) the hills over the bay are ~15 km off in truth: no crowns stand on their skyline (p28 shows it smooth), the
@@ -416,8 +423,8 @@ vec3 bdHazeCol = vec3( 0.8 );
   float gN = bdVN( ck / 52.0 + 4.7 );
   float sv = clamp( gN + ( ( lk < 1.0 ? w2.y : 0.5 ) - 0.5 ) * 0.35, 0.0, 1.0 );
   // (warmer than r5's: the sky's light on the crowns' tops had turned them blue-grey -- p28's mid canopy 107 101 80)
-  vec3 olive = vec3( 0.070, 0.075, 0.030 ), dark = vec3( 0.036, 0.048, 0.022 ), blue = vec3( 0.050, 0.060, 0.038 ),
-       yell = vec3( 0.100, 0.100, 0.030 );
+  vec3 olive = vec3( 0.080, 0.085, 0.034 ), dark = vec3( 0.042, 0.055, 0.025 ), blue = vec3( 0.058, 0.068, 0.043 ),
+       yell = vec3( 0.112, 0.110, 0.034 );
   vec3 leafC = sv < 0.34 ? olive : sv < 0.56 ? dark : sv < 0.70 ? blue : sv < 0.80 ? olive * 1.15 : yell;
   // bare winter crowns (p28 toward the bay, February): coherent stands, none toward the ridge (the spring approach
   // frame shows every crown in leaf); their twigs let the floor show through -- a fractional cover, as albedo
@@ -494,8 +501,10 @@ vec3 bdHazeCol = vec3( 0.8 );
     { vec2 hq = qh / BD_HC; float sy = fract( hq.y ); st = bdStreetK * step( mod( floor( hq.y + 0.5 ), 2.0 ), 0.5 ) * ( 1.0 - smoothstep( 0.055, 0.07, min( sy, 1.0 - sy ) ) ); }
     g = mix( g, vec3( 0.075, 0.075, 0.078 ), st );
     g = mix( g, vec3( 0.20, 0.20, 0.195 ), m.b );      // the freeway (concrete, light in p28)
-    float fh = bdFarHill( rh, atan( qh.y - uBdC0.y, qh.x - uBdC0.x ) );
+    float aq = atan( qh.y - uBdC0.y, qh.x - uBdC0.x );
+    float fh = bdFarHill( rh, aq );
     g = mix( g, vec3( 0.040, 0.052, 0.036 ) * ( 0.75 + 0.5 * tone ), fh );      // the far hills' forest, as a mean
+    g = mix( g, mix( vec3( 0.22, 0.215, 0.20 ), vec3( 0.15, 0.15, 0.14 ), tone ), bdShore( rh, aq ) * ( 1.0 - bdLandP.w ) );
     bdAlb = g;
     bdWater = max( m.a, bdLandP.w );
     bdAO = mix( 0.62, 1.0, max( bdLandP.z, m.r ) );
@@ -564,7 +573,7 @@ function farField(ctx, opts = {}) {
     uBdT0: { value: new THREE.Vector4() }, uBdT1: { value: new THREE.Vector4() }, uBdT2: { value: new THREE.Vector4() },
     uBdT3: { value: new THREE.Vector4() }, uBdT4: { value: new THREE.Vector4() }, uBdT5: { value: new THREE.Vector4(0, 1, 2, 0) },
     uBdT6: { value: new THREE.Vector4(0, 0, 1440, 40) }, uBdL: { value: new THREE.Vector4(88, 104, 15, 0) },
-    uBdProf: { value: new Array(NPROF).fill(0) }, uBdProfA: { value: new THREE.Vector3(0, 1, 0) },
+    uBdProfT: { value: null }, uBdProfA: { value: new THREE.Vector3(0, 1, 0) },
     uBdC0: { value: new THREE.Vector2() }, uBdMask: { value: null }, uBdMaskB: { value: new THREE.Vector3(0, 0, 1) },
     uBdPz: { value: new THREE.Vector2(-1, -0.2) },
     uBdClay: { value: new THREE.Vector3(0.80, 0.79, 0.76) }, uBdClayW: { value: new THREE.Vector3(0.47, 0.65, 0.73) },
@@ -576,6 +585,7 @@ function farField(ctx, opts = {}) {
     m.defines = { BD_CLAY: '' };
   }
   U.uBdMask.value = emptyMask();
+  U.uBdProfT.value = profTex(null);
   m.userData.backdrop = U;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -606,6 +616,15 @@ function farField(ctx, opts = {}) {
   return m;
 }
 
+function profTex(prof) {
+  const d = new Float32Array(NPROF * 4);
+  if (prof) for (let i = 0; i < Math.min(NPROF, prof.length); i++) d[4 * i] = prof[i];
+  const t = new THREE.DataTexture(d, NPROF, 1, THREE.RGBAFormat, THREE.FloatType);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 function emptyMask() {
   const t = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
   t.needsUpdate = true;
@@ -628,7 +647,7 @@ function setup(U, bd) {
   U.uBdT6.value.set(tl[4], 0, by[0], by[1]);
   if (T.prof && T.prof.length > 3) {
     const k = Math.min(NPROF, T.prof.length - 2);
-    for (let i = 0; i < k; i++) U.uBdProf.value[i] = T.prof[2 + i];
+    U.uBdProfT.value = profTex(T.prof.slice(2));
     U.uBdProfA.value.set(T.prof[0], T.prof[1], k);
   }
   U.uBdL.value.set(bd.rs, bd.rr, bd.hmax, 0);
