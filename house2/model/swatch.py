@@ -464,8 +464,9 @@ SWATCHES = [
     # wood chips: the grain from the play yard in p19 at 160-330 px/m (two sunlit fields between the swing frame's
     # legs and chains), quilted (chips have no grain direction); r3b: under it the aerial's own mottle of a clear
     # 4 m field (trodden darker patches, fresh golden ones, twigs: the photos' sd 42-46 against the r3 sheet's 14-19)
+    # r4b (checker: the sunlit chips too orange, R-B 91 against p19's 63): less red, more blue
     dict(name='chips', mats=['wood_chips'], ppm=64, delight=0.4, contrast=1.1, sat=1.1, clip=(0.6, 1.4), chroma=0.2,
-         albedo=(0.66, 0.46, 0.262), expect='wood_chips',
+         albedo=(0.62, 0.465, 0.305), expect='wood_chips',
          quilt=dict(size=(4.0, 4.0), block=0.7, overlap=0.18, aug=True, seed=3),
          macro=dict(pieces=[dict(photo='p29', px=(2130, 700), off=(0.0, 0.0), size=(1.6, 5.4), turn=1),
                              dict(photo='p29', px=(2132, 842), off=(0.0, 0.0), size=(3.7, 2.2))], sigma=0.12, gain=1.8, delight=2.5, sat=0.6,
@@ -474,8 +475,9 @@ SWATCHES = [
                [dict(photo='p19', plane=dict(z=1.88, u=(13.05, 13.7), v=(-6.5, -1.9)))]]),
     # the path round the play yard: blue-grey crushed rock (p19's sunlit path 171 181 181 against the r3 render's
     # 156 153 150 beside chips that match)
+    # r4b (checker: now a little light and cool -- p19 153 158 150 against 172 174 174): 0.87 x, B ~0.95 G
     dict(name='gravel', mats=['gravel_path'], ppm=64, delight=0.25, contrast=0.9, sat=0.4, clip=(0.9, 1.15),
-         albedo=(0.385, 0.42, 0.445),
+         albedo=(0.335, 0.365, 0.347),
          quilt=dict(size=(2.0, 2.0), block=0.4, overlap=0.1, aug=True, seed=9),
          expect='gravel_path', pieces=[dict(photo='p29', px=(1810, 800), off=(-0.55, -1.0), size=(0.8, 3.4))]),
     # the vegetable garden's crushed stone: the two aisles between the beds, quilted to a 3 m tile.  The whole garden
@@ -502,16 +504,17 @@ SWATCHES = [
     # the orchard bank's bare soil (aerial): the grain quilted from two clear pieces, under it the bank's own 6 m
     # field -- moss and grass patches, leaf drifts, what is left of the bare trees a soft shade.  Greyer and darker
     # than the aerial's winter tone (p18's bank 125 106 101 against the r3 render's 155 140 112)
-    dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.1,
-         albedo=(0.34, 0.295, 0.24), expect='orchard_soil', clip=(0.6, 1.5),
+    # r4b (checker: p18's bank a smooth grey-mauve, 141 124 118 against the photo's olive-tan 124 122 105): G ~ R
+    dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.2,
+         albedo=(0.29, 0.29, 0.215), expect='orchard_soil', clip=(0.55, 1.55),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=17),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0)), sigma=0.3, gain=0.9, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),
                  dict(photo='p29', px=(2215, 1175), off=(0.0, 0.0), size=(1.8, 1.0))]),
     # leaf litter under the tree belts: the same grain and field (turned), darker and olive -- the aerial's borders
     # read 64 64 42 (129 131 75 in the sun) against the r3 render's 119 109 75
-    dict(name='litter', mats=['leaf_litter'], ppm=48, delight=0.7, contrast=1.1,
-         albedo=(0.21, 0.19, 0.14), expect='orchard_soil', clip=(0.6, 1.5),
+    dict(name='litter', mats=['leaf_litter'], ppm=48, delight=0.7, contrast=1.2,
+         albedo=(0.20, 0.198, 0.145), expect='orchard_soil', clip=(0.55, 1.55),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=23),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0), turn=1), sigma=0.3, gain=1.0, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),
@@ -544,7 +547,7 @@ SWATCHES = [
     # three columns of whole stones.  Rust, buff, cream and slate stones in dark joints.  r4: less orange, lighter (p24's lit side
     # 169 158 143 against 147 128 105, p22's front in shade 52 52 51 against 44 42 40)
     dict(name='fieldstone', mats=['yard_fieldstone'], when=dict(fieldstone='wall_block'), ppm=160, delight=0.5,
-         contrast=0.9, sat=1.0, clip=(0.4, 1.6), albedo=(0.32, 0.265, 0.222), overlap=0.1,
+         contrast=0.9, sat=1.0, clip=(0.4, 1.6), albedo=(0.31, 0.272, 0.236), overlap=0.1,      # (r4b: cooler -- p23 olive-grey)
          cols=[[dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 1.25, 0.0, 0.82)),
                 dict(photo='p24', quad=SEAT, size=(3.0, 0.46), crop=(0.35, 1.6, 0.0, 0.46))],
                [dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 0.74, 0.82, 2.10))],

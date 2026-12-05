@@ -34,16 +34,17 @@ uniform sampler2D uCanMap;      // r sky seen at the ground (up-facing), g at 1.
 uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), 0
 uniform vec4 uCanK;             // on, the ground's light under a full crown, lowest height, height range (three y)
 float canV = 1.0;
-uniform sampler2D uBncMap;      // the ground's light (Stage.buildBounce): rgb its radiance / uBncK.y (mipmapped), a its height
+uniform sampler2D uBncMap;      // the ground's light (Stage.buildBounce): rgb sqrt(radiance / scale) (mipmapped), a its height
 uniform vec4 uBncXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), cell (m)
-uniform vec4 uBncK;             // on, radiance scale, lowest height, height range (three y)
-vec3 bncAt( vec2 q, float lod ) {
+uniform vec4 uBncK;             // on, radiance scale x gain, lowest height, height range (three y)
+vec3 bncAt( vec2 q, float lod ) {      // (stored as the square root: the dark covered ground keeps its precision)
   vec2 uv = vec2( q.x - uBncXf.x, uBncXf.y - q.y ) * uBncXf.z;
   #if __VERSION__ >= 300
-  return textureLod( uBncMap, uv, lod ).rgb;
+  vec3 c = textureLod( uBncMap, uv, lod ).rgb;
   #else
-  return texture2D( uBncMap, uv ).rgb;
+  vec3 c = texture2D( uBncMap, uv ).rgb;
   #endif
+  return c * c;
 }
 ` + THREE.ShaderChunk.envmap_physical_pars_fragment;
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(
@@ -152,6 +153,11 @@ export const LOOK = {
   // dusk: its glow stands in one fixed direction (az: the looks' dusk was tuned with the old sun 345 + 95), not the
   // chosen view's sun turned by 95 deg (every view had its own dusk)
   dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45, az: 80 },
+  // overcast (build.py SUNS overcast: p23 / p24): no sun -- the whole light from the cloud deck (sky.js SKIES.overcast,
+  // whose light scale sets the level: level open ground as bright as the photographs show it, which a photographer
+  // exposes up), the sun's direction kept for the dome's faint brightening and the looks' form term; env as the day's
+  // (mirror-like materials keep their 1 / envGain)
+  overcast: { exposure: 1.0, sun: 0, sunColor: 0xf4f2ee, env: 0.95 },
   shadow: { size: 4096, half: 34, near: 1, far: 220, bias: -0.00025, normalBias: 0.035, radius: 2.5 },
   // phones: a quarter of the shadow map's memory (34 MB instead of 134); texels 3.3 cm instead of 1.7, so twice the bias
   shadowPhone: { size: 2048, normalBias: 0.07 },
@@ -159,6 +165,17 @@ export const LOOK = {
   // (p01 / hero: x1.12).  The named views' own suns light the faces they show, so it hardly acts there.
   backlit: 0.25,
 };
+
+// The ground's bounce (shader above, Stage.buildBounce): the map's radiance scale (8-bit square roots of L / scale),
+// the gain for the light that goes on bouncing between a porch's floor, walls and ceiling (a white porch is a light
+// box: the one-bounce form factor alone left p23's ceiling at ~0.2 of the open deck, the photographs ~0.4-0.6), the
+// height above which a part's mesh is no ground (roofs, ceilings, soffits: their floors are drawn from above instead),
+// and the ground heights' 8-bit range.
+export const BNC = { scale: 4, gain: 1.0, clip: 2.0, yMin: -5, yRange: 25, size: 320 };
+const BNC_PART = /^(ground_|pool_)/, BNC_SKIP = /^(ground_far|pl_far|pl_nb_)/;
+const BNC_FRAG = /* glsl */`varying float vY;
+void main() { float h = clamp( ( vY - ( ${BNC.yMin.toFixed(1)} ) ) / ${BNC.yRange.toFixed(1)}, 0.0, 1.0 ) * 255.0;
+  gl_FragColor = vec4( floor( h ) / 255.0, fract( h ), 0.0, 1.0 ); }`;
 
 export class Stage {
   // opts.phone: the lighter tier for phones (shadow map size)
@@ -219,6 +236,17 @@ export class Stage {
       uCanK: { value: new THREE.Vector4(0, CAN.ground, CAN.yMin, CAN.yRange) } };
     this.canOff = { uCanMap: { value: blank }, uCanXf: { value: new THREE.Vector4(0, 0, 1, 0) },
       uCanK: { value: new THREE.Vector4(0, 1, 0, 1) } };
+    // the ground's bounce (buildBounce), likewise: on where the picture hook reaches, off on the crowns' leaves
+    const bBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+    bBlank.needsUpdate = true;
+    this.bncU = { uBncMap: { value: bBlank }, uBncXf: { value: new THREE.Vector4(0, 0, 1, 1) },
+      uBncK: { value: new THREE.Vector4(0, BNC.scale * BNC.gain, BNC.yMin, BNC.yRange) } };
+    this.bncOff = { uBncMap: { value: bBlank }, uBncXf: { value: new THREE.Vector4(0, 0, 1, 1) },
+      uBncK: { value: new THREE.Vector4(0, 1, 0, 1) } };
+    this.bounceOn = opts.bounce !== false;
+    this.bounceDirty = false;
+    this.overcast = false;                  // an overcast photograph's light (setOvercast)
+    this.viewExp = 1;                       // a view's own exposure factor (build.py SUNS ev)
     this.picture = new Picture(this);
     this.refine = false;                    // progressive refinement of stills (main.js turns it on)
     this.skyMean = new THREE.Color(0, 0, 0);
@@ -260,7 +288,7 @@ export class Stage {
     const to = this.sunAnim ? this.sunAnim.to : this.sunDir;
     const daz = ((az - to.az) % 360 + 540) % 360 - 180;
     if (Math.abs(daz) < 1e-3 && Math.abs(el - to.el) < 1e-3) return;
-    if (ms > 0 && this.time === 'day' && this.envRT) {
+    if (ms > 0 && this.skyKey === 'day' && this.envRT) {
       const from = { ...this.sunDir }, dz = ((az - from.az) % 360 + 540) % 360 - 180;
       this.sunAnim = { from, daz: dz, del: el - from.el, to: { az, el }, t0: performance.now(), ms };
       this.needs = true;
@@ -273,10 +301,28 @@ export class Stage {
 
   setTime(t) { this.time = t; this.applyLight(); }
 
+  // the sky the light comes from: the time of day, or the overcast sky by day (setOvercast)
+  get skyKey() { return this.time === 'day' && this.overcast ? 'overcast' : this.time; }
+
+  // an overcast view (main.js: build.py SUNS overcast): no sun, the cloud deck's light; the next view's sun undoes it.
+  // opts.az / el: the sun's direction behind the clouds (the dome's faint brightening), else the current one is kept
+  setOvercast(on, opts = {}) {
+    on = !!on;
+    const dir = Number.isFinite(opts.az) && Number.isFinite(opts.el);
+    if (on === this.overcast && !dir) return;
+    this.overcast = on;
+    this.sunAnim = null;
+    if (dir) this.sunDir = { az: opts.az, el: opts.el };
+    this.applyLight();
+  }
+
+  // the ground's bounce is drawn again before the next frame (light, mode or materials changed)
+  bounceChanged() { this.bounceDirty = true; this.needs = true; }
+
   // the sun's light, its direction in the dome, and the exposure that goes with its height; returns the sun's
   // direction (three axes)
   placeSun() {
-    const L = LOOK[this.time];
+    const L = LOOK[this.skyKey];
     const el = THREE.MathUtils.degToRad(this.time === 'dusk' ? 1.5 : this.sunDir.el);
     const az = THREE.MathUtils.degToRad(this.time === 'dusk' ? L.az : this.sunDir.az);
     // unit vector toward the sun in model axes, then three axes
@@ -300,7 +346,7 @@ export class Stage {
   }
 
   applyLight() {
-    const L = LOOK[this.time];
+    const key = this.skyKey, L = LOOK[key];
     // the lighting sky's upper hemisphere: its mean radiance (picture.js, looks/cover.js) and its irradiance on a
     // level surface (cosine-weighted samples); its ground, as the environment map holds it (picture.js)
     this.skyMean.setRGB(0, 0, 0);
@@ -308,24 +354,25 @@ export class Stage {
     for (let i = 0; i < 64; i++) {
       const a = i * 2.399963, u = (i + 0.5) / 64;
       let y = u, c = Math.sqrt(1 - y * y);
-      this.skyMean.add(skyRadiance(this.time, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env));
+      this.skyMean.add(skyRadiance(key, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env));
       y = Math.sqrt(1 - u); c = Math.sqrt(u);
-      const r = skyRadiance(this.time, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env);
+      const r = skyRadiance(key, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env);
       eUp += 0.2126 * r.r + 0.7152 * r.g + 0.0722 * r.b;
     }
     this.skyMean.multiplyScalar(1 / 64);
     this.eUp = eUp / 64;                   // as an albedo multiplier (irradiance / pi), like the sun's term below
-    this.skyGround.copy(groundRadiance(this.time, L.env)).multiplyScalar(Math.PI);
+    this.skyGround.copy(groundRadiance(key, L.env)).multiplyScalar(Math.PI);
     this.picture.skyGround.value.copy(this.skyGround);      // always: the canopy term splits sky and ground every frame
     const d = this.placeSun();
-    this.sky.set(this.time, d);
+    this.sky.set(key, d);
     if (this.envRT) this.envRT.dispose();
-    this.envRT = this.sky.environment(this.pmrem, this.time, d, L.env);
+    this.envRT = this.sky.environment(this.pmrem, key, d, L.env);
     this.scene.environment = this.envRT.texture;
     this.picture.reset();
     this.shadowsChanged();
     this.envGain = L.env;                // the image-based light is this much brighter than the sky looks: mirror-like
                                          // materials (glass, water) divide their envMapIntensity by it (stage.envGain)
+    this.bounceDirty = true;
     this.needs = true;
   }
 
@@ -395,7 +442,7 @@ export class Stage {
     this.needs = true;
   }
 
-  skyRadiance(d) { return skyRadiance(this.time, d, LOOK[this.time].env); }
+  skyRadiance(d) { const k = this.skyKey; return skyRadiance(k, d, LOOK[k].env); }
 
   // (tests) the canopy map at a model point [x, y]: sky seen at 0.3 m (up), 1.2 m and 4 m (upright), ground height
   canopyAt(p) {
@@ -569,11 +616,159 @@ export class Stage {
     U.uCanXf.value.set(c.x - half, c.z + half, 1 / (2 * half), 0);
     U.uCanK.value.x = opts.off ? 0 : 1;
     this.canopyData = { out, S, x0: c.x - half, z0: c.z + half, k: 1 / (2 * half), top, tau };
+    this.canFrame = { cam, c: c.clone(), half, S, cell };
+    this.bounceDirty = true;
     let mean = 0, under = 0;
     for (let i = 0; i < N; i++) { mean += vis[0][i]; if (vis[0][i] < 0.6) under++; }
     this.canopyInfo = { size: S, cell, half, meanUp: mean / N, under: under / N, ms: Math.round(performance.now() - t0) };
     this.needs = true;
     return this.canopyInfo;
+  }
+
+  // The ground's bounce map (shader above): the lot drawn from straight above in the canopy map's frame with its own
+  // materials and light -- the sun with its shadows (drawn first with everything in place), the sky with the canopy map
+  // and the cover -- so a cell holds the radiance the viewer gives that ground: sunlit lawn, the shaded deck under a
+  // porch roof, white clay in the white mode, the overcast sky's light.  The parts' meshes that lie wholly above
+  // BNC.clip (roofs, ceilings, soffits) are left out so the floor under them is what is drawn; the crowns and the far
+  // land too.  Then square roots of L / scale in 8 bits with mipmaps averaged in linear light, the ground's height in
+  // alpha.  Drawn before the frame after a change of the light, the mode or the materials (~0.1-0.5 s).
+  buildBounce() {
+    this.bounceDirty = false;
+    const F = this.canFrame, U = this.bncU;
+    if (!F || !this.bounceOn) { U.uBncK.value.x = 0; return null; }
+    const t0 = performance.now(), r = this.renderer, scene = this.scene, S = F.S, cam = F.cam, N = S * S;
+    const float = r.capabilities.isWebGL2 && !!r.extensions.get('EXT_color_buffer_float');
+    const rt = new THREE.WebGLRenderTarget(S, S, { type: float ? THREE.FloatType : THREE.UnsignedByteType, depthBuffer: true,
+      minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: BNC_FRAG, side: THREE.DoubleSide });
+    const meshes = [];
+    const under = (o, re) => { for (let p = o, i = 0; p && i < 5; p = p.parent, i++) if (re.test(p.name || '')) return true; return false; };
+    const box = new THREE.Box3();
+    scene.traverse((o) => {
+      if (!o.isMesh) return;
+      meshes.push(o);
+      if (o.userData.bncSel !== undefined) return;
+      const n = o.userData.matName;
+      if (!n || CANOPY.test(n) || BNC_SKIP.test(n) || under(o, BNC_SKIP)) { o.userData.bncSel = false; return; }
+      if (under(o, BNC_PART)) { o.userData.bncSel = true; return; }
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      o.userData.bncSel = box.min.y < BNC.clip;
+    });
+    const keep = { rt: r.getRenderTarget(), over: scene.overrideMaterial, col: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(),
+      auto: r.autoClear, vis: meshes.map((o) => o.visible), shadow: r.shadowMap.needsUpdate, on: U.uBncK.value.x };
+    const read = float ? new Float32Array(N * 4) : new Uint8Array(N * 4), K = float ? 1 : 1 / 255;
+    const hgt = new Float32Array(N), L = new Float32Array(N * 3), has = new Uint8Array(N);
+    try {
+      r.autoClear = true;
+      r.setRenderTarget(rt);
+      r.setClearColor(0x000000, 0);
+      if (r.shadowMap.needsUpdate) {      // the shadows with everything in place (never redrawn with the roofs hidden)
+        r.clear();
+        r.render(scene, cam);
+        keep.shadow = false;
+      }
+      r.shadowMap.needsUpdate = false;
+      U.uBncK.value.x = 0;
+      meshes.forEach((o, i) => { o.visible = keep.vis[i] && !!o.userData.bncSel; });
+      // the ground's height (the highest drawn surface), then its light
+      scene.overrideMaterial = mat;
+      r.clear();
+      r.render(scene, cam);
+      r.readRenderTargetPixels(rt, 0, 0, S, S, read);
+      for (let i = 0; i < N; i++) {
+        if (read[i * 4 + 3] * K < 0.5) continue;
+        has[i] = 1;
+        hgt[i] = BNC.yMin + (Math.round(read[i * 4] * K * 255) + read[i * 4 + 1] * K) / 255 * BNC.yRange;
+      }
+      scene.overrideMaterial = null;
+      r.clear();
+      r.render(scene, cam);
+      r.readRenderTargetPixels(rt, 0, 0, S, S, read);
+      for (let i = 0; i < N; i++) {
+        if (!has[i]) continue;
+        for (let c = 0; c < 3; c++) L[i * 3 + c] = Math.max(0, read[i * 4 + c] * K);
+      }
+    } finally {
+      scene.overrideMaterial = keep.over;
+      meshes.forEach((o, i) => { o.visible = keep.vis[i]; });
+      r.setRenderTarget(keep.rt);
+      r.setClearColor(keep.col, keep.a);
+      r.autoClear = keep.auto;
+      r.shadowMap.needsUpdate = keep.shadow;
+      U.uBncK.value.x = keep.on;
+      rt.dispose(); mat.dispose();
+    }
+    // cells with nothing drawn (the inside of the house where no ground runs under it): dark, at the height round them
+    let todo = 0;
+    for (let i = 0; i < N; i++) if (!has[i]) todo++;
+    for (let pass = 0; pass < 24 && todo; pass++) {
+      const nh = has.slice();
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          const i = y * S + x;
+          if (has[i]) continue;
+          let s = 0, n = 0;
+          if (x > 0 && has[i - 1]) { s += hgt[i - 1]; n++; }
+          if (x < S - 1 && has[i + 1]) { s += hgt[i + 1]; n++; }
+          if (y > 0 && has[i - S]) { s += hgt[i - S]; n++; }
+          if (y < S - 1 && has[i + S]) { s += hgt[i + S]; n++; }
+          if (n) { hgt[i] = s / n; nh[i] = 1; todo--; }
+        }
+      }
+      has.set(nh);
+    }
+    // the mip chain in linear light down to 1 x 1, each level stored as square roots
+    const levels = [];
+    let w = S, h = S, cur = L;
+    const enc = (src, W, H) => {
+      const out = new Uint8Array(W * H * 4);
+      for (let i = 0; i < W * H; i++) {
+        for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, src[i * 3 + c] / BNC.scale)));
+        out[i * 4 + 3] = 0;
+      }
+      return out;
+    };
+    const lvl0 = enc(L, S, S);
+    for (let i = 0; i < N; i++) lvl0[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (hgt[i] - BNC.yMin) / BNC.yRange)));
+    levels.push({ data: lvl0, width: S, height: S });
+    while (w > 1 || h > 1) {
+      const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), nxt = new Float32Array(W * H * 3);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const x0 = x * 2, y0 = y * 2, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+          for (let c = 0; c < 3; c++) {
+            nxt[(y * W + x) * 3 + c] = 0.25 * (cur[(y0 * w + x0) * 3 + c] + cur[(y0 * w + x1) * 3 + c] + cur[(y1 * w + x0) * 3 + c] + cur[(y1 * w + x1) * 3 + c]);
+          }
+        }
+      }
+      levels.push({ data: enc(nxt, W, H), width: W, height: H });
+      cur = nxt; w = W; h = H;
+    }
+    const tex = new THREE.DataTexture(lvl0, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.mipmaps = levels;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    if (U.uBncMap.value !== this.bncOff.uBncMap.value) U.uBncMap.value.dispose();
+    U.uBncMap.value = tex;
+    U.uBncXf.value.set(F.c.x - F.half, F.c.z + F.half, 1 / (2 * F.half), F.cell);
+    U.uBncK.value.set(1, BNC.scale * BNC.gain, BNC.yMin, BNC.yRange);
+    this.bounceData = { L, hgt, S, x0: F.c.x - F.half, z0: F.c.z + F.half, k: 1 / (2 * F.half) };
+    this.bounceInfo = { size: S, float, ms: Math.round(performance.now() - t0) };
+    return this.bounceInfo;
+  }
+
+  // (tests) the bounce map at a model point [x, y]: the ground's radiance (linear rgb) and height
+  bounceAt(p) {
+    const D = this.bounceData;
+    if (!D) return null;
+    const u = (p[0] - D.x0) * D.k, v = (D.z0 + p[1]) * D.k;
+    if (u <= 0 || u >= 1 || v <= 0 || v >= 1) return null;
+    const i = Math.floor(v * D.S) * D.S + Math.floor(u * D.S);
+    return { L: [D.L[i * 3], D.L[i * 3 + 1], D.L[i * 3 + 2]], z: D.hgt[i] };
   }
 
   // one animation frame: a plain render when something changed, else refinement passes until the still converges
@@ -582,9 +777,9 @@ export class Stage {
   // every showcase facade in shade; with the views' own suns that made the shade read as bright as the sun.  Steep
   // views (the aerial) are never opened.
   meter() {
-    const L = LOOK[this.time];
+    const L = LOOK[this.skyKey];
     let k = 1;
-    if (this.time === 'day' && this.sunDir && this.autoExposure !== false && LOOK.backlit) {
+    if (this.skyKey === 'day' && this.sunDir && this.autoExposure !== false && LOOK.backlit) {
       const f = this.camera.getWorldDirection(new THREE.Vector3());
       const az = THREE.MathUtils.degToRad(this.sunDir.az);
       const sun = toGL([Math.sin(az), Math.cos(az), 0]);
@@ -592,7 +787,7 @@ export class Stage {
       const toward = flat > 1e-6 ? (f.x * sun.x + f.z * sun.z) / flat : 0;
       k = 1 + LOOK.backlit * THREE.MathUtils.smoothstep(toward, -0.15, 0.75) * THREE.MathUtils.smoothstep(flat, 0.35, 0.8);
     }
-    this.renderer.toneMappingExposure = L.exposure * this.levelExp * k;
+    this.renderer.toneMappingExposure = L.exposure * this.levelExp * k * (this.viewExp || 1);
   }
 
   // a sun sweep in progress: move the light and the dome's sun, redraw the shadows; at the end the full light
@@ -609,6 +804,9 @@ export class Stage {
     if (!this.fixed) this.controls.update();
     if (this.sunAnim) this.stepSun();
     if (this.needs) {
+      if (this.bounceDirty && !this.sunAnim) {
+        try { this.buildBounce(); } catch (e) { this.bounceDirty = false; console.warn('bounce map', e); }
+      }
       this.needs = false;
       this.meter();
       this.picture.reset();

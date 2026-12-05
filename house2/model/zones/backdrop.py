@@ -37,6 +37,7 @@ MATERIALS = {
     'pl_nb_door': dict(color=(0.06, 0.045, 0.035), roughness=0.6),
     'pl_nb_garage': dict(color=(0.62, 0.60, 0.56), roughness=0.8),
     'pl_nb_coping': dict(color=(0.60, 0.58, 0.54), roughness=0.9),
+    'pl_nb_tile_pale': dict(color=(0.46, 0.32, 0.25), roughness=0.9),      # B's weathered tile (p28 196 166 152)
 }
 
 X0, Y0, X1, Y1 = plan.EXTENT
@@ -144,7 +145,7 @@ NEIGHBOURS = [
          floors=2, garage=(-1, 0.25)),
     dict(id='A2', c=(-3.6, -55.3), size=(13.8, 10.0), ang=-19.5, eave=4.4, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile',
          floors=1),
-    dict(id='B', c=(-14.0, -122.0), size=(20.0, 14.0), ang=-30, eave=6.2, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile',
+    dict(id='B', c=(-14.0, -122.0), size=(20.0, 14.0), ang=-30, eave=6.2, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile_pale',
          floors=2),
     dict(id='Bw', c=(-40.8, -138.5), size=(12.0, 10.0), ang=-30, eave=3.6, pitch=0.5, wall='pl_nb_stucco', roof='pl_far_roof_light',
          floors=1),
@@ -208,10 +209,20 @@ _HOUSE_PTS = None
 
 
 def _house_pts():
-    """The surveyed mid houses' eave corners and centres (p28 shows them over bare winter crowns)."""
+    """The surveyed mid houses' eave corners and centres (p28 shows them over bare winter crowns); (r10) and the
+    neighbours' walls -- p28 shows A's, D's and E's facades over their gardens (the denser ring had hidden A)."""
     global _HOUSE_PTS
     if _HOUSE_PTS is None:
         P = []
+        for nb in NEIGHBOURS:
+            if nb['id'] in ('Bw', 'B'):
+                continue
+            ca, sa = math.cos(math.radians(nb['ang'])), math.sin(math.radians(nb['ang']))
+            x, y = nb['c']
+            L, W = nb['size']
+            zf = nb.get('base', float(ground(x, y)))
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)):
+                P.append((x + ca * sx * L / 2 - sa * sy * W / 2, y + sa * sx * L / 2 + ca * sy * W / 2, zf + 0.55 * nb['eave']))
         for x, y, L, W, ang, eave, _r in MID_HOUSES:
             ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
             zg = float(ground(x, y)) + eave
@@ -421,7 +432,7 @@ def near_trees(geo, rs, cs, L):
     keep = [box(X0, Y0, X1, Y1), Point(cs).buffer(L * 0.6 + 1.5)] + _keepouts()
     keep = unary_union(keep)
     ring = Point(CX, CY).buffer(RR + 4.0, 48).difference(keep)
-    mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_yellow']
+    mats = ['pl_leaf_dark', 'pl_leaf_dark', 'pl_leaf', 'pl_leaf', 'pl_leaf_light']      # (r10: darker, as p28)
     pts = list(_scatter(ring, 6.5, rs, jitter=0.5))
     # the east fence: a row 0.8-2 m out (its crowns overhang the fence) and an offset row 5-7 m out
     for k, (dx, dy) in enumerate(((1.4, 0.0), (6.0, 3.25))):
@@ -502,7 +513,7 @@ def far_conifers(geo, rs):
         for k in range(rs.randint(6, 11)):
             a, d = rs.uniform(0, 6.283), 12.0 * math.sqrt(rs.rand())
             pts.append((cx + d * math.cos(a), cy + d * math.sin(a), 1.0))
-    for k in range(26):                                # loose groups, thinning out with distance
+    for k in range(14):                                # loose groups, thinning out with distance
         a = rs.uniform(0, 6.283)
         d = RR + 10 + (750 - RR) * rs.rand() ** 1.6
         gx, gy = CX + d * math.cos(a), CY + d * math.sin(a)

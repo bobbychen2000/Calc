@@ -97,6 +97,7 @@ function applyMode() {
   });
   $('b-mode').setAttribute('aria-pressed', state.mode === 'white');
   stage.shadowsChanged();             // the clay materials drop the leaves' cut-outs: the casters change
+  stage.bounceChanged();              // the ground's bounce is the clay's or the materials' (stage.js buildBounce)
   applyPhoto();
 }
 
@@ -110,8 +111,7 @@ function applyPhoto() {
 
 function applyTime() {
   stage.setTime(state.time);
-  mats.ctx.envGain = stage.envGain;
-  mats.setTime(state.time);
+  syncSky();
   $('b-time').setAttribute('aria-pressed', state.time === 'dusk');
   applyPhoto();
 }
@@ -120,11 +120,29 @@ function applyTime() {
 // 'suns'): applied at once when the view is chosen -- the camera cuts there, so the light cuts with it (a 1 s sweep
 // after the cut moved the shadows and pulsed the exposure on a still picture) -- and kept while the user orbits.
 // ?sun=AZ,EL pins one sun for every view.
+// An OVERCAST image (SUNS overcast: p23 / p24) gets the cloud deck's light instead of a sun (stage.js setOvercast);
+// the next view's sun -- any view that is not overcast -- takes it away again.  ev: that image's own exposure factor.
 const SUN_PIN = Q.get('sun') ? Q.get('sun').split(',').map(Number) : null;
 function viewSun(name) {
   const m = state.meta, v = (m.views || {})[name];
   const s = (v && v.sun) || (m.suns || {})[name];
-  return s && !s.overcast && Number.isFinite(s.az) ? s : null;
+  return s && (s.overcast || Number.isFinite(s.az)) ? s : null;
+}
+// the looks follow the sky the light comes from (the backdrop's haze, the water's lighting sky: sky.js SKIES)
+function syncSky() {
+  mats.ctx.envGain = stage.envGain;
+  mats.setTime(stage.skyKey);
+}
+function applyViewLight(s) {
+  const oc = !!(s && s.overcast), dir = s && Number.isFinite(s.az) && Number.isFinite(s.el);
+  const was = stage.skyKey;
+  if (oc) stage.setOvercast(true, dir ? { az: s.az, el: s.el } : {});
+  else {
+    stage.setOvercast(false);
+    if (dir) stage.setSun(s.az, s.el, 0);
+  }
+  stage.viewExp = s && Number.isFinite(s.ev) ? s.ev : 1;
+  if (stage.skyKey !== was) syncSky();
 }
 
 function setView(name, animate = false) {
@@ -133,13 +151,13 @@ function setView(name, animate = false) {
   else if (c) stage.setPhotoCamera(c);
   else return false;
   state.view = name;
-  const s = SUN_PIN ? null : viewSun(name);
-  if (s) stage.setSun(s.az, s.el, 0);
+  if (!SUN_PIN) applyViewLight(viewSun(name));
   for (const b of document.querySelectorAll('#g-views button')) b.setAttribute('aria-pressed', b.dataset.view === name);
   return true;
 }
 viewer.setView = (n) => { const ok = setView(n, true); poke(); return ok; };
 viewer.setSun = (az, el, ms = 0) => { stage.setSun(az, el, ms); poke(); };
+viewer.setOvercast = (on) => { stage.setOvercast(on); syncSky(); poke(); };
 viewer.setMode = (m) => { state.mode = m; applyMode(); poke(); };
 viewer.setTime = (t) => { state.time = t; applyTime(); poke(); };
 viewer.setPhoto = (on) => { state.photo = !!on; applyPhoto(); poke(); };
@@ -223,7 +241,7 @@ async function boot() {
   const metaUrl = CFG.data + (Q.get('meta') || 'house_meta.json');
   const meta = state.meta = JSON.parse(await fetchText(metaUrl, () => {}));
   status('Loading the model…');
-  mats.onChange = () => { stage.needs = true; };
+  mats.onChange = () => { stage.needs = true; stage.bounceChanged(); };
   if (Q.get('swatch') !== '0') mats.setSwatches(meta.swatches, CFG.data);
   if (Q.get('photo') === '1') await photo.load(meta, CFG.data);
   const gltf = await loadGLB(Q.get('glb') || meta.glb || 'house.glb');

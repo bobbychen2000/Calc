@@ -455,7 +455,9 @@ float wAlpha;
   R.y = max( R.y, 0.004 );
   R = normalize( R );
   // Fresnel of a rippled sheet: toward the horizon the eye meets the facets that lean toward it
-  float F = 0.02 + 0.98 * pow( 1.0 - clamp( nv + 0.8 * sig, 0.0, 1.0 ), 5.0 );
+  // r4b (checker: v153500's grazing water too dark / too little sky against the photo): a softer exponent (4.4) -- the
+  // rippled sheet's facets spread the reflectance curve toward the horizon (+15 % at n.v 0.2, +0.016 at 0.5)
+  float F = 0.02 + 0.98 * pow( 1.0 - clamp( nv + 0.8 * sig, 0.0, 1.0 ), 4.4 );
   vec3 refl;
   #ifdef W_PLANAR
     if ( uReflOn > 0.5 ) {

@@ -101,13 +101,14 @@ export class Picture {
     if (material.userData.pictureHook || material.isShaderMaterial) return material;
     const prev = material.onBeforeCompile;
     const u = this.skyOff, sh = this.skyShareU, gr = this.skyGround, st = this.stage;
-    const can = opts.noCanopy || CANOPY_LEAF.test(material.name || '') ? st.canOff : st.canU;
+    const leaf = opts.noCanopy || CANOPY_LEAF.test(material.name || '');
+    const can = leaf ? st.canOff : st.canU, bnc = leaf ? st.bncOff : st.bncU;      // (the ground's bounce likewise)
     material.onBeforeCompile = function (shader, renderer) {
       if (prev) prev.call(this, shader, renderer);
       shader.uniforms.uSkyOff = u;
       shader.uniforms.uSkyShare = sh;
       shader.uniforms.uSkyGround = gr;
-      Object.assign(shader.uniforms, can);
+      Object.assign(shader.uniforms, can, bnc);
     };
     material.userData.pictureHook = true;
     return material;

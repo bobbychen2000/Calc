@@ -322,6 +322,10 @@ uniform vec4 surfSlope;         // courses on the sloped faces only (a board roo
 #ifdef SURF_SPEC
 uniform float surfSpecK;        // the specular reflectance x this (granular, dusty finishes: no sheen of the sky)
 #endif
+#ifdef SURF_FAR
+uniform vec3 surfFarP;          // from, to (m from the eye), share: the colour greyed toward its own luminance x surfFarTint
+uniform vec3 surfFarTint;
+#endif
 float surfFade = 0.0;
 `;
 const FRAG_ALBEDO = `
@@ -341,6 +345,12 @@ diffuseColor.rgb = mix( diffuseColor.rgb * surfNearK, texture2D( surfSwatch, vSu
 #ifdef SURF_DETAIL
 vec4 surfDt = texture2D( surfDetail, vSurfUv * surfDetailP.xy );
 diffuseColor.rgb *= 1.0 + surfDetailP.z * ( surfDt.b * 2.0 - 1.0 );
+#endif
+#ifdef SURF_FAR
+{      // a saturated finish seen from afar (turf from the drone: the blades' sheen and the air grey it)
+  float sfk = surfFarP.z * smoothstep( surfFarP.x, surfFarP.y, length( vViewPosition ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * surfFarTint, sfk );
+}
 #endif
 #ifdef SURF_HTINT
 diffuseColor.rgb *= mix( surfHTk, vec3( 1.0 ), smoothstep( surfHT.x, surfHT.y, vSurfY ) );
@@ -493,6 +503,11 @@ export function surface(ctx, o) {
   if (o.specular !== undefined) {      // the specular reflectance (F0 and F90) x this: asphalt shingle, turf, grass, gravel
     m.defines.SURF_SPEC = '';
     U.surfSpecK = { value: o.specular };
+  }
+  if (o.farTint) {      // { d: [from, to] m, amount, tint: [r, g, b] (luminance ~1) }: greyed toward its luminance x tint far off
+    m.defines.SURF_FAR = '';
+    U.surfFarP = { value: new THREE.Vector3(o.farTint.d[0], o.farTint.d[1], o.farTint.amount ?? 0.3) };
+    U.surfFarTint = { value: new THREE.Vector3(...(o.farTint.tint || [1, 1, 1])) };
   }
   if (o.heightTint) {      // { y0, y1, k: [r, g, b] }: the colour x k below world height y0 (m), x 1 above y1
     m.defines.SURF_HTINT = '';
