@@ -314,11 +314,17 @@ uniform vec3 surfBTk;           // the colour x this inside a box
 uniform sampler2D surfSwatch;   // a photo patch that takes over from the drawn pattern with distance
 uniform vec4 surfSwatchP;       // uv scale (1 / m) x, y; fade from .. to (m from the eye)
 uniform vec3 surfNearK;         // the drawn look's tone matched to the patch's mean (surface() swatchMatch)
+uniform float surfSwatchFlat;   // the drawn relief's share left where the patch has taken over (it carries its own)
 #endif
+#ifdef SURF_SPEC
+uniform float surfSpecK;        // the specular reflectance x this (granular, dusty finishes: no sheen of the sky)
+#endif
+float surfFade = 0.0;
 `;
 const FRAG_ALBEDO = `
 #ifdef SURF_SWATCH
-diffuseColor.rgb = mix( diffuseColor.rgb * surfNearK, texture2D( surfSwatch, vSurfUv * surfSwatchP.xy ).rgb, smoothstep( surfSwatchP.z, surfSwatchP.w, length( vViewPosition ) ) );
+surfFade = smoothstep( surfSwatchP.z, surfSwatchP.w, length( vViewPosition ) );
+diffuseColor.rgb = mix( diffuseColor.rgb * surfNearK, texture2D( surfSwatch, vSurfUv * surfSwatchP.xy ).rgb, surfFade );
 #endif
 #ifdef SURF_MACRO
 {
@@ -367,6 +373,11 @@ const FRAG_NORMAL = `
   #ifdef SURF_DETAIL
     mapN.xy += ( surfDt.rg * 2.0 - 1.0 ) * surfDetailP.w;
   #endif
+  #ifdef SURF_SWATCH
+    // the drawn courses / joints in relief only where they are drawn: beyond, the photo patch carries its own, and a
+    // periodic relief seen at a grazing angle beats with the pixels (the roofs' chevrons from 10 - 30 m)
+    mapN.xy *= 1.0 - ( 1.0 - surfSwatchFlat ) * surfFade;
+  #endif
   mapN.z = sqrt( max( 1.0 - dot( mapN.xy, mapN.xy ), 0.04 ) );
   normal = normalize( tbn * mapN );
 #endif
@@ -407,7 +418,8 @@ export function meanLinear(t) {
 }
 
 /** MeshStandardMaterial of a surface.
- *  o = { color: [r, g, b] linear | hex, roughness, metalness, map, nr (NR pack), normalScale,
+ *  o = { color: [r, g, b] linear | hex, roughness, metalness, map, nr (NR pack), normalScale, specular (x F0 / F90),
+ *        swatchFade: [from, to] m, swatchFlat (the drawn relief's share beyond the fade, 0.35), swatchMatch,
  *        detail: { kind, size (m), albedo, normal, rough }, macro: { s1, s2 (m), amount, tint: [r, g, b], tintAmount },
  *        envMapIntensity } */
 export function surface(ctx, o) {
@@ -438,6 +450,7 @@ export function surface(ctx, o) {
     U.surfSwatch = { value: null };
     U.surfSwatchP = { value: new THREE.Vector4(1, 1, o.swatchFade[0], o.swatchFade[1]) };
     U.surfNearK = { value: new THREE.Vector3(1, 1, 1) };
+    U.surfSwatchFlat = { value: o.swatchFlat ?? 0.35 };
     m.userData.swatchFade = (t, size) => {
       U.surfSwatch.value = t; U.surfSwatchP.value.x = 1 / size[0]; U.surfSwatchP.value.y = 1 / size[1];
       // TONE MATCH: the drawn look up close takes the patch's mean colour (o.swatchMatch = how far, 0 .. 1, in log
@@ -453,6 +466,10 @@ export function surface(ctx, o) {
       }
       m.defines.SURF_SWATCH = ''; m.needsUpdate = true;
     };
+  }
+  if (o.specular !== undefined) {      // the specular reflectance (F0 and F90) x this: asphalt shingle, turf, grass, gravel
+    m.defines.SURF_SPEC = '';
+    U.surfSpecK = { value: o.specular };
   }
   if (o.heightTint) {      // { y0, y1, k: [r, g, b] }: the colour x k below world height y0 (m), x 1 above y1
     m.defines.SURF_HTINT = '';
@@ -490,7 +507,8 @@ export function surface(ctx, o) {
       .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n' + FRAG_PARS)
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_ALBEDO)
       .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
-      .replace('#include <normal_fragment_maps>', FRAG_NORMAL);
+      .replace('#include <normal_fragment_maps>', FRAG_NORMAL)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef SURF_SPEC\nmaterial.specularColor *= surfSpecK;\nmaterial.specularF90 *= surfSpecK;\n#endif');
   };
   m.customProgramCacheKey = () => 'surfaces-4';
   return m;

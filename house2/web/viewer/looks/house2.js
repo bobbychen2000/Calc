@@ -43,11 +43,15 @@ import { SITE as GLASS_SITE } from './glazing.js';
 
 // ------------------------------------------------------------------------------------------------ colours
 const C = {
-  shingleSiding: [0.21, 0.216, 0.216],     // grey cedar shingle (p21 shade 81 90 101, hero 97 110 127 against the trim)
-  trim: [0.74, 0.715, 0.62],               // cream-white casings, fascia, columns, railings
-  gutter: [0.72, 0.695, 0.60],
+  // grey cedar shingle: NEUTRAL, a touch warm (r4: p01's open-shade upper wall 138 137 135, its sunlit garage wing 143
+  // 132 112, v153500's sunlit rear 127 124 118 -- the blue of the shaded walls is the sky's, not the stain's; r3's
+  // patch was B/R 1.37 and read navy).  The photo patch's mean (model/swatch.py 'siding') sets the tone; this is the
+  // drawn look's where no patch is loaded
+  shingleSiding: [0.33, 0.325, 0.31],
+  trim: [0.80, 0.79, 0.745],               // white casings, fascia, columns, railings: a soft white, B/R 0.93 (r4: r3's cream read khaki)
+  gutter: [0.78, 0.77, 0.725],
   bronze: [0.050, 0.052, 0.058],           // window frames: dark bronze-grey (hero 60-75 in the shade with the sky's sheen, not black)
-  espresso: [0.017, 0.012, 0.010],
+  espresso: [0.045, 0.032, 0.022],         // the front door: dark-brown stained wood (hero 21 18 13 in the porch's shade; r3's 0.017 read black)
   louvre: [0.20, 0.185, 0.16],
   roof: [0.28, 0.30, 0.345],             // charcoal-grey composition shingle (p28 118 119 126, the aerial)
   ridge: [0.32, 0.34, 0.385],
@@ -65,13 +69,13 @@ const C = {
   timber: [0.34, 0.24, 0.13],
   edging: [0.055, 0.047, 0.04],
   timberDark: [0.050, 0.036, 0.027],       // the arbor's dark stain
-  woodGrey: [0.215, 0.197, 0.187],         // weathered cedar of the play structure: silver-grey (p19 posts 138 133 132, beams 168 165 162, p22 roof 150 140 139; r3's brown read 99 89 71)
-  teakGrey: [0.195, 0.187, 0.18],         // silvered teak frames: between the photos' exposures (p26 in sun 179 171 172, p23's table 128 120 111, frame 134 / p22 ~70)
+  woodGrey: [0.245, 0.24, 0.25],           // weathered cedar of the play structure: a cool silver-grey (p19 sunlit boards 168 161 158, posts 138 133 132; r4: r3's 0.215 warm grey read mauve)
+  teakGrey: [0.30, 0.295, 0.30],          // silvered teak frames: light silver-grey (p24 arm 148 151 160 overcast, p26 in sun 179 171 172; r3's 0.195 read charcoal)
   picket: [0.25, 0.215, 0.175],           // the garden's pickets: browner and newer than the play set (p28)
   fence: [0.235, 0.215, 0.195],           // the cedar fence behind the fireplace: weathered grey-brown boards (p23), not house 1's orange
   slide: [0.030, 0.19, 0.095],
   umbrella: [0.10, 0.10, 0.105],
-  cushion: [0.19, 0.177, 0.178],          // taupe-grey canvas: p26 sunlit 183 170 168, p22 120 112 115, frame 134 ~75 (three exposures: between them)
+  cushion: [0.205, 0.195, 0.198],         // taupe-grey canvas: p26 sunlit 183 170 168, p22 163 160 163, frame 134 ~75 (three exposures: between them)
   pillow: [0.36, 0.38, 0.41],             // the throw pillows: light blue-grey print (p22)
   rope: [0.52, 0.48, 0.38],
 };
@@ -926,9 +930,17 @@ export function register(lib) {
     [-16.3, -24.3, -6.8, -17.0, -1, 3.32],      // the south leg
     [-19.6, -19.9, -16.2, -16.6, 3.3, 4.7],     // the entry gable's pediment
   ];
-  // k x the grey patch's mean (0.176, 0.217, 0.276) = albedo (0.22, 0.18, 0.14): hero under the porch 65-67 56-60 41-46
-  // (render 68 60 46 with the cover map's shade)
-  const TAUPE_K = [1.24, 0.82, 0.45];
+  // r4: k x the NEUTRAL grey patch (swatch 'siding' mean ~0.33 0.325 0.31) = albedo ~(0.34, 0.315, 0.22): an olive-
+  // taupe (hero under the porch 71 65 51, p01 70 66 49; the entry pediment 60 56 38) -- r3's k (1.24, 0.82, 0.45) over
+  // the blue patch read rust / brick-brown at 0.3x the photos' level
+  const TAUPE_K = [1.02, 0.97, 0.70];
+  // the gable infills that are taupe in p01 / the hero while the walls under the porch carry their own name: the entry
+  // gable's pediment and the triangle of the front gable FG above its eave (roof_3d fg_nw / fg_se: eave corners
+  // (-18.19, -15.17) / (-14.97, -18.28) at z 6.5, apex (-16.5, -16.68) 7.74)
+  const GABLE_BOXES = [
+    [-19.6, -19.9, -16.2, -16.6, 3.3, 4.7],     // the entry gable's pediment
+    [-18.5, -18.6, -14.6, -14.8, 6.38, 8.0],    // the front gable's triangle
+  ];
   const shingle = (ctx, mode) => surface(ctx, { ...cedarTex(ctx), color: C.shingleSiding, roughness: 0.9, swatchFade: [14, 40],
     ...(mode === 'all' ? { heightTint: { y0: 1e4, y1: 1e4 + 1, k: TAUPE_K } } : mode === 'boxes' ? { boxTint: { boxes: TAUPE_BOXES, k: TAUPE_K } } : {}),
     detail: { kind: 'fibre', size: 0.21, albedo: 0.1, normal: 0.15 }, macro: { s1: 4.3, s2: 15, amount: 0.05, tint: [1.06, 1.0, 0.93], tintAmount: 0.25 } });
@@ -936,11 +948,22 @@ export function register(lib) {
   const SIDING = { taupeNamed: false };
   lib.add('siding_shingle', (ctx) => {
     const m = shingle(ctx, 'boxes');
-    m.onBeforeRender = () => { if (SIDING.taupeNamed) m.userData.surf.surfBTk.value.set(1, 1, 1); };
+    let gables = false;
+    m.onBeforeRender = () => {      // the porch walls named: the boxes keep only the gable infills
+      if (!SIDING.taupeNamed || gables) return;
+      gables = true;
+      const U = m.userData.surf;
+      for (let i = 0; i < 4; i++) {
+        const b = GABLE_BOXES[i] || [1e6, 1e6, 1e6, 1e6, 0, 0];
+        U.surfBT.value[i].set(b[0], -b[3], b[2], -b[1]);
+        U.surfBTy.value[i].set(b[4], b[5]);
+      }
+    };
     return m;
   });
   const trimPaint = (ctx) => surface(ctx, { color: C.trim, roughness: 0.55, detail: { kind: 'fibre', size: 0.11, albedo: 0.035, normal: 0.05, rough: 0.06 }, macro: { s1: 1.7, s2: 6.1, amount: 0.035 } });
   lib.add('trim_cream', trimPaint);
+  lib.add('trim_white', trimPaint);
   lib.add('yard_column_white', trimPaint);
   // the porch columns' capitals and the entry's box beam band (house zone: p01 ~0.6 x the shaft): the same paint, taupe
   lib.add('trim_taupe', (ctx) => surface(ctx, { color: [0.48, 0.425, 0.32], roughness: 0.6,
@@ -958,17 +981,22 @@ export function register(lib) {
     return m;
   });
   lib.add('gutter_cream', (ctx) => paint(ctx, C.gutter, 0.4));
-  lib.add('soffit_white', (ctx) => paint(ctx, [0.80, 0.785, 0.725], 0.6, grooveTex(ctx, 'soffit', false, 0.14, 0.005, 0.003)));
+  // the porch ceilings and soffits: the trim's soft white, a little warmer (hero: the porch ceiling 97 89 73 in its shade)
+  lib.add('soffit_white', (ctx) => paint(ctx, [0.82, 0.795, 0.73], 0.6, grooveTex(ctx, 'soffit', false, 0.14, 0.005, 0.003)));
   lib.add('frame_bronze', (ctx) => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...C.bronze, THREE.LinearSRGBColorSpace), roughness: 0.38, metalness: 0.0 }));
+  // stained wood: the grain runs along the stiles (u along the door's width, v up), +-10 % in streaks, boards differing
   lib.add('door_espresso', (ctx) => surface(ctx, { color: C.espresso, roughness: 0.42, ...grooveTex(ctx, 'h2door', true, 0.14, 0.006, 0.002),
-    detail: { kind: 'fibre', size: 0.09, sizeV: 0.5, albedo: 0.45, normal: 0.15, rough: 0.08 } }));
+    detail: { kind: 'fibre', size: 0.06, sizeV: 0.9, albedo: 0.22, normal: 0.12, rough: 0.08 }, macro: { s1: 0.21, s2: 0.9, amount: 0.10, tint: [1.08, 1.0, 0.9], tintAmount: 0.3 } }));
   lib.add('door_garage', (ctx) => paint(ctx, C.trim, 0.45, grooveTex(ctx, 'garage', true, 0.1524, 0.007, 0.003)));
   lib.add('vent_louvre', (ctx) => paint(ctx, C.louvre, 0.7, grooveTex(ctx, 'louvre', false, 0.045, 0.02, 0.012)));
 
   // ---- roofs
-  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [18, 50],
+  // r4: granular asphalt has no sheen of the sky (specular 0.15: the planes had read pale silver in every oblique view,
+  // v25000 169 against the photo's 119, while the top-down view matched), and the drawn courses only up close (from
+  // 10 - 30 m their tabs and their relief beat with the pixels into chevrons; the patch beyond is blurred along the slope)
+  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.15,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
-  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [18, 50],
+  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.15,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
   lib.add('solar', (ctx) => {
     const m = new THREE.MeshStandardMaterial({ map: solarTex(ctx), roughness: 0.16, metalness: 0.0 });

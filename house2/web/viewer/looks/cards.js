@@ -280,10 +280,10 @@ function drawBlossom(c, R) {
 
 // --- a flowering perennial: grey-green leaves, small pink / magenta / pale flowers over them (the beds' blooms)
 function drawFlowers(c, R) {
-  drawCluster(PAL.shrub, { n: 220, len: 0.07, wid: 0.5, rad: 0.42, belly: 0.42, tipw: 0.6, cy: 0.56,
+  drawCluster(PAL.shrub, { n: 420, len: 0.05, wid: 0.5, rad: 0.42, belly: 0.42, tipw: 0.6, cy: 0.56, holes: 0.3,
     pal: { main: [[86, 108, 64], [98, 120, 72], [76, 96, 56], [104, 122, 84]], accent: [[120, 136, 90], [64, 84, 48]], twig: [80, 70, 52] } })(c, R, 0);
   const cols = [[186, 82, 146], [204, 110, 164], [170, 76, 126], [226, 204, 216], [158, 116, 176]];
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 12; i++) {                        // (r4 checker: a few pink dots, not a pink mound)
     const a = R() * 6.3, r = Math.sqrt(R()) * 0.36, x = 0.5 + Math.cos(a) * r, y = 0.5 + Math.sin(a) * r * 0.9 - 0.04;
     if (!inside(x, y, 0.05)) continue;
     const col = pick(R, cols), s = 0.014 + 0.012 * R(), v = 0.85 + 0.25 * R();
@@ -342,6 +342,8 @@ function drawGrass(c, R) {
 const PAL = {
   patio: { main: [[150, 166, 80], [166, 180, 90], [134, 150, 70], [158, 172, 100]], accent: [[196, 198, 120], [146, 130, 82], [112, 132, 60]], twig: [118, 100, 80] },
   shrub: { main: [[70, 100, 42], [80, 112, 46], [62, 90, 38], [76, 106, 50]], accent: [[110, 136, 62], [56, 80, 34]], twig: [70, 58, 44] },
+  // the beds' fine perennials (salvia, catmint, rose leaves): yellow-green and grey-green mixed
+  fine: { main: [[96, 122, 56], [108, 132, 64], [92, 112, 72], [104, 120, 84], [86, 110, 50]], accent: [[132, 150, 92], [120, 134, 106], [70, 92, 42]], twig: [80, 70, 52] },
   bronze: { main: [[110, 66, 46], [124, 78, 52], [96, 58, 42], [118, 88, 58]], accent: [[90, 100, 52], [104, 110, 60], [140, 96, 64]], twig: [72, 48, 40] },
   dark: { main: [[40, 62, 30], [48, 72, 34], [34, 54, 26], [52, 76, 40]], accent: [[78, 98, 52], [30, 44, 22]], twig: [60, 50, 40] },
   lime: { main: [[132, 160, 62], [146, 172, 70], [118, 146, 56], [140, 166, 84]], accent: [[176, 186, 96], [100, 128, 48]], twig: [90, 78, 60] },
@@ -352,36 +354,43 @@ const PAL = {
   oak: { main: [[52, 66, 30], [60, 74, 34], [44, 58, 26], [66, 80, 40]], accent: [[92, 104, 52], [36, 48, 22], [80, 86, 50]], twig: [62, 52, 42] },
 };
 
-// through: colour and amount of light through the leaves; vary: [brightness +-, warm / cool +-, shade of class 0];
-// gain: linear colour multiplier (calibrated against the photos); sat: saturation (1 = the atlas's); tip: [highlight of
-// the sun-facing outer tips, its power along the card]; cov: [lo, hi] of the distant (mipmapped) coverage ramp;
+// through: [r, g, b, k] colour and amount of the light through the leaves (only the outer cards: x (shade class / 7)^2,
+// the direct light as the shadow map lets it reach the card, at most 0.6 x the front-lit diffuse); vary: [brightness +-,
+// warm / cool +-, shade of class 0]; gain: linear colour multiplier (calibrated against the photos); sat: saturation
+// (1 = the atlas's); tip: [highlight of the sun-facing (N.L > 0.6) outer tips, its power along the card]; occ: [the
+// indirect diffuse at shade class 0, its specular there, the light through the leaves there] (x (class / 7)^2 up to 1:
+// the inner crown dark, as the photos -- and as the refined still's shadowed sky light has it); glint: [amount, the
+// leaves' own roughness, their tilt off the card, glint cell in texels] (waxy leaves mirroring the sun / sky: sparse
+// near-white sparkle on the outer leaves, band-limited to its mean where a cell is under a pixel); cov: [lo, hi] of the
+// distant (mipmapped) coverage ramp; edge: [lo, hi] of |N.V| over which an edge-on card fades out (no smears);
 // atlas: cells [columns, rows]; size: [width, height] px
 const LEAVES = {
-  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.65, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.5, 2.0], vary: [0.22, 0.05, 0.2], env: 1.0,
-    gain: [1.55, 1.55, 1.32], sat: 1.1, tip: [1.3, 0.9], cov: [0.05, 0.45],
+  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.0], vary: [0.22, 0.05, 0.25], env: 0.5,
+    gain: [1.75, 1.75, 1.6], sat: 1.0, tip: [0.35, 0.9], occ: [0.3, 0.2, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
-  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.05, 0.35, 1.1], vary: [0.2, 0.05, 0.4], env: 0.9,
-    gain: [1.48, 1.48, 1.3], sat: 0.95, tip: [0.15, 1.0], cov: [0.08, 0.6],
+  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.4, 0.8], vary: [0.2, 0.05, 0.35], env: 0.7,
+    gain: [1.2, 1.2, 1.1], sat: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
       cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
-  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.3, 1.3], vary: [0.18, 0.06, 0.35], env: 0.85,
-    gain: [1.15, 1.15, 0.9], sat: 1.3, tip: [0.5, 1.0], cov: [0.08, 0.6],
+  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.5, 0.5, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.7,
+    gain: [1.15, 1.15, 0.95], sat: 1.15, tip: [0.3, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 12], cov: [0.08, 0.6], edge: [0.14, 0.32],
     draw: (c, R, k) => (k === 0 ? drawMaple(PAL.maple, { n: 120, size: 0.085, accent: 0.1 })
       : k === 1 ? drawMaple(PAL.mapleLime, { n: 120, size: 0.085 })
         : k === 2 ? drawMaple(PAL.mapleYellow, { n: 120, size: 0.085 })
           : drawMaple(PAL.maple, { n: 60, size: 0.08, sparse: true, accent: 0.3 }))(c, R) },
-  pl_leaf_card_shrub: { size: [2048, 1024], atlas: [4, 2], seed: 333, rough: 0.85, cut: 0.4, sway: 0.01, through: [0.9, 1.05, 0.35, 0.5], vary: [0.10, 0.04, 0.4], env: 0.9,
-    gain: [1, 1, 1], sat: 0.92, tip: [0.25, 1.0], cov: [0.08, 0.6],
+  // shrub cells: fine leaves (r4 checker: the beds' plants are airy, fine-textured), 0 a grey / yellow-green perennial
+  pl_leaf_card_shrub: { size: [2048, 1024], atlas: [4, 2], seed: 333, rough: 0.85, cut: 0.4, sway: 0.01, through: [0.9, 1.0, 0.4, 0.5], vary: [0.10, 0.04, 0.4], env: 0.8,
+    gain: [1, 1, 1], sat: 0.92, tip: [0.2, 1.0], occ: [0.4, 0.3, 0.2], glint: [0.35, 0.4, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: (c, R, k) => [
-      drawCluster(PAL.shrub, { n: 300, len: 0.075, wid: 0.62, rad: 0.44, belly: 0.45, tipw: 0.75, gloss: 0.1 }),
-      drawCluster(PAL.bronze, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, accent: 0.35 }),
+      drawCluster(PAL.fine, { n: 760, len: 0.045, wid: 0.5, rad: 0.44, belly: 0.42, tipw: 0.6, gloss: 0.06, holes: 0.35, accent: 0.3 }),
+      drawCluster(PAL.bronze, { n: 520, len: 0.06, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, accent: 0.35, holes: 0.25 }),
       drawLavender, drawGrass, drawBlossom,
-      drawCluster(PAL.dark, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, gloss: 0.3 }),
-      drawCluster(PAL.lime, { n: 300, len: 0.07, wid: 0.55, rad: 0.44, belly: 0.42, tipw: 0.7, gloss: 0.08 }),
+      drawCluster(PAL.dark, { n: 560, len: 0.055, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, gloss: 0.3, holes: 0.2 }),
+      drawCluster(PAL.lime, { n: 620, len: 0.048, wid: 0.55, rad: 0.44, belly: 0.42, tipw: 0.7, gloss: 0.06, holes: 0.3 }),
       drawFlowers,
     ][k](c, R, k) },
-  pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.8, 1.0, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.85,
-    gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], cov: [0.06, 0.55],
+  pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75,
+    gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     draw: drawCluster(PAL.oak, { n: 650, len: 0.045, wid: 0.45, rad: 0.45, belly: 0.4, tipw: 0.6, accent: 0.2, twigs: 3, gloss: 0.15,
       cells: [{}, { n: 600, core: 0.5 }, { n: 560, holes: 0.25 }, { n: 220, rad: 0.38, twigs: 8, holes: 0.05 }] }) },
 };
@@ -444,33 +453,93 @@ function atlasTexture(ctx, name, spec) {
   return t;
 }
 
-function foliageMaterial(ctx, name, spec) {
-  const map = atlasTexture(ctx, name, spec);
+// ---- coverage (shared by the leaf material and white mode's clay cut-out) ------------------------------------------------
+// The cut-out's coverage: the atlas's alpha sampled at the MINOR axis's mip level (at most 2 levels finer than the major
+// axis's, a 4 : 1 anisotropic footprint) -- a card seen obliquely keeps its leaves sharp across instead of smearing into
+// a soft streak --, sharp (alpha to coverage over one pixel) up close, the mipmapped alpha's smooth ramp (the mean
+// coverage of the texels a pixel spans) from ~1.3 levels down, and faded out where the card is edge-on (|N.V| under
+// uPlMode.zw).  Modes (uPlMode.x): 0 alpha to coverage on an MSAA target, with a dither keyed on the SCREEN position only
+// (stable from frame to frame: no boiling); 1 stochastic discard in picture.js's refinement passes (no MSAA there), seeded
+// with the frame (the passes average it); 2 a plain cut-out of the same coverage (no MSAA at all).
+const COVER_PARS = /* glsl */`
+uniform vec2 uPlCov;
+uniform vec2 uPlTex;
+uniform vec4 uPlMode;
+float plCov = 1.0;
+float plLod = 0.0;
+float plIGN( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
+`;
+const COVER_FRAG = /* glsl */`
+#ifdef USE_ALPHATEST
+{
+  vec2 plT = vMapUv * uPlTex;
+  vec2 plDx = dFdx( plT ), plDy = dFdy( plT );
+  float plX2 = dot( plDx, plDx ), plY2 = dot( plDy, plDy );
+  float plMaj = 0.5 * log2( max( plX2, plY2 ) + 1e-8 ), plMin = 0.5 * log2( min( plX2, plY2 ) + 1e-8 );
+  plLod = max( plMin, plMaj - 2.0 );
+  float plA = diffuseColor.a;
+  #if __VERSION__ >= 300
+  plA = textureLod( map, vMapUv, max( plLod, 0.0 ) ).a;
+  #endif
+  vec3 plNg = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );
+  float plEdge = smoothstep( uPlMode.z, uPlMode.w, abs( dot( plNg, normalize( vViewPosition ) ) ) );
+  float plSharp = clamp( ( plA - alphaTest ) / max( fwidth( plA ), 1e-4 ) + 0.5, 0.0, 1.0 );
+  plCov = mix( plSharp, smoothstep( uPlCov.x, uPlCov.y, plA ), clamp( plLod - 0.3, 0.0, 1.0 ) ) * plEdge;
+  if ( uPlMode.x > 1.5 ) {
+    if ( plCov < 0.5 ) discard;
+    plCov = 1.0;
+  } else if ( uPlMode.x > 0.5 ) {
+    if ( plCov <= plIGN( gl_FragCoord.xy + 5.588238 * uPlMode.y ) * 0.98 + 0.01 ) discard;
+    plCov = 1.0;
+  } else {
+    if ( plCov < 0.999 ) plCov = clamp( plCov + ( plIGN( gl_FragCoord.xy ) - 0.5 ) * 0.22, 0.0, 1.0 );
+    if ( plCov < 0.03 ) discard;
+  }
+}
+#endif`;
+
+function msaaOf(ctx) {
   let samples = 0;
   try { const gl = ctx.renderer.getContext(); samples = gl.getParameter(gl.SAMPLES); } catch (e) { samples = 0; }
-  const a2c = samples >= 2 && Q.get('a2c') !== '0';
+  return samples >= 2 && Q.get('a2c') !== '0';
+}
+// the mode follows the target the material is drawn into (picture.js's refinement targets have 0 samples)
+function coverUniforms(m, map, spec, a2c) {
+  const U = {
+    uPlTex: { value: new THREE.Vector2(map.image.width, map.image.height) },
+    uPlCov: { value: new THREE.Vector2(...(spec.cov || [0.08, 0.62])) },
+    uPlMode: { value: new THREE.Vector4(a2c ? 0 : 2, 0, ...(spec.edge || [0.12, 0.3])) },
+  };
+  m.onBeforeRender = (renderer) => {
+    const rt = renderer.getRenderTarget();
+    U.uPlMode.value.x = rt ? (rt.samples > 0 ? 0 : 1) : (a2c ? 0 : 2);
+    U.uPlMode.value.y = renderer.info.render.frame % 4096;
+  };
+  return U;
+}
+
+function foliageMaterial(ctx, name, spec) {
+  const map = atlasTexture(ctx, name, spec);
+  const a2c = msaaOf(ctx);
   const m = new THREE.MeshStandardMaterial({ map, roughness: spec.rough, metalness: 0, side: THREE.DoubleSide, alphaTest: spec.cut });
   m.color.setRGB(spec.gain[0], spec.gain[1], spec.gain[2], THREE.LinearSRGBColorSpace);
   m.alphaToCoverage = a2c;
   m.shadowSide = THREE.DoubleSide;
   m.envMapIntensity = spec.env ?? 0.8;
+  const occ = spec.occ || [0.35, 0.25, 0.15], gl = spec.glint || [0, 0.35, 0.6, 8];
   const U = {
     uPlTime: shared.time,
     uPlSway: { value: spec.sway },
     uPlAtlas: { value: new THREE.Vector2(spec.atlas[0], spec.atlas[1]) },
-    uPlTex: { value: new THREE.Vector2(map.image.width, map.image.height) },
     uPlThrough: { value: new THREE.Vector3(spec.through[0], spec.through[1], spec.through[2]).multiplyScalar(spec.through[3]) },
     uPlVar: { value: new THREE.Vector3(...spec.vary) },
     uPlLook: { value: new THREE.Vector4(spec.sat ?? 1, spec.tip ? spec.tip[0] : 0, spec.tip ? spec.tip[1] : 1, 0) },
-    uPlCov: { value: new THREE.Vector2(...(spec.cov || [0.08, 0.62])) },
-    uPlMode: { value: new THREE.Vector2(a2c ? 0 : 2, 0) },      // x: 0 alpha to coverage, 1 stochastic, 2 plain cut-out; y: frame
+    uPlOcc: { value: new THREE.Vector3(...occ) },
+    uPlGl: { value: new THREE.Vector4(...gl) },
+    ...coverUniforms(m, map, spec, a2c),
   };
   m.userData.plant = U;
   m.userData.swatchOwn = true;
-  m.onBeforeRender = (renderer) => {
-    const rt = renderer.getRenderTarget();
-    U.uPlMode.value.set(rt ? (rt.samples > 0 ? 0 : 1) : (a2c ? 0 : 2), renderer.info.render.frame % 4096);
-  };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
@@ -487,14 +556,17 @@ function foliageMaterial(ctx, name, spec) {
     const lights = THREE.ShaderChunk.lights_fragment_begin.split('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
     const dir = lights[1].split('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
     dir[0] = dir[0]
-      .replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tplSun = directLight.color;')
       .replace('RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',
         `RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
         {
+          // light through the leaves: the direct light as the shadow map lets it reach this card (no unshadowed share:
+          // the inner cards of a back-lit crown had glowed as if lit from inside)
           float plBack = saturate( - dot( geometryNormal, directLight.direction ) );
           float plVL = saturate( dot( geometryViewDir, - directLight.direction ) );
-          plThrough += mix( directLight.color, plSun, 0.4 ) * ( 0.75 * plBack + 0.35 * plVL * plVL );
-          plTipL += directLight.color * saturate( dot( geometryNormal, directLight.direction ) );
+          plThrough += directLight.color * ( 0.75 * plBack + 0.35 * plVL * plVL );
+          plThroughL += directLight.color;
+          plTipL += directLight.color * smoothstep( 0.6, 0.9, dot( geometryNormal, directLight.direction ) );
+          plGlint += directLight.color * plGlintSun( directLight.direction, geometryViewDir );
         }`);
     const lightsChunk = lights[0] + '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )' + dir.join('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
     sh.fragmentShader = sh.fragmentShader
@@ -502,62 +574,185 @@ function foliageMaterial(ctx, name, spec) {
       uniform vec3 uPlThrough;
       uniform vec3 uPlVar;
       uniform vec4 uPlLook;
-      uniform vec2 uPlCov;
-      uniform vec2 uPlTex;
-      uniform vec2 uPlMode;
+      uniform vec3 uPlOcc;
+      uniform vec4 uPlGl;
       varying vec3 vPl;
-      float plCov = 1.0;
-      vec3 plSun = vec3( 0.0 );
+      ${COVER_PARS}
+      float plS = 1.0;
+      vec3 plJit = vec3( 0.0 );
+      vec3 plGlN = vec3( 0.0, 0.0, 1.0 );
+      vec3 plN0 = vec3( 0.0, 0.0, 1.0 );
+      float plGlFar = 0.0;
       vec3 plThrough = vec3( 0.0 );
-      vec3 plTipL = vec3( 0.0 );`)
+      vec3 plThroughL = vec3( 0.0 );
+      vec3 plTipL = vec3( 0.0 );
+      vec3 plGlint = vec3( 0.0 );
+      vec3 plHash3( vec2 p ) {
+        vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) );
+        q += dot( q, q.yxz + 33.33 );
+        return fract( ( q.xxy + q.yzz ) * q.zyx );
+      }
+      float plGGX( float nh, float a ) { float a2 = a * a; float d = nh * nh * ( a2 - 1.0 ) + 1.0; return a2 / ( PI * d * d ); }
+      // a leaf's own glossy reflection of a directional light: its normal = the card's tilted by a hashed per-leaf
+      // offset (sparse glints up close), the mean of those lobes (a wider lobe on the card's normal) where a leaf cell
+      // is under a pixel
+      vec3 plGlintSun( vec3 L, vec3 V ) {
+        vec3 H = normalize( L + V );
+        float vh = saturate( dot( V, H ) );
+        float F = 0.04 + 0.96 * pow( 1.0 - vh, 5.0 );
+        float a = uPlGl.y * uPlGl.y;
+        float nl1 = dot( plGlN, L ), nv1 = dot( plGlN, V );
+        float g1 = nl1 > 0.0 && nv1 > 0.0 ? plGGX( saturate( dot( plGlN, H ) ), a ) * nl1 / ( 4.0 * max( nv1, 0.25 ) * max( nl1, 0.25 ) ) : 0.0;
+        vec3 n0 = plN0;
+        float a0 = sqrt( a * a + uPlGl.z * uPlGl.z * 0.5 );
+        float nl0 = dot( n0, L ), nv0 = dot( n0, V );
+        float g0 = nl0 > 0.0 ? plGGX( saturate( dot( n0, H ) ), a0 ) * nl0 / ( 4.0 * max( nv0, 0.25 ) * max( nl0, 0.25 ) ) : 0.0;
+        return vec3( F * mix( g1, g0, plGlFar ) );
+      }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       {
         float plH1 = fract( vPl.x * 0.6180339 + 0.21 ), plH2 = fract( vPl.x * 0.3819660 + 0.57 );
         diffuseColor.rgb *= ( 1.0 + uPlVar.x * ( plH1 * 2.0 - 1.0 ) ) * mix( vec3( 1.0 + uPlVar.y, 1.0, 1.0 - uPlVar.y ), vec3( 1.0 - uPlVar.y, 1.0, 1.0 + 0.5 * uPlVar.y ), plH2 );
-        diffuseColor.rgb *= mix( uPlVar.z, 1.0, clamp( vPl.y / 7.0, 0.0, 1.0 ) );
+        plS = clamp( vPl.y / 7.0, 0.0, 1.0 );
+        diffuseColor.rgb *= mix( uPlVar.z, 1.0, plS );
         float plL = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
         diffuseColor.rgb = max( mix( vec3( plL ), diffuseColor.rgb, uPlLook.x ), 0.0 );
+        plJit = plHash3( floor( vMapUv * uPlTex / uPlGl.w ) ) * 2.0 - 1.0;
       }`)
-      .replace('#include <alphatest_fragment>', `
-      #ifdef USE_ALPHATEST
+      .replace('#include <alphatest_fragment>', COVER_FRAG + `
+      plGlFar = smoothstep( log2( uPlGl.w ) - 2.5, log2( uPlGl.w ) - 0.5, plLod );`)
+      .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', '') + `
       {
-        float plA = diffuseColor.a;
-        vec2 plT = vMapUv * uPlTex;
-        float plLod = 0.5 * log2( max( dot( dFdx( plT ), dFdx( plT ) ), dot( dFdy( plT ), dFdy( plT ) ) ) + 1e-8 );
-        float plSharp = clamp( ( plA - alphaTest ) / max( fwidth( plA ), 1e-4 ) + 0.5, 0.0, 1.0 );
-        plCov = mix( plSharp, smoothstep( uPlCov.x, uPlCov.y, plA ), clamp( plLod - 0.3, 0.0, 1.0 ) );
-        float plN = fract( 52.9829189 * fract( dot( gl_FragCoord.xy + 5.588238 * uPlMode.y, vec2( 0.06711056, 0.00583715 ) ) ) );
-        if ( uPlMode.x > 1.5 ) {
-          if ( plA < alphaTest ) discard;
-          plCov = 1.0;
-        } else if ( uPlMode.x > 0.5 ) {
-          if ( plCov <= plN * 0.98 + 0.01 ) discard;
-          plCov = 1.0;
-        } else {
-          if ( plCov < 0.999 ) plCov = clamp( plCov + ( plN - 0.5 ) * 0.22, 0.0, 1.0 );
-          if ( plCov < 0.03 ) discard;
-        }
-      }
-      #endif`)
-      .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
+        plN0 = normal * sign( dot( normal, normalize( - vViewPosition ) ) );        // the leaf faces the eye
+        plGlN = normalize( plN0 + uPlGl.z * plJit );
+        if ( dot( plGlN, normalize( - vViewPosition ) ) < 0.05 ) plGlN = plN0;
+      }`)
       .replace('#include <lights_fragment_begin>', lightsChunk)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      reflectedLight.directDiffuse += plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough );
       {
-        // the sun-facing outer tips: a highlight that lifts the crowns' bright end (open-sky cards, toward the tip)
+        // the inner crown: less of the sky (and its reflections) reaches it -- by the shade class, squared
+        float plS2 = plS * plS;
+        reflectedLight.indirectDiffuse *= mix( uPlOcc.x, 1.0, plS2 );
+        reflectedLight.indirectSpecular *= mix( uPlOcc.y, 1.0, plS2 );
+        vec3 plTr = plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough ) * mix( uPlOcc.z, 1.0, plS2 );
+        reflectedLight.directDiffuse += min( plTr, 0.6 * plThroughL * BRDF_Lambert( material.diffuseColor ) );
+        // the sun-facing outer tips: a lift toward a pale, desaturated green (the photos' bright leaf edges)
         float plTip = uPlLook.y * pow( clamp( vPl.z, 0.0, 1.0 ), uPlLook.z ) * smoothstep( 3.0, 7.0, vPl.y );
         float plLm = dot( material.diffuseColor, vec3( 0.2126, 0.7152, 0.0722 ) );
-        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), 0.45 ) * 1.6 );
+        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), 0.8 ) * 1.6 );
+        // glints: the outer leaves mirror the sun (above) and the sky (here, its image-based light) off their own
+        // normals -- near-white sparkle on dark green, as the photos' birch
+        float plOut = uPlGl.x * smoothstep( 0.3, 0.85, plS );
+        vec3 plSky = vec3( 0.0 );
+        #ifdef USE_ENVMAP
+        {
+          vec3 plGn = normalize( mix( plGlN, plN0, plGlFar ) );
+          float plNV = saturate( dot( plGn, geometryViewDir ) );
+          float plF = 0.04 + 0.96 * pow( 1.0 - plNV, 5.0 );
+          plSky = plF * getIBLRadiance( geometryViewDir, plGn, mix( uPlGl.y, min( 1.0, uPlGl.y + 0.5 * uPlGl.z ), plGlFar ) );
+        }
+        #endif
+        reflectedLight.directSpecular += plOut * plGlint;
+        reflectedLight.indirectSpecular += plOut * plSky;
       }`)
       .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );');
   };
-  m.customProgramCacheKey = () => 'cards-leaf-' + (a2c ? 'a2c' : 'cut');
+  m.customProgramCacheKey = () => 'cards-leaf-2-' + (a2c ? 'a2c' : 'cut');
+  return m;
+}
+
+// white mode (materials.js clayCut): clay coloured, cut out by the same atlas with the same coverage (minor-axis mip,
+// mipmapped ramp, edge-on fade, stable dither) -- so the white model's crowns keep their density with distance
+export function clayCutMaterial(ctx, name, clay) {
+  const spec = LEAVES[name];
+  const map = atlasTexture(ctx, name, spec);
+  const a2c = msaaOf(ctx);
+  const m = new THREE.MeshStandardMaterial({ color: clay.color, roughness: clay.roughness, metalness: 0, map,
+    alphaTest: spec.cut, side: THREE.DoubleSide });
+  m.shadowSide = THREE.DoubleSide;
+  m.alphaToCoverage = a2c;
+  const U = coverUniforms(m, map, spec, a2c);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + COVER_PARS)
+      // the atlas gives the alpha only: the colour stays clay
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n\tdiffuseColor.a *= texture2D( map, vMapUv ).a;\n#endif')
+      .replace('#include <alphatest_fragment>', COVER_FRAG)
+      .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );');
+  };
+  m.customProgramCacheKey = () => 'cards-clay-2-' + (a2c ? 'a2c' : 'cut');
+  return m;
+}
+
+// ---- bark (round 4 checker): the birches' chalk-white paper bark and the crape myrtles' pale mottled bark ---------------
+// Both read the trunk mesh's own UVs (model/zones/planting.py _trunk: u round the stem in metres, v along it in metres
+// from the ground), so the marks keep their true size on every stem.
+//   pl_bark_white_paper  white (~0.72) with short black horizontal lenticels (2-6 cm), a few dark knot chevrons, the
+//                        lowest ~1 m dark grey and fissured; band-limited (the marks fade to their mean under a pixel)
+//   pl_bark_crape        smooth pale grey-tan (sRGB ~165 / 150 / 130) with lighter cream and grey-green patches
+const BARK = {
+  pl_bark_white_paper: { color: [0.72, 0.71, 0.67], rough: 0.75, kind: 0 },
+  pl_bark_crape: { color: [0.38, 0.305, 0.225], rough: 0.7, kind: 1 },
+};
+function barkMaterial(ctx, spec) {
+  const m = new THREE.MeshStandardMaterial({ roughness: spec.rough, metalness: 0 });
+  m.color.setRGB(spec.color[0], spec.color[1], spec.color[2], THREE.LinearSRGBColorSpace);
+  m.userData.swatchOwn = true;
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vBk;\nvarying vec3 vBkW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBk = uv;\nvBkW = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+      varying vec2 vBk;
+      varying vec3 vBkW;
+      float bkH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+      float bkN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+        return mix( mix( bkH( i ), bkH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( bkH( i + vec2( 0.0, 1.0 ) ), bkH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }`)
+      .replace('#include <map_fragment>', spec.kind === 0 ? `#include <map_fragment>
+      {
+        vec2 p = vBk;                                       // u round the stem, v up it (m)
+        float fw = max( fwidth( p.y ), fwidth( p.x ) );
+        // lenticels: rows every ~1.7 cm, in each a dash 2-6 cm long where a hash says so, ~3-4 mm high
+        float rowH = 0.017, ri = floor( p.y / rowH ), fy = fract( p.y / rowH );
+        float cw = 0.075, ci = floor( p.x / cw + bkH( vec2( ri, 3.1 ) ) * 7.0 ), fx = fract( p.x / cw + bkH( vec2( ri, 3.1 ) ) * 7.0 );
+        float hh = bkH( vec2( ri, ci ) ), len = 0.3 + 0.55 * bkH( vec2( ci, ri + 9.0 ) ), st = 0.05 + ( 0.9 - len ) * bkH( vec2( ri + 4.0, ci ) );
+        float dash = step( 0.42, hh ) * smoothstep( 0.0, 0.08, fx - st ) * smoothstep( 0.0, 0.08, st + len - fx )
+          * ( 1.0 - smoothstep( 0.1, 0.22, abs( fy - 0.5 ) ) );
+        float lent = mix( dash, 0.12, smoothstep( 0.004, 0.02, fw ) );          // under a pixel: the mean
+        // knots: a dark chevron (an inverted V) in a few 0.3 x 0.6 m cells
+        vec2 kc = vec2( 0.3, 0.6 ), ki = floor( p / kc ), kf = fract( p / kc ) - 0.5;
+        float kn = step( 0.72, bkH( ki + 17.0 ) ) * ( 1.0 - smoothstep( 0.012, 0.022, abs( kf.y * kc.y + 0.45 * abs( kf.x * kc.x ) ) ) )
+          * ( 1.0 - smoothstep( 0.05, 0.08, abs( kf.x * kc.x ) ) );
+        kn = mix( kn, 0.02, smoothstep( 0.01, 0.04, fw ) );
+        float v = ( 0.92 + 0.08 * bkN( p * vec2( 30.0, 8.0 ) ) ) * ( 1.0 - 0.85 * lent ) * ( 1.0 - 0.8 * kn );
+        // the base: dark grey, fissured, up to ~0.8-1.2 m
+        float h0 = 0.8 + 0.4 * bkN( vec2( p.x * 6.0, 1.7 ) );
+        float base = 1.0 - smoothstep( h0 - 0.25, h0 + 0.2, p.y );
+        float fis = smoothstep( 0.35, 0.65, bkN( vec2( p.x * 40.0, p.y * 3.0 ) ) );
+        v = mix( v, mix( 0.12, 0.30, fis ), base );
+        diffuseColor.rgb *= v;
+      }` : `#include <map_fragment>
+      {
+        vec3 w = vBkW;                                      // world position: the patches keep their size on the limbs too
+        float n1 = bkN( vec2( w.x + w.z, w.y ) * 4.0 ) * 0.6 + bkN( vec2( w.x - w.z, w.y ) * 11.0 ) * 0.4;
+        float n2 = bkN( vec2( w.z - w.x, w.y ) * 3.0 + 7.0 );
+        float cream = smoothstep( 0.55, 0.62, n1 ), sage = smoothstep( 0.6, 0.68, n2 ) * ( 1.0 - cream );
+        vec3 c = diffuseColor.rgb * ( 0.92 + 0.12 * bkN( vec2( w.x + w.z, w.y ) * 40.0 ) );
+        c = mix( c, c * vec3( 1.28, 1.26, 1.24 ), cream );
+        c = mix( c, c * vec3( 0.9, 0.96, 0.9 ), sage );
+        diffuseColor.rgb = c;
+      }`);
+  };
+  m.customProgramCacheKey = () => 'cards-bark-' + spec.kind;
   return m;
 }
 
 export function register(lib) {
-  // clayCut: white mode keeps the atlas's cut-out (materials.js clay()): never opaque quads
-  for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliageMaterial(ctx, name, spec), { cutout: true, clayCut: true });
+  // clayCut: white mode keeps the atlas's cut-out and coverage (materials.js clay())
+  for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliageMaterial(ctx, name, spec), { cutout: true, clayCut: (ctx, clay) => clayCutMaterial(ctx, name, clay) });
+  for (const [name, spec] of Object.entries(BARK)) lib.add(name, (ctx) => barkMaterial(ctx, spec));
   lib.onTick((s) => { shared.time.value = s; });
 }
 export { LEAVES };

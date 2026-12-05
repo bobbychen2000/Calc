@@ -181,6 +181,15 @@ export class Materials {
   clayCut(name) {
     const key = '\u0000clay:' + name;
     if (this.cache.has(key)) return this.cache.get(key);
+    const k = this.kind(name);
+    if (typeof k.clayCut === 'function') {               // the look builds it (cards.js: the cards' own coverage)
+      const m = k.clayCut(this.ctx, CLAY);
+      m.name = name;
+      m.userData.swatchOwn = true;
+      if (this.clayHook) this.clayHook(m);
+      this.cache.set(key, m);
+      return m;
+    }
     const src = this.get(name);
     const m = new THREE.MeshStandardMaterial({ color: CLAY.color, roughness: CLAY.roughness, metalness: 0, map: src.map || null,
       alphaTest: src.alphaTest || 0.4, side: THREE.DoubleSide });

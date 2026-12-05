@@ -71,6 +71,10 @@ MATERIALS = {
     'pl_bark': dict(color=(0.11, 0.09, 0.07), roughness=1.0),
     'pl_bark_white': dict(color=(0.74, 0.72, 0.66), roughness=0.9),       # birch
     'pl_bark_tan': dict(color=(0.42, 0.33, 0.24), roughness=0.9),         # crape myrtle
+    # round 4 (cards checker): bark looks that draw true-size marks on the stems' own bark UVs (_trunk; looks/cards.js)
+    'pl_bark_white_paper': dict(color=(0.72, 0.71, 0.67), roughness=0.75),  # the birches: chalk white, black lenticels,
+    #   a dark fissured foot (the name keeps the pl_bark_white prefix: stage.js treats the birch group's stems as open)
+    'pl_bark_crape': dict(color=(0.38, 0.305, 0.225), roughness=0.7),      # the patio crape myrtles: pale grey-tan, mottled
     'pl_planter': dict(color=(0.30, 0.30, 0.28), roughness=0.8),          # the square grey planter (p23)
     'pl_nb_stucco': dict(color=(0.72, 0.68, 0.60), roughness=0.9),
     'pl_nb_tile': dict(color=(0.52, 0.25, 0.12), roughness=0.9),          # clay tile roofs
@@ -492,6 +496,38 @@ def tube(geo, mat, pts, radii, n=6):
     _smooth(geo, mat, V, F)
 
 
+def _trunk(geo, mat, pts, radii, n=8, v0=0.0):
+    """A round-shaded tube with BARK UVs: u round the stem in metres (the seam vertex doubled), v along it in metres
+    from v0 at its first point (the bark looks of looks/cards.js draw true-size marks on them).  Open at its tip."""
+    pts = np.asarray(pts, float)
+    radii = np.broadcast_to(np.asarray(radii, float), (len(pts),))
+    sl = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    an = np.arange(n + 1) * 2 * math.pi / n
+    V, N, UV = [], [], []
+    for i, p in enumerate(pts):
+        d = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]
+        d /= np.linalg.norm(d)
+        u = np.cross(d, (0.0, 0.0, 1.0))
+        u = np.array([1.0, 0, 0]) if np.linalg.norm(u) < 1e-6 else u / np.linalg.norm(u)
+        v = np.cross(d, u)
+        rad = np.cos(an)[:, None] * u + np.sin(an)[:, None] * v
+        V.append(p + radii[i] * rad)
+        N.append(rad)
+        UV.append(np.stack([an * max(float(radii[i]), 0.004), np.full(n + 1, v0 + sl[i])], -1))
+    V, N, UV = np.vstack(V), np.vstack(N), np.vstack(UV)
+    m = n + 1
+    F = []
+    for i in range(len(pts) - 1):
+        for j in range(n):
+            a, b = i * m + j, i * m + j + 1
+            F += [(a, a + m, b), (b, a + m, b + m)]
+    F = np.array(F)
+    a, b, c = V[F[0]]
+    if np.dot(np.cross(b - a, c - a), (a + b + c) / 3 - (pts[0] + pts[1]) / 2) < 0:
+        F = F[:, ::-1]
+    geo.mesh(mat).add(V, N, UV, F)
+
+
 def cone(geo, mat, c, r, z0, z1, rs, n=8):
     an = np.arange(n) * 2 * math.pi / n + rs.uniform(0, 1)
     rr = r * (1 + 0.15 * rs.normal(size=n))
@@ -529,7 +565,9 @@ for _n, _c in ((C_BIRCH, (0.30, 0.36, 0.15)), (C_PATIO, (0.34, 0.40, 0.17)), (C_
 # shrub atlas cells (looks/cards.js): 0 round green leaves, 1 bronze-red, 2 lavender, 3 grassy blades, 4 white
 # blossom on twigs (the dogwood), 5 dark glossy green, 6 lime green, 7 a perennial with pink flowers (the beds' blooms); maple: 0 green-bronze palmate sprays, 1 lime,
 # 2 yellow-green, 3 a sparse tip spray; oak: 0-2 dense small evergreen leaves, 3 a sparse edge spray
-SHRUB_CELL = {'pl_leaf': 0, 'pl_leaf_red': 1, 'pl_leaf_light': 2, 'pl_leaf_dark': 5, 'pl_leaf_maple': 1,
+# (r4 checker: pl_leaf_maple on the bed mounds had drawn rusty bronze mounds -- lime now; bronze only for pl_leaf_red,
+# the true accent shrubs; cell 0 = the beds' fine grey / yellow-green perennials)
+SHRUB_CELL = {'pl_leaf': 0, 'pl_leaf_red': 1, 'pl_leaf_light': 2, 'pl_leaf_dark': 5, 'pl_leaf_maple': 6,
               'pl_blossom': 7, 'pl_leaf_yellow': 6}
 MAPLE_CELL = {'pl_leaf_maple': 0, 'pl_leaf_light': 1, 'pl_leaf_yellow': 2, 'pl_leaf': 0}
 
@@ -969,6 +1007,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
     a0 = rs.uniform(0, 6.28)
     order = rs.permutation(n)
     placed = 0
+    att = [(f, tr * 0.6) for f in forks] if cm else None      # round 4: where the next limb may branch off
     for i in range(n):
         t = 0.10 + 0.84 * (order[i] + rs.uniform(0.2, 0.8)) / n
         a = a0 + i * 2.39996 + rs.uniform(-0.35, 0.35)
@@ -1018,7 +1057,10 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
                 continue
         elif not blob(g, m, c, (rr, rr, rr * flat), rs, level=level, lump=lump):
             continue
-        if not limb(geo, bark, F, c - (0, 0, 0.25 * rr * flat), tr * 0.42):
+        if cm:
+            if not _limb_card(geo, bark, att, c - (0, 0, 0.25 * rr * flat), tr, rs2):
+                continue
+        elif not limb(geo, bark, F, c - (0, 0, 0.25 * rr * flat), tr * 0.42):
             continue
         for me in g.meshes():
             geo.mesh(me.mat).add(me.V, me.N, me.UV, me.F)
@@ -1052,6 +1094,41 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
     if cm:
         cards.flush(geo, clear=0.3)
     return placed
+
+
+def _limb_card(geo, bark, att, c, tr, rs2):
+    """Round 4 (cards checker r2: straight dark limbs radiating from one hub, like an umbrella's frame): a limb to the
+    cluster at c branching off the nearest attach point below it -- a fork, or a point along a limb already placed --,
+    so the crown branches at two or three heights; curved (a Catmull-Rom through a bent, slightly wandering middle),
+    0.6 x the r3b limb's thickness, tapering; skipped (False) where it would pass through the house.  Its own points
+    join the attach list."""
+    c = np.asarray(c, float)
+    best, bs = None, 1e9
+    for p, rp in att:
+        d = float(np.linalg.norm(c - p))
+        if d < 0.3:
+            continue
+        sc = d + 2.5 * max(0.0, p[2] - c[2] + 0.15) + 0.6 * (rp < tr * 0.2)
+        if sc < bs:
+            best, bs = (p, rp), sc
+    if best is None:
+        best = att[0]
+    a, rp = np.asarray(best[0], float), best[1]
+    L = float(np.linalg.norm(c - a))
+    r0 = max(0.008, min(rp * 0.8, 0.25 * tr))
+    w = rs2.normal(scale=0.06 * L, size=3)
+    w[2] *= 0.3
+    m1 = a + (c - a) * (0.3, 0.3, 0.45) + (0, 0, 0.06 * L) + w * 0.5
+    m2 = a + (c - a) * (0.65, 0.65, 0.8) + (0, 0, 0.05 * L) + w
+    P = _catmull(np.array([a, m1, m2, c]), 2)
+    if house_bad(P[1:], 0.15).any():
+        return False
+    rad = np.interp(np.linspace(0, 1, len(P)), (0, 0.5, 1), (r0, r0 * 0.6, max(0.004, r0 * 0.3)))
+    tube(geo, bark, P, rad, n=5)
+    for f in (0.35, 0.6, 0.8):
+        q, _ = _along(P, f)
+        att.append((q, float(np.interp(f, (0, 0.5, 1), (r0, r0 * 0.6, r0 * 0.3)))))
+    return True
 
 
 def _along(P, f):
@@ -1110,7 +1187,12 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
                   (foot[0] + 0.45 * lean[0] + sway[1, 0], foot[1] + 0.45 * lean[1] + sway[1, 1], z + 0.62 * h),
                   (foot[0] + 0.80 * lean[0], foot[1] + 0.80 * lean[1], z + 0.86 * h),
                   (foot[0] + lean[0], foot[1] + lean[1], z + 0.985 * h)])
-    tube(geo, 'pl_bark_white', T, [tr, tr * 0.80, tr * 0.52, tr * 0.24, tr * 0.06], n=8)
+    if CARDS:                             # round 4: the paper bark's own UVs, a smooth stem (no kinks at the knots)
+        TC = _catmull(T, 3)
+        _trunk(geo, 'pl_bark_white_paper', TC, np.interp(np.linspace(0, 1, len(TC)), np.linspace(0, 1, 5),
+                                                         [tr, tr * 0.80, tr * 0.52, tr * 0.24, tr * 0.06]), n=10, v0=-0.15)
+    else:
+        tube(geo, 'pl_bark_white', T, [tr, tr * 0.80, tr * 0.52, tr * 0.24, tr * 0.06], n=8)
 
     def trunk_at(zz):
         k = int(np.searchsorted(T[:, 2], zz)) - 1
@@ -1132,8 +1214,9 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
             continue
         if CARDS:                         # round 4: thinner limbs that bend instead of kinking (verdict graft)
             LC = _catmull(L3, 2)
-            tube(geo, 'pl_bark_white', LC, np.interp(np.linspace(0, 1, len(LC)), (0, 0.33, 0.67, 1),
-                                                     (0.034 * (1 - 0.45 * t), 0.02, 0.012, 0.005)), n=5)
+            _trunk(geo, 'pl_bark_white_paper', LC, np.interp(np.linspace(0, 1, len(LC)), (0, 0.33, 0.67, 1),
+                                                             (0.034 * (1 - 0.45 * t), 0.02, 0.012, 0.005)), n=5,
+                   v0=float(Sx[2] - z))
             LIMBS.append((L3, d, reach, t))
         else:
             tube(geo, 'pl_bark_white', L3, [0.045 * (1 - 0.45 * t), 0.03, 0.02, 0.008], n=4)
@@ -1177,10 +1260,27 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
     cards = _Cards()
 
     def strand(Q, Ls, side, base):
+        # (r4 checker: equal strands from one height drew a 'rain curtain' with straight sides) -- the length varied
+        # +-40 %, the top staggered down the limb's sub-branches, the outer strands arcing outward before they hang,
+        # the crossed pair rolled at random about the strand's axis
+        A = np.asarray(Q[0], float)
+        k = rs2.uniform(0.6, 1.4)
+        drop = Ls * rs2.uniform(0.0, 0.3) if rs2.rand() < 0.45 else 0.0
+        out = np.asarray(Q[-1], float) - A
+        out[2] = 0.0
+        rho = float(np.linalg.norm(A[:2] - cc[:2]) / max(crn[0], 1e-6))
+        dh = _unit(np.r_[A[:2] - cc[:2], 0.0] + 1e-9)
+        out = out + dh * Ls * 0.18 * _sstep(rho, 0.35, 0.9) * rs2.uniform(0.6, 1.2)
+        A2 = A - (0, 0, drop)
+        L2 = min(Ls * k, A2[2] - (z + skirt * 0.85 + abs(rs2.normal(scale=0.35))))
+        if L2 > 0.45:
+            Q2 = np.array([A2, A2 + out * 0.75 + (0, 0, -0.35 * L2), A2 + out + (0, 0, -L2)])
+            if not house_bad(Q2, 0.3).any():
+                Q, Ls = Q2, L2
         C = _resample(_catmull(Q, 2), 7)
         W = float(np.clip(0.28 * Ls, 0.32, 0.8)) * rs2.uniform(0.85, 1.15)
         ax = _unit(C[-1] - C[0])
-        an = rs2.uniform(-0.5, 0.5)
+        an = rs2.uniform(0.0, math.pi)
         s1 = _unit(side * math.cos(an) + np.cross((0.0, 0.0, 1.0), side) * math.sin(an))
         s1 = _unit(s1 - ax * float(s1 @ ax))
         s2 = _unit(np.cross(ax, s1))
@@ -1237,11 +1337,14 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
     foot = np.asarray(foot, float)
     cxy = foot[:2] + np.asarray(off, float)
     z = _gz(foot[0], foot[1])
+    if CARDS and bark == 'pl_bark_tan':
+        bark = 'pl_bark_crape'                             # round 4: the pale grey-tan mottled bark (looks/cards.js)
     F = np.array([foot[0], foot[1], z + fork])
     tube(geo, bark, [(foot[0], foot[1], z - 0.15), (foot[0], foot[1], z + 0.55 * fork), F], [tr * 1.15, tr, tr * 0.95],
          n=8)
     a0 = rs.uniform(0, 6.28)
     ends = []
+    heavy = []
 
     def branch(A, E, r0, r1, n=5, k=(0.34, 0.55, 0.66, 0.84)):
         for s_ in (1.0, 0.75, 0.55):
@@ -1265,6 +1368,7 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
         P1 = branch(F, E1, rs.uniform(0.065, 0.08), 0.045, n=6, k=(0.25, 0.45, 0.6, 0.8))
         if P1 is None:
             continue
+        heavy.append(P1)
         nb = 2 if rs.rand() < 0.5 else 3
         for j in range(nb):
             a2 = a + (j - (nb - 1) / 2) * rs.uniform(0.45, 0.7) + rs.uniform(-0.15, 0.15)
@@ -1294,48 +1398,59 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
                 c = c + side * rs.uniform(-0.3, 0.3) * (j > 0) + (0, 0, rr * 0.2)
                 nt += blob(geo, leaf if rs.rand() < 0.75 else leaf2, c, (rr, rr, rr * 0.8), rs, level=0, lump=0.3)
         return nt
-    # round 4 (verdict: A's patio clusters, denser; no core): leaf CLUSTERS of cards at 1.0 / 0.8 / 0.6 / 0.42 of every
-    # branch end and two past its tip, each 8 cards (L 1.05-1.45 x its radius, 0.7 outward + 0.45 up, a random roll),
-    # the radius 0.40-0.60 m shrinking toward the branch's base; the patio atlas (cells 0-2 leaf clusters, 3 a sparse
-    # spray of twigs)
+    # round 4 (cards checker r2: the first pass's dense caps on the branch ends read as broccoli on bare poles): open,
+    # vase-shaped crowns -- leaf CLUSTERS of cards spaced along the last 1.5-2 m of every branch (every ~0.5 m, a third
+    # of them left out: holes between the clusters, the branches showing through) and one past its tip, a few on the
+    # upper half of the heavy limbs (the lower foliage), each 6 cards (L 1.05-1.45 x its radius 0.30-0.45 m) splayed out
+    # and down as well as up (the foliage hangs along the limbs); the patio atlas (cells 0-2 leaf clusters, 3 a spray)
     for P in ends:                                         # the r3b tufts' draws (the stream stays r3b's)
         for j in range(per_end):
             rs.uniform(0.0, 0.10), rs.uniform(*tuft), rs.uniform(-0.3, 0.3), rs.rand()
             _eat_blob(rs)
     rs2 = _rs2('vase', foot[0], foot[1])
-    cc = np.array([cxy[0], cxy[1], z + 0.80 * h])
-    crn = np.array([r * 1.05, r * 1.05, 0.30 * h])
+    cc = np.array([cxy[0], cxy[1], z + 0.72 * h])
+    crn = np.array([r * 1.05, r * 1.05, 0.42 * h])
     cards = _Cards()
+
+    def cluster(c, d, R, cells, n=6):
+        side = _unit(np.array([-d[1], d[0], 0.0]) + 1e-6)
+        c = c + side * rs2.uniform(-0.25, 0.25) * R + (0, 0, R * rs2.uniform(-0.1, 0.2))
+        if c[2] > z + h:
+            c[2] = z + h - 0.1
+        out = c - cc
+        out[2] = 0.0
+        out = _unit(out + 1e-6)
+        nfn = _ell_normals(cc, crn, up=0.2, local=c, k_local=0.45)
+        for i in range(n):
+            ax = _unit(0.65 * out + np.array([0.0, 0.0, rs2.uniform(-0.45, 0.5)]) + rs2.normal(scale=0.5, size=3))
+            rl = rs2.uniform(0, 6.28)
+            sd = _unit(np.cross(ax, (0.0, 0.0, 1.0)) + 1e-6)
+            sd = _unit(sd * math.cos(rl) + np.cross(ax, sd) * math.sin(rl))
+            L = R * rs2.uniform(1.05, 1.45)
+            root = c - ax * L * rs2.uniform(0.3, 0.5) + rs2.uniform(-0.25, 0.25, 3) * R
+            sh = _shade(root + ax * L * 0.5, cc, crn, base=1.8, k_out=4.5, k_up=1.3, rs=rs2)
+            cards.card(C_PATIO, root, ax, sd, L, L * rs2.uniform(0.85, 1.0), cells[rs2.randint(len(cells))],
+                       rs2.randint(8), sh, nfn, flip=rs2.rand() < 0.5, droop=rs2.uniform(0.0, 0.25))
+
     for P in ends:
+        Lp = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
         tip, dt = _along(P, 1.0)
-        for f in (1.0, 0.8, 0.6, 0.42, -1, -2):
-            if f > 0:
-                c, d = _along(P, f)
-                k = 0.75 + 0.25 * (f - 0.42) / 0.58
-            else:                                          # past the tip: the twigs' own leaves
-                c, d = tip + dt * (0.25 - 0.3 * f) * 0.6 + (0, 0, 0.08 * -f), dt
-                k = 0.8
-            R = rs2.uniform(0.40, 0.60) * k
-            side = _unit(np.array([-d[1], d[0], 0.0]) + 1e-6)
-            c = c + side * rs2.uniform(-0.25, 0.25) * R + (0, 0, R * rs2.uniform(0.0, 0.3))
-            if c[2] > z + h:
-                c[2] = z + h - 0.1
-            out = c - cc
-            out[2] = 0.0
-            out = _unit(out + 1e-6)
-            nfn = _ell_normals(cc, crn, up=0.2, local=c, k_local=0.45)
-            for i in range(8):
-                ax = _unit(0.7 * out + np.array([0.0, 0.0, 0.45]) + rs2.normal(scale=0.55, size=3))
-                rl = rs2.uniform(0, 6.28)
-                sd = _unit(np.cross(ax, (0.0, 0.0, 1.0)) + 1e-6)
-                sd = _unit(sd * math.cos(rl) + np.cross(ax, sd) * math.sin(rl))
-                L = R * rs2.uniform(1.05, 1.45)
-                root = c - ax * L * rs2.uniform(0.3, 0.5) + rs2.uniform(-0.25, 0.25, 3) * R
-                sh = _shade(root + ax * L * 0.5, cc, crn, base=1.8, k_out=4.5, k_up=1.3, rs=rs2)
-                cell = 3 if (f < 0 and rs2.rand() < 0.5) else rs2.randint(3)
-                cards.card(C_PATIO, root, ax, sd, L, L * rs2.uniform(0.85, 1.0), cell, rs2.randint(8), sh, nfn,
-                           flip=rs2.rand() < 0.5)
-            nt += 1
+        cluster(tip + dt * 0.2 + (0, 0, 0.05), dt, rs2.uniform(0.32, 0.45), [0, 1, 2, 3])
+        nt += 1
+        s0 = Lp - rs2.uniform(1.5, 2.0)
+        s = Lp - rs2.uniform(0.25, 0.45)
+        while s > max(s0, 0.15 * Lp):
+            if rs2.rand() > 0.33:
+                c, d = _along(P, s / Lp)
+                cluster(c, d, rs2.uniform(0.30, 0.42) * (0.8 + 0.2 * s / Lp), [0, 1, 2])
+                nt += 1
+            s -= rs2.uniform(0.42, 0.6)
+    for P in heavy:                                        # the lower foliage along the heavy limbs' upper half
+        for f in (0.62, 0.88):
+            if rs2.rand() < 0.55:
+                c, d = _along(P, f + rs2.uniform(-0.08, 0.08))
+                cluster(c, d, rs2.uniform(0.28, 0.38), [0, 2, 3], n=5)
+                nt += 1
     cards.flush(geo, clear=0.25)
     return nt
 
@@ -1571,7 +1686,7 @@ FORMS = {
     'tree_patio_a': dict(kind='vase', r=3.1, foot_px=(1132, 788), fork=2.3, tr=0.15, limbs=4),
     'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.15, limbs=4),
     'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.10, limbs=3, tuft=(0.2, 0.34)),
-    'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.5, fork=1.3, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
+    'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.1, fork=1.0, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
                            off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=4, pad=0.34, rise=0.35,
                            leaf='pl_leaf_maple', leaf2='pl_leaf_light', card=(C_MAPLE, MAPLE_CELL, 3)),
     'jmaple_stairs': dict(r=2.65, foot=(9.15, 1.5), crown=(8.6, 1.1), clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
@@ -1906,6 +2021,8 @@ def shrubs():
         m = mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5]
         if cards is not None:
             _eat_blob(rs)
+            if m == 'pl_blossom' and rs2.rand() > 0.4:  # (r4 checker: a quarter of the mounds pink) ~10 % in flower
+                m = 'pl_leaf'
             return _mound_cards(cards, m, (q[0], q[1], z), r, hh, rs2)
         return blob(geo, m, (q[0], q[1], z + 0.25 * hh), (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
 
@@ -1927,7 +2044,7 @@ def shrubs():
             crown = (np.array([q[0], q[1], z + 0.5 * hh]), np.array([r * 1.3, r * 1.3, 0.6 * hh]))
             sz = float(np.clip(0.45 * r, 0.25, 0.42))
             _lump_cards(geo, cards, mat, C_SHRUB, cl, (q[0], q[1], z + 0.5 * hh), (r, r, 0.55 * hh), rs, rs2, sz,
-                        density=1.1, core=0.8, level=1, lump=0.2, zmin=z - 0.03, crown=crown, top=0.7)
+                        density=1.1, core=0.7, level=1, lump=0.2, zmin=z - 0.03, crown=crown, top=0.7)
             for i in range(2):
                 a = rs.uniform(0, 6.28)
                 rr = r * rs.uniform(0.5, 0.65)
@@ -2017,9 +2134,10 @@ def shrubs():
             k = rs.uniform(0.15, 0.45)
             rr = rs.uniform(0.28, 0.40)
             cs = (pt.x + k * math.cos(a), pt.y + k * math.sin(a), zq + rs.uniform(0.3, 0.8))
-            if cards is not None:                           # round 4: loose card sprays, no core
-                _lump_cards(geo, cards, None, C_SHRUB, [0, 6, 6] if i % 3 else [0, 0], cs, (rr, rr, rr * 1.1), rs, rs2,
-                            0.34, density=1.3, core=0, zmin=zq - 0.03, crown=crown, top=0.9)
+            if cards is not None:                           # round 4 (checker r2: the cabbage balls): open UPRIGHT sprays
+                _eat_blob(rs)                               # of the fine perennial / rose leaves, mulch between them
+                _tuft_cards(cards, (0, 7, 0, 6, 0, 7)[i], (cs[0], cs[1], zq), rr * 0.85, 0.45 + (cs[2] - zq) * 0.8,
+                            rs2, n=4, tilt=(0.05, 0.45))
             else:
                 blob(geo, 'pl_leaf_light' if i % 3 else 'pl_leaf', cs, (rr, rr, rr * 1.1), rs, level=0, lump=0.3,
                      zmin=zq - 0.03)
