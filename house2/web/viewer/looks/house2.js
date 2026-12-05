@@ -631,6 +631,8 @@ vec3 plCh = vec3( 0.5 );     // three random numbers per crown
 float plClump = 0.5;
 float plForm = 0.5;          // the clump term the bump reads (r4: band-limited -- no per-pixel noise in the normals)
 float plLeafH = 0.5;
+float plRelief = 1.0;          // the clusters' emboss relief (PL_CL3D)
+float plBumpH = -1.0;        // the leaf / cluster height the bump reads (< 0: plLeafH); band-limited harder than the colour
 vec3 plSun = vec3( 0.0 );
 vec3 plThrough = vec3( 0.0 );
 vec4 plTri( sampler2D t, vec3 p, vec3 w ) {
@@ -641,8 +643,9 @@ float plCid = 0.5;          // the leaf cluster's random tone
 #ifdef PL_CL3D
 precision highp sampler3D;
 uniform sampler3D uPlCl3;   // the baked clump volume (clumpVolume)
-uniform vec4 uPlCl3M;       // its means (clusters, big clumps), big clumps' size x the clusters', their share in the form
-float plBig = 0.5, plBigId = 0.5;
+uniform vec4 uPlCl3M;
+uniform vec2 uPlRel;        // the emboss relief of the clusters, of the big clumps       // its means (clusters, big clumps), big clumps' size x the clusters', their share in the form
+float plBig = 0.5, plBigId = 0.5, plBigF = 0.5;
 #endif
 vec3 plH3( vec3 p ) {
   p = vec3( dot( p, vec3( 127.1, 311.7, 74.7 ) ), dot( p, vec3( 269.5, 183.3, 246.1 ) ), dot( p, vec3( 113.5, 271.9, 124.6 ) ) );
@@ -702,16 +705,31 @@ const FOL_FRAG = `
     // one fetch of the baked volume: drifted by the clump-scale noise already at hand, each crown its own part of the tile
     vec3 plOfs = plCR > 0.0 ? plCh * 8.0 : vec3( 0.0 );
     plQ += ( plC.rgb - 0.5 ) * 1.4 + plOfs;
-    vec4 plV3 = texture( uPlCl3, plQ * 0.125 );
+    vec4 plV3 = texture( uPlCl3, plQ * 0.125, 0.75 );      // (biased: a cell's seams span 1 texel -- sharper read as pixel noise)
     plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
-    float plK = 1.0 - smoothstep( 0.25, 0.5, length( fwidth( plQ ) ) );      // under 2-4 px a clump: its mean, no shimmer
+    float plQw = length( fwidth( plQ ) );
+    float plK = 1.0 - smoothstep( 0.14, 0.32, plQw );      // under ~3-7 px a clump: its mean, no shimmer
     plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
+    // the bump reads the clusters only where one spans > ~10 px: a normal from screen derivatives of finer detail is
+    // constant per 2 x 2 pixel quad (software GL, many GPUs) -- the 'camouflage pixel' blocks
+    plBumpH = mix( uPlCl3M.x * 1.15, plDome, 1.0 - smoothstep( 0.05, 0.11, plQw ) );
+    // ... and their relief comes from the volume itself: one more fetch a step toward the sun (an emboss) -- each
+    // cluster lit on its sun side, shaded on the other, per pixel and filtered (no screen derivatives)
+    vec3 plSunQ = vec3( 0.3, 0.8, 0.5 );
+    #if NUM_DIR_LIGHTS > 0
+      plSunQ = inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix );
+    #endif
+    float plE1 = texture( uPlCl3, ( plQ + plSunQ * 0.22 ) * 0.125, 0.75 ).r;
+    float plRel = ( plV3.r - plE1 ) * plK;
     {      // the BIG clumps (the lumps a crown's surface is built of): the same volume, larger, turned -- they replace the
            // camouflage blotches of the macro noise in the crown's form and tone
       vec3 plQb = vPlP.zxy / ( plSz * uPlCl3M.z ) + plOfs.yzx + 3.7 + ( plC2.rgb - 0.5 ) * 0.9;
-      vec4 plVb = texture( uPlCl3, plQb * 0.125 );
-      float plKb = 1.0 - smoothstep( 0.25, 0.5, length( fwidth( plQb ) ) );
+      vec4 plVb = texture( uPlCl3, plQb * 0.125, 0.75 );
+      float plKb = 1.0 - smoothstep( 0.10, 0.25, length( fwidth( plQb ) ) );
       plBig = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), plKb );
+      plBigF = mix( uPlCl3M.y, plBig, 1.0 - smoothstep( 0.045, 0.10, length( fwidth( plQb ) ) ) );      // the bump's: > ~10 px a clump
+      float plE2 = texture( uPlCl3, ( plQb + plSunQ.zxy * 0.2 ) * 0.125, 0.75 ).r;
+      plRelief = clamp( 1.0 + uPlRel.x * plRel + uPlRel.y * ( plVb.r - plE2 ) * plKb, 0.5, 1.5 );
       plBigId = mix( 0.5, plVb.g, plKb );
     }
     #else
@@ -729,12 +747,13 @@ const FOL_FRAG = `
   // (r4: the big clumps' domes, a gentle drift of the macro noise besides -- its 2.6 x blotches read as camouflage)
   plClump = clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25 * uPlCl3M.w + ( plC.r - 0.5 ) * mix( 2.6, 0.6, uPlCl3M.w ) + ( plC2.g - 0.5 ) * mix( 1.5, 0.35, uPlCl3M.w ), 0.0, 1.0 );
   plMac = mix( plC.b, 0.5 + ( plBigId - 0.5 ) * 0.8 + ( plC.b - 0.5 ) * 0.35, uPlCl3M.w );
-  plForm = mix( plClump, clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25, 0.0, 1.0 ), uPlCl3M.w );
+  plForm = mix( plClump, clamp( 0.5 + ( plBigF - uPlCl3M.y ) * 1.25, 0.0, 1.0 ), uPlCl3M.w );
   #else
   plClump = clamp( ( plC.r - 0.5 ) * 2.6 + ( plC2.g - 0.5 ) * 1.5 + 0.5, 0.0, 1.0 );
   plForm = plClump;
   #endif
   plLeafH = plL.r;
+  plBumpH = plBumpH < 0.0 ? plLeafH : plBumpH * mix( 1.0, 0.5 + 0.7 * plL.r, 0.6 );
   float plNdv = abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
   float plEdge = 1.0 - plNdv;
   float plCov = plLeafH * ( 0.4 + 1.0 * plClump );
@@ -752,7 +771,7 @@ const FOL_FRAG = `
   // (low plants -- perennials, lavender, clipped shrubs -- are fine-leaved and even: shallow hollows; r3's deep ones read as mossy rocks)
   float plShade = mix( mix( uPlK.z, 0.62, plLow ), 1.0, smoothstep( 0.05, 0.8, plLeafH ) ) * mix( mix( 0.5, 0.72, plLow ), 1.12, plClump );
   vec3 plHue = mix( vec3( 1.0 + uPlK.w, 1.0, 1.0 - uPlK.w ), vec3( 1.0 - uPlK.w, 1.0, 1.0 + 0.6 * uPlK.w ), plL.b );
-  diffuseColor.rgb *= plShade * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plMac ) * ( 0.82 + 0.36 * plCid );
+  diffuseColor.rgb *= plShade * plRelief * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plMac ) * ( 0.88 + 0.24 * plCid );
   // (flowering TREES are mostly blossom; the low plants of the same name -- lavender, azalea -- a third of that)
   diffuseColor.rgb = mix( diffuseColor.rgb, uPlBloom.rgb * ( 0.7 + 0.3 * plClump ) * ( 0.85 + 0.3 * plL.g ), step( 1.0 - uPlBloom.a * mix( 1.0, 0.35, plLow ), plL.b ) * smoothstep( 0.3, 0.55, plLeafH ) );
   {      // one crown is not the next: tone and hue per crown (olive / yellow-green / blue-green), a slow drift besides
@@ -827,7 +846,7 @@ const FOL_BUMP = `
     vec3 plCn = ( viewMatrix * vec4( vPlP - vPlC.xyz, 0.0 ) ).xyz;
     if ( dot( plCn, plCn ) > 1e-6 ) normal = normalize( mix( normal, normalize( plCn ), uPlRound ) );
   }
-  float plHt = uPlS.z * plForm + uPlS.w * plLeafH + uPlCl.y * plLeafH;
+  float plHt = uPlS.z * plForm + ( uPlS.w + uPlCl.y ) * plBumpH;
   vec3 plDx = dFdx( - vViewPosition ), plDy = dFdy( - vViewPosition );
   float plHx = dFdx( plHt ), plHy = dFdy( plHt );
   vec3 plR1 = cross( plDy, normal ), plR2 = cross( normal, plDx );
@@ -973,6 +992,7 @@ function foliage(ctx, spec) {
   if (vol) {
     U.uPlCl3 = { value: vol };
     U.uPlCl3M = { value: new THREE.Vector4(vol.userData.mean[0], vol.userData.mean[1], spec.big ?? 2.8, spec.bigK ?? 1) };
+    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [1.6, 1.1])) };
   }
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {

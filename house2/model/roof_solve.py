@@ -59,7 +59,14 @@ PITCH_PLANE = {'gb_w': (26.0, 1.5), 'gb_e': (26.0, 1.5), 'bg_n': (27.5, 2.0), 'b
                # pitches either side), p18 shows ep meeting the south wing's upper wall ~0.7 m over its eave (~15-17
                # deg); their 27 deg was the 28 deg prior (no photo sees spb / wpb: trees).  Left at 27 they forced PB's
                # valley node 0.5 m up (a 23-sigma residual).
-               'ep': (17.0, 1.5), 'spb': (17.0, 1.5), 'wpb': (17.0, 1.5)}
+               'ep': (17.0, 1.5), 'spb': (17.0, 1.5), 'wpb': (17.0, 1.5),
+               # round 5 (camera lane + own checks): the west / south-west legs a_n, a_w, sp are the same ~17 deg roof.
+               # The a_w / sp hip runs at ~45 deg in plan from the porch corner into the house's inner corner (frames
+               # 27400 and 25000 both: their hip lines fit only p(a_w) ~ p(sp), the solve's 22.7 / 14.2 missed 27400's
+               # by 51 px); hero (fitted 2.6 px) puts sp's junction with the upper wall on the 16 deg line, frame 25000
+               # a_w's on the west wall at ~4.25 (16.5 deg); sp's two nodes shared with swp (held) lie on 17 deg.
+               # The solve's 14-25 deg came from the 28 deg prior against the strips the aerial sees under the eaves.
+               'a_n': (17.0, 1.5), 'a_w': (17.0, 1.5), 'sp': (17.0, 1.5)}
 # measured ridge heights (plane id -> (z, sigma)): the balcony gable's apex (p21: 0.2 m under the first solve; epi 7.5-8.0)
 RIDGE_Z = {'bg_n': (8.05, 0.01), 'bg_s': (8.05, 0.01),     # round 3: triangulated 8.05 (was 7.97 on the sheared rays)
            'pb_n': (4.85, 0.02), 'pb_s': (4.85, 0.02)}     # round 3 rear: the patio wing's ridge (137200 / 154700)
