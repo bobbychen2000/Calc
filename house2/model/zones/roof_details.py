@@ -101,10 +101,13 @@ A6 = ('ne', [(952, 899), (995, 857), (1063, 923), (1019, 965)], 3)       # quad,
 CHIMNEYS = {
     'chimney_s': dict(stack=(-8.95, -7.98, -18.89, -18.05), foot=('ep', -0.18), z_stone=8.02,
                       collar=(8.17, 0.025), eave=(0.11, 0.08), top=(8.87, -0.04), flue_r=0.18),
-    'chimney_n': dict(rim_px=(714.2, 290.8, 742.5, 320.0), stack_out=0.085, foot=('ground', -0.30), z_stone=5.14,
-                      base=(-18.50, 3.45), collar=(5.25, 0.025), eave=(0.09, 0.06), top=(5.77, -0.05), flue_r=0.22,
+    'chimney_n': dict(rim_px=(714.2, 290.8, 742.5, 320.0), stack_out=0.085, foot=('ground', -0.30), z_stone=5.19,
+                      base=(-18.50, 3.45), collar=(5.30, 0.025), eave=(0.09, 0.06), top=(5.77, -0.05), flue_r=0.22,
                       flue=('deck_flashing', 0.13, 0.075)),
 }
+# round 5 (north): the cap's skirt and the stone's top 0.05 m higher (z_stone 5.14 -> 5.19, collar 5.25 -> 5.30): the
+# orbit frames 157500 / 158300 / 160500 put the skirt's foot 1.5-2.5 px (~19 px/m) above the model's, p28 within 1 px
+# (25 px/m) -- 0.05 m splits them (the checker: 2-3 px low in 158300); the rim (5.77) stays on all four
 # round 4 (north): the checker's p28 pair reads the top 0.05 m higher and its rim 0.04-0.05 inside the stack (not
 # 0.085), the flue cap grey under the rim (p28: no white puck; p29's white disc is that metal cap in the sun) --
 # flue = (material, its cap's foot / top under the rim); the south chimney keeps round 3's white cap 0.10 / 0.035 down
@@ -152,10 +155,10 @@ VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -1
             'roof.vent_23': (-0.47, -17.62, 4.49), 'roof.vent_06': (-12.14, 2.42, 7.40)}
 VENT_KIND = {'roof.vent_23': 'stack'}          # the survey's description is wrong (see above)
 PIPE_R = {'roof.vent_06': 0.03}                # m: a pipe's radius where measured (else 0.04) -- its flashing 3.5 r
-# round 5: p18 (sharp, from the SE) reads the stack 6.5 px across its body and 8.9 px across its cap against 33 px of
-# height (0.63 m): body 0.125 m (r 0.063), cap 0.17 m (r 0.085); round 4's 0.20 / 0.24 m came from 137200's / p28's
-# 6-8 px blurs at 25-37 px/m, which the checker also read as too fat (r 0.06-0.07, cap ~0.08)
-STACK = dict(r=0.063, cap_r=0.085, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
+# round 5: p18 (the sharpest view, from the SE) reads the stack 7.3 px across its body and 11.4 px across its cap
+# against 30.7 px from the flashing to the top (0.66 m), ~1.5 px of that blur: body 0.125 m (r 0.063), cap 0.21 m
+# (r 0.10); round 4's 0.20 m body came from 137200's / p28's 6-8 px blurs at 25-37 px/m (the checker: too fat)
+STACK = dict(r=0.063, cap_r=0.10, cap_h=0.07)    # m: the capped stack's pipe radius, rain cap radius and depth
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
 # downspouts (round 5): ONLY the ones a photograph shows, plus one typical pipe where no camera sees the wall -- round
@@ -168,7 +171,8 @@ GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115,
 # (a shoe on it) -- and the entry is left out, with a message, if that surface is anything else (a ceiling, a floor)
 # or the elbow crosses the house.
 #   front: the rectangular pipe in the acute inner corner left of the front gable, painted the siding's colour (hero
-#     (752, 383) outlet / (763-770, 455-757) pipe, p01 (1130, 716) / (1133-1139, 745-880)): it drains the upper eave's
+#     (756, 389) outlet / (763-770, 455-757) pipe, p01 (1128, 716) / (1133-1139, 745-880); the outlet's two rays meet
+#     the gutter's height at (-17.42, -14.26), 2-5 px, on the short corner run's east half): it drains the upper eave's
 #     corner gutter onto the lower porch roof; hero / p01 rays through the pipe meet the upper wall y -13.49 at x -16.70
 #     / -16.75 (both cameras look along the elbow, NE: it runs ~1 m back from the gutter's corner to the wall); the
 #     vertical starts at hero y 455 / p01 y 745, which the pipe's ray meets 0.05-0.10 m under the gutter's bottom: the
@@ -184,7 +188,7 @@ GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115,
 # (1.1 m wide at y -13.6, closing at y -14.3) in the acute corner between the upper wall and the front gable's NW wall,
 # the porch ceiling (3.37) under it -- so the pipe stops on sp's plane carried on (<= SPOUT_ONTO m beyond its edge)
 SPOUTS = [
-    dict(name='front', at=(-16.72, -13.49), outlet=(-17.50, -14.22), mat='downspout_grey', onto='sp', stub=0.15,
+    dict(name='front', at=(-16.72, -13.49), outlet=(-17.42, -14.30), mat='downspout_grey', onto='sp', stub=0.15,
          elbow=0.02),
     dict(name='garage_nw', at=(-30.04, 7.74), outlet=(-30.04, 8.22), mat='gutter_cream'),
     dict(name='garage_ne', at=(-23.30, 7.71), outlet=(-23.30, 8.19), mat='gutter_cream'),

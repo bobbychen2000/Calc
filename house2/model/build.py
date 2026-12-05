@@ -24,7 +24,7 @@ ZONES = ['ground', 'pool', 'yard', 'planting', 'backdrop', 'house', 'roof_detail
 # images that show ITS side sunlit, as a photographer picks the hour per elevation.  The viewer applies it when the view
 # is chosen and keeps it while the user orbits.  Measured (shadow fits, three independent sets): the front photos p01 /
 # hero 328 / 44 (the west faces lit; the entry and the south walls in open shade; the south porch eave's shadow 3.25 m
-# out on the walk); the rear video session (frames 130-138.5 s, 153.5-156.5 s) 50 / 60 (the +X and +Y faces lit, a
+# out on the walk); the rear video session (frames 130-138.5 s, 153.5-156.5 s) 48 / 61 (the +X and +Y faces lit, a
 # 1.7 m eave band under the two-storey gutter); the rear photos p19-p26 ~321 / 40 (the pool-side walls in open shade).
 VIEWS = {
     # positions ray-checked against the built model (out/tmp/viewcheck.py): clear of trees / structures, line of sight
@@ -39,7 +39,7 @@ VIEWS = {
                   sun=dict(az=255.0, el=34.0)),
     'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly',
                    sun=dict(az=255.0, el=38.0)),
-    # rear / pool 72 / 48: the pool-side (+Y) and +X walls lit at 39 % (cos 0.60 / 0.47); the video session's 50 / 60
+    # rear / pool 72 / 48: the pool-side (+Y) and +X walls lit at 39 % (cos 0.60 / 0.47); the video session's 48 / 61
     # lit them at grazing (cos 0.35-0.38), the rear photos' ~321 / 40 left them in open shade (2 %)
     'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72,           # p21's vantage
                  sun=dict(az=72.0, el=48.0)),
@@ -93,11 +93,13 @@ _SESSIONS = [((14000, 16000), dict(az=33.0, el=59.0)), ((24000, 28300), dict(az=
              ((123500, 126500), dict(az=26.5, el=66.0)),         # tip 26.0-26.6 / 65.7 (3 frames)
              ((139000, 141500), dict(az=27.0, el=67.0)),         # tip 27.2 / 66.5 (5 frames)
              ((142000, 146000), dict(az=28.0, el=66.0)), ((157500, 160500), dict(az=28.0, el=66.0)),  # no tip in view
-             # rear ground moves: AUC 50 / 60 (153.5-156.2 s: 0.909, 45-55 / 57.5-60; 130-131.8 s: 60 / 62.5, a flat
-             # ridge 50-80; 136-137.8 s: 40-50 / 55-60); a sun behind the camera (300-330 / 40-50, "backlit") scores
-             # 0.29-0.77 and leaves every +X face in shade where the frames show +X trim at 0.60 and +X shingle 0.23
-             # (linear, predicted-lit) against 0.08 / 0.02 in the predicted eave band under the two-storey gutter
-             ((130000, 138500), dict(az=50.0, el=60.0)), ((153500, 156500), dict(az=50.0, el=60.0))]  # rear ground
+             # rear ground moves: AUC peaks 50 / 60 (153.5-156.2 s: 0.909 over 45-55 / 57.5-60; 130-131.8 s: 60 / 62.5, a
+             # flat ridge 50-80; 136-137.8 s: 40-50 / 55-60) with 48 / 61 inside every plateau, and the samples whose
+             # light the two suns predict differently side with neither (v153500 / 154400-156200 / 136000 split): kept.
+             # A sun behind the camera (300-330 / 40-50, "backlit") scores 0.29-0.77 and leaves every +X face in shade
+             # where the frames show +X trim at 0.60 and +X shingle 0.23 (linear, predicted-lit) against 0.08 / 0.02 in
+             # the predicted eave band under the two-storey gutter
+             ((130000, 138500), dict(az=48.0, el=61.0)), ((153500, 156500), dict(az=48.0, el=61.0))]  # rear ground
 for (_t0, _t1), _s in _SESSIONS:
     for _ms in range(_t0, _t1 + 1, 100):
         SUNS[_V % _ms] = dict(_s)

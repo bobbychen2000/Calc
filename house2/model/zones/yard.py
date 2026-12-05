@@ -59,6 +59,8 @@ MATERIALS = {
     # table beside them weathered grey -- it keeps yard_teak_grey), the play tower's cedar shake roof (silver-grey)
     'yard_teak': dict(color=(0.15, 0.095, 0.06), roughness=0.7),
     'yard_roof_shake': dict(color=(0.27, 0.26, 0.25), roughness=0.95),
+    # the wheeled recycling cart on the north service pad (p28: 46 80 129 on its lid, 59 72 114 on its shaded side)
+    'yard_bin_blue': dict(color=(0.025, 0.075, 0.30), roughness=0.5),
 }
 CUSH = 'yard_cushion_white'
 
@@ -694,19 +696,33 @@ def porch_furniture():
         slat_chair(geo, (c[0], y, zat(c[0], y)), deg)
     Fr((c[0], c[1], zt + 0.75), 90.0).box(geo, 'furn_black', (-0.2, -0.12, 0), (0.2, 0.12, 0.3))     # lantern box
     pot(geo, (-10.0, 5.7, gz(-10.0, 5.7)), 0.5, 0.5)                                   # rear.ncp_pot
-    # BG patio: two wicker armchairs with a small table between, facing the pool; pots at the posts
-    zp = plan.REAR_PATIO_FLOOR
+    # BG patio: two wicker armchairs with a small table between, facing the pool; on the house's BG floor (house.
+    # PATIO_FLOOR 0.28, round 5: they stood on plan.REAR_PATIO_FLOOR's old 0.15, inside the slab)
+    try:
+        from model.zones import house as H
+        zp, zpb = H.PATIO_FLOOR, H.PB_FLOOR
+    except Exception:
+        zp, zpb = 0.28, 0.44
     F.lounge_chair(geo, (-11.45, -2.35, zp), 90.0, seed=1)
     F.lounge_chair(geo, (-11.45, -0.45, zp), 90.0, seed=2)
     side_table(geo, (-11.55, -1.40, zp), 0.0, s=0.5, h=0.42, mat='furn_black')
-    for y in (-4.15, -0.25):                               # between the BG corner posts (house: y -4.7 / 0.3), clear of their bases
-        pot(geo, (-9.20, y, zp), 0.36, 0.75, top=0.46)
-    # PB patio: plank table with two benches (p21 / p28 rays), tall planter at its NE column
-    t = (-5.5, -13.0)
-    plank_table(geo, (t[0], t[1], zp), 0.0, 2.2, 0.95)
-    bench(geo, (t[0], t[1] - 0.72, zp), 0.0)
-    bench(geo, (t[0], t[1] + 0.72, zp), 0.0)
-    pot(geo, (-1.9, -11.4, gz(-1.9, -11.4)), 0.34, 0.95, top=0.50)
+    # the two tall tapered planters at the BG posts, the vines in them climbing the posts (round 5: rim centres
+    # triangulated on p21 + frame 137200, 1-2 px: (-8.66, -3.84, 1.07) / (-8.52, -0.08, 1.08) -- on the post line,
+    # inboard of each post, 4-8 cm clear of the post bases; r3 had them 0.5 m west of the posts)
+    for x, y in ((-8.66, -3.84), (-8.52, -0.08)):
+        pot(geo, (x, y, zp), 0.36, 1.075 - zp, top=0.46)
+    # PB patio (on house.PB_FLOOR 0.44 over the patio_pb slab): plank table with two benches.  Round 5: the table top's
+    # NE / NW / SE corners in p21 + frame 154700 (top at 1.19 = the floor + 0.75): x -5.65 .. -3.75, y -12.70 .. -11.70,
+    # every corner within 4 px in both views (r3's table stood across the room's north wall at y -13.0, on z 0.15)
+    t = (-4.70, -12.20)
+    plank_table(geo, (t[0], t[1], zpb), 0.0, 1.9, 1.0)
+    bench(geo, (t[0], t[1] - 0.72, zpb), 0.0, length=1.7)
+    bench(geo, (t[0], t[1] + 0.72, zpb), 0.0, length=1.7)
+    # the tall tapered planter beside the NE column: rim centre (-0.81, -11.02, 1.23) and foot (-0.79, -11.01, 0.46) on
+    # p21 + frame 137200 (1 px; the narrow-baseline 154700 alone had put it 0.25 m off along the ray).  Kept on the
+    # slab, 0.25 m south of that (the house's PB floor ends at y -11.10 there: its step tread is at 0.22), clear of the
+    # column's base
+    pot(geo, (-0.88, -11.27, zpb), 0.30, 1.23 - zpb, top=0.40)
     return Part('yard_porch_furniture', geo, group='yard')
 
 
@@ -1067,7 +1083,55 @@ def small():
     bench(geo, (8.5, -30.95, gz(8.5, -30.95)), 171.0, length=1.5)
     for (x, y), deg in (((5.90, -30.96), 172.0), ((5.18, -30.94), 190.0)):
         adirondack(geo, (x, y, gz(x, y)), deg)
+    service(geo)
     return Part('yard_small', geo, group='yard')
+
+
+# north service pad (ground.SERVICE): two top-discharge AC condensers against the north wall beside the chimney, the blue
+# recycling cart and a white bag / can beyond it (p28, the only view: the aerial has them under the eaves).  Each
+# placed by its top face through p28's camera at its height (units 0.80, cart lid 1.08, bag 0.75) and drawn back over
+# the photo (svc28c): the units 0.3 m off the wall (y 7.06), the cart and bag along it
+SERVICE_UNITS = ((-19.08, 7.80), (-20.15, 7.72))
+SERVICE_CART = (-21.33, 7.48)
+SERVICE_BAG = (-22.05, 8.20)
+
+
+def _ground_z(x, y):
+    try:
+        from model.zones import ground as GR
+        return float(GR.gz(x, y))
+    except Exception:
+        return gz(x, y)
+
+
+def service(geo):
+    for x, y in SERVICE_UNITS:                            # 0.76 square x 0.80, louvred sides, fan + guard on top
+        z = _ground_z(x, y)
+        L = Fr((x, y, z), 0.0)
+        s, h = 0.38, 0.80
+        L.box(geo, 'concrete', (-s - 0.06, -s - 0.06, 0.0), (s + 0.06, s + 0.06, 0.05), 'xXyYZ')
+        L.box(geo, 'condenser_fan', (-s + 0.03, -s + 0.03, 0.10), (s - 0.03, s - 0.03, h - 0.08), 'xXyY')   # louvres
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                L.box(geo, 'condenser_white', (sx * s - (0.06 if sx > 0 else 0), sy * s - (0.06 if sy > 0 else 0), 0.05),
+                      (sx * s + (0.0 if sx > 0 else 0.06), sy * s + (0.0 if sy > 0 else 0.06), h - 0.08), 'xXyY')
+        L.box(geo, 'condenser_white', (-s, -s, 0.05), (s, s, 0.10), 'xXyY')
+        L.box(geo, 'condenser_white', (-s, -s, h - 0.08), (s, s, h), 'xXyYZ')
+        ring = [(0.27 * math.cos(t), 0.27 * math.sin(t), h + 0.002) for t in np.linspace(0, 2 * math.pi, 17)[:-1]]
+        L.poly(geo, 'condenser_fan', ring)
+        geo.cylinder('condenser_white', L.pt(0, 0, h), L.pt(0, 0, h + 0.03), 0.06, n=8)
+    x, y = SERVICE_CART                                   # 96-gal cart: tapered body, lid, wheels at the back (wall side)
+    z = _ground_z(x, y)
+    L = Fr((x, y, z), 180.0)                              # local -y = its front, toward the walk (north)
+    L.frustum(geo, 'yard_bin_blue', (-0.29, -0.33, 0.29, 0.33), 0.06, (-0.34, -0.40, 0.34, 0.40), 1.0)
+    L.box(geo, 'yard_bin_blue', (-0.36, -0.44, 1.0), (0.36, 0.42, 1.08))
+    bar(geo, 'yard_bin_blue', L.pt(-0.30, 0.45, 0.98), L.pt(0.30, 0.45, 0.98), 0.04, 0.04)
+    for sx in (-1, 1):
+        geo.cylinder('yard_tire', L.pt(sx * 0.30, 0.33, 0.12), L.pt(sx * 0.36, 0.33, 0.12), 0.12, n=10)
+    x, y = SERVICE_BAG                                    # a white bag / can (p28)
+    z = _ground_z(x, y)
+    F._revolve(geo, 'condenser_white', [(0.0, 0.0), (0.20, 0.0), (0.25, 0.30), (0.24, 0.62), (0.15, 0.73), (0.0, 0.76)],
+               n=10, centre=(x, y, z))
 
 
 def build():
