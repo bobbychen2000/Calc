@@ -816,7 +816,7 @@ def gz(x, y):
     shp = x.shape
     x, y = x.ravel().copy(), y.ravel().copy()
     on = shapely.distance(_G['wl'], shapely.points(x, y)) <= 1e-6
-    for _ in range(3):                                  # in a corner between two walls: pushed off both in turn
+    for _ in range(12):                                 # in a corner between two walls: pushed off both in turn
         pts = shapely.points(x, y)
         d = shapely.distance(_G['wl'], pts)
         near = (d < WALL_D - 1e-3) & ~on

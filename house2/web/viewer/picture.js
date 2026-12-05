@@ -8,13 +8,13 @@ import * as THREE from 'three';
 // The display transform (shared with stage.js, which installs it as three's custom tone mapping): the Khronos "PBR
 // Neutral" curve -- base colours pass ~1:1 up to the shoulder, so a material's albedo is what the photo shows under the
 // same light and white walls can sit near 245 without ACES' hue shifts -- with a lifted toe.  The curve's black offset
-// (here TONE_B 0.03, Khronos 0.04) is taken from every channel alike, faded in over the darkest values of the SMALLEST
+// (here TONE_B 0.02, Khronos 0.04) is taken from every channel alike, faded in over the darkest values of the SMALLEST
 // channel: on a dark colour that multiplies its saturation (a shaded soil strip, linear (0.017, 0.017, 0.021), came out
 // (16, 16, 26): navy-black, where the photographs show a dark neutral brown).  So the toe may raise a colour's
 // saturation by 15 % + 0.02 at most; beyond that the result is moved toward its own luminance.
 export const TONE_GLSL = /* glsl */`
 vec3 houseTone( vec3 color ) {
-  const float TONE_B = 0.03;
+  const float TONE_B = 0.02;
   const float startCompression = 0.8 - TONE_B;
   const float desaturation = 0.15;
   color = max( color, vec3( 0.0 ) );

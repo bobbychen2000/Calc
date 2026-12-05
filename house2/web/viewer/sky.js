@@ -20,12 +20,16 @@ export const SKIES = {
     glowCol: [0.6, 0.56, 0.48], glowW: 0.25,
     ground: 0x7d8a72, sun: 0xfff6e4, clouds: 0.12, cloudLit: 0xffffff, cloudShade: 0xc3ccd6,
     light: {
-      zenith: 0x3a6cae, mid: 0x7fa9d6, horizon: 0xc9dcec, glow: 0.22,
+      // the low sky dimmer than it looks (0xc9dcec / 0x7fa9d6 seen): an upright face in open shade gets about the light
+      // a level one does (~0.15 of level sunlit ground) -- the photos' eave bands and shaded walls -- not 1.4x it
+      zenith: 0x3a6cae, mid: 0x79a1cc, horizon: 0xa0afbc, glow: 0.22,
       scale: 1.0,
-      bounce: 0xc4beb0,         // what the lower hemisphere sends back up: sunlit paving, lawn, walls
-      desat: 0.55,              // the lighting copy is less blue than the sky looks
+      // what the lower hemisphere sends back up (sunlit and shaded paving, lawn, walls: ~0.2 x the light on level
+      // ground; it was twice that, which lit every shaded face as if it stood over white paving)
+      bounce: 0x68645d,
+      desat: 0.7,               // the lighting copy is less blue than the sky looks (shaded paving: B/R ~1.5 in p01)
     },
-    lightDesat: 0.55,           // (read by looks/water.js)
+    lightDesat: 0.7,            // (read by looks/water.js)
   },
   dusk: {
     zenith: 0x8d9cc4, mid: 0xb7b4d2, horizon: 0xe6c3c8, ground: 0x4a4d50,

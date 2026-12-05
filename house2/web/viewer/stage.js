@@ -8,7 +8,7 @@ import { Picture, TONE_GLSL } from './picture.js';
 export const toGL = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
 
 // Tone mapping: the Khronos "PBR Neutral" curve (base colours pass ~1:1 up to the shoulder) with two changes for the
-// shade (picture.js TONE_GLSL): the black offset is 0.03 (Khronos 0.04: a slightly lifted toe), and the toe may not
+// shade (picture.js TONE_GLSL): the black offset is 0.02 (Khronos 0.04: a lifted toe), and the toe may not
 // raise a dark colour's saturation by much -- it subtracts the same amount from every channel, which turned a
 // shaded soil strip (a dark, slightly blue colour) navy-black; the photographs' deep shade is a dark neutral brown.
 // three r160 has no built-in for it: it goes in as the custom tone-mapping function.

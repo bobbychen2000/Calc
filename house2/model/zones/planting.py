@@ -610,14 +610,17 @@ def limb(geo, bark, a, c, r0, sag=0.12, n=5):
 
 def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, fork=None, tw=0.5, n=10, cl=0.32,
               flat=0.7, tr=None, off=(0.0, 0.0), lump=0.22, shell=0.9, leaf2=None, stems=1, level=1, fine=0, pad=0.3,
-              rise=0.5, splay=(0.25, 0.4)):
+              rise=0.5, splay=(0.25, 0.4), skin=0, skin_r=(0.17, 0.24)):
     """An open-limbed tree: a trunk to the fork, ascending limbs, each carrying one leaf cluster.  The clusters lie on
     the crown's envelope (centre line foot -> foot + off, from `clear` to h above the ground, radius r * _prof, widest
     at the fraction tw of its depth) and stay inside it; cl = cluster radius / r, n clusters: small cl = airy (the
     planter maple), large = a closed crown (the Japanese maples in leaf).  fine > 0: each cluster is that many
     thin PADS fanned along its limb (radii 1 : 0.72 : pad, tilted with the limb by `rise`): the layered sprays of a
-    Japanese maple, sky between them (p20 / p21; r3: one round blob per limb read as a lollipop).  Clusters and limbs
-    that would come within CLEAR of the house are shrunk, pushed off or dropped."""
+    Japanese maple, sky between them (p20 / p21; r3: one round blob per limb read as a lollipop).  skin > 0: that many
+    more thin leaf pads tile the envelope itself (golden-angle spiral, flat across its normal): a CLOSED crown in leaf
+    seen from close by (r3b: the lawn planter's maple fills p20's left quarter from 1.5-5 m; its clusters alone left
+    90 % of that strip open).  Clusters and limbs that would come within CLEAR of the house are shrunk, pushed off or
+    dropped."""
     foot = np.asarray(foot, float)
     off = np.asarray(off, float)
     z = _gz(foot[0], foot[1])
@@ -678,6 +681,21 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
         for me in g.meshes():
             geo.mesh(me.mat).add(me.V, me.N, me.UV, me.F)
         placed += 1
+    for i in range(skin):
+        t = 0.06 + 0.92 * (i + 0.5) / skin
+        a = a0 + 0.7 + i * 2.39996 + rs.uniform(-0.15, 0.15)
+        pr = _prof(t, tw)
+        rp = r * rs.uniform(*skin_r)
+        ax = foot[:2] + off * (0.2 + 0.8 * t)
+        nv = np.array([math.cos(a), math.sin(a), (2.0 * t - 1.0) * 1.3])
+        nv /= np.linalg.norm(nv)
+        c = np.array([ax[0] + (r * pr - 0.3 * rp) * math.cos(a), ax[1] + (r * pr - 0.3 * rp) * math.sin(a),
+                      min(zb + t * (zt - zb), zt - 0.35 * rp)])
+        t1 = np.cross((0.0, 0.0, 1.0), nv)
+        t1 = np.array([1.0, 0.0, 0.0]) if np.linalg.norm(t1) < 1e-6 else t1 / np.linalg.norm(t1)
+        Rm = np.stack([t1, np.cross(nv, t1), nv], 1)
+        blob(geo, leaf2 if (leaf2 and rs.rand() < 0.3) else leaf, c, (rp, 0.85 * rp, 0.38 * rp), rs, level=0,
+             lump=lump, R=Rm)
     return placed
 
 
@@ -1096,7 +1114,7 @@ FORMS = {
                          shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=4, pad=0.45, rise=0.4,
                          bark='pl_bark_tan'),
     'tree_planter_lawn': dict(r=3.4, foot=(10.5, -16.6), clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
-                              leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3),
+                              leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3, skin=60),
     'tree_porch': dict(r=1.05, foot=(-22.2, -18.5), clear=1.15, fork=0.85, tw=0.6, n=13, cl=0.34, flat=0.5, shell=0.75,
                        level=0, tr=0.04, fine=3, pad=0.3, rise=0.12, leaf='pl_blossom', leaf2='pl_leaf_light',
                        lump=0.25),
@@ -1207,7 +1225,10 @@ WALK_TUFTS = ('site.walk_rear_curved', 0.28, 0.45, 0.30)               # walk, o
 # eave next to the dogwood, and lavender / perennials 0.5-0.7 m high along the porch's foot (the mulch strip between
 # bed_porch's surveyed outline and the porch skirt); PORCH_FOOT = that strip's box (x0, y0, x1, y1), grid step
 PORCH_SHRUB = ((-23.9, -16.9), 0.95, 1.2)
-PORCH_FOOT = ((-25.0, -17.4, -20.9, -15.6), 0.62)
+PORCH_FOOT = ([(-25.0, -17.4, -24.1, -15.6), (-24.1, -17.4, -20.9, -16.75)], 0.62)   # (zone ground's bluestone band
+#                                                                       along the porch east of x -24.1 is left clear)
+KEEP_OFF_BOXES = [(-12.4, 1.7, -10.4, 5.3)]     # zone yard's patio furniture over bed_patio_nw's west end
+PAVED = ('walk', 'stepping_stones', 'step', 'steps', 'path', 'slab', 'patio')    # site types no plant stands on
 BED_SCATTER = {
     'bed_porch': (0.8, 0.92, (0.30, 0.44), (0.5, 0.7)),   # r3b: p01's lavender stands 0.5-0.7 m (4th: height range)
     'bed_birch': (0.8, 0.92, (0.30, 0.44), (0.5, 0.7)),
@@ -1339,6 +1360,23 @@ def shrubs():
     stds = [off_walls(_foot_px(uv), 0.3) for uv in STANDARDS]
     keep_off += [Point(q).buffer(0.32) for q in stds]
     keep_off.append(Point(PORCH_SHRUB[0]).buffer(PORCH_SHRUB[1] + 0.1))
+    from shapely.geometry import box
+    keep_off += [box(*b) for b in KEEP_OFF_BOXES]
+    paved = []
+    for e in plan.SITE.values():
+        if e['type'] in PAVED and 'poly' in e:
+            try:
+                paved.append(Polygon(np.asarray(plan.site_ring(e['id']), float)[:, :2]).buffer(0))
+            except Exception:
+                pass
+        elif e['type'] in PAVED and 'polyline' in e:       # the side-yard stepping stones (zone ground's slabs)
+            try:
+                from shapely.geometry import LineString
+                from model.zones import ground
+                paved.append(LineString(np.asarray(ground._px(e['polyline']), float)[:, :2]).buffer(0.45))
+            except Exception:
+                pass
+    paved = unary_union(paved) if paved else Polygon()
     keep_off = unary_union(keep_off + [_poly('site.hedge_path'), _poly('site.hedge_lawn_west')])
     mats = ['pl_leaf_light', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_dark', 'pl_leaf_maple', 'pl_blossom']    # lavender, perennials
     nb = 0
@@ -1394,11 +1432,11 @@ def shrubs():
                 continue
             nb += mound(q, rs.uniform(r0, r1), rs, None if hr is None else rs.uniform(*hr))
     # r3b: the porch's foot (p01: lavender / perennials 0.5-0.7 m right up to the porch skirt, mulch between them)
-    from shapely.geometry import box
-    (fx0, fy0, fx1, fy1), fstep = PORCH_FOOT
+    boxes, fstep = PORCH_FOOT
     rs = _seed('porch_foot')
     o = _obstacle()
-    for q in _scatter(box(fx0, fy0, fx1, fy1).difference(keep_off), fstep, rs, jitter=0.35):
+    strip = unary_union([box(*b) for b in boxes]).difference(keep_off).difference(paved.buffer(0.2))
+    for q in _scatter(strip, fstep, rs, jitter=0.35):
         r = rs.uniform(0.30, 0.42)
         zq = _gz(q[0], q[1])
         if o['tree'] is not None and o['tree'].query([q[0], q[1], zq + 0.3])[0] < r + 0.12:
@@ -1408,7 +1446,7 @@ def shrubs():
     eid, off, step, th = WALK_TUFTS
     wk = Polygon(np.asarray(plan.site_ring(eid), float)[:, :2]).buffer(0)
     inbed = unary_union([g for k, g in beds.items() if g.distance(wk) < 0.5]).buffer(-0.05)
-    avoid = unary_union([wk.buffer(off - 0.1)] + [Point(q).buffer(0.22) for q in stds] +
+    avoid = unary_union([wk.buffer(off - 0.1), paved.buffer(0.2)] + [Point(q).buffer(0.22) for q in stds] +
                         [Point(q).buffer(r) for q, r, hh, m in big])
     rs = _seed('walk_tufts')
     nt = 0
