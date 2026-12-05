@@ -868,6 +868,68 @@ def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None
     return cards.n - n0
 
 
+def clipped_hedge(geo, mat, p0, p1, half_w, height, rs2, step=0.25, n_sec=16, p_exp=2.7, wobble=0.035, neck=(2.0, 0.05),
+                  end=0.55):
+    """A CLIPPED hedge as ONE swept body (r4b, checker at p18: the row of balls read as separate domes; the photo shows
+    one hedge with a near-level top): from p0 to p1 (plan points) a superellipse section |y / a|^p + |z / b|^p = 1 (half
+    width a = half_w, half height b = 0.56 height about 0.45 height over the ground: a flat-ish top, rounded shoulders,
+    its foot a little under the ground), rounded at both ends over `end` m; its surface swells / sinks by +-wobble (m,
+    low-frequency noise along it and round it) and necks in by neck[1] every ~neck[0] m (the clipped plants' joints).
+    Returns the line's frame (centre points along it, unit direction) for the fringe."""
+    p0, p1 = np.asarray(p0, float)[:2], np.asarray(p1, float)[:2]
+    d = p1 - p0
+    L = float(np.linalg.norm(d))
+    d = d / L
+    nrm = np.array([-d[1], d[0]])
+    k = max(4, int(math.ceil(L / step)))
+    T = np.linspace(0.0, L, k + 1)
+    th = np.linspace(-math.pi, math.pi, n_sec, endpoint=False)          # round the section; 0 = the hedge's side
+    cy, cz = np.cos(th), np.sin(th)
+    ey = np.sign(cy) * np.abs(cy) ** (2.0 / p_exp)
+    ez = np.sign(cz) * np.abs(cz) ** (2.0 / p_exp)
+    ph = rs2.uniform(0, 6.28, 6)
+    fr = rs2.uniform(0.7, 1.6, 3)
+    V = []
+    for t in T:
+        q = p0 + d * t
+        z0 = _gz(q[0], q[1])
+        u = min(t, L - t) / end
+        cap = math.sqrt(max(0.0, 1.0 - (1.0 - min(u, 1.0)) ** 2)) if u < 1.0 else 1.0
+        jn = 1.0 - neck[1] * (0.5 + 0.5 * math.cos(2 * math.pi * t / neck[0] + ph[5])) ** 4
+        w = (wobble * (math.sin(fr[0] * t + ph[0]) * 0.6 + math.sin(fr[1] * 2.3 * t + ph[1]) * 0.4)
+             + wobble * 0.5 * np.sin(2 * th + ph[2] + fr[2] * t) * np.cos(3 * th + ph[3]))
+        a = (half_w * jn + w) * max(cap, 0.08)
+        b = (0.56 * height * (0.97 + 0.03 * jn) + w) * max(cap, 0.25) ** 0.5
+        zc = z0 + 0.45 * height
+        P = np.stack([np.repeat(q[0], n_sec) + nrm[0] * ey * a, np.repeat(q[1], n_sec) + nrm[1] * ey * a,
+                      np.maximum(zc + ez * b, z0 - 0.06)], -1)
+        V.append(P)
+    V = np.concatenate(V)
+    F = []
+    n = n_sec
+    for i in range(k):
+        for j in range(n):
+            a0, a1 = i * n + j, i * n + (j + 1) % n
+            b0, b1 = a0 + n, a1 + n
+            F += [(a0, b0, b1), (a0, b1, a1)]
+    # pole caps at both ends (the end rings are already shrunk to the cap's tip)
+    c0 = V[:n].mean(0)
+    c1 = V[-n:].mean(0)
+    i0, i1 = len(V), len(V) + 1
+    V = np.vstack([V, c0, c1])
+    for j in range(n):
+        F.append((i0, j, (j + 1) % n)[::-1])
+        F.append((i1, k * n + j, k * n + (j + 1) % n))
+    F = np.asarray(F, int)
+    T3 = V[F]
+    fn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0])
+    cen = V.mean(0)
+    if np.sum(fn * (T3.mean(1) - cen)) < 0:                   # wound outward
+        F = F[:, ::-1]
+    _smooth(geo, mat, V, F)
+    return p0, d, L
+
+
 def _resample(P, k):
     """k points evenly spaced along a polyline by length."""
     return np.array([_along(P, f)[0] for f in np.linspace(0, 1, k)])
@@ -2003,21 +2065,30 @@ def shrubs():
         if hcards is not None:
             tag = 'shr_%s_%d' % (key, len(hbury))
             _hedge_fringe(hcards, cells, c, radii, _rs2(key, c[0], c[1]), tag=tag, **kw)
-            hbury.append((np.asarray(c, float), np.asarray(radii, float), tag))
+            hbury.append((np.asarray(c, float), np.asarray(radii, float), tag, kw.get('R')))
     # the row of ~6 clipped balls along the synthetic lawn's west edge (r4: p18 shows ONE clipped hedge, the balls run
     # into each other -- 0.62 x the spacing, was 0.52: they only touched)
     rs = _seed('hedge_lawn_west')
     pg = _poly('site.hedge_lawn_west', 0.9)
     x0, y0, x1, y1 = pg.bounds
-    n = 6
-    for i in range(n):
-        y = y0 + (i + 0.5) * (y1 - y0) / n
-        r = min(1.1, (y1 - y0) / n * (0.62 if CARDS else 0.52))
-        x = (x0 + x1) / 2 + rs.uniform(-0.1, 0.1)
-        _ball(geo, hmat, x, y, r, 1.35, rs, level=1, lump=0.08)
-        z = _gz(x, y)
-        fringe((x, y, z + 0.45 * 1.35), (r, r, 0.56 * 1.35), (2, 3), 'hedge_lawn_west', size=0.5, density=0.4,
-               top=0.0, zmin=z)
+    if CARDS:      # r4b (checker at p18: separate domes; the photo: one clipped hedge, a near-level top): one swept body
+        hh, hw = 1.3, 0.78
+        xm = (x0 + x1) / 2
+        p0, d, L = clipped_hedge(geo, hmat, (xm, y0 + 0.2), (xm, y1 - 0.2), hw, hh, _rs2('hedge_lawn_west_body'))
+        R = np.stack([np.append(d, 0.0), np.array([-d[1], d[0], 0.0]), np.array([0.0, 0.0, 1.0])], 1)
+        npc = 6
+        for i in range(npc):
+            q = p0 + d * L * (i + 0.5) / npc
+            z = _gz(q[0], q[1])
+            fringe((q[0], q[1], z + 0.45 * hh), (L / npc * 0.62, hw, 0.56 * hh), (2, 3), 'hedge_lawn_west',
+                   size=0.5, density=0.8, top=-0.15, zmin=z + 0.1, R=R)
+    else:
+        n = 6
+        for i in range(n):
+            y = y0 + (i + 0.5) * (y1 - y0) / n
+            r = min(1.1, (y1 - y0) / n * 0.52)
+            x = (x0 + x1) / 2 + rs.uniform(-0.1, 0.1)
+            _ball(geo, hmat, x, y, r, 1.35, rs, level=1, lump=0.08)
     # the hedge mass along the gravel path: overlapping mounds over its outline
     rs = _seed('hedge_path')
     pg = _poly('site.hedge_path', 1.0)
