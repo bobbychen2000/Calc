@@ -28,18 +28,19 @@ export const SKIES = {
     ground: 0x7d8a72, sun: 0xfff6e4, clouds: 0.0,           // every sunny image is cloudless
     cloudLit: 0xffffff, cloudShade: 0xc3ccd6,
     light: {
-      // 2026-12 (out/tmp/light_r2/irr2.py, at 328 / 44, shares of G = the light on level sunlit ground): the zenith
-      // darker and the horizon as bright as the visible haze (0xc8e0f8: the same sky in the reflections), so a level
-      // face in open shade gets ~0.12 G (B/R 1.36) and an upright one 0.10 G from the sky ...
-      zenith: 0x2c558a, mid: 0x7096be, horizon: 0xc8e0f8, glow: 0.22,
+      // 2026-12 (out/tmp/light_r2/irr2.py, at 328 / 44, shares of G = the light on level sunlit ground): the horizon as
+      // bright as the visible haze (0xc8e0f8, was 0xa0afbc: the same sky in the reflections), so a level face in open
+      // shade keeps ~0.16 G (B/R 1.40; the photos' flagstone in the house's shadow 0.114 / 0.117 of the sunlit, after
+      // the tone curve's toe) and an upright one gets 0.12 G from the sky (0.10) ...
+      zenith: 0x3a6cae, mid: 0x79a1cc, horizon: 0xc8e0f8, glow: 0.22,
       scale: 1.0,
-      // ... and 0.09 G more from the ground: the lower hemisphere is the sunlit garden near the horizon (bounce, ~0.37 of
+      // ... and 0.08 G more from the ground: the lower hemisphere is the sunlit garden near the horizon (bounce, ~0.33 of
       // G) and the shaded ground at the foot of the wall below (nadir), groundW the sine of the depression over which
-      // one turns into the other.  An upright face in open shade 0.20 G (was 0.14: the checker read the video's shaded
-      // column faces at 0.172 of their sunlit ones against the frame's 0.267, the porch soffits 0.5x), a soffit 0.12 G
-      // (was 0.08).  The bounce was 0x5d5a53 everywhere (one dim ground under every face), 0xc4beb0 before that
-      // (every shaded face over white paving).
-      bounce: 0xc0baac, nadir: 0x403e38, groundW: 0.4,
+      // one turns into the other.  An upright face in open shade 0.19 G (was 0.14: the checker read the video's shaded
+      // column faces at 0.172 of their sunlit ones against the frame's 0.267), 0.29 of the same face lit at cos 0.38
+      // (0.23), a soffit 0.095 G (0.076).  The bounce was 0x5d5a53 everywhere (one dim ground under every face),
+      // 0xc4beb0 before that (every shaded face over white paving).
+      bounce: 0xb0aa9c, nadir: 0x403e38, groundW: 0.4,
       desat: 0.8,               // the lighting copy is less blue than the sky looks (shaded paving: B/R ~1.5 in p01)
     },
     lightDesat: 0.8,            // (read by looks/water.js)

@@ -53,7 +53,13 @@ MERGE_PX = 4.5
 # (a ~1.5 m band of the upper storey's shingle wall shows above it): ~17 deg over its 3.6 eave
 PITCH_BLOCK = {'garage_wing': (18.5, 1.0), 'north_wing': (18.0, 1.0), 'patio_1st': (17.0, 3.0)}
 # the garage's south gable: 26 deg (the aerial's ridge displacement + p01's apex); the balcony gable ~27.5 deg
-PITCH_PLANE = {'gb_w': (26.0, 1.5), 'gb_e': (26.0, 1.5), 'bg_n': (27.5, 2.0), 'bg_s': (27.5, 2.0)}
+PITCH_PLANE = {'gb_w': (26.0, 1.5), 'gb_e': (26.0, 1.5), 'bg_n': (27.5, 2.0), 'bg_s': (27.5, 2.0),
+               # round 3 rear: the wraparound porch's east / south legs (ep, spb, wpb) are ONE low roof with PB.  The
+               # aerial draws the ep / pb_s valley and the ep / spb and spb / wpb hips at ~45 deg in plan (equal
+               # pitches either side), p18 shows ep meeting the south wing's upper wall ~0.7 m over its eave (~15-17
+               # deg); their 27 deg was the 28 deg prior (no photo sees spb / wpb: trees).  Left at 27 they forced PB's
+               # valley node 0.5 m up (a 23-sigma residual).
+               'ep': (17.0, 1.5), 'spb': (17.0, 1.5), 'wpb': (17.0, 1.5)}
 # measured ridge heights (plane id -> (z, sigma)): the balcony gable's apex (p21: 0.2 m under the first solve; epi 7.5-8.0)
 RIDGE_Z = {'bg_n': (8.05, 0.01), 'bg_s': (8.05, 0.01),     # round 3: triangulated 8.05 (was 7.97 on the sheared rays)
            'pb_n': (4.85, 0.02), 'pb_s': (4.85, 0.02)}     # round 3 rear: the patio wing's ridge (137200 / 154700)

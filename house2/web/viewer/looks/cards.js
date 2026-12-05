@@ -163,7 +163,7 @@ function birchStrand(c, R, pts, o) {
       const bb = b * (0.82 + 0.36 * R());
       col = [col[0] * bb, col[1] * bb, col[2] * bb];
       const ox = (R() - 0.5) * 0.03, oy = (R() - 0.5) * 0.03;
-      leaf(c, R, x + ox, y + oy, a, len, wid, col, { belly: 0.22, tipw: 0.32, shade: 0.22, rib: 'rgba(160,176,96,0.4)', gloss: o.gloss ?? 0.3 });
+      leaf(c, R, x + ox, y + oy, a, len, wid, col, { belly: 0.22, tipw: 0.32, shade: 0.22, rib: 'rgba(160,176,96,0.4)', gloss: o.gloss ?? 0.25 });
     }
   };
   let s = total * (o.bare ?? 0.04) + R() * 0.1, side = R() < 0.5 ? -1 : 1;
@@ -355,8 +355,8 @@ const PAL = {
 // the sun-facing outer tips, its power along the card]; cov: [lo, hi] of the distant (mipmapped) coverage ramp;
 // atlas: cells [columns, rows]; size: [width, height] px
 const LEAVES = {
-  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.6, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.5, 2.0], vary: [0.18, 0.05, 0.22], env: 1.0,
-    gain: [1.4, 1.4, 1.2], sat: 1.15, tip: [1.0, 1.0], cov: [0.08, 0.62],
+  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.65, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.5, 2.0], vary: [0.22, 0.05, 0.2], env: 1.0,
+    gain: [1.55, 1.55, 1.32], sat: 1.1, tip: [1.3, 0.9], cov: [0.05, 0.45],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
   pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.05, 0.35, 1.1], vary: [0.2, 0.05, 0.4], env: 0.9,
     gain: [1.48, 1.48, 1.3], sat: 0.95, tip: [0.15, 1.0], cov: [0.08, 0.6],

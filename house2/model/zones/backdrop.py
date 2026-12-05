@@ -58,7 +58,8 @@ def terrain(x, y):
     wsw = np.maximum(0.0, np.cos(a - T['aSW'])) ** 2
     ss = lambda e0, e1, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - e0) / (e1 - e0), 0.0, 1.0))
     b = T['B'][0] + T['B'][1] * wsw + T['B'][2] * wne
-    base = T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0]) + b * ss(T['flat'][0], T['flat'][1], r)
+    tf = np.clip((r - T['flat'][0]) / (T['flat'][1] - T['flat'][0]), 0.0, 1.0)      # convex: the bay stays in sight
+    base = T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0]) + b * tf * tf
     n = 0.5 * np.sin(5 * a + 1.3) + 0.3 * np.sin(11 * a + 4.1) + 0.2 * np.sin(23 * a + 0.7)
     h = T['z0'] + (T['H'][0] + T['H'][1] * wne) * (1 + T['H'][2] * n)
     rh = T['rh'][0] + T['rh'][1] * wsw
@@ -112,21 +113,22 @@ NEIGHBOURS = [
     dict(id='D2', c=(-59.5, -32.5), size=(11.0, 6.0), ang=90, eave=3.5, pitch=28, wall='pl_nb_stucco', roof='pl_nb_slate'),
     dict(id='E', c=(-78.9, 2.8), size=(9.3, 6.5), ang=82, eave=3.0, pitch=24, wall='pl_nb_stone', roof='pl_nb_slate'),
 ]
-NB_POOL = [(-70.5, -8.7), (-71.0, 6.2), (-65.3, 7.0), (-66.9, -9.0)]
-NB_DECK = [(-63.0, -12.0), (-62.0, 9.5), (-73.5, 11.0), (-74.5, -12.5)]
-NB_LAWN = [(-48.0, -16.0), (-48.0, 21.0), (-75.0, 23.0), (-75.0, -16.0)]
-POOLS = [dict(ring=NB_POOL, z=-0.3)]
+NB_POOL = [(-67.9, -10.0), (-65.3, 7.5), (-70.4, 6.5), (-70.6, -8.8)]      # p28's corners cast at the deck's level
+NB_DECK = [(-62.5, -13.0), (-61.0, 10.5), (-74.0, 11.5), (-75.5, -13.0)]
+NB_LAWN = [(-48.0, -16.0), (-48.0, 21.0), (-62.0, 22.0), (-62.0, -16.0)]
+POOLS = [dict(ring=NB_POOL, z=0.33)]
 # mid-distance houses on p28 (roof centres cast at 3 m; size / roof by look): x, y, length, width, angle, eave, roof
 MID_HOUSES = [
     (-146.3, -395.0, 18, 11, -30, 5.5, 'tile'), (-149.0, -348.4, 16, 10, 60, 4.0, 'tile'), (-105.9, -369.3, 20, 12, -30, 3.2, 'grey'),
     (-77.1, -195.3, 24, 11, -40, 3.0, 'grey'), (-141.9, -248.6, 15, 10, -35, 3.2, 'light'), (-180.7, -176.0, 22, 10, -35, 3.0, 'grey'),
-    (-133.8, -70.6, 26, 10, -20, 3.2, 'grey'), (-106.7, -24.4, 26, 9, 80, 3.0, 'grey'), (-108.8, -0.3, 14, 9, 75, 3.0, 'light'),
-    (-101.5, 9.5, 10, 7, 80, 3.0, 'grey'), (-123.6, 14.7, 15, 9, 80, 3.2, 'grey'), (-235.9, -106.9, 20, 11, -30, 3.2, 'light'),
+    (-133.8, -70.6, 20, 9, -20, 3.0, 'grey'), (-106.7, -24.4, 18, 8, 80, 2.8, 'grey'), (-108.8, -0.3, 11, 8, 75, 2.8, 'light'),
+    (-101.5, 9.5, 9, 6, 80, 2.8, 'grey'), (-123.6, 14.7, 12, 8, 80, 3.0, 'grey'), (-235.9, -106.9, 20, 11, -30, 3.2, 'light'),
     (-339.1, -72.1, 24, 12, -30, 3.5, 'grey'), (-128.3, -164.8, 18, 11, -40, 3.2, 'tile'), (-42.4, -185.8, 18, 12, -30, 4.5, 'tile'),
 ]
 # the open land p28 shows: the freeway (a straight NS band ~600 m W of the lot) and the green fields either side of it;
 # the road between A and B
-FIELDS = [[(-200.0, -130.0), (-272.0, -140.0), (-325.0, -30.0), (-330.0, 2.0), (-255.0, -4.0), (-200.0, -60.0)],
+FIELDS = [[(-198.0, -127.0), (-262.0, -178.0), (-292.0, -190.0), (-300.0, -120.0), (-330.0, 2.0), (-255.0, -4.0),
+           (-198.0, -61.0)],
           [(-340.0, -150.0), (-430.0, -250.0), (-610.0, -60.0), (-350.0, 6.0)]]
 ROADS = [(40.0, [(-235.0, -700.0), (-270.0, -330.0), (-300.0, -120.0), (-335.0, 0.0), (-380.0, 160.0), (-440.0, 420.0)]),
          (7.0, [(30.0, -128.0), (2.6, -102.0), (-18.6, -80.6), (-36.0, -62.0)])]
@@ -138,11 +140,12 @@ def _keepouts():
     from shapely.geometry import Point, Polygon, box, LineString
     from shapely import affinity
     k = [Polygon(NB_DECK).buffer(2.0), Polygon(NB_LAWN), _drive_keep(2.5)]
-    for nb in NEIGHBOURS:
-        r = box(-nb['size'][0] / 2 - 2.0, -nb['size'][1] / 2 - 2.0, nb['size'][0] / 2 + 2.0, nb['size'][1] / 2 + 2.0)
+    for nb in NEIGHBOURS:      # (A's garden is open in p28: low hedges and a few bare trees only)
+        g = 7.0 if nb['id'] in ('A1', 'A2') else 2.0
+        r = box(-nb['size'][0] / 2 - g, -nb['size'][1] / 2 - g, nb['size'][0] / 2 + g, nb['size'][1] / 2 + g)
         k.append(affinity.translate(affinity.rotate(r, nb['ang']), *nb['c']))
     for x, y, L, W, ang, _e, _r in MID_HOUSES:
-        r = box(-L / 2 - 3.0, -W / 2 - 3.0, L / 2 + 3.0, W / 2 + 3.0)
+        r = box(-L / 2 - 1.0, -W / 2 - 1.0, L / 2 + 1.0, W / 2 + 1.0)
         k.append(affinity.translate(affinity.rotate(r, ang), x, y))
     for w, pts in ROADS:
         k.append(LineString(pts).buffer(w / 2 + 1.5))
@@ -166,11 +169,11 @@ def neighbours(geo):
     _block(geo, cs, (L - 1.0, W - 1.0), math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])), -1.0, 2.6, 24,
            'pl_nb_stucco', 'pl_nb_shake')
     # the western neighbour's pool, deck and lawn (p28: the pool in front of the stone pool house E)
-    z = max(_far_z(p[0], p[1]) for p in NB_LAWN) + 0.06
     ccw = lambda P: P if Polygon(P).exterior.is_ccw else P[::-1]
-    geo.poly('pl_nb_lawn', [(p[0], p[1], z - 0.02) for p in ccw(NB_LAWN)])
-    geo.poly('pl_nb_deck', [(p[0], p[1], z) for p in ccw(NB_DECK)])
-    geo.poly('pl_nb_water', [(p[0], p[1], z + 0.03) for p in ccw(NB_POOL)])
+    geo.poly('pl_nb_lawn', [(p[0], p[1], _far_z(p[0], p[1]) + 0.04) for p in ccw(NB_LAWN)])
+    z = POOLS[0]['z']
+    geo.poly('pl_nb_deck', [(p[0], p[1], z - 0.03) for p in ccw(NB_DECK)])
+    geo.poly('pl_nb_water', [(p[0], p[1], z) for p in ccw(NB_POOL)])
     # mid-distance houses (hazed with the far field)
     for x, y, L, W, ang, eave, roof in MID_HOUSES:
         z0 = ground(x, y) - 0.4
@@ -220,12 +223,8 @@ def near_trees(geo, rs, cs, L):
         # the outer part of the ring (beyond ~25 m from the lot) as two-lump crowns (r4: the far field's crowns meet them)
         belt_tree(geo, q, h, r, rs, mats[rs.randint(len(mats))], z=zg - 0.1, far=1 + (d > 16) + (d > 34 or rr > RR - 30))
         n += 1
-    # a row of tall trees along the east side of the lane to the street (p28: tall bare crowns in a line there)
-    for i, yy in enumerate((-50.0, -58.5, -66.0, -74.5, -82.0)):
-        q = (-32.6 + rs.uniform(-0.4, 0.4), yy + rs.uniform(-1.0, 1.0))
-        belt_tree(geo, q, rs.uniform(15.0, 18.5), rs.uniform(3.0, 3.7), rs, ('pl_leaf', 'pl_leaf_light')[i % 2],
-                  z=_far_z(q[0], q[1]) - 0.1, form=2, far=2)
-        n += 1
+    # (r4: the row of tall trees along the lane is gone -- p28 shows them BARE, lacy poplars through which house A shows;
+    # as leafy columns they hid A.  The far field's bare crowns carry the winter trees.)
     # the four columnar poplars seen S / SE of the lot in the spring photos (frame 133.7 s's rays; r3b)
     for x, top in ((18.8, 19.4), (13.5, 21.3), (10.1, 25.5), (6.3, 25.2)):
         q = (x, Y0 - 0.5)
@@ -249,7 +248,7 @@ def far_conifers(geo, rs):
         for k in range(rs.randint(6, 11)):
             a, d = rs.uniform(0, 6.283), 12.0 * math.sqrt(rs.rand())
             pts.append((cx + d * math.cos(a), cy + d * math.sin(a), 1.0))
-    for k in range(260):                               # singly, thinning out with distance
+    for k in range(130):                               # singly, thinning out with distance
         a = rs.uniform(0, 6.283)
         d = RR + 6 + (750 - RR) * rs.rand() ** 1.6
         pts.append((CX + d * math.cos(a), CY + d * math.sin(a), 0.0))

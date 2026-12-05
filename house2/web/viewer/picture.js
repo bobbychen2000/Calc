@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 
 // (the crowns' own leaves: the canopy map leaves them as they are)
-export const CANOPY_LEAF = /^(pl_leaf|pl_blossom|pl_rose|foliage|yard_vine)/;
+export const CANOPY_LEAF = /^(pl_leaf|pl_blossom|pl_rose|foliage|yard_vine|yard_umbrella)/;
 
 // The display transform (shared with stage.js, which installs it as three's custom tone mapping): the Khronos "PBR
 // Neutral" curve -- base colours pass ~1:1 up to the shoulder, so a material's albedo is what the photo shows under the

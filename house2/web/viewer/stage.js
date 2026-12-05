@@ -64,10 +64,11 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
   'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
   'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * mix( 1.0, canV, 0.7 );');
 
-// the canopy map's crowns (and the trunks under them); the leaves themselves are not darkened by it (they are the cover)
-export const CANOPY = /^(pl_leaf|pl_blossom|pl_bark|pl_rose|bark$|foliage|yard_vine)/;
+// the canopy map's crowns (and the trunks under them, the patio umbrella); the leaves themselves and the umbrella are not
+// darkened by it (they are the cover)
+export const CANOPY = /^(pl_leaf|pl_blossom|pl_bark|pl_rose|bark$|foliage|yard_vine|yard_umbrella)/;
 export { CANOPY_LEAF };
-const CAN = { yMin: -5, yRange: 45, tau: 0.3, ground: 0.3, reach: 45 };
+const CAN = { yMin: -5, yRange: 45, tau: 0.15, ground: 0.3, reach: 45 };
 const CAN_VERT = /* glsl */`varying float vY;
 void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const CAN_FRAG = /* glsl */`varying float vY;
@@ -336,6 +337,16 @@ export class Stage {
 
   skyRadiance(d) { return skyRadiance(this.time, d, LOOK[this.time].env); }
 
+  // (tests) the canopy map at a model point [x, y]: sky seen at 0.3 m (up), 1.2 m and 4 m (upright), ground height
+  canopyAt(p) {
+    const D = this.canopyData;
+    if (!D) return null;
+    const u = (p[0] - D.x0) * D.k, v = (D.z0 + p[1]) * D.k;
+    if (u <= 0 || u >= 1 || v <= 0 || v >= 1) return null;
+    const i = (Math.floor(v * D.S) * D.S + Math.floor(u * D.S)) * 4, o = D.out;
+    return { up: o[i] / 255, side: o[i + 1] / 255, side4: o[i + 2] / 255, z0: CAN.yMin + o[i + 3] / 255 * CAN.yRange };
+  }
+
   // The canopy map: the plan of the lot from straight above in cells of ~0.4 m -- the crowns' top and bottom heights
   // and the highest other surface (ground, roof) -- then, on the CPU, for every cell and three heights over that
   // surface (0.3, 1.2, 4 m) the share of the sky the crowns leave: 12 azimuths marched out to 45 m, an elevation band
@@ -489,6 +500,7 @@ export class Stage {
     // texture row 0 = the bottom of the image = the map's +z (three) edge; column 0 its -x edge
     U.uCanXf.value.set(c.x - half, c.z + half, 1 / (2 * half), 0);
     U.uCanK.value.x = opts.off ? 0 : 1;
+    this.canopyData = { out, S, x0: c.x - half, z0: c.z + half, k: 1 / (2 * half) };
     let mean = 0, under = 0;
     for (let i = 0; i < N; i++) { mean += vis[0][i]; if (vis[0][i] < 0.6) under++; }
     this.canopyInfo = { size: S, cell, half, meanUp: mean / N, under: under / N, ms: Math.round(performance.now() - t0) };
