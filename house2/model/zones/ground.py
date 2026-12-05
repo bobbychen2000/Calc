@@ -83,6 +83,10 @@ KEEP_IDS = ('site.lawn_synthetic', 'site.play_area', 'site.planter_terrace', 'si
 POLY_FIX = {
     'site.play_area': [(1818, 464.5), (2328.5, 451), (2319, 892.5), (1815.5, 900.7)],
 }
+# the V where the north lawn meets the patio's NW arm: the aerial's grass point lies at (1108.5, 411), not the
+# surveyed (1115, 405) -- both outlines share the vertex
+for _eid in ('site.patio_pool', 'site.lawn_side_north'):
+    POLY_FIX[_eid] = [(1108.5, 411.0) if tuple(q) == (1115, 405) else tuple(q) for q in plan.SITE[_eid]['poly']]
 
 # surface partition, first wins: (site id, material)
 SURFACES = [
@@ -110,11 +114,12 @@ EXTRA_SURF = [
 ]
 # paved areas no survey element covers (world polygons, material, height above the terrain grid; the soft ground
 # beside them eases DIP lower): the service walk along the house's north side -- p28 shows grey paving from the
-# patio's NW tip along the wall (edges y ~8.0 / 8.8 on a world grid drawn into p28 at z -0.1, x -10.8 .. -19.3) to a
-# wider pad under the AC units and the bins (x -23.0 .. -19.3, y 7.45 .. 9.0).  Cut off where surveyed paving is.
+# patio's NW tip along the wall, ~0.7 m wide (on a world grid drawn into p28 at z -0.1: its light left edge on y 8.3,
+# the bed's edge on y 8.95 at x -13 / -15; a shaded strip of shrubs between it and the wall), to a wider pad under
+# the AC units and the bins (x -23.0 .. -19.3, y 7.5 .. 9.0).  Cut off where surveyed paving is.
 SERVICE = [
-    ('concrete', [(-10.8, 7.95), (-19.3, 7.95), (-19.3, 7.45), (-23.0, 7.45), (-23.0, 9.0), (-19.3, 9.0),
-                  (-19.3, 8.8), (-10.8, 8.85)], 0.0),
+    ('concrete', [(-10.8, 8.28), (-19.3, 8.28), (-19.3, 7.5), (-23.0, 7.5), (-23.0, 9.0), (-19.3, 9.0),
+                  (-19.3, 8.98), (-10.8, 8.98)], 0.0),
 ]
 GROW = 0.12         # every area is grown by this much before the partition: closes the slivers between neighbours
 # areas cut off at wall lines: the surveyed pool patio runs ~0.9 m past the planter's dividing wall under the arbor's
@@ -274,9 +279,10 @@ PROFILES = {
 # twisted areas: the level over the aerial box (u0, u1) x (v0, v1) -- z_far along v0 (from u0 to u1), z_near along v1
 # (level), the bank between them convex (t ** pow, t = 0 at v1): the orchard rises from just under the lawn wall's
 # cap (0.50) to the play area's south edge, which itself rises east (1.76 at its SW corner, 2.0 at its SE: plan
-# SLOPES); p18 puts the ground at fruit_1 / fruit_2 (v 1105) at 1.0 / 1.13 and shows no shelf behind the cap
+# SLOPES); p18 puts the ground at fruit_1 / fruit_2 (v 1105; trunk bases rows 865 / 858) at 1.08 / 1.15 and shows no
+# shelf behind the cap; fruit_4's base (v 960) in p28 at ~1.68 (pow 0.9 had 0.93 / 0.95 and 1.65: the bank bulges more)
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.38, pow=0.9),
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.38, pow=0.67),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
 # on the outline, so the fence line and a margin outside it are on the garden's level), and whose surrounding

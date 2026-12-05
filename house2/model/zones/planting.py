@@ -1085,8 +1085,10 @@ ENTRY_SHRUBS = [(-20.6, -19.4), (-19.0, -21.3)]
 # Where the winter aerial has the bed in the sun, every plant is where the aerial shows it: BED_PLANTS = aerial pixels
 # (x, y, radius) of the green dots on the mulch (found by colour inside the surveyed bed outlines, checked on overlays;
 # the radius is the dot's core, the plant is drawn (r + 2.5 px) x 1.25: a perennial in spring).  BED_SHRUBS = the larger
-# single shrubs: the two clipped balls left of the SE walk, the bare-stemmed shrubs along the curved walk (p01: rose
-# bushes in leaf and bloom there in spring), the red-leaved shrubs of the upper terrace (p23).
+# single shrubs: the two clipped balls left of the SE walk and the red-leaved shrubs of the upper terrace (p23).
+# STANDARDS (r3b) = the ten bare-stemmed shrubs along the curved SE walk: tree roses (p27 / p01 in spring: a ~0.95 m
+# clear stem, a loose head 1.0-1.3 m wide round ~1.45 m, top 1.9-2.2 m, blooms on it); WALK_TUFTS = the low strappy
+# tufts lining both edges of that walk (p27: ~0.3 m high, every ~0.45 m).
 # Beds the aerial has in the shade (the front beds under the house's shadow, the rear terraces) are scattered at the
 # density the ground photographs show: BED_SCATTER = bed -> (grid step m, share kept, (r min, r max)); None = bare.
 BED_PLANTS = {
@@ -1106,14 +1108,19 @@ BED_PLANTS = {
 }
 BED_SHRUBS = [   # aerial px x, y, radius px; height m; material
     (1413, 1196, 24, 1.1, 'pl_leaf'), (1415, 1258, 26, 1.2, 'pl_leaf'),
-    (1187, 1501, 15, 1.1, 'pl_leaf'), (1247, 1493, 14, 1.0, 'pl_leaf'), (1290, 1487, 14, 1.1, 'pl_leaf'),
-    (1344, 1478, 15, 1.2, 'pl_leaf'), (1410, 1558, 15, 1.1, 'pl_leaf'), (1427, 1413, 15, 1.2, 'pl_leaf'),
-    (1341, 1367, 14, 1.0, 'pl_leaf'), (1313, 1390, 14, 1.1, 'pl_leaf'), (1273, 1401, 13, 1.0, 'pl_leaf'),
-    (1236, 1407, 13, 1.0, 'pl_leaf'),
     (1335, 157, 13, 0.9, 'pl_leaf_red'), (1405, 192, 12, 0.85, 'pl_leaf_red'), (1550, 327, 13, 0.9, 'pl_leaf_red'),
 ]
+STANDARDS = [(1187, 1501), (1247, 1493), (1290, 1487), (1344, 1478), (1410, 1558), (1427, 1413), (1341, 1367),
+             (1313, 1390), (1273, 1401), (1236, 1407)]                 # aerial px of the tree roses' stems
+WALK_TUFTS = ('site.walk_rear_curved', 0.28, 0.45, 0.30)               # walk, offset from its edge, spacing, height
+# the west porch bed (p01, r3b): a broad leafy shrub ~1.9 m wide, 1.2 m high left of the entry steps, under the porch's
+# eave next to the dogwood, and lavender / perennials 0.5-0.7 m high along the porch's foot (the mulch strip between
+# bed_porch's surveyed outline and the porch skirt); PORCH_FOOT = that strip's box (x0, y0, x1, y1), grid step
+PORCH_SHRUB = ((-23.9, -16.9), 0.95, 1.2)
+PORCH_FOOT = ((-25.0, -17.4, -20.9, -15.6), 0.62)
 BED_SCATTER = {
-    'bed_porch': (0.95, 0.85, (0.24, 0.42)), 'bed_birch': (0.95, 0.85, (0.24, 0.42)),
+    'bed_porch': (0.8, 0.92, (0.30, 0.44), (0.5, 0.7)),   # r3b: p01's lavender stands 0.5-0.7 m (4th: height range)
+    'bed_birch': (0.8, 0.92, (0.30, 0.44), (0.5, 0.7)),
     'bed_landing': (0.95, 0.85, (0.24, 0.40)),            # hero / p01: lavender and perennials, mulch between them
     'bed_front_south': (1.5, 0.55, (0.20, 0.34)),         # only its shaded west part (x < FRONT_SOUTH_SHADE)
     'bed_south_strip': (1.7, 0.5, (0.2, 0.34)), 'bed_se_wing': None, 'bed_lawn1_corner': None,
@@ -1133,6 +1140,33 @@ FRONT_SOUTH_SHADE = -6.3        # world x of the house's shadow edge across bed_
 def _ball(geo, mat, x, y, r, h, rs, level=1, lump=0.12):
     z = _gz(x, y)
     blob(geo, mat, (x, y, z + 0.45 * h), (r, r, 0.56 * h), rs, level=level, lump=lump, zmin=z - 0.05)
+
+
+def standard(geo, q, rs):
+    """A tree rose: a thin clear stem 0.9-1.0 m, a loose leafy head 1.0-1.3 m wide round ~1.45 m, a few blooms."""
+    x, y = q
+    z = _gz(x, y)
+    hs = rs.uniform(0.9, 1.0)
+    rh, rz = rs.uniform(0.50, 0.63), rs.uniform(0.46, 0.54)
+    zc = z + hs + rz * rs.uniform(0.95, 1.1)
+    c = np.array([x + rs.uniform(-0.04, 0.04), y + rs.uniform(-0.04, 0.04), zc])
+    tube(geo, 'pl_bark', [(x, y, z - 0.05), (x, y, z + 0.5 * hs), c - (0, 0, 0.2)], [0.022, 0.019, 0.015], n=5)
+    blob(geo, 'pl_leaf', c, (0.82 * rh, 0.82 * rh, 0.8 * rz), rs, level=1, lump=0.26)
+    a0 = rs.uniform(0, 6.28)
+    for i in range(4):                                  # loose lobes: the head is ragged, not a clipped ball
+        a = a0 + i * 1.571 + rs.uniform(-0.4, 0.4)
+        rr = rs.uniform(0.24, 0.31)
+        k = rh - rr * 0.9
+        blob(geo, ('pl_leaf', 'pl_leaf_light')[i % 2], (c[0] + k * math.cos(a), c[1] + k * math.sin(a),
+             c[2] + rs.uniform(-0.18, 0.22)), (rr, rr, rr * 0.9), rs, level=0, lump=0.3)
+    for i in range(7):                                  # blooms on the head's surface
+        a = rs.uniform(0, 6.28)
+        e = rs.uniform(-0.2, 0.9)
+        d = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)])
+        p = c + d * (rh * 0.88, rh * 0.88, rz * 0.95)
+        rb = rs.uniform(0.06, 0.085)
+        blob(geo, 'pl_rose', p, (rb, rb, rb * 0.8), rs, level=0, lump=0.2)
+    return c
 
 
 def _poly(eid, z=0.8):
@@ -1167,6 +1201,7 @@ def shrubs():
         c, r = _crown(name, 1.5, zc=1.0)
         if 'orchard' in name or 'play' in name:
             r *= 0.85                                    # tight clipped balls in the in-leaf frames
+        c = off_walls(c, 0.5 * r)                        # r3b: its stem off any wall body, on its own bed's level
         _ball(geo, mat, c[0], c[1], r, k * r, rs, level=2)
     # the row of ~6 clipped balls along the synthetic lawn's west edge
     rs = _seed('hedge_lawn_west')
@@ -1205,16 +1240,20 @@ def shrubs():
     keep_off += [Point(b['foot']).buffer(0.4) for b in BIRCHES] + [Point(PLANTER_TREE).buffer(0.5)]
     big = []
     for u, v, rp, hh, mat in BED_SHRUBS:
-        q = _foot_px((u, v))
         r = (rp + 1.5) * 0.0302 * 1.12
+        q = off_walls(_foot_px((u, v)), r)              # r3b: the red shrubs had stood inside the terrace wall
         big.append((q, r, hh, mat))
         keep_off.append(Point(q).buffer(r + 0.15))
+    stds = [off_walls(_foot_px(uv), 0.3) for uv in STANDARDS]
+    keep_off += [Point(q).buffer(0.32) for q in stds]
+    keep_off.append(Point(PORCH_SHRUB[0]).buffer(PORCH_SHRUB[1] + 0.1))
     keep_off = unary_union(keep_off + [_poly('site.hedge_path'), _poly('site.hedge_lawn_west')])
     mats = ['pl_leaf_light', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_dark', 'pl_leaf_maple', 'pl_blossom']    # lavender, perennials
     nb = 0
 
     def mound(q, r, rs, hh=None):
         hh = (rs.uniform(0.95, 1.5) * r if rs.rand() < 0.85 else rs.uniform(1.6, 2.2) * r) if hh is None else hh
+        q = off_walls(q, r)                             # r3b: never inside a wall body; on its bed's level
         z = _gz(q[0], q[1])
         return blob(geo, mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5], (q[0], q[1], z + 0.25 * hh),
                     (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
@@ -1226,6 +1265,10 @@ def shrubs():
             if keep_off.contains(Point(q)):
                 continue
             nb += mound(q, (rp + 2.5) * 0.0302 * 1.25, rs)
+    for q in stds:                                         # r3b: the tree roses along the curved SE walk
+        standard(geo, q, rs)
+    q, r, hh = PORCH_SHRUB                                  # r3b: the broad leafy shrub of the west porch bed
+    big.append((np.asarray(q, float), r, hh, 'pl_leaf'))
     for q, r, hh, mat in big:                               # the single shrubs: a ball with a shoulder or two
         z = _gz(q[0], q[1])
         blob(geo, mat, (q[0], q[1], z + 0.5 * hh), (r, r, 0.55 * hh), rs, level=1, lump=0.2, zmin=z - 0.03)
@@ -1246,7 +1289,8 @@ def shrubs():
         spec = BED_SCATTER.get(eid.split('.')[-1], (1.1, 0.7, (0.24, 0.42)))
         if spec is None:
             continue
-        step, share, (r0, r1) = spec
+        step, share, (r0, r1) = spec[:3]
+        hr = spec[3] if len(spec) > 3 else None
         rs = _seed(eid)
         pg = pg.buffer(-0.35).difference(keep_off)
         if eid.endswith('bed_front_south'):
@@ -1255,7 +1299,40 @@ def shrubs():
         for q in _scatter(pg, step, rs, jitter=0.4):
             if rs.rand() > share:
                 continue
-            nb += mound(q, rs.uniform(r0, r1), rs)
+            nb += mound(q, rs.uniform(r0, r1), rs, None if hr is None else rs.uniform(*hr))
+    # r3b: the porch's foot (p01: lavender / perennials 0.5-0.7 m right up to the porch skirt, mulch between them)
+    from shapely.geometry import box
+    (fx0, fy0, fx1, fy1), fstep = PORCH_FOOT
+    rs = _seed('porch_foot')
+    o = _obstacle()
+    for q in _scatter(box(fx0, fy0, fx1, fy1).difference(keep_off), fstep, rs, jitter=0.35):
+        r = rs.uniform(0.30, 0.42)
+        zq = _gz(q[0], q[1])
+        if o['tree'] is not None and o['tree'].query([q[0], q[1], zq + 0.3])[0] < r + 0.12:
+            continue
+        nb += mound(q, r, rs, rs.uniform(0.5, 0.7))
+    # r3b: the low strappy tufts along both edges of the curved SE walk (p27), only where a bed lies beside it
+    eid, off, step, th = WALK_TUFTS
+    wk = Polygon(np.asarray(plan.site_ring(eid), float)[:, :2]).buffer(0)
+    inbed = unary_union([g for k, g in beds.items() if g.distance(wk) < 0.5]).buffer(-0.05)
+    avoid = unary_union([wk.buffer(off - 0.1)] + [Point(q).buffer(0.22) for q in stds] +
+                        [Point(q).buffer(r) for q, r, hh, m in big])
+    rs = _seed('walk_tufts')
+    nt = 0
+    for g in getattr(wk.buffer(off), 'geoms', [wk.buffer(off)]):
+        for ring in [g.exterior] + list(g.interiors):
+            d = rs.uniform(0, step)
+            while d < ring.length:
+                p = ring.interpolate(d)
+                d += step * rs.uniform(0.9, 1.1)
+                if not inbed.contains(p) or avoid.contains(p):
+                    continue
+                q = off_walls((p.x, p.y), 0.18)
+                zq = _gz(q[0], q[1])
+                rr = rs.uniform(0.17, 0.22)
+                blob(geo, ('pl_leaf', 'pl_leaf', 'pl_leaf_dark', 'pl_leaf_light')[rs.randint(4)],
+                     (q[0], q[1], zq + 0.4 * th), (rr, rr, 0.6 * th), rs, level=0, lump=0.3, zmin=zq - 0.03)
+                nt += 1
     # the ~1 m shrubs flanking the entry steps (hero rays at the steps' range), kept inside the beds
     allbeds = unary_union(list(beds.values())) if beds else None
     rs = _seed('entry_shrubs')
@@ -1272,7 +1349,7 @@ def shrubs():
             rr = rs.uniform(0.28, 0.40)
             blob(geo, 'pl_leaf_light' if i % 3 else 'pl_leaf', (pt.x + k * math.cos(a), pt.y + k * math.sin(a),
                  zq + rs.uniform(0.3, 0.8)), (rr, rr, rr * 1.1), rs, level=0, lump=0.3, zmin=zq - 0.03)
-    return Part('plant_shrubs', geo, group='plants', extras=dict(bed_plants=nb))
+    return Part('plant_shrubs', geo, group='plants', extras=dict(bed_plants=nb, standards=len(stds), walk_tufts=nt))
 
 
 # ---- tree belts inside the aerial's footprint -----------------------------------------------------------------------

@@ -2,47 +2,57 @@
 // World (model) axes: x right along the street, y into the lot, z up.  three axes: X = x, Y = z, Z = -y.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SkyDome, skyRadiance } from './sky.js';
-import { Picture } from './picture.js';
+import { SkyDome, skyRadiance, groundRadiance } from './sky.js';
+import { Picture, TONE_GLSL } from './picture.js';
 
 export const toGL = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
 
-// Tone mapping: the Khronos "PBR Neutral" curve (base colours pass 1:1 up to 0.76, a soft shoulder above), so a
-// material's albedo is what the photo shows under the same light and white walls can sit near 245 without ACES'
-// hue shifts.  three r160 has no built-in for it: it goes in as the custom tone-mapping function.
+// Tone mapping: the Khronos "PBR Neutral" curve (base colours pass ~1:1 up to the shoulder) with two changes for the
+// shade (picture.js TONE_GLSL): the black offset is 0.03 (Khronos 0.04: a slightly lifted toe), and the toe may not
+// raise a dark colour's saturation by much -- it subtracts the same amount from every channel, which turned a
+// shaded soil strip (a dark, slightly blue colour) navy-black; the photographs' deep shade is a dark neutral brown.
+// three r160 has no built-in for it: it goes in as the custom tone-mapping function.
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
   'vec3 CustomToneMapping( vec3 color ) { return color; }',
-  `vec3 CustomToneMapping( vec3 color ) {
-    const float startCompression = 0.8 - 0.04;
-    const float desaturation = 0.15;
-    color *= toneMappingExposure;
-    float x = min( color.r, min( color.g, color.b ) );
-    float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
-    color -= offset;
-    float peak = max( color.r, max( color.g, color.b ) );
-    if ( peak < startCompression ) return color;
-    float d = 1.0 - startCompression;
-    float newPeak = 1.0 - d * d / ( peak + d - startCompression );
-    color *= newPeak / peak;
-    float g = 1.0 - 1.0 / ( desaturation * ( peak - newPeak ) + 1.0 );
-    return mix( color, vec3( newPeak ), g );
-  }`);
+  TONE_GLSL + '\nvec3 CustomToneMapping( vec3 color ) { return houseTone( color * toneMappingExposure ); }');
 
 // picture.js replaces part of the sky's image-based DIFFUSE light by shadowed sky samples while it refines a still:
-// uSkyOff (zero unless a material is hooked and a refinement pass is running) is that part, for a sky-facing surface.
-THREE.ShaderChunk.envmap_physical_pars_fragment = 'uniform vec3 uSkyOff;\n' + THREE.ShaderChunk.envmap_physical_pars_fragment;
+// the share uSkyShare of the light that comes from the SKY at this normal (the map's irradiance less the ground's part,
+// uSkyGround x the lower half of the cosine lobe) is taken out, per channel -- never more than there is.  (It took one
+// mean sky colour away, which on an up-facing surface exceeded the zenith's bluer light in red: shaded paving went
+// navy.)  uSkyOff (the mean sky irradiance x the share) stays for looks/cover.js.  All three are zero unless a
+// material is hooked and a refinement pass is running.
+THREE.ShaderChunk.envmap_physical_pars_fragment = 'uniform vec3 uSkyOff;\nuniform vec3 uSkyGround;\nuniform float uSkyShare;\n' + THREE.ShaderChunk.envmap_physical_pars_fragment;
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(
   'iblIrradiance += getIBLIrradiance( geometryNormal );',
-  'iblIrradiance += max( getIBLIrradiance( geometryNormal ) - uSkyOff * ( 0.5 + 0.5 * inverseTransformDirection( geometryNormal, viewMatrix ).y ), vec3( 0.0 ) );');
+  `{
+      vec3 iblAll = getIBLIrradiance( geometryNormal );
+      if ( uSkyShare > 0.0 ) {
+        float iblNy = inverseTransformDirection( geometryNormal, viewMatrix ).y;
+        iblAll -= uSkyShare * max( iblAll - uSkyGround * envMapIntensity * ( 0.5 - 0.5 * iblNy ), vec3( 0.0 ) );
+      }
+      iblIrradiance += iblAll;
+    }`);
 
-// Light balance, calibrated on the listing photos (their real-estate grade lifts the shade): a sunlit white wall
-// renders ~245, the same wall in open shade ~180.
+// Light, calibrated on the sunny photographs and video frames through their registered cameras (out/tmp/light):
+//   sun     the sun's intensity at the level elevation (three's units: a surface facing it gets sun / pi x albedo)
+//   env     the image-based light's gain (sky.js light copy)
+//   level   G: what a level surface in the sun receives (sun / pi sin el + the sky), as an albedo multiplier; the
+//           exposure keeps it there whatever the sun's height (levelK: share of that correction), as a photographer
+//           exposes each view: sunlit flagstone (albedo ~0.42) ~0.57 display, sunlit white (0.85) facing the sun ~245.
+// The hierarchy that follows (the photos' display-referred ratios): the open sky on level ground ~0.15 of the sun's
+// light (flagstone in the house shadow 0.12 of sunlit flagstone in p01 / hero, 0.06-0.08 under trees), an upright
+// face in open shade ~0.28 G (white trim in open shade 0.62-0.69 of sunlit flagstone, p01 / hero / p21), a face lit
+// at cos 0.38 ~2.7x the same face in shade.  Porch interiors and soffits take less still (looks/cover.js).
 export const LOOK = {
-  day: { exposure: 1.0, sun: 3.0, sunColor: 0xfff3e0, env: 1.3 },
+  day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff3e0, env: 0.95, level: 1.40, levelEl: 45, levelK: 0.7 },
   dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45 },
   shadow: { size: 4096, half: 34, near: 1, far: 220, bias: -0.00025, normalBias: 0.035, radius: 2.5 },
   // phones: a quarter of the shadow map's memory (34 MB instead of 134); texels 3.3 cm instead of 1.7, so twice the bias
   shadowPhone: { size: 2048, normalBias: 0.07 },
+  // Backlit views (looking toward the sun's side of the sky) open up a little, as the photographs of a facade in open
+  // shade do; each named view now has its own sun on its facade, so this rarely acts.
+  backlit: 0.25,
 };
 
 export class Stage {
