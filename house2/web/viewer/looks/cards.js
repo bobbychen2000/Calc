@@ -541,6 +541,16 @@ const COVER_FRAG = /* glsl */`
 }
 #endif`;
 
+// Alpha to coverage takes the sample mask from the fragment's alpha, but WebGL writes that alpha into the colour buffer
+// as well, and three creates the canvas with an alpha channel (premultiplied): every partly covered leaf pixel then let
+// the PAGE's background through when the browser composited the canvas -- the plain view's crowns read ~12 % lighter
+// than the refined still and the plain cut-out (round 4 checker: "plain and hq disagree by ~20 %").  The colour is
+// written as is and the alpha takes max(src, dst): the cleared canvas's 1 stays 1.
+function keepAlpha(m) {
+  m.blending = THREE.CustomBlending;
+  m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor;
+  m.blendEquationAlpha = THREE.MaxEquation; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneFactor;
+}
 function msaaOf(ctx) {
   let samples = 0;
   try { const gl = ctx.renderer.getContext(); samples = gl.getParameter(gl.SAMPLES); } catch (e) { samples = 0; }
@@ -567,6 +577,7 @@ function foliageMaterial(ctx, name, spec) {
   const m = new THREE.MeshStandardMaterial({ map, roughness: spec.rough, metalness: 0, side: THREE.DoubleSide, alphaTest: spec.cut });
   m.color.setRGB(spec.gain[0], spec.gain[1], spec.gain[2], THREE.LinearSRGBColorSpace);
   m.alphaToCoverage = a2c;
+  if (a2c && Q.get('keepAlpha') !== '0') keepAlpha(m);
   m.shadowSide = THREE.DoubleSide;
   // envMapIntensity scales three's image-based DIFFUSE light as well (the sky that lights a crown in open shade): it
   // stays at the class's diffuse level envD; `env` scales the leaves' REFLECTIONS alone (uPlRefl)
@@ -742,6 +753,7 @@ export function clayCutMaterial(ctx, name, clay) {
     alphaTest: spec.cut, side: THREE.DoubleSide });
   m.shadowSide = THREE.DoubleSide;
   m.alphaToCoverage = a2c;
+  if (a2c && Q.get('keepAlpha') !== '0') keepAlpha(m);
   const U = coverUniforms(m, map, spec, a2c);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);

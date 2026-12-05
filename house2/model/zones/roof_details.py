@@ -26,11 +26,10 @@ import os
 import numpy as np
 
 from model import frame, plan, roof_solve
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import nearest_points
 
 from model.kit import Geo, Part
-from tools import cams as CAMS
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SURVEY = {e['id']: e for e in json.load(open(os.path.join(HERE, 'survey', 'roof.json')))['elements']}
@@ -105,6 +104,10 @@ SKYLIGHT_BCN = [(898.7, 1102.0), (918.7, 1086.0), (953.3, 1122.0), (934.7, 1140.
 # (the two-storey eave hides it; the white disc in p29's north chimney is that chimney's round flue cap).
 DISH = dict(plane='ncp_n', ctr=(-16.46, 6.15, 4.84), r=0.24, aim=(0.85, 0.15, 0.50))
 # (aim: p28 from the NE looks almost square into the disc: a broad ellipse, ~0.47 m across)
+# the tall flue on plane e (survey: its cap's pixel in p29): its cap triangulated from p28 (1499, 1100), frames 158300
+# (1007, 180) / 130000 (516, 139) and p29 (812, 781) at (-14.43, -5.63, 9.02) (2-10 px), 0.76-0.79 m over the roof
+# (round 2's 0.96 m mast read 8-13 px tall in p28 / 130000)
+TALL_FLUE = (0.78,)
 WALL_MIN, WALL_MAX = 0.25, 1.00   # m: a downspout needs a wall this far behind the gutter line
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
@@ -286,17 +289,21 @@ def vents(geo):
         k = _vent_kind(e['desc'])
         kinds[k] = kinds.get(k, 0) + 1
         n, ex, ey = plane_frame(pid)
-        h = {'box': 0.07, 'dome': 0.08, 'turbine': 0.15, 'tall': 0.45, 'riser': 0.12}.get(k, 0.18)
-        p = on_plane(pid, e['point'], h)[0] - n * h              # the foot of something whose middle the pixel shows
+        h = {'box': 0.07, 'dome': 0.08, 'turbine': 0.15, 'tall': TALL_FLUE[0], 'riser': 0.12}.get(k, 0.18)
+        a, b, _ = PLANES[pid]['plane']
+        # the pixel shows the vent h above its foot: the ray's point h above the plane, straight down to the roof
+        # (round 2 stepped back along the roof's normal: the tall flue's top then stood 0.3 m off its pixel's ray)
+        p = on_plane(pid, e['point'], h / np.sqrt(1 + a * a + b * b))[0] - UP * h
         if k == 'box':                                           # low slant-back box vent
             geo.obox('vent_metal', p, ex, ey, n, (-0.15, -0.15, -0.01), (0.15, 0.15, 0.02))       # ~0.30 m square in p29
             geo.obox('vent_metal', p, ex, ey, n, (-0.11, -0.10, 0.02), (0.11, 0.11, 0.12))
-        elif k == 'tall':                                        # the capped flue beside the ridge (p28: ~0.9 m mast)
+        elif k == 'tall':                                        # the capped flue beside the ridge
+            H = TALL_FLUE[0]
             geo.obox('vent_metal', p, ex, ey, n, (-0.20, -0.20, -0.01), (0.20, 0.20, 0.015))
-            geo.cylinder('vent_metal', p - UP * 0.05, p + UP * 0.80, 0.075, n=10)
-            geo.cylinder('vent_metal', p + UP * 0.80, p + UP * 0.84, 0.11, n=10)
-            geo.cylinder('vent_metal', p + UP * 0.84, p + UP * 0.93, 0.095, n=10)
-            geo.cylinder('vent_metal', p + UP * 0.93, p + UP * 0.96, 0.13, n=10)
+            geo.cylinder('vent_metal', p - UP * 0.05, p + UP * (H - 0.15), 0.075, n=10)
+            geo.cylinder('vent_metal', p + UP * (H - 0.15), p + UP * (H - 0.11), 0.11, n=10)
+            geo.cylinder('vent_metal', p + UP * (H - 0.11), p + UP * (H - 0.03), 0.095, n=10)
+            geo.cylinder('vent_metal', p + UP * (H - 0.03), p + UP * H, 0.13, n=10)
         elif k in ('pipe', 'pipe_white'):
             L = 0.36
             geo.obox('vent_metal', p, ex, ey, n, (-0.14, -0.14, -0.01), (0.14, 0.14, 0.015))       # flashing
@@ -585,7 +592,7 @@ def _walls():
 _COVER = None
 
 
-def _uncovered(a, b, pid, step=0.05, above=(0.03, 0.6), min_len=0.25):
+def _uncovered(a, b, pid, step=0.05, above=(0.03, 0.6), min_len=0.25, hw=0.10):
     """Pieces of the edge a -> b that no other roof plane buries (a plane 0.03-0.6 m above it; an upper eave further
     up is an overhang, not a cover).  Round 3: the balcony gable's ridge ends 0.06 m past the core plane e's valley
     apex, 0.21-0.27 m under e there."""
@@ -594,11 +601,17 @@ def _uncovered(a, b, pid, step=0.05, above=(0.03, 0.6), min_len=0.25):
         _COVER = [(p['id'], Polygon(np.asarray(p['poly'])[:, :2]).buffer(-0.02), p['plane']) for p in ROOF['planes']]
     L = float(np.linalg.norm(b - a))
     ts = np.linspace(0.0, 1.0, max(2, int(L / step) + 1))
+    side = np.array([-(b - a)[1], (b - a)[0], 0.0])
+    side *= hw / max(np.linalg.norm(side), 1e-9)                   # the cap's half width across the edge
+    # the planes that share the edge (a hip's other face) carry the cap: never a cover
+    partner = {i for i, P, pl in _COVER if
+               all(P.boundary.distance(Point(*(a + (b - a) * u)[:2])) < 0.06 for u in (0.25, 0.5, 0.75))}
     free = []
     for t in ts:
-        q = a + (b - a) * t
-        free.append(not any(i != pid and P.contains(Point(q[0], q[1])) and
-                            above[0] < pl[0] * q[0] + pl[1] * q[1] + pl[2] - q[2] < above[1] for i, P, pl in _COVER))
+        q0 = a + (b - a) * t
+        free.append(not any(i != pid and i not in partner and P.contains(Point(q[0], q[1])) and
+                            above[0] < pl[0] * q[0] + pl[1] * q[1] + pl[2] - q[2] < above[1]
+                            for q in (q0, q0 + side, q0 - side) for i, P, pl in _COVER))
     out, i = [], 0
     while i < len(ts):
         if free[i]:
