@@ -211,6 +211,25 @@ VALLEY_TRUE = {'sp': ('swp',)}
 # porch (to x -13.4, standing up to 0.16 m above ncp_n).  The strip under the two-storey eave (to the upper walls at x
 # -19.22 / y 4.17, which roof_details asked for) is kept
 GROW_CUT = {'cw_n': Polygon([(-17.86, 5.30), (-5.0, 5.30), (-5.0, 12.0), (-18.08, 12.0), (-18.08, 7.22)])}
+# round 5: the south chimney (roof_details.CHIMNEYS['chimney_s'], stack x -8.95 .. -7.98) stands 0.35 m proud of the
+# upper east wall (x -8.33) and the two-storey eave runs 0.25 m on beyond its east face: built whole, BC_E's eave
+# (skin, fascia, soffit) cut across the stone.  p18 / p28 show the stone running on up through the eave line, the eave
+# and its gutter stopping at the stone either side: the plane is notched round the stack -- its east face 0.01 m
+# inside the stone, its north / south edges 0.01 m inside the stone's faces (no coplanar faces), so the fascia turns
+# along them as short returns that die into the stone; roof_details' gutters follow the built eave edges and split.
+CHIMNEY_NOTCH = {'bc_e': ('chimney_s', (-8.95, -7.98, -18.89, -18.05))}
+
+
+def _notch_box(pid):
+    """The plan box cut out of plane pid round its chimney (roof_details' stack when available)."""
+    name, st = CHIMNEY_NOTCH[pid]
+    try:
+        from model.zones import roof_details
+        st = roof_details.chimney_stack(roof_details.CHIMNEYS[name])
+    except Exception:                                              # noqa: BLE001
+        pass
+    x0, x1, y0, y1 = st
+    return Polygon([(x1 - 0.01, y0 + 0.01), (x1 + 2.0, y0 + 0.01), (x1 + 2.0, y1 - 0.01), (x1 - 0.01, y1 - 0.01)])
 
 
 def _planes():
@@ -241,6 +260,13 @@ def _planes():
             Q = garage_gable()[p['id']]
         elif p['id'] == 'g_s':
             Q = P[:3]                    # no notch: the (lower) gable runs into this plane and is buried where it is lower
+        if p['id'] in CHIMNEY_NOTCH:
+            g = Polygon(Q[:, :2]).buffer(0).difference(_notch_box(p['id']))
+            if g.geom_type != 'Polygon':
+                g = max(g.geoms, key=lambda q: q.area)
+            xy = np.array(g.exterior.coords)[:-1]
+            k = np.linalg.lstsq(np.c_[Q[:, :2], np.ones(len(Q))], Q[:, 2], rcond=None)[0]   # the plane RoofPlane fits
+            Q = np.c_[xy, k[0] * xy[:, 0] + k[1] * xy[:, 1] + k[2]]
         mat = 'roof_flat' if p['flat'] else 'roof_shingle'
         out.append(dict(rp=RoofPlane(p['id'], Q, mat=mat, thickness=0.22, storey=p['storey'], fascia=TRIM), src=p))
     return out

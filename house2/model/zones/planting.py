@@ -330,10 +330,15 @@ def _seg_near(q, reach):
     return out
 
 
-def behind_walls(q, r, over=0.28):
+WALL_HANG = 0.22            # r4b: how far a crown that reaches over a retaining wall hangs down its face below the cap
+
+
+def behind_walls(q, r, over=0.28, hang=WALL_HANG):
     """Push a crown centre q (radius r) to the HIGH side of any retaining wall near it so that it overhangs the wall's
-    face by `over` at most (a hedge / belt crown on the bank behind the wall).  Returns (q, lowest height the crown may
-    reach = the wall top where it overhangs, else None)."""
+    visible (LOW) face by `over` at most (a hedge / belt crown on the bank behind the wall, p22 / p18).  Returns (q, the
+    lowest height the crown may reach = the wall top - hang where it overhangs, else None).
+    (r4b, checker: 'over' had been measured from the HIGH face -- with the walls' 0.4 m bodies every crown stopped
+    0.08-0.12 m short of the cap's front edge and the cap line ran clean)"""
     q = np.asarray(q, float)[:2].copy()
     zmin = None
     for _ in range(3):
@@ -341,13 +346,14 @@ def behind_walls(q, r, over=0.28):
         for s, c, dist in _seg_near(q, r + 0.6):
             if s['hi'] is None:
                 continue
-            behind = float(np.dot(q - c, s['hi'])) - s['w'] / 2      # from the face, + = on the bank
+            behind = float(np.dot(q - c, s['hi'])) + s['w'] / 2      # from the LOW face, + = toward the bank
             need = r - over
             if behind < need:
                 q = q + s['hi'] * (need - behind)
                 moved = True
             if behind < r + 0.1:
-                zmin = s['top'] if zmin is None else max(zmin, s['top'])
+                zt = s['top'] - hang
+                zmin = zt if zmin is None else max(zmin, zt)
         if not moved:
             break
     return q, zmin
@@ -834,6 +840,7 @@ HEDGE_BODY = {'pl_leaf_light': ('pl_leaf_hedge_yg', (0,)), 'pl_leaf': ('pl_leaf_
 HEDGE_FRINGE = dict(size=0.66, density=0.6, top=0.05, tilt=(0.55, 1.05), out=(0.97, 1.05))   # card size (m; x
 #   0.75-1.3 = 0.5-0.86), cards per size^2 of the shell's upper part, tilt out of the surface (rad: half of each card
 #   stands 0.15-0.35 m proud -- r4 first try 0.35-0.85 lay flat on the bodies and drew no outline)
+HEDGE_OVER = 0.35           # r4b: a hedge mound on a wall's bank reaches this far past the wall's low face (p22 / p18)
 HEDGE_STEP = 2.3            # mound spacing x r along the hedge (was 1.55 for round mounds: the long ones still overlap)
 HEDGE_ALONG = 2.1           # a hedge mound is this much longer along the hedge's line than across it (r4: the round
 #   mounds read as a row of eggs in the close views; long overlapping ones run into one wall with a bumpy top)
@@ -2014,11 +2021,13 @@ def shrubs():
     # the hedge mass along the gravel path: overlapping mounds over its outline
     rs = _seed('hedge_path')
     pg = _poly('site.hedge_path', 1.0)
-    for q in _scatter(pg.buffer(-0.35), 0.95, rs):
-        hh = rs.uniform(1.1, 1.45)
-        _ball(geo, hmat, q[0], q[1], 0.85, hh, rs, level=0, lump=0.15)
+    # (r4b, checker at frame 130.0 s: 0.85 m balls 1.1-1.45 m high filled the frame's lower third, where the video shows
+    # ~1 m clipped balls and low planting: 0.52 m balls 0.75-0.95 m high inside the outline)
+    for q in _scatter(pg.buffer(-0.52), 0.8, rs):
+        hh = rs.uniform(0.75, 0.95)
+        _ball(geo, hmat, q[0], q[1], 0.52, hh, rs, level=0, lump=0.15)
         z = _gz(q[0], q[1])
-        fringe((q[0], q[1], z + 0.45 * hh), (0.85, 0.85, 0.56 * hh), (2, 3), 'hedge_path', size=0.55, density=0.3,
+        fringe((q[0], q[1], z + 0.45 * hh), (0.52, 0.52, 0.56 * hh), (2, 3), 'hedge_path', size=0.45, density=0.5,
                top=0.0, zmin=z)
     # the west boundary screen: tall shrubs / small trees beside the driveway
     rs = _seed('hedge_west')
@@ -2267,7 +2276,7 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='he
                 continue
             # r3b: on the bank behind a retaining wall, its face showing (p22 / p23 / p24): the mound overhangs the
             # face by 0.28 m at most and stops at the wall's cap (it had stood 1.2 m in front of the north wall)
-            q, ztop = behind_walls(q, r * 1.12, 0.28)
+            q, ztop = behind_walls(q, r, HEDGE_OVER)
             z = _gz(q[0], q[1])
             zmin = z - 0.05 if ztop is None else max(z - 0.05, ztop)
             h = min(rs.uniform(h0, h1), sight_cap(q[0], q[1], r, skip) - z)
@@ -2300,6 +2309,7 @@ BANK_SHRUBS = [('site.wall_north', (-3.7, 14.05), (-0.5, 13.95), (0.5, 0.7), (0.
                ('site.wall_terrace_upper', (5.9, 8.1), (7.2, 6.9), (0.55, 0.75), (0.8, 1.2))]
 BANK_OVER = 0.32            # how far a bank shrub reaches past the wall's face (m)
 BANK_HANG = 0.30            # how far it hangs down the face below the cap (m)
+BANK_STEP = 1.15            # spacing x r along the wall (r4b: was 1.7 -- bare bank between the mounds in p22 / p24)
 
 
 def _bank_shrubs(geo, cards, bury):
@@ -2320,7 +2330,9 @@ def _bank_shrubs(geo, cards, bury):
             u = float(np.clip(np.dot(q - sg['a'], sg['d']), 0, sg['len']))
             r = rs.uniform(*rr)
             h = rs.uniform(*hh)
-            c2 = sg['a'] + sg['d'] * u + sg['hi'] * (sg['w'] / 2 + r - BANK_OVER) + sg['d'] * rs.uniform(-0.15, 0.15)
+            # r4b (checker): the crown's low side BANK_OVER past the wall's LOW face (the line 'a' is the wall's middle;
+            # r4 had put it 0.08 m behind the low face, over the cap) -- it hangs down the face to BANK_HANG
+            c2 = sg['a'] + sg['d'] * u + sg['hi'] * (r - sg['w'] / 2 - BANK_OVER) + sg['d'] * rs.uniform(-0.15, 0.15)
             top = sg['top']
             c = (c2[0], c2[1], top + 0.38 * h)
             radii = (r * 1.15, r, 0.62 * h)
@@ -2332,7 +2344,7 @@ def _bank_shrubs(geo, cards, bury):
                               size=0.55, density=0.45, top=0.3, R=R)
                 bury.append((np.asarray(c, float), np.asarray(radii, float), tag, R))
             n += 1
-            t += r * 1.7
+            t += r * BANK_STEP
     return n
 
 

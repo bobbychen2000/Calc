@@ -565,7 +565,7 @@ function clumpVolume(ctx) {
       }
     };
     const d = new Uint8Array(S * S * S * 4), o = [0, 0, 0];
-    let sumS = 0, sumB = 0;
+    let sumS = 0, sumB = 0, sumQ = 0, sumQ2 = 0;
     for (let z = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       let qx = (x + 0.5) / T, qy = (y + 0.5) / T, qz = (z + 0.5) / T;
       o[0] = o[1] = o[2] = 0;
@@ -583,6 +583,7 @@ function clumpVolume(ctx) {
       const i4 = 4 * ((z * S + y) * S + x);
       d[i4] = Math.round(dome * 255); d[i4 + 1] = Math.round(id * 255); d[i4 + 2] = Math.round(id2 * 255); d[i4 + 3] = Math.round(seam * 255);
       sumS += dome * (0.7 + 0.3 * seam); sumB += dome * (0.55 + 0.45 * seam);
+      const qq = Math.round(dome * 255) / 255 * (0.6 + 0.4 * Math.round(seam * 255) / 255); sumQ += qq; sumQ2 += qq * qq;
     }
     const t = new THREE.Data3DTexture(d, S, S, S);
     t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.unpackAlignment = 1;
@@ -590,6 +591,10 @@ function clumpVolume(ctx) {
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
     t.colorSpace = THREE.NoColorSpace;
     t.userData.mean = [sumS / (S * S * S), sumB / (S * S * S)];
+    {      // the octaves' statistic (dome x (0.6 + 0.4 seam)): mean, sd -- the shader sums them normalised (r4b)
+      const N3 = S * S * S, m = sumQ / N3;
+      t.userData.stat = [m, Math.sqrt(Math.max(1e-6, sumQ2 / N3 - m * m))];
+    }
     t.needsUpdate = true;
     return t;
   }));
@@ -623,6 +628,7 @@ uniform vec4 uPlFar;        // far sheets: share of open fields, of roofs, haze 
 uniform vec4 uPlBloom;     // flowers on the top leaves: colour, share
 uniform vec3 uPlAir;       // see-through crowns: share of real holes (trees), greying of the lit leaves (sky sheen), gap tone
 uniform float uPlLow;      // low plants (crown centre near the ground): their colour x this
+uniform vec4 uPlAmb;       // r4b: tint of the indirect (sky) diffuse light, factor of the sky reflections
 ${FOL_FLAT}vec4 vPlC = vec4( 0.0 );
 float plCR = -1.0;           // the crown's radius (m), < 0 where the mesh carries no crown
 float plIn = 1.0;            // depth in the crown: 0 at its centre, 1 at its rim
@@ -632,6 +638,7 @@ float plClump = 0.5;
 float plForm = 0.5;          // the clump term the bump reads (r4: band-limited -- no per-pixel noise in the normals)
 float plLeafH = 0.5;
 float plRelief = 1.0;          // the clusters' emboss relief (PL_CL3D)
+float plX = 0.0, plXv = 0.0;   // r4b (PL_CL3D): the octaves' normalised sum (~unit variance near, less far) and its variance
 float plBumpH = -1.0;        // the leaf / cluster height the bump reads (< 0: plLeafH); band-limited harder than the colour
 vec3 plSun = vec3( 0.0 );
 vec3 plThrough = vec3( 0.0 );
@@ -645,6 +652,8 @@ precision highp sampler3D;
 uniform sampler3D uPlCl3;   // the baked clump volume (clumpVolume)
 uniform vec4 uPlCl3M;
 uniform vec2 uPlRel;        // the emboss relief of the clusters, of the big clumps       // its means (clusters, big clumps), big clumps' size x the clusters', their share in the form
+uniform vec2 uPlSt;         // the octaves' statistic: mean, sd (clumpVolume)
+uniform vec4 uPlTex;        // r4b: tone contrast of the octaves' sum, gap share, gain cap, sprigs' frequency x the clusters'
 float plBig = 0.5, plBigId = 0.5, plBigF = 0.5, plLimb = 0.5;
 #endif
 vec3 plH3( vec3 p ) {
@@ -702,41 +711,58 @@ const FOL_FRAG = `
       float plKl = 1.0 - smoothstep( 1.5, 4.0, length( fwidth( vPlP ) ) * uPlS.y * 512.0 );
       plL.rgb = mix( vec3( 0.57, 0.56, 0.5 ), plL.rgb, plKl );
     }
-    // one fetch of the baked volume: drifted by the clump-scale noise already at hand, each crown its own part of the tile
+    // the baked volume (clumpVolume), drifted by the clump-scale noise already at hand, each crown its own part of
+    // the tile.  r4b (checker: 'moss-covered boulders', leaf-scale contrast 2-4 x below the photos): FOUR octaves --
+    // sprigs (plSz / 4.2, ~7 cm), clusters (plSz), big clumps (2.6 x), limbs (2.7 x those) --, each normalised by the
+    // volume's own mean / sd and faded out where its cell spans under ~2-3 px; what a faded octave held is GIVEN TO THE
+    // OCTAVES STILL SHOWN (their sum keeps its variance, up to uPlTex.z x): a crown keeps the photos' grain at every
+    // range instead of melting to a flat mean.  The sum drives the leaves' tone as exp( contrast x it ) (the photos'
+    // log-normal spread: dark gaps, lit sprigs), their gaps and the ragged cut at the outline.
     vec3 plOfs = plCR > 0.0 ? plCh * 8.0 : vec3( 0.0 );
     plQ += ( plC.rgb - 0.5 ) * 1.4 + plOfs;
-    vec4 plV3 = texture( uPlCl3, plQ * 0.125, 0.75 );      // (biased: a cell's seams span 1 texel -- sharper read as pixel noise)
-    plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
-    float plQw = length( fwidth( plQ ) );
-    float plK = 1.0 - smoothstep( 0.18, 0.40, plQw );      // under ~2.5-5 px a clump: its mean, no shimmer
-    plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
-    // the bump reads the clusters only where one spans > ~10 px: a normal from screen derivatives of finer detail is
-    // constant per 2 x 2 pixel quad (software GL, many GPUs) -- the 'camouflage pixel' blocks
-    plBumpH = mix( uPlCl3M.x * 1.15, plDome, 1.0 - smoothstep( 0.05, 0.11, plQw ) );
-    // ... and their relief comes from the volume itself: one more fetch a step toward the sun (an emboss) -- each
-    // cluster lit on its sun side, shaded on the other, per pixel and filtered (no screen derivatives)
     vec3 plSunQ = vec3( 0.3, 0.8, 0.5 );
     #if NUM_DIR_LIGHTS > 0
       plSunQ = inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix );
     #endif
-    float plE1 = texture( uPlCl3, ( plQ + plSunQ * 0.22 ) * 0.125, 0.75 ).r;
+    vec4 plV3 = texture( uPlCl3, plQ * 0.125, 0.5 );
+    plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
+    float plQw = length( fwidth( plQ ) );
+    float plK = 1.0 - smoothstep( 0.30, 0.62, plQw );      // shown above ~3.3 px a cluster, gone under ~1.6 px
+    plBumpH = mix( uPlCl3M.x * 1.15, plDome * 1.15, 1.0 - smoothstep( 0.05, 0.11, plQw ) );      // the bump: > ~10 px only
+    plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
+    float plS1 = ( plV3.r * ( 0.6 + 0.4 * plV3.a ) - uPlSt.x ) / uPlSt.y;
+    float plE1 = texture( uPlCl3, ( plQ + plSunQ * 0.22 ) * 0.125, 0.5 ).r;
     float plRel = ( plV3.r - plE1 ) * plK;
-    {      // the BIG clumps (the lumps a crown's surface is built of): the same volume, larger, turned -- they replace the
-           // camouflage blotches of the macro noise in the crown's form and tone
+    // the sprigs: what the leaves' clumps are made of at 3-30 m (the photos' grain); their own sun-side emboss
+    vec3 plQ0 = plQ.zxy * uPlTex.w + 1.7 + plOfs.yzx * 3.1;
+    vec4 plV0 = texture( uPlCl3, plQ0 * 0.125, 0.5 );
+    float plK0 = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQ0 ) ) );
+    float plS0 = ( plV0.r * ( 0.6 + 0.4 * plV0.a ) - uPlSt.x ) / uPlSt.y;
+    float plE0 = texture( uPlCl3, ( plQ0 + plSunQ.zxy * 0.3 ) * 0.125, 0.5 ).r;
+    float plRel0 = ( plV0.r - plE0 ) * plK0;
+    {      // the BIG clumps (the lumps a crown's surface is built of) and the LIMBS (~2.7 x them: what a crown shows from
+           // 40-150 m, p28 / p18's far belts)
       vec3 plQb = vPlP.zxy / ( plSz * uPlCl3M.z ) + plOfs.yzx + 3.7 + ( plC2.rgb - 0.5 ) * 0.9;
-      vec4 plVb = texture( uPlCl3, plQb * 0.125, 0.75 );
-      float plKb = 1.0 - smoothstep( 0.10, 0.25, length( fwidth( plQb ) ) );
+      vec4 plVb = texture( uPlCl3, plQb * 0.125, 0.5 );
+      float plKb = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQb ) ) );
       plBig = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), plKb );
-      plBigF = mix( uPlCl3M.y, plBig, 1.0 - smoothstep( 0.045, 0.10, length( fwidth( plQb ) ) ) );      // the bump's: > ~10 px a clump
-      float plE2 = texture( uPlCl3, ( plQb + plSunQ.zxy * 0.2 ) * 0.125, 0.75 ).r;
-      // a third octave, the LIMBS (~2.7 x the big clumps): what a crown's surface shows from 40-150 m (p28, p18's far
-      // belts) once the finer octaves have faded to their means -- without it the crowns there were smooth balls
+      plBigF = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), 1.0 - smoothstep( 0.045, 0.10, length( fwidth( plQb ) ) ) );      // the bump's: > ~10 px a clump
+      float plE2 = texture( uPlCl3, ( plQb + plSunQ.zxy * 0.2 ) * 0.125, 0.5 ).r;
       vec3 plQl = vPlP.yzx / ( plSz * uPlCl3M.z * 2.7 ) + plOfs.zxy + 5.3 + ( plC.gbr - 0.5 ) * 0.7;
-      vec4 plVl = texture( uPlCl3, plQl * 0.125, 0.75 );
-      float plKl3 = 1.0 - smoothstep( 0.10, 0.25, length( fwidth( plQl ) ) );
-      float plE3 = texture( uPlCl3, ( plQl + plSunQ.yzx * 0.2 ) * 0.125, 0.75 ).r;
+      vec4 plVl = texture( uPlCl3, plQl * 0.125, 0.5 );
+      float plKl3 = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQl ) ) );
+      float plE3 = texture( uPlCl3, ( plQl + plSunQ.yzx * 0.2 ) * 0.125, 0.5 ).r;
       plLimb = mix( uPlCl3M.y, plVl.r * ( 0.55 + 0.45 * plVl.a ), plKl3 );
-      plRelief = clamp( 1.0 + uPlRel.x * plRel + uPlRel.y * ( plVb.r - plE2 ) * plKb + uPlRel.y * 0.8 * ( plVl.r - plE3 ) * plKl3, 0.45, 1.55 );
+      float plSb = ( plVb.r * ( 0.6 + 0.4 * plVb.a ) - uPlSt.x ) / uPlSt.y, plSl = ( plVl.r * ( 0.6 + 0.4 * plVl.a ) - uPlSt.x ) / uPlSt.y;
+      // the sum, its variance kept as the finer octaves fade (gain up to uPlTex.z)
+      vec4 plWt = vec4( 1.0, 0.8, 0.55, 0.42 * ( plCR > 0.0 && vPlC.y > 1.2 ? 1.0 : 0.5 ) );
+      vec4 plFd = vec4( plK0, plK, plKb, plKl3 );
+      float plVk = dot( plWt * plWt, plFd * plFd ), plVt = dot( plWt, plWt );
+      float plGn = min( sqrt( plVt / max( plVk, 1e-4 ) ), uPlTex.z );
+      plX = dot( plWt * plFd, vec4( plS0, plS1, plSb, plSl ) ) * plGn / sqrt( plVt );      // ~unit variance
+      plXv = plVk * plGn * plGn / plVt;
+      // the sun-side relief: half r4's (the emboss read as moss), the sprigs' besides
+      plRelief = clamp( 1.0 + uPlRel.x * ( plRel + 1.2 * plRel0 ) + uPlRel.y * ( plVb.r - plE2 ) * plKb + uPlRel.y * 0.8 * ( plVl.r - plE3 ) * plKl3, 0.55, 1.45 );
       plBigId = mix( 0.5, plVb.g, plKb );
     }
     #else
@@ -746,7 +772,11 @@ const FOL_FRAG = `
     plDome = mix( 0.6, plDome, plK );
     #endif
     plCid = mix( 0.5, plId, plK );
+    #ifdef PL_CL3D
+    plL.r = clamp( 0.58 + 0.24 * plX, 0.0, 1.0 ) * mix( 1.0, 0.5 + 0.7 * plL.r, 0.6 );      // the octaves' sum (r4b)
+    #else
     plL.r = plDome * mix( 1.0, 0.5 + 0.7 * plL.r, 0.6 );
+    #endif
   }
   #endif
   float plMac = plC.b;      // the macro tone
@@ -772,11 +802,22 @@ const FOL_FRAG = `
   float plRim = smoothstep( mix( 0.62, 0.42, plLow ), 1.0, plEdge );      // low plants: a wider ragged edge (no boulder outlines)
   float plAiry = uPlAir.x * plTree;
   if ( plCov < uPlK.y * plRim * ( gl_FrontFacing ? 1.0 : 0.6 ) + uPlK.x * plAiry ) discard;      // (the far side's leaves are cut the same way: sky shows through)
+  #ifdef PL_CL3D
+  // r4b: the gaps where the octaves' sum is lowest (band-limited, no seam dots), never at the outline (black rims)
+  float plGap = gl_FrontFacing ? ( 1.0 - plAiry ) * uPlTex.y * smoothstep( -0.5, -1.7, plX ) * smoothstep( 0.08, 0.32, plNdv ) : 0.0;
+  #else
   float plGap = gl_FrontFacing ? ( 1.0 - plAiry ) * ( 1.0 - smoothstep( uPlK.x * 0.75, uPlK.x * 0.75 + 0.14, plCov ) ) : 0.0;
+  #endif
   // (r3: the hollows a little less deep -- at 10 - 30 m the photos' crowns are mostly lit sprays with small dark gaps;
   // r2's range read as dark camouflage blotches in the play / entry views)
   // (low plants -- perennials, lavender, clipped shrubs -- are fine-leaved and even: shallow hollows; r3's deep ones read as mossy rocks)
+  #ifdef PL_CL3D
+  // r4b: the leaves' tone = exp( contrast x the octaves' sum ), mean 1 (log-normal: dark gaps, lit sprigs -- the photos'
+  // p10 / p50 / p90 spread), the form-scale clumps a gentle swell on it
+  float plShade = exp( uPlTex.x * plX - 0.5 * uPlTex.x * uPlTex.x * plXv ) * mix( mix( 0.72, 0.84, plLow ), 1.1, plClump );
+  #else
   float plShade = mix( mix( uPlK.z, 0.62, plLow ), 1.0, smoothstep( 0.05, 0.8, plLeafH ) ) * mix( mix( 0.5, 0.72, plLow ), 1.12, plClump );
+  #endif
   vec3 plHue = mix( vec3( 1.0 + uPlK.w, 1.0, 1.0 - uPlK.w ), vec3( 1.0 - uPlK.w, 1.0, 1.0 + 0.6 * uPlK.w ), plL.b );
   diffuseColor.rgb *= plShade * plRelief * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plMac ) * ( 0.88 + 0.24 * plCid );
   // (flowering TREES are mostly blossom; the low plants of the same name -- lavender, azalea -- a third of that)
@@ -853,7 +894,11 @@ const FOL_BUMP = `
     vec3 plCn = ( viewMatrix * vec4( vPlP - vPlC.xyz, 0.0 ) ).xyz;
     if ( dot( plCn, plCn ) > 1e-6 ) normal = normalize( mix( normal, normalize( plCn ), uPlRound ) );
   }
+  #ifdef PL_CL3D
+  float plHt = 0.5 * uPlS.z * plForm + ( uPlS.w + uPlCl.y ) * plBumpH;      // r4b: half the form bump (it read as boulders)
+  #else
   float plHt = uPlS.z * plForm + ( uPlS.w + uPlCl.y ) * plBumpH;
+  #endif
   vec3 plDx = dFdx( - vViewPosition ), plDy = dFdy( - vViewPosition );
   float plHx = dFdx( plHt ), plHy = dFdy( plHt );
   vec3 plR1 = cross( plDy, normal ), plR2 = cross( normal, plDx );
@@ -994,12 +1039,15 @@ function foliage(ctx, spec) {
     uPlBloom: { value: new THREE.Vector4(...(spec.bloom || [1, 1, 1, 0])) },
     uPlAir: { value: new THREE.Vector3(spec.airy ?? 0.5, spec.grey ?? 0.15, spec.gap ?? 0.5) },
     uPlLow: { value: spec.low ?? 1.15 },
+    uPlAmb: { value: new THREE.Vector4(...(spec.amb || (spec.far ? [1, 1, 1, 1] : [1.0, 0.97, 0.74, 0.6]))) },
   };
   const vol = spec.far ? null : clumpVolume(ctx);
   if (vol) {
     U.uPlCl3 = { value: vol };
     U.uPlCl3M = { value: new THREE.Vector4(vol.userData.mean[0], vol.userData.mean[1], spec.big ?? 2.8, spec.bigK ?? 1) };
-    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [1.6, 1.1])) };
+    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [0.8, 0.55])) };
+    U.uPlSt = { value: new THREE.Vector2(...vol.userData.stat) };
+    U.uPlTex = { value: new THREE.Vector4(...(spec.tex || [0.55, 0.6, 2.2, 4.2])) };
   }
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {
@@ -1013,7 +1061,9 @@ function foliage(ctx, spec) {
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + FOL_FRAG)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FOL_BUMP)
       .replace('#include <lights_fragment_begin>', throughLights())
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\treflectedLight.directDiffuse += plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough );')
+      // r4b: the sky's light inside a crown has passed through / off other leaves -- warmer and greener than the open
+      // sky's blue (checker: the hedges read grey-blue, B 45 against the photos' 27); and the leaves' sky reflection less
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\treflectedLight.directDiffuse += plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough );\n\treflectedLight.indirectDiffuse *= uPlAmb.rgb;\n\treflectedLight.indirectSpecular *= uPlAmb.w;')
       // the far canopy fades into the haze of the valley (p28)
       .replace('#include <tonemapping_fragment>', `#ifdef PL_FAR
       // (a power above 1: the canopy keeps its greens to ~1 km, the last kilometres melt into the horizon's haze)
@@ -1040,7 +1090,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-14' + (spec.far ? 'f' : '') + (vol ? '3' : '');
+  m.customProgramCacheKey = () => 'h2-foliage-15' + (spec.far ? 'f' : '') + (vol ? '3' : '');
   return m;
 }
 

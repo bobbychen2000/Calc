@@ -51,7 +51,11 @@ export class Picture {
     this.stage = stage;
     this.passes = 48;            // passes to convergence (the page shows the running average meanwhile)
     this.skyShare = 0.7;         // share of the sky's diffuse light delivered by shadowed sky samples
-    this.skyShareOvercast = 0.5; // ... under an overcast sky, where it is all the light (no sun): less noise per pass
+    // ... under an overcast sky, where it is all the light: the sampled sky sees the porch roofs' true occlusion, the
+    // plain frame's covered faces looks/cover.js's bounce floors (calibrated on the photos); at 0.5 a refined p23 lost
+    // 32 % on the covered columns and 10-15 % on the open deck / lawn against its plain frame, at 0.25 17 % / 2-4 %
+    // (24 passes; the offset scales with the share, the passes' noise was gone by then), at 0.15 ~10 % / 1-2 %
+    this.skyShareOvercast = 0.15;
     this.sunRadius = 0.6;        // degrees: half-angle of the sun's disc (a little hazy, as the photos' shadow edges)
     this.n = 0;
     this.enabled = true;
