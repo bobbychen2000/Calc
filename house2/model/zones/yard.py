@@ -83,15 +83,25 @@ PL_DECK_XY = (16.94, 18.80, -0.305, 1.255)    # deck / corner posts (p19: NW pos
 Z_DECK, Z_RAIL, Z_EAVE, Z_RIDGE = 3.65, 4.30, 4.85, 5.90      # p19: eave 4.85, ridge 5.85-5.95 (48 deg); deck / rail
 Z_BEAM = 3.94                         # swing beam centre: p19 sees its end face over rows 764-797 (top ~4.0)
 Z_BRIDGE, Z_BRIDGE_TOP = 4.70, 5.90   # the RAISED bridge: floor under the tower's eave (p22 4.9, p19 swing tops 4.5)
-PL_BRIDGE = ((18.10, -0.45), (17.97, -3.59))   # centre line, tower end -> fort end (aerial + frame 140500 at z 4.6)
-# fort deck: a ~1.5 m hexagon turned 45 deg (frame 140500 + aerial triangulate the deck at 3.3, 1 px); edge 0-1 = the
-# bridge's side (an upper landing at the bridge's level), 3-4 = the long slide's
-PL_FORT = [(18.24, -3.60), (19.06, -4.17), (19.13, -4.75), (18.45, -5.46), (17.75, -4.75), (17.70, -4.11)]
-Z_FORT, Z_FORT_TOP = 3.30, 4.55
-PL_AFRAME = ((13.49, 1.44), (13.59, -0.93), (14.15, 0.40))     # feet N / S, apex (p19: the beam runs on 0.42 m past it)
-PL_BEAM_Y = 0.40                      # the swing beam: ONE ~0.10 x 0.14 timber (p19 sees one band, no rungs under it;
-                                      # the aerial's second line is its shadow)
-PL_TIRE = (15.27, 0.30, 2.44)         # tyre centre, its top face (p19)
+PL_BRIDGE = ((18.10, -0.45), (17.96, -3.80))   # centre line, tower end -> the fort's north edge (aerial + 140500 at 4.6)
+# the fort: ONE deck on tall posts, an E-W elongated hexagon (top rails: W, SW, SE, E, NE, NW).  Rail corners
+# triangulated on p29 + frame 124400 / 139300 / 140500 (W (17.0, -4.37), SW (17.57, -4.97), SE (18.16, -4.98) at
+# 4.9-5.1; E from p29 at 4.95); the north edge = the bridge's end (its walls meet the NW / NE posts).  Floor 4.05, rails
+# 4.95: p19 sees the slats over rows 643-768 (model 645 / 767), 124400 the floor 0.9 m under the rails, the slide's hood
+# triangulates at (17.25, -4.55, 4.2); a 0.65 m step down from the bridge.  (The old 3.30 deck + an upper landing at
+# the bridge's level were a misreading of the top-down frames.)
+PL_FORT = [(17.00, -4.37), (17.57, -4.97), (18.16, -4.98), (18.74, -4.39), (18.39, -3.82), (17.53, -3.78)]
+Z_FORT, Z_FORT_TOP = 4.05, 4.95
+# the monkey bars west of the tower (p29 / frame 140500 at 7-8x: TWO rails 0.47 m apart with rungs every ~0.38 m, their
+# ladder-shaped shadow lies 3 m south on the chips; p19 looks along them at their own height and sees one band): centre
+# line from the west end (13.78, 0.21) to the tower, rails 3.88-4.00 (p19: end face rows 764-797)
+PL_BARS = ((13.78, 0.21), (16.94, 0.472))
+# the west support (p29 back-projected; 140500 the same): an inclined ladder in line with the bars, feet (13.43, -0.02 /
+# 0.61) on a N-S ground rail (13.50, 1.50) -> (13.53, -0.87), top (14.08, 0.20) under the bars (they run on 0.3 m past
+# it); two plain braces from the rail's ends to the ladder ~0.8 m up
+PL_AFRAME = ((13.50, 1.50), (13.53, -0.87), (14.08, 0.20))     # ground rail N / S end, ladder top
+PL_LADDER_FOOT = (13.43, 0.30)
+PL_TIRE = (15.25, 0.35, 2.44)         # tyre: under the swivel at x 15.27 (p19); ring centre 2.25 over six views
 # vegetable garden: fence base (aerial, on the ground), beds (aerial boxes at the bed tops)
 GARDEN = [(16.76, 7.24), (16.78, 4.67), (24.22, 4.61), (24.18, 12.23), (16.71, 12.32), (16.75, 8.08)]
 BEDS = [((17.60, 8.98), (19.49, 10.85)), ((21.04, 9.00), (22.92, 10.98)), ((17.58, 5.49), (19.44, 7.39)),
@@ -712,37 +722,50 @@ def play():
     for x in (tx0, tx1):
         bar(geo, W, (x, ty0, Z_EAVE - 0.06), (x, ty1, Z_EAVE - 0.06), 0.05, 0.10)
     bar(geo, W, (tx1, ty1, Z_EAVE - 0.12), (tx1, ty1 + 0.95, Z_EAVE - 0.12), 0.07, 0.12)       # arm north (aerial, p19)
-    h = 0.0
-    # ---- swing beam west to the A-frame (one timber, p19 / aerial), the A-frame's legs two-board ladders (p19) on a
-    # bottom rail, the tyre swing on three chains and a swivel
-    (fn, fs, ap) = PL_AFRAME
-    apex = np.array([ap[0], ap[1], Z_BEAM + 0.10])                # p19: the legs cross above the beam
-    yb = PL_BEAM_Y
-    bar(geo, W, (13.73, yb, Z_BEAM), (tx0, yb, Z_BEAM), 0.10, 0.14)                              # end: p19
-    bar(geo, W, (ap[0], yb - 0.22, Z_BEAM - 0.12), (ap[0], yb + 0.22, Z_BEAM - 0.12), 0.09, 0.09)     # cross tie
-    for f in (fn, fs):
-        foot = np.array([f[0], f[1], gz(*f) - 0.05])
-        ladder(geo, foot, apex + np.sign(f[1] - ap[1]) * np.array([0, 0.12, 0]), w=0.30)
-    bar(geo, W, (fn[0], fn[1], gz(*fn) + 0.07), (fs[0], fs[1], gz(*fs) + 0.07), 0.09, 0.14)      # bottom rail
-    bar(geo, W, (tx0 - 0.75, yb, Z_BEAM - 0.05), (tx0, yb, Z_DECK - 0.35), 0.04, 0.12)      # brace to the tower
+    # ---- the monkey bars west to the ladder support (p29 / 140500: two rails with rungs), the inclined access ladder
+    # in line with them, two braces, the ground rail; the tyre swing on three chains from a swivel on a cross block
+    (bw, be) = (np.array(PL_BARS[0]), np.array(PL_BARS[1]))
+    db = (be - bw) / np.linalg.norm(be - bw)
+    nbar = np.array([-db[1], db[0]])
+    for sg in (-1, 1):                                                                          # the two rails
+        q0, q1 = bw + nbar * sg * 0.235, be + nbar * sg * 0.235
+        bar(geo, W, (q0[0], q0[1], Z_BEAM), (q1[0], q1[1], Z_BEAM), 0.05, 0.12)
+    Lb = float(np.linalg.norm(be - bw))
+    for k in range(1, int(Lb / 0.38) + 1):                                                     # rungs every 0.38 m
+        c_ = bw + db * (k * Lb / (int(Lb / 0.38) + 1))
+        geo.cylinder(W, (*(c_ - nbar * 0.235), Z_BEAM + 0.02), (*(c_ + nbar * 0.235), Z_BEAM + 0.02), 0.017, n=6)
+    (fn, fs, lt) = PL_AFRAME
+    top = np.array([lt[0], lt[1], Z_BEAM - 0.07])
+    foot = np.array([*PL_LADDER_FOOT, gz(*PL_LADDER_FOOT) - 0.05])
+    ladder(geo, foot, top, w=0.58, board=(0.045, 0.14), step=0.30)                             # access ladder
+    bar(geo, W, (fn[0], fn[1], gz(*fn) + 0.07), (fs[0], fs[1], gz(*fs) + 0.07), 0.09, 0.14)      # ground rail
+    for f, sg in ((fn, 1), (fs, -1)):                                                          # braces
+        u_ = 0.42
+        q = foot + (top - foot) * u_ + np.r_[nbar * sg * 0.29, 0.0]
+        bar(geo, W, (f[0], f[1], gz(*f) + 0.10), q, 0.05, 0.10)
+    bar(geo, W, (tx0 - 0.75, be[1] - db[1] * 0.75, Z_BEAM - 0.08), (tx0, be[1], Z_DECK - 0.35), 0.04, 0.12)   # brace to the tower
     tx, ty, ttop = PL_TIRE
-    zt = ttop - 0.20
-    F._revolve(geo, 'yard_tire', [(0.20, 0.0), (0.30, -0.06), (0.36, 0.04), (0.30, 0.14), (0.20, 0.08)], n=12,
-               centre=(tx, ty, zt))
-    sw = np.array([tx, yb, Z_BEAM - 0.55])
-    bar(geo, 'yard_rope', sw, (tx, yb, Z_BEAM - 0.08), 0.015, 0.015)
+    zt = ttop - 0.16
+    F._revolve(geo, 'yard_tire', [(0.17, 0.0), (0.26, -0.05), (0.31, 0.03), (0.26, 0.12), (0.17, 0.07)], n=12,
+               centre=(tx, ty, zt))                                                            # OD 0.62 (p19 0.61)
+    cyb = bw + db * ((tx - bw[0]) / db[0])                                                     # the bars' centre at tx
+    bar(geo, W, (*(cyb - nbar * 0.26), Z_BEAM - 0.08), (*(cyb + nbar * 0.26), Z_BEAM - 0.08), 0.09, 0.09)   # cross block
+    sw = np.array([tx, ty, Z_BEAM - 0.55])
+    bar(geo, 'yard_rope', sw, (cyb[0], cyb[1], Z_BEAM - 0.12), 0.015, 0.015)
     for k in range(3):
         a_ = 2 * math.pi * k / 3
-        bar(geo, 'yard_rope', (tx + 0.28 * math.cos(a_), ty + 0.28 * math.sin(a_), zt + 0.10), sw, 0.012, 0.012)
-    # ---- the small stand NW of the tower (p19): a base board on the chips, an A-frame with a centre post leaning
-    # toward the tower, a green bar from its apex into the tower's north-west corner
+        bar(geo, 'yard_rope', (tx + 0.24 * math.cos(a_), ty + 0.24 * math.sin(a_), zt + 0.09), sw, 0.012, 0.012)
+    # ---- the small stand NW of the tower (p19): a base board on the chips, an A-frame with a centre post meeting
+    # almost above the board (lean <= 0.15 m, top ~3.7), the legs' feet ~0.25 m in from the board's ends, a green bar
+    # from the apex ~1.3 m into the tower's north-west corner
     b0, b1 = np.array([16.20, 2.66]), np.array([17.75, 2.70])
     z0_, z1_ = gz(*b0), gz(*b1)
     bar(geo, W, (b0[0], b0[1], z0_ + 0.06), (b1[0], b1[1], z1_ + 0.06), 0.09, 0.14)
     m = (b0 + b1) / 2
     gs = gz(*m)
-    ap2 = np.array([m[0], m[1] - 0.45, 3.60])                  # p19: the bar enters the tower just under its deck
-    for p_ in (b0, b1, m):
+    ap2 = np.array([m[0], m[1] - 0.12, 3.70])
+    dbb = (b1 - b0) / np.linalg.norm(b1 - b0)
+    for p_ in (b0 + dbb * 0.25, b1 - dbb * 0.25, m):
         bar(geo, W, (p_[0], p_[1], gz(*p_) + 0.12), ap2, 0.05, 0.12)
     bar(geo, SLIDE, ap2 + np.array([0.0, 0.0, -0.02]), (tx0 + 0.05, ty1, ap2[2] - 0.02), 0.04, 0.04)
     # ---- the RAISED bridge south to the fort (p22: its floor at the tower's eave level, tall slat walls to the
