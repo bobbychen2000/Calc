@@ -18,9 +18,10 @@ the thing above the shingles -- so panels, vents and skylights land where the ae
   * gutters on every eave edge (cream K-style box under the roof edge) -- round 4: hung on the house zone's BUILT
     fascia (house._planes / swp_pieces / entry_gable: its least-squares planes, the one-storey roofs grown under the
     upper eaves), clipped where another built roof covers or crosses them or a wall stands, level under the low end of
-    a sloping eave; downspouts [typical positions, no photograph resolves them] only where a house wall stands under
-    the eave and no built roof lies under the drop (walls from the house zone's footprints): none at the open porches /
-    patios; shingle caps on ridges and hips (folded light-grey bands, p28), a pale metal flashing band round the deck.
+    a sloping eave; downspouts (round 5) only where a photograph shows one (SPOUTS: the front pipe in the inner
+    corner left of the front gable, the garage's two north pipes), each tested against the house zone's built
+    triangles down to the roof or ground it lands on; shingle caps on ridges and hips (folded light-grey bands, p28),
+    a pale metal flashing band round the deck.
 """
 import json
 import os
@@ -110,6 +111,12 @@ CHIMNEYS = {
 CAP_FLARE = 1.5      # the cap's hip profile: out(t) = top + (eave - top) (1 - t)^CAP_FLARE, t 0 at the eave .. 1 at the top
 # large skylight: its four outer corners re-read in p29 (the survey's first edge was 14 deg off the shingle courses)
 SKYLIGHT_BCN = [(898.7, 1102.0), (918.7, 1086.0), (953.3, 1122.0), (934.7, 1140.7)]
+# small skylight on bc_e (round 5): the survey's p29 box made its curb 0.74 m up the slope; p28 reads 0.59 (its outline,
+# shadow line included: 0.80 of the model's projected up-slope edges, 1.08 across), p29's white frame 0.67 x 0.66 m
+# (1011-1037 x 1189-1214 px against the box's 1012-1040 x 1185-1213), the checker 0.92 in frame 158300; its downslope
+# (east) edge sits on the model's in 158300 (753.2, 190.9) - (765.0, 195.1) within 1 px -- so the curb is cut back
+# SKYLIGHT_BCE_TRIM off its UP-SLOPE end, its east edge and its width kept
+SKYLIGHT_BCE_TRIM = 0.10
 # satellite dish (round 3): the disc's centre triangulated from p28 (1796, 1254) and the orbit frames 157500 (1260, 316),
 # 158300 (1241, 322), 160500 (1196, 337) -- 0.4-1.9 px -- at (-16.46, 6.15, 4.84): 0.4 m north of the upper wall's NW
 # corner, ~1.0 m over the north porch roof ncp_n (round 2 had stood it on that roof from p28 alone, 0.3 m low).  A pale
@@ -136,10 +143,19 @@ TALL_FLUE = (0.78,)
 #     4.46-4.53), 1.4-5.4 px (p18's stale camera draws the same pipe 34 px = 0.69 m tall at 27 m).  Its body reads
 #     ~0.20 m across in 137200 (7.8 px at ~37 px/m) and its cap ~0.24 m in p28 (5.6 px at ~24 px/m): a near-straight
 #     capped column, not a mushroom
+#   vent_06, the pipe on e behind the north wing's ridge (round 5): its top from frames 137200 (1139.0, 101.4) / 136000
+#     (1153.4, 101.6) / 130000 (849.4, 198.9) / 158300 (1142, 280.5), p28 (1654.3, 1208.3), p21 (1556.8, 646.4) ->
+#     (-12.14, 2.42, 7.40), 0.8-5 px: 0.15 m over the built roof (round 4's survey pipe stood 0.36: 0.2 m too tall).
+#     It reads ~2.7 px across a ~14 px pipe in 137200 against the sky: ~5 cm, r 0.03 (PIPE_R).  The photos' pipe is
+#     0.27 m long -- its foot (frame 130000 against the roof, p28) at 7.13, 0.13 m under the built plane e there
 VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -17.280, 7.739),
-            'roof.vent_23': (-0.47, -17.62, 4.49)}
+            'roof.vent_23': (-0.47, -17.62, 4.49), 'roof.vent_06': (-12.14, 2.42, 7.40)}
 VENT_KIND = {'roof.vent_23': 'stack'}          # the survey's description is wrong (see above)
-STACK = dict(r=0.10, cap_r=0.12, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
+PIPE_R = {'roof.vent_06': 0.03}                # m: a pipe's radius where measured (else 0.04) -- its flashing 3.5 r
+# round 5: p18 (sharp, from the SE) reads the stack 6.5 px across its body and 8.9 px across its cap against 33 px of
+# height (0.63 m): body 0.125 m (r 0.063), cap 0.17 m (r 0.085); round 4's 0.20 / 0.24 m came from 137200's / p28's
+# 6-8 px blurs at 25-37 px/m, which the checker also read as too fat (r 0.06-0.07, cap ~0.08)
+STACK = dict(r=0.063, cap_r=0.085, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
 # downspouts (round 5): ONLY the ones a photograph shows, plus one typical pipe where no camera sees the wall -- round
@@ -154,20 +170,30 @@ GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115,
 #   front: the rectangular pipe in the acute inner corner left of the front gable, painted the siding's colour (hero
 #     (752, 383) outlet / (763-770, 455-757) pipe, p01 (1130, 716) / (1133-1139, 745-880)): it drains the upper eave's
 #     corner gutter onto the lower porch roof; hero / p01 rays through the pipe meet the upper wall y -13.49 at x -16.70
-#     / -16.75 (both cameras look along the elbow, NE: it runs ~1 m back from the gutter's corner to the wall)
+#     / -16.75 (both cameras look along the elbow, NE: it runs ~1 m back from the gutter's corner to the wall); the
+#     vertical starts at hero y 455 / p01 y 745, which the pipe's ray meets 0.05-0.10 m under the gutter's bottom: the
+#     elbow runs back under the soffit nearly level, just under the built fascia's bottom (6.24: 'stub' 0.15 /
+#     'elbow' 0.02 m per m over SPOUT_STUB / SPOUT_ELBOW; at 0.45 m / m it started 80 px low in hero, at a 0.05 m stub
+#     it ran through the fascia)
 #   garage_nw / garage_ne: p28 (1961, 1227-1247) / (1899-1904, 1255-1304) and the orbit frames 157500-160500 -- light
 #     verticals 0.9 m in from the garage's north eave ends (white, as the gutters)
-#   garage_sw: typical: frame 15000 is the only camera that sees that wall, through trees and the video's title
+#   (not built: a typical pipe at the garage's SW corner -- frame 15000 is the only camera that sees that wall, through
+#   trees and the video's title, and shows none; the garage's west gutter keeps no outlet until a view shows one)
+# 'onto': the built roof the photo shows the pipe landing on, where the house zone does not (yet) carry it under the
+# pipe: the front pipe's foot lies 0.19 m outside the porch roof sp as built -- the house zone leaves a triangular hole
+# (1.1 m wide at y -13.6, closing at y -14.3) in the acute corner between the upper wall and the front gable's NW wall,
+# the porch ceiling (3.37) under it -- so the pipe stops on sp's plane carried on (<= SPOUT_ONTO m beyond its edge)
 SPOUTS = [
-    dict(name='front', at=(-16.72, -13.49), outlet=(-17.50, -14.22), mat='downspout_grey'),
+    dict(name='front', at=(-16.72, -13.49), outlet=(-17.50, -14.22), mat='downspout_grey', onto='sp', stub=0.15,
+         elbow=0.02),
     dict(name='garage_nw', at=(-30.04, 7.74), outlet=(-30.04, 8.22), mat='gutter_cream'),
     dict(name='garage_ne', at=(-23.30, 7.71), outlet=(-23.30, 8.19), mat='gutter_cream'),
-    dict(name='garage_sw', at=(-30.46, -2.45), outlet=(-30.88, -2.45), mat='gutter_cream'),
 ]
 SPOUT_OFF = 0.045          # m: the pipe's centre in front of the wall face (an 80 x 60 mm rectangular pipe)
 SPOUT_SEC = [(-0.04, -0.03), (0.04, -0.03), (0.04, 0.03), (-0.04, 0.03)]
 SPOUT_STUB = 0.10          # m: the outlet's drop below the gutter's bottom before the elbow turns back to the wall
 SPOUT_ELBOW = 0.45         # m of drop per m of the elbow's run (hero: ~0.45 m down over the ~1 m back to the wall)
+SPOUT_ONTO = 0.35          # m: how far beyond a built roof's edge a SPOUTS 'onto' plane is carried on under the pipe
 # gutters on the BUILT fascia (round 4)
 GUTTER_TOP = 0.035         # m: the gutter's top under the built roof edge (GUTTER's top row)
 LEVEL_SLOPE, LEVEL_DZ = 3.0, 0.06    # an eave edge steeper than 3 deg rising > 0.06 m: a level gutter at its low end,
@@ -322,6 +348,12 @@ def skylights(geo):
         d_long = (q[1] - q[0]) if l1 >= l2 else (q[2] - q[1])
         e_u, e_v = (ex, ey) if abs(d_long @ ex) >= abs(d_long @ ey) else (ey, ex)
         hu, hv = 0.5 * max(l1, l2), 0.5 * min(l1, l2)
+        if pid == 'bc_e':                                        # cut back off its up-slope end (SKYLIGHT_BCE_TRIM)
+            if abs(e_v @ UP) > abs(e_u @ UP):                    # the up-slope axis is e_v: trim along it instead
+                e_u, e_v, hu, hv = e_v, e_u, hv, hu
+            s = 1.0 if e_u @ UP > 0 else -1.0
+            c = c - e_u * s * 0.5 * SKYLIGHT_BCE_TRIM
+            hu -= 0.5 * SKYLIGHT_BCE_TRIM
         r = [c - e_u * hu - e_v * hv, c + e_u * hu - e_v * hv, c + e_u * hu + e_v * hv, c - e_u * hu + e_v * hv]
         _slab(geo, [p - n * 0.02 for p in r], n, 0.16, 'trim_white', 'skylight_glass', inset=0.05)
 
@@ -375,8 +407,10 @@ def vents(geo):
             geo.cylinder('vent_metal', p + UP * (H - 0.03), p + UP * H, 0.13, n=10)
         elif k in ('pipe', 'pipe_white'):
             L = H if H else 0.36
-            geo.obox('vent_metal', p, ex, ey, n, (-0.14, -0.14, -0.01), (0.14, 0.14, 0.015))       # flashing
-            geo.cylinder('vent_metal', p - UP * 0.03, p + UP * L, 0.04, n=8)
+            pr = PIPE_R.get(eid, 0.04)
+            f = 3.5 * pr
+            geo.obox('vent_metal', p, ex, ey, n, (-f, -f, -0.01), (f, f, 0.015))                    # flashing
+            geo.cylinder('vent_metal', p - UP * 0.03, p + UP * L, pr, n=8)
             if k == 'pipe_white':
                 geo.cylinder('vent_white', p + UP * L, p + UP * (L + 0.07), 0.065, n=8)
         elif k == 'stack':                                       # the capped stack on PB's SE hip
@@ -779,9 +813,9 @@ def downspouts(geo, runs):
         e = e / np.linalg.norm(e)
         g = q + np.array([e[1], -e[0]]) * 0.06                    # right of a -> b: away from the roof
         z0 = P['za'] + (P['zb'] - P['za']) * u - 0.11              # the gutter's bottom
-        z1 = z0 - SPOUT_STUB
+        z1 = z0 - sp.get('stub', SPOUT_STUB)
         run = float(np.linalg.norm(pipe - g))
-        z2 = z1 - SPOUT_ELBOW * run
+        z2 = z1 - sp.get('elbow', SPOUT_ELBOW) * run
         p0, p1, p2 = np.r_[g, z0 + 0.02], np.r_[g, z1], np.r_[pipe, z2]
         bad = [k for k, (s0, s1) in enumerate(((p0, p1), (p1, p2))) if _crosses_house(s0, s1)]
         hits = _down_hits(pipe, z2 - 0.05)
@@ -791,6 +825,16 @@ def downspouts(geo, runs):
             onto = 'roof' if mat_b.startswith('roof') else mat_b
         else:
             zb, onto = zg, 'ground'
+        slope_rp = None
+        if onto != 'roof' and sp.get('onto'):                      # the photographed roof, carried on under the pipe
+            for rp in _built():
+                if rp.name == sp['onto'] and Polygon(rp.xy).distance(Point(pipe)) <= SPOUT_ONTO:
+                    zr = float(rp.z(np.array([pipe[0]]), np.array([pipe[1]]))[0])
+                    if zb < zr < z2 - 0.6:
+                        print('roof_details: downspout %s lands on %s carried on %.2f m past its edge (z %.2f; the '
+                              'house has %s at %.2f under it)' % (sp['name'], rp.name,
+                                                                  Polygon(rp.xy).distance(Point(pipe)), zr, onto, zb))
+                        zb, onto, slope_rp = zr, 'roof', rp
         if dq > 0.5 or bad or onto not in ('roof', 'ground') or z2 - zb < 0.6:
             print('roof_details: downspout %s left out (outlet %.2f m off its gutter, elbow crossing %s, ends on %s '
                   'at %.2f)' % (sp['name'], dq, bad, onto, zb))
@@ -802,7 +846,7 @@ def downspouts(geo, runs):
         z_end = zb + (0.12 if onto == 'roof' else 0.25)
         geo.prism(m, SPOUT_SEC, np.r_[pipe, z2 + 0.03], np.r_[pipe, z_end], up=np.r_[out, 0.0] + UP * 0.01)
         # the shoe: on the ground a kick-out away from the wall; on a roof a short elbow down its slope
-        d = out if onto == 'ground' else _downslope(pipe, out)
+        d = out if onto == 'ground' else _downslope(pipe, out, slope_rp)
         geo.prism(m, SPOUT_SEC, np.r_[pipe, z_end + 0.04], np.r_[pipe + d * 0.18, zb + 0.05], up=UP)
         placed.append(pipe)
         info.append(dict(name=sp['name'], pipe=tuple(np.round(pipe, 2)), outlet=tuple(np.round(g, 2)),
@@ -812,10 +856,10 @@ def downspouts(geo, runs):
     return len(placed)
 
 
-def _downslope(xy, fallback):
+def _downslope(xy, fallback, rp_given=None):
     """Plan direction down the built roof under xy (the steepest descent of its plane); fallback where none."""
-    for rp in _built():
-        if contains_xy(Polygon(rp.xy).buffer(0.05), xy[0], xy[1]):
+    for rp in ([rp_given] if rp_given is not None else _built()):
+        if rp_given is not None or contains_xy(Polygon(rp.xy).buffer(0.05), xy[0], xy[1]):
             h = 0.05
             gx = float(rp.z(np.array([xy[0] + h]), np.array([xy[1]]))[0] - rp.z(np.array([xy[0] - h]), np.array([xy[1]]))[0])
             gy = float(rp.z(np.array([xy[0]]), np.array([xy[1] + h]))[0] - rp.z(np.array([xy[0]]), np.array([xy[1] - h]))[0])

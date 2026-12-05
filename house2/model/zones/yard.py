@@ -55,6 +55,10 @@ MATERIALS = {
     'yard_cushion_white': dict(color=(0.36, 0.355, 0.34), roughness=1.0),    # mid grey in every photo (name kept)
     'yard_sand': dict(color=(0.38, 0.32, 0.24), roughness=1.0),       # the sand pit under the play tower (p19, shade)
     'yard_panel_slate': dict(color=(0.13, 0.14, 0.15), roughness=0.75),   # the dark relief panel over the mantel
+    # round 5 (looks r4 names): the dining chairs' oiled brown teak (p23: the chairs ~87 66 50 in the patio's shade, the
+    # table beside them weathered grey -- it keeps yard_teak_grey), the play tower's cedar shake roof (silver-grey)
+    'yard_teak': dict(color=(0.15, 0.095, 0.06), roughness=0.7),
+    'yard_roof_shake': dict(color=(0.27, 0.26, 0.25), roughness=0.95),
 }
 CUSH = 'yard_cushion_white'
 
@@ -201,12 +205,28 @@ def _slate_panel(geo, L, hw, z0, z1, mat='yard_panel_slate'):
     for i in range(4):
         a_, b_ = inner[i], inner[(i + 1) % 4]
         L.poly(geo, mat, [(a_[0], yr, a_[2]), (b_[0], yr, b_[2]), (b_[0], yf, b_[2]), (a_[0], yf, a_[2])][::-1])
-    ridges = [((-hw, z0), (-k * hw / 2, zc - k * hz_ / 2)), ((hw, z0), (k * hw / 2, zc - k * hz_ / 2)),
-              ((-hw, z1), (-k * hw / 2, zc + k * hz_ / 2)), ((hw, z1), (k * hw / 2, zc + k * hz_ / 2)),
-              ((0.0, z0), (hw, zc)), ((hw, zc), (0.0, z1)), ((0.0, z1), (-hw, zc)), ((-hw, zc), (0.0, z0))]
-    for (xa, za), (xb, zb_) in ridges:                     # the ridges read as light lines (p22: pale diagonals)
-        a3, b3 = L.pt(xa, (yf + yp) / 2, za), L.pt(xb, (yf + yp) / 2, zb_)
-        geo.prism(CAP, [(-0.014, -0.004), (0.014, -0.004), (0.014, 0.004), (-0.014, 0.004)], a3, b3, up=L.ey)
+    # the ridges read as light lines (p22: pale diagonals), in the panel's own material (looks r4: 'yard_panel_slate').
+    # Round 5: one raised relief -- the X arms and the diamond as 28 mm strips with mitred joins, clipped to the panel's
+    # edge and cut back at the recessed centre diamond -- instead of overlapping square-ended prisms, whose ends stuck
+    # out past each other as a '<' kink at every join
+    from shapely.geometry import LineString, Polygon, box as sbox
+    from shapely.geometry.polygon import orient
+    from shapely.ops import unary_union
+    rw = 0.028
+    lines = [((-hw, z0), (0.0, zc)), ((hw, z0), (0.0, zc)), ((-hw, z1), (0.0, zc)), ((hw, z1), (0.0, zc))]
+    strips = [LineString(l).buffer(rw / 2, cap_style=2, join_style=2) for l in lines]
+    strips.append(Polygon([(0.0, z0), (hw, zc), (0.0, z1), (-hw, zc)]).exterior.buffer(rw / 2, cap_style=2, join_style=2))
+    relief = unary_union(strips).intersection(sbox(-hw, z0, hw, z1)).difference(Polygon([(x, z) for x, _, z in inner]))
+    for pg in getattr(relief, 'geoms', [relief]):
+        if pg.geom_type != 'Polygon' or pg.area < 1e-6:
+            continue
+        pg = orient(pg.simplify(1e-5), 1.0)
+        rings = [list(pg.exterior.coords)[:-1]] + [list(h.coords)[:-1] for h in pg.interiors]
+        L.poly(geo, mat, [(x, yp, z) for x, z in rings[0]], holes=[[(x, yp, z) for x, z in h] for h in rings[1:]])
+        for ring in rings:                                   # the strip's sides (outward = right of each edge)
+            for i in range(len(ring)):
+                (xa, za), (xb, zb_) = ring[i], ring[(i + 1) % len(ring)]
+                L.poly(geo, mat, [(xa, yp, za), (xb, yp, zb_), (xb, yf, zb_), (xa, yf, za)][::-1])
 
 
 def fireplace():
@@ -219,9 +239,13 @@ def fireplace():
     hw, dp = 1.30, 1.25
     # hearth / seat wall along the front (site.seat_wall_fireplace: 1.9 m left, 2.3 m right of the shaft axis)
     hz = 0.52                                                      # hearth top (p22)
-    # (aerial o24: the SE end stops ~0.35 m short of the planter at local x 2.45, p24 shows the planter beside it)
-    L.box(geo, STONE, (-2.0, -0.50, -0.3), (2.10, 0.0, hz - 0.06), 'xXyY')
-    L.box(geo, CAP, (-2.03, -0.54, hz - 0.06), (2.13, 0.02, hz))
+    # round 5: the SE end reaches local x 2.33 (p24: the cap's end over the paving 2.30-2.35; p22: the hearth and ground's
+    # low wall run on as one line), so site.wall_fireplace_east -- it starts at (7.73, 4.17) = local (2.30, -0.24) --
+    # butts into the hearth's end instead of standing 0.2 m clear of it.  The NW end stays at -2.0: p23 (from the west)
+    # sees its end face between the projected back / front corners within 5 px; p24's apparent cap end ~0.4 m further SE
+    # lies behind the NW planter's rim and hosta (unresolved, reported)
+    L.box(geo, STONE, (-2.0, -0.50, -0.3), (2.33, 0.0, hz - 0.06), 'xXyY')
+    L.box(geo, CAP, (-2.03, -0.54, hz - 0.06), (2.36, 0.02, hz))
     # body, vertical to 2.45, firebox 1.24 wide under a flat segmental arch: springing 1.15, crown 1.31 (triangulated
     # on p22 / p23 / p26 pairs: 1.11-1.17 and 1.25-1.33; p22 alone 1.17 / 1.31)
     zb = 2.45
@@ -246,18 +270,38 @@ def fireplace():
     # m / m; p26 sees it lit as a hollow curve), the SE one and the back straight (p22 / p23); crown slab, flue box, cap
     sw, sd, zs = 0.80, 0.98, 3.65
     ns = 6
+    xl = lambda t: -hw + (hw - sw) * (1 - (1 - t) ** 1.8)
+    xr = lambda t: hw - (hw - sw) * (1 - (1 - t) ** 1.3)                # SE: a shallower cove (p22 / p24 lit edge)
+    yb = lambda t: dp - (dp - sd) * t
+    zt = lambda t: zb + (zs - zb) * t
+    # round 5 (looks r4): UVs in metres -- u along the face's horizontal edge, v the slant length up the face from the
+    # body's top (+ zb, so the stone courses run on from the body's faces) -- continuous from band to band; each band
+    # had restarted its own UV origin, so the stone texture jumped at every band edge
+    off = [lambda t: 0.0, xr, yb, xl]                                   # each side's horizontal offset: front, SE, back, NW
+    along = [(1, 0), (0, 1), (-1, 0), (0, -1)]                          # its u direction (local x, y)
+    ts = [i / ns for i in range(ns + 1)]
+    slant = [np.concatenate([[0.0], np.cumsum([math.hypot(zt(b) - zt(a), f(b) - f(a)) for a, b in zip(ts, ts[1:])])])
+             for f in off]
     for i in range(ns):
-        t0, t1 = i / ns, (i + 1) / ns
-        xl = lambda t: -hw + (hw - sw) * (1 - (1 - t) ** 1.8)
-        xr = lambda t: hw - (hw - sw) * (1 - (1 - t) ** 1.3)            # SE: a shallower cove (p22 / p24 lit edge)
-        yb = lambda t: dp - (dp - sd) * t
+        t0, t1 = ts[i], ts[i + 1]
         r0, r1 = (xl(t0), 0, xr(t0), yb(t0)), (xl(t1), 0, xr(t1), yb(t1))
-        z0_, z1_ = zb + (zs - zb) * t0, zb + (zs - zb) * t1
+        z0_, z1_ = zt(t0), zt(t1)
         c0 = [(r0[0], r0[1], z0_), (r0[2], r0[1], z0_), (r0[2], r0[3], z0_), (r0[0], r0[3], z0_)]
         c1 = [(r1[0], r1[1], z1_), (r1[2], r1[1], z1_), (r1[2], r1[3], z1_), (r1[0], r1[3], z1_)]
         for k in range(4):
             j = (k + 1) % 4
-            L.poly(geo, STONE, [c0[k], c0[j], c1[j], c1[k]])
+            q = [c0[k], c0[j], c1[j], c1[k]]
+            P = np.array([L.pt(*v) for v in q])
+            pq = np.roll(P, -1, 0)
+            n = np.array([((P[:, 1] - pq[:, 1]) * (P[:, 2] + pq[:, 2])).sum(), ((P[:, 2] - pq[:, 2]) * (P[:, 0] + pq[:, 0])).sum(),
+                          ((P[:, 0] - pq[:, 0]) * (P[:, 1] + pq[:, 1])).sum()])
+            n = n / np.linalg.norm(n)
+            ax, ay = along[k]
+            uv = [(ax * v[0] + ay * v[1], zb + slant[k][i + (1 if m >= 2 else 0)]) for m, v in enumerate(q)]
+            F_ = np.array([[0, 1, 2], [0, 2, 3]])
+            a_, b_, c_ = P[F_[:, 0]], P[F_[:, 1]], P[F_[:, 2]]
+            F_ = np.where((np.einsum('ij,j->i', np.cross(b_ - a_, c_ - a_), n) < 0)[:, None], F_[:, ::-1], F_)
+            geo.mesh(STONE).add(P, np.tile(n, (4, 1)), uv, F_)
     L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + 0.08))
     # flue box: four corner piers under the cap with a 0.75 m opening front and back and ~0.40 m openings at the
     # sides, dark inside (p22 / p23 / p24: daylight-dark gaps under the cap on every visible side)
@@ -302,14 +346,17 @@ def lounge():
     F.teak_armchair(geo, LOUNGE['chair_e'], -70.0, seed=4)
     F.teak_coffee_table(geo, LOUNGE['coffee'], 45.0, length=1.45, width=1.20, height=0.36)
     side_table(geo, LOUNGE['side_wood'], 45.0)
-    side_table(geo, LOUNGE['side_dark'], 45.0, mat='furn_black')
+    side_table(geo, LOUNGE['side_dark'], 45.0, mat='furniture_wood')     # looks r4: silvered teak like the set (p24)
     umbrella(geo, UMBRELLA, top=3.17)                  # finial 3.17 (p22 / p23 / p26 re-triangulated, r3)
-    # tapered square planters beyond the hearth wall's ends (aerial o24: the plants at local (-2.46, -0.23) /
-    # (2.44, -0.35) of the fireplace frame; p24: a dark planter flaring to its rim)
+    # tapered square charcoal planters beyond the hearth wall's ends (round 5: rims fitted in p24 -- the SE one's four
+    # rim corners least-squares, the NW one's right rim corner -- and p23 (the NW one's right edge on the hearth end
+    # face's back corner): rim 0.44 square at z 0.45, a little under the cap, foot 0.75 of the rim; the SE one in front
+    # of ground's low wall, the NW one beside the hearth's end, the lower terrace wall's cap behind it)
     Lf = _fp_frame()
-    for lx, ly in ((-2.45, -0.25), (2.45, -0.40)):
+    for lx, ly in ((-2.45, -0.40), (2.75, -0.60)):
         q = Lf.pt(lx, ly)
-        pot(geo, (q[0], q[1], 0.0), s=0.46, h=0.55, top=0.60, deg=FP_ANG)
+        z0 = gz(q[0], q[1])
+        pot(geo, (q[0], q[1], z0), s=0.33, h=0.45 - z0, top=0.44, deg=FP_ANG)
     return Part('yard_lounge', geo, group='yard')
 
 
@@ -536,8 +583,9 @@ def arbor():
 # =====================================================================================================================
 # porch furniture
 # =====================================================================================================================
-def slat_chair(geo, at, deg, cushion=True):
-    """Teak slat-back dining chair; front toward local -y."""
+def slat_chair(geo, at, deg, cushion=True, mat='yard_teak'):
+    """Teak slat-back dining chair; front toward local -y (oiled brown teak: p23's dining chairs)."""
+    TEAK = mat
     L = Fr(at, deg)
     w, d, h = 0.50, 0.50, 0.44
     L.box(geo, TEAK, (-w / 2, -d / 2, h - 0.04), (w / 2, d / 2, h))
@@ -554,7 +602,8 @@ def slat_chair(geo, at, deg, cushion=True):
         L.box(geo, TEAK, (x - 0.025, d / 2 - 0.035, h), (x + 0.025, d / 2 - 0.015, 0.86), 'xXyY')
 
 
-def plank_table(geo, at, deg, length, width, h=0.75):
+def plank_table(geo, at, deg, length, width, h=0.75, mat=TEAK):
+    TEAK = mat
     L = Fr(at, deg)
     L.box(geo, TEAK, (-length / 2, -width / 2, h - 0.05), (length / 2, width / 2, h))
     L.box(geo, TEAK, (-length / 2 + 0.12, -width / 2 + 0.10, h - 0.14), (length / 2 - 0.12, width / 2 - 0.10, h - 0.05), 'xXyY')
@@ -757,7 +806,7 @@ def play():
         e1 = np.array([cx + s_ * hw, cy + hw, Z_EAVE])
         r0, r1 = np.array([cx, cy - hw, Z_RIDGE]), np.array([cx, cy + hw, Z_RIDGE])
         quad = [e0, e1, r1, r0] if s_ > 0 else [e1, e0, r0, r1]
-        geo.poly(W, quad)
+        geo.poly('yard_roof_shake', quad)                  # looks r4: the shake top (UVs: u along the ridge, v up-slope)
         geo.poly(W, [q - UP * t for q in quad[::-1]])
         for a_, b_ in ((e0, e1), (e0, r0), (e1, r1)):                                          # board edges
             geo.poly(W, [a_, b_, b_ - UP * t, a_ - UP * t] if s_ > 0 else [b_, a_, a_ - UP * t, b_ - UP * t])
