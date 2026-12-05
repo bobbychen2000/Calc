@@ -32,7 +32,8 @@ export const WATER = {
   absorb: [0.36, 0.052, 0.014],          // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
   scatter: [0.006, 0.020, 0.026],        // albedo of the light scattered back by the water itself
   scatterK: 0.10,                        // 1 / m
-  plaster: [0.41, 0.63, 0.72],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172)
+  plaster: [0.41, 0.60, 0.65],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172;
+                                         // r4: red 1.2x, blue held -- p21 85 154 165 / p22 17 138 156 in the sun)
   ripple: 1.0,                           // global ripple amplitude
   // slope layers: tile size (m), drift (m / s) x, z, rms slope per axis
   layers: [[2.9, 0.045, 0.022, 0.0060], [1.73, -0.030, 0.036, 0.0048], [8.3, 0.060, -0.018, 0.0055]],

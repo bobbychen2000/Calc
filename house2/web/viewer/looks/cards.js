@@ -379,8 +379,8 @@ const LEAVES = {
     gain: [1.0, 1.0, 0.92], sat: 0.95, thrMax: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
       cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
-  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.5, 0.5, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.7, envD: 0.85,
-    gain: [1.15, 1.15, 0.95], sat: 1.15, tip: [0.3, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 12], cov: [0.08, 0.6], edge: [0.14, 0.32],
+  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.75, 0.8, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.5, envD: 0.85,
+    gain: [1.4, 1.4, 1.15], sat: 1.5, thrMax: 0.7, tip: [0.3, 1.0, 0.25], occ: [0.35, 0.25, 0.15], glint: [0.25, 0.35, 0.6, 12], cov: [0.08, 0.6], edge: [0.14, 0.32],
     draw: (c, R, k) => (k === 0 ? drawMaple(PAL.maple, { n: 120, size: 0.085, accent: 0.1 })
       : k === 1 ? drawMaple(PAL.mapleLime, { n: 120, size: 0.085 })
         : k === 2 ? drawMaple(PAL.mapleYellow, { n: 120, size: 0.085 })
@@ -578,6 +578,7 @@ function foliageMaterial(ctx, name, spec) {
     uPlOcc: { value: new THREE.Vector4(occ[0], occ[1], occ[2], spec.thrMax ?? 0.6) },
     uPlGl: { value: new THREE.Vector4(...gl) },
     uPlRefl: { value: (spec.env ?? 0.8) / (spec.envD ?? 1.0) },
+    uPlOcc2: { value: spec.tip && spec.tip.length > 2 ? spec.tip[2] : 0.8 },        // the tip lift's desaturation
     ...coverUniforms(m, map, spec, a2c),
   };
   m.userData.plant = U;
@@ -629,6 +630,7 @@ function foliageMaterial(ctx, name, spec) {
       uniform vec4 uPlOcc;
       uniform vec4 uPlGl;
       uniform float uPlRefl;
+      uniform float uPlOcc2;
       varying vec3 vPl;
       ${COVER_PARS}
       float plS = 1.0;
@@ -694,7 +696,7 @@ function foliageMaterial(ctx, name, spec) {
         // the sun-facing outer tips: a lift toward a pale, desaturated green (the photos' bright leaf edges)
         float plTip = uPlLook.y * pow( clamp( vPl.z, 0.0, 1.0 ), uPlLook.z ) * smoothstep( 3.0, 7.0, vPl.y );
         float plLm = dot( material.diffuseColor, vec3( 0.2126, 0.7152, 0.0722 ) );
-        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), 0.8 ) * 1.6 );
+        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), uPlOcc2 ) * 1.6 );
         // glints: the outer leaves mirror the sun (above) and the sky (here, its image-based light) off their own
         // normals -- near-white sparkle on dark green, as the photos' birch
         float plOut = uPlGl.x * smoothstep( 0.3, 0.85, plS );

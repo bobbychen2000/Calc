@@ -287,10 +287,10 @@ const STONE = { joint: 0.009, jointColor: [0.035, 0.03, 0.026], jointDepth: 0.01
 // pale blue -- read as vinyl tiles.)  The patch sets the mean (sunlit 199 193 186).
 // r4 (judge: too warm, too light, too contrasty, a tiled grid): every slab ONE flat tint -- blue-grey 60 %, buff 30 %,
 // rust 10 % (p22 / p26 at full size: the slabs differ from one another far more than within), a faint cloud inside,
-// 30 % less slab-to-slab contrast; packed on a 6-inch grid in four module sizes (0.30 - 0.61 x 0.30 - 0.91) with
-// staggered joints
+// 30 % less slab-to-slab contrast; packed on a 6-inch grid in four modules (0.30 x 0.61, 0.46 x 0.61, 0.61 x 0.61,
+// 0.61 x 0.91, either way round) with staggered joints
 const FLAG = {
-  seed: 12366, tile: 3.66, units: 24, layout: packed(24, 24, [[2, 2, 0.16], [2, 3, 0.20], [3, 3, 0.22], [3, 4, 0.20], [4, 4, 0.12], [4, 6, 0.10]]),
+  seed: 12366, tile: 3.66, units: 24, layout: packed(24, 24, [[2, 4, 0.24], [3, 4, 0.26], [4, 4, 0.26], [4, 6, 0.24]]),
   joint: 0.012, jointColor: [0.22, 0.215, 0.205], jointDepth: 0.005,
   bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.6, cleft: 0.0022, cleft2: 0.0012, lip: 0.0018, cloud: 0.09, grain: 0.07, speck: 0.04, rough: 0.84, toneVar: 0.10, vein: 0.15, edgeAO: 0.10,
   mottle: { stains: [[[0.44, 0.455, 0.47], 0.4], [[0.50, 0.47, 0.42], 0.3], [[0.37, 0.38, 0.39], 0.3]], amount: 0.28, s1: 1.6, s2: 4, band: 0, lines: 0.04 },
@@ -1042,10 +1042,12 @@ export function register(lib) {
   // ---- roofs
   // r4: granular asphalt has no sheen of the sky (specular 0.15: the planes had read pale silver in every oblique view,
   // v25000 169 against the photo's 119, while the top-down view matched), and the drawn courses only up close (from
-  // 10 - 30 m their tabs and their relief beat with the pixels into chevrons; the patch beyond is blurred along the slope)
-  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.15,
+  // 10 - 30 m their tabs and their relief beat with the pixels into chevrons; the patch beyond is blurred along the slope).
+  // The sky's light x 0.55: the sky-lit planes read 1.6x the photos' in the obliques (p28 160 against 124), the
+  // sunlit ones of the top-down view hardly change
+  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.15, envMapIntensity: 0.55,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
-  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.15,
+  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.15, envMapIntensity: 0.55,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
   lib.add('solar', (ctx) => {
     const m = new THREE.MeshStandardMaterial({ map: solarTex(ctx), roughness: 0.16, metalness: 0.0 });
@@ -1087,7 +1089,7 @@ export function register(lib) {
   // the front walks (ground zone): the same stone, in plan as well -- along the walk's own UVs the slabs fanned out
   // into wedges round every bend
   // (a shade under the terrace's tone: hero 197 185 174, p01 166 156 144 in the sun, where the terrace's patch rendered 235 / 201)
-  for (const n of ['bluestone_walk', 'flagstone_walk', 'walk_flagstone']) lib.add(n, (ctx) => flag(ctx, { heightTint: { y0: 1e4, y1: 1e4 + 1, k: [0.78, 0.78, 0.80] } }));
+  for (const n of ['bluestone_walk', 'flagstone_walk', 'walk_flagstone']) lib.add(n, (ctx) => flag(ctx, { heightTint: { y0: 1e4, y1: 1e4 + 1, k: [0.95, 0.95, 0.96] } }));      // (r4: the terrace's patch 0.82 x)
   const thermal = (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2thermal', THERMAL), color: [1, 1, 1], roughness: 1.0,
     detail: { kind: 'grit', size: 0.25, albedo: 0.14, normal: 0.25, rough: 0.04 }, macro: { s1: 3.3, s2: 11, amount: 0.05 } });
   for (const n of ['bluestone_thermal', 'stone_tread', 'porch_stone']) lib.add(n, thermal);
@@ -1131,7 +1133,7 @@ export function register(lib) {
 
   // r4 (judge: khaki, flat): the sky's sheen on the blades was the blue / grey cast (specular 0.35), the drawn blades
   // carry on to 30 - 80 m (the aerial patch's seams and blur beyond), mottled at 0.3 - 1 m and blade noise
-  lib.add('turf_synthetic', (ctx) => surface(ctx, { ...turfTex(ctx), color: C.turf, roughness: 0.92, normalScale: 0.6, swatchFade: [30, 80], specular: 0.35,
+  lib.add('turf_synthetic', (ctx) => surface(ctx, { ...turfTex(ctx), color: C.turf, roughness: 0.92, normalScale: 0.6, swatchFade: [30, 80], specular: 0.2,
     detail: { kind: 'blades', size: 0.3, albedo: 0.4, normal: 0.35 }, macro: { s1: 0.9, s2: 2.7, amount: 0.12, tint: [1.08, 1.0, 0.8], tintAmount: 0.3 } }));
   lib.add('mulch', (ctx) => surface(ctx, { ...mulchTex(ctx), color: [0.64, 0.6, 0.6], roughness: 0.95, swatchFade: [10, 35],
     detail: { kind: 'fibre', size: 0.13, albedo: 0.2, normal: 0.3 }, macro: { s1: 2.7, s2: 8.9, amount: 0.12 } }));

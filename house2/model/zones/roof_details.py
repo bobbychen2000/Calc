@@ -47,7 +47,7 @@ MATERIALS = {
     'dish_white': dict(color=(0.80, 0.80, 0.78), roughness=0.5),
     'vent_metal': dict(color=(0.20, 0.20, 0.21), roughness=0.6, metallic=0.4),
     'vent_white': dict(color=(0.82, 0.82, 0.80), roughness=0.5),
-    'chimney_shroud': dict(color=(0.66, 0.66, 0.62), roughness=0.5, metallic=0.4),
+    'chimney_shroud': dict(color=(0.37, 0.37, 0.36), roughness=0.45, metallic=0.5),   # p28 / 154700 sunlit: ~2.5x the shingle
     'conduit': dict(color=(0.42, 0.43, 0.44), roughness=0.5, metallic=0.6),
 }
 
@@ -81,19 +81,24 @@ A6 = ('ne', [(952, 899), (995, 857), (1063, 923), (1019, 965)], 3)       # quad,
 #   north (at the north wing's wall, from the ground): the rim from p29 (714-742.5 x 291-320, its outer square), its
 #     height 5.72 from the rim corners in p28 + frame 158300 (5.80 / 5.61; round 2's 5.60 read ~5 px low in p28), the
 #     stack 0.085 m outside the rim (p28: 0.93 x 0.97 against the rim's 0.76 x 0.79); below the porch eaves it fills the
-#     gap to the ground wall's corner at x -18.5 (p28: the stone 7 px wider there)
+#     gap to the ground wall's corner at x -18.5 (p28: the stone 7 px wider there); its skirt 0.09 m out (p28 / p29:
+#     the 0.13 of the first rebuild stood 3-5 px past the cap's edge on one side)
+#   the round flue caps in the open tops, from p29: 0.36 m across (south), 0.45 m (north)
 CHIMNEYS = {
     'chimney_s': dict(stack=(-8.95, -7.98, -18.89, -18.05), foot=('ep', -0.18), z_stone=7.98,
-                      collar=(8.17, 0.03), skirt=(8.32, 0.15), hip=(8.80, -0.05), rim=(8.88, -0.09), flue_r=0.17),
+                      collar=(8.17, 0.03), skirt=(8.32, 0.15), hip=(8.80, -0.05), rim=(8.88, -0.09), flue_r=0.18),
     'chimney_n': dict(rim_px=(714.2, 290.8, 742.5, 320.0), stack_out=0.085, foot=('ground', -0.30), z_stone=5.05,
-                      base=(-18.50, 3.45), collar=(5.18, 0.03), skirt=(5.30, 0.13), hip=(5.66, -0.04),
-                      rim=(5.72, -0.085), flue_r=0.17),
+                      base=(-18.50, 3.45), collar=(5.18, 0.03), skirt=(5.30, 0.09), hip=(5.66, -0.04),
+                      rim=(5.72, -0.085), flue_r=0.22),
 }
 # large skylight: its four outer corners re-read in p29 (the survey's first edge was 14 deg off the shingle courses)
 SKYLIGHT_BCN = [(898.7, 1102.0), (918.7, 1086.0), (953.3, 1122.0), (934.7, 1140.7)]
-# satellite dish: p28 only (the two-storey eave hides it in the aerial).  Its mount's foot, p28 px (1795, 1273), on
-# its ray meets the north porch roof plane ncp_n (roof_3d.json runs it up to the NC wall at y 5.60) 0.45 m from the wall.
-DISH = dict(plane='ncp_n', image='photos/p28_7ae0dd.jpg', px=(1795, 1273), mast=0.45, r=0.25, aim=(0.85, 0.15, 0.50))
+# satellite dish (round 3): the disc's centre triangulated from p28 (1796, 1254) and the orbit frames 157500 (1260, 316),
+# 158300 (1241, 322), 160500 (1196, 337) -- 0.4-1.9 px -- at (-16.46, 6.15, 4.84): 0.4 m north of the upper wall's NW
+# corner, ~1.0 m over the north porch roof ncp_n (round 2 had stood it on that roof from p28 alone, 0.3 m low).  A pale
+# J-mast from that roof up behind the disc (p28: a light pole under it, ~0.7 m to the roof); the aerial cannot see it
+# (the two-storey eave hides it; the white disc in p29's north chimney is that chimney's round flue cap).
+DISH = dict(plane='ncp_n', ctr=(-16.46, 6.15, 4.84), r=0.24, aim=(0.85, 0.15, 0.50))
 # (aim: p28 from the NE looks almost square into the disc: a broad ellipse, ~0.47 m across)
 WALL_MIN, WALL_MAX = 0.25, 1.00   # m: a downspout needs a wall this far behind the gutter line
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
@@ -434,17 +439,16 @@ def chimneys(geo):
 
 
 def dish(geo):
-    """The satellite dish on the north porch roof (p28): a mast, an arm, a shallow white disc aimed up to the south."""
+    """The satellite dish over the north porch roof: a J-mast from the roof, an arm, a shallow white disc."""
     a, b, c = PLANES[DISH['plane']]['plane']
-    o, d = CAMS.ray(frame.world_cams()[DISH['image']], [DISH['px']])
-    d = d[0]
-    foot = o + (a * o[0] + b * o[1] + c - o[2]) / (d[2] - a * d[0] - b * d[1]) * d
-    top = foot + UP * DISH['mast']
     aim = np.asarray(DISH['aim'], float)
     aim /= np.linalg.norm(aim)
+    ctr = np.asarray(DISH['ctr'], float)
+    top = ctr - aim * 0.12                                         # the mast clamp behind the disc
+    foot = np.array([top[0], top[1], a * top[0] + b * top[1] + c])
     geo.obox('vent_metal', foot, (1, 0, 0), (0, 1, 0), UP, (-0.10, -0.10, -0.02), (0.10, 0.10, 0.03))
-    geo.cylinder('vent_metal', foot - UP * 0.05, top, 0.025, n=6)
-    ctr = top + aim * 0.10
+    geo.cylinder('vent_metal', foot - UP * 0.05, top + UP * 0.05, 0.025, n=6)
+    geo.cylinder('vent_metal', top, ctr - aim * 0.02, 0.02, n=5, cap=False)
     geo.cylinder('dish_white', ctr - aim * 0.03, ctr + aim * 0.02, DISH['r'], n=16)
     arm = ctr + aim * 0.42 - UP * 0.22
     geo.cylinder('vent_metal', ctr - UP * DISH['r'] * 0.9, arm, 0.012, n=5, cap=False)
@@ -470,9 +474,19 @@ def _edges(kinds):
 def gutters(geo):
     """A cream box gutter under every eave edge; downspouts at the ends of the longer runs that reach the ground."""
     runs, spouts = 0, 0
-    for p, a, b in _edges(GUTTER_KINDS) + _entry_eaves():
-        if p['id'] == 'swp':                                       # the house builds the entry gable over this leg
-            continue
+    foot = _entry_foot()
+    for p, a, b in _edges(GUTTER_KINDS):
+        ext_a = ext_b = 0.07                                       # close the corners
+        if p['id'] == 'swp':
+            # the house builds the entry gable over this leg: its front (the gable foot) has rakes, no gutter; the
+            # leg's two short side eaves stay (hero: the gutter runs on round the corner to the gable's eave corner),
+            # the gable's own side eaves lie under SWP (valleys: no gutter there)
+            if foot is None or min(np.linalg.norm(a[:2] - q) for q in foot) < 0.2 and \
+                    min(np.linalg.norm(b[:2] - q) for q in foot) < 0.2:
+                continue
+            if foot is not None:
+                ext_a = 0.0 if min(np.linalg.norm(a[:2] - q) for q in foot) < 0.2 else ext_a
+                ext_b = 0.0 if min(np.linalg.norm(b[:2] - q) for q in foot) < 0.2 else ext_b
         if p['id'] == 'g_s':                                       # built without its notch: one straight eave
             P = np.asarray(p['poly'], float)
             e = (P[0] - P[2]) / np.linalg.norm(P[0] - P[2])
@@ -481,7 +495,7 @@ def gutters(geo):
         if L < 0.35:
             continue
         d = (b - a) / np.linalg.norm(b - a)
-        a2, b2 = a - d * 0.07, b + d * 0.07                        # close the corners
+        a2, b2 = a - d * ext_a, b + d * ext_b
         geo.prism('gutter_cream', GUTTER, a2, b2)
         runs += 1
     # downspouts: at the ends of ground-reaching eave runs, but only where a house wall stands under the eave and no
@@ -539,20 +553,15 @@ def gutters(geo):
     return runs, spouts
 
 
-def _entry_eaves():
-    """The two eaves of the house zone's entry gable (it replaces plane swp), interior on the left of a -> b."""
+def _entry_foot():
+    """Plan corners of the entry gable's foot (the house zone's entry_frame): SWP's outer eave corners."""
     try:
         from model.zones import house
         M, t, n, half, eave = house.entry_frame()
     except Exception as e:
         print('roof_details: entry gable unavailable (%s)' % e)
-        return []
-    E = lambda q: np.array([q[0], q[1], eave])                      # noqa: E731
-    out = []
-    for sgn in (1, -1):
-        a, b = E(M + t * sgn * half), E(M + n * 3.1 + t * sgn * half)
-        out.append(({'id': 'entry_gable'}, a, b) if sgn > 0 else ({'id': 'entry_gable'}, b, a))
-    return out
+        return None
+    return [M - t * half, M + t * half]
 
 
 def _walls():
@@ -566,6 +575,37 @@ def _walls():
     except Exception as e:                                         # no walls known: no downspouts
         print('roof_details: house footprints unavailable (%s): no downspouts' % e)
         return None
+
+
+_COVER = None
+
+
+def _uncovered(a, b, pid, step=0.05, above=(0.03, 0.6), min_len=0.25):
+    """Pieces of the edge a -> b that no other roof plane buries (a plane 0.03-0.6 m above it; an upper eave further
+    up is an overhang, not a cover).  Round 3: the balcony gable's ridge ends 0.06 m past the core plane e's valley
+    apex, 0.21-0.27 m under e there."""
+    global _COVER
+    if _COVER is None:
+        _COVER = [(p['id'], Polygon(np.asarray(p['poly'])[:, :2]).buffer(-0.02), p['plane']) for p in ROOF['planes']]
+    L = float(np.linalg.norm(b - a))
+    ts = np.linspace(0.0, 1.0, max(2, int(L / step) + 1))
+    free = []
+    for t in ts:
+        q = a + (b - a) * t
+        free.append(not any(i != pid and P.contains(Point(q[0], q[1])) and
+                            above[0] < pl[0] * q[0] + pl[1] * q[1] + pl[2] - q[2] < above[1] for i, P, pl in _COVER))
+    out, i = [], 0
+    while i < len(ts):
+        if free[i]:
+            j = i
+            while j + 1 < len(ts) and free[j + 1]:
+                j += 1
+            if (ts[j] - ts[i]) * L >= min_len:
+                out.append((a + (b - a) * ts[i], a + (b - a) * ts[j]))
+            i = j + 1
+        else:
+            i += 1
+    return out
 
 
 def caps(geo):
@@ -585,8 +625,9 @@ def caps(geo):
         if dup:
             continue
         seen.append((a, b))
-        geo.prism('ridge_cap', sec, a, b)
-        n += 1
+        for a2, b2 in _uncovered(a, b, p['id']):                 # not where the edge runs on under another roof
+            geo.prism('ridge_cap', sec, a2, b2)
+            n += 1
     deck = PLANES['deck']
     P = np.asarray(deck['poly'], float)
     band = [(-0.10, -0.03), (0.10, -0.03), (0.10, 0.05), (-0.10, 0.05)]

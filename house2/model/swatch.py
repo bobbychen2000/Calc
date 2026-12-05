@@ -398,7 +398,7 @@ SWATCHES = [
     # buff), the most vivid rust bent back (chroma).  The front walks' names wear it too
     dict(name='flagstone', mats=['bluestone', 'bluestone_walk', 'flagstone_walk', 'walk_flagstone'], ppm=64,
          delight=1.2, contrast=1.0, sat=0.8, clip=(0.55, 1.45), chroma=0.2,
-         albedo=(0.455, 0.452, 0.448), expect='bluestone', overlap=0.08,
+         albedo=(0.372, 0.372, 0.375), expect='bluestone', overlap=0.08,
          cols=[[dict(photo='p22', plane=FLAG22)],
                [dict(photo='p26', plane=FLAG26N, crop=(2.95, 4.7, 0.12, 1.4)),
                 dict(photo='p26', plane=FLAG26E, crop=(0.0, 1.75, 0.95, 4.0))],
@@ -454,7 +454,7 @@ SWATCHES = [
     # render's khaki 117 119 29; p18's vivid yellow-green (128 130 31: low sun through the blades, seen at a grazing
     # angle) wants less blue than those -- the viewer adds the sky's sheen there whatever the albedo (render blue 56
     # at 0.028, 75 at 0.064): 0.048 between them
-    dict(name='turf', mats=['turf_synthetic'], ppm=32, delight=1.5, contrast=0.9, clip=(0.8, 1.25), albedo=(0.13, 0.165, 0.022),
+    dict(name='turf', mats=['turf_synthetic'], ppm=32, delight=1.5, contrast=0.9, clip=(0.8, 1.25), albedo=(0.16, 0.185, 0.012),
          expect='turf_synthetic', pieces=[dict(photo='p29', px=(1975, 1485), off=(0.0, 0.0), size=(11.0, 6.2))]),
     # bark mulch: sunlit beds read (140-157, 98-108, 75-81) in the hero / p27: orange-brown, not chocolate.  r3b: under
     # the el-50 sun the aerial's sunlit beds 147 98 69 against 126 81 52 (red right, green and blue low: too red a
@@ -475,7 +475,7 @@ SWATCHES = [
     # the path round the play yard: blue-grey crushed rock (p19's sunlit path 171 181 181 against the r3 render's
     # 156 153 150 beside chips that match)
     dict(name='gravel', mats=['gravel_path'], ppm=64, delight=0.25, contrast=0.9, sat=0.4, clip=(0.9, 1.15),
-         albedo=(0.40, 0.425, 0.42),
+         albedo=(0.385, 0.42, 0.445),
          quilt=dict(size=(2.0, 2.0), block=0.4, overlap=0.1, aug=True, seed=9),
          expect='gravel_path', pieces=[dict(photo='p29', px=(1810, 800), off=(-0.55, -1.0), size=(0.8, 3.4))]),
     # the vegetable garden's crushed stone: the two aisles between the beds, quilted to a 3 m tile.  The whole garden
@@ -541,9 +541,10 @@ SWATCHES = [
          pieces=[dict(photo='p24', quad=CAP_TOP, size=(0.52, 0.42))]),
     # fieldstone: the fireplace and its seat walls in the close-up p24, in open shade: the body's side face (near
     # frontal, 1.25 m deep; the shoulder line = 2.45 m) and the seat wall's front face (0.46 m under its cap), laid as
-    # three columns of whole stones.  Rust, buff, cream and slate stones in dark joints
+    # three columns of whole stones.  Rust, buff, cream and slate stones in dark joints.  r4: less orange, lighter (p24's lit side
+    # 169 158 143 against 147 128 105, p22's front in shade 52 52 51 against 44 42 40)
     dict(name='fieldstone', mats=['yard_fieldstone'], when=dict(fieldstone='wall_block'), ppm=160, delight=0.5,
-         contrast=0.9, sat=1.0, clip=(0.4, 1.6), albedo=(0.27, 0.206, 0.156), overlap=0.1,
+         contrast=0.9, sat=1.0, clip=(0.4, 1.6), albedo=(0.32, 0.265, 0.222), overlap=0.1,
          cols=[[dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 1.25, 0.0, 0.82)),
                 dict(photo='p24', quad=SEAT, size=(3.0, 0.46), crop=(0.35, 1.6, 0.0, 0.46))],
                [dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 0.74, 0.82, 2.10))],
