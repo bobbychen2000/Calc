@@ -312,6 +312,7 @@ def solve(verbose=True):
     garage_gable(out)
     north_porch(out)
     ridge_into(out)
+    porch_legs(out)
     json.dump(out, open(os.path.join(HERE, 'survey', 'roof_3d.json'), 'w'), indent=1)
     if verbose:
         print('nodes %d, planes %d, cost %.1f, rms resid %.2f sigma' % (N, M, sol.cost, np.sqrt(np.mean(res ** 2))))
@@ -405,6 +406,118 @@ def ridge_into(out):
             k = int(np.argmin([np.linalg.norm(np.subtract(v[:2], r0[:2])) for v in q['poly']]))
             q['poly'][k] = X
 
+
+
+# the west porch legs as one roof (round 5): a_w (sloping west), a_n (north) and sp (south) at one pitch from one level
+# eave, so their hips are the true intersections at ~45 deg from the porch corners (frames 27400 / 25000: the a_w / sp
+# hip runs at 45 deg in plan into the house's inner corner; the survey's hip-top node at 57 deg -- where the hip
+# disappears under the upper eave in the aerial -- is that eave's corner, not the hip's).  The solve's priors leave each
+# plane tilted a little along its eave (a_w 3.39 -> 3.44, the shared corner nodes 5-9 cm apart in height).  Each plane
+# is rebuilt through its eave edge (survey xy) at PORCH_EAVE and PORCH_PITCH; every vertex gets that plane's height; the
+# shared hip-top node moves onto the true hip where it crosses the neighbour's 'under_upper_eave' edge, and the plane
+# that loses the wedge gives that edge's piece to the other one.
+PORCH_LEGS = ('a_w', 'a_n', 'sp')
+PORCH_PITCH = 17.0
+PORCH_EAVE = 3.39
+PORCH_HIPS = (('a_w', 'sp'), ('a_w', 'a_n'))
+
+
+def _line_x(p0, d0, p1, d1):
+    """intersection of the plan lines p0 + s d0 and p1 + t d1"""
+    A = np.array([d0, -np.asarray(d1)]).T
+    s_ = np.linalg.solve(A, np.asarray(p1) - np.asarray(p0))[0]
+    return np.asarray(p0) + s_ * np.asarray(d0)
+
+
+def porch_legs(out):
+    Q = {p['id']: p for p in out['planes']}
+    t = np.tan(np.radians(PORCH_PITCH))
+    eave = {}
+    for pid in PORCH_LEGS:
+        q = Q[pid]
+        P = np.array(q['poly'], float)
+        i = q['edges'].index('eave')
+        e0, e1 = P[i, :2], P[(i + 1) % len(P), :2]
+        d = (e1 - e0) / np.linalg.norm(e1 - e0)
+        up = np.array([-d[1], d[0]])
+        if (P[:, :2].mean(0) - e0) @ up < 0:
+            up = -up                                                  # up-slope: into the polygon
+        g = up * t
+        q['plane'] = [round(float(g[0]), 5), round(float(g[1]), 5), round(float(PORCH_EAVE - g @ e0), 5)]
+        q['pitch_deg'] = PORCH_PITCH
+        eave[pid] = (e0, d)
+    z = lambda pid, xy: Q[pid]['plane'][0] * xy[0] + Q[pid]['plane'][1] * xy[1] + Q[pid]['plane'][2]   # noqa: E731
+    for A, B in PORCH_HIPS:
+        C = _line_x(eave[A][0], eave[A][1], eave[B][0], eave[B][1])  # the porch corner, both eaves
+        a1, b1, _ = Q[A]['plane']
+        a2, b2, _ = Q[B]['plane']
+        h = np.array([-(b1 - b2), a1 - a2])                           # along the planes' intersection
+        h = h / np.linalg.norm(h)
+        for pid in (A, B):
+            P = Q[pid]['poly']
+            k = int(np.argmin([np.linalg.norm(np.subtract(v[:2], C)) for v in P]))
+            P[k] = [float(C[0]), float(C[1]), PORCH_EAVE]
+            ctr = np.mean(np.array(P)[:, :2], axis=0)
+        if h @ (np.mean(np.array(Q[A]['poly'])[:, :2], axis=0) - C) < 0 and \
+                h @ (np.mean(np.array(Q[B]['poly'])[:, :2], axis=0) - C) < 0:
+            h = -h
+        # the hip's top node: the vertex after / before the corner along each polygon's 'hip' edge
+        tops = {}
+        for pid in (A, B):
+            P, E = Q[pid]['poly'], Q[pid]['edges']
+            n = len(P)
+            k = int(np.argmin([np.linalg.norm(np.subtract(v[:2], C)) for v in P]))
+            if E[k] == 'hip':
+                tops[pid] = ((k + 1) % n, +1)                         # edge k: corner -> top
+            elif E[(k - 1) % n] == 'hip':
+                tops[pid] = ((k - 1) % n, -1)                         # edge k-1: top -> corner
+        if len(tops) < 2:
+            continue
+        # where the true hip crosses an 'under_upper_eave' edge next to either top node
+        best = None
+        for pid in (A, B):
+            P, E = Q[pid]['poly'], Q[pid]['edges']
+            n = len(P)
+            j, sgn = tops[pid]
+            m = (j + sgn) % n                                         # the top's other neighbour
+            e = j if sgn > 0 else m                                   # edge between top j and neighbour m
+            if E[e] != 'under_upper_eave':
+                continue
+            p0, p1 = np.array(P[j][:2]), np.array(P[m][:2])
+            X = _line_x(C, h, p0, p1 - p0)
+            u = (X - p0) @ (p1 - p0) / ((p1 - p0) @ (p1 - p0))
+            if -0.05 <= u <= 1.05:
+                best = (pid, j, m, X)
+        if best is None:
+            # the hip leaves the neighbour edges: just put the shared top node on the true hip (closest point)
+            for pid in (A, B):
+                P = Q[pid]['poly']
+                j = tops[pid][0]
+                v = np.array(P[j][:2])
+                X = C + h * ((v - C) @ h)
+                P[j] = [float(X[0]), float(X[1]), 0.0]
+            continue
+        win, j, m, X = best                                           # X lies on win's edge j -> m
+        lose = B if win == A else A
+        # the plane whose edge holds X: its top node j moves to X; the other plane's top node keeps its place (the
+        # upper eave's corner) and X is added after it, the piece j_old -> X of the edge going to it
+        Pw = Q[win]['poly']
+        old = list(Pw[j])
+        Pw[j] = [float(X[0]), float(X[1]), 0.0]
+        Pl, El = Q[lose]['poly'], Q[lose]['edges']
+        jl, sl = tops[lose]
+        if np.linalg.norm(np.subtract(Pl[jl][:2], old[:2])) < 0.15:
+            if sl > 0:                                                # lose: corner -> top(jl) -> ...: corner, X, jl
+                Pl.insert(jl, [float(X[0]), float(X[1]), 0.0])
+                El.insert(jl, 'under_upper_eave')
+                El[(jl - 1) % len(El)] = 'hip'
+            else:                                                     # lose: ... top(jl) -> corner: jl, X, corner
+                Pl.insert(jl + 1, [float(X[0]), float(X[1]), 0.0])
+                El[jl] = 'under_upper_eave'
+                El.insert(jl + 1, 'hip')
+    for pid in PORCH_LEGS:
+        q = Q[pid]
+        q['poly'] = [[round(float(v[0]), 3), round(float(v[1]), 3), round(float(z(pid, v[:2])), 3)] for v in q['poly']]
 
 if __name__ == '__main__':
     solve()

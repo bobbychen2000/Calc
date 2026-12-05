@@ -645,7 +645,7 @@ precision highp sampler3D;
 uniform sampler3D uPlCl3;   // the baked clump volume (clumpVolume)
 uniform vec4 uPlCl3M;
 uniform vec2 uPlRel;        // the emboss relief of the clusters, of the big clumps       // its means (clusters, big clumps), big clumps' size x the clusters', their share in the form
-float plBig = 0.5, plBigId = 0.5, plBigF = 0.5;
+float plBig = 0.5, plBigId = 0.5, plBigF = 0.5, plLimb = 0.5;
 #endif
 vec3 plH3( vec3 p ) {
   p = vec3( dot( p, vec3( 127.1, 311.7, 74.7 ) ), dot( p, vec3( 269.5, 183.3, 246.1 ) ), dot( p, vec3( 113.5, 271.9, 124.6 ) ) );
@@ -708,7 +708,7 @@ const FOL_FRAG = `
     vec4 plV3 = texture( uPlCl3, plQ * 0.125, 0.75 );      // (biased: a cell's seams span 1 texel -- sharper read as pixel noise)
     plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
     float plQw = length( fwidth( plQ ) );
-    float plK = 1.0 - smoothstep( 0.14, 0.32, plQw );      // under ~3-7 px a clump: its mean, no shimmer
+    float plK = 1.0 - smoothstep( 0.18, 0.40, plQw );      // under ~2.5-5 px a clump: its mean, no shimmer
     plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
     // the bump reads the clusters only where one spans > ~10 px: a normal from screen derivatives of finer detail is
     // constant per 2 x 2 pixel quad (software GL, many GPUs) -- the 'camouflage pixel' blocks
@@ -729,7 +729,14 @@ const FOL_FRAG = `
       plBig = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), plKb );
       plBigF = mix( uPlCl3M.y, plBig, 1.0 - smoothstep( 0.045, 0.10, length( fwidth( plQb ) ) ) );      // the bump's: > ~10 px a clump
       float plE2 = texture( uPlCl3, ( plQb + plSunQ.zxy * 0.2 ) * 0.125, 0.75 ).r;
-      plRelief = clamp( 1.0 + uPlRel.x * plRel + uPlRel.y * ( plVb.r - plE2 ) * plKb, 0.5, 1.5 );
+      // a third octave, the LIMBS (~2.7 x the big clumps): what a crown's surface shows from 40-150 m (p28, p18's far
+      // belts) once the finer octaves have faded to their means -- without it the crowns there were smooth balls
+      vec3 plQl = vPlP.yzx / ( plSz * uPlCl3M.z * 2.7 ) + plOfs.zxy + 5.3 + ( plC.gbr - 0.5 ) * 0.7;
+      vec4 plVl = texture( uPlCl3, plQl * 0.125, 0.75 );
+      float plKl3 = 1.0 - smoothstep( 0.10, 0.25, length( fwidth( plQl ) ) );
+      float plE3 = texture( uPlCl3, ( plQl + plSunQ.yzx * 0.2 ) * 0.125, 0.75 ).r;
+      plLimb = mix( uPlCl3M.y, plVl.r * ( 0.55 + 0.45 * plVl.a ), plKl3 );
+      plRelief = clamp( 1.0 + uPlRel.x * plRel + uPlRel.y * ( plVb.r - plE2 ) * plKb + uPlRel.y * 0.8 * ( plVl.r - plE3 ) * plKl3, 0.45, 1.55 );
       plBigId = mix( 0.5, plVb.g, plKb );
     }
     #else
@@ -745,7 +752,7 @@ const FOL_FRAG = `
   float plMac = plC.b;      // the macro tone
   #if defined( PL_CL3D ) && ! defined( PL_FAR )
   // (r4: the big clumps' domes, a gentle drift of the macro noise besides -- its 2.6 x blotches read as camouflage)
-  plClump = clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25 * uPlCl3M.w + ( plC.r - 0.5 ) * mix( 2.6, 0.6, uPlCl3M.w ) + ( plC2.g - 0.5 ) * mix( 1.5, 0.35, uPlCl3M.w ), 0.0, 1.0 );
+  plClump = clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25 * uPlCl3M.w + ( plLimb - uPlCl3M.y ) * uPlCl3M.w * ( plCR > 0.0 && vPlC.y > 1.2 ? 1.0 : 0.45 ) + ( plC.r - 0.5 ) * mix( 2.6, 0.6, uPlCl3M.w ) + ( plC2.g - 0.5 ) * mix( 1.5, 0.35, uPlCl3M.w ), 0.0, 1.0 );
   plMac = mix( plC.b, 0.5 + ( plBigId - 0.5 ) * 0.8 + ( plC.b - 0.5 ) * 0.35, uPlCl3M.w );
   plForm = mix( plClump, clamp( 0.5 + ( plBigF - uPlCl3M.y ) * 1.25, 0.0, 1.0 ), uPlCl3M.w );
   #else
@@ -1103,14 +1110,14 @@ const LEAVES = {
   // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
   pl_leaf: { color: [0.105, 0.150, 0.045], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
   pl_leaf_light: { color: [0.34, 0.405, 0.175], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.32, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.62 },      // (low: the shrubs of this name are no birches -- a mid green)
-  pl_leaf_dark: { color: [0.050, 0.072, 0.030], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.12, gap: 0.4 },
+  pl_leaf_dark: { color: [0.066, 0.088, 0.026], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.12, gap: 0.4 },
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
   pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },
   // r4 (blobs lane): the hedges' bodies under their fringe cards -- a leaf-textured dark green core, not near-black;
   // dense (never see-through), small clusters.  p22's yellow-green screen: the mass 57 64 30, p10 15 / p50 44
-  pl_leaf_hedge: { color: [0.062, 0.088, 0.032], depth: 0.38, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.08, gap: 0.5, cluster: 0.30, big: 2.6 },
-  pl_leaf_hedge_yg: { color: [0.17, 0.215, 0.045], depth: 0.32, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.1, gap: 0.45, cluster: 0.30, big: 2.6 },
+  pl_leaf_hedge: { color: [0.058, 0.080, 0.013], depth: 0.38, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.04, gap: 0.5, cluster: 0.30, big: 2.6 },
+  pl_leaf_hedge_yg: { color: [0.16, 0.195, 0.022], depth: 0.32, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
   pl_leaf_conifer: { color: [0.026, 0.048, 0.027], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
   // the dogwood by the porch, the flowering trees (hero, p01 in spring): white blossom on nearly bare twigs -- four
   // fifths of the 'leaves' are flowers, the rest young leaves, the crown see-through
