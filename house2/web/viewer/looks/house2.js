@@ -539,6 +539,62 @@ function leafTile(ctx, kind) {
   }));
 }
 
+// r4 (blobs lane): the leaf clumps of the blob crowns as ONE fetch of a tileable 3-D texture instead of a 27-cell
+// Worley loop per fragment (prototype C's single-surface clump field): 8 x 8 x 8 cells of jittered spheres (radius
+// 0.5 - 0.8 of a cell, centres 0.15 - 0.85 into their cell) through a periodic warp (no lattice shows), 64^3 texels.
+// R = the dome of the deepest clump (1 at its centre, 0 in the gaps between clumps), G = its random id, B = a second
+// random per clump, A = the crease where two clumps overlap (0 on the seam, 1 clear of it).  Mipmapped; the shader
+// fades it to its MEAN (userData.mean, measured here) where a clump cell is under 2-4 px, so it neither shimmers nor
+// changes tone with distance.  WebGL1: null (the loop stays).
+function clumpVolume(ctx) {
+  if (!ctx.renderer || !ctx.renderer.capabilities || !ctx.renderer.capabilities.isWebGL2) return null;
+  return shared('h2clump3d', () => timed('clump volume', () => {
+    const S = 64, P = 8, T = S / P, R = prng(48611);
+    const H = new Float32Array(P * P * P * 5);
+    for (let i = 0; i < H.length; i++) H[i] = R();
+    const lattice = (L, seed) => { const r = prng(seed), G = new Float32Array(L * L * L * 3); for (let i = 0; i < G.length; i++) G[i] = r() * 2 - 1; return G; };
+    const W1 = lattice(P, 48612), W2 = lattice(2 * P, 48613);
+    const warp = (G, L, x, y, z, a, o) => {      // periodic value noise (L nodes a period), 3 channels, smoothstep
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      let fx = x - xi, fy = y - yi, fz = z - zi;
+      fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+      for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        const w = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy) * (dz ? fz : 1 - fz);
+        const k = 3 * ((((zi + dz) % L + L) % L * L + (((yi + dy) % L + L) % L)) * L + (((xi + dx) % L + L) % L));
+        o[0] += a * w * G[k]; o[1] += a * w * G[k + 1]; o[2] += a * w * G[k + 2];
+      }
+    };
+    const d = new Uint8Array(S * S * S * 4), o = [0, 0, 0];
+    let sumS = 0, sumB = 0;
+    for (let z = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let qx = (x + 0.5) / T, qy = (y + 0.5) / T, qz = (z + 0.5) / T;
+      o[0] = o[1] = o[2] = 0;
+      warp(W1, P, qx, qy, qz, 0.42, o); warp(W2, 2 * P, qx * 2, qy * 2, qz * 2, 0.16, o);
+      qx += o[0]; qy += o[1]; qz += o[2];
+      const ix = Math.floor(qx), iy = Math.floor(qy), iz = Math.floor(qz), fx = qx - ix, fy = qy - iy, fz = qz - iz;
+      let b1 = -9, b2 = -9, id = 0.5, id2 = 0.5;
+      for (let gz = -1; gz <= 1; gz++) for (let gy = -1; gy <= 1; gy++) for (let gx = -1; gx <= 1; gx++) {
+        const c = 5 * ((((iz + gz) % P + P) % P * P + (((iy + gy) % P + P) % P)) * P + (((ix + gx) % P + P) % P));
+        const rx = fx - gx - 0.15 - 0.7 * H[c], ry = fy - gy - 0.15 - 0.7 * H[c + 1], rz = fz - gz - 0.15 - 0.7 * H[c + 2];
+        const rad = 0.5 + 0.3 * H[c + 3], v = 1 - (rx * rx + ry * ry + rz * rz) / (rad * rad);
+        if (v > b1) { b2 = b1; b1 = v; id = H[c + 4]; id2 = H[c + 3]; } else if (v > b2) b2 = v;
+      }
+      const dome = Math.sqrt(Math.max(b1, 0)), seam = b2 > -0.15 ? Math.min(1, Math.max(0, (b1 - b2) / 0.3)) : 1;
+      const i4 = 4 * ((z * S + y) * S + x);
+      d[i4] = Math.round(dome * 255); d[i4 + 1] = Math.round(id * 255); d[i4 + 2] = Math.round(id2 * 255); d[i4 + 3] = Math.round(seam * 255);
+      sumS += dome * (0.7 + 0.3 * seam); sumB += dome * (0.55 + 0.45 * seam);
+    }
+    const t = new THREE.Data3DTexture(d, S, S, S);
+    t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.unpackAlignment = 1;
+    t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    t.colorSpace = THREE.NoColorSpace;
+    t.userData.mean = [sumS / (S * S * S), sumB / (S * S * S)];
+    t.needsUpdate = true;
+    return t;
+  }));
+}
+
 const FOL_VERT_PARS = 'varying vec3 vPlP;\nvarying vec3 vPlN;';
 const FOL_VERT = `
 vPlP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
@@ -581,6 +637,12 @@ vec4 plTri( sampler2D t, vec3 p, vec3 w ) {
 }
 uniform vec2 uPlCl;         // leaf clusters: size (m), bump height (m)
 float plCid = 0.5;          // the leaf cluster's random tone
+#ifdef PL_CL3D
+precision highp sampler3D;
+uniform sampler3D uPlCl3;   // the baked clump volume (clumpVolume)
+uniform vec4 uPlCl3M;       // its means (clusters, big clumps), big clumps' size x the clusters', their share in the form
+float plBig = 0.5, plBigId = 0.5;
+#endif
 vec3 plH3( vec3 p ) {
   p = vec3( dot( p, vec3( 127.1, 311.7, 74.7 ) ), dot( p, vec3( 269.5, 183.3, 246.1 ) ), dot( p, vec3( 113.5, 271.9, 124.6 ) ) );
   return fract( sin( p ) * 43758.5453 );
@@ -629,15 +691,41 @@ const FOL_FRAG = `
   {      // leaf clusters (the photos' crowns at 5-40 m: rounded clusters of leaves, lit on top, dark gaps between them)
     float plSz = uPlCl.x * ( plCR > 0.0 ? clamp( plCR / 3.0, 0.32, 1.25 ) : 1.0 );      // small plants: small sprays
     vec3 plQ = vPlP / plSz;
+    float plId, plDome;
+    #ifdef PL_CL3D
+    // one fetch of the baked volume: drifted by the clump-scale noise already at hand, each crown its own part of the tile
+    vec3 plOfs = plCR > 0.0 ? plCh * 8.0 : vec3( 0.0 );
+    plQ += ( plC.rgb - 0.5 ) * 1.4 + plOfs;
+    vec4 plV3 = texture( uPlCl3, plQ * 0.125 );
+    plDome = plV3.r * ( 0.7 + 0.3 * plV3.a ); plId = plV3.g;
+    float plK = 1.0 - smoothstep( 0.25, 0.5, length( fwidth( plQ ) ) );      // under 2-4 px a clump: its mean, no shimmer
+    plDome = mix( uPlCl3M.x * 1.15, plDome * 1.15, plK );
+    {      // the BIG clumps (the lumps a crown's surface is built of): the same volume, larger, turned -- they replace the
+           // camouflage blotches of the macro noise in the crown's form and tone
+      vec3 plQb = vPlP.zxy / ( plSz * uPlCl3M.z ) + plOfs.yzx + 3.7 + ( plC2.rgb - 0.5 ) * 0.9;
+      vec4 plVb = texture( uPlCl3, plQb * 0.125 );
+      float plKb = 1.0 - smoothstep( 0.25, 0.5, length( fwidth( plQb ) ) );
+      plBig = mix( uPlCl3M.y, plVb.r * ( 0.55 + 0.45 * plVb.a ), plKb );
+      plBigId = mix( 0.5, plVb.g, plKb );
+    }
+    #else
     plQ += ( plTri( uPlNoise, vPlP * ( 0.9 / plSz ), plW ).rgb - 0.5 ) * 1.1;      // warped: irregular clusters, not a lattice of domes
-    float plId, plDome = plClusters( plQ, plId );
+    plDome = plClusters( plQ, plId );
     float plK = 1.0 - smoothstep( 0.2, 0.5, length( fwidth( plQ ) ) );      // under ~3 px a cell: its mean, no shimmer
     plDome = mix( 0.6, plDome, plK );
+    #endif
     plCid = mix( 0.5, plId, plK );
     plL.r = plDome * mix( 1.0, 0.5 + 0.7 * plL.r, 0.6 );
   }
   #endif
+  float plMac = plC.b;      // the macro tone
+  #if defined( PL_CL3D ) && ! defined( PL_FAR )
+  // (r4: the big clumps' domes, a gentle drift of the macro noise besides -- its 2.6 x blotches read as camouflage)
+  plClump = clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25 * uPlCl3M.w + ( plC.r - 0.5 ) * mix( 2.6, 0.6, uPlCl3M.w ) + ( plC2.g - 0.5 ) * mix( 1.5, 0.35, uPlCl3M.w ), 0.0, 1.0 );
+  plMac = mix( plC.b, 0.5 + ( plBigId - 0.5 ) * 0.8 + ( plC.b - 0.5 ) * 0.35, uPlCl3M.w );
+  #else
   plClump = clamp( ( plC.r - 0.5 ) * 2.6 + ( plC2.g - 0.5 ) * 1.5 + 0.5, 0.0, 1.0 );
+  #endif
   plLeafH = plL.r;
   float plNdv = abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
   float plEdge = 1.0 - plNdv;
@@ -656,7 +744,7 @@ const FOL_FRAG = `
   // (low plants -- perennials, lavender, clipped shrubs -- are fine-leaved and even: shallow hollows; r3's deep ones read as mossy rocks)
   float plShade = mix( mix( uPlK.z, 0.62, plLow ), 1.0, smoothstep( 0.05, 0.8, plLeafH ) ) * mix( mix( 0.5, 0.72, plLow ), 1.12, plClump );
   vec3 plHue = mix( vec3( 1.0 + uPlK.w, 1.0, 1.0 - uPlK.w ), vec3( 1.0 - uPlK.w, 1.0, 1.0 + 0.6 * uPlK.w ), plL.b );
-  diffuseColor.rgb *= plShade * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plC.b ) * ( 0.82 + 0.36 * plCid );
+  diffuseColor.rgb *= plShade * ( 0.72 + 0.56 * plL.g ) * plHue * ( 0.8 + 0.4 * plMac ) * ( 0.82 + 0.36 * plCid );
   // (flowering TREES are mostly blossom; the low plants of the same name -- lavender, azalea -- a third of that)
   diffuseColor.rgb = mix( diffuseColor.rgb, uPlBloom.rgb * ( 0.7 + 0.3 * plClump ) * ( 0.85 + 0.3 * plL.g ), step( 1.0 - uPlBloom.a * mix( 1.0, 0.35, plLow ), plL.b ) * smoothstep( 0.3, 0.55, plLeafH ) );
   {      // one crown is not the next: tone and hue per crown (olive / yellow-green / blue-green), a slow drift besides
@@ -873,6 +961,11 @@ function foliage(ctx, spec) {
     uPlAir: { value: new THREE.Vector3(spec.airy ?? 0.5, spec.grey ?? 0.15, spec.gap ?? 0.5) },
     uPlLow: { value: spec.low ?? 1.15 },
   };
+  const vol = spec.far ? null : clumpVolume(ctx);
+  if (vol) {
+    U.uPlCl3 = { value: vol };
+    U.uPlCl3M = { value: new THREE.Vector4(vol.userData.mean[0], vol.userData.mean[1], spec.big ?? 2.8, spec.bigK ?? 1) };
+  }
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -902,6 +995,7 @@ function foliage(ctx, spec) {
       #include <tonemapping_fragment>`);
   };
   if (spec.far) m.defines = { PL_FAR: '' };
+  else if (vol) m.defines = { PL_CL3D: '' };
   // (after the frame: attributes set in the middle of a draw are cached by three's vertex-array state before they are
   // uploaded, and the crowns would draw without normals until the next change)
   m.onBeforeRender = (renderer, scene, camera, geometry) => {
@@ -911,7 +1005,7 @@ function foliage(ctx, spec) {
       try { if (prepFoliage(geometry) && ctx.changed) ctx.changed(); } catch (e) { console.warn('foliage prep', e); }
     });
   };
-  m.customProgramCacheKey = () => 'h2-foliage-13' + (spec.far ? 'f' : '');
+  m.customProgramCacheKey = () => 'h2-foliage-14' + (spec.far ? 'f' : '') + (vol ? '3' : '');
   return m;
 }
 

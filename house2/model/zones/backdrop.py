@@ -62,9 +62,10 @@ TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(135.0, 0.13), flat=(650.0, 1180.0
 # (r10) the rim's skyline over the bay's sector: p28's own skyline (rows 230-290, cols 4-2500 every 12 px) cast through
 # its camera onto the rim cylinder (z at r = rim every 1.5 deg from 186 deg; medians of 3): the sine law's skyline had
 # stepped along the sheet's facets and stood ~26 px low at col 2300.  Blended into the law over 6 deg at both ends.
-PROFILE = (186.0, 1.5, [107.8, 109.3, 103.7, 98.5, 94.7, 85.7, 84.6, 82.8, 81.5, 79.9, 78.0, 79.6, 81.7, 85.2, 91.8,
-                        96.3, 96.8, 95.2, 93.6, 94.0, 94.2, 93.1, 93.6, 91.5, 91.0, 98.2, 99.3, 93.9, 91.7, 89.0, 87.4,
-                        90.2, 92.1, 94.2, 95.9, 91.6, 89.6, 89.2, 89.5, 91.2, 94.0, 94.4, 97.8, 98.5, 98.5, 98.5])
+# Then corrected once by the render's skyline rows against the photo's (r10/prof2.py: median -4.6 m, ~5 px high).
+PROFILE = (186.0, 1.5, [107.8, 101.9, 95.4, 90.7, 88.2, 79.2, 78.1, 76.3, 76.9, 75.3, 72.5, 75.0, 77.1, 80.6, 87.2,
+                         92.6, 94.0, 91.5, 89.9, 91.2, 91.4, 90.3, 90.8, 87.8, 86.4, 95.4, 97.4, 91.1, 88.0, 84.4,
+                         82.8, 86.5, 87.5, 89.6, 90.8, 86.1, 83.1, 82.7, 83.0, 83.8, 85.2, 85.2, 88.6, 89.7, 93.0, 96.0])
 # (r10) the far field starts at 88 m (was 126): the mesh ring could not close the canopy between the lot and 150 m
 # within the zone's 50k triangles (p28 / the orbit show it closed); the shader's crowns take over from RR
 RS, RR, HMAX = 88.0, 104.0, 15.0               # sheet: from RS (on the ground) to full height at RR; crown layer depth
@@ -477,22 +478,22 @@ def near_trees(geo, rs, cs, L):
         lvl = 0 if d < 14 else (1 if d < 40 else 2)
         _ring_crown(geo, q, h, r, rs, mats[rs.randint(len(mats))], zg, lvl)
         n += 1
-    # the four columnar poplars seen S / SE of the lot in the spring photos (frame 133.7 s's rays; r3b).  (r10) airy:
-    # a bare trunk over the lower 40 %, then separate lumps up a thin column (~35 % cover) -- the leafy spindles hid
-    # house A in p28 / the orbit, and p19 / the play view showed them as pickles
+    # the four columnar poplars seen S / SE of the lot in the spring photos (frame 133.7 s's rays; r3b).  (r10d) a
+    # trunk over the lower third, then a narrow RAGGED column: four long lobes overlapping up the axis, each a little
+    # off it and narrowing upward (r10's seven separate balls on a stick read as bead strings in p28, r5's one smooth
+    # spindle as a pickle in p19 / the play view); ~1.6-2.2 m across, so house A shows past them in p28
     for x, top in ((18.8, 19.4), (13.5, 21.3), (10.1, 25.5), (6.3, 25.2)):
         q = (x, Y0 - 0.5)
         zb = _far_z(q[0], q[1]) - 0.1
         h = top - zb
-        tube(geo, 'pl_bark', [(q[0], q[1], zb - 0.2), (q[0], q[1], zb + 0.92 * h)], [0.22, 0.05], n=5)
-        m = 7
-        for i in range(m):
-            zc = zb + h * (0.44 + 0.52 * (i + rs.uniform(0.15, 0.85)) / m)
+        tube(geo, 'pl_bark', [(q[0], q[1], zb - 0.2), (q[0], q[1], zb + 0.90 * h)], [0.22, 0.05], n=5)
+        for i, (f, kr) in enumerate(((0.44, 1.0), (0.60, 0.92), (0.75, 0.76), (0.88, 0.55))):
             a = rs.uniform(0, 6.283)
-            o = rs.uniform(0.3, 0.9)
-            rr = rs.uniform(0.55, 0.95) * (1.0 - 0.45 * (zc - zb) / h + 0.3)
-            blob(geo, 'pl_leaf_light', (q[0] + o * math.cos(a), q[1] + o * math.sin(a), zc), (rr, rr, 1.3 * rr), rs,
-                 level=0, lump=0.25)
+            o = rs.uniform(0.15, 0.35) * kr
+            rr = rs.uniform(0.80, 1.05) * kr
+            zc = zb + h * (f + rs.uniform(-0.02, 0.02))
+            blob(geo, 'pl_leaf', (q[0] + o * math.cos(a), q[1] + o * math.sin(a), zc), (rr, rr * rs.uniform(0.8, 1.0),
+                 0.11 * h), rs, level=0, lump=0.30)
     return n
 
 
@@ -532,10 +533,13 @@ def far_conifers(geo, rs):
         r = h * rs.uniform(0.16, 0.21)
         m = 'pl_far_conifer'
         ox, oy = rs.normal(0, 0.04 * r, 2)
-        for i, (zf0, zf1, kr) in enumerate(((0.16, 0.52, 1.0), (0.40, 0.76, 0.74), (0.64, 0.97, 0.46))):
-            j = rs.uniform(0.85, 1.15)
+        # (r10d) five shorter tiers, radii jittered +-20 %: a ragged pine / redwood outline (three tiers read as
+        # stacked party hats -- Christmas trees -- in the approach frame and over p28's mid canopy)
+        for i, (zf0, zf1, kr) in enumerate(((0.14, 0.42, 1.0), (0.30, 0.56, 0.84), (0.46, 0.70, 0.68), (0.62, 0.84, 0.50),
+                                            (0.76, 0.99, 0.30))):
+            j = rs.uniform(0.80, 1.20)
             cone(geo, m, (x + ox * i, y + oy * i), kr * r * j, z + (zf0 + rs.uniform(-0.04, 0.04)) * h,
-                 z + (zf1 + rs.uniform(-0.03, 0.03)) * h, rs, n=6 if i < 2 else 5)
+                 z + (zf1 + rs.uniform(-0.03, 0.03)) * h, rs, n=6 if i < 2 else (5 if i < 4 else 4))
         n += 1
     return n
 

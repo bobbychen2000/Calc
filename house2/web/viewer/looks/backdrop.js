@@ -204,7 +204,9 @@ vec4 bdLand( vec2 q ) {
   float hills = bdSS( 1350.0, 1500.0, r );
   float dens = mix( 0.95, 0.55, flats ) * mix( 0.78, 1.15, n1 ) * mix( 0.88, 1.1, n2 );
   dens = mix( dens, 0.9 * mix( 0.6, 1.1, n1 ), hills );
-  float house = mix( mix( 0.07, 0.30, wne ), 0.55, flats ) * mix( 0.6, 1.3, n3 );      // (r10: p28 shows few roofs in the canopy)
+  // (r10d) few roofs show through the canopy, on the flats too (p28: dense wood beyond the freeway, the town only along
+  // the bay's shore; the approach frame: a handful of roofs on the wooded ridge)
+  float house = mix( mix( 0.05, 0.14, wne ), 0.16, flats ) * mix( 0.6, 1.3, n3 );
   house = mix( house, 0.10, hills );
   // (r10) none of the far field's own houses within ~150 m: the zone's surveyed neighbours stand there
   house *= bdSS( 140.0, 175.0, r );
@@ -415,9 +417,17 @@ vec3 bdHazeCol = vec3( 0.8 );
   float hS = dens > 0.01 ? bdLattice( qh, 6.5, 0.0, dens * 0.72, grove, capT, vec2( 2.3, 4.2 ), vec2( 1.0, 1.55 ), 1.0, wS, wS2 ) : 0.0;
   float eB = mix( hB, bdMeanB( dens, grove, capT ), lod.x ), eS = mix( hS, bdMeanS( dens, grove, capT ), lod.y );
   bool big = eB >= eS;
-  vec4 w = big ? wB : wS, w2 = big ? wB2 : wS2;
-  float lk = big ? lod.x : lod.y, best = max( eB, eS );
-  if ( ( big ? hB : hS ) < 0.05 ) lk = 1.0;           // only the mean canopy here
+  // (r10d) the SHADING's level of detail follows the pixel's footprint only: where the march's step was coarser than
+  // the crowns (grazing rays over a far forest: steps of 15-55 m) it hit the mean canopy, and r10c shaded that as one
+  // smooth surface -- the approach frame's wooded ridge read as a bare olive plain.  There the crown under the pixel
+  // (the taller of the two lattices' at qh) is drawn on the mean surface as a texture, and the gaps between crowns dark
+  vec2 lodS = bdLod( fpPix * 1.5 );
+  float geo = max( lod.x, lod.y );
+  bool bigS = geo > 0.5 ? hB >= hS : big;
+  vec4 w = bigS ? wB : wS, w2 = bigS ? wB2 : wS2;
+  float lk = bigS ? lodS.x : lodS.y, best = max( eB, eS );
+  float gapK = 0.0;
+  if ( ( bigS ? hB : hS ) < 0.05 ) { gapK = geo * ( 1.0 - min( lodS.x, lodS.y ) ); lk = 1.0; }      // a gap / the mean canopy
   float wne = bdWne( qh );
   float tone = bdVN( qh / 23.0 ) * 0.6 + bdVN( qh / 9.0 + 3.3 ) * 0.4;
   // species by GROVES (a slow field at the crown's centre, so neighbours share their kind), a little per crown
@@ -427,7 +437,7 @@ vec3 bdHazeCol = vec3( 0.8 );
   // (warmer than r5's: the sky's light on the crowns' tops had turned them blue-grey -- p28's mid canopy 107 101 80)
   vec3 olive = vec3( 0.080, 0.085, 0.034 ), dark = vec3( 0.042, 0.055, 0.025 ), blue = vec3( 0.058, 0.068, 0.043 ),
        yell = vec3( 0.112, 0.110, 0.034 );
-  vec3 leafC = sv < 0.34 ? olive : sv < 0.56 ? dark : sv < 0.70 ? blue : sv < 0.80 ? olive * 1.15 : yell;
+  vec3 leafC = sv < 0.34 ? olive : sv < 0.58 ? dark : sv < 0.74 ? blue : sv < 0.88 ? olive * 1.1 : yell;      // (r10d: fewer yellow)
   // bare winter crowns (p28 toward the bay, February): coherent stands, none toward the ridge (the spring approach
   // frame shows every crown in leaf); their twigs let the floor show through -- a fractional cover, as albedo
   float bare = smoothstep( 0.62, 0.78, bdVN( ck / 85.0 + 1.3 ) + ( ( lk < 1.0 ? w2.z : 0.5 ) - 0.5 ) * 0.25 ) * ( 1.0 - wne );
@@ -443,7 +453,7 @@ vec3 bdHazeCol = vec3( 0.8 );
     vec3 nm;
     float ao;
     if ( cone ) { nm = normalize( vec3( u * T / R, length( u ) + 1e-3 ) ); ao = mix( 0.62, 1.0, s ); }
-    else if ( hz < T - Hv - 0.05 ) { nm = normalize( vec3( u, 0.12 ) ); ao = 0.66; }     // the short wall: one tone
+    else if ( geo < 0.5 && hz < T - Hv - 0.05 ) { nm = normalize( vec3( u, 0.12 ) ); ao = 0.66; }     // the short wall
     else { nm = normalize( vec3( u / R, s / Hv ) ); ao = mix( 0.72, 1.0, smoothstep( 0.0, 0.9, s ) ); }      // radial
     // sprays (~1.4 m) and lobes (~3.5 m) on the crown, each octave only where it is bigger than a few pixels
     float k1 = 1.0 - smoothstep( 0.22, 0.6, fpPix ), k2 = 1.0 - smoothstep( 0.7, 1.8, fpPix );
@@ -459,6 +469,9 @@ vec3 bdHazeCol = vec3( 0.8 );
     float clump = smoothstep( 0.2, 0.8, bdVN( qh / 1.8 + 2.9 ) ) * 0.6 + smoothstep( 0.15, 0.85, bdVN( qh / 0.7 + 5.1 ) ) * 0.4 * k1;
     bdAlb = alb * mix( var, 1.0, lk ) * ( 0.88 + 0.24 * tone ) * mix( 1.0, 0.62 + 0.55 * clump, k2 );
     bdAO = mix( mix( ao, 1.0, 0.15 * bare ), 0.80, lk );
+    // a gap between crowns seen on the mean canopy: the shaded floor / lower crowns
+    bdAlb = mix( bdAlb, mix( dark, floorC, 0.4 ) * 0.8, gapK );
+    bdAO = mix( bdAO, 0.5, gapK );
   } else if ( hHouse > 0.05 && hz > 0.08 ) {
     // a house: roof planes (hip) or a wall
     float eave = hh2.z < 0.7 ? 2.9 + 0.6 * hh2.z : 5.6 + 0.6 * hh2.z;
@@ -757,7 +770,7 @@ export function register(lib) {
   lib.add('pl_nb_door', (ctx) => surface(ctx, { color: [0.05, 0.040, 0.032], roughness: 0.6 }));
   lib.add('pl_nb_garage', (ctx) => surface(ctx, { color: [0.55, 0.53, 0.49], roughness: 0.8, ...grooveTex(ctx, 'nbgarage', false, 0.55, 0.02, 0.006) }));
   lib.add('pl_nb_coping', (ctx) => surface(ctx, { color: [0.56, 0.55, 0.52], roughness: 0.9, macro: { s1: 1.3, s2: 5, amount: 0.1 } }));
-  lib.add('pl_far_conifer', (ctx) => hazed(ctx, [0.030, 0.048, 0.034]));
+  lib.add('pl_far_conifer', (ctx) => hazed(ctx, [0.034, 0.055, 0.038]));
   lib.add('pl_far_wall', (ctx) => hazed(ctx, [0.46, 0.43, 0.38]));
   lib.add('pl_far_roof_grey', (ctx) => hazed(ctx, [0.15, 0.15, 0.155], 0.85));
   lib.add('pl_far_roof_tile', (ctx) => hazed(ctx, [0.34, 0.17, 0.10], 0.85));

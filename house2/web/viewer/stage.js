@@ -100,6 +100,9 @@ THREE.ShaderChunk.lights_fragment_end = `#if defined( STANDARD ) && defined( RE_
         #else
         float bnG = uBncK.z + texture2D( uBncMap, bnUv ).a * uBncK.w;
         #endif
+        // the map's surface above the point (the underside of a table, a bench, a beam, a coping lip: what the map shows
+        // there is its own top) -- the image-based light stays
+        bnD *= smoothstep( 0.02, 0.15, bnP.y - bnG );
         float bnH = clamp( bnP.y - bnG, 0.25, 30.0 );
         float bnL = log2( bnH / uBncXf.w );
         vec3 bnS0 = bncAt( bnP.xz, bnL + 0.2 ), bnS1 = vec3( 0.0 ), bnS2 = vec3( 0.0 );
@@ -167,11 +170,13 @@ export const LOOK = {
 };
 
 // The ground's bounce (shader above, Stage.buildBounce): the map's radiance scale (8-bit square roots of L / scale),
-// the gain for the light that goes on bouncing between a porch's floor, walls and ceiling (a white porch is a light
-// box: the one-bounce form factor alone left p23's ceiling at ~0.2 of the open deck, the photographs ~0.4-0.6), the
-// height above which a part's mesh is no ground (roofs, ceilings, soffits: their floors are drawn from above instead),
-// and the ground heights' 8-bit range.
-export const BNC = { scale: 4, gain: 1.0, clip: 2.0, yMin: -5, yRange: 25, size: 320 };
+// the gain for the light that goes on bouncing between a porch's floor, walls and ceiling and for what the one-bounce
+// gather leaves out (the sunlit walls, the columns): at 1.0 the porch ceilings and soffits read 0.17 / 0.18 / 0.22 of
+// the sunlit paving in hero / p01 / p21 against the photographs' 0.29 / 0.38 / 0.28 (through their cameras, the
+// ceilings' pixels); 1.5 -> ~0.26 / 0.27 / 0.32, p23's (overcast) sloped soffit ~0.8 of the open deck (photo 0.82),
+// the height above which a part's mesh is no ground (roofs, ceilings, soffits: their floors are drawn from above
+// instead), and the ground heights' 8-bit range.
+export const BNC = { scale: 4, gain: 1.5, clip: 2.0, yMin: -5, yRange: 25 };
 const BNC_PART = /^(ground_|pool_)/, BNC_SKIP = /^(ground_far|pl_far|pl_nb_)/;
 const BNC_FRAG = /* glsl */`varying float vY;
 void main() { float h = clamp( ( vY - ( ${BNC.yMin.toFixed(1)} ) ) / ${BNC.yRange.toFixed(1)}, 0.0, 1.0 ) * 255.0;
@@ -789,7 +794,9 @@ export class Stage {
       const toward = flat > 1e-6 ? (f.x * sun.x + f.z * sun.z) / flat : 0;
       k = 1 + LOOK.backlit * THREE.MathUtils.smoothstep(toward, -0.15, 0.75) * THREE.MathUtils.smoothstep(flat, 0.35, 0.8);
     }
-    this.renderer.toneMappingExposure = L.exposure * this.levelExp * k * (this.viewExp || 1);
+    // a view's own exposure (an image exposed brighter than the others, build.py SUNS ev) is the daylight image's
+    const ev = this.time === 'day' ? this.viewExp || 1 : 1;
+    this.renderer.toneMappingExposure = L.exposure * this.levelExp * k * ev;
   }
 
   // a sun sweep in progress: move the light and the dome's sun, redraw the shadows; at the end the full light

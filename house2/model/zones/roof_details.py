@@ -15,10 +15,12 @@ the thing above the shingles -- so panels, vents and skylights land where the ae
     ends BELOW the two-storey eave), south ~9.1 m (through the east eave of the south block);
   * the satellite dish on the north porch roof beside the north chimney (p28 only: the chimney's shadow hides it in
     the aerial);
-  * gutters on every eave edge (cream K-style box under the roof edge); downspouts [typical positions, no photograph
-    resolves them] only where a house wall stands under the eave and no lower roof lies under the drop (walls from the
-    house zone's footprints): none at the open porches / patios; shingle caps on ridges and hips (a shade lighter
-    than the field), a pale metal flashing band round the flat deck.
+  * gutters on every eave edge (cream K-style box under the roof edge) -- round 4: hung on the house zone's BUILT
+    fascia (house._planes / swp_pieces / entry_gable: its least-squares planes, the one-storey roofs grown under the
+    upper eaves), clipped where another built roof covers or crosses them or a wall stands, level under the low end of
+    a sloping eave; downspouts [typical positions, no photograph resolves them] only where a house wall stands under
+    the eave and no built roof lies under the drop (walls from the house zone's footprints): none at the open porches /
+    patios; shingle caps on ridges and hips (folded light-grey bands, p28), a pale metal flashing band round the deck.
 """
 import json
 import os
@@ -26,6 +28,7 @@ import os
 import numpy as np
 
 from model import frame, plan, roof_solve
+from shapely import contains_xy
 from shapely.geometry import Point, Polygon
 from shapely.ops import nearest_points
 
@@ -41,7 +44,8 @@ UP = np.array([0.0, 0.0, 1.0])
 MATERIALS = {
     'solar_frame': dict(color=(0.55, 0.56, 0.58), roughness=0.4, metallic=0.8),
     'gutter_cream': dict(color=(0.86, 0.84, 0.78), roughness=0.55),
-    'ridge_cap': dict(color=(0.36, 0.37, 0.39), roughness=0.85),            # shingle caps, a shade lighter than the field
+    # round 4: p28 draws the hip / ridge caps as light-grey bands ~0.2 m wide, well above the field's tone
+    'ridge_cap': dict(color=(0.50, 0.50, 0.51), roughness=0.85),
     'deck_flashing': dict(color=(0.62, 0.63, 0.64), roughness=0.45, metallic=0.5),
     'dish_white': dict(color=(0.80, 0.80, 0.78), roughness=0.5),
     'vent_metal': dict(color=(0.20, 0.20, 0.21), roughness=0.6, metallic=0.4),
@@ -55,8 +59,11 @@ PANEL_T = 0.04
 MODULE = (0.798, 1.559)    # m: the SunPower 225 W module (the surveyed rectangles read ~10 % large: blooming)
 MODULE_JOINT = 0.02        # m between neighbouring modules
 ROW_JOINT = {'a1': 0.09, 'a2': 0.09}   # the two garage-side arrays stand apart on their rails (p29: pale strips)
+FILL_MAX = 1.08            # a block's modules fill its rectangle, each between MODULE and FILL_MAX x MODULE
 # survey rectangles (p29 px: x0, y0, x1, y1) -> (n along image x, n along image y) modules: they give each block's
-# centre, counts and orientation; the modules themselves are MODULE, square to the roof plane
+# centre, extent, counts and orientation (round 4: every block on its own rectangle -- p29 measures a3's columns
+# 642-696 / 696-750 / 752-781 and a4's rows on the arrays exactly as surveyed, while round 3's real-size blocks
+# re-centred as one array put a3's east column 5-7 px west and a4 3-5 px north of them), square to the roof plane
 # a2's east end (2 modules of the north row, 1 of the south row) runs in under the two-storey eave, as p29 / p28 show;
 # the house zone's cw_n mesh stops at the aerial's visible edge there, 0.3-1.3 m short of these modules.
 ARRAYS = {
@@ -92,8 +99,12 @@ CHIMNEYS = {
     'chimney_s': dict(stack=(-8.95, -7.98, -18.89, -18.05), foot=('ep', -0.18), z_stone=8.02,
                       collar=(8.17, 0.025), eave=(0.11, 0.08), top=(8.87, -0.04), flue_r=0.18),
     'chimney_n': dict(rim_px=(714.2, 290.8, 742.5, 320.0), stack_out=0.085, foot=('ground', -0.30), z_stone=5.14,
-                      base=(-18.50, 3.45), collar=(5.25, 0.025), eave=(0.09, 0.06), top=(5.72, -0.085), flue_r=0.22),
+                      base=(-18.50, 3.45), collar=(5.25, 0.025), eave=(0.09, 0.06), top=(5.77, -0.05), flue_r=0.22,
+                      flue=('deck_flashing', 0.13, 0.075)),
 }
+# round 4 (north): the checker's p28 pair reads the top 0.05 m higher and its rim 0.04-0.05 inside the stack (not
+# 0.085), the flue cap grey under the rim (p28: no white puck; p29's white disc is that metal cap in the sun) --
+# flue = (material, its cap's foot / top under the rim); the south chimney keeps round 3's white cap 0.10 / 0.035 down
 CAP_FLARE = 1.5      # the cap's hip profile: out(t) = top + (eave - top) (1 - t)^CAP_FLARE, t 0 at the eave .. 1 at the top
 # large skylight: its four outer corners re-read in p29 (the survey's first edge was 14 deg off the shingle courses)
 SKYLIGHT_BCN = [(898.7, 1102.0), (918.7, 1086.0), (953.3, 1122.0), (934.7, 1140.7)]
@@ -108,10 +119,29 @@ DISH = dict(plane='ncp_n', ctr=(-16.46, 6.15, 4.84), r=0.24, aim=(0.85, 0.15, 0.
 # (1007, 180) / 130000 (516, 139) and p29 (812, 781) at (-14.43, -5.63, 9.02) (2-10 px), 0.76-0.79 m over the roof
 # (round 2's 0.96 m mast read 8-13 px tall in p28 / 130000)
 TALL_FLUE = (0.78,)
+# round 4: two vents placed by their tops, triangulated through the registered cameras (tools/cams.triangulate):
+#   vent_07, the turbine on e: p21 (1517, 638), frames 130000 (824, 193) / 137200 (1077, 98), p28 (1621, 1207) ->
+#     (-11.15, 1.52, 7.42), 1.3-3.7 px: 0.57 m over e (round 3: 0.34, its foot 0.1 m east).  Frame 137200 sees it
+#     against the sky: a light flared base, a short dark neck, a dark ribbed drum ~0.27 m across under a 0.31 m
+#     mid-grey cap (p28 / p29: its top light in the sun)
+#   vent_15, the pipe on bc_e: p18 (778, 622), frame 158300 (760.3, 171.0), p28 (1197.3, 1094.5) -> (-10.12, -17.28,
+#     7.74), 0.7-2.2 px: 0.15 m SOUTH of round 3's (p18 read it 6 px east), 0.27 m over the roof (round 3: 0.36)
+VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -17.280, 7.739)}
 WALL_MIN, WALL_MAX = 0.25, 1.00   # m: a downspout needs a wall this far behind the gutter line
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
 DOWNSPOUT_MIN_RUN = 4.0    # m: a gutter run this long gets a downspout at its lower-X / lower-Y end
+# gutters on the BUILT fascia (round 4)
+GUTTER_TOP = 0.035         # m: the gutter's top under the built roof edge (GUTTER's top row)
+LEVEL_SLOPE, LEVEL_DZ = 3.0, 0.06    # an eave edge steeper than 3 deg rising > 0.06 m: a level gutter at its low end,
+LEVEL_RISE = 0.15          # ... as far as the edge rises 0.15 m over it (the gutter still on the 0.22 m fascia)
+RAKE_SLOPE = 15.0          # deg: a built edge this steep is a rake (the entry gable's foot): no gutter
+COVER_DZ = (-0.13, 0.60)   # another built roof this far over the gutter's top (below it: through its box) covers it
+MIN_RUN = 0.60             # m: a gutter run this short is left out unless it turns a corner with another run
+JOIN = 0.15                # m: run ends this close meet at a corner (both run on 0.07 m to close it)
+# ridge / hip caps (round 4: p28 shows light-grey bands, round 3's 6 cm trapezoid read as a thin dark line): folded
+# cap shingles CAP_W either side of the edge line, CAP_T thick over the two planes, crowned CAP_CROWN more on the line
+CAP_W, CAP_T, CAP_CROWN = 0.11, 0.022, 0.010
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -165,44 +195,38 @@ def _slab(geo, corners, n, t, mat, mat_top=None, inset=0.0):
 
 def _block(pid, O, ex, ey, px, n_img, joint=MODULE_JOINT):
     """A survey rectangle (aerial px corners) as a block of whole modules in the plane frame (s along the eave, t up
-    the slope): its surveyed centre and extent, the module counts along s / t and the size it has with real modules."""
+    the slope): its own corners ray-cast onto the plane (on_plane: with AERIAL_SHIFT on a two-storey plane), its centre
+    their mean, its extent the midlines' (the mean of the two far minus the two near corners per axis), the module
+    counts along s / t, and the modules filling it: each (extent - joints) / count, kept between the real MODULE and
+    FILL_MAX x it."""
     q = on_plane(pid, px, 0.0)
     st = np.c_[(q - O) @ ex, (q - O) @ ey]
-    lo, hi = st.min(0), st.max(0)
+    srt = np.sort(st, 0)
+    ext = srt[2:].mean(0) - srt[:2].mean(0)
     u = q[1] - q[0]
     cnt = np.array(n_img if abs(u @ ex) >= abs(u @ ey) else n_img[::-1])
-    pitch = (hi - lo) / cnt
-    mod = np.array(MODULE if pitch[0] <= pitch[1] else MODULE[::-1])
-    return dict(c=(lo + hi) / 2, ext=hi - lo, cnt=cnt, mod=mod, joint=joint, size=cnt * mod + (cnt - 1) * joint)
+    pitch = ext / cnt
+    mod0 = np.array(MODULE if pitch[0] <= pitch[1] else MODULE[::-1])
+    mod = np.clip((ext - (cnt - 1) * joint) / cnt, mod0, mod0 * FILL_MAX)
+    return dict(c=st.mean(0), ext=ext, cnt=cnt, mod=mod, joint=joint, size=cnt * mod + (cnt - 1) * joint)
 
 
 def _layout(blocks):
-    """New centres of an array's blocks: real module sizes, neighbours that abut in the survey abut again (one joint
-    apart; edges that were flush stay flush), the whole array centred on the surveyed array."""
+    """Centres of an array's blocks: each on its own surveyed rectangle; where the module sizes make two blocks overlap
+    (or stand closer than a joint) they are pushed apart, half each, along the axis they are stacked on."""
     C = [b['c'].copy() for b in blocks]
-    for i, bi in enumerate(blocks[1:], 1):
-        for j in range(i):
-            bj = blocks[j]
-            d = bi['c'] - bj['c']
-            gap = np.abs(d) - (bi['ext'] + bj['ext']) / 2
-            k = int(np.argmax(gap))                              # the axis they are stacked along
-            o = 1 - k
-            if gap[k] > 0.30 or gap[o] > -0.20:
-                continue
-            C[i][k] = C[j][k] + np.sign(d[k]) * ((bi['size'][k] + bj['size'][k]) / 2 + MODULE_JOINT)
-            lo_i, lo_j = bi['c'][o] - bi['ext'][o] / 2, bj['c'][o] - bj['ext'][o] / 2
-            hi_i, hi_j = bi['c'][o] + bi['ext'][o] / 2, bj['c'][o] + bj['ext'][o] / 2
-            if abs(lo_i - lo_j) < 0.15:
-                C[i][o] = C[j][o] - bj['size'][o] / 2 + bi['size'][o] / 2
-            elif abs(hi_i - hi_j) < 0.15:
-                C[i][o] = C[j][o] + bj['size'][o] / 2 - bi['size'][o] / 2
-            else:
-                C[i][o] = C[j][o] + d[o] * (bi['size'][o] + bj['size'][o]) / (bi['ext'][o] + bj['ext'][o])
-            break
-    box = lambda cs, key: (np.min([c - b[key] / 2 for c, b in zip(cs, blocks)], 0) +          # noqa: E731
-                           np.max([c + b[key] / 2 for c, b in zip(cs, blocks)], 0)) / 2
-    shift = box([b['c'] for b in blocks], 'ext') - box(C, 'size')
-    return [c + shift for c in C]
+    for _ in range(4):
+        for i in range(len(blocks)):
+            for j in range(i):
+                bi, bj = blocks[i], blocks[j]
+                d = C[i] - C[j]
+                over = (bi['size'] + bj['size']) / 2 + min(bi['joint'], bj['joint']) - np.abs(d)
+                if (over > 1e-4).all():
+                    k = int(np.argmin(over))
+                    sh = 0.5 * over[k] * (1.0 if d[k] >= 0 else -1.0)
+                    C[i][k] += sh
+                    C[j][k] -= sh
+    return C
 
 
 def solar_modules():
@@ -289,11 +313,17 @@ def vents(geo):
         k = _vent_kind(e['desc'])
         kinds[k] = kinds.get(k, 0) + 1
         n, ex, ey = plane_frame(pid)
-        h = {'box': 0.07, 'dome': 0.08, 'turbine': 0.15, 'tall': TALL_FLUE[0], 'riser': 0.12}.get(k, 0.18)
-        a, b, _ = PLANES[pid]['plane']
-        # the pixel shows the vent h above its foot: the ray's point h above the plane, straight down to the roof
-        # (round 2 stepped back along the roof's normal: the tall flue's top then stood 0.3 m off its pixel's ray)
-        p = on_plane(pid, e['point'], h / np.sqrt(1 + a * a + b * b))[0] - UP * h
+        a, b, c = PLANES[pid]['plane']
+        H = None
+        if eid in VENT_TOP:                                      # its top triangulated: straight down to the roof
+            top = np.asarray(VENT_TOP[eid], float)
+            p = np.array([top[0], top[1], a * top[0] + b * top[1] + c])
+            H = float(top[2] - p[2])
+        else:
+            # the pixel shows the vent's top h above its foot: the ray's point h above the plane, straight down to
+            # the roof (round 2 stepped back along the roof's normal: the tall flue's top then stood 0.3 m off its ray)
+            h = {'box': 0.07, 'dome': 0.08, 'turbine': 0.15, 'tall': TALL_FLUE[0], 'riser': 0.12}.get(k, 0.18)
+            p = on_plane(pid, e['point'], h / np.sqrt(1 + a * a + b * b))[0] - UP * h
         if k == 'box':                                           # low slant-back box vent
             geo.obox('vent_metal', p, ex, ey, n, (-0.15, -0.15, -0.01), (0.15, 0.15, 0.02))       # ~0.30 m square in p29
             geo.obox('vent_metal', p, ex, ey, n, (-0.11, -0.10, 0.02), (0.11, 0.11, 0.12))
@@ -305,7 +335,7 @@ def vents(geo):
             geo.cylinder('vent_metal', p + UP * (H - 0.11), p + UP * (H - 0.03), 0.095, n=10)
             geo.cylinder('vent_metal', p + UP * (H - 0.03), p + UP * H, 0.13, n=10)
         elif k in ('pipe', 'pipe_white'):
-            L = 0.36
+            L = H if H else 0.36
             geo.obox('vent_metal', p, ex, ey, n, (-0.14, -0.14, -0.01), (0.14, 0.14, 0.015))       # flashing
             geo.cylinder('vent_metal', p - UP * 0.03, p + UP * L, 0.04, n=8)
             if k == 'pipe_white':
@@ -313,6 +343,16 @@ def vents(geo):
         elif k == 'dome':
             geo.cylinder('vent_metal', p - UP * 0.05, p + UP * 0.13, 0.09, n=10)
             geo.cylinder('vent_metal', p + UP * 0.13, p + UP * 0.17, 0.17, n=12)
+        elif k == 'turbine' and H:                               # the measured turbine (frame 137200 against the sky)
+            f = H / 0.57
+            geo.cylinder('deck_flashing', p - UP * 0.05, p + UP * 0.05 * f, 0.15, n=12)             # flared light base
+            geo.cylinder('deck_flashing', p + UP * 0.05 * f, p + UP * 0.10 * f, 0.115, n=12)
+            geo.cylinder('vent_metal', p + UP * 0.10 * f, p + UP * 0.16 * f, 0.09, n=10)            # dark neck
+            ang = np.linspace(0.0, 2 * np.pi, 24, endpoint=False)                                  # ribbed drum
+            rib = [(r * np.cos(t), r * np.sin(t)) for t, r in zip(ang, [0.135, 0.122] * 12)]
+            geo.prism('vent_metal', rib, p + UP * 0.16 * f, p + UP * 0.40 * f, up=np.array([1.0, 0.0, 0.0]))
+            geo.cylinder('chimney_shroud', p + UP * 0.40 * f, p + UP * 0.53 * f, 0.155, n=16)       # mid-grey cap
+            geo.cylinder('chimney_shroud', p + UP * 0.53 * f, p + UP * H, 0.10, n=12)
         elif k == 'turbine':
             geo.cylinder('vent_white', p - UP * 0.05, p + UP * 0.12, 0.11, n=10)
             geo.cylinder('vent_white', p + UP * 0.12, p + UP * 0.30, 0.17, n=12)
@@ -441,8 +481,9 @@ def chimneys(geo):
         _band(geo, 'chimney_shroud', inn[::-1], _rect(st, ro - t, zd)[::-1])        # inner wall, facing in
         geo.poly('chimney_cap', _rect(st, ro - t, zd))
         r = c['flue_r']
-        geo.cylinder('vent_metal', (cx, cy, zd), (cx, cy, zr - 0.10), r * 0.55, n=12)
-        geo.cylinder('vent_white', (cx, cy, zr - 0.10), (cx, cy, zr - 0.035), r, n=16)
+        fm, f0, f1 = c.get('flue', ('vent_white', 0.10, 0.035))
+        geo.cylinder('vent_metal', (cx, cy, zd), (cx, cy, zr - f0), r * 0.55, n=12)
+        geo.cylinder(fm, (cx, cy, zr - f0), (cx, cy, zr - f1), r, n=16)
         info[name] = dict(xy=(round(float(cx), 2), round(float(cy), 2)),
                           stack=(round(float(x1 - x0), 2), round(float(y1 - y0), 2)), foot=round(float(zf), 2),
                           z_stone=zs, z_top=zr)
@@ -468,8 +509,8 @@ def dish(geo):
     return tuple(float(v) for v in np.round(foot, 2))
 
 
-def _edges(kinds):
-    """All plane edges of the given kinds: (plane, a, b) with the plane's interior on the LEFT of a -> b."""
+def _edges(kinds, with_kind=False):
+    """All plane edges of the given kinds: (plane, a, b[, kind]) with the plane's interior on the LEFT of a -> b."""
     out = []
     for p in ROOF['planes']:
         P = np.asarray(p['poly'], float)
@@ -479,56 +520,207 @@ def _edges(kinds):
         for i, k in enumerate(p['edges']):
             if k in kinds:
                 a, b = P[i], P[(i + 1) % n]
-                out.append((p, a, b) if ccw else (p, b, a))
+                e = (p, a, b) if ccw else (p, b, a)
+                out.append(e + (k,) if with_kind else e)
     return out
 
 
-def gutters(geo):
-    """A cream box gutter under every eave edge; downspouts at the ends of the longer runs that reach the ground."""
-    runs, spouts = 0, 0
-    foot = _entry_foot()
-    for p, a, b in _edges(GUTTER_KINDS):
-        ext_a = ext_b = 0.07                                       # close the corners
-        if p['id'] == 'swp':
-            # the house builds the entry gable over this leg: its front (the gable foot) has rakes, no gutter; the
-            # leg's two short side eaves stay (hero: the gutter runs on round the corner to the gable's eave corner),
-            # the gable's own side eaves lie under SWP (valleys: no gutter there)
-            if foot is None or min(np.linalg.norm(a[:2] - q) for q in foot) < 0.2 and \
-                    min(np.linalg.norm(b[:2] - q) for q in foot) < 0.2:
+_BUILT = None
+
+
+def _built():
+    """The roof planes as the house zone BUILDS them (massing_kit.RoofPlane, counter-clockwise, top surface at the
+    polygon, fascia 0.22 m down): least-squares planes through the solved corners, the one-storey roofs grown on under
+    the upper eaves into the walls (house._planes), SWP cut round the entry gable (house.swp_pieces) and the entry
+    gable's two planes (house.entry_gable) -- the fascia the gutters hang on and the roofs that may cover them.
+    Without the house zone: roof_3d's polygons."""
+    global _BUILT
+    if _BUILT is None:
+        try:
+            from model.zones import house
+            planes = house._planes()
+            house.entry_gable(Geo(), planes)
+            _BUILT = [p['rp'] for p in planes if p['src']['id'] != 'swp'] + list(house.swp_pieces(planes))
+        except Exception as e:                                     # noqa: BLE001
+            print('roof_details: built roof planes unavailable (%s): roof_3d polygons instead' % e)
+            from model.massing_kit import RoofPlane
+            _BUILT = [RoofPlane(p['id'], p['poly'], storey=p['storey']) for p in ROOF['planes']]
+    return _BUILT
+
+
+def _built_for(pid):
+    """The built planes that carry roof_3d plane pid's edges (SWP: its pieces and the entry gable over its leg)."""
+    if pid == 'swp':
+        return [rp for rp in _built() if rp.name.startswith('swp_') or rp.name.startswith('entry_gable')]
+    return [rp for rp in _built() if rp.name == pid]
+
+
+def _match(pid, a, b):
+    """The built fascia along roof_3d edge a -> b of plane pid: the built edges running with it (<= 8 deg, both ends
+    <= 0.12 m off its line, not a rake), clipped to the surveyed edge's extent: [(rp, A, B)], interior left."""
+    if pid == 'g_s':                                              # built without its notch: one straight eave
+        P = np.asarray(PLANES['g_s']['poly'], float)
+        e = (P[0] - P[2]) / np.linalg.norm(P[0] - P[2])
+        a, b = P[2] + e * ((a - P[2]) @ e), P[2] + e * ((b - P[2]) @ e)
+    d = (b - a)[:2]
+    L = float(np.linalg.norm(d))
+    d = d / L
+    nrm = np.array([-d[1], d[0]])
+    out = []
+    for rp in _built_for(pid):
+        P = rp.pts
+        for i in range(len(P)):
+            A, B = P[i], P[(i + 1) % len(P)]
+            e = (B - A)[:2]
+            Le = float(np.linalg.norm(e))
+            if Le < 0.05 or (e / Le) @ d < np.cos(np.radians(8.0)):
                 continue
-            if foot is not None:
-                ext_a = 0.0 if min(np.linalg.norm(a[:2] - q) for q in foot) < 0.2 else ext_a
-                ext_b = 0.0 if min(np.linalg.norm(b[:2] - q) for q in foot) < 0.2 else ext_b
-        if p['id'] == 'g_s':                                       # built without its notch: one straight eave
-            P = np.asarray(p['poly'], float)
-            e = (P[0] - P[2]) / np.linalg.norm(P[0] - P[2])
-            a, b = P[2] + e * ((a - P[2]) @ e), P[2] + e * ((b - P[2]) @ e)
-        L = np.linalg.norm((b - a)[:2])
-        if L < 0.35:
-            continue
+            if max(abs((A[:2] - a[:2]) @ nrm), abs((B[:2] - a[:2]) @ nrm)) > 0.12:
+                continue
+            if abs(B[2] - A[2]) / Le > np.tan(np.radians(RAKE_SLOPE)):
+                continue
+            sA, sB = float((A[:2] - a[:2]) @ d), float((B[:2] - a[:2]) @ d)
+            # the surveyed extent; a built corner up to 0.3 m beyond it (a plane run on into a wall) is followed
+            lo = sA if -0.3 <= sA else 0.0
+            hi = sB if sB <= L + 0.3 else L
+            if hi - lo < 0.15:
+                continue
+            out.append((rp, A + (B - A) * (lo - sA) / (sB - sA), A + (B - A) * (hi - sA) / (sB - sA)))
+    return out
+
+
+def gutter_runs():
+    """Every gutter run on the built fascia: dicts (rp, a, b, za, zb = the gutter's top at a / b, kind, L), a -> b with
+    the roof on the left.  Each surveyed eave edge (GUTTER_KINDS) takes the built edge(s) along it; a sloping one
+    (> 3 deg, rising > 0.06 m) a LEVEL gutter under its low end, as far as the edge rises LEVEL_RISE.  Sampled every
+    5 cm: a sample is dropped where another built roof lies over the gutter box (0.02-0.11 m out) from COVER_DZ[0] to
+    [1] over its top, where it stands in a wall (one storey: ground or upper walls; two storeys: upper walls) or along
+    a lower run already kept (one gutter per eave line: the gable's level side eave and SWP's rising one).  Runs
+    shorter than MIN_RUN are left out unless they turn a corner with another run (then >= 0.2 m)."""
+    built = _built()
+    shp = [(rp, Polygon(rp.xy).buffer(0)) for rp in built]
+    walls = _walls()
+    W = None
+    if walls is not None:
+        from shapely.ops import unary_union
+        W = {1: unary_union([walls[1], walls[2]]).buffer(-0.03), 2: walls[2].buffer(-0.03)}
+    foot = _entry_foot()
+    cand = []
+    for p, a, b, kind in _edges(GUTTER_KINDS, with_kind=True):
+        if p['id'] == 'swp' and foot is not None and \
+                all(min(np.linalg.norm(q[:2] - f) for f in foot) < 0.2 for q in (a, b)):
+            continue                                              # the entry gable's foot: rakes, no gutter
+        for rp, A, B in _match(p['id'], a, b):
+            L = float(np.linalg.norm((B - A)[:2]))
+            rise = float(B[2] - A[2])
+            if abs(rise) > LEVEL_DZ and abs(rise) / L > np.tan(np.radians(LEVEL_SLOPE)):
+                f = min(1.0, LEVEL_RISE / abs(rise))
+                zl = min(A[2], B[2]) - GUTTER_TOP
+                A, B = (A, A + (B - A) * f) if rise > 0 else (B + (A - B) * f, B)
+                cand.append((rp, A, B, zl, zl, kind))
+            else:
+                cand.append((rp, A, B, A[2] - GUTTER_TOP, B[2] - GUTTER_TOP, kind))
+    cand.sort(key=lambda c: min(c[3], c[4]))                      # the lower of two runs on one eave line wins
+    pieces = []
+    for rp, A, B, za, zb, kind in cand:
+        L = float(np.linalg.norm((B - A)[:2]))
+        n = max(2, int(np.ceil(L / 0.05)) + 1)
+        t = np.linspace(0.0, 1.0, n)
+        Q = A[None, :2] + (B - A)[None, :2] * t[:, None]
+        zt = za + (zb - za) * t
+        d = (B - A)[:2] / L
+        out = np.array([d[1], -d[0]])                              # right of a -> b: away from the roof
+        free = np.ones(n, bool)
+        for s in (0.02, 0.065, 0.11):
+            X = Q + out * s
+            for rp2, poly in shp:
+                if rp2 is rp:
+                    continue
+                inside = contains_xy(poly, X[:, 0], X[:, 1])
+                if inside.any():
+                    dz = rp2.z(X[:, 0], X[:, 1]) - zt
+                    free &= ~(inside & (dz > COVER_DZ[0]) & (dz < COVER_DZ[1]))
+        if W is not None:
+            X = Q + out * 0.065
+            free &= ~contains_xy(W[2 if rp.storey == 2 else 1], X[:, 0], X[:, 1])
+        for P in pieces:                                          # a lower run already hangs on this line
+            e = P['b'][:2] - P['a'][:2]
+            le = float(np.linalg.norm(e))
+            if le < 1e-6 or abs((e / le) @ d) < np.cos(np.radians(10.0)):
+                continue
+            u = np.clip(((Q - P['a'][:2]) @ e) / le ** 2, 0.0, 1.0)
+            lat = np.linalg.norm(Q - (P['a'][:2] + u[:, None] * e), axis=1)
+            zp = P['za'] + (P['zb'] - P['za']) * u
+            free &= ~((lat < 0.10) & (np.abs(zp - zt) < 0.25))
+        i = 0
+        while i < n:
+            if not free[i]:
+                i += 1
+                continue
+            j = i
+            while j + 1 < n and free[j + 1]:
+                j += 1
+            if (t[j] - t[i]) * L >= 0.10:
+                pa, pb = A + (B - A) * t[i], A + (B - A) * t[j]
+                pieces.append(dict(rp=rp, a=pa, b=pb, za=float(zt[i]), zb=float(zt[j]), kind=kind,
+                                   L=float((t[j] - t[i]) * L)))
+            i = j + 1
+    # short runs only where they turn a corner with another run
+    keep = pieces
+    for _ in range(3):
+        ends = [(k, q) for k, P in enumerate(keep) for q in (P['a'], P['b'])]
+        joined = lambda k, q: any(m != k and np.linalg.norm(q[:2] - r[:2]) < JOIN for m, r in ends)   # noqa: E731
+        keep = [P for k, P in enumerate(keep)
+                if P['L'] >= MIN_RUN or (P['L'] >= 0.2 and (joined(k, P['a']) or joined(k, P['b'])))]
+    return keep
+
+
+def gutters(geo):
+    """A cream box gutter along every built eave run (gutter_runs); downspouts at the ends of the longer runs that
+    reach the ground."""
+    runs = gutter_runs()
+    for k, P in enumerate(runs):
+        a, b = np.r_[P['a'][:2], P['za']], np.r_[P['b'][:2], P['zb']]
         d = (b - a) / np.linalg.norm(b - a)
-        a2, b2 = a - d * ext_a, b + d * ext_b
-        geo.prism('gutter_cream', GUTTER, a2, b2)
-        runs += 1
-    # downspouts: at the ends of ground-reaching eave runs, but only where a house wall stands under the eave and no
-    # other roof lies under the drop
+        ext = []
+        for q, sgn in ((P['a'], -1), (P['b'], 1)):               # close a corner with the run it meets
+            e = 0.0
+            for m, R in enumerate(runs):
+                if m == k:
+                    continue
+                dr = (R['b'] - R['a'])[:2]
+                dr = dr / np.linalg.norm(dr)
+                if min(np.linalg.norm(q[:2] - R['a'][:2]), np.linalg.norm(q[:2] - R['b'][:2])) < JOIN and \
+                        abs(dr @ d[:2]) < np.cos(np.radians(20.0)):
+                    e = 0.07
+            ext.append(e)
+        # the profile hangs from its top row: lift the sweep line by the section's top offset
+        geo.prism('gutter_cream', GUTTER, a - d * ext[0] + UP * GUTTER_TOP, b + d * ext[1] + UP * GUTTER_TOP)
+    spouts = downspouts(geo, runs)
+    return len(runs), spouts
+
+
+def downspouts(geo, runs):
+    """Downspouts at the ends of the long eave runs (>= DOWNSPOUT_MIN_RUN), only where a house wall stands behind the
+    gutter and no built roof (the one-storey roofs grown under the upper eaves included) lies under the drop."""
     walls = _walls()
     if walls is None:
-        return runs, 0
-    lower = [(Polygon(np.asarray(p['poly'])[:, :2]).buffer(0.9, join_style=2), p) for p in ROOF['planes']]
+        return 0
+    shp = [(rp, Polygon(rp.xy).buffer(0.15, join_style=2)) for rp in _built()]
     corners = []
-    for p, a, b in _edges(('eave',)):
-        if np.linalg.norm((b - a)[:2]) < DOWNSPOUT_MIN_RUN:
+    for P in runs:
+        if P['kind'] != 'eave' or P['L'] < DOWNSPOUT_MIN_RUN:
             continue
-        for q, other in ((a, b), (b, a)):
-            if all(np.linalg.norm(q - c[0]) > 0.6 for c in corners):
-                corners.append((q, other, p))
+        for q, other in ((P['a'], P['b']), (P['b'], P['a'])):
+            if all(np.linalg.norm(q[:2] - c[0][:2]) > 0.6 for c in corners):
+                corners.append((q, other, P))
     sec = [(-0.04, -0.03), (0.04, -0.03), (0.04, 0.03), (-0.04, 0.03)]
     placed = []
-    for q, other, p in corners:
+    for q, other, P in corners:
         d = (other - q)[:2]
-        d /= np.linalg.norm(d)
-        W = walls[p['storey']]
+        Lr = float(np.linalg.norm(d))
+        d /= Lr
+        W = walls[P['rp'].storey]
         for s_along in (0.90, 1.5, 2.2, 3.0):                        # step along the run until a wall lies behind it
             g = q[:2] + d * s_along
             w = np.array(nearest_points(W.boundary, Point(g))[0].coords[0])
@@ -546,23 +738,23 @@ def gutters(geo):
         pipe = w + out * 0.05
         if any(np.linalg.norm(pipe - o) < 2.5 for o in placed):   # one per corner
             continue
-        # the ground-floor wall must run on under an upper one, and no other roof may lie under the drop
-        if p['storey'] == 2 and walls[1].boundary.distance(Point(w)) > 0.15:
-            continue
-        ztop = q[2] - 0.15 - dist * 0.8
-        if any(pp is not p and poly.contains(Point(pipe))
-               and pp['plane'][0] * pipe[0] + pp['plane'][1] * pipe[1] + pp['plane'][2] < ztop - 0.2 for poly, pp in lower):
-            continue
+        if P['rp'].storey == 2 and walls[1].boundary.distance(Point(w)) > 0.15:
+            continue                                               # the ground wall must run on under the upper one
+        u = float(np.clip((g - P['a'][:2]) @ (P['b'] - P['a'])[:2] / np.linalg.norm((P['b'] - P['a'])[:2]) ** 2, 0, 1))
+        zbot = P['za'] + (P['zb'] - P['za']) * u - 0.11            # the gutter's bottom over the outlet
+        ztop = zbot - dist * 0.8
         zg = float(plan.ground_z(pipe[0], pipe[1]))
+        if any(rp2 is not P['rp'] and poly.contains(Point(pipe)) and zg + 0.3 < rp2.z(pipe[0], pipe[1]) < ztop + 0.3
+               for rp2, poly in shp):
+            continue                                               # a roof under the drop (or the pipe through it)
         if ztop - zg < 1.0:
             continue
-        top = np.array([g[0], g[1], q[2] - 0.15])
+        top = np.array([g[0], g[1], zbot])
         geo.prism('gutter_cream', sec, top, np.array([pipe[0], pipe[1], ztop]), up=np.array([out[0], out[1], 0.0]) + UP * 0.01)
         geo.box('gutter_cream', (pipe[0] - 0.04, pipe[1] - 0.04, zg + 0.05), (pipe[0] + 0.04, pipe[1] + 0.04, ztop + 0.03))
         placed.append(pipe)
-        spouts += 1
     gutters.spouts = placed
-    return runs, spouts
+    return len(placed)
 
 
 def _entry_foot():
@@ -576,9 +768,18 @@ def _entry_foot():
     return [M - t * half, M + t * half]
 
 
+_WALLS = []
+
+
 def _walls():
     """Closed wall outlines per storey (plan polygons) from the house zone's footprints: {1: ground, 2: upper},
     and its openings (a pipe never crosses a window or door)."""
+    if not _WALLS:
+        _WALLS.append(_walls_())
+    return _WALLS[0]
+
+
+def _walls_():
     try:
         from model.zones import house
         fp = house.footprints(house._planes())
@@ -626,14 +827,33 @@ def _uncovered(a, b, pid, step=0.05, above=(0.03, 0.6), min_len=0.25, hw=0.10):
     return out
 
 
+def _cap_section(p, a, b, partner):
+    """The cap's cross-section in geo.prism's frame (s to the right of a -> b, t up): folded over the plane p on the
+    left (s < 0) and its partner on the right, CAP_T thick over them at the edges and crowned CAP_CROWN more on the
+    line, its underside 6 mm into the roofs."""
+    d = (b - a) / np.linalg.norm(b - a)
+    side = np.cross(d, UP)
+    side /= np.linalg.norm(side)
+    upv = np.cross(side, d)
+
+    def k(pl):                                                     # t per s of a plane through the edge line
+        gs = pl[0] * side[0] + pl[1] * side[1]
+        gu = pl[0] * upv[0] + pl[1] * upv[1]
+        return gs / max(upv[2] - gu, 1e-3)
+    kl = max(k(p['plane']), 0.0)
+    kr = min(k(partner['plane']), 0.0) if partner is not None else -kl
+    roof = lambda s: s * (kl if s < 0 else kr)                     # noqa: E731
+    ss = np.linspace(-CAP_W, CAP_W, 9)
+    top = [(s, roof(s) + CAP_T + CAP_CROWN * (1 - (s / CAP_W) ** 2)) for s in ss]
+    return top + [(CAP_W, roof(CAP_W) - 0.006), (0.0, -0.006), (-CAP_W, roof(-CAP_W) - 0.006)]
+
+
 def caps(geo):
-    """Ridge and hip caps (one per shared edge) and the flashing band round the flat deck."""
+    """Ridge and hip caps (one per shared edge: folded light-grey bands, p28) and the flashing band round the deck."""
+    edges = [e for e in _edges(('ridge', 'hip')) if np.linalg.norm(e[2] - e[1]) >= 0.3]
     seen = []
     n = 0
-    sec = [(-0.10, -0.03), (0.10, -0.03), (0.04, 0.03), (-0.04, 0.03)]
-    for p, a, b in _edges(('ridge', 'hip')):
-        if np.linalg.norm(b - a) < 0.3:
-            continue
+    for p, a, b in edges:
         dup = False
         for s, t in seen:
             if (np.linalg.norm(a - s) < 0.2 and np.linalg.norm(b - t) < 0.2) or \
@@ -643,7 +863,11 @@ def caps(geo):
         if dup:
             continue
         seen.append((a, b))
-        for a2, b2 in _uncovered(a, b, p['id']):                 # not where the edge runs on under another roof
+        partner = next((q for q, s, t in edges if q is not p and
+                        ((np.linalg.norm(a - s) < 0.2 and np.linalg.norm(b - t) < 0.2) or
+                         (np.linalg.norm(a - t) < 0.2 and np.linalg.norm(b - s) < 0.2))), None)
+        sec = _cap_section(p, a, b, partner)
+        for a2, b2 in _uncovered(a, b, p['id'], hw=CAP_W):     # not where the edge runs on under another roof
             geo.prism('ridge_cap', sec, a2, b2)
             n += 1
     deck = PLANES['deck']
