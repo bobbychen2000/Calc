@@ -1214,6 +1214,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
 
 
 LIMB_N4 = 0.02              # r4b: a card tree's limb thinner than this (m, its root radius) is a four-sided tube
+LIMB_SHORT = 0.9            # r4b: ... and one shorter than this (m) bends in three pieces instead of six
 
 
 def _limb_card(geo, bark, att, c, tr, rs2):
@@ -1240,7 +1241,7 @@ def _limb_card(geo, bark, att, c, tr, rs2):
     w[2] *= 0.3
     m1 = a + (c - a) * (0.3, 0.3, 0.45) + (0, 0, 0.06 * L) + w * 0.5
     m2 = a + (c - a) * (0.65, 0.65, 0.8) + (0, 0, 0.05 * L) + w
-    P = _catmull(np.array([a, m1, m2, c]), 2)
+    P = _catmull(np.array([a, m1, m2, c]), 2 if L > LIMB_SHORT else 1)   # r4b: a short limb's bend in 3 pieces (budget)
     if house_bad(P[1:], 0.15).any():
         return False
     rad = np.interp(np.linspace(0, 1, len(P)), (0, 0.5, 1), (r0, r0 * 0.6, max(0.004, r0 * 0.3)))

@@ -721,6 +721,11 @@ def garage_wainscot(geo, fp):
 # the twin window's frame top 6.13 and head cap top 6.33 (model 6.12 / 6.25 before the head trim), one shingle course,
 # the beam 6.455-6.545 between the tall corbels, the louvres from its top to the inner rake boards (their faces
 # ~0.11-0.12 m deep: 6.89-7.01 / 7.02-7.13 at u -+0.7, the photo's apex ~0.1 m SE of the model's), blades ~5 cm apart)
+# OPEN (round 5b, not changed): on the same wall plane both photos put the king post's centre at u +0.15 and the twin
+# window's mullion at u +0.14 / +0.15 (the model: 0 / +0.05), the left tall corbel at -1.34 (as built); the BA apex is
+# 0.12 m lower, 0.11 m SE and 0.17 m further out than roof_3d's, and the aerial's white rake trim lies 0.10-0.13 m
+# outside the FG polygon: the FG block wants a re-solve (apex ~7.61, centre line ~0.13 m SE, rake overhang ~0.75)
+# together with its valleys / junction into swf_a, swf_b and bc_n -- then this infill and the twin window follow it.
 FG_BEAM = (6.455, 6.545)
 FG_BEAM_OUT = 0.05
 FG_BOARD = 0.12              # inner rake board's face, down from the rake soffit

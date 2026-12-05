@@ -42,7 +42,10 @@ FLOOR = 0.45            # main floor
 REAR_PATIO_FLOOR = 0.15  # covered rear patios (BG / PB), a step above the deck
 NCP_FLOOR = 0.36        # north porch: 2 risers above the deck
 FRONT_PORCH_FLOOR = 0.28
-FRONT_WALK = -0.20      # the entry steps' foot: porch floor 0.28 - 4 risers of 0.12 (hero; house.ENTRY_WALK)
+FRONT_WALK = -0.24      # the entry steps' foot: porch floor 0.28 - 4 risers of 0.13 (hero, round 5 second pass:
+                        # the arrises at rows 1448 / 1478.5 / 1509 / 1541, 30.5-32 px apart, fit 0.13 m risers with
+                        # one constant offset of 8 px, 0.12 m ones drift 0 -> 4 px; the camera lane's BA puts the left
+                        # newel's base-band joint at z 0.0 = walk -0.24 + 0.24; house.ENTRY_WALK should follow)
 EAVE_1, EAVE_2 = 3.40, 6.40
 
 # area levels: site element id -> level (m).  SfM medians / low percentiles inside each polygon (n points), the front

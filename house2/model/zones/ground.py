@@ -158,31 +158,36 @@ WALLS = {
 }
 # (wall material, cap material) per wall; the rest fieldstone / wall_cap
 BLOCK = ('wall_block', 'block_cap')
-WALL_MATS = {'site.wall_north': BLOCK, 'site.wall_terrace_upper': BLOCK, 'site.wall_planter_mid': BLOCK,
+WALL_MATS = {'site.wall_north': BLOCK, 'site.wall_terrace_upper': BLOCK, 'terrace_upper_se': BLOCK,
+             'site.wall_planter_mid': BLOCK,
              'site.wall_lawn_north': BLOCK, 'site.wall_lawn_east': BLOCK, 'hedge_path_sw': BLOCK,
              'planter_lawn_s_lo': BLOCK, 'planter_lawn_s_hi': BLOCK, 'planter_lawn_e_lo': BLOCK,
              'planter_lawn_e_hi': BLOCK, 'planter_lawn_w': BLOCK, 'planter_lawn_n': BLOCK,
              'lawn_steps_return_hi': BLOCK, 'lawn_steps_return_lo': BLOCK}
 # walls that are not survey elements (aerial pixels; a 5th item 'inset' = the pixel line is the wall's OUTER face, the
 # wall stands w / 2 inside it).  The raised planter west of the lawn steps, its outline = the aerial's cap outline
-# (west cap u 1655, south 1215, the steps at 1803).  p18 (round 3): its south wall is STEPPED -- a low west part, top
-# ~0.20 (rays at u 1133 / 1200: 0.12 / 0.20) with a light end block at the SW corner, the higher part 0.50 only from
-# x ~11.95 (u 1773) to the steps --, and its east wall (the steps' west cheek) climbs with the flight: 0.50, then 0.80
-# from y ~-17.55 (v 1192; p18 rays 0.78-0.82).  The return wall along the steps' east side holds the orchard bank:
-# cap 1.10 (p18 rows 862-868), its south end a block 0.77 high (rows 893, from v ~1177) over the lawn wall's cap.
+# (west cap u 1655, south 1215, the steps at 1803).  p18 (round 3): its south wall is STEPPED -- a low west part with
+# a light end block at the SW corner, the higher part only from x ~11.95 (u 1773) to the steps --, and its east wall
+# (the steps' west cheek) climbs with the flight, from y ~-17.55 (v 1192).  The return wall along the steps' east side
+# holds the orchard bank, its south end a lower block over the lawn wall's cap.  Tops round 5 (checker r5: p18 through
+# the roof / play-edge camera, ray heights on the walls' faces): the low south part 0.35-0.39, the high part 0.68-0.72,
+# the cheek 0.96, the return 1.24 / its end block 0.98 (round 3 read 0.20 / 0.50 / 0.80 / 1.10 / 0.77 through a camera
+# fitted on the lawn at -0.45: all 0.15-0.2 low, with the turf).
 EXTRA_WALLS = [
-    ('planter_lawn_s_lo', [(1655, 1215), (1773, 1215)], 0.36, 0.20, 'inset'),
-    ('planter_lawn_s_hi', [(1773, 1215), (1803, 1215)], 0.36, 0.50, 'inset'),
-    ('planter_lawn_e_lo', [(1803, 1215), (1803, 1192)], 0.36, 0.50, 'inset'),
-    ('planter_lawn_e_hi', [(1803, 1192), (1803, 1150)], 0.36, 0.80, 'inset'),
-    ('planter_lawn_w', [(1655, 1142), (1655, 1215)], 0.36, 0.20, 'inset'),
+    ('planter_lawn_s_lo', [(1655, 1215), (1773, 1215)], 0.36, 0.37, 'inset'),
+    ('planter_lawn_s_hi', [(1773, 1215), (1803, 1215)], 0.36, 0.70, 'inset'),
+    ('planter_lawn_e_lo', [(1803, 1215), (1803, 1192)], 0.36, 0.70, 'inset'),
+    ('planter_lawn_e_hi', [(1803, 1192), (1803, 1150)], 0.36, 0.96, 'inset'),
+    ('planter_lawn_w', [(1655, 1142), (1655, 1215)], 0.36, 0.37, 'inset'),
     ('planter_lawn_n', [(1655, 1142), (1803, 1142)], 0.36, ('above', 0.08), 'inset'),
-    ('lawn_steps_return_hi', [(1873, 1105), (1873, 1177)], 0.36, 1.10),
-    ('lawn_steps_return_lo', [(1873, 1177), (1873, 1208)], 0.36, 0.77),
+    ('lawn_steps_return_hi', [(1873, 1105), (1873, 1177)], 0.36, 1.24),
+    ('lawn_steps_return_lo', [(1873, 1177), (1873, 1208)], 0.36, 0.98),
     # the hedge strip's SW corner: below the end of wall_planter_mid the aerial shows light cap blocks stepping down
     # to the SW (u 1711-1720 / v 1058-1073, then 1698-1716 / 1081-1099 and 1684-1697 / 1097-1112): the wall turns and
     # steps down, holding the corner (line and tops: WALL_LINES)
     ('hedge_path_sw', [(1716, 1062), (1690, 1110)], 0.36, 0.60),
+    # the upper block wall's run SE of the fireplace (line and tops: WALL_LINES)
+    ('terrace_upper_se', [(1652, 402), (1705, 456)], 0.40, 1.50),
 ]
 # wall lines that are not the survey's pixel polyline at the cap's height:
 #  'world': a plan polyline (metres);  'foot': the pixel line of the wall's FACE where it meets the ground (at z), the
@@ -212,14 +217,20 @@ WALL_LINES = {
     'site.wall_north': dict(foot=[(347, 156), (600, 156), (950, 155.5), (1180, 155), (1300, 153.5), (1366, 152)],
                             z=0.0, away=(-10.0, 0.0), batter=0.05,
                             xtops=[(-32.0, 1.05), (-10.0, 1.10), (-6.05, 1.10), (-5.95, 1.32), (0.0, 1.32)]),
-    'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.45, 8.05), (7.96, 5.62),
-                                           (9.89, 3.66), (9.90, -1.68)],
-                                    tops=[1.32, 1.45, 1.50, 1.50, 1.50, 1.50, 1.50]),
+    # round 5 second pass (checker r5: the run behind the fireplace crossed its body diagonally from behind its NW-back
+    # corner and came out of its SE side with an end face / cap standing proud): the wall is ONE straight line at the
+    # body's mid-depth -- its NW leg (to (4.90, 8.58)) and the SE run from the aerial's cap (7.96, 5.62) .. (9.49, 4.06)
+    # both lie on the fireplace frame's local y 0.88-0.98 -- so the body stands astride it: the NW leg ends 0.15 m
+    # inside the body's NW side, the SE run (terrace_upper_se) starts 0.15 m inside its SE side (p24: the block wall
+    # meets the fireplace's right side at mid-depth)
+    'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.07, 7.44)],
+                                    tops=[1.32, 1.45, 1.50, 1.50]),
+    'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.68)], tops=[1.50, 1.50, 1.50]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
     # the aerial's blocks at their heights: (10.14, -14.28) - (9.61, -14.66) at 0.6, (9.63, -14.69) - (9.25, -15.11) at
     # 0.4; one step a block, level at its higher end
     'hedge_path_sw': dict(world=[(9.97, -14.02), (9.98, -14.30), (9.62, -14.66), (9.25, -15.10)],
-                          tops=[0.95, 0.75, 0.55, 0.40]),
+                          tops=[1.10, 0.90, 0.70, 0.55]),     # round 5: +0.15 with the planter / lawn
 }
 # walls that butt obliquely into another one: (start, end) carried on by so many metres, so that both corners of the
 # end face lie inside the other wall's body (the lower terrace wall meets the north wall's face at 45 deg: one corner
@@ -231,14 +242,19 @@ RUN_INTO = {'site.wall_terrace_lower': (0.40, 0.0)}
 # the fireplace (the bank then climbing 1.3-1.5 m unsupported)
 SHELVES = {
     'site.wall_terrace_upper': dict(w=1.6, dz=-0.05, slope=0.20, away=(0.0, 0.0)),
+    'terrace_upper_se': dict(w=1.6, dz=-0.05, slope=0.20, away=(0.0, 0.0)),
     'site.wall_north': dict(w=1.2, dz=-0.05, slope=0.15, away=(-10.0, 0.0)),
     'hedge_path_sw': dict(w=0.8, dz=-0.10, slope=0.40, away=(8.6, -14.0)),
 }
-# fixed levels that are not survey areas (world polygons): the bed between the hearth / low wall and the upper block
-# wall behind the fireplace's SE side (p24: the quince's bed ~0.9-1.0 m below the wall top, just under the hearth cap)
+# fixed levels that are not survey areas (world polygons; the level a number or a plane through three (x, y, z)): the
+# bed between the hearth / low wall and the upper block wall behind the fireplace's SE side -- round 5 second pass
+# (checker r5: too low at the wall): p24 through its fitted camera puts the mulch at the block wall's foot between the
+# face's 0.55 and 0.65 rows (u 2150-2500, rows 1200-1225 / 1330: ~0.58-0.62) and just behind the hearth cap's back edge
+# at ~0.45-0.50 (under its 0.52 top): a plane from 0.47 at the hearth's back to 0.60 along the wall's face, falling
+# on to ~0.41-0.45 in the strip south between the low wall and the upper one (bed_maple_stairs' 0.45 there)
 LEVELS = [
     ('bed_fireplace_se', [(7.19, 5.05), (7.82, 5.48), (9.70, 3.56), (9.70, 2.0), (8.72, 2.0), (8.72, 3.69),
-                          (7.84, 4.31)], 0.45),
+                          (7.84, 4.31)], ((7.59, 5.70, 0.60), (9.00, 4.28, 0.60), (7.79, 4.48, 0.47))),
     # the upper terrace bed (0.50) runs on to the north wall's face, which stands 0.6 m north of the surveyed line:
     # left free, the strip between the lower terrace wall and the face rose in a bump to 1.0 (p23: a light wedge)
     ('bed_upper_terrace_n', [(-3.85, 13.62), (-0.66, 13.60), (-0.90, 13.0), (-3.20, 13.0)], 0.50),
@@ -255,9 +271,10 @@ CLIP_LEVELS = {'site.patio_pool': ('bed_fireplace_se',)}
 # trees in p28: modelled as a straight lane due south from the driveway's hidden end.  line: two points of the street's
 # centre line; w, lane_w: widths; pavers: how far the driveway's pavers run beyond the lot edge (to the gate line).
 STREET = dict(line=((0.9, -102.1), (-34.7, -89.9)), w=6.5, lane_w=4.5, pavers=3.0, reach=260.0)
-# the block steps down to the lawn: 8 risers of 0.17 from the turf (-0.45) to the path's south end (0.91): p18's
-# nosing rows 977 / 963 / 949 / 934 / 920 / 907 / 893 / 880 (model 976 / 961 / 947 / 933 / 919 / 905 / 892 / 879)
-LAWN_STEPS = dict(u=(1803, 1866), v_top=1154, v_bottom=1212, z_top=0.91, treads=7)
+# the block steps down to the lawn: 8 risers of 0.154 from the turf (-0.18) to the path's south end (1.05): p18's
+# nosing rows 977 / 963 / 949 / 934 / 920 / 907 / 893 / 880 through the roof / play-edge camera (residuals -0.5 .. 1.7
+# px, mean 0.5; -0.20 / -0.15 / 1.02 / 1.08 at the ends 0.2-2.0 px worse)
+LAWN_STEPS = dict(u=(1803, 1866), v_top=1154, v_bottom=1212, z_top=1.05, treads=7)
 
 # level profiles along a centre line (aerial pixels, level at each vertex): no cross-fall, the level of the nearest
 # point of the line.  The gravel path: level beside the play area, up to the garden's level at its gate, down to the
@@ -269,20 +286,20 @@ PROFILES = {
     # its south end; at the head of the patio stairs 1.95 (p22 / p26: the aerial ray of the top riser meets the
     # landing's edge at 2.0, the top tread's nosing at 1.84).  Round 5: beside the orchard it stays with the orchard's
     # plateau (the SfM's gravel-coloured points on it: 1.74 / 1.70 / 1.65 / 1.52 / 1.48 at y -10 .. -15, where it was
-    # 1.48 .. 0.94) and climbs from the lawn steps' top (0.91) in its last ~1.5 m (p18: the gravel rises behind the
-    # steps' return wall, above its 1.10 top)
+    # 1.48 .. 0.94) and climbs from the lawn steps' top (1.05) in its last ~1.5 m (p18: the gravel rises behind the
+    # steps' return wall, above its 1.24 top)
     'site.path_gravel': ([(1975, 315), (1880, 318), (1812, 365), (1797, 500), (1797, 693), (1796, 880), (1822, 968),
                           (1850, 1045), (1845, 1105), (1841, 1150)],
-                         [2.55, 2.38, 2.20, 2.07, 1.95, 1.78, 1.70, 1.60, 1.42, 0.91]),
-    # the raised planter west of the lawn steps: its west part behind the low (0.20) front wall, its east part behind
-    # the 0.50 / 0.80 walls by the steps
-    'site.planter_lawn': ([(1660, 1178), (1766, 1178), (1778, 1178), (1800, 1178)], [0.10, 0.10, 0.45, 0.45]),
+                         [2.55, 2.38, 2.20, 2.07, 1.95, 1.78, 1.70, 1.60, 1.42, 1.05]),
+    # the raised planter west of the lawn steps: its west part behind the low (0.37) front wall, its east part behind
+    # the 0.70 / 0.96 walls by the steps
+    'site.planter_lawn': ([(1660, 1178), (1766, 1178), (1778, 1178), (1800, 1178)], [0.25, 0.25, 0.60, 0.60]),
     # the hedge strip west of the path: with the path (SfM 1.6-1.8 incl. the hedge), then down with it toward the
     # lawn steps (p18: the planter's north-east wall, which holds it, tops at ~1.07); round 5: raised with the path to
     # y -13.2 (1.66 / 1.25 / 1.00 -> 1.72 / 1.60 / 1.45), falling inside the bed to 1.0 by y -14.05, where the
     # stepped wall hedge_path_sw (top 0.95) begins
     'site.hedge_path': ([(1749, 730), (1749, 900), (1790, 990), (1805, 1050), (1798, 1080), (1790, 1110)],
-                        [1.82, 1.72, 1.60, 1.45, 1.00, 0.98]),
+                        [1.82, 1.72, 1.60, 1.45, 1.12, 1.10]),
     # the bed east of the fireplace: behind the low fieldstone wall (cap 0.50) up to the upper block wall's face
     # (x 9.69; top 1.50), then the upper bed from its back face (x 10.1; SHELVES holds it at the top) rising to the
     # path (pixels at their levels: x 8.6 / 9.62 at 0.45, 10.16 at 1.45, 11.0 at 1.60, 12.2 at 1.92, y 0.4)
@@ -290,7 +307,7 @@ PROFILES = {
                               [0.45, 0.45, 1.45, 1.60, 1.92]),
     'site.driveway': ([(150, 300), (150, 1000), (150, 1750), (150, 1875)], [-0.30, -0.30, -0.95, -1.05]),
     # the front walk (several legs: a list of (line, levels)): level with the motor court (-0.30), rising to the foot
-    # of the porch steps (plan.FRONT_WALK -0.20, ENTRY_PAD / WALK_RAMP: round 5), its connector falls with the driveway
+    # of the porch steps (plan.FRONT_WALK -0.24, ENTRY_PAD / WALK_RAMP: round 5), its connector falls with the driveway
     # it joins (-0.51 at v 1236), and its run along the house's south side rises to the rear walk
     'site.walk_front': [
         ([(505, 967), (505, 1117), (500, 1160), (480, 1200), (450, 1230)], [-0.30] * 5),
@@ -303,7 +320,7 @@ PROFILES = {
         ([(1180, 1446), (1254, 1438), (1323, 1425), (1370, 1400), (1398, 1361), (1416, 1323), (1433, 1272),
           (1458, 1225), (1456, 1190), (1452, 1140), (1458, 1090), (1470, 1068)],
          [-0.08, -0.06] + [-0.05] * 7 + [-0.04, -0.02, 0.0]),
-        ([(1458, 1226), (1500, 1226), (1536, 1226)], [-0.05, -0.22, -0.40]),    # the branch down to the turf
+        ([(1458, 1226), (1500, 1226), (1536, 1226)], [-0.05, -0.12, -0.18]),    # the branch down to the turf
     ],
 }
 # twisted areas: the level over the aerial box (u0, u1) x (v0, v1) -- z_far along v0 (from u0 to u1), z_near along v1
@@ -315,11 +332,14 @@ PROFILES = {
 # 1.73 at t 0.18 / 0.23 / 0.28 / 0.38 / 0.43 and level with the play edge from t ~0.5 (the old t ** 0.67 was 0.3-0.45 m
 # low over t 0.3-0.6); fruit_2's trunk base (aerial ray into p28) ~1.4, fruit_1's ~1.15 (t 0.33); fit t0 0.08 / cvx 4
 # (rms 0.09 of the rise; t0 0.12 / 4.75 fits better but leaves a 1 m trench behind the cap that p18 does not show).
-# p18's old trunk-ray heights (1.08 / 1.15 at v 1105) came from a camera the camera lane is refitting.
+# p18's old trunk-ray heights (1.08 / 1.15 at v 1105) came from a camera the camera lane is refitting.  Round 5 second
+# pass: the lawn wall's cap is 0.68 (p18, roof / play-edge camera), so the mound starts at 0.58 just under it; fruit_1's
+# trunk base through that camera 1.20-1.27 (t 0.34): cvx 3 puts it at ~1.38 between that and the SfM's 1.40-1.61 at
+# t 0.28-0.38 (cvx 4 from 0.58 would give 1.51).
 # `relax` (m): the guessed tree-belt plane beside it (site.trees_east, 1.0-1.4 there; the SfM sees only canopy) gives
 # way within that distance, so the plateau's east edge falls as a bank under the evergreens, not a 0.7 m step.
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.30, t0=0.08, cvx=4.0,
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.58, t0=0.08, cvx=3.0,
                          relax=3.0),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
@@ -477,6 +497,15 @@ def _extra_polys(specs):
             pg = pg.difference(far)
         out.append((mat, pg.buffer(0), lvl, before))
     return out
+
+
+def _level_at(lvl, x, y):
+    """A LEVELS level at world points: a number, or the plane through three (x, y, z) points."""
+    if np.isscalar(lvl):
+        return np.full(np.shape(x), float(lvl))
+    P = np.asarray(lvl, float)
+    a, b, c = np.linalg.lstsq(np.c_[P[:, 0], P[:, 1], np.ones(len(P))], P[:, 2], rcond=None)[0]
+    return a * np.asarray(x, float) + b * np.asarray(y, float) + c
 
 
 def _clip_at_walls(eid, pg, specs):
@@ -675,7 +704,7 @@ def refine_dtm(xs, ys, Zb):
                                               specs), X, Y)
     for _, ring, lvl in LEVELS:
         m = contains_xy(Polygon(ring).buffer(0), X, Y) & ~protect
-        Z[m] = lvl
+        Z[m] = _level_at(lvl, X[m], Y[m])
         fixed |= m
     for sp in specs:
         sh = SHELVES.get(sp['name'])
@@ -1113,12 +1142,13 @@ WALK_LEGS = {
 # and its terrain hole are gone)
 
 # the flagstone at the foot of the front steps (house.entry_stair), in the stair's frame from the porch floor's nosing
-# (a along n, out = negative; b along t): it runs under the bottom tread (front 0.99 out), between the two newels'
-# inner faces (house.NEWEL_T -1.40 / 1.26, plinths 0.50 square, 0.80-1.30 out: hero shows the walk meeting the bottom
-# riser over ~80 % of the stair, both newels standing in the beds) and on into the surveyed walk's mouth (its vertices
-# at (-2.15, 0.77), (-2.24, -0.40), (-2.50, -0.62): the survey stops ~1.2 m short of the riser, where hero has stone)
-ENTRY_PAD = [(-0.90, -1.15), (-0.90, 1.01), (-1.30, 1.01), (-2.35, 0.80), (-2.42, -0.42), (-2.66, -0.66),
-             (-1.30, -1.15)]
+# (a along n, out = negative; b along t): it runs under the bottom tread (front 0.99 out) and on into the surveyed
+# walk's mouth (its vertices at (-2.15, 0.77), (-2.24, -0.40), (-2.50, -0.62): the survey stops ~1.2 m short of the
+# riser, where hero has stone).  Round 5 second pass (checker r5: too wide along the riser): hero's walk meets the
+# bottom riser between u 1040 and 1340 only -- the right edge is the bed's mulch line at u ~1340 (rows 1580-1667, ray
+# on the walk plane: b 0.48 at a -2.1, 0.39 at -3.2), the left the hosta's edge (b -0.75 at a -1.8, -0.93 at -2.7) --
+# so the beds (mulch) take the strips in front of the newel plinths (house.NEWEL_T -1.37 / 1.32)
+ENTRY_PAD = [(-0.90, -0.75), (-0.90, 0.55), (-2.15, 0.50), (-2.42, -0.42), (-2.66, -0.92), (-1.84, -0.76)]
 # the walk eases from the pad's level (plan.FRONT_WALK, the 4th riser down from the porch floor) to its profile
 # (-0.30 out on the lawn) at WALK_RAMP m per m from the pad
 WALK_RAMP = 0.04
