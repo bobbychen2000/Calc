@@ -239,7 +239,9 @@ float bdField( vec2 q, float ramp, vec4 m ) {
     if ( d2 >= R * R ) continue;
     float T = min( ( 4.5 + 9.5 * fract( k.z * 7.31 + k.y * 3.17 ) ) * ( 0.9 + 0.2 * k.z ), ( uBdL.z - 1.0 ) * ramp + 1.0 );
     float sp = fract( k.y * 13.7 + k.x * 5.3 );
-    if ( sp > 0.68 ) {      // bare winter crowns: lacy, the ray passes their twigs at random
+    // bare winter crowns (p28, toward the bay) -- none toward the ridge, where the spring approach frame shows every
+    // crown in leaf: lacy, the ray passes their twigs at random
+    if ( sp > 0.68 + 0.33 * bdWne( q ) ) {
       if ( bdH4( floor( q * 1.6 ) + c ).x > 0.58 ) continue;
     }
     float Hv = min( 0.78 * R, T - 1.0 );
@@ -359,6 +361,7 @@ vec3 bdHazeCol = vec3( 0.8 );
              : bSp < 0.54 ? vec3( 0.13, 0.125, 0.032 )         // yellow-green
              : bSp < 0.62 ? vec3( 0.055, 0.064, 0.040 )        // blue-green (grey-green oaks)
              : bSp < 0.68 ? vec3( 0.026, 0.040, 0.028 )        // conifers
+             : bSp < 0.68 + 0.33 * wne ? vec3( 0.080, 0.090, 0.034 )      // (toward the ridge: in leaf)
              : vec3( 0.125, 0.100, 0.085 );                    // bare winter crowns (grey-brown twigs)
     bdAlb = alb * vec3( 1.12, 1.0, 0.78 ) * ( 0.70 + 0.60 * fract( bZ * 5.7 + bSp * 3.1 ) ) * ( 0.85 + 0.30 * tone ) * mix( 1.0, 0.85 + 0.3 * bdVN( qh * 1.3 ), lk );
     float foot0 = bT - ( cone > 0.5 ? bT : bHv );

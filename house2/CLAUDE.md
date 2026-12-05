@@ -63,8 +63,13 @@ photos (CPU, ~20 min).
   Keystone-corrected real-estate photos (p01: verticals straightened) are fitted LEVEL with a free principal point
   ("level": true in the pairs file: p01 5.0 px against 12 px tilted); the viewer renders such cameras as an
   off-centre window (stage.js setPhotoCamera, meta cameras carry cx / cy).
-- Sun: build.SUN az 345 (shadows toward -Y, as in the aerial), el 50: the winter aerial reads ~35 deg, the spring
-  video / ground photos the look follows have level ground ~1.3x brighter.
+- Sun (round 3 light lane, model/build.py): every reference image carries the sun MEASURED from its shadows (SUNS:
+  the front photos ~328 / 44 -- the street front is in open shade --, the rear photos ~320 / 40, the video sessions
+  27-48 / 59-67, the winter aerials 345 / 37; p23 / p24 overcast), so a photo-matched view shows its own light.  The
+  named views get a chosen sun that lights the facade they show (front / entry 255 / 34, aerial 255 / 38, rear / pool
+  72 / 48, play 10 / 50: not the listing day's); build.SUN = the front view's.  The viewer applies a view's sun at once;
+  dusk has its own fixed direction.  Shade under trees: stage.js buildCanopy (a sky-visibility map of the crowns,
+  per-material crown transmission); ?canopy=0, ?sun=AZ,EL.
 
 ## Builder conventions (zones)
 - `model/plan.py` is the shared plan: `aerial_xy(uv, z)` / `aerial_ring(poly, z)` (aerial pixel -> world at height z:

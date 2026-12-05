@@ -82,6 +82,16 @@ NC_COL_TOP = 3.08                        # under the north porch beam (p23: the 
 NC_STEPS = (1.90, 3.90)                  # two risers down to the deck in front of the table (p21 u 1547-1667)
 NC_EDGE = -10.70                         # the recess floor's east edge there (p21: the steps' foot at ~-10.0)
 NC_Y_N = 5.72                            # NC north wall (the upper storey's, after the round-3 roof shift: 5.71-5.76)
+# round 3 rear (checker r3 #10): the recess's north end and the north porch's west part are CLOSED -- a ground-floor
+# bump-out in grey shingle (x0, y0, x1, y1).  p21 sees a sunlit, level-coursed shingle wall with a wall lantern beside
+# the door group (u 1647-1742, its foot level at v 1013), where the model showed the lawn through an open porch: on
+# z 0.30 its foot ray lies at x -13.78 (p21) / -13.82 (frame 153500, 0.9 m lower: the two heights agree only near z 0.3);
+# p28 sees its corner board at (-13.8, 7.2) (a ray x -13.8 -> y 7.19-7.30) and its north face lit under the porch
+# roof's north eave as far as the chimney, and no column at either of the porch's two assumed west columns (-14.0 /
+# -16.9, 6.72), which p21 would show in front of that wall (u 1691-1712).  Its south face runs just north of the NC door
+# group (casing to y 4.91); the dining set's north chair (-12.9, 5.0) stays east of it.  West end under the porch
+# roof's end (x -17.07).
+NC_BUMP = (-17.05, 5.00, -13.80, 7.15)
 DIAG = ((-10.8, -7.7), (-7.7, -10.7))    # the core's NE-facing 45 deg upper wall; the ground wall below is set back
 DIAG_BACK = 1.5
 # round 3 rear (checker r3): the enclosed part's north wall stands at y -13.52 -- the window / door trim corners
@@ -628,6 +638,8 @@ def footprints(planes):
     # round 3 rear: after the two-storey roof shift (+0.17 m north) the south wing's upper wall west of the bump-out lies
     # at y -21.30, so W4's wall (y -21.5, x -13.21 .. -9.34) is filled out to that line again
     G = G.union(box(-13.21, -21.52, -12.0, -21.25))
+    bx0, by0, bx1, by1 = NC_BUMP
+    G = G.union(box(REAR_X_GROUND - 0.02, by0, bx1, NC_Y_N + 0.02)).union(box(bx0, NC_Y_N - 0.06, bx1, by1))
     patio_pb = box(PB_ROOM[0], PB_ROOM[3], PB_STEP_X[1], PB_STEP_Y[1])          # the floor's NE corner at the steps
     patio_pb = patio_pb.union(diag).difference(G)
     patio_bg = unary_union([box(BG_X_GROUND, BG_Y[0] - 0.35, BG_X_EDGE, BG_Y[1] + 0.35),
@@ -877,17 +889,16 @@ def rear(geo, fp, planes, eaves):
                               (xd - 0.05, dy + 0.72)], zl - 0.05, zl)
     _steps(geo, lambda k0, k1: box(xd + 0.85 + k0, dy - 0.70, xd + 0.85 + k1, dy + 0.70), zl, n=1,
            foot=(xd + 1.6, dy))
-    # north porch NCP: its NE corner column (p21 / p28 / p23) and the others on its line, the beam under ncp_n, floor
+    # north porch NCP: its NE corner column (p21 / p28 / p23), the beams under ncp_n, its floor
     zt = NC_COL_TOP
     zbt = min(3.42, float(eaves['north_porch']) + 0.30)
-    ncp = [NC_COL, (-14.0, NC_COL[1]), (-16.9, NC_COL[1])]
+    # round 3 rear: the porch is only the bay east of the bump-out (NC_BUMP): its one column, beams to the walls
     _rear_column(geo, NC_COL[0], NC_COL[1], plan.NCP_FLOOR, zt, NC_COL_S)
-    for c in ncp[1:]:
-        column_sq(geo, c[0], c[1], plan.NCP_FLOOR, zt, s=0.30)
-    beam(geo, ncp[0], ncp[2], zt, zbt, t=0.26)
-    beam(geo, ncp[0], (ncp[0][0], NC_Y_N - 0.12), zt, zbt, t=0.26)
+    beam(geo, NC_COL, (NC_BUMP[2] + 0.02, NC_COL[1]), zt, zbt, t=0.26, e1=0.0)
+    beam(geo, NC_COL, (NC_COL[0], NC_Y_N - 0.12), zt, zbt, t=0.26)
     xe = NC_COL[0] + NC_COL_S / 2 + 0.15
-    geo.extrude('bluestone', [(-17.1, NC_Y_N), (xe, NC_Y_N), (xe, NC_COL[1] + 0.40), (-17.1, NC_COL[1] + 0.40)],
+    xw = NC_BUMP[2] - 0.05
+    geo.extrude('bluestone', [(xw, NC_Y_N), (xe, NC_Y_N), (xe, NC_COL[1] + 0.40), (xw, NC_COL[1] + 0.40)],
                 plan.NCP_FLOOR - 0.9, plan.NCP_FLOOR)
     # stone-clad section at the north end of PB's east face (p28 / p18 / frame 137200)
     x1 = PB_ROOM[2]
