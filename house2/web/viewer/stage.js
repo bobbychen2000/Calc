@@ -306,7 +306,7 @@ export class Stage {
   stepSun() {
     const a = this.sunAnim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t * t * (3 - 2 * t);
     if (t >= 1) { this.sunAnim = null; this.sunDir = { ...a.to }; this.applyLight(); return; }
-    this.sunDir = { az: a.from.az + a.daz * e, el: a.from.el + a.del * e };
+    this.sunDir = { az: ((a.from.az + a.daz * e) % 360 + 360) % 360, el: a.from.el + a.del * e };
     this.sky.setSunDir(this.placeSun());
     this.shadowsChanged();
   }

@@ -28,8 +28,12 @@ ZONES = ['ground', 'pool', 'yard', 'planting', 'house', 'roof_details']
 # 1.7 m eave band under the two-storey gutter); the rear photos p19-p26 ~321 / 40 (the pool-side walls in open shade).
 VIEWS = {
     # positions ray-checked against the built model (out/tmp/viewcheck.py): clear of trees / structures, line of sight
+    # the street front faces true N-NNE (world +Y points true S-SSW, from the measured suns): no sun of the year lights
+    # it above ~10 deg; the photographs (p01 / hero, 328 / 44) leave it in open shade with the west faces lit.  The view
+    # takes the summer-morning sun instead (world 290 / 32 = true ~E, ~8:30): the west faces and the diagonal entry
+    # porch full in the sun, the north front in open shade beside them
     'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 3.0), fov=48, fit='dolly',
-                  sun=dict(az=328.0, el=44.0)),       # p01 / hero
+                  sun=dict(az=290.0, el=32.0)),
     'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly',
                    sun=dict(az=328.0, el=44.0)),      # the front photos' sun: the west faces and the roofs lit
     'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72,           # p21's vantage

@@ -131,9 +131,10 @@ BIRCHES = [
 # p23 (winter, from under the roof) shows it beyond the column to its right, a 0.46 m rim (105 px a face at 45 deg).
 # (p23's fitted camera puts it 2.6 m further NE, on the lawn: the well-registered p21 wins.)
 PLANTER_TREE = (-11.0, 5.9)
-# r3b: the tall evergreens east of the orchard / lawn: ((x, y), top z over the pool deck, base radius) -- rw1's tip on p27
-# / p26 / p19 rays (16.5 m over the deck, its foot at ground 0.9), the others the dark mass stepping down to the SE
-REDWOODS = [((29.2, -15.0), 16.5, 2.7), ((30.4, -19.6), 14.0, 2.4), ((31.8, -23.2), 12.8, 2.2), ((33.0, -26.8), 11.5, 2.0)]
+# r3b: the tall evergreens east of the orchard / lawn: ((x, y), top z over the pool deck, base radius) -- the three
+# spires triangulated from p19 / p26 / p27 (residuals 11-41 px on the model-fitted cameras): (29.3, -15.3) z 16.8,
+# (30.3-31.2, -18.7) z 15.2-15.6, (30.5, -21.9) z 12.5; no fourth (p27 shows broadleaf crowns beyond them)
+REDWOODS = [((29.3, -15.2), 16.7, 2.7), ((30.6, -18.7), 15.3, 2.4), ((30.6, -21.9), 12.6, 2.2)]
 SOUTH_SCREEN = (-38.0, -20.0)       # x range of the south belt raised to 8-10 m with 2 m of overhang (frame 15.0 s)
 OAK_LOW = 4.2                       # world z the fireplace oak's lower shoulders come down to (p22)
 
@@ -1840,11 +1841,13 @@ def context():
         belt_tree(geo, q, rs.uniform(15.0, 18.5), rs.uniform(3.0, 3.7), rs, ('pl_leaf', 'pl_leaf_light')[i % 2],
                   z=_far_z(q[0], q[1]) - 0.1, form=2, far=2)
         n += 1
-    # the columnar poplars seen SE of the lot in the spring frames (beyond the south belt; position approximate)
-    for q, h in (((14.0, -41.0), 19.0), ((17.5, -42.5), 21.0), ((21.0, -41.5), 18.0)):
-        if q[1] > y0:
-            q = (q[0], y0 - 0.5)
-        poplar(geo, q, h, 1.7, rs, z=_far_z(q[0], q[1]) - 0.1)
+    # the four columnar poplars seen S / SE of the lot in the spring photos: their tips on frame 133.7 s's rays (an SfM
+    # camera, 1 px) at the plan's south edge, (x, top z): p26 agrees within 20-35 px; p19 (model-fitted, the tips at its
+    # wide-angle edge) puts them ~5 m nearer and ~3 m lower (r3b; r3's three stood 4-8 m too far east, 4 m too low)
+    for x, top in ((18.8, 19.4), (13.5, 21.3), (10.1, 25.5), (6.3, 25.2)):
+        q = (x, y0 - 0.5)
+        zb = _far_z(q[0], q[1]) - 0.1
+        poplar(geo, q, (top - zb) / 1.03, 1.5, rs, z=zb)
     # far canopy: a lumpy green annulus 110 .. 700 m out, tops 9-14 m
     R = [118.0, 170.0, 260.0, 420.0, 700.0]
     na = 56
