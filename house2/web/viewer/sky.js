@@ -3,11 +3,12 @@
 //
 // The dome (day) is fitted to the sunny listing photos and video frames through their registered cameras
 // (out/tmp/light: p01 / hero, p18-p26, the rear video frames; cloudless): an elevation gradient for the side of the sky
-// AWAY from the sun -- a pale haze at the horizon, ~(102,155,232) at 20 deg, ~(72,130,214) at 30, a deep blue zenith --
-// and a broad brightening toward the sun that grows with the angle's cosine (p01 at 70 deg from the sun reads
-// (119,161,236) at 30 deg elevation, p22 at 100 deg (86,137,224), p26 anti-sun (56,118,208)) plus the circumsolar
-// glow (p18, 13 deg from the sun: (221,237,251)).  The lighting copy keeps its own (older, greyer) colours: the
-// light's calibration (stage.js LOOK) does not move when the dome's look is tuned.
+// AWAY from the sun -- the horizon haze (200, 224, 248) at 0-5 deg, (86, 137, 210) at 20, (49, 115, 206) at 30 (p26,
+// anti-sun: (56, 118, 208)), a deep blue zenith -- and the sun's side brighter by toward x ((1 + cos angle) / 2)^1.5
+// (fitted at 30 deg elevation on p26 (anti-sun), p22 (100 deg off the sun: (86, 137, 224)) and p01 (57 deg off:
+// (119, 161, 236); 20 deg elevation (133, 173, 236), 10 deg (184, 211, 240))) plus the circumsolar glow (p18, 13 deg
+// from the sun: (221, 237, 251)).  p01's top corner reads darker than the fit (its vignette / sky grade).  The lighting
+// copy keeps its own colours: the light's calibration (stage.js LOOK) does not move when the dome's look is tuned.
 import * as THREE from 'three';
 
 // sRGB hex.  dome: elevation stops (degrees) of the anti-sun sky; toward: what the sun's side adds (linear, x
@@ -15,21 +16,23 @@ import * as THREE from 'three';
 // light: the lighting copy (the legacy gradient: horizon .. mid over sin(el) 0 .. 0.22, .. zenith over 0.15 .. 0.85).
 export const SKIES = {
   day: {
-    dome: [[0, 0xcfe2f8], [4, 0xc4dbf8], [10, 0x8ebef7], [20, 0x669be8], [30, 0x4882d6], [45, 0x3a74cc], [90, 0x3269c4]],
-    toward: [0.30, 0.33, 0.42], towardP: 2.3,
-    glowCol: [0.6, 0.56, 0.48], glowW: 0.25,
-    ground: 0x7d8a72, sun: 0xfff6e4, clouds: 0.12, cloudLit: 0xffffff, cloudShade: 0xc3ccd6,
+    dome: [[0, 0xc8e0f8], [4, 0xbcd6f2], [10, 0xa0bbda], [20, 0x5689d2], [30, 0x3173ce], [45, 0x2a66c4], [90, 0x2860bc]],
+    toward: [0.225, 0.27, 0.30], towardP: 1.5,
+    glowCol: [0.9, 0.85, 0.6], glowW: 0.25,
+    ground: 0x7d8a72, sun: 0xfff6e4, clouds: 0.0,           // every sunny image is cloudless
+    cloudLit: 0xffffff, cloudShade: 0xc3ccd6,
     light: {
       // the low sky dimmer than it looks (0xc9dcec / 0x7fa9d6 seen): an upright face in open shade gets about the light
       // a level one does (~0.15 of level sunlit ground) -- the photos' eave bands and shaded walls -- not 1.4x it
       zenith: 0x3a6cae, mid: 0x79a1cc, horizon: 0xa0afbc, glow: 0.22,
       scale: 1.0,
-      // what the lower hemisphere sends back up (sunlit and shaded paving, lawn, walls: ~0.2 x the light on level
-      // ground; it was twice that, which lit every shaded face as if it stood over white paving)
-      bounce: 0x68645d,
-      desat: 0.7,               // the lighting copy is less blue than the sky looks (shaded paving: B/R ~1.5 in p01)
+      // what the lower hemisphere sends back up: lawn, beds, paving, much of it in the house's own shadow -- a mean
+      // albedo ~0.08 under the light on level ground (it was ~0.4: every shaded face lit as if it stood over white
+      // paving, twice the photos' shade on walls, eave bands and the fireplace)
+      bounce: 0x5d5a53,
+      desat: 0.8,               // the lighting copy is less blue than the sky looks (shaded paving: B/R ~1.5 in p01)
     },
-    lightDesat: 0.7,            // (read by looks/water.js)
+    lightDesat: 0.8,            // (read by looks/water.js)
   },
   dusk: {
     zenith: 0x8d9cc4, mid: 0xb7b4d2, horizon: 0xe6c3c8, ground: 0x4a4d50,

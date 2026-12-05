@@ -45,7 +45,7 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
 // face in open shade ~0.28 G (white trim in open shade 0.62-0.69 of sunlit flagstone, p01 / hero / p21), a face lit
 // at cos 0.38 ~2.7x the same face in shade.  Porch interiors and soffits take less still (looks/cover.js).
 export const LOOK = {
-  day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff3e0, env: 0.95, level: 1.40, levelEl: 45, levelK: 0.7 },
+  day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff5e8, env: 0.95, level: 1.40, levelEl: 45, levelK: 0.7 },
   dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45 },
   shadow: { size: 4096, half: 34, near: 1, far: 220, bias: -0.00025, normalBias: 0.035, radius: 2.5 },
   // phones: a quarter of the shadow map's memory (34 MB instead of 134); texels 3.3 cm instead of 1.7, so twice the bias

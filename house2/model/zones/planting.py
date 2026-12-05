@@ -96,7 +96,7 @@ TREES = {
     'tree_patio_b': ('multi', 7.0, 'p28 ray ~6.5-7 m'),
     'jmaple_upper': ('maple_coral', 6.3, 'p22 pole at the trunk: top 6.3 m over the bed; bare aerial: radial lean 108 px = 5.5-6.9 m'),
     'jmaple_stairs': ('maple', 5.2, 'p28 ray ~4.5 m; p21 (in leaf): top 18 deg up at 5.5 m = 5.4 m; p22: 5.1 m'),
-    'jmaple_planter': ('maple_tall', 5.45, 'p20: top row ~150-165 at the trunk = z 5.9; p26: 6.0 m over the bed (z 6.45): built top z ~6.2 (r3 had 7.3)'),
+    'jmaple_planter': ('maple_tall', 5.7, 'p20: top row ~150-165 at the trunk = z 5.9; p26: 6.0 m over the bed (z 6.45): built top z ~6.2 (r3 had 7.3; r3b: the pads no longer poke over h)'),
     'jmaple_arbor_se': ('maple', 5.4, 'orbit frame: about the arbor + 1.5 m'),
     'tree_planter_lawn': ('maple', 6.1, 'p18 pole at its foot (20.1 m): top 6.0-6.2 m, crown 6.8 m wide; foot = the bare limbs\' hub in the aerial (1740, 1168), inside the planter; frame 158.3 s'),
     'tree_play_ne': ('light', 5.0, 'p28'),
@@ -669,9 +669,11 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
                 dj = np.array([d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a), d[2]])
                 rj = rr * rs.uniform(0.62, 0.86)
                 cj = c + dj * rr * rs.uniform(-0.5, 0.6) + (0, 0, rr * rs.uniform(-0.4, 0.4))
-                cj[2] = min(cj[2], zt - rj * pad)
+                Rj = _frame(dj)                              # the tilted pad's half height: never over h (r3b)
+                ez = (1.0 + lump) * rj * math.sqrt(Rj[2, 0] ** 2 + (0.72 * Rj[2, 1]) ** 2 + (pad * Rj[2, 2]) ** 2)
+                cj[2] = min(cj[2], zt - ez)
                 ok += blob(g, leaf2 if (leaf2 and rs.rand() < 0.3) else leaf, cj, (rj, rj * 0.72, rj * pad), rs,
-                           level=0, lump=lump, R=_frame(dj))
+                           level=0, lump=lump, R=Rj)
             if not ok:
                 continue
         elif not blob(g, m, c, (rr, rr, rr * flat), rs, level=level, lump=lump):
@@ -689,11 +691,12 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
         ax = foot[:2] + off * (0.2 + 0.8 * t)
         nv = np.array([math.cos(a), math.sin(a), (2.0 * t - 1.0) * 1.3])
         nv /= np.linalg.norm(nv)
-        c = np.array([ax[0] + (r * pr - 0.3 * rp) * math.cos(a), ax[1] + (r * pr - 0.3 * rp) * math.sin(a),
-                      min(zb + t * (zt - zb), zt - 0.35 * rp)])
         t1 = np.cross((0.0, 0.0, 1.0), nv)
         t1 = np.array([1.0, 0.0, 0.0]) if np.linalg.norm(t1) < 1e-6 else t1 / np.linalg.norm(t1)
         Rm = np.stack([t1, np.cross(nv, t1), nv], 1)
+        ez = 1.15 * rp * math.hypot(0.85 * Rm[2, 1], 0.38 * Rm[2, 2])   # the tilted pad's half height: never over h
+        c = np.array([ax[0] + (r * pr - 0.3 * rp) * math.cos(a), ax[1] + (r * pr - 0.3 * rp) * math.sin(a),
+                      min(zb + t * (zt - zb), zt - ez)])
         blob(geo, leaf2 if (leaf2 and rs.rand() < 0.3) else leaf, c, (rp, 0.85 * rp, 0.38 * rp), rs, level=0,
              lump=lump, R=Rm)
     return placed
@@ -741,7 +744,7 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
     """One trunk of the white-birch group (hero / p01 / the bare aerial): a white trunk rising to the top with a slight
     lean, thin white limbs that leave it steeply between 0.27 h and 0.94 h, arch out (the low ones up to r, the top ones
     short) and carry HANGING STRANDS (r3b: the checker read r3's 0.45 m blades as a curtain of giant shards): from
-    anchors along each limb, bundles of 2-3 narrow strands (0.1-0.16 m wide, 1-3.4 m long, a slight outward sweep)
+    anchors along each limb, bundles of 2-3 narrow strands (0.1-0.16 m wide, 1-2.5 m long, a slight outward sweep)
     at staggered heights -- a fine weeping veil with sky between the strands, its ragged lower edge from `skirt` m
     over the ground (frame 25.0 s / hero: 1.7-1.9 m); the outer strands of the low limbs hang longest.  A few small
     tufts at the top (never a point).  Material pl_leaf_birch (the look's bright back-lit veil).  Strands / limbs that
@@ -783,6 +786,7 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
             P, _ = _along(L3, min(f, 1.0))
             for m in range(2 if rs.rand() < 0.5 else 3):
                 Ls = rs.uniform(1.0, 3.4) * (1.0 - 0.45 * t) * (0.55 + 0.6 * f)   # the outer strands hang longest
+                Ls = min(2.5, max(1.0, Ls))                                      # 1-2.5 m (checker r3)
                 A = P + side * rs.uniform(-0.18, 0.18) + d * rs.uniform(-0.12, 0.12) + (0, 0, 0.04)
                 bot = max(A[2] - Ls, z + skirt + abs(rs.normal(scale=0.6)))
                 Ls = A[2] - bot
@@ -1115,7 +1119,7 @@ FORMS = {
                          bark='pl_bark_tan'),
     'tree_planter_lawn': dict(r=3.4, foot=(10.5, -16.6), clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
                               leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3, skin=60),
-    'tree_porch': dict(r=1.05, foot=(-22.2, -18.5), clear=1.15, fork=0.85, tw=0.6, n=13, cl=0.34, flat=0.5, shell=0.75,
+    'tree_porch': dict(r=1.2, foot=(-22.2, -18.5), clear=1.15, fork=0.85, tw=0.6, n=13, cl=0.34, flat=0.5, shell=0.75,
                        level=0, tr=0.04, fine=3, pad=0.3, rise=0.12, leaf='pl_blossom', leaf2='pl_leaf_light',
                        lump=0.25),
     'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6),

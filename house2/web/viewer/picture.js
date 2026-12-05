@@ -11,7 +11,7 @@ import * as THREE from 'three';
 // (here TONE_B 0.02, Khronos 0.04) is taken from every channel alike, faded in over the darkest values of the SMALLEST
 // channel: on a dark colour that multiplies its saturation (a shaded soil strip, linear (0.017, 0.017, 0.021), came out
 // (16, 16, 26): navy-black, where the photographs show a dark neutral brown).  So the toe may raise a colour's
-// saturation by 15 % + 0.02 at most; beyond that the result is moved toward its own luminance.
+// saturation by 8 % + 0.01 at most; beyond that the result is moved toward its own luminance.
 export const TONE_GLSL = /* glsl */`
 vec3 houseTone( vec3 color ) {
   const float TONE_B = 0.02;
@@ -23,7 +23,7 @@ vec3 houseTone( vec3 color ) {
   float offset = x < 2.0 * TONE_B ? x - x * x / ( 4.0 * TONE_B ) : TONE_B;
   color -= offset;
   float mx = max( color.r, max( color.g, color.b ) ), mn = min( color.r, min( color.g, color.b ) );
-  float sMax = min( 1.0, 1.15 * ( mxIn - x ) / max( mxIn, 1e-6 ) + 0.02 );
+  float sMax = min( 1.0, 1.08 * ( mxIn - x ) / max( mxIn, 1e-6 ) + 0.01 );
   float D = mx - mn;
   if ( D > sMax * mx && mx > 1e-6 ) {
     float lum = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) );
