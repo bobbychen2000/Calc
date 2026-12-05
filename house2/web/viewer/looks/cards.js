@@ -133,8 +133,9 @@ function drawCluster(pal, opt) {
 
 // --- birch: pendulous strands in a TALL cell (x 0..1, y 0..asp, the root at (0.5, asp), the strands run up = world down)
 const BIRCH_PAL = {
-  main: [[104, 128, 50], [118, 140, 56], [94, 118, 44], [126, 146, 66], [110, 134, 56]],
-  accent: [[168, 180, 110], [80, 102, 38], [150, 164, 104]],
+  // (r4 checker: the photo's birch is a darker, bluer green, 87 / 100 / 64 -- not the yellow-green of the first pass)
+  main: [[92, 114, 62], [104, 126, 70], [82, 104, 54], [114, 134, 78], [96, 120, 66]],
+  accent: [[150, 164, 118], [66, 86, 46], [128, 146, 104]],
   twig: [64, 48, 40],
 };
 function birchStrand(c, R, pts, o) {
@@ -198,7 +199,7 @@ function drawBirch(c, R, k, asp) {
   if (k === 3) {                    // an upright spray: a few twigs fanning up from the root, leaves along them
     for (let s = 0; s < 4; s++) {
       const x1 = keep(0.5 + (s - 1.5) * 0.17 + (R() - 0.5) * 0.08), y1 = asp * (0.06 + 0.25 * R());
-      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 12, 0.05), { len: 0.11, clump: 7, gap: 0.24, bare: 0.12 });
+      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 12, 0.05), { len: 0.075, clump: 11, gap: 0.3, bare: 0.12 });
     }
     return;
   }
@@ -210,7 +211,8 @@ function drawBirch(c, R, k, asp) {
     const xe = keep(0.5 + u * (k === 0 ? 0.32 : 0.3) + (R() - 0.5) * 0.1);
     const ye = k === 1 ? asp * 0.005 : asp * (Math.abs(u) < 0.5 ? 0.03 + 0.08 * R() : 0.1 + 0.35 * R());
     const ys = k === 0 ? asp * (Math.abs(u) < 0.5 ? 0.995 : 0.92 - 0.12 * R()) : asp * 0.995;
-    birchStrand(c, R, strandPath(R, xs, ys, xe, ye, 30, 0.035), { len: 0.095, clump: 8, gap: 0.3, between: 2.5, bare: k === 0 ? 0.03 : 0, w0: k === 2 ? 0.007 : 0.009 });
+    // (r4 checker: leaves 1.5 x the photo's -- 0.095 -> 0.065 of the cell, 1.6 x as many, wider gaps between the clumps)
+    birchStrand(c, R, strandPath(R, xs, ys, xe, ye, 30, 0.035), { len: 0.065, clump: 13, gap: 0.4, between: 3.5, bare: k === 0 ? 0.03 : 0, w0: k === 2 ? 0.006 : 0.008 });
   }
   if (k === 0) stroke(c, 0.5, asp * 0.995, 0.5, asp * 0.9, 0.014, css(BIRCH_PAL.twig));
 }
