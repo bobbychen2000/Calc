@@ -481,19 +481,20 @@ def near_trees(geo, rs, cs, L):
     # the four columnar poplars seen S / SE of the lot in the spring photos (frame 133.7 s's rays; r3b).  (r10d) a
     # trunk over the lower third, then a narrow RAGGED column: four long lobes overlapping up the axis, each a little
     # off it and narrowing upward (r10's seven separate balls on a stick read as bead strings in p28, r5's one smooth
-    # spindle as a pickle in p19 / the play view); ~1.6-2.2 m across, so house A shows past them in p28
+    # spindle as a pickle in p19 / the play view); ~2.6-3.0 m across low down as p19 shows them (r10d's 1.6-2.1 m read
+    # as cypresses there), mid green with the light spring green at the top
     for x, top in ((18.8, 19.4), (13.5, 21.3), (10.1, 25.5), (6.3, 25.2)):
         q = (x, Y0 - 0.5)
         zb = _far_z(q[0], q[1]) - 0.1
         h = top - zb
         tube(geo, 'pl_bark', [(q[0], q[1], zb - 0.2), (q[0], q[1], zb + 0.90 * h)], [0.22, 0.05], n=5)
-        for i, (f, kr) in enumerate(((0.44, 1.0), (0.60, 0.92), (0.75, 0.76), (0.88, 0.55))):
+        for i, (f, kr) in enumerate(((0.40, 1.0), (0.53, 0.95), (0.66, 0.84), (0.78, 0.68), (0.89, 0.46))):
             a = rs.uniform(0, 6.283)
-            o = rs.uniform(0.15, 0.35) * kr
-            rr = rs.uniform(0.80, 1.05) * kr
-            zc = zb + h * (f + rs.uniform(-0.02, 0.02))
-            blob(geo, 'pl_leaf', (q[0] + o * math.cos(a), q[1] + o * math.sin(a), zc), (rr, rr * rs.uniform(0.8, 1.0),
-                 0.11 * h), rs, level=0, lump=0.30)
+            o = rs.uniform(0.2, 0.45) * kr
+            rr = rs.uniform(1.25, 1.50) * kr
+            zc = zb + h * (f + rs.uniform(-0.015, 0.015))
+            blob(geo, 'pl_leaf' if i < 3 else 'pl_leaf_light', (q[0] + o * math.cos(a), q[1] + o * math.sin(a), zc),
+                 (rr, rr * rs.uniform(0.8, 1.0), 0.10 * h), rs, level=0, lump=0.30)
     return n
 
 

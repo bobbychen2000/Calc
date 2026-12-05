@@ -261,7 +261,8 @@ export class Stage {
     this.bounceOn = opts.bounce !== false;
     this.bounceDirty = false;
     this.overcast = false;                  // an overcast photograph's light (setOvercast)
-    this.viewExp = 1;                       // a view's own exposure factor (build.py SUNS ev)
+    this.viewExp = 1;                       // a view's own exposure factor (build.py SUNS ev), finished look only
+    this.white = false;                     // the white model (main.js applyMode): the clay keeps the plain exposure
     this.picture = new Picture(this);
     this.refine = false;                    // progressive refinement of stills (main.js turns it on)
     this.skyMean = new THREE.Color(0, 0, 0);
@@ -836,8 +837,9 @@ export class Stage {
       const toward = flat > 1e-6 ? (f.x * sun.x + f.z * sun.z) / flat : 0;
       k = 1 + LOOK.backlit * THREE.MathUtils.smoothstep(toward, -0.15, 0.75) * THREE.MathUtils.smoothstep(flat, 0.35, 0.8);
     }
-    // a view's own exposure (an image exposed brighter than the others, build.py SUNS ev) is the daylight image's
-    const ev = this.time === 'day' ? this.viewExp || 1 : 1;
+    // a view's own exposure (an image exposed brighter than the others, build.py SUNS ev) is the daylight image's --
+    // not the white model's: its clay (albedo 0.81) at p23's 1.8 went white all over
+    const ev = this.time === 'day' && !this.white ? this.viewExp || 1 : 1;
     this.renderer.toneMappingExposure = L.exposure * this.levelExp * k * ev;
   }
 

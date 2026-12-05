@@ -51,7 +51,7 @@ photos (CPU, ~20 min).
   Scale 8.548 m per S unit from the pool = 20 x 40 ft (PV modules 0.798 m and the 6 ft raised beds agree within 3 %).
 - Heights (tools/epi.py: an aerial pixel's ray drawn into p28 / a rear frame with height ticks): one-storey eaves
   3.1 (north porch) - 3.6 (patio wing), two-storey eaves 6.3-6.5, the core's hip apex ~8.5, the balcony gable 7.5-8.0,
-  covered rear patio floor +0.15.  `model/roof_solve.py` -> `survey/roof_3d.json`: every roof plane of roof.json in 3-D
+  the balcony-gable porch / north recess floor 0.28, the raised rear patio block PB 0.44 (round 3).  `model/roof_solve.py` -> `survey/roof_3d.json`: every roof plane of roof.json in 3-D
   (vertices on their aerial rays, planes, level eaves, pitch prior 28 deg; one-storey roofs never share vertices with
   two-storey ones).  Two-stage solve; corrections live in roof_solve.py: REPLACE (the diagonal entry-porch leg),
   PITCH_BLOCK / PITCH_PLANE (garage + north wing ~19 deg), RIDGE_Z (balcony gable 7.97), UNDER_WALL, garage_gable
@@ -70,6 +70,22 @@ photos (CPU, ~20 min).
   72 / 48, play 10 / 50: not the listing day's); build.SUN = the front view's.  The viewer applies a view's sun at once;
   dusk has its own fixed direction.  Shade under trees: stage.js buildCanopy (a sky-visibility map of the crowns,
   per-material crown transmission); ?canopy=0, ?sun=AZ,EL.
+
+## Round-3 values (geometry lanes, 2026-12-05)
+- Rear (house.py / roof_solve.py): PITCH_BLOCK patio_1st 17 deg; PITCH_PLANE ep / spb / wpb 17 deg; RIDGE_Z pb_n / pb_s
+  4.85 (PB eave 3.56).  house.py: PB_ROOM y1 -13.52, PB_FLOOR 0.44, PB_COLS / PB_BEAM / PB_STEP_X / PB_STEP_Y /
+  COURT_STEPS, BG_FRIEZE (0.12, 0.34), BG_COLLAR_Z 7.03, BG_VENT_SLOPE 0.60, EAST_LEG_END -18.40, NC_BUMP (the north
+  porch is one bay; its west part is a bump-out room), window(zm_frac, rows).  roof_details imports house._planes,
+  swp_pieces and entry_gable (gutters / caps on the built fascia): keep those names.
+- Front (house.py): FRONT_DOOR (-16.195, -16.495), ENTRY_WALK -0.20 (4 risers of 0.12 from the porch floor 0.28: hero),
+  TAIL_PHASE, VALLEY_TRUE (a plane grown to its true intersection under another roof); walls under the porch roof are
+  'siding_shingle_taupe' (_wall_ring probes the porch floor plan).
+- Ground (ground.py) controls: POLY_FIX (survey outlines corrected on the aerial; PLAY_RING = the play edging on the
+  terrain), SERVICE (paved strips no survey element covers: the north service walk + the AC / bin pad), WALL_LINES
+  (retaining walls: world / foot / xtops / tops per wall), RUN_INTO (an oblique wall carried into the wall it butts),
+  SHELVES (level ground behind a wall's top: w, dz, slope), LEVELS + CLIP_LEVELS (fixed levels that are not survey areas;
+  what they cut), TWISTS (a bank between two levels over an aerial box, t ** pow), gz(x, y) pushes a point in a corner
+  between two walls off both in turn.
 
 ## Builder conventions (zones)
 - `model/plan.py` is the shared plan: `aerial_xy(uv, z)` / `aerial_ring(poly, z)` (aerial pixel -> world at height z:

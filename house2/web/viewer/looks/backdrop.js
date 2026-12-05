@@ -435,8 +435,8 @@ vec3 bdHazeCol = vec3( 0.8 );
   float gN = bdVN( ck / 52.0 + 4.7 );
   float sv = clamp( gN + ( ( lk < 1.0 ? w2.y : 0.5 ) - 0.5 ) * 0.35, 0.0, 1.0 );
   // (warmer than r5's: the sky's light on the crowns' tops had turned them blue-grey -- p28's mid canopy 107 101 80)
-  vec3 olive = vec3( 0.080, 0.085, 0.034 ), dark = vec3( 0.042, 0.055, 0.025 ), blue = vec3( 0.058, 0.068, 0.043 ),
-       yell = vec3( 0.112, 0.110, 0.034 );
+  vec3 olive = vec3( 0.072, 0.082, 0.038 ), dark = vec3( 0.042, 0.055, 0.025 ), blue = vec3( 0.058, 0.068, 0.043 ),
+       yell = vec3( 0.095, 0.098, 0.040 );      // (r10d: less yellow under the hotspot law)
   vec3 leafC = sv < 0.34 ? olive : sv < 0.58 ? dark : sv < 0.74 ? blue : sv < 0.88 ? olive * 1.1 : yell;      // (r10d: fewer yellow)
   // bare winter crowns (p28 toward the bay, February): coherent stands, none toward the ridge (the spring approach
   // frame shows every crown in leaf); their twigs let the floor show through -- a fractional cover, as albedo
@@ -552,8 +552,12 @@ vec3 bdHazeCol = vec3( 0.8 );
   {
     float hot = dot( normalize( cameraPosition - bdHit ), sunW );
     float ph = smoothstep( -0.6, 0.6, hot );
-    bdSunVis *= mix( 1.0, mix( 0.40, 1.40, ph ), bdCrown );
-    bdAlb *= mix( 1.0, mix( 0.72, 1.22, ph ), bdCrown );
+    #ifdef BD_CLAY
+      bdSunVis *= mix( 1.0, mix( 0.70, 1.15, ph ), bdCrown );      // the clay: a milder law (one material, as the near trees)
+    #else
+      bdSunVis *= mix( 1.0, mix( 0.40, 1.40, ph ), bdCrown );
+      bdAlb *= mix( 1.0, mix( 0.72, 1.22, ph ), bdCrown );
+    #endif
   }
   // ---- aerial perspective
   float dist = length( bdHit - cameraPosition );

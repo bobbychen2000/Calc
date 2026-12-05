@@ -96,6 +96,8 @@ function applyMode() {
     o.material = state.mode === 'white' ? clayFor(o.userData.matName) : mats.get(o.userData.matName);
   });
   $('b-mode').setAttribute('aria-pressed', state.mode === 'white');
+  stage.white = state.mode === 'white';  // (the view's photo exposure is the finished look's: Stage.meter)
+  stage.needs = true;
   stage.shadowsChanged();             // the clay materials drop the leaves' cut-outs: the casters change
   stage.bounceChanged();              // the ground's bounce is the clay's or the materials' (stage.js buildBounce)
   applyPhoto();
