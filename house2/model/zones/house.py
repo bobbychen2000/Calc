@@ -48,7 +48,14 @@ MATERIALS = {
     'door_espresso': dict(color=(0.035, 0.022, 0.016), roughness=0.5),
     'vent_louvre': dict(color=(0.22, 0.20, 0.19), roughness=0.8),          # dark brown louvres (hero FG vent ~55/53/56)
     'trim_taupe': dict(color=(0.50, 0.44, 0.33), roughness=0.6),            # porch column capitals (p01: ~0.6 x the shaft)
+    # round 3b (lead's request for the looks): the same cedar shingle on the walls UNDER THE FRONT PORCH ROOF only, named
+    # apart so the looks can tint it (hero: warm taupe 83 77 67 in the porch's bounce light; the stain is the same)
+    'siding_shingle_taupe': dict(color=(0.20, 0.18, 0.15), roughness=0.85),
+    # the front porch floor slab and the entry treads: dark thermal-finish bluestone (hero / p01; the rear keeps 'bluestone')
+    'bluestone_thermal': dict(color=(0.17, 0.18, 0.20), roughness=0.75),
 }
+WALL_PORCH = 'siding_shingle_taupe'
+TREAD = 'bluestone_thermal'
 TAUPE = 'trim_taupe'
 # ---- measured plan (p28 / p21 rays onto the floors, metres) ----------------------------------------------------------
 BG_X_WALL = -11.0                        # BG upper wall (balcony doors): flush with the NC east wall
@@ -83,7 +90,20 @@ def _upper_outline():
     return unary_union(polys)
 
 
-def _grow_under(P, edges, plane, upper, walls):
+def _halfplane(own, other, shift=0.15):
+    """Plan half-plane on `own`'s side of its valley with `other` (the two planes' true intersection line), reaching
+    `shift` metres past it into the other's side (there `own` runs on under the other plane: a buried valley)."""
+    a1, b1, c1 = own
+    a2, b2, c2 = other
+    g = np.array([a1 - a2, b1 - b2], float)
+    gn = float(np.hypot(*g))
+    nn = g / gn                                       # own - other grows along nn: own is the higher one on its side
+    p0 = nn * (-(shift * gn) - (c1 - c2)) / gn        # own - other = -shift * gn on the boundary
+    d = np.array([-nn[1], nn[0]])
+    return Polygon([p0 - d * 60, p0 + d * 60, p0 + d * 60 + nn * 60, p0 - d * 60 + nn * 60])
+
+
+def _grow_under(P, edges, plane, upper, walls, valley_planes=None):
     """A one-storey roof's 'under_upper_eave' edges are where the aerial loses it under a two-storey eave -- displaced
     by up to ~2 m from the true eave by the aerial's parallax (the upper roof is 3-4 m higher).  Sweep those edges
     up-slope to the upper walls (0.25 m into them) and grow the plane under the upper roof, so no strip is left open
@@ -113,7 +133,7 @@ def _grow_under(P, edges, plane, upper, walls):
     ctr = np.array(pp.representative_point().coords[0])
     n = len(P)
     for k, kind in enumerate(edges):
-        if kind not in ('hip', 'valley', 'ridge'):
+        if kind not in ('hip', 'valley', 'ridge') or (kind == 'valley' and valley_planes):
             continue
         e0, e1 = P[k, :2], P[(k + 1) % n, :2]
         d = e1 - e0
@@ -125,6 +145,8 @@ def _grow_under(P, edges, plane, upper, walls):
             nn = -nn
         hp = Polygon([e0 - d * 30, e1 + d * 30, e1 + d * 30 + nn * 30, e0 - d * 30 + nn * 30])
         grow = grow.intersection(hp.buffer(0.02))
+    for other in (valley_planes or []):                 # valleys cut along the planes' true intersection instead
+        grow = grow.intersection(_halfplane(plane, other))
     if nu > 1e-6:                                    # and below the two-storey eaves (6.4): never through them
         zc = Z_GROW_MAX - c
         o = up * zc / nu
@@ -134,6 +156,13 @@ def _grow_under(P, edges, plane, upper, walls):
     if g.geom_type != 'Polygon':
         g = max(g.geoms, key=lambda q: q.area if q.intersects(pp) else 0.0)
     return g.simplify(0.01)
+
+
+# round 3b: SP's surveyed valley edge with SWP runs NNW (-19.07, -16.52) -> (-19.26, -15.78) and then disappears under
+# the front gable's eave, while the two planes really meet along a 45 deg line running NE to the triple-window wall:
+# cut along the edge, SP's grown part stopped at x ~-19.6 and a 0.44 m2 notch stayed open against that wall (v27400).
+# SP is grown to the true intersection (+0.15 m under SWP) instead.
+VALLEY_TRUE = {'sp': ('swp',)}
 
 
 def _planes():
@@ -146,7 +175,8 @@ def _planes():
         Q = P
         if p['storey'] == 1 and any(k.startswith('under_upper') for k in p['edges']):
             # grow the plane under the upper roof (hidden there), so it runs into the upper walls
-            g = _grow_under(P, p['edges'], p['plane'], upper, walls2)
+            g = _grow_under(P, p['edges'], p['plane'], upper, walls2,
+                            [q['plane'] for q in ROOF['planes'] if q['id'] in VALLEY_TRUE.get(p['id'], ())])
             xy = np.array(g.exterior.coords)[:-1]
             Q = np.c_[xy, a * xy[:, 0] + b * xy[:, 1] + c]
         if p['id'] in ('ncp_n', 'ncp_e'):
@@ -415,17 +445,19 @@ def door(geo, o, r, n, w, h, leaves=1, kind='glass', casing=0.11, mat=None, ligh
                                        o + r * xb - n * 0.028 + (0, 0, h - 0.16), o + r * xa - n * 0.028 + (0, 0, h - 0.16)])
 
 
-def door_unit(geo, o, r, n, w, h, c, leaf=1.02, side=0.22, side_at=0.70):
-    """The front door unit in a hole w x h (p01 / hero): an espresso frame filling the hole, the leaf recessed in its
-    middle with three tall top lights (0.29-0.85 m under the head), a sidelight glass at +-side_at (0.25 m over the sill
-    to 0.29 m under the head), a flat espresso casing c wide round the hole (no cream casing: hero)."""
+def door_unit(geo, o, r, n, w, h, c, leaf=1.00, side=0.21, side_at=0.71):
+    """The front door unit in a hole w x h (p01 / hero, round 3b): an espresso frame filling the hole, the leaf recessed
+    in its middle with three tall top lights (0.28-0.84 m under the head), a sidelight glass at +-side_at (0.34 m over the
+    sill -- a bottom panel -- to 0.27 m under the head), a flat espresso casing c wide round the hole and a projecting
+    head cap over it (hero: 0.24 m of dark stile + casing outside each sidelight's glass; no cream casing)."""
     E = 'door_espresso'
     _bx(geo, E, o, r, n, -c, 0, 0, h + c, -0.02, 0.025)
     _bx(geo, E, o, r, n, w, w + c, 0, h + c, -0.02, 0.025)
     _bx(geo, E, o, r, n, -c, w + c, h, h + c, -0.02, 0.025)
+    _bx(geo, E, o, r, n, -c - 0.03, w + c + 0.03, h + c, h + c + 0.035, -0.02, 0.055)      # head cap
     m = w / 2
     x0, x1 = m - leaf / 2, m + leaf / 2
-    za, zb = 0.25, h - 0.29                                           # sidelight glass
+    za, zb = 0.34, h - 0.27                                           # sidelight glass
     for sg in (-1, 1):
         g0, g1 = sorted((m + sg * (side_at - side / 2), m + sg * (side_at + side / 2)))
         geo.poly('glass', [o + r * g0 - n * 0.05, o + r * g1 - n * 0.05, o + r * g1 - n * 0.05 + (0, 0, h),
@@ -437,7 +469,7 @@ def door_unit(geo, o, r, n, w, h, c, leaf=1.02, side=0.22, side_at=0.70):
         _bx(geo, E, o, r, n, g0, g1, 0, za, -0.06, -0.01, 'Y')
         _bx(geo, E, o, r, n, g0, g1, zb, h, -0.06, -0.01, 'Y')
     _bx(geo, E, o, r, n, x0, x1, h - 0.10, h, -0.06, -0.01, 'Y')         # head over the leaf
-    lz0, lz1 = h - 0.85, h - 0.29                                    # the leaf: a slab with three tall lights
+    lz0, lz1 = h - 0.84, h - 0.28                                    # the leaf: a slab with three tall lights
     _bx(geo, E, o, r, n, x0 + 0.005, x1 - 0.005, 0, lz0, -0.10, -0.04, 'xXY')
     _bx(geo, E, o, r, n, x0 + 0.005, x1 - 0.005, lz1, h - 0.10, -0.10, -0.04, 'xXY')
     _bx(geo, E, o, r, n, x0 + 0.005, x0 + 0.17, lz0, lz1, -0.10, -0.04, 'xXY')
@@ -470,13 +502,14 @@ def garage_door(geo, o, r, n, w, h):
 
 
 def gable_vent(geo, o, r, n, w, h):
-    """Triangular louvred gable vent (base w, height h; o = the middle of its base) with a king post and cream trim."""
+    """Triangular louvred gable vent (base w, height h; o = the middle of its base) with a king post and cream trim; the
+    louvres dark taupe-brown like the field behind them (p01 / hero, round 3b: dark louvre fields in cream frames)."""
     A, B, C = o - r * w / 2, o + r * w / 2, o + np.array([0, 0, h])
     geo.poly('vent_louvre', [A + n * 0.03, B + n * 0.03, C + n * 0.03])
     k = max(3, int(h / 0.11))
     for i in range(1, k):
         t = i / k
-        geo.prism(TRIM, [(-0.012, -0.012), (0.012, -0.012), (0.012, 0.012), (-0.012, 0.012)],
+        geo.prism('vent_louvre', [(-0.012, -0.012), (0.012, -0.012), (0.012, 0.012), (-0.012, 0.012)],   # dark slats
                   A + (C - A) * t * 0 + r * (w / 2 * t) + (0, 0, h * t) + n * 0.045, B - r * (w / 2 * t) + (0, 0, h * t) + n * 0.045, cap=False)
     for P, Q in ((A, B), (A, C), (B, C)):
         geo.prism(TRIM, [(-0.05, -0.02), (0.05, -0.02), (0.05, 0.03), (-0.05, 0.03)], P + n * 0.05, Q + n * 0.05, up=n, cap=False)
@@ -543,6 +576,10 @@ def footprints(planes):
     both = unary_union([f2, f1])
     bridge = both.buffer(0.8, join_style=2).buffer(-0.8, join_style=2).intersection(box(-23.5, -3.2, -16.0, 9.0))
     G = unary_union([both, bridge, box(*PB_ROOM)]).difference(unary_union([rear_open, diag]))
+    # round 3b: the ground storey does not follow two of the upper storey's jogs.  p01 (level camera) sees W1's glass run
+    # across where the west gable bay's south side would be (and both window heads on one plane, x -21.26), and W4's
+    # glazed doors run on along y -21.5 past the south wing's 0.37 m bump-out at x -12.27; the upper bays overhang there
+    G = G.difference(unary_union([box(-21.75, -12.80, -21.26, -9.75), box(-12.32, -22.3, -9.30, -21.52)]))
     patio_pb = box(PB_ROOM[0], PB_ROOM[3], PB_ROOM[2] + 0.15, PB_COL_Y + 0.2).union(diag).difference(G)
     patio_bg = unary_union([box(REAR_X_GROUND, BG_Y[0] - 0.2, BG_X_POST + 0.2, BG_Y[1] + 0.2),
                             box(REAR_X_GROUND, BG_Y[1], BG_X_WALL + 0.15, NC_Y_N)]).difference(G)   # N of BG: the recess only
@@ -558,7 +595,9 @@ def garage_sill():
 def garage_wainscot(geo, fp):
     """Stone wainscot with a cream water table round the garage's south gable bay, up to the window sill (p01)."""
     g = min(_rings(fp['G']), key=lambda q: q.bounds[0])              # the garage / north-wing ring
-    x0, y0, x1, y1 = -28.6, g.bounds[1] - 0.1, -24.4, -2.6
+    # round 3b: the stone stops at the bay's east corner (p01: the cap ends at u ~267 on the corner, 258-267) -- only the
+    # 0.48 m return, not 0.44 m of the recessed wall beyond it
+    x0, y0, x1, y1 = -28.6, g.bounds[1] - 0.1, -24.83, -2.6
     bay = g.intersection(box(x0, y0, x1, y1))
     if bay.is_empty:
         return
@@ -572,7 +611,9 @@ def garage_wainscot(geo, fp):
         geo.extrude(mat, ring, zg if za is None else za, zb, cap_bottom=za is not None)
 
 
-def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None):
+def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None, porch=None):
+    """porch: plan of the front porch floor -- a ground-storey wall facing it (the probe 0.3 m out of the wall's middle
+    half inside it) is WALL_PORCH, the walls under the front porch roof (the looks tint only those)."""
     ring = np.asarray(ring, float)
     cw = not Polygon(ring).exterior.is_ccw
     if cw == outer:
@@ -594,7 +635,12 @@ def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None):
             if abs(dist) < 0.45 and w / 2 + 0.05 < s < L - w / 2 - 0.05:
                 holes.append((s - w / 2, zs, s + w / 2, zs + h))
                 items.append((op, s - w / 2, zs))
-        wall(geo, WALL, a, b, z0, planes, holes=holes, reveal_mat=TRIM, reveal=0.07)
+        mat = WALL
+        if porch is not None and L > 0.3:
+            probe = [Point(*(a + (b - a) * f + n[:2] * 0.3)) for f in (0.3, 0.5, 0.7)]
+            if sum(porch.contains(q) for q in probe) >= 2:
+                mat = WALL_PORCH
+        wall(geo, mat, a, b, z0, planes, holes=holes, reveal_mat=TRIM, reveal=0.07)
         for op, s0, zs in items:
             kind, st, pt, _, w, h = op[:6]
             kw = op[6] if len(op) > 6 else {}
@@ -623,10 +669,11 @@ def walls(geo, fp, planes):
         _wall_ring(geo, np.array(g.exterior.coords)[:-1], Z2, p2, 'u', log=done)
         for hh in g.interiors:
             _wall_ring(geo, np.array(hh.coords)[:-1], Z2, p2, 'u', outer=False, log=done)
+    porch = unary_union(porch_floor_plan(fp)).buffer(0.05)
     for g in _rings(fp['G']):
-        _wall_ring(geo, np.array(g.exterior.coords)[:-1], Z_BASE, p1 + slabs, 'g', log=done)
+        _wall_ring(geo, np.array(g.exterior.coords)[:-1], Z_BASE, p1 + slabs, 'g', log=done, porch=porch)
         for hh in g.interiors:
-            _wall_ring(geo, np.array(hh.coords)[:-1], Z_BASE, p1 + slabs, 'g', outer=False, log=done)
+            _wall_ring(geo, np.array(hh.coords)[:-1], Z_BASE, p1 + slabs, 'g', outer=False, log=done, porch=porch)
     missing = [op for op in OPENINGS if op not in done]
     for op in missing:
         print('house: opening not placed', op[:3])
@@ -794,7 +841,7 @@ def porch_floor(geo, fp):
         zg = float(np.min(plan.ground_z(ring[:, 0], ring[:, 1])))
         geo.extrude('stone_veneer', ring, zg - 0.35, zf - SLAB_EDGE, holes=holes, cap_top=False, cap_bottom=False)
         gn = g.buffer(0.04, join_style=2)
-        geo.extrude('bluestone', np.array(gn.exterior.coords)[:-1], zf - SLAB_EDGE, zf,
+        geo.extrude(TREAD, np.array(gn.exterior.coords)[:-1], zf - SLAB_EDGE, zf,
                     holes=[np.array(h.coords)[:-1] for h in gn.interiors])
 
 
@@ -842,7 +889,8 @@ def front_porch(geo, eaves):
 def porch_soffit(geo, fp, planes):
     """Under the wraparound porch roof (p01 / hero): a flat cream ceiling at the beam top inside the column line, the
     beam's face carried up to the sloped soffit outside it (the frieze), and exposed rafter tails under the soffit
-    between the beam and the eave (curved ends under the gutter, ~0.5 m apart)."""
+    between the beam and the eave (heavy shaped ends under the gutter at 0.80 m centres: p01 on the west eave 0.77-0.94,
+    mean 0.81, the first ~0.15 m from the hip corner; hero on the front eave 0.79-0.80 -- round 3b, were 0.34-0.45)."""
     top = COL_TOP + BEAM_H
     for g in porch_floor_plan(fp):
         gc = g.buffer(0.05, join_style=2)
@@ -880,22 +928,26 @@ def porch_soffit(geo, fp, planes):
             A, B = P[k, :2], P[(k + 1) % len(P), :2]
             L = float(np.linalg.norm(B - A))
             e = (B - A) / L
-            m = max(1, int(L / 0.50))
-            for j in range(m):
-                s0 = 0.55 + (L - 1.10) * (j + 0.5) / m if L > 1.2 else L / 2
-                if s0 < 0.55 or s0 > L - 0.55:
-                    continue
+            e0, e1 = TAIL_PHASE.get(src['id'], (0.15, 0.15))
+            m = max(1, int(round((L - e0 - e1) / 0.80)))
+            for j in range(m + 1):
+                s0 = e0 + (L - e0 - e1) * j / m if L > 0.6 else L / 2
                 q = A + e * s0
                 # inward run: to the beam's outer face (+0.25 into it), at most 1.6 m
                 dist = line_ls.distance(Point(q))
                 run = min(1.6, max(0.3, dist - 0.15 + 0.25))
-                seg = LineString([tuple(q - dn * 0.02), tuple(q - dn * run)]).intersection(inside.buffer(-0.04))
-                if seg.is_empty or seg.length < 0.25:
+                seg = LineString([tuple(q - dn * 0.02), tuple(q - dn * run)]).intersection(inside.buffer(-0.05))
+                if seg.is_empty or seg.length < 0.18:             # the jack tails by the hips are short
                     continue
                 if seg.geom_type != 'LineString':
                     seg = min(seg.geoms, key=lambda g: g.distance(Point(q)))
                 run = min(run, float(np.max(np.linalg.norm(np.array(seg.coords) - q, axis=1))))
-                rafter_tail(geo, q, -dn, e, rp.z(*q) - rp.t, tn, run)
+                rafter_tail(geo, q, -dn, e, rp.z(*q) - rp.t, tn, run, w=0.09, d=0.19)
+
+
+# where the tails were read along an eave: the first / last tail's distance from the eave edge's ends (default 0.15)
+# -- hero on the front run (sp, from the valley end): x -19.54 .. -23.51, 0.47 / 0.65 from its ends
+TAIL_PHASE = {'sp': (0.47, 0.65)}
 
 
 def rafter_tail(geo, q, inward, along, z_us, tn, run, w=0.055, d=0.13):
@@ -1045,19 +1097,34 @@ def gable_trim(geo, planes):
 # camera onto the wall planes; rear: p21 / p28.  Sills hidden by railings are assumed 0.55 m above the floor.
 F0 = FLOOR
 GARAGE_WIN = (-26.53, -3.45)
-FRONT_DOOR = (-16.29, -16.40)
+# front door unit (round 3b): hero (2.6 px, frontal) and the level p01 agree in plan within ~3 cm on the entry wall: the
+# outer dark casing spans 2.01-2.11 m centred 0.13 m right of the round-3 point; heights differ by a constant 0.07 between
+# the two cameras (hero: threshold 0.29, head cap 2.60; p01 0.34 / 2.68) -- the mean is taken: sill 0.31, head 2.61
+FRONT_DOOR = (-16.195, -16.495)
 OPENINGS = [
     # ---- street side -------------------------------------------------------------------------------------------
     ('win', 'g', (-18.90, -13.71), F0 + 0.55, 2.40, 1.80, dict(units=3)),              # W2 behind the left front run
-    ('win', 'g', (-21.26, -13.22), F0 + 0.55, 0.70, 1.80, {}),                          # W1 on the bay's return
+    # W1 (round 3b, p01 at 4x on the plane x -21.26): ONE four-unit window under the west gable -- the right casing's
+    # outer edge at y -13.35 (u 801), the right unit's glass to -13.20, a mullion at -12.39 (u 760-766), the left
+    # window's casing at -9.66 / glass from -9.98 (u 667-680) seen left of the corner column; both heads on one line
+    # (cap top 2.93-2.97 on x -21.26): glass -9.98 .. -13.20 in four 0.80 m units.  The ground storey's west face runs
+    # flush at x -21.26 under the gable bay (footprints(): no jog -- W1's glass runs across where the bay's side was)
+    ('win', 'g', (-21.26, -11.59), F0 + 0.55, 3.22, 1.80, dict(units=4)),
     # the front door unit (p01 rays on the entry wall + hero, round 3): one dark frame 1.86 x 2.34 (sill 0.33, head 2.67)
     # set straight into the shingles (dark casing) -- the leaf 1.02 with three tall top lights, a narrow sidelight (0.22 glass) at +-0.70
-    ('door', 'g', FRONT_DOOR, PORCH_FLOOR + 0.05, 1.86, 2.34, dict(kind='unit', casing=0.06)),
-    ('win', 'g', (-13.23, -19.00), F0 + 0.55, 2.30, 1.80, dict(units=3)),               # W3 right of the entry
-    ('door', 'g', (-13.23, -20.85), PORCH_FLOOR + 0.05, 0.85, 2.20, dict(kind='glass', lights=0)),   # W4 (porch door)
+    # round 3b: hole 1.90 x 2.30 (sill 0.31, head 2.61), flat dark casing 0.10 (outer 2.10: hero 2.11, p01 2.01)
+    ('door', 'g', FRONT_DOOR, PORCH_FLOOR + 0.03, 1.90, 2.30, dict(kind='unit', casing=0.10)),
+    # W3 right of the entry (p01: glass ~6 % wider than 2.30, the left casing kept): hole -17.85 .. -20.29
+    ('win', 'g', (-13.23, -19.07), F0 + 0.55, 2.44, 1.80, dict(units=3)),
+    # W4 (round 3b): a French-door pair on the south wing's SOUTH wall right of the corner strip (p01 u 1888-1955 on y
+    # -21.5: frame from x -13.22, meeting stiles at -12.24, the right leaf hidden by the SW corner column; hero 2325-2470;
+    # head level with W3's, p01 2.60-2.70); the west wall there is plain shingle in both photos
+    ('door', 'g', (-12.24, -21.50), PORCH_FLOOR + 0.03, 1.68, 2.30, dict(kind='glass', leaves=2)),
     ('win', 'u', (-19.26, -13.71), 4.45, 2.50, 1.60, dict(units=3)),                    # triple window, upper left
     ('win', 'u', (-16.21, -16.48), 4.50, 1.85, 1.55, dict(units=2)),                    # twin window in the front gable
-    ('win', 'u', (-21.57, -11.25), 4.65, 0.80, 1.50, {}),                               # west gable
+    # west gable (round 3b, p01 at 4x on x -21.61): a PAIR of double-hung units, the mullion at y -11.18, glass -10.47 ..
+    # -11.97, casings to -10.05 / -12.16; sill / head as before (the sill board at v 838, the head cap at v 705-722)
+    ('win', 'u', (-21.59, -11.22), 4.65, 1.50, 1.50, dict(units=2)),
     # garage gable (p01, level camera, rays on the wall y -3.40, +0.08 for the camera's 6 px there): frame x -27.35..-25.73,
     # z 1.41..2.96; flat casings ~0.17 wide, the stone wainscot's water table right under the sill
     ('win', 'g', GARAGE_WIN, 1.41, 1.62, 1.55, dict(units=2, casing=0.16)),
