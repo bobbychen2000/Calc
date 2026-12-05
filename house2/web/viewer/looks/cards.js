@@ -420,8 +420,9 @@ const LEAVES = {
     // covered ~40 % of the cell and the cards faded to scattered flakes beyond ~10 m)
     draw: drawCluster(PAL.hedgeMid, { n: 2100, len: 0.040, wid: 0.5, rad: 0.47, core: 0.5, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.75,
       cells: [{ pal: PAL.hedgeYG }, { pal: PAL.hedgeMid }, { pal: PAL.hedgeOlive }, { pal: PAL.hedgeBlue, gloss: 0.25 }] }) },
+  // (round 4 blobs: gain 1 read the live oaks 0.55-0.7 x the photos' values in p22 / p28 -- 'olive, lit on top')
   pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,
-    gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
+    gain: [1.75, 1.65, 1.25], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     draw: drawCluster(PAL.oak, { n: 650, len: 0.045, wid: 0.45, rad: 0.45, belly: 0.4, tipw: 0.6, accent: 0.2, twigs: 3, gloss: 0.15,
       cells: [{}, { n: 600, core: 0.5 }, { n: 560, holes: 0.25 }, { n: 220, rad: 0.38, twigs: 8, holes: 0.05 }] }) },
 };

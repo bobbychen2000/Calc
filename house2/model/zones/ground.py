@@ -301,13 +301,17 @@ PROFILES = {
     ],
 }
 # twisted areas: the level over the aerial box (u0, u1) x (v0, v1) -- z_far along v0 (from u0 to u1), z_near along v1
-# (level), the bank between them convex (t ** pow, t = 0 at v1): the orchard rises from just under the lawn wall's
-# cap (0.50) to the play area's south edge, which itself rises east (1.76 at its SW corner, 2.0 at its SE: plan
-# SLOPES); p18 puts the ground at fruit_1 / fruit_2 (v 1105; trunk bases rows 865 / 858) at 1.08 / 1.15 and shows no
-# shelf behind the cap; fruit_4's base (v 960) in p28 at ~1.68 (pow 0.9 had 0.93 / 0.95 and 1.65: the bank bulges
-# more); z_near 0.30 keeps the soil 0.15 m behind the cap at its level
+# (level), the bank between them t ** pow (t = 0 at v1) or, with `cvx`, a MOUND 1 - (1 - s) ** cvx (s = (t - t0) /
+# (1 - t0)): the orchard rises from just under the lawn wall's cap (0.50) to the play area's south edge, which itself
+# rises east (1.76 at its SW corner, 2.0 at its SE: plan SLOPES).  Round 5 (looks r4: p18's bank rendered flat where
+# the photo shows a rounded mound; checker r3: the upper half low): the SfM cloud's lowest points per 0.5 x 0.4 m cell
+# (ntr >= 4; the 30th percentile per 0.05 of t, so shrub tops drop out) put the ground at 0.72 / 1.00 / 1.40 / 1.61 /
+# 1.73 at t 0.18 / 0.23 / 0.28 / 0.38 / 0.43 and level with the play edge from t ~0.5 (the old t ** 0.67 was 0.3-0.45 m
+# low over t 0.3-0.6); fruit_2's trunk base (aerial ray into p28) ~1.4, fruit_1's ~1.15 (t 0.33); fit t0 0.08 / cvx 4
+# (rms 0.09 of the rise; t0 0.12 / 4.75 fits better but leaves a 1 m trench behind the cap that p18 does not show).
+# p18's old trunk-ray heights (1.08 / 1.15 at v 1105) came from a camera the camera lane is refitting.
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.30, pow=0.67),
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.30, t0=0.08, cvx=4.0),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
 # on the outline, so the fence line and a margin outside it are on the garden's level), and whose surrounding
@@ -797,7 +801,11 @@ def _twist(tw, x, y):
         su = np.clip((uv[:, 0] - u0) / (u1 - u0), 0, 1)
         t = np.clip((v1 - uv[:, 1]) / (v1 - v0), 0, 1)
         far = tw['z_far'][0] + (tw['z_far'][1] - tw['z_far'][0]) * su
-        z = tw['z_near'] + (far - tw['z_near']) * t ** tw['pow']
+        if 'cvx' in tw:
+            sv = np.clip((t - tw['t0']) / (1.0 - tw['t0']), 0, 1)
+            z = tw['z_near'] + (far - tw['z_near']) * (1.0 - (1.0 - sv) ** tw['cvx'])
+        else:
+            z = tw['z_near'] + (far - tw['z_near']) * t ** tw['pow']
     return z
 
 

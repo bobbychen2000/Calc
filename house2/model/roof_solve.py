@@ -457,7 +457,6 @@ def porch_legs(out):
             P = Q[pid]['poly']
             k = int(np.argmin([np.linalg.norm(np.subtract(v[:2], C)) for v in P]))
             P[k] = [float(C[0]), float(C[1]), PORCH_EAVE]
-            ctr = np.mean(np.array(P)[:, :2], axis=0)
         if h @ (np.mean(np.array(Q[A]['poly'])[:, :2], axis=0) - C) < 0 and \
                 h @ (np.mean(np.array(Q[B]['poly'])[:, :2], axis=0) - C) < 0:
             h = -h

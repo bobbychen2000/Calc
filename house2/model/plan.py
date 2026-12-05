@@ -110,8 +110,8 @@ SLOPES = {
     # SW 1.76, NW 2.10, SE 2.00 (NE 2.34): +0.017 / m east, +0.027 / m north.  (p18 reads the south board ~0.25 m lower:
     # its camera, fitted on the lawn and the house, is out by 11-15 px at that range -- not used here)
     'site.play_area': (((1815.5, 900.7), 1.76), ((1818, 464.5), 2.10), ((2319, 892.5), 2.00), ((2328.5, 451), 2.34)),
-    # the lawn wall's cap is at 0.50: the bank rises straight from just under the cap (p18: no shelf) at ~0.15 / m to
-    # the play area's edge; p18 puts the ground at the fruit trees (v 1105) at 1.0 (fruit_1) / 1.13 (fruit_2)
+    # the lawn wall's cap is at 0.50, the play area's edge 1.9-2.05; the plane only seeds the membrane: the refined
+    # ground is zone ground's TWISTS mound (round 5: SfM points, level with the play edge from about mid-orchard)
     'site.orchard': (((1900, 905), 1.90), ((2300, 905), 2.05), ((1950, 1212), 0.46), ((2300, 1208), 0.46)),
     'site.lawn_front_upper': (((300, 968), -0.30), ((478, 1050), -0.30), ((225, 1055), -0.35), ((228, 1200), -0.47),
                               ((400, 1216), -0.33)),

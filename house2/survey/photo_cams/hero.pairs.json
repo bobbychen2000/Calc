@@ -1,1 +1,244 @@
-{"photos/hero_721b4a.jpg": {"level": true, "free": ["f"], "pairs": [[52.5, 157.8, -21.737, -14.141, 6.534], [726.1, 362.8, -17.612, -14.08, 6.499], [762.0, 294.8, -18.19, -15.17, 6.51], [1178.4, 89.9, -16.503, -16.679, 7.729], [1209.0, 574.5, -18.2195, -18.5835, 4.3402], [763.0, 785.4, -19.685, -17.114, 3.347], [1651.0, 785.2, -16.754, -20.053, 3.309], [211.6, 206.2, -20.912, -14.1288, 6.527], [355.5, 250.0, -20.087, -14.1166, 6.52], [489.0, 290.7, -19.262, -14.1044, 6.513], [613.1, 328.5, -18.437, -14.0922, 6.506], [900.4, 226.7, -17.6333, -15.668, 6.9123], [1041.6, 157.2, -17.0597, -16.181, 7.3267], [1221.8, 111.5, -16.3186, -16.8712, 7.5754], [1271.3, 136.2, -16.1341, -17.0635, 7.4218], [909.7, 716.1, -19.2014, -17.5989, 3.6748], [1061.1, 644.5, -18.7031, -18.0986, 4.0125], [1297.6, 616.8, -17.9264, -18.8774, 4.134], [1387.2, 659.5, -17.6333, -19.1713, 3.9277], [46.5, 695.3, -22.887, -16.5678, 3.4035], [164.1, 714.2, -22.3786, -16.562, 3.4077], [275.0, 732.0, -21.8702, -16.5563, 3.4119], [379.7, 748.8, -21.3618, -16.5507, 3.4161], [478.8, 764.7, -20.8534, -16.545, 3.4203], [572.6, 779.8, -20.345, -16.5392, 3.4245], [661.7, 794.1, -19.8366, -16.5335, 3.4287], [746.3, 807.7, -19.3282, -16.5278, 3.4329], [67.0, 1740.8, -24.6203, -20.4503, -0.3], [196.1, 1735.1, -24.36, -20.6813, -0.3], [331.2, 1731.0, -24.103, -20.9401, -0.3], [476.1, 1731.8, -23.8464, -21.2485, -0.3001], [627.6, 1734.3, -23.5869, -21.5817, -0.3001], [759.4, 1739.0, -23.3833, -21.8905, -0.3001], [878.8, 1745.7, -23.2296, -22.1995, -0.3], [995.0, 1752.0, -23.1009, -22.5088, -0.3], [1085.0, 1759.0, -23.0248, -22.7658, -0.3], [5.0, 1688.0, -24.3502, -19.4419, -0.2999], [103.3, 1684.0, -24.0924, -19.5705, -0.2999], [163.0, 1681.2, -23.937, -19.6471, -0.2999], [296.4, 1674.9, -23.5734, -19.7999, -0.3], [388.1, 1667.2, -23.3153, -19.8852, -0.2999], [467.4, 1665.8, -23.0572, -19.9518, -0.2999], [559.0, 1660.6, -22.7461, -20.0027, -0.3], [642.6, 1657.0, -22.4348, -20.0257, -0.3], [744.7, 1651.0, -22.0177, -20.0326, -0.3], [836.5, 1637.7, -21.6037, -20.021, -0.3], [910.0, 1624.5, -21.2396, -19.9942, -0.3], [956.5, 1618.8, -20.9812, -19.9556, -0.2999], [1006.3, 1612.2, -20.67, -19.8858, -0.3], [1042.3, 1607.4, -20.4115, -19.8071, -0.3], [1067.5, 1603.8, -20.2029, -19.7286, -0.3], [1073.1, 1602.8, -20.0998, -19.6508, -0.2998], [1334.3, 1605.4, -19.3279, -20.3573, -0.3], [1332.4, 1611.8, -19.5244, -20.5038, -0.3], [1330.8, 1617.3, -19.6897, -20.6284, -0.3], [352.2, 1352.0, 49971.8, 86574.3404, 1.0], [1146.7, 1350.4, 70682.4781, 70682.4781, 1.0], [1941.7, 1348.7, 86574.3404, 49971.8, 1.0]]}}
+{
+ "photos/hero_721b4a.jpg": {
+  "level": true,
+  "free": [
+   "f"
+  ],
+  "pairs": [
+   [
+    1209.4,
+    575.6,
+    -18.2457,
+    -18.6202,
+    4.3458
+   ],
+   [
+    887.0,
+    1242.0,
+    -18.9149,
+    -17.1014,
+    1.2471
+   ],
+   [
+    974.0,
+    1243.0,
+    -18.5945,
+    -17.3844,
+    1.2404
+   ],
+   [
+    852.5,
+    1304.0,
+    -20.0269,
+    -18.1256,
+    0.9176
+   ],
+   [
+    1112.5,
+    1052.5,
+    -15.5207,
+    -15.3504,
+    2.5177
+   ],
+   [
+    762.5,
+    786.0,
+    -19.7249,
+    -17.1356,
+    3.3674
+   ],
+   [
+    1178.6,
+    91.0,
+    -16.5579,
+    -16.8597,
+    7.6089
+   ],
+   [
+    762.6,
+    295.6,
+    -18.2373,
+    -15.3301,
+    6.4657
+   ],
+   [
+    52.5,
+    157.0,
+    -21.8679,
+    -14.3157,
+    6.5306
+   ],
+   [
+    1520.5,
+    1242.0,
+    -17.1073,
+    -19.5643,
+    1.2285
+   ],
+   [
+    870.0,
+    1514.0,
+    -20.0539,
+    -18.2644,
+    0.0024
+   ],
+   [
+    955,
+    813.0,
+    -18.7064,
+    -17.3681,
+    3.3359
+   ],
+   [
+    1435,
+    813.5,
+    -17.0395,
+    -19.0061,
+    3.3304
+   ],
+   [
+    955,
+    873.5,
+    -18.7064,
+    -17.3681,
+    3.041
+   ],
+   [
+    1435,
+    873.0,
+    -17.0395,
+    -19.0061,
+    3.0408
+   ],
+   [
+    1015,
+    389.0,
+    -16.7924,
+    -15.8141,
+    6.1576
+   ],
+   [
+    1335,
+    389.5,
+    -15.5018,
+    -17.0822,
+    6.1506
+   ],
+   [
+    233.6,
+    337.3,
+    -20.4789,
+    -13.62,
+    6.129
+   ],
+   [
+    610.9,
+    434.1,
+    -17.9848,
+    -13.62,
+    6.1221
+   ],
+   [
+    233.6,
+    613.6,
+    -20.4789,
+    -13.62,
+    4.653
+   ],
+   [
+    610.9,
+    685.5,
+    -17.9848,
+    -13.62,
+    4.6394
+   ],
+   [
+    0,
+    690.5,
+    -23.2406,
+    -16.5635,
+    3.39
+   ],
+   [
+    110,
+    706,
+    -22.7554,
+    -16.5595,
+    3.39
+   ],
+   [
+    250,
+    730,
+    -22.0963,
+    -16.554,
+    3.39
+   ],
+   [
+    350,
+    747.5,
+    -21.5957,
+    -16.5498,
+    3.39
+   ],
+   [
+    510,
+    770.3,
+    -20.7414,
+    -16.5427,
+    3.39
+   ],
+   [
+    610,
+    787,
+    -20.1669,
+    -16.5379,
+    3.39
+   ],
+   [
+    650,
+    791.5,
+    -19.9297,
+    -16.536,
+    3.39
+   ],
+   [
+    750,
+    808.5,
+    -19.3078,
+    -16.5308,
+    3.39
+   ]
+  ],
+  "notes": {
+   "A1_apex (1209.4, 575.6)": "porch-gable apex, outer top of the bargeboard [BA point: rays of hero+v25+v27+p01; fixed views v25+v27]",
+   "el_FL (887.0, 1242.0)": "left entry column: foot of the shaft on the pier cap, front-left corner [BA point: rays of hero+v27; fixed views v27]",
+   "el_FR (974.0, 1243.0)": "left entry column: foot of the shaft on the pier cap, front-right corner [BA point: rays of hero+v27+v25; fixed views v27+v25]",
+   "nwl_capFL (852.5, 1304.0)": "left entry newel: cap top, front-left corner [BA point: rays of hero+v27+v25+p01; fixed views v27+v25]",
+   "door_TL1 (1112.5, 1052.5)": "front door: top-left corner of the first (left) of the three top lights [BA point: rays of hero+v25+p01; fixed views v25]",
+   "A2_rakeTL (762.5, 786.0)": "porch-gable west rake foot: top-left corner of the bargeboard end [BA point: rays of hero+v25+p29+p01; fixed views v25+p29]",
+   "fg_apex (1178.6, 91.0)": "front gable (2-storey) apex, outer top of the bargeboard [BA point: rays of hero+p29+p01; fixed views p29]",
+   "fg_Lfoot (762.6, 295.6)": "front gable west rake foot: top-left corner of the bargeboard end [BA point: rays of hero+p29+p01; fixed views p29]",
+   "wws_SW (52.5, 157.0)": "west wing (2-storey) SW eave corner: gutter top outer corner [BA point: rays of hero+p29+v15+p01; fixed views p29+v15]",
+   "erFR (1520.5, 1242.0)": "right entry column: foot of the shaft on the pier cap, front-right corner [BA point: rays of hero+v25+p01; fixed views v25]",
+   "nwl_baseFL (870.0, 1514.0)": "left entry newel: front-left corner of the white body at the joint over its base band [BA point: rays of hero+p01+v27; fixed views v27]",
+   "beamTop (955.0, 813.0)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
+   "beamTop (1435.0, 813.5)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
+   "beamBot (955.0, 873.5)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
+   "beamBot (1435.0, 873.0)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
+   "fgwHead (1015.0, 389.0)": "front-gable twin window head: on the plane n.X=-23.05 (the gable wall, BA tie points), encodes the aerial diagonal direction",
+   "fgwHead (1335.0, 389.5)": "front-gable twin window head: on the plane n.X=-23.05 (the gable wall, BA tie points), encodes the aerial diagonal direction",
+   "triHead (233.6, 337.3)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
+   "triHead (610.9, 434.1)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
+   "triSill (233.6, 613.6)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
+   "triSill (610.9, 685.5)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
+   "gutterW (0.0, 690.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (110.0, 706.0)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (250.0, 730.0)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (350.0, 747.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (510.0, 770.3)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (610.0, 787.0)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (650.0, 791.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
+   "gutterW (750.0, 808.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)"
+  }
+ }
+}

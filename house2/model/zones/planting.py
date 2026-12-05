@@ -2294,7 +2294,9 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='he
 # and down its face, where p22 shows them (u 560-880 between the maple and the fireplace, u 1090-1250 right of it: the
 # wall line's world points by projection through p22's camera); the screen (hedge_n) stands back on the bank behind.
 # (wall name, from, to (plan points near the wall line), shrub radius range (m), height range (m))
-BANK_SHRUBS = [('site.wall_terrace_upper', (1.2, 12.1), (3.9, 9.5), (0.55, 0.8), (0.9, 1.3)),
+BANK_SHRUBS = [('site.wall_north', (-3.7, 14.05), (-0.5, 13.95), (0.5, 0.7), (0.7, 1.0)),      # p22 u 0-300: low dark shrubs on the bank
+               ('site.wall_terrace_upper', (-0.3, 13.6), (1.2, 12.1), (0.5, 0.7), (0.7, 1.0)),
+               ('site.wall_terrace_upper', (1.2, 12.1), (3.9, 9.5), (0.55, 0.8), (0.9, 1.3)),
                ('site.wall_terrace_upper', (5.9, 8.1), (7.2, 6.9), (0.55, 0.75), (0.8, 1.2))]
 BANK_OVER = 0.32            # how far a bank shrub reaches past the wall's face (m)
 BANK_HANG = 0.30            # how far it hangs down the face below the cap (m)
