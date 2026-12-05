@@ -981,8 +981,10 @@ export function register(lib) {
   ];
   // r4: k x the NEUTRAL grey patch (swatch 'siding' mean ~0.33 0.325 0.31) = albedo ~(0.34, 0.315, 0.22): an olive-
   // taupe (hero under the porch 71 65 51, p01 70 66 49; the entry pediment 60 56 38) -- r3's k (1.24, 0.82, 0.45) over
-  // the blue patch read rust / brick-brown at 0.3x the photos' level
-  const TAUPE_K = [1.0, 0.96, 0.74];      // (the judge's 0.78 blue; the photos' 0.70)
+  // the blue patch read rust / brick-brown at 0.3x the photos' level; r4b: x ~1.25 and warmer (albedo ~0.43 0.39 0.27)
+  // -- (1.0, 0.96, 0.74) read p01's porch walls 47 46 39 against the photo's 74 68 54 under the cover map's shade (the
+  // judge: ~2x the r3 level); the hero's porch walls still read ~0.5x its lifted shade (50 48 39 against 110 96 80)
+  const TAUPE_K = [1.30, 1.21, 0.88];     // (the judge's 0.78 blue; the photos' 0.70)
   // the gable infills that are taupe in p01 / the hero while the walls under the porch carry their own name: the entry
   // gable's pediment and the triangle of the front gable FG above its eave (roof_3d fg_nw / fg_se: eave corners
   // (-18.19, -15.17) / (-14.97, -18.28) at z 6.5, apex (-16.5, -16.68) 7.74)

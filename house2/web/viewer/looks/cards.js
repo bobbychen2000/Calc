@@ -22,8 +22,9 @@
 // atlas's alpha: dappled cut-out shadows.
 // Look development: ?card_b= / ?card_p= / ?card_m= / ?card_s= / ?card_o= take JSON merged into that class's spec
 // (birch / patio / maple / shrub / oak), e.g. ?card_b={"gain":[0.9,0.9,0.8],"tip":[0.6,1.5]}; keys: gain, through
-// [r, g, b, k], vary [brightness, warm / cool, shade of class 0], sat, tip [amount, power], cov [lo, hi], cut, env,
-// rough, sway.
+// [r, g, b, k], vary [brightness, warm / cool, shade of class 0], sat, tip [amount, power, desaturation], cov [lo, hi],
+// cut, env, envD, thrMax, leafSun, occ, glint, edge, rough, sway (see LEAVES).  The atlases are drawn in the background
+// from register() on, while the model loads (?cardPrebuild=0: in the first material's factory, as before).
 import * as THREE from 'three';
 
 const shared = { time: { value: 0 } };
@@ -362,9 +363,12 @@ const PAL = {
 };
 
 // through: [r, g, b, k] colour and amount of the light through the leaves (only the outer cards: x (shade class / 7)^2,
-// the direct light as the shadow map lets it reach the card, at most 0.6 x the front-lit diffuse); vary: [brightness +-,
-// warm / cool +-, shade of class 0]; gain: linear colour multiplier (calibrated against the photos); sat: saturation
-// (1 = the atlas's); tip: [highlight of the sun-facing (N.L > 0.6) outer tips, its power along the card]; occ: [the
+// the direct light as the shadow map lets it reach the card, at most thrMax (0.6) x the front-lit diffuse); vary:
+// [brightness +-, warm / cool +-, shade of class 0]; gain: linear colour multiplier (calibrated against the photos); sat:
+// saturation (1 = the atlas's); envD: the image-based DIFFUSE light's level (three's envMapIntensity: the sky lighting
+// the crown); env: the leaves' REFLECTIONS alone; leafSun: share of the sun's diffuse taken with each leaf's own hashed
+// facing instead of the crown's smooth normal (bright leaves among dark ones on the side away from the sun); tip:
+// [highlight of the sun-facing (N.L > 0.6) outer tips, its power along the card, its desaturation (0.8)]; occ: [the
 // indirect diffuse at shade class 0, its specular there, the light through the leaves there] (x (class / 7)^2 up to 1:
 // the inner crown dark, as the photos -- and as the refined still's shadowed sky light has it); glint: [amount, the
 // leaves' own roughness, their tilt off the card, glint cell in texels] (waxy leaves mirroring the sun / sky: sparse
@@ -619,6 +623,12 @@ function foliageMaterial(ctx, name, spec) {
           float plNL0 = dot( geometryNormal, directLight.direction );
           float plLeafL = mix( saturate( dot( plGlN, directLight.direction ) ), 0.8 * smoothstep( -0.9, 1.0, plNL0 ), plGlFar );
           plLeafSun += directLight.color * ( plLeafL - saturate( plNL0 ) );
+          #else
+          // picture.js's shadowed sky samples (lights 1..): the crown's own cards shadow them, which the plain path's
+          // image-based sky light does not see -- the refined still came out ~17 % darker in the crowns (r4 checker:
+          // the paths disagreed by ~20 %).  Most of what the shadow took is given back and occluded by the shade class
+          // instead (lights_fragment_end), as in the plain path
+          plSkyFill += ( directionalLights[ i ].color - directLight.color ) * saturate( dot( geometryNormal, directLight.direction ) );
           #endif
         }`);
     const lightsChunk = lights[0] + '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )' + dir.join('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
@@ -643,6 +653,7 @@ function foliageMaterial(ctx, name, spec) {
       vec3 plTipL = vec3( 0.0 );
       vec3 plGlint = vec3( 0.0 );
       vec3 plLeafSun = vec3( 0.0 );
+      vec3 plSkyFill = vec3( 0.0 );
       vec3 plHash3( vec2 p ) {
         vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) );
         q += dot( q, q.yxz + 33.33 );
@@ -693,6 +704,7 @@ function foliageMaterial(ctx, name, spec) {
         vec3 plTr = plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough ) * mix( uPlOcc.z, 1.0, plS2 );
         reflectedLight.directDiffuse += min( plTr, uPlOcc.w * plThroughL * BRDF_Lambert( material.diffuseColor ) );
         reflectedLight.directDiffuse += uPlLook.w * plLeafSun * BRDF_Lambert( material.diffuseColor );
+        reflectedLight.directDiffuse += 0.75 * plSkyFill * BRDF_Lambert( material.diffuseColor ) * mix( uPlOcc.x, 1.0, plS2 );
         // the sun-facing outer tips: a lift toward a pale, desaturated green (the photos' bright leaf edges)
         float plTip = uPlLook.y * pow( clamp( vPl.z, 0.0, 1.0 ), uPlLook.z ) * smoothstep( 3.0, 7.0, vPl.y );
         float plLm = dot( material.diffuseColor, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -777,15 +789,18 @@ function barkMaterial(ctx, spec) {
         float rowH = 0.017, ri = floor( p.y / rowH ), fy = fract( p.y / rowH );
         float cw = 0.075, ci = floor( p.x / cw + bkH( vec2( ri, 3.1 ) ) * 7.0 ), fx = fract( p.x / cw + bkH( vec2( ri, 3.1 ) ) * 7.0 );
         float hh = bkH( vec2( ri, ci ) ), len = 0.3 + 0.55 * bkH( vec2( ci, ri + 9.0 ) ), st = 0.05 + ( 0.9 - len ) * bkH( vec2( ri + 4.0, ci ) );
-        float dash = step( 0.42, hh ) * smoothstep( 0.0, 0.08, fx - st ) * smoothstep( 0.0, 0.08, st + len - fx )
-          * ( 1.0 - smoothstep( 0.1, 0.22, abs( fy - 0.5 ) ) );
-        float lent = mix( dash, 0.12, smoothstep( 0.004, 0.02, fw ) );          // under a pixel: the mean
+        // irregular: not every row, a dash's height in the row and its thickness hashed (r2: an even barcode)
+        float dy = ( bkH( vec2( ci + 5.0, ri ) ) - 0.5 ) * 0.4, th = 0.06 + 0.14 * bkH( vec2( ri, ci + 11.0 ) );
+        float dash = step( 0.6, hh ) * smoothstep( 0.0, 0.08, fx - st ) * smoothstep( 0.0, 0.08, st + len - fx )
+          * ( 1.0 - smoothstep( th, th + 0.1, abs( fy - 0.5 - dy ) ) );
+        float lent = mix( dash, 0.07, smoothstep( 0.004, 0.02, fw ) );          // under a pixel: the mean
         // knots: a dark chevron (an inverted V) in a few 0.3 x 0.6 m cells
         vec2 kc = vec2( 0.3, 0.6 ), ki = floor( p / kc ), kf = fract( p / kc ) - 0.5;
         float kn = step( 0.72, bkH( ki + 17.0 ) ) * ( 1.0 - smoothstep( 0.012, 0.022, abs( kf.y * kc.y + 0.45 * abs( kf.x * kc.x ) ) ) )
           * ( 1.0 - smoothstep( 0.05, 0.08, abs( kf.x * kc.x ) ) );
         kn = mix( kn, 0.02, smoothstep( 0.01, 0.04, fw ) );
         float v = ( 0.92 + 0.08 * bkN( p * vec2( 30.0, 8.0 ) ) ) * ( 1.0 - 0.85 * lent ) * ( 1.0 - 0.8 * kn );
+        v *= mix( 1.0, 0.72, smoothstep( 0.68, 0.82, bkN( p * vec2( 9.0, 2.5 ) + 3.0 ) ) );   // grey weathered patches
         // the base: dark grey, fissured, up to ~0.8-1.2 m
         float h0 = 0.8 + 0.4 * bkN( vec2( p.x * 6.0, 1.7 ) );
         float base = 1.0 - smoothstep( h0 - 0.25, h0 + 0.2, p.y );

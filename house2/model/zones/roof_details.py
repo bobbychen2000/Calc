@@ -84,13 +84,18 @@ A6 = ('ne', [(952, 899), (995, 857), (1063, 923), (1019, 965)], 3)       # quad,
 #     gap to the ground wall's corner at x -18.5 (p28: the stone 7 px wider there); its skirt 0.09 m out (p28 / p29:
 #     the 0.13 of the first rebuild stood 3-5 px past the cap's edge on one side)
 #   the round flue caps in the open tops, from p29: 0.36 m across (south), 0.45 m (north)
+#   the cap's shape from p18 (8x crop, the overlay of this builder on it): a bell-cast hip -- steeper under the top
+#   edge, flaring out to the eave -- on a dark eave band with two bright vents a face (p18: specks 0.15 m wide), right
+#   over the light collar on the stone; the top ~0.04 m inside the stack (its silhouette 0.73 of the eave's), the eave
+#   0.11 m out; heights on p18's corners: stone top 8.02, collar 8.17, eave band to 8.25, top 8.87 (frame 154700 reads
+#   the eave ~0.1 m higher); north from p28 (8x): stone top 5.14, collar 5.25, eave band to 5.31, top 5.72
 CHIMNEYS = {
-    'chimney_s': dict(stack=(-8.95, -7.98, -18.89, -18.05), foot=('ep', -0.18), z_stone=7.98,
-                      collar=(8.17, 0.03), skirt=(8.32, 0.15), hip=(8.80, -0.05), rim=(8.88, -0.09), flue_r=0.18),
-    'chimney_n': dict(rim_px=(714.2, 290.8, 742.5, 320.0), stack_out=0.085, foot=('ground', -0.30), z_stone=5.05,
-                      base=(-18.50, 3.45), collar=(5.18, 0.03), skirt=(5.30, 0.09), hip=(5.66, -0.04),
-                      rim=(5.72, -0.085), flue_r=0.22),
+    'chimney_s': dict(stack=(-8.95, -7.98, -18.89, -18.05), foot=('ep', -0.18), z_stone=8.02,
+                      collar=(8.17, 0.025), eave=(0.11, 0.08), top=(8.87, -0.04), flue_r=0.18),
+    'chimney_n': dict(rim_px=(714.2, 290.8, 742.5, 320.0), stack_out=0.085, foot=('ground', -0.30), z_stone=5.14,
+                      base=(-18.50, 3.45), collar=(5.25, 0.025), eave=(0.09, 0.06), top=(5.72, -0.085), flue_r=0.22),
 }
+CAP_FLARE = 1.5      # the cap's hip profile: out(t) = top + (eave - top) (1 - t)^CAP_FLARE, t 0 at the eave .. 1 at the top
 # large skylight: its four outer corners re-read in p29 (the survey's first edge was 14 deg off the shingle courses)
 SKYLIGHT_BCN = [(898.7, 1102.0), (918.7, 1086.0), (953.3, 1122.0), (934.7, 1140.7)]
 # satellite dish (round 3): the disc's centre triangulated from p28 (1796, 1254) and the orbit frames 157500 (1260, 316),
@@ -369,7 +374,7 @@ def chimney_stack(c):
     if 'stack' in c:
         return c['stack']
     x0, y0, x1, y1 = c['rim_px']
-    zr = c['rim'][0]
+    zr = c['top'][0]
     q = plan.aerial_ring([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], zr)        # the rim's outer square at its height
     xs, ys = np.sort(q[:, 0]), np.sort(q[:, 1])
     o = c['stack_out']
@@ -393,34 +398,34 @@ def chimneys(geo):
         if 'base' in c:                                            # the wider breast below the porch eaves
             bx, bz = c['base']
             geo.box('stone_veneer', (bx, y0, zf), (x0 + 0.01, y1, bz), faces='xyYzZ')
-        # collar: a light metal band on the stone's top with a dark louvre slit on each face
+        # collar: a light metal band on the stone's top
         zc, co = c['collar']
         _band(geo, 'deck_flashing', _rect(st, co, zs - 0.03), _rect(st, co, zc))
-        hs = (zc - zs) * 0.38
-        zm = (zs + zc) / 2
+        # the cap: its soffit back to the collar, the eave band with two light vents a face, the bell-cast hip
+        eo, lip = c['eave']
+        zt, to = c['top']
+        e0, e1 = _rect(st, eo, zc), _rect(st, eo, zc + lip)
+        geo.poly('chimney_shroud', e0[::-1], holes=[_rect(st, co, zc)[::-1]])
+        _band(geo, 'chimney_shroud', e0, e1)
         for i in range(4):
-            lo, hi = _rect(st, co + 0.006, zm - hs / 2), _rect(st, co + 0.006, zm + hs / 2)
             j = (i + 1) % 4
-            e = lo[j] - lo[i]
-            L = np.linalg.norm(e[:2])
-            k = 0.07 / L
-            p0, p1 = lo[i] + e * k, lo[i] + e * (1 - k)
-            geo.poly('vent_metal', [p0, p1, p1 + (hi[i] - lo[i]), p0 + (hi[i] - lo[i])])
-        # skirt: the dark drip band, its soffit closed back to the collar
-        zk, so = c['skirt']
-        s0, s1 = _rect(st, so, zc), _rect(st, so, zk)
-        _band(geo, 'chimney_shroud', s0, s1)
-        geo.poly('chimney_shroud', s0[::-1], holes=[_rect(st, co, zc)])
-        # hip faces up to the shoulder, then the rounded lip to the rim
-        zh, ho = c['hip']
-        zr, ro = c['rim']
-        h0 = _rect(st, ho, zh)
-        _band(geo, 'chimney_shroud', s1, h0)
-        zm2, om = zh + (zr - zh) * 0.65, ho + (ro - ho) * 0.45
-        mid = _rect(st, om, zm2)
-        top = _rect(st, ro, zr)
-        _band(geo, 'chimney_shroud', h0, mid)
-        _band(geo, 'chimney_shroud', mid, top)
+            e = e0[j] - e0[i]
+            L = float(np.linalg.norm(e[:2]))
+            nrm = np.array([e[1], -e[0], 0.0]) / L * 0.004               # outward (the rect runs counter-clockwise)
+            w = min(0.075, L * 0.1)
+            for u in (-0.18, 0.18):
+                u *= min(1.0, L)
+                a0, a1 = e0[i] + e * (0.5 + (u - w) / L) + nrm, e0[i] + e * (0.5 + (u + w) / L) + nrm
+                lo, hi = zc + lip * 0.3, zc + lip * 0.75
+                geo.poly('deck_flashing', [np.r_[a0[:2], lo], np.r_[a1[:2], lo], np.r_[a1[:2], hi], np.r_[a0[:2], hi]])
+        prev = e1
+        for k in range(1, 6):
+            t = k / 5
+            ring = _rect(st, to + (eo - to) * (1 - t) ** CAP_FLARE, zc + lip + (zt - zc - lip) * t)
+            _band(geo, 'chimney_shroud', prev, ring)
+            prev = ring
+        top = prev
+        zr, ro = zt, to
         # the open top: a thin rim round a recessed deck with the round flue cap below the rim (p29)
         t = 0.045
         inn = _rect(st, ro - t, zr)
