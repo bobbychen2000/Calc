@@ -639,6 +639,7 @@ float plForm = 0.5;          // the clump term the bump reads (r4: band-limited 
 float plLeafH = 0.5;
 float plRelief = 1.0;          // the clusters' emboss relief (PL_CL3D)
 float plX = 0.0, plXv = 0.0;   // r4b (PL_CL3D): the octaves' normalised sum (~unit variance near, less far) and its variance
+float plXd = 0.0;              // r4c: the sum of the octaves shown above ~8 px only -- what the ragged cut-out reads (no pixel holes)
 float plKc = 0.0;              // r4c: how far the sprigs / clusters show (the crisp cut only there: no blotches far off)
 float plBumpH = -1.0;        // the leaf / cluster height the bump reads (< 0: plLeafH); band-limited harder than the colour
 vec3 plSun = vec3( 0.0 );
@@ -657,6 +658,7 @@ uniform vec2 uPlSt;         // the octaves' statistic: mean, sd (clumpVolume)
 uniform float uPlLod;       // the volume's LOD bias (r4b: -1.5 -- a cell is 8 texels: at 0 its mips blurred the octaves
                             // flat at ~6-8 px a cell, long before their own fade at 1.6-3.3 px)
 uniform vec4 uPlTex;        // r4b: tone contrast of the octaves' sum, gap share, gain cap, sprigs' frequency x the clusters'
+uniform vec4 uPlWt;         // r4c: the octaves' weights (sprigs, clusters, big clumps, limbs)
 uniform vec4 uPlCut;        // r4c: the CRISP leaf / gap cut of the octaves' sum: gap level, lit-sprig level, crispness, lit gain
 float plBig = 0.5, plBigId = 0.5, plBigF = 0.5, plLimb = 0.5;
 #endif
@@ -760,12 +762,17 @@ const FOL_FRAG = `
       plLimb = mix( uPlCl3M.y, plVl.r * ( 0.55 + 0.45 * plVl.a ), plKl3 );
       float plSb = ( plVb.r * ( 0.6 + 0.4 * plVb.a ) - uPlSt.x ) / uPlSt.y, plSl = ( plVl.r * ( 0.6 + 0.4 * plVl.a ) - uPlSt.x ) / uPlSt.y;
       // the sum, its variance kept as the finer octaves fade (gain up to uPlTex.z)
-      vec4 plWt = vec4( 1.0, 0.8, 0.55, 0.42 * ( plCR > 0.0 && vPlC.y > 1.2 ? 1.0 : 0.5 ) );
+      vec4 plWt = uPlWt * vec4( 1.0, 1.0, 1.0, plCR > 0.0 && vPlC.y > 1.2 ? 1.0 : 0.5 );
       vec4 plFd = vec4( plK0, plK, plKb, plKl3 );
       float plVk = dot( plWt * plWt, plFd * plFd ), plVt = dot( plWt, plWt );
       float plGn = min( sqrt( plVt / max( plVk, 1e-4 ) ), uPlTex.z );
       plX = dot( plWt * plFd, vec4( plS0, plS1, plSb, plSl ) ) * plGn / sqrt( plVt );      // ~unit variance
       plXv = plVk * plGn * plGn / plVt;
+      {      // r4c: the cut-out's sum -- only octaves over ~8 px a cell (a per-pixel noise under a discard drew pixel holes)
+        vec4 plFd8 = vec4( 1.0 - smoothstep( 0.10, 0.16, length( fwidth( plQ0 ) ) ), 1.0 - smoothstep( 0.10, 0.16, plQw ), plKb, plKl3 );
+        float plV8 = dot( plWt * plWt, plFd8 * plFd8 );
+        plXd = dot( plWt * plFd8, vec4( plS0, plS1, plSb, plSl ) ) * min( sqrt( plVt / max( plV8, 1e-4 ) ), uPlTex.z ) / sqrt( plVt );
+      }
       // the sun-side relief: half r4's (the emboss read as moss), the sprigs' besides
       plRelief = clamp( 1.0 + uPlRel.x * ( plRel + 1.2 * plRel0 ) + uPlRel.y * ( plVb.r - plE2 ) * plKb + uPlRel.y * 0.8 * ( plVl.r - plE3 ) * plKl3, 0.55, 1.45 );
       plBigId = mix( 0.5, plVb.g, plKb );
@@ -802,7 +809,11 @@ const FOL_FRAG = `
   #endif
   float plNdv = abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
   float plEdge = 1.0 - plNdv;
+  #ifdef PL_CL3D
+  float plCov = clamp( 0.58 + 0.24 * plXd, 0.0, 1.0 ) * ( 0.4 + 1.0 * plClump );
+  #else
   float plCov = plLeafH * ( 0.4 + 1.0 * plClump );
+  #endif
   // The outline is ragged: leaves cut out where the surface turns from the eye (only there -- r3 ate into every face
   // seen at a slant, and the hedges showed the wall behind them through grey holes).  Inside the outline a gap between
   // the outer leaves is PAINTED dark, the crown's inside -- except in the crowns of trees (centre well above the
@@ -1085,6 +1096,7 @@ function foliage(ctx, spec) {
     U.uPlSt = { value: new THREE.Vector2(...vol.userData.stat) };
     U.uPlLod = { value: spec.lod ?? -1.5 };
     U.uPlTex = { value: new THREE.Vector4(...(spec.tex || [0.55, 0.6, 2.2, 4.2])) };
+    U.uPlWt = { value: new THREE.Vector4(...(spec.wt || [1.0, 0.8, 0.55, 0.42])) };
     U.uPlCut = { value: new THREE.Vector4(...(spec.cutX || [-0.55, 0.75, 1.0, 0.45])) };
   }
   m.userData.foliage = U;

@@ -365,7 +365,8 @@ const PAL = {
   hedgeYG: { main: [[124, 140, 46], [136, 150, 52], [110, 126, 40], [128, 140, 62]], accent: [[160, 166, 78], [88, 106, 34], [146, 150, 92]], twig: [84, 70, 52] },
   hedgeMid: { main: [[76, 100, 38], [86, 110, 42], [68, 90, 34], [82, 104, 50]], accent: [[118, 136, 62], [52, 74, 30]], twig: [70, 58, 44] },
   hedgeOlive: { main: [[58, 70, 30], [66, 78, 34], [50, 62, 26], [70, 82, 42]], accent: [[96, 108, 54], [40, 52, 24], [84, 92, 56]], twig: [62, 52, 42] },
-  hedgeBlue: { main: [[46, 62, 38], [54, 70, 44], [40, 54, 34], [58, 74, 52]], accent: [[86, 104, 72], [32, 46, 28]], twig: [58, 50, 42] },
+  // (r4c checker: the blue-green read cold beside the photos' olive evergreens (Lab hue ~107): warmed to a dark olive-green)
+  hedgeBlue: { main: [[50, 64, 32], [58, 72, 36], [44, 56, 28], [62, 76, 42]], accent: [[90, 104, 58], [34, 46, 24]], twig: [58, 50, 42] },
 };
 
 // through: [r, g, b, k] colour and amount of the light through the leaves (only the outer cards: x (shade class / 7)^2,
@@ -418,7 +419,8 @@ const LEAVES = {
     gain: [1, 1, 1], sat: 1.0, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.35, 0.4, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     // (~2100 leaves a cell: the cells' coverage ~0.85, so a distant (mipmapped) card stays a leafy mass -- 900 leaves
     // covered ~40 % of the cell and the cards faded to scattered flakes beyond ~10 m)
-    draw: drawCluster(PAL.hedgeMid, { n: 2100, len: 0.040, wid: 0.5, rad: 0.47, core: 0.5, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.75,
+    // (r4c checker: 4 cm leaves read coarse on a clipped hedge -- 3 cm, ~1.8 x as many: the same coverage)
+    draw: drawCluster(PAL.hedgeMid, { n: 3700, len: 0.030, wid: 0.5, rad: 0.47, core: 0.5, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.75,
       cells: [{ pal: PAL.hedgeYG }, { pal: PAL.hedgeMid }, { pal: PAL.hedgeOlive }, { pal: PAL.hedgeBlue, gloss: 0.25 }] }) },
   // (round 4 blobs: gain 1 read the live oaks 0.55-0.7 x the photos' values in p22 / p28 -- 'olive, lit on top')
   pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,

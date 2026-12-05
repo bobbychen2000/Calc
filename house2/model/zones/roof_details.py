@@ -126,7 +126,16 @@ TALL_FLUE = (0.78,)
 #     mid-grey cap (p28 / p29: its top light in the sun)
 #   vent_15, the pipe on bc_e: p18 (778, 622), frame 158300 (760.3, 171.0), p28 (1197.3, 1094.5) -> (-10.12, -17.28,
 #     7.74), 0.7-2.2 px: 0.15 m SOUTH of round 3's (p18 read it 6 px east), 0.27 m over the roof (round 3: 0.36)
-VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -17.280, 7.739)}
+#   vent_23, the 'round dome' the survey saw on PB's SE hip (p29: a light disc with a shadow down to the eave), is a
+#     capped STACK (round 5: the camera lane's 'dark mast with a whitish cap' near the SE hip in frame 15000): a dark
+#     pipe ~0.16 m across under a ~0.26 m rain cap, its top lit (p29 / 15000), ~0.65 m over the hip -- the tallest
+#     thing on that roof (frame 158300: ~10 px against vent_17's ~6 px).  Its top from frames 137200 (251.8, 283.6) /
+#     158300 (635.3, 292.2) / 15000 (1027.5, 533.0), p28 (1029.4, 1246.0), p29 (1361.7, 1217.9): (-0.46, -17.55..-17.68,
+#     4.46-4.53), 1.4-5.4 px (p18's stale camera draws the same pipe 34 px = 0.69 m tall at 27 m)
+VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -17.280, 7.739),
+            'roof.vent_23': (-0.47, -17.62, 4.49)}
+VENT_KIND = {'roof.vent_23': 'stack'}          # the survey's description is wrong (see above)
+STACK = dict(r=0.08, cap_r=0.13, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
 WALL_MIN, WALL_MAX = 0.25, 1.00   # m: a downspout needs a wall this far behind the gutter line
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
@@ -310,14 +319,16 @@ def vents(geo):
         if e['type'] != 'roof_vent':
             continue
         pid = e['attrs']['on'].split('/')[0].strip().replace('roof.', '')
-        k = _vent_kind(e['desc'])
+        k = VENT_KIND.get(eid) or _vent_kind(e['desc'])
         kinds[k] = kinds.get(k, 0) + 1
         n, ex, ey = plane_frame(pid)
         a, b, c = PLANES[pid]['plane']
         H = None
         if eid in VENT_TOP:                                      # its top triangulated: straight down to the roof
             top = np.asarray(VENT_TOP[eid], float)
-            p = np.array([top[0], top[1], a * top[0] + b * top[1] + c])
+            # on a hip ('pb_e / pb_s hip') the roof is the lower of the two planes there
+            zs = [PLANES[q.strip().replace('roof.', '').split()[0]]['plane'] for q in e['attrs']['on'].split('/')]
+            p = np.array([top[0], top[1], min(A * top[0] + B * top[1] + Cc for A, B, Cc in zs)])
             H = float(top[2] - p[2])
         else:
             # the pixel shows the vent's top h above its foot: the ray's point h above the plane, straight down to
@@ -340,6 +351,13 @@ def vents(geo):
             geo.cylinder('vent_metal', p - UP * 0.03, p + UP * L, 0.04, n=8)
             if k == 'pipe_white':
                 geo.cylinder('vent_white', p + UP * L, p + UP * (L + 0.07), 0.065, n=8)
+        elif k == 'stack':                                       # the capped stack on PB's SE hip
+            r, cr, ch = STACK['r'], STACK['cap_r'], STACK['cap_h']
+            geo.cylinder('vent_metal', p - UP * 0.06, p + UP * 0.03, r * 1.6, n=12)               # boot on the hip
+            geo.cylinder('vent_metal', p, p + UP * (H - ch - 0.04), r, n=12)
+            geo.cylinder('vent_metal', p + UP * (H - ch - 0.04), p + UP * (H - ch), r * 0.7, n=10)  # cap's legs
+            geo.cylinder('vent_metal', p + UP * (H - ch), p + UP * (H - 0.02), cr, n=16)          # rain cap
+            geo.cylinder('chimney_shroud', p + UP * (H - 0.02), p + UP * H, cr * 0.8, n=16)       # its lit top
         elif k == 'dome':
             geo.cylinder('vent_metal', p - UP * 0.05, p + UP * 0.13, 0.09, n=10)
             geo.cylinder('vent_metal', p + UP * 0.13, p + UP * 0.17, 0.17, n=12)

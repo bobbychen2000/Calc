@@ -1621,28 +1621,42 @@ def conifer(geo, xy, h, r, rs, z=None, tiers=3):
         cone(geo, 'pl_leaf_conifer', (x, y), r * (1 - 0.62 * i / tiers), z + f0 * h, z + f1 * h, rs, n=7)
 
 
-def redwood(geo, xy, h, r, rs, z=None, tiers=6, base=0.2):
+def redwood(geo, xy, h, r, rs, z=None, tiers=8, base=0.2, n=14):
     """A tall evergreen (coast redwood / cedar, p26 / p27 / p19): a straight stem, a narrow spire of lumpy tiers that
-    widen downward to r, foliage from base x h up, a thin spire at the tip."""
+    widen downward to r, foliage from base x h up, a thin spire at the tip.
+    r4c (checker: 'stacked eggs'): each tier a drooping SKIRT -- a surface of revolution (n azimuths) from the stem out
+    and down to a ragged hem (radius +-18 %, hem height +-12 % of the tier), its underside back to the stem; the tiers
+    overlap by half, so the spire reads as one tiered cone with dark bands under each hem, not a stack of balls."""
     x, y = xy
     z = _gz(x, y) if z is None else z
     tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.5 * h), (x, y, z + 0.9 * h)],
          [0.022 * h, 0.014 * h, 0.005 * h], n=5)
-    span = 0.86 - base
-    rz = span * h / tiers * 0.82
+    span = 0.84 - base
+    th = span * h / tiers * 1.55                       # a tier's height (the next one starts half a tier up)
     a0 = rs.uniform(0, 6.28)
+    an = a0 + np.arange(n) * 2 * math.pi / n
+    ca, sa = np.cos(an), np.sin(an)
     for i in range(tiers):
         t = i / (tiers - 1)
-        zc = z + h * (base + span * t) + rz * 0.6
-        rr = r * (1.0 - 0.74 * t) * rs.uniform(0.9, 1.08)
-        blob(geo, 'pl_leaf_conifer', (x, y, zc), (0.78 * rr, 0.78 * rr, rz), rs, level=1, lump=0.24)
-        for j in range(3 if t < 0.8 else 1):
-            a = a0 + i * 1.3 + j * 2.094 + rs.uniform(-0.4, 0.4)
-            q = 0.5 * rr
-            ll = 0.48 * rr
-            blob(geo, 'pl_leaf_conifer', (x + q * math.cos(a), y + q * math.sin(a), zc - 0.25 * rz),
-                 (ll, ll, 0.75 * rz), rs, level=0, lump=0.3)
-    cone(geo, 'pl_leaf_conifer', (x, y), 0.22 * r, z + 0.84 * h, z + h, rs, n=7)
+        zt = z + h * (base + span * t) + th            # the tier's top (on the stem)
+        rr = r * (1.0 - 0.80 * t) * rs.uniform(0.9, 1.08)
+        hem = rr * (1 + 0.18 * rs.uniform(-1, 1, n))
+        dz = th * (1 + 0.12 * rs.uniform(-1, 1, n))
+        rings = [(0.22 * rr * np.ones(n), np.zeros(n)), (0.62 * hem, 0.42 * dz), (hem, dz), (0.60 * hem, 0.80 * dz)]
+        V = [(x, y, zt + 0.06 * th)]
+        for rad, drop in rings:
+            V += list(zip(x + rad * ca, y + rad * sa, zt - drop))
+        V.append((x, y, zt - 0.62 * th))
+        F = []
+        for j in range(n):
+            k = (j + 1) % n
+            F.append((0, 1 + j, 1 + k))
+            for g in range(3):
+                a, b = 1 + g * n, 1 + (g + 1) * n
+                F += [(a + j, b + j, b + k), (a + j, b + k, a + k)]
+            F.append((1 + 3 * n + j, len(V) - 1, 1 + 3 * n + k))
+        _smooth(geo, 'pl_leaf_conifer', V, F)
+    cone(geo, 'pl_leaf_conifer', (x, y), 0.20 * r, z + (base + span) * h + 0.5 * th, z + h, rs, n=8)
 
 
 def poplar(geo, xy, h, r, rs, z=None):
@@ -1870,8 +1884,9 @@ def site_trees():
         elif kind == 'fruit':
             # p18 (in leaf, 16 m away): low forks, spreading limbs, a crown as wide as the bare one of the aerial
             # (fruit_1: 4 m), loose leaf clumps -- not the tight balls r2 read off the orbit frames
-            open_tree(geo, c, h, 0.95 * r, rs, clear=0.36 * h, fork=0.28 * h, tw=0.4, n=12, cl=0.40, flat=0.7,
-                      shell=0.55, level=0, tr=0.075)
+            # r4c (checker at 140.5 s: 'stacked dumplings'): ONE irregular wide mass of three overlapping lobes
+            open_tree(geo, c, h, 0.95 * r, rs, clear=0.36 * h, fork=0.28 * h, tw=0.45, n=3, cl=0.66, flat=0.72,
+                      shell=0.3, level=1, tr=0.075, lump=0.26)
         elif kind == 'blossom':
             # hero / p01: a thin stem, a few bare ascending twigs with small tufts of white blossom, sky between them
             open_tree(geo, c, h, 0.9 * r, rs, leaf='pl_blossom', clear=0.42 * h, fork=0.38 * h, tw=0.5, n=9, cl=0.30,
@@ -2057,16 +2072,29 @@ def shrubs():
     from shapely.geometry import Point
     from shapely.ops import unary_union
     geo = Geo()
+    # round 4 (blobs lane): the hedges in their own body material with fringe cards (_hedge_fringe); hcards / hbury
+    hcards, hbury = (_Cards(), []) if CARDS else (None, None)
+    hmat = 'pl_leaf_hedge' if CARDS else 'pl_leaf_dark'
     for name, (k, mat) in SHRUBS.items():
         rs = _seed(name)
         c, r = _crown(name, 1.5, zc=1.0)
         if 'orchard' in name or 'play' in name:
             r *= 0.85                                    # tight clipped balls in the in-leaf frames
         c = off_walls(c, 0.5 * r)                        # r3b: its stem off any wall body, on its own bed's level
-        _ball(geo, mat, c[0], c[1], r, k * r, rs, level=2)
-    # round 4 (blobs lane): the hedges in their own body material with fringe cards (_hedge_fringe); hcards / hbury
-    hcards, hbury = (_Cards(), []) if CARDS else (None, None)
-    hmat = 'pl_leaf_hedge' if CARDS else 'pl_leaf_dark'
+        if CARDS and mat in HEDGE_BODY:
+            # r4c (checker at 140.5 s: the orchard / play balls pale mint lumps with black holes): the clipped shrubs
+            # as the hedges -- a body in the hedges' leaf material under a fringe of leaf cards (a ragged leafy outline)
+            bm, cells = HEDGE_BODY[mat]
+            _ball(geo, bm, c[0], c[1], r, k * r, rs, level=2)
+            z = _gz(c[0], c[1])
+            q = (c[0], c[1], z + 0.45 * k * r)
+            tag = 'shr_%s_%d' % (name, len(hbury))
+            rad = (r, r, 0.56 * k * r)
+            _hedge_fringe(hcards, cells, q, rad, _rs2(name, c[0], c[1]), tag=tag, size=0.5, density=0.75,
+                          top=-0.1, zmin=z + 0.1)
+            hbury.append((np.asarray(q, float), np.asarray(rad, float), tag, None))
+        else:
+            _ball(geo, mat, c[0], c[1], r, k * r, rs, level=2)
 
     def fringe(c, radii, cells, key, **kw):
         if hcards is not None:
