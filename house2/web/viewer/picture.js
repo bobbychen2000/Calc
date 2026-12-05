@@ -5,20 +5,38 @@
 // has soft sun shadows and real sky-light shadowing (under eaves, in the porch, between buildings).
 import * as THREE from 'three';
 
-const NEUTRAL = /* glsl */`
-vec3 neutral(vec3 color) {
-  const float startCompression = 0.8 - 0.04;
+// The display transform (shared with stage.js, which installs it as three's custom tone mapping): the Khronos "PBR
+// Neutral" curve -- base colours pass ~1:1 up to the shoulder, so a material's albedo is what the photo shows under the
+// same light and white walls can sit near 245 without ACES' hue shifts -- with a lifted toe.  The curve's black offset
+// (here TONE_B 0.03, Khronos 0.04) is taken from every channel alike, faded in over the darkest values of the SMALLEST
+// channel: on a dark colour that multiplies its saturation (a shaded soil strip, linear (0.017, 0.017, 0.021), came out
+// (16, 16, 26): navy-black, where the photographs show a dark neutral brown).  So the toe may raise a colour's
+// saturation by 15 % + 0.02 at most; beyond that the result is moved toward its own luminance.
+export const TONE_GLSL = /* glsl */`
+vec3 houseTone( vec3 color ) {
+  const float TONE_B = 0.03;
+  const float startCompression = 0.8 - TONE_B;
   const float desaturation = 0.15;
-  float x = min(color.r, min(color.g, color.b));
-  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  color = max( color, vec3( 0.0 ) );
+  float x = min( color.r, min( color.g, color.b ) );
+  float mxIn = max( color.r, max( color.g, color.b ) );
+  float offset = x < 2.0 * TONE_B ? x - x * x / ( 4.0 * TONE_B ) : TONE_B;
   color -= offset;
-  float peak = max(color.r, max(color.g, color.b));
-  if (peak < startCompression) return color;
+  float mx = max( color.r, max( color.g, color.b ) ), mn = min( color.r, min( color.g, color.b ) );
+  float sMax = min( 1.0, 1.15 * ( mxIn - x ) / max( mxIn, 1e-6 ) + 0.02 );
+  float D = mx - mn;
+  if ( D > sMax * mx && mx > 1e-6 ) {
+    float lum = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) );
+    float a = ( D - sMax * mx ) / max( D - sMax * mx + sMax * lum, 1e-6 );
+    color = mix( color, vec3( lum ), clamp( a, 0.0, 1.0 ) );
+  }
+  float peak = max( color.r, max( color.g, color.b ) );
+  if ( peak < startCompression ) return color;
   float d = 1.0 - startCompression;
-  float newPeak = 1.0 - d * d / (peak + d - startCompression);
+  float newPeak = 1.0 - d * d / ( peak + d - startCompression );
   color *= newPeak / peak;
-  float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
-  return mix(color, vec3(newPeak), g);
+  float g = 1.0 - 1.0 / ( desaturation * ( peak - newPeak ) + 1.0 );
+  return mix( color, vec3( newPeak ), g );
 }`;
 
 const QUAD_VERT = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -47,10 +65,10 @@ export class Picture {
     // display: tone map the opaque part (alpha 1), pass the sky's display colour through (alpha 0)
     this.show = new THREE.ShaderMaterial({ vertexShader: QUAD_VERT, depthTest: false, depthWrite: false,
       uniforms: { tAcc: { value: null }, uExposure: { value: 1 } },
-      fragmentShader: `varying vec2 vUv; uniform sampler2D tAcc; uniform float uExposure; ${NEUTRAL}
+      fragmentShader: `varying vec2 vUv; uniform sampler2D tAcc; uniform float uExposure; ${TONE_GLSL}
         void main() {
           vec4 c = texture2D(tAcc, vUv);
-          vec3 lit = neutral(max(c.rgb, 0.0) * uExposure);
+          vec3 lit = houseTone(max(c.rgb, 0.0) * uExposure);
           gl_FragColor = vec4(mix(c.rgb, lit, clamp(c.a, 0.0, 1.0)), 1.0);
           #include <colorspace_fragment>
         }` });
@@ -64,7 +82,12 @@ export class Picture {
     this.skyLight.shadow.radius = 3;
     // the sky light joins the scene on the first refinement pass only: until then it would cost a shadow map and a
     // shadow lookup per fragment for nothing (one recompile of the programs then, in the ?hq= mode only)
-    this.skyOff = { value: new THREE.Color(0, 0, 0) };   // shared uniform: sky irradiance taken out of the image-based diffuse light in a pass
+    // shared uniforms (stage.js ShaderChunk patch): the share of the sky's part of the image-based diffuse light taken
+    // out in a pass, the ground's irradiance in the map (pi x its radiance, which is not taken out), and the mean sky
+    // irradiance x the share (looks/cover.js, looks/water.js)
+    this.skyShareU = { value: 0 };
+    this.skyGround = { value: new THREE.Color(0, 0, 0) };
+    this.skyOff = { value: new THREE.Color(0, 0, 0) };
     this.sunHome = new THREE.Vector3();
   }
 
@@ -72,10 +95,12 @@ export class Picture {
   hook(material) {
     if (material.userData.pictureHook || material.isShaderMaterial) return material;
     const prev = material.onBeforeCompile;
-    const u = this.skyOff;
+    const u = this.skyOff, sh = this.skyShareU, gr = this.skyGround;
     material.onBeforeCompile = function (shader, renderer) {
       if (prev) prev.call(this, shader, renderer);
       shader.uniforms.uSkyOff = u;
+      shader.uniforms.uSkyShare = sh;
+      shader.uniforms.uSkyGround = gr;
     };
     material.userData.pictureHook = true;
     return material;
@@ -124,8 +149,10 @@ export class Picture {
     this.skyLight.intensity = 2 * Math.PI * this.skyShare;
     this.skyLight.position.copy(sun.target.position).addScaledVector(d, dist);
     this.skyLight.target.position.copy(sun.target.position);
-    // ... and that much of the sky's part of the image-based diffuse light is taken out (uniform-sky estimate:
-    // a surface with world normal n sees (1 + n.y) / 2 of the sky)
+    // ... and that share of the sky's part of the image-based diffuse light is taken out, per normal and channel (the
+    // map's irradiance less the ground's (1 - n.y) / 2 of it: stage.js)
+    this.skyShareU.value = this.skyShare;
+    this.skyGround.value.copy(st.skyGround);
     this.skyOff.value.copy(st.skyMean).multiplyScalar(Math.PI * this.skyShare);
     st.sky.mat.uniforms.uAlpha.value = 0;
     const tm = r.toneMapping;
@@ -154,6 +181,7 @@ export class Picture {
     sun.position.copy(home);
     this.skyLight.intensity = 0;
     this.skyOff.value.set(0, 0, 0);
+    this.skyShareU.value = 0;
     st.sky.mat.uniforms.uAlpha.value = 1;
     this.n = i + 1;
     return this.n < this.passes;

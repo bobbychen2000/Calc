@@ -12,7 +12,8 @@ Parts:
                   `fine` pads: layered sprays on ascending limbs; the three-stemmed one in the terrace planter, the
                   domes by the stairs / the arbor / in the lawn planter, the upright coral-bark maple left of the
                   fireplace), the white-birch group of THREE trunks right of the entry (birch: thin arching limbs,
-                  hanging sprays, a ragged curtain down to ~2.2 m), the little dogwood by the porch, the big spreading
+                  hanging strands 0.1-0.2 m wide and 1-3 m long in their own material, a ragged curtain down to ~1.8 m),
+                  the layered dogwood by the porch, the big spreading
                   tree at the motor court's NW corner, five open fruit trees on the orchard terrace, the square grey
                   planter with a standard tree on the north porch (planter_tree).
                   Every crown keeps CLEAR (0.42 m) from the house and never reaches under a roof (the house zone's
@@ -20,13 +21,16 @@ Parts:
   plant_shrubs    the 10 round shrubs, the three hedges (a row of clipped balls west of the synthetic lawn, the hedge
                   mass along the gravel path, the tall west boundary screen), the bed plants: small mounds on the
                   mulch where the aerial shows them (BED_PLANTS / BED_SHRUBS, aerial pixels) or at the density the
-                  ground photographs show (BED_SCATTER), and the two loose shrubs flanking the entry steps
+                  ground photographs show (BED_SCATTER), the ten tree roses and the low tufts lining the curved SE
+                  walk (STANDARDS / WALK_TUFTS), the broad shrub and the lavender of the west porch bed, and the two
+                  loose shrubs flanking the entry steps.  No plant stands inside a retaining wall (off_walls)
   plant_belts     the tree belts inside the aerial's footprint: north (dark evergreen oaks; a low line NW of the
-                  pool; the big live oak behind the fireplace), east (leafy trees), south (the yellow-green screen
-                  with a few birches), west (a lower screen), each with a closed hedge / understorey along its lot
-                  side that hangs over the retaining walls' tops; four crown forms and a spread of sizes (belt_tree),
-                  none on the driveway's run to the lot edge; all broadleaf, kept under the sight lines of the views
-                  that see the yard (SIGHT_EYES)
+                  pool; the big live oak behind the fireplace), east (leafy trees 10-14 m and four tall evergreens
+                  beside the orchard / lawn, REDWOODS), south (the yellow-green screen with a few birches, 8-10 m SW of
+                  the front lawn), west (a lower screen), each with a closed hedge / understorey along its lot side;
+                  a belt stops at a retaining wall's high face and its hedge overhangs the face by 0.3 m at most
+                  (behind_walls); four crown forms and a spread of sizes (belt_tree), none on the driveway's run to
+                  the lot edge; kept under the sight lines of the views that see the yard (SIGHT_EYES / SIGHT_SKIP)
   plant_context   beyond the aerial: neighbour buildings seen in p28 (positions = p28 rays on the ground plane, +-2 m:
                   the tile-roofed house south of the lot and the one across its road, the shake-roofed building at the
                   SW corner, the grey-roofed house and the pool + pool house to the west), trees around them in
@@ -127,6 +131,11 @@ BIRCHES = [
 # p23 (winter, from under the roof) shows it beyond the column to its right, a 0.46 m rim (105 px a face at 45 deg).
 # (p23's fitted camera puts it 2.6 m further NE, on the lawn: the well-registered p21 wins.)
 PLANTER_TREE = (-11.0, 5.9)
+# r3b: the tall evergreens east of the orchard / lawn: ((x, y), top z over the pool deck, base radius) -- rw1's tip on p27
+# / p26 / p19 rays (16.5 m over the deck, its foot at ground 0.9), the others the dark mass stepping down to the SE
+REDWOODS = [((29.2, -15.0), 16.5, 2.7), ((30.4, -19.6), 14.0, 2.4), ((31.8, -23.2), 12.8, 2.2), ((33.0, -26.8), 11.5, 2.0)]
+SOUTH_SCREEN = (-38.0, -20.0)       # x range of the south belt raised to 8-10 m with 2 m of overhang (frame 15.0 s)
+OAK_LOW = 4.2                       # world z the fireplace oak's lower shoulders come down to (p22)
 
 # Views that are known to see these surfaces unobstructed by the boundary trees (camera centres in world metres, from
 # the registered p28 and the orbit frames at 159.5 s / 125.0 s / 144.0 s): belt and backdrop trees stay under the
@@ -335,25 +344,65 @@ def behind_walls(q, r, over=0.28):
     return q, zmin
 
 
+def _wall_obstacle(z0):
+    """Footprints of the wall pieces standing above the level z0 (+0.1): a plant on a bed at z0 may overhang the cap of
+    the retaining wall that holds its bed up, never the body of a wall that rises beside it.  Cached per 5 cm."""
+    from shapely.geometry import LineString
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    W = _walls()
+    key = round(z0 / 0.05)
+    cache = W.setdefault('obs', {})
+    if key not in cache:
+        g = unary_union([LineString([sg['a'], sg['b']]).buffer(sg['w'] / 2, cap_style=2) for sg in W['segs']
+                         if sg['top'] > z0 + 0.1])
+        cache[key] = (g, prep(g))
+    return cache[key]
+
+
+def _bed_level(q):
+    """The level of the bed a plan point belongs to: its ground's, or the low side's if it stands in a wall body."""
+    near = [sg for sg, c, d in _seg_near(q, 0.0) if d < sg['w'] / 2]
+    return min(sg['zlo'] for sg in near) if near else _gz(*q)
+
+
 def off_walls(q, r, clear=0.06):
-    """A shrub / bed plant whose footprint meets a wall body moves off it to the side its centre is on (its bed) until
-    its edge is `clear` from the face: it stands on that bed's level, not inside the wall or on the ground beyond."""
+    """A shrub / bed plant whose footprint (radius r) meets the body of a wall that rises above its bed moves to the
+    nearest spot (within 1 m) ON ITS OWN BED'S LEVEL whose distance from those walls is r + clear: it stands on that bed,
+    not inside a wall or on the ground beyond it.  Where the bed is too narrow (two walls converge) it takes the
+    roomiest spot within 1 m and the caller shrinks it to wall_room()."""
+    from shapely.geometry import Point
     q = np.asarray(q, float)[:2].copy()
-    for _ in range(3):
-        moved = False
-        for s, c, dist in _seg_near(q, r + clear):
-            n = np.array([-s['d'][1], s['d'][0]])
-            side = float(np.dot(q - c, n))
-            sg = 1.0 if side >= 0 else -1.0
-            if s['hi'] is not None and abs(side) < 0.05:
-                sg = -1.0 if np.dot(s['hi'], n) > 0 else 1.0           # on the line: the low side (the bed)
-            gap = abs(side) - s['w'] / 2
-            if gap < r + clear:
-                q = q + n * sg * (r + clear - gap)
-                moved = True
-        if not moved:
-            break
-    return q
+    if not _walls()['segs']:
+        return q
+    z0 = _bed_level(q)
+    fp, _ = _wall_obstacle(z0)
+    need = r + clear
+    if fp.is_empty or fp.distance(Point(q)) >= need - 1e-6:
+        return q
+    best, room = q, -1.0
+    for rad in np.arange(0.05, 1.01, 0.05):
+        n = max(12, int(2 * math.pi * rad / 0.08))
+        an = np.arange(n) * 2 * math.pi / n
+        for a in an:
+            c = q + rad * np.array([math.cos(a), math.sin(a)])
+            if abs(_gz(*c) - z0) >= 0.15:
+                continue
+            dd = fp.distance(Point(c))
+            if dd >= need:
+                return c
+            if dd > room:
+                best, room = c, dd
+    return best
+
+
+def wall_room(q):
+    """Distance from the plan point q to the nearest wall rising above its bed (inf without walls)."""
+    from shapely.geometry import Point
+    if not _walls()['segs']:
+        return float('inf')
+    fp, _ = _wall_obstacle(_bed_level(q))
+    return float('inf') if fp.is_empty else float(fp.distance(Point(np.asarray(q, float)[:2])))
 
 
 def _probe(V, F):
@@ -850,6 +899,30 @@ def conifer(geo, xy, h, r, rs, z=None, tiers=3):
         cone(geo, 'pl_leaf_conifer', (x, y), r * (1 - 0.62 * i / tiers), z + f0 * h, z + f1 * h, rs, n=7)
 
 
+def redwood(geo, xy, h, r, rs, z=None, tiers=6, base=0.2):
+    """A tall evergreen (coast redwood / cedar, p26 / p27 / p19): a straight stem, a narrow spire of lumpy tiers that
+    widen downward to r, foliage from base x h up, a thin spire at the tip."""
+    x, y = xy
+    z = _gz(x, y) if z is None else z
+    tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.5 * h), (x, y, z + 0.9 * h)],
+         [0.022 * h, 0.014 * h, 0.005 * h], n=5)
+    span = 0.86 - base
+    rz = span * h / tiers * 0.82
+    a0 = rs.uniform(0, 6.28)
+    for i in range(tiers):
+        t = i / (tiers - 1)
+        zc = z + h * (base + span * t) + rz * 0.6
+        rr = r * (1.0 - 0.74 * t) * rs.uniform(0.9, 1.08)
+        blob(geo, 'pl_leaf_conifer', (x, y, zc), (0.78 * rr, 0.78 * rr, rz), rs, level=1, lump=0.24)
+        for j in range(3 if t < 0.8 else 1):
+            a = a0 + i * 1.3 + j * 2.094 + rs.uniform(-0.4, 0.4)
+            q = 0.5 * rr
+            ll = 0.48 * rr
+            blob(geo, 'pl_leaf_conifer', (x + q * math.cos(a), y + q * math.sin(a), zc - 0.25 * rz),
+                 (ll, ll, 0.75 * rz), rs, level=0, lump=0.3)
+    cone(geo, 'pl_leaf_conifer', (x, y), 0.22 * r, z + 0.84 * h, z + h, rs, n=7)
+
+
 def poplar(geo, xy, h, r, rs, z=None):
     x, y = xy
     z = _gz(x, y) if z is None else z
@@ -919,32 +992,43 @@ def belt_tree(geo, xy, h, r, rs, leaf, z=None, form=None, far=False):
                  (rr, rr, 0.75 * rr), rs, level=1 if i < (3 if not far else 1) else lv, lump=lump)
 
 
-_SIGHT = None
+_SIGHT = {}
+# r3b: the east belt (the tall evergreens beside the orchard / lawn in p26 / p27 / p19 / 133.7 s, which p28 and the
+# 159.5 s orbit see standing over the lawn's and the orchard's east ends) keeps only the NE eyes' lines to the play area,
+# the garden and the pool: SIGHT_SKIP = belt -> (eye indices, targets) left out of its cap
+SIGHT_SKIP = {'east': ((0, 1), ('site.lawn_synthetic', 'site.orchard'))}
 
 
-def sight_cap(x, y, r):
-    """Highest crown top at (x, y) (crown radius r) that stays under every SIGHT_EYES -> SIGHT_TARGETS line."""
-    global _SIGHT
-    if _SIGHT is None:
+def _sight_pts(eid):
+    if eid not in _SIGHT:
         T = []
-        for eid in SIGHT_TARGETS:
-            ring = np.asarray(plan.site_ring(eid), float)
-            ring = np.vstack([ring, ring[:1]])
-            for a, b in zip(ring[:-1], ring[1:]):
-                n = max(1, int(np.linalg.norm(b[:2] - a[:2]) / 1.5))
-                for k in range(n):
-                    q = a + (b - a) * k / n
-                    T.append((q[0], q[1], _gz(q[0], q[1])))
-        _SIGHT = np.array(T)
+        ring = np.asarray(plan.site_ring(eid), float)
+        ring = np.vstack([ring, ring[:1]])
+        for a, b in zip(ring[:-1], ring[1:]):
+            n = max(1, int(np.linalg.norm(b[:2] - a[:2]) / 1.5))
+            for k in range(n):
+                q = a + (b - a) * k / n
+                T.append((q[0], q[1], _gz(q[0], q[1])))
+        _SIGHT[eid] = np.array(T)
+    return _SIGHT[eid]
+
+
+def sight_cap(x, y, r, skip=None):
+    """Highest crown top at (x, y) (crown radius r) that stays under every SIGHT_EYES -> SIGHT_TARGETS line
+    (skip: (eye indices, targets) whose lines are not kept)."""
     cap = 1e9
     p = np.array([x, y])
-    for e in SIGHT_EYES:
+    for ie, e in enumerate(SIGHT_EYES):
         e = np.asarray(e, float)
-        d = _SIGHT[:, :2] - e[:2]
+        tg = [t for t in SIGHT_TARGETS if not (skip and ie in skip[0] and t in skip[1])]
+        if not tg:
+            continue
+        S = np.vstack([_sight_pts(t) for t in tg])
+        d = S[:, :2] - e[:2]
         L2 = (d ** 2).sum(1)
         t = np.clip(((p - e[:2]) * d).sum(1) / L2, 0.0, 1.0)
         lat = np.linalg.norm(e[:2] + t[:, None] * d - p, axis=1)
-        zl = e[2] + t * (_SIGHT[:, 2] - e[2])
+        zl = e[2] + t * (S[:, 2] - e[2])
         m = (lat < r + 0.4) & (t > 0.02) & (t < 0.999)
         if m.any():
             cap = min(cap, float(zl[m].min()) - 0.3)
@@ -975,22 +1059,28 @@ def _seed(name):
 # the foot to the aerial's crown centre.
 #   tree_patio_a / _b  crape myrtles (kind 'vase').  p21: ONE pale trunk forking at 2.3 m (a, 169 px at 18.6 m) / 1.3 m
 #                      (b) into steep limbs, a broad flat-topped vase of bare limbs with small leaf tufts at their ends;
-#                      a reaches 3.7 m south and 2.6 m north of its trunk, b 2.4 m north; tops 7.2 / 7.0 m (the tallest
-#                      twigs 512 px over a's foot); feet = the trunks' bases in the winter aerial (1132, 788) /
-#                      (1224, 868), which p21's foot rays confirm (0.3 m)
+#                      tops 7.2 / 7.0 m (the tallest twigs 512 px over a's foot); feet = the trunks' bases in the winter
+#                      aerial (1132, 788) / (1224, 868), which p21's foot rays confirm (0.3 m).  r3b: the crown centred
+#                      on the trunk (a: north reach 3.1 m, as the checker measured; r3's 'off' south shift dropped), 3-4
+#                      primary limbs r 0.065-0.08 each forking twice (vase_tree)
 #   tree_patio_nw      p21: foot ray (1745, 1070) -> (-8.85, 4.57); p23 (bare, 6.8 m away): the trunk forks at ~2.1 m
-#                      into 5-6 steep limbs, the vase 3.2-3.8 m wide; top 5.6-5.8 m
+#                      into steep limbs, the vase 3.2-3.8 m wide; top 5.6-5.8 m; r3b: its crown centred on the trunk
 #   jmaple_planter     p20: three green-grey stems from one foot, on p20's ray (2300, 1164) inside the planter's west
 #                      bulge = (8.25, -6.35); long ascending limbs with layered sprays, sky between them; left edge
 #                      2.5 m from the trunk at 9.4 m; top 6.2 m over the planter (p20: 19.9 deg up); p21's left edge
 #   jmaple_stairs      p21's right edge (trunk outside the frame, 5.4 m from the camera): a closed layered dome whose
 #                      left edge stands at az 24.8 deg at 3.2 m (r 2.5), 33.5 deg at 4.4 m (r 1.8), 39.5 deg at 5.4 m
-#                      (r 1.2); foliage down to ~2.2 m; p22: lime green, x 680-905 of 1100, top 5.3 m
+#                      (r 1.2); foliage down to ~2.2 m; p22: lime green, x 680-905 of 1100, top 5.3 m.  r3b: its foot on
+#                      the stair bed (9.15, 1.5), z ~0.43 (the checker's rays), the crown leaning SW to (8.6, 1.1)
 #   jmaple_upper       the upright yellow-green tree left of the fireplace in p22 (a coral-bark maple: pink-red bare
 #                      twigs in the winter aerial, r2 had it red-leaved and 3 m): foot at the low end of the bare crown,
 #                      aerial px (1424, 243), in the upper terrace bed; 3.2 m wide in p22, bare to ~2 m
 #   tree_planter_lawn  p20's left foreground: palmate leaves = a large green Japanese maple in the lawn's planter;
-#                      p18 (21.7 m away): a broad low dome 6.8 m wide, top 6.0 m, foliage down to ~1.7 m
+#                      p18 (21.7 m away): a broad low dome 6.8 m wide, top 6.0-6.2 m, foliage down to ~1.7 m; r3b: foot =
+#                      the bare limbs' hub in the aerial (1740, 1165) at z 1.5-2.5 = (10.5, -16.6), inside the planter
+#                      (r3 had it 2 m off, on the lawn), the crown about it
+#   tree_porch         the dogwood left of the entry steps (hero / p01, r3b): 1.9-2.2 m wide, layered near-horizontal
+#                      branches (flat pads), foot (-22.2, -18.5)
 FORMS = {
     'tree_patio_a': dict(kind='vase', r=3.1, foot_px=(1132, 788), fork=2.3, tr=0.15, limbs=4),
     'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.15, limbs=4),
@@ -1241,7 +1331,9 @@ def shrubs():
     big = []
     for u, v, rp, hh, mat in BED_SHRUBS:
         r = (rp + 1.5) * 0.0302 * 1.12
-        q = off_walls(_foot_px((u, v)), r)              # r3b: the red shrubs had stood inside the terrace wall
+        q = off_walls(_foot_px((u, v)), 1.25 * r)       # r3b: the red shrubs had stood inside the terrace wall
+        k = min(1.0, (wall_room(q) - 0.06) / (1.25 * r))  # where the terrace strip is narrower than it (the fireplace
+        r, hh = r * max(0.3, k), hh * (1.0 + 0.5 * (1.0 - k))  # end, 0.3-0.5 m in the model): a slim, taller shrub
         big.append((q, r, hh, mat))
         keep_off.append(Point(q).buffer(r + 0.15))
     stds = [off_walls(_foot_px(uv), 0.3) for uv in STANDARDS]
@@ -1253,7 +1345,8 @@ def shrubs():
 
     def mound(q, r, rs, hh=None):
         hh = (rs.uniform(0.95, 1.5) * r if rs.rand() < 0.85 else rs.uniform(1.6, 2.2) * r) if hh is None else hh
-        q = off_walls(q, r)                             # r3b: never inside a wall body; on its bed's level
+        q = off_walls(q, 1.15 * r)                      # r3b: never inside a wall body; on its bed's level
+        r = min(r, max(0.12, (wall_room(q) - 0.06) / 1.15))
         z = _gz(q[0], q[1])
         return blob(geo, mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5], (q[0], q[1], z + 0.25 * hh),
                     (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
@@ -1327,7 +1420,7 @@ def shrubs():
                 d += step * rs.uniform(0.9, 1.1)
                 if not inbed.contains(p) or avoid.contains(p):
                     continue
-                q = off_walls((p.x, p.y), 0.18)
+                q = off_walls((p.x, p.y), 0.26)
                 zq = _gz(q[0], q[1])
                 rr = rs.uniform(0.17, 0.22)
                 blob(geo, ('pl_leaf', 'pl_leaf', 'pl_leaf_dark', 'pl_leaf_light')[rs.randint(4)],
@@ -1353,21 +1446,25 @@ def shrubs():
 
 
 # ---- tree belts inside the aerial's footprint -----------------------------------------------------------------------
-def _belt(geo, pg, step, rs, pick, inner):
+def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=()):
     """Trees on a jittered grid inside the belt polygon (one in seven left out, sizes spread: a belt is a ragged
-    screen, not a row of equal crowns); a crown may overhang the lot side by 1 m at most and stays under the sight
-    lines of the views that see the yard (sight_cap)."""
+    screen, not a row of equal crowns); a crown may overhang the lot side by over(q) (1 m) at most, stays under the
+    sight lines of the views that see the yard (sight_cap; skip: lines not kept) and behind a retaining wall's face
+    (r3b: by 0.3 m at most).  avoid: ((x, y), r) spots left to other trees."""
     from shapely.geometry import Point
     n = 0
     for q in _scatter(pg.buffer(-0.8), step, rs, jitter=0.42):
         kind, h, r, leaf = pick(q, rs)
         if rs.rand() < 0.14:
             continue
+        if any(math.hypot(q[0] - a[0], q[1] - a[1]) < ra for a, ra in avoid):
+            continue
         k = rs.choice((0.72, 0.88, 1.0, 1.0, 1.18))
         h, r = h * k, r * (0.5 + 0.5 * k) * rs.uniform(0.85, 1.1)
         d_in = pg.boundary.distance(Point(q))
-        r = min(r, max(1.4, d_in + 1.0)) if _near_lot(q, pg) else r
-        cap = sight_cap(q[0], q[1], r) - _gz(q[0], q[1])
+        r = min(r, max(1.4, d_in + (1.0 if over is None else over(q)))) if _near_lot(q, pg) else r
+        q, _ = behind_walls(q, 1.1 * r, 0.3)
+        cap = sight_cap(q[0], q[1], r, skip) - _gz(q[0], q[1])
         if cap < 3.5:
             continue
         if cap < h:
@@ -1382,7 +1479,7 @@ def _belt(geo, pg, step, rs, pick, inner):
     return n
 
 
-def _hedge(geo, pg, rs, mats, h0, h1):
+def _hedge(geo, pg, rs, mats, h0, h1, skip=None):
     """The closed understorey / clipped hedge along a belt's lot side: mounds to the ground, 2.5-4 m high."""
     n = 0
     inner = pg.buffer(-0.75)        # r3: the mounds hang 0.4-0.75 m over the belt's edge = over the retaining walls'
@@ -1398,14 +1495,36 @@ def _hedge(geo, pg, rs, mats, h0, h1):
             d += r * 1.55
             if not _near_lot(q, pg, 4.0):
                 continue
+            # r3b: on the bank behind a retaining wall, its face showing (p22 / p23 / p24): the mound overhangs the
+            # face by 0.28 m at most and stops at the wall's cap (it had stood 1.2 m in front of the north wall)
+            q, ztop = behind_walls(q, r * 1.12, 0.28)
             z = _gz(q[0], q[1])
-            h = min(rs.uniform(h0, h1), sight_cap(q[0], q[1], r) - z)
+            zmin = z - 0.05 if ztop is None else max(z - 0.05, ztop)
+            h = min(rs.uniform(h0, h1), sight_cap(q[0], q[1], r, skip) - z)
             if h < 1.2:
                 continue
             blob(geo, mats[rs.randint(len(mats))], (q[0], q[1], z + 0.42 * h), (r, r, 0.60 * h), rs, level=1, lump=0.12,
-                 zmin=z - 0.05)
+                 zmin=zmin)
             n += 1
     return n
+
+
+def _clip_walls(pg, depth=8.0):
+    """The belt polygon less the ground on the LOW side of every retaining wall it mostly stands behind (from the
+    wall's high face out to `depth`)."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    cut = []
+    for s in _walls()['segs']:
+        if s['hi'] is None:
+            continue
+        a, b, n = s['a'], s['b'], s['hi']
+        f0, f1 = a + n * s['w'] / 2 - s['d'] * 0.3, b + n * s['w'] / 2 + s['d'] * 0.3
+        low = Polygon([f0, f1, f1 - n * depth, f0 - n * depth])
+        high = Polygon([f0, f1, f1 + n * depth, f0 + n * depth])
+        if pg.intersection(high).area > max(1.0, pg.intersection(low).area):
+            cut.append(low)
+    return pg.difference(unary_union(cut)) if cut else pg
 
 
 def _near_lot(q, pg, margin=2.5):
@@ -1479,17 +1598,23 @@ def belts():
         return 'oak', rs.uniform(7.0, 11.0), rs.uniform(2.8, 4.0), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_light')[
             rs.randint(3) if u > 0.4 else 0]
 
-    def east(q, rs):
+    def east(q, rs):                                    # r3b: 10-14 m (p26 / p27 / p19: a tall screen over the lawn)
         u = rs.rand()
-        return 'oak', rs.uniform(8.0, 12.5), rs.uniform(2.8, 4.0), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_yellow')[
+        return 'oak', rs.uniform(10.0, 14.0), rs.uniform(3.0, 4.2), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_yellow')[
             0 if u < 0.5 else 1 if u < 0.85 else 2]
 
     def south(q, rs):
         u = rs.rand()
         if u < 0.08:
             return 'birch', rs.uniform(9, 11), rs.uniform(2.2, 2.8), None
+        if SOUTH_SCREEN[0] <= q[0] <= SOUTH_SCREEN[1]:  # r3b: the screen SW of the front lawn, 8-10 m (frame 15.0 s)
+            return 'oak', rs.uniform(8.0, 10.0), rs.uniform(2.8, 3.6), ('pl_leaf', 'pl_leaf_dark', 'pl_leaf_light')[
+                0 if u < 0.5 else 1 if u < 0.8 else 2]
         return 'oak', rs.uniform(5.0, 8.5), rs.uniform(2.4, 3.4), ('pl_leaf_yellow', 'pl_leaf_light', 'pl_leaf')[
             0 if u < 0.5 else 1 if u < 0.8 else 2]
+
+    def south_over(q):
+        return 2.0 if SOUTH_SCREEN[0] <= q[0] <= SOUTH_SCREEN[1] else 1.0
 
     # the aerial's footprint ends inside the belts: carry each belt on to the edge of plan.EXTENT
     x0, y0, x1, y1 = plan.EXTENT
@@ -1503,30 +1628,45 @@ def belts():
     # nothing on the driveway, its hidden run to the lot's south edge, the lane beyond (zone ground: STREET)
     free = _drive_keep()
     pn, pe, ps, pw = (g.difference(free) for g in (pn, pe, ps, pw))
+    # r3b: a belt that reaches over a retaining wall onto its LOW side stops at the wall's high face (trees_north ran
+    # ~2 m past the north wall: its hedge buried the wall's face, which p22 / p23 / p24 show bare)
+    pn, pe, ps, pw = (_clip_walls(g) for g in (pn, pe, ps, pw))
 
     def west(q, rs):                                    # the aerial's left edge: a hedge screen with small trees
         return 'oak', rs.uniform(5.0, 8.5), rs.uniform(2.2, 3.2), ('pl_leaf_dark', 'pl_leaf', 'pl_leaf_light')[
             rs.randint(3)]
     n = 0
-    for pg, step, name, pick in ((pn, 4.4, 'belt_n', north), (pe, 4.3, 'belt_e', east), (ps, 3.9, 'belt_s', south),
-                                 (pw, 4.6, 'belt_w', west)):
+    # r3b: the tall evergreens east of the orchard / lawn (p27: a conifer tip 16 m over its foot at (29, -15), checked on
+    # p26 / p19 / frame 133.7 s; p28: the dark evergreen mass there), standing over the belt (no sight cap: p28 and the
+    # 159.5 s orbit see them over the lawn's and the orchard's east ends)
+    rs = _seed('redwoods')
+    for (x, y), top, r in REDWOODS:
+        redwood(geo, (x, y), top - _gz(x, y), r, rs)
+        n += 1
+    avoid = [((x, y), r + 1.2) for (x, y), top, r in REDWOODS]
+    for pg, step, name, pick, kw in ((pn, 4.4, 'belt_n', north, {}),
+                                     (pe, 4.3, 'belt_e', east, dict(skip=SIGHT_SKIP['east'], avoid=avoid)),
+                                     (ps, 3.9, 'belt_s', south, dict(over=south_over)), (pw, 4.6, 'belt_w', west, {})):
         for g in getattr(pg, 'geoms', [pg]):
             if g.area > 4.0:
-                n += _belt(geo, g, step, _seed(name), pick, lot)
+                n += _belt(geo, g, step, _seed(name), pick, lot, **kw)
     # the screens are closed down to the ground: a hedge / understorey mass along each belt's lot side (frame 125.0 s:
     # a yellow-green hedge wall behind the north retaining wall; 159.5 s: a dark clipped hedge along the south side)
     nh = 0
-    for pg, name, mats, h0, h1 in ((pn, 'hedge_n', ('pl_leaf_light', 'pl_leaf_light', 'pl_leaf'), 2.8, 4.0),
-                                   (pe, 'hedge_e', ('pl_leaf', 'pl_leaf_dark'), 2.5, 3.6),
-                                   (ps, 'hedge_s', ('pl_leaf_dark', 'pl_leaf_dark', 'pl_leaf'), 2.5, 3.6)):
+    for pg, name, mats, h0, h1, sk in ((pn, 'hedge_n', ('pl_leaf_light', 'pl_leaf_light', 'pl_leaf'), 2.8, 4.0, None),
+                                       (pe, 'hedge_e', ('pl_leaf', 'pl_leaf_dark'), 2.5, 3.6, SIGHT_SKIP['east']),
+                                       (ps, 'hedge_s', ('pl_leaf_dark', 'pl_leaf_dark', 'pl_leaf'), 2.5, 3.6, None)):
         for g in getattr(pg, 'geoms', [pg]):
             if g.area > 4.0:
-                nh += _hedge(geo, g, _seed(name), mats, h0, h1)
+                nh += _hedge(geo, g, _seed(name), mats, h0, h1, sk)
     # the big live oak NE of the fireplace (r3): p22 sees its dark dome behind the fireplace, 11.4 m wide, top 12 m over
     # the pool deck at its range (25 m); in p28 it hides the fireplace and the pool's north corner (the aerial's
     # canopy pixel (1680, 180) meets p28's crown top at 8 m, 3.5 m SW of the stem).  It stands above the sight lines
     # that keep the belt low elsewhere.
-    big_tree(geo, (10.0, 12.0), 12.0 - _gz(10.0, 12.0), 5.6, _seed('oak_fireplace'), leaf=('pl_leaf_dark', 'pl_leaf'))
+    # r3b: its lower shoulders come down to ~4.2 m (p22: the crown meets the chimney's top behind it, not a ball on a
+    # bare trunk)
+    big_tree(geo, (10.0, 12.0), 12.0 - _gz(10.0, 12.0), 5.6, _seed('oak_fireplace'), leaf=('pl_leaf_dark', 'pl_leaf'),
+             low=5, low_z=OAK_LOW - _gz(10.0, 12.0))
     # frame 137.2 s (from the fireplace toward the SW): a rounded ~10 m crown and a tall dark evergreen at the frame's
     # left edge, both in the south belt behind the arbor (directions from that frame, range = the belt)
     rs = _seed('south_extra')
@@ -1622,7 +1762,7 @@ def context():
     mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_yellow']
     n = 0
     lotc = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
-    for q in _scatter(ring, 7.6, rs, jitter=0.48):
+    for q in _scatter(ring, 8.2, rs, jitter=0.48):       # r3b: 7.6 -> 8.2 (budget: birch strands, redwoods, roses)
         x, y = q
         d = max(abs(x - lotc[0]) - (x1 - x0) / 2, abs(y - lotc[1]) - (y1 - y0) / 2)
         # clumps and gaps: a slow field decides how many grid points carry a tree (15 .. 90 %)

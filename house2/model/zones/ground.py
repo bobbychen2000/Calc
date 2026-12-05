@@ -204,6 +204,10 @@ WALL_LINES = {
     'hedge_path_sw': dict(world=[(9.97, -14.02), (9.98, -14.30), (9.62, -14.66), (9.25, -15.10)],
                           tops=[0.95, 0.75, 0.55, 0.40]),
 }
+# walls that butt obliquely into another one: (start, end) carried on by so many metres, so that both corners of the
+# end face lie inside the other wall's body (the lower terrace wall meets the north wall's face at 45 deg: one corner
+# stood 0.2 m short of it, and the bed's ramp showed through the gap as a light wedge in p23)
+RUN_INTO = {'site.wall_terrace_lower': (0.40, 0.0)}
 # level shelves behind retaining walls (on the side away from `away`): the ground within `w` m of the wall's face at
 # the wall's top + dz, rising `slope` m / m away from it -- p22 / p26 / p23 show the planting directly at the top of
 # the upper terrace wall; without it the membrane left a trench 0.4-1.0 m wide at bed level behind the wall east of
@@ -211,13 +215,16 @@ WALL_LINES = {
 SHELVES = {
     'site.wall_terrace_upper': dict(w=1.6, dz=-0.05, slope=0.20, away=(0.0, 0.0)),
     'site.wall_north': dict(w=1.2, dz=-0.05, slope=0.15, away=(-10.0, 0.0)),
-    'hedge_path_sw': dict(w=0.8, dz=-0.05, slope=0.45, away=(8.6, -14.0)),
+    'hedge_path_sw': dict(w=0.8, dz=-0.10, slope=0.40, away=(8.6, -14.0)),
 }
 # fixed levels that are not survey areas (world polygons): the bed between the hearth / low wall and the upper block
 # wall behind the fireplace's SE side (p24: the quince's bed ~0.9-1.0 m below the wall top, just under the hearth cap)
 LEVELS = [
     ('bed_fireplace_se', [(7.19, 5.05), (7.82, 5.48), (9.70, 3.56), (9.70, 2.0), (8.72, 2.0), (8.72, 3.69),
                           (7.84, 4.31)], 0.45),
+    # the upper terrace bed (0.50) runs on to the north wall's face, which stands 0.6 m north of the surveyed line:
+    # left free, the strip between the lower terrace wall and the face rose in a bump to 1.0 (p23: a light wedge)
+    ('bed_upper_terrace_n', [(-3.85, 13.62), (-0.66, 13.60), (-0.90, 13.0), (-3.20, 13.0)], 0.50),
 ]
 # the surveyed pool patio runs on behind the hearth's SE end to (8.98, 4.8) (the aerial's grey hearth cap traced as
 # paving): p24 shows the planted bed there -- the patio is cut off by these LEVELS polygons
@@ -280,9 +287,10 @@ PROFILES = {
 # (level), the bank between them convex (t ** pow, t = 0 at v1): the orchard rises from just under the lawn wall's
 # cap (0.50) to the play area's south edge, which itself rises east (1.76 at its SW corner, 2.0 at its SE: plan
 # SLOPES); p18 puts the ground at fruit_1 / fruit_2 (v 1105; trunk bases rows 865 / 858) at 1.08 / 1.15 and shows no
-# shelf behind the cap; fruit_4's base (v 960) in p28 at ~1.68 (pow 0.9 had 0.93 / 0.95 and 1.65: the bank bulges more)
+# shelf behind the cap; fruit_4's base (v 960) in p28 at ~1.68 (pow 0.9 had 0.93 / 0.95 and 1.65: the bank bulges
+# more); z_near 0.30 keeps the soil 0.15 m behind the cap at its level
 TWISTS = {
-    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.38, pow=0.67),
+    'site.orchard': dict(u=(1900, 2300), v=(905, 1210), z_far=(1.79, 1.99), z_near=0.30, pow=0.67),
 }
 # level pads: a surveyed area whose level is carried `pad` m beyond its outline (the vegetable garden: its fence stands
 # on the outline, so the fence line and a margin outside it are on the garden's level), and whose surrounding
@@ -396,6 +404,10 @@ def _wall_specs(zf):
             for k, k2 in ((0, 1), (-1, -2)):                # the ends too: the run-on puts the end face on the outline
                 e = line[k] - line[k2]
                 line[k] = line[k] - e / max(np.linalg.norm(e), 1e-9) * w / 2
+        for k, k2, L in ((0, 1, RUN_INTO.get(name, (0, 0))[0]), (-1, -2, RUN_INTO.get(name, (0, 0))[1])):
+            if L > 0:                                   # carried on into the wall it butts against
+                e = line[k] - line[k2]
+                line[k] = line[k] + e / max(np.linalg.norm(e), 1e-9) * L
         out.append(dict(name=name, line=line, w=w, top=top, tops=None,
                         mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
     return out
@@ -803,10 +815,13 @@ def gz(x, y):
     y = np.array(y, float)
     shp = x.shape
     x, y = x.ravel().copy(), y.ravel().copy()
-    pts = shapely.points(x, y)
-    d = shapely.distance(_G['wl'], pts)
-    near = (d < WALL_D) & (d > 1e-6)
-    if near.any():
+    on = shapely.distance(_G['wl'], shapely.points(x, y)) <= 1e-6
+    for _ in range(3):                                  # in a corner between two walls: pushed off both in turn
+        pts = shapely.points(x, y)
+        d = shapely.distance(_G['wl'], pts)
+        near = (d < WALL_D - 1e-3) & ~on
+        if not near.any():
+            break
         c = shapely.get_coordinates(shapely.shortest_line(_G['wl'], pts[near])).reshape(-1, 2, 2)
         v = c[:, 1] - c[:, 0]
         p = c[:, 0] + v / np.linalg.norm(v, axis=1)[:, None] * WALL_D

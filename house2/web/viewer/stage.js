@@ -109,6 +109,10 @@ export class Stage {
     this.picture = new Picture(this);
     this.refine = false;                    // progressive refinement of stills (main.js turns it on)
     this.skyMean = new THREE.Color(0, 0, 0);
+    this.skyGround = new THREE.Color(0, 0, 0);
+    this.eUp = 0;                           // the sky's irradiance / pi on a level surface (luminance), for the level
+    this.levelExp = 1;                      // exposure factor that keeps a level sunlit surface at LOOK.level
+    this.sunAnim = null;                    // a sun swept between two views' times of day
     window.addEventListener('resize', () => this.resize());
     // iOS may take the GPU back (memory pressure, the app in the background): three re-creates its own resources on
     // restore (its listeners were added first), the image-based light is a render target and is baked again here
@@ -137,33 +141,73 @@ export class Stage {
     this.applyLight();
   }
 
-  setSun(az, el) { this.sunDir = { az, el }; this.applyLight(); }
+  // ms > 0: swept there (the shortest way round in azimuth) with the shadows following; the image-based light, whose
+  // sun glow moves with it, is rebuilt once at the end
+  setSun(az, el, ms = 0) {
+    const to = this.sunAnim ? this.sunAnim.to : this.sunDir;
+    const daz = ((az - to.az) % 360 + 540) % 360 - 180;
+    if (Math.abs(daz) < 1e-3 && Math.abs(el - to.el) < 1e-3) return;
+    if (ms > 0 && this.time === 'day' && this.envRT) {
+      const from = { ...this.sunDir }, dz = ((az - from.az) % 360 + 540) % 360 - 180;
+      this.sunAnim = { from, daz: dz, del: el - from.el, to: { az, el }, t0: performance.now(), ms };
+      this.needs = true;
+      return;
+    }
+    this.sunAnim = null;
+    this.sunDir = { az, el };
+    this.applyLight();
+  }
 
   setTime(t) { this.time = t; this.applyLight(); }
 
-  applyLight() {
+  // the sun's light, its direction in the dome, and the exposure that goes with its height; returns the sun's
+  // direction (three axes)
+  placeSun() {
     const L = LOOK[this.time];
     const el = THREE.MathUtils.degToRad(this.time === 'dusk' ? 1.5 : this.sunDir.el);
     const az = THREE.MathUtils.degToRad(this.time === 'dusk' ? this.sunDir.az + 95 : this.sunDir.az);
     // unit vector toward the sun in model axes, then three axes
     const d = toGL([Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)]);
-    this.sky.set(this.time, d);
     // at dusk the "sun" light is the bright part of the sky, well above the horizon
     const lit = this.time === 'dusk' ? toGL([Math.sin(az) * 0.94, Math.cos(az) * 0.94, 0.34]).normalize() : d;
     this.sun.position.copy(this.centre).addScaledVector(lit, 120);
     this.sun.target.position.copy(this.centre);
     this.sun.color.set(L.sunColor);
     this.sun.intensity = L.sun;
-    this.renderer.toneMappingExposure = L.exposure;
+    // A camera exposes for the light on the scene: a level sunlit surface keeps its value whatever the sun's height,
+    // in part (levelK) -- a high summer sun still reads a little brighter than a low one.
+    this.levelExp = 1;
+    if (L.level && this.eUp > 0) {
+      const c = this.sun.color, lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+      const G = (e) => L.sun * lum / Math.PI * Math.sin(THREE.MathUtils.degToRad(Math.max(e, 3))) + this.eUp;
+      this.levelExp = Math.pow(G(L.levelEl) / G(this.sunDir.el), L.levelK);
+    }
+    this.renderer.toneMappingExposure = L.exposure * this.levelExp;
+    return d;
+  }
+
+  applyLight() {
+    const L = LOOK[this.time];
+    // the lighting sky's upper hemisphere: its mean radiance (picture.js, looks/cover.js) and its irradiance on a
+    // level surface (cosine-weighted samples); its ground, as the environment map holds it (picture.js)
+    this.skyMean.setRGB(0, 0, 0);
+    let eUp = 0;
+    for (let i = 0; i < 64; i++) {
+      const a = i * 2.399963, u = (i + 0.5) / 64;
+      let y = u, c = Math.sqrt(1 - y * y);
+      this.skyMean.add(skyRadiance(this.time, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env));
+      y = Math.sqrt(1 - u); c = Math.sqrt(u);
+      const r = skyRadiance(this.time, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env);
+      eUp += 0.2126 * r.r + 0.7152 * r.g + 0.0722 * r.b;
+    }
+    this.skyMean.multiplyScalar(1 / 64);
+    this.eUp = eUp / 64;                   // as an albedo multiplier (irradiance / pi), like the sun's term below
+    this.skyGround.copy(groundRadiance(this.time, L.env)).multiplyScalar(Math.PI);
+    const d = this.placeSun();
+    this.sky.set(this.time, d);
     if (this.envRT) this.envRT.dispose();
     this.envRT = this.sky.environment(this.pmrem, this.time, d, L.env);
     this.scene.environment = this.envRT.texture;
-    this.skyMean.setRGB(0, 0, 0);          // mean radiance of the lighting sky's upper hemisphere (picture.js)
-    for (let i = 0; i < 64; i++) {
-      const y = (i + 0.5) / 64, a = i * 2.399963, c = Math.sqrt(1 - y * y);
-      this.skyMean.add(skyRadiance(this.time, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env));
-    }
-    this.skyMean.multiplyScalar(1 / 64);
     this.picture.reset();
     this.shadowsChanged();
     this.envGain = L.env;                // the image-based light is this much brighter than the sky looks: mirror-like
@@ -240,26 +284,37 @@ export class Stage {
   skyRadiance(d) { return skyRadiance(this.time, d, LOOK[this.time].env); }
 
   // one animation frame: a plain render when something changed, else refinement passes until the still converges
-  // Exposure follows the view as a photographer's would: looking at the faces the sun lights, the calibrated value;
-  // looking at the shaded side (toward the sun's side of the sky), opened up - the daylight photographs of the street
-  // front show its shaded white walls near 235, not 180.
+  // Exposure: the level for the sun's height (placeSun), opened up a little (LOOK.backlit) when the view looks toward
+  // the sun's side of the sky at the shaded faces, as a photographer would.  It was 1.5x while one winter sun left
+  // every showcase facade in shade; with the views' own suns that made the shade read as bright as the sun.  Steep
+  // views (the aerial) are never opened.
   meter() {
     const L = LOOK[this.time];
     let k = 1;
-    if (this.time === 'day' && this.sunDir && this.autoExposure !== false) {
+    if (this.time === 'day' && this.sunDir && this.autoExposure !== false && LOOK.backlit) {
       const f = this.camera.getWorldDirection(new THREE.Vector3());
       const az = THREE.MathUtils.degToRad(this.sunDir.az);
       const sun = toGL([Math.sin(az), Math.cos(az), 0]);
       const flat = Math.hypot(f.x, f.z);
       const toward = flat > 1e-6 ? (f.x * sun.x + f.z * sun.z) / flat : 0;
-      k = 1 + 0.5 * THREE.MathUtils.smoothstep(toward, -0.15, 0.75) * THREE.MathUtils.smoothstep(flat, 0.35, 0.8);
+      k = 1 + LOOK.backlit * THREE.MathUtils.smoothstep(toward, -0.15, 0.75) * THREE.MathUtils.smoothstep(flat, 0.35, 0.8);
     }
-    this.renderer.toneMappingExposure = L.exposure * k;
+    this.renderer.toneMappingExposure = L.exposure * this.levelExp * k;
+  }
+
+  // a sun sweep in progress: move the light and the dome's sun, redraw the shadows; at the end the full light
+  stepSun() {
+    const a = this.sunAnim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t * t * (3 - 2 * t);
+    if (t >= 1) { this.sunAnim = null; this.sunDir = { ...a.to }; this.applyLight(); return; }
+    this.sunDir = { az: a.from.az + a.daz * e, el: a.from.el + a.del * e };
+    this.sky.setSunDir(this.placeSun());
+    this.shadowsChanged();
   }
 
   frame() {
     if (this.lost) return;
     if (!this.fixed) this.controls.update();
+    if (this.sunAnim) this.stepSun();
     if (this.needs) {
       this.needs = false;
       this.meter();
