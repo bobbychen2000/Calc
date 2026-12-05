@@ -362,7 +362,8 @@ const PAL = {
   oak: { main: [[52, 66, 30], [60, 74, 34], [44, 58, 26], [66, 80, 40]], accent: [[92, 104, 52], [36, 48, 22], [80, 86, 50]], twig: [62, 52, 42] },
   // r4 (blobs lane): the hedges' fringes -- p22's yellow-green screen behind the north wall (lit leaves ~150 165 70,
   // the mass 57 64 30), the mid-green and the dark olive clipped evergreens (p18, frame 159.5 s)
-  hedgeYG: { main: [[124, 140, 46], [136, 150, 52], [110, 126, 40], [128, 140, 62]], accent: [[160, 166, 78], [88, 106, 34], [146, 150, 92]], twig: [84, 70, 52] },
+  // (r4c: a shade darker and less saturated -- the orchard balls read 118 against 84 at 140.5 s, p24's screen B / G 0.27 against 0.5)
+  hedgeYG: { main: [[110, 124, 52], [120, 132, 58], [98, 112, 46], [114, 124, 64]], accent: [[142, 148, 82], [78, 94, 38], [130, 134, 92]], twig: [84, 70, 52] },
   hedgeMid: { main: [[76, 100, 38], [86, 110, 42], [68, 90, 34], [82, 104, 50]], accent: [[118, 136, 62], [52, 74, 30]], twig: [70, 58, 44] },
   hedgeOlive: { main: [[58, 70, 30], [66, 78, 34], [50, 62, 26], [70, 82, 42]], accent: [[96, 108, 54], [40, 52, 24], [84, 92, 56]], twig: [62, 52, 42] },
   // (r4c checker: the blue-green read cold beside the photos' olive evergreens (Lab hue ~107): warmed to a dark olive-green)
@@ -424,9 +425,10 @@ const LEAVES = {
     // (r4c checker: 4 cm leaves read coarse on a clipped hedge -- 3 cm, ~1.8 x as many: the same coverage)
     draw: drawCluster(PAL.hedgeMid, { n: 3700, len: 0.030, wid: 0.5, rad: 0.47, core: 0.5, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.75,
       cells: [{ pal: PAL.hedgeYG }, { pal: PAL.hedgeMid }, { pal: PAL.hedgeOlive }, { pal: PAL.hedgeBlue, gloss: 0.25 }] }) },
-  // (round 4 blobs: gain 1 read the live oaks 0.55-0.7 x the photos' values in p22 / p28 -- 'olive, lit on top')
+  // (round 4 blobs: gain 1 read the live oaks 0.55-0.7 x the photos' values in p22 / p28 -- 'olive, lit on top'; r4c: the
+  // fireplace oak still 37 against 73 at p22 and greyer there (sat 0.36): x 1.25, less saturated)
   pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,
-    gain: [1.75, 1.65, 1.25], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
+    gain: [2.2, 2.05, 1.75], sat: 0.85, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     draw: drawCluster(PAL.oak, { n: 650, len: 0.045, wid: 0.45, rad: 0.45, belly: 0.4, tipw: 0.6, accent: 0.2, twigs: 3, gloss: 0.15,
       cells: [{}, { n: 600, core: 0.5 }, { n: 560, holes: 0.25 }, { n: 220, rad: 0.38, twigs: 8, holes: 0.05 }] }) },
 };

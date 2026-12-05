@@ -1228,14 +1228,14 @@ const LEAVES = {
   // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
   pl_leaf: { color: [0.15, 0.215, 0.050], vary: 1.2, airy: 0.55, grey: 0.10, leaf: 0.6 },
   pl_leaf_light: { color: [0.34, 0.405, 0.175], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.18, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.62 },      // (low: the shrubs of this name are no birches -- a mid green)
-  pl_leaf_dark: { color: [0.140, 0.165, 0.058], depth: 0.25, through: [0.7, 1.0, 0.3, 0.4], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.10, gap: 0.4 },
+  pl_leaf_dark: { color: [0.165, 0.19, 0.082], depth: 0.25, through: [0.7, 1.0, 0.3, 0.55], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.10, gap: 0.4 },
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
   pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },
   // r4 (blobs lane): the hedges' bodies under their fringe cards -- a leaf-textured dark green core, not near-black;
   // dense (never see-through), small clusters.  p22's yellow-green screen: the mass 57 64 30, p10 15 / p50 44
   pl_leaf_hedge: { color: [0.085, 0.108, 0.020], up: 0.6, depth: 0.22, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.04, gap: 0.5, cluster: 0.30, big: 2.6 },
-  pl_leaf_hedge_yg: { color: [0.19, 0.225, 0.028], up: 0.55, depth: 0.25, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
+  pl_leaf_hedge_yg: { color: [0.17, 0.20, 0.042], up: 0.55, depth: 0.25, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
   pl_leaf_conifer: { color: [0.05, 0.075, 0.040], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
   // the dogwood by the porch, the flowering trees (hero, p01 in spring): white blossom on nearly bare twigs -- four
   // fifths of the 'leaves' are flowers, the rest young leaves, the crown see-through

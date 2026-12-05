@@ -207,7 +207,9 @@ EXTRA_WALLS = [
 # Round 5 second pass (checker r5: p23 reads the top 1.2-1.3 mid-span, the foot / mulch / lawn edge 0.1-0.2 higher
 # than the model): the SfM cloud (ntr >= 3, grey points within 0.4 m of the face) has a run of cap-edge points at
 # 1.16-1.19 over x -7..-5 (1.13 at x -9) and 1.45-1.53 over x -4..-1 (1.45-1.54 at the junction with the upper wall's
-# NW leg, 1.52-1.58 3 m along it), with p22 / p24's 1.47-1.52 on the east part: tops 1.15-1.18 / 1.48 and the leg from
+# NW leg, 1.52-1.58 3 m along it), with p22 / p24's 1.47-1.52 on the east part; through p23's joint-BA camera (14:18)
+# the east part's cap lies on the photo's at 1.48 and the west part's ~8 px (0.05-0.08 m) under it from the far left
+# to the column (the SfM run read as the cap's lower edge, 0.06 under its top): tops 1.20-1.25 / 1.48, the leg from
 # 1.47.  The lawn below stays: the SfM's green points over y 8-12 lie at -0.07..-0.29 (the model's -0.05..-0.22), where
 # p23 -- whose rows near its image edge fit 0.1-0.2 high, as the checker suspected -- reads +0.07..+0.12.
 # The upper wall's NW leg in p23 (u 960-1440, rows 775-766 on its face): top 1.28 at the junction to 1.43 at (2.7, 10.3),
@@ -226,7 +228,7 @@ EXTRA_WALLS = [
 WALL_LINES = {
     'site.wall_north': dict(foot=[(347, 156), (600, 156), (950, 155.5), (1180, 155), (1300, 153.5), (1366, 152)],
                             z=0.0, away=(-10.0, 0.0), batter=0.05,
-                            xtops=[(-32.0, 1.05), (-10.0, 1.15), (-6.05, 1.18), (-5.95, 1.48), (0.0, 1.48)]),
+                            xtops=[(-32.0, 1.05), (-10.0, 1.20), (-6.05, 1.25), (-5.95, 1.48), (0.0, 1.48)]),
     # round 5 second pass (checker r5: the run behind the fireplace crossed its body diagonally from behind its NW-back
     # corner and came out of its SE side with an end face / cap standing proud): the wall is ONE straight line at the
     # body's mid-depth -- its NW leg (to (4.90, 8.58)) and the SE run from the aerial's cap (7.96, 5.62) .. (9.49, 4.06)
@@ -237,6 +239,11 @@ WALL_LINES = {
                                     tops=[1.47, 1.48, 1.50, 1.50]),
     'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.68)], tops=[1.50, 1.50, 1.50]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
+    # round 5 second pass: the lawn wall straight along the camera lane's cap edge (p18 rearN fit: the cap's lower front
+    # edge at y -18.17 .. -18.18, z 0.62, x 14.4 .. 22.4, from the lawn frames + the aerial; the model's cap 0.68 - 0.06
+    # puts it at 0.62 too) and the aerial's cap band at the east end (centre -18.05 .. -18.08 at x 27-29): the survey
+    # line fell from -18.05 to -17.81 (0.11 north of the edge at x 14.4, 0.2 south of the band at the east end)
+    'site.wall_lawn_north': dict(world=[(14.67, -17.95), (22.40, -17.95), (28.79, -18.00)]),
     # the aerial's blocks at their heights: (10.14, -14.28) - (9.61, -14.66) at 0.6, (9.63, -14.69) - (9.25, -15.11) at
     # 0.4; one step a block, level at its higher end
     'hedge_path_sw': dict(world=[(9.97, -14.02), (9.98, -14.30), (9.62, -14.66), (9.25, -15.10)],
