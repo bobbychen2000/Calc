@@ -1127,7 +1127,7 @@ def front_porch(geo, eaves):
     entry_stair(geo, M, t, n, zf)
 
 
-ENTRY_WALK = -0.20                       # the walk at the stair's foot (hero: 4 equal risers of 0.12 from the floor 0.28)
+ENTRY_WALK = plan.FRONT_WALK              # the walk at the stair's foot (-0.24: 4 risers of 0.13 from the floor 0.28; hero, ground r5)
 STAIR_GO = 0.32                          # tread going
 STAIR_HW = (-1.34, 1.32)                 # stair body / treads, along t from the gable's axis M (under both rails)
 STAIR_TREAD = 0.065                      # bluestone tread slab over the recessed ledgestone riser (hero)

@@ -138,10 +138,34 @@ VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -1
             'roof.vent_23': (-0.47, -17.62, 4.49)}
 VENT_KIND = {'roof.vent_23': 'stack'}          # the survey's description is wrong (see above)
 STACK = dict(r=0.10, cap_r=0.12, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
-WALL_MIN, WALL_MAX = 0.25, 1.00   # m: a downspout needs a wall this far behind the gutter line
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
-DOWNSPOUT_MIN_RUN = 4.0    # m: a gutter run this long gets a downspout at its lower-X / lower-Y end
+# downspouts (round 5): ONLY the ones a photograph shows, plus one typical pipe where no camera sees the wall -- round
+# 4's rule (a pipe at the end of every long eave run that has a wall 0.25-1.0 m behind it) drew pipes on walls the
+# photos show plain (the PB south wall in p18, beside the north chimney in p28 / 158300) and one through the west
+# porch's ceiling and floor.  Each entry: the pipe's plan point on the wall face (snapped to the house zone's wall,
+# SPOUT_OFF out of it), the outlet's plan point (snapped to the nearest gutter run), its material, the evidence.  The
+# path: a stub down from the gutter's bottom, an elbow back to the wall (SPOUT_ELBOW drop per m), the pipe straight
+# down to the FIRST house surface under it (house.build()'s triangles, vertical cast) -- the ground, or a lower roof
+# (a shoe on it) -- and the entry is left out, with a message, if that surface is anything else (a ceiling, a floor)
+# or the elbow crosses the house.
+#   front: the rectangular pipe in the acute inner corner left of the front gable, painted the siding's colour (hero
+#     (752, 383) outlet / (763-770, 455-757) pipe, p01 (1130, 716) / (1133-1139, 745-880)): it drains the upper eave's
+#     corner gutter onto the lower porch roof; hero / p01 rays through the pipe meet the upper wall y -13.49 at x -16.70
+#     / -16.75 (both cameras look along the elbow, NE: it runs ~1 m back from the gutter's corner to the wall)
+#   garage_nw / garage_ne: p28 (1961, 1227-1247) / (1899-1904, 1255-1304) and the orbit frames 157500-160500 -- light
+#     verticals 0.9 m in from the garage's north eave ends (white, as the gutters)
+#   garage_sw: typical: frame 15000 is the only camera that sees that wall, through trees and the video's title
+SPOUTS = [
+    dict(name='front', at=(-16.72, -13.49), outlet=(-17.50, -14.22), mat='downspout_grey'),
+    dict(name='garage_nw', at=(-30.04, 7.74), outlet=(-30.04, 8.22), mat='gutter_cream'),
+    dict(name='garage_ne', at=(-23.30, 7.71), outlet=(-23.30, 8.19), mat='gutter_cream'),
+    dict(name='garage_sw', at=(-30.46, -2.45), outlet=(-30.88, -2.45), mat='gutter_cream'),
+]
+SPOUT_OFF = 0.045          # m: the pipe's centre in front of the wall face (an 80 x 60 mm rectangular pipe)
+SPOUT_SEC = [(-0.04, -0.03), (0.04, -0.03), (0.04, 0.03), (-0.04, 0.03)]
+SPOUT_STUB = 0.10          # m: the outlet's drop below the gutter's bottom before the elbow turns back to the wall
+SPOUT_ELBOW = 0.45         # m of drop per m of the elbow's run (hero: ~0.45 m down over the ~1 m back to the wall)
 # gutters on the BUILT fascia (round 4)
 GUTTER_TOP = 0.035         # m: the gutter's top under the built roof edge (GUTTER's top row)
 LEVEL_SLOPE, LEVEL_DZ = 3.0, 0.06    # an eave edge steeper than 3 deg rising > 0.06 m: a level gutter at its low end,
@@ -721,55 +745,157 @@ def gutters(geo):
 
 
 def downspouts(geo, runs):
-    """Downspouts at the ends of the long eave runs (>= DOWNSPOUT_MIN_RUN), only where a house wall stands behind the
-    gutter and no built roof (the one-storey roofs grown under the upper eaves included) lies under the drop."""
+    """The photographed downspouts (SPOUTS): a stub down from the gutter's bottom at the outlet, an elbow back to the
+    pipe's point on the wall, the pipe down to the first house surface under it -- the ground (a kick-out shoe) or a
+    lower roof (a shoe on it) -- each tested against the house zone's built triangles."""
     walls = _walls()
     if walls is None:
         return 0
-    shp = [(rp, Polygon(rp.xy).buffer(0.15, join_style=2)) for rp in _built()]
-    corners = [(q, other, P) for P in runs if P['kind'] == 'eave' and P['L'] >= DOWNSPOUT_MIN_RUN
-               for q, other in ((P['a'], P['b']), (P['b'], P['a']))]     # every run end (one pipe a corner, below)
-    sec = [(-0.04, -0.03), (0.04, -0.03), (0.04, 0.03), (-0.04, 0.03)]
-    placed = []
-    for q, other, P in corners:
-        d = (other - q)[:2]
-        Lr = float(np.linalg.norm(d))
-        d /= Lr
-        W = walls[P['rp'].storey]
-        for s_along in (0.90, 1.5, 2.2, 3.0):                        # step along the run until a wall lies behind it
-            g = q[:2] + d * s_along
-            w = np.array(nearest_points(W.boundary, Point(g))[0].coords[0])
-            dist = float(np.linalg.norm(w - g))
-            if WALL_MIN < dist < WALL_MAX and not W.contains(Point(g)):
-                inw = (w - g) / dist                               # ... and the wall runs on to both sides (no corner)
-                if all(W.contains(Point(w + inw * 0.12 + d * k)) for k in (-0.25, 0.25)) and \
-                        all(np.linalg.norm(w - o[:2]) > o[2] / 2 + 0.30 for o in walls['openings']):
-                    break
-        else:
-            continue
-        out = (g - w) / dist
-        if abs(out @ d) > 0.5:                                     # the nearest wall is round a corner, not behind
-            continue
-        pipe = w + out * 0.05
-        if any(np.linalg.norm(pipe - o) < 2.5 for o in placed):   # one per corner
-            continue
-        if P['rp'].storey == 2 and walls[1].boundary.distance(Point(w)) > 0.15:
-            continue                                               # the ground wall must run on under the upper one
-        u = float(np.clip((g - P['a'][:2]) @ (P['b'] - P['a'])[:2] / np.linalg.norm((P['b'] - P['a'])[:2]) ** 2, 0, 1))
-        zbot = P['za'] + (P['zb'] - P['za']) * u - 0.11            # the gutter's bottom over the outlet
-        ztop = zbot - dist * 0.8
+    from shapely.ops import unary_union
+    W = unary_union([walls[1], walls[2]])
+    placed, info = [], []
+    for sp in SPOUTS:
+        at = np.asarray(sp['at'], float)
+        # the pipe: on the nearest wall face, SPOUT_OFF out of it (the side the outlet lies on)
+        w = np.array(nearest_points(W.boundary, Point(at))[0].coords[0])
+        o = np.asarray(sp['outlet'], float)
+        out = o - w
+        out = out / max(np.linalg.norm(out), 1e-9)
+        pipe = w + out * SPOUT_OFF
+        # the outlet: on the nearest run, 6 cm out of its line (the gutter's middle)
+        best = None
+        for P in runs:
+            a, b = P['a'][:2], P['b'][:2]
+            e = b - a
+            u = float(np.clip((o - a) @ e / (e @ e), 0.0, 1.0))
+            q = a + e * u
+            dq = float(np.linalg.norm(o - q))
+            if best is None or dq < best[0]:
+                best = (dq, P, q, u)
+        dq, P, q, u = best
+        e = (P['b'] - P['a'])[:2]
+        e = e / np.linalg.norm(e)
+        g = q + np.array([e[1], -e[0]]) * 0.06                    # right of a -> b: away from the roof
+        z0 = P['za'] + (P['zb'] - P['za']) * u - 0.11              # the gutter's bottom
+        z1 = z0 - SPOUT_STUB
+        run = float(np.linalg.norm(pipe - g))
+        z2 = z1 - SPOUT_ELBOW * run
+        p0, p1, p2 = np.r_[g, z0 + 0.02], np.r_[g, z1], np.r_[pipe, z2]
+        bad = [k for k, (s0, s1) in enumerate(((p0, p1), (p1, p2))) if _crosses_house(s0, s1)]
+        hits = _down_hits(pipe, z2 - 0.05)
         zg = float(plan.ground_z(pipe[0], pipe[1]))
-        if any(rp2 is not P['rp'] and poly.contains(Point(pipe)) and zg + 0.3 < rp2.z(pipe[0], pipe[1]) < ztop + 0.3
-               for rp2, poly in shp):
-            continue                                               # a roof under the drop (or the pipe through it)
-        if ztop - zg < 1.0:
+        if hits and hits[0][0] > zg + 0.10:
+            zb, mat_b = hits[0]
+            onto = 'roof' if mat_b.startswith('roof') else mat_b
+        else:
+            zb, onto = zg, 'ground'
+        if dq > 0.5 or bad or onto not in ('roof', 'ground') or z2 - zb < 0.6:
+            print('roof_details: downspout %s left out (outlet %.2f m off its gutter, elbow crossing %s, ends on %s '
+                  'at %.2f)' % (sp['name'], dq, bad, onto, zb))
             continue
-        top = np.array([g[0], g[1], zbot])
-        geo.prism('gutter_cream', sec, top, np.array([pipe[0], pipe[1], ztop]), up=np.array([out[0], out[1], 0.0]) + UP * 0.01)
-        geo.box('gutter_cream', (pipe[0] - 0.04, pipe[1] - 0.04, zg + 0.05), (pipe[0] + 0.04, pipe[1] + 0.04, ztop + 0.03))
+        m = sp['mat']
+        geo.prism(m, SPOUT_SEC, p0, p1, up=np.r_[out, 0.0] + UP * 0.01)
+        if run > 0.02:
+            geo.prism(m, SPOUT_SEC, p1 - (p2 - p1) / np.linalg.norm(p2 - p1) * 0.03, p2, up=UP)
+        z_end = zb + (0.12 if onto == 'roof' else 0.25)
+        geo.prism(m, SPOUT_SEC, np.r_[pipe, z2 + 0.03], np.r_[pipe, z_end], up=np.r_[out, 0.0] + UP * 0.01)
+        # the shoe: on the ground a kick-out away from the wall; on a roof a short elbow down its slope
+        d = out if onto == 'ground' else _downslope(pipe, out)
+        geo.prism(m, SPOUT_SEC, np.r_[pipe, z_end + 0.04], np.r_[pipe + d * 0.18, zb + 0.05], up=UP)
         placed.append(pipe)
+        info.append(dict(name=sp['name'], pipe=tuple(np.round(pipe, 2)), outlet=tuple(np.round(g, 2)),
+                         elbow=round(run, 2), z=(round(zb, 2), round(z0, 2)), onto=onto))
     gutters.spouts = placed
+    downspouts.info = info
     return len(placed)
+
+
+def _downslope(xy, fallback):
+    """Plan direction down the built roof under xy (the steepest descent of its plane); fallback where none."""
+    for rp in _built():
+        if contains_xy(Polygon(rp.xy).buffer(0.05), xy[0], xy[1]):
+            h = 0.05
+            gx = float(rp.z(np.array([xy[0] + h]), np.array([xy[1]]))[0] - rp.z(np.array([xy[0] - h]), np.array([xy[1]]))[0])
+            gy = float(rp.z(np.array([xy[0]]), np.array([xy[1] + h]))[0] - rp.z(np.array([xy[0]]), np.array([xy[1] - h]))[0])
+            gr = np.array([gx, gy])
+            if np.linalg.norm(gr) > 1e-6:
+                return -gr / np.linalg.norm(gr)
+    return np.asarray(fallback, float)
+
+
+_HOUSE = None
+
+
+def _house_tris():
+    """The house zone's built triangles (n, 3, 3) and their materials, for the downspouts' tests."""
+    global _HOUSE
+    if _HOUSE is None:
+        T, M = [], []
+        try:
+            from model.zones import house
+            for part in house.build():
+                for m in part.geo.meshes():
+                    T.append(m.V[m.F])
+                    M += [m.mat] * len(m.F)
+        except Exception as e:                                     # noqa: BLE001
+            print('roof_details: house triangles unavailable (%s): downspouts untested' % e)
+        _HOUSE = (np.concatenate(T) if T else np.zeros((0, 3, 3)), np.array(M))
+    return _HOUSE
+
+
+def _down_hits(xy, z0, r=0.04):
+    """House surfaces under the pipe's section (centre xy, +-r) below z0: [(z, material)], highest first."""
+    T, M = _house_tris()
+    out = []
+    for dx, dy in ((0, 0), (r, r), (r, -r), (-r, r), (-r, -r)):
+        p = np.array([xy[0] + dx, xy[1] + dy])
+        a = T[:, 0, :2]
+        v0, v1, v2 = T[:, 1, :2] - a, T[:, 2, :2] - a, p - a
+        d00, d01, d11 = (v0 * v0).sum(1), (v0 * v1).sum(1), (v1 * v1).sum(1)
+        d20, d21 = (v2 * v0).sum(1), (v2 * v1).sum(1)
+        den = d00 * d11 - d01 * d01
+        ok = np.abs(den) > 1e-10
+        den = np.where(ok, den, 1.0)
+        v = (d11 * d20 - d01 * d21) / den
+        w = (d00 * d21 - d01 * d20) / den
+        ins = ok & (v >= -1e-6) & (w >= -1e-6) & (v + w <= 1 + 1e-6)
+        z = T[:, 0, 2] + v * (T[:, 1, 2] - T[:, 0, 2]) + w * (T[:, 2, 2] - T[:, 0, 2])
+        sel = ins & (z < z0)
+        out += list(zip(z[sel].tolist(), M[sel].tolist()))
+    return sorted(out, key=lambda h: -h[0])
+
+
+def _crosses_house(a, b, r=0.035):
+    """Does the segment a -> b (or a copy +-r sideways / up-down) pass through a house triangle?"""
+    T, _ = _house_tris()
+    d = b - a
+    L = float(np.linalg.norm(d))
+    if L < 1e-6 or not len(T):
+        return False
+    d = d / L
+    side = np.cross(d, UP)
+    side = side / np.linalg.norm(side) if np.linalg.norm(side) > 1e-6 else np.array([1.0, 0, 0])
+    upv = np.cross(side, d)
+    lo, hi = np.minimum(a, b) - 0.1, np.maximum(a, b) + 0.1
+    near = ((T.max(1) >= lo) & (T.min(1) <= hi)).all(1)
+    Tn = T[near]
+    if not len(Tn):
+        return False
+    e1, e2 = Tn[:, 1] - Tn[:, 0], Tn[:, 2] - Tn[:, 0]
+    for off in (np.zeros(3), side * r, -side * r, upv * r, -upv * r):
+        o = a + off
+        p = np.cross(d, e2)
+        det = (e1 * p).sum(1)
+        ok = np.abs(det) > 1e-12
+        inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+        tv = o - Tn[:, 0]
+        u = (tv * p).sum(1) * inv
+        q = np.cross(tv, e1)
+        v = (q * d).sum(1) * inv
+        t = (e2 * q).sum(1) * inv
+        if (ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0.0) & (t < L)).any():
+            return True
+    return False
 
 
 def _entry_foot():
