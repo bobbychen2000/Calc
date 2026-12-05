@@ -232,20 +232,23 @@ D_CHIMNEYS = [(-68.6, -33.9, 9.0), (-68.8, -28.7, 8.5)]
 # mid-distance houses on p28 (roof centres cast at 3 m; size / roof by look): x, y, length, width, angle, eave, roof
 # (r10: the two cast into the field / onto the freeway -- (-235.9, -106.9), (-339.1, -72.1) -- are gone: p28 shows open
 # grass there)
+# (round 5) re-cast for p28's refitted camera: each point seen through the old camera (on the old terrain) cast through
+# the new one onto the new terrain (out/tmp scratch recast.py) -- 3-50 m, the near ones most
 MID_HOUSES = [
-    (-146.3, -395.0, 18, 11, -30, 5.5, 'tile'), (-149.0, -348.4, 16, 10, 60, 4.0, 'tile'), (-105.9, -369.3, 20, 12, -30, 3.2, 'grey'),
-    (-77.1, -195.3, 24, 11, -40, 3.0, 'grey'), (-141.9, -248.6, 15, 10, -35, 3.2, 'light'), (-180.7, -176.0, 22, 10, -35, 3.0, 'grey'),
-    (-133.8, -70.6, 20, 9, -20, 3.0, 'grey'), (-106.7, -24.4, 18, 8, 80, 2.8, 'grey'), (-108.8, -0.3, 11, 8, 75, 2.8, 'light'),
-    (-101.5, 9.5, 9, 6, 80, 2.8, 'grey'), (-123.6, 14.7, 12, 8, 80, 3.0, 'grey'),
-    (-128.3, -164.8, 18, 11, -40, 3.2, 'tile'), (-42.4, -185.8, 18, 12, -30, 4.5, 'tile'),
-]
+    (-149.7, -390.0, 18, 11, -30, 5.5, 'tile'), (-151.4, -344.1, 16, 10, 60, 4.0, 'tile'), (-91.0, -317.9, 20, 12, -30, 3.2, 'grey'),
+    (-71.7, -181.7, 24, 11, -40, 3.0, 'grey'), (-135.5, -235.3, 15, 10, -35, 3.2, 'light'), (-170.7, -165.4, 22, 10, -35, 3.0, 'grey'),
+    (-127.4, -66.6, 20, 9, -20, 3.0, 'grey'), (-103.5, -23.2, 18, 8, 80, 2.8, 'grey'), (-106.1, -0.1, 11, 8, 75, 2.8, 'light'),
+    (-99.4, 9.3, 9, 6, 80, 2.8, 'grey'), (-120.4, 14.2, 12, 8, 80, 3.0, 'grey'),
+    (-120.0, -153.9, 18, 11, -40, 3.2, 'tile'), (-38.9, -171.8, 18, 12, -30, 4.5, 'tile'),
+] + NE_HOUSES
 # the open land p28 shows: the freeway (a straight NS band ~600 m W of the lot) and the green fields either side of it
 # (r10: the 7 m road between A and B is gone -- the band p28 shows there is zone ground's street, and the drawn road
 # crossed a yard with a hot tub)
-FIELDS = [[(-198.0, -127.0), (-262.0, -178.0), (-292.0, -190.0), (-300.0, -120.0), (-330.0, 2.0), (-255.0, -4.0),
-           (-198.0, -61.0)],
-          [(-340.0, -150.0), (-430.0, -250.0), (-610.0, -60.0), (-350.0, 6.0)]]
-ROADS = [(40.0, [(-235.0, -700.0), (-270.0, -330.0), (-300.0, -120.0), (-335.0, 0.0), (-380.0, 160.0), (-440.0, 420.0)])]
+FIELDS = [[(-187.2, -119.3), (-254.8, -172.0), (-288.2, -186.4), (-293.3, -116.9), (-301.8, 1.8), (-238.3, -3.6),
+           (-188.1, -57.3)],
+          [(-338.2, -148.8), (-430.4, -249.0), (-600.2, -62.6), (-318.2, 5.3)]]
+ROADS = [(40.0, [(-235.5, -672.8), (-271.2, -327.3), (-293.3, -116.9), (-305.9, 0.0), (-334.1, 133.8), (-380.0, 160.0),
+                 (-440.0, 420.0)])]
 CONIFER_CLUMPS = [(-105.0, -95.0), (95.0, 80.0), (-30.0, 120.0), (-160.0, -120.0), (-60.0, -230.0), (120.0, -140.0),
                   (180.0, 60.0), (-210.0, 40.0)]
 
@@ -674,7 +677,7 @@ def far_sheet():
         d = np.array(P28_EYE[:2]) - (x, y)
         d /= np.linalg.norm(d)
         polys.append(_yard((x, y), max(L, W) / 2 + 7.0, rs, off=tuple(d * 6.0)))
-    polys.append(_yard((-170.0, -82.0), 30.0, rs, n=15))
+    polys.append(_yard((-160.0, -78.0), 30.0, rs, n=15))
     rnd = lambda v: [round(float(t), 2) for t in v]
     bd = dict(c=rnd((CX, CY)), rs=RS, rr=RR, hmax=HMAX,
               terr=dict(z0=TERR['z0'], aNE=TERR['aNE'], aSW=TERR['aSW'], foot=rnd(TERR['foot']), flat=rnd(TERR['flat']),
