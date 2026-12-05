@@ -51,6 +51,7 @@ export class Picture {
     this.stage = stage;
     this.passes = 48;            // passes to convergence (the page shows the running average meanwhile)
     this.skyShare = 0.7;         // share of the sky's diffuse light delivered by shadowed sky samples
+    this.skyShareOvercast = 0.5; // ... under an overcast sky, where it is all the light (no sun): less noise per pass
     this.sunRadius = 0.6;        // degrees: half-angle of the sun's disc (a little hazy, as the photos' shadow edges)
     this.n = 0;
     this.enabled = true;
@@ -149,19 +150,23 @@ export class Picture {
     const rr = Math.sqrt(halton(i + 1, 5)) * Math.tan(THREE.MathUtils.degToRad(this.sunRadius)), th = 2 * Math.PI * halton(i + 1, 7);
     sun.position.copy(sun.target.position).addScaledVector(dir.clone().addScaledVector(t1, rr * Math.cos(th)).addScaledVector(t2, rr * Math.sin(th)).normalize(), dist);
     // (3) one sky sample, uniform over the upper hemisphere (pdf 1 / 2pi): a directional light of intensity
-    //     2pi L(w) has the sky's irradiance as its expectation on any surface
-    const u1 = halton(i + 1, 11), u2 = halton(i + 1, 13), phi = 2 * Math.PI * u2;
+    //     2pi L(w) has the sky's irradiance as its expectation on any surface.  Stratified: the sine of the elevation
+    //     from the base-2 radical inverse (every power of two of passes covers 0..1 evenly), the azimuth turned by the
+    //     golden angle -- the Halton bases 11 / 13 put the first ten samples all below 34 deg (sin 0.03 + 0.97 i / 11),
+    //     so a short refinement lost up to 60 % of the light on level ground under the overcast sky
+    const u1 = halton(i + 1, 2), phi = (i + 1) * 2.3999632 + 0.7;
     const sinE = 0.03 + 0.97 * u1, cosE = Math.sqrt(1 - sinE * sinE);
     const d = new THREE.Vector3(cosE * Math.cos(phi), sinE, cosE * Math.sin(phi));
+    const share = st.skyKey === 'overcast' ? this.skyShareOvercast : this.skyShare;
     this.skyLight.color.copy(st.skyRadiance(d));
-    this.skyLight.intensity = 2 * Math.PI * this.skyShare;
+    this.skyLight.intensity = 2 * Math.PI * share;
     this.skyLight.position.copy(sun.target.position).addScaledVector(d, dist);
     this.skyLight.target.position.copy(sun.target.position);
     // ... and that share of the sky's part of the image-based diffuse light is taken out, per normal and channel (the
     // map's irradiance less the ground's (1 - n.y) / 2 of it: stage.js)
-    this.skyShareU.value = this.skyShare;
+    this.skyShareU.value = share;
     this.skyGround.value.copy(st.skyGround);           // (also set by stage.applyLight: the canopy term uses it)
-    this.skyOff.value.copy(st.skyMean).multiplyScalar(Math.PI * this.skyShare);
+    this.skyOff.value.copy(st.skyMean).multiplyScalar(Math.PI * share);
     st.sky.mat.uniforms.uAlpha.value = 0;
     const tm = r.toneMapping;
     r.toneMapping = THREE.NoToneMapping;

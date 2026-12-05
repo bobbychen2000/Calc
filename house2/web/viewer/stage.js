@@ -37,6 +37,9 @@ float canV = 1.0;
 uniform sampler2D uBncMap;      // the ground's light (Stage.buildBounce): rgb sqrt(radiance / scale) (mipmapped), a its height
 uniform vec4 uBncXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), cell (m)
 uniform vec4 uBncK;             // on, radiance scale x gain, lowest height, height range (three y)
+uniform vec2 uBncWall;          // x the ground's light given back to upright faces under a roof, y the far ring's weight
+vec3 bnIblPre = vec3( 0.0 );    // the image-based irradiance before looks/cover.js, and its ground part
+vec3 bnGndPre = vec3( 0.0 );
 vec3 bncAt( vec2 q, float lod ) {      // (stored as the square root: the dark covered ground keeps its precision)
   vec2 uv = vec2( q.x - uBncXf.x, uBncXf.y - q.y ) * uBncXf.z;
   #if __VERSION__ >= 300
@@ -81,7 +84,9 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
           canG = uCanK.y + ( 1.0 - uCanK.y ) * canT.r;
         }
       }
-      iblIrradiance += iblGnd * canG + iblSky * ( 1.0 - uSkyShare ) * canV;
+      bnGndPre = iblGnd * canG;
+      iblIrradiance += bnGndPre + iblSky * ( 1.0 - uSkyShare ) * canV;
+      bnIblPre = iblIrradiance;
     }`).replace(
   'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
   'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * mix( 1.0, canV, 0.7 );');
@@ -94,13 +99,22 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
 // above (its own light: sun x its shadows + the sky it sees, x a typical albedo per material) into a mipmapped plan map;
 // a face looking down at height H over the ground gathers it by the form factor of a level disc, r^2 / (r^2 + H^2):
 // half of it within r = H straight below (the shaded deck under a porch), 0.36 out to 2.5 H, 0.14 beyond (the sunlit
-// ground past the roof's edge) -- and that REPLACES the image-based light's ground part as the face turns down (upright
-// faces keep the calibrated copy).  It is applied after looks/cover.js (its ceiling factor no longer acts on those
-// faces: the map knows how deep under the roof a ceiling is).  Off where the picture hook does not reach (uBncK.x 0).
+// ground past the roof's edge; BNC.far of it is taken) -- and that REPLACES the image-based light's ground part as the
+// face turns down (upright faces keep the calibrated copy).  It is applied after looks/cover.js (its ceiling factor no
+// longer acts on those faces: the map knows how deep under the roof a ceiling is).  Off where the picture hook does not
+// reach (uBncK.x 0).
 THREE.ShaderChunk.lights_fragment_end = `#if defined( STANDARD ) && defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )
   if ( uBncK.x > 0.5 ) {
     vec3 bnWn = inverseTransformDirection( geometryNormal, viewMatrix );
     float bnD = smoothstep( 0.2, 0.8, - bnWn.y );
+    // an UPRIGHT face under a roof: looks/cover.js scaled its whole image-based light by how much of the sky the roof
+    // hides (kWall) -- but the roof hides the sky, not the ground in front of the face (the porch floor, the lawn
+    // beyond): that part comes back (uBncWall of it: the floor under the roof is shadier than the open ground the
+    // calibrated copy holds).  Faces in the open (cover 1) and up-facing ones (no ground part) are untouched.
+    const vec3 bnLum = vec3( 0.2126, 0.7152, 0.0722 );
+    float bnPre = dot( bnIblPre, bnLum ), bnPost = dot( iblIrradiance, bnLum );
+    if ( bnPre > 1e-6 && bnPost < bnPre )
+      iblIrradiance += bnGndPre * ( ( 1.0 - bnPost / bnPre ) * uBncWall.x * ( 1.0 - bnD ) );
     if ( bnD > 0.0 ) {
       vec3 bnP = cameraPosition + ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz;
       vec2 bnUv = vec2( bnP.x - uBncXf.x, uBncXf.y - bnP.z ) * uBncXf.z;
@@ -122,7 +136,7 @@ THREE.ShaderChunk.lights_fragment_end = `#if defined( STANDARD ) && defined( RE_
           bnS1 += bncAt( bnP.xz + d1 * ( 1.7 * bnH ), bnL + 0.7 );
           bnS2 += bncAt( bnP.xz + d2 * ( 4.2 * bnH ), bnL + 2.2 );
         }
-        vec3 bnIrr = PI * uBncK.y * ( 0.5 * bnS0 + ( 0.362 / 6.0 ) * bnS1 + ( 0.138 / 6.0 ) * bnS2 );
+        vec3 bnIrr = PI * uBncK.y * ( 0.5 * bnS0 + ( 0.362 / 6.0 ) * bnS1 + ( uBncWall.y / 6.0 ) * bnS2 );
         iblIrradiance = mix( iblIrradiance, bnIrr * ( 0.5 - 0.5 * bnWn.y ) * envMapIntensity, bnD );
       }
     }
@@ -183,14 +197,49 @@ export const LOOK = {
 // the gain for the light that goes on bouncing between a porch's floor, walls and ceiling and for what the one-bounce
 // gather leaves out (the sunlit walls, the columns): at 1.0 the porch ceilings and soffits read 0.17 / 0.18 / 0.22 of
 // the sunlit paving in hero / p01 / p21 against the photographs' 0.29 / 0.38 / 0.28 (through their cameras, the
-// ceilings' pixels); 1.5 -> ~0.26 / 0.27 / 0.32, p23's (overcast) sloped soffit ~0.8 of the open deck (photo 0.82),
-// the height above which a part's mesh is no ground (roofs, ceilings, soffits: their floors are drawn from above
-// instead), and the ground heights' 8-bit range.
-export const BNC = { scale: 4, gain: 1.5, clip: 2.0, yMin: -5, yRange: 25 };
+// ceilings' pixels); 1.5 -> ~0.26 / 0.27 / 0.32 on the map with the eave-level pieces in it.  Without them (the
+// per-triangle clip) the lit lobes they had drawn under every soffit are gone and the porch ceilings fell to 0.8x the
+// photographs (hero 0.099 / 0.125, p01 0.133 / 0.158): 1.9 puts them at 0.122 / 0.166.  far: the weight of the ring of
+// taps at 4.2 H (the form factor beyond 2.7 H is 0.12-0.14 over open ground; 0.09: the house, the posts, railings and
+// plants hide part of it, and the shallow rear eaves over the sunlit paving had read ~1.3x).  white: the gather's
+// factor in the white model (the clay ground, 0.81, is ~2.3x the finished site's mean albedo, and the image-based light
+// the clay's columns get is the finished site's: hero's porch ceiling 0.35 = 2.05x its columns, at 0.45 0.93x).
+// wall: the ground's light given back to an upright face under a roof (looks/cover.js took it with the sky).  clip:
+// the height over the ground above which a triangle is no ground (roofs, ceilings, soffits, a wall mesh's eave-level
+// pieces: their floors are drawn from above instead); the ground heights' 8-bit range.
+export const BNC = { scale: 4, gain: 1.9, clip: 2.0, white: 0.45, wall: 0.8, far: 0.09, yMin: -5, yRange: 25 };
+// look development: ?bnc=gain,far,white,wall
+try {
+  const q = new URLSearchParams(location.search).get('bnc');
+  const names = ['gain', 'far', 'white', 'wall'];
+  if (q) q.split(',').forEach((v, i) => { if (v !== '' && isFinite(+v) && names[i]) BNC[names[i]] = +v; });
+} catch (e) { /* no location (worker / node) */ }
 const BNC_PART = /^(ground_|pool_)/, BNC_SKIP = /^(ground_far|pl_far|pl_nb_)/;
 const BNC_FRAG = /* glsl */`varying float vY;
 void main() { float h = clamp( ( vY - ( ${BNC.yMin.toFixed(1)} ) ) / ${BNC.yRange.toFixed(1)}, 0.0, 1.0 ) * 255.0;
   gl_FragColor = vec4( floor( h ) / 255.0, fract( h ), 0.0, 1.0 ); }`;
+
+// cells with nothing drawn: the mean height of the drawn cells round them, grown inward for up to `passes` cells
+function fillHoles(hgt, has, S, passes) {
+  let todo = 0;
+  for (let i = 0; i < S * S; i++) if (!has[i]) todo++;
+  for (let pass = 0; pass < passes && todo; pass++) {
+    const nh = has.slice();
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        if (has[i]) continue;
+        let s = 0, n = 0;
+        if (x > 0 && has[i - 1]) { s += hgt[i - 1]; n++; }
+        if (x < S - 1 && has[i + 1]) { s += hgt[i + 1]; n++; }
+        if (y > 0 && has[i - S]) { s += hgt[i - S]; n++; }
+        if (y < S - 1 && has[i + S]) { s += hgt[i + S]; n++; }
+        if (n) { hgt[i] = s / n; nh[i] = 1; todo--; }
+      }
+    }
+    has.set(nh);
+  }
+}
 
 export class Stage {
   // opts.phone: the lighter tier for phones (shadow map size)
@@ -255,9 +304,10 @@ export class Stage {
     const bBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
     bBlank.needsUpdate = true;
     this.bncU = { uBncMap: { value: bBlank }, uBncXf: { value: new THREE.Vector4(0, 0, 1, 1) },
-      uBncK: { value: new THREE.Vector4(0, BNC.scale * BNC.gain, BNC.yMin, BNC.yRange) } };
+      uBncK: { value: new THREE.Vector4(0, BNC.scale * BNC.gain, BNC.yMin, BNC.yRange) },
+      uBncWall: { value: new THREE.Vector2(BNC.wall, BNC.far) } };
     this.bncOff = { uBncMap: { value: bBlank }, uBncXf: { value: new THREE.Vector4(0, 0, 1, 1) },
-      uBncK: { value: new THREE.Vector4(0, 1, 0, 1) } };
+      uBncK: { value: new THREE.Vector4(0, 1, 0, 1) }, uBncWall: { value: new THREE.Vector2(0, 0) } };
     this.bounceOn = opts.bounce !== false;
     this.bounceDirty = false;
     this.overcast = false;                  // an overcast photograph's light (setOvercast)
@@ -349,6 +399,8 @@ export class Stage {
     this.sun.target.position.copy(this.centre);
     this.sun.color.set(L.sunColor);
     this.sun.intensity = L.sun;
+    // overcast: the sun stays a shadow-casting light of intensity 0 (no recompile in and out), but its map is not drawn
+    this.sun.shadow.autoUpdate = L.sun > 0;
     // A camera exposes for the light on the scene: a level sunlit surface keeps its value whatever the sun's height,
     // in part (levelK) -- a high summer sun still reads a little brighter than a low one.
     this.levelExp = 1;
@@ -676,10 +728,15 @@ export class Stage {
   // The ground's bounce map (shader above): the lot drawn from straight above in the canopy map's frame with its own
   // materials and light -- the sun with its shadows (drawn first with everything in place), the sky with the canopy map
   // and the cover -- so a cell holds the radiance the viewer gives that ground: sunlit lawn, the shaded deck under a
-  // porch roof, white clay in the white mode, the overcast sky's light.  The parts' meshes that lie wholly above
-  // BNC.clip (roofs, ceilings, soffits) are left out so the floor under them is what is drawn; the crowns and the far
-  // land too.  Then square roots of L / scale in 8 bits with mipmaps averaged in linear light, the ground's height in
-  // alpha.  Drawn before the frame after a change of the light, the mode or the materials (~0.1-0.5 s).
+  // porch roof, the overcast sky's light.  What stands higher than BNC.clip over the ground there is left out PER
+  // TRIANGLE (bncClip: roofs, ceilings, soffits, and the eave-level pieces of a part that also reaches the ground -- a
+  // trim or siding mesh's rafter tails and brackets had drawn eave-height dashes into the map along every wall, and the
+  // trust term below them flickered bay by bay: light and dark lobes along the soffits), so the floor under them is what
+  // is drawn; the crowns and the far land too.  Then square roots of L / scale in 8 bits with mipmaps averaged in linear
+  // light, the ground's height in alpha.  The heights are drawn once (the geometry does not change); the light before the
+  // frame after a change of the light, the mode or the materials (~0.1-0.4 s in software GL).  In the white model the
+  // gather is scaled by BNC.white: the clay ground (0.81) is ~2.3x the finished site's mean albedo, and the image-based
+  // light the clay's walls and columns get is the finished site's.
   buildBounce() {
     this.bounceDirty = false;
     const F = this.canFrame, U = this.bncU;
@@ -688,27 +745,14 @@ export class Stage {
     const float = r.capabilities.isWebGL2 && !!r.extensions.get('EXT_color_buffer_float');
     const rt = new THREE.WebGLRenderTarget(S, S, { type: float ? THREE.FloatType : THREE.UnsignedByteType, depthBuffer: true,
       minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
-    // (front faces only, as the materials draw them from above: the open top of a massing box shows its floor, not the
-    // inside of its underside -- the upper storey over the rear patio)
-    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: BNC_FRAG, side: THREE.FrontSide });
     const meshes = [];
-    const under = (o, re) => { for (let p = o, i = 0; p && i < 5; p = p.parent, i++) if (re.test(p.name || '')) return true; return false; };
-    const box = new THREE.Box3();
-    scene.traverse((o) => {
-      if (!o.isMesh) return;
-      meshes.push(o);
-      if (o.userData.bncSel !== undefined) return;
-      const n = o.userData.matName;
-      if (!n || CANOPY.test(n) || BNC_SKIP.test(n) || under(o, BNC_SKIP)) { o.userData.bncSel = false; return; }
-      if (under(o, BNC_PART)) { o.userData.bncSel = true; return; }
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-      o.userData.bncSel = box.min.y < BNC.clip;
-    });
+    scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
     const keep = { rt: r.getRenderTarget(), over: scene.overrideMaterial, col: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(),
-      auto: r.autoClear, vis: meshes.map((o) => o.visible), shadow: r.shadowMap.needsUpdate, on: U.uBncK.value.x };
+      auto: r.autoClear, vis: meshes.map((o) => o.visible), geo: meshes.map((o) => o.geometry), shadow: r.shadowMap.needsUpdate,
+      on: U.uBncK.value.x };
     const read = float ? new Float32Array(N * 4) : new Uint8Array(N * 4), K = float ? 1 : 1 / 255;
-    const hgt = new Float32Array(N), L = new Float32Array(N * 3), has = new Uint8Array(N);
+    const L = new Float32Array(N * 3);
+    let H;
     try {
       r.autoClear = true;
       r.setRenderTarget(rt);
@@ -720,60 +764,37 @@ export class Stage {
       }
       r.shadowMap.needsUpdate = false;
       U.uBncK.value.x = 0;
-      meshes.forEach((o, i) => { o.visible = keep.vis[i] && !!o.userData.bncSel; });
-      // the ground's height (the highest drawn surface), then its light
-      scene.overrideMaterial = mat;
+      H = this.bncHeights(meshes, keep.vis, rt, read, K);
+      // the light: the parts' kept triangles with their own materials
+      meshes.forEach((o, i) => {
+        const g = keep.vis[i] ? o.userData.bncGeo : null;
+        o.visible = !!g;
+        if (g) o.geometry = g;
+      });
       r.clear();
       r.render(scene, cam);
       r.readRenderTargetPixels(rt, 0, 0, S, S, read);
       for (let i = 0; i < N; i++) {
-        if (read[i * 4 + 3] * K < 0.5) continue;
-        has[i] = 1;
-        hgt[i] = BNC.yMin + (Math.round(read[i * 4] * K * 255) + read[i * 4 + 1] * K) / 255 * BNC.yRange;
-      }
-      scene.overrideMaterial = null;
-      r.clear();
-      r.render(scene, cam);
-      r.readRenderTargetPixels(rt, 0, 0, S, S, read);
-      for (let i = 0; i < N; i++) {
-        if (!has[i]) continue;
+        if (!H.drawn[i]) continue;
         for (let c = 0; c < 3; c++) L[i * 3 + c] = Math.max(0, read[i * 4 + c] * K);
       }
     } finally {
       scene.overrideMaterial = keep.over;
-      meshes.forEach((o, i) => { o.visible = keep.vis[i]; });
+      meshes.forEach((o, i) => { o.visible = keep.vis[i]; o.geometry = keep.geo[i]; });
       r.setRenderTarget(keep.rt);
       r.setClearColor(keep.col, keep.a);
       r.autoClear = keep.auto;
       r.shadowMap.needsUpdate = keep.shadow;
       U.uBncK.value.x = keep.on;
-      rt.dispose(); mat.dispose();
+      rt.dispose();
     }
-    // cells with nothing drawn (the inside of the house where no ground runs under it): dark, at the height round them
-    let todo = 0;
-    for (let i = 0; i < N; i++) if (!has[i]) todo++;
-    for (let pass = 0; pass < 24 && todo; pass++) {
-      const nh = has.slice();
-      for (let y = 0; y < S; y++) {
-        for (let x = 0; x < S; x++) {
-          const i = y * S + x;
-          if (has[i]) continue;
-          let s = 0, n = 0;
-          if (x > 0 && has[i - 1]) { s += hgt[i - 1]; n++; }
-          if (x < S - 1 && has[i + 1]) { s += hgt[i + 1]; n++; }
-          if (y > 0 && has[i - S]) { s += hgt[i - S]; n++; }
-          if (y < S - 1 && has[i + S]) { s += hgt[i + S]; n++; }
-          if (n) { hgt[i] = s / n; nh[i] = 1; todo--; }
-        }
-      }
-      has.set(nh);
-    }
+    const hgt = H.hgt;
     // the mip chain in linear light down to 1 x 1, each level stored as square roots
     const levels = [];
     let w = S, h = S, cur = L;
-    const enc = (src, W, H) => {
-      const out = new Uint8Array(W * H * 4);
-      for (let i = 0; i < W * H; i++) {
+    const enc = (src, W, Hh) => {
+      const out = new Uint8Array(W * Hh * 4);
+      for (let i = 0; i < W * Hh; i++) {
         for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(255 * Math.sqrt(Math.min(1, src[i * 3 + c] / BNC.scale)));
         out[i * 4 + 3] = 0;
       }
@@ -783,8 +804,8 @@ export class Stage {
     for (let i = 0; i < N; i++) lvl0[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (hgt[i] - BNC.yMin) / BNC.yRange)));
     levels.push({ data: lvl0, width: S, height: S });
     while (w > 1 || h > 1) {
-      const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), nxt = new Float32Array(W * H * 3);
-      for (let y = 0; y < H; y++) {
+      const W = Math.max(1, w >> 1), Hh = Math.max(1, h >> 1), nxt = new Float32Array(W * Hh * 3);
+      for (let y = 0; y < Hh; y++) {
         for (let x = 0; x < W; x++) {
           const x0 = x * 2, y0 = y * 2, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
           for (let c = 0; c < 3; c++) {
@@ -792,8 +813,8 @@ export class Stage {
           }
         }
       }
-      levels.push({ data: enc(nxt, W, H), width: W, height: H });
-      cur = nxt; w = W; h = H;
+      levels.push({ data: enc(nxt, W, Hh), width: W, height: Hh });
+      cur = nxt; w = W; h = Hh;
     }
     const tex = new THREE.DataTexture(lvl0, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.mipmaps = levels;
@@ -805,10 +826,115 @@ export class Stage {
     if (U.uBncMap.value !== this.bncOff.uBncMap.value) U.uBncMap.value.dispose();
     U.uBncMap.value = tex;
     U.uBncXf.value.set(F.c.x - F.half, F.c.z + F.half, 1 / (2 * F.half), F.cell);
-    U.uBncK.value.set(1, BNC.scale * BNC.gain, BNC.yMin, BNC.yRange);
+    U.uBncK.value.set(1, BNC.scale * BNC.gain * (this.white ? BNC.white : 1), BNC.yMin, BNC.yRange);
     this.bounceData = { L, hgt, S, x0: F.c.x - F.half, z0: F.c.z + F.half, k: 1 / (2 * F.half) };
-    this.bounceInfo = { size: S, float, ms: Math.round(performance.now() - t0) };
+    this.bounceInfo = { size: S, float, ms: Math.round(performance.now() - t0), heights: H.fresh, clip: H.info };
     return this.bounceInfo;
+  }
+
+  // The bounce map's heights (cached until the set of visible parts changes): (1) the ground parts' own height (ground_,
+  // pool_), (2) per mesh of the other parts the triangles whose top lies less than BNC.clip over that ground (userData
+  // bncGeo: the mesh's own geometry when all of it, a new index over its attributes when part of it, null when none),
+  // (3) the highest surface of all those, holes filled from round them (the inside of the house where no ground runs
+  // under it).  Called by buildBounce inside its render-state guard (meshes / vis as there).
+  bncHeights(meshes, vis, rt, read, K) {
+    const F = this.canFrame, S = F.S, N = S * S, r = this.renderer, scene = this.scene, cam = F.cam;
+    const under = (o, re) => { for (let p = o, i = 0; p && i < 5; p = p.parent, i++) if (re.test(p.name || '')) return true; return false; };
+    for (const o of meshes) {
+      if (o.userData.bncKind !== undefined) continue;
+      const n = o.userData.matName;
+      o.userData.bncKind = (!n || CANOPY.test(n) || BNC_SKIP.test(n) || under(o, BNC_SKIP)) ? 0 : under(o, BNC_PART) ? 1 : 2;
+    }
+    const key = meshes.map((o, i) => (vis[i] && o.userData.bncKind ? o.id : '')).join(',');
+    if (this.bncH && this.bncH.key === key && this.bncH.F === F) return { ...this.bncH, fresh: false };
+    const t0 = performance.now();
+    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: BNC_FRAG, side: THREE.FrontSide });
+    const heights = (sel) => {
+      meshes.forEach((o, i) => {
+        const g = vis[i] ? sel(o) : null;
+        o.visible = !!g;
+        if (g) o.geometry = g;
+      });
+      r.clear();
+      r.render(scene, cam);
+      r.readRenderTargetPixels(rt, 0, 0, S, S, read);
+      const hgt = new Float32Array(N), has = new Uint8Array(N);
+      for (let i = 0; i < N; i++) {
+        if (read[i * 4 + 3] * K < 0.5) continue;
+        has[i] = 1;
+        hgt[i] = BNC.yMin + (Math.round(read[i * 4] * K * 255) + read[i * 4 + 1] * K) / 255 * BNC.yRange;
+      }
+      return { hgt, has };
+    };
+    // (front faces only, as the materials draw them from above: the open top of a massing box shows its floor, not the
+    // inside of its underside -- the upper storey over the rear patio)
+    scene.overrideMaterial = mat;
+    let info;
+    try {
+      const G = heights((o) => (o.userData.bncKind === 1 ? o.geometry : null));
+      const t1 = performance.now();
+      fillHoles(G.hgt, G.has, S, 64);
+      const t2 = performance.now();
+      info = this.bncClip(meshes, vis, G.hgt);
+      const t3 = performance.now();
+      const A = heights((o) => o.userData.bncGeo || null);
+      const drawn = A.has.slice();
+      fillHoles(A.hgt, A.has, S, 24);
+      info.t = [t1 - t0, t2 - t1, t3 - t2, performance.now() - t3].map(Math.round);
+      this.bncH = { key, F, hgt: A.hgt, ground: G.hgt, drawn, info };
+    } finally {
+      scene.overrideMaterial = null;
+      mat.dispose();
+    }
+    this.bncH.info.ms = Math.round(performance.now() - t0);
+    return { ...this.bncH, fresh: true };
+  }
+
+  // per mesh, the triangles whose highest corner lies less than BNC.clip over the ground parts' height at their centre
+  // (gh: that height map, in the canopy frame); cached on the mesh (its geometry and place do not change)
+  bncClip(meshes, vis, gh) {
+    const F = this.canFrame, S = F.S, x0 = F.c.x - F.half, z0 = F.c.z + F.half, k = S / (2 * F.half);
+    const ground = (x, z) => {
+      const c = Math.min(S - 1, Math.max(0, Math.floor((x - x0) * k))), rr = Math.min(S - 1, Math.max(0, Math.floor((z0 - z) * k)));
+      return gh[rr * S + c];
+    };
+    let all = 0, part = 0, none = 0, tris = 0, kept = 0;
+    meshes.forEach((o, i) => {
+      const u = o.userData;
+      if (u.bncFrame === F) return;
+      u.bncFrame = F;
+      u.bncGeo = null;
+      if (!u.bncKind) return;
+      if (u.bncKind === 1 || o.isInstancedMesh || o.isSkinnedMesh) { u.bncGeo = o.geometry; return; }
+      const g = o.geometry, pos = g.attributes.position, idx = g.index, e = o.matrixWorld.elements;
+      if (!pos) return;
+      const nv = pos.count, wx = new Float32Array(nv), wy = new Float32Array(nv), wz = new Float32Array(nv);
+      for (let v = 0; v < nv; v++) {
+        const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
+        wx[v] = e[0] * x + e[4] * y + e[8] * z + e[12];
+        wy[v] = e[1] * x + e[5] * y + e[9] * z + e[13];
+        wz[v] = e[2] * x + e[6] * y + e[10] * z + e[14];
+      }
+      const nt = Math.floor((idx ? idx.count : nv) / 3), out = new Uint32Array(nt * 3);
+      let n = 0;
+      for (let t = 0; t < nt; t++) {
+        const a = idx ? idx.getX(3 * t) : 3 * t, b = idx ? idx.getX(3 * t + 1) : 3 * t + 1, c = idx ? idx.getX(3 * t + 2) : 3 * t + 2;
+        const top = Math.max(wy[a], wy[b], wy[c]);
+        if (top < ground((wx[a] + wx[b] + wx[c]) / 3, (wz[a] + wz[b] + wz[c]) / 3) + BNC.clip) { out[n++] = a; out[n++] = b; out[n++] = c; }
+      }
+      tris += nt; kept += n / 3;
+      if (n === 0) { none++; return; }
+      if (n === nt * 3) { all++; u.bncGeo = g; return; }
+      part++;
+      const ng = new THREE.BufferGeometry();
+      for (const name of Object.keys(g.attributes)) ng.setAttribute(name, g.attributes[name]);
+      ng.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(out.subarray(0, n)) : out.slice(0, n), 1));
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      if (!g.boundingBox) g.computeBoundingBox();
+      ng.boundingSphere = g.boundingSphere; ng.boundingBox = g.boundingBox;
+      u.bncGeo = ng;
+    });
+    return { all, part, none, tris, kept };
   }
 
   // (tests) the bounce map at a model point [x, y]: the ground's radiance (linear rgb) and height

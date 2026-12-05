@@ -56,8 +56,10 @@ VIEWS = {
 # The sun measured for each reference image, keyed like the meta's cameras: a photo-matched view shows the light it was
 # taken in (shadow fits on eaves, columns, the umbrella, the swing set and tree trunks, +-3..8 deg).  overcast: no cast
 # shadows in the image (the winter porch shots): the viewer lights it with the overcast sky instead of a sun (stage.js
-# setOvercast, sky.js SKIES.overcast) and the next view's sun takes that away.  ev: the image's own exposure factor (p23
-# is exposed 1.8 x brighter than p24: its open lawn 0.186, p24's paving 0.147 in linear light).
+# setOvercast, sky.js SKIES.overcast) and the next view's sun takes that away; az / el there: where the sun stands
+# behind the clouds (the dome's faint brightening, looks/cover.js's form term) -- fixed, so the look does not depend on
+# the view chosen before (the same shoot's 320 / 40).  ev: the image's own exposure factor (p23 is exposed 2.1 x
+# brighter than p24: its open lawn 0.254 against the photo's 0.248, p24's paving 0.156 against 0.147, linear light).
 _V = 'frames_all/frames/frame_%06dms.jpg'
 SUNS = {
     'photos/p01_768294.jpg': dict(az=328.0, el=44.0),     # south porch eave -> the walk's edge, west eave -> the column shafts
@@ -69,8 +71,8 @@ SUNS = {
     'photos/p22_50e8b3.jpg': dict(az=321.0, el=40.0),     # umbrella shadow on the deck
     'photos/p26_cacb52.jpg': dict(az=317.0, el=40.0),
     'photos/p27_8c90d5.jpg': dict(az=320.0, el=40.0),     # the same shoot as p19-p26 (not fitted: no shadow edge)
-    'photos/p23_e4717a.jpg': dict(overcast=True, ev=1.8),
-    'photos/p24_5e2477.jpg': dict(overcast=True),
+    'photos/p23_e4717a.jpg': dict(overcast=True, ev=2.1, az=320.0, el=40.0),
+    'photos/p24_5e2477.jpg': dict(overcast=True, az=320.0, el=40.0),
     'photos/p28_7ae0dd.jpg': dict(az=345.0, el=37.0),     # the winter aerials
     'photos/p29_ddf5dc.jpg': dict(az=345.0, el=37.0),
 }

@@ -46,15 +46,17 @@ export const SKIES = {
     lightDesat: 0.8,            // (read by looks/water.js)
   },
   // An OVERCAST day (the winter porch shots p23 / p24: no cast shadow anywhere, the sky white-grey): no sun (stage.js
-  // LOOK.overcast), the whole light from a cloud deck brighter overhead than at the horizon, near neutral.  A bright,
-  // thin deck: the horizon at ~0.5 of the zenith (the CIE overcast sky's 0.36 put an upright face at 0.48 of level ground;
-  // this one 0.55, and the photographs' grade lifts it further: p24's fireplace face 0.78 of the paving), the ground
-  // under it lit by that sky alone and nowhere in a sun's shadow (bounce ~0.25 of the zenith, the foot of a wall ~0.75 of
-  // that).  Level open ground: the light's E / pi = 0.84 (2.0 x the clear day's sky, 0.66 x its sunlit G) -- p24's
-  // paving 0.164 against the photograph's 0.147 at exposure 1; p23 is exposed 1.8 x brighter (build.py SUNS ev).  The
-  // dome as seen: a bright grey-white (p23's sky 234 231 230 near the horizon), a little lighter overhead, a faint
-  // brightening where the sun stands behind the clouds, no disc.  env as the day's (stage.js LOOK.overcast): the
-  // mirror-like materials keep their 1 / envGain.
+  // LOOK.overcast), the whole light from a cloud deck a little brighter overhead than at the horizon, near neutral.  A
+  // bright, thin deck: the horizon at ~0.88 of the zenith (the CIE overcast sky's 0.36 put an upright face at 0.48 of
+  // level ground, a horizon at 0.5 at 0.55, this one at 0.61: the checker read p24's upright faces too dark against its
+  // paving -- the photographs' grade lifts them further, p24's fireplace face 0.78 of the paving), the ground under it
+  // lit by that sky alone and nowhere in a sun's shadow (bounce ~0.27 of the zenith, the foot of a wall ~0.8 of that).
+  // Level open ground: the light's E / pi as before (scale 0.93 for the brighter mid / horizon) -- p24's paving 0.156
+  // against the photograph's 0.147 at exposure 1; p23 is exposed 2.1 x brighter (build.py SUNS ev: its lawn 0.254
+  // against 0.248).  The dome as seen: a bright grey-white (p23's sky 234 231 230 near the horizon), a little lighter
+  // overhead, a faint brightening where the sun stands behind the clouds (build.py gives p23 / p24 a fixed az / el, so
+  // the look does not depend on the view before), no disc.  env as the day's (stage.js LOOK.overcast): the mirror-like
+  // materials keep their 1 / envGain.
   overcast: {
     dome: [[0, 0xdcdfe3], [4, 0xdfe2e6], [10, 0xe2e5e9], [20, 0xe5e8ec], [30, 0xe8eaee], [45, 0xebedf0], [90, 0xeef0f2]],
     toward: [0.025, 0.025, 0.02], towardP: 2.0, tFade: [0, 0, 1],
@@ -62,9 +64,9 @@ export const SKIES = {
     ground: 0x7a8072, sun: 0xf4f2ee, clouds: 0.0, disc: 0,
     cloudLit: 0xffffff, cloudShade: 0xd0d4d8,
     light: {
-      zenith: 0xfbfcff, mid: 0xd3d6da, horizon: 0xbfc2c7, glow: 0.03,
-      scale: 1.0,
-      bounce: 0x84867d, nadir: 0x707269, groundW: 0.4,
+      zenith: 0xfbfcff, mid: 0xf3f5f8, horizon: 0xeceff2, glow: 0.03,
+      scale: 0.93,
+      bounce: 0x8e9087, nadir: 0x7a7c73, groundW: 0.4,
       desat: 0.5,
     },
     lightDesat: 0.5,            // (read by looks/water.js)

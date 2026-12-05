@@ -441,14 +441,30 @@ def _bx(geo, mat, o, r, n, x0, x1, z0, z1, y0, y1, faces='xXyYzZ'):
     _lbox(geo, mat, o, r, n, (x0, y0, z0), (x1, y1, z1), faces)
 
 
-def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, glass='glass', zm_frac=0.58, rows=2):
+def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, glass='glass', zm_frac=0.58, rows=2,
+           head=None, arch=None):
     """This house's window in a hole w x h (o = its lower-left corner on the wall face, r right, n out): cream casing,
     `units` dark-bronze units side by side, each a 2 x 2 divided upper part over one large lower lite (zm_frac = the
-    divider's height; rows = 1: one row of top lights, a transom band)."""
+    divider's height; rows = 1: one row of top lights, a transom band).  head: the head trim's full height over the
+    frame (a flat head casing under a projecting cap moulding; default c + 0.02, one board); arch: the rise of a
+    segmental head casing over the hole (its top an arc), instead of the flat head."""
     c = casing
     _bx(geo, TRIM, o, r, n, -c, 0, -0.02, h + c, -0.02, 0.035)
     _bx(geo, TRIM, o, r, n, w, w + c, -0.02, h + c, -0.02, 0.035)
-    _bx(geo, TRIM, o, r, n, -c - 0.03, w + c + 0.03, h, h + c + 0.02, -0.02, 0.05)
+    if arch:
+        # segmental head (p18, the south wing's gable bay): a cream band from the hole's head up to an arc through
+        # its ends, c deep at the springing, c + arch at the crown
+        x0, x1 = -c - 0.03, w + c + 0.03
+        R_ = ((x1 - x0) ** 2 / 4 + arch ** 2) / (2 * arch)
+        xm, zc = (x0 + x1) / 2, h + c + arch - R_
+        arc = [(x, zc + np.sqrt(max(R_ ** 2 - (x - xm) ** 2, 0.0))) for x in np.linspace(x0, x1, 13)]
+        sec = [(-x0, h), (-x1, h)] + [(-x, z) for x, z in arc[::-1]]
+        geo.prism(TRIM, sec, o - n * 0.02, o + n * 0.05, up=(0, 0, 1.0))
+    elif head:
+        _bx(geo, TRIM, o, r, n, -c - 0.01, w + c + 0.01, h, h + head - 0.045, -0.02, 0.045)       # head casing
+        _bx(geo, TRIM, o, r, n, -c - 0.04, w + c + 0.04, h + head - 0.045, h + head, -0.02, 0.07)  # cap moulding
+    else:
+        _bx(geo, TRIM, o, r, n, -c - 0.03, w + c + 0.03, h, h + c + 0.02, -0.02, 0.05)
     if sill:
         _bx(geo, TRIM, o, r, n, -c - 0.03, w + c + 0.03, -0.07, 0.0, -0.02, 0.07)
     geo.poly(glass, [o + r * 0 - n * 0.06, o + r * w - n * 0.06, o + r * w - n * 0.06 + (0, 0, h), o - n * 0.06 + (0, 0, h)])
@@ -675,64 +691,15 @@ def garage_wainscot(geo, fp):
         geo.extrude(mat, ring, zg if za is None else za, zb, cap_bottom=za is not None)
 
 
-FG_VENT_DROP = 0.18          # the front gable vent's base above the gable's eave line (gable_trim)
-
-
-def _fg_split():
-    """The front gable FG's wall face in plan (a point on it, its direction) and the height of its frieze band (hero:
-    a cream band under the louvred vent runs across the gable wall; above it the field is the dark taupe-brown of the
-    porch walls, below it the grey shingle of the upper storey)."""
-    P = {p['id']: np.array(p['poly']) for p in ROOF['planes']}
-    l, r = P['fg_nw'][0], P['fg_se'][3]
-    rr = (r - l) * [1, 1, 0]
-    rr = rr / np.linalg.norm(rr)
-    n = np.array([rr[1], -rr[0], 0.0])
-    mid = np.array([(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, 0.0]) - n * OVERHANG[2]
-    return mid[:2], rr[:2], (l[2] + r[2]) / 2 + FG_VENT_DROP - 0.05
-
-
-def _split_profile(top, zs):
-    """A wall's top profile [(s, z)] cut at zs: the profile clipped to z <= zs, and the polygons [(s, z)] above zs."""
-    lo, hi, run = [], [], None
-    for i, (s, z) in enumerate(top):
-        if i:
-            s0, z0_ = top[i - 1]
-            if (z0_ - zs) * (z - zs) < 0:
-                sc = s0 + (s - s0) * (zs - z0_) / (z - z0_)
-                lo.append((sc, zs))
-                if run is None:
-                    run = [(sc, zs)]
-                else:
-                    run.append((sc, zs))
-                    hi.append(run)
-                    run = None
-        lo.append((s, min(z, zs)))
-        if z > zs:
-            if run is None:
-                run = [(s, zs)]
-            run.append((s, z))
-    if run is not None:
-        run.append((run[-1][0], zs))
-        hi.append(run)
-    return lo, [h for h in hi if len(h) >= 3]
-
-
-def _wall_top_split(geo, mat, mat_hi, a, b, z0, planes, zs, holes, reveal_mat, reveal):
-    """wall() with its part above zs in mat_hi (every opening lies below zs)."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    lo, hi = _split_profile(wall_top(planes, a, b, z0), zs)
-    r, n, L = _frame(a, b)
-    P = lambda s, z: np.array([a[0], a[1], 0.0]) + r * s + np.array([0, 0, z])   # noqa: E731
-    ring = [P(0, z0), P(L, z0)] + [P(s, z) for s, z in reversed(lo)]
-    hs = []
-    for (s0, zb, s1, zt) in holes:
-        hs.append([P(s0, zb), P(s1, zb), P(s1, zt), P(s0, zt)])
-        inn = -n * reveal
-        for p, q in ((P(s0, zb), P(s1, zb)), (P(s1, zb), P(s1, zt)), (P(s1, zt), P(s0, zt)), (P(s0, zt), P(s0, zb))):
-            geo.poly(reveal_mat, [p, p + inn, q + inn, q])
-    geo.poly(mat, ring, holes=hs, uv_u=r, uv_o=P(0, 0.0))
-    for h in hi:
-        geo.poly(mat_hi, [P(s, z) for s, z in reversed(h)], uv_u=r, uv_o=P(0, 0.0))
+# the front gable's infill (round 5b; hero / p01 through the camera lane's BA-fitted cameras, rays on the FG wall plane:
+# the twin window's frame top 6.13 and head cap top 6.33 (model 6.12 / 6.25 before the head trim), one shingle course,
+# the beam 6.455-6.545 between the tall corbels, the louvres from its top to the inner rake boards (their faces
+# ~0.11-0.12 m deep: 6.89-7.01 / 7.02-7.13 at u -+0.7, the photo's apex ~0.1 m SE of the model's), blades ~5 cm apart)
+FG_BEAM = (6.455, 6.545)
+FG_BEAM_OUT = 0.05
+FG_BOARD = 0.12              # inner rake board's face, down from the rake soffit
+FG_BOARD_OUT = 0.035
+FG_LOUVRE = 0.05
 
 
 def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None, porch=None):
@@ -764,12 +731,9 @@ def _wall_ring(geo, ring, z0, planes, storey, outer=True, log=None, porch=None):
             probe = [Point(*(a + (b - a) * f + n[:2] * 0.3)) for f in (0.3, 0.5, 0.7)]
             if sum(porch.contains(q) for q in probe) >= 2:
                 mat = WALL_PORCH
-        fg = _fg_split() if storey == 'u' else None
-        if fg is not None and abs(r[:2] @ fg[1]) > 0.995 and abs(((a + b) / 2 - fg[0]) @ n[:2]) < 0.25 and L > 1.0:
-            # round 5: the front gable's field above its frieze band is the taupe of the porch walls (hero), named
-            _wall_top_split(geo, mat, WALL_PORCH, a, b, z0, planes, fg[2], holes, TRIM, 0.07)
-        else:
-            wall(geo, mat, a, b, z0, planes, holes=holes, reveal_mat=TRIM, reveal=0.07)
+        # (round 5b: the front gable's wall is grey shingle all the way up -- what read as a taupe field above its
+        # beam is the louvre infill, gable_trim / fg_infill)
+        wall(geo, mat, a, b, z0, planes, holes=holes, reveal_mat=TRIM, reveal=0.07)
         for op, s0, zs in items:
             kind, st, pt, _, w, h = op[:6]
             kw = op[6] if len(op) > 6 else {}
@@ -1137,7 +1101,8 @@ STAIR_GO = 0.32                          # tread going
 STAIR_HW = (-1.34, 1.32)                 # stair body / treads, along t from the gable's axis M (under both rails)
 STAIR_TREAD = 0.065                      # bluestone tread slab over the recessed ledgestone riser (hero)
 STAIR_NOSE = 0.03
-NEWEL_T = (-1.40, 1.26)                  # newel centres along t (v27400 / hero: the stair is centred on the door, t -0.05)
+NEWEL_T = (-1.37, 1.32)                  # newel centres along t (v27400 / hero: the stair is centred on the door, t -0.05;
+                                         # round 5b: the BA hero puts the left body 6 px, the right ~20 px right of r5's)
 NEWEL_N = 1.05                           # newel centres, metres out from the floor's nosing
 NEWEL_W = 0.43                           # panelled body (hero 103 px at 240 px/m)
 NEWEL_CAP = (0.87, 0.95, 1.06)           # cap slab underside / top, hipped cap apex (p01 / hero rays; v27400 apex)
@@ -1386,7 +1351,8 @@ def gable_trim(geo, planes):
         hr = np.linalg.norm((r - l)[:2]) / 2
         tn = (a[2] - ze) / hr
         us = lambda u: ze + (hr - abs(u)) * tn - thick               # noqa: E731  rake underside at lateral u
-        gable_vent(geo, mid + up * (ze + drop), rr, n, vent_w, vent_h)
+        if corbels is not True:                                      # the front gable: fg_infill() instead
+            gable_vent(geo, mid + up * (ze + drop), rr, n, vent_w, vent_h)
         half = hr - inset - 0.02                                     # wall half-width
         if corbels == 'garage':
             # p01 (rays on the wall, round 3): a king-post block 0.20 wide from the apex down through the vent to its
@@ -1409,17 +1375,55 @@ def gable_trim(geo, planes):
                 knee_brace(geo, mid + rr * sgn * (hr - 0.62) + up * (ze - brace - 0.30), n, rr * sgn, size=brace)
             knee_brace(geo, mid + up * (a[2] - brace - 0.42), n, rr, size=brace)
             return
-        corbel(geo, mid + up * us(0.0), n, rr, L=us(0.0) - (ze + drop), D=0.17, w=0.14)
-        # round 5 (hero): the cream band under the vent runs on across the gable wall to the tall corbels
-        ub = half - 0.28 - 0.09
-        o = mid + up * (ze + drop) + n * 0.03
-        geo.prism(TRIM, [(-0.05, -0.02), (0.05, -0.02), (0.05, 0.03), (-0.05, 0.03)], o - rr * ub, o + rr * ub, up=n)
+        uc = half - 0.28                                             # the tall corbels' centres
         for sgn in (-1, 1):
-            u = half - 0.28
-            corbel(geo, mid + rr * sgn * u + up * (us(u) + 0.01), n, rr, L=0.94, D=0.22, w=0.19)
+            corbel(geo, mid + rr * sgn * uc + up * (us(uc) + 0.01), n, rr, L=0.94, D=0.22, w=0.19)
             knee_brace(geo, mid + rr * sgn * (half - 0.05) + up * (ze - 0.55), rr * sgn, n, size=0.45, t=0.10)
+        fg_infill(mid, rr, n, us, uc - 0.095)
+
+    def fg_infill(mid, rr, n, us, ui):
+        """The front gable's infill (round 5b, hero / p01 through the BA-fitted cameras, rays on the wall plane): a
+        horizontal beam between the tall corbels one shingle course over the twin window's head cap (z 6.455-6.545),
+        grey shingle below it; above it dark louvres fill the whole triangle from the beam up to two inner rake boards
+        (0.12 m faces right under the rake soffit, parallel to the rakes, from the corbels to the king post), the king
+        post from the apex down to the beam.  No shingle field above the beam (the 'taupe' was the louvres)."""
+        z0, z1 = FG_BEAM
+        P3 = lambda u, z, d: mid + rr * u + up * z + n * d                        # noqa: E731
+        bt = lambda u: us(u) + 0.01                                               # noqa: E731  board top (soffit)
+        bb = lambda u: us(u) - FG_BOARD                                           # noqa: E731  board underside
+        # beam: a box between the corbels' inner faces (into them), FG_BEAM_OUT proud
+        o = P3(-ui - 0.02, 0.0, 0.0)
+        _bx(geo, TRIM, o, rr, n, 0.0, 2 * ui + 0.04, z0, z1, -0.02, FG_BEAM_OUT, 'yYzZ')
+        # louvre field: a dark backing in the triangle and horizontal blades across it, set back behind the boards
+        uk = 0.08                                                                 # king post half-width + gap
+        tri = [P3(-ui, z1, 0.004), P3(ui, z1, 0.004), P3(ui, bb(ui), 0.004), P3(0.0, bb(0.0), 0.004),
+               P3(-ui, bb(ui), 0.004)]
+        geo.poly('vent_louvre', tri)
+        blade = [(0.006, 0.010), (0.004, 0.0), (0.034, -0.022), (0.036, -0.012)]
+        z = z1 + 0.035
+        while z < bb(uk) - 0.02:
+            uz = min(ui, (hr_ - (z + thick_ + FG_BOARD - ze_) / tn_) - 0.01)
+            if uz > uk + 0.03:
+                for s0, s1 in ((-uz, -uk), (uk, uz)):
+                    geo.prism('vent_louvre', blade, P3(s0, z, 0.0), P3(s1, z, 0.0), up=up, cap=False)
+            z += FG_LOUVRE
+        # inner rake boards: a face FG_BOARD_OUT proud from the soffit down FG_BOARD, its underside and its end
+        for sgn in (-1, 1):
+            us_ = np.linspace(uk - 0.02, ui + 0.02, 6) * sgn
+            top = [P3(u, bt(u), FG_BOARD_OUT) for u in us_]
+            bot = [P3(u, bb(u), FG_BOARD_OUT) for u in us_]
+            face_ = bot + top[::-1]
+            geo.poly(TRIM, face_ if sgn > 0 else face_[::-1])
+            for i in range(len(us_) - 1):
+                q = [P3(us_[i], bb(us_[i]), 0.0), P3(us_[i + 1], bb(us_[i + 1]), 0.0), bot[i + 1], bot[i]]
+                geo.poly(TRIM, q if sgn > 0 else q[::-1])
+        corbel(geo, mid + up * us(0.0), n, rr, L=us(0.0) - z1, D=0.17, w=0.15)   # king post
 
     fg = P['fg_nw'], P['fg_se']
+    # the infill's rake underside law (face() sets them for the FG call)
+    a_, l_, r_ = fg[0][4], fg[0][0], fg[1][3]
+    ze_, hr_ = (l_[2] + r_[2]) / 2, np.linalg.norm((r_ - l_)[:2]) / 2
+    tn_, thick_ = (a_[2] - ze_) / hr_, 0.22
     face(fg[0][4], fg[0][0], fg[1][3], OVERHANG[2], 2.3, 0.75, 0.18, corbels=True)
     wg = P['wg_n'], P['wg_s']
     face(wg[0][3], wg[0][0], wg[1][3], OVERHANG[2], 1.3, 0.5, 0.30, corbels='curved')   # feet N -> S: faces west
@@ -1449,8 +1453,9 @@ OPENINGS = [
     # set straight into the shingles (dark casing) -- the leaf 1.02 with three tall top lights, a narrow sidelight (0.22 glass) at +-0.70
     # round 3b: hole 1.90 x 2.30 (sill 0.31, head 2.61), flat dark casing 0.10 (outer 2.10: hero 2.11, p01 2.01)
     ('door', 'g', FRONT_DOOR, PORCH_FLOOR + 0.03, 1.90, 2.30, dict(kind='unit', casing=0.10)),
-    # W3 right of the entry (p01: glass ~6 % wider than 2.30, the left casing kept): hole -17.85 .. -20.29
-    ('win', 'g', (-13.23, -19.07), F0 + 0.55, 2.44, 1.80, dict(units=3)),
+    # W3 right of the entry (p01: glass ~6 % wider than 2.30, the left casing kept): hole -17.85 .. -20.41 (round 5b:
+    # hero through the BA camera and p01's round-4 reading put the right casing ~0.12 m further south)
+    ('win', 'g', (-13.23, -19.13), F0 + 0.55, 2.56, 1.80, dict(units=3)),
     # W4 (round 3b): a French-door pair on the south wing's SOUTH wall right of the corner strip (p01 u 1888-1955 on y
     # -21.5: frame from x -13.22, meeting stiles at -12.24, the right leaf hidden by the SW corner column; hero 2325-2470;
     # head level with W3's, p01 2.60-2.70); the west wall there is plain shingle in both photos
@@ -1460,14 +1465,21 @@ OPENINGS = [
     # 189 px/m both ends; 25000 7 px at 48 px/m), and it sits 0.06 m further west (hero 11 / 24 px, 25000 6 / 0 px):
     # sill 4.60, head 6.10.  The FG twin (hero): head 0.07 and foot 0.14 m higher, 0.04 m to the NW, width kept
     # (frame 1012-1345 px = 1.88 m) -- the two upper windows and the west gable pair share one sill / head band
-    ('win', 'u', (-19.32, -13.71), 4.60, 2.50, 1.50, dict(units=3)),                    # triple window, upper left
-    ('win', 'u', (-16.24, -16.45), 4.62, 1.85, 1.50, dict(units=2)),                    # twin window in the front gable
+    # round 5b (hero through the BA camera): both have a flat head casing under a projecting cap, 0.19-0.21 m over the
+    # frame (the twin: frame top 6.13, cap top 6.33; the triple: cap top ~6.27 over 6.06-6.10), not one 0.13 board
+    ('win', 'u', (-19.32, -13.71), 4.60, 2.50, 1.50, dict(units=3, head=0.20)),         # triple window, upper left
+    ('win', 'u', (-16.24, -16.45), 4.62, 1.85, 1.50, dict(units=2, head=0.20)),         # twin window in the front gable
     # west gable (round 3b, p01 at 4x on x -21.61): a PAIR of double-hung units, the mullion at y -11.18, glass -10.47 ..
     # -11.97, casings to -10.05 / -12.16; sill / head as before (the sill board at v 838, the head cap at v 705-722)
     ('win', 'u', (-21.59, -11.22), 4.65, 1.50, 1.50, dict(units=2)),
     # garage gable (p01, level camera, rays on the wall y -3.40, +0.08 for the camera's 6 px there): frame x -27.35..-25.73,
     # z 1.41..2.96; flat casings ~0.17 wide, the stone wainscot's water table right under the sill
     ('win', 'g', GARAGE_WIN, 1.41, 1.62, 1.55, dict(units=2, casing=0.16)),
+    # the south wing's gable bay, its south face (y -21.65; round 5b, LOW CONFIDENCE): p18 alone sees it (p01 / hero /
+    # frame 25000: behind the birch), at a grazing 10 deg -- a tall window with a segmental head casing, frame ~1.5 m
+    # (its head ~0.2 m under the eave line, the arch's crown at ~6.45), 15 of the face's 30 px: x -10.4 .. -11.4 is a
+    # reading good to ~0.5 m along the wall (centred under the gable is the other choice), 1.0 wide
+    ('win', 'u', (-10.90, -21.65), 4.75, 1.00, 1.55, dict(arch=0.10)),
     ('garage', 'g', (-30.45, 5.60), None, 2.60, 2.30, {}),                              # 3 garage doors on the motor
     ('garage', 'g', (-30.45, 2.40), None, 2.60, 2.30, {}),                              # court (assumed sizes: no
     ('garage', 'g', (-30.45, -0.80), None, 2.60, 2.30, {}),                             # photograph shows them)
