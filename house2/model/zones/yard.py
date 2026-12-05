@@ -38,7 +38,7 @@ MATERIALS = {
     STONE: dict(color=(0.42, 0.34, 0.25), roughness=0.9),            # tan / rust / grey fieldstone
     CAP: dict(color=(0.30, 0.32, 0.34), roughness=0.8),              # bluestone caps, mantel, counter tops
     TIMBER: dict(color=(0.040, 0.028, 0.020), roughness=0.8),        # dark-stained arbor timber, corbels
-    PLAYWOOD: dict(color=(0.26, 0.23, 0.20), roughness=0.9),         # weathered cedar of the play structure
+    PLAYWOOD: dict(color=(0.30, 0.285, 0.27), roughness=0.9),        # weathered cedar of the play structure (silver-grey)
     SLIDE: dict(color=(0.03, 0.20, 0.10), roughness=0.5),
     WHITE: dict(color=(0.86, 0.85, 0.80), roughness=0.6),
     TEAK: dict(color=(0.36, 0.33, 0.29), roughness=0.8),             # weathered teak (dining sets, stools, benches)
@@ -54,6 +54,7 @@ MATERIALS = {
     'yard_vine': dict(color=(0.07, 0.16, 0.03), roughness=0.95),
     'yard_cushion_white': dict(color=(0.36, 0.355, 0.34), roughness=1.0),    # mid grey in every photo (name kept)
     'yard_sand': dict(color=(0.38, 0.32, 0.24), roughness=1.0),       # the sand pit under the play tower (p19, shade)
+    'yard_panel_slate': dict(color=(0.13, 0.14, 0.15), roughness=0.75),   # the dark relief panel over the mantel
 }
 CUSH = 'yard_cushion_white'
 
@@ -178,12 +179,39 @@ def picket_run(geo, a, b, h=FENCE_H, z_of=gz, mat=PICKET, step=0.14, pw=0.07, ra
 # =====================================================================================================================
 # fireplace + hearth / seat wall
 # =====================================================================================================================
-def fireplace():
-    geo = Geo()
+def _fp_frame():
     a = math.radians(FP_ANG)
     n = np.array([-math.sin(a), math.cos(a)])                     # back (NE)
     o = np.array(FP_CAP_C) - 0.47 * n                             # the front plane under the shaft's centre
-    L = Fr((o[0], o[1], 0.0), FP_ANG)
+    return Fr((o[0], o[1], 0.0), FP_ANG)
+
+
+def _slate_panel(geo, L, hw, z0, z1, mat='yard_panel_slate'):
+    """The dark slate panel over the mantel (p22 / p23 / p24): 25 mm proud of the stone, an X from corner to corner
+    and a diamond through the edge midpoints standing 8 mm proud in the paler bluestone, the centre diamond
+    recessed 15 mm."""
+    yf, yr, yp = -0.025, -0.010, -0.033
+    zc = (z0 + z1) / 2
+    hz_ = (z1 - z0) / 2
+    L.box(geo, mat, (-hw, yf, z0), (hw, 0.0, z1), 'xXzZ')
+    k = 0.42                                                        # the recessed centre diamond (of the big one)
+    inner = [(0.0, yf, zc - k * hz_), (k * hw, yf, zc), (0.0, yf, zc + k * hz_), (-k * hw, yf, zc)]
+    L.poly(geo, mat, [(-hw, yf, z0), (hw, yf, z0), (hw, yf, z1), (-hw, yf, z1)], holes=[inner[::-1]])
+    L.poly(geo, mat, [(x, yr, z) for x, _, z in inner])
+    for i in range(4):
+        a_, b_ = inner[i], inner[(i + 1) % 4]
+        L.poly(geo, mat, [(a_[0], yr, a_[2]), (b_[0], yr, b_[2]), (b_[0], yf, b_[2]), (a_[0], yf, a_[2])][::-1])
+    ridges = [((-hw, z0), (-k * hw / 2, zc - k * hz_ / 2)), ((hw, z0), (k * hw / 2, zc - k * hz_ / 2)),
+              ((-hw, z1), (-k * hw / 2, zc + k * hz_ / 2)), ((hw, z1), (k * hw / 2, zc + k * hz_ / 2)),
+              ((0.0, z0), (hw, zc)), ((hw, zc), (0.0, z1)), ((0.0, z1), (-hw, zc)), ((-hw, zc), (0.0, z0))]
+    for (xa, za), (xb, zb_) in ridges:                     # the ridges read as light lines (p22: pale diagonals)
+        a3, b3 = L.pt(xa, (yf + yp) / 2, za), L.pt(xb, (yf + yp) / 2, zb_)
+        geo.prism(CAP, [(-0.014, -0.004), (0.014, -0.004), (0.014, 0.004), (-0.014, 0.004)], a3, b3, up=L.ey)
+
+
+def fireplace():
+    geo = Geo()
+    L = _fp_frame()
     # body: p22 looks square at the front (the NW side edge-on): body 241 px, mantel 207 px, firebox 115 px, all centred
     # on one axis, at ~92.5 px / m = 2.60 / 2.20 / 1.24 m.  (p23's "front as wide as the mantel" is the 0.28 m deep
     # mantel's perspective from the west; the plan position is the aerial cap's, and frame 125900 -- SfM, looking north --
@@ -191,8 +219,9 @@ def fireplace():
     hw, dp = 1.30, 1.25
     # hearth / seat wall along the front (site.seat_wall_fireplace: 1.9 m left, 2.3 m right of the shaft axis)
     hz = 0.52                                                      # hearth top (p22)
-    L.box(geo, STONE, (-2.0, -0.50, -0.3), (2.35, 0.0, hz - 0.06), 'xXyY')
-    L.box(geo, CAP, (-2.03, -0.54, hz - 0.06), (2.38, 0.02, hz))
+    # (aerial o24: the SE end stops ~0.35 m short of the planter at local x 2.45, p24 shows the planter beside it)
+    L.box(geo, STONE, (-2.0, -0.50, -0.3), (2.10, 0.0, hz - 0.06), 'xXyY')
+    L.box(geo, CAP, (-2.03, -0.54, hz - 0.06), (2.13, 0.02, hz))
     # body, vertical to 2.45, firebox 1.24 wide under a flat segmental arch: springing 1.15, crown 1.31 (triangulated
     # on p22 / p23 / p26 pairs: 1.11-1.17 and 1.25-1.33; p22 alone 1.17 / 1.31)
     zb = 2.45
@@ -212,7 +241,7 @@ def fireplace():
     L.box(geo, CAP, (-1.10, -0.28, 1.72), (1.10, 0.0, 1.80))
     for x in (-0.86, 0.86):
         L.box(geo, TIMBER, (x - 0.075, -0.22, 1.42), (x + 0.075, 0.0, 1.72))
-    L.box(geo, CAP, (-0.42, -0.012, 2.00), (0.42, 0.0, 3.15), 'xXyzZ')
+    _slate_panel(geo, L, 0.38, 2.00, 3.15)
     # shoulders into the crown (no separate shaft): the NW one a concave cove (p22's left silhouette: 0.53 then 0.34
     # m / m; p26 sees it lit as a hollow curve), the SE one and the back straight (p22 / p23); crown slab, flue box, cap
     sw, sd, zs = 0.80, 0.98, 3.65
@@ -220,7 +249,7 @@ def fireplace():
     for i in range(ns):
         t0, t1 = i / ns, (i + 1) / ns
         xl = lambda t: -hw + (hw - sw) * (1 - (1 - t) ** 1.8)
-        xr = lambda t: hw - (hw - sw) * t
+        xr = lambda t: hw - (hw - sw) * (1 - (1 - t) ** 1.3)            # SE: a shallower cove (p22 / p24 lit edge)
         yb = lambda t: dp - (dp - sd) * t
         r0, r1 = (xl(t0), 0, xr(t0), yb(t0)), (xl(t1), 0, xr(t1), yb(t1))
         z0_, z1_ = zb + (zs - zb) * t0, zb + (zs - zb) * t1
@@ -230,8 +259,14 @@ def fireplace():
             j = (k + 1) % 4
             L.poly(geo, STONE, [c0[k], c0[j], c1[j], c1[k]])
     L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + 0.08))
-    L.box(geo, STONE, (-0.68, 0.08, zs + 0.08), (0.68, sd - 0.08, FP_TOP - 0.08), 'xXyY')
-    L.box(geo, 'yard_soot', (-0.22, 0.075, zs + 0.13), (0.22, 0.08, FP_TOP - 0.13), 'y')      # flue opening (front)
+    # flue box: four corner piers under the cap with a 0.75 m opening front and back and ~0.40 m openings at the
+    # sides, dark inside (p22 / p23 / p24: daylight-dark gaps under the cap on every visible side)
+    fx0, fx1, fy0, fy1, ox, oy = -0.68, 0.68, 0.08, sd - 0.08, 0.375, 0.20
+    ym = (fy0 + fy1) / 2
+    for xa, xb in ((fx0, -ox), (ox, fx1)):
+        for ya, yb_ in ((fy0, ym - oy), (ym + oy, fy1)):
+            L.box(geo, STONE, (xa, ya, zs + 0.08), (xb, yb_, FP_TOP - 0.08), 'xXyY')
+    L.box(geo, 'yard_soot', (fx0 + 0.14, fy0 + 0.13, zs + 0.08), (fx1 - 0.14, fy1 - 0.13, FP_TOP - 0.08), 'xXyY')
     L.box(geo, CAP, (-0.78, -0.11, FP_TOP - 0.08), (0.78, sd + 0.11, FP_TOP))
     return Part('yard_fireplace', geo, group='yard')
 
@@ -268,10 +303,13 @@ def lounge():
     F.teak_coffee_table(geo, LOUNGE['coffee'], 45.0, length=1.45, width=1.20, height=0.36)
     side_table(geo, LOUNGE['side_wood'], 45.0)
     side_table(geo, LOUNGE['side_dark'], 45.0, mat='furn_black')
-    umbrella(geo, UMBRELLA)
-    # square planters at the hearth wall's ends (rear.planters_fireplace)
-    for p in ((4.35, 6.95), (8.35, 3.85)):
-        Fr(p, FP_ANG).box(geo, 'yard_pot_grey', (-0.28, -0.28, 0), (0.28, 0.28, 0.55), 'xXyYZ')
+    umbrella(geo, UMBRELLA, top=3.17)                  # finial 3.17 (p22 / p23 / p26 re-triangulated, r3)
+    # tapered square planters beyond the hearth wall's ends (aerial o24: the plants at local (-2.46, -0.23) /
+    # (2.44, -0.35) of the fireplace frame; p24: a dark planter flaring to its rim)
+    Lf = _fp_frame()
+    for lx, ly in ((-2.45, -0.25), (2.45, -0.40)):
+        q = Lf.pt(lx, ly)
+        pot(geo, (q[0], q[1], 0.0), s=0.46, h=0.55, top=0.60, deg=FP_ANG)
     return Part('yard_lounge', geo, group='yard')
 
 
@@ -446,34 +484,43 @@ def arbor():
     bx0, bx1 = 1.35, 4.414 + 0.32
     L.box(geo, STONE, (bx0, -0.92, -0.45), (bx1, -0.20, 0.90), 'xXyY')
     L.box(geo, STONE, (bx0, -0.20, -0.45), (bx1, 0.15, 1.02), 'xXyY')
-    L.box(geo, STONE, (bx0, -0.23, 0.90), (bx1, -0.20, 1.02), 'y')
+    L.box(geo, STONE, (bx0, -0.92, 0.90), (2.10, -0.20, 1.02), 'xXy')                         # SW end: high all through
+    L.box(geo, STONE, (2.10, -0.23, 0.90), (bx1, -0.20, 1.02), 'y')
     L.box(geo, STONE, (4.414 - 0.33, -0.33, -0.45), (bx1, 0.33, 1.02), 'xXyY')                 # the column's pier
-    L.box(geo, CAP, (bx0 - 0.04, -0.96, 0.90), (bx1 + 0.04, -0.20, 0.95))                    # work counter
-    L.box(geo, CAP, (bx0 - 0.05, -0.23, 1.02), (bx1 + 0.05, 0.40, 1.08))                     # raised bar top
+    # p20 (bar20): the raised top covers the whole depth over the SW end (x < 2.10), the work counter starts there
+    L.box(geo, CAP, (2.10, -0.96, 0.90), (bx1 + 0.04, -0.20, 0.95), 'XyYzZ')                 # work counter
+    L.box(geo, CAP, (bx0 - 0.07, -0.96, 1.02), (2.10, 0.40, 1.08))                           # raised top, SW end
+    L.box(geo, CAP, (2.10, -0.23, 1.02), (bx1 + 0.05, 0.40, 1.08), 'XyYzZ')                  # raised bar top
     L.box(geo, 'yard_soot', (2.10, -0.925, 0.10), (2.66, -0.92, 0.84), 'y')                  # fridge niche
     L.box(geo, 'furn_black', (2.14, -0.94, 0.12), (2.62, -0.925, 0.82), 'xXyzZ')             # its door
     L.box(geo, 'yard_soot', (2.72, -0.925, 0.10), (3.50, -0.92, 0.84), 'y')                  # open shelves
     for z in (0.10, 0.45, 0.80):
         L.box(geo, CAP, (2.72, -0.92, z - 0.03), (3.50, -0.70, z))
-    for x, back in ((1.00, False), (1.50, False), (2.20, True), (2.80, True), (3.40, True), (4.00, True)):
-        stool(geo, L, x, 0.65, back=back)
+    # two backless stools at the SW end (p20: beside the bar's end, facing it), four backed ones on the pool side
+    for x, y, back in ((1.05, -0.60, False), (1.05, -0.10, False), (1.72, 0.65, True), (2.37, 0.65, True),
+                       (3.03, 0.65, True), (3.70, 0.65, True)):
+        stool(geo, L, x, y, back=back)
     # BBQ counter inside the back row (p20: its back face just NW of the SE columns), the grill under the middle of
     # the SE beam (a ~1.15 m built-in grill with a rounded lid), an L return with the sink from its NE end toward the
     # bar, inside the NE column
     gx0, gx1, gy0, gy1 = 0.30, 3.85, -3.80, -3.15
     L.box(geo, STONE, (gx0, gy0, -0.45), (gx1, gy1, 0.90), 'xXyY')     # down into the ground at the bed edge
     L.box(geo, CAP, (gx0 - 0.03, gy0 - 0.04, 0.90), (gx1 + 0.04, gy1 + 0.04, 0.95))
-    lx0 = gx1 - 0.70
-    L.box(geo, STONE, (lx0, gy1, -0.45), (gx1, -0.96, 0.90), 'xXyY')
-    L.box(geo, CAP, (lx0 - 0.04, gy1 + 0.04, 0.90), (gx1 + 0.04, -0.96, 0.95))
-    xg, yg = 2.25, (gy0 + gy1) / 2
-    L.box(geo, STEEL, (xg - 0.58, gy0 + 0.05, 0.95), (xg + 0.58, gy1 - 0.05, 1.12))
-    a_, b_ = L.pt(xg - 0.57, yg - 0.03, 1.12), L.pt(xg + 0.57, yg - 0.03, 1.12)
+    # the sink return (p20 bar20: a 0.8 m block from the BBQ row's NE end to y -2.4, the sink in it; from there only a
+    # narrow ledge runs on to the bar's work counter inside the NE column -- not a full-depth L)
+    lx0, lx1, ly1 = 3.10, 3.90, -2.40
+    L.box(geo, STONE, (lx0, gy1, -0.45), (lx1, ly1, 0.90), 'xXY')
+    L.box(geo, CAP, (lx0 - 0.04, gy1 + 0.04, 0.90), (lx1 + 0.04, ly1 + 0.04, 0.95))
+    L.box(geo, STONE, (3.69, ly1, -0.45), (3.89, -0.96, 0.86), 'xXY')
+    L.box(geo, CAP, (3.67, ly1, 0.86), (3.91, -0.96, 0.90), 'xXzZ')
+    xg, yg = 2.16, (gy0 + gy1) / 2                  # p20 (SfM, 4 px): the lid 316 px = ~1.0 m long, centred under the SE beam
+    L.box(geo, STEEL, (xg - 0.52, gy0 + 0.05, 0.95), (xg + 0.52, gy1 - 0.05, 1.12))
+    a_, b_ = L.pt(xg - 0.51, yg - 0.03, 1.12), L.pt(xg + 0.51, yg - 0.03, 1.12)
     geo.prism_smooth(STEEL, [(0.25 * math.cos(t), 0.22 * math.sin(t)) for t in np.linspace(0, math.pi, 9)] +
                      [(-0.25, 0.0)], a_, b_)                                                   # the rounded lid
-    L.box(geo, STEEL, (xg - 0.55, gy1 - 0.01, 0.30), (xg + 0.55, gy1 + 0.015, 0.84), 'xXYzZ')   # doors
-    L.box(geo, STEEL, (lx0 + 0.15, -3.10, 0.951), (gx1 - 0.15, -2.65, 0.956), 'Z')           # sink (p20)
-    geo.cylinder(STEEL, L.pt(gx1 - 0.12, -2.88, 0.95), L.pt(gx1 - 0.12, -2.88, 1.25), 0.012, n=6)
+    L.box(geo, STEEL, (xg - 0.49, gy1 - 0.01, 0.30), (xg + 0.49, gy1 + 0.015, 0.84), 'xXYzZ')   # doors
+    L.box(geo, STEEL, (lx0 + 0.12, -3.02, 0.951), (lx0 + 0.50, -2.62, 0.956), 'Z')           # sink (p20)
+    geo.cylinder(STEEL, L.pt(lx0 + 0.58, -2.82, 0.95), L.pt(lx0 + 0.58, -2.82, 1.25), 0.012, n=6)
     # lanterns (p20 / p26): each hangs from a dark scroll bracket on the column's face toward the bay's middle along
     # its row, ~0.12 m off the face; body ~0.30 m tall centred at ~2.0 (p20: the SWb one 1.95, the NEb one 2.03)
     for k, (cx, cy) in enumerate(AR_COLS):
@@ -549,9 +596,9 @@ def adirondack(geo, at, deg):
         bar(geo, TEAK, L.pt(sx * w / 2, -0.36, 0.34), L.pt(sx * w / 2, 0.50, 0.02), 0.025, 0.10)   # side rail / back leg
 
 
-def pot(geo, at, s=0.45, h=0.55, top=None):
+def pot(geo, at, s=0.45, h=0.55, top=None, deg=0.0):
     t = top or s
-    L = Fr(at, 0.0)
+    L = Fr(at, deg)
     L.frustum(geo, 'yard_pot_grey', (-s / 2, -s / 2, s / 2, s / 2), 0.0, (-t / 2, -t / 2, t / 2, t / 2), h)
     L.poly(geo, 'yard_soil', [(-t / 2 + 0.03, -t / 2 + 0.03, h + 0.002), (t / 2 - 0.03, -t / 2 + 0.03, h + 0.002),
                               (t / 2 - 0.03, t / 2 - 0.03, h + 0.002), (-t / 2 + 0.03, t / 2 - 0.03, h + 0.002)])
@@ -632,7 +679,7 @@ def slat_wall(geo, a, b, z0, z1, mat=PLAYWOOD, step=0.15, pw=0.09):
         L.box(geo, mat, (x - pw / 2, 0.02, z0), (x + pw / 2, 0.04, z1), 'xXyYZ')
 
 
-def slide(geo, top, end, w=0.50, wave=0.0, n=8):
+def slide(geo, top, end, w=0.50, wave=0.0, n=8, rim=0.14):
     """Open green slide from the deck edge `top` (x, y, z) down to `end` (x, y, z on the ground)."""
     top, end = np.asarray(top, float), np.asarray(end, float)
     run = end - top
@@ -654,8 +701,8 @@ def slide(geo, top, end, w=0.50, wave=0.0, n=8):
         geo.poly(SLIDE, [p + side * w / 2, q + side * w / 2, q - side * w / 2, p - side * w / 2])
         for s in (-1, 1):
             e = side * s * w / 2
-            geo.poly(SLIDE, [p + e, q + e, q + e + UP * 0.14, p + e + UP * 0.14])
-            geo.poly(SLIDE, [q + e, p + e, p + e + UP * 0.14, q + e + UP * 0.14])
+            geo.poly(SLIDE, [p + e, q + e, q + e + UP * rim, p + e + UP * rim])
+            geo.poly(SLIDE, [q + e, p + e, p + e + UP * rim, q + e + UP * rim])
 
 
 def ladder(geo, a, b, w=0.30, mat=PLAYWOOD, rung=SLIDE, step=0.30, board=(0.04, 0.14)):
@@ -743,7 +790,9 @@ def play():
         u_ = 0.42
         q = foot + (top - foot) * u_ + np.r_[nbar * sg * 0.29, 0.0]
         bar(geo, W, (f[0], f[1], gz(*f) + 0.10), q, 0.05, 0.10)
-    bar(geo, W, (tx0 - 0.75, be[1] - db[1] * 0.75, Z_BEAM - 0.08), (tx0, be[1], Z_DECK - 0.35), 0.04, 0.12)   # brace to the tower
+    for sg in (-1, 1):                                                                         # braces to the tower
+        q0, q1 = be - db * 0.75 + nbar * sg * 0.235, be + nbar * sg * 0.235
+        bar(geo, W, (q0[0], q0[1], Z_BEAM - 0.08), (q1[0], q1[1], Z_DECK - 0.35), 0.04, 0.10)
     tx, ty, ttop = PL_TIRE
     zt = ttop - 0.16
     F._revolve(geo, 'yard_tire', [(0.17, 0.0), (0.26, -0.05), (0.31, 0.03), (0.26, 0.12), (0.17, 0.07)], n=12,
@@ -783,50 +832,70 @@ def play():
         for e_ in (a2, b2):
             q = e_ + nb * sg * hwb
             geo.box(W, (q[0] - 0.05, q[1] - 0.05, gz(*q) - 0.1), (q[0] + 0.05, q[1] + 0.05, Z_BRIDGE_TOP + 0.05))
-    for k in range(1, 5):                                                                      # ladder up at the fort end
-        q0, q1 = b2 + nb * hwb, b2 - nb * hwb
-        zz = gz(*b2) + 0.45 * k
-        if zz < Z_BRIDGE - 0.3:
-            bar(geo, SLIDE, (q0[0], q0[1], zz), (q1[0], q1[1], zz), 0.035, 0.035)
     swx = 17.85                                                                                # aerial: the seats
     for y in (-1.43, -2.20, -2.95):
-        p0 = a2 + dirb * ((y - by0) / dirb[1])
         zb_ = Z_BRIDGE - 0.30
         gs_ = gz(swx, y)
         for dy in (-0.2, 0.2):
             bar(geo, 'yard_rope', (swx, y + dy, zb_), (swx, y + dy, gs_ + 0.55), 0.012, 0.012)
         geo.box(SLIDE, (swx - 0.10, y - 0.21, gs_ + 0.42), (swx + 0.10, y + 0.21, gs_ + 0.58))
-    # ---- the fort: the hexagonal deck at 3.3 (slide deck) with slat walls, an upper landing at the bridge's level on
-    # its north side with tall walls
+    # ---- the fort: ONE hexagonal deck at Z_FORT on six tall posts (corners W, SW, SE, E, NE, NW).  Edges: W-SW the
+    # long slide's opening (top rail only), SW-SE / SE-E / E-NE / NW-W slatted to Z_FORT_TOP, NE-NW open to the bridge
+    # (a step at 4.38 inside it, the bridge floor 0.65 m above the deck); under the south edge a boarded skirt (124400:
+    # dark boards to the chips), up the east side a plain wooden rung ladder from the chips to the deck (124400: light
+    # rungs east of the E post; 160500)
     fort = np.array(PL_FORT)
-    gf = gz(*fort.mean(0))
     geo.extrude(W, fort, Z_FORT - 0.10, Z_FORT)
     for i, p_ in enumerate(fort):
-        top = Z_BRIDGE_TOP + 0.05 if i in (0, 1, 5) else Z_FORT_TOP + 0.08
-        geo.box(W, (p_[0] - 0.05, p_[1] - 0.05, gz(*p_) - 0.1), (p_[0] + 0.05, p_[1] + 0.05, top))
+        geo.box(W, (p_[0] - 0.05, p_[1] - 0.05, gz(*p_) - 0.1), (p_[0] + 0.05, p_[1] + 0.05, Z_FORT_TOP + 0.06))
         q = fort[(i + 1) % len(fort)]
-        if i == 3:                                         # SW side: the long slide's opening (low rail only)
-            slat_wall(geo, p_, q, Z_FORT_TOP - 0.45, Z_FORT_TOP)
-        elif i == 0:                                       # north: under the landing
+        if i == 0:                                         # W-SW: the slide opening
+            bar(geo, W, (p_[0], p_[1], Z_FORT_TOP - 0.06), (q[0], q[1], Z_FORT_TOP - 0.06), 0.05, 0.09)
+        elif i == 4:                                       # NE-NW: the bridge
             continue
         else:
             slat_wall(geo, p_, q, Z_FORT, Z_FORT_TOP)
-    land = [fort[5], fort[0], fort[1], fort[1] * 0.55 + fort[2] * 0.45, fort[5] * 0.55 + fort[4] * 0.45]
-    land = [np.asarray(p_) for p_ in land]
-    lc = np.array([land[3], land[4]])
-    geo.extrude(W, [tuple(p_) for p_ in land], Z_BRIDGE - 0.10, Z_BRIDGE)
-    for p_, q in ((land[4], land[0]), (land[1], land[2]), (land[2], land[3])):
-        slat_wall(geo, p_, q, Z_BRIDGE, Z_BRIDGE_TOP)
-    slat_wall(geo, lc[1], lc[0], Z_BRIDGE, Z_BRIDGE + 0.65)
-    for z in (0.45, 0.85):
-        bar(geo, SLIDE, (fort[1][0], fort[1][1], gf + z), (fort[2][0], fort[2][1], gf + z), 0.035, 0.035)
+        bar(geo, W, (p_[0], p_[1], Z_FORT - 0.16), (q[0], q[1], Z_FORT - 0.16), 0.06, 0.14)          # rim joist
+    ne, nw = fort[4], fort[5]
+    dn = (nw - ne) / np.linalg.norm(nw - ne)
+    inn = np.array([dn[1], -dn[0]])                        # into the fort (south)
+    if inn @ (fort.mean(0) - ne) < 0:
+        inn = -inn
+    Ls = Fr((ne[0], ne[1], 0.0), math.degrees(math.atan2(dn[1], dn[0])))
+    Lw = float(np.linalg.norm(nw - ne))
+    sgn = 1.0 if (np.array([-dn[1], dn[0]]) @ inn) > 0 else -1.0
+    y0s, y1s = sorted((0.0, sgn * 0.32))
+    Ls.box(geo, W, (0.10, y0s, Z_FORT), (Lw - 0.10, y1s, 4.38))                                 # the step
+    Ls.box(geo, W, (0.05, -0.03, 4.38), (Lw - 0.05, 0.01, Z_BRIDGE - 0.10), 'xXyYz')           # riser to the bridge
+    sw_, se_ = fort[1], fort[2]                                                                # the south skirt
+    ds = (se_ - sw_) / np.linalg.norm(se_ - sw_)
+    Lk = Fr((sw_[0], sw_[1], 0.0), math.degrees(math.atan2(ds[1], ds[0])))
+    nk = int(np.linalg.norm(se_ - sw_) / 0.13)
+    for k in range(nk):
+        x0 = 0.06 + k * (np.linalg.norm(se_ - sw_) - 0.12) / nk
+        pk = sw_ + ds * (x0 + 0.05)
+        Lk.box(geo, W, (x0, 0.04, gz(*pk) - 0.05), (x0 + 0.115, 0.065, Z_FORT - 0.10), 'xXyYZ')
+    e_, ne_ = fort[3], fort[4]                                                                 # the east ladder
+    dl = (ne_ - e_) / np.linalg.norm(ne_ - e_)
+    out = np.array([dl[1], -dl[0]])
+    if out @ (e_ - fort.mean(0)) < 0:
+        out = -out
+    r2 = e_ + dl * 0.46
+    geo.box(W, (r2[0] - 0.04, r2[1] - 0.04, gz(*r2) - 0.1), (r2[0] + 0.04, r2[1] + 0.04, Z_FORT_TOP + 0.06))
+    for k in range(1, 20):
+        zz = gz(*e_) + 0.30 * k
+        if zz > Z_FORT - 0.15:
+            break
+        a_, b_ = e_ + dl * 0.03 + out * 0.07, r2 - dl * 0.03 + out * 0.07
+        bar(geo, W, (a_[0], a_[1], zz), (b_[0], b_[1], zz), 0.05, 0.035)
     # ---- slides: short wavy one east off the tower deck (aerial: its tip at (21.58, 1.24)), long one SW off the fort
     # deck (p19 its run-out end at (15.26, -7.07)); climbing ramp east of the tower (aerial: its foot at (21.08, 0.11))
     tip = np.array([21.58, 1.24])
     st = np.array([tx1, ty1 - 0.28])
     e = tip - (tip - st) / np.linalg.norm(tip - st) * 0.45
-    slide(geo, (st[0], st[1], Z_DECK), (e[0], e[1], gz(*e)), wave=0.16)
-    m = fort[3] * 0.2 + fort[4] * 0.8
+    slide(geo, (st[0], st[1], Z_DECK), (e[0], e[1], gz(*e)), w=0.62, wave=0.16, rim=0.25)    # p19 / aerial: a wide tub
+    m = fort[0] + (fort[1] - fort[0]) * 0.45                       # the W-SW opening (p19, 124400; hood top 4.2)
+    m = m + np.array([-0.72, -0.69]) * 0.05
     tip = np.array([15.26, -7.07])
     e = tip - (tip - m) / np.linalg.norm(tip - m) * 0.45
     slide(geo, (m[0], m[1], Z_FORT), (e[0], e[1], gz(*e)), w=0.55, wave=0.08, n=12)

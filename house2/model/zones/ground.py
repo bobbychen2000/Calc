@@ -118,8 +118,8 @@ CLIP_REF = {'site.patio_pool': (0.0, 0.0)}
 WALLS = {
     'site.wall_north': (0.55, ('above', 0.10)),         # block (p23); its top climbs ~1.2 at x -8 (p23 rows 827-830)
     'site.wall_terrace_lower': (0.36, 0.50),            # p22 cap rows 1063-1068 = 0.50, p23 881-887 = ~0.45
-    'site.wall_terrace_upper': (0.40, 1.50),            # block; p22 rows 960-968 = 1.5
-    'site.wall_fireplace_east': (0.36, 0.50),           # p22 cap rows 1060 / 1071 at u 1680 / 1952 = 0.50
+    'site.wall_terrace_upper': (0.40, 1.50),            # block; p22 rows 960-968 = 1.5 (line: WALL_LINES)
+    'site.wall_fireplace_east': (0.36, 0.50),           # p22 cap rows 1060 / 1071 at u 1680 / 1952 = 0.50 (WALL_LINES)
     'site.wall_planter_chevron': (0.36, 0.50),          # p22 x p26: the cap's corner at the stairs (8.45, -3.37, 0.50);
                                                         # p26's cap rows 926-912 along it = 0.50 (frame 133400's 0.6 out)
     'site.wall_planter_mid': (0.36, ('above', 0.10)),   # block (p26: the grey band behind the chevron planter)
@@ -129,7 +129,7 @@ WALLS = {
 # (wall material, cap material) per wall; the rest fieldstone / wall_cap
 BLOCK = ('wall_block', 'block_cap')
 WALL_MATS = {'site.wall_north': BLOCK, 'site.wall_terrace_upper': BLOCK, 'site.wall_planter_mid': BLOCK,
-             'site.wall_lawn_north': BLOCK, 'site.wall_lawn_east': BLOCK, 'terrace_upper_east': BLOCK,
+             'site.wall_lawn_north': BLOCK, 'site.wall_lawn_east': BLOCK, 'hedge_path_sw': BLOCK,
              'planter_lawn_s_lo': BLOCK, 'planter_lawn_s_hi': BLOCK, 'planter_lawn_e_lo': BLOCK,
              'planter_lawn_e_hi': BLOCK, 'planter_lawn_w': BLOCK, 'planter_lawn_n': BLOCK,
              'lawn_steps_return_hi': BLOCK, 'lawn_steps_return_lo': BLOCK}
@@ -140,10 +140,6 @@ WALL_MATS = {'site.wall_north': BLOCK, 'site.wall_terrace_upper': BLOCK, 'site.w
 # x ~11.95 (u 1773) to the steps --, and its east wall (the steps' west cheek) climbs with the flight: 0.50, then 0.80
 # from y ~-17.55 (v 1192; p18 rays 0.78-0.82).  The return wall along the steps' east side holds the orchard bank:
 # cap 1.10 (p18 rows 862-868), its south end a block 0.77 high (rows 893, from v ~1177) over the lawn wall's cap.
-# The upper terrace wall continued east of the fireplace (the survey: 'continues behind the fireplace, hidden by
-# trees'): p22 (u 1640-2050, rows 952-958) and p26 (u 380-850, rows 858-862) see a grey block wall with its top at 1.5
-# behind the bed east of the fireplace; the two photos' ends cross at (9.9, 3.8) by the fireplace; its run south to the
-# stairs' north cheek is hidden under the maple (aerial u 1718).
 EXTRA_WALLS = [
     ('planter_lawn_s_lo', [(1655, 1215), (1773, 1215)], 0.36, 0.20, 'inset'),
     ('planter_lawn_s_hi', [(1773, 1215), (1803, 1215)], 0.36, 0.50, 'inset'),
@@ -153,8 +149,48 @@ EXTRA_WALLS = [
     ('planter_lawn_n', [(1655, 1142), (1803, 1142)], 0.36, ('above', 0.08), 'inset'),
     ('lawn_steps_return_hi', [(1873, 1105), (1873, 1177)], 0.36, 1.10),
     ('lawn_steps_return_lo', [(1873, 1177), (1873, 1208)], 0.36, 0.77),
-    ('terrace_upper_east', [(1719, 452), (1718, 655)], 0.40, 1.50),
 ]
+# wall lines that are not the survey's pixel polyline at the cap's height:
+#  'world': a plan polyline (metres);  'foot': the pixel line of the wall's FACE where it meets the ground (at z), the
+#  body standing w / 2 + batter behind it, away from the point `away`.
+# wall_north: the survey line lies on the middle of the grey band the aerial shows, which is the wall's sunlit south
+# FACE seen obliquely (1.2 m x ~0.47 m / m of parallax up there = ~22 px: cap edge v ~131, foot v ~154 at u 1100); its
+# foot is v 155-156 (u 600-1180), 153.5 at u 1300, 152 at 1366 (where the maple hides its end), so the face stands at
+# y ~13.6-13.8 and the mulch strip with the lavenders (site.bed_lawn_terrace, v 153-177) lies between it and the lawn
+# (p23: wall base row ~1005, lawn edge ~1047 at u 100).  The face batters back ~0.1 m over its height (cap edge at v
+# 131 = y 13.73 at z 1.2): the vertical model face is placed at its mean.
+# wall_terrace_upper: ONE grey block wall (top 1.5) from the north wall's east end round the upper terrace to the
+# patio stairs: its NW leg continued to the north wall (p23 u 1085-1335 / p24 u 735-820: a continuous coursed wall
+# behind the red quinces; the junction is under the maple in the aerial), the surveyed run, then behind the fireplace
+# to its SE side at mid-depth (p24: the block wall meets the fireplace's right side) along the light cap the aerial
+# shows from (1652, 402) to (1705, 456) -- at z 1.5 it lands on p24's wall top (rows 828-850, u 2212-2500); at 0.5 it
+# does not --, to the corner (9.89, 3.66) where it meets the run p22 (u 1640-2050, rows 952-958) and p26 (u 380-850,
+# rows 858-862) see behind the bed east of the fireplace, south along x 9.9 to the stairs (hidden under the maple).
+# wall_fireplace_east: only the LOW fieldstone wall along the patio's edge: from the hearth's SE end along its line,
+# then south along x 8.55 to the stairs (aerial u 1663; p22 cap rows 1060-1071).
+WALL_LINES = {
+    'site.wall_north': dict(foot=[(347, 156), (600, 156), (950, 155.5), (1180, 155), (1300, 153.5), (1366, 152)],
+                            z=0.0, away=(-10.0, 0.0), batter=0.05),
+    'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.45, 8.05), (7.96, 5.62),
+                                           (9.89, 3.66), (9.90, -1.68)]),
+    'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
+}
+# level shelves behind retaining walls (on the side away from `away`): the ground within `w` m of the wall's face at
+# the wall's top + dz, rising `slope` m / m away from it -- p22 / p26 / p23 show the planting directly at the top of
+# the upper terrace wall; without it the membrane left a trench 0.4-1.0 m wide at bed level behind the wall east of
+# the fireplace (the bank then climbing 1.3-1.5 m unsupported)
+SHELVES = {
+    'site.wall_terrace_upper': dict(w=1.6, dz=-0.05, slope=0.20, away=(0.0, 0.0)),
+}
+# fixed levels that are not survey areas (world polygons): the bed between the hearth / low wall and the upper block
+# wall behind the fireplace's SE side (p24: the quince's bed ~0.9-1.0 m below the wall top, just under the hearth cap)
+LEVELS = [
+    ('bed_fireplace_se', [(7.19, 5.05), (7.82, 5.48), (9.70, 3.56), (9.70, 2.0), (8.72, 2.0), (8.72, 3.69),
+                          (7.84, 4.31)], 0.45),
+]
+# the surveyed pool patio runs on behind the hearth's SE end to (8.98, 4.8) (the aerial's grey hearth cap traced as
+# paving): p24 shows the planted bed there -- the patio is cut off by these LEVELS polygons
+CLIP_LEVELS = {'site.patio_pool': ('bed_fireplace_se',)}
 # The street.  It is NOT along the lot's south edge: directly behind the south tree screen stands the tile-roofed
 # neighbour (its outbuilding's roof is the aerial's bottom-left "shake roof", x -35..-23, y -35..-45; the house about
 # x -20..16, y -41..-67), and the high oblique photo p28 shows the public street beyond that house: asphalt with gate
@@ -186,9 +222,11 @@ PROFILES = {
     # lawn steps (p18: the planter's north-east wall, which holds it, tops at ~1.07)
     'site.hedge_path': ([(1749, 730), (1749, 900), (1790, 990), (1805, 1050), (1790, 1110)],
                         [1.82, 1.66, 1.25, 1.00, 0.98]),
-    # the bed east of the fireplace: behind the fieldstone wall (cap 0.50) up to the upper terrace wall at u 1718
-    # (top 1.50), then the upper bed rising to the path
-    'site.bed_maple_stairs': ([(1668, 580), (1712, 580), (1724, 580), (1790, 580)], [0.42, 0.42, 1.40, 1.90]),
+    # the bed east of the fireplace: behind the low fieldstone wall (cap 0.50) up to the upper block wall's face
+    # (x 9.69; top 1.50), then the upper bed from its back face (x 10.1; SHELVES holds it at the top) rising to the
+    # path (pixels at their levels: x 8.6 / 9.62 at 0.45, 10.16 at 1.45, 11.0 at 1.60, 12.2 at 1.92, y 0.4)
+    'site.bed_maple_stairs': ([(1665, 590), (1699.7, 590), (1727.1, 583), (1757.7, 582), (1803.1, 579.5)],
+                              [0.45, 0.45, 1.45, 1.60, 1.92]),
     'site.driveway': ([(150, 300), (150, 1000), (150, 1750), (150, 1875)], [-0.30, -0.30, -0.95, -1.05]),
     # the front walk (several legs: a list of (line, levels)): level with the motor court and the foot of the porch
     # steps (plan.FRONT_WALK), its connector falls with the driveway it joins (-0.51 at v 1236), and its run along
@@ -285,6 +323,18 @@ def _wall_specs(zf):
     items = [(eid, plan.site(eid)['polyline'], w, top) for eid, (w, top) in WALLS.items()] + EXTRA_WALLS
     for item in items:
         name, px, w, top = item[:4]
+        wl = WALL_LINES.get(name)
+        if wl is not None:
+            if 'world' in wl:
+                line = _dense(wl['world'], 1.0)
+            else:                                       # the face's foot line -> the body's centre line behind it
+                foot = _at(_dense(wl['foot']), wl['z'])
+                off = w / 2 + wl.get('batter', 0.0)
+                line = _inset(foot, off)
+                if np.linalg.norm(line.mean(0) - wl['away']) < np.linalg.norm(_inset(foot, -off).mean(0) - wl['away']):
+                    line = _inset(foot, -off)
+            out.append(dict(name=name, line=line, w=w, top=top, mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
+            continue
         px = _dense(px)
         if isinstance(top, tuple):
             line = _on(px, zf)
@@ -342,13 +392,16 @@ def _extra_polys(specs):
 
 
 def _clip_at_walls(eid, pg, specs):
-    """A surveyed area cut off at the wall lines of CLIP_AT (see there)."""
-    from shapely.geometry import LineString
-    if eid not in CLIP_AT:
+    """A surveyed area cut off at the wall lines of CLIP_AT and by the polygons of CLIP_LEVELS (see there)."""
+    from shapely.geometry import LineString, Polygon
+    if eid not in CLIP_AT and eid not in CLIP_LEVELS:
         return pg
     ref = np.array(CLIP_REF[eid]) if eid in CLIP_REF else np.asarray(pg.representative_point().coords[0])
+    for name, ring, _ in LEVELS:
+        if name in CLIP_LEVELS.get(eid, ()):
+            pg = pg.difference(Polygon(ring).buffer(0))
     for sp in specs:
-        if sp['name'] in CLIP_AT[eid]:
+        if sp['name'] in CLIP_AT.get(eid, ()):
             L = LineString(sp['line'])
             a, b = (L.buffer(d, single_sided=True) for d in (2.5, -2.5))
             pg = pg.difference(a if np.linalg.norm(np.asarray(a.centroid.coords[0]) - ref) >
@@ -510,6 +563,31 @@ def refine_dtm(xs, ys, Zb):
             near = np.zeros(Z.shape, bool)
             near[mb] = shapely.distance(src, shapely.points(X[mb], Y[mb])) < r
             fixed &= ~near
+    # fixed levels (LEVELS) and the shelves behind the upper retaining walls (SHELVES); never on paving or the paths
+    protect = np.zeros(Z.shape, bool)
+    for eid in HARD_IDS + ('site.path_gravel', 'site.hedge_path'):
+        lv = _prof_med(eid) if eid in PROFILES else plan.REGIONS[eid]
+        protect |= contains_xy(_clip_at_walls(eid, Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], lv)).buffer(0),
+                                              specs), X, Y)
+    for _, ring, lvl in LEVELS:
+        m = contains_xy(Polygon(ring).buffer(0), X, Y) & ~protect
+        Z[m] = lvl
+        fixed |= m
+    for sp in specs:
+        sh = SHELVES.get(sp['name'])
+        if sh is None:
+            continue
+        L = LineString(sp['line'])
+        reach = sp['w'] / 2 + sh['w']
+        a, b = (L.buffer(dd, single_sided=True) for dd in (reach, -reach))
+        band = a if np.linalg.norm(np.asarray(a.centroid.coords[0]) - sh['away']) > \
+            np.linalg.norm(np.asarray(b.centroid.coords[0]) - sh['away']) else b
+        m = contains_xy(band, X, Y) & ~protect
+        d = shapely.distance(L, shapely.points(X[m], Y[m]))
+        top = sp['top'] if not isinstance(sp['top'], tuple) else float(np.median(_above(sp['line'], sp['w'], 0.0,
+                                                                                         zf=lambda x, y: _bil(g0, x, y))))
+        Z[m] = top + sh['dz'] + sh['slope'] * np.maximum(d - sp['w'] / 2, 0.0)
+        fixed |= m
     # wall breaks: side of the nearest wall line for every cell near one
     st = xs[1] - xs[0]
     dmin = np.full(Z.shape, np.inf)
@@ -1297,13 +1375,17 @@ def _flight(geo, lo_a, lo_b, hi_a, hi_b, z_lo, z_hi, n_treads=None, landing=0.0,
             geo.obox(mat, org, ex, ey, ez, (x0, w0, zb), (x1, w1, top), faces='xXyYZ',  # solid to below the ground
                      mats={'Z': tread} if tread else None)
     ct = 0.32
-    for on, wy, sg in ((cheeks[0], w0, -1), (cheeks[1], w1, 1)):
+    # cheeks / rail are given per SIDE a / b (the side of lo_a / lo_b); _flight_frame may have flipped s, so w0 / w1
+    # (min / max along s) are not a / b
+    for on, wy in ((cheeks[0], wa), (cheeks[1], wb)):
         if not on:
             continue
-        # a stone cheek wall: sloping top 0.25 above the nosings, level along the landing
+        sg = -1 if wy <= (w0 + w1) / 2 else 1
+        # a stone cheek wall: sloping top ~0.3 above the nosings (it meets the 0.50 cap of the wall at the foot: p22 /
+        # p26), level along the landing
         y0_, y1_ = (wy - ct, wy) if sg < 0 else (wy, wy + ct)
-        xs = [(-0.3, 0.25), (L - landing, H + 0.25), (L + 0.15, H + 0.25)] if landing > 0.05 else \
-             [(-0.3, 0.25), (L + 0.15, H + 0.25)]
+        xs = [(-0.3, 0.35), (L - landing, H + 0.25), (L + 0.15, H + 0.25)] if landing > 0.05 else \
+             [(-0.3, 0.35), (L + 0.15, H + 0.25)]
         for (xa, za), (xb, zc) in zip(xs[:-1], xs[1:]):
             pa, pb = o + d * xa + s * (y0_ + y1_) / 2, o + d * xb + s * (y0_ + y1_) / 2
             _hexa(geo, 'fieldstone', pa, pb, ct, z_lo - 0.4, z_lo + za, z_lo + zc, cap='wall_cap')
