@@ -68,6 +68,7 @@ BG_X_WALL = -11.0                        # BG upper wall (balcony doors): flush 
 BG_X_POST = -8.67
 BG_Y = (-4.37, 0.49)
 BG_X_GROUND = -12.4                      # ground-floor wall under BG (the BG patio is ~3.7 m deep)
+BG_X_EDGE = BG_X_POST + 0.40             # the BG patio's east edge: two risers down to the deck (frame 137200)
 # the NC dining recess: a deep loggia under the NC upper storey, open to the east and to the north porch.  Its back
 # wall with the 4-panel doors stands behind the p23 camera (fitted at x -15.30: its rays put the deep beam 3.4 m east
 # and the corner column at (-11.6, 6.7), both as measured from the other photos) and behind yard's 12-seat set (east
@@ -188,6 +189,11 @@ def _grow_under(P, edges, plane, upper, walls, valley_planes=None):
 # cut along the edge, SP's grown part stopped at x ~-19.6 and a 0.44 m2 notch stayed open against that wall (v27400).
 # SP is grown to the true intersection (+0.15 m under SWP) instead.
 VALLEY_TRUE = {'sp': ('swp',)}
+# round 3 rear: cw_n's edge (-17.9, 5.35) -> (-18.1, 7.22) is tagged under_upper_eave, but north of the upper wall (y
+# 5.72) it is the chimney / north-porch side: grown straight out of it the plane spilled 4.5 m east over the north
+# porch (to x -13.4, standing up to 0.16 m above ncp_n).  The strip under the two-storey eave (to the upper walls at x
+# -19.22 / y 4.17, which roof_details asked for) is kept
+GROW_CUT = {'cw_n': Polygon([(-17.86, 5.30), (-5.0, 5.30), (-5.0, 12.0), (-18.08, 12.0), (-18.08, 7.22)])}
 
 
 def _planes():
@@ -202,13 +208,17 @@ def _planes():
             # grow the plane under the upper roof (hidden there), so it runs into the upper walls
             g = _grow_under(P, p['edges'], p['plane'], upper, walls2,
                             [q['plane'] for q in ROOF['planes'] if q['id'] in VALLEY_TRUE.get(p['id'], ())])
+            if p['id'] in GROW_CUT:
+                g = g.difference(GROW_CUT[p['id']])
+                if g.geom_type != 'Polygon':
+                    g = max(g.geoms, key=lambda q: q.area)
             xy = np.array(g.exterior.coords)[:-1]
             Q = np.c_[xy, a * xy[:, 0] + b * xy[:, 1] + c]
         if p['id'] in ('ncp_n', 'ncp_e'):
             # roof_3d.json runs them to the upper wall's face; here 0.12 m on into the wall
             xy = P[:, :2].copy()
             k, w = (1, NC_Y_N) if p['id'] == 'ncp_n' else (0, BG_X_WALL)
-            xy[np.abs(xy[:, k] - w) < 0.08, k] = w - 0.12
+            xy[np.abs(xy[:, k] - w) < 0.15, k] = w - 0.12
             Q = np.c_[xy, a * xy[:, 0] + b * xy[:, 1] + c]
         elif p['id'] in ('gb_w', 'gb_e'):
             Q = garage_gable()[p['id']]
@@ -597,7 +607,8 @@ def footprints(planes):
     (ax, ay), (bx, by) = DIAG
     d = DIAG_BACK * 0.7071
     diag = Polygon([(ax + 0.3, ay + 0.3), (bx + 0.3, by + 0.3), (bx - d, by - d), (ax - d, ay - d)])
-    rear_open = box(REAR_X_GROUND, BG_Y[0], BG_X_WALL + 6, NC_Y_N)
+    rear_open = unary_union([box(BG_X_GROUND, BG_Y[0], BG_X_WALL + 6, NC_Y_S),            # the BG patio
+                             box(REAR_X_GROUND, NC_Y_S, BG_X_WALL + 6, NC_Y_N)])          # the NC dining recess
     both = unary_union([f2, f1])
     bridge = both.buffer(0.8, join_style=2).buffer(-0.8, join_style=2).intersection(box(-23.5, -3.2, -16.0, 9.0))
     G = unary_union([both, bridge, box(*PB_ROOM)]).difference(unary_union([rear_open, diag]))
@@ -605,9 +616,12 @@ def footprints(planes):
     # across where the west gable bay's south side would be (and both window heads on one plane, x -21.26), and W4's
     # glazed doors run on along y -21.5 past the south wing's 0.37 m bump-out at x -12.27; the upper bays overhang there
     G = G.difference(unary_union([box(-21.75, -12.80, -21.26, -9.75), box(-12.32, -22.3, -9.30, -21.52)]))
-    patio_pb = box(PB_ROOM[0], PB_ROOM[3], PB_ROOM[2] + 0.15, PB_COL_Y + 0.2).union(diag).difference(G)
-    patio_bg = unary_union([box(REAR_X_GROUND, BG_Y[0] - 0.2, BG_X_POST + 0.2, BG_Y[1] + 0.2),
-                            box(REAR_X_GROUND, BG_Y[1], BG_X_WALL + 0.15, NC_Y_N)]).difference(G)   # N of BG: the recess only
+    ne = PB_COLS[0]
+    patio_pb = box(PB_ROOM[0], PB_ROOM[3], ne[0] + ne[2] / 2 + 0.12, PB_COL_Y + PB_COLS[1][2] / 2 + 0.06)
+    patio_pb = patio_pb.union(diag).difference(G)
+    patio_bg = unary_union([box(BG_X_GROUND, BG_Y[0] - 0.35, BG_X_EDGE, BG_Y[1] + 0.35),
+                            box(BG_X_GROUND, BG_Y[1], NC_EDGE, NC_Y_S + 0.01),
+                            box(REAR_X_GROUND, NC_Y_S, NC_EDGE, NC_Y_N)]).difference(G)   # N of BG: the recess only
     return dict(f2=f2, U=_simplify(U), G=_simplify(G), patio_pb=patio_pb, patio_bg=patio_bg, diag=diag)
 
 
@@ -1227,9 +1241,10 @@ OPENINGS = [
     ('garage', 'g', (-30.45, -0.80), None, 2.60, 2.30, {}),                             # photograph shows them)
     # ---- pool side ---------------------------------------------------------------------------------------------
     ('door', 'u', (BG_X_WALL, -1.85), Z2 + 0.12, 4.30, 2.50, dict(kind='glass', leaves=4)),   # balcony doors
-    ('door', 'g', (REAR_X_GROUND, -3.06), PATIO_FLOOR + 0.05, 1.00, 2.40, dict(kind='glass')),      # BG patio door
-    ('win', 'g', (REAR_X_GROUND, -0.87), 0.90, 2.50, 1.75, dict(units=3)),              # BG patio window
-    ('door', 'g', (REAR_X_GROUND, 2.75), PATIO_FLOOR + 0.05, 3.20, 2.40, dict(kind='glass', leaves=4)),   # NC doors
+    ('door', 'g', (BG_X_GROUND, -3.06), PATIO_FLOOR + 0.03, 1.00, 2.40, dict(kind='glass')),      # BG patio door
+    ('win', 'g', (BG_X_GROUND, -0.87), 0.90, 2.50, 1.75, dict(units=3)),                # BG patio window
+    # NC doors on the recess's back wall (p21: the group's north end at y 4.6-4.9, head ~2.5)
+    ('door', 'g', (REAR_X_GROUND, 3.25), PATIO_FLOOR + 0.03, 3.10, 2.25, dict(kind='glass', leaves=4)),
     ('win', 'u', (BG_X_WALL, 4.80), 4.45, 1.00, 1.65, {}),                              # NC east, upper
     ('win', 'u', (-13.60, NC_Y_N), 4.40, 2.40, 1.45, dict(units=3)),                    # NC north, upper
     ('win', 'u', (-9.39, -9.03), 4.90, 2.40, 1.45, dict(units=3)),                      # court, the diagonal wall
