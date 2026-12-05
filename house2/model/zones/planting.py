@@ -1267,7 +1267,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
 
 MAPLE_PAD = (1.0, 1.35)     # round 5: a maple pad card's length x the pad's radius (r4: 0.85-1.15)
 MAPLE_TIER_PADS = 7         # round 5: pads a tier of a maple's inner fill (x 0.6-1.4 by the crown's width there)
-LIMB_N4 = 0.02              # r4b: a card tree's limb thinner than this (m, its root radius) is a four-sided tube
+LIMB_N4 = 0.028             # (round 5: 0.02 -> 0.028, budget) r4b: a card tree's limb thinner than this (m, its root radius) is a four-sided tube
 LIMB_SHORT = 0.9            # r4b: ... and one shorter than this (m) bends in three pieces instead of six
 
 
@@ -1785,9 +1785,12 @@ def _belt_crown(geo, xy, h, r, rs, leaf, z, form, cards, bury, fringe):
     lump = rs.uniform(0.16, 0.30)
     jg, nt = BELT_JAG
     lumps = []
+    fine = fringe > 0.02 or r >= 3.0          # away from the lot a small tree's shoulders are 20-face lumps (budget)
 
     def put(c, rad, level=1):
-        if blob(geo, leaf, c, rad, rs, level=level, lump=lump, jag=jg, notch=nt):
+        if lumps and not fine:
+            level = 0
+        if blob(geo, leaf, c, rad, rs, level=level, lump=lump, jag=jg if level else 0.12, notch=nt if level else 0.0):
             lumps.append((np.asarray(c, float), np.asarray(np.broadcast_to(rad, (3,)), float)))
     if form == 0:
         tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.45 * h)], [0.025 * h, 0.012 * h], n=4)
@@ -2577,8 +2580,7 @@ def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=(), cards=
             zg = _gz(q[0], q[1])
             rr, hu = r * ru.uniform(0.6, 0.85), ru.uniform(1.3, 2.4)
             cu = (q[0] + ru.normal(scale=0.25 * r), q[1] + ru.normal(scale=0.25 * r), zg + 0.42 * hu)
-            blob(geo, 'pl_leaf_hedge', cu, (rr * 1.15, rr, 0.6 * hu), ru, level=1 if d_in < 9.0 and lot else 0,
-                 lump=0.2, zmin=zg - 0.05, jag=0.25, notch=0.15)
+            blob(geo, 'pl_leaf_hedge', cu, (rr * 1.15, rr, 0.6 * hu), ru, level=0, lump=0.2, zmin=zg - 0.05, jag=0.2)
         n += 1
     return n
 
