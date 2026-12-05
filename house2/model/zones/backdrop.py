@@ -286,7 +286,10 @@ def near_trees(geo, rs, cs, L):
     for x, top in ((18.8, 19.4), (13.5, 21.3), (10.1, 25.5), (6.3, 25.2)):
         q = (x, Y0 - 0.5)
         zb = _far_z(q[0], q[1]) - 0.1
-        poplar(geo, q, (top - zb) / 1.03, 1.5, rs, z=zb)
+        # (r5) as planting.poplar, but the light leaf: p19 shows them airy, light green (pl_leaf drew dark columns)
+        h = (top - zb) / 1.03
+        tube(geo, 'pl_bark', [(q[0], q[1], zb - 0.2), (q[0], q[1], zb + 0.3 * h)], [0.2, 0.15], n=5)
+        blob(geo, 'pl_leaf_light', (q[0], q[1], zb + 0.58 * h), (1.5, 1.5, 0.43 * h), rs, level=1, lump=0.12)
     return n
 
 

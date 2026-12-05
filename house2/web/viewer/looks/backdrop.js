@@ -50,7 +50,7 @@ function skyUniforms() {
     uBdExp: { value: 1 },
     // haze toward the bay (p28: the canopy stays warm olive to ~800 m, the flats beyond ~1.1 km are as blue as the
     // hills) and toward the ridge (the approach frame's clearer air): start (m), length, power
-    uBdHaze: { value: new THREE.Vector4(620, 560, 1.5, 0) },
+    uBdHaze: { value: new THREE.Vector4(850, 420, 1.6, 0) },
     uBdHaze2: { value: new THREE.Vector4(140, 3300, 2.0, 0) },
   };
 }

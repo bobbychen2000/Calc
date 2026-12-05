@@ -775,7 +775,11 @@ def _rear_column(geo, x, y, z0, z1, s, plinth=0.28):
 BG_FRIEZE = (0.12, 0.34)                 # the gable's frieze beam: top over the gable's eave, depth (p21, checker r3:
 #                                          the white band at v 662-686 = z 6.29-6.63; it was 0.30 lower)
 BG_COLLAR_Z = 7.03                       # the collar's underside (p21: on the photo's band within ~2 px)
-BG_VENT = (1.44, 7.90)                   # the louvred vent's frame: outside half width, outside apex (p21)
+# the louvred vent's frame (p21, in the gable's plane): outside 2 x 1.45 wide on the collar, its rakes at 31 deg (slope
+# 0.60), its apex on the soffit line (z 7.85-7.90).  The model's soffit at the gable face lies 0.15 (apex) - 0.3 m (sides)
+# lower than the photo's (roof pitch 27 deg from the solve against a ~24 deg soffit line in p21), so the frame keeps the
+# photo's slope and apex-on-the-soffit and its width follows: 2 x 1.22 m, a shingle margin round it as in the photo
+BG_VENT_SLOPE = 0.60
 
 
 def _pb_column(geo, x, y, z0, z1, s, base=0.30, cap=0.10):
@@ -792,7 +796,7 @@ def bg_gable_infill(geo, xp, y0, y1, zh, p2):
     """The balcony gable's face (p21 / frame 137200): a shingle panel set 0.10 m back behind the frieze beam (built by
     rear()), and in it a triangular LOUVRED VENT in a cream frame -- its bottom rail is the 'collar' (underside z 7.03),
     two rakes parallel to the bargeboards up to an apex just under them, a wide king post, dark louvres in the triangle
-    (p21 at ~62 px / m: frame 2 x 1.44 m wide outside, apex 7.90, trim ~0.10, king post ~0.20; round 3 rear)."""
+    (p21 at ~62 px / m: trim ~0.10, king post ~0.20; the frame's size: BG_VENT_SLOPE; round 3 rear)."""
     ym = (y0 + y1) / 2
     zc = BG_COLLAR_Z
     a, b = np.array([xp - 0.10, y0 - 0.3]), np.array([xp - 0.10, y1 + 0.3])
@@ -804,7 +808,8 @@ def bg_gable_infill(geo, xp, y0, y1, zh, p2):
     P = lambda s_, z_: np.array([a[0], a[1] + s_, z_])                 # noqa: E731
     geo.poly(WALL, [P(0, zh), P(L, zh)] + [P(ss[i], zz[i]) for i in reversed(keep)], uv_u=np.array([0, 1.0, 0]),
              uv_o=P(0, 0.0))                                           # the shingle panel
-    hw, zk = BG_VENT                                                   # the frame's outside: half width, apex
+    zk = float(np.max(top[:, 1])) - 0.02                              # the frame's outside apex: under the soffit
+    hw = (zk - zc) / BG_VENT_SLOPE                                     # its outside half width on the collar
     t = 0.10                                                           # trim width
     xf = xp - 0.06                                                     # trim: 0.08 proud of the panel
     slope = (zk - zc) / hw
@@ -825,7 +830,8 @@ def bg_gable_infill(geo, xp, y0, y1, zh, p2):
     geo.prism(TRIM, [(-0.04, -t / 2), (0.04, -t / 2), (0.04, t / 2), (-0.04, t / 2)],
               (xf, ym - hw, zc + t / 2), (xf, ym + hw, zc + t / 2), up=(0, 0, 1.0))            # bottom rail = collar
     for sd in (-1, 1):                                                 # the rakes, from the rail's ends to the apex
-        p0 = np.array([xf, ym + sd * (hw - t / (2 * slope) * np.sqrt(1 + slope ** 2)), zc])
+        z0 = zc + t / 2                                                # starts inside the rail: no tip below it
+        p0 = np.array([xf, ym + sd * (hw - t / (2 * slope) * np.sqrt(1 + slope ** 2) - (z0 - zc) / slope), z0])
         p1 = np.array([xf, ym, zk - t / 2 * np.sqrt(1 + slope ** 2)])
         geo.prism(TRIM, sec, p0, p1, up=(1.0, 0, 0))
     geo.prism(TRIM, [(-0.09, -0.04), (0.09, -0.04), (0.09, 0.04), (-0.09, 0.04)],
