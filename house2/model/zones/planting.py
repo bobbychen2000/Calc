@@ -721,8 +721,12 @@ class _Cards:
             if bury:
                 M = np.array([c[0].mean(0) for c in L])
                 tg = [c[4] for c in L]
-                for bc, br, bt in bury:
-                    inside = np.sum(((M - np.asarray(bc, float)) / (np.asarray(br, float) * 0.85)) ** 2, axis=1) < 1.0
+                for e in bury:
+                    bc, br, bt = e[:3]
+                    D = M - np.asarray(bc, float)
+                    if len(e) > 3 and e[3] is not None:            # a turned ellipsoid: its axes as columns
+                        D = D @ np.asarray(e[3], float)
+                    inside = np.sum((D / (np.asarray(br, float) * 0.85)) ** 2, axis=1) < 1.0
                     for i in np.nonzero(inside)[0]:
                         if tg[i] != bt:
                             keep[i] = False
@@ -827,22 +831,32 @@ def _pad_cards(cards, mat, cell, c, radii, R, nfn, rs2, n=6, size=(0.75, 1.0), f
 # atlas cells: 0 yellow-green, 1 mid green, 2 dark olive, 3 dark blue-green).
 HEDGE_BODY = {'pl_leaf_light': ('pl_leaf_hedge_yg', (0,)), 'pl_leaf': ('pl_leaf_hedge', (1, 2)),
               'pl_leaf_dark': ('pl_leaf_hedge', (2, 3))}
-HEDGE_FRINGE = dict(size=0.68, density=0.30, top=0.10, tilt=(0.35, 0.85))   # card size (m; x 0.75-1.3), per size^2
+HEDGE_FRINGE = dict(size=0.66, density=0.42, top=0.05, tilt=(0.55, 1.05), out=(0.97, 1.05))   # card size (m; x
+#   0.75-1.3 = 0.5-0.86), cards per size^2 of the shell's upper part, tilt out of the surface (rad: half of each card
+#   stands 0.15-0.35 m proud -- r4 first try 0.35-0.85 lay flat on the bodies and drew no outline)
+HEDGE_STEP = 1.9            # mound spacing x r along the hedge (was 1.55 for round mounds: the long ones still overlap)
+HEDGE_ALONG = 1.45          # a hedge mound is this much longer along the hedge's line than across it (r4: the round
+#   mounds read as a row of eggs in the close views; long overlapping ones run into one wall with a bumpy top)
 
 
-def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None, size=None, top=None):
-    """Fringe cards over a hedge mound (centre c, radii) from its top down to `top` of its depth below the middle,
-    tilted out of the surface so that half of each card stands proud of it; one tint class per mound (+-1 a card).
-    Cards that would reach below zmin are left out.  Returns the number placed."""
+def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None, size=None, top=None, R=None):
+    """Fringe cards over a hedge mound (centre c, radii; R: its axes as columns) from its top down to `top` of its depth
+    below the middle, tilted out of the surface so that about half of each card stands proud of it; one tint class per
+    mound (+-1 a card).  Cards that would reach below zmin are left out.  Returns the number placed."""
     F = HEDGE_FRINGE
     size = F['size'] if size is None else size
     top = F['top'] if top is None else top
     c, radii = np.asarray(c, float), np.asarray(radii, float)
+    Rm = np.eye(3) if R is None else np.asarray(R, float)
     area = _ell_area(*radii) * (1 + top) / 2
     n = max(2, int(round(area / (size * size) * (F['density'] if density is None else density))))
-    nfn = _ell_normals(c - (0, 0, radii[2] * 0.25), radii * (1, 1, 1.1), up=0.3)
+    c0, rr = c - (0, 0, radii[2] * 0.25), radii * (1, 1, 1.1)
+
+    def nfn(V):                    # outward from the (turned) ellipsoid, lifted toward the sky
+        d = _unit((((V - c0) @ Rm) / rr ** 2) @ Rm.T)
+        return _unit(d + np.array([0.0, 0.0, 0.3]))
     n0 = cards.n
-    _shell(cards, C_HEDGE, cells, rs2, c, radii * 0.97, n, size, nfn, tilt=F['tilt'], top=top, out=(0.94, 1.04),
+    _shell(cards, C_HEDGE, cells, rs2, c, radii * 0.97, n, size, nfn, R=Rm, tilt=F['tilt'], top=top, out=F['out'],
            zmin=None if zmin is None else zmin + 0.03, shade=(3, 7), tag=tag, tints=int(rs2.randint(8)))
     return cards.n - n0
 
@@ -2246,8 +2260,9 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='he
         while d < ext.length:
             q = ext.interpolate(d)
             q = (q.x, q.y)
+            ta, tb = ext.interpolate(max(d - 0.5, 0.0)), ext.interpolate(min(d + 0.5, ext.length))
             r = rs.uniform(1.15, 1.5)
-            d += r * 1.55
+            d += r * (HEDGE_STEP if cards is not None else 1.55)
             if not _near_lot(q, pg, 4.0):
                 continue
             # r3b: on the bank behind a retaining wall, its face showing (p22 / p23 / p24): the mound overhangs the
@@ -2259,13 +2274,63 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='he
             if h < 1.2:
                 continue
             m = mats[rs.randint(len(mats))]
+            c, radii, R = (q[0], q[1], z + 0.42 * h), (r, r, 0.60 * h), None
             body, cells = HEDGE_BODY.get(m, (m, (1,))) if cards is not None else (m, None)
-            c, radii = (q[0], q[1], z + 0.42 * h), (r, r, 0.60 * h)
-            if blob(geo, body, c, radii, rs, level=1, lump=0.12, zmin=zmin) and cards is not None:
+            if cards is not None:      # r4: long along the hedge's line (HEDGE_ALONG), one wall with a bumpy top
+                t = np.array([tb.x - ta.x, tb.y - ta.y, 0.0])
+                if np.linalg.norm(t) > 1e-6:
+                    t = _unit(t)
+                    R = np.stack([t, np.array([-t[1], t[0], 0.0]), np.array([0.0, 0.0, 1.0])], 1)
+                    radii = (r * HEDGE_ALONG, r, 0.60 * h)
+            if blob(geo, body, c, radii, rs, level=1, lump=0.12, zmin=zmin, R=R) and cards is not None:
                 tag = '%s%d' % (name, n)
-                _hedge_fringe(cards, cells, c, radii, _rs2(name, q[0], q[1]), zmin=zmin, tag=tag)
-                bury.append((np.asarray(c, float), np.asarray(radii, float), tag))
+                _hedge_fringe(cards, cells, c, radii, _rs2(name, q[0], q[1]), zmin=zmin, tag=tag, R=R)
+                bury.append((np.asarray(c, float), np.asarray(radii, float), tag, R))
             n += 1
+    return n
+
+
+# round 4 (blobs lane): low evergreen shrubs on the bank at the top of the terrace's upper wall that hang over its cap
+# and down its face, where p22 shows them (u 560-880 between the maple and the fireplace, u 1090-1250 right of it: the
+# wall line's world points by projection through p22's camera); the screen (hedge_n) stands back on the bank behind.
+# (wall name, from, to (plan points near the wall line), shrub radius range (m), height range (m))
+BANK_SHRUBS = [('site.wall_terrace_upper', (1.2, 12.1), (3.9, 9.5), (0.55, 0.8), (0.9, 1.3)),
+               ('site.wall_terrace_upper', (5.9, 8.1), (7.2, 6.9), (0.55, 0.75), (0.8, 1.2))]
+BANK_OVER = 0.32            # how far a bank shrub reaches past the wall's face (m)
+BANK_HANG = 0.30            # how far it hangs down the face below the cap (m)
+
+
+def _bank_shrubs(geo, cards, bury):
+    """BANK_SHRUBS: mounds along a stretch of a retaining wall's high side, overhanging its face (+ fringe cards)."""
+    rs = _seed('bank_shrubs')
+    segs = _walls()['segs']
+    n = 0
+    for name, p0, p1, rr, hh in BANK_SHRUBS:
+        S = [sg for sg in segs if sg['name'] == name and sg['hi'] is not None]
+        if not S:
+            continue
+        p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+        L = float(np.linalg.norm(p1 - p0))
+        t = 0.3
+        while t < L - 0.3:
+            q = p0 + (p1 - p0) * t / L
+            sg = min(S, key=lambda g: float(np.linalg.norm(q - (g['a'] + g['d'] * np.clip(np.dot(q - g['a'], g['d']), 0, g['len'])))))
+            u = float(np.clip(np.dot(q - sg['a'], sg['d']), 0, sg['len']))
+            r = rs.uniform(*rr)
+            h = rs.uniform(*hh)
+            c2 = sg['a'] + sg['d'] * u + sg['hi'] * (sg['w'] / 2 + r - BANK_OVER) + sg['d'] * rs.uniform(-0.15, 0.15)
+            top = sg['top']
+            c = (c2[0], c2[1], top + 0.38 * h)
+            radii = (r * 1.15, r, 0.62 * h)
+            R = np.stack([np.append(sg['d'], 0.0), np.append(sg['hi'], 0.0), np.array([0.0, 0.0, 1.0])], 1)
+            if blob(geo, 'pl_leaf_hedge' if cards is not None else 'pl_leaf_dark', c, radii, rs, level=1, lump=0.18,
+                    zmin=top - BANK_HANG, R=R) and cards is not None:
+                tag = 'bank%d' % n
+                _hedge_fringe(cards, (1, 2, 3), c, radii, _rs2('bank', c[0], c[1]), zmin=top - BANK_HANG - 0.1, tag=tag,
+                              size=0.55, density=0.45, top=0.3, R=R)
+                bury.append((np.asarray(c, float), np.asarray(radii, float), tag, R))
+            n += 1
+            t += r * 1.7
     return n
 
 
@@ -2427,6 +2492,7 @@ def belts():
         for g in getattr(pg, 'geoms', [pg]):
             if g.area > 4.0:
                 nh += _hedge(geo, g, _seed(name), mats, h0, h1, sk, cards=hcards, bury=hbury, name=name)
+    nb = _bank_shrubs(geo, hcards, hbury) if CARDS else 0
     if hcards is not None:
         hcards.flush(geo, clear=0.06, bury=hbury)
     # the big live oak NE of the fireplace (r3): p22 sees its dark dome behind the fireplace, 11.4 m wide, top 12 m over
@@ -2445,7 +2511,7 @@ def belts():
     tube(geo, 'pl_bark', [(3.6, -33.0, z - 0.2), (3.6, -33.0, z + 8.0)], [0.3, 0.15], n=5)
     blob(geo, 'pl_leaf_dark', (3.6, -33.0, z + 9.0), (3.2, 3.2, 7.0), rs, level=2, lump=0.2)
     blob(geo, 'pl_leaf_dark', (4.6, -33.8, z + 6.0), (2.6, 2.6, 4.2), rs, level=1, lump=0.2)
-    return Part('plant_belts', geo, group='trees', extras=dict(trees=n + 3, hedge=nh))
+    return Part('plant_belts', geo, group='trees', extras=dict(trees=n + 3, hedge=nh, bank=nb))
 
 
 # ---- context: neighbours, surrounding trees, far canopy, hills -----------------------------------------------------

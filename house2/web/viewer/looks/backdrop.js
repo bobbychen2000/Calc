@@ -552,8 +552,8 @@ vec3 bdHazeCol = vec3( 0.8 );
   {
     float hot = dot( normalize( cameraPosition - bdHit ), sunW );
     float ph = smoothstep( -0.6, 0.6, hot );
-    bdSunVis *= mix( 1.0, mix( 0.40, 1.25, ph ), bdCrown );
-    bdAlb *= mix( 1.0, mix( 0.72, 1.10, ph ), bdCrown );
+    bdSunVis *= mix( 1.0, mix( 0.40, 1.40, ph ), bdCrown );
+    bdAlb *= mix( 1.0, mix( 0.72, 1.22, ph ), bdCrown );
   }
   // ---- aerial perspective
   float dist = length( bdHit - cameraPosition );

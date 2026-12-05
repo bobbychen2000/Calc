@@ -477,10 +477,12 @@ export class Stage {
   // hidden where a crown stands between its bottom and top; a crown lets its tau of the light through (gaps: CAN.tau,
   // the open birches CAN.open; plants under CAN.minH over their own ground are no crowns).  Weighted as
   // an up-facing face (sin^2 bands) at 0.3 m, as an upright one (cos^2) at 1.2 and 4 m -- the latter also per FACING
-  // (opts.dir, default on): an upright face sees only the half of the sky in front of it, the azimuths weighted by the
-  // cosine to its normal, kept for +x / +z / -x / -z (three) in two more panels of the texture (3 S x S: base | 1.2 m
-  // | 4 m) -- the isotropic mean darkened a wall facing an open lawn for the crowns behind it (p24's overcast fireplace
-  // 0.5 of the photo; with the canopy off 1.0).  Drawn once after the load
+  // (opts.dir, OFF by default, ?candir=1): an upright face sees only the half of the sky in front of it, the azimuths
+  // weighted by the cosine to its normal, kept for +x / +z / -x / -z (three) in two more panels of the texture (3 S x S:
+  // base | 1.2 m | 4 m).  Measured (round 4): it moved the photo views' upright classes by -10 .. +15 % and none toward
+  // the photos on balance (hero's porch columns / open trim / stone 0.173 / 0.193 / 0.026 -> 0.158 / 0.187 / 0.022
+  // against 0.189 / 0.246 / 0.043; p24's overcast fireplace face 0.060 -> 0.062 against 0.114: the crown that darkens
+  // it stands in front of it), so the calibrated isotropic mean stays.  Drawn once after the load
   // (~1-3 s); the sun does not enter.  The materials read it through the picture hook (the ShaderChunk patch above).
   async buildCanopy(opts = {}) {
     const t0 = performance.now(), r = this.renderer, scene = this.scene;
@@ -569,7 +571,7 @@ export class Stage {
     const NA = 12, sDx = [], sDy = [], sR = [], sA = [0];
     // facing weights: azimuth a (its cells step (cos, sin) in (column, row); a row up the image is -z in three)
     // against +x, +z, -x, -z
-    const DIR = opts.dir !== false, dW = [], dN = [0, 0, 0, 0];
+    const DIR = opts.dir === true, dW = [], dN = [0, 0, 0, 0];
     for (let a = 0; a < NA; a++) {
       const ang = (a + 0.5) * 2 * Math.PI / NA, ex = Math.cos(ang), ez = -Math.sin(ang);
       dW.push([Math.max(0, ex), Math.max(0, ez), Math.max(0, -ex), Math.max(0, -ez)]);

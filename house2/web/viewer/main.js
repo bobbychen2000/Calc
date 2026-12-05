@@ -266,12 +266,12 @@ async function boot() {
   stage.scene.add(root);
   root.updateMatrixWorld(true);
   photo.bake(stage.scene, root);
-  // the sky the tree crowns hide (stage.js buildCanopy): once, before the first frame; ?canopy=0 leaves it out, ?candir=0
-  // the upright faces' facing (the isotropic mean of round 3) (A / B)
+  // the sky the tree crowns hide (stage.js buildCanopy): once, before the first frame; ?canopy=0 leaves it out, ?candir=1
+  // splits the upright faces' share by the way they face (A / B; off: the calibrated isotropic mean)
   status('Preparing the light…');
   await yieldFrame();
   try {
-    viewer.canopy = await stage.buildCanopy({ off: Q.get('canopy') === '0', dir: Q.get('candir') !== '0' });
+    viewer.canopy = await stage.buildCanopy({ off: Q.get('canopy') === '0', dir: Q.get('candir') === '1' });
   } catch (e) { logError('canopy: ' + (e && e.stack || e)); }
   const box = new THREE.Box3().setFromObject(root);
   const c = meta.centre ? toGL(meta.centre) : box.getCenter(new THREE.Vector3());
