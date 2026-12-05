@@ -95,6 +95,7 @@ photos (CPU, ~20 min).
   142000-146000 step 400; rear low 153500-156500 step 300; high orbit 157500-160500 step 200).  The front photos
   (hero, p01) are not registered: fit them on the model with `tools/fit_world.py` (survey/pairs_world.json).
   Software GL: ~1-3 min a frame; render only what you need, 1000-1400 px wide, scratch files in out/tmp/ (ignored).
+  tools/shot.cjs runs at most 3 renders at once on the machine (HOUSE_SHOT_SLOTS; the others wait for a slot).
 - Finished look: `model/swatch.py` cuts photo patches (straightened on their plane at true scale, delit, tiled, mean
   albedo set) into out/swatch_*.jpg (never committed) for full builds; the viewer's looks for house 2's material names
   are in `web/viewer/looks/house2.js` (unknown names fall back to the GLB's colour).  Packaging ships the whole viewer

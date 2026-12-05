@@ -15,6 +15,36 @@ for (let i = 0; i < args.length;) {
   jobs.push({ out, q, w });
 }
 const port = process.env.HOUSE_PORT || 8777;
+// At most HOUSE_SHOT_SLOTS (default 3) of these run at once on the machine: several agents rendering in parallel with
+// software GL had put 6 browsers (~1.2 GB each) on 4 cores.  A slot is a directory under /tmp/house_shot_slots holding
+// the owner's pid (mkdir is atomic); a slot whose owner is gone is taken over.  HOUSE_SHOT_SLOTS=0 switches it off.
+const fs = require('fs');
+const nSlots = +(process.env.HOUSE_SHOT_SLOTS ?? 3);
+let slot = null;
+if (nSlots > 0) {
+  const root = '/tmp/house_shot_slots';
+  fs.mkdirSync(root, { recursive: true });
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  let waited = 0;
+  while (slot === null) {
+    for (let i = 0; i < nSlots && slot === null; i++) {
+      const d = `${root}/slot${i}`;
+      try { fs.mkdirSync(d); fs.writeFileSync(`${d}/pid`, String(process.pid)); slot = d; break; } catch (e) { /* taken */ }
+      let pid = 0;
+      try { pid = +fs.readFileSync(`${d}/pid`, 'utf8'); } catch (e) { /* being written */ }
+      let age = 0;
+      try { age = Date.now() - fs.statSync(d).mtimeMs; } catch (e) { /* gone */ }
+      if ((pid && !alive(pid)) || (!pid && age > 10000)) fs.rmSync(d, { recursive: true, force: true });
+    }
+    if (slot === null) {
+      if (waited % 60 === 0) console.error(`shot.cjs: waiting for a render slot (${nSlots} busy, ${waited} s)`);
+      await new Promise((r) => setTimeout(r, 2000)); waited += 2;
+    }
+  }
+  const free = () => { try { fs.rmSync(slot, { recursive: true, force: true }); } catch (e) { /* gone */ } };
+  process.on('exit', free);
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { free(); process.exit(130); });
+}
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(240000);
