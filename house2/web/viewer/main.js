@@ -4,7 +4,8 @@
 // ?hide=part,part (leave parts out: faster test renders), ?photo=1 (whole photographs cast onto the model: a test
 // layer), ?swatch=0 (no photo swatches on the materials), ?quality=low|high (procedural texture sizes),
 // ?phone=1|0 (force the phone tier on or off), ?ui=0 (hide the controls), ?still=1 (no animation: one
-// deterministic frame), ?hq=N (refine the still over N passes).
+// deterministic frame), ?hq=N (refine the still over N passes), ?sun=AZ,EL (one sun for every view instead of the
+// views' own: build.py VIEWS sun / SUNS).
 //
 // Rendering is on demand: a frame is drawn when the camera, the light or a material changed, and the gentle motion
 // (water, leaves) runs for a few seconds after the last input only, so an untouched page draws nothing (battery).
@@ -104,16 +105,29 @@ function applyTime() {
   applyPhoto();
 }
 
-function setView(name) {
+// Each view has its own time of day (build.py VIEWS sun; a photo-matched camera the sun measured for its image, meta
+// 'suns'): applied when the view is chosen -- swept there over ~1 s once the page is up -- and kept while the user
+// orbits.  ?sun=AZ,EL pins one sun for every view.
+const SUN_PIN = Q.get('sun') ? Q.get('sun').split(',').map(Number) : null;
+function viewSun(name) {
+  const m = state.meta, v = (m.views || {})[name];
+  const s = (v && v.sun) || (m.suns || {})[name];
+  return s && !s.overcast && Number.isFinite(s.az) ? s : null;
+}
+
+function setView(name, animate = false) {
   const m = state.meta, v = (m.views || {})[name], c = (m.cameras || {})[name];
   if (v) stage.setOrbit(v.pos, v.target, v.fov || 40, { fit: v.fit, aspect: v.aspect });
   else if (c) stage.setPhotoCamera(c);
   else return false;
   state.view = name;
+  const s = SUN_PIN ? null : viewSun(name);
+  if (s) stage.setSun(s.az, s.el, animate && ANIMATE ? 1000 : 0);
   for (const b of document.querySelectorAll('#g-views button')) b.setAttribute('aria-pressed', b.dataset.view === name);
   return true;
 }
-viewer.setView = (n) => { const ok = setView(n); poke(); return ok; };
+viewer.setView = (n) => { const ok = setView(n, true); poke(); return ok; };
+viewer.setSun = (az, el, ms = 0) => { stage.setSun(az, el, ms); poke(); };
 viewer.setMode = (m) => { state.mode = m; applyMode(); poke(); };
 viewer.setTime = (t) => { state.time = t; applyTime(); poke(); };
 viewer.setPhoto = (on) => { state.photo = !!on; applyPhoto(); poke(); };
@@ -226,7 +240,8 @@ async function boot() {
   const c = meta.centre ? toGL(meta.centre) : box.getCenter(new THREE.Vector3());
   stage.setCentre(c);
   mats.ctx.envGain = stage.envGain;
-  if (meta.sun) stage.setSun(meta.sun.az, meta.sun.el);
+  if (SUN_PIN) stage.setSun(SUN_PIN[0], SUN_PIN[1]);
+  else if (meta.sun) stage.setSun(meta.sun.az, meta.sun.el);
   // the procedural textures are generated here: one material at a time, so the page keeps answering and shows progress
   if (state.mode === 'full') {
     const list = [...names];

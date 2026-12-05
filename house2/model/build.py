@@ -19,19 +19,63 @@ MATERIALS = _materials.MATERIALS
 
 ZONES = ['ground', 'pool', 'yard', 'planting', 'house', 'roof_details']
 # fit: how a view keeps its width on a narrow (portrait) screen - 'dolly' steps back, 'fov' widens (web/viewer/stage.js)
+# sun: the view's own time of day {az, el} (degrees, az from +Y toward +X).  The photographs were taken at different
+# times (two spring shoots and the winter aerial), so one sun cannot match them all: each view takes the sun of the
+# images that show ITS side sunlit, as a photographer picks the hour per elevation.  The viewer applies it when the view
+# is chosen and keeps it while the user orbits.  Measured (shadow fits, three independent sets): the front photos p01 /
+# hero 328 / 44 (the west faces lit; the entry and the south walls in open shade; the south porch eave's shadow 3.25 m
+# out on the walk); the rear video session (frames 130-138.5 s, 153.5-156.5 s) 48 / 61 (the +X and +Y faces lit, a
+# 1.7 m eave band under the two-storey gutter); the rear photos p19-p26 ~321 / 40 (the pool-side walls in open shade).
 VIEWS = {
     # positions ray-checked against the built model (out/tmp/viewcheck.py): clear of trees / structures, line of sight
-    'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 3.0), fov=48, fit='dolly'),
-    'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly'),
-    'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72),          # p21's vantage
-    'pool': dict(label='Pool', pos=(-4.2, 11.2, 1.6), target=(-1.75, -3.6, 1.2), fov=70),         # video frame 133.4 s
-    'entry': dict(label='Entry', pos=(-26.3, -26.0, 1.65), target=(-18.8, -18.5, 2.2), fov=52),
-    'play': dict(label='Play area', pos=(10.0, 10.0, 6.0), target=(19.0, -1.0, 2.5), fov=55),
+    'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 3.0), fov=48, fit='dolly',
+                  sun=dict(az=328.0, el=44.0)),       # p01 / hero
+    'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly',
+                   sun=dict(az=328.0, el=44.0)),      # the front photos' sun: the west faces and the roofs lit
+    'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72,           # p21's vantage
+                 sun=dict(az=48.0, el=61.0)),         # video 130-138.5 s / 153.5-156.5 s: the pool-side walls lit
+    'pool': dict(label='Pool', pos=(-4.2, 11.2, 1.6), target=(-1.75, -3.6, 1.2), fov=70,          # video frame 133.4 s
+                 sun=dict(az=48.0, el=61.0)),         # that frame's session
+    # no image shows the entry (facing world az 225) sunlit: both shoots' suns stand behind it.  A summer-morning sun
+    # (world az 290, true ~E if +Y points true S-SSW as the measured suns imply) lights it and the west faces
+    'entry': dict(label='Entry', pos=(-26.3, -26.0, 1.65), target=(-18.8, -18.5, 2.2), fov=52,
+                  sun=dict(az=290.0, el=32.0)),
+    'play': dict(label='Play area', pos=(10.0, 10.0, 6.0), target=(19.0, -1.0, 2.5), fov=55,
+                 sun=dict(az=324.0, el=41.0)),        # p19 (the swing set's shadows on the chips)
 }
-# The sun as in the daylight photographs: on the REAR side of the lot (the aerial's shadows fall toward the street, a
-# 3 m pergola throws 5 m), so the street front stands in open shade.  az from +Y toward +X.
-SUN = dict(az=345.0, el=50.0)        # the aerial's shadows fall toward the image bottom (-Y): sun on the +Y side.  el: the winter
-# aerial reads ~35 deg; the spring video / ground photos the look follows have level ground ~1.3x brighter -> ~50 deg
+# The sun measured for each reference image, keyed like the meta's cameras: a photo-matched view shows the light it was
+# taken in (shadow fits on eaves, columns, the umbrella, the swing set and tree trunks, +-3..8 deg).  overcast: no cast
+# shadows in the image (the winter porch shots): the viewer keeps the sun it has.
+_V = 'frames_all/frames/frame_%06dms.jpg'
+SUNS = {
+    'photos/p01_768294.jpg': dict(az=328.0, el=44.0),     # south porch eave -> the walk's edge, west eave -> the column shafts
+    'photos/hero_721b4a.jpg': dict(az=329.0, el=44.0),    # the same shoot
+    'photos/p18_150f57.jpg': dict(az=330.0, el=31.0),     # trunk shadows on the mound (~1 h after p19-p26)
+    'photos/p19_1e145e.jpg': dict(az=324.0, el=41.0),     # swing-set apex / beam / tyre swing on the chips
+    'photos/p20_f249da.jpg': dict(az=322.0, el=35.0),
+    'photos/p21_160d78.jpg': dict(az=320.0, el=40.0),     # the rear facade in open shade
+    'photos/p22_50e8b3.jpg': dict(az=321.0, el=40.0),     # umbrella shadow on the deck
+    'photos/p26_cacb52.jpg': dict(az=317.0, el=40.0),
+    'photos/p23_e4717a.jpg': dict(overcast=True),
+    'photos/p24_5e2477.jpg': dict(overcast=True),
+    'photos/p28_7ae0dd.jpg': dict(az=345.0, el=37.0),     # the winter aerials
+    'photos/p29_ddf5dc.jpg': dict(az=345.0, el=37.0),
+}
+for _ms in (15000, 25000, 27400):                         # video front shots: the whole front in shade
+    SUNS[_V % _ms] = dict(az=33.0, el=59.0)
+for _ms in range(21500, 22701, 300):                      # drone session: umbrella finial shadow tips
+    SUNS[_V % _ms] = dict(az=29.0, el=66.0)
+for _ms in range(123500, 126501, 300):
+    SUNS[_V % _ms] = dict(az=28.5, el=67.0)
+for _ms in range(139000, 141401, 300):
+    SUNS[_V % _ms] = dict(az=27.0, el=67.0)
+for _ms in list(range(142000, 146001, 400)) + list(range(157500, 160501, 200)):   # drone flights, not measured: the session's
+    SUNS[_V % _ms] = dict(az=28.0, el=66.0)
+for _ms in list(range(130000, 138401, 300)) + list(range(153500, 156501, 300)):   # rear ground session
+    SUNS[_V % _ms] = dict(az=48.0, el=61.0)
+# the default sun = the front view's (until 2026-12 one sun for every view, az 345 / el 50: the winter aerial's
+# azimuth, which left the street front AND the pool-side walls in open shade)
+SUN = dict(VIEWS['front']['sun'])
 # photographs cast onto the model in the viewer (web/viewer/photo.js): registered camera, output file, the parts of
 # the image never used (0..1 from the top-left: burnt-in titles and watermarks) and a weight
 # `cut`: polygons (original pixels) painted in the key colour, which the viewer never uses: things that stand in front
@@ -145,6 +189,7 @@ def build(zones=None, out='house'):
         if abs(c.get('cx', c['w'] / 2) - c['w'] / 2) > 0.5 or abs(c.get('cy', c['h'] / 2) - c['h'] / 2) > 0.5:
             cams[k].update(cx=float(c['cx']), cy=float(c['cy']))        # off-centre principal point (level-fitted photos)
     meta = dict(glb=out + '.glb', centre=[float(v) for v in (V.min(0) + V.max(0)) / 2], sun=SUN, views=views,
+                suns={k: v for k, v in SUNS.items() if k in wc},
                 start=next(iter(views)), cameras=cams, projectors=projectors(wc) if zones is None else [],
                 swatches=swatch.make(wc, parts) if zones is None else {},     # patches cut from the photographs
                 stats=dict(triangles=int(sum(p.ntri for p in parts)), bytes=n,

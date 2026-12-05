@@ -65,7 +65,7 @@ MATERIALS = {
 STEP = 0.5          # the grid every surface is cut by (m); 1 m triangles drew the membrane's bends as facets
 RISE = 0.17
 NORMAL_H = 0.20     # central-difference step of the terrain's smooth normals (m)
-HARD = ('bluestone', 'walk_flagstone', 'paver_drive')     # paving: DIP proud of the soft surfaces round it
+HARD = ('bluestone', 'walk_flagstone', 'paver_drive', 'concrete')     # paving: DIP proud of the soft surfaces round it
 DIP, DIP_W = 0.04, 0.35
 BANK_MAT = 'fieldstone'      # the face of raised ground that meets paving with no surveyed wall (stone edging)
 # grass stands proud of the beds round it (a cut lawn edge: a crisp border at any distance, also in the white model)
@@ -108,6 +108,14 @@ EXTRA_SURF = [
     ('turf_synthetic', [(1657, 1205), (2345, 1200), (2345, 1614), (2320, 1614), (2320, 1226), (1657, 1232)], -0.45,
      'site.lawn_synthetic'),
 ]
+# paved areas no survey element covers (world polygons, material, height above the terrain grid; the soft ground
+# beside them eases DIP lower): the service walk along the house's north side -- p28 shows grey paving from the
+# patio's NW tip along the wall (edges y ~8.0 / 8.8 on a world grid drawn into p28 at z -0.1, x -10.8 .. -19.3) to a
+# wider pad under the AC units and the bins (x -23.0 .. -19.3, y 7.45 .. 9.0).  Cut off where surveyed paving is.
+SERVICE = [
+    ('concrete', [(-10.8, 7.95), (-19.3, 7.95), (-19.3, 7.45), (-23.0, 7.45), (-23.0, 9.0), (-19.3, 9.0),
+                  (-19.3, 8.8), (-10.8, 8.85)], 0.0),
+]
 GROW = 0.12         # every area is grown by this much before the partition: closes the slivers between neighbours
 # areas cut off at wall lines: the surveyed pool patio runs ~0.9 m past the planter's dividing wall under the arbor's
 # vines (hidden in the aerial) -- the wall wins, beyond it is the hedge strip's ground (1.4)
@@ -149,6 +157,10 @@ EXTRA_WALLS = [
     ('planter_lawn_n', [(1655, 1142), (1803, 1142)], 0.36, ('above', 0.08), 'inset'),
     ('lawn_steps_return_hi', [(1873, 1105), (1873, 1177)], 0.36, 1.10),
     ('lawn_steps_return_lo', [(1873, 1177), (1873, 1208)], 0.36, 0.77),
+    # the hedge strip's SW corner: below the end of wall_planter_mid the aerial shows light cap blocks stepping down
+    # to the SW (u 1711-1720 / v 1058-1073, then 1698-1716 / 1081-1099 and 1684-1697 / 1097-1112): the wall turns and
+    # steps down, holding the corner (line and tops: WALL_LINES)
+    ('hedge_path_sw', [(1716, 1062), (1690, 1110)], 0.36, 0.60),
 ]
 # wall lines that are not the survey's pixel polyline at the cap's height:
 #  'world': a plan polyline (metres);  'foot': the pixel line of the wall's FACE where it meets the ground (at z), the
@@ -162,7 +174,9 @@ EXTRA_WALLS = [
 # 1.09-1.14 at x -9.5..-6.7 (rows 850-826), 1.31-1.33 at x -4.8..-1.9 (rows 783-776) -- a step at x ~-5.9, where the
 # aerial shows the higher part's cap from above (u ~1180); the foot -0.04..+0.03.  ('above' had put it 0.12-0.2 high.)
 # The upper wall's NW leg in p23 (u 960-1440, rows 775-766 on its face): top 1.28 at the junction to 1.43 at (2.7, 10.3),
-# its foot 0.45 (the bed behind the lower terrace wall).
+# its foot 0.45 (the bed behind the lower terrace wall); p22 (rows 962-966) reads 1.50 and p24 (rows 744-746) 1.55-1.60
+# along it (both also put the north wall's east part at 1.47-1.52, where the aerial's face band -- foot v 154, cap edge
+# v ~133-135, 16 px / m -- and p23 agree on 1.2-1.35): the leg rises 1.32 -> 1.45 -> 1.50.
 # wall_terrace_upper: ONE grey block wall (top 1.5) from the north wall's east end round the upper terrace to the
 # patio stairs: its NW leg continued to the north wall (p23 u 1085-1335 / p24 u 735-820: a continuous coursed wall
 # behind the red quinces; the junction is under the maple in the aerial), the surveyed run, then behind the fireplace
@@ -178,8 +192,12 @@ WALL_LINES = {
                             xtops=[(-32.0, 1.05), (-10.0, 1.10), (-6.05, 1.10), (-5.95, 1.32), (0.0, 1.32)]),
     'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.45, 8.05), (7.96, 5.62),
                                            (9.89, 3.66), (9.90, -1.68)],
-                                    tops=[1.32, 1.40, 1.50, 1.50, 1.50, 1.50, 1.50]),
+                                    tops=[1.32, 1.45, 1.50, 1.50, 1.50, 1.50, 1.50]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
+    # the aerial's blocks at their heights: (10.14, -14.28) - (9.61, -14.66) at 0.6, (9.63, -14.69) - (9.25, -15.11) at
+    # 0.4; one step a block, level at its higher end
+    'hedge_path_sw': dict(world=[(9.97, -14.02), (9.98, -14.30), (9.62, -14.66), (9.25, -15.10)],
+                          tops=[0.95, 0.75, 0.55, 0.40]),
 }
 # level shelves behind retaining walls (on the side away from `away`): the ground within `w` m of the wall's face at
 # the wall's top + dz, rising `slope` m / m away from it -- p22 / p26 / p23 show the planting directly at the top of
@@ -188,6 +206,7 @@ WALL_LINES = {
 SHELVES = {
     'site.wall_terrace_upper': dict(w=1.6, dz=-0.05, slope=0.20, away=(0.0, 0.0)),
     'site.wall_north': dict(w=1.2, dz=-0.05, slope=0.15, away=(-10.0, 0.0)),
+    'hedge_path_sw': dict(w=0.8, dz=-0.05, slope=0.45, away=(8.6, -14.0)),
 }
 # fixed levels that are not survey areas (world polygons): the bed between the hearth / low wall and the upper block
 # wall behind the fireplace's SE side (p24: the quince's bed ~0.9-1.0 m below the wall top, just under the hearth cap)
@@ -1101,7 +1120,9 @@ def _hard_zone():
         ep = _entry_pad()
         if ep is not None:
             pgs.append(ep['poly'])
-        _G['hard'] = unary_union(pgs)
+        base = unary_union(pgs)
+        _G['service'] = [(mat, Polygon(ring).buffer(0).difference(base), dz) for mat, ring, dz in SERVICE]
+        _G['hard'] = unary_union([base] + [pg for _, pg, _ in _G['service']])
     return _G['hard']
 
 
@@ -1225,6 +1246,9 @@ def _terrain():
     ep = _entry_pad()
     if ep is not None:
         polys.append(('walk_flagstone', ep['poly'], lambda x, y: np.full(np.shape(x), plan.FRONT_WALK)))
+    _hard_zone()
+    for mat, pg, dz in _G['service']:                    # ahead of the beds they cross
+        polys.append((mat, pg, lambda x, y, dz=dz: np.asarray(gz(x, y), float) + dz))
     for eid, mat in SURFACES:
         pg0 = _clip_at_walls(eid, Polygon(_ring(eid)).buffer(0).buffer(GROW, join_style='mitre'), _G['walls'])
         polys.append((mat, pg0, _hard_zf(eid) if mat in HARD else None))

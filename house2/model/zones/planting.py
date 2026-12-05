@@ -60,6 +60,9 @@ MATERIALS = {
     'pl_leaf_maple': dict(color=(0.20, 0.25, 0.06), roughness=0.95),      # Japanese maples (green-bronze in spring)
     'pl_leaf_red': dict(color=(0.30, 0.07, 0.04), roughness=0.95),        # the red-leaved maple
     'pl_leaf_conifer': dict(color=(0.022, 0.060, 0.030), roughness=0.95),
+    'pl_leaf_birch': dict(color=(0.17, 0.30, 0.07), roughness=0.9),       # the weeping birch's hanging strands (r3b:
+    #   their own name, so the look can make them a bright, back-lit, fine-leafed veil -- hero ~(102, 112, 73) sRGB)
+    'pl_rose': dict(color=(0.62, 0.16, 0.24), roughness=0.9),             # rose blooms on the tree roses (p27, p01)
     'pl_blossom': dict(color=(0.80, 0.80, 0.72), roughness=0.95),         # the white-flowering porch tree
     'pl_bark': dict(color=(0.11, 0.09, 0.07), roughness=1.0),
     'pl_bark_white': dict(color=(0.74, 0.72, 0.66), roughness=0.9),       # birch
@@ -83,15 +86,15 @@ TREES = {
     'tree_big_nw': ('big', 12.0, 'p28 ray: crown 5..11.5 m'),
     'tree_lawn1': ('round', 5.0, 'typ (young ornamental)'),
     'tree_court_recess': ('round', 4.5, 'typ'),
-    'tree_porch': ('blossom', 3.0, 'hero rays: crown top 2.7 m over the lawn datum, under the porch beam; 1.9 m wide'),
+    'tree_porch': ('blossom', 3.0, 'hero rays: crown top 2.7 m over the lawn datum, under the porch beam; hero: blossom 1.7 m, twigs 2.4 m wide; foot: frame 27.4 s x hero (-22.2, -18.5)'),
     'tree_patio_nw': ('round', 5.8, 'p21 (in leaf): top 5.2 deg up at 22.6 m = 5.6 m, 2.9 m wide; p28 ~5 m (137.2 s, at the wide frame edge, reads taller)'),
     'tree_patio_a': ('multi', 7.2, 'p28 ray ~7 m (above the two-storey eave 6.4)'),
     'tree_patio_b': ('multi', 7.0, 'p28 ray ~6.5-7 m'),
     'jmaple_upper': ('maple_coral', 6.3, 'p22 pole at the trunk: top 6.3 m over the bed; bare aerial: radial lean 108 px = 5.5-6.9 m'),
     'jmaple_stairs': ('maple', 5.2, 'p28 ray ~4.5 m; p21 (in leaf): top 18 deg up at 5.5 m = 5.4 m; p22: 5.1 m'),
-    'jmaple_planter': ('maple_tall', 6.5, 'orbit frame 159.5 s: slim, ~6.5 m, 2-2.5 m wide; p21: left edge to the frame top'),
+    'jmaple_planter': ('maple_tall', 5.45, 'p20: top row ~150-165 at the trunk = z 5.9; p26: 6.0 m over the bed (z 6.45): built top z ~6.2 (r3 had 7.3)'),
     'jmaple_arbor_se': ('maple', 5.4, 'orbit frame: about the arbor + 1.5 m'),
-    'tree_planter_lawn': ('maple', 6.2, 'p18 pole at its range (21.7 m): top 6.0 m, crown 6.8 m wide; orbit frame 159.5 s: a broad light-green crown'),
+    'tree_planter_lawn': ('maple', 6.1, 'p18 pole at its foot (20.1 m): top 6.0-6.2 m, crown 6.8 m wide; foot = the bare limbs\' hub in the aerial (1740, 1168), inside the planter; frame 158.3 s'),
     'tree_play_ne': ('light', 5.0, 'p28'),
     'fruit_1': ('fruit', 4.0, 'p28 ray 3.5-4 m'),
     'fruit_2': ('fruit', 3.6, 'p28 ray'),
@@ -103,7 +106,7 @@ TREES = {
 LEAFY = 1.12            # crowns in leaf are this much wider than the bare limbs outlined in the winter aerial
 #   (not the fruit trees / the porch tree / the birches: the in-leaf frames and hero show them compact)
 
-SHIFT = {'tree_porch': (0.2, -0.33)}      # hero render vs photo: the crown sat 0.4 m left of the photo's
+SHIFT = {}
 # The white-birch GROUP right of the entry is THREE trunks (r3; r2 built two clumps of three, the right one 1.5-2 m too
 # far south-east).  Feet: T1 (the thick one) and T2 (slim, nearest the lawn) lie on the rays of the hero and p01 cameras
 # through the trunks; the range comes from the bare winter aerial, where each trunk's image runs along those rays and
@@ -115,9 +118,9 @@ SHIFT = {'tree_porch': (0.2, -0.33)}      # hero render vs photo: the crown sat 
 # (The r2 judge's "9-10 m" fits none of them.)  Crown: p18: 8 m wide for the group and broad up to ~11 m, a domed
 # top; hero / p01: the curtain's left edge 2.7-2.9 m NW of T1; p01: > 3 m beyond T3 to the right.
 BIRCHES = [
-    dict(name='birch_T1', foot=(-17.85, -22.40), h=13.6, r=2.9, tr=0.19, lean=(-0.7, 0.3), limbs=26, skirt=2.1),
-    dict(name='birch_T2', foot=(-18.10, -23.68), h=11.5, r=2.3, tr=0.11, lean=(-0.5, -0.4), limbs=15, skirt=2.1),
-    dict(name='birch_T3', foot=(-17.10, -24.80), h=12.8, r=3.0, tr=0.12, lean=(0.3, -0.5), limbs=23, skirt=2.3),
+    dict(name='birch_T1', foot=(-17.85, -22.40), h=13.6, r=2.9, tr=0.19, lean=(-0.7, 0.3), limbs=26, skirt=1.7),
+    dict(name='birch_T2', foot=(-18.10, -23.68), h=11.5, r=2.3, tr=0.11, lean=(-0.5, -0.4), limbs=15, skirt=1.75),
+    dict(name='birch_T3', foot=(-17.10, -24.80), h=12.8, r=3.0, tr=0.12, lean=(0.3, -0.5), limbs=23, skirt=1.8),
 ]
 # the square grey planter with a standard tree: p21 (spring) shows it on the north porch's paving beside the corner
 # column, 38 px (0.7 m) south of the column's centre, its rim 27 px (0.5 m) above the column's foot at the same range;
@@ -250,6 +253,107 @@ def house_bad(V, clear=CLEAR, roof_z=2.0):
     b |= (o['H'][i, j] > W[:, 2]) & (W[:, 2] > roof_z)
     bad[near] = b
     return bad
+
+
+# ---- the retaining walls (zone ground's, read-only) -------------------------------------------------------------------
+# r3b: the belt hedges stood 1.2-2 m in front of the north block wall and buried it (p22 / p23 / p24 show its face bare
+# with the hedge behind the cap, ~0.2-0.3 m of overhang), and shrubs / bed plants sat inside wall bodies.  Every wall
+# piece of ground's own wall lines: its high side (the ground beside it, both sides sampled), its top.
+_WALLS = {}
+
+
+def _walls():
+    if 'segs' in _WALLS:
+        return _WALLS
+    _WALLS.update(segs=[], fp=None)
+    try:
+        from model.zones import ground
+        ground._grid()
+        for sp in ground._G['walls']:
+            L = np.asarray(sp['line'], float)[:, :2]
+            w = float(sp['w'])
+            for a, b in zip(L[:-1], L[1:]):
+                d = b - a
+                ln = float(np.linalg.norm(d))
+                if ln < 1e-6:
+                    continue
+                d = d / ln
+                n = np.array([-d[1], d[0]])
+                m = (a + b) / 2
+                o = w / 2 + 0.8
+                zp, zm = _gz(*(m + n * o)), _gz(*(m - n * o))
+                if abs(zp - zm) < 0.15:                     # level both sides: a free-standing / planter edge
+                    hi, zhi, zlo = None, max(zp, zm), min(zp, zm)
+                else:
+                    hi = n if zp > zm else -n
+                    zhi, zlo = max(zp, zm), min(zp, zm)
+                top = sp['top']
+                top = float(top) if isinstance(top, (int, float)) else zhi + 0.1
+                _WALLS['segs'].append(dict(a=a, b=b, d=d, len=ln, w=w, hi=hi, top=max(top, zhi), zlo=zlo,
+                                           name=sp['name']))
+        _WALLS['fp'] = ground.wall_footprints()
+    except Exception as e:                                  # zone ground does not build: plant unguarded
+        print('planting: no ground walls (%s)' % e)
+    return _WALLS
+
+
+def _seg_near(q, reach):
+    """Wall pieces within `reach` of the plan point q: (piece, closest point on its line, distance to the line)."""
+    q = np.asarray(q, float)[:2]
+    out = []
+    for s in _walls()['segs']:
+        u = float(np.dot(q - s['a'], s['d']))
+        if u < -s['w'] / 2 or u > s['len'] + s['w'] / 2:   # beyond this piece's ends (the next piece takes it)
+            continue
+        c = s['a'] + s['d'] * u
+        dist = float(np.linalg.norm(q - c))
+        if dist < reach + s['w'] / 2:
+            out.append((s, c, dist))
+    return out
+
+
+def behind_walls(q, r, over=0.28):
+    """Push a crown centre q (radius r) to the HIGH side of any retaining wall near it so that it overhangs the wall's
+    face by `over` at most (a hedge / belt crown on the bank behind the wall).  Returns (q, lowest height the crown may
+    reach = the wall top where it overhangs, else None)."""
+    q = np.asarray(q, float)[:2].copy()
+    zmin = None
+    for _ in range(3):
+        moved = False
+        for s, c, dist in _seg_near(q, r + 0.6):
+            if s['hi'] is None:
+                continue
+            behind = float(np.dot(q - c, s['hi'])) - s['w'] / 2      # from the face, + = on the bank
+            need = r - over
+            if behind < need:
+                q = q + s['hi'] * (need - behind)
+                moved = True
+            if behind < r + 0.1:
+                zmin = s['top'] if zmin is None else max(zmin, s['top'])
+        if not moved:
+            break
+    return q, zmin
+
+
+def off_walls(q, r, clear=0.06):
+    """A shrub / bed plant whose footprint meets a wall body moves off it to the side its centre is on (its bed) until
+    its edge is `clear` from the face: it stands on that bed's level, not inside the wall or on the ground beyond."""
+    q = np.asarray(q, float)[:2].copy()
+    for _ in range(3):
+        moved = False
+        for s, c, dist in _seg_near(q, r + clear):
+            n = np.array([-s['d'][1], s['d'][0]])
+            side = float(np.dot(q - c, n))
+            sg = 1.0 if side >= 0 else -1.0
+            if s['hi'] is not None and abs(side) < 0.05:
+                sg = -1.0 if np.dot(s['hi'], n) > 0 else 1.0           # on the line: the low side (the bed)
+            gap = abs(side) - s['w'] / 2
+            if gap < r + clear:
+                q = q + n * sg * (r + clear - gap)
+                moved = True
+        if not moved:
+            break
+    return q
 
 
 def _probe(V, F):
@@ -398,10 +502,22 @@ def multi_tree(geo, xy, h, r, rs, leaf='pl_leaf', bark='pl_bark_tan', stems=4, s
         blob(geo, leaf, (t[0], t[1], t[2] - 0.75 * rr - droop * h * 0.1), (rr, rr, rr * (0.9 + droop)), rs, level=1)
 
 
-def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light')):
-    """The very large spreading tree: a 0.5 m trunk forking at ~3 m into heavy limbs, a wide domed crown."""
+def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light'), low=0, low_z=4.0, zbase=None):
+    """The very large spreading tree: a 0.5 m trunk forking at ~3 m into heavy limbs, a wide domed crown.  low > 0:
+    that many lower shoulder lumps on the outer limbs whose foliage comes down to `low_z` above the ground (the oak
+    behind the fireplace, p22: the crown reaches down to the chimney's top, not a ball on a bare trunk)."""
     x, y = xy
-    z = _gz(x, y)
+    z = _gz(x, y) if zbase is None else zbase
+    a1 = rs.uniform(0, 6.28)
+    for i in range(low):
+        a = a1 + i * 6.283 / low + rs.uniform(-0.3, 0.3)
+        k = r * rs.uniform(0.50, 0.70)
+        rr = r * rs.uniform(0.30, 0.38)
+        hz = 0.62 * rr
+        c = np.array([x + k * math.cos(a), y + k * math.sin(a), z + low_z + hz * rs.uniform(0.9, 1.15)])
+        mid = np.array([x + 0.4 * k * math.cos(a), y + 0.4 * k * math.sin(a), z + 3.4])
+        tube(geo, 'pl_bark', [(x, y, z + 2.6), mid, c], [0.16, 0.10, 0.04], n=5)
+        blob(geo, leaf[i % len(leaf)], c, (rr, rr, hz), rs, level=1)
     fork = np.array([x, y, z + 3.0])
     tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 1.2), fork], [0.34, 0.26, 0.24], n=8)
     blob(geo, leaf[0], (x, y, z + 0.66 * h), (0.55 * r, 0.55 * r, 0.30 * h), rs, level=2)
@@ -527,12 +643,42 @@ def _along(P, f):
         t -= l
 
 
-def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=2.2, level=0):
+def _strands(geo, mat, S, rs, n=3):
+    """Many thin hanging strands as one smooth-shaded mesh: S = [(points (k, 3), radii (k,))]; each a k-ring prism
+    (triangular by default, a random twist) open at both ends -- 2 n (k - 1) triangles a strand."""
+    V, F = [], []
+    nv = 0
+    for P, R in S:
+        P = np.asarray(P, float)
+        k = len(P)
+        th0 = rs.uniform(0, 6.28)
+        an = th0 + np.arange(n) * 2 * math.pi / n
+        for i in range(k):
+            d = P[min(i + 1, k - 1)] - P[max(i - 1, 0)]
+            d /= max(np.linalg.norm(d), 1e-9)
+            u = np.cross(d, (1.0, 0.0, 0.0))
+            u = np.cross(d, (0.0, 1.0, 0.0)) if np.linalg.norm(u) < 1e-6 else u
+            u /= np.linalg.norm(u)
+            v = np.cross(d, u)
+            V.append(P[i] + R[i] * (np.cos(an)[:, None] * u + np.sin(an)[:, None] * v))
+        for i in range(k - 1):
+            for j in range(n):
+                a_, b_ = nv + i * n + j, nv + i * n + (j + 1) % n
+                F += [(a_, b_, a_ + n), (b_, b_ + n, a_ + n)]     # outward: (u, v, d) is right-handed
+        nv += k * n
+    if F:
+        _smooth(geo, mat, np.vstack(V), np.array(F))
+
+
+def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, level=0):
     """One trunk of the white-birch group (hero / p01 / the bare aerial): a white trunk rising to the top with a slight
-    lean, thin white limbs that leave it steeply between 0.36 h and 0.94 h, arch out (the low ones up to r, the top ones
-    short) and carry HANGING SPRAYS: slim lumps, long axis down, at staggered heights -- a weeping curtain with sky
-    between the sprays, its ragged lower edge `skirt` m and more over the ground; a few small upright tufts at the top
-    (never a point).  Sprays / limbs that would touch the house are dropped."""
+    lean, thin white limbs that leave it steeply between 0.27 h and 0.94 h, arch out (the low ones up to r, the top ones
+    short) and carry HANGING STRANDS (r3b: the checker read r3's 0.45 m blades as a curtain of giant shards): from
+    anchors along each limb, bundles of 2-3 narrow strands (0.1-0.16 m wide, 1-3.4 m long, a slight outward sweep)
+    at staggered heights -- a fine weeping veil with sky between the strands, its ragged lower edge from `skirt` m
+    over the ground (frame 25.0 s / hero: 1.7-1.9 m); the outer strands of the low limbs hang longest.  A few small
+    tufts at the top (never a point).  Material pl_leaf_birch (the look's bright back-lit veil).  Strands / limbs that
+    would touch the house are dropped."""
     foot = np.asarray(foot, float)
     lean = np.asarray(lean, float)
     z = _gz(foot[0], foot[1])
@@ -550,50 +696,54 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=2.2, le
         return T[k] + (T[k + 1] - T[k]) * (zz - T[k, 2]) / (T[k + 1, 2] - T[k, 2])
 
     a0 = rs.uniform(0, 6.28)
-    ns = 0
+    S = []
     for i in range(limbs):
         t = (i + rs.uniform(0.15, 0.85)) / limbs                     # 0 = the lowest limb .. 1 = the top
-        S = trunk_at(z + h * (0.27 + 0.67 * t))
+        Sx = trunk_at(z + h * (0.27 + 0.67 * t))
         a = a0 + i * 2.39996 + rs.uniform(-0.4, 0.4)
         d = np.array([math.cos(a), math.sin(a), 0.0])
         reach = r * (1.0 - 0.5 * t ** 2.2) * rs.uniform(0.72, 1.05)      # broad to ~0.8 h, a domed top (p18)
         up = reach * rs.uniform(0.45, 0.8)
-        L3 = np.array([S, S + d * reach * 0.45 + (0, 0, up), S + d * reach * 0.82 + (0, 0, up * 0.95),
-                       S + d * reach + (0, 0, up * 0.62)])
+        L3 = np.array([Sx, Sx + d * reach * 0.45 + (0, 0, up), Sx + d * reach * 0.82 + (0, 0, up * 0.95),
+                       Sx + d * reach + (0, 0, up * 0.62)])
         if house_bad(L3[1:], 0.25).any():
             continue
         tube(geo, 'pl_bark_white', L3, [0.045 * (1 - 0.45 * t), 0.03, 0.02, 0.008], n=4)
         k = 9 if reach > 2.2 else (7 if reach > 1.5 else (5 if reach > 0.9 else 3))
+        side = np.array([-d[1], d[0], 0.0])
         for j in range(k):
-            f = 0.22 + 0.78 * (j + rs.uniform(0.2, 1.0)) / k
+            f = 0.18 + 0.82 * (j + rs.uniform(0.2, 1.0)) / k
             P, _ = _along(L3, min(f, 1.0))
-            Ls = rs.uniform(1.6, 4.2) * (1.0 - 0.55 * t) * (0.65 + 0.55 * f)    # the outer sprays hang longest
-            bot = max(P[2] - Ls, z + skirt + abs(rs.normal(scale=0.9)))
-            Ls = P[2] + 0.1 - bot
-            if Ls < 0.6:
-                continue
-            w = rs.uniform(0.09, 0.17) * (0.8 + 0.4 * min(Ls, 2.4) / 2.4)
-            ax = np.array([d[0] * 0.12, d[1] * 0.12, -1.0])
-            ax /= np.linalg.norm(ax)
-            side = np.array([-d[1], d[0], 0.0])
-            c = P + (0, 0, 0.1) + ax * Ls * 0.5 + side * rs.uniform(-0.45, 0.45)
-            mat = 'pl_leaf_light' if rs.rand() < 0.88 else 'pl_leaf'
-            ns += blob(geo, mat, c, (Ls * 0.5, w * 1.7, w), rs, level=level, lump=0.30,
-                       R=np.stack([ax, side, np.cross(ax, side)], 1))
+            for m in range(2 if rs.rand() < 0.5 else 3):
+                Ls = rs.uniform(1.0, 3.4) * (1.0 - 0.45 * t) * (0.55 + 0.6 * f)   # the outer strands hang longest
+                A = P + side * rs.uniform(-0.18, 0.18) + d * rs.uniform(-0.12, 0.12) + (0, 0, 0.04)
+                bot = max(A[2] - Ls, z + skirt + abs(rs.normal(scale=0.6)))
+                Ls = A[2] - bot
+                if Ls < 0.5:
+                    continue
+                out = d * rs.uniform(0.04, 0.14) * Ls + side * rs.normal(scale=0.05) * Ls
+                Q = np.array([A, A + out * 0.45 + (0, 0, -0.5 * Ls), A + out + (0, 0, -Ls)])
+                if house_bad(Q, 0.3).any():
+                    continue
+                wk = rs.uniform(0.75, 1.2)
+                S.append((Q, np.array([0.028, 0.068, 0.02]) * wk))
+    _strands(geo, 'pl_leaf_birch', S, rs)
     for i in range(4):                                               # the top: small upright tufts round the leader
         a = a0 + i * 1.7
         rr = rs.uniform(0.32, 0.5)
         c = T[-1] + (0.35 * math.cos(a) * i / 3, 0.35 * math.sin(a) * i / 3, -rr * (0.9 + 0.9 * i))
-        blob(geo, 'pl_leaf_light', c, (rr, rr, rr * 1.5), rs, level=0, lump=0.28)
-    return ns
+        blob(geo, 'pl_leaf_birch', c, (rr, rr, rr * 1.5), rs, level=0, lump=0.28)
+    return len(S)
 
 
-def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=7, leaf='pl_leaf_light', leaf2='pl_leaf',
-              bark='pl_bark_tan', tuft=(0.22, 0.36), per_end=3):
-    """A crape myrtle as p21 / p23 show the patio trees: ONE smooth tan trunk forking at `fork` m into steep limbs
-    that fan out into a broad, nearly flat-topped vase (each limb forks again twice), and small leaf tufts at the
-    branch ends and along their last metre only -- about 40 % of the crown's outline is leaves, the house shows
-    through.  r = the crown's radius at its top, about foot + off; h = the tallest twigs."""
+def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, leaf='pl_leaf_light', leaf2='pl_leaf',
+              bark='pl_bark_tan', tuft=(0.22, 0.36), per_end=2):
+    """A crape myrtle as p21 / p23 show the patio trees: ONE smooth tan trunk forking at `fork` m into 3-4 HEAVY limbs
+    (r 0.06-0.08, r3b: r3's bundle of ten thin sticks from one point read wrong) that rise steeply to ~0.6 h, each
+    forking into 2-3 branches that fan out to a broad, nearly flat-topped vase and fork once more into the twigs that
+    carry small leaf tufts at their ends and along their last metre -- about 40 % of the crown's outline is leaves, the
+    house shows through.  r = the crown's radius at its top, about foot + off; h = the tallest twigs.  A branch that
+    would touch the house is shortened (0.75, 0.55 of its reach) before it is dropped, so the crown keeps its centre."""
     foot = np.asarray(foot, float)
     cxy = foot[:2] + np.asarray(off, float)
     z = _gz(foot[0], foot[1])
@@ -604,32 +754,44 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=7, l
     ends = []
 
     def branch(A, E, r0, r1, n=5, k=(0.34, 0.55, 0.66, 0.84)):
-        M1 = A + (E - A) * (k[0], k[0], k[1])
-        M2 = A + (E - A) * (k[2], k[2], k[3])
-        P = np.array([A, M1, M2, E])
-        if house_bad(P[1:], 0.2).any():
-            return None
-        tube(geo, bark, P, [r0, r0 * 0.72 + r1 * 0.28, r0 * 0.4 + r1 * 0.6, r1], n=n)
-        return P
+        for s_ in (1.0, 0.75, 0.55):
+            E_ = A + (E - A) * (s_, s_, 1.0) if s_ < 1 else E
+            M1 = A + (E_ - A) * (k[0], k[0], k[1])
+            M2 = A + (E_ - A) * (k[2], k[2], k[3])
+            P = np.array([A, M1, M2, E_])
+            if not house_bad(P[1:], 0.2).any():
+                tube(geo, bark, P, [r0, r0 * 0.72 + r1 * 0.28, r0 * 0.4 + r1 * 0.6, r1], n=n)
+                return P
+        return None
+
+    def toward(a, rho, zf):
+        return np.array([cxy[0] + rho * math.cos(a), cxy[1] + rho * math.sin(a), z + h * zf])
 
     for i in range(limbs):
-        a = a0 + i * 6.283 / limbs + rs.uniform(-0.25, 0.25)
-        rho = r * rs.uniform(0.55, 0.98)
-        E = np.array([cxy[0] + rho * math.cos(a), cxy[1] + rho * math.sin(a), z + h * rs.uniform(0.86, 1.0)])
-        P = branch(F, E, tr * 0.50, 0.018)
-        if P is None:
+        a = a0 + i * 6.283 / limbs + rs.uniform(-0.3, 0.3)
+        # the heavy limb: steep, to 0.55-0.65 h, out to 0.35-0.5 r
+        E1 = toward(a, r * rs.uniform(0.35, 0.5), rs.uniform(0.55, 0.65))
+        E1[:2] = F[:2] + (E1[:2] - F[:2])
+        P1 = branch(F, E1, rs.uniform(0.065, 0.08), 0.045, n=6, k=(0.25, 0.45, 0.6, 0.8))
+        if P1 is None:
             continue
-        ends.append(P)
-        for j, (f, da) in enumerate(((0.42, rs.uniform(0.35, 0.7) * rs.choice((-1, 1))), (0.68, rs.uniform(-0.6, 0.6)))):
-            A, _ = _along(P, f)
-            a2 = a + da
-            rho2 = rho * rs.uniform(0.55, 1.0) if j == 0 else rho * rs.uniform(0.8, 1.12)
-            E2 = np.array([cxy[0] + rho2 * math.cos(a2), cxy[1] + rho2 * math.sin(a2), z + h * rs.uniform(0.80, 0.97)])
-            if np.linalg.norm(E2[:2] - cxy) > r * 1.08:
-                E2[:2] = cxy + (E2[:2] - cxy) * r * 1.08 / np.linalg.norm(E2[:2] - cxy)
-            Q = branch(A, E2, tr * (0.30 if j == 0 else 0.2), 0.014, n=4)
-            if Q is not None:
-                ends.append(Q)
+        nb = 2 if rs.rand() < 0.5 else 3
+        for j in range(nb):
+            a2 = a + (j - (nb - 1) / 2) * rs.uniform(0.45, 0.7) + rs.uniform(-0.15, 0.15)
+            E2 = toward(a2, r * rs.uniform(0.62, 0.9), rs.uniform(0.80, 0.92))
+            P2 = branch(P1[-1], E2, 0.04, 0.02, n=5)
+            if P2 is None:
+                continue
+            for m in range(2):
+                A3, _ = _along(P2, rs.uniform(0.55, 0.8))
+                a3 = a2 + (m - 0.5) * rs.uniform(0.35, 0.6)
+                E3 = toward(a3, r * rs.uniform(0.8, 1.05), rs.uniform(0.9, 1.0))
+                if np.linalg.norm(E3[:2] - cxy) > r * 1.08:
+                    E3[:2] = cxy + (E3[:2] - cxy) * r * 1.08 / np.linalg.norm(E3[:2] - cxy)
+                P3 = branch(A3, E3, 0.018, 0.008, n=4)
+                if P3 is not None:
+                    ends.append(P3)
+            ends.append(P2)
     nt = 0
     for P in ends:
         for j in range(per_end):
@@ -830,21 +992,24 @@ def _seed(name):
 #   tree_planter_lawn  p20's left foreground: palmate leaves = a large green Japanese maple in the lawn's planter;
 #                      p18 (21.7 m away): a broad low dome 6.8 m wide, top 6.0 m, foliage down to ~1.7 m
 FORMS = {
-    'tree_patio_a': dict(kind='vase', r=3.0, foot_px=(1132, 788), fork=2.3, tr=0.13, limbs=7, off=(0.0, -0.4)),
-    'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.14, limbs=7),
-    'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.09, limbs=6, tuft=(0.2, 0.34)),
+    'tree_patio_a': dict(kind='vase', r=3.1, foot_px=(1132, 788), fork=2.3, tr=0.15, limbs=4),
+    'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.15, limbs=4),
+    'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.10, limbs=3, tuft=(0.2, 0.34)),
     'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.5, fork=1.3, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
                            off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=4, pad=0.34, rise=0.35,
                            leaf='pl_leaf_maple', leaf2='pl_leaf_light'),
-    'jmaple_stairs': dict(r=2.65, clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
+    'jmaple_stairs': dict(r=2.65, foot=(9.15, 1.5), crown=(8.6, 1.1), clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
                           leaf='pl_leaf_light', leaf2='pl_leaf_maple', lump=0.26, fine=5, pad=0.42, rise=0.2),
     'jmaple_arbor_se': dict(k=1.05, clear=1.6, fork=0.7, tw=0.25, n=30, cl=0.31, flat=0.8, tr=0.09, shell=0.72,
                             leaf='pl_leaf_maple', lump=0.2, fine=4, pad=0.34, rise=0.2),
     'jmaple_upper': dict(r=1.9, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=24, cl=0.42, flat=0.8, tr=0.07,
                          shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=4, pad=0.45, rise=0.4,
                          bark='pl_bark_tan'),
-    'tree_planter_lawn': dict(r=3.4, clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
+    'tree_planter_lawn': dict(r=3.4, foot=(10.5, -16.6), clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
                               leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3),
+    'tree_porch': dict(r=1.05, foot=(-22.2, -18.5), clear=1.15, fork=0.85, tw=0.6, n=13, cl=0.34, flat=0.5, shell=0.75,
+                       level=0, tr=0.04, fine=3, pad=0.3, rise=0.12, leaf='pl_blossom', leaf2='pl_leaf_light',
+                       lump=0.25),
     'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6),
     'tree_court_recess': dict(k=1.1, clear=1.8, fork=1.4, tw=0.45, n=7, cl=0.42, flat=0.8, shell=0.6),
     'tree_play_ne': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6, leaf='pl_leaf_light'),
@@ -875,6 +1040,8 @@ def site_trees():
                     c = foot                                 # a crown the aerial shows bare / leaning: about its foot
             elif 'foot' in f:
                 foot = c = np.asarray(f.pop('foot'), float)
+            if 'crown' in f:                                 # a crown leaning off its foot (jmaple_stairs)
+                c = np.asarray(f.pop('crown'), float)
             rr = f.pop('r', None) or r * f.pop('k', 1.0)
             f.pop('k', None)
             if f.pop('kind', None) == 'vase':
