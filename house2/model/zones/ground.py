@@ -300,8 +300,13 @@ LAWN_STEPS = dict(u=(1803, 1866), v_top=1154, v_bottom=1212, z_top=1.05, treads=
 # against the beds beside it -- round 5 second pass (checker r5: steep facets in the gravel at (13.0, -16..-13.5) and
 # (11.5, 4.5..5.5)): the hedge strip's (1.10-1.12 at y -14..-15) and the maple bed's (1.73 at x 11.5, y 3-5) profiles,
 # applied after the path's, had taken 0.2-0.4 m of the gravel's edge 0.3-0.4 m below its own level (SfM 1.48-1.52 /
-# 2.1); the bank now falls in the planted bed beyond the gravel's grown edge
-PROFILE_WINS = {'site.path_gravel': 0.25}
+# 2.1), and the shelf behind the upper block wall (to x 11.7) the maple bed's side; the bank now falls in the planted
+# bed beyond the gravel's grown edge (0.40: the terrain grid is 0.25 m)
+PROFILE_WINS = {'site.path_gravel': 0.40}
+# beyond that margin, in these boxes (world x0, y0, x1, y1: the path's west side beside the hedge strip and beside the
+# maple bed -- not over the lawn steps or the patio stairs), the ground within r m at least the path's level - k x the
+# distance (39 deg)
+PROFILE_BANK = dict(r=1.0, k=0.8, boxes=[(11.0, -15.6, 13.3, -12.0), (9.9, 2.9, 11.6, 5.6)])
 PROFILES = {
     # the gravel path: along the play area it lies on the chips' plane (the edging board's top by p19's rays: 1.69 /
     # 1.77 / 1.88 / 2.02 at v 880 / 800 / 700 / 560 = the plane's west edge within 0.08), up to the garden's level at
@@ -657,10 +662,12 @@ def refine_dtm(xs, ys, Zb):
         m = contains_xy(Polygon(plan.aerial_ring(px, plan.REGIONS[eid])).buffer(0), X, Y)
         Z[m] = plan._region_level(eid, np.c_[X[m], Y[m]])
         fixed |= m
+    wins = np.zeros(Z.shape, bool)                      # (kept off by LEVELS / SHELVES below)
     for eid in sorted(PROFILES, key=lambda e: e in PROFILE_WINS):
         if eid in PROFILE_WINS:                         # on its own levels, a margin beyond its outline, last
             pg = Polygon(_on(plan.SITE[eid]['poly'], lambda x, y, e=eid: _prof_level(e, x, y))).buffer(0)
             pg = pg.buffer(PROFILE_WINS[eid], join_style='mitre')
+            wins |= contains_xy(pg, X, Y)
         else:
             pg = Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0)
         m = contains_xy(pg, X, Y)
@@ -732,6 +739,7 @@ def refine_dtm(xs, ys, Zb):
         lv = _prof_med(eid) if eid in PROFILES else plan.REGIONS[eid]
         protect |= contains_xy(_clip_at_walls(eid, Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], lv)).buffer(0),
                                               specs), X, Y)
+    protect |= wins
     for _, ring, lvl in LEVELS:
         m = contains_xy(Polygon(ring).buffer(0), X, Y) & ~protect
         Z[m] = _level_at(lvl, X[m], Y[m])
@@ -757,6 +765,33 @@ def refine_dtm(xs, ys, Zb):
             top = sp['top']
         Z[m] = top + sh['dz'] + sh['slope'] * np.maximum(d - sp['w'] / 2, 0.0)
         fixed |= m
+    # the banks beside a winning profile (PROFILE_WINS): the ground within PROFILE_BANK[0] m of its margin at least its
+    # level - PROFILE_BANK[1] x the distance, unless a wall line lies between, never on paving (applied to the solved
+    # grid at the end)
+    banks = []
+    if wins.any():
+        import shapely as _sh
+        from shapely.geometry import MultiLineString
+        hard = np.zeros(Z.shape, bool)
+        for eid in HARD_IDS:
+            hard |= contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], plan.REGIONS.get(eid, 0.0)))
+                                .buffer(0), X, Y)
+        wl = MultiLineString([LineString(s['line']) for s in specs])
+        for eid, mg in PROFILE_WINS.items():
+            pg = Polygon(_on(plan.SITE[eid]['poly'], lambda x, y, e=eid: _prof_level(e, x, y))).buffer(0).buffer(
+                mg, join_style='mitre')
+            r, k = PROFILE_BANK['r'], PROFILE_BANK['k']
+            inbox = np.zeros(Z.shape, bool)
+            for bx0, by0, bx1, by1 in PROFILE_BANK['boxes']:
+                inbox |= (X > bx0) & (X < bx1) & (Y > by0) & (Y < by1)
+            mb = inbox & ~wins & ~hard
+            pts = _sh.points(X[mb], Y[mb])
+            d = _sh.distance(pg, pts)
+            q = _sh.get_coordinates(_sh.shortest_line(pg, pts)).reshape(-1, 2, 2)[:, 0]
+            near = (d < r) & ~_sh.intersects(_sh.linestrings(np.stack([q, np.c_[X[mb], Y[mb]]], 1)), wl)
+            zb = _prof_level(eid, X[mb], Y[mb]) - k * d
+            iy, ix = np.nonzero(mb)
+            banks.append((iy[near], ix[near], zb[near]))
     # wall breaks: side of the nearest wall line for every cell near one
     st = xs[1] - xs[0]
     dmin = np.full(Z.shape, np.inf)
@@ -806,7 +841,10 @@ def refine_dtm(xs, ys, Zb):
         fixed2 |= new
         todo &= ~new
     Z = _membrane(Z, fixed2)
-    return _smooth_ease(X, Y, Z, dmin, ep)
+    Z = _smooth_ease(X, Y, Z, dmin, ep)
+    for iy, ix, zb in banks:
+        Z[iy, ix] = np.maximum(Z[iy, ix], zb)
+    return Z
 
 
 def _smooth_ease(X, Y, Z, dwall, ep):
