@@ -505,6 +505,240 @@ def _gz(x, y):
     return float(plan.ground_z(x, y))
 
 
+# ---- leaf cards (round 4) ---------------------------------------------------------------------------------------------
+# The near plants' foliage is alpha-tested CARDS (out/tmp/round4/foliage_verdict.md: approach A won the design panel):
+# small bent quads carrying an atlas of leaf sprays that the viewer draws at load (web/viewer/looks/cards.js), instead of
+# displaced icosphere lumps.  The birches hang strands of crossed tall cards from the r3b skeleton's limbs, the crape
+# myrtles carry clusters of cards along their branch ends (no core), the Japanese maples / the dogwood lay sprays of
+# cards in each layered pad, the oak and the shrubs keep a shrunk lump (their old material: a leafy core, not black)
+# under a shell of cards, the bed perennials are tufts of cards.  The belts, hedges and the backdrop stay lumps.
+# Card UVs (model/plants.py convention): fract(u, v) = the atlas coordinate (v = 0 at the card's root), floor(u) = a tint
+# class 0..7, floor(v) = a shade class 0..7 (7 open sky .. 0 deep inside the crown); vertex normals are bent outward
+# from the crown (the shader must not flip them on back faces).  Every card draw comes from a second random stream per
+# plant (_rs2): the skeletons' own draws -- and so every other plant's -- are those of r3b.  PLANT_CARDS=0 in the
+# environment builds the r3b lumps instead (before / after comparisons).
+CARDS = os.environ.get('PLANT_CARDS', '1') != '0'
+C_BIRCH, C_PATIO, C_MAPLE, C_SHRUB, C_OAK = ('pl_leaf_card_birch', 'pl_leaf_card_patio', 'pl_leaf_card_maple',
+                                             'pl_leaf_card_shrub', 'pl_leaf_card_oak')
+CARD_LAYOUT = {C_BIRCH: (4, 1), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2)}      # atlas cells
+CARD_MARGIN = 0.006
+# the GLB's plain factors (other glTF viewers: no atlas there, the cards show as tinted quads)
+for _n, _c in ((C_BIRCH, (0.30, 0.36, 0.15)), (C_PATIO, (0.34, 0.40, 0.17)), (C_MAPLE, (0.22, 0.30, 0.08)),
+               (C_SHRUB, (0.15, 0.22, 0.08)), (C_OAK, (0.06, 0.09, 0.035))):
+    MATERIALS[_n] = dict(color=_c, roughness=0.8, double=True)
+# shrub atlas cells (looks/cards.js): 0 round green leaves, 1 bronze-red, 2 lavender, 3 grassy blades, 4 white
+# blossom on twigs, 5 dark glossy green, 6 lime green, 7 yellow-green; maple: 0 green-bronze palmate sprays, 1 lime,
+# 2 yellow-green, 3 a sparse tip spray; oak: 0-2 dense small evergreen leaves, 3 a sparse edge spray
+SHRUB_CELL = {'pl_leaf': 0, 'pl_leaf_red': 1, 'pl_leaf_light': 2, 'pl_leaf_dark': 5, 'pl_leaf_maple': 1,
+              'pl_blossom': 4, 'pl_leaf_yellow': 7}
+MAPLE_CELL = {'pl_leaf_maple': 0, 'pl_leaf_light': 1, 'pl_leaf_yellow': 2, 'pl_leaf': 0}
+
+
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def _sstep(x, lo, hi):
+    t = min(1.0, max(0.0, (float(x) - lo) / (hi - lo)))
+    return t * t * (3 - 2 * t)
+
+
+def _rs2(*key):
+    """The card stream of one plant: seeded from its position / name, never from its skeleton's stream."""
+    s = 0
+    for k in key:
+        s = (s * 7919 + (sum(ord(ch) * (i + 3) for i, ch in enumerate(k)) if isinstance(k, str) else int(round(float(k) * 1000)))) % 2147483629
+    return np.random.RandomState(s)
+
+
+def _eat_blob(rs):
+    """Consume the random draws blob() makes (a card crown in its place keeps the plant's stream as r3b had it)."""
+    for _ in range(2):
+        rs.normal(size=3)
+        rs.normal(size=3)
+        rs.uniform(0, 6.28)
+        rs.uniform(0, 6.28)
+
+
+def _ell_normals(centre, radii, up=0.2, local=None, k_local=0.0):
+    """Shading normals of cards: outward from an ellipsoid crown (centre, radii), lifted by `up`, optionally blended with
+    the outward direction from a local (cluster / pad) centre."""
+    centre, radii = np.asarray(centre, float), np.asarray(radii, float)
+
+    def f(V):
+        d = _unit((V - centre) / radii ** 2)
+        if local is not None and k_local > 0:
+            d = _unit((1 - k_local) * d + k_local * _unit(V - np.asarray(local, float)))
+        return _unit(d + np.array([0.0, 0.0, up]))
+    return f
+
+
+def _shade(c, crown_c, crown_r, base=1.5, k_out=5.0, k_up=1.2, jit=0.8, rs=None):
+    """Shade class 0..7 of a card at c: deep inside the crown dark, its outer / upper shell open to the sky."""
+    q = (np.asarray(c, float) - crown_c) / crown_r
+    rho = float(np.linalg.norm(q))
+    e = q[2] / max(rho, 1e-6)
+    s = base + k_out * _sstep(rho, 0.25, 0.95) + k_up * _sstep(e, -0.3, 0.8)
+    if rs is not None:
+        s += rs.uniform(-jit, jit)
+    return int(np.clip(round(s), 0, 7))
+
+
+class _Cards:
+    """The leaf cards of one plant (or one bed), per material; flush() writes them into a Geo, a card that comes
+    within `clear` of the house (house_bad) or lies inside one of the `bury` ellipsoids dropped."""
+
+    def __init__(self):
+        self.q = {}
+        self.n = 0
+
+    def line(self, mat, C, side, W, cell, tint, shade, nfn, w0=1.0, flip=False, tag=None):
+        """One card along the centre line C (rows + 1 points, its root first), W wide across the unit vector `side`
+        (narrowed to w0 x W at the root over its first third)."""
+        nx, ny = CARD_LAYOUT[mat]
+        C = np.asarray(C, float)
+        k = len(C) - 1
+        t = np.linspace(0, 1, k + 1)
+        w = W * (w0 + (1 - w0) * np.minimum(t * 3, 1.0)) * 0.5
+        side = np.asarray(side, float)
+        V = np.concatenate([C - w[:, None] * side, C + w[:, None] * side])
+        fu = np.concatenate([np.zeros(k + 1), np.ones(k + 1)])
+        if flip:
+            fu = 1 - fu
+        fv = np.concatenate([t, t])
+        ci, rj = cell % nx, cell // nx
+        m = CARD_MARGIN
+        u = (ci + m + fu * (1 - 2 * m)) / nx + int(tint)
+        v = 1 - (rj + 1) / ny + (m + fv * (1 - 2 * m)) / ny + int(shade)
+        a = np.arange(k)
+        b = a + k + 1
+        F = np.concatenate([np.stack([a, b, b + 1], -1), np.stack([a, b + 1, a + 1], -1)])
+        self.q.setdefault(mat, []).append((V, nfn(V), np.stack([u, v], -1), F, tag))
+        self.n += 1
+
+    def card(self, mat, root, axis, side, L, W, cell, tint, shade, nfn, rows=1, curl=0.0, droop=0.0, flip=False,
+             w0=1.0, tag=None):
+        """A card from `root` along the unit `axis` (length L), bent by curl (along its own normal) / droop (down)."""
+        axis, side = _unit(axis), _unit(side)
+        nrm = _unit(np.cross(axis, side))
+        t = np.linspace(0, 1, rows + 1)
+        C = (np.asarray(root, float)[None] + np.outer(t * L, axis) - np.outer(droop * (t * L) ** 2, (0, 0, 1))
+             + np.outer(curl * (t * L) ** 2, nrm))
+        self.line(mat, C, side, W, cell, tint, shade, nfn, w0=w0, flip=flip, tag=tag)
+
+    def flush(self, geo, clear=None, bury=None):
+        """bury: [(centre, radii, tag)] -- a card whose middle lies inside one of these ellipsoids (x 0.85) of another
+        tag is dropped (cards buried in a neighbouring lump / mound)."""
+        kept = 0
+        for mat, L in self.q.items():
+            keep = np.ones(len(L), bool)
+            if clear is not None:
+                P = np.vstack([c[0] for c in L])
+                bad = house_bad(P, clear)
+                idx = np.repeat(np.arange(len(L)), [len(c[0]) for c in L])
+                keep &= ~np.bincount(idx, weights=bad.astype(float), minlength=len(L)).astype(bool)
+            if bury:
+                M = np.array([c[0].mean(0) for c in L])
+                tg = [c[4] for c in L]
+                for bc, br, bt in bury:
+                    inside = np.sum(((M - bc) / (np.asarray(br) * 0.85)) ** 2, axis=1) < 1.0
+                    for i in np.nonzero(inside)[0]:
+                        if tg[i] != bt:
+                            keep[i] = False
+            Ls = [c for c, k in zip(L, keep) if k]
+            if not Ls:
+                continue
+            V = np.vstack([c[0] for c in Ls])
+            N = np.vstack([c[1] for c in Ls])
+            UV = np.vstack([c[2] for c in Ls])
+            off = np.cumsum([0] + [len(c[0]) for c in Ls[:-1]])
+            F = np.vstack([c[3] + o for c, o in zip(Ls, off)])
+            geo.mesh(mat).add(V, N, UV, F)
+            kept += len(Ls)
+        self.q = {}
+        return kept
+
+
+def _shell(cards, mat, cells, rs2, c, radii, n, size, nfn, crown=None, R=None, tilt=(0.15, 0.6), top=0.8, out=(0.9, 1.08),
+           zmin=None, shade=None, tag=None, wk=1.0, tints=None, w0=1.0):
+    """n cards over an ellipsoid shell (centre c, radii; R: its axes as columns), loosely tangent -- tilted `tilt` rad out
+    of it, a random roll --, from its top down to the fraction `top` of its depth below the middle (golden-angle
+    spiral).  The shade class follows the crown (crown = (centre, radii)) or the shell's own height."""
+    c, radii = np.asarray(c, float), np.asarray(radii, float)
+    R = np.eye(3) if R is None else np.asarray(R, float)
+    k = np.arange(n) + 0.5
+    zz = np.clip(1 - (k / n) * (1 + top) + rs2.uniform(-0.06, 0.06, n), -1, 1)
+    ph = k * 2.399963 + rs2.uniform(0, 6.28) + rs2.uniform(-0.3, 0.3, n)
+    rr = np.sqrt(np.maximum(1 - zz * zz, 0))
+    D = np.stack([rr * np.cos(ph), rr * np.sin(ph), zz], -1)
+    for i in range(n):
+        d = D[i]
+        p = c + R @ (d * radii * rs2.uniform(*out))
+        s = size * rs2.uniform(0.75, 1.3)
+        nrm = _unit(R @ (d / radii))
+        h = np.cross((0.0, 0.0, 1.0), nrm)
+        h = _unit(h) if np.linalg.norm(h) > 1e-6 else np.array([1.0, 0.0, 0.0])
+        ax = _unit(np.cross(nrm, h))
+        ang = rs2.uniform(0, 6.28)
+        ax = _unit(ax * math.cos(ang) + np.cross(nrm, ax) * math.sin(ang))
+        side = _unit(np.cross(nrm, ax))
+        tl = rs2.uniform(*tilt)
+        ax = _unit(ax * math.cos(tl) + nrm * math.sin(tl))
+        root = p - ax * s * 0.5
+        if zmin is not None and min(root[2], (root + ax * s)[2]) < zmin:
+            continue
+        if crown is not None:
+            sh = _shade(p, crown[0], crown[1], rs=rs2)
+        else:
+            lo, hi = shade or (2, 7)
+            sh = int(np.clip(round(lo + (hi - lo) * _sstep(d[2], -0.5, 0.7)) + rs2.randint(-1, 2), 0, 7))
+        cell = cells[rs2.randint(len(cells))]
+        tint = rs2.randint(8) if tints is None else int(np.clip(tints + rs2.randint(-1, 2), 0, 7))
+        cards.card(mat, root, ax, side, s, s * wk, cell, tint, sh, nfn, flip=rs2.rand() < 0.5, w0=w0, tag=tag)
+
+
+def _ell_area(a, b, c):
+    p = 1.6075
+    return 4 * math.pi * (((a * b) ** p + (a * c) ** p + (b * c) ** p) / 3) ** (1 / p)
+
+
+def _lump_cards(geo, cards, core_mat, mat, cells, c, r, rs, rs2, size, density=0.9, core=0.82, level=1, lump=0.22,
+                zmin=None, crown=None, tag=None, guard=True, top=0.8, tilt=(0.15, 0.6), R=None, tints=None):
+    """A leafy lump as cards: the lump itself shrunk to `core` x its radii in its old material (the leafy core: the
+    foliage look, not a black blob; core 0: none), under a shell of cards of `size` m at `density` per size^2 of its
+    surface.  Consumes the plant stream `rs` exactly as blob() does.  Returns True if the core was placed (or no core)."""
+    r = np.broadcast_to(np.asarray(r, float), (3,))
+    ok = True
+    if core > 0:
+        ok = blob(geo, core_mat, c, r * core, rs, level=level, lump=lump, zmin=zmin, guard=guard, R=R)
+    else:
+        _eat_blob(rs)
+    if not ok:
+        return False
+    n = max(3, int(_ell_area(*(r * 0.95)) / (size * size) * density))
+    cc = np.asarray(c, float)
+    nfn = _ell_normals(cc - (0, 0, r[2] * 0.25), r * (1, 1, 1.1), up=0.25) if crown is None else \
+        _ell_normals(crown[0], crown[1], up=0.2, local=cc, k_local=0.45)
+    _shell(cards, mat, cells, rs2, cc, r * 0.95, n, size, nfn, crown=crown, R=R, top=top, tilt=tilt,
+           zmin=None if zmin is None else zmin + 0.02, tag=tag, tints=tints)
+    return True
+
+
+def _catmull(P, sub=2):
+    """A Catmull-Rom curve through the points P (sub pieces a span): a limb that bends instead of kinking."""
+    P = np.asarray(P, float)
+    Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = [P[0]]
+    for i in range(1, len(Q) - 2):
+        p0, p1, p2, p3 = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
+        for s in range(1, sub + 1):
+            t = s / sub
+            out.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    return np.array(out)
+
+
 # ---- tree builders (base = (x, y) on the terrain; h = crown top above the ground; r = crown radius) ----------------
 def round_tree(geo, xy, h, r, rs, leaf='pl_leaf', bark='pl_bark', level=2, clear=None, nsat=4, tr=None, lump=0.22,
                lean=0.03):
