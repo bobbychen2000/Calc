@@ -76,12 +76,13 @@ photos (CPU, ~20 min).
   mesh, lawns / beds / flagstone / pavers / chips / gravel / turf surfaces, walks, steps, retaining walls, edging; may
   edit plan.py REGIONS / SLOPES), `pool` (pool, spa, coping, cover box, pool steps), `yard` (fireplace + seat wall,
   arbor + bar + BBQ kitchen, furniture, play structure + slides, vegetable garden + beds + fences + gates, small
-  fixtures), `planting` (trees, shrubs, hedges, tree belts, bed plants, neighbours / backdrop), `house`
+  fixtures), `planting` (trees, shrubs, hedges, tree belts, bed plants), `backdrop` (`zones/backdrop.py`, round 4: neighbour houses,
+  far redwoods, far canopy, hills -- reuses planting's builders and materials), `house`
   (`zones/house.py` + `model/roof_solve.py`: walls, openings, doors, windows, garage doors, porches, columns on stone
   piers, railings, balcony, trim), `roof_details` (solar arrays, skylights, vents, chimneys, gutters, downspouts,
   ridge / hip caps).  Edit only your own files; ask for shared changes in your report.
 - Triangle budgets (the phone tier must stay light): house 150k, roof_details 60k, ground 120k, pool 30k, yard 120k,
-  planting 150k.  Flat-shaded primitives from `model/kit.py` / `model/massing_kit.py`; kits `model/pool.py`,
+  planting 130k (the leaf cards of round 4 included), backdrop 50k.  Flat-shaded primitives from `model/kit.py` / `model/massing_kit.py`; kits `model/pool.py`,
   `model/plants.py`, `model/furniture.py`, `model/fixtures.py`, `model/openings.py` came from house 1 (reuse, adapt
   in your own zone file).
 - Verify by rendering through registered cameras: `python3 -I model/build.py --zones <zone> --out test_<zone>` (or

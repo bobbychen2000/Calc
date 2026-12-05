@@ -17,7 +17,7 @@ from model import materials as _materials  # noqa: E402
 
 MATERIALS = _materials.MATERIALS
 
-ZONES = ['ground', 'pool', 'yard', 'planting', 'house', 'roof_details']
+ZONES = ['ground', 'pool', 'yard', 'planting', 'backdrop', 'house', 'roof_details']
 # fit: how a view keeps its width on a narrow (portrait) screen - 'dolly' steps back, 'fov' widens (web/viewer/stage.js)
 # sun: the view's own time of day {az, el} (degrees, az from +Y toward +X).  The photographs were taken at different
 # times (two spring shoots and the winter aerial), so one sun cannot match them all: each view takes the sun of the
