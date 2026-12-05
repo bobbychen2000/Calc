@@ -312,7 +312,7 @@ export class Stage {
     this.bounceDirty = false;
     this.overcast = false;                  // an overcast photograph's light (setOvercast)
     this.viewExp = 1;                       // a view's own exposure factor (build.py SUNS ev), finished look only
-    this.white = false;                     // the white model (main.js applyMode): the clay keeps the plain exposure
+    this._white = false;                    // the white model (main.js applyMode): see `set white`
     this.picture = new Picture(this);
     this.refine = false;                    // progressive refinement of stills (main.js turns it on)
     this.skyMean = new THREE.Color(0, 0, 0);
@@ -422,9 +422,9 @@ export class Stage {
     for (let i = 0; i < 64; i++) {
       const a = i * 2.399963, u = (i + 0.5) / 64;
       let y = u, c = Math.sqrt(1 - y * y);
-      this.skyMean.add(skyRadiance(key, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env));
+      this.skyMean.add(skyRadiance(key, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env, this._white));
       y = Math.sqrt(1 - u); c = Math.sqrt(u);
-      const r = skyRadiance(key, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env);
+      const r = skyRadiance(key, new THREE.Vector3(c * Math.cos(a), y, c * Math.sin(a)), L.env, this._white);
       eUp += 0.2126 * r.r + 0.7152 * r.g + 0.0722 * r.b;
     }
     this.skyMean.multiplyScalar(1 / 64);
@@ -434,7 +434,7 @@ export class Stage {
     const d = this.placeSun();
     this.sky.set(key, d);
     if (this.envRT) this.envRT.dispose();
-    this.envRT = this.sky.environment(this.pmrem, key, d, L.env);
+    this.envRT = this.sky.environment(this.pmrem, key, d, L.env, this._white);
     this.scene.environment = this.envRT.texture;
     this.picture.reset();
     this.shadowsChanged();
@@ -510,7 +510,17 @@ export class Stage {
     this.needs = true;
   }
 
-  skyRadiance(d) { const k = this.skyKey; return skyRadiance(k, d, LOOK[k].env); }
+  skyRadiance(d) { const k = this.skyKey; return skyRadiance(k, d, LOOK[k].env, this._white); }
+
+  // the white model (main.js applyMode): the clay keeps the plain exposure (meter) and a neutral sky light -- the lighting
+  // copy's one desat at every elevation (sky.js desatLo is the finished look's) -- so the image-based light is redrawn
+  get white() { return this._white; }
+  set white(v) {
+    v = !!v;
+    if (v === this._white) return;
+    this._white = v;
+    if (this.envRT) this.applyLight();
+  }
 
   // (tests) the canopy map at a model point [x, y]: sky seen at 0.3 m (up), 1.2 m and 4 m (upright), ground height
   canopyAt(p) {

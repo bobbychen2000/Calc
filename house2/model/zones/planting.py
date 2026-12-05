@@ -2438,8 +2438,9 @@ BANK_SHRUBS = [('site.wall_north', (-3.7, 14.05), (-0.5, 13.95), (0.5, 0.7), (0.
                ('site.wall_terrace_upper', (-0.3, 13.6), (1.2, 12.1), (0.5, 0.7), (0.7, 1.0)),
                ('site.wall_terrace_upper', (1.2, 12.1), (3.9, 9.5), (0.55, 0.8), (0.9, 1.3)),
                ('site.wall_terrace_upper', (5.9, 8.1), (7.2, 6.9), (0.55, 0.75), (0.8, 1.2))]
-BANK_OVER = 0.32            # how far a bank shrub reaches past the wall's face (m)
-BANK_HANG = 0.30            # how far it hangs down the face below the cap (m)
+BANK_OVER = 0.40            # how far a bank shrub reaches past the wall's face (m; r4c: 0.32 -> 0.40)
+BANK_HANG = 0.55            # how far it hangs down the face below the cap (m; r4c: 0.30 -> 0.55 -- p22 shows the upper
+#                             wall's face half hidden by the shrubs over it, the render a bare dark band)
 BANK_STEP = 0.9             # spacing x r along the wall (r4b: was 1.7 -- bare bank between the mounds in p22 / p24; r4c: 1.15 -> 0.9, checker: still sparse)
 
 

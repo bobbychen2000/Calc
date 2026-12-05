@@ -73,8 +73,12 @@ SUNS = {
     'photos/p27_8c90d5.jpg': dict(az=320.0, el=40.0),     # the same shoot as p19-p26 (not fitted: no shadow edge)
     'photos/p23_e4717a.jpg': dict(overcast=True, ev=2.1, az=320.0, el=40.0),
     'photos/p24_5e2477.jpg': dict(overcast=True, az=320.0, el=40.0),
-    'photos/p28_7ae0dd.jpg': dict(az=345.0, el=37.0),     # the winter aerials
-    'photos/p29_ddf5dc.jpg': dict(az=345.0, el=37.0),
+    # the winter aerials (re-measured 2026-12-05, out/tmp/light_r5/sun: the light pattern, AUC per material / facing
+    # class, p29 7.5-10 / 35-40 (0.873; 345 / 37 0.80), p28 10-12.5 at 37.5-40 (0.74; 345 / 37 0.60); the cast shadow
+    # of the two-storey hip on the lower roof east of it in p29 lies on the 10 / 37 edge, 345 / 37 puts it ~0.6 m east,
+    # on lit shingle -- the old azimuth had p28's roofs shadowed where the photo shows them lit)
+    'photos/p28_7ae0dd.jpg': dict(az=10.0, el=38.0),
+    'photos/p29_ddf5dc.jpg': dict(az=10.0, el=38.0),
 }
 # the video frames by their time in the video (ms), over the frames that exist (`frames_all/frames`): a shot's sun
 # covers every frame of its time window, whatever the step the registration used

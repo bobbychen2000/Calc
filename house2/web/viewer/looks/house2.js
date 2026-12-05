@@ -1281,10 +1281,9 @@ export function register(lib) {
   // the gable infills that are taupe in p01 / the hero while the walls under the porch carry their own name: the entry
   // gable's pediment and the triangle of the front gable FG above its eave (roof_3d fg_nw / fg_se: eave corners
   // (-18.19, -15.17) / (-14.97, -18.28) at z 6.5, apex (-16.5, -16.68) 7.74)
-  const GABLE_BOXES = [
-    [-19.6, -19.9, -16.2, -16.6, 3.3, 4.7],     // the entry gable's pediment
-    [-18.5, -18.6, -14.6, -14.8, 6.38, 8.0],    // the front gable's triangle
-  ];
+  // round 5: the house zone names the entry pediment siding_shingle_taupe, and the front gable is grey shingle up to its
+  // beam with louvres above (hero / p01) -- no box is tinted any more once the taupe names exist
+  const GABLE_BOXES = [];
   const shingle = (ctx, mode) => surface(ctx, { ...cedarTex(ctx), color: C.shingleSiding, roughness: 0.9, swatchFade: [14, 40],
     ...(mode === 'all' ? { heightTint: { y0: 1e4, y1: 1e4 + 1, k: TAUPE_K } } : mode === 'boxes' ? { boxTint: { boxes: TAUPE_BOXES, k: TAUPE_K } } : {}),
     detail: { kind: 'fibre', size: 0.21, albedo: 0.1, normal: 0.15 }, macro: { s1: 4.3, s2: 15, amount: 0.05, tint: [1.06, 1.0, 0.93], tintAmount: 0.25 } });
