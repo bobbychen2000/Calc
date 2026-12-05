@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SkyDome, skyRadiance, groundRadiance } from './sky.js';
-import { Picture, TONE_GLSL } from './picture.js';
+import { Picture, TONE_GLSL, CANOPY_LEAF } from './picture.js';
 
 export const toGL = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
 
@@ -16,23 +16,63 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   'vec3 CustomToneMapping( vec3 color ) { return color; }',
   TONE_GLSL + '\nvec3 CustomToneMapping( vec3 color ) { return houseTone( color * toneMappingExposure ); }');
 
-// picture.js replaces part of the sky's image-based DIFFUSE light by shadowed sky samples while it refines a still:
-// the share uSkyShare of the light that comes from the SKY at this normal (the map's irradiance less the ground's part,
-// uSkyGround x the lower half of the cosine lobe) is taken out, per channel -- never more than there is.  (It took one
-// mean sky colour away, which on an up-facing surface exceeded the zenith's bluer light in red: shaded paving went
-// navy.)  uSkyOff (the mean sky irradiance x the share) stays for looks/cover.js.  All three are zero unless a
-// material is hooked and a refinement pass is running.
-THREE.ShaderChunk.envmap_physical_pars_fragment = 'uniform vec3 uSkyOff;\nuniform vec3 uSkyGround;\nuniform float uSkyShare;\n' + THREE.ShaderChunk.envmap_physical_pars_fragment;
+// The image-based DIFFUSE light is split into the SKY's part and the GROUND's (uSkyGround x the lower half of the
+// cosine lobe: what the lower hemisphere sends an upright face, sky.js groundRadiance, never more than there is), per
+// channel:
+// - picture.js replaces the share uSkyShare of the sky's part by shadowed sky samples while it refines a still (it took
+//   one mean sky colour away, which on an up-facing surface exceeded the zenith's bluer light in red: shaded paving
+//   went navy).  uSkyOff (the mean sky irradiance x the share) stays for looks/cover.js; both are zero between passes.
+// - the CANOPY map (Stage.buildCanopy: how much of the sky a point sees past the tree crowns, at the ground, 1.2 m and
+//   4 m over it, and the height of the ground / roof below) scales the sky's part by that visibility and the ground's by
+//   how shaded the ground there is: the shade under a tree in a plain frame is the sky the crown hides, not only the
+//   sun (the checker read the ground under the trees and the umbrella at 2x the photos' shade/sun).  Specular x 0.3 ..
+//   1 likewise.  Off (uCanK.x 0) for materials the picture hook does not reach and for the crowns' own leaves.
+THREE.ShaderChunk.envmap_physical_pars_fragment = `uniform vec3 uSkyOff;
+uniform vec3 uSkyGround;
+uniform float uSkyShare;
+uniform sampler2D uCanMap;      // r sky seen at the ground (up-facing), g at 1.2 m (upright), b at 4 m, a ground height
+uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), 0
+uniform vec4 uCanK;             // on, the ground's light under a full crown, lowest height, height range (three y)
+float canV = 1.0;
+` + THREE.ShaderChunk.envmap_physical_pars_fragment;
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(
   'iblIrradiance += getIBLIrradiance( geometryNormal );',
   `{
       vec3 iblAll = getIBLIrradiance( geometryNormal );
-      if ( uSkyShare > 0.0 ) {
-        float iblNy = inverseTransformDirection( geometryNormal, viewMatrix ).y;
-        iblAll -= uSkyShare * max( iblAll - uSkyGround * envMapIntensity * ( 0.5 - 0.5 * iblNy ), vec3( 0.0 ) );
+      vec3 iblWn = inverseTransformDirection( geometryNormal, viewMatrix );
+      vec3 iblGnd = min( iblAll, uSkyGround * envMapIntensity * ( 0.5 - 0.5 * iblWn.y ) );
+      vec3 iblSky = iblAll - iblGnd;
+      float canG = 1.0;
+      if ( uCanK.x > 0.5 ) {
+        vec3 canP = cameraPosition + ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz;
+        float canSide = 1.0 - abs( iblWn.y );
+        vec2 canH = length( iblWn.xz ) > 1e-3 ? normalize( iblWn.xz ) : vec2( 0.0 );
+        vec2 canQ = canP.xz + canH * ( 0.6 * canSide );           // an upright face reads the cell in front of it
+        vec2 canUv = vec2( canQ.x - uCanXf.x, uCanXf.y - canQ.y ) * uCanXf.z;
+        if ( canUv.x > 0.0 && canUv.x < 1.0 && canUv.y > 0.0 && canUv.y < 1.0 ) {
+          vec4 canT = texture2D( uCanMap, canUv );
+          float canDz = canP.y - ( uCanK.z + canT.a * uCanK.w );     // height over the ground / roof there
+          float canUp = mix( canT.r, canT.b, smoothstep( 0.5, 4.0, canDz ) );
+          float canWall = mix( canT.g, canT.b, clamp( ( canDz - 1.2 ) / 2.8, 0.0, 1.0 ) );
+          float canN = max( iblWn.y, 0.0 );
+          canV = mix( canWall, canUp, canN * canN );
+          canG = uCanK.y + ( 1.0 - uCanK.y ) * canT.r;
+        }
       }
-      iblIrradiance += iblAll;
-    }`);
+      iblIrradiance += iblGnd * canG + iblSky * ( 1.0 - uSkyShare ) * canV;
+    }`).replace(
+  'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
+  'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * mix( 1.0, canV, 0.7 );');
+
+// the canopy map's crowns (and the trunks under them); the leaves themselves are not darkened by it (they are the cover)
+export const CANOPY = /^(pl_leaf|pl_blossom|pl_bark|pl_rose|bark$|foliage|yard_vine)/;
+export { CANOPY_LEAF };
+const CAN = { yMin: -5, yRange: 45, tau: 0.3, ground: 0.3, reach: 45 };
+const CAN_VERT = /* glsl */`varying float vY;
+void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const CAN_FRAG = /* glsl */`varying float vY;
+void main() { float h = clamp( ( vY - ( ${CAN.yMin.toFixed(1)} ) ) / ${CAN.yRange.toFixed(1)}, 0.0, 1.0 ) * 255.0;
+  gl_FragColor = vec4( floor( h ) / 255.0, fract( h ), 0.0, 1.0 ); }`;
 
 // Light, calibrated on the sunny photographs and video frames through their registered cameras (out/tmp/light):
 //   sun      the sun's intensity (three's units: a surface facing it gets sun / pi x albedo)
@@ -48,7 +88,9 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
 // albedo ~0.8 under this light): that is not copied -- the hierarchy is the light's, the albedos the looks'.
 export const LOOK = {
   day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff5e8, env: 0.95, levelEl: 45, levelK: 0.7 },
-  dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45 },
+  // dusk: its glow stands in one fixed direction (az: the looks' dusk was tuned with the old sun 345 + 95), not the
+  // chosen view's sun turned by 95 deg (every view had its own dusk)
+  dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45, az: 80 },
   shadow: { size: 4096, half: 34, near: 1, far: 220, bias: -0.00025, normalBias: 0.035, radius: 2.5 },
   // phones: a quarter of the shadow map's memory (34 MB instead of 134); texels 3.3 cm instead of 1.7, so twice the bias
   shadowPhone: { size: 2048, normalBias: 0.07 },
@@ -61,6 +103,7 @@ export class Stage {
   // opts.phone: the lighter tier for phones (shadow map size)
   constructor(canvas, opts = {}) {
     this.canvas = canvas;
+    this.phone = !!opts.phone;
     // no stencil and no preserved drawing buffer: nothing uses them, and on a phone they cost memory and bandwidth
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: false, preserveDrawingBuffer: false,
       powerPreference: 'high-performance' });
@@ -108,6 +151,13 @@ export class Stage {
     this.centre = new THREE.Vector3(0, 0, 0);
     this.needs = true;
     this.fixed = null;                      // a photo-matched camera pins the aspect
+    // the canopy map's uniforms (buildCanopy), shared by every material the picture hook reaches
+    const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1);
+    blank.needsUpdate = true;
+    this.canU = { uCanMap: { value: blank }, uCanXf: { value: new THREE.Vector4(0, 0, 1, 0) },
+      uCanK: { value: new THREE.Vector4(0, CAN.ground, CAN.yMin, CAN.yRange) } };
+    this.canOff = { uCanMap: { value: blank }, uCanXf: { value: new THREE.Vector4(0, 0, 1, 0) },
+      uCanK: { value: new THREE.Vector4(0, 1, 0, 1) } };
     this.picture = new Picture(this);
     this.refine = false;                    // progressive refinement of stills (main.js turns it on)
     this.skyMean = new THREE.Color(0, 0, 0);
@@ -167,7 +217,7 @@ export class Stage {
   placeSun() {
     const L = LOOK[this.time];
     const el = THREE.MathUtils.degToRad(this.time === 'dusk' ? 1.5 : this.sunDir.el);
-    const az = THREE.MathUtils.degToRad(this.time === 'dusk' ? this.sunDir.az + 95 : this.sunDir.az);
+    const az = THREE.MathUtils.degToRad(this.time === 'dusk' ? L.az : this.sunDir.az);
     // unit vector toward the sun in model axes, then three axes
     const d = toGL([Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)]);
     // at dusk the "sun" light is the bright part of the sky, well above the horizon
@@ -205,6 +255,7 @@ export class Stage {
     this.skyMean.multiplyScalar(1 / 64);
     this.eUp = eUp / 64;                   // as an albedo multiplier (irradiance / pi), like the sun's term below
     this.skyGround.copy(groundRadiance(this.time, L.env)).multiplyScalar(Math.PI);
+    this.picture.skyGround.value.copy(this.skyGround);      // always: the canopy term splits sky and ground every frame
     const d = this.placeSun();
     this.sky.set(this.time, d);
     if (this.envRT) this.envRT.dispose();
@@ -284,6 +335,166 @@ export class Stage {
   }
 
   skyRadiance(d) { return skyRadiance(this.time, d, LOOK[this.time].env); }
+
+  // The canopy map: the plan of the lot from straight above in cells of ~0.4 m -- the crowns' top and bottom heights
+  // and the highest other surface (ground, roof) -- then, on the CPU, for every cell and three heights over that
+  // surface (0.3, 1.2, 4 m) the share of the sky the crowns leave: 12 azimuths marched out to 45 m, an elevation band
+  // hidden where a crown stands between its bottom and top; a crown lets tau of the light through (gaps).  Weighted as
+  // an up-facing face (sin^2 bands) at 0.3 m, as an upright one (cos^2) at 1.2 and 4 m.  Drawn once after the load
+  // (~1-3 s); the sun does not enter.  The materials read it through the picture hook (the ShaderChunk patch above).
+  async buildCanopy(opts = {}) {
+    const t0 = performance.now(), r = this.renderer, scene = this.scene;
+    const meshes = [], box = new THREE.Box3(), b = new THREE.Box3(), sz = new THREE.Vector3();
+    let any = false;
+    scene.traverse((o) => {
+      if (!o.isMesh) return;
+      meshes.push(o);
+      const n = o.userData.matName;
+      if (!n || !o.visible || !CANOPY.test(n)) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      b.getSize(sz);
+      if (sz.x < 200 && sz.z < 200) { box.union(b); any = true; }
+    });
+    if (!any) return null;
+    const c = box.getCenter(new THREE.Vector3());
+    box.getSize(sz);
+    const half = Math.min(62, Math.max(sz.x, sz.z) / 2 + 4), S = opts.size || (this.phone ? 256 : 320), cell = 2 * half / S;
+    const cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 140);
+    cam.position.set(c.x, 100, c.z);
+    cam.up.set(0, 0, -1);
+    cam.lookAt(c.x, 0, c.z);
+    cam.updateMatrixWorld(true);
+    const rt = new THREE.WebGLRenderTarget(S, S, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+      generateMipmaps: false });
+    const mat = new THREE.ShaderMaterial({ vertexShader: CAN_VERT, fragmentShader: CAN_FRAG, side: THREE.DoubleSide });
+    const keep = { rt: r.getRenderTarget(), over: scene.overrideMaterial, col: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(),
+      auto: r.autoClear, vis: meshes.map((o) => o.visible), tm: r.toneMapping, shadow: r.shadowMap.needsUpdate };
+    const px = [new Uint8Array(S * S * 4), new Uint8Array(S * S * 4), new Uint8Array(S * S * 4)];
+    const P = cam.projectionMatrix.elements;
+    try {
+      r.shadowMap.needsUpdate = false;
+      r.toneMapping = THREE.NoToneMapping;
+      r.autoClear = true;
+      scene.overrideMaterial = mat;
+      r.setRenderTarget(rt);
+      r.setClearColor(0x000000, 0);
+      const pass = (fn, flip, out) => {
+        meshes.forEach((o, i) => { o.visible = keep.vis[i] && !!o.userData.matName && fn(o.userData.matName); });
+        if (flip) { P[10] = -P[10]; P[14] = -P[14]; }
+        cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+        r.clear();
+        r.render(scene, cam);
+        if (flip) { P[10] = -P[10]; P[14] = -P[14]; }
+        r.readRenderTargetPixels(rt, 0, 0, S, S, out);
+      };
+      const crown = (n) => CANOPY.test(n), other = (n) => !CANOPY.test(n) && !/^(pl_far|pl_nb_)/.test(n);
+      pass(crown, false, px[0]);            // the crowns' tops (the highest surface)
+      pass(crown, true, px[1]);             // ... and bottoms (the lowest: the depth test turned round)
+      pass(other, false, px[2]);            // the ground, roofs, walls' tops
+    } finally {
+      scene.overrideMaterial = keep.over;
+      meshes.forEach((o, i) => { o.visible = keep.vis[i]; });
+      r.setRenderTarget(keep.rt);
+      r.setClearColor(keep.col, keep.a);
+      r.autoClear = keep.auto;
+      r.toneMapping = keep.tm;
+      r.shadowMap.needsUpdate = keep.shadow;
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      rt.dispose(); mat.dispose();
+    }
+    const N = S * S, NaN_ = -1e9;
+    const dec = (p, i) => (p[i * 4 + 3] > 127 ? CAN.yMin + (p[i * 4] + p[i * 4 + 1] / 255) / 255 * CAN.yRange : NaN_);
+    const top = new Float32Array(N), bot = new Float32Array(N), gnd = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      top[i] = dec(px[0], i); bot[i] = dec(px[1], i);
+      const g = dec(px[2], i);
+      gnd[i] = g > NaN_ / 2 ? g : 0;
+    }
+    // elevation bins (degrees): their weights for an up-facing face (sin^2) and an upright one ((e + sin e cos e) / (pi/2))
+    const E = [0, 4, 8, 13, 19, 26, 34, 44, 56, 70, 90].map((e) => e * Math.PI / 180), NB = E.length - 1;
+    const wUp = [], wSide = [], tanC = [];
+    const side = (e) => (e + Math.sin(e) * Math.cos(e)) / (Math.PI / 2);
+    for (let k = 0; k < NB; k++) {
+      wUp.push(Math.sin(E[k + 1]) ** 2 - Math.sin(E[k]) ** 2);
+      wSide.push(side(E[k + 1]) - side(E[k]));
+      tanC.push(Math.tan((E[k] + E[k + 1]) / 2));
+    }
+    const NA = 12, sDx = [], sDy = [], sR = [], sA = [0];
+    for (let a = 0; a < NA; a++) {
+      const ang = (a + 0.5) * 2 * Math.PI / NA;
+      let last = -1;
+      for (let rr = 0.35; rr <= CAN.reach; rr *= 1.2) {
+        const dx = Math.round(rr * Math.cos(ang) / cell), dy = Math.round(rr * Math.sin(ang) / cell);
+        const key = dx * 4096 + dy;
+        if (key === last) continue;
+        last = key;
+        sDx.push(dx); sDy.push(dy); sR.push(Math.max(rr, cell * 0.5));
+      }
+      sA.push(sDx.length);
+    }
+    const H = [0.3, 1.2, 4.0], vis = [new Float32Array(N), new Float32Array(N), new Float32Array(N)];
+    const blocked = new Uint8Array(NB);
+    let tStart = performance.now();
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        for (let h = 0; h < 3; h++) {
+          const zs = gnd[i] + H[h];
+          let vu = 0, vs = 0;
+          for (let a = 0; a < NA; a++) {
+            blocked.fill(0);
+            let nb = 0;
+            for (let q = sA[a]; q < sA[a + 1]; q++) {
+              const xx = x + sDx[q], yy = y + sDy[q], rr = sR[q];
+              if (xx < 0 || yy < 0 || xx >= S || yy >= S) break;
+              const j = yy * S + xx, tp = top[j];
+              if (tp < -1e8 || tp <= zs) continue;
+              const lo = (bot[j] - zs) / rr, hi = (tp - zs) / rr;
+              for (let k = 0; k < NB; k++) if (!blocked[k] && tanC[k] > lo && tanC[k] < hi) { blocked[k] = 1; nb++; }
+              if (nb === NB) break;
+            }
+            for (let k = 0; k < NB; k++) {
+              const f = blocked[k] ? CAN.tau : 1;
+              vu += wUp[k] * f; vs += wSide[k] * f;
+            }
+          }
+          vis[h][i] = (h === 0 ? vu : vs) / NA;
+        }
+      }
+      if (performance.now() - tStart > 40) { await new Promise((res) => setTimeout(res, 0)); tStart = performance.now(); }
+    }
+    // a 3 x 3 blur (the march's steps are whole cells), then RGBA8
+    const out = new Uint8Array(N * 4);
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        for (let h = 0; h < 3; h++) {
+          let s = 0, n = 0;
+          for (let yy = Math.max(0, y - 1); yy <= Math.min(S - 1, y + 1); yy++)
+            for (let xx = Math.max(0, x - 1); xx <= Math.min(S - 1, x + 1); xx++) { s += vis[h][yy * S + xx]; n++; }
+          out[i * 4 + h] = Math.round(255 * s / n);
+        }
+        out[i * 4 + 3] = Math.round(255 * Math.min(Math.max((gnd[i] - CAN.yMin) / CAN.yRange, 0), 1));
+      }
+    }
+    const tex = new THREE.DataTexture(out, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.minFilter = tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    const U = this.canU;
+    if (U.uCanMap.value && U.uCanMap.value !== this.canOff.uCanMap.value) U.uCanMap.value.dispose();
+    U.uCanMap.value = tex;
+    // texture row 0 = the bottom of the image = the map's +z (three) edge; column 0 its -x edge
+    U.uCanXf.value.set(c.x - half, c.z + half, 1 / (2 * half), 0);
+    U.uCanK.value.x = opts.off ? 0 : 1;
+    let mean = 0, under = 0;
+    for (let i = 0; i < N; i++) { mean += vis[0][i]; if (vis[0][i] < 0.6) under++; }
+    this.canopyInfo = { size: S, cell, half, meanUp: mean / N, under: under / N, ms: Math.round(performance.now() - t0) };
+    this.needs = true;
+    return this.canopyInfo;
+  }
 
   // one animation frame: a plain render when something changed, else refinement passes until the still converges
   // Exposure: the level for the sun's height (placeSun), opened up a little (LOOK.backlit) when the view looks toward

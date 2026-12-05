@@ -11,7 +11,7 @@
 // (water, leaves) runs for a few seconds after the last input only, so an untouched page draws nothing (battery).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Stage, toGL } from './stage.js';
+import { Stage, toGL, CANOPY_LEAF } from './stage.js';
 import { Materials, CLAY, CLAY_GLASS, CLAY_WATER } from './materials.js';
 import { PhotoLayer } from './photo.js';
 
@@ -49,7 +49,18 @@ try {
 const mats = new Materials(stage.renderer, Q.get('quality') === 'low' ? 'low' : 'high');
 const photo = new PhotoLayer(stage.renderer);
 mats.hook = (m) => { photo.hook(m); stage.picture.hook(m); };
+// white mode's cut-out clay (leaf cards: materials.js clayCut): the crowns themselves, so no canopy map on them
+mats.clayHook = (m) => stage.picture.hook(m, { noCanopy: true });
+// white mode: the clay takes the light under the roofs (looks/cover.js) as the finished materials do -- without it the
+// porch walls, the ceilings and the open-shade walls were one tone (the checker: 0.167 / 0.167 / 0.165 of the sun) --
+// and the canopy map; clay on the crowns' own leaves leaves the canopy map out (CLAY_LEAF)
+const CLAY_LEAF = new THREE.MeshStandardMaterial({ color: CLAY.color.clone(), roughness: CLAY.roughness, metalness: 0 });
+CLAY_LEAF.name = 'clay_leaf';
+mats.cover.hook(CLAY);
+CLAY.onBeforeRender = function (renderer, scene) { mats.cover.request(renderer, scene); };
 for (const m of [CLAY, CLAY_GLASS, CLAY_WATER]) stage.picture.hook(m);
+stage.picture.hook(CLAY_LEAF, { noCanopy: true });
+const clayFor = (name) => { const m = mats.clay(name); return m === CLAY && CANOPY_LEAF.test(name) ? CLAY_LEAF : m; };
 // ?hq=N refines stills over N passes (soft shadows, sky-light shading, antialiasing); hq=0 turns it off
 if (Q.has('hq')) { stage.refine = +Q.get('hq') > 0; stage.picture.passes = Math.max(1, +Q.get('hq')); }
 const state = { mode: (Q.get('mode') || CFG.mode) === 'white' ? 'white' : 'full', time: Q.get('time') === 'dusk' ? 'dusk' : 'day', view: null, meta: null,
@@ -82,7 +93,7 @@ const poke = () => { lastInput = performance.now(); stage.needs = true; };
 function applyMode() {
   stage.scene.traverse((o) => {
     if (!o.isMesh || !o.userData.matName) return;
-    o.material = state.mode === 'white' ? mats.clay(o.userData.matName) : mats.get(o.userData.matName);
+    o.material = state.mode === 'white' ? clayFor(o.userData.matName) : mats.get(o.userData.matName);
   });
   $('b-mode').setAttribute('aria-pressed', state.mode === 'white');
   stage.shadowsChanged();             // the clay materials drop the leaves' cut-outs: the casters change
@@ -106,8 +117,9 @@ function applyTime() {
 }
 
 // Each view has its own time of day (build.py VIEWS sun; a photo-matched camera the sun measured for its image, meta
-// 'suns'): applied when the view is chosen -- swept there over ~1 s once the page is up -- and kept while the user
-// orbits.  ?sun=AZ,EL pins one sun for every view.
+// 'suns'): applied at once when the view is chosen -- the camera cuts there, so the light cuts with it (a 1 s sweep
+// after the cut moved the shadows and pulsed the exposure on a still picture) -- and kept while the user orbits.
+// ?sun=AZ,EL pins one sun for every view.
 const SUN_PIN = Q.get('sun') ? Q.get('sun').split(',').map(Number) : null;
 function viewSun(name) {
   const m = state.meta, v = (m.views || {})[name];
@@ -122,7 +134,7 @@ function setView(name, animate = false) {
   else return false;
   state.view = name;
   const s = SUN_PIN ? null : viewSun(name);
-  if (s) stage.setSun(s.az, s.el, animate && ANIMATE ? 1000 : 0);
+  if (s) stage.setSun(s.az, s.el, 0);
   for (const b of document.querySelectorAll('#g-views button')) b.setAttribute('aria-pressed', b.dataset.view === name);
   return true;
 }
@@ -236,6 +248,12 @@ async function boot() {
   stage.scene.add(root);
   root.updateMatrixWorld(true);
   photo.bake(stage.scene, root);
+  // the sky the tree crowns hide (stage.js buildCanopy): once, before the first frame; ?canopy=0 leaves it out (A / B)
+  status('Preparing the light…');
+  await yieldFrame();
+  try {
+    viewer.canopy = await stage.buildCanopy({ off: Q.get('canopy') === '0' });
+  } catch (e) { logError('canopy: ' + (e && e.stack || e)); }
   const box = new THREE.Box3().setFromObject(root);
   const c = meta.centre ? toGL(meta.centre) : box.getCenter(new THREE.Vector3());
   stage.setCentre(c);

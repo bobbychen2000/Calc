@@ -527,10 +527,10 @@ for _n, _c in ((C_BIRCH, (0.30, 0.36, 0.15)), (C_PATIO, (0.34, 0.40, 0.17)), (C_
                (C_SHRUB, (0.15, 0.22, 0.08)), (C_OAK, (0.06, 0.09, 0.035))):
     MATERIALS[_n] = dict(color=_c, roughness=0.8, double=True)
 # shrub atlas cells (looks/cards.js): 0 round green leaves, 1 bronze-red, 2 lavender, 3 grassy blades, 4 white
-# blossom on twigs, 5 dark glossy green, 6 lime green, 7 yellow-green; maple: 0 green-bronze palmate sprays, 1 lime,
+# blossom on twigs (the dogwood), 5 dark glossy green, 6 lime green, 7 a perennial with pink flowers (the beds' blooms); maple: 0 green-bronze palmate sprays, 1 lime,
 # 2 yellow-green, 3 a sparse tip spray; oak: 0-2 dense small evergreen leaves, 3 a sparse edge spray
 SHRUB_CELL = {'pl_leaf': 0, 'pl_leaf_red': 1, 'pl_leaf_light': 2, 'pl_leaf_dark': 5, 'pl_leaf_maple': 1,
-              'pl_blossom': 4, 'pl_leaf_yellow': 7}
+              'pl_blossom': 7, 'pl_leaf_yellow': 6}
 MAPLE_CELL = {'pl_leaf_maple': 0, 'pl_leaf_light': 1, 'pl_leaf_yellow': 2, 'pl_leaf': 0}
 
 
@@ -1747,7 +1747,7 @@ def _mound_cards(cards, mat, base, r, hh, rs2, tag=None):
     c = base + (0, 0, 0.25 * hh)
     radii = np.array([r, r, 0.75 * hh])
     nfn = _ell_normals(c - (0, 0, 0.2 * hh), radii, up=0.25)
-    cells = {0: [0, 0, 6], 1: [1, 1, 0], 5: [5, 5, 0], 4: [4, 4, 6], 7: [7, 7, 6]}.get(cell, [cell])
+    cells = {0: [0, 0, 6], 1: [1, 1, 0], 5: [5, 5, 0], 7: [7, 7, 0], 6: [6, 6, 0]}.get(cell, [cell])
     _shell(cards, C_SHRUB, cells, rs2, c, radii * 0.95, 9, max(0.25, 1.1 * r), nfn, tilt=(0.3, 0.8), top=0.25,
            zmin=base[2] - 0.02, shade=(3, 7), tag=tag)
     return True

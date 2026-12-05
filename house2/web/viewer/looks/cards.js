@@ -1,3 +1,561 @@
 // Leaf cards (round 4): alpha-tested leaf-spray cards on the plants near the house (zone 'planting', materials
-// pl_leaf_card_*).  Filled in by the round-4 foliage work; see out/tmp/round4/foliage_verdict.md.
-export function register(lib) {}
+// pl_leaf_card_*; out/tmp/round4/foliage_verdict.md: approach A, with its grafts).  Each material draws its own atlas of
+// leaf sprays on a canvas at load (seeded, deterministic, no image files):
+//   pl_leaf_card_birch   4 x 1 TALL cells (1 : 4): pendulous birch strands -- 0 a whole strand (a root knot splitting
+//                        into strands), 1 strands running through (a chained strand's upper part), 2 strands ending in
+//                        tapering tips, 3 an upright spray (the crown's top)
+//   pl_leaf_card_patio   2 x 2: clusters of small elliptic leaves on twigs (the patio crape myrtles); 3 a sparse spray
+//   pl_leaf_card_maple   2 x 2: Japanese maple sprays of palmate leaves -- 0 green with bronze, 1 lime, 2 yellow-green,
+//                        3 a sparse tip spray
+//   pl_leaf_card_shrub   4 x 2: 0 round green leaves, 1 bronze-red, 2 lavender (narrow grey leaves + purple spikes),
+//                        3 a grassy / strappy tuft, 4 white blossom on twigs (the dogwood), 5 dark glossy green, 6 lime
+//                        green, 7 a grey-green perennial with pink / magenta flowers (the beds' blooms)
+//   pl_leaf_card_oak     2 x 2: dense small dark evergreen leaves (the live oaks); 3 a sparse edge spray
+// Card UVs (model/zones/planting.py): fract = atlas coordinate (v = 0 at the card's root), floor(u) = tint class 0..7,
+// floor(v) = shade class 0..7 (7 open sky .. 0 deep inside).  The vertex normals are bent outward from the crown, so
+// the shader does NOT flip them on back faces.  Light through the leaves from behind is added (translucency), and the
+// sun-facing outer tips get a highlight (the photos' bright leaf edges: p01's birch reaches L p90 ~160).
+// Coverage: on the MSAA canvas the cut-out edge is alpha to coverage, and from ~1.3 mip levels down the coverage is the
+// mipmapped alpha itself (the mean coverage of the texels the pixel spans): the crowns do not thin out with distance.
+// In picture.js's refinement passes (plain targets, no MSAA) the cut-out is stochastic -- the passes average to the
+// coverage; without MSAA at all it is a plain cut-out.  The shadow map uses three's own depth material with the
+// atlas's alpha: dappled cut-out shadows.
+// Look development: ?card_b= / ?card_p= / ?card_m= / ?card_s= / ?card_o= take JSON merged into that class's spec
+// (birch / patio / maple / shrub / oak), e.g. ?card_b={"gain":[0.9,0.9,0.8],"tip":[0.6,1.5]}; keys: gain, through
+// [r, g, b, k], vary [brightness, warm / cool, shade of class 0], sat, tip [amount, power], cov [lo, hi], cut, env,
+// rough, sway.
+import * as THREE from 'three';
+
+const shared = { time: { value: 0 } };
+const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+const PHONE = Q.has('phone') ? Q.get('phone') === '1'
+  : typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+
+// ---- small tools ------------------------------------------------------------------------------------------------------
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const css = (c, k = 1) => `rgb(${Math.round(Math.min(255, c[0] * k))},${Math.round(Math.min(255, c[1] * k))},${Math.round(Math.min(255, c[2] * k))})`;
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const pick = (R, arr) => arr[Math.min(arr.length - 1, Math.floor(R() * arr.length))];
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// ---- drawing leaves (a cell's own units: x right 0..1, y DOWN 0..asp; a card's root is the bottom centre) ------------
+function leafShape(c, len, wid, belly, tipw) {
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.bezierCurveTo(len * belly, -wid, len * 0.8, -wid * tipw, len, 0);
+  c.bezierCurveTo(len * 0.8, wid * tipw, len * belly, wid, 0, 0);
+}
+function leaf(c, R, x, y, ang, len, wid, col, o = {}) {
+  const belly = o.belly ?? 0.3, tipw = o.tipw ?? 0.45;
+  c.save();
+  c.translate(x, y); c.rotate(ang);
+  leafShape(c, len, wid, belly, tipw);
+  c.fillStyle = css(col); c.fill();
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.bezierCurveTo(len * 0.8, wid * tipw, len * belly, wid, 0, 0);
+  c.fillStyle = `rgba(0,0,0,${o.shade ?? 0.16})`; c.fill();
+  if (o.gloss) {
+    c.beginPath(); c.moveTo(len * 0.12, -wid * 0.12);
+    c.bezierCurveTo(len * 0.35, -wid * 0.75, len * 0.7, -wid * 0.5, len * 0.9, -wid * 0.06);
+    c.bezierCurveTo(len * 0.7, -wid * 0.2, len * 0.35, -wid * 0.25, len * 0.12, -wid * 0.12);
+    c.fillStyle = `rgba(200,212,180,${o.gloss * (0.3 + 0.7 * R())})`; c.fill();
+  }
+  if (o.rib) {
+    c.strokeStyle = o.rib; c.lineWidth = Math.max(len * 0.035, 0.0018);
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(len * 0.94, 0); c.stroke();
+  }
+  c.restore();
+}
+// a palmate (Japanese maple) leaf: 5-7 pointed lobes fanned from its stalk, the middle one longest
+function palmate(c, R, x, y, ang, size, col, o = {}) {
+  const n = o.lobes ?? (R() < 0.5 ? 5 : 7), spread = o.spread ?? 2.3;
+  c.save();
+  c.translate(x, y); c.rotate(ang);
+  for (let i = 0; i < n; i++) {
+    const u = n > 1 ? i / (n - 1) - 0.5 : 0;            // -0.5 .. 0.5 across the fan
+    const a = u * spread, L = size * (1 - 0.55 * Math.abs(u) * Math.abs(u) * 2.2) * (0.9 + 0.2 * R());
+    const sh = 0.82 + 0.3 * R();
+    c.save(); c.rotate(a);
+    leafShape(c, L, L * 0.2, 0.32, 0.3);
+    c.fillStyle = css(col, sh); c.fill();
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(L, 0); c.bezierCurveTo(L * 0.8, L * 0.06, L * 0.32, L * 0.2, 0, 0);
+    c.fillStyle = 'rgba(0,0,0,0.14)'; c.fill();
+    c.restore();
+  }
+  c.restore();
+}
+function stroke(c, x0, y0, x1, y1, w, col, bend = 0) {
+  const mx = (x0 + x1) / 2 - (y1 - y0) * bend, my = (y0 + y1) / 2 + (x1 - x0) * bend;
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke();
+}
+const inside = (x, y, m = 0.035) => x > m && x < 1 - m && y > m && y < 1 - m * 0.4;
+
+// --- a round cluster of leaves; o: { n, len, wid, rad, cy, hang, holes, core, twigs, accent, pal }
+function drawCluster(pal, opt) {
+  return (c, R, k) => {
+    const o = { ...opt, ...(opt.cells ? opt.cells[k] : {}) };
+    const P = o.pal || pal;
+    const cx = 0.5 + (R() - 0.5) * 0.06, cy = o.cy ?? 0.52, rad = o.rad ?? 0.4;
+    const ph = [R() * 6.3, R() * 6.3, R() * 6.3];
+    const edge = (th) => rad * (0.8 + 0.14 * Math.sin(3 * th + ph[0]) + 0.1 * Math.sin(5 * th + ph[1]) + 0.06 * Math.sin(8 * th + ph[2]));
+    const nt = o.twigs ?? 5;
+    for (let i = 0; i < nt; i++) {
+      const th = R() * 6.3, r = edge(th) * (0.4 + 0.5 * R());
+      stroke(c, 0.5, 0.99, cx + Math.cos(th) * r, cy + Math.sin(th) * r, 0.004 + R() * 0.005, css(P.twig, 0.8 + 0.4 * R()), (R() - 0.5) * 0.3);
+    }
+    const n = Math.round(o.n * (o.fill ?? 1));
+    for (let i = 0; i < n; i++) {
+      const layer = i / n;
+      const th = R() * 6.3, rr = Math.pow(R(), o.core ?? 0.62) * edge(th);
+      if (o.holes && Math.sin(th * 3 + ph[1]) * Math.sin(rr * 19 + ph[2]) > o.holes) continue;
+      const x = cx + Math.cos(th) * rr, y = cy + Math.sin(th) * rr * (o.squash ?? 1);
+      const out = Math.atan2(y - cy, x - cx);
+      let a = out + (R() - 0.5) * 2.2;
+      a = a + (o.hang ?? 0) * Math.sin(Math.PI / 2 - a);
+      const len = o.len * (0.7 + 0.6 * R()), wid = len * o.wid * (0.8 + 0.4 * R());
+      if (!inside(x + Math.cos(a) * len, y + Math.sin(a) * len, 0.02) || !inside(x, y, 0.02)) continue;
+      let col = R() < (o.accent ?? 0.18) ? pick(R, P.accent) : pick(R, P.main);
+      const b = (layer < 0.34 ? 0.55 : layer < 0.7 ? 0.78 : 1.0) * (0.86 + 0.28 * R()) * (1.08 - 0.3 * sstep(-0.2, 0.9, (y - cy) / rad));
+      col = [col[0] * b, col[1] * b, col[2] * b];
+      leaf(c, R, x, y, a, len, wid, col, { belly: o.belly, tipw: o.tipw, shade: o.shade, gloss: layer > 0.5 ? o.gloss : 0, rib: o.rib && layer > 0.3 ? o.rib : null });
+    }
+  };
+}
+
+// --- birch: pendulous strands in a TALL cell (x 0..1, y 0..asp, the root at (0.5, asp), the strands run up = world down)
+const BIRCH_PAL = {
+  main: [[104, 128, 50], [118, 140, 56], [94, 118, 44], [126, 146, 66], [110, 134, 56]],
+  accent: [[168, 180, 110], [80, 102, 38], [150, 164, 104]],
+  twig: [64, 48, 40],
+};
+function birchStrand(c, R, pts, o) {
+  // pts: polyline from its root end to its tip end.  The leaves sit in CLUMPS along it (short spurs with 4-9 leaves,
+  // every 0.2-0.4 cell widths, a few single leaves between): at a distance the mipmapped alpha stays clumpy.
+  const pal = BIRCH_PAL;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const t = i / (pts.length - 1);
+    stroke(c, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], lerp(o.w0 ?? 0.012, 0.004, t), css(pal.twig, 0.85 + 0.3 * R()));
+  }
+  const seg = [0];
+  for (let i = 1; i < pts.length; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = seg[seg.length - 1];
+  const at = (s) => {
+    let i = 1;
+    while (i < seg.length - 1 && seg[i] < s) i++;
+    const f = (s - seg[i - 1]) / Math.max(seg[i] - seg[i - 1], 1e-9);
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    return [lerp(x0, x1, f), lerp(y0, y1, f), Math.atan2(y1 - y0, x1 - x0)];
+  };
+  const put = (x, y, da, side, n, spread, b, t) => {
+    for (let q = 0; q < n; q++) {
+      const a = da + side * (0.3 + R() * 0.8) * (q % 2 ? -1 : 1) + (R() - 0.5) * spread;
+      const len = (o.len ?? 0.11) * (0.75 + 0.5 * R()) * (1 - 0.25 * t), wid = len * (0.55 + 0.15 * R());
+      let col = R() < 0.2 ? pick(R, pal.accent) : pick(R, pal.main);
+      const bb = b * (0.82 + 0.36 * R());
+      col = [col[0] * bb, col[1] * bb, col[2] * bb];
+      const ox = (R() - 0.5) * 0.03, oy = (R() - 0.5) * 0.03;
+      leaf(c, R, x + ox, y + oy, a, len, wid, col, { belly: 0.22, tipw: 0.32, shade: 0.22, rib: 'rgba(160,176,96,0.4)', gloss: o.gloss ?? 0.3 });
+    }
+  };
+  let s = total * (o.bare ?? 0.04) + R() * 0.1, side = R() < 0.5 ? -1 : 1;
+  while (s < total) {
+    const [x, y, da] = at(s), t = s / total;
+    side = -side;
+    const b = pick(R, o.tones ?? [0.3, 0.48, 0.72, 0.95, 1.12, 1.3]);
+    const sa = da + side * (0.45 + R() * 0.5), sl = 0.03 + R() * 0.07;
+    const bx = x + Math.cos(sa) * sl, by = y + Math.sin(sa) * sl;
+    stroke(c, x, y, bx, by, 0.004, css(pal.twig, 0.9 + 0.2 * R()));
+    put(bx, by, da, side, (o.clump ?? 6) + Math.floor(R() * 4) - 1, 0.9, b, t);
+    const gap = (o.gap ?? 0.28) * (0.7 + 0.6 * R());
+    const nl = Math.floor(R() * (o.between ?? 2.5));
+    for (let q = 0; q < nl; q++) {
+      const [qx, qy, qa] = at(Math.min(total, s + gap * (q + 1) / (nl + 1)));
+      put(qx, qy, qa, q % 2 ? side : -side, 1, 0.3, pick(R, [0.55, 0.8, 1.0]), t);
+    }
+    s += gap;
+  }
+}
+function strandPath(R, x0, y0, x1, y1, n, wig) {
+  const pts = [];
+  const ph = R() * 6.3, fr = 0.8 + R() * 1.4;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    pts.push([lerp(x0, x1, t) + wig * Math.sin(ph + fr * 6.3 * t) * Math.sin(Math.PI * t), lerp(y0, y1, t)]);
+  }
+  return pts;
+}
+function drawBirch(c, R, k, asp) {
+  const keep = (x) => Math.min(0.9, Math.max(0.1, x));
+  if (k === 3) {                    // an upright spray: a few twigs fanning up from the root, leaves along them
+    for (let s = 0; s < 4; s++) {
+      const x1 = keep(0.5 + (s - 1.5) * 0.17 + (R() - 0.5) * 0.08), y1 = asp * (0.06 + 0.25 * R());
+      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 12, 0.05), { len: 0.11, clump: 7, gap: 0.24, bare: 0.12 });
+    }
+    return;
+  }
+  // 0 whole strand: a root knot splitting into strands; 1 through: strands bottom to top; 2 tips: strands ending
+  const n = 4;
+  for (let s = 0; s < n; s++) {
+    const u = (s - (n - 1) / 2) / ((n - 1) / 2);              // -1 .. 1 across the cell
+    const xs = k === 0 ? 0.5 + u * 0.05 : keep(0.5 + u * 0.3 + (R() - 0.5) * 0.08);
+    const xe = keep(0.5 + u * (k === 0 ? 0.32 : 0.3) + (R() - 0.5) * 0.1);
+    const ye = k === 1 ? asp * 0.005 : asp * (Math.abs(u) < 0.5 ? 0.03 + 0.08 * R() : 0.1 + 0.35 * R());
+    const ys = k === 0 ? asp * (Math.abs(u) < 0.5 ? 0.995 : 0.92 - 0.12 * R()) : asp * 0.995;
+    birchStrand(c, R, strandPath(R, xs, ys, xe, ye, 30, 0.035), { len: 0.095, clump: 8, gap: 0.3, between: 2.5, bare: k === 0 ? 0.03 : 0, w0: k === 2 ? 0.007 : 0.009 });
+  }
+  if (k === 0) stroke(c, 0.5, asp * 0.995, 0.5, asp * 0.9, 0.014, css(BIRCH_PAL.twig));
+}
+
+// --- Japanese maple: a spray of palmate leaves on a forked twig from the root (bottom centre), the leaves layered
+// outward to the card's edges; o: { n, size, pal, sparse }
+function drawMaple(pal, o) {
+  return (c, R) => {
+    const tw = [];                                        // twig ends: the leaves gather round them
+    const nt = o.sparse ? 4 : 7;
+    for (let i = 0; i < nt; i++) {
+      const a = -Math.PI / 2 + (i / (nt - 1) - 0.5) * 2.4 + (R() - 0.5) * 0.3;
+      const L = (o.sparse ? 0.45 : 0.5) + R() * 0.35;
+      const x1 = 0.5 + Math.cos(a) * L * 0.62, y1 = 0.98 + Math.sin(a) * L;
+      stroke(c, 0.5, 0.99, x1, y1, 0.006 + R() * 0.004, css(pal.twig, 0.85 + 0.3 * R()), (R() - 0.5) * 0.25);
+      tw.push([x1, y1, a]);
+    }
+    const n = o.n;
+    for (let i = 0; i < n; i++) {
+      const layer = i / n;
+      const [tx, ty, ta] = pick(R, tw);
+      const f = Math.pow(R(), 0.7);
+      const x = lerp(0.5, tx, 0.35 + 0.65 * f) + (R() - 0.5) * 0.16, y = lerp(0.99, ty, 0.35 + 0.65 * f) + (R() - 0.5) * 0.16;
+      const size = o.size * (0.75 + 0.5 * R());
+      if (!inside(x, y, size * 0.9)) continue;
+      const a = ta + (R() - 0.5) * 1.6;
+      let col = R() < (o.accent ?? 0.2) ? pick(R, pal.accent) : pick(R, pal.main);
+      const b = (layer < 0.3 ? 0.58 : layer < 0.65 ? 0.8 : 1.0) * (0.88 + 0.24 * R());
+      col = [col[0] * b, col[1] * b, col[2] * b];
+      stroke(c, x, y, x - Math.cos(a) * size * 0.45, y - Math.sin(a) * size * 0.45, 0.003, css(pal.twig));
+      palmate(c, R, x, y, a, size, col);
+    }
+  };
+}
+
+// --- dogwood: white four-bract flowers on twigs with a few fresh leaves
+function drawBlossom(c, R) {
+  const twig = [86, 72, 60];
+  const ends = [];
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI / 2 + (i / 6 - 0.5) * 2.6 + (R() - 0.5) * 0.3, L = 0.5 + R() * 0.38;
+    const x1 = 0.5 + Math.cos(a) * L * 0.62, y1 = 0.98 + Math.sin(a) * L;
+    stroke(c, 0.5, 0.99, x1, y1, 0.006, css(twig, 0.9 + 0.2 * R()), (R() - 0.5) * 0.2);
+    ends.push([x1, y1]);
+  }
+  for (let i = 0; i < 40; i++) {
+    const [ex, ey] = pick(R, ends), f = 0.4 + 0.6 * R();
+    const x = lerp(0.5, ex, f) + (R() - 0.5) * 0.1, y = lerp(0.99, ey, f) + (R() - 0.5) * 0.1, len = 0.06 + 0.04 * R();
+    if (!inside(x, y, 0.08)) continue;
+    const col = pick(R, [[110, 138, 60], [126, 150, 70], [96, 122, 52]]);
+    leaf(c, R, x, y, R() * 6.3, len, len * 0.5, col, { belly: 0.4, tipw: 0.5, shade: 0.15 });
+  }
+  for (let i = 0; i < 34; i++) {
+    const [ex, ey] = pick(R, ends), f = 0.55 + 0.45 * R();
+    const x = lerp(0.5, ex, f) + (R() - 0.5) * 0.12, y = lerp(0.99, ey, f) + (R() - 0.5) * 0.12, s = 0.032 + 0.018 * R();
+    if (!inside(x, y, s * 2.4)) continue;
+    const a0 = R() * 1.57, v = 0.9 + 0.12 * R();
+    for (let q = 0; q < 4; q++) {
+      const col = [240 * v, 238 * v, 222 * v];
+      leaf(c, R, x, y, a0 + q * Math.PI / 2, s * 1.9, s * 1.05, col, { belly: 0.45, tipw: 0.75, shade: 0.08 });
+    }
+    c.beginPath(); c.arc(x, y, s * 0.25, 0, 6.3); c.fillStyle = 'rgb(150,160,80)'; c.fill();
+  }
+}
+
+// --- a flowering perennial: grey-green leaves, small pink / magenta / pale flowers over them (the beds' blooms)
+function drawFlowers(c, R) {
+  drawCluster(PAL.shrub, { n: 220, len: 0.07, wid: 0.5, rad: 0.42, belly: 0.42, tipw: 0.6, cy: 0.56,
+    pal: { main: [[86, 108, 64], [98, 120, 72], [76, 96, 56], [104, 122, 84]], accent: [[120, 136, 90], [64, 84, 48]], twig: [80, 70, 52] } })(c, R, 0);
+  const cols = [[204, 70, 150], [222, 96, 170], [186, 60, 128], [236, 200, 220], [170, 110, 190]];
+  for (let i = 0; i < 70; i++) {
+    const a = R() * 6.3, r = Math.sqrt(R()) * 0.36, x = 0.5 + Math.cos(a) * r, y = 0.5 + Math.sin(a) * r * 0.9 - 0.04;
+    if (!inside(x, y, 0.05)) continue;
+    const col = pick(R, cols), s = 0.014 + 0.012 * R(), v = 0.85 + 0.25 * R();
+    for (let q = 0; q < 5; q++) {
+      c.beginPath(); c.ellipse(x + Math.cos(q * 1.257) * s * 0.8, y + Math.sin(q * 1.257) * s * 0.8, s * 0.7, s * 0.5, q * 1.257, 0, 6.3);
+      c.fillStyle = css(col, v); c.fill();
+    }
+  }
+}
+
+// --- lavender: narrow grey-green leaves from the root, purple spikes on thin stalks above them
+function drawLavender(c, R) {
+  const leafPal = [[108, 124, 96], [120, 136, 104], [96, 112, 86], [132, 144, 112]];
+  for (let i = 0; i < 150; i++) {
+    const a = -Math.PI / 2 + (R() - 0.5) * 2.4 * Math.pow(R(), 0.6), r0 = R() * 0.08;
+    const x = 0.5 + Math.cos(a) * r0 * 2, y = 0.98 - R() * 0.35;
+    const len = 0.06 + R() * 0.07;
+    const b = (i < 60 ? 0.6 : 1.0) * (0.85 + 0.3 * R());
+    const col = pick(R, leafPal);
+    leaf(c, R, x, y, a + (R() - 0.5) * 0.6, len, len * 0.16, [col[0] * b, col[1] * b, col[2] * b], { belly: 0.4, tipw: 0.5, shade: 0.12 });
+  }
+  for (let i = 0; i < 26; i++) {
+    const a = -Math.PI / 2 + (R() - 0.5) * 1.5, L = 0.45 + R() * 0.35;
+    const x0 = 0.5 + (R() - 0.5) * 0.2, y0 = 0.85;
+    const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
+    if (!inside(x1, y1, 0.04)) continue;
+    stroke(c, x0, y0, x1, y1, 0.004, 'rgb(110,122,90)');
+    const sp = 0.06 + R() * 0.05;
+    for (let j = 0; j < 7; j++) {
+      const t = 1 - (j / 7) * sp / L;
+      const px = lerp(x0, x1, t), py = lerp(y0, y1, t);
+      const v = 0.85 + 0.3 * R();
+      c.beginPath(); c.ellipse(px, py, 0.008, 0.011, a, 0, 6.3);
+      c.fillStyle = css([118 * v, 96 * v, 168 * v]); c.fill();
+    }
+  }
+}
+// --- a grassy / strappy perennial tuft: narrow arching blades, a few small flowers
+function drawGrass(c, R) {
+  const pal = [[92, 120, 50], [104, 132, 56], [80, 106, 44], [120, 140, 66]];
+  for (let i = 0; i < 90; i++) {
+    const x0 = 0.5 + (R() - 0.5) * 0.14, y0 = 0.98;
+    const a = -Math.PI / 2 + (R() - 0.5) * 2.2, L = 0.35 + R() * 0.5;
+    const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L * 0.9;
+    if (!inside(x1, y1, 0.03)) continue;
+    const b = (i < 35 ? 0.6 : 1.0) * (0.85 + 0.3 * R());
+    stroke(c, x0, y0, x1, y1, 0.008 + R() * 0.006, css(pick(R, pal), b), (R() - 0.5) * 0.35);
+  }
+  for (let i = 0; i < 10; i++) {
+    const x = 0.25 + R() * 0.5, y = 0.15 + R() * 0.4;
+    c.beginPath(); c.arc(x, y, 0.012 + R() * 0.01, 0, 6.3);
+    c.fillStyle = pick(R, ['rgb(236,232,214)', 'rgb(214,200,120)', 'rgb(196,120,170)']); c.fill();
+  }
+}
+
+const PAL = {
+  patio: { main: [[150, 166, 80], [166, 180, 90], [134, 150, 70], [158, 172, 100]], accent: [[196, 198, 120], [146, 130, 82], [112, 132, 60]], twig: [118, 100, 80] },
+  shrub: { main: [[70, 100, 42], [80, 112, 46], [62, 90, 38], [76, 106, 50]], accent: [[110, 136, 62], [56, 80, 34]], twig: [70, 58, 44] },
+  bronze: { main: [[120, 58, 40], [136, 70, 46], [104, 50, 36], [128, 84, 52]], accent: [[96, 104, 50], [150, 96, 60]], twig: [72, 48, 40] },
+  dark: { main: [[40, 62, 30], [48, 72, 34], [34, 54, 26], [52, 76, 40]], accent: [[78, 98, 52], [30, 44, 22]], twig: [60, 50, 40] },
+  lime: { main: [[132, 160, 62], [146, 172, 70], [118, 146, 56], [140, 166, 84]], accent: [[176, 186, 96], [100, 128, 48]], twig: [90, 78, 60] },
+  yellow: { main: [[168, 166, 62], [182, 176, 72], [150, 152, 56], [176, 172, 90]], accent: [[198, 190, 110], [130, 140, 56]], twig: [100, 84, 60] },
+  maple: { main: [[112, 130, 52], [124, 140, 58], [100, 118, 46], [118, 128, 62]], accent: [[140, 92, 56], [124, 76, 48], [150, 150, 70]], twig: [84, 64, 54] },
+  mapleLime: { main: [[150, 172, 70], [164, 184, 80], [136, 160, 62], [156, 176, 92]], accent: [[184, 192, 100], [120, 146, 56]], twig: [96, 80, 62] },
+  mapleYellow: { main: [[176, 172, 70], [188, 182, 82], [160, 160, 62], [182, 176, 96]], accent: [[200, 190, 110], [150, 160, 70]], twig: [104, 86, 64] },
+  oak: { main: [[52, 66, 30], [60, 74, 34], [44, 58, 26], [66, 80, 40]], accent: [[92, 104, 52], [36, 48, 22], [80, 86, 50]], twig: [62, 52, 42] },
+};
+
+// through: colour and amount of light through the leaves; vary: [brightness +-, warm / cool +-, shade of class 0];
+// gain: linear colour multiplier (calibrated against the photos); sat: saturation (1 = the atlas's); tip: [highlight of
+// the sun-facing outer tips, its power along the card]; cov: [lo, hi] of the distant (mipmapped) coverage ramp;
+// atlas: cells [columns, rows]; size: [width, height] px
+const LEAVES = {
+  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.6, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.5, 2.0], vary: [0.18, 0.05, 0.22], env: 1.0,
+    gain: [1.3, 1.3, 1.15], sat: 0.95, tip: [1.0, 1.0], cov: [0.08, 0.62],
+    draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
+  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.05, 0.35, 1.1], vary: [0.10, 0.05, 0.45], env: 0.9,
+    gain: [1.26, 1.26, 1.16], sat: 0.86, tip: [0.4, 1.0], cov: [0.08, 0.6],
+    draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
+      cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
+  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.3, 1.3], vary: [0.10, 0.06, 0.4], env: 0.85,
+    gain: [1.0, 1.0, 1.0], sat: 0.9, tip: [0.35, 1.0], cov: [0.08, 0.6],
+    draw: (c, R, k) => (k === 0 ? drawMaple(PAL.maple, { n: 120, size: 0.085 })
+      : k === 1 ? drawMaple(PAL.mapleLime, { n: 120, size: 0.085 })
+        : k === 2 ? drawMaple(PAL.mapleYellow, { n: 120, size: 0.085 })
+          : drawMaple(PAL.maple, { n: 60, size: 0.08, sparse: true, accent: 0.3 }))(c, R) },
+  pl_leaf_card_shrub: { size: [2048, 1024], atlas: [4, 2], seed: 333, rough: 0.85, cut: 0.4, sway: 0.01, through: [0.9, 1.05, 0.35, 0.5], vary: [0.10, 0.04, 0.4], env: 0.9,
+    gain: [1, 1, 1], sat: 0.92, tip: [0.25, 1.0], cov: [0.08, 0.6],
+    draw: (c, R, k) => [
+      drawCluster(PAL.shrub, { n: 300, len: 0.075, wid: 0.62, rad: 0.44, belly: 0.45, tipw: 0.75, gloss: 0.1 }),
+      drawCluster(PAL.bronze, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6 }),
+      drawLavender, drawGrass, drawBlossom,
+      drawCluster(PAL.dark, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, gloss: 0.3 }),
+      drawCluster(PAL.lime, { n: 300, len: 0.07, wid: 0.55, rad: 0.44, belly: 0.42, tipw: 0.7, gloss: 0.08 }),
+      drawFlowers,
+    ][k](c, R, k) },
+  pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.8, 1.0, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.85,
+    gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], cov: [0.06, 0.55],
+    draw: drawCluster(PAL.oak, { n: 650, len: 0.045, wid: 0.45, rad: 0.45, belly: 0.4, tipw: 0.6, accent: 0.2, twigs: 3, gloss: 0.15,
+      cells: [{}, { n: 600, core: 0.5 }, { n: 560, holes: 0.25 }, { n: 220, rad: 0.38, twigs: 8, holes: 0.05 }] }) },
+};
+// look development: per-class JSON overrides
+for (const [k, name] of [['b', 'birch'], ['p', 'patio'], ['m', 'maple'], ['s', 'shrub'], ['o', 'oak']]) {
+  const v = Q.get('card_' + k);
+  if (!v) continue;
+  try { Object.assign(LEAVES['pl_leaf_card_' + name], JSON.parse(v)); } catch (e) { console.warn('card_' + k + ': not JSON', e); }
+}
+
+// colour of empty texels = the colour of the nearest leaf (two sweeps), so mip-maps and soft edges do not darken
+function bleed(d, w, h) {
+  const n = w * h, ok = new Uint8Array(n);
+  let sr = 0, sg = 0, sb = 0, cnt = 0;
+  for (let i = 0; i < n; i++) if (d[i * 4 + 3] > 48) { ok[i] = 1; sr += d[i * 4]; sg += d[i * 4 + 1]; sb += d[i * 4 + 2]; cnt++; }
+  const mr = cnt ? sr / cnt : 80, mg = cnt ? sg / cnt : 90, mb = cnt ? sb / cnt : 50;
+  const copy = (i, j) => { d[i * 4] = d[j * 4]; d[i * 4 + 1] = d[j * 4 + 1]; d[i * 4 + 2] = d[j * 4 + 2]; ok[i] = 2; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (ok[i]) continue;
+    if (x > 0 && ok[i - 1]) copy(i, i - 1); else if (y > 0 && ok[i - w]) copy(i, i - w);
+  }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+    const i = y * w + x;
+    if (ok[i] === 1) continue;
+    if (x < w - 1 && ok[i + 1] === 1) copy(i, i + 1);
+    else if (y < h - 1 && ok[i + w] === 1) copy(i, i + w);
+    else if (!ok[i]) { if (x < w - 1 && ok[i + 1]) copy(i, i + 1); else if (y < h - 1 && ok[i + w]) copy(i, i + w); }
+  }
+  for (let i = 0; i < n; i++) if (!ok[i]) { d[i * 4] = mr; d[i * 4 + 1] = mg; d[i * 4 + 2] = mb; }
+}
+
+const ATLASES = new Map();
+function atlasTexture(ctx, name, spec) {
+  if (ATLASES.has(name)) return ATLASES.get(name);
+  const t0 = performance.now();
+  const half = PHONE || ctx.quality === 'low';               // phones: half-size atlases (a quarter of the memory)
+  const W = half ? spec.size[0] / 2 : spec.size[0], H = half ? spec.size[1] / 2 : spec.size[1];
+  const [nx, ny] = spec.atlas, Sw = W / nx, Sh = H / ny, asp = Sh / Sw;
+  const cv = makeCanvas(W, H), c = cv.getContext('2d', { willReadFrequently: true });
+  for (let k = 0; k < nx * ny; k++) {
+    const R = rng(spec.seed * 31 + k * 7);
+    c.save();
+    c.translate((k % nx) * Sw, Math.floor(k / nx) * Sh);
+    c.beginPath(); c.rect(Sw * 0.01, Sh * 0.01, Sw * 0.98, Sh * 0.985); c.clip();
+    c.scale(Sw, Sw);                       // uniform: x 0..1 across the cell, y 0..asp down it
+    spec.draw(c, R, k, asp);
+    c.restore();
+  }
+  const img = c.getImageData(0, 0, W, H);
+  bleed(img.data, W, H);
+  const t = new THREE.DataTexture(new Uint8Array(img.data.buffer), W, H, THREE.RGBAFormat);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.anisotropy = Math.min(4, ctx.anisotropy || 1);
+  t.needsUpdate = true;
+  ATLASES.set(name, t);
+  if (typeof window !== 'undefined') (window.__cardsAtlas = window.__cardsAtlas || {})[name] = { ms: performance.now() - t0, canvas: cv, w: W, h: H };
+  return t;
+}
+
+function foliageMaterial(ctx, name, spec) {
+  const map = atlasTexture(ctx, name, spec);
+  let samples = 0;
+  try { const gl = ctx.renderer.getContext(); samples = gl.getParameter(gl.SAMPLES); } catch (e) { samples = 0; }
+  const a2c = samples >= 2 && Q.get('a2c') !== '0';
+  const m = new THREE.MeshStandardMaterial({ map, roughness: spec.rough, metalness: 0, side: THREE.DoubleSide, alphaTest: spec.cut });
+  m.color.setRGB(spec.gain[0], spec.gain[1], spec.gain[2], THREE.LinearSRGBColorSpace);
+  m.alphaToCoverage = a2c;
+  m.shadowSide = THREE.DoubleSide;
+  m.envMapIntensity = spec.env ?? 0.8;
+  const U = {
+    uPlTime: shared.time,
+    uPlSway: { value: spec.sway },
+    uPlAtlas: { value: new THREE.Vector2(spec.atlas[0], spec.atlas[1]) },
+    uPlTex: { value: new THREE.Vector2(map.image.width, map.image.height) },
+    uPlThrough: { value: new THREE.Vector3(spec.through[0], spec.through[1], spec.through[2]).multiplyScalar(spec.through[3]) },
+    uPlVar: { value: new THREE.Vector3(...spec.vary) },
+    uPlLook: { value: new THREE.Vector4(spec.sat ?? 1, spec.tip ? spec.tip[0] : 0, spec.tip ? spec.tip[1] : 1, 0) },
+    uPlCov: { value: new THREE.Vector2(...(spec.cov || [0.08, 0.62])) },
+    uPlMode: { value: new THREE.Vector2(a2c ? 0 : 2, 0) },      // x: 0 alpha to coverage, 1 stochastic, 2 plain cut-out; y: frame
+  };
+  m.userData.plant = U;
+  m.userData.swatchOwn = true;
+  m.onBeforeRender = (renderer) => {
+    const rt = renderer.getRenderTarget();
+    U.uPlMode.value.set(rt ? (rt.samples > 0 ? 0 : 1) : (a2c ? 0 : 2), renderer.info.render.frame % 4096);
+  };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uPlTime;\nuniform float uPlSway;\nuniform vec2 uPlAtlas;\nvarying vec3 vPl;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+        vec2 plC = floor( uv );
+        float plW = fract( ( 1.0 - ( uv.y - plC.y ) ) * uPlAtlas.y );       // 0 at the card's root .. 1 at its tip
+        vPl = vec3( plC.x, - plC.y - 1.0, plW );
+        float plPh = dot( position, vec3( 0.9, 0.6, 1.1 ) );
+        float plA = uPlSway * plW * plW * min( uPlTime, 1.0 ) * ( 0.65 + 0.35 * sin( uPlTime * 0.37 + plPh * 0.08 ) );
+        transformed += plA * vec3( sin( uPlTime * 1.7 + plPh ), 0.4 * sin( uPlTime * 2.3 + plPh * 1.3 ), cos( uPlTime * 1.3 + plPh * 0.8 ) );
+      }`);
+    const lights = THREE.ShaderChunk.lights_fragment_begin.split('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
+    const dir = lights[1].split('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
+    dir[0] = dir[0]
+      .replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tplSun = directLight.color;')
+      .replace('RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',
+        `RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+        {
+          float plBack = saturate( - dot( geometryNormal, directLight.direction ) );
+          float plVL = saturate( dot( geometryViewDir, - directLight.direction ) );
+          plThrough += mix( directLight.color, plSun, 0.4 ) * ( 0.75 * plBack + 0.35 * plVL * plVL );
+          plTipL += directLight.color * saturate( dot( geometryNormal, directLight.direction ) );
+        }`);
+    const lightsChunk = lights[0] + '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )' + dir.join('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+      uniform vec3 uPlThrough;
+      uniform vec3 uPlVar;
+      uniform vec4 uPlLook;
+      uniform vec2 uPlCov;
+      uniform vec2 uPlTex;
+      uniform vec2 uPlMode;
+      varying vec3 vPl;
+      float plCov = 1.0;
+      vec3 plSun = vec3( 0.0 );
+      vec3 plThrough = vec3( 0.0 );
+      vec3 plTipL = vec3( 0.0 );`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        float plH1 = fract( vPl.x * 0.6180339 + 0.21 ), plH2 = fract( vPl.x * 0.3819660 + 0.57 );
+        diffuseColor.rgb *= ( 1.0 + uPlVar.x * ( plH1 * 2.0 - 1.0 ) ) * mix( vec3( 1.0 + uPlVar.y, 1.0, 1.0 - uPlVar.y ), vec3( 1.0 - uPlVar.y, 1.0, 1.0 + 0.5 * uPlVar.y ), plH2 );
+        diffuseColor.rgb *= mix( uPlVar.z, 1.0, clamp( vPl.y / 7.0, 0.0, 1.0 ) );
+        float plL = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+        diffuseColor.rgb = max( mix( vec3( plL ), diffuseColor.rgb, uPlLook.x ), 0.0 );
+      }`)
+      .replace('#include <alphatest_fragment>', `
+      #ifdef USE_ALPHATEST
+      {
+        float plA = diffuseColor.a;
+        vec2 plT = vMapUv * uPlTex;
+        float plLod = 0.5 * log2( max( dot( dFdx( plT ), dFdx( plT ) ), dot( dFdy( plT ), dFdy( plT ) ) ) + 1e-8 );
+        float plSharp = clamp( ( plA - alphaTest ) / max( fwidth( plA ), 1e-4 ) + 0.5, 0.0, 1.0 );
+        plCov = mix( plSharp, smoothstep( uPlCov.x, uPlCov.y, plA ), clamp( plLod - 0.3, 0.0, 1.0 ) );
+        float plN = fract( 52.9829189 * fract( dot( gl_FragCoord.xy + 5.588238 * uPlMode.y, vec2( 0.06711056, 0.00583715 ) ) ) );
+        if ( uPlMode.x > 1.5 ) {
+          if ( plA < alphaTest ) discard;
+          plCov = 1.0;
+        } else if ( uPlMode.x > 0.5 ) {
+          if ( plCov <= plN * 0.98 + 0.01 ) discard;
+          plCov = 1.0;
+        } else {
+          if ( plCov < 0.999 ) plCov = clamp( plCov + ( plN - 0.5 ) * 0.22, 0.0, 1.0 );
+          if ( plCov < 0.03 ) discard;
+        }
+      }
+      #endif`)
+      .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
+      .replace('#include <lights_fragment_begin>', lightsChunk)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.directDiffuse += plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough );
+      {
+        // the sun-facing outer tips: a highlight that lifts the crowns' bright end (open-sky cards, toward the tip)
+        float plTip = uPlLook.y * pow( clamp( vPl.z, 0.0, 1.0 ), uPlLook.z ) * smoothstep( 3.0, 7.0, vPl.y );
+        float plLm = dot( material.diffuseColor, vec3( 0.2126, 0.7152, 0.0722 ) );
+        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), 0.6 ) * 1.6 );
+      }`)
+      .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );');
+  };
+  m.customProgramCacheKey = () => 'cards-leaf-' + (a2c ? 'a2c' : 'cut');
+  return m;
+}
+
+export function register(lib) {
+  // clayCut: white mode keeps the atlas's cut-out (materials.js clay()): never opaque quads
+  for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliageMaterial(ctx, name, spec), { cutout: true, clayCut: true });
+  lib.onTick((s) => { shared.time.value = s; });
+}
+export { LEAVES };

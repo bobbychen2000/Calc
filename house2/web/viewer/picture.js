@@ -5,6 +5,9 @@
 // has soft sun shadows and real sky-light shadowing (under eaves, in the porch, between buildings).
 import * as THREE from 'three';
 
+// (the crowns' own leaves: the canopy map leaves them as they are)
+export const CANOPY_LEAF = /^(pl_leaf|pl_blossom|pl_rose|foliage|yard_vine)/;
+
 // The display transform (shared with stage.js, which installs it as three's custom tone mapping): the Khronos "PBR
 // Neutral" curve -- base colours pass ~1:1 up to the shoulder, so a material's albedo is what the photo shows under the
 // same light and white walls can sit near 245 without ACES' hue shifts -- with a lifted toe.  The curve's black offset
@@ -91,16 +94,20 @@ export class Picture {
     this.sunHome = new THREE.Vector3();
   }
 
-  // every lit material gets the shared uniform (see the ShaderChunk patch in stage.js)
-  hook(material) {
+  // every lit material gets the shared uniforms (see the ShaderChunk patch in stage.js), the canopy map's too -- but the
+  // crowns' leaves (stage.js CANOPY_LEAF, or opts.noCanopy) get the map switched off: explicitly, since a program
+  // shared with a material that has it on would keep that material's values
+  hook(material, opts = {}) {
     if (material.userData.pictureHook || material.isShaderMaterial) return material;
     const prev = material.onBeforeCompile;
-    const u = this.skyOff, sh = this.skyShareU, gr = this.skyGround;
+    const u = this.skyOff, sh = this.skyShareU, gr = this.skyGround, st = this.stage;
+    const can = opts.noCanopy || CANOPY_LEAF.test(material.name || '') ? st.canOff : st.canU;
     material.onBeforeCompile = function (shader, renderer) {
       if (prev) prev.call(this, shader, renderer);
       shader.uniforms.uSkyOff = u;
       shader.uniforms.uSkyShare = sh;
       shader.uniforms.uSkyGround = gr;
+      Object.assign(shader.uniforms, can);
     };
     material.userData.pictureHook = true;
     return material;
@@ -152,7 +159,7 @@ export class Picture {
     // ... and that share of the sky's part of the image-based diffuse light is taken out, per normal and channel (the
     // map's irradiance less the ground's (1 - n.y) / 2 of it: stage.js)
     this.skyShareU.value = this.skyShare;
-    this.skyGround.value.copy(st.skyGround);
+    this.skyGround.value.copy(st.skyGround);           // (also set by stage.applyLight: the canopy term uses it)
     this.skyOff.value.copy(st.skyMean).multiplyScalar(Math.PI * this.skyShare);
     st.sky.mat.uniforms.uAlpha.value = 0;
     const tm = r.toneMapping;

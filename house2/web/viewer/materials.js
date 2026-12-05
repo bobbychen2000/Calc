@@ -172,7 +172,31 @@ export class Materials {
 
   clay(name) {
     const k = this.kind(name);
+    if (k.clayCut) return this.clayCut(name);
     return k.glass ? CLAY_GLASS : k.water ? CLAY_WATER : CLAY;
+  }
+
+  // white mode for leaf cards (looks/cards.js, kind clayCut): clay coloured, but cut out by the look's own atlas (alpha
+  // test, alpha to coverage, both sides), so a card crown stays a crown of leaves instead of a heap of opaque quads
+  clayCut(name) {
+    const key = '\u0000clay:' + name;
+    if (this.cache.has(key)) return this.cache.get(key);
+    const src = this.get(name);
+    const m = new THREE.MeshStandardMaterial({ color: CLAY.color, roughness: CLAY.roughness, metalness: 0, map: src.map || null,
+      alphaTest: src.alphaTest || 0.4, side: THREE.DoubleSide });
+    m.shadowSide = THREE.DoubleSide;
+    m.alphaToCoverage = !!src.alphaToCoverage;
+    m.name = name;
+    m.userData.swatchOwn = true;
+    m.onBeforeCompile = (sh) => {
+      // the atlas gives the alpha only: the colour stays clay
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+        '#ifdef USE_MAP\n\tdiffuseColor.a *= texture2D( map, vMapUv ).a;\n#endif');
+    };
+    m.customProgramCacheKey = () => 'clay-cut';
+    if (this.clayHook) this.clayHook(m);
+    this.cache.set(key, m);
+    return m;
   }
 
   setTime(t) {
