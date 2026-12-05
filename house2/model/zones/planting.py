@@ -1399,9 +1399,9 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
                 nt += blob(geo, leaf if rs.rand() < 0.75 else leaf2, c, (rr, rr, rr * 0.8), rs, level=0, lump=0.3)
         return nt
     # round 4 (cards checker r2: the first pass's dense caps on the branch ends read as broccoli on bare poles): open,
-    # vase-shaped crowns -- leaf CLUSTERS of cards spaced along the last 1.5-2 m of every branch (every ~0.5 m, a third
-    # of them left out: holes between the clusters, the branches showing through) and one past its tip, a few on the
-    # upper half of the heavy limbs (the lower foliage), each 6 cards (L 1.05-1.45 x its radius 0.30-0.45 m) splayed out
+    # vase-shaped crowns -- leaf CLUSTERS of cards spaced along the last 1.5-2 m of every branch (every ~0.43 m, a fifth
+    # of them left out: holes between the clusters, the branches showing through) and one past its tip, more on the
+    # upper half of the heavy limbs (the lower foliage), each 6-7 cards (L 1.05-1.45 x its radius 0.32-0.5 m) splayed out
     # and down as well as up (the foliage hangs along the limbs); the patio atlas (cells 0-2 leaf clusters, 3 a spray)
     for P in ends:                                         # the r3b tufts' draws (the stream stays r3b's)
         for j in range(per_end):
@@ -1435,21 +1435,21 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
     for P in ends:
         Lp = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
         tip, dt = _along(P, 1.0)
-        cluster(tip + dt * 0.2 + (0, 0, 0.05), dt, rs2.uniform(0.32, 0.45), [0, 1, 2, 3])
+        cluster(tip + dt * 0.2 + (0, 0, 0.05), dt, rs2.uniform(0.38, 0.5), [0, 1, 2, 3], n=7)
         nt += 1
         s0 = Lp - rs2.uniform(1.5, 2.0)
-        s = Lp - rs2.uniform(0.25, 0.45)
+        s = Lp - rs2.uniform(0.25, 0.4)
         while s > max(s0, 0.15 * Lp):
-            if rs2.rand() > 0.33:
+            if rs2.rand() > 0.22:
                 c, d = _along(P, s / Lp)
-                cluster(c, d, rs2.uniform(0.30, 0.42) * (0.8 + 0.2 * s / Lp), [0, 1, 2])
+                cluster(c, d, rs2.uniform(0.36, 0.48) * (0.8 + 0.2 * s / Lp), [0, 1, 2])
                 nt += 1
-            s -= rs2.uniform(0.42, 0.6)
+            s -= rs2.uniform(0.36, 0.5)
     for P in heavy:                                        # the lower foliage along the heavy limbs' upper half
-        for f in (0.62, 0.88):
-            if rs2.rand() < 0.55:
-                c, d = _along(P, f + rs2.uniform(-0.08, 0.08))
-                cluster(c, d, rs2.uniform(0.28, 0.38), [0, 2, 3], n=5)
+        for f in (0.55, 0.74, 0.92):
+            if rs2.rand() < 0.7:
+                c, d = _along(P, f + rs2.uniform(-0.06, 0.06))
+                cluster(c, d, rs2.uniform(0.32, 0.44), [0, 2, 3], n=6)
                 nt += 1
     cards.flush(geo, clear=0.25)
     return nt

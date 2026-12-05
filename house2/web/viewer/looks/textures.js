@@ -316,6 +316,9 @@ uniform vec4 surfSwatchP;       // uv scale (1 / m) x, y; fade from .. to (m fro
 uniform vec3 surfNearK;         // the drawn look's tone matched to the patch's mean (surface() swatchMatch)
 uniform float surfSwatchFlat;   // the drawn relief's share left where the patch has taken over (it carries its own)
 #endif
+#ifdef SURF_SLOPE
+uniform vec4 surfSlope;         // courses on the sloped faces only (a board roof): course height, piece width (m), tone variation, butt shadow
+#endif
 #ifdef SURF_SPEC
 uniform float surfSpecK;        // the specular reflectance x this (granular, dusty finishes: no sheen of the sky)
 #endif
@@ -344,6 +347,22 @@ diffuseColor.rgb *= mix( surfHTk, vec3( 1.0 ), smoothstep( surfHT.x, surfHT.y, v
 #endif
 #ifdef SURF_FACE
 diffuseColor.rgb *= mix( surfFaceK, vec3( 1.0 ), smoothstep( 0.5, 0.8, abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ).y ) ) );
+#endif
+#ifdef SURF_SLOPE
+{      // shakes / shingles where the face slopes (|n.y| 0.55 - 0.87): staggered pieces, each its own tone, the butt's shadow
+  float sly = abs( inverseTransformDirection( normalize( vNormal ), viewMatrix ).y );
+  float sl = smoothstep( 0.5, 0.58, sly ) * ( 1.0 - smoothstep( 0.85, 0.9, sly ) );      // roofs of 30 - 55 deg, not the braces / decks
+  if ( sl > 0.0 ) {
+    float cv = vSurfUv.y / surfSlope.x, ci = floor( cv ), fr = cv - ci;
+    float uu = vSurfUv.x / surfSlope.y + fract( sin( ci * 12.9898 ) * 43758.5453 ) * 5.0;
+    float si = floor( uu + 0.3 * sin( ci * 3.1 + floor( uu ) * 1.7 ) );
+    float hs = fract( sin( si * 78.233 + ci * 12.9898 ) * 43758.5453 );
+    float fu = fract( uu + 0.3 * sin( ci * 3.1 + floor( uu ) * 1.7 ) );
+    float sgap = smoothstep( 0.0, 0.04, min( fu, 1.0 - fu ) );
+    float sk = ( 1.0 + surfSlope.z * ( 2.0 * hs - 1.0 ) ) * ( 1.0 - surfSlope.w * smoothstep( 0.78, 1.0, fr ) ) * ( 0.55 + 0.45 * sgap );
+    diffuseColor.rgb *= mix( 1.0, sk, sl );
+  }
+}
 #endif
 #ifdef SURF_BTINT
 {
@@ -466,6 +485,10 @@ export function surface(ctx, o) {
       }
       m.defines.SURF_SWATCH = ''; m.needsUpdate = true;
     };
+  }
+  if (o.slope) {      // { h, w, tone, butt }: courses on the faces that slope (the play tower's board roof as shakes)
+    m.defines.SURF_SLOPE = '';
+    U.surfSlope = { value: new THREE.Vector4(o.slope.h ?? 0.18, o.slope.w ?? 0.16, o.slope.tone ?? 0.15, o.slope.butt ?? 0.5) };
   }
   if (o.specular !== undefined) {      // the specular reflectance (F0 and F90) x this: asphalt shingle, turf, grass, gravel
     m.defines.SURF_SPEC = '';

@@ -134,8 +134,9 @@ function drawCluster(pal, opt) {
 // --- birch: pendulous strands in a TALL cell (x 0..1, y 0..asp, the root at (0.5, asp), the strands run up = world down)
 const BIRCH_PAL = {
   // (r4 checker: the photo's birch is a darker, bluer green, 87 / 100 / 64 -- not the yellow-green of the first pass)
-  main: [[92, 114, 62], [104, 126, 70], [82, 104, 54], [114, 134, 78], [96, 120, 66]],
-  accent: [[150, 164, 118], [66, 86, 46], [128, 146, 104]],
+  // (r4 checker r2: under the sky's blue light that read grey-green, saturation 0.29-0.31 against 0.45-0.50: a purer green)
+  main: [[86, 114, 50], [98, 126, 56], [76, 102, 44], [108, 134, 62], [90, 120, 52]],
+  accent: [[146, 166, 92], [60, 84, 34], [124, 146, 78]],
   twig: [64, 48, 40],
 };
 function birchStrand(c, R, pts, o) {
@@ -156,14 +157,17 @@ function birchStrand(c, R, pts, o) {
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
     return [lerp(x0, x1, f), lerp(y0, y1, f), Math.atan2(y1 - y0, x1 - x0)];
   };
-  const put = (x, y, da, side, n, spread, b, t) => {
+  // a spur's leaves hang ALONG it (from its base out to its end, alternating sides, pointing down the strand and out),
+  // not from one point: one point drew rosettes with the cell's background between them (r4 checker r2)
+  const put = (x, y, da, side, n, spread, b, t, sx = 0, sy = 0) => {
     for (let q = 0; q < n; q++) {
+      const f = n > 1 ? (q + 0.5 * R()) / n : 0;
       const a = da + side * (0.3 + R() * 0.8) * (q % 2 ? -1 : 1) + (R() - 0.5) * spread;
       const len = (o.len ?? 0.11) * (0.75 + 0.5 * R()) * (1 - 0.25 * t), wid = len * (0.55 + 0.15 * R());
       let col = R() < 0.2 ? pick(R, pal.accent) : pick(R, pal.main);
       const bb = b * (0.82 + 0.36 * R());
       col = [col[0] * bb, col[1] * bb, col[2] * bb];
-      const ox = (R() - 0.5) * 0.03, oy = (R() - 0.5) * 0.03;
+      const ox = (R() - 0.5) * 0.025 + sx * f, oy = (R() - 0.5) * 0.025 + sy * f;
       leaf(c, R, x + ox, y + oy, a, len, wid, col, { belly: 0.22, tipw: 0.32, shade: 0.22, rib: 'rgba(160,176,96,0.4)', gloss: o.gloss ?? 0.25 });
     }
   };
@@ -171,11 +175,11 @@ function birchStrand(c, R, pts, o) {
   while (s < total) {
     const [x, y, da] = at(s), t = s / total;
     side = -side;
-    const b = pick(R, o.tones ?? [0.3, 0.48, 0.72, 0.95, 1.12, 1.3]);
-    const sa = da + side * (0.45 + R() * 0.5), sl = 0.03 + R() * 0.07;
+    const b = pick(R, o.tones ?? [0.4, 0.6, 0.78, 0.95, 1.1, 1.25]);
+    const sa = da + side * (0.25 + R() * 0.4), sl = 0.06 + R() * 0.08;
     const bx = x + Math.cos(sa) * sl, by = y + Math.sin(sa) * sl;
     stroke(c, x, y, bx, by, 0.004, css(pal.twig, 0.9 + 0.2 * R()));
-    put(bx, by, da, side, (o.clump ?? 6) + Math.floor(R() * 4) - 1, 0.9, b, t);
+    put(x + (bx - x) * 0.25, y + (by - y) * 0.25, da, side, (o.clump ?? 6) + Math.floor(R() * 4) - 1, 0.9, b, t, (bx - x) * 0.85, (by - y) * 0.85);
     const gap = (o.gap ?? 0.28) * (0.7 + 0.6 * R());
     const nl = Math.floor(R() * (o.between ?? 2.5));
     for (let q = 0; q < nl; q++) {
@@ -199,20 +203,22 @@ function drawBirch(c, R, k, asp) {
   if (k === 3) {                    // an upright spray: a few twigs fanning up from the root, leaves along them
     for (let s = 0; s < 4; s++) {
       const x1 = keep(0.5 + (s - 1.5) * 0.17 + (R() - 0.5) * 0.08), y1 = asp * (0.06 + 0.25 * R());
-      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 12, 0.05), { len: 0.075, clump: 11, gap: 0.3, bare: 0.12 });
+      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 12, 0.05), { len: 0.072, clump: 7, gap: 0.2, bare: 0.12 });
     }
     return;
   }
   // 0 whole strand: a root knot splitting into strands; 1 through: strands bottom to top; 2 tips: strands ending
-  const n = 4;
+  const n = 5;
   for (let s = 0; s < n; s++) {
     const u = (s - (n - 1) / 2) / ((n - 1) / 2);              // -1 .. 1 across the cell
-    const xs = k === 0 ? 0.5 + u * 0.05 : keep(0.5 + u * 0.3 + (R() - 0.5) * 0.08);
-    const xe = keep(0.5 + u * (k === 0 ? 0.32 : 0.3) + (R() - 0.5) * 0.1);
+    const xs = k === 0 ? 0.5 + u * 0.05 : keep(0.5 + u * 0.33 + (R() - 0.5) * 0.08);
+    const xe = keep(0.5 + u * (k === 0 ? 0.34 : 0.33) + (R() - 0.5) * 0.1);
     const ye = k === 1 ? asp * 0.005 : asp * (Math.abs(u) < 0.5 ? 0.03 + 0.08 * R() : 0.1 + 0.35 * R());
     const ys = k === 0 ? asp * (Math.abs(u) < 0.5 ? 0.995 : 0.92 - 0.12 * R()) : asp * 0.995;
-    // (r4 checker: leaves 1.5 x the photo's -- 0.095 -> 0.065 of the cell, 1.6 x as many, wider gaps between the clumps)
-    birchStrand(c, R, strandPath(R, xs, ys, xe, ye, 30, 0.035), { len: 0.065, clump: 13, gap: 0.4, between: 3.5, bare: k === 0 ? 0.03 : 0, w0: k === 2 ? 0.006 : 0.008 });
+    // (r4 checker: leaves 1.5 x the photo's -- 0.095 -> 0.065-0.07 of the cell, about twice as many, in spurs every
+    // 0.22 cell widths with gaps between them; r2: the first pass's 13 leaves at one point every 0.4 left the cell 60 %
+    // empty -- leaf area per length now ~1.2 x the first port's, the crowns' coverage the photos' 63-73 %)
+    birchStrand(c, R, strandPath(R, xs, ys, xe, ye, 30, 0.035), { len: 0.068, clump: 8, gap: 0.22, between: 3.0, bare: k === 0 ? 0.03 : 0, w0: k === 2 ? 0.006 : 0.008 });
   }
   if (k === 0) stroke(c, 0.5, asp * 0.995, 0.5, asp * 0.9, 0.014, css(BIRCH_PAL.twig));
 }
@@ -365,21 +371,21 @@ const PAL = {
 // distant (mipmapped) coverage ramp; edge: [lo, hi] of |N.V| over which an edge-on card fades out (no smears);
 // atlas: cells [columns, rows]; size: [width, height] px
 const LEAVES = {
-  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.0], vary: [0.22, 0.05, 0.25], env: 0.5,
+  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.0], vary: [0.22, 0.05, 0.25], env: 0.5, envD: 1.0,
     gain: [1.75, 1.75, 1.6], sat: 1.0, tip: [0.35, 0.9], occ: [0.3, 0.2, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
-  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.4, 0.8], vary: [0.2, 0.05, 0.35], env: 0.7,
+  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.4, 0.8], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 0.9,
     gain: [1.2, 1.2, 1.1], sat: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
       cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
-  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.5, 0.5, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.7,
+  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [0.5, 0.5, 0.3, 1.0], vary: [0.18, 0.06, 0.35], env: 0.7, envD: 0.85,
     gain: [1.15, 1.15, 0.95], sat: 1.15, tip: [0.3, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 12], cov: [0.08, 0.6], edge: [0.14, 0.32],
     draw: (c, R, k) => (k === 0 ? drawMaple(PAL.maple, { n: 120, size: 0.085, accent: 0.1 })
       : k === 1 ? drawMaple(PAL.mapleLime, { n: 120, size: 0.085 })
         : k === 2 ? drawMaple(PAL.mapleYellow, { n: 120, size: 0.085 })
           : drawMaple(PAL.maple, { n: 60, size: 0.08, sparse: true, accent: 0.3 }))(c, R) },
   // shrub cells: fine leaves (r4 checker: the beds' plants are airy, fine-textured), 0 a grey / yellow-green perennial
-  pl_leaf_card_shrub: { size: [2048, 1024], atlas: [4, 2], seed: 333, rough: 0.85, cut: 0.4, sway: 0.01, through: [0.9, 1.0, 0.4, 0.5], vary: [0.10, 0.04, 0.4], env: 0.8,
+  pl_leaf_card_shrub: { size: [2048, 1024], atlas: [4, 2], seed: 333, rough: 0.85, cut: 0.4, sway: 0.01, through: [0.9, 1.0, 0.4, 0.5], vary: [0.10, 0.04, 0.4], env: 0.8, envD: 0.9,
     gain: [1, 1, 1], sat: 0.92, tip: [0.2, 1.0], occ: [0.4, 0.3, 0.2], glint: [0.35, 0.4, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
     draw: (c, R, k) => [
       drawCluster(PAL.fine, { n: 760, len: 0.045, wid: 0.5, rad: 0.44, belly: 0.42, tipw: 0.6, gloss: 0.06, holes: 0.35, accent: 0.3 }),
@@ -389,7 +395,7 @@ const LEAVES = {
       drawCluster(PAL.lime, { n: 620, len: 0.048, wid: 0.55, rad: 0.44, belly: 0.42, tipw: 0.7, gloss: 0.06, holes: 0.3 }),
       drawFlowers,
     ][k](c, R, k) },
-  pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75,
+  pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,
     gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     draw: drawCluster(PAL.oak, { n: 650, len: 0.045, wid: 0.45, rad: 0.45, belly: 0.4, tipw: 0.6, accent: 0.2, twigs: 3, gloss: 0.15,
       cells: [{}, { n: 600, core: 0.5 }, { n: 560, holes: 0.25 }, { n: 220, rad: 0.38, twigs: 8, holes: 0.05 }] }) },
@@ -424,14 +430,23 @@ function bleed(d, w, h) {
 }
 
 const ATLASES = new Map();
-function atlasTexture(ctx, name, spec) {
-  if (ATLASES.has(name)) return ATLASES.get(name);
-  const t0 = performance.now();
+// The atlases are drawn in STEPS (one cell, then the bleed + upload) so that register() can start them in the
+// background while the model downloads and parses (round 4 checker: 290-570 ms drawn at once in the first material's
+// factory); a factory that needs an atlas before its background build is done finishes the remaining steps itself.
+// window.__cardsAtlas[name] = { ms: all the drawing, block: the part a factory waited for, ... }
+const BUILDS = new Map();
+function atlasStart(ctx, name, spec) {
   const half = PHONE || ctx.quality === 'low';               // phones: half-size atlases (a quarter of the memory)
   const W = half ? spec.size[0] / 2 : spec.size[0], H = half ? spec.size[1] / 2 : spec.size[1];
-  const [nx, ny] = spec.atlas, Sw = W / nx, Sh = H / ny, asp = Sh / Sw;
-  const cv = makeCanvas(W, H), c = cv.getContext('2d', { willReadFrequently: true });
-  for (let k = 0; k < nx * ny; k++) {
+  const cv = makeCanvas(W, H);
+  const st = { name, spec, ctx, W, H, cv, c: cv.getContext('2d', { willReadFrequently: true }), k: 0, n: spec.atlas[0] * spec.atlas[1], ms: 0 };
+  BUILDS.set(name, st);
+  return st;
+}
+function atlasStep(st) {
+  const t0 = performance.now(), { spec, c, W, H } = st;
+  if (st.k < st.n) {
+    const [nx, ny] = spec.atlas, Sw = W / nx, Sh = H / ny, asp = Sh / Sw, k = st.k++;
     const R = rng(spec.seed * 31 + k * 7);
     c.save();
     c.translate((k % nx) * Sw, Math.floor(k / nx) * Sh);
@@ -439,18 +454,41 @@ function atlasTexture(ctx, name, spec) {
     c.scale(Sw, Sw);                       // uniform: x 0..1 across the cell, y 0..asp down it
     spec.draw(c, R, k, asp);
     c.restore();
+  } else {
+    const img = c.getImageData(0, 0, W, H);
+    bleed(img.data, W, H);
+    const t = new THREE.DataTexture(new Uint8Array(img.data.buffer), W, H, THREE.RGBAFormat);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    t.anisotropy = Math.min(4, st.ctx.anisotropy || 1);
+    t.needsUpdate = true;
+    ATLASES.set(st.name, t);
+    BUILDS.delete(st.name);
   }
-  const img = c.getImageData(0, 0, W, H);
-  bleed(img.data, W, H);
-  const t = new THREE.DataTexture(new Uint8Array(img.data.buffer), W, H, THREE.RGBAFormat);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
-  t.anisotropy = Math.min(4, ctx.anisotropy || 1);
-  t.needsUpdate = true;
-  ATLASES.set(name, t);
-  if (typeof window !== 'undefined') (window.__cardsAtlas = window.__cardsAtlas || {})[name] = { ms: performance.now() - t0, canvas: cv, w: W, h: H };
-  return t;
+  st.ms += performance.now() - t0;
+  if (ATLASES.has(st.name) && typeof window !== 'undefined')
+    (window.__cardsAtlas = window.__cardsAtlas || {})[st.name] = { ms: st.ms, block: st.block || 0, canvas: st.cv, w: W, h: H };
+}
+function atlasTexture(ctx, name, spec) {
+  if (ATLASES.has(name)) return ATLASES.get(name);
+  const st = BUILDS.get(name) || atlasStart(ctx, name, spec), t0 = performance.now();
+  st.block = 0;
+  while (!ATLASES.has(name)) atlasStep(st);
+  if (typeof window !== 'undefined') window.__cardsAtlas[name].block = performance.now() - t0;
+  return ATLASES.get(name);
+}
+// background: one step per task (~10-60 ms each), between the loader's own tasks
+function prebuildAtlases(ctx) {
+  if (typeof setTimeout === 'undefined' || typeof document === 'undefined' || Q.get('cardPrebuild') === '0') return;
+  const names = Object.keys(LEAVES);
+  const tick = () => {
+    const name = names.find((n) => !ATLASES.has(n));
+    if (!name) return;
+    atlasStep(BUILDS.get(name) || atlasStart(ctx, name, LEAVES[name]));
+    setTimeout(tick, 0);
+  };
+  setTimeout(tick, 0);
 }
 
 // ---- coverage (shared by the leaf material and white mode's clay cut-out) ------------------------------------------------
@@ -525,7 +563,9 @@ function foliageMaterial(ctx, name, spec) {
   m.color.setRGB(spec.gain[0], spec.gain[1], spec.gain[2], THREE.LinearSRGBColorSpace);
   m.alphaToCoverage = a2c;
   m.shadowSide = THREE.DoubleSide;
-  m.envMapIntensity = spec.env ?? 0.8;
+  // envMapIntensity scales three's image-based DIFFUSE light as well (the sky that lights a crown in open shade): it
+  // stays at the class's diffuse level envD; `env` scales the leaves' REFLECTIONS alone (uPlRefl)
+  m.envMapIntensity = spec.envD ?? 1.0;
   const occ = spec.occ || [0.35, 0.25, 0.15], gl = spec.glint || [0, 0.35, 0.6, 8];
   const U = {
     uPlTime: shared.time,
@@ -536,6 +576,7 @@ function foliageMaterial(ctx, name, spec) {
     uPlLook: { value: new THREE.Vector4(spec.sat ?? 1, spec.tip ? spec.tip[0] : 0, spec.tip ? spec.tip[1] : 1, 0) },
     uPlOcc: { value: new THREE.Vector3(...occ) },
     uPlGl: { value: new THREE.Vector4(...gl) },
+    uPlRefl: { value: (spec.env ?? 0.8) / (spec.envD ?? 1.0) },
     ...coverUniforms(m, map, spec, a2c),
   };
   m.userData.plant = U;
@@ -565,8 +606,12 @@ function foliageMaterial(ctx, name, spec) {
           float plVL = saturate( dot( geometryViewDir, - directLight.direction ) );
           plThrough += directLight.color * ( 0.75 * plBack + 0.35 * plVL * plVL );
           plThroughL += directLight.color;
+          #if UNROLLED_LOOP_INDEX == 0
+          // the sun's (light 0) tip lift and glints only: picture.js's shadowed sky samples (a second directional
+          // light while a still refines) are already the sky in the leaves' own reflections (getIBLRadiance below)
           plTipL += directLight.color * smoothstep( 0.6, 0.9, dot( geometryNormal, directLight.direction ) );
           plGlint += directLight.color * plGlintSun( directLight.direction, geometryViewDir );
+          #endif
         }`);
     const lightsChunk = lights[0] + '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )' + dir.join('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
     sh.fragmentShader = sh.fragmentShader
@@ -576,6 +621,7 @@ function foliageMaterial(ctx, name, spec) {
       uniform vec4 uPlLook;
       uniform vec3 uPlOcc;
       uniform vec4 uPlGl;
+      uniform float uPlRefl;
       varying vec3 vPl;
       ${COVER_PARS}
       float plS = 1.0;
@@ -633,7 +679,7 @@ function foliageMaterial(ctx, name, spec) {
         // the inner crown: less of the sky (and its reflections) reaches it -- by the shade class, squared
         float plS2 = plS * plS;
         reflectedLight.indirectDiffuse *= mix( uPlOcc.x, 1.0, plS2 );
-        reflectedLight.indirectSpecular *= mix( uPlOcc.y, 1.0, plS2 );
+        reflectedLight.indirectSpecular *= mix( uPlOcc.y, 1.0, plS2 ) * uPlRefl;
         vec3 plTr = plThrough * BRDF_Lambert( material.diffuseColor * uPlThrough ) * mix( uPlOcc.z, 1.0, plS2 );
         reflectedLight.directDiffuse += min( plTr, 0.6 * plThroughL * BRDF_Lambert( material.diffuseColor ) );
         // the sun-facing outer tips: a lift toward a pale, desaturated green (the photos' bright leaf edges)
@@ -647,9 +693,11 @@ function foliageMaterial(ctx, name, spec) {
         #ifdef USE_ENVMAP
         {
           vec3 plGn = normalize( mix( plGlN, plN0, plGlFar ) );
-          float plNV = saturate( dot( plGn, geometryViewDir ) );
-          float plF = 0.04 + 0.96 * pow( 1.0 - plNV, 5.0 );
-          plSky = plF * getIBLRadiance( geometryViewDir, plGn, mix( uPlGl.y, min( 1.0, uPlGl.y + 0.5 * uPlGl.z ), plGlFar ) );
+          float plR = mix( uPlGl.y, min( 1.0, uPlGl.y + 0.5 * uPlGl.z ), plGlFar );
+          // the split-sum Fresnel (not Schlick at the leaf's own n.v: tilted leaf normals near grazing had mirrored the
+          // whole sky -- the crowns went a pale blue-grey); where a leaf is under a pixel the base reflection has it
+          plSky = EnvironmentBRDF( plGn, geometryViewDir, vec3( 0.04 ), 1.0, plR ) * getIBLRadiance( geometryViewDir, plGn, plR )
+            * uPlRefl * ( 1.0 - 0.7 * plGlFar );
         }
         #endif
         reflectedLight.directSpecular += plOut * plGlint;
@@ -754,5 +802,6 @@ export function register(lib) {
   for (const [name, spec] of Object.entries(LEAVES)) lib.add(name, (ctx) => foliageMaterial(ctx, name, spec), { cutout: true, clayCut: (ctx, clay) => clayCutMaterial(ctx, name, clay) });
   for (const [name, spec] of Object.entries(BARK)) lib.add(name, (ctx) => barkMaterial(ctx, spec));
   lib.onTick((s) => { shared.time.value = s; });
+  if (lib.ctx) prebuildAtlases(lib.ctx);
 }
 export { LEAVES };
