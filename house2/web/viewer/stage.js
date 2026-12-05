@@ -31,7 +31,7 @@ THREE.ShaderChunk.envmap_physical_pars_fragment = `uniform vec3 uSkyOff;
 uniform vec3 uSkyGround;
 uniform float uSkyShare;
 uniform sampler2D uCanMap;      // r sky seen at the ground (up-facing), g at 1.2 m (upright), b at 4 m, a ground height
-uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), 0
+uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), panels
 uniform vec4 uCanK;             // on, the ground's light under a full crown, lowest height, height range (three y)
 float canV = 1.0;
 uniform sampler2D uBncMap;      // the ground's light (Stage.buildBounce): rgb sqrt(radiance / scale) (mipmapped), a its height
@@ -62,10 +62,20 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
         vec2 canQ = canP.xz + canH * ( 0.6 * canSide );           // an upright face reads the cell in front of it
         vec2 canUv = vec2( canQ.x - uCanXf.x, uCanXf.y - canQ.y ) * uCanXf.z;
         if ( canUv.x > 0.0 && canUv.x < 1.0 && canUv.y > 0.0 && canUv.y < 1.0 ) {
-          vec4 canT = texture2D( uCanMap, canUv );
+          float canPn = max( uCanXf.w, 1.0 );
+          vec4 canT = texture2D( uCanMap, vec2( canUv.x / canPn, canUv.y ) );
           float canDz = canP.y - ( uCanK.z + canT.a * uCanK.w );     // height over the ground / roof there
           float canUp = mix( canT.r, canT.b, smoothstep( 0.5, 4.0, canDz ) );
-          float canWall = mix( canT.g, canT.b, clamp( ( canDz - 1.2 ) / 2.8, 0.0, 1.0 ) );
+          float canHk = clamp( ( canDz - 1.2 ) / 2.8, 0.0, 1.0 );
+          float canWall = mix( canT.g, canT.b, canHk );
+          if ( canPn > 2.5 && canSide > 0.02 ) {      // the half of the sky the face looks into (+x, +z, -x, -z panels)
+            float canX = clamp( canUv.x, 0.002, 0.998 );
+            vec4 canD1 = texture2D( uCanMap, vec2( ( 1.0 + canX ) / 3.0, canUv.y ) );
+            vec4 canD4 = texture2D( uCanMap, vec2( ( 2.0 + canX ) / 3.0, canUv.y ) );
+            vec4 canW = vec4( max( canH.x, 0.0 ), max( canH.y, 0.0 ), max( - canH.x, 0.0 ), max( - canH.y, 0.0 ) );
+            canW /= max( canW.x + canW.y + canW.z + canW.w, 1e-3 );
+            canWall = mix( dot( canD1, canW ), dot( canD4, canW ), canHk );
+          }
           float canN = max( iblWn.y, 0.0 );
           canV = mix( canWall, canUp, canN * canN );
           canG = uCanK.y + ( 1.0 - uCanK.y ) * canT.r;
@@ -456,7 +466,9 @@ export class Stage {
     const u = (p[0] - D.x0) * D.k, v = (D.z0 + p[1]) * D.k;
     if (u <= 0 || u >= 1 || v <= 0 || v >= 1) return null;
     const i = (Math.floor(v * D.S) * D.S + Math.floor(u * D.S)) * 4, o = D.out;
-    return { up: o[i] / 255, side: o[i + 1] / 255, side4: o[i + 2] / 255, z0: CAN.yMin + o[i + 3] / 255 * CAN.yRange };
+    const dir = (h) => (D.dOut ? Array.from(D.dOut[h].subarray(i, i + 4), (v) => v / 255) : null);   // +x +z -x -z (three)
+    return { up: o[i] / 255, side: o[i + 1] / 255, side4: o[i + 2] / 255, z0: CAN.yMin + o[i + 3] / 255 * CAN.yRange,
+      dir: dir(0), dir4: dir(1) };
   }
 
   // The canopy map: the plan of the lot from straight above in cells of ~0.4 m -- the crowns' top and bottom heights
@@ -464,7 +476,11 @@ export class Stage {
   // surface (0.3, 1.2, 4 m) the share of the sky the crowns leave: 12 azimuths marched out to 45 m, an elevation band
   // hidden where a crown stands between its bottom and top; a crown lets its tau of the light through (gaps: CAN.tau,
   // the open birches CAN.open; plants under CAN.minH over their own ground are no crowns).  Weighted as
-  // an up-facing face (sin^2 bands) at 0.3 m, as an upright one (cos^2) at 1.2 and 4 m.  Drawn once after the load
+  // an up-facing face (sin^2 bands) at 0.3 m, as an upright one (cos^2) at 1.2 and 4 m -- the latter also per FACING
+  // (opts.dir, default on): an upright face sees only the half of the sky in front of it, the azimuths weighted by the
+  // cosine to its normal, kept for +x / +z / -x / -z (three) in two more panels of the texture (3 S x S: base | 1.2 m
+  // | 4 m) -- the isotropic mean darkened a wall facing an open lawn for the crowns behind it (p24's overcast fireplace
+  // 0.5 of the photo; with the canopy off 1.0).  Drawn once after the load
   // (~1-3 s); the sun does not enter.  The materials read it through the picture hook (the ShaderChunk patch above).
   async buildCanopy(opts = {}) {
     const t0 = performance.now(), r = this.renderer, scene = this.scene;
@@ -551,6 +567,14 @@ export class Stage {
       tanC.push(Math.tan((E[k] + E[k + 1]) / 2));
     }
     const NA = 12, sDx = [], sDy = [], sR = [], sA = [0];
+    // facing weights: azimuth a (its cells step (cos, sin) in (column, row); a row up the image is -z in three)
+    // against +x, +z, -x, -z
+    const DIR = opts.dir !== false, dW = [], dN = [0, 0, 0, 0];
+    for (let a = 0; a < NA; a++) {
+      const ang = (a + 0.5) * 2 * Math.PI / NA, ex = Math.cos(ang), ez = -Math.sin(ang);
+      dW.push([Math.max(0, ex), Math.max(0, ez), Math.max(0, -ex), Math.max(0, -ez)]);
+      for (let d = 0; d < 4; d++) dN[d] += dW[a][d];
+    }
     for (let a = 0; a < NA; a++) {
       const ang = (a + 0.5) * 2 * Math.PI / NA;
       let last = -1;
@@ -564,6 +588,7 @@ export class Stage {
       sA.push(sDx.length);
     }
     const H = [0.3, 1.2, 4.0], vis = [new Float32Array(N), new Float32Array(N), new Float32Array(N)];
+    const dv = DIR ? [new Float32Array(N * 4), new Float32Array(N * 4)] : null;
     const blocked = new Float32Array(NB), tMin = Math.min(CAN.tau, ...CAN.open.map((o) => o[1])) + 1e-3;
     let tStart = performance.now();
     for (let y = 0; y < S; y++) {
@@ -585,18 +610,21 @@ export class Stage {
               for (let k = 0; k < NB; k++) if (tj < blocked[k] && tanC[k] > lo && tanC[k] < hi) { blocked[k] = tj; if (tj <= tMin) nb++; }
               if (nb === NB) break;
             }
+            let va = 0;
             for (let k = 0; k < NB; k++) {
               const f = blocked[k];
-              vu += wUp[k] * f; vs += wSide[k] * f;
+              vu += wUp[k] * f; va += wSide[k] * f;
             }
+            vs += va;
+            if (dv && h > 0) for (let d = 0; d < 4; d++) dv[h - 1][i * 4 + d] += dW[a][d] * va / dN[d];
           }
           vis[h][i] = (h === 0 ? vu : vs) / NA;
         }
       }
       if (performance.now() - tStart > 40) { await new Promise((res) => setTimeout(res, 0)); tStart = performance.now(); }
     }
-    // a 3 x 3 blur (the march's steps are whole cells), then RGBA8
-    const out = new Uint8Array(N * 4);
+    // a 3 x 3 blur (the march's steps are whole cells), then RGBA8 (the facing panels beside it: tex)
+    const out = new Uint8Array(N * 4), dOut = dv ? [new Uint8Array(N * 4), new Uint8Array(N * 4)] : null;
     for (let y = 0; y < S; y++) {
       for (let x = 0; x < S; x++) {
         const i = y * S + x;
@@ -607,9 +635,21 @@ export class Stage {
           out[i * 4 + h] = Math.round(255 * s / n);
         }
         out[i * 4 + 3] = Math.round(255 * Math.min(Math.max((gnd[i] - CAN.yMin) / CAN.yRange, 0), 1));
+        if (dOut) for (let h = 0; h < 2; h++) for (let d = 0; d < 4; d++) {
+          let s = 0, n = 0;
+          for (let yy = Math.max(0, y - 1); yy <= Math.min(S - 1, y + 1); yy++)
+            for (let xx = Math.max(0, x - 1); xx <= Math.min(S - 1, x + 1); xx++) { s += dv[h][(yy * S + xx) * 4 + d]; n++; }
+          dOut[h][i * 4 + d] = Math.round(255 * Math.min(1, s / n));
+        }
       }
     }
-    const tex = new THREE.DataTexture(out, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+    const NP = dOut ? 3 : 1, texData = dOut ? new Uint8Array(N * 4 * 3) : out;
+    if (dOut) for (let y = 0; y < S; y++) {
+      texData.set(out.subarray(y * S * 4, (y + 1) * S * 4), y * S * 12);
+      texData.set(dOut[0].subarray(y * S * 4, (y + 1) * S * 4), y * S * 12 + S * 4);
+      texData.set(dOut[1].subarray(y * S * 4, (y + 1) * S * 4), y * S * 12 + S * 8);
+    }
+    const tex = new THREE.DataTexture(texData, S * NP, S, THREE.RGBAFormat, THREE.UnsignedByteType);
     tex.minFilter = tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -618,14 +658,14 @@ export class Stage {
     if (U.uCanMap.value && U.uCanMap.value !== this.canOff.uCanMap.value) U.uCanMap.value.dispose();
     U.uCanMap.value = tex;
     // texture row 0 = the bottom of the image = the map's +z (three) edge; column 0 its -x edge
-    U.uCanXf.value.set(c.x - half, c.z + half, 1 / (2 * half), 0);
+    U.uCanXf.value.set(c.x - half, c.z + half, 1 / (2 * half), NP);
     U.uCanK.value.x = opts.off ? 0 : 1;
-    this.canopyData = { out, S, x0: c.x - half, z0: c.z + half, k: 1 / (2 * half), top, tau };
+    this.canopyData = { out, dOut, S, x0: c.x - half, z0: c.z + half, k: 1 / (2 * half), top, tau };
     this.canFrame = { cam, c: c.clone(), half, S, cell };
     this.bounceDirty = true;
     let mean = 0, under = 0;
     for (let i = 0; i < N; i++) { mean += vis[0][i]; if (vis[0][i] < 0.6) under++; }
-    this.canopyInfo = { size: S, cell, half, meanUp: mean / N, under: under / N, ms: Math.round(performance.now() - t0) };
+    this.canopyInfo = { size: S, cell, half, dir: !!dOut, meanUp: mean / N, under: under / N, ms: Math.round(performance.now() - t0) };
     this.needs = true;
     return this.canopyInfo;
   }

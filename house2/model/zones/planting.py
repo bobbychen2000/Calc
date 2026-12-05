@@ -64,6 +64,10 @@ MATERIALS = {
     'pl_leaf_maple': dict(color=(0.20, 0.25, 0.06), roughness=0.95),      # Japanese maples (green-bronze in spring)
     'pl_leaf_red': dict(color=(0.30, 0.07, 0.04), roughness=0.95),        # the red-leaved maple
     'pl_leaf_conifer': dict(color=(0.022, 0.060, 0.030), roughness=0.95),
+    # round 4 (blobs lane): the hedges' own bodies (their look: a leaf-textured core under the fringe cards, calibrated
+    # on p22 / p18 apart from the belts' trees and the backdrop, which share pl_leaf / _light / _dark)
+    'pl_leaf_hedge': dict(color=(0.050, 0.075, 0.025), roughness=0.95),      # dark olive clipped evergreens (p18, 159.5 s)
+    'pl_leaf_hedge_yg': dict(color=(0.13, 0.17, 0.035), roughness=0.95),     # the yellow-green screen behind the north wall (p22)
     'pl_leaf_birch': dict(color=(0.17, 0.30, 0.07), roughness=0.9),       # the weeping birch's hanging strands (r3b:
     #   their own name, so the look can make them a bright, back-lit, fine-leafed veil -- hero ~(102, 112, 73) sRGB)
     'pl_rose': dict(color=(0.62, 0.16, 0.24), roughness=0.9),             # rose blooms on the tree roses (p27, p01)
@@ -556,11 +560,12 @@ def _gz(x, y):
 CARDS = os.environ.get('PLANT_CARDS', '1') != '0'
 C_BIRCH, C_PATIO, C_MAPLE, C_SHRUB, C_OAK = ('pl_leaf_card_birch', 'pl_leaf_card_patio', 'pl_leaf_card_maple',
                                              'pl_leaf_card_shrub', 'pl_leaf_card_oak')
-CARD_LAYOUT = {C_BIRCH: (4, 1), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2)}      # atlas cells
+C_HEDGE = 'pl_leaf_card_hedge'          # round 4 (blobs lane): the hedges' fringe cards
+CARD_LAYOUT = {C_BIRCH: (4, 1), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2), C_HEDGE: (2, 2)}      # atlas cells
 CARD_MARGIN = 0.006
 # the GLB's plain factors (other glTF viewers: no atlas there, the cards show as tinted quads)
 for _n, _c in ((C_BIRCH, (0.30, 0.36, 0.15)), (C_PATIO, (0.34, 0.40, 0.17)), (C_MAPLE, (0.22, 0.30, 0.08)),
-               (C_SHRUB, (0.15, 0.22, 0.08)), (C_OAK, (0.06, 0.09, 0.035))):
+               (C_SHRUB, (0.15, 0.22, 0.08)), (C_OAK, (0.06, 0.09, 0.035)), (C_HEDGE, (0.09, 0.12, 0.04))):
     MATERIALS[_n] = dict(color=_c, roughness=0.8, double=True)
 # shrub atlas cells (looks/cards.js): 0 round green leaves, 1 bronze-red, 2 lavender, 3 grassy blades, 4 white
 # blossom on twigs (the dogwood), 5 dark glossy green, 6 lime green, 7 a perennial with pink flowers (the beds' blooms); maple: 0 green-bronze palmate sprays, 1 lime,
@@ -814,6 +819,32 @@ def _pad_cards(cards, mat, cell, c, radii, R, nfn, rs2, n=6, size=(0.75, 1.0), f
         cards.card(mat, root, ax, sd, L, L * rs2.uniform(0.8, 0.95), ce, rs2.randint(8) if tint is None else tint, sh,
                    nfn, rows=2, droop=droop, flip=rs2.rand() < 0.5)
     return n
+
+
+# round 4 (blobs lane): a hedge keeps its blob body (the mass, its form under the clump shader) and gets leaf cards
+# along its top and side silhouettes -- a ragged leafy outline instead of a balloon's (the r4 judges: hedges read as
+# cauliflower / balloons; 0.5 m cards all over read as ivy).  Body material -> (the hedge's own body material, fringe
+# atlas cells: 0 yellow-green, 1 mid green, 2 dark olive, 3 dark blue-green).
+HEDGE_BODY = {'pl_leaf_light': ('pl_leaf_hedge_yg', (0,)), 'pl_leaf': ('pl_leaf_hedge', (1, 2)),
+              'pl_leaf_dark': ('pl_leaf_hedge', (2, 3))}
+HEDGE_FRINGE = dict(size=0.68, density=0.30, top=0.10, tilt=(0.35, 0.85))   # card size (m; x 0.75-1.3), per size^2
+
+
+def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None, size=None, top=None):
+    """Fringe cards over a hedge mound (centre c, radii) from its top down to `top` of its depth below the middle,
+    tilted out of the surface so that half of each card stands proud of it; one tint class per mound (+-1 a card).
+    Cards that would reach below zmin are left out.  Returns the number placed."""
+    F = HEDGE_FRINGE
+    size = F['size'] if size is None else size
+    top = F['top'] if top is None else top
+    c, radii = np.asarray(c, float), np.asarray(radii, float)
+    area = _ell_area(*radii) * (1 + top) / 2
+    n = max(2, int(round(area / (size * size) * (F['density'] if density is None else density))))
+    nfn = _ell_normals(c - (0, 0, radii[2] * 0.25), radii * (1, 1, 1.1), up=0.3)
+    n0 = cards.n
+    _shell(cards, C_HEDGE, cells, rs2, c, radii * 0.97, n, size, nfn, tilt=F['tilt'], top=top, out=(0.94, 1.04),
+           zmin=None if zmin is None else zmin + 0.03, shade=(3, 7), tag=tag, tints=int(rs2.randint(8)))
+    return cards.n - n0
 
 
 def _resample(P, k):
@@ -1943,20 +1974,38 @@ def shrubs():
             r *= 0.85                                    # tight clipped balls in the in-leaf frames
         c = off_walls(c, 0.5 * r)                        # r3b: its stem off any wall body, on its own bed's level
         _ball(geo, mat, c[0], c[1], r, k * r, rs, level=2)
-    # the row of ~6 clipped balls along the synthetic lawn's west edge
+    # round 4 (blobs lane): the hedges in their own body material with fringe cards (_hedge_fringe); hcards / hbury
+    hcards, hbury = (_Cards(), []) if CARDS else (None, None)
+    hmat = 'pl_leaf_hedge' if CARDS else 'pl_leaf_dark'
+
+    def fringe(c, radii, cells, key, **kw):
+        if hcards is not None:
+            tag = 'shr_%s_%d' % (key, len(hbury))
+            _hedge_fringe(hcards, cells, c, radii, _rs2(key, c[0], c[1]), tag=tag, **kw)
+            hbury.append((np.asarray(c, float), np.asarray(radii, float), tag))
+    # the row of ~6 clipped balls along the synthetic lawn's west edge (r4: p18 shows ONE clipped hedge, the balls run
+    # into each other -- 0.62 x the spacing, was 0.52: they only touched)
     rs = _seed('hedge_lawn_west')
     pg = _poly('site.hedge_lawn_west', 0.9)
     x0, y0, x1, y1 = pg.bounds
     n = 6
     for i in range(n):
         y = y0 + (i + 0.5) * (y1 - y0) / n
-        r = min(0.95, (y1 - y0) / n * 0.52)
-        _ball(geo, 'pl_leaf_dark', (x0 + x1) / 2 + rs.uniform(-0.1, 0.1), y, r, 1.35, rs, level=1, lump=0.08)
+        r = min(1.1, (y1 - y0) / n * (0.62 if CARDS else 0.52))
+        x = (x0 + x1) / 2 + rs.uniform(-0.1, 0.1)
+        _ball(geo, hmat, x, y, r, 1.35, rs, level=1, lump=0.08)
+        z = _gz(x, y)
+        fringe((x, y, z + 0.45 * 1.35), (r, r, 0.56 * 1.35), (2, 3), 'hedge_lawn_west', size=0.5, density=0.4,
+               top=0.0, zmin=z)
     # the hedge mass along the gravel path: overlapping mounds over its outline
     rs = _seed('hedge_path')
     pg = _poly('site.hedge_path', 1.0)
     for q in _scatter(pg.buffer(-0.35), 0.95, rs):
-        _ball(geo, 'pl_leaf_dark', q[0], q[1], 0.85, rs.uniform(1.1, 1.45), rs, level=0, lump=0.15)
+        hh = rs.uniform(1.1, 1.45)
+        _ball(geo, hmat, q[0], q[1], 0.85, hh, rs, level=0, lump=0.15)
+        z = _gz(q[0], q[1])
+        fringe((q[0], q[1], z + 0.45 * hh), (0.85, 0.85, 0.56 * hh), (2, 3), 'hedge_path', size=0.55, density=0.3,
+               top=0.0, zmin=z)
     # the west boundary screen: tall shrubs / small trees beside the driveway
     rs = _seed('hedge_west')
     ring = np.asarray(plan.aerial_ring(plan.site('site.hedge_west_boundary')['poly'], 2.0), float)
@@ -1967,9 +2016,13 @@ def shrubs():
         r = rs.uniform(1.3, 1.9)
         x = xm - 0.6 + rs.uniform(-0.4, 0.4)
         z = _gz(x, y)
-        blob(geo, 'pl_leaf_dark' if rs.rand() < 0.6 else 'pl_leaf', (x, y, z + 0.5 * h), (r, r, 0.55 * h), rs, level=1,
-             lump=0.2, zmin=z)
+        m = 'pl_leaf_dark' if rs.rand() < 0.6 else 'pl_leaf'
+        body, cells = HEDGE_BODY[m] if CARDS else (m, None)
+        if blob(geo, body, (x, y, z + 0.5 * h), (r, r, 0.55 * h), rs, level=1, lump=0.2, zmin=z):
+            fringe((x, y, z + 0.5 * h), (r, r, 0.55 * h), cells, 'hedge_west', zmin=z)
         y += r * 1.5
+    if hcards is not None:
+        hcards.flush(geo, clear=0.06, bury=hbury)
     # bed plants: low mounds (lavender / perennials) where the aerial shows them, scattered where it cannot (see
     # BED_PLANTS / BED_SCATTER); clear of the trees' feet and the surveyed shrubs
     from shapely.geometry import Polygon
@@ -2180,8 +2233,9 @@ def _belt(geo, pg, step, rs, pick, inner, skip=None, over=None, avoid=()):
     return n
 
 
-def _hedge(geo, pg, rs, mats, h0, h1, skip=None):
-    """The closed understorey / clipped hedge along a belt's lot side: mounds to the ground, 2.5-4 m high."""
+def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='hedge'):
+    """The closed understorey / clipped hedge along a belt's lot side: mounds to the ground, 2.5-4 m high.  Round 4:
+    each mound in the hedges' own body material, with fringe cards (cards; their mounds' ellipsoids go into bury)."""
     n = 0
     inner = pg.buffer(-0.75)        # r3: the mounds hang 0.4-0.75 m over the belt's edge = over the retaining walls'
     for g in getattr(inner, 'geoms', [inner]):     # tops, as p22 / p18 show (the walls stood bare and too light)
@@ -2204,8 +2258,13 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None):
             h = min(rs.uniform(h0, h1), sight_cap(q[0], q[1], r, skip) - z)
             if h < 1.2:
                 continue
-            blob(geo, mats[rs.randint(len(mats))], (q[0], q[1], z + 0.42 * h), (r, r, 0.60 * h), rs, level=1, lump=0.12,
-                 zmin=zmin)
+            m = mats[rs.randint(len(mats))]
+            body, cells = HEDGE_BODY.get(m, (m, (1,))) if cards is not None else (m, None)
+            c, radii = (q[0], q[1], z + 0.42 * h), (r, r, 0.60 * h)
+            if blob(geo, body, c, radii, rs, level=1, lump=0.12, zmin=zmin) and cards is not None:
+                tag = '%s%d' % (name, n)
+                _hedge_fringe(cards, cells, c, radii, _rs2(name, q[0], q[1]), zmin=zmin, tag=tag)
+                bury.append((np.asarray(c, float), np.asarray(radii, float), tag))
             n += 1
     return n
 
@@ -2361,12 +2420,15 @@ def belts():
     # the screens are closed down to the ground: a hedge / understorey mass along each belt's lot side (frame 125.0 s:
     # a yellow-green hedge wall behind the north retaining wall; 159.5 s: a dark clipped hedge along the south side)
     nh = 0
+    hcards, hbury = (_Cards(), []) if CARDS else (None, None)
     for pg, name, mats, h0, h1, sk in ((pn, 'hedge_n', ('pl_leaf_light', 'pl_leaf_light', 'pl_leaf'), 2.8, 4.0, None),
                                        (pe, 'hedge_e', ('pl_leaf', 'pl_leaf_dark'), 2.5, 3.6, SIGHT_SKIP['east']),
                                        (ps, 'hedge_s', ('pl_leaf_dark', 'pl_leaf_dark', 'pl_leaf'), 2.5, 3.6, None)):
         for g in getattr(pg, 'geoms', [pg]):
             if g.area > 4.0:
-                nh += _hedge(geo, g, _seed(name), mats, h0, h1, sk)
+                nh += _hedge(geo, g, _seed(name), mats, h0, h1, sk, cards=hcards, bury=hbury, name=name)
+    if hcards is not None:
+        hcards.flush(geo, clear=0.06, bury=hbury)
     # the big live oak NE of the fireplace (r3): p22 sees its dark dome behind the fireplace, 11.4 m wide, top 12 m over
     # the pool deck at its range (25 m); in p28 it hides the fireplace and the pool's north corner (the aerial's
     # canopy pixel (1680, 180) meets p28's crown top at 8 m, 3.5 m SW of the stem).  It stands above the sight lines

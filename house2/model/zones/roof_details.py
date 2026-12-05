@@ -648,10 +648,10 @@ def gutter_runs():
             le = float(np.linalg.norm(e))
             if le < 1e-6 or abs((e / le) @ d) < np.cos(np.radians(10.0)):
                 continue
-            u = np.clip(((Q - P['a'][:2]) @ e) / le ** 2, 0.0, 1.0)
+            u = ((Q - P['a'][:2]) @ e) / le ** 2
             lat = np.linalg.norm(Q - (P['a'][:2] + u[:, None] * e), axis=1)
-            zp = P['za'] + (P['zb'] - P['za']) * u
-            free &= ~((lat < 0.10) & (np.abs(zp - zt) < 0.25))
+            zp = P['za'] + (P['zb'] - P['za']) * np.clip(u, 0.0, 1.0)
+            free &= ~((lat < 0.10) & (u > 0.0) & (u < 1.0) & (np.abs(zp - zt) < 0.25))
         i = 0
         while i < n:
             if not free[i]:
@@ -707,13 +707,8 @@ def downspouts(geo, runs):
     if walls is None:
         return 0
     shp = [(rp, Polygon(rp.xy).buffer(0.15, join_style=2)) for rp in _built()]
-    corners = []
-    for P in runs:
-        if P['kind'] != 'eave' or P['L'] < DOWNSPOUT_MIN_RUN:
-            continue
-        for q, other in ((P['a'], P['b']), (P['b'], P['a'])):
-            if all(np.linalg.norm(q[:2] - c[0][:2]) > 0.6 for c in corners):
-                corners.append((q, other, P))
+    corners = [(q, other, P) for P in runs if P['kind'] == 'eave' and P['L'] >= DOWNSPOUT_MIN_RUN
+               for q, other in ((P['a'], P['b']), (P['b'], P['a']))]     # every run end (one pipe a corner, below)
     sec = [(-0.04, -0.03), (0.04, -0.03), (0.04, 0.03), (-0.04, 0.03)]
     placed = []
     for q, other, P in corners:

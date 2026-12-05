@@ -629,6 +629,7 @@ float plIn = 1.0;            // depth in the crown: 0 at its centre, 1 at its ri
 float plOne = 0.0;           // 1: the crown is one piece (a lobe, a single lump): its whole surface is its outside
 vec3 plCh = vec3( 0.5 );     // three random numbers per crown
 float plClump = 0.5;
+float plForm = 0.5;          // the clump term the bump reads (r4: band-limited -- no per-pixel noise in the normals)
 float plLeafH = 0.5;
 vec3 plSun = vec3( 0.0 );
 vec3 plThrough = vec3( 0.0 );
@@ -693,6 +694,11 @@ const FOL_FRAG = `
     vec3 plQ = vPlP / plSz;
     float plId, plDome;
     #ifdef PL_CL3D
+    {      // the single leaves fade to their mean where a leaf is under ~2-4 px: their thresholds (gaps, ragged edge) and
+           // their bump had drawn a per-pixel speckle -- the 'camouflage pixel texture' at 10-40 m
+      float plKl = 1.0 - smoothstep( 1.5, 4.0, length( fwidth( vPlP ) ) * uPlS.y * 512.0 );
+      plL.rgb = mix( vec3( 0.57, 0.56, 0.5 ), plL.rgb, plKl );
+    }
     // one fetch of the baked volume: drifted by the clump-scale noise already at hand, each crown its own part of the tile
     vec3 plOfs = plCR > 0.0 ? plCh * 8.0 : vec3( 0.0 );
     plQ += ( plC.rgb - 0.5 ) * 1.4 + plOfs;
@@ -723,8 +729,10 @@ const FOL_FRAG = `
   // (r4: the big clumps' domes, a gentle drift of the macro noise besides -- its 2.6 x blotches read as camouflage)
   plClump = clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25 * uPlCl3M.w + ( plC.r - 0.5 ) * mix( 2.6, 0.6, uPlCl3M.w ) + ( plC2.g - 0.5 ) * mix( 1.5, 0.35, uPlCl3M.w ), 0.0, 1.0 );
   plMac = mix( plC.b, 0.5 + ( plBigId - 0.5 ) * 0.8 + ( plC.b - 0.5 ) * 0.35, uPlCl3M.w );
+  plForm = mix( plClump, clamp( 0.5 + ( plBig - uPlCl3M.y ) * 1.25, 0.0, 1.0 ), uPlCl3M.w );
   #else
   plClump = clamp( ( plC.r - 0.5 ) * 2.6 + ( plC2.g - 0.5 ) * 1.5 + 0.5, 0.0, 1.0 );
+  plForm = plClump;
   #endif
   plLeafH = plL.r;
   float plNdv = abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
@@ -819,7 +827,7 @@ const FOL_BUMP = `
     vec3 plCn = ( viewMatrix * vec4( vPlP - vPlC.xyz, 0.0 ) ).xyz;
     if ( dot( plCn, plCn ) > 1e-6 ) normal = normalize( mix( normal, normalize( plCn ), uPlRound ) );
   }
-  float plHt = uPlS.z * plClump + uPlS.w * plLeafH + uPlCl.y * plLeafH;
+  float plHt = uPlS.z * plForm + uPlS.w * plLeafH + uPlCl.y * plLeafH;
   vec3 plDx = dFdx( - vViewPosition ), plDy = dFdy( - vViewPosition );
   float plHx = dFdx( plHt ), plHy = dFdy( plHt );
   vec3 plR1 = cross( plDy, normal ), plR2 = cross( normal, plDx );
@@ -1079,6 +1087,10 @@ const LEAVES = {
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
   pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },
+  // r4 (blobs lane): the hedges' bodies under their fringe cards -- a leaf-textured dark green core, not near-black;
+  // dense (never see-through), small clusters.  p22's yellow-green screen: the mass 57 64 30, p10 15 / p50 44
+  pl_leaf_hedge: { color: [0.062, 0.088, 0.032], depth: 0.38, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.08, gap: 0.5, cluster: 0.30, big: 2.6 },
+  pl_leaf_hedge_yg: { color: [0.17, 0.215, 0.045], depth: 0.32, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.1, gap: 0.45, cluster: 0.30, big: 2.6 },
   pl_leaf_conifer: { color: [0.026, 0.048, 0.027], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
   // the dogwood by the porch, the flowering trees (hero, p01 in spring): white blossom on nearly bare twigs -- four
   // fifths of the 'leaves' are flowers, the rest young leaves, the crown see-through

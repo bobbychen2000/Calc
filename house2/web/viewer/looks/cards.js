@@ -360,6 +360,12 @@ const PAL = {
   mapleLime: { main: [[150, 172, 70], [164, 184, 80], [136, 160, 62], [156, 176, 92]], accent: [[184, 192, 100], [120, 146, 56]], twig: [96, 80, 62] },
   mapleYellow: { main: [[176, 172, 70], [188, 182, 82], [160, 160, 62], [182, 176, 96]], accent: [[200, 190, 110], [150, 160, 70]], twig: [104, 86, 64] },
   oak: { main: [[52, 66, 30], [60, 74, 34], [44, 58, 26], [66, 80, 40]], accent: [[92, 104, 52], [36, 48, 22], [80, 86, 50]], twig: [62, 52, 42] },
+  // r4 (blobs lane): the hedges' fringes -- p22's yellow-green screen behind the north wall (lit leaves ~150 165 70,
+  // the mass 57 64 30), the mid-green and the dark olive clipped evergreens (p18, frame 159.5 s)
+  hedgeYG: { main: [[124, 140, 46], [136, 150, 52], [110, 126, 40], [128, 140, 62]], accent: [[160, 166, 78], [88, 106, 34], [146, 150, 92]], twig: [84, 70, 52] },
+  hedgeMid: { main: [[76, 100, 38], [86, 110, 42], [68, 90, 34], [82, 104, 50]], accent: [[118, 136, 62], [52, 74, 30]], twig: [70, 58, 44] },
+  hedgeOlive: { main: [[58, 70, 30], [66, 78, 34], [50, 62, 26], [70, 82, 42]], accent: [[96, 108, 54], [40, 52, 24], [84, 92, 56]], twig: [62, 52, 42] },
+  hedgeBlue: { main: [[46, 62, 38], [54, 70, 44], [40, 54, 34], [58, 74, 52]], accent: [[86, 104, 72], [32, 46, 28]], twig: [58, 50, 42] },
 };
 
 // through: [r, g, b, k] colour and amount of the light through the leaves (only the outer cards: x (shade class / 7)^2,
@@ -405,13 +411,20 @@ const LEAVES = {
       drawCluster(PAL.lime, { n: 620, len: 0.048, wid: 0.55, rad: 0.44, belly: 0.42, tipw: 0.7, gloss: 0.06, holes: 0.3 }),
       drawFlowers,
     ][k](c, R, k) },
+  // r4 (blobs lane): the FRINGE of the hedges' blob bodies (planting.py _hedge_fringe): 0.5-0.9 m cards along their tops
+  // and sides, a mat of ~900 small leaves (2-3 cm on a 0.75 m card) with a ragged outline; cells 0 yellow-green (the
+  // north screen), 1 mid green, 2 dark olive, 3 dark blue-green
+  pl_leaf_card_hedge: { size: [1024, 1024], atlas: [2, 2], seed: 666, rough: 0.8, cut: 0.4, sway: 0.004, through: [0.7, 0.85, 0.3, 0.5], vary: [0.14, 0.05, 0.35], env: 0.7, envD: 0.85,
+    gain: [1, 1, 1], sat: 1.0, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.35, 0.4, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
+    draw: drawCluster(PAL.hedgeMid, { n: 900, len: 0.032, wid: 0.5, rad: 0.47, core: 0.45, belly: 0.42, tipw: 0.6, accent: 0.2, twigs: 2, gloss: 0.12, holes: 0.55,
+      cells: [{ pal: PAL.hedgeYG }, { pal: PAL.hedgeMid }, { pal: PAL.hedgeOlive }, { pal: PAL.hedgeBlue, gloss: 0.25 }] }) },
   pl_leaf_card_oak: { size: [512, 512], atlas: [2, 2], seed: 444, rough: 0.8, cut: 0.4, sway: 0.006, through: [0.6, 0.7, 0.3, 0.45], vary: [0.10, 0.04, 0.35], env: 0.75, envD: 0.85,
     gain: [1, 1, 1], sat: 0.95, tip: [0.25, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.5, 0.35, 0.6, 5], cov: [0.06, 0.55], edge: [0.12, 0.3],
     draw: drawCluster(PAL.oak, { n: 650, len: 0.045, wid: 0.45, rad: 0.45, belly: 0.4, tipw: 0.6, accent: 0.2, twigs: 3, gloss: 0.15,
       cells: [{}, { n: 600, core: 0.5 }, { n: 560, holes: 0.25 }, { n: 220, rad: 0.38, twigs: 8, holes: 0.05 }] }) },
 };
 // look development: per-class JSON overrides
-for (const [k, name] of [['b', 'birch'], ['p', 'patio'], ['m', 'maple'], ['s', 'shrub'], ['o', 'oak']]) {
+for (const [k, name] of [['b', 'birch'], ['p', 'patio'], ['m', 'maple'], ['s', 'shrub'], ['o', 'oak'], ['h', 'hedge']]) {
   const v = Q.get('card_' + k);
   if (!v) continue;
   try { Object.assign(LEAVES['pl_leaf_card_' + name], JSON.parse(v)); } catch (e) { console.warn('card_' + k + ': not JSON', e); }

@@ -328,7 +328,7 @@ const FAR_MAIN = /* glsl */`
 vec3 bdHit = vBdP;
 vec3 bdN = vec3( 0.0, 1.0, 0.0 );
 vec3 bdAlb = vec3( 0.1 );
-float bdAO = 1.0, bdSunVis = 1.0, bdHaze = 0.0, bdWater = 0.0;
+float bdAO = 1.0, bdSunVis = 1.0, bdHaze = 0.0, bdWater = 0.0, bdCrown = 0.0;
 vec3 bdHazeCol = vec3( 0.8 );
 {
   vec3 V = normalize( vBdP - cameraPosition );
@@ -472,6 +472,7 @@ vec3 bdHazeCol = vec3( 0.8 );
     // a gap between crowns seen on the mean canopy: the shaded floor / lower crowns
     bdAlb = mix( bdAlb, mix( dark, floorC, 0.4 ) * 0.8, gapK );
     bdAO = mix( bdAO, 0.5, gapK );
+    bdCrown = 1.0;
   } else if ( hHouse > 0.05 && hz > 0.08 ) {
     // a house: roof planes (hip) or a wall
     float eave = hh2.z < 0.7 ? 2.9 + 0.6 * hh2.z : 5.6 + 0.6 * hh2.z;
@@ -543,6 +544,16 @@ vec3 bdHazeCol = vec3( 0.8 );
       vis = min( vis, smoothstep( -0.6, 0.6, zr - bdField( q, rp, bdMaskAt( q ), fpH ) ) );
     }
     bdSunVis = mix( vis, 1.0, 0.5 * lk * step( 0.05, best ) );
+  }
+  // (r10d) a canopy's phase law: the leaves the camera sees are the sunlit ones when the sun stands behind it (the
+  // hotspot) and the shaded ones when it looks toward the sun -- the approach frame looks at az 34 into a sun at az 33 /
+  // el 59 (its ridge forest 46-59; r10c's smooth Lambert crowns 100-114), p28 has the sun behind-left (its mid canopy
+  // 86-92 against 65-72)
+  {
+    float hot = dot( normalize( cameraPosition - bdHit ), sunW );
+    float ph = smoothstep( -0.6, 0.6, hot );
+    bdSunVis *= mix( 1.0, mix( 0.40, 1.25, ph ), bdCrown );
+    bdAlb *= mix( 1.0, mix( 0.72, 1.10, ph ), bdCrown );
   }
   // ---- aerial perspective
   float dist = length( bdHit - cameraPosition );
