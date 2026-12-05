@@ -32,6 +32,11 @@ MATERIALS = {
     'pl_far_roof_grey': dict(color=(0.20, 0.20, 0.21), roughness=0.85),
     'pl_far_roof_tile': dict(color=(0.42, 0.22, 0.13), roughness=0.85),
     'pl_far_roof_light': dict(color=(0.45, 0.43, 0.40), roughness=0.85),
+    # (r10) the neighbours' openings and the pool coping
+    'pl_nb_window': dict(color=(0.03, 0.035, 0.04), roughness=0.3),
+    'pl_nb_door': dict(color=(0.06, 0.045, 0.035), roughness=0.6),
+    'pl_nb_garage': dict(color=(0.62, 0.60, 0.56), roughness=0.8),
+    'pl_nb_coping': dict(color=(0.60, 0.58, 0.54), roughness=0.9),
 }
 
 X0, Y0, X1, Y1 = plan.EXTENT
@@ -45,9 +50,23 @@ CX, CY = (X0 + X1) / 2, (Y0 + Y1) / 2          # the lot's centre: the far field
 # 650 m, the distant flats rise to B by 1180 m and on by B2 to the hills' foot rh (toward the bay: marsh, then the
 # bay, a strip tilted up to the hills' foot so that its far side shows over its width as in p28, rows 278-295 through
 # p28's camera); from rh the hills rise to the rim's skyline H (toward the bay 74-116 m: p28 rows 216-278).
+# (r10) B2 toward the bay 33 -> 22 m: the bay had landed 16-24 px above p28's (rows 294-307 at az 221: z 47 at 1380 m,
+# 59 at 1690 m).  tilt: p28's far rays are not only ~1 deg off in pitch but rolled -- the rows of the flats / bay / hill
+# foot over the bay's sector need the distant rise x (1 + 0.0045 d + 0.00005 d^2), d = deg from 221.2 (0.92 at 195 deg,
+# 1.16 at 248; fitted on the photo rows of 5 azimuths x 4 radii), full within 40 deg, faded out by 62.  bay: the water
+# from 1380 m to the hills' foot - 30 m (the shader's bdLand; p28 rows 307 .. 294).
 TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(135.0, 0.13), flat=(650.0, 1180.0), B=(41.0, 0.0, -41.0),
-            B2=(22.0, 11.0, 18.0), rim=1840.0, rh=(1520.0, 200.0), H=(95.0, 205.0, 0.22))
-RS, RR, HMAX = 126.0, 150.0, 15.0              # sheet: from RS (on the ground) to full height at RR; crown layer depth
+            B2=(22.0, 0.0, 18.0), rim=1840.0, rh=(1520.0, 200.0), H=(95.0, 205.0, 0.22),
+            tilt=(221.2, 40.0, 62.0, 0.0045, 0.00005), bay=(1380.0, 30.0))
+# (r10) the rim's skyline over the bay's sector: p28's own skyline (rows 230-290, cols 4-2500 every 12 px) cast through
+# its camera onto the rim cylinder (z at r = rim every 1.5 deg from 186 deg; medians of 3): the sine law's skyline had
+# stepped along the sheet's facets and stood ~26 px low at col 2300.  Blended into the law over 6 deg at both ends.
+PROFILE = (186.0, 1.5, [107.8, 109.3, 103.7, 98.5, 94.7, 85.7, 84.6, 82.8, 81.5, 79.9, 78.0, 79.6, 81.7, 85.2, 91.8,
+                        96.3, 96.8, 95.2, 93.6, 94.0, 94.2, 93.1, 93.6, 91.5, 91.0, 98.2, 99.3, 93.9, 91.7, 89.0, 87.4,
+                        90.2, 92.1, 94.2, 95.9, 91.6, 89.6, 89.2, 89.5, 91.2, 94.0, 94.4, 97.8, 98.5, 98.5, 98.5])
+# (r10) the far field starts at 88 m (was 126): the mesh ring could not close the canopy between the lot and 150 m
+# within the zone's 50k triangles (p28 / the orbit show it closed); the shader's crowns take over from RR
+RS, RR, HMAX = 88.0, 104.0, 15.0               # sheet: from RS (on the ground) to full height at RR; crown layer depth
 
 
 def terrain(x, y):
@@ -63,10 +82,22 @@ def terrain(x, y):
     b = T['B'][0] + T['B'][1] * wsw + T['B'][2] * wne
     rh = T['rh'][0] + T['rh'][1] * wsw
     b2 = T['B2'][0] + T['B2'][1] * wsw + T['B2'][2] * wne
-    base = (T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0]) + b * ss(T['flat'][0], T['flat'][1], r)
-            + b2 * np.clip((r - T['flat'][1]) / (rh - T['flat'][1]), 0.0, 1.0))
+    deg = np.mod(np.degrees(a), 360.0)
+    tc, tw0, tw1, tl, tq = T['tilt']
+    dl = np.mod(deg - tc + 180.0, 360.0) - 180.0
+    f = 1.0 + (1.0 - ss(tw0, tw1, np.abs(dl))) * (tl * dl + tq * dl * dl)
+    base = (T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0])
+            + f * (b * ss(T['flat'][0], T['flat'][1], r) + b2 * np.clip((r - T['flat'][1]) / (rh - T['flat'][1]), 0.0, 1.0)))
     n = 0.5 * np.sin(5 * a + 1.3) + 0.3 * np.sin(11 * a + 4.1) + 0.2 * np.sin(23 * a + 0.7)
     h = T['z0'] + (T['H'][0] + T['H'][1] * wne) * (1 + T['H'][2] * n)
+    a0, st, P = PROFILE
+    P = np.asarray(P)
+    u = np.clip((deg - a0) / st, 0.0, len(P) - 1.0)
+    i = np.minimum(np.floor(u).astype(int), len(P) - 2)
+    pv = P[i] + (P[i + 1] - P[i]) * (u - i)
+    a1 = a0 + st * (len(P) - 1)
+    wp = ss(a0 - 6.0, a0, deg) * (1.0 - ss(a1, a1 + 6.0, deg))
+    h = h + (pv - h) * wp
     return base + (np.maximum(h, base + 10.0) - base) * ss(rh, T['rim'], r)
 
 
@@ -109,33 +140,48 @@ def _block(geo, c, size, ang, z0, eave, pitch, wall, roof, over=0.5, flat_top=No
 # SW of the lot (a main block and the wing toward the street), B: the white two-storey with tile beyond it, D: the big
 # grey slate house W of the lot, E: the stone pool house with its pool and deck, W of the lot.
 NEIGHBOURS = [
-    dict(id='A1', c=(7.5, -68.5), size=(18.0, 17.0), ang=-44, eave=4.8, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile'),
-    dict(id='A2', c=(-3.6, -55.3), size=(13.8, 10.0), ang=-19.5, eave=4.4, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile'),
-    dict(id='B', c=(-14.0, -122.0), size=(20.0, 14.0), ang=-30, eave=6.2, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile'),
-    dict(id='Bw', c=(-40.8, -138.5), size=(12.0, 10.0), ang=-30, eave=3.6, pitch=0.5, wall='pl_nb_stucco', roof='pl_far_roof_light'),
-    dict(id='D1', c=(-67.5, -35.3), size=(23.5, 11.0), ang=90, eave=6.0, pitch=30, wall='pl_nb_stucco', roof='pl_nb_slate'),
-    dict(id='D2', c=(-59.5, -32.5), size=(11.0, 6.0), ang=90, eave=3.5, pitch=28, wall='pl_nb_stucco', roof='pl_nb_slate'),
-    dict(id='E', c=(-78.9, 2.8), size=(9.3, 6.5), ang=82, eave=3.0, pitch=24, wall='pl_nb_stone', roof='pl_nb_slate'),
+    dict(id='A1', c=(7.5, -68.5), size=(18.0, 17.0), ang=-44, eave=4.8, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile',
+         floors=2, garage=(-1, 0.25)),
+    dict(id='A2', c=(-3.6, -55.3), size=(13.8, 10.0), ang=-19.5, eave=4.4, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile',
+         floors=1),
+    dict(id='B', c=(-14.0, -122.0), size=(20.0, 14.0), ang=-30, eave=6.2, pitch=22, wall='pl_nb_stucco', roof='pl_nb_tile',
+         floors=2),
+    dict(id='Bw', c=(-40.8, -138.5), size=(12.0, 10.0), ang=-30, eave=3.6, pitch=0.5, wall='pl_nb_stucco', roof='pl_far_roof_light',
+         floors=1),
+    dict(id='D1', c=(-67.5, -35.3), size=(23.5, 11.0), ang=90, eave=6.0, pitch=30, wall='pl_nb_stucco', roof='pl_nb_slate',
+         floors=2),
+    dict(id='D2', c=(-59.5, -32.5), size=(11.0, 6.0), ang=90, eave=3.5, pitch=28, wall='pl_nb_stucco', roof='pl_nb_slate',
+         floors=1),
+    # (r10) E re-cast on p28 / frame 160.5 s: 8.6 x 6.5 m, its eaves 2.65 m over the deck (0.30), a steep slate hip; the
+    # three arched doors on its pool side (+x)
+    dict(id='E', c=(-80.3, 2.2), size=(8.6, 6.5), ang=90.7, eave=2.35, pitch=35, wall='pl_nb_stone', roof='pl_nb_slate',
+         floors=0, base=0.30),
 ]
-NB_POOL = [(-67.9, -10.0), (-65.3, 7.5), (-70.4, 6.5), (-70.6, -8.8)]      # p28's corners cast at the deck's level
-NB_DECK = [(-62.5, -13.0), (-61.0, 10.5), (-74.0, 11.5), (-75.5, -13.0)]
+# (r10) the pool re-cast as the rectangle p28 / frame 160.5 s show (~6.6 x 16 m; the r5 quad was half as wide), its
+# coping round it, the deck from the pool house to the lawn
+NB_POOL = [(-65.5, -8.5), (-64.3, 7.4), (-70.9, 7.9), (-72.1, -8.0)]
+NB_DECK = [(-63.0, -10.5), (-63.0, 12.5), (-77.5, 12.5), (-77.5, -10.5)]
 NB_LAWN = [(-48.0, -16.0), (-48.0, 21.0), (-62.0, 22.0), (-62.0, -16.0)]
 POOLS = [dict(ring=NB_POOL, z=0.33)]
+# D's chimneys (p28: two stacks over the slate roof's west slope, tops cast at 9.0 / 8.5 m)
+D_CHIMNEYS = [(-68.6, -33.9, 9.0), (-68.8, -28.7, 8.5)]
 # mid-distance houses on p28 (roof centres cast at 3 m; size / roof by look): x, y, length, width, angle, eave, roof
+# (r10: the two cast into the field / onto the freeway -- (-235.9, -106.9), (-339.1, -72.1) -- are gone: p28 shows open
+# grass there)
 MID_HOUSES = [
     (-146.3, -395.0, 18, 11, -30, 5.5, 'tile'), (-149.0, -348.4, 16, 10, 60, 4.0, 'tile'), (-105.9, -369.3, 20, 12, -30, 3.2, 'grey'),
     (-77.1, -195.3, 24, 11, -40, 3.0, 'grey'), (-141.9, -248.6, 15, 10, -35, 3.2, 'light'), (-180.7, -176.0, 22, 10, -35, 3.0, 'grey'),
     (-133.8, -70.6, 20, 9, -20, 3.0, 'grey'), (-106.7, -24.4, 18, 8, 80, 2.8, 'grey'), (-108.8, -0.3, 11, 8, 75, 2.8, 'light'),
-    (-101.5, 9.5, 9, 6, 80, 2.8, 'grey'), (-123.6, 14.7, 12, 8, 80, 3.0, 'grey'), (-235.9, -106.9, 20, 11, -30, 3.2, 'light'),
-    (-339.1, -72.1, 24, 12, -30, 3.5, 'grey'), (-128.3, -164.8, 18, 11, -40, 3.2, 'tile'), (-42.4, -185.8, 18, 12, -30, 4.5, 'tile'),
+    (-101.5, 9.5, 9, 6, 80, 2.8, 'grey'), (-123.6, 14.7, 12, 8, 80, 3.0, 'grey'),
+    (-128.3, -164.8, 18, 11, -40, 3.2, 'tile'), (-42.4, -185.8, 18, 12, -30, 4.5, 'tile'),
 ]
-# the open land p28 shows: the freeway (a straight NS band ~600 m W of the lot) and the green fields either side of it;
-# the road between A and B
+# the open land p28 shows: the freeway (a straight NS band ~600 m W of the lot) and the green fields either side of it
+# (r10: the 7 m road between A and B is gone -- the band p28 shows there is zone ground's street, and the drawn road
+# crossed a yard with a hot tub)
 FIELDS = [[(-198.0, -127.0), (-262.0, -178.0), (-292.0, -190.0), (-300.0, -120.0), (-330.0, 2.0), (-255.0, -4.0),
            (-198.0, -61.0)],
           [(-340.0, -150.0), (-430.0, -250.0), (-610.0, -60.0), (-350.0, 6.0)]]
-ROADS = [(40.0, [(-235.0, -700.0), (-270.0, -330.0), (-300.0, -120.0), (-335.0, 0.0), (-380.0, 160.0), (-440.0, 420.0)]),
-         (7.0, [(30.0, -128.0), (2.6, -102.0), (-18.6, -80.6), (-36.0, -62.0)])]
+ROADS = [(40.0, [(-235.0, -700.0), (-270.0, -330.0), (-300.0, -120.0), (-335.0, 0.0), (-380.0, 160.0), (-440.0, 420.0)])]
 CONIFER_CLUMPS = [(-105.0, -95.0), (95.0, 80.0), (-30.0, 120.0), (-160.0, -120.0), (-60.0, -230.0), (120.0, -140.0),
                   (180.0, 60.0), (-210.0, 40.0)]
 
@@ -144,7 +190,6 @@ CONIFER_CLUMPS = [(-105.0, -95.0), (95.0, 80.0), (-30.0, 120.0), (-160.0, -120.0
 # of the 2000-px comparison): the ring's crowns and the far field's first ~70 m toward it stay under those sight lines
 # (r5: the field's near half had been hidden behind 12-16 m crowns at 150-200 m that p28 shows as lawns and bare trees)
 P28_EYE = (50.6, 33.6, 38.1)
-FIELD_VIEW_CLEAR = [(-165.0, -80.0, 38.0, 30.0, 27.0)]       # (x, y, half length, half width, angle deg)
 _FIELD_PTS = None
 
 
@@ -207,11 +252,115 @@ def _keepouts():
     return k
 
 
+def _face_quad(geo, mat, base, t, n, s0, s1, z0, z1, off=0.04):
+    """A quad on a vertical face: base = a point of the face at z 0, t = its horizontal axis, n = its outward normal."""
+    b = np.asarray(base, float) + n * off
+    P = lambda s, z: b + t * s + np.array([0.0, 0.0, z])
+    geo.poly(mat, [P(s0, z0), P(s1, z0), P(s1, z1), P(s0, z1)])
+
+
+def _arch(geo, mat, base, t, n, s, w, z0, z1, off=0.04, k=6):
+    """An arched opening on a face: centre s, width w, from z0 to the arch's top z1 (a half round over the jambs)."""
+    b = np.asarray(base, float) + n * off
+    r = w / 2
+    zs = z1 - r
+    pts = [b + t * (s - r) + [0, 0, z0], b + t * (s + r) + [0, 0, z0]]
+    for i in range(k + 1):
+        a = math.pi * i / k
+        pts.append(b + t * (s + r * math.cos(a)) + [0, 0, zs + r * math.sin(a)])
+    geo.poly(mat, pts[:2] + pts[2:])
+
+
+def _openings(geo, nb, z0, zf):
+    """(r10) windows (dark glass), a front door and a garage door on a neighbour's walls: p28 shows every house with its
+    rows of dark windows; the r5 blocks were blank."""
+    ca, sa = math.cos(math.radians(nb['ang'])), math.sin(math.radians(nb['ang']))
+    ex, ey = np.array([ca, sa, 0.0]), np.array([-sa, ca, 0.0])
+    o = np.array([nb['c'][0], nb['c'][1], 0.0])
+    lx, ly = nb['size'][0] / 2, nb['size'][1] / 2
+    rs = _seed('open' + nb['id'])
+    eave = zf + nb['eave']
+    rows = [(zf + 0.9, zf + 2.2)]
+    if nb.get('floors', 1) >= 2 and eave - zf > 5.0:
+        rows.append((zf + 3.6, zf + min(4.9, nb['eave'] - 0.5)))
+    garage = nb.get('garage')
+    for k, (n, half, along) in enumerate(((ey, ly, lx), (-ey, ly, lx), (ex, lx, ly), (-ex, lx, ly))):
+        t = np.cross([0.0, 0.0, 1.0], n)
+        base = o + n * half
+        m = max(1, int((2 * along - 2.0) / 3.4))
+        step = (2 * along - 2.0) / m
+        door = rs.randint(m) if k == 0 else -1
+        for i in range(m):
+            s = -along + 1.0 + step * (i + 0.5)
+            if garage and k == (0 if garage[0] < 0 else 1) and abs(s / along - garage[1]) < 0.3:
+                continue
+            for j, (za, zb) in enumerate(rows):
+                if i == door and j == 0:
+                    _face_quad(geo, 'pl_nb_door', base, t, n, s - 0.55, s + 0.55, zf + 0.05, zf + 2.25)
+                elif rs.rand() < 0.86:
+                    w = 0.65 if rs.rand() < 0.6 else 1.1
+                    _face_quad(geo, 'pl_nb_window', base, t, n, s - w, s + w, za, zb)
+        if garage and k == (0 if garage[0] < 0 else 1):
+            s = garage[1] * along
+            _face_quad(geo, 'pl_nb_garage', base, t, n, s - 2.6, s + 2.6, zf + 0.02, zf + 2.4)
+
+
+def _dormer(geo, nb, zf, s, side=-1, w=2.4, h=1.5):
+    """A gable dormer on a hip block's long slope (side -1: the -y slope), s along the ridge."""
+    ca, sa = math.cos(math.radians(nb['ang'])), math.sin(math.radians(nb['ang']))
+    ex, ey = np.array([ca, sa, 0.0]), np.array([-sa, ca, 0.0])
+    o = np.array([nb['c'][0], nb['c'][1], 0.0])
+    ly = nb['size'][1] / 2 + 0.5
+    tp = math.tan(math.radians(nb['pitch']))
+    eave = zf + nb['eave']
+    n = ey * side
+    d0 = 1.3                                            # the face's distance in from the eave line
+    zr = eave + d0 * tp
+    face = o + ex * s + n * (ly - d0)
+    back = o + ex * s + n * (ly - d0 - 3.2)
+    zt = zr + h
+    zg = zt + w / 2 * 0.9
+    for sg in (-1, 1):
+        p = [face + ex * sg * w / 2 + [0, 0, zr - 0.15], back + ex * sg * w / 2 + [0, 0, zr - 0.15],
+             back + ex * sg * w / 2 + [0, 0, zt], face + ex * sg * w / 2 + [0, 0, zt]]
+        geo.poly(nb['wall'], p if sg > 0 else p[::-1], flip=False)
+    fp = [face + ex * (-w / 2) + [0, 0, zr - 0.15], face + ex * (w / 2) + [0, 0, zr - 0.15], face + ex * (w / 2) + [0, 0, zt],
+          face + [0, 0, zg], face + ex * (-w / 2) + [0, 0, zt]]
+    geo.poly(nb['wall'], fp if np.dot(np.cross(fp[1] - fp[0], fp[2] - fp[0]), n) > 0 else fp[::-1])
+    _face_quad(geo, 'pl_nb_window', face, ex, n, -0.55, 0.55, zr + 0.25, zt - 0.2, off=0.03)
+    ov = 0.25
+    for sg in (-1, 1):
+        e0, e1 = face + n * ov + ex * sg * (w / 2 + ov) + [0, 0, zt - 0.1], back + ex * sg * (w / 2 + ov) + [0, 0, zt - 0.1]
+        r0, r1 = face + n * ov + [0, 0, zg + 0.1], back + [0, 0, zg + 0.1]
+        q = [e0, e1, r1, r0]
+        geo.poly(nb['roof'], q if np.cross(q[1] - q[0], q[2] - q[0])[2] > 0 else q[::-1])
+
+
 def neighbours(geo):
     from shapely.geometry import Polygon
     for nb in NEIGHBOURS:
-        z0 = min(ground(*p) for p in [nb['c']]) - 0.3
-        _block(geo, nb['c'], nb['size'], nb['ang'], z0, z0 + 0.3 + nb['eave'], nb['pitch'], nb['wall'], nb['roof'])
+        zg = ground(*nb['c'])
+        z0 = zg - 0.3
+        zf = nb.get('base', zg)
+        _block(geo, nb['c'], nb['size'], nb['ang'], z0, zf + nb['eave'], nb['pitch'], nb['wall'], nb['roof'])
+        if nb['id'] == 'E':
+            # the pool house: three arched doors on the pool side (glazed, dark), between stone piers
+            ca, sa = math.cos(math.radians(nb['ang'])), math.sin(math.radians(nb['ang']))
+            ex, ey = np.array([ca, sa, 0.0]), np.array([-sa, ca, 0.0])
+            n = -ey if (-ey)[0] > 0 else ey
+            base = np.array([nb['c'][0], nb['c'][1], 0.0]) + n * nb['size'][1] / 2
+            t = np.cross([0.0, 0.0, 1.0], n)
+            for s in (-2.6, 0.0, 2.6):
+                _arch(geo, 'pl_nb_door', base, t, n, s, 1.6, zf + 0.02, zf + 2.15)
+        elif nb.get('floors', 1) >= 1:
+            _openings(geo, nb, z0, zf)
+        if nb['id'] == 'D1':
+            for x, y, top in D_CHIMNEYS:
+                geo.obox('pl_nb_stucco', (x, y, 0.0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (-0.5, -0.4, zf + 5.0), (0.5, 0.4, top))
+                geo.obox('pl_nb_slate', (x, y, 0.0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (-0.6, -0.5, top), (0.6, 0.5, top + 0.12),
+                         faces='xXyYzZ')
+            _dormer(geo, nb, zf, -4.0, side=-1)
+            _dormer(geo, nb, zf, 4.5, side=-1)
     # the shake-roofed building at the SW corner (aerial: its roof runs off the bottom edge)
     bb = plan.site('site.structure_south')['bbox']
     p0 = np.asarray(plan.aerial_xy((bb[0], bb[1]), 2.6), float)
@@ -221,81 +370,126 @@ def neighbours(geo):
     cs = ((p0[0] + p1[0]) / 2, p0[1] - W / 2 + 0.5)
     _block(geo, cs, (L - 1.0, W - 1.0), math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])), -1.0, 2.6, 24,
            'pl_nb_stucco', 'pl_nb_shake')
-    # the western neighbour's pool, deck and lawn (p28: the pool in front of the stone pool house E)
+    # the western neighbour's pool, its coping, deck and lawn (p28: the pool in front of the stone pool house E)
     ccw = lambda P: P if Polygon(P).exterior.is_ccw else P[::-1]
     geo.poly('pl_nb_lawn', [(p[0], p[1], _far_z(p[0], p[1]) + 0.04) for p in ccw(NB_LAWN)])
     z = POOLS[0]['z']
-    geo.poly('pl_nb_deck', [(p[0], p[1], z - 0.03) for p in ccw(NB_DECK)])
+    pool = Polygon(NB_POOL)
+    cop = pool.buffer(0.45, join_style=2)
+    ring = [(p[0], p[1], z - 0.03) for p in ccw(list(cop.exterior.coords)[:-1])]
+    geo.poly('pl_nb_deck', [(p[0], p[1], z - 0.03) for p in ccw(NB_DECK)], holes=[ring])
+    geo.poly('pl_nb_coping', [(p[0], p[1], z + 0.05) for p in ccw(list(cop.exterior.coords)[:-1])],
+             holes=[[(p[0], p[1], z + 0.05) for p in ccw(NB_POOL)]])
     geo.poly('pl_nb_water', [(p[0], p[1], z) for p in ccw(NB_POOL)])
-    # mid-distance houses (hazed with the far field)
-    for x, y, L, W, ang, eave, roof in MID_HOUSES:
+    # mid-distance houses (hazed with the far field): (r10) darker walls with window bands, a drive to each
+    for x, y, L2, W2, ang, eave, roof in MID_HOUSES:
         z0 = ground(x, y) - 0.4
-        _block(geo, (x, y), (L, W), ang, z0, z0 + 0.4 + eave, 24 if roof != 'light' else 6, 'pl_far_wall',
+        _block(geo, (x, y), (L2, W2), ang, z0, z0 + 0.4 + eave, 24 if roof != 'light' else 6, 'pl_far_wall',
                'pl_far_roof_' + roof, soffit=None)
+        nb = dict(id='m%.0f' % x, c=(x, y), size=(L2, W2), ang=ang, eave=eave, floors=2 if eave > 4.0 else 1)
+        _openings(geo, nb, z0, z0 + 0.4)
     return cs, L
+
+
+def _ring_crown(geo, q, h, r, rs, leaf, zg, level):
+    """(r10) the ring's crowns by distance from the lot: 0 belt_tree's lumps (by the fences), 1 two coarse lumps on a
+    stem, 2 one lump (sometimes two) on a 3-sided stem -- low and broad (h / w <= 1 beyond the fences)."""
+    x, y = q
+    if level == 0:
+        belt_tree(geo, q, h, r, rs, leaf, z=zg - 0.1, far=2)
+    elif level == 1:
+        belt_tree(geo, q, h, r, rs, leaf, z=zg - 0.1, far=3)
+    else:
+        tube(geo, 'pl_bark', [(x, y, zg - 0.2), (x, y, zg + 0.5 * h)], [0.025 * h, 0.012 * h], n=3)
+        zc = zg + h - 0.42 * h
+        blob(geo, leaf, (x, y, zc), (0.9 * r, 0.9 * r, 0.42 * h), rs, level=0, lump=0.18)
+        if rs.rand() < 0.45:
+            a = rs.uniform(0, 6.283)
+            rr = r * rs.uniform(0.45, 0.65)
+            blob(geo, leaf, (x + 0.6 * r * math.cos(a), y + 0.6 * r * math.sin(a), zg + h * rs.uniform(0.42, 0.62)),
+                 (rr, rr, 0.8 * rr), rs, level=0, lump=0.18)
 
 
 def near_trees(geo, rs, cs, L):
     """The ring of real trees round the lot out to RR: crowns of every size in clumps, roofs, lawns and roads between
-    them (only the surveyed ones), tall dark conifers singly and in clumps; the far field takes over beyond."""
+    them (only the surveyed ones), tall dark conifers singly and in clumps; the far field takes over beyond.
+    (r10) denser and less regular: 6.5 m spacing at ~0.8 acceptance, crowns x0.7-1.4, overhanging the fences by 2-3 m
+    (bounded by the sight lines), two offset rows along the east fence (p28 / the orbit: the canopy closed to the
+    fence; r5 left a 4-6 m bare strip there and one regular column)."""
     from shapely.geometry import Point, box
     from shapely.ops import unary_union
     keep = [box(X0, Y0, X1, Y1), Point(cs).buffer(L * 0.6 + 1.5)] + _keepouts()
     keep = unary_union(keep)
     ring = Point(CX, CY).buffer(RR + 4.0, 48).difference(keep)
     mats = ['pl_leaf_dark', 'pl_leaf', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_yellow']
+    pts = list(_scatter(ring, 6.5, rs, jitter=0.5))
+    # the east fence: a row 0.8-2 m out (its crowns overhang the fence) and an offset row 5-7 m out
+    for k, (dx, dy) in enumerate(((1.4, 0.0), (6.0, 3.25))):
+        for y in np.arange(Y0 + 2.0 + dy, Y1, 6.5):
+            q = (X1 + dx + rs.uniform(-0.6, 0.6), y + rs.uniform(-1.2, 1.2))
+            if not keep.contains(Point(q)) or k == 0:
+                pts.append(q)
     n = 0
-    for q in _scatter(ring, 8.4, rs, jitter=0.48):
+    for q in pts:
         x, y = q
         d = max(abs(x - CX) - (X1 - X0) / 2, abs(y - CY) - (Y1 - Y0) / 2)
+        if d < 0.5:
+            continue
         rr = math.hypot(x - CX, y - CY)
-        # clumps and gaps: a slow field decides how many grid points carry a tree
         f = (math.sin(x / 23.0 + 1.3) * math.cos(y / 19.0 + 0.7) + 0.6 * math.sin((x + y) / 31.0 + 2.1)
              + 0.4 * math.sin((x - 2 * y) / 17.0))
-        # (r5: +0.04, and no wide gaps within 30 m of the lot: the orbit frames show the canopy closed round it)
-        if rs.rand() > min(0.97, max(0.29 if d > 30 else 0.62, 0.74 + 0.27 * f)) - 0.08 * d / 105:
+        if rs.rand() > min(0.96, max(0.55, 0.80 + 0.22 * f)):
             continue
         zg = ground(x, y)
         u = rs.rand()
         clump = min(math.hypot(x - cx, y - cy) for cx, cy in CONIFER_CLUMPS) < 14.0
-        if (clump and u < 0.75) or (d > 22 and u < 0.08):
+        if (clump and u < 0.75) or (d > 22 and u < 0.06):
             conifer(geo, q, rs.uniform(16, 26), rs.uniform(2.6, 3.8), rs, z=zg, tiers=2)
             n += 1
             continue
-        if u < 0.32:
-            h, r = rs.uniform(4.5, 7.5), rs.uniform(2.0, 3.2)            # small garden trees
+        if u < 0.30:
+            h, r = rs.uniform(4.5, 7.5), rs.uniform(2.2, 3.4)            # small garden trees
         elif u < 0.86:
-            h, r = rs.uniform(7.5, 12.0), rs.uniform(3.2, 4.8)           # the oaks
+            h, r = rs.uniform(7.0, 11.0), rs.uniform(3.4, 5.0)           # the oaks
         else:
-            h, r = rs.uniform(12.0, 16.0), rs.uniform(5.0, 6.6)          # a few big ones
-        # (r5) grown so the canopy closes as in the orbit frames instead of showing the ground between the trees (the
-        # outer ring's two-lump crowns cover less than r)
-        r *= 1.25 if d > 16 else 1.12
+            h, r = rs.uniform(10.0, 14.0), rs.uniform(5.0, 6.8)          # a few big ones
+        k = rs.uniform(0.7, 1.4)
+        r *= k
+        h *= 0.85 + 0.15 * k
+        h = min(h, 2.0 * r + 1.0)                                         # broad crowns, h / w <= ~1
         cap = min(sight_cap(x, y, r), view_cap(x, y, r)) - zg
         if cap < 4.0:
             continue
         if cap < h:
             r *= max(0.6, cap / h)
             h = cap
-        # the outer part of the ring (beyond ~25 m from the lot) as two-lump crowns (r4: the far field's crowns meet them)
-        belt_tree(geo, q, h, r, rs, mats[rs.randint(len(mats))], z=zg - 0.1, far=1 + (d > 16) + (d > 34 or rr > RR - 30))
+        lvl = 0 if d < 14 else (1 if d < 40 else 2)
+        _ring_crown(geo, q, h, r, rs, mats[rs.randint(len(mats))], zg, lvl)
         n += 1
-    # (r4: the row of tall trees along the lane is gone -- p28 shows them BARE, lacy poplars through which house A shows;
-    # as leafy columns they hid A.  The far field's bare crowns carry the winter trees.)
-    # the four columnar poplars seen S / SE of the lot in the spring photos (frame 133.7 s's rays; r3b)
+    # the four columnar poplars seen S / SE of the lot in the spring photos (frame 133.7 s's rays; r3b).  (r10) airy:
+    # a bare trunk over the lower 40 %, then separate lumps up a thin column (~35 % cover) -- the leafy spindles hid
+    # house A in p28 / the orbit, and p19 / the play view showed them as pickles
     for x, top in ((18.8, 19.4), (13.5, 21.3), (10.1, 25.5), (6.3, 25.2)):
         q = (x, Y0 - 0.5)
         zb = _far_z(q[0], q[1]) - 0.1
-        # (r5) as planting.poplar, but the light leaf: p19 shows them airy, light green (pl_leaf drew dark columns)
-        h = (top - zb) / 1.03
-        tube(geo, 'pl_bark', [(q[0], q[1], zb - 0.2), (q[0], q[1], zb + 0.3 * h)], [0.2, 0.15], n=5)
-        blob(geo, 'pl_leaf_light', (q[0], q[1], zb + 0.58 * h), (1.5, 1.5, 0.43 * h), rs, level=1, lump=0.12)
+        h = top - zb
+        tube(geo, 'pl_bark', [(q[0], q[1], zb - 0.2), (q[0], q[1], zb + 0.92 * h)], [0.22, 0.05], n=5)
+        m = 7
+        for i in range(m):
+            zc = zb + h * (0.44 + 0.52 * (i + rs.uniform(0.15, 0.85)) / m)
+            a = rs.uniform(0, 6.283)
+            o = rs.uniform(0.3, 0.9)
+            rr = rs.uniform(0.55, 0.95) * (1.0 - 0.45 * (zc - zb) / h + 0.3)
+            blob(geo, 'pl_leaf_light', (q[0] + o * math.cos(a), q[1] + o * math.sin(a), zc), (rr, rr, 1.3 * rr), rs,
+                 level=0, lump=0.25)
     return n
 
 
 def far_conifers(geo, rs):
     """Tall conifers standing over the far field's broadleaf canopy (p28: dark spires singly and in clumps, redwood
-    groves): real cones, so their silhouettes stand above the crowns the viewer draws; 150 .. 750 m out."""
+    groves): real cones, so their silhouettes stand above the crowns the viewer draws; 110 .. 750 m out.
+    (r10) irregular spires -- three stacked tiers of jittered radius / height, slightly off the axis, a soft top -- in
+    loose groups of 2-5 (the r5 pairs of smooth cones read as flat party hats)."""
     from shapely.geometry import Point
     from shapely.ops import unary_union
     from shapely.prepared import prep
@@ -308,24 +502,29 @@ def far_conifers(geo, rs):
         for k in range(rs.randint(6, 11)):
             a, d = rs.uniform(0, 6.283), 12.0 * math.sqrt(rs.rand())
             pts.append((cx + d * math.cos(a), cy + d * math.sin(a), 1.0))
-    for k in range(60):                                # singly, thinning out with distance (r5: 130 read as a
-                                                       # forest of spikes over the canopy; p28 shows a few)
+    for k in range(26):                                # loose groups, thinning out with distance
         a = rs.uniform(0, 6.283)
-        d = RR + 6 + (750 - RR) * rs.rand() ** 1.6
-        pts.append((CX + d * math.cos(a), CY + d * math.sin(a), 0.0))
+        d = RR + 10 + (750 - RR) * rs.rand() ** 1.6
+        gx, gy = CX + d * math.cos(a), CY + d * math.sin(a)
+        for j in range(rs.randint(2, 6)):
+            b, e = rs.uniform(0, 6.283), rs.uniform(3.0, 9.0)
+            pts.append((gx + e * math.cos(b), gy + e * math.sin(b), 0.0))
     for x, y, grove in pts:
         if keep.contains(Point(x, y)):
             continue
         z = float(terrain(x, y)) - 0.3
-        h = rs.uniform(22, 34) if grove else rs.uniform(16, 28)
+        h = rs.uniform(22, 34) if grove else rs.uniform(15, 27)
         cap = view_cap(x, y, 0.2 * h) - z      # (r5) not over p28's sight lines to the field / mid houses
         if cap < 0.6 * h:
             continue
         h = min(h, cap)
-        r = h * rs.uniform(0.17, 0.22)                 # (r5: broader, redwood-like; 0.13-0.17 read as spikes)
+        r = h * rs.uniform(0.16, 0.21)
         m = 'pl_far_conifer'
-        cone(geo, m, (x, y), r, z + 0.18 * h, z + 0.62 * h, rs, n=6)
-        cone(geo, m, (x, y), 0.68 * r, z + 0.5 * h, z + h, rs, n=5)
+        ox, oy = rs.normal(0, 0.04 * r, 2)
+        for i, (zf0, zf1, kr) in enumerate(((0.16, 0.52, 1.0), (0.40, 0.76, 0.74), (0.64, 0.97, 0.46))):
+            j = rs.uniform(0.85, 1.15)
+            cone(geo, m, (x + ox * i, y + oy * i), kr * r * j, z + (zf0 + rs.uniform(-0.04, 0.04)) * h,
+                 z + (zf1 + rs.uniform(-0.03, 0.03)) * h, rs, n=6 if i < 2 else 5)
         n += 1
     return n
 
@@ -337,18 +536,31 @@ def _ring_radii():
     return R
 
 
+def _yard(c, rad, rs, n=11, off=(0.0, 0.0)):
+    """(r10) an irregular clearing: a wobbly ring round c (radius rad +- 25 %), instead of r5's rectangles."""
+    a = np.arange(n) * 2 * math.pi / n + rs.uniform(0, 1)
+    k = 1.0 + 0.25 * np.sin(2 * a + rs.uniform(0, 6.28)) + 0.12 * rs.uniform(-1, 1, n)
+    return [(c[0] + off[0] + rad * k[i] * math.cos(a[i]), c[1] + off[1] + rad * k[i] * math.sin(a[i])) for i in range(n)]
+
+
 def far_sheet():
     """The far field's bounding sheet: on the ground at RS, the crown layer's top (terrain + HMAX) from RR out to the
     rim; the viewer marches each pixel's ray down through the layer (looks/backdrop.js)."""
     geo = Geo()
     R = _ring_radii()
-    na = 120
+    na = 128
     an = np.arange(na) * 2 * math.pi / na
     rows = []
     for i, r in enumerate(R):
         x, y = CX + r * np.cos(an), CY + r * np.sin(an)
         k = min(1.0, max(0.0, (r - RS) / (RR - RS)))
-        z = terrain(x, y) + HMAX * k + (2.5 if r > RR + 1 else 0.0)
+        # (r10) the highest terrain over each vertex's two facets (the skyline is the rim's: a sheet edge drawn between
+        # azimuth samples had cut it into steps), plus a margin that grows toward the rim
+        zt = terrain(x, y)
+        for s in (-0.5, -0.25, 0.25, 0.5):
+            a2 = an + s * 2 * math.pi / na
+            zt = np.maximum(zt, terrain(CX + r * np.cos(a2), CY + r * np.sin(a2)))
+        z = zt + HMAX * k + (2.5 + 6.0 * (r / TERR['rim']) ** 2 if r > RR + 1 else 0.0)
         if i == 0:
             z = np.array([_far_z(px, py) for px, py in zip(x, y)]) - 0.05
         rows.append(np.stack([x, y, z], -1))
@@ -359,7 +571,7 @@ def far_sheet():
             a, b = i * na + j, i * na + (j + 1) % na
             F += [(a, b, a + na), (b, b + na, a + na)]
     F = np.array(F)
-    # smooth normals (the viewer's march takes the terrain's own normal; these only serve the white model's clay)
+    # smooth normals (the viewer's march takes the terrain's own normal; these only serve as a fallback)
     P = V[F]
     fn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
     N = np.zeros_like(V)
@@ -370,25 +582,29 @@ def far_sheet():
         F = F[:, ::-1]
         N = -N
     geo.mesh('pl_far_canopy').add(V, N, V[:, :2].copy(), F)
+    rs = _seed('sheet')
     clear = []
     for nb in NEIGHBOURS:
         clear.append([nb['c'][0], nb['c'][1], nb['size'][0] / 2 + 3.0, nb['size'][1] / 2 + 3.0, nb['ang']])
     for x, y, L, W, ang, _e, _r in MID_HOUSES:
-        clear.append([x, y, L / 2 + 4.0, W / 2 + 4.0, ang])
-    clear += [list(c) for c in FIELD_VIEW_CLEAR]
-    # (r5) a yard in front of each surveyed mid house toward p28's camera: the far field's crowns there had hidden the
-    # houses p28 shows over bare winter trees
+        clear.append([x, y, L / 2 + 2.0, W / 2 + 2.0, ang])
+    # (r10) irregular yards round the mid houses (a little toward p28's camera, which sees them over bare winter
+    # crowns) and an irregular meadow edge on the big field's near half -- r5's straight 28 m / 76 m rectangles read
+    # as bald patches cut for one view
+    polys = []
     for x, y, L, W, ang, _e, _r in MID_HOUSES:
         d = np.array(P28_EYE[:2]) - (x, y)
         d /= np.linalg.norm(d)
-        c = np.array((x, y)) + d * 16.0
-        clear.append([c[0], c[1], 14.0, max(L, W) / 2 + 3.0, math.degrees(math.atan2(d[1], d[0]))])
+        polys.append(_yard((x, y), max(L, W) / 2 + 7.0, rs, off=tuple(d * 6.0)))
+    polys.append(_yard((-170.0, -82.0), 30.0, rs, n=15))
     rnd = lambda v: [round(float(t), 2) for t in v]
     bd = dict(c=rnd((CX, CY)), rs=RS, rr=RR, hmax=HMAX,
               terr=dict(z0=TERR['z0'], aNE=TERR['aNE'], aSW=TERR['aSW'], foot=rnd(TERR['foot']), flat=rnd(TERR['flat']),
-                        B=rnd(TERR['B']), B2=rnd(TERR['B2']), rim=TERR['rim'], rh=rnd(TERR['rh']), H=rnd(TERR['H'])),
+                        B=rnd(TERR['B']), B2=rnd(TERR['B2']), rim=TERR['rim'], rh=rnd(TERR['rh']), H=rnd(TERR['H']),
+                        tilt=rnd(TERR['tilt']), bay=rnd(TERR['bay']), prof=[PROFILE[0], PROFILE[1]] + rnd(PROFILE[2])),
               mask=dict(c=rnd((CX, CY)), half=720.0, n=1024),
-              clear=[rnd(c) for c in clear], fields=[rnd(np.ravel(f)) for f in FIELDS],
+              clear=[rnd(c) for c in clear], clearPolys=[rnd(np.ravel(p)) for p in polys],
+              fields=[rnd(np.ravel(f)) for f in FIELDS],
               roads=[[w] + rnd(np.ravel(p)) for w, p in ROADS],
               pools=[rnd(np.ravel(p['ring'])) for p in POOLS])
     return Part('plant_far', geo, group='backdrop', extras=dict(bd=bd))

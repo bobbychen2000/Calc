@@ -45,6 +45,27 @@ export const SKIES = {
     },
     lightDesat: 0.8,            // (read by looks/water.js)
   },
+  // An OVERCAST day (the winter porch shots p23 / p24: no cast shadow anywhere, the sky white-grey): no sun (stage.js
+  // LOOK.overcast), the whole light from a cloud deck brighter overhead than at the horizon (the CIE overcast sky,
+  // L ~ (1 + 2 sin el) / 3: horizon ~0.36 of the zenith, 0.5 at sin el 0.22), near neutral; the ground under it lit by
+  // that sky alone (bounce ~0.2 of the zenith, the ground at a wall's foot half of that).  The dome as seen: a bright
+  // grey-white (p23's sky 234 231 230 near the horizon), a little lighter overhead, a faint brightening where the sun
+  // stands behind the clouds.  The light's level is the copy's scale (stage.js LOOK.overcast: env as the day's, so the
+  // mirror-like materials keep their 1 / envGain).
+  overcast: {
+    dome: [[0, 0xdcdfe3], [4, 0xdfe2e6], [10, 0xe2e5e9], [20, 0xe5e8ec], [30, 0xe8eaee], [45, 0xebedf0], [90, 0xeef0f2]],
+    toward: [0.025, 0.025, 0.02], towardP: 2.0, tFade: [0, 0, 1],
+    glowCol: [0.035, 0.035, 0.025], glowW: 0.5,
+    ground: 0x7a8072, sun: 0xf4f2ee, clouds: 0.0, disc: 0,
+    cloudLit: 0xffffff, cloudShade: 0xd0d4d8,
+    light: {
+      zenith: 0xfbfcff, mid: 0xbcbfc4, horizon: 0xa2a5aa, glow: 0.03,
+      scale: 1.0,
+      bounce: 0x76786f, nadir: 0x55564f, groundW: 0.4,
+      desat: 0.5,
+    },
+    lightDesat: 0.5,            // (read by looks/water.js)
+  },
   dusk: {
     zenith: 0x8d9cc4, mid: 0xb7b4d2, horizon: 0xe6c3c8, ground: 0x4a4d50,
     sun: 0xffc9a0, glow: 0.9, clouds: 0.25, cloudLit: 0xf2c8c8, cloudShade: 0x9a9fba,
@@ -68,7 +89,7 @@ varying vec3 vDir;
 uniform vec3 uZenith, uMid, uHorizon, uGround, uNadir, uSun, uCloudLit, uCloudShade, uSunDir, uToward, uGlowCol, uTFade;
 uniform vec3 uStopC[${NSTOP}];
 uniform float uStopE[${NSTOP}];
-uniform float uGlow, uClouds, uScale, uTime, uDesat, uAlpha, uStops, uTowardP, uGlowW, uGroundW;
+uniform float uGlow, uClouds, uScale, uTime, uDesat, uAlpha, uStops, uTowardP, uGlowW, uGroundW, uDisc;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -96,7 +117,7 @@ void main() {
     float m = max(mu, 0.0);
     col += uSun * uGlow * (0.28 * pow(m, 8.0) + 0.5 * pow(m, 64.0));
   }
-  col = mix(col, uSun * 1.6, smoothstep(0.99975, 0.99992, mu));  // the disc
+  col = mix(col, uSun * 1.6, uDisc * smoothstep(0.99975, 0.99992, mu));  // the disc (none behind the clouds)
   if (uClouds > 0.0 && e > 0.02) {                           // flat cloud layer, perspective-projected
     vec2 q = d.xz / (e + 0.12) * 0.9 + vec2(uTime * 0.004, 0.0);
     float n = fbm(q * 1.3) * 0.75 + fbm(q * 4.1) * 0.25;
@@ -133,7 +154,7 @@ function uniforms(k, sunDir, scale, lighting = false) {
     uScale: { value: scale }, uTime: { value: 0 }, uDesat: { value: lighting ? (L.desat || 0) : 0 }, uAlpha: { value: 1 },
     uStops: { value: !lighting && k.dome ? 1 : 0 }, uStopC: { value: stopC }, uStopE: { value: stopE },
     uToward: { value: v3(k.toward) }, uTowardP: { value: k.towardP || 1 }, uGlowCol: { value: v3(k.glowCol) },
-    uGlowW: { value: k.glowW || 0.3 },
+    uGlowW: { value: k.glowW || 0.3 }, uDisc: { value: k.disc ?? 1 },
   };
 }
 

@@ -775,7 +775,7 @@ export function clayCutMaterial(ctx, name, clay) {
 //                        lowest ~1 m dark grey and fissured; band-limited (the marks fade to their mean under a pixel)
 //   pl_bark_crape        smooth pale grey-tan (sRGB ~165 / 150 / 130) with lighter cream and grey-green patches
 const BARK = {
-  pl_bark_white_paper: { color: [0.72, 0.71, 0.67], rough: 0.75, kind: 0 },
+  pl_bark_white_paper: { color: [0.80, 0.79, 0.75], rough: 0.75, kind: 0 },
   pl_bark_crape: { color: [0.38, 0.305, 0.225], rough: 0.7, kind: 1 },
 };
 function barkMaterial(ctx, spec) {
@@ -812,7 +812,7 @@ function barkMaterial(ctx, spec) {
           * ( 1.0 - smoothstep( 0.05, 0.08, abs( kf.x * kc.x ) ) );
         kn = mix( kn, 0.02, smoothstep( 0.01, 0.04, fw ) );
         float v = ( 0.92 + 0.08 * bkN( p * vec2( 30.0, 8.0 ) ) ) * ( 1.0 - 0.85 * lent ) * ( 1.0 - 0.8 * kn );
-        v *= mix( 1.0, 0.72, smoothstep( 0.68, 0.82, bkN( p * vec2( 9.0, 2.5 ) + 3.0 ) ) );   // grey weathered patches
+        v *= mix( 1.0, 0.8, smoothstep( 0.7, 0.84, bkN( p * vec2( 9.0, 2.5 ) + 3.0 ) ) );   // grey weathered patches
         // the base: dark grey, fissured, up to ~0.8-1.2 m
         float h0 = 0.8 + 0.4 * bkN( vec2( p.x * 6.0, 1.7 ) );
         float base = 1.0 - smoothstep( h0 - 0.25, h0 + 0.2, p.y );

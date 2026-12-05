@@ -34,6 +34,17 @@ uniform sampler2D uCanMap;      // r sky seen at the ground (up-facing), g at 1.
 uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), 0
 uniform vec4 uCanK;             // on, the ground's light under a full crown, lowest height, height range (three y)
 float canV = 1.0;
+uniform sampler2D uBncMap;      // the ground's light (Stage.buildBounce): rgb its radiance / uBncK.y (mipmapped), a its height
+uniform vec4 uBncXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), cell (m)
+uniform vec4 uBncK;             // on, radiance scale, lowest height, height range (three y)
+vec3 bncAt( vec2 q, float lod ) {
+  vec2 uv = vec2( q.x - uBncXf.x, uBncXf.y - q.y ) * uBncXf.z;
+  #if __VERSION__ >= 300
+  return textureLod( uBncMap, uv, lod ).rgb;
+  #else
+  return texture2D( uBncMap, uv ).rgb;
+  #endif
+}
 ` + THREE.ShaderChunk.envmap_physical_pars_fragment;
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(
   'iblIrradiance += getIBLIrradiance( geometryNormal );',
@@ -63,6 +74,47 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
     }`).replace(
   'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
   'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * mix( 1.0, canV, 0.7 );');
+
+// The GROUND'S BOUNCE on faces that look down (porch ceilings, soffits, the undersides of beams, roof overhangs and
+// table tops): the lighting copy's lower hemisphere is one ground for the whole lot -- the sunlit garden toward the
+// horizon, a dark nadir (the shaded ground at the foot of a wall: what an upright face in open shade sees, calibrated
+// there) -- so a ceiling, which sees the nadir, read near black (p23's porch ceiling 8-28 against the photo's 206).  A
+// real porch ceiling is lit by the ground and deck beyond the roof's edge.  Stage.buildBounce draws that ground from
+// above (its own light: sun x its shadows + the sky it sees, x a typical albedo per material) into a mipmapped plan map;
+// a face looking down at height H over the ground gathers it by the form factor of a level disc, r^2 / (r^2 + H^2):
+// half of it within r = H straight below (the shaded deck under a porch), 0.36 out to 2.5 H, 0.14 beyond (the sunlit
+// ground past the roof's edge) -- and that REPLACES the image-based light's ground part as the face turns down (upright
+// faces keep the calibrated copy).  It is applied after looks/cover.js (its ceiling factor no longer acts on those
+// faces: the map knows how deep under the roof a ceiling is).  Off where the picture hook does not reach (uBncK.x 0).
+THREE.ShaderChunk.lights_fragment_end = `#if defined( STANDARD ) && defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )
+  if ( uBncK.x > 0.5 ) {
+    vec3 bnWn = inverseTransformDirection( geometryNormal, viewMatrix );
+    float bnD = smoothstep( 0.2, 0.8, - bnWn.y );
+    if ( bnD > 0.0 ) {
+      vec3 bnP = cameraPosition + ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz;
+      vec2 bnUv = vec2( bnP.x - uBncXf.x, uBncXf.y - bnP.z ) * uBncXf.z;
+      if ( bnUv.x > 0.0 && bnUv.x < 1.0 && bnUv.y > 0.0 && bnUv.y < 1.0 ) {
+        #if __VERSION__ >= 300
+        float bnG = uBncK.z + textureLod( uBncMap, bnUv, 0.0 ).a * uBncK.w;
+        #else
+        float bnG = uBncK.z + texture2D( uBncMap, bnUv ).a * uBncK.w;
+        #endif
+        float bnH = clamp( bnP.y - bnG, 0.25, 30.0 );
+        float bnL = log2( bnH / uBncXf.w );
+        vec3 bnS0 = bncAt( bnP.xz, bnL + 0.2 ), bnS1 = vec3( 0.0 ), bnS2 = vec3( 0.0 );
+        for ( int i = 0; i < 6; i ++ ) {
+          float a = float( i ) * 1.0472;
+          vec2 d1 = vec2( cos( a ), sin( a ) ), d2 = vec2( cos( a + 0.5236 ), sin( a + 0.5236 ) );
+          bnS1 += bncAt( bnP.xz + d1 * ( 1.7 * bnH ), bnL + 0.7 );
+          bnS2 += bncAt( bnP.xz + d2 * ( 4.2 * bnH ), bnL + 2.2 );
+        }
+        vec3 bnIrr = PI * uBncK.y * ( 0.5 * bnS0 + ( 0.362 / 6.0 ) * bnS1 + ( 0.138 / 6.0 ) * bnS2 );
+        iblIrradiance = mix( iblIrradiance, bnIrr * ( 0.5 - 0.5 * bnWn.y ) * envMapIntensity, bnD );
+      }
+    }
+  }
+#endif
+` + THREE.ShaderChunk.lights_fragment_end;
 
 // the canopy map's crowns (and the trunks under them, the patio umbrella); the leaves themselves and the umbrella are not
 // darkened by it (they are the cover)
