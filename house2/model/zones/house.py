@@ -38,7 +38,10 @@ FLOOR = plan.FLOOR                       # main floor above the pool deck
 # the front run's bottom rail ends at z 0.31 (a 4 cm gap above the floor), and hero's 4 risers read ~0.14 m each:
 # 0.28 (4 risers of ~0.14 over the walk at -0.27); the front door's sill 0.35 (p01 ray on the door wall)
 PORCH_FLOOR = 0.28
-PATIO_FLOOR = plan.REAR_PATIO_FLOOR      # covered rear patios (BG, the NC recess, PB)
+# covered rear patios (BG, the NC recess, PB), round 3 rear: two ~0.14 m risers above the deck everywhere, as on the
+# front porch -- p20: PB's east steps ~0.30 in all; frame 137200 + p21: the recess floor at the BG / recess corner 0.24,
+# the BG north post's base 0.31-0.34; yard's dining set ~0.25.  plan.REAR_PATIO_FLOOR (0.15) is the old value
+PATIO_FLOOR = 0.28
 WALL = 'siding_shingle'
 TRIM = 'trim_cream'
 FRAME = 'frame_bronze'
@@ -59,14 +62,36 @@ TREAD = 'bluestone_thermal'
 TAUPE = 'trim_taupe'
 # ---- measured plan (p28 / p21 rays onto the floors, metres) ----------------------------------------------------------
 BG_X_WALL = -11.0                        # BG upper wall (balcony doors): flush with the NC east wall
-BG_X_POST = -9.15                        # BG corner posts (p28: (-9.2, -4.7) and (-9.15, 0.3))
-BG_Y = (-4.40, 0.35)
-REAR_X_GROUND = -12.4                    # ground-floor wall under BG and NC (the patio / dining recess is 3.2 / 1.4 m deep)
-NC_Y_N = 5.6                             # NC north wall
+# round 3 rear: the BG posts triangulated on frame 137200 + p21 (north post base (-8.67, 0.42), 2.5 / 3.1 px) and checked
+# in frame 133400 (looking south: x -9.15 projects 36 px right of the photo's shaft, -8.67 on it); their y from p21
+# (-4.37 / 0.49): the gable's eave corners after the roof shift are at y -4.87 / 1.13, x -7.8 (a 0.9 m overhang)
+BG_X_POST = -8.67
+BG_Y = (-4.37, 0.49)
+BG_X_GROUND = -12.4                      # ground-floor wall under BG (the BG patio is ~3.7 m deep)
+# the NC dining recess: a deep loggia under the NC upper storey, open to the east and to the north porch.  Its back
+# wall with the 4-panel doors stands behind the p23 camera (fitted at x -15.30: its rays put the deep beam 3.4 m east
+# and the corner column at (-11.6, 6.7), both as measured from the other photos) and behind yard's 12-seat set (east
+# chair backs at x -11.95, the set 2.3 m wide); p21's door group ends at y 4.6 on that wall.  The name REAR_X_GROUND
+# is kept for the recess's back wall (yard reads it as the recess slab's x0)
+REAR_X_GROUND = -15.6
+NC_Y_S = 1.29                            # the recess's south side: its corner on frame 137200 + p21 at (-11.95, 1.29)
+NC_COL = (-11.62, 6.72)                  # its NE corner column: p21 + p28 (-11.67, 6.74, 1.0 / 0.5 px), p21 + p23 (-11.6, 6.7)
+NC_COL_S = 0.48                          # p21: 29 px at 22.7 m; p23: 190 px at 5.7 m
+NC_COL_TOP = 3.08                        # under the north porch beam (p23: the capital's top at ~3.0-3.2)
+NC_STEPS = (1.90, 3.90)                  # two risers down to the deck in front of the table (p21 u 1547-1667)
+NC_EDGE = -10.70                         # the recess floor's east edge there (p21: the steps' foot at ~-10.0)
+NC_Y_N = 5.72                            # NC north wall (the upper storey's, after the round-3 roof shift: 5.71-5.76)
 DIAG = ((-10.8, -7.7), (-7.7, -10.7))    # the core's NE-facing 45 deg upper wall; the ground wall below is set back
 DIAG_BACK = 1.5
 PB_ROOM = (-9.0, -17.9, -0.6, -14.3)     # the enclosed part of the patio wing (x0, y0, x1, y1)
-PB_COL_Y = -11.5                         # column line of its covered patio
+PB_COL_Y = -11.46                        # column line of its covered patio
+# round 3 rear: PB's two-bay colonnade (p20, p21, frames 154700 / 133400): the NE column ~0.45 square (p20 0.46, 154700
+# 0.40, 133400 0.45) at (-0.65, -11.46), the NW one a wider pier (0.62-0.69 in p21 / 154700 / 133400) at x -7.46; both on
+# plinths ~0.28 tall and ~0.06 wider; the beam's underside at 3.06-3.13, its top 3.45-3.50 (154700 / 133400)
+PB_COLS = ((-0.65, PB_COL_Y, 0.46), (-7.46, PB_COL_Y, 0.62))
+PB_BEAM = (3.08, 3.46)
+PB_STEP_X = (-3.20, -0.30)               # the NE corner's steps: along the north edge from x -3.2, round the corner,
+PB_STEP_Y = (-13.60, -11.10)             # and down the east edge to y -13.6 (p20: two risers, stone faces, bluestone)
 # front colonnade (p01: the 4 west-run columns as pairs of the camera fit, rms 7 px): the column line stands ~1.15 m
 # inside the eave (deep overhang with exposed rafter tails), the box beam's underside at 3.12
 # round 3: p01 is keystone-corrected (a LEVEL camera with a shifted principal point fits its 14 roof pairs at 5.9 px, the

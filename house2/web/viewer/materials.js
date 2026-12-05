@@ -18,7 +18,9 @@ import * as plants from './looks/plants.js';
 import * as fixtures from './looks/fixtures.js';
 import * as glazing from './looks/glazing.js';
 import * as furniture from './looks/furniture.js';
-import * as house2 from './looks/house2.js';      // this property's own finishes: registered last, overrides the shared ones
+import * as house2 from './looks/house2.js';      // this property's own finishes: registered after the shared ones, overrides them
+import * as cards from './looks/cards.js';        // round 4: leaf cards on the near plants
+import * as backdrop from './looks/backdrop.js';  // round 4: the surroundings beyond the lot
 import { Cover, NO_COVER } from './looks/cover.js';   // sky occlusion under the roofs (porches, eaves): one plan map, every lit material
 
 export const FALLBACK = {
@@ -94,7 +96,7 @@ export class Materials {
       onTick: (fn) => this.tickFns.push(fn),
       ctx: this.ctx,
     };
-    for (const mod of [surfaces, water, plants, fixtures, glazing, furniture, house2]) if (mod.register) mod.register(lib);
+    for (const mod of [surfaces, water, plants, fixtures, glazing, furniture, house2, cards, backdrop]) if (mod.register) mod.register(lib);
   }
 
   // the GLB's own factors for a name the look modules do not define (zone builders add materials faster than looks)
