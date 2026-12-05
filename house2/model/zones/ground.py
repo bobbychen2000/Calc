@@ -1058,7 +1058,8 @@ def _hard_zone():
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     if 'hard' not in _G:
-        pgs = [Polygon(_ring(eid)).buffer(0).buffer(GROW, join_style='mitre') for eid, mat in SURFACES if mat in HARD]
+        pgs = [_clip_at_walls(eid, Polygon(_ring(eid)).buffer(0).buffer(GROW, join_style='mitre'), _G['walls'])
+               for eid, mat in SURFACES if mat in HARD]
         ep = _entry_pad()
         if ep is not None:
             pgs.append(ep['poly'])
