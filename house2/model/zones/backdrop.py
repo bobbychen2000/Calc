@@ -39,11 +39,13 @@ CX, CY = (X0 + X1) / 2, (Y0 + Y1) / 2          # the lot's centre: the far field
 
 # ---- the far terrain (the viewer evaluates the same law: looks/backdrop.js bdTerrain) -----------------------------------
 # a = azimuth about the lot's centre (0 = +X, 90 deg = +Y).  wNE: toward the approach frame's ridge (az 52 deg), wSW:
-# toward p28's bay (az 221 deg).  Out to 'flat' the land is level (the far ground of zone ground) but for a foothill
-# slope toward the ridge; the distant flats rise to B (the bay's level through p28's camera); from Rh the hills rise to
-# the rim's skyline H (wooded, ~85-125 m toward the bay, 165-255 m toward the ridge: the approach frame, 2.8-7.7 deg).
-TERR = dict(z0=ZFAR, aNE=0.90, aSW=3.86, foot=(170.0, 0.05), flat=(650.0, 1450.0), B=(45.0, 12.0, 50.0),
-            rim=1840.0, rh=(1450.0, 200.0), H=(95.0, 115.0, 0.22))
+# toward p28's bay (az 221 deg).  Toward the ridge the land climbs from 170 m out (the approach frame: the wooded
+# hillside with houses ~1.9 deg up at ~400 m, ~4.7 deg at ~1 km, the ridge 5.5-8.6 deg); elsewhere it is level to
+# 650 m, the distant flats rise to B by 1180 m and on by B2 to the hills' foot rh (toward the bay: marsh, then the
+# bay, a strip tilted up to the hills' foot so that its far side shows over its width as in p28, rows 278-295 through
+# p28's camera); from rh the hills rise to the rim's skyline H (toward the bay 74-116 m: p28 rows 216-278).
+TERR = dict(z0=ZFAR, aNE=0.60, aSW=3.86, foot=(170.0, 0.11), flat=(650.0, 1180.0), B=(41.0, 0.0, -41.0),
+            B2=(22.0, 11.0, 18.0), rim=1840.0, rh=(1520.0, 200.0), H=(95.0, 205.0, 0.22))
 RS, RR, HMAX = 126.0, 150.0, 15.0              # sheet: from RS (on the ground) to full height at RR; crown layer depth
 
 
@@ -58,11 +60,12 @@ def terrain(x, y):
     wsw = np.maximum(0.0, np.cos(a - T['aSW'])) ** 2
     ss = lambda e0, e1, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - e0) / (e1 - e0), 0.0, 1.0))
     b = T['B'][0] + T['B'][1] * wsw + T['B'][2] * wne
-    tf = np.clip((r - T['flat'][0]) / (T['flat'][1] - T['flat'][0]), 0.0, 1.0)      # convex: the bay stays in sight
-    base = T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0]) + b * tf * tf
+    rh = T['rh'][0] + T['rh'][1] * wsw
+    b2 = T['B2'][0] + T['B2'][1] * wsw + T['B2'][2] * wne
+    base = (T['z0'] + T['foot'][1] * wne * np.maximum(0.0, r - T['foot'][0]) + b * ss(T['flat'][0], T['flat'][1], r)
+            + b2 * np.clip((r - T['flat'][1]) / (rh - T['flat'][1]), 0.0, 1.0))
     n = 0.5 * np.sin(5 * a + 1.3) + 0.3 * np.sin(11 * a + 4.1) + 0.2 * np.sin(23 * a + 0.7)
     h = T['z0'] + (T['H'][0] + T['H'][1] * wne) * (1 + T['H'][2] * n)
-    rh = T['rh'][0] + T['rh'][1] * wsw
     return base + (np.maximum(h, base + 10.0) - base) * ss(rh, T['rim'], r)
 
 
@@ -313,7 +316,7 @@ def far_sheet():
     rnd = lambda v: [round(float(t), 2) for t in v]
     bd = dict(c=rnd((CX, CY)), rs=RS, rr=RR, hmax=HMAX,
               terr=dict(z0=TERR['z0'], aNE=TERR['aNE'], aSW=TERR['aSW'], foot=rnd(TERR['foot']), flat=rnd(TERR['flat']),
-                        B=rnd(TERR['B']), rim=TERR['rim'], rh=rnd(TERR['rh']), H=rnd(TERR['H'])),
+                        B=rnd(TERR['B']), B2=rnd(TERR['B2']), rim=TERR['rim'], rh=rnd(TERR['rh']), H=rnd(TERR['H'])),
               mask=dict(c=rnd((CX, CY)), half=720.0, n=1024),
               clear=[rnd(c) for c in clear], fields=[rnd(np.ravel(f)) for f in FIELDS],
               roads=[[w] + rnd(np.ravel(p)) for w, p in ROADS],

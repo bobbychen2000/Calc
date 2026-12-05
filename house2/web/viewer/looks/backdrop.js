@@ -104,7 +104,7 @@ vec3 bdAir( vec3 d ) {
 }
 float bdWne( vec2 q ) {
   vec2 d = q - uBdC0;
-  float c = max( 0.0, cos( atan( d.y, d.x ) - 0.90 ) );
+  float c = max( 0.0, cos( atan( d.y, d.x ) - 0.60 ) );
   return c * c;
 }
 `;
@@ -127,7 +127,7 @@ const HAZE_OUT = /* glsl */`
 
 // ---- the far field ----------------------------------------------------------------------------------------------------
 const FAR_PARS = /* glsl */`
-uniform vec4 uBdT0, uBdT1, uBdT2, uBdT3, uBdL;
+uniform vec4 uBdT0, uBdT1, uBdT2, uBdT3, uBdT4, uBdL;
 uniform sampler2D uBdMask;
 uniform vec3 uBdMaskB;
 uniform vec2 uBdPz;          // the projection's z row (depth of the hit)
@@ -139,11 +139,12 @@ float bdTerrain( vec2 q ) {
   float wne = max( 0.0, cos( a - uBdT0.y ) ), wsw = max( 0.0, cos( a - uBdT0.z ) );
   wne *= wne; wsw *= wsw;
   float b = uBdT2.x + uBdT2.y * wsw + uBdT2.z * wne;
-  float tf = clamp( ( r - uBdT1.z ) / ( uBdT1.w - uBdT1.z ), 0.0, 1.0 );
-  float base = uBdT0.x + uBdT1.y * wne * max( 0.0, r - uBdT1.x ) + b * tf * tf;
+  float rh = uBdT2.w + uBdT3.x * wsw;
+  float b2 = uBdT4.x + uBdT4.y * wsw + uBdT4.z * wne;
+  float base = uBdT0.x + uBdT1.y * wne * max( 0.0, r - uBdT1.x ) + b * bdSS( uBdT1.z, uBdT1.w, r )
+             + b2 * clamp( ( r - uBdT1.w ) / ( rh - uBdT1.w ), 0.0, 1.0 );
   float n = 0.5 * sin( 5.0 * a + 1.3 ) + 0.3 * sin( 11.0 * a + 4.1 ) + 0.2 * sin( 23.0 * a + 0.7 );
   float h = uBdT0.x + ( uBdT3.y + uBdT3.z * wne ) * ( 1.0 + uBdT3.w * n );
-  float rh = uBdT2.w + uBdT3.x * wsw;
   return base + ( max( h, base + 10.0 ) - base ) * bdSS( rh, uBdT0.w, r );
 }
 vec4 bdH4( vec2 p ) {      // hash (Hoskins): no sines, no period
@@ -180,7 +181,8 @@ vec4 bdLand( vec2 q ) {
   // toward the bay the flats end in open marsh (no trees, no houses: the bay stays in sight over them)
   float marsh = smoothstep( 0.70, 0.78, cos( a - uBdT0.z ) ) * bdSS( 1180.0, 1300.0, r );
   dens *= 1.0 - marsh; house *= 1.0 - marsh; open = max( open, marsh );
-  float bay = smoothstep( 0.74, 0.80, cos( a - uBdT0.z ) ) * bdSS( 1440.0, 1470.0, r + 25.0 * ( n2 - 0.5 ) ) * ( 1.0 - bdSS( 1640.0, 1680.0, r + 40.0 * ( n1 - 0.5 ) ) );
+  float rhl = uBdT2.w + uBdT3.x * wsw;
+  float bay = smoothstep( 0.74, 0.80, cos( a - uBdT0.z ) ) * bdSS( 1440.0, 1470.0, r + 25.0 * ( n2 - 0.5 ) ) * ( 1.0 - bdSS( rhl - 40.0, rhl - 5.0, r + 40.0 * ( n1 - 0.5 ) ) );
   return vec4( clamp( dens, 0.0, 1.0 ) * ( 1.0 - open ), house * ( 1.0 - open ), open, bay );
 }
 
@@ -255,7 +257,7 @@ vec3 bdHazeCol = vec3( 0.8 );
   float above = vBdP.y - g0;
   bdLandP = bdLand( q0 );
   bdStreetK = smoothstep( 0.30, 0.45, bdLandP.y );
-  float tEnd = sink > 1e-3 ? min( max( above, 0.0 ) / sink, 420.0 ) : 420.0;
+  float tEnd = sink > 1e-3 ? min( 1.4 * max( above, 0.0 ) / sink, 420.0 ) : 420.0;
   float foot = length( fwidth( vBdP ) );             // one pixel on the sheet (m)
   float dt = max( tEnd / 44.0, 0.6 );
   float jit = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
@@ -263,10 +265,15 @@ vec3 bdHazeCol = vec3( 0.8 );
   float rimR = uBdT0.w;
   vec4 m = vec4( 0.0 );
   float ramp = 1.0;
+  float tA = 0.0, tB = -1.0, gA = g0, gB = g0;
   for ( int i = 0; i < 48; i++ ) {
     t = min( ( float( i ) + jit ) * dt, tEnd );
     vec2 q = q0 + vq * t;
-    float hz = above - sink * t;
+    if ( t > tB ) {      // the terrain every 8 steps (piecewise linear between), the land use with it
+      tA = t; gA = bdTerrain( q ); tB = t + 8.0 * dt; gB = bdTerrain( q0 + vq * tB );
+      bdLandP = bdLand( q ); bdStreetK = smoothstep( 0.30, 0.45, bdLandP.y );
+    }
+    float hz = vBdP.y + V.y * t - mix( gA, gB, ( t - tA ) / ( tB - tA ) );
     float rr = length( q - uBdC0 );
     ramp = clamp( ( rr - uBdL.x ) / ( uBdL.y - uBdL.x ), 0.0, 1.0 );
     m = bdMaskAt( q );
@@ -279,14 +286,16 @@ vec3 bdHazeCol = vec3( 0.8 );
     vec2 q = q0 + vq * tm;
     float rr = length( q - uBdC0 );
     float rp = clamp( ( rr - uBdL.x ) / ( uBdL.y - uBdL.x ), 0.0, 1.0 );
-    if ( above - sink * tm <= bdField( q, rp, bdMaskAt( q ) ) ) tHit = tm; else tPrev = tm;
+    if ( vBdP.y + V.y * tm - bdTerrain( q ) <= bdField( q, rp, bdMaskAt( q ) ) ) tHit = tm; else tPrev = tm;
   }
   vec2 qh = q0 + vq * tHit;
   float rh = length( qh - uBdC0 );
   if ( rh > rimR + 1.0 ) discard;                     // past the rim: the sky
-  float gh = g0 + dot( gg, qh - q0 );
-  float hz = above - sink * tHit;
+  float gh = bdTerrain( qh );
+  float hz = vBdP.y + V.y * tHit - gh;
   bdHit = vec3( qh.x, gh + max( hz, 0.0 ), - qh.y );
+  gg = vec2( bdTerrain( qh + vec2( 2.0, 0.0 ) ) - gh, bdTerrain( qh + vec2( 0.0, 2.0 ) ) - gh ) * 0.5;
+  bdLandP = bdLand( qh ); bdStreetK = smoothstep( 0.30, 0.45, bdLandP.y );
   ramp = clamp( ( rh - uBdL.x ) / ( uBdL.y - uBdL.x ), 0.0, 1.0 );
   m = bdMaskAt( qh );
   float free = ( 1.0 - m.r ) * ( 1.0 - m.g ) * ( 1.0 - m.b );
@@ -429,7 +438,7 @@ function farField(ctx) {
   m.envMapIntensity = 1.0;
   const U = Object.assign({
     uBdT0: { value: new THREE.Vector4() }, uBdT1: { value: new THREE.Vector4() }, uBdT2: { value: new THREE.Vector4() },
-    uBdT3: { value: new THREE.Vector4() }, uBdL: { value: new THREE.Vector4(126, 150, 15, 0) },
+    uBdT3: { value: new THREE.Vector4() }, uBdT4: { value: new THREE.Vector4() }, uBdL: { value: new THREE.Vector4(126, 150, 15, 0) },
     uBdC0: { value: new THREE.Vector2() }, uBdMask: { value: null }, uBdMaskB: { value: new THREE.Vector3(0, 0, 1) },
     uBdPz: { value: new THREE.Vector2(-1, -0.2) },
   }, SKY_U);
@@ -479,6 +488,7 @@ function setup(U, bd) {
   U.uBdT1.value.set(T.foot[0], T.foot[1], T.flat[0], T.flat[1]);
   U.uBdT2.value.set(T.B[0], T.B[1], T.B[2], T.rh[0]);
   U.uBdT3.value.set(T.rh[1], T.H[0], T.H[1], T.H[2]);
+  U.uBdT4.value.set(T.B2[0], T.B2[1], T.B2[2], 0);
   U.uBdL.value.set(bd.rs, bd.rr, bd.hmax, 0);
   const M = bd.mask, n = M.n, x0 = M.c[0] - M.half, y0 = M.c[1] - M.half, s = (2 * M.half) / n;
   const d = new Uint8Array(n * n * 4);
