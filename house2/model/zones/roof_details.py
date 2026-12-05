@@ -44,6 +44,8 @@ UP = np.array([0.0, 0.0, 1.0])
 MATERIALS = {
     'solar_frame': dict(color=(0.55, 0.56, 0.58), roughness=0.4, metallic=0.8),
     'gutter_cream': dict(color=(0.86, 0.84, 0.78), roughness=0.55),
+    # round 5: the front downspout is painted the siding's colour (hero / p01: the pipe reads as the shingle beside it)
+    'downspout_grey': dict(color=(0.18, 0.21, 0.26), roughness=0.55),
     # round 4: p28 draws the hip / ridge caps as light-grey bands ~0.2 m wide, well above the field's tone
     'ridge_cap': dict(color=(0.50, 0.50, 0.51), roughness=0.85),
     'deck_flashing': dict(color=(0.62, 0.63, 0.64), roughness=0.45, metallic=0.5),

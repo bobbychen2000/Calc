@@ -2,7 +2,7 @@
 // World (model) axes: x right along the street, y into the lot, z up.  three axes: X = x, Y = z, Z = -y.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SkyDome, skyRadiance, groundRadiance } from './sky.js';
+import { SkyDome, SKIES, skyRadiance, groundRadiance } from './sky.js';
 import { Picture, TONE_GLSL, CANOPY_LEAF } from './picture.js';
 
 export const toGL = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
@@ -30,6 +30,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 THREE.ShaderChunk.envmap_physical_pars_fragment = `uniform vec3 uSkyOff;
 uniform vec3 uSkyGround;
 uniform float uSkyShare;
+uniform vec4 uIblSat;           // re-saturation - 1 of the diffuse sky part: facing up, upright, down; of the ground part
 uniform sampler2D uCanMap;      // r sky seen at the ground (up-facing), g at 1.2 m (upright), b at 4 m, a ground height
 uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), panels
 uniform vec4 uCanK;             // on, the ground's light under a full crown, lowest height, height range (three y)
@@ -57,6 +58,13 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
       vec3 iblWn = inverseTransformDirection( geometryNormal, viewMatrix );
       vec3 iblGnd = min( iblAll, uSkyGround * envMapIntensity * ( 0.5 - 0.5 * iblWn.y ) );
       vec3 iblSky = iblAll - iblGnd;
+      {      // the diffuse light less grey than the map (sky.js diffSat): the low sky an upright face sees, the warm ground
+        const vec3 iblLw = vec3( 0.2126, 0.7152, 0.0722 );
+        float iblS = 1.0 + ( iblWn.y > 0.0 ? mix( uIblSat.y, uIblSat.x, iblWn.y ) : mix( uIblSat.y, uIblSat.z, - iblWn.y ) );
+        float iblL = dot( iblSky, iblLw ), iblG = dot( iblGnd, iblLw );
+        iblSky = max( vec3( iblL ) + ( iblSky - vec3( iblL ) ) * iblS, vec3( 0.0 ) );
+        iblGnd = max( vec3( iblG ) + ( iblGnd - vec3( iblG ) ) * ( 1.0 + uIblSat.w ), vec3( 0.0 ) );
+      }
       float canG = 1.0;
       if ( uCanK.x > 0.5 ) {
         vec3 canP = cameraPosition + ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz;
@@ -429,12 +437,15 @@ export class Stage {
     }
     this.skyMean.multiplyScalar(1 / 64);
     this.eUp = eUp / 64;                   // as an albedo multiplier (irradiance / pi), like the sun's term below
-    this.skyGround.copy(groundRadiance(key, L.env, this._white)).multiplyScalar(Math.PI);
+    this.skyGround.copy(groundRadiance(key, L.env)).multiplyScalar(Math.PI);
     this.picture.skyGround.value.copy(this.skyGround);      // always: the canopy term splits sky and ground every frame
     const d = this.placeSun();
     this.sky.set(key, d);
     if (this.envRT) this.envRT.dispose();
-    this.envRT = this.sky.environment(this.pmrem, key, d, L.env, this._white);
+    this.envRT = this.sky.environment(this.pmrem, key, d, L.env);
+    // the diffuse light's re-saturation (sky.js diffSat; the shader's uIblSat holds factor - 1: unhooked materials 0)
+    const ds = !this._white && SKIES[key].light.diffSat;
+    this.picture.iblSat.value.set(...(ds ? ds.map((v) => v - 1) : [0, 0, 0, 0]));
     this.scene.environment = this.envRT.texture;
     this.picture.reset();
     this.shadowsChanged();

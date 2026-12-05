@@ -96,6 +96,7 @@ export class Picture {
     this.skyShareU = { value: 0 };
     this.skyGround = { value: new THREE.Color(0, 0, 0) };
     this.skyOff = { value: new THREE.Color(0, 0, 0) };
+    this.iblSat = { value: new THREE.Vector4(0, 0, 0, 0) };      // (stage.applyLight: sky.js diffSat - 1)
     this.sunHome = new THREE.Vector3();
   }
 
@@ -105,7 +106,7 @@ export class Picture {
   hook(material, opts = {}) {
     if (material.userData.pictureHook || material.isShaderMaterial) return material;
     const prev = material.onBeforeCompile;
-    const u = this.skyOff, sh = this.skyShareU, gr = this.skyGround, st = this.stage;
+    const u = this.skyOff, sh = this.skyShareU, gr = this.skyGround, sat = this.iblSat, st = this.stage;
     const leaf = opts.noCanopy || CANOPY_LEAF.test(material.name || '');
     const can = leaf ? st.canOff : st.canU, bnc = leaf ? st.bncOff : st.bncU;      // (the ground's bounce likewise)
     material.onBeforeCompile = function (shader, renderer) {
@@ -113,6 +114,7 @@ export class Picture {
       shader.uniforms.uSkyOff = u;
       shader.uniforms.uSkyShare = sh;
       shader.uniforms.uSkyGround = gr;
+      shader.uniforms.uIblSat = sat;
       Object.assign(shader.uniforms, can, bnc);
     };
     material.userData.pictureHook = true;
