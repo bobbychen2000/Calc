@@ -2440,7 +2440,7 @@ BANK_SHRUBS = [('site.wall_north', (-3.7, 14.05), (-0.5, 13.95), (0.5, 0.7), (0.
                ('site.wall_terrace_upper', (5.9, 8.1), (7.2, 6.9), (0.55, 0.75), (0.8, 1.2))]
 BANK_OVER = 0.32            # how far a bank shrub reaches past the wall's face (m)
 BANK_HANG = 0.30            # how far it hangs down the face below the cap (m)
-BANK_STEP = 1.15            # spacing x r along the wall (r4b: was 1.7 -- bare bank between the mounds in p22 / p24)
+BANK_STEP = 0.9            # spacing x r along the wall (r4b: was 1.7 -- bare bank between the mounds in p22 / p24)
 
 
 def _bank_shrubs(geo, cards, bury):

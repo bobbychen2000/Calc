@@ -1226,9 +1226,9 @@ const LEAVES = {
   // r3b, through the photo cameras: the birches and poplars read lighter and GREYER than a leaf's green (hero birch
   // 101 110 77, p01 97 112 93, p19 poplars 93 112 99 against the render's 62 73 31): sunlit leaves carry the sky's
   // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
-  pl_leaf: { color: [0.15, 0.215, 0.050], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
-  pl_leaf_light: { color: [0.34, 0.405, 0.175], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.32, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.62 },      // (low: the shrubs of this name are no birches -- a mid green)
-  pl_leaf_dark: { color: [0.140, 0.165, 0.058], depth: 0.25, through: [0.7, 1.0, 0.3, 0.4], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.18, gap: 0.4 },
+  pl_leaf: { color: [0.15, 0.215, 0.050], vary: 1.2, airy: 0.55, grey: 0.10, leaf: 0.6 },
+  pl_leaf_light: { color: [0.34, 0.405, 0.175], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.18, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.62 },      // (low: the shrubs of this name are no birches -- a mid green)
+  pl_leaf_dark: { color: [0.140, 0.165, 0.058], depth: 0.25, through: [0.7, 1.0, 0.3, 0.4], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.10, gap: 0.4 },
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
   pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },

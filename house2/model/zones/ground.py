@@ -296,6 +296,12 @@ LAWN_STEPS = dict(u=(1803, 1866), v_top=1154, v_bottom=1212, z_top=1.05, treads=
 # level profiles along a centre line (aerial pixels, level at each vertex): no cross-fall, the level of the nearest
 # point of the line.  The gravel path: level beside the play area, up to the garden's level at its gate, down to the
 # top of the lawn steps at its south end.  The driveway: the motor court level, then the fall to the gate.
+# profiled areas that win where outlines overlap, their level carried this far (m) beyond the outline: the gravel path
+# against the beds beside it -- round 5 second pass (checker r5: steep facets in the gravel at (13.0, -16..-13.5) and
+# (11.5, 4.5..5.5)): the hedge strip's (1.10-1.12 at y -14..-15) and the maple bed's (1.73 at x 11.5, y 3-5) profiles,
+# applied after the path's, had taken 0.2-0.4 m of the gravel's edge 0.3-0.4 m below its own level (SfM 1.48-1.52 /
+# 2.1); the bank now falls in the planted bed beyond the gravel's grown edge
+PROFILE_WINS = {'site.path_gravel': 0.25}
 PROFILES = {
     # the gravel path: along the play area it lies on the chips' plane (the edging board's top by p19's rays: 1.69 /
     # 1.77 / 1.88 / 2.02 at v 880 / 800 / 700 / 560 = the plane's west edge within 0.08), up to the garden's level at
@@ -651,8 +657,13 @@ def refine_dtm(xs, ys, Zb):
         m = contains_xy(Polygon(plan.aerial_ring(px, plan.REGIONS[eid])).buffer(0), X, Y)
         Z[m] = plan._region_level(eid, np.c_[X[m], Y[m]])
         fixed |= m
-    for eid in PROFILES:
-        m = contains_xy(Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0), X, Y)
+    for eid in sorted(PROFILES, key=lambda e: e in PROFILE_WINS):
+        if eid in PROFILE_WINS:                         # on its own levels, a margin beyond its outline, last
+            pg = Polygon(_on(plan.SITE[eid]['poly'], lambda x, y, e=eid: _prof_level(e, x, y))).buffer(0)
+            pg = pg.buffer(PROFILE_WINS[eid], join_style='mitre')
+        else:
+            pg = Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0)
+        m = contains_xy(pg, X, Y)
         Z[m] = _prof_level(eid, X[m], Y[m])
         fixed |= m
     for eid in HARD_IDS[::-1]:                          # paving wins where surveyed outlines overlap (the pool patio
