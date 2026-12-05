@@ -28,7 +28,19 @@ from tools import cams as CAMS  # noqa: E402
 
 AERIAL = 'photos/p29_ddf5dc.jpg'
 PITCH = 28.0                     # deg, prior for every sloped plane (6.4 / 12)
-EAVE = {1: (3.35, 0.35), 2: (6.40, 0.15)}           # storey -> (prior m above the deck, sigma)
+# round 3 (the lead's camera diagnosis, 2026-12-05): p29 was registered on deck-level points only, so its rays shear with
+# height at the house.  Corners triangulated in the video's rear frames (SfM cameras, 1-4 px) -- the balcony gable's apex
+# (-7.79, -1.96, 8.05), its eave corners (-7.81, 1.14, 6.43) / (-7.66, -4.88, 6.58), the core's NE eave corner
+# (-10.48, 6.34, 6.54), the patio wing's NE eave corner (0.50, -10.51, 3.60) -- lay 0.13-0.21 m north (+Y) of the solve's
+# points at 6.4-8 m.  Modelled as the aerial's centre moved by AERIAL_SHIFT with its deck-level homography kept: a
+# pixel's ray goes through the same deck point (z 0) from C + AERIAL_SHIFT, i.e. +Y 1.38 z / 49 m (0.18 m at 6.5 m).
+# Per corner the centre offset reads x -0.8..+0.8 (noise), y 0.85-1.97 (mean 1.38).  It is applied to the TWO-STOREY
+# roofs only: the one-storey eave corners (patio wing, north porch) already reproject within 1-3 px in the SfM frames
+# 130900 / 154700 / 155000 / 158300, and the same shift there (+0.10 m at 3.6) made them 4-8 px off (tried: the shear is
+# not linear in height -- or the survey's one-storey pixels absorb it; a camera model cannot do both).
+AERIAL_SHIFT = (0.0, 1.38, 0.0)
+SHIFT_STOREYS = (2,)
+EAVE = {1: (3.35, 0.35), 2: (6.50, 0.08)}           # storey -> (prior m above the deck, sigma); 2: 6.43-6.58 measured
 EAVE_BLOCK = {'north_porch': (3.10, 0.10), 'patio_1st': (3.60, 0.10)}   # measured
 EAVE_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 MERGE_PX = 4.5
@@ -40,7 +52,7 @@ PITCH_BLOCK = {'garage_wing': (18.5, 1.0), 'north_wing': (18.0, 1.0)}
 # the garage's south gable: 26 deg (the aerial's ridge displacement + p01's apex); the balcony gable ~27.5 deg
 PITCH_PLANE = {'gb_w': (26.0, 1.5), 'gb_e': (26.0, 1.5), 'bg_n': (27.5, 2.0), 'bg_s': (27.5, 2.0)}
 # measured ridge heights (plane id -> (z, sigma)): the balcony gable's apex (p21: 0.2 m under the first solve; epi 7.5-8.0)
-RIDGE_Z = {'bg_n': (7.97, 0.01), 'bg_s': (7.97, 0.01)}
+RIDGE_Z = {'bg_n': (8.05, 0.01), 'bg_s': (8.05, 0.01)}     # round 3: triangulated 8.05 (was 7.97 on the sheared rays)
 # the north porch roof: the aerial sees only the 0.3-0.5 m strip outside the two-storey eave; in p28 both planes run on
 # up-slope under that eave to the upper walls (the NC north wall with the triple window beside the north chimney, the
 # NC east wall).  plane id -> (axis, wall line): the same lines as zones/house.py NC_Y_N / BG_X_WALL.
@@ -78,6 +90,26 @@ def load():
     return r, planes
 
 
+def aerial_rays(uv, cam=None, storey=2):
+    """Rays of aerial pixels (storey in SHIFT_STOREYS: corrected for the shear, from C + AERIAL_SHIFT through the
+    pixel's deck point z 0).  Returns (origins (n, 3), unit directions (n, 3))."""
+    cam = cam or frame.world_cams()[AERIAL]
+    uv = np.asarray(uv, float).reshape(-1, 2)
+    st = np.broadcast_to(np.asarray(storey), (len(uv),))
+    X0 = CAMS.hit_plane(cam, uv, z=0.0)
+    sh = np.where(np.isin(st, SHIFT_STOREYS)[:, None], np.asarray(AERIAL_SHIFT, float)[None], 0.0)
+    o = np.asarray(cam['C'], float)[None] + sh
+    d = X0 - o
+    return o, d / np.linalg.norm(d, axis=1, keepdims=True)
+
+
+def aerial_xy(uv, z, storey=2):
+    """World (x, y) of aerial pixels at heights z on the (corrected) rays."""
+    o, d = aerial_rays(uv, storey=storey)
+    t = (np.asarray(z, float) - o[:, 2]) / d[:, 2]
+    return (o + t[:, None] * d)[:, :2]
+
+
 def solve(verbose=True):
     r, planes = load()
     cam = frame.world_cams()[AERIAL]
@@ -109,11 +141,11 @@ def solve(verbose=True):
         pv.append(ids)
     N, M = len(nodes), len(planes)
     uv = np.array([q['uv'] for q in nodes])
-    o, d = CAMS.ray(cam, uv)
+    o, d = aerial_rays(uv, cam, np.array(node_st))
     kx, ky = d[:, 0] / d[:, 2], d[:, 1] / d[:, 2]
 
     def xy(z, ids=slice(None)):
-        return o[0] + kx[ids] * (z - o[2]), o[1] + ky[ids] * (z - o[2])
+        return o[ids, 0] + kx[ids] * (z - o[ids, 2]), o[ids, 1] + ky[ids] * (z - o[ids, 2])
 
     # edge kinds per (plane, node pair)
     def nearest(p_uv):
@@ -241,7 +273,8 @@ def solve(verbose=True):
         ids = pv[i]
         a_, b_, c_ = P[i]
         # vertex on its own plane: re-intersect the ray with the plane (shared vertices differ by mm)
-        zz = (c_ + a_ * (o[0] - kx[ids] * o[2]) + b_ * (o[1] - ky[ids] * o[2])) / (1 - a_ * kx[ids] - b_ * ky[ids])
+        zz = (c_ + a_ * (o[ids, 0] - kx[ids] * o[ids, 2]) + b_ * (o[ids, 1] - ky[ids] * o[ids, 2])) / \
+            (1 - a_ * kx[ids] - b_ * ky[ids])
         Xi, Yi = xy(zz, ids)
         kinds = []
         for j in range(len(ids)):

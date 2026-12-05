@@ -59,7 +59,12 @@ Read from the images:
     light      one on the SW wall 8.15 m from the NW end, its centre 0.63 m under the coping top (0.49 under the water):
                p21 and frame 154700 measured against the coping / waterline beside it (whose offset in each camera is
                taken out) and drawn through the water with Snell's law give 0.62 / 0.67; a ring ~0.29 m across (p21)
-    drains     two on the deep floor (frame 022700's bright dots at refracted depth: x 2.3, y 2.5 / 3.45; ~0.2 m across)
+    drains     two on the deep floor, x 2.42, y 2.5 / 3.45, ~0.2 m across: their bright dots in frames 021500, 022100,
+               022700, 139600 and 140500 drawn back through the water with Snell's law (x 2.40-2.45 at 2.4-2.6 m)
+    floor      2.4 m deep to 0.30 L, then ONE slope to 1.1 m at 0.80 L (x 10.1, the steps' foot), 1.0 m at the SE end:
+               the NE wall's shadow band in frame 022700 keeps narrowing at a constant rate from x 4 to x 9.8 (1.25 ->
+               0.71 m: band = const + k depth for any sun, so the floor still falls there), where round 2's break at
+               0.62 L (x 7.8) left the render's band flat (0.61 -> 0.57)
     deck lids  four round lids (frame 022700, p29, p21: 0.6-1.0 m outside the long walls; round 2's fifth lid on the SW
                side at x 7.4 is bare stone in all of them), a small white one on the SE coping beside the spa (p21);
                under two of the NE lids the skimmer mouths, dark slots 0.44 m wide in the NE wall from the coping down
@@ -68,7 +73,7 @@ Read from the images:
                below the water every mosaic face is drawn in the plaster (UNDER), which the viewer draws refracted and
                absorbed like the rest of the shell
     water      0.145 m under the coping top (p22: SE and NE walls, 0.135-0.15)
-Typical values (not measurable): depths 2.4 m (NW) -> 1.0 m (SE), tread depths, spa bench 0.45 m / well 0.80 m under
+Typical values (not measurable): the absolute depths 2.4 m (NW) / 1.0 m (SE), tread depths, spa bench 0.45 m / well 0.80 m under
 its water, coping 50 mm thick, tile band to 0.30 m.
 
 Coping UVs: every stone carries u along its course starting just past the photo patch's own joint (model/swatch.py
@@ -121,7 +126,7 @@ DAM_Z = -0.11                # top of the spa's mosaic dam: a step below the cop
 COPING_T, OVERHANG, GAP = 0.05, 0.02, 0.01
 TILE_BOT = -0.30             # bottom of the waterline tile band
 JOINT = 0.004                # half a coping joint
-DEPTH = ((0.0, 2.4), (0.30, 2.4), (0.62, 1.1), (1.0, 1.0))     # (fraction of the length from the NW end, water depth)
+DEPTH = ((0.0, 2.4), (0.30, 2.4), (0.80, 1.1), (1.0, 1.0))     # (fraction of the length from the NW end, water depth)
 DEEP_UNTIL = 0.46            # floor strips whose middle lies before this fraction take the darker plaster
 SPA, DAM = 2.42, 0.34
 SPA_BENCH = dict(sw=0.45, nw=0.45, ne=0.42, se=0.44)      # bench widths; the foot well is what they leave
@@ -134,7 +139,7 @@ SPA_FIT = (0.83, 0.43)       # spacing of the four floor fittings along x, y (fr
 # SKEWED to the lid edge -- its axis at x = x0 + skew * y -- with the housing's dark slot `crev` wide along its far side
 LID_EDGE, TROUGH_Z = -0.02, -0.19
 BEAM = (LID_EDGE + 0.025, 0.32, -0.073)
-COVER_BAR = dict(x0=0.066, skew=0.0245, r=0.034, y0=0.015, y1=0.135, crev=0.045, end=0.03)
+COVER_BAR = dict(x0=0.066, skew=0.0245, r=0.034, y0=0.015, y1=0.135, crev=0.035, end=0.03)
 WALL_NW = BEAM[1]
 STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.10, 0.45), (2.6, 1.45, 0.70))    # (along the SW wall, out from it, depth)
 STEPS_W = ((1.55, 0.30), (1.86, 0.60), (2.17, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
@@ -142,7 +147,7 @@ STEPS_W_OUT = 0.40
 LEDGE_N = dict(x0=WALL_NW, x1=1.50, out=0.40, depth=0.45)
 LIGHTS = ((8.15, 0.63),)     # on the SW wall: (x, depth of its centre under the coping top)
 LIGHT_R = (0.145, 0.11)      # its ring and lens radii (p21: 0.28-0.30 m across)
-DRAINS = ((2.3, 2.5), (2.3, 3.45))
+DRAINS = ((2.42, 2.5), (2.42, 3.45))
 DRAIN_R = 0.10               # frame 022700 / p29: bright spots ~0.18-0.20 m across
 DECK_FITTINGS = ((12.75, 4.98, 0.055),)      # small white round lid on the SE coping beside the spa (p21 ray): x, y, r
 SKIMMERS = ((10.72, -0.62), (2.29, 6.60), (4.21, 6.78), (8.69, 6.50))    # deck lids (local x, y)
