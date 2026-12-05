@@ -158,7 +158,11 @@ EXTRA_WALLS = [
 # foot is v 155-156 (u 600-1180), 153.5 at u 1300, 152 at 1366 (where the maple hides its end), so the face stands at
 # y ~13.6-13.8 and the mulch strip with the lavenders (site.bed_lawn_terrace, v 153-177) lies between it and the lawn
 # (p23: wall base row ~1005, lawn edge ~1047 at u 100).  The face batters back ~0.1 m over its height (cap edge at v
-# 131 = y 13.73 at z 1.2): the vertical model face is placed at its mean.
+# 131 = y 13.73 at z 1.2): the vertical model face is placed at its mean.  Its top from p23 (rows on the face plane):
+# 1.09-1.14 at x -9.5..-6.7 (rows 850-826), 1.31-1.33 at x -4.8..-1.9 (rows 783-776) -- a step at x ~-5.9, where the
+# aerial shows the higher part's cap from above (u ~1180); the foot -0.04..+0.03.  ('above' had put it 0.12-0.2 high.)
+# The upper wall's NW leg in p23 (u 960-1440, rows 775-766 on its face): top 1.28 at the junction to 1.43 at (2.7, 10.3),
+# its foot 0.45 (the bed behind the lower terrace wall).
 # wall_terrace_upper: ONE grey block wall (top 1.5) from the north wall's east end round the upper terrace to the
 # patio stairs: its NW leg continued to the north wall (p23 u 1085-1335 / p24 u 735-820: a continuous coursed wall
 # behind the red quinces; the junction is under the maple in the aerial), the surveyed run, then behind the fireplace
@@ -170,9 +174,11 @@ EXTRA_WALLS = [
 # then south along x 8.55 to the stairs (aerial u 1663; p22 cap rows 1060-1071).
 WALL_LINES = {
     'site.wall_north': dict(foot=[(347, 156), (600, 156), (950, 155.5), (1180, 155), (1300, 153.5), (1366, 152)],
-                            z=0.0, away=(-10.0, 0.0), batter=0.05),
+                            z=0.0, away=(-10.0, 0.0), batter=0.05,
+                            xtops=[(-32.0, 1.05), (-10.0, 1.10), (-6.05, 1.10), (-5.95, 1.32), (0.0, 1.32)]),
     'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.45, 8.05), (7.96, 5.62),
-                                           (9.89, 3.66), (9.90, -1.68)]),
+                                           (9.89, 3.66), (9.90, -1.68)],
+                                    tops=[1.32, 1.40, 1.50, 1.50, 1.50, 1.50, 1.50]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
 }
 # level shelves behind retaining walls (on the side away from `away`): the ground within `w` m of the wall's face at
@@ -181,6 +187,7 @@ WALL_LINES = {
 # the fireplace (the bank then climbing 1.3-1.5 m unsupported)
 SHELVES = {
     'site.wall_terrace_upper': dict(w=1.6, dz=-0.05, slope=0.20, away=(0.0, 0.0)),
+    'site.wall_north': dict(w=1.2, dz=-0.05, slope=0.15, away=(-10.0, 0.0)),
 }
 # fixed levels that are not survey areas (world polygons): the bed between the hearth / low wall and the upper block
 # wall behind the fireplace's SE side (p24: the quince's bed ~0.9-1.0 m below the wall top, just under the hearth cap)
@@ -325,15 +332,27 @@ def _wall_specs(zf):
         name, px, w, top = item[:4]
         wl = WALL_LINES.get(name)
         if wl is not None:
+            tops = None
             if 'world' in wl:
                 line = _dense(wl['world'], 1.0)
+                if 'tops' in wl:                        # per vertex, interpolated along the line
+                    W = np.asarray(wl['world'], float)
+                    sw = np.r_[0, np.cumsum(np.linalg.norm(np.diff(W, axis=0), axis=1))]
+                    sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+                    tops = np.interp(sl, sw, wl['tops'])
             else:                                       # the face's foot line -> the body's centre line behind it
                 foot = _at(_dense(wl['foot']), wl['z'])
                 off = w / 2 + wl.get('batter', 0.0)
                 line = _inset(foot, off)
                 if np.linalg.norm(line.mean(0) - wl['away']) < np.linalg.norm(_inset(foot, -off).mean(0) - wl['away']):
                     line = _inset(foot, -off)
-            out.append(dict(name=name, line=line, w=w, top=top, mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
+            if 'xtops' in wl:                           # a top profile along x
+                xt = np.asarray(wl['xtops'], float)
+                tops = np.interp(line[:, 0], xt[:, 0], xt[:, 1])
+                d = _dense(line, 0.5)                   # (finer, so the step falls where the table puts it)
+                line, tops = d, np.interp(d[:, 0], xt[:, 0], xt[:, 1])
+            out.append(dict(name=name, line=line, w=w, top=top, tops=tops,
+                            mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
             continue
         px = _dense(px)
         if isinstance(top, tuple):
@@ -352,7 +371,8 @@ def _wall_specs(zf):
             for k, k2 in ((0, 1), (-1, -2)):                # the ends too: the run-on puts the end face on the outline
                 e = line[k] - line[k2]
                 line[k] = line[k] - e / max(np.linalg.norm(e), 1e-9) * w / 2
-        out.append(dict(name=name, line=line, w=w, top=top, mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
+        out.append(dict(name=name, line=line, w=w, top=top, tops=None,
+                        mats=WALL_MATS.get(name, ('fieldstone', 'wall_cap'))))
     return out
 
 
@@ -583,9 +603,15 @@ def refine_dtm(xs, ys, Zb):
         band = a if np.linalg.norm(np.asarray(a.centroid.coords[0]) - sh['away']) > \
             np.linalg.norm(np.asarray(b.centroid.coords[0]) - sh['away']) else b
         m = contains_xy(band, X, Y) & ~protect
-        d = shapely.distance(L, shapely.points(X[m], Y[m]))
-        top = sp['top'] if not isinstance(sp['top'], tuple) else float(np.median(_above(sp['line'], sp['w'], 0.0,
-                                                                                         zf=lambda x, y: _bil(g0, x, y))))
+        pts = shapely.points(X[m], Y[m])
+        d = shapely.distance(L, pts)
+        if sp['tops'] is not None:                      # the top at the nearest point of the line
+            sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sp['line'], axis=0), axis=1))]
+            top = np.interp(shapely.line_locate_point(L, pts), sl, sp['tops'])
+        elif isinstance(sp['top'], tuple):
+            top = float(np.median(_above(sp['line'], sp['w'], 0.0, zf=lambda x, y: _bil(g0, x, y))))
+        else:
+            top = sp['top']
         Z[m] = top + sh['dz'] + sh['slope'] * np.maximum(d - sp['w'] / 2, 0.0)
         fixed |= m
     # wall breaks: side of the nearest wall line for every cell near one
@@ -767,12 +793,19 @@ def gz(x, y):
 def _wall_pieces(line, piece=3.0):
     """The straight pieces a wall is built of: (p, q, k, t0, t1, first-or-last of its segment)."""
     line = np.asarray(line, float)
+    # a piece runs on (fills the corner) only at the line's ends and at real bends: on a densified straight run the
+    # pieces abut (overlapping run-ons drew coplanar caps that z-fought)
+    bend = np.ones(len(line), bool)
+    for k in range(1, len(line) - 1):
+        u, v = line[k] - line[k - 1], line[k + 1] - line[k]
+        c = (u @ v) / max(np.linalg.norm(u) * np.linalg.norm(v), 1e-12)
+        bend[k] = c < np.cos(np.radians(8.0))
     for k in range(len(line) - 1):
         a, b = line[k], line[k + 1]
         n = max(1, int(round(np.linalg.norm(b - a) / piece)))
         for i in range(n):
             t0, t1 = i / n, (i + 1) / n
-            yield a + (b - a) * t0, a + (b - a) * t1, k, t0, t1, i in (0, n - 1)
+            yield a + (b - a) * t0, a + (b - a) * t1, k, t0, t1, (bool(i == 0 and bend[k]), bool(i == n - 1 and bend[k + 1]))
 
 
 def wall_footprints():
@@ -792,8 +825,8 @@ def wall_footprints():
                 continue
             d = d / L
             s = np.array([-d[1], d[0]]) * w / 2
-            e = d * (w / 2 if end else 0.0)
-            R.append(Polygon([p - e - s, q + e - s, q + e + s, p - e + s]))
+            ea, eb = d * (w / 2 if end[0] else 0.0), d * (w / 2 if end[1] else 0.0)
+            R.append(Polygon([p - ea - s, q + eb - s, q + eb + s, p - ea + s]))
     return unary_union(R)
 
 
@@ -895,11 +928,13 @@ def _hexa(geo, mat, a, b, w, zb, za, zc, cap=None, cap_t=0.06, cap_over=0.03, ex
     if L < 1e-6:
         return
     d /= L
-    a, b = a - d * ext, b + d * ext
+    single = np.ndim(ext) == 0                          # one box: its cap overhangs both ends
+    ea, eb = (ext, ext) if single else ext
+    a, b = a - d * ea, b + d * eb
     s = np.array([-d[1], d[0]])
 
-    def body(m, w2, z0a, z0b, z1a, z1b, e=0.0):
-        p = [a - d * e - s * w2, b + d * e - s * w2, b + d * e + s * w2, a - d * e + s * w2]
+    def body(m, w2, z0a, z0b, z1a, z1b, e=(0.0, 0.0)):
+        p = [a - d * e[0] - s * w2, b + d * e[1] - s * w2, b + d * e[1] + s * w2, a - d * e[0] + s * w2]
         zb_ = [z0a, z0b, z0b, z0a]
         zt_ = [z1a, z1b, z1b, z1a]
         B = [np.array([q[0], q[1], z]) for q, z in zip(p, zb_)]
@@ -911,7 +946,8 @@ def _hexa(geo, mat, a, b, w, zb, za, zc, cap=None, cap_t=0.06, cap_over=0.03, ex
     top_a, top_c = (za - cap_t, zc - cap_t) if cap else (za, zc)
     body(mat, w / 2, zb, zb, top_a, top_c)
     if cap:
-        body(cap, w / 2 + cap_over, top_a, top_c, za, zc, e=cap_over)
+        body(cap, w / 2 + cap_over, top_a, top_c, za, zc,          # the cap overhangs only at the run-on ends
+             e=(cap_over if single or ea > 0 else 0.0, cap_over if single or eb > 0 else 0.0))
 
 
 def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level=True, exact=False):
@@ -930,15 +966,17 @@ def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level
         ss = np.linspace(0, 1, 5)
         pts = p + (q - p) * ss[:, None]
         s = np.array([-(q - p)[1], (q - p)[0]]) / max(np.linalg.norm(q - p), 1e-9)
-        if end:                                         # the end pieces run on by half a width
-            dd = (q - p) / max(np.linalg.norm(q - p), 1e-9) * (w / 2 + 0.1)
-            pts = np.vstack([p - dd, pts, q + dd])
+        dd = (q - p) / max(np.linalg.norm(q - p), 1e-9) * (w / 2 + 0.1)
+        if end[0]:                                      # the end pieces run on by half a width
+            pts = np.vstack([p - dd, pts])
+        if end[1]:
+            pts = np.vstack([pts, q + dd])
         offs = (-w / 2 - 0.35, -w / 2 - 0.1, 0.0, w / 2 + 0.1, w / 2 + 0.35)
         zb = min(float(gz(*(pts + s * e).T).min()) for e in offs) - 0.15
         zh = max(float(gz(*(pts + s * e).T).max()) for e in offs[1:4]) + 0.06
         if not exact:
             z0, z1 = max(z0, zh), max(z1, zh)           # a wall always closes the gap its footprint leaves
-        _hexa(geo, mat, p, q, w, zb, z0, z1, cap=cap, ext=w / 2 if end else 0.0)
+        _hexa(geo, mat, p, q, w, zb, z0, z1, cap=cap, ext=(w / 2 if end[0] else 0.0, w / 2 if end[1] else 0.0))
 
 
 def _above(line, w, dz, reach=0.9, zf=None):
@@ -1462,6 +1500,9 @@ def _walls():
     _grid()
     for sp in _G['walls']:
         line, w, top = sp['line'], sp['w'], sp['top']
+        if sp['tops'] is not None:                      # measured tops per vertex
+            _wall(geo, line, w, sp['tops'], mat=sp['mats'][0], cap=sp['mats'][1], exact=True)
+            continue
         if isinstance(top, tuple):
             tops = _above(line, w, top[1])
             if sp['name'] == 'site.wall_lawn_east':      # at least a kerb above the turf
