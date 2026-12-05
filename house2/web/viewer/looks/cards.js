@@ -200,28 +200,29 @@ function strandPath(R, x0, y0, x1, y1, n, wig) {
   return pts;
 }
 function drawBirch(c, R, k, asp) {
-  const keep = (x) => Math.min(0.9, Math.max(0.1, x));
-  if (k === 3) {                    // an upright spray: a few twigs fanning up from the root, leaves along them
+  // round 5 (planting judge: 'a weeping willow curtain', leaves oversized / spotty): 4 x 2 cells of 1 : 2 -- 0-5 SHORT
+  // hanging sprays (a root knot splitting into 3-6 strands that fan out and taper, leaves ~half r4's size in clumps along
+  // them), 6 an upright spray (the crown's top), 7 a sparse twig with a few leaves
+  const keep = (x) => Math.min(0.92, Math.max(0.08, x));
+  const tones = [0.5, 0.62, 0.76, 0.9, 1.04, 1.18];
+  if (k === 6) {
     for (let s = 0; s < 4; s++) {
-      const x1 = keep(0.5 + (s - 1.5) * 0.17 + (R() - 0.5) * 0.08), y1 = asp * (0.06 + 0.25 * R());
-      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 12, 0.05), { len: 0.072, clump: 7, gap: 0.2, bare: 0.12 });
+      const x1 = keep(0.5 + (s - 1.5) * 0.2 + (R() - 0.5) * 0.08), y1 = asp * (0.05 + 0.25 * R());
+      birchStrand(c, R, strandPath(R, 0.5, asp * 0.99, x1, y1, 14, 0.04), { len: 0.05, clump: 8, gap: 0.16, bare: 0.12, tones });
     }
     return;
   }
-  // 0 whole strand: a root knot splitting into strands; 1 through: strands bottom to top; 2 tips: strands ending
-  const n = 5;
+  const n = k === 7 ? 3 : [6, 5, 5, 4, 5, 4][k];
   for (let s = 0; s < n; s++) {
-    const u = (s - (n - 1) / 2) / ((n - 1) / 2);              // -1 .. 1 across the cell
-    const xs = k === 0 ? 0.5 + u * 0.05 : keep(0.5 + u * 0.33 + (R() - 0.5) * 0.08);
-    const xe = keep(0.5 + u * (k === 0 ? 0.34 : 0.33) + (R() - 0.5) * 0.1);
-    const ye = k === 1 ? asp * 0.005 : asp * (Math.abs(u) < 0.5 ? 0.03 + 0.08 * R() : 0.1 + 0.35 * R());
-    const ys = k === 0 ? asp * (Math.abs(u) < 0.5 ? 0.995 : 0.92 - 0.12 * R()) : asp * 0.995;
-    // (r4 checker: leaves 1.5 x the photo's -- 0.095 -> 0.065-0.07 of the cell, about twice as many, in spurs every
-    // 0.22 cell widths with gaps between them; r2: the first pass's 13 leaves at one point every 0.4 left the cell 60 %
-    // empty -- leaf area per length now ~1.2 x the first port's, the crowns' coverage the photos' 63-73 %)
-    birchStrand(c, R, strandPath(R, xs, ys, xe, ye, 30, 0.035), { len: 0.068, clump: 8, gap: 0.22, between: 3.0, bare: k === 0 ? 0.03 : 0, w0: k === 2 ? 0.006 : 0.008 });
+    const u = n > 1 ? (s - (n - 1) / 2) / ((n - 1) / 2) : 0;        // -1 .. 1 across the cell
+    const xe = keep(0.5 + u * (0.3 + 0.08 * (k % 3)) + (R() - 0.5) * 0.12);
+    const ye = asp * (Math.abs(u) < 0.5 ? 0.03 + 0.1 * R() : 0.08 + 0.3 * R());
+    const xs = 0.5 + u * 0.04;
+    birchStrand(c, R, strandPath(R, xs, asp * 0.985, xe, ye, 24, 0.03), k === 7
+      ? { len: 0.05, clump: 4, gap: 0.3, between: 1.0, bare: 0.25, w0: 0.006, tones }
+      : { len: 0.048, clump: 9, gap: 0.15, between: 3.0, bare: 0.06, w0: 0.007, tones });
   }
-  if (k === 0) stroke(c, 0.5, asp * 0.995, 0.5, asp * 0.9, 0.014, css(BIRCH_PAL.twig));
+  stroke(c, 0.5, asp * 0.995, 0.5, asp * 0.94, 0.012, css(BIRCH_PAL.twig));
 }
 
 // --- Japanese maple: a spray of palmate leaves on a forked twig from the root (bottom centre), the leaves layered
@@ -389,8 +390,10 @@ const PAL = {
 // 213, 0.77); the hero's front beds 49 / 97 / 154 (47 / 135 / 211: sunlit in the photo, in the house's shade in the
 // model).
 const LEAVES = {
-  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.4], vary: [0.22, 0.05, 0.25], env: 0.5, envD: 1.0,
-    gain: [3.4, 3.4, 3.5], sat: 1.0, thrMax: 0.8, leafSun: 1.5, tip: [0.8, 0.9], occ: [0.15, 0.16, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
+  // round 5: 4 x 2 cells of short sprays (planting.py BIRCH_SPRAY); less saturated (p01 sat 0.45 / b* 21 against 0.35 / 15)
+  // and less speckled (hp1 25.6 against 15.5: the tip lift and the glints halved)
+  pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 2], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.6, 1.4], vary: [0.16, 0.05, 0.3], env: 0.5, envD: 1.0,
+    gain: [3.4, 3.4, 3.6], sat: 0.82, thrMax: 0.8, leafSun: 1.2, tip: [0.45, 0.9], occ: [0.15, 0.16, 0.15], glint: [0.5, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
   pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.7, 1.2], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 0.9,
     gain: [1.0, 1.0, 0.92], sat: 0.95, thrMax: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],

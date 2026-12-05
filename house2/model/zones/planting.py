@@ -599,7 +599,7 @@ CARDS = os.environ.get('PLANT_CARDS', '1') != '0'
 C_BIRCH, C_PATIO, C_MAPLE, C_SHRUB, C_OAK = ('pl_leaf_card_birch', 'pl_leaf_card_patio', 'pl_leaf_card_maple',
                                              'pl_leaf_card_shrub', 'pl_leaf_card_oak')
 C_HEDGE = 'pl_leaf_card_hedge'          # round 4 (blobs lane): the hedges' fringe cards
-CARD_LAYOUT = {C_BIRCH: (4, 1), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2), C_HEDGE: (2, 2)}      # atlas cells
+CARD_LAYOUT = {C_BIRCH: (4, 2), C_PATIO: (2, 2), C_MAPLE: (2, 2), C_SHRUB: (4, 2), C_OAK: (2, 2), C_HEDGE: (2, 2)}      # atlas cells
 CARD_MARGIN = 0.006
 # the GLB's plain factors (other glTF viewers: no atlas there, the cards show as tinted quads)
 for _n, _c in ((C_BIRCH, (0.30, 0.36, 0.15)), (C_PATIO, (0.34, 0.40, 0.17)), (C_MAPLE, (0.22, 0.30, 0.08)),
@@ -881,7 +881,8 @@ HEDGE_ALONG = 2.1           # a hedge mound is this much longer along the hedge'
 #   mounds read as a row of eggs in the close views; long overlapping ones run into one wall with a bumpy top)
 
 
-def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None, size=None, top=None, R=None):
+def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None, size=None, top=None, R=None,
+                  shade=(3, 7)):
     """Fringe cards over a hedge mound (centre c, radii; R: its axes as columns) from its top down to `top` of its depth
     below the middle, tilted out of the surface so that about half of each card stands proud of it; one tint class per
     mound (+-1 a card).  Cards that would reach below zmin are left out.  Returns the number placed."""
@@ -899,7 +900,7 @@ def _hedge_fringe(cards, cells, c, radii, rs2, zmin=None, tag=None, density=None
         return _unit(d + np.array([0.0, 0.0, 0.3]))
     n0 = cards.n
     _shell(cards, C_HEDGE, cells, rs2, c, radii * 0.97, n, size, nfn, R=Rm, tilt=F['tilt'], top=top, out=F['out'],
-           zmin=None if zmin is None else zmin + 0.03, shade=(3, 7), tag=tag, tints=int(rs2.randint(8)))
+           zmin=None if zmin is None else zmin + 0.03, shade=shade, tag=tag, tints=int(rs2.randint(8)))
     return cards.n - n0
 
 
@@ -1111,7 +1112,7 @@ def limb(geo, bark, a, c, r0, sag=0.12, n=5):
 
 def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, fork=None, tw=0.5, n=10, cl=0.32,
               flat=0.7, tr=None, off=(0.0, 0.0), lump=0.22, shell=0.9, leaf2=None, stems=1, level=1, fine=0, pad=0.3,
-              rise=0.5, splay=(0.25, 0.4), skin=0, skin_r=(0.17, 0.24), card=None):
+              rise=0.5, splay=(0.25, 0.4), skin=0, skin_r=(0.17, 0.24), card=None, tiers=0):
     """An open-limbed tree: a trunk to the fork, ascending limbs, each carrying one leaf cluster.  The clusters lie on
     the crown's envelope (centre line foot -> foot + off, from `clear` to h above the ground, radius r * _prof, widest
     at the fraction tw of its depth) and stay inside it; cl = cluster radius / r, n clusters: small cl = airy (the
@@ -1132,6 +1133,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
     if cm:
         rs2 = _rs2('open', foot[0], foot[1], h)
         cards = _Cards()
+        psz = MAPLE_PAD if cm[0] == C_MAPLE else (0.85, 1.15)      # round 5: the maples' sprays larger (denser)
         ccr = np.array([foot[0] + off[0] * 0.6, foot[1] + off[1] * 0.6, z + 0.5 * (clear + h)])
         crn = np.array([r * 1.05, r * 1.05, 0.5 * (h - clear) + 0.3])
     fork = 0.6 * clear if fork is None else fork
@@ -1188,7 +1190,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
                     _eat_blob(rs)
                     pc = _Cards()
                     _pad_cards(pc, cm[0], cm[1].get(lm, 0), cj, (rj, rj * 0.72, rj * pad), Rj,
-                               _ell_normals(ccr, crn, up=0.2, local=cj, k_local=0.3), rs2, n=7, size=(0.85, 1.15),
+                               _ell_normals(ccr, crn, up=0.2, local=cj, k_local=0.3), rs2, n=7, size=psz,
                                crown=(ccr, crn), tip_cell=cm[2])
                     if pc.cull(0.3):
                         gc.extend(pc)
@@ -1201,7 +1203,8 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
         elif cm:                                          # round 4: a leafy core under a shell of cards
             gc = _Cards()
             if not _lump_cards(g, gc, m, cm[0], [cm[1].get(m, 0)] * 3 + ([cm[2]] if cm[2] is not None else []), c,
-                               (rr, rr, rr * flat), rs, rs2, cm[3] if len(cm) > 3 else 0.7, density=1.0, core=0.8,
+                               (rr, rr, rr * flat), rs, rs2, cm[3] if len(cm) > 3 else 0.7,
+                               density=cm[5] if len(cm) > 5 else 1.0, core=cm[4] if len(cm) > 4 else 0.8,
                                level=level, lump=lump, crown=(ccr, crn), top=0.75):
                 continue
         elif not blob(g, m, c, (rr, rr, rr * flat), rs, level=level, lump=lump):
@@ -1240,11 +1243,30 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
             continue
         blob(geo, leaf2 if (leaf2 and rs.rand() < 0.3) else leaf, c, (rp, 0.85 * rp, 0.38 * rp), rs, level=0,
              lump=lump, R=Rm)
+    if cm and tiers:
+        # round 5 (planting judge, p20: the lawn planter's maple 0.55 leaf against 0.85, sky 0.15 against 0.07): an
+        # INNER fill of level pads in `tiers` horizontal layers through the crown (a Japanese maple's layered sprays)
+        for it in range(tiers):
+            t = 0.18 + 0.62 * it / max(tiers - 1, 1)
+            pr = _prof(t, tw)
+            ax = foot[:2] + off * (0.2 + 0.8 * t)
+            for j in range(int(round(MAPLE_TIER_PADS * (0.6 + 0.8 * pr)))):
+                a = rs2.uniform(0, 6.28)
+                rho = r * pr * rs2.uniform(0.2, 0.78)
+                rp = r * rs2.uniform(0.2, 0.3)
+                c = np.array([ax[0] + rho * math.cos(a), ax[1] + rho * math.sin(a),
+                              min(zb + t * (zt - zb) + rs2.normal(scale=0.12), zt - 0.3)])
+                Rm = _frame(np.array([math.cos(a), math.sin(a), 0.0]))
+                _pad_cards(cards, cm[0], cm[1].get(leaf, 0), c, (rp, 0.8 * rp, 0.3 * rp), Rm,
+                           _ell_normals(ccr, crn, up=0.2, local=c, k_local=0.25), rs2, n=5, fan=1.4, size=psz,
+                           droop=0.12, crown=(ccr, crn), tip_cell=cm[2], tilt=(-0.12, 0.15), lift=0.3)
     if cm:
         cards.flush(geo, clear=0.3)
     return placed
 
 
+MAPLE_PAD = (1.0, 1.35)     # round 5: a maple pad card's length x the pad's radius (r4: 0.85-1.15)
+MAPLE_TIER_PADS = 7         # round 5: pads a tier of a maple's inner fill (x 0.6-1.4 by the crown's width there)
 LIMB_N4 = 0.02              # r4b: a card tree's limb thinner than this (m, its root radius) is a four-sided tube
 LIMB_SHORT = 0.9            # r4b: ... and one shorter than this (m) bends in three pieces instead of six
 
@@ -1401,67 +1423,48 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
             c = T[-1] + (0.35 * math.cos(a) * i / 3, 0.35 * math.sin(a) * i / 3, -rr * (0.9 + 0.9 * i))
             blob(geo, 'pl_leaf_birch', c, (rr, rr, rr * 1.5), rs, level=0, lump=0.28)
         return len(S)
-    # round 4: every strand two crossed tall cards (atlas cells: 0 a whole strand, 1 strands running through, 2 strands
-    # ending in tips, 3 an upright spray); long strands two chained cards (1 over 2); two inner strands under each
-    # limb (the crown is not hollow); the top tufts upright sprays.  The skeleton's draws are r3b's.
+    # round 5 (planting judge: 'a weeping willow curtain', the upper crown opaque, a straight hem at the porch roof):
+    # no long strands -- CLUMPS of short hanging sprays (BIRCH_SPRAY: 0.45-0.95 m, a few low outer ones longer: a
+    # ragged hem per stem) at 2-4 places along each limb's outer part, sky and the white limbs between the clumps; the
+    # top's upright sprays as before.  Atlas (looks/cards.js) 4 x 2 cells of 1 : 2: 0-5 hanging sprays, 6 an upright
+    # spray, 7 a sparse twig.  The skeleton's draws are r3b's (the strands' list above is drawn and left).
     for _ in S:
         rs.uniform(0, 6.28)                                          # _strands' twist draws
-    rs2 = _rs2('birch', foot[0], foot[1])
+    rs2 = _rs2('birch5', foot[0], foot[1])
     cc = trunk_at(z + 0.63 * h)
     crn = np.array([r * 1.05, r * 1.05, 0.40 * h])
     nfn = _ell_normals(cc, crn, up=0.15)
     cards = _Cards()
-
-    def strand(Q, Ls, side, base):
-        # (r4 checker: equal strands from one height drew a 'rain curtain' with straight sides) -- the length varied
-        # +-40 %, the top staggered down the limb's sub-branches, the outer strands arcing outward before they hang,
-        # the crossed pair rolled at random about the strand's axis
-        A = np.asarray(Q[0], float)
-        k = rs2.uniform(0.6, 1.4)
-        drop = Ls * rs2.uniform(0.0, 0.3) if rs2.rand() < 0.45 else 0.0
-        out = np.asarray(Q[-1], float) - A
-        out[2] = 0.0
-        rho = float(np.linalg.norm(A[:2] - cc[:2]) / max(crn[0], 1e-6))
-        dh = _unit(np.r_[A[:2] - cc[:2], 0.0] + 1e-9)
-        out = out + dh * Ls * 0.18 * _sstep(rho, 0.35, 0.9) * rs2.uniform(0.6, 1.2)
-        A2 = A - (0, 0, drop)
-        L2 = min(Ls * k, A2[2] - (z + skirt * 0.85 + abs(rs2.normal(scale=0.35))))
-        if L2 > 0.45:
-            Q2 = np.array([A2, A2 + out * 0.75 + (0, 0, -0.35 * L2), A2 + out + (0, 0, -L2)])
-            if not house_bad(Q2, 0.3).any():
-                Q, Ls = Q2, L2
-        C = _resample(_catmull(Q, 2), 7)
-        W = float(np.clip(0.28 * Ls, 0.32, 0.8)) * rs2.uniform(0.85, 1.15)
-        ax = _unit(C[-1] - C[0])
-        an = rs2.uniform(0.0, math.pi)
-        s1 = _unit(side * math.cos(an) + np.cross((0.0, 0.0, 1.0), side) * math.sin(an))
-        s1 = _unit(s1 - ax * float(s1 @ ax))
-        s2 = _unit(np.cross(ax, s1))
-        sh = _shade(C[3], cc, crn, base=base, k_out=4.5, k_up=1.0, rs=rs2)
-        tint = rs2.randint(8)
-        for sd in (s1, s2):
-            if Ls > 1.7:                                             # chained: through, then tips (2 rows each)
-                C5 = C[[0, 2, 3, 4, 6]]
-                cards.line(C_BIRCH, C5[:3], sd, W, 1, tint, sh, nfn, flip=rs2.rand() < 0.5)
-                cards.line(C_BIRCH, C5[2:], sd, W, 2, tint, max(0, sh - rs2.randint(2)), nfn, flip=rs2.rand() < 0.5)
-            else:
-                cards.line(C_BIRCH, C[::2], sd, W, 0 if rs2.rand() < 0.7 else 2, tint, sh, nfn, w0=0.6,
-                           flip=rs2.rand() < 0.5)
-    for Q, Ls, d, side, wk in SC:
-        strand(Q, Ls, side, 2.0)
-    for L3, d, reach, t in LIMBS:                                    # inner strands under the limb
-        if reach < 1.0:
-            continue
-        side = np.array([-d[1], d[0], 0.0])
-        for j in range(2):
-            A, _ = _along(L3, rs2.uniform(0.25, 0.6))
-            A = A + side * rs2.uniform(-0.15, 0.15)
-            Ls = min(rs2.uniform(0.7, 1.5), A[2] - (z + skirt + 0.4))
-            if Ls < 0.5:
-                continue
-            out = -d * rs2.uniform(0.0, 0.08) * Ls
-            Q = np.array([A, A + out * 0.45 + (0, 0, -0.5 * Ls), A + out + (0, 0, -Ls)])
-            strand(Q, Ls, side, 1.0)
+    B = BIRCH_SPRAY
+    hem = z + B['hem'] * rs2.uniform(0.9, 1.15)                      # this stem's lowest leaves (ragged below)
+    for L3, d, reach, t in LIMBS:
+        side0 = np.array([-d[1], d[0], 0.0])
+        nc = 2 + int(reach > 1.4) + int(reach > 2.3)
+        fs = np.sort(rs2.uniform(0.3, 1.0, nc))
+        for f in fs:
+            P, dv = _along(L3, float(f))
+            n = int(round(B['per_clump'] * (0.7 + 0.5 * f) * rs2.uniform(0.7, 1.3)))
+            for _ in range(n):
+                A = (P + side0 * rs2.normal(scale=0.22) + dv * rs2.normal(scale=0.18)
+                     + (0, 0, rs2.uniform(-0.12, 0.10)))
+                out = _unit(np.r_[A[:2] - cc[:2], 0.0] + 1e-9)
+                top = t > 0.8 and rs2.rand() < 0.5
+                Ls = rs2.uniform(*B['len'])
+                if t < 0.45 and f > 0.6 and rs2.rand() < B['long']:  # the low outer limbs: some longer pendants
+                    Ls *= rs2.uniform(1.3, 1.6)
+                if top:
+                    ax = _unit(out * rs2.uniform(0.4, 0.9) + (0, 0, rs2.uniform(0.3, 0.9)) + rs2.normal(scale=0.25, size=3))
+                else:
+                    ax = _unit(out * rs2.uniform(0.15, 0.6) + (0, 0, -1.0) + rs2.normal(scale=0.22, size=3))
+                    Ls = min(Ls, A[2] - (hem - abs(rs2.normal(scale=0.5))))
+                if Ls < 0.3:
+                    continue
+                sd = _unit(np.cross(ax, rs2.normal(size=3)) + 1e-9)
+                sh = _shade(A + ax * Ls * 0.5, cc, crn, base=2.0, k_out=4.5, k_up=1.0, rs=rs2)
+                cell = 6 if top else int(rs2.randint(6))
+                cards.card(C_BIRCH, A, ax, sd, Ls, Ls * B['w'] * rs2.uniform(0.85, 1.15), cell, rs2.randint(8), sh,
+                           nfn, rows=2, droop=0.0 if top else rs2.uniform(0.0, 0.2), curl=rs2.uniform(-0.15, 0.15),
+                           flip=rs2.rand() < 0.5, w0=0.7)
     for i in range(4):                                               # the top: small upright sprays round the leader
         a = a0 + i * 1.7
         rr = rs.uniform(0.32, 0.5)
@@ -1471,16 +1474,21 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
             b = rs2.uniform(0, 6.28)
             tl = rs2.uniform(0.1, 0.55)
             ax = np.array([math.sin(tl) * math.cos(b), math.sin(tl) * math.sin(b), math.cos(tl)])
-            L = rr * rs2.uniform(2.2, 2.9)
+            L = rr * rs2.uniform(1.8, 2.4)
             root = c + (rs2.uniform(-0.3, 0.3) * rr, rs2.uniform(-0.3, 0.3) * rr, -rr * 1.1)
-            cards.card(C_BIRCH, root, ax, (-math.sin(b), math.cos(b), 0.0), L, 0.42 * L, 3, rs2.randint(8),
-                       rs2.randint(6, 8), nfn, rows=2, curl=0.08, flip=rs2.rand() < 0.5)
+            cards.card(C_BIRCH, root, ax, (-math.sin(b), math.cos(b), 0.0), L, 0.5 * L, 6 if j % 2 else 7,
+                       rs2.randint(8), rs2.randint(6, 8), nfn, rows=2, curl=0.08, flip=rs2.rand() < 0.5)
     cards.flush(geo, clear=0.22)
     return len(S)
 
 
+# round 5: the birches' clumped sprays (birch): length range (m), width / length (the atlas cell is 1 : 2), sprays a
+# clump (x 0.7-1.2 along the limb), the share of the low outer limbs' sprays that hang longer, the hem (m over the foot)
+BIRCH_SPRAY = dict(len=(0.45, 0.95), w=0.5, per_clump=9, long=0.3, hem=2.6)
+
+
 def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, leaf='pl_leaf_light', leaf2='pl_leaf',
-              bark='pl_bark_tan', tuft=(0.22, 0.36), per_end=2):
+              bark='pl_bark_tan', tuft=(0.22, 0.36), per_end=2, low=None):
     """A crape myrtle as p21 / p23 show the patio trees: ONE smooth tan trunk forking at `fork` m into 3-4 HEAVY limbs
     (r 0.06-0.08, r3b: r3's bundle of ten thin sticks from one point read wrong) that rise steeply to ~0.6 h, each
     forking into 2-3 branches that fan out to a broad, nearly flat-topped vase and fork once more into the twigs that
@@ -1604,6 +1612,28 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
                 c, d = _along(P, f + rs2.uniform(-0.06, 0.06))
                 cluster(c, d, rs2.uniform(0.32, 0.44), [0, 2, 3], n=6)
                 nt += 1
+    if low is not None:
+        # round 5 (planting judge: p22's camera stands under this crown, the render showed open sky overhead): one LOW
+        # limb reaching out over the terrace -- (azimuth deg, reach m, height of its end m over the foot)
+        az, reach, zl = low
+        dl = np.array([math.cos(math.radians(az)), math.sin(math.radians(az)), 0.0])
+        A = np.array([foot[0], foot[1], z + fork - 0.15])
+        E = A + dl * reach
+        E[2] = z + zl
+        M1 = A + dl * reach * 0.35 + (0, 0, 0.55 * (E[2] - A[2]) + 0.25)
+        M2 = A + dl * reach * 0.7 + (0, 0, 0.9 * (E[2] - A[2]) + 0.15)
+        P = np.array([A, M1, M2, E])
+        if not house_bad(P[1:], 0.2).any():
+            tube(geo, bark, P, [0.055, 0.042, 0.03, 0.015], n=6)
+            Lp = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum())
+            s = Lp * 0.42
+            while s < Lp + 0.3:
+                c, d = _along(P, min(s / Lp, 1.0))
+                if s > Lp:
+                    c = c + d * (s - Lp)
+                cluster(c - (0, 0, 0.12), d, rs2.uniform(0.36, 0.48), [0, 1, 2], n=7)
+                nt += 1
+                s += rs2.uniform(0.3, 0.42)
     cards.flush(geo, clear=0.25)
     return nt
 
@@ -1654,63 +1684,82 @@ def conifer(geo, xy, h, r, rs, z=None, tiers=3):
 
 
 def redwood(geo, xy, h, r, rs, z=None, tiers=8, base=0.2, n=14):
-    """A tall evergreen (coast redwood / cedar, p26 / p27 / p19): a straight stem, a narrow spire of lumpy tiers that
-    widen downward to r, foliage from base x h up, a thin spire at the tip.
-    r4c (checker: 'stacked eggs'): each tier a drooping SKIRT -- a surface of revolution (n azimuths) from the stem out
-    and down to a ragged hem (radius +-18 %, hem height +-12 % of the tier), its underside back to the stem; the tiers
-    overlap by half, so the spire reads as one tiered cone with dark bands under each hem, not a stack of balls."""
+    """A tall evergreen (coast redwood / cedar, p26 / p27 / p19): a straight stem, a narrow column of foliage from
+    base x h up to a thin tip.  Round 5 (planting judge: r4c's skirts of revolution read as tiered lampshades with dark
+    hem bands): a slim core column, ragged (+-20 % radius, notched), and REDWOOD_SPRAYS drooping spray lumps at random
+    heights and azimuths round it -- level, flat, dipping outward (more so low down), the column's radius r (1 - 0.8 t)
+    at the height t of the foliage; no tiers.  (tiers / n: kept for the r4c signature.)"""
     x, y = xy
     z = _gz(x, y) if z is None else z
     tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 0.5 * h), (x, y, z + 0.9 * h)],
          [0.022 * h, 0.014 * h, 0.005 * h], n=5)
-    span = 0.84 - base
-    th = span * h / tiers * 1.55                       # a tier's height (the next one starts half a tier up)
-    a0 = rs.uniform(0, 6.28)
-    an = a0 + np.arange(n) * 2 * math.pi / n
-    ca, sa = np.cos(an), np.sin(an)
-    for i in range(tiers):
-        t = i / (tiers - 1)
-        zt = z + h * (base + span * t) + th            # the tier's top (on the stem)
-        rr = r * (1.0 - 0.80 * t) * rs.uniform(0.9, 1.08)
-        hem = rr * (1 + 0.18 * rs.uniform(-1, 1, n))
-        dz = th * (1 + 0.12 * rs.uniform(-1, 1, n))
-        rings = [(0.22 * rr * np.ones(n), np.zeros(n)), (0.62 * hem, 0.42 * dz), (hem, dz), (0.60 * hem, 0.80 * dz)]
-        V = [(x, y, zt + 0.06 * th)]
-        for rad, drop in rings:
-            V += list(zip(x + rad * ca, y + rad * sa, zt - drop))
-        V.append((x, y, zt - 0.62 * th))
-        F = []
-        for j in range(n):
-            k = (j + 1) % n
-            F.append((0, 1 + j, 1 + k))
-            for g in range(3):
-                a, b = 1 + g * n, 1 + (g + 1) * n
-                F += [(a + j, b + j, b + k), (a + j, b + k, a + k)]
-            F.append((1 + 3 * n + j, len(V) - 1, 1 + 3 * n + k))
-        _smooth(geo, 'pl_leaf_conifer', V, F)
-    cone(geo, 'pl_leaf_conifer', (x, y), 0.20 * r, z + (base + span) * h + 0.5 * th, z + h, rs, n=8)
+    rs2 = _rs2('redwood5', x, y)
+    z0, z1 = z + base * h, z + 0.97 * h
+    # the core: two stacked ragged columns (the lower wider)
+    blob(geo, 'pl_leaf_conifer', (x, y, z0 + 0.32 * (z1 - z0)), (0.55 * r, 0.55 * r, 0.36 * (z1 - z0)), rs2, level=1,
+         lump=0.2, jag=0.2, notch=0.25)
+    blob(geo, 'pl_leaf_conifer', (x, y, z0 + 0.72 * (z1 - z0)), (0.32 * r, 0.32 * r, 0.30 * (z1 - z0)), rs2, level=1,
+         lump=0.2, jag=0.2, notch=0.25)
+    ns = int(round(REDWOOD_SPRAYS * (0.8 + 0.2 * h / 16.0)))
+    for i in range(ns):
+        t = (i + rs2.uniform(0.0, 1.0)) / ns                            # 0 the foliage's foot .. 1 its tip
+        t = t ** 0.85
+        zc = z0 + t * (z1 - z0) * 0.94
+        rad = r * (1.0 - 0.80 * t) * rs2.uniform(0.8, 1.2)
+        a = rs2.uniform(0, 6.28)
+        L = rad * rs2.uniform(0.42, 0.6)
+        k = rad - L * rs2.uniform(0.55, 0.85)
+        dip = rs2.uniform(0.15, 0.35) + 0.35 * (1.0 - t)                 # the low sprays droop more
+        d = np.array([math.cos(a) * math.cos(dip), math.sin(a) * math.cos(dip), -math.sin(dip)])
+        Rm = _frame(d)
+        c = (x + k * math.cos(a), y + k * math.sin(a), zc)
+        blob(geo, 'pl_leaf_conifer', c, (L, L * rs2.uniform(0.6, 0.85), L * rs2.uniform(0.22, 0.32)), rs2, level=0,
+             lump=0.28, R=Rm)
+    cone(geo, 'pl_leaf_conifer', (x, y), 0.14 * r, z1 - 0.06 * h, z + h, rs, n=6)
+
+
+REDWOOD_SPRAYS = 34         # round 5: drooping spray lumps a redwood (x 0.8-1.0 by its height)
 
 
 def fruit_tree(geo, c, h, r, rs, z=None):
-    """An orchard tree in leaf (p18, frame 140.5 s): a short trunk forking at ~0.3 h into three spreading limbs, ONE
-    wide flattened crown (r across, ~0.42 h deep) with three side lobes at its own height -- an irregular low mass, not a
-    stack of balls (r4c)."""
+    """An orchard tree in leaf (p18, frame 140.5 s): a short trunk forking at ~0.2 h into three spreading limbs.
+    Round 5 (planting judge, v140500: smooth domes on stalks, L p50 96 against 71): built like the crape myrtles --
+    FRUIT_CLUMPS clumps of leaf cards (no core) on the limbs and their side branches, the crown's radius +-25 %, gaps
+    between the clumps, the shrub atlas's green / lime cells in the lower shade classes (darker, ~0.75 x)."""
     x, y = c[0], c[1]
     z = _gz(x, y) if z is None else z
-    zf, zc = z + 0.30 * h, z + h - 0.24 * h
-    tube(geo, 'pl_bark', [(x, y, z - 0.15), (x, y, z + 0.15 * h), (x, y, zf)], [0.075, 0.068, 0.06], n=6)
+    rs2 = _rs2('fruit5', x, y)
+    r = r * rs2.uniform(0.78, 1.22)
+    zf, zc = z + 0.20 * h, z + h - 0.30 * h
+    tube(geo, 'pl_bark', [(x, y, z - 0.15), (x, y, z + 0.1 * h), (x, y, zf)], [0.07, 0.064, 0.058], n=6)
+    cc = np.array([x, y, zc])
+    crn = np.array([r * 1.05, r * 1.05, 0.34 * h])
+    cards = _Cards()
     a0 = rs.uniform(0, 6.28)
+    ends = []
     for k in range(3):
         a = a0 + k * 2.094 + rs.uniform(-0.3, 0.3)
-        e = (x + 0.45 * r * math.cos(a), y + 0.45 * r * math.sin(a), zc - 0.12 * h)
-        tube(geo, 'pl_bark', [(x, y, zf), ((x + e[0]) / 2, (y + e[1]) / 2, (zf + e[2]) / 2 + 0.05 * h), e], [0.05, 0.04, 0.025], n=5)
-    blob(geo, 'pl_leaf', (x, y, zc), (r * 0.82, r * 0.74, 0.21 * h), rs, level=1, lump=0.28)
-    for k in range(3):
-        a = a0 + 1.05 + k * 2.094 + rs.uniform(-0.35, 0.35)
-        q = r * rs.uniform(0.42, 0.55)
-        rl = r * rs.uniform(0.46, 0.56)
-        blob(geo, ('pl_leaf', 'pl_leaf_light')[k % 2], (x + q * math.cos(a), y + q * math.sin(a), zc - 0.05 * h + rs.uniform(-0.04, 0.06) * h),
-             (rl, rl * 0.9, 0.16 * h), rs, level=1, lump=0.3)
+        e = np.array([x + 0.6 * r * math.cos(a), y + 0.6 * r * math.sin(a), zc - 0.05 * h])
+        m = np.array([(x + e[0]) / 2, (y + e[1]) / 2, (zf + e[2]) / 2 + 0.06 * h])
+        tube(geo, 'pl_bark', [(x, y, zf), m, e], [0.05, 0.036, 0.02], n=5)
+        ends.append((m, e, a))
+    ncl = int(rs2.randint(*FRUIT_CLUMPS))
+    for i in range(ncl):
+        m, e, a = ends[i % 3]
+        f = rs2.uniform(0.35, 1.25)
+        p = m + (e - m) * min(f, 1.0) if f <= 1.0 else e + (e - m) * (f - 1.0) * 0.8
+        a2 = a + rs2.uniform(-0.9, 0.9)
+        p = p + np.array([math.cos(a2), math.sin(a2), 0.0]) * r * rs2.uniform(0.0, 0.35) + (0, 0, h * rs2.uniform(-0.04, 0.16))
+        rr = r * rs2.uniform(0.28, 0.4)
+        rad = np.array([rr, rr, rr * 0.75])
+        nfn = _ell_normals(cc, crn, up=0.2, local=p, k_local=0.45)
+        n = max(5, int(_ell_area(*(rad * 0.95)) / 0.11 * 0.9))
+        _shell(cards, C_SHRUB, [0, 0, 6], rs2, p, rad * 0.95, n, 0.34, nfn, crown=None, top=0.6, tilt=(0.2, 0.7),
+               shade=(1, 5), tints=None)
+    cards.flush(geo, clear=0.1)
+
+
+FRUIT_CLUMPS = (6, 11)      # round 5: leaf-card clumps an orchard tree
 
 
 def poplar(geo, xy, h, r, rs, z=None):
@@ -1944,28 +1993,31 @@ def _seed(name):
 #   tree_porch         the dogwood left of the entry steps (hero / p01, r3b): 1.9-2.2 m wide, layered near-horizontal
 #                      branches (flat pads), foot (-22.2, -18.5)
 FORMS = {
-    'tree_patio_a': dict(kind='vase', r=3.1, foot_px=(1132, 788), fork=2.3, tr=0.15, limbs=4),
+    'tree_patio_a': dict(kind='vase', r=3.1, foot_px=(1132, 788), fork=2.3, tr=0.15, limbs=4, low=(30.0, 2.7, 3.05)),
     'tree_patio_b': dict(kind='vase', r=2.6, foot_px=(1224, 868), fork=1.35, tr=0.15, limbs=4),
     'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.10, limbs=3, tuft=(0.2, 0.34)),
     'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.1, fork=1.0, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
                            off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=4, pad=0.34, rise=0.35,
-                           leaf='pl_leaf_maple', leaf2='pl_leaf_light', card=(C_MAPLE, MAPLE_CELL, 3)),
-    'jmaple_stairs': dict(r=2.65, foot=(9.15, 1.5), crown=(8.6, 1.1), clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
+                           leaf='pl_leaf_maple', leaf2='pl_leaf_light', card=(C_MAPLE, MAPLE_CELL, 3), tiers=3),
+    # (round 5, planting judge: the crown ~1 m further toward the pool's NE corner -- leaning over the stair bed)
+    'jmaple_stairs': dict(r=2.65, foot=(9.15, 1.5), crown=(8.05, 0.3), clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
                           leaf='pl_leaf_light', leaf2='pl_leaf_maple', lump=0.26, fine=5, pad=0.42, rise=0.2,
-                          card=(C_MAPLE, MAPLE_CELL, 3)),
+                          card=(C_MAPLE, MAPLE_CELL, 3), tiers=3),
     'jmaple_arbor_se': dict(k=1.05, clear=1.6, fork=0.7, tw=0.25, n=30, cl=0.31, flat=0.8, tr=0.09, shell=0.72,
                             leaf='pl_leaf_maple', lump=0.2, fine=4, pad=0.34, rise=0.2, card=(C_MAPLE, MAPLE_CELL, 3)),
-    'jmaple_upper': dict(r=1.9, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=24, cl=0.42, flat=0.8, tr=0.07,
-                         shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=4, pad=0.45, rise=0.4,
-                         bark='pl_bark_tan', card=(C_MAPLE, MAPLE_CELL, 3)),
+    # round 5 (planting judge: p23 / p24 show a bare multi-stem CRAPE MYRTLE here, not a maple): a small crape myrtle in
+    # leaf -- the pale mottled bark, the patio trees' leaf-cluster cards
+    'jmaple_upper': dict(kind='vase', r=1.9, foot_px=(1424, 243), fork=1.1, tr=0.08, limbs=3, tuft=(0.2, 0.32)),
     'tree_planter_lawn': dict(r=3.4, foot=(10.5, -16.6), clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
                               leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3, skin=60,
-                              card=(C_MAPLE, MAPLE_CELL, 3)),
+                              card=(C_MAPLE, MAPLE_CELL, 3), tiers=4),
     'tree_porch': dict(r=1.2, foot=(-22.2, -18.5), clear=1.15, fork=0.85, tw=0.6, n=13, cl=0.34, flat=0.5, shell=0.75,
                        level=0, tr=0.04, fine=3, pad=0.3, rise=0.12, leaf='pl_blossom', leaf2='pl_leaf_light',
                        lump=0.25, card=(C_SHRUB, {'pl_blossom': 4, 'pl_leaf_light': 6}, None)),
-    'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6,
-                       card=(C_SHRUB, {'pl_leaf': 0, 'pl_leaf_light': 6}, None, 0.7)),
+    # (round 5, planting judge at v025000: a dark pom-pom, RGB 42 53 20 against 94 92 70): an open crown of yellow-green
+    # spring cards (the lime cell), no core
+    'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=11, cl=0.36, flat=0.8, shell=0.7, leaf='pl_leaf_light',
+                       card=(C_SHRUB, {'pl_leaf': 6, 'pl_leaf_light': 6}, None, 0.6, 0.0, 1.25)),
     'tree_court_recess': dict(k=1.1, clear=1.8, fork=1.4, tw=0.45, n=7, cl=0.42, flat=0.8, shell=0.6,
                               card=(C_SHRUB, {'pl_leaf': 0, 'pl_leaf_light': 6}, None, 0.7)),
     'tree_play_ne': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6, leaf='pl_leaf_light'),
@@ -2094,6 +2146,11 @@ BED_SCATTER = {
     'bed_patio_tree': (0.95, 0.8, (0.24, 0.42)),          # p21: lavender, low dark shrubs under the crape myrtles
     'bed_maple_stairs': (1.0, 0.8, (0.24, 0.42)),
 }
+# round 5 (planting judge, hero: the front beds dark broadleaf green, L p50 48 / 92 against 73 / 125): the beds before the
+# porch are grey-green perennials, lavender and salvia in flower -- (materials -> shrub cells 2 lavender, 7 in flower,
+# 0 fine grey / yellow-green, 6 lime), weights
+FRONT_BEDS = ('bed_landing', 'bed_porch', 'bed_birch')
+FRONT_MIX = (('pl_leaf_light', 'pl_blossom', 'pl_leaf', 'pl_leaf_maple'), (0.36, 0.36, 0.2, 0.08))
 FRONT_SOUTH_SHADE = -6.3        # world x of the house's shadow edge across bed_front_south in the aerial (px 1167)
 
 
@@ -2145,9 +2202,9 @@ def standard(geo, q, rs, cards=None, rs2=None):
     c = np.array([x + rs.uniform(-0.04, 0.04), y + rs.uniform(-0.04, 0.04), zc])
     tube(geo, 'pl_bark', [(x, y, z - 0.05), (x, y, z + 0.5 * hs), c - (0, 0, 0.2)], [0.022, 0.019, 0.015], n=5)
     if cards is not None:                               # round 4: a leafy core under a shell of cards, card lobes
-        crown = (c, np.array([rh, rh, rz]) * 1.05)
+        crown = (c, np.array([rh, rh, rz]) * 1.05)      # (round 5: denser, rounder -- density x 1.45, core 0.85)
         _lump_cards(geo, cards, 'pl_leaf', C_SHRUB, [0, 0, 6], c, (0.82 * rh, 0.82 * rh, 0.8 * rz), rs, rs2, 0.34,
-                    density=1.1, core=0.78, level=1, lump=0.26, crown=crown, top=0.9)
+                    density=1.6, core=0.85, level=1, lump=0.18, crown=crown, top=0.9)
     else:
         blob(geo, 'pl_leaf', c, (0.82 * rh, 0.82 * rh, 0.8 * rz), rs, level=1, lump=0.26)
     a0 = rs.uniform(0, 6.28)
@@ -2158,17 +2215,30 @@ def standard(geo, q, rs, cards=None, rs2=None):
         cl = (c[0] + k * math.cos(a), c[1] + k * math.sin(a), c[2] + rs.uniform(-0.18, 0.22))
         if cards is not None:
             _lump_cards(geo, cards, None, C_SHRUB, [0, 6] if i % 2 else [0, 0], cl, (rr, rr, rr * 0.9), rs, rs2, 0.3,
-                        density=1.2, core=0, crown=crown, top=0.8)
+                        density=1.5, core=0, crown=crown, top=0.8)
         else:
             blob(geo, ('pl_leaf', 'pl_leaf_light')[i % 2], cl, (rr, rr, rr * 0.9), rs, level=0, lump=0.3)
-    for i in range(7):                                  # blooms on the head's surface
-        a = rs.uniform(0, 6.28)
-        e = rs.uniform(-0.2, 0.9)
+    for i in range(7):                                  # (r3b's bloom draws: the stream stays as it was)
+        rs.uniform(0, 6.28), rs.uniform(-0.2, 0.9), rs.uniform(0.06, 0.085)
+        _eat_blob(rs)
+    # round 5 (planting judge, p27: 18 blooms of median 106 px against the photo's 52 of 19 px): 12-20 small FLATTENED
+    # blooms (r 3.5-5 cm) a head, in the head's own colour with a few of a second (ROSE_COLOURS), on its sunny upper side
+    rb2 = _rs2('rose5', x, y)
+    cols = ROSE_COLOURS[rb2.randint(len(ROSE_COLOURS))]
+    for i in range(rb2.randint(12, 21)):
+        a = rb2.uniform(0, 6.28)
+        e = rb2.uniform(-0.25, 1.0)
         d = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)])
-        p = c + d * (rh * 0.88, rh * 0.88, rz * 0.95)
-        rb = rs.uniform(0.06, 0.085)
-        blob(geo, 'pl_rose', p, (rb, rb, rb * 0.8), rs, level=0, lump=0.2)
+        p = c + d * (rh * 0.92, rh * 0.92, rz * 0.97)
+        rb = rb2.uniform(0.035, 0.05)
+        Rm = _frame(_unit(np.cross(d, (0.0, 0.0, 1.0)) + 1e-6))
+        Rm = np.stack([Rm[:, 0], np.cross(d, Rm[:, 0]), d], 1)          # flat across the head's surface
+        blob(geo, cols[0] if rb2.rand() < 0.78 else cols[1], p, (rb, rb, rb * 0.55), rb2, level=0, lump=0.22, R=Rm)
     return c
+
+
+ROSE_COLOURS = [('pl_rose', 'pl_rose_cream'), ('pl_rose_cerise', 'pl_rose'), ('pl_rose_yellow', 'pl_rose_cream'),
+                ('pl_rose_cream', 'pl_rose_yellow'), ('pl_rose', 'pl_rose_cerise')]
 
 
 def _poly(eid, z=0.8):
@@ -2256,12 +2326,21 @@ def shrubs():
     # (r4b, checker at frame 130.0 s: 0.85 m balls 1.1-1.45 m high filled the frame's lower third, where the video shows
     # ~1 m clipped balls and low planting: 0.52 m balls 0.75-0.95 m high inside the outline)
     # (r4c: level 1 -- the 20-face lumps read as faceted rocks in the frame's foreground -- at 0.95 m spacing)
-    for q in _scatter(pg.buffer(-0.52), 0.95, rs):
-        hh = rs.uniform(0.75, 0.95)
-        _ball(geo, hmat, q[0], q[1], 0.55, hh, rs, level=1, lump=0.15)
+    # round 5 (planting judge, v140500: 'a pearl necklace of balls', body L p50 69 against 47): ONE continuous mass of
+    # overlapping lumps 0.4-1.2 m across, 0.4-1.0 m high, ragged hulls, a fringe of the dark hedge cells
+    rp = _rs2('hedge_path5')
+    for q in _scatter(pg.buffer(-0.42), 0.68, rs, jitter=0.4):
+        hh = rp.uniform(0.4, 1.0)
+        rr = rp.uniform(0.3, 0.6)
         z = _gz(q[0], q[1])
-        fringe((q[0], q[1], z + 0.45 * hh), (0.52, 0.52, 0.56 * hh), (2, 3), 'hedge_path', size=0.45, density=0.5,
-               top=0.0, zmin=z)
+        a = rp.uniform(0, 6.28)
+        R = np.stack([np.array([math.cos(a), math.sin(a), 0.0]), np.array([-math.sin(a), math.cos(a), 0.0]),
+                      np.array([0.0, 0.0, 1.0])], 1)
+        rad = (rr * rp.uniform(1.0, 1.5), rr, 0.56 * hh)
+        if blob(geo, hmat, (q[0], q[1], z + 0.45 * hh), rad, rp, level=1, lump=0.15, zmin=z - 0.05, R=R, jag=0.18,
+                notch=0.12):
+            fringe((q[0], q[1], z + 0.45 * hh), rad, (2, 3), 'hedge_path', size=0.4, density=0.45, top=0.0, zmin=z,
+                   R=R, shade=(1, 5))
     # the west boundary screen: tall shrubs / small trees beside the driveway
     rs = _seed('hedge_west')
     ring = np.asarray(plan.aerial_ring(plan.site('site.hedge_west_boundary')['poly'], 2.0), float)
@@ -2322,7 +2401,7 @@ def shrubs():
     cards = _Cards() if CARDS else None                  # round 4: the bed plants / shrubs near the house as cards
     rs2 = _rs2('bed_cards')
 
-    def mound(q, r, rs, hh=None):
+    def mound(q, r, rs, hh=None, front=False):
         hh = (rs.uniform(0.95, 1.5) * r if rs.rand() < 0.85 else rs.uniform(1.6, 2.2) * r) if hh is None else hh
         q = off_walls(q, 1.15 * r)                      # r3b: never inside a wall body; on its bed's level
         r = min(r, max(0.12, (wall_room(q) - 0.06) / 1.15))
@@ -2330,7 +2409,9 @@ def shrubs():
         m = mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5]
         if cards is not None:
             _eat_blob(rs)
-            if m == 'pl_blossom' and rs2.rand() > 0.4:  # (r4 checker: a quarter of the mounds pink) ~10 % in flower
+            if front:                                   # round 5: the front beds' grey-green perennials in flower
+                m = FRONT_MIX[0][int(np.searchsorted(np.cumsum(FRONT_MIX[1]), rs2.rand() * sum(FRONT_MIX[1])))]
+            elif m == 'pl_blossom' and rs2.rand() > 0.4:  # (r4 checker: a quarter of the mounds pink) ~10 % in flower
                 m = 'pl_leaf'
             return _mound_cards(cards, m, (q[0], q[1], z), r, hh, rs2)
         return blob(geo, m, (q[0], q[1], z + 0.25 * hh), (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
@@ -2386,10 +2467,11 @@ def shrubs():
         if eid.endswith('bed_front_south'):
             from shapely.geometry import box
             pg = pg.intersection(box(-1e3, -1e3, FRONT_SOUTH_SHADE, 1e3))
+        fr = eid.split('.')[-1] in FRONT_BEDS
         for q in _scatter(pg, step, rs, jitter=0.4):
             if rs.rand() > share:
                 continue
-            nb += mound(q, rs.uniform(r0, r1), rs, None if hr is None else rs.uniform(*hr))
+            nb += mound(q, rs.uniform(r0, r1), rs, None if hr is None else rs.uniform(*hr), front=fr)
     # r3b: the porch's foot (p01: lavender / perennials 0.5-0.7 m right up to the porch skirt, mulch between them)
     boxes, fstep = PORCH_FOOT
     rs = _seed('porch_foot')
@@ -2400,7 +2482,7 @@ def shrubs():
         zq = _gz(q[0], q[1])
         if o['tree'] is not None and o['tree'].query([q[0], q[1], zq + 0.3])[0] < r + 0.12:
             continue
-        nb += mound(q, r, rs, rs.uniform(0.5, 0.7))
+        nb += mound(q, r, rs, rs.uniform(0.5, 0.7), front=True)
     # r3b: the low strappy tufts along both edges of the curved SE walk (p27), only where a bed lies beside it
     eid, off, step, th = WALK_TUFTS
     wk = Polygon(np.asarray(plan.site_ring(eid), float)[:, :2]).buffer(0)
@@ -2559,10 +2641,15 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='he
 BANK_SHRUBS = [('site.wall_north', (-3.7, 14.05), (-0.5, 13.95), (0.5, 0.7), (0.7, 1.0)),      # p22 u 0-300: low dark shrubs on the bank
                ('site.wall_terrace_upper', (-0.3, 13.6), (1.2, 12.1), (0.5, 0.7), (0.7, 1.0)),
                ('site.wall_terrace_upper', (1.2, 12.1), (3.9, 9.5), (0.55, 0.8), (0.9, 1.3)),
-               ('site.wall_terrace_upper', (5.9, 8.1), (7.2, 6.9), (0.55, 0.75), (0.8, 1.2))]
+               # (round 6 request: the 4th stretch had projected into the fireplace's body -- on terrace_upper_se now)
+               ('terrace_upper_se', (7.8, 5.75), (9.6, 3.9), (0.55, 0.75), (0.8, 1.2))]
 BANK_OVER = 0.40            # how far a bank shrub reaches past the wall's face (m; r4c: 0.32 -> 0.40)
 BANK_HANG = 0.55            # how far it hangs down the face below the cap (m; r4c: 0.30 -> 0.55 -- p22 shows the upper
 #                             wall's face half hidden by the shrubs over it, the render a bare dark band)
+BANK_CORE = 0.72            # round 5: the bank shrubs' dark core x their radii, under the shrub cards
+BANK_CARD = 0.42            # ... their card size (m), cards per size^2 of the shell, atlas cells (0 grey / yellow-green
+BANK_DENSITY = 1.15         #     perennial, 7 perennial in flower, 2 lavender)
+BANK_CELLS = [0, 0, 7, 2, 0, 7]
 BANK_STEP = 0.9             # spacing x r along the wall (r4b: was 1.7 -- bare bank between the mounds in p22 / p24; r4c: 1.15 -> 0.9, checker: still sparse)
 
 
@@ -2591,12 +2678,24 @@ def _bank_shrubs(geo, cards, bury):
             c = (c2[0], c2[1], top + 0.38 * h)
             radii = (r * 1.15, r, 0.62 * h)
             R = np.stack([np.append(sg['d'], 0.0), np.append(sg['hi'], 0.0), np.array([0.0, 0.0, 1.0])], 1)
-            if blob(geo, 'pl_leaf_hedge' if cards is not None else 'pl_leaf_dark', c, radii, rs, level=1, lump=0.18,
-                    zmin=top - BANK_HANG, R=R) and cards is not None:
+            core = BANK_CORE if cards is not None else 1.0
+            if blob(geo, 'pl_leaf_hedge' if cards is not None else 'pl_leaf_dark', c, np.asarray(radii) * core, rs,
+                    level=1, lump=0.18, zmin=top - BANK_HANG, R=R) and cards is not None:
+                # round 5 (planting judge, p22 (0,400)-(470,470): a dark flat saturated band, L p90 53 against 121, sat
+                # 0.68 against 0.41): grey-green perennials and lavender as SHRUB cards over a small dark core, lit on
+                # top, hanging over the cap and down the wall's face in sprays
                 tag = 'bank%d' % n
-                _hedge_fringe(cards, (1, 2, 3), c, radii, _rs2('bank', c[0], c[1]), zmin=top - BANK_HANG - 0.1, tag=tag,
-                              size=0.55, density=0.45, top=0.3, R=R)
-                bury.append((np.asarray(c, float), np.asarray(radii, float), tag, R))
+                rs2 = _rs2('bank5', c[0], c[1])
+                rad = np.asarray(radii, float)
+                c0 = np.asarray(c, float)
+
+                def nfn(V, c0=c0, rad=rad, R=R):
+                    d = _unit((((V - c0) @ R) / rad ** 2) @ R.T)
+                    return _unit(d + np.array([0.0, 0.0, 0.35]))
+                nc = max(6, int(_ell_area(*rad) * 0.8 / (BANK_CARD ** 2) * BANK_DENSITY))
+                _shell(cards, C_SHRUB, BANK_CELLS, rs2, c0, rad * 0.98, nc, BANK_CARD, nfn, R=R, tilt=(0.25, 0.75),
+                       top=0.9, out=(0.88, 1.06), zmin=top - BANK_HANG - 0.3, shade=(3, 7), tag=tag)
+                bury.append((c0, rad * core, tag, R))
             n += 1
             t += r * BANK_STEP
     return n
@@ -2777,11 +2876,11 @@ def belts():
     # frame 137.2 s (from the fireplace toward the SW): a rounded ~10 m crown and a tall dark evergreen at the frame's
     # left edge, both in the south belt behind the arbor (directions from that frame, range = the belt)
     rs = _seed('south_extra')
-    belt_tree(geo, (-3.2, -35.5), 10.0, 4.0, rs, 'pl_leaf')
+    belt_tree(geo, (-3.2, -35.5), 10.0, 4.0, rs, 'pl_leaf_belt')
     z = _gz(3.6, -33.0)
     tube(geo, 'pl_bark', [(3.6, -33.0, z - 0.2), (3.6, -33.0, z + 8.0)], [0.3, 0.15], n=5)
-    blob(geo, 'pl_leaf_dark', (3.6, -33.0, z + 9.0), (3.2, 3.2, 7.0), rs, level=2, lump=0.2)
-    blob(geo, 'pl_leaf_dark', (4.6, -33.8, z + 6.0), (2.6, 2.6, 4.2), rs, level=1, lump=0.2)
+    blob(geo, 'pl_leaf_belt_dark', (3.6, -33.0, z + 9.0), (3.2, 3.2, 7.0), rs, level=2, lump=0.2, jag=0.22, notch=0.18)
+    blob(geo, 'pl_leaf_belt_dark', (4.6, -33.8, z + 6.0), (2.6, 2.6, 4.2), rs, level=1, lump=0.2, jag=0.22, notch=0.18)
     return Part('plant_belts', geo, group='trees', extras=dict(trees=n + 3, hedge=nh, bank=nb))
 
 
