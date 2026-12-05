@@ -232,6 +232,7 @@ D_CHIMNEYS = [(-68.6, -33.9, 9.0), (-68.8, -28.7, 8.5)]
 # mid-distance houses on p28 (roof centres cast at 3 m; size / roof by look): x, y, length, width, angle, eave, roof
 # (r10: the two cast into the field / onto the freeway -- (-235.9, -106.9), (-339.1, -72.1) -- are gone: p28 shows open
 # grass there)
+NE_HOUSES = []
 # (round 5) re-cast for p28's refitted camera: each point seen through the old camera (on the old terrain) cast through
 # the new one onto the new terrain (out/tmp scratch recast.py) -- 3-50 m, the near ones most
 MID_HOUSES = [
@@ -247,8 +248,7 @@ MID_HOUSES = [
 FIELDS = [[(-187.2, -119.3), (-254.8, -172.0), (-288.2, -186.4), (-293.3, -116.9), (-301.8, 1.8), (-238.3, -3.6),
            (-188.1, -57.3)],
           [(-338.2, -148.8), (-430.4, -249.0), (-600.2, -62.6), (-318.2, 5.3)]]
-ROADS = [(40.0, [(-235.5, -672.8), (-271.2, -327.3), (-293.3, -116.9), (-305.9, 0.0), (-334.1, 133.8), (-380.0, 160.0),
-                 (-440.0, 420.0)])]
+ROADS = [(40.0, [(-235.5, -672.8), (-271.2, -327.3), (-293.3, -116.9), (-305.9, 0.0), (-334.1, 133.8), (-370.0, 420.0)])]
 CONIFER_CLUMPS = [(-105.0, -95.0), (95.0, 80.0), (-30.0, 120.0), (-160.0, -120.0), (-60.0, -230.0), (120.0, -140.0),
                   (180.0, 60.0), (-210.0, 40.0)]
 
