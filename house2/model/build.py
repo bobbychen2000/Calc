@@ -28,24 +28,30 @@ ZONES = ['ground', 'pool', 'yard', 'planting', 'backdrop', 'house', 'roof_detail
 # 1.7 m eave band under the two-storey gutter); the rear photos p19-p26 ~321 / 40 (the pool-side walls in open shade).
 VIEWS = {
     # positions ray-checked against the built model (out/tmp/viewcheck.py): clear of trees / structures, line of sight
-    # the street front faces true N-NNE (world +Y points true S-SSW, from the measured suns): no sun of the year lights
-    # it above ~10 deg; the photographs (p01 / hero, 328 / 44) leave it in open shade with the west faces lit.  The view
-    # takes the summer-morning sun instead (world 290 / 32 = true ~E, ~8:30): the west faces and the diagonal entry
-    # porch full in the sun, the north front in open shade beside them
+    # the street front faces true N-NNE (world +Y points true S-SSW, from the measured suns, +-8 deg): no sun of the year
+    # lights it high; the photographs (p01 / hero, 328 / 44) leave it in open shade with the west faces lit.  The named
+    # views are showcase light, not a photo's: each takes the sun that lights its facade with real modelling (2026-12:
+    # the share of the visible walls in direct sun and their mean cos, out/tmp/light_r2/litfrac.py).  front / entry /
+    # aerial 255 / 34-38: the west faces, the diagonal entry porch and the north front in raking sun (front 48 %, entry
+    # 35 %; 290 / 32 had lit 27 / 17 %) -- an early-summer-morning direction ~25 deg north of what the sun reaches at
+    # that height, chosen for the picture
     'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 3.0), fov=48, fit='dolly',
-                  sun=dict(az=290.0, el=32.0)),
+                  sun=dict(az=255.0, el=34.0)),
     'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly',
-                   sun=dict(az=328.0, el=44.0)),      # the front photos' sun: the west faces and the roofs lit
+                   sun=dict(az=255.0, el=38.0)),
+    # rear / pool 72 / 48: the pool-side (+Y) and +X walls lit at 39 % (cos 0.60 / 0.47); the video session's 48 / 61
+    # lit them at grazing (cos 0.35-0.38), the rear photos' ~321 / 40 left them in open shade (2 %)
     'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72,           # p21's vantage
-                 sun=dict(az=48.0, el=61.0)),         # video 130-138.5 s / 153.5-156.5 s: the pool-side walls lit
+                 sun=dict(az=72.0, el=48.0)),
     'pool': dict(label='Pool', pos=(-4.2, 11.2, 1.6), target=(-1.75, -3.6, 1.2), fov=70,          # video frame 133.4 s
-                 sun=dict(az=48.0, el=61.0)),         # that frame's session
-    # no image shows the entry (facing world az 225) sunlit: both shoots' suns stand behind it.  A summer-morning sun
-    # (world az 290, true ~E if +Y points true S-SSW as the measured suns imply) lights it and the west faces
+                 sun=dict(az=72.0, el=48.0)),
     'entry': dict(label='Entry', pos=(-26.3, -26.0, 1.65), target=(-18.8, -18.5, 2.2), fov=52,
-                  sun=dict(az=290.0, el=32.0)),
-    'play': dict(label='Play area', pos=(10.0, 10.0, 6.0), target=(19.0, -1.0, 2.5), fov=55,
-                 sun=dict(az=324.0, el=41.0)),        # p19 (the swing set's shadows on the chips)
+                  sun=dict(az=255.0, el=34.0)),
+    # play: p19's vantage over the chips (the old camera at (10, 10, 6) stood inside the plant belt's crowns), the sun
+    # 36 deg off the camera's back so the frames and the swing set throw their shadows across the chips (47 % lit;
+    # p19's own 324 / 41 stands right behind this camera: flat)
+    'play': dict(label='Play area', pos=(12.8, 6.1, 4.1), target=(17.5, -3.5, 2.4), fov=62,
+                 sun=dict(az=10.0, el=50.0)),
 }
 # The sun measured for each reference image, keyed like the meta's cameras: a photo-matched view shows the light it was
 # taken in (shadow fits on eaves, columns, the umbrella, the swing set and tree trunks, +-3..8 deg).  overcast: no cast
@@ -60,23 +66,22 @@ SUNS = {
     'photos/p21_160d78.jpg': dict(az=320.0, el=40.0),     # the rear facade in open shade
     'photos/p22_50e8b3.jpg': dict(az=321.0, el=40.0),     # umbrella shadow on the deck
     'photos/p26_cacb52.jpg': dict(az=317.0, el=40.0),
+    'photos/p27_8c90d5.jpg': dict(az=320.0, el=40.0),     # the same shoot as p19-p26 (not fitted: no shadow edge)
     'photos/p23_e4717a.jpg': dict(overcast=True),
     'photos/p24_5e2477.jpg': dict(overcast=True),
     'photos/p28_7ae0dd.jpg': dict(az=345.0, el=37.0),     # the winter aerials
     'photos/p29_ddf5dc.jpg': dict(az=345.0, el=37.0),
 }
-for _ms in (15000, 25000, 27400):                         # video front shots: the whole front in shade
-    SUNS[_V % _ms] = dict(az=33.0, el=59.0)
-for _ms in range(21500, 22701, 300):                      # drone session: umbrella finial shadow tips
-    SUNS[_V % _ms] = dict(az=29.0, el=66.0)
-for _ms in range(123500, 126501, 300):
-    SUNS[_V % _ms] = dict(az=28.5, el=67.0)
-for _ms in range(139000, 141401, 300):
-    SUNS[_V % _ms] = dict(az=27.0, el=67.0)
-for _ms in list(range(142000, 146001, 400)) + list(range(157500, 160501, 200)):   # drone flights, not measured: the session's
-    SUNS[_V % _ms] = dict(az=28.0, el=66.0)
-for _ms in list(range(130000, 138401, 300)) + list(range(153500, 156501, 300)):   # rear ground session
-    SUNS[_V % _ms] = dict(az=48.0, el=61.0)
+# the video frames by their time in the video (ms), over the frames that exist (`frames_all/frames`): a shot's sun
+# covers every frame of its time window, whatever the step the registration used
+_SESSIONS = [((14000, 16000), dict(az=33.0, el=59.0)), ((24000, 28300), dict(az=33.0, el=59.0)),   # front: in shade
+             ((21500, 22800), dict(az=29.0, el=66.0)),           # drone session: umbrella finial shadow tips
+             ((123500, 126500), dict(az=28.5, el=67.0)), ((139000, 141500), dict(az=27.0, el=67.0)),
+             ((142000, 146000), dict(az=28.0, el=66.0)), ((157500, 160500), dict(az=28.0, el=66.0)),  # not measured
+             ((130000, 138500), dict(az=48.0, el=61.0)), ((153500, 156500), dict(az=48.0, el=61.0))]  # rear ground
+for (_t0, _t1), _s in _SESSIONS:
+    for _ms in range(_t0, _t1 + 1, 100):
+        SUNS[_V % _ms] = dict(_s)
 # the default sun = the front view's (until 2026-12 one sun for every view, az 345 / el 50: the winter aerial's
 # azimuth, which left the street front AND the pool-side walls in open shade)
 SUN = dict(VIEWS['front']['sun'])

@@ -627,26 +627,16 @@ class _Cards:
              + np.outer(curl * (t * L) ** 2, nrm))
         self.line(mat, C, side, W, cell, tint, shade, nfn, w0=w0, flip=flip, tag=tag)
 
-    def flush(self, geo, clear=None, bury=None):
-        """bury: [(centre, radii, tag)] -- a card whose middle lies inside one of these ellipsoids (x 0.85) of another
-        tag is dropped (cards buried in a neighbouring lump / mound)."""
+    def extend(self, other):
+        for mat, L in other.q.items():
+            self.q.setdefault(mat, []).extend(L)
+        self.n += other.n
+        other.q, other.n = {}, 0
+
+    def flush(self, geo, clear=None, bury=None, shrink=0.5):
+        self.cull(clear, bury, shrink)
         kept = 0
-        for mat, L in self.q.items():
-            keep = np.ones(len(L), bool)
-            if clear is not None:
-                P = np.vstack([c[0] for c in L])
-                bad = house_bad(P, clear)
-                idx = np.repeat(np.arange(len(L)), [len(c[0]) for c in L])
-                keep &= ~np.bincount(idx, weights=bad.astype(float), minlength=len(L)).astype(bool)
-            if bury:
-                M = np.array([c[0].mean(0) for c in L])
-                tg = [c[4] for c in L]
-                for bc, br, bt in bury:
-                    inside = np.sum(((M - bc) / (np.asarray(br) * 0.85)) ** 2, axis=1) < 1.0
-                    for i in np.nonzero(inside)[0]:
-                        if tg[i] != bt:
-                            keep[i] = False
-            Ls = [c for c, k in zip(L, keep) if k]
+        for mat, Ls in self.q.items():
             if not Ls:
                 continue
             V = np.vstack([c[0] for c in Ls])
@@ -657,6 +647,45 @@ class _Cards:
             geo.mesh(mat).add(V, N, UV, F)
             kept += len(Ls)
         self.q = {}
+        self.n = 0
+        return kept
+
+    def cull(self, clear=None, bury=None, shrink=0.5):
+        """clear: a card with a point within `clear` of the house (house_bad) is narrowed to `shrink` x its width about
+        its centre line, dropped if it still is.  bury: [(centre, radii, tag)] -- a card whose middle lies inside one
+        of these ellipsoids (x 0.85) of another tag is dropped (cards buried in a neighbouring lump / mound)."""
+        kept = 0
+        for mat, L in self.q.items():
+            keep = np.ones(len(L), bool)
+            if clear is not None:
+                def bad_of(L_):
+                    P = np.vstack([c[0] for c in L_])
+                    b = house_bad(P, clear)
+                    idx = np.repeat(np.arange(len(L_)), [len(c[0]) for c in L_])
+                    return np.bincount(idx, weights=b.astype(float), minlength=len(L_)) > 0
+                bad = bad_of(L)
+                if bad.any() and shrink:
+                    for i in np.nonzero(bad)[0]:
+                        V = L[i][0]
+                        h = len(V) // 2
+                        C = (V[:h] + V[h:]) / 2
+                        D = (V[h:] - V[:h]) / 2 * shrink
+                        L[i] = (np.concatenate([C - D, C + D]),) + tuple(L[i][1:])
+                    sub = [L[i] for i in np.nonzero(bad)[0]]
+                    bad2 = bad_of(sub)
+                    bad[np.nonzero(bad)[0]] = bad2
+                keep &= ~bad
+            if bury:
+                M = np.array([c[0].mean(0) for c in L])
+                tg = [c[4] for c in L]
+                for bc, br, bt in bury:
+                    inside = np.sum(((M - np.asarray(bc, float)) / (np.asarray(br, float) * 0.85)) ** 2, axis=1) < 1.0
+                    for i in np.nonzero(inside)[0]:
+                        if tg[i] != bt:
+                            keep[i] = False
+            self.q[mat] = [c for c, k in zip(L, keep) if k]
+            kept += len(self.q[mat])
+        self.n = kept
         return kept
 
 
@@ -725,6 +754,35 @@ def _lump_cards(geo, cards, core_mat, mat, cells, c, r, rs, rs2, size, density=0
     return True
 
 
+def _pad_cards(cards, mat, cell, c, radii, R, nfn, rs2, n=6, size=(0.75, 1.0), fan=0.9, droop=0.2, crown=None,
+               tip_cell=None, tilt=(-0.25, 0.2), lift=0.4, tint=None):
+    """A flat leaf PAD as cards (a Japanese maple's layered spray): n cards in the pad's plane (R's first two columns;
+    the first = the limb's direction, sprays fan out along it by +-fan rad), two thirds on its upper face, the rest
+    under it, drooping at their tips.  Returns the cards' count."""
+    c, radii, R = np.asarray(c, float), np.asarray(radii, float), np.asarray(R, float)
+    d0, s0, n0 = R[:, 0], R[:, 1], R[:, 2]
+    for i in range(n):
+        up = i < max(1, round(n * 2 / 3))
+        a = rs2.uniform(-fan, fan)
+        ax = d0 * math.cos(a) + s0 * math.sin(a)
+        tl = rs2.uniform(*tilt)
+        ax = _unit(ax * math.cos(tl) + n0 * math.sin(tl))
+        L = radii[0] * rs2.uniform(*size)
+        root = (c + d0 * radii[0] * rs2.uniform(-0.85, 0.05) + s0 * radii[1] * rs2.uniform(-0.55, 0.55)
+                + n0 * radii[2] * (lift if up else -0.35) * rs2.uniform(0.6, 1.2))
+        sd = _unit(np.cross(n0, ax))
+        sh = _shade(root + ax * L * 0.5, crown[0], crown[1], rs=rs2) if crown is not None else (6 if up else 3)
+        ce = tip_cell if (tip_cell is not None and rs2.rand() < 0.22) else cell
+        cards.card(mat, root, ax, sd, L, L * rs2.uniform(0.8, 0.95), ce, rs2.randint(8) if tint is None else tint, sh,
+                   nfn, rows=2, droop=droop, flip=rs2.rand() < 0.5)
+    return n
+
+
+def _resample(P, k):
+    """k points evenly spaced along a polyline by length."""
+    return np.array([_along(P, f)[0] for f in np.linspace(0, 1, k)])
+
+
 def _catmull(P, sub=2):
     """A Catmull-Rom curve through the points P (sub pieces a span): a limb that bends instead of kinking."""
     P = np.asarray(P, float)
@@ -786,12 +844,32 @@ def multi_tree(geo, xy, h, r, rs, leaf='pl_leaf', bark='pl_bark_tan', stems=4, s
         blob(geo, leaf, (t[0], t[1], t[2] - 0.75 * rr - droop * h * 0.1), (rr, rr, rr * (0.9 + droop)), rs, level=1)
 
 
-def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light'), low=0, low_z=4.0, zbase=None):
+def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light'), low=0, low_z=4.0, zbase=None, card=None):
     """The very large spreading tree: a 0.5 m trunk forking at ~3 m into heavy limbs, a wide domed crown.  low > 0:
     that many lower shoulder lumps on the outer limbs whose foliage comes down to `low_z` above the ground (the oak
-    behind the fireplace, p22: the crown reaches down to the chimney's top, not a ball on a bare trunk)."""
+    behind the fireplace, p22: the crown reaches down to the chimney's top, not a ball on a bare trunk).
+    card = (size m, density): round 4, every lump a leafy core (0.82 x, its old material) under a shell of oak cards
+    (C_OAK), the cards buried in a neighbouring lump dropped; the stream's draws stay r3b's."""
     x, y = xy
     z = _gz(x, y) if zbase is None else zbase
+    cm = card if CARDS else None
+    if cm:
+        rs2 = _rs2('big', x, y)
+        cards = _Cards()
+        cc = np.array([x, y, z + 0.60 * h])
+        crn = np.array([r * 1.05, r * 1.05, 0.45 * h])
+        bury = []
+
+    def lump(m, c, rr, level):
+        if not cm:
+            blob(geo, m, c, rr, rs, level=level)
+            return
+        rr = np.broadcast_to(np.asarray(rr, float), (3,))
+        cells = [0, 0, 1, 1, 3] if m == 'pl_leaf_dark' else [2, 2, 1, 3]
+        tag = len(bury)
+        if _lump_cards(geo, cards, m, C_OAK, cells, c, rr, rs, rs2, cm[0], density=cm[1], core=0.82, level=level,
+                       crown=(cc, crn), tag=tag, top=0.7):
+            bury.append((np.asarray(c, float), rr, tag))
     a1 = rs.uniform(0, 6.28)
     for i in range(low):
         a = a1 + i * 6.283 / low + rs.uniform(-0.3, 0.3)
@@ -801,10 +879,10 @@ def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light'), low=0, low_z=
         c = np.array([x + k * math.cos(a), y + k * math.sin(a), z + low_z + hz * rs.uniform(0.9, 1.15)])
         mid = np.array([x + 0.4 * k * math.cos(a), y + 0.4 * k * math.sin(a), z + 3.4])
         tube(geo, 'pl_bark', [(x, y, z + 2.6), mid, c], [0.16, 0.10, 0.04], n=5)
-        blob(geo, leaf[i % len(leaf)], c, (rr, rr, hz), rs, level=1)
+        lump(leaf[i % len(leaf)], c, (rr, rr, hz), 1)
     fork = np.array([x, y, z + 3.0])
     tube(geo, 'pl_bark', [(x, y, z - 0.2), (x, y, z + 1.2), fork], [0.34, 0.26, 0.24], n=8)
-    blob(geo, leaf[0], (x, y, z + 0.66 * h), (0.55 * r, 0.55 * r, 0.30 * h), rs, level=2)
+    lump(leaf[0], (x, y, z + 0.66 * h), (0.55 * r, 0.55 * r, 0.30 * h), 2)
     n = 7
     a0 = rs.uniform(0, 6.28)
     for i in range(n):
@@ -814,12 +892,13 @@ def big_tree(geo, xy, h, r, rs, leaf=('pl_leaf', 'pl_leaf_light'), low=0, low_z=
         c = np.array([x + k * math.cos(a), y + k * math.sin(a), z + h * rs.uniform(0.50, 0.62)])
         mid = (fork + c) / 2 + (0, 0, 0.6)
         tube(geo, 'pl_bark', [fork, mid, c], [0.17, 0.11, 0.04], n=5)
-        blob(geo, leaf[0] if i % 3 else leaf[1], c, (rr, rr, rr * 0.72), rs, level=1)
+        lump(leaf[0] if i % 3 else leaf[1], c, (rr, rr, rr * 0.72), 1)
     for i in range(4):                                                  # the crown's upper tier
         a = a0 + 0.5 + i * 6.283 / 4
         rr = r * 0.36
-        blob(geo, leaf[0], (x + 0.3 * r * math.cos(a), y + 0.3 * r * math.sin(a), z + h - rr * 0.78),
-             (rr, rr, rr * 0.75), rs, level=1)
+        lump(leaf[0], (x + 0.3 * r * math.cos(a), y + 0.3 * r * math.sin(a), z + h - rr * 0.78), (rr, rr, rr * 0.75), 1)
+    if cm:
+        cards.flush(geo, clear=0.4, bury=bury)
 
 
 def _prof(t, tw):
@@ -845,7 +924,7 @@ def limb(geo, bark, a, c, r0, sag=0.12, n=5):
 
 def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, fork=None, tw=0.5, n=10, cl=0.32,
               flat=0.7, tr=None, off=(0.0, 0.0), lump=0.22, shell=0.9, leaf2=None, stems=1, level=1, fine=0, pad=0.3,
-              rise=0.5, splay=(0.25, 0.4), skin=0, skin_r=(0.17, 0.24)):
+              rise=0.5, splay=(0.25, 0.4), skin=0, skin_r=(0.17, 0.24), card=None):
     """An open-limbed tree: a trunk to the fork, ascending limbs, each carrying one leaf cluster.  The clusters lie on
     the crown's envelope (centre line foot -> foot + off, from `clear` to h above the ground, radius r * _prof, widest
     at the fraction tw of its depth) and stay inside it; cl = cluster radius / r, n clusters: small cl = airy (the
@@ -855,11 +934,19 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
     more thin leaf pads tile the envelope itself (golden-angle spiral, flat across its normal): a CLOSED crown in leaf
     seen from close by (r3b: the lawn planter's maple fills p20's left quarter from 1.5-5 m; its clusters alone left
     90 % of that strip open).  Clusters and limbs that would come within CLEAR of the house are shrunk, pushed off or
-    dropped."""
+    dropped.
+    card = (material, {leaf material: atlas cell}, tip cell): round 4, the pads as leaf CARDS (_pad_cards) -- the
+    stream's draws stay r3b's, the cards' own come from a second stream."""
     foot = np.asarray(foot, float)
     off = np.asarray(off, float)
     z = _gz(foot[0], foot[1])
     clear = 0.4 * h if clear is None else clear
+    cm = card if CARDS else None
+    if cm:
+        rs2 = _rs2('open', foot[0], foot[1], h)
+        cards = _Cards()
+        ccr = np.array([foot[0] + off[0] * 0.6, foot[1] + off[1] * 0.6, z + 0.5 * (clear + h)])
+        crn = np.array([r * 1.05, r * 1.05, 0.5 * (h - clear) + 0.3])
     fork = 0.6 * clear if fork is None else fork
     tr = tr or max(0.05, 0.02 * h)
     zb, zt = z + clear, z + h
@@ -899,6 +986,7 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
             d[2] *= rise
             d /= max(np.linalg.norm(d), 1e-6)
             ok = 0
+            gc = _Cards() if cm else None
             for j in range(fine):
                 a = rs.uniform(-0.7, 0.7)                    # fanned about the limb's direction
                 dj = np.array([d[0] * math.cos(a) - d[1] * math.sin(a), d[0] * math.sin(a) + d[1] * math.cos(a), d[2]])
@@ -907,9 +995,26 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
                 Rj = _frame(dj)                              # the tilted pad's half height: never over h (r3b)
                 ez = (1.0 + lump) * rj * math.sqrt(Rj[2, 0] ** 2 + (0.72 * Rj[2, 1]) ** 2 + (pad * Rj[2, 2]) ** 2)
                 cj[2] = min(cj[2], zt - ez)
+                if cm:
+                    lm = leaf2 if (leaf2 and rs.rand() < 0.3) else leaf
+                    _eat_blob(rs)
+                    pc = _Cards()
+                    _pad_cards(pc, cm[0], cm[1].get(lm, 0), cj, (rj, rj * 0.72, rj * pad), Rj,
+                               _ell_normals(ccr, crn, up=0.2, local=cj, k_local=0.3), rs2, n=6, crown=(ccr, crn),
+                               tip_cell=cm[2])
+                    if pc.cull(0.3):
+                        gc.extend(pc)
+                        ok += 1
+                    continue
                 ok += blob(g, leaf2 if (leaf2 and rs.rand() < 0.3) else leaf, cj, (rj, rj * 0.72, rj * pad), rs,
                            level=0, lump=lump, R=Rj)
             if not ok:
+                continue
+        elif cm:                                          # round 4: a leafy core under a shell of cards
+            gc = _Cards()
+            if not _lump_cards(g, gc, m, cm[0], [cm[1].get(m, 0)] * 3 + ([cm[2]] if cm[2] is not None else []), c,
+                               (rr, rr, rr * flat), rs, rs2, cm[3] if len(cm) > 3 else 0.7, density=1.0, core=0.8,
+                               level=level, lump=lump, crown=(ccr, crn), top=0.75):
                 continue
         elif not blob(g, m, c, (rr, rr, rr * flat), rs, level=level, lump=lump):
             continue
@@ -917,6 +1022,8 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
             continue
         for me in g.meshes():
             geo.mesh(me.mat).add(me.V, me.N, me.UV, me.F)
+        if cm:
+            cards.extend(gc)
         placed += 1
     for i in range(skin):
         t = 0.06 + 0.92 * (i + 0.5) / skin
@@ -932,8 +1039,18 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
         ez = 1.15 * rp * math.hypot(0.85 * Rm[2, 1], 0.38 * Rm[2, 2])   # the tilted pad's half height: never over h
         c = np.array([ax[0] + (r * pr - 0.3 * rp) * math.cos(a), ax[1] + (r * pr - 0.3 * rp) * math.sin(a),
                       min(zb + t * (zt - zb), zt - ez)])
+        if cm:
+            lm = leaf2 if (leaf2 and rs.rand() < 0.3) else leaf
+            _eat_blob(rs)
+            R2 = np.stack([Rm[:, 0], Rm[:, 1], Rm[:, 2]], 1)
+            _pad_cards(cards, cm[0], cm[1].get(lm, 0), c, (rp, 0.85 * rp, 0.38 * rp), R2,
+                       _ell_normals(ccr, crn, up=0.2, local=c - nv * rp, k_local=0.3), rs2, n=5, fan=3.1,
+                       size=(0.8, 1.1), droop=0.1, crown=(ccr, crn), tip_cell=cm[2], tilt=(-0.15, 0.15), lift=0.3)
+            continue
         blob(geo, leaf2 if (leaf2 and rs.rand() < 0.3) else leaf, c, (rp, 0.85 * rp, 0.38 * rp), rs, level=0,
              lump=lump, R=Rm)
+    if cm:
+        cards.flush(geo, clear=0.3)
     return placed
 
 
@@ -1001,7 +1118,7 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
         return T[k] + (T[k + 1] - T[k]) * (zz - T[k, 2]) / (T[k + 1, 2] - T[k, 2])
 
     a0 = rs.uniform(0, 6.28)
-    S = []
+    S, SC, LIMBS = [], [], []
     for i in range(limbs):
         t = (i + rs.uniform(0.15, 0.85)) / limbs                     # 0 = the lowest limb .. 1 = the top
         Sx = trunk_at(z + h * (0.27 + 0.67 * t))
@@ -1013,7 +1130,13 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
                        Sx + d * reach + (0, 0, up * 0.62)])
         if house_bad(L3[1:], 0.25).any():
             continue
-        tube(geo, 'pl_bark_white', L3, [0.045 * (1 - 0.45 * t), 0.03, 0.02, 0.008], n=4)
+        if CARDS:                         # round 4: thinner limbs that bend instead of kinking (verdict graft)
+            LC = _catmull(L3, 2)
+            tube(geo, 'pl_bark_white', LC, np.interp(np.linspace(0, 1, len(LC)), (0, 0.33, 0.67, 1),
+                                                     (0.034 * (1 - 0.45 * t), 0.02, 0.012, 0.005)), n=5)
+            LIMBS.append((L3, d, reach, t))
+        else:
+            tube(geo, 'pl_bark_white', L3, [0.045 * (1 - 0.45 * t), 0.03, 0.02, 0.008], n=4)
         k = 9 if reach > 2.2 else (7 if reach > 1.5 else (5 if reach > 0.9 else 3))
         side = np.array([-d[1], d[0], 0.0])
         for j in range(k):
@@ -1033,12 +1156,73 @@ def birch(geo, foot, h, r, rs, tr=0.15, lean=(0.0, 0.0), limbs=14, skirt=1.75, l
                     continue
                 wk = rs.uniform(0.75, 1.2)
                 S.append((Q, np.array([0.028, 0.068, 0.02]) * wk))
-    _strands(geo, 'pl_leaf_birch', S, rs)
-    for i in range(4):                                               # the top: small upright tufts round the leader
+                SC.append((Q, Ls, d, side, wk))
+    if not CARDS:
+        _strands(geo, 'pl_leaf_birch', S, rs)
+        for i in range(4):                                           # the top: small upright tufts round the leader
+            a = a0 + i * 1.7
+            rr = rs.uniform(0.32, 0.5)
+            c = T[-1] + (0.35 * math.cos(a) * i / 3, 0.35 * math.sin(a) * i / 3, -rr * (0.9 + 0.9 * i))
+            blob(geo, 'pl_leaf_birch', c, (rr, rr, rr * 1.5), rs, level=0, lump=0.28)
+        return len(S)
+    # round 4: every strand two crossed tall cards (atlas cells: 0 a whole strand, 1 strands running through, 2 strands
+    # ending in tips, 3 an upright spray); long strands two chained cards (1 over 2); two inner strands under each
+    # limb (the crown is not hollow); the top tufts upright sprays.  The skeleton's draws are r3b's.
+    for _ in S:
+        rs.uniform(0, 6.28)                                          # _strands' twist draws
+    rs2 = _rs2('birch', foot[0], foot[1])
+    cc = trunk_at(z + 0.63 * h)
+    crn = np.array([r * 1.05, r * 1.05, 0.40 * h])
+    nfn = _ell_normals(cc, crn, up=0.15)
+    cards = _Cards()
+
+    def strand(Q, Ls, side, base):
+        C = _resample(_catmull(Q, 2), 7)
+        W = float(np.clip(0.28 * Ls, 0.32, 0.8)) * rs2.uniform(0.85, 1.15)
+        ax = _unit(C[-1] - C[0])
+        an = rs2.uniform(-0.5, 0.5)
+        s1 = _unit(side * math.cos(an) + np.cross((0.0, 0.0, 1.0), side) * math.sin(an))
+        s1 = _unit(s1 - ax * float(s1 @ ax))
+        s2 = _unit(np.cross(ax, s1))
+        sh = _shade(C[3], cc, crn, base=base, k_out=4.5, k_up=1.0, rs=rs2)
+        tint = rs2.randint(8)
+        for sd in (s1, s2):
+            if Ls > 1.7:                                             # chained: through, then tips (2 rows each)
+                C5 = C[[0, 2, 3, 4, 6]]
+                cards.line(C_BIRCH, C5[:3], sd, W, 1, tint, sh, nfn, flip=rs2.rand() < 0.5)
+                cards.line(C_BIRCH, C5[2:], sd, W, 2, tint, max(0, sh - rs2.randint(2)), nfn, flip=rs2.rand() < 0.5)
+            else:
+                cards.line(C_BIRCH, C[::2], sd, W, 0 if rs2.rand() < 0.7 else 2, tint, sh, nfn, w0=0.6,
+                           flip=rs2.rand() < 0.5)
+    for Q, Ls, d, side, wk in SC:
+        strand(Q, Ls, side, 2.0)
+    for L3, d, reach, t in LIMBS:                                    # inner strands under the limb
+        if reach < 1.0:
+            continue
+        side = np.array([-d[1], d[0], 0.0])
+        for j in range(2):
+            A, _ = _along(L3, rs2.uniform(0.25, 0.6))
+            A = A + side * rs2.uniform(-0.15, 0.15)
+            Ls = min(rs2.uniform(0.7, 1.5), A[2] - (z + skirt + 0.4))
+            if Ls < 0.5:
+                continue
+            out = -d * rs2.uniform(0.0, 0.08) * Ls
+            Q = np.array([A, A + out * 0.45 + (0, 0, -0.5 * Ls), A + out + (0, 0, -Ls)])
+            strand(Q, Ls, side, 1.0)
+    for i in range(4):                                               # the top: small upright sprays round the leader
         a = a0 + i * 1.7
         rr = rs.uniform(0.32, 0.5)
         c = T[-1] + (0.35 * math.cos(a) * i / 3, 0.35 * math.sin(a) * i / 3, -rr * (0.9 + 0.9 * i))
-        blob(geo, 'pl_leaf_birch', c, (rr, rr, rr * 1.5), rs, level=0, lump=0.28)
+        _eat_blob(rs)
+        for j in range(5):
+            b = rs2.uniform(0, 6.28)
+            tl = rs2.uniform(0.1, 0.55)
+            ax = np.array([math.sin(tl) * math.cos(b), math.sin(tl) * math.sin(b), math.cos(tl)])
+            L = rr * rs2.uniform(2.2, 2.9)
+            root = c + (rs2.uniform(-0.3, 0.3) * rr, rs2.uniform(-0.3, 0.3) * rr, -rr * 1.1)
+            cards.card(C_BIRCH, root, ax, (-math.sin(b), math.cos(b), 0.0), L, 0.42 * L, 3, rs2.randint(8),
+                       rs2.randint(6, 8), nfn, rows=2, curl=0.08, flip=rs2.rand() < 0.5)
+    cards.flush(geo, clear=0.22)
     return len(S)
 
 
@@ -1099,15 +1283,60 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
                     ends.append(P3)
             ends.append(P2)
     nt = 0
-    for P in ends:
+    if not CARDS:
+        for P in ends:
+            for j in range(per_end):
+                f = 1.0 - 0.22 * j - rs.uniform(0.0, 0.10)
+                c, d = _along(P, f)
+                rr = rs.uniform(*tuft) * (1.0 if j == 0 else 0.85)
+                side = np.array([-d[1], d[0], 0.0])
+                side = side / max(np.linalg.norm(side), 1e-6)
+                c = c + side * rs.uniform(-0.3, 0.3) * (j > 0) + (0, 0, rr * 0.2)
+                nt += blob(geo, leaf if rs.rand() < 0.75 else leaf2, c, (rr, rr, rr * 0.8), rs, level=0, lump=0.3)
+        return nt
+    # round 4 (verdict: A's patio clusters, denser; no core): leaf CLUSTERS of cards at 1.0 / 0.8 / 0.6 / 0.42 of every
+    # branch end and two past its tip, each 6 cards (L 1.05-1.45 x its radius, 0.7 outward + 0.45 up, a random roll),
+    # the radius 0.40-0.60 m shrinking toward the branch's base; the patio atlas (cells 0-2 leaf clusters, 3 a sparse
+    # spray of twigs)
+    for P in ends:                                         # the r3b tufts' draws (the stream stays r3b's)
         for j in range(per_end):
-            f = 1.0 - 0.22 * j - rs.uniform(0.0, 0.10)
-            c, d = _along(P, f)
-            rr = rs.uniform(*tuft) * (1.0 if j == 0 else 0.85)
-            side = np.array([-d[1], d[0], 0.0])
-            side = side / max(np.linalg.norm(side), 1e-6)
-            c = c + side * rs.uniform(-0.3, 0.3) * (j > 0) + (0, 0, rr * 0.2)
-            nt += blob(geo, leaf if rs.rand() < 0.75 else leaf2, c, (rr, rr, rr * 0.8), rs, level=0, lump=0.3)
+            rs.uniform(0.0, 0.10), rs.uniform(*tuft), rs.uniform(-0.3, 0.3), rs.rand()
+            _eat_blob(rs)
+    rs2 = _rs2('vase', foot[0], foot[1])
+    cc = np.array([cxy[0], cxy[1], z + 0.80 * h])
+    crn = np.array([r * 1.05, r * 1.05, 0.30 * h])
+    cards = _Cards()
+    for P in ends:
+        tip, dt = _along(P, 1.0)
+        for f in (1.0, 0.8, 0.6, 0.42, -1, -2):
+            if f > 0:
+                c, d = _along(P, f)
+                k = 0.75 + 0.25 * (f - 0.42) / 0.58
+            else:                                          # past the tip: the twigs' own leaves
+                c, d = tip + dt * (0.25 - 0.3 * f) * 0.6 + (0, 0, 0.08 * -f), dt
+                k = 0.8
+            R = rs2.uniform(0.40, 0.60) * k
+            side = _unit(np.array([-d[1], d[0], 0.0]) + 1e-6)
+            c = c + side * rs2.uniform(-0.25, 0.25) * R + (0, 0, R * rs2.uniform(0.0, 0.3))
+            if c[2] > z + h:
+                c[2] = z + h - 0.1
+            out = c - cc
+            out[2] = 0.0
+            out = _unit(out + 1e-6)
+            nfn = _ell_normals(cc, crn, up=0.2, local=c, k_local=0.45)
+            for i in range(6):
+                ax = _unit(0.7 * out + np.array([0.0, 0.0, 0.45]) + rs2.normal(scale=0.55, size=3))
+                rl = rs2.uniform(0, 6.28)
+                sd = _unit(np.cross(ax, (0.0, 0.0, 1.0)) + 1e-6)
+                sd = _unit(sd * math.cos(rl) + np.cross(ax, sd) * math.sin(rl))
+                L = R * rs2.uniform(1.05, 1.45)
+                root = c - ax * L * rs2.uniform(0.3, 0.5) + rs2.uniform(-0.25, 0.25, 3) * R
+                sh = _shade(root + ax * L * 0.5, cc, crn, base=1.8, k_out=4.5, k_up=1.3, rs=rs2)
+                cell = 3 if (f < 0 and rs2.rand() < 0.5) else rs2.randint(3)
+                cards.card(C_PATIO, root, ax, sd, L, L * rs2.uniform(0.85, 1.0), cell, rs2.randint(8), sh, nfn,
+                           flip=rs2.rand() < 0.5)
+            nt += 1
+    cards.flush(geo, clear=0.25)
     return nt
 
 
@@ -1344,21 +1573,25 @@ FORMS = {
     'tree_patio_nw': dict(kind='vase', r=1.8, foot=(-8.85, 4.57), fork=2.1, tr=0.10, limbs=3, tuft=(0.2, 0.34)),
     'jmaple_planter': dict(r=2.4, foot=(8.25, -6.35), clear=1.5, fork=1.3, tw=0.55, n=26, cl=0.24, flat=0.65, tr=0.075,
                            off=(0.1, 0.3), shell=0.6, lump=0.3, stems=3, splay=(0.08, 0.16), fine=4, pad=0.34, rise=0.35,
-                           leaf='pl_leaf_maple', leaf2='pl_leaf_light'),
+                           leaf='pl_leaf_maple', leaf2='pl_leaf_light', card=(C_MAPLE, MAPLE_CELL, 3)),
     'jmaple_stairs': dict(r=2.65, foot=(9.15, 1.5), crown=(8.6, 1.1), clear=1.5, fork=0.8, tw=0.3, n=40, cl=0.36, flat=0.8, tr=0.10, shell=0.72,
-                          leaf='pl_leaf_light', leaf2='pl_leaf_maple', lump=0.26, fine=5, pad=0.42, rise=0.2),
+                          leaf='pl_leaf_light', leaf2='pl_leaf_maple', lump=0.26, fine=5, pad=0.42, rise=0.2,
+                          card=(C_MAPLE, MAPLE_CELL, 3)),
     'jmaple_arbor_se': dict(k=1.05, clear=1.6, fork=0.7, tw=0.25, n=30, cl=0.31, flat=0.8, tr=0.09, shell=0.72,
-                            leaf='pl_leaf_maple', lump=0.2, fine=4, pad=0.34, rise=0.2),
+                            leaf='pl_leaf_maple', lump=0.2, fine=4, pad=0.34, rise=0.2, card=(C_MAPLE, MAPLE_CELL, 3)),
     'jmaple_upper': dict(r=1.9, foot_px=(1424, 243), clear=2.0, fork=1.3, tw=0.5, n=24, cl=0.42, flat=0.8, tr=0.07,
                          shell=0.6, leaf='pl_leaf_light', leaf2='pl_leaf_yellow', lump=0.25, fine=4, pad=0.45, rise=0.4,
-                         bark='pl_bark_tan'),
+                         bark='pl_bark_tan', card=(C_MAPLE, MAPLE_CELL, 3)),
     'tree_planter_lawn': dict(r=3.4, foot=(10.5, -16.6), clear=1.7, fork=1.4, tw=0.3, n=38, cl=0.30, flat=0.75, shell=0.75,
-                              leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3, skin=60),
+                              leaf='pl_leaf_light', leaf2='pl_leaf_maple', fine=4, pad=0.42, rise=0.3, skin=60,
+                              card=(C_MAPLE, MAPLE_CELL, 3)),
     'tree_porch': dict(r=1.2, foot=(-22.2, -18.5), clear=1.15, fork=0.85, tw=0.6, n=13, cl=0.34, flat=0.5, shell=0.75,
                        level=0, tr=0.04, fine=3, pad=0.3, rise=0.12, leaf='pl_blossom', leaf2='pl_leaf_light',
-                       lump=0.25),
-    'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6),
-    'tree_court_recess': dict(k=1.1, clear=1.8, fork=1.4, tw=0.45, n=7, cl=0.42, flat=0.8, shell=0.6),
+                       lump=0.25, card=(C_SHRUB, {'pl_blossom': 4, 'pl_leaf_light': 6}, None)),
+    'tree_lawn1': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6,
+                       card=(C_SHRUB, {'pl_leaf': 0, 'pl_leaf_light': 6}, None, 0.7)),
+    'tree_court_recess': dict(k=1.1, clear=1.8, fork=1.4, tw=0.45, n=7, cl=0.42, flat=0.8, shell=0.6,
+                              card=(C_SHRUB, {'pl_leaf': 0, 'pl_leaf_light': 6}, None, 0.7)),
     'tree_play_ne': dict(k=1.1, clear=1.9, fork=1.5, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6, leaf='pl_leaf_light'),
     'tree_north_yg': dict(k=1.1, clear=2.0, fork=1.6, tw=0.45, n=8, cl=0.42, flat=0.8, shell=0.6, leaf='pl_leaf_light'),
 }
@@ -1397,7 +1630,7 @@ def site_trees():
             off = np.asarray(f.pop('off', (0.0, 0.0)), float) + (c - foot)
             open_tree(geo, foot, h, rr, rs, off=off, **f)
         elif kind == 'big':
-            big_tree(geo, c, h, r * LEAFY, rs)
+            big_tree(geo, c, h, r * LEAFY, rs, card=(1.1, 1.3))
         elif kind == 'fruit':
             # p18 (in leaf, 16 m away): low forks, spreading limbs, a crown as wide as the bare one of the aerial
             # (fruit_1: 4 m), loose leaf clumps -- not the tight balls r2 read off the orbit frames
@@ -1487,12 +1720,45 @@ BED_SCATTER = {
 FRONT_SOUTH_SHADE = -6.3        # world x of the house's shadow edge across bed_front_south in the aerial (px 1167)
 
 
+def _tuft_cards(cards, cell, base, r, hh, rs2, n=6, tilt=(0.15, 0.5), tag=None):
+    """An upright tuft (lavender, strappy perennials, grasses): n cards from one root, splayed outward."""
+    base = np.asarray(base, float)
+    nfn = _ell_normals(base + (0, 0, 0.2 * hh), (r, r, hh), up=0.35)
+    b0 = rs2.uniform(0, 6.28)
+    for i in range(n):
+        b = b0 + i * 6.283 / n + rs2.uniform(-0.35, 0.35)
+        tl = rs2.uniform(*tilt)
+        ax = np.array([math.sin(tl) * math.cos(b), math.sin(tl) * math.sin(b), math.cos(tl)])
+        root = base + (rs2.uniform(-0.2, 0.2) * r, rs2.uniform(-0.2, 0.2) * r, -0.03)
+        L = hh * rs2.uniform(0.95, 1.15) / max(0.6, math.cos(tl))
+        W = 2.0 * r * rs2.uniform(0.75, 0.95)
+        cards.card(C_SHRUB, root, ax, (-math.sin(b), math.cos(b), 0.0), L, W, cell, rs2.randint(8),
+                   int(np.clip(4 + 3 * (i % 2) + rs2.randint(-1, 2), 0, 7)), nfn, rows=1, flip=rs2.rand() < 0.5, tag=tag)
+
+
+def _mound_cards(cards, mat, base, r, hh, rs2, tag=None):
+    """A bed plant as cards: lavender (pl_leaf_light) an upright tuft, the others a ragged dome of cards with the mulch
+    showing between them (no core: verdict, the black core dots)."""
+    cell = SHRUB_CELL.get(mat, 0)
+    base = np.asarray(base, float)
+    if cell == 2:
+        _tuft_cards(cards, 2, base, r, hh, rs2, n=6, tag=tag)
+        return True
+    c = base + (0, 0, 0.25 * hh)
+    radii = np.array([r, r, 0.75 * hh])
+    nfn = _ell_normals(c - (0, 0, 0.2 * hh), radii, up=0.25)
+    cells = {0: [0, 0, 6], 1: [1, 1, 0], 5: [5, 5, 0], 4: [4, 4, 6], 7: [7, 7, 6]}.get(cell, [cell])
+    _shell(cards, C_SHRUB, cells, rs2, c, radii * 0.95, 9, max(0.25, 1.1 * r), nfn, tilt=(0.3, 0.8), top=0.25,
+           zmin=base[2] - 0.02, shade=(3, 7), tag=tag)
+    return True
+
+
 def _ball(geo, mat, x, y, r, h, rs, level=1, lump=0.12):
     z = _gz(x, y)
     blob(geo, mat, (x, y, z + 0.45 * h), (r, r, 0.56 * h), rs, level=level, lump=lump, zmin=z - 0.05)
 
 
-def standard(geo, q, rs):
+def standard(geo, q, rs, cards=None, rs2=None):
     """A tree rose: a thin clear stem 0.9-1.0 m, a loose leafy head 1.0-1.3 m wide round ~1.45 m, a few blooms."""
     x, y = q
     z = _gz(x, y)
@@ -1501,14 +1767,23 @@ def standard(geo, q, rs):
     zc = z + hs + rz * rs.uniform(0.95, 1.1)
     c = np.array([x + rs.uniform(-0.04, 0.04), y + rs.uniform(-0.04, 0.04), zc])
     tube(geo, 'pl_bark', [(x, y, z - 0.05), (x, y, z + 0.5 * hs), c - (0, 0, 0.2)], [0.022, 0.019, 0.015], n=5)
-    blob(geo, 'pl_leaf', c, (0.82 * rh, 0.82 * rh, 0.8 * rz), rs, level=1, lump=0.26)
+    if cards is not None:                               # round 4: a leafy core under a shell of cards, card lobes
+        crown = (c, np.array([rh, rh, rz]) * 1.05)
+        _lump_cards(geo, cards, 'pl_leaf', C_SHRUB, [0, 0, 6], c, (0.82 * rh, 0.82 * rh, 0.8 * rz), rs, rs2, 0.34,
+                    density=1.1, core=0.78, level=1, lump=0.26, crown=crown, top=0.9)
+    else:
+        blob(geo, 'pl_leaf', c, (0.82 * rh, 0.82 * rh, 0.8 * rz), rs, level=1, lump=0.26)
     a0 = rs.uniform(0, 6.28)
     for i in range(4):                                  # loose lobes: the head is ragged, not a clipped ball
         a = a0 + i * 1.571 + rs.uniform(-0.4, 0.4)
         rr = rs.uniform(0.24, 0.31)
         k = rh - rr * 0.9
-        blob(geo, ('pl_leaf', 'pl_leaf_light')[i % 2], (c[0] + k * math.cos(a), c[1] + k * math.sin(a),
-             c[2] + rs.uniform(-0.18, 0.22)), (rr, rr, rr * 0.9), rs, level=0, lump=0.3)
+        cl = (c[0] + k * math.cos(a), c[1] + k * math.sin(a), c[2] + rs.uniform(-0.18, 0.22))
+        if cards is not None:
+            _lump_cards(geo, cards, None, C_SHRUB, [0, 6] if i % 2 else [0, 0], cl, (rr, rr, rr * 0.9), rs, rs2, 0.3,
+                        density=1.2, core=0, crown=crown, top=0.8)
+        else:
+            blob(geo, ('pl_leaf', 'pl_leaf_light')[i % 2], cl, (rr, rr, rr * 0.9), rs, level=0, lump=0.3)
     for i in range(7):                                  # blooms on the head's surface
         a = rs.uniform(0, 6.28)
         e = rs.uniform(-0.2, 0.9)
@@ -1620,13 +1895,19 @@ def shrubs():
     mats = ['pl_leaf_light', 'pl_leaf', 'pl_leaf_light', 'pl_leaf_dark', 'pl_leaf_maple', 'pl_blossom']    # lavender, perennials
     nb = 0
 
+    cards = _Cards() if CARDS else None                  # round 4: the bed plants / shrubs near the house as cards
+    rs2 = _rs2('bed_cards')
+
     def mound(q, r, rs, hh=None):
         hh = (rs.uniform(0.95, 1.5) * r if rs.rand() < 0.85 else rs.uniform(1.6, 2.2) * r) if hh is None else hh
         q = off_walls(q, 1.15 * r)                      # r3b: never inside a wall body; on its bed's level
         r = min(r, max(0.12, (wall_room(q) - 0.06) / 1.15))
         z = _gz(q[0], q[1])
-        return blob(geo, mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5], (q[0], q[1], z + 0.25 * hh),
-                    (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
+        m = mats[rs.randint(len(mats)) if rs.rand() < 0.9 else 5]
+        if cards is not None:
+            _eat_blob(rs)
+            return _mound_cards(cards, m, (q[0], q[1], z), r, hh, rs2)
+        return blob(geo, m, (q[0], q[1], z + 0.25 * hh), (r, r, 0.75 * hh), rs, level=0, lump=0.15, zmin=z - 0.03)
 
     rs = _seed('bed_plants')
     for eid, L in BED_PLANTS.items():
@@ -1636,11 +1917,24 @@ def shrubs():
                 continue
             nb += mound(q, (rp + 2.5) * 0.0302 * 1.25, rs)
     for q in stds:                                         # r3b: the tree roses along the curved SE walk
-        standard(geo, q, rs)
+        standard(geo, q, rs, cards, rs2)
     q, r, hh = PORCH_SHRUB                                  # r3b: the broad leafy shrub of the west porch bed
     big.append((np.asarray(q, float), r, hh, 'pl_leaf'))
     for q, r, hh, mat in big:                               # the single shrubs: a ball with a shoulder or two
         z = _gz(q[0], q[1])
+        if cards is not None:                               # round 4: a leafy core under a shell of cards
+            cl = [0, 0, 6] if mat == 'pl_leaf' else [1, 1, 0]
+            crown = (np.array([q[0], q[1], z + 0.5 * hh]), np.array([r * 1.3, r * 1.3, 0.6 * hh]))
+            sz = float(np.clip(0.45 * r, 0.25, 0.42))
+            _lump_cards(geo, cards, mat, C_SHRUB, cl, (q[0], q[1], z + 0.5 * hh), (r, r, 0.55 * hh), rs, rs2, sz,
+                        density=1.1, core=0.8, level=1, lump=0.2, zmin=z - 0.03, crown=crown, top=0.7)
+            for i in range(2):
+                a = rs.uniform(0, 6.28)
+                rr = r * rs.uniform(0.5, 0.65)
+                cs = (q[0] + 0.55 * r * math.cos(a), q[1] + 0.55 * r * math.sin(a), z + hh * rs.uniform(0.45, 0.8))
+                _lump_cards(geo, cards, mat, C_SHRUB, cl, cs, (rr, rr, rr * 0.9), rs, rs2, sz, density=1.1,
+                            core=0.75, level=0, lump=0.25, zmin=z - 0.03, crown=crown, top=0.7)
+            continue
         blob(geo, mat, (q[0], q[1], z + 0.5 * hh), (r, r, 0.55 * hh), rs, level=1, lump=0.2, zmin=z - 0.03)
         for i in range(2):
             a = rs.uniform(0, 6.28)
@@ -1700,8 +1994,12 @@ def shrubs():
                 q = off_walls((p.x, p.y), 0.26)
                 zq = _gz(q[0], q[1])
                 rr = rs.uniform(0.17, 0.22)
-                blob(geo, ('pl_leaf', 'pl_leaf', 'pl_leaf_dark', 'pl_leaf_light')[rs.randint(4)],
-                     (q[0], q[1], zq + 0.4 * th), (rr, rr, 0.6 * th), rs, level=0, lump=0.3, zmin=zq - 0.03)
+                m = ('pl_leaf', 'pl_leaf', 'pl_leaf_dark', 'pl_leaf_light')[rs.randint(4)]
+                if cards is not None:                       # round 4: strappy tufts of cards
+                    _eat_blob(rs)
+                    _tuft_cards(cards, 3, (q[0], q[1], zq), rr, th * 1.1, rs2, n=4, tilt=(0.2, 0.6))
+                else:
+                    blob(geo, m, (q[0], q[1], zq + 0.4 * th), (rr, rr, 0.6 * th), rs, level=0, lump=0.3, zmin=zq - 0.03)
                 nt += 1
     # the ~1 m shrubs flanking the entry steps (hero rays at the steps' range), kept inside the beds
     allbeds = unary_union(list(beds.values())) if beds else None
@@ -1713,12 +2011,20 @@ def shrubs():
             pt = nearest_points(allbeds.buffer(-0.4), pt)[0]
         # hero: loose, airy shrubs (a rose bush left, a 1.2 m shrub right of the steps), not clipped balls
         zq = _gz(pt.x, pt.y)
+        crown = (np.array([pt.x, pt.y, zq + 0.6]), np.array([0.8, 0.8, 0.7]))
         for i in range(6):
             a = i * 1.047 + rs.uniform(-0.3, 0.3)
             k = rs.uniform(0.15, 0.45)
             rr = rs.uniform(0.28, 0.40)
-            blob(geo, 'pl_leaf_light' if i % 3 else 'pl_leaf', (pt.x + k * math.cos(a), pt.y + k * math.sin(a),
-                 zq + rs.uniform(0.3, 0.8)), (rr, rr, rr * 1.1), rs, level=0, lump=0.3, zmin=zq - 0.03)
+            cs = (pt.x + k * math.cos(a), pt.y + k * math.sin(a), zq + rs.uniform(0.3, 0.8))
+            if cards is not None:                           # round 4: loose card sprays, no core
+                _lump_cards(geo, cards, None, C_SHRUB, [0, 6, 6] if i % 3 else [0, 0], cs, (rr, rr, rr * 1.1), rs, rs2,
+                            0.34, density=1.3, core=0, zmin=zq - 0.03, crown=crown, top=0.9)
+            else:
+                blob(geo, 'pl_leaf_light' if i % 3 else 'pl_leaf', cs, (rr, rr, rr * 1.1), rs, level=0, lump=0.3,
+                     zmin=zq - 0.03)
+    if cards is not None:
+        cards.flush(geo, clear=0.06)
     return Part('plant_shrubs', geo, group='plants', extras=dict(bed_plants=nb, standards=len(stds), walk_tufts=nt))
 
 
@@ -1950,7 +2256,7 @@ def belts():
     # r3b: its lower shoulders come down to ~4.2 m (p22: the crown meets the chimney's top behind it, not a ball on a
     # bare trunk)
     big_tree(geo, (10.0, 12.0), 12.0 - _gz(10.0, 12.0), 5.6, _seed('oak_fireplace'), leaf=('pl_leaf_dark', 'pl_leaf'),
-             low=5, low_z=OAK_LOW - _gz(10.0, 12.0))
+             low=5, low_z=OAK_LOW - _gz(10.0, 12.0), card=(1.1, 1.3))
     # frame 137.2 s (from the fireplace toward the SW): a rounded ~10 m crown and a tall dark evergreen at the frame's
     # left edge, both in the south belt behind the arbor (directions from that frame, range = the belt)
     rs = _seed('south_extra')

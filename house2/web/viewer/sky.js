@@ -7,29 +7,39 @@
 // anti-sun: (56, 118, 208)), a deep blue zenith -- and the sun's side brighter by toward x ((1 + cos angle) / 2)^1.5
 // (fitted at 30 deg elevation on p26 (anti-sun), p22 (100 deg off the sun: (86, 137, 224)) and p01 (57 deg off:
 // (119, 161, 236); 20 deg elevation (133, 173, 236), 10 deg (184, 211, 240))) plus the circumsolar glow (p18, 13 deg
-// from the sun: (221, 237, 251)).  p01's top corner reads darker than the fit (its vignette / sky grade).  The lighting
-// copy keeps its own colours: the light's calibration (stage.js LOOK) does not move when the dome's look is tuned.
+// from the sun: (221, 237, 251)).  p01's top corner reads darker than the fit (its vignette / sky grade).
+// 2026-12 refit on every measured sky point at once (out/tmp/light_r2/dfit2.py; sRGB rms 16.9 / 11.8 / 8.1 -> 12.0 /
+// 8.8 / 5.7): the sun's side brightens in a narrower lobe (towardP 3.5) that fades out above 28-47 deg elevation (the
+// old fit read 30-40 deg on the sun's side ~+30 too light in red: p21 (140, 176, 242) against (99, 144, 224)), a
+// tighter glow, a deeper zenith.  The lighting copy keeps its own colours: the light's calibration (stage.js LOOK) does
+// not move when the dome's look is tuned.
 import * as THREE from 'three';
 
 // sRGB hex.  dome: elevation stops (degrees) of the anti-sun sky; toward: what the sun's side adds (linear, x
-// (0.5 + 0.5 cos angle)^towardP), glow: the circumsolar halo (linear, x exp(-angle / glowW rad)).
-// light: the lighting copy (the legacy gradient: horizon .. mid over sin(el) 0 .. 0.22, .. zenith over 0.15 .. 0.85).
+// (0.5 + 0.5 cos angle)^towardP x (1 - tFade[0] smoothstep(tFade[1], tFade[2], elevation deg))), glow: the circumsolar
+// halo (linear, x exp(-angle / glowW rad)).
+// light: the lighting copy (the legacy gradient: horizon .. mid over sin(el) 0 .. 0.22, .. zenith over 0.15 .. 0.85;
+// below the horizon nadir .. bounce: nadir + (bounce - nadir) exp(-|sin el| / groundW)).
 export const SKIES = {
   day: {
-    dome: [[0, 0xc8e0f8], [4, 0xbcd6f2], [10, 0x9abcee], [20, 0x4a82d2], [30, 0x3173ce], [45, 0x2a66c4], [90, 0x2860bc]],
-    toward: [0.225, 0.27, 0.30], towardP: 1.5,
-    glowCol: [0.9, 0.85, 0.6], glowW: 0.25,
+    dome: [[0, 0xc8e0f8], [4, 0xbcd6f2], [10, 0x9ac0f6], [20, 0x6298e6], [30, 0x387dd9], [45, 0x2c6ccf], [90, 0x2058b6]],
+    toward: [0.31, 0.31, 0.24], towardP: 3.5, tFade: [0.85, 28, 47],
+    glowCol: [0.9, 0.85, 0.6], glowW: 0.15,
     ground: 0x7d8a72, sun: 0xfff6e4, clouds: 0.0,           // every sunny image is cloudless
     cloudLit: 0xffffff, cloudShade: 0xc3ccd6,
     light: {
-      // the low sky dimmer than it looks (0xc9dcec / 0x7fa9d6 seen): an upright face in open shade gets about the light
-      // a level one does (~0.15 of level sunlit ground) -- the photos' eave bands and shaded walls -- not 1.4x it
-      zenith: 0x3a6cae, mid: 0x79a1cc, horizon: 0xa0afbc, glow: 0.22,
+      // 2026-12 (out/tmp/light_r2/irr2.py, at 328 / 44, shares of G = the light on level sunlit ground): the zenith
+      // darker and the horizon as bright as the visible haze (0xc8e0f8: the same sky in the reflections), so a level
+      // face in open shade gets ~0.12 G (B/R 1.36) and an upright one 0.10 G from the sky ...
+      zenith: 0x2c558a, mid: 0x7096be, horizon: 0xc8e0f8, glow: 0.22,
       scale: 1.0,
-      // what the lower hemisphere sends back up: lawn, beds, paving, much of it in the house's own shadow -- a mean
-      // albedo ~0.08 under the light on level ground (it was ~0.4: every shaded face lit as if it stood over white
-      // paving, twice the photos' shade on walls, eave bands and the fireplace)
-      bounce: 0x5d5a53,
+      // ... and 0.09 G more from the ground: the lower hemisphere is the sunlit garden near the horizon (bounce, ~0.37 of
+      // G) and the shaded ground at the foot of the wall below (nadir), groundW the sine of the depression over which
+      // one turns into the other.  An upright face in open shade 0.20 G (was 0.14: the checker read the video's shaded
+      // column faces at 0.172 of their sunlit ones against the frame's 0.267, the porch soffits 0.5x), a soffit 0.12 G
+      // (was 0.08).  The bounce was 0x5d5a53 everywhere (one dim ground under every face), 0xc4beb0 before that
+      // (every shaded face over white paving).
+      bounce: 0xc0baac, nadir: 0x403e38, groundW: 0.4,
       desat: 0.8,               // the lighting copy is less blue than the sky looks (shaded paving: B/R ~1.5 in p01)
     },
     lightDesat: 0.8,            // (read by looks/water.js)
@@ -54,10 +64,10 @@ const NSTOP = 7;
 const FRAG = /* glsl */`
 precision highp float;
 varying vec3 vDir;
-uniform vec3 uZenith, uMid, uHorizon, uGround, uSun, uCloudLit, uCloudShade, uSunDir, uToward, uGlowCol;
+uniform vec3 uZenith, uMid, uHorizon, uGround, uNadir, uSun, uCloudLit, uCloudShade, uSunDir, uToward, uGlowCol, uTFade;
 uniform vec3 uStopC[${NSTOP}];
 uniform float uStopE[${NSTOP}];
-uniform float uGlow, uClouds, uScale, uTime, uDesat, uAlpha, uStops, uTowardP, uGlowW;
+uniform float uGlow, uClouds, uScale, uTime, uDesat, uAlpha, uStops, uTowardP, uGlowW, uGroundW;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -77,7 +87,8 @@ void main() {
       if (el > uStopE[i - 1]) col = mix(uStopC[i - 1], uStopC[i], t * t * (3.0 - 2.0 * t) * 0.5 + 0.5 * t);
     }
     float ang = acos(clamp(mu, -1.0, 1.0));
-    col += uToward * pow(0.5 + 0.5 * mu, uTowardP) + uGlowCol * exp(-ang / uGlowW);
+    col += uToward * pow(0.5 + 0.5 * mu, uTowardP) * (1.0 - uTFade.x * smoothstep(uTFade.y, uTFade.z, el))
+         + uGlowCol * exp(-ang / uGlowW);
   } else {                                                   // the lighting copy (legacy gradient)
     col = mix(uHorizon, uMid, smoothstep(0.0, 0.22, e));
     col = mix(col, uZenith, smoothstep(0.15, 0.85, e));
@@ -92,7 +103,8 @@ void main() {
     float lit = clamp(0.55 + 0.6 * (fbm(q * 1.3 + normalize(uSunDir).xz * 0.25) - n) * 3.0 + 0.3 * max(mu, 0.0), 0.0, 1.0);
     col = mix(col, mix(uCloudShade, uCloudLit, lit), c * 0.92);
   }
-  col = mix(uGround, col, smoothstep(-0.04, 0.0, e));
+  vec3 gnd = uGroundW > 0.0 ? uNadir + (uGround - uNadir) * exp(-max(-e, 0.0) / uGroundW) : uGround;
+  col = mix(gnd, col, smoothstep(-0.04, 0.0, e));
   col = mix(col, vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), uDesat);
   gl_FragColor = vec4(min(col, vec3(1.0)) * uScale, uAlpha);
   #include <colorspace_fragment>
@@ -113,6 +125,8 @@ function uniforms(k, sunDir, scale, lighting = false) {
     uZenith: { value: C(L.zenith ?? k.zenith ?? 0) }, uMid: { value: C(L.mid ?? k.mid ?? 0) },
     uHorizon: { value: C(L.horizon ?? k.horizon ?? 0) },
     uGround: { value: C(lighting ? L.bounce : k.ground) }, uSun: { value: C(k.sun) },
+    uNadir: { value: C(lighting ? (L.nadir ?? L.bounce) : k.ground) }, uGroundW: { value: lighting ? (L.groundW || 0) : 0 },
+    uTFade: { value: v3(!lighting && k.tFade ? k.tFade : [0, 0, 1]) },
     uCloudLit: { value: C(k.cloudLit) }, uCloudShade: { value: C(k.cloudShade) }, uSunDir: { value: sunDir.clone() },
     uGlow: { value: lighting ? (L.glow ?? 0) : (k.glow ?? 0) }, uClouds: { value: lighting ? 0 : k.clouds },
     uScale: { value: scale }, uTime: { value: 0 }, uDesat: { value: lighting ? (L.desat || 0) : 0 }, uAlpha: { value: 1 },
@@ -157,17 +171,34 @@ export class SkyDome {
 
 // The lighting sky's radiance toward d (three axes, unit, d.y = sine of the elevation), without sun and clouds:
 // the JS twin of the lighting copy above, for the sky-light samples of picture.js and the light's level (stage.js).
+// (below the horizon: the ground's gradient, as the shader)
+const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+function groundAt(L, e) {
+  const far = C(L.bounce);
+  if (!L.groundW) return far;
+  return C(L.nadir).lerp(far, Math.exp(-Math.max(-e, 0) / L.groundW));
+}
 export function skyRadiance(time, d, gain = 1) {
   const k = SKIES[time], L = k.light, e = d.y;
-  const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-  const col = C(L.horizon).lerp(C(L.mid), ss(0.0, 0.22, e)).lerp(C(L.zenith), ss(0.15, 0.85, e));
+  let col = C(L.horizon).lerp(C(L.mid), ss(0.0, 0.22, e)).lerp(C(L.zenith), ss(0.15, 0.85, e));
+  if (e < 0) col = groundAt(L, e).lerp(col, ss(-0.04, 0.0, e));
   const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
   return col.lerp(new THREE.Color(lum, lum, lum), L.desat || 0).multiplyScalar((L.scale ?? 1) * gain);
 }
 
-// the lighting copy's ground (what the lower hemisphere sends), as the environment map holds it
+// the lighting copy's ground as an UPRIGHT face sees it: the cosine-weighted mean radiance of the lower hemisphere
+// toward a horizontal normal (as the environment map holds it).  The stage's shader takes this x (1 - n.y) / 2 as the
+// ground's part of the image-based light (picture.js: the part not replaced by sky samples; the canopy map: the
+// part shaded under the crowns by the ground's own shade, not by the crowns' cover of the sky).
 export function groundRadiance(time, gain = 1) {
-  const L = SKIES[time].light, col = C(L.bounce);
+  const L = SKIES[time].light, acc = new THREE.Color(0, 0, 0);
+  let w = 0;
+  for (let i = 0; i < 24; i++) {           // depression 0 .. 90 deg, azimuth folded: weight cos(depr) cos(depr) (dw, n.d)
+    const t = (i + 0.5) / 24 * Math.PI / 2, wi = Math.cos(t) * Math.cos(t);
+    acc.add(groundAt(L, -Math.sin(t)).multiplyScalar(wi));
+    w += wi;
+  }
+  const col = acc.multiplyScalar(1 / w);
   const lum = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
   return col.lerp(new THREE.Color(lum, lum, lum), L.desat || 0).multiplyScalar((L.scale ?? 1) * gain);
 }
