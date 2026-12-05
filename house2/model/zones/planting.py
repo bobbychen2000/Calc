@@ -1659,6 +1659,28 @@ def redwood(geo, xy, h, r, rs, z=None, tiers=8, base=0.2, n=14):
     cone(geo, 'pl_leaf_conifer', (x, y), 0.20 * r, z + (base + span) * h + 0.5 * th, z + h, rs, n=8)
 
 
+def fruit_tree(geo, c, h, r, rs, z=None):
+    """An orchard tree in leaf (p18, frame 140.5 s): a short trunk forking at ~0.3 h into three spreading limbs, ONE
+    wide flattened crown (r across, ~0.42 h deep) with three side lobes at its own height -- an irregular low mass, not a
+    stack of balls (r4c)."""
+    x, y = c[0], c[1]
+    z = _gz(x, y) if z is None else z
+    zf, zc = z + 0.30 * h, z + h - 0.24 * h
+    tube(geo, 'pl_bark', [(x, y, z - 0.15), (x, y, z + 0.15 * h), (x, y, zf)], [0.075, 0.068, 0.06], n=6)
+    a0 = rs.uniform(0, 6.28)
+    for k in range(3):
+        a = a0 + k * 2.094 + rs.uniform(-0.3, 0.3)
+        e = (x + 0.45 * r * math.cos(a), y + 0.45 * r * math.sin(a), zc - 0.12 * h)
+        tube(geo, 'pl_bark', [(x, y, zf), ((x + e[0]) / 2, (y + e[1]) / 2, (zf + e[2]) / 2 + 0.05 * h), e], [0.05, 0.04, 0.025], n=5)
+    blob(geo, 'pl_leaf', (x, y, zc), (r * 0.82, r * 0.74, 0.21 * h), rs, level=1, lump=0.28)
+    for k in range(3):
+        a = a0 + 1.05 + k * 2.094 + rs.uniform(-0.35, 0.35)
+        q = r * rs.uniform(0.42, 0.55)
+        rl = r * rs.uniform(0.46, 0.56)
+        blob(geo, ('pl_leaf', 'pl_leaf_light')[k % 2], (x + q * math.cos(a), y + q * math.sin(a), zc - 0.05 * h + rs.uniform(-0.04, 0.06) * h),
+             (rl, rl * 0.9, 0.16 * h), rs, level=1, lump=0.3)
+
+
 def poplar(geo, xy, h, r, rs, z=None):
     x, y = xy
     z = _gz(x, y) if z is None else z
@@ -1884,9 +1906,9 @@ def site_trees():
         elif kind == 'fruit':
             # p18 (in leaf, 16 m away): low forks, spreading limbs, a crown as wide as the bare one of the aerial
             # (fruit_1: 4 m), loose leaf clumps -- not the tight balls r2 read off the orbit frames
-            # r4c (checker at 140.5 s: 'stacked dumplings'): ONE irregular wide mass of three overlapping lobes
-            open_tree(geo, c, h, 0.95 * r, rs, clear=0.36 * h, fork=0.28 * h, tw=0.45, n=3, cl=0.66, flat=0.72,
-                      shell=0.3, level=1, tr=0.075, lump=0.26)
+            # r4c (checker at 140.5 s / p18: 'stacked dumplings'): ONE wide, flattened, irregular crown with three
+            # side lobes at its own height on a short trunk and three spreading limbs
+            fruit_tree(geo, c, h, 0.95 * r, rs)
         elif kind == 'blossom':
             # hero / p01: a thin stem, a few bare ascending twigs with small tufts of white blossom, sky between them
             open_tree(geo, c, h, 0.9 * r, rs, leaf='pl_blossom', clear=0.42 * h, fork=0.38 * h, tw=0.5, n=9, cl=0.30,
@@ -2085,7 +2107,7 @@ def shrubs():
             # r4c (checker at 140.5 s: the orchard / play balls pale mint lumps with black holes): the clipped shrubs
             # as the hedges -- a body in the hedges' leaf material under a fringe of leaf cards (a ragged leafy outline)
             bm, cells = HEDGE_BODY[mat]
-            _ball(geo, bm, c[0], c[1], r, k * r, rs, level=2)
+            _ball(geo, bm, c[0], c[1], r, k * r, rs, level=1, lump=0.14)      # (the fringe draws the outline)
             z = _gz(c[0], c[1])
             q = (c[0], c[1], z + 0.45 * k * r)
             tag = 'shr_%s_%d' % (name, len(hbury))
@@ -2129,9 +2151,10 @@ def shrubs():
     pg = _poly('site.hedge_path', 1.0)
     # (r4b, checker at frame 130.0 s: 0.85 m balls 1.1-1.45 m high filled the frame's lower third, where the video shows
     # ~1 m clipped balls and low planting: 0.52 m balls 0.75-0.95 m high inside the outline)
-    for q in _scatter(pg.buffer(-0.52), 0.8, rs):
+    # (r4c: level 1 -- the 20-face lumps read as faceted rocks in the frame's foreground -- at 0.95 m spacing)
+    for q in _scatter(pg.buffer(-0.52), 0.95, rs):
         hh = rs.uniform(0.75, 0.95)
-        _ball(geo, hmat, q[0], q[1], 0.52, hh, rs, level=0, lump=0.15)
+        _ball(geo, hmat, q[0], q[1], 0.55, hh, rs, level=1, lump=0.15)
         z = _gz(q[0], q[1])
         fringe((q[0], q[1], z + 0.45 * hh), (0.52, 0.52, 0.56 * hh), (2, 3), 'hedge_path', size=0.45, density=0.5,
                top=0.0, zmin=z)
@@ -2389,6 +2412,8 @@ def _hedge(geo, pg, rs, mats, h0, h1, skip=None, cards=None, bury=None, name='he
             if h < 1.2:
                 continue
             m = mats[rs.randint(len(mats))]
+            if name == 'hedge_n' and m == 'pl_leaf' and _rs2('hedge_n_yg', q[0], q[1]).rand() < 0.6:
+                m = 'pl_leaf_light'       # r4c (checker at p22 / p24: the north screen is a lit yellow-green wall, not olive)
             c, radii, R = (q[0], q[1], z + 0.42 * h), (r, r, 0.60 * h), None
             body, cells = HEDGE_BODY.get(m, (m, (1,))) if cards is not None else (m, None)
             if cards is not None:      # r4: long along the hedge's line (HEDGE_ALONG), one wall with a bumpy top

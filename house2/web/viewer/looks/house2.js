@@ -640,6 +640,7 @@ float plLeafH = 0.5;
 float plRelief = 1.0;          // the clusters' emboss relief (PL_CL3D)
 float plX = 0.0, plXv = 0.0;   // r4b (PL_CL3D): the octaves' normalised sum (~unit variance near, less far) and its variance
 float plXd = 0.0;              // r4c: the sum of the octaves shown above ~8 px only -- what the ragged cut-out reads (no pixel holes)
+float plS0g = 0.0, plK0g = 0.0; // r4c: the sprigs' normalised dome and how far they show (the crisp cut reads these)
 float plKc = 0.0;              // r4c: how far the sprigs / clusters show (the crisp cut only there: no blotches far off)
 float plBumpH = -1.0;        // the leaf / cluster height the bump reads (< 0: plLeafH); band-limited harder than the colour
 vec3 plSun = vec3( 0.0 );
@@ -658,6 +659,7 @@ uniform vec2 uPlSt;         // the octaves' statistic: mean, sd (clumpVolume)
 uniform float uPlLod;       // the volume's LOD bias (r4b: -1.5 -- a cell is 8 texels: at 0 its mips blurred the octaves
                             // flat at ~6-8 px a cell, long before their own fade at 1.6-3.3 px)
 uniform vec4 uPlTex;        // r4b: tone contrast of the octaves' sum, gap share, gain cap, sprigs' frequency x the clusters'
+uniform vec2 uPlF0;         // r4c: the sprigs' fade (cells per pixel: shown under x, gone over y)
 uniform vec4 uPlWt;         // r4c: the octaves' weights (sprigs, clusters, big clumps, limbs)
 uniform vec4 uPlCut;        // r4c: the CRISP leaf / gap cut of the octaves' sum: gap level, lit-sprig level, crispness, lit gain
 float plBig = 0.5, plBigId = 0.5, plBigF = 0.5, plLimb = 0.5;
@@ -742,11 +744,12 @@ const FOL_FRAG = `
     // the sprigs: what the leaves' clumps are made of at 3-30 m (the photos' grain); their own sun-side emboss
     vec3 plQ0 = plQ.zxy * uPlTex.w + 1.7 + plOfs.yzx * 3.1;
     vec4 plV0 = texture( uPlCl3, plQ0 * 0.125, uPlLod );
-    float plK0 = 1.0 - smoothstep( 0.30, 0.62, length( fwidth( plQ0 ) ) );
+    float plK0 = 1.0 - smoothstep( uPlF0.x, uPlF0.y, length( fwidth( plQ0 ) ) );
     float plS0 = ( plV0.r * ( 0.6 + 0.4 * plV0.a ) - uPlSt.x ) / uPlSt.y;
     float plE0 = texture( uPlCl3, ( plQ0 + plSunQ.zxy * 0.3 ) * 0.125, uPlLod ).r;
     float plRel0 = ( plV0.r - plE0 ) * plK0;
     plKc = max( plK0, 0.6 * plK );
+    plS0g = plS0; plK0g = plK0;
     {      // the BIG clumps (the lumps a crown's surface is built of) and the LIMBS (~2.7 x them: what a crown shows from
            // 40-150 m, p28 / p18's far belts)
       vec3 plQb = vPlP.zxy / ( plSz * uPlCl3M.z ) + plOfs.yzx + 3.7 + ( plC2.rgb - 0.5 ) * 0.9;
@@ -827,9 +830,11 @@ const FOL_FRAG = `
   // r4c (checker: leaf-scale contrast 1.4-2.6 x below the photos even at the render's own resolution): the gaps and
   // the lit sprigs are CUT out of the sum -- iso-lines of it, anti-aliased over its own screen footprint, so they are
   // crisp at the pixel and never alias -- where the sprigs / clusters show; farther off the smooth tone as before
-  float plXw = max( fwidth( plX ) * 0.7, 0.04 );
-  float plDk = mix( smoothstep( -0.5, -1.7, plX ), 1.0 - smoothstep( uPlCut.x - plXw, uPlCut.x + plXw, plX ), plKc * uPlCut.z );
-  float plHi = smoothstep( uPlCut.y - plXw, uPlCut.y + plXw, plX ) * plKc * uPlCut.z;
+  // (the cut reads the SPRIGS' own dome, not the whole sum: cut from the sum, the lit patches took the clusters' size --
+  // a sun-dapple camouflage at 20-30 m; from the sprigs they are leaf-spray specks, faded with the sprigs)
+  float plXw = max( fwidth( plS0g ) * 0.7, 0.04 );
+  float plDk = mix( smoothstep( -0.5, -1.7, plX ), 1.0 - smoothstep( uPlCut.x - plXw, uPlCut.x + plXw, plS0g ), plK0g * uPlCut.z );
+  float plHi = smoothstep( uPlCut.y - plXw, uPlCut.y + plXw, plS0g ) * plK0g * uPlCut.z;
   float plGap = gl_FrontFacing ? ( 1.0 - plAiry ) * uPlTex.y * plDk * smoothstep( 0.08, 0.32, plNdv ) : 0.0;
   #else
   float plGap = gl_FrontFacing ? ( 1.0 - plAiry ) * ( 1.0 - smoothstep( uPlK.x * 0.75, uPlK.x * 0.75 + 0.14, plCov ) ) : 0.0;
@@ -904,7 +909,11 @@ const FOL_FRAG = `
     diffuseColor.rgb = mix( diffuseColor.rgb, plH2 > 0.7 ? vec3( 0.27, 0.14, 0.085 ) : plH2 > 0.35 ? vec3( 0.21, 0.215, 0.22 ) : vec3( 0.30, 0.25, 0.19 ), plRoof );
   }
   #endif
+  #ifdef PL_CL3D
+  diffuseColor.rgb *= mix( 1.0, uPlAir.z * 0.6, plGap );      // (r4c: deeper -- the photos' p10 is 0.2-0.3 x their p50)
+  #else
   diffuseColor.rgb *= mix( 1.0, uPlAir.z, plGap );
+  #endif
   {      // lit leaves carry the sky's sheen: lighter and greyer than their green (the hero's birch 101 110 77, p19's poplars 93 112 99)
     float plLum = dot( diffuseColor.rgb, vec3( 0.25, 0.6, 0.15 ) );
     diffuseColor.rgb = mix( diffuseColor.rgb, plLum * vec3( 0.96, 1.0, 1.02 ), uPlAir.y * mix( 1.0, 0.3, plLow ) * smoothstep( 0.25, 0.8, plLeafH ) );
@@ -937,7 +946,14 @@ const FOL_BUMP = `
   vec3 plR1 = cross( plDy, normal ), plR2 = cross( normal, plDx );
   float plDet = dot( plDx, plR1 );
   vec3 plGrad = sign( plDet ) * ( plHx * plR1 + plHy * plR2 );
+  #ifdef PL_CL3D
+  // r4c: the bump fades out where the face turns from the eye and tilts the normal at most ~55 deg: at a slant a 2 x 2
+  // quad's height step had turned single pixels' normals away from the light (black dots on the shaded lumps)
+  plGrad *= smoothstep( 0.12, 0.40, abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ) );
+  normal = normalize( abs( plDet ) * normal - clamp( plGrad, -1.4 * abs( plDet ), 1.4 * abs( plDet ) ) );
+  #else
   normal = normalize( abs( plDet ) * normal - clamp( plGrad, -4.0 * abs( plDet ), 4.0 * abs( plDet ) ) );
+  #endif
 }
 `;
 let lightsChunk = null;
@@ -1086,18 +1102,19 @@ function foliage(ctx, spec) {
     uPlBloom: { value: new THREE.Vector4(...(spec.bloom || [1, 1, 1, 0])) },
     uPlAir: { value: new THREE.Vector3(spec.airy ?? 0.5, spec.grey ?? 0.15, spec.gap ?? 0.5) },
     uPlLow: { value: spec.low ?? 1.15 },
-    uPlAmb: { value: new THREE.Vector4(...(spec.amb || (spec.far ? [1, 1, 1, 1] : [1.0, 0.97, 0.74, 0.6]))) },
+    uPlAmb: { value: new THREE.Vector4(...(spec.amb || (spec.far ? [1, 1, 1, 1] : [1.0, 0.97, 0.72, 0.4]))) },
   };
   const vol = spec.far ? null : clumpVolume(ctx);
   if (vol) {
     U.uPlCl3 = { value: vol };
     U.uPlCl3M = { value: new THREE.Vector4(vol.userData.mean[0], vol.userData.mean[1], spec.big ?? 2.8, spec.bigK ?? 1) };
-    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [0.8, 0.55])) };
+    U.uPlRel = { value: new THREE.Vector2(...(spec.relief || [0.45, 0.3])) };
     U.uPlSt = { value: new THREE.Vector2(...vol.userData.stat) };
     U.uPlLod = { value: spec.lod ?? -1.5 };
-    U.uPlTex = { value: new THREE.Vector4(...(spec.tex || [0.55, 0.6, 2.2, 4.2])) };
-    U.uPlWt = { value: new THREE.Vector4(...(spec.wt || [1.0, 0.8, 0.55, 0.42])) };
-    U.uPlCut = { value: new THREE.Vector4(...(spec.cutX || [-0.55, 0.75, 1.0, 0.45])) };
+    U.uPlTex = { value: new THREE.Vector4(...(spec.tex || [0.6, 0.75, 1.4, 4.2])) };
+    U.uPlF0 = { value: new THREE.Vector2(...(spec.f0 || [0.40, 0.80])) };
+    U.uPlWt = { value: new THREE.Vector4(...(spec.wt || [1.0, 0.5, 0.25, 0.18])) };
+    U.uPlCut = { value: new THREE.Vector4(...(spec.cutX || [-0.45, 0.55, 1.0, 0.8])) };
   }
   m.userData.foliage = U;
   m.onBeforeCompile = (sh) => {
@@ -1209,17 +1226,17 @@ const LEAVES = {
   // r3b, through the photo cameras: the birches and poplars read lighter and GREYER than a leaf's green (hero birch
   // 101 110 77, p01 97 112 93, p19 poplars 93 112 99 against the render's 62 73 31): sunlit leaves carry the sky's
   // sheen (grey), their crowns are see-through (airy); the dark evergreen belts and hedges stay dense and olive
-  pl_leaf: { color: [0.105, 0.150, 0.045], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
+  pl_leaf: { color: [0.15, 0.215, 0.050], vary: 1.2, airy: 0.55, grey: 0.22, leaf: 0.6 },
   pl_leaf_light: { color: [0.34, 0.405, 0.175], through: [0.85, 1.0, 0.35, 1.0], vary: 1.0, airy: 1.0, grey: 0.32, leaf: 0.7, cut: [0.40, 1.3], depth: 0.45, low: 0.62 },      // (low: the shrubs of this name are no birches -- a mid green)
-  pl_leaf_dark: { color: [0.090, 0.112, 0.030], depth: 0.25, through: [0.7, 1.0, 0.3, 0.25], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.12, gap: 0.4 },
+  pl_leaf_dark: { color: [0.140, 0.165, 0.058], depth: 0.25, through: [0.7, 1.0, 0.3, 0.4], leaf: 0.45, vary: 1.2, airy: 0.25, grey: 0.18, gap: 0.4 },
   pl_leaf_yellow: { color: [0.23, 0.26, 0.050], through: [0.9, 1.0, 0.15, 0.6], airy: 0.6, grey: 0.15, leaf: 0.6 },
   pl_leaf_maple: { color: [0.185, 0.235, 0.040], leaf: 0.55, clump: 3.2, through: [0.9, 1.0, 0.15, 0.7], vary: 0.7, airy: 0.7, grey: 0.1 },
   pl_leaf_red: { color: [0.19, 0.05, 0.036], leaf: 0.5, clump: 3.2, hue: 0.06, vary: 0.4, through: [1.0, 0.35, 0.2, 0.6], airy: 0.6, grey: 0.05 },
   // r4 (blobs lane): the hedges' bodies under their fringe cards -- a leaf-textured dark green core, not near-black;
   // dense (never see-through), small clusters.  p22's yellow-green screen: the mass 57 64 30, p10 15 / p50 44
-  pl_leaf_hedge: { color: [0.060, 0.082, 0.013], up: 0.6, depth: 0.22, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.04, gap: 0.5, cluster: 0.30, big: 2.6 },
-  pl_leaf_hedge_yg: { color: [0.16, 0.195, 0.022], up: 0.55, depth: 0.25, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
-  pl_leaf_conifer: { color: [0.026, 0.048, 0.027], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
+  pl_leaf_hedge: { color: [0.085, 0.108, 0.020], up: 0.6, depth: 0.22, through: [0.7, 1.0, 0.3, 0.3], leaf: 0.5, vary: 0.9, airy: 0, grey: 0.04, gap: 0.5, cluster: 0.30, big: 2.6 },
+  pl_leaf_hedge_yg: { color: [0.19, 0.225, 0.028], up: 0.55, depth: 0.25, through: [0.85, 1.0, 0.2, 0.6], leaf: 0.5, vary: 0.8, airy: 0, grey: 0.06, gap: 0.45, cluster: 0.30, big: 2.6 },
+  pl_leaf_conifer: { color: [0.05, 0.075, 0.040], kind: 'needle', leaf: 0.4, clump: 2.6, depth: 0.2, cut: [0.12, 0.8], through: [0.7, 1.0, 0.4, 0.2], airy: 0.2, grey: 0.1, gap: 0.2 },
   // the dogwood by the porch, the flowering trees (hero, p01 in spring): white blossom on nearly bare twigs -- four
   // fifths of the 'leaves' are flowers, the rest young leaves, the crown see-through
   pl_blossom: { color: [0.13, 0.15, 0.07], leaf: 0.5, clump: 1.6, bump: [0.35, 0.03], hue: 0.08, vary: 0.3, bloom: [0.86, 0.85, 0.80, 0.8], airy: 1.0, grey: 0.2, cut: [0.42, 1.3], depth: 0.5 },

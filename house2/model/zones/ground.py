@@ -143,6 +143,10 @@ GROW = 0.12         # every area is grown by this much before the partition: clo
 # vines (hidden in the aerial) -- the wall wins, beyond it is the hedge strip's ground (1.4)
 CLIP_AT = {'site.patio_pool': ('site.wall_planter_mid',)}
 CLIP_REF = {'site.patio_pool': (0.0, 0.0)}
+# areas cut off by other areas' (ungrown) outlines: the pool patio's survey outline runs along the crape myrtle bed's
+# NE and E edges and, grown by GROW and first in SURFACES, laid bluestone slivers 0.1-0.15 m into the bed (checker r5;
+# the aerial shows the mulch to the bed's edge there) -- the bed's outline wins
+CLIP_AREAS = {'site.patio_pool': ('site.bed_patio_tree',)}
 
 # retaining walls: id -> (width m, top: number = level, or ('above', dz) = the higher ground beside it + dz)
 WALLS = {
@@ -200,6 +204,12 @@ EXTRA_WALLS = [
 # 131 = y 13.73 at z 1.2): the vertical model face is placed at its mean.  Its top from p23 (rows on the face plane):
 # 1.09-1.14 at x -9.5..-6.7 (rows 850-826), 1.31-1.33 at x -4.8..-1.9 (rows 783-776) -- a step at x ~-5.9, where the
 # aerial shows the higher part's cap from above (u ~1180); the foot -0.04..+0.03.  ('above' had put it 0.12-0.2 high.)
+# Round 5 second pass (checker r5: p23 reads the top 1.2-1.3 mid-span, the foot / mulch / lawn edge 0.1-0.2 higher
+# than the model): the SfM cloud (ntr >= 3, grey points within 0.4 m of the face) has a run of cap-edge points at
+# 1.16-1.19 over x -7..-5 (1.13 at x -9) and 1.45-1.53 over x -4..-1 (1.45-1.54 at the junction with the upper wall's
+# NW leg, 1.52-1.58 3 m along it), with p22 / p24's 1.47-1.52 on the east part: tops 1.15-1.18 / 1.48 and the leg from
+# 1.47.  The lawn below stays: the SfM's green points over y 8-12 lie at -0.07..-0.29 (the model's -0.05..-0.22), where
+# p23 -- whose rows near its image edge fit 0.1-0.2 high, as the checker suspected -- reads +0.07..+0.12.
 # The upper wall's NW leg in p23 (u 960-1440, rows 775-766 on its face): top 1.28 at the junction to 1.43 at (2.7, 10.3),
 # its foot 0.45 (the bed behind the lower terrace wall); p22 (rows 962-966) reads 1.50 and p24 (rows 744-746) 1.55-1.60
 # along it (both also put the north wall's east part at 1.47-1.52, where the aerial's face band -- foot v 154, cap edge
@@ -216,7 +226,7 @@ EXTRA_WALLS = [
 WALL_LINES = {
     'site.wall_north': dict(foot=[(347, 156), (600, 156), (950, 155.5), (1180, 155), (1300, 153.5), (1366, 152)],
                             z=0.0, away=(-10.0, 0.0), batter=0.05,
-                            xtops=[(-32.0, 1.05), (-10.0, 1.10), (-6.05, 1.10), (-5.95, 1.32), (0.0, 1.32)]),
+                            xtops=[(-32.0, 1.05), (-10.0, 1.15), (-6.05, 1.18), (-5.95, 1.48), (0.0, 1.48)]),
     # round 5 second pass (checker r5: the run behind the fireplace crossed its body diagonally from behind its NW-back
     # corner and came out of its SE side with an end face / cap standing proud): the wall is ONE straight line at the
     # body's mid-depth -- its NW leg (to (4.90, 8.58)) and the SE run from the aerial's cap (7.96, 5.62) .. (9.49, 4.06)
@@ -224,7 +234,7 @@ WALL_LINES = {
     # inside the body's NW side, the SE run (terrace_upper_se) starts 0.15 m inside its SE side (p24: the block wall
     # meets the fireplace's right side at mid-depth)
     'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.07, 7.44)],
-                                    tops=[1.32, 1.45, 1.50, 1.50]),
+                                    tops=[1.47, 1.48, 1.50, 1.50]),
     'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.68)], tops=[1.50, 1.50, 1.50]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
     # the aerial's blocks at their heights: (10.14, -14.28) - (9.61, -14.66) at 0.6, (9.63, -14.69) - (9.25, -15.11) at
@@ -258,6 +268,13 @@ LEVELS = [
     # the upper terrace bed (0.50) runs on to the north wall's face, which stands 0.6 m north of the surveyed line:
     # left free, the strip between the lower terrace wall and the face rose in a bump to 1.0 (p23: a light wedge)
     ('bed_upper_terrace_n', [(-3.85, 13.62), (-0.66, 13.60), (-0.90, 13.0), (-3.20, 13.0)], 0.50),
+    # round 5 second pass (checker r5: a pit behind the lawn's east wall): the lawn's survey outline reaches 0.05 m past
+    # the wall's centre line, so the wall break carried the turf's -0.18 round its east side wherever the orchard's
+    # relax had freed the tree belt (x 28.75-29.5, y -18.2..-19.8, a 0.6 m pit under the evergreens beside a 0.17 kerb).
+    # The bank behind the wall: the tree belt's own fall from the orchard's foot (0.58 under the north wall's cap) to
+    # ~0.33 at y -20.6, as the membrane runs just east of the strip (x 29.75: 0.60 / 0.50 / 0.39 at y -18 / -19 / -20.3)
+    ('bank_lawn_east', [(28.56, -17.86), (30.0, -17.86), (30.0, -20.6), (28.88, -20.6), (28.98, -19.69)],
+     ((29.2, -18.0, 0.574), (29.2, -20.6, 0.324), (30.0, -19.0, 0.51))),
 ]
 # the surveyed pool patio runs on behind the hearth's SE end to (8.98, 4.8) (the aerial's grey hearth cap traced as
 # paving): p24 shows the planted bed there -- the patio is cut off by these LEVELS polygons
@@ -511,8 +528,10 @@ def _level_at(lvl, x, y):
 def _clip_at_walls(eid, pg, specs):
     """A surveyed area cut off at the wall lines of CLIP_AT and by the polygons of CLIP_LEVELS (see there)."""
     from shapely.geometry import LineString, Polygon
-    if eid not in CLIP_AT and eid not in CLIP_LEVELS:
+    if eid not in CLIP_AT and eid not in CLIP_LEVELS and eid not in CLIP_AREAS:
         return pg
+    for other in CLIP_AREAS.get(eid, ()):
+        pg = pg.difference(Polygon(plan.aerial_ring(_poly(other), plan.REGIONS.get(other, 0.0))).buffer(0))
     ref = np.array(CLIP_REF[eid]) if eid in CLIP_REF else np.asarray(pg.representative_point().coords[0])
     for name, ring, _ in LEVELS:
         if name in CLIP_LEVELS.get(eid, ()):

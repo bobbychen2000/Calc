@@ -128,14 +128,16 @@ TALL_FLUE = (0.78,)
 #     7.74), 0.7-2.2 px: 0.15 m SOUTH of round 3's (p18 read it 6 px east), 0.27 m over the roof (round 3: 0.36)
 #   vent_23, the 'round dome' the survey saw on PB's SE hip (p29: a light disc with a shadow down to the eave), is a
 #     capped STACK (round 5: the camera lane's 'dark mast with a whitish cap' near the SE hip in frame 15000): a dark
-#     pipe ~0.16 m across under a ~0.26 m rain cap, its top lit (p29 / 15000), ~0.65 m over the hip -- the tallest
+#     pipe under a rain cap, its top lit (p29 / 15000), ~0.65 m over the hip -- the tallest
 #     thing on that roof (frame 158300: ~10 px against vent_17's ~6 px).  Its top from frames 137200 (251.8, 283.6) /
 #     158300 (635.3, 292.2) / 15000 (1027.5, 533.0), p28 (1029.4, 1246.0), p29 (1361.7, 1217.9): (-0.46, -17.55..-17.68,
-#     4.46-4.53), 1.4-5.4 px (p18's stale camera draws the same pipe 34 px = 0.69 m tall at 27 m)
+#     4.46-4.53), 1.4-5.4 px (p18's stale camera draws the same pipe 34 px = 0.69 m tall at 27 m).  Its body reads
+#     ~0.20 m across in 137200 (7.8 px at ~37 px/m) and its cap ~0.24 m in p28 (5.6 px at ~24 px/m): a near-straight
+#     capped column, not a mushroom
 VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -17.280, 7.739),
             'roof.vent_23': (-0.47, -17.62, 4.49)}
 VENT_KIND = {'roof.vent_23': 'stack'}          # the survey's description is wrong (see above)
-STACK = dict(r=0.08, cap_r=0.13, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
+STACK = dict(r=0.10, cap_r=0.12, cap_h=0.07)   # m: the capped stack's pipe radius, rain cap radius and depth
 WALL_MIN, WALL_MAX = 0.25, 1.00   # m: a downspout needs a wall this far behind the gutter line
 GUTTER_KINDS = ('eave', 'eave_over_lower_roof', 'eave_end')
 GUTTER = [(0.0, -0.035), (0.0, -0.145), (0.075, -0.145), (0.115, -0.10), (0.115, -0.06), (0.13, -0.035)]
