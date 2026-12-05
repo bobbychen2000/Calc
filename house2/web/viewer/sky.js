@@ -46,12 +46,15 @@ export const SKIES = {
     lightDesat: 0.8,            // (read by looks/water.js)
   },
   // An OVERCAST day (the winter porch shots p23 / p24: no cast shadow anywhere, the sky white-grey): no sun (stage.js
-  // LOOK.overcast), the whole light from a cloud deck brighter overhead than at the horizon (the CIE overcast sky,
-  // L ~ (1 + 2 sin el) / 3: horizon ~0.36 of the zenith, 0.5 at sin el 0.22), near neutral; the ground under it lit by
-  // that sky alone (bounce ~0.2 of the zenith, the ground at a wall's foot half of that).  The dome as seen: a bright
-  // grey-white (p23's sky 234 231 230 near the horizon), a little lighter overhead, a faint brightening where the sun
-  // stands behind the clouds.  The light's level is the copy's scale (stage.js LOOK.overcast: env as the day's, so the
-  // mirror-like materials keep their 1 / envGain).
+  // LOOK.overcast), the whole light from a cloud deck brighter overhead than at the horizon, near neutral.  A bright,
+  // thin deck: the horizon at ~0.5 of the zenith (the CIE overcast sky's 0.36 put an upright face at 0.48 of level ground;
+  // this one 0.55, and the photographs' grade lifts it further: p24's fireplace face 0.78 of the paving), the ground
+  // under it lit by that sky alone and nowhere in a sun's shadow (bounce ~0.25 of the zenith, the foot of a wall ~0.75 of
+  // that).  Level open ground: the light's E / pi = 0.84 (2.0 x the clear day's sky, 0.66 x its sunlit G) -- p24's
+  // paving 0.164 against the photograph's 0.147 at exposure 1; p23 is exposed 1.8 x brighter (build.py SUNS ev).  The
+  // dome as seen: a bright grey-white (p23's sky 234 231 230 near the horizon), a little lighter overhead, a faint
+  // brightening where the sun stands behind the clouds, no disc.  env as the day's (stage.js LOOK.overcast): the
+  // mirror-like materials keep their 1 / envGain.
   overcast: {
     dome: [[0, 0xdcdfe3], [4, 0xdfe2e6], [10, 0xe2e5e9], [20, 0xe5e8ec], [30, 0xe8eaee], [45, 0xebedf0], [90, 0xeef0f2]],
     toward: [0.025, 0.025, 0.02], towardP: 2.0, tFade: [0, 0, 1],
@@ -59,9 +62,9 @@ export const SKIES = {
     ground: 0x7a8072, sun: 0xf4f2ee, clouds: 0.0, disc: 0,
     cloudLit: 0xffffff, cloudShade: 0xd0d4d8,
     light: {
-      zenith: 0xfbfcff, mid: 0xbcbfc4, horizon: 0xa2a5aa, glow: 0.03,
+      zenith: 0xfbfcff, mid: 0xd3d6da, horizon: 0xbfc2c7, glow: 0.03,
       scale: 1.0,
-      bounce: 0x76786f, nadir: 0x55564f, groundW: 0.4,
+      bounce: 0x84867d, nadir: 0x707269, groundW: 0.4,
       desat: 0.5,
     },
     lightDesat: 0.5,            // (read by looks/water.js)

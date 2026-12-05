@@ -204,7 +204,7 @@ vec4 bdLand( vec2 q ) {
   float hills = bdSS( 1350.0, 1500.0, r );
   float dens = mix( 0.95, 0.55, flats ) * mix( 0.78, 1.15, n1 ) * mix( 0.88, 1.1, n2 );
   dens = mix( dens, 0.9 * mix( 0.6, 1.1, n1 ), hills );
-  float house = mix( mix( 0.16, 0.40, wne ), 0.62, flats ) * mix( 0.6, 1.3, n3 );
+  float house = mix( mix( 0.07, 0.30, wne ), 0.55, flats ) * mix( 0.6, 1.3, n3 );      // (r10: p28 shows few roofs in the canopy)
   house = mix( house, 0.10, hills );
   // (r10) none of the far field's own houses within ~150 m: the zone's surveyed neighbours stand there
   house *= bdSS( 140.0, 175.0, r );
@@ -287,10 +287,10 @@ float bdLattice( vec2 q, float S, float seed, float pres, float g, float capT, v
     float R = R0 * ( 0.89 + 0.11 * lob );
     if ( d2 >= R * R ) continue;
     float sp = fract( k.y * 13.7 + k.x * 5.3 );
-    float cn = cnOK * step( 0.84, sp );      // (r10) p28's mid canopy: many tall conifers among the oaks
-    if ( cn > 0.5 ) { R *= 0.72; if ( d2 >= R * R ) continue; }
+    float cn = cnOK * step( 0.70, sp );      // (r10) p28's mid canopy: many tall conifers among the oaks
+    if ( cn > 0.5 ) { R *= 0.62; if ( d2 >= R * R ) continue; }
     float T = R * mix( tk.x, tk.y, fract( k.z * 7.31 + k.y * 3.17 ) ) * ( 0.72 + 0.3 * g );
-    T = cn > 0.5 ? max( T, 3.2 * R ) : T;
+    T = cn > 0.5 ? max( T, 3.6 * R ) : T;
     T = min( T, capT );
     // broad, flattened domes: Hv 0.5-0.8 R, the wall under the equator ~0.25 R
     float Hv = cn > 0.5 ? T : clamp( T - 0.25 * R, min( 0.5 * R, T ), min( 0.8 * R, T ) );
@@ -347,7 +347,9 @@ vec3 bdHazeCol = vec3( 0.8 );
   vec2 gg = vec2( bdTerrain( q0 + vec2( 2.0, 0.0 ) ) - g0, bdTerrain( q0 + vec2( 0.0, 2.0 ) ) - g0 ) * 0.5;
   float sink = - ( V.y - dot( gg, vq ) );           // how fast the ray nears the ground per metre along it
   float above = vBdP.y - g0;
-  float tG = sink > 1e-3 ? 1.6 * max( above, 0.0 ) / sink + 6.0 : 1e5;
+  // a ground estimate only for steep rays (the top-down views); any other ray marches to the rim (r10: a short
+  // estimate on the hills' slopes ended rays in mid-air -- shaded as hill -- and stepped the skyline)
+  float tG = V.y < -0.05 && sink > 1e-3 ? 1.6 * max( above, 0.0 ) / sink + 6.0 : 1e5;
   bool toRim = tRim <= tG;
   float tEnd = min( min( tRim, tG ), 6000.0 );
   // world-anchored jitter (r5's was screen-anchored: it crawled over the land as the camera moved)
@@ -428,7 +430,7 @@ vec3 bdHazeCol = vec3( 0.8 );
   vec3 leafC = sv < 0.34 ? olive : sv < 0.56 ? dark : sv < 0.70 ? blue : sv < 0.80 ? olive * 1.15 : yell;
   // bare winter crowns (p28 toward the bay, February): coherent stands, none toward the ridge (the spring approach
   // frame shows every crown in leaf); their twigs let the floor show through -- a fractional cover, as albedo
-  float bare = smoothstep( 0.58, 0.72, bdVN( ck / 85.0 + 1.3 ) + ( ( lk < 1.0 ? w2.z : 0.5 ) - 0.5 ) * 0.25 ) * ( 1.0 - wne );
+  float bare = smoothstep( 0.62, 0.78, bdVN( ck / 85.0 + 1.3 ) + ( ( lk < 1.0 ? w2.z : 0.5 ) - 0.5 ) * 0.25 ) * ( 1.0 - wne );
   vec3 floorC = vec3( 0.060, 0.058, 0.042 );
   vec3 bareC = mix( vec3( 0.125, 0.104, 0.088 ), floorC, 0.35 );
   if ( hz > 0.08 && best >= hHouse - 0.05 && best > 0.05 ) {

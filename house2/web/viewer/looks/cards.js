@@ -376,12 +376,13 @@ const PAL = {
 // distant (mipmapped) coverage ramp; edge: [lo, hi] of |N.V| over which an edge-on card fades out (no smears);
 // atlas: cells [columns, rows]; size: [width, height] px
 // Calibrated (round 4, after the alpha-to-coverage alpha fix: keepAlpha) on the plain still through the photos' cameras,
-// leaf pixels p10 / p50 / p90 (photo in brackets): birch p01 36 / 79 / 171 (35 / 86 / 165), hero 46 / 86 / 160 (38 / 94 /
-// 190); maple p20 63 / 104 / 159, saturation 0.70 (52 / 112 / 213, 0.77); the hero's front beds 49 / 97 / 154 (47 / 135 /
-// 211: sunlit in the photo, in the house's shade in the model).
+// leaf pixels p10 / p50 / p90 (photo in brackets): birch p01 36 / 79 / 171 (35 / 86 / 165), hero 46 / 86 / 157 (38 / 94 /
+// 190), the named front view's sunlit crowns 71 / 141 / 214; maple p20 63 / 104 / 159, saturation 0.70 (52 / 112 /
+// 213, 0.77); the hero's front beds 49 / 97 / 154 (47 / 135 / 211: sunlit in the photo, in the house's shade in the
+// model).
 const LEAVES = {
   pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.7, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.55, 1.4], vary: [0.22, 0.05, 0.25], env: 0.5, envD: 1.0,
-    gain: [3.4, 3.4, 3.5], sat: 1.0, thrMax: 0.8, leafSun: 2.0, tip: [1.0, 0.9], occ: [0.15, 0.16, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
+    gain: [3.4, 3.4, 3.5], sat: 1.0, thrMax: 0.8, leafSun: 1.5, tip: [0.8, 0.9], occ: [0.15, 0.16, 0.15], glint: [1.0, 0.32, 0.6, 9], cov: [0.05, 0.45], edge: [0.12, 0.3],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
   pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.7, 1.2], vary: [0.2, 0.05, 0.35], env: 0.7, envD: 0.9,
     gain: [1.0, 1.0, 0.92], sat: 0.95, thrMax: 0.9, tip: [0, 1.0], occ: [0.35, 0.25, 0.15], glint: [0.6, 0.35, 0.6, 7], cov: [0.08, 0.6], edge: [0.12, 0.3],
