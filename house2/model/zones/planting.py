@@ -1000,8 +1000,8 @@ def open_tree(geo, foot, h, r, rs, leaf='pl_leaf', bark='pl_bark', clear=None, f
                     _eat_blob(rs)
                     pc = _Cards()
                     _pad_cards(pc, cm[0], cm[1].get(lm, 0), cj, (rj, rj * 0.72, rj * pad), Rj,
-                               _ell_normals(ccr, crn, up=0.2, local=cj, k_local=0.3), rs2, n=6, crown=(ccr, crn),
-                               tip_cell=cm[2])
+                               _ell_normals(ccr, crn, up=0.2, local=cj, k_local=0.3), rs2, n=7, size=(0.85, 1.15),
+                               crown=(ccr, crn), tip_cell=cm[2])
                     if pc.cull(0.3):
                         gc.extend(pc)
                         ok += 1
@@ -1295,7 +1295,7 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
                 nt += blob(geo, leaf if rs.rand() < 0.75 else leaf2, c, (rr, rr, rr * 0.8), rs, level=0, lump=0.3)
         return nt
     # round 4 (verdict: A's patio clusters, denser; no core): leaf CLUSTERS of cards at 1.0 / 0.8 / 0.6 / 0.42 of every
-    # branch end and two past its tip, each 6 cards (L 1.05-1.45 x its radius, 0.7 outward + 0.45 up, a random roll),
+    # branch end and two past its tip, each 8 cards (L 1.05-1.45 x its radius, 0.7 outward + 0.45 up, a random roll),
     # the radius 0.40-0.60 m shrinking toward the branch's base; the patio atlas (cells 0-2 leaf clusters, 3 a sparse
     # spray of twigs)
     for P in ends:                                         # the r3b tufts' draws (the stream stays r3b's)
@@ -1324,7 +1324,7 @@ def vase_tree(geo, foot, h, r, rs, off=(0.0, 0.0), fork=1.8, tr=0.13, limbs=4, l
             out[2] = 0.0
             out = _unit(out + 1e-6)
             nfn = _ell_normals(cc, crn, up=0.2, local=c, k_local=0.45)
-            for i in range(6):
+            for i in range(8):
                 ax = _unit(0.7 * out + np.array([0.0, 0.0, 0.45]) + rs2.normal(scale=0.55, size=3))
                 rl = rs2.uniform(0, 6.28)
                 sd = _unit(np.cross(ax, (0.0, 0.0, 1.0)) + 1e-6)

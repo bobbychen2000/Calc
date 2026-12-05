@@ -48,11 +48,15 @@ MERGE_PX = 4.5
 # zones/roof_details.py both read survey/roof_3d.json and apply no height corrections of their own) -------------------
 # garage + north wing: the 28 deg prior stood 0.5-0.65 m above the roof's silhouette in p01 (front photo, fitted
 # camera); ~19 deg puts the garage ridge at ~4.8 and the north wing's at ~5.1.
-PITCH_BLOCK = {'garage_wing': (18.5, 1.0), 'north_wing': (18.0, 1.0)}
+# round 3 rear (checker): the patio wing PB's hip roof is LOW -- its apex reads z 4.85 in the SfM frames 137200 (u 399, v 275)
+# and 154700 (u 108, v 263; both within 1-2 px of z 4.85, 30-43 px under the 28 deg prior's 5.72), p21 / p18 / p26 agree
+# (a ~1.5 m band of the upper storey's shingle wall shows above it): ~17 deg over its 3.6 eave
+PITCH_BLOCK = {'garage_wing': (18.5, 1.0), 'north_wing': (18.0, 1.0), 'patio_1st': (17.0, 3.0)}
 # the garage's south gable: 26 deg (the aerial's ridge displacement + p01's apex); the balcony gable ~27.5 deg
 PITCH_PLANE = {'gb_w': (26.0, 1.5), 'gb_e': (26.0, 1.5), 'bg_n': (27.5, 2.0), 'bg_s': (27.5, 2.0)}
 # measured ridge heights (plane id -> (z, sigma)): the balcony gable's apex (p21: 0.2 m under the first solve; epi 7.5-8.0)
-RIDGE_Z = {'bg_n': (8.05, 0.01), 'bg_s': (8.05, 0.01)}     # round 3: triangulated 8.05 (was 7.97 on the sheared rays)
+RIDGE_Z = {'bg_n': (8.05, 0.01), 'bg_s': (8.05, 0.01),     # round 3: triangulated 8.05 (was 7.97 on the sheared rays)
+           'pb_n': (4.85, 0.02), 'pb_s': (4.85, 0.02)}     # round 3 rear: the patio wing's ridge (137200 / 154700)
 # the north porch roof: the aerial sees only the 0.3-0.5 m strip outside the two-storey eave; in p28 both planes run on
 # up-slope under that eave to the upper walls (the NC north wall with the triple window beside the north chimney, the
 # NC east wall).  plane id -> (axis, wall line): the same lines as zones/house.py NC_Y_N / BG_X_WALL.

@@ -280,8 +280,8 @@ function drawBlossom(c, R) {
 function drawFlowers(c, R) {
   drawCluster(PAL.shrub, { n: 220, len: 0.07, wid: 0.5, rad: 0.42, belly: 0.42, tipw: 0.6, cy: 0.56,
     pal: { main: [[86, 108, 64], [98, 120, 72], [76, 96, 56], [104, 122, 84]], accent: [[120, 136, 90], [64, 84, 48]], twig: [80, 70, 52] } })(c, R, 0);
-  const cols = [[204, 70, 150], [222, 96, 170], [186, 60, 128], [236, 200, 220], [170, 110, 190]];
-  for (let i = 0; i < 70; i++) {
+  const cols = [[186, 82, 146], [204, 110, 164], [170, 76, 126], [226, 204, 216], [158, 116, 176]];
+  for (let i = 0; i < 30; i++) {
     const a = R() * 6.3, r = Math.sqrt(R()) * 0.36, x = 0.5 + Math.cos(a) * r, y = 0.5 + Math.sin(a) * r * 0.9 - 0.04;
     if (!inside(x, y, 0.05)) continue;
     const col = pick(R, cols), s = 0.014 + 0.012 * R(), v = 0.85 + 0.25 * R();
@@ -340,11 +340,11 @@ function drawGrass(c, R) {
 const PAL = {
   patio: { main: [[150, 166, 80], [166, 180, 90], [134, 150, 70], [158, 172, 100]], accent: [[196, 198, 120], [146, 130, 82], [112, 132, 60]], twig: [118, 100, 80] },
   shrub: { main: [[70, 100, 42], [80, 112, 46], [62, 90, 38], [76, 106, 50]], accent: [[110, 136, 62], [56, 80, 34]], twig: [70, 58, 44] },
-  bronze: { main: [[120, 58, 40], [136, 70, 46], [104, 50, 36], [128, 84, 52]], accent: [[96, 104, 50], [150, 96, 60]], twig: [72, 48, 40] },
+  bronze: { main: [[110, 66, 46], [124, 78, 52], [96, 58, 42], [118, 88, 58]], accent: [[90, 100, 52], [104, 110, 60], [140, 96, 64]], twig: [72, 48, 40] },
   dark: { main: [[40, 62, 30], [48, 72, 34], [34, 54, 26], [52, 76, 40]], accent: [[78, 98, 52], [30, 44, 22]], twig: [60, 50, 40] },
   lime: { main: [[132, 160, 62], [146, 172, 70], [118, 146, 56], [140, 166, 84]], accent: [[176, 186, 96], [100, 128, 48]], twig: [90, 78, 60] },
   yellow: { main: [[168, 166, 62], [182, 176, 72], [150, 152, 56], [176, 172, 90]], accent: [[198, 190, 110], [130, 140, 56]], twig: [100, 84, 60] },
-  maple: { main: [[112, 130, 52], [124, 140, 58], [100, 118, 46], [118, 128, 62]], accent: [[140, 92, 56], [124, 76, 48], [150, 150, 70]], twig: [84, 64, 54] },
+  maple: { main: [[118, 140, 40], [130, 150, 46], [104, 124, 36], [124, 140, 56]], accent: [[150, 150, 60], [124, 90, 50]], twig: [84, 64, 54] },
   mapleLime: { main: [[150, 172, 70], [164, 184, 80], [136, 160, 62], [156, 176, 92]], accent: [[184, 192, 100], [120, 146, 56]], twig: [96, 80, 62] },
   mapleYellow: { main: [[176, 172, 70], [188, 182, 82], [160, 160, 62], [182, 176, 96]], accent: [[200, 190, 110], [150, 160, 70]], twig: [104, 86, 64] },
   oak: { main: [[52, 66, 30], [60, 74, 34], [44, 58, 26], [66, 80, 40]], accent: [[92, 104, 52], [36, 48, 22], [80, 86, 50]], twig: [62, 52, 42] },
@@ -356,15 +356,15 @@ const PAL = {
 // atlas: cells [columns, rows]; size: [width, height] px
 const LEAVES = {
   pl_leaf_card_birch: { size: [1024, 1024], atlas: [4, 1], seed: 111, rough: 0.6, cut: 0.4, sway: 0.03, through: [0.85, 1.0, 0.5, 2.0], vary: [0.18, 0.05, 0.22], env: 1.0,
-    gain: [1.3, 1.3, 1.15], sat: 0.95, tip: [1.0, 1.0], cov: [0.08, 0.62],
+    gain: [1.4, 1.4, 1.2], sat: 1.15, tip: [1.0, 1.0], cov: [0.08, 0.62],
     draw: (c, R, k, asp) => drawBirch(c, R, k, asp) },
-  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.05, 0.35, 1.1], vary: [0.10, 0.05, 0.45], env: 0.9,
-    gain: [1.26, 1.26, 1.16], sat: 0.86, tip: [0.4, 1.0], cov: [0.08, 0.6],
+  pl_leaf_card_patio: { size: [1024, 1024], atlas: [2, 2], seed: 222, rough: 0.7, cut: 0.4, sway: 0.02, through: [1.0, 1.05, 0.35, 1.1], vary: [0.2, 0.05, 0.4], env: 0.9,
+    gain: [1.48, 1.48, 1.3], sat: 0.95, tip: [0.15, 1.0], cov: [0.08, 0.6],
     draw: drawCluster(PAL.patio, { n: 360, len: 0.075, wid: 0.42, rad: 0.44, hang: 0.3, belly: 0.4, tipw: 0.5, gloss: 0.2, rib: 'rgba(170,186,110,0.4)',
       cells: [{ n: 300, holes: 0.3 }, { n: 280, core: 0.5, holes: 0.25 }, { n: 240, holes: 0.45 }, { n: 120, rad: 0.38, holes: 0.12, twigs: 8 }] }) },
-  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.3, 1.3], vary: [0.10, 0.06, 0.4], env: 0.85,
-    gain: [1.0, 1.0, 1.0], sat: 0.9, tip: [0.35, 1.0], cov: [0.08, 0.6],
-    draw: (c, R, k) => (k === 0 ? drawMaple(PAL.maple, { n: 120, size: 0.085 })
+  pl_leaf_card_maple: { size: [1024, 1024], atlas: [2, 2], seed: 555, rough: 0.75, cut: 0.4, sway: 0.02, through: [1.0, 1.0, 0.3, 1.3], vary: [0.18, 0.06, 0.35], env: 0.85,
+    gain: [1.15, 1.15, 0.9], sat: 1.3, tip: [0.5, 1.0], cov: [0.08, 0.6],
+    draw: (c, R, k) => (k === 0 ? drawMaple(PAL.maple, { n: 120, size: 0.085, accent: 0.1 })
       : k === 1 ? drawMaple(PAL.mapleLime, { n: 120, size: 0.085 })
         : k === 2 ? drawMaple(PAL.mapleYellow, { n: 120, size: 0.085 })
           : drawMaple(PAL.maple, { n: 60, size: 0.08, sparse: true, accent: 0.3 }))(c, R) },
@@ -372,7 +372,7 @@ const LEAVES = {
     gain: [1, 1, 1], sat: 0.92, tip: [0.25, 1.0], cov: [0.08, 0.6],
     draw: (c, R, k) => [
       drawCluster(PAL.shrub, { n: 300, len: 0.075, wid: 0.62, rad: 0.44, belly: 0.45, tipw: 0.75, gloss: 0.1 }),
-      drawCluster(PAL.bronze, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6 }),
+      drawCluster(PAL.bronze, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, accent: 0.35 }),
       drawLavender, drawGrass, drawBlossom,
       drawCluster(PAL.dark, { n: 300, len: 0.08, wid: 0.5, rad: 0.44, belly: 0.4, tipw: 0.6, gloss: 0.3 }),
       drawCluster(PAL.lime, { n: 300, len: 0.07, wid: 0.55, rad: 0.44, belly: 0.42, tipw: 0.7, gloss: 0.08 }),
@@ -545,7 +545,7 @@ function foliageMaterial(ctx, name, spec) {
         // the sun-facing outer tips: a highlight that lifts the crowns' bright end (open-sky cards, toward the tip)
         float plTip = uPlLook.y * pow( clamp( vPl.z, 0.0, 1.0 ), uPlLook.z ) * smoothstep( 3.0, 7.0, vPl.y );
         float plLm = dot( material.diffuseColor, vec3( 0.2126, 0.7152, 0.0722 ) );
-        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), 0.6 ) * 1.6 );
+        reflectedLight.directDiffuse += plTipL * plTip * BRDF_Lambert( mix( material.diffuseColor, vec3( plLm ), 0.45 ) * 1.6 );
       }`)
       .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, plCov );');
   };
