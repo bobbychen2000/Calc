@@ -854,6 +854,8 @@ def front_porch(geo, eaves):
     for i, q in enumerate(cols):
         a, b = cols[max(i - 1, 0)], cols[min(i + 1, len(cols) - 1)]
         ang = float(np.arctan2(b[1] - a[1], b[0] - a[0])) if i not in corners else 0.0
+        if i in (5, 6):                     # the entry pair stands square to the gable (hero / v27400), not to its neighbours
+            ang = float(np.arctan2(t[1], t[0]))
         column_craft(geo, q[0], q[1], zf, COL_TOP, ang, ground=plan.ground_z(q[0], q[1]))
     line = [PORCH_END_N] + cols + [PORCH_END_E]                     # both ends return to a wall
     for i in range(len(line) - 1):
@@ -862,28 +864,95 @@ def front_porch(geo, eaves):
         if i != 6 and 0 < i < len(line) - 2:                        # no railing across the steps / at the wall returns
             railing(geo, a, b, zf, inset=0.31, **FRONT_RAIL)
     railing(geo, cols[-1], PORCH_END_E, zf, inset=0.31, **FRONT_RAIL)   # east leg: railed up to the patio wing
-    # entry: box beam under the pediment, 4 risers down to the front walk, a short cream post at each side of the foot
+    # entry: box beam under the pediment; the stair (4 risers) and its two rails with a panelled newel at each foot
     el, er = np.array(cols[5]), np.array(cols[6])
     beam(geo, el, er, COL_TOP, top, t=0.34)
+    entry_stair(geo, M, t, n, zf)
+
+
+ENTRY_WALK = -0.20                       # the walk at the stair's foot (hero: 4 equal risers of 0.12 from the floor 0.28)
+STAIR_GO = 0.32                          # tread going
+STAIR_HW = (-1.34, 1.32)                 # stair body / treads, along t from the gable's axis M (under both rails)
+STAIR_TREAD = 0.065                      # bluestone tread slab over the recessed ledgestone riser (hero)
+STAIR_NOSE = 0.03
+NEWEL_T = (-1.40, 1.26)                  # newel centres along t (v27400 / hero: the stair is centred on the door, t -0.05)
+NEWEL_N = 1.05                           # newel centres, metres out from the floor's nosing
+NEWEL_W = 0.43                           # panelled body (hero 103 px at 240 px/m)
+NEWEL_CAP = (0.87, 0.95, 1.06)           # cap slab underside / top, hipped cap apex (p01 / hero rays; v27400 apex)
+RAIL_T = (-1.27, 1.25)                   # stair rails along t (on the entry piers' line; they land on the newels' inner half)
+RAIL_TOP = (1.19, 1.08)                  # cap-board top at the pier's face (under its cap slab) / at the newel's back
+                                         # (v27400: the rail runs from the newel's cap up to the pier slab's underside)
+
+
+def _newel(geo, q, t3, n3, zb, z_walk):
+    """Panelled square newel (v27400 / hero): a bluestone plinth on the walk, a cream body with a recessed panel on every
+    face (corner boards, a base and a frieze band), a cap slab and a low hipped (pyramid) cap."""
+    o = np.array([q[0], q[1], 0.0])
+    up = (0, 0, 1)
+    h = NEWEL_W / 2
+    z0, zc, zt, za = z_walk + 0.10, NEWEL_CAP[0], NEWEL_CAP[1], NEWEL_CAP[2]
+    geo.obox(TREAD, o, t3, n3, up, (-0.25, -0.25, zb), (0.25, 0.25, z0), 'xXyYZ')
+    geo.obox(TRIM, o, t3, n3, up, (-h + 0.015, -h + 0.015, z0), (h - 0.015, h - 0.015, zc), 'xXyY')   # recessed panels
+    geo.obox(TRIM, o, t3, n3, up, (-h, -h, z0), (h, h, z0 + 0.16), 'xXyY')                            # base band
+    geo.obox(TRIM, o, t3, n3, up, (-h, -h, zc - 0.13), (h, h, zc), 'xXyYz')                           # frieze band
+    k = 0.075
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            xa, xb = sorted((sx * h, sx * (h - k)))
+            ya, yb = sorted((sy * h, sy * (h - k)))
+            geo.obox(TRIM, o, t3, n3, up, (xa, ya, z0 + 0.16), (xb, yb, zc - 0.13), 'xXyY')
+    geo.obox(TRIM, o, t3, n3, up, (-0.26, -0.26, zc), (0.26, 0.26, zt))                               # cap slab
+    c = [o + t3 * sx * 0.24 + n3 * sy * 0.24 + (0, 0, zt) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    apex = o + (0, 0, za)
+    for i in range(4):
+        geo.poly(TRIM, [c[i], c[(i + 1) % 4], apex])
+
+
+def entry_stair(geo, M, t, n, zf):
+    """The entry stair under the gable (hero / v27400, round 3c): 4 equal risers from the porch floor down to the walk,
+    each step a bluestone tread slab (6.5 cm, 3 cm nosing) over a ledgestone riser body set back under it; the bodies run
+    down into the ground.  A rail each side from the entry pier's face (cap top under the pier's cap slab) down onto the
+    newel at the foot: cap board 0.14 wide, top and bottom rails, square balusters as the porch railing."""
     t3, n3 = np.array([t[0], t[1], 0.0]), np.array([n[0], n[1], 0.0])
+    up = (0, 0, 1)
     edge = M + n * (ENTRY_EDGE - 0.04)                               # the porch floor's nosing under the gable
-    zfoot = float(plan.ground_z(*(edge - n * 1.30)))                 # the walk at the bottom step (ground zone)
-    rise = (zf - zfoot) / 4                                          # 4 equal risers from the walk as built
-    hw = 1.25 - 0.30
-    zw = min(plan.FRONT_WALK, zfoot) - 0.3
+    eo = np.array([edge[0], edge[1], 0.0])
+    zfoot = float(plan.ground_z(*(edge - n * 1.30)))
+    zb = min(plan.FRONT_WALK, zfoot, ENTRY_WALK) - 0.3
+    rise = (zf - ENTRY_WALK) / 4
+    t0, t1 = STAIR_HW
     for k in range(1, 4):
-        o = np.array([edge[0], edge[1], 0.0]) - n3 * (0.32 * k)
-        geo.obox('bluestone', o, t3, n3, (0, 0, 1), (-hw - 0.15, 0.0, zw), (hw + 0.15, 0.34, zf - rise * k))
-    # the step posts (hero): a square cream post, a flared cap ~0.5 m over the porch floor and a sloped wedge on it
-    # rising toward the porch (the foot of a stair-cheek cap)
-    for sgn in (-1, 1):
-        q = edge + t * sgn * (hw + 0.45) - n * 1.05
-        o = np.array([q[0], q[1], 0.0])
-        zc = zf + 0.59                                                 # p01 ray: cap 0.87-0.95, wedge top 1.15
-        geo.obox(TRIM, o, t3, n3, (0, 0, 1), (-0.17, -0.17, zw + 0.1), (0.17, 0.17, zc), 'xXyY')
-        geo.obox(TRIM, o, t3, n3, (0, 0, 1), (-0.21, -0.21, zc), (0.21, 0.21, zc + 0.08))
-        geo.prism(TRIM, [(-0.10, 0.0), (0.12, 0.0), (0.12, 0.08), (0.02, 0.19), (-0.10, 0.12)],
-                  o - t3 * 0.09 + (0, 0, zc + 0.08), o + t3 * 0.09 + (0, 0, zc + 0.08), up=(0, 0, 1.0))
+        ztop = zf - rise * k
+        front = -STAIR_GO * k
+        back = front + STAIR_GO + 0.06                               # under the step above (the first: into the skirt)
+        geo.obox('stone_veneer', eo, t3, n3, up, (t0, front, zb), (t1, back, ztop - STAIR_TREAD), 'xXyY')
+        geo.obox(TREAD, eo, t3, n3, up, (t0 - STAIR_NOSE, front - STAIR_NOSE, ztop - STAIR_TREAD),
+                 (t1 + STAIR_NOSE, back - 0.04, ztop))
+    nb = -NEWEL_N + NEWEL_W / 2                                      # the newel's back face
+    for tn in NEWEL_T:
+        _newel(geo, edge + t * tn - n * NEWEL_N, t3, n3, zb, ENTRY_WALK)
+    # rails: pier face (the entry piers stand 0.17 m outside the nosing) -> newel back face, run 0.10 into the newel
+    na = 0.60 - 0.31 - (ENTRY_EDGE - 0.04)                           # pier face, along n from the nosing (-0.17)
+    nz = nb - 0.10
+    slope = (RAIL_TOP[1] - RAIL_TOP[0]) / (nb - na)
+    ztop = lambda v: RAIL_TOP[0] + slope * (v - na)                  # noqa: E731
+    nose = lambda v: zf + rise * v / STAIR_GO                        # noqa: E731  (the treads' nosing line)
+    zbot = lambda v: nose(v) + 0.10                                  # noqa: E731  (bottom rail underside)
+    for tr in RAIL_T:
+        P = lambda v, z: eo + t3 * tr + n3 * v + (0, 0, z)           # noqa: E731
+        ni = na + 0.05                                               # into the pier
+        geo.prism(TRIM, [(-0.07, -0.035), (0.07, -0.035), (0.07, 0.0), (-0.07, 0.0)], P(ni, ztop(ni)), P(nz, ztop(nz)),
+                  up=up)                                             # cap board
+        geo.prism(TRIM, [(-0.04, -0.11), (0.04, -0.11), (0.04, -0.035), (-0.04, -0.035)], P(ni, ztop(ni)),
+                  P(nz, ztop(nz)), up=up)                            # top rail
+        geo.prism(TRIM, [(-0.04, 0.0), (0.04, 0.0), (0.04, 0.08), (-0.04, 0.08)], P(ni, zbot(ni)), P(nb, zbot(nb)),
+                  up=up)                                             # bottom rail
+        L = na - nb
+        m = max(1, int(round(L / FRONT_RAIL['gap'])))
+        hb = FRONT_RAIL['bw'] / 2
+        for i in range(m):
+            v = na - (i + 0.5) * L / m
+            geo.obox(TRIM, eo, t3, n3, up, (tr - hb, v - hb, zbot(v) + 0.06), (tr + hb, v + hb, ztop(v) - 0.10), 'xXyY')
 
 
 def porch_soffit(geo, fp, planes):
