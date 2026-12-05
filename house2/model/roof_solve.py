@@ -19,7 +19,7 @@ import os
 import sys
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import brentq, least_squares
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
@@ -64,9 +64,11 @@ PITCH_PLANE = {'gb_w': (26.0, 1.5), 'gb_e': (26.0, 1.5), 'bg_n': (27.5, 2.0), 'b
                # The a_w / sp hip runs at ~45 deg in plan from the porch corner into the house's inner corner (frames
                # 27400 and 25000 both: their hip lines fit only p(a_w) ~ p(sp), the solve's 22.7 / 14.2 missed 27400's
                # by 51 px); hero (fitted 2.6 px) puts sp's junction with the upper wall on the 16 deg line, frame 25000
-               # a_w's on the west wall at ~4.25 (16.5 deg); sp's two nodes shared with swp (held) lie on 17 deg.
-               # The solve's 14-25 deg came from the 28 deg prior against the strips the aerial sees under the eaves.
-               'a_n': (17.0, 1.5), 'a_w': (17.0, 1.5), 'sp': (17.0, 1.5)}
+               # a_w's on the west wall at ~4.25 (16.5 deg).  The solve's 14-25 deg came from the 28 deg prior against
+               # the strips the aerial sees under the eaves.  Tight (0.3): the held nodes they share with swp / cwk
+               # (a few cm off a 17 deg plane) had tilted sp to 12 and a_n to 20 deg; each plane's vertices lie on its
+               # own plane, and the house builds sp's valley with swp as their true intersection (VALLEY_TRUE).
+               'a_n': (17.0, 0.3), 'a_w': (17.0, 0.3), 'sp': (17.0, 0.3)}
 # measured ridge heights (plane id -> (z, sigma)): the balcony gable's apex (p21: 0.2 m under the first solve; epi 7.5-8.0)
 RIDGE_Z = {'bg_n': (8.05, 0.01), 'bg_s': (8.05, 0.01),     # round 3: triangulated 8.05 (was 7.97 on the sheared rays)
            'pb_n': (4.85, 0.02), 'pb_s': (4.85, 0.02)}     # round 3 rear: the patio wing's ridge (137200 / 154700)
@@ -309,6 +311,7 @@ def solve(verbose=True):
                               'edges': kinds})
     garage_gable(out)
     north_porch(out)
+    ridge_into(out)
     json.dump(out, open(os.path.join(HERE, 'survey', 'roof_3d.json'), 'w'), indent=1)
     if verbose:
         print('nodes %d, planes %d, cost %.1f, rms resid %.2f sigma' % (N, M, sol.cost, np.sqrt(np.mean(res ** 2))))
@@ -370,6 +373,37 @@ def north_porch(out):
         poly = P[:i + 1] + [u0, u1] + P[i + 1:]
         edges = E[:i] + ['under_upper_eave', 'wall', 'under_upper_eave'] + E[i + 1:]
         q['poly'], q['edges'] = poly, edges
+
+
+# a gable's ridge that dies into a higher hip plane: (gable planes, the plane it runs into).  The solve gives the shared
+# ridge-end node one aerial pixel, but the measured ridge (RIDGE_Z) leaves the gable 0.2 m under the hip plane there,
+# so the hip's notch and the gable's valleys met 0.2 m apart in height (roof_details r3: 'the bg ridge step').  The
+# ridge end moves along the ridge to the point where it meets the hip plane; both valleys become the true intersection
+# lines (from the shared eave corners, where both planes stand at the eave, to that point).
+RIDGE_INTO = {('bg_n', 'bg_s'): 'e'}
+
+
+def ridge_into(out):
+    Q = {p['id']: p for p in out['planes']}
+    rnd = lambda v: [round(float(x), 3) for x in v]                  # noqa: E731
+    for (gn, gs), h in RIDGE_INTO.items():
+        P = np.array(Q[gn]['poly'])
+        E = Q[gn]['edges']
+        i = E.index('ridge')
+        a, b, c = Q[h]['plane']
+        under = lambda v: v[2] - (a * v[0] + b * v[1] + c)              # noqa: E731  < 0: under the hip plane
+        r0, r1 = P[i], P[(i + 1) % len(P)]
+        if under(r0) > under(r1):
+            r0, r1 = r1, r0                                          # r0 = the ridge end into the hip
+        if under(r0) >= 0 or under(r1) <= 0:
+            continue                                                 # already on the hip plane
+        d = r1 - r0
+        s = brentq(lambda s_: under(r0 + s_ * d), 0.0, 1.0)
+        X = rnd(r0 + s * d)
+        for pid in (gn, gs, h):
+            q = Q[pid]
+            k = int(np.argmin([np.linalg.norm(np.subtract(v[:2], r0[:2])) for v in q['poly']]))
+            q['poly'][k] = X
 
 
 if __name__ == '__main__':

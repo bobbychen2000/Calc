@@ -1455,8 +1455,13 @@ OPENINGS = [
     # -21.5: frame from x -13.22, meeting stiles at -12.24, the right leaf hidden by the SW corner column; hero 2325-2470;
     # head level with W3's, p01 2.60-2.70); the west wall there is plain shingle in both photos
     ('door', 'g', (-12.24, -21.50), PORCH_FLOOR + 0.03, 1.68, 2.30, dict(kind='glass', leaves=2)),
-    ('win', 'u', (-19.26, -13.71), 4.45, 2.50, 1.60, dict(units=3)),                    # triple window, upper left
-    ('win', 'u', (-16.21, -16.48), 4.50, 1.85, 1.55, dict(units=2)),                    # twin window in the front gable
+    # round 5 (hero fitted 2.6 px at 5x on the dark frame's corners, frame 25000, the camera lane's 15000 / 25000):
+    # the triple's head is right (hero within 3 px) but its frame's foot stands 0.15 m higher (hero 28-30 px at
+    # 189 px/m both ends; 25000 7 px at 48 px/m), and it sits 0.06 m further west (hero 11 / 24 px, 25000 6 / 0 px):
+    # sill 4.60, head 6.10.  The FG twin (hero): head 0.07 and foot 0.14 m higher, 0.04 m to the NW, width kept
+    # (frame 1012-1345 px = 1.88 m) -- the two upper windows and the west gable pair share one sill / head band
+    ('win', 'u', (-19.32, -13.71), 4.60, 2.50, 1.50, dict(units=3)),                    # triple window, upper left
+    ('win', 'u', (-16.24, -16.45), 4.62, 1.85, 1.50, dict(units=2)),                    # twin window in the front gable
     # west gable (round 3b, p01 at 4x on x -21.61): a PAIR of double-hung units, the mullion at y -11.18, glass -10.47 ..
     # -11.97, casings to -10.05 / -12.16; sill / head as before (the sill board at v 838, the head cap at v 705-722)
     ('win', 'u', (-21.59, -11.22), 4.65, 1.50, 1.50, dict(units=2)),

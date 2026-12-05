@@ -42,7 +42,7 @@ FLOOR = 0.45            # main floor
 REAR_PATIO_FLOOR = 0.15  # covered rear patios (BG / PB), a step above the deck
 NCP_FLOOR = 0.36        # north porch: 2 risers above the deck
 FRONT_PORCH_FLOOR = 0.28
-FRONT_WALK = -0.30      # front porch floor - 4 risers
+FRONT_WALK = -0.20      # the entry steps' foot: porch floor 0.28 - 4 risers of 0.12 (hero; house.ENTRY_WALK)
 EAVE_1, EAVE_2 = 3.40, 6.40
 
 # area levels: site element id -> level (m).  SfM medians / low percentiles inside each polygon (n points), the front
