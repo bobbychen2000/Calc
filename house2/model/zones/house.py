@@ -76,9 +76,21 @@ BG_X_EDGE = BG_X_POST + 0.40             # the BG patio's east edge: two risers 
 # is kept for the recess's back wall (yard reads it as the recess slab's x0)
 REAR_X_GROUND = -15.6
 NC_Y_S = 1.29                            # the recess's south side: its corner on frame 137200 + p21 at (-11.95, 1.29)
-NC_COL = (-11.62, 6.72)                  # its NE corner column: p21 + p28 (-11.67, 6.74, 1.0 / 0.5 px), p21 + p23 (-11.6, 6.7)
-NC_COL_S = 0.48                          # p21: 29 px at 22.7 m; p23: 190 px at 5.7 m
-NC_COL_TOP = 3.08                        # under the north porch beam (p23: the capital's top at ~3.0-3.2)
+# round 6 (judge r1): the NE corner column triangulated on p21 / p28 / frames 153500 / 156500 at (-11.505, 6.721) (its
+# shaft's centre within 2-3 px in p21 and 153500 now); shaft 0.39 square (p21 28 px at 22.7 m -> 0.38, 153500 17 px at
+# 21.3 m -> 0.41, p23's 183 px -> 0.41; it was 0.48)
+NC_COL = (-11.505, 6.721)
+NC_COL_S = 0.39
+# the header over the recess's open east side and the north porch beam: ONE deep header on the column line (p23: its
+# inner face starts at the column's centre, u 539, and runs unbroken south out of the frame; the west-going beam the same
+# member), bottom = the capital's top.  Heights from the two cameras that see the band frontally: p21 2.94-3.03 / 3.35-3.40
+# (rays on x -11.0 / -11.5, u 1500-1700), frame 153500 2.97-3.00 / 3.33-3.38 -- the balcony floor's fascia bottom (2.97)
+# is the same line.  (p23 alone puts the capital's top at 3.40 and the ceiling at 3.80 -- 0.42 m above both: that
+# camera stands ~0.4 m too high for near points, see the cameras lane's inbox; its RELATIVE reading, a 0.40 m deep inner
+# face from the capital to a flat ceiling, is kept.)
+NC_HDR = (2.97, 3.37)
+NC_COL_TOP = NC_HDR[0]
+REAR_CEIL = NC_HDR[1]                    # the recess / BG patio ceiling under the upper storey: flush with the header top
 NC_STEPS = (1.90, 3.90)                  # two risers down to the deck in front of the table (p21 u 1547-1667)
 NC_EDGE = -10.70                         # the recess floor's east edge there (p21: the steps' foot at ~-10.0)
 NC_Y_N = 5.72                            # NC north wall (the upper storey's, after the round-3 roof shift: 5.71-5.76)
@@ -108,7 +120,12 @@ PB_BEAM = (3.08, 3.46)
 # (137200 / 154700), the north door's threshold 0.48 / 0.58 (154700 + 133400), the court doors' 0.43 (137200)
 PB_FLOOR = 0.44
 PB_STEP_X = (-3.20, -0.15)               # the NE corner's steps: along the north edge from x -3.2, round the corner,
-PB_STEP_Y = (-13.60, -11.10)             # and down the east edge to y -13.6 (p20: two risers, stone faces, bluestone)
+PB_STEP_Y = (-13.60, -10.85)             # and down the east edge to y -13.6 (p20: two risers, stone faces, bluestone)
+# round 6 (yard's request, p21): along the steps' run the floor reaches y -10.85 -- the tall tapered planter north of the
+# NE column stands ON it (p21: its foot on the floor, the top nosing in front of it; foot triangulated by yard on p21 +
+# frame 137200 at (-0.79, -11.01)); west of the run (x < PB_STEP_X[0]) the floor's north face stays at y -11.10, where
+# the bed meets it (ground r5: p21 / 154700)
+PB_FLOOR_Y_N = -11.10
 COURT_STEPS = ((-8.285, -9.615), 2.40)   # the court's two risers down its NE edge, centred on its doors (137200: 2.3-2.6 m)
 # front colonnade (p01: the 4 west-run columns as pairs of the camera fit, rms 7 px): the column line stands ~1.15 m
 # inside the eave (deep overhang with exposed rafter tails), the box beam's underside at 3.12
@@ -468,12 +485,14 @@ def _bx(geo, mat, o, r, n, x0, x1, z0, z1, y0, y1, faces='xXyYzZ'):
 
 
 def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, glass='glass', zm_frac=0.58, rows=2,
-           head=None, arch=None):
+           head=None, arch=None, mull=0.0):
     """This house's window in a hole w x h (o = its lower-left corner on the wall face, r right, n out): cream casing,
     `units` dark-bronze units side by side, each a 2 x 2 divided upper part over one large lower lite (zm_frac = the
     divider's height; rows = 1: one row of top lights, a transom band).  head: the head trim's full height over the
     frame (a flat head casing under a projecting cap moulding; default c + 0.02, one board); arch: the rise of a
-    segmental head casing over the hole (its top an arc), instead of the flat head."""
+    segmental head casing over the hole (its top an arc), instead of the flat head.  mull: a cream casing this wide
+    between the units (separate units side by side, round 6: hero's triple / the FG twin, p26's PB north window), each
+    unit then (w - (units - 1) mull) / units wide."""
     c = casing
     _bx(geo, TRIM, o, r, n, -c, 0, -0.02, h + c, -0.02, 0.035)
     _bx(geo, TRIM, o, r, n, w, w + c, -0.02, h + c, -0.02, 0.035)
@@ -494,10 +513,12 @@ def window(geo, o, r, n, w, h, units=1, divided=True, casing=0.11, sill=True, gl
     if sill:
         _bx(geo, TRIM, o, r, n, -c - 0.03, w + c + 0.03, -0.07, 0.0, -0.02, 0.07)
     geo.poly(glass, [o + r * 0 - n * 0.06, o + r * w - n * 0.06, o + r * w - n * 0.06 + (0, 0, h), o - n * 0.06 + (0, 0, h)])
-    uw = w / units
+    uw = (w - (units - 1) * mull) / units
     f = 0.05
     for i in range(units):
-        x0, x1 = i * uw, (i + 1) * uw
+        x0, x1 = i * (uw + mull), i * (uw + mull) + uw
+        if mull > 0 and i > 0:
+            _bx(geo, TRIM, o, r, n, x0 - mull, x0, -0.02, h + 0.005, -0.03, 0.035)          # the casing between units
         for (xa, xb, za, zb) in ((x0, x0 + f, 0, h), (x1 - f, x1, 0, h), (x0 + f, x1 - f, 0, f), (x0 + f, x1 - f, h - f, h)):
             _bx(geo, FRAME, o, r, n, xa, xb, za, zb, -0.06, -0.015, 'xXyYzZ'.replace('y', ''))
         if divided:
@@ -684,12 +705,14 @@ def footprints(planes):
     G = G.union(box(-13.21, -21.52, -12.0, -21.25))
     bx0, by0, bx1, by1 = NC_BUMP
     G = G.union(box(REAR_X_GROUND - 0.02, by0, bx1, NC_Y_N + 0.02)).union(box(bx0, NC_Y_N - 0.06, bx1, by1))
-    patio_pb = box(PB_ROOM[0], PB_ROOM[3], PB_STEP_X[1], PB_STEP_Y[1])          # the floor's NE corner at the steps
+    patio_pb = unary_union([box(PB_ROOM[0], PB_ROOM[3], PB_STEP_X[1], PB_FLOOR_Y_N),
+                            box(PB_STEP_X[0], PB_ROOM[3], PB_STEP_X[1], PB_STEP_Y[1])])     # the NE corner at the steps
     patio_pb = patio_pb.union(diag).difference(G)
     patio_bg = unary_union([box(BG_X_GROUND, BG_Y[0] - 0.35, BG_X_EDGE, BG_Y[1] + 0.35),
                             box(BG_X_GROUND, BG_Y[1], NC_EDGE, NC_Y_S + 0.01),
                             box(REAR_X_GROUND, NC_Y_S, NC_EDGE, NC_Y_N)]).difference(G)   # N of BG: the recess only
-    return dict(f2=f2, U=_simplify(U), G=_simplify(G), patio_pb=patio_pb, patio_bg=patio_bg, diag=diag)
+    return dict(f2=f2, U=_simplify(U), G=_simplify(G), patio_pb=patio_pb, patio_bg=patio_bg, diag=diag,
+                rear_open=rear_open)
 
 
 def garage_sill():
@@ -784,12 +807,21 @@ def walls(geo, fp, planes):
     p2 = [p['rp'] for p in planes if p['src']['storey'] == 2]
     slabs = []
     done = []
-    for g in _rings(fp['U'].union(box(BG_X_WALL - 0.1, BG_Y[0] - 0.1, BG_X_POST + 0.1, BG_Y[1] + 0.1))):
-        ring = np.array(g.exterior.coords)[:-1]
-        slabs.append(RoofPlane('slab', np.c_[ring, np.full(len(ring), Z2)], thickness=SLAB_T))
+    # round 6: the upper storey's underside is a painted white ceiling wherever it is seen (the recess, the BG patio,
+    # the court: p23 / p21), not shingle; over the recess and the BG patio's west part it is REAR_CEIL (flush with the
+    # header on the NE column's line), elsewhere Z2 - SLAB_T.  The raised part reaches 0.06 m past the ground walls round
+    # it, so those walls rise to it (roof_underside takes the lowest slab over a point)
+    hi_zone = fp['rear_open'].intersection(box(-40, -40, BG_X_WALL + 0.06, 40)).buffer(0.06, join_style=2)
+    S = fp['U'].union(box(BG_X_WALL - 0.1, BG_Y[0] - 0.1, BG_X_POST + 0.1, BG_Y[1] + 0.1))
+    for part, zb in ((S.difference(hi_zone), Z2 - SLAB_T), (S.intersection(hi_zone), REAR_CEIL)):
+        for g in _rings(part, 0.05):
+            ring = np.array(g.exterior.coords)[:-1]
+            slabs.append(RoofPlane('slab', np.c_[ring, np.full(len(ring), Z2)], thickness=Z2 - zb))
     for g in _rings(fp['U']):
-        ring = np.array(g.buffer(-0.015, join_style=2).exterior.coords)[:-1]
-        geo.extrude(WALL, ring, Z2 - SLAB_T, Z2, cap_top=False)
+        gin = g.buffer(-0.015, join_style=2)
+        for part, zb, side in ((gin.difference(hi_zone), Z2 - SLAB_T, WALL), (gin.intersection(hi_zone), REAR_CEIL, TRIM)):
+            for q in _rings(part, 0.02):
+                geo.extrude(side, np.array(q.exterior.coords)[:-1], zb, Z2, cap_top=False, mat_bottom='soffit_white')
         _wall_ring(geo, np.array(g.exterior.coords)[:-1], Z2, p2, 'u', log=done)
         for hh in g.interiors:
             _wall_ring(geo, np.array(hh.coords)[:-1], Z2, p2, 'u', outer=False, log=done)
@@ -824,14 +856,14 @@ def _steps(geo, band, z_top, n=2, go=0.35, foot=None, nose=0.03):
         geo.extrude('bluestone', np.array(t.exterior.coords)[:-1], zi - 0.05, zi)
 
 
-def _rear_column(geo, x, y, z0, z1, s, plinth=0.28):
+def _rear_column(geo, x, y, z0, z1, s, plinth=0.28, cap_mat=TRIM):
     """PB / recess column: a plinth ~0.06 wider than the shaft, a square shaft and a stepped capital (p20 / p23)."""
     h = s / 2
     geo.box(TRIM, (x - h - 0.06, y - h - 0.06, z0 - 0.02), (x + h + 0.06, y + h + 0.06, z0 + plinth), 'xXyYZ')
     geo.box(TRIM, (x - h - 0.025, y - h - 0.025, z0 + plinth), (x + h + 0.025, y + h + 0.025, z0 + plinth + 0.05), 'xXyYZ')
     geo.box(TRIM, (x - h, y - h, z0 + plinth + 0.05), (x + h, y + h, z1 - 0.17), 'xXyY')
-    geo.box(TRIM, (x - h - 0.03, y - h - 0.03, z1 - 0.17), (x + h + 0.03, y + h + 0.03, z1 - 0.09), 'xXyYz')
-    geo.box(TRIM, (x - h - 0.07, y - h - 0.07, z1 - 0.09), (x + h + 0.07, y + h + 0.07, z1), 'xXyYz')
+    geo.box(cap_mat, (x - h - 0.03, y - h - 0.03, z1 - 0.17), (x + h + 0.03, y + h + 0.03, z1 - 0.09), 'xXyYz')
+    geo.box(cap_mat, (x - h - 0.07, y - h - 0.07, z1 - 0.09), (x + h + 0.07, y + h + 0.07, z1), 'xXyYz')
 
 
 BG_FRIEZE = (0.12, 0.34)                 # the gable's frieze beam: top over the gable's eave, depth (p21, checker r3:
@@ -931,9 +963,8 @@ def rear(geo, fp, planes, eaves):
     ya, yb = y0 - 0.35, y1 + 0.35
     _steps(geo, lambda k0, k1: box(BG_X_EDGE + k0, ya - k1 * 0, BG_X_EDGE + k1, yb), PATIO_FLOOR,
            foot=(BG_X_EDGE + 0.9, (ya + yb) / 2))
-    # the NC dining recess: the beam under the upper wall, two risers in front of the table (p21)
+    # the NC dining recess: two risers in front of the table (p21); its header is built with the north porch's column
     zb = Z2 - SLAB_T
-    beam(geo, (xw, y1), (xw, NC_Y_N), zb - 0.10, Z2, t=0.24)
     _steps(geo, lambda k0, k1: box(NC_EDGE + k0, NC_STEPS[0], NC_EDGE + k1, NC_STEPS[1]), PATIO_FLOOR,
            foot=(NC_EDGE + 0.9, sum(NC_STEPS) / 2))
     # the court: beam and column
@@ -974,13 +1005,18 @@ def rear(geo, fp, planes, eaves):
                               (xd - 0.05, dy + 0.72)], zl - 0.05, zl)
     _steps(geo, lambda k0, k1: box(xd + 0.85 + k0, dy - 0.70, xd + 0.85 + k1, dy + 0.70), zl, n=1,
            foot=(xd + 1.6, dy))
-    # north porch NCP: its NE corner column (p21 / p28 / p23), the beams under ncp_n, its floor
-    zt = NC_COL_TOP
-    zbt = min(3.42, float(eaves['north_porch']) + 0.30)
+    # north porch NCP: its NE corner column (p21 / p28 / frames 153500 / 156500), its floor
     # round 3 rear: the porch is only the bay east of the bump-out (NC_BUMP): its one column, beams to the walls
-    _rear_column(geo, NC_COL[0], NC_COL[1], plan.NCP_FLOOR, zt, NC_COL_S)
-    beam(geo, NC_COL, (NC_BUMP[2] + 0.02, NC_COL[1]), zt, zbt, t=0.26, e1=0.0)
-    beam(geo, NC_COL, (NC_COL[0], NC_Y_N - 0.12), zt, zbt, t=0.26)
+    # round 6 (judge r1, p23): ONE header of one depth from the column west to the bump-out and south along the recess's
+    # open side (it was a 0.26 stub to y 5.60, then a separate beam under the upper wall at x -11.0 with sky between);
+    # a flat white ceiling on the beams' tops over the porch bay inside the column line, level with the recess's
+    # (as the front porch: porch_soffit); the capital a taupe cove (p23)
+    za, zt = NC_HDR
+    _rear_column(geo, NC_COL[0], NC_COL[1], plan.NCP_FLOOR, za, NC_COL_S, cap_mat=TAUPE)
+    beam(geo, NC_COL, (NC_BUMP[2] + 0.02, NC_COL[1]), za, zt, t=0.24, e0=0.12, e1=0.0)
+    beam(geo, NC_COL, (NC_COL[0], BG_Y[1] + 0.20), za, zt, t=0.24, e0=0.12, e1=0.0)
+    geo.extrude('soffit_white', [(NC_BUMP[2], NC_Y_N - 0.02), (NC_COL[0], NC_Y_N - 0.02), (NC_COL[0], NC_COL[1]),
+                                 (NC_BUMP[2], NC_COL[1])], zt - 0.03, zt, cap_top=False)
     xe = NC_COL[0] + NC_COL_S / 2 + 0.15
     xw = NC_BUMP[2] - 0.05
     geo.extrude('bluestone', [(xw, NC_Y_N), (xe, NC_Y_N), (xe, NC_COL[1] + 0.40), (xw, NC_COL[1] + 0.40)],
@@ -1498,8 +1534,10 @@ OPENINGS = [
     # (frame 1012-1345 px = 1.88 m) -- the two upper windows and the west gable pair share one sill / head band
     # round 5b (hero through the BA camera): both have a flat head casing under a projecting cap, 0.19-0.21 m over the
     # frame (the twin: frame top 6.13, cap top 6.33; the triple: cap top ~6.27 over 6.06-6.10), not one 0.13 board
-    ('win', 'u', (-19.32, -13.71), 4.60, 2.50, 1.50, dict(units=3, head=0.20)),         # triple window, upper left
-    ('win', 'u', (-16.24, -16.45), 4.62, 1.85, 1.50, dict(units=2, head=0.20)),         # twin window in the front gable
+    # round 6 (judge r1, hero at 2x): both are separate units with a ~0.10 m cream casing between them, each unit a
+    # 2 x 2 upper sash over one lower pane (the triple's meeting rail at ~0.53 of the glass, hero)
+    ('win', 'u', (-19.32, -13.71), 4.60, 2.50, 1.50, dict(units=3, head=0.20, mull=0.10, zm_frac=0.55)),  # triple, upper left
+    ('win', 'u', (-16.24, -16.45), 4.62, 1.85, 1.50, dict(units=2, head=0.20, mull=0.10)),   # twin in the front gable
     # west gable (round 3b, p01 at 4x on x -21.61): a PAIR of double-hung units, the mullion at y -11.18, glass -10.47 ..
     # -11.97, casings to -10.05 / -12.16; sill / head as before (the sill board at v 838, the head cap at v 705-722)
     ('win', 'u', (-21.59, -11.22), 4.65, 1.50, 1.50, dict(units=2)),
@@ -1529,7 +1567,11 @@ OPENINGS = [
     # a 3-unit window with a band of top lights, outer trim x -3.61 .. -6.31, head trim top 3.12-3.17, sill board's
     # underside 1.17; the narrow one (154700 on the wall plane) -7.68 .. -8.64 at the same heights; the glazed door's
     # casing -0.85 .. -1.92, its head trim 3.12-3.14 (the door sits right of the NE column, not behind it)
-    ('win', 'g', (-4.96, PB_ROOM[3]), 1.22, 2.42, 1.79, dict(units=3, zm_frac=0.82, rows=1)),
+    # round 6 (judge r1; p26 at 3x, 2500 px: the frames' 'band of top lights' was the upper sashes): double-hung units
+    # side by side with a cream casing between them, each a 2 x 2 upper sash over one large pane, the meeting rail at
+    # ~0.48 of the glass.  Its x stays on the SfM frames (133400: casings at u 776 / 849 vs the model's 774.7 / 847.9;
+    # p26 reads the door / window 0.23-0.30 m further west while its PB column matches: p26's camera, cameras lane)
+    ('win', 'g', (-4.96, PB_ROOM[3]), 1.22, 2.42, 1.79, dict(units=3, zm_frac=0.48, mull=0.12)),
     ('win', 'g', (-8.16, PB_ROOM[3]), 1.22, 0.68, 1.79, dict(zm_frac=0.82, rows=1)),
     ('door', 'g', (-1.385, PB_ROOM[3]), PB_FLOOR + 0.02, 0.87, 2.54, dict(kind='glass', casing=0.10)),
     ('door', 'g', (PB_ROOM[2], -17.15), 0.25, 0.92, 2.25, dict(kind='solid')),          # PB east wall

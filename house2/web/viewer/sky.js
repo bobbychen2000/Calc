@@ -57,6 +57,14 @@ export const SKIES = {
       desatLo: 0.25, desatG: 0.3, diffSat: [1.29, 1.97, 3.1, 3.5],
     },
     lightDesat: 0.8,            // (read by looks/water.js)
+    // the WINTER AERIALS' sky as seen (build.py SUNS sky 'haze': p28 / p29; stage.js setSkyKey): a pale, milky blue
+    // down to the horizon -- p28's sky band (0.7-6.9 deg elevation through its registered camera) reads (212-221,
+    // 226-233, 244-247) sRGB at every row, B/R ~1.13, against the summer dome's (200, 224, 248) haze turning saturated
+    // blue by 10 deg.  The dome only: the lighting copy (`light`) and the calibrated light do not move.
+    haze: {
+      dome: [[0, 0xd6e4f4], [4, 0xd9e6f5], [8, 0xd8e6f6], [15, 0xbcd3ef], [30, 0x8fb4e4], [45, 0x76a2dc], [90, 0x6290d2]],
+      toward: [0.12, 0.12, 0.10], glowCol: [0.45, 0.43, 0.32],
+    },
   },
   // An OVERCAST day (the winter porch shots p23 / p24: no cast shadow anywhere, the sky white-grey): no sun (stage.js
   // LOOK.overcast), the whole light from a cloud deck a little brighter overhead than at the horizon, near neutral.  A
@@ -186,8 +194,10 @@ export class SkyDome {
     this.mesh.renderOrder = -1000;
   }
 
-  set(time, sunDir) {
-    const u = uniforms(SKIES[time], sunDir, 1);
+  // variant: a dome of the day sky's own (SKIES.day.haze) over the same light, or none
+  set(time, sunDir, variant = null) {
+    const k = SKIES[time], v = variant && k[variant];
+    const u = uniforms(v ? { ...k, ...v } : k, sunDir, 1);
     for (const k of Object.keys(u)) this.mat.uniforms[k].value = u[k].value;
   }
 

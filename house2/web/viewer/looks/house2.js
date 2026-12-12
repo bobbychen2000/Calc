@@ -56,7 +56,7 @@ const C = {
   roof: [0.28, 0.30, 0.345],             // charcoal-grey composition shingle (p28 118 119 126, the aerial)
   ridge: [0.32, 0.34, 0.385],
   flag: [1.0, 0.965, 0.91],
-  coping: [0.60, 0.61, 0.60],              // thermal bluestone coping, light grey (p22 216 218 218)
+  coping: [0.50, 0.51, 0.52],              // bluestone coping, neutral grey a shade over the deck (r6: the patch sets the tone; GLB fallback)
   wallCap: [0.46, 0.47, 0.47],
   blockCap: [0.30, 0.30, 0.295],
   stoneCap: [0.36, 0.38, 0.40],
@@ -69,14 +69,19 @@ const C = {
   timber: [0.34, 0.24, 0.13],
   edging: [0.055, 0.047, 0.04],
   timberDark: [0.050, 0.036, 0.027],       // the arbor's dark stain
-  woodGrey: [0.355, 0.35, 0.36],           // (r4b checker: 0.7x the photo's sunlit silver -- p19 post 206 201 196 against 146 141 139: x1.45)           // weathered cedar of the play structure: a cool silver-grey (p19 sunlit boards 168 161 158, posts 138 133 132; r4: r3's 0.215 warm grey read mauve)
-  teakYard: [0.235, 0.205, 0.175],         // the yard zone's teak (see yard_teak_grey)
-  teakGrey: [0.30, 0.295, 0.30],          // silvered teak frames: light silver-grey (p24 arm 148 151 160 overcast, p26 in sun 179 171 172; r3's 0.195 read charcoal)
+  // r6: the x1.45 of r4b came from p19 alone and put the set 1.3 - 1.9 x too light at p22 / p28 (multi-camera median
+  // render / photo 1.6: p22 1.44, p28 1.93, p19 sun 1.99 / shade 1.22): x0.65, warm weathered cedar (B < R)
+  woodGrey: [0.235, 0.215, 0.20],          // weathered cedar of the play structure: dark warm grey-brown (p22, p28; was 0.355 0.35 0.36)
+  shake: [0.19, 0.172, 0.158],             // the play tower's shake roof: a brown-grey a shade darker than the boards (p22, p28)
+  teakYard: [0.38, 0.36, 0.34],            // the yard zone's teak: silvered planks (p23 table 189 181 173 under the cover: r6 0.41 at 0.235 0.205 0.175)
+  teakGrey: [0.34, 0.33, 0.325],          // silvered teak frames: light silver-grey (p24 arm 148 151 160 overcast, p26 in sun 179 171 172; r6: p24 0.70 / p26 1.00 at 0.30)
   picket: [0.25, 0.215, 0.175],           // the garden's pickets: browner and newer than the play set (p28)
   fence: [0.235, 0.215, 0.195],           // the cedar fence behind the fireplace: weathered grey-brown boards (p23), not house 1's orange
   slide: [0.030, 0.19, 0.095],
   umbrella: [0.10, 0.10, 0.105],
-  cushion: [0.205, 0.195, 0.198],         // taupe-grey canvas: p26 sunlit 183 170 168, p22 163 160 163, frame 134 ~75 (three exposures: between them)
+  // r6: light linen-taupe (judge / looks_requests ~0.5): at 0.205 the cushions read 0.54 - 0.64 of the photos in the sun
+  // (p26, v133400) and 0.59 under the cover (p23) -- x1.8, warm (B a shade under R)
+  cushion: [0.375, 0.352, 0.333],         // taupe-grey canvas: p26 sunlit 183 170 168, p22 163 160 163, frame 134 ~75
   pillow: [0.36, 0.38, 0.41],             // the throw pillows: light blue-grey print (p22)
   rope: [0.52, 0.48, 0.38],
 };

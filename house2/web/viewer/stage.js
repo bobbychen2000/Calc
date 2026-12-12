@@ -34,6 +34,7 @@ uniform vec4 uIblSat;           // re-saturation - 1 of the diffuse sky part: fa
 uniform sampler2D uCanMap;      // r sky seen at the ground (up-facing), g at 1.2 m (upright), b at 4 m, a ground height
 uniform vec4 uCanXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), panels
 uniform vec4 uCanK;             // on, the ground's light under a full crown, lowest height, height range (three y)
+uniform float uCanLeaf;         // the share of the crowns' shade kept: 1 in leaf, CAN.leafless for the winter images
 float canV = 1.0;
 uniform sampler2D uBncMap;      // the ground's light (Stage.buildBounce): rgb sqrt(radiance / scale) (mipmapped), a its height
 uniform vec4 uBncXf;            // map: x (three) of its first column, z (three) of its first row, 1 / width (m), cell (m)
@@ -88,8 +89,8 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
             canWall = mix( dot( canD1, canW ), dot( canD4, canW ), canHk );
           }
           float canN = max( iblWn.y, 0.0 );
-          canV = mix( canWall, canUp, canN * canN );
-          canG = uCanK.y + ( 1.0 - uCanK.y ) * canT.r;
+          canV = 1.0 - ( 1.0 - mix( canWall, canUp, canN * canN ) ) * uCanLeaf;
+          canG = 1.0 - ( 1.0 - uCanK.y ) * ( 1.0 - canT.r ) * uCanLeaf;
         }
       }
       bnGndPre = iblGnd * canG;
@@ -161,7 +162,11 @@ export { CANOPY_LEAF };
 // patio, 0.13 / 0.14 of the sunlit flagstone against 0.115; at 0.15 the walk under them came out 0.62-0.72x the photos)
 // minH: plants lower than this over their own ground are not canopy (the bed plants along the front walk had hidden
 // its low sky as if they were crowns: hero's walk V 0.69, now 0.8x)
-const CAN = { yMin: -5, yRange: 45, tau: 0.15, ground: 0.3, reach: 45, minH: 1.2,
+// leafless: the share of the crowns' shade a WINTER image keeps (build.py SUNS leafless: p23 / p24 / p28 / p29 -- the
+// birches, maples and crape myrtles bare, the oaks and redwoods in leaf): bare crowns pass ~0.6 instead of tau 0.15,
+// (1 - 0.6) / (1 - 0.15) = 0.47 of the shade, ~half the crowns evergreen -> 0.6 (p24's fireplace face at 0.55x the photo
+// under a maple the photo shows bare; with no canopy at all 1.06x)
+const CAN = { yMin: -5, yRange: 45, tau: 0.15, ground: 0.3, reach: 45, minH: 1.2, leafless: 0.6,
   open: [[/^pl_leaf_card_birch/, 0.5], [/^pl_bark_white/, 0.5]] };
 const canTau = (n) => { for (const [re, t] of CAN.open) if (re.test(n)) return t; return CAN.tau; };
 const CAN_VERT = /* glsl */`varying float vY;
@@ -305,9 +310,9 @@ export class Stage {
     const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1);
     blank.needsUpdate = true;
     this.canU = { uCanMap: { value: blank }, uCanXf: { value: new THREE.Vector4(0, 0, 1, 0) },
-      uCanK: { value: new THREE.Vector4(0, CAN.ground, CAN.yMin, CAN.yRange) } };
+      uCanK: { value: new THREE.Vector4(0, CAN.ground, CAN.yMin, CAN.yRange) }, uCanLeaf: { value: 1 } };
     this.canOff = { uCanMap: { value: blank }, uCanXf: { value: new THREE.Vector4(0, 0, 1, 0) },
-      uCanK: { value: new THREE.Vector4(0, 1, 0, 1) } };
+      uCanK: { value: new THREE.Vector4(0, 1, 0, 1) }, uCanLeaf: { value: 1 } };
     // the ground's bounce (buildBounce), likewise: on where the picture hook reaches, off on the crowns' leaves
     const bBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
     bBlank.needsUpdate = true;
@@ -390,6 +395,27 @@ export class Stage {
     this.applyLight();
   }
 
+  // a winter image (build.py SUNS leafless): the crowns keep CAN.leafless of their shade (sky and ground light); the
+  // next view without the flag puts the leaves back
+  setLeafless(on) {
+    const v = on ? CAN.leafless : 1;
+    if (this.canU.uCanLeaf.value === v) return;
+    this.canU.uCanLeaf.value = v;
+    this.picture.reset();
+    this.bounceChanged();
+  }
+
+  // a per-image dome (build.py SUNS sky: 'haze' = the winter aerials' milky sky, sky.js SKIES.day.haze): the sky AS
+  // SEEN only -- the light, the reflections' map and the exposure stay the day's; the next view without it clears it
+  setSkyKey(key) {
+    key = key === 'haze' ? 'haze' : null;
+    if (key === (this.domeKey || null)) return;
+    this.domeKey = key;
+    this.sky.set(this.skyKey, this.sky.mat.uniforms.uSunDir.value, this.skyKey === 'day' ? key : null);
+    this.picture.reset();
+    this.needs = true;
+  }
+
   // the ground's bounce is drawn again before the next frame (light, mode or materials changed)
   bounceChanged() { this.bounceDirty = true; this.needs = true; }
 
@@ -440,7 +466,7 @@ export class Stage {
     this.skyGround.copy(groundRadiance(key, L.env)).multiplyScalar(Math.PI);
     this.picture.skyGround.value.copy(this.skyGround);      // always: the canopy term splits sky and ground every frame
     const d = this.placeSun();
-    this.sky.set(key, d);
+    this.sky.set(key, d, key === 'day' ? this.domeKey || null : null);
     if (this.envRT) this.envRT.dispose();
     this.envRT = this.sky.environment(this.pmrem, key, d, L.env);
     // the diffuse light's re-saturation (sky.js diffSat; the shader's uIblSat holds factor - 1: unhooked materials 0)

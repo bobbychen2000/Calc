@@ -145,6 +145,8 @@ function applyViewLight(s) {
     if (dir) stage.setSun(s.az, s.el, 0);
   }
   stage.viewExp = s && Number.isFinite(s.ev) ? s.ev : 1;
+  if (stage.setLeafless) stage.setLeafless(!!(s && s.leafless));    // winter images: the bare crowns' lighter shade
+  if (stage.setSkyKey) stage.setSkyKey(s && s.sky);                  // a per-image sky (build.py SUNS sky: 'haze')
   if (stage.skyKey !== was) syncSky();
 }
 

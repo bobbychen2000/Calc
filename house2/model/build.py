@@ -78,23 +78,38 @@ VIEWS = {
 # brighter than p24: its open lawn 0.254 against the photo's 0.248, p24's paving 0.156 against 0.147, linear light).
 _V = 'frames_all/frames/frame_%06dms.jpg'
 SUNS = {
-    'photos/p01_768294.jpg': dict(az=328.0, el=44.0),     # south porch eave -> the walk's edge, west eave -> the column shafts
-    'photos/hero_721b4a.jpg': dict(az=329.0, el=44.0),    # the same shoot
+    # the front shoot, re-measured 2026-12-12 (round 6, out/tmp/r6/light/sundisp.py + pairtest.py): the light pattern
+    # on the samples whose lit / shaded state the candidate suns predict differently (lit under >= 90 % of a grid,
+    # shaded under <= 10 %), scored per material x facing class against the photo's own lit / shade midpoint, the
+    # ground classes (flagstone, mulch, lawn, pavers) left out -- the planting casts no shadow in the model, so the
+    # oaks' shade on the walk sides with any sun that shades it.  hero: az 325-340 x el 36-48, best 335 / 39 (0.81;
+    # 329 / 44 0.54, 345 / 46 off-grid, 0.77 on the coarse grid against 330 / 42's 0.89); p01 is weakly decisive
+    # (0.47-0.60 over the whole grid), its own best 336-338 / 32, the joint best 336 / 36 (hero 0.77, p01 0.52).
+    # The roof shingle and the cream trim (A-only samples of 329 against 345: 82 / 88 % read lit) side with the
+    # eastern sun, only the stone veneer / shingle siding of p01 (29 / 25 %) with 345: the walk-edge / column-shaft
+    # edges the old fit used are the oak-shaded ones
+    'photos/p01_768294.jpg': dict(az=336.0, el=36.0),
+    'photos/hero_721b4a.jpg': dict(az=335.0, el=39.0),
     'photos/p18_150f57.jpg': dict(az=330.0, el=31.0),     # trunk shadows on the mound (~1 h after p19-p26)
     'photos/p19_1e145e.jpg': dict(az=324.0, el=41.0),     # swing-set apex / beam / tyre swing on the chips
     'photos/p20_f249da.jpg': dict(az=322.0, el=35.0),
     'photos/p21_160d78.jpg': dict(az=320.0, el=40.0),     # the rear facade in open shade
-    'photos/p22_50e8b3.jpg': dict(az=321.0, el=40.0),     # umbrella shadow on the deck
+    # p22: umbrella shadow on the deck (321 / 40); re-measured 2026-12-12 by the disputed-sample test (sundisp.py,
+    # az 305-337.5 x el 32-48): all classes 325 / 40 0.937 (320 0.874), without the ground classes 322.5-325 / 42-46
+    # 0.854 -> 325 / 42 (0.912 / 0.853): the pool fixer saw the NE wall's shadow band on the deep floor too narrow
+    'photos/p22_50e8b3.jpg': dict(az=325.0, el=42.0),
     'photos/p26_cacb52.jpg': dict(az=317.0, el=40.0),
     'photos/p27_8c90d5.jpg': dict(az=320.0, el=40.0),     # the same shoot as p19-p26 (not fitted: no shadow edge)
-    'photos/p23_e4717a.jpg': dict(overcast=True, ev=2.1, az=320.0, el=40.0),
-    'photos/p24_5e2477.jpg': dict(overcast=True, az=320.0, el=40.0),
+    # leafless: the winter images (p23 / p24 overcast porch shots, the p28 / p29 aerials: the oaks and the orchard bare)
+    # -- the crowns keep stage.js CAN.leafless 0.6 of their shade; sky 'haze': the aerials' milky sky as seen
+    'photos/p23_e4717a.jpg': dict(overcast=True, ev=2.1, az=320.0, el=40.0, leafless=True),
+    'photos/p24_5e2477.jpg': dict(overcast=True, az=320.0, el=40.0, leafless=True),
     # the winter aerials (re-measured 2026-12-05, out/tmp/light_r5/sun: the light pattern, AUC per material / facing
     # class, p29 7.5-10 / 35-40 (0.873; 345 / 37 0.80), p28 10-12.5 at 37.5-40 (0.74; 345 / 37 0.60); the cast shadow
     # of the two-storey hip on the lower roof east of it in p29 lies on the 10 / 37 edge, 345 / 37 puts it ~0.6 m east,
     # on lit shingle -- the old azimuth had p28's roofs shadowed where the photo shows them lit)
-    'photos/p28_7ae0dd.jpg': dict(az=10.0, el=38.0),
-    'photos/p29_ddf5dc.jpg': dict(az=10.0, el=38.0),
+    'photos/p28_7ae0dd.jpg': dict(az=10.0, el=38.0, leafless=True, sky='haze'),
+    'photos/p29_ddf5dc.jpg': dict(az=10.0, el=38.0, leafless=True, sky='haze'),
 }
 # the video frames by their time in the video (ms), over the frames that exist (`frames_all/frames`): a shot's sun
 # covers every frame of its time window, whatever the step the registration used
