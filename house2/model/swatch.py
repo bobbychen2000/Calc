@@ -454,8 +454,9 @@ SWATCHES = [
     # r6 (light / looks judges: too saturated, flat): a little cooler and less saturated at the same luminance, the
     # aerial's own patches at 1.3 x their contrast (the photos' hp 2x the render's)
     # r6 pass 2 (looks judge 2: a little bright and yellow in the sunlit frames -- v153500 1.26, v25000 1.39, p28 1.32;
-    # B-R -56 against the photo's -31 at v153500): 0.88 x and a bluer green
-    dict(name='lawn', mats=['lawn'], ppm=32, delight=2.5, contrast=1.2, clip=(0.65, 1.4), albedo=(0.104, 0.183, 0.058),
+    # B-R -56 against the photo's -31 at v153500): 0.88 x; the hue only a little bluer (B / G 0.20 -> 0.25: at B / G 0.32
+    # the whole-lawn masks read B-R -34 .. -38 against the photos' -56 / -70 / -58 / -37 in hero / p01 / v25000 / p23)
+    dict(name='lawn', mats=['lawn'], ppm=32, delight=2.5, contrast=1.2, clip=(0.65, 1.4), albedo=(0.110, 0.183, 0.046),
          expect='lawn', pieces=[dict(photo='p29', px=(400, 1455), off=(0.0, 0.0), size=(5.8, 7.6))]),
     # synthetic turf: an 11 x 6.2 m field of the aerial clear of the trees' shadows (its two seams are the turf's).
     # r3b: a fresh mid green -- the aerial 107 119 53, p28 109 111 55, the video's top-down 99 114 56 against the r3
@@ -470,8 +471,9 @@ SWATCHES = [
     # r6 (judge: an orange-tan carpet, p01 1.81 -- photo 92 67 51 against 155 120 91 -- hp 16 against 30; hero 0.73):
     # 0.76 x, redder and less yellow (the photos' dark red-brown bark), more of its own contrast
     # r6 pass 2 (judge 2: a uniform red-brown carpet -- B-R -53 against -35, hp 0.35): less red at the same luminance,
-    # more of its own contrast
-    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.8, albedo=(0.17, 0.108, 0.077),
+    # more of its own contrast; then (render B-R -40 .. -48 against the photos' -5 .. -27 in v153500 / v25000 / p23) a
+    # brown nearer grey-brown, the same luminance
+    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.8, albedo=(0.15, 0.108, 0.086),
          expect='mulch', pieces=[dict(photo='p29', px=(1400, 1480), off=(1.47, -1.69), size=(1.8, 2.0))]),
     # wood chips: the grain from the play yard in p19 at 160-330 px/m (two sunlit fields between the swing frame's
     # legs and chains), quilted (chips have no grain direction); r3b: under it the aerial's own mottle of a clear

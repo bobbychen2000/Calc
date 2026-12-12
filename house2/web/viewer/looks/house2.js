@@ -50,8 +50,12 @@ const C = {
   shingleSiding: [0.33, 0.325, 0.31],
   // r6 pass 2 (light fix r2: after each image's gain / gamma fit every trim class reads ~0.70 x against paving / lawn /
   // roof in 7 of 8 sunny images; looks judge 2: shaded trim 0.81 -- hero 0.63, v153500 0.75, v25000 0.87, p20 1.05;
-  // light judge 2: trim / shingle 2.4 - 2.5 against the photos' 4.9 - 5.7): x1.08, the most a painted white allows
-  trim: [0.865, 0.855, 0.805],             // white casings, fascia, columns, railings: a soft white, B/R 0.93 (r4: r3's cream read khaki)
+  // light judge 2: trim / shingle 2.4 - 2.5 against the photos' 4.9 - 5.7 -- but on the looks judge's hero boxes the
+  // photo's trim / siding is 2.5 (0.334 / 0.134 linear), the render's 2.46: that 5.7 mixes in the darker taupe walls):
+  // trim relative to siding 0.89 (hero), 0.66 (v153500), 0.29 (v25000) of the photos' -> x1.10 over the judged white
+  // and satin 0.45; the cream kept (the whole-trim masks read B-R -13 / -21 in hero / p01, +25 only in p21's rear
+  // shade); the rest is the front's open-shade light (siding AND trim both dark there: hero 0.68 / 0.71, p01 0.69 / 0.66)
+  trim: [0.88, 0.87, 0.82],                // white casings, fascia, columns, railings: a soft white, B/R 0.93 (r4: r3's cream read khaki)
   gutter: [0.78, 0.77, 0.725],
   bronze: [0.050, 0.052, 0.058],           // window frames: dark bronze-grey (hero 60-75 in the shade with the sky's sheen, not black)
   espresso: [0.045, 0.032, 0.022],         // the front door: dark-brown stained wood (hero 21 18 13 in the porch's shade; r3's 0.017 read black)
@@ -378,7 +382,7 @@ const FLAG = {
   joint: 0.015, jointColor: [0.19, 0.185, 0.175], jointDepth: 0.005,
   bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.18, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.36, vein: 0.17, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
   mottle: { stains: [[[0.44, 0.455, 0.47], 0.27], [[0.52, 0.48, 0.42], 0.30], [[0.36, 0.37, 0.38], 0.16], [[0.46, 0.36, 0.27], 0.18], [[0.40, 0.30, 0.22], 0.09]], amount: 0.48, s1: 2.2, s2: 6, band: 0.2, lines: 0.05 },
-  palette: [[[0.415, 0.44, 0.47], 0.20], [[0.375, 0.395, 0.425], 0.13], [[0.455, 0.47, 0.485], 0.12],     // blue-grey
+  palette: [[[0.42, 0.44, 0.46], 0.20], [[0.38, 0.395, 0.415], 0.13], [[0.46, 0.47, 0.48], 0.12],     // blue-grey (pass 2: less blue)
     [[0.54, 0.49, 0.415], 0.18], [[0.50, 0.465, 0.41], 0.13], [[0.47, 0.455, 0.43], 0.09],                  // buff
     [[0.50, 0.41, 0.31], 0.08], [[0.45, 0.375, 0.31], 0.07]],                                               // rust
 };
@@ -1458,7 +1462,7 @@ export function register(lib) {
     };
     return m;
   });
-  const trimPaint = (ctx) => surface(ctx, { color: C.trim, roughness: 0.55, detail: { kind: 'fibre', size: 0.11, albedo: 0.035, normal: 0.05, rough: 0.06 }, macro: { s1: 1.7, s2: 6.1, amount: 0.035 } });
+  const trimPaint = (ctx) => surface(ctx, { color: C.trim, roughness: 0.45, detail: { kind: 'fibre', size: 0.11, albedo: 0.035, normal: 0.05, rough: 0.06 }, macro: { s1: 1.7, s2: 6.1, amount: 0.035 } });
   lib.add('trim_cream', trimPaint);
   lib.add('trim_white', trimPaint);
   lib.add('yard_column_white', trimPaint);
@@ -1501,9 +1505,12 @@ export function register(lib) {
   // patch's albedo 0.70 x (model/swatch.py 'shingle', a little bluer: p28 B-R +6 .. +10), the drawn relief kept beyond
   // the fade (swatchFlat default: the granular slate of p28), specular 0.05 -> 0.03.  The sky's light stays x 0.55 (at
   // 0.25 p28's shaded planes went near-black, r4b).  p01's low value is its sun (the porch roofs sunlit in the photo).
-  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], specular: 0.03, envMapIntensity: 0.55,
+  // r6 pass 2 (judge 2: the low rear frame v153500 1.68 - 1.78 x on the sunlit hip, p28's steep view 1.05): seen low a
+  // coursed roof shows its butts' shadow strips foreshortened -- the diffuse x 0.6 edge-on rising to x 1 from n.v 0.85
+  // (graze) -- and the granules' sky sheen at grazing (specular 0.03 -> 0.2: v25000's shaded front roof, 0.84)
+  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], specular: 0.2, envMapIntensity: 0.55, graze: [0.6, 0.3, 0.85],
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
-  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], specular: 0.03, envMapIntensity: 0.55,
+  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], specular: 0.2, envMapIntensity: 0.55, graze: [0.6, 0.3, 0.85],
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
   lib.add('solar', (ctx) => {
     const m = new THREE.MeshStandardMaterial({ map: solarTex(ctx), roughness: 0.16, metalness: 0.0 });
@@ -1618,8 +1625,9 @@ export function register(lib) {
     color, roughness: 1.0, swatchFade: [12, 40], detail: { kind: 'grit', size: 0.21, albedo: 0.3, normal: 0.5 }, macro: macro || { s1: 3.7, s2: 12, amount: 0.18 } });
   // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow brown drift (p18 at full
   // size: warm brown, R > G > B -- not olive)
-  // r6 pass 2: matte (specular 0.4), the drawn bits only up close, weedy-green damp patches at 0.5 - 2 m (macro)
-  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [25, 60], specular: 0.4,
+  // r6 pass 2: fine soil grit up close, weedy-green damp patches at 0.5 - 2 m (macro); the full dielectric sheen kept (a
+  // matte 0.4 put p18's backlit bank at 0.66 of the photo: its sheen toward the sun is the photo's light bank)
+  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [25, 60],
     normalScale: 0.6, detail: { kind: 'fibre', size: 0.15, albedo: 0.18, normal: 0.25 }, macro: { s1: 0.55, s2: 2.3, amount: 0.22, tint: [0.94, 1.05, 0.84], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
   lib.add('yard_soil', soil('h2bedsoil', [0.085, 0.06, 0.042], 655));
   lib.add('timber', (ctx) => timberLook(ctx, C.timber));

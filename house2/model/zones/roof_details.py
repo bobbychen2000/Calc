@@ -21,7 +21,8 @@ the thing above the shingles -- so panels, vents and skylights land where the ae
     a sloping eave; downspouts (round 5) only where a photograph shows one (SPOUTS: the front pipe in the inner
     corner left of the front gable, the garage's two north pipes), each tested against the house zone's built
     triangles down to the roof or ground it lands on; shingle caps on ridges and hips (folded light-grey bands, p28),
-    a pale metal flashing band round the deck.
+    a pale metal flashing band round the deck; round 6: the open valleys' light metal flashing (VALLEY_*: a 0.15 m band
+    on the built planes along every valley, the brightest lines on the roofs in every roof photo).
 """
 import json
 import os
@@ -1112,7 +1113,7 @@ def caps(geo):
         a, b = P[i], P[(i + 1) % len(P)]
         if np.linalg.norm(b - a) > 0.2:
             d = (b - a) / np.linalg.norm(b - a)
-            geo.prism('deck_flashing', band, a - d * 0.1, b + d * 0.1)
+            geo.prism('valley_metal', band, a - d * 0.1, b + d * 0.1)    # p28: a light metal rim (as the valleys)
     return n
 
 

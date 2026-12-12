@@ -319,6 +319,9 @@ uniform float surfSwatchFlat;   // the drawn relief's share left where the patch
 #ifdef SURF_SLOPE
 uniform vec4 surfSlope;         // courses on the sloped faces only (a board roof): course height, piece width (m), tone variation, butt shadow
 #endif
+#ifdef SURF_GRAZE
+uniform vec3 surfGraze;         // the colour x .x seen edge-on, x 1 from n.v .z up (smoothstep from n.v .y)
+#endif
 #ifdef SURF_SPEC
 uniform float surfSpecK;        // the specular reflectance x this (granular, dusty finishes: no sheen of the sky)
 #endif
@@ -332,6 +335,13 @@ const FRAG_ALBEDO = `
 #ifdef SURF_SWATCH
 surfFade = smoothstep( surfSwatchP.z, surfSwatchP.w, length( vViewPosition ) );
 diffuseColor.rgb = mix( diffuseColor.rgb * surfNearK, texture2D( surfSwatch, vSurfUv * surfSwatchP.xy ).rgb, surfFade );
+#endif
+#ifdef SURF_GRAZE
+{      // the face's own normal from the position's derivatives (flat or smooth meshes alike)
+  vec3 sgN = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );
+  float sgNV = abs( dot( sgN, normalize( vViewPosition ) ) );
+  diffuseColor.rgb *= mix( surfGraze.x, 1.0, smoothstep( surfGraze.y, surfGraze.z, sgNV ) );
+}
 #endif
 #ifdef SURF_MACRO
 {
@@ -525,6 +535,12 @@ export function surface(ctx, o) {
     U.surfBT = { value: bx };
     U.surfBTy = { value: by };
     U.surfBTk = { value: new THREE.Vector3(...o.boxTint.k) };
+  }
+  if (o.graze) {      // [k, n0, n1]: the colour x k seen edge-on rising to x 1 from n.v n0 to n1 -- a coursed roof seen low shows
+    // its course butts' shadow strips and the tabs' dark edges foreshortened into most of what is seen (r6 pass 2: the
+    // shingle 1.68 x the photo in the low rear frame v153500, 1.08 - 1.10 in the steep p28)
+    m.defines.SURF_GRAZE = '';
+    U.surfGraze = { value: new THREE.Vector3(...o.graze) };
   }
   if (o.faceK) {      // [r, g, b]: the upright faces' colour x this (a tile band whose top and faces differ)
     m.defines.SURF_FACE = '';
