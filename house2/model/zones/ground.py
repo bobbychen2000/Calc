@@ -1668,9 +1668,13 @@ def _hard_zf(eid):
     return lambda x, y: _paved_level(eid, np.ravel(x), np.ravel(y)).reshape(np.shape(x))
 
 
-def _grid_pts(pg):
+def _grid_pts(pg, step=None):
     """pg with a vertex wherever an edge crosses a line of the STEP grid _surface cuts by (round 6: the strip's long
-    chords met the grid-cut surface beside it at T-junctions -- hairline see-through cracks on the eased lawn)."""
+    chords met the grid-cut surface beside it at T-junctions -- hairline see-through cracks on the eased lawn).  With
+    step 0.25 (a sub-grid of STEP): the soft surfaces' boundaries densified at world-fixed points, so two neighbours
+    sharing a boundary get the same vertices on it whatever their own corners (round 6 fix pass: equal-part
+    segmentize put a 4 cm T-junction crack between the bed mulch and the unsegmentized rest, v144000)."""
+    step = step or STEP
     import shapely
     from shapely.geometry import Polygon, MultiPolygon
     ox, oy = plan.EXTENT[0], plan.EXTENT[1]
@@ -1682,9 +1686,9 @@ def _grid_pts(pg):
             ts = [0.0]
             for c0, c1, o in ((a[0], b[0], ox), (a[1], b[1], oy)):
                 if abs(c1 - c0) > 1e-9:
-                    g0, g1 = sorted(((c0 - o) / STEP, (c1 - o) / STEP))
+                    g0, g1 = sorted(((c0 - o) / step, (c1 - o) / step))
                     for gi in range(int(np.ceil(g0)), int(np.floor(g1)) + 1):
-                        t = (o + gi * STEP - c0) / (c1 - c0)
+                        t = (o + gi * step - c0) / (c1 - c0)
                         if 1e-6 < t < 1 - 1e-6:
                             ts.append(t)
             for t in sorted(set(ts)):
@@ -1706,7 +1710,7 @@ def _strip(geo, mat, pg, zf):
     import shapely
     if pg.is_empty:
         return
-    pg = _grid_pts(shapely.segmentize(pg, 0.25))
+    pg = _grid_pts(pg, 0.25)
     # cut by the STEP grid's cells first (round 6: ear-cut whole, a thin strip took 8 m triangles whose plane stood 3 cm
     # off the eased level at the paving's edge -- a see-through slot under it beside the service pad, p23)
     x0, y0, x1, y1 = pg.bounds
@@ -1917,17 +1921,17 @@ def _terrain():
             _surface(geo, mat, pg, zf=hz, uvf=_leg_uv if mat == 'walk_flagstone' else None)
             pieces.append((mat, pg, hz))
         elif hz is not None:                             # soft ground on its own level (OWN_MESH, pads)
-            _surface(geo, mat, pg, zf=hz)
+            _surface(geo, mat, _grid_pts(pg, 0.25), zf=hz)
         elif mat in LAWN_UP:                             # grass: proud of the beds, eased under the paving's edge
             zf = softs[LAWN_UP[mat]]
-            sp_ = shapely.segmentize(pg.difference(band), 0.25)
+            sp_ = _grid_pts(pg.difference(band), 0.25)
             st_ = pg.intersection(band)
             _surface(geo, mat, sp_, zf=zf)                   # (the strip's points too)
             _strip(geo, mat, st_, zf)
-            vv = [shapely.get_coordinates(q_) for q_ in (sp_, shapely.segmentize(st_, 0.25)) if not q_.is_empty]
+            vv = [shapely.get_coordinates(q_) for q_ in (sp_, _grid_pts(st_, 0.25)) if not q_.is_empty]
             grass.append((mat, pg, np.concatenate(vv) if vv else np.zeros((0, 2))))
         else:
-            _surface(geo, mat, shapely.segmentize(pg.difference(band), 0.25))
+            _surface(geo, mat, _grid_pts(pg.difference(band), 0.25))
             _strip(geo, mat, pg.intersection(band), soft)
     for mat, pg, hz, src in polys:
         pg = pg.intersection(ext).difference(taken)
@@ -1969,7 +1973,7 @@ def _terrain():
     # the rest: mulch inside the aerial's footprint, far ground outside it
     img = Polygon(plan.aerial_ring([(0, 0), (2500, 0), (2500, 1875), (0, 1875)], 0.0)).buffer(0)
     rest = ext.difference(taken)
-    _surface(geo, 'mulch', rest.intersection(img).difference(band))
+    _surface(geo, 'mulch', _grid_pts(rest.intersection(img).difference(band), 0.25))
     _strip(geo, 'mulch', rest.intersection(img).intersection(band), soft)
     _surface(geo, 'ground_far', rest.difference(img))
     _wall_lips(geo, placed + [('mulch', rest.intersection(img), None, 'rest')])
