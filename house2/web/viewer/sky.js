@@ -54,12 +54,7 @@ export const SKIES = {
       // An upright face's light 1.14 -> 1.26, one under a porch roof ~1.07 -> 1.09, a level face 1.43 -> 1.59 (the
       // photos' shaded paving 1.56 against the render's 1.28-1.47); the luminance unchanged.  Not in the white model
       // (stage.js `white`, skyRadiance `neutral`): the clay keeps the uniform desat.
-      // 2026-12-12 (round 6): upright 1.97 -> 2.8 (an upright face's open-shade light B/R ~1.27 -> ~1.42, luminance
-      // kept): the cream trim's open-shade / sunlit B/R, same image, photo 1.45 (v153500) against the render's 1.29, and
-      // the open-shade trim's B/R itself 1.27-1.44 in hero / p21 / v25000 / v153500 against 1.10-1.14 (ray-cast
-      // classes, round 6 objective; level faces matched already and keep 1.29).  The walls under a roof take their warm
-      // hue in looks/cover.js (covHid)
-      desatLo: 0.25, desatG: 0.3, diffSat: [1.29, 2.8, 3.1, 3.5],
+      desatLo: 0.25, desatG: 0.3, diffSat: [1.29, 1.97, 3.1, 3.5],
     },
     lightDesat: 0.8,            // (read by looks/water.js)
     // the WINTER AERIALS' sky as seen (build.py SUNS sky 'haze': p28 / p29; stage.js setSkyKey): a pale, milky blue

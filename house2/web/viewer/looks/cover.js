@@ -40,8 +40,6 @@ uniform vec4 uCovB;             // bounce: floors, walls, ceilings near the open
 float covBack = 0.0;            // share of the removed sky light to give back as bounce while a still refines
 float covUnder = 0.0;           // how far the point is under a roof (0 open .. 1 deep under it)
 float covUp = 0.0;              // ... for a face that looks up (a floor, a table top)
-float covHid = 0.0;             // an upright face under a roof: the share of its sky the roof hides, x 2.5, to 1
-float covSunLum = 5.0;          // the sun's luminance (0 under the overcast deck)
 float covAmbient( vec3 wp, vec3 wn ) {
   float up = max( wn.y, 0.0 ), down = max( - wn.y, 0.0 ), side = 1.0 - abs( wn.y );
   float kDown = uCovB.z;
@@ -65,7 +63,6 @@ float covAmbient( vec3 wp, vec3 wn ) {
   covBack = cov * ( up * uCovB.x * ( 1.0 - fFloor ) + side * uCovB.y * ( 1.0 - fWall ) );
   covUnder = cov * ( up * ( 1.0 - fFloor ) + side * ( 1.0 - fWall ) + down );
   covUp = cov * up * ( 1.0 - fFloor );
-  covHid = cov * side * clamp( 2.5 * ( 1.0 - fWall ), 0.0, 1.0 );
   return k;
 }
 `;
@@ -82,7 +79,6 @@ const MAIN = /* glsl */`
     // toward the hidden sun is faint: p23 / p24 now have a fixed az / el, so the term is deterministic there)
     vec3 covSun = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz;
     float covSunL = dot( directionalLights[ 0 ].color, vec3( 0.2126, 0.7152, 0.0722 ) );
-    covSunLum = covSunL;
     covK *= 1.0 + 0.14 * clamp( covSunL / 4.0, 0.35, 1.0 ) * ( 1.0 - abs( covWn.y ) ) * dot( normalize( covWn.xz + 1e-5 ), normalize( covSun.xz + 1e-5 ) );
   }
   #endif
@@ -99,14 +95,6 @@ const MAIN = /* glsl */`
       if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) * canV );
     #endif
     iblIrradiance = iblIrradiance * covK + uSkyOff * covW * covBack;
-    // 2026-12-12 (round 6, pass 2): an upright face deep under a roof also loses the bright near field an open wall sees
-    // (its foreground is the shaded porch floor, its sky a low band) -- x (1 - 0.45 covHid).  Measured on EXACT-material
-    // pairs (one albedo both sides; ray-cast classes, covered = a ray 45 deg up off the face meets the roof within 4 m):
-    // covered / open-shade ratio, render / photo, ln: +0.42 [68 %: +0.26, +0.58] over 15 pairs in 9 images (hero trim
-    // +0.43 / shingle +0.87, v153500 +0.45 / +0.50, v25000 +0.67 / +0.60, v133400 +0.66 / +0.74, p26 +0.57; p01 / p21
-    // +0.07 / +0.02; p23 trim -1.19 the one other way) -- the porch walls read 0.9-1.0 of the open-shade wall where the
-    // photos show 0.4-0.6 (out/tmp/r6/light/p2/exmat.py)
-    iblIrradiance *= 1.0 - 0.45 * covHid;
     #ifdef ENVMAP_TYPE_CUBE_UV
       // A floor or a table top under a roof is not lit from the zenith (the roof) but from the sides: the low sky, the
       // sunlit garden.  The image-based light of an up-facing normal is the zenith's -- the darkest there is in the
@@ -116,25 +104,12 @@ const MAIN = /* glsl */`
         vec3 covS = 0.5 * ( getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.70, 0.25, 0.66, 0.0 ) ).xyz ) ) + getIBLIrradiance( normalize( ( viewMatrix * vec4( - 0.66, 0.25, - 0.70, 0.0 ) ).xyz ) ) );
         // (0.8 measured 2026-12-05: p23's covered deck 0.66 -> 0.73 of its open deck (photo 0.96), but p21's loggia
         // floor 1.23 -> 1.55 x the photo's: kept at 0.6)
-        // 2026-12-12 (round 6): 0.8 under a diffuse sky only (no sun: the overcast deck, dusk) -- p21 is a sunny photo,
-        // so it keeps 0.6; under the overcast deck the open floor's reference is the deck itself (no sun term to
-        // compare with) and the side light a covered floor sees is the bright horizon band and the lit lawn: p23's
-        // covered / open paving (same flagstone, same image) read 0.61 of the photo's 0.94 (n 2423 / 8136, ray-cast
-        // classes with a 45 deg cover test), p24's 0.88 of the photo's 1.37 (n 272) -- x 1.33 puts them at ~0.8 / ~1.15
-        iblIrradiance = mix( iblIrradiance, covS * mix( 0.8, 0.6, smoothstep( 0.6, 2.0, covSunLum ) ), covUp );
+        iblIrradiance = mix( iblIrradiance, covS * 0.6, covUp );
       }
     #endif
     // under a roof the blue zenith is what the roof hides: the light left comes from the low sky and off the sunlit
     // ground and walls -- near neutral, a little warm (a table top under the porch is grey in p23, not navy)
     iblIrradiance = mix( iblIrradiance, dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.05, 1.0, 0.93 ), 0.85 * covUnder );
-    // 2026-12-12 (round 6): an UPRIGHT face under a roof takes the warm hue of what it sees below the roof's edge -- the
-    // sunlit garden, the deck, the lawn, the trees and the shrubs round a porch (the analytic sky's low band is open blue
-    // sky, which round a real porch it mostly is not).  The share: how much of the face's sky the roof hides (x 2.5),
-    // 0.7 of the way to a warm grey (luminance kept).  Measured (round 6 objective, ray-cast classes: covered = a ray
-    // up 45 deg off the face meets the roof within 4 m): cream trim B/R covered / open shade, photos 0.58 (hero) ..
-    // 0.53 (v153500) .. 0.39 (v133400), render 0.92 / 0.81 / 1.03 -- the covered light read as blue as the open shade's.
-    // Not in the white model (uIblSat.w 0 there: the clay ground bounces neutral)
-    if ( uIblSat.w > 0.0 ) iblIrradiance = mix( iblIrradiance, dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.08, 1.0, 0.82 ), 0.7 * covHid );
     radiance *= mix( 1.0, covK, 0.75 );
   #endif
 }
@@ -193,7 +168,7 @@ export class Cover {
         .replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <lights_fragment_end>', MAIN + '#include <lights_fragment_end>');
     };
-    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-8'; };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-6'; };
     return m;
   }
 

@@ -192,22 +192,7 @@ export const LOOK = {
   day: { exposure: 1.0, sun: 5.3, sunColor: 0xfff5e8, env: 0.95, levelEl: 45, levelK: 0.7 },
   // dusk: its glow stands in one fixed direction (az: the looks' dusk was tuned with the old sun 345 + 95), not the
   // chosen view's sun turned by 95 deg (every view had its own dusk)
-  // (round 6: env 1.45 -> 0.9, sun 0.45 -> 0.35 -- judge r2: dusk had read only 29 % darker than the day; the lamps
-  // below carry the scene's near light)
-  dusk: { exposure: 1.0, sun: 0.35, sunColor: 0xffc4a4, env: 0.9, az: 80 },
-  // dusk lamps: a shadowless PointLight on every fixture of these materials (connected pieces clustered within 0.8 m:
-  // the GLB holds one mesh a part and material), shown at dusk only; [colour, candela, reach m, height offset m from the
-  // piece's top (from its centre: 'c'), priority].  At most 10 on desktops, 5 on phones (the highest priority first,
-  // then the nearest the house's centre): every lit fragment walks them all.
-  lamps: {
-    fx_lamp_glow: [0xffb868, 1.6, 6.0, 'c', 0],           // the arbor's hanging lanterns
-    fx_can_glow: [0xffd6a4, 1.4, 5.0, -0.12, 1],          // porch ceiling cans (none built yet: picked up when they are)
-    light_glow: [0xffd2a0, 0.5, 2.5, 0.02, 2],            // path-light heads
-    light_fixture: [0xffd2a0, 0.5, 2.5, 0.06, 2],         // path lights without a glow head (skipped within 0.5 m of one)
-    fx_step_glow: [0xffc98a, 0.25, 1.6, 'c', 3],
-    pool_light: [0x9fe6ff, 0.3, 3.0, 'pool', 4],          // the pool's lenses: a faint cyan uplight at the water line
-  },
-  lampMax: 10, lampMaxPhone: 5,
+  dusk: { exposure: 1.0, sun: 0.45, sunColor: 0xffc4a4, env: 1.45, az: 80 },
   // overcast (build.py SUNS overcast: p23 / p24): no sun -- the whole light from the cloud deck (sky.js SKIES.overcast,
   // whose light scale sets the level: level open ground as bright as the photographs show it, which a photographer
   // exposes up), the sun's direction kept for the dome's faint brightening and the looks' form term; env as the day's
@@ -373,49 +358,7 @@ export class Stage {
   setCentre(p) {
     this.centre.copy(p);
     this.controls.target.copy(p);
-    this.lampsBuilt = false;              // a (new) model: its fixtures are found again at the next dusk
     this.applyLight();
-  }
-
-  // dusk lamps (LOOK.lamps): built from the scene's fixtures the first time it is dusk with a model loaded, shown only
-  // at dusk (hidden lights do not count in three's light set: one more program variant each, compiled once)
-  syncLamps() {
-    const dusk = this.time === 'dusk';
-    if (dusk && !this.lampsBuilt && this.scene) {
-      if (this.lampGroup) { this.scene.remove(this.lampGroup); this.lampGroup = null; }
-      const T = LOOK.lamps, found = [], v = new THREE.Vector3();
-      this.scene.traverse((o) => {
-        const n = o.isMesh && o.userData.matName;
-        if (!n || !T[n] || !o.geometry || !o.geometry.attributes.position) return;
-        const P = o.geometry.attributes.position, cl = [];
-        o.updateMatrixWorld();
-        for (let i = 0; i < P.count; i++) {
-          v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
-          let c = cl.find((q) => q.c.distanceTo(v) < 0.8);
-          if (!c) cl.push(c = { c: v.clone(), lo: v.clone(), hi: v.clone(), sum: new THREE.Vector3(), k: 0 });
-          c.lo.min(v); c.hi.max(v); c.sum.add(v); c.k++;
-        }
-        for (const c of cl) found.push({ n, cfg: T[n], ctr: c.sum.multiplyScalar(1 / c.k), top: c.hi.y });
-      });
-      const glows = found.filter((f) => f.n === 'light_glow');
-      const lamps = found.filter((f) => f.n !== 'light_fixture' || !glows.some((g) => Math.hypot(g.ctr.x - f.ctr.x, g.ctr.z - f.ctr.z) < 0.5));
-      lamps.sort((a, b) => a.cfg[4] - b.cfg[4] || a.ctr.distanceTo(this.centre) - b.ctr.distanceTo(this.centre));
-      const g = new THREE.Group();
-      g.name = 'dusk_lamps';
-      for (const f of lamps.slice(0, this.phone ? LOOK.lampMaxPhone : LOOK.lampMax)) {
-        const [col, cd, reach, off] = f.cfg;
-        const L = new THREE.PointLight(col, cd, reach, 2);
-        L.castShadow = false;
-        L.position.copy(f.ctr);
-        if (off === 'pool') L.position.y = 0.0;                    // the water line (pool deck = 0)
-        else if (off !== 'c') L.position.y = f.top + off;
-        g.add(L);
-      }
-      this.lampGroup = g;
-      this.scene.add(g);
-      this.lampsBuilt = true;
-    }
-    if (this.lampGroup) this.lampGroup.visible = dusk;
   }
 
   // ms > 0: swept there (the shortest way round in azimuth) with the shadows following; the image-based light, whose
@@ -534,7 +477,6 @@ export class Stage {
     this.shadowsChanged();
     this.envGain = L.env;                // the image-based light is this much brighter than the sky looks: mirror-like
                                          // materials (glass, water) divide their envMapIntensity by it (stage.envGain)
-    this.syncLamps();
     this.bounceDirty = true;
     this.needs = true;
   }

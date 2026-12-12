@@ -380,7 +380,8 @@ def lounge():
     F.teak_sofa(geo, LOUNGE['sofa_s'], -135.0, length=1.75, pillows=2, seed=2)     # faces NW
     F.teak_armchair(geo, LOUNGE['chair_n'], -20.0, seed=3)
     F.teak_armchair(geo, LOUNGE['chair_e'], -70.0, seed=4)
-    F.teak_coffee_table(geo, LOUNGE['coffee'], 45.0, length=1.45, width=1.20, height=0.36)
+    # round 6 pass 3: 1.40 x 0.95 (p22 sees it 103 px across, 0.9-1.0 m; frame 140500 0.97 x 1.40)
+    F.teak_coffee_table(geo, LOUNGE['coffee'], 45.0, length=1.40, width=0.95, height=0.36)
     side_table(geo, LOUNGE['side_wood'], 45.0)
     side_table(geo, LOUNGE['side_dark'], 45.0, mat='furniture_wood')     # looks r4: silvered teak like the set (p24)
     umbrella(geo, UMBRELLA, top=3.17)                  # finial 3.17 (p22 / p23 / p26 re-triangulated, r3)
@@ -408,6 +409,13 @@ def stool(geo, L, x, y, back=True, s=0.38):
             top = h + 0.36 if (back and sy > 0) else h - 0.04
             L.box(geo, TEAK, (cx - 0.022, cy - 0.022, 0), (cx + 0.022, cy + 0.022, top), 'xXyYZ')
     L.box(geo, TEAK, (x - s / 2, y - s / 2 + 0.01, 0.25), (x + s / 2, y - s / 2 + 0.04, 0.29))
+    if not back:                                   # p20: a deep apron under the slatted seat, a stretcher all round
+        for sx in (-1, 1):
+            L.box(geo, TEAK, (x + sx * s / 2 - (0.02 if sx > 0 else 0.0), y - s / 2, h - 0.11),
+                  (x + sx * s / 2 + (0.0 if sx > 0 else 0.02), y + s / 2, h - 0.04), 'xXyYz')
+            L.box(geo, TEAK, (x - s / 2, y + sx * s / 2 - (0.02 if sx > 0 else 0.0), h - 0.11),
+                  (x + s / 2, y + sx * s / 2 + (0.0 if sx > 0 else 0.02), h - 0.04), 'xXyYz')
+        L.box(geo, TEAK, (x - s / 2 + 0.01, y + s / 2 - 0.04, 0.25), (x + s / 2 - 0.01, y + s / 2 - 0.01, 0.29))
     if back:
         for z in (h + 0.14, h + 0.27):
             L.box(geo, TEAK, (x - s / 2, y + s / 2 - 0.04, z), (x + s / 2, y + s / 2 - 0.015, z + 0.07))
@@ -514,6 +522,36 @@ def vine_mat(geo, L, poly, z0, h_of, seed=5, step=0.22, mat='yard_vine'):
                        L.pt(p[0], p[1], z0 + 0.04)])
 
 
+def _grill_hood(geo, L, x0, x1, yb, z0):
+    """The grill's hood along local x (x0..x1) over z0: a flat back at y = yb rising to a rounded top corner, the top
+    rounding over to the front 0.50 m out (p20's NE end plate), flat end plates; smooth normals round the curve."""
+    prof = [(0.0, 0.0), (0.0, 0.16), (0.0, 0.27), (0.008, 0.302), (0.03, 0.322), (0.08, 0.332), (0.17, 0.33),
+            (0.25, 0.315), (0.32, 0.288), (0.38, 0.248), (0.43, 0.196), (0.465, 0.137), (0.488, 0.07), (0.50, 0.0)]
+    P = np.array(prof)
+    n = len(P)
+    T = np.zeros_like(P)
+    T[1:-1] = P[2:] - P[:-2]
+    T[0], T[-1] = P[1] - P[0], P[-1] - P[-2]
+    T[:3] = (0.0, 1.0)                                      # the flat back
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    Nl = np.stack([-T[:, 1], T[:, 0]], 1)                   # outward (back -> -y, top -> +z)
+    V, N, UV, F_ = [], [], [], []
+    for x in (x0, x1):
+        for (py, pz), (ny, nz) in zip(P, Nl):
+            V.append(L.pt(x, yb + py, z0 + pz))
+            N.append(ny * L.ey + nz * UP)
+            UV.append((x, py + pz))
+    for i in range(n - 1):
+        a, b, c, d = i, i + 1, n + i + 1, n + i
+        F_ += [(a, b, c), (a, c, d)]
+    F._add(geo, STEEL, V, N, UV, F_)
+    for x, sgn in ((x0, -1.0), (x1, 1.0)):
+        ring = [L.pt(x, yb + py, z0 + pz) for py, pz in P]
+        if (np.cross(ring[1] - ring[0], ring[-1] - ring[0]) @ (sgn * L.ex)) < 0:
+            ring = ring[::-1]
+        geo.poly(STEEL, ring)
+
+
 def arbor():
     geo = Geo()
     L = Fr((AR_O[0], AR_O[1], 0.0), AR_ANG)
@@ -561,10 +599,14 @@ def arbor():
     for dx, dy, r in ((0.42, 0.30, 0.07), (0.55, 0.12, 0.05)):
         geo.cylinder('bark', L.pt(cx + dx, cy + dy, gz(*L.pt(cx + dx, cy + dy)[:2]) - 0.1),
                      L.pt(cx + dx - 0.25, cy + dy + 0.15, AR_TOP), r, n=7, cap=False)
-    # bar on the pool row (p20 / p26): stone body from 1.35 m NE of the SW column (p26: its SW end) to the NE column's
-    # pier; a raised bar top (1.02-1.08) on the pool side with the stools beyond it, a lower work counter (0.90) on the
-    # kitchen side (p20: its edge at y -0.9 .. -1.07) with a dark fridge niche and open shelves under it
-    bx0, bx1 = 1.35, 4.414 + 0.32
+    # bar on the pool row (p20 / p26): stone body to the NE column's pier; a raised bar top (1.02-1.08) on the pool
+    # side with the stools beyond it, a lower work counter (0.90) on the kitchen side (p20: its edge at y -0.9 .. -1.07)
+    # with a dark fridge niche and open shelves under it.  Round 6 pass 3: the stone starts 1.79 m NE of the SW column
+    # (p20: the kitchen face's SW pier edge at u 1135 = local x 1.79, paving and the backless stools under the top left
+    # of it; p26: paving between the stool legs on the pool side), so the raised top's SW end is a 0.5 m cantilever
+    # (knee space for the two backless stools).  p20 on the face y -0.92: pier 1.79-2.00, fridge panel 2.00-2.62,
+    # stone 2.62-2.85, open shelves 2.85-3.50
+    bt0, bx0, bx1 = 1.28, 1.79, 4.414 + 0.32           # top's SW end, the stone's SW end, the NE end
     L.box(geo, STONE, (bx0, -0.92, -0.45), (bx1, -0.20, 0.90), 'xXyY')
     L.box(geo, STONE, (bx0, -0.20, -0.45), (bx1, 0.15, 1.02), 'xXyY')
     L.box(geo, STONE, (bx0, -0.92, 0.90), (2.10, -0.20, 1.02), 'xXy')                         # SW end: high all through
@@ -572,20 +614,18 @@ def arbor():
     L.box(geo, STONE, (4.414 - 0.33, -0.33, -0.45), (bx1, 0.33, 1.02), 'xXyY')                 # the column's pier
     # p20 (bar20): the raised top covers the whole depth over the SW end (x < 2.10), the work counter starts there
     L.box(geo, CAP, (2.10, -0.96, 0.90), (bx1 + 0.04, -0.20, 0.95), 'XyYzZ')                 # work counter
-    L.box(geo, CAP, (bx0 - 0.07, -0.96, 1.02), (2.10, 0.40, 1.08))                           # raised top, SW end
+    L.box(geo, CAP, (bt0, -0.96, 1.02), (2.10, 0.40, 1.08))                                  # raised top, SW end
     L.box(geo, CAP, (2.10, -0.23, 1.02), (bx1 + 0.05, 0.40, 1.08), 'XyYzZ')                  # raised bar top
-    L.box(geo, 'yard_soot', (2.10, -0.925, 0.10), (2.66, -0.92, 0.84), 'y')                  # fridge niche
-    L.box(geo, 'furn_black', (2.14, -0.94, 0.12), (2.62, -0.925, 0.82), 'xXyzZ')             # its door
-    L.box(geo, 'yard_soot', (2.72, -0.925, 0.10), (3.50, -0.92, 0.84), 'y')                  # open shelves
+    L.box(geo, 'yard_soot', (2.00, -0.925, 0.10), (2.62, -0.92, 0.84), 'y')                  # fridge niche
+    L.box(geo, 'furn_black', (2.03, -0.94, 0.12), (2.59, -0.925, 0.82), 'xXyzZ')             # its door
+    L.box(geo, 'yard_soot', (2.85, -0.925, 0.10), (3.50, -0.92, 0.84), 'y')                  # open shelves
     for z in (0.10, 0.45, 0.80):
-        L.box(geo, CAP, (2.72, -0.92, z - 0.03), (3.50, -0.70, z))
-    # two backless stools at the SW end (p20: beside the bar's end, facing it), four backed ones on the pool side
-    # Round 6 pass 2: the stools wider and ~0.06 m further NE -- p26 (square on to the bar) has the backed stools'
-    # SW edges on the model's and their NE edges ~9 px (0.13 m) beyond: ~0.46-0.5 m wide, centres +0.05; p20 has the
-    # backless pair ~35 px right of the model's, ~14 px of it the camera's own offset at the bar's SW end
-    for x, y, back in ((1.11, -0.60, False), (1.11, -0.10, False), (1.77, 0.65, True), (2.42, 0.65, True),
+        L.box(geo, CAP, (2.85, -0.92, z - 0.03), (3.50, -0.70, z))
+    # two backless stools under the SW end's cantilever (p20: seats 0.44 square at z 0.74, centres (1.24, -0.45) and
+    # (1.20, 0.11) -- the far one's back under the top), four backed ones on the pool side (p26: ~0.46 wide)
+    for x, y, back in ((1.24, -0.45, False), (1.20, 0.11, False), (1.77, 0.65, True), (2.42, 0.65, True),
                        (3.08, 0.65, True), (3.75, 0.65, True)):
-        stool(geo, L, x, y, back=back, s=0.46 if back else 0.42)
+        stool(geo, L, x, y, back=back, s=0.46 if back else 0.44)
     # BBQ counter inside the back row (p20: its back face just NW of the SE columns), the grill under the middle of
     # the SE beam (a ~1.15 m built-in grill with a rounded lid), an L return with the sink from its NE end toward the
     # bar, inside the NE column
@@ -599,18 +639,19 @@ def arbor():
     L.box(geo, CAP, (lx0 - 0.04, gy1 + 0.04, 0.90), (lx1 + 0.04, ly1 + 0.04, 0.95))
     L.box(geo, STONE, (3.69, ly1, -0.45), (3.89, -0.96, 0.86), 'xXY')
     L.box(geo, CAP, (3.67, ly1, 0.86), (3.91, -0.96, 0.90), 'xXzZ')
-    # the grill under the middle of the SE beam: round 5, the hood top's two ends on p20 (pinhole, rms 1.06) cut with the
-    # hood's mid plane: local x 1.60 / 2.66 -> centre 2.13, half-length 0.53 (r3 2.16 / 0.51; the r3 checker's 2.10 / 0.55)
-    # Round 6 pass 2: the lid 0.25 tall (was 0.22): p20's hood silhouette top 1.35 at its SW end / 1.375-1.39 at the NE
-    # end (rays on the hood's mid plane), its NE end cap ~75 px tall against the model's 42.  The length is kept: the
-    # top line's ends lie at local x 1.57 / 2.64 (the model's 1.60 / 2.66, within 7 px); the r6 judge's '40 px too far
-    # SW' compared the model's end-cap foot with the photo's top, the SW cap's foot being hidden by the shrub
-    xg, yg, hl = 2.13, (gy0 + gy1) / 2, 0.53
-    L.box(geo, STEEL, (xg - hl - 0.01, gy0 + 0.05, 0.95), (xg + hl + 0.01, gy1 - 0.05, 1.12))
-    a_, b_ = L.pt(xg - hl, yg - 0.03, 1.12), L.pt(xg + hl, yg - 0.03, 1.12)
-    geo.prism_smooth(STEEL, [(0.25 * math.cos(t), 0.25 * math.sin(t)) for t in np.linspace(0, math.pi, 9)] +
-                     [(-0.25, 0.0)], a_, b_)                                                   # the rounded lid
-    L.box(geo, STEEL, (xg - 0.49, gy1 - 0.01, 0.30), (xg + 0.49, gy1 + 0.015, 0.84), 'xXYzZ')   # doors
+    # the grill under the middle of the SE beam.  Round 6 pass 3 (p20 sees its BACK, from the SE): a flat back rising
+    # straight to the top, the hood rounding over to the cook's side (NW), flat end plates -- not a half cylinder.  On
+    # p20's rays: the NE end plate (plane x 2.70) back edge y -3.74 from z ~1.10 to 1.39, top (y -3.57, z 1.43), front
+    # (-3.35, 1.28) / (-3.24, 1.10); the back's SW / NE edges (plane y -3.73) at x 1.74 / 2.70 (the top line's ends
+    # 1.75 / 2.76): 0.96 m long, centre 2.22 (the half cylinder 1.60-2.66 bulged its back 0.13 m past the photo's SW end)
+    gxa, gxb, gyb = 1.745, 2.70, -3.74
+    xg = (gxa + gxb) / 2
+    L.box(geo, STEEL, (gxa - 0.005, gyb - 0.01, 0.95), (gxb + 0.005, -3.22, 1.10))           # the firebox / body
+    _grill_hood(geo, L, gxa, gxb, gyb, 1.10)
+    for xh in (xg - 0.33, xg + 0.33):                                                        # handle stand-offs
+        bar(geo, STEEL, L.pt(xh, -3.235, 1.21), L.pt(xh, -3.17, 1.21), 0.02, 0.02)
+    geo.cylinder(STEEL, L.pt(xg - 0.38, -3.16, 1.21), L.pt(xg + 0.38, -3.16, 1.21), 0.012, n=6)
+    L.box(geo, STEEL, (xg - 0.45, gy1 - 0.01, 0.30), (xg + 0.45, gy1 + 0.015, 0.84), 'xXYzZ')   # doors
     L.box(geo, STEEL, (lx0 + 0.12, -3.02, 0.951), (lx0 + 0.50, -2.62, 0.956), 'Z')           # sink (p20)
     geo.cylinder(STEEL, L.pt(lx0 + 0.58, -2.82, 0.95), L.pt(lx0 + 0.58, -2.82, 1.25), 0.012, n=6)
     # lanterns (p20 / p26): each hangs from a dark scroll bracket on the column's face toward the bay's middle along
