@@ -109,7 +109,10 @@ SUNS = {
     # az 305-337.5 x el 32-48): all classes 325 / 40 0.937 (320 0.874), without the ground classes 322.5-325 / 42-46
     # 0.854 -> 325 / 42 (0.912 / 0.853): the pool fixer saw the NE wall's shadow band on the deep floor too narrow
     'photos/p22_50e8b3.jpg': dict(az=325.0, el=42.0),
-    'photos/p26_cacb52.jpg': dict(az=317.0, el=40.0),
+    # p26: re-measured 2026-12-12 (round 6, pool fixer's ledge shadow: 27 px photo vs 7 px render) by the disputed-sample
+    # test (az 295-345 x el 30-50, ground / plants out, 31,845 disputed samples): 325-330 / 37.5-40 0.678-0.679 against
+    # 317 / 40 ~0.61 and 320 / 40 0.633 -> 327 / 39 (p22, the same afternoon, 325 / 42)
+    'photos/p26_cacb52.jpg': dict(az=327.0, el=39.0),
     'photos/p27_8c90d5.jpg': dict(az=320.0, el=40.0),     # the same shoot as p19-p26 (not fitted: no shadow edge)
     # leafless: the winter images (p23 / p24 overcast porch shots, the p28 / p29 aerials: the oaks and the orchard bare)
     # -- the crowns keep stage.js CAN.leafless 0.6 of their shade; sky 'haze': the aerials' milky sky as seen

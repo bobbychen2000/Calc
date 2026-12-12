@@ -1707,14 +1707,25 @@ def _strip(geo, mat, pg, zf):
     if pg.is_empty:
         return
     pg = _grid_pts(shapely.segmentize(pg, 0.25))
+    # cut by the STEP grid's cells first (round 6: ear-cut whole, a thin strip took 8 m triangles whose plane stood 3 cm
+    # off the eased level at the paving's edge -- a see-through slot under it beside the service pad, p23)
+    x0, y0, x1, y1 = pg.bounds
+    ox, oy = plan.EXTENT[0], plan.EXTENT[1]
+    I, J = np.meshgrid(np.arange(int(np.floor((x0 - ox) / STEP)), int(np.ceil((x1 - ox) / STEP))),
+                       np.arange(int(np.floor((y0 - oy) / STEP)), int(np.ceil((y1 - oy) / STEP))))
+    cx, cy = ox + I.ravel() * STEP, oy + J.ravel() * STEP
+    cells = shapely.box(cx, cy, cx + STEP, cy + STEP)
+    shapely.prepare(pg)
+    cells = cells[shapely.intersects(pg, cells)]
     P2 = []
-    for p in getattr(pg, 'geoms', [pg]):
-        if p.geom_type != 'Polygon' or p.area < 1e-5:
-            continue
-        rings = [np.asarray(p.exterior.coords)[:-1]] + [np.asarray(h.coords)[:-1] for h in p.interiors]
-        allp = np.vstack(rings)
-        tri = earcut.triangulate_float64(allp, np.cumsum([len(r) for r in rings]).astype(np.uint32))
-        P2.append(allp[tri.reshape(-1, 3)])
+    for g in shapely.intersection(pg, cells):
+        for p in getattr(g, 'geoms', [g]):
+            if p.geom_type != 'Polygon' or p.area < 1e-7:
+                continue
+            rings = [np.asarray(p.exterior.coords)[:-1]] + [np.asarray(h.coords)[:-1] for h in p.interiors]
+            allp = np.vstack(rings)
+            tri = earcut.triangulate_float64(allp, np.cumsum([len(r) for r in rings]).astype(np.uint32))
+            P2.append(allp[tri.reshape(-1, 3)])
     if not P2:
         return
     P2 = np.vstack(P2)
@@ -1791,6 +1802,13 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None)
                         m = BANK_MAT if max(za - ba, zc - bc) > 0.14 else mat
                     T.setdefault(m, []).append(([(A[0], A[1], za), (B[0], B[1], zc), (B[0], B[1], bc)], nn))
                     T[m].append(([(A[0], A[1], za), (B[0], B[1], bc), (A[0], A[1], ba)], nn))
+                    if z2 is not None and nn @ np.r_[nrm, 0.0] > 0 and max(z2[i] - za, z2[i + 1] - zc) > -0.005:
+                        # the soft ground beside stands up to 2 cm above the edge (a strip eased onto a paving piece
+                        # set lower than the terrain): a low face of the paving's edge up to it, seen from the paving
+                        # (round 6: a slot under the strip at the service pad's north edge, p23)
+                        ua, uc = max(z2[i] + 0.005, za - 0.02), max(z2[i + 1] + 0.005, zc - 0.02)
+                        T[m].append(([(A[0], A[1], ua), (B[0], B[1], uc), (B[0], B[1], zc - 0.02)], -nn))
+                        T[m].append(([(A[0], A[1], ua), (B[0], B[1], zc - 0.02), (A[0], A[1], za - 0.02)], -nn))
     for m, tt in T.items():
         V = np.array([t for t, _ in tt], float)
         Nn = np.array([n for _, n in tt], float)
