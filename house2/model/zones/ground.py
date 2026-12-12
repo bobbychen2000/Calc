@@ -1085,26 +1085,76 @@ def _wall_pieces(line, piece=3.0):
             yield a + (b - a) * t0, a + (b - a) * t1, k, t0, t1, (bool(i == 0 and bend[k]), bool(i == n - 1 and bend[k + 1]))
 
 
+def _wall_frame(line, w, piece=3.0):
+    """A wall's pieces (_wall_pieces) as one mitred run: P (M+1, 2) the joints on the centre line (the line's ends
+    run on by w / 2), D (M, 2) the pieces' unit directions, O (M+1, 2) the joints' offset vectors (P + O * h lies on
+    BOTH adjoining pieces' lines offset by h: the mitre), MD (M+1, 2) the mitre planes' normals (along the wall), and
+    per piece (k, t0, t1).  Every bend is mitred, so neighbouring pieces share their corner points (round 6: abutting
+    boxes left see-through slots at the bends -- 5 cm at a 6.8 deg bend of wall_lawn_east)."""
+    pcs = [(np.asarray(p, float), np.asarray(q, float), k, t0, t1) for p, q, k, t0, t1, _ in _wall_pieces(line, piece)
+           if np.linalg.norm(np.asarray(q) - np.asarray(p)) > 1e-6]
+    if not pcs:
+        return None
+    D = np.array([(q - p) / np.linalg.norm(q - p) for p, q, *_ in pcs])
+    Nn = np.stack([-D[:, 1], D[:, 0]], -1)
+    P = np.array([pcs[0][0]] + [q for _, q, *_ in pcs])
+    P[0] = P[0] - D[0] * w / 2
+    P[-1] = P[-1] + D[-1] * w / 2
+    M = len(pcs)
+    O = np.zeros((M + 1, 2))
+    MD = np.zeros((M + 1, 2))
+    O[0], O[M], MD[0], MD[M] = Nn[0], Nn[-1], D[0], D[-1]
+    for j in range(1, M):
+        m = Nn[j - 1] + Nn[j]
+        if np.linalg.norm(m) < 1e-9:                     # a reversal: no mitre
+            O[j], MD[j] = Nn[j], D[j]
+            continue
+        m = m / np.linalg.norm(m)
+        O[j] = m / max(float(m @ Nn[j - 1]), 0.3)
+        md = D[j - 1] + D[j]
+        MD[j] = md / np.linalg.norm(md)
+    return dict(P=P, D=D, N=Nn, O=O, MD=MD, K=[(k, t0, t1) for _, _, k, t0, t1 in pcs])
+
+
 def wall_footprints():
-    """The plan footprint of the wall BODIES exactly as _wall() builds them (the rectangles of its pieces, each
-    segment's end pieces run on by half a width): the terrain is cut by this, so it meets the walls' faces with no
-    gap (a bevelled buffer of the wall line left slivers of open ground at the bends)."""
+    """The plan footprint of the wall BODIES exactly as _wall() builds them (the mitred quads of its pieces, the ends
+    run on by half a width): the terrain is cut by this, so it meets the walls' faces with no gap."""
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     _grid()
     R = []
     for sp in _G['walls']:
         w = sp['w']
-        for p, q, _, _, _, end in _wall_pieces(sp['line']):
-            d = q - p
-            L = np.linalg.norm(d)
-            if L < 1e-6:
-                continue
-            d = d / L
-            s = np.array([-d[1], d[0]]) * w / 2
-            ea, eb = d * (w / 2 if end[0] else 0.0), d * (w / 2 if end[1] else 0.0)
-            R.append(Polygon([p - ea - s, q + eb - s, q + eb + s, p - ea + s]))
+        fr = _wall_frame(sp['line'], w)
+        if fr is None:
+            continue
+        P, O = fr['P'], fr['O'] * (w / 2)
+        for i in range(len(fr['D'])):
+            pg = Polygon([P[i] - O[i], P[i + 1] - O[i + 1], P[i + 1] + O[i + 1], P[i] + O[i]])
+            R.append(pg if pg.is_valid else pg.buffer(0))
     return unary_union(R)
+
+
+def _face(geo, mat, P3, UV, n):
+    """A planar polygon with explicit UVs (its outline in UV must not cross itself), oriented to the normal n."""
+    import mapbox_earcut as earcut
+    P3, UV, n = np.asarray(P3, float), np.asarray(UV, float), np.asarray(n, float)
+    keep = np.linalg.norm(P3 - np.roll(P3, 1, 0), axis=1) > 1e-7
+    P3, UV = P3[keep], UV[keep]
+    if len(P3) < 3:
+        return
+    tri = earcut.triangulate_float64(UV, np.array([len(UV)], np.uint32)).reshape(-1, 3).astype(int)
+    if not len(tri):
+        return
+    a, b, c = P3[tri[:, 0]], P3[tri[:, 1]], P3[tri[:, 2]]
+    cr = np.cross(b - a, c - a)
+    ok = np.linalg.norm(cr, axis=1) > 1e-10
+    tri, cr = tri[ok], cr[ok]
+    if not len(tri):
+        return
+    tri = np.where(((cr @ n) < 0)[:, None], tri[:, ::-1], tri)
+    geo.mesh(mat).add(P3, np.tile(n / np.linalg.norm(n), (len(P3), 1)), UV, tri)
+
 
 
 # ---- helpers ------------------------------------------------------------------------------------------------
@@ -1227,33 +1277,135 @@ def _hexa(geo, mat, a, b, w, zb, za, zc, cap=None, cap_t=0.06, cap_over=0.03, ex
              e=(cap_over if single or ea > 0 else 0.0, cap_over if single or eb > 0 else 0.0))
 
 
-def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level=True, exact=False):
-    """A wall along a plan polyline; tops: one level, or one per vertex.  Long segments are cut into pieces of
-    ~`piece` m; level=True steps the top (each piece level at its higher end, the way a dry-stacked wall climbs).
+def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level=True, exact=False,
+          cap_t=0.06, cap_over=0.03):
+    """A wall along a plan polyline, built as ONE mitred run (its pieces share their joints; UVs: u = metres along
+    each face, v = world height, so the courses run on round every bend and over every piece); tops: one level, or one
+    per vertex.  Long segments are cut into pieces of ~`piece` m; level=True steps the top (each piece level at its
+    higher end, the way a dry-stacked wall climbs: a riser on the mitre plane, the only end faces inside a run).
     exact: the top is a measured cap -- not lifted where the ground beside the wall is higher (else the wall always
     closes the gap its footprint leaves)."""
     line = np.asarray(line, float)
     tops = np.broadcast_to(np.asarray(tops, float), (len(line),))
-    for p, q, k, t0, t1, end in _wall_pieces(line, piece):
-        if np.linalg.norm(q - p) < 1e-6:
-            continue
+    fr = _wall_frame(line, w, piece)
+    if fr is None:
+        return
+    P, D, Nn, O, MD = fr['P'], fr['D'], fr['N'], fr['O'], fr['MD']
+    M = len(D)
+    za, zc, zbp = np.zeros(M), np.zeros(M), np.zeros(M)
+    offs = (-w / 2 - 0.35, -w / 2 - 0.1, 0.0, w / 2 + 0.1, w / 2 + 0.35)
+    for i, (k, t0, t1) in enumerate(fr['K']):
         z0, z1 = tops[k] + (tops[k + 1] - tops[k]) * t0, tops[k] + (tops[k + 1] - tops[k]) * t1
         if level:
             z0 = z1 = max(z0, z1)
-        ss = np.linspace(0, 1, 5)
-        pts = p + (q - p) * ss[:, None]
-        s = np.array([-(q - p)[1], (q - p)[0]]) / max(np.linalg.norm(q - p), 1e-9)
-        dd = (q - p) / max(np.linalg.norm(q - p), 1e-9) * (w / 2 + 0.1)
-        if end[0]:                                      # the end pieces run on by half a width
-            pts = np.vstack([p - dd, pts])
-        if end[1]:
-            pts = np.vstack([pts, q + dd])
-        offs = (-w / 2 - 0.35, -w / 2 - 0.1, 0.0, w / 2 + 0.1, w / 2 + 0.35)
-        zb = min(float(gz(*(pts + s * e).T).min()) for e in offs) - 0.15
-        zh = max(float(gz(*(pts + s * e).T).max()) for e in offs[1:4]) + 0.06
+        pts = P[i] + (P[i + 1] - P[i]) * np.linspace(0, 1, 6)[:, None]
+        pts = np.vstack([P[i] - D[i] * 0.1, pts, P[i + 1] + D[i] * 0.1])
+        zbp[i] = min(float(gz(*(pts + Nn[i] * e).T).min()) for e in offs) - 0.15
+        zh = max(float(gz(*(pts + Nn[i] * e).T).max()) for e in offs[1:4]) + 0.06
         if not exact:
             z0, z1 = max(z0, zh), max(z1, zh)           # a wall always closes the gap its footprint leaves
-        _hexa(geo, mat, p, q, w, zb, z0, z1, cap=cap, ext=(w / 2 if end[0] else 0.0, w / 2 if end[1] else 0.0))
+        za[i], zc[i] = z0, z1
+    if level:                                           # steps of a few mm are not steps
+        for _ in range(2):
+            for i in list(range(1, M)) + list(range(M - 1, 0, -1)):
+                if 0 < abs(za[i] - za[i - 1]) < 0.005:
+                    za[i] = zc[i] = za[i - 1] = zc[i - 1] = max(za[i], za[i - 1])
+    ct = cap_t if cap else 0.0
+    zbj = np.r_[zbp[0], np.minimum(zbp[:-1], zbp[1:]), zbp[-1]]          # the bottom at each joint
+    hb, hc = w / 2, w / 2 + cap_over
+    # u along each offset line (its own arc length: the courses continue round the bends)
+    def arc(h):
+        Q = P + O * h
+        return Q, np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
+    QL, uL = arc(hb)
+    QR, uR = arc(-hb)
+    CL, cuL = arc(hc)
+    CR, cuR = arc(-hc)
+    sC = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    # the cap runs past the wall's ends by cap_over
+    CL[0], CR[0] = CL[0] - D[0] * cap_over, CR[0] - D[0] * cap_over
+    CL[-1], CR[-1] = CL[-1] + D[-1] * cap_over, CR[-1] + D[-1] * cap_over
+
+    def events(j):
+        """Heights at joint j where some face's corner lies (inserted on the vertical edges: no T-junctions)."""
+        ev = [zbj[j]]
+        for i in (j - 1, j):
+            if 0 <= i < M:
+                z = za[i] if i == j else zc[i]
+                ev += [z, z - ct]
+        return np.array(sorted(set(np.round(ev, 6))))
+
+    def vedge(j, z0, z1):
+        """The heights on joint j's vertical edge from z0 up to z1 (both included)."""
+        e = events(j)
+        return np.r_[z0, e[(e > z0 + 1e-6) & (e < z1 - 1e-6)], z1]
+
+    def side(m, Q, u, i, sgn, z_lo_a, z_lo_b, z_hi_a, z_hi_b, nrm):
+        """A vertical face of piece i between joints i and i+1 along the offset points Q (u their arc lengths), from
+        z_lo to z_hi at each end."""
+        ea = vedge(i, z_lo_a, z_hi_a)
+        eb = vedge(i + 1, z_lo_b, z_hi_b)
+        pts = [(Q[i], z) for z in ea[::-1]] + [(Q[i + 1], z) for z in eb]
+        uv = [(u[i], z) for z in ea[::-1]] + [(u[i + 1], z) for z in eb]
+        P3 = [(q[0], q[1], z) for q, z in pts]
+        _face(geo, m, P3, uv, nrm)
+
+    for i in range(M):
+        n3 = np.array([Nn[i][0], Nn[i][1], 0.0])
+        ta, tc = za[i] - ct, zc[i] - ct                  # the body's top (under the cap)
+        side(mat, QL, uL, i, 1, zbj[i], zbj[i + 1], ta, tc, n3)
+        side(mat, QR, uR, i, -1, zbj[i], zbj[i + 1], ta, tc, -n3)
+        top_m, A, B, hh = (cap, CL, CR, hc) if cap else (mat, QL, QR, hb)
+        # the top: u along the centre line, v across
+        quad = [(A[i], za[i]), (A[i + 1], zc[i]), (B[i + 1], zc[i]), (B[i], za[i])]
+        uvt = [(sC[i] + (A[i] - P[i]) @ D[i], hh), (sC[i] + (A[i + 1] - P[i]) @ D[i], hh),
+               (sC[i] + (B[i + 1] - P[i]) @ D[i], -hh), (sC[i] + (B[i] - P[i]) @ D[i], -hh)]
+        tn = np.cross(np.r_[A[i + 1] - A[i], zc[i] - za[i]], np.r_[B[i] - A[i], 0.0])
+        _face(geo, top_m, [(q[0], q[1], z) for q, z in quad], uvt, tn if tn[2] > 0 else -tn)
+        if cap:
+            side(cap, CL, cuL, i, 1, ta, tc, za[i], zc[i], n3)
+            side(cap, CR, cuR, i, -1, ta, tc, za[i], zc[i], -n3)
+            # the cap's underside where it overhangs the body (both sides)
+            for Ab, Ac, s in ((QL, CL, 1), (QR, CR, -1)):
+                ring = [(Ab[i], ta), (Ab[i + 1], tc), (Ac[i + 1], tc), (Ac[i], ta)]
+                uvu = [(sC[i] + (q - P[i]) @ D[i], s * h) for (q, _), h in zip(ring, (hb, hb, hc, hc))]
+                _face(geo, cap, [(q[0], q[1], z) for q, z in ring], uvu, (0, 0, -1))
+    # the ends (and the cap's overhang strip under its end)
+    for j, sg in ((0, -1), (M, 1)):
+        i = 0 if j == 0 else M - 1
+        zt = za[i] if j == 0 else zc[i]
+        d3 = np.array([D[i][0], D[i][1], 0.0]) * sg
+        ea = vedge(j, zbj[j], zt - ct)
+        pts = [(QR[j], z) for z in ea] + [(QL[j], z) for z in ea[::-1]]
+        uv = [(-hb, z) for z in ea] + [(hb, z) for z in ea[::-1]]
+        _face(geo, mat, [(q[0], q[1], z) for q, z in pts], uv, d3)
+        if cap:
+            ring = [(CR[j], zt - ct), (CL[j], zt - ct), (CL[j], zt), (CR[j], zt)]
+            _face(geo, cap, [(q[0], q[1], z) for q, z in ring], [(-hc, zt - ct), (hc, zt - ct), (hc, zt), (-hc, zt)], d3)
+            ring = [(QR[j], zt - ct), (QL[j], zt - ct), (CL[j], zt - ct), (CR[j], zt - ct)]
+            _face(geo, cap, [(q[0], q[1], z) for q, z in ring],
+                  [(-hb, 0.0), (hb, 0.0), (hc, cap_over), (-hc, cap_over)], (0, 0, -1))
+    # the risers where the top steps
+    for j in range(1, M):
+        z_prev, z_next = zc[j - 1], za[j]
+        if abs(z_prev - z_next) < 1e-6:
+            continue
+        md3 = np.array([MD[j][0], MD[j][1], 0.0])
+        lo, hi = min(z_prev, z_next), max(z_prev, z_next)
+        nr = -md3 if z_next > z_prev else md3          # it faces the lower piece
+        if hi - ct > lo + 1e-6:                         # the higher piece's body above the lower one's top
+            e = vedge(j, lo, hi - ct)
+            pts = [(QR[j], z) for z in e] + [(QL[j], z) for z in e[::-1]]
+            _face(geo, mat, [(q[0], q[1], z) for q, z in pts], [(-hb, z) for z in e] + [(hb, z) for z in e[::-1]], nr)
+        if cap:
+            cl, cr = P[j] + O[j] * hc, P[j] - O[j] * hc
+            z0 = max(hi - ct, lo)                       # the higher cap's end, above the lower cap
+            _face(geo, cap, [(cr[0], cr[1], z0), (cl[0], cl[1], z0), (cl[0], cl[1], hi), (cr[0], cr[1], hi)],
+                  [(-hc, z0), (hc, z0), (hc, hi), (-hc, hi)], nr)
+            z1 = min(lo, hi - ct)                       # the lower cap's end under the higher cap's overhang
+            if z1 > lo - ct + 1e-6:
+                _face(geo, cap, [(cr[0], cr[1], lo - ct), (cl[0], cl[1], lo - ct), (cl[0], cl[1], z1),
+                                 (cr[0], cr[1], z1)], [(-hc, lo - ct), (hc, lo - ct), (hc, z1), (-hc, z1)], -nr)
 
 
 def _above(line, w, dz, reach=0.9, zf=None):
