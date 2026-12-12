@@ -122,4 +122,20 @@ photos (CPU, ~20 min).
   are in `web/viewer/looks/house2.js` (unknown names fall back to the GLB's colour).  Packaging ships the whole viewer
   folder and every swatch the meta lists.  White-model-only bundle: `python3 web/package.py --white`.
 - Artifact: https://claude.ai/artifact/4XqAGij5ZB9PctWLKJ86qx (private; v1 white model only, v2 the textured model with
-  the white-model toggle; update it in place from a clean checkout's build: python3 web/package.py --model-dir DIR).
+  the white-model toggle, v3 = the round-5 checkpoint, 2026-12-12; update it in place from a clean checkout's build:
+  python3 web/package.py --model-dir DIR, then publish dist's index.html with ARTIFACT.json's file map).
+
+## Status (paused 2026-12-12: the owner said "This is actually fine for now")
+Score target: 8/10 on every lens (as the PC-12).  Independent checks at the pause: house 7.5, roof details 7, ground
+7.4 (all with a second fix pass after the check), yard 7.5 (second pass not run), pool not reached in round 5, light
+round 5 done but its check not run; planting 4.5 and backdrop 4 (judged; their round-5 fixes started and were cut off
+by a usage limit -- partial, unchecked edits in planting.py / backdrop.py / cards.js / house2.js build and render
+cleanly).  Cameras: p22 / p23 / p24 joint bundle ~1 px held-out; p18, p20, v133400, v124700 good; hero / p01 refit
+(level, bundle) but REJECTED by their checker (held-out up to 22 / 33 px -- refit with p29 weighted up); p19 poor.
+Open items to resume with: yard -- the balcony-gable lounge chairs ~1.0-1.3 m too far west, the PB table's short cross
+bench, armless horizontal-slat dining chairs; house -- the FG block wants a roof_solve re-solve (apex ~7.61, centre line
+~0.13 m SE, rake overhang ~0.75 m); fireplace cap 1.42 m wide, top 4.03, ~0.15 m further NE (triangulated); north-porch
+NE column 0.36 m square at (-11.505, 6.721); looks -- yard_fieldstone x1.3, light-linen cushions, PB ceiling
+soffit_white; planting -- the blob belts / hedges still read as boulders (a new approach, not more tuning), birch crown
+open with white forked stems, ragged redwoods, fruit trees as card clumps; backdrop -- approach-frame ridge 1.1 deg high,
+lollipop near ring, far-field shimmer, the bay strip, bead-string poplars.
