@@ -311,7 +311,6 @@ def solve(verbose=True):
                               'edges': kinds})
     garage_gable(out)
     north_porch(out)
-    north_porch_roof(out)
     ridge_into(out)
     porch_legs(out)
     json.dump(out, open(os.path.join(HERE, 'survey', 'roof_3d.json'), 'w'), indent=1)
@@ -375,57 +374,6 @@ def north_porch(out):
         poly = P[:i + 1] + [u0, u1] + P[i + 1:]
         edges = E[:i] + ['under_upper_eave', 'wall', 'under_upper_eave'] + E[i + 1:]
         q['poly'], q['edges'] = poly, edges
-
-
-# round 6 (house fix r6 pass 2): the north porch roof as measured -- its north eave at 3.42-3.45 (p28; p29 + p28
-# triangulated (-13.95, 7.57, 3.43), 2.0 / 1.4 px), the NE corner (-10.41, 7.555, 3.41) (p29 + p28 + frame 158300,
-# <= 2.5 px), the east eave's gutter 3.29-3.34 under its edge (p21) and its south end at z 3.46 (p28), the roof meeting
-# the NC north wall at 3.90-3.94 and the hip's top at (-12.3, 5.72, 3.90) (p28): both planes ~15 deg up from one level
-# eave at 3.40, the hip the true intersection from the corner to the wall.  The solve had put the eave at 3.10, ncp_n at
-# 26 deg and ncp_e at 17 deg with a step along x -10.98 between them: the east plane's south end hung 0.3 m under the
-# NC header (judge r2, p23: a soffit stub, a fascia and a gutter end below the beam).
-NCP_EAVE = 3.40
-NCP_PITCH = 15.0
-
-
-def north_porch_roof(out):
-    Q = {p['id']: p for p in out['planes']}
-    qn, qe = Q['ncp_n'], Q['ncp_e']
-    t = np.tan(np.radians(NCP_PITCH))
-    eave = {}
-    for q in (qn, qe):
-        P = np.array(q['poly'], float)
-        i = q['edges'].index('eave')
-        e0, e1 = P[i, :2], P[(i + 1) % len(P), :2]
-        d = (e1 - e0) / np.linalg.norm(e1 - e0)
-        up = np.array([-d[1], d[0]])
-        if (P[:, :2].mean(0) - e0) @ up < 0:
-            up = -up
-        g = up * t
-        q['plane'] = [round(float(g[0]), 5), round(float(g[1]), 5), round(float(NCP_EAVE - g @ e0), 5)]
-        q['pitch_deg'] = NCP_PITCH
-        eave[q['id']] = (e0, d)
-    C = _line_x(eave['ncp_n'][0], eave['ncp_n'][1], eave['ncp_e'][0], eave['ncp_e'][1])
-    (a1, b1, c1), (a2, b2, c2) = qn['plane'], qe['plane']
-    Pn, En = qn['poly'], qn['edges']
-    ih, iw = En.index('hip'), En.index('wall')
-    W = Pn[iw][1]                                                   # the NC north wall line (UNDER_WALL)
-    Hw = [-((b1 - b2) * W + c1 - c2) / (a1 - a2), W]                # the true hip meets the wall line
-    qn['poly'] = Pn[:ih] + [list(C)] + [Hw] + Pn[iw + 1:]
-    qn['edges'] = En[:ih + 1] + ['wall'] + En[iw + 1:]
-    Pe, Ee = qe['poly'], qe['edges']
-    iu = Ee.index('under_upper_eave')
-    U, A = np.array(Pe[iu][:2]), np.array(Pe[(iu + 1) % len(Pe)][:2])
-    V = U + (A - U) * (W - U[1]) / (A[1] - U[1])                    # the upper east wall's line at the north wall
-    ie = Ee.index('eave')
-    Pe[ie] = list(C)
-    qe['poly'] = Pe[:iu + 1] + [list(V), Hw]
-    qe['edges'] = Ee[:iu + 1] + ['wall', 'hip']
-    for q in (qn, qe):
-        a, b, c = q['plane']
-        q['poly'] = [[round(float(v[0]), 3), round(float(v[1]), 3), round(float(a * v[0] + b * v[1] + c), 3)]
-                     for v in q['poly']]
-    out['eaves']['north_porch'] = NCP_EAVE
 
 
 # a gable's ridge that dies into a higher hip plane: (gable planes, the plane it runs into).  The solve gives the shared
