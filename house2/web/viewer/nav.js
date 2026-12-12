@@ -78,9 +78,9 @@ export class Nav {
     this.padBot = data.padBot;
     this.terrainK = data.terrainK;
     this.cols = [...data.rooms, ...data.ceilings].map((c) => Object.assign(polyOf(c.rings), { zlo: c.zlo, name: c.name,
-      top: c.top ? gridOf(c.top) : null, ztop: c.ztop }));
+      top: c.top ? gridOf(c.top) : null, ztop: c.ztop, lo: !!c.lo }));
     this.planes = data.planes.map((p) => Object.assign(polyOf([p.ring]), { a: p.abc[0], b: p.abc[1], c: p.abc[2],
-      t: p.t, cos: p.cos, ring: Float64Array.from(p.ring), name: p.name }));
+      t: p.t, cos: p.cos, ring: Float64Array.from(p.ring), name: p.name, lo: !!p.lo }));
     this.fallback = -Infinity;
     for (const p of this.planes) {
       for (let i = 0; i < p.ring.length; i += 2) this.fallback = Math.max(this.fallback, p.a * p.ring[i] + p.b * p.ring[i + 1] + p.c);
@@ -280,12 +280,19 @@ export class Nav {
 
   // the highest roof plane over (x, y): its height in this._tz, its cos(pitch) in this._tc; where none covers the
   // point, a room's raster (the nearest covered point's roof: model/nav.py _top_raster) or a ceiling's own top
+  // the highest roof plane over (x, y); for the ground-floor and porch columns (C.lo) the highest ONE-STOREY plane where
+  // one covers the point, else the highest of all (model/nav.py _roof_top: a two-storey eave over a one-storey roof
+  // had stood the ground-floor column up to that eave -- its top jumped 2 m, and a camera sliding up the lower roof
+  // stepped into it)
   roofTop(x, y, C) {
     let z = -Infinity, c = 1;
-    for (const p of this.planes) {
-      if (x < p.x0 - 1e-6 || x > p.x1 + 1e-6 || y < p.y0 - 1e-6 || y > p.y1 + 1e-6) continue;
-      const zp = p.a * x + p.b * y + p.c;
-      if (zp > z && this.inRing(p.ring, x, y)) { z = zp; c = p.cos; }
+    for (let pass = C && C.lo ? 0 : 1; pass < 2 && z === -Infinity; pass++) {
+      for (const p of this.planes) {
+        if (pass === 0 && !p.lo) continue;
+        if (x < p.x0 - 1e-6 || x > p.x1 + 1e-6 || y < p.y0 - 1e-6 || y > p.y1 + 1e-6) continue;
+        const zp = p.a * x + p.b * y + p.c;
+        if (zp > z && this.inRing(p.ring, x, y)) { z = zp; c = p.cos; }
+      }
     }
     if (z === -Infinity) {
       z = C && C.top ? bilinear(C.top, x, y) : C && C.ztop !== undefined ? C.ztop : this.fallback;
@@ -370,7 +377,7 @@ export class Nav {
       const L = Math.sqrt(rx * rx + ry * ry + rz * rz);
       if (L < 1e-7) break;
       const ux = rx / L, uy = ry / L, uz = rz / L;
-      let t = 0, hit = false, steps = 0, dPrev = Infinity;
+      let t = 0, hit = false, steps = 0, dPrev = Infinity, tPrev = 0;
       for (;;) {
         const d = this.dist(px + ux * t, py + uy * t, pz + uz * t) - m;
         if (d <= 0.002) {
@@ -379,10 +386,15 @@ export class Nav {
             const n = this.grad(px, py, pz, G);
             inward = ux * n.x + uy * n.y + uz * n.z < -0.02;
           } else inward = d < dPrev - 1e-4 || d < -0.5 * m;
-          if (inward) { hit = true; break; }
+          if (inward) {
+            // a distance that fell faster than the step (a jump in the field, e.g. a column whose top changes
+            // abruptly): the contact is the last point before it, never the point past it
+            if (t > 0 && d < dPrev - (t - tPrev) - 0.01) t = tPrev;
+            hit = true; break;
+          }
         }
         if (t >= L) break;
-        dPrev = d;
+        dPrev = d; tPrev = t;
         t = Math.min(L, t + Math.max(d * 0.8, d < 0.05 ? 0.4 * (d + m) : 0, 0.02));
         if (++steps > 400) break;
       }
@@ -403,6 +415,13 @@ export class Nav {
       px += n.x * s; py += n.y * s; pz += n.z * s;
     }
     this.contacts = contacts;
+    // never deeper than the move started: a push-out that could not restore the margin (a thin solid whose gradient
+    // flips side to side) refuses the move -- the camera stays where it was
+    const dEnd = this.dist(px, py, pz);
+    if (dEnd < m - 0.01) {
+      const d0 = this.dist(p0.x, p0.y, p0.z);
+      if (dEnd < Math.min(m, d0) - 0.01) { this.stats.refused = (this.stats.refused || 0) + 1; return out.copy(p0); }
+    }
     return out.set(px, py, pz);
   }
 
