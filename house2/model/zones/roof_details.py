@@ -57,7 +57,7 @@ MATERIALS = {
     'conduit': dict(color=(0.42, 0.43, 0.44), roughness=0.5, metallic=0.6),
     # round 6: the open valleys' light metal flashing -- the brightest lines on every roof photo (p29 peak ~240 against
     # shingles 130-160)
-    'valley_metal': dict(color=(0.72, 0.72, 0.70), roughness=0.5, metallic=0.1),
+    'valley_metal': dict(color=(0.66, 0.71, 0.78), roughness=0.5, metallic=0.1),     # cool: p29's valleys B - R +8
 }
 
 PANEL_LIFT = 0.05          # panel underside above the shingles

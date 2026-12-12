@@ -48,7 +48,10 @@ const C = {
   // patch was B/R 1.37 and read navy).  The photo patch's mean (model/swatch.py 'siding') sets the tone; this is the
   // drawn look's where no patch is loaded
   shingleSiding: [0.33, 0.325, 0.31],
-  trim: [0.80, 0.79, 0.745],               // white casings, fascia, columns, railings: a soft white, B/R 0.93 (r4: r3's cream read khaki)
+  // r6 pass 2 (light fix r2: after each image's gain / gamma fit every trim class reads ~0.70 x against paving / lawn /
+  // roof in 7 of 8 sunny images; looks judge 2: shaded trim 0.81 -- hero 0.63, v153500 0.75, v25000 0.87, p20 1.05;
+  // light judge 2: trim / shingle 2.4 - 2.5 against the photos' 4.9 - 5.7): x1.08, the most a painted white allows
+  trim: [0.865, 0.855, 0.805],             // white casings, fascia, columns, railings: a soft white, B/R 0.93 (r4: r3's cream read khaki)
   gutter: [0.78, 0.77, 0.725],
   bronze: [0.050, 0.052, 0.058],           // window frames: dark bronze-grey (hero 60-75 in the shade with the sky's sheen, not black)
   espresso: [0.045, 0.032, 0.022],         // the front door: dark-brown stained wood (hero 21 18 13 in the porch's shade; r3's 0.017 read black)
@@ -304,6 +307,48 @@ const packed = (units, unitsV, sizes, turn = true) => (rnd) => {
   return out;
 };
 
+// random ashlar by a SKYLINE (r6 pass 2; judge 2: the terrace read as rows of rectangles in a near running bond --
+// packed() fills in reading order, so the pieces of a row start on one line): every piece goes into the LOWEST gap of
+// the skyline (leftmost among equals), as wide as the gap allows, and its top is moved a unit off the tops of the
+// pieces either side of it, so no joint runs on across a neighbour (no long lines, no four-way crossings)
+const skyline = (units, unitsV, sizes, minW = 2) => (rnd) => {
+  const top = new Int32Array(units), out = [];
+  const tot = sizes.reduce((s, z) => s + z[2], 0);
+  for (let guard = 0; guard < 20000; guard++) {
+    let y = 1 << 30, x0 = 0, ties = 0;
+    for (let i = 0; i < units; i++) {      // the lowest gap; among equals a random one (leftmost bred a column at x = 0)
+      if (top[i] < y) { y = top[i]; x0 = i; ties = 1; } else if (top[i] === y && (i === 0 || top[i - 1] !== y) && rnd() * ++ties < 1) x0 = i;
+    }
+    if (y >= unitsV) break;
+    while (x0 > 0 && top[x0 - 1] === y) x0--;
+    let run = 0;
+    while (x0 + run < units && top[x0 + run] === y) run++;
+    let r = rnd() * tot, z = sizes[sizes.length - 1];
+    for (const sz of sizes) { r -= sz[2]; if (r <= 0) { z = sz; break; } }
+    let [w, h] = rnd() < 0.5 ? [z[1], z[0]] : [z[0], z[1]];
+    const nl = x0 > 0 ? top[x0 - 1] : 1 << 30, nr = x0 + run < units ? top[x0 + run] : 1 << 30;
+    let level = false;
+    if (run < 2 * minW) {      // a narrow well: filled whole, up to the lower neighbour's top if that is near, so it merges
+      w = run;
+      const nb = Math.min(nl, nr) - y;
+      if (nb >= minW && nb <= 8) { h = nb; level = true; }
+    } else if (w >= run - minW + 1) {      // a piece that would fill the run: mostly cut off-column (no vertical joint runs on)
+      w = rnd() < 0.75 ? minW + Math.floor(rnd() * (run - 2 * minW + 1)) : run;
+    }
+    if (run - w > 0 && run - w < minW) w = run;
+    if (!level) {
+      const left = nl < 1 << 30 ? nl : -1, right = x0 + w < units ? top[x0 + w] : -1;
+      if (y + h === left || y + h === right) h += (rnd() < 0.5 && h > minW) ? -1 : 1;
+      if (y + h === left || y + h === right) h += 1;
+    }
+    h = Math.min(h, unitsV - y);
+    if (unitsV - y - h > 0 && unitsV - y - h < minW) h = unitsV - y;
+    for (let i = x0; i < x0 + w; i++) top[i] = y + h;
+    out.push({ x0, x1: x0 + w, y0: y, y1: y + h });
+  }
+  return out;
+};
+
 // the quartzite of this property (the fireplace in p24 / p23 / p26, the house's base in p01, the piers in the hero):
 // cream, buff and grey pieces with rust and near-black stains, split faces, tight dark joints.  LINEAR albedos of the
 // stone in the sun; the photo patch's mean sets the tone of the whole (surface() swatchMatch).
@@ -326,11 +371,13 @@ const STONE = { joint: 0.009, jointColor: [0.035, 0.03, 0.026], jointDepth: 0.01
 // twice the tone spread, a cleft mottle in every slab (3 - 8 cm at +-12 %, a 20 - 40 cm drift), slabs of 0.46 - 1.22 m
 // packed with staggered joints, and the joints wander (~1.5 cm): no slab is a perfect rectangle
 const FLAG = {
-  seed: 12367, tile: 3.66, units: 24, layout: packed(24, 24, [[3, 4, 0.10], [4, 4, 0.18], [4, 6, 0.24], [3, 6, 0.10], [6, 6, 0.16], [6, 8, 0.12], [4, 8, 0.10]]),
+  // r6 pass 2 (judge 2: rows of rectangles in a near running bond, few rust stains): the skyline lay (no joint runs on),
+  // slabs 0.30 - 0.91 m in 0.152 units; the slab tones +-22 %, rust mottles on about a third of them, joints a shade wider
+  seed: 12367, tile: 3.66, units: 24, layout: skyline(24, 24, [[2, 3, 0.06], [3, 4, 0.14], [4, 4, 0.16], [4, 5, 0.14], [3, 6, 0.10], [5, 6, 0.12], [4, 6, 0.12], [6, 6, 0.08], [5, 4, 0.08]]),
   warp: [0.015, 0.45],
-  joint: 0.012, jointColor: [0.21, 0.205, 0.195], jointDepth: 0.005,
-  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.16, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.34, vein: 0.18, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
-  mottle: { stains: [[[0.44, 0.455, 0.47], 0.35], [[0.52, 0.48, 0.42], 0.35], [[0.36, 0.37, 0.38], 0.2], [[0.46, 0.39, 0.32], 0.1]], amount: 0.42, s1: 2.2, s2: 6, band: 0.2, lines: 0.05 },
+  joint: 0.015, jointColor: [0.19, 0.185, 0.175], jointDepth: 0.005,
+  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.18, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.44, vein: 0.22, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
+  mottle: { stains: [[[0.44, 0.455, 0.47], 0.27], [[0.52, 0.48, 0.42], 0.30], [[0.36, 0.37, 0.38], 0.16], [[0.46, 0.36, 0.27], 0.18], [[0.40, 0.30, 0.22], 0.09]], amount: 0.48, s1: 2.2, s2: 6, band: 0.2, lines: 0.05 },
   palette: [[[0.415, 0.44, 0.47], 0.20], [[0.375, 0.395, 0.425], 0.13], [[0.455, 0.47, 0.485], 0.12],     // blue-grey
     [[0.54, 0.49, 0.415], 0.18], [[0.50, 0.465, 0.41], 0.13], [[0.47, 0.455, 0.43], 0.09],                  // buff
     [[0.50, 0.41, 0.31], 0.08], [[0.45, 0.375, 0.31], 0.07]],                                               // rust
@@ -562,6 +609,25 @@ function weaveTex(ctx) {            // outdoor canvas (umbrella, cushions): a fi
 const canvasCloth = (ctx, color) => surface(ctx, { ...weaveTex(ctx), color, roughness: 1.0, macro: { s1: 0.9, s2: 2.3, amount: 0.06 } });
 // r6 (yard fix r6: the BG patio's resin-wicker club chairs, p21 / 137200): a basket weave of 8 mm strands, pairs over and
 // under in a checker of 16 mm cells, the gaps between them dark, each strand rounded across (relief and a highlight)
+// r6 pass 2 (judge 2: p23's silvered table smoother than the photo, no dark board gaps -- hp 0.46): planks across u
+// (k of them a tile, `pitch` m each), each its own tone (+-tone) along its whole length, a dark gap of `gw` m between
+// them (0.2 of the board at its middle) in a groove `depth` deep; the fibre runs along v
+function plankTex(ctx, key, k, pitch, gw, depth, tone) {
+  return shared('h2planks:' + key, () => {
+    const pw = 32, n = pw * k, m = 8, W = pitch * k, R = prng(k * 31 + 7);
+    const t = []; for (let i = 0; i < k; i++) t.push((1 + tone * (2 * R() - 1)) / (1 + tone));
+    const alb = new Uint8Array(n * m * 4), hgt = new Float32Array(n * m);
+    for (let y = 0; y < m; y++) {
+      for (let x = 0; x < n; x++) {
+        const pi = (x / pw) | 0, p = x % pw, d = (Math.min(p, pw - 1 - p) + 0.5) * pitch / pw, i = y * n + x;
+        hgt[i] = -depth * (1 - Math.min(1, d / (gw / 2)));
+        const v = t[pi] * (0.2 + 0.8 * smooth(0, gw * 0.8, d));
+        put(alb, i * 4, v, v, v);
+      }
+    }
+    return { map: texture(ctx, alb, n, m, W, pitch, true), nr: texture(ctx, packNR(hgt, n, m, W, pitch, 1), n, m, W, pitch) };
+  });
+}
 function wickerTex(ctx) {
   return shared('h2wicker', () => {
     const n = 128, W = 0.064, c = 16, hgt = new Float32Array(n * n), alb = new Uint8Array(n * n * 4), R = prng(17);
@@ -1559,7 +1625,8 @@ export function register(lib) {
   lib.add('edging_dark', (ctx) => timberLook(ctx, C.edging, 0.8, 0.15));
   lib.add('handrail_black', (ctx) => metal(ctx, [0.02, 0.02, 0.022], 0.45, 0.5));
   lib.add('grate_metal', (ctx) => metal(ctx, [0.05, 0.052, 0.055], 0.55, 0.6));
-  lib.add('lid_green', { color: 0x2c6b40, roughness: 0.65 });
+  // r6 pass 2 (ground fix r6: the valve-box lid reads ~0.95 x the patio in p29, a pale weathered grey-green, G / R ~1.07)
+  lib.add('lid_green', (ctx) => paint(ctx, [0.40, 0.435, 0.395], 0.75));
 
   // ---- pool
   // r6 (pool fix r1: the dam's top 1.22 x and warm -- 022700 170 172 175 against 217 207 198): faceK cooler, env 1.5 -> 1.1
@@ -1587,11 +1654,14 @@ export function register(lib) {
   // grey-brown between them (r4b checker: the chairs read whitish under the patio), with a fine grain along the boards
   // r6 (judge: p23's table one grey slab, board hp 5.0 against 11.6): planks -- a dark gap every 9.5 cm along the grain
   // (grooveTex, along v as the fibre), the grain and the plank-to-plank drift stronger
-  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...grooveTex(ctx, 'teak_planks', true, 0.095, 0.006, 0.0025), color: C.teakYard, roughness: 0.85,
+  // r6 pass 2 (judge 2: no dark board gaps, hp 0.46, 0.86 x): plankTex -- every plank its own tone (+-15 %), 4 mm gaps
+  // at 0.2 of the board; the colour 1.26 x for the map's lower mean (0.85 against the grooves' 0.97) and +10 %
+  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...plankTex(ctx, 'teak', 8, 0.095, 0.004, 0.003, 0.15), color: [0.48, 0.455, 0.43], roughness: 0.85,
     detail: { kind: 'fibre', size: 0.21, sizeV: 0.9, albedo: 0.42, normal: 0.2 },
     macro: { s1: 0.31, s2: 1.15, amount: 0.24, tint: [1.04, 1.0, 0.94], tintAmount: 0.3 } }));
   // ready for the yard zone: oiled brown teak (p23's dining chairs ~100 70 50 under the patio roof)
-  lib.add('yard_teak', (ctx) => weathered(ctx, [0.15, 0.095, 0.06], 0.7, { grain: 0.24, boards: 0.16, tint: [1.06, 1.0, 0.9] }));
+  // r6 pass 2 (judge 2: p23's chairs a light orange-brown, 1.43 x -- the photo's dark grey-brown 46 36 28): 0.6 x, greyer
+  lib.add('yard_teak', (ctx) => weathered(ctx, [0.088, 0.066, 0.050], 0.7, { grain: 0.24, boards: 0.16, tint: [1.04, 1.0, 0.94] }));
   lib.add('yard_picket_wood', (ctx) => timberLook(ctx, C.picket, 0.92, 0.4));
   // r6 (yard pass 2): the vegetable garden's close-boarded west fence -- dark weathered brown-grey boards (p22 / p23 in
   // the shade), each board its own tone, a streaky grain
