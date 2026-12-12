@@ -31,6 +31,21 @@ function b64ToInt16(s) {
   return new Int16Array(u8.buffer);
 }
 
+// a raster of the meta (int16 cm, base64) -> { x0, y0, dx, nx, ny, z: Float32Array }
+function gridOf(G) {
+  const z = b64ToInt16(G.z), f = new Float32Array(z.length);
+  for (let i = 0; i < z.length; i++) f[i] = z[i] / 100;
+  return { x0: G.x0, y0: G.y0, dx: G.dx, nx: G.nx, ny: G.ny, z: f };
+}
+
+// bilinear between cell centres x0 + (j + 0.5) dx, edge-clamped (model/nav.py _bilinear)
+function bilinear(T, x, y) {
+  const fx = Math.min(Math.max((x - T.x0) / T.dx - 0.5, 0), T.nx - 1.001);
+  const fy = Math.min(Math.max((y - T.y0) / T.dx - 0.5, 0), T.ny - 1.001);
+  const i = fy | 0, j = fx | 0, ty = fy - i, tx = fx - j, Z = T.z, o = i * T.nx + j;
+  return Z[o] * (1 - tx) * (1 - ty) + Z[o + 1] * tx * (1 - ty) + Z[o + T.nx] * (1 - tx) * ty + Z[o + T.nx + 1] * tx * ty;
+}
+
 // rings (flat x, y lists) -> segments [ax, ay, dx, dy, 1 / L^2] and the plan box
 function polyOf(rings) {
   const seg = [];
@@ -62,7 +77,8 @@ export class Nav {
     this.padTop = data.padTop;
     this.padBot = data.padBot;
     this.terrainK = data.terrainK;
-    this.cols = [...data.rooms, ...data.ceilings].map((c) => Object.assign(polyOf(c.rings), { zlo: c.zlo, name: c.name }));
+    this.cols = [...data.rooms, ...data.ceilings].map((c) => Object.assign(polyOf(c.rings), { zlo: c.zlo, name: c.name,
+      top: c.top ? gridOf(c.top) : null, ztop: c.ztop }));
     this.planes = data.planes.map((p) => Object.assign(polyOf([p.ring]), { a: p.abc[0], b: p.abc[1], c: p.abc[2],
       t: p.t, cos: p.cos, ring: Float64Array.from(p.ring), name: p.name }));
     this.fallback = -Infinity;
@@ -72,10 +88,12 @@ export class Nav {
     this.boxes = Float64Array.from(data.boxes);
     this.buildBuckets();
     const T = data.terrain;
+    this.slope = data.terrainSlope || 0.8;
     if (T) {
-      const z = b64ToInt16(T.z), f = new Float32Array(z.length);
-      for (let i = 0; i < z.length; i++) f[i] = z[i] / 100;
-      this.T = { x0: T.x0, y0: T.y0, dx: T.dx, nx: T.nx, ny: T.ny, z: f };
+      this.T = gridOf(T);
+      this.F = T.far ? gridOf(T.far) : null;
+      const t = this.T;
+      this.Tbox = [t.x0 + 0.5 * t.dx, t.y0 + 0.5 * t.dx, t.x0 + (t.nx - 0.5) * t.dx, t.y0 + (t.ny - 0.5) * t.dx];
     }
     this.user = false;
     this.mEff = this.margin;
@@ -85,6 +103,53 @@ export class Nav {
     this.controls.addEventListener('start', () => { if (!this.user) { this.track(); this.user = true; } });
     this.hookFraming();
     this.controls.addEventListener('change', () => this.onChange());
+    this.hookZoom();
+  }
+
+  // A zoom stopped by the controls' minDistance with the orbit target floating in the air (the rear / pool views look
+  // at a point 7-10 m short of the house) moves the target on along the line of sight to the first solid there: the
+  // camera and the picture do not move, and the next zoom steps go on toward that surface (down to minDistance from it;
+  // the sweep keeps the margin).  Wheel up, or two fingers spreading.  Nothing in the line of sight (sky): no change.
+  hookZoom() {
+    const el = this.controls.domElement;
+    if (!el || !el.addEventListener) return;
+    el.addEventListener('wheel', (e) => { if (e.deltaY < 0) this.zoomOn(); }, { passive: true });
+    const tp = new Map();
+    let spread = 0;
+    const sp = () => { const p = [...tp.values()]; return p.length === 2 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0; };
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { tp.set(e.pointerId, [e.clientX, e.clientY]); spread = sp(); } });
+    el.addEventListener('pointermove', (e) => {
+      if (!tp.has(e.pointerId)) return;
+      tp.set(e.pointerId, [e.clientX, e.clientY]);
+      const s = sp();
+      if (s && spread && s > spread + 0.5) this.zoomOn();
+      spread = s;
+    });
+    const up = (e) => { tp.delete(e.pointerId); spread = sp(); };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+
+  zoomOn() {
+    const c = this.controls, cam = this.camera;
+    if (!this.on || !c.enabled || c.enableZoom === false) return;
+    const r = cam.position.distanceTo(c.target);
+    if (r > c.minDistance + 0.05) return;
+    const p = toWorld(cam.position, new THREE.Vector3());
+    const u = toWorld(c.target, new THREE.Vector3()).sub(p);
+    if (u.lengthSq() < 1e-12) return;
+    u.normalize();
+    let t = 0, hit = -1;
+    for (let k = 0; k < 300 && t < c.maxDistance - 1; k++) {
+      const d = this.dist(p.x + u.x * t, p.y + u.y * t, p.z + u.z * t);
+      if (d < 0.02) { hit = t; break; }
+      t += Math.max(d * 0.9, 0.02);
+    }
+    if (!(hit > c.minDistance + this.margin + 0.5)) return;
+    const q = p.addScaledVector(u, Math.min(hit, c.maxDistance - 1));
+    toThree(q.x, q.y, q.z, c.target);
+    this.prevT.copy(q);
+    this.stats.retarget = (this.stats.retarget || 0) + 1;
   }
 
   // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it.  A view
@@ -173,13 +238,16 @@ export class Nav {
     this.bk = { x0, y0, S, nx, ny, lists: lists.map((l) => Int32Array.from(l)) };
   }
 
+  // the fine grid over the lot; outside it the far grid (ground_far, the backdrop's far terrain), and the fine grid's
+  // edge falling at the slope limit (model/nav.py terrain_z)
   terrainZ(x, y) {
     const T = this.T;
     if (!T) return -Infinity;
-    const fx = Math.min(Math.max((x - T.x0) / T.dx - 0.5, 0), T.nx - 1.001);
-    const fy = Math.min(Math.max((y - T.y0) / T.dx - 0.5, 0), T.ny - 1.001);
-    const i = fy | 0, j = fx | 0, ty = fy - i, tx = fx - j, Z = T.z, o = i * T.nx + j;
-    return Z[o] * (1 - tx) * (1 - ty) + Z[o + 1] * tx * (1 - ty) + Z[o + T.nx] * (1 - tx) * ty + Z[o + T.nx + 1] * tx * ty;
+    const z = bilinear(T, x, y), B = this.Tbox;
+    if (!this.F) return z;
+    const ox = Math.max(B[0] - x, x - B[2], 0), oy = Math.max(B[1] - y, y - B[3], 0);
+    if (ox === 0 && oy === 0) return z;
+    return Math.max(z - this.slope * Math.sqrt(ox * ox + oy * oy), bilinear(this.F, x, y));
   }
 
   // signed plan distance to an even-odd polygon (negative inside); the nearest boundary point in this._q
@@ -210,15 +278,19 @@ export class Nav {
     return inside;
   }
 
-  // the highest roof plane over (x, y): its height in this._tz (fallback when none), its cos(pitch) in this._tc
-  roofTop(x, y) {
+  // the highest roof plane over (x, y): its height in this._tz, its cos(pitch) in this._tc; where none covers the
+  // point, a room's raster (the nearest covered point's roof: model/nav.py _top_raster) or a ceiling's own top
+  roofTop(x, y, C) {
     let z = -Infinity, c = 1;
     for (const p of this.planes) {
       if (x < p.x0 - 1e-6 || x > p.x1 + 1e-6 || y < p.y0 - 1e-6 || y > p.y1 + 1e-6) continue;
       const zp = p.a * x + p.b * y + p.c;
       if (zp > z && this.inRing(p.ring, x, y)) { z = zp; c = p.cos; }
     }
-    if (z === -Infinity) { z = this.fallback; c = 1; }
+    if (z === -Infinity) {
+      z = C && C.top ? bilinear(C.top, x, y) : C && C.ztop !== undefined ? C.ztop : this.fallback;
+      c = 1;
+    }
     this._tz = z; this._tc = c;
   }
 
@@ -243,8 +315,8 @@ export class Nav {
       if (d2 >= d) continue;
       if (d2 > 0) {
         const vx = this._qx - x, vy = this._qy - y, L = Math.max(Math.hypot(vx, vy), 1e-9);
-        this.roofTop(this._qx + vx / L * 0.05, this._qy + vy / L * 0.05);
-      } else this.roofTop(x, y);
+        this.roofTop(this._qx + vx / L * 0.05, this._qy + vy / L * 0.05, C);
+      } else this.roofTop(x, y, C);
       const dz = Math.max(C.zlo - z, (z - this._tz) * this._tc);
       d = Math.min(d, Nav.extrude(d2, dz));
     }

@@ -328,11 +328,12 @@ def fireplace():
             geo.mesh(STONE).add(P, np.tile(n, (4, 1)), uv, F_)
     # the drip course at the shoulders' foot (p24: the sloped stones' lower edge projects over the SE side along its whole
     # depth, a dark shadow line under it; it returns round the front corner): 0.03 proud (p22's head-on silhouettes show
-    # no more than that), 0.06 tall, on the SE / NW sides and the back
-    dpj, dh = 0.03, 0.06
-    L.box(geo, STONE, (hw, -dpj, zb - dh), (hw + dpj, dp, zb), 'XyzZ')
-    L.box(geo, STONE, (-hw - dpj, -dpj, zb - dh), (-hw, dp, zb), 'xyzZ')
-    L.box(geo, STONE, (-hw - dpj, dp, zb - dh), (hw + dpj, dp + dpj, zb), 'xXYzZ')
+    # no more than that), 0.06 tall, on the SE / NW sides and the back; its underside -- the shadow line -- at 2.31 (p24
+    # rays at the line meet the SE plane at 2.305 / 2.316 front / back), its top on the shoulder's first course
+    dpj, z0d, z1d = 0.03, zb - 0.01, zb + 0.05
+    L.box(geo, STONE, (hw, -dpj, z0d), (hw + dpj, dp, z1d), 'XyzZ')
+    L.box(geo, STONE, (-hw - dpj, -dpj, z0d), (-hw, dp, z1d), 'xyzZ')
+    L.box(geo, STONE, (-hw - dpj, dp, z0d), (hw + dpj, dp + dpj, z1d), 'xXYzZ')
     L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + zc))
     # flue box: four corner piers under the cap with a 0.75 m opening front and back and ~0.40 m openings at the
     # sides, dark inside (p22 / p23 / p24: daylight-dark gaps under the cap on every visible side)

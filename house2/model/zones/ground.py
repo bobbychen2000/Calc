@@ -281,6 +281,10 @@ SHELVES = {
     'site.wall_north': dict(w=1.2, dz=-0.05, slope=0.15, away=(-10.0, 0.0)),
     'hedge_path_sw': dict(w=0.8, dz=-0.10, slope=0.40, away=(8.6, -14.0)),
 }
+# round 6 (judge r1: leaf litter at (-31, 14..16) at 55-63 deg, dz 0.6-0.77): the north wall's shelf (1.03-1.17)
+# ended in a cliff at the wall's west end (x -31.1) and along its back edge (y 15.6), where the tree belt lies at
+# 0.4-0.6; beyond it, in the box (world x0, y0, x1, y1; north of the wall line), the ground falls at most k (35 deg)
+SHELF_BANK = {'site.wall_north': dict(r=1.1, k=0.7, box=(-33.5, 14.2, -28.5, 17.5))}
 # fixed levels that are not survey areas (world polygons; the level a number or a plane through three (x, y, z)): the
 # bed between the hearth / low wall and the upper block wall behind the fireplace's SE side -- round 5 second pass
 # (checker r5: too low at the wall): p24 through its fitted camera puts the mulch at the block wall's foot between the
@@ -840,6 +844,7 @@ def refine_dtm(xs, ys, Zb):
         m = contains_xy(Polygon(ring).buffer(0), X, Y) & ~protect
         Z[m] = _level_at(lvl, X[m], Y[m])
         fixed |= m
+    shelf_cells = {}
     for sp in specs:
         sh = SHELVES.get(sp['name'])
         if sh is None:
@@ -850,6 +855,7 @@ def refine_dtm(xs, ys, Zb):
         band = a if np.linalg.norm(np.asarray(a.centroid.coords[0]) - sh['away']) > \
             np.linalg.norm(np.asarray(b.centroid.coords[0]) - sh['away']) else b
         m = contains_xy(band, X, Y) & ~protect
+        shelf_cells[sp['name']] = m.copy()
         pts = shapely.points(X[m], Y[m])
         d = shapely.distance(L, pts)
         if sp['tops'] is not None:                      # the top at the nearest point of the line
@@ -957,10 +963,34 @@ def refine_dtm(xs, ys, Zb):
     Z = _smooth_ease(X, Y, Z, dmin, ep)
     for iy, ix, zb in banks:
         Z[iy, ix] = np.maximum(Z[iy, ix], zb)
+    # SHELF_BANK: beyond a shelf's free end / back edge (inside the box, never across a wall line, never on paving) the
+    # ground at least the nearest shelf cell's level - k x the distance, within r m
+    from scipy.ndimage import distance_transform_edt
+    if SHELF_BANK:
+        wl_all = shapely.multilinestrings([shapely.linestrings(np.asarray(s_['line'], float)) for s_ in specs])
+        for name, sb in SHELF_BANK.items():
+            if name not in shelf_cells:
+                continue
+            bx0, by0, bx1, by1 = sb['box']
+            inbox = (X > bx0) & (X < bx1) & (Y > by0) & (Y < by1)
+            bnd = shelf_cells[name] & inbox
+            if not bnd.any():
+                continue
+            dd, (jy, jx) = distance_transform_edt(~bnd, return_indices=True)
+            dd = dd * st
+            cand = inbox & ~bnd & (dd < sb['r']) & ~protect
+            if not cand.any():
+                continue
+            cy_, cx_ = np.nonzero(cand)
+            seg = shapely.linestrings(np.stack([np.c_[X[jy[cand], jx[cand]], Y[jy[cand], jx[cand]]],
+                                                np.c_[X[cand], Y[cand]]], 1))
+            ok = ~shapely.intersects(seg, wl_all)
+            zb = Z[jy[cand], jx[cand]] - sb['k'] * dd[cand]
+            cy_, cx_, zb = cy_[ok], cx_[ok], zb[ok]
+            Z[cy_, cx_] = np.maximum(Z[cy_, cx_], zb)
     # under the flights (meshed as holes): each cell takes its nearest outside cell's level, so the ground's vertices
     # along a flight's sides read their own side and not the membrane's ramp under the treads (round 6, judge r1: 72 deg
     # slivers beside the patio stairs' north edge, (10, -2))
-    from scipy.ndimage import distance_transform_edt
     inn = np.zeros(Z.shape, bool)
     for f in _flights_plan():
         inn |= contains_xy(Polygon(f).buffer(-0.05), X, Y)

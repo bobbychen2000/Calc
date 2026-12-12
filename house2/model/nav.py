@@ -38,8 +38,17 @@ TERRAIN_SLOPE = 0.8      # the terrain field's slope limit (raised next to walls
 TERRAIN_K = 1.0 / np.sqrt(1.0 + TERRAIN_SLOPE ** 2)
 CAP = 3.0                # distances are capped here (a lower bound stays a lower bound)
 LOW = 1.3                # house pieces whose top is below this go into the terrain field (floors, steps, stoops)
-BOX_PARTS = ('yard_', 'chimneys', 'solar', 'roof_vents', 'skylights', 'gutters')
-TERRAIN_PARTS = ('ground_terrain', 'ground_steps', 'ground_walls', 'ground_details', 'pool_shell', 'pool_water')
+BOX_PARTS = ('yard_', 'chimneys', 'solar', 'roof_vents', 'skylights', 'gutters', 'roof_caps', 'conduits')
+TERRAIN_PARTS = ('ground_terrain', 'ground_steps', 'ground_walls', 'ground_details', 'ground_far', 'pool_shell',
+                 'pool_water')
+SPLIT_LEN = 0.3          # a piece whose box it fills poorly is boxed in halves (down to boxes this half-long) ...
+FILL_MIN = 0.45          # ... until it fills them this well (model/nav.py _fill)
+SPLIT_DEPTH = 7
+TOP_CELL = 0.5           # the columns' fallback top: a raster where no roof plane covers the plan point
+TOP_FINE = 0.125
+CEIL_T = 0.10            # the porch ceiling's thickness over its underside (where no roof covers it)
+FAR_CELL = 4.0           # the far terrain grid (ground_far, the backdrop's far terrain) round the fine one
+FAR_REACH = 270.0        # metres beyond the fine grid: the pan clamp (target) + the controls' 220 m maxDistance
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -74,7 +83,48 @@ def house_solids():
         a, b, c = (float(v) for v in rp.abc)
         pl.append(dict(name=rp.name, ring=np.asarray(rp.xy, float), abc=(a, b, c), t=float(rp.t),
                        cos=float(1.0 / np.sqrt(1.0 + a * a + b * b))))
+    for col in rooms:
+        col['top'] = _top_raster(col, pl)
+    for col in ceilings:                    # a porch ceiling with no roof plane over it: solid only to its own top
+        col['ztop'] = float(col['zlo'] + CEIL_T)
     return dict(rooms=rooms, ceilings=ceilings, planes=pl)
+
+
+def _top_raster(col, planes):
+    """A room column's top where no roof plane covers its plan point (a crack between two planes): the NEAREST covered
+    point's roof height, as a raster of TOP_CELL cells (max over each cell of the TOP_FINE samples), read bilinearly.
+    (A porch ceiling with no roof over it -- two holes in the porch roof, x -20.9..-19.7 / y -7.4..-6.3 and
+    x -14.4..-13.8 / y -18.1..-17.5, where the soffit is the top -- is solid to its own top 'ztop'.)  One global height
+    (the highest ridge, 8.4 m) had stood thin pillars of air up to 5 m over the porch and garage roofs."""
+    R = np.vstack(col['rings'])
+    lo = np.floor(R.min(0) / TOP_CELL) * TOP_CELL - TOP_CELL
+    hi = R.max(0) + TOP_CELL
+    nx = int(np.ceil((hi[0] - lo[0]) / TOP_CELL)) + 1
+    ny = int(np.ceil((hi[1] - lo[1]) / TOP_CELL)) + 1
+    k = int(round(TOP_CELL / TOP_FINE))
+    X, Y = np.meshgrid(lo[0] + (np.arange(nx * k) + 0.5) * TOP_FINE, lo[1] + (np.arange(ny * k) + 0.5) * TOP_FINE)
+    top, _ = _roof_top(planes, X.ravel(), Y.ravel())
+    top = top.reshape(X.shape)
+    miss = np.isnan(top)
+    if miss.all():
+        top = np.full(X.shape, col['zlo'] + 3.0)
+    elif miss.any():
+        idx = ndimage.distance_transform_edt(miss, return_distances=False, return_indices=True)
+        top = top[idx[0], idx[1]]
+    Z = top.reshape(ny, k, nx, k).max(axis=(1, 3))
+    return dict(x0=float(lo[0]), y0=float(lo[1]), dx=TOP_CELL, nx=nx, ny=ny, z=np.round(Z, 2))
+
+
+def _bilinear(G, x, y):
+    """Raster G (cell centres x0 + (j + 0.5) dx), edge-clamped, at points x, y."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    fx = np.clip((x - G['x0']) / G['dx'] - 0.5, 0, G['nx'] - 1.001)
+    fy = np.clip((y - G['y0']) / G['dx'] - 0.5, 0, G['ny'] - 1.001)
+    i, j = fy.astype(int), fx.astype(int)
+    ty, tx = fy - i, fx - j
+    Z = G['z']
+    return (Z[i, j] * (1 - tx) * (1 - ty) + Z[i, j + 1] * tx * (1 - ty) + Z[i + 1, j] * (1 - tx) * ty
+            + Z[i + 1, j + 1] * tx * ty)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -150,7 +200,10 @@ def _sd_column(col, planes, P, fallback):
         xy[out] = q[out] + v / L * 0.05
     top, cs = _roof_top(planes, xy[:, 0], xy[:, 1])
     miss = np.isnan(top)
-    top[miss], cs[miss] = fallback, 1.0
+    if miss.any():
+        top[miss] = (_bilinear(col['top'], xy[miss, 0], xy[miss, 1]) if 'top' in col
+                     else col['ztop'] if 'ztop' in col else fallback)
+        cs[miss] = 1.0
     dz = np.maximum(col['zlo'] - P[:, 2], (P[:, 2] - top) * cs)
     return _extrude(d2, dz)
 
@@ -192,14 +245,17 @@ def sd_boxes(B, P, cap=CAP):
 
 
 def terrain_z(T, x, y):
+    """The terrain field: the fine grid over the lot; outside it the far grid (and the fine grid's edge falling at the
+    slope limit, so the two meet without a step down)."""
     x, y = np.asarray(x, float), np.asarray(y, float)
-    fx = np.clip((x - T['x0']) / T['dx'] - 0.5, 0, T['nx'] - 1.001)
-    fy = np.clip((y - T['y0']) / T['dx'] - 0.5, 0, T['ny'] - 1.001)
-    i, j = fy.astype(int), fx.astype(int)
-    ty, tx = fy - i, fx - j
-    Z = T['z']
-    return (Z[i, j] * (1 - tx) * (1 - ty) + Z[i, j + 1] * tx * (1 - ty) + Z[i + 1, j] * (1 - tx) * ty
-            + Z[i + 1, j + 1] * tx * ty)
+    z = _bilinear(T, x, y)
+    F = T.get('far')
+    if F is None:
+        return z
+    xa, xb = T['x0'] + 0.5 * T['dx'], T['x0'] + (T['nx'] - 0.5) * T['dx']
+    ya, yb = T['y0'] + 0.5 * T['dx'], T['y0'] + (T['ny'] - 0.5) * T['dx']
+    out = np.hypot(np.maximum(np.maximum(xa - x, x - xb), 0), np.maximum(np.maximum(ya - y, y - yb), 0))
+    return np.where(out > 0, np.maximum(z - TERRAIN_SLOPE * out, _bilinear(F, x, y)), z)
 
 
 def sdf(N, P):
@@ -217,7 +273,7 @@ def sdf(N, P):
 # boxes and terrain from the built parts
 # ---------------------------------------------------------------------------------------------------------------------
 def _components(m):
-    """Connected pieces of one material mesh (vertices welded by position): [(vertices (k, 3), faces)]."""
+    """Connected pieces of one material mesh (vertices welded by position): [(vertices (k, 3), triangles (f, 3, 3))]."""
     V = np.round(m.V, 4)
     u, inv = np.unique(V, axis=0, return_inverse=True)
     F = inv.reshape(-1)[m.F]
@@ -225,7 +281,12 @@ def _components(m):
     r = np.r_[F[:, 0], F[:, 1], F[:, 2]]
     c = np.r_[F[:, 1], F[:, 2], F[:, 0]]
     k, lab = connected_components(coo_matrix((np.ones(len(r)), (r, c)), shape=(n, n)), directed=False)
-    return [u[lab == i] for i in range(k)]
+    vo = np.argsort(lab, kind='stable')
+    vs = np.split(vo, np.cumsum(np.bincount(lab, minlength=k))[:-1])
+    fl = lab[F[:, 0]]
+    fo = np.argsort(fl, kind='stable')
+    fs = np.split(fo, np.cumsum(np.bincount(fl, minlength=k))[:-1])
+    return [(u[vi], u[F[fi]]) for vi, fi in zip(vs, fs)]
 
 
 def _obb(P):
@@ -256,38 +317,153 @@ def _obb(P):
     return [cc[0], cc[1], u[0], u[1], max((a1 - a0) / 2, 0.01), max((b1 - b0) / 2, 0.01), P[:, 2].min(), P[:, 2].max()]
 
 
+def _surface_points(T, step=0.1):
+    """Points on triangles T (m, 3, 3) on a barycentric lattice <= step apart."""
+    e = np.max(np.linalg.norm(T - np.roll(T, 1, 1), axis=2), axis=1)
+    k = np.clip(np.ceil(e / step).astype(int), 1, 64)
+    out = []
+    for kk in np.unique(k):
+        ii, jj = np.meshgrid(np.arange(kk + 1), np.arange(kk + 1))
+        m = ii + jj <= kk
+        w = np.c_[ii[m], jj[m]] / kk
+        W = np.c_[1 - w.sum(1), w]
+        out.append(np.einsum('qa,mad->mqd', W, T[k == kk]).reshape(-1, 3))
+    return np.vstack(out)
+
+
+def _fill(Q, box):
+    """How much of a box its piece fills: per 0.2 m plan cell (in the box's frame) the piece's own z range, summed,
+    over the box's volume (a beam, a post, a railing ~1; a hip cap up the roof, an L of beams, a table top over its
+    legs well under 1)."""
+    cx, cy, ux, uy, hx, hy, z0, z1 = box
+    a = (Q[:, 0] - cx) * ux + (Q[:, 1] - cy) * uy
+    b = -(Q[:, 0] - cx) * uy + (Q[:, 1] - cy) * ux
+    i = np.floor((a + hx) / 0.2).astype(int)
+    j = np.floor((b + hy) / 0.2).astype(int)
+    key = i * 100000 + j
+    order = np.argsort(key, kind='stable')
+    k, z = key[order], Q[order, 2]
+    cut = np.r_[0, np.nonzero(np.diff(k))[0] + 1, len(k)]
+    zr = np.maximum.reduceat(z, cut[:-1]) - np.minimum.reduceat(z, cut[:-1]) + 0.05
+    vol = max(2 * hx, 0.2) * max(2 * hy, 0.2) * (z1 - z0 + 0.05)
+    return float(zr.sum() * 0.04 / vol)
+
+
+def _fit(Q, depth=0):
+    """Boxes round the points Q of one piece: one box where it fills it (FILL_MIN), else the piece halved along the
+    box's longer plan axis, again (a long sloped piece -- a hip cap, a conduit up the roof, a slide, a stringer -- and
+    an L of beams in pieces: one box round it would stand a fin / a block of air over the roof, under the slide or
+    inside the porch)."""
+    box = _obb(Q)
+    if depth >= SPLIT_DEPTH or max(box[4], box[5]) < SPLIT_LEN or len(Q) < 8 or _fill(Q, box) >= FILL_MIN:
+        return [box]
+    cx, cy, ux, uy, hx, hy = box[:6]
+    if hy > hx:
+        ux, uy = -uy, ux
+    s = (Q[:, 0] - cx) * ux + (Q[:, 1] - cy) * uy
+    m = 0.5 * (s.min() + s.max())
+    lo, hi = Q[s <= m + 0.02], Q[s >= m - 0.02]
+    if len(lo) < 2 or len(hi) < 2 or len(lo) == len(Q) or len(hi) == len(Q):
+        return [box]
+    return _fit(lo, depth + 1) + _fit(hi, depth + 1)
+
+
+def _boxes_of(P, T):
+    """Boxes round one connected piece (its vertices P, triangles T)."""
+    box = _obb(P)
+    if max(box[4], box[5]) < SPLIT_LEN:
+        return [box]
+    return _fit(np.vstack([P, _surface_points(T)]))
+
+
 def boxes(parts, S):
     rows = []
     for p in parts:
         house = p.name == 'house'
         if not (house or p.name.startswith(BOX_PARTS)):
             continue
-        comps = [P for m in p.geo.meshes() for P in _components(m) if len(P) >= 2]
         if house:
-            comps = [P for P in comps if P[:, 2].max() >= LOW]          # floors, steps: the terrain field
-            if comps:                       # walls, windows, roofs, the ceiling: inside / on the solids above
-                d = sd_house(S, np.vstack(comps), cap=1.0)
-                cut = np.cumsum([len(P) for P in comps])[:-1]
-                comps = [P for P, dd in zip(comps, np.split(d, cut)) if np.mean(dd < 0.12) <= 0.85]
-        rows += [_obb(P) for P in comps]
+            # walls, windows, roofs, the ceiling lie inside / on the solids above, floors and steps in the terrain field:
+            # the triangles that do not (all three corners and the centre within 0.12 m of a solid) are boxed -- the
+            # porch columns, beams, railings, the balcony, the gable's frieze beam (a whole welded piece dropped when
+            # 85 % of it lay on the solids had left that beam out: the camera came within 0.04 m of it)
+            comps = []
+            for m in p.geo.meshes():
+                T = m.V[m.F]
+                T = T[T[:, :, 2].max(1) >= LOW]
+                if not len(T):
+                    continue
+                Q = np.concatenate([T, T.mean(1, keepdims=True)], 1).reshape(-1, 3)
+                d = sd_house(S, Q, cap=1.0).reshape(-1, 4)
+                T = T[(d >= 0.12).any(1)]
+                if len(T):
+                    V = T.reshape(-1, 3)
+                    from model.kit import Mesh
+                    comps += [C for C in _components(Mesh(m.mat, V, None, None, np.arange(len(V)).reshape(-1, 3)))
+                              if len(C[0]) >= 2]
+        else:
+            comps = [C for m in p.geo.meshes() for C in _components(m) if len(C[0]) >= 2]
+        for P, T in comps:
+            rows += _boxes_of(P, T)
     return np.array(rows, float).reshape(-1, 8)
 
 
-def _scatter(tri, x0, y0, nx, ny, Z):
-    """Highest point of triangles tri (m, 3, 3) per CELL: points on a barycentric lattice <= CELL / 3 apart."""
+def _scatter(tri, x0, y0, nx, ny, Z, cell=CELL):
+    """Highest point of triangles tri (m, 3, 3) per cell: points on a barycentric lattice <= cell / 3 apart."""
     e = np.max(np.linalg.norm(tri - np.roll(tri, 1, 1), axis=2), axis=1)
-    k = np.clip(np.ceil(e / (CELL / 3)).astype(int), 1, 64)
+    k = np.clip(np.ceil(e / (cell / 3)).astype(int), 1, 64)
     for kk in np.unique(k):
         T = tri[k == kk]
         ii, jj = np.meshgrid(np.arange(kk + 1), np.arange(kk + 1))
         m = ii + jj <= kk
         w = np.c_[ii[m], jj[m]] / kk
         W = np.c_[1 - w.sum(1), w]                                   # (q, 3)
-        pts = np.einsum('qa,mad->mqd', W, T).reshape(-1, 3)
-        j = np.floor((pts[:, 0] - x0) / CELL).astype(int)
-        i = np.floor((pts[:, 1] - y0) / CELL).astype(int)
-        ok = (i >= 0) & (i < ny) & (j >= 0) & (j < nx)
-        np.maximum.at(Z, (i[ok], j[ok]), pts[ok, 2])
+        for a in range(0, len(T), 20000):
+            pts = np.einsum('qa,mad->mqd', W, T[a:a + 20000]).reshape(-1, 3)
+            j = np.floor((pts[:, 0] - x0) / cell).astype(int)
+            i = np.floor((pts[:, 1] - y0) / cell).astype(int)
+            ok = (i >= 0) & (i < ny) & (j >= 0) & (j < nx)
+            np.maximum.at(Z, (i[ok], j[ok]), pts[ok, 2])
+
+
+def _field(Z, cell):
+    """Empty cells take the nearest cell's height, then a one-cell dilation and the slope limit (a lower bound)."""
+    miss = ~np.isfinite(Z)
+    if miss.all():
+        return None
+    if miss.any():
+        idx = ndimage.distance_transform_edt(miss, return_distances=False, return_indices=True)
+        Z = Z[idx[0], idx[1]]
+    Z = ndimage.maximum_filter(Z, size=3, mode='nearest')
+    ny, nx = Z.shape
+    s = TERRAIN_SLOPE * cell
+    for _ in range(400):
+        Zp = np.pad(Z, 1, mode='edge')
+        cand = Z.copy()
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                if di or dj:
+                    sh = Zp[1 + di:1 + di + ny, 1 + dj:1 + dj + nx]
+                    cand = np.maximum(cand, sh - s * np.hypot(di, dj))
+        if np.all(cand <= Z + 1e-6):
+            break
+        Z = cand
+    return Z
+
+
+def _far_backdrop(X, Y):
+    """The backdrop's far terrain (zone backdrop: the viewer ray-marches the same law) where it stands, else nan."""
+    try:
+        from model.zones import backdrop as BD
+        r = np.hypot(X - BD.CX, Y - BD.CY)
+        z = np.full(X.shape, np.nan)
+        m = r >= BD.RS - 4
+        if m.any():
+            z[m] = BD.terrain(X[m], Y[m])
+        return z
+    except Exception as e:                                          # noqa: BLE001
+        print('nav: no far terrain from the backdrop (%s)' % e)
+        return np.full(X.shape, np.nan)
 
 
 def terrain(parts):
@@ -307,33 +483,38 @@ def terrain(parts):
     if not base:
         return None
     B = np.vstack(base)
+    tri = np.vstack(tris)
     x0, y0 = np.floor(B[:, 0].min()), np.floor(B[:, 1].min())
     nx = int(np.ceil((B[:, 0].max() - x0) / CELL)) + 1
     ny = int(np.ceil((B[:, 1].max() - y0) / CELL)) + 1
     Z = np.full((ny, nx), -np.inf)
-    _scatter(np.vstack(tris), x0, y0, nx, ny, Z)
-    miss = ~np.isfinite(Z)
-    if miss.all():
+    _scatter(tri, x0, y0, nx, ny, Z)
+    Z = _field(Z, CELL)
+    if Z is None:
         return None
-    if miss.any():                                                  # empty cells: the nearest cell's height
-        idx = ndimage.distance_transform_edt(miss, return_distances=False, return_indices=True)
-        Z = Z[idx[0], idx[1]]
-    Z = ndimage.maximum_filter(Z, size=3, mode='nearest')
-    # slope limit: Z(c) >= Z(c') - s |c - c'| (8-neighbour passes until nothing rises)
-    s = TERRAIN_SLOPE * CELL
-    for _ in range(200):
-        Zp = np.pad(Z, 1, mode='edge')
-        cand = Z.copy()
-        for di in (-1, 0, 1):
-            for dj in (-1, 0, 1):
-                if di or dj:
-                    sh = Zp[1 + di:1 + di + ny, 1 + dj:1 + dj + nx]
-                    cand = np.maximum(cand, sh - s * np.hypot(di, dj))
-        if np.all(cand <= Z + 1e-6):
-            break
-        Z = cand
     Zc = np.round(Z * 100).astype(np.int16)
-    return dict(x0=float(x0), y0=float(y0), dx=CELL, nx=nx, ny=ny, z=Zc / 100.0, zc=Zc)
+    out = dict(x0=float(x0), y0=float(y0), dx=CELL, nx=nx, ny=ny, z=Zc / 100.0, zc=Zc)
+    # the far grid: the camera may pan its target to the pan clamp and stand 220 m from it (ground_far's ring and flat,
+    # the street, the backdrop's far terrain); beyond the fine grid's edge (-0.97 m there) it had gone 0.2 m under the
+    # visible ground
+    fx0 = np.floor((x0 - FAR_REACH) / FAR_CELL) * FAR_CELL
+    fy0 = np.floor((y0 - FAR_REACH) / FAR_CELL) * FAR_CELL
+    fnx = int(np.ceil((x0 + nx * CELL + FAR_REACH - fx0) / FAR_CELL)) + 1
+    fny = int(np.ceil((y0 + ny * CELL + FAR_REACH - fy0) / FAR_CELL)) + 1
+    F = np.full((fny, fnx), -np.inf)
+    _scatter(tri, fx0, fy0, fnx, fny, F, FAR_CELL)
+    X, Y = np.meshgrid(fx0 + (np.arange(fnx) + 0.5) * FAR_CELL, fy0 + (np.arange(fny) + 0.5) * FAR_CELL)
+    zb = _far_backdrop(X, Y)
+    for dx, dy in ((0, 0), (-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5)):    # its highest point in the cell
+        if dx or dy:
+            zb = np.fmax(zb, _far_backdrop(X + dx * FAR_CELL, Y + dy * FAR_CELL))
+    ok = np.isfinite(zb)
+    F[ok] = np.maximum(F[ok], zb[ok])
+    F = _field(F, FAR_CELL)
+    if F is not None:
+        Fc = np.round(F * 100).astype(np.int16)
+        out['far'] = dict(x0=float(fx0), y0=float(fy0), dx=FAR_CELL, nx=fnx, ny=fny, z=Fc / 100.0, zc=Fc)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -348,34 +529,62 @@ def _flat(R, nd=3):
     return [round(float(v), nd) for v in np.asarray(R, float).reshape(-1)]
 
 
+def _grid_out(G):
+    """A raster for the meta: origin, cell, size and its heights as int16 centimetres (base64)."""
+    zc = G['zc'] if 'zc' in G else np.round(np.asarray(G['z']) * 100).astype(np.int16)
+    return dict(x0=G['x0'], y0=G['y0'], dx=G['dx'], nx=G['nx'], ny=G['ny'],
+                z=base64.b64encode(np.asarray(zc).astype('<i2').tobytes()).decode('ascii'))
+
+
+def _grid_in(t):
+    z = np.frombuffer(base64.b64decode(t['z']), '<i2').reshape(t['ny'], t['nx']) / 100.0
+    return dict(x0=t['x0'], y0=t['y0'], dx=t['dx'], nx=t['nx'], ny=t['ny'], z=z)
+
+
+def _col_out(c):
+    out = dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']])
+    if 'top' in c:
+        out['top'] = _grid_out(c['top'])
+    if 'ztop' in c:
+        out['ztop'] = round(c['ztop'], 3)
+    return out
+
+
+def _col_in(c):
+    out = dict(name=c['name'], zlo=c['zlo'], rings=[np.array(R).reshape(-1, 2) for R in c['rings']])
+    if 'top' in c:
+        out['top'] = _grid_in(c['top'])
+    if 'ztop' in c:
+        out['ztop'] = c['ztop']
+    return out
+
+
 def to_meta(N):
     S = N['house']
     out = dict(v=1, margin=MARGIN, cap=CAP, padTop=PAD_TOP, padBot=PAD_BOT, terrainK=float(TERRAIN_K),
-               rooms=[dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']]) for c in S['rooms']],
-               ceilings=[dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']]) for c in S['ceilings']],
+               terrainSlope=TERRAIN_SLOPE,
+               rooms=[_col_out(c) for c in S['rooms']], ceilings=[_col_out(c) for c in S['ceilings']],
                planes=[dict(name=p['name'], ring=_flat(p['ring']), abc=[round(v, 6) for v in p['abc']], t=p['t'],
                             cos=round(p['cos'], 5)) for p in S['planes']],
                boxes=_flat(N['boxes'], 3))
     T = N['terrain']
     if T is not None:
-        out['terrain'] = dict(x0=T['x0'], y0=T['y0'], dx=T['dx'], nx=T['nx'], ny=T['ny'],
-                              z=base64.b64encode(T['zc'].astype('<i2').tobytes()).decode('ascii'))
+        out['terrain'] = _grid_out(T)
+        if 'far' in T:
+            out['terrain']['far'] = _grid_out(T['far'])
     return out
 
 
 def from_meta(M):
     """The dict sdf() takes, read back from the meta (tests)."""
-    S = dict(rooms=[dict(name=c['name'], zlo=c['zlo'], rings=[np.array(R).reshape(-1, 2) for R in c['rings']])
-                    for c in M['rooms']],
-             ceilings=[dict(name=c['name'], zlo=c['zlo'], rings=[np.array(R).reshape(-1, 2) for R in c['rings']])
-                       for c in M['ceilings']],
+    S = dict(rooms=[_col_in(c) for c in M['rooms']], ceilings=[_col_in(c) for c in M['ceilings']],
              planes=[dict(name=p['name'], ring=np.array(p['ring']).reshape(-1, 2), abc=tuple(p['abc']), t=p['t'],
                           cos=p['cos']) for p in M['planes']])
     T = None
     if 'terrain' in M:
-        t = M['terrain']
-        z = np.frombuffer(base64.b64decode(t['z']), '<i2').reshape(t['ny'], t['nx']) / 100.0
-        T = dict(x0=t['x0'], y0=t['y0'], dx=t['dx'], nx=t['nx'], ny=t['ny'], z=z)
+        T = _grid_in(M['terrain'])
+        if 'far' in M['terrain']:
+            T['far'] = _grid_in(M['terrain']['far'])
     return dict(house=S, boxes=np.array(M['boxes'], float).reshape(-1, 8), terrain=T)
 
 
@@ -408,7 +617,9 @@ def _meta(parts, cams, views):
         bad = [(k, float(x)) for k, x in zip(starts, d) if x < MARGIN]
         for k, x in bad:
             print('nav: %s starts %.2f m from a solid (margin %.2f)' % (k, x, MARGIN))
-    print('nav: %d room rings, %d roof planes, %d boxes, terrain %s (%.1f s)' % (
+    T = N['terrain']
+    print('nav: %d room rings, %d roof planes, %d boxes, terrain %s, far %s (%.1f s)' % (
         sum(len(c['rings']) for c in N['house']['rooms']), len(N['house']['planes']), len(N['boxes']),
-        'none' if N['terrain'] is None else '%d x %d' % (N['terrain']['nx'], N['terrain']['ny']), time.time() - t0))
+        'none' if T is None else '%d x %d' % (T['nx'], T['ny']),
+        'none' if T is None or 'far' not in T else '%d x %d' % (T['far']['nx'], T['far']['ny']), time.time() - t0))
     return M
