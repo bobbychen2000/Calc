@@ -57,7 +57,7 @@ MATERIALS = {
     'stone_tread': dict(color=(0.115, 0.125, 0.135), roughness=0.75),
     'handrail_black': dict(color=(0.012, 0.012, 0.013), roughness=0.5, metallic=0.5),
     'grate_metal': dict(color=(0.05, 0.052, 0.055), roughness=0.6, metallic=0.6),
-    'lid_green': dict(color=(0.03, 0.16, 0.06), roughness=0.7),
+    'lid_green': dict(color=(0.42, 0.50, 0.45), roughness=0.7),     # weathered pale grey-green (p29: ~the patio's tone)
     'timber': dict(color=(0.42, 0.28, 0.13), roughness=0.85),
     'edging_dark': dict(color=(0.06, 0.05, 0.04), roughness=0.8),
 }
@@ -95,7 +95,9 @@ for _eid in ('site.patio_pool', 'site.lawn_side_north'):
 # house's two flights: the court's two risers (house.COURT_STEPS: the bed starts at their SE end, p21 / 154700) and the
 # NE corner's steps (house.PB_STEP_X / Y, outer edge y -10.40).  World (z 0): (-4.47, -6.12) (-2.21, -8.36) (-2.21,
 # -10.40) (-3.20, -10.40) (-3.20, -11.10) (-6.80, -11.10) (-7.44, -10.46) (-6.94, -9.97)
-POLY_FIX['site.bed_patio_tree'] = [(1225.0, 812.0), (1300.0, 886.0), (1300.0, 953.5), (1267.0, 953.5),
+# round 6 (house fix r6: the NE steps moved 0.25 m north, their risers end at y -10.15): the bed's edge in front of
+# them -10.40 -> -10.15 (v 953.5 -> 945.4)
+POLY_FIX['site.bed_patio_tree'] = [(1225.0, 812.0), (1300.0, 886.0), (1300.0, 945.4), (1267.0, 945.4),
                                    (1267.0, 977.0), (1148.5, 976.5), (1127.0, 955.5), (1143.5, 939.5)]
 # the lower terrace wall's last run (to the fireplace): the aerial's cap band lies ~10 px (0.3 m) SW of the surveyed
 # line, centred (1481, 293) -> (1542, 353) (intensity profiles across it at 6 stations; the run along v 293 and the first
@@ -251,7 +253,9 @@ WALL_LINES = {
     # p23 1.42, p24 1.43-1.45 (u 2240-2450, rows 821-833) -- both were ~0.05 high at 1.50
     'site.wall_terrace_upper': dict(world=[(-0.70, 13.95), (2.00, 11.31), (4.90, 8.58), (6.07, 7.44)],
                                     tops=[1.47, 1.46, 1.45, 1.45]),
-    'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.68)], tops=[1.44, 1.44, 1.44]),
+    # (round 6: its end run on to the patio stairs' north edge, y -1.96 -- a 6 cm slot between them showed the
+    # ground's 1 m ramp from the bed to the shelf)
+    'terrace_upper_se': dict(world=[(7.73, 5.84), (9.89, 3.66), (9.90, -1.76)], tops=[1.44, 1.44, 1.44]),
     'site.wall_fireplace_east': dict(world=[(7.73, 4.17), (8.56, 3.55), (8.54, -1.82)]),
     # round 5 second pass: the lawn wall straight along the camera lane's cap edge (p18 rearN fit: the cap's lower front
     # edge at y -18.17 .. -18.18, z 0.62, x 14.4 .. 22.4, from the lawn frames + the aerial; the model's cap 0.68 - 0.06
@@ -897,7 +901,7 @@ def refine_dtm(xs, ys, Zb):
                     tw = np.interp(_sh.line_locate_point(Lw, pts[cl]), sl, s_['tops'])
                 else:
                     tw = float(s_['top'])
-                zb[cl] = np.minimum(zb[cl], tw - 0.02 + 1.0 * np.maximum(dw[cl] - WALL_D, 0.0))   # (gz reads the
+                zb[cl] = np.minimum(zb[cl], tw - 0.02 + 1.0 * np.maximum(dw[cl] - WALL_D - 0.1, 0.0))   # (gz reads the
                 # ground WALL_D out beside a wall; from there at most 45 deg up to the bank's own fall from the path)
             iy, ix = np.nonzero(mb)
             banks.append((iy[near], ix[near], zb[near]))
@@ -1307,20 +1311,14 @@ def _hexa(geo, mat, a, b, w, zb, za, zc, cap=None, cap_t=0.06, cap_over=0.03, ex
              e=(cap_over if single or ea > 0 else 0.0, cap_over if single or eb > 0 else 0.0))
 
 
-def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level=True, exact=False,
-          cap_t=0.06, cap_over=0.03):
-    """A wall along a plan polyline, built as ONE mitred run (its pieces share their joints; UVs: u = metres along
-    each face, v = world height, so the courses run on round every bend and over every piece); tops: one level, or one
-    per vertex.  Long segments are cut into pieces of ~`piece` m; level=True steps the top (each piece level at its
-    higher end, the way a dry-stacked wall climbs: a riser on the mitre plane, the only end faces inside a run).
-    exact: the top is a measured cap -- not lifted where the ground beside the wall is higher (else the wall always
-    closes the gap its footprint leaves)."""
+def _wall_layout(line, w, tops, piece=3.0, level=True, exact=False):
+    """A wall's mitred frame (_wall_frame) and per piece its top at both ends (za, zc) and its bottom (zb): see _wall."""
     line = np.asarray(line, float)
     tops = np.broadcast_to(np.asarray(tops, float), (len(line),))
     fr = _wall_frame(line, w, piece)
     if fr is None:
-        return
-    P, D, Nn, O, MD = fr['P'], fr['D'], fr['N'], fr['O'], fr['MD']
+        return None
+    P, D, Nn = fr['P'], fr['D'], fr['N']
     M = len(D)
     za, zc, zbp = np.zeros(M), np.zeros(M), np.zeros(M)
     offs = (-w / 2 - 0.35, -w / 2 - 0.1, 0.0, w / 2 + 0.1, w / 2 + 0.35)
@@ -1340,6 +1338,36 @@ def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level
             for i in list(range(1, M)) + list(range(M - 1, 0, -1)):
                 if 0 < abs(za[i] - za[i - 1]) < 0.005:
                     za[i] = zc[i] = za[i - 1] = zc[i - 1] = max(za[i], za[i - 1])
+    return fr, za, zc, zbp
+
+
+def _wall_tops(sp):
+    """The tops a wall spec is built with (as _walls() passes them) and whether they are exact."""
+    if sp['tops'] is not None:
+        return sp['tops'], True
+    top = sp['top']
+    if isinstance(top, tuple):
+        tops = _above(sp['line'], sp['w'], top[1])
+        if sp['name'] == 'site.wall_lawn_east':          # at least a kerb above the turf
+            tops = np.maximum(tops, plan.REGIONS['site.lawn_synthetic'] + 0.35)
+        return tops, False
+    return top, True
+
+
+def _wall(geo, line, w, tops, piece=3.0, mat='fieldstone', cap='wall_cap', level=True, exact=False,
+          cap_t=0.06, cap_over=0.03):
+    """A wall along a plan polyline, built as ONE mitred run (its pieces share their joints; UVs: u = metres along
+    each face, v = world height, so the courses run on round every bend and over every piece); tops: one level, or one
+    per vertex.  Long segments are cut into pieces of ~`piece` m; level=True steps the top (each piece level at its
+    higher end, the way a dry-stacked wall climbs: a riser on the mitre plane, the only end faces inside a run).
+    exact: the top is a measured cap -- not lifted where the ground beside the wall is higher (else the wall always
+    closes the gap its footprint leaves)."""
+    lay = _wall_layout(line, w, tops, piece, level, exact)
+    if lay is None:
+        return
+    fr, za, zc, zbp = lay
+    P, D, Nn, O, MD = fr['P'], fr['D'], fr['N'], fr['O'], fr['MD']
+    M = len(D)
     ct = cap_t if cap else 0.0
     zbj = np.r_[zbp[0], np.minimum(zbp[:-1], zbp[1:]), zbp[-1]]          # the bottom at each joint
     hb, hc = w / 2, w / 2 + cap_over
@@ -1834,7 +1862,56 @@ def _terrain():
     _surface(geo, 'mulch', rest.intersection(img).difference(band))
     _strip(geo, 'mulch', rest.intersection(img).intersection(band), soft)
     _surface(geo, 'ground_far', rest.difference(img))
+    _wall_lips(geo, placed + [('mulch', rest.intersection(img), None, 'rest')])
     return geo, apron
+
+
+def _wall_lips(geo, placed):
+    """Where the ground beside a wall stands above the wall's cap (a measured cap with the bed rising behind it: the
+    lawn steps' return wall, p18; the maple bank behind the upper block wall), the ground's cut edge on the wall's
+    face is carried down onto the cap by a vertical face of that ground (round 6: a see-through slot under it)."""
+    import shapely
+    from shapely.geometry import LineString
+    for sp in _G['walls']:
+        tops, exact = _wall_tops(sp)
+        lay = _wall_layout(sp['line'], sp['w'], tops, exact=exact)
+        if lay is None:
+            continue
+        fr, za, zc, _ = lay
+        P, O, D, Nn = fr['P'], fr['O'], fr['D'], fr['N']
+        w = sp['w']
+        near = [(mat, pg) for mat, pg, hz, _ in placed if hz is None and not pg.is_empty
+                and pg.distance(LineString(sp['line'])) < w / 2 + 0.2]
+        if not near:
+            continue
+        for i in range(len(D)):
+            L = float(np.linalg.norm(P[i + 1] - P[i]))
+            t = np.linspace(0, 1, max(2, int(np.ceil(L / 0.1)) + 1))
+            ztop = za[i] + (zc[i] - za[i]) * t
+            for sg in (1, -1):
+                a, b = P[i] + sg * O[i] * w / 2, P[i + 1] + sg * O[i + 1] * w / 2
+                Q = a + (b - a) * t[:, None]
+                out = Q + sg * Nn[i] * 0.02
+                zg = gz(out[:, 0], out[:, 1])
+                if not (zg > ztop + 0.003).any():
+                    continue
+                pts = shapely.points(out[:, 0], out[:, 1])
+                mats = np.full(len(t), None, object)
+                for mat, pg in near:
+                    m = shapely.contains(pg, pts) & (mats == None)          # noqa: E711
+                    mats[m] = mat
+                up = np.array([LAWN_UP.get(m_, 0.0) if m_ else 0.0 for m_ in mats]) + 0.003
+                face = Q + sg * Nn[i] * 0.002
+                n3 = np.r_[sg * Nn[i], 0.0]
+                for j in range(len(t) - 1):
+                    if zg[j] + up[j] <= ztop[j] and zg[j + 1] + up[j + 1] <= ztop[j + 1]:
+                        continue
+                    mat = mats[j] or mats[j + 1] or 'mulch'
+                    z0a, z0b = ztop[j] - 0.01, ztop[j + 1] - 0.01
+                    z1a, z1b = max(zg[j] + up[j], z0a), max(zg[j + 1] + up[j + 1], z0b)
+                    pa, pb = face[j], face[j + 1]
+                    _face(geo, mat, [(pa[0], pa[1], z0a), (pb[0], pb[1], z0b), (pb[0], pb[1], z1b), (pa[0], pa[1], z1a)],
+                          [(0.0, z0a), (L / (len(t) - 1), z0b), (L / (len(t) - 1), z1b), (0.0, z1a)], n3)
 
 
 def _far(geo, apron):
@@ -2040,17 +2117,8 @@ def _walls():
     geo = Geo()
     _grid()
     for sp in _G['walls']:
-        line, w, top = sp['line'], sp['w'], sp['top']
-        if sp['tops'] is not None:                      # measured tops per vertex
-            _wall(geo, line, w, sp['tops'], mat=sp['mats'][0], cap=sp['mats'][1], exact=True)
-            continue
-        if isinstance(top, tuple):
-            tops = _above(line, w, top[1])
-            if sp['name'] == 'site.wall_lawn_east':      # at least a kerb above the turf
-                tops = np.maximum(tops, plan.REGIONS['site.lawn_synthetic'] + 0.35)
-        else:
-            tops = top
-        _wall(geo, line, w, tops, mat=sp['mats'][0], cap=sp['mats'][1], exact=not isinstance(top, tuple))
+        tops, exact = _wall_tops(sp)
+        _wall(geo, sp['line'], sp['w'], tops, mat=sp['mats'][0], cap=sp['mats'][1], exact=exact)
     return geo
 
 
@@ -2139,8 +2207,10 @@ def _details():
     x0, y0, x1, y1 = plan.site('site.box_nw')['attrs']['bbox_px']
     c = _px([((x0 + x1) / 2, (y0 + y1) / 2)])[0]
     _slab(geo, 'concrete', c, (1, 0), 0.7, 0.65, 0.12)
+    # the valve box lid in the patio's NW bed (p29: 10 x 14 px, its long side along the image's v, ~2 px inside the
+    # bed's east edge): 0.30 x 0.42, flush (round 6, judge r1: a 0.45 x 0.32 slab 6 cm proud, turned the wrong way)
     c = _px([plan.site('site.box_patio_bed')['point']])[0]
-    _slab(geo, 'lid_green', c, (1, 0), 0.45, 0.32, 0.06)
+    _slab(geo, 'lid_green', c, (0, 1), 0.42, 0.30, 0.015)
     return geo
 
 

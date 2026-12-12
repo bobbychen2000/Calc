@@ -150,6 +150,12 @@ STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.10, 0.45), (2.6, 1.45, 0.70))    # (along 
 STEPS_W = ((1.55, 0.30), (1.86, 0.60), (2.17, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
 STEPS_W_OUT = 0.40
 LEDGE_N = dict(x0=WALL_NW, x1=1.50, out=0.40, depth=0.45)
+# r6: the NE side mirrors the W one -- two treads go on down from the ledge's SE end, as wide as it (STEPS_W's 12 in
+# treads, ending at the same 1.86 / 2.17): p22 shows their sunlit SE parts as two separate slabs beyond the ledge, ending
+# at x 1.87 / 2.15, their NW parts in the risers' shade (sun from the NW end: 0.10-0.17 / 0.13 m of shade = risers of
+# ~0.2-0.25 m), the second lower in the image (deeper); p26 a strip from the ledge's end to ~2.15; p29 a darker block
+# x 1.5-2.2; frames 021500 / 022700 a 2-3 px sunlit outer strip at x 1.6-1.9 (the NE wall shades the rest)
+STEPS_N = ((1.86, 0.70), (2.17, 0.95))     # (SE edge x, depth), out LEDGE_N['out']
 LIGHTS = ((8.15, 0.63),)     # on the SW wall: (x, depth of its centre under the coping top)
 LIGHT_R = (0.145, 0.11)      # its ring and lens radii (p21: 0.28-0.30 m across)
 DRAINS = ((2.42, 2.5), (2.42, 3.45))
@@ -166,8 +172,15 @@ NE_JOINTS = tuple(0.05 + 1.24 * k for k in range(11))            # local x; the 
 LID_JOINTS = (0.87, 2.14, 3.17, 4.58)                            # local y along the NW lid band
 LID_END = 0.24                                                   # ... which ends this far short of the NE wall line
 SE_STONES = 5
-SHADOW_LID = 1.2             # how far the hidden shadow sheet runs under the deck round the pool (see build());
-                             # the patio is level that far (it dips beyond 1.5 m at the north corner)
+# how far the hidden shadow sheet runs under the deck round the pool (see build()): r6 1.2 -> 2.5 m.  The refracted sun
+# ray from the 2.4 m deep floor meets the water plane up to 1.4 m (sun el 48, the 'pool' view) / 1.6-1.8 m (p22, el 42)
+# / 2.3 m (el 30, the front / aerial views) outside the wall; past the sheet's edge it found nothing in the shadow map
+# and lit the floor (p22: a lit wedge on the deep floor at x 0.35-1.3, y 2.7-3.6 where the photo is in shade).  The sheet
+# follows the terrain (SHADOW_LID_DZ under plan.ground_z, never above -0.01), as the patio falls away beyond ~1 m at the
+# north corner, but stays SHADOW_LID_MIN over the water plane (the shadow map's 5.5 cm bias); a cell whose terrain lies
+# lower than that by more than SHADOW_LID_SKIP is left out (it would shade the ground under it)
+SHADOW_LID, SHADOW_LID_STEP = 2.5, 0.35
+SHADOW_LID_DZ, SHADOW_LID_MIN, SHADOW_LID_SKIP = 0.01, 0.065, 0.03
 # the water sheets: the border whose UV carries the distance to the wall (the look's meniscus line), and the WHITE-MODEL
 # LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) points
 # down, so the white model's opaque water shows them as darker lines; the finished look's water takes its normal from
@@ -557,6 +570,10 @@ def build():
         x0 = x1
     e = LEDGE_N
     _block(g, PLASTER, e['x0'], W - e['out'], e['x1'], W, wl - e['depth'], fz(0), faces='xXy')
+    x0 = e['x1']
+    for x1, dep in STEPS_N:                                               # its two treads on down (r6)
+        _block(g, PLASTER, x0, W - e['out'], x1, W, wl - dep, fz(0), faces='Xy')
+        x0 = x1
 
     # ---- spa -------------------------------------------------------------------------------------------------------
     # dam top (mosaic, a step below the coping): an L along the two pool sides
@@ -605,7 +622,9 @@ def build():
         _disc(g, 'pool_fitting', (x, y, fz(x) + 0.02), (0, 0, 1), DRAIN_R)
     for x, y in SKIMMERS:                                                 # round lids in the deck
         _disc(g, 'skimmer_lid', (x, y, 0.006), (0, 0, 1), 0.14)
-        _disc(g, 'pool_gap', (x, y, 0.004), (0, 0, 1), 0.155)
+        # r6: its joint a 6 mm grey line (frame 022700: a faint ~1 px outline round a deck-toned disc; the 15 mm black
+        # ring of round 5 drew every lid as a dark circle)
+        _disc(g, 'coping_joint', (x, y, 0.004), (0, 0, 1), 0.146)
     for x, y, r in DECK_FITTINGS:
         _disc(g, 'pool_fitting', (x, y, 0.005), (0, 0, 1), r, seg=10)
 
@@ -619,10 +638,26 @@ def build():
     # (culled from every view above them, hidden inside their bodies from the water's mirror) and stand more than the
     # shadow map's depth bias (5.5 cm along the ray) above the water plane.  The spa's dam stands only 3.5 cm over
     # the water: no hidden sheet can do the same for it (open issue).
-    m_, ov = SHADOW_LID, OVERHANG
-    _face(g, 'pool_gap', [(LID_EDGE - m_, -m_, -0.01), (L + m_, -m_, -0.01), (L + m_, W + m_, -0.01),
-                          (LID_EDGE - m_, W + m_, -0.01)], (0, 0, -1),
-          holes=[[(LID_EDGE, ov, -0.01), (L - ov, ov, -0.01), (L - ov, W - ov, -0.01), (LID_EDGE, W - ov, -0.01)]])
+    m_, ov, st = SHADOW_LID, OVERHANG, SHADOW_LID_STEP
+
+    def gl(a, b):                                                         # grid lines from a to b, about st apart
+        return list(np.linspace(a, b, max(1, int(math.ceil((b - a) / st))) + 1))
+
+    gx = gl(LID_EDGE - m_, LID_EDGE)[:-1] + gl(LID_EDGE, L - ov)[:-1] + gl(L - ov, L + m_)
+    gy = gl(-m_, ov)[:-1] + gl(ov, W - ov)[:-1] + gl(W - ov, W + m_)
+    GX, GY = np.meshgrid(gx, gy, indexing='ij')
+    GZ = plan.ground_z(o[0] + ex[0] * GX + ey[0] * GY, o[1] + ex[1] * GX + ey[1] * GY)
+    zlo = wl + SHADOW_LID_MIN
+    LZ = np.maximum(np.minimum(-0.01, GZ - SHADOW_LID_DZ), zlo)          # under the terrain, over the water plane
+    for i in range(len(gx) - 1):
+        for j in range(len(gy) - 1):
+            if LID_EDGE < (gx[i] + gx[i + 1]) / 2 < L - ov and ov < (gy[j] + gy[j + 1]) / 2 < W - ov:
+                continue                                                  # the pool's own opening
+            if GZ[i:i + 2, j:j + 2].min() < zlo - SHADOW_LID_SKIP:
+                continue
+            q = [(gx[a], gy[b], LZ[a, b]) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+            _face(g, 'pool_gap', [q[0], q[1], q[2]], (0, 0, -1))
+            _face(g, 'pool_gap', [q[0], q[2], q[3]], (0, 0, -1))
     zs = bz - 0.004                                                       # over the opening and inside the beam
     _face(g, 'pool_gap', [(LID_EDGE, ov, zs), (b1, ov, zs), (b1, W - ov, zs), (LID_EDGE, W - ov, zs)], (0, 0, -1))
 
@@ -638,7 +673,10 @@ def build():
     for x1, dep in STEPS_W:                                               # each tread: its outer edge and its nosing
         lines.append(_strip([(x0, STEPS_W_OUT), (x1, STEPS_W_OUT), (x1, e0)], LINE_W))
         x0 = x1 + h + 0.01
-    lines.append(_strip([(xw + e0, W - e['out']), (e['x1'], W - e['out']), (e['x1'], W - e0)], LINE_W))
+    x0 = xw + e0
+    for x1 in [e['x1']] + [v for v, dep in STEPS_N]:                     # the NE ledge and its treads, the same way
+        lines.append(_strip([(x0, W - e['out']), (x1, W - e['out']), (x1, W - e0)], LINE_W))
+        x0 = x1 + h + 0.01
     pool_ring = [(xw, 0.0), (L, 0.0), (L, ys), (xs, ys), (xs, W), (xw, W)]
     _sheet(water, 'pool_water', pool_ring, wl, lines=lines, line_n=line_n)
     spa_rect = (xi, yi, L, W)

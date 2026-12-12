@@ -88,7 +88,10 @@ SUNS = {
     # (p19-p26) lies on declination -3 .. -5 at the measured orientation, 335 / 39 on -10, 335 / 41 on -8 (the front
     # is in shade in every listing photo: no edge pins its own day).  p01 does not discriminate (0.45-0.60 over the
     # whole grid): the same shoot's sun.  The roof shingle and the cream trim (A-only samples of 329 against 345: 82 /
-    # 88 % read lit) side with the eastern sun; the walk-edge / column-shaft edges the old fit used are oak-shaded
+    # 88 % read lit) side with the eastern sun.  The per-class consistency count (meas.py: predicted-lit samples that
+    # read above the class's lit / shade midpoint) is split by class: hero's roof 80 % -> 82 % (345 / 46: 69 %), the
+    # front walk 86 -> 83 % in hero, 63 -> 67 % in p01 (345 / 46: 82 / 80 %) -- the walk lies under the birches, whose
+    # shade the ray-cast leaves out (crowns are no casters there), so the roof decides
     'photos/p01_768294.jpg': dict(az=335.0, el=41.0),
     'photos/hero_721b4a.jpg': dict(az=335.0, el=41.0),
     'photos/p18_150f57.jpg': dict(az=330.0, el=31.0),     # trunk shadows on the mound (~1 h after p19-p26)
