@@ -1980,9 +1980,47 @@ def _terrain():
 def _wall_lips(geo, placed):
     """Where the ground beside a wall stands above the wall's cap (a measured cap with the bed rising behind it: the
     lawn steps' return wall, p18; the maple bank behind the upper block wall), the ground's cut edge on the wall's
-    face is carried down onto the cap by a vertical face of that ground (round 6: a see-through slot under it)."""
+    face is carried down onto the cap by a vertical face of that ground (round 6: a see-through slot under it); the
+    same over the walls' end faces (round 6 fix pass: the return wall's north end lies 0.2 m under the path, v144000)."""
     import shapely
     from shapely.geometry import LineString
+    wf = wall_footprints()
+    shapely.prepare(wf)
+
+    def lip(Q, nout, ztop, near, skip_walls=False):
+        out = Q + nout[None] * 0.02
+        pts = shapely.points(out[:, 0], out[:, 1])
+        zg = np.asarray(gz(out[:, 0], out[:, 1]), float)
+        mats = np.full(len(Q), None, object)
+        for mat, pg, hz in near:
+            m = shapely.contains(pg, pts) & (mats == None)              # noqa: E711
+            if not m.any():
+                continue
+            mats[m] = mat
+            if hz is not None:                                          # soft ground on its own level (OWN_MESH)
+                zg[m] = hz(out[m, 0], out[m, 1])
+        up = np.array([LAWN_UP.get(m_, 0.0) if m_ else 0.0 for m_ in mats]) + 0.003
+        zg = zg + up
+        if not (zg > ztop).any():
+            return
+        if skip_walls:
+            mid = (out[1:] + out[:-1]) / 2
+            inw = shapely.contains(wf, shapely.points(mid[:, 0] + nout[0] * 0.03, mid[:, 1] + nout[1] * 0.03))
+        else:
+            inw = np.zeros(len(Q) - 1, bool)
+        face = Q + nout[None] * 0.002
+        n3 = np.r_[-nout, 0.0]                          # facing the wall: it is seen from across the cap
+        for j in range(len(Q) - 1):
+            if inw[j] or (zg[j] <= ztop[j] and zg[j + 1] <= ztop[j + 1]):
+                continue
+            mat = mats[j] or mats[j + 1] or 'mulch'
+            z0a, z0b = ztop[j] - 0.01, ztop[j + 1] - 0.01
+            z1a, z1b = max(zg[j], z0a), max(zg[j + 1], z0b)
+            pa, pb = face[j], face[j + 1]
+            dl = float(np.linalg.norm(pb - pa))
+            _face(geo, mat, [(pa[0], pa[1], z0a), (pb[0], pb[1], z0b), (pb[0], pb[1], z1b), (pa[0], pa[1], z1a)],
+                  [(0.0, z0a), (dl, z0b), (dl, z1b), (0.0, z1a)], n3)
+
     for sp in _G['walls']:
         tops, exact = _wall_tops(sp)
         lay = _wall_layout(sp['line'], sp['w'], tops, exact=exact)
@@ -1991,8 +2029,8 @@ def _wall_lips(geo, placed):
         fr, za, zc, _ = lay
         P, O, D, Nn = fr['P'], fr['O'], fr['D'], fr['N']
         w = sp['w']
-        near = [(mat, pg) for mat, pg, hz, _ in placed if hz is None and not pg.is_empty
-                and pg.distance(LineString(sp['line'])) < w / 2 + 0.2]
+        near = [(mat, pg, hz) for mat, pg, hz, _ in placed if mat not in HARD and not pg.is_empty
+                and pg.distance(LineString(sp['line'])) < w + 0.2]
         if not near:
             continue
         for i in range(len(D)):
@@ -2001,29 +2039,11 @@ def _wall_lips(geo, placed):
             ztop = za[i] + (zc[i] - za[i]) * t
             for sg in (1, -1):
                 a, b = P[i] + sg * O[i] * w / 2, P[i + 1] + sg * O[i + 1] * w / 2
-                Q = a + (b - a) * t[:, None]
-                out = Q + sg * Nn[i] * 0.02
-                zg = gz(out[:, 0], out[:, 1])
-                if not (zg > ztop + 0.003).any():
-                    continue
-                pts = shapely.points(out[:, 0], out[:, 1])
-                mats = np.full(len(t), None, object)
-                for mat, pg in near:
-                    m = shapely.contains(pg, pts) & (mats == None)          # noqa: E711
-                    mats[m] = mat
-                up = np.array([LAWN_UP.get(m_, 0.0) if m_ else 0.0 for m_ in mats]) + 0.003
-                face = Q + sg * Nn[i] * 0.002
-                n3 = np.r_[-sg * Nn[i], 0.0]            # facing the wall: it is seen from across the cap
-                for j in range(len(t) - 1):
-                    if zg[j] + up[j] <= ztop[j] and zg[j + 1] + up[j + 1] <= ztop[j + 1]:
-                        continue
-                    mat = mats[j] or mats[j + 1] or 'mulch'
-                    z0a, z0b = ztop[j] - 0.01, ztop[j + 1] - 0.01
-                    z1a, z1b = max(zg[j] + up[j], z0a), max(zg[j + 1] + up[j + 1], z0b)
-                    pa, pb = face[j], face[j + 1]
-                    _face(geo, mat, [(pa[0], pa[1], z0a), (pb[0], pb[1], z0b), (pb[0], pb[1], z1b), (pa[0], pa[1], z1a)],
-                          [(0.0, z0a), (L / (len(t) - 1), z0b), (L / (len(t) - 1), z1b), (0.0, z1a)], n3)
-
+                lip(a + (b - a) * t[:, None], sg * Nn[i], ztop, near)
+        t = np.linspace(0, 1, max(2, int(np.ceil(w / 0.1)) + 1))
+        for Pe, Oe, nout, ze in ((P[0], O[0], -D[0], za[0]), (P[-1], O[-1], D[-1], zc[-1])):
+            a, b = Pe - Oe * w / 2, Pe + Oe * w / 2
+            lip(a + (b - a) * t[:, None], nout, np.full(len(t), ze), near, skip_walls=True)
 
 
 def _flight_lips(geo, placed, soft, softs):
@@ -2058,6 +2078,15 @@ def _flight_lips(geo, placed, soft, softs):
         ww = np.linspace(min(wa, wb), max(wa, wb), max(2, int(np.ceil(abs(wb - wa) / 0.1)) + 1))
         edges.append((ww, o[None] + d[None] * L + s[None] * ww[:, None], -d, z_hi if land > 0.05 else z_hi - 0.01))
         for t, Q, inw, top in edges:
+            # broken where the line just outside the hole enters a wall's footprint, so the face runs right up to the
+            # wall's end (round 6: a 1 cm slit beside the fireplace wall's end over the patio stairs, v124700)
+            e_ = Q[-1] - Q[0]
+            cut = shapely.intersection(shapely.linestrings(Q - inw[None] * 0.02), wf.boundary)
+            if not cut.is_empty:
+                tc = t[0] + ((shapely.get_coordinates(cut) - (Q[0] - inw * 0.02)) @ e_) / (e_ @ e_) * (t[-1] - t[0])
+                tn = np.unique(np.r_[t, tc[(tc > t[0] + 1e-4) & (tc < t[-1] - 1e-4)]])
+                Q = Q[0][None] + e_[None] * ((tn - t[0]) / (t[-1] - t[0]))[:, None]
+                t = tn
             out = Q - inw[None] * 0.02
             pts = shapely.points(out[:, 0], out[:, 1])
             mats = np.full(len(t), None, object)
@@ -2073,12 +2102,13 @@ def _flight_lips(geo, placed, soft, softs):
                     zs[m] = hz(out[m, 0], out[m, 1])
                 elif mat in LAWN_UP:
                     zs[m] = softs[LAWN_UP[mat]](out[m, 0], out[m, 1])
-            inwall = shapely.contains(wf, pts)
+            mid = (out[1:] + out[:-1]) / 2
+            inwall = shapely.contains(wf, shapely.points(mid[:, 0], mid[:, 1]))
             zs = zs + 0.003
             face = Q - inw[None] * 0.002
             n3 = np.r_[inw, 0.0]
             for j in range(len(t) - 1):
-                if inwall[j] or inwall[j + 1] or (zs[j] <= top and zs[j + 1] <= top):
+                if inwall[j] or (zs[j] <= top and zs[j + 1] <= top):
                     continue
                 mat = mats[j] or mats[j + 1] or 'mulch'
                 z0 = top - 0.01

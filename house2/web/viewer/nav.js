@@ -78,7 +78,7 @@ export class Nav {
     this.padBot = data.padBot;
     this.terrainK = data.terrainK;
     this.cols = [...data.rooms, ...data.ceilings].map((c) => Object.assign(polyOf(c.rings), { zlo: c.zlo, name: c.name,
-      top: c.top ? gridOf(c.top) : null, ztop: c.ztop, lo: !!c.lo }));
+      top: c.top ? gridOf(c.top) : null, ztop: c.ztop, lo: c.lo | 0 }));
     this.planes = data.planes.map((p) => Object.assign(polyOf([p.ring]), { a: p.abc[0], b: p.abc[1], c: p.abc[2],
       t: p.t, cos: p.cos, ring: Float64Array.from(p.ring), name: p.name, lo: !!p.lo }));
     this.fallback = -Infinity;
@@ -280,13 +280,14 @@ export class Nav {
 
   // the highest roof plane over (x, y): its height in this._tz, its cos(pitch) in this._tc; where none covers the
   // point, a room's raster (the nearest covered point's roof: model/nav.py _top_raster) or a ceiling's own top
-  // the highest roof plane over (x, y); for the ground-floor and porch columns (C.lo) the highest ONE-STOREY plane where
-  // one covers the point, else the highest of all (model/nav.py _roof_top: a two-storey eave over a one-storey roof
-  // had stood the ground-floor column up to that eave -- its top jumped 2 m, and a camera sliding up the lower roof
-  // stepped into it)
+  // the highest roof plane over (x, y); for the ground-floor column (C.lo 1) the highest ONE-STOREY plane where one
+  // covers the point, else the highest of all; for the porch ceilings (C.lo 2) the one-storey planes only (model/nav.py
+  // _roof_top: a two-storey eave over a one-storey roof had stood the ground-floor column up to that eave -- its top
+  // jumped 2 m, and a camera sliding up the lower roof stepped into it)
   roofTop(x, y, C) {
     let z = -Infinity, c = 1;
-    for (let pass = C && C.lo ? 0 : 1; pass < 2 && z === -Infinity; pass++) {
+    const last = C && C.lo === 2 ? 1 : 2;           // lo 2 (porch ceilings): the one-storey planes only
+    for (let pass = C && C.lo ? 0 : 1; pass < last && z === -Infinity; pass++) {
       for (const p of this.planes) {
         if (pass === 0 && !p.lo) continue;
         if (x < p.x0 - 1e-6 || x > p.x1 + 1e-6 || y < p.y0 - 1e-6 || y > p.y1 + 1e-6) continue;
@@ -407,22 +408,42 @@ export class Nav {
       const into = rx * n.x + ry * n.y + rz * n.z;
       if (into < 0) { rx -= n.x * into; ry -= n.y * into; rz -= n.z * into; }
     }
+    // the push-out: each step along the gradient must itself be clear (marched, never through a solid) and gain
+    // distance -- at a jump in the field (a column whose top changes at a ring edge) the gradient can point INTO a
+    // solid, and an unchecked step had carried the camera through the 10 cm porch ceiling (fr_d wall-az236)
+    let pushFail = false;
     for (let k = 0; k < 8; k++) {
       const d = this.dist(px, py, pz);
       if (d >= m - 1e-4) break;
       const n = this.grad(px, py, pz, G);
       const s = m - d + 0.002;
-      px += n.x * s; py += n.y * s; pz += n.z * s;
+      const qx = px + n.x * s, qy = py + n.y * s, qz = pz + n.z * s;
+      if (!this.segClear(px, py, pz, qx, qy, qz) || this.dist(qx, qy, qz) <= d) { pushFail = true; break; }
+      px = qx; py = qy; pz = qz;
     }
     this.contacts = contacts;
-    // never deeper than the move started: a push-out that could not restore the margin (a thin solid whose gradient
-    // flips side to side) refuses the move -- the camera stays where it was
+    // never deeper than the move started: a push-out that could not restore the margin refuses the move -- the
+    // camera stays where it was
     const dEnd = this.dist(px, py, pz);
-    if (dEnd < m - 0.01) {
+    if (pushFail || dEnd < m - 0.01) {
       const d0 = this.dist(p0.x, p0.y, p0.z);
       if (dEnd < Math.min(m, d0) - 0.01) { this.stats.refused = (this.stats.refused || 0) + 1; return out.copy(p0); }
     }
     return out.set(px, py, pz);
+  }
+
+  // the straight segment a -> b stays outside every solid (lower-bound steps, so none is skipped)
+  segClear(ax, ay, az, bx, by, bz) {
+    const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (L < 1e-7) return true;
+    let t = 0;
+    for (let k = 0; k < 96; k++) {
+      const d = this.dist(ax + dx * t / L, ay + dy * t / L, az + dz * t / L);
+      if (d < 0.004) return false;
+      if (t >= L) return true;
+      t = Math.min(L, t + Math.max(d * 0.9, 0.003));
+    }
+    return false;
   }
 
   onChange() {

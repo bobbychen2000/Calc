@@ -99,6 +99,14 @@ const MAIN = /* glsl */`
       if ( uSkyOff.r + uSkyOff.g + uSkyOff.b > 0.0 ) iblIrradiance = max( iblIrradiance, getIBLIrradiance( geometryNormal ) * ( 1.0 - 0.7 * covW ) * canV );
     #endif
     iblIrradiance = iblIrradiance * covK + uSkyOff * covW * covBack;
+    // 2026-12-12 (round 6, pass 2): an upright face deep under a roof also loses the bright near field an open wall sees
+    // (its foreground is the shaded porch floor, its sky a low band) -- x (1 - 0.45 covHid).  Measured on EXACT-material
+    // pairs (one albedo both sides; ray-cast classes, covered = a ray 45 deg up off the face meets the roof within 4 m):
+    // covered / open-shade ratio, render / photo, ln: +0.42 [68 %: +0.26, +0.58] over 15 pairs in 9 images (hero trim
+    // +0.43 / shingle +0.87, v153500 +0.45 / +0.50, v25000 +0.67 / +0.60, v133400 +0.66 / +0.74, p26 +0.57; p01 / p21
+    // +0.07 / +0.02; p23 trim -1.19 the one other way) -- the porch walls read 0.9-1.0 of the open-shade wall where the
+    // photos show 0.4-0.6 (out/tmp/r6/light/p2/exmat.py)
+    iblIrradiance *= 1.0 - 0.45 * covHid;
     #ifdef ENVMAP_TYPE_CUBE_UV
       // A floor or a table top under a roof is not lit from the zenith (the roof) but from the sides: the low sky, the
       // sunlit garden.  The image-based light of an up-facing normal is the zenith's -- the darkest there is in the
@@ -185,7 +193,7 @@ export class Cover {
         .replace('#include <common>', '#include <common>\n' + PARS)
         .replace('#include <lights_fragment_end>', MAIN + '#include <lights_fragment_end>');
     };
-    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-7'; };
+    m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|cover-8'; };
     return m;
   }
 

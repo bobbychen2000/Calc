@@ -86,13 +86,14 @@ def house_solids():
         pl.append(dict(name=rp.name, ring=R, abc=(a, b, c), t=float(rp.t),
                        cos=float(1.0 / np.sqrt(1.0 + a * a + b * b)),
                        lo=bool((a * R[:, 0] + b * R[:, 1] + c).min() < LOWER_EAVE)))
-    rooms[0]['lo'] = True                   # the ground floor and the porches stop at the one-storey roofs over them
+    rooms[0]['lo'] = 1                      # the ground floor and the porches stop at the one-storey roofs over them
     for col in ceilings:
-        col['lo'] = True
-    for col in rooms:
+        col['lo'] = 2
+    for col in rooms + ceilings:
         col['top'] = _top_raster(col, pl)
-    for col in ceilings:                    # a porch ceiling with no roof plane over it: solid only to its own top
-        col['ztop'] = float(col['zlo'] + CEIL_T)
+    # (a porch ceiling with no roof plane over it -- the two holes in the porch roof, a house defect -- is solid up to
+    # its neighbours' one-storey roof, as if the roof were there: with only the soffit's own 10 cm the camera could
+    # dive into the hole and was boxed in there between the field's jumps)
     return dict(rooms=rooms, ceilings=ceilings, planes=pl)
 
 
@@ -109,7 +110,7 @@ def _top_raster(col, planes):
     ny = int(np.ceil((hi[1] - lo[1]) / TOP_CELL)) + 1
     k = int(round(TOP_CELL / TOP_FINE))
     X, Y = np.meshgrid(lo[0] + (np.arange(nx * k) + 0.5) * TOP_FINE, lo[1] + (np.arange(ny * k) + 0.5) * TOP_FINE)
-    top, _ = _roof_top(planes, X.ravel(), Y.ravel(), lo=col.get('lo', False))
+    top, _ = _roof_top(planes, X.ravel(), Y.ravel(), lo=col.get('lo', 0))
     top = top.reshape(X.shape)
     miss = np.isnan(top)
     if miss.all():
@@ -171,17 +172,17 @@ def _inside_ring(R, x, y):
     return inside
 
 
-def _roof_top(planes, x, y, lo=False):
-    """Highest roof plane over plan points (x, y) and its cos(pitch); nan where none covers.  lo: the highest ONE-STOREY
-    roof plane where one covers the point, else the highest of all (the ground-floor and porch columns: a two-storey
-    eave overhanging a one-storey roof had stood the ground-floor column up to the upper eave there -- an invisible wall
-    over the lower roof whose top jumped 2 m between two plan points, and a camera sliding up the lower roof stepped
-    into it)."""
+def _roof_top(planes, x, y, lo=0):
+    """Highest roof plane over plan points (x, y) and its cos(pitch); nan where none covers.  lo 1: the highest
+    ONE-STOREY roof plane where one covers the point, else the highest of all (the ground-floor column: a two-storey
+    eave overhanging a one-storey roof had stood it up to the upper eave there -- an invisible wall over the lower roof
+    whose top jumped 2 m between two plan points, and a camera sliding up the lower roof stepped into it); lo 2: the
+    one-storey planes only (the porch ceilings: under a hole in the porch roof the upper eave is no top)."""
     if lo:
         x, y = np.asarray(x, float), np.asarray(y, float)
         top, cs = _roof_top([p for p in planes if p.get('lo')], x, y)
         miss = np.isnan(top)
-        if miss.any():
+        if lo == 1 and miss.any():
             top[miss], cs[miss] = _roof_top(planes, x[miss], y[miss])
         return top, cs
     top = np.full(np.shape(x), np.nan)
@@ -215,7 +216,7 @@ def _sd_column(col, planes, P, fallback):
         v = q[out] - P[out, :2]
         L = np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
         xy[out] = q[out] + v / L * 0.05
-    top, cs = _roof_top(planes, xy[:, 0], xy[:, 1], lo=col.get('lo', False))
+    top, cs = _roof_top(planes, xy[:, 0], xy[:, 1], lo=col.get('lo', 0))
     miss = np.isnan(top)
     if miss.any():
         top[miss] = (_bilinear(col['top'], xy[miss, 0], xy[miss, 1]) if 'top' in col
@@ -591,7 +592,7 @@ def _grid_in(t):
 
 
 def _col_out(c):
-    out = dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']], lo=int(c.get('lo', False)))
+    out = dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']], lo=int(c.get('lo', 0)))
     if 'top' in c:
         out['top'] = _grid_out(c['top'])
     if 'ztop' in c:
@@ -601,7 +602,7 @@ def _col_out(c):
 
 def _col_in(c):
     out = dict(name=c['name'], zlo=c['zlo'], rings=[np.array(R).reshape(-1, 2) for R in c['rings']],
-               lo=bool(c.get('lo', 0)))
+               lo=int(c.get('lo', 0)))
     if 'top' in c:
         out['top'] = _grid_in(c['top'])
     if 'ztop' in c:
