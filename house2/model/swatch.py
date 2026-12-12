@@ -397,7 +397,7 @@ SWATCHES = [
     # terrace is washed out (near white, no joints) and stays out.  The slabs' own colours kept (rust, blue-grey,
     # buff), the most vivid rust bent back (chroma).  The front walks' names wear it too
     dict(name='flagstone', mats=['bluestone', 'bluestone_walk', 'flagstone_walk', 'walk_flagstone'], ppm=64,
-         delight=1.2, contrast=1.0, sat=0.8, clip=(0.55, 1.45), chroma=0.2,
+         delight=1.2, contrast=1.15, sat=0.8, clip=(0.5, 1.5), chroma=0.2,      # (r6: slab spread 0.6 of the photos': 1.0 -> 1.15)
          albedo=(0.372, 0.372, 0.375), expect='bluestone', overlap=0.08,
          cols=[[dict(photo='p22', plane=FLAG22)],
                [dict(photo='p26', plane=FLAG26N, crop=(2.95, 4.7, 0.12, 1.4)),
@@ -407,14 +407,18 @@ SWATCHES = [
                 dict(photo='p21', plane=FLAG21S, crop=(2.4, 4.7, 0.0, 1.45), gain=1.2, sharpen=(0.8, 1.2))]]),
     # pool coping: the pale stones of the near pool edge in p21 (u along the edge); near-white and neutral there (211
     # 212 213 against the render's 192 189 187)
-    dict(name='coping', mats=['coping'], ppm=128, delight=0.8, contrast=0.8, albedo=(0.65, 0.655, 0.655),
+    # r6 (pool fix r1 / looks judge r1: a cream band, coping / deck 1.15 - 1.27 against the photos' ~1.0 - 1.1, the
+    # bluestone neutral-cool): 0.77 x and neutral
+    dict(name='coping', mats=['coping'], ppm=128, delight=0.8, contrast=0.9, albedo=(0.50, 0.51, 0.52),
          pieces=[dict(photo='p21', px=(700, 1300), off=(1.88, -1.227), size=(1.6, 0.26), rot=135)]),
     # roof: a south-facing plane of the entry wing in the aerial, between the vents.  The courses are 4 px apart in
     # the source and turned into bands and combs at a distance: they are blurred away along the slope (vblur), the
     # patch keeps the weathering's mottle; the drawn shingles of the looks carry the courses up close
     dict(name='shingle', mats=['roof_shingle', 'ridge_cap'], ppm=80, delight=0.5, contrast=0.8, clip=(0.65, 1.4),
          vblur=4.0,
-         albedo=(0.24, 0.257, 0.28), expect='roof_shingle',
+         # r6 (multi-camera: render / photo p28 1.6 / 1.6, v153500 2.2 on the sunlit planes; p01's porch roofs 0.5 are
+         # sunlit in the photo, shaded in the render -- the light's): 0.70 x, the slate's slight blue kept (p28 B-R +6 .. +10)
+         albedo=(0.165, 0.178, 0.202), expect='roof_shingle',
          pieces=[dict(photo='p29', px=(1240, 1160), off=(-1.25, -0.875), size=(3.0, 4.0))]),
     # cedar shingle siding.  r3b: cut from the hero at full size (150 px/m: every shingle, the dark butt lines and
     # the gaps; the r3 patch from p21's rear wall was a blur of sd 5 -- "painted vinyl" beyond the looks' fade): four
@@ -447,7 +451,9 @@ SWATCHES = [
     # the south lawn (its own yellower and greener patches at 1 - 3 m; the r3 patch, 4.6 m and evened out at 0.6 m,
     # was a camouflage of blotches).  Tone under the el-50 sun: p01's lawn 119 143 46 against the render's 143 169 73
     # (x 0.76), the aerial's green 2x over the image's hardscape level -> x (0.76, 0.70, 0.9)
-    dict(name='lawn', mats=['lawn'], ppm=32, delight=2.5, contrast=0.9, clip=(0.75, 1.3), albedo=(0.13, 0.215, 0.03),
+    # r6 (light / looks judges: too saturated, flat): a little cooler and less saturated at the same luminance, the
+    # aerial's own patches at 1.3 x their contrast (the photos' hp 2x the render's)
+    dict(name='lawn', mats=['lawn'], ppm=32, delight=2.5, contrast=1.2, clip=(0.65, 1.4), albedo=(0.125, 0.208, 0.042),
          expect='lawn', pieces=[dict(photo='p29', px=(400, 1455), off=(0.0, 0.0), size=(5.8, 7.6))]),
     # synthetic turf: an 11 x 6.2 m field of the aerial clear of the trees' shadows (its two seams are the turf's).
     # r3b: a fresh mid green -- the aerial 107 119 53, p28 109 111 55, the video's top-down 99 114 56 against the r3
@@ -459,14 +465,17 @@ SWATCHES = [
     # bark mulch: sunlit beds read (140-157, 98-108, 75-81) in the hero / p27: orange-brown, not chocolate.  r3b: under
     # the el-50 sun the aerial's sunlit beds 147 98 69 against 126 81 52 (red right, green and blue low: too red a
     # brown), p24's / p26's shaded beds neutral dark brown
-    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.2, albedo=(0.238, 0.143, 0.082),
+    # r6 (judge: an orange-tan carpet, p01 1.81 -- photo 92 67 51 against 155 120 91 -- hp 16 against 30; hero 0.73):
+    # 0.76 x, redder and less yellow (the photos' dark red-brown bark), more of its own contrast
+    dict(name='mulch', mats=['mulch'], ppm=64, delight=0.5, contrast=1.45, albedo=(0.19, 0.105, 0.068),
          expect='mulch', pieces=[dict(photo='p29', px=(1400, 1480), off=(1.47, -1.69), size=(1.8, 2.0))]),
     # wood chips: the grain from the play yard in p19 at 160-330 px/m (two sunlit fields between the swing frame's
     # legs and chains), quilted (chips have no grain direction); r3b: under it the aerial's own mottle of a clear
     # 4 m field (trodden darker patches, fresh golden ones, twigs: the photos' sd 42-46 against the r3 sheet's 14-19)
     # r4b (checker: the sunlit chips too orange, R-B 91 against p19's 63): less red, more blue
     dict(name='chips', mats=['wood_chips'], ppm=64, delight=0.4, contrast=1.1, sat=1.1, clip=(0.6, 1.4), chroma=0.2,
-         albedo=(0.62, 0.465, 0.305), expect='wood_chips',
+         # r6 (judge: pale pink-sand from the air -- p28 221 188 149 against 217 172 120, B-R -72 vs -97): more golden
+         albedo=(0.62, 0.445, 0.265), expect='wood_chips',
          quilt=dict(size=(4.0, 4.0), block=0.7, overlap=0.18, aug=True, seed=3),
          macro=dict(pieces=[dict(photo='p29', px=(2130, 700), off=(0.0, 0.0), size=(1.6, 5.4), turn=1),
                              dict(photo='p29', px=(2132, 842), off=(0.0, 0.0), size=(3.7, 2.2))], sigma=0.12, gain=1.8, delight=2.5, sat=0.6,
@@ -516,7 +525,7 @@ SWATCHES = [
                  dict(photo='p29', px=(2215, 1175), off=(0.0, 0.0), size=(1.8, 1.0))]),
     # leaf litter under the tree belts: the same grain and field (turned), darker and olive -- the aerial's borders
     # read 64 64 42 (129 131 75 in the sun) against the r3 render's 119 109 75
-    dict(name='litter', mats=['leaf_litter'], ppm=48, delight=0.7, contrast=1.2,
+    dict(name='litter', mats=['leaf_litter'], ppm=48, delight=0.7, contrast=1.6,      # (r6: p18 hp 5 against 25: 1.2 -> 1.6)
          albedo=(0.20, 0.198, 0.145), expect='orchard_soil', clip=(0.55, 1.55),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=23),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0), turn=1), sigma=0.3, gain=1.0, delight=3.0, clip=(0.25, 0.97), sat=0.35),
@@ -531,7 +540,9 @@ SWATCHES = [
     # The walls the ground lane names 'fieldstone' are grey block unless the build also has 'wall_block' -- then
     # 'fieldstone' is the stacked stone (p22: the low terrace wall, the stair cheeks) and wears the stone patch below
     dict(name='wallblock', mats=['fieldstone', 'wall_block'], unless=dict(fieldstone='wall_block'), ppm=128,
-         delight=0.6, contrast=1.0, sat=0.6, clip=(0.62, 1.5), albedo=(0.132, 0.12, 0.103), overlap=0.12,
+         # r6 (multi-camera median render / photo 0.73: p23 0.86, p22 0.73, p24 0.21 / 0.59 overcast; the photos neutral --
+         # p24 92 92 96 against 46 44 40): 1.35 x and neutral
+         delight=0.6, contrast=1.0, sat=0.6, clip=(0.62, 1.5), albedo=(0.178, 0.170, 0.152), overlap=0.12,
          pieces=[dict(photo='p24', quad=BLOCK24, size=(1.43, 0.74), heal=[(0.78, 0.99, 0.08, 0.26, -0.5, 0.0)], crop=(0.0, 1.43, 0.04, 0.70)),
                  dict(photo='p23', quad=BLOCK23, size=(0.985, 0.73), crop=(0.06, 0.84, 0.0, 0.66))]),
     # caps: the seat wall's bluestone cap top in p24 (open shade: a smooth grey stone, faint mottle).  yard_stone_cap
@@ -550,7 +561,9 @@ SWATCHES = [
     # three columns of whole stones.  Rust, buff, cream and slate stones in dark joints.  r4: less orange, lighter (p24's lit side
     # 169 158 143 against 147 128 105, p22's front in shade 52 52 51 against 44 42 40)
     dict(name='fieldstone', mats=['yard_fieldstone'], when=dict(fieldstone='wall_block'), ppm=160, delight=0.5,
-         contrast=0.9, sat=1.0, clip=(0.4, 1.6), albedo=(0.31, 0.272, 0.236), overlap=0.1,      # (r4b: cooler -- p23 olive-grey)
+         # r6 (multi-camera: sun p26 0.78, shade / overcast p22 0.70, p23 0.52, p24 0.25 - 0.50; the photos warm buff /
+         # rust, B-R -40 .. -59 against the render's -16): 1.4 x and warmer
+         contrast=1.15, sat=1.15, clip=(0.35, 1.7), albedo=(0.47, 0.375, 0.285), overlap=0.1,
          cols=[[dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 1.25, 0.0, 0.82)),
                 dict(photo='p24', quad=SEAT, size=(3.0, 0.46), crop=(0.35, 1.6, 0.0, 0.46))],
                [dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 0.74, 0.82, 2.10))],
@@ -559,8 +572,9 @@ SWATCHES = [
     # the piers, the chimneys and the house's stone base: the same quarry mix (hero / p01: warm brown-grey in the
     # porch's shade, muted), a shade darker and less colourful than the fireplace; r3b: more neutral (the hero's
     # shaded piers 56 54 53 / 73 70 66 against the render's tan 95 85 74; p01's sunlit ones are tan)
-    dict(name='veneer', mats=['stone_veneer'], ppm=160, delight=0.5, contrast=0.8, sat=0.8, clip=(0.45, 1.5),
-         albedo=(0.185, 0.158, 0.128), overlap=0.1,
+    # r6 (judge: the hero's piers 0.60, p01's garage wainscot dark; the photos a buff / grey stone): 1.4 x, more contrast
+    dict(name='veneer', mats=['stone_veneer'], ppm=160, delight=0.5, contrast=1.0, sat=0.9, clip=(0.4, 1.6),
+         albedo=(0.26, 0.222, 0.18), overlap=0.1,
          cols=[[dict(photo='p24', quad=SEAT, size=(3.0, 0.46), crop=(1.6, 2.85, 0.0, 0.46)),
                 dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 1.25, 0.0, 0.82), flip=True)],
                [dict(photo='p24', quad=FP_SIDE, size=(1.25, 2.18), crop=(0.0, 0.74, 0.82, 2.10), flip=True)],

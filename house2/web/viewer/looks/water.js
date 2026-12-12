@@ -29,10 +29,13 @@ export const WATER = {
   // per metre, a plaster with less red in it)
   // r4 (judge: red ~1.8x low, the plaster 1.2x dark: sunlit water ~100-120 160 170 in p21 / p22): red absorbed as in
   // pure water, the plaster 1.2x
-  absorb: [0.36, 0.052, 0.014],          // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
+  // r6 (looks judge: grey-teal, B-R 85 against 139 at p22, 67 against 109 at v153500; pool fix r1: from above 1.3 - 1.4 x
+  // too bright and cyan at 022700, the 2.4 m end too grey -- red not absorbed enough): red absorbed 1.5 x, green / blue
+  // 25 % less, the plaster's red 0.6 x and its green / blue 0.85 x, the caustic net halved
+  absorb: [0.55, 0.040, 0.0105],         // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
   scatter: [0.006, 0.020, 0.026],        // albedo of the light scattered back by the water itself
   scatterK: 0.10,                        // 1 / m
-  plaster: [0.41, 0.60, 0.65],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172;
+  plaster: [0.25, 0.51, 0.56],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172;
                                          // r4: red 1.2x, blue held -- p21 85 154 165 / p22 17 138 156 in the sun)
   ripple: 1.0,                           // global ripple amplitude
   // slope layers: tile size (m), drift (m / s) x, z, rms slope per axis
@@ -40,7 +43,7 @@ export const WATER = {
   spaRipple: 1.7,
   glintRough: 0.035,
   reflDist: 12.0,                        // m: where the mirrored things are assumed to stand when a ripple bends the ray
-  caustic: [1.9, 1.37, 0.21],            // tile A (m), tile B (m), strength (p21 / p22: a soft net, fading with depth)
+  caustic: [1.9, 1.37, 0.11],            // tile A (m), tile B (m), strength (p21 / p22: a soft net, fading with depth; r6 halved)
   lightDusk: [0.72, 0.95, 1.0, 5.5],     // colour and intensity of the pool lights at dusk
   skyline: { day: [0.050, 0.070, 0.040], dusk: [0.020, 0.024, 0.022] },   // 'low' only: what stands round the yard
 };
@@ -733,5 +736,5 @@ export function register(lib) {
   lib.add('pool_fitting', () => under('pool_fitting', { color: [0.80, 0.81, 0.80] }), { noShadow: true });
   lib.add('pool_gap', { color: 0x0b0c0d, roughness: 0.9 });
   lib.add('coping_joint', { color: 0xa9a59b, roughness: 0.95 });
-  lib.add('skimmer_lid', { color: 0xcfcabd, roughness: 0.7 });
+  lib.add('skimmer_lid', { color: 0x9c9a95, roughness: 0.8 });      // r6 (pool fix r1: no white discs; house2.js the same)
 }

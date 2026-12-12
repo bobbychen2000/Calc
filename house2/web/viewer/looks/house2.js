@@ -106,7 +106,9 @@ const weathered = (ctx, color, roughness = 0.9, o = {}) => surface(ctx, { color,
   macro: { s1: 0.31, s2: 1.15, amount: o.boards ?? 0.15, tint: o.tint || [1.07, 1.0, 0.92], tintAmount: 0.3 }, ...(o.extra || {}) });
 // r4 (judge: the play set one even mauve-grey, p19): silvered cedar -- cool (B >= R), every board its own +-15 %,
 // a streaky grain; the tower's board roof as shakes (sloped faces only: 18 cm courses of 10 - 20 cm shakes)
-const SILVER = { grain: 0.26, boards: 0.20, tint: [0.95, 1.0, 1.06] };      // (r4b: boards +-8-10 %, the grain a little stronger)
+// r6 (judge: white-washed, no board-to-board variation; p22 / p28 warm grey-brown, B-R -9 .. -24): boards +-17 %, a
+// stronger grain (hp 0.4 - 0.7 of the photos at 0.26), the boards' drift warm
+const SILVER = { grain: 0.42, boards: 0.34, tint: [1.05, 1.0, 0.93] };
 
 // ------------------------------------------------------------------------------------------------ cedar shingle siding
 function cedarTex(ctx) {
@@ -122,7 +124,7 @@ function cedarTex(ctx) {
         const rw = rnd();
         let len = Math.round((0.085 + 0.15 * rw * rw) * pxu);      // 8.5 - 23.5 cm, mostly narrow (hero porch wall at full size)
         if (w - filled - len < 0.06 * pxu) len = w - filled;
-        const t = 0.94 + rnd() * 0.12, wm = (rnd() - 0.5) * 0.03, lf = rnd();
+        const t = 0.88 + rnd() * 0.24, wm = (rnd() - 0.5) * 0.04, lf = rnd();      // (r6: +-12 % a shingle, was +-6 %: the wall read as a regular bond)
         for (let i = 0; i < len; i++) {
           const o = c * w + ((x0 + filled + i) % w);
           side[o] = Math.min(i + 0.5, len - i - 0.5); tone[o] = t; warm[o] = wm; lift[o] = lf;
@@ -131,18 +133,21 @@ function cedarTex(ctx) {
       }
     }
     const alb = new Uint8Array(w * h * 4), hgt = new Float32Array(w * h), rgh = new Float32Array(w * h);
+    // r6: the course lines wander +-15 % of a course (exposures 12 - 16 cm), so the bond does not repeat as a grid
+    const cb = [0]; for (let c = 1; c < n; c++) cb.push(Math.round((c + (rnd() - 0.5) * 0.3) * ch)); cb.push(h);
     for (let c = 0; c < n; c++) {
-      for (let r = 0; r < ch; r++) {            // r runs DOWN the wall: 0 under the butt of the course above
-        const y = c * ch + r, fr = r / ch, butt = r >= ch - 1 ? 0.2 : 1;
+      const chc = cb[c + 1] - cb[c];
+      for (let r = 0; r < chc; r++) {            // r runs DOWN the wall: 0 under the butt of the course above
+        const y = cb[c] + r, fr = r / chc, butt = r >= chc - 1 ? 0.2 : 1;
         // the butt's shadow line under each course, ~1.5 cm, ~0.6 of the face at its darkest; the keyways thin dark lines
         // ~0.75 (the hero at 1200 px: courses every 13 px drawn as 2 px lines, joints as 1 px ones, the shingles 8-24 cm
         // wide) -- r2's 5 mm line at 0.8 vanished into the mip levels at the photos' distances and the wall read flat
-        const ao = (1 - 0.30 * Math.exp(-r / (ch * 0.10)) - 0.05 * Math.exp(-r / (ch * 0.3))) * (r < ch * 0.035 ? 0.8 : 1);
+        const ao = (1 - 0.30 * Math.exp(-r / (chc * 0.10)) - 0.05 * Math.exp(-r / (chc * 0.3))) * (r < chc * 0.035 ? 0.8 : 1);
         for (let x = 0; x < w; x++) {
           const i = y * w + x, o = c * w + x, s = side[o];
           const gap = smooth(0.3, 2.6, s);                                                     // the keyway between two shingles
           const grain = A[((y >> 2) & M) * S + ((x * 4 + c * 97) & M)], fine = B[(y & M) * S + ((x * 3) & M)];
-          const v = tone[o] * ao * (0.6 + 0.4 * gap) * (1 + 0.05 * grain + 0.04 * fine) * (r >= ch - 1 ? 0.93 : 1);
+          const v = tone[o] * ao * (0.6 + 0.4 * gap) * (1 + 0.05 * grain + 0.04 * fine) * (r >= chc - 1 ? 0.93 : 1);
           put(alb, i * 4, v * (1 + warm[o]), v, v * (1 - warm[o]));
           hgt[i] = (0.005 * fr + 0.001 * lift[o] * fr) * butt * (0.5 + 0.5 * gap) + 0.0003 * grain;
           rgh[i] = 0.94 + 0.06 * fine;
@@ -323,7 +328,7 @@ const FLAG = {
   seed: 12367, tile: 3.66, units: 24, layout: packed(24, 24, [[3, 4, 0.10], [4, 4, 0.18], [4, 6, 0.24], [3, 6, 0.10], [6, 6, 0.16], [6, 8, 0.12], [4, 8, 0.10]]),
   warp: [0.015, 0.45],
   joint: 0.012, jointColor: [0.21, 0.205, 0.195], jointDepth: 0.005,
-  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.16, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.22, vein: 0.18, edgeAO: 0.10,
+  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.16, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.34, vein: 0.18, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
   mottle: { stains: [[[0.44, 0.455, 0.47], 0.35], [[0.52, 0.48, 0.42], 0.35], [[0.36, 0.37, 0.38], 0.2], [[0.46, 0.39, 0.32], 0.1]], amount: 0.42, s1: 2.2, s2: 6, band: 0.2, lines: 0.05 },
   palette: [[[0.415, 0.44, 0.47], 0.20], [[0.375, 0.395, 0.425], 0.13], [[0.455, 0.47, 0.485], 0.12],     // blue-grey
     [[0.54, 0.49, 0.415], 0.18], [[0.50, 0.465, 0.41], 0.13], [[0.47, 0.455, 0.43], 0.09],                  // buff
@@ -342,16 +347,20 @@ const FLAG = {
 // p24 shows 20 - 55 cm stones in thin grey joints, buff / cream / rust / blue-grey, front face 164 150 135): 4 cm units,
 // stones 16 - 56 x 8 - 24 cm, 10 mm of grey mortar and a narrow bevel, the palette lighter and back toward p24's buff
 // (an olive-grey and a blue-grey kept for p23's cooler read), the joints still wandering
-const FIRE_PAL = [[[0.52, 0.45, 0.34], 0.20], [[0.60, 0.55, 0.47], 0.12], [[0.45, 0.31, 0.19], 0.12], [[0.36, 0.37, 0.38], 0.14],
-  [[0.40, 0.40, 0.35], 0.14], [[0.17, 0.155, 0.14], 0.08], [[0.47, 0.39, 0.28], 0.12], [[0.29, 0.285, 0.27], 0.08]];
-const FIRE = { ...STONE, seed: 79, tile: 2.4, units: 60, palette: FIRE_PAL, toneVar: 0.50, joint: 0.010, jointColor: [0.21, 0.205, 0.19], jointDepth: 0.016,
+// r6 (judge: too dark, grey and regular -- p24 0.29, p23 0.47, p22 0.49, B-R -16 against -40 .. -59; the photos a warm
+// buff / rust / ochre random ashlar of LARGER stones at high contrast): the palette warmer (rust and ochre up, the greys
+// down), the tone spread 0.5 -> 0.7, 5.5 cm units (stones 22 - 76 x 11 - 33 cm); the mean is the 'fieldstone' patch's
+// (model/swatch.py, raised and warmed in r6)
+const FIRE_PAL = [[[0.52, 0.45, 0.34], 0.22], [[0.60, 0.55, 0.47], 0.12], [[0.45, 0.31, 0.19], 0.16], [[0.56, 0.43, 0.25], 0.10],
+  [[0.36, 0.37, 0.38], 0.08], [[0.40, 0.40, 0.35], 0.10], [[0.17, 0.155, 0.14], 0.07], [[0.47, 0.39, 0.28], 0.10], [[0.29, 0.285, 0.27], 0.05]];
+const FIRE = { ...STONE, seed: 79, tile: 2.4, units: 44, palette: FIRE_PAL, toneVar: 0.70, joint: 0.010, jointColor: [0.21, 0.205, 0.19], jointDepth: 0.016,
   bevel: 0.012, bevelDepth: 0.005, round: 3, chip: 1.2, warp: [0.016, 0.3],
   mottle: { stains: STAINS, amount: 0.35, s1: 3, s2: 8, band: 0.5, lines: 0.10 },
-  layout: packed(60, 60, [[4, 2, 0.06], [6, 2, 0.06], [5, 3, 0.09], [8, 3, 0.10], [6, 4, 0.10], [10, 4, 0.10], [7, 5, 0.09], [12, 5, 0.09],
+  layout: packed(44, 44, [[4, 2, 0.06], [6, 2, 0.06], [5, 3, 0.09], [8, 3, 0.10], [6, 4, 0.10], [10, 4, 0.10], [7, 5, 0.09], [12, 5, 0.09],
     [9, 6, 0.08], [14, 6, 0.06], [11, 4, 0.07], [5, 5, 0.04], [13, 3, 0.04], [8, 5, 0.02]], false) };
 // porch piers, the chimney, the house's stone base: the same stone in LARGER blocks -- 25 - 80 cm long, 15 - 30 cm high
 // (p01's garage base at full size, the hero's piers: blocks 20 - 30 cm high); r3's 10 - 20 cm courses read as brick
-const PIER = { ...STONE, seed: 404, tile: 2.4, units: 48, layout: courses([4, 5, 3, 6, 4, 5, 4, 6, 3, 5, 3], 5, 16, 48, 0.12), toneVar: 0.24,
+const PIER = { ...STONE, seed: 404, tile: 2.4, units: 48, layout: courses([4, 5, 3, 6, 4, 5, 4, 6, 3, 5, 3], 5, 16, 48, 0.12), toneVar: 0.40,      // (r6: 0.24 -> 0.40, the hero's piers at full contrast)
   mottle: { stains: STAINS, amount: 0.75, s1: 2.2, s2: 6, band: 0.8, lines: 0.12 } };
 // the low garden walls and the stair's cheek walls by the fireplace (ground zone 'fieldstone', p22 / p24): the same
 // stone dry-stacked in thin courses of 5 - 15 cm
@@ -362,7 +371,7 @@ const LEDGE = { ...STONE, seed: 515, tile: 2.4, units: 48, layout: courses([2, 3
 const BLOCK = {
   seed: 818, tile: 2.4, tileV: 1.2, units: 48, layout: courses([2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 1], 4, 12),
   joint: 0.004, jointColor: [0.03, 0.03, 0.028], jointDepth: 0.012,
-  bevel: 0.006, bevelDepth: 0.004, round: 1.0, chip: 1.4, cleft: 0.009, lip: 0.006, tilt: 0.002, cloud: 0.10, grain: 0.16, speck: 0.08, rough: 0.95, toneVar: 0.10, vein: 0.15,
+  bevel: 0.006, bevelDepth: 0.004, round: 1.0, chip: 1.4, cleft: 0.009, lip: 0.006, tilt: 0.002, cloud: 0.10, grain: 0.16, speck: 0.08, rough: 0.95, toneVar: 0.20, vein: 0.15,      // (r6: +-10 % unit to unit)
   palette: [[[0.20, 0.195, 0.185], 0.40], [[0.18, 0.172, 0.16], 0.28], [[0.22, 0.215, 0.205], 0.18], [[0.165, 0.165, 0.168], 0.14]],
 };
 // thermal-finish bluestone of the steps' treads (hero's entry 73 79 86 in the porch's shade, p22's stair 34 36 44 under
@@ -416,9 +425,11 @@ const CHIPS = {
 };
 // r4b (checker: p18's bank a flat grey-mauve like concrete; the photo olive-tan, G ~ R, B ~0.85 R, leaf flecks, damp
 // patches): olive-brown leaves of 2 - 5 cm at +-15 % on a darker ground
+// r6 (judge: still flat -- p18 hp 5.1 against 25.3, lp 12.7 against 31.1): coarser leaves (3 - 8 cm) at ~3x the contrast
+// -- pale dry leaves and dark wet ones over darker gaps -- and blotches at ~1 m (the look's macro)
 const LITTER = {
-  seed: 23, tile: 1.4, density: 7, ground: [0.075, 0.068, 0.045], len: [0.014, 0.036], width: [3, 7], relief: 0.04, round: true, jit: 0.3,
-  palette: [[[0.24, 0.22, 0.14], 0.35], [[0.17, 0.15, 0.09], 0.25], [[0.30, 0.27, 0.17], 0.2], [[0.14, 0.14, 0.07], 0.12], [[0.26, 0.20, 0.12], 0.08]],
+  seed: 23, tile: 1.4, density: 4.2, ground: [0.040, 0.036, 0.024], len: [0.022, 0.06], width: [6, 15], relief: 0.07, round: true, jit: 0.7, lift: 0.5,
+  palette: [[[0.24, 0.22, 0.14], 0.28], [[0.13, 0.115, 0.07], 0.2], [[0.36, 0.31, 0.19], 0.18], [[0.10, 0.10, 0.05], 0.12], [[0.30, 0.22, 0.12], 0.1], [[0.46, 0.40, 0.26], 0.12]],
 };
 // the play-yard path and the garden's floor: decomposed granite / fine crushed stone -- grains 3 - 9 mm in a compacted
 // fines bed, low contrast (p28: an even light blue-grey band round the chip yard; the colour is the swatch's); the
@@ -518,6 +529,27 @@ function weaveTex(ctx) {            // outdoor canvas (umbrella, cushions): a fi
   });
 }
 const canvasCloth = (ctx, color) => surface(ctx, { ...weaveTex(ctx), color, roughness: 1.0, macro: { s1: 0.9, s2: 2.3, amount: 0.06 } });
+// r6 (yard fix r6: the BG patio's resin-wicker club chairs, p21 / 137200): a basket weave of 8 mm strands, pairs over and
+// under in a checker of 16 mm cells, the gaps between them dark, each strand rounded across (relief and a highlight)
+function wickerTex(ctx) {
+  return shared('h2wicker', () => {
+    const n = 128, W = 0.064, c = 16, hgt = new Float32Array(n * n), alb = new Uint8Array(n * n * 4), R = prng(17);
+    const jit = new Float32Array(64); for (let i = 0; i < 64; i++) jit[i] = 0.88 + 0.24 * R();
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const cx = (x / c) | 0, cy = (y / c) | 0, hor = ((cx + cy) & 1) === 1;
+        const across = hor ? ((y % (c / 2)) + 0.5) / (c / 2) : ((x % (c / 2)) + 0.5) / (c / 2);      // two strands a cell
+        const along = hor ? ((x % c) + 0.5) / c : ((y % c) + 0.5) / c;
+        const prof = Math.sin(Math.PI * across), dip = Math.sin(Math.PI * along);                    // rounded strand, dipping under at the cell ends
+        const strand = hor ? (y >> 3) & 63 : ((x >> 3) + 31) & 63;
+        const v = (0.35 + 0.75 * Math.pow(prof, 0.6)) * (0.75 + 0.25 * dip) * jit[strand];
+        hgt[(y * n + x)] = 0.0012 * Math.pow(prof, 0.6) * (0.4 + 0.6 * dip);
+        put(alb, (y * n + x) * 4, v, v, v);
+      }
+    }
+    return { map: texture(ctx, alb, n, n, W, W, true), nr: texture(ctx, packNR(hgt, n, n, W, W, 1), n, n, W, W) };
+  });
+}
 
 // ------------------------------------------------------------------------------------------------ world-space planting
 // leaves: R = height of the leaf layer (0 = a gap), G = tone, B = hue shift; tile ~1.5 m
@@ -1310,7 +1342,7 @@ export function register(lib) {
   const GABLE_BOXES = [];
   const shingle = (ctx, mode) => surface(ctx, { ...cedarTex(ctx), color: C.shingleSiding, roughness: 0.9, swatchFade: [14, 40],
     ...(mode === 'all' ? { heightTint: { y0: 1e4, y1: 1e4 + 1, k: TAUPE_K } } : mode === 'boxes' ? { boxTint: { boxes: TAUPE_BOXES, k: TAUPE_K } } : {}),
-    detail: { kind: 'fibre', size: 0.21, albedo: 0.1, normal: 0.15 }, macro: { s1: 4.3, s2: 15, amount: 0.05, tint: [1.06, 1.0, 0.93], tintAmount: 0.25 } });
+    detail: { kind: 'fibre', size: 0.21, albedo: 0.1, normal: 0.15 }, macro: { s1: 0.7, s2: 2.9, amount: 0.07, tint: [1.06, 1.0, 0.93], tintAmount: 0.25 } });      // (r6: a 0.5 - 3 m weathering cloud, was 4 - 15 m at 0.05)
   // every material is made before the first frame, so the flag is set by then
   const SIDING = { taupeNamed: false };
   lib.add('siding_shingle', (ctx) => {
@@ -1367,9 +1399,13 @@ export function register(lib) {
   // -> 0.05.  The sky's light stays x 0.55: at 0.25 v153500's patio roof read 149 against 150 (it is the direct sun on a
   // plane the photo shows in shade: the session's sun, light lane) while p28's shaded planes, already near-black
   // against the photo's ~90, went darker still
-  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.05, envMapIntensity: 0.55,
+  // r6 (judge: pale silver plates from above -- p28 1.24 / 1.62, v153500 2.2 -- and dark from the ground, p01 0.5): the
+  // patch's albedo 0.70 x (model/swatch.py 'shingle', a little bluer: p28 B-R +6 .. +10), the drawn relief kept beyond
+  // the fade (swatchFlat default: the granular slate of p28), specular 0.05 -> 0.03.  The sky's light stays x 0.55 (at
+  // 0.25 p28's shaded planes went near-black, r4b).  p01's low value is its sun (the porch roofs sunlit in the photo).
+  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], specular: 0.03, envMapIntensity: 0.55,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
-  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], swatchFlat: 0.15, specular: 0.05, envMapIntensity: 0.55,
+  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], specular: 0.03, envMapIntensity: 0.55,
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
   lib.add('solar', (ctx) => {
     const m = new THREE.MeshStandardMaterial({ map: solarTex(ctx), roughness: 0.16, metalness: 0.0 });
@@ -1415,10 +1451,12 @@ export function register(lib) {
   const thermal = (ctx) => surface(ctx, { ...piecesTex(ctx, 'h2thermal', THERMAL), color: [1, 1, 1], roughness: 1.0,
     detail: { kind: 'grit', size: 0.25, albedo: 0.14, normal: 0.25, rough: 0.04 }, macro: { s1: 3.3, s2: 11, amount: 0.05 } });
   for (const n of ['bluestone_thermal', 'stone_tread', 'porch_stone']) lib.add(n, thermal);
-  lib.add('coping', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.06, grain: 0.05, speck: 0.03, warm: 0.02, relief: 0.0004 }),
+  // r6 (pool fix r1 / judge: a uniform cream band, coping / deck 1.15 - 1.27 against ~1.0 - 1.1): the patch 0.77 x and
+  // neutral (model/swatch.py 'coping' 0.50 0.51 0.52), the bluestone's cloud x3 (slab-to-slab drift)
+  lib.add('coping', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.18, grain: 0.07, speck: 0.03, warm: 0.02, relief: 0.0004 }),
     color: C.coping, roughness: 0.82, detail: { kind: 'grit', size: 0.24, albedo: 0.14, normal: 0.2, rough: 0.04 }, macro: { s1: 2.9, s2: 9.1, amount: 0.05 } }));
   lib.add('coping_joint', { color: 0x8d8a83, roughness: 0.95 });
-  lib.add('skimmer_lid', { color: 0xc9c7c0, roughness: 0.7 });
+  lib.add('skimmer_lid', { color: 0x9c9a95, roughness: 0.8 });      // r6 (pool fix r1: white discs, 1.25 x the photo's 191 181 174)
   // the aerial's paver patch is ~3 cm a pixel: the drawn pavers (joints, chamfers) up close, the patch's colour beyond
   lib.add('paver_drive', (ctx) => surface(ctx, { ...coursedTex(ctx, 'paver_drive', PAVER), color: SC.paver, roughness: 1.0, swatchFade: [15, 45],
     detail: { kind: 'grit', size: 0.21, albedo: 0.32, normal: 0.45 }, macro: { s1: 6.1, s2: 21, amount: 0.08 } }));
@@ -1445,7 +1483,8 @@ export function register(lib) {
   // r4: soot black, ~0.02 (judge; p22 / p24 / p26 show no brick at all inside the opening)
   // r4b (checker: a black void; p24 at full size shows the firebrick lining in running bond): sooted firebrick, ~0.08 0.06
   // 0.045 (x the brick palette's ~0.49 0.33 0.23), the joints darker still
-  lib.add('yard_firebrick', (ctx) => surface(ctx, { ...coursedTex(ctx, 'h2firebrick', FIREBRICK), color: [0.165, 0.18, 0.195], roughness: 1.0,
+  // r6 (judge: p24's firebox 0.20 -- photo 81 65 55, tan firebrick with soot only up top): ~0.27 0.185 0.13, a tan brick
+  lib.add('yard_firebrick', (ctx) => surface(ctx, { ...coursedTex(ctx, 'h2firebrick', FIREBRICK), color: [0.55, 0.56, 0.58], roughness: 1.0,
     detail: { kind: 'grit', size: 0.2, albedo: 0.2, normal: 0.3 } }));
   lib.add('yard_soot', { color: 0x121110, roughness: 1.0 });
   // the panel over the mantel: plain dark slate, ~0.06 (p22 / p24: one even dark field; its relief only in the light)
@@ -1465,12 +1504,14 @@ export function register(lib) {
   lib.add('turf_synthetic', (ctx) => surface(ctx, { ...turfTex(ctx), color: C.turf, roughness: 0.92, normalScale: 0.6, swatchFade: [30, 80], specular: 0.2,
     farTint: { d: [20, 60], amount: 0.36, tint: [0.88, 1.05, 0.62] },
     detail: { kind: 'blades', size: 0.3, albedo: 0.4, normal: 0.35 }, macro: { s1: 1.7, s2: 5.3, amount: 0.18, tint: [1.12, 1.03, 0.72], tintAmount: 0.45 } }));
+  // r6 (judge: an orange-tan carpet -- p01 1.81, 155 120 91 against 92 67 51, hp 16 against 30): the patch darker and
+  // redder (model/swatch.py 'mulch'), the drawn bark coarser with dark gaps (surfaces.js mulchTex), more fibre
   lib.add('mulch', (ctx) => surface(ctx, { ...mulchTex(ctx), color: [0.64, 0.6, 0.6], roughness: 0.95, swatchFade: [10, 35],
-    detail: { kind: 'fibre', size: 0.13, albedo: 0.2, normal: 0.3 }, macro: { s1: 2.7, s2: 8.9, amount: 0.12 } }));
+    detail: { kind: 'fibre', size: 0.13, albedo: 0.32, normal: 0.4 }, macro: { s1: 1.3, s2: 4.4, amount: 0.16 } }));
   lib.add('wood_chips', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2chips', CHIPS), color: C.chips, roughness: 0.95, swatchFade: [18, 50],
     detail: { kind: 'fibre', size: 0.13, albedo: 0.3, normal: 0.4 }, macro: { s1: 3.1, s2: 9.7, amount: 0.08 } }));
   lib.add('leaf_litter', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2litter', LITTER), color: [1.4, 1.4, 1.4], roughness: 1.0, swatchFade: [12, 40],
-    detail: { kind: 'fibre', size: 0.15, albedo: 0.2, normal: 0.3 }, macro: { s1: 0.5, s2: 2.1, amount: 0.24, tint: [0.88, 1.05, 0.78], tintAmount: 0.35 } }));
+    detail: { kind: 'fibre', size: 0.15, albedo: 0.3, normal: 0.45 }, macro: { s1: 0.6, s2: 2.1, amount: 0.42, tint: [0.88, 1.05, 0.78], tintAmount: 0.35 } }));
   lib.add('gravel_path', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2gravel', GRAVEL), color: [0.95, 0.93, 0.88], roughness: 1.0, swatchFade: [15, 45],
     detail: { kind: 'grit', size: 0.19, albedo: 0.15, normal: 0.4 }, macro: { s1: 3.7, s2: 12, amount: 0.08 } }));
   lib.add('crushed_stone', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2gravel', GRAVEL), color: [0.86, 0.86, 0.84], roughness: 1.0, swatchFade: [15, 45],
@@ -1488,23 +1529,33 @@ export function register(lib) {
   lib.add('lid_green', { color: 0x2c6b40, roughness: 0.65 });
 
   // ---- pool
-  lib.add('spa_mosaic', (ctx) => { const m = surface(ctx, { ...mosaicTex(ctx, MOSAIC), color: [1, 1, 1], roughness: 1.0, faceK: [0.30, 0.30, 0.32] }); m.envMapIntensity = envK(ctx) * 1.5; m.userData.envK = 1.5; metals.push(m); return m; });
+  // r6 (pool fix r1: the dam's top 1.22 x and warm -- 022700 170 172 175 against 217 207 198): faceK cooler, env 1.5 -> 1.1
+  lib.add('spa_mosaic', (ctx) => { const m = surface(ctx, { ...mosaicTex(ctx, MOSAIC), color: [1, 1, 1], roughness: 1.0, faceK: [0.21, 0.22, 0.24] }); m.envMapIntensity = envK(ctx) * 1.1; m.userData.envK = 1.1; metals.push(m); return m; });
   lib.add('pool_tile', (ctx) => { const m = surface(ctx, { ...mosaicTex(ctx, WATERLINE), color: [1, 1, 1], roughness: 1.0 }); m.envMapIntensity = envK(ctx); metals.push(m); return m; });
-  lib.add('lawn', (ctx) => surface(ctx, { ...lawnTex(ctx), color: [1.02, 1.02, 0.95], roughness: 0.9, normalScale: 0.7, swatchFade: [18, 55], specular: 0.35,
-    detail: { kind: 'blades', size: 0.45, albedo: 0.4, normal: 0.35 }, macro: { s1: 8.3, s2: 37, amount: 0.18, tint: [1.2, 1.06, 0.8], tintAmount: 0.4 } }));
+  // r6 (judge: a flat carpet -- hp 0.45 - 0.6 of the photos at p01 / p23 / the front view): the blades' clump tone x1.6
+  // (surfaces.js lawnTex), the blade detail stronger, darker clover / clump patches at 1.5 - 6 m (macro) instead of the
+  // 8 - 37 m drift the patch already carries; the patch a little cooler and less saturated (model/swatch.py 'lawn')
+  lib.add('lawn', (ctx) => surface(ctx, { ...lawnTex(ctx), color: [1.02, 1.02, 0.95], roughness: 0.9, normalScale: 0.8, swatchFade: [18, 55], specular: 0.35,
+    detail: { kind: 'blades', size: 0.45, albedo: 0.55, normal: 0.45 }, macro: { s1: 1.6, s2: 6.3, amount: 0.24, tint: [1.12, 1.04, 0.86], tintAmount: 0.4 } }));
   lib.add('pool_cover_lid', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.06, grain: 0.05, speck: 0.03, warm: 0.02, relief: 0.0004 }),
     color: [0.55, 0.56, 0.55], roughness: 0.82, detail: { kind: 'grit', size: 0.24, albedo: 0.14, normal: 0.2 } }));
 
-  for (const n of ['pool_cover_bar', 'pool_cover_roll']) lib.add(n, (ctx) => paint(ctx, [0.70, 0.71, 0.72], 0.45));      // the automatic cover's white roll / leading-edge tube (p23, p26)
+  lib.add('pool_cover_roll', (ctx) => paint(ctx, [0.70, 0.71, 0.72], 0.45));      // the automatic cover's white roll (p23, p26)
+  // r6 (pool fix r1): the leading-edge bar is a satin aluminium TUBE in p26 -- a bright line along its crown, a dark underside
+  lib.add('pool_cover_bar', (ctx) => metal(ctx, [0.72, 0.73, 0.74], 0.3, 0.6));
 
   // ---- yard
   lib.add('yard_timber_dark', (ctx) => timberLook(ctx, C.timberDark, 0.7, 0.25));
   lib.add('yard_wood_grey', (ctx) => weathered(ctx, C.woodGrey, 0.92, { ...SILVER, extra: { slope: { h: 0.18, w: 0.15, tone: 0.16, butt: 0.55 } } }));
-  lib.add('yard_roof_shake', (ctx) => weathered(ctx, C.woodGrey, 0.95, { ...SILVER, extra: { slope: { h: 0.18, w: 0.15, tone: 0.16, butt: 0.55 } } }));      // ready for the yard zone's name
+  lib.add('yard_roof_shake', (ctx) => weathered(ctx, C.shake, 0.95, { ...SILVER, extra: { slope: { h: 0.18, w: 0.15, tone: 0.16, butt: 0.55 } } }));      // ready for the yard zone's name
   // the yard zone's teak (the 12-seat dining set under NC, the PB patio's table and benches, stools, adirondacks): p23 /
   // p21 show the dining table weathered grey and its chairs a browner, less weathered teak -- one name for both, so a
   // grey-brown between them (r4b checker: the chairs read whitish under the patio), with a fine grain along the boards
-  lib.add('yard_teak_grey', (ctx) => weathered(ctx, C.teakYard, 0.85, { grain: 0.26, boards: 0.14, tint: [1.04, 1.0, 0.94] }));
+  // r6 (judge: p23's table one grey slab, board hp 5.0 against 11.6): planks -- a dark gap every 9.5 cm along the grain
+  // (grooveTex, along v as the fibre), the grain and the plank-to-plank drift stronger
+  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...grooveTex(ctx, 'teak_planks', true, 0.095, 0.006, 0.0025), color: C.teakYard, roughness: 0.85,
+    detail: { kind: 'fibre', size: 0.21, sizeV: 0.9, albedo: 0.42, normal: 0.2 },
+    macro: { s1: 0.31, s2: 1.15, amount: 0.24, tint: [1.04, 1.0, 0.94], tintAmount: 0.3 } }));
   // ready for the yard zone: oiled brown teak (p23's dining chairs ~100 70 50 under the patio roof)
   lib.add('yard_teak', (ctx) => weathered(ctx, [0.15, 0.095, 0.06], 0.7, { grain: 0.24, boards: 0.16, tint: [1.06, 1.0, 0.9] }));
   lib.add('yard_picket_wood', (ctx) => timberLook(ctx, C.picket, 0.92, 0.4));
@@ -1512,10 +1563,15 @@ export function register(lib) {
   lib.add('yard_stainless', (ctx) => metal(ctx, [0.56, 0.57, 0.58], 0.34, 0.95));
   lib.add('yard_umbrella', (ctx) => canvasCloth(ctx, C.umbrella));
   lib.add('yard_cushion_white', (ctx) => canvasCloth(ctx, C.cushion));
+  // r6 (yard fix r6): the BG patio's club chairs -- dark brown resin wicker (p21 / 137200 near-black brown, a fine weave)
+  // and their light blue-grey cushions (p21 in the shade ~185 - 200)
+  lib.add('yard_wicker_dark', (ctx) => surface(ctx, { ...wickerTex(ctx), color: [0.040, 0.032, 0.026], roughness: 0.75, specular: 0.4,
+    macro: { s1: 0.7, s2: 1.9, amount: 0.06 } }));
+  lib.add('yard_cushion_light', (ctx) => canvasCloth(ctx, [0.47, 0.48, 0.50]));
   lib.add('cushion', (ctx) => canvasCloth(ctx, C.cushion));
   lib.add('cushion_edge', (ctx) => canvasCloth(ctx, C.cushion));
   lib.add('furn_fabric_white', (ctx) => canvasCloth(ctx, C.pillow));      // the furniture kit's throw pillows: not white here
-  lib.add('furniture_wood', (ctx) => weathered(ctx, C.teakGrey, 0.85, { grain: 0.18, boards: 0.12, tint: [0.98, 1.0, 1.03] }));      // the teak sofas and chairs: silvered like the rest (p23, p24, f134)
+  lib.add('furniture_wood', (ctx) => weathered(ctx, C.teakGrey, 0.85, { grain: 0.34, boards: 0.22, tint: [1.02, 1.0, 0.97] }));      // the teak sofas and chairs: silvered like the rest (p23, p24, f134)
   lib.add('furn_wood_taupe', (ctx) => weathered(ctx, [0.25, 0.235, 0.215], 0.8));
   lib.add('yard_tire', (ctx) => paint(ctx, [0.02, 0.02, 0.021], 0.85));
   lib.add('yard_rope', (ctx) => timberLook(ctx, C.rope, 0.95, 0.45));

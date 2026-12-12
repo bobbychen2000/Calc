@@ -82,14 +82,15 @@ SUNS = {
     # on the samples whose lit / shaded state the candidate suns predict differently (lit under >= 90 % of a grid,
     # shaded under <= 10 %), scored per material x facing class against the photo's own lit / shade midpoint, the
     # ground classes (flagstone, mulch, lawn, pavers) left out -- the planting casts no shadow in the model, so the
-    # oaks' shade on the walk sides with any sun that shades it.  hero: az 325-340 x el 36-48, best 335 / 39 (0.81;
-    # 329 / 44 0.54, 345 / 46 off-grid, 0.77 on the coarse grid against 330 / 42's 0.89); p01 is weakly decisive
-    # (0.47-0.60 over the whole grid), its own best 336-338 / 32, the joint best 336 / 36 (hero 0.77, p01 0.52).
-    # The roof shingle and the cream trim (A-only samples of 329 against 345: 82 / 88 % read lit) side with the
-    # eastern sun, only the stone veneer / shingle siding of p01 (29 / 25 %) with 345: the walk-edge / column-shaft
-    # edges the old fit used are the oak-shaded ones
-    'photos/p01_768294.jpg': dict(az=336.0, el=36.0),
-    'photos/hero_721b4a.jpg': dict(az=335.0, el=39.0),
+    # oaks' shade on the walk sides with any sun that shades it.  hero, az 325-340 x el 36-48: the azimuth peaks at 335
+    # at every elevation (0.81; 329 / 44 0.54; the judge's 345 / 46 0.77 on a coarse grid against 330 / 42's 0.89);
+    # the elevation is softer (39: 0.81, 41: 0.80, 42: 0.77, 45: 0.71; the coarse grid's best 42).  41: the rear shoot
+    # (p19-p26) lies on declination -3 .. -5 at the measured orientation, 335 / 39 on -10, 335 / 41 on -8 (the front
+    # is in shade in every listing photo: no edge pins its own day).  p01 does not discriminate (0.45-0.60 over the
+    # whole grid): the same shoot's sun.  The roof shingle and the cream trim (A-only samples of 329 against 345: 82 /
+    # 88 % read lit) side with the eastern sun; the walk-edge / column-shaft edges the old fit used are oak-shaded
+    'photos/p01_768294.jpg': dict(az=335.0, el=41.0),
+    'photos/hero_721b4a.jpg': dict(az=335.0, el=41.0),
     'photos/p18_150f57.jpg': dict(az=330.0, el=31.0),     # trunk shadows on the mound (~1 h after p19-p26)
     'photos/p19_1e145e.jpg': dict(az=324.0, el=41.0),     # swing-set apex / beam / tyre swing on the chips
     'photos/p20_f249da.jpg': dict(az=322.0, el=35.0),
