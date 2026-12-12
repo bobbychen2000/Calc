@@ -431,6 +431,13 @@ const LITTER = {
   seed: 23, tile: 1.4, density: 4.2, ground: [0.040, 0.036, 0.024], len: [0.022, 0.06], width: [6, 15], relief: 0.07, round: true, jit: 0.7, lift: 0.5,
   palette: [[[0.24, 0.22, 0.14], 0.28], [[0.13, 0.115, 0.07], 0.2], [[0.36, 0.31, 0.19], 0.18], [[0.10, 0.10, 0.05], 0.12], [[0.30, 0.22, 0.12], 0.1], [[0.46, 0.40, 0.26], 0.12]],
 };
+// r6 (judge: p18's bank behind the turf wall a flat grey-tan plane -- hp 5 against 25, lp 13 against 31 -- it is
+// 'orchard_soil', seen at 15 - 30 m): a red-brown litter of leaves and bark bits 2 - 6 cm over dark soil, drawn out to
+// 25 - 60 m (the patch beyond), blotches at ~1 m
+const ORCHARD_LIT = {
+  seed: 411, tile: 1.4, density: 4.5, ground: [0.05, 0.036, 0.026], len: [0.02, 0.06], width: [6, 14], relief: 0.07, round: true, jit: 0.6, lift: 0.5,
+  palette: [[[0.30, 0.20, 0.14], 0.3], [[0.22, 0.14, 0.09], 0.25], [[0.40, 0.30, 0.21], 0.18], [[0.14, 0.10, 0.07], 0.15], [[0.34, 0.30, 0.22], 0.12]],
+};
 // the play-yard path and the garden's floor: decomposed granite / fine crushed stone -- grains 3 - 9 mm in a compacted
 // fines bed, low contrast (p28: an even light blue-grey band round the chip yard; the colour is the swatch's); the
 // first pea-gravel look (12 - 23 mm grains, light flecks) read as terrazzo / concrete with white speckle
@@ -1520,7 +1527,8 @@ export function register(lib) {
     color, roughness: 1.0, swatchFade: [12, 40], detail: { kind: 'grit', size: 0.21, albedo: 0.3, normal: 0.5 }, macro: macro || { s1: 3.7, s2: 12, amount: 0.18 } });
   // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow brown drift (p18 at full
   // size: warm brown, R > G > B -- not olive)
-  lib.add('orchard_soil', soil('h2orchard', C.orchard, 411, { s1: 0.55, s2: 2.3, amount: 0.24, tint: [1.06, 0.98, 0.86], tintAmount: 0.35 }));
+  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [25, 60],
+    detail: { kind: 'fibre', size: 0.15, albedo: 0.3, normal: 0.45 }, macro: { s1: 0.55, s2: 2.3, amount: 0.34, tint: [1.06, 0.98, 0.86], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
   lib.add('yard_soil', soil('h2bedsoil', [0.085, 0.06, 0.042], 655));
   lib.add('timber', (ctx) => timberLook(ctx, C.timber));
   lib.add('edging_dark', (ctx) => timberLook(ctx, C.edging, 0.8, 0.15));

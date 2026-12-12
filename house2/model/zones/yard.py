@@ -16,7 +16,7 @@
                  two-level fort (swings under the bridge), monkey-bar swing beam west to a ladder-legged A-frame
                  (tyre swing), the stand with its green bar NW of the tower, green slides east / south-west, ramp
   garden         picket fence + gate round the vegetable garden, 4 raised timber beds; the play area's north fence
-                 and timber edging; the board fence on the upper terrace (guess: hidden under trees)
+                 and timber edging (the guessed board fence on the upper terrace is not built: round 6)
   small          outdoor shower (guess), utility boxes, path lights, lawn bench
 
 Positions: survey/site.json through model/plan.py at the real heights; everything stands on plan.ground_z.
@@ -64,6 +64,8 @@ MATERIALS = {
     # round 6: the BG patio's club chairs -- dark brown resin wicker to the floor, light grey cushions (p21 / 137200)
     'yard_wicker_dark': dict(color=(0.032, 0.026, 0.022), roughness=0.9),
     'yard_cushion_light': dict(color=(0.50, 0.50, 0.50), roughness=1.0),
+    # round 6 pass 2: the garden's close-boarded west fence (p22 / p23: dark weathered brown-grey, ~40-60 sRGB in shade)
+    'yard_fence_board': dict(color=(0.075, 0.062, 0.052), roughness=0.9),
 }
 CUSH = 'yard_cushion_white'
 
@@ -163,7 +165,7 @@ def bar(geo, mat, a, b, w=0.09, h=0.09):
 
 
 def picket_run(geo, a, b, h=FENCE_H, z_of=gz, mat=PICKET, step=0.14, pw=0.07, rails=(0.25, 0.85), posts=True,
-               bay=2.4):
+               bay=2.4, end_post=True):
     """Picket fence from a to b (x, y) following the ground: posts, two rails, pickets."""
     a, b = np.asarray(a, float)[:2], np.asarray(b, float)[:2]
     L = float(np.linalg.norm(b - a))
@@ -184,7 +186,7 @@ def picket_run(geo, a, b, h=FENCE_H, z_of=gz, mat=PICKET, step=0.14, pw=0.07, ra
             p = a + d * s
             z = z0 + (z1 - z0) * (i + 0.5) / n
             Fr((p[0], p[1], z), deg).box(geo, mat, (-pw / 2, 0.02, 0.06), (pw / 2, 0.04, h), 'xXyYZ')
-    if posts:
+    if posts and end_post:
         Fr((b[0], b[1], z_of(*b)), deg).box(geo, mat, (-0.05, -0.05, -0.1), (0.05, 0.05, h + 0.08))
 
 
@@ -256,10 +258,13 @@ def fireplace():
     h0, h1 = -2.0 - FP_SHIFT, 2.33 - FP_SHIFT                     # the hearth's ends stay where they were measured
     L.box(geo, STONE, (h0, -0.50, -0.3), (h1, 0.0, hz - 0.06), 'xXyY')
     L.box(geo, CAP, (h0 - 0.03, -0.54, hz - 0.06), (h1 + 0.03, 0.02, hz))
-    # body, vertical to 2.45, firebox 1.24 wide under a flat segmental arch: springing 1.15, crown 1.31 (triangulated
-    # on p22 / p23 / p26 pairs: 1.11-1.17 and 1.25-1.33; p22 alone 1.17 / 1.31)
-    zb = 2.45
-    ow, oz0, oz1, rise = 0.62, hz, 1.15, 0.16
+    # body, vertical to 2.32 (round 6 pass 2: p24's bundle camera -- rms 0.2 -- puts the SE side's projecting drip
+    # course, where the sloped shoulder starts, at 2.31-2.32 along its whole depth, 55-60 px under the old 2.45; p22's
+    # NW / SE silhouettes start their coves ~0.1 m lower too), firebox 1.24 wide under a flat segmental arch: springing
+    # 1.09, crown 1.25 (p24 rays on the front plane: jambs at springing 1.10 / 1.10, intrados crown 1.247; p22 / p23 put
+    # the old 1.31 crown 6-7 px high)
+    zb = 2.32
+    ow, oz0, oz1, rise = 0.62, hz, 1.09, 0.16
     arch = [(-ow, 0, oz0), (ow, 0, oz0), (ow, 0, oz1)] + [
         (ow * math.cos(t), 0, oz1 + rise * math.sin(t)) for t in np.linspace(0, math.pi, 9)[1:-1]] + [(-ow, 0, oz1)]
     L.poly(geo, STONE, [(-hw, 0, hz), (hw, 0, hz), (hw, 0, zb), (-hw, 0, zb)], holes=[arch])
@@ -271,10 +276,17 @@ def fireplace():
     L.poly(geo, 'yard_soot', [(-ow, 0, oz1 + rise), (-ow, fd, oz1 + rise), (ow, fd, oz1 + rise), (ow, 0, oz1 + rise)][::-1])
     L.poly(geo, CAP, [(-ow, 0, oz0 + 0.001), (ow, 0, oz0 + 0.001), (ow, fd, oz0 + 0.001), (-ow, fd, oz0 + 0.001)])
     # mantel shelf (2.2 m, centred, the body's stone showing 0.2 m beyond each end: p22) on two dark corbels (p22:
-    # +-0.86 m), bluestone panel above it
-    L.box(geo, CAP, (-1.10, -0.28, 1.72), (1.10, 0.0, 1.80))
-    for x in (-0.86, 0.86):
-        L.box(geo, TIMBER, (x - 0.075, -0.22, 1.42), (x + 0.075, 0.0, 1.72))
+    # +-0.86 m), bluestone panel above it.  Round 6 pass 2 (three cameras agree): the slab 1.66-1.715 (p24 rays on its
+    # front plane 1.665 / 1.718; p22 / p23 had the old 1.72-1.80 8 px high), the corbels shaped brackets 1.30-1.66: 0.22
+    # deep under the mantel, an S-curve to 0.10 deep at 1.43, straight down to the foot (p24 traced on the near
+    # corbel's side plane: -0.228 / 1.658, -0.200 / 1.562, -0.163 / 1.516, -0.120 / 1.469, -0.103 / 1.423 .. 1.302);
+    # the SE one at +0.84 (p22 3 px, p24's wall edge 0.896 => centre 0.82-0.84)
+    zm0, zm1 = 1.66, 1.715
+    L.box(geo, CAP, (-1.10, -0.28, zm0), (1.10, 0.0, zm1))
+    prof = [(0.0, zm0), (0.22, zm0), (0.22, 1.61), (0.20, 1.562), (0.163, 1.516), (0.12, 1.469), (0.103, 1.43),
+            (0.10, 1.34), (0.112, 1.325), (0.112, 1.30), (0.0, 1.30)]               # (depth in front of the stone, z)
+    for x in (-0.86, 0.84):
+        geo.prism(TIMBER, [(s_, z_) for s_, z_ in prof], L.pt(x - 0.075, 0.0, 0.0), L.pt(x + 0.075, 0.0, 0.0))
     _slate_panel(geo, L, 0.40, 1.97, 3.15)                       # round 6: p22 0.81 wide, its foot 6 px lower
     # shoulders into the crown (no separate shaft): the NW one a concave cove (p22's left silhouette: 0.53 then 0.34
     # m / m; p26 sees it lit as a hollow curve), the SE one and the back straight (p22 / p23); crown slab, flue box, cap
@@ -314,6 +326,13 @@ def fireplace():
             a_, b_, c_ = P[F_[:, 0]], P[F_[:, 1]], P[F_[:, 2]]
             F_ = np.where((np.einsum('ij,j->i', np.cross(b_ - a_, c_ - a_), n) < 0)[:, None], F_[:, ::-1], F_)
             geo.mesh(STONE).add(P, np.tile(n, (4, 1)), uv, F_)
+    # the drip course at the shoulders' foot (p24: the sloped stones' lower edge projects over the SE side along its whole
+    # depth, a dark shadow line under it; it returns round the front corner): 0.03 proud (p22's head-on silhouettes show
+    # no more than that), 0.06 tall, on the SE / NW sides and the back
+    dpj, dh = 0.03, 0.06
+    L.box(geo, STONE, (hw, -dpj, zb - dh), (hw + dpj, dp, zb), 'XyzZ')
+    L.box(geo, STONE, (-hw - dpj, -dpj, zb - dh), (-hw, dp, zb), 'xyzZ')
+    L.box(geo, STONE, (-hw - dpj, dp, zb - dh), (hw + dpj, dp + dpj, zb), 'xXYzZ')
     L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + zc))
     # flue box: four corner piers under the cap with a 0.75 m opening front and back and ~0.40 m openings at the
     # sides, dark inside (p22 / p23 / p24: daylight-dark gaps under the cap on every visible side)
@@ -379,8 +398,8 @@ def lounge():
 # =====================================================================================================================
 # arbor, bar, BBQ kitchen
 # =====================================================================================================================
-def stool(geo, L, x, y, back=True):
-    s, h = 0.38, 0.74
+def stool(geo, L, x, y, back=True, s=0.38):
+    h = 0.74
     L.box(geo, TEAK, (x - s / 2, y - s / 2, h - 0.04), (x + s / 2, y + s / 2, h))
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -560,9 +579,12 @@ def arbor():
     for z in (0.10, 0.45, 0.80):
         L.box(geo, CAP, (2.72, -0.92, z - 0.03), (3.50, -0.70, z))
     # two backless stools at the SW end (p20: beside the bar's end, facing it), four backed ones on the pool side
-    for x, y, back in ((1.05, -0.60, False), (1.05, -0.10, False), (1.72, 0.65, True), (2.37, 0.65, True),
-                       (3.03, 0.65, True), (3.70, 0.65, True)):
-        stool(geo, L, x, y, back=back)
+    # Round 6 pass 2: the stools wider and ~0.06 m further NE -- p26 (square on to the bar) has the backed stools'
+    # SW edges on the model's and their NE edges ~9 px (0.13 m) beyond: ~0.46-0.5 m wide, centres +0.05; p20 has the
+    # backless pair ~35 px right of the model's, ~14 px of it the camera's own offset at the bar's SW end
+    for x, y, back in ((1.11, -0.60, False), (1.11, -0.10, False), (1.77, 0.65, True), (2.42, 0.65, True),
+                       (3.08, 0.65, True), (3.75, 0.65, True)):
+        stool(geo, L, x, y, back=back, s=0.46 if back else 0.42)
     # BBQ counter inside the back row (p20: its back face just NW of the SE columns), the grill under the middle of
     # the SE beam (a ~1.15 m built-in grill with a rounded lid), an L return with the sink from its NE end toward the
     # bar, inside the NE column
@@ -578,10 +600,14 @@ def arbor():
     L.box(geo, CAP, (3.67, ly1, 0.86), (3.91, -0.96, 0.90), 'xXzZ')
     # the grill under the middle of the SE beam: round 5, the hood top's two ends on p20 (pinhole, rms 1.06) cut with the
     # hood's mid plane: local x 1.60 / 2.66 -> centre 2.13, half-length 0.53 (r3 2.16 / 0.51; the r3 checker's 2.10 / 0.55)
+    # Round 6 pass 2: the lid 0.25 tall (was 0.22): p20's hood silhouette top 1.35 at its SW end / 1.375-1.39 at the NE
+    # end (rays on the hood's mid plane), its NE end cap ~75 px tall against the model's 42.  The length is kept: the
+    # top line's ends lie at local x 1.57 / 2.64 (the model's 1.60 / 2.66, within 7 px); the r6 judge's '40 px too far
+    # SW' compared the model's end-cap foot with the photo's top, the SW cap's foot being hidden by the shrub
     xg, yg, hl = 2.13, (gy0 + gy1) / 2, 0.53
     L.box(geo, STEEL, (xg - hl - 0.01, gy0 + 0.05, 0.95), (xg + hl + 0.01, gy1 - 0.05, 1.12))
     a_, b_ = L.pt(xg - hl, yg - 0.03, 1.12), L.pt(xg + hl, yg - 0.03, 1.12)
-    geo.prism_smooth(STEEL, [(0.25 * math.cos(t), 0.22 * math.sin(t)) for t in np.linspace(0, math.pi, 9)] +
+    geo.prism_smooth(STEEL, [(0.25 * math.cos(t), 0.25 * math.sin(t)) for t in np.linspace(0, math.pi, 9)] +
                      [(-0.25, 0.0)], a_, b_)                                                   # the rounded lid
     L.box(geo, STEEL, (xg - 0.49, gy1 - 0.01, 0.30), (xg + 0.49, gy1 + 0.015, 0.84), 'xXYzZ')   # doors
     L.box(geo, STEEL, (lx0 + 0.12, -3.02, 0.951), (lx0 + 0.50, -2.62, 0.956), 'Z')           # sink (p20)
@@ -1042,8 +1068,12 @@ def garden():
     pts = GARDEN
     # every post / rail / picket bottom from the terrain (plan.ground_z: the ground zone carries the 2.55 level out to
     # the fence line; short bays so the fence follows what is left of the bank)
-    for a, b in zip(pts[:-1], pts[1:]):
-        picket_run(geo, a, b, bay=1.2)
+    # round 6 pass 2: the west side north of the gate is a close-boarded fence of dark vertical boards (p22 u 1438-1498,
+    # p23 u 1723-1815: ~0.12 m boards with ~0.02 m gaps, their face to the west, no rails showing), the other sides
+    # open pickets (p23's grey fence right of the fireplace, frame 125900 / p28 from above)
+    for a, b in zip(pts[:-2], pts[1:-1]):
+        picket_run(geo, a, b, bay=1.2, end_post=False)          # (each corner post once: the next run's first post)
+    picket_run(geo, pts[-1], pts[-2], bay=1.2, mat='yard_fence_board', step=0.14, pw=0.12)
     # the gate in the west fence where the gravel path arrives: a leaf swung open to the north-west
     a, b = np.array(pts[-1]), np.array(pts[0])
     Lg = Fr((a[0], a[1], 0.0), 100.0 + 55.0)
@@ -1086,28 +1116,10 @@ def fences():
         for i in range(n):
             p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
             bar(geo, PICKET, (p[0], p[1], zf(*p) + 0.06), (q[0], q[1], zf(*q) + 0.06), 0.10, 0.16)
-    # board fence on the upper terrace behind the fireplace: p22 shows weathered VERTICAL boards with gaps to the
-    # right (SE) of the fireplace only, so only that stretch of the survey's guessed line is built (hidden in the aerial)
-    a, b = plan.ground_ring(plan.site('site.fence_upper_terrace')['polyline'])
-    L = float(np.linalg.norm(b - a))
-    d = (b - a) / L
-    a, b = a + d * 3.6, b - d * 0.5                        # (its SE end stops short of the gravel path)
-    L = float(np.linalg.norm(b - a))
-    deg = math.degrees(math.atan2(d[1], d[0]))
-    nb = int(math.ceil(L / 2.4))
-    for k in range(nb + 1):
-        q = a + d * L * k / nb
-        Fr((q[0], q[1], gz(*q)), deg).box(geo, 'fence_wood', (-0.05, -0.05, -0.2), (0.05, 0.05, 1.50))
-    for k in range(nb):
-        p, q = a + d * L * k / nb, a + d * L * (k + 1) / nb
-        zp, zq = gz(*p), gz(*q)
-        for r in (0.30, 1.20):
-            bar(geo, 'fence_wood', (p[0], p[1], zp + r), (q[0], q[1], zq + r), 0.04, 0.09)
-        n = int(np.linalg.norm(q - p) / 0.16)
-        for i in range(n):
-            t = (i + 0.5) / n
-            c = p + (q - p) * t
-            Fr((c[0], c[1], zp + (zq - zp) * t), deg).box(geo, 'fence_wood', (-0.07, 0.02, 0.05), (0.07, 0.04, 1.50), 'xXyYZ')
+    # (round 6 pass 2: the 'board fence on the upper terrace' -- site.fence_upper_terrace, conf 0.2, guessed, hidden in
+    # the aerial -- is NOT built: the p22 boards it was read from are the vegetable garden's west fence north of its gate
+    # (p22: 63 px tall at ~27 m = the garden's 1.05 m, u 1438-1498 where that fence projects to 1432-1643; p23: its foot
+    # on the garden's 2.55 level), so it stood twice, a lone 1.5 m panel beside the fireplace in every drone frame)
     return Part('yard_fences', geo, group='yard')
 
 

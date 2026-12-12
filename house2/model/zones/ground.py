@@ -335,7 +335,10 @@ PROFILE_WINS = {'site.path_gravel': 0.40}
 # beyond that margin, in these boxes (world x0, y0, x1, y1: the path's west side beside the hedge strip and beside the
 # maple bed -- not over the lawn steps or the patio stairs), the ground within r m at least the path's level - k x the
 # distance (39 deg)
-PROFILE_BANK = dict(r=1.0, k=0.8, boxes=[(11.0, -15.6, 13.3, -12.0), (9.9, 2.9, 11.6, 5.6)])
+# round 6 (judge r1: the maple bed rose from the upper block wall's shelf (1.44-1.52) to the path (2.0) in one 0.25 m
+# step at x 10.75-11.0, y -1..3 -- 50-55 deg faces seen from every rear camera; p22 / p26 show the mulch bank rising
+# behind the wall's cap to the path): the box beside the maple bed runs on south to the patio stairs' north cheek
+PROFILE_BANK = dict(r=1.0, k=0.8, boxes=[(11.0, -15.6, 13.3, -12.0), (9.9, -1.5, 11.6, 5.6)])
 # round 6 (judge r1: the path / the play area's west part ~0.2 m above the SfM at x 11.5-14.5, y -5.5..-4): the path at
 # (1797, 693) 1.95 -> 1.86 and (1796, 880) 1.78 -> 1.75 (the SfM's grey points on it read 1.73-1.83 over y -7..-3, p19's
 # rays on the play area's west board 1.77 / 1.88 at v 800 / 700); the chips' sag beside it: DIPS
@@ -879,6 +882,23 @@ def refine_dtm(xs, ys, Zb):
             q = _sh.get_coordinates(_sh.shortest_line(pg, pts)).reshape(-1, 2, 2)[:, 0]
             near = (d < r) & ~_sh.intersects(_sh.linestrings(np.stack([q, np.c_[X[mb], Y[mb]]], 1)), wl)
             zb = _prof_level(eid, X[mb], Y[mb]) - k * d
+            # never above a measured wall's cap at its back face (round 6: the maple bank had risen 0.12 m over the
+            # upper block wall's cap there -- a slot under the soil's cut edge)
+            for s_ in specs:
+                if s_['tops'] is None and isinstance(s_['top'], tuple):
+                    continue                            # (a wall on the ground rises with it anyway)
+                Lw = LineString(s_['line'])
+                dw = _sh.distance(Lw, pts)
+                cl = dw < WALL_D + 1.2
+                if not cl.any():
+                    continue
+                if s_['tops'] is not None:
+                    sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(s_['line'], axis=0), axis=1))]
+                    tw = np.interp(_sh.line_locate_point(Lw, pts[cl]), sl, s_['tops'])
+                else:
+                    tw = float(s_['top'])
+                zb[cl] = np.minimum(zb[cl], tw - 0.02 + 1.0 * np.maximum(dw[cl] - WALL_D, 0.0))   # (gz reads the
+                # ground WALL_D out beside a wall; from there at most 45 deg up to the bank's own fall from the path)
             iy, ix = np.nonzero(mb)
             banks.append((iy[near], ix[near], zb[near]))
     # wall breaks: side of the nearest wall line for every cell near one
@@ -933,6 +953,16 @@ def refine_dtm(xs, ys, Zb):
     Z = _smooth_ease(X, Y, Z, dmin, ep)
     for iy, ix, zb in banks:
         Z[iy, ix] = np.maximum(Z[iy, ix], zb)
+    # under the flights (meshed as holes): each cell takes its nearest outside cell's level, so the ground's vertices
+    # along a flight's sides read their own side and not the membrane's ramp under the treads (round 6, judge r1: 72 deg
+    # slivers beside the patio stairs' north edge, (10, -2))
+    from scipy.ndimage import distance_transform_edt
+    inn = np.zeros(Z.shape, bool)
+    for f in _flights_plan():
+        inn |= contains_xy(Polygon(f).buffer(-0.05), X, Y)
+    if inn.any():
+        _, (iy, ix) = distance_transform_edt(inn, return_indices=True)
+        Z[inn] = Z[iy[inn], ix[inn]]
     return Z
 
 
@@ -1733,6 +1763,17 @@ def _terrain():
     hard = _hard_zone().union(apron)
     soft = _soft_z(hard)
     band = hard.buffer(DIP_W, join_style='round')
+    # round 6 (judge r1: long steep slivers on the bed behind the planter's mid wall, seen at 4 m in p20): the strip is
+    # never carried across a wall that holds the paving on one side only -- its far side is the bed's own ground
+    from shapely.geometry import LineString
+    for sp in _G['walls']:
+        L = LineString(sp['line'])
+        core = L.buffer(sp['w'] / 2 + 0.01, cap_style='flat')
+        sides = [L.buffer(dd * (sp['w'] / 2 + DIP_W + 0.05), single_sided=True, cap_style='flat').difference(core)
+                 for dd in (1, -1)]
+        hv = [hard.intersection(q).area for q in sides]
+        if max(hv) > 0.05 and min(hv) < 0.1 * max(hv):
+            band = band.difference(sides[int(np.argmin(hv))])
     pieces, grass, placed = [], [], []
     softs = {up: _soft_z(hard, up) for up in set(LAWN_UP.values())}
 

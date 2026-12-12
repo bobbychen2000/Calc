@@ -1016,8 +1016,10 @@ def rear(geo, fp, planes, eaves):
     beam(geo, NC_COL, (NC_BUMP[2] + 0.02, NC_COL[1]), za, zt, t=0.24, e0=0.12, e1=0.0)
     beam(geo, NC_COL, (NC_COL[0], BG_Y[1] + 0.20), za, zt, t=0.24, e0=0.12, e1=0.0)
     # the porch's flat ceiling, flush with the recess ceiling (REAR_CEIL = zt) it continues (p23: one white plane)
-    geo.extrude('soffit_white', [(NC_BUMP[2], NC_Y_N), (NC_COL[0], NC_Y_N), (NC_COL[0], NC_COL[1]),
-                                 (NC_BUMP[2], NC_COL[1])], zt, zt + 0.04, cap_top=False)
+    # (it runs 4 cm in under the slab -- whose edge ends 1.5 cm short of NC_Y_N -- so no slit lets the sun through,
+    # 2 mm under the slab's underside so the two do not fight)
+    geo.extrude('soffit_white', [(NC_BUMP[2], NC_Y_N - 0.04), (NC_COL[0], NC_Y_N - 0.04), (NC_COL[0], NC_COL[1]),
+                                 (NC_BUMP[2], NC_COL[1])], zt - 0.002, zt + 0.04, cap_top=False)
     xe = NC_COL[0] + NC_COL_S / 2 + 0.15
     xw = NC_BUMP[2] - 0.05
     geo.extrude('bluestone', [(xw, NC_Y_N), (xe, NC_Y_N), (xe, NC_COL[1] + 0.40), (xw, NC_COL[1] + 0.40)],

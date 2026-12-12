@@ -475,7 +475,7 @@ SWATCHES = [
     # r4b (checker: the sunlit chips too orange, R-B 91 against p19's 63): less red, more blue
     dict(name='chips', mats=['wood_chips'], ppm=64, delight=0.4, contrast=1.1, sat=1.1, clip=(0.6, 1.4), chroma=0.2,
          # r6 (judge: pale pink-sand from the air -- p28 221 188 149 against 217 172 120, B-R -72 vs -97): more golden
-         albedo=(0.62, 0.445, 0.265), expect='wood_chips',
+         albedo=(0.625, 0.44, 0.245), expect='wood_chips',
          quilt=dict(size=(4.0, 4.0), block=0.7, overlap=0.18, aug=True, seed=3),
          macro=dict(pieces=[dict(photo='p29', px=(2130, 700), off=(0.0, 0.0), size=(1.6, 5.4), turn=1),
                              dict(photo='p29', px=(2132, 842), off=(0.0, 0.0), size=(3.7, 2.2))], sigma=0.12, gain=1.8, delight=2.5, sat=0.6,
@@ -517,7 +517,7 @@ SWATCHES = [
     # r4b (checker: p18's bank a smooth grey-mauve, 141 124 118 against the photo's olive-tan 124 122 105): G ~ R
     # r4c (re-measured on the sunlit bank, 1100 px, x 700-1000 / y 355-395: photo 117 104 92, the judge's / checker's /
     # r4b renders 173 / 194 / 182 -- every round 2.2-2.6x too light in linear): 0.57 x, warm brown (R / B 1.57)
-    dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.2,
+    dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.5,      # (r6: p18's bank flat, hp 0.2 of the photo's: 1.2 -> 1.5)
          albedo=(0.165, 0.14, 0.105), expect='orchard_soil', clip=(0.55, 1.55),
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=17),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0)), sigma=0.3, gain=0.9, delight=3.0, clip=(0.25, 0.97), sat=0.35),
