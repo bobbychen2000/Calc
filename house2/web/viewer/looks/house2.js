@@ -376,7 +376,7 @@ const FLAG = {
   seed: 12367, tile: 3.66, units: 24, layout: skyline(24, 24, [[2, 3, 0.06], [3, 4, 0.14], [4, 4, 0.16], [4, 5, 0.14], [3, 6, 0.10], [5, 6, 0.12], [4, 6, 0.12], [6, 6, 0.08], [5, 4, 0.08]]),
   warp: [0.015, 0.45],
   joint: 0.015, jointColor: [0.19, 0.185, 0.175], jointDepth: 0.005,
-  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.18, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.44, vein: 0.22, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
+  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.18, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.36, vein: 0.17, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
   mottle: { stains: [[[0.44, 0.455, 0.47], 0.27], [[0.52, 0.48, 0.42], 0.30], [[0.36, 0.37, 0.38], 0.16], [[0.46, 0.36, 0.27], 0.18], [[0.40, 0.30, 0.22], 0.09]], amount: 0.48, s1: 2.2, s2: 6, band: 0.2, lines: 0.05 },
   palette: [[[0.415, 0.44, 0.47], 0.20], [[0.375, 0.395, 0.425], 0.13], [[0.455, 0.47, 0.485], 0.12],     // blue-grey
     [[0.54, 0.49, 0.415], 0.18], [[0.50, 0.465, 0.41], 0.13], [[0.47, 0.455, 0.43], 0.09],                  // buff
@@ -483,8 +483,8 @@ function flecksTex(ctx, key, o) {
 // r6 pass 2 (judge 2: smooth golden sand in p19 and the play view -- 4 - 8 mm shreds are sub-pixel at 5 - 15 m): CHIPS
 // of 2 - 5 cm, 1 - 2.3 cm wide, angular, in a looser mat whose gaps show dark (~0.6 x), a greyer tan
 const CHIPS = {
-  seed: 19, tile: 1.2, density: 5.5, ground: [0.34, 0.26, 0.18], len: [0.018, 0.042], width: [4.5, 10], relief: 0.06, lift: 0.3, jit: 0.4,
-  palette: [[[0.58, 0.46, 0.33], 0.32], [[0.49, 0.385, 0.27], 0.24], [[0.66, 0.56, 0.44], 0.16], [[0.40, 0.31, 0.22], 0.16], [[0.55, 0.51, 0.46], 0.12]],
+  seed: 19, tile: 1.2, density: 4.6, ground: [0.20, 0.14, 0.09], len: [0.018, 0.042], width: [4.5, 10], relief: 0.09, lift: 0.3, jit: 0.4,
+  palette: [[[0.58, 0.46, 0.33], 0.28], [[0.49, 0.385, 0.27], 0.20], [[0.68, 0.58, 0.46], 0.16], [[0.36, 0.27, 0.18], 0.16], [[0.60, 0.56, 0.50], 0.12], [[0.28, 0.21, 0.14], 0.08]],
 };
 // r4b (checker: p18's bank a flat grey-mauve like concrete; the photo olive-tan, G ~ R, B ~0.85 R, leaf flecks, damp
 // patches): olive-brown leaves of 2 - 5 cm at +-15 % on a darker ground
@@ -500,7 +500,8 @@ const LITTER = {
 // r6 pass 2 (judge 2, MAJOR: the play view's foreground a pile of terracotta shards -- hard-edged, red, glinting 3 - 8 cm
 // flecks over a third of the frame, where the aerial's strip is weedy dirt): a dark brown-grey soil under small (1 - 3
 // cm), dull, low-contrast bits of leaf and bark (browns and greys, no pinks) and a fifth of weedy green, in low relief;
-// the photo patch takes over from 6 m (orchard_soil swatchFade)
+// the photo patch takes over from 25 m (orchard_soil swatchFade; at [6, 16] p18's bank went 1.08 -> 0.66: the high-contrast
+// patch reads darker at distance than its mean)
 const ORCHARD_LIT = {
   seed: 411, tile: 1.4, density: 9, ground: [0.105, 0.088, 0.072], len: [0.007, 0.02], width: [3, 7], relief: 0.022, round: true, jit: 0.3, lift: 0.2,
   palette: [[[0.17, 0.135, 0.105], 0.26], [[0.13, 0.11, 0.09], 0.22], [[0.20, 0.17, 0.14], 0.13], [[0.15, 0.14, 0.13], 0.14],
@@ -1618,7 +1619,7 @@ export function register(lib) {
   // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow brown drift (p18 at full
   // size: warm brown, R > G > B -- not olive)
   // r6 pass 2: matte (specular 0.4), the drawn bits only up close, weedy-green damp patches at 0.5 - 2 m (macro)
-  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [6, 16], specular: 0.4,
+  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [25, 60], specular: 0.4,
     normalScale: 0.6, detail: { kind: 'fibre', size: 0.15, albedo: 0.18, normal: 0.25 }, macro: { s1: 0.55, s2: 2.3, amount: 0.22, tint: [0.94, 1.05, 0.84], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
   lib.add('yard_soil', soil('h2bedsoil', [0.085, 0.06, 0.042], 655));
   lib.add('timber', (ctx) => timberLook(ctx, C.timber));
@@ -1656,12 +1657,12 @@ export function register(lib) {
   // (grooveTex, along v as the fibre), the grain and the plank-to-plank drift stronger
   // r6 pass 2 (judge 2: no dark board gaps, hp 0.46, 0.86 x): plankTex -- every plank its own tone (+-15 %), 4 mm gaps
   // at 0.2 of the board; the colour 1.26 x for the map's lower mean (0.85 against the grooves' 0.97) and +10 %
-  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...plankTex(ctx, 'teak', 8, 0.095, 0.004, 0.003, 0.15), color: [0.48, 0.455, 0.43], roughness: 0.85,
+  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...plankTex(ctx, 'teak', 8, 0.095, 0.007, 0.003, 0.18), color: [0.53, 0.50, 0.475], roughness: 0.85,
     detail: { kind: 'fibre', size: 0.21, sizeV: 0.9, albedo: 0.42, normal: 0.2 },
     macro: { s1: 0.31, s2: 1.15, amount: 0.24, tint: [1.04, 1.0, 0.94], tintAmount: 0.3 } }));
   // ready for the yard zone: oiled brown teak (p23's dining chairs ~100 70 50 under the patio roof)
   // r6 pass 2 (judge 2: p23's chairs a light orange-brown, 1.43 x -- the photo's dark grey-brown 46 36 28): 0.6 x, greyer
-  lib.add('yard_teak', (ctx) => weathered(ctx, [0.088, 0.066, 0.050], 0.7, { grain: 0.24, boards: 0.16, tint: [1.04, 1.0, 0.94] }));
+  lib.add('yard_teak', (ctx) => weathered(ctx, [0.088, 0.066, 0.050], 0.7, { grain: 0.24, boards: 0.16, tint: [1.08, 1.0, 0.88] }));
   lib.add('yard_picket_wood', (ctx) => timberLook(ctx, C.picket, 0.92, 0.4));
   // r6 (yard pass 2): the vegetable garden's close-boarded west fence -- dark weathered brown-grey boards (p22 / p23 in
   // the shade), each board its own tone, a streaky grain

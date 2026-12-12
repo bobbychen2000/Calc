@@ -242,6 +242,8 @@ VALLEY_MIN = 0.30          # m: shorter valley edges are left out
 # the share of a valley (from its low end) that is flashed where the photos show less than all of it: ep / pb_s is white
 # only over its lower 0.40 in p29 ((1143, 1225) - (1178, 1255)) and in p28 ((1090-1132, ~1200)), a dark line above
 VALLEY_SPAN = {frozenset(('ep', 'pb_s')): 0.42}
+VALLEY_TOP_TRIM = 0.10     # m off a valley's high end: there a third plane (hip / ridge) cuts the two planes lower, and
+#                            the band's tip stood 4-7 cm over it (it ends under the ridge caps on the roofs anyway)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1195,12 +1197,19 @@ def valleys(geo):
                 B2 = A2 + (B2 - A2) * span
             else:
                 A2 = B2 + (A2 - B2) * span
+        e2 = (B2 - A2) / np.linalg.norm(B2 - A2)
+        if a[2] <= b[2]:
+            B2 = B2 - e2 * VALLEY_TOP_TRIM
+        else:
+            A2 = A2 + e2 * VALLEY_TOP_TRIM
         d = (B2 - A2) / np.linalg.norm(B2 - A2)
         nl = np.array([-d[1], d[0]])                              # into p (left of a -> b)
         roof = shp[built.index(rp)][1].union(shp[built.index(rq)][1]).buffer(0.002)
         Lv = float(np.linalg.norm(B2 - A2))
         for side, rr, sg in ((p, rp, 1.0), (q, rq, -1.0)):
-            quad = Polygon([A2, B2, B2 + nl * sg * VALLEY_W, A2 + nl * sg * VALLEY_W]).buffer(0)
+            # each half runs on 4 mm past the valley line under the other half (no hairline crack along the seam)
+            o0 = -nl * sg * 0.004
+            quad = Polygon([A2 + o0, B2 + o0, B2 + nl * sg * VALLEY_W, A2 + nl * sg * VALLEY_W]).buffer(0)
             reg = quad.intersection(roof)
             # buried: another built plane over this half (sampled every 0.1 m along it)
             for rp2, poly2 in shp:
@@ -1232,7 +1241,7 @@ def valleys(geo):
                 for ring in [ext] + holes:                        # the band's edges, down under the shingles
                     for i in range(len(ring)):
                         u, v = ring[i], ring[(i + 1) % len(ring)]
-                        if LineString([A2, B2]).distance(Point((u + v) / 2)) < 1e-3:
+                        if LineString([A2, B2]).distance(Point((u + v) / 2)) < 6e-3:
                             continue                              # on the valley line: the other half meets it
                         lo, hi = lift(np.array([u, v]), -0.004), lift(np.array([u, v]), VALLEY_LIFT)
                         geo.poly('valley_metal', [lo[0], lo[1], hi[1], hi[0]])
