@@ -395,16 +395,24 @@ def club_chair(geo, at, deg, seed=0, flare=0.05, top=0.63):
     geo.merge(g, R=R, t=np.array([at[0], at[1], at[2] if len(at) > 2 else 0.0]))
 
 
+def _on_patio(p, r):
+    """(x, y, z): a piece's place on the lowest terrain under its footprint (radius r).  Round 6 pass 3: the ground
+    lane's patio now falls up to 0.05 north / north-west of the pool (ground PAVE_FALL) -- at z 0 the club chair N stood
+    0.02-0.05 m off the paving; on the low side nothing floats, the high side sinks <= ~0.03 into the pavers."""
+    zs = [_ground_z(p[0] + dx, p[1] + dy) for dx in (-r, 0.0, r) for dy in (-r, 0.0, r)]
+    return (p[0], p[1], min(0.0, float(min(zs))))
+
+
 def lounge():
     geo = Geo()
-    F.teak_sofa(geo, LOUNGE['sofa_w'], 45.0, length=1.75, pillows=2, seed=1)       # faces SE
-    F.teak_sofa(geo, LOUNGE['sofa_s'], -135.0, length=1.75, pillows=2, seed=2)     # faces NW
-    club_chair(geo, LOUNGE['chair_n'], -20.0, seed=3)
-    club_chair(geo, LOUNGE['chair_e'], -70.0, seed=4)
+    F.teak_sofa(geo, _on_patio(LOUNGE['sofa_w'], 0.8), 45.0, length=1.75, pillows=2, seed=1)       # faces SE
+    F.teak_sofa(geo, _on_patio(LOUNGE['sofa_s'], 0.8), -135.0, length=1.75, pillows=2, seed=2)     # faces NW
+    club_chair(geo, _on_patio(LOUNGE['chair_n'], 0.4), -20.0, seed=3)
+    club_chair(geo, _on_patio(LOUNGE['chair_e'], 0.4), -70.0, seed=4)
     # round 6 pass 3: 1.40 x 0.95 (p22 sees it 103 px across, 0.9-1.0 m; frame 140500 0.97 x 1.40)
-    F.teak_coffee_table(geo, LOUNGE['coffee'], 45.0, length=1.40, width=0.95, height=0.36)
-    side_table(geo, LOUNGE['side_wood'], 45.0)
-    side_table(geo, LOUNGE['side_dark'], 45.0, mat='furniture_wood')     # looks r4: silvered teak like the set (p24)
+    F.teak_coffee_table(geo, _on_patio(LOUNGE['coffee'], 0.6), 45.0, length=1.40, width=0.95, height=0.36)
+    side_table(geo, _on_patio(LOUNGE['side_wood'], 0.3), 45.0)
+    side_table(geo, _on_patio(LOUNGE['side_dark'], 0.3), 45.0, mat='furniture_wood')     # looks r4: silvered teak (p24)
     umbrella(geo, UMBRELLA, top=3.17)                  # finial 3.17 (p22 / p23 / p26 re-triangulated, r3)
     # tapered square charcoal planters beyond the hearth wall's ends (round 5: rims fitted in p24 -- the SE one's four
     # rim corners least-squares, the NW one's right rim corner -- and p23 (the NW one's right edge on the hearth end

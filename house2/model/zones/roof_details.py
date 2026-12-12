@@ -55,6 +55,9 @@ MATERIALS = {
     'vent_white': dict(color=(0.82, 0.82, 0.80), roughness=0.5),
     'chimney_shroud': dict(color=(0.37, 0.37, 0.36), roughness=0.45, metallic=0.5),   # p28 / 154700 sunlit: ~2.5x the shingle
     'conduit': dict(color=(0.42, 0.43, 0.44), roughness=0.5, metallic=0.6),
+    # round 6: the open valleys' light metal flashing -- the brightest lines on every roof photo (p29 peak ~240 against
+    # shingles 130-160)
+    'valley_metal': dict(color=(0.72, 0.72, 0.70), roughness=0.5, metallic=0.1),
 }
 
 PANEL_LIFT = 0.05          # panel underside above the shingles
@@ -209,6 +212,19 @@ JOIN = 0.15                # m: run ends this close meet at a corner (both run o
 # ridge / hip caps (round 4: p28 shows light-grey bands, round 3's 6 cm trapezoid read as a thin dark line): folded
 # cap shingles CAP_W either side of the edge line, CAP_T thick over the two planes, crowned CAP_CROWN more on the line
 CAP_W, CAP_T, CAP_CROWN = 0.11, 0.022, 0.010
+# open valleys (round 6): every roof photo draws the valleys as the brightest lines on the roofs -- near-white bands
+# ~5 px = 0.13-0.15 m wide in p29 (37.6 px/m).  Line-brightness test (photo grey on the line minus the shingles 8-10 px
+# beside it; out/tmp/r6/roof_details/vtest.py): p29 +30..+118 on the valleys (g_s/gb_e +118, cw_s/ge_s +114, cw_n/ge_n
+# +102, nc_w/pa +102, fg_se/swf_b +102, fg_nw/swf_a +99, e/ne +96, wg_n/ww_wn +94, cc_w/ww_n +88, g_s/gb_w +80,
+# bc_s/bcb_e +78, bc_w/swf_b +64, swf_a/ww_s +57, bc_n/se +56, bc_s/bcb_w +57, sp/swp +52, wg_s/ww_ws +41, e/bg_n +32,
+# ep/pb_s +30) against -19..+26 on the hips / ridges; e/bg_s reads -4 in p29 (in shade) but +97 in p28.  So every
+# valley carries one: a flat metal band VALLEY_W either side of the valley line on the BUILT planes (house._planes:
+# centred on their intersection), VALLEY_LIFT over the shingles (a strip 3 mm proud z-fights from the named views'
+# 40-90 m with the viewer's 0.1 m near plane), cut at the eaves and where another built roof buries it.  The roof_3d
+# 'hip' ww_s / swf_a is geometrically a shallow valley (both planes rise from it): a valley band, no cap.
+VALLEY_W = 0.075           # m either side of the valley line (a 0.15 m band)
+VALLEY_LIFT = 0.010        # m: the band's top over the built roof surface (its edges run down 4 mm under it)
+VALLEY_MIN = 0.30          # m: shorter valley edges are left out
 
 
 # ---------------------------------------------------------------------------------------------------------------
