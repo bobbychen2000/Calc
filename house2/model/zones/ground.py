@@ -1724,7 +1724,7 @@ def _strip(geo, mat, pg, zf):
     _tris(geo, mat, np.concatenate([P2, z[..., None]], -1), N=N)
 
 
-def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None):
+def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None):
     """The vertical edge of a paving piece down to the eased soft ground (not where another hard piece or a hole is
     beside it); also the cut edge of a lawn above the beds (depth: how far down it reaches).  zs: the soft ground
     beside it -- where that stands higher than the piece (a raised bed with no wall), the edge runs up to it."""
@@ -1760,6 +1760,17 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None):
                             tt = (o_ + gi * STEP - c0) / (c1 - c0)
                             if 1e-6 < tt < 1 - 1e-6:
                                 tg.append(tt)
+                # and the meshed pieces' own boundary vertices on this edge (verts: a lawn meshed as a segmentized
+                # surface + a strip cut along the paving band -- round 6: a 2 cm slot under a lawn edge where the band
+                # cut it, the skirt's top interpolated across the surface's vertex there, p23)
+                if verts is not None and len(verts):
+                    bb = (np.abs(verts[:, 0] - (a[0] + b[0]) / 2) <= abs(b[0] - a[0]) / 2 + 1e-6) & \
+                         (np.abs(verts[:, 1] - (a[1] + b[1]) / 2) <= abs(b[1] - a[1]) / 2 + 1e-6)
+                    if bb.any():
+                        wv = verts[bb] - a
+                        tv = wv @ e / L
+                        on = np.abs(wv @ np.array([-e[1], e[0]])) < 1e-6
+                        tg += [float(x) for x in tv[on] if 1e-6 < x < 1 - 1e-6]
                 tg = np.unique(tg)
                 tq = np.unique(np.r_[np.linspace(0, 1, max(1, int(np.ceil(L / (STEP / 2)))) + 1), tg])
                 tq = tq[np.r_[True, np.diff(tq) > 1e-7]]
@@ -1891,9 +1902,12 @@ def _terrain():
             _surface(geo, mat, pg, zf=hz)
         elif mat in LAWN_UP:                             # grass: proud of the beds, eased under the paving's edge
             zf = softs[LAWN_UP[mat]]
-            _surface(geo, mat, shapely.segmentize(pg.difference(band), 0.25), zf=zf)   # (the strip's points too)
-            _strip(geo, mat, pg.intersection(band), zf)
-            grass.append((mat, pg))
+            sp_ = shapely.segmentize(pg.difference(band), 0.25)
+            st_ = pg.intersection(band)
+            _surface(geo, mat, sp_, zf=zf)                   # (the strip's points too)
+            _strip(geo, mat, st_, zf)
+            vv = [shapely.get_coordinates(q_) for q_ in (sp_, shapely.segmentize(st_, 0.25)) if not q_.is_empty]
+            grass.append((mat, pg, np.concatenate(vv) if vv else np.zeros((0, 2))))
         else:
             _surface(geo, mat, shapely.segmentize(pg.difference(band), 0.25))
             _strip(geo, mat, pg.intersection(band), soft)
@@ -1930,10 +1944,10 @@ def _terrain():
         _skirt(geo, mat, q, unary_union([hard_all.difference(q.buffer(0.02)), holes]), zf=hz, zs=soft,
                depth=(DIP_WALK + 0.03) if mat == 'walk_flagstone' else DIP + 0.04)
     # the lawns' cut edges above the beds (not along paving, walls, steps or another lawn)
-    lawns = unary_union([q for _, q in grass])
-    for mat, q in grass:
+    lawns = unary_union([q for _, q, _ in grass])
+    for mat, q, vv in grass:
         _skirt(geo, mat, q, unary_union([hard_all, lawns.difference(q.buffer(0.02))]).buffer(0.08),
-               zf=softs[LAWN_UP[mat]], depth=LAWN_UP[mat] + 0.03)
+               zf=softs[LAWN_UP[mat]], depth=LAWN_UP[mat] + 0.03, verts=vv)
     # the rest: mulch inside the aerial's footprint, far ground outside it
     img = Polygon(plan.aerial_ring([(0, 0), (2500, 0), (2500, 1875), (0, 1875)], 0.0)).buffer(0)
     rest = ext.difference(taken)
