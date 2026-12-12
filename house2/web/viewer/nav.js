@@ -13,7 +13,7 @@
 // margin.  Pan moves the orbit target with the same correction (the view direction is kept); orbit and zoom leave it.
 // The result is made consistent with the controls' own limits (distance, polar angle), so the next update reproduces
 // it -- no jitter, and a still frame stays still.  Programmatic cameras (named views, photo-matched cameras, the
-// resize reframing) are never touched: Nav only acts between the user's first input and the next setView (reset()).
+// resize reframing) are never touched: Nav only acts between the user's first input and the next setView (reset(), which also drops a coast still running).
 // A camera that starts closer than the margin keeps the distance it started at until it moves away (no jump).
 // ?nav=0 (main.js) switches it off.
 import * as THREE from 'three';
@@ -81,13 +81,29 @@ export class Nav {
     this.mEff = this.margin;
     this.prev = new THREE.Vector3();         // last accepted camera / target (world)
     this.prevT = new THREE.Vector3();
-    this.reset();
-    this.controls.addEventListener('start', () => { if (!this.user) { this.reset(); this.user = true; } });
+    this.track();
+    this.controls.addEventListener('start', () => { if (!this.user) { this.track(); this.user = true; } });
     this.controls.addEventListener('change', () => this.onChange());
   }
 
-  // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it
+  // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it.  A view
+  // picked while the last drag still coasts would drift away on the coast's remaining motion (OrbitControls keeps it in
+  // closure variables: the view ended 20-50 m off): one undamped update with its events held back spends it, then the
+  // view's own pose is put back.
   reset() {
+    if (!this.on) return;
+    const c = this.controls, cam = this.camera;
+    const p = cam.position.clone(), q = cam.quaternion.clone(), t = c.target.clone();
+    const de = c.dispatchEvent, df = c.dampingFactor;
+    c.dispatchEvent = () => {};
+    c.dampingFactor = 1;
+    try { c.update(); } finally { c.dispatchEvent = de; c.dampingFactor = df; }
+    cam.position.copy(p); cam.quaternion.copy(q); c.target.copy(t);
+    cam.updateMatrixWorld();
+    this.track();
+  }
+
+  track() {
     if (!this.on) return;
     this.user = false;
     toWorld(this.camera.position, this.prev);

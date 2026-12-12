@@ -278,8 +278,9 @@ def fireplace():
     _slate_panel(geo, L, 0.40, 1.97, 3.15)                       # round 6: p22 0.81 wide, its foot 6 px lower
     # shoulders into the crown (no separate shaft): the NW one a concave cove (p22's left silhouette: 0.53 then 0.34
     # m / m; p26 sees it lit as a hollow curve), the SE one and the back straight (p22 / p23); crown slab, flue box, cap
-    # round 6: crown slab 0.07 lower (p22: its top 5-10 px under the model's) and 1.58 wide (p22: 1.59-1.62)
-    sw, sd, zs = 0.75, 0.98, 3.58
+    # round 6 (p22 at 5x): the crown slab 0.06 thick, its top at 3.62 (v 756.6 against the model's 752.7), 1.66 wide
+    # (u 1181-1337)
+    sw, sd, zs, zc = 0.79, 0.98, 3.56, 0.06
     ns = 6
     xl = lambda t: -hw + (hw - sw) * (1 - (1 - t) ** 1.8)
     xr = lambda t: hw - (hw - sw) * (1 - (1 - t) ** 1.3)                # SE: a shallower cove (p22 / p24 lit edge)
@@ -313,19 +314,20 @@ def fireplace():
             a_, b_, c_ = P[F_[:, 0]], P[F_[:, 1]], P[F_[:, 2]]
             F_ = np.where((np.einsum('ij,j->i', np.cross(b_ - a_, c_ - a_), n) < 0)[:, None], F_[:, ::-1], F_)
             geo.mesh(STONE).add(P, np.tile(n, (4, 1)), uv, F_)
-    L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + 0.08))
+    L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + zc))
     # flue box: four corner piers under the cap with a 0.75 m opening front and back and ~0.40 m openings at the
     # sides, dark inside (p22 / p23 / p24: daylight-dark gaps under the cap on every visible side)
-    # round 6: cap 1.42 x 1.08 (125900 / p22 / aerial p29: local x -0.71..0.71, front ~0.0, back 1.06-1.10), so the
-    # piers sit 0.10 inside it; the opening ~0.70 (p22)
-    cx0, cx1, cy0, cy1 = -0.71, 0.71, -0.01, 1.07
-    fx0, fx1, fy0, fy1, ox, oy = cx0 + 0.10, cx1 - 0.10, 0.08, cy1 - 0.10, 0.35, 0.20
+    # round 6: cap 1.43 x 1.07 (p22 u 1193-1326, 125900's corners, aerial p29: local x -0.71..0.72, front ~0.0..+0.04,
+    # back 1.06-1.10), 0.07 thick (p22 v 721-728); the piers 0.05 inside it, 0.29 wide, the opening 0.76 (p22: piers
+    # u 1197-1224 / 1294-1321)
+    cx0, cx1, cy0, cy1 = -0.71, 0.72, 0.01, 1.08
+    fx0, fx1, fy0, fy1, ox, oy = cx0 + 0.05, cx1 - 0.05, cy0 + 0.05, cy1 - 0.05, 0.375, 0.20
     ym = (fy0 + fy1) / 2
     for xa, xb in ((fx0, -ox), (ox, fx1)):
         for ya, yb_ in ((fy0, ym - oy), (ym + oy, fy1)):
-            L.box(geo, STONE, (xa, ya, zs + 0.08), (xb, yb_, FP_TOP - 0.08), 'xXyY')
-    L.box(geo, 'yard_soot', (fx0 + 0.14, fy0 + 0.13, zs + 0.08), (fx1 - 0.14, fy1 - 0.13, FP_TOP - 0.08), 'xXyY')
-    L.box(geo, CAP, (cx0, cy0, FP_TOP - 0.08), (cx1, cy1, FP_TOP))
+            L.box(geo, STONE, (xa, ya, zs + zc), (xb, yb_, FP_TOP - 0.07), 'xXyY')
+    L.box(geo, 'yard_soot', (fx0 + 0.14, fy0 + 0.13, zs + zc), (fx1 - 0.14, fy1 - 0.13, FP_TOP - 0.07), 'xXyY')
+    L.box(geo, CAP, (cx0, cy0, FP_TOP - 0.07), (cx1, cy1, FP_TOP))
     return Part('yard_fireplace', geo, group='yard')
 
 
@@ -614,13 +616,13 @@ def slat_chair(geo, at, deg, cushion=True, mat='yard_teak'):
         L.box(geo, TEAK, (x - 0.022, -d / 2 + 0.005, 0), (x + 0.022, -d / 2 + 0.05, h - 0.04), 'xXyY')   # front leg
         bar(geo, TEAK, L.pt(x, d / 2 + 0.03, 0.0), L.pt(x, yb0, h - 0.04), 0.045, 0.045)                  # back leg
         bar(geo, TEAK, L.pt(x, yb0, h - 0.04), L.pt(x, yb1, zt), 0.042, 0.036)                           # post
-    for i in range(4):                                                  # bowed horizontal slats
-        z = 0.58 + i * 0.095
+    for i in range(4):                                                  # bowed horizontal slats (p23: broad, narrow gaps)
+        z = 0.585 + i * 0.088
         yp = yb0 + (yb1 - yb0) * (z - h + 0.04) / (zt - h + 0.04) - 0.012
         xs = (-w / 2 + 0.03, 0.0, w / 2 - 0.03)
         ys = (yp, yp + 0.022, yp)
         for k in range(2):
-            bar(geo, TEAK, L.pt(xs[k], ys[k], z), L.pt(xs[k + 1], ys[k + 1], z), 0.018, 0.055)
+            bar(geo, TEAK, L.pt(xs[k], ys[k], z), L.pt(xs[k + 1], ys[k + 1], z), 0.018, 0.068)
 
 
 def wicker_chair(geo, at, deg, mat='yard_wicker_dark', cush='yard_cushion_light'):
@@ -654,12 +656,12 @@ def plank_table(geo, at, deg, length, width, h=0.75, mat=TEAK, inset=(0.14, 0.12
     return L
 
 
-def bench(geo, at, deg, length=1.8, back=False, depth=0.38):
+def bench(geo, at, deg, length=1.8, back=False, depth=0.38, h=0.45):
     L = Fr(at, deg)
     d = depth / 2
-    L.box(geo, TEAK, (-length / 2, -d, 0.40), (length / 2, d, 0.45))
+    L.box(geo, TEAK, (-length / 2, -d, h - 0.05), (length / 2, d, h))
     for sx in (-1, 1):
-        L.box(geo, TEAK, (sx * (length / 2 - 0.12) - 0.035, -d + 0.02, 0), (sx * (length / 2 - 0.12) + 0.035, d - 0.02, 0.40), 'xXyY')
+        L.box(geo, TEAK, (sx * (length / 2 - 0.12) - 0.035, -d + 0.02, 0), (sx * (length / 2 - 0.12) + 0.035, d - 0.02, h - 0.05), 'xXyY')
         if back:
             L.box(geo, TEAK, (sx * (length / 2 - 0.03) - 0.03, 0.15, 0), (sx * (length / 2 - 0.03) + 0.03, 0.21, 0.88), 'xXyYZ')
     if back:
@@ -760,12 +762,13 @@ def porch_furniture():
     # Round 6: the legs at the top's corners (137200: legs under the NE / NW corners, 5-6 cm in), and the benches pushed
     # in under the top as the photos show them -- the north bench's NW top corner (-5.53, -11.68, 0.84) on p21 + 137200,
     # its east end on 137200 at x ~-4.07; a short END bench across the east end between the legs (p21 + p20 + 137200:
-    # its east edge x -3.85, ends y -12.05 / -12.73, top 0.86), which the r5 judge found missing.  No photo shows the
-    # south side; r5's south bench there is left out
+    # its east edge x -3.85, its S end y -12.73 in both p20 / p21, its N end -12.08 (p20) / -12.17 (p21)), which the r5
+    # judge found missing.  Both benches' tops at 0.84-0.86 (0.40 over the floor: p21 3 px, p20 ~7 px under 0.45 once
+    # p20's 8 px bias is out).  No photo shows the south side; r5's south bench there is left out
     t = (-4.70, -12.20)
     plank_table(geo, (t[0], t[1], zpb), 0.0, 1.9, 1.0, inset=(0.05, 0.06))
-    bench(geo, (-4.76, -11.88, zpb), 0.0, length=1.36, depth=0.34)
-    bench(geo, (-4.03, -12.405, zpb), 90.0, length=0.65, depth=0.36)
+    bench(geo, (-4.81, -11.85, zpb), 0.0, length=1.48, depth=0.34, h=0.41)
+    bench(geo, (-4.03, -12.425, zpb), 90.0, length=0.61, depth=0.36, h=0.41)
     # the tall tapered planter beside the NE column: rim centre (-0.81, -11.02, 1.23) and foot (-0.79, -11.01, 0.46) on
     # p21 + frame 137200 (1 px; the narrow-baseline 154700 alone had put it 0.25 m off along the ray).  Kept on the
     # slab, 0.25 m south of that (the house's PB floor ends at y -11.10 there: its step tread is at 0.22), clear of the
