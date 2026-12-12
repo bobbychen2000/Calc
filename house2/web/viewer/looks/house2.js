@@ -497,9 +497,10 @@ function solarTex(ctx) {            // 2 x 2 cells of 156 mm: pseudo-square mono
 // the spa dam (p21 at full size, r3): a band of 25 mm glass tiles on its top -- pearl grey, beige and taupe with a few
 // bronze and blue ones, light in the sun -- and the same tiles on its faces, wet and in the water's shade: dark
 // (spa_mosaic faceK).  r2's all-dark slate-blue read as a brown band where the photo shows a light mosaic rim
-// r6 (pool fix r2: 022700 the top 1.20 x and warm, (170 172 175) in the photo): the palette cool (B-R ~+5), the env 1.1 -> 0.9
-const MOSAIC = { key: 'spa_mosaic2', t: 8, W: 8 * 0.0254 * 1.06, rough: 0.2, grout: [0.28, 0.285, 0.29],
-  pal: [[[0.36, 0.37, 0.38], 0.30], [[0.30, 0.29, 0.28], 0.24], [[0.33, 0.345, 0.37], 0.18], [[0.18, 0.165, 0.15], 0.14], [[0.12, 0.16, 0.23], 0.06], [[0.44, 0.45, 0.46], 0.08]] };
+// r6 (pool fix r2: 022700 the top 1.20 x and warm, (170 172 175) in the photo; p21 / p22 0.95 / 1.06): the palette cool
+// (B / R 1.08) and 0.88 x, the env 1.1 -> 0.9 (a first cooler palette at 1.0 x still read 1.17, B-R -12, from above)
+const MOSAIC = { key: 'spa_mosaic2', t: 8, W: 8 * 0.0254 * 1.06, rough: 0.2, grout: [0.25, 0.255, 0.265],
+  pal: [[[0.31, 0.32, 0.34], 0.30], [[0.26, 0.255, 0.255], 0.24], [[0.285, 0.30, 0.33], 0.18], [[0.16, 0.148, 0.14], 0.14], [[0.10, 0.14, 0.21], 0.06], [[0.39, 0.40, 0.42], 0.08]] };
 const WATERLINE = { key: 'pool_tile', t: 4, W: 4 * 0.1524, rough: 0.22,       // the waterline band: dark slate-blue 6 in tile (p21, p22)
   pal: [[[0.045, 0.068, 0.09], 0.4], [[0.058, 0.08, 0.10], 0.3], [[0.038, 0.055, 0.078], 0.3]] };
 function mosaicTex(ctx, o) {

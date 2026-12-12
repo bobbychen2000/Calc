@@ -1668,6 +1668,37 @@ def _hard_zf(eid):
     return lambda x, y: _paved_level(eid, np.ravel(x), np.ravel(y)).reshape(np.shape(x))
 
 
+def _grid_pts(pg):
+    """pg with a vertex wherever an edge crosses a line of the STEP grid _surface cuts by (round 6: the strip's long
+    chords met the grid-cut surface beside it at T-junctions -- hairline see-through cracks on the eased lawn)."""
+    import shapely
+    from shapely.geometry import Polygon, MultiPolygon
+    ox, oy = plan.EXTENT[0], plan.EXTENT[1]
+
+    def ring(R):
+        R = np.asarray(R)[:-1]
+        out = []
+        for a, b in zip(R, np.roll(R, -1, 0)):
+            ts = [0.0]
+            for c0, c1, o in ((a[0], b[0], ox), (a[1], b[1], oy)):
+                if abs(c1 - c0) > 1e-9:
+                    g0, g1 = sorted(((c0 - o) / STEP, (c1 - o) / STEP))
+                    for gi in range(int(np.ceil(g0)), int(np.floor(g1)) + 1):
+                        t = (o + gi * STEP - c0) / (c1 - c0)
+                        if 1e-6 < t < 1 - 1e-6:
+                            ts.append(t)
+            for t in sorted(set(ts)):
+                out.append(a + (b - a) * t)
+        return out
+
+    res = []
+    for p in getattr(pg, 'geoms', [pg]):
+        if p.geom_type != 'Polygon' or p.is_empty:
+            continue
+        res.append(Polygon(ring(p.exterior.coords), [ring(h.coords) for h in p.interiors]))
+    return MultiPolygon(res) if len(res) != 1 else res[0]
+
+
 def _strip(geo, mat, pg, zf):
     """Mesh a thin plan polygon (the soft strip beside the paving) by ear-cutting its boundary, sampled every 0.25 m:
     its triangles span the strip, so the ease from the paving's edge to the ground is one clean ramp."""
@@ -1675,7 +1706,7 @@ def _strip(geo, mat, pg, zf):
     import shapely
     if pg.is_empty:
         return
-    pg = shapely.segmentize(pg, 0.25)
+    pg = _grid_pts(shapely.segmentize(pg, 0.25))
     P2 = []
     for p in getattr(pg, 'geoms', [pg]):
         if p.geom_type != 'Polygon' or p.area < 1e-5:
@@ -1798,6 +1829,7 @@ def _nearest_split(pg, cands, step=0.15, dmax=6.0):
 
 
 def _terrain():
+    import shapely
     from shapely.geometry import Polygon, box
     from shapely.ops import unary_union
     geo = Geo()
@@ -1859,11 +1891,11 @@ def _terrain():
             _surface(geo, mat, pg, zf=hz)
         elif mat in LAWN_UP:                             # grass: proud of the beds, eased under the paving's edge
             zf = softs[LAWN_UP[mat]]
-            _surface(geo, mat, pg.difference(band), zf=zf)
+            _surface(geo, mat, shapely.segmentize(pg.difference(band), 0.25), zf=zf)   # (the strip's points too)
             _strip(geo, mat, pg.intersection(band), zf)
             grass.append((mat, pg))
         else:
-            _surface(geo, mat, pg.difference(band))
+            _surface(geo, mat, shapely.segmentize(pg.difference(band), 0.25))
             _strip(geo, mat, pg.intersection(band), soft)
     for mat, pg, hz, src in polys:
         pg = pg.intersection(ext).difference(taken)

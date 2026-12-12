@@ -190,11 +190,14 @@ SE_STONES = 5
 # ray from the 2.4 m deep floor meets the water plane up to 1.4 m (sun el 48, the 'pool' view) / 1.6-1.8 m (p22, el 42)
 # / 2.3 m (el 30, the front / aerial views) outside the wall; past the sheet's edge it found nothing in the shadow map
 # and lit the floor (p22: a lit wedge on the deep floor at x 0.35-1.3, y 2.7-3.6 where the photo is in shade).  The sheet
-# follows the terrain (SHADOW_LID_DZ under plan.ground_z, never above -0.01), as the patio falls away beyond ~1 m at the
-# north corner, but stays SHADOW_LID_MIN over the water plane (the shadow map's 5.5 cm bias); a cell whose terrain lies
-# lower than that by more than SHADOW_LID_SKIP is left out (it would shade the ground under it)
+# follows the LOWEST surface zone 'ground' meshes there (`_lid_floor`: the patio less its PAVE_FALL -- up to 0.05 on the
+# NW / N side --, any soft surface less ground.DIP, its ease beside paving) by SHADOW_LID_DZ, never above -0.01, but
+# stays SHADOW_LID_MIN over the water plane (the shadow map's depth bias, 5.5 cm along the ray: 5.7 cm clears it at any
+# sun height); a cell where that leaves the sheet within SHADOW_LID_CLEAR of the surface (or above it) is left out (it
+# would shade the ground under it).  r6 fix 2: at plan.ground_z - 0.01 it stood up to 3 mm OVER the lawn north of the
+# pool (eased 0.04 down beside the patio) and up to 4 cm over the falling patio (ground lane, frame 134000 pick)
 SHADOW_LID, SHADOW_LID_STEP = 2.5, 0.35
-SHADOW_LID_DZ, SHADOW_LID_MIN, SHADOW_LID_SKIP = 0.01, 0.065, 0.03
+SHADOW_LID_DZ, SHADOW_LID_MIN, SHADOW_LID_CLEAR = 0.025, 0.057, 0.005
 # the water sheets: the border whose UV carries the distance to the wall (the look's meniscus line), and the WHITE-MODEL
 # LINES: LINE_W-wide strips of the sheet along the underwater step / ledge / bench edges whose normal (world) points
 # down, so the white model's opaque water shows them as darker lines; the finished look's water takes its normal from
@@ -435,6 +438,30 @@ def _sheet(geo, mat, ring, z, lines=(), rings=(), line_n=UP):
         add(i_, UP, None)
 
 
+def _lid_floor(x, y):
+    """The lowest surface zone 'ground' meshes at world points near the pool (for the hidden shadow sheet): on the patio
+    and the coping plan.ground_z less the patio's PAVE_FALL, elsewhere plan.ground_z less ground.DIP (soft surfaces are
+    eased that far down beside paving; a lawn stands LAWN_UP higher still).  If zone 'ground' cannot be read, 0.05
+    under plan.ground_z everywhere."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    z = plan.ground_z(x, y)
+    try:
+        import shapely
+        from shapely.geometry import Polygon
+        from model.zones import ground as G
+        pf = G.PAVE_FALL['site.patio_pool']
+        cop = Polygon(plan.aerial_ring(plan.SITE[pf['from']]['poly'], 0.0)).buffer(0)
+        pav = Polygon(plan.aerial_ring(G._poly('site.patio_pool'), 0.0)).buffer(0).union(cop)
+        pts = shapely.points(x.ravel(), y.ravel())
+        d = shapely.distance(cop, pts).reshape(x.shape)
+        on = shapely.contains(pav.buffer(-0.02), pts).reshape(x.shape)
+        w = G._sstep((y - pf['y'][0]) / (pf['y'][1] - pf['y'][0])) * G._sstep((x - pf['x'][0]) / (pf['x'][1] - pf['x'][0]))
+        fall = np.minimum(pf['cap'], pf['k'] * np.maximum(d - pf['d0'], 0.0)) * w
+        return np.where(on, z - fall, z - G.DIP)
+    except Exception:                                                     # zone 'ground' mid-edit: stay well under it
+        return z - 0.05
+
+
 def build():
     o, ex, ey, L, W = _frame()
     g = Geo()                                    # local coordinates
@@ -660,14 +687,13 @@ def build():
     gx = gl(LID_EDGE - m_, LID_EDGE)[:-1] + gl(LID_EDGE, L - ov)[:-1] + gl(L - ov, L + m_)
     gy = gl(-m_, ov)[:-1] + gl(ov, W - ov)[:-1] + gl(W - ov, W + m_)
     GX, GY = np.meshgrid(gx, gy, indexing='ij')
-    GZ = plan.ground_z(o[0] + ex[0] * GX + ey[0] * GY, o[1] + ex[1] * GX + ey[1] * GY)
-    zlo = wl + SHADOW_LID_MIN
-    LZ = np.maximum(np.minimum(-0.01, GZ - SHADOW_LID_DZ), zlo)          # under the terrain, over the water plane
+    VZ = _lid_floor(o[0] + ex[0] * GX + ey[0] * GY, o[1] + ex[1] * GX + ey[1] * GY)
+    LZ = np.maximum(np.minimum(-0.01, VZ - SHADOW_LID_DZ), wl + SHADOW_LID_MIN)   # under the ground, over the water
     for i in range(len(gx) - 1):
         for j in range(len(gy) - 1):
             if LID_EDGE < (gx[i] + gx[i + 1]) / 2 < L - ov and ov < (gy[j] + gy[j + 1]) / 2 < W - ov:
                 continue                                                  # the pool's own opening
-            if GZ[i:i + 2, j:j + 2].min() < zlo - SHADOW_LID_SKIP:
+            if (LZ[i:i + 2, j:j + 2] > VZ[i:i + 2, j:j + 2] - SHADOW_LID_CLEAR).any():
                 continue
             q = [(gx[a], gy[b], LZ[a, b]) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
             _face(g, 'pool_gap', [q[0], q[1], q[2]], (0, 0, -1))

@@ -47,6 +47,7 @@ SPLIT_DEPTH = 7
 TOP_CELL = 0.5           # the columns' fallback top: a raster where no roof plane covers the plan point
 TOP_FINE = 0.125
 CEIL_T = 0.10            # the porch ceiling's thickness over its underside (where no roof covers it)
+LOWER_EAVE = 5.0         # a roof plane whose eave is below this is a one-storey roof (eaves 3.0-3.6 / 4.8; two-storey 6.45+)
 FAR_CELL = 4.0           # the far terrain grid (ground_far, the backdrop's far terrain) round the fine one
 FAR_REACH = 270.0        # metres beyond the fine grid: the pan clamp (target) + the controls' 220 m maxDistance
 
@@ -81,8 +82,13 @@ def house_solids():
     pl = []
     for rp in roofs:
         a, b, c = (float(v) for v in rp.abc)
-        pl.append(dict(name=rp.name, ring=np.asarray(rp.xy, float), abc=(a, b, c), t=float(rp.t),
-                       cos=float(1.0 / np.sqrt(1.0 + a * a + b * b))))
+        R = np.asarray(rp.xy, float)
+        pl.append(dict(name=rp.name, ring=R, abc=(a, b, c), t=float(rp.t),
+                       cos=float(1.0 / np.sqrt(1.0 + a * a + b * b)),
+                       lo=bool((a * R[:, 0] + b * R[:, 1] + c).min() < LOWER_EAVE)))
+    rooms[0]['lo'] = True                   # the ground floor and the porches stop at the one-storey roofs over them
+    for col in ceilings:
+        col['lo'] = True
     for col in rooms:
         col['top'] = _top_raster(col, pl)
     for col in ceilings:                    # a porch ceiling with no roof plane over it: solid only to its own top
@@ -103,7 +109,7 @@ def _top_raster(col, planes):
     ny = int(np.ceil((hi[1] - lo[1]) / TOP_CELL)) + 1
     k = int(round(TOP_CELL / TOP_FINE))
     X, Y = np.meshgrid(lo[0] + (np.arange(nx * k) + 0.5) * TOP_FINE, lo[1] + (np.arange(ny * k) + 0.5) * TOP_FINE)
-    top, _ = _roof_top(planes, X.ravel(), Y.ravel())
+    top, _ = _roof_top(planes, X.ravel(), Y.ravel(), lo=col.get('lo', False))
     top = top.reshape(X.shape)
     miss = np.isnan(top)
     if miss.all():
@@ -165,8 +171,19 @@ def _inside_ring(R, x, y):
     return inside
 
 
-def _roof_top(planes, x, y):
-    """Highest roof plane over plan points (x, y) and its cos(pitch); nan where none covers."""
+def _roof_top(planes, x, y, lo=False):
+    """Highest roof plane over plan points (x, y) and its cos(pitch); nan where none covers.  lo: the highest ONE-STOREY
+    roof plane where one covers the point, else the highest of all (the ground-floor and porch columns: a two-storey
+    eave overhanging a one-storey roof had stood the ground-floor column up to the upper eave there -- an invisible wall
+    over the lower roof whose top jumped 2 m between two plan points, and a camera sliding up the lower roof stepped
+    into it)."""
+    if lo:
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        top, cs = _roof_top([p for p in planes if p.get('lo')], x, y)
+        miss = np.isnan(top)
+        if miss.any():
+            top[miss], cs[miss] = _roof_top(planes, x[miss], y[miss])
+        return top, cs
     top = np.full(np.shape(x), np.nan)
     cs = np.ones(np.shape(x))
     for p in planes:
@@ -198,7 +215,7 @@ def _sd_column(col, planes, P, fallback):
         v = q[out] - P[out, :2]
         L = np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
         xy[out] = q[out] + v / L * 0.05
-    top, cs = _roof_top(planes, xy[:, 0], xy[:, 1])
+    top, cs = _roof_top(planes, xy[:, 0], xy[:, 1], lo=col.get('lo', False))
     miss = np.isnan(top)
     if miss.any():
         top[miss] = (_bilinear(col['top'], xy[miss, 0], xy[miss, 1]) if 'top' in col
@@ -574,7 +591,7 @@ def _grid_in(t):
 
 
 def _col_out(c):
-    out = dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']])
+    out = dict(name=c['name'], zlo=c['zlo'], rings=[_flat(R) for R in c['rings']], lo=int(c.get('lo', False)))
     if 'top' in c:
         out['top'] = _grid_out(c['top'])
     if 'ztop' in c:
@@ -583,7 +600,8 @@ def _col_out(c):
 
 
 def _col_in(c):
-    out = dict(name=c['name'], zlo=c['zlo'], rings=[np.array(R).reshape(-1, 2) for R in c['rings']])
+    out = dict(name=c['name'], zlo=c['zlo'], rings=[np.array(R).reshape(-1, 2) for R in c['rings']],
+               lo=bool(c.get('lo', 0)))
     if 'top' in c:
         out['top'] = _grid_in(c['top'])
     if 'ztop' in c:
@@ -597,7 +615,7 @@ def to_meta(N):
                terrainSlope=TERRAIN_SLOPE,
                rooms=[_col_out(c) for c in S['rooms']], ceilings=[_col_out(c) for c in S['ceilings']],
                planes=[dict(name=p['name'], ring=_flat(p['ring']), abc=[round(v, 6) for v in p['abc']], t=p['t'],
-                            cos=round(p['cos'], 5)) for p in S['planes']],
+                            cos=round(p['cos'], 5), lo=int(p.get('lo', False))) for p in S['planes']],
                boxes=_flat(N['boxes'], 3))
     T = N['terrain']
     if T is not None:
@@ -611,7 +629,7 @@ def from_meta(M):
     """The dict sdf() takes, read back from the meta (tests)."""
     S = dict(rooms=[_col_in(c) for c in M['rooms']], ceilings=[_col_in(c) for c in M['ceilings']],
              planes=[dict(name=p['name'], ring=np.array(p['ring']).reshape(-1, 2), abc=tuple(p['abc']), t=p['t'],
-                          cos=p['cos']) for p in M['planes']])
+                          cos=p['cos'], lo=bool(p.get('lo', 0))) for p in M['planes']])
     T = None
     if 'terrain' in M:
         T = _grid_in(M['terrain'])
