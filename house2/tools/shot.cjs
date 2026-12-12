@@ -1,5 +1,5 @@
 // Headless screenshots of the dev viewer (software GL).  Needs `python3 -m http.server 8777 --directory house`.
-//   node tools/shot.cjs OUT.png "view=cam:frames/seg002_043.jpg&mode=white" [WIDTH] [OUT2.png "query2" ...]
+//   node tools/shot.cjs OUT.png "view=cam:frames/seg002_043.jpg&mode=white" [WIDTH | WIDTHxHEIGHT] [OUT2.png "query2" ...]
 // The canvas takes the aspect of a photo-matched camera when the view names one; WIDTH (default 1280) sets its width.
 // Add hq=N to the query for a refined still (N passes: soft shadows, sky-light shading, antialiasing; slow in software GL).
 const { chromium } = require('playwright');
@@ -10,9 +10,9 @@ const args = process.argv.slice(2);
 const jobs = [];
 for (let i = 0; i < args.length;) {
   const out = args[i++], q = args[i++];
-  let w = 1280;
-  if (i < args.length && /^\d+$/.test(args[i])) w = +args[i++];
-  jobs.push({ out, q, w });
+  let w = 1280, h = 0;
+  if (i < args.length && /^\d+(x\d+)?$/.test(args[i])) { const m = args[i++].split('x'); w = +m[0]; h = +(m[1] || 0); }
+  jobs.push({ out, q, w, h });
 }
 const port = process.env.HOUSE_PORT || 8777;
 // At most HOUSE_SHOT_SLOTS (default 3) of these run at once on the machine: several agents rendering in parallel with
@@ -62,7 +62,8 @@ for (const j of jobs) {
     const c = (meta.cameras || {})[view];
     if (c) aspect = c.w / c.h;
   } catch (e) { logs.push('meta: ' + e); }
-  await page.setViewportSize({ width: j.w, height: Math.round(j.w / aspect) });
+  // WIDTHxHEIGHT (e.g. 390x844, a phone held upright) sets both; ?phone=1 in the query gives the phone tier
+  await page.setViewportSize({ width: j.w, height: j.h || Math.round(j.w / aspect) });
   await page.goto(url);
   const info = await page.evaluate(async () => {
     const t0 = performance.now();
