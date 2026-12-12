@@ -1717,9 +1717,25 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None):
                     nrm = -nrm
                 if others.contains(Point(mid + nrm * 0.06)):
                     continue
-                k = max(1, int(np.ceil(L / (STEP / 2))))
-                Q = a + (b - a) * np.linspace(0, 1, k + 1)[:, None]
-                zt = zf(Q[:, 0], Q[:, 1])
+                # the top follows the surface's own boundary chords: _surface cuts the edge where the STEP grid's
+                # lines cross it, so the top takes zf there and runs straight between (round 6: on the falling patio
+                # a top sampled on its own points stood off those chords -- hairline see-through gaps under the edge)
+                ox_, oy_ = plan.EXTENT[0], plan.EXTENT[1]
+                tg = [0.0, 1.0]
+                for c0, c1, o_ in ((a[0], b[0], ox_), (a[1], b[1], oy_)):
+                    if abs(c1 - c0) > 1e-9:
+                        g0_, g1_ = sorted(((c0 - o_) / STEP, (c1 - o_) / STEP))
+                        for gi in range(int(np.ceil(g0_)), int(np.floor(g1_)) + 1):
+                            tt = (o_ + gi * STEP - c0) / (c1 - c0)
+                            if 1e-6 < tt < 1 - 1e-6:
+                                tg.append(tt)
+                tg = np.unique(tg)
+                tq = np.unique(np.r_[np.linspace(0, 1, max(1, int(np.ceil(L / (STEP / 2)))) + 1), tg])
+                tq = tq[np.r_[True, np.diff(tq) > 1e-7]]
+                k = len(tq) - 1
+                Qg = a + (b - a) * tg[:, None]
+                Q = a + (b - a) * tq[:, None]
+                zt = np.interp(tq, tg, zf(Qg[:, 0], Qg[:, 1]))
                 zb = zt - depth
                 z2 = zs(Q[:, 0], Q[:, 1]) if zs is not None else None
                 if z2 is not None:

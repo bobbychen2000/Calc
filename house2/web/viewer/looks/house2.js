@@ -56,7 +56,8 @@ const C = {
   roof: [0.28, 0.30, 0.345],             // charcoal-grey composition shingle (p28 118 119 126, the aerial)
   ridge: [0.32, 0.34, 0.385],
   flag: [1.0, 0.965, 0.91],
-  coping: [0.50, 0.51, 0.52],              // bluestone coping, neutral grey a shade over the deck (r6: the patch sets the tone; GLB fallback)
+  coping: [0.475, 0.50, 0.54],             // bluestone coping, neutral grey a shade over the deck (r6: the patch sets the tone; GLB fallback;
+                                           // pool fix r2: the render's B-R -8 .. -10 against the photos' 0 .. +3 under the warm sun: cooler)
   wallCap: [0.46, 0.47, 0.47],
   blockCap: [0.30, 0.30, 0.295],
   stoneCap: [0.36, 0.38, 0.40],
@@ -64,7 +65,7 @@ const C = {
   turf: [1.35, 1.12, 1.8],
   gravel: [0.40, 0.40, 0.39],
   crushed: [0.36, 0.37, 0.37],
-  orchard: [0.27, 0.225, 0.14],
+  orchard: [0.27, 0.205, 0.185],          // (r6: p18's leaf litter red-brown, 150 131 125 -- the render read yellow-beige)
   litter: [0.15, 0.115, 0.075],
   timber: [0.34, 0.24, 0.13],
   edging: [0.055, 0.047, 0.04],
@@ -436,7 +437,7 @@ const LITTER = {
 // 25 - 60 m (the patch beyond), blotches at ~1 m
 const ORCHARD_LIT = {
   seed: 411, tile: 1.4, density: 4.5, ground: [0.05, 0.036, 0.026], len: [0.02, 0.06], width: [6, 14], relief: 0.07, round: true, jit: 0.6, lift: 0.5,
-  palette: [[[0.30, 0.20, 0.14], 0.3], [[0.22, 0.14, 0.09], 0.25], [[0.40, 0.30, 0.21], 0.18], [[0.14, 0.10, 0.07], 0.15], [[0.34, 0.30, 0.22], 0.12]],
+  palette: [[[0.30, 0.19, 0.16], 0.3], [[0.22, 0.13, 0.11], 0.25], [[0.40, 0.29, 0.25], 0.18], [[0.14, 0.10, 0.09], 0.15], [[0.34, 0.29, 0.26], 0.12]],
 };
 // the play-yard path and the garden's floor: decomposed granite / fine crushed stone -- grains 3 - 9 mm in a compacted
 // fines bed, low contrast (p28: an even light blue-grey band round the chip yard; the colour is the swatch's); the
@@ -496,8 +497,9 @@ function solarTex(ctx) {            // 2 x 2 cells of 156 mm: pseudo-square mono
 // the spa dam (p21 at full size, r3): a band of 25 mm glass tiles on its top -- pearl grey, beige and taupe with a few
 // bronze and blue ones, light in the sun -- and the same tiles on its faces, wet and in the water's shade: dark
 // (spa_mosaic faceK).  r2's all-dark slate-blue read as a brown band where the photo shows a light mosaic rim
-const MOSAIC = { key: 'spa_mosaic2', t: 8, W: 8 * 0.0254 * 1.06, rough: 0.2, grout: [0.30, 0.29, 0.27],
-  pal: [[[0.40, 0.385, 0.35], 0.30], [[0.32, 0.29, 0.25], 0.24], [[0.34, 0.345, 0.35], 0.18], [[0.20, 0.16, 0.12], 0.14], [[0.12, 0.17, 0.25], 0.06], [[0.46, 0.45, 0.43], 0.08]] };
+// r6 (pool fix r2: 022700 the top 1.20 x and warm, (170 172 175) in the photo): the palette cool (B-R ~+5), the env 1.1 -> 0.9
+const MOSAIC = { key: 'spa_mosaic2', t: 8, W: 8 * 0.0254 * 1.06, rough: 0.2, grout: [0.28, 0.285, 0.29],
+  pal: [[[0.36, 0.37, 0.38], 0.30], [[0.30, 0.29, 0.28], 0.24], [[0.33, 0.345, 0.37], 0.18], [[0.18, 0.165, 0.15], 0.14], [[0.12, 0.16, 0.23], 0.06], [[0.44, 0.45, 0.46], 0.08]] };
 const WATERLINE = { key: 'pool_tile', t: 4, W: 4 * 0.1524, rough: 0.22,       // the waterline band: dark slate-blue 6 in tile (p21, p22)
   pal: [[[0.045, 0.068, 0.09], 0.4], [[0.058, 0.08, 0.10], 0.3], [[0.038, 0.055, 0.078], 0.3]] };
 function mosaicTex(ctx, o) {
@@ -1460,7 +1462,7 @@ export function register(lib) {
   for (const n of ['bluestone_thermal', 'stone_tread', 'porch_stone']) lib.add(n, thermal);
   // r6 (pool fix r1 / judge: a uniform cream band, coping / deck 1.15 - 1.27 against ~1.0 - 1.1): the patch 0.77 x and
   // neutral (model/swatch.py 'coping' 0.50 0.51 0.52), the bluestone's cloud x3 (slab-to-slab drift)
-  lib.add('coping', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.18, grain: 0.07, speck: 0.03, warm: 0.02, relief: 0.0004 }),
+  lib.add('coping', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2coping', { tile: 1.3, ox: 311, oy: 87, cloud: 0.18, grain: 0.07, speck: 0.03, warm: 0.0, relief: 0.0004 }),
     color: C.coping, roughness: 0.82, detail: { kind: 'grit', size: 0.24, albedo: 0.14, normal: 0.2, rough: 0.04 }, macro: { s1: 2.9, s2: 9.1, amount: 0.05 } }));
   lib.add('coping_joint', { color: 0x8d8a83, roughness: 0.95 });
   lib.add('skimmer_lid', { color: 0x9c9a95, roughness: 0.8 });      // r6 (pool fix r1: white discs, 1.25 x the photo's 191 181 174)
@@ -1528,7 +1530,7 @@ export function register(lib) {
   // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow brown drift (p18 at full
   // size: warm brown, R > G > B -- not olive)
   lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [25, 60],
-    detail: { kind: 'fibre', size: 0.15, albedo: 0.3, normal: 0.45 }, macro: { s1: 0.55, s2: 2.3, amount: 0.34, tint: [1.06, 0.98, 0.86], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
+    detail: { kind: 'fibre', size: 0.15, albedo: 0.3, normal: 0.45 }, macro: { s1: 0.55, s2: 2.3, amount: 0.34, tint: [1.05, 0.97, 0.95], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
   lib.add('yard_soil', soil('h2bedsoil', [0.085, 0.06, 0.042], 655));
   lib.add('timber', (ctx) => timberLook(ctx, C.timber));
   lib.add('edging_dark', (ctx) => timberLook(ctx, C.edging, 0.8, 0.15));
@@ -1538,7 +1540,7 @@ export function register(lib) {
 
   // ---- pool
   // r6 (pool fix r1: the dam's top 1.22 x and warm -- 022700 170 172 175 against 217 207 198): faceK cooler, env 1.5 -> 1.1
-  lib.add('spa_mosaic', (ctx) => { const m = surface(ctx, { ...mosaicTex(ctx, MOSAIC), color: [1, 1, 1], roughness: 1.0, faceK: [0.21, 0.22, 0.24] }); m.envMapIntensity = envK(ctx) * 1.1; m.userData.envK = 1.1; metals.push(m); return m; });
+  lib.add('spa_mosaic', (ctx) => { const m = surface(ctx, { ...mosaicTex(ctx, MOSAIC), color: [1, 1, 1], roughness: 1.0, faceK: [0.21, 0.22, 0.24] }); m.envMapIntensity = envK(ctx) * 0.9; m.userData.envK = 0.9; metals.push(m); return m; });
   lib.add('pool_tile', (ctx) => { const m = surface(ctx, { ...mosaicTex(ctx, WATERLINE), color: [1, 1, 1], roughness: 1.0 }); m.envMapIntensity = envK(ctx); metals.push(m); return m; });
   // r6 (judge: a flat carpet -- hp 0.45 - 0.6 of the photos at p01 / p23 / the front view): the blades' clump tone x1.6
   // (surfaces.js lawnTex), the blade detail stronger, darker clover / clump patches at 1.5 - 6 m (macro) instead of the
@@ -1550,7 +1552,8 @@ export function register(lib) {
 
   lib.add('pool_cover_roll', (ctx) => paint(ctx, [0.70, 0.71, 0.72], 0.45));      // the automatic cover's white roll (p23, p26)
   // r6 (pool fix r1): the leading-edge bar is a satin aluminium TUBE in p26 -- a bright line along its crown, a dark underside
-  lib.add('pool_cover_bar', (ctx) => metal(ctx, [0.72, 0.73, 0.74], 0.3, 0.6));
+  // r6 pool fix r2 (p26 / 133400 crown B-R +17 .. +40, L 0.87 - 0.92 x): a cool satin aluminium tube
+  lib.add('pool_cover_bar', (ctx) => metal(ctx, [0.80, 0.83, 0.88], 0.28, 0.5));
 
   // ---- yard
   lib.add('yard_timber_dark', (ctx) => timberLook(ctx, C.timberDark, 0.7, 0.25));
@@ -1567,6 +1570,9 @@ export function register(lib) {
   // ready for the yard zone: oiled brown teak (p23's dining chairs ~100 70 50 under the patio roof)
   lib.add('yard_teak', (ctx) => weathered(ctx, [0.15, 0.095, 0.06], 0.7, { grain: 0.24, boards: 0.16, tint: [1.06, 1.0, 0.9] }));
   lib.add('yard_picket_wood', (ctx) => timberLook(ctx, C.picket, 0.92, 0.4));
+  // r6 (yard pass 2): the vegetable garden's close-boarded west fence -- dark weathered brown-grey boards (p22 / p23 in
+  // the shade), each board its own tone, a streaky grain
+  lib.add('yard_fence_board', (ctx) => weathered(ctx, [0.085, 0.072, 0.061], 0.9, { grain: 0.36, boards: 0.30, tint: [1.04, 1.0, 0.95] }));
   lib.add('yard_slide_green', (ctx) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0 }); m.color.setRGB(...C.slide, THREE.LinearSRGBColorSpace); m.envMapIntensity = envK(ctx); metals.push(m); return m; });
   lib.add('yard_stainless', (ctx) => metal(ctx, [0.56, 0.57, 0.58], 0.34, 0.95));
   lib.add('yard_umbrella', (ctx) => canvasCloth(ctx, C.umbrella));

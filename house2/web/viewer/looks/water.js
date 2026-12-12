@@ -46,9 +46,33 @@ export const WATER = {
   glintRough: 0.035,
   reflDist: 12.0,                        // m: where the mirrored things are assumed to stand when a ripple bends the ray
   caustic: [1.9, 1.37, 0.13],            // tile A (m), tile B (m), strength (p21 / p22: a soft net, fading with depth; r6 0.21 -> 0.13)
+  // r6 pool fix r2 (judge: underwater walls / risers near-black at 0.6 x the photo, the shaded floor 1.6 x): the floor's
+  // share of the sky (near a wall the wall hides part of the refracted sky cone) and the light the lit floor sends to a
+  // vertical face (view factor 1/2 of the floor's half space, the floor 0.5 m below, 0.8 of it sunlit)
+  floorSky: 0.70,
+  bounce: 1.0,
+  // Fresnel of the rippled sheet: gain on the reflectance above normal incidence, exponent (r4b 4.4)
+  fresnel: [1.0, 4.4],
+  spaPlaster: [0.12, 0.135, 0.145],      // 'spa_plaster': the spa's dark finish (022700: the spa well 26 56 69 beside the deep end 28 123 134)
   lightDusk: [0.72, 0.95, 1.0, 5.5],     // colour and intensity of the pool lights at dusk
   skyline: { day: [0.050, 0.070, 0.040], dusk: [0.020, 0.024, 0.022] },   // 'low' only: what stands round the yard
 };
+
+// look development: ?wAbs=r,g,b &wPl=r,g,b &wSpa=r,g,b &wCau=s &wSky=k &wBn=k &wFr=gain,exp &wScat=r,g,b,k
+(function lookDev() {
+  let q = null;
+  try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  const num = (k) => (q.get(k) || '').split(',').filter((v) => v !== '').map(Number).filter((v) => Number.isFinite(v));
+  const set = (k, n, f) => { const v = num(k); if (v.length >= n) f(v); };
+  set('wAbs', 3, (v) => { WATER.absorb = v.slice(0, 3); });
+  set('wPl', 3, (v) => { WATER.plaster = v.slice(0, 3); });
+  set('wSpa', 3, (v) => { WATER.spaPlaster = v.slice(0, 3); });
+  set('wCau', 1, (v) => { WATER.caustic[2] = v[0]; });
+  set('wSky', 1, (v) => { WATER.floorSky = v[0]; });
+  set('wBn', 1, (v) => { WATER.bounce = v[0]; });
+  set('wFr', 2, (v) => { WATER.fresnel = v.slice(0, 2); });
+  set('wScat', 4, (v) => { WATER.scatter = v.slice(0, 3); WATER.scatterK = v[3]; });
+})();
 
 // ------------------------------------------------------------------------------------------------ small helpers
 function prng(seed) {
@@ -308,6 +332,7 @@ uniform sampler2D uCaustic;
 uniform sampler2D uRipple;
 uniform sampler2D uGrain;
 uniform vec4 uCausticP;
+uniform vec2 uUwK;              // the floor's share of the sky, the bounce off the floor onto vertical faces
 uniform vec4 uPoolLights[ 6 ];
 uniform vec3 uPoolLightDir[ 6 ];
 uniform vec3 uPoolLightCol;
@@ -338,6 +363,7 @@ vec3 wAlb = diffuseColor.rgb;
 #endif
 vec3 wE = vec3( 0.0 );          // irradiance that reaches the surface (already dimmed on its way down)
 vec3 wTop = vec3( 0.0 );        // what falls on the water above (for the scattered light)
+vec3 wSunF = vec3( 0.0 );       // the sun on a floor 0.5 m below this point (for the bounce onto walls / risers)
 #if NUM_DIR_LIGHTS > 0
   #pragma unroll_loop_start
   for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
@@ -359,6 +385,7 @@ vec3 wTop = vec3( 0.0 );        // what falls on the water above (for the scatte
         // the beam keeps its flux through the surface: its irradiance across the beam grows by cos i / cos t
         wE += lc * ( tf * ci / lr.y * max( dot( wN, lr ), 0.0 ) * sh * ca ) * exp( - uAbsorb * ( wD / lr.y ) );
         wTop += lc * ( ci * sh );
+        wSunF += lc * ( tf * ci ) * exp( - uAbsorb * ( ( wD + 0.5 ) / lr.y ) );
       }
     }
   }
@@ -373,8 +400,16 @@ vec3 wTop = vec3( 0.0 );        // what falls on the water above (for the scatte
     #endif
   #endif
   // the whole sky is squeezed into a cone of 97 degrees overhead: the floor gets all of it, a wall a fifth
-  wE += wSky * ( 0.94 * ( 0.2 + 0.8 * max( wN.y, 0.0 ) ) ) * exp( - uAbsorb * ( wD * 1.2 ) );
+  // (r6: a floor near a wall sees part of that cone darkened by the wall: uUwK.x of it on a level floor)
+  wE += wSky * ( 0.94 * mix( 0.2, uUwK.x, max( wN.y, 0.0 ) ) ) * exp( - uAbsorb * ( wD * 1.2 ) );
   wTop += wSky;
+  // r6: the lit floor lights the walls and risers above it (they were black in the sun's shade): the floor's radiance
+  // (its albedo ~ this face's) over half of a vertical face's view, the floor 0.5 m below, 0.8 of it in the sun
+  float vf = 0.5 * ( 1.0 - abs( wN.y ) ) * uUwK.y;
+  if ( vf > 0.0 ) {
+    vec3 eF = 0.8 * wSunF + wSky * ( 0.94 * uUwK.x ) * exp( - uAbsorb * ( ( wD + 0.5 ) * 1.2 ) );
+    wE += eF * wAlb * ( vf * exp( - uAbsorb * 0.6 ) );
+  }
 }
 if ( uPoolLightCol.r + uPoolLightCol.g + uPoolLightCol.b > 0.0 ) {
   for ( int k = 0; k < 6; k ++ ) {
@@ -411,6 +446,7 @@ uniform vec4 uRippleB;
 uniform vec4 uRippleC;
 uniform float uRippleK;
 uniform vec4 uEnvP;            // 1 / gain of the lighting sky, its re-saturation, glint roughness, mirror distance
+uniform vec2 uFres;            // gain on the reflectance above normal incidence, exponent
 uniform vec3 uSkyline;
 #ifdef W_PLANAR
   uniform sampler2D uReflMap;
@@ -462,7 +498,8 @@ float wAlpha;
   // Fresnel of a rippled sheet: toward the horizon the eye meets the facets that lean toward it
   // r4b (checker: v153500's grazing water too dark / too little sky against the photo): a softer exponent (4.4) -- the
   // rippled sheet's facets spread the reflectance curve toward the horizon (+15 % at n.v 0.2, +0.016 at 0.5)
-  float F = 0.02 + 0.98 * pow( 1.0 - clamp( nv + 0.8 * sig, 0.0, 1.0 ), 4.4 );
+  float F = 0.02 + 0.98 * pow( 1.0 - clamp( nv + 0.8 * sig, 0.0, 1.0 ), uFres.y );
+  F = min( 0.02 + ( F - 0.02 ) * uFres.x, 1.0 );
   vec3 refl;
   #ifdef W_PLANAR
     if ( uReflOn > 0.5 ) {
@@ -527,6 +564,8 @@ export function register(lib) {
     uRipple: { value: null },
     uGrain: { value: null },
     uCausticP: { value: new THREE.Vector4(1 / WATER.caustic[0], 1 / WATER.caustic[1], WATER.caustic[2], 1) },
+    uUwK: { value: new THREE.Vector2(WATER.floorSky, WATER.bounce) },
+    uFres: { value: new THREE.Vector2(WATER.fresnel[0], WATER.fresnel[1]) },
     uPoolLights: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -1000, 0, 0)) },
     uPoolLightDir: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 1)) },
     uPoolLightCol: { value: new THREE.Vector3(0, 0, 0) },
@@ -686,7 +725,7 @@ export function register(lib) {
     if (o.emissive) { m.emissive.setRGB(...o.emissive, THREE.LinearSRGBColorSpace); m.emissiveIntensity = 0; lensMats.push(m); }
     m.defines = { ...(o.grain ? { W_GRAIN: '' } : {}), ...(skyOff ? { W_SKYOFF: '' } : {}) };
     m.onBeforeCompile = (sh) => {
-      for (const k of ['uWaterY', 'uWTime', 'uAbsorb', 'uScatter', 'uCaustic', 'uRipple', 'uGrain', 'uCausticP', 'uPoolLights', 'uPoolLightDir', 'uPoolLightCol']) sh.uniforms[k] = U[k];
+      for (const k of ['uWaterY', 'uWTime', 'uAbsorb', 'uScatter', 'uCaustic', 'uRipple', 'uGrain', 'uCausticP', 'uUwK', 'uPoolLights', 'uPoolLightDir', 'uPoolLightCol']) sh.uniforms[k] = U[k];
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + UW_VERT_PARS)
         .replace('#include <project_vertex>', '#include <project_vertex>\n' + UW_VERT)
@@ -698,7 +737,7 @@ export function register(lib) {
         .replace('#include <lights_fragment_end>', '')
         .replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', 'vec3 outgoingLight = wOut;');
     };
-    m.customProgramCacheKey = () => 'water-under-2' + (o.grain ? 'g' : '') + (skyOff ? 's' : '');
+    m.customProgramCacheKey = () => 'water-under-3' + (o.grain ? 'g' : '') + (skyOff ? 's' : '');
     m.onBeforeRender = (renderer, scene) => frame(scene);
     m.userData.water = key;
     applyTime(ctx.time || S.time);
@@ -711,7 +750,7 @@ export function register(lib) {
     const uK = { value: WATER.ripple * rippleK };
     m.defines = low ? {} : { W_PLANAR: '' };
     m.onBeforeCompile = (sh) => {
-      for (const k of ['uWTime', 'uRipple', 'uRippleA', 'uRippleB', 'uRippleC', 'uEnvP', 'uSkyline', 'uReflMap', 'uReflMatrix', 'uReflOn']) sh.uniforms[k] = U[k];
+      for (const k of ['uWTime', 'uRipple', 'uRippleA', 'uRippleB', 'uRippleC', 'uEnvP', 'uFres', 'uSkyline', 'uReflMap', 'uReflMatrix', 'uReflOn']) sh.uniforms[k] = U[k];
       sh.uniforms.uRippleK = uK;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + WS_VERT_PARS)
@@ -723,7 +762,7 @@ export function register(lib) {
         .replace('#include <lights_fragment_end>', '')
         .replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', 'vec3 outgoingLight = wOut;\n\tdiffuseColor.a = wAlpha;');
     };
-    m.customProgramCacheKey = () => 'water-surface-2' + (low ? 'l' : 'h');
+    m.customProgramCacheKey = () => 'water-surface-3' + (low ? 'l' : 'h');
     m.onBeforeRender = (renderer, scene, camera) => { frame(scene); if (!low) mirror(renderer, scene, camera); };
     m.userData.water = key;
     applyTime(ctx.time || S.time);
@@ -733,6 +772,7 @@ export function register(lib) {
   lib.add('pool_water', () => surface('pool_water', 1.0), { water: true });
   lib.add('spa_water', () => surface('spa_water', WATER.spaRipple), { water: true });
   lib.add('pool_plaster', () => under('pool_plaster', { color: WATER.plaster, grain: true }));
+  lib.add('spa_plaster', () => under('spa_plaster', { color: WATER.spaPlaster, grain: true }));      // r6: for the pool lane's spa interior
   lib.add('spa_tile', () => { const m = under('spa_tile', { color: 0xffffff, map: textures().tile }); S.ownTile = m; S.countdown = 0; return m; });
   lib.add('pool_light', () => under('pool_light', { color: [0.78, 0.84, 0.86], emissive: [0.72, 0.95, 1.0] }), { noShadow: true });
   lib.add('pool_fitting', () => under('pool_fitting', { color: [0.80, 0.81, 0.80] }), { noShadow: true });

@@ -13,7 +13,8 @@ LOCAL FRAME (metres; `_frame()`):
     The spa fills the EAST corner: x in [L - SPA, L], y in [W - SPA, W].
 
 PLAN REFERENCE (round 3): the aerial p29 (33 px / m) and the SfM top-down video frames 021500-022700 (39 px / m) both put
-the water rectangle, the dam's outer and inner edges and the steps within ~1 px (3 cm) of this layout.  The ground
+the water rectangle and the dam's outer and inner edges within ~1 px (3 cm) of this layout, the steps' ends within ~3
+px (r6: the S flight's 2nd / 3rd nosings moved 0.23 / 0.27 m out, STEPS_S).  The ground
 photographs' cameras fitted on the model (p22, p26, p20: 2-4 px rms) and p21's near field (its camera is tied to the
 house, 20 m away: the NE coping line beside the spa is 30 px out) show 0.1-0.2 m residuals round the spa and the east
 corner that are theirs, not the pool's: nothing is moved for them.
@@ -31,7 +32,9 @@ Read from the images:
                a foot well (frame 022700 with refraction: benches SW 0.45, NW 0.45, SE 0.44), four floor fittings 0.83 x
                0.43 m apart, a step block 0.42 m square in the east corner
     steps S    3 treads in the south corner, edges parallel to the SW wall, nested; the top one narrow (p21 and
-               frame 154700 rays at refracted depths; frame 022700: outer corners 1.3 / 0.35, 2.2 / 1.1, 2.6 / 1.45)
+               frame 154700 rays at refracted depths; outer corners 1.3 / 0.35, 2.2 / 1.33, 2.6 / 1.72 -- r6: the
+               nosings' light lines in p29 / 021500-022700 and both riser edges through the water in p21; round 3's
+               1.1 / 1.45 had read the treads' shading for their edges)
     steps W    a long top tread (swim-out bench) along the SW wall from the end wall to 1.55 m, then two 12 in treads
                to 1.86 and 2.17 m, 0.40 m out from the wall (frame 022700 drawn through the water with Snell's law: the
                dark bars between them are the risers; the aerial agrees within 0.1 m; frame 154700 shows the flight
@@ -127,7 +130,10 @@ DAM_Z = -0.11                # top of the spa's mosaic dam: a step below the cop
 COPING_T, OVERHANG, GAP = 0.05, 0.02, 0.01
 TILE_BOT = -0.30             # bottom of the waterline tile band
 JOINT = 0.004                # half a coping joint
-DEPTH = ((0.0, 2.4), (0.30, 2.4), (0.80, 1.1), (1.0, 1.0))     # (fraction of the length from the NW end, water depth)
+# r6: the shallow end 0.88 (was 1.0) and 0.98 at 0.8 L (was 1.1): p21's riser from the S flight's last tread down to
+# the floor (in shade, the floor sunlit) ends 0.80-0.94 under the water at x 10.5-12.0, frame 154700's 0.71-0.84
+# (both drawn with Snell's law onto the corrected tread outlines below)
+DEPTH = ((0.0, 2.4), (0.30, 2.4), (0.80, 0.98), (1.0, 0.88))     # (fraction of the length from the NW end, water depth)
 DEEP_UNTIL = 0.46            # floor strips whose middle lies before this fraction take the darker plaster
 SPA, DAM = 2.42, 0.34
 SPA_BENCH = dict(sw=0.45, nw=0.45, ne=0.42, se=0.44)      # bench widths; the foot well is what they leave
@@ -147,7 +153,12 @@ BEAM = (LID_EDGE + 0.018, 0.32, -0.073)
 # W - 0.04 .. 0.045 (frames 021500 / 022700): r6, y1 0.135 -> 0.09 (round 3's 0.135 came from p26's older camera)
 COVER_BAR = dict(x0=0.066, skew=0.0245, r=0.034, y0=0.015, y1=0.09, crev=0.025, end=0.03)
 WALL_NW = BEAM[1]
-STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.10, 0.45), (2.6, 1.45, 0.70))    # (along the SW wall, out from it, depth)
+# r6: the 2nd / 3rd treads' nosings lie 1.33 / 1.72 m out from the SW wall (were 1.10 / 1.45): the aerial p29 and the
+# top-down frames 021500-022700 show each nosing as a light line ending at 1.30-1.35 / 1.72-1.80 (the top tread's at
+# 0.35, as modelled); through the water p21 puts the top AND the foot of the riser below the 2nd tread on one vertical
+# at 1.32-1.37 (with depths 0.45 / 0.70: p21 1.32-1.37, frame 154700 1.34), the 3rd tread's nosing at 1.67-1.74; the
+# old outlines would put them 0.27-0.33 m deeper than the tabled depths (out/tmp/r6/pool2, dfit / outprof)
+STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.33, 0.45), (2.6, 1.72, 0.70))    # (along the SW wall, out from it, depth)
 STEPS_W = ((1.55, 0.30), (1.86, 0.60), (2.17, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
 STEPS_W_OUT = 0.40
 LEDGE_N = dict(x0=WALL_NW, x1=1.50, out=0.40, depth=0.45)
@@ -156,7 +167,9 @@ LEDGE_N = dict(x0=WALL_NW, x1=1.50, out=0.40, depth=0.45)
 # at x 1.87 / 2.15, their NW parts in the risers' shade (sun from the NW end: 0.10-0.17 / 0.13 m of shade = risers of
 # ~0.2-0.25 m), the second lower in the image (deeper); p26 a strip from the ledge's end to ~2.15; p29 a darker block
 # x 1.5-2.2; frames 021500 / 022700 a 2-3 px sunlit outer strip at x 1.6-1.9 (the NE wall shades the rest)
-STEPS_N = ((1.86, 0.70), (2.17, 0.95))     # (SE edge x, depth), out LEDGE_N['out']
+# (frame 022700, sun from over the NE wall: the first tread's sunlit outer strip lies on the model's within 1 px, the
+# second shows none -- at 0.95 a 1-2 px strip stayed lit: 1.00)
+STEPS_N = ((1.86, 0.70), (2.17, 1.00))     # (SE edge x, depth), out LEDGE_N['out']
 LIGHTS = ((8.15, 0.63),)     # on the SW wall: (x, depth of its centre under the coping top)
 LIGHT_R = (0.145, 0.11)      # its ring and lens radii (p21: 0.28-0.30 m across)
 DRAINS = ((2.42, 2.5), (2.42, 3.45))

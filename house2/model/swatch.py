@@ -408,8 +408,8 @@ SWATCHES = [
     # pool coping: the pale stones of the near pool edge in p21 (u along the edge); near-white and neutral there (211
     # 212 213 against the render's 192 189 187)
     # r6 (pool fix r1 / looks judge r1: a cream band, coping / deck 1.15 - 1.27 against the photos' ~1.0 - 1.1, the
-    # bluestone neutral-cool): 0.77 x and neutral
-    dict(name='coping', mats=['coping'], ppm=128, delight=0.8, contrast=0.9, albedo=(0.50, 0.51, 0.52),
+    # bluestone neutral-cool): 0.77 x and neutral; pool fix r2 (the render's B-R -8 .. -10 against 0 .. +3): cooler
+    dict(name='coping', mats=['coping'], ppm=128, delight=0.8, contrast=0.9, albedo=(0.475, 0.50, 0.54),
          pieces=[dict(photo='p21', px=(700, 1300), off=(1.88, -1.227), size=(1.6, 0.26), rot=135)]),
     # roof: a south-facing plane of the entry wing in the aerial, between the vents.  The courses are 4 px apart in
     # the source and turned into bands and combs at a distance: they are blurred away along the slope (vblur), the
@@ -518,7 +518,7 @@ SWATCHES = [
     # r4c (re-measured on the sunlit bank, 1100 px, x 700-1000 / y 355-395: photo 117 104 92, the judge's / checker's /
     # r4b renders 173 / 194 / 182 -- every round 2.2-2.6x too light in linear): 0.57 x, warm brown (R / B 1.57)
     dict(name='orchard', mats=['orchard_soil'], ppm=48, delight=0.7, contrast=1.5,      # (r6: p18's bank flat, hp 0.2 of the photo's: 1.2 -> 1.5)
-         albedo=(0.165, 0.14, 0.105), expect='orchard_soil', clip=(0.55, 1.55),
+         albedo=(0.165, 0.125, 0.115), expect='orchard_soil', clip=(0.55, 1.55),     # (r6: p18 150 131 125 against 155 144 122: less yellow)
          quilt=dict(size=(6.0, 6.0), block=0.8, overlap=0.2, aug=True, seed=17),
          macro=dict(piece=dict(photo='p29', px=(2190, 1075), off=(0.0, 0.0)), sigma=0.3, gain=0.9, delight=3.0, clip=(0.25, 0.97), sat=0.35),
          pieces=[dict(photo='p29', px=(2220, 1060), off=(-0.45, 0.5), size=(2.0, 2.0)),

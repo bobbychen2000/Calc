@@ -407,6 +407,7 @@ export class Nav {
   }
 
   onChange() {
+    if (!this.on) return;                        // (tests switch it off at run time: the same start with and without)
     const cam = this.camera, ctl = this.controls;
     const cur = toWorld(cam.position, new THREE.Vector3()), tgt = toWorld(ctl.target, new THREE.Vector3());
     if (!this.user) { this.prev.copy(cur); this.prevT.copy(tgt); return; }

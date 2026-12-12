@@ -426,14 +426,46 @@ def _scatter(tri, x0, y0, nx, ny, Z, cell=CELL):
             np.maximum.at(Z, (i[ok], j[ok]), pts[ok, 2])
 
 
-def _field(Z, cell):
-    """Empty cells take the nearest cell's height, then a one-cell dilation and the slope limit (a lower bound)."""
+def _raster_big(tri, x0, y0, nx, ny, Z, cell):
+    """Triangles larger than a cell (ground_far's 40 m ring and its 900 m frame) evaluated at every cell's centre and
+    corners inside them: the lattice of _scatter is capped at 64 steps a side and leaves such cells empty."""
+    e = np.max(np.linalg.norm(tri - np.roll(tri, 1, 1), axis=2), axis=1)
+    off = np.array([(0.5, 0.5), (0, 0), (1, 0), (0, 1), (1, 1)]) * cell
+    for T in tri[e > cell]:
+        a, b, c = T
+        j0 = max(int(np.floor((T[:, 0].min() - x0) / cell)) - 1, 0)
+        j1 = min(int(np.floor((T[:, 0].max() - x0) / cell)) + 1, nx - 1)
+        i0 = max(int(np.floor((T[:, 1].min() - y0) / cell)) - 1, 0)
+        i1 = min(int(np.floor((T[:, 1].max() - y0) / cell)) + 1, ny - 1)
+        if j1 < j0 or i1 < i0:
+            continue
+        J, I = np.meshgrid(np.arange(j0, j1 + 1), np.arange(i0, i1 + 1))
+        v0, v1 = b[:2] - a[:2], c[:2] - a[:2]
+        den = v0[0] * v1[1] - v1[0] * v0[1]
+        if abs(den) < 1e-12:
+            continue
+        for ox, oy in off:
+            px = x0 + J * cell + ox - a[0]
+            py = y0 + I * cell + oy - a[1]
+            u = (px * v1[1] - v1[0] * py) / den
+            v = (v0[0] * py - px * v0[1]) / den
+            m = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+            if m.any():
+                z = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
+                np.maximum.at(Z, (I[m], J[m]), z[m])
+
+
+def _field(Z, cell, extra=None):
+    """Empty cells take the nearest cell's height (then, where given, the higher of that and `extra`), then a one-cell
+    dilation and the slope limit (a lower bound)."""
     miss = ~np.isfinite(Z)
     if miss.all():
         return None
     if miss.any():
         idx = ndimage.distance_transform_edt(miss, return_distances=False, return_indices=True)
         Z = Z[idx[0], idx[1]]
+    if extra is not None:
+        Z = np.fmax(Z, extra)
     Z = ndimage.maximum_filter(Z, size=3, mode='nearest')
     ny, nx = Z.shape
     s = TERRAIN_SLOPE * cell
@@ -489,6 +521,7 @@ def terrain(parts):
     ny = int(np.ceil((B[:, 1].max() - y0) / CELL)) + 1
     Z = np.full((ny, nx), -np.inf)
     _scatter(tri, x0, y0, nx, ny, Z)
+    _raster_big(tri, x0, y0, nx, ny, Z, CELL)
     Z = _field(Z, CELL)
     if Z is None:
         return None
@@ -503,14 +536,13 @@ def terrain(parts):
     fny = int(np.ceil((y0 + ny * CELL + FAR_REACH - fy0) / FAR_CELL)) + 1
     F = np.full((fny, fnx), -np.inf)
     _scatter(tri, fx0, fy0, fnx, fny, F, FAR_CELL)
+    _raster_big(tri, fx0, fy0, fnx, fny, F, FAR_CELL)
     X, Y = np.meshgrid(fx0 + (np.arange(fnx) + 0.5) * FAR_CELL, fy0 + (np.arange(fny) + 0.5) * FAR_CELL)
     zb = _far_backdrop(X, Y)
     for dx, dy in ((0, 0), (-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5)):    # its highest point in the cell
         if dx or dy:
             zb = np.fmax(zb, _far_backdrop(X + dx * FAR_CELL, Y + dy * FAR_CELL))
-    ok = np.isfinite(zb)
-    F[ok] = np.maximum(F[ok], zb[ok])
-    F = _field(F, FAR_CELL)
+    F = _field(F, FAR_CELL, extra=zb)
     if F is not None:
         Fc = np.round(F * 100).astype(np.int16)
         out['far'] = dict(x0=float(fx0), y0=float(fy0), dx=FAR_CELL, nx=fnx, ny=fny, z=Fc / 100.0, zc=Fc)
