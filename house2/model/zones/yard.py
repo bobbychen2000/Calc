@@ -269,7 +269,10 @@ def fireplace():
         (ow * math.cos(t), 0, oz1 + rise * math.sin(t)) for t in np.linspace(0, math.pi, 9)[1:-1]] + [(-ow, 0, oz1)]
     L.poly(geo, STONE, [(-hw, 0, hz), (hw, 0, hz), (hw, 0, zb), (-hw, 0, zb)], holes=[arch])
     L.box(geo, STONE, (-hw, 0, -0.3), (hw, dp, zb), 'xXY')
-    fd = 0.55                                                      # firebox depth
+    # firebox depth: round 6 pass 3, 0.55 -> 0.30 -- p24 (from the SE) sees the left cheek / back corner as a continuous
+    # vertical joint at u 1450 (0.30 deep: u 1455; 0.55: 1527), p23 (from the W) the right cheek 14 px wide (0.30: 18;
+    # 0.55: 31); both with straight cheeks
+    fd = 0.30
     L.poly(geo, 'yard_firebrick', [(-ow, fd, oz0), (ow, fd, oz0), (ow, fd, oz1 + rise), (-ow, fd, oz1 + rise)])
     L.poly(geo, 'yard_firebrick', [(-ow, 0, oz0), (-ow, fd, oz0), (-ow, fd, oz1 + rise), (-ow, 0, oz1 + rise)])
     L.poly(geo, 'yard_firebrick', [(ow, fd, oz0), (ow, 0, oz0), (ow, 0, oz1 + rise), (ow, fd, oz1 + rise)])
@@ -374,12 +377,30 @@ def umbrella(geo, at, top=3.28, mast=(0.106, 0.106)):
                                       (0.10, top - 0.10), (0.0, top - 0.01)], n=10, centre=tuple(L.pt(0, 0, 0)))
 
 
+def club_chair(geo, at, deg, seed=0, flare=0.05, top=0.63):
+    """The lounge's club chair: furniture.teak_armchair with its teak side frames splayed out to the feet (p22: the
+    side frames flare ~0.05 m outward from the arms to the floor; 140500 / 133700 / p22 keep its place).  The frame's
+    wood is scaled in local x by 1 + k (1 - z / top) below the arm tops; the cushions stay as built."""
+    g = Geo()
+    F.teak_armchair(g, (0.0, 0.0, 0.0), 0.0, seed=seed)
+    k = flare / 0.52
+    for m in g.meshes():
+        if m.mat != F.TEAK:
+            continue
+        sc = 1.0 + k * np.clip(1.0 - m.V[:, 2] / top, 0.0, 1.0)
+        m.V = m.V.copy()
+        m.V[:, 0] *= sc
+    a = math.radians(deg)
+    R = np.array([[math.cos(a), -math.sin(a), 0.0], [math.sin(a), math.cos(a), 0.0], [0.0, 0.0, 1.0]])
+    geo.merge(g, R=R, t=np.array([at[0], at[1], at[2] if len(at) > 2 else 0.0]))
+
+
 def lounge():
     geo = Geo()
     F.teak_sofa(geo, LOUNGE['sofa_w'], 45.0, length=1.75, pillows=2, seed=1)       # faces SE
     F.teak_sofa(geo, LOUNGE['sofa_s'], -135.0, length=1.75, pillows=2, seed=2)     # faces NW
-    F.teak_armchair(geo, LOUNGE['chair_n'], -20.0, seed=3)
-    F.teak_armchair(geo, LOUNGE['chair_e'], -70.0, seed=4)
+    club_chair(geo, LOUNGE['chair_n'], -20.0, seed=3)
+    club_chair(geo, LOUNGE['chair_e'], -70.0, seed=4)
     # round 6 pass 3: 1.40 x 0.95 (p22 sees it 103 px across, 0.9-1.0 m; frame 140500 0.97 x 1.40)
     F.teak_coffee_table(geo, LOUNGE['coffee'], 45.0, length=1.40, width=0.95, height=0.36)
     side_table(geo, LOUNGE['side_wood'], 45.0)
@@ -1168,10 +1189,10 @@ def fences():
 # =====================================================================================================================
 # small things
 # =====================================================================================================================
-def path_light(geo, p, h=0.30):                 # frame 134300: cap ~0.3 m above the bed
+def path_light(geo, p, h=0.30, r=0.09, n=8):    # frame 134300: cap ~0.3 m above the bed
     z = gz(*p)
     geo.cylinder('light_fixture', (p[0], p[1], z), (p[0], p[1], z + h), 0.012, n=6, cap=False)
-    F._revolve(geo, 'light_fixture', [(0.0, h + 0.08), (0.09, h), (0.085, h - 0.015), (0.0, h - 0.01)], n=8,
+    F._revolve(geo, 'light_fixture', [(0.0, h + 0.9 * r), (r, h), (0.95 * r, h - 0.015), (0.0, h - 0.01)], n=n,
                centre=(p[0], p[1], z))
 
 
@@ -1200,6 +1221,10 @@ def small():
     # NW of the fireplace; p22: two in the bed along the wall SE of the umbrella (rays met at the bed level, ~0.05)
     for p in ((-0.42, 8.03), (0.55, 7.80), (3.35, 6.74), (7.95, 3.45), (6.90, 0.46)):
         path_light(geo, p)
+    # round 6 pass 3: a taller pagoda light in the rose bed beside the curved walk (p27: square hat 87 px wide, post
+    # 145 px, its foot's ray meeting the bed at (0.59, -24.90), 4.9 m out -- 0.70 m off the surveyed walk edge, as the
+    # photo's grass strip): hat ~0.28 m, post ~0.47 m
+    path_light(geo, (0.59, -24.90), h=0.47, r=0.14, n=4)
     # frame 158300: a backless teak bench on the synthetic lawn's south edge near its SW corner, facing the lawn,
     # and two Adirondack chairs at the corner
     bench(geo, (8.5, -30.95, gz(8.5, -30.95)), 171.0, length=1.5)
