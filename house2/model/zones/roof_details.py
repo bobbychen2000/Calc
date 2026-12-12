@@ -158,6 +158,12 @@ VENT_TOP = {'roof.vent_07': (-11.154, 1.523, 7.42), 'roof.vent_15': (-10.116, -1
             'roof.vent_23': (-0.47, -17.62, 4.49), 'roof.vent_06': (-12.14, 2.42, 7.40)}
 VENT_KIND = {'roof.vent_23': 'stack'}          # the survey's description is wrong (see above)
 PIPE_R = {'roof.vent_06': 0.03}                # m: a pipe's radius where measured (else 0.04) -- its flashing 3.5 r
+# round 6: vent_21 (the white-capped pipe on nc_n NW of box vent vent_04) is a SHORT pipe: frame 137200 looks up at the
+# north wing's eave and shows only sky over it where the default 0.36 m pipe + 0.07 m cap stood ~10 px up (its top must
+# stay under the eave's sight line: <= 0.27 m over the roof); 158300's dark stroke (foot (1201, 312), top (1205.5,
+# 303.5)) and p28's (top ~(1728, 1228)) fit 0.27 m within 1-3 px.  VENT_LEN = the pipe's length under its cap; the
+# aerial pixel is read as the cap's top (pipe + 0.07 m)
+VENT_LEN = {'roof.vent_21': 0.20}
 # round 5: p18 (the sharpest view, from the SE) reads the stack 7.3 px across its body and 11.4 px across its cap
 # against 30.7 px from the flashing to the top (0.66 m), ~1.5 px of that blur: body 0.125 m (r 0.063), cap 0.21 m
 # (r 0.10); round 4's 0.20 m body came from 137200's / p28's 6-8 px blurs at 25-37 px/m (the checker: too fat)
@@ -195,7 +201,15 @@ SPOUTS = [
          elbow=0.02),
     dict(name='garage_nw', at=(-30.04, 7.74), outlet=(-30.04, 8.22), mat='gutter_cream'),
     dict(name='garage_ne', at=(-23.30, 7.71), outlet=(-23.30, 8.19), mat='gutter_cream'),
+    dict(name='core_ne', at=(-10.95, 5.50), outlet=(-10.36, 5.40), mat='downspout_grey', stub=0.15, elbow=0.02),
 ]
+# round 6 (core_ne): p21 shows a grey pipe from the east end of plane e's two-storey gutter over the north-east corner --
+# the outlet under the gutter at (1752, 686-695), the pipe down the upper storey's east wall (x -10.95) at (1738-1745,
+# 695-760) until the trees hide it; the outlet's ray meets the eave line at y 5.38, the pipe's the wall 0.045 m out at
+# x -10.90.  The elbow runs back under the soffit nearly level (p21: the vertical starts ~0.1 m under the gutter, as the
+# front pipe); it lands on the east porch roof ncp_e.  The pipe stands at y 5.50, 0.1 m north of the photo's: the house
+# zone's window casing below the eave reaches y 5.44 (p21: the photo's casing ends ~13 px = ~0.23 m further south,
+# reported to the house lane) and the pipe has to clear it
 SPOUT_OFF = 0.045          # m: the pipe's centre in front of the wall face (an 80 x 60 mm rectangular pipe)
 SPOUT_SEC = [(-0.04, -0.03), (0.04, -0.03), (0.04, 0.03), (-0.04, 0.03)]
 SPOUT_STUB = 0.10          # m: the outlet's drop below the gutter's bottom before the elbow turns back to the wall
@@ -414,6 +428,8 @@ def vents(geo):
             # the pixel shows the vent's top h above its foot: the ray's point h above the plane, straight down to
             # the roof (round 2 stepped back along the roof's normal: the tall flue's top then stood 0.3 m off its ray)
             h = {'box': 0.07, 'dome': 0.08, 'turbine': 0.15, 'tall': TALL_FLUE[0], 'riser': 0.12}.get(k, 0.18)
+            if eid in VENT_LEN:
+                h = VENT_LEN[eid] + (0.07 if k == 'pipe_white' else 0.0)
             p = on_plane(pid, e['point'], h / np.sqrt(1 + a * a + b * b))[0] - UP * h
         if k == 'box':                                           # low slant-back box vent
             geo.obox('vent_metal', p, ex, ey, n, (-0.15, -0.15, -0.01), (0.15, 0.15, 0.02))       # ~0.30 m square in p29
@@ -426,7 +442,7 @@ def vents(geo):
             geo.cylinder('vent_metal', p + UP * (H - 0.11), p + UP * (H - 0.03), 0.095, n=10)
             geo.cylinder('vent_metal', p + UP * (H - 0.03), p + UP * H, 0.13, n=10)
         elif k in ('pipe', 'pipe_white'):
-            L = H if H else 0.36
+            L = H if H else VENT_LEN.get(eid, 0.36)
             pr = PIPE_R.get(eid, 0.04)
             f = 3.5 * pr
             geo.obox('vent_metal', p, ex, ey, n, (-f, -f, -0.01), (f, f, 0.015))                    # flashing
@@ -866,7 +882,14 @@ def downspouts(geo, runs):
         geo.prism(m, SPOUT_SEC, np.r_[pipe, z2 + 0.03], np.r_[pipe, z_end], up=np.r_[out, 0.0] + UP * 0.01)
         # the shoe: on the ground a kick-out away from the wall; on a roof a short elbow down its slope
         d = out if onto == 'ground' else _downslope(pipe, out, slope_rp)
-        geo.prism(m, SPOUT_SEC, np.r_[pipe, z_end + 0.04], np.r_[pipe + d * 0.18, zb + 0.05], up=UP)
+        tip = np.r_[pipe + d * 0.18, zb + 0.05]
+        if slope_rp is not None:
+            # round 6: carried past the built roof's edge, the shoe runs on to rest ON the built roof (0.06 m inside
+            # its edge) -- the pipe never ends in the air (the house zone's hole under it: its inbox)
+            inner = Polygon(slope_rp.xy).buffer(-0.06)
+            t2 = np.array(nearest_points(inner, Point(pipe))[0].coords[0])
+            tip = np.r_[t2, float(slope_rp.z(np.array([t2[0]]), np.array([t2[1]]))[0]) + 0.03]
+        geo.prism(m, SPOUT_SEC, np.r_[pipe, z_end + 0.04], tip, up=UP)
         placed.append(pipe)
         info.append(dict(name=sp['name'], pipe=tuple(np.round(pipe, 2)), outlet=tuple(np.round(g, 2)),
                          elbow=round(run, 2), z=(round(zb, 2), round(z0, 2)), onto=onto))
@@ -1056,7 +1079,8 @@ def _cap_section(p, a, b, partner):
 
 def caps(geo):
     """Ridge and hip caps (one per shared edge: folded light-grey bands, p28) and the flashing band round the deck."""
-    edges = [e for e in _edges(('ridge', 'hip')) if np.linalg.norm(e[2] - e[1]) >= 0.3]
+    # (not on a 'hip' both of whose planes rise from it: a shallow valley, which valleys() flashes -- ww_s / swf_a)
+    edges = [e for e in _edges(('ridge', 'hip')) if np.linalg.norm(e[2] - e[1]) >= 0.3 and not _valley_like(*e)]
     seen = []
     n = 0
     for p, a, b in edges:
@@ -1087,10 +1111,133 @@ def caps(geo):
     return n
 
 
+def _valley_like(p, a, b):
+    """Does plane p rise away from its edge a -> b (interior on the left)?  A valley's two planes both do; a hip's or
+    ridge's fall."""
+    A, B, C = p['plane']
+    d = (b - a)[:2]
+    d = d / max(np.linalg.norm(d), 1e-9)
+    m = (a + b)[:2] / 2 + 0.3 * np.array([-d[1], d[0]])
+    return A * m[0] + B * m[1] + C - (a + b)[2] / 2 > 0.02
+
+
+def valley_pairs():
+    """The roof_3d valleys: [(p, q, a, b)] -- plane p on the left of a -> b, its partner q on the right -- every shared
+    'valley' edge plus the 'hip' edges both of whose planes rise from them (ww_s / swf_a), VALLEY_MIN long or more."""
+    E = _edges(('valley', 'hip'))
+    out = []
+    for p, a, b in E:
+        if np.linalg.norm((b - a)[:2]) < VALLEY_MIN:
+            continue
+        for q, s, t in E:
+            if q is p or not (np.linalg.norm(a - t) < 0.2 and np.linalg.norm(b - s) < 0.2):
+                continue
+            if not (_valley_like(p, a, b) and _valley_like(q, s, t)):
+                continue
+            if any({p['id'], q['id']} == {x[0]['id'], x[1]['id']} and np.linalg.norm(a - x[3]) < 0.3 for x in out):
+                continue
+            out.append((p, q, a, b))
+    return out
+
+
+def _built_side(pid, a, b, sgn):
+    """The built plane carrying roof_3d plane pid beside the edge a -> b (sgn +1: its left, -1: its right)."""
+    d = (b - a)[:2] / np.linalg.norm((b - a)[:2])
+    nrm = np.array([-d[1], d[0]]) * sgn
+    cand = _built_for(pid)
+    if not cand:
+        return None
+    best = None
+    for f in (0.3, 0.5, 0.7):
+        m = a[:2] + (b - a)[:2] * f + nrm * 0.10
+        for rp in cand:
+            dd = Polygon(rp.xy).buffer(0).distance(Point(m))
+            if best is None or dd < best[0]:
+                best = (dd, rp)
+    return best[1] if best[0] < 0.3 else None
+
+
+def valleys(geo):
+    """Light metal flashing in every open valley (VALLEY_*): a band VALLEY_W either side of the line where the two
+    BUILT planes meet, on each plane's own surface, VALLEY_LIFT proud, clipped to the two planes' outline (the eaves)
+    and cut where another built roof lies over it (0.02-0.8 m above)."""
+    from shapely.geometry import LineString
+    from shapely.geometry.polygon import orient
+    built = _built()
+    shp = [(rp, Polygon(rp.xy).buffer(0)) for rp in built]
+    n_band, length, log = 0, 0.0, []
+    for p, q, a, b in valley_pairs():
+        rp, rq = _built_side(p['id'], a, b, 1), _built_side(q['id'], a, b, -1)
+        if rp is None or rq is None or rp is rq:
+            log.append('%s/%s: built planes missing' % (p['id'], q['id']))
+            continue
+        # the built planes' intersection in plan: (ap - aq) x + (bp - bq) y + (cp - cq) = 0; a, b projected onto it
+        g = rp.abc - rq.abc
+        gn = float(np.hypot(g[0], g[1]))
+        A2, B2 = a[:2].copy(), b[:2].copy()
+        off = []
+        if gn > 1e-6:
+            for P in (A2, B2):
+                s = (g[0] * P[0] + g[1] * P[1] + g[2]) / gn
+                off.append(s)
+                P -= np.array([g[0], g[1]]) / gn * s
+        if not off or max(abs(o) for o in off) > 0.15:          # ill-conditioned (a shallow valley): roof_3d's line
+            A2, B2 = a[:2].copy(), b[:2].copy()
+            centre = None
+        else:
+            centre = True
+        d = (B2 - A2) / np.linalg.norm(B2 - A2)
+        nl = np.array([-d[1], d[0]])                              # into p (left of a -> b)
+        roof = shp[built.index(rp)][1].union(shp[built.index(rq)][1]).buffer(0.002)
+        Lv = float(np.linalg.norm(B2 - A2))
+        for side, rr, sg in ((p, rp, 1.0), (q, rq, -1.0)):
+            quad = Polygon([A2, B2, B2 + nl * sg * VALLEY_W, A2 + nl * sg * VALLEY_W]).buffer(0)
+            reg = quad.intersection(roof)
+            # buried: another built plane over this half (sampled every 0.1 m along it)
+            for rp2, poly2 in shp:
+                if rp2 is rp or rp2 is rq or not poly2.intersects(reg):
+                    continue
+                X = poly2.intersection(reg)
+                if X.is_empty or X.area < 1e-5:
+                    continue
+                pts = []
+                for gpart in getattr(X, 'geoms', [X]):
+                    if gpart.geom_type != 'Polygon':
+                        continue
+                    xy = np.array(gpart.exterior.coords)[:-1]
+                    pts += list(xy) + [np.array(gpart.representative_point().coords[0])]
+                if not pts:
+                    continue
+                pts = np.array(pts)
+                dz = rp2.z(pts[:, 0], pts[:, 1]) - rr.z(pts[:, 0], pts[:, 1])
+                if np.median(dz) > 0.02 and np.median(dz) < 0.8:
+                    reg = reg.difference(poly2)
+            for gpart in getattr(reg, 'geoms', [reg]):
+                if gpart.geom_type != 'Polygon' or gpart.area < 2e-4:
+                    continue
+                gpart = orient(gpart.simplify(0.002), 1.0)
+                ext = np.array(gpart.exterior.coords)[:-1]
+                holes = [np.array(h.coords)[:-1] for h in gpart.interiors]
+                lift = lambda xy, dz: np.c_[xy, rr.z(xy[:, 0], xy[:, 1]) + dz]      # noqa: E731
+                geo.poly('valley_metal', lift(ext, VALLEY_LIFT), holes=[lift(h, VALLEY_LIFT) for h in holes])
+                for ring in [ext] + holes:                        # the band's edges, down under the shingles
+                    for i in range(len(ring)):
+                        u, v = ring[i], ring[(i + 1) % len(ring)]
+                        if LineString([A2, B2]).distance(Point((u + v) / 2)) < 1e-3:
+                            continue                              # on the valley line: the other half meets it
+                        lo, hi = lift(np.array([u, v]), -0.004), lift(np.array([u, v]), VALLEY_LIFT)
+                        geo.poly('valley_metal', [lo[0], lo[1], hi[1], hi[0]])
+                n_band += 1
+        length += Lv
+        log.append('%s/%s %.2f m%s' % (p['id'], q['id'], Lv, '' if centre else ' (roof_3d line)'))
+    valleys.log = log
+    return dict(bands=n_band, length=round(length, 1))
+
+
 def build():
     parts, rep = [], {}
     for name, fn in (('solar', solar), ('skylights', skylights), ('roof_vents', vents), ('conduits', conduits),
-                     ('chimneys', chimneys), ('gutters', gutters), ('roof_caps', caps)):
+                     ('chimneys', chimneys), ('gutters', gutters), ('roof_caps', caps), ('valleys', valleys)):
         g = Geo()
         rep[name] = fn(g)
         parts.append(Part(name, g, group='house', extras={'zone': 'roof_details'}))

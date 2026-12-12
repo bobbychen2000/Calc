@@ -352,28 +352,41 @@ const FLAG = {
 // buff / rust / ochre random ashlar of LARGER stones at high contrast): the palette warmer (rust and ochre up, the greys
 // down), the tone spread 0.5 -> 0.7, 5.5 cm units (stones 22 - 76 x 11 - 33 cm); the mean is the 'fieldstone' patch's
 // (model/swatch.py, raised and warmed in r6)
-const FIRE_PAL = [[[0.52, 0.45, 0.34], 0.22], [[0.60, 0.55, 0.47], 0.12], [[0.45, 0.31, 0.19], 0.16], [[0.56, 0.43, 0.25], 0.10],
-  [[0.36, 0.37, 0.38], 0.08], [[0.40, 0.40, 0.35], 0.10], [[0.17, 0.155, 0.14], 0.07], [[0.47, 0.39, 0.28], 0.10], [[0.29, 0.285, 0.27], 0.05]];
-const FIRE = { ...STONE, seed: 79, tile: 2.4, units: 44, palette: FIRE_PAL, toneVar: 0.70, joint: 0.010, jointColor: [0.21, 0.205, 0.19], jointDepth: 0.016,
+// r6 pass 2 (judge 2: buff / tan now, but lower in contrast and more regular than the photos' cream, rust and purple-grey
+// stones -- hp 0.55): cream and purple-grey stones added, the rust deeper, the tone spread 0.70 -> 0.85, a wider range of
+// stone sizes (13 - 98 cm)
+const FIRE_PAL = [[[0.52, 0.45, 0.34], 0.18], [[0.64, 0.59, 0.50], 0.11], [[0.45, 0.31, 0.19], 0.13], [[0.56, 0.43, 0.25], 0.09],
+  [[0.36, 0.37, 0.38], 0.07], [[0.40, 0.40, 0.35], 0.08], [[0.17, 0.155, 0.14], 0.07], [[0.47, 0.39, 0.28], 0.08], [[0.29, 0.285, 0.27], 0.04],
+  [[0.37, 0.325, 0.36], 0.08], [[0.38, 0.24, 0.15], 0.05], [[0.30, 0.27, 0.30], 0.02]];
+const FIRE = { ...STONE, seed: 79, tile: 2.4, units: 44, palette: FIRE_PAL, toneVar: 0.85, joint: 0.010, jointColor: [0.21, 0.205, 0.19], jointDepth: 0.016,
   bevel: 0.012, bevelDepth: 0.005, round: 3, chip: 1.2, warp: [0.016, 0.3],
   mottle: { stains: STAINS, amount: 0.35, s1: 3, s2: 8, band: 0.5, lines: 0.10 },
-  layout: packed(44, 44, [[4, 2, 0.06], [6, 2, 0.06], [5, 3, 0.09], [8, 3, 0.10], [6, 4, 0.10], [10, 4, 0.10], [7, 5, 0.09], [12, 5, 0.09],
-    [9, 6, 0.08], [14, 6, 0.06], [11, 4, 0.07], [5, 5, 0.04], [13, 3, 0.04], [8, 5, 0.02]], false) };
+  layout: packed(44, 44, [[3, 2, 0.04], [4, 2, 0.05], [6, 2, 0.05], [5, 3, 0.08], [8, 3, 0.09], [6, 4, 0.09], [10, 4, 0.09], [7, 5, 0.08], [12, 5, 0.08],
+    [9, 6, 0.07], [14, 6, 0.06], [11, 4, 0.06], [5, 5, 0.04], [13, 3, 0.04], [8, 5, 0.02], [16, 6, 0.03], [18, 5, 0.02], [10, 7, 0.02]], false) };
 // porch piers, the chimney, the house's stone base: the same stone in LARGER blocks -- 25 - 80 cm long, 15 - 30 cm high
 // (p01's garage base at full size, the hero's piers: blocks 20 - 30 cm high); r3's 10 - 20 cm courses read as brick
 const PIER = { ...STONE, seed: 404, tile: 2.4, units: 48, layout: courses([4, 5, 3, 6, 4, 5, 4, 6, 3, 5, 3], 5, 16, 48, 0.12), toneVar: 0.40,      // (r6: 0.24 -> 0.40, the hero's piers at full contrast)
   mottle: { stains: STAINS, amount: 0.75, s1: 2.2, s2: 6, band: 0.8, lines: 0.12 } };
 // the low garden walls and the stair's cheek walls by the fireplace (ground zone 'fieldstone', p22 / p24): the same
 // stone dry-stacked in thin courses of 5 - 15 cm
-const LEDGE = { ...STONE, seed: 515, tile: 2.4, units: 48, layout: courses([2, 3, 2, 1, 3, 2, 2, 3, 1, 2, 3, 2, 2, 3, 2, 1, 2, 3, 2, 3, 2, 2], 3, 11, 48, 0), joint: 0.006, jointDepth: 0.02,
-  lip: 0.016, toneVar: 0.26, mottle: { stains: STAINS, amount: 0.7, s1: 3, s2: 7, band: 1.5, lines: 0.16 } };
+// r6 pass 2 (judge 2: a light buff-orange band of regular brick-like courses -- p23 1.81, p22 1.88, B-R 34 too warm; the
+// photos a darker mixed grey / tan / buff stone, irregular coursing): courses of 7.5 - 19 cm in 3.75 cm units, stones 19 -
+// 60 cm, the taller courses often laid as two stones (split), the joints wandering ~1.2 cm, a grey-tan palette at +-20 %
+// (its own patch 'ledge' in model/swatch.py sets the tone: 0.6 x the fireplace's, neutral)
+const LEDGE_PAL = [[[0.36, 0.355, 0.34], 0.26], [[0.43, 0.40, 0.34], 0.22], [[0.30, 0.30, 0.295], 0.17], [[0.47, 0.43, 0.36], 0.13],
+  [[0.34, 0.30, 0.25], 0.10], [[0.24, 0.235, 0.23], 0.07], [[0.40, 0.33, 0.25], 0.05]];
+const LEDGE = { ...STONE, seed: 515, tile: 2.4, units: 64, palette: LEDGE_PAL, warp: [0.012, 0.3],
+  layout: courses([3, 2, 4, 2, 3, 5, 2, 3, 4, 2, 3, 2, 5, 3, 2, 4, 3, 2, 3, 4, 3], 5, 16, 64, 0.35), joint: 0.007, jointDepth: 0.02,
+  lip: 0.014, toneVar: 0.40, mottle: { stains: STAINS, amount: 0.45, s1: 3, s2: 7, band: 1.5, lines: 0.14 } };
 // retaining walls: grey split-face concrete block, 10 cm courses with a few 5 cm ones, units 20 - 60 cm, one grey with
 // a little warm / cool drift; the face is broken stone, so the relief is strong and the joints thin (p18, p23, p24)
 const BLOCK = {
   seed: 818, tile: 2.4, tileV: 1.2, units: 48, layout: courses([2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 1], 4, 12),
-  joint: 0.004, jointColor: [0.03, 0.03, 0.028], jointDepth: 0.012,
-  bevel: 0.006, bevelDepth: 0.004, round: 1.0, chip: 1.4, cleft: 0.009, lip: 0.006, tilt: 0.002, cloud: 0.10, grain: 0.16, speck: 0.08, rough: 0.95, toneVar: 0.20, vein: 0.15,      // (r6: +-10 % unit to unit)
-  palette: [[[0.20, 0.195, 0.185], 0.40], [[0.18, 0.172, 0.16], 0.28], [[0.22, 0.215, 0.205], 0.18], [[0.165, 0.165, 0.168], 0.14]],
+  // r6 pass 2 (judge 2: regular light-grey blocks under strong, even course lines): the joints 40 % softer (lighter,
+  // shallower), every block its own split face (+-12 %), a little warmer grey-tan
+  joint: 0.004, jointColor: [0.085, 0.082, 0.076], jointDepth: 0.007, edgeAO: 0.08,
+  bevel: 0.006, bevelDepth: 0.003, round: 1.0, chip: 1.4, cleft: 0.009, lip: 0.006, tilt: 0.002, cloud: 0.12, grain: 0.16, speck: 0.08, rough: 0.95, toneVar: 0.24, vein: 0.15,      // (r6: +-10 % unit to unit)
+  palette: [[[0.205, 0.195, 0.18], 0.40], [[0.18, 0.17, 0.155], 0.28], [[0.225, 0.215, 0.20], 0.18], [[0.17, 0.168, 0.165], 0.14]],
 };
 // thermal-finish bluestone of the steps' treads (hero's entry 73 79 86 in the porch's shade, p22's stair 34 36 44 under
 // the tree): even dark blue-grey slabs 0.61 wide, sawn edges
@@ -420,9 +433,11 @@ function flecksTex(ctx, key, o) {
 // r4b (checker: pale angular confetti on a near-black ground -- terrazzo; sunlit too orange, R-B 91 against 63): SHREDS,
 // 2 - 6 cm long and 4 - 9 mm wide (4 - 8 : 1), densely matted on a mid-brown ground at half the chip / gap contrast,
 // less orange (the patch's mean sets the tone)
+// r6 pass 2 (judge 2: smooth golden sand in p19 and the play view -- 4 - 8 mm shreds are sub-pixel at 5 - 15 m): CHIPS
+// of 2 - 5 cm, 1 - 2.3 cm wide, angular, in a looser mat whose gaps show dark (~0.6 x), a greyer tan
 const CHIPS = {
-  seed: 19, tile: 1.2, density: 11, ground: [0.30, 0.205, 0.12], len: [0.017, 0.05], width: [1.7, 3.6], relief: 0.07, lift: 0.4, jit: 0.35,
-  palette: [[[0.60, 0.45, 0.29], 0.34], [[0.50, 0.36, 0.22], 0.24], [[0.70, 0.56, 0.40], 0.18], [[0.40, 0.29, 0.18], 0.14], [[0.56, 0.50, 0.43], 0.10]],
+  seed: 19, tile: 1.2, density: 5.5, ground: [0.34, 0.26, 0.18], len: [0.018, 0.042], width: [4.5, 10], relief: 0.06, lift: 0.3, jit: 0.4,
+  palette: [[[0.58, 0.46, 0.33], 0.32], [[0.49, 0.385, 0.27], 0.24], [[0.66, 0.56, 0.44], 0.16], [[0.40, 0.31, 0.22], 0.16], [[0.55, 0.51, 0.46], 0.12]],
 };
 // r4b (checker: p18's bank a flat grey-mauve like concrete; the photo olive-tan, G ~ R, B ~0.85 R, leaf flecks, damp
 // patches): olive-brown leaves of 2 - 5 cm at +-15 % on a darker ground
@@ -435,9 +450,14 @@ const LITTER = {
 // r6 (judge: p18's bank behind the turf wall a flat grey-tan plane -- hp 5 against 25, lp 13 against 31 -- it is
 // 'orchard_soil', seen at 15 - 30 m): a red-brown litter of leaves and bark bits 2 - 6 cm over dark soil, drawn out to
 // 25 - 60 m (the patch beyond), blotches at ~1 m
+// r6 pass 2 (judge 2, MAJOR: the play view's foreground a pile of terracotta shards -- hard-edged, red, glinting 3 - 8 cm
+// flecks over a third of the frame, where the aerial's strip is weedy dirt): a dark brown-grey soil under small (1 - 3
+// cm), dull, low-contrast bits of leaf and bark (browns and greys, no pinks) and a fifth of weedy green, in low relief;
+// the photo patch takes over from 6 m (orchard_soil swatchFade)
 const ORCHARD_LIT = {
-  seed: 411, tile: 1.4, density: 4.5, ground: [0.05, 0.036, 0.026], len: [0.02, 0.06], width: [6, 14], relief: 0.07, round: true, jit: 0.6, lift: 0.5,
-  palette: [[[0.30, 0.19, 0.16], 0.3], [[0.22, 0.13, 0.11], 0.25], [[0.40, 0.29, 0.25], 0.18], [[0.14, 0.10, 0.09], 0.15], [[0.34, 0.29, 0.26], 0.12]],
+  seed: 411, tile: 1.4, density: 9, ground: [0.105, 0.088, 0.072], len: [0.007, 0.02], width: [3, 7], relief: 0.022, round: true, jit: 0.3, lift: 0.2,
+  palette: [[[0.17, 0.135, 0.105], 0.26], [[0.13, 0.11, 0.09], 0.22], [[0.20, 0.17, 0.14], 0.13], [[0.15, 0.14, 0.13], 0.14],
+    [[0.10, 0.12, 0.055], 0.12], [[0.13, 0.155, 0.07], 0.08], [[0.22, 0.19, 0.155], 0.05]],
 };
 // the play-yard path and the garden's floor: decomposed granite / fine crushed stone -- grains 3 - 9 mm in a compacted
 // fines bed, low contrast (p28: an even light blue-grey band round the chip yard; the colour is the swatch's); the
@@ -1531,8 +1551,9 @@ export function register(lib) {
     color, roughness: 1.0, swatchFade: [12, 40], detail: { kind: 'grit', size: 0.21, albedo: 0.3, normal: 0.5 }, macro: macro || { s1: 3.7, s2: 12, amount: 0.18 } });
   // r4b (checker: p18's bank flat, like concrete): darker damp patches of 0.3 - 1 m and a slow brown drift (p18 at full
   // size: warm brown, R > G > B -- not olive)
-  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [25, 60],
-    detail: { kind: 'fibre', size: 0.15, albedo: 0.3, normal: 0.45 }, macro: { s1: 0.55, s2: 2.3, amount: 0.34, tint: [1.05, 0.97, 0.95], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
+  // r6 pass 2: matte (specular 0.4), the drawn bits only up close, weedy-green damp patches at 0.5 - 2 m (macro)
+  lib.add('orchard_soil', (ctx) => surface(ctx, { ...flecksTex(ctx, 'h2orchardlit', ORCHARD_LIT), color: C.orchard, roughness: 1.0, swatchFade: [6, 16], specular: 0.4,
+    normalScale: 0.6, detail: { kind: 'fibre', size: 0.15, albedo: 0.18, normal: 0.25 }, macro: { s1: 0.55, s2: 2.3, amount: 0.22, tint: [0.94, 1.05, 0.84], tintAmount: 0.35 } }));      // (r6: was soil() -- groundTex, a flat plane at p18)
   lib.add('yard_soil', soil('h2bedsoil', [0.085, 0.06, 0.042], 655));
   lib.add('timber', (ctx) => timberLook(ctx, C.timber));
   lib.add('edging_dark', (ctx) => timberLook(ctx, C.edging, 0.8, 0.15));
