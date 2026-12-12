@@ -45,8 +45,14 @@ VIEWS = {
     # (out/tmp/r6/light/frame.py, fr_cmp2.png / fr_cmp3.png): front -- the house across the full width, foliage 19 %,
     # sky 28 %, lawn 39 %, a house wall on the axis at 27 m; aerial -- steeper (45 deg) and nearer, house + pool + yard
     # across 0.81 of the width, no sky
-    'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 3.0), fov=48, fit='dolly',
-                  portrait=dict(pos=(-41.0, -33.5, 4.5), target=(-19.0, -16.8, 3.2), fov=70),
+    # targets (round 6): OrbitControls' maxPolarAngle 0.497 pi (89.46 deg) clamps a view that looks UP at its target on
+    # the first update (front was composed at 91.8, entry 93.0, rear 90.8: the eye jumped 1.0 / 0.65 / 0.34 m up the
+    # moment the user touched it) -- the targets lowered so every named view starts inside the clamp (89.3-89.4 deg;
+    # nav r2).  Front portrait (judge r2: house small, left wing cut): 2 m -X, 0.9 m lower, 3 m closer, fov 66 (house
+    # 0.13 -> 0.17 of a 390 x 844 frame, out/tmp/r6/light/p2/fr_sheet.png); rear portrait: half the phone frame was sky
+    # (0.33) -- target lowered to 2.2, fov 66 (sky 0.26, house 0.16 -> 0.19)
+    'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 1.95), fov=48, fit='dolly',
+                  portrait=dict(pos=(-40.6, -31.4, 3.6), target=(-21.0, -16.5, 2.9), fov=66),
                   sun=dict(az=262.0, el=30.0)),
     'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly',
                    portrait=dict(pos=(-55.6, -59.1, 69.2), target=(-12.0, -8.0, 2.0), fov=60),
@@ -57,11 +63,12 @@ VIEWS = {
     # behind them); 40 is 50 deg off it, the facade still sunlit (rear 29 % of the walls, cos 0.45; pool 35 %, cos
     # 0.48), shadow edges 11.7 -> 12.2 / 6.9 -> 8.4 per 100 wall px; on the sun's path (a March / September afternoon,
     # dec ~2.5); 105 / 45, the other side, lies 12 deg north of the solstice path
-    'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72,           # p21's vantage
+    'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.43), fov=72,          # p21's vantage
+                 portrait=dict(pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 2.2), fov=66),
                  sun=dict(az=40.0, el=48.0)),
     'pool': dict(label='Pool', pos=(-4.2, 11.2, 1.6), target=(-1.75, -3.6, 1.2), fov=70,          # video frame 133.4 s
                  sun=dict(az=40.0, el=48.0)),
-    'entry': dict(label='Entry', pos=(-26.3, -26.0, 1.65), target=(-18.8, -18.5, 2.2), fov=52,
+    'entry': dict(label='Entry', pos=(-26.3, -26.0, 1.65), target=(-18.8, -18.5, 1.52), fov=52,
                   sun=dict(az=262.0, el=30.0)),
     # play: p19's vantage over the chips (the old camera at (10, 10, 6) stood inside the plant belt's crowns), the sun
     # 36 deg off the camera's back so the frames and the swing set throw their shadows across the chips (47 % lit;
