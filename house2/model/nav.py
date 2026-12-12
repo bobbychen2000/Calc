@@ -262,16 +262,14 @@ def boxes(parts, S):
         house = p.name == 'house'
         if not (house or p.name.startswith(BOX_PARTS)):
             continue
-        for m in p.geo.meshes():
-            for P in _components(m):
-                if len(P) < 2:
-                    continue
-                if house:
-                    if P[:, 2].max() < LOW:              # floors, steps: the terrain field
-                        continue
-                    if np.mean(sd_house(S, P) < 0.12) > 0.85:  # walls, windows, roofs, the ceiling: the solids above
-                        continue
-                rows.append(_obb(P))
+        comps = [P for m in p.geo.meshes() for P in _components(m) if len(P) >= 2]
+        if house:
+            comps = [P for P in comps if P[:, 2].max() >= LOW]          # floors, steps: the terrain field
+            if comps:                       # walls, windows, roofs, the ceiling: inside / on the solids above
+                d = sd_house(S, np.vstack(comps), cap=1.0)
+                cut = np.cumsum([len(P) for P in comps])[:-1]
+                comps = [P for P, dd in zip(comps, np.split(d, cut)) if np.mean(dd < 0.12) <= 0.85]
+        rows += [_obb(P) for P in comps]
     return np.array(rows, float).reshape(-1, 8)
 
 
@@ -383,7 +381,20 @@ def from_meta(M):
 
 def meta(parts, cams=None, views=None):
     """model/build.py: the 'nav' entry of the meta.  Prints the named views / photo cameras that start inside the
-    margin (the viewer leaves a view as it is until the user moves it, then eases it out)."""
+    margin (the viewer leaves a view as it is until the user moves it, then eases it out).  Never fails the build: on
+    an error it prints it and returns None (the viewer then has no limits)."""
+    try:
+        return _meta(parts, cams, views)
+    except Exception as e:                                          # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        print('nav: FAILED (%s) -- the meta has no camera limits' % e)
+        return None
+
+
+def _meta(parts, cams, views):
+    import time
+    t0 = time.time()
     N = build(parts)
     M = to_meta(N)
     starts = {}
@@ -397,7 +408,7 @@ def meta(parts, cams=None, views=None):
         bad = [(k, float(x)) for k, x in zip(starts, d) if x < MARGIN]
         for k, x in bad:
             print('nav: %s starts %.2f m from a solid (margin %.2f)' % (k, x, MARGIN))
-    print('nav: %d rooms rings, %d roof planes, %d boxes, terrain %s' % (
+    print('nav: %d room rings, %d roof planes, %d boxes, terrain %s (%.1f s)' % (
         sum(len(c['rings']) for c in N['house']['rooms']), len(N['house']['planes']), len(N['boxes']),
-        'none' if N['terrain'] is None else '%d x %d' % (N['terrain']['nx'], N['terrain']['ny'])))
+        'none' if N['terrain'] is None else '%d x %d' % (N['terrain']['nx'], N['terrain']['ny']), time.time() - t0))
     return M

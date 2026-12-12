@@ -226,6 +226,7 @@ def build(zones=None, out='house'):
                 swatches=swatch.make(wc, parts) if zones is None else {},     # patches cut from the photographs
                 stats=dict(triangles=int(sum(p.ntri for p in parts)), bytes=n,
                            parts={p.name: p.ntri for p in parts}))
+    meta['nav'] = importlib.import_module('model.nav').meta(parts, cams, views)     # the camera's free space: web/viewer/nav.js
     json.dump(meta, open(os.path.join(HERE, 'out', out + '_meta.json'), 'w'))
     print('wrote out/%s.glb  %d parts  %d triangles  %.2f MB' % (out, len(parts), meta['stats']['triangles'], n / 1e6))
     return parts

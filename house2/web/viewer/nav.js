@@ -1,0 +1,328 @@
+// Navigation limits: the orbit / pan / zoom camera (mouse, wheel, touch) never enters the house's closed rooms (both
+// storeys, the garage), never passes through a roof, a wall or the ground, and keeps out of the yard's structures --
+// it may stand under the open porch and patio roofs and anywhere outside.  The house has no interiors.
+//
+// The volume comes from the meta ('nav', written by model/nav.py from the house zone's own data at build time): closed
+// columns (the storeys' plan outlines from their floor up to the roof over each plan point), the porch ceiling, a slab
+// per roof plane, oriented boxes for the other solid pieces, and a terrain height field.  dist() is an approximate
+// signed distance to all of it (a lower bound away from the surfaces, so the sweeps below cannot tunnel); model/nav.py
+// sdf() computes the same numbers for the tests.
+//
+// Every camera change the controls make while the user moves it is swept from the last accepted position: sphere-traced
+// toward the new one, at a contact the rest of the move slides along the surface, then the camera is pushed out to the
+// margin.  Pan moves the orbit target with the same correction (the view direction is kept); orbit and zoom leave it.
+// The result is made consistent with the controls' own limits (distance, polar angle), so the next update reproduces
+// it -- no jitter, and a still frame stays still.  Programmatic cameras (named views, photo-matched cameras, the
+// resize reframing) are never touched: Nav only acts between the user's first input and the next setView (reset()).
+// A camera that starts closer than the margin keeps the distance it started at until it moves away (no jump).
+// ?nav=0 (main.js) switches it off.
+import * as THREE from 'three';
+
+const W = new THREE.Vector3();
+const G = new THREE.Vector3();
+
+// three (x, y, z) = world (x, z, -y)
+const toWorld = (v, out) => out.set(v.x, -v.z, v.y);
+const toThree = (x, y, z, out) => out.set(x, z, -y);
+
+function b64ToInt16(s) {
+  const bin = atob(s), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Int16Array(u8.buffer);
+}
+
+// rings (flat x, y lists) -> segments [ax, ay, dx, dy, 1 / L^2] and the plan box
+function polyOf(rings) {
+  const seg = [];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of rings) {
+    const n = r.length / 2;
+    for (let i = 0; i < n; i++) {
+      const ax = r[2 * i], ay = r[2 * i + 1], j = (i + 1) % n, bx = r[2 * j], by = r[2 * j + 1];
+      const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      x0 = Math.min(x0, ax); x1 = Math.max(x1, ax); y0 = Math.min(y0, ay); y1 = Math.max(y1, ay);
+      if (L2 < 1e-12) continue;
+      seg.push(ax, ay, dx, dy, 1 / L2);
+    }
+  }
+  return { seg: new Float64Array(seg), x0, y0, x1, y1 };
+}
+
+export class Nav {
+  // data: meta.nav (null / undefined: no limits)
+  constructor(stage, data, opts = {}) {
+    this.stage = stage;
+    this.camera = stage.camera;
+    this.controls = stage.controls;
+    this.on = !!(data && data.v === 1);
+    this.stats = { changes: 0, corrected: 0, evals: 0, ms: 0, maxMs: 0 };
+    if (!this.on) return;
+    this.margin = data.margin;
+    this.cap = data.cap;
+    this.padTop = data.padTop;
+    this.padBot = data.padBot;
+    this.terrainK = data.terrainK;
+    this.cols = [...data.rooms, ...data.ceilings].map((c) => Object.assign(polyOf(c.rings), { zlo: c.zlo, name: c.name }));
+    this.planes = data.planes.map((p) => Object.assign(polyOf([p.ring]), { a: p.abc[0], b: p.abc[1], c: p.abc[2],
+      t: p.t, cos: p.cos, ring: Float64Array.from(p.ring), name: p.name }));
+    this.fallback = -Infinity;
+    for (const p of this.planes) {
+      for (let i = 0; i < p.ring.length; i += 2) this.fallback = Math.max(this.fallback, p.a * p.ring[i] + p.b * p.ring[i + 1] + p.c);
+    }
+    this.boxes = Float64Array.from(data.boxes);
+    this.buildBuckets();
+    const T = data.terrain;
+    if (T) {
+      const z = b64ToInt16(T.z), f = new Float32Array(z.length);
+      for (let i = 0; i < z.length; i++) f[i] = z[i] / 100;
+      this.T = { x0: T.x0, y0: T.y0, dx: T.dx, nx: T.nx, ny: T.ny, z: f };
+    }
+    this.user = false;
+    this.mEff = this.margin;
+    this.prev = new THREE.Vector3();         // last accepted camera / target (world)
+    this.prevT = new THREE.Vector3();
+    this.reset();
+    this.controls.addEventListener('start', () => { if (!this.user) { this.reset(); this.user = true; } });
+    this.controls.addEventListener('change', () => this.onChange());
+  }
+
+  // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it
+  reset() {
+    if (!this.on) return;
+    this.user = false;
+    toWorld(this.camera.position, this.prev);
+    toWorld(this.controls.target, this.prevT);
+    const d = this.dist(this.prev.x, this.prev.y, this.prev.z);
+    this.mEff = Math.min(this.margin, Math.max(0.02, d - 0.005));
+  }
+
+  // ---- distances (world metres) -------------------------------------------------------------------------------------
+  buildBuckets() {
+    const B = this.boxes, n = B.length / 8, R = this.cap, S = 2.0;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const ext = [];
+    for (let k = 0; k < n; k++) {
+      const o = 8 * k, cx = B[o], cy = B[o + 1], ux = B[o + 2], uy = B[o + 3], hx = B[o + 4], hy = B[o + 5];
+      const ex = Math.abs(ux) * hx + Math.abs(uy) * hy, ey = Math.abs(uy) * hx + Math.abs(ux) * hy;
+      ext.push([cx - ex - R, cy - ey - R, cx + ex + R, cy + ey + R]);
+      x0 = Math.min(x0, cx - ex - R); y0 = Math.min(y0, cy - ey - R); x1 = Math.max(x1, cx + ex + R); y1 = Math.max(y1, cy + ey + R);
+    }
+    if (!n) { this.bk = null; return; }
+    const nx = Math.max(1, Math.ceil((x1 - x0) / S)), ny = Math.max(1, Math.ceil((y1 - y0) / S));
+    const lists = Array.from({ length: nx * ny }, () => []);
+    ext.forEach((e, k) => {
+      const i0 = Math.floor((e[1] - y0) / S), i1 = Math.min(ny - 1, Math.floor((e[3] - y0) / S));
+      const j0 = Math.floor((e[0] - x0) / S), j1 = Math.min(nx - 1, Math.floor((e[2] - x0) / S));
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) lists[i * nx + j].push(k);
+    });
+    this.bk = { x0, y0, S, nx, ny, lists: lists.map((l) => Int32Array.from(l)) };
+  }
+
+  terrainZ(x, y) {
+    const T = this.T;
+    if (!T) return -Infinity;
+    const fx = Math.min(Math.max((x - T.x0) / T.dx - 0.5, 0), T.nx - 1.001);
+    const fy = Math.min(Math.max((y - T.y0) / T.dx - 0.5, 0), T.ny - 1.001);
+    const i = fy | 0, j = fx | 0, ty = fy - i, tx = fx - j, Z = T.z, o = i * T.nx + j;
+    return Z[o] * (1 - tx) * (1 - ty) + Z[o + 1] * tx * (1 - ty) + Z[o + T.nx] * (1 - tx) * ty + Z[o + T.nx + 1] * tx * ty;
+  }
+
+  // signed plan distance to an even-odd polygon (negative inside); the nearest boundary point in this._q
+  sdPoly(P, x, y) {
+    const s = P.seg;
+    let best = Infinity, qx = 0, qy = 0, inside = false;
+    for (let k = 0; k < s.length; k += 5) {
+      const ax = s[k], ay = s[k + 1], dx = s[k + 2], dy = s[k + 3];
+      let t = ((x - ax) * dx + (y - ay) * dy) * s[k + 4];
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = ax + t * dx, py = ay + t * dy, d = (x - px) * (x - px) + (y - py) * (y - py);
+      if (d < best) { best = d; qx = px; qy = py; }
+      const by = ay + dy;
+      if ((ay > y) !== (by > y) && x < dx * (y - ay) / dy + ax) inside = !inside;
+    }
+    this._qx = qx; this._qy = qy;
+    best = Math.sqrt(best);
+    return inside ? -best : best;
+  }
+
+  inRing(r, x, y) {
+    let inside = false;
+    const n = r.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const ax = r[2 * j], ay = r[2 * j + 1], bx = r[2 * i], by = r[2 * i + 1];
+      if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+    }
+    return inside;
+  }
+
+  // the highest roof plane over (x, y): its height in this._tz (fallback when none), its cos(pitch) in this._tc
+  roofTop(x, y) {
+    let z = -Infinity, c = 1;
+    for (const p of this.planes) {
+      if (x < p.x0 - 1e-6 || x > p.x1 + 1e-6 || y < p.y0 - 1e-6 || y > p.y1 + 1e-6) continue;
+      const zp = p.a * x + p.b * y + p.c;
+      if (zp > z && this.inRing(p.ring, x, y)) { z = zp; c = p.cos; }
+    }
+    if (z === -Infinity) { z = this.fallback; c = 1; }
+    this._tz = z; this._tc = c;
+  }
+
+  static extrude(d2, dz) {
+    const a = d2 > 0 ? d2 : 0, b = dz > 0 ? dz : 0;
+    return Math.sqrt(a * a + b * b) + Math.min(Math.max(d2, dz), 0);
+  }
+
+  static boxDist(px, py, x, y) {
+    const dx = Math.max(px.x0 - x, 0, x - px.x1), dy = Math.max(px.y0 - y, 0, y - px.y1);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  // approximate signed distance (world point) to the nearest solid, capped at this.cap
+  dist(x, y, z) {
+    this.stats.evals++;
+    let d = this.cap;
+    if (this.T) d = Math.min(d, (z - this.terrainZ(x, y)) * this.terrainK);
+    for (const C of this.cols) {
+      if (Nav.boxDist(C, x, y) >= d) continue;
+      const d2 = this.sdPoly(C, x, y);
+      if (d2 >= d) continue;
+      if (d2 > 0) {
+        const vx = this._qx - x, vy = this._qy - y, L = Math.max(Math.hypot(vx, vy), 1e-9);
+        this.roofTop(this._qx + vx / L * 0.05, this._qy + vy / L * 0.05);
+      } else this.roofTop(x, y);
+      const dz = Math.max(C.zlo - z, (z - this._tz) * this._tc);
+      d = Math.min(d, Nav.extrude(d2, dz));
+    }
+    for (const p of this.planes) {
+      if (Nav.boxDist(p, x, y) >= d) continue;
+      const d2 = this.sdPoly(p, x, y);
+      if (d2 >= d) continue;
+      const zc = p.a * x + p.b * y + p.c, mid = zc + (this.padTop - p.t - this.padBot) / 2;
+      const half = (p.t + this.padTop + this.padBot) / 2;
+      d = Math.min(d, Nav.extrude(d2, (Math.abs(z - mid) - half) * p.cos));
+    }
+    const K = this.bk;
+    if (K) {
+      const i = Math.floor((y - K.y0) / K.S), j = Math.floor((x - K.x0) / K.S);
+      if (i >= 0 && i < K.ny && j >= 0 && j < K.nx) {
+        const L = K.lists[i * K.nx + j], B = this.boxes;
+        for (let n = 0; n < L.length; n++) {
+          const o = 8 * L[n], dx = x - B[o], dy = y - B[o + 1], ux = B[o + 2], uy = B[o + 3];
+          const qx = Math.abs(dx * ux + dy * uy) - B[o + 4], qy = Math.abs(-dx * uy + dy * ux) - B[o + 5];
+          const qz = Math.abs(z - (B[o + 6] + B[o + 7]) / 2) - (B[o + 7] - B[o + 6]) / 2;
+          const ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0, oz = qz > 0 ? qz : 0;
+          const e = Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(Math.max(qx, qy, qz), 0);
+          if (e < d) d = e;
+        }
+      }
+    }
+    return d;
+  }
+
+  grad(x, y, z, out) {
+    const h = 0.02;
+    out.set(this.dist(x + h, y, z) - this.dist(x - h, y, z), this.dist(x, y + h, z) - this.dist(x, y - h, z),
+      this.dist(x, y, z + h) - this.dist(x, y, z - h));
+    const L = out.length();
+    if (L < 1e-9) out.set(0, 0, 1); else out.multiplyScalar(1 / L);
+    return out;
+  }
+
+  // ---- the sweep -------------------------------------------------------------------------------------------------
+  // from p0 (free) toward p1: the last free point along the move, the rest slid along the contact (3 contacts at most),
+  // then pushed out to margin m; result in `out`
+  sweep(p0, p1, m, out) {
+    let px = p0.x, py = p0.y, pz = p0.z, rx = p1.x - p0.x, ry = p1.y - p0.y, rz = p1.z - p0.z;
+    let contacts = 0;
+    for (let it = 0; it < 4; it++) {
+      const L = Math.sqrt(rx * rx + ry * ry + rz * rz);
+      if (L < 1e-7) break;
+      const ux = rx / L, uy = ry / L, uz = rz / L;
+      let t = 0, hit = false, steps = 0;
+      for (;;) {
+        const d = this.dist(px + ux * t, py + uy * t, pz + uz * t) - m;
+        if (d <= 0.002) { hit = true; break; }
+        if (t >= L) break;
+        t = Math.min(L, t + Math.max(d * 0.8, 0.02));
+        if (++steps > 400) { hit = true; break; }
+      }
+      px += ux * t; py += uy * t; pz += uz * t;
+      if (!hit || it === 3) break;
+      contacts++;
+      const n = this.grad(px, py, pz, G);
+      const k = 1 - t / L;
+      rx *= k; ry *= k; rz *= k;
+      const into = rx * n.x + ry * n.y + rz * n.z;
+      if (into < 0) { rx -= n.x * into; ry -= n.y * into; rz -= n.z * into; }
+    }
+    for (let k = 0; k < 8; k++) {
+      const d = this.dist(px, py, pz);
+      if (d >= m - 1e-4) break;
+      const n = this.grad(px, py, pz, G);
+      const s = m - d + 0.002;
+      px += n.x * s; py += n.y * s; pz += n.z * s;
+    }
+    this.contacts = contacts;
+    return out.set(px, py, pz);
+  }
+
+  onChange() {
+    const cam = this.camera, ctl = this.controls;
+    const cur = toWorld(cam.position, new THREE.Vector3()), tgt = toWorld(ctl.target, new THREE.Vector3());
+    if (!this.user) { this.prev.copy(cur); this.prevT.copy(tgt); return; }
+    const t0 = performance.now();
+    this.stats.changes++;
+    const panned = tgt.distanceToSquared(this.prevT) > 1e-12;
+    const q = this.sweep(this.prev, cur, this.mEff, new THREE.Vector3());
+    const dx = q.x - cur.x, dy = q.y - cur.y, dz = q.z - cur.z;
+    let moved = false;
+    if (dx * dx + dy * dy + dz * dz > 1e-12) {
+      cam.position.add(toThree(dx, dy, dz, W));
+      if (panned) ctl.target.add(W);
+      moved = true;
+    }
+    // a panned orbit target stays over the lot's surroundings and above the ground (an orbit or a zoom leaves it as
+    // the view set it: a photo camera's target 15 m ahead may lie below the ground, and moving it would turn the view)
+    if (panned) {
+      const T = toWorld(ctl.target, new THREE.Vector3());
+      const tx = Math.min(Math.max(T.x, -90), 70), ty = Math.min(Math.max(T.y, -80), 60);
+      const tz = Math.min(Math.max(T.z, this.T ? this.terrainZ(tx, ty) : -5), 40);
+      if (tx !== T.x || ty !== T.y || tz !== T.z) {
+        const s = toThree(tx, ty, tz, new THREE.Vector3()).sub(ctl.target);   // the camera moves with it: the pan stops
+        ctl.target.add(s);
+        if (tx !== T.x || ty !== T.y) cam.position.add(s.setY(0));
+        moved = true;
+      }
+    }
+    // consistent with the controls' limits, so that their next update leaves the camera where it is
+    const off = W.copy(cam.position).sub(ctl.target);
+    let r = off.length();
+    if (r > 1e-9) {
+      const minD = ctl.minDistance, maxD = ctl.maxDistance;
+      if (r < minD || r > maxD) {
+        const want = Math.min(Math.max(r, minD + 1e-3), maxD - 1e-3);
+        ctl.target.copy(cam.position).addScaledVector(off, -want / r);
+        off.copy(cam.position).sub(ctl.target); r = want; moved = true;
+      }
+      const cosMax = Math.cos(ctl.maxPolarAngle);
+      if (off.y < r * cosMax - 1e-6) {                 // below the polar limit: lower the target, keep the camera
+        const h = Math.sqrt(Math.max(off.x * off.x + off.z * off.z, 1e-9));
+        const want = h / Math.tan(ctl.maxPolarAngle) + 1e-4;
+        ctl.target.y = cam.position.y - want;
+        moved = true;
+      }
+    }
+    if (moved) { cam.lookAt(ctl.target); this.stats.corrected++; }
+    toWorld(cam.position, this.prev);
+    toWorld(ctl.target, this.prevT);
+    const d = this.dist(this.prev.x, this.prev.y, this.prev.z);
+    this.mEff = Math.min(this.margin, Math.max(this.mEff, d - 0.005));
+    const ms = performance.now() - t0;
+    this.stats.ms += ms;
+    this.stats.maxMs = Math.max(this.stats.maxMs, ms);
+  }
+
+  // (tests) distance at a world point / where the camera is
+  distAt(p) { return this.on ? this.dist(p[0], p[1], p[2]) : null; }
+  cameraWorld() { const v = toWorld(this.camera.position, new THREE.Vector3()); return [v.x, v.y, v.z]; }
+}

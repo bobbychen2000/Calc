@@ -61,6 +61,9 @@ MATERIALS = {
     'yard_roof_shake': dict(color=(0.27, 0.26, 0.25), roughness=0.95),
     # the wheeled recycling cart on the north service pad (p28: 46 80 129 on its lid, 59 72 114 on its shaded side)
     'yard_bin_blue': dict(color=(0.025, 0.075, 0.30), roughness=0.5),
+    # round 6: the BG patio's club chairs -- dark brown resin wicker to the floor, light grey cushions (p21 / 137200)
+    'yard_wicker_dark': dict(color=(0.032, 0.026, 0.022), roughness=0.9),
+    'yard_cushion_light': dict(color=(0.50, 0.50, 0.50), roughness=1.0),
 }
 CUSH = 'yard_cushion_white'
 
@@ -68,7 +71,10 @@ CUSH = 'yard_cushion_white'
 # fireplace: the cap's centre (aerial cap polygon at z 4.1), front normal toward the lounge (SW)
 FP_CAP_C = (6.56, 6.28)
 FP_ANG = math.degrees(math.atan2(-0.69, 0.72))    # local x along the hearth wall (NW -> SE), local +y = back (NE)
-FP_TOP = 4.10
+FP_TOP = 4.03                            # round 6: cap top 4.03 (frame 125900's corners 4.033 / 4.032; p22 ~0.08 under 4.10)
+FP_SHIFT = -0.07                         # round 6: the body, panel, corbels, crown and cap 0.07 m NW along the hearth
+                                         # (p22: the panel / corbels / body's SE edge 6-9 px SE of the photo's, the NW
+                                         # edge ~5 px; p24's SE side 5-15 px; 125900's cap corners at local x -0.81 / +0.61)
 # lounge (aerial item centres at z 0.4; the pieces stand at 45 deg like the pool)
 LOUNGE = dict(sofa_w=(2.77, 4.32), sofa_s=(4.53, 2.62), chair_n=(4.43, 5.78), chair_e=(5.88, 4.30),
               coffee=(3.72, 3.52), side_wood=(3.62, 5.11), side_dark=(5.26, 3.37))
@@ -188,7 +194,8 @@ def picket_run(geo, a, b, h=FENCE_H, z_of=gz, mat=PICKET, step=0.14, pw=0.07, ra
 def _fp_frame():
     a = math.radians(FP_ANG)
     n = np.array([-math.sin(a), math.cos(a)])                     # back (NE)
-    o = np.array(FP_CAP_C) - 0.47 * n                             # the front plane under the shaft's centre
+    e = np.array([math.cos(a), math.sin(a)])                      # along the hearth (NW -> SE)
+    o = np.array(FP_CAP_C) - 0.47 * n + FP_SHIFT * e              # the front plane under the shaft's centre
     return Fr((o[0], o[1], 0.0), FP_ANG)
 
 
@@ -246,8 +253,9 @@ def fireplace():
     # butts into the hearth's end instead of standing 0.2 m clear of it.  The NW end stays at -2.0: p23 (from the west)
     # sees its end face between the projected back / front corners within 5 px; p24's apparent cap end ~0.4 m further SE
     # lies behind the NW planter's rim and hosta (unresolved, reported)
-    L.box(geo, STONE, (-2.0, -0.50, -0.3), (2.33, 0.0, hz - 0.06), 'xXyY')
-    L.box(geo, CAP, (-2.03, -0.54, hz - 0.06), (2.36, 0.02, hz))
+    h0, h1 = -2.0 - FP_SHIFT, 2.33 - FP_SHIFT                     # the hearth's ends stay where they were measured
+    L.box(geo, STONE, (h0, -0.50, -0.3), (h1, 0.0, hz - 0.06), 'xXyY')
+    L.box(geo, CAP, (h0 - 0.03, -0.54, hz - 0.06), (h1 + 0.03, 0.02, hz))
     # body, vertical to 2.45, firebox 1.24 wide under a flat segmental arch: springing 1.15, crown 1.31 (triangulated
     # on p22 / p23 / p26 pairs: 1.11-1.17 and 1.25-1.33; p22 alone 1.17 / 1.31)
     zb = 2.45
@@ -267,10 +275,11 @@ def fireplace():
     L.box(geo, CAP, (-1.10, -0.28, 1.72), (1.10, 0.0, 1.80))
     for x in (-0.86, 0.86):
         L.box(geo, TIMBER, (x - 0.075, -0.22, 1.42), (x + 0.075, 0.0, 1.72))
-    _slate_panel(geo, L, 0.38, 2.00, 3.15)
+    _slate_panel(geo, L, 0.40, 1.97, 3.15)                       # round 6: p22 0.81 wide, its foot 6 px lower
     # shoulders into the crown (no separate shaft): the NW one a concave cove (p22's left silhouette: 0.53 then 0.34
     # m / m; p26 sees it lit as a hollow curve), the SE one and the back straight (p22 / p23); crown slab, flue box, cap
-    sw, sd, zs = 0.80, 0.98, 3.65
+    # round 6: crown slab 0.07 lower (p22: its top 5-10 px under the model's) and 1.58 wide (p22: 1.59-1.62)
+    sw, sd, zs = 0.75, 0.98, 3.58
     ns = 6
     xl = lambda t: -hw + (hw - sw) * (1 - (1 - t) ** 1.8)
     xr = lambda t: hw - (hw - sw) * (1 - (1 - t) ** 1.3)                # SE: a shallower cove (p22 / p24 lit edge)
@@ -307,13 +316,16 @@ def fireplace():
     L.box(geo, CAP, (-sw - 0.04, -0.05, zs), (sw + 0.04, sd + 0.05, zs + 0.08))
     # flue box: four corner piers under the cap with a 0.75 m opening front and back and ~0.40 m openings at the
     # sides, dark inside (p22 / p23 / p24: daylight-dark gaps under the cap on every visible side)
-    fx0, fx1, fy0, fy1, ox, oy = -0.68, 0.68, 0.08, sd - 0.08, 0.375, 0.20
+    # round 6: cap 1.42 x 1.08 (125900 / p22 / aerial p29: local x -0.71..0.71, front ~0.0, back 1.06-1.10), so the
+    # piers sit 0.10 inside it; the opening ~0.70 (p22)
+    cx0, cx1, cy0, cy1 = -0.71, 0.71, -0.01, 1.07
+    fx0, fx1, fy0, fy1, ox, oy = cx0 + 0.10, cx1 - 0.10, 0.08, cy1 - 0.10, 0.35, 0.20
     ym = (fy0 + fy1) / 2
     for xa, xb in ((fx0, -ox), (ox, fx1)):
         for ya, yb_ in ((fy0, ym - oy), (ym + oy, fy1)):
             L.box(geo, STONE, (xa, ya, zs + 0.08), (xb, yb_, FP_TOP - 0.08), 'xXyY')
     L.box(geo, 'yard_soot', (fx0 + 0.14, fy0 + 0.13, zs + 0.08), (fx1 - 0.14, fy1 - 0.13, FP_TOP - 0.08), 'xXyY')
-    L.box(geo, CAP, (-0.78, -0.11, FP_TOP - 0.08), (0.78, sd + 0.11, FP_TOP))
+    L.box(geo, CAP, (cx0, cy0, FP_TOP - 0.08), (cx1, cy1, FP_TOP))
     return Part('yard_fireplace', geo, group='yard')
 
 
@@ -355,7 +367,7 @@ def lounge():
     # face's back corner): rim 0.44 square at z 0.45, a little under the cap, foot 0.75 of the rim; the SE one in front
     # of ground's low wall, the NW one beside the hearth's end, the lower terrace wall's cap behind it)
     Lf = _fp_frame()
-    for lx, ly in ((-2.45, -0.40), (2.75, -0.60)):
+    for lx, ly in ((-2.45 - FP_SHIFT, -0.40), (2.75 - FP_SHIFT, -0.60)):    # world positions kept (round 6 shift)
         q = Lf.pt(lx, ly)
         z0 = gz(q[0], q[1])
         pot(geo, (q[0], q[1], z0), s=0.33, h=0.45 - z0, top=0.44, deg=FP_ANG)
@@ -588,41 +600,66 @@ def arbor():
 # porch furniture
 # =====================================================================================================================
 def slat_chair(geo, at, deg, cushion=True, mat='yard_teak'):
-    """Teak slat-back dining chair; front toward local -y (oiled brown teak: p23's dining chairs)."""
+    """Armless teak dining chair, front toward local -y (round 6, p23: no arms; tapered back posts raked back, four
+    horizontal slats bowed back between them, a cream seat cushion; oiled brown teak)."""
     TEAK = mat
     L = Fr(at, deg)
-    w, d, h = 0.50, 0.50, 0.44
-    L.box(geo, TEAK, (-w / 2, -d / 2, h - 0.04), (w / 2, d / 2, h))
+    w, d, h = 0.48, 0.50, 0.44
+    L.box(geo, TEAK, (-w / 2, -d / 2, h - 0.04), (w / 2, d / 2, h))                       # seat frame
     if cushion:
-        L.box(geo, CUSH, (-w / 2 + 0.03, -d / 2 + 0.03, h), (w / 2 - 0.03, d / 2 - 0.05, h + 0.05), 'xXyYZ')
+        L.box(geo, CUSH, (-w / 2 + 0.02, -d / 2 + 0.02, h), (w / 2 - 0.02, d / 2 - 0.06, h + 0.05), 'xXyYZ')
+    yb0, yb1, zt = d / 2 - 0.03, d / 2 + 0.06, 0.92                   # back post: seat level -> top, raked back
     for sx in (-1, 1):
         x = sx * (w / 2 - 0.025)
-        L.box(geo, TEAK, (x - 0.025, -d / 2, 0), (x + 0.025, -d / 2 + 0.05, h - 0.04), 'xXyY')
-        L.box(geo, TEAK, (x - 0.025, d / 2 - 0.05, 0), (x + 0.025, d / 2, 0.92), 'xXyYZ')
-        L.box(geo, TEAK, (x - 0.025, -d / 2, 0.62), (x + 0.025, d / 2, 0.66))            # arm
-    L.box(geo, TEAK, (-w / 2, d / 2 - 0.04, 0.86), (w / 2, d / 2 - 0.01, 0.92))
-    for i in range(4):
-        x = -w / 2 + 0.09 + i * (w - 0.18) / 3
-        L.box(geo, TEAK, (x - 0.025, d / 2 - 0.035, h), (x + 0.025, d / 2 - 0.015, 0.86), 'xXyY')
+        L.box(geo, TEAK, (x - 0.022, -d / 2 + 0.005, 0), (x + 0.022, -d / 2 + 0.05, h - 0.04), 'xXyY')   # front leg
+        bar(geo, TEAK, L.pt(x, d / 2 + 0.03, 0.0), L.pt(x, yb0, h - 0.04), 0.045, 0.045)                  # back leg
+        bar(geo, TEAK, L.pt(x, yb0, h - 0.04), L.pt(x, yb1, zt), 0.042, 0.036)                           # post
+    for i in range(4):                                                  # bowed horizontal slats
+        z = 0.58 + i * 0.095
+        yp = yb0 + (yb1 - yb0) * (z - h + 0.04) / (zt - h + 0.04) - 0.012
+        xs = (-w / 2 + 0.03, 0.0, w / 2 - 0.03)
+        ys = (yp, yp + 0.022, yp)
+        for k in range(2):
+            bar(geo, TEAK, L.pt(xs[k], ys[k], z), L.pt(xs[k + 1], ys[k + 1], z), 0.018, 0.055)
 
 
-def plank_table(geo, at, deg, length, width, h=0.75, mat=TEAK):
+def wicker_chair(geo, at, deg, mat='yard_wicker_dark', cush='yard_cushion_light'):
+    """Club chair in dark resin wicker, front toward local -y (round 6, BG patio: p21 / frames 137200 / 133400 /
+    154700): a solid base to the floor, concave track arms rising from the seat's front (0.49 over the floor) to the
+    back's top (0.80), loose light grey seat and back cushions; 0.80 wide, 0.90 deep."""
+    L = Fr(at, deg)
+    W, y0, y1, ys = 0.40, -0.45, 0.45, 0.33
+    L.box(geo, mat, (-W + 0.13, y0 + 0.03, 0.0), (W - 0.13, ys, 0.27), 'yYZ')            # seat deck / base
+    L.box(geo, mat, (-W + 0.13, ys, 0.0), (W - 0.13, y1, 0.80), 'yYZ')                    # back
+    prof = [(y0, 0.0), (y1, 0.0), (y1, 0.80)]
+    prof += [(ys - (ys - y0) * t, 0.49 + 0.31 * (1 - t) ** 2.2) for t in np.linspace(0, 1, 9)]
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * (W - 0.13), sx * W))
+        geo.prism(mat, [(-y, z) for y, z in prof], L.pt(xa, 0, 0), L.pt(xb, 0, 0))     # arm (section: -y, z)
+    L.box(geo, cush, (-W + 0.13, y0 + 0.02, 0.27), (W - 0.13, ys, 0.42), 'yYZ')           # seat cushion
+    bar(geo, cush, L.pt(0.0, 0.10, 0.42), L.pt(0.0, 0.25, 0.83), 2 * (W - 0.13), 0.14)    # back cushion, leaning
+
+
+def plank_table(geo, at, deg, length, width, h=0.75, mat=TEAK, inset=(0.14, 0.12)):
     TEAK = mat
     L = Fr(at, deg)
+    ix, iy = inset                                        # leg centres in from the top's ends / sides
     L.box(geo, TEAK, (-length / 2, -width / 2, h - 0.05), (length / 2, width / 2, h))
-    L.box(geo, TEAK, (-length / 2 + 0.12, -width / 2 + 0.10, h - 0.14), (length / 2 - 0.12, width / 2 - 0.10, h - 0.05), 'xXyY')
+    L.box(geo, TEAK, (-length / 2 + ix - 0.02, -width / 2 + iy - 0.02, h - 0.14),
+          (length / 2 - ix + 0.02, width / 2 - iy + 0.02, h - 0.05), 'xXyY')
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x, y = sx * (length / 2 - 0.14), sy * (width / 2 - 0.12)
+            x, y = sx * (length / 2 - ix), sy * (width / 2 - iy)
             L.box(geo, TEAK, (x - 0.045, y - 0.045, 0), (x + 0.045, y + 0.045, h - 0.05), 'xXyY')
     return L
 
 
-def bench(geo, at, deg, length=1.8, back=False):
+def bench(geo, at, deg, length=1.8, back=False, depth=0.38):
     L = Fr(at, deg)
-    L.box(geo, TEAK, (-length / 2, -0.19, 0.40), (length / 2, 0.19, 0.45))
+    d = depth / 2
+    L.box(geo, TEAK, (-length / 2, -d, 0.40), (length / 2, d, 0.45))
     for sx in (-1, 1):
-        L.box(geo, TEAK, (sx * (length / 2 - 0.12) - 0.035, -0.17, 0), (sx * (length / 2 - 0.12) + 0.035, 0.17, 0.40), 'xXyY')
+        L.box(geo, TEAK, (sx * (length / 2 - 0.12) - 0.035, -d + 0.02, 0), (sx * (length / 2 - 0.12) + 0.035, d - 0.02, 0.40), 'xXyY')
         if back:
             L.box(geo, TEAK, (sx * (length / 2 - 0.03) - 0.03, 0.15, 0), (sx * (length / 2 - 0.03) + 0.03, 0.21, 0.88), 'xXyYZ')
     if back:
@@ -705,9 +742,13 @@ def porch_furniture():
         zp, zpb = H.PATIO_FLOOR, H.PB_FLOOR
     except Exception:
         zp, zpb = 0.28, 0.44
-    F.lounge_chair(geo, (-11.45, -2.35, zp), 90.0, seed=1)
-    F.lounge_chair(geo, (-11.45, -0.45, zp), 90.0, seed=2)
-    side_table(geo, (-11.55, -1.40, zp), 0.0, s=0.5, h=0.42, mat='furn_black')
+    # round 6: the chairs' corners triangulated on p21 + frames 154700 / 137200 (residuals <= 2 px; 133400 agrees once
+    # its ~9 px vertical bias is taken out): the south chair's seat front, arm front and back top give it centre
+    # (-10.15, -2.01) turned 22.7 deg toward its neighbour, the north one its mirror about y -1.15 (p21: its front corner
+    # at (-9.93, -0.83)); r3-r5 had sofa-style lounge chairs 1.3 m further west against the wall, square to it
+    wicker_chair(geo, (-10.15, -2.01, zp), 112.7)
+    wicker_chair(geo, (-10.15, -0.29, zp), 67.3)
+    side_table(geo, (-10.27, -1.15, zp), 90.0, s=0.48, h=0.45, mat='furn_black')
     # the two tall tapered planters at the BG posts, the vines in them climbing the posts (round 5: rim centres
     # triangulated on p21 + frame 137200, 1-2 px: (-8.66, -3.84, 1.07) / (-8.52, -0.08, 1.08) -- on the post line,
     # inboard of each post, 4-8 cm clear of the post bases; r3 had them 0.5 m west of the posts)
@@ -716,15 +757,28 @@ def porch_furniture():
     # PB patio (on house.PB_FLOOR 0.44 over the patio_pb slab): plank table with two benches.  Round 5: the table top's
     # NE / NW / SE corners in p21 + frame 154700 (top at 1.19 = the floor + 0.75): x -5.65 .. -3.75, y -12.70 .. -11.70,
     # every corner within 4 px in both views (r3's table stood across the room's north wall at y -13.0, on z 0.15)
+    # Round 6: the legs at the top's corners (137200: legs under the NE / NW corners, 5-6 cm in), and the benches pushed
+    # in under the top as the photos show them -- the north bench's NW top corner (-5.53, -11.68, 0.84) on p21 + 137200,
+    # its east end on 137200 at x ~-4.07; a short END bench across the east end between the legs (p21 + p20 + 137200:
+    # its east edge x -3.85, ends y -12.05 / -12.73, top 0.86), which the r5 judge found missing.  No photo shows the
+    # south side; r5's south bench there is left out
     t = (-4.70, -12.20)
-    plank_table(geo, (t[0], t[1], zpb), 0.0, 1.9, 1.0)
-    bench(geo, (t[0], t[1] - 0.72, zpb), 0.0, length=1.7)
-    bench(geo, (t[0], t[1] + 0.72, zpb), 0.0, length=1.7)
+    plank_table(geo, (t[0], t[1], zpb), 0.0, 1.9, 1.0, inset=(0.05, 0.06))
+    bench(geo, (-4.76, -11.88, zpb), 0.0, length=1.36, depth=0.34)
+    bench(geo, (-4.03, -12.405, zpb), 90.0, length=0.65, depth=0.36)
     # the tall tapered planter beside the NE column: rim centre (-0.81, -11.02, 1.23) and foot (-0.79, -11.01, 0.46) on
     # p21 + frame 137200 (1 px; the narrow-baseline 154700 alone had put it 0.25 m off along the ray).  Kept on the
     # slab, 0.25 m south of that (the house's PB floor ends at y -11.10 there: its step tread is at 0.22), clear of the
     # column's base
-    pot(geo, (-0.88, -11.27, zpb), 0.30, 1.23 - zpb, top=0.40)
+    # (round 6: it follows the house's PB floor edge -- PB_STEP_Y[1] -- up to the measured y -11.03, x -0.80 as measured)
+    try:
+        from model.zones import house as H
+        y_edge = H.PB_STEP_Y[1]
+    except Exception:
+        y_edge = -11.10
+    yp = min(-11.03, y_edge - 0.16)
+    xp = -0.80 if yp > -11.10 else -0.86                 # held back while it stands south of its spot: the column's base
+    pot(geo, (xp, yp, zpb), 0.30, 1.23 - zpb, top=0.40)
     return Part('yard_porch_furniture', geo, group='yard')
 
 
@@ -1103,7 +1157,7 @@ def small():
 # placed by its top face through p28's camera at its height (units 0.80, cart lid 1.08, bag 0.75) and drawn back over
 # the photo (svc28c): the units 0.3 m off the wall (y 7.06), the cart and bag along it
 SERVICE_UNITS = ((-19.08, 7.80), (-20.15, 7.72))
-SERVICE_CART = (-21.33, 7.52)
+SERVICE_CART = (-21.33, 7.58)                    # round 6: its wheels / handle 0.06 clear of the siding (y 7.06)
 SERVICE_BAG = (-22.05, 8.20)
 
 

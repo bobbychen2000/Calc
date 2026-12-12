@@ -5,7 +5,7 @@
 // layer), ?swatch=0 (no photo swatches on the materials), ?quality=low|high (procedural texture sizes),
 // ?phone=1|0 (force the phone tier on or off), ?ui=0 (hide the controls), ?still=1 (no animation: one
 // deterministic frame), ?hq=N (refine the still over N passes), ?sun=AZ,EL (one sun for every view instead of the
-// views' own: build.py VIEWS sun / SUNS).
+// views' own: build.py VIEWS sun / SUNS), ?nav=0 (no navigation limits: nav.js).
 //
 // Rendering is on demand: a frame is drawn when the camera, the light or a material changed, and the gentle motion
 // (water, leaves) runs for a few seconds after the last input only, so an untouched page draws nothing (battery).
@@ -14,6 +14,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Stage, toGL, CANOPY_LEAF } from './stage.js';
 import { Materials, CLAY, CLAY_GLASS, CLAY_WATER } from './materials.js';
 import { PhotoLayer } from './photo.js';
+import { Nav } from './nav.js';
 
 const CFG = window.HOUSE_CONFIG || { data: '../out/' };
 const Q = new URLSearchParams(location.search);
@@ -153,6 +154,7 @@ function setView(name, animate = false) {
   else if (c) stage.setPhotoCamera(c);
   else return false;
   state.view = name;
+  if (viewer.nav) viewer.nav.reset();     // nav.js: a programmatic camera, kept as it is
   if (!SUN_PIN) applyViewLight(viewSun(name));
   for (const b of document.querySelectorAll('#g-views button')) b.setAttribute('aria-pressed', b.dataset.view === name);
   return true;
@@ -278,6 +280,8 @@ async function boot() {
   const box = new THREE.Box3().setFromObject(root);
   const c = meta.centre ? toGL(meta.centre) : box.getCenter(new THREE.Vector3());
   stage.setCentre(c);
+  // the camera stays out of the closed house, the roofs, the ground and the yard's structures (nav.js; ?nav=0: off)
+  viewer.nav = new Nav(stage, Q.get('nav') === '0' ? null : meta.nav);
   mats.ctx.envGain = stage.envGain;
   if (SUN_PIN) stage.setSun(SUN_PIN[0], SUN_PIN[1]);
   else if (meta.sun) stage.setSun(meta.sun.az, meta.sun.el);
