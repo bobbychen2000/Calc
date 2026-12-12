@@ -239,6 +239,9 @@ CAP_W, CAP_T, CAP_CROWN = 0.11, 0.022, 0.010
 VALLEY_W = 0.075           # m either side of the valley line (a 0.15 m band)
 VALLEY_LIFT = 0.010        # m: the band's top over the built roof surface (its edges run down 4 mm under it)
 VALLEY_MIN = 0.30          # m: shorter valley edges are left out
+# the share of a valley (from its low end) that is flashed where the photos show less than all of it: ep / pb_s is white
+# only over its lower 0.40 in p29 ((1143, 1225) - (1178, 1255)) and in p28 ((1090-1132, ~1200)), a dark line above
+VALLEY_SPAN = {frozenset(('ep', 'pb_s')): 0.42}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1186,6 +1189,12 @@ def valleys(geo):
             centre = None
         else:
             centre = True
+        span = VALLEY_SPAN.get(frozenset((p['id'], q['id'])))
+        if span is not None:                                      # only the lower part (from the low end)
+            if a[2] <= b[2]:
+                B2 = A2 + (B2 - A2) * span
+            else:
+                A2 = B2 + (A2 - B2) * span
         d = (B2 - A2) / np.linalg.norm(B2 - A2)
         nl = np.array([-d[1], d[0]])                              # into p (left of a -> b)
         roof = shp[built.index(rp)][1].union(shp[built.index(rq)][1]).buffer(0.002)

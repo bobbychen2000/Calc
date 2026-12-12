@@ -481,16 +481,18 @@ export function mulchTex(ctx) {
   return shared('mulch', () => timed('mulch', () => {
     const n = q(ctx, 512), W = 1.0;
     const { c, g } = tileCanvas(n, n);
-    g.fillStyle = css(0.09, 0.045, 0.024); g.fillRect(0, 0, n, n);
+    g.fillStyle = css(0.055, 0.035, 0.024); g.fillRect(0, 0, n, n);
     const rnd = prng(31337);
     g.lineCap = 'butt';
     // r6 (house 2 judge: half the photos' texture, p01 hp 16 against 30): fewer, coarser pieces -- bark chunks 2 - 6 cm,
     // 3 - 20 mm wide -- at a wider tone spread, so the dark gaps between them show
-    const N = n * 5;
+    // r6 pass 2 (judge 2: a uniform red-brown carpet, B-R -53 against -35, hp 0.35): browner, less red pieces, a fifth
+    // fewer of them over a darker ground (the gaps), a wider spread
+    const N = n * 4;
     strokes(g, n, N, rnd, (i) => {
-      const a = rnd() * 6.283, l = n * (0.02 + rnd() * 0.075), top = i / N, v = (0.35 + 0.9 * top) * (0.62 + rnd() * 0.76);
+      const a = rnd() * 6.283, l = n * (0.02 + rnd() * 0.075), top = i / N, v = (0.3 + 0.95 * top) * (0.55 + rnd() * 0.9);
       const u = rnd();
-      const col = u < 0.5 ? [0.56, 0.235, 0.115] : u < 0.75 ? [0.42, 0.165, 0.08] : u < 0.92 ? [0.70, 0.35, 0.18] : [0.27, 0.135, 0.08];
+      const col = u < 0.45 ? [0.50, 0.30, 0.18] : u < 0.72 ? [0.38, 0.23, 0.14] : u < 0.9 ? [0.62, 0.42, 0.27] : [0.26, 0.18, 0.12];
       g.strokeStyle = css(col[0] * v, col[1] * v, col[2] * v);
       g.lineWidth = n / 512 * (1.5 + rnd() * (rnd() < 0.2 ? 9 : 5.5));
       return { l, dx: Math.sin(a) * l, dy: Math.cos(a) * l, bend: 0 };
