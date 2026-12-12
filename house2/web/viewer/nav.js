@@ -285,7 +285,12 @@ export class Nav {
 
   // ---- the sweep -------------------------------------------------------------------------------------------------
   // from p0 (free) toward p1: the last free point along the move, the rest slid along the contact (3 contacts at most),
-  // then pushed out to margin m; result in `out`
+  // then pushed out to margin m; result in `out`.
+  // A contact is a move INTO a surface: inside the contact band (closer than m + 2 mm) the march stops only where the
+  // distance falls (at the start: where the move points against the surface's normal).  A move along the surface or
+  // away from it marches on, so a camera resting at the margin is as free to orbit, pan or zoom out as anywhere else
+  // (it had stopped at t = 0 whatever the direction: every move after a contact was frozen).  In the band the steps
+  // are a share of the true distance (a lower bound: no step crosses a surface); the push-out restores the margin.
   sweep(p0, p1, m, out) {
     let px = p0.x, py = p0.y, pz = p0.z, rx = p1.x - p0.x, ry = p1.y - p0.y, rz = p1.z - p0.z;
     let contacts = 0;
@@ -293,13 +298,21 @@ export class Nav {
       const L = Math.sqrt(rx * rx + ry * ry + rz * rz);
       if (L < 1e-7) break;
       const ux = rx / L, uy = ry / L, uz = rz / L;
-      let t = 0, hit = false, steps = 0;
+      let t = 0, hit = false, steps = 0, dPrev = Infinity;
       for (;;) {
         const d = this.dist(px + ux * t, py + uy * t, pz + uz * t) - m;
-        if (d <= 0.002) { hit = true; break; }
+        if (d <= 0.002) {
+          let inward;
+          if (t === 0) {
+            const n = this.grad(px, py, pz, G);
+            inward = ux * n.x + uy * n.y + uz * n.z < -0.02;
+          } else inward = d < dPrev - 1e-4 || d < -0.5 * m;
+          if (inward) { hit = true; break; }
+        }
         if (t >= L) break;
-        t = Math.min(L, t + Math.max(d * 0.8, 0.02));
-        if (++steps > 400) { hit = true; break; }
+        dPrev = d;
+        t = Math.min(L, t + Math.max(d * 0.8, d < 0.05 ? 0.4 * (d + m) : 0, 0.02));
+        if (++steps > 400) break;
       }
       px += ux * t; py += uy * t; pz += uz * t;
       if (!hit || it === 3) break;

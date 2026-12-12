@@ -37,7 +37,8 @@ Read from the images:
                dark bars between them are the risers; the aerial agrees within 0.1 m; frame 154700 shows the flight
                from the side)
     ledge N    a ledge on the NE wall from the end wall to 1.50 m from the NW end, 0.40 m wide, ~0.45 m deep (frame
-               022700: its sunlit outer strip; p26: the slab under the water beside the cover bar)
+               022700: its sunlit outer strip; p26: the slab under the water beside the cover bar), then two treads on
+               down to 1.86 / 2.17 m like the W flight (r6: p22's two sunlit slabs beyond it, p26, p29; STEPS_N)
     cover      NO lid strip in the water and no fat roll: the drum sits in its housing under the lid stones; what shows
                is the retracted cover's white web lying on the end beam's top and its slim white LEADING-EDGE BAR
                (round r3b).  Top-down frames 021500-022700 and 140500 (33-39 px / m) read along the whole end, the same
