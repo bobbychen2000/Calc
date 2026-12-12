@@ -282,7 +282,7 @@ export class Stage {
       if (off) this.resize();                          // leave the photograph's off-centre window
       this.needs = true;
     });
-    this.controls.addEventListener('start', () => { this.design = null; });   // the user moves: resizes keep their camera
+    this.controls.addEventListener('start', () => { this.design = this.designs = null; });   // the user moves: resizes keep their camera
 
     this.sky = new SkyDome();
     this.scene.add(this.sky.mesh);
@@ -472,7 +472,7 @@ export class Stage {
     }
     this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(fh / 2 / cam.f));
     this.fixed = { aspect: cam.w / cam.h, full };
-    this.design = null;
+    this.design = this.designs = null;
     this.controls.target.copy(this.camera.position).addScaledVector(fwd, 15);
     this.resize();
   }
@@ -480,9 +480,16 @@ export class Stage {
   // A named view is composed for a landscape screen (opts.aspect, 16:9).  On a narrower screen it keeps most of its
   // width: 'dolly' views (from outside the lot or above it) step back along their line of sight, 'fov' views (eye level
   // inside the lot, where stepping back would put a fence in front of the lens) widen the lens up to 74 deg instead.
+  // opts.portrait {pos, target, fov, aspect}: the view's own composition for a portrait screen (build.py VIEWS), used
+  // whenever the screen is taller than wide; it widens like a 'fov' view below its aspect (390 x 844 by default).  A
+  // 'dolly' that steps far enough back for a phone's width can put the lens behind the trees round the lot (the front
+  // view x2.37 stood 61 m out inside the context crowns: a frame of leaves) -- such views carry a portrait composition.
   setOrbit(pos, target, fov = 40, opts = {}) {
     this.fixed = null;
-    this.design = { pos: toGL(pos), target: toGL(target), fov, fit: opts.fit || 'fov', aspect: opts.aspect || 16 / 9 };
+    const p = opts.portrait;
+    this.designs = { land: { pos: toGL(pos), target: toGL(target), fov, fit: opts.fit || 'fov', aspect: opts.aspect || 16 / 9 },
+      portrait: p ? { pos: toGL(p.pos), target: toGL(p.target), fov: p.fov || fov, fit: 'fov', aspect: p.aspect || 390 / 844 } : null };
+    this.design = this.designs.land;      // the composition in use (resize picks it; nav.js clearDolly reads it)
     this.resize();
   }
 
@@ -491,7 +498,7 @@ export class Stage {
     let fov = d.fov;
     const pos = d.pos.clone();
     if (a < d.aspect) {
-      const cover = a < 1 ? 0.8 : 1;                              // portrait: 80 % of the composed width
+      const cover = a < 1 && d.aspect >= 1 ? 0.8 : 1;             // portrait: 80 % of the composed width
       let tv = Math.tan(rad(d.fov / 2)) * d.aspect * cover / a;   // tan(half vertical fov) that shows it
       const tvMax = Math.tan(rad(d.fit === 'dolly' ? d.fov / 2 + 6 : 37));
       if (d.fit === 'dolly' && tv > tvMax) pos.sub(d.target).multiplyScalar(tv / tvMax).add(d.target);
@@ -507,7 +514,10 @@ export class Stage {
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
-    if (this.design && !this.fixed) this.frameDesign(w / h);
+    if (this.designs && !this.fixed) {
+      this.design = this.designs.portrait && w < h ? this.designs.portrait : this.designs.land;
+      this.frameDesign(w / h);
+    }
     const full = this.fixed && this.fixed.full;
     this.camera.userData.baseView = full || null;
     if (full) {

@@ -150,7 +150,7 @@ function applyViewLight(s) {
 
 function setView(name, animate = false) {
   const m = state.meta, v = (m.views || {})[name], c = (m.cameras || {})[name];
-  if (v) stage.setOrbit(v.pos, v.target, v.fov || 40, { fit: v.fit, aspect: v.aspect });
+  if (v) stage.setOrbit(v.pos, v.target, v.fov || 40, { fit: v.fit, aspect: v.aspect, portrait: v.portrait });
   else if (c) stage.setPhotoCamera(c);
   else return false;
   state.view = name;

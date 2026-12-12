@@ -34,19 +34,35 @@ VIEWS = {
     # the share of the visible walls in direct sun and their mean cos, out/tmp/light_r2/litfrac.py).  front / entry /
     # aerial 255 / 34-38: the west faces, the diagonal entry porch and the north front in raking sun (front 48 %, entry
     # 35 %; 290 / 32 had lit 27 / 17 %) -- an early-summer-morning direction ~25 deg north of what the sun reaches at
-    # that height, chosen for the picture
+    # that height, chosen for the picture.  2026-12-12 (round 6): 262 / 30 instead -- the video's same-day suns put world
+    # +Y at true ~180 (their declinations agree within 0.5 deg there, 2.7 deg at 130 / 230), and at latitude ~37.4 a sun
+    # at world 255 / 34-38 stands 4-8 deg north of the solstice path (unreachable); 262 / 30 lies on it (a June morning,
+    # dec 23.5), lights the same faces (front 46 % at cos 0.60, entry 31 %, aerial 53 %: out/tmp/r6/light/litfrac.py)
+    # and casts the shadows in the photographs' sense.
+    # portrait: the composition for a screen taller than wide (stage.js setOrbit / frameDesign).  The 16:9 'dolly'
+    # stepped x2.37 back on a 390 x 844 phone, 61 m out into the context crowns (front: leaves only) and to 184 m over the
+    # backdrop forest (aerial: the house a fifth of the width, rows 0.45-0.54).  Ray-checked class maps
+    # (out/tmp/r6/light/frame.py, fr_cmp2.png / fr_cmp3.png): front -- the house across the full width, foliage 19 %,
+    # sky 28 %, lawn 39 %, a house wall on the axis at 27 m; aerial -- steeper (45 deg) and nearer, house + pool + yard
+    # across 0.81 of the width, no sky
     'front': dict(label='Front', pos=(-38.0, -31.0, 2.2), target=(-16.8, -16.5, 3.0), fov=48, fit='dolly',
-                  sun=dict(az=255.0, el=34.0)),
+                  portrait=dict(pos=(-41.0, -33.5, 4.5), target=(-19.0, -16.8, 3.2), fov=70),
+                  sun=dict(az=262.0, el=30.0)),
     'aerial': dict(label='Aerial', pos=(-58.0, -62.0, 38.0), target=(-12.0, -8.0, 2.0), fov=42, fit='dolly',
-                   sun=dict(az=255.0, el=38.0)),
+                   portrait=dict(pos=(-55.6, -59.1, 69.2), target=(-12.0, -8.0, 2.0), fov=60),
+                   sun=dict(az=262.0, el=30.0)),
     # rear / pool 72 / 48: the pool-side (+Y) and +X walls lit at 39 % (cos 0.60 / 0.47); the video session's 48 / 61
-    # lit them at grazing (cos 0.35-0.38), the rear photos' ~321 / 40 left them in open shade (2 %)
+    # lit them at grazing (cos 0.35-0.38), the rear photos' ~321 / 40 left them in open shade (2 %).  2026-12-12: 40 / 48
+    # -- 72 stood 18 deg off the rear camera's back (a front-lit, flat facade: the columns' and bump-outs' shadows hidden
+    # behind them); 40 is 50 deg off it, the facade still sunlit (rear 29 % of the walls, cos 0.45; pool 35 %, cos
+    # 0.48), shadow edges 11.7 -> 12.2 / 6.9 -> 8.4 per 100 wall px; on the sun's path (a March / September afternoon,
+    # dec ~2.5); 105 / 45, the other side, lies 12 deg north of the solstice path
     'rear': dict(label='Rear', pos=(11.9, -3.3, 3.6), target=(-3.1, -3.4, 3.8), fov=72,           # p21's vantage
-                 sun=dict(az=72.0, el=48.0)),
+                 sun=dict(az=40.0, el=48.0)),
     'pool': dict(label='Pool', pos=(-4.2, 11.2, 1.6), target=(-1.75, -3.6, 1.2), fov=70,          # video frame 133.4 s
-                 sun=dict(az=72.0, el=48.0)),
+                 sun=dict(az=40.0, el=48.0)),
     'entry': dict(label='Entry', pos=(-26.3, -26.0, 1.65), target=(-18.8, -18.5, 2.2), fov=52,
-                  sun=dict(az=255.0, el=34.0)),
+                  sun=dict(az=262.0, el=30.0)),
     # play: p19's vantage over the chips (the old camera at (10, 10, 6) stood inside the plant belt's crowns), the sun
     # 36 deg off the camera's back so the frames and the swing set throw their shadows across the chips (47 % lit;
     # p19's own 324 / 41 stands right behind this camera: flat)

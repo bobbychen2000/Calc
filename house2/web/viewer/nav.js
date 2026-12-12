@@ -83,6 +83,7 @@ export class Nav {
     this.prevT = new THREE.Vector3();
     this.track();
     this.controls.addEventListener('start', () => { if (!this.user) { this.track(); this.user = true; } });
+    this.hookFraming();
     this.controls.addEventListener('change', () => this.onChange());
   }
 
@@ -101,6 +102,44 @@ export class Nav {
     cam.position.copy(p); cam.quaternion.copy(q); c.target.copy(t);
     cam.updateMatrixWorld();
     this.track();
+  }
+
+  // A screen narrower than a 'dolly' view's composition steps the camera back along its line of sight (stage.js
+  // frameDesign), and nothing looked at what stands there: the phone 'front' view ended 61 m out behind a belt of crowns
+  // (only leaves in the frame).  When any surface of the model lies on the line of sight beyond the composed position (a
+  // raycast per reframing, ~5 ms) the camera stays at the composed position and the lens widens instead, up to the 'fov'
+  // views' 74 deg.  (Stopping 2 m short of that surface left the camera 47 m out between shrubs filling both sides.)  A
+  // view that frames as composed (any 16:9 screen) or whose step back is clear (the aerial) is untouched.
+  hookFraming() {
+    const st = this.stage, orig = st.frameDesign;
+    if (typeof orig !== 'function') return;
+    st.frameDesign = (a) => { orig.call(st, a); this.clearDolly(); };
+  }
+
+  clearDolly() {
+    const d = this.stage.design, cam = this.camera;
+    if (!d || d.fit !== 'dolly') return;
+    const D0 = d.pos.distanceTo(d.target), D1 = cam.position.distanceTo(d.target);
+    if (!(D1 > D0 + 0.5)) return;
+    if (!this.solids) {
+      this.solids = [];
+      this.stage.scene.traverse((o) => { if (o.isMesh && o.userData.matName) this.solids.push(o); });
+    }
+    const dir = cam.position.clone().sub(d.target).divideScalar(D1);
+    const rc = new THREE.Raycaster(d.target.clone(), dir, D0, D1);
+    let hitD = Infinity;
+    for (const h of rc.intersectObjects(this.solids, false)) {
+      let o = h.object, vis = true;
+      for (; o; o = o.parent) if (!o.visible) { vis = false; break; }
+      if (vis) { hitD = h.distance; break; }
+    }
+    this.lastClear = { D0, D1, hit: hitD };
+    if (!(hitD < D1)) return;
+    const Dn = D0, rad = THREE.MathUtils.degToRad;
+    const tv = Math.min(Math.tan(rad(cam.fov / 2)) * D1 / Dn, Math.tan(rad(37)));
+    cam.position.copy(d.target).addScaledVector(dir, Dn);
+    cam.fov = Math.max(cam.fov, THREE.MathUtils.radToDeg(2 * Math.atan(tv)));
+    cam.lookAt(d.target);
   }
 
   track() {

@@ -138,8 +138,13 @@ SPA_FIT = (0.83, 0.43)       # spacing of the four floor fittings along x, y (fr
 # the housing from that opening to its leading-edge BAR (radius r, from y0 to W - y1, its ends on the beam), which runs
 # SKEWED to the lid edge -- its axis at x = x0 + skew * y -- with the housing's dark slot `crev` wide along its far side
 LID_EDGE, TROUGH_Z = -0.02, -0.19
-BEAM = (LID_EDGE + 0.025, 0.32, -0.073)
-COVER_BAR = dict(x0=0.066, skew=0.0245, r=0.034, y0=0.015, y1=0.135, crev=0.035, end=0.03)
+# r6: the housing's opening 18 mm (was 25) and the slot along the bar 25 mm (was 35): in the top-down frames 021500-022700
+# both read as ~1 px lines of contrast 0.65 / 0.8 against the render's 0.94 / 0.9 (out/tmp/r6/pool/xprof.py)
+BEAM = (LID_EDGE + 0.018, 0.32, -0.073)
+# the bar's ends are DOMES (p26: both tips round); its body from y0 to W - y1, the tips r further: p26 puts the SW tip at
+# y -0.02 (under the coping's edge, the body end 0.015 as before), the NE tip at W - 0.055 (p26), W - 0.06 (frame 133400),
+# W - 0.04 .. 0.045 (frames 021500 / 022700): r6, y1 0.135 -> 0.09 (round 3's 0.135 came from p26's older camera)
+COVER_BAR = dict(x0=0.066, skew=0.0245, r=0.034, y0=0.015, y1=0.09, crev=0.025, end=0.03)
 WALL_NW = BEAM[1]
 STEPS_S = ((1.3, 0.35, 0.20), (2.2, 1.10, 0.45), (2.6, 1.45, 0.70))    # (along the SW wall, out from it, depth)
 STEPS_W = ((1.55, 0.30), (1.86, 0.60), (2.17, 0.90))     # treads along the SW wall from the NW wall: (SE edge x, depth)
@@ -207,6 +212,14 @@ def _face(g, mat, pts, toward, **kw):
     g.poly(mat, pts, **kw)
 
 
+def _fan(g, mat, pts, toward):
+    """A convex planar polygon as a fan of triangles from its FIRST point, which must not lie on a run of collinear
+    points: unlike g.poly (earcut drops collinear points) every point stays a corner, so faces meeting along that run
+    share its vertices (no T-junction)."""
+    for i in range(1, len(pts) - 1):
+        _face(g, mat, [pts[0], pts[i], pts[i + 1]], toward)
+
+
 def _top(g, mat, x0, y0, x1, y1, z):
     _face(g, mat, [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], (0, 0, 1))
 
@@ -218,26 +231,29 @@ def _vwall(g, mat, a, b, z0, z1, toward):
     _face(g, mat, [(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], toward)
 
 
-def _band(g, mat, a, b, z0, z1, toward, cuts=()):
+def _band(g, mat, a, b, z0, z1, toward, cuts=(), splits=(), levels=()):
     """Vertical band over the plan segment a -> b between z0 and z1, with rectangular openings cuts = ((s0, s1, zlo,
-    zhi), ...) where s is the distance along a -> b: drawn as columns, so an opening may run through the band's edge."""
+    zhi), ...) where s is the distance along a -> b: drawn as columns, so an opening may run through the band's edge.
+    splits / levels: more column edges (distances along a -> b) / rows (heights), so the band shares its corners with
+    the faces round it (an opening's levels split every column)
+    (no T-junction: a vertex lying inside another face's edge left 1 px cracks through the shell, round 6)."""
     if z1 - z0 < 1e-6:
         return
     a, b = np.asarray(a, float), np.asarray(b, float)
     ln = np.linalg.norm(b - a)
     d = (b - a) / ln
-    ss = sorted(set([0.0, ln] + [min(max(v, 0.0), ln) for c in cuts for v in c[:2]]))
+    ss = sorted(set([0.0, ln] + [min(max(v, 0.0), ln) for c in cuts for v in c[:2]]
+                    + [v for v in splits if 1e-6 < v < ln - 1e-6]))
+    zz = sorted(set([z0, z1] + [v for v in [v for c in cuts for v in c[2:]] + list(levels) if z0 + 1e-6 < v < z1 - 1e-6]))
     for s0, s1 in zip(ss[:-1], ss[1:]):
         if s1 - s0 < 1e-6:
             continue
         p0, p1 = a + d * s0, a + d * s1
-        spans = [(z0, z1)]
-        for c0, c1, lo, hi in cuts:
-            if c0 <= s0 + 1e-9 and s1 <= c1 + 1e-9:
-                spans = [q for sp in spans for q in ((sp[0], min(sp[1], lo)), (max(sp[0], hi), sp[1]))]
-        for q0, q1 in spans:
-            if q1 - q0 > 1e-6:
-                _vwall(g, mat, p0, p1, q0, q1, toward)
+        for q0, q1 in zip(zz[:-1], zz[1:]):          # every column split at every opening's levels: shared corners
+            if any(c0 <= s0 + 1e-9 and s1 <= c1 + 1e-9 and lo <= q0 + 1e-9 and q1 <= hi + 1e-9
+                   for c0, c1, lo, hi in cuts):
+                continue
+            _vwall(g, mat, p0, p1, q0, q1, toward)
 
 
 def _disc(g, mat, c, n, r, seg=14):
@@ -247,6 +263,44 @@ def _disc(g, mat, c, n, r, seg=14):
     v = np.cross(n, u)
     a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
     _face(g, mat, [c + r * (math.cos(t) * u + math.sin(t) * v) for t in a], n)
+
+
+def _capsule(g, mat, a, b, r, n=20, rings=4):
+    """A tube from a to b (smooth, no flat caps) closed by a hemispherical dome at each end, the domes' rims shared with
+    the tube's end rings (the cover's leading-edge bar: p26 shows both tips round)."""
+    g.cylinder(mat, a, b, r, n=n, cap=False)
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = (b - a) / np.linalg.norm(b - a)
+    up = UP if abs(d @ UP) < 0.99 else np.array([1.0, 0.0, 0.0])
+    side = np.cross(d, up)
+    side /= np.linalg.norm(side)
+    upv = np.cross(side, d)
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)               # as Geo.cylinder / prism_smooth lay the section
+    rad = np.array([math.cos(t) * side + math.sin(t) * upv for t in ang])
+    for c, out in ((a, -d), (b, d)):
+        phis = np.linspace(0, np.pi / 2, rings + 1)
+        V, N, F = [], [], []
+        for k, ph in enumerate(phis[:-1]):
+            nr = math.cos(ph) * rad + math.sin(ph) * out
+            V += list(c + r * nr)
+            N += list(nr)
+        V.append(c + r * out)
+        N.append(out)
+        tip = len(V) - 1
+        for k in range(rings):
+            for i in range(n):
+                j = (i + 1) % n
+                p0, p1 = k * n + i, k * n + j
+                if k < rings - 1:
+                    q0, q1 = (k + 1) * n + i, (k + 1) * n + j
+                    F += [[p0, p1, q1], [p0, q1, q0]]
+                else:
+                    F += [[p0, p1, tip]]
+        V, N, F = np.array(V), np.array(N), np.array(F)
+        A, B_, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+        s_ = np.einsum('ij,ij->i', np.cross(B_ - A, C - A), (A + B_ + C) / 3 - c)
+        F = np.where((s_ < 0)[:, None], F[:, ::-1], F)                 # every face outward
+        g.mesh(mat).add(V, N, np.zeros((len(V), 2)), F)
 
 
 def _block(g, mat, x0, y0, x1, y1, z_top, z_bot, faces='xXyY'):
@@ -367,16 +421,26 @@ def build():
         return wl - float(np.interp(x, [p[0] for p in prof], [p[1] for p in prof]))
 
     # ---- floor (strips along the length; the deep ones darker) and the plaster walls ------------------------------
-    xk = sorted(set([xw, L, xs] + [p[0] for p in prof if p[0] > xw]))
+    xk = sorted(set([xw, L, xs] + [p[0] for p in prof if p[0] > xw]
+                    + [x + h * SKIMMER['w'] / 2 for x in SKIMMER['x'] for h in (-1, 1)]))
     cuts = []
     for a, b in zip(xk[:-1], xk[1:]):
         n = max(1, int(math.ceil((b - a) / 1.0)))
         cuts += list(np.linspace(a, b, n + 1)[:-1])
     cuts.append(L)
+    BK, BKO = 0.03, 0.04                         # the backing sheet: this far under the floor, this far past the walls
     for x0, x1 in zip(cuts[:-1], cuts[1:]):
         mat = PLASTER_DEEP if (x0 + x1) / 2 < DEEP_UNTIL * L else PLASTER
         y1 = ys if x0 >= xs - 1e-9 else W
-        _face(g, mat, [(x0, 0, fz(x0)), (x1, 0, fz(x1)), (x1, y1, fz(x1)), (x0, y1, fz(x0))], (0, 0, 1))
+        # the strip that ends at the spa's NW wall carries the spa's corner (xs, ys) in that edge: the next strip stops
+        # at ys, and a corner lying inside this strip's edge (a T-junction) drew a 1 px crack across the floor there (r6)
+        mid = [(x1, ys, fz(x1))] if abs(x1 - xs) < 1e-9 and y1 > ys + 1e-9 else []
+        _fan(g, mat, [(x0, 0, fz(x0)), (x1, 0, fz(x1))] + mid + [(x1, y1, fz(x1)), (x0, y1, fz(x0))], (0, 0, 1))
+        # a hidden backing of the same plaster BK under it and BKO past the walls: whatever seam is left reads as deep
+        # plaster through the water instead of the terrain beneath (the viewer lifts and absorbs it like the floor)
+        yb0, yb1 = -BKO, y1 + BKO
+        _fan(g, mat, [(x0, yb0, fz(x0) - BK), (x1, yb0, fz(x1) - BK)] + [(p[0], p[1] + BKO, p[2] - BK) for p in mid]
+             + [(x1, yb1, fz(x1) - BK), (x0, yb1, fz(x0) - BK)], (0, 0, 1))
         for y, nrm, on in ((0.0, (0, 1, 0), True), (W, (0, -1, 0), x0 < xs - 1e-9)):
             if on:
                 _face(g, mat, [(x0, y, fz(x0)), (x1, y, fz(x1)), (x1, y, TILE_BOT), (x0, y, TILE_BOT)], nrm)
@@ -385,6 +449,8 @@ def build():
     _vwall(g, PLASTER_DEEP, (xw, 0), (xw, W), fz(xw), TILE_BOT, (1, 0, 0))          # NW end
     _vwall(g, PLASTER, (L, 0), (L, ys), fz(L), TILE_BOT, (-1, 0, 0))                # SE end
     _vwall(g, PLASTER, (xs, ys), (xs, W), fz(xs), TILE_BOT, (-1, 0, 0))             # spa wall toward the NW
+    # column edges of the bands over those walls: the floor strips' corners at TILE_BOT and the NW wall's line
+    fcuts = [c for c in cuts if xw - 1e-9 <= c <= L + 1e-9]
 
     # ---- waterline tile, shadow gap, coping -----------------------------------------------------------------------
     zt = -(COPING_T + GAP)
@@ -392,11 +458,16 @@ def build():
     mouths = [[(x - sk['w'] / 2, W, sk['bot']), (x + sk['w'] / 2, W, sk['bot']), (x + sk['w'] / 2, W, zt - 0.004),
                (x - sk['w'] / 2, W, zt - 0.004)] for x in sk['x']]
     cuts = [(x - sk['w'] / 2 - LID_EDGE, x + sk['w'] / 2 - LID_EDGE, sk['bot'], zt - 0.004) for x in sk['x']]
-    for a, b, nrm, cc in (((LID_EDGE, 0), (L, 0), (0, 1, 0), ()), ((L, 0), (L, ys), (-1, 0, 0), ()),
-                          ((LID_EDGE, W), (xs, W), (0, -1, 0), cuts)):
-        _band(g, TILE, a, b, wl, zt, nrm, cc)                                 # the mosaic over the water ...
-        _band(g, UNDER, a, b, TILE_BOT, wl, nrm, cc)                          # ... and under it
-        _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
+    edges = {}                                       # column edges (local x) of each long wall's bands
+    for side, a, b, nrm, cc, sp in (('sw', (LID_EDGE, 0), (L, 0), (0, 1, 0), (), fcuts),
+                                    ('se', (L, 0), (L, ys), (-1, 0, 0), (), ()),   # (+ the dam top's level)
+                                    ('ne', (LID_EDGE, W), (xs, W), (0, -1, 0), cuts, [c for c in fcuts if c < xs])):
+        sp = [abs(c - LID_EDGE) for c in sp]
+        _band(g, TILE, a, b, wl, zt, nrm, cc, sp, (DAM_Z,) if side != 'sw' else ())   # the mosaic over the water ...
+        _band(g, UNDER, a, b, TILE_BOT, wl, nrm, cc, sp)                      # ... and under it
+        sp = sp + [v for c in cc for v in c[:2]]
+        _band(g, 'pool_gap', a, b, zt, -COPING_T, nrm, (), sp)
+        edges[side] = sorted(LID_EDGE + v for v in sp)
     for m in mouths:                                 # the skimmer mouths in the NE wall: dark throats, a white weir float
         (x0, _, z0), (x1, _, z1) = m[0], m[2]
         y1 = W + sk['deep']
@@ -432,10 +503,17 @@ def build():
         a, b = inner[i], inner[(i + 1) % 4]
         nrm = np.array([L / 2, W / 2]) - (a + b) / 2
         _vwall(g, 'coping', a, b, -COPING_T, 0.0, (nrm[0], nrm[1], 0))
-    # the underside of the overhang (seen from low across the water)
-    for x0, y0, x1, y1 in ((LID_EDGE, 0.0, L, OVERHANG), (LID_EDGE, W - OVERHANG, L, W), (L - OVERHANG, 0.0, L, W)):
-        _face(g, 'pool_gap', [(x0, y0, -COPING_T), (x1, y0, -COPING_T), (x1, y1, -COPING_T), (x0, y1, -COPING_T)],
-              (0, 0, -1))
+    # the underside of the overhang (seen from low across the water), its wall-side edge through the gap bands' column
+    # corners (no T-junction)
+    zc, ov = -COPING_T, OVERHANG
+    _fan(g, 'pool_gap', [(LID_EDGE, ov, zc), (LID_EDGE, 0.0, zc)] + [(x, 0.0, zc) for x in edges['sw']
+                                                                     if LID_EDGE < x < L] + [(L, 0.0, zc), (L, ov, zc)],
+         (0, 0, -1))
+    _fan(g, 'pool_gap', [(LID_EDGE, W - ov, zc), (LID_EDGE, W, zc)] + [(x, W, zc) for x in edges['ne']
+                                                                       if LID_EDGE < x < xs]
+         + [(xs, W, zc), (xi, W, zc), (L, W, zc), (L, W - ov, zc)], (0, 0, -1))
+    _fan(g, 'pool_gap', [(L - ov, 0.0, zc), (L, 0.0, zc), (L, ys, zc), (L, yi, zc), (L, W, zc), (L - ov, W, zc)],
+         (0, 0, -1))
 
     # ---- automatic cover: the housing's dark opening under the lid edge, the beam between it and the water, the
     # retracted cover's white web on the beam's top and its leading-edge bar, skewed to the lid edge -----------------
@@ -464,9 +542,9 @@ def build():
           (0, 0, 1))                                                           # the beam's tiled top round it
     _face(g, ROLL, [(b0, ya, bz + 0.001), (ax(ya), ya, bz + 0.001), (ax(yb), yb, bz + 0.001), (b0, yb, bz + 0.001)],
           (0, 0, 1))                                                           # the web over the housing
-    _vwall(g, TILE, (b1, 0), (b1, W), wl, bz, (1, 0, 0))                       # the beam's face
-    _vwall(g, UNDER, (b1, 0), (b1, W), TILE_BOT, wl, (1, 0, 0))
-    g.cylinder(BAR, (ax(ya), ya, bz + cb['r']), (ax(yb), yb, bz + cb['r']), cb['r'], n=20)
+    _band(g, TILE, (b1, 0), (b1, W), wl, bz, (1, 0, 0), levels=(DAM_Z,))       # the beam's face
+    _band(g, UNDER, (b1, 0), (b1, W), TILE_BOT, wl, (1, 0, 0), levels=(SKIMMER['bot'],))
+    _capsule(g, BAR, (ax(ya), ya, bz + cb['r']), (ax(yb), yb, bz + cb['r']), cb['r'], n=20)
     # the lid's joint runs on across the SW coping (a dark line in p23 and p26)
     _top(g, 'pool_gap', LID_EDGE - 0.006, outer[0][1] + 0.01, LID_EDGE + 0.006, OVERHANG, 0.003)
 
@@ -483,11 +561,14 @@ def build():
     # ---- spa -------------------------------------------------------------------------------------------------------
     # dam top (mosaic, a step below the coping): an L along the two pool sides
     zd = DAM_Z
-    _top(g, MOSAIC, xs, ys, L, yi, zd)
-    _top(g, MOSAIC, xs, yi, xi, W, zd)
-    for a, b, nrm in (((xs, ys), (L, ys), (0, -1, 0)), ((xs, ys), (xs, W), (-1, 0, 0))):     # outer faces
-        _vwall(g, MOSAIC, a, b, wl, zd, nrm)
-        _vwall(g, UNDER, a, b, TILE_BOT, wl, nrm)
+    # one L-shaped top, a fan from its inner (reflex) corner through the outer face's column corners (no T-junction)
+    fx = [c for c in fcuts if xs < c < L]
+    _fan(g, MOSAIC, [(xi, yi, zd), (xi, W, zd), (xs, W, zd), (xs, ys, zd)] + [(c, ys, zd) for c in fx]
+         + [(L, ys, zd), (L, yi, zd)], (0, 0, 1))
+    for a, b, nrm, sp, lv in (((xs, ys), (L, ys), (0, -1, 0), [c - xs for c in fx], ()),
+                              ((xs, ys), (xs, W), (-1, 0, 0), (), (SKIMMER['bot'],))):   # outer faces
+        _band(g, MOSAIC, a, b, wl, zd, nrm, (), sp)
+        _band(g, UNDER, a, b, TILE_BOT, wl, nrm, (), sp, lv)
     for a, b, nrm in (((L, ys), (L, yi), (-1, 0, 0)), ((xs, W), (xi, W), (0, -1, 0))):     # the pool walls' tile over
         _vwall(g, TILE, a, b, zd, zt, nrm)                                               # the dam's two ends (p22)
         _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
@@ -496,7 +577,7 @@ def build():
     for a, b, nrm, dam in (((xi, yi), (L, yi), (0, 1, 0), True), ((xi, yi), (xi, W), (1, 0, 0), True),
                            ((xi, W), (L, W), (0, -1, 0), False), ((L, yi), (L, W), (-1, 0, 0), False)):
         top = zd if dam else zt
-        _vwall(g, MOSAIC if dam else TILE, a, b, sw, top, nrm)
+        _band(g, MOSAIC if dam else TILE, a, b, sw, top, nrm, levels=() if dam else (zd,))
         _vwall(g, UNDER, a, b, TILE_BOT, sw, nrm)
         if not dam:
             _vwall(g, 'pool_gap', a, b, zt, -COPING_T, nrm)
