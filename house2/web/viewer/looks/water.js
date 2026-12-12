@@ -34,10 +34,20 @@ export const WATER = {
   // 0.6 x.  (A first try at red 0.55 / plaster 0.25 0.51 0.56: B-R right at p22 / p26 but 022700's shallow floor lost
   // its red -- 40 against the video's 77 -- v153500 over-saturated, and the obliques fell to 0.72 - 0.85 of the photos;
   // the stills and the video frames disagree on the water's saturation, this sits between them)
-  absorb: [0.46, 0.045, 0.012],          // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
+  // r6 pool fix r2 (judge: from above 1.39 x and sky-cyan at 022700, obliques 0.83 - 0.95): variants measured with the
+  // judge's tone.py (whole-water median lum, render / photo; deck in the same frame 1.07 / 0.96 / 0.98):
+  //   plaster / absorb / Fresnel gain        022700   p22    133400   p21
+  //   0.30 .54 .59 / .46 .045 .012 / 1.0       1.25    0.87   0.85    1.15   (the r6 middle setting + the bounce)
+  //   0.41 .44 .46 / .50 .075 .040 / 0.8       1.04    0.79   0.76     -
+  //   0.42 .40 .42 / .51 .092 .055 / 1.0        -      0.68   0.69     -     (fits 022700's colours: 0.95, 31 123 134)
+  //   0.42 .40 .42 / .51 .092 .055 / 2.0       0.95    0.51   0.63    0.87   (more reflection: p22 a dark mirror of the hedges)
+  // no single floor fits both: from above the floor must be ~0.55 x darker than the obliques allow (the stills are
+  // polariser-like: R ~15 and almost no reflection at p22's grazing angles).  Chosen: between the first two rows, the
+  // plaster a less blue grey (022700's floor is G ~ B), and 0.75 of the Fresnel reflectance above normal incidence.
+  absorb: [0.48, 0.060, 0.026],          // 1 / m (pure water: red 0.3 - 0.4, green 0.04 - 0.06, blue 0.01 - 0.02)
   scatter: [0.006, 0.020, 0.026],        // albedo of the light scattered back by the water itself
   scatterK: 0.10,                        // 1 / m
-  plaster: [0.30, 0.54, 0.59],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172;
+  plaster: [0.36, 0.49, 0.52],            // linear albedo of the blue-grey pebble plaster (p21: the water 58 157 172;
                                          // r4: red 1.2x, blue held -- p21 85 154 165 / p22 17 138 156 in the sun)
   ripple: 1.0,                           // global ripple amplitude
   // slope layers: tile size (m), drift (m / s) x, z, rms slope per axis
@@ -52,7 +62,7 @@ export const WATER = {
   floorSky: 0.70,
   bounce: 1.0,
   // Fresnel of the rippled sheet: gain on the reflectance above normal incidence, exponent (r4b 4.4)
-  fresnel: [1.0, 4.4],
+  fresnel: [0.75, 4.4],
   spaPlaster: [0.12, 0.135, 0.145],      // 'spa_plaster': the spa's dark finish (022700: the spa well 26 56 69 beside the deep end 28 123 134)
   lightDusk: [0.72, 0.95, 1.0, 5.5],     // colour and intensity of the pool lights at dusk
   skyline: { day: [0.050, 0.070, 0.040], dusk: [0.020, 0.024, 0.022] },   // 'low' only: what stands round the yard

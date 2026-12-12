@@ -121,7 +121,10 @@ SUNS = {
 # onto the deck through the registered frames, sd 0.1-0.5 deg over 3-5 frames a move; for the rear ground moves the
 # light pattern itself -- per material and facing class, predicted-lit samples brighter than predicted-shaded ones (AUC)
 # over the hard casters -- on 3-4 frames a move, independent of the umbrella)
-_SESSIONS = [((14000, 16000), dict(az=33.0, el=59.0)), ((24000, 28300), dict(az=33.0, el=59.0)),   # front: in shade
+# front moves (round 6 light): measured on the disputed samples (out/tmp/r6/light/sundisp.py, ground / plants
+# excluded): v25000 30 / 60 (0.911; 40 / 60-65 0.874, 20 / 60 0.797), v15000 20-30 / 60 (0.814 / 0.811) -- was 33 / 59
+# by analogy with the pool moves, never measured
+_SESSIONS = [((14000, 16000), dict(az=30.0, el=60.0)), ((24000, 28300), dict(az=30.0, el=60.0)),   # front: in shade
              # pool top-down: tip 29.5 / 65.2 (5 frames), AUC 30 / 65; the pool's underwater shadow bands read shorter
              # than the render's because the water refracts them (x ~0.72 at el 65), not a different azimuth
              ((21500, 22800), dict(az=29.5, el=65.0)),
@@ -137,9 +140,11 @@ _SESSIONS = [((14000, 16000), dict(az=33.0, el=59.0)), ((24000, 28300), dict(az=
              # where the frames show +X trim at 0.60 and +X shingle 0.23 (linear, predicted-lit) against 0.08 / 0.02 in
              # the predicted eave band under the two-storey gutter
              ((130000, 138500), dict(az=48.0, el=61.0)), ((153500, 156500), dict(az=48.0, el=61.0))]  # rear ground
+# sky 'deep': the drone camera's sky as seen (sky.js SKIES.day.deep, fitted on v25000 / v153500 / v133400: a deeper
+# blue, almost no brightening on the sun's side; v25000's sky read 1.42 x the frame's Y at B/R 2.7 against 4.7)
 for (_t0, _t1), _s in _SESSIONS:
     for _ms in range(_t0, _t1 + 1, 100):
-        SUNS[_V % _ms] = dict(_s)
+        SUNS[_V % _ms] = dict(_s, sky='deep')
 # the default sun = the front view's (until 2026-12 one sun for every view, az 345 / el 50: the winter aerial's
 # azimuth, which left the street front AND the pool-side walls in open shade)
 SUN = dict(VIEWS['front']['sun'])

@@ -408,7 +408,7 @@ export class Stage {
   // a per-image dome (build.py SUNS sky: 'haze' = the winter aerials' milky sky, sky.js SKIES.day.haze): the sky AS
   // SEEN only -- the light, the reflections' map and the exposure stay the day's; the next view without it clears it
   setSkyKey(key) {
-    key = key === 'haze' ? 'haze' : null;
+    key = key === 'haze' || key === 'deep' ? key : null;      // sky.js SKIES.day.haze (winter aerials) / .deep (the video)
     if (key === (this.domeKey || null)) return;
     this.domeKey = key;
     this.sky.set(this.skyKey, this.sky.mat.uniforms.uSunDir.value, this.skyKey === 'day' ? key : null);

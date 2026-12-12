@@ -1941,6 +1941,7 @@ def _terrain():
     _strip(geo, 'mulch', rest.intersection(img).intersection(band), soft)
     _surface(geo, 'ground_far', rest.difference(img))
     _wall_lips(geo, placed + [('mulch', rest.intersection(img), None, 'rest')])
+    _flight_lips(geo, placed, soft, softs)
     return geo, apron
 
 
@@ -1980,7 +1981,7 @@ def _wall_lips(geo, placed):
                     mats[m] = mat
                 up = np.array([LAWN_UP.get(m_, 0.0) if m_ else 0.0 for m_ in mats]) + 0.003
                 face = Q + sg * Nn[i] * 0.002
-                n3 = np.r_[sg * Nn[i], 0.0]
+                n3 = np.r_[-sg * Nn[i], 0.0]            # facing the wall: it is seen from across the cap
                 for j in range(len(t) - 1):
                     if zg[j] + up[j] <= ztop[j] and zg[j + 1] + up[j + 1] <= ztop[j + 1]:
                         continue
@@ -1990,6 +1991,70 @@ def _wall_lips(geo, placed):
                     pa, pb = face[j], face[j + 1]
                     _face(geo, mat, [(pa[0], pa[1], z0a), (pb[0], pb[1], z0b), (pb[0], pb[1], z1b), (pa[0], pa[1], z1a)],
                           [(0.0, z0a), (L / (len(t) - 1), z0b), (L / (len(t) - 1), z1b), (0.0, z1a)], n3)
+
+
+
+def _flight_lips(geo, placed, soft, softs):
+    """Along a flight's open sides and top end the ground beside it can stand above the stair (the gravel path 4 cm
+    over the patio stairs' landing, the bed beside its upper treads): the ground's cut edge on the hole is carried
+    down onto the stair by a vertical face of that ground, facing the stair (round 6, judge r1 fix pass: a see-through
+    slot at the patio stairs' top seen from the play area, v124700)."""
+    import shapely
+    wf = wall_footprints()
+    shapely.prepare(wf)
+    for f in _flights():
+        o, d, s, wa, wb, L = _flight_frame(f['lo'][0], f['lo'][1], f['hi'][0], f['hi'][1], f['sides'], f['widen'])
+        nr = f['n_treads'] + 1
+        z_lo, z_hi = f['z_lo'], f['z_hi']
+        rise = (z_hi - z_lo) / nr
+        land = f['landing']
+        run = (L - land) / (nr - 1)
+        last = nr - 1 if land > 0.05 else nr - 2
+        sgn = 1.0 if wb > wa else -1.0
+        edges = []                                       # (stations or across-coords, plan points, inward, tops)
+        for on, w, inward in ((f['cheeks'][0], wa, sgn), (f['cheeks'][1], wb, -sgn)):
+            if on:
+                continue
+            br = np.r_[np.arange(nr) * run, L]
+            for s0, s1 in zip(br[:-1], br[1:]):
+                if s1 - s0 < 1e-4:
+                    continue
+                i = int(min(max(np.floor((s0 + s1) / 2 / run), 0), last))
+                st = np.linspace(s0, s1, max(2, int(np.ceil((s1 - s0) / 0.1)) + 1))
+                Q = o[None] + d[None] * st[:, None] + s[None] * w
+                edges.append((st, Q, s * inward, z_lo + rise * (i + 1)))
+        ww = np.linspace(min(wa, wb), max(wa, wb), max(2, int(np.ceil(abs(wb - wa) / 0.1)) + 1))
+        edges.append((ww, o[None] + d[None] * L + s[None] * ww[:, None], -d, z_hi if land > 0.05 else z_hi - 0.01))
+        for t, Q, inw, top in edges:
+            out = Q - inw[None] * 0.02
+            pts = shapely.points(out[:, 0], out[:, 1])
+            mats = np.full(len(t), None, object)
+            zs = np.asarray(soft(out[:, 0], out[:, 1]), float)
+            for mat, pg, hz, _ in placed:
+                if pg.is_empty:
+                    continue
+                m = shapely.contains(pg, pts) & (mats == None)            # noqa: E711
+                if not m.any():
+                    continue
+                mats[m] = mat
+                if hz is not None:
+                    zs[m] = hz(out[m, 0], out[m, 1])
+                elif mat in LAWN_UP:
+                    zs[m] = softs[LAWN_UP[mat]](out[m, 0], out[m, 1])
+            inwall = shapely.contains(wf, pts)
+            zs = zs + 0.003
+            face = Q - inw[None] * 0.002
+            n3 = np.r_[inw, 0.0]
+            for j in range(len(t) - 1):
+                if inwall[j] or inwall[j + 1] or (zs[j] <= top and zs[j + 1] <= top):
+                    continue
+                mat = mats[j] or mats[j + 1] or 'mulch'
+                z0 = top - 0.01
+                z1a, z1b = max(zs[j], z0), max(zs[j + 1], z0)
+                pa, pb = face[j], face[j + 1]
+                dl = float(np.linalg.norm(pb - pa))
+                _face(geo, mat, [(pa[0], pa[1], z0), (pb[0], pb[1], z0), (pb[0], pb[1], z1b), (pa[0], pa[1], z1a)],
+                      [(0.0, z0), (dl, z0), (dl, z1b), (0.0, z1a)], n3)
 
 
 def _far(geo, apron):

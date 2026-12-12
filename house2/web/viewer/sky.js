@@ -54,7 +54,12 @@ export const SKIES = {
       // An upright face's light 1.14 -> 1.26, one under a porch roof ~1.07 -> 1.09, a level face 1.43 -> 1.59 (the
       // photos' shaded paving 1.56 against the render's 1.28-1.47); the luminance unchanged.  Not in the white model
       // (stage.js `white`, skyRadiance `neutral`): the clay keeps the uniform desat.
-      desatLo: 0.25, desatG: 0.3, diffSat: [1.29, 1.97, 3.1, 3.5],
+      // 2026-12-12 (round 6): upright 1.97 -> 2.8 (an upright face's open-shade light B/R ~1.27 -> ~1.42, luminance
+      // kept): the cream trim's open-shade / sunlit B/R, same image, photo 1.45 (v153500) against the render's 1.29, and
+      // the open-shade trim's B/R itself 1.27-1.44 in hero / p21 / v25000 / v153500 against 1.10-1.14 (ray-cast
+      // classes, round 6 objective; level faces matched already and keep 1.29).  The walls under a roof take their warm
+      // hue in looks/cover.js (covHid)
+      desatLo: 0.25, desatG: 0.3, diffSat: [1.29, 2.8, 3.1, 3.5],
     },
     lightDesat: 0.8,            // (read by looks/water.js)
     // the WINTER AERIALS' sky as seen (build.py SUNS sky 'haze': p28 / p29; stage.js setSkyKey): a pale, milky blue
@@ -64,6 +69,15 @@ export const SKIES = {
     haze: {
       dome: [[0, 0xd6e4f4], [4, 0xd9e6f5], [8, 0xd8e6f6], [15, 0xbcd3ef], [30, 0x8fb4e4], [45, 0x76a2dc], [90, 0x6290d2]],
       toward: [0.12, 0.12, 0.10], glowCol: [0.45, 0.43, 0.32],
+    },
+    // the VIDEO's sky as seen (build.py _SESSIONS sky 'deep': every drone session; stage.js setSkyKey): the drone's
+    // camera shows a deeper blue with almost no brightening on the sun's side -- fitted on the blue-sky pixels (>= 10 deg,
+    // B - R > 40) of v25000 (sun 37-76 deg away), v153500 and v133400 (64-142 deg) per elevation band (round 6,
+    // out/tmp/r6/light/p2/skyfit2.py): sRGB rms 21.3 with the listing photos' dome -> 4.9 (v25000 14-18 deg: photo
+    // (113, 172, 229), day dome (167, 200, 253), this (123, 173, 239)).  The dome only: light and exposure stay the day's
+    deep: {
+      dome: [[0, 0xb4d2f2], [4, 0xa4c8f0], [10, 0x84b8f2], [20, 0x6298e6], [30, 0x4a88dc], [45, 0x2c6ccf], [90, 0x2058b6]],
+      toward: [0.047, 0.047, 0.036], glowCol: [0.27, 0.255, 0.18],
     },
   },
   // An OVERCAST day (the winter porch shots p23 / p24: no cast shadow anywhere, the sky white-grey): no sun (stage.js
