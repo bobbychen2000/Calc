@@ -1523,7 +1523,7 @@ export function register(lib) {
   lib.add('deck_flashing', (ctx) => metal(ctx, [0.42, 0.43, 0.44], 0.5, 0.7));
   lib.add('conduit', (ctx) => metal(ctx, [0.34, 0.35, 0.36], 0.5, 0.75));
   lib.add('chimney_shroud', (ctx) => metal(ctx, [0.36, 0.34, 0.31], 0.5, 0.7));
-  lib.add('vent_metal', (ctx) => metal(ctx, [0.14, 0.14, 0.15], 0.55, 0.5));
+  lib.add('vent_metal', (ctx) => metal(ctx, [0.46, 0.46, 0.47], 0.5, 0.6));   // r6: galvanised (p29 / p28: light dots, not black)
   lib.add('vent_white', (ctx) => paint(ctx, [0.74, 0.74, 0.72], 0.45));
   lib.add('dish_white', (ctx) => paint(ctx, [0.72, 0.72, 0.70], 0.4));
 
@@ -1597,7 +1597,7 @@ export function register(lib) {
   // the panel over the mantel: plain dark slate, ~0.06 (p22 / p24: one even dark field; its relief only in the light)
   // r4b (checker / p24 at full size: a LIGHT grey slate, ~0.8 of the stones round it -- 130 against 160 overcast; p26 51
   // in shade): ~0.16, the X / diamond ridges a shade lighter (the cap's box tint below)
-  lib.add('yard_panel_slate', (ctx) => surface(ctx, { color: [0.150, 0.157, 0.166], roughness: 0.78,
+  lib.add('yard_panel_slate', (ctx) => surface(ctx, { color: [0.30, 0.31, 0.33], roughness: 0.78,   // r6: mid blue-grey (looks judge: it rendered flat black)
     detail: { kind: 'grit', size: 0.21, albedo: 0.10, normal: 0.25 }, macro: { s1: 1.7, s2: 5.3, amount: 0.05 } }));
   // the sand pit under the play tower (yard zone, p19 in shade): fine, raked, a few darker damp patches
   lib.add('yard_sand', (ctx) => surface(ctx, { ...groundTex(ctx, 'h2sand', { tile: 1.2, ox: 517, oy: 91, cloud: 0.12, grain: 0.10, speck: 0.08, warm: 0.03, relief: 0.003 }),
