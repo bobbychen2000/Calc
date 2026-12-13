@@ -121,21 +121,41 @@ photos (CPU, ~20 min).
   albedo set) into out/swatch_*.jpg (never committed) for full builds; the viewer's looks for house 2's material names
   are in `web/viewer/looks/house2.js` (unknown names fall back to the GLB's colour).  Packaging ships the whole viewer
   folder and every swatch the meta lists.  White-model-only bundle: `python3 web/package.py --white`.
+- Navigation limits (round 6; the owner, from a phone: "one shouldn't be able to navigate in unless we start fleshing
+  out internals"): `model/nav.py` writes meta 'nav' at build time from the zones' own data (closed storey columns, porch
+  ceiling, a slab per roof plane, oriented boxes for the yard / roof details / porch pieces / trunks, a 0.5 m terrain
+  field + a coarse far field); `web/viewer/nav.js` sweeps every user camera change against it (0.30 m margin, slides
+  along a contact, the straight chord checked too, corrections move the orbit target, never the camera; pan region
+  PAN_R 70 m, zoomOn retarget <= 60 m); named views / photo cameras are never touched; ?nav=0 switches it off.
+  build.py prints a line for any view / photo camera that starts within the margin.
 - Artifact: https://claude.ai/artifact/4XqAGij5ZB9PctWLKJ86qx (private; v1 white model only, v2 the textured model with
-  the white-model toggle, v3 = the round-5 checkpoint, 2026-12-12; update it in place from a clean checkout's build:
-  python3 web/package.py --model-dir DIR, then publish dist's index.html with ARTIFACT.json's file map).
+  the white-model toggle, v3 = the round-5 checkpoint, 2026-12-12, v4 = the round-6 build, 2026-12-13; update it in
+  place from a clean checkout's build: python3 web/package.py --model-dir DIR, then publish dist's index.html with
+  ARTIFACT.json's file map).
 
-## Status (paused 2026-12-12: the owner said "This is actually fine for now")
-Score target: 8/10 on every lens (as the PC-12).  Independent checks at the pause: house 7.5, roof details 7, ground
-7.4 (all with a second fix pass after the check), yard 7.5 (second pass not run), pool not reached in round 5, light
-round 5 done but its check not run; planting 4.5 and backdrop 4 (judged; their round-5 fixes started and were cut off
-by a usage limit -- partial, unchecked edits in planting.py / backdrop.py / cards.js / house2.js build and render
-cleanly).  Cameras: p22 / p23 / p24 joint bundle ~1 px held-out; p18, p20, v133400, v124700 good; hero / p01 refit
-(level, bundle) but REJECTED by their checker (held-out up to 22 / 33 px -- refit with p29 weighted up); p19 poor.
-Open items to resume with: yard -- the balcony-gable lounge chairs ~1.0-1.3 m too far west, the PB table's short cross
-bench, armless horizontal-slat dining chairs; house -- the FG block wants a roof_solve re-solve (apex ~7.61, centre line
-~0.13 m SE, rake overhang ~0.75 m); fireplace cap 1.42 m wide, top 4.03, ~0.15 m further NE (triangulated); north-porch
-NE column 0.36 m square at (-11.505, 6.721); looks -- yard_fieldstone x1.3, light-linen cushions, PB ceiling
-soffit_white; planting -- the blob belts / hedges still read as boulders (a new approach, not more tuning), birch crown
-open with white forked stems, ragged redwoods, fruit trees as card clumps; backdrop -- approach-frame ridge 1.1 deg high,
-lollipop near ring, far-field shimmer, the bay strip, bead-string poplars.
+## Status (round 6 done 2026-12-13)
+Owner's bar since round 6 ("Let's not overshoot. 7.5 is fine unless there's anything major left or we're very close to
+8"): a lane is accepted at >= 7.5 with no major issue of its own; at 7.8-7.9 it gets one extra pass toward 8.  Foliage
+(planting + backdrop) is parked ("everything to 8/10 except foliage").  Round 6 = per-lane loops (an independent judge,
+a fixer, a fresh judge; workflow script house2-r6b-loop.js in the session's workflows; state and judge reports under
+out/tmp/r6/state/, renders under out/tmp/r6/judge_*):
+ground 8.0 (7.5 -> 7.8 -> 8.0), roof details 7.7, nav 7.7 (5 -> 6.5 -> 7.7), yard 7.6, house 7.5, pool 7.5, light 7.5,
+looks 7.5 (6.2 -> 7.0 -> 7.5) -- all accepted, no major left; then the lead set yard_panel_slate mid blue-grey and
+vent_metal galvanised (both flagged by the looks / roof judges).  Planting 4.5 and backdrop 4 (round 5, unchanged).
+Front photo cameras (hero / p01 / v25000) NOT accepted: hero and p01 are one photo at two crops and now share one
+centre / heading (the round-5 fits stood 1.16 m apart), but held-out residuals stay ~3-10 px median / 10-30 px max
+against the strict 3 / 8 px rule: only 6-9 p29 anchors are visible in the front frames, and the judges disagree on the
+reference (raw vs AERIAL_SHIFTed p29 rays).  The fitters' triangulation says the two-storey front sits 0.17-0.23 m south
+of roof_3d (AERIAL_SHIFT on storey 2 at the front?) and the garage's south gable front ~0.53 m too far north (y -3.92,
+apex z ~4.36) -- house-lane questions, not done.
+Open minors (from the last judges): roof details -- heavy white gutter outline from above, chimney_s cap deck dark, a
+missing PB north downspout, the core deck rim, valley width; looks -- the p18 orchard bank featureless, chip / orchard
+flecks read as confetti, mulch not red enough (~(0.17, 0.10, 0.065)), flagstone a little yellow, wall_block too regular;
+ground -- planter_terrace SW mulch bank steep, wall_fireplace_east cap thin and ~0.10 m south, a 4.6 cm step at the
+driveway / walk junction, the rear named view's bottom-left wall cap (block_cap, z 1.89, 3-4 m from the camera) reads
+as a flat grey slab; nav -- zoom-out held at the phone rear view and 17 photo cameras by a thin solid behind the camera
+(orbit first), a 1-16 cm sawtooth at contact, orbits stop on a wall instead of sliding round it, wheel-in retargets carry
+the camera 25-65 m past the cursor; house -- curved BG gable brackets, BG rake / vent proportions, the PB north window's
+muntins, the front triple window's eave detail; yard -- bar SW knee space, stools / coffee table / grill sizes, club
+chair frames; light -- warm covered bounce, winter p28 contrast, dusk too bright, the v25000 sky; pool -- water from
+above too cyan, a lit wedge on the NW floor (p22).
