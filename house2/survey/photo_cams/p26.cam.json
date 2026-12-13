@@ -1,0 +1,34 @@
+{
+ "photos/p26_cacb52.jpg": {
+  "w": 2500,
+  "h": 1475,
+  "f": 1529.046482459193,
+  "cx": 1279.7728120588831,
+  "cy": 840.4403527570971,
+  "k1": 0.0,
+  "R": [
+   [
+    -0.70863106,
+    -0.70557921,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   [
+    0.70557921,
+    -0.70863106,
+    0.0
+   ]
+  ],
+  "C": [
+   -8.4797,
+   8.4279,
+   1.6354
+  ],
+  "rms": 1.37,
+  "src": "round 5 rearS: LEVEL (pitch = roll = 0, free f / principal point) on pool corners, dam, bar crown, NE coping edge, deck aerial rays"
+ }
+}

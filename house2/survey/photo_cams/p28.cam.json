@@ -1,0 +1,34 @@
+{
+ "photos/p28_7ae0dd.jpg": {
+  "w": 2500,
+  "h": 1875,
+  "f": 2089.917095408549,
+  "cx": 1250.0,
+  "cy": 937.5,
+  "k1": 0.0,
+  "R": [
+   [
+    -0.6163813,
+    0.78743887,
+    -0.00375786
+   ],
+   [
+    0.23607036,
+    0.18023121,
+    -0.95487564
+   ],
+   [
+    -0.75122891,
+    -0.58945461,
+    -0.29698213
+   ]
+  ],
+  "C": [
+   51.333,
+   33.6812,
+   39.0814
+  ],
+  "rms": 1.17,
+  "src": "round 5 camera lane (video): tools/fit_world.py on p28.pairs.json (pool coping edges + 453 orbit-frame matches lifted to SfM points), a pinhole fitted directly (cams_fixed k1 -0.032 not needed); scratch out/tmp/cams_r5/video"
+ }
+}
