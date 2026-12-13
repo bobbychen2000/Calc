@@ -39,6 +39,10 @@ TERRAIN_K = 1.0 / np.sqrt(1.0 + TERRAIN_SLOPE ** 2)
 CAP = 3.0                # distances are capped here (a lower bound stays a lower bound)
 LOW = 1.3                # house pieces whose top is below this go into the terrain field (floors, steps, stoops)
 BOX_PARTS = ('yard_', 'chimneys', 'solar', 'roof_vents', 'skylights', 'gutters', 'roof_caps', 'conduits')
+TRUNK_PARTS = ('plant_',)  # tree trunks: the bark pieces of the planting that stand on the ground are boxed too (the
+TRUNK_MAT = 'pl_bark'      # crowns and leaf cards stay open: the camera may pass through foliage, not through a trunk)
+TRUNK_LOW = 2.5            # a bark piece starting this near the terrain: a trunk, a stem or a limb at eye height
+TRUNK_MIN = (0.03, 0.5)    # ... boxed when at least this thick (half-width) and this long
 TERRAIN_PARTS = ('ground_terrain', 'ground_steps', 'ground_walls', 'ground_details', 'ground_far', 'pool_shell',
                  'pool_water')
 SPLIT_LEN = 0.3          # a piece whose box it fills poorly is boxed in halves (down to boxes this half-long) ...
@@ -570,9 +574,37 @@ def terrain(parts):
 # ---------------------------------------------------------------------------------------------------------------------
 # the meta
 # ---------------------------------------------------------------------------------------------------------------------
+def trunks(parts, T):
+    """Boxes round the tree trunks, stems and low limbs (TRUNK_PARTS / TRUNK_MAT pieces that start within TRUNK_LOW
+    of the terrain T): the camera had flown through trunks at eye height (the planting had no solids)."""
+    rows = []
+    if T is None:
+        return rows
+    for p in parts:
+        if not p.name.startswith(TRUNK_PARTS):
+            continue
+        for m in p.geo.meshes():
+            if not str(m.mat).startswith(TRUNK_MAT):
+                continue
+            for P, Tr in _components(m):
+                if len(P) < 3:
+                    continue
+                c = P.mean(0)
+                if P[:, 2].min() > float(terrain_z(T, c[0], c[1])) + TRUNK_LOW or np.ptp(P, axis=0).max() < TRUNK_MIN[1]:
+                    continue
+                b = _obb(P)
+                if max(b[4], b[5]) < TRUNK_MIN[0]:
+                    continue
+                rows += _boxes_of(P, Tr)
+    return rows
+
+
 def build(parts):
     S = house_solids()
-    return dict(house=S, boxes=boxes(parts, S), terrain=terrain(parts))
+    T = terrain(parts)
+    B = boxes(parts, S)
+    tb = np.array(trunks(parts, T), float).reshape(-1, 8)
+    return dict(house=S, boxes=np.vstack([B, tb]) if len(tb) else B, terrain=T, n_trunk=len(tb))
 
 
 def _flat(R, nd=3):
@@ -669,8 +701,8 @@ def _meta(parts, cams, views):
         for k, x in bad:
             print('nav: %s starts %.2f m from a solid (margin %.2f)' % (k, x, MARGIN))
     T = N['terrain']
-    print('nav: %d room rings, %d roof planes, %d boxes, terrain %s, far %s (%.1f s)' % (
-        sum(len(c['rings']) for c in N['house']['rooms']), len(N['house']['planes']), len(N['boxes']),
+    print('nav: %d room rings, %d roof planes, %d boxes (%d round trunks / limbs), terrain %s, far %s (%.1f s)' % (
+        sum(len(c['rings']) for c in N['house']['rooms']), len(N['house']['planes']), len(N['boxes']), N.get('n_trunk', 0),
         'none' if T is None else '%d x %d' % (T['nx'], T['ny']),
         'none' if T is None or 'far' not in T else '%d x %d' % (T['far']['nx'], T['far']['ny']), time.time() - t0))
     return M

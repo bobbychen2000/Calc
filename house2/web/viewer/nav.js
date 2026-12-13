@@ -10,7 +10,8 @@
 //
 // Every camera change the controls make while the user moves it is swept from the last accepted position: sphere-traced
 // toward the new one, at a contact the rest of the move slides along the surface, then the camera is pushed out to the
-// margin.  The sweep's result is the camera's ONLY move: whatever else is corrected (the pan region, the controls'
+// margin; the straight line from the last position to the result must be clear too (a frame shows only its two ends: a
+// slide round a column may not land on its far side).  The sweep's result is the camera's ONLY move: whatever else is corrected (the pan region, the controls'
 // distance and polar limits) moves the orbit target, never the camera -- the pan region's stop is applied to the
 // controls' proposal BEFORE the sweep (nav judge r2: a target clamp applied after it had carried the camera 19-130 m
 // through the house in one frame).  Pan moves the orbit target with the sweep's correction across the line of sight
@@ -454,7 +455,10 @@ export class Nav {
     let contacts = 0;
     // the furthest point reached along the traced path that is no deeper than the start (a move the push-out cannot
     // finish ends there instead of being refused whole: a slide along a wall had dropped whole frames)
-    const need = Math.min(m, this.dist(p0.x, p0.y, p0.z)) - 0.01;
+    // (1 cm of slack, none for a camera already inside a solid: a test start, never a view -- every named view and photo
+    // camera stands >= 0.298 m clear -- may move along or out of it, never deeper)
+    const d0 = this.dist(p0.x, p0.y, p0.z);
+    const need = Math.min(m - 0.01, d0 - Math.min(0.01, Math.max(0, 0.5 * d0)));
     let sx = px, sy = py, sz = pz, si = 0;
     let n1x = 0, n1y = 0, n1z = 0, n1 = false;    // the previous contact's normal (a crease: two surfaces)
     const V = this.vtx;                           // the traced path's corners (legs, push steps) for the chord test
@@ -476,7 +480,7 @@ export class Nav {
             // a distance that fell faster than the step (a jump in the field, e.g. a column whose top changes
             // abruptly): the contact is the last point before it, never the point past it
             if (t > 0 && d < dPrev - (t - tPrev) - 0.01) t = tPrev;
-            else if (t > 0 && d < -0.003) {
+            else if (t > 0 && d < -0.003 && dPrev >= -0.003) {
               // the last step went into the margin band (steps there are 0.4 x the distance): the contact is moved
               // back to the margin (bisection on the clear step tPrev -> t), so the slide starts AT the margin and
               // the push-out has nothing to repair (a corner had refused whole frames: nav judge r2)
