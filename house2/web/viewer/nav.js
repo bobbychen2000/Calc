@@ -211,35 +211,22 @@ export class Nav {
     return out;
   }
 
-  // T (outside the region) brought back toward the camera q ALONG the line of sight, so the picture does not change,
-  // no nearer than minD; where no such point is in the region, clamped (the camera re-aims a little)
+  // T brought back toward the camera q ALONG the line of sight (the picture does not change), no nearer than minD:
+  // into the strict region (PAN_R, TGT_LIFT) where the line of sight reaches it -- a start pose's target below the
+  // ground comes up onto the line's last point over the ground at the first pan --, else, if T is already in the
+  // widened region B, left there; else clamped into B (the camera re-aims a little)
   fitAlong(q, T, B, minD) {
-    if (this.inPan(T, B)) return T;
+    const S = this.strict || (this.strict = { R: PAN_R, def: 0, top: TGT_TOP });
+    if (this.inPan(T, S)) return T;
     const v = new THREE.Vector3().subVectors(T, q), L = v.length(), P = new THREE.Vector3();
     for (let k = 1; k <= 48 && L > minD; k++) {
       const s = 1 - k / 48;
       if (s * L < minD + 1e-3) break;
       P.copy(q).addScaledVector(v, s);
-      if (this.inPan(P, B)) return T.copy(P);
+      if (this.inPan(P, S)) return T.copy(P);
     }
+    if (this.inPan(T, B)) return T;
     return this.panClamp(T, B, T);
-  }
-
-  // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it.  A view
-  // picked while the last drag still coasts would drift away on the coast's remaining motion (OrbitControls keeps it in
-  // closure variables: the view ended 20-50 m off): one undamped update with its events held back spends it, then the
-  // view's own pose is put back.
-  reset() {
-    if (!this.on) return;
-    const c = this.controls, cam = this.camera;
-    const p = cam.position.clone(), q = cam.quaternion.clone(), t = c.target.clone();
-    const de = c.dispatchEvent, df = c.dampingFactor;
-    c.dispatchEvent = () => {};
-    c.dampingFactor = 1;
-    try { c.update(); } finally { c.dispatchEvent = de; c.dampingFactor = df; }
-    cam.position.copy(p); cam.quaternion.copy(q); c.target.copy(t);
-    cam.updateMatrixWorld();
-    this.track();
   }
 
   // A screen narrower than a 'dolly' view's composition steps the camera back along its line of sight (stage.js
@@ -451,6 +438,7 @@ export class Nav {
     // finish ends there instead of being refused whole: a slide along a wall had dropped whole frames)
     const need = Math.min(m, this.dist(p0.x, p0.y, p0.z)) - 0.01;
     let sx = px, sy = py, sz = pz;
+    let n1x = 0, n1y = 0, n1z = 0, n1 = false;    // the previous contact's normal (a crease: two surfaces)
     for (let it = 0; it < 4; it++) {
       const L = Math.sqrt(rx * rx + ry * ry + rz * rz);
       if (L < 1e-7) break;
@@ -468,6 +456,17 @@ export class Nav {
             // a distance that fell faster than the step (a jump in the field, e.g. a column whose top changes
             // abruptly): the contact is the last point before it, never the point past it
             if (t > 0 && d < dPrev - (t - tPrev) - 0.01) t = tPrev;
+            else if (t > 0 && d < -0.003) {
+              // the last step went into the margin band (steps there are 0.4 x the distance): the contact is moved
+              // back to the margin (bisection on the clear step tPrev -> t), so the slide starts AT the margin and
+              // the push-out has nothing to repair (a corner had refused whole frames: nav judge r2)
+              let a = tPrev, b = t;
+              for (let k = 0; k < 10; k++) {
+                const c = 0.5 * (a + b);
+                if (this.dist(px + ux * c, py + uy * c, pz + uz * c) - m >= -0.003) a = c; else b = c;
+              }
+              t = a;
+            }
             hit = true; break;
           }
         }
@@ -484,7 +483,19 @@ export class Nav {
       const k = 1 - t / L;
       rx *= k; ry *= k; rz *= k;
       const into = rx * n.x + ry * n.y + rz * n.z;
-      if (into < 0) { rx -= n.x * into; ry -= n.y * into; rz -= n.z * into; }
+      if (into < 0) {
+        rx -= n.x * into; ry -= n.y * into; rz -= n.z * into;
+        // the slide would go back into the previous contact's surface: along the crease of the two instead
+        if (n1 && rx * n1x + ry * n1y + rz * n1z < -1e-6) {
+          let cx = n1y * n.z - n1z * n.y, cy = n1z * n.x - n1x * n.z, cz = n1x * n.y - n1y * n.x;
+          const cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
+          if (cl < 1e-3) break;
+          cx /= cl; cy /= cl; cz /= cl;
+          const a = rx * cx + ry * cy + rz * cz;
+          rx = cx * a; ry = cy * a; rz = cz * a;
+        }
+      }
+      n1x = n.x; n1y = n.y; n1z = n.z; n1 = true;
     }
     // the push-out: each step along the gradient must itself be clear (marched, never through a solid) and gain
     // distance -- at a jump in the field (a column whose top changes at a ring edge) the gradient can point INTO a
