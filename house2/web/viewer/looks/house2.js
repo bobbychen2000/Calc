@@ -376,11 +376,13 @@ const STONE = { joint: 0.009, jointColor: [0.035, 0.03, 0.026], jointDepth: 0.01
 // packed with staggered joints, and the joints wander (~1.5 cm): no slab is a perfect rectangle
 const FLAG = {
   // r6 pass 2 (judge 2: rows of rectangles in a near running bond, few rust stains): the skyline lay (no joint runs on),
-  // slabs 0.30 - 0.91 m in 0.152 units; the slab tones +-22 %, rust mottles on about a third of them, joints a shade wider
+  // slabs 0.30 - 0.91 m in 0.152 units; the slab tones +-18 %, rust mottles on about a third of them, the blue-greys
+  // less blue (p26 B-R -7 against -13); the fine grain / specks / joints quieter (sigma-1.5 detail 1.4 - 2x the photos'
+  // in the sunlit p26 / p21 / v153500 with the smaller slabs)
   seed: 12367, tile: 3.66, units: 24, layout: skyline(24, 24, [[2, 3, 0.06], [3, 4, 0.14], [4, 4, 0.16], [4, 5, 0.14], [3, 6, 0.10], [5, 6, 0.12], [4, 6, 0.12], [6, 6, 0.08], [5, 4, 0.08]]),
   warp: [0.015, 0.45],
-  joint: 0.015, jointColor: [0.19, 0.185, 0.175], jointDepth: 0.005,
-  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.18, grain: 0.13, speck: 0.05, rough: 0.84, toneVar: 0.36, vein: 0.17, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
+  joint: 0.012, jointColor: [0.23, 0.225, 0.215], jointDepth: 0.005,
+  bevel: 0.012, bevelDepth: 0.0012, round: 2.0, chip: 0.8, cleft: 0.0028, cleft2: 0.0016, lip: 0.0018, cloud: 0.18, grain: 0.10, speck: 0.03, rough: 0.84, toneVar: 0.36, vein: 0.17, edgeAO: 0.10,      // (r6: slab spread p22 32 / v133400 26 against the photos' 54 / 47: 0.22 -> 0.34)
   mottle: { stains: [[[0.44, 0.455, 0.47], 0.27], [[0.52, 0.48, 0.42], 0.30], [[0.36, 0.37, 0.38], 0.16], [[0.46, 0.36, 0.27], 0.18], [[0.40, 0.30, 0.22], 0.09]], amount: 0.48, s1: 2.2, s2: 6, band: 0.2, lines: 0.05 },
   palette: [[[0.42, 0.44, 0.46], 0.20], [[0.38, 0.395, 0.415], 0.13], [[0.46, 0.47, 0.48], 0.12],     // blue-grey (pass 2: less blue)
     [[0.54, 0.49, 0.415], 0.18], [[0.50, 0.465, 0.41], 0.13], [[0.47, 0.455, 0.43], 0.09],                  // buff
@@ -1665,7 +1667,7 @@ export function register(lib) {
   // (grooveTex, along v as the fibre), the grain and the plank-to-plank drift stronger
   // r6 pass 2 (judge 2: no dark board gaps, hp 0.46, 0.86 x): plankTex -- every plank its own tone (+-15 %), 4 mm gaps
   // at 0.2 of the board; the colour 1.26 x for the map's lower mean (0.85 against the grooves' 0.97) and +10 %
-  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...plankTex(ctx, 'teak', 8, 0.095, 0.007, 0.003, 0.18), color: [0.53, 0.50, 0.475], roughness: 0.85,
+  lib.add('yard_teak_grey', (ctx) => surface(ctx, { ...plankTex(ctx, 'teak', 8, 0.095, 0.007, 0.003, 0.18), color: [0.58, 0.55, 0.52], roughness: 0.85,
     detail: { kind: 'fibre', size: 0.21, sizeV: 0.9, albedo: 0.42, normal: 0.2 },
     macro: { s1: 0.31, s2: 1.15, amount: 0.24, tint: [1.04, 1.0, 0.94], tintAmount: 0.3 } }));
   // ready for the yard zone: oiled brown teak (p23's dining chairs ~100 70 50 under the patio roof)
