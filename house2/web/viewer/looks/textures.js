@@ -320,7 +320,8 @@ uniform float surfSwatchFlat;   // the drawn relief's share left where the patch
 uniform vec4 surfSlope;         // courses on the sloped faces only (a board roof): course height, piece width (m), tone variation, butt shadow
 #endif
 #ifdef SURF_GRAZE
-uniform vec3 surfGraze;         // the colour x .x seen edge-on, x 1 from n.v .z up (smoothstep from n.v .y)
+uniform vec3 surfGraze;         // the SUN's light x .x seen edge-on, x 1 from n.v .z up (smoothstep from n.v .y)
+float surfGrazeK = 1.0;
 #endif
 #ifdef SURF_SPEC
 uniform float surfSpecK;        // the specular reflectance x this (granular, dusty finishes: no sheen of the sky)
@@ -340,7 +341,7 @@ diffuseColor.rgb = mix( diffuseColor.rgb * surfNearK, texture2D( surfSwatch, vSu
 {      // the face's own normal from the position's derivatives (flat or smooth meshes alike)
   vec3 sgN = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );
   float sgNV = abs( dot( sgN, normalize( vViewPosition ) ) );
-  diffuseColor.rgb *= mix( surfGraze.x, 1.0, smoothstep( surfGraze.y, surfGraze.z, sgNV ) );
+  surfGrazeK = mix( surfGraze.x, 1.0, smoothstep( surfGraze.y, surfGraze.z, sgNV ) );
 }
 #endif
 #ifdef SURF_MACRO
@@ -536,9 +537,10 @@ export function surface(ctx, o) {
     U.surfBTy = { value: by };
     U.surfBTk = { value: new THREE.Vector3(...o.boxTint.k) };
   }
-  if (o.graze) {      // [k, n0, n1]: the colour x k seen edge-on rising to x 1 from n.v n0 to n1 -- a coursed roof seen low shows
-    // its course butts' shadow strips and the tabs' dark edges foreshortened into most of what is seen (r6 pass 2: the
-    // shingle 1.68 x the photo in the low rear frame v153500, 1.08 - 1.10 in the steep p28)
+  if (o.graze) {      // [k, n0, n1]: the SUN's light x k seen edge-on rising to x 1 from n.v n0 to n1 -- a coursed roof seen low
+    // shows the shadow strips the sun casts under its course butts foreshortened into most of what is seen; the sky's
+    // light casts none (r6 pass 2: the sunlit shingle 1.68 x the photo in the low rear frame v153500, 1.08 - 1.10 in the
+    // steep p28; on the whole colour it also put v25000's shaded front roof 0.84 -> 0.52)
     m.defines.SURF_GRAZE = '';
     U.surfGraze = { value: new THREE.Vector3(...o.graze) };
   }
@@ -563,6 +565,11 @@ export function surface(ctx, o) {
       .replace('#include <roughnessmap_fragment>', FRAG_ROUGH)
       .replace('#include <normal_fragment_maps>', FRAG_NORMAL)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef SURF_SPEC\nmaterial.specularColor *= surfSpecK;\nmaterial.specularF90 *= surfSpecK;\n#endif');
+    if (o.graze) {      // the sun is the scene's first directional light (stage.js; looks/backdrop.js relies on it too)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
+        'getDirectionalLightInfo( directionalLight, directLight );',
+        'getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) directLight.color *= surfGrazeK;'));
+    }
   };
   m.customProgramCacheKey = () => 'surfaces-4';
   return m;

@@ -1508,11 +1508,11 @@ export function register(lib) {
   // the fade (swatchFlat default: the granular slate of p28), specular 0.05 -> 0.03.  The sky's light stays x 0.55 (at
   // 0.25 p28's shaded planes went near-black, r4b).  p01's low value is its sun (the porch roofs sunlit in the photo).
   // r6 pass 2 (judge 2: the low rear frame v153500 1.68 - 1.78 x on the sunlit hip, p28's steep view 1.05): seen low a
-  // coursed roof shows its butts' shadow strips foreshortened -- the diffuse x 0.6 edge-on rising to x 1 from n.v 0.85
-  // (graze) -- and the granules' sky sheen at grazing (specular 0.03 -> 0.2: v25000's shaded front roof, 0.84)
-  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], specular: 0.2, envMapIntensity: 0.55, graze: [0.6, 0.3, 0.85],
+  // coursed roof shows the sun's shadow strips under its butts foreshortened -- the SUN's light x 0.55 edge-on rising to
+  // x 1 from n.v 0.85 (graze: v153500 1.78 -> 0.99 on the whole colour at x 0.6, 0.70 on the sun's light at x 0.4)
+  lib.add('roof_shingle', (ctx) => surface(ctx, { ...shingleTex(ctx), color: C.roof, roughness: 0.96, swatchFade: [5, 16], specular: 0.03, envMapIntensity: 0.55, graze: [0.55, 0.3, 0.85],
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
-  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], specular: 0.2, envMapIntensity: 0.55, graze: [0.6, 0.3, 0.85],
+  lib.add('ridge_cap', (ctx) => surface(ctx, { color: C.ridge, roughness: 0.96, ...grooveTex(ctx, 'ridge', true, 0.143, 0.008, 0.004), swatchFade: [5, 16], specular: 0.03, envMapIntensity: 0.55, graze: [0.55, 0.3, 0.85],
     detail: { kind: 'grit', size: 0.31, albedo: 0.4, normal: 0.55 }, macro: { s1: 6.3, s2: 23, amount: 0.1 } }));
   lib.add('solar', (ctx) => {
     const m = new THREE.MeshStandardMaterial({ map: solarTex(ctx), roughness: 0.16, metalness: 0.0 });

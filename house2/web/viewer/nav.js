@@ -10,9 +10,14 @@
 //
 // Every camera change the controls make while the user moves it is swept from the last accepted position: sphere-traced
 // toward the new one, at a contact the rest of the move slides along the surface, then the camera is pushed out to the
-// margin.  Pan moves the orbit target with the same correction (the view direction is kept); orbit and zoom leave it.
-// The result is made consistent with the controls' own limits (distance, polar angle), so the next update reproduces
-// it -- no jitter, and a still frame stays still.  Programmatic cameras (named views, photo-matched cameras, the
+// margin.  The sweep's result is the camera's ONLY move: whatever else is corrected (the pan region, the controls'
+// distance and polar limits) moves the orbit target, never the camera -- the pan region's stop is applied to the
+// controls' proposal BEFORE the sweep (nav judge r2: a target clamp applied after it had carried the camera 19-130 m
+// through the house in one frame).  Pan moves the orbit target with the sweep's correction across the line of sight
+// (the view direction is kept; along it the correction is the dolly's); orbit and zoom leave it.  The result is made
+// consistent with the controls' own limits, so the next update reproduces it -- no jitter, and a still frame stays still.
+// The orbit target keeps near the scene: a pan stops it PAN_R from the house in plan and TGT_LIFT over the terrain, the
+// zoom's retarget (zoomOn) moves it on RETARGET_MAX at most and never out of that region.  Programmatic cameras (named views, photo-matched cameras, the
 // resize reframing) are never touched: Nav only acts between the user's first input and the next setView (reset(), which also drops a coast still running).
 // A camera that starts closer than the margin keeps the distance it started at until it moves away (no jump).
 // ?nav=0 (main.js) switches it off.
@@ -20,6 +25,10 @@ import * as THREE from 'three';
 
 const W = new THREE.Vector3();
 const G = new THREE.Vector3();
+const PAN_R = 70;            // a panned orbit target stays this near the house in plan (metres) ...
+const TGT_LIFT = 0.3;        // ... and this far over the terrain
+const TGT_TOP = 40;          // ... and below this
+const RETARGET_MAX = 60;     // the zoom's retarget (zoomOn) moves the target on this far at most
 
 // three (x, y, z) = world (x, z, -y)
 const toWorld = (v, out) => out.set(v.x, -v.z, v.y);
@@ -87,6 +96,10 @@ export class Nav {
     }
     this.boxes = Float64Array.from(data.boxes);
     this.buildBuckets();
+    // the pan region's centre: the middle of the closed house's plan
+    let hx0 = Infinity, hy0 = Infinity, hx1 = -Infinity, hy1 = -Infinity;
+    for (const c of this.cols) { hx0 = Math.min(hx0, c.x0); hy0 = Math.min(hy0, c.y0); hx1 = Math.max(hx1, c.x1); hy1 = Math.max(hy1, c.y1); }
+    this.pc = Number.isFinite(hx0) ? [(hx0 + hx1) / 2, (hy0 + hy1) / 2] : [0, 0];
     const T = data.terrain;
     this.slope = data.terrainSlope || 0.8;
     if (T) {
@@ -145,11 +158,71 @@ export class Nav {
       if (d < 0.02) { hit = t; break; }
       t += Math.max(d * 0.9, 0.02);
     }
-    if (!(hit > c.minDistance + this.margin + 0.5)) return;
-    const q = p.addScaledVector(u, Math.min(hit, c.maxDistance - 1));
+    if (hit < 0) return;
+    // ... but never further than RETARGET_MAX, nor out of the pan region (an unclamped retarget 219 m out, then any pan,
+    // had swung the camera round a far point and, through the old after-sweep clamp, carried it through the house)
+    const [tIn, tOut] = this.panRange(p, u);
+    const tq = Math.min(hit, RETARGET_MAX, tOut);
+    if (!(tq > c.minDistance + this.margin + 0.5) || tq < tIn) return;
+    const q = p.addScaledVector(u, tq);
     toThree(q.x, q.y, q.z, c.target);
     this.prevT.copy(q);
     this.stats.retarget = (this.stats.retarget || 0) + 1;
+  }
+
+  // ---- the orbit target's region ---------------------------------------------------------------------------------
+  // the stretch [tIn, tOut] of the ray p + t u (world, u unit) inside the pan region's plan disc and under TGT_TOP
+  panRange(p, u) {
+    const ox = p.x - this.pc[0], oy = p.y - this.pc[1];
+    const a = u.x * u.x + u.y * u.y, b = ox * u.x + oy * u.y, c = ox * ox + oy * oy - PAN_R * PAN_R;
+    let tIn = 0, tOut = Infinity;
+    if (a < 1e-12) { if (c > 0) return [1, 0]; }
+    else {
+      const disc = b * b - a * c;
+      if (disc < 0) return [1, 0];
+      const s = Math.sqrt(disc);
+      tIn = Math.max(0, (-b - s) / a); tOut = (-b + s) / a;
+    }
+    if (u.z > 1e-9) tOut = Math.min(tOut, (TGT_TOP - p.z) / u.z);
+    return [tIn, tOut];
+  }
+
+  // the region a panned target keeps to -- within PAN_R of the house in plan, TGT_LIFT over the terrain, under TGT_TOP
+  // -- widened to wherever the last target P0 already was (a programmatic target outside it, e.g. a photo camera's below
+  // the ground, is never yanked back: it only may not move further out).  inPan: T inside it; panClamp: T moved into it.
+  panBounds(P0) {
+    const R0 = Math.hypot(P0.x - this.pc[0], P0.y - this.pc[1]);
+    const def = this.T ? Math.max(0, this.terrainZ(P0.x, P0.y) + TGT_LIFT - P0.z) : 0;
+    return { R: Math.max(PAN_R, R0 + 1e-6), def, top: Math.max(TGT_TOP, P0.z + 1e-6) };
+  }
+
+  inPan(T, B) {
+    if (Math.hypot(T.x - this.pc[0], T.y - this.pc[1]) > B.R + 1e-6) return false;
+    if (T.z > B.top + 1e-6) return false;
+    return !this.T || T.z >= this.terrainZ(T.x, T.y) + TGT_LIFT - B.def - 1e-6;
+  }
+
+  panClamp(T, B, out) {
+    out.copy(T);
+    const dx = T.x - this.pc[0], dy = T.y - this.pc[1], r = Math.hypot(dx, dy);
+    if (r > B.R) { out.x = this.pc[0] + dx * B.R / r; out.y = this.pc[1] + dy * B.R / r; }
+    if (this.T) out.z = Math.max(out.z, this.terrainZ(out.x, out.y) + TGT_LIFT - B.def);
+    out.z = Math.min(out.z, B.top);
+    return out;
+  }
+
+  // T (outside the region) brought back toward the camera q ALONG the line of sight, so the picture does not change,
+  // no nearer than minD; where no such point is in the region, clamped (the camera re-aims a little)
+  fitAlong(q, T, B, minD) {
+    if (this.inPan(T, B)) return T;
+    const v = new THREE.Vector3().subVectors(T, q), L = v.length(), P = new THREE.Vector3();
+    for (let k = 1; k <= 48 && L > minD; k++) {
+      const s = 1 - k / 48;
+      if (s * L < minD + 1e-3) break;
+      P.copy(q).addScaledVector(v, s);
+      if (this.inPan(P, B)) return T.copy(P);
+    }
+    return this.panClamp(T, B, T);
   }
 
   // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it.  A view
@@ -374,6 +447,10 @@ export class Nav {
   sweep(p0, p1, m, out) {
     let px = p0.x, py = p0.y, pz = p0.z, rx = p1.x - p0.x, ry = p1.y - p0.y, rz = p1.z - p0.z;
     let contacts = 0;
+    // the furthest point reached along the traced path that is no deeper than the start (a move the push-out cannot
+    // finish ends there instead of being refused whole: a slide along a wall had dropped whole frames)
+    const need = Math.min(m, this.dist(p0.x, p0.y, p0.z)) - 0.01;
+    let sx = px, sy = py, sz = pz;
     for (let it = 0; it < 4; it++) {
       const L = Math.sqrt(rx * rx + ry * ry + rz * rz);
       if (L < 1e-7) break;
@@ -400,6 +477,7 @@ export class Nav {
         if (++steps > 400) break;
       }
       px += ux * t; py += uy * t; pz += uz * t;
+      if (t > 0 && this.dist(px, py, pz) >= need) { sx = px; sy = py; sz = pz; }
       if (!hit || it === 3) break;
       contacts++;
       const n = this.grad(px, py, pz, G);
@@ -422,12 +500,13 @@ export class Nav {
       px = qx; py = qy; pz = qz;
     }
     this.contacts = contacts;
-    // never deeper than the move started: a push-out that could not restore the margin refuses the move -- the
-    // camera stays where it was
+    // never deeper than the move started: a push-out that could not restore the margin ends the move at the furthest
+    // point of the path that was deep enough (the start itself when none was)
     const dEnd = this.dist(px, py, pz);
-    if (pushFail || dEnd < m - 0.01) {
-      const d0 = this.dist(p0.x, p0.y, p0.z);
-      if (dEnd < Math.min(m, d0) - 0.01) { this.stats.refused = (this.stats.refused || 0) + 1; return out.copy(p0); }
+    if ((pushFail || dEnd < m - 0.01) && dEnd < need) {
+      if (sx === p0.x && sy === p0.y && sz === p0.z) this.stats.refused = (this.stats.refused || 0) + 1;
+      else this.stats.partial = (this.stats.partial || 0) + 1;
+      return out.set(sx, sy, sz);
     }
     return out.set(px, py, pz);
   }
@@ -453,49 +532,53 @@ export class Nav {
     if (!this.user) { this.prev.copy(cur); this.prevT.copy(tgt); return; }
     const t0 = performance.now();
     this.stats.changes++;
+    const cur0 = cur.clone(), tgt0 = tgt.clone();
     const panned = tgt.distanceToSquared(this.prevT) > 1e-12;
-    const q = this.sweep(this.prev, cur, this.mEff, new THREE.Vector3());
-    const dx = q.x - cur.x, dy = q.y - cur.y, dz = q.z - cur.z;
-    let moved = false;
-    if (dx * dx + dy * dy + dz * dz > 1e-12) {
-      cam.position.add(toThree(dx, dy, dz, W));
-      if (panned) ctl.target.add(W);
-      moved = true;
-    }
-    // a panned orbit target stays over the lot's surroundings and above the ground (an orbit or a zoom leaves it as
-    // the view set it: a photo camera's target 15 m ahead may lie below the ground, and moving it would turn the view)
+    // 1. a pan may not carry the orbit target out of its region: the target stops at the edge and the camera's PROPOSED
+    //    position with it (the pan stops there) -- still a proposal, swept below like any other (an orbit or a zoom
+    //    leaves the target as the view set it: a photo camera's target 15 m ahead may lie below the ground)
+    const B = this.panBounds(this.prevT);
     if (panned) {
-      const T = toWorld(ctl.target, new THREE.Vector3());
-      const tx = Math.min(Math.max(T.x, -90), 70), ty = Math.min(Math.max(T.y, -80), 60);
-      const tz = Math.min(Math.max(T.z, this.T ? this.terrainZ(tx, ty) : -5), 40);
-      if (tx !== T.x || ty !== T.y || tz !== T.z) {
-        const s = toThree(tx, ty, tz, new THREE.Vector3()).sub(ctl.target);   // the camera moves with it: the pan stops
-        ctl.target.add(s);
-        if (tx !== T.x || ty !== T.y) cam.position.add(s.setY(0));
-        moved = true;
-      }
+      const T2 = this.panClamp(tgt, B, new THREE.Vector3());
+      if (T2.distanceToSquared(tgt) > 1e-12) { cur.add(new THREE.Vector3().subVectors(T2, tgt)); tgt.copy(T2); }
     }
-    // consistent with the controls' limits, so that their next update leaves the camera where it is
-    const off = W.copy(cam.position).sub(ctl.target);
+    // 2. the sweep from the last accepted position: the camera's only move
+    const q = this.sweep(this.prev, cur, this.mEff, new THREE.Vector3());
+    if (q.distanceToSquared(cur) < 1e-12) q.copy(cur);
+    // 3. the orbit target; the camera stays at q from here on
+    if (panned) {
+      // the sweep's correction across the line of sight moves the target too (the view direction is kept); along it, it
+      // is the dolly's (the camera alone: the distance changes, the direction does not)
+      const c = new THREE.Vector3().subVectors(q, cur), v = new THREE.Vector3().subVectors(tgt, cur), L = v.length();
+      if (L > 1e-9) { v.multiplyScalar(1 / L); c.addScaledVector(v, -c.dot(v)); }
+      tgt.add(c);
+      this.fitAlong(q, tgt, B, ctl.minDistance);
+    }
+    // 4. consistent with the controls' limits, so that their next update leaves the camera where it is: the target moves
+    //    along the line of sight (distance), or down (polar angle)
+    const off = new THREE.Vector3().subVectors(q, tgt);
     let r = off.length();
     if (r > 1e-9) {
       const minD = ctl.minDistance, maxD = ctl.maxDistance;
       if (r < minD || r > maxD) {
         const want = Math.min(Math.max(r, minD + 1e-3), maxD - 1e-3);
-        ctl.target.copy(cam.position).addScaledVector(off, -want / r);
-        off.copy(cam.position).sub(ctl.target); r = want; moved = true;
+        tgt.copy(q).addScaledVector(off, -want / r);
+        off.subVectors(q, tgt); r = want;
       }
       const cosMax = Math.cos(ctl.maxPolarAngle);
-      if (off.y < r * cosMax - 1e-6) {                 // below the polar limit: lower the target, keep the camera
-        const h = Math.sqrt(Math.max(off.x * off.x + off.z * off.z, 1e-9));
-        const want = h / Math.tan(ctl.maxPolarAngle) + 1e-4;
-        ctl.target.y = cam.position.y - want;
-        moved = true;
+      if (off.z < r * cosMax - 1e-6) {                 // below the polar limit: lower the target, keep the camera
+        const h = Math.sqrt(Math.max(off.x * off.x + off.y * off.y, 1e-9));
+        tgt.z = q.z - (h / Math.tan(ctl.maxPolarAngle) + 1e-4);
       }
     }
-    if (moved) { cam.lookAt(ctl.target); this.stats.corrected++; }
-    toWorld(cam.position, this.prev);
-    toWorld(ctl.target, this.prevT);
+    const camMoved = q.distanceToSquared(cur0) > 0, tgtMoved = tgt.distanceToSquared(tgt0) > 0;
+    if (camMoved) toThree(q.x, q.y, q.z, cam.position);
+    if (tgtMoved) toThree(tgt.x, tgt.y, tgt.z, ctl.target);
+    if (camMoved || tgtMoved) { cam.lookAt(ctl.target); this.stats.corrected++; }
+    this.prev.copy(q);
+    this.prevT.copy(tgt);
+    const jump = q.distanceTo(cur0);
+    if (jump > (this.stats.maxCorr || 0)) this.stats.maxCorr = jump;
     const d = this.dist(this.prev.x, this.prev.y, this.prev.z);
     this.mEff = Math.min(this.margin, Math.max(this.mEff, d - 0.005));
     const ms = performance.now() - t0;

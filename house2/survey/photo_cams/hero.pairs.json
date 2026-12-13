@@ -1,244 +1,41 @@
-{
- "photos/hero_721b4a.jpg": {
-  "level": true,
-  "free": [
-   "f"
-  ],
-  "pairs": [
-   [
-    1209.4,
-    575.6,
-    -18.2457,
-    -18.6202,
-    4.3458
-   ],
-   [
-    887.0,
-    1242.0,
-    -18.9149,
-    -17.1014,
-    1.2471
-   ],
-   [
-    974.0,
-    1243.0,
-    -18.5945,
-    -17.3844,
-    1.2404
-   ],
-   [
-    852.5,
-    1304.0,
-    -20.0269,
-    -18.1256,
-    0.9176
-   ],
-   [
-    1112.5,
-    1052.5,
-    -15.5207,
-    -15.3504,
-    2.5177
-   ],
-   [
-    762.5,
-    786.0,
-    -19.7249,
-    -17.1356,
-    3.3674
-   ],
-   [
-    1178.6,
-    91.0,
-    -16.5579,
-    -16.8597,
-    7.6089
-   ],
-   [
-    762.6,
-    295.6,
-    -18.2373,
-    -15.3301,
-    6.4657
-   ],
-   [
-    52.5,
-    157.0,
-    -21.8679,
-    -14.3157,
-    6.5306
-   ],
-   [
-    1520.5,
-    1242.0,
-    -17.1073,
-    -19.5643,
-    1.2285
-   ],
-   [
-    870.0,
-    1514.0,
-    -20.0539,
-    -18.2644,
-    0.0024
-   ],
-   [
-    955,
-    813.0,
-    -18.7064,
-    -17.3681,
-    3.3359
-   ],
-   [
-    1435,
-    813.5,
-    -17.0395,
-    -19.0061,
-    3.3304
-   ],
-   [
-    955,
-    873.5,
-    -18.7064,
-    -17.3681,
-    3.041
-   ],
-   [
-    1435,
-    873.0,
-    -17.0395,
-    -19.0061,
-    3.0408
-   ],
-   [
-    1015,
-    389.0,
-    -16.7924,
-    -15.8141,
-    6.1576
-   ],
-   [
-    1335,
-    389.5,
-    -15.5018,
-    -17.0822,
-    6.1506
-   ],
-   [
-    233.6,
-    337.3,
-    -20.4789,
-    -13.62,
-    6.129
-   ],
-   [
-    610.9,
-    434.1,
-    -17.9848,
-    -13.62,
-    6.1221
-   ],
-   [
-    233.6,
-    613.6,
-    -20.4789,
-    -13.62,
-    4.653
-   ],
-   [
-    610.9,
-    685.5,
-    -17.9848,
-    -13.62,
-    4.6394
-   ],
-   [
-    0,
-    690.5,
-    -23.2406,
-    -16.5635,
-    3.39
-   ],
-   [
-    110,
-    706,
-    -22.7554,
-    -16.5595,
-    3.39
-   ],
-   [
-    250,
-    730,
-    -22.0963,
-    -16.554,
-    3.39
-   ],
-   [
-    350,
-    747.5,
-    -21.5957,
-    -16.5498,
-    3.39
-   ],
-   [
-    510,
-    770.3,
-    -20.7414,
-    -16.5427,
-    3.39
-   ],
-   [
-    610,
-    787,
-    -20.1669,
-    -16.5379,
-    3.39
-   ],
-   [
-    650,
-    791.5,
-    -19.9297,
-    -16.536,
-    3.39
-   ],
-   [
-    750,
-    808.5,
-    -19.3078,
-    -16.5308,
-    3.39
-   ]
-  ],
-  "notes": {
-   "A1_apex (1209.4, 575.6)": "porch-gable apex, outer top of the bargeboard [BA point: rays of hero+v25+v27+p01; fixed views v25+v27]",
-   "el_FL (887.0, 1242.0)": "left entry column: foot of the shaft on the pier cap, front-left corner [BA point: rays of hero+v27; fixed views v27]",
-   "el_FR (974.0, 1243.0)": "left entry column: foot of the shaft on the pier cap, front-right corner [BA point: rays of hero+v27+v25; fixed views v27+v25]",
-   "nwl_capFL (852.5, 1304.0)": "left entry newel: cap top, front-left corner [BA point: rays of hero+v27+v25+p01; fixed views v27+v25]",
-   "door_TL1 (1112.5, 1052.5)": "front door: top-left corner of the first (left) of the three top lights [BA point: rays of hero+v25+p01; fixed views v25]",
-   "A2_rakeTL (762.5, 786.0)": "porch-gable west rake foot: top-left corner of the bargeboard end [BA point: rays of hero+v25+p29+p01; fixed views v25+p29]",
-   "fg_apex (1178.6, 91.0)": "front gable (2-storey) apex, outer top of the bargeboard [BA point: rays of hero+p29+p01; fixed views p29]",
-   "fg_Lfoot (762.6, 295.6)": "front gable west rake foot: top-left corner of the bargeboard end [BA point: rays of hero+p29+p01; fixed views p29]",
-   "wws_SW (52.5, 157.0)": "west wing (2-storey) SW eave corner: gutter top outer corner [BA point: rays of hero+p29+v15+p01; fixed views p29+v15]",
-   "erFR (1520.5, 1242.0)": "right entry column: foot of the shaft on the pier cap, front-right corner [BA point: rays of hero+v25+p01; fixed views v25]",
-   "nwl_baseFL (870.0, 1514.0)": "left entry newel: front-left corner of the white body at the joint over its base band [BA point: rays of hero+p01+v27; fixed views v27]",
-   "beamTop (955.0, 813.0)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
-   "beamTop (1435.0, 813.5)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
-   "beamBot (955.0, 873.5)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
-   "beamBot (1435.0, 873.0)": "entry beam edge (horizontal, on the porch-gable face): pixels put on the plane n.X=-25.5 (n = the aerial diagonal 134.5 deg: roof_3d fg / swp eave feet), encodes its direction",
-   "fgwHead (1015.0, 389.0)": "front-gable twin window head: on the plane n.X=-23.05 (the gable wall, BA tie points), encodes the aerial diagonal direction",
-   "fgwHead (1335.0, 389.5)": "front-gable twin window head: on the plane n.X=-23.05 (the gable wall, BA tie points), encodes the aerial diagonal direction",
-   "triHead (233.6, 337.3)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
-   "triHead (610.9, 434.1)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
-   "triSill (233.6, 613.6)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
-   "triSill (610.9, 685.5)": "upper triple window head / sill: on the wall plane y=-13.62 (BA), direction of the ww_s eave on the aerial (1, 0.0145)",
-   "gutterW (0.0, 690.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (110.0, 706.0)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (250.0, 730.0)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (350.0, 747.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (510.0, 770.3)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (610.0, 787.0)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (650.0, 791.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)",
-   "gutterW (750.0, 808.5)": "west porch gutter (top outer edge): picked pixels paired with the nearest point of the aerial gutter line (roof_3d porch_1st eave, p29 rays at z 3.39)"
-  }
- }
-}
+{"photos/hero_721b4a.jpg": {"pairs": [
+ [1209.4, 575.6, -18.2415, -18.5966, 4.3145],
+ [762.5, 786.0, -19.7416, -17.1429, 3.3357],
+ [1178.6, 91.0, -16.5242, -16.8839, 7.6256],
+ [762.6, 295.6, -18.2216, -15.332, 6.4844],
+ [52.5, 157.0, -21.9284, -14.3607, 6.5099],
+ [205.2, 1494.6, -23.7396, -19.1418, 0.3025],
+ [974.0, 1243.0, -18.7308, -17.5274, 1.2005],
+ [852.5, 1304.0, -20.0518, -18.126, 0.9051],
+ [1112.5, 1052.5, -15.2911, -15.2432, 2.4801],
+ [1520.5, 1242.0, -16.7614, -19.3015, 1.2087],
+ [0.0, 690.5, -23.2492, -16.6093, 3.3529],
+ [110.0, 706.0, -22.7752, -16.6054, 3.3529],
+ [250.0, 730.0, -22.1281, -16.6001, 3.3529],
+ [350.0, 747.5, -21.6341, -16.596, 3.3529],
+ [510.0, 770.3, -20.7859, -16.5891, 3.3529],
+ [610.0, 787.0, -20.2118, -16.5843, 3.3529],
+ [650.0, 791.5, -19.9739, -16.5824, 3.3529],
+ [750.0, 808.5, -19.3478, -16.5772, 3.3529]],
+ "level": true, "free": ["f"],
+ "method": "hero and p01 are ONE photograph at two crops (1,966 DISK+LightGlue hero->p01 inliers fit p01 = 0.48009 hero + (769.13, 527.49) at 0.55 px median): one centre and orientation, f_p01 = 0.48009 f_hero, p01 principal point = that map of hero's.  Solved JOINTLY (out/tmp/r6/cameras/p3/ba2.py + final2.py, round 7 camera fix r2) with v25000 and the aerial p29 held fixed; pinhole, k1 = 0 (a free k1 came out -0.066 for a small gain and its whole-frame pinhole stand-in for p01 missed p95 44 px); NO AERIAL_SHIFT (the front gable fg_* fits the raw p29 rays, wws_SW the shifted one: a conflict, reported).  Anchors = p29 rays + front-view picks (3-D free); ties seen by the rig and v25000; the porch front gutter as a level line (XY from p29, z free -> 3.353); rigid-structure LightGlue p01/hero<->v25000 matches (Sampson, every other one; the rest held out); metric from the 2-storey plate height 6.50 +- 0.08 (three rear corners in SfM frames) on wws_SW / fg_Lfoot (the scale about p29's centre is otherwise free).  Held out (leave-one-anchor-out, z-free lateral miss along the p29 ray): hero n 6 med 10.1 max 26.3, p01 n 9 med 7.3 max 30.6, v25000 n 5 med 4.1 max 10.7 px; LightGlue ties held out (Sampson): p01-v25000 n 31 med 0.64 max 1.80, hero-v25000 n 17 med 0.40 max 2.55 px.  Pairs below = the solve's 3-D points (model-independent; NOT model vertices).",
+ "notes": {
+ "A1_apex (1209.4, 575.6)": "anchor: p29 [724.5, 1250.5] + hero, v25, p01",
+ "A2_rakeTL (762.5, 786.0)": "anchor: p29 [685.5, 1193.3] + hero, v25, p01",
+ "fg_apex (1178.6, 91.0)": "anchor: p29 [746.3, 1212.5] + hero, p01, v25",
+ "fg_Lfoot (762.6, 295.6)": "anchor: p29 [697.5, 1146.3] + hero, p01; z prior 6.50 +- 0.10",
+ "wws_SW (52.5, 157.0)": "anchor: p29 [561.5, 1109.5] + hero, p01; z prior 6.50 +- 0.08",
+ "lampL (205.2, 1494.6)": "anchor: p29 [592.5, 1240.0] + p01, hero, v25",
+ "el_FR (974.0, 1243.0)": "tie: hero, v25",
+ "nwl_capFL (852.5, 1304.0)": "tie: hero, v25, p01",
+ "door_TL1 (1112.5, 1052.5)": "tie: hero, v25, p01",
+ "erFR (1520.5, 1242.0)": "tie: hero, v25, p01",
+ "eaveS (0.0, 690.5)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (110.0, 706.0)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (250.0, 730.0)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (350.0, 747.5)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (510.0, 770.3)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (610.0, 787.0)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (650.0, 791.5)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
+ "eaveS (750.0, 808.5)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)"
+}}}

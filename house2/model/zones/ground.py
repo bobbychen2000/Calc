@@ -189,15 +189,21 @@ WALL_MATS = {'site.wall_north': BLOCK, 'site.wall_terrace_upper': BLOCK, 'terrac
 # holds the orchard bank, its south end a lower block over the lawn wall's cap.  Tops round 5 (checker r5: p18 through
 # the roof / play-edge camera, ray heights on the walls' faces): the low south part 0.35-0.39, the high part 0.68-0.72,
 # the cheek 0.96, the return 1.24 / its end block 0.98 (round 3 read 0.20 / 0.50 / 0.80 / 1.10 / 0.77 through a camera
-# fitted on the lawn at -0.45: all 0.15-0.2 low, with the turf).
+# fitted on the lawn at -0.45: all 0.15-0.2 low, with the turf).  Round 6 pass 2 (judge r2: the hedge strip / the
+# path stood 0.19 / 0.21 m over the cheek's and the return wall's caps at their north ends, a cut face of soil over
+# each cap): the cheek's cap 0.96 -> 1.10, level with the head of the steps (1.05) and the hedge strip beside its north
+# end (1.10) -- p18's cap line over the top of the steps lies at v ~865 there (1.10 projects at 868, 0.96 at 880); the
+# return wall ends where the climbing path reaches its cap: p18 shows the cap's north end at u ~1608 (its ray meets
+# the wall line at y -15.24), with the gravel running on past it -- not at the surveyed v 1105 (y -14.78, where the
+# path is 1.42)
 EXTRA_WALLS = [
     ('planter_lawn_s_lo', [(1655, 1215), (1773, 1215)], 0.36, 0.37, 'inset'),
     ('planter_lawn_s_hi', [(1773, 1215), (1803, 1215)], 0.36, 0.70, 'inset'),
     ('planter_lawn_e_lo', [(1803, 1215), (1803, 1192)], 0.36, 0.70, 'inset'),
-    ('planter_lawn_e_hi', [(1803, 1192), (1803, 1150)], 0.36, 0.96, 'inset'),
+    ('planter_lawn_e_hi', [(1803, 1192), (1803, 1150)], 0.36, 1.10, 'inset'),
     ('planter_lawn_w', [(1655, 1142), (1655, 1215)], 0.36, 0.37, 'inset'),
     ('planter_lawn_n', [(1655, 1142), (1803, 1142)], 0.36, ('above', 0.08), 'inset'),
-    ('lawn_steps_return_hi', [(1873, 1105), (1873, 1177)], 0.36, 1.24),
+    ('lawn_steps_return_hi', [(1873, 1121), (1873, 1177)], 0.36, 1.24),
     ('lawn_steps_return_lo', [(1873, 1177), (1873, 1208)], 0.36, 0.98),
     # the hedge strip's SW corner: below the end of wall_planter_mid the aerial shows light cap blocks stepping down
     # to the SW (u 1711-1720 / v 1058-1073, then 1698-1716 / 1081-1099 and 1684-1697 / 1097-1112): the wall turns and
@@ -346,7 +352,15 @@ PROFILE_WINS = {'site.path_gravel': 0.40}
 # round 6 (judge r1: the maple bed rose from the upper block wall's shelf (1.44-1.52) to the path (2.0) in one 0.25 m
 # step at x 10.75-11.0, y -1..3 -- 50-55 deg faces seen from every rear camera; p22 / p26 show the mulch bank rising
 # behind the wall's cap to the path): the box beside the maple bed runs on south to the patio stairs' north cheek
-PROFILE_BANK = dict(r=1.0, k=0.8, boxes=[(11.0, -15.6, 13.3, -12.0), (9.9, -1.5, 11.6, 5.6)])
+# Round 6 pass 2 (judge r2: the maple bank still rose at 46-53 deg, ~4.3 m2, x 10.5-11.0): there the path's margin
+# held its level 0.40 m out (to x ~11.0, 1.1 m from the wall line) and the cap clamp let the bank rise at 45 deg only
+# from 0.55 m behind the wall's line, so the 0.56 m between the cap (1.44) and the path rose within ~0.5 m.  Now the
+# margin there is 0.25 m (PROFILE_WINS_BOX: the gravel's grown edge still reads only path-level grid nodes) and the bank
+# leaves the cap at WALL_D at 37 deg (a box's dict: wk = the clamp's slope, w0 = where it starts beyond WALL_D): one
+# even planted slope of ~36 deg from the cap to the gravel, as p22 / p26 show it
+PROFILE_BANK = dict(r=1.0, k=0.8, boxes=[(11.0, -15.6, 13.3, -12.0),
+                                         (9.9, -1.5, 11.6, 5.6, dict(k=0.72, wk=0.75, w0=0.0))])
+PROFILE_WINS_BOX = {'site.path_gravel': [((9.9, -1.5, 11.6, 5.6), 0.25)]}
 # round 6 (judge r1: the path / the play area's west part ~0.2 m above the SfM at x 11.5-14.5, y -5.5..-4): the path at
 # (1797, 693) 1.95 -> 1.86 and (1796, 880) 1.78 -> 1.75 (the SfM's grey points on it read 1.73-1.83 over y -7..-3, p19's
 # rays on the play area's west board 1.77 / 1.88 at v 800 / 700); the chips' sag beside it: DIPS
@@ -667,6 +681,16 @@ def _prof_level(eid, x, y):
     return out
 
 
+def _wins_poly(eid):
+    """A winning profile's area (PROFILE_WINS): its outline grown by the margin (less in PROFILE_WINS_BOX's boxes)."""
+    from shapely.geometry import Polygon, box
+    pg0 = Polygon(_on(plan.SITE[eid]['poly'], lambda x, y, e=eid: _prof_level(e, x, y))).buffer(0)
+    pg = pg0.buffer(PROFILE_WINS[eid], join_style='mitre')
+    for bx, mg2 in PROFILE_WINS_BOX.get(eid, ()):
+        pg = pg.difference(box(*bx).difference(pg0.buffer(mg2, join_style='mitre')))
+    return pg
+
+
 def _sstep(t):
     t = np.clip(t, 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -761,8 +785,7 @@ def refine_dtm(xs, ys, Zb):
     wins = np.zeros(Z.shape, bool)                      # (kept off by LEVELS / SHELVES below)
     for eid in sorted(PROFILES, key=lambda e: e in PROFILE_WINS):
         if eid in PROFILE_WINS:                         # on its own levels, a margin beyond its outline, last
-            pg = Polygon(_on(plan.SITE[eid]['poly'], lambda x, y, e=eid: _prof_level(e, x, y))).buffer(0)
-            pg = pg.buffer(PROFILE_WINS[eid], join_style='mitre')
+            pg = _wins_poly(eid)
             wins |= contains_xy(pg, X, Y)
         else:
             pg = Polygon(plan.aerial_ring(plan.SITE[eid]['poly'], _prof_med(eid))).buffer(0)
@@ -880,18 +903,23 @@ def refine_dtm(xs, ys, Zb):
                                 .buffer(0), X, Y)
         wl = MultiLineString([LineString(s['line']) for s in specs])
         for eid, mg in PROFILE_WINS.items():
-            pg = Polygon(_on(plan.SITE[eid]['poly'], lambda x, y, e=eid: _prof_level(e, x, y))).buffer(0).buffer(
-                mg, join_style='mitre')
-            r, k = PROFILE_BANK['r'], PROFILE_BANK['k']
+            pg = _wins_poly(eid)
+            r = PROFILE_BANK['r']
             inbox = np.zeros(Z.shape, bool)
-            for bx0, by0, bx1, by1 in PROFILE_BANK['boxes']:
-                inbox |= (X > bx0) & (X < bx1) & (Y > by0) & (Y < by1)
+            kk, wk, w0 = (np.full(Z.shape, v) for v in (PROFILE_BANK['k'], 1.0, 0.1))
+            for bx in PROFILE_BANK['boxes']:
+                bx0, by0, bx1, by1 = bx[:4]
+                ib = (X > bx0) & (X < bx1) & (Y > by0) & (Y < by1)
+                inbox |= ib
+                if len(bx) > 4:
+                    kk[ib], wk[ib], w0[ib] = bx[4].get('k', PROFILE_BANK['k']), bx[4].get('wk', 1.0), bx[4].get('w0', 0.1)
             mb = inbox & ~wins & ~hard
+            kk, wk, w0 = kk[mb], wk[mb], w0[mb]
             pts = _sh.points(X[mb], Y[mb])
             d = _sh.distance(pg, pts)
             q = _sh.get_coordinates(_sh.shortest_line(pg, pts)).reshape(-1, 2, 2)[:, 0]
             near = (d < r) & ~_sh.intersects(_sh.linestrings(np.stack([q, np.c_[X[mb], Y[mb]]], 1)), wl)
-            zb = _prof_level(eid, X[mb], Y[mb]) - k * d
+            zb = _prof_level(eid, X[mb], Y[mb]) - kk * d
             # never above a measured wall's cap at its back face (round 6: the maple bank had risen 0.12 m over the
             # upper block wall's cap there -- a slot under the soil's cut edge)
             for s_ in specs:
@@ -907,8 +935,8 @@ def refine_dtm(xs, ys, Zb):
                     tw = np.interp(_sh.line_locate_point(Lw, pts[cl]), sl, s_['tops'])
                 else:
                     tw = float(s_['top'])
-                zb[cl] = np.minimum(zb[cl], tw - 0.02 + 1.0 * np.maximum(dw[cl] - WALL_D - 0.1, 0.0))   # (gz reads the
-                # ground WALL_D out beside a wall; from there at most 45 deg up to the bank's own fall from the path)
+                zb[cl] = np.minimum(zb[cl], tw - 0.02 + wk[cl] * np.maximum(dw[cl] - WALL_D - w0[cl], 0.0))   # (gz
+                # reads the ground WALL_D out beside a wall; from there at most 45 deg up to the bank's own fall)
             iy, ix = np.nonzero(mb)
             banks.append((iy[near], ix[near], zb[near]))
     # wall breaks: side of the nearest wall line for every cell near one
@@ -1116,6 +1144,7 @@ def gz(x, y):
     y = np.array(y, float)
     shp = x.shape
     x, y = x.ravel().copy(), y.ravel().copy()
+    x0_, y0_ = x.copy(), y.copy()
     on = shapely.distance(_G['wl'], shapely.points(x, y)) <= 1e-6
     for _ in range(12):                                 # in a corner between two walls: pushed off both in turn
         pts = shapely.points(x, y)
@@ -1127,8 +1156,43 @@ def gz(x, y):
         v = c[:, 1] - c[:, 0]
         p = c[:, 0] + v / np.linalg.norm(v, axis=1)[:, None] * WALL_D
         x[near], y[near] = p[:, 0], p[:, 1]
-    z = _bil(g, x, y).reshape(shp)
+    z = _bil(g, x, y)
+    z = _cap_clamp(x0_, y0_, z).reshape(shp)
     return z if z.ndim else float(z)
+
+
+def _cap_clamp(x, y, z):
+    """Beside a wall with a measured top, the ground within WALL_D of its line (between its ends) never stands above
+    the cap (round 6 pass 2, judge r2: the beds behind the low fireplace wall, the planter's cheek by the lawn steps and
+    the steps' return wall stood 0.03-0.21 m over their caps -- read WALL_D out, where the bank had risen -- and only
+    lips hid the slot: a cliff of soil over the cap)."""
+    import shapely
+    from shapely.geometry import LineString
+    if 'caps' not in _G:
+        cl = []
+        for sp in _G['walls']:
+            if sp['tops'] is None and isinstance(sp['top'], tuple):
+                continue                                # ('above', dz): it rises with the ground anyway
+            L = LineString(sp['line'])
+            sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.asarray(sp['line'], float), axis=0), axis=1))]
+            tw = np.asarray(sp['tops'], float) if sp['tops'] is not None else np.full(len(sl), float(sp['top']))
+            cl.append((L, sl, tw))
+        _G['caps'] = cl
+    pts = shapely.points(x, y)
+    for L, sl, tw in _G['caps']:
+        x0, y0, x1, y1 = L.bounds
+        bb = (x > x0 - WALL_D) & (x < x1 + WALL_D) & (y > y0 - WALL_D) & (y < y1 + WALL_D)
+        if not bb.any():
+            continue
+        d = shapely.distance(L, pts[bb])
+        t = shapely.line_locate_point(L, pts[bb])
+        m = (d < WALL_D) & (t > 0.02) & (t < L.length - 0.02)
+        if not m.any():
+            continue
+        zz = z[bb]
+        zz[m] = np.minimum(zz[m], np.interp(t[m], sl, tw) - 0.01)
+        z[bb] = zz
+    return z
 
 
 def _wall_pieces(line, piece=3.0):
