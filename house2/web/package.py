@@ -75,6 +75,8 @@ def main():
     # data: meta without the reference-photo cameras, model as base64 text parts
     meta = json.load(open(src_out / 'house_meta.json'))
     meta.pop('cameras', None)
+    # the reference images' measured suns are only read for their (stripped) cameras: keep the named views' fallbacks
+    meta['suns'] = {k: v for k, v in meta.get('suns', {}).items() if k in meta.get('views', {})}
     if '--no-photos' in a:
         meta['projectors'] = []
     if '--photo-layer' not in a:                      # whole photographs cast onto the model: a test layer, left out
