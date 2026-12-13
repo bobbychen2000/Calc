@@ -1734,13 +1734,20 @@ def _hard_zone():
     return _G['hard']
 
 
-def _soft_z(hard, up=0.0):
+def _soft_z(hard, up=0.0, nodip=None):
     """The soft surfaces' ground: gz + up (grass: LAWN_UP), in the strip beside the paving down to DIP under the
-    paving's edge and back within DIP_W of it (linear: the strip is one row of triangles across)."""
+    paving's edge and back within DIP_W of it (linear: the strip is one row of triangles across).  nodip: where the
+    strip was taken off a wall's far side (its ground meshed on gz): the dip fades out within NODIP_W of it, so the
+    strip left beyond the wall's end meets that ground (round 6 pass 2, judge r2: a 2.4 cm crack across the bed at
+    the fireplace wall's south end, v124700 (8.95, -1.81))."""
     import shapely
     shapely.prepare(hard)
     edge = hard.boundary
     wedge = _G['walks'].boundary if 'walks' in _G else None
+    if nodip is not None and nodip.is_empty:
+        nodip = None
+    if nodip is not None:
+        shapely.prepare(nodip)
 
     def zf(x, y):
         x, y = np.asarray(x, float), np.asarray(y, float)
@@ -1751,8 +1758,14 @@ def _soft_z(hard, up=0.0):
         dip = np.full(x.shape, DIP)
         if wedge is not None:                           # beside a walk: nearly flush (DIP_WALK)
             dip[shapely.distance(wedge, pts).reshape(x.shape) <= d + 0.05] = DIP_WALK
-        return z + up - (dip + up) * (1 - np.clip(d / DIP_W, 0, 1))
+        k = 1 - np.clip(d / DIP_W, 0, 1)
+        if nodip is not None:
+            k = k * np.clip(shapely.distance(nodip, pts).reshape(x.shape) / NODIP_W, 0, 1)
+        return z + up - (dip + up) * k
     return zf
+
+
+NODIP_W = 0.3
 
 
 def _hard_zf(eid):
@@ -1878,7 +1891,7 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None,
     edge runs down to its level (round 6 pass 2: a 4 cm see-through step between the front walk's connector and the
     driveway's pavers, p29)."""
     import shapely
-    from shapely.geometry import Point
+    from shapely.geometry import Point, LineString
     zf = zf or gz
     T = {}
     others_b = others.boundary
@@ -1889,28 +1902,19 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None,
         for ring in [p.exterior] + list(p.interiors):
             # tested in pieces of <= SKIRT_SEG: a long edge whose middle lay beside a wall was skipped whole (round 6
             # pass 2, judge r2: the turf's west edge ran on 0.6 m past the planter's corner with no edge, v144000)
-            R = np.asarray(shapely.segmentize(ring, SKIRT_SEG).coords)
-            for a, b in _skirt_split(R, p, others_b):
-                L = np.linalg.norm(b - a)
-                if L < 1e-4:
+            R0 = np.asarray(ring.coords)
+            T_piece = []
+            for a0, b0 in zip(R0[:-1], R0[1:]):
+                L0 = np.linalg.norm(b0 - a0)
+                if L0 < 1e-4:
                     continue
-                e = (b - a) / L
-                nrm = np.array([e[1], -e[0]])
-                mid = (a + b) / 2
-                if p.contains(Point(mid + nrm * 0.01)):
-                    nrm = -nrm
-                nb = None
-                if others.contains(Point(mid + nrm * 0.06)):
-                    pr_ = Point(mid + nrm * 0.06)
-                    nb = next((zf2 for q2, zf2 in (steps or ()) if q2.contains(pr_)), None)
-                    if nb is None:
-                        continue
+                e0 = (b0 - a0) / L0
                 # the top follows the surface's own boundary chords: _surface cuts the edge where the STEP grid's
                 # lines cross it, so the top takes zf there and runs straight between (round 6: on the falling patio
                 # a top sampled on its own points stood off those chords -- hairline see-through gaps under the edge)
                 ox_, oy_ = plan.EXTENT[0], plan.EXTENT[1]
                 tg = [0.0, 1.0]
-                for c0, c1, o_ in ((a[0], b[0], ox_), (a[1], b[1], oy_)):
+                for c0, c1, o_ in ((a0[0], b0[0], ox_), (a0[1], b0[1], oy_)):
                     if abs(c1 - c0) > 1e-9:
                         g0_, g1_ = sorted(((c0 - o_) / STEP, (c1 - o_) / STEP))
                         for gi in range(int(np.ceil(g0_)), int(np.floor(g1_)) + 1):
@@ -1921,20 +1925,43 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None,
                 # surface + a strip cut along the paving band -- round 6: a 2 cm slot under a lawn edge where the band
                 # cut it, the skirt's top interpolated across the surface's vertex there, p23)
                 if verts is not None and len(verts):
-                    bb = (np.abs(verts[:, 0] - (a[0] + b[0]) / 2) <= abs(b[0] - a[0]) / 2 + 1e-6) & \
-                         (np.abs(verts[:, 1] - (a[1] + b[1]) / 2) <= abs(b[1] - a[1]) / 2 + 1e-6)
+                    bb = (np.abs(verts[:, 0] - (a0[0] + b0[0]) / 2) <= abs(b0[0] - a0[0]) / 2 + 1e-6) & \
+                         (np.abs(verts[:, 1] - (a0[1] + b0[1]) / 2) <= abs(b0[1] - a0[1]) / 2 + 1e-6)
                     if bb.any():
-                        wv = verts[bb] - a
-                        tv = wv @ e / L
-                        on = np.abs(wv @ np.array([-e[1], e[0]])) < 1e-6
+                        wv = verts[bb] - a0
+                        tv = wv @ e0 / L0
+                        on = np.abs(wv @ np.array([-e0[1], e0[0]])) < 1e-6
                         tg += [float(x) for x in tv[on] if 1e-6 < x < 1 - 1e-6]
                 tg = np.unique(tg)
-                tq = np.unique(np.r_[np.linspace(0, 1, max(1, int(np.ceil(L / (STEP / 2)))) + 1), tg])
-                tq = tq[np.r_[True, np.diff(tq) > 1e-7]]
-                k = len(tq) - 1
-                Qg = a + (b - a) * tg[:, None]
-                Q = a + (b - a) * tq[:, None]
-                zt = np.interp(tq, tg, zf(Qg[:, 0], Qg[:, 1]))
+                Qg = a0 + (b0 - a0) * tg[:, None]
+                zg_ = zf(Qg[:, 0], Qg[:, 1])
+                # tested in pieces of <= SKIRT_SEG, split where the probe line crosses `others` (round 6 pass 2, judge
+                # r2: a long edge whose middle lay beside a wall was skipped whole -- the turf's west edge ran on 0.6 m
+                # past the planter's corner with no edge, v144000); the pieces' tops stay on the surface's chords
+                Rs = np.asarray(shapely.segmentize(LineString([a0, b0]), SKIRT_SEG).coords)
+                for a, b in _skirt_split(Rs, p, others_b):
+                    L = np.linalg.norm(b - a)
+                    if L < 1e-4:
+                        continue
+                    e = (b - a) / L
+                    nrm = np.array([e[1], -e[0]])
+                    mid = (a + b) / 2
+                    if p.contains(Point(mid + nrm * 0.01)):
+                        nrm = -nrm
+                    nb = None
+                    if others.contains(Point(mid + nrm * 0.06)):
+                        pr_ = Point(mid + nrm * 0.06)
+                        nb = next((zf2 for q2, zf2 in (steps or ()) if q2.contains(pr_)), None)
+                        if nb is None:
+                            continue
+                    s0_, s1_ = float((a - a0) @ e0 / L0), float((b - a0) @ e0 / L0)
+                    tq = np.r_[np.linspace(s0_, s1_, max(1, int(np.ceil(L / (STEP / 2)))) + 1),
+                               tg[(tg > s0_ + 1e-7) & (tg < s1_ - 1e-7)]]
+                    tq = np.unique(tq)
+                    tq = tq[np.r_[True, np.diff(tq) > 1e-7]]
+                    T_piece.append((nrm, nb, a0 + (b0 - a0) * tq[:, None], np.interp(tq, tg, zg_)))
+            for nrm, nb, Q, zt in T_piece:
+                k = len(Q) - 1
                 if nb is not None:                      # another paving piece beside: a step down to it, if lower
                     zn = np.asarray(nb(Q[:, 0], Q[:, 1]), float)
                     for i in range(k):
@@ -2061,11 +2088,11 @@ def _terrain():
         if name in OWN_MESH:
             polys.insert(0, (OWN_MESH[name], Polygon(ring).buffer(0), lambda x, y, lv=lvl: _level_at(lv, x, y), name))
     hard = _hard_zone().union(apron)
-    soft = _soft_z(hard)
     band = hard.buffer(DIP_W, join_style='round')
     # round 6 (judge r1: long steep slivers on the bed behind the planter's mid wall, seen at 4 m in p20): the strip is
     # never carried across a wall that holds the paving on one side only -- its far side is the bed's own ground
     from shapely.geometry import LineString
+    nodip = []
     for sp in _G['walls']:
         L = LineString(sp['line'])
         core = L.buffer(sp['w'] / 2 + 0.01, cap_style='flat')
@@ -2074,8 +2101,11 @@ def _terrain():
         hv = [hard.intersection(q).area for q in sides]
         if max(hv) > 0.05 and min(hv) < 0.1 * max(hv):
             band = band.difference(sides[int(np.argmin(hv))])
+            nodip.append(sides[int(np.argmin(hv))])
+    nodip = unary_union(nodip) if nodip else None
+    soft = _soft_z(hard, nodip=nodip)
     pieces, grass, placed = [], [], []
-    softs = {up: _soft_z(hard, up) for up in set(LAWN_UP.values())}
+    softs = {up: _soft_z(hard, up, nodip=nodip) for up in set(LAWN_UP.values())}
 
     def put(mat, pg, hz):
         if mat in HARD:
