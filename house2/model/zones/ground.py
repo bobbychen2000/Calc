@@ -1739,10 +1739,13 @@ def _strip(geo, mat, pg, zf):
     _tris(geo, mat, np.concatenate([P2, z[..., None]], -1), N=N)
 
 
-def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None):
+def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None, steps=None):
     """The vertical edge of a paving piece down to the eased soft ground (not where another hard piece or a hole is
     beside it); also the cut edge of a lawn above the beds (depth: how far down it reaches).  zs: the soft ground
-    beside it -- where that stands higher than the piece (a raised bed with no wall), the edge runs up to it."""
+    beside it -- where that stands higher than the piece (a raised bed with no wall), the edge runs up to it.
+    steps: [(plan polygon, level function)] of the other paving pieces -- where one lies beside this piece LOWER, the
+    edge runs down to its level (round 6 pass 2: a 4 cm see-through step between the front walk's connector and the
+    driveway's pavers, p29)."""
     import shapely
     from shapely.geometry import Point
     zf = zf or gz
@@ -1761,8 +1764,12 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None)
                 mid = (a + b) / 2
                 if p.contains(Point(mid + nrm * 0.01)):
                     nrm = -nrm
+                nb = None
                 if others.contains(Point(mid + nrm * 0.06)):
-                    continue
+                    pr_ = Point(mid + nrm * 0.06)
+                    nb = next((zf2 for q2, zf2 in (steps or ()) if q2.contains(pr_)), None)
+                    if nb is None:
+                        continue
                 # the top follows the surface's own boundary chords: _surface cuts the edge where the STEP grid's
                 # lines cross it, so the top takes zf there and runs straight between (round 6: on the falling patio
                 # a top sampled on its own points stood off those chords -- hairline see-through gaps under the edge)
@@ -1793,6 +1800,17 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None)
                 Qg = a + (b - a) * tg[:, None]
                 Q = a + (b - a) * tq[:, None]
                 zt = np.interp(tq, tg, zf(Qg[:, 0], Qg[:, 1]))
+                if nb is not None:                      # another paving piece beside: a step down to it, if lower
+                    zn = np.asarray(nb(Q[:, 0], Q[:, 1]), float)
+                    for i in range(k):
+                        if max(zt[i] - zn[i], zt[i + 1] - zn[i + 1]) <= 0.003:
+                            continue
+                        A, B = Q[i], Q[i + 1]
+                        ba, bc = min(zt[i], zn[i]) - 0.01, min(zt[i + 1], zn[i + 1]) - 0.01
+                        nn = np.r_[nrm, 0.0]
+                        T.setdefault(mat, []).append(([(A[0], A[1], zt[i]), (B[0], B[1], zt[i + 1]), (B[0], B[1], bc)], nn))
+                        T[mat].append(([(A[0], A[1], zt[i]), (B[0], B[1], bc), (A[0], A[1], ba)], nn))
+                    continue
                 zb = zt - depth
                 z2 = zs(Q[:, 0], Q[:, 1]) if zs is not None else None
                 if z2 is not None:
@@ -1801,8 +1819,16 @@ def _skirt(geo, mat, pg, others, zf=None, depth=DIP + 0.04, zs=None, verts=None)
                     A, B = Q[i], Q[i + 1]
                     za, zc, ba, bc, nn, m = zt[i], zt[i + 1], zb[i], zb[i + 1], np.r_[nrm, 0.0], mat
                     if z2 is not None and max(z2[i], z2[i + 1]) > max(za, zc) + 0.02:
-                        # the ground beside stands higher: a retaining face, seen from the paving
-                        ba, bc, za, zc, nn = za - 0.02, zc - 0.02, z2[i] + 0.005, z2[i + 1] + 0.005, -nn
+                        if min(z2[i] - za, z2[i + 1] - zc) < 0.005:
+                            # the soft ground falls to (or under) the edge's level along this piece: its low end
+                            # also needs the plain edge, seen from the soft side (round 6 pass 2: the retaining face
+                            # alone left a slot under the patio's edge where a bed falls to it, v144000 (8.0, -14.2))
+                            T.setdefault(mat, []).append(([(A[0], A[1], za), (B[0], B[1], zc), (B[0], B[1], bc)], nn))
+                            T[mat].append(([(A[0], A[1], za), (B[0], B[1], bc), (A[0], A[1], ba)], nn))
+                        # the ground beside stands higher: a retaining face, seen from the paving (never inverted:
+                        # where the soft ground is lower its top meets its foot)
+                        ba, bc = za - 0.02, zc - 0.02
+                        za, zc, nn = max(z2[i] + 0.005, ba), max(z2[i + 1] + 0.005, bc), -nn
                         m = BANK_MAT if max(za - ba, zc - bc) > 0.14 else mat
                     T.setdefault(m, []).append(([(A[0], A[1], za), (B[0], B[1], zc), (B[0], B[1], bc)], nn))
                     T[m].append(([(A[0], A[1], za), (B[0], B[1], bc), (A[0], A[1], ba)], nn))
@@ -1964,7 +1990,8 @@ def _terrain():
     hard_all = unary_union([q for _, q, _ in pieces] + [holes, pg_in])
     for mat, q, hz in pieces:
         _skirt(geo, mat, q, unary_union([hard_all.difference(q.buffer(0.02)), holes]), zf=hz, zs=soft,
-               depth=(DIP_WALK + 0.03) if mat == 'walk_flagstone' else DIP + 0.04)
+               depth=(DIP_WALK + 0.03) if mat == 'walk_flagstone' else DIP + 0.04,
+               steps=[(q2, hz2) for _, q2, hz2 in pieces if q2 is not q and hz2 is not None])
     # the lawns' cut edges above the beds (not along paving, walls, steps or another lawn)
     lawns = unary_union([q for _, q, _ in grass])
     for mat, q, vv in grass:
