@@ -112,6 +112,7 @@ export class Nav {
     this.mEff = this.margin;
     this.prev = new THREE.Vector3();         // last accepted camera / target (world)
     this.prevT = new THREE.Vector3();
+    this.vtx = new Float64Array(3 * 16);       // (sweep) the traced path's corners
     this.track();
     this.controls.addEventListener('start', () => { if (!this.user) { this.track(); this.user = true; } });
     this.hookFraming();
@@ -227,6 +228,23 @@ export class Nav {
     }
     if (this.inPan(T, B)) return T;
     return this.panClamp(T, B, T);
+  }
+
+  // a programmatic camera (named view, photo camera): accepted as it is; the user's next input starts from it.  A view
+  // picked while the last drag still coasts would drift away on the coast's remaining motion (OrbitControls keeps it in
+  // closure variables: the view ended 20-50 m off): one undamped update with its events held back spends it, then the
+  // view's own pose is put back.
+  reset() {
+    if (!this.on) return;
+    const c = this.controls, cam = this.camera;
+    const p = cam.position.clone(), q = cam.quaternion.clone(), t = c.target.clone();
+    const de = c.dispatchEvent, df = c.dampingFactor;
+    c.dispatchEvent = () => {};
+    c.dampingFactor = 1;
+    try { c.update(); } finally { c.dispatchEvent = de; c.dampingFactor = df; }
+    cam.position.copy(p); cam.quaternion.copy(q); c.target.copy(t);
+    cam.updateMatrixWorld();
+    this.track();
   }
 
   // A screen narrower than a 'dolly' view's composition steps the camera back along its line of sight (stage.js
@@ -437,8 +455,10 @@ export class Nav {
     // the furthest point reached along the traced path that is no deeper than the start (a move the push-out cannot
     // finish ends there instead of being refused whole: a slide along a wall had dropped whole frames)
     const need = Math.min(m, this.dist(p0.x, p0.y, p0.z)) - 0.01;
-    let sx = px, sy = py, sz = pz;
+    let sx = px, sy = py, sz = pz, si = 0;
     let n1x = 0, n1y = 0, n1z = 0, n1 = false;    // the previous contact's normal (a crease: two surfaces)
+    const V = this.vtx;                           // the traced path's corners (legs, push steps) for the chord test
+    let nv = 1; V[0] = px; V[1] = py; V[2] = pz;
     for (let it = 0; it < 4; it++) {
       const L = Math.sqrt(rx * rx + ry * ry + rz * rz);
       if (L < 1e-7) break;
@@ -476,7 +496,8 @@ export class Nav {
         if (++steps > 400) break;
       }
       px += ux * t; py += uy * t; pz += uz * t;
-      if (t > 0 && this.dist(px, py, pz) >= need) { sx = px; sy = py; sz = pz; }
+      if (t > 0) { V[3 * nv] = px; V[3 * nv + 1] = py; V[3 * nv + 2] = pz; nv++; }
+      if (t > 0 && this.dist(px, py, pz) >= need) { sx = px; sy = py; sz = pz; si = nv - 1; }
       if (!hit || it === 3) break;
       contacts++;
       const n = this.grad(px, py, pz, G);
@@ -509,26 +530,48 @@ export class Nav {
       const qx = px + n.x * s, qy = py + n.y * s, qz = pz + n.z * s;
       if (!this.segClear(px, py, pz, qx, qy, qz) || this.dist(qx, qy, qz) <= d) { pushFail = true; break; }
       px = qx; py = qy; pz = qz;
+      V[3 * nv] = px; V[3 * nv + 1] = py; V[3 * nv + 2] = pz; nv++;
     }
     this.contacts = contacts;
     // never deeper than the move started: a push-out that could not restore the margin ends the move at the furthest
     // point of the path that was deep enough (the start itself when none was)
     const dEnd = this.dist(px, py, pz);
+    let end = nv - 1;
     if ((pushFail || dEnd < m - 0.01) && dEnd < need) {
-      if (sx === p0.x && sy === p0.y && sz === p0.z) this.stats.refused = (this.stats.refused || 0) + 1;
-      else this.stats.partial = (this.stats.partial || 0) + 1;
-      return out.set(sx, sy, sz);
+      if (si === 0) { this.stats.refused = (this.stats.refused || 0) + 1; return out.set(sx, sy, sz); }
+      this.stats.partial = (this.stats.partial || 0) + 1;
+      end = si;
     }
-    return out.set(px, py, pz);
+    if (end <= 1) return out.set(V[3 * end], V[3 * end + 1], V[3 * end + 2]);
+    // the CHORD: the frame shows the camera at p0 and then at the result, so the straight line between them must be clear
+    // too -- a slide round a column (two contacts and a third leg) had put the result on the column's far side, the
+    // straight move from p0 through it (nav judge harness, trap4 phone k5).  Otherwise the move ends at the furthest
+    // point of the traced path whose chord from p0 is clear (the first leg's end always is: it is the chord itself).
+    const eps = Math.max(0.004, Math.min(0.5 * m, 0.5 * need));
+    const ax = V[0], ay = V[1], az = V[2];
+    if (this.segClear(ax, ay, az, V[3 * end], V[3 * end + 1], V[3 * end + 2], eps)) return out.set(V[3 * end], V[3 * end + 1], V[3 * end + 2]);
+    this.stats.chord = (this.stats.chord || 0) + 1;
+    let j = end - 1;
+    while (j > 1 && !(this.dist(V[3 * j], V[3 * j + 1], V[3 * j + 2]) >= need &&
+      this.segClear(ax, ay, az, V[3 * j], V[3 * j + 1], V[3 * j + 2], eps))) j--;
+    // on to the furthest point of the next piece of the path whose chord is still clear
+    let lo = 0, hi = 1;
+    const bx = V[3 * j], by = V[3 * j + 1], bz = V[3 * j + 2];
+    const ex = V[3 * j + 3] - bx, ey = V[3 * j + 4] - by, ez = V[3 * j + 5] - bz;
+    for (let k = 0; k < 6; k++) {
+      const c = 0.5 * (lo + hi), qx = bx + ex * c, qy = by + ey * c, qz = bz + ez * c;
+      if (this.dist(qx, qy, qz) >= need && this.segClear(ax, ay, az, qx, qy, qz, eps)) lo = c; else hi = c;
+    }
+    return out.set(bx + ex * lo, by + ey * lo, bz + ez * lo);
   }
 
-  // the straight segment a -> b stays outside every solid (lower-bound steps, so none is skipped)
-  segClear(ax, ay, az, bx, by, bz) {
+  // the straight segment a -> b stays outside every solid, eps clear of it (lower-bound steps, so none is skipped)
+  segClear(ax, ay, az, bx, by, bz, eps = 0) {
     const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.sqrt(dx * dx + dy * dy + dz * dz);
     if (L < 1e-7) return true;
     let t = 0;
-    for (let k = 0; k < 96; k++) {
-      const d = this.dist(ax + dx * t / L, ay + dy * t / L, az + dz * t / L);
+    for (let k = 0; k < 160; k++) {
+      const d = this.dist(ax + dx * t / L, ay + dy * t / L, az + dz * t / L) - eps;
       if (d < 0.004) return false;
       if (t >= L) return true;
       t = Math.min(L, t + Math.max(d * 0.9, 0.003));

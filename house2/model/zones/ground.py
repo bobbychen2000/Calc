@@ -441,6 +441,7 @@ PADS = {
 }
 KERB = dict(w=0.10, up=0.08, down=0.25)     # the timber retaining edge round a pad (not across a path): top above
                                             # the pad, foot `down` under the lowest ground within 0.6 m outside it
+SEED_OFF = 0.15     # fixed cells this close to a wall line do not seed the wall break's fill
 WALL_R = 1.1        # each side of a wall line keeps its own level this far from the line (the level break)
 WALL_D = 0.45       # terrain vertices closer than this to a wall line read the ground this far out on their side
 
@@ -841,6 +842,13 @@ def refine_dtm(xs, ys, Zb):
         for eid, pd in PADS.items():
             pg = pad_polygon(eid, more=1.5 * st)
             m = contains_xy(pg, X, Y) & ~contains_xy(_pad_keep(eid), X, Y)
+            if eid == 'site.garden_enclosure' and any(lv[1] == 'STRIP_GARDEN' for lv in LEVELS):
+                # east of the strip's east end not past the pad's south edge: the margin's corner cells stood 0.2 m
+                # over the play side (round 6 pass 2, judge r2: a 71 deg spike
+                # at (25.2, 4.0), p29)
+                pc = np.asarray(pad_polygon(eid).exterior.coords)[:-1]
+                sw, se = sorted(pc[np.argsort(pc[:, 1])[:2]], key=lambda q: q[0])
+                m &= ((se[0] - sw[0]) * (Y - sw[1]) - (se[1] - sw[1]) * (X - sw[0]) >= 0) | (X <= se[0])
             Z[m] = plan.REGIONS[eid]
             fixed |= m
             other |= m
@@ -962,7 +970,9 @@ def refine_dtm(xs, ys, Zb):
         dmin[mb], side[mb] = dm, sd
     side[dmin > WALL_R + 2 * st] = 0
     todo = (dmin < WALL_R) & ~fixed
-    filled = fixed & ~todo
+    # (a fixed cell under a wall -- an area outline traced on the wall's line -- seeds neither side: round 6 pass 2,
+    # judge r2: the planter's 0.25 crossed its north wall into the hedge strip (1.10), a 75 deg pit at (10.8, -15.5))
+    filled = fixed & ~todo & ~(dmin < SEED_OFF)
     fixed2 = fixed.copy()
     H, W = Z.shape
     for _ in range(80):
@@ -2420,7 +2430,7 @@ def _flight_frame(lo_a, lo_b, hi_a, hi_b, sides='mean', widen=(0.0, 0.0)):
 
 
 def _flight(geo, lo_a, lo_b, hi_a, hi_b, z_lo, z_hi, n_treads=None, landing=0.0, cheeks=(True, True),
-            rail=None, mat='bluestone', sides='mean', widen=(0.0, 0.0), tread=None, slab=0.0):
+            rail=None, mat='bluestone', sides='mean', widen=(0.0, 0.0), tread=None, slab=0.0, posts=None):
     """A straight flight between the bottom edge (lo_a, lo_b) at z_lo and the top edge (hi_a, hi_b) at z_hi (plan
     points; a / b are the two sides).  n risers = n_treads + 1; `landing`: length of the level top part (m)."""
     o, d, s, wa, wb, L = _flight_frame(lo_a, lo_b, hi_a, hi_b, sides, widen)
@@ -2466,8 +2476,7 @@ def _flight(geo, lo_a, lo_b, hi_a, hi_b, z_lo, z_hi, n_treads=None, landing=0.0,
         P = [org + ex * x + ey * side + ez * z for x, z in pts]
         for a, b in zip(P[:-1], P[1:]):
             geo.cylinder('handrail_black', a, b, 0.022, n=8)
-        npost = 4
-        for t in np.linspace(0, 1, npost):
+        for t in (np.linspace(0, 1, 4) if posts is None else posts):
             x = 0.15 + (L - landing - 0.15) * t
             z = rise + (H - rise) * t
             foot = org + ex * x + ey * side + ez * (z - rise * 0.5 - 0.1)
@@ -2497,7 +2506,11 @@ def _flights():
     # north side fits, the south side (the cheek's inner face) is 0.09 m further north than the mean of the aerial edges
     out.append(dict(name='patio_stairs', lo=lo, hi=hi, z_lo=z_lo, z_hi=z_hi, n_treads=len(rx) - 1, landing=land,
                     cheeks=(False, True), rail='a', sides='mean', widen=(0.0, -0.09), mat='fieldstone',
-                    tread='stone_tread', slab=0.05))
+                    tread='stone_tread', slab=0.05,
+                    # p22: a post at the foot (u 2147), one 0.58 up the slope (u 2212) and the rail's return at the
+                    # landing (u 2262) -- round 6 pass 2, judge r2: four evenly spaced posts + the return was one (two)
+                    # too many (u 2188, 2249)
+                    posts=(0.0, 0.58)))
     # lawn steps: from the path's south end down to the turf at the lawn wall's face (descending south = +v), between
     # the raised planter's east wall and the return wall; black handrail on the east side (p18)
     L = LAWN_STEPS
@@ -2520,7 +2533,7 @@ def _steps():
     for f in _flights():
         _flight(geo, f['lo'][0], f['lo'][1], f['hi'][0], f['hi'][1], f['z_lo'], f['z_hi'], n_treads=f['n_treads'],
                 landing=f['landing'], cheeks=f['cheeks'], rail=f['rail'], sides=f['sides'], widen=f['widen'],
-                mat=f.get('mat', 'bluestone'), tread=f.get('tread'), slab=f.get('slab', 0.0))
+                mat=f.get('mat', 'bluestone'), tread=f.get('tread'), slab=f.get('slab', 0.0), posts=f.get('posts'))
         info[f['name']] = dict(z_lo=round(f['z_lo'], 2), z_hi=round(f['z_hi'], 2), risers=f['n_treads'] + 1)
     return geo, info
 
