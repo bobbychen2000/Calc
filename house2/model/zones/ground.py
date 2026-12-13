@@ -1165,34 +1165,59 @@ def _cap_clamp(x, y, z):
     """Beside a wall with a measured top, the ground within WALL_D of its line (between its ends) never stands above
     the cap (round 6 pass 2, judge r2: the beds behind the low fireplace wall, the planter's cheek by the lawn steps and
     the steps' return wall stood 0.03-0.21 m over their caps -- read WALL_D out, where the bank had risen -- and only
-    lips hid the slot: a cliff of soil over the cap)."""
+    lips hid the slot: a cliff of soil over the cap).  At a FREE end (no other wall within END_FREE of it) the clamp
+    runs on over the wall's run-on (w / 2) and then lets the ground rise again at END_RISE per metre, so a wall whose
+    end dies into a higher bank (the return wall's north end under the gravel path) shows its cap, not a soil cliff."""
     import shapely
     from shapely.geometry import LineString
     if 'caps' not in _G:
         cl = []
-        for sp in _G['walls']:
+        W_ = _G['walls']
+        lines = [LineString(sp['line']) for sp in W_]
+        for i, sp in enumerate(W_):
             if sp['tops'] is None and isinstance(sp['top'], tuple):
                 continue                                # ('above', dz): it rises with the ground anyway
-            L = LineString(sp['line'])
-            sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.asarray(sp['line'], float), axis=0), axis=1))]
+            ln = np.asarray(sp['line'], float)
+            sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ln, axis=0), axis=1))]
             tw = np.asarray(sp['tops'], float) if sp['tops'] is not None else np.full(len(sl), float(sp['top']))
-            cl.append((L, sl, tw))
+            free = []
+            for e in (ln[0], ln[-1]):
+                pe = shapely.points(*e)
+                free.append(all(lines[j].distance(pe) > END_FREE for j in range(len(W_)) if j != i))
+            ext = sp['w'] / 2 + END_RUN
+            a = ln[0] - (ln[1] - ln[0]) / max(np.linalg.norm(ln[1] - ln[0]), 1e-9) * (ext if free[0] else 0.0)
+            b = ln[-1] + (ln[-1] - ln[-2]) / max(np.linalg.norm(ln[-1] - ln[-2]), 1e-9) * (ext if free[1] else 0.0)
+            Le = LineString(np.vstack([a, ln[1:-1], b]) if len(ln) > 2 else np.vstack([a, b]))
+            e0 = ext if free[0] else 0.0
+            nb = [lines[j] for j in range(len(W_)) if j != i and lines[j].distance(Le) < 2 * WALL_D]
+            cl.append((Le, sl + e0, tw, e0, sl[-1] + e0, sp['w'] / 2, nb))
         _G['caps'] = cl
     pts = shapely.points(x, y)
-    for L, sl, tw in _G['caps']:
-        x0, y0, x1, y1 = L.bounds
+    for Le, sl, tw, ta, tb, hw, nb in _G['caps']:
+        x0, y0, x1, y1 = Le.bounds
         bb = (x > x0 - WALL_D) & (x < x1 + WALL_D) & (y > y0 - WALL_D) & (y < y1 + WALL_D)
         if not bb.any():
             continue
-        d = shapely.distance(L, pts[bb])
-        t = shapely.line_locate_point(L, pts[bb])
-        m = (d < WALL_D) & (t > 0.02) & (t < L.length - 0.02)
+        d = shapely.distance(Le, pts[bb])
+        t = shapely.line_locate_point(Le, pts[bb])
+        bey = np.maximum(ta - t, t - tb) - hw                                  # > 0 past a free end's run-on
+        m = (d < WALL_D) & ((d > 0.9 * hw) | (bey > 0)) & (t > 0.02) & (t < Le.length - 0.02)   # in the footprint: a hole
+        for L2 in nb:                                   # at a junction the nearer wall rules (its own ground)
+            if m.any():
+                m[m] = shapely.distance(L2, pts[bb][m]) >= d[m]
         if not m.any():
             continue
+        tm = t[m]
+        lim = np.interp(np.clip(tm, ta, tb), sl, tw) - 0.01 + END_RISE * np.maximum(bey[m], 0.0)
         zz = z[bb]
-        zz[m] = np.minimum(zz[m], np.interp(t[m], sl, tw) - 0.01)
+        zz[m] = np.minimum(zz[m], lim)
         z[bb] = zz
     return z
+
+
+END_FREE = 0.6            # an end with another wall line nearer than this is a junction (no run-on clamp)
+END_RUN = 0.45            # how far past the run-on the end clamp reaches
+END_RISE = 0.8            # the ground's rise per metre past a free end's run-on
 
 
 def _wall_pieces(line, piece=3.0):
