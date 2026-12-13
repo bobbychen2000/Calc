@@ -1,6 +1,6 @@
 // Navigation limits: the orbit / pan / zoom camera (mouse, wheel, touch) never enters the house's closed rooms (both
-// storeys, the garage), never passes through a roof, a wall or the ground, and keeps out of the yard's structures --
-// it may stand under the open porch and patio roofs and anywhere outside.  The house has no interiors.
+// storeys, the garage), never passes through a roof, a wall or the ground, and keeps out of the yard's structures and
+// the trees' trunks -- it may stand under the open porch and patio roofs, in the foliage and anywhere outside.
 //
 // The volume comes from the meta ('nav', written by model/nav.py from the house zone's own data at build time): closed
 // columns (the storeys' plan outlines from their floor up to the roof over each plan point), the porch ceiling, a slab
@@ -451,6 +451,53 @@ export class Nav {
   // (it had stopped at t = 0 whatever the direction: every move after a contact was frozen).  In the band the steps
   // are a share of the true distance (a lower bound: no step crosses a surface); the push-out restores the margin.
   sweep(p0, p1, m, out) {
+    this.path(p0, p1, m, out);
+    if (out.distanceToSquared(p1) < 1e-12) return out;
+    this.nearest(p0, p1, m, out);
+    // never back against the move: a slide's corrections can carry the camera a few mm the other way where a move
+    // presses into a corner between two pieces (a porch column by the wall), and from there the next frame's slide
+    // came back -- the camera circled 3 points 5-10 mm apart while an orbit coasted into the corner (nav fixer r6, rnd_d
+    // v-entry-1); it now holds where it is until the move points out of the corner
+    if ((out.x - p0.x) * (p1.x - p0.x) + (out.y - p0.y) * (p1.y - p0.y) + (out.z - p0.z) * (p1.z - p0.z) < 0) {
+      this.stats.held = (this.stats.held || 0) + 1;
+      out.copy(p0);
+    }
+    return out;
+  }
+
+  // out (the traced result) or the free point nearest the proposal p1, whichever is nearer it, when the straight move
+  // from p0 to the latter is clear: the nearest point depends on the proposal alone, the traced slide also on where the
+  // last frame left the camera, so a slide pressed against a surface settles once the proposal does
+  nearest(p0, p1, m, out) {
+    const q = this.project(p1, m, W);
+    if (q && q.distanceToSquared(p1) <= out.distanceToSquared(p1) + 1e-8) {
+      const d0 = this.dist(p0.x, p0.y, p0.z);
+      const need = Math.min(m - 0.01, d0 - Math.min(0.01, Math.max(0, 0.5 * d0)));
+      const eps = Math.max(0.004, Math.min(0.5 * m, 0.5 * need));
+      if (this.dist(q.x, q.y, q.z) >= need && this.segClear(p0.x, p0.y, p0.z, q.x, q.y, q.z, eps)) {
+        this.stats.projected = (this.stats.projected || 0) + 1;
+        out.copy(q);
+      }
+    }
+    return out;
+  }
+
+  // gradient steps from p out to margin m (the nearest free point; no clearance test of its own: sweep() tests the
+  // straight move to it); null when they do not get there
+  project(p, m, out) {
+    let px = p.x, py = p.y, pz = p.z;
+    for (let k = 0; k < 8; k++) {
+      const d = this.dist(px, py, pz);
+      if (d >= m - 1e-4) return out.set(px, py, pz);
+      const n = this.grad(px, py, pz, G);
+      const s = m - d + 0.002;
+      px += n.x * s; py += n.y * s; pz += n.z * s;
+    }
+    return this.dist(px, py, pz) >= m - 0.005 ? out.set(px, py, pz) : null;
+  }
+
+  // the traced move (sweep() above): marched, slid at contacts, pushed out, its chord tested
+  path(p0, p1, m, out) {
     let px = p0.x, py = p0.y, pz = p0.z, rx = p1.x - p0.x, ry = p1.y - p0.y, rz = p1.z - p0.z;
     let contacts = 0;
     // the furthest point reached along the traced path that is no deeper than the start (a move the push-out cannot

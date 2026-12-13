@@ -1,37 +1,117 @@
-{"photos/p01_768294.jpg": {"pairs": [
- [1348.5, 802.5, -18.2415, -18.5966, 4.3145],
- [1135.5, 905.0, -19.7416, -17.1429, 3.3357],
- [1333.5, 571.0, -16.5242, -16.8839, 7.6256],
- [1135.0, 669.0, -18.2216, -15.332, 6.4844],
- [794.5, 603.3, -21.9284, -14.3607, 6.5099],
- [117.5, 905.0, -26.578, -3.9282, 4.2549],
- [310.5, 991.0, -24.3912, -3.9258, 3.2816],
- [868.3, 1244.3, -23.7396, -19.1418, 0.3025],
- [651.0, 840.5, -24.223, -16.6071, 3.3538],
- [1179.5, 1155.0, -20.0518, -18.126, 0.9051],
- [1303.0, 1031.5, -15.2911, -15.2432, 2.4801],
- [1497.5, 1122.5, -16.7614, -19.3015, 1.2087],
- [680.0, 843.2, -23.9936, -16.6155, 3.3529],
- [800.0, 862.8, -22.9759, -16.6071, 3.3529],
- [960.0, 886.8, -21.3937, -16.5941, 3.3529],
- [1120.0, 912.8, -19.4732, -16.5783, 3.3529]],
- "level": true, "free": ["f"],
- "method": "hero and p01 are ONE photograph at two crops (1,966 DISK+LightGlue hero->p01 inliers fit p01 = 0.48009 hero + (769.13, 527.49) at 0.55 px median): one centre and orientation, f_p01 = 0.48009 f_hero, p01 principal point = that map of hero's.  Solved JOINTLY (out/tmp/r6/cameras/p3/ba2.py + final2.py, round 7 camera fix r2) with v25000 and the aerial p29 held fixed; pinhole, k1 = 0 (a free k1 came out -0.066 for a small gain and its whole-frame pinhole stand-in for p01 missed p95 44 px); NO AERIAL_SHIFT (the front gable fg_* fits the raw p29 rays, wws_SW the shifted one: a conflict, reported).  Anchors = p29 rays + front-view picks (3-D free); ties seen by the rig and v25000; the porch front gutter as a level line (XY from p29, z free -> 3.353); rigid-structure LightGlue p01/hero<->v25000 matches (Sampson, every other one; the rest held out); metric from the 2-storey plate height 6.50 +- 0.08 (three rear corners in SfM frames) on wws_SW / fg_Lfoot (the scale about p29's centre is otherwise free).  Held out (leave-one-anchor-out, z-free lateral miss along the p29 ray): hero n 6 med 10.1 max 26.3, p01 n 9 med 7.3 max 30.6, v25000 n 5 med 4.1 max 10.7 px; LightGlue ties held out (Sampson): p01-v25000 n 31 med 0.64 max 1.80, hero-v25000 n 17 med 0.40 max 2.55 px.  Pairs below = the solve's 3-D points (model-independent; NOT model vertices).",
- "notes": {
- "A1_apex (1348.5, 802.5)": "anchor: p29 [724.5, 1250.5] + hero, v25, p01",
- "A2_rakeTL (1135.5, 905.0)": "anchor: p29 [685.5, 1193.3] + hero, v25, p01",
- "fg_apex (1333.5, 571.0)": "anchor: p29 [746.3, 1212.5] + hero, p01, v25",
- "fg_Lfoot (1135.0, 669.0)": "anchor: p29 [697.5, 1146.3] + hero, p01; z prior 6.50 +- 0.10",
- "wws_SW (794.5, 603.3)": "anchor: p29 [561.5, 1109.5] + hero, p01; z prior 6.50 +- 0.08",
- "garApex (117.5, 905.0)": "anchor: p29 [429.5, 725.5] + p01",
- "garE (310.5, 991.0)": "anchor: p29 [520.5, 729.0] + p01",
- "lampL (868.3, 1244.3)": "anchor: p29 [592.5, 1240.0] + p01, hero, v25",
- "pSW (651.0, 840.5)": "anchor: p29 [528.5, 1173.5] + p01, v25",
- "nwl_capFL (1179.5, 1155.0)": "tie: hero, v25, p01",
- "door_TL1 (1303.0, 1031.5)": "tie: hero, v25, p01",
- "erFR (1497.5, 1122.5)": "tie: hero, v25, p01",
- "eaveS (680.0, 843.2)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
- "eaveS (800.0, 862.8)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
- "eaveS (960.0, 886.8)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)",
- "eaveS (1120.0, 912.8)": "porch front gutter top outer lip: level line, XY from p29 (531.0, 1174.0) -> (655.0, 1173.5), z 3.353 (solved)"
-}}}
+{
+ "photos/p01_768294.jpg": {
+  "pairs": [
+   [
+    1348.5,
+    802.5,
+    -18.2596,
+    -18.5796,
+    4.3036
+   ],
+   [
+    1135.5,
+    905.0,
+    -19.7324,
+    -17.1433,
+    3.3477
+   ],
+   [
+    1333.5,
+    571.0,
+    -16.5443,
+    -16.8858,
+    7.581
+   ],
+   [
+    1135.0,
+    669.0,
+    -18.2083,
+    -15.3453,
+    6.4752
+   ],
+   [
+    794.5,
+    603.3,
+    -21.875,
+    -14.3563,
+    6.5174
+   ],
+   [
+    117.5,
+    905.0,
+    -26.514,
+    -3.9194,
+    4.3587
+   ],
+   [
+    310.5,
+    991.0,
+    -24.287,
+    -3.9319,
+    3.3899
+   ],
+   [
+    868.3,
+    1244.3,
+    -23.7358,
+    -19.1373,
+    0.3096
+   ],
+   [
+    651.0,
+    840.5,
+    -24.2081,
+    -16.6159,
+    3.3523
+   ],
+   [
+    636.5,
+    587.0,
+    -22.2474,
+    -11.2376,
+    7.5295
+   ],
+   [
+    1179.5,
+    1155.0,
+    -19.9946,
+    -18.0588,
+    0.9405
+   ],
+   [
+    1303.0,
+    1031.5,
+    -15.3556,
+    -15.3019,
+    2.5392
+   ],
+   [
+    1497.5,
+    1122.5,
+    -16.7231,
+    -19.2113,
+    1.2556
+   ]
+  ],
+  "level": true,
+  "free": [
+   "f"
+  ],
+  "method": "Round 7 camera fix r4 (out/tmp/r6/cameras/p5: exp5.py on the pass-4 joint solve, tag garinnv).  hero and p01 = ONE photograph (p01 = 0.48009 hero + (769.13, 527.49)): one centre, level, f_p01 = 0.48009 f_hero, solved JOINTLY with v25000; aerial p29 fixed, raw rays (no AERIAL_SHIFT).  Model-independent data only: anchors = p29 rays + picks in the front views (3-D points free), LoFTR v25000<->p01 / <->hero tile matches incl. the ground (half fitted, half held out), vanishing points (facade / side / vertical), square walls 0.2 deg, plate prior 6.50 on wws_SW / fg_Lfoot.  NEW in r4: the GARAGE is INSIDE the fit (judge r3 major): garApex p29 (427.0, 724.8) 6x band centre + p01 (117.5, 905.0), garE p29 (522.5, 728.8) + p01 (310.5, 991.0); v25000's garE pick (203.5, 377.5) is left OUT (it sits on the fascia's lower edge, ~7 px of its miss).  Pinhole, k1 = 0 (a free rig / v25000 k1 or a free pixel aspect gained nothing).  Held out: leave-one-anchor-out z-free lateral miss along the p29 ray -- hero n 6 med 4.2 max 15.4 (wws_SW) hero px, p01 n 10 med 3.4 max 15.1 (apexL) px, v25000 n 8 med 3.6 max 6.8 px; pure held-out (never fitted): entry-gable right foot E2 p29 (789.5, 1294.5) / p01 (1558, 907.4) p01 11.5 px, v25000 garE 13.5 px; LoFTR ties held out (Sampson) p01-v25000 med 0.42 / max 2.1, hero-v25000 med 0.42 / max 1.5 v25 px; p29 lawn-edge curve test (judge r3 tool) B-dist median v25->p01 1.7, p01->v25 0.8, hero->p01 0.3 px.  The p29 references at the front disagree with each other by ~3-4 p29 px (0.1 m = 8-15 p01 px at the frame edges): with the garage fitted the overlay's worst point drops 28 -> 12 px (p01), the LOO median rises 1.4 -> 3.4 px.  Pairs = the solve's 3-D points (NOT model vertices); sources in notes.",
+  "notes": {
+   "A1_apex (1348.5, 802.5)": "anchor (p29 ray [724.5, 1250.5] + hero hero 3-4x crop, v25 v25 6x crop, p01 p01 4x crop, p29 p29 8x crop)",
+   "A2_rakeTL (1135.5, 905.0)": "anchor (p29 ray [685.5, 1193.3] + hero hero 3-4x crop, v25 v25 6x crop, p29 p29 8x crop, p01 p01 4x crop)",
+   "fg_apex (1333.5, 571.0)": "anchor (p29 ray [746.3, 1212.5] + hero hero 3-4x crop, p29 p29 8x crop, p01 p01 4x crop, v25 v25 6x crop)",
+   "fg_Lfoot (1135.0, 669.0)": "anchor (p29 ray [697.5, 1146.3] + hero hero 3-4x crop, p29 p29 8x crop, p01 p01 4x crop); z prior 6.50 +- 0.10",
+   "wws_SW (794.5, 603.3)": "anchor (p29 ray [561.5, 1109.5] + hero hero 3-4x crop, p29 p29 8x crop, p01 p01 4x crop, v25 v25 6x crop); z prior 6.50 +- 0.08",
+   "garApex (117.5, 905.0)": "anchor (p29 ray [427.0, 724.8] + p01 pick; p29 6x crop out/tmp/r6/cameras/p5/z29_gar.jpg, p01 3x crop m_p01_garE_garin.jpg)",
+   "garE (310.5, 991.0)": "anchor (p29 ray [522.5, 728.8] + p01 pick; p29 6x crop out/tmp/r6/cameras/p5/z29_gar.jpg, p01 3x crop m_p01_garE_garin.jpg)",
+   "lampL (868.3, 1244.3)": "anchor (p29 ray [592.5, 1240.0] + p01 p01 4x crop, hero hero 3-4x crop, p29 p29 8x crop, v25 v25 6x crop)",
+   "pSW (651.0, 840.5)": "anchor (p29 ray [528.5, 1173.5] + p29 p29 8x crop, p01 p01 4x crop, v25 v25 6x crop)",
+   "apexL (636.5, 587.0)": "anchor (p29 ray [530.5, 994.3] + p29 p29 8x crop, v25 v25 6x crop, p01 p01 4x crop)",
+   "nwl_capFL (1179.5, 1155.0)": "tie (hero hero 3-4x crop, v25 v25 6x crop, p01 p01 4x crop)",
+   "door_TL1 (1303.0, 1031.5)": "tie (hero hero 3-4x crop, v25 v25 6x crop, p01 p01 4x crop)",
+   "erFR (1497.5, 1122.5)": "tie (hero hero 3-4x crop, v25 v25 6x crop, p01 p01 4x crop)"
+  }
+ }
+}
