@@ -1,0 +1,407 @@
+[
+ {
+  "file": "data/region.geojson",
+  "title": "Region base: water + major roads, Walt Disney World to Port Canaveral / KSC",
+  "bbox": [
+   -81.66,
+   28.25,
+   -80.52,
+   28.7
+  ],
+  "kb": 342
+ },
+ {
+  "file": "data/mco.geojson",
+  "title": "Orlando International Airport (MCO) - terminals A/B/C, Hyatt Regency in the main terminal",
+  "bbox": [
+   -81.3352,
+   28.391,
+   -81.2748,
+   28.454
+  ],
+  "buildings": 557,
+  "real_h": 5,
+  "key_points": [
+   "Hyatt Regency Orlando International Airport"
+  ],
+  "kb": 599
+ },
+ {
+  "file": "data/port_canaveral.geojson",
+  "title": "Port Canaveral cruise terminals",
+  "bbox": [
+   -80.6552,
+   28.389,
+   -80.5748,
+   28.427
+  ],
+  "buildings": 1900,
+  "real_h": 1,
+  "key_points": [
+   "Parking - Port Canaveral Terminal 1",
+   "Parking - Port Canaveral Terminal 10",
+   "Parking - Port Canaveral Terminal 3",
+   "Parking - Port Canaveral Terminal 5",
+   "Parking - Port Canaveral Terminal 6",
+   "Parking - Port Canaveral Terminal 8"
+  ],
+  "kb": 793
+ },
+ {
+  "file": "data/magic_kingdom.geojson",
+  "title": "Magic Kingdom + Transportation & Ticket Center",
+  "bbox": [
+   -81.6022,
+   28.393,
+   -81.5618,
+   28.435
+  ],
+  "buildings": 1004,
+  "real_h": 429,
+  "key_points": [
+   "Cinderella Castle",
+   "Cinderella Castle Stage",
+   "Magic Kingdom",
+   "Transportation and Ticket Center"
+  ],
+  "kb": 889
+ },
+ {
+  "file": "data/epcot.geojson",
+  "title": "EPCOT",
+  "bbox": [
+   -81.5682,
+   28.353,
+   -81.5298,
+   28.389
+  ],
+  "buildings": 938,
+  "real_h": 138,
+  "key_points": [
+   "EPCOT",
+   "Spaceship Earth"
+  ],
+  "kb": 1096
+ },
+ {
+  "file": "data/contemporary.geojson",
+  "title": "Disney's Contemporary Resort",
+  "bbox": [
+   -81.5892,
+   28.403,
+   -81.5603,
+   28.4275
+  ],
+  "buildings": 788,
+  "real_h": 422,
+  "key_points": [
+   "Contemporary Feature Pool",
+   "Contemporary Marina",
+   "Contemporary Resort",
+   "Disney's Contemporary Resort"
+  ],
+  "kb": 723
+ },
+ {
+  "file": "data/grand_floridian.geojson",
+  "title": "Disney's Grand Floridian Resort & Spa",
+  "bbox": [
+   -81.6037,
+   28.398,
+   -81.5728,
+   28.424
+  ],
+  "buildings": 741,
+  "real_h": 407,
+  "key_points": [
+   "Disney's Grand Floridian Resort & Spa",
+   "Grand Floridian Cafe",
+   "The Grand Floridian",
+   "The Villas at Disney's Grand Floridian Resort & Spa"
+  ],
+  "kb": 716
+ },
+ {
+  "file": "data/polynesian.geojson",
+  "title": "Disney's Polynesian Village Resort",
+  "bbox": [
+   -81.6007,
+   28.392,
+   -81.5698,
+   28.419
+  ],
+  "buildings": 543,
+  "real_h": 278,
+  "key_points": [
+   "Disney Polynesian Village Resort",
+   "The Polynesian Village"
+  ],
+  "kb": 586
+ },
+ {
+  "file": "data/beach_yacht_club.geojson",
+  "title": "Disney's Beach Club & Yacht Club Resorts",
+  "bbox": [
+   -81.5717,
+   28.3565,
+   -81.5423,
+   28.3825
+  ],
+  "buildings": 633,
+  "real_h": 77,
+  "key_points": [
+   "Beach Club Marketplace",
+   "Disney's Beach Club Resort",
+   "Disney's Beach Club Villas",
+   "Disney's Yacht Club Resort"
+  ],
+  "kb": 734
+ },
+ {
+  "file": "data/swan_dolphin_boardwalk.geojson",
+  "title": "Walt Disney World Swan & Dolphin + BoardWalk",
+  "bbox": [
+   -81.5742,
+   28.353,
+   -81.5428,
+   28.379
+  ],
+  "buildings": 714,
+  "real_h": 104,
+  "key_points": [
+   "BoardWalk Deli",
+   "Boardwalk Bakery",
+   "Boardwalk Ice Cream",
+   "Boardwalk Joe's Marvelous Maragaritas",
+   "Disney's BoardWalk Inn",
+   "Disney's BoardWalk Villas",
+   "Walt Disney World Dolphin Resort",
+   "Walt Disney World Swan Reserve",
+   "Walt Disney World Swan Resort"
+  ],
+  "kb": 825
+ },
+ {
+  "file": "data/hollywood_studios.geojson",
+  "title": "Disney's Hollywood Studios (incl. Tower of Terror)",
+  "bbox": [
+   -81.5752,
+   28.341,
+   -81.5438,
+   28.371
+  ],
+  "buildings": 611,
+  "real_h": 91,
+  "key_points": [
+   "Disney's Hollywood Studios",
+   "Hollywood Studios",
+   "The Twilight Zone Tower of Terror"
+  ],
+  "kb": 676
+ },
+ {
+  "file": "data/animal_kingdom.geojson",
+  "title": "Disney's Animal Kingdom (Tree of Life)",
+  "bbox": [
+   -81.6072,
+   28.343,
+   -81.5728,
+   28.374
+  ],
+  "buildings": 543,
+  "real_h": 26,
+  "key_points": [
+   "Animal Kingdom Lodge",
+   "Disney's Animal Kingdom",
+   "Disney's Animal Kingdom Lodge-Jambo House",
+   "Disney's Animal Kingdom Villas - Kidani Village",
+   "Tree of Life",
+   "WD Animal Kingdom"
+  ],
+  "kb": 431
+ },
+ {
+  "file": "data/animal_kingdom_lodge.geojson",
+  "title": "Disney's Animal Kingdom Lodge - Jambo House & Kidani Village",
+  "bbox": [
+   -81.6212,
+   28.337,
+   -81.5888,
+   28.365
+  ],
+  "buildings": 650,
+  "real_h": 237,
+  "key_points": [
+   "Animal Kingdom Lodge",
+   "Disney's Animal Kingdom Lodge-Jambo House",
+   "Disney's Animal Kingdom Villas - Kidani Village"
+  ],
+  "kb": 443
+ },
+ {
+  "file": "data/wilderness_lodge.geojson",
+  "title": "Disney's Wilderness Lodge",
+  "bbox": [
+   -81.5889,
+   28.3963,
+   -81.5593,
+   28.4225
+  ],
+  "buildings": 744,
+  "real_h": 405,
+  "key_points": [
+   "Disney's Wilderness Lodge",
+   "The Villas at Disney's Wilderness Lodge",
+   "Wilderness Lodge Marina",
+   "Wilderness Lodge Mercantile"
+  ],
+  "kb": 729
+ },
+ {
+  "file": "data/disney_springs.geojson",
+  "title": "Disney Springs",
+  "bbox": [
+   -81.5372,
+   28.356,
+   -81.5028,
+   28.382
+  ],
+  "buildings": 750,
+  "real_h": 82,
+  "key_points": [
+   "AMC Disney Springs 24",
+   "Disney Springs",
+   "Disney Springs Welcome Center",
+   "Drury Plaza Hotel Orlando \u2013 Disney Springs Area",
+   "Hilton Orlando Buena Vista Palace Disney Springs Area",
+   "Hilton Orlando Lake Buena Vista - Disney Springs Area",
+   "Holiday Inn Orlando-Disney Springs\u00ae Area",
+   "Renaissance Orlando Resort \u2013 Disney Springs\u00ae Area",
+   "Wyndham Lake Buena Vista Disney Springs Resort Area"
+  ],
+  "kb": 734
+ },
+ {
+  "file": "data/gaylord_palms.geojson",
+  "title": "Gaylord Palms Resort",
+  "bbox": [
+   -81.4201,
+   28.3314,
+   -81.3895,
+   28.3584
+  ],
+  "buildings": 1742,
+  "real_h": 1,
+  "key_points": [
+   "Gaylord Palms Resort"
+  ],
+  "kb": 561
+ },
+ {
+  "file": "data/gatorland.geojson",
+  "title": "Gatorland",
+  "bbox": [
+   -81.4175,
+   28.3426,
+   -81.3879,
+   28.3688
+  ],
+  "buildings": 2203,
+  "real_h": 73,
+  "key_points": [
+   "Gatorland",
+   "Gatorland Gator",
+   "Gatorland Gift Shop"
+  ],
+  "kb": 618
+ },
+ {
+  "file": "data/crayola_florida_mall.geojson",
+  "title": "Crayola Experience at The Florida Mall",
+  "bbox": [
+   -81.4108,
+   28.4331,
+   -81.3802,
+   28.4601
+  ],
+  "buildings": 1577,
+  "real_h": 5,
+  "key_points": [
+   "Baymont Inn & Suites Florida Mall",
+   "Crayola Experience",
+   "Orlando, FL, Florida Mall at 8001 South Orange Blossom Trail",
+   "Red Roof Inn Orlando South - Florida Mall",
+   "The Florida Mall",
+   "The florida mall"
+  ],
+  "kb": 601
+ },
+ {
+  "file": "data/orlando_science_center.geojson",
+  "title": "Orlando Science Center",
+  "bbox": [
+   -81.3824,
+   28.5598,
+   -81.3538,
+   28.585
+  ],
+  "buildings": 3724,
+  "real_h": 63,
+  "key_points": [
+   "Orlando Science Center and Dr Phillips Cinedome"
+  ],
+  "kb": 1069
+ },
+ {
+  "file": "data/kennedy_space_center.geojson",
+  "title": "Kennedy Space Center Visitor Complex",
+  "bbox": [
+   -80.6989,
+   28.509,
+   -80.6641,
+   28.5396
+  ],
+  "buildings": 46,
+  "real_h": 8,
+  "key_points": [
+   "Kennedy Space Center Visitor Complex",
+   "Kennedy Space Center Visitor Complex (Visitor Entrance)",
+   "Rocket Garden",
+   "Space Shuttle Atlantis"
+  ],
+  "kb": 69
+ },
+ {
+  "file": "data/launch_pads.geojson",
+  "title": "Cape Canaveral launch pads SLC-40 / SLC-41",
+  "bbox": [
+   -80.6022,
+   28.543,
+   -80.5548,
+   28.599
+  ],
+  "buildings": 111,
+  "real_h": 1,
+  "key_points": [
+   "Space Launch Complex 40 (SLC-40)",
+   "Space Launch Complex 41 (SLC-41)"
+  ],
+  "kb": 56
+ },
+ {
+  "file": "data/cocoa_beach_pier.geojson",
+  "title": "Cocoa Beach Pier",
+  "bbox": [
+   -80.6172,
+   28.3542,
+   -80.5866,
+   28.3812
+  ],
+  "buildings": 1475,
+  "real_h": 6,
+  "key_points": [
+   "Cocoa Beach Pier"
+  ],
+  "kb": 511
+ }
+]
