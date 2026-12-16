@@ -40,6 +40,13 @@ SPOTS = {
     "magic_kingdom": ((-81.592, 28.402, -81.572, 28.426),
                       "Magic Kingdom + Transportation & Ticket Center"),
     "epcot": ((-81.558, 28.362, -81.540, 28.380), "EPCOT"),
+    # Walt Disney World hotels
+    "contemporary": ((-81.5790, 28.4120, -81.5705, 28.4185), "Disney's Contemporary Resort"),
+    "grand_floridian": ((-81.5935, 28.4070, -81.5830, 28.4150),
+                        "Disney's Grand Floridian Resort & Spa"),
+    "polynesian": ((-81.5905, 28.4010, -81.5800, 28.4100), "Disney's Polynesian Village Resort"),
+    "beach_yacht_club": ((-81.5615, 28.3655, -81.5525, 28.3735),
+                         "Disney's Beach Club & Yacht Club Resorts"),
 }
 
 
