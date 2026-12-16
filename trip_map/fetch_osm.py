@@ -14,7 +14,8 @@ decimals, ~1 m; roads simplified to ~1 m) with short properties:
      "p" named point (landmark / POI from the tiles' poi layer: n name, c class,
      s subclass, key 1 = the spot's main landmark, src "manual" = placed by
      hand where the tiles have no such point), "w" water (region.geojson only)
-  h  building height m (render_height), mh min height m (only when > 0)
+  h  building height m (render_height), mh min height m (only when > 0),
+     est 1 = h estimated here (OSM has none; EST_HEIGHT)
   c  road class (motorway, primary, ..., path, service), s subclass, n name,
      o oneway (1), br brunnel (bridge / tunnel)
 Building parts cut by tile edges are unioned back together (OpenFreeMap packs
@@ -76,7 +77,9 @@ SPOTS = {
                              "Disney's Animal Kingdom Lodge - Jambo House & Kidani Village"),
     "wilderness_lodge": (around(-81.5741, 28.4094, 450), "Disney's Wilderness Lodge"),
     "disney_springs": ((-81.5270, 28.3650, -81.5130, 28.3730), "Disney Springs"),
-    "gaylord_palms": (around(-81.4048, 28.3449, 500), "Gaylord Palms Resort"),
+    # OSM poi "Gaylord Palms Resort & Convention Center" at -81.5279, 28.3425 (6000 W Osceola
+    # Pkwy); the first box (-81.4048, 28.3449) was ~12 km east, beside Gatorland.
+    "gaylord_palms": (around(-81.5279, 28.3425, 600), "Gaylord Palms Resort & Convention Center"),
     "gatorland": (around(-81.4027, 28.3557, 450), "Gatorland"),
     "crayola_florida_mall": (around(-81.3955, 28.4466, 500),
                              "Crayola Experience at The Florida Mall"),
@@ -123,10 +126,16 @@ KEY_SKIP = ("parking", "restroom", "locker", "bus station", "cast ", "security",
 
 # Landmarks the tiles' poi layer leaves out at zoom 14, placed by hand ("src": "manual").
 MANUAL = {
-    "gaylord_palms": (("Gaylord Palms Resort", -81.4048, 28.3449, "lodging", "hotel"),),
     "animal_kingdom": (("Tree of Life", -81.5903, 28.3576, "attraction", "landmark"),),
     "launch_pads": (("Space Launch Complex 40 (SLC-40)", -80.5774, 28.5619, "attraction", "launch_pad"),
                     ("Space Launch Complex 41 (SLC-41)", -80.5830, 28.5834, "attraction", "launch_pad")),
+}
+
+# Estimated heights for key buildings OSM gives none: the building containing the point
+# gets h and "est": 1.  Gaylord Palms: ~6-storey hotel wings round a glass atrium roof
+# (~28 m); the one OSM footprint also holds the lower convention centre.
+EST_HEIGHT = {
+    "gaylord_palms": ((-81.52793, 28.34250, 28.0),),
 }
 
 # Regional base layer: water + major roads only, at low zoom.
@@ -306,6 +315,14 @@ def build(spot):
         if ref:
             pr["ref"] = ref
         feats.append(("a", pr, g))
+
+    for lon, lat, h in EST_HEIGHT.get(spot, ()):
+        pt = Point(lon, lat)
+        for _k, pr, g in feats:
+            if pr["k"] == "b" and "est" not in pr and g.contains(pt):
+                if pr.get("h") in (None, 5.0):
+                    pr["h"], pr["est"] = h, 1
+                break
 
     for (n, c), (sc, g) in pois.items():
         pr = {"k": "p", "n": n, "c": c}

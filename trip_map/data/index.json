@@ -283,19 +283,19 @@
  },
  {
   "file": "data/gaylord_palms.geojson",
-  "title": "Gaylord Palms Resort",
+  "title": "Gaylord Palms Resort & Convention Center",
   "bbox": [
-   -81.4201,
-   28.3314,
-   -81.3895,
-   28.3584
+   -81.5442,
+   28.3281,
+   -81.5116,
+   28.3569
   ],
-  "buildings": 1742,
-  "real_h": 1,
+  "buildings": 499,
+  "real_h": 57,
   "key_points": [
-   "Gaylord Palms Resort"
+   "Gaylord Palms Resort & Convention Center"
   ],
-  "kb": 561
+  "kb": 444
  },
  {
   "file": "data/gatorland.geojson",
