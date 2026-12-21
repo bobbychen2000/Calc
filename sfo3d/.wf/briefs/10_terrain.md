@@ -32,3 +32,6 @@ Judge from the film's own viewpoints (low infield, tower, chase during climb-out
 4. Airfield infields: grass / soil with variation, not uniform sand. West Field and other land inside the airport without a class gets a
    developed / pavement fallback instead of tan; paved ground under existing road and parking markings (OSM highway / parking polygons).
 5. Check the frame cost of the full tier at 1440p (seconds per frame and memory in the software renderer): quality first, but the film has about 4000 frames, so report the cost of each expensive feature.
+6. Seen by the main session in T1's renders (21 Dec, climb500 and climb1500 cameras): commercial blocks are blank grey slabs on a perfect grid; houses repeat in
+   regular rows; freeway ramps blend into one surface where they merge (no gore areas, barriers or lane edges, one smooth grey). Fix all three: roof detail and varied footprints
+   for commercial blocks, broken-up house rows following the OSM streets, and readable merges / diverges with edge lines and gores.
