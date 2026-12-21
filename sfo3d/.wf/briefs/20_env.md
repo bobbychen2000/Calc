@@ -18,3 +18,5 @@ Owns: `js/three/sky.js`, `js/env/**`, tone mapping / post, image-based lighting 
 7. Re-check dawn, noon, dusk, night, fog and overcast presets: no regression. Contact sheet before / after with the same cameras.
 8. (added 21 Dec 2026, seen in the terrain lane's first renders) Clouds at the FEW / BKN presets read as flat, hard-edged paper shapes, and low clouds seen from above as white blobs.
    Soften edges, give them volume shading, and keep them out of the way of low-altitude cameras. The films use a clear sky, so do this last.
+9. (main session, from a3/finsun_777) Looking toward the sun, the whole 777 fin still blows out to pure white. A real satin-painted fin shows a glint, not a fully white face: check the
+   specular / clear-coat energy at grazing incidence and the exposure for that view. Also check that shaded whites do not turn too blue (after/plume_mid leans cool).
