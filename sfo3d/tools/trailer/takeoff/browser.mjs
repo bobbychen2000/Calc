@@ -6,10 +6,19 @@ export const HERE = path.dirname(fileURLToPath(import.meta.url)); export const R
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.wasm': 'application/wasm' };
 export const STORE_KEY = 'sfolive.parked.v4';               // js/live/traffic.js STORE_KEY
 
+const THREE_MODULE = '/vendor/three/three.module.js';
+// The served copy of three.js has one constant of the temporal anti-aliasing turned into a uniform: the weight of the current
+// frame. page.js averages the first frames after a cut (or after a resumed chunk's lead-in) evenly, 1, 1/2, 1/3 ... 1/20, and
+// then stays at the app's 0.05: with the constant alone the very first frame still made up 54 % of the picture 12 frames later.
+export function filmThree() {
+  const src = fs.readFileSync(path.join(ROOT, THREE_MODULE), 'utf8'); const U = /([\w$]+) as UniformNode[,}]/.exec(src), re = /=([\w$]+)\(\.05\)\.toVar\(\)/g; if (!U || (src.match(re) || []).length !== 1) throw new Error('vendor/three changed: the TRAA weight was not found once');
+  return src.replace(re, `=(globalThis.SFO_TRAA_WEIGHT=new ${U[1]}(.05,"float")).toVar()`);
+}
+
 export function readPack(file) { const p = JSON.parse(zlib.gunzipSync(fs.readFileSync(file))); return { from: p.from, until: p.until, events: p.events.length, file }; }
 
 export async function serve({ pack, boot, onFrame }) {
-  const shim = fs.readFileSync(path.join(ROOT, 'tools/build3/replay_shim.js'), 'utf8'), page = fs.readFileSync(path.join(HERE, 'page.js'), 'utf8');
+  const shim = fs.readFileSync(path.join(ROOT, 'tools/build3/replay_shim.js'), 'utf8'), page = fs.readFileSync(path.join(HERE, 'page.js'), 'utf8'), three = filmThree();
   const src = fs.readFileSync(path.join(ROOT, 'live3.html'), 'utf8');
   const head = `<script>window.SFO_FILM_BOOT=${JSON.stringify(boot).replace(/</g, '\\u003c')};window.SFO_REPLAY={url:'__film/pack'};window.SFO_LIVERY_RES=${JSON.stringify(boot.livery || 'auto')};</script><script>${page}</script><script>${shim}</script><script>SFOFilm.wrapFetch();</script>`;
   const html = src.replace(/<link[^>]*fonts\.g[^>]*>/g, '').replace('<script type="importmap">', () => head + '<script type="importmap">');
@@ -19,6 +28,7 @@ export async function serve({ pack, boot, onFrame }) {
     if (u.pathname === '/film.html') return send(200, 'text/html', html);
     if (u.pathname === '/__film/pack') return fs.createReadStream(pack).pipe(r.writeHead(200, { 'Content-Type': 'application/octet-stream' }));
     if (u.pathname === '/__film/frame' && q.method === 'POST') { const L = []; q.on('data', d => L.push(d)); q.on('end', async () => { try { await onFrame(Buffer.concat(L), Object.fromEntries(u.searchParams)); send(200, 'text/plain', 'ok'); } catch (e) { send(500, 'text/plain', String(e && e.message || e)); } }); return; }
+    if (u.pathname === THREE_MODULE) return send(200, 'text/javascript', three);
     const f = path.normalize(path.join(ROOT, decodeURIComponent(u.pathname))); if (!f.startsWith(ROOT + path.sep)) return send(403, 'text/plain', '');
     fs.stat(f, (e, st) => { if (e || !st.isFile()) return send(404, 'text/plain', 'not found'); r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': 'max-age=3600' }); fs.createReadStream(f).pipe(r); });
   });

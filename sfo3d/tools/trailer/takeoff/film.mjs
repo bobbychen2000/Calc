@@ -67,8 +67,8 @@ async function probe(L) {
   if (!has('no-site')) await saveSite(L, P);
   log('sim', (sim / 1000).toFixed(1), 's; events', JSON.stringify(meta.events)); await S.close();
 }
-async function saveSite(L, P) { const Q = await P.evaluate(siteModel); fs.writeFileSync(path.join(L.out, 'site.json'), JSON.stringify(Q.site)); fs.writeFileSync(path.join(L.out, 'site_top.bin'), Buffer.from(Q.top, 'base64')); log('site', JSON.stringify(Q.site.top_from)); }
-async function site(L) { const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); for (let i = 0; i < 300; i++) { const b = await S.page.evaluate(() => SFOFilm.busy()); if (!b.length) break; if (i % 20 === 0) log('waiting for', b.join(', ')); await new Promise(r => setTimeout(r, 500)); } await saveSite(L, S.page); await S.close(); }
+async function saveSite(L, P) { const Q = await P.evaluate(siteModel); if (!Object.keys(Q.site.top_from).length) throw new Error('no buildings in the scene'); fs.writeFileSync(path.join(L.out, 'site.json'), JSON.stringify(Q.site)); fs.writeFileSync(path.join(L.out, 'site_top.bin'), Buffer.from(Q.top, 'base64')); log('site', JSON.stringify(Q.site.top_from)); }
+async function site(L) { const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); await S.start(); await saveSite(L, S.page); await S.close(); }
 // ground, water, pavement and the top height of everything built, for check_cameras.mjs (runs in the page): the heights are
 // rasterised from the meshes the renderer draws, so the camera gate knows the buildings that are really in the picture
 async function siteModel() {
@@ -141,7 +141,7 @@ async function session(L, chunks, still) {
       if (busy.length) log('NOT SETTLED', c.shot, busy.join(', '));
       if (!big) { await pg.setViewportSize({ width: W, height: H }); await pg.evaluate(() => window.dispatchEvent(new Event('resize'))); big = true; }
       const lod = []; for (let i = 0; i < c.a; i++) lod.push(cam(s, F[i].S[0]).pos); await pg.evaluate((p) => SFOFilm.walkLod(p), lod.length ? lod.slice(0, Math.max(1, c.a - 12)) : [cam(s, F[0].S[0]).pos]);
-      await pg.evaluate(() => { const t = SFO.R.engine.traaNode; if (t && t._historyRenderTarget) t._historyRenderTarget.setSize(8, 8); });   // temporal AA starts anew: no trace of what was drawn before
+      await pg.evaluate(() => SFOFilm.newHistory());
       const rp = await pg.evaluate(([l, h]) => SFOFilm.shoot(l, h, null), [pre.map(q => spec(q, true)), hexes]); const info = await pg.evaluate(() => SFOFilm.info()); const dig = await pg.evaluate(() => SFOFilm.digest());
       if (info.W !== W || info.H !== H) throw new Error(`canvas ${info.W}x${info.H}, wanted ${W}x${H}`);
       const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, near', nNear, ')', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash);

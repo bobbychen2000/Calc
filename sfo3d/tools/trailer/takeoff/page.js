@@ -53,6 +53,8 @@
   const dirtySnap = () => { if (S.gateSys.dirty) keep = orig.foot(); }; let keep = null;
   F.start = async (opt) => {
     S = window.SFO; const T = S.traffic, G = S.gateSys;
+    // (the renderer builds its static scene on its first frames: they run in real time, before the clock starts)
+    for (let i = 0; i < 1200; i++) { const R = S.R, b = R.b3d; if (R.isComplete && R.isComplete() && b && (b.mode === 'off' || (b.done && !b.pending))) break; await sleep(100); }
     mode = 'step'; for (let i = 0; i < 200 && !rafQ.length; i++) await sleep(20);
     if (!rafQ.length) throw new Error('the app loop did not hand over');
     // a constant display delay: longer than the live app's 1-3 s, so that positions are interpolated between real reports
@@ -70,7 +72,7 @@
       G._now = now; return !!(G.anims.size || (G.settles && G.settles.size) || (G.parks && G.parks.size));
     };
     const fr = S.scene.frame.bind(S.scene); S.scene.frame = (t, p) => fr(hook.simT, p);
-    const rr = S.R.render.bind(S.R); S.R.render = (f, c, t, post) => (F.noGpu ? null : rr(f, F.cam || c, hook.simT, post));
+    const rr = S.R.render.bind(S.R); S.R.render = (f, c, t, post) => (F.noGpu ? (F.lastC || { vpNear: new Array(16).fill(0), vp: new Array(16).fill(0), pos: (F.cam || c).pos, fov: 0.8 }) : (F.lastC = rr(f, F.cam || c, hook.simT, post)));
     const cm = S.rig.camera.bind(S.rig); S.rig.camera = () => F.cam || cm();
     // the coloured dots of vehicles and of aircraft without a 3-D model are user interface, not things on the airport
     const SL = S.scene.staticLights; if (SL) for (let i = 0; i < SL.length; i++) { const f = SL[i]; if (typeof f === 'function') SL[i] = (...a) => { const L = f(...a); return L && L.some && L.some(q => q.marker) ? L.filter(q => !q.marker) : L; }; }
@@ -116,11 +118,14 @@
     vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
+    const W = window.SFO_TRAA_WEIGHT; if (W && !F.noGpu) W.value = Math.max(0.05, 1 / ++F.history);   // (F.history: frames in the temporal AA's memory, see browser.mjs filmThree)
     const q = rafQ; rafQ = []; for (const cb of q) cb(vperf);
     const out = {}; for (const h of hexes || []) out[h] = F.poseOf(h);
     unpose(); vnow = B.epoch + k * TICK;
     return out;
   };
+  // temporal anti-aliasing starts anew: no trace of what was drawn before
+  F.history = 0; F.newHistory = () => { const t = S.R.engine.traaNode; if (t && t._historyRenderTarget) t._historyRenderTarget.setSize(8, 8); F.history = 0; };
   // the frame just drawn, bottom-up RGBA (same task as the draw: the drawing buffer is still there)
   let px = null;
   F.read = () => {
