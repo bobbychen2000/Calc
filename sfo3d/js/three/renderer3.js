@@ -50,7 +50,7 @@ import { Buildings3D } from './buildings3d.js'; // Blender building assets (data
 import { Rain } from './rain.js';
 import { makeSSR } from './ssr.js';   // wet-pavement object reflections (env-2)
 import { sunCalibration, cloudAdjust, nightSkyLuminance, moonDisc, renderSlabs, cloudLayers, histogram8, detailDistribution, fogTransmittance, fogBeamT, sstep as sstepE } from '../env/atmo/sky_model.js';
-import { meter, adapt, clampEV, exposureForEV, evForExposure, ev100FromLuminance, preExposure, METER_BIAS, incidentBound } from '../env/atmo/exposure.js';
+import { meter, adapt, clampEV, exposureForEV, evForExposure, ev100FromLuminance, preExposure, METER_BIAS, incidentBound, domeShift } from '../env/atmo/exposure.js';
 import { rainParams, showerFactor, lightningFlashes, flashLevel, wetStep } from '../env/atmo/weather_fx.js';
 import { directionWorld } from '../env/ephemeris.js';
 import { airOf, clearAirFromAOD } from '../env/atmo/clear_day.js';
@@ -603,7 +603,9 @@ export class Renderer3 {
     if (st && this.fixedEV != null) { evUsed = this.fixedEV; expoTotal = exposureForEV(evUsed); }
     // (close-out round 3, env-4 / env-16: by day the reflected reading stays within ±1 EV of the incident reading of the
     // natural illuminance, exposure.js incidentBound; the frame's metered value is kept in envInfo().metered)
-    else if (st && this.aeMode === 'auto' && this.ae.Lcd != null) { const evR = ev100FromLuminance(this.ae.Lcd) - METER_BIAS; this.evReflected = evR; evUsed = clampEV(incidentBound(evR, st.exposure && st.exposure.ev100Target, st.sun.elTrue), st.sun.elTrue); expoTotal = exposureForEV(evUsed); }
+    else if (st && this.aeMode === 'auto' && this.ae.Lcd != null) { const evR = ev100FromLuminance(this.ae.Lcd) - METER_BIAS; this.evReflected = evR;
+      this.evDome = domeShift(st.sun.el, lum(B.sunColor) * Math.max(0, B.sunDir[1]) / Math.max(eAmb, 1e-9));   // low direct Sun: exposed for the light on upright surfaces too
+      evUsed = clampEV(incidentBound(evR, st.exposure && st.exposure.ev100Target, st.sun.elTrue, this.evDome), st.sun.elTrue); expoTotal = exposureForEV(evUsed); }
     expoTotal *= this.exposureScale; this.evUsed = evUsed; this.expoTotal = expoTotal; this.expoKeyed = expoKeyed;
     // ---- pre-exposure: every emitter x pre, the post exposure = total / pre
     const pre = this.pinPre != null ? this.pinPre : preExposure(this.pre, expoTotal);
@@ -751,7 +753,7 @@ export class Renderer3 {
     const r = (v, n = 3) => v == null ? null : +Number(v).toPrecision(n);
     return { sunK: r(this.sunK), cal: this.cal ? { c171Lux: r(this.cal.c171Lux, 4), modelLux: r(this.cal.modelLux, 4) } : null, wb: this.wbInfo(), decorativeCirrus: false,
       air: this.air ? { aod550: r(this.air.aod), mie: r(this.air.mie), visualRangeKm: r(this.air.visualRangeM / 1000), src: this.air.src } : null, visualRange: this.envState && this.envState.atm ? this.envState.atm.visualRange || null : null, iblGround: this.iblAlb, probe: this.probe || null,
-      ae: this.aeMode, metered: this.ae.metered, evReflected: r(this.evReflected, 4), evTarget: this.envState && this.envState.exposure ? r(this.envState.exposure.ev100Target, 4) : null, evUsed: r(this.evUsed, 4), evAdapted: this.ae.Lcd ? r(ev100FromLuminance(this.ae.Lcd), 4) : null, expoTotal: r(this.expoTotal, 4), expoKeyed: r(this.expoKeyed, 4), evKeyed: this.expoKeyed ? r(evForExposure(this.expoKeyed), 4) : null,
+      ae: this.aeMode, metered: this.ae.metered, evReflected: r(this.evReflected, 4), evDome: r(this.evDome, 3), evTarget: this.envState && this.envState.exposure ? r(this.envState.exposure.ev100Target, 4) : null, evUsed: r(this.evUsed, 4), evAdapted: this.ae.Lcd ? r(ev100FromLuminance(this.ae.Lcd), 4) : null, expoTotal: r(this.expoTotal, 4), expoKeyed: r(this.expoKeyed, 4), evKeyed: this.expoKeyed ? r(evForExposure(this.expoKeyed), 4) : null,
       pre: this.pre, postExpo: r(this.engine.expo.value, 4), envIntensity: r(this.engine.scene.environmentIntensity, 4), light: this.lightName, sunRad: this.sunRad ? this.sunRad.value.toArray().map(v => r(v)) : null,
       layers: this.layers.map(l => ({ cover: l.cover, baseFt: l.baseFt, own: r(l.own), thr: r(l.thr), slab: l.slab })), planes: this.cloudPlanes ? this.cloudPlanes.filter(m => m.visible).length : 0,
       slabs: (this.slabs || []).map(s => [s.kind, r(s.y0, 4), r(s.y1, 4), r(s.sigma)]), moonL: this.sky ? r(this.sky.u.moonL.value) : null, rain: this.rainCount || 0, rainParams: this.rain && this.rain.params ? { kind: this.rain.params.kind, count: this.rain.params.count, streak: r(this.rain.params.streak), v: r(this.rain.params.vFall) } : null,

@@ -36,11 +36,25 @@ export const METER_BIAS = 0.68;
 // windows. A photographer's incident reading does not depend on the frame; within ±1 EV of it the meter still adapts
 // to the view. The bound is blended in with the Sun from INCIDENT_EL[0] to INCIDENT_EL[1] (deg, true elevation): at
 // twilight and night the artificial light and the clamp rule (§8), as before.
-export const INCIDENT_SPAN = 1.0, INCIDENT_EL = [0, 6];
-export function incidentBound(ev, evTarget, sunElTrue) {
+//
+// Low Sun (environment_impl.md §9.7; I): the target above is for a HORIZONTAL surface, but with the Sun 11 deg up a wall, a fuselage
+// or a fin facing it gets 3.5 times the light of the ground, and white paint and dark blue fins were overexposed by a stop. An
+// incident meter's dome averages both, so by day the target moves up by domeShift = log2(mean of the horizontal and the
+// Sun-facing vertical illuminance / horizontal), 1.2 EV in the film of 8 Nov 23:56Z, 0.3 EV at Sun 33 deg, 0 above ~50 deg and under
+// cloud: the upper bound follows it, and a reading below it is pulled DOME_PULL of the way (inside the shift only, so
+// every scene without a low direct Sun keeps its exposure).
+export const INCIDENT_SPAN = 1.0, INCIDENT_EL = [0, 6], DOME_PULL = 0.7, DOME_GROUND = 0.13;
+/** EV100 between the incident reading on the horizontal and that of a dome; direct = beam's share of the horizontal illuminance. */
+export function domeShift(sunElDeg, direct) {
+  if (!(direct > 0) || !(sunElDeg > 0)) return 0;
+  const v = direct / Math.tan(sunElDeg * Math.PI / 180) + (1 - direct) / 2 + DOME_GROUND / 2;   // E_vertical / E_horizontal
+  return Math.log2(Math.max(1, (1 + v) / 2));
+}
+export function incidentBound(ev, evTarget, sunElTrue, dome = 0) {
   if (!(evTarget > -50) || !isFinite(ev)) return ev;
   const w = sstep(INCIDENT_EL[0], INCIDENT_EL[1], sunElTrue);
-  const b = Math.min(evTarget + INCIDENT_SPAN, Math.max(evTarget - INCIDENT_SPAN, ev));
+  let b = Math.min(evTarget + dome + INCIDENT_SPAN, Math.max(evTarget - INCIDENT_SPAN, ev));
+  b += DOME_PULL * Math.min(dome, Math.max(0, evTarget + dome - b));
   return ev + (b - ev) * w;
 }
 

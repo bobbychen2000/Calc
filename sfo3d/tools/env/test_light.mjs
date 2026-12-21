@@ -7,6 +7,7 @@
 //   A-MOONV  Moon near new in daylight: contrast to the sky below the visual threshold; phase-correct luminance
 //   A-PROBE  environment probe: dark ground, terrain and bay below the horizon, no horizon glow there
 //   A-PAINT  clear-coat reflectance at grazing angles limited, unchanged at normal incidence
+//   A-DOME   exposure for upright surfaces under a low direct Sun; high Sun, cloud and night unchanged
 //   A-LIC    third-party licence text present
 // usage: node tools/env/test_light.mjs [--print]
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -46,6 +47,14 @@ const at = (day, el, evening = true) => { let best = null; for (let m = 0; m < 1
     const a = S.show(S.sky(S.st.sun.az + 180, 60)), b = S.show(S.sky(S.st.sun.az + 180, 1)); ok(a[1] > b[1] + 0.1, `A-SKY ${name}: blue aloft, whitish at the horizon`, `sat ${f(a[1])} at 60 deg, ${f(b[1])} at 1 deg`);
   }
   const S = scene(T_FILM), w = S.show(S.sky(S.st.sun.az + 4, 3)); ok(w[0] < 60 || w[1] < 0.05, 'A-SKY film: warm or white next to the Sun', w.map(v => f(v)).join(' '));
+}
+{ // ------------------------------------------------------------------------------------------------ A-DOME
+  const sh = (S) => EX.domeShift(S.st.sun.el, lum(S.L.sunColor) * S.st.sun.dir[1] / lum(S.E)), F = scene(T_FILM), N = scene(Date.parse('2026-06-21T20:10:00Z')), T = scene(Date.parse('2026-11-08T21:05:00Z'));
+  const d = sh(F), tg = F.st.exposure.ev100Target, b = (ev) => EX.incidentBound(ev, tg, F.st.sun.elTrue, d);
+  ok(d > 1.0 && d < 1.4, 'A-DOME film: dome reading above the horizontal one by 1.0-1.4 EV', f(d)); ok(sh(T) < 0.4, 'A-DOME Sun 33 deg: below 0.4 EV', f(sh(T)));
+  ok(sh(N) === 0 && EX.domeShift(30, 0) === 0 && EX.domeShift(-3, 0.5) === 0, 'A-DOME: none at summer noon, without a beam, below the horizon');
+  ok(b(13.08) > 13.4 && b(13.08) < tg + d && b(14.1) === 14.1 && Math.abs(b(16) - (tg + d + 1)) < 1e-9, 'A-DOME film: reading 13.08 raised, 14.1 kept, 16 bounded', [13.08, 14.1, 16].map(v => f(b(v))).join(' '));
+  ok(EX.incidentBound(13.25, 11.97, 22) === EX.incidentBound(13.25, 11.97, 22, 0) && EX.incidentBound(12.4, 13, 40, 0) === 12.4, 'A-DOME: no shift, no change');
 }
 { // ------------------------------------------------------------------------------------------------ A-WB
   const card = (S) => S.show(S.E.map(v => v * 0.18 / Math.PI)); const sunCard = (S) => S.show(S.L.sunColor.map(v => v * 0.6 / Math.PI));
