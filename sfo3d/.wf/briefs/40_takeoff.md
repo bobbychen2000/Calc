@@ -25,3 +25,5 @@ Owner's words: "fancy angle switches and fancy zoom in/out with details and high
 
 Both films count (owner, 21 Dec 2026): after the take-off film the UAL900 (787-9) arrival film is re-rendered on the same scene with this tool. Keep film.mjs, the camera gate,
 the post-render check, cards, music and assembly free of UAL857-specific assumptions (flight, pack, events and texts come from the shot list file).
+The arrival uses the SAME replay pack (UAL900, hex a9825a, N71112, touchdown about T 980 s after F0, pull-in at G7 about T 1740; old shot list in tools/trailer/track/make_shots3.py).
+Known flaw to fix for it: the registration painted on the 787 livery is N61115, not N71112. Check the 777's painted registration (N2639U) for the same mistake.
