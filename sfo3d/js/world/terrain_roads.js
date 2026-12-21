@@ -17,7 +17,7 @@ class Buf {   // growing vertex buffer of one chunk
   v(x, y, z, nx, ny, nz, c, e, u, w) { this.pos.push(x, y, z); this.nrm.push(nx, ny, nz); this.col.push(c[0], c[1], c[2], c[3]); this.extra.push(e[0], e[1], e[2], e[3]); if (this.r) this.uv.push(u, w); return this.n++; }
   data() {
     const P = this.pos, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { if (P[i + k] < b[k]) b[k] = P[i + k]; if (P[i + k] > b[k + 3]) b[k + 3] = P[i + k]; }
-    const o = { pos: new Float32Array(P), nrm: new Float32Array(this.nrm), col: new Float32Array(this.col), extra: new Float32Array(this.extra), idx: this.n > 65535 ? new Uint32Array(this.idx) : new Uint16Array(this.idx), bbox: b }; if (this.r) o.uv = new Float32Array(this.uv); return o;
+    const o = { pos: new Float32Array(P), nrm: new Float32Array(this.nrm), col: new Float32Array(this.col), extra: new Float32Array(this.extra), idx: this.n > 65535 ? new Uint32Array(this.idx) : new Uint16Array(this.idx), bbox: b }; o.uv = this.r ? new Float32Array(this.uv) : new Float32Array(this.n * 2); return o;   // (the object material reads uv on every mesh)
   }
 }
 
