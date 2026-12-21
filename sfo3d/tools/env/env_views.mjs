@@ -66,6 +66,7 @@ const browser = await chromium.launch({ headless: false, args: ['--use-gl=angle'
   const kids = (root) => { const P = {}; for (const d of fs.readdirSync('/proc')) if (/^\d+$/.test(d)) try { const f = fs.readFileSync(`/proc/${d}/stat`, 'utf8'); (P[f.slice(f.lastIndexOf(')') + 4).split(' ')[0]] ??= []).push(+d); } catch { /* gone */ } const out = [], q = [root]; while (q.length) for (const c of P[q.pop()] || []) { out.push(c); q.push(c); } return out; };
   setInterval(() => { for (const c of kids(process.pid)) try { const gb = +/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${c}/status`, 'utf8'))[1] / 1048576; if (gb > +(process.env.MEMGB || 7)) { log(`MEMGUARD: process ${c} at ${gb.toFixed(1)} GB`); browser.close().catch(() => { }); setTimeout(() => process.exit(4), 1500); } } catch { /* gone */ } }, 5000).unref(); }
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+page.on('console', m => { if (/context lost|CONTEXT_LOST|device (was )?lost/i.test(m.text())) { log('GPU process lost: stop'); process.exit(5); } });   // (else the run would hang and keep the render lock)
 page.on('pageerror', e => log('PAGEERR', String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (/error|fail|albedo|LIT|\[r3\] (first|ready)/i.test(s)) log('con', s.slice(0, 240)); });
 if (process.env.SHADERS) { // shader sources (GLSL from three, per program) into <OUT>/glsl: compile-cost checks
   fs.mkdirSync(`${OUT}/glsl`, { recursive: true }); let ns = 0; await page.exposeFunction('__shader', (src, t) => fs.writeFileSync(`${OUT}/glsl/${String(ns++).padStart(3, '0')}_${t}_${src.length}.glsl`, src));
@@ -87,7 +88,7 @@ await page.evaluate(({ POSE, THR, HX, HZ, HDG }) => {
   SFO.R.present = (w, h) => { pres(w, h); if (window.__grab) { const f = window.__grab; window.__grab = null; const c = SFO.R.canvas; f(c.toDataURL('image/png')); } };
 }, { POSE, THR, HX, HZ, HDG });
 const frames = () => page.evaluate(() => SFO.R.frames);
-const waitFrames = async (n) => { const f0 = await frames(); await page.waitForFunction((f) => SFO.R.frames >= f, f0 + n, { timeout: 0, polling: 100 }); };
+const waitFrames = async (n) => { const f0 = await frames(); await page.waitForFunction((f) => SFO.R.frames >= f, f0 + n, { timeout: 480e3, polling: 100 }); };
 await page.waitForFunction(() => SFO.R.isComplete(), null, { timeout: 0, polling: 500 }); log('scene complete');
 await waitFrames(3);
 let cur = firstEnv; const meta = fs.existsSync(`${OUT}/views.json`) ? JSON.parse(fs.readFileSync(`${OUT}/views.json`, 'utf8')) : {};

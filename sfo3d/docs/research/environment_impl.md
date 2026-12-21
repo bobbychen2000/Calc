@@ -1267,3 +1267,26 @@ the way. `envInfo().evDome` reports it.
   sky; the unlit part adds nothing, so it can never be darker than the sky. On 8 Nov: 0.36 % lit, 8.4 cd/m² against
   43,390 cd/m² of sky, contrast 1.9 × 10⁻⁴ = invisible; full Moon 3,020 cd/m² (A-MOONV).
 - Sharpening (CAS) output is limited to the range of its five taps: no dark ring at the Sun's disc or along lamps.
+
+### 9.9 Results (M): same cameras before and after, `tools/env/env_views.mjs`, 960 x 540, high tier, `tools/env/measure_views.py`
+
+Fin pixels = pixels inside the projected fin triangles; hue in degrees, median; "gate" = share of the fin's pixels with hue 205–230 and saturation
+above 0.3 (the livery's white globe lines count against it). The clean fin area of the United tail is a gradient from hue 207 (top) to 216.
+
+| view | before: hue / sat / value | after | gate before → after |
+|---|---|---|---|
+| 777 fin, shaded face, 4° off the tail, film | 203 / 0.12 / 0.54 | 219 / 0.80 / 0.34 | 13 → 98 % |
+| 777 fin, sunlit face, 3° off | 204 / 0.19 / 0.86 | 207 / 0.49 / 0.88 | 1 → 82 % |
+| 777 fin, sunlit face, 6° off | 203 / 0.17 / 0.92 | 207 / 0.49 / 0.90 | 0 → 87 % |
+| 777 fin, sunlit, 8 Nov 21:05Z (Sun 33°) | 207 / 0.44 / 0.74 | 208 / 0.64 / 0.81 | 73 → 93 % |
+| Southwest 737 (dark blue), 4° off | 227 / 0.05 / 0.91 | 222 / 0.40 / 0.84 | 0 → 88 % |
+| Alaska 737 (dark blue, white face), 4° off, mean RGB | 228, 226, 219 | 144, 154, 166 | — |
+| Japan Airlines 787 (white), 4° off, mean RGB | 253, 240, 234 | 251, 224, 219 | stays white, logo red |
+| 777 fin mirroring the sky 8° beside the Sun | 36 / 0.05 / 0.98 | 30 / 0.03 / 0.94 | **still white**: glint |
+
+The last row is the aircraft still turning onto the runway (heading 260°): from 3° off the tail the aft half of the fin mirrors
+the sky 8° beside the Sun, 15 times brighter than sunlit concrete. Real gloss paint glares there too (its reflectance at that angle is
+above 0.3, ours is limited to 0.10); not changed.
+
+Sky more than 40° from the Sun, share of pixels with hue 190–230: 93.9 / 94.1 / 90.2 / 72.3 % (away from the Sun / 90° / Sun side / tower)
+→ **100 %** in all four; 2–5° above the horizon hue 63–153 → 203–208, saturation 0.10–0.14 (whitish), 20–40° up saturation 0.40.
