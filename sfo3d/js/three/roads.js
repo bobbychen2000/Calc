@@ -5,8 +5,8 @@
 import { THREE, TSL } from './lib.js';
 const { Fn, attribute, varying, vec2, vec3, vec4, float, texture, max, min, mod, floor, abs, fwidth, positionWorld, clamp, mix, step, smoothstep, exp, normalLocal } = TSL;
 const FT = 0.3048;
-// share of the pixel a line of half width h at distance d covers (box filter of the pixel footprint f)
-const line = (d, h, f) => clamp(float(h).add(f.mul(0.5)).sub(abs(d)).div(max(f, 1e-4)), 0, 1).mul(min(float(1), float(2 * h).div(max(f, 1e-4))));
+// share of the pixel footprint f that a line of half width h at distance d covers (box filter: the overlap, at most the whole line)
+const line = (d, h, f) => clamp(float(h).add(f.mul(0.5)).sub(abs(d)).div(max(f, 1e-4)), 0, min(float(1), float(2 * h).div(max(f, 1e-4))));
 
 export function roadMaterial({ noiseTex, reversed }) {
   const off = reversed ? 1 : -1; const mat = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: off * 1, polygonOffsetUnits: off * 2, roughness: 0.93, metalness: 0 });

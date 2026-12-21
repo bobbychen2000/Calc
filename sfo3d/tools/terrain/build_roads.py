@@ -21,6 +21,7 @@ from roadnet import *   # noqa: F403
 import pack
 
 STEP = 8.0
+TAPER = 40.0
 SIG_C = {'motorway': 0.0005, 'trunk': 0.0009, 'motorway_link': 0.0016, 'trunk_link': 0.0016}      # 1/m; streets 0.004
 F_BRIDGE, F_OBS, F_LCOV, F_RCOV, F_LBAR, F_RBAR, F_STREET, F_B3D = 1, 2, 4, 8, 16, 32, 64, 128
 
@@ -246,10 +247,27 @@ def piers(S, W, log=print):
     log('columns', len(P)); return P
 
 
+def tapers(S, W):
+    """half width per station: where a way continues in a wider one, the wider pavement runs on and narrows over TAPER m (lane drops, exits, entries)"""
+    E = defaultdict(list)
+    for k, s in enumerate(S):
+        s['h'] = np.full(len(s['id']), s['w'] / 2)
+        if W[s['way']]['street'] or s.get('smb'): continue
+        E[key(s['xz'][0])].append((k, 0, s['xz'][0] - s['xz'][1])); E[key(s['xz'][-1])].append((k, -1, s['xz'][-1] - s['xz'][-2]))
+    n = 0
+    for c in E.values():
+        for k, e, u in c:
+            s = S[k]; wide = [S[j]['w'] for j, _, v in c if j != k and np.dot(u, v) < -0.85 * np.hypot(*u) * np.hypot(*v) and S[j]['w'] > s['w'] + 0.4]
+            if not wide: continue
+            t = np.clip(np.abs(s['d'] - s['d'][e]) / TAPER, 0, 1); s['h'] = np.maximum(s['h'], s['w'] / 2 + (max(wide) - s['w']) / 2 * (1 - t * t * (3 - 2 * t))); n += 1
+    return n
+
+
 def edges(S, W, log=print):
     """per station: right and left half width (medians and gaps between carriageways closed), covered edges, barriers, clearances"""
     X = np.vstack([s['xz'] for s in S]); sid = np.concatenate([np.full(len(s['id']), k) for k, s in enumerate(S)]); loc = np.concatenate([np.arange(len(s['id'])) for s in S]); T = cKDTree(X)
-    for s in S: s['wl'] = np.full(len(s['id']), s['w'] / 2); s['wr'] = np.full(len(s['id']), s['w'] / 2); s['fl'] = np.where(s['br'], F_BRIDGE, 0) | np.where(s['obs'] | ~s['br'], F_OBS, 0) | (F_STREET if W[s['way']]['street'] else 0)
+    log('tapered joints', tapers(S, W))
+    for s in S: s['wl'] = s['h'].copy(); s['wr'] = s['h'].copy(); s['fl'] = np.where(s['br'], F_BRIDGE, 0) | np.where(s['obs'] | ~s['br'], F_OBS, 0) | (F_STREET if W[s['way']]['street'] else 0)
     def at(k, i, p, y, rmax=30):
         """surfaces under / over point p: [(strip, station, signed lateral, height there)]"""
         o = {}
@@ -268,13 +286,13 @@ def edges(S, W, log=print):
         w = W[s['way']]; mw = w['tags']['highway'] in ('motorway', 'trunk')
         for i in range(len(s['id'])):
             for sd, wk, cv, bar in ((-1, 'wl', F_LCOV, F_LBAR), (1, 'wr', F_RCOV, F_RBAR)):
-                h = s['w'] / 2; p = s['xz'][i] + s['n'][i] * sd * h; y = s['y'][i] + s['tilt'][i] * sd * h; cov = False; gap = 99
+                h = s['h'][i]; p = s['xz'][i] + s['n'][i] * sd * h; y = s['y'][i] + s['tilt'][i] * sd * h; cov = False; gap = 99
                 for q, j, lat, yy in at(k, i, p, y):
                     b = S[q]
                     if abs(yy - y) > 1.3: continue
-                    if abs(lat) <= b['w'] / 2 - 0.05: cov = True; break
+                    if abs(lat) <= b['h'][j] - 0.05: cov = True; break
                     # facing carriageway: its edge gap m away
-                    if mw and W[b['way']]['tags']['highway'] == w['tags']['highway'] and sd == -1 and float(b['t'][j] @ s['t'][i]) < -0.8 and b['br'][j] == s['br'][i]: gap = min(gap, abs(lat) - b['w'] / 2)
+                    if mw and W[b['way']]['tags']['highway'] == w['tags']['highway'] and sd == -1 and float(b['t'][j] @ s['t'][i]) < -0.8 and b['br'][j] == s['br'][i]: gap = min(gap, abs(lat) - b['h'][j])
                 if cov: s['fl'][i] |= cv
                 elif gap < 9 and w['oneway']: s[wk][i] = h + gap / 2 + 0.05; s['fl'][i] |= bar | cv; ext += 1      # paved median with a concrete barrier
                 elif s['br'][i]: s['fl'][i] |= bar

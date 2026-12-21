@@ -25,13 +25,17 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
   closes against the dams. San Andreas 134.35 m, Lower / Upper Crystal Springs 84.88 / 84.86 m, Lake Merced 5.56 m, Pilarcitos 211.20 m NAVD 88 (2023 survey: the level varies).
 - Roads: stations every <= 8 m; one sparse least-squares height profile for the whole network (ground at grade, lidar class 17 on bridges, small vertical
   curvature, surfaces that overlap at one level tied together). The ground is seated 0.24 m under the pavement. A bridge without deck returns is `inf`.
+- The page lifts a cross section that lies below the drawn triangles: the middle half always, an edge touching a slope by at most 0.3 m. The mesh is split
+  wherever it would cover a road (`road_poke` in `build_lod.py`), so this stays small.
 - Overlaps: an edge inside another carriageway of the same level has no barrier, no edge line. Carriageways less than 9 m apart share a paved median and one barrier.
 - `data/buildings3d/roadways.glb` (the SFO interchange and terminal viaducts) is not built twice: its OSM ways are cut out and the ribbons meet its deck height.
-- San Mateo-Hayward Bridge: 41.1 m vertical clearance above MHW at the charted racon (NOAA ENC); girder depth, grades and the trestle height are inferred.
+- San Mateo-Hayward Bridge: 41.1 m vertical clearance above MHW at the charted racon (NOAA ENC); span lengths from the MTC
+  fact page and Wikipedia (secondary sources: 750 / 375 / 292 / 208 ft, 871 trestle spans); girder depth, grades and the trestle height are inferred.
 
 ## Runtime
 - `Terrain.height` measured field; `meshY` the drawn triangle; `floorAt` the drawn ground, water or road surface (aircraft, vehicles and the camera stay above it:
   `Traffic` option `floorAt`); `coverArray()` class weights + relief normals (layer layout in the comment there); `lakes`, `decks.at`.
+  Triangles over (x, z) must face up: the water material culls back faces.
 - Mesh: 16 x 16-cell tiles of a 2:1 quadtree, cells 3.75 m (level 11) to 480 m; tolerance grows with the distance from the 28R climb corridor (`TIERS` in `build_lod.py`).
 
 ## Known limits
@@ -39,4 +43,6 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
   (lidar minus model); example: OSM way 186398850 at (-1959, 524), lidar 18.05 m, model 13.46 m. The extremes (-8.3 / +11.5 m) are not checked one by one and may pair
   different structures of the interchange.
 - The 120 m ring rounds far summits: Mount Tamalpais is 18 m low at its summit coordinate, 2 m low for the highest point within 150 m.
-- Roads outside the near window (17.6 x 21.1 km) are only painted (class `paved`); no rail bridges; columns are inferred.
+- Roads outside the near window (17.6 x 21.1 km) are only painted (class `paved`); no rail bridges; columns are
+  inferred (spans 26 m under low decks, up to 75 m under high ones: the I-280 bridge over San Mateo Creek is not to its plans).
+- The painted city blocks break along straight lines in the industrial area east of US-101 (seen from (-1500, 420, -2500) towards 330 deg).
