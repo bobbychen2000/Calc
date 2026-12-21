@@ -15,11 +15,12 @@ export const AOD550_MONTH = [0.0506, 0.0522, 0.0625, 0.0958, 0.0850, 0.0733, 0.0
 export const TAU_R550 = 0.0971;                       // Rayleigh optical depth at 550 nm (Bodhaine et al. 1999)
 export const KOSCHMIEDER = 3.912;                     // ln(1 / 0.02): a black target at the visual range keeps 2 % contrast
 const DAY = 86400e3;
-/** Median clear-day AOD at 550 nm for an instant (ms, UTC): monthly medians, linear between the middles of the months. */
+/** Median clear-day AOD at 550 nm for an instant (ms, UTC): monthly medians, linear between the middles of the months, in steps
+ *  of 0.001 (so the sky tables are rebuilt at most about once a day of simulated time). */
 export function clearDayAOD(t) {
   const d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth(); const mid = (k) => (Date.UTC(y, k, 1) + Date.UTC(y, k + 1, 1)) / 2;
   const k0 = t < mid(m) ? m - 1 : m, a = mid(k0), b = mid(k0 + 1), u = (t - a) / (b - a); const A = AOD550_MONTH[(k0 + 12) % 12], B = AOD550_MONTH[(k0 + 13) % 12];
-  return A + (B - A) * u;
+  return Math.round((A + (B - A) * u) * 1000) / 1000;
 }
 /** Clear air for an aerosol optical depth: mie = scattering coefficient of the sky model (1/m, sea level, 550 nm), sigmaR /
  *  sigmaM = extinction at the surface of air / aerosol, sigma their sum, visualRangeM (Koschmieder, 2 % contrast). */

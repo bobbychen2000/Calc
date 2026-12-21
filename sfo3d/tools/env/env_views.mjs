@@ -3,7 +3,7 @@
 // Serves ROOT (default: this checkout), opens live3.html in snapshot mode at the film's date and METAR, poses four
 // airliners on runway 28R (the snapshot's UAL35 is replaced by the 777-300ER N2639U of the 8 Nov 2026 recording) and saves
 // <OUT>/<view>.png plus <OUT>/views.json (camera, exposure, projected fin triangles for tools/env/measure_views.py).
-//   PLAYWRIGHT_MODULE=... OUT=dir [W=960 H=540 FRAMES=14 VIEWS=regex QUALITY=high EXTRA='&wb=0' ROOT=dir SKIP=1 (keep views already saved)] node tools/env/env_views.mjs
+//   PLAYWRIGHT_MODULE=... OUT=dir [W=960 H=540 FRAMES=14 VIEWS=regex QUALITY=high EXTRA='&wb=0' ROOT=dir SKIP=1 (keep views already saved) SHADERS=1 (dump the GLSL)] node tools/env/env_views.mjs
 // Headed browser under Xvfb with Mesa llvmpipe: see docs/research/environment_impl.md §9.
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -58,8 +58,15 @@ const names = Object.keys(VIEWS).filter(n => (!RE || RE.test(n)) && !(process.en
 
 const t0 = Date.now(), log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s]`, ...a);
 const browser = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--no-sandbox', `--window-size=${W},${H + 100}`] });
+{ // memory guard on a shared machine: stop when a browser process of this run passes MEMGB (default 7; a pathological shader compile)
+  const kids = (root) => { const P = {}; for (const d of fs.readdirSync('/proc')) if (/^\d+$/.test(d)) try { const f = fs.readFileSync(`/proc/${d}/stat`, 'utf8'); (P[f.slice(f.lastIndexOf(')') + 4).split(' ')[0]] ??= []).push(+d); } catch { /* gone */ } const out = [], q = [root]; while (q.length) for (const c of P[q.pop()] || []) { out.push(c); q.push(c); } return out; };
+  setInterval(() => { for (const c of kids(process.pid)) try { const gb = +/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${c}/status`, 'utf8'))[1] / 1048576; if (gb > +(process.env.MEMGB || 7)) { log(`MEMGUARD: process ${c} at ${gb.toFixed(1)} GB`); browser.close().catch(() => { }); setTimeout(() => process.exit(4), 1500); } } catch { /* gone */ } }, 5000).unref(); }
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 page.on('pageerror', e => log('PAGEERR', String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (/error|fail|albedo|LIT|\[r3\] (first|ready)/i.test(s)) log('con', s.slice(0, 240)); });
+if (process.env.SHADERS) { // shader sources (GLSL from three, per program) into <OUT>/glsl: compile-cost checks
+  fs.mkdirSync(`${OUT}/glsl`, { recursive: true }); let ns = 0; await page.exposeFunction('__shader', (src, t) => fs.writeFileSync(`${OUT}/glsl/${String(ns++).padStart(3, '0')}_${t}_${src.length}.glsl`, src));
+  await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype, o = P.shaderSource; P.shaderSource = function (sh, src) { window.__shader(src, Math.round(performance.now() / 1000)); return o.call(this, sh, src); }; });
+}
 const firstEnv = VIEWS[names[0]].env; const qEnv = (e) => e === film ? `t=${FILM_T}&metar=${encodeURIComponent(FILM_METAR)}` : `wx=${e}`;
 await page.goto(`${BASE}/live3.html?mode=snapshot&quality=${QUAL}&res=1&${qEnv(firstEnv)}${EXTRA}`);
 await page.waitForFunction(() => window.__sfoReady || window.__sfoError, null, { timeout: 0, polling: 500 });
