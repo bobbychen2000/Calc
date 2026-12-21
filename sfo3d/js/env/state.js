@@ -10,6 +10,7 @@ import { decodeMetar, decodeTaf, renderParams, extinctionFromVisibility, FT_M, K
 import { tafAt } from './wx/taf.js';
 import { controllerFromEnv, controllerHud } from './lighting/controller.js';
 import { dropsAbove, medianVolumeDiameter, fallSpeed, DRIZZLE_D, DRIZZLE_V } from './atmo/weather_fx.js';
+import { clearDayAir, DEFAULT_AIR } from './atmo/clear_day.js';
 
 const DEG = Math.PI / 180;
 // ---------------------------------------------------------------------------------------------------- constants
@@ -30,9 +31,11 @@ export const OBSTRUCTION_ON_FC = 47.5;
 export const TOWER_NIGHT_EL = -50 / 60;
 // Allard thresholds fitted to AC 70/7460-1N Table B-1 + B.3 with the ASOS σ inversion (spec §4.10, M)
 export const ET_DAY_LUX = 4.12e-4, ET_NIGHT_LUX = 6.99e-7;
-// Clear-air extinction of the app's sky model: Rayleigh + Mie 21e-6 m⁻¹ ≈ 3.3e-5 m⁻¹ (spec §4.10, M); a 10SM / P6SM
-// report is a lower bound on visibility, so σ from it is an upper bound: use the clear air, clamped ≤ 1.8e-4 (§4.3, I)
-export const SIGMA_CLEAR = 3.3e-5, SIGMA_10SM_DAY = 1.80e-4;
+// A 10SM / P6SM report is a lower bound on visibility, so σ from it is an upper bound: the haze is then the clear-day air
+// of the date (js/env/atmo/clear_day.js: AERONET monthly median aerosol + Rayleigh; visual range 43-75 km, src 'inf'),
+// clamped ≤ 1.8e-4 (§4.3, I). atm.clearAir carries it for the renderer (sky model and haze use the same aerosol).
+// SIGMA_CLEAR = the annual median day (6.7e-5 m⁻¹, 58 km; until December 2026 3.3e-5, a grey 118 km), for callers without a date.
+export const SIGMA_CLEAR = DEFAULT_AIR.sigma, SIGMA_10SM_DAY = 1.80e-4;
 // Cloud slab defaults (§4.4): in-cloud σ_c 0.04 m⁻¹ (I; range 0.025-0.075), stratus depth 1000 ft (MIT LL ATC-319
 // "usually less than 1000 feet", V), fog top without VV 200 ft (I), MIFG below 6 ft (JO 7900.5E 13.13e, V)
 export const SIGMA_CLOUD = 0.04, STRATUS_DEPTH_FT = 1000, FOG_TOP_FT = 200, MIFG_TOP_FT = 6;
@@ -186,7 +189,7 @@ function horizontalFor(d, sigmaSurface, night, groundY, topY) {
 }
 
 /** Vertical σ(y) profile (§4.4): piecewise-constant slabs in world y (m) = groundY + ft × 0.3048, sorted, non-overlapping. */
-function slabsFor(d, p, sigmaSurface, groundY, night) {
+function slabsFor(d, p, sigmaSurface, groundY, night, sigmaClear = SIGMA_CLEAR) {
   const y = (ft) => groundY + ft * FT_M;
   const S = [];
   const wx = d.weather || [];
@@ -211,7 +214,7 @@ function slabsFor(d, p, sigmaSurface, groundY, night) {
   // TWR VIS / SFC VIS: surface visibility below TWR_SPLIT_M, tower visibility above (I)
   const r = d.rmk || {}; const vis = d.visibility;
   if (!desc.has('MI') && vis && vis.sm != null && (r.tower_vis_sm != null || r.surface_vis_sm != null) && surf.y1 > groundY + TWR_SPLIT_M) {
-    const sOf = (sm) => sm >= 10 ? Math.min(SIGMA_CLEAR, sigmaSurface) : extinctionFromVisibility(sm * SM_M, night);
+    const sOf = (sm) => sm >= 10 ? Math.min(sigmaClear, sigmaSurface) : extinctionFromVisibility(sm * SM_M, night);
     const twrSm = r.tower_vis_sm != null ? r.tower_vis_sm : vis.sm, sfcSm = r.surface_vis_sm != null ? r.surface_vis_sm : vis.sm;
     const lo = r.surface_vis_sm != null ? sOf(sfcSm) : sigmaSurface, hi = r.tower_vis_sm != null ? sOf(twrSm) : sigmaSurface;
     S.push({ ...surf, y1: groundY + TWR_SPLIT_M, sigma: lo, kind: surf.kind + ' (SFC VIS ' + sfcSm + ')', tag: 'V (JO 7900.5E 8.3) + I (split height)' });
@@ -244,12 +247,12 @@ function slabsFor(d, p, sigmaSurface, groundY, night) {
     for (const sl of out) {
       if (sl.y1 <= a || sl.y0 >= b) { res.push(sl); continue; }
       if (sl.y0 < a) res.push({ ...sl, y1: a });
-      if (sl.y0 > cur) res.push({ y0: cur, y1: sl.y0, sigma: SIGMA_CLEAR + dS, kind: 'smoke aloft ' + L.aerosol, aerosol: L.aerosol, tag: 'V (13.35 obscuration aloft) + I (τ, depth)' });
+      if (sl.y0 > cur) res.push({ y0: cur, y1: sl.y0, sigma: sigmaClear + dS, kind: 'smoke aloft ' + L.aerosol, aerosol: L.aerosol, tag: 'V (13.35 obscuration aloft) + I (τ, depth)' });
       res.push({ ...sl, y0: Math.max(sl.y0, a), y1: Math.min(sl.y1, b), sigma: sl.sigma + dS, kind: sl.kind + ' + ' + L.aerosol + ' aloft', aerosol: L.aerosol });
       if (sl.y1 > b) res.push({ ...sl, y0: b, horiz: undefined });
       cur = Math.max(cur, sl.y1);
     }
-    if (cur < b) res.push({ y0: cur, y1: b, sigma: SIGMA_CLEAR + dS, kind: 'smoke aloft ' + L.aerosol, aerosol: L.aerosol, tag: 'V (13.35 obscuration aloft) + I (τ, depth)' });
+    if (cur < b) res.push({ y0: cur, y1: b, sigma: sigmaClear + dS, kind: 'smoke aloft ' + L.aerosol, aerosol: L.aerosol, tag: 'V (13.35 obscuration aloft) + I (τ, depth)' });
     out = res.sort((u, v) => u.y0 - v.y0).filter(sl => sl.y1 > sl.y0);
   }
   return out;
@@ -303,7 +306,8 @@ export function buildEnvState(tEnv, inp = {}) {
   const sigmaDay = extinctionFromVisibility(visM, false), sigmaNight = extinctionFromVisibility(visM, true);
   const sigmaASOS = sigmaDay != null ? (1 - w) * sigmaDay + w * sigmaNight : null;
   const visLowerBound = pr.visibility_is_lower_bound;
-  let sigmaSurface = sigmaASOS == null ? SIGMA_CLEAR : visLowerBound ? Math.min(SIGMA_CLEAR, sigmaASOS, SIGMA_10SM_DAY) : sigmaASOS;
+  const clearAir = clearDayAir(tEnv);
+  let sigmaSurface = sigmaASOS == null ? clearAir.sigma : visLowerBound ? Math.min(clearAir.sigma, sigmaASOS, SIGMA_10SM_DAY) : sigmaASOS;
   // 'VIS vnVvx' (13.25): the prevailing σ swings between the two values in data time (I; header of slabsFor)
   const vVar = d.rmk && d.rmk.vis_variable_sm;
   let visSwing = null;
@@ -326,7 +330,9 @@ export function buildEnvState(tEnv, inp = {}) {
     else if (dt < 0 || dt >= 600e3) sw = { at: null, sigmaFrom: null, fromRaw: null };
   }
   const atm = { sigmaSurface, sigmaASOS, sigmaDay, sigmaNight, visM, visLowerBound, visPrefix: vis ? vis.prefix : null,
-    slabs: slabsFor(d, pr, sigmaSurface, groundY, w >= 0.5), fog: pr.fog, aerosol: pr.aerosol, visSwing,
+    slabs: slabsFor(d, pr, sigmaSurface, groundY, w >= 0.5, clearAir.sigma), clearAir,
+    // visual range shown: the report where it is a measurement, the clear-day estimate where it is only a lower bound
+    visualRange: visLowerBound || visM == null ? { m: clearAir.visualRangeM, src: 'inf', basis: clearAir.basis, reportedAtLeastM: visM } : { m: visM, src: 'obs', basis: 'METAR' }, fog: pr.fog, aerosol: pr.aerosol, visSwing,
     sectors: (d.rmk.vis_sector || []).map(s => ({ dirs: s.dirs, sm: s.sm, sigma: extinctionFromVisibility(s.sm * SM_M, w >= 0.5) })),
     lowerToward: d.rmk.lower_toward || [], visVariable: d.rmk.vis_variable_sm || null, towerVisSM: d.rmk.tower_vis_sm ?? null, surfaceVisSM: d.rmk.surface_vis_sm ?? null,
     fogInGap: d.rmk.fog_in_gap || null, transition };
@@ -433,7 +439,7 @@ export function envHudLines(st) {
   L.push(`ASOS night w ${f(st.photocell.asosNightW, 2)} · PAPI ${st.photocell.papiNight ? 'night' : 'day'} · floods ${st.photocell.floodsOn ? 'on' : 'off'} · obstr ${st.photocell.obstructionOn ? 'on' : 'off'} [V+I]`);
   L.push(st.wx.none ? `report — · NO WEATHER DATA (no report at or before t_env, no TAF in force): clear default drawn [I]` : `report ${st.wx.raw || '—'} · age ${f(st.wx.ageMin, 0)} min${st.wx.stale ? ' · STALE' : ''} [V]`);
   if (st.wx.forecast) L.push(`FORECAST TAF ${st.wx.forecast.issued} ${st.wx.forecast.applied.join('+')}: ${st.wx.forecast.text}${st.wx.forecast.groups.length ? ' (not rendered: ' + st.wx.forecast.groups.join(', ') + ')' : ''} [I]`);
-  L.push(`σ surface ${st.atm.sigmaSurface.toExponential(2)} m⁻¹${st.atm.visLowerBound ? ` (${st.atm.visPrefix === 'P' ? 'P' : ''}${f(st.atm.visM / 1609.344, 0)}SM lower bound → clear air)` : ''} · ASOS ${st.atm.sigmaASOS != null ? st.atm.sigmaASOS.toExponential(2) : '—'} · E_T ${st.lightVis.ET.toExponential(2)} lx [M+I]`);
+  L.push(`σ surface ${st.atm.sigmaSurface.toExponential(2)} m⁻¹${st.atm.visLowerBound ? ` (${st.atm.visPrefix === 'P' ? 'P' : ''}${f(st.atm.visM / 1609.344, 0)}SM is a lower bound → clear-day air, visual range ~${f(st.atm.visualRange.m / 1000, 0)} km inferred)` : ''} · ASOS ${st.atm.sigmaASOS != null ? st.atm.sigmaASOS.toExponential(2) : '—'} · E_T ${st.lightVis.ET.toExponential(2)} lx [M+I]`);
   { const sl = st.atm.slabs.map(s => `${s.kind} ${f(s.y0 - (st.atm.slabs[0] ? st.atm.slabs[0].y0 : 0), 0)}-${f(s.y1 - (st.atm.slabs[0] ? st.atm.slabs[0].y0 : 0), 0)} m σ ${s.sigma.toExponential(1)}`).join(' | ');
     const H = st.atm.horiz; const hz = H ? ` · structure${H.patch ? ' ' + H.patch.kind + ' patches ' + f(H.patch.cover, 2) + ' (σ ' + H.patch.sigma.toExponential(1) + ')' : ''}${H.lobes.length ? ' lobes ' + H.lobes.map(l => l.what).join(', ') : ''}` : '';
     const sw = st.atm.visSwing ? ` · VIS ${st.atm.visSwing.lo}V${st.atm.visSwing.hi} swing ${f(st.atm.visSwing.k, 2)}` : '';

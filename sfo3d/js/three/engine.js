@@ -1,7 +1,7 @@
 // Renderer core for live3.html: three.js r186 WebGPURenderer (WebGPU where the browser has it, automatic WebGL 2
 // fallback), camera, sun with cascaded shadow maps, apron floodlight field (js/three/flood.js), and the TSL post chain:
 //   high/medium: depth+normal+velocity pre-pass -> GTAO (fed into the ambient term via builtinAOContext) -> lit pass
-//                -> TRAA (MSAA off) -> + light sprites (own pass, after TRAA) -> exposure -> bloom -> AgX + look -> grade
+//                -> TRAA (MSAA off) -> + light sprites (own pass, after TRAA) -> exposure + white balance -> bloom -> AgX + look -> grade
 //   low (phones): one pass with MRT (colour, normal, velocity) -> half-resolution GTAO applied to the colour -> TRAA
 //                -> the same sprite / bloom / AgX / grade chain (bloom at a lower resolution)
 // Decisions and their sources: docs/research/engine.md (verified), docs/research/engine_impl.md (this port).
@@ -330,7 +330,10 @@ export class Engine {
       // detail span 0.05-0.5. No sharpening below a 0.01 range, full above 0.03.
       const gate = smoothstep(0.01, 0.03, mx.sub(mn));
       const wgt = amp.mul(gate).mul(float(-1.0).div(mix(8.0, 5.0, this.casAmount)));
-      hdr = vec4(max(cC.rgb.add(cN.rgb.add(cS.rgb).add(cE.rgb).add(cW.rgb).mul(wgt)).div(wgt.mul(4.0).add(1.0)), vec3(0.0)), 1.0);
+      // clamped to the range of the five taps: next to the Sun's disc (1e5 x its surroundings) the negative lobe left a dark
+      // ring (environment_impl.md §9); ordinary edges move by less than the taps' range and keep their sharpening
+      const lo = min(cC.rgb, min(min(cN.rgb, cS.rgb), min(cE.rgb, cW.rgb))), hi = max(cC.rgb, max(max(cN.rgb, cS.rgb), max(cE.rgb, cW.rgb)));
+      hdr = vec4(clamp(cC.rgb.add(cN.rgb.add(cS.rgb).add(cE.rgb).add(cW.rgb).mul(wgt)).div(wgt.mul(4.0).add(1.0)), lo, hi), 1.0);
     }
     // light sprites after TRAA (review round 1: a 1-frame strobe flash kept ~3-5 % of its energy through TRAA's history
     // weighting, and sprites on moving aircraft took the velocity of the background behind them)
@@ -346,7 +349,10 @@ export class Engine {
     this.meter = TSL.rtt(vec4(luminance(hdr), TSL.select(vzM.lessThan(this.meterFar.mul(-0.9)), float(1.0), float(0.0)), 0.0, 1.0), 64, 36, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false });
     this.meter.name = 'meter';
     // exposure (was renderer.toneMappingExposure inside the output transform)
-    const exposed = hdr.mul(this.expo);
+    // white balance (js/env/white_balance.js; renderer3 sets it per frame): rows of a linear-sRGB matrix, after the metering;
+    // negative values of saturated colours are cut
+    const wb = this.wb = uniform(new THREE.Matrix3()); const ex0 = hdr.mul(this.expo);
+    const exposed = max(TSL.mul(wb, ex0), vec3(0.0)).toVar();
     let final = exposed;
     this.grade = { sat: uniform(1.0), contrast: uniform(1.6), lookSatLo: uniform(1.0), lookSat: uniform(1.8), // tools/build3/grade_hdr.py, engine_impl.md §4.4
       vignette: uniform(0.18), grain: uniform(0.0), time: uniform(0) };

@@ -36,6 +36,21 @@ const V3 = () => new THREE.Vector3(), V4 = () => new THREE.Vector4();
 // per-object uniform: value read from object.userData.acU[key] every time the object is drawn
 const ou = (key, init) => uniform(init).onObjectUpdate(({ object }) => { const U = object.userData.acU; return U ? U[key] : init; });
 
+// Paint seen at a grazing angle (chase view of a fin, 2-6 deg off its plane; docs/research/environment_impl.md §9). A perfect clear
+// coat becomes a mirror there (Schlick 0.36 at n.v = 0.2, 0.61 at 0.1), and a dark blue fin took the colour of the horizon sky
+// ahead of it. The top coat of an airliner in service is weathered (micro-scratches, orange peel, dirt film): at grazing angles most
+// of its reflection is spread into a wide, dim haze instead of an image of the horizon. The mirror part is therefore limited to
+// PAINT_F_MAX (I: a look value, not a measurement; the 0.04 at normal incidence is unchanged, the limit acts beyond ~65 deg from
+// the normal), the rest of the light reaches the pigment. Cabin glass and flight-deck windows (glass = 1) keep the full Fresnel
+// curve. The pigment under the coat has no second air interface (index-matched binder): its own dielectric highlight (the
+// material's base lobe) is off where the coat is on (`base`).
+export const PAINT_F_MAX = 0.10;
+const topCoat = (cc, glass) => {
+  const nv = clamp(dot(facingNormalView(), TSL.positionViewDirection), 0.0, 1.0);
+  const F = pow(float(1.0).sub(nv), 5.0).mul(0.96).add(0.04);
+  return { cc: cc.mul(mix(min(float(PAINT_F_MAX).div(F), 1.0), float(1.0), glass)), base: float(1.0).sub(cc.mul(float(1.0).sub(glass))) };
+};
+
 // ---------------------------------------------------------------- imported models (ACR_FS)
 function realMaterial(tex, liveryTex, atlas = false) {
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide, clearcoat: 1 });
@@ -90,12 +105,12 @@ function realMaterial(tex, liveryTex, atlas = false) {
     const kc = ext.y; const alphaTest = kc.greaterThan(7.5); const kind = floor(mod(kc, 8.0).add(0.5)).toVar();
     const tx = tex ? texture(tex, TSL.uv()) : vec4(1); if (tex) If(alphaTest.and(tx.a.lessThan(0.5)), () => { Discard(); });
     const mcol = col.rgb, texWhite = col.a;
-    const albedo = mcol.mul(tx.rgb).toVar(); const rough = ext.z.toVar(), metal = ext.w.toVar(); const emis = vec3(0).toVar(); const cc = float(0).toVar(); const ccr = float(0.09).toVar();
+    const albedo = mcol.mul(tx.rgb).toVar(); const rough = ext.z.toVar(), metal = ext.w.toVar(); const emis = vec3(0).toVar(); const cc = float(0).toVar(); const ccr = float(0.09).toVar(); const gl = float(0).toVar();
     // freighter (ACR_FS uNoCabin): cabin glass aft of the flight deck is a painted-over window plug in the top colour
     const plug = kind.equal(1).and(uNoCabin.greaterThan(0.5)).and(LP.x.lessThan(uFusB.z.negate()));
     If(plug, () => { albedo.assign(uTop); rough.assign(0.4); cc.assign(1.0); })
     .ElseIf(kind.equal(1), () => { // glass: dark, smooth reflective layer; warm cabin light behind passenger windows at night
-      albedo.assign(vec3(0.012, 0.013, 0.015)); rough.assign(0.4); cc.assign(1.0); ccr.assign(0.02);
+      albedo.assign(vec3(0.012, 0.013, 0.015)); rough.assign(0.4); cc.assign(1.0); ccr.assign(0.02); gl.assign(1.0);
       const cockpit = LP.x.greaterThan(uFusB.z.negate());
       const h = hash12(floor(vec2(LP.x.mul(2.0), sign(LP.z))).add(13.0));
       emis.assign(select(cockpit, vec3(0.02, 0.03, 0.05), vec3(1.0, 0.78, 0.5).mul(h.mul(0.45).add(0.55)).mul(step(0.08, h))).mul(uFusB.w));
@@ -131,7 +146,7 @@ function realMaterial(tex, liveryTex, atlas = false) {
       winA = winA0.mul(float(1.0).sub(uNoCabin));
       albedo.assign(mix(albedo, uTop, winA0.mul(uNoCabin)));
       const h = hash12(floor(vec2(LP.x.mul(2.0), sign(LP.z))).add(13.0));
-      albedo.assign(mix(albedo, vec3(0.012, 0.013, 0.015), winA)); rough.assign(mix(rough, 0.4, winA)); ccr.assign(mix(ccr, 0.02, winA));
+      albedo.assign(mix(albedo, vec3(0.012, 0.013, 0.015), winA)); rough.assign(mix(rough, 0.4, winA)); ccr.assign(mix(ccr, 0.02, winA)); gl.assign(max(gl, winA));
       emis.addAssign(vec3(1.0, 0.78, 0.5).mul(h.mul(0.45).add(0.55)).mul(step(0.08, h)).mul(uFusB.w).mul(winA));
     }
     // registration (ACR_FS uReg*): uReg = (station from the nose, width, centre height, row height) in model units; the
@@ -154,14 +169,15 @@ function realMaterial(tex, liveryTex, atlas = false) {
     const V = normalize(cameraPosition.sub(positionWorld)); const N = normalize(normalWorld);
     emis.addAssign(vec3(1.0, 0.72, 0.2).mul(uSel).mul(0.35).mul(pow(float(1.0).sub(max(dot(N, V), 0.0)), 3.0)));
     const ao = mix(float(0.72), float(1.0), smoothstep(-0.7, 0.3, N.y));
-    return { albedo, rough, metal, emis, cc, ccr, ao };
+    const coat = topCoat(cc, gl);
+    return { albedo, rough, metal, emis, cc: coat.cc, ccr, ao, base: coat.base };
   };
   const A = Fn(() => { R = core(); return vec4(R.albedo, R.rough); }).once();
   const B = Fn(() => { A(); return vec4(R.emis, R.metal); }).once();
-  const C = Fn(() => { A(); return vec4(R.cc, R.ccr, R.ao, 0); }).once();
+  const C = Fn(() => { A(); return vec4(R.cc, R.ccr, R.ao, R.base); }).once();
   const GBn = Fn(() => { A(); return groundBounce(R.albedo, R.metal, R.ao, normalize(normalWorld)); }).once();   // env-10 (tsl/ground_bounce.js)
   m.colorNode = vec4(A().xyz, 1.0); m.roughnessNode = A().w; m.metalnessNode = B().w; m.emissiveNode = B().xyz.mul(lampK).add(GBn()); // lamp units (tsl/common.js lampK) + local ground bounce
-  m.clearcoatNode = C().x; m.clearcoatRoughnessNode = C().y; m.aoNode = C().z;
+  m.clearcoatNode = C().x; m.clearcoatRoughnessNode = C().y; m.aoNode = C().z; m.specularIntensityNode = C().w;
   m.normalNode = facingNormalView(); m.clearcoatNormalNode = facingNormalView();
   return m;
 }
@@ -266,11 +282,12 @@ function procMaterial(noiseTex, detailed) {
       }).ElseIf(part.equal(12), () => { albedo.assign(uTop.mul(0.95)); rough.assign(0.35); cc.assign(1.0); });
     const ao = mix(float(0.75), float(1.0), smoothstep(-0.6, 0.4, normalize(normalWorld).y));
     // glass: smooth clear-coat layer over the dark cabin / flight deck
-    return { albedo, rough: rough, metal, cc: max(cc.mul(float(1.0).sub(glass)), glass), ccr: mix(float(0.08), float(0.02), glass), ao };
+    const coat = topCoat(max(cc.mul(float(1.0).sub(glass)), glass), glass);
+    return { albedo, rough: rough, metal, cc: coat.cc, base: coat.base, ccr: mix(float(0.08), float(0.02), glass), ao };
   };
   const A = Fn(() => { R = core(); return vec4(R.albedo, R.rough); }).once();
   const B = Fn(() => { A(); return vec4(R.metal, R.cc, R.ccr, R.ao); }).once();
-  m.colorNode = vec4(A().xyz, 1.0); m.roughnessNode = A().w; m.metalnessNode = B().x; m.clearcoatNode = B().y; m.clearcoatRoughnessNode = B().z; m.aoNode = B().w;
+  m.colorNode = vec4(A().xyz, 1.0); m.roughnessNode = A().w; m.metalnessNode = B().x; m.clearcoatNode = B().y; m.clearcoatRoughnessNode = B().z; m.aoNode = B().w; m.specularIntensityNode = Fn(() => { A(); return R.base; }).once()();
   m.emissiveNode = Fn(() => { A(); return groundBounce(R.albedo, R.metal, R.ao, normalize(normalWorld)); }).once()();   // local ground bounce (env-10)
   m.normalNode = facingNormalView(); m.clearcoatNormalNode = facingNormalView();
   return m;

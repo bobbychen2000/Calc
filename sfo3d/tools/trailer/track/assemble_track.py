@@ -16,7 +16,7 @@ for s in spec: inp += ['-i', f"{SH}/shot_{s['id']}.mp4"]
 n = len(spec); iE = n; iT = n + 1
 inp += ['-loop', '1', '-framerate', '24', '-t', f'{END}', '-i', f'{CD}/end.png', '-loop', '1', '-framerate', '24', '-t', f'{total:.3f}', '-i', f'{CD}/title_{FILM}.png']
 for s in spec: inp += ['-loop', '1', '-framerate', '24', '-t', f'{total:.3f}', '-i', f"{CD}/lab_{s['id']}.png"]
-for i in range(n): fc.append(f'[{i}:v]settb=AVTB,fps=24,format=yuv420p,setsar=1,eq=contrast=1.04:saturation=1.06[v{i}]')
+for i in range(n): fc.append(f'[{i}:v]settb=AVTB,fps=24,format=yuv420p,setsar=1,eq=contrast=1.04[v{i}]')
 fc.append(f'[{iE}:v]scale=1920:1080,format=yuv420p,setsar=1,settb=AVTB,fps=24[vE]')
 # hard cuts between shots (a dissolve between two shots of the same aircraft reads as a ghosted double aircraft --
 # review 13 Nov); fade through black into the end card only

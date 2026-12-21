@@ -11,6 +11,8 @@
 //
 // Tags (spec): V verified · M measured / computed by our tools · I inferred (our choice) · 2nd secondary · NV unknown.
 import { opticalDepth } from '../lighting/photometry.js';
+import { skyRadiance, sunTransmittance, coeffs, toRGB } from './sky_spectral.js';
+import { airOf, clearTau, DEFAULT_AIR } from './clear_day.js';
 
 export const LUX_PER_UNIT = 133300 / 20;            // = js/three/renderer3.js LUX_PER_UNIT (unit definition, see above)
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];   // Rec. 709 luminance of linear sRGB
@@ -19,63 +21,37 @@ const DEG = Math.PI / 180;
 export const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ------------------------------------------------------------------------------------------------ 1. clear-sky model
-// Single-scattering Rayleigh + Mie sky of js/shaders/common.js SKY_PRECOMPUTE_FS (the old renderer) and js/three/sky.js
-// precomputeNode: Re 6360 km, Ra 6420 km, Rayleigh βR (5.8, 13.5, 33.1)e-6 m⁻¹ at Hr 7994 m, Mie at Hm 1200 m (×1.1
-// extinction), g 0.76, 32 view / 8 light steps (Bruneton & Neyret 2008 constants as used there; values copied, not
-// re-derived). Ozone (review look2-11): absorption (0.65, 1.881, 0.085)e-6 m⁻¹ on its own tent profile, density 1 at
-// 25 km falling to 0 at 10 / 40 km (Bruneton 2017 demo constants, 2nd); was × 1.8 on the Rayleigh profile (same column).
-const Re = 6360e3, Ra = 6420e3, Hr = 7994.0, Hm = 1200.0;
-const bRc = [5.8e-6, 13.5e-6, 33.1e-6], bOc = [0.65e-6, 1.881e-6, 0.085e-6];
-export const OZ_H = 25000, OZ_W = 15000;
-const ozone = (h) => Math.max(0, 1 - Math.abs(h - OZ_H) / OZ_W);
-const rs = (ro, rd, r) => { const b = ro[0] * rd[0] + ro[1] * rd[1] + ro[2] * rd[2], c = ro[0] * ro[0] + ro[1] * ro[1] + ro[2] * ro[2] - r * r; const d = b * b - c; if (d < 0) return [-1, -1]; const q = Math.sqrt(d); return [-b - q, -b + q]; };
+// js/env/atmo/sky_spectral.js (8 wavelength bins, single scattering + multiple scattering; the sky shader evaluates the same
+// formulas). `mie` = aerosol scattering coefficient at 550 nm and sea level (1/m), from the clear-day air of the date
+// (js/env/atmo/clear_day.js) unless ?aod= says otherwise. (Until December 2026: one Rayleigh coefficient per sRGB channel, mie
+// 21e-6 and a constant 0.055 stand-in for multiple scattering; js/shaders/common.js, the renderer of live.html, keeps
+// that sky: accepted divergence, docs/research/environment_impl.md §9.)
+export { OZ_H, OZ_W } from './sky_spectral.js';
 
-/** Sun transmittance from the camera to the top of the atmosphere (same as js/renderer.js sunTransmittance). */
-export function sunTransmittanceCPU(sunDir, mie, camH = 30) {
-  const ro = [0, Re + camH, 0]; const t = rs(ro, sunDir, Ra)[1];
-  const N = 64; let odR = 0, odM = 0, odO = 0; const seg = t / N;
-  for (let i = 0; i < N; i++) {
-    const p = [sunDir[0] * seg * (i + 0.5), Re + camH + sunDir[1] * seg * (i + 0.5), sunDir[2] * seg * (i + 0.5)]; const h = Math.hypot(...p) - Re;
-    if (h < 0) return [0, 0, 0];
-    odR += Math.exp(-h / Hr) * seg; odM += Math.exp(-h / Hm) * seg; odO += ozone(h) * seg;
-  }
-  return bRc.map((br, k) => Math.exp(-(br * odR + bOc[k] * odO + mie * 1.1 * odM)));
-}
+/** Sun transmittance from the camera to the top of the atmosphere (linear sRGB; the solar colour outside is not white:
+ *  luminance 1, (1.09, 0.98, 0.96)). */
+export const sunTransmittanceCPU = (sunDir, mie, camH = 30) => sunTransmittance(sunDir, { mie, h0: camH });
 
-/** CPU evaluation of the sky precompute on a 32x16 equirect grid and the ambient integration of js/renderer.js
- *  setupSky (sky-up: cosine-weighted upper hemisphere; horizon: 0 < d.y < 0.5 band). Same constants and step counts as
- *  the shader (moved here from js/three/sky.js, which re-exports it). */
+/** Mean sky radiance on a 32x16 equirect grid (up: cosine-weighted upper hemisphere; hz: the band 0 < d.y < 0.5). */
 export function skyAmbientCPU(sunDir, mie, sunI, camH = 30) {
-  const NX = 32, NY = 16;
-  const g = 0.76; let up = [0, 0, 0], wu = 0, hz = [0, 0, 0], wh = 0;
-  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
-    const th = (y + 0.5) / NY * Math.PI, phi = ((x + 0.5) / NX - 0.5) * 2 * Math.PI;
-    const d = [Math.sin(th) * Math.sin(phi), Math.cos(th), -Math.sin(th) * Math.cos(phi)];
-    if (d[1] <= 0) continue;
-    let rd = d.slice(); if (rd[1] < 0.02) { rd[1] = 0.02 + (0.02 - rd[1]) * 0.02; const l = Math.hypot(...rd); rd = rd.map(v => v / l); }
-    const ro = [0, Re + camH, 0];
-    let tmax = rs(ro, rd, Ra)[1]; const tg = rs(ro, rd, Re); if (tg[0] > 0) tmax = Math.min(tmax, tg[0]);
-    const N = 32, seg = tmax / N; let t = 0; const sumR = [0, 0, 0], sumM = [0, 0, 0], msR = [0, 0, 0], msM = [0, 0, 0]; let odR = 0, odM = 0, odO = 0;
-    const mu = rd[0] * sunDir[0] + rd[1] * sunDir[1] + rd[2] * sunDir[2];
-    const pR = 3 / (16 * Math.PI) * (1 + mu * mu), pM = 3 / (8 * Math.PI) * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * Math.pow(1 + g * g - 2 * g * mu, 1.5));
-    for (let i = 0; i < N; i++) {
-      const p = [ro[0] + rd[0] * (t + seg * 0.5), ro[1] + rd[1] * (t + seg * 0.5), ro[2] + rd[2] * (t + seg * 0.5)]; const h = Math.hypot(...p) - Re;
-      const hr = Math.exp(-h / Hr) * seg, hm = Math.exp(-h / Hm) * seg; odR += hr; odM += hm; odO += ozone(h) * seg;
-      const sl = rs(p, sunDir, Ra)[1] / 8; let odlR = 0, odlM = 0, odlO = 0, ok = true;
-      for (let j = 0; j < 8; j++) { const q = [p[0] + sunDir[0] * sl * (j + 0.5), p[1] + sunDir[1] * sl * (j + 0.5), p[2] + sunDir[2] * sl * (j + 0.5)]; const hq = Math.hypot(...q) - Re; if (hq < 0) { ok = false; break; } odlR += Math.exp(-hq / Hr) * sl; odlM += Math.exp(-hq / Hm) * sl; odlO += ozone(hq) * sl; }
-      for (let k = 0; k < 3; k++) {
-        if (ok) { const att = Math.exp(-(bRc[k] * (odR + odlR) + bOc[k] * (odO + odlO) + mie * 1.1 * (odM + odlM))); sumR[k] += att * hr; sumM[k] += att * hm; }
-        const tv = Math.exp(-(bRc[k] * odR + bOc[k] * odO + mie * 1.1 * odM)); msR[k] += tv * hr; msM[k] += tv * hm;
-      }
-      t += seg;
-    }
-    const sunUp = sunDir[1] >= 0 ? Math.min(1, Math.max(0, sunDir[1] * 1.2 + 0.08)) : 0.08 * Math.exp(sunDir[1] * 45.8); // as precomputeNode
-    const col = [0, 1, 2].map(k => (sumR[k] * bRc[k] * pR + sumM[k] * mie * pM) * sunI + (msR[k] * bRc[k] + msM[k] * mie * 0.9) * sunI * 0.055 * sunUp);
-    const sa = Math.sin(th); const w = d[1] * sa;
+  const NX = 32, NY = 16; let up = [0, 0, 0], wu = 0, hz = [0, 0, 0], wh = 0;
+  for (let y = 0; y < NY / 2; y++) for (let x = 0; x < NX; x++) {
+    const th = (y + 0.5) / NY * Math.PI, phi = ((x + 0.5) / NX - 0.5) * 2 * Math.PI, sa = Math.sin(th);
+    const d = [sa * Math.sin(phi), Math.cos(th), -sa * Math.cos(phi)];
+    const col = skyRadiance(d, sunDir, { mie, h0: camH }).map(v => Math.max(0, v) * sunI); const w = d[1] * sa;
     for (let k = 0; k < 3; k++) up[k] += col[k] * w; wu += w;
     if (d[1] < 0.5) { for (let k = 0; k < 3; k++) hz[k] += col[k] * sa; wh += sa; }
   }
   return { up: up.map(v => v / wu), hz: hz.map(v => v / wh) };
+}
+/** Extinction of the clear air per linear-sRGB channel (1/m at sea level) for the haze between the camera and the scene:
+ *  R (air), M (aerosol). The spectrum of the sunlight behind a pure air / aerosol path of FIT_M, integrated in the 8 bins,
+ *  gives the effective coefficient of each channel (one coefficient per channel is exact at that length and within a few
+ *  per cent from 0 to 60 km, tools/env/test_sky.mjs A-HAZE). */
+const FIT_M = 20000;
+export function hazeCoeffs(mie) {
+  const C = coeffs(mie), ref = toRGB(C.R.map(() => 1)); const eff = (k) => { const T = toRGB(k.map(v => Math.exp(-v * FIT_M / 1000))); return T.map((v, i) => -Math.log(Math.max(v, 1e-9) / ref[i]) / FIT_M); };
+  return { R: eff(C.R), M: eff(C.Me) };
 }
 
 /** Light terms of the clear-sky model (sky units): sun radiance colour, mean sky radiance up / horizon, and the
@@ -94,13 +70,13 @@ export function modelLight(sunDir, mie, sunI) {
  *  where C171's Sun term falls under 0.05 lx (deep nautical twilight, where C171 is outside its fitted range: "from the
  *  zenith down to nautical twilight") the factor of that limit is kept. Returns {k, modelLux, c171Lux}. */
 export const CAL_MIN_LUX = 0.05;
-export function sunCalibration(st, mie = 21e-6, dir = null) {
+export function sunCalibration(st, mie = airOf(st).mie, dir = null) {
   // dir: the Sun direction the sky model is evaluated at (renderer3: geometric below the horizon, look1-10)
   const c171 = st.natural.sun * st.natural.D;
   const m = modelLight(dir || st.sun.dir, mie, 20);
   const modelLux = m.ghi * LUX_PER_UNIT;
   let k = c171 > CAL_MIN_LUX && modelLux > 1e-6 ? c171 / modelLux : null;
-  return { k: k == null ? null : clamp(k, 0.1, 10), modelLux, c171Lux: c171 };
+  return { k: k == null ? null : clamp(k, 0.1, 10), modelLux, c171Lux: c171, mie };
 }
 
 // ------------------------------------------------------------------------------------------------ 3. clouds -> light
@@ -127,7 +103,7 @@ export function cloudAdjust(light, st, Tf = 1) {
  *  over the sky model's clear air) from the ground up at elevation elDeg; the cloud layers cut the beam through their
  *  own coverage maps (review truth1-5: under VV002 the Moon stayed the directional light at its clear-sky illuminance). */
 export function fogBeamT(slabs, elDeg) {
-  let tau = 0; for (const s of slabs || []) if (!s.isCloud) tau += Math.max(0, s.sigma - SIGMA_CLEAR) * Math.max(0, s.y1 - s.y0);
+  let tau = 0; for (const s of slabs || []) if (!s.isCloud) tau += slabExcess(s, slabAir(slabs)) * Math.max(0, s.y1 - s.y0);
   return Math.exp(-tau / Math.max(Math.sin(elDeg * DEG), 0.05));
 }
 
@@ -148,9 +124,12 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** Moon disc for the sky shader: direction, angular radius, disc basis (right, up: up = the zenith projected on the
- *  disc plane), the Sun direction seen from the Moon, and the disc luminance. Luminance = C171's horizontal Moon
- *  illuminance (clear, i.e. × D) / sin(el) / disc solid angle (V via C171; the disc is drawn uniformly bright, the
- *  Moon's limb darkening is small: I). */
+ *  disc plane), the Sun direction seen from the Moon, and the luminance of its LIT part = C171's horizontal Moon
+ *  illuminance (clear, i.e. × D) / sin(el) / (disc solid angle × lit fraction) (V via C171; the lit part is drawn
+ *  uniformly bright, I). C171's illuminance falls much faster with the phase angle than the lit fraction (0.02 % of
+ *  the full Moon's at 2 % lit), so by day a thin crescent is far below the luminance of the sky in front of it: it adds
+ *  nothing visible, and the unlit part adds exactly nothing (no dark disc: the sky in front of the Moon is brighter than
+ *  the Moon's night side). Until December 2026 the illuminance was spread over the whole disc. */
 export function moonDisc(st) {
   const m = st.moon; const md = norm(m.dir);
   const rad = (m.angularDiameter || 0.52) / 2 * DEG;
@@ -161,7 +140,8 @@ export function moonDisc(st) {
   const omega = 2 * Math.PI * (1 - Math.cos(rad));
   const elRad = Math.max(m.el, 0.5) * DEG;
   const Eclear = (st.natural.moon || 0) * (st.natural.D || 1);
-  const Lcd = Eclear / Math.sin(elRad) / omega;
+  const lit = Math.max(m.lit != null ? m.lit : 1, 1e-3);
+  const Lcd = Eclear / Math.sin(elRad) / (omega * lit);
   return { dir: md, rad, right, up, sunFromMoon: sm, cdm2: m.el > -1 ? Lcd : 0, units: m.el > -1 ? Lcd / LUX_PER_UNIT : 0, omega };
 }
 
@@ -189,12 +169,16 @@ export function moonDiscStats(D, N = 200) {
 
 // ------------------------------------------------------------------------------------------------ 5. fog slabs
 // The piecewise-constant σ(y) of spec §4.4 / §7.3 as sent to the shader (≤ MAX_SLABS slabs, sorted by y0), with the
-// clear air above the highest slab up to CLEAR_TOP. A BKN cloud slab gets the extinction of its MEAN transmittance,
+// clear air of the day (js/env/atmo/clear_day.js: air and aerosol, each an exponential of the height) everywhere; a slab
+// adds its extinction in excess of the clear air's surface value, so the total at the ground is the reported σ. A BKN cloud slab gets the extinction of its MEAN transmittance,
 // T = (1 − own) + own·exp(−σc·L) (the deck has gaps; its look comes from the cloud planes), an OVC / VV slab σc itself.
 // isCloud slabs are left out of the background (sky) transmittance unless the camera is inside them (the sky's clouds
-// are drawn by the cloud layers); the sub-cloud slab's clear-air part (SIGMA_CLEAR) is already in the sky model's
-// aerial perspective, so the background takes only the excess over it (I).
-export const MAX_SLABS = 6, CLEAR_TOP = 3000, SIGMA_CLEAR = 3.3e-5;   // SIGMA_CLEAR = js/env/state.js (spec §4.10, M)
+// are drawn by the cloud layers); the clear air is already in the sky model's aerial perspective, so the background takes
+// only the excess over it (I).
+export const MAX_SLABS = 6, SIGMA_CLEAR = DEFAULT_AIR.sigma;   // SIGMA_CLEAR = js/env/state.js (the annual median clear day)
+/** The clear air a slab list was built with (renderSlabs sets it), and a slab's extinction in excess of it. */
+export const slabAir = (slabs) => (slabs && slabs.air) || DEFAULT_AIR;
+export const slabExcess = (s, air) => (s.isCloud ? s.sigma : Math.max(0, s.sigma - air.sigma));
 export function renderSlabs(st) {
   const out = [];
   const clouds = st.clouds || [];
@@ -208,7 +192,7 @@ export function renderSlabs(st) {
     out.push(o);
   }
   out.sort((a, b) => a.y0 - b.y0);
-  return out.slice(0, MAX_SLABS);
+  const r = out.slice(0, MAX_SLABS); r.air = airOf(st); return r;
 }
 // ---- horizontal structure of the lowest slab (js/env/state.js horizontalFor; review truth1-6). Same functions in the
 // shader (js/three/sky.js horizSigma): a patch mask from four incommensurate plane waves (deterministic, identical on CPU
@@ -237,12 +221,12 @@ export function lobeWeight(L, x, z) {
   const ang = Math.abs(dd) < 45 ? Math.cos(2 * dd * DEG) : 0;
   return ang * (L.r0 > 0 ? sstep(L.r0, L.r0 + LOBE_RAMP_M, r) : 1);
 }
-/** Extra extinction (m⁻¹) of the horizontal structure H at p over the slab's base σ0 (≥ SIGMA_CLEAR − σ0). */
-export function horizDelta(H, sigma0, p) {
+/** Extra extinction (m⁻¹) of the horizontal structure H at p over the slab's base σ0 (≥ clear air − σ0). */
+export function horizDelta(H, sigma0, p, sigmaClear = SIGMA_CLEAR) {
   if (!H) return 0;
   let pd = 0; if (H.patch) { if (H._thr == null) H._thr = patchThreshold(H.patch.cover); pd = patchMask(p[0], p[2], H._thr) * (H.patch.sigma - sigma0); }
   let ld = 0; for (const L of H.lobes || []) if (p[1] < L.top) ld += lobeWeight(L, p[0], p[2]) * (L.sigma - sigma0);
-  return Math.max(Math.max(pd, ld), SIGMA_CLEAR - sigma0);
+  return Math.max(Math.max(pd, ld), Math.min(0, sigmaClear - sigma0));
 }
 /** Extra optical depth of the lowest slab's horizontal structure along a -> b (stratified samples over the part of the
  *  segment below the slab top). */
@@ -254,21 +238,16 @@ export function horizTau(slabs, a, b) {
   else { const sc = (y1 - a[1]) / dy; if (dy > 0) s1 = Math.min(1, sc); else s0 = Math.max(0, sc); }
   if (s1 <= s0) return 0;
   const L = Math.hypot(b[0] - a[0], dy, b[2] - a[2]) * (s1 - s0); let sum = 0;
-  for (let k = 0; k < HORIZ_SAMPLES; k++) { const s = s0 + (s1 - s0) * (k + 0.5) / HORIZ_SAMPLES; sum += horizDelta(S.horiz, S.sigma, [a[0] + (b[0] - a[0]) * s, a[1] + dy * s, a[2] + (b[2] - a[2]) * s]); }
+  for (let k = 0; k < HORIZ_SAMPLES; k++) { const s = s0 + (s1 - s0) * (k + 0.5) / HORIZ_SAMPLES; sum += horizDelta(S.horiz, S.sigma, [a[0] + (b[0] - a[0]) * s, a[1] + dy * s, a[2] + (b[2] - a[2]) * s], slabAir(slabs).sigma); }
   return sum / HORIZ_SAMPLES * L;
 }
-/** Optical depth of a path a -> b through the render slabs (+ clear air above the slabs up to CLEAR_TOP, + the
- *  horizontal structure of the lowest slab). The light sprites (js/env/lighting/airfield.js, js/env/aircraft_lights.js)
+/** Optical depth (550 nm) of a path a -> b through the clear air and the render slabs' excess over it, + the
+ *  horizontal structure of the lowest slab. The light sprites (js/env/lighting/airfield.js, js/env/aircraft_lights.js)
  *  and the CPU mirror of the shader's fog use THIS function on renderSlabs(st): the scene and the lights see one σ field
  *  (spec §4.10; review truth1-3: the lights used the raw EnvState slabs). */
 export function slabTau(slabs, a, b) {
-  const tau = opticalDepth(a, b, slabs.map(s => ({ y0: s.y0, y1: s.y1, sigma: s.sigma })), 0);
-  // clear air above the top slab, below CLEAR_TOP
-  const top = slabs.length ? slabs[slabs.length - 1].y1 : -Infinity;
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-  const ylo = Math.min(a[1], b[1]), yhi = Math.max(a[1], b[1]), h = yhi - ylo;
-  const f = h < 1e-6 ? (a[1] >= top && a[1] < CLEAR_TOP ? 1 : 0) : Math.max(0, Math.min(yhi, CLEAR_TOP) - Math.max(ylo, top)) / h;
-  return tau + SIGMA_CLEAR * f * L + horizTau(slabs, a, b);
+  const air = slabAir(slabs);
+  return opticalDepth(a, b, slabs.map(s => ({ y0: s.y0, y1: s.y1, sigma: slabExcess(s, air) })), 0) + clearTau(air, a, b) + horizTau(slabs, a, b);
 }
 /** JS mirror of the shader's fog: transmittance camera -> point and the apparent contrast of a black target against
  *  the fog-coloured horizon (Koschmieder: C = T when the background is the in-scatter colour; spec A-FOG). */

@@ -29,6 +29,7 @@
 import { clamp, flashGain, lampUnits, visibilityFactor, aureole } from './lighting/photometry.js';
 import { DAY_GAIN } from './lighting/airfield.js';
 import { renderSlabs, slabTau } from './atmo/sky_model.js';   // one σ field with the scene fog (review truth1-3)
+import { DEFAULT_AIR } from './atmo/clear_day.js';
 export { lampUnits };
 
 const DEG = Math.PI / 180;
@@ -182,7 +183,7 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
     let k = 1, aur = 0, aurR = 0, sD = s, lens = false;
     if (viewEnv && viewer) {                     // Allard visibility through the EnvState slabs (spec §4.10)
       const d = Math.hypot(viewer[0] - p[0], viewer[1] - p[1], viewer[2] - p[2]) || 1;
-      const T = viewEnv.slabs ? Math.exp(-slabTau(viewEnv.slabs, viewer, p)) : Math.exp(-3.3e-5 * d); const v = visibilityFactor(cd * T / (d * d), viewEnv.ET);
+      const T = viewEnv.slabs ? Math.exp(-slabTau(viewEnv.slabs, viewer, p)) : Math.exp(-DEFAULT_AIR.sigma * d); const v = visibilityFactor(cd * T / (d * d), viewEnv.ET);
       // fog aureole (photometry.js aureole; review look1-1), also when the core is below threshold
       const A = viewEnv.fogAur ? aureole(T) : null; if (A && cd * A.f / (d * d) >= viewEnv.ET) { aur = lampUnits(cd * A.f * viewEnv.gain, s); aurR = A.theta; }
       if (!(v > 0) && !aur) return; k = T * v * viewEnv.gain;

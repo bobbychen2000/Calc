@@ -1,16 +1,17 @@
 // Sky, sun, image-based lighting, fog and clouds for the three.js renderer.
-// Ported from the current renderer (same physics, same constants):
-//   - single-scattering Rayleigh + Mie sky precompute: js/shaders/common.js SKY_PRECOMPUTE_FS (Re 6360 km, Ra 6420 km,
-//     bR (5.8, 13.5, 33.1)e-6, Hr 7994 m, Hm 1200 m, g 0.76, 32 view / 8 light steps); ozone as its own 10-40 km tent
-//     layer since review round 2 (look2-11; was bO x1.8 on the Rayleigh profile)
+//   - clear sky: js/env/atmo/sky_spectral.js on the GPU: 8 wavelength bins, single scattering by air, aerosol and ozone +
+//     multiple scattering (Hillaire 2020), with the aerosol of a clear day of the month (js/env/atmo/clear_day.js). (Until
+//     December 2026 the RGB single-scattering sky of js/shaders/common.js SKY_PRECOMPUTE_FS, which live.html still uses.)
 //   - sun colour from the transmittance and the ambient terms from a CPU evaluation of the same model
 //     (js/env/atmo/sky_model.js skyAmbientCPU / modelLight)
-//   - sky dome with sun disk and cirrus: js/shaders/env.js SKY_FS
+//   - sky dome with the sun disk (the decorative cirrus of js/shaders/env.js SKY_FS is gone: clear means clear)
 //   - reflection/IBL environment with clouds and a ground below the horizon: env.js ENV_FS, here rendered into a
 //     cube by PMREMGenerator.fromScene (GGX-prefiltered IBL instead of box-filtered equirect mips)
 // Environment step 3 (2026-11-05, docs/research/environment_impl.md §3; spec docs/research/environment_spec.md §4, §7):
-//   - fog: the piecewise-constant σ(y) slabs of EnvState (spec §4.4 / §7.3; js/env/atmo/sky_model.js renderSlabs) with
-//     the exact optical depth along each view ray, no see-through cap (the old 0.97 opacity cap and the 0.004 m⁻¹
+//   - haze: the clear air of the day (air + aerosol, exponential in height, one extinction per colour channel) between the
+//     camera and every surface, fading to the sky's horizon colour at the same angle from the Sun
+//   - fog: the piecewise-constant σ(y) slabs of EnvState (spec §4.4 / §7.3; js/env/atmo/sky_model.js renderSlabs), their
+//     excess over the clear air, with the exact optical depth along each view ray, no see-through cap (the old 0.97 opacity cap and the 0.004 m⁻¹
 //     density cap are gone); in-scatter = the blurred sky (clear air) blended to the ambient sky radiance in dense fog;
 //     the background (sky) is attenuated by the non-cloud slabs (and by a cloud slab the camera is in)
 //   - clouds: up to 6 reported layers (spec §4.5 / §7.4), each a density d = smoothstep(thr ± 0.08, n) of the app's
@@ -27,21 +28,25 @@
 import { THREE, TSL } from './lib.js';
 import { FIELD_LAYERS, LAMP_H, FLOOD_COLOR } from './flood.js';
 import { GROUND_Y } from '../geo.js';
-import { skyAmbientCPU, modelLight, SIGMA_CLEAR, CLEAR_TOP, MAX_SLABS, MAX_CLOUD_LAYERS, CLOUD_RAMP, CLOUD_DETAIL, MOON_TERM, PATCH_WAVES, PATCH_RAMP, LOBE_RAMP_M, HORIZ_SAMPLES, PATCH_R_M, PATCH_FADE_M, patchThreshold } from '../env/atmo/sky_model.js';
+import { skyAmbientCPU, modelLight, hazeCoeffs, slabAir, slabExcess, MAX_SLABS, MAX_CLOUD_LAYERS, CLOUD_RAMP, CLOUD_DETAIL, MOON_TERM, PATCH_WAVES, PATCH_RAMP, LOBE_RAMP_M, HORIZ_SAMPLES, PATCH_R_M, PATCH_FADE_M, patchThreshold } from '../env/atmo/sky_model.js';
+import { SPEC } from '../../data/sky_spectral.js';
+import { Re, Ra, HR, HM, OZ_H, OZ_W, MIE_G, MIE_EXT, OP_W, OP_H, MS_W, MS_H, MS_MU0, Y_MIN, VIEW_STEPS, opticalPath, msTable, coeffs } from '../env/atmo/sky_spectral.js';
+import { ALBEDO, TAB_W, TAB_H, EL0, EL1 } from '../env/atmo/ibl_probe.js';
 export { skyAmbientCPU };
-const { Fn, uniform, vec2, vec3, vec4, float, uv, texture, texture3D, dot, exp, pow, sqrt, max, min, mix, smoothstep, clamp, normalize, length, abs, sin, cos, acos, atan, floor, Loop, If, Break, select, positionWorld, positionWorldDirection, cameraPosition, fract, step } = TSL;
+const { Fn, uniform, vec2, vec3, vec4, float, uv, texture, texture3D, dot, exp, log, pow, sqrt, max, min, mix, smoothstep, clamp, normalize, length, abs, sin, cos, acos, atan, floor, Loop, If, Break, select, positionWorld, positionWorldDirection, cameraPosition, fract, step } = TSL;
 const PI = Math.PI;
 
-// ---------------------------------------------------------------- atmosphere constants (SKY_PRECOMPUTE_FS)
-const Re = 6360e3, Ra = 6420e3, Hr = 7994.0, Hm = 1200.0;
-const bR = vec3(5.8e-6, 13.5e-6, 33.1e-6);
-// ozone (review look2-11): its own tent-shaped layer, density 1 at OZ_H, 0 at OZ_H ± OZ_W (10-40 km), absorption
-// (0.650, 1.881, 0.085)e-6 m⁻¹ (Bruneton 2017 "Precomputed Atmospheric Scattering: a New Implementation", constants of
-// its demo, 2nd); the column (15 km x bO) equals the former Rayleigh-profile ozone (x1.8 x Hr 7,994 m = 14.4 km), but
-// the absorption now happens where the twilight zenith light travels (20-30 km): Chappuis-band blue at civil dusk.
-// JS mirror: js/env/atmo/sky_model.js (same constants)
-const bO = vec3(0.65e-6, 1.881e-6, 0.085e-6), OZ_H = 25000.0, OZ_W = 15000.0;
+// ---------------------------------------------------------------- spectral sky (js/env/atmo/sky_spectral.js)
+const HTOP = Ra - Re;
+const B4 = (a) => [vec4(a[0], a[1], a[2], a[3]), vec4(a[4], a[5], a[6], a[7])];   // 8 bins = 2 x vec4
 const ozone = (h) => max(float(1.0).sub(abs(h.sub(OZ_H)).div(OZ_W)), 0.0);
+const muHorizon = (h) => sqrt(max(float(1.0).sub(pow(float(Re).div(h.add(Re)), 2.0)), 0.0)).negate();
+// 2-D data texture of half floats, linear filtering, clamped
+function halfTex(data, w, h) {
+  const a = new Uint16Array(data.length); for (let i = 0; i < data.length; i++) a[i] = THREE.DataUtils.toHalfFloat(Math.min(65000, data[i]));
+  const t = new THREE.DataTexture(a, w, h, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.needsUpdate = true; return t;
+}
+const texel = (u, n) => u.mul((n - 1) / n).add(0.5 / n);   // 0..1 -> centre of the first .. last texel
 // twilight haze (review look2-2): below the horizon the low air is in the Earth's shadow (shadow height over the observer
 // ≈ R δ² / 2: 2.2 km at δ = 1.5°), lit by the sky only: the clear-air in-scatter blends from the blurred sky near the
 // view azimuth (sunlit haze) to the ambient term between Sun +0.5° and −1.5° (geometric, refraction ~0.5°; I on M)
@@ -58,13 +63,6 @@ const FOG_TOP_K = 0.3;
 // background path length cap inside a slab the camera is in, for near-horizontal rays (m; beyond it the sky model's
 // own aerial perspective holds, I)
 const BG_MAX = 50000.0;
-
-const raySphere = Fn(([ro, rd, r]) => {
-  const b = dot(ro, rd), c = dot(ro, ro).sub(r.mul(r)); const d = b.mul(b).sub(c).toVar();
-  const out = vec2(-1.0).toVar();
-  If(d.greaterThanEqual(0.0), () => { const s = sqrt(d); out.assign(vec2(b.negate().sub(s), b.negate().add(s))); });
-  return out;
-}).setLayout({ name: 'raySphere', type: 'vec2', inputs: [{ name: 'ro', type: 'vec3' }, { name: 'rd', type: 'vec3' }, { name: 'r', type: 'float' }] });
 
 // old renderer equirect convention (dirToEquirect in common.js): u = atan(d.x, -d.z)/2pi + 0.5, v = acos(d.y)/pi
 export const dirToEquirect = (d) => vec2(atan(d.x, d.z.negate()).div(2 * PI).add(0.5), acos(clamp(d.y, -1.0, 1.0)).div(PI));
@@ -83,11 +81,15 @@ export class Sky {
       sunDir: uniform(new THREE.Vector3(0, 1, 0)), sunColor: uniform(new THREE.Color(1, 1, 1)), skyUp: uniform(new THREE.Color(0.3, 0.4, 0.6)),
       skyHorizon: uniform(new THREE.Color(0.5, 0.55, 0.6)), ground: uniform(new THREE.Color(0.1, 0.1, 0.1)),
       fog: uniform(new THREE.Vector4(0.0001, 1 / 700, 1, 0.97)), cloud: uniform(new THREE.Vector4(0.12, 1500, 14000, 0.5)), cloudWind: uniform(new THREE.Vector2(0, 0)),
-      time: uniform(0), night: uniform(0), skyFloor: uniform(new THREE.Color(0, 0, 0)), mie: uniform(21e-6), sunI: uniform(20), camH: uniform(30), skyClouds: uniform(1), refPos: uniform(new THREE.Vector3(0, 60, 0)),
+      time: uniform(0), night: uniform(0), skyFloor: uniform(new THREE.Color(0, 0, 0)), sunI: uniform(20),
+      msA: V4(), msB: V4(),                                 // aerosol scattering per wavelength bin (1/km, sea level)
+      airR: V3(), airM: V3(),                               // haze: extinction of air / aerosol per colour channel (1/m, sea level)
+      iblOn: uniform(0),                                    // terrain table of the environment probe loaded (setHorizon)
+      camH: uniform(30), skyClouds: uniform(1), refPos: uniform(new THREE.Vector3(0, 60, 0)),
       // environment step 3
       preRel: uniform(1),                                   // pre / preBake for the sky textures
       lightDir: uniform(new THREE.Vector3(0, 1, 0)),        // direction of the directional light (Sun, or the Moon at night): cloud shadows
-      nSlabs: uniform(0), slab: Array.from({ length: MAX_SLABS }, V4), clearTop0: uniform(-1e6), // slab: (y0, y1, σ, isCloud)
+      nSlabs: uniform(0), slab: Array.from({ length: MAX_SLABS }, V4), airSigma: uniform(5e-5), // slab: (y0, y1, σ in excess of the clear air, isCloud); clear air σ (1/m at the ground)
       fogCol: uniform(new THREE.Color(0.5, 0.5, 0.5)), fogDense: uniform(0), sunGlow: uniform(1),
       deckK: uniform(0),   // cover of the low (plane) layers: 1 - prod(1 - own) (close-out round 3, env-4: fogInscatter under a deck)
       nLayers: uniform(0), layA: Array.from({ length: MAX_CLOUD_LAYERS }, V4), layB: Array.from({ length: MAX_CLOUD_LAYERS }, V4), layC: Array.from({ length: MAX_CLOUD_LAYERS }, V4),
@@ -108,6 +110,8 @@ export class Sky {
     const rtOpts = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping };
     this.base = new THREE.RenderTarget(W, H, rtOpts); this.base.texture.wrapS = THREE.RepeatWrapping;
     this.small = new THREE.RenderTarget(64, 32, rtOpts); this.small.texture.wrapS = THREE.RepeatWrapping;
+    this.opTex = halfTex(opticalPath(), OP_W, OP_H); this.msTex = [0, 1].map(() => halfTex(new Float32Array(MS_W * MS_H * 4), MS_W, MS_H)); this._mie = null;
+    this.hzTex = halfTex(new Float32Array(TAB_W * TAB_H * 4), TAB_W, TAB_H); this.hzTex.wrapS = THREE.RepeatWrapping;
     this.preMat = new THREE.NodeMaterial(); this.preMat.colorNode = this.precomputeNode(); this.preMat.depthTest = false; this.preMat.depthWrite = false;
     this.quad = new THREE.QuadMesh(this.preMat);
     this.baseTex = texture(this.base.texture); this.smallTex = texture(this.small.texture);
@@ -164,51 +168,44 @@ export class Sky {
       return r;
     })();
   }
-  // ------------------------------------------------------------ SKY_PRECOMPUTE_FS
+  // ------------------------------------------------------------ clear sky (GPU form of sky_spectral.js skyRadiance; per unit
+  // steps in km, quadratic in the ray length; directions below Y_MIN repeat the horizon)
   precomputeNode() {
-    const U = this.u;
+    const U = this.u; const cR = B4(SPEC.tauR.map(t => t / (HR / 1000))), cO = B4(SPEC.betaO.map(b => b * 1000)), W = [0, 1, 2].map(k => B4(SPEC.rgb[k])); const cS = [U.msA, U.msB];
     return Fn(() => {
-      const rd = equirectToDir(uv()).toVar();
-      const ro = vec3(0, float(Re).add(U.camH), 0);
-      const rdd = rd.toVar();
-      If(rdd.y.lessThan(0.02), () => { rdd.y.assign(float(0.02).add(float(0.02).sub(rdd.y).mul(0.02))); rdd.assign(normalize(rdd)); });
-      const ta = raySphere(ro, rdd, float(Ra)); const tmax = ta.y.toVar();
-      const tg = raySphere(ro, rdd, float(Re)); If(tg.x.greaterThan(0.0), () => { tmax.assign(min(tmax, tg.x)); });
-      const bM = vec3(U.mie);
-      const N = 32; const seg = tmax.div(N).toVar(); const t = float(0).toVar();
-      const sumR = vec3(0).toVar(), sumM = vec3(0).toVar(), msR = vec3(0).toVar(), msM = vec3(0).toVar();
-      const odR = float(0).toVar(), odM = float(0).toVar(), odO = float(0).toVar();
-      const mu = dot(rdd, U.sunDir).toVar(); const g = 0.76;
-      const pR = float(3.0 / (16.0 * PI)).mul(mu.mul(mu).add(1.0));
-      const pM = float(3.0 / (8.0 * PI)).mul(float((1 - g * g)).mul(mu.mul(mu).add(1.0))).div(float(2.0 + g * g).mul(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5)));
-      Loop(N, () => {
-        const p = ro.add(rdd.mul(t.add(seg.mul(0.5)))).toVar(); const h = length(p).sub(Re);
-        const hr = exp(h.negate().div(Hr)).mul(seg), hm = exp(h.negate().div(Hm)).mul(seg);
-        odR.addAssign(hr); odM.addAssign(hm); odO.addAssign(ozone(h).mul(seg));
-        const tl = raySphere(p, U.sunDir, float(Ra)); const sl = tl.y.div(8.0).toVar();
-        const odlR = float(0).toVar(), odlM = float(0).toVar(), odlO = float(0).toVar(); const ok = float(1).toVar();
-        Loop(8, ({ i }) => {
-          const q = p.add(U.sunDir.mul(sl.mul(float(i).add(0.5)))); const hq = length(q).sub(Re).toVar();
-          If(hq.lessThan(0.0), () => { ok.assign(0.0); Break(); });
-          odlR.addAssign(exp(hq.negate().div(Hr)).mul(sl)); odlM.addAssign(exp(hq.negate().div(Hm)).mul(sl)); odlO.addAssign(ozone(hq).mul(sl));
-        });
-        If(ok.greaterThan(0.5), () => {
-          const tau = bR.mul(odR.add(odlR)).add(bO.mul(odO.add(odlO))).add(bM.mul(1.1).mul(odM.add(odlM)));
-          const att = exp(tau.negate()); sumR.addAssign(att.mul(hr)); sumM.addAssign(att.mul(hm));
-        });
-        const tv = exp(bR.mul(odR).add(bO.mul(odO)).add(bM.mul(1.1).mul(odM)).negate()); msR.addAssign(tv.mul(hr)); msM.addAssign(tv.mul(hm));
-        t.addAssign(seg);
+      const d0 = equirectToDir(uv()).toVar(); const y = max(d0.y, Y_MIN).toVar();
+      const hl = sqrt(float(1.0).sub(y.mul(y)).div(max(float(1.0).sub(d0.y.mul(d0.y)), 1e-9)));
+      const mu = d0.x.mul(hl).mul(U.sunDir.x).add(y.mul(U.sunDir.y)).add(d0.z.mul(hl).mul(U.sunDir.z)).toVar();
+      const r0 = U.camH.add(Re).toVar(); const len = sqrt(max(r0.mul(r0).mul(y.mul(y).sub(1.0)).add(Ra * Ra), 0.0)).sub(r0.mul(y)).toVar();
+      const g = MIE_G; const pR = mu.mul(mu).add(1.0).mul(3 / (16 * PI));
+      const pM = mu.mul(mu).add(1.0).mul(3 / (8 * PI) * (1 - g * g)).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5).mul(2 + g * g));
+      const T = [vec4(1.0).toVar(), vec4(1.0).toVar()], L = [vec4(0.0).toVar(), vec4(0.0).toVar()]; const N = VIEW_STEPS;
+      Loop(N, ({ i }) => {
+        const a = float(i).div(N), b = float(i).add(1.0).div(N); const t0 = a.mul(a).mul(len), t1 = b.mul(b).mul(len); const t = t0.add(t1).mul(0.5).toVar(), dt = t1.sub(t0).div(1000.0).toVar();
+        const r = sqrt(r0.mul(r0).add(t.mul(t)).add(r0.mul(t).mul(y).mul(2.0))).toVar(); const h = clamp(r.sub(Re), 0.0, HTOP).toVar(); const ms = r0.mul(U.sunDir.y).add(t.mul(mu)).div(r).toVar();
+        const dR = exp(h.div(-HR)), dM = exp(h.div(-HM)), dO = ozone(h); const mh = muHorizon(h).toVar();
+        const vis = smoothstep(-0.00465, 0.00465, ms.sub(mh)).toVar();
+        const op = texture(this.opTex, vec2(texel(sqrt(clamp(ms.sub(mh).div(float(1.0).sub(mh)), 0.0, 1.0)), OP_W), texel(sqrt(h.div(HTOP)), OP_H))).level(0).toVar();
+        const um = select(ms.lessThan(0.0), sqrt(clamp(ms.div(MS_MU0), 0.0, 1.0)).negate(), sqrt(clamp(ms, 0.0, 1.0))).mul(0.5).add(0.5);
+        const muv = vec2(texel(um, MS_W), texel(sqrt(h.div(HTOP)), MS_H)).toVar();
+        for (let q = 0; q < 2; q++) {
+          const sR = cR[q].mul(dR).toVar(), sM = cS[q].mul(dM).toVar(); const e = sR.add(sM.mul(MIE_EXT)).add(cO[q].mul(dO)).toVar(); const Tt = exp(e.mul(dt).negate()).toVar();
+          const Ts = exp(cR[q].mul(op.x).add(cS[q].mul(MIE_EXT).mul(op.y)).add(cO[q].mul(op.z)).negate()).mul(vis); const psi = texture(this.msTex[q], muv).level(0);
+          L[q].addAssign(T[q].mul(vec4(1.0).sub(Tt)).div(max(e, vec4(1e-9))).mul(Ts.mul(sR.mul(pR).add(sM.mul(pM))).add(psi.mul(sR.add(sM))))); T[q].mulAssign(Tt);
+        }
       });
-      const col = sumR.mul(bR).mul(pR).add(sumM.mul(bM).mul(pM)).mul(U.sunI).toVar();
-      // multiple-scattering stand-in: as SKY_PRECOMPUTE_FS by day; below the horizon it decays with the sun's depression
-      // (0.08 x exp(0.8 x elevation in deg)) instead of stopping at -3.8 deg (review round 1, dusk re-check). Since
-      // environment step 3 the absolute level follows USNO Circular 171 through sunI (renderer3 / sky_model.js
-      // sunCalibration: the model was 6x too bright at Sun -4...-9 deg)
-      const sunUp = select(U.sunDir.y.greaterThanEqual(0.0), clamp(U.sunDir.y.mul(1.2).add(0.08), 0.0, 1.0), exp(U.sunDir.y.mul(45.8)).mul(0.08));
-      col.addAssign(msR.mul(bR).add(msM.mul(bM).mul(0.9)).mul(U.sunI).mul(0.055).mul(sunUp));
-      return vec4(col, 1.0);
+      const c = [0, 1, 2].map(k => dot(L[0], W[k][0]).add(dot(L[1], W[k][1])));
+      return vec4(max(vec3(c[0], c[1], c[2]), vec3(0.0)).mul(U.sunI), 1.0);
     })();
   }
+  // aerosol of the day: per-bin scattering, multiple-scattering table and the haze coefficients (all from js/env/atmo)
+  setAerosol(mie) {
+    if (this._mie === mie) return; this._mie = mie; const U = this.u, C = coeffs(mie), M = msTable(mie), H = hazeCoeffs(mie);
+    U.msA.value.set(C.Ms[0], C.Ms[1], C.Ms[2], C.Ms[3]); U.msB.value.set(C.Ms[4], C.Ms[5], C.Ms[6], C.Ms[7]); U.airR.value.set(...H.R); U.airM.value.set(...H.M);
+    for (let q = 0; q < 2; q++) { const a = this.msTex[q].image.data; for (let i = 0; i < MS_W * MS_H; i++) for (let k = 0; k < 4; k++) a[i * 4 + k] = THREE.DataUtils.toHalfFloat(M[i * 8 + q * 4 + k]); this.msTex[q].needsUpdate = true; }
+  }
+  // terrain seen by the environment probe (js/env/atmo/ibl_probe.js horizonTable)
+  setHorizon(tab) { const a = this.hzTex.image.data; for (let i = 0; i < a.length; i++) a[i] = THREE.DataUtils.toHalfFloat(tab[i]); this.hzTex.needsUpdate = true; this.u.iblOn.value = 1; }
   // ------------------------------------------------------------ cloud layers in the sky shader (layers >= 5,000 ft)
   // composited from the highest to the lowest along rd from ro (below the layer). Lighting as SKY_FS cloudLayer: sun x
   // self-shadow x HG + sky; the sun term x the transmittance of the layers above (layC.x, area mean)
@@ -235,20 +232,6 @@ export class Sky {
         });
       }
       return out;
-    })();
-  }
-  cirrus(ro, rd) {
-    const U = this.u; const nt = this.noiseTex;
-    return Fn(() => {
-      const r = float(0).toVar();
-      If(rd.y.greaterThan(0.01), () => {
-        const t = float(9000.0).sub(ro.y).div(rd.y); const p = ro.xz.add(rd.xz.mul(t));
-        const q = vec2(p.x.mul(0.00008).add(p.y.mul(0.00003)), p.y.mul(0.0004).sub(p.x.mul(0.0001)));
-        const n = texture(nt, q.mul(0.6).add(vec2(U.time.mul(0.0004), 0.0))).b.mul(0.7).add(texture(nt, q.mul(2.3)).g.mul(0.3));
-        const s = texture(nt, p.mul(0.000021).add(0.3)).b;
-        r.assign(smoothstep(0.55, 0.85, n).mul(smoothstep(0.55, 0.72, s)).mul(float(1.0).sub(smoothstep(30000.0, 90000.0, t))));
-      });
-      return r;
     })();
   }
   // Moon disc (radiance, sky units x pre) along rd: a sphere lit by the Sun direction seen from the Moon
@@ -286,7 +269,7 @@ export class Sky {
       const ramp = select(Lb.z.greaterThan(0.0), smoothstep(Lb.z, Lb.z.add(LOBE_RAMP_M), r), float(1.0));
       ld = ld.add(select(U.nLobes.greaterThan(k + 0.5).and(p.y.lessThan(Lb.w)), ang.mul(ramp).mul(Lb.y), float(0.0)));
     }
-    return max(max(pd, ld), float(SIGMA_CLEAR).sub(U.hPatch.w));
+    return max(max(pd, ld), min(U.airSigma.sub(U.hPatch.w), 0.0));
   }
   // extra optical depth of the horizontal structure along a -> a + dir * len, over the part below the lowest slab's top
   // (stratified samples; this.horizN per tier)
@@ -382,7 +365,7 @@ export class Sky {
           const y0 = k === 0 ? float(-1e6) : S.x;
           const inside = cy.greaterThanEqual(y0).and(cy.lessThan(S.y));
           const use = S.w.lessThan(0.5).or(inside);
-          const sig = select(S.w.lessThan(0.5), max(S.z.sub(SIGMA_CLEAR), 0.0), S.z);
+          const sig = S.z;   // (already the excess over the clear air)
           // path length inside [y0, y1] for a ray to infinity
           const up = max(S.y.sub(max(cy, y0)), 0.0).div(max(rd.y, 1e-4));
           const dn = max(min(cy, S.y).sub(y0), 0.0).div(max(rd.y.negate(), 1e-4));
@@ -395,19 +378,30 @@ export class Sky {
       return exp(tau.negate());
     })();
   }
+  // direction near the horizon whose angle from the Sun equals that of rd: the haze along rd scatters the light like the air
+  // near the horizon at the SAME scattering angle. (Before: the horizon in the azimuth of rd, so every steep downward view
+  // toward the Sun's side mirrored the bright glow around the Sun: a 'plume' over the bay and the airfield seen from above.)
+  hazeDir(rd) {
+    const s = this.u.sunDir; const y = max(rd.y, 0.0).mul(0.5).add(0.012); const c = sqrt(float(1.0).sub(y.mul(y)));
+    const sh = max(length(s.xz), 1e-4); const ax = s.xz.div(sh); const px = vec2(ax.y.negate(), ax.x);
+    const ca = clamp(dot(rd, s).sub(y.mul(s.y)).div(c.mul(sh)), -1.0, 1.0); const sa = sqrt(max(float(1.0).sub(ca.mul(ca)), 0.0)).mul(select(dot(rd.xz, px).lessThan(0.0), float(-1.0), float(1.0)));
+    const h = ax.mul(ca).add(px.mul(sa)).mul(c); return vec3(h.x, y, h.y);
+  }
   fogInscatter(rd) {
     const U = this.u;
-    const hd = normalize(vec3(rd.x, max(rd.y, 0.0).mul(0.5).add(0.035), rd.z));
+    const hd = this.hazeDir(rd);
     // under a low deck (plane layers, cover deckK) the air below it is lit by the deck and the ground, not by the clear sky:
     // its in-scatter tends to the mean radiance around it, 0.5 x (deck mean over the upper hemisphere + ground); the deck
     // follows the CIE overcast law of slabBase (skyUp x 3/7 x (1 + 2 sin el): solid-angle mean 6/7 skyUp). Without it the
     // horizon under the OVC005 marine layer showed the clear-sky blur as a band 1.24-1.5 x brighter than the deck overhead
     // (close-out round 3, env-4 / look2-8; isotropic-phase equilibrium, I)
     const deckAir = U.skyUp.mul(6.0 / 7.0).add(U.ground).mul(0.5);
-    const clearIn = mix(mix(this.skyEnvBlur(hd), deckAir, U.deckK), U.fogCol, U.twi);   // twilight: the low air in the Earth's shadow (look2-2)
+    const clearIn = mix(mix(this.baseTex.sample(dirToEquirect(hd)).rgb.mul(U.preRel), deckAir, U.deckK), U.fogCol, U.twi);   // twilight: the low air in the Earth's shadow (look2-2)
+    // dense fog / mist: forward scattering of the direct Sun (fog droplets, g 0.75) that the ambient fog colour lacks. The clear
+    // air has its aerosol lobe in the sky model already (until December 2026 this term was added to it a second time).
     const mu = dot(rd, U.sunDir); const g = 0.75;
     const hg = float(1 - g * g).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5)).div(4 * PI);
-    return mix(clearIn, U.fogCol, U.fogDense).add(U.sunColor.mul(hg).mul(U.sunGlow).mul(0.08)).add(U.flashCol.mul(U.flash.w).mul(0.3));
+    return mix(clearIn, U.fogCol, U.fogDense).add(U.sunColor.mul(hg).mul(U.sunGlow).mul(U.fogDense).mul(0.08)).add(U.flashCol.mul(U.flash.w).mul(0.3));
   }
   // sky seen along direction rd from the camera (background): the composition below + the sun disk, attenuated by the
   // fog slabs towards the in-scatter colour
@@ -437,7 +431,7 @@ export class Sky {
       return r;
     })();
   }
-  // sky radiance seen from ro along rd: precomputed sky, cirrus (only when no layer is reported), the Moon, the cloud
+  // sky radiance seen from ro along rd: precomputed sky (no invented cirrus: with CLR nothing is drawn), the Moon, the cloud
   // layers, the night floor (EnvState natural + artificial luminance, a little stronger and warmer towards the horizon,
   // where the Bay Area's light pollution sits: inferred) and, below the horizon, the horizon colour fading to the
   // ground. Used for the background (ro = camera) and for the water's reflections (ro = the water point).
@@ -451,9 +445,6 @@ export class Sky {
       const rd = normalize(rdIn).toVar();
       const ru = normalize(vec3(rd.x, max(rd.y, 0.0), rd.z));
       const col = this.baseTex.sample(dirToEquirect(ru)).rgb.mul(U.preRel).toVar();
-      const mu = dot(ru, U.sunDir);
-      const ci = this.cirrus(ro, ru).mul(0.22).mul(select(U.nLayers.greaterThan(0.5), float(0.0), float(1.0)));
-      col.assign(mix(col, U.sunColor.mul(0.25).mul(pow(max(mu, 0.0), 8.0).mul(2.0).add(1.0)).add(U.skyUp.mul(0.9)), ci));
       // night-sky floor with the light-pollution dome toward the horizon: up to 5 x the zenith value, warm, within ~10°
       // (review look1-7: the 2.2 x gain left the horizon sky black above the lit land; city sky glow rises steeply toward
       // the horizon, the factor is I / NV, Q14 parameter with the 3 mcd/m² zenith default)
@@ -476,7 +467,8 @@ export class Sky {
         }
         if (slabs === 1) col.assign(mix(this.fogInscatter(ru), col, this.bgTransmittance(ro, ru)));
       }
-      If(rd.y.lessThan(0.0), () => { col.assign(mix(col, U.ground.mul(0.9), smoothstep(0.0, -0.35, rd.y))); });
+      // below the horizon the horizon's own colour: the terrain and the bay end at 60 km, behind them lies haze
+      If(rd.y.lessThan(-0.03), () => { col.assign(mix(col, U.ground, smoothstep(-0.03, -0.35, rd.y))); });
       return col;
     })();
   }
@@ -503,10 +495,24 @@ export class Sky {
           });
         }
       });
-      If(rd.y.lessThan(0.0), () => {
-        const hz = max(this.baseTex.sample(vec2(dirToEquirect(rd).x, 0.49)).rgb.mul(U.preRel), U.skyFloor);
-        col.assign(mix(hz, U.ground.mul(0.9), smoothstep(0.0, -0.35, rd.y)));
-      });
+      // ground, bay and hills around the airport (js/env/atmo/ibl_probe.js: ray-marched on the loaded terrain): lit by the
+      // horizontal illuminance (U.ground = E x airfield albedo / pi), seen through the haze; the bay mirrors the sky (Schlick, F0
+      // 0.02, at the wave-slope-limited incidence). Below EL0 and without a table: the airfield around the probe.
+      const g3 = (a) => vec3(...a.map((v, k) => v / ALBEDO.airfield[k]));
+      const near = U.ground;
+      const el = TSL.asin(clamp(rd.y, -1.0, 1.0)).mul(180 / PI);
+      const h = texture(this.hzTex, vec2(atan(rd.x, rd.z.negate()).div(2 * PI), el.sub(EL0).div(EL1 - EL0))).level(0).toVar();
+      const hit = clamp(h.x, 0.0, 1.0).mul(U.iblOn).mul(step(el, EL1)).toVar(); const inv = float(1.0).div(max(h.x, 1e-3));
+      const wf = clamp(h.y.mul(inv), 0.0, 1.0), kind = clamp(h.w.mul(inv), -1.0, 1.0); const dist = log(clamp(h.z.mul(inv), 1e-4, 1.0)).mul(-40000.0);
+      const land = near.mul(mix(mix(g3(ALBEDO.city), g3(ALBEDO.hills), max(kind, 0.0)), vec3(1.0), max(kind.negate(), 0.0)));
+      const ry = max(abs(rd.y), 0.14);   // (waves tilt the mean reflecting facet: a low view never sees the horizon itself, I)
+      const Fw = pow(float(1.0).sub(ry), 5.0).mul(0.98).add(0.02);
+      const sea = near.mul(g3(ALBEDO.bay)).add(max(this.baseTex.sample(dirToEquirect(normalize(vec3(rd.x, ry, rd.z)))).rgb.mul(U.preRel), U.skyFloor).mul(Fw));
+      const T = exp(U.airR.add(U.airM).mul(dist).negate());
+      const surf = mix(this.fogInscatter(rd), mix(land, sea, wf), T);
+      const below = clamp(el.negate().sub(-EL0 - 4.0).div(4.0), 0.0, 1.0);
+      const noTab = step(rd.y, 0.0).mul(float(1.0).sub(U.iblOn));
+      col.assign(mix(mix(col, surf, hit), near, max(below, noTab)));
       // the fog / mist slabs between refPos and the sky (review look2-4: wet surfaces and puddles mirrored the deck
       // un-veiled while the viewer sees it through the mist; also the sky light that lights objects in mist)
       If(rd.y.greaterThan(0.0), () => { col.assign(mix(this.fogInscatter(rd), col, this.bgTransmittance(U.refPos, rd))); });
@@ -553,13 +559,16 @@ export class Sky {
   }
   // blurred sky radiance for fog in-scatter (skyEnv(hd, 5.0) in applyFog): the 64x32 precompute, bilinear
   skyEnvBlur(d) { return this.smallTex.sample(dirToEquirect(normalize(d))).rgb.mul(this.u.preRel); }
-  // fog along camera -> fragment through the slabs (exact piecewise optical depth; js/env/atmo/sky_model.js slabTau is
-  // the JS mirror the A-FOG gate checks); returns TSL.fog(colour, factor)
+  // haze and fog along camera -> fragment: the clear air (exponential in height, one extinction per colour channel) and the
+  // slabs' excess over it (exact piecewise optical depth); js/env/atmo/sky_model.js slabTau is the JS mirror the A-FOG gate
+  // checks. Returns the fogged colour of the fragment (scene.fogNode, called with the lit colour in TSL.output)
   fogNode() {
     const U = this.u;
-    const factor = Fn(() => {
-      const a = cameraPosition, b = positionWorld;
-      const L = length(b.sub(a)).toVar();
+    const expPath = (ya, yb, L, H) => { const a = max(ya, 0.0), b = max(yb, 0.0), d = b.sub(a); const far = exp(a.div(-H)).sub(exp(b.div(-H))).mul(H).div(select(abs(d).lessThan(0.01 * H), float(1.0), d));
+      return L.mul(select(abs(d).lessThan(0.01 * H), exp(a.add(b).div(-2 * H)), far)); };
+    return Fn(() => {
+      const a = cameraPosition, b = positionWorld; const dv = b.sub(a).toVar();
+      const L = max(length(dv), 1e-3).toVar(); const rd = dv.div(L).toVar();
       const ylo = min(a.y, b.y).toVar(), yhi = max(a.y, b.y).toVar(); const h = yhi.sub(ylo).toVar();
       const tau = float(0).toVar();
       const frac = (y0, y1) => select(h.lessThan(1e-3), select(a.y.greaterThanEqual(y0).and(a.y.lessThan(y1)), float(1.0), float(0.0)), max(min(yhi, y1).sub(max(ylo, y0)), 0.0).div(max(h, 1e-3)));
@@ -567,17 +576,11 @@ export class Sky {
         const S = U.slab[k];
         If(U.nSlabs.greaterThan(k + 0.5), () => { tau.addAssign(S.z.mul(frac(k === 0 ? float(-1e6) : S.x, S.y)).mul(L)); });
       }
-      tau.addAssign(frac(U.clearTop0, float(CLEAR_TOP)).mul(SIGMA_CLEAR).mul(L));
-      tau.addAssign(this.horizTau(a, b.sub(a).div(max(L, 1e-3)), L));   // patches / sector lobes (review truth1-6)
-      return float(1.0).sub(exp(tau.negate()));
-    }).once()();
-    // in-scatter colour: the sky / ambient fog colour, plus the floodlight in-scatter along the ray (radiance L_f; the
-    // fog blend multiplies the colour by the factor 1 − T, so the colour carries L_f / (1 − T))
-    const color = Fn(() => {
-      const dv = positionWorld.sub(cameraPosition); const dist = length(dv); const rd = dv.div(max(dist, 1e-3));
-      return this.fogInscatter(rd).add(this.floodScatter(cameraPosition, rd, dist, this.floodN).div(max(factor, 1e-5)));
+      tau.addAssign(this.horizTau(a, rd, L));   // patches / sector lobes (review truth1-6)
+      const T = exp(U.airR.mul(expPath(a.y, b.y, L, HR)).add(U.airM.mul(expPath(a.y, b.y, L, HM))).add(tau).negate());
+      // (the floodlight in-scatter along the ray is a radiance: added as it is)
+      return vec4(mix(this.fogInscatter(rd), TSL.output.rgb, T).add(this.floodScatter(a, rd, L, this.floodN)), TSL.output.a);
     })();
-    return TSL.fog(color, factor);
   }
   // ------------------------------------------------------------ per-environment setup (Renderer.setupSky)
   // light terms on the CPU (synchronous, so js/live/app.js can post-process R.light right after setupSky as it does with
@@ -594,7 +597,7 @@ export class Sky {
   setEnv(env) {
     const U = this.u;
     // the sky textures are rendered at sunI x pre (renderSky); until then the samples keep preRel = pre / the old preBake
-    U.sunDir.value.set(...env.sunDir); U.mie.value = env.mie; U.sunI.value = env.sunI * this.pre; U.camH.value = 30; this._preNext = this.pre;
+    U.sunDir.value.set(...env.sunDir); this.setAerosol(env.mie); U.sunI.value = env.sunI * this.pre; U.camH.value = 30; this._preNext = this.pre;
     U.fog.value.set(...env.fog); U.cloud.value.set(...env.cloud); U.cloudWind.value.set(...env.cloudWind); U.refPos.value.set(...(env.refPos || [0, 60, 0]));
     U.skyClouds.value = env.slab ? 0 : 1;
     { const a = Math.sin(TWI_EL0 * PI / 180), b = Math.sin(TWI_EL1 * PI / 180); const t = Math.min(1, Math.max(0, (env.sunDir[1] - a) / (b - a))); U.twi.value = t * t * (3 - 2 * t); }
@@ -602,8 +605,9 @@ export class Sky {
   // fog slabs [{y0, y1, sigma, isCloud}] (sorted), in-scatter colour for dense fog (raw sky units) and its weight
   setSlabs(slabs, fogCol, dense) {
     const U = this.u; const n = Math.min(this.nS, slabs.length);
-    for (let k = 0; k < MAX_SLABS; k++) { const s = slabs[k]; if (k < n) U.slab[k].value.set(s.y0, s.y1, s.sigma, s.isCloud ? 1 : 0); else U.slab[k].value.set(0, 0, 0, 0); }
-    U.nSlabs.value = n; U.clearTop0.value = n ? slabs[n - 1].y1 : -1e6;
+    const air = slabAir(slabs); U.airSigma.value = air.sigma;
+    for (let k = 0; k < MAX_SLABS; k++) { const s = slabs[k]; if (k < n) U.slab[k].value.set(s.y0, s.y1, slabExcess(s, air), s.isCloud ? 1 : 0); else U.slab[k].value.set(0, 0, 0, 0); }
+    U.nSlabs.value = n;
     // horizontal structure of the lowest slab (js/env/state.js horizontalFor)
     const H = n ? slabs[0].horiz : null, s0 = n ? slabs[0].sigma : 0;
     U.hOn.value = H ? 1 : 0;

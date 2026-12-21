@@ -42,7 +42,8 @@ import { disposeRecord } from './convert.js';
 import { floodField, E_STAND, mastE, mastAim, MAST_LAYER, FLOOD_COLOR } from './flood.js';
 import { garageCars, glassWallAttrs } from './objects.js';
 import { BUILDINGS } from '../../data/sfo_buildings.js';   // BA-G rings: the light mullion finish of its first-pass panes (env-7)
-import { GROUND_Y } from '../geo.js';
+import { GROUND_Y, AIRPORT_LAND_ST, worldToST } from '../geo.js';
+import { polySDF } from '../world/terrain.js';
 import { lampK } from './tsl/common.js';
 import { GB as GBOUNCE, setGroundRef } from './tsl/ground_bounce.js';   // local ground bounce (env-10)
 import { Buildings3D } from './buildings3d.js'; // Blender building assets (data/buildings3d/*.glb)
@@ -52,6 +53,9 @@ import { sunCalibration, cloudAdjust, nightSkyLuminance, moonDisc, renderSlabs, 
 import { meter, adapt, clampEV, exposureForEV, evForExposure, ev100FromLuminance, preExposure, METER_BIAS, incidentBound } from '../env/atmo/exposure.js';
 import { rainParams, showerFactor, lightningFlashes, flashLevel, wetStep } from '../env/atmo/weather_fx.js';
 import { directionWorld } from '../env/ephemeris.js';
+import { airOf, clearAirFromAOD } from '../env/atmo/clear_day.js';
+import { ALBEDO, horizonTable, skyline } from '../env/atmo/ibl_probe.js';
+import { whiteBalance } from '../env/white_balance.js';
 import { aureole } from '../env/lighting/photometry.js';
 
 const { uniform } = TSL;
@@ -89,11 +93,12 @@ const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 // halls (EN 12464-1 airports table, recalled, not re-checked here). Not SFO measurements.
 const HALL_DF = 0.05, HALL_LUX = 200;
 // Environment step 3 constants (I unless noted). K_TWILIGHT: the C171 calibration factor where C171's Sun term falls
-// below 0.05 lx (Sun ~ -9 deg; sky_model.js CAL_MIN_LUX), kept below that (M: 0.167 at predawn_fog, tools/env/test_sky.mjs).
+// below 0.05 lx (Sun ~ -9.7 deg; sky_model.js CAL_MIN_LUX), kept below that (M: 0.85-0.90 there with the spectral sky model of
+// environment_impl.md §9, tools/env/test_sky.mjs; 0.167 with the RGB model before).
 // MOON_COL: moonlight a little warmer than sunlight (~4,100 K, I). FLASH_COL / flash illuminance: lightning brightness is
 // NV (spec §4.6): 3 lx at 3 km, inverse square, 0.05-20 lx (I, QA-tuned). Rain: a 1-px streak covers 0.25 of its pixel
 // with the drop radiance, "over" the scene colour (I, display weight; js/three/rain.js, review look2-7).
-const K_TWILIGHT = 0.167, MOON_COL = [1.0, 0.95, 0.86], FLASH_COL = [0.86, 0.9, 1.0], RAIN_K = 0.25, FLASH_GLOW_CDM2 = 50;
+const K_TWILIGHT = 0.87, MOON_COL = [1.0, 0.95, 0.86], FLASH_COL = [0.86, 0.9, 1.0], RAIN_K = 0.25, FLASH_GLOW_CDM2 = 50;
 const MAST_LOBE_FLOOR = 0.25;   // floodlight lamps seen from the side / behind: fraction of the on-axis intensity (I / NV, Q7; attachWorld)
 const AUR_LOW_MAX_N = 64, AUR_LOW_MAX_DEG = 2.5;   // phone-tier aureole caps (I; look2-10)
 const REFL_MAX_M = 600, REFL_K = 0.7;   // lamp reflections on wet pavement: range, share of the Fresnel energy in the image (I)
@@ -130,6 +135,13 @@ export class Renderer3 {
     this.interiorE = uniform(HALL_LUX / LUX_PER_UNIT); // terminal-hall illuminance behind the curtain walls (sky units; render())
     this.shadeK = uniform(new THREE.Vector3(1, 1, 1)); // sky / (sun + sky) horizontal irradiance per channel (objects.js curtain-wall reflections)
     this.kG = uniform(new THREE.Vector3(1, 1, 1)); // concrete mean albedo / IBL ground albedo per channel (objects.js curtain-wall reflections; _groundAlbedo)
+    // IBL ground (environment_impl.md §9): the airfield's measured reflectance (Landsat, js/env/atmo/ibl_probe.js ALBEDO), not
+    // the mean of the airfield bake (0.308, 0.282, 0.221), which is 2.3 x too bright and too warm
+    this.iblAlb = ALBEDO.airfield.slice();
+    // white balance (js/env/white_balance.js): ?wb=0 off, ?wb=<degree> fixed; ?aod=<AOD at 550 nm> overrides the clear-day
+    // aerosol of the date (js/env/atmo/clear_day.js) in the sky model (QA)
+    const num = (k) => { const v = qs.get(k); return v == null || v === '' || !isFinite(+v) ? null : +v; };
+    this.wbMode = num('wb'); this.aodOverride = num('aod'); this.wb = whiteBalance(null, -90);
     // ?glassab=1: curtain-wall A/B switches (objects.js id 1; docs/research/engine_impl.md §4.8): x 1 = round-3 inputs
     // (also interiorE from sun + sky: glassABOld), y / z / w = weights of reflection, interior, frame. QA only.
     if (qs.get('glassab') === '1') { this.glassAB = uniform(new THREE.Vector4(0, 1, 1, 1)); this.glassABOld = false; }
@@ -235,19 +247,22 @@ export class Renderer3 {
       // blended from the apparent direction between apparent el -1° and -2° (no jump at the switch)
       let sunDirSky = env.sunDir;
       { const wG = sstep(-1, -2, st.sun.el); if (wG > 0) { const g = directionWorld(st.sun.az, st.sun.elTrue), a = env.sunDir; const v = [0, 1, 2].map(i => a[i] * (1 - wG) + g[i] * wG); const l = Math.hypot(...v) || 1; sunDirSky = v.map(c => c / l); } }
-      const cal = sunCalibration(st, 21e-6, sunDirSky); this.cal = cal;
+      // aerosol of the clear air: the clear-day climatology of the date (inferred; clear_day.js), the same as the haze of the objects
+      this.air = this.aodOverride != null ? clearAirFromAOD(this.aodOverride) : airOf(st);
+      const cal = sunCalibration(st, this.air.mie, sunDirSky); this.cal = cal;
       if (cal.k != null) this.sunK = cal.k; else if (this.sunK == null) this.sunK = K_TWILIGHT;
-      const envP = { ...env, sunDir: sunDirSky, sunI: (env.sunI || 20) * this.sunK, physical: true }; this.envEff = envP;
+      const envP = { ...env, mie: this.air.mie, sunDir: sunDirSky, sunI: (env.sunI || 20) * this.sunK, physical: true }; this.envEff = envP;
       // the direct beam through the fog / mist / VV obscuration (fogBeamT; review truth1-5), the loss moved to the diffuse
       const L = cloudAdjust(Sky.lightFor(envP), st, fogBeamT(renderSlabs(st), st.sun.el));
       const ns = nightSkyLuminance(st).units;
       L.skyFloor = [ns, ns, ns]; L.skyUp = L.skyUp.map(v => Math.max(v, ns)); L.skyHorizon = L.skyHorizon.map(v => Math.max(v, ns));
       this.light = L; this.physLight = { ...L, sunColor: L.sunColor.slice(), skyUp: L.skyUp.slice(), skyHorizon: L.skyHorizon.slice(), ground: L.ground.slice() };
       this.baseLight = this.physLight;
+      this.wb = whiteBalance(L.sunColor, st.sun.el, (st.sunVisibleP ?? 1) * (L.beamT ?? 1), this.wbMode);
       const key = st.wx && st.wx.key; if (key !== this._wxKey || Math.abs(st.tEnv - (this._tEnv0 || 0)) > 600e3) this._meterSnap = true; this._wxKey = key; this._tEnv0 = st.tEnv;
       if (this.sky) this._envSetup(st);
     } else {
-      this.envEff = null; this.physLight = null;
+      this.envEff = null; this.physLight = null; this.wb = whiteBalance(null, -90);
       this.light = Sky.lightFor(env); this.baseLight = { ...this.light, skyUp: this.light.skyUp.slice() };
     }
     if (this.sky) this.sky.setEnv(this.envEff || env);
@@ -349,6 +364,8 @@ export class Renderer3 {
   }
   // mean colour of the airfield bake (coverage-weighted), read back once: the IBL ground below the horizon (review
   // round 1: the grey sky-coloured ground made shade on the apron blue; sunlit concrete bounces warm light)
+  // (since environment_impl.md §9 the IBL ground takes the measured reflectance iblAlb instead; this mean scales the night
+  // floodlight bounce and is reported)
   // Also the mean albedo of the airfield's CONCRETE (the bake weighted by the aux bake's concrete mask, 64 x 64 cells):
   // what a terminal curtain wall mirrors (close-out round 2: the pane reflected the warm whole-field mean), kept apart
   // from the IBL ground so no other object's ambient changes (objects.js kG).
@@ -375,23 +392,27 @@ export class Renderer3 {
       read(16, TSL.texture(B.apt.texture, uvN).level(8.0)),
       read(1024, TSL.vec4(TSL.texture(B.apt.texture, uvN).level(0.0).rgb.mul(c0), c0), true),
     ]).then(([all, cm]) => {
-      if (all) { this.groundAlb = all; this.envDirty = true; this.engine.flood.bounce.set(...all); GBOUNCE.aIBL.value.set(...all); GBOUNCE.on.value = this.qsGB === false ? 0 : 1; tlog('IBL ground albedo ' + all.map(v => v.toFixed(3)).join(',')); }
+      if (all) { this.groundAlb = all; this.envDirty = true; this.engine.flood.bounce.set(...all); GBOUNCE.aIBL.value.set(...this.iblAlb); GBOUNCE.on.value = this.qsGB === false ? 0 : 1; tlog('airfield bake mean albedo ' + all.map(v => v.toFixed(3)).join(',') + ', IBL ground ' + this.iblAlb.join(',')); }
       if (cm) { this.apronAlb = cm; tlog('concrete mean albedo ' + cm.map(v => v.toFixed(3)).join(',')); }
       this._kG();
     }).catch(e => console.warn('ground albedo readback', e));
   }
-  _kG() { const a = this.apronAlb, g = this.groundAlb; if (a && g) this.kG.value.set(...a.map((v, k) => g[k] > 1e-3 ? v / g[k] : 1)); else this.kG.value.set(1, 1, 1); }
-  // QA (close-out round 2 A/B): IBL ground albedo override (null = the airfield bake's mean again); every object's light
-  // from below and the floodlight bounce follow, the curtain walls keep reflecting the concrete (kG)
-  setIBLGround(alb) {
-    if (!this._groundAlbBake) this._groundAlbBake = this.groundAlb;
-    this.groundAlb = alb || this._groundAlbBake; this.engine.flood.bounce.set(...this.groundAlb); GBOUNCE.aIBL.value.set(...this.groundAlb); this._kG();
-    this.light._albScaled = false; this.envDirty = true;
+  _kG() { const a = this.apronAlb, g = this.iblAlb; if (a && g) this.kG.value.set(...a.map((v, k) => g[k] > 1e-3 ? v / g[k] : 1)); else this.kG.value.set(1, 1, 1); }
+  // QA (close-out round 2 A/B): IBL ground albedo override (null = the measured airfield reflectance again); every object's
+  // light from below follows, the curtain walls keep reflecting the concrete (kG)
+  setIBLGround(alb) { this.iblAlb = (alb || ALBEDO.airfield).slice(); GBOUNCE.aIBL.value.set(...this.iblAlb); this._kG(); this.light._albScaled = false; this.envDirty = true; }
+  // the environment probe's view of the loaded terrain (js/env/atmo/ibl_probe.js): ray-marched once from above the airfield;
+  // call again after the terrain has been replaced
+  refreshIBLProbe() {
+    const T = this.world && this.world.terrain; if (!T || !this.sky) return;
+    const t0 = performance.now(), tab = horizonTable((x, z) => T.height(x, z), [0, GROUND_Y + 20, 0], { airfield: (x, z) => { const [s, t] = worldToST(x, z); return polySDF(s, t, AIRPORT_LAND_ST) >= 0; } });
+    this.sky.setHorizon(tab); this.envDirty = true; this.probe = { ms: Math.round(performance.now() - t0), skyline: skyline(tab) };
+    tlog('IBL terrain horizon in ' + this.probe.ms + ' ms (highest ' + Math.max(...this.probe.skyline) + ' deg)');
   }
   // scene objects, built once the world, the sky and the first bake exist
   _buildStatic() {
     const E = this.engine, S = E.scene, W = this.world, Q = this.Q;
-    const sky = this.sky;
+    const sky = this.sky; this.refreshIBLProbe();
     sky.setFlood(E.flood); // the floodlight field for the fog in-scatter (review look1-1; set in attachWorld before this)
     S.backgroundNode = sky.backgroundNode(); S.fogNode = sky.fogNode();
     // sun radiance x cloud shadow (the old shaders' getShadow() * cloudShadow(wp)); three multiplies the CSM term in
@@ -524,7 +545,7 @@ export class Renderer3 {
       // physical sky and add LAMP_M x the part the floor raised
       const B0 = this.baseLight;
       if (B0 && !L._lampScaled) { for (const k of ['skyUp', 'skyHorizon', 'ground']) L[k] = L[k].map((v, i) => B0[k][i] + LAMP_M * Math.max(0, v - B0[k][i])); L._lampScaled = true; }
-      if (this.groundAlb && !L._albScaled) { const a = this.groundAlb; if (!L._ground0) L._ground0 = L.ground.slice(); L.ground = L._ground0.map((g, k) => g / 0.16 * a[k]); L._albScaled = true; } // Sky.lightFor: ground = E x 0.16 / pi
+      if (!L._albScaled) { const a = this.iblAlb; if (!L._ground0) L._ground0 = L.ground.slice(); L.ground = L._ground0.map((g, k) => g / 0.16 * a[k]); L._albScaled = true; } // Sky.lightFor: ground = E x 0.16 / pi
       if (!st) { const bu = this.baseLight ? this.baseLight.skyUp : L.skyUp; L.skyFloor = L.skyUp.map((v, k) => Math.max(0, v - bu[k])); }
       this.sky.applyLight(L);
       this.sky.renderSky(R);
@@ -588,6 +609,7 @@ export class Renderer3 {
     const pre = this.pinPre != null ? this.pinPre : preExposure(this.pre, expoTotal);
     if (pre !== this.pre) { this.pre = pre; this.sky.setPre(pre); this.sky.setEnv(this.envEff || this.env); this.envDirty = true; }
     E.expo.value = expoTotal / pre;
+    { const M = this.wb.M; E.wb.value.set(...M[0], ...M[1], ...M[2]); }   // white balance (rows; js/env/white_balance.js)
     S.environmentIntensity = pre / (this.sky.preEnv || pre);
     E.setSun(ldir, lcol); if (lname !== 'sun') E.sun.castShadow = false;
     this.sky.u.lightDir.value.set(...ldir);
@@ -722,10 +744,13 @@ export class Renderer3 {
       this.ae.t = now; this.ae.metered = { ev100: +m.ev100.toFixed(2), Lcd: +m.Lcd.toPrecision(4), frame: this.frames, snap, skyFrac: +m.skyFrac.toFixed(3), n: m.n };
     }).catch((e) => { this._meterErr = String(e && e.message || e); }).finally(() => { this._meterBusy = false; });
   }
+  // white balance in use (inferred: a look decision): degree, CCT of the direct beam and of the white point (K)
+  wbInfo() { return { degree: +this.wb.degree.toFixed(3), sunCCT: this.wb.sunCCT, whiteCCT: this.wb.whiteCCT, mode: this.wbMode, src: 'inf' }; }
   // QA: environment step 3 state (exposure, pre-exposure, calibration, layers, slabs, Moon, rain, wetness, flash)
   envInfo() {
     const r = (v, n = 3) => v == null ? null : +Number(v).toPrecision(n);
-    return { sunK: r(this.sunK), cal: this.cal ? { c171Lux: r(this.cal.c171Lux, 4), modelLux: r(this.cal.modelLux, 4) } : null,
+    return { sunK: r(this.sunK), cal: this.cal ? { c171Lux: r(this.cal.c171Lux, 4), modelLux: r(this.cal.modelLux, 4) } : null, wb: this.wbInfo(), decorativeCirrus: false,
+      air: this.air ? { aod550: r(this.air.aod), mie: r(this.air.mie), visualRangeKm: r(this.air.visualRangeM / 1000), src: this.air.src } : null, visualRange: this.envState && this.envState.atm ? this.envState.atm.visualRange || null : null, iblGround: this.iblAlb, probe: this.probe || null,
       ae: this.aeMode, metered: this.ae.metered, evReflected: r(this.evReflected, 4), evTarget: this.envState && this.envState.exposure ? r(this.envState.exposure.ev100Target, 4) : null, evUsed: r(this.evUsed, 4), evAdapted: this.ae.Lcd ? r(ev100FromLuminance(this.ae.Lcd), 4) : null, expoTotal: r(this.expoTotal, 4), expoKeyed: r(this.expoKeyed, 4), evKeyed: this.expoKeyed ? r(evForExposure(this.expoKeyed), 4) : null,
       pre: this.pre, postExpo: r(this.engine.expo.value, 4), envIntensity: r(this.engine.scene.environmentIntensity, 4), light: this.lightName, sunRad: this.sunRad ? this.sunRad.value.toArray().map(v => r(v)) : null,
       layers: this.layers.map(l => ({ cover: l.cover, baseFt: l.baseFt, own: r(l.own), thr: r(l.thr), slab: l.slab })), planes: this.cloudPlanes ? this.cloudPlanes.filter(m => m.visible).length : 0,
@@ -781,7 +806,7 @@ export class Renderer3 {
     const out = { meshes: nObj, visible: nVis, backend: this.engine.backend, tier: this.tier, W: this.W, H: this.H,
       drawCalls: I.render.drawCalls, frameCalls: I.render.frameCalls, tris: I.render.triangles, renderCallsTotal: I.render.calls, frames: this.frames,
       texMB: +((I.memory.texturesSize || 0) / 1048576).toFixed(1), textures: I.memory.textures, renderTargets: I.memory.renderTargets, retainedImageMB: +(retainedImageBytes() / 1048576).toFixed(1),
-      expo: +this.engine.expo.value.toFixed(3), eKeyLux: this.eKey != null ? Math.round(this.eKey * LUX_PER_UNIT * 10) / 10 : null, night: this.night.value, flood: this.engine.flood.stats || null, bakesPending: this.bakes ? this.bakes.pending : null, groundAlb: this.groundAlb || null, apronAlb: this.apronAlb || null, kG: this.kG.value.toArray().map(v => +v.toFixed(3)), shadeK: this.shadeK.value.toArray().map(v => +v.toFixed(3)), hallLux: Math.round(this.interiorE.value * LUX_PER_UNIT),
+      expo: +this.engine.expo.value.toFixed(3), eKeyLux: this.eKey != null ? Math.round(this.eKey * LUX_PER_UNIT * 10) / 10 : null, night: this.night.value, flood: this.engine.flood.stats || null, bakesPending: this.bakes ? this.bakes.pending : null, groundAlb: this.groundAlb || null, iblAlb: this.iblAlb, apronAlb: this.apronAlb || null, kG: this.kG.value.toArray().map(v => +v.toFixed(3)), shadeK: this.shadeK.value.toArray().map(v => +v.toFixed(3)), hallLux: Math.round(this.interiorE.value * LUX_PER_UNIT),
       canvas: this.canvas ? [this.canvas.width, this.canvas.height] : null, appCanvas: [this._appCW, this._appCH], step: this._step, spots: this.engine.spots.map(s => s.intensity > 0 ? [Math.round(s.position.x), Math.round(s.position.z), s.castShadow] : null),
       livMB: this.acr && this.acr.livCache ? +this.acr.livCache.bytes().toFixed(1) : null, env: this.envState ? this.envInfo() : null };
     if (this.acr) { out.aircraft = []; for (const [ac, e] of this.acr.entries) { if (out.aircraft.length >= 3) break; out.aircraft.push({ id: ac.id, type: ac.type, real: !!(e.real && e.real.visible), liv: ac.liv && ac.liv.name }); } }
