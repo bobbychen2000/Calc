@@ -143,7 +143,7 @@
   };
   // ---------------------------------------------------------------- loading, light, exposure
   F.busy = () => {
-    const R = S.R, b = R.b3d; const why = [];
+    const R = (S || window.SFO).R, b = R.b3d; const why = [];
     if (F.loads) why.push('requests ' + F.loads);
     if (R.isComplete && !R.isComplete()) why.push('renderer');
     if (b && (!b.done || b.pending)) why.push('b3d ' + (b.pending || 'start'));

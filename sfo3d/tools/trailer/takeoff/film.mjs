@@ -3,6 +3,7 @@
 // order of the steps; page.js explains why the same film frame has the same pose in every session.
 //
 //   node film.mjs probe  --shots S.json --out DIR             simulate the whole pack once: pose tables, events, digests
+//   node film.mjs site   --shots S.json --out DIR             only the site model of probe (after a change of terrain or buildings)
 //   node film.mjs meter  --shots S.json --out DIR             automatic exposure of every shot -> DIR/ev.json
 //   node film.mjs plan   --shots S.json --out DIR             frames, sub-frames, chunks (no browser)
 //   node film.mjs run    --shots S.json --out DIR [--only id,..] [--sessions N]    render what is missing, chunk by chunk
@@ -38,12 +39,12 @@ let sink = async () => { };
 async function probe(L) {
   const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); const st = await S.start(); const P = S.page; const hexes = tracked(L); const end = Math.min(+opt('until', L.until ?? 1e9), S.P.until - L.F0s - L.delay - 1);
   log('simulating', st.T0.toFixed(1), '->', end.toFixed(1), 's, tracking', hexes.join(' '));
-  await P.evaluate((h) => { const F = SFOFilm, T = SFO.traffic; F.rows = Object.fromEntries(h.map(x => [x, { k0: null, d: [] }])); F.others = []; F.dig = []; F.ev0 = 0; const C = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers']; let n = 0;
+  await P.evaluate((h) => { const F = SFOFilm, T = SFO.traffic; F.rows = Object.fromEntries(h.map(x => [x, { k0: null, d: [] }])); F.others = []; F.dig = []; F.info1 = {}; F.ev0 = 0; const C = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers']; let n = 0;
     F.gs = []; F.veh = []; const gst = {}; let chg = false; const r2 = v => +v.toFixed(2);
     // every bridge's solid parts at the ends of its travel and half way (the camera gate keeps clear of all of them)
     const solidsOf = (g, v) => { const G = SFO.gateSys, out = []; try { for (const b of G.bridgesOf(g)) for (const q of v === 'rest' ? [0] : v === 'docked' ? (G.docks(g, b) ? [1] : [0]) : [0, 0.5, 1]) for (const s of G.solids(g, b, q)) out.push([r2(s.c[0]), r2(s.c[1]), r2(s.u[0]), r2(s.u[1]), r2(s.round || s.hl), r2(s.round || s.hw), r2(s.lo), r2(s.hi)]); } catch (e) { } return out; };
     F.onTick = (t) => { const k = Math.round((t - F.T00) * 1000 / F.TICK); n++;
-      for (const x of h) { const tr = T.tracks.get(x), R = F.rows[x], ok = tr && tr.disp.valid; if (R.k0 == null) { if (!ok) continue; R.k0 = k; } const d = ok ? tr.disp : null; for (const c of C) R.d.push(d ? (c === 'ground' ? (d.ground ? 1 : 0) : c === 'alpha' ? (d.alpha ?? 1) : (d[c] ?? 0)) : (c === 'alpha' ? -1 : 0)); }
+      for (const x of h) { const tr = T.tracks.get(x), R = F.rows[x], ok = tr && tr.disp.valid; if (R.k0 == null) { if (!ok) continue; R.k0 = k; } if (ok && k % 10 === 0) { const q = F.info1[x] || (F.info1[x] = { flights: [] }), fl = tr.info.flight || null; q.reg = tr.info.reg || q.reg; q.icao = tr.info.icao || q.icao; if (tr.model) q.type = tr.model.t; if (!q.flights.length || q.flights[q.flights.length - 1][1] !== fl) q.flights.push([+t.toFixed(1), fl]); } const d = ok ? tr.disp : null; for (const c of C) R.d.push(d ? (c === 'ground' ? (d.ground ? 1 : 0) : c === 'alpha' ? (d.alpha ?? 1) : (d[c] ?? 0)) : (c === 'alpha' ? -1 : 0)); }
       if (k % 10 === 0) { const L = []; for (const [x, tr] of T.tracks) { const d = tr.disp; if (!d.valid || d.alpha < 0.5 || Math.hypot(d.x, d.z) > 9000) continue; L.push([x, +d.x.toFixed(2), +d.y.toFixed(2), +d.z.toFixed(2), +d.hdg.toFixed(4), tr.model ? tr.model.t : null, tr.phase, tr.gate ? tr.gate.name : null, tr.info.flight || null]); } F.others.push([+t.toFixed(1), L]); }
       if (k % 10 === 0) for (const g of SFO.gateSys.gates) { const a = SFO.gateSys.anims.get(g.id), v = a ? 'moving ' + (a.to ? 'to dock' : 'to rest') : g.acType ? 'docked' : 'rest'; if (gst[g.id] !== v) { gst[g.id] = v; F.gs.push([+t.toFixed(1), g.name, v, g.acType || null, solidsOf(g, v)]); chg = true; } }
       if (k % 100 === 0 && (chg || !F.veh.length)) { chg = false; const o = {}; try { SFO.gateSys.build(Date.now(), true); } catch (e) { } for (const [kind, l] of Object.entries(SFO.gateSys.vehicleBuckets || {})) if (l.length) o[kind] = l.map(q => { const m = [...q].flat(); return [+m[12].toFixed(1), +m[13].toFixed(1), +m[14].toFixed(1)]; }); F.veh.push([+t.toFixed(1), o]); }
@@ -52,10 +53,10 @@ async function probe(L) {
   for (;;) { r = await P.evaluate((T) => SFOFilm.simTo(T, 20000), end); sim += r.ms; log('T', r.T.toFixed(1), (r.ms / r.n).toFixed(2), 'ms per step'); if (r.done) break; }
   const meta = { made: new Date().toISOString(), pack: path.basename(L.pack), pack_sha256: sha(fs.readFileSync(L.pack)), parked_sha256: L.parked ? sha(fs.readFileSync(L.parked)) : null, F0: L.F0, delay: L.delay, tick: 0.1, T0: st.T0, until: end, cols: CAM.COLS, craft: {}, sim_ms: sim };
   const bufs = []; let off = 0;
-  for (const h of hexes) { const c = await P.evaluate((h) => { const tr = SFO.traffic.tracks.get(h) || null; const v = SFO.scene.aircraft.find(a => a.id === h); return { info: tr ? { flight: tr.info.flight, reg: tr.info.reg, icao: tr.info.icao, type: tr.model && tr.model.t } : SFOFilm.lastInfo && SFOFilm.lastInfo[h] || null }; }, h);
+  for (const h of hexes) { const info = await P.evaluate((h) => SFOFilm.info1[h] || null, h); if (info && !info.type) throw new Error(h + ': the engine has no model for it');
     const { k0, n } = await P.evaluate((h) => ({ k0: SFOFilm.rows[h].k0, n: SFOFilm.rows[h].d.length }), h); if (k0 == null) { log('never seen:', h); continue; }
     for (let i = 0; i < n; i += 260000) bufs.push(Buffer.from(new Float64Array(await P.evaluate(([h, i]) => SFOFilm.rows[h].d.slice(i, i + 260000), [h, i])).buffer));
-    meta.craft[h] = { ...(c.info || {}), k0, n: n / CAM.COLS.length, off }; off += n; }
+    meta.craft[h] = { ...(info || {}), k0, n: n / CAM.COLS.length, off }; off += n; }
   const types = await P.evaluate(async (tt) => { const { TYPES } = await import('/js/aircraft/types.js'); const { antOf } = await import('/js/live/traffic.js'); return Object.fromEntries(tt.map(t => { const T = TYPES[t]; return [t, T ? { L: T.L, R: T.R, Hc: T.Hc, xMain: T.xMain, xNose: T.xNose, back: T.xMain - antOf(T), span: T.wing && T.wing.span, name: T.name } : null]; })); }, [...new Set(Object.values(meta.craft).map(c => c.type).filter(Boolean))]);
   for (const c of Object.values(meta.craft)) Object.assign(c, types[c.type] || {});
   meta.types = await P.evaluate(async () => { const { TYPES } = await import('/js/aircraft/types.js'); const { antOf } = await import('/js/live/traffic.js'); const o = {}; for (const t of new Set(SFOFilm.others.flatMap(q => q[1].map(a => a[5])).filter(Boolean))) { const T = TYPES[t]; if (T) o[t] = { L: T.L, R: T.R, Hc: T.Hc, xMain: T.xMain, back: T.xMain - antOf(T), span: T.wing ? T.wing.span : 10 }; } return o; });
@@ -63,16 +64,18 @@ async function probe(L) {
   fs.writeFileSync(path.join(L.out, 'probe.bin'), Buffer.concat(bufs)); fs.writeFileSync(path.join(L.out, 'others.json'), JSON.stringify(await P.evaluate(() => SFOFilm.others)));
   fs.writeFileSync(path.join(L.out, 'probe.json'), JSON.stringify(meta)); const PS = new CAM.Poses(L.out);
   meta.events = Object.fromEntries(Object.keys(meta.craft).map(h => [h, findEvents((T) => PS.at(h, T), st.T0 + meta.craft[h].k0 / 10, st.T0 + (meta.craft[h].k0 + meta.craft[h].n - 1) / 10)])); fs.writeFileSync(path.join(L.out, 'probe.json'), JSON.stringify(meta));
-  if (!has('no-site')) { const Q = await P.evaluate(siteModel); fs.writeFileSync(path.join(L.out, 'site.json'), JSON.stringify(Q.site)); fs.writeFileSync(path.join(L.out, 'site_top.bin'), Buffer.from(Q.top, 'base64')); }
+  if (!has('no-site')) await saveSite(L, P);
   log('sim', (sim / 1000).toFixed(1), 's; events', JSON.stringify(meta.events)); await S.close();
 }
+async function saveSite(L, P) { const Q = await P.evaluate(siteModel); fs.writeFileSync(path.join(L.out, 'site.json'), JSON.stringify(Q.site)); fs.writeFileSync(path.join(L.out, 'site_top.bin'), Buffer.from(Q.top, 'base64')); log('site', JSON.stringify(Q.site.top_from)); }
+async function site(L) { const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); for (let i = 0; i < 300; i++) { const b = await S.page.evaluate(() => SFOFilm.busy()); if (!b.length) break; if (i % 20 === 0) log('waiting for', b.join(', ')); await new Promise(r => setTimeout(r, 500)); } await saveSite(L, S.page); await S.close(); }
 // ground, water, pavement and the top height of everything built, for check_cameras.mjs (runs in the page): the heights are
 // rasterised from the meshes the renderer draws, so the camera gate knows the buildings that are really in the picture
 async function siteModel() {
-  const S = SFO, W = S.world, out = {}; const G = { x0: -5200, z0: -5200, st: 20, n: 521 }; const h = []; for (let j = 0; j < G.n; j++) for (let i = 0; i < G.n; i++) h.push(+W.terrain.height(G.x0 + i * G.st, G.z0 + j * G.st).toFixed(1)); out.terrain = { ...G, h };
+  const S = SFO, W = S.world, out = {}; const pave = S.physics.mask || S.physics.paved || W.paved; if (!pave) throw new Error('no pavement mask'); const G = { x0: -5200, z0: -5200, st: 20, n: 521 }; const h = []; for (let j = 0; j < G.n; j++) for (let i = 0; i < G.n; i++) h.push(+W.terrain.height(G.x0 + i * G.st, G.z0 + j * G.st).toFixed(1)); out.terrain = { ...G, h };
   const { RWY } = await import('/js/live/traffic.js'); out.runways = RWY.map(r => ({ name: r.name, thr: r.thr, dir: r.dir, len: r.len, start: r.start, disp: r.disp })); out.tower = { x: W.towerPos[0], z: W.towerPos[2], eyeY: W.towerPos.eyeY || null };
   const b64 = (a) => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); };
-  const C = 4, N = 1400, x0 = -2800, z0 = -2800, bits = new Uint8Array(N * N / 8); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (W.paved(x0 + (i + 0.5) * C, z0 + (j + 0.5) * C)) { const q = j * N + i; bits[q >> 3] |= 1 << (q & 7); } out.paved = { x0, z0, st: C, n: N, bits: b64(bits) };
+  const C = 4, N = 1400, x0 = -2800, z0 = -2800, bits = new Uint8Array(N * N / 8); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (pave(x0 + (i + 0.5) * C, z0 + (j + 0.5) * C)) { const q = j * N + i; bits[q >> 3] |= 1 << (q & 7); } out.paved = { x0, z0, st: C, n: N, bits: b64(bits) };
   const K = { x0: -2700, z0: -2400, st: 2, nx: 2300, nz: 2100 }, top = new Uint8Array(K.nx * K.nz), use = {}; const put = (i, j, y) => { if (i < 0 || j < 0 || i >= K.nx || j >= K.nz) return; const v = Math.min(255, Math.ceil(y * 2)); if (v > top[j * K.nx + i]) top[j * K.nx + i] = v; };
   const roots = [S.R.staticGroup, S.R.b3d && S.R.b3d.group].filter(Boolean); const skip = /ground|marking|water|sprite|light|sign|cloud/i; const P3 = S.R.engine.camera.position.constructor, M4 = S.R.engine.camera.matrixWorld.constructor;
   const mesh = (o, m, name) => { const g = o.geometry, p = g.attributes.position; if (!p) return; const ix = g.index, n = ix ? ix.count : p.count, v = [new P3(), new P3(), new P3()]; let c = 0;
@@ -88,7 +91,7 @@ async function siteModel() {
 }
 
 // ================================================================ plan
-function shotFrames(L, P, s) { const out = []; let c = s.c0; for (let i = 0; i < s.frames; i++) { const f = CAM.subframes(P, s, i, L.fps, L.size[0], L.size[1]); out.push({ i, c, ...f }); c += f.n; } return out; }
+function shotFrames(L, P, s) { const out = []; let c = s.c0; for (const [i, f] of CAM.shotSubframes(P, s, L.fps, L.size[0], L.size[1]).entries()) { out.push({ i, c, ...f }); c += f.n; } return out; }
 function plan(L) {
   const P = new CAM.Poses(L.out); if (P.meta.delay !== L.delay || P.meta.pack_sha256 !== sha(fs.readFileSync(L.pack))) throw new Error('probe.json was made with another pack or delay: run probe again');
   loadSite(L); let c = 1000; for (const s of L.shots) { s.c0 = c; s.F = shotFrames(L, P, s); c += s.F.reduce((a, f) => a + f.n, 0) + 64; }   // (counters start anew at every shot)
@@ -177,7 +180,7 @@ async function meter(L, only) {
 const passOn = () => rest.filter((_, i) => rest[i] !== '--sessions' && rest[i - 1] !== '--sessions'); const LOGF = (L, n) => path.join(L.out, 'log_' + n + '.txt');
 async function main() {
   const L = setup(); const only = opt('only') ? opt('only').split(',') : null;
-  if (cmd === 'probe' || cmd === 'meter') { if (has('here')) return cmd === 'probe' ? probe(L) : meter(L, only); const c = await underLock(SELF, [cmd, ...rest, '--here'], { log: LOGF(L, cmd) }); log(cmd, 'exit', c, LOGF(L, cmd)); process.exitCode = c; return; }
+  if (cmd === 'probe' || cmd === 'site' || cmd === 'meter') { if (has('here')) return cmd === 'probe' ? probe(L) : cmd === 'site' ? site(L) : meter(L, only); const c = await underLock(SELF, [cmd, ...rest, '--here'], { log: LOGF(L, cmd) }); log(cmd, 'exit', c, LOGF(L, cmd)); process.exitCode = c; return; }
   if (cmd === 'session') { const list = opt('chunks').split(',').map(q => { const [shot, a, b] = q.split(':'); return { shot, a: +a, b: +b }; }); process.exitCode = await session(L, list, has('still')); return; }
   plan(L); const N = L.shots.reduce((a, s) => a + s.F.reduce((x, f) => x + f.n, 0), 0);
   if (cmd === 'plan') { for (const s of L.shots) { const n = s.F.map(f => f.n), w = s.F.reduce((a, f) => f.px > a.px ? f : a); console.log(s.id.padEnd(16), 'frames', String(s.frames).padStart(4), 'renders', String(n.reduce((a, b) => a + b, 0)).padStart(5), 'n', Math.min(...n) + '-' + Math.max(...n), 'peak', w.px, 'px at', w.i, w.who, s.F.some(f => f.over) ? 'OVER THE SUB-FRAME LIMIT' : '', 'T', CAM.timeAt(s, 0).toFixed(2), '->', CAM.timeAt(s, s.frames / L.fps).toFixed(2)); }

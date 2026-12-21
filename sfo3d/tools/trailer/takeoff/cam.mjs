@@ -60,7 +60,7 @@ export const speedAt = (shot, s) => (timeAt(shot, s + 1e-3) - timeAt(shot, s - 1
 const EASE = { linear: u => u, smooth: u => u * u * (3 - 2 * u), smoother: u => u * u * u * (u * (6 * u - 15) + 10), in: u => u * u, out: u => u * (2 - u), expo: u => u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2, hold: u => (u < 1 ? 0 : 1) };
 // value keys: v | {keys: [[s, v, {ease}?], ...], ease}: `mix(a, b, u)` between keys; ease "spline" = Catmull-Rom through the keys, at rest at both ends
 function keyed(tr, s, val, mix) {
-  if (!tr || !tr.keys) return val(tr); const K = tr.keys; if (s <= K[0][0]) return val(K[0][1], K[0][2]); const n = K.length - 1; if (s >= K[n][0]) return val(K[n][1], K[n][2]);
+  if (!tr || !Array.isArray(tr.keys)) return val(tr); const K = tr.keys; if (s <= K[0][0]) return val(K[0][1], K[0][2]); const n = K.length - 1; if (s >= K[n][0]) return val(K[n][1], K[n][2]);
   let i = 1; while (s > K[i][0]) i++; const a = K[i - 1], b = K[i], h = b[0] - a[0], u = (s - a[0]) / h; const e = (b[2] && b[2].ease) || tr.ease || 'smooth'; const A = val(a[1], a[2]), Bv = val(b[1], b[2]);
   if (e !== 'spline') { const E = EASE[e]; if (!E) throw new Error('unknown ease ' + e); return mix(A, Bv, E(u)); }
   const P = (j) => { const k = K[clamp(j, 0, n)]; return val(k[1], k[2]); }; const arr = Array.isArray(A), at = (v, q) => arr ? v[q] : v; const out = []; const u2 = u * u, u3 = u2 * u;
@@ -123,4 +123,10 @@ export function motionPx(P, shot, i, fps, W, H, shutter = 0.5) {
 export function subframes(P, shot, i, fps, W, H) {
   const b = { px: 6, shutter: 0.5, max: 40, min: 1, ...(shot.blur || {}) }; const m = motionPx(P, shot, i, fps, W, H, b.shutter); const n = clamp(m.px < b.px * 0.5 ? 1 : Math.ceil(m.px / b.px), b.min, b.max);
   return { n, px: +m.px.toFixed(1), who: m.who, over: m.px / n > b.px + 1e-6, S: Array.from({ length: n }, (_, j) => (i + 0.5 + ((j + 0.5) / n - 0.5) * (n > 1 ? b.shutter : 0)) / fps) };
+}
+/** Sub-frames of a whole shot. The count of a frame is the largest needed within two frames of it: a count that flips between
+ *  1 and 2 on a slow pan would make the picture shimmer. */
+export function shotSubframes(P, shot, fps, W, H) {
+  const F = Array.from({ length: shot.frames }, (_, i) => subframes(P, shot, i, fps, W, H)); const n = F.map((f, i) => Math.max(...F.slice(Math.max(0, i - 2), i + 3).map(q => q.n))); const b = { shutter: 0.5, ...(shot.blur || {}) };
+  return F.map((f, i) => n[i] === f.n ? f : { ...f, n: n[i], S: Array.from({ length: n[i] }, (_, j) => (i + 0.5 + ((j + 0.5) / n[i] - 0.5) * b.shutter) / fps) });
 }
