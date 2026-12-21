@@ -1,6 +1,11 @@
 # Rendering on this machine
 
-(Re-read this file just before your first render: the numbers are being measured.)
+**SCOPE CHANGE from the owner (21 Dec 2026, 20:30Z): full (high) quality tier only, as rendered in the films. No work on phone / low tiers beyond
+"loads without errors". The other briefs in this folder were updated the same way; re-read yours.**
+
+Measured here (960x540, high tier, live3.html snapshot): page ready 9-13 s; bakes and shader compilation until the first complete frame 115-150 s, also with a warm
+cache; the first 6-12 frames at a new viewpoint 2-7 s each; settled about 1.0 s per frame. Vulkan lavapipe: the same speed, but screenshots timed out. SwiftShader: 5-20 s per
+frame, do not use. (The start-up time is being profiled; look here again for a faster setup.)
 
 - 4 CPU cores, no GPU. One Chromium job at a time (render.lock). Most of the start-up time is single-threaded shader compilation, so ask for all the
   views you need in ONE session, and prefer 960x540 while iterating; 1920x1080 only for final evidence.
