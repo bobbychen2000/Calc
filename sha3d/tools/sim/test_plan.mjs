@@ -1,8 +1,9 @@
 // SHA Live 3D Phase 3 (package P3-A): day-plan tests, every P3-A acceptance criterion of docs/phase3/design.md s.7.2.
-//   node tools/sim/test_plan.mjs            (public part always; the local overlay part when refs/cache/observed_elsewhere exists)
+//   node tools/sim/test_plan.mjs            (public part always; the local overlay part only with both day tables of
+//                                            refs/cache/observed_elsewhere, else a SKIPPED line says so)
 // Prints aggregates and PASS / FAIL per criterion only: no callsign, flight number from the overlay, registration, address
-// or per-flight time (OD4). Exit 1 on any failure. Uses a STUB gate-times table until package P3-E's data/sha_gate_times
-// exists (then it also runs with the real one).
+// or per-flight time (OD4). Exit 1 on any failure that is not a known one. Gate times: data/sha_gate_times.json (P3-E), a
+// stub table without it. SWEEP=<n>: also n consecutive public days from 20 Oct 2026 (SWEEP=120: about 15 s).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -66,9 +67,20 @@ if (fs.existsSync(gtPath)) { try { GT = J('data/sha_gate_times.json'); gtKind = 
 console.log(`gate times: ${gtKind}`);
 
 // ---- local overlays (in memory only)
-const haveLocal = fs.existsSync(path.join(ROOT, 'refs/cache/observed_elsewhere/sha_observed_2026-11-12.json'));
+const localDays = OBS_DAYS.filter(d => fs.existsSync(path.join(ROOT, `refs/cache/observed_elsewhere/sha_observed_${d}.json`)));
 const overlays = {};
-if (haveLocal) for (const d of OBS_DAYS) overlays[d] = JSON.parse(execFileSync('python3', ['-I', path.join(ROOT, 'tools/sim/observed_overlay.py'), '--day', d], { maxBuffer: 64 << 20 }));
+let haveLocal = localDays.length === OBS_DAYS.length;
+if (haveLocal) {
+  try {
+    for (const d of OBS_DAYS) {
+      overlays[d] = JSON.parse(execFileSync('python3', ['-I', path.join(ROOT, 'tools/sim/observed_overlay.py'), '--day', d], { maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }));
+      if (!Array.isArray(overlays[d].records) || !overlays[d].records.length) throw new Error('no records');
+    }
+  } catch (e) {                          // the tables are there but unusable: a failure, not a skip and not a crash
+    haveLocal = false;
+    check('the local observed-elsewhere tables can be read', false, `${e.name} from tools/sim/observed_overlay.py (tables half-written or damaged?)`);
+  }
+}
 
 const build = (day, overlay = null, extra = {}) => buildDayPlan({ day, inputs: I, stands: STANDS, overlay, gateTimes: GT, ...extra });
 const localHashes = {};                   // local identity-derived hashes (never printed; recorded for the audit, F26)
@@ -244,6 +256,30 @@ for (const day of DAYS_PUBLIC) {
   const p = plans[day]; let swap = 0, n = 0;
   for (const m of p.movements) if (m.prev) { n++; const a = p._byId.get(m.prev); if (a.icao !== m.icao || a.airline !== m.airline) swap++; }
   check(`${day} every rotation keeps airline and type`, swap === 0, `${swap} of ${n}`);
+}
+// 8c. business jets (verification fix round 4, AV-4): every business departure leaves with the arrival it was drawn with
+const bizBad = (p) => p.movements.filter(m => m.biz && m.role === 'dep' && (p._byId.get(m.prev) || {}).slot !== m.slot.replace(/d$/, 'a')).length;
+{
+  const af = DAYS_PUBLIC.map(d => new Set(plans[d].movements.filter(m => m.biz).map(m => m.af)).size), bad = DAYS_PUBLIC.reduce((s, d) => s + bizBad(plans[d]), 0);
+  check(`business jets: ${P.bizPerDay / 2} airframes a day, every departure on its own arrival's airframe`, !bad && af.every(n => n === P.bizPerDay / 2), `airframes ${af.join(' / ')}, departures on another airframe ${bad}`);
+}
+// 8d. SWEEP=<n>: the app can show any date (AV-3); what holds on every day is a check, dropped movements are reported
+if (process.env.SWEEP) {
+  const n = +process.env.SWEEP, c = { tot: 0, viol: 0, biz: 0, cap: 0 }, un = {}; let worst = 0, unDays = 0, unMov = 0, unMax = 0, bandDays = 0;
+  for (let i = 0; i < n; i++) {
+    const p = build(new Date(Date.UTC(2026, 9, 20) + i * 864e5).toISOString().slice(0, 10)), s = p.stats, v = standViolations(p);
+    const m = [...s.byHour.sched.arr, ...s.byHour.sched.dep].reduce((a, b) => a + b, 0), dev = 100 * (m / s.total.target - 1);
+    if (Math.abs(dev) > Math.abs(worst)) worst = dev;
+    if (Math.abs(dev) > 2) c.tot++;
+    if (v.overlap || v.excl || v.cls || v.closure || v.unknown || v.order) c.viol++;
+    if (['T1', 'T2', 'BIZ'].some(x => s.bySide[x].max > s.bySide[x].cap)) c.cap++;
+    if (bizBad(p)) c.biz++;
+    if (hourlyBand(p).bad.length) bandDays++;
+    if (s.unplaced) { unDays++; unMov += s.unplaced; unMax = Math.max(unMax, s.unplaced); for (const [k, x] of Object.entries(s.unplacedBy)) un[k] = (un[k] || 0) + x; }
+  }
+  check(`sweep of ${n} public days from 20 Oct 2026: totals within +-2 %, no stand violation, no side over capacity, business jets paired`, !c.tot && !c.viol && !c.cap && !c.biz,
+    `days off ${JSON.stringify(c)}; largest total deviation ${worst.toFixed(2)} %`);
+  console.log(`info  sweep: unplaced movements on ${unDays} of ${n} days (${unMov} in total, at most ${unMax} a day; visits by side | size | kind ${JSON.stringify(un)}); an hourly count outside max(2, 10 %) on ${bandDays} days`);
 }
 // 11. determinism
 for (const day of ['2026-11-12', '2026-11-20']) { const a = build(day), b = build(day); check(`${day} identical hash on two builds`, a.hash === b.hash && a.hash === plans[day].hash, a.hash); }
@@ -430,7 +466,7 @@ if (haveLocal) {
     fs.writeFileSync(fp, JSON.stringify({ v: 1, note: 'LOCAL ONLY (gitignored out/): hashes of local identity-derived plans and overlays, read by tools/sim/audit_identity.py as fingerprints (verification fix round 3, F26); never commit', hashes: localHashes }, null, 1));
     console.log(`info  (local) ${Object.keys(localHashes).length} local plan / overlay hashes recorded for the audit (out/phase3/local/fingerprints.json)`);
   }
-} else console.log('\n(no local observed-elsewhere tables: overlay part skipped)');
+}
 
 // ---- PLOTS=1: aggregates for docs/phase3/plan_*.png -> out/phase3/plan/aggregates.json (gitignored; counts and shares only)
 if (process.env.PLOTS) {
@@ -497,4 +533,5 @@ if (process.env.PLOTS) {
 const bad = results.filter(r => !r.ok && !r.known), known = results.filter(r => !r.ok && r.known);
 console.log(`\n${results.length - bad.length - known.length} / ${results.length} checks passed; known failures ${known.length} (reported, see plan.md D2 / D8); other failures ${bad.length}`);
 for (const r of known) console.log(`  known FAIL: ${r.name}`);
+if (!haveLocal) console.log(`SKIPPED: the local overlay part (tier 2, continuations, identity-on plans, local fill turns, Q1 repeat flights): ${localDays.length} of ${OBS_DAYS.length} local day tables in refs/cache/observed_elsewhere${localDays.length === OBS_DAYS.length ? ', not readable' : ''}. Those criteria were NOT checked in this run.`);
 process.exit(bad.length ? 1 : 0);

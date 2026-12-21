@@ -17,7 +17,10 @@
 //   'pushstart'                pushAt(g, t)                         setOccupant(g, null); a retraction still running
 //                                                                    finishes at the maximum rates (hurryUndock)
 //   'service' (data.mode)      setService(g, 'turn' | 'cold', t)    a cold stand: no GSE, stairs or bus (review M7)
-//   'docked' 'pushend' 'offblock' 'takeoff' 'touchdown' 'switch'    no engine call (counted)
+//   'docked' 'pushend'                                              no engine call: this adapter's own mirror (info())
+//   'offblock' 'takeoff' 'touchdown' 'switch'                       no engine call (counted). A stand is released by
+//                                                                    'pushstart' only: an aircraft that leaves without a push
+//                                                                    needs that event at its off-block time too
 // Fields read from an event: t, kind, stand (the sim stand name; 238A / 259A use the base stand's bridges with their own
 // pose, as the DEBUG park does), mv, and data: {typeKey | icao, freighter, pose: {nose: [x, z], dir: [dx, dz]}, mode}. A
 // missing typeKey is looked up through opts.movement(mv) (the DayPlan movement: typeKey, icao); a missing pose is the
@@ -36,6 +39,7 @@
 // knows at the stands (occupantFootprints). DEBUG ?park= aircraft and traffic exclude each other (design §6.3): attach()
 // refuses while any is parked, and SHA.qa.park refuses while traffic runs. detach() restores Date.now() and Phase 2's build.
 import { TYPES, ICAO_TYPES } from '../aircraft/types.js';
+import { typeForIcao } from '../aircraft/fit.js';
 import { standTip, EV_ORDER, RESET_HORIZON_S } from './gate_system.js';
 import { gateTimes } from './gates.js';
 
@@ -44,6 +48,10 @@ import { gateTimes } from './gates.js';
 export const DOCK_AFTER_ONBLOCK_S = 20, UNDOCK_LEAD_MIN_S = 150, UNDOCK_LEAD_MARGIN_S = 15;
 export const undockLeadS = (row) => Math.max(UNDOCK_LEAD_MIN_S, (row ? row[1] : 0) + UNDOCK_LEAD_MARGIN_S);
 const CALL = { onblock: 'dock', dock: 'dock', undock: 'undock', pushstart: 'push', service: 'service' };
+const TRACK = new Set(['docked', 'pushend']);   // (no engine call: the mirror follows, in time order with the others)
+// business jets (type keys biz_<ICAO>) are registered in TYPES by fit.js only when one is first asked for: ask here, so that
+// a stand's state does not depend on whether the page has already drawn that type
+const known = (tk, icao) => { if (tk && !TYPES[tk] && /^biz_/.test(tk)) typeForIcao(icao || tk.slice(4)); return tk && TYPES[tk] ? tk : null; };
 const ICAO_OF = {}; for (const [icao, k] of Object.entries(ICAO_TYPES)) if (!ICAO_OF[k]) ICAO_OF[k] = icao;
 
 export function createGateSync(gateSys, gates, opts = {}) {
@@ -66,7 +74,7 @@ export function createGateSync(gateSys, gates, opts = {}) {
   const typeOf = (ev) => { const d = ev.data || {}; let tk = d.typeKey || ev.typeKey || null, icao = d.icao || ev.icao || null, fr = !!(d.freighter || ev.freighter);
     if ((!tk || !icao) && movement && ev.mv) { const m = movement(ev.mv); if (m) { tk = tk || m.typeKey || (m.model && ICAO_TYPES[m.model]) || (m.icao && ICAO_TYPES[m.icao]) || null; icao = icao || m.icao || null; fr = fr || !!m.freighter; } }
     if (!tk && icao) tk = ICAO_TYPES[icao] || null;
-    return { tk: tk && TYPES[tk] ? tk : null, icao: icao || (tk && ICAO_OF[tk]) || null, freighter: fr }; };
+    return { tk: known(tk, icao), icao: icao || (tk && ICAO_OF[tk]) || null, freighter: fr }; };
 
   // ---- events (forward play)
   function apply(events, tB = null) {
@@ -75,13 +83,15 @@ export function createGateSync(gateSys, gates, opts = {}) {
     for (const ev of events || []) {
       if (!ev || !Number.isFinite(ev.t)) continue; C.byKind[ev.kind] = (C.byKind[ev.kind] || 0) + 1;
       const call = CALL[ev.kind]; const g = byName.get(String(ev.stand)); const eg = g ? engineGate(g) : null;
-      if (!call) { trackOnly(ev); C.ignored++; continue; }
+      if (!call && !TRACK.has(ev.kind)) { C.ignored++; continue; }
       if (!eg) { C.unknownStand++; continue; }
-      if (ev.kind === 'onblock' && eg.bridge) { trackOnly(ev); continue; }     // (a contact stand docks on the 'dock' event)
-      list.push({ t: Math.floor(ev.t), call, ev, g, eg });
+      if (ev.kind === 'onblock' && eg.bridge) continue;     // (a contact stand docks on the 'dock' event)
+      list.push({ t: Math.floor(ev.t), call: call || null, ev, g, eg });
     }
-    list.sort((a, b) => (a.t - b.t) || (EV_ORDER[a.call] - EV_ORDER[b.call]) || (gi.get(a.eg) - gi.get(b.eg)));
+    const ord = (x) => EV_ORDER[x.call] ?? 9; let nCall = 0;
+    list.sort((a, b) => (a.t - b.t) || (ord(a) - ord(b)) || (gi.get(a.eg) - gi.get(b.eg)));
     for (const x of list) {
+      if (!x.call) { trackOnly(x.ev); C.ignored++; continue; }
       sys.advance(x.t); sys.step(Math.max(x.t, sys._now ?? x.t));
       const name = x.g.name, M = mirror.get(name) || { state: 'empty' };
       if (x.call === 'dock') {
@@ -95,18 +105,19 @@ export function createGateSync(gateSys, gates, opts = {}) {
       } else if (x.call === 'push') {
         sys.pushAt(x.eg, x.t, true); if (M.state !== 'empty') mirror.set(name, { ...M, state: 'pushing', since: x.t, tPush: x.t });
       } else if (x.call === 'service') {
-        const mode = (x.ev.data && x.ev.data.mode) || x.ev.mode; sys.setService(x.eg, mode, x.t); if (M.state !== 'empty') mirror.set(name, { ...M, service: mode === 'cold' ? 'cold' : 'turn' });
+        const mode = (x.ev.data && x.ev.data.mode) || x.ev.mode;   // (nothing to serve at an empty stand)
+        if (M.state !== 'empty') { sys.setService(x.eg, mode, x.t); mirror.set(name, { ...M, service: mode === 'cold' ? 'cold' : 'turn' }); }
       }
-      C.applied++;
+      C.applied++; nCall++;
     }
     if (Number.isFinite(tB)) sys.advance(Math.floor(tB));
     lastApplyMs = performance.now() - p0;
-    return { applied: list.length, ms: +lastApplyMs.toFixed(2) };
+    return { applied: nCall, ms: +lastApplyMs.toFixed(2) };
   }
-  function trackOnly(ev) {   // docked / pushend: the adapter's own mirror (info, a later resetTo without prev)
+  function trackOnly(ev) {   // docked / pushend: the adapter's own mirror (info() only: resetTo takes everything from the sim)
     const M = mirror.get(String(ev.stand)); if (!M) return;
     if (ev.kind === 'docked' && M.state === 'docking') mirror.set(String(ev.stand), { ...M, state: 'docked', since: Math.floor(ev.t) });
-    if ((ev.kind === 'pushend' || ev.kind === 'offblock') && M.state === 'pushing') mirror.set(String(ev.stand), { state: 'empty', since: Math.floor(ev.t), prev: { typeKey: M.typeKey, icao: M.icao, pose: M.pose, freighter: M.freighter, tDock: M.tDock, tUndock: M.tUndock ?? null, tPush: M.tPush } });
+    if (ev.kind === 'pushend' && M.state === 'pushing') mirror.set(String(ev.stand), { state: 'empty', since: Math.floor(ev.t), prev: { typeKey: M.typeKey, icao: M.icao, pose: M.pose, freighter: M.freighter, tDock: M.tDock, tUndock: M.tUndock ?? null, tPush: M.tPush } });
   }
 
   // ---- jumps
@@ -120,7 +131,7 @@ export function createGateSync(gateSys, gates, opts = {}) {
     const g = byName.get(String(name)); if (!g) { C.unknownStand++; return null; }
     const eg = engineGate(g);
     const lift = (o, st) => {
-      const tk = o.typeKey || (o.icao && ICAO_TYPES[o.icao]) || null; if (!tk || !TYPES[tk]) return null;
+      const tk = known(o.typeKey || (o.icao && ICAO_TYPES[o.icao]) || null, o.icao); if (!tk) return null;
       const r = row(g.name, tk); const since = Number.isFinite(o.since) ? Math.floor(o.since) : null;
       const tDock = o.tDock ?? (st === 'docking' ? since : st === 'docked' && r && since != null ? since - Math.round(r[0] * 1000) : null);
       const tPush = o.tPush ?? (st === 'pushing' ? since : null);
@@ -141,7 +152,8 @@ export function createGateSync(gateSys, gates, opts = {}) {
       if (!prior) { used.set(k, o); continue; }
       // (238 and 238A on one bridge set: the later occupant wins; the sim's exclusive pairs should prevent it)
       if (score(o) === 2 && score(prior) === 2) { C.conflicts++; if ((o.occ.tDock ?? -Infinity) >= (prior.occ.tDock ?? -Infinity)) used.set(k, o); continue; }
-      if (score(o) > score(prior)) used.set(k, o);
+      // (both empty with a departed occupant: the later push counts, as in forward play, whatever the entry order)
+      if (score(o) > score(prior) || (score(o) === 1 && score(prior) === 1 && (o.occ.prev.tPush ?? -Infinity) > (prior.occ.prev.tPush ?? -Infinity))) used.set(k, o);
     }
     const L = [...used.values()];
     const r = sys.resetTo(t, L.map(o => o.occ), ropts);

@@ -25,13 +25,13 @@
 // Commit path: integers and + - * / sqrt only (path.js header); the precomputed table data/sha_routes.js (built by
 // tools/sim/build_routes.mjs with this same module) replaces the searches.
 
-// - fix round 2 (docs/phase3/movement.md "Verification fixes, round 2"): the push continues on the graph beyond the swing
+// - fix round 2 (docs/phase3/movement.md §2.2, §2.5): the push continues on the graph beyond the swing
 //   link (the straight-ahead chain, real link ids), push.resources and the departure's start blocks come from the links
 //   geometrically under the aircraft (nose gear path + the start-up fuselage, ROUTER.foot), one-at-a-time lanes by geometry,
 //   junction boxes also for nodes beside the path that are not route vertices (geoBoxes), behind blocks held to the end of
 //   the taxi's near stretch, every metre of every route inside some block (gap fill), the push path's own turn rule (re-search), arrivals that
 //   re-cross the runway they landed on keep it occupied until the far side (no hold on the strip), wide-bodies full length.
-import { buildPath, PATH, atanDet, RAD2DEG, turnProfile, projectOnPieces, arcPointDet } from './path.js';
+import { buildPath, PATH, atanDet, RAD2DEG, turnProfile, projectOnPieces, arcPointDet, sinCosDet } from './path.js';
 import { TYPES } from '../aircraft/types.js';
 
 // the largest nose-gear -> tail distance of each span class (n < 36 m, w 36-65 m, x >= 65 m) over js/aircraft/types.js SPEC:
@@ -222,28 +222,41 @@ export function makeRouter(G, o = {}) {
   const twyNode = (v) => (adj.get(v) || []).some(id => L[id].kind === 'taxiway');
   let maxNode = 0; for (const n of N) if (n.id > maxNode) maxNode = n.id;
   const skipS = new Float64Array(maxNode + 1), skipG = new Int32Array(maxNode + 1); let skipGen = 0;   // geoBoxes scratch
-  /** calls fn(lid, i, u, d2) for every indexed segment within tol (cm) of (x, z); a segment may be reported more than once */
-  function nearSegs(x, z, tol, fn, grid = segGrid) {
-    const cx = Math.floor(x / FG), cz = Math.floor(z / FG), t2 = tol * tol, rr = Math.ceil(tol / FG);
-    for (let a = -rr; a <= rr; a++) for (let b = -rr; b <= rr; b++) {
-      const arr = grid.get(gKey(cx + a, cz + b)); if (!arr) continue;
-      for (const code of arr) {
-        const lid = Math.floor(code / 65536), i = code - lid * 65536; const p = ptsCm[lid];
-        const ax = p[i - 1][0], az = p[i - 1][1], ex = p[i][0] - ax, ez = p[i][1] - az, l2 = ex * ex + ez * ez;
-        let u = l2 > 0 ? ((x - ax) * ex + (z - az) * ez) / l2 : 0; if (u < 0) u = 0; else if (u > 1) u = 1;
-        const dx = ax + ex * u - x, dz = az + ez * u - z, d2 = dx * dx + dz * dz;
-        if (d2 <= t2) fn(lid, i, u, d2);
-      }
+  // the segments in flat arrays (index sg = segAt[lid] + i - 1 for the segment i - 1 -> i) and, per cell, the segments / junction
+  // nodes of its neighbourhood, collected when a cell is first asked for (fix round 4: one lookup per point instead of 9-25)
+  const segAt = new Int32Array(L.length + 1); for (const l of L) segAt[l.id + 1] = Math.max(0, ptsCm[l.id].length - 1); for (let i = 0; i < L.length; i++) segAt[i + 1] += segAt[i];
+  const SG = new Float64Array(9 * segAt[L.length]), sgLid = new Int32Array(segAt[L.length]);   // ax, az, ex, ez, l2, x0, x1, z0, z1
+  for (const l of L) { const p = ptsCm[l.id]; for (let i = 1; i < p.length; i++) { const g = segAt[l.id] + i - 1, o = 9 * g, ax = p[i - 1][0], az = p[i - 1][1], ex = p[i][0] - ax, ez = p[i][1] - az; sgLid[g] = l.id;
+    SG[o] = ax; SG[o + 1] = az; SG[o + 2] = ex; SG[o + 3] = ez; SG[o + 4] = ex * ex + ez * ez; SG[o + 5] = Math.min(ax, p[i][0]); SG[o + 6] = Math.max(ax, p[i][0]); SG[o + 7] = Math.min(az, p[i][1]); SG[o + 8] = Math.max(az, p[i][1]); } }
+  const hood = (grid, rr, pick) => { const C = new Map(); return (cx, cz) => { const k = gKey(cx, cz); let a = C.get(k); if (a !== undefined) return a; const S2 = new Set();
+    for (let u = -rr; u <= rr; u++) for (let v = -rr; v <= rr; v++) for (const c of grid.get(gKey(cx + u, cz + v)) || []) { const q = pick(c, cx, cz); if (q != null) S2.add(q); } a = S2.size ? [...S2] : null; C.set(k, a); return a; }; };
+  const segOf = (code) => segAt[Math.floor(code / 65536)] + code % 65536 - 1;
+  const segHood = hood(segGrid, 1, segOf), laneHood = hood(laneGrid, 1, segOf), reachJ = FO.boxCm + FG;
+  // junction nodes that can lie within boxCm of a point of the cell
+  const nodeHood = hood(nodeGrid, Math.ceil(FO.boxCm / FG), (v, cx, cz) => { const n = nodeOf[v], dx = n.x * 100 - (cx + 0.5) * FG, dz = n.z * 100 - (cz + 0.5) * FG; return dx * dx + dz * dz <= reachJ * reachJ ? v : null; });
+  /** calls fn(lid, i, u, d2) for every indexed segment within tol (cm, at most one cell) of (x, z) */
+  function nearSegs(x, z, tol, fn, H = segHood) {
+    const a = H(Math.floor(x / FG), Math.floor(z / FG)); if (!a) return; const t2 = tol * tol;
+    for (let j = 0; j < a.length; j++) {
+      const g = a[j], o = 9 * g; if (x < SG[o + 5] - tol || x > SG[o + 6] + tol || z < SG[o + 7] - tol || z > SG[o + 8] + tol) continue;
+      const ax = SG[o], az = SG[o + 1], ex = SG[o + 2], ez = SG[o + 3], l2 = SG[o + 4];
+      let u = l2 > 0 ? ((x - ax) * ex + (z - az) * ez) / l2 : 0; if (u < 0) u = 0; else if (u > 1) u = 1;
+      const dx = ax + ex * u - x, dz = az + ez * u - z, d2 = dx * dx + dz * dz;
+      if (d2 <= t2) { const lid = sgLid[g]; fn(lid, g - segAt[lid] + 1, u, d2); }
     }
   }
+  const segHood4 = hood(segGrid, 4, segOf);   // (fillGaps: within 40 m)
   /** the block index (from the link's a end) of the point at fraction u of segment i of link lid */
   const blockAt = (lid, i, u) => { const c = cumCm[lid]; const tot = c[c.length - 1]; const nb = nBlocks(lid); if (!(tot > 0)) return 0; const f = (c[i - 1] + (c[i] - c[i - 1]) * u) / tot; return Math.min(nb - 1, Math.max(0, Math.floor(f * nb))); };
   /**
-   * Sample points [x, z, s] every <= stepCm along pieces over stations [sA, sB]; beyond the last piece the path continues
-   * straight along its end tangent. Arcs (also those cut by trimPath) are evaluated on their full circle by bisection.
+   * Sample points x, z, s every <= stepCm along pieces over stations [sA, sB], into the scratch array SPT; returns their number.
+   * Beyond the last piece the path continues straight along its end tangent. Arcs (also those cut by trimPath) are evaluated on
+   * their full circle by bisection.
    */
-  function samplePieces(pieces, sA, sB, stepCm = FO.stepCm) {
-    const out = []; let endX = null, endZ = null, endHx = 0, endHz = 0, endS = 0;
+  let SPT = new Float64Array(12288), nPt = 0, ARC = new Float64Array(1024);
+  const put = (x, z, s) => { if (nPt + 3 > SPT.length) { const q = new Float64Array(2 * SPT.length); q.set(SPT); SPT = q; } SPT[nPt] = x; SPT[nPt + 1] = z; SPT[nPt + 2] = s; nPt += 3; };
+  function sampleFlat(pieces, sA, sB, stepCm = FO.stepCm) {
+    nPt = 0; let endX = null, endZ = null, endHx = 0, endHz = 0, endS = 0;
     for (const p of pieces) {
       const e = p.s0Cm + p.lenCm; const g = p.g;
       if (p.kind === 'line') { endX = g.x0 + g.hx * p.lenCm; endZ = g.z0 + g.hz * p.lenCm; endHx = g.hx; endHz = g.hz; }
@@ -254,60 +267,62 @@ export function makeRouter(G, o = {}) {
       if (e < sA || p.s0Cm > sB || p.lenCm <= 0) continue;
       if (p.kind === 'line') {
         const n = Math.max(1, Math.ceil(p.lenCm / stepCm));
-        for (let j = 0; j <= n; j++) { const d = p.lenCm * j / n, s = p.s0Cm + d; if (s < sA || s > sB) continue; out.push([g.x0 + g.hx * d, g.z0 + g.hz * d, s]); }
+        for (let j = 0; j <= n; j++) { const d = p.lenCm * j / n, s = p.s0Cm + d; if (s < sA || s > sB) continue; put(g.x0 + g.hx * d, g.z0 + g.hz * d, s); }
       } else {
         const thF = 2 * atanDet(g.T / g.R), lenF = g.R * thF;       // the full arc (a cut arc keeps its T)
         let n = 1; while (lenF / n > stepCm) n *= 2;
-        const P = new Array(n + 1); P[0] = [g.x0, g.z0]; P[n] = [g.x0 + g.hx * g.T + g.ox * g.T, g.z0 + g.hz * g.T + g.oz * g.T];
+        if (ARC.length < 2 * n + 2) ARC = new Float64Array(4 * n + 2); const P = ARC; P[0] = g.x0; P[1] = g.z0; P[2 * n] = g.x0 + g.hx * g.T + g.ox * g.T; P[2 * n + 1] = g.z0 + g.hz * g.T + g.oz * g.T;
         for (let h = n; h > 1; h >>= 1) for (let j = 0; j < n; j += h) {   // midpoints on the circle: C + R (P + Q - 2C) / |P + Q - 2C|
-          const a = P[j], b = P[j + h]; const mx = a[0] + b[0] - 2 * g.cx, mz = a[1] + b[1] - 2 * g.cz, m = Math.sqrt(mx * mx + mz * mz) || 1;
-          P[j + h / 2] = [g.cx + mx * g.R / m, g.cz + mz * g.R / m];
+          const a = 2 * j, b = 2 * (j + h), c = a + h; const mx = P[a] + P[b] - 2 * g.cx, mz = P[a + 1] + P[b + 1] - 2 * g.cz, m = Math.sqrt(mx * mx + mz * mz) || 1;
+          P[c] = g.cx + mx * g.R / m; P[c + 1] = g.cz + mz * g.R / m;
         }
-        for (let j = 0; j <= n; j++) { const d = lenF * j / n; if (d > p.lenCm + 1) break; const s = p.s0Cm + d; if (s < sA || s > sB) continue; out.push([P[j][0], P[j][1], s]); }
-        if (p.lenCm + 1 < lenF) { const last = out.length ? out[out.length - 1] : null; if (last) { endX = last[0]; endZ = last[1]; } }   // cut arc: approx end
+        for (let j = 0; j <= n; j++) { const d = lenF * j / n; if (d > p.lenCm + 1) break; const s = p.s0Cm + d; if (s < sA || s > sB) continue; put(P[2 * j], P[2 * j + 1], s); }
+        if (p.lenCm + 1 < lenF && nPt) { endX = SPT[nPt - 3]; endZ = SPT[nPt - 2]; }   // cut arc: approx end
       }
     }
-    if (endX != null && sB > endS) for (let d = stepCm; endS + d <= sB + stepCm - 1; d += stepCm) { const dd = Math.min(d, sB - endS); out.push([endX + endHx * dd, endZ + endHz * dd, endS + dd]); if (dd < d) break; }
-    return out;
+    if (endX != null && sB > endS) for (let d = stepCm; endS + d <= sB + stepCm - 1; d += stepCm) { const dd = Math.min(d, sB - endS); put(endX + endHx * dd, endZ + endHz * dd, endS + dd); if (dd < d) break; }
+    return nPt / 3;
   }
-  /** links, blocks, junction boxes and one-at-a-time lanes under a set of points (tol: centreline distance) */
-  // pts: [x, z, s, inStart]: one pass fills the footprint of all points and of the points flagged inStart
-  function footOf(pts, tol = FO.tolCm, boxTol = FO.boxCm, laneTol = FO.laneTolCm) {
+  /** the same as a list [[x, z, s], ...] */
+  function samplePieces(pieces, sA, sB, stepCm = FO.stepCm) { const n = sampleFlat(pieces, sA, sB, stepCm), out = new Array(n); for (let i = 0; i < n; i++) out[i] = [SPT[3 * i], SPT[3 * i + 1], SPT[3 * i + 2]]; return out; }
+  const exclLink = new Uint8Array(L.length); for (const l of L) if (l.ref && EXCL.has(l.ref)) exclLink[l.id] = 1;
+  /** links, blocks, junction boxes and one-at-a-time lanes under the points in SPT (x, z, s): {all: every point, start: the points with s >= sStart} */
+  function footOf(sStart) {
     const mk = () => ({ blocks: new Set(), links: new Set(), lanes: new Set(), boxes: new Set() }); const A = mk(), B = mk();
-    const b2 = boxTol * boxTol, t2 = tol * tol, l2 = laneTol * laneTol, rr = Math.ceil(boxTol / FG);
-    for (const [x, z, , inS] of pts) {
-      nearSegs(x, z, Math.max(tol, laneTol), (lid, i, u, d2) => { const r = L[lid].ref; const ln = r && EXCL.has(r) && d2 <= l2; const bk = d2 <= t2 ? 'b:' + lid + ':' + blockAt(lid, i, u) : null;
-        for (const F of inS ? [A, B] : [A]) { if (ln) F.lanes.add(r); if (bk) { F.links.add(lid); F.blocks.add(bk); } } });
-      const cx = Math.floor(x / FG), cz = Math.floor(z / FG);
-      for (let a = -rr; a <= rr; a++) for (let b = -rr; b <= rr; b++) { const arr = nodeGrid.get(gKey(cx + a, cz + b)); if (!arr) continue; for (const v of arr) { const n = nodeOf[v]; const dx = n.x * 100 - x, dz = n.z * 100 - z; if (dx * dx + dz * dz <= b2) { A.boxes.add('j:' + v); if (inS) B.boxes.add('j:' + v); } } }
+    const b2 = FO.boxCm * FO.boxCm, t2 = FO.tolCm * FO.tolCm, l2 = FO.laneTolCm * FO.laneTolCm; let F = A;
+    const hit = (lid, i, u, d2) => { if (d2 <= l2 && exclLink[lid]) F.lanes.add(L[lid].ref); if (d2 <= t2) { F.links.add(lid); F.blocks.add(lid * 1024 + blockAt(lid, i, u)); } };
+    for (let q = 0; q < nPt; q += 3) {
+      const x = SPT[q], z = SPT[q + 1]; F = SPT[q + 2] >= sStart ? B : A; nearSegs(x, z, Math.max(FO.tolCm, FO.laneTolCm), hit);
+      const nd = nodeHood(Math.floor(x / FG), Math.floor(z / FG)); if (nd) for (const v of nd) { const n = nodeOf[v]; const dx = n.x * 100 - x, dz = n.z * 100 - z; if (dx * dx + dz * dz <= b2) F.boxes.add(v); }
     }
-    const out = (F) => ({ blocks: [...F.blocks].sort(), links: [...F.links].sort((a, b) => a - b), lanes: [...F.lanes].sort(), boxes: [...F.boxes].sort() });
+    for (const k of ['blocks', 'links', 'lanes', 'boxes']) for (const v of B[k]) A[k].add(v);
+    const out = (F2) => ({ blocks: [...F2.blocks].map(c => 'b:' + (c >> 10) + ':' + (c & 1023)).sort(), links: [...F2.links].sort((a, b) => a - b), lanes: [...F2.lanes].sort(), boxes: [...F2.boxes].map(v => 'j:' + v).sort() });
     return { all: out(A), start: out(B) };
   }
   /** one-at-a-time lane runs by geometry along pieces [0, sB]: [{ref, s0, s1}] (nose gear within laneTolCm, parallel) */
   // (only the pieces whose bounding box, grown by laneTolCm, touches a lane cell are sampled)
+  const laneFar = new Set(), FC = 16; for (const k of laneGrid.keys()) laneFar.add(gKey(Math.floor((Math.floor(k / 8192) - 4096) / FC), Math.floor((k % 8192 - 4096) / FC)));   // the lane cells on a 160 m grid: a quick no
   const pieceNearLane = (p) => {
     const g = p.g; let x0, x1, z0, z1;
     if (p.kind === 'line') { x0 = Math.min(g.x0, g.x0 + g.hx * p.lenCm); x1 = Math.max(g.x0, g.x0 + g.hx * p.lenCm); z0 = Math.min(g.z0, g.z0 + g.hz * p.lenCm); z1 = Math.max(g.z0, g.z0 + g.hz * p.lenCm); }
     else { const ex = g.x0 + g.hx * g.T + g.ox * g.T, ez = g.z0 + g.hz * g.T + g.oz * g.T; x0 = Math.min(g.x0, ex, g.cx - g.R); x1 = Math.max(g.x0, ex, g.cx + g.R); z0 = Math.min(g.z0, ez, g.cz - g.R); z1 = Math.max(g.z0, ez, g.cz + g.R);
       x0 = Math.max(x0, Math.min(g.x0, ex) - p.lenCm); x1 = Math.min(x1, Math.max(g.x0, ex) + p.lenCm); z0 = Math.max(z0, Math.min(g.z0, ez) - p.lenCm); z1 = Math.min(z1, Math.max(g.z0, ez) + p.lenCm); }
     const pad = ROUTER.laneTolCm; const c0 = Math.floor((x0 - pad) / FG), c1 = Math.floor((x1 + pad) / FG), r0 = Math.floor((z0 - pad) / FG), r1 = Math.floor((z1 + pad) / FG);
+    let far = true; for (let cx = Math.floor(c0 / FC); far && cx <= Math.floor(c1 / FC); cx++) for (let cz = Math.floor(r0 / FC); cz <= Math.floor(r1 / FC); cz++) if (laneFar.has(gKey(cx, cz))) { far = false; break; }
+    if (far) return false;
     for (let cx = c0; cx <= c1; cx++) for (let cz = r0; cz <= r1; cz++) if (laneGrid.has(gKey(cx, cz))) return true;
     return false;
   };
   function laneRunsGeo(pieces, sB) {
     const pts = []; for (const p of pieces) { if (p.s0Cm > sB || p.lenCm <= 0 || !pieceNearLane(p)) continue; for (const q of samplePieces([p], p.s0Cm, Math.min(sB, p.s0Cm + p.lenCm))) pts.push(q); }
     const runs = new Map(); const t2 = ROUTER.laneTolCm;
-    const rl = Math.ceil(t2 / FG); let lastC = null, lastV = false;
-    const nearLane = (x, z) => { const cx = Math.floor(x / FG), cz = Math.floor(z / FG); const ck = gKey(cx, cz); if (ck === lastC) return lastV; lastC = ck; lastV = false;
-      for (let a = -rl; a <= rl && !lastV; a++) for (let b = -rl; b <= rl; b++) if (laneGrid.has(gKey(cx + a, cz + b))) { lastV = true; break; } return lastV; };
     for (let k = 0; k < pts.length; k++) {
-      const [x, z, s] = pts[k]; if (!nearLane(x, z)) continue;
+      const [x, z, s] = pts[k]; if (!laneHood(Math.floor(x / FG), Math.floor(z / FG))) continue;
       const nx = pts[k + 1] && pts[k + 1][2] - s <= 2 * FO.stepCm && pts[k + 1][2] > s ? pts[k + 1] : null, pv = pts[k - 1] && s - pts[k - 1][2] <= 2 * FO.stepCm && s > pts[k - 1][2] ? pts[k - 1] : null;
       const q = nx || pv; if (!q) continue;
       let hx = (q[0] - x) * (nx ? 1 : -1), hz = (q[1] - z) * (nx ? 1 : -1); const hm = Math.sqrt(hx * hx + hz * hz); if (!(hm > 0)) continue; hx /= hm; hz /= hm;
       const refs = new Map();   // ref -> parallel?
-      nearSegs(x, z, t2, (lid, i) => { const r = L[lid].ref; if (refs.get(r)) return; const p = ptsCm[lid]; const ex = p[i][0] - p[i - 1][0], ez = p[i][1] - p[i - 1][1], el = Math.sqrt(ex * ex + ez * ez); refs.set(r, el > 0 && Math.abs((ex * hx + ez * hz) / el) >= ROUTER.laneCos); }, laneGrid);
+      nearSegs(x, z, t2, (lid, i) => { const r = L[lid].ref; if (refs.get(r)) return; const p = ptsCm[lid]; const ex = p[i][0] - p[i - 1][0], ez = p[i][1] - p[i - 1][1], el = Math.sqrt(ex * ex + ez * ez); refs.set(r, el > 0 && Math.abs((ex * hx + ez * hz) / el) >= ROUTER.laneCos); }, laneHood);
       for (const [r, par] of refs) { const a = runs.get(r); if (!a) runs.set(r, [[s, s, par]]); else { const last = a[a.length - 1]; if (s - last[1] <= ROUTER.laneGapCm) { last[1] = s; last[2] = last[2] || par; } else a.push([s, s, par]); } }
     }
     const out = []; for (const [ref, a] of runs) for (const [s0, s1, par] of a) if (par) out.push({ ref, s0: Math.round(s0), s1: Math.round(s1) });
@@ -933,16 +948,18 @@ export function makeRouter(G, o = {}) {
     // tail along the push direction) for the 90 s start-up; every link (block), junction box and one-at-a-time lane within
     // ROUTER.foot of those points is the push's; those under the start-up pose are also the taxi's at s = 0 ("behind")
     const tailCm = FO.tailCm[clsOf(spanCm)];
-    const fpts = samplePieces(pushPath.pieces, 0, pushEnd + tailCm); for (const q of fpts) q.push(q[2] >= pushEnd);
-    for (let d = 0; d <= tailCm; d += FO.stepCm) fpts.push([pushEndPt[0] + pushDir[0] * d, pushEndPt[1] + pushDir[1] * d, pushEnd + d, true]);
-    const FF = footOf(fpts); const FP = FF.all, FS = FF.start;
+    sampleFlat(pushPath.pieces, 0, pushEnd + tailCm);   // stations >= pushEnd: the start-up pose
+    for (let d = 0; d <= tailCm; d += FO.stepCm) put(pushEndPt[0] + pushDir[0] * d, pushEndPt[1] + pushDir[1] * d, pushEnd + d);
+    const FF = footOf(pushEnd); const FP = FF.all, FS = FF.start;
     const twyAt = (v) => (adj.get(v) || []).some(id => L[id].kind === 'taxiway');
     const startHas = (id) => blocks.some(b => b.id === id && b.s0Cm === 0);
     // a behind entry is held from s = 0 to the end of the taxi's first stretch whose nose gear is still within the footprint
     // tolerance of it (0 when the taxi moves straight away from it; verification round 3 of B's fixes, behind-box windows)
     const tx0 = samplePieces(path.pieces, 0, Math.min(path.lenCm, tailCm + FO.boxCm));
     const runEnd = (near) => { let s1 = 0; for (const [x, z, s] of tx0) { if (!near(x, z)) break; s1 = s; } return Math.round(s1); };
-    const nearBlk = (id) => { const [, ls, ks] = id.split(':'); const lid = +ls, k = +ks; return (x, z) => { let hit = false; nearSegs(x, z, FO.tolCm, (l2, i, u) => { if (!hit && l2 === lid && blockAt(l2, i, u) === k) hit = true; }); return hit; }; };
+    const nearBlk = (id) => { const [, ls, ks] = id.split(':'); const lid = +ls, k = +ks; const t2 = FO.tolCm * FO.tolCm;
+      return (x, z) => { for (let g = segAt[lid], i = 1; g < segAt[lid + 1]; g++, i++) { const o = 9 * g, ax = SG[o], az = SG[o + 1], ex = SG[o + 2], ez = SG[o + 3], l2 = SG[o + 4]; let u = l2 > 0 ? ((x - ax) * ex + (z - az) * ez) / l2 : 0; if (u < 0) u = 0; else if (u > 1) u = 1;
+        const dx = ax + ex * u - x, dz = az + ez * u - z; if (dx * dx + dz * dz <= t2 && blockAt(lid, i, u) === k) return true; } return false; }; };
     const nearBox = (v) => { const n = nodeOf[v]; const b2 = FO.boxCm * FO.boxCm; return (x, z) => { const dx = n.x * 100 - x, dz = n.z * 100 - z; return dx * dx + dz * dz <= b2; }; };
     for (const id of FS.blocks) if (!startHas(id)) { const lid = +id.split(':')[1]; blocks.push({ id, kind: 'link', link: lid, dir: 0, s0Cm: 0, s1Cm: runEnd(nearBlk(id)), noStop: false, twoWay: L[lid].dir === 'both', behind: true }); }
     for (const id of FS.boxes) if (!startHas(id)) { const v = +id.slice(2); blocks.push({ id, kind: 'box', node: v, s0Cm: 0, s1Cm: runEnd(nearBox(v)), noStop: twyAt(v), start: true, behind: true }); }
@@ -992,15 +1009,12 @@ export function makeRouter(G, o = {}) {
    * covers the pass's nearest station or the pass lies inside a runway block. Returns the number of boxes added.
    */
   function geoBoxes(blocks, pieces, lenCm) {
-    const b2 = FO.boxCm * FO.boxCm, rr = Math.ceil(FO.boxCm / FG), reach = FO.boxCm + FG; const runs = new Map(); const gen = ++skipGen; let ck = null, cand = null;
+    const b2 = FO.boxCm * FO.boxCm; const runs = new Map(); const gen = ++skipGen; let ck = null, cand = null;
     const st = 2 * FO.stepCm;   // 2 m samples: a node within boxCm - 0.5 m is always seen; the windows are padded by one step
-    for (const [x, z, s] of samplePieces(pieces, 0, lenCm, st)) {
-      const cx = Math.floor(x / FG), cz = Math.floor(z / FG), k = gKey(cx, cz);
-      if (k !== ck) {   // candidates of this cell: junction nodes within boxCm + one cell of the cell centre
-        ck = k; cand = []; const mx = (cx + 0.5) * FG, mz = (cz + 0.5) * FG;
-        for (let a = -rr; a <= rr; a++) for (let b = -rr; b <= rr; b++) { const arr = nodeGrid.get(gKey(cx + a, cz + b)); if (!arr) continue;
-          for (const v of arr) { const n = nodeOf[v]; const dx = n.x * 100 - mx, dz = n.z * 100 - mz; if (dx * dx + dz * dz <= reach * reach) cand.push(v); } }
-      }
+    sampleFlat(pieces, 0, lenCm, st);
+    for (let q = 0; q < nPt; q += 3) {
+      const x = SPT[q], z = SPT[q + 1], s = SPT[q + 2], cx = Math.floor(x / FG), cz = Math.floor(z / FG), k = gKey(cx, cz);
+      if (k !== ck) { ck = k; cand = nodeHood(cx, cz); } if (!cand) continue;
       for (const v of cand) {
         if (skipG[v] === gen && s < skipS[v]) continue;   // the nose moves at most ds per ds of station: no need to look again before
         const n = nodeOf[v]; const dx = n.x * 100 - x, dz = n.z * 100 - z, d2 = dx * dx + dz * dz;
@@ -1008,9 +1022,9 @@ export function makeRouter(G, o = {}) {
         let R = runs.get(v); if (!R) runs.set(v, R = []); const r = R[R.length - 1];
         if (r && s - r.s1 <= ROUTER.laneGapCm + st) { r.s1 = s; if (d2 < r.d2) { r.d2 = d2; r.sm = s; } } else R.push({ s0: s, s1: s, d2, sm: s }); }
     }
-    const rw = blocks.filter(b => b.kind === 'rwy'); const add = [];
+    const rw = blocks.filter(b => b.kind === 'rwy'), bx = blocks.filter(b => b.kind === 'box'); const add = [];
     for (const v of [...runs.keys()].sort((a, b) => a - b)) for (const r of runs.get(v)) {
-      if (blocks.some(b => b.kind === 'box' && b.node === v && b.s0Cm - 100 <= r.sm - st / 2 && r.sm + st / 2 <= b.s1Cm + 100)) continue;   // (the true nearest is within st / 2 of r.sm)
+      if (bx.some(b => b.node === v && b.s0Cm - 100 <= r.sm - st / 2 && r.sm + st / 2 <= b.s1Cm + 100)) continue;   // (the true nearest is within st / 2 of r.sm)
       if (rw.some(b => b.s0Cm <= r.sm && r.sm <= b.s1Cm)) continue;
       add.push({ id: 'j:' + v, kind: 'box', node: v, s0Cm: Math.max(0, Math.round(r.s0 - st)), s1Cm: Math.min(lenCm, Math.round(r.s1 + st)), noStop: twyNode(v), geo: true });
     }
@@ -1052,7 +1066,7 @@ export function makeRouter(G, o = {}) {
       const runs = [];
       for (const [x, z, s] of samplePieces(pieces, a, b)) {
         let best = null, bd = Infinity;
-        nearSegs(x, z, 4000, (lid, i, u, d2) => { if (d2 < bd || (d2 === bd && lid < best.lid)) { bd = d2; best = { lid, k: blockAt(lid, i, u) }; } });
+        nearSegs(x, z, 4000, (lid, i, u, d2) => { if (d2 < bd || (d2 === bd && lid < best.lid)) { bd = d2; best = { lid, k: blockAt(lid, i, u) }; } }, segHood4);
         if (!best) continue; const id = 'b:' + best.lid + ':' + best.k; const r = runs[runs.length - 1];
         if (r && r.id === id) r.s1 = s; else runs.push({ id, lid: best.lid, s0: s, s1: s });
       }
@@ -1131,7 +1145,9 @@ export function makeRouter(G, o = {}) {
   const routeCache = new Map();
   // o.slim (C1, fix round 1 V17): drop the assembly inputs (vertex chains and their stations) from served routes;
   // route.lineup gets a non-enumerable back-reference for takeoffTraj's display (no JSON cycle)
+  // route.standDir (round 5, BV-3): unit vector [x, z] of the stand heading (the parked nose direction) for traj.js's stand alignment; null without o.stands
   function finish(r) {
+    const si = standInfo.get(r.stand); if (si && si.hdg != null) { const sc = sinCosDet(si.hdg / RAD2DEG); r.standDir = [sc[0], -sc[1]]; } else r.standDir = null;
     if (r.lineup) Object.defineProperty(r.lineup, 'route', { value: r, enumerable: false, configurable: true });
     if (o.slim) {   // the path objects are shared copies made by trimPath / buildPath: drop their vertex stations too
       delete r.verts; delete r.vS; r.path = { lenCm: r.path.lenCm, pieces: r.path.pieces };
@@ -1144,7 +1160,7 @@ export function makeRouter(G, o = {}) {
     const asked = opts.entry || 'full'; const span = opts.spanCm ?? 0; const wg = opts.geom ? opts.geom === 'wide' : span >= ROUTER.spanNarrowCm;
     // fix round 2 (C4): span >= 36 m (code D-F) lines up at full length; an intersection request is served as full length
     const entry = asked !== 'full' && ROUTER.wideFullLength && span >= ROUTER.spanNarrowCm ? 'full' : asked;
-    const tailOpt = opts.tailCm != null && opts.tailCm >= 0 ? Math.round(opts.tailCm) : null;   // fix round 3 (V3-1): a type's own nose-gear -> tail
+    const tailOpt = opts.tailCm != null && opts.tailCm >= 0 ? Math.ceil(opts.tailCm / 100) * 100 : null;   // fix round 3 (V3-1): a type's own nose-gear -> tail, rounded up to a whole metre like the class values
     const ck = 'D|' + stand + '|' + end + '|' + entry + '|' + clsOf(span) + '|' + wg + '|' + asked + '|' + tailOpt; if (routeCache.has(ck)) return routeCache.get(ck);
     const prec = depSeq(stand, end, entry); let r = prec ? finish(assembleDep(stand, end, entry, prec, span, wg, false, tailOpt)) : null;
     if (r && entry !== asked) { r.entryAsked = asked; r.entryNote = 'span >= 36 m: full-length line-up (design §4.2; AIP (mirror) AD 2.20 2.1.7 intersection entry for code C) [inf]'; }
@@ -1152,7 +1168,7 @@ export function makeRouter(G, o = {}) {
   }
   function arrival(exitId, stand, opts = {}) {
     const span = opts.spanCm ?? 0; const cls = clsOf(span); const wg = opts.geom ? opts.geom === 'wide' : span >= ROUTER.spanNarrowCm;
-    const tailOpt = opts.tailCm != null && opts.tailCm >= 0 ? Math.round(opts.tailCm) : null;   // fix round 3 (V3-1)
+    const tailOpt = opts.tailCm != null && opts.tailCm >= 0 ? Math.ceil(opts.tailCm / 100) * 100 : null;   // fix round 3 (V3-1)
     const ck = 'R|' + exitId + '|' + stand + '|' + cls + '|' + wg + '|' + tailOpt; if (routeCache.has(ck)) return routeCache.get(ck);
     const seq = arrSeq(exitId, stand, cls); const r = seq ? finish(assembleArr(exitId, stand, seq, span, wg, false, tailOpt)) : null;
     routeCache.set(ck, r); return r;

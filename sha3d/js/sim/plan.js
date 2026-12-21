@@ -240,7 +240,7 @@ export function buildDayPlan({ day, inputs, stands, overlay = null, notams, gate
     const ta = hourStart(t0, 9 + drawInt(seed, k + 'h', PURPOSE.TIME, 5), I) + drawInt(seed, k + 's', PURPOSE.TIME, 3600) * S;
     const td = ta + (3 * 3600 + drawInt(seed, k + 'g', PURPOSE.TIME, 2 * 3600)) * S;
     for (const [role, t] of [['arr', ta], ['dep', td]]) {
-      const s = { key: 'inf:biz' + i + role[0], role, tier: 'inf', airline: null, icao, tSched: t, tRwy: null, delayS: 0, intl: false, side: 'BIZ', biz: true };
+      const s = { key: 'inf:biz' + i + role[0], role, tier: 'inf', airline: null, icao, tSched: t, tRwy: null, delayS: 0, intl: false, side: 'BIZ', biz: true, bizPair: i };
       slots.push(s); bizSlots.push(s);
     }
   }
@@ -290,12 +290,14 @@ export function buildDayPlan({ day, inputs, stands, overlay = null, notams, gate
   //         (same-airframe arrival -> departure). Every pool arrival draws its own gap G from them (at least the type
   //         minimum: taxi-in + minimum ground time + taxi-out); its airframe is READY for a departure scheduled at or after
   //         arrival + G. Each departure, in time order, takes (rotation-first, D1):
-  //           1. a ready airframe (gap in [G, 6 h]): the one ready EARLIEST (no airframe idles while a later one leaves);
+  //           1. a ready airframe (gap in [G, 6 h]): the one whose gap is NEAREST its drawn gap (params.pairPick 'nearest';
+  //              otherwise the one ready earliest);
   //           2. else, while rushed turns are below params.rushCapPermille of the fill departures so far, the not-yet-ready
   //              airframe with the smallest shortfall whose gap still has the type minimum (a rushed turn, counted);
   //           3. else it is a night-stopper (parked from t0) whose airline / type come from the quota.
-  //         Tier-3 departures take an arrival of their airline (and type when TSA published it); business jets pair with
-  //         business jets; unpaired arrivals stay to t1.
+  //         Tier-3 departures take an arrival of their airline (and type when TSA published it); a business departure takes
+  //         the arrival it was drawn with (round 4: any business arrival before, which left a third jet parked on some days);
+  //         unpaired arrivals stay to t1.
   const arrPool = [];
   for (const s of [...fill.arr, ...pubSlots.filter(x => x.role === 'arr'), ...bizSlots.filter(x => x.role === 'arr')]) {
     const info = tinfo(s.icao);
@@ -320,7 +322,7 @@ export function buildDayPlan({ day, inputs, stands, overlay = null, notams, gate
       if (c.used) continue;
       const a = c.s;
       if (d.tier === 'pub') { if (a.airline !== d.airline || a.side !== d.side || (d.typePublished && a.icao !== d.icao)) continue; }
-      else if (d.biz) { if (!a.biz) continue; }
+      else if (d.biz) { if (!a.biz || a.bizPair !== d.bizPair) continue; }
       else if (a.tier !== 'inf' || a.biz) continue;            // fill departures never take tier-3 or business arrivals
       if (d.tSched - a.tSched > maxPair || c.minReady > d.tSched) continue;
       // the pool is in ready order: the earliest ready airframe is the first ready one, the nearest (smallest surplus over
@@ -333,7 +335,7 @@ export function buildDayPlan({ day, inputs, stands, overlay = null, notams, gate
     if (c) {
       c.used = true; pairOf.set(d.key, c.s);
       if (d.tier === 'inf' && !d.biz) { d.airline = c.s.airline; d.icao = c.s.icao; d.intl = c.s.intl; d.side = c.s.side; }
-      else if ((d.tier === 'pub' && !d.typePublished) || d.biz) d.icao = c.s.icao;    // a business jet keeps its type too
+      else if ((d.tier === 'pub' && !d.typePublished) || d.biz) d.icao = c.s.icao;    // a business jet keeps its own type
     } else nightStop.push(d);
   }
   counters.rushed = nRushed;

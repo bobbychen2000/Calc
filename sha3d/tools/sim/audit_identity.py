@@ -14,8 +14,10 @@ in every mode and for every path of the repository. A printed path is masked whe
                                                                pathspecs: any path name; round 3, F12)
   python3 -I tools/sim/audit_identity.py --diff [--path P]     tracked changes vs HEAD + untracked, not ignored files (default)
   python3 -I tools/sim/audit_identity.py --docs                every file under sha3d/docs/
-  python3 -I tools/sim/audit_identity.py --selftest            planted real values in every carrier and form (temporary
-                                                               files outside the repository, deleted; nothing printed)
+  python3 -I tools/sim/audit_identity.py --selftest            planted values in every carrier and form (scratch files,
+                                                               deleted; no value printed). Without a complete local
+                                                               identity set it runs on a SYNTHETIC one built in a temporary
+                                                               directory and says so; every other mode then exits 1
   python3 -I tools/sim/audit_identity.py --install-hooks       the pre-commit hook (--staged) and the commit-msg hook (--files
                                                                on the message) in the repository's hooks directory, so that
                                                                'git commit', 'commit -a', 'commit <path>' and the message are
@@ -89,7 +91,9 @@ NOT covered (docs/phase3/plan.md, round 4, lists them): text rendered into image
 Allow-list (F8): inside data/sha_sim_inputs.(json|js) section 'published' only, the flight numbers of the open-schedule rows
 whose origin or destination is SHA (refs/cache/schedules_open/: the rows tools/sim/build_sim_inputs.py uses, with their
 codeshares; published schedule facts, data/SOURCES_sim.json); a registration, callsign, address, uid or time there is
-still a hit.
+still a hit. The Taipei source files are a one-day snapshot that no longer exists, so the flight numbers of the committed
+section are also allowed when the whole section still has the sha256 PUBLISHED_PIN (round 4, AV-1); a section changed in any
+value falls back to the source files alone.
 """
 import argparse, base64, bisect, bz2, csv, datetime as dt, glob, gzip, hashlib, html, io, json, lzma, math, os, re, struct, \
     subprocess, sys, tarfile, unicodedata, zipfile, zlib
@@ -642,6 +646,20 @@ def published_flights():
                 continue
             s.add(squash(r.get('AirLineIATA', '') + r.get('AirLineNum', '')))
     return s
+
+
+# sha256 of the 'published' section (canonical JSON: sorted keys, no spaces, UTF-8) as committed in e7cf956 and 10616cf and
+# audited against the open-schedule files in round 3, while they existed. Change it only after a new section was checked
+# against its source files (round 4, AV-1)
+PUBLISHED_PIN = 'e6fa366c6dff40d81d518c5ce4bffe1a050c0cd09367cb249e89ddbb8cde27c9'
+
+
+def pinned_flights(section, pin=PUBLISHED_PIN):
+    """the flight numbers and codeshares of a 'published' section (JSON text) that is exactly the pinned one, else none"""
+    d = json.loads(section)
+    if hashlib.sha256(json.dumps(d, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() != pin:
+        return set()
+    return {squash(x) for far in ('hkg', 'tsa') for r in d[far] for x in [r['flight'], *r['codeshares']]}
 
 
 # ------------------------------------------------------------------------------------------------ refs/cache gate (F1)
@@ -2566,13 +2584,14 @@ def audit(items, I, allow, net=False, quiet=False, reviewed=(), gate_all=True):
         sp = section_split(n, b.decode('utf-8', 'replace')) if X.kinds[:1] == ['text'] else None   # the file as text
         L = set()
         if sp:
+            al = allow | pinned_flights(sp[1])
             h1, al1 = scan_text(sp[0], I, lines=None)
-            h2, al2 = scan_text(sp[1], I, allow_flights=allow, lines=None)
+            h2, al2 = scan_text(sp[1], I, allow_flights=al, lines=None)
             h3, _ = scan_text('\n'.join(p_ for p_ in X.parts[1:] if p_), I, lines=None)   # what was decoded inside the file
             hits = {c: h1[c] + h2[c] + h3[c] for c in CLASSES}
             allowed = al1 + al2
             if sum(hits.values()):                   # line numbers from the file as written (section split loses them)
-                scan_text(txt, I, allow_flights=allow, lines=L)
+                scan_text(txt, I, allow_flights=al, lines=L)
         else:
             hits, allowed = scan_text(txt, I, lines=L)
         S['allowed'] += allowed
@@ -3199,6 +3218,122 @@ def selftest_git(I, allow, reg4):
     return ok
 
 
+def mirror_audit(S):
+    """a copy of this audit and of the committed files it reads, in the scratch tree S (its 'sha3d')"""
+    import shutil
+    for rel in ('tools/sim/audit_identity.py', 'tools/sim/observed_overlay.py', 'data/lookup.js', 'data/sha_sim_inputs.json',
+                'js/aircraft/types.js', 'js/aircraft/fit.js'):
+        os.makedirs(os.path.dirname(os.path.join(S, rel)), exist_ok=True)
+        shutil.copy(os.path.join(SHA3D, rel), os.path.join(S, rel))
+
+
+def synthetic_tables(S):
+    """SYNTHETIC identity tables under S/refs/cache/ (two day tables, a CSV, a scan, a README, SOURCES.json) and open-schedule
+    rows, with the structure of the local ones: every value is computed from a counter (sha256), none is looked up or
+    observed; the formats are the real ones because the selftest has to exercise them. Two records carry the placeholder
+    addresses 000000 / ffffff, which must not enter the set."""
+    def num(key, lo, hi):
+        return lo + int(hashlib.sha256(f'selftest {key}'.encode()).hexdigest()[:12], 16) % (hi - lo)
+    def letters(key, n):
+        return ''.join(chr(65 + num(f'{key} {j}', 0, 26)) for j in range(n))
+    airl = ('CES', 'CES', 'CSH', 'CQH', 'DKH', 'CCA')
+    def ident(k):
+        a, i = airl[k % len(airl)], f'{k}'
+        cs = a + str(num('cs3 ' + i, 100, 1000) if k % 4 == 1 else num('cs4 ' + i, 1000, 10000))
+        r = {0: f'B-{letters("r " + i, 3)}', 1: f'B-{num("r " + i, 100, 1000)}{letters("r " + i, 1)}'}.get(k % 5, f'B-{num("r " + i, 1000, 10000)}')
+        x = f'{num("x " + i, 0x780000, 0x7c0000):06x}' if k % 7 else f'78{num("x " + i, 1000, 10000)}'
+        return a, cs, r, x
+    obs = os.path.join(S, 'refs', 'cache', 'observed_elsewhere')
+    os.makedirs(os.path.join(obs, 'scan'))
+    dump = lambda p, o: open(p, 'w', encoding='utf-8').write(json.dumps(o))
+    n = 160
+    for q, day in enumerate(('2026-11-10', '2026-11-12')):
+        t0 = int(dt.datetime.fromisoformat(day + 'T00:00:00+00:00').timestamp()) - 4 * 3600          # 04:00 local
+        mv = []
+        for i in range(n):
+            a, cs, r, x = ident(q * n + i)
+            t = t0 + i * (86400 // n) + num(f't {q} {i}', 0, 400)
+            fix = lambda k, d: [t + d + num(f'fix {q} {i} {k}', 0, 300), 31.0, 121.0]
+            mv.append({'uid': f'{day.replace("-", ".")}:{i}', 'role': 'arr' if i % 2 else 'dep', 'airline': a, 'cs': cs, 'r': r,
+                       't': 'A320', 'icao': {3: '000000', 4: 'ffffff'}.get(i, x), 'operator': 'synthetic', 'far': 'ZBAA', 't_sha': t,
+                       'sigma_s': 300, 'consistency': 'track_consistent', 'est': {'M1': {'t': t + num(f'est {q} {i}', 1, 900) + 0.5}},
+                       'first': fix(1, 3000), 'last': fix(2, 6000), 'segs': [[fix(3, 3500), fix(4, 4000)]], 'obs_far': {'t': fix(5, 7000)[0]}})
+        dump(os.path.join(obs, f'sha_observed_{day}.json'), {'day': day, 'note': 'SYNTHETIC selftest data', 'movements': mv})
+    rows = ['callsign,registration,icao24,sha_time_utc_inf'] + [f'{m["cs"]},{m["r"]},{m["icao"]},'
+            + dt.datetime.fromtimestamp(m['t_sha'], dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') for m in mv]
+    open(os.path.join(obs, 'synthetic.csv'), 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
+    with gzip.open(os.path.join(obs, 'scan', 'cs_synthetic.json.gz'), 'wt', encoding='utf-8') as f:
+        json.dump({'flights': [dict(zip(('cs', 'r', 'icao'), ident(k)[1:])) for k in range(2 * n, 4 * n)]}, f)
+    a, cs, r, x = ident(4 * n)
+    open(os.path.join(obs, 'README.md'), 'w', encoding='utf-8').write(f'SYNTHETIC selftest data: {cs} ({r}, icao {x})\n')
+    files = {}
+    for p in sorted(glob.glob(os.path.join(obs, '**', '*'), recursive=True)):
+        if os.path.isfile(p):
+            b = open(p, 'rb').read()
+            files[os.path.relpath(p, obs).replace(os.sep, '/')] = {'bytes': len(b), 'sha256': hashlib.sha256(b).hexdigest()}
+    dump(os.path.join(obs, 'SOURCES.json'), {'what': 'SYNTHETIC selftest data', 'redistributable': False, 'files': files})
+    pub = os.path.join(S, 'refs', 'cache', 'schedules_open', 'hkia')                   # one SHA row, one row of another airport
+    os.makedirs(pub)
+    row = lambda k, port: {'flight': [{'no': 'MU ' + ident(k)[1][3:], 'airline': 'CES'}], 'origin': [port]}
+    dump(os.path.join(pub, 'hkia_selftest_arrival-true.json'), [{'date': '2026-11-13', 'list': [row(0, 'SHA'), row(6, 'PEK')]}])
+    fp = os.path.join(S, 'out', 'phase3', 'local', 'fingerprints.json')
+    os.makedirs(os.path.dirname(fp))
+    dump(fp, {'hashes': {'synthetic': hashlib.sha256(b'synthetic plan hash').hexdigest()[:16]}})
+
+
+SYNTHETIC_ENV = 'AUDIT_SELFTEST_SYNTHETIC'
+
+
+def selftest_synthetic(why):
+    """--selftest without a complete local identity set: the whole selftest in a copy of this audit whose tables are
+    synthetic, in a temporary directory outside the repository (deleted afterwards) -> exit code. It tests the audit's
+    CODE; it says nothing about the local tables, and no file or git mode ever uses the synthetic set."""
+    import tempfile, shutil
+    print(f'local identity tables not usable ({why})')
+    print('selftest on a SYNTHETIC identity set (computed values, temporary directory outside the repository): it tests the audit '
+          'code, not the local tables; --files / --staged / --diff / --docs still refuse to run (exit 1)')
+    real = os.path.join(REPO, '.git', 'index')
+    digest = lambda: hashlib.sha256(open(real, 'rb').read()).hexdigest() if os.path.isfile(real) else None
+    h0 = digest()
+    T = tempfile.mkdtemp(prefix='audit_selftest_synthetic_')
+    try:
+        S = os.path.join(T, 'sha3d')
+        mirror_audit(S)
+        synthetic_tables(S)
+        sys.stdout.flush()
+        rc = subprocess.run([sys.executable, '-I', os.path.join(S, 'tools', 'sim', 'audit_identity.py'), '--selftest'],
+                            env=dict(os.environ, **{SYNTHETIC_ENV: '1'})).returncode
+    finally:
+        shutil.rmtree(T, ignore_errors=True)
+    print(f'synthetic selftest: {"passed" if rc == 0 else "FAILED"} (exit {rc}); temporary directory removed {not os.path.exists(T)}; '
+          f'the real index unchanged {h0 == digest()}')
+    return rc
+
+
+def selftest_pinned(I, d):
+    """round 4, AV-1: the committed inputs, with every published flight number put into the identity set and an EMPTY
+    source allow-list: the unchanged section passes, a section with one changed time is a hit"""
+    src = json.load(open(os.path.join(SHA3D, 'data', 'sha_sim_inputs.json'), encoding='utf-8'))
+    pub = {squash(x) for far in ('hkg', 'tsa') for r in src['published'][far] for x in [r['flight'], *r['codeshares']]}
+    p = os.path.join(d, 'pinned', 'data', 'sha_sim_inputs.json')
+    os.makedirs(os.path.dirname(p))
+    added, ok = pub - I.v['flight'], True
+    I.v['flight'] |= added
+    try:
+        for label, want in (('unchanged (as pinned) -> allowed', 0), ('one time changed -> a hit', 1)):
+            if want:
+                src['published']['tsa'][0]['tSha'] += 60000
+            json.dump(src, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            S = audit([(p, None)], I, set(), quiet=True)
+            good = S['exit'] == want and (S['tot']['flight'] > 0 if want else S['allowed'] >= len(pub))
+            ok &= good
+            print(f'  selftest the committed published section without its source files, {label}: {"ok" if good else "FAILED"} '
+                  f'(flight hits {S["tot"]["flight"]}, allowed {S["allowed"]}, exit {S["exit"]})')
+    finally:
+        I.v['flight'] -= added
+    return ok
+
+
 def selftest_identity_set():
     """round 4, N1: a COPY of this audit in a scratch tree under sha3d/out/ (deleted afterwards) whose observed-elsewhere
     directory is empty, partial, altered or holds an unknown file must refuse to run (exit 1, 'ERROR identity set
@@ -3211,10 +3346,7 @@ def selftest_identity_set():
     day = sorted(f for f in files if re.fullmatch(r'sha_observed_\d{4}-\d{2}-\d{2}\.json', f))
     def tree(obs_files, mutate=None):
         shutil.rmtree(S, ignore_errors=True)
-        for rel in ('tools/sim/audit_identity.py', 'tools/sim/observed_overlay.py', 'data/lookup.js', 'data/sha_sim_inputs.json',
-                    'js/aircraft/types.js', 'js/aircraft/fit.js'):
-            os.makedirs(os.path.dirname(os.path.join(S, rel)), exist_ok=True)
-            shutil.copy(os.path.join(SHA3D, rel), os.path.join(S, rel))
+        mirror_audit(S)
         o = os.path.join(S, 'refs', 'cache', 'observed_elsewhere')
         os.makedirs(o)
         for f in obs_files:
@@ -3306,8 +3438,8 @@ def selftest(I, allow):
             ('t_sha epoch s float', 'e2.json', f'{{"t": {t}.0}}', 't_sha'),
             ('t_sha ISO second Z', 'f1.txt', f'at {fmt(t, "%Y-%m-%dT%H:%M:%SZ")} here', 't_sha'),
             ('t_sha ISO minute Z', 'f2.md', f'at {fmt(t, "%Y-%m-%dT%H:%MZ")}', 't_sha'),
-            ('t_sha ISO minute, no zone', 'f3.md', f'at {fmt(t, "%Y-%m-%d %H:%M")} UTC', 't_sha'),
-            ('t_sha local second, no zone', 'f4.md', f'at {fmt(t + LOCAL_S, "%Y-%m-%d %H:%M:%S")} local', 't_sha'),
+            ('t_sha "YYYY-MM-DD hh:mm UTC" (minute, zone after a space)', 'f3.md', f'at {fmt(t, "%Y-%m-%d %H:%M")} UTC', 't_sha'),
+            ('t_sha "YYYY-MM-DD hh:mm:ss local"', 'f4.md', f'at {fmt(t + LOCAL_S, "%Y-%m-%d %H:%M:%S")} local', 't_sha'),
             ('t_sha local +08:00', 'f5.md', f'at {fmt(t + LOCAL_S, "%Y-%m-%dT%H:%M:%S")}+08:00', 't_sha'),
             ('t_sha local minute UTC+8', 'f6.md', f'at {fmt(t + LOCAL_S, "%Y-%m-%d %H:%M")} UTC+8', 't_sha'),
             ('t_sha compact ISO', 'f7.md', f'id {fmt(t, "%Y%m%dT%H%M%SZ")}', 't_sha'),
@@ -3325,6 +3457,8 @@ def selftest(I, allow):
             ('clean: a word + number ("at nnn" style)', 'k4.md', f'stand {fl[:2].lower()} {fl[2:]} m', None),
             ('clean: a count after an ICAO code ("CES nnn, ...")', 'k5.md', f'| {cs3[:3]} {cs3[3:]}, CQH 62 |', None),
             ('clean: a reg split by a decimal ("Bn n.nn" style)', 'k6.md', f'{reg4[0]}{reg4[2]} {reg4[3]}.{reg4[4:]} m', None),
+            ('clean: the placeholder addresses 000000 and ffffff in every address form', 'k11.json', '{"icao24": "000000", "hex": "ffffff", '
+             '"icao": 0, "addr": 16777215, "address": "FF:FF:FF", "x": ["0x000000", "0xffffff", "00:00:00"]}\nicao24 000000, hex ff-ff-ff', None),
         ]
         cases += selftest_round2_cases(I, png, reg4, cs, cs3, fl, addr_d, t, fmt, uid_ovl)
         cases += selftest_round3_cases(I, png, reg4, cs, fl, addr, t, fmt)
@@ -3405,7 +3539,7 @@ def selftest(I, allow):
                 n = sum(h1.values()) + sum(h2.values())
                 good = (n > 0) == want_hit
                 ok &= good
-                print(f'  selftest published flight number {where} the section: {"ok" if good else "FAILED"} (hits {n}, allowed {al})')
+                print(f'  selftest published flight number {"inside" if where == "published" else "outside"} the published section: {"ok" if good else "FAILED"} (hits {n}, allowed {al})')
         nonsha = sorted(I.v['flight'] - allow)
         if nonsha:                                   # F8: an identity flight number that is not a SHA row stays a hit there
             txt = json.dumps({'hkg': [{'flight': nonsha[len(nonsha) // 2]}]})
@@ -3413,6 +3547,7 @@ def selftest(I, allow):
             good = h['flight'] > 0 and al == 0
             ok &= good
             print(f'  selftest a non-SHA flight number inside the published section: {"ok" if good else "FAILED"}')
+        ok &= selftest_pinned(I, d)                           # round 4, AV-1
         # F1: refs/cache paths - the identity tables are forbidden whatever their content; a non-redistributable cache
         # file is forbidden; a redistributable one is scanned (and hits like any file)
         cache = os.path.join(d, 'sha3d', 'refs', 'cache')
@@ -3440,8 +3575,8 @@ def selftest(I, allow):
             got = 'forbidden' if S['forbidden'] else 'hit' if sum(S['tot'].values()) else 'clean'
             good = got == w and S['exit'] == (0 if w == 'clean' else 1)
             ok &= good
-            show = rel if not os.path.isabs(rel) else 'out/sha_observed_<day>.json'
-            print(f'  selftest refs/cache path {show}: {"ok" if good else "FAILED"} ({got}, exit {S["exit"]})')
+            show = 'refs/cache path ' + rel if not os.path.isabs(rel) else 'a day-table name outside refs/cache (out/sha_observed_<day>.json)'
+            print(f'  selftest {show}: {"ok" if good else "FAILED"} ({got}, exit {S["exit"]})')
     finally:
         shutil.rmtree(d, ignore_errors=True)
     print(f'  selftest scratch directory removed: {not os.path.exists(d)}')
@@ -3539,12 +3674,15 @@ def main():
     try:
         I = load_identities()
     except IdentitySetError as e:                    # round 4, N1: never compare with an empty or partial set
+        if a.selftest and SYNTHETIC_ENV not in os.environ:
+            sys.exit(selftest_synthetic(e))
         print(f'ERROR identity set incomplete: {e}')
         print('exit 1: the identity set could not be loaded completely (nothing was audited)')
         sys.exit(1)
     allow = published_flights()
     c = I.counts()
-    print(f'identity set: {I.total()} values from {I.files} local identity tables '
+    syn = SYNTHETIC_ENV in os.environ
+    print(f'{"SYNTHETIC identity set" if syn else "identity set"}: {I.total()} values from {I.files} {"synthetic" if syn else "local"} identity tables '
           f'({", ".join(f"{k} {c[k]}" for k in CLASSES)}; registrations without a digit {len(I.reg_alpha)}); '
           f'published SHA-row flight allow-list {len(allow)}; fingerprint sources '
           + ', '.join(f'{k} {v}' for k, v in sorted(I.fp_sources.items())) + f'; airline names {len(I.al_names)}')

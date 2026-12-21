@@ -31,8 +31,8 @@ band and apron-kind fill (F2), a dark (not black) aerodrome at night (F5), `stan
 fill (F6), the mast placement stored in `data/sha_masts.json` (F7; ~1.1 s less start-up). "Fix round 4" sections in
 `gates.md` (with the round's regression checks), `markings.md`, `buildings.md`. Conventions that changed are listed under
 "Conventions". **Verification fixes, round 1** (same day, sections of that name in `gates.md` / `markings.md`): the Tower view
-is clear at every aspect the app shows (wide landscape windows and phones, portrait tablets; near field 250 m = a head
-under 1 deg), at the price of the T1 west face masts (57 masts; 113-121 have none within 120 m); the gap fill ranks its
+is clear up to an aspect of 2.4:1 (wide landscape windows and phones, portrait tablets; near field 250 m = a head
+under 1 deg; at 32:9 mast 112 is still in the frame, see `docs/phase2/review_visual_fix4.md`), at the price of the T1 west face masts (57 masts; 113-121 have none within 120 m); the gap fill ranks its
 candidates by the head size they show in the "Fly to stand" cameras; a stale `data/sha_masts.json` is a console warning.
 
 ## Rules (owner decisions and working defaults; non-negotiable unless the owner says otherwise)

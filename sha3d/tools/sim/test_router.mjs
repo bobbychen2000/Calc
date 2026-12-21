@@ -1,23 +1,27 @@
 // sha3d Phase 3 (P3-B) router tests (node, no browser): tools/sim/test_router.mjs
-//   node tools/sim/test_router.mjs            # all checks (about 1 min); exit 1 on a failed acceptance check
+//   node tools/sim/test_router.mjs            # all checks, 3 processes (about 2 min); exit 1 on a failed acceptance check
 //   node tools/sim/test_router.mjs --quick    # skip the full-route pavement scan
 // Checks (design §7.2 P3-B, §5): route table determinism (two builds, md5) and size; table == live routing; 164 / 164 stands x
 // 4 departure and arrival ends; option A for the 14 one-way stands found by rule (runs = optA_push.mjs or shorter); 0 runway-link
 // use outside the line-up; 0 off-list crossings; 0 foreign lead-ins; 0 turns > 100 deg; one-way and use rules; end-arounds; the
 // F4552 variant; integer pieces vs float lengths (<= 1 cm); option A pushes: swept planform and gear points on pavement for each
-// stand's class reference. Fix round 1 (docs/phase3/movement.md "Verification fixes, round 1"): vertex stations, link blocks,
+// stand's class reference. Fix round 1 (docs/phase3/movement.md "Fix rounds in short"): vertex stations, link blocks,
 // junction boxes, holds and the push end where the path really is (V1); the path-level turn rule (V3); one-at-a-time lane
 // blocks and push resources (V4); wide-body crossings on every exit with real spans (V10); apron_polys in the pavement (V15);
-// main-gear pavement for both gear models (V5). Fix round 2 (movement.md "Verification fixes, round 2"): every metre of every
+// main-gear pavement for both gear models (V5). Fix round 2: every metre of every
 // route inside some block; the links, junction boxes and one-at-a-time lanes geometrically under the push sweep and the
 // start-up fuselage in push.resources; lane membership by geometry; the driven push path's turn rule; runway holds on every
 // served arrival incl. the opposite side; wide-bodies full length; toraCm in live mode; pavement on three surfaces (drawn,
 // load-bearing, halfWidth corridor) for the displayed (oversteered), round-1 tractrix and chord gear models. Prints aggregates only.
+// Parallel (fix round 4): the per-route checks (sections 5-5d, 8) run over the stands in SHARDS worker threads, at most 3 heavy
+// processes at a time together with the two table builds and sections 2-4, 6, 7 of the main thread; a worker prints nothing and sends
+// its counters, the main thread adds them (`sync`) and prints every check once. Same checks as the serial version.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { Worker, isMainThread as MAIN, workerData, parentPort } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { makeRouter, END_IDS, ROUTER } from '../../js/sim/router.js';
 import { floatLen, pointAt as pathAt, pieceAt } from '../../js/sim/path.js';
@@ -32,15 +36,33 @@ const QUICK = process.argv.includes('--quick');
 const rd = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f)));
 const G = rd('sha_taxigraph.json'), S = rd('sha_stands.json'), A = rd('sha_airport.json'), B3 = rd('sha_buildings3d.json');
 const results = []; let failed = 0;
-const check = (name, ok, detail) => { results.push({ name, ok, detail }); if (!ok) failed++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? '  -- ' + detail : '')); };
-const info = (name, detail) => console.log('INFO ' + name + '  -- ' + detail);
+const check = (name, ok, detail) => { if (!MAIN) return; results.push({ name, ok, detail }); if (!ok) failed++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? '  -- ' + detail : '')); };
+const info = (name, detail) => MAIN && console.log('INFO ' + name + '  -- ' + detail);
 const mx = (a) => a.reduce((m, x) => (x > m ? x : m), -Infinity), mn = (a) => a.reduce((m, x) => (x < m ? x : m), Infinity);
-const q = (a, p) => { if (!a.length) return NaN; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * (s.length - 1) + 0.5))]; };
+const q = (a, p) => { if (!a.length) return NaN; const s = Float64Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(p * (s.length - 1) + 0.5))]; };
+
+// ------------------------------------------------------------------------------------------- 0. shards
+const SHARDS = 5; const queue = MAIN ? [...Array(SHARDS).keys()] : [], shardOut = [], OUT = {};
+const runShard = (shard) => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { shard }, argv: process.argv.slice(2) }); w.on('message', (m) => { shardOut[shard] = m; }); w.on('error', no); w.on('exit', (c) => (c ? no(new Error('shard ' + shard + ': exit ' + c)) : ok())); });
+const lane = async () => { while (queue.length) await runShard(queue.shift()); };   // one process that works off the shards
+const lanes = MAIN ? [lane(), lane()] : [];   // the third one is the main thread (builds, sections 1-4, 6, 7), then also a lane
+/** add the counters of b to a: numbers summed (keys with "max" / "Max": the larger), arrays joined (examples: the first 12), Sets and Maps united */
+function addTo(a, b, k0 = '') {
+  if (a instanceof Set) { for (const x of b) a.add(x); return a; }
+  if (a instanceof Map) { for (const [k, v] of b) a.set(k, a.has(k) ? addTo(a.get(k), v) : v); return a; }
+  if (Array.isArray(a) && !(k0 === 'nose' || k0 === 'main')) { for (const x of b) if (k0 !== 'ex' && k0 !== 'det' || a.length < 12) a.push(x); return a; }
+  for (const k of Object.keys(b)) { const v = b[k]; if (typeof v === 'number') a[k] = a[k] == null ? v : /max/i.test(k) ? Math.max(a[k], v) : SAME.has(k) ? a[k] : a[k] + v; else if (v && typeof v === 'object') a[k] = a[k] ? addTo(a[k], v, k) : v; else if (a[k] == null) a[k] = v; }
+  return a;
+}
+const SAME = new Set(['x', 'z']);   // (a junction's position)
+/** a worker hands its counters over, the main thread adds every shard's to its own empty ones */
+function sync(name, acc) { if (!MAIN) OUT[name] = acc; else for (const o of shardOut) addTo(acc, o[name]); return acc; }
 
 // ------------------------------------------------------------------------------------------- 1. table: determinism, size
+if (MAIN) {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sha_routes_'));
 const md5 = (f) => crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex');
-for (const k of ['a', 'b']) execFileSync(process.execPath, [path.join(HERE, 'build_routes.mjs'), '--out', path.join(tmp, k), '--quiet']);
+for (const k of ['a', 'b']) await new Promise((ok, no) => execFile(process.execPath, [path.join(HERE, 'build_routes.mjs'), '--out', path.join(tmp, k), '--quiet'], (e) => (e ? no(e) : ok())));
 const ha = md5(path.join(tmp, 'a/sha_routes.json')), hb = md5(path.join(tmp, 'b/sha_routes.json')), hc = md5(path.join(ROOT, 'data/sha_routes.json'));
 check('route table deterministic (two builds, md5)', ha === hb, ha + ' / ' + hb);
 check('committed data/sha_routes.json is up to date', ha === hc, 'built ' + ha + ', data ' + hc);
@@ -49,6 +71,7 @@ check('sha_routes.js wraps the same JSON', jsTxt.includes('window.SHA_ROUTES = '
 const size = fs.statSync(path.join(ROOT, 'data/sha_routes.json')).size;
 check('route table <= 0.6 MB', size <= 600 * 1024, (size / 1024).toFixed(1) + ' kB (.js ' + (fs.statSync(path.join(ROOT, 'data/sha_routes.js')).size / 1024).toFixed(1) + ' kB)');
 fs.rmSync(tmp, { recursive: true, force: true });
+}
 const T = rd('sha_routes.json');
 initTraj(T);
 
@@ -59,13 +82,13 @@ check('router uses the table', RT.info().variant === 'base', RT.info().table);
 const RVT = makeRouter(G, { stands: S, table: T, closedLinks: T.variants.F4552.closedLinks, crossOnly: T.variants.F4552.crossOnly });
 const RVL = makeRouter(G, { stands: S, live: true, closedLinks: T.variants.F4552.closedLinks, crossOnly: T.variants.F4552.crossOnly });
 check('router recognises the F4552 closure set', RVT.info().variant === 'F4552', RVT.info().table);
-const stands = RL.graph.standNames; const L = G.links; const nodeOf = RL.graph.nodeOf;
+const stands = RL.graph.standNames, mine = MAIN ? [] : stands.filter((_, i) => i % SHARDS === workerData.shard), isMine = new Set(mine); const L = G.links; const nodeOf = RL.graph.nodeOf;
 const span = new Map(S.stands.map(s => [s.name, Math.round((s.span_max || 36) * 100)]));
 
 // ------------------------------------------------------------------------------------------- 3. coverage + table == live
 let depOk = 0, depN = 0, arrOk = 0, arrN = 0, mism = 0, mismV = 0; const depFail = [], arrFail = [];
 const sameSeq = (a, b) => { if (a && a.seq) { if (!b || !b.seq || a.nPush !== b.nPush || a.swing !== b.swing) return false; a = a.seq; b = b.seq; } return (!a && !b) || (a && b && a.length === b.length && a.every((x, i) => x[0] === b[i][0] && x[1] === b[i][1])); };
-for (const s of stands) {
+if (MAIN) for (const s of stands) {
   for (const e of END_IDS) {
     depN++; const r = RT.departure(s, e); if (r) depOk++; else depFail.push(s + '>' + e);
     const ent = ['full'].concat(ROUTER.intersection[e] ? [ROUTER.intersection[e]] : []);
@@ -89,8 +112,9 @@ check('table link sequences == live routing (F4552 variant)', mismV === 0, mismV
 const REF_OPTA = {   // optA_push.mjs (design scratch, rev. 2) result: stand -> [run links, swing link]
   218: [[1016], 823], 219: [[1016], 823], 225: [[1003], 827], 226: [[1003], 827], 227: [[991], 829], '238A': [[1149, 1148], 839], 239: [[1006], 836],
   240: [[1007, 1006], 836], '240A': [[1007, 1006], 836], 271: [[957], 815], 272: [[957], 815], 278: [[963], 812], 279: [[964, 963], 812], 280: [[964, 963], 812] };
-const oa = stands.filter(s => RL.optionA(s)); let sameRuns = 0, shorter = 0, longer = 0; const turnDeg = [], runM = [], pushM = [];
-for (const s of oa) {
+const oa = stands.filter(s => RT.optionA(s)); let sameRuns = 0, shorter = 0, longer = 0; const turnDeg = [], runM = [], pushM = [];
+if (MAIN) check('option A: table records = found by rule live', stands.every(s => JSON.stringify((RL.optionA(s) || {}).run) === JSON.stringify((RT.optionA(s) || {}).run)), oa.length + ' stands');
+if (MAIN) for (const s of oa) {
   const r = RL.optionA(s); const ref = REF_OPTA[s]; const lenRun = (ids) => ids.reduce((a, id) => a + L[id].len, 0);
   if (ref && ref[0].join() === r.run.join() && ref[1] === r.swing) sameRuns++; else if (ref && lenRun(r.run) < lenRun(ref[0])) shorter++; else longer++;
   turnDeg.push(r.turnDeg); runM.push(r.runCm / 100);
@@ -100,7 +124,48 @@ for (const s of oa) {
 }
 check('option A: the 14 one-way stands found by rule', oa.length === 14 && oa.every(s => s in REF_OPTA), oa.length + ' stands: ' + oa.join(' '));
 check('option A runs = optA_push.mjs or shorter', longer === 0, sameRuns + ' same, ' + shorter + ' shorter, ' + longer + ' other');
-info('option A', 'run ' + mn(runM).toFixed(1) + '-' + mx(runM).toFixed(1) + ' m (total ' + runM.reduce((a, b) => a + b, 0).toFixed(1) + ' m), push-turn ' + mn(turnDeg) + '-' + mx(turnDeg) + ' deg, push length ' + mn(pushM).toFixed(0) + '-' + mx(pushM).toFixed(0) + ' m (median ' + q(pushM, 0.5).toFixed(0) + ')');
+if (MAIN) info('option A', 'run ' + mn(runM).toFixed(1) + '-' + mx(runM).toFixed(1) + ' m (total ' + runM.reduce((a, b) => a + b, 0).toFixed(1) + ' m), push-turn ' + mn(turnDeg) + '-' + mx(turnDeg) + ' deg, push length ' + mn(pushM).toFixed(0) + '-' + mx(pushM).toFixed(0) + ' m (median ' + q(pushM, 0.5).toFixed(0) + ')');
+
+// ------------------------------------------------------------------------------------------- 6. end-arounds and wide crossings
+if (MAIN) {
+const west = stands.filter(s => RT.westOfWest(s));
+let eaN = 0, eaYes = 0, wN = 0, wH = 0, wEA = 0, xEA = 0, xN = 0; const eaExtra = [];
+for (const s of west) for (const e of ['18L', '36R']) for (const x of RT.exits(e).filter(x => x.side === 'west')) {
+  const r = RT.arrival(x.id, s, { spanCm: 0 }); eaN++; if (r.endAround) eaYes++;
+  if (span.get(s) >= 3600) { const w = RT.arrival(x.id, s, { spanCm: 4500 }); wN++; if (w.endAround) wEA++; const c = w.crossings.filter(c => c.runway === '18R/36L'); if (c.length && c.every(c => c.ref === ROUTER.wideCrossFree[e])) wH++; }
+  if (span.get(s) >= 6500) { const xx = RT.arrival(x.id, s, { spanCm: 6800 }); xN++; if (xx.endAround) xEA++; }
+}
+check('end-around for >= 90 % of span < 36 m west-side arrivals (east runway)', eaYes / eaN >= 0.9, eaYes + ' / ' + eaN + ' = ' + (100 * eaYes / eaN).toFixed(1) + ' %');
+check('span >= 65 m: never an end-around', xEA === 0, xEA + ' / ' + xN);
+check('span 36-65 m: cross 18R/36L via H2 (18L) / H6 (36R)', wH === wN, wH + ' / ' + wN + ' via H2 / H6, end-arounds ' + wEA);
+// V10: every exit the exit model can pick (rank 1-3 and the far-end connectors) and the real wide-body spans
+{
+  const SPANS = { B753: 3805, B763: 4757, B789: 6012, A332: 6030, A333: 6030, B744: 6444, A359: 6475, B77W: 6480 };
+  let n = 0, ok = 0, ea = 0; const bad = {};
+  for (const s of west) for (const e of ['18L', '36R']) for (const x of RT.exits(e, true).filter(x => x.side === 'west')) for (const [ty, sp] of Object.entries(SPANS)) {
+    if (span.get(s) < sp) continue; const r = RT.arrival(x.id, s, { spanCm: sp }); if (!r) continue; n++;
+    const c = r.crossings.filter(c => c.runway === '18R/36L'); if (r.endAround) ea++;
+    if (!r.endAround && c.length && c.every(c => c.ref === ROUTER.wideCrossFree[e])) ok++; else { const k = x.id + ' ' + (c.map(c => c.ref).join('+') || (r.endAround ? 'end-around' : 'none')); bad[k] = (bad[k] || 0) + 1; }
+  }
+  check('V10: span 36-65 m cross 18R/36L via H2 (18L) / H6 (36R) on EVERY exit incl. rank 3 and the far-end connectors (real spans 38-65 m)', ok === n && ea === 0, ok + ' / ' + n + ', end-arounds ' + ea + (Object.keys(bad).length ? ' ' + JSON.stringify(bad) : ''));
+}
+const southFlowEA = { N: 0, S: 0 }, northFlowEA = { N: 0, S: 0 };
+for (const s of west) for (const [e, acc] of [['18L', southFlowEA], ['36R', northFlowEA]]) for (const x of RT.exits(e).filter(x => x.side === 'west')) { const r = RT.arrival(x.id, s, { spanCm: 0 }); if (!r.endAround) continue; const refs = new Set(r.links.map(([id]) => L[id].ref)); if (refs.has('N') || refs.has('BN')) acc.N++; if (refs.has('S') || refs.has('BS')) acc.S++; }
+info('end-around side', 'south flow (18L): ROUTE-NORTH ' + southFlowEA.N + ', ROUTE-SOUTH ' + southFlowEA.S + '; north flow (36R): ROUTE-NORTH ' + northFlowEA.N + ', ROUTE-SOUTH ' + northFlowEA.S + ' (end boxes and holds on every one)');
+let ebOk = 0, ebN = 0; for (const s of west) for (const x of RT.exits('18L').filter(x => x.side === 'west')) { const r = RT.arrival(x.id, s, { spanCm: 0 }); if (!r.endAround) continue; ebN++; if (r.blocks.some(b => b.kind === 'endbox') && r.holds.some(h => h.kind === 'endbox')) ebOk++; }
+check('every end-around carries an 18R/36L end box and its hold', ebOk === ebN, ebOk + ' / ' + ebN);
+
+// ------------------------------------------------------------------------------------------- 7. exits, F4552
+const exitTxt = END_IDS.map(e => e + ': ' + RT.exits(e, true).map(x => (x.ref || 'end') + '/' + x.side[0] + x.rank + ' ' + (x.sCm / 100).toFixed(0)).join(', ')).join('; ');
+check('exits: named rapid exits only (unnamed links before the F4301 first exits excluded; + one far-end connector per side as the last resort)', END_IDS.every(e => RT.exits(e, true).every(x => x.ref || x.kind === 'end') && RT.exits(e).every(x => x.ref)), exitTxt);
+const f4301 = { '18L': { B4: 1850, A3: 1890 }, '36R': { A2: 1715, B3: 1950 } };   // F4301: first rapid exits from the DTHR (m)
+const dF = []; for (const [e, m] of Object.entries(f4301)) for (const [ref, d] of Object.entries(m)) { const x = RT.exits(e, true).find(x => x.ref === ref); dF.push((x.sCm - T.runwayEnds[e].thrSCm) / 100 - d); }
+info('F4301 first exits vs the graph (graph - NOTAM, m from the DTHR)', dF.map(d => d.toFixed(0)).join(', '));
+const depV = Object.entries(T.groups).filter(([k]) => k.startsWith('dep') && k.endsWith('F4552')); const depVnone = depV.reduce((a, [, g]) => a + g.leaf.filter(x => x === -2).length, 0);
+check('F4552: every departure to 18R / 36L still has a route', depVnone === 0, depVnone + ' without');
+}
+// the main thread's own work is done: it joins the lanes and waits for the shards
+if (MAIN) { lanes.push(lane()); await Promise.all(lanes); }
 
 // ------------------------------------------------------------------------------------------- 5. rule checks on every route
 const CROSS_OK = { '18R/36L': ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7'], '18L/36R': ['H1', 'H4', 'H7'] };
@@ -108,7 +173,7 @@ const COS100 = Math.cos(100 * Math.PI / 180);
 const turnsSet = new Set(); for (const [n, pairs] of Object.entries(G.turns)) for (const [a, b] of pairs) turnsSet.add(n + ':' + a + ':' + b);
 const allRoutes = [];   // [router, route, variant]
 for (const [R, vr] of [[RT, 'base'], [RVT, 'F4552']]) {
-  for (const s of stands) for (const e of END_IDS) {
+  for (const s of mine) for (const e of END_IDS) {
     if (vr === 'F4552' && !(e === '18R' || e === '36L')) continue;
     for (const en of ['full'].concat(ROUTER.intersection[e] ? [ROUTER.intersection[e]] : [])) { const r = R.departure(s, e, { entry: en }); if (r) allRoutes.push([R, r, vr]); }
     const side = R.standSide(s, R.graph.ENDS[e].rw);
@@ -157,10 +222,15 @@ for (const [R, r, vr] of allRoutes) {
 // table lengths
 for (const [k, g] of Object.entries(T.groups)) {
   const [kind, a, b, vr] = k.split('|'); const R = vr === 'base' ? RT : RVT;
-  for (let i = 0; i < T.stands.length; i++) { if (g.leaf[i] < 0) continue; const s = T.stands[i];
+  for (let i = 0; i < T.stands.length; i++) { if (g.leaf[i] < 0 || !isMine.has(T.stands[i])) continue; const s = T.stands[i];
     if (kind === 'dep') { if (g.lenN[i] !== R.departure(s, a, { entry: b, geom: 'narrow' }).lenCm || g.lenW[i] !== R.departure(s, a, { entry: b, geom: 'wide' }).lenCm) lenTab++; }
     else { const sp = b === 'n' ? 0 : b === 'w' ? 3600 : 6500; const r = R.arrival(a, s, { spanCm: sp, geom: 'narrow' }); if (!r) { lenTab++; continue; } if (g.lenN[i] !== r.lenCm) lenTab++; if (g.lenW[i] !== R.arrival(a, s, { spanCm: sp, geom: 'wide' }).lenCm) lenTab++; } }
 }
+const vClosed = T.variants.F4552.closedLinks.length; let vUses = 0;
+for (const [R, r, vr] of allRoutes) if (vr === 'F4552' && r.links.some(([id]) => T.variants.F4552.closedLinks.includes(id))) vUses++;
+{ const c = sync('rules', { nRoutes, nTrans, nPieces, rwyUse, offList, foreign, turn100, notInTurns, oneWay, useBad, spanBad, pieceErr, pieceMax, sumBad, lenTab, holdBad, blockBad, pushRuns, pushNoRun, pushFb, vUses, maxTurn, rMinArc, pushMotion, pushSwing, lens, xDep });
+  ({ nRoutes, nTrans, nPieces, rwyUse, offList, foreign, turn100, notInTurns, oneWay, useBad, spanBad, pieceErr, pieceMax, sumBad, lenTab, holdBad, blockBad, pushRuns, pushNoRun, pushFb, vUses } = c); }
+check('F4552 variant: no route uses a closed link', vUses === 0, vClosed + ' closed links; ' + vUses + ' routes using one; ' + T.counts.variantRoutes + ' variant routes (' + T.counts.variantNull + ' without a route: arrivals leaving 18R/36L to the east, onto the closed taxiway B (B7, B8 and the east end connectors); no landings in the F4551 window anyway)');
 info('routes checked', nRoutes + ' (departures and arrivals, both variants, all span classes), ' + nTrans + ' taxi transitions, ' + nPieces + ' pieces');
 check('0 runway-link use outside the line-up', rwyUse === 0, rwyUse + ' (the line-up and the arrival roll lead are runway centreline pieces, not taxi links)');
 check('0 off-list runway crossings', offList === 0, offList + ' (18R/36L: H1-H7; 18L/36R: H1, H4, H7; F4552 / F4551: H4, H7)');
@@ -173,7 +243,7 @@ check('baked integer pieces = float length within 1 cm per piece', pieceErr === 
 check('table route lengths (narrow / wide geometry) == runtime rebuild', lenTab === 0, lenTab + ' mismatches');
 check('holds: line-up hold per departure, lead-in hold + vacate per arrival, a runway hold before every crossing', holdBad === 0, String(holdBad));
 check('blocks inside [0, route length]', blockBad === 0, String(blockBad));
-info('route lengths', 'departures median ' + q(lens.dep, 0.5).toFixed(0) + ' m, p90 ' + q(lens.dep, 0.9).toFixed(0) + ', max ' + Math.max(...lens.dep).toFixed(0) + '; arrivals median ' + q(lens.arr, 0.5).toFixed(0) + ' m, p90 ' + q(lens.arr, 0.9).toFixed(0) + ', max ' + Math.max(...lens.arr).toFixed(0));
+info('route lengths', 'departures median ' + q(lens.dep, 0.5).toFixed(0) + ' m, p90 ' + q(lens.dep, 0.9).toFixed(0) + ', max ' + mx(lens.dep).toFixed(0) + '; arrivals median ' + q(lens.arr, 0.5).toFixed(0) + ' m, p90 ' + q(lens.arr, 0.9).toFixed(0) + ', max ' + mx(lens.arr).toFixed(0));
 info('departures to 18R / 36L crossing 18L/36R', JSON.stringify(xDep));
 info('fillet radii', 'arcs ' + rMinArc.length + ', min ' + mn(rMinArc).toFixed(1) + ' m, p01 ' + q(rMinArc, 0.01).toFixed(1) + ', p10 ' + q(rMinArc, 0.1).toFixed(1) + ' m; below the B77W fillet floor 1.6 x 0.27 x wheelbase (' + (perfOf('B77W').rFilletMinCm / 100).toFixed(1) + ' m): ' + rMinArc.filter(r => r < perfOf('B77W').rFilletMinCm / 100).length + ', below the A321 floor (' + (perfOf('A321').rFilletMinCm / 100).toFixed(1) + ' m): ' + rMinArc.filter(r => r < perfOf('A321').rFilletMinCm / 100).length);
 check('push motion turns <= 100 deg (tail first over the run) and push-turns <= 100 deg', mx(pushMotion) <= 100 && mx(pushSwing) <= 100, 'run motion turns max ' + mx(pushMotion).toFixed(1) + ' deg; push-turn (swing) max ' + mx(pushSwing).toFixed(1) + ' deg, p50 ' + q(pushSwing, 0.5).toFixed(0));
@@ -247,6 +317,7 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
     if (r.push) { const refs = new Set(seq.slice(1, nPush).map(([id]) => L[id].ref).concat(r.push.swing != null ? [L[r.push.swing].ref] : []).filter(rf => rf && ROUTER.exclusiveLanes.includes(rf)));
       for (const rf of refs) { V4.pushLane++; if (!r.push.resources.includes('lane:' + rf)) V4.pushLaneMissing++; } }
   }
+  const N5b = sync('5b', { V1, V3, V4, nGeo }); nGeo = N5b.nGeo;
   check('V1: vertex stations = where the path passes the graph node (nearest point, <= 1 m)', V1.vErr === 0, V1.vErr + ' of ' + V1.verts + ' node vertices off by > 1 m (max ' + V1.vErrMax.toFixed(2) + ' m)');
   check('V1: link blocks where the path runs along their part of the link (+-16 m; parts cut off by a fillet excepted)', V1.blkBad === 0, V1.blkBad + ' of ' + V1.blocks + ' link blocks misplaced; ' + V1.blkCut + ' block parts never within 12 m of the path (fillet corner cuts of short links)' + (V1.blkBad ? '; e.g. ' + V1.ex.filter(x => x.startsWith('block')).slice(0, 2).join('; ') : ''));
   info('V1: link blocks with < 50 % of their window within 12 m of their link (the verifier\'s round-1 measure)', V1.blk12 + ' of ' + V1.blocks + ' (fillets cut the corners of short links)');
@@ -257,7 +328,7 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
   check('V3: driven path: no arc > 100 deg and no heading change > 100 deg within 40 m (AIP (mirror) AD 2.20 2.3.1 + 10 deg)', V3.bad === 0, V3.bad + ' of ' + V3.routes + ' routes; max arc ' + V3.arcMax.toFixed(1) + ' deg, max 40 m window ' + V3.winMax.toFixed(1) + ' deg' + (V3.ex.length ? '; ' + V3.ex.join('; ') : ''));
   check('V4: every metre on a one-at-a-time lane piece (Y1-Y3, M1-M6, L15-L17) inside a lane block of that ref', V4.laneUncovM === 0, V4.laneUncovM + ' of ' + V4.laneM + ' m uncovered');
   check('V4: push.resources holds the lane of an exclusive run or swing link', V4.pushLaneMissing === 0, V4.pushLaneMissing + ' of ' + V4.pushLane + ' missing');
-  info('fix round 1 geometry checks', nGeo + ' base routes (span class n) in ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s');
+  info('fix round 1 geometry checks', nGeo + ' base routes (span class n)');
 }
 
 // ------------------------------------------------------------------------------------------- 5c. fix round 2 (H1, M2, L1, C2, C4)
@@ -265,23 +336,23 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
 {
   const t0 = performance.now(); const q = {};
   const EXL = new Set(ROUTER.exclusiveLanes); const openL = L.filter(l => l.status === 'open' && l.use !== 'runway');
-  const GRID = 20; const grid = new Map(); const gk = (x, z) => Math.floor(x / GRID) + ',' + Math.floor(z / GRID);
+  const GRID = 20; const grid = new Map(); const ck = (cx, cz) => (cx + 4096) * 8192 + cz + 4096, gk = (x, z) => ck(Math.floor(x / GRID), Math.floor(z / GRID));
   for (const l of openL) for (let i = 1; i < l.pts.length; i++) { const a = l.pts[i - 1], b = l.pts[i]; const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5); for (let k = 0; k <= n; k++) { const key = gk(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); let c = grid.get(key); if (!c) grid.set(key, c = new Set()); c.add(l.id * 10000 + i); } }
   const cum = new Map(); const cumOf = (id) => { let c = cum.get(id); if (c) return c; const P = L[id].pts; c = [0]; for (let i = 1; i < P.length; i++) c.push(c[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); cum.set(id, c); return c; };
   // segments within d (m) of (x, z): [{id, i, t, d, ux, uz}]
   const near = (x, z, d) => { const out = []; const r = Math.ceil(d / GRID); const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID); const seen = new Set();
-    for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const c = grid.get((cx + a) + ',' + (cz + b)); if (!c) continue; for (const code of c) { if (seen.has(code)) continue; seen.add(code); const id = Math.floor(code / 10000), i = code % 10000; const P = L[id].pts; const A0 = P[i - 1], B0 = P[i]; const ex = B0[0] - A0[0], ez = B0[1] - A0[1], l2 = ex * ex + ez * ez; let t = l2 > 0 ? ((x - A0[0]) * ex + (z - A0[1]) * ez) / l2 : 0; t = Math.max(0, Math.min(1, t)); const dd = Math.hypot(A0[0] + ex * t - x, A0[1] + ez * t - z); if (dd <= d) out.push({ id, i, t, d: dd, ux: ex / Math.sqrt(l2), uz: ez / Math.sqrt(l2) }); } }
+    for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const c = grid.get(ck(cx + a, cz + b)); if (!c) continue; for (const code of c) { if (seen.has(code)) continue; seen.add(code); const id = Math.floor(code / 10000), i = code % 10000; const P = L[id].pts; const A0 = P[i - 1], B0 = P[i]; const ex = B0[0] - A0[0], ez = B0[1] - A0[1], l2 = ex * ex + ez * ez; let t = l2 > 0 ? ((x - A0[0]) * ex + (z - A0[1]) * ez) / l2 : 0; t = Math.max(0, Math.min(1, t)); const dd = Math.hypot(A0[0] + ex * t - x, A0[1] + ez * t - z); if (dd <= d) out.push({ id, i, t, d: dd, ux: ex / Math.sqrt(l2), uz: ez / Math.sqrt(l2) }); } }
     return out; };
   const blockId = (h) => { const c = cumOf(h.id); const tot = c[c.length - 1]; const nb = Math.max(1, Math.floor(Math.round(L[h.id].len * 100) / ROUTER.blockMinCm)); const f = (c[h.i - 1] + (c[h.i] - c[h.i - 1]) * h.t) / tot; return 'b:' + h.id + ':' + Math.min(nb - 1, Math.floor(f * nb)); };
   const junctions = G.nodes.filter(n => n.kind === 'junction' && (RT.graph.degree.get(n.id) || 0) >= 3);
   const jGrid = new Map(); for (const n of junctions) { const k = gk(n.x, n.z); if (!jGrid.has(k)) jGrid.set(k, []); jGrid.get(k).push(n); }
-  const nearJ = (x, z, d) => { const out = []; const r = Math.ceil(d / GRID); const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (const n of jGrid.get((cx + a) + ',' + (cz + b)) || []) if (Math.hypot(n.x - x, n.z - z) <= d) out.push(n); return out; };
+  const nearJ = (x, z, d) => { const out = []; const r = Math.ceil(d / GRID); const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (const n of jGrid.get(ck(cx + a, cz + b)) || []) if (Math.hypot(n.x - x, n.z - z) <= d) out.push(n); return out; };
   const H = { routes: 0, uncovM: 0, uncovRoutes: 0, gapFills: 0, pushes: 0, footMiss: 0, footLinks: 0, sweepMiss: 0, sweepLinks: 0, laneMiss: 0, laneN: 0, boxMiss: 0, ex: [], along: 0, alongBad: 0, cross: 0, crossM: 0, crossNoBox: 0, behind: 0, jPass: 0, jBad: 0, geoBoxes: 0 };
   const M2 = { n: 0, bad: 0, arcMax: 0, winMax: 0, ex: [] };
   for (const [R, r, vr] of allRoutes) {
     H.routes++;
     // (H1 a) every metre of the route inside some block (blocks of zero length, "behind", do not count)
-    let unc = 0; const iv = r.blocks.filter(b => b.s1Cm > b.s0Cm && b.res !== false); for (let sc = 0; sc <= r.lenCm; sc += 100) if (!iv.some(b => b.s0Cm <= sc && sc <= b.s1Cm)) unc++;   // (fix round 3: the tail-clear markers reserve nothing and do not count)
+    let unc = 0; const iv = r.blocks.filter(b => b.s1Cm > b.s0Cm && b.res !== false).sort((a, b) => a.s0Cm - b.s0Cm); let ii = 0, end = -1; for (let sc = 0; sc <= r.lenCm; sc += 100) { while (ii < iv.length && iv[ii].s0Cm <= sc) end = Math.max(end, iv[ii++].s1Cm); if (sc > end) unc++; }   // (fix round 3: the tail-clear markers reserve nothing and do not count)
     if (unc) { H.uncovRoutes++; H.uncovM += unc; if (H.ex.length < 4) H.ex.push('uncovered ' + r.kind + ' ' + r.stand + ' ' + unc + ' m'); }
     H.gapFills += r.gapFill || 0; H.behind += r.blocks.filter(b => b.behind).length;
     // (H1 d) one-at-a-time lanes by geometry on the route path: stretches with the nose gear within 3 m of a lane centreline;
@@ -328,6 +399,7 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
       M2.arcMax = Math.max(M2.arcMax, arc); M2.winMax = Math.max(M2.winMax, win); if (arc > 100 || win > 100.5) { M2.bad++; if (M2.ex.length < 4) M2.ex.push(r.stand + '>' + r.end + ' arc ' + arc.toFixed(1) + ' win ' + win.toFixed(1)); }
     }
   }
+  sync('5c', { H, M2 });
   check('H1: every metre of every route inside some block (all routes, both variants, all span classes; 1 m)', H.uncovM === 0, H.uncovM + ' m uncovered on ' + H.uncovRoutes + ' of ' + H.routes + ' routes; gap-fill stretches ' + H.gapFills + '; behind blocks (under the start-up fuselage at s = 0) ' + H.behind + (H.ex.filter(x => x.startsWith('uncovered')).length ? '; ' + H.ex.filter(x => x.startsWith('uncovered')).join('; ') : ''));
   check('H1: every link within 4 m of the start-up fuselage (push end -> tail along the push path and the straight body) in push.resources and a route block at s = 0; every junction within 15 m its box', H.footMiss === 0 && H.boxMiss === 0, H.footMiss + ' of ' + H.footLinks + ' link blocks missing, boxes missing ' + H.boxMiss + ' (' + H.pushes + ' departures)' + (H.ex.filter(x => x.startsWith('start-up')).length ? '; ' + H.ex.filter(x => x.startsWith('start-up')).slice(0, 3).join('; ') : ''));
   check('H1: every link within 4 m of the push sweep (stand -> push end + tail) in push.resources', H.sweepMiss === 0, H.sweepMiss + ' of ' + H.sweepLinks + ' missing' + (H.ex.filter(x => x.startsWith('sweep')).length ? '; ' + H.ex.filter(x => x.startsWith('sweep')).slice(0, 3).join('; ') : ''));
@@ -343,16 +415,17 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
   const atHold = (path, sc, rw) => { pathAt(path, sc, q); const x = q.x / 100, z = q.z / 100; const dmin = Math.min(...holdPts.filter(h => h[2] === rw).map(h => Math.hypot(h[0] - x, h[1] - z))); const lat = Math.abs((x - RWF[rw].p[0]) * RWF[rw].n[0] + (z - RWF[rw].p[1]) * RWF[rw].n[1]); return dmin <= 5 || Math.abs(lat - 90) <= 2; };
   const LH = { routes: 0, holds: 0, bad: 0, vac: 0, vacBad: 0, opp: 0, reCross: 0, ex: [] };
   for (const [R, vr] of [[RT, 'base'], [RVT, 'F4552']]) for (const e of END_IDS) { if (vr === 'F4552' && !(e === '18R' || e === '36L')) continue;
-    for (const x of R.exits(e, true)) for (const st of stands) { const r = R.arrival(x.id, st, {}); if (!r) continue; LH.routes++; if (r.exit.oppositeSide) LH.opp++; if (r.exit.reCross) LH.reCross++;
+    for (const x of R.exits(e, true)) for (const st of mine) { const r = R.arrival(x.id, st, {}); if (!r) continue; LH.routes++; if (r.exit.oppositeSide) LH.opp++; if (r.exit.reCross) LH.reCross++;
       for (const h of r.holds) { if (h.kind !== 'rwyhold') continue; LH.holds++; if (!atHold(r.path, h.sCm, h.runway)) { LH.bad++; if (LH.ex.length < 4) LH.ex.push(x.id + '>' + st + ' s ' + h.sCm); } }
       LH.vac++; if (!atHold(r.path, r.vacate.sCm, R.graph.ENDS[e].rw)) LH.vacBad++; } }
+  sync('L1', LH);
   check('L1: every runway hold and vacate point at a holding position / 90 m line on EVERY served arrival (all exits incl. rank 3 and far-end connectors, every stand, both variants)', LH.bad === 0 && LH.vacBad === 0, 'holds ' + LH.bad + ' of ' + LH.holds + ' off, vacate ' + LH.vacBad + ' of ' + LH.vac + ' off; ' + LH.routes + ' routes, ' + LH.opp + ' on an exit opposite the stand, ' + LH.reCross + ' re-crossing the landing runway (one runway occupancy to the far side)' + (LH.ex.length ? '; ' + LH.ex.join('; ') : ''));
   // (C4) span >= 36 m is served at full length even when an intersection entry is asked; (C2) toraCm in live mode
   const wf = RT.departure('233', '18R', { entry: 'H2', spanCm: 6480 }), nf = RT.departure('233', '18R', { entry: 'H2', spanCm: 3400 });
   const RLR = makeRouter(G, { stands: S, live: true, runwayEnds: runwayGeom(A) }); const lr = RLR.departure('233', '36L', {}), lh = RLR.departure('233', '36L', { entry: 'H6' });
   check('C4: span >= 36 m lines up at full length (an intersection request is served as full length, flagged); code C keeps the intersection', wf.entry === 'full' && wf.entryAsked === 'H2' && nf.entry === 'H2', 'B77W asked H2 -> ' + wf.entry + ' (' + (wf.entryNote || '') + '); A320 asked H2 -> ' + nf.entry);
   check('C2: lineup.toraCm / toraLeftCm also in live mode (runwayEnds from traj.js runwayGeom)', lr.lineup.toraCm === T.runwayEnds['36L'].toraCm && lr.lineup.toraLeftCm != null && lh.lineup.toraCm === T.runwayEnds['36L'].intersections.H6.toraCm, 'live 36L full ' + lr.lineup.toraCm + ' / left ' + lr.lineup.toraLeftCm + ', H6 ' + lh.lineup.toraCm);
-  info('fix round 2 geometry checks', H.routes + ' routes, ' + H.pushes + ' pushes in ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s');
+  info('fix round 2 geometry checks', H.routes + ' routes, ' + H.pushes + ' pushes');
 }
 
 // ------------------------------------------------------------------------------------------- 5d. fix round 3 (V3-1): tail clear
@@ -368,7 +441,7 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
   for (const c of ['n', 'w', 'x']) if (ROUTER.foot.tailCm[c] < tailRef[c]) T3.tailMiss++;
   // plus the departures of the wide span classes (allRoutes holds the departures of class n)
   const routes3 = allRoutes.slice();
-  for (const [R, vr] of [[RT, 'base'], [RVT, 'F4552']]) for (const st of stands) for (const e of END_IDS) { if (vr === 'F4552' && !(e === '18R' || e === '36L')) continue;
+  for (const [R, vr] of [[RT, 'base'], [RVT, 'F4552']]) for (const st of mine) for (const e of END_IDS) { if (vr === 'F4552' && !(e === '18R' || e === '36L')) continue;
     for (const sp of [3600, 6500]) { if (span.get(st) < sp) continue; const r = R.departure(st, e, { spanCm: sp }); if (r) routes3.push([R, r, vr]); } }
   for (const [R, r, vr] of routes3) {
     const ns = r.blocks.filter(b => b.noStop && b.s1Cm > b.s0Cm); const inNS = (x) => ns.some(b => b.s0Cm < x && x < b.s1Cm);
@@ -389,51 +462,12 @@ check('every departure has a geometric push (tail-first run + swing), no graph f
       const room = (h.sCm - prev.s1Cm) / 100, room0 = room + prev.tailCm / 100; T3.room.push(room); T3.room0.push(room0);
       if (room * 100 < lenRef[r.cls]) T3.roomShort++; if (room0 * 100 < lenRef[r.cls]) T3.roomShort0++; }
   }
-  check('V3-1: after every runway no-stop block (crossing, landing) and end box, the first plannable stop (a block boundary outside every no-stop block) leaves the whole aircraft behind the far end (largest nose-gear -> tail of the class: n ' + (tailRef.n / 100).toFixed(1) + ' / w ' + (tailRef.w / 100).toFixed(1) + ' / x ' + (tailRef.x / 100).toFixed(1) + ' m)', T3.bad === 0 && T3.tailMiss === 0, T3.bad + ' of ' + T3.n + ' events short (' + Object.entries(T3.byKind).map(([k, v]) => k + ' ' + v.bad + ' / ' + v.n).join(', ') + '); ' + T3.markers + ' tail-clear markers on ' + routes3.length + ' routes (all variants and span classes, departures of every class); ROUTER.foot.tailCm below a type of its class: ' + T3.tailMiss + (T3.ex.length ? '; ' + T3.ex.slice(0, 4).join('; ') : ''));
+  const tailMiss = T3.tailMiss; T3.nRoutes = routes3.length; if (MAIN) T3.tailMiss = 0; sync('5d', T3); T3.tailMiss = tailMiss;
+  check('V3-1: after every runway no-stop block (crossing, landing) and end box, the first plannable stop (a block boundary outside every no-stop block) leaves the whole aircraft behind the far end (largest nose-gear -> tail of the class: n ' + (tailRef.n / 100).toFixed(1) + ' / w ' + (tailRef.w / 100).toFixed(1) + ' / x ' + (tailRef.x / 100).toFixed(1) + ' m)', T3.bad === 0 && T3.tailMiss === 0, T3.bad + ' of ' + T3.n + ' events short (' + Object.entries(T3.byKind).map(([k, v]) => k + ' ' + v.bad + ' / ' + v.n).join(', ') + '); ' + T3.markers + ' tail-clear markers on ' + T3.nRoutes + ' routes (all variants and span classes, departures of every class); ROUTER.foot.tailCm below a type of its class: ' + T3.tailMiss + (T3.ex.length ? '; ' + T3.ex.slice(0, 4).join('; ') : ''));
   check('V3-1: no hold strictly inside a runway no-stop block or a tail-clear marker', T3.holdIn === 0, T3.holdIn + ' of ' + T3.holds + ' holds');
   info('V3-1: holds inside a no-stop junction box (round 0 on; a hold is a mandatory stop and overrides the box\'s no-stop flag, movement.md §8)', T3.holdBox + ' of ' + T3.holds + ' holds (' + JSON.stringify(T3.holdBoxK) + ')');
   info('V3-1: queue room behind a runway / line-up / end-box hold that follows a tail-clear stretch (hold back to the end of the no-stop sequence)', T3.room.length + ' holds: min ' + mn(T3.room).toFixed(0) + ' m, p10 ' + q(T3.room, 0.1).toFixed(0) + ', p50 ' + q(T3.room, 0.5).toFixed(0) + ' m (without the tail clear: min ' + mn(T3.room0).toFixed(0) + ', p50 ' + q(T3.room0, 0.5).toFixed(0) + ' m); shorter than the longest type of the class: ' + T3.roomShort + ' (without: ' + T3.roomShort0 + ')');
 }
-
-// ------------------------------------------------------------------------------------------- 6. end-arounds and wide crossings
-const west = stands.filter(s => RT.westOfWest(s));
-let eaN = 0, eaYes = 0, wN = 0, wH = 0, wEA = 0, xEA = 0, xN = 0; const eaExtra = [];
-for (const s of west) for (const e of ['18L', '36R']) for (const x of RT.exits(e).filter(x => x.side === 'west')) {
-  const r = RT.arrival(x.id, s, { spanCm: 0 }); eaN++; if (r.endAround) eaYes++;
-  if (span.get(s) >= 3600) { const w = RT.arrival(x.id, s, { spanCm: 4500 }); wN++; if (w.endAround) wEA++; const c = w.crossings.filter(c => c.runway === '18R/36L'); if (c.length && c.every(c => c.ref === ROUTER.wideCrossFree[e])) wH++; }
-  if (span.get(s) >= 6500) { const xx = RT.arrival(x.id, s, { spanCm: 6800 }); xN++; if (xx.endAround) xEA++; }
-}
-check('end-around for >= 90 % of span < 36 m west-side arrivals (east runway)', eaYes / eaN >= 0.9, eaYes + ' / ' + eaN + ' = ' + (100 * eaYes / eaN).toFixed(1) + ' %');
-check('span >= 65 m: never an end-around', xEA === 0, xEA + ' / ' + xN);
-check('span 36-65 m: cross 18R/36L via H2 (18L) / H6 (36R)', wH === wN, wH + ' / ' + wN + ' via H2 / H6, end-arounds ' + wEA);
-// V10: every exit the exit model can pick (rank 1-3 and the far-end connectors) and the real wide-body spans
-{
-  const SPANS = { B753: 3805, B763: 4757, B789: 6012, A332: 6030, A333: 6030, B744: 6444, A359: 6475, B77W: 6480 };
-  let n = 0, ok = 0, ea = 0; const bad = {};
-  for (const s of west) for (const e of ['18L', '36R']) for (const x of RT.exits(e, true).filter(x => x.side === 'west')) for (const [ty, sp] of Object.entries(SPANS)) {
-    if (span.get(s) < sp) continue; const r = RT.arrival(x.id, s, { spanCm: sp }); if (!r) continue; n++;
-    const c = r.crossings.filter(c => c.runway === '18R/36L'); if (r.endAround) ea++;
-    if (!r.endAround && c.length && c.every(c => c.ref === ROUTER.wideCrossFree[e])) ok++; else { const k = x.id + ' ' + (c.map(c => c.ref).join('+') || (r.endAround ? 'end-around' : 'none')); bad[k] = (bad[k] || 0) + 1; }
-  }
-  check('V10: span 36-65 m cross 18R/36L via H2 (18L) / H6 (36R) on EVERY exit incl. rank 3 and the far-end connectors (real spans 38-65 m)', ok === n && ea === 0, ok + ' / ' + n + ', end-arounds ' + ea + (Object.keys(bad).length ? ' ' + JSON.stringify(bad) : ''));
-}
-const southFlowEA = { N: 0, S: 0 }, northFlowEA = { N: 0, S: 0 };
-for (const s of west) for (const [e, acc] of [['18L', southFlowEA], ['36R', northFlowEA]]) for (const x of RT.exits(e).filter(x => x.side === 'west')) { const r = RT.arrival(x.id, s, { spanCm: 0 }); if (!r.endAround) continue; const refs = new Set(r.links.map(([id]) => L[id].ref)); if (refs.has('N') || refs.has('BN')) acc.N++; if (refs.has('S') || refs.has('BS')) acc.S++; }
-info('end-around side', 'south flow (18L): ROUTE-NORTH ' + southFlowEA.N + ', ROUTE-SOUTH ' + southFlowEA.S + '; north flow (36R): ROUTE-NORTH ' + northFlowEA.N + ', ROUTE-SOUTH ' + northFlowEA.S + ' (end boxes and holds on every one)');
-let ebOk = 0, ebN = 0; for (const s of west) for (const x of RT.exits('18L').filter(x => x.side === 'west')) { const r = RT.arrival(x.id, s, { spanCm: 0 }); if (!r.endAround) continue; ebN++; if (r.blocks.some(b => b.kind === 'endbox') && r.holds.some(h => h.kind === 'endbox')) ebOk++; }
-check('every end-around carries an 18R/36L end box and its hold', ebOk === ebN, ebOk + ' / ' + ebN);
-
-// ------------------------------------------------------------------------------------------- 7. exits, F4552
-const exitTxt = END_IDS.map(e => e + ': ' + RT.exits(e, true).map(x => (x.ref || 'end') + '/' + x.side[0] + x.rank + ' ' + (x.sCm / 100).toFixed(0)).join(', ')).join('; ');
-check('exits: named rapid exits only (unnamed links before the F4301 first exits excluded; + one far-end connector per side as the last resort)', END_IDS.every(e => RT.exits(e, true).every(x => x.ref || x.kind === 'end') && RT.exits(e).every(x => x.ref)), exitTxt);
-const f4301 = { '18L': { B4: 1850, A3: 1890 }, '36R': { A2: 1715, B3: 1950 } };   // F4301: first rapid exits from the DTHR (m)
-const dF = []; for (const [e, m] of Object.entries(f4301)) for (const [ref, d] of Object.entries(m)) { const x = RT.exits(e, true).find(x => x.ref === ref); dF.push((x.sCm - T.runwayEnds[e].thrSCm) / 100 - d); }
-info('F4301 first exits vs the graph (graph - NOTAM, m from the DTHR)', dF.map(d => d.toFixed(0)).join(', '));
-const vClosed = T.variants.F4552.closedLinks.length; let vUses = 0;
-for (const [R, r, vr] of allRoutes) if (vr === 'F4552' && r.links.some(([id]) => T.variants.F4552.closedLinks.includes(id))) vUses++;
-check('F4552 variant: no route uses a closed link', vUses === 0, vClosed + ' closed links; ' + vUses + ' routes using one; ' + T.counts.variantRoutes + ' variant routes (' + T.counts.variantNull + ' without a route: arrivals leaving 18R/36L to the east, onto the closed taxiway B (B7, B8 and the east end connectors); no landings in the F4551 window anyway)');
-const depV = Object.entries(T.groups).filter(([k]) => k.startsWith('dep') && k.endsWith('F4552')); const depVnone = depV.reduce((a, [, g]) => a + g.leaf.filter(x => x === -2).length, 0);
-check('F4552: every departure to 18R / 36L still has a route', depVnone === 0, depVnone + ' without');
 
 // ------------------------------------------------------------------------------------------- 8. pavement (option A swept planform; all routes' gear)
 const polys = [];
@@ -453,12 +487,12 @@ const pushPave = (list) => {   // every (stand, end) push of the list, class ref
     for (let t = 0; t <= tr.t1; t += 1000) { const pz = evalTraj(tr, t); n++; for (const p of gearOf(TY, pz.x, pz.z, pz.hdg)) if (!paved(p[0], p[1])) g++; for (const p of sweptSamples(TY, pz.x, pz.z, pz.hdg)) if (!paved(p[0], p[1])) o++; }
     gear += g; out += o; if (g || o) { bad.add(s); if (det.length < 8) det.push(s + '>' + e + ' (' + icao + '): gear ' + g + ', outline ' + o); }
   }
-  return { gear, out, n, bad, det };
+  return { gear, out, n, bad, det };   // (per shard; added in sync)
 };
-const PA = pushPave(oa);
+const PA = sync('PA', pushPave(oa.filter(s => isMine.has(s))));
 check('option A pushes (14 stands x 4 ends): gear points on pavement (class reference, 1 s samples incl. start-up)', PA.gear === 0, PA.gear + ' of ' + PA.n * 3 + ' gear samples off' + (PA.det.length ? '; ' + PA.det.join('; ') : ''));
 check('option A pushes (14 stands x 4 ends): swept planform on pavement (nose, tail, wing tips, half-span, tailplane tips)', PA.out === 0, PA.out + ' of ' + PA.n * 13 + ' outline samples off');
-const PAll = pushPave(stands.filter(s => !oa.includes(s)));
+const PAll = sync('PAll', pushPave(mine.filter(s => !oa.includes(s))));
 info('all other pushes (150 stands x 4 ends, tail-first run + swing)', 'gear ' + PAll.gear + ' of ' + PAll.n * 3 + ' samples off, outline ' + PAll.out + ' of ' + PAll.n * 13 + ' off, on ' + PAll.bad.size + ' stands' + (PAll.det.length ? ' (e.g. ' + PAll.det.slice(0, 4).join('; ') + ')' : ''));
 if (!QUICK) {
   // Gear on pavement, all base routes, the stand's class reference type (narrow geometry for C / B, wide for the others), 2 m
@@ -496,7 +530,7 @@ if (!QUICK) {
   const ndAt = (x, z) => { let best = null, bd = 60; for (const n of junc) { const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = n; } } return best; };
   const a = {}, b = {}, cq = {};
   const jobs = [];   // every stand x end: the departure (full length) and the arrivals over the stand side's exits (rank 1-3, far-end), the class reference's span
-  for (const st of S.stands) { if (!RT.graph.standNode.has(st.name)) continue; const { icao, T: TY } = typeOfCls(st.cls); const P = perfOf(icao);
+  for (const st of S.stands) { if (!isMine.has(st.name)) continue; const { icao, T: TY } = typeOfCls(st.cls); const P = perfOf(icao);
     for (const e of END_IDS) { jobs.push([RT.departure(st.name, e, { spanCm: P.spanCm }), P, TY]); const side = RT.standSide(st.name, RT.graph.ENDS[e].rw); for (const x of RT.exits(e, true).filter(x => x.side === side)) jobs.push([RT.arrival(x.id, st.name, { spanCm: P.spanCm }), P, TY]); } }
   for (const [r, P, TY] of jobs) {
     if (!r) continue;
@@ -514,14 +548,16 @@ if (!QUICK) {
       }
     }
   }
+  nS = sync('M1', { nS, C, jCnt }).nS;
   const fmt = (K) => 'nose ' + K.nose.join(' / ') + ', main wheels ' + K.main.join(' / ');
-  info('M1: gear on pavement, all base routes (class reference, 2 m; counts off DRAWN / LOAD-BEARING / halfWidth CORRIDOR; ' + nS + ' samples, 1 nose + 2 main wheels each)', 'displayed (oversteer): ' + fmt(C.shown) + ' (main off load-bearing ' + (100 * C.shown.main[1] / (2 * nS)).toFixed(3) + ' % on ' + C.shown.routes.size + ' routes); round-1 tractrix: ' + fmt(C.tract) + ' (' + (100 * C.tract.main[1] / (2 * nS)).toFixed(3) + ' %); chord: ' + fmt(C.chord) + ' (' + (100 * C.chord.main[1] / (2 * nS)).toFixed(3) + ' %); ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s');
+  info('M1: gear on pavement, all base routes (class reference, 2 m; counts off DRAWN / LOAD-BEARING / halfWidth CORRIDOR; ' + nS + ' samples, 1 nose + 2 main wheels each)', 'displayed (oversteer): ' + fmt(C.shown) + ' (main off load-bearing ' + (100 * C.shown.main[1] / (2 * nS)).toFixed(3) + ' % on ' + C.shown.routes.size + ' routes); round-1 tractrix: ' + fmt(C.tract) + ' (' + (100 * C.tract.main[1] / (2 * nS)).toFixed(3) + ' %); chord: ' + fmt(C.chord) + ' (' + (100 * C.chord.main[1] / (2 * nS)).toFixed(3) + ' %)');
   // (the chord model keeps both gears on the centreline by slipping sideways; it is the floor the OSM pavement allows)
   check('M1: the displayed main gear tracks the pavement: main wheels off the load-bearing pavement <= the chord model + 25 % and <= 1/3 of round 1\'s tractrix; displayed nose no worse than a nose on the centreline', C.shown.main[1] <= 1.25 * C.chord.main[1] && C.shown.main[1] * 3 <= C.tract.main[1] && C.shown.nose[1] <= C.chord.nose[1], 'main wheels: displayed ' + C.shown.main[1] + ', chord ' + C.chord.main[1] + ', tractrix ' + C.tract.main[1] + '; nose: displayed ' + C.shown.nose[1] + ', on the centreline ' + C.chord.nose[1]);
   const top = [...jCnt.entries()].sort((u, v) => v[1].n - u[1].n).slice(0, 15);
   info('M1: junctions with the most displayed main-wheel samples off the load-bearing pavement (for the taxi-graph owner)', top.map(([k, e]) => 'node ' + k + ' (' + e.x.toFixed(0) + ', ' + e.z.toFixed(0) + '; ' + [...new Set((RT.graph.adj.get(+k) || []).map(id => L[id].ref || L[id].kind))].join('/') + '): ' + e.n + ' on ' + e.routes.size + ' routes, ' + e.drawnOff + ' off drawn').join('; '));
-  fs.mkdirSync(path.join(ROOT, 'out/phase3/B/fix2'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'out/phase3/B/fix2/pavement_junctions.json'), JSON.stringify({ samples: nS, models: Object.fromEntries(MD.map(m => [m, { nose: C[m].nose, main: C[m].main, routes: C[m].routes.size }])), junctions: [...jCnt.entries()].sort((u, v) => v[1].n - u[1].n).map(([k, e]) => ({ node: k, x: +e.x.toFixed(1), z: +e.z.toFixed(1), refs: [...new Set((RT.graph.adj.get(+k) || []).map(id => L[id].ref || L[id].kind))], mainOffLB: e.n, drawnOff: e.drawnOff, routes: e.routes.size })) }, null, 1));
+  if (MAIN) fs.mkdirSync(path.join(ROOT, 'out/phase3/B'), { recursive: true });
+  if (MAIN) fs.writeFileSync(path.join(ROOT, 'out/phase3/B/pavement_junctions.json'), JSON.stringify({ samples: nS, models: Object.fromEntries(MD.map(m => [m, { nose: C[m].nose, main: C[m].main, routes: C[m].routes.size }])), junctions: [...jCnt.entries()].sort((u, v) => v[1].n - u[1].n).map(([k, e]) => ({ node: k, x: +e.x.toFixed(1), z: +e.z.toFixed(1), refs: [...new Set((RT.graph.adj.get(+k) || []).map(id => L[id].ref || L[id].kind))], mainOffLB: e.n, drawnOff: e.drawnOff, routes: e.routes.size })) }, null, 1));
 }
+if (!MAIN) { parentPort.postMessage(OUT); await new Promise(ok => setImmediate(ok)); process.exit(0); }
 console.log('\n' + (failed ? failed + ' FAILED' : 'all passed') + ' (' + results.length + ' checks)');
 process.exit(failed ? 1 : 0);

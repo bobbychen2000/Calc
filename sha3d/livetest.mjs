@@ -38,7 +38,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.ROOT || path.resolve(HERE, '..');   // repository root: serves /sha3d/... and /sfo3d/data/models/...
 const APP = '/' + path.relative(ROOT, HERE).split(path.sep).join('/') + '/';
 const OUT = process.env.OUT || path.join(HERE, 'out', 'live');
-fs.mkdirSync(OUT, { recursive: true });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.sfom': 'application/octet-stream', '.bin': 'application/octet-stream' };
 const MOCK = !!process.env.MOCK_RELAY;
 const RELAY = process.env.RELAY ? new URL(process.env.RELAY) : null;
@@ -46,17 +45,18 @@ const RELAY = process.env.RELAY ? new URL(process.env.RELAY) : null;
 const TRAFFIC = process.env.TRAFFIC === '1';
 const IDENTITY = process.env.IDENTITY === '1';
 const MOCK_OVERLAY = !!process.env.MOCK_OVERLAY;
+const underDocsDir = (f) => path.resolve(f).split(path.sep).includes('docs');
+const localOnly = (f) => !underDocsDir(f) && [path.join(HERE, 'out'), path.join(HERE, 'refs', 'cache')].some(d => { const r = path.relative(d, path.resolve(f)); return r === '' || (!r.startsWith('..') && !path.isAbsolute(r)); });
 {
-  const outAbs = path.resolve(OUT); const segs = outAbs.split(path.sep);
-  const inside = (d) => { const r = path.relative(d, outAbs); return r === '' || (!r.startsWith('..') && !path.isAbsolute(r)); };
-  const underDocs = segs.includes('docs');
-  if (IDENTITY && (underDocs || !(inside(path.join(HERE, 'out')) || inside(path.join(HERE, 'refs', 'cache'))))) {
+  const outAbs = path.resolve(OUT); const underDocs = underDocsDir(OUT);
+  if (IDENTITY && !localOnly(OUT)) {
     console.error(`IDENTITY=1 refused: OUT ${outAbs} is ${underDocs ? 'under docs/' : 'outside sha3d/out/ and sha3d/refs/cache/'} - identities observed elsewhere are shown only locally and never written into a file that could be committed (OD4)`);
     process.exit(2);
   }
   if (MOCK_OVERLAY && underDocs) { console.error('MOCK_OVERLAY=1 refused for output under docs/ (fabricated identities must not land in committed renders)'); process.exit(2); }
   if (IDENTITY) console.log('[harness] IDENTITY=1: /api/observed_elsewhere is passed through (local output only: ' + outAbs + ')');
 }
+fs.mkdirSync(OUT, { recursive: true });   // (after the gate: a refused run creates nothing)
 const NO_IDENTITY = JSON.stringify({ available: false, reason: 'harness: IDENTITY=1 not set (OD4)' });
 const OVERLAY_DAY = process.env.OVERLAY_DAY || '2026-11-12';
 // fabricated, obviously fake records (never a real flight): the overlay shape of tools/sim/observed_overlay.py / js/sim/identity.js
@@ -115,8 +115,9 @@ const server = http.createServer((req, res) => {
     res.statusCode = 404; return res.end('[]');
   }
   if (api) { res.statusCode = 404; return res.end(); }
-  if (/(^|\/)refs\//.test(url.pathname)) { res.statusCode = 403; return res.end(); }   // (P3-E: never refs/, as the relay)
-  const f = path.join(ROOT, decodeURIComponent(url.pathname === '/' ? APP + 'live.html' : url.pathname));
+  let p; try { p = path.posix.normalize(decodeURIComponent(url.pathname)); } catch (e) { res.statusCode = 400; return res.end(); }
+  if (/(^|\/)refs(\/|$)/i.test(p)) { res.statusCode = 403; return res.end(); }   // (P3-E: never refs/, as the relay; tested on the decoded path)
+  const f = path.join(ROOT, p === '/' ? APP + 'live.html' : p);
   if (!f.startsWith(ROOT)) { res.statusCode = 403; return res.end(); }
   fs.readFile(f, (e, d) => { if (e) { res.statusCode = 404; return res.end(); } res.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream'); res.setHeader('Cache-Control', 'no-store'); res.end(d); });
 });
@@ -139,7 +140,8 @@ page.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver|Automati
 page.on('pageerror', e => console.log('[pageerror]', e.message, e.stack && e.stack.split('\n').slice(0, 4).join(' | ')));
 // the sandbox has no route to Google Fonts: answer them locally (system fonts are used)
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-const shot = async (name, opts = {}) => { const f = path.join(OUT, name + '.png'); await page.screenshot({ path: f, ...opts }); console.log('shot', f); return f; };
+// (P3-E: a name with '../' can leave OUT - checked per file while identities may be on the page)
+const shot = async (name, opts = {}) => { const f = path.join(OUT, name + '.png'); if (IDENTITY && !localOnly(f) || MOCK_OVERLAY && underDocsDir(f)) throw new Error('shot refused: ' + f + ' is not a local-only path (OD4)'); await page.screenshot({ path: f, ...opts }); console.log('shot', f); return f; };
 const script = await import(path.resolve(process.argv[2]));
 const t0 = Date.now();
 try { await script.default({ page, shot, base, W, H, OUT, IDENTITY, TRAFFIC }); } catch (e) { console.log('SCRIPT FAILED', e); process.exitCode = 1; }

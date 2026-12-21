@@ -2794,15 +2794,24 @@ export class LiveGateSystem {
     const gi = this._gi || (this._gi = new Map(this.gates.map((g, i) => [g, i])));
     calls.sort((a, b) => (a.t - b.t) || (EV_ORDER[a.kind] - EV_ORDER[b.kind]) || (gi.get(a.g) - gi.get(b.g)) || (a.i - b.i));
     let snapped = 0, animated = 0;
+    // (the snapped calls come first: their rest-pose searches - parkNear: every bridge around the stand, per call - are
+    // collected and done once, for the final occupants, before the first animated call; with 130 occupied stands that is
+    // most of the cost of a jump)
+    const near = new Set(); let collect = true; this.parkNear = (g) => { near.delete(g); near.add(g); };
+    const parkAll = () => { if (!collect) return; collect = false; delete this.parkNear; const B = new Set(); for (const g of near) { B.add(g); for (const o of this.nearStands(g)) B.add(o); }
+      for (const g of B) if (g.bridge) this.parkUpdate(g, this._now, true); };
+    try {
     for (const c of calls) {
       if (c.t > t) continue;
-      const anim = c.t >= tH;
+      const anim = c.t >= tH; if (anim) parkAll();
       this.advance(c.t); this.step(Math.max(c.t, this._now ?? c.t));
       if (c.kind === 'dock') this.dockAt(c.g, c.o.typeKey, c.t, c.o.pose || null, c.o.icao || null, { freighter: c.o.freighter }, anim);
       else if (c.kind === 'undock') this.undockAt(c.g, c.t, anim);
       else this.pushAt(c.g, c.t, anim);
       if (anim) animated++; else snapped++;
     }
+    parkAll();
+    } finally { delete this.parkNear; }
     this.advance(t); this.step(Math.max(t, this._now ?? t));
     // 3. the service of every occupied stand (a field: GSE only, no timer)
     for (const o of occupants || []) { const g = o && (typeof o.gate === 'object' ? o.gate : byId.get(o.gate)); if (g && g.acType && o.service === 'cold') g._service = 'cold'; }
@@ -2928,7 +2937,8 @@ export class LiveGateSystem {
     this.lastBuild = { ms: +((typeof performance !== 'undefined' ? performance : Date).now() - p0).toFixed(1), rebuilt, gseHits, gsePlaced, deferred, groups: this._chunkSet.groups.length };
     return this.build(now, false);
   }
-  typeKeyOf(T) { if (!this._tk) { this._tk = new Map(); for (const [k, t] of Object.entries(TYPES)) if (t) this._tk.set(t, k); } return this._tk.get(T) || ''; }
+  typeKeyOf(T) { if (!this._tk || !this._tk.has(T)) { // (P3-E: business-jet types are registered late, fit.js typeForIcao)
+    this._tk = new Map(); for (const [k, t] of Object.entries(TYPES)) if (t) this._tk.set(t, k); } return this._tk.get(T) || ''; }
 }
 // (Phase 3 P3-E) resetTo(): calls older than this are snapped (their animations, settles, parks and holds are over: the
 // longest chain - an undock, its rest-height settle, the 180 s departure hold and the rest-pose return after it - is about

@@ -60,7 +60,10 @@ function main() {
   log('F4552 closed links', closed.ids.length, JSON.stringify(closed.report));
   // cross-check against the local NOTAM extraction if it is present (counts only; refs/cache is never read in a public checkout)
   const local = path.join(ROOT, 'refs/cache/notam/zsss_notams_2026-11.json');
-  let localCheck = 'local NOTAM extraction not present';
+  let localCheck = 'local NOTAM extraction not present', kept = '';
+  if (!fs.existsSync(local)) {   // no extraction in this checkout: keep the result of the last build that had one (data/SOURCES_routes.json)
+    try { const N = JSON.parse(read('SOURCES_routes.json')).inputs.notam; if (N.record.startsWith(F4552.id + ' ') && N.local_check) { localCheck = N.local_check; kept = ' (kept from the committed SOURCES_routes.json: no local extraction here)'; } } catch (e) { /* first build */ }
+  }
   if (fs.existsSync(local)) {
     try { const N = JSON.parse(fs.readFileSync(local)); const n = (N.notams || []).find(x => x.id === F4552.id);
       const refsHere = new Set(F4552.targets.flatMap(t => t.twy.concat(t.between || []))); const txt = n ? String(n.E || '') : '';
@@ -69,7 +72,7 @@ function main() {
       localCheck = n ? (missing.length ? 'local extraction names taxiways not in the record: ' + missing.length : 'record agrees with the local extraction (taxiway names)') : 'F4552 not in the local extraction';
     } catch (e) { localCheck = 'local extraction unreadable'; }
   }
-  log('F4552 vs local NOTAM extraction:', localCheck);
+  log('F4552 vs local NOTAM extraction:', localCheck + kept);
   const RV = makeRouter(G, { stands: S, live: true, closedLinks: closed.ids, crossOnly: F4552.crossOnly });
   const closedSet = new Set(closed.ids); const nodeOf = new Map(G.nodes.map(n => [n.id, n]));
   // a base route needs the variant when it uses a closed link or crosses a runway outside F4551's crossing list

@@ -36,7 +36,7 @@ const q = (a, p) => { if (!a.length) return null; const s = a.slice().sort((x, y
 const REF = { B: 'crj9', C: 'a321', CL: 'b753', D: 'b763', E: 'a333', EL: 'b77w', F: 'b748' };
 
 export async function buildTable() {
-  const E = await bootGateEngine();
+  const E = await bootGateEngine(); const GSY = await import('../../js/live/gate_sync.js');
   const si = standIns();
   const t0 = performance.now();
   const R = E.gatesMod.gateTimes(E.sys, E.gates, null, { standIns: si });
@@ -62,7 +62,8 @@ export async function buildTable() {
       pose: 'the type parked by the stop convention: nose wheel on the stand stop node (gate_system.js standTip), stand heading; 238A / 259A on the base stand bridges with their own pose',
       fit: 'the engine accepted types (span <= stand max + 0.6 m, length <= max + 2 m) plus the drawn model of each stand-in type whose own span and length fit (sha_sim_inputs params.standIns)',
     },
-    rules: { dockAfterOnblockS: 20, undockLead: 'max(150 s, undock_s + 15 s) before off-block', src: 'inf (design §1.5 / §4.3; sfo3d DOCK_WAIT_MS 20 s)' },
+    rules: { dockAfterOnblockS: GSY.DOCK_AFTER_ONBLOCK_S, undockLeadMinS: GSY.UNDOCK_LEAD_MIN_S, undockLeadMarginS: GSY.UNDOCK_LEAD_MARGIN_S,
+      undockLead: 'max(undockLeadMinS, undock_s + undockLeadMarginS) before off-block', src: 'inf (design §1.5 / §4.3; sfo3d DOCK_WAIT_MS 20 s)' },
     inputs: INPUT_FILES.concat(['data/sha_sim_inputs.json params.standIns']),
     stats: { stands: Object.keys(stands).length, bridgeStands: Object.keys(stands).filter(n => !R.alt[n]).length, altPositions: Object.keys(R.alt).length, entries: all.length,
       classReference: { n: ref.length, dock_s: st(ref, 0), undock_s: st(ref, 1), hurry_s: st(ref, 2), pushClear_s: st(ref, 3) },

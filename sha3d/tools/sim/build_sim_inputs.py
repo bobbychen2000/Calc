@@ -4,6 +4,11 @@ inputs of the Phase 3 day plan (docs/phase3/design.md s.2.1, s.7.1 SimInputs; pa
 
   python3 -I tools/sim/build_sim_inputs.py           build (needs the local refs/cache inputs; deterministic)
   python3 -I tools/sim/build_sim_inputs.py --check   rebuild in memory and compare with the committed files (exit 1 on a diff)
+  python3 -I tools/sim/build_sim_inputs.py --refresh-routes [--check]
+                                                     after a rebuild of data/sha_routes.json (P3-B), without the local
+                                                     refs/cache inputs: recompute only what comes from the route table (taxi
+                                                     medians and estimates, its hashes), keep everything else byte for byte,
+                                                     print the field-level diff (--check: write nothing, exit 1 if stale)
 
 AGGREGATES ONLY (OD4). The local observed-elsewhere tables (refs/cache/observed_elsewhere/sha_observed_<day>.json, never
 committed) are read for counts: per airline x ICAO type, per airline international / HMT, same-airframe turnaround
@@ -18,7 +23,7 @@ times are inferred (far-end time -/+ far taxi -/+ air time).
 
 NOTAM effect records: ids, windows and targets only (OD3 short facts), from the local parse of the eAIP NOTAM Summary.
 """
-import argparse, datetime as dt, hashlib, json, math, os, re, statistics, sys
+import argparse, copy, datetime as dt, hashlib, json, math, os, re, statistics, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))                  # sha3d/
@@ -344,16 +349,22 @@ def notam_records():
 
 
 # ------------------------------------------------------------------------------------------------ build
-def taxi_estimates():
+def taxi_estimates(table=None):
     """median taxi lengths per side from the route table (P3-B data/sha_routes.json) -> taxi-in / taxi-out estimates (s)
-    [inf: average taxi speed and fixed times]. Falls back to the design medians if the table is missing."""
+    [inf: average taxi speed and fixed times]. Falls back to the design medians if the table is missing. table: the bytes of
+    the route table (--refresh-routes: read once, so the medians and the hashes come from the same file); every median must
+    then exist (no fallback)."""
     p = os.path.join(ROOT, 'data', 'sha_routes.json')
     stands = json.load(open(os.path.join(ROOT, 'data', 'sha_stands.json')))['stands']
     side = {s['name']: ('T1' if s['area'].startswith(('T1', 'east')) else 'BIZ' if s['area'].startswith('business') else 'T2') for s in stands}
     V, ARR_FIX, DEP_FIX = 7.0, 60, 390      # m/s average, s (lead-in + stop), s (push 120 + start-up 90 + queue / line-up 180) [inf]
     med = {}
-    if os.path.exists(p):
-        R = json.load(open(p))
+    if table is None and os.path.exists(p):
+        table, strict = open(p, 'rb').read(), False
+    else:
+        strict = table is not None
+    if table is not None:
+        R = json.loads(table)
         names = R['stands']
 
         def lens(keys, sd):
@@ -374,16 +385,18 @@ def taxi_estimates():
                'BIZ': {'dep': lens(['dep|18R|full|base', 'dep|36L|full|base'], 'BIZ'),
                        'arr': lens(['arr|18L:A3|n|base', 'arr|36R:A2|n|base'], 'BIZ')}}
     fb = {'T1': {'dep': 2500, 'arr': 1550}, 'T2': {'dep': 2261, 'arr': 4800}, 'BIZ': {'dep': 2300, 'arr': 1700}}
+    if strict and any(v is None for m in med.values() for v in m.values()):
+        sys.exit('data/sha_routes.json has no lengths for some side (group keys changed?): nothing written')
     out = {}
     for sd in ('T1', 'T2', 'BIZ'):
         dm = (med.get(sd) or {}).get('dep') or fb[sd]['dep']
         am = (med.get(sd) or {}).get('arr') or fb[sd]['arr']
         out[sd] = {'inS': int(round(am / V + ARR_FIX)), 'outS': int(round(dm / V + DEP_FIX)), 'medArrM': int(round(am)), 'medDepM': int(round(dm))}
-    return out, {'avgTaxiMs': V, 'arrFixS': ARR_FIX, 'depFixS': DEP_FIX, 'routeTable': rel(p) if os.path.exists(p) else None,
+    return out, {'avgTaxiMs': V, 'arrFixS': ARR_FIX, 'depFixS': DEP_FIX, 'routeTable': rel(p) if table is not None else None,
                  'basis': 'median route length per side (route table: departures to 18R / 36L, arrivals from the first rapid exit on '
                           'the side) / 7 m/s average (design s.4.4 caps) + 60 s (arrival lead-in) or 390 s (push 120 + start-up 90 + '
                           'queue / line-up 180) [inf]',
-                 'src': 'inf'}, (sha16(p) if os.path.exists(p) else None)
+                 'src': 'inf'}, (hashlib.sha256(table).hexdigest()[:16] if table is not None else None)
 
 
 def build():
@@ -684,7 +697,7 @@ def sources(inputs):
                 'callsigns a day; nothing beyond the committed counts); no identity, no per-flight time',
             'published': 'published schedule facts, not observed-elsewhere data (HKG: DATA.GOV.HK terms; TSA: OGDL v1.0); the only '
                          'section where flight numbers occur; allow-listed by tools/sim/audit_identity.py only for flight numbers '
-                         'that occur in refs/cache/schedules_open/',
+                         'that occur in refs/cache/schedules_open/ or while the section is unchanged (its pinned sha256)',
             'notams': 'NOTAM effect records (ids, windows, targets) from the CAAC eAIP NOTAM Summary (OD3 short facts)',
             'params': 'design parameters [inf], each with its basis',
         },
@@ -700,10 +713,90 @@ def render(inputs):
     return js, json.dumps(inputs, ensure_ascii=False, indent=1) + '\n'
 
 
+# ------------------------------------------------------------------------------------------------ --refresh-routes
+ROUTES = 'data/sha_routes.json'
+ROUTE_FIELDS = ('params.taxi.', 'params.taxiBasis.', f'inputs_sha256_16[{ROUTES}]')
+
+
+def field_diff(a, b, path=''):
+    """[(field path, old, new)] of two JSON values (the key itself in brackets when it holds a dot or a slash)"""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in list(a) + [k for k in b if k not in a]:
+            sub = f'{path}[{k}]' if re.search(r'[./]', k) else f'{path}.{k}' if path else k
+            out += field_diff(a.get(k), b.get(k), sub)
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in field_diff(x, y, f'{path}[{i}]')]
+    return [] if json.dumps(a) == json.dumps(b) else [(path, a, b)]
+
+
+def refresh_routes(check):
+    """the committed inputs with only the values that come from data/sha_routes.json recomputed (no refs/cache needed)"""
+    old_js, old_json, old_src = [open(p, encoding='utf-8').read() for p in (OUT_JS, OUT_JSON, OUT_SRC)]
+    old, src = json.loads(old_json), json.loads(old_src)
+    dump_src = lambda o: json.dumps(o, ensure_ascii=False, indent=1) + '\n'
+    if render(old) != (old_js, old_json) or dump_src(src) != old_src:
+        sys.exit('the committed inputs are not this generator\'s output (edited by hand, or .js and .json differ): nothing written')
+    rec = old['inputs_sha256_16']
+    stale = [k for k, h in rec.items() if not re.search(r'\(local\)$|^refs/', k) and k != ROUTES
+             and (not os.path.exists(os.path.join(ROOT, k)) or sha16(os.path.join(ROOT, k)) != h)]
+    if 'data/sha_stands.json' in stale:              # the medians are per side of the stands: a mix of two states otherwise
+        sys.exit('data/sha_stands.json changed since the last full build: run the full build where refs/cache exists; nothing written')
+    try:
+        table = open(os.path.join(ROOT, ROUTES), 'rb').read()
+        json.loads(table)
+    except (OSError, ValueError) as e:
+        sys.exit(f'{ROUTES} could not be read ({type(e).__name__}; being rebuilt?): nothing written')
+    new, nsrc = copy.deepcopy(old), copy.deepcopy(src)
+    new['params']['taxi'], new['params']['taxiBasis'], rec16 = taxi_estimates(table)
+    new['inputs_sha256_16'][ROUTES] = rec16
+    for f in nsrc['files']:
+        if f['path'] == ROUTES:
+            f['sha256'] = hashlib.sha256(table).hexdigest()
+    d1, d2 = field_diff(old, new), field_diff(src, nsrc)
+    if any(not f.startswith(ROUTE_FIELDS) for f, _, _ in d1) or len(d2) > 1:
+        sys.exit('internal error: a field that does not come from the route table would change; nothing written')
+    for name, d in ((rel(OUT_JSON) + ' / .js', d1), (rel(OUT_SRC), d2)):
+        print(f'{name}: {len(d)} field(s) ' + ('differ' if check else 'changed'))
+        for f, x, y in d:
+            print(f'  {f}: {json.dumps(x)} -> {json.dumps(y)}')
+    if stale:
+        print('note: other committed sources changed since the last full build and are NOT refreshed here: ' + ', '.join(stale))
+    if check:
+        print('check:', 'STALE against ' + ROUTES if d1 or d2 else 'current with ' + ROUTES)
+        sys.exit(1 if d1 or d2 else 0)
+    if not (d1 or d2):
+        print('nothing to write: already current with ' + ROUTES)
+        return
+    js, js_json = render(new)
+    for p, txt in ((OUT_JS, js), (OUT_JSON, js_json), (OUT_SRC, dump_src(nsrc))):
+        with open(p + '.tmp', 'w', encoding='utf-8') as f:
+            f.write(txt)
+        os.replace(p + '.tmp', p)
+    print(f'written: {rel(OUT_JS)}, {rel(OUT_JSON)}, {rel(OUT_SRC)}; now run node tools/sim/test_plan.mjs')
+
+
+def missing_local():
+    """the local (gitignored) inputs of a full build that are not here"""
+    need = [os.path.join(OBS_DIR, f'sha_observed_{d}.json') for d in OBS_DAYS] + [os.path.join(OBS_DIR, 'SOURCES.json')]
+    need += [os.path.join(REFS, 'notam', f) for f in ('zsss_notams_2026-11.json', 'SOURCES.json')]
+    need += [os.path.join(REFS, 'schedules_open', sub, 'SOURCES.json') for sub in ('hkia', 'tsa')]
+    return [rel(p) for p in need if not os.path.exists(p)]
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--check', action='store_true', help='write nothing; exit 1 when the committed files differ')
+    ap.add_argument('--refresh-routes', action='store_true', help='recompute only the values that come from data/sha_routes.json')
     a = ap.parse_args()
+    if a.refresh_routes:
+        refresh_routes(a.check)
+        return
+    miss = missing_local()
+    if miss:
+        sys.exit(f'full build not possible here: {len(miss)} local input(s) missing (refs/cache is gitignored): ' + ', '.join(miss)
+                 + '\nafter a route-table rebuild use --refresh-routes; nothing written')
     inputs = build()
     js, js_json = render(inputs)
     src = json.dumps(sources(inputs), ensure_ascii=False, indent=1) + '\n'

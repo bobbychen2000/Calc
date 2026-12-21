@@ -343,15 +343,16 @@ function endOf(p, out) {
 }
 // ------------------------------------------------------------------------------------------ deterministic sine / cosine
 // (fix round 3, V3-2: the display gear follower became an input of the commit path's main-gear speed caps, traj.js)
-// + - * / and Math.round only: x = q pi/2 + r, |r| <= pi/4, Horner-form Taylor polynomials to r^27 (|error| < 1e-16)
-const SC_N = 13;
+// + - * / and Math.round only: x = q pi/2 + r, |r| <= pi/4, Horner-form Taylor polynomials to r^17 (|error| < 1e-16)
+// (fix round 4: constant coefficients 1 / k! and an unrolled polynomial instead of 13 pairs divided out per call)
+const S3 = -1 / 6, S5 = 1 / 120, S7 = -1 / 5040, S9 = 1 / 362880, S11 = -1 / 39916800, S13 = 1 / 6227020800, S15 = -1 / 1307674368000, S17 = 1 / 355687428096000;
+const C2 = -1 / 2, C4 = 1 / 24, C6 = -1 / 720, C8 = 1 / 40320, C10 = -1 / 3628800, C12 = 1 / 479001600, C14 = -1 / 87178291200, C16 = 1 / 20922789888000;
 /** [sin x, cos x] for any finite x (into out), identical in every IEEE 754 engine */
 export function sinCosDet(x, out = [0, 0]) {
-  const q = Math.round(x / PI_2); const r = x - q * PI_2; const r2 = r * r;
-  let sn = 1, cs = 1;
-  for (let k = SC_N; k >= 1; k--) { sn = 1 - r2 / ((2 * k) * (2 * k + 1)) * sn; cs = 1 - r2 / ((2 * k - 1) * (2 * k)) * cs; }
-  sn *= r;
-  const m = ((q % 4) + 4) % 4;
+  const q = Math.round(x / PI_2), r = x - q * PI_2, y = r * r;
+  const sn = r * (1 + y * (S3 + y * (S5 + y * (S7 + y * (S9 + y * (S11 + y * (S13 + y * (S15 + y * S17))))))));
+  const cs = 1 + y * (C2 + y * (C4 + y * (C6 + y * (C8 + y * (C10 + y * (C12 + y * (C14 + y * C16)))))));
+  const m = q & 3;
   if (m === 0) { out[0] = sn; out[1] = cs; } else if (m === 1) { out[0] = cs; out[1] = -sn; } else if (m === 2) { out[0] = -sn; out[1] = -cs; } else { out[0] = -cs; out[1] = sn; }
   return out;
 }
@@ -371,6 +372,29 @@ export function pointAtDet(path, sCm, out = {}) {
   out.x = g.cx + rx * c - rz * sn; out.z = g.cz + rx * sn + rz * c;
   out.hx = g.hx * c - g.hz * sn; out.hz = g.hx * sn + g.hz * c;
   return out;
+}
+/**
+ * pointAtDet for a sweep along a path (fix round 4): the pieces in one flat array and the piece of the last station remembered.
+ * at(s) sets x, z (cm) and hx, hz (unit tangent); the values are those of pointAtDet. from: a cursor on the same path to share
+ * the array with.
+ */
+export class PathCursor {
+  constructor(path, from = null) {
+    const P = path.pieces, n = P.length; this.n = n; this.i = 0; this.x = 0; this.z = 0; this.hx = 0; this.hz = -1; this.end = path; if (from) { this.K = from.K; return; }
+    const K = this.K = new Float64Array(11 * n);   // s0, lenCm, line length | signed arc angle, x0, z0, hx, hz, cx, cz, x0 - cx, z0 - cz (cx = NaN: a line)
+    for (let i = 0, o = 0; i < n; i++, o += 11) { const p = P[i], g = p.g, arc = p.kind === 'arc'; K[o] = p.s0Cm; K[o + 1] = p.lenCm; K[o + 2] = arc ? p.turn * g.th : g.len; K[o + 3] = g.x0; K[o + 4] = g.z0; K[o + 5] = g.hx; K[o + 6] = g.hz;
+      if (arc) { K[o + 7] = g.cx; K[o + 8] = g.cz; K[o + 9] = g.x0 - g.cx; K[o + 10] = g.z0 - g.cz; } else K[o + 7] = NaN; }
+  }
+  at(s) {
+    const K = this.K, last = this.n - 1; if (last < 0) return this;
+    let i = this.i; while (i < last && K[11 * i + 11] <= s) i++; while (i > 0 && K[11 * i] > s) i--; this.i = i;
+    const o = 11 * i; let u = (s - K[o]) / K[o + 1]; const hx = K[o + 5], hz = K[o + 6];
+    if (s <= 0) { this.x = K[o + 3] + hx * s; this.z = K[o + 4] + hz * s; this.hx = hx; this.hz = hz; return this; }
+    if (u > 1) { if (i === last) { const p = this.end.pieces[last]; endOfDet(p, this); const ex = s - p.s0Cm - p.lenCm; this.x += this.hx * ex; this.z += this.hz * ex; return this; } u = 1; }
+    const cx = K[o + 7]; if (cx !== cx) { const d = u * K[o + 2]; this.x = K[o + 3] + hx * d; this.z = K[o + 4] + hz * d; this.hx = hx; this.hz = hz; return this; }
+    sinCosDet(u * K[o + 2], _sc); const c = _sc[1], sn = _sc[0], rx = K[o + 9], rz = K[o + 10];
+    this.x = cx + rx * c - rz * sn; this.z = K[o + 8] + rx * sn + rz * c; this.hx = hx * c - hz * sn; this.hz = hx * sn + hz * c; return this;
+  }
 }
 function endOfDet(p, out) {
   const g = p.g;
