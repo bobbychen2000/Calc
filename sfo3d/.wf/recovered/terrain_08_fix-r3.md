@@ -1,0 +1,136 @@
+# terrain: fix:terrain:r3  (journal wf_5145499a-908)
+
+- **branch**: wf/terrain-r3
+- **commit**: ca0d961
+- **summary**: Fix round 3 is committed on wf/terrain-r3 (HEAD ca0d961, not pushed), but the re-renders have not been looked at yet: the r3 render job is still queued behind two other workflows' renders.
+
+What was fixed:
+- Dams (TR2-1): the Crystal Springs / San Andreas dams are now drawn from 3DEP 1 m patches, and the lake bank lift is capped at 1.5 m. Against 420 EPQS points, height() is off by p50/p95/max 0.07/0.36/1.32 m; it was +37 m in r2b.
+- Water floor (TR2-2, TR2-3): floorAt is never below the water plane (y = 0), and flat-zone water returns 0 instead of GROUND_Y. A new traffic invariant, vert.water, counts 0.
+- Flyover decks (look-r2-5): 39 deck profiles measured on 3DEP lidar class 17, with 110 inferred piers. Their motorway ribbons are no longer draped into the ground bakes, and no deck end hangs in the air.
+- Deck geometry (this session): every deck end stood a 0.85 m wall across the carriageway, and the end faces faced inward. Each end now closes only the deck body and the two barrier caps, facing outward. Every deck built and checked on its own: all 3,918 outer, 3,918 inner and 234 end faces face the right way.
+- Hills (look-r2-2): added within-class albedo variation at the Landsat-measured strength (CV 0.039 -> 0.22).
+- Cemeteries (look-r2-3): OSM cemetery outlines are now a signed-distance field in regionC.A, giving crisp edges and no procedural city inside. The lawn colour was measured on the Colma cemeteries.
+- Docs (TR2-4): terrain.md §6 (the modification notice the 3DEP licence asks for), §8, §9 and §10 are corrected. The doc also gains the deck notes, a §13 table of dispositions, and a precise root cause for the layers not drawn (tracks, streets, rail).
+- T9: the Overpass terms are recorded in the OSM SOURCES records.
+- T10: the Hayward burial figure is corrected to 5.7 m, from 3DEP.
+
+Not fixed:
+- San Mateo-Hayward Bridge (look-r2-4): not drawn, because no deck height over the water was found in any fetched source.
+- Hill fire roads, the street grid and the Caltrain berm (look-r2-2 remainder, look-r2-6, look-r2-7): not done. All twelve land-cover channels are in use, and the city bakes' alpha also flattens the shading normal, which is wrong for a fire road on a slope.
+- Haze over the hills (look-r2-1, look-r2-8): the cause is the sky model's aerial perspective on the environment track, not the terrain data.
+- Other tracks' findings: look-r2-9 goes to the static/landside track. look-r2-10 is already handled by record3.mjs on wf/issues-r2c, which I read on that branch.
+
+The harness refused to let me write REPORT.md, so the dispositions are in this output and in terrain.md §13.
+- **checks**: 
+  - [1]
+    - **name**: check_terrain.mjs --bench (SFO_CACHE=/home/user/Calc/sfo3d/refs/cache)
+    - **result**: 79/79 on the final code (rerun after the deck fix). Vertices: high 847,236, low 272,731. height() takes 0.21-0.22 us. Without SFO_CACHE the dam EPQS gate cannot find its reference file (74/75).
+  - [2]
+    - **name**: test_c3.mjs (environment close-out)
+    - **result**: 40/40
+  - [3]
+    - **name**: traffic invariants (tools/live/invariants.mjs, steps 15 and 30)
+    - **result**: The other classes are identical to r2b. The new class vert.water is 0.
+  - [4]
+    - **name**: deck geometry, each deck built alone (r3/py/deck_side_own.mjs)
+    - **result**: Outer faces 3,918, 0 inward. Inner barrier faces 3,918, 0 outward. End quads 234, 0 inward. Deck top 7,836 vertices all up, soffit 7,836 all down.
+  - [5]
+    - **name**: deck ends, synthetic deck (r3/py/deck_ends_syn.mjs)
+    - **result**: bad 0: all 6 end quads face outward, and nothing rises above the deck top across the carriageway.
+  - [6]
+    - **name**: deck top vs the drawn ground (r3/py/deck_geo_test.mjs)
+    - **result**: 0 of 1,998 samples more than 0.3 m below the drawn ground.
+  - [7]
+    - **name**: deck ends on the ground (build report and JS gate)
+    - **result**: 0 of 78 ends hanging. Ground-end |dy| p50 0.08 m, max 0.67 m.
+  - [8]
+    - **name**: cemetery field gate
+    - **result**: All 44 probes 30 m or more inside a cemetery and all 34 probes 60 m or more outside decode correctly. GGNC is present, 127 m deep.
+  - [9]
+    - **name**: phone artifact build (tools/build3/phone_artifact.sh HEAD)
+    - **result**: Built from b0be588, after the deck fix: sfo_phone_test.html 5,603,202 B, 274 files, 87.8 MB. The headless low-tier load (phone_load.mjs) is queued in the same render job and has not run yet.
+  - [10]
+    - **name**: renders (live3 views, old-renderer compile check, phone screenshot)
+    - **result**: NOT RUN YET. run_all.sh is queued under flock -o on the render lock (PID 30094), behind the film-issues job (26919) and one more queued job (29991). No r3 render has been produced or looked at.
+- **open_questions**: 
+  - Renders are pending. Background job bf79u183a (run_all.sh under the render lock) will write r3/app/r3_<view>.png, including r3_climb_fwd_nofog.png, plus r3/old/old_*.png and r3/phone_shots/phone_low_climb_u05.png, with logs in r3/logs/render_all.log, render_r3a.log, render_old.log and phone_load.log. Nobody has looked at them yet. They need checking for the decks and piers (deck_low, deck_piers, climb_u05), the cemetery edges (cem_ggnc, cem_colma), hill variation, the dams (dam_lcs) and the no-fog A/B, and against the reviewer's r2b renders.
+  - San Mateo-Hayward Bridge (look-r2-4): no measured deck profile over the water. The lidar has class-17 points only on the western approach (5,069 points), and no fetched source has the trestle or high-rise profile. Caltrans as-built drawings or a survey source would be needed.
+  - Golden Gate National Cemetery's own colour is not measured (no cached Landsat window covers it). It uses the Colma cemeteries' turf colour, which matches class 21.
+  - Landsat 9 SR was used for measurement (palette and the within-class variation strength), beyond the owner's NAIP-only wording. It was never used as a texture. Needs the owner's confirmation.
+  - I updated the OSM SOURCES.json records in place under /home/user/Calc/sfo3d/refs/cache/ (osm_motorways, osm_landuse; new osm_cemeteries). They are not committed because tools/cache/sync.py was not run (the integrator runs it). The pre-edit copies are in scratchpad wf/terrain/r3/.
+  - Hill fire roads, the OSM street grid and the Caltrain berm (look-r2-2 remainder, look-r2-6, look-r2-7) each need a new land-cover plane or a decal pass in both renderers. All twelve current channels are in use. This needs a decision or a later round.
+  - The harness refused to let me write REPORT.md in the scratchpad. The dispositions are in this output and in sfo3d/docs/research/terrain.md §13.
+- **dispositions**: 
+  - [1]
+    - **id**: truth-r2-TR2-1
+    - **action**: fixed
+    - **reason**: Both dams are drawn from 3DEP 1 m DEM patches (2 m lattice), checked against EPQS. The bank lift is capped at 1.5 m (LAKE_LIFT_MAX 1.0, freeboard 0.5) and the patches are applied first in demY. Against 420 EPQS points: height() p50/p95/max 0.07/0.36/1.32 m (r2b: +37 m); drawn mesh rms 0.41/0.53 m at steps 15/30; spill outside the lake 1.04/1.20 m; largest remaining lift 1.46 m. New gates in check_terrain.mjs; terrain.md §4.1 and §4.3.
+  - [2]
+    - **id**: truth-r2-TR2-2
+    - **action**: fixed
+    - **reason**: floorAt over water is never below y = 0: 410,881 gate points pass. A new invariant class, vert.water, counts 0 in replay. terrain.md §4.4.
+  - [3]
+    - **id**: truth-r2-TR2-3
+    - **action**: fixed
+    - **reason**: Flat-zone cells with height() < 0 (NAIP water) now return 0, not GROUND_Y: 99 such gate points are at 0. The doc's 'height() === GROUND_Y everywhere in F' wording is corrected.
+  - [4]
+    - **id**: truth-r2-TR2-4
+    - **action**: fixed
+    - **reason**: terrain.md §6 now gives the 15 m prefilter and describes the bounded bank lift and the dam patches (modifications 5 and 7). §8 item 5 now says 0.14 m. §9 gives the low tier as 272,731. §10 gives 2,544,191 B / 3,567,488 B, 847,236 / 272,731 vertices and 0.22 us, all from the r3 build.
+  - [5]
+    - **id**: truth-r2-TR2-5
+    - **action**: fixed
+    - **reason**: Dispositions for every finding are in this output and in terrain.md §13, which also summarises round 1 (T1-T10, look-r1). The harness refused the REPORT.md file itself.
+  - [6]
+    - **id**: truth-r1-T9
+    - **action**: fixed
+    - **reason**: fetch_sources.py records each Overpass instance's usage policy, quoted from the OSM wiki Overpass page and checked with WebFetch, as api_terms_page / api_terms in the motorway, landuse and cemetery SOURCES records. terrain.md §2.
+  - [7]
+    - **id**: truth-r1-T10
+    - **action**: fixed
+    - **reason**: The js/live/traffic.js comment now uses the 3DEP 1" ground at the HWD ARP: 9.62 m NAVD88, height() y 8.69, so the burial is 5.7 m, not 12 m.
+  - [8]
+    - **id**: look-r2-look-r2-5
+    - **action**: fixed
+    - **reason**: 39 bridge-deck profiles measured on USGS 3DEP lidar class 17 (77,587 points; datum vs the DEM -0.34/0.01/0.38 m), with approach ramps eased onto the ground and 110 inferred piers. The decked ways' ribbons are no longer drawn into the bakes. This session also fixed a wall across the carriageway at every deck end and inward-facing end faces (commit b0be588). Checks: 0 of 78 ends hanging; deck top within 0.01/0.05 m of the drawn ground; all faces face the right way. Renders still pending.
+  - [9]
+    - **id**: look-r2-look-r2-3
+    - **action**: fixed
+    - **reason**: The OSM landuse=cemetery outlines (52 polygons, 5.593 km2, ODbL) are now a signed-distance field in regionC.A. Both renderers draw crisp, pixel-antialiased edges and no procedural city inside. Colour from Colma: Landsat 0.058/0.069/0.040, against the class-21 green 0.048/0.063/0.036; housing is 0.079/0.074/0.053. The gate passes 44 inside and 34 outside probes. Headstone rows are not drawn: they would be a procedural look-alike. GGNC's own colour is unmeasured (open question).
+  - [10]
+    - **id**: look-r2-look-r2-2
+    - **action**: partially fixed
+    - **reason**: Measured: within-class albedo CV was 0.039 against Landsat's 0.21-0.26. LC_VAR (period 1900 m, gain 1.72) raises it to 0.22, the same in GLSL and TSL. Gully/curvature darkening was tested against Landsat and rejected: |r| <= 0.16, so it is not supported by the data. OSM fire roads are not drawn: all twelve land-cover channels are in use, and the bakes' alpha also flattens the shading normal, so they need their own coverage (terrain.md §11).
+  - [11]
+    - **id**: look-r2-look-r2-4
+    - **action**: open question
+    - **reason**: Not drawn, to avoid shipping a look-alike. Lidar class-17 points exist only on the western approach (5,069 points, 9.8-11.4 km east of the ARP), none over the open Bay. The Alameda 2021 projects have none either. No fetched source gives the trestle or high-rise profile (OSM ways 42248740 / 156047241). Recorded in terrain.md §11.
+  - [12]
+    - **id**: look-r2-look-r2-1
+    - **action**: rejected as a terrain-data fault; handed to the environment track
+    - **reason**: The shipped albedo is the measured one (§5; the reviewer confirmed it too). The backlit hills render at 0.50-0.59 linear luminance against a 0.81 horizon (62-73 %). The app's own clear-air extinction (SIGMA_CLEAR 3.3e-5 /m) predicts only 9-18 % airlight at 3-6 km. 10SM is a reporting floor, not a measurement (FMH-1 2019 Table 6-1; js/env/state.js already treats it as a lower bound). So the excess is the sky model's aerial perspective, whose files belong to wf/issues-r2c and are off-limits here. A no-fog A/B view (climb_fwd_nofog) is queued.
+  - [13]
+    - **id**: look-r2-look-r2-8
+    - **action**: handed to the environment track
+    - **reason**: Same root cause as look-r2-1: the DEM silhouette is correct (the reviewer's contrast stretch shows it), and the contrast loss is the sky model's aerial perspective.
+  - [14]
+    - **id**: look-r2-look-r2-6
+    - **action**: deferred with root cause
+    - **reason**: Streets from OSM highway ways need a new land-cover plane or a vector pass. All twelve regionA-C channels are in use, and the reviewer's OSM street fetch also failed. Recorded in terrain.md §11.
+  - [15]
+    - **id**: look-r2-look-r2-7
+    - **action**: deferred with root cause
+    - **reason**: Masking railway=rail out of the city blocks needs another OSM layer, which hits the same channel limit as look-r2-6. Recorded in terrain.md §11.
+  - [16]
+    - **id**: look-r2-look-r2-9
+    - **action**: handed to the static/landside track
+    - **reason**: The reviewer also says this is the airport bake, not the terrain: it is identical in the v5 preview prev_d_climb_0.png.
+  - [17]
+    - **id**: look-r2-look-r2-10
+    - **action**: handled on wf/issues-r2c
+    - **reason**: I read record3.mjs on wf/issues-r2c. It waits, on a paused clock, until every b3d unit is done and the landside box is visible (b3dState), and exits 7 if they are not ready.
+- **renders**: 
+  - PENDING (queued under the render lock, not yet produced or looked at): /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r3/app/r3_{climb_u0,climb_u05,climb_u1,deck_low,deck_piers,climb_fwd,climb_fwd_nofog,climb_sweeney,dam_lcs,cem_ggnc,cem_colma}.png
+  - PENDING: /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r3/old/old_climb_u05.png and old_climb_u0.png (old GLSL renderer compile check)
+  - PENDING: /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r3/phone_shots/phone_low_climb_u05.png (phone artifact, low tier)

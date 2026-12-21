@@ -1,0 +1,221 @@
+# takeoff: fix:r2  (journal wf_4c33986a-dc2)
+
+- **branch**: wf/takeoff-r2c
+- **commit**: 03deb56
+- **summary**: Round 2 of the take-off film fixes is finished on wf/takeoff-r2c as commit 03deb56, on top of r2b (cbfd01b); nothing was pushed. Every one of the 33 finding ids has a disposition in /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/film/FIX_REPORT_r2.md.
+
+Where the findings stand:
+- Fixed: 30 of 33.
+- M12 (cirrus speckle): handled by the parallel sky fix (8106f1a on wf/issues-r2c), which is merged before the final. The 1440p test shows the speckle is still there on v5, and the end card's sky line follows whichever build it captions.
+- M6 (white fin): deferred to the v6 merge, with a fallback already in the shot list.
+- F10 (JAL1): rejected, because the JAL1 insert is not in the cut.
+
+What r2c found wrong in the r2/r2b work, and fixed:
+- **Resumed chunks at 1440p:** r2b's edit only worked around the 640x360 canvas, it did not fix it. film.mjs now dispatches the missing resize event (ensureCanvas). Verified on resumed 1440p chunks of f13 and f24.
+- **f24 lift-off gap:** r2's side-on shot still ended with the truck only 0.40 m up. It is now 1/4x slow motion through the wheels-off, then a 1/4x to 1x speed ramp, ending about 1.5 m up. Lift-off stays at 120.0 s; f25 to f27 were re-timed and f28 trimmed so the film stays 2:47. At 1440p the gap reads clearly.
+- **f12:** r2b's runway-safety-area camera move had put the fin out of frame; it now aims on the airframe.
+- **f09:** the 777 sat under the captions after the same move; it was re-aimed and widened.
+- **Captions and end cards:** the caption backing is now a soft gradient sized to the text instead of a heavy slab. The end cards went from about 150 words in 13 s to about 110 words in 15 s.
+- **Sky line on the end card:** it now matches the build being captioned, so it will not be wrong after the v6 merge.
+- **Smaller fixes:** card wording, the estimate script's resume parsing, a one-frame pop in the shadow splits, and the data strip's timestamp.
+
+1440p test results:
+- **Motion blur at 8 sub-frames:** f19 and f22 are clean.
+- **f13 crash zoom:** its peak showed separate copies about 9 px apart at 8 sub-frames, so it now uses 20, the most the 1 ms clock allows at real-time speed. The re-test shows smooth streaks.
+- **f24 ramp:** distant runway posts behind the panning camera stepped at 8 sub-frames, so the ramp now uses 20 as well; this one was not re-rendered.
+- **E1 (telephoto shadow splits):** visibly sharper shadows under the wing fairing and engines, and no extra flicker over 24 frames. It is now on in the final profile.
+- **Determinism:** a moving shot rendered in one session and resumed in another matches to 0.000 m.
+
+The animatic was re-rendered on v5 (f09, f12, f24 to f28) and re-assembled at 2:47, music only, with updated contact sheets. All gates pass.
+
+Final render on v5 is estimated at 8.8 h of render-lock time, 11.0 h with the 25 % re-render reserve. The lock was heavily contended today: single sessions waited up to 1 h 40 min for it.
+- **checks**: 
+  - [1]
+    - **name**: Resumed 1440p chunk canvas fix (f13 84-95 and 86-97, f24 180-203, f27 100-111)
+    - **result**: pass: every resumed 1440p chunk rendered. f13 and f24 logged 'resize event dispatched -> 2560x1440'; f27's canvas followed without it.
+  - [2]
+    - **name**: Drift gate between sessions, moving shot f17, frames 0-23 in one session vs 12-23 resumed
+    - **result**: pass: 0.000 m pose, heading/pitch, camera and sim time over the 12 overlapping frames. Pixels differ by 29-35 dB PSNR because the two test sessions pinned their own exposure.
+  - [3]
+    - **name**: Motion blur 1440p: f19 0-11 and f22 0-11 at 8 sub-frames
+    - **result**: pass: no visible copies at full size
+  - [4]
+    - **name**: Motion blur 1440p: f13 crash zoom
+    - **result**: failed at 8 sub-frames (copies about 9 px apart); fixed at 20 sub-frames, which the re-test shows as smooth streaks
+  - [5]
+    - **name**: f24 wheels-off gap at 1440p (frames 180-203)
+    - **result**: pass: tyres clear of the runway with their shadows separate, about 1.3 m up at frame 203. Distant posts stepped at 8 sub-frames; the ramp now uses up to 20 (not re-rendered).
+  - [6]
+    - **name**: E1 A/B, f22 0-23 at 1440p with motion blur off
+    - **result**: visible gain and no flicker (frame-to-frame change 5.40 vs 5.37 levels); switched on in run.sh's final profile
+  - [7]
+    - **name**: f27 cirrus band at 1440p
+    - **result**: speckle survives on v5; removed by the parallel sky fix 8106f1a. The end card names the sky correctly for either build.
+  - [8]
+    - **name**: Camera plausibility gate on the final shot list
+    - **result**: pass: 28 shots, 1 warning (catering-truck sight line on f02)
+  - [9]
+    - **name**: Adversarial camera list
+    - **result**: pass: all 11 implausible cameras rejected (28 problems reported)
+  - [10]
+    - **name**: Gate on the animatic's rendered cameras
+    - **result**: pass: 912 frames
+  - [11]
+    - **name**: Building pop-in screen, 7 re-rendered shots
+    - **result**: no flags
+  - [12]
+    - **name**: Probe vs render drift
+    - **result**: exit 1, informational only: the probe uses a different step schedule, and the session-vs-session gate above is the real test
+  - [13]
+    - **name**: Shot-list regeneration
+    - **result**: pass: without the r2c step it reproduces r2b's list exactly; the r2c step changes only the intended fields (13 recorded changes)
+  - [14]
+    - **name**: Syntax checks (film.mjs, filmcam.cjs, Python scripts, run.sh)
+    - **result**: pass
+  - [15]
+    - **name**: Animatic assembly
+    - **result**: pass: 167.0 s (152.0 s picture + 15.0 s cards), 1280x720, music only, nothing missing
+  - [16]
+    - **name**: Free disk (floor 2 GB)
+    - **result**: lowest 3.0 GB, from other agents' work; r2c's own test chunks are about 25 MB
+- **open_questions**: 
+  - After the v6 merge, is the 777 fin still white across f19 to f21 and in f23 (M6)? If so, apply the fallback already in the shot list (r2_options.M6_fallback).
+  - f24 speed ramp: even at 20 sub-frames (the 1 ms clock's limit), distant high-contrast posts behind the panning camera will still show about 9 px steps at full size. Accept it, use a slightly longer lens at the end of the ramp, or ask for a finer page clock (an engine change, out of this remit)?
+  - Should the take-off film also use the parallel workflow's camera white balance (?wb=scene, 55eecb4) after an A/B on v6?
+  - The estimate is for v5. The v6 terrain and hangars need a re-probe, the camera gate and a short re-measure before the final.
+  - The final render needs a reserved lock window (HOLD_LOCK=1) or about twice the lock time in wall-clock, since sessions waited up to 1 h 40 min today.
+  - tools/cache/sync.py was not run: in this worktree it would mark about 2,150 manifest entries as missing. r2c added no cache files, so the integrator can run it on the merged tree.
+- **dispositions**: 
+  - [1]
+    - **id**: look-r1-B1
+    - **action**: fixed
+    - **reason**: r2: pushtug.js behind &pushtug=1, sized from the Goldhofer AST-1X sheet; it stays within 0.009 m of the nose gear over 24 frames; f05 re-timed to T 239-297.5
+  - [2]
+    - **id**: look-r1-B2
+    - **action**: fixed
+    - **reason**: r2: side-on remote camera at the lift-off point. r2c: speed ramp after the wheels-off, so the gap reaches about 1.5 m (was 0.4 m); verified at 1440p
+  - [3]
+    - **id**: look-r1-M1
+    - **action**: fixed (film side) + reported
+    - **reason**: f04 widened to 24.6 deg and aimed above the window line; f08 pan ends on the wing root. The belly-line kink is reported to the aircraft workstream with photo evidence.
+  - [4]
+    - **id**: look-r1-M2
+    - **action**: fixed
+    - **reason**: f01 alt camera, aft pan and zoom stop at 21.6 deg; f02 title from 9.0 s; f03 nose leg hides the GPU
+  - [5]
+    - **id**: look-r1-M3
+    - **action**: fixed
+    - **reason**: minimap only in f05, f06, f10 and f18 (at most 4 s each), auto-hidden over the 777
+  - [6]
+    - **id**: look-r1-M4
+    - **action**: fixed
+    - **reason**: r2: larger caption sizes and backings, callouts at least 2.5 s. r2c: gradient backing sized to the text; f09 no longer under the captions; checked at phone size
+  - [7]
+    - **id**: look-r1-M5
+    - **action**: fixed
+    - **reason**: three cards of 4 + 6 + 5 s, about 110 words, at least 34 px, full opacity; sun wording corrected
+  - [8]
+    - **id**: look-r1-M6
+    - **action**: deferred
+    - **reason**: aircraft material, fixed by the parallel fin work (0bd3c21) in the v6 merge; fallback in r2_options.M6_fallback
+  - [9]
+    - **id**: look-r1-M7
+    - **action**: fixed
+    - **reason**: the film ends on f28; f29 moved to optional_shots
+  - [10]
+    - **id**: look-r1-M8
+    - **action**: fixed
+    - **reason**: f29 dropped; end title in the lower third of f28 on a backing
+  - [11]
+    - **id**: look-r1-M9
+    - **action**: fixed
+    - **reason**: f11 cut to 2.5 s, f12 to 3.5 s, f10 and f11 tightened; r2c re-aimed f12 on the airframe
+  - [12]
+    - **id**: look-r1-M10
+    - **action**: fixed
+    - **reason**: f23 tight on the pitch-up and cutting in from f22; f22 is now a front-quarter view
+  - [13]
+    - **id**: look-r1-M11
+    - **action**: fixed
+    - **reason**: f26 lens never wider than... clamped so vfov stays at 15 deg or more
+  - [14]
+    - **id**: look-r1-M12
+    - **action**: fixed by the parallel sky item
+    - **reason**: 1440p f27 confirms the speckle on v5; 8106f1a removes the decorative cirrus; the end card's sky line follows the build
+  - [15]
+    - **id**: look-r1-M13
+    - **action**: fixed
+    - **reason**: 8 sub-frames in the fast ranges; 20 at the f13 zoom peak and the f24 ramp after 1440p tests; f19 and f22 clean at 8
+  - [16]
+    - **id**: look-r1-M14
+    - **action**: fixed
+    - **reason**: 1440p 24-frame A/B shows a visible gain and no flicker; CSMTELE=1 in the final profile, splits blended in over 14 to 10 deg
+  - [17]
+    - **id**: look-r1-m1
+    - **action**: fixed
+    - **reason**: the phase label fades in only when its text changes
+  - [18]
+    - **id**: look-r1-m2
+    - **action**: fixed
+    - **reason**: f13 reads 'Lined up' until the drawn roll start (v 3.82)
+  - [19]
+    - **id**: look-r1-m3
+    - **action**: fixed
+    - **reason**: dolly zoom replaced by a front-quarter view 320 m south; CAL5346 kept out of frame
+  - [20]
+    - **id**: look-r1-m4
+    - **action**: fixed
+    - **reason**: f06 opens at 6 deg; f18 opens tighter and zooms 0.5 s later
+  - [21]
+    - **id**: look-r1-m5
+    - **action**: fixed
+    - **reason**: f27 callout at least 2.5 s; SWA3480 callout dropped; f28 callout checked against the drawn values
+  - [22]
+    - **id**: look-r1-m6
+    - **action**: fixed
+    - **reason**: f25 helicopter moved to 760 m lateral, 230 m up
+  - [23]
+    - **id**: look-r1-m7
+    - **action**: fixed
+    - **reason**: music lifted through the roll; the dip is now about 2.5 dB (was 6 dB)
+  - [24]
+    - **id**: look-r1-m8
+    - **action**: accepted
+    - **reason**: the JAL1 insert (o01) is not in the cut
+  - [25]
+    - **id**: truth-r1-F1
+    - **action**: fixed
+    - **reason**: exact resume, exposure pinned per shot, one shot per session, light time per pack, session-vs-session gate; r2c: f17 at 0.000 m and the 1440p resume canvas fixed
+  - [26]
+    - **id**: truth-r1-F2
+    - **action**: fixed
+    - **reason**: strip labelled as drawn values; end card states the push, line-up and roll deviations; f05 ends before the zig-zag, which is reported to the realtime workstream
+  - [27]
+    - **id**: truth-r1-F3
+    - **action**: fixed
+    - **reason**: camera gate extended (heights, tower cab ring, nacelles, gear, wing, bridges, extra buildings, GSE, runway safety areas, rendered logs); all 11 adversarial cameras fail
+  - [28]
+    - **id**: truth-r1-F4
+    - **action**: fixed
+    - **reason**: decisions (a), (c), (d) and (g) are on the branch; sub-frame cap of 1 ms
+  - [29]
+    - **id**: truth-r1-F5
+    - **action**: fixed
+    - **reason**: estimate covers first frames, resumes, memory growth and the reserve; r2c fixed the resume parser and added the 1440p frames: 8.8 h on the lock, 11.0 h with reserve
+  - [30]
+    - **id**: truth-r1-F6
+    - **action**: fixed
+    - **reason**: light time per pack; sun 16 to 11 deg on the card
+  - [31]
+    - **id**: truth-r1-F7
+    - **action**: fixed
+    - **reason**: plain frames sampled at the shutter centre, centroid Tc logged; r2c: data strip and minimap use Tc
+  - [32]
+    - **id**: truth-r1-F8
+    - **action**: fixed
+    - **reason**: stale derived lens/check fields stripped after aim changes
+  - [33]
+    - **id**: truth-r1-F10
+    - **action**: rejected
+    - **reason**: not applicable: o01 is not in the cut, so no JAL1 lift-off is claimed
+- **est_final_render_hours**: 11

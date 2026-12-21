@@ -1,0 +1,124 @@
+# issues: review:issues:truth:r1  (journal wf_02c4cfdc-9eb)
+
+- **findings**: 
+  - [1]
+    - **id**: A1
+    - **severity**: blocker
+    - **title**: Yard spur deck end still hangs in mid-air across most of its width; the verifier gate checks only a 3 m disc at one corner
+    - **evidence**: Own GLB reader (rev2/glb_ends.py) on the shipped sfo3d/data/buildings3d/lsu_airtrain_-6_-2.glb, box x -2185..-2120, z -640..-545: the farthest deck cell from any pier or cap footprint is 28.8 m away, at (-2145.8, -585.2). The overlay /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/rev2/yard_end.png (NAIP 2024 + OSM WGS84->world) shows the splayed track fan ending at z ~ -552, between x ~ -2165 and -2128, against the OSM maintenance building. The tracks continue into that building as building_passage, but the building is not modelled. One end bent stands at the NE corner (-2135.42, -555.58; manifest gap_m 0.3). The rest of the end edge is about 16-22 m from any support. The gate passes anyway. In verify_landside.py, END_NAMED yard_spur (line 180) is a single point, and support_dist_at_end_m is measured within END_NAMED_R = 3.0 m (lines 185 and 294). verify_landside.log reports 'yard_spur ... model 0.0' and deck_end_field reports max_support_dist_m 19.07 within 20 m. Across the whole network, deck_end_field reports max_support_dist_m 101.3 m (p99 57.4 m).
+    - **suggested_fix**: Hold the whole end edge: either a cap beam on two or more columns across the fan at the facility wall, or model the facility building that the tracks enter (OSM building + building_passage). Make the gate take the maximum support distance over every deck cell within END_PIER_MAX plus the deck width of each deck-end boundary, not over a 3 m disc around one named point.
+  - [2]
+    - **id**: A2
+    - **severity**: blocker
+    - **title**: LTP station corner columns use the wrong datum (1.58 m off), and the code cites a cache file that does not contain them
+    - **evidence**: sfo3d/tools/blender/landside_airtrain.py:524-541 says OSM ways 1443984242..245 come from refs/cache/osm_films/osm_map_west.xml and were converted with tools/geo_frame.py ll_to_world. Own check with rev2/osm_cols.py (my own ENU on GRS80, not the project's code): the four ways are 'NOT IN XML' in osm_map_west.xml. They are in osm_map_north.xml (v1, building:part, building:levels 3.1, sides 1.09-1.13 m). The hard-coded LTP_STATION_COLUMNS literals match the NAD83 conversion with no shift to within 0.01 m. For all four columns they differ by 1.58 m from the correct WGS84->world conversion: OSM is WGS84, and the geo_frame.py header gives dE -1.568, dN +0.159. That puts each column about 1.4 column widths off its OSM corner. The values are literals, not regenerated from the cache.
+    - **suggested_fix**: Compute the columns at build time from osm_map_north.xml with geo_frame.wgs84_to_world. Fix the cited file name. Add an assert that every OSM-derived point in landside_airtrain goes through the WGS84 path.
+  - [3]
+    - **id**: A3
+    - **severity**: major
+    - **title**: LTP terminus: 739 m2 of new deck lies outside the OSM station, over the NAIP car park, with interior deck 37.6 m from any support
+    - **evidence**: Own raster of the shipped lsu_airtrain_-6_-5.glb deck, measured with rev2/ltp_area.py against OSM 663272148 (station, +2 m buffer) converted WGS84->world. Deck in x -2250..-2160, z -1860..-1740 is 1766 m2: 1027 m2 inside the station footprint and 739 m2 outside it. Of the outside area, 565 m2 lies west of x -2215 over parked cars in NAIP (rev2/ltp_end.png). The farthest deck cell from a support is 37.6 m away, at (-2226.2, -1805.2), computed with rev2/glb_ends.py. The verifier only checks a 3 m disc at (-2216.4, -1850.0): ltp_terminus support_dist_at_end 1.0, max 18.31 within 20 m. No close-up visual check exists. The r1b paragraph of sfo3d/tools/trailer/track/README.md records that the only close-up QA view of this end ('ltp_north', 150 m) reached 11.1 GB and was killed.
+    - **suggested_fix**: Clip the terminus deck to the OSM station and platform (663272148 / 1086578540) plus the track ways. Support any remaining slab. Extend the deck-end gate to measure interior support distance, as in A1.
+  - [4]
+    - **id**: A4
+    - **severity**: major
+    - **title**: West lobe (tile -6,-1) is still 26.7 m from support after 7 new end bents; two manifest ends break the 2.0 m rule that the manifest itself states
+    - **evidence**: rev2/glb_ends.py on lsu_airtrain_-6_-1.glb, box x -2128..-2083, z -372..-300: the maximum deck-to-support distance is 44.9 m at base e3218d6 and 26.7 m on the branch, at (-2090.2, -333.2). The deck sits over NAIP parking. Seven end bents were added in this box (manifest landside.airtrain.deck_ends: (-2108.0,-301.1), (-2093.93,-344.29), (-2110.48,-349.95), (-2120.16,-310.69), (-2113.84,-282.46), (-2117.17,-297.31), (-2101.83,-308.28)), but docs/research/buildings3d.md says six. The manifest rule reads 'last support face <= 2.0 m from the end' (END_PIER_MAX 2.0), yet two of its own records have gap_m 3.92 (-2110.48, -349.95) and 4.13 (-2117.17, -297.31). Meanwhile verify_landside.py:179 gates at END_GATE_M 3.5 and reports a worst case of 3.41. The recorded data, the stated rule and the gate disagree.
+    - **suggested_fix**: Make the deck-end records come from the same measurement as the gate and fail when any record exceeds END_PIER_MAX. Support the lobe interior, or reduce the lobe to the tracks plus walkways. Correct the count in the doc.
+  - [5]
+    - **id**: C1
+    - **severity**: major
+    - **title**: 777 fin fix: root cause not proven, and the plan's own pass criteria are missed (paleness only partly reduced, sparkle not reduced)
+    - **evidence**: Implementer's metrics (wf/issues/r1/before_fin_metrics.json -> after_fin_metrics.json): behind/side saturation ratio 0.349 -> 0.414, against the plan_C.md pass of >= 0.6. Fin/fuselage temporal-std ratio 3.21 -> 3.12, against a pass of <= 1.5. Fin temporal std 2.73 -> 5.80. Flip pixels did improve, 1.0 -> 0.12 mean. Own measurements on the same 24-frame d_roll sequences (rev2/impl_fin_stats.py; fin mask B-R>12 and B-G>4, x 500-700, y 150-330): fin mean sRGB [144,153,167] -> [130,145,164], HSV saturation 0.164 -> 0.215 (the paint albedo is (0,50,161), saturation 1.0), fin/sky luma 0.71 -> 0.66, stable-pixel temporal std 2.17 -> 3.60. Shader-level test (rev2/brdf_test.py, re-typed from three r186 DFGApprox, Schlick and clear-coat mix, uniform environment): removing the base lobe under the coat at 75 deg incidence takes the blue share of the outgoing light from 0.40 to 0.55. The coat lobe alone still reflects 0.213 (0.339 at 80 deg), so the change can only partly explain the pale fin. The implementer's before/after runs are not a controlled A/B: start state lineup 1523/537 vs 1524/537, fin centroid shifted 9 px, and buildings present only in 'after'. I prepared my own controlled in-browser A/B: an instrumented branch build exposing __acAB(spec, norm), with variants B_branch, S_baselobe, N_oldnormal and O_old at d_roll u=0, using rev2/rec_ab.mjs and rev2/pub_ab with b3d=0. It could not run, because the shared render.lock was held by a multi-hour film job chain (chain2.sh). I withdrew it from the queue.
+    - **suggested_fix**: Run the four-variant A/B (base lobe on/off x old/new normal path) on identical state, using the instrumented hook. Then deal with what remains: the coat reflection of a bright horizon at grazing angles, the sky radiance the fin mirrors (see D1), and exposure. Do not count the item as fixed until saturation >= 0.6 x side view and fin/fuselage temporal std <= 1.5.
+  - [6]
+    - **id**: D1
+    - **severity**: major
+    - **title**: Grading / sky tint barely moved: the displayed sky is still about 2.5x further above the Planckian locus than daylight, and aerial frames did not gain saturation or contrast
+    - **evidence**: Own CCT/Duv tool (rev2/duv.py, CIE 1931 CMF from the Bruneton constants.h table, Planck by integration, Duv in CIE 1960 uv) on the top 35 rows of the implementer frames (wf/issues/r1), before -> after: d_lineup_0 +0.0090 -> +0.0077; d_gearup_0 +0.0092 -> +0.0083; d_gearup_100 +0.0091 -> +0.0086; a_td_0 +0.0095 -> +0.0078; d_roll_100 +0.0066 -> +0.0061; d_roll seq00 +0.0075 -> +0.0069. The CIE daylight locus is +0.0031..+0.0033 (6500-15000 K). The plan's sky target was dropped. The only justification given is agreement with Blender's Nishita/Hosek models (tools/env/blender_sky_ref.py), which are other models, not measurements. Ground half, waited before (beforeW) -> after: HSV saturation d_gearup_100 -11%, a_td_0 -14%, a_td_100 -6%, d_gearup_0 0%; RMS luma contrast within +-3% on those four aerial frames (+-10% across all six frames compared).
+    - **suggested_fix**: Either set the sky to a measured daylight reference (Duv ~ +0.003 at the zenith band) or record why the model's greener sky is right. Validate the aerial look against measured references (NAIP or photo chromaticity of the ground), not against another sky model.
+  - [7]
+    - **id**: D2
+    - **severity**: minor
+    - **title**: A-SKYREF gate is self-calibrated (measured worst + 5%), so it cannot enforce the plan target
+    - **evidence**: sfo3d/tools/env/test_sky.mjs:279-280 records the measured worst values (0.0025 away from the Sun, 0.0042 in the aureole), and lines 325-326 gate at exactly those values x 1.05. The plan target of 0.002 is met at only 6 of the 10 reference directions. The gate only catches regressions against itself.
+    - **suggested_fix**: Gate on the plan target (or a justified physical tolerance) and list the directions that fail as known residuals.
+  - [8]
+    - **id**: B1
+    - **severity**: minor
+    - **title**: Recorder buildings fix: close-up shots near landside LOD0 are known to OOM (blank frames) and the risky film shots were not tested
+    - **evidence**: The r1b paragraph of sfo3d/tools/trailer/track/README.md: with b3dcompile=view the seven test shots peaked at 8.3 GB, but the close-up 'ltp_north' QA view reached 11.1 GB and was killed. It lists a_pull*, a_dock*, d_gate and d_push* as unchecked. This branch is what makes those shots wait for and draw the Blender buildings, so the full film render now carries this risk.
+    - **suggested_fix**: Before the full 1080p run, measure the GPU-process peak on each listed shot. Add a recorder guard that fails the shot, instead of writing blank frames, when the GPU process dies.
+  - [9]
+    - **id**: D3
+    - **severity**: minor
+    - **title**: msLUT cache never stores anything: every CPU sky sample re-decodes the base64 table (or would rerun the ~21 s msCompute for a non-default Mie)
+    - **evidence**: sfo3d/js/env/atmo/sky_model.js:98 declares msCache, and line 102 reads it, but msLUT (lines 101-110) never calls msCache.set. skyRadianceCPU:175 calls msLUT on every call, and skyAmbientCPU calls skyRadianceCPU for each upper-hemisphere cell of its 32x16 grid (about 256 per new sun direction), so the ~44 KB base64 table is atob-decoded about 256 times per sun update. With any Mie other than the shipped 21e-6 (js/live/app.js:215 currently hard-codes 21e-6), each call would run msCompute. My rev2/ms_repro.mjs measured msCompute at 21 s at full resolution, and it reproduces the shipped table exactly (max relative difference 0).
+    - **suggested_fix**: Add msCache.set(key, out) before return in msLUT.
+  - [10]
+    - **id**: D4
+    - **severity**: minor
+    - **title**: Old renderer not updated for the sky change (still the RGB Rayleigh and the 0.055 multiple-scattering stand-in)
+    - **evidence**: No diff under js/shaders or js/renderer.js between e3218d6 and the branch head. js/shaders/common.js:137 still has bR = vec3(5.8e-6, 13.5e-6, 33.1e-6), and line 165 still has '(msR*bR + msM*bM*0.9) * uSunI * 0.055'. The Full app's old renderer will diverge in sky colour from the new one.
+    - **suggested_fix**: Port the spectral/MS sky (or at least its colour result) to the old renderer, or document the divergence as accepted.
+  - [11]
+    - **id**: D5
+    - **severity**: minor
+    - **title**: BSD-3-Clause notice for the Bruneton-derived table is incomplete
+    - **evidence**: The sfo3d/data/sky_spectral.js header has only 'Copyright (c) 2017 Eric Bruneton. All rights reserved. BSD-3-Clause (redistribution with this notice; see docs/ATTRIBUTION.md)'. BSD-3 requires redistributions to keep the copyright notice, the list of conditions and the disclaimer. The conditions and disclaimer are in neither the file nor ATTRIBUTION.md row 42.
+    - **suggested_fix**: Include the full BSD-3 licence text (conditions and disclaimer) in the file header or in a shipped LICENSES file that the header references.
+  - [12]
+    - **id**: R1
+    - **severity**: minor
+    - **title**: Recorder start state is not reproducible between runs of the same shot
+    - **evidence**: Same shot d_roll u=0 at simT ~ 1804.2: one implementer run logs 'lineup 1525 3 538' (pass1 log), and before/after_d_roll_diag.json log 'lineup 1523 3 537' / 'lineup 1524 3 537'. In the after sequence the fin centroid is 9 px off the before one. Frame-to-frame before/after comparisons are therefore confounded. Cause not established.
+    - **suggested_fix**: Make the b3d wait deterministic (fixed tick count, or pause the replay entirely and resume at the exact start simT) and assert the start state in the log.
+  - [13]
+    - **id**: S1
+    - **severity**: nit
+    - **title**: Hillaire 2020 is used but has no SOURCES.json record
+    - **evidence**: docs/ATTRIBUTION.md:43 cites Hillaire 2020 and Tokuyoshi & Kaplanyan 2021 with refs/cache/aircraft_shading/SOURCES.json. That file has only the JCGT paper (pdf and json, 4 lines). No SOURCES.json under refs/cache mentions Hillaire.
+    - **suggested_fix**: Record the Hillaire 2020 paper (URL, retrieval date, licence, sha256) or cite it as a method-only reference with a bibliographic entry.
+  - [14]
+    - **id**: B2
+    - **severity**: nit
+    - **title**: Hangar walls made dielectric, but the hangar/MOC roofs and fascia stay metallic
+    - **evidence**: sfo3d/tools/blender/build_landside.py: hangar_wall, hangar_door, moc_wall, louvre and louvre_blade changed to m=0.0 with the reason 'painted = a dielectric'. Still metallic: hangar_roof m 0.25 (line 105), spine_roof 0.20 (106), fascia 0.30 (108), barrel_roof 0.30 (111).
+    - **suggested_fix**: Apply the same painted-cladding rule to the roofs and fascia, or record why they are bare metal.
+  - [15]
+    - **id**: C2
+    - **severity**: nit
+    - **title**: Stale comment contradicts the new windingOK path
+    - **evidence**: sfo3d/js/three/tsl/common.js:62 still says the imported and procedural meshes 'do not have a consistent winding'. The branch adds facingNormalViewFF (lines 79-85) for imported models that pass the windingOK check (js/live/models.js, WINDING_MIN 0.999).
+    - **suggested_fix**: Update the comment: imported models that pass windingOK use facingNormalViewFF; others keep the per-pixel flip.
+- **checked**: Worktree /home/user/Calc/.claude/worktrees/wf_02c4cfdc-9eb-4, detached at wf/issues-r1b 559d657; diff e3218d6..559d657 (58 files). Worktree left clean. The main checkout was read only, nothing was pushed, and the remote was never touched. No REPORT.md was present to check against.
+
+A (guideway):
+- Wrote my own GLB reader (scratchpad wf/issues/rev2/glb_ends.py, glb_ends_lib.py) and ran it on the base and branch tiles -6,-1 / -6,-2 / -6,-5: deck-to-support distances at 0.5 m raster.
+- Overlaid NAIP 2024 (frame ltp-nad83-2011) with OSM WGS84->world (own ENU on GRS80 plus the geo_frame shift) in rev2/yard_end.png, ltp_end.png and west_ends.png.
+- Recomputed the LTP columns from both OSM extracts (osm_cols.py) and the LTP deck area against OSM 663272148 (ltp_area.py).
+- Checked the manifest deck_ends records against END_PIER_MAX and the verifier gate (END_GATE_M, END_NAMED).
+- Read landside_airtrain.py END_PIER_MAX / LTP_STATION_COLUMNS / deck_ends.
+- Re-ran verify_landside.py into the scratch log rev2/verify_landside.log: 212 OK, 0 failed.
+- Confirmed the open questions: no DOF obstacle exists for OSM 155878480 or 663272148.
+
+B (hangars):
+- Verified the r1b root cause (the recorder never waited for buildings3d, so first-pass placeholder boxes were filmed) against the record3.mjs diff and the side-by-side frames rev2/cmp_taxi2_cac.png and cmp_taxi2_spur.png.
+- Checked the hangar DOF heights against the cached FAA DOF (dof_check.py, dof_oas.py) and the verify_landside height rows: OK.
+- Reviewed the material metalness changes and the compileView (b3dcompile=view) code and README.
+
+C (fin):
+- Read the aircraft.js / common.js / models.js diffs and check_winding.mjs.
+- Re-implemented the three r186 coat/base BRDF on the CPU (brdf_test.py), which confirms the mechanism and its limit.
+- Recomputed the fin metrics on the implementer's 24-frame sequences with my own mask (impl_fin_stats.py) and compared them with the plan_C.md pass criteria.
+- Built the instrumented 4-variant in-browser A/B (rec_ab.mjs, pub_ab, ab_metrics.py, ready to run) but did not run it: the shared render lock was held by a multi-hour film chain. I removed my queued job; no render result is claimed.
+
+D (grading / sky):
+- Own CCT/Duv tool (duv.py) on the implementer frames; checked the fixtures and the A-SKYREF gate code.
+- Reproduced the shipped multiple-scattering LUT exactly with the branch's msCompute (ms_repro.mjs, max relative difference 0, 21 s).
+- Checked the sky_spectral.js header against BSD-3 and the ATTRIBUTION rows, and the refs/cache SOURCES.json files (Bruneton sha256 present; Hillaire missing).
+- Video pipeline: decoded the record3 mp4 against the source PNGs (pipe_test.py). The new shots are tagged bt709/tv; a BT.709 decode gives mean_abs 0.32 and p99 4 on the chart. The old untagged BT.601 path gave p99 24, so BT.709 is verified correct and is not a finding.
+
+Phone artifact and app build:
+- Built the phone artifact page with REPLAY into the scratch area (build.mjs --app + phone_artifact_page.py). It loads in the recorder harness after the replay shim is added.
+- Vendor and data timestamp rewrites caused by the build tools were reverted with git checkout.

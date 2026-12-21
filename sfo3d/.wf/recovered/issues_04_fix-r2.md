@@ -1,0 +1,196 @@
+# issues: fix:issues:r2  (journal wf_3a5948ab-d03)
+
+- **branch**: wf/issues-r2c
+- **commit**: 6f977b0
+- **summary**: Fix round r2c on wf/issues-r2c (from wf/issues-r2b), worktree /home/user/Calc/.claude/worktrees/wf_3a5948ab-d03-1. Nothing was pushed and the tree is clean.
+
+The harness would not let me write REPORT.md under /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/ (subagents may not write report files). Each finding's disposition is in the `dispositions` field below instead.
+
+Commits this round:
+- 6427863: landside data rebuilt from the committed r2b tools.
+- 55eecb4: camera white balance `?wb=scene`, replay lead 320 s, film-size preview stills.
+- 65f48e9 and eecba77: environment_impl.md, covering r2/r2b/r2c and the white-balance A/B.
+- 06317b0: AirTrain piers on every deck strip and a gate for long spans.
+  - Root cause: the pier-slot test used straight-line distance, so a pier on one yard strip blocked the strips beside it. Spans reached 151 m.
+  - Pier slots now use distance along the guideway. A new step adds bents at the middle of long spans, and a new verifier gate fails any span over 62 m where a column could stand at mid-span.
+- 8427315: track README correction (the r2b R1 residual was 2.0 m).
+- 8cbdd5e: Superbay ESE door face.
+  - The face had no door leaves at LOD0/LOD1 but had them at LOD2, so it changed when the LOD switched.
+  - Root cause: the door rule ran per outline edge, and the ESE face is three edges with 0.8-m steps, so no edge was long enough. Doors are now laid out per face.
+  - New verifier rows check the door area on each face at every LOD. Landside rebuilt as rb3.
+- cd38130: track README, B1 memory results and the R1 repeat.
+- 6f977b0: buildings3d.md render notes.
+
+Renders are in r2/r2c_dep, r2/r2c_dep2, r2/r2c_arr, r2/r2c_sb, r2/r2c_b1 and r2/r2c_r1, all under the scratchpad path above. I looked at each one.
+
+B1 was measured at 1920x1080 with one browser per shot:
+- a_dock1: 6.7 GB, completed.
+- a_dock2: 8.3 to 10.3 GB, completed.
+- a_pull1 and d_push2: killed by the container memory limit (14.34 GB, shared with every job in the container) at about 11.2 to 11.8 GB. The guard failed both cleanly (exit 8).
+- a_pull2, d_gate and d_push1: stopped at the history gate (exit 6).
+- Conclusion: the shots that pass close to the buildings do not fit at 1080p while other jobs run.
+
+R1: two d_roll runs started 1.40 m and 0.05° apart (r2b: 2.0 m / 1.7°). They were 8 m apart by the end of the take-off roll.
+
+My first B1/R1 run (chain3) killed itself: an inline `pkill -f 'http.server <port>'` matched its own command line. I moved the session into its own script (b1_one.sh) and re-ran it as chain5.
+- **checks**: 
+  - [1]
+    - **name**: verify_landside (rb3, final data)
+    - **result**: 232 checks, 0 failed. The 226 rb2 rows give identical values; the 6 new Superbay door-face rows pass (WNW 3,168 m2, ESE 3,167.5 m2 at LOD0 = LOD1 = LOD2). AirTrain: overhang max 2.29 m, 0 spans over 62 m, long_spans_over_60m 0 (rb1: 9), 189 supports.
+  - [2]
+    - **name**: verify_landside door-face rows on the rb2 GLB (gate test)
+    - **result**: Fails as intended: ESE door area 0 m2 at LOD0/LOD1, 3,168 m2 at LOD2.
+  - [3]
+    - **name**: b3d_integrate (rb3)
+    - **result**: rc 1 from the same 7 pre-existing conflicts and 16 notes as rb1/rb2 (records identical).
+  - [4]
+    - **name**: b3d_lod2_check (rb3)
+    - **result**: 51 units, 0 flagged.
+  - [5]
+    - **name**: rb3 unit diff
+    - **result**: The lsu_* units on AO atlas B changed only in TEXCOORD_1 (atlas re-packed); POSITION, NORMAL and TEXCOORD_0 are identical (glb_attr_diff.py).
+  - [6]
+    - **name**: Superbay door builder test (sb_doors_test.py)
+    - **result**: 3,168 m2 per face; ESE leaf ends stop on the step walls; 0 leaves cross a step-wall plane.
+  - [7]
+    - **name**: tools/env/test_sky.mjs
+    - **result**: PASS 185/185.
+  - [8]
+    - **name**: tools/sat/check.py
+    - **result**: 0 issues, 41 warnings, 0 app issues.
+  - [9]
+    - **name**: tools/sat/check_bridges.py
+    - **result**: 0 issues, 41 warnings, 0 app issues.
+  - [10]
+    - **name**: B1: film-size GPU peaks (record3 PREVIEW 1920x1080, landside rb2)
+    - **result**: a_dock1 6.7 GB; a_dock2 8.3 to 10.3 GB; a_pull1 11.1 to 11.4 GB, then killed by the memory limit; d_push2 killed in its run-up (11.2 GB). a_pull2, d_gate and d_push1 hit the history gate (87/32/49 s, below the 100-s minimum). The guard turned every kill into exit 8.
+  - [11]
+    - **name**: R1: d_roll start repeat (960x540)
+    - **result**: START_STATE (1520.679, 536.674) hdg -62.484 vs (1522.075, 536.636) hdg -62.535: 1.40 m and 0.05 deg apart; 1.4 m at u=0.5, 8 m at u=1.
+  - [12]
+    - **name**: look-9 (d_roll_0, hg_moc_apron)
+    - **result**: Sun disc luma 244-247 with no dark ring; moon invisible (0.36% lit); the probe point in hg_moc_apron is plain sky.
+  - [13]
+    - **name**: Renders looked at
+    - **result**: r2c_dep (d_roll, d_rotate, d_gearup with white-balance A/B), r2c_dep2/d_gearup_100, r2c_arr (a_bay, AirTrain, nadir, hg_moc, nf_base, hg_superbay), r2c_sb (sb_ese, sb_wnw, hg_superbay_air rb2 vs rb3), r2c_b1 previews.
+- **open_questions**: 
+  - B1 memory: the close-building shots need about 10 to 12 GB in the GPU process at 1080p, but the container memory limit is 14.34 GB shared by every workflow. Choose one: a render host with more memory, rendering these shots with nothing else running, or a smaller GPU-process footprint in the app/recorder (texture budget, LOD cap, releasing compiled LODs).
+  - R1 / history gate: the replay clock runs freely during page load, so the start state varies by about 1.4 m and 0.1 s between runs, and slow loads (160-235 s here) leave less than the 100-s minimum of traffic history. d_gate and d_push1 start 200/214 s into the recording, so no earlier traffic exists for them. Freezing the replay until the page is ready is the remaining fix; should it go into record3/app?
+  - Superbay door leaves are inferred (layout, door head and leaf division are unknown). A photo of either door face would settle the head height and leaf count. The ESE outline has 0.8-m steps whose meaning (staggered door tracks?) is unknown.
+  - 777 fin seen from behind (C1/look-1): we need an owner reference photo of a United 777 fin from behind at low sun, and confirmation of the paint/clear-coat model. Fresnel at 80-85 deg is physically about 0.39-0.61.
+  - D1/look-2: we need measured clear-sky chromaticity near the anti-solar horizon at low sun to check the residual green tint. Literature for it could not be obtained. Also, should the live app default to wb=scene?
+  - look-6: heights for Building 84 (one FAA DOF point for 59,400 m2 of roof), Building 68 and the other United base buildings with no height source.
+  - look-7: the AirTrain maintenance facility (OSM 155878480, 3,611 m2, building:levels 3) has no height source (no FAA DOF point within 40 m).
+  - look-4: facade photos of the MOC and the hangars, and roof rib/skylight detail; NAIP at 0.6 m does not resolve them.
+  - Terrain track (look-3, look-5, look-8): the bleached distant hills, the buried LTP garages and land-cover brightness (unpaved ground about 1.6x too bright relative to pavement vs NAIP) are left to that track's merge.
+  - C1: the frozen-clock TAA test of the fin sparkle was not run.
+- **dispositions**: 
+  - [1]
+    - **id**: truth-r1-A1
+    - **action**: fixed
+    - **reason**: The every-cell overhang gate passes: max 2.29 m, p99 0.21 m, 0 islands, yard spur 1.56 m. Root cause of the long spans: the pier-slot test used straight-line distance, so a pier on one yard strip blocked the parallel strips beside it (spans up to 151 m). Pier slots now use distance along the guideway; a new step adds bents at the middle of long spans; a new gate fails spans over 62 m where a column could stand. long_spans_over_60m went from 9 to 0. Rebuilt as rb2 and rb3: 232 checks, 0 failed.
+  - [2]
+    - **id**: truth-r1-A2
+    - **action**: fixed
+    - **reason**: (r2) LTP columns come from osm_map_north.xml via wgs84_to_world, with an assert on the coordinate frame. Built centroids match the reviewer's frame at 0.00 m (r2/ltp_columns_check.txt).
+  - [3]
+    - **id**: truth-r1-A3
+    - **action**: fixed
+    - **reason**: The deck is clipped to the OSM station/platform. Deck outside the station dropped from 739 to 710 m2; deck west of x -2215 from 565 to 70 m2. Terminus overhang is 1.0 m, and the reviewer's metric fell from 37.6 to 20.7 m (box edge / mid-span).
+  - [4]
+    - **id**: truth-r1-A4
+    - **action**: fixed
+    - **reason**: The west lobe is clipped. Records now come from the verifier's measurement and the doc count is corrected. The reviewer's metric fell from 26.7 to 25.5 m at the box edge, which is the box limit.
+  - [5]
+    - **id**: truth-r1-C1
+    - **action**: partly fixed / partly rejected
+    - **reason**: The r2b A/B showed the environment below the horizon was the cause (ratio 0.461 to 0.739). Below-horizon terrain silhouette is now in the IBL, and the r2c white balance applies. d_roll_50/75/100 now show a dark blue fin (hue 219, sat 0.65). The light fin at 80-85 deg off axis (d_roll_0/25) is Fresnel (R 0.39-0.61) mirroring sunlit ground. The suggested roughness 0.5 / Fresnel clamp was rejected as non-physical. An owner reference photo is still needed.
+  - [6]
+    - **id**: truth-r1-D1
+    - **action**: partly fixed
+    - **reason**: Root cause of the khaki: there was no camera white balance. ?wb=scene (Bradford adaptation to the scene illuminant, 5440 K) removes it: d_rotate_0 goes from hue 44-48 / sat 0.11-0.13 to hue 81-94 / sat 0.05-0.06. An ablation shows the residual green tint near the anti-solar horizon comes from the sky model itself. No measured reference could be obtained (open question).
+  - [7]
+    - **id**: truth-r1-D2
+    - **action**: fixed
+    - **reason**: (r2) test_sky passes 185/185.
+  - [8]
+    - **id**: truth-r1-D3
+    - **action**: fixed
+    - **reason**: msCache.set is now called (common.js line 113).
+  - [9]
+    - **id**: truth-r1-D4
+    - **action**: accepted divergence, documented
+    - **reason**: The divergence is documented at common.js:133 and in environment_impl.md.
+  - [10]
+    - **id**: truth-r1-D5
+    - **action**: fixed
+    - **reason**: The full BSD-3 text is in data/sky_spectral.js, docs/licences/BSD-3-Clause_Bruneton2017.txt and the bundle banner.
+  - [11]
+    - **id**: truth-r1-B1
+    - **action**: fixed (guard) + measured; residual memory problem open
+    - **reason**: record3 watches its own GPU process and fails the shot (exit 8) when that process is gone or replaced, a frame is blank or the device is lost. Measured at 1920x1080: a_dock1 6.7 GB; a_dock2 10.3 GB; a_pull1 and d_push2 killed by the 14.34-GB memory limit at about 11.2-11.8 GB, both failed cleanly by the guard. a_pull2, d_gate and d_push1 stopped at the history gate. My chain3 run killed itself through its own pkill pattern and was re-run. Fitting these shots into memory is still open.
+  - [12]
+    - **id**: truth-r1-R1
+    - **action**: partly fixed
+    - **reason**: The start is now exact, the start state is asserted (exit 9) and at least 100 s of traffic history is required (exit 6), with a 320-s lead. The r2c repeat runs started 1.40 m and 0.05 deg apart (r2b: 2.0 m / 1.7 deg) and were 8 m apart at the end of the take-off roll. The residual comes from the free-running replay clock during page load; freezing the replay until the page is ready is open.
+  - [13]
+    - **id**: look-r1-look-1
+    - **action**: partly fixed
+    - **reason**: Same as C1: the fin is dark blue from 16-20 deg off axis; at 80-85 deg it shows Fresnel reflection. Temporal check: fin pixel noise is 8.33 vs 0.87 on the fuselage, mostly from motion (centroid drift 2.5-3.1 px). No flicker is visible in fin_seq_strip.png. The frozen-clock TAA test was not run.
+  - [14]
+    - **id**: look-r1-look-2
+    - **action**: fixed (root cause: missing camera white balance); partly open
+    - **reason**: The haze colour already comes from the sky in each view direction (fogInscatter uses skyEnvBlur), so the reviewer's 'constant warm haze' hypothesis is rejected. With wb=scene: d_rotate_100 sky bands hue 198-205; a_bay top hue 202-204; the khaki horizon band is gone (olive share 0.66 to 0); d_roll_0 runway saturation 0.22 to 0.14. The telephoto anti-solar low sky of d_rotate_0/50 is near-neutral (sat 0.05-0.06), not blue (open, see D1).
+  - [15]
+    - **id**: look-r1-look-3
+    - **action**: deferred to terrain track
+    - **reason**: The hills are bleached and snow-like at 20-30 km. Aerial perspective varies per direction (no white floor constant in our sky/post code). NAIP shows unpaved ground too bright relative to pavement. The land-cover inputs and terrain.js belong to the terrain track.
+  - [16]
+    - **id**: look-r1-look-4
+    - **action**: partly fixed / partly rejected
+    - **reason**: r2: door leaves on the MOC's WSW face and the vault west gables; the gables are now strips (no fan streaks). r2c: the Superbay ESE face had no doors at LOD0/LOD1 because the per-edge door rule skipped its stepped outline. Doors are now laid out per face, with a verifier gate; rb3 passes 232/0, and sb_ese / sb_wnw / hg_superbay_air show the leaves. Rejected with evidence: hg_superbay_apron looks at the SSW end face, which is plain by photo l3, and its 'louvre strip' is the spine end with office bands. hg_moc_apron (yaw 100) looks at the east faces in shade, while the doors are on the faces toward the apron (WSW, west). Wall albedo was already 0.56-0.69 linear. Roof ribs/skylights are not resolvable on NAIP.
+  - [17]
+    - **id**: look-r1-look-5
+    - **action**: deferred to terrain track
+    - **reason**: The LTP garages are still buried in this branch (d_gearup_100, at_ltp_air). Terrain r2 is flat (k=1) at the LTP garages/station (r2/terrain_r2_flat_at_ltp.txt); the terrain merge fixes it.
+  - [18]
+    - **id**: look-r1-look-6
+    - **action**: partly fixed
+    - **reason**: (r2) Massing from OSM footprints plus FAA DOF heights for Building 15, the Main Hangar, United Tech Ops and ParkSFO; nf_base_air shows them. Building 84, Building 68 and the other buildings have no height source and are not modelled (open question).
+  - [19]
+    - **id**: look-r1-look-7
+    - **action**: fixed / partly open
+    - **reason**: The yard deck now ends on end bents at the facility wall, on OSM tracks. The facility building (OSM 155878480) has no height source and is not modelled (open question).
+  - [20]
+    - **id**: look-r1-look-8
+    - **action**: deferred to terrain track
+    - **reason**: The cause is in the terrain land cover, not the sky/post code.
+  - [21]
+    - **id**: look-r1-look-9
+    - **action**: fixed
+    - **reason**: (r2b) CAS (sharpening pass) clamped to its 5-tap range. d_roll_0 sun luma 244-247 with no dark ring; moon invisible; the hg_moc_apron probe point is plain sky.
+  - [22]
+    - **id**: look-r1-look-10
+    - **action**: fixed
+    - **reason**: (r2) No invented cirrus: none in d_gearup_0/50/100, d_rotate_100 or a_bay.
+- **renders**: 
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_sb/sb_ese.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_sb/sb_wnw.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_sb/hg_superbay_air.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_sb/superbay_air_rb2_vs_rb3.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/hg_superbay_apron.jpg
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/hg_moc_air.jpg
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/hg_moc_apron.jpg
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/nf_base_air.jpg
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/sheet_arr1a.jpg
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/sheet_arr1b.jpg
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/at_yard_span.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_arr/moon_zoom_r2c.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_dep/d_roll_50.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_dep/fin_crops_r1b_nowb_wb.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_dep2/d_gearup_100.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_b1/prev_a_pull1_25.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2/r2c_b1/prev_a_dock1_50.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2c/ends/span_yard_rb2.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2c/look/fin_seq_strip.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/issues/r2c/look/sb_ese_steps_zoom.png

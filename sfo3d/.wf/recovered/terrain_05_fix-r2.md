@@ -1,0 +1,174 @@
+# terrain: fix:terrain:r2  (journal wf_5145499a-908)
+
+- **branch**: wf/terrain-r2b
+- **commit**: 9267b04
+- **summary**: Terrain fix round 2, continued on wf/terrain-r2b. The branch was cut from wf/terrain-r2 and has 11 commits on top of it, 8f794c1 to 9267b04. Nothing was pushed and the worktree is clean.
+
+Two data problems were fixed and the data rebuilt with the committed tools:
+1. The r2 WIP commit had shipped a partial landuse merge (40 of 56 tiles). The landuse now comes from one Overpass endpoint and one database state (ovp.dresel.systems North America, timestamp_osm_base 2026-11-19T21:22:20Z, all 56 tiles, 2,713 elements, sha recorded in refs/cache/osm_landuse/SOURCES.json).
+2. The r2 query printed relations with 'out tags geom', which returns no member geometry, so all 59 multipolygon relations (for example 280 Metro Center, Serramonte Auto Row, the Gateway at Millbrae Station, the Kinder Morgan Brisbane Terminal) produced no polygon. The relation half of the query now uses 'out body geom'. Result: 2,713 polygons covering 144.4 km2, and 26.2 % of the NLCD-24 texels are commercial.
+
+Other r2b changes:
+- truth-r1-T4: ring 3 of the mesh is now 24 x step on the high tier and 36 x step on the low tier (was 48 x). The r2 prefilter is sigma 15 m. The rms gate now uses a 20,000-point r2 sample, so it can fail; the earlier 1.6k sample was lucky (sigma 30 gives 6.02 m on the 20k sample, over the 6 m gate). The drawn far mesh has its own error gate.
+- truth-r1-T7: barren upland is now measured on two Landsat 9 SR sites (Permanente quarry and the Pleasanton gravel pits), with BOX_ONLY so each box contributes only its own class.
+- look-r1-look-3: under motorway ribbon coverage the shading normal is now level, in both renderers (GLSL and TSL, using normalWorldGeometry to avoid a node cycle). The root cause of the dark blots was the 10-30 m DEM smearing fill crowns, which left carriageways on 25-46 % mesh slopes facing away from the 11 deg sun (N.L < 0).
+- Docs: terrain.md and ATTRIBUTION.md updated, plus a stale ring-3 comment in terrain.js.
+
+Renders: the phone artifact was rebuilt from a8a55ce (the relation-fixed data). It produced 20 high-tier stills at 1600x900 using the round-1 reviewer's cameras, 3 low-tier stills, and 2 old-renderer (live.html) stills. All were taken under the shared render lock and I looked at each one. The output folder has before/after pairs, crops for each finding, fog A/B pairs, and overlays checking the OSM commercial mask against the slabs.
+
+Report file: the task asked for wf/terrain/r2/REPORT.md, but the harness refuses report .md files from subagents. The report is therefore this summary plus dispositions, checks, renders and open_questions.
+- **checks**: 
+  - [1]
+    - **name**: node tools/terrain/check_terrain.mjs --bench (HEAD data, a8a55ce rebuild)
+    - **result**: 65 of 65 PASS. Vertices: high 840,230 against a bound of 900k (raised with a documented reason); low 266,287 against 276k. Drawn far-mesh rms 16.29 m (high, bound 20) and 36.00 m (low, bound 40). r2 rms on 20k points 5.59 m against the 6 m gate. Landuse plane equals the rasterised polygons within 2 %.
+  - [2]
+    - **name**: node tools/env/test_c3.mjs
+    - **result**: 40 of 40 passed
+  - [3]
+    - **name**: SFO_CACHE=/home/user/Calc/sfo3d/refs/cache python3 tools/terrain/fetch_sources.py --check
+    - **result**: All cached files ok (dem, landcover, osm_motorways, osm_landuse). Both 3DEP crops are seam-free: 0 nodata pixels, 0 seam pixels.
+  - [4]
+    - **name**: Old-renderer GLSL compile (out/r2_glsl_job.mjs via livetest.mjs SOFTGL=1)
+    - **result**: All programs compile: ground (46 uniforms), bake_apt, bake_aux, bake_city, bake_cityfar, motorways
+  - [5]
+    - **name**: Reviewer probe points, height() vs 3DEP (points.mjs)
+    - **result**: height() equals the DEM at all 6 points: San Andreas 109.38 (was +49.5 m), below Crystal Springs Dam 49.90 (was +59.3), Lake Merced 50 m east of shore 5.28 (was 30.75), I-280 123.55, San Andreas NE shore 146.10, Millbrae hillside 40.30
+  - [6]
+    - **name**: Traffic floor (T2/T3/T5)
+    - **result**: floorAt equals the drawn surface. At the Millbrae hillside it is 40.20 (step 15) and 40.07 (step 30), was GROUND_Y 3. C83 is 22.93 (NASR) and O69 26.5; the old edge clamp gave 58.42 and 38.72. Earlier r2b runs, same code: 5,173 runway points lie on the drawn triangles within 1 cm, and traffic invariants show no vert.ground or vert.below events.
+  - [7]
+    - **name**: Commercial share per box, look-1 (lc_boxes.mjs, HEAD data)
+    - **result**: Belle Air 0 % of its NLCD 24, Tanforan/El Camino 93 %, Daly City Westlake 35 % (4 % of developed), San Bruno US-101 to I-280 36 %, Millbrae 35 %, South SF industrial 79 %
+  - [8]
+    - **name**: Slab pixels vs OSM polygons (pick.mjs + osm_at.py, low_v1 and v2 high)
+    - **result**: 10 of 12 slab pixels picked in the d_climb frames lie in OSM polygons: retail way 24570872, San Bruno Towne Center 24571298, commercial 24472695 and 24632695, industrial 24561825, 24570856 and 24570967, retail 24634409. Of the other two, one has a 33 % commercial share at the texel and one sits at a mask boundary with no OSM polygon. The mask overlays show slabs only inside the OSM zones; Belle Air NLCD 24 is drawn as dense housing.
+  - [9]
+    - **name**: NAIP north edge (naip_edge.mjs)
+    - **result**: The channel at x -1720..-1520 is water in every row from z -2410 to -2290 across the box edge at z -2350. 20 land/water flips (36 before).
+  - [10]
+    - **name**: I-380 fill transect (fill_transect.mjs)
+    - **result**: Carriageways at z -1740..-1710 sit on 9-37 % mesh slopes; N.L is negative on the -1740 and -1730 pavement points (-0.156, -0.036) and down to -0.234 on the slope beside them. The level pavement normal now applies there. The dark band left in v2/w3 is the north side slope of the fill, 5-20 m outside the pavement, in real self-shadow.
+  - [11]
+    - **name**: Fog A/B (aerial perspective on vs off)
+    - **result**: v2 Sweeney Ridge: ridge-to-sky luma 0.88 with fog, 0.45 without. v5 East Bay hills: hills-to-sky luma 0.89 with fog, 0.70 without; hill luma stddev 10.9 with fog, 43.0 without.
+  - [12]
+    - **name**: Render runs
+    - **result**: Low-tier views: 3 of 3. High-tier views: 20 of 20 (two of them re-queued after the first shell hit its 2 h background limit). Old-renderer views: 2 of 2. One near-field building LOD (ltp_garage_2) fell back to LOD2 in v9 while the artifact server was briefly down. That affects buildings only, not terrain.
+- **open_questions**: 
+  - REPORT.md could not be written to wf/terrain/r2/ because the harness rejects report .md files from subagents. The per-finding dispositions, evidence and renders are in this structured output instead.
+  - Lower Crystal Springs: inside the 45 m bank band the 30 m lattice smears the Crystal Springs Dam face. The bank rule lifts 0.0094 km2 by up to +28.6 m there. A dam-aware exception needs an observed dam outline (OSM man_made=dam), which was not fetched.
+  - look-r1-look-7: NLCD 21 open space (for example Golden Gate National Cemetery) is still a flat, soft-edged patch. The colour is measured and matches, but sharp edges and inner detail would need an observed finer source. Should OSM landuse=cemetery and leisure=park/golf_course polygons (ODbL) be fetched as a new regionC channel in a later round?
+  - look-r1-look-2 remainder: zone wedges are gone, but the street grid is still procedural (I). There is no El Camino diagonal and there are no curvilinear hillside streets. Clipping blocks at real roads needs OSM road centrelines. That is a new data source and was not done this round.
+  - look-r1-look-4 and look-10: the pale ridges and hills come from the environment track's aerial-perspective in-scatter, not from terrain (fog A/B renders). The env owner needs a clear-air reference, such as real backlit late-afternoon SFO photos, to calibrate it. No such photo was obtained here.
+  - Barren upland rests on two Landsat sites (479 lit pixels). More inland quarries would strengthen that palette entry.
+- **dispositions**: 
+  - [1]
+    - **id**: truth-r1-T1
+    - **action**: fixed
+    - **reason**: Root cause: the bank rule forced height() up to level + 0.5 + 0.12 d within 400 m of every OSM ring. Since r2 it lifts only ground below level + 0.5 m within 45 m, fades out by 60 m and has no cone. A check_terrain gate (lakeBanks) requires |height - demY| = 0 beyond 60 m. HEAD probes: every reviewer point now matches 3DEP (San Andreas 109.38, was +49.5; below the dam 49.90, was +59.3; Lake Merced 5.28, was 30.75; I-280 123.55). Remaining lifts: San Andreas 0.0070 km2 (max +8.3 m), Upper Crystal Springs 0, Lake Merced <= 0.48 m, and the Lower Crystal Springs dam face (open question). Renders cmp_w2_merced and cmp_w1_sanandreas show natural banks.
+  - [2]
+    - **id**: truth-r1-T2
+    - **action**: fixed
+    - **reason**: Since r2 there are airfield mesh patches at the finest step around the NASR runways. The traffic floor is meshY/floorAt: the same lattice and triangle interpolation as the drawn mesh for the tier step. 5,173 runway points at steps 15 and 30 lie on the drawn triangles within 1 cm. Drawn surface vs height() is within 0.57 m (high) and 0.89 m (low) at 11 airfields (DVO, CCR, LVK, OAK, HAF among them). Gates floor_15 and floor_30 compare against the built mesh. Invariants show no vert.ground or vert.below events.
+  - [3]
+    - **id**: truth-r1-T3
+    - **action**: fixed
+    - **reason**: Outside the rings there is no edge clamp any more: floorAt uses the NASR field elevation for airfields beyond the rings, otherwise GROUND_Y. C83 is 22.93 (old clamp 58.42) and O69 26.5 (old 38.72).
+  - [4]
+    - **id**: truth-r1-T4
+    - **action**: fixed
+    - **reason**: Summit vertices from the raw 1-arcsecond DEM (r2) keep named East Bay and Marin peaks drawn within 6 m (Mt Diablo +0.02 m); these are gated. In r2b: ring 3 at 24 x step (high) and 36 x step (low) instead of 48 x; drawn far-mesh rms gated at 16.29/36.00 m against bounds of 20/40; r2 prefilter sigma 15 m. The r2 rms gate now uses 20,000 points and gives 5.59 m against the 6 m gate (sigma 30 would give 6.02 m, which fails). The old 1.6k sample sat at the 3rd percentile of its own bootstrap. height() at named r2 peaks stays within 40 m (Grizzly -32.5 m is the 120 m lattice); the drawn summit uses the raw maximum.
+  - [5]
+    - **id**: truth-r1-T5
+    - **action**: fixed
+    - **reason**: floorAt returns GROUND_Y only where flatW >= 1 (the shipped flat zone) and the drawn surface everywhere else. At the Millbrae hillside (-2700, 1540) it gives 40.20/40.07 m against DEM 40.30 (was 3.0).
+  - [6]
+    - **id**: truth-r1-T6
+    - **action**: fixed
+    - **reason**: r2 added a fine inner city bake (CITYFINE_RECT) over the 28L/R climb and approach corridors: 2.05 m/texel on high, 1.03 m on ultra, 4.1 m on low/phone. The comment states the phone texel size. Renders crops_look-8 and after_low_* show resolved houses.
+  - [7]
+    - **id**: truth-r1-T7
+    - **action**: fixed
+    - **reason**: Class 31 is split at DEM 20 m (I). Barren lowland keeps the salt-works palette. Barren upland is measured from Landsat 9 SR on two inland sites, the Permanente quarry and the Pleasanton gravel pits (479 lit pixels, BOX_ONLY so each box contributes only its own class): 0.1298/0.1124/0.0766, against 0.352/0.318/0.270 for the salt pans. Documented in terrain.md section 5; the representativeness question is in open_questions.
+  - [8]
+    - **id**: truth-r1-T8
+    - **action**: fixed
+    - **reason**: terrain.md section 3 is corrected to about 0.14 m (0.65 m without the realisation shift). It cites NGS GEOID18 N = -32.638 m at the ARP; the geoid answer is cached under refs/cache/geoid/.
+  - [9]
+    - **id**: look-r1-look-1
+    - **action**: fixed
+    - **reason**: The commercial slab archetype is drawn only where OSM maps landuse=commercial/retail/industrial (regionC.B > 0.5, observed, ODbL). NLCD 24 without that is drawn as dense housing (I). r2b completed the landuse (all 56 tiles from one state, plus the 59 relations that had been dropped). Belle Air is now 0 % commercial; it had been all slabs. The OSM mask overlays (look1_osm_mask_v2_climb_sweeney.png, look1_osm_mask_low_v1_climb_fwd.png) and the pixel picks put the remaining slabs on OSM polygons such as San Bruno Towne Center, retail way 24570872 north of I-380 and the Bayhill commercial way. The Tanforan caveat is resolved: 93 % commercial by OSM.
+  - [10]
+    - **id**: look-r1-look-2
+    - **action**: fixed
+    - **reason**: Each zone line now carries an arterial (14 m, sidewalks, centre line; I). zoneKeep draws a slab or house only if it lies wholly inside its own zone and clear of the arterial, so no partial wedges remain. crops_look-2.png shows the reviewer's v3 and v1 wedge regions: triangles before, full rectangles after. Not done: a real street network from OSM (open question).
+  - [11]
+    - **id**: look-r1-look-3
+    - **action**: fixed
+    - **reason**: Since r2, OSM carriageways are drawn as vector ribbons in the city bakes (lanes x 3.66 m + shoulders, MUTCD lines, alpha = coverage), replacing the 58.6 m share. r2b root cause of the remaining blots: on I-380 at x -3463 the pavement lay on 25-46 % mesh slopes with N.L < 0, because the DEM smears the fill crown. Fix: the shading normal is level under ribbon coverage, in both renderers. crops_look-3.png shows crisp ribbons and no blots on the pavement. The dark band left beside the ribbons (v2 at -3469, -1754; w3) is the fill's north side slope 5-20 m outside the pavement, real 3DEP geometry in self-shadow under the 11 deg sun. The dark streak in the v2 foreground is a 3-4 m 3DEP embankment at least 360 m from any motorway.
+  - [12]
+    - **id**: look-r1-look-4
+    - **action**: rejected
+    - **reason**: Not a terrain or land-cover defect; reassigned to the environment track, as the reviewer's own suggested fix implies. The controlled A/B (cmp_v2_climb_sweeney_fogAB.png, scene.fogNode = null, same camera, time and METAR) shows Sweeney Ridge as a dark blue-grey forest silhouette without fog: ridge-to-sky luma 0.45, against 0.88 with the aerial-perspective in-scatter. The land-cover palette is right; the near-white comes from in-scatter.
+  - [13]
+    - **id**: look-r1-look-5
+    - **action**: fixed
+    - **reason**: The bare shore band was removed in r2. NLCD 95 marsh has its own Landsat-measured palette, urban stays on developed shore texels, and salt pans and beaches use the NLCD 31 lowland palette. crops_look-5.png (v5) shows the East Bay marsh islands darker and browner than the water, where before they were beige with light rims. In v4 the Burlingame bayfront picks as developed (dev 238) and NLCD 21. The remaining pale tone in that sunward grazing view is in-scatter (see look-4).
+  - [14]
+    - **id**: look-r1-look-6
+    - **action**: fixed
+    - **reason**: Same root cause and fix as truth-r1-T1: a narrow bank that lifts only ground below the water level, plus the gate beyond 60 m. crops_look-6.png (w2_merced, w1_sanandreas) shows no black shore walls or crater rim after the fix. The reviewer's +49.6 m point now matches 3DEP exactly.
+  - [15]
+    - **id**: look-r1-look-7
+    - **action**: rejected
+    - **reason**: Rejected in part. The colour claim is refuted: Landsat 9 SR on Lake Merced/Harding Park turf gives 0.0443/0.0629/0.0355, against the shipped 'green' 0.0481/0.0633/0.0358. The khaki cast is in-scatter (look-4 A/B; with fog the cemetery renders olive-grey). The flatness and the 60-120 m soft edges are the honest limit of the 30 m NLCD class on 58.6 m texels. No observed finer source was available, so no detail was faked. OSM cemetery/park polygons are proposed in open_questions.
+  - [16]
+    - **id**: look-r1-look-8
+    - **action**: fixed
+    - **reason**: Same fix as truth-r1-T6: the fine inner bake gives 2.05 m on high and 4.1 m on phone over the climb and approach corridors. crops_look-8.png shows individual roofs and straight slab and street edges, against the 3.9 m smear before. Not tested in motion.
+  - [17]
+    - **id**: look-r1-look-9
+    - **action**: fixed
+    - **reason**: r2 added a 10 m shoreline refinement, fitted to NAIP inside the box (NAIP used for measurement only) and to 3DEP outside. Flips across the north edge fell from 36 to 20, and the ASCII map shows the channel as continuous water from z -2410 to -2290. The render after_n1_naip_north_edge.png shows no step at z -2350.
+  - [18]
+    - **id**: look-r1-look-10
+    - **action**: rejected
+    - **reason**: Mostly not terrain; the in-scatter goes to the environment track. The A/B cmp_v5_arr_eastbay_fogAB.png shows the front-lit Hayward hills as warm brown relief with canyon detail when the aerial perspective is off (luma stddev 43.0, hills-to-sky 0.70). With it on they are a flat pale band (stddev 10.9, 0.89). The 180 m ring-2 mesh visibly carries the relief, so it is not the cause.
+- **renders**: 
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v1_climb_fwd.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v2_climb_sweeney.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v3_climb_filmend.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v4_arr_airport.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v5_arr_eastbay.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v6_overview_west.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v7_overview_top.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v8_ground_west.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v9_ground_sw.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_t2_naip_millbrae.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_t3_climb_low_interchange.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_w1_sanandreas.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_w2_merced.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_w3_sanbruno_skyline.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_w4_sbm_south.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_w5_sweeney_close.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_w6_eastbay_hills.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v2_climb_sweeney_fogAB.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/cmp_v5_arr_eastbay_fogAB.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-1.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-2.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-3.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-4.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-5.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-6.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-7.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-8.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/crops_look-10.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/look1_osm_mask_v2_climb_sweeney.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/look1_osm_mask_low_v1_climb_fwd.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/after_n1_naip_north_edge.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/after_low_v1_climb_fwd.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/after_low_v3_climb_filmend.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/after_low_v6_overview_west.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/old_renderer_v3_climb_filmend.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/old_renderer_overview.png
+  - /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/terrain/r2/naip_north_edge_before_after.png

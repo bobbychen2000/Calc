@@ -1,0 +1,193 @@
+# takeoff: review:look:r1  (journal wf_4c33986a-dc2)
+
+- **checked**: Scope: the animatic /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/film/animatic.mp4 (1280x720, 24 fps, 167.0 s, music only, -14.9 LUFS). I also used its 29 contact sheets and the r1b render logs, plus one A/B still pair I rendered myself (below).
+
+Paths: R = /tmp/claude-0/-home-user-Calc/3fd08d73-28ea-592f-8f33-69ede4de867b/scratchpad/wf/film/rev1_look.
+- R/f6/NNNN.jpg: every 4th animatic frame (1,002 files, the 6-fps source frames). Frame N is at film time t = (N-1)/6 s.
+- R/sheets/<shot>.jpg: my 8- or 12-tile sheet per shot.
+- R/sheets/cuts_0..3.jpg: out/in pairs for all 28 cuts.
+- R/tools/: the scripts that made these.
+
+What I checked:
+- **Rhythm:** shot lengths and acts. Every cut sits on the 0.5-s arpeggio grid. Wheels-off falls at film 120.0 s on the A downbeat (f24 log i=33, v=5.5). The low-pass opening is audible there (HF energy -7 dB vs -16..-20 dB just before).
+- **Screen direction:** nose right in f01-f10; f11/f12 are neutral; nose left in f13-f28; nose right again in f29.
+- **Aircraft state:** gear is down through f25. It retracts in f26: gear=1 at v=0.5, 0.006 at the end. Gear is up in f27+.
+- **Lighting:** sun position is from my own NOAA-algorithm computation for 37.62N, 122.38W. Override: 15.6° at 23:29:34Z (f01) and 11.1° at 23:57:04Z (lift-off). Recorded: 34.0° at 20:49:14Z and 32.2° at 21:16:44Z.
+- **Camera plausibility:** positions, heights and distances from the per-frame logs. All ground cameras are 2.5 m above ground, with no clamp flags. No camera is inside terrain, a building or an aircraft. No floating or clipping aircraft. The runway is 28R throughout.
+- **Honesty labels:** a REAL TIME / TIME-LAPSE n× / SLOW MOTION / SPEED RAMP badge is on every shot. The end card states the late-afternoon lighting override and the clear-sky override. There is no ATC and no LiveATC credit.
+- **Caption sizes:** read from cards.py styles at 1080 reference. Phone sizes were estimated for a 6.1-inch screen.
+- **Building pop-in (decision b):** a frame-difference scan of all shots found no building pop. The largest local changes were aircraft motion, parallax, the A321 entry and a vanishing GSE cart train. 6 fps cannot exclude a pop between frames, so repeat the check at 24 fps on f02, f05, f07, f10, f15, f17, f20 and f25.
+- **Decisions (c) and (d)** are not yet in the r1b shotlist: ACC is still 3 / 6-5-4 / 3, and f01 still zooms to 37.93°.
+- **JAL1 (o01):** not in the cut, and I recommend keeping it out (see m9).
+
+**E1 A/B (decision e).** Branch wf/takeoff-r1b at 96cdaee, in my worktree under flock on the render lock, 23:34-23:38Z. Settings: f08_hold frames 136-137 (v 5.67 s), 2560x1440, ACC off, &b3d=near, v5 build, my own overlay R/www. A = no CSMTELE, B = CSMTELE=1.
+- B has visibly sharper self-shadowing on the wing-body fairing and the gear leg/door, with no new artefacts.
+- Evidence: R/ab/ab_crop_wing.jpg (top A, bottom B), R/ab/A_1.png, R/ab/B_1.png, R/ab/ab_diff.png. Mean |A-B| is 1.7 over the frame; the largest 80-px block difference (27 levels) is at x=2080, y=960, the fairing.
+- So E1 qualifies, after the temporal check in M14.
+- The wing stipple seen in the animatic's f08 (f6/0272.jpg) is a 640x360 artefact. It is gone at 1440p in both A and B.
+
+**Reference check (decision f), photos are reference only.**
+- Three Wikimedia Commons photos of United 777-300ER N2251U in the 2019 livery are in R/ref_dl/: ref_5113d5.jpg, ref_d4d17c.jpg, ref_71935d.jpg.
+- The United press release of 2019-04-24 and APEX say: the Rhapsody Blue 787-style swoop goes on all aircraft, the lower body is Runway Gray, engines and wingtips are United Blue, and the tail is a gradient of three blues with the globe mostly Sky Blue.
+- **Belly line:** the photos show a thin, smooth, continuous dark-blue swoop from under the cockpit, below the UNITED titles, to the tail cone, with light grey below it. There is no kink anywhere.
+- **Fin:** the photos show it solid blue: United Blue at the top and leading edge, Sky Blue globe with white meridians lower-aft. It is never white.
+- The render's zig-zag kink and its fully white fin are therefore model or material defects, not livery or lighting truths. Per (f), I did not touch the aircraft model.
+
+The worktree is clean (detached at wf/takeoff-r1b, no edits). Scratch use is 63 MB; disk has 6.3 GB free. Nothing pushed.
+- **findings**: 
+  - [1]
+    - **id**: B1
+    - **severity**: blocker
+    - **title**: f05 push-back is drawn with no tug: the 777 looks self-propelled
+    - **evidence**: 24.0-30.5 s. R/f6/0152.jpg, 0160, 0166, 0172 and the crop R/f05_tug.jpg: the nose gear is bare for the whole push. Owner decision (a) forbids a self-propelled-looking push. The drone at 100-105 m AGL looks straight down at the nose, so this angle cannot hide the nose gear. The reference photo R/ref_dl/ref_5113d5.jpg shows a United 777-300ER being moved by a low towbarless tug clamped on the nose gear. Also: a baggage-cart train next to the aircraft disappears in one frame at 24.2 s (f6/0145 -> 0146).
+    - **suggested_fix**: Implement the default-off &pushtug=1 addition: a towbarless tug drawn at the nose gear while traffic.js towOn is true. Size it from the Goldhofer AST-1X datasheet (DS_AST-1X_EN-met_A4.pdf: <=600 t MTOW class; take the dimensions from the drawing, do not guess them). Render 24 consecutive frames of f05 and verify the tug follows the nose gear through the turn. If that is not clean, the reframe in (a) does not work from this drone: re-plan f05 as a low side-on angle where the fuselage covers the nose gear. Start f05 about 2.5 s later so the cart train is already gone.
+  - [2]
+    - **id**: B2
+    - **severity**: blocker
+    - **title**: The climax is invisible: wheels-off at 120.0 s is shown tail-on at 550-680 m
+    - **evidence**: f24 is 114.5-123.0 s at 1/4x. Camera: 800-mm-class lens at 1.6-2.0° vfov from behind-left; the log shows camera P [127.5,5.5,-69.8] at 550-744 m. Wheels leave at film 120.0 s (log i=33, ground false); the gap is only 0.4 m by the shot's end (pose y 3.0 -> 3.4). R/pair_f24.jpg (f6/0690 vs f6/0737): the gap cannot be seen, even at 720p. Music and callout both hit at 120.0 s on an event nobody sees. Behind the aircraft: streaky terrain plus two white hangar boxes (out of scope).
+    - **suggested_fix**: Keep the 120.0-s downbeat. Show it from a low, side-on remote camera abeam the lift-off point, on the infield south of 28R outside the strip. Put the 6-wheel truck at about 1/3 of frame height, with runway texture and the horizon visible under the tyres; the gap reads against the ground. f13's opening frame proves the gear close-up holds up at that scale. Either replace f24 or cut to the side angle at 119.0-122.0 s. Keep the 1/4x badge.
+  - [3]
+    - **id**: M1
+    - **severity**: major
+    - **title**: The registration close-up (f04) puts the belly-line zig-zag and pixelated livery in the centre of the frame
+    - **evidence**: 17.5-19.5 s, R/f6/0113.jpg: a pixel-stepped zig-zag in the dark line under the windows, livery magnified about 12x (hi atlas 22 px/m), and cirrus speckle above. At final resolution the kink is still there: R/ab/A_1.png and R/ab/ab_crop_line.jpg (f08 at 1440p). It coincides with a facet in the lower aft-body silhouette. The same kink is visible in f07 (34.5-39.5 s) and in the f08 pan at 45.2-46.5 s. Reference photos (R/ref_dl/*.jpg) show a smooth swoop with no kink (see 'checked').
+    - **suggested_fix**: Film side: open f04's close-up from 13° to at least 25° vfov (livery magnification about 3x), and tilt up so the frame's bottom edge sits above the window line (N2639U + flag + windows only). End the f08 pan at v 6.2 s, before the aft door. Report the kink to the aircraft workstream with the photo evidence; it is not changed here.
+  - [4]
+    - **id**: M2
+    - **severity**: major
+    - **title**: The opening three shots are dominated by crude box GSE, and the title sits on 'U  TED'
+    - **evidence**: f01: the catering truck box is already in the right ~15% of frame 1 at 20.7° vfov (R/pair_f01.jpg, f6/0001), and fills the right third by 6 s (f6/0035). Decision (d) is not yet in shotlist.json: the f01 lens still ends at frame 16 m / 37.93°. f02: the truck hides 'NI' of UNITED from 6.0 to about 8.8 s, and the title card is on from 6.6 s (f6/0044, 0049): the opening title reads over 'U  TED'. f03: a white box GPU sits in the foreground for the whole shot (f6/0078-0104).
+    - **suggested_fix**: f01: apply (d), so the zoom stops at about 24° vfov. Also move to the shot list's alt position [-1653.3, 5.5, 18.3], or pan the aim about 2 m left, so the box is out of frame from the first frame. Check with project.cjs. f02: start the title at 9.0 s (drone above the truck, UNITED whole) or delay the rise by 1.5 s. f03: move the camera about 3 m right and lower so the nose leg covers the GPU, or tighten to the nose gear.
+  - [5]
+    - **id**: M3
+    - **severity**: major
+    - **title**: The always-on minimap covers the subject: the A321 entry, the fin and the UNITED titles
+    - **evidence**: f09 48.5-49.0 s: the map box covers the A321's nose and titles exactly as it enters (R/f09_minimap.jpg, f6/0292-0294). f12 60.5-67.0 s and f13 70.9-74.0 s: the map sits on the fin (R/sheets/f12_lined_rear.jpg, f13_brakes.jpg). f07 35.4-39.5 s and f08 42.5-44.5 s: it sits on the UNITED titles. f24: it sits on the fin tip. The arrow is about 9 px, unreadable on a phone.
+    - **suggested_fix**: Show the minimap only on geography beats (f05, f06, f10, f18), for at most 4 s each. Otherwise hide it automatically when the projected aircraft bounding box (project.cjs + per-frame logs) intersects the map rectangle. Never show it in f09, f12 or f13.
+  - [6]
+    - **id**: M4
+    - **severity**: major
+    - **title**: Captions are not legible on a phone
+    - **evidence**: cards.py sizes at 1080 reference: Source 16, Data 24, Badge 26, Callout 30, Label 40, Map 14. On a 6.1-inch phone in landscape: the callout line is about 2.1 mm, data/badge about 1.7-1.8 mm, the source line about 1.1 mm (illegible; see the bottom of f6/0113.jpg, R/cap_f01.jpg). Holding the phone upright halves all of these. The data strip is white text with no backing, so it vanishes over the white fuselage in f13 (f6/0410) and over the white sky in f29 (f6/0954). The f06 label sits over a white roof (f6/0193). f27's callout is on screen for 1.3 s.
+    - **suggested_fix**: At 1080 reference: Label 46, Callout 40, Data and Badge 32, Source 24 (or move sources to the end card), Map labels 20. Put a soft 35-40% black gradient behind the top-left data strip and the bottom-left caption block. Keep every callout on screen for at least 2.5 s (fixes f27). Re-check by viewing a 1440p frame downscaled to 844x475.
+  - [7]
+    - **id**: M5
+    - **severity**: major
+    - **title**: End card cannot be read in 6 s, so the required overrides are effectively undisclosed on a phone
+    - **evidence**: 161-167 s, R/f6/0990.jpg: about 110 words of 22-px text at alpha 0x44, shown for 6 s with a 1-s fade. The lighting-override and clear-sky lines are present but unreadable at phone size and reading speed. The sun figure is also only right for the take-off: computed 15.6° at 23:29:34Z (gate shots) and 11.1° at 23:57:04Z; recorded 34.0° at 20:49:14Z and 32.2° at 21:16:44Z.
+    - **suggested_fix**: Split it into three cards (credits / the lighting and sky overrides / camera and model notes), each at least 4 s at 34+ px with full opacity. Fund the time from M9 (about 5.5 s), so the film stays at 2:47 per decision (e). Word the sun line as 'sun 16° to 11° (recorded 34° to 32°)'.
+  - [8]
+    - **id**: M6
+    - **severity**: major
+    - **title**: The fin flips white, blue, white across the cuts, and is white at the rotation climax
+    - **evidence**: f19 ends white (97.6-98.0 s, f6/0587-0588). f20 is blue. f21 starts fully white (99.5 s, f6/0598). See R/sheets/cuts_2.jpg. At rotation (f23, 111-114 s) the fin turns white and merges with the white hangar box (R/pop_f23.jpg, frames 668-669). It happens when the camera looks from behind-left toward the low WSW sun (az 238°). Reference photos (R/ref_dl/*.jpg) show a solid blue fin, never white, so this is a material defect, not glare.
+    - **suggested_fix**: Do not change the aircraft here; the parallel 'Issues r2: 777 fin grazing reflection' item covers it. For the cut: after the v6 merge, re-render f19 out, f20, f21 in and f23 at 111-114 s, and compare fin colour across those cuts. If it is still white: end f19 at 97.4 s, start f21 0.5 s later, and pick f23's azimuth so the fin is not between the camera and the sun.
+  - [9]
+    - **id**: M7
+    - **severity**: major
+    - **title**: Screen direction breaks at the last cut (f28 to f29)
+    - **evidence**: 154.0 s, R/sheets/cuts_3.jpg: nose left from f13 to f28 (f28 out is f6/0924), nose right in f29 (f6/0925). The flip is built into f29's design: a camera behind-right, looking into the sun.
+    - **suggested_fix**: In the last 2 s of f28, let the formation keys slide the chase jet behind the 777 to a tail-on, neutral view, then cut to f29. Or end the film on f28. Avoid a bare line-cross on the final cut.
+  - [10]
+    - **id**: M8
+    - **severity**: major
+    - **title**: f29 is blown to white with no sun disc; the end title sits on the fuselage, white on white
+    - **evidence**: 154-161 s, R/f6/0954.jpg: the whole frame is near-white and the aircraft's colours are muddy. The design note promised a 'bloomed sun disc', but none is visible. 'UAL857 · SFO → PVG' is centred on the fuselage. The data strip is unreadable. Exposure jumps hard from f28.
+    - **suggested_fix**: Aim f29 so the sun disc is in frame beside the aircraft, not behind it, or drop f29 (see M7). Move the end title to the lower third with the backing from M4, clear of the aircraft. Hide the data strip under the end title.
+  - [11]
+    - **id**: M9
+    - **severity**: major
+    - **title**: Act II sags: about 24 s of a stationary or tiny aircraft before the roll
+    - **evidence**: Two of the f09 shot's 5 s show the A321 pass; the rest is a static 777 (f6/0282-0309). f10: the 777 is small with about 60% grass foreground (R/sheets/f10_lineup.jpg). f11: 5 s head-on, static, aircraft about 15% of the width. f12: 6.5 s static (log gs 0). The first 3.9 s of f13 are static (gs 0 until v 3.9). That is 15.4 s of stillness in a row (55.5-70.9 s).
+    - **suggested_fix**: Trim f11 to about 2.5 s and f12 to about 3.5 s, keeping the 0.5-s grid. That frees about 5.5 s for M5 or for B2 coverage. Tighten f10 and f11 so the aircraft fills at least 40% of the width. Keep f13's held close-up: it builds tension before the crash zoom.
+  - [12]
+    - **id**: M10
+    - **severity**: major
+    - **title**: Rotation is framed wide, and the roll repeats rear angles
+    - **evidence**: f23 (104.5-114.5 s, 10 s): aircraft 20-35% of the width, about 60% beige foreground, the white hangar box right behind the aircraft at rotation (R/sheets/f23_rotate.jpg). Rear or tail-on views: f12, f14, f21, f22, f24, five shots covering lined-up, roll and lift-off. The tail-on is the least dynamic angle and hides gear and pitch.
+    - **suggested_fix**: Tighten f23 to about 12-15° vfov at rotation (pitch onset around v 8.5). Replace f21 or f22 with a low front-quarter angle, aircraft coming toward the camera, from the infield south of 28R. That also changes the background from the hangar boxes to the bay.
+  - [13]
+    - **id**: M11
+    - **severity**: major
+    - **title**: f26 gear close-up shows a crude box gear bay
+    - **evidence**: 134-137 s, R/f6/0812.jpg: at 7-9° vfov, the main gear doors and bay read as a white rectangular box with black blocky wheels. The close-up is on a detail that does not hold up.
+    - **suggested_fix**: Hold f26's push-in at 15° vfov or wider (lens keys 15.17 -> 9.51 -> 7.37°), or cut to f27 at 133.5 s. The gear cycle stays readable at the wider lens.
+  - [14]
+    - **id**: M12
+    - **severity**: major
+    - **title**: The default cirrus renders as noisy speckle streaks at telephoto and close range
+    - **evidence**: f04 17.9-19.5 s (f6/0113), f13 70.9-74 s, f19, f23 (R/pop_f23.jpg), f26 136 s (f6/0812), and a large diagonal streak in f27 at 143.1-143.9 s (R/sheets/f27_overflight.jpg, f6/0860, 0864). The shots pass METAR CLR; js/three/sky.js draws its default cirrus whenever nLayers == 0 (around line 455). Caveat: the animatic is 640x360.
+    - **suggested_fix**: First render one f27 frame at 1440p to see whether the speckle survives. If it does, this belongs to the parallel sky item (look-10 cirrus); do not edit sky.js here. In-remit fallback: A/B a METAR variant that disables the default cirrus. If one is used, the end-card sky wording must change to match. Otherwise reframe f04 and f27 away from the cirrus band.
+  - [15]
+    - **id**: M13
+    - **severity**: major
+    - **title**: Decision (c) is not yet in the shot list: ACC is still 3 in the fast ranges
+    - **evidence**: shotlist.json render.acc: f13 [1,3,2,1], f19 [6,5,4], f22 [3], f21 [4,3], f25 [3,4]. The build report saw discrete ghosts at n=3 at 1440p (f13 crash zoom, f22 sign). The animatic has ACC off, so it cannot show ghosts.
+    - **suggested_fix**: Set n >= 8 for f13's crash zoom (v 3.5-4.6), all of f19 and f22, and f21's 25 -> 14.7° whip. Render a 12-frame 1440p test of each before the final, and of f25 if ghosts show. The cost estimate is about +0.3 h.
+  - [16]
+    - **id**: M14
+    - **severity**: minor
+    - **title**: Turn E1 (CSMTELE) on for long-lens shots, after a temporal check
+    - **evidence**: The A/B on f08 at 1440p shows a visible gain: sharper fairing and gear-door shadows, no new artefacts (R/ab/ab_crop_wing.jpg; A_1.png vs B_1.png). The splits [0.9d, d+80, 16d] move every frame in shots where d changes (f22: 469 -> 740 m).
+    - **suggested_fix**: Enable CSMTELE=1 for vfov < 12° (f06, f08, f18 tail, f22, f24). Before committing, render 24 consecutive f22 frames with E1 and check for shadow-edge swimming.
+  - [17]
+    - **id**: m1
+    - **severity**: minor
+    - **title**: The phase label blinks at every cut
+    - **evidence**: cards.py fades the label in (\fad(250,0)) whenever lab['v0']==0. So the label is missing on the first frame of every shot, even when the phase is unchanged (f6/0106 -> 0107; f19 96.08 s; f20 98.06 s). In f18-f22 it blinks every 1.5-2 s.
+    - **suggested_fix**: Fade the label in only when its text differs from the previous shot's label.
+  - [18]
+    - **id**: m2
+    - **severity**: minor
+    - **title**: f13 says 'Take-off roll' while the aircraft is still at 0 kt
+    - **evidence**: 67.0-70.9 s, R/f6/0410.jpg: the label reads 'Take-off roll, runway 28R' with GS 0 kt. The drawn roll starts at T 1806.78 (v 3.9).
+    - **suggested_fix**: Label v 0-3.9 'Lined up, runway 28R' and switch at the drawn roll start, where the 'Brakes released' callout is.
+  - [19]
+    - **id**: m3
+    - **severity**: minor
+    - **title**: Dolly zoom (f16) does not read, and a livery-less aircraft sits in frame
+    - **evidence**: 84-89 s, R/sheets/f16_dolly.jpg: the background is flat bay haze, so nothing stretches. CAL5346 at the hold is plain white.
+    - **suggested_fix**: Re-aim so the terminals or hills are behind the aircraft, or replace with a straight low front-quarter. Frame CAL5346 out.
+  - [20]
+    - **id**: m4
+    - **severity**: minor
+    - **title**: Our 777 is hard to identify in f06 and at the start of f18
+    - **evidence**: f06 (30.5-34.5 s, f6/0193): the 777 is about 150 px wide among other white aircraft, under heavy haze. f18 starts on three white aircraft and ours is not identifiable before the crash zoom (f6/0559).
+    - **suggested_fix**: f06: start at about 6° vfov. f18: start the crash zoom 0.5 s later, or begin tighter so the 777 is already the largest aircraft.
+  - [21]
+    - **id**: m5
+    - **severity**: minor
+    - **title**: Two callouts are unreadable or point at something unseen
+    - **evidence**: f27's '500 ft · 201 kt' is up for 1.3 s (143.6-144.9 s). f12's 'Southwest 3480 · departing runway 1L' (61.7 s) points at a roughly 10-px aircraft.
+    - **suggested_fix**: Keep the f27 callout on screen for at least 2.5 s. Drop the f12 callout, or move it to a shot where SWA3480 is visible.
+  - [22]
+    - **id**: m6
+    - **severity**: minor
+    - **title**: f25 camera helicopter is close to the departure path
+    - **evidence**: From the f25 logs: hovering 170 m AGL, 340 m ahead of the aircraft at the shot start and about 260 m south of the 28R track. The 777 passes abeam with about 155 m of vertical separation. Real ATC would not clear that during a heavy departure.
+    - **suggested_fix**: Move the helicopter at least 500 m laterally (longer lens), or re-describe it as a fixed high-mast camera south of 28R.
+  - [23]
+    - **id**: m7
+    - **severity**: minor
+    - **title**: Music energy dips mid-roll
+    - **evidence**: Per-second RMS falls from -12 dBFS at 87 s to -18 dBFS at 90-93 s (f17-f18), during the acceleration.
+    - **suggested_fix**: Use the self-generated riser/percussion layer M2 from brake release to lift-off (allowed under music only), or adjust the gain automation at 88-94 s.
+  - [24]
+    - **id**: m8
+    - **severity**: minor
+    - **title**: Do not include the JAL1 insert (o01)
+    - **evidence**: It shows another 777-300ER take-off before the hero's take-off, in act II, which is already the weakest stretch (M9).
+    - **suggested_fix**: Leave o01 out of this cut, whatever its track verification.
+  - [25]
+    - **id**: n1
+    - **severity**: nit
+    - **title**: Small aircraft observations to pass to the aircraft workstream
+    - **evidence**: The f26 forward swoop line crosses the bottom of the UNITED letters (f6/0812). In photos it runs below the titles (R/ref_dl/ref_d4d17c.jpg). The near wingtip in edge-on telephoto is an oversized blue diamond (R/ab/A_1.png). Blue matches the press release ('wingtips United Blue'); the shape looks too big.
+    - **suggested_fix**: Hand to the aircraft workstream with these frames. No film change.
+  - [26]
+    - **id**: n2
+    - **severity**: nit
+    - **title**: The data strip's 'ADS-B' prefix overstates what it shows
+    - **evidence**: It shows the UTC of the drawn picture, which lags raw ADS-B by up to 4.6 s on the roll (end card).
+    - **suggested_fix**: Rename the prefix to 'UTC'.
