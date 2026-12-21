@@ -38,6 +38,16 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
   Triangles over (x, z) must face up: the water material culls back faces.
 - Mesh: 16 x 16-cell tiles of a 2:1 quadtree, cells 3.75 m (level 11) to 480 m; tolerance grows with the distance from the 28R climb corridor (`TIERS` in `build_lod.py`).
 
+## Cost (high tier, 1920 x 1080, Mesa llvmpipe on 4 shared cores; one run each, old terrain -> this one)
+| View | Triangles drawn | Seconds per frame |
+|---|---|---|
+| climb-out 500 ft | 0.87 M -> 4.14 M | 2.16 -> 3.84 |
+| climb-out 1,500 ft | 0.61 M -> 3.04 M | 1.73 -> 3.30 |
+| Bay aerial | 3.69 M -> 8.63 M | 4.07 -> 5.57 |
+
+The first frames after a camera jump are included and other jobs ran at the same time, so read these as a ratio, not as a frame rate. Cheapest ways down:
+the `road_poke` slope and `tol_per_m` of `TIERS` in `build_lod.py`.
+
 ## Known limits
 - `roadways.glb` has inferred deck levels. Highest model surface against the nearest lidar deck cluster at 1,071 stations: median -0.7 m, p05 -4.5, p95 +4.9 m
   (lidar minus model); example: OSM way 186398850 at (-1959, 524), lidar 18.05 m, model 13.46 m. The extremes (-8.3 / +11.5 m) are not checked one by one and may pair
