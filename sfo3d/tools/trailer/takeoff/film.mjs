@@ -37,7 +37,7 @@ let sink = async () => { };
 
 // ================================================================ probe: the pack's simulation, once
 async function probe(L) {
-  const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); const st = await S.start(); const P = S.page; const hexes = tracked(L); const end = Math.min(+opt('until', L.until ?? 1e9), S.P.until - L.F0s - L.delay - 1);
+  const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); const st = log('started', JSON.stringify(await S.start())); const P = S.page; const hexes = tracked(L); const end = Math.min(+opt('until', L.until ?? 1e9), S.P.until - L.F0s - L.delay - 1);
   log('simulating', st.T0.toFixed(1), '->', end.toFixed(1), 's, tracking', hexes.join(' '));
   await P.evaluate((h) => { const F = SFOFilm, T = SFO.traffic; F.rows = Object.fromEntries(h.map(x => [x, { k0: null, d: [] }])); F.others = []; F.dig = []; F.info1 = {}; F.ev0 = 0; const C = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers']; let n = 0;
     F.gs = []; F.veh = []; const gst = {}; let chg = false; const r2 = v => +v.toFixed(2);
@@ -68,7 +68,7 @@ async function probe(L) {
   log('sim', (sim / 1000).toFixed(1), 's; events', JSON.stringify(meta.events)); await S.close();
 }
 async function saveSite(L, P) { const Q = await P.evaluate(siteModel); if (!Object.keys(Q.site.top_from).length) throw new Error('no buildings in the scene'); fs.writeFileSync(path.join(L.out, 'site.json'), JSON.stringify(Q.site)); fs.writeFileSync(path.join(L.out, 'site_top.bin'), Buffer.from(Q.top, 'base64')); log('site', JSON.stringify(Q.site.top_from)); }
-async function site(L) { const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); await S.start(); await saveSite(L, S.page); await S.close(); }
+async function site(L) { const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); log('started', JSON.stringify(await S.start())); await saveSite(L, S.page); await S.close(); }
 // ground, water, pavement and the top height of everything built, for check_cameras.mjs (runs in the page): the heights are
 // rasterised from the meshes the renderer draws, so the camera gate knows the buildings that are really in the picture
 async function siteModel() {
@@ -114,6 +114,12 @@ function sessions(L, only) {
 }
 
 // ================================================================ render session
+// near files along the path, then everything the camera's picture needs; mostly without drawing to the GPU (at full size only so: a draw costs seconds)
+async function settle(pg, rec, path_, gpu) {
+  const t0 = Date.now(); const near = await pg.evaluate((p) => SFOFilm.near(p), path_); let busy = [], quiet = 0, said = 0, was = '';
+  for (let i = 0; i < 600 && quiet < 3; i++) { busy = await pg.evaluate((q) => { SFOFilm.noGpu = !!q.no; try { SFOFilm.draw(q.T, q.cam, q.ctr || 0); } finally { SFOFilm.noGpu = false; } return SFOFilm.busy(); }, { ...rec, no: !gpu || i % 10 !== 9 }); quiet = busy.length ? 0 : quiet + 1; const w = busy.join(', ').slice(0, 200); if (busy.length && Date.now() - said > 20000 && Date.now() - t0 > 15000) { said = Date.now(); if (w !== was) log('  waiting for', w); was = w; } await new Promise(r => setTimeout(r, busy.length ? 300 : 60)); }
+  if (busy.length) log('NOT SETTLED', busy.join(', ')); return { near, ms: Date.now() - t0, busy };
+}
 const LIN = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); const ENC = new Uint8Array(65537).map((_, i) => { const v = i / 65536; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
 class Accum {                                                     // sub-frames averaged in linear light -> top-down RGB
   constructor(W, H) { this.W = W; this.H = H; this.a = new Float32Array(W * H * 3); this.out = Buffer.alloc(W * H * 3); this.n = 0; }
@@ -128,7 +134,7 @@ const countFrames = (f) => +execFileSync('ffprobe', ['-v', 'error', '-select_str
 export function writePng(file, rgb, W, H) { const r = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', '-frames:v', '1', file], { input: rgb, maxBuffer: 1e9 }); return r; }
 
 async function session(L, chunks, still) {
-  const P = plan(L), [W, H] = L.size, t0 = Date.now(); const S = await boot(L, [640, 360]); await S.start(); const pg = S.page; const acc = new Accum(W, H); sink = async (b, q) => acc.add(b, q.one === '1');
+  const P = plan(L), [W, H] = L.size, t0 = Date.now(); const S = await boot(L, [640, 360]); log('started', JSON.stringify(await S.start())); const pg = S.page; const acc = new Accum(W, H); sink = async (b, q) => acc.add(b, q.one === '1');
   const cam = (s, sec) => CAM.camAt(P, s, sec, W / H); const stat = { load_s: S.el() }; const hexes = tracked(L); let big = false, code = 0;
   try {
     for (const c of chunks) {
@@ -140,14 +146,13 @@ async function session(L, chunks, still) {
       // near files along the whole chunk, then everything the first and last cameras need, without drawing to the GPU
       const path_ = []; for (let i = c.a; i <= c.b; i += Math.max(1, Math.round(L.fps / 2))) path_.push(cam(s, F[i].S[0]).pos); path_.push(cam(s, F[c.b].S[0]).pos);
       if (!big) { await pg.evaluate((q) => { SFOFilm.draw(q.T, q.cam, q.ctr); }, first); }
-      const nNear = await pg.evaluate((p) => SFOFilm.near(p), path_); let busy = [], quiet = 0; for (let i = 0; i < 600 && quiet < 3; i++) { busy = await pg.evaluate((q) => { SFOFilm.noGpu = !!q.no; try { SFOFilm.draw(q.T, q.cam, q.ctr); } finally { SFOFilm.noGpu = false; } return SFOFilm.busy(); }, { ...first, no: big || i % 10 !== 9 }); quiet = busy.length ? 0 : quiet + 1; await new Promise(r => setTimeout(r, busy.length ? 300 : 60)); }
-      if (busy.length) log('NOT SETTLED', c.shot, busy.join(', '));
+      const ST = await settle(pg, first, path_, !big);
       if (!big) { await pg.setViewportSize({ width: W, height: H }); await pg.evaluate(() => window.dispatchEvent(new Event('resize'))); big = true; }
       const lod = []; for (let i = 0; i < c.a; i++) lod.push(cam(s, F[i].S[0]).pos); await pg.evaluate((p) => SFOFilm.walkLod(p), lod.length ? lod.slice(0, Math.max(1, c.a - 12)) : [cam(s, F[0].S[0]).pos]);
       await pg.evaluate(() => SFOFilm.newHistory());
       const rp = await pg.evaluate(([l, h]) => SFOFilm.shoot(l, h, null), [pre.map(q => spec(q, true)), hexes]); const info = await pg.evaluate(() => SFOFilm.info()); const dig = await pg.evaluate(() => SFOFilm.digest());
       if (info.W !== W || info.H !== H) throw new Error(`canvas ${info.W}x${info.H}, wanted ${W}x${H}`);
-      const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, near', nNear, ')', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash);
+      const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, near', ST.near, ', settling', ST.ms, 'ms)', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash);
       const base = path.join(L.dir, chunkName(c)), part = base + '.part.mp4', rows = []; const enc = still ? null : encoder(part, W, H, L.fps); let stop = null, b = c.b;
       try {
         for (let i = c.a; i <= c.b; i++) {
@@ -173,9 +178,10 @@ async function session(L, chunks, still) {
 
 // ================================================================ automatic exposure per shot (metered at its first, middle and last frame)
 async function meter(L, only) {
-  const P = plan(L); const S = await boot(L, [960, 540]); await S.start(); const pg = S.page; const E = fs.existsSync(evFile(L)) ? JSON.parse(fs.readFileSync(evFile(L))) : {}; const G = {};
+  const P = plan(L); const S = await boot(L, [960, 540]); log('started', JSON.stringify(await S.start())); const pg = S.page; const E = fs.existsSync(evFile(L)) ? JSON.parse(fs.readFileSync(evFile(L))) : {}; const G = {};
   const list = L.shots.filter(s => !only || only.includes(s.id)).flatMap(s => (+opt('readings', 3) === 1 ? [0.5] : [0, 0.5, 1]).map(u => ({ s, sec: u * (s.frames - 1) / L.fps }))).map(q => ({ ...q, k: CAM.camAt(P, q.s, q.sec) })).sort((a, b) => a.k.T - b.k.T);
-  for (const q of list) { await pg.evaluate(T => SFOFilm.simTo(T), q.k.T); await pg.evaluate(l => SFOFilm.light(l, null), q.s.light || null); const v = await pg.evaluate(async (q) => { const F = SFOFilm, R = SFO.R; for (let i = 0; i < 200; i++) { F.noGpu = i % 8 !== 7; F.draw(q.T, q.cam, i); F.noGpu = false; await F.near([q.cam.pos]); if (!F.busy().length && i > 8) break; await F.sleep(150); } for (let i = 0; i < 5; i++) { R._meterSnap = true; R.ae.Lcd = null; F.draw(q.T, q.cam, i); await F.sleep(250); while (R._meterBusy) await F.sleep(50); } F.draw(q.T, q.cam, 6); return { ev: R.evUsed, reflected: R.evReflected, target: SFO.env().exposure && SFO.env().exposure.ev100Target }; }, { T: q.k.T, cam: q.k.rec }); log(q.s.id, q.sec.toFixed(2), JSON.stringify(v)); (G[q.s.ev_group || q.s.id] ||= []).push(v.ev); }
+  for (const q of list) { const r0 = await pg.evaluate(T => SFOFilm.simTo(T), q.k.T); await pg.evaluate(l => SFOFilm.light(l, null), q.s.light || null); const rec = { T: q.k.T, cam: q.k.rec }, t0 = Date.now(); const n = await settle(pg, rec, [q.k.pos], true);
+    const v = await pg.evaluate(async (q) => { const F = SFOFilm, R = SFO.R; for (let i = 0; i < 5; i++) { R._meterSnap = true; R.ae.Lcd = null; F.draw(q.T, q.cam, i); await F.sleep(250); while (R._meterBusy) await F.sleep(50); } F.draw(q.T, q.cam, 6); return { ev: R.evUsed, reflected: R.evReflected, target: SFO.env().exposure && SFO.env().exposure.ev100Target }; }, rec); log(q.s.id, q.sec.toFixed(2), JSON.stringify(v), `(sim ${(r0.ms / 1000).toFixed(0)} s, settling ${((n.ms) / 1000).toFixed(0)} s, metering ${((Date.now() - t0 - n.ms) / 1000).toFixed(0)} s)`); (G[q.s.ev_group || q.s.id] ||= []).push(v.ev); }
   for (const [g, a] of Object.entries(G)) { const b = a.filter(Number.isFinite).sort((x, y) => x - y); E[g] = { ev: +b[b.length >> 1].toFixed(3), readings: a.map(v => +(v ?? NaN).toFixed(3)) }; } fs.writeFileSync(evFile(L), JSON.stringify(E, null, 1)); await S.close();
 }
 

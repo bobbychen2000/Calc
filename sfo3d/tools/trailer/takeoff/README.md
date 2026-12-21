@@ -6,9 +6,9 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 
 | file | what it does |
 |---|---|
-| `fetch_inputs.py`, `fetch_globe_history.py`, `make_parked.py`, `parked_engine.mjs` | inputs of the traffic pack (sources and licences: `docs/ATTRIBUTION.md`); the pack itself: `tools/build3/replay_pack.py --from --until` |
+| `fetch_inputs.py`, `fetch_globe_history.py`, `fetch_types.py`, `make_parked.py`, `parked_engine.mjs` | inputs of the traffic pack (sources and licences: `docs/ATTRIBUTION.md`); the pack itself: `tools/build3/replay_pack.py --from --until` |
 | `pack/` | the committed pack (20:38-21:26Z, 8 Nov 2026), the aircraft already parked when it begins, METAR, routes, provenance |
-| `film.mjs` | `probe`, `meter`, `plan`, `run`, `still` |
+| `film.mjs` | `probe`, `site`, `meter`, `plan`, `run`, `still` |
 | `page.js`, `browser.mjs` | the app on a virtual clock (why it is deterministic is explained at the top of `page.js`) |
 | `cam.mjs` | shot list -> camera, film time, motion blur; pure functions |
 | `events.mjs` | definitions of roll start, rotation, lift-off, gear up, touchdown ... |
@@ -16,6 +16,15 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
 | `estimate.mjs` | hours and disk from measured costs |
 | `compare.mjs` | two renders of the same frames: poses and pixels |
+| `test/` | `determinism.json` (three legal test shots), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
+
+## Finding camera positions
+
+```bash
+node tools/trailer/takeoff/check_cameras.mjs --shots $S --out $O --scan tripod --at 1838 [--within 60-900] [--step 40] [--hex a9825a]
+```
+prints every grid position where such a camera breaks no rule at that moment (runway and taxiway areas, buildings, aircraft, water, jet wake, line of
+sight to the aircraft), nearest first, with the distance and the aspect (0 = ahead of the nose, 90 = off the right side, -90 = left).
 
 ## Order of work
 
@@ -37,6 +46,8 @@ change of one shot. A chunk is `chunks/<size>_<fps>/<shot>_<first>_<last>.{mp4,j
 film time, sub-frames, pose, gear, speed, camera, exposure, cost, picture hash). A chunk made with other settings (camera,
 exposure, size, pack, parameters) is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory.
 Another size or frame rate (an animatic) goes to its own directory and never mixes with the film.
+
+`run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
 
 The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app's traffic engine change (the render stops if a drawn
 pose differs from the probe's by more than 1 mm), not when shots change.
@@ -76,6 +87,15 @@ exact sub-frame time (no millisecond clock).
 
 Exposure is fixed per shot or `ev_group` (cuts between shots of one group do not jump). `light` fixes the sun and sky of a shot to one
 instant (time-lapse shots without flicker); without it they follow the recorded clock.
+
+Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 8), whatever the camera does.
+
+The first frames after a cut or a resumed chunk: 12 renders (`PREROLL`) of the frames before it, not written, fill the temporal anti-aliasing; they are
+averaged evenly (1, 1/2, 1/3 ... 1/20; `browser.mjs filmThree`), so a seam between two chunks has the same picture as an uninterrupted render to within
+the numbers in "Determinism".
+
+Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
+finds it again in the rendered frames.
 
 ## Camera gate
 

@@ -24,8 +24,11 @@
   const iv = new Map(); let nIv = 1;
   window.setInterval = (fn, ms, ...a) => { const id = 1e6 + nIv++; iv.set(id, { fn, a, ms: Math.max(1, +ms || 1), due: vnow + Math.max(1, +ms || 1) }); return id; };
   const ci = window.clearInterval.bind(window); window.clearInterval = (id) => { if (!iv.delete(id)) ci(id); };
-  let rafQ = [];
-  window.requestAnimationFrame = (cb) => { if (mode === 'load') return Real.raf(() => cb(vperf)); rafQ.push(cb); return rafQ.length; };
+  // the app's loop (tick, js/live/app.js) waits for the next draw; everybody else (three.js polls for compiled programs and for
+  // read-backs, its frame counter) goes on in real time, or loading would stand still between two draws
+  let rafQ = [], rafP = [];
+  window.requestAnimationFrame = (cb) => { if (mode === 'load') return Real.raf(() => cb(vperf)); (cb.name === 'tick' ? rafQ : rafP).push(cb); return 1; };
+  const pump = () => { if (rafP.length) { const q = rafP; rafP = []; for (const cb of q) cb(vperf); } Real.st(pump, 16); }; pump();
   window.cancelAnimationFrame = () => { };
   // no unseeded randomness anywhere (three.js uses it for ids only)
   let seed = 0x5f0a28; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -53,9 +56,12 @@
   const dirtySnap = () => { if (S.gateSys.dirty) keep = orig.foot(); }; let keep = null;
   F.start = async (opt) => {
     S = window.SFO; const T = S.traffic, G = S.gateSys;
-    // (the renderer builds its static scene on its first frames: they run in real time, before the clock starts)
-    for (let i = 0; i < 1200; i++) { const R = S.R, b = R.b3d; if (R.isComplete && R.isComplete() && b && (b.mode === 'off' || (b.done && !b.pending))) break; await sleep(100); }
-    mode = 'step'; for (let i = 0; i < 200 && !rafQ.length; i++) await sleep(20);
+    // the renderer builds its static scene (bakes, programs, signs, bridges) on its first frames: they run in real time, before
+    // the clock starts. Then the loop is held, and the 3-D buildings finish loading without frames in between.
+    const w0 = Real.perf(); const until = async (f, max) => { let w = [], said = 10000; for (;;) { w = f().filter(Boolean); const t = Real.perf() - w0; if (!w.length || t > max) return w; if (t > said) { said = t + 15000; console.warn('[film] waiting for ' + w.join(', ') + ' (frame ' + S.R.frames + ')'); } await sleep(100); } };
+    const n1 = await until(() => { const R = S.R; return [!R.ready && 'renderer', !R.built && 'static scene', !R.compiled && 'programs', !R.bridges && 'bridges', R.bakes && R.bakes.pending && 'bakes ' + R.bakes.pending, R.pendingSigns && R.pendingSigns.length && 'signs', R.isComplete && !R.isComplete() && 'incomplete']; }, 120000); const w1 = Real.perf();
+    mode = 'step'; for (let i = 0; i < 1500 && !rafQ.length; i++) await sleep(20);
+    const n2 = await until(() => { const b = S.R.b3d; return [!b ? 'b3d' : b.mode !== 'off' && (!b.done || b.pending) && 'b3d ' + (b.pending || 'start')]; }, 300000);
     if (!rafQ.length) throw new Error('the app loop did not hand over');
     // a constant display delay: longer than the live app's 1-3 s, so that positions are interpolated between real reports
     // rather than dead-reckoned (the app's own ATC-delay setting does the same)
@@ -81,7 +87,7 @@
     F.X = await import('/js/env/atmo/exposure.js');
     if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
     const b = S.R.b3d; if (b && b._nearUpdate) { orig.near = b._nearUpdate.bind(b); b._nearUpdate = () => { }; }   // (files are loaded and released between shots only: F.near)
-    return { delay: D / 1000, T0: tOf(0) };
+    return { delay: D / 1000, T0: tOf(0), scene_s: +((w1 - w0) / 1000).toFixed(1), buildings_s: +((Real.perf() - w1) / 1000).toFixed(1), not_ready: [...n1, ...n2] };
   };
   async function step() {
     k++; vnow = B.epoch + k * TICK; vperf += TICK;

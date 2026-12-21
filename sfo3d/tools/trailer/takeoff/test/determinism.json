@@ -12,7 +12,7 @@
   { "id": "gate", "frames": 24, "time": { "T0": 150, "speed": 1 }, "platform": "drone",
     "eye": { "in": "acyaw", "at": [40, 14, 45] }, "aim": { "in": "acyaw", "at": [-25, 5, 0] }, "fov": 38 },
   { "id": "roll", "frames": 24, "time": { "T0": 1838, "speed": 1 }, "platform": "tripod",
-    "eye": { "in": "ground", "at": [560, 2, -200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": { "frame_m": { "keys": [[0, 70], [1, 50]] }, "min": 1.2 } },
+    "eye": { "in": "ground", "at": [640, 2, -200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": { "frame_m": { "keys": [[0, 70], [1, 50]] }, "min": 1.2 } },
   { "id": "chase", "frames": 24, "time": { "T0": 1862, "speed": 1 }, "platform": "camera_plane",
     "eye": { "in": "acyaw", "smooth": 1.5, "at": [-150, 22, 70] }, "aim": { "in": "ac", "at": [-36, 5, 0] }, "fov": 34 }
  ]

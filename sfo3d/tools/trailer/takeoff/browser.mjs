@@ -45,7 +45,7 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
     env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } });
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1 });
   let crashed = null; page.on('crash', () => { crashed = 'page crashed'; }); browser.on('disconnected', () => { crashed = crashed || 'browser closed'; });
-  page.on('pageerror', e => log('PAGEERR ' + String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (m.type() === 'error' || /warn|fail|lost/i.test(s) && !/swiftshader/i.test(s)) log('console ' + m.type() + ': ' + s.slice(0, 240)); });
+  page.on('pageerror', e => log('PAGEERR ' + String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (m.type() === 'error' || /warn|fail|lost|^\[film\]/i.test(s) && !/swiftshader/i.test(s)) log('console ' + m.type() + ': ' + s.slice(0, 240)); });
   await page.route('**/*', r => { const u = r.request().url(); return u.startsWith(`http://127.0.0.1:${port}/`) || /^(data|blob):/.test(u) ? r.continue() : r.abort(); });
   const q = new URLSearchParams({ res: '1', fixedres: '1', b3d: 'near', ...params });
   await page.goto(`http://127.0.0.1:${port}/film.html?${q}`);
