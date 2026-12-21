@@ -26,7 +26,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // js/live/about.js, which carries the undated-overview caveat of docs/ATTRIBUTION.md), the two own models
 // (js/aircraft/models/SOURCES.json "own work (this repository); no third-party geometry or texture")
 export const EXTRA_CREDITS = [
-  'Weather: KHWD METAR from the NOAA / NWS Aviation Weather Center (aviationweather.gov), a U.S. Government work',
+  'Weather: KHWD METAR from NOAA (NWS Aviation Weather Center / NCEI GHCN-hourly), a U.S. Government work',
   'Ground imagery: USDA NAIP 2024 (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations), public domain. The 24 km backdrop beyond the airport is the USDA NAIP image-service mosaic, which includes undated overview imagery.',
   'Aircraft models: Cirrus SF50 Vision Jet - procedural model from published dimensions; Pilatus PC-12 PRO (NGX airframe) - parametric model (pc12/). Both own work of this repository, neutral livery, no logos and no registration.',
 ];

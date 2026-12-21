@@ -256,6 +256,12 @@ recorded here next to OD1–OD3 but did not come from the owner directly, and **
   owner may overrule it. *The physical limits (round 5 iteration 2, `docs/phase2_run.md` 14): the roll acceleration is the
   TYPE's (`traffic.js rollLimOf`: the class limit capped by the FAA ACD MTOW - jets <= 10 t 2.5, <= 20 t 2.1, heavier 1.8 m/s²,
   never below the type's own table value), not the class's 4.5 m/s²; among plans within the limits the slowest roll is drawn.*
+- **(f) The tool that finds the two video movements is committed (2026-12-21).** `tools/video/find_hero.py` picks the OD3
+  movements by rule (type, event, runway, most ground reports) from the recordings; `tools/video/build_jobs.mjs` writes the
+  resulting windows into `out/` only. No committed file states a date, time, window or identity of either movement (hard check
+  `d1_video_jobs`). Anyone with a clone can run the rule, but the recordings and the rule itself (`docs/phase3_video.md`
+  section 3, `js/video/director.js`) were public before; flagged (LADD / PIA) aircraft are excluded by it. Taken because the
+  uncommitted jobs were lost with a container. The owner may overrule it.
 
 ## 7. Phased task list
 

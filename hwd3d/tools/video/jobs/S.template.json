@@ -1,0 +1,36 @@
+{
+ "v": "hwd-video-job/1",
+ "about": "OD3 video case S. Source of out/od3/video_S.json (tools/video/build_jobs.mjs; docs/phase3_video.md sections 6 and 19). No date, clock time or window (D1): times are seconds from the whole minute nearest to the first fix after the event's recorder hole, which build_jobs.mjs reads from the recordings by rule; packs are minutes before the hero is first heard and after it is last heard.",
+ "case": "S", "type": "SF50", "event": "takeoff", "runway": "28L",
+ "packs": {
+  "video": { "name": "vS", "before_min": 2, "after_min": 3 },
+  "harness": { "name": "od3s", "before_min": 10, "after_min": 5 }
+ },
+ "fps": 30, "size": [1920, 1080], "preStep": 0.1,
+ "segments": [
+  { "from": -456, "to": -446, "speed": 1 },
+  { "from": -446, "to": -242, "speed": 8 },
+  { "from": -242, "to": -232, "skip": true },
+  { "from": -232, "to": -120, "speed": 24 },
+  { "from": -120, "to": -86, "skip": true },
+  { "from": -86, "to": -36, "speed": 4 },
+  { "from": -36, "to": 4, "speed": 1 },
+  { "from": 4, "to": 60, "speed": 2 }
+ ],
+ "end": { "seconds": 6 },
+ "shots": [
+  { "name": "a-establish", "kind": "establish", "from": -456, "az": 135, "dist": 72, "h": 12, "drift": [0, 0.5], "fov": 38, "frame": [0.33, -0.25] },
+  { "name": "b-taxi-chase", "kind": "chase", "from": -446, "back": 40, "up": 16, "lead": 14, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.22] },
+  { "name": "hold-wide", "kind": "establish", "from": -232, "az": 157.5, "dist": 85, "h": 14, "fov": 38, "frame": [-0.33, -0.25] },
+  { "name": "lineup-chase", "kind": "chase", "from": -86, "back": 34, "up": 9, "lead": 20, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.18] },
+  { "name": "c-roll-dolly", "kind": "dolly", "from": -35, "rwy": "28L", "side": "left", "off": 60, "h": 5, "lag": -12, "vmax": 42, "fov": 36 },
+  { "name": "e-liftoff-edge", "kind": "fixed", "from": { "event": "liftoff", "dt": -3.5 }, "at": { "rwy": "28L", "event": "liftoff", "dalong": 70, "across": -42, "h": 4.5 }, "zoom": 0.2 },
+  { "name": "d-climb-chase", "kind": "chase", "from": { "event": "liftoff", "dt": 5 }, "back": 45, "up": -3, "side": 12, "lead": 40, "fov": 36 },
+  { "name": "end-card", "kind": "hold", "from": 60 }
+ ],
+ "tests": {
+  "taxi": { "from": -384, "seconds": 3.5 },
+  "blur": { "from": -425.75, "seconds": 1 },
+  "det3s": { "from": -425.75, "seconds": 3 }
+ }
+}

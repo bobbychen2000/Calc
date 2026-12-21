@@ -78,7 +78,7 @@ ${live ? '<li>To keep parked aircraft in place between visits, <b>this browser r
 <ul class="src">
 ${NOTICES.map(n => `<li>${n}</li>`).join('\n')}
 <li>Ground imagery: USDA NAIP 2024 (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations), public domain. The 24 km backdrop beyond the airport is the USDA NAIP image-service mosaic, which includes undated overview imagery.</li>
-<li>Weather: NOAA / NWS Aviation Weather Center (aviationweather.gov), METAR KHWD. U.S. Government work.</li>
+<li>Weather: METAR KHWD, NOAA / NWS Aviation Weather Center (aviationweather.gov) or, for recorded hours, NOAA NCEI (GHCN-hourly). U.S. Government work.</li>
 ${usesFi(relayInfo) ? `<li>Live positions also from ${A('https://adsb.fi', 'adsb.fi')} open data (personal, non-commercial use only; never recorded or redistributed by the relay).</li>` : ''}
 <li>ATC audio: ${A(LIVEATC_URL, 'LiveATC.net')} (linked, not embedded).</li>
 </ul>

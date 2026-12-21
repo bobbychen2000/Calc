@@ -67,6 +67,11 @@ python3 -m http.server 8000 --bind 127.0.0.1   # http://localhost:8000/live.html
 # the replay / snapshot pack (generated, gitignored; type-only by default):
 python3 tools/live/build_replay.py         # -> out/replay/pack.json.gz + replay_shim.js (P1)
 
+# out/ is gitignored and dies with the container. The inputs of the strict harness, the OD3 traces and the video pipeline are
+# rebuilt from the committed recordings (docs/phase3_video.md section 19):
+python3 tools/live/build_replay.py --pack harness   # the five named windows heli, pat, night, weekday, weekend
+node tools/video/build_jobs.mjs                     # out/od3/{windows,video_S,video_P}.json + the od3s / od3p / video packs
+
 # harness: static server + relay in replay mode (spawned) OR the in-page shim, headless Chromium, named views
 node livetest.mjs jobs/views.mjs                        # desktop 1280x720, RELAY=none uses the shim, RELAY=spawn the relay
 MOBILE=1 PREFIX=phone node livetest.mjs jobs/views.mjs  # phone 390x844 @ DPR 1

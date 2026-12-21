@@ -1,5 +1,8 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
+**2026-12-21 (section 19):** the local work files of this page (`out/od3/`, `out/video/packs/`) were lost with a container and rebuilt; their
+sources are now committed (`tools/video/jobs/{S,P}.template.json`) and `node tools/video/build_jobs.mjs` rebuilds them from the recordings.
+
 **Status 2026-11-27, fix round 5 iteration 3 (section 18):** both snapshots refreshed with the iteration-3 engine; video P's PC-12
 crosses 28R after its post-landing hold-short and taxis on at 5.9-12.4 kt (was: 8.9 → 0.6 kt at the far runway edge); all gates pass with
 no override, determinism and spot stills re-checked; the corrected hold marking at video S's hold is in the app, not yet in the snapshots'
@@ -55,12 +58,15 @@ Labels: **[obs]** measured here; **[inf]** a design choice.
 | `tools/video/lib.mjs` | The frozen app snapshot (copy, manifest, verify, pipeline-only refresh), the static server for it (127.0.0.1, ports 8700–8749, hashes and checks every byte served), Chromium + SwiftShader, the app boot under the virtual clock. |
 | `tools/video/render.mjs` | The driver: `snapshot`, `scout`, `plan`, `render`, `encode`, `stills`, `determinism`. |
 | `dev/video.html` | Interactive preview of a job (the WORKING TREE's app + virtual clock + planned camera + overlay, real time on a laptop GPU; no capture). |
-| `out/od3/video_{S,P}.json` | The jobs (gitignored: window times). |
+| `tools/video/jobs/{S,P}.template.json` | The committed sources of the jobs: shot lists, speeds, times relative to the event (no date, clock time or window; section 19). |
+| `tools/video/build_jobs.mjs`, `find_hero.py` | Rebuild the jobs, the video packs and the two harness windows from the recordings; the hero movement is found by rule (section 19). |
+| `out/od3/video_{S,P}.json` | The jobs (gitignored: window times), written by `build_jobs.mjs`. |
 | `out/video/packs/` | The type-only packs (`tools/live/build_replay.py --out out/video/packs`). |
 | `out/video/<case>/app/` | The frozen app snapshot of the case + `MANIFEST.json` (gitignored). |
 | `out/video/<case>/` | `trace.json`, `cams.json`, `frames/` (+ `PLAN_STAMP`), clips, stills, `render_log.json`, `determinism.json` (gitignored). |
 
 ```bash
+node tools/video/build_jobs.mjs [--case=S|P] [--jobs-only]   # out/od3/{video_S,video_P,windows}.json + the packs (section 19); edit a shot in its template, then --jobs-only
 node tools/video/render.mjs out/od3/video_S.json snapshot [--refresh | --refresh=video]   # freeze the app (section 2.1)
 node tools/video/render.mjs out/od3/video_S.json scout     # engine-only run of the whole timeline -> trace.json + events
 node tools/video/render.mjs out/od3/video_S.json plan      # camera + caption of every frame -> cams.json + report + gates
@@ -906,3 +912,87 @@ here). Nothing wrong was seen; the look of the renderer and models is the frozen
 video S's hold keeps the old A1 marking (above).
 
 **App check** (`livetest.mjs`, the app itself on the final tree): `docs/phase2_app.md` section 14.
+
+## 19. The local work files rebuilt (2026-12-21)
+
+**What was lost.** The container was replaced, and with it everything gitignored: the replay packs, the OD3 windows, packs and jobs, the
+snapshots and all evidence folders (paths into `out/` in the older sections no longer exist). This section says how the inputs were rebuilt
+and how far they are the old ones. Everything below was compared on a detached checkout of commit **7d32fa6** (`traffic.js` cf1d7dce5631…,
+`motion.js` 255fa1fb9cf6…, `aircraft.js` 2fbc4c333138…, harness 49cac0e2f9fd…), the tree the numbers of section 18 and of
+`docs/phase2_run.md` 15.4 belong to; the working tree has moved on since.
+
+**The commands** (from `hwd3d/`, a clean clone; numpy, scipy, shapely and Pillow are needed by `check_airport.py` only):
+
+```bash
+python3 tools/live/build_replay.py --pack harness     # out/replay/pack_{heli,pat,night,weekday,weekend}.json.gz (15 s)
+node tools/video/build_jobs.mjs                       # out/od3/{windows,video_S,video_P}.json, out/od3/packs/, out/video/packs/ (1.5 min)
+node tools/traffic/replay_engine.mjs <w> --strict --open app --lookahead 120|60 --log          # w = heli, pat, night, weekday, weekend
+node tools/traffic/replay_engine.mjs od3s --pack out/od3/packs/pack_od3s.json.gz --strict ...  # and od3p
+node tools/traffic/od3_trace.mjs S|P
+node tools/video/render.mjs out/od3/video_S.json snapshot|scout|plan|render                     # and video_P.json
+```
+
+- **Sources.** The jobs are now committed as `tools/video/jobs/{S,P}.template.json`: shots, speeds, and times in seconds relative to the whole
+  minute nearest to the first fix after the event's recorder hole. `tools/video/find_hero.py` finds the movement in all recorded hours by
+  rule: the type, the event on 28L (a take-off whose first airborne report is on the runway line; a full stop whose first ground report is a
+  roll on the runway), not flagged LADD / PIA; then section 3's own choice, the most ground reports at HWD, and at a tie the longer record. One
+  movement meets case S's conditions. Three meet case P's, and two of those tie on the ground reports; the longer record is the documented
+  case. Written only into `out/`; run by hand, `find_hero.py` prints nothing without `--show`.
+- **D1.** `tools/check_airport.py` `d1_video_jobs` (hard, also in `--d1-windows`): no date, clock time, epoch, window or fix count in the
+  templates, in any other committed video job, or in the code of `tools/video/`; 9 planted cases. It hits on both resolved jobs, as it should.
+- **METARs.** The recorded hours are past the 30-day look-back of aviationweather.gov, so `build_replay.py` falls back to the committed cache
+  `refs/cache/metar/`. The archive its first file came from is not reachable here; NOAA NCEI's GHCN-hourly file for KHWD is, and the reports of
+  the recorded hours are committed from it (140, equal to the first file's seven character for character). NCEI's file has no KHWD report
+  from 9 Nov 2026 16:43 UTC to the end of the recording, so packs of those hours carry none (weekday); the default replay pack, weekend,
+  has five. The engine does not read the METAR, the app's weather in replay mode does. `tools/live/test_shim.mjs` now expects the 120-s
+  lookahead of decision (c) and, on a pack without reports, the shim's "no METAR" answer (502).
+- **Keys.** Pack keys are salted per build, so packs differ byte for byte from the lost ones. No result below depends on it.
+
+**Harness** (`docs/phase2_run.md` 15.4, 'after'): all seven windows at both lookaheads, 89 gates each: **1,246 of 1,246 cells equal**, and the
+failed-gate counts too. The five named windows were built full-ident before and are type-only now; no gate changed. The end of the `od3s` pack
+is not fixed by this: ends up to 5 min later than the one chosen give the same table (120 s; the shortest was taken). Its start is fixed by
+the table, by the 281 airborne samples of `docs/phase2_app.md` 10 and by the trace's 0.1-s grid. `od3p` was the only one of the windows tried that
+reproduces its column.
+
+**OD3 traces** (`od3_trace.mjs`, against `docs/phase2_run.md` 11.5, 13.5 and 15.5): case S lift-off 550 m along 28L at 85.0 kt and 8.4°, roll 535 m,
+802 ft/min 10 s later; case P touchdown 411 m past the threshold at 80.7 kt, 5.0° nose up, -223 ft/min, largest ground deceleration
+3.6 m/s² at +21 s; the same label sequences. All as documented.
+
+**Scouts and plans** (full snapshots of 7d32fa6, so the renderer, the models and the A1 marking are that commit's, not Phase 3b's):
+
+| | Documented | Rebuilt |
+|---|---|---|
+| frames S / P; pre-roll S | 3,840 / 3,107; 9,871 steps less the 4 s of section 16 | 3,840 / 3,107; 9,831 |
+| frames per provenance class (section 3), S (+ the 120 frames of section 16, all `rec`) / P | obs 591, inf 1,247, rec 1,882 + 120 / obs 797, inf 743, rec 1,567 | the same, to the frame |
+| S events | moves 103, cuts 1079 and 1219, on the runway 1676, roll 1811, lift-off 2482 at 84.9 kt, flaps set from 1079, up from 2987 | the same |
+| P events | touchdown 1187 at 80.8 kt, stop 2036, hold-short 2109-2151, 'Stopped' 2850; flaps 20.9° at 2109, < 0.05° from 2166; 5.9 kt at 2222 | the same |
+| gates | all pass, no override | all pass, no override |
+| S `c-roll-dolly` / `e-liftoff-edge` / `d-climb-chase` | lag <= 0.62 m / <= 0.47 px/frame² / step <= 4.99 m, \|ndc\| <= 0.22 | the same |
+| P `e-touchdown-edge` / `c-roll-dolly` | <= 0.47 px/frame² / <= 0.21 px/frame², lag <= 1.2 m | the same |
+| P `a-ramp-establish` clearance: aircraft / fixtures | 69.31 / 527.96 m | the same |
+| camera judder: S taxi, line-up, climb; P final, taxi | 0.01, 0, 0; 0, 0.02 | the same |
+
+**How the shot parameters were recovered.** Section 6 gives distances, heights and starts; fields of view, aim leads and framing points were not
+written down. They were fitted to the plan figures of the earlier sections on the engines those figures belong to, scouted from the commits
+that hold them: section 14 (65de1d9; also its events: line-up 1523, roll 1690, lift-off 2362, P stop 2101) `lineup-chase` 0.60 px/frame and
+0.03 px/frame², P `c-roll-dolly` 2.52 px/frame² at frame 1603; section 15 (f4b9c59) S 0.11, P 0.34 and 0.22; sections 17 and 18 the ramp shot's
+clearances (69.39 / 527.91, then 69.31 / 527.96 m). All are met by the committed templates. The two taxi chases were fitted to the pan
+figures of section 6 on 343d5df, whose engine is close to, but not, the uncommitted one of that round (34.17 px/frame and 96 frames over 20
+against 34.2 and 96).
+
+**Not recovered exactly** (no documented figure depends on them; chosen from the text of sections 6 and 10): the azimuth and drift of S
+`a-establish` (135°, "south-east"; 0.5 m/s) and of S `hold-wide` (157.5°, "south-south-east"), the field of view of both (38°, that of the ramp
+shot), and the aim lead and field of view of P `d-final-chase` (60 m, 38°: the hero 117 px right of the centre, "~120 px"). These shots can differ
+slightly from the lost ones in framing, not in what they show. The caption-run counts of section 3 (24 / 18) belong to an engine that was
+never committed and were not compared.
+
+**Stills looked at** (`render --pick`, hero vs scout 0.00000 m, 0 page errors, 2-4 s per frame): S 100, 700, 1100, 1450, 1700, 2482, 3262; P 400,
+1187, 1831, 2109, 2222, 2900. One per shot of each case, and the framing is that of section 6: the parked SF50 on the right third with the
+parked single in the foreground, the business jet beside the taxi lane, the hold on the left third, both dollies on the thirds line, the lift-off
+against the low sun, the climb seen from below; the PC-12 right of the centre on final, on the edge camera at the touchdown beside the VASI
+boxes, taxiing, and stopped in the T-hangar lane.
+
+**Not done.** No clip or full video; the determinism runs were not repeated. The snapshots, traces and stills of this comparison stay local
+(`out/restore/results/`), and the renders need a new snapshot of the then-current tree anyway (section 11). Still lost, and not needed for the
+above: the digitised drawing readings and the local ident lookup under `refs/cache/local/` (the tests that read them print SKIP) and the
+offline event reference of `tools/traffic/ref_window.py` (an information column of the harness, not a gate).

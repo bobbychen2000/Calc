@@ -39,6 +39,7 @@ generated into hwd3d/out/replay/ (gitignored) and never committed. A leak check 
 and compares it with the original hex addresses, registrations and callsigns of the window (counts only are reported).
 
 usage: python3 tools/live/build_replay.py                      # both presets, type-only
+       python3 tools/live/build_replay.py --pack harness       # + the harness windows heli, pat, night
        python3 tools/live/build_replay.py --pack weekday --ident full
        python3 tools/live/build_replay.py --from 2026-11-07T19:00Z --minutes 45 --name sat
 """
@@ -52,6 +53,10 @@ import recio  # noqa: E402
 
 PRESETS = {'weekend': ('2026-11-08T20:00Z', 60.0, 'Sunday 8 Nov 2026, 12:00-13:00 PST (most aircraft on the field of the recording)'),
            'weekday': ('2026-11-09T21:00Z', 60.0, 'Monday 9 Nov 2026, 13:00-14:00 PST (weekday midday, pattern work)')}
+# The other windows of the strict traffic harness (tools/traffic/replay_engine.mjs; docs/phase2_run.md section 7): --pack harness
+# builds all five into out/replay/, where the harness looks for them. (The two OD3 windows: tools/video/build_jobs.mjs.)
+HARNESS = {'heli': ('2026-11-05T19:00Z', 60.0, 'strict-harness window heli'), 'pat': ('2026-11-08T22:00Z', 60.0, 'strict-harness window pat'),
+           'night': ('2026-11-05T05:00Z', 60.0, 'strict-harness window night')}
 DEFAULT_PACK = 'weekend'
 RADIUS_NM = 8.0          # = the relay's area (D6 ~5 NM + 3 NM lead-in) [inf]
 MAX_ALT_FT = 5000.0      # MSL; D6 shows < 3,000 ft AGL (= 3,052 ft MSL) - 1,950 ft of lead-in for descending traffic [inf]
@@ -71,19 +76,38 @@ ATTR = {'adsb': S.ATTRIBUTION['adsb'], 'metar': S.ATTRIBUTION['metar'], 'ident':
 def iso(t): return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))
 
 
+def cached_metars(t0, t1):
+    """KHWD METARs in [t0 - 3 h, t1] from the committed cache (refs/cache/metar/khwd_metar_*.csv: NOAA NCEI's
+    GHCN-hourly and the Iowa Environmental Mesonet ASOS archive; SOURCES.json there): the fallback when aviationweather.gov
+    cannot answer (window past its 30-day look-back, network refused). NCEI's file has no KHWD report from 2026-11-09 16:43Z to
+    the end of the recording: a pack of those hours carries none, or only the ones before the gap. The archives drop the
+    report's leading 'METAR ' / 'SPECI ' word; it is put back (AWC's rawOb form)."""
+    import csv
+    out = {}
+    for f in sorted(glob.glob(os.path.join(ROOT, 'refs', 'cache', 'metar', 'khwd_metar_*.csv'))):
+        for r in csv.DictReader(open(f, encoding='utf-8')):
+            t = B.parse_t(r['valid'].replace(' ', 'T') + 'Z'); raw = (r.get('metar') or '').strip(); kind = r.get('type') or 'METAR'
+            if raw and t0 - 3 * 3600 <= t <= t1:
+                out[int(t)] = {'obsTime': int(t), 'rawOb': raw if raw.startswith(('METAR ', 'SPECI ')) else kind + ' ' + raw, 'metarType': kind}
+    return [out[t] for t in sorted(out, reverse=True)]
+
+
 def fetch_metars(t0, t1, wx_dir):
     """KHWD METARs observed in [t0 - 3 h, t1] (aviationweather.gov keeps "up to the previous 30 days of data"; one
-    request per window, cached in out/replay/wx/). US Government work, public domain."""
+    request per window, cached in out/replay/wx/), else the committed cache (cached_metars). US Government work, public
+    domain."""
+    def fallback(why):
+        L = cached_metars(t0, t1); print(f'metar: {why}; {len(L)} report(s) from the committed cache refs/cache/metar'); return L
     os.makedirs(wx_dir, exist_ok=True)
     fn = os.path.join(wx_dir, time.strftime('metar_khwd_%Y%m%dT%H%MZ', time.gmtime(t1)) + f'_{int((t1 - t0) / 3600) + 4}h.json')
     if not os.path.exists(fn):
         if time.time() - t1 > 29.5 * 86400:
-            print('metar: window is older than the 30-day look-back of aviationweather.gov; no METAR in the pack')
-            return []
+            return fallback('window is older than the 30-day look-back of aviationweather.gov')
         q = urllib.parse.urlencode({'ids': 'KHWD', 'format': 'json', 'date': iso(t1), 'hours': int((t1 - t0) / 3600) + 4})
-        code, _, body = S.http_get(S.AWC + 'metar?' + q, timeout=30)
+        try: code, _, body = S.http_get(S.AWC + 'metar?' + q, timeout=30)
+        except OSError as e: return fallback(f'aviationweather.gov not reachable ({type(e).__name__})')
         if code != 200 or not body.strip().startswith(b'['):
-            print('metar: HTTP', code, '- pack without METAR'); return []
+            return fallback(f'aviationweather.gov HTTP {code}')
         open(fn, 'wb').write(body)
     L = json.load(open(fn))
     return sorted(({'obsTime': m['obsTime'], 'rawOb': m['rawOb'], 'metarType': m.get('metarType')} for m in L
@@ -194,7 +218,7 @@ def build(name, t0, minutes, desc, a, mx):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--pack', choices=sorted(PRESETS) + ['all'], default='all')
+    ap.add_argument('--pack', choices=sorted({**PRESETS, **HARNESS}) + ['all', 'harness'], default='all')
     ap.add_argument('--from', dest='t_from'); ap.add_argument('--minutes', type=float, default=60.0)
     ap.add_argument('--name', help='name of a custom window (with --from)')
     ap.add_argument('--radius-nm', type=float, default=RADIUS_NM); ap.add_argument('--max-alt-ft', type=float, default=MAX_ALT_FT)
@@ -207,8 +231,9 @@ def main():
     mx = S.Mictronics()
     while mx.enabled and not mx.ready and mx.err is None: time.sleep(0.2)
     if not mx.enabled: mx = None
+    W = {**PRESETS, **HARNESS}
     jobs = ([(a.name or 'custom', B.parse_t(a.t_from), a.minutes, f'custom window from {a.t_from}')] if a.t_from else
-            [(n, B.parse_t(PRESETS[n][0]), PRESETS[n][1], PRESETS[n][2]) for n in (sorted(PRESETS) if a.pack == 'all' else [a.pack])])
+            [(n, B.parse_t(W[n][0]), W[n][1], W[n][2]) for n in ({'all': sorted(PRESETS), 'harness': sorted(W)}.get(a.pack) or [a.pack])])
     metas = [build(n, t0, m, d, a, mx) for n, t0, m, d in jobs]
     shutil.copyfile(SHIM, os.path.join(a.out, 'replay_shim.js'))
     idx_p = os.path.join(a.out, 'packs.json')

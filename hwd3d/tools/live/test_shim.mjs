@@ -83,8 +83,8 @@ try {
   check(!R.error, 'no exception' + (R.error ? ': ' + R.error : ''));
   check(R.t_install < 10000, `installReplay resolved in ${R.t_install} ms`);
   const L = R.info.lookahead_s;
-  check(R.ping.hwdlive === 1 && R.ping.mode === 'replay' && R.ping.features.replay.lookahead_s === L && L === 60,
-        `ping: hwdlive ${R.ping.hwdlive}, mode ${R.ping.mode}, lookahead_s ${L}`);
+  check(R.ping.hwdlive === 1 && R.ping.mode === 'replay' && R.ping.features.replay.lookahead_s === L && L === 120,
+        `ping: hwdlive ${R.ping.hwdlive}, mode ${R.ping.mode}, lookahead_s ${L} (packs: 120, docs/PLAN.md 6b (c))`);
   check(R.ping.features.metar === 'KHWD' && R.ping.features.taf === null, 'ping features metar KHWD, taf null');
   const ev = R.events, first = ev.filter(e => e.w - ev[0].w < 500);
   const P = JSON.parse(zlib.gunzipSync(fs.readFileSync(PACK)).toString());
@@ -115,8 +115,10 @@ try {
     check([...keys].every(k => /^x[0-9a-f]{8}$/.test(k)), `type-only pack: all ${keys.size} keys x+8hex`);
     check(ev.every(e => e.ac.every(a => !a.keys.some(f => ident.includes(f)))), 'type-only pack: no identity field');
   }
-  check(R.metar.status === 200 && R.metar.body.length > 0 &&
+  const nMetar = (P.metar || []).length;   // a pack of hours no archive covers carries none (tools/live/build_replay.py cached_metars)
+  if (nMetar) check(R.metar.status === 200 && R.metar.body.length > 0 &&
         R.metar.body.every(m => m.obsTime * 1000 <= last.dataNow + 1000), `metar: ${R.metar.body.length} reports, none after the replay time`);
+  else check(R.metar.status === 502 && !!R.metar.body.error, 'metar: the pack carries no report, answered 502 (no weather made up)');
   check(R.metarOther === 400, 'metar of another station: 400');
   check(R.ident.status === 200 && (R.ident.body.masked ? Object.keys(R.ident.body).every(k => ['key', 'masked', 't', 'desc', 'category'].includes(k)) : true),
         `ident: ${R.ident.status}, masked ${R.ident.body.masked}`);

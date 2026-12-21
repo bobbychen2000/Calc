@@ -829,7 +829,7 @@ section on this machine (4 CPUs, Node 22); the constants are read from the code.
 |---|---|
 | heli, pat, night | the reviewer's packs (full identity, gitignored, `out/review_traffic/`); hours as in section 7 |
 | weekday, weekend | P3's packs (`out/replay/`); hours as in section 7 |
-| od3s, od3p | two local type-only packs around OD3 case S (SF50 take-off) and OD3 case P (PC-12 landing), built by `tools/live/build_replay.py` into `out/od3/packs/` (gitignored). Their times are not given here (D1) |
+| od3s, od3p | two local type-only packs around OD3 case S (SF50 take-off) and OD3 case P (PC-12 landing), built by `tools/live/build_replay.py` into `out/od3/packs/` (gitignored). Their times are not given here (D1). *All seven packs were lost with a container and rebuilt type-only (2026-12-21): `build_replay.py --pack harness` and `tools/video/build_jobs.mjs`; table 15.4 is reproduced in every cell, `docs/phase3_video.md` section 19* |
 
 **Harness.** `node tools/traffic/replay_engine.mjs <w> --strict --pack <pack>`.
 

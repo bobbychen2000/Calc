@@ -119,6 +119,9 @@ Checks
      either end of a span of >= 5 min are not events. Scanned: markdown / JSON / text units, code comments and docstrings, and
      every string literal of .py / .js / .mjs files. Planted cases with times built at run time from an instant outside every
      recorded hour - hard. Also run by --d1-windows.
+     D1 video jobs (d1_video_jobs, docs/phase3_video.md section 19): the job templates tools/video/jobs/*.json, any other committed
+     JSON with a video job's shot list, and the code of tools/video/ hold no date, clock time, epoch, job window, pack build window
+     or fix count of the two OD3 movements (times are relative to the event) - hard, with planted cases. Also run by --d1-windows.
 usage: python3 hwd3d/tools/check_airport.py [--data FILE] [--paint-only] [--d1-windows]
 """
 import json, math, os, re, subprocess, sys
@@ -1546,11 +1549,53 @@ def session_check_local(ST, L=None, T=None, polls=None):
     return bad, rec
 
 
+# ------------------------------------------------------------------------------------------------ D1: the OD3 video jobs
+# The resolved jobs (out/od3/video_*.json) hold the two movements' instants and stay in out/; what is committed is their source,
+# tools/video/jobs/*.template.json, with times relative to the event (tools/video/build_jobs.mjs finds the event by rule).
+D1J_KEYS = {'window', 'build', 'date', 'day', 'utc', 'clock', 'at_utc', 'epoch', 'anchor_utc', 'fixes', 'fixesathwd', 'ground_fixes', 'until'}
+D1J_STR = re.compile(r'\b20\d\d-?[01]\d-?[0-3]\d(?!\d)|\b[0-2]?\d:[0-5]\d(?::[0-5]\d)?\b|\b[0-3]?\d\s+Nov\b|\bNov(?:ember|\.)?\s+[0-3]?\d\b|\b[0-3]\d[0-2]\d[0-5]\dZ\b')
+D1J_CODE = re.compile(r'\b2026-?11-?[0-3]\d|\b1[78]\d{8}(?:\d{3})?\b')       # tools/video code: a date of the recording or an epoch
+
+
+def _d1j_hits(o, path=''):
+    """every value of a job template that dates the movement -> ['<path>: <why>'] (never the value itself)"""
+    if isinstance(o, dict):
+        return [h for k, v in o.items() for h in ([path + '.' + k + ': key'] if k.lower() in D1J_KEYS else []) + _d1j_hits(v, path + '.' + k)]
+    if isinstance(o, list): return [h for i, v in enumerate(o) for h in _d1j_hits(v, '%s[%d]' % (path, i))]
+    if isinstance(o, str): return [path + ': a date or clock time'] if D1J_STR.search(o) else []
+    if isinstance(o, (int, float)) and not isinstance(o, bool) and abs(o) > 86400: return [path + ': an epoch']
+    return []
+
+
+def d1_video_jobs():
+    root = os.path.dirname(HWD); hits = []; nj = nc = 0
+    for f in sorted(subprocess.run(['git', '-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '--', 'hwd3d'], capture_output=True, text=True, check=True).stdout.split()):
+        rel_ = os.path.relpath(os.path.join(root, f), HWD); full = os.path.join(HWD, rel_)
+        if not os.path.exists(full): continue
+        if rel_.endswith('.json') and os.path.getsize(full) < 1 << 20:
+            try: o = json.load(open(full, encoding='utf-8'))
+            except ValueError: o = None
+            if rel_.startswith('tools/video/') or (isinstance(o, dict) and 'segments' in o and 'shots' in o):
+                nj += 1; hits += ['%s%s' % (rel_, h) for h in (_d1j_hits(o) if o is not None else [': not JSON'])]
+        elif rel_.startswith('tools/video/'):
+            nc += 1
+            for i, ln in enumerate(open(full, encoding='utf-8'), 1):
+                if D1J_CODE.search(ln): hits.append('%s:%d: a date or epoch of the recording' % (rel_, i))
+    t = _d1t_synthetic(); iso = t.strftime('%Y-%m-%dT%H:%M:%SZ'); ok = {'segments': [{'from': -60, 'to': 4.5, 'speed': 8}], 'shots': [{'from': {'event': 'liftoff', 'dt': -3.5}, 'dist': 72}]}
+    plant = [(False, ok), (True, dict(ok, about='recorded at ' + iso)), (True, dict(ok, window={'from': -60, 'to': 60})), (True, dict(ok, packs={'video': {'build': {'minutes': 30}}})),
+             (True, dict(ok, segments=[{'from': iso, 'to': 4}])), (True, dict(ok, segments=[{'from': 1793500000, 'to': 4}])), (True, dict(ok, about='METAR ' + t.strftime('%d%H%MZ'))),
+             (True, dict(ok, about='starts ' + t.strftime('%H:%M') + ' local')), (True, dict(ok, about='on 1 Nov'))]
+    bad = [i for i, (want, o) in enumerate(plant) if bool(_d1j_hits(o)) != want]
+    say('   D1 video jobs: %d job template(s), %d other files of tools/video/: a date, clock time, epoch, job / pack window or fix count of the OD3 movements: %d; planted cases %d, wrongly classified %d %s - hard' % (nj, nc, len(hits), len(plant), len(bad), bad))
+    for h in hits: say('   D1 video job HIT ' + h)
+    return hits + (['D1 video-job planted cases: %d wrong' % len(bad)] if bad else [])
+
+
 def main():
     data = sys.argv[sys.argv.index('--data') + 1] if '--data' in sys.argv else os.path.join(HWD, 'data', 'hwd_airport.json')
     D = json.load(open(data))
     if '--d1-windows' in sys.argv:      # D1 decision (d) alone (seconds; the full run takes ~2 min)
-        say('D1 decision (d): types named with a dated window (docs/PLAN.md 6b)'); h = d1_dated_windows() + d1_event_times()
+        say('D1 decision (d): types named with a dated window (docs/PLAN.md 6b)'); h = d1_dated_windows() + d1_event_times() + d1_video_jobs()
         say('RESULT (D1 dated windows only): %s' % ('passed' if not h else 'FAILED: %d hits' % len(h))); return 1 if h else 0
     if '--paint-only' in sys.argv:      # check 3's paint part alone, e.g. against an older build (--data)
         FE = json.load(open(os.path.join(HWD, 'refs', 'cache', 'osm', 'khwd_features.json')))['features']
@@ -1964,6 +2009,8 @@ def main():
     if d1w: hard.append('D1 dated windows (decision (d))')
     d1t = d1_event_times()   # D1: no clock time of an individual aircraft's event (round 4 iteration 3, F3)
     if d1t: hard.append('D1 event clock times')
+    d1j = d1_video_jobs()    # D1: the committed sources of the OD3 video jobs date nothing (docs/phase3_video.md section 19)
+    if d1j: hard.append('D1 video jobs')
     # session numbers (round 1) must not link an aircraft's separate presences: per session <= 1 signal start, <= 1 end, and
     # all its events within 2 x SESSION_R_M of each other
     import collections
