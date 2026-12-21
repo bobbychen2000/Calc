@@ -112,7 +112,7 @@ export async function startApp(cfg) {
   R.onFatal = (html) => ui.fail(html);
   // ---------------------------------------------------------------- world
   ui.progress(0.12, 'Building terrain and airport…'); await nextFrame();
-  const terrainData = await loadTerrain({ tier: Q.lite ? 'lite' : Q.name });
+  const terrainData = await loadTerrain({ tier: Q.lite ? 'lite' : Q.name, land: !!R.requestBake });
   const world = buildLiveWorld(R, cfg.airport, () => { }, { terrainData, mapRes: Q.mapRes, details: cfg.details, buildings: cfg.buildings, stands: cfg.stands, paint: cfg.paint, pavement: cfg.pavement, runways: RUNWAY_SIGNS() });
   // seawall foam from the NAIP 2024 shoreline in the old renderer (js/env/shore_field.js, js/shaders/env.js WATER_FS;
   // close-out round 3, env-13; renderer3 builds its own texture in js/three/ground.js)

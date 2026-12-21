@@ -11,7 +11,7 @@ const W = +(process.env.W || 960), H = +(process.env.H || 540), PRE = process.en
 export const VIEWS = {   // [eye x, y, z, azimuth deg, pitch deg (down +), vertical fov]
   tower: [-739, 62.15, 323.5, 300, 3, 40], towersw: [-739, 62.15, 323.5, 240, 2, 50], thr28r: [1560, 8, 557, 298, 0.5, 45], climb500: [-2650, 3 + 500 * FT + 6, -1610, 298, 7, 55], climb1500: [-4600, 1500 * FT + 30, -2650, 292, 9, 55],
   bay: [4200, 1000, 2600, 288, 11, 45], sbm: [-1500, 420, -2500, 330, 6, 45], i380: [-1900, 260, -1300, 300, 22, 50], dam: [2300, 330, 9300, 239, 10, 50], smb: [12300, 120, 5700, 323, 2, 45], horizon: [-300, 2500, 1500, 250, 9, 60], west: [-2400, 90, 300, 262, 8, 55] };
-const TY = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' };
+const TY = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'); if (u.pathname === '/api/ping' || process.env.NOB3D && /buildings3d\/.*\.glb$/.test(u.pathname)) { r.statusCode = 404; return r.end(); } fs.readFile(path.join(ROOT, decodeURIComponent(u.pathname)), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', TY[path.extname(u.pathname)] || 'application/octet-stream'); r.end(b); }); });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
 const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1).padStart(6), ...a);

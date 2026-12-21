@@ -3,7 +3,7 @@
 //   POINTS=<json file [[x, z], ...]>: adds height / meshY / floorAt at those points
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'); const imp = (f) => import(path.join(ROOT, f));
-const { loadTerrain } = await imp('js/world/terrain_data.js'), { Terrain } = await imp('js/world/terrain.js'), { buildRoads } = await imp('js/world/terrain_roads.js'); const GEO = await imp('js/geo.js'), { STANDS } = await imp('data/sfo_stands.js'), { DETAILS } = await imp('data/sfo_details.js');
+const { loadTerrain, parseTerrainFile } = await imp('js/world/terrain_data.js'), { Terrain } = await imp('js/world/terrain.js'), { buildRoads } = await imp('js/world/terrain_roads.js'); const GEO = await imp('js/geo.js'), { STANDS } = await imp('data/sfo_stands.js'), { DETAILS } = await imp('data/sfo_details.js');
 const read = async (n) => { const b = fs.readFileSync(path.join(ROOT, 'data', 'terrain', n + '.bin')); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; const pc = (a, q) => a.length ? a.sort((x, y) => x - y)[Math.min(a.length - 1, a.length * q | 0)] : null; const r3 = (v) => v == null ? v : +v.toFixed(3);
 for (const tier of process.argv.length > 2 ? process.argv.slice(2) : ['high', 'low']) {
@@ -29,5 +29,14 @@ for (const tier of process.argv.length > 2 ? process.argv.slice(2) : ['high', 'l
   // floors: never below the drawn ground, the water or a deck
   { let bad = 0; for (let i = 0; i < 20000; i++) { const x = (rnd() - 0.5) * 24000, z = (rnd() - 0.5) * 24000, f = T.floorAt(x, z); if (f < T.meshY(x, z) - 1e-6 || f < 0 || f < B.at(x, z) - 1e-6) bad++; } out.floors = { n: 20000, below: bad }; }
   if (process.env.POINTS) out.points = JSON.parse(fs.readFileSync(process.env.POINTS)).map(([x, z]) => [T.height(x, z), T.meshY(x, z), T.floorAt(x, z)].map(r3));
+  // buildings and trees (data/terrain/city.bin, js/three/city.js): feet in the drawn ground, roofs above it, none on a carriageway or on the airfield
+  if (tier === 'high' && fs.existsSync(path.join(ROOT, 'data', 'terrain', 'city.bin'))) {
+    const F = await parseTerrainFile(await read('city')), S = F.S, CH = F.head.chunk, hd = S.head.data, xz = S.xz.data, Y = S.y.data, C = S.chunks.data; let h = 0, v = 0, n = 0, gap = 0, buried = 0, road = 0, apt = 0; const gaps = [], bur = []; const { polySDF } = await imp('js/world/terrain.js');
+    for (let c = 0; c < C.length; c += 5) for (let k = 0; k < C[c + 2]; k++) { const f = hd[h * 5], kind = f & 15, nr = f >> 5, n0 = hd[h * 5 + 1], nv = hd[h * 5 + 2], base = hd[h * 5 + 4] * 0.05 - 50; h += nr;
+      if (kind !== 5) { n++; let g = -1e9, top = -1e9, lo = 1e9, X = 0, Z = 0; for (let i = 0; i < n0; i++) { const x = F.head.x0 + C[c] * CH + xz[(v + i) * 2] / 10, z = F.head.z0 + C[c + 1] * CH + xz[(v + i) * 2 + 1] / 10, m = T.meshY(x, z); X += x / n0; Z += z / n0; g = Math.max(g, base - 0.3 - m); lo = Math.min(lo, m); top = Math.max(top, Y[v + i] * 0.05 - 50 - m); }
+        if (g > 1) { gap++; gaps.push([r3(g), Math.round(X), Math.round(Z)]); } if (top < 1) { buried++; bur.push([r3(top), n0, Math.round(X), Math.round(Z)]); } if (B.at(X, Z) > lo - 3 && B.at(X, Z) > -100) road++; }
+      v += nv; }
+    const tc = S.tchunks.data, tz = S.txz.data; let o = 0, tr = 0, deck = 0; for (let c = 0; c < tc.length; c += 3) for (let i = 0; i < tc[c + 2]; i++, o++) if (o % 5 === 0) { tr++; const x = F.head.x0 + tc[c] * CH + tz[o * 2] / 10, z = F.head.z0 + tc[c + 1] * CH + tz[o * 2 + 1] / 10; if (B.at(x, z) > -100) deck++; }
+    gaps.sort((a, b) => b[0] - a[0]); out.city = { buildings: n, footAboveGround: gap, worst: gaps.slice(0, 12), buried, buriedAt: bur.slice(0, 19), onRoad: road, treesTested: tr, treesOnRoad: deck }; }
   console.log(JSON.stringify(out));
 }

@@ -3,7 +3,7 @@
 //   buildRoads(file, terrain) -> { ribbons, structures, at(x, z), stats }
 //     ribbons:    paved surfaces, [{ pos, nrm, uv, col, extra, idx, bbox }] with the lane layout per vertex for js/three/roads.js:
 //                 uv = (offset right of the axis, distance along the way), col = (half width, lanes, left shoulder, right shoulder),
-//                 extra = (left edge covered, right edge covered, bridge, 4 * two-way + 2 * concrete + street)
+//                 extra = (left edge line hidden, right edge line hidden, bridge, 4 * two-way + 2 * concrete + street; 16 = gore strip)
 //     structures: barriers, deck sides and soffits, columns ('obj' vertex layout of js/geom.js)
 //     at:         height of the highest road surface over (x, z), -Infinity without one (floor of js/world/terrain.js floorAt)
 // A surface lies at least CLEAR above the drawn terrain triangles. Of two surfaces at one level the senior class lies a few mm higher.
@@ -37,6 +37,23 @@ export function buildRoads(file, terrain, opts = {}) {
       // section by at most EDGE_UP (the toe of the slope then covers the shoulder)
       for (const u of [-wl - 0.2, -wl * 0.5, 0, wr * 0.5, wr + 0.2]) { let d = terrain.meshY(x[i] + nx[i] * u, z[i] + nz[i] * u) + CLEAR - RANK_DY * rk * 0.5 - (y[i] + tl(i) * u); if (u < -wl || u > wr) d = Math.min(d, EDGE_UP); if (d > up) up = d; }
       if (up > 0) { up = Math.min(up, sb[i * 4 + 2] & F_BRIDGE ? 1.5 : 4); y[i] += up; lifted++; if (up > 1) lift1++; if (up > liftMax) liftMax = up; } } }
+  // merges and diverges: an edge line stops where it runs inside the lanes of another way at its level (hid), and between the right edge line of
+  // one way and the left edge line of the next, from the point where they part, lies the painted gore (drawn as its own strip)
+  const half = (w) => ((W[w * C + 2] * (W[w * C + 3] <= 1 || W[w * C + 3] === 4 || W[w * C + 3] === 5 ? 3.66 : 3.35)) + W[w * C + 4] / 10 + W[w * C + 5] / 10) / 2; const hid = new Uint8Array(N * 2), gores = [];
+  { const seg = new Map(), Q = 40; const cells = (i, w) => { const a = Math.floor((x[i] + x[i - 1]) / 2 / Q) * 100000 + Math.floor((z[i] + z[i - 1]) / 2 / Q); const g = seg.get(a); if (g) g.push(i, w); else seg.set(a, [i, w]); };
+    for (let w = 0; w < NW; w++) if (!(sb[W[w * C] * 4 + 2] & F_STREET)) for (let i = W[w * C] + 1; i < W[w * C] + W[w * C + 1]; i++) cells(i, w);
+    const near = (px, py, pz, own, f) => { const a = Math.floor(px / Q), b = Math.floor(pz / Q); for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) { const g = seg.get((a + p) * 100000 + b + q); if (!g) continue;
+      for (let k = 0; k < g.length; k += 2) { const j = g[k], w = g[k + 1], i = j - 1; if (w === own) continue; const dx = x[j] - x[i], dz = z[j] - z[i], l2 = dx * dx + dz * dz || 1, t = ((px - x[i]) * dx + (pz - z[i]) * dz) / l2; if (t < -0.01 || t > 1.01) continue; const l = Math.sqrt(l2), u = ((px - x[i]) * -dz + (pz - z[i]) * dx) / l; if (Math.abs(u) > 16) continue;
+        if (Math.abs(y[i] * (1 - t) + y[j] * t + tl(i) * u - py) < 1.3) f(w, i, j, t, u, dx / l, dz / l); } } };
+    for (let w = 0; w < NW; w++) { const o = W[w * C], n = W[w * C + 1], hw = half(w), ls = W[w * C + 4] / 10, rs = W[w * C + 5] / 10; if (sb[o * 4 + 2] & F_STREET) continue; let run = null;
+      for (let i = o; i < o + n; i++) { let best = null;
+        for (const [k, u] of [[0, ls - hw], [1, hw - rs]]) { const px = x[i] + nx[i] * u, pz = z[i] + nz[i] * u, py = y[i] + tl(i) * u;
+          near(px, py, pz, w, (w2, a, b, t, u2, tx, tz) => { const h2 = half(w2), l2 = W[w2 * C + 4] / 10 - h2, r2 = h2 - W[w2 * C + 5] / 10; if (u2 > l2 + 0.45 && u2 < r2 - 0.45) hid[i * 2 + k] = 1;
+            const g = l2 - u2; if (k === 1 && g > 0.15 && g < 7.5 && tx * nz[i] - tz * nx[i] > 0.9 && W[w * C + 6] && W[w2 * C + 6] && (!best || g < best.g)) { const X = x[a] + (x[b] - x[a]) * t + -tz * l2, Z = z[a] + (z[b] - z[a]) * t + tx * l2; best = { g, a: [px, py, pz], b: [X, y[a] * (1 - t) + y[b] * t + tl(a) * l2, Z], s: along[i] }; } }); }
+        if (best && !hid[i * 2 + 1]) { (run || (run = [])).push(best); } else if (run) { gores.push(run); run = null; } }
+      if (run) gores.push(run); } }
+  // only gaps that open from (or close to) a point; at most 160 m of them
+  const goreRuns = gores.map(r => { let m = 0; r.forEach((q, k) => { if (q.g < r[m].g) m = k; }); if (r.length < 3 || r[m].g > 1.6) return null; const s0 = r[m].s; return r.filter(q => Math.abs(q.s - s0) < 160 && q.g < 7); }).filter(r => r && r.length > 2 && Math.max(...r.map(q => q.g)) > 1.2);
   const R = new Map(), T = new Map(); const chunk = (M, i, rib) => { const k = Math.floor(x[i] / 3000) * 1000 + Math.floor(z[i] / 3000); let b = M.get(k); if (!b || b.n > 60000) { b = new Buf(rib); M.set(k, b); (M.all || (M.all = [])).push(b); } return b; };
   const grid = new Map(); let km = 0, kmB = 0;
   for (let w = 0; w < NW; w++) {
@@ -45,7 +62,7 @@ export function buildRoads(file, terrain, opts = {}) {
     const P = (i, u, dy = 0) => [x[i] + nx[i] * u, y[i] + tl(i) * u + dy, z[i] + nz[i] * u];
     let prev = -1;
     for (let i = o; i < o + n; i++) {
-      const f = sb[i * 4 + 2], wl = sb[i * 4] / 10, wr = sb[i * 4 + 1] / 10, br = f & F_BRIDGE ? 1 : 0; const l1 = Math.hypot(1, tl(i)), ny = 1 / l1, s = -tl(i) / l1; const e = [f & F_LCOV && !(f & F_LBAR) ? 1 : 0, f & F_RCOV && !(f & F_RBAR) ? 1 : 0, br, (one ? 0 : 4) + (conc || br ? 2 : 0) + (f & F_STREET ? 1 : 0)];
+      const f = sb[i * 4 + 2], wl = sb[i * 4] / 10, wr = sb[i * 4 + 1] / 10, br = f & F_BRIDGE ? 1 : 0; const l1 = Math.hypot(1, tl(i)), ny = 1 / l1, s = -tl(i) / l1; const e = [hid[i * 2], hid[i * 2 + 1], br, (one ? 0 : 4) + (conc || br ? 2 : 0) + (f & F_STREET ? 1 : 0)];
       const A = P(i, -wl), B = P(i, wr); const c0 = legacy ? (conc || br ? PCC : ASPH) : col, e0 = legacy ? ROUGH : e; const a0 = rb.v(...A, nx[i] * s, ny, nz[i] * s, c0, e0, -wl, along[i]); rb.v(...B, nx[i] * s, ny, nz[i] * s, c0, e0, wr, along[i]);
       if (!br) { const ya = Math.min(A[1] - 0.25, terrain.meshY(A[0] - nx[i] * 0.5, A[2] - nz[i] * 0.5) - 0.3), yb = Math.min(B[1] - 0.25, terrain.meshY(B[0] + nx[i] * 0.5, B[2] + nz[i] * 0.5) - 0.3);   // the pavement edge goes down into the ground
         rb.v(...A, -nx[i], 0, -nz[i], c0, e0, -wl - 0.35, along[i]); rb.v(A[0] - nx[i] * 0.4, ya, A[2] - nz[i] * 0.4, -nx[i], 0, -nz[i], c0, e0, -wl - 0.6, along[i]); rb.v(...B, nx[i], 0, nz[i], c0, e0, wr + 0.35, along[i]); rb.v(B[0] + nx[i] * 0.4, yb, B[2] + nz[i] * 0.4, nx[i], 0, nz[i], c0, e0, wr + 0.6, along[i]); }
@@ -72,6 +89,8 @@ export function buildRoads(file, terrain, opts = {}) {
         if (first) quad(P(i, a), P(i, b), P(i, b, -di), P(i, a, -di), [-nz[i], 0, nx[i]], SOFF); if (last) quad(P(j, c), P(j, d), P(j, d, -dj), P(j, c, -dj), [nz[j], 0, -nx[j]], SOFF); }
     }
   }
+  if (!legacy) for (const r of goreRuns) { const k = [r[0].a[0], r[0].a[2]]; const key = Math.floor(k[0] / 3000) * 1000 + Math.floor(k[1] / 3000); let b = R.get(key); if (!b || b.n > 60000) { b = new Buf(true); R.set(key, b); (R.all || (R.all = [])).push(b); }
+    r.forEach((q, i) => { const c = [q.g / 2, 1, 0, 0], e = [0, 0, 0, 16], v = b.v(q.a[0], q.a[1] + 0.03, q.a[2], 0, 1, 0, c, e, -q.g / 2, q.s); b.v(q.b[0], q.b[1] + 0.03, q.b[2], 0, 1, 0, c, e, q.g / 2, q.s); if (i) b.idx.push(v - 2, v - 1, v, v - 1, v + 1, v); }); }
   // columns: octagonal, from the soffit into the ground (or the bed)
   const Q = S.piers ? S.piers.data : []; let cols = 0; const cM = new Map();
   for (let i = 0; i < Q.length; i += 4) { const px = Q[i], pz = Q[i + 1], yt = Q[i + 2], r = Q[i + 3]; const yb = Math.min(terrain.meshY(px, pz), yt - 0.5) - 0.8; const k = Math.floor(px / 3000) * 1000 + Math.floor(pz / 3000); let G = cM.get(k); if (!G || G.n > 60000) { G = new Buf(false); cM.set(k, G); (cM.all || (cM.all = [])).push(G); }
@@ -81,7 +100,7 @@ export function buildRoads(file, terrain, opts = {}) {
       const h = (y[i] + tl(i) * u) * (1 - t) + (y[j] + tl(j) * u) * t; if (h > best) best = h; }
     return best; };
   const ribbons = (R.all || []).map(b => b.data()), structures = [...(T.all || []), ...(cM.all || [])].filter(b => b.n).map(b => b.data());
-  return { ribbons, structures, at, stats: { stations: N, km: +(km / 1000).toFixed(1), kmBridges: +(kmB / 1000).toFixed(1), columns: cols, lifted, lift1, liftMax: +liftMax.toFixed(2), vertices: ribbons.concat(structures).reduce((a, b) => a + b.pos.length / 3, 0), triangles: ribbons.concat(structures).reduce((a, b) => a + b.idx.length / 3, 0) }, raw: { x, y, z, sb, tilt, ways: W, C } };
+  return { ribbons, structures, at, stats: { stations: N, gores: goreRuns.length, km: +(km / 1000).toFixed(1), kmBridges: +(kmB / 1000).toFixed(1), columns: cols, lifted, lift1, liftMax: +liftMax.toFixed(2), vertices: ribbons.concat(structures).reduce((a, b) => a + b.pos.length / 3, 0), triangles: ribbons.concat(structures).reduce((a, b) => a + b.idx.length / 3, 0) }, raw: { x, y, z, sb, tilt, ways: W, C } };
 }
 
 // scene items of the roads for buildLiveWorld / buildBaseWorld; three: js/three/renderer3.js draws the ribbons with the material of

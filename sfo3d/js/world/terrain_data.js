@@ -25,7 +25,22 @@ export async function parseTerrainFile(buf) {
     S[s.name] = { ...s, data: s.enc === 'h16' ? decodeH16(new Uint8Array(raw, o, s.len), s.shape[0], s.shape[1]) : new DT[s.enc](raw.slice(o, o + s.len)) }; }
   return { head, S };
 }
-// opts: { tier, base, ext, read(name) -> ArrayBuffer (tests in Node) }; returns null when the files cannot be read (Terrain then
+// Ground albedo images around the airport (land.json, land_<k>.webp; tools/terrain/build_land.py: NAIP 2024, public domain): nested windows,
+// finest first, sqrt(albedo) in 8 bits -> { n, windows, layers, data (RGBA, layer after layer) } for js/three/ground.js landTexture
+export const LAND_RES = { ultra: 4096, high: 4096, medium: 2048, low: 2048, lite: 1024 };   // low, lite: only the airport and the outermost image (2.7 MB), no buildings
+async function loadLand(base, tier) {
+  try {
+    const r = await fetch(base + 'land.json'); if (!r.ok) throw new Error('land.json: HTTP ' + r.status); const H = await r.json(); const n = Math.min(H.n, LAND_RES[tier] || 2048), L = tier === 'low' || tier === 'lite' ? H.layers.filter(l => l.name === 'airport' || l.name === 'all') : H.layers, data = new Uint8Array(n * n * 4 * L.length);
+    let next = 0; const work = async () => {
+      const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(n, n) : Object.assign(document.createElement('canvas'), { width: n, height: n }); const cx = cv.getContext('2d', { willReadFrequently: true });
+      for (let k = next++; k < L.length; k = next++) {
+        const q = await fetch(base + L[k].file); if (!q.ok) throw new Error(L[k].file + ': HTTP ' + q.status); const bmp = await createImageBitmap(await q.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(n < H.n ? { resizeWidth: n, resizeHeight: n, resizeQuality: 'high' } : {}) });
+        cx.globalCompositeOperation = 'copy'; cx.drawImage(bmp, 0, 0); bmp.close(); for (let y = 0; y < n; y += 512) data.set(cx.getImageData(0, y, n, 512).data, (k * n + y) * n * 4);
+      } };
+    await Promise.all([work(), work()]); return { n, data, layers: L.length, windows: L.map(l => l.window) };
+  } catch (e) { console.warn('terrain: no ground images, plain land-cover colours instead:', e.message || e); return null; }
+}
+// opts: { tier, base, ext, land: true = with the ground images, buildings and trees around the airport (three.js renderer), read(name) -> ArrayBuffer (tests in Node) }; returns null when the files cannot be read (Terrain then
 // falls back to a flat coast, with a warning)
 export async function loadTerrain(opts = {}) {
   const w = typeof window !== 'undefined' ? window : {}; const set = TIER_SET[opts.tier] || 'hi';
@@ -33,7 +48,7 @@ export async function loadTerrain(opts = {}) {
   const read = opts.read || (async (name) => { const r = await fetch(base + name + ext); if (!r.ok) throw new Error(name + ': HTTP ' + r.status); return await r.arrayBuffer(); });
   const get = async (name, optional) => { try { return await parseTerrainFile(await read(name)); } catch (e) { if (!optional) throw e; console.warn('terrain:', e.message || e); return null; } };
   try {
-    const [height, lod, cover, roads] = await Promise.all([get('height_' + set), get('lod'), get('cover_' + set, true), get('roads', true)]);
-    return { tier: opts.tier || 'high', height, lod, cover, roads };
+    const [height, lod, cover, roads, land, city] = await Promise.all([get('height_' + set), get('lod'), get('cover_' + set, true), get('roads', true), opts.land && typeof createImageBitmap !== 'undefined' ? loadLand(base, opts.tier || 'high') : null, opts.land && set === 'hi' ? get('city', true) : null]);
+    return { tier: opts.tier || 'high', height, lod, cover, roads, land, city };
   } catch (e) { console.error('terrain data not loaded, flat coast instead:', e); return null; }
 }
