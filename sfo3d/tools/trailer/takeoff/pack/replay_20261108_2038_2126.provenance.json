@@ -4,11 +4,11 @@
   "2026-11-08T20:38:00Z",
   "2026-11-08T21:26:00Z"
  ],
- "first_event": 1794170281.827,
- "last_event": 1794173112.326,
- "events": 473,
- "aircraft": 255,
- "output_sha256": "dff4f56f98109187b667df3eb023d78c6dfda3424478fc2a11161225fe08f275",
+ "first_event": 1794170280.05,
+ "last_event": 1794173159.05,
+ "events": 2880,
+ "aircraft": 260,
+ "output_sha256": "16d164d88b1232065d4dbb7926aeb330e8fbea1f3c759fc0c9d8261691ff930f",
  "licence": "ODbL 1.0 (database derived from ADSB.lol data)",
  "inputs": [
   {
@@ -18,6 +18,10 @@
   {
    "file": "refs/cache/rec_pack/adsblol_20261108_21.jsonl.xz",
    "sha256": "294861acdcd2340160364744fbe7946deed361fd083e23ca6da1ebafb068cd5e"
+  },
+  {
+   "file": "tools/trailer/takeoff/pack/globe_20261108.json.xz",
+   "sha256": "856541508260ba9026dc6d602ebf6676865c6c829d47e717d9c6ed982537e906"
   },
   {
    "file": "tools/trailer/takeoff/pack/metar_ksfo_20261108.json",
@@ -33,5 +37,31 @@
   "routes": "Routes: Virtual Radar Server standing data (https://github.com/vradarserver/standing-data, CC0 1.0).",
   "metar": "Weather: NOAA NCEI ASOS observations of KSFO (public domain)."
  },
- "note": "adsb.lol only, trimmed to 25 nm / 18,000 ft of SFO; one provider response every ~5.5 s, positions time-stamped by the provider (_pt). The packs of November 2026 also merged adsb.fi, whose terms do not allow redistribution."
+ "note": "adsb.lol only, trimmed to 25 nm / 18,000 ft of SFO; positions time-stamped by the provider (_pt). The packs of November 2026 also merged adsb.fi, whose terms do not allow redistribution.",
+ "merge": {
+  "responses": 2881,
+  "recorded_positions": 31223,
+  "history_positions": 75892,
+  "duplicates": 16212,
+  "holds": 13286,
+  "how": "replay_pack.py merge_globe(): one response per second, each aircraft with its newest observed position and its real age; holds = repeats of a standing aircraft inside history gaps of at most 100 s and 3 m"
+ },
+ "history": {
+  "source": [
+   {
+    "url": "https://github.com/adsblol/globe_history_2026/releases/download/v2026.11.08-planes-readsb-prod-0/v2026.11.08-planes-readsb-prod-0.tar.aa",
+    "bytes": 2000000000,
+    "length": 2000000000,
+    "sha256": "f9409537eb9e73e636f51617f5f7225c422772733f06ccffec26bd024dbefb61"
+   },
+   {
+    "url": "https://github.com/adsblol/globe_history_2026/releases/download/v2026.11.08-planes-readsb-prod-0/v2026.11.08-planes-readsb-prod-0.tar.ab",
+    "bytes": 1459915264,
+    "length": 1459915264,
+    "sha256": "ef7388db202249620aa7c02d667d076d811cfce5e42dfc5374d17f3fb648edd7"
+   }
+  ],
+  "fetched": "2026-12-21",
+  "licence": "ODbL 1.0 (ADSB.lol, https://adsb.lol)"
+ }
 }
