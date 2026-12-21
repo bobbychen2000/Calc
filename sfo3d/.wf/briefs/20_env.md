@@ -16,3 +16,5 @@ Owns: `js/three/sky.js`, `js/env/**`, tone mapping / post, image-based lighting 
 5. Sun-glare plume in downward-looking views: remove. Moon: phase-correct and invisible near new moon in daylight, no dark ring. Cirrus speckle: gone.
 6. Restore the third-party licence texts the review asked for (BSD-3 text of the atmosphere code).
 7. Re-check dawn, noon, dusk, night, fog and overcast presets: no regression. Contact sheet before / after with the same cameras.
+8. (added 21 Dec 2026, seen in the terrain lane's first renders) Clouds at the FEW / BKN presets read as flat, hard-edged paper shapes, and low clouds seen from above as white blobs.
+   Soften edges, give them volume shading, and keep them out of the way of low-altitude cameras. The films use a clear sky, so do this last.
