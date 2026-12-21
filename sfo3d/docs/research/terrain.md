@@ -1,7 +1,7 @@
 # Terrain around SFO (terrain lane, December 2026)
 
 Code: `tools/terrain/` (offline, Python) -> `data/terrain/*.bin` -> `js/world/terrain_data.js` (loader), `js/world/terrain.js` (heights, mesh, lakes, land
-cover, floors), `js/world/terrain_roads.js` (roads and bridges), `js/three/ground.js` + `js/three/roads.js` (materials). Check: `python3 tools/terrain/verify_terrain.py`.
+cover, floors), `js/world/terrain_roads.js` (roads and bridges), `js/three/city.js` (buildings, trees), `js/three/ground.js` + `js/three/roads.js` (materials). Check: `python3 tools/terrain/verify_terrain.py`.
 
 ## Pipeline (in this order; every step can be repeated)
 | Step | Script | Output |
@@ -11,6 +11,9 @@ cover, floors), `js/world/terrain_roads.js` (roads and bridges), `js/three/groun
 | height field: airfield plane, shores, lakes, seats under the roads; calls `build_roads.py` | `build_height.py` | `height.npz`, `roads.bin` |
 | shipped height files, mesh quadtrees per tier | `build_lod.py [tier]` | `height_*.bin`, `lod.bin` |
 | land-cover classes | `build_cover.py` | `cover_*.bin` |
+| NAIP 2024 tiles (1.2 m, 0.6 m near San Bruno), lidar returns above ground | `fetch_naip.py`, `fetch_lidar_dsm.py` | `refs/cache/{naip12,naip06}`, `refs/cache/terrain_work/hag` |
+| ground albedo images | `build_land.py [preview dir]` | `land_0..5.webp`, `land.json` |
+| buildings and trees | `build_city.py [preview.png]` | `city.bin` |
 `pack.py` holds the container format, `field.py` the numpy twin of `Terrain.height()`, `geodata.py` OSM -> shapely, `render_views.mjs` the named views.
 
 ## Frames and datums
@@ -31,6 +34,21 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
 - `data/buildings3d/roadways.glb` (the SFO interchange and terminal viaducts) is not built twice: its OSM ways are cut out and the ribbons meet its deck height.
 - San Mateo-Hayward Bridge: 41.1 m vertical clearance above MHW at the charted racon (NOAA ENC); span lengths from the MTC
   fact page and Wikipedia (secondary sources: 750 / 375 / 292 / 208 ft, 871 trestle spans); girder depth, grades and the trestle height are inferred.
+
+## Look of the land (from 2026-12-21; three.js renderer only, the WebGL2 page keeps its painted city)
+- Ground albedo: USDA NAIP 2024 (public domain, flown 2024-05-20) in six nested 4096 x 4096 windows, 0.8 m per texel at San Bruno, 1.2 m at the airport, 1.6 m
+  under the climb, 3 m and 6.7 m around it (27 x 27 km). Streets, car parks, roofs, crowns, cemeteries, golf courses, infields and West Field are therefore observed.
+- Digital number to albedo: 0.60 ((DN - 8) / 247)^2.5. Inferred: fitted to typical albedos of three surfaces (PCC 0.33, aged asphalt 0.19, white membrane roof 0.6),
+  no field measurement. The shading of the slopes is divided out with the sun of the flight (azimuth 127, elevation 63 deg, fitted on 4.3 M slope pixels).
+- Season: the flight is from May, the film from November. Herbaceous ground that is not watered (golf, cemeteries and pitches in OSM) is moved to the tone of dry
+  grass, keeping its measured light and dark pattern. Inferred. Class means in the climb corridor: grass 0.15, scrub 0.12, trees 0.09.
+- Cars and long shadows in the images are those of the flight: parked and moving cars are part of the ground picture and do not move.
+- Buildings: 106,731 OSM footprints; height and roof (flat, gable, hip) fitted to the lidar survey of 2023 for 103,980 (`obs`), tagged or typical height for the rest (`inf`).
+  758 footprints without a return on surveyed ground are not drawn. Outside the near window only footprints >= 500 m2. Nothing inside the airport.
+  Roofs take their colour from the images; walls, windows and doors are inferred.
+- Trees: 197,113 crowns (local maxima of the lidar surface, green in NAIP) in the climb corridor; elsewhere the images show them flat.
+- Motorways: surface tone from the images averaged over 5 m (which stretch is concrete, which asphalt). An edge line stops where it runs inside the lanes of another way at
+  its level; between two edge lines that part lies a gore of at most 160 m. Its position follows the OSM topology, chevrons (only at carriageways with 3 lanes or more) are inferred.
 
 ## Runtime
 - `Terrain.height` measured field; `meshY` the drawn triangle; `floorAt` the drawn ground, water or road surface (aircraft, vehicles and the camera stay above it:
@@ -55,4 +73,4 @@ the `road_poke` slope and `tol_per_m` of `TIERS` in `build_lod.py`.
 - The 120 m ring rounds far summits: Mount Tamalpais is 18 m low at its summit coordinate, 2 m low for the highest point within 150 m.
 - Roads outside the near window (17.6 x 21.1 km) are only painted (class `paved`); no rail bridges; columns are
   inferred (spans 26 m under low decks, up to 75 m under high ones: the I-280 bridge over San Mateo Creek is not to its plans).
-- The painted city blocks break along straight lines in the industrial area east of US-101 (seen from (-1500, 420, -2500) towards 330 deg).
+- Outside the images (27 x 27 km) the ground keeps the painted land-cover classes.

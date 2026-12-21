@@ -35,7 +35,7 @@ def epqs(P):
 
 
 def main():
-    F = Field('height_hi.bin'); H, S = pack.read(os.path.join(OUT, 'height_hi.bin')); rng = np.random.default_rng(3); size = {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT)) if f.endswith('.bin')}
+    F = Field('height_hi.bin'); H, S = pack.read(os.path.join(OUT, 'height_hi.bin')); rng = np.random.default_rng(3); size = {f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT)) if f.endswith(('.bin', '.webp', '.json'))}
     check('size of data/terrain <= 60 MB', sum(size.values()) < 60e6, f'{sum(size.values()) / 1e6:.1f} MB: ' + ', '.join(f'{k} {v / 1e6:.2f}' for k, v in size.items()))
     # ---- heights against the 3DEP rasters
     raw = os.path.join(WORK, 'near.npy'); seat = os.path.join(WORK, 'near_seat.npy')
@@ -114,9 +114,51 @@ def main():
     check('road surface above the drawn ground: <= 0.5 % of the points covered', T['poke']['share'] <= 0.005, T['poke']); check('no barrier stands inside another carriageway', T['barriers']['inCarriageway'] == 0, T['barriers'])
     check('bridge over road: surface to soffit p05 >= 4.6 m (15 ft)', T['crossings']['p05'] >= 4.6, f"{T['crossings']['n']} crossings, p05 {T['crossings']['p05']} m; lowest surface distances (m, slab, x, z) {T['crossings']['minSurface'][:3]}")
     if 'low' in J: check('low tier loads: mesh, roads, floors', J['low']['floors']['below'] == 0 and J['low']['cracks']['worst'] < 0.02, J['low']['mesh'])
+    check('gores between the edge lines at merges and diverges', T['roads'].get('gores', 0) > 100, T['roads'].get('gores'))
+    C = T.get('city')
+    if C:
+        check('buildings: none stands on a motorway, ramp or street bridge', C['onRoad'] == 0, f"{C['buildings']} buildings"); check('buildings: <= 0.05 % have their roof less than 1 m above the drawn ground', C['buried'] <= C['buildings'] * 5e-4, f"{C['buried']}, at {C['buriedAt'][:3]} (height above ground, corners, x, z)")
+        check('trees on a carriageway: <= 0.2 %', C['treesOnRoad'] <= C['treesTested'] * 2e-3, f"{C['treesOnRoad']} of {C['treesTested']}"); print(f"INFO | walls carried down more than 1 m below the surveyed foot to reach the drawn ground: {C['footAboveGround']}, largest {C['worst'][:3]}")
+    city_checks(check)
     HR, SR = pack.read(os.path.join(OUT, 'roads.bin')); x, z, y = (np.cumsum(SR[k]) * 0.01 for k in 'xzy'); rx, rz = (float(v[0]) for v in ll2w([37.5836963], [-122.2516258])); q = [i for w in SR['ways'][-2:] for i in range(w[0], w[0] + w[1])]; k = min(q, key=lambda i: math.hypot(x[i] - rx, z[i] - rz)); clr = y[k] - SR['sb'].reshape(-1, 4)[k, 3] / 10 - 0.90
     check('San Mateo-Hayward Bridge: 41.1 m (135 ft) above MHW at the channel span (NOAA ENC; every other height of it is inf)', abs(clr - 41.1) < 0.3, f'{clr:.2f} m at {math.hypot(x[k] - rx, z[k] - rz):.0f} m from the charted racon')
     print(f'{sum(R)}/{len(R)} checks passed'); sys.exit(0 if all(R) else 1)
+
+
+def city_checks(check):
+    """data/terrain/city.bin and the land images"""
+    from shapely import contains_xy
+    if not have(os.path.join(OUT, 'city.bin')) or not have(os.path.join(OUT, 'land.json')): return
+    HC, SC = pack.read(os.path.join(OUT, 'city.bin')); st = HC['stats']; n = st['obs'] + st['inf']; check('buildings: height and roof measured in the lidar for >= 95 % (rest tagged or typical height, flag inf)', st['obs'] / n >= .95, f"obs {st['obs']}, inf {st['inf']}, not drawn because nothing stood there in 2023: {st['nodata']}")
+    hd = SC['head'].reshape(-1, 5); ch = SC['chunks'].reshape(-1, 5); xz = SC['xz'].reshape(-1, 2) / 10.; h = v = 0; P = []
+    for c in ch:
+        for _ in range(c[2]): f = hd[h]; q = xz[v:v + f[2]].mean(0); P.append((HC['x0'] + c[0] * HC['chunk'] + q[0], HC['z0'] + c[1] * HC['chunk'] + q[1])); h += f[0] >> 5; v += f[2]
+    P = np.array(P); check('buildings: none inside the airport (own models there)', contains_xy(airport_land().buffer(-15), P[:, 0], P[:, 1]).sum() == 0, f'{len(P)} solids, sections read to the end: {h == len(hd) and v == len(xz)}')
+    L = json.load(open(os.path.join(OUT, 'land.json'))); cem = [(t.get('name'), g) for t, g, i in polys('landuse') if t.get('landuse') == 'cemetery' or t.get('amenity') == 'grave_yard'] if osm('landuse') else []
+    im = {}; out = []
+    def look(x, z):
+        for l in L['layers']:
+            w = l['window']
+            if w[0] < x.min() and x.max() < w[2] and w[1] < z.min() and z.max() < w[3]:
+                if l['file'] not in im: im[l['file']] = cv2.imread(os.path.join(OUT, l['file']))[..., ::-1]
+                a = im[l['file']]; return (a[((z - w[1]) / (w[3] - w[1]) * L['n']).astype(int), ((x - w[0]) / (w[2] - w[0]) * L['n']).astype(int)] / 255.) ** 2
+        return None
+    rng = np.random.default_rng(5)
+    for nm, g in sorted(cem, key=lambda q: -q[1].area):   # the lawn cemeteries under the climb (even-odd area >= 20 ha, near window); the small ones are mostly stone and paths, Skylawn is open hillside
+        if g.area < 2e5 or not box(*NEAR).contains(g): continue
+        b = g.bounds; x, z = rng.uniform(b[0], b[2], 6000), rng.uniform(b[1], b[3], 6000); m = contains_xy(g, x, z)
+        if m.sum() < 200: continue
+        a = look(x[m], z[m])
+        if a is not None: a = np.median(a, 0); out.append((nm, round(g.area / 1e4, 1), round(float(a[1] / a[0]), 2)))
+    if out: check('cemeteries >= 20 ha under the climb are lawn: green over red >= 1.0 (median)', min(o[2] for o in out) >= 1.0, f'(name, ha, G / R) {out}')
+    cov = os.path.join(WORK, 'cover.npz')
+    if have(cov):
+        from build_cover import CLASSES
+        c0 = np.load(cov)['c0']; x, z = rng.uniform(-8000, -1800, 200000), rng.uniform(-5800, 500, 200000); k = c0[((z - NEAR[1]) / (NEAR[3] - NEAR[1]) * 4096).astype(int), ((x - NEAR[0]) / (NEAR[2] - NEAR[0]) * 4096).astype(int)]; r = {}
+        for n_ in ('grass', 'shrub', 'tree'):
+            m = k == CLASSES.index(n_)
+            if m.sum() > 100: r[n_] = float((look(x[m], z[m]) @ [.2126, .7152, .0722]).mean())
+        if 'grass' in r: check('dry grass albedo 0.13 - 0.20, darker for scrub, darkest under trees (class means of the climb corridor)', .13 <= r['grass'] <= .20 and r['grass'] > r['shrub'] > r['tree'], {q: round(w, 3) for q, w in r.items()})
 
 
 def ndi_dist(m):
