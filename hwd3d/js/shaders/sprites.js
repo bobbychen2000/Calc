@@ -8,7 +8,9 @@
 // depth more than the aircraft's reach (table channel A) in front of the lamp, the bounding sphere only beyond the reach's
 // radius); round 3, recheck F1-F4, section 15.12: the tables are of the drawn pose (gear down / up) with per-flap-setting
 // tables (iL5.z / w), the near-range blend measures the SEEN part of the lamp (the projected ellipse's minor half-axis x the
-// table's share) and bounds the depth test toward the table). Dropped: nothing.
+// table's share) and bounds the depth test toward the table; iteration 7, recheck M1-M3, section 15.13: every flap setting and
+// the gear in transit tabulated, uLampVis a texture array, iL5 = first layer, gear travel, layers per flap state, flap
+// position). Dropped: nothing.
 // Additive light sprites (instanced billboards)
 export const SPRITE_VS = `
 #include <common>
@@ -54,14 +56,14 @@ const float LENS_TAP = 0.55, LENS_E0 = 0.002, LENS_KPX = 0.5, LENS_ZEPS = 1.8e-7
 // One sample per pixel cannot tell those apart. The airframe that hides a lamp is the aircraft itself, so each lamp now
 // carries a SELF-VISIBILITY TABLE computed once per model by ray casting the model at rest (js/aircraft/glb.js lampTables:
 // the seen share of the lamp's projected area by view direction in the lamp shape's frame, gear down / gear up; js/scene.js
-// keeps the tables in the RGBA8 atlas uLampVis, band iL5.x (< 0: none), gear-up share iL5.y). The test is then
+// keeps the tables in the RGBA8 texture array uLampVis, first layer iL5.x (< 0: none), gear travel iL5.y). The test is then
 //   v = mix(max(v5 x g(T), T x g(T) x vExt x n(T) x qn), T x g(T) x vExt, w),   w = qn x (1 - smoothstep(LENS_R1, LENS_R2, r)),
 //   g(T) = mix(1, smoothstep(LENS_G0, LENS_G1, T), qn),   n(T) = smoothstep(LENS_N0, LENS_N1, T),   qn: below
 // r = the smaller projected half extent of the ellipsoid of the lamp's half extents h, in pixels (for a box lamp, its
 // inscribed ellipsoid: the box's own projected support over-states a flat SF50 lamp patch by up to sqrt 3); T = the table
 // (bilinear) for the direction to the camera; v5 = the
-// iteration-5 depth test below (a resolved lamp: it also sees the flaps, gear legs and doors as posed, and every other
-// occluder); g vetoes v5 where the table says the lamp is hidden beyond the table's ~4 deg smoothing (the skin around a flush
+// iteration-5 depth test below (it also sees the flaps, gear legs and doors as posed, and every other occluder - but round 3
+// bounds it toward the table, iteration 7 M3 at the bound); g vetoes v5 where the table says the lamp is hidden beyond the table's ~4 deg smoothing (the skin around a flush
 // SF50 lens lies inside the lamp's volume, which v5 counts as the lamp); vExt = the share of 3 x 3 taps (over the lamp's
 // extent, at least LENS_QMIN px apart) whose depth lies IN FRONT OF THE AIRCRAFT'S BOUNDING SPHERE (iL4: world centre,
 // radius) - the occluders that are not the aircraft (buildings, other aircraft); the aircraft itself never counts there
@@ -91,15 +93,15 @@ const float LENS_TAP = 0.55, LENS_E0 = 0.002, LENS_KPX = 0.5, LENS_ZEPS = 1.8e-7
 // / lines): the corner taps start to fall back at fp > 0.283 m and are fully on the sphere at fp >= 0.354 m, i.e. from d =
 // 0.283 m x lines / (2 tan(fov / 2)) - fov 45 deg / 1080 lines 369 m (complete 461 m; edge taps 432 / 540 m, centre 737 / 922
 // m), fov 30 deg / 1080 570 / 712 m, fov 55 deg / 720 lines 196 / 244 m (docs/phase3_models.md 15.12).
-// Limit: an occluder that lies within reach + LENS_XM in front of the lamp is still not seen while the lamp is sub-pixel (the
-// reach is a conservative bound: 0.3-0.5 m beyond the aircraft's true reach in most directions, metres where the aircraft
+// Limit: an occluder that lies within reach + LENS_XM in front of the lamp is not seen (while the lamp is sub-pixel; and since
+// round 3's bound also when it is resolved, iteration 7 M3 below) (the reach is a conservative bound: 0.3-0.5 m beyond the aircraft's true reach in most directions, metres where the aircraft
 // itself runs along the line of sight - the PC-12 taxi light from ahead, 2.7 m; docs/phase3_models.md 15.11). Round 3: the
 // blind window [0, reach + LENS_XM] is 3 m or more (no protection by the window nor by the 3 m depth pull) in 16-60 % of the
 // PC-12's seen ground-band directions per light (belly beacon the most), <= 7 % on the SF50 - per light in 15.12. Telling
 // the aircraft's own pixels apart (an id in the depth copy) would remove the window; not done: the near pass is MSAA, and
 // its resolve averages an id across a silhouette's samples, exactly where a sub-pixel lamp's taps fall.
 layout(location=13) in vec4 iL4; layout(location=14) in vec4 iL5;
-uniform sampler2D uLampVis; uniform float uLampVisNE;
+uniform sampler2DArray uLampVis;
 const float LENS_R1 = 1.5, LENS_R2 = 3.0, LENS_G0 = 0.04, LENS_G1 = 0.2, LENS_QMIN = 0.5;
 const float LENS_N0 = 0.25, LENS_N1 = 0.5, LENS_TF = 0.5;
 const float LENS_XM = 0.3, LENS_RHO = 0.5, LENS_TXL = 0.7072;
@@ -113,26 +115,30 @@ vec2 lampHit(vec3 os, vec3 ds, vec3 h, float box){
   if (D < 0.0) return vec2(1.0, 0.0);
   float sq = sqrt(D); return vec2((-b - sq) / a, (-b + sq) / a);
 }
-// the self-visibility table (iteration 6): dl = the unit direction lamp -> camera in the lamp shape's frame; columns =
-// azimuth atan(dl.z, dl.x) (the atlas wraps them: REPEAT), rows = elevation asin(dl.y) inside band "band" (clamped to its
-// first / last row centre, so the bilinear filter never reads the next band); R = gear down, G = gear up, B = the farthest
-// occluder of the direction (x 25.5 m), A = the aircraft's reach in front of the lamp (x 25.5 m) -> (seen share, farthest
-// occluder in m, reach in m)
-// round 3 (F3): a lamp the flaps hide from somewhere has its flap tables in bands fband, fband + 1 (the tabulated settings,
-// js/aircraft/glb.js lampFlapSettings), fx = the flap position (0 = flaps 0, 1 = the first setting, 2 = the second): the
-// shares and the farthest occluder piecewise linear in fx, the reach the larger of the two tables' (each is a bound for its
-// own setting; a flap between two settings is covered by both)
-vec4 flapMix(vec4 a, vec4 b, float x){ return vec4(mix(a.rgb, b.rgb, x), max(a.a, b.a)); }
-vec3 lampTable(vec3 dl, float band, float gearUp, float fband, float fx){
-  float NE = uLampVisNE, H = float(textureSize(uLampVis, 0).y);
-  float u = atan(dl.z, dl.x) * 0.15915494309;
-  float y = clamp((asin(clamp(dl.y, -1.0, 1.0)) * 0.31830988618 + 0.5) * NE, 0.5, NE - 0.5);
-  vec4 t = textureLod(uLampVis, vec2(u, (band * NE + y) / H), 0.0);
-  if (fband > -0.5 && fx > 0.0) {
-    vec4 t1 = textureLod(uLampVis, vec2(u, (fband * NE + y) / H), 0.0);
-    t = fx <= 1.0 ? flapMix(t, t1, fx) : flapMix(t1, textureLod(uLampVis, vec2(u, ((fband + 1.0) * NE + y) / H), 0.0), min(fx - 1.0, 1.0));
+// the self-visibility tables (iteration 6; round 3 F3: flap settings; iteration 7, M1 / M2, docs/phase3_models.md 15.13: every
+// flap setting, the gear in transit; a texture array): dl = the unit direction lamp -> camera in the lamp shape's frame;
+// columns = azimuth atan(dl.z, dl.x) (REPEAT), rows = elevation asin(dl.y) (CLAMP). The lamp's layers: per flap state k (0 =
+// flaps 0, k = the k-th tabulated setting, js/aircraft/glb.js lampFlapX) "stride" layers from first + k stride: the base table
+// (R = seen share gear down, G = gear up, B = the farthest occluder of the direction, A = the aircraft's reach in front of the
+// lamp, both x 25.5 m) and, for a lamp the swinging gear hides from somewhere (stride 3), the shares with the leg at 1/8 .. 7/8
+// of its travel (RGBA, RGB) and the reach of the gear in transit (A). leg = the gear's travel (0 down .. 1 up): the share is
+// linear between two leg positions (without a transit pair: between down and up, never more than 0.1 off by its keep rule), and
+// so are the shares and the farthest occluder between two flap settings (fx); the reach is the larger of the tables read (each
+// bounds its own pose). -> (seen share, farthest occluder in m, reach in m)
+vec3 lampPose(vec2 uv, float layer, float leg, float stride){
+  vec4 t = textureLod(uLampVis, vec3(uv, layer), 0.0); vec3 r = vec3(mix(t.r, t.g, leg), t.b, t.a);
+  if (stride > 1.5 && leg > 0.0 && leg < 1.0) {
+    vec4 a = textureLod(uLampVis, vec3(uv, layer + 1.0), 0.0), b = textureLod(uLampVis, vec3(uv, layer + 2.0), 0.0);
+    float s[9] = float[9](t.r, a.r, a.g, a.b, a.a, b.r, b.g, b.b, t.g);
+    float x = leg * 8.0; int i = min(int(x), 7); r.x = mix(s[i], s[i + 1], x - float(i)); r.z = max(t.a, b.a);
   }
-  return vec3(mix(t.r, t.g, gearUp), t.b * 25.5, t.a * 25.5);
+  return r;
+}
+vec3 lampTable(vec3 dl, float first, float leg, float stride, float fx){
+  vec2 uv = vec2(atan(dl.z, dl.x) * 0.15915494309, asin(clamp(dl.y, -1.0, 1.0)) * 0.31830988618 + 0.5);
+  float k = floor(fx), x = fx - k; vec3 r = lampPose(uv, first + k * stride, leg, stride);
+  if (x > 0.0) { vec3 q = lampPose(uv, first + (k + 1.0) * stride, leg, stride); r = vec3(mix(r.xy, q.xy, x), max(r.z, q.z)); }
+  return r * vec3(1.0, 25.5, 25.5);
 }
 float lensVisible(vec3 p){
   bool rec = iData.z > 0.5;                                  // a lamp record (every light of a detailed aircraft has one)
@@ -213,7 +219,12 @@ float lensVisible(vec3 p){
   }
   // round 3 (recheck F2): where the table holds (qn), the depth test is bounded toward the table's value tq = T g vExt:
   // never below max(tq n(T), tq - LENS_BM, tq LENS_BLO) (round 2's floor tq n(T), now also for a partly seen lamp: never to
-  // off), never above tq + LENS_BM - v5's 3 x 3 taps straddle a lamp's own rim and read 0 or 1 by sub-pixel position
+  // off), never above tq + LENS_BM - v5's 3 x 3 taps straddle a lamp's own rim and read 0 or 1 by sub-pixel position.
+  // Consequence (iteration 7, recheck M3; docs/phase3_models.md 15.13): with qn = 1 and T >= LENS_N1, lo >= tq, so an occluder the
+  // table does not hold (another aircraft, a deflected control, an open cabin door) within reach + LENS_XM in front of the lamp
+  // never dims it, resolved or not (farther out it is in vx); below LENS_N1 by LENS_BM or half at most. Letting v5 go below the
+  // table when all its counted taps see an occluder was measured and not taken: a visible SF50 lamp blinks on / off again at
+  // 5-20 m, and a lamp such an occluder half covers jumps between 0 and 1 with the sub-pixel position
   float tq = vt * vx;
   float lo = max(max(tq * smoothstep(LENS_N0, LENS_N1, T), tq - LENS_BM), tq * LENS_BLO), hi = min(1.0, tq + LENS_BM);
   return mix(mix(v5, clamp(v5, lo, hi), qn), tq, w);

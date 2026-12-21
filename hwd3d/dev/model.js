@@ -213,7 +213,7 @@ void main(){
   const right = [C.dir[1] * C.up[2] - C.dir[2] * C.up[1], C.dir[2] * C.up[0] - C.dir[0] * C.up[2], C.dir[0] * C.up[1] - C.dir[1] * C.up[0]], rl = Math.hypot(...right);
   const rn = right.map(v => v / rl), up = [rn[1] * C.dir[2] - rn[2] * C.dir[1], rn[2] * C.dir[0] - rn[0] * C.dir[2], rn[0] * C.dir[1] - rn[1] * C.dir[0]];
   const LV = sc.lampVis || {}, U = { uViewProj: C.vpNear, uCamPos: C.pos, uCamRight: rn, uCamUp: up, uFovScale: 2 * Math.tan(C.fov / 2) / R.H, uViewport: [R.W, R.H],
-    uSceneDepth: R.sceneDepth || R.noDepth, uOcclude: R.sceneDepth ? 1 : 0, uLampVis: LV.tex || sc.noLampVis, uLampVisNE: LV.ne || 1, uProbeN: probe.n };
+    uSceneDepth: R.sceneDepth || R.noDepth, uOcclude: R.sceneDepth ? 1 : 0, uLampVis: LV.tex || sc.noLampVis, uProbeN: probe.n };
   probe.prog.use(); for (const k in U) if (U[k] !== undefined && probe.prog.u[k] !== undefined) probe.prog.set(k, U[k]);   // (a scene without the atlas: an older tree)
   sc.spriteMesh.draw();
   const px = new Float32Array(probe.n * 4); gl.readPixels(0, 0, probe.n, 1, gl.RGBA, gl.FLOAT, px);

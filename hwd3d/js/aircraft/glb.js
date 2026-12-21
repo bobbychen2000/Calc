@@ -44,7 +44,7 @@
 // ext = [roughness, metallic, mat id, emissive]; mat id 0 = the plain PBR path of the obj shader (opts.matId can map a
 // material to another id). Alpha-blended materials (alphaMode BLEND) go to the `glass` Geo of their group.
 
-import { Kinematics, DEFAULT_STATE } from './kinematics.js';
+import { Kinematics, DEFAULT_STATE, gearAtLeg } from './kinematics.js';
 
 const CT = { 5120: [1, Int8Array, 127], 5121: [1, Uint8Array, 255], 5122: [2, Int16Array, 32767], 5123: [2, Uint16Array, 65535], 5125: [4, Uint32Array, 0], 5126: [4, Float32Array, 0] };
 const NCOMP = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
@@ -446,8 +446,7 @@ export function lampShape(a, prims, parts, toLocalPt) {
 //   Layout: lat-long in the lamp shape's frame e0 = ax[0], e1 = ax[1], e2 = e0 x e1 (the frame js/shaders/sprites.js builds
 //   from the sprite's iL1 / iL2): d = cos(el) cos(az) e0 + sin(el) e1 + cos(el) sin(az) e2; column ia = az in
 //   [ia, ia + 1) x 2 pi / NA, row je = el in -90 deg + [je, je + 1) x 180 deg / NE (cell centres sampled); two channels:
-//   0 = gear down (the model at rest), 1 = gear up (the same without the gear legs, wheels, braces and gear doors - retracted
-//   into their wells they hide no lamp; the PC-12's tyres protrude ~1 in) [inf: approximation]; values x 255 (Uint8); channel
+//   0 = gear down, 1 = gear up (both as drawn since round 3, below); values x 255 (Uint8); channel
 //   2 = the distance from the lamp's surface to the farthest of the cell's occluders (over its rays, the first opaque surface
 //   along each hidden ray), in LAMPVIS.TFS = 0.1 m units (capped at 25.5 m): the table is a view from afar, and a camera
 //   nearer than an occluder of its direction (between a wing-tip lamp and the fuselage, 5-20 m away) sees past it - there
@@ -471,36 +470,53 @@ export function lampShape(a, prims, parts, toLocalPt) {
 //   = pose gear 1 (the SF50's nose doors open), gear up = pose gear 0 (channel 1 no longer drops the gear parts), and a lamp
 //   whose seen share the flaps change also gets one table per tabulated flap setting (lampFlapSettings; S.visF, mixed by
 //   js/shaders/sprites.js lampTable at lampFlapX of the flap angle); channel 3 (the reach) is one upper bound over the gear
-//   down / up / in transit and every tabulated flap setting. Control surfaces neutral, doors closed, gear doors in transit
-//   (the PC-12's nose clamshells, open only between the locks) not tabulated [inf]; above two pixels the depth test (which
-//   sees them) decides.
-//   lampTables(model, { yieldMs, NA, NE, flaps }) -> Promise<{ ms, rays, lamps, bladeTris, voxels, flapSet, flapLamps, posed }>:
-//   sets model.lights[k].occ.vis = { NA, NE, data } for every light with a lamp shape, and occ.visF = { set, tables: [{ NA,
-//   NE, data }, ..], dmax } | null (round 3: flaps false = no flap tables). yieldMs > 0: gives the event loop a turn every yieldMs of work
-//   (js/aircraft/models.js loadModel: the app stays responsive while a model's tables are computed). NA / NE: the grid (tools;
-//   default LAMPVIS). Needs the CPU geometry (groups), i.e. before js/aircraft/detailed.js drops it after the GPU upload.
-export const LAMPVIS = { NA: 128, NE: 64, G: 4, MINFOOT: 4, TOL: 0.005, TFS: 0.1, RHO: 0.5, VOX: 0.1, VS: 0.05, RMIN: 0.25, FLAPDIFF: 3, BACK: 1.0 };
+//   down / up / in transit and every tabulated flap setting. Control surfaces neutral, doors closed.
+//   OD4 iteration 7 (recheck M1 / M2; docs/phase3_models.md 15.13): EVERY non-zero flap setting is tabulated (PC-12 15 / 30 /
+//   40: the app flies 30 on base and on final above 500 ft), and a lamp the swinging gear hides from somewhere (the PC-12's belly
+//   beacon and wing landing lights: a main leg passes in front of them for a part of the travel) has the shares of the gear IN
+//   TRANSIT at LAMPVIS.GEARN = 7 leg positions (1/8 .. 7/8 of the travel, js/aircraft/kinematics.js gearSequence leg; the
+//   transit doors open), for every flap setting it has a table of: occ.visG, two more RGBA8 tables per flap setting - A = the
+//   shares at 1/8, 2/8, 3/8, 4/8, B = those at 5/8, 6/8, 7/8 + the reach of the gear in transit (0.1 m units; the base
+//   table's reach is then that of the gear down / up only). The shares are linear in the leg's travel between two positions.
+//   Channel 2 (the farthest occluder) counts the gear in transit too. The door phases at the locks (0.72 s each: the PC-12's
+//   nose clamshells open or shut, the leg still) are read from the locked pose's table [inf: they change a share by > 0.25 in
+//   ~0.1 % of the directions of the landing lights, in none of the belly beacon's].
+//   What the tables do not hold - control surfaces deflected, cabin doors open, another object - never dims a lamp the table
+//   sees when it lies within the reach + the shader's margin (js/shaders/sprites.js LENS_XM) in front of it, and that at any lamp
+//   size: a sub-pixel lamp is drawn at its table value, and round 3's bound keeps the depth test of a resolved one from going
+//   below it (sprites.js, iteration 7 M3); only a camera nearer than the table's farthest occluder leaves the depth test alone.
+//   lampTables(model, { yieldMs, NA, NE, flaps, transit }) -> Promise<{ ms, rays, lamps, bladeTris, voxels, flapSet, flapLamps,
+//   gearLamps, tables, posed }>: sets model.lights[k].occ.vis = { NA, NE, data } for every light with a lamp shape, occ.visF =
+//   { set, tables: [{ NA, NE, data }, ..], dmax } | null (flaps false = no flap tables), occ.visG = { n: GEARN, tables: [[A,
+//   B] per flap state (0 = flaps 0, k = set[k - 1])], dmax } | null (transit false = none) and occ.visRun = { tables: the
+//   lamp's tables in the order the shader reads them, per flap state its base table [, A, B]; stride: 1 or 3 } (js/scene.js
+//   LampVisAtlas). yieldMs > 0: gives the event loop a turn every yieldMs of work (js/aircraft/models.js loadModel: the app
+//   stays responsive while a model's tables are computed). NA / NE: the grid (tools; default LAMPVIS). Needs the CPU geometry
+//   (groups), i.e. before js/aircraft/detailed.js drops it after the GPU upload.
+export const LAMPVIS = { NA: 128, NE: 64, G: 4, MINFOOT: 4, TOL: 0.005, TFS: 0.1, RHO: 0.5, VOX: 0.1, VS: 0.05, RMIN: 0.25, FLAPDIFF: 3, GEARN: 7, GEARDIFF: 25, BACK: 1.0 };
 const GEAR_KINDS = new Set(['gear', 'gear_door', 'brace']);
 // one turn of the event loop: a MessageChannel message (not a timer: browsers throttle the timers of a page that is not in
 // front to one per second or less, which would stretch a model's tables over minutes)
 const yieldTurn = () => new Promise(r => { if (typeof MessageChannel === 'undefined') { setTimeout(r, 0); return; }
   const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); r(); }; ch.port2.postMessage(0); });
-// OD4 iteration 6, round 3 (recheck F3; docs/phase3_models.md 15.12): the FLAP SETTINGS tabulated besides flaps 0 - the
-// smallest and the largest non-zero setting of the model's flap pivots (`settings`; PC-12 0 / 15 / 30 / 40 -> 15, 40; SF50
-// 0 / 15 / 39 -> 15, 39: the take-off and the landing setting js/live/aircraft.js flies); a type without flap pivots: none
+// OD4 iteration 6, round 3 (recheck F3; docs/phase3_models.md 15.12), iteration 7 (recheck M1, 15.13): the FLAP SETTINGS
+// tabulated besides flaps 0 = every non-zero setting of the model's flap pivots, ascending (`settings`; PC-12 15 / 30 / 40,
+// SF50 15 / 39: every setting js/live/aircraft.js flapRuleOf flies); a type without flap pivots: none. (Round 3 tabulated the
+// smallest and the largest only and blended them for the PC-12's 30 deg: the belly beacon, hidden by the flaps at 30 as at 40
+// from abeam, was drawn at ~0.48.)
 export function lampFlapSettings(model) {
   let set = null; for (const p of model.parts) if (p.pivot && !p.excluded && p.pivot.kind === 'flap') { const s = (p.pivot.settings || [p.pivot.max || 40]).filter(v => v > 0); if (s.length) set = s; }
-  if (!set) return []; const a = Math.min(...set), b = Math.max(...set); return a < b ? [a, b] : [b];
+  return set ? [...new Set(set)].sort((a, b) => a - b) : [];
 }
-// the table position of a flap angle (deg) for js/shaders/sprites.js lampTable (iL5.w): 0 = flaps 0, 1 = set[0], 2 = set[1];
-// piecewise linear in between (PC-12 30 deg: 1.6) [inf: the share between two tabulated settings]
-export function lampFlapX(set, flaps) { if (!set || !set.length || !(flaps > 0)) return 0; if (flaps <= set[0]) return flaps / set[0];
-  return set.length < 2 ? 1 : 1 + Math.min(1, (flaps - set[0]) / (set[1] - set[0])); }
+// the table position of a flap angle (deg) for js/shaders/sprites.js lampTable (iL5.w): 0 = flaps 0, k = set[k - 1]; piecewise
+// linear in between (only while the flaps move from one setting to the next, ~1-1.5 s) [inf: the share between two settings]
+export function lampFlapX(set, flaps) { if (!set || !set.length || !(flaps > 0)) return 0; let a = 0;
+  for (let k = 0; k < set.length; k++) { if (flaps <= set[k]) return k + (flaps - a) / (set[k] - a); a = set[k]; } return set.length; }
 const isIdent4 = (m) => !m || (Math.abs(m[0] - 1) < 1e-6 && Math.abs(m[5] - 1) < 1e-6 && Math.abs(m[10] - 1) < 1e-6 && Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6 && Math.abs(m[4]) < 1e-6
   && Math.abs(m[6]) < 1e-6 && Math.abs(m[8]) < 1e-6 && Math.abs(m[9]) < 1e-6 && Math.abs(m[12]) < 1e-6 && Math.abs(m[13]) < 1e-6 && Math.abs(m[14]) < 1e-6);
-export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAMPVIS.NE, flaps = true } = {}) {
-  const t0 = Date.now(); let tl = Date.now(), rays = 0, lamps = 0, flapLamps = 0;
-  const parts = model.parts, mats = model.materials;
+export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAMPVIS.NE, flaps = true, transit = true } = {}) {
+  const t0 = Date.now(); let tl = Date.now(), rays = 0, lamps = 0, flapLamps = 0, gearLamps = 0, tables = 0;
+  const parts = model.parts, mats = model.materials, turn = async () => { if (yieldMs > 0 && Date.now() - tl > yieldMs) { await yieldTurn(); tl = Date.now(); } };
   const chain = (pi, test) => { for (let q = pi; q >= 0; q = parts[q].parent) if (parts[q].pivot && test(parts[q].pivot.kind)) return true; return false; };
   const gearChain = (pi) => chain(pi, (k) => GEAR_KINDS.has(k)), flapChain = (pi) => chain(pi, (k) => k === 'flap');
   // OD4 iteration 6, round 2 (recheck F1): the PROPELLER BLADES are not occluders of the tables. They were tabulated frozen
@@ -510,9 +526,9 @@ export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAM
   // ahead (az +-8..21 deg, el -4..+10 deg) and blinked it as a taxiing aircraft turned. A blade = a part whose mover chain
   // holds a 'pitch' mover below a 'spin' mover (detailed.js resources: prop.blades); the axisymmetric spinner (the 'spin'
   // mover's own part) stays. A slowly turning prop with drawn blades (below PROP_BLUR[1], an engine start) is still seen by
-  // the depth test of a resolved lamp, and by the external-occluder taps where a blade lies beyond the reach (channel 3) +
-  // the shader's margin; nearer (the PC-12 taxi light from ahead: reach 2.7 m, the blades 2.15 m in front) a sub-pixel lamp
-  // is drawn through them [inf]
+  // the external-occluder taps where a blade lies beyond the reach (channel 3) +
+  // the shader's margin; nearer (the PC-12 taxi light from ahead: reach 2.7 m, the blades 2.15 m in front) a lamp is drawn
+  // through them [inf]
   const bladeChain = (pi) => { let pitch = false; for (let q = pi; q >= 0; q = parts[q].parent) { const k = parts[q].pivot && parts[q].pivot.kind;
     if (k === 'pitch') pitch = true; else if (k === 'spin') return pitch; } return false; };
   // OD4 iteration 6, round 3 (recheck F1 / F3): the tables are of the pose that is DRAWN (js/aircraft/kinematics.js, the
@@ -523,33 +539,42 @@ export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAM
   // 0, controls neutral, doors closed otherwise (DEFAULT_STATE).
   const kin = new Kinematics(model), st = (o) => ({ ...DEFAULT_STATE, ...o });
   const flapSet = flaps ? lampFlapSettings(model) : [];
-  const PD = kin.pose(st({ gear: 1 })), PU = kin.pose(st({ gear: 0 })), PM = kin.pose(st({ gear: 0.5 }));
+  // iteration 7 (M2): the gear states - 0 = down, 1 .. GEARN = in transit at k / (GEARN + 1) of the leg's travel, NG - 1 = up
+  const GN = transit ? LAMPVIS.GEARN : 0, NG = GN + 2;
+  const PG = Array.from({ length: NG }, (_, g) => kin.pose(st({ gear: gearAtLeg(g / (NG - 1)) }))), PD = PG[0];
   const PF = [PD, ...flapSet.map(f => kin.pose(st({ gear: 1, flaps: f })))];
   const NF = PF.length;   // flap states: 0 = flaps 0, k = flapSet[k - 1]
   const pushX = (out, d, i, Mx) => { for (let v = 0; v < 3; v++) { const a = d.idx[i + v] * 3, x = d.pos[a], y = d.pos[a + 1], z = d.pos[a + 2];
     if (!Mx) out.push(x, y, z); else out.push(Mx[0] * x + Mx[4] * y + Mx[8] * z + Mx[12], Mx[1] * x + Mx[5] * y + Mx[9] * z + Mx[13], Mx[2] * x + Mx[6] * y + Mx[10] * z + Mx[14]); } };
   const mx = (P, mv) => mv >= 0 && !isIdent4(P[mv]) ? P[mv] : null;
-  // opaque triangles (9 floats each, local frame, posed): the airframe without gear and flaps (A), the gear chain gear down /
-  // up / in transit (GD / GU / GM), the flap chain per flap state (F[k])
-  const A = [], GD = [], GU = [], GM = [], F = PF.map(() => []);
+  // opaque triangles (9 floats each, local frame, posed): the airframe without gear and flaps (A), the gear chain per gear
+  // state (G[g]), the flap chain per flap state (F[k])
+  const A = [], G = PG.map(() => []), F = PF.map(() => []);
   let bladeTris = 0;
   for (const g of model.groups) { const d = g.opaque; if (!d || !d.idx) continue; const mv = g.mover;
     if (mv >= 0 && bladeChain(mv)) { bladeTris += d.idx.length / 3; continue; }
-    if (mv >= 0 && gearChain(mv)) { const a = mx(PD, mv), b = mx(PU, mv), c = mx(PM, mv); for (let i = 0; i < d.idx.length; i += 3) { pushX(GD, d, i, a); pushX(GU, d, i, b); pushX(GM, d, i, c); } }
+    if (mv >= 0 && gearChain(mv)) { const M = PG.map(P => mx(P, mv)); for (let g2 = 0; g2 < NG; g2++) for (let i = 0; i < d.idx.length; i += 3) pushX(G[g2], d, i, M[g2]); }
     else if (mv >= 0 && flapChain(mv)) { const M = PF.map(P => mx(P, mv)); for (let i = 0; i < d.idx.length; i += 3) for (let k = 0; k < NF; k++) pushX(F[k], d, i, M[k]); }
-    else { const a = mx(PD, mv); for (let i = 0; i < d.idx.length; i += 3) pushX(A, d, i, a); } }
+    else { const a = mx(PD, mv); for (let i = 0; i < d.idx.length; i += 3) pushX(A, d, i, a); }
+    await turn(); }
   if (!A.length) return { ms: 0, rays: 0, lamps: 0, skipped: 'no CPU geometry' };
   const bv = (T) => T.length ? bvhBuild(new Float32Array(T)) : null;
-  const BA = bv(A), BGD = bv(GD), BGU = bv(GU), BF = F.map(bv);
+  const BA = bv(A), BG = [], BF = []; await turn(); for (const T of G) { BG.push(bv(T)); await turn(); } for (const T of F) { BF.push(bv(T)); await turn(); }
   const { TOL } = LAMPVIS, RB = 40;
-  // channel 3: the surface (airframe, the gear down / up / in transit; no blades) as voxel centres - an upper bound over the
-  // gear poses - plus the flaps: at rest for a lamp's flaps-0 table and at each setting for its flap table (sprites.js
-  // lampTable takes the larger reach of the two tables it mixes, so a flap between two settings is covered by both); a lamp
-  // without flap tables gets the flaps of every setting in its one table
-  const VX = reachVoxels([A, GD, GU, GM, F[0]]), VF = F.map((T, k) => k ? reachVoxels([T]) : null);
+  // channel 3: the surface (airframe, the gear down / up; no blades) as voxel centres, plus the flaps: at rest for a lamp's
+  // flaps-0 table and at each setting for its flap table (sprites.js lampTable takes the larger reach of the two tables it
+  // mixes, so a flap between two settings is covered by both); a lamp without flap tables gets the flaps of every setting in
+  // its one table. Iteration 7: the gear in transit (VG: the voxels it adds) is the reach of a lamp's transit tables, read
+  // only while the gear moves; a lamp without transit tables has it in its base tables
+  const VX = reachVoxels([A, G[0], G[NG - 1], F[0]]); await turn(); const VF = F.map((T, k) => k ? reachVoxels([T]) : null); await turn(); const VG = GN ? reachVoxels(G.slice(1, NG - 1), VX) : null; await turn();
   const firstOr = (B, px, py, pz, d) => B ? bvhFirst(B, px, py, pz, d[0], d[1], d[2], TOL, RB) : -1;
+  // the boxes of the gear over all its states and of the flaps over all their settings: most rays miss both
+  const boxOf = (Ts) => { const b = [1e30, 1e30, 1e30, -1e30, -1e30, -1e30]; for (const T of Ts) for (let i = 0; i < T.length; i++) { const k = i % 3; if (T[i] < b[k]) b[k] = T[i]; if (T[i] > b[3 + k]) b[3 + k] = T[i]; } return b; };
+  const hitBox = (b, x, y, z, d) => { let t0b = 0, t1b = RB; const o = [x, y, z];
+    for (let k = 0; k < 3; k++) { const iv = 1 / (Math.abs(d[k]) < 1e-12 ? 1e-12 : d[k]); const a = (b[k] - o[k]) * iv, c = (b[3 + k] - o[k]) * iv; t0b = Math.max(t0b, Math.min(a, c)); t1b = Math.min(t1b, Math.max(a, c)); } return t0b <= t1b; };
+  const bxG = boxOf(G), bxF = boxOf(F);
   const mn = (a, b) => a < 0 ? b : b < 0 ? a : Math.min(a, b);
-  const visD = new Float64Array(NF), visU = new Float64Array(NF), tfk = new Float64Array(NF), tF = new Float64Array(NF);
+  const vis = new Float64Array(NG * NF), tfk = new Float64Array(NF), tF = new Float64Array(NF), tG = new Float64Array(NG), bG = new Uint8Array(NG);
   for (const [k, L] of Object.entries(model.lights)) {
     const S0 = L && L.occ; if (!S0 || !KINDS.includes(k)) continue;   // kinds that are drawn (js/aircraft/detailed.js)
     const onGear = L.part >= 0 && gearChain(L.part);
@@ -567,8 +592,8 @@ export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAM
       LB = V.length ? bvhBuild(new Float32Array(V)) : null; LV = V.length ? new Float32Array(V) : null; }
     const e0 = S.ax[0], e1 = S.ax[1], e2 = [e0[1] * e1[2] - e0[2] * e1[1], e0[2] * e1[0] - e0[0] * e1[2], e0[0] * e1[1] - e0[1] * e1[0]];
     // one cell of an na x ne grid: GG x GG parallel rays over the lamp's footprint seen from the cell-centre direction ->
-    // the footprint rays; per flap state k: visD[k] / visU[k] = rays seen with the gear down / up, tfk[k] = the farthest
-    // first occluder of a hidden ray (m, either gear state)
+    // the footprint rays; per flap state k: vis[g NF + k] = rays seen in the gear state g, tfk[k] = the farthest first occluder
+    // of a hidden ray (m, any gear state)
     const cell = (na, ne, je, ia, GG) => {
       const el = -Math.PI / 2 + (je + 0.5) / ne * Math.PI, az = (ia + 0.5) / na * 2 * Math.PI, ce = Math.cos(el), se = Math.sin(el), ca = Math.cos(az), sa = Math.sin(az);
       const d = [0, 1, 2].map(q => ce * ca * e0[q] + se * e1[q] + ce * sa * e2[q]);
@@ -583,7 +608,7 @@ export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAM
           const pr = x * R[0] + y * R[1] + z * R[2], pu = x * U[0] + y * U[1] + z * U[2]; if (pr < r0) r0 = pr; if (pr > r1) r1 = pr; if (pu < u0) u0 = pu; if (pu > u1) u1 = pu; }
         r0 -= 0.001; r1 += 0.001; u0 -= 0.001; u1 += 0.001; }
       else { const sR = lampSupport(S, R) * 1.05, sU = lampSupport(S, U) * 1.05; r0 = -sR; r1 = sR; u0 = -sU; u1 = sU; }
-      let foot = 0; visD.fill(0); visU.fill(0); tfk.fill(0);
+      let foot = 0; vis.fill(0); tfk.fill(0);
       for (let j = 0; j < GG; j++) for (let i = 0; i < GG; i++) {
         const u = r0 + (i + 0.5) / GG * (r1 - r0), w = u0 + (j + 0.5) / GG * (u1 - u0);
         const ox = S.c[0] + R[0] * u + U[0] * w + d[0] * RB, oy = S.c[1] + R[1] * u + U[1] * w + d[1] * RB, oz = S.c[2] + R[2] * u + U[2] * w + d[2] * RB;
@@ -595,8 +620,8 @@ export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAM
         // an occluder between the lamp's surface (+ TOL) and the viewer: the airframe (A) hides it in every state
         const tA = firstOr(BA, px, py, pz, d), occA = tA >= 0;
         if (occA && !onGear) { for (let q = 0; q < NF; q++) if (tA > tfk[q]) tfk[q] = tA; continue; }
-        const tGD = firstOr(BGD, px, py, pz, d), tGU = firstOr(BGU, px, py, pz, d);
-        for (let q = 0; q < NF; q++) tF[q] = firstOr(BF[q], px, py, pz, d);
+        if (hitBox(bxG, px, py, pz, d)) for (let g = 0; g < NG; g++) tG[g] = onGear && g ? tG[0] : firstOr(BG[g], px, py, pz, d); else tG.fill(-1);
+        if (hitBox(bxF, px, py, pz, d)) for (let q = 0; q < NF; q++) tF[q] = firstOr(BF[q], px, py, pz, d); else tF.fill(-1);
         // a lamp with geometry: the ray must also meet an opaque surface at or behind (lamp surface - TOL) - a ray through the
         // rim of a clear lens cover that meets nothing is not a view of the lamp (the ground truth's rule; a lamp with no lens
         // cover: the surface found IS an opaque lamp triangle, so the check holds by construction)
@@ -604,55 +629,66 @@ export async function lampTables(model, { yieldMs = 0, NA = LAMPVIS.NA, NE = LAM
         // SF50 wing-tip landing light's clear cover that met the main gear legs 3 m behind counted as a view of the lamp with
         // the gear down and not with it up: gear-down / gear-up shares 0.38 / 0.11 where the ray cast sees 0.08)
         const back = (B) => !!B && bvhAny(B, px + d[0] * TOL, py + d[1] * TOL, pz + d[2] * TOL, -d[0], -d[1], -d[2], 0, LAMPVIS.BACK);
-        let bD = true, bU = true;
-        if (LB && S.cover > 0 && !back(BA)) { const bF = back(BF[0]); bD = bF || back(BGD); bU = bF || back(BGU); }
-        if (!bD && !bU) continue;
-        if (onGear) {   // a lamp on a gear leg is off unless the gear is down (its gear-up share = its gear-down share)
-          for (let q = 0; q < NF; q++) { const h = mn(mn(occA ? tA : -1, tGD), tF[q]); if (h < 0) { if (bD) { visD[q]++; visU[q]++; } } else if (h > tfk[q]) tfk[q] = h; }
-          continue; }
-        for (let q = 0; q < NF; q++) { const hD = mn(tGD, tF[q]), hU = mn(tGU, tF[q]);
-          if (hD < 0) { if (bD) visD[q]++; } else if (hD > tfk[q]) tfk[q] = hD;
-          if (hU < 0) { if (bU) visU[q]++; } else if (hU > tfk[q]) tfk[q] = hU; }
+        bG.fill(1);
+        if (LB && S.cover > 0 && !back(BA) && !back(BF[0])) { let any = 0; for (let g = 0; g < NG; g++) any |= bG[g] = back(BG[g]) ? 1 : 0; if (!any) continue; }
+        // (a lamp on a gear leg is off unless the gear is down: every gear state of its tables = the gear-down share)
+        for (let g = 0; g < NG; g++) { const h0 = onGear ? mn(occA ? tA : -1, tG[0]) : tG[g], ok = bG[onGear ? 0 : g];
+          for (let q = 0; q < NF; q++) { const h = mn(h0, tF[q]); if (!ok) continue; if (h < 0) vis[g * NF + q]++; else if (h > tfk[q]) tfk[q] = h; } }
       }
       return foot;
     };
     // every cell of the NA x NE grid with G x G rays; a lamp seen nearly edge-on (fewer than MINFOOT rays meet its footprint:
     // a flat SF50 lamp patch) is cast again with 3G x 3G
     const data = PF.map(() => new Uint8Array(NA * NE * 4)), hole = new Uint8Array(NA * NE);
+    // iteration 7 (M2): the gear-in-transit tables A / B per flap state (glb.js header)
+    const trA = GN && !onGear ? PF.map(() => new Uint8Array(NA * NE * 4)) : null, trB = trA ? PF.map(() => new Uint8Array(NA * NE * 4)) : null;
+    const trOf = (g) => (g <= 4 ? [trA, g - 1] : [trB, g - 5]);   // the gear state g = 1 .. GEARN -> [tables per flap state, channel]
     for (let je = 0; je < NE; je++) {
       for (let ia = 0; ia < NA; ia++) {
         let foot = cell(NA, NE, je, ia, LAMPVIS.G);
         if (foot < LAMPVIS.MINFOOT) foot = cell(NA, NE, je, ia, 3 * LAMPVIS.G);
         const q = je * NA + ia; if (!foot) { hole[q] = 1; continue; }
-        for (let f = 0; f < NF; f++) { const D = data[f]; D[q * 4] = Math.round(255 * visD[f] / foot); D[q * 4 + 1] = Math.round(255 * visU[f] / foot); D[q * 4 + 2] = Math.min(255, Math.ceil(tfk[f] / LAMPVIS.TFS)); }
+        for (let f = 0; f < NF; f++) { const D = data[f]; D[q * 4] = Math.round(255 * vis[f] / foot); D[q * 4 + 1] = Math.round(255 * vis[(NG - 1) * NF + f] / foot); D[q * 4 + 2] = Math.min(255, Math.ceil(tfk[f] / LAMPVIS.TFS)); }
+        if (trA) for (let g = 1; g < NG - 1; g++) { const [T, ch] = trOf(g); for (let f = 0; f < NF; f++) T[f][q * 4 + ch] = Math.round(255 * vis[g * NF + f] / foot); }
       }
-      if (yieldMs > 0 && Date.now() - tl > yieldMs) { await yieldTurn(); tl = Date.now(); }
+      await turn();
     }
     // directions from which the lamp has no projected area at all (a flat patch exactly edge-on): the mean of the cells
     // around them, so the bilinear lookup next to them is not pulled to 0 (a one-sided lamp seen from behind is hidden by
     // js/shaders/sprites.js anyway)
+    const all = [...data, ...(trA || []), ...(trB || [])], isFar = (t, c) => t < NF && c === 2;
     for (let pass = 0; pass < 4 && hole.some(Boolean); pass++) { const fill = [];
-      for (let q = 0; q < NA * NE; q++) { if (!hole[q]) continue; const je = (q / NA) | 0, ia = q % NA; let n = 0; const acc = data.map(() => [0, 0, 0]);
+      for (let q = 0; q < NA * NE; q++) { if (!hole[q]) continue; const je = (q / NA) | 0, ia = q % NA; let n = 0; const acc = all.map(() => [0, 0, 0, 0]);
         for (const [dj, di] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const j2 = je + dj; if (j2 < 0 || j2 >= NE) continue; const q2 = j2 * NA + (ia + di + NA) % NA; if (hole[q2]) continue; n++;
-          data.forEach((D, f) => { acc[f][0] += D[q2 * 4]; acc[f][1] += D[q2 * 4 + 1]; acc[f][2] = Math.max(acc[f][2], D[q2 * 4 + 2]); }); }
-        if (n) fill.push([q, acc.map(a => [Math.round(a[0] / n), Math.round(a[1] / n), a[2]])]); }
-      for (const [q, v] of fill) { data.forEach((D, f) => { D[q * 4] = v[f][0]; D[q * 4 + 1] = v[f][1]; D[q * 4 + 2] = v[f][2]; }); hole[q] = 0; } }
+          all.forEach((D, t) => { for (let c = 0; c < 4; c++) acc[t][c] = isFar(t, c) ? Math.max(acc[t][c], D[q2 * 4 + c]) : acc[t][c] + D[q2 * 4 + c]; }); }
+        if (n) fill.push([q, acc.map((a, t) => a.map((v, c) => (isFar(t, c) ? v : Math.round(v / n))))]); }
+      for (const [q, v] of fill) { all.forEach((D, t) => { for (let c = 0; c < 4; c++) D[q * 4 + c] = v[t][c]; }); hole[q] = 0; } }
     // the flap tables, kept only for a lamp whose seen share some flap setting changes by more than FLAPDIFF / 255 somewhere
     let dmax = 0; for (let f = 1; f < NF; f++) for (let q = 0; q < NA * NE * 4; q += 4) dmax = Math.max(dmax, Math.abs(data[f][q] - data[0][q]), Math.abs(data[f][q + 1] - data[0][q + 1]));
-    const keepF = dmax > LAMPVIS.FLAPDIFF;
+    const keepF = dmax > LAMPVIS.FLAPDIFF, nf = keepF ? NF : 1;
+    // iteration 7 (M2): the transit tables, kept only for a lamp whose share the gear in transit changes by more than
+    // GEARDIFF / 255 (0.1) from the blend of its gear-down and gear-up shares somewhere, in a flap state it has a table of
+    let gmax = 0; if (trA) for (let g = 1; g < NG - 1; g++) { const [T, ch] = trOf(g), x = g / (NG - 1); for (let f = 0; f < nf; f++) for (let q = 0; q < NA * NE * 4; q += 4) gmax = Math.max(gmax, Math.abs(T[f][q + ch] - (data[f][q] * (1 - x) + data[f][q + 1] * x))); }
+    const keepG = gmax > LAMPVIS.GEARDIFF; await turn();
     reachSplat(data[0], NA, NE, S.c, e0, e1, e2, VX);
-    for (let f = 1; f < NF; f++) { for (let q = 0; q < NA * NE; q++) data[f][q * 4 + 3] = data[0][q * 4 + 3];
-      reachSplat(keepF ? data[f] : data[0], NA, NE, S.c, e0, e1, e2, VF[f], true); }
-    S0.vis = { NA, NE, data: data[0] }; lamps++;
-    S0.visF = keepF ? { set: flapSet.slice(), tables: data.slice(1).map(D => ({ NA, NE, data: D })), dmax } : null;
-    if (S0.visF) flapLamps++;
-    if (yieldMs > 0 && Date.now() - tl > yieldMs) { await yieldTurn(); tl = Date.now(); }
+    if (VG && !keepG && !onGear) reachSplat(data[0], NA, NE, S.c, e0, e1, e2, VG, true);
+    for (let f = 1; f < NF; f++) { for (let q = 0; q < NA * NE; q++) data[f][q * 4 + 3] = data[0][q * 4 + 3]; }
+    for (let f = 1; f < NF; f++) reachSplat(keepF ? data[f] : data[0], NA, NE, S.c, e0, e1, e2, VF[f], true);
+    if (keepG) { reachSplat(trB[0], NA, NE, S.c, e0, e1, e2, VG); for (let f = 1; f < nf; f++) for (let q = 3; q < NA * NE * 4; q += 4) trB[f][q] = trB[0][q]; }
+    const tab = (D) => ({ NA, NE, data: D });
+    S0.vis = tab(data[0]); lamps++;
+    S0.visF = keepF ? { set: flapSet.slice(), tables: data.slice(1).map(tab), dmax } : null; if (keepF) flapLamps++;
+    S0.visG = keepG ? { n: GN, tables: trA.slice(0, nf).map((D, f) => [tab(D), tab(trB[f])]), dmax: gmax } : null; if (keepG) gearLamps++;
+    S0.visRun = { stride: keepG ? 3 : 1, tables: [S0.vis, ...(keepF ? S0.visF.tables : [])].flatMap((t, f) => (keepG ? [t, ...S0.visG.tables[f]] : [t])) }; tables += S0.visRun.tables.length;
+    await turn();
   }
-  return { ms: Date.now() - t0, rays, lamps, bladeTris, voxels: VX.length / 3, flapSet, flapLamps, posed: { gearTris: GD.length / 9, flapTris: F[0].length / 9 } };
+  return { ms: Date.now() - t0, rays, lamps, bladeTris, voxels: VX.length / 3, flapSet, flapLamps, gearLamps, tables, posed: { gearTris: G[0].length / 9, flapTris: F[0].length / 9 } };
 }
 // the opaque surface sampled at <= LAMPVIS.VS into LAMPVIS.VOX voxels -> Float32Array of voxel centres (x, y, z, ...)
-function reachVoxels(sets) {
+// (without: voxel centres to leave out)
+function reachVoxels(sets, without = null) {
   const { VOX, VS } = LAMPVIS, seen = new Set(), out = [];
+  if (without) for (let o = 0; o < without.length; o += 3) seen.add(((Math.floor(without[o] / VOX) + 2048) * 4096 + (Math.floor(without[o + 1] / VOX) + 2048)) * 4096 + (Math.floor(without[o + 2] / VOX) + 2048));
   const add = (x, y, z) => { const ix = Math.floor(x / VOX), iy = Math.floor(y / VOX), iz = Math.floor(z / VOX);
     const key = ((ix + 2048) * 4096 + (iy + 2048)) * 4096 + (iz + 2048); if (seen.has(key)) return; seen.add(key); out.push((ix + 0.5) * VOX, (iy + 0.5) * VOX, (iz + 0.5) * VOX); };
   for (const T of sets) for (let o = 0; o < T.length; o += 9) {
@@ -705,14 +741,18 @@ function reachSplat(data, NA, NE, c, e0, e1, e2, VX, keep = false) {   // keep: 
 export function lampVisLookup(vis, S, dir, gearUp = 0) { const v = lampVisSample(vis, S, dir); return v[0] * (1 - gearUp) + v[1] * gearUp; }
 export function lampVisFar(vis, S, dir) { return lampVisSample(vis, S, dir)[2] * 255 * LAMPVIS.TFS; }
 export function lampVisReach(vis, S, dir) { return lampVisSample(vis, S, dir)[3] * 255 * LAMPVIS.TFS; }
-// round 3 (F3): the lookup with the flap tables as js/shaders/sprites.js lampTable mixes them (flapX = lampFlapX(S.visF.set,
-// flaps)) -> [seen share, farthest occluder (m), reach (m)]
-export function lampVisState(S, dir, gearUp = 0, flapX = 0) {
-  let v = lampVisSample(S.vis, S, dir);
-  if (S.visF && flapX > 0) { const t1 = lampVisSample(S.visF.tables[0], S, dir), t2 = S.visF.tables[1] ? lampVisSample(S.visF.tables[1], S, dir) : t1;
-    const mixv = (a, b, x) => [...[0, 1, 2].map(i => a[i] + (b[i] - a[i]) * x), Math.max(a[3], b[3])];   // the reach: the larger of the two
-    v = flapX <= 1 ? mixv(v, t1, flapX) : mixv(t1, t2, Math.min(1, flapX - 1)); }
-  return [v[0] * (1 - gearUp) + v[1] * gearUp, v[2] * 255 * LAMPVIS.TFS, v[3] * 255 * LAMPVIS.TFS];
+// the lookup as js/shaders/sprites.js lampTable does it: leg = the gear's travel (kinematics gearSequence leg: 0 down .. 1
+// up; iteration 7: through the transit tables of occ.visG), flapX = lampFlapX(S.visF.set, flaps) -> [seen share, farthest
+// occluder (m), reach (m)]
+export function lampVisState(S, dir, leg = 0, flapX = 0) {
+  const at = (f) => { const b = lampVisSample(f ? S.visF.tables[f - 1] : S.vis, S, dir); let s = b[0] * (1 - leg) + b[1] * leg, r = b[3];
+    if (S.visG && leg > 0 && leg < 1) { const [ta, tb] = S.visG.tables[f], a = lampVisSample(ta, S, dir), c = lampVisSample(tb, S, dir), n = [b[0], ...a, c[0], c[1], c[2], b[1]], x = leg * (n.length - 1), i = Math.min(n.length - 2, Math.floor(x));
+      s = n[i] + (n[i + 1] - n[i]) * (x - i); r = Math.max(r, c[3]); }
+    return [s, b[2], r]; };
+  let v; if (S.visF && flapX > 0) { const n = S.visF.tables.length, i = Math.min(n - 1, Math.floor(flapX)), x = Math.min(1, flapX - i), a = at(i), b = at(i + 1);
+    v = [a[0] + (b[0] - a[0]) * x, a[1] + (b[1] - a[1]) * x, Math.max(a[2], b[2])]; }   // the reach: the larger of the two
+  else v = at(0);
+  return [v[0], v[1] * 255 * LAMPVIS.TFS, v[2] * 255 * LAMPVIS.TFS];
 }
 function lampVisSample(vis, S, dir) {
   const e0 = S.ax[0], e1 = S.ax[1], e2 = [e0[1] * e1[2] - e0[2] * e1[1], e0[2] * e1[0] - e0[0] * e1[2], e0[0] * e1[1] - e0[1] * e1[0]];

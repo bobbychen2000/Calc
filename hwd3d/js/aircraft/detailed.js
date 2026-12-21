@@ -500,7 +500,8 @@ export class DetailedAircraft {
   // bbox + LAMPVIS_BS_MARGIN for the posed movers: js/shaders/sprites.js counts only depth in front of it against a sub-pixel
   // lamp, the aircraft itself being in the table). Round 3 (recheck F1 / F3, 15.12): the tables are of the drawn pose (gear
   // down / up) and, for a lamp the flaps hide from somewhere, of each tabulated flap setting (o.visF; glb.js lampFlapX gives
-  // the position of the current flap angle in them)
+  // the position of the current flap angle in them); iteration 7 (recheck M1 / M2, 15.13): of every flap setting and, for a
+  // lamp the swinging gear hides from somewhere, of 7 leg positions in transit (o.visG), all in one run o.visRun
   lampWorld(L) {
     const o = L.occ, P = this._pose, M = L.part >= 0 && P && P[L.part] ? m4.mul(this.model, P[L.part]) : this.model;
     const un = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -509,8 +510,8 @@ export class DetailedAircraft {
       this._bs = { c: m4.xform(this.model, [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2]), r: Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 + LAMPVIS_BS_MARGIN }; }
     return { c: m4.xform(M, o.c), a0: un(m4.xdir(M, o.ax[0])), a1: un(m4.xdir(M, o.ax[1])), h: o.h, shape: o.shape === 'box' ? 2 : 1, geom: o.geom ? 1 : 0,
       face: o.face ? { n: un(m4.xdir(M, o.face.n)), cos: o.face.cos } : null,
-      vis: o.vis || null, gearUp: o.vis ? gearSequence(this.gear).leg : 0, bs: this._bs,
-      visF: o.vis && o.visF ? o.visF : null, flapX: o.vis && o.visF ? lampFlapX(o.visF.set, this.flaps) : 0 };   // round 3 (F3): the flap tables, the flap position in them
+      run: o.visRun || null, gearUp: o.vis ? gearSequence(this.gear).leg : 0, bs: this._bs,
+      flapX: o.visF ? lampFlapX(o.visF.set, this.flaps) : 0 };   // round 3 (F3), iteration 7 (M1 / M2): the lamp's tables, the gear's travel and the flap position in them
   }
   lightSprites(t) {
     if (!this.loaded) { const p = this.syncPlaceholder(); return p ? p.lightSprites(t) : []; }

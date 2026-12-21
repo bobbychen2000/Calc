@@ -131,7 +131,11 @@ bilinear lookups, for tools and tests), `LAMPVIS` (grid, ray, distance and reach
 of the DRAWN pose (`kinematics.js` pose gear 1 / gear 0; glb.js imports kinematics.js), `lampTables(model, {yieldMs, NA, NE,
 flaps})` also sets `occ.visF = {set, tables, dmax} | null` (one table per tabulated flap setting, for a lamp whose seen share
 the flaps change) and returns `flapSet`, `flapLamps`, `posed`; `lampFlapSettings(model)`, `lampFlapX(set, flaps)` (the flap
-position in the tables) and `lampVisState(shape, dir, gearUp, flapX)` (the shader's mixed lookup) are exported.
+position in the tables) and `lampVisState(shape, dir, gearUp, flapX)` (the shader's mixed lookup) are exported. Iteration 7
+(15.13): `lampFlapSettings` returns every non-zero setting and `lampFlapX` 0 … number of settings; `lampTables(…, {…, transit})` also
+sets `occ.visG = {n, tables: [[A, B] per flap state], dmax} | null` (the shares at 7 leg positions of the gear in transit, + its reach)
+and `occ.visRun = {tables, stride}` (all tables of the lamp in the order the shader reads them), returns `gearLamps`, `tables`; the third
+argument of `lampVisState` is the gear's travel (`gearSequence(gear).leg`).
 
 ### kinematics.js
 `new Kinematics(model).pose(state) → Float32Array[16] per part` (column-major; the motion of each mover, local rest →
@@ -158,7 +162,7 @@ Sign convention of every surface: + = trailing edge down (toward the surface's l
 **measures** each surface's sign from its trailing-edge motion and compares the travel limits with the certificate.
 
 `gearSequence(gear)`: s = 1 − gear; doors open over s 0…0.12, legs travel (smoothstep) over 0.12…0.88, doors close over
-0.88…1. traffic.js ramps `gear` over 6 s, so doors take 0.72 s and the legs 4.6 s [inf: the POH gives no timing; the pc12
+0.88…1 (`gearAtLeg(leg)` = the `gear` value of a leg position, OD4 iteration 7). traffic.js ramps `gear` over 6 s, so doors take 0.72 s and the legs 4.6 s [inf: the POH gives no timing; the pc12
 viewer uses 0.8 s + 4 s].
 
 ### detailed.js — `DetailedAircraft`
@@ -656,6 +660,10 @@ programs only; section 15).
   iL5.z / iL5.w (the two floats that were 0; still 40 floats); `js/shaders/sprites.js` `lampTable` mixes them, measures the
   near-range blend on the SEEN part of the lamp (the projected ellipse's minor half-axis × the table's share) and bounds the
   depth test toward the table (`LENS_BM` 0.15, `LENS_BLO` 0.5). `js/gl.js` and `js/renderer.js` unchanged.
+- **OD4 iteration 7 (15.13)**: the atlas is a **texture array** (`js/scene.js` `LampVisAtlas.run`, `gl.TEXTURE_2D_ARRAY`, 128 × 64
+  RGBA8, one layer per table, azimuth wraps, elevation clamps; 96 layers at first, 82 used by both detailed types, WebGL2 guarantees
+  256), a lamp's tables in consecutive layers; the sprite's `s.occ.run = {tables, stride}` replaces `vis` / `visF`; iL5 = first layer,
+  gear travel, layers per flap state (1 or 3), flap position; `uLampVisNE` is gone. Still 40 floats; `js/gl.js` unchanged.
 - **Dev viewer lens probe** (`dev/model.js` `HWDM.lensProbe()`): reads the shader's visibility of every sprite of the last
   frame back from the GPU (QA only; the app does not call it).
 
@@ -713,7 +721,8 @@ None is needed for the models to render: the aircraft programs live in `js/aircr
   the flight-deck glazing and the two-pass glass; iteration 5, 2026-11-21: the lens test by the lamp's own shape, the
   flight-deck region; iteration 6, 2026-11-21: per-lamp self-visibility tables for the lens test at range, separate
   windshield / side-window veils, the per-type deck ramp; round 2: no propeller blades in the tables, the reach channel for
-  other occluders, the tables' residual error stated per light; their open items close sections 15.8–15.11).
+  other occluders, the tables' residual error stated per light; iteration 7: every flap setting and the gear in transit tabulated; their open items
+  close sections 15.8–15.13).
 
 - **PC-12 fidelity (pc12 owner)**: fix round 3 fitted the fuselage loft, glazing, openings, wing / gear height, fairings,
   dorsal fin, strakes and winglet to drawing 190.10.40.432 in the hwd3d build (section 4; proposed to the pc12 owner). Still
@@ -1527,8 +1536,8 @@ applied - they contain iteration 4's - and updated; new iteration-6 checks); thi
 `js/live/**`, `js/video/**`, `js/env/**`, the glb files.
 
 **Open / not verified (iteration 6)**: the tables are of the model at rest (flaps 0, controls neutral, doors closed; gear
-down / up), so below 3 pixels a lamp's visibility ignores a deflected surface, an open door or gear in transit (above 3
-pixels the depth test sees them, but the near gate's floor can still draw a lamp that only a deflected surface hides);
+down / up), so below 3 pixels a lamp's visibility ignores a deflected surface, an open door or gear in transit [iteration 7, 15.13 M3: at any lamp size
+since round 3's bound] (above 3 pixels the depth test sees them, but the near gate's floor can still draw a lamp that only a deflected surface hides);
 within ~one table cell (2.8°) of a visibility edge the bilinear table draws a hidden lamp dim or a visible one dimmer (the
 residual "hidden lamps drawn" above: drawn at every position, not blinking; round 2, 15.11: not "dim" - up to 0.8-0.99 behind thin occluders
 narrower than a cell; stated per light there), and a narrow aperture (two aligned cabin
@@ -1614,7 +1623,8 @@ detailed.js`, `models.js`, `kinematics.js`, `js/renderer.js`, `js/gl.js`, `dev/m
 doors closed): a moved part beside a lamp's line of sight and more than reach + 0.3 m in front of it is taken for another
 object (POSED) [round 3, 15.12: the tables and the reach are now of the drawn gear-down / gear-up pose, the reach covers the gear
 in transit and the tabulated flap settings, and the flaps have their own tables; the belly-beacon case the recheck found is
-fixed there]; an occluder within reach + 0.3 m in front of a lamp is still not seen while the lamp is sub-pixel (in grazing
+fixed there]; an occluder within reach + 0.3 m in front of a lamp is still not seen while the lamp is sub-pixel [iteration 7, 15.13 M3: at any lamp
+size since round 3's bound] (in grazing
 directions the reach is metres: the PC-12 taxi light from ahead 2.7 m); beyond ~460 m (fov 45° / 1080 lines) the outer taps
 fall back to the bounding sphere [round 3, 15.12: corrected - the corner taps start to fall back at ~370 m there (complete at
 ~460 m), at ~195 m on a 720-line canvas at 55°; the formula and the per-light blind-window shares are in 15.12]; with a slowly turning, drawn propeller (below `PROP_BLUR[1]`: engine start / stop) a lamp
@@ -1635,14 +1645,16 @@ rule on this round's tables); sweeps `tools/sw8.mjs` on the recheck's own seeded
 ±12° of the aircraft's horizontal per light, 16 sub-pixel camera positions, fov 45° / 1080 lines, the app rig's near plane),
 so every before / after pair below is the same directions, cameras and truth. **GPU**: the recheck's tools and jobs unchanged
 (`out/od4_rc6_1/tools/gpu_rc.mjs` lens probe and on / off renders, `out/od4_rc6_2/tools/seq_rc2.mjs` sequences); dev viewer,
-1920 × 1080, night (2026-11-14 05:00Z), neutral pad. The GPU equals the CPU replica in every value compared this round (below).
+1920 × 1080, night (2026-11-14 05:00Z), neutral pad. The GPU equals the CPU replica in every value compared this round (below)
+[iteration 7, 15.13 M4: true of those values only - the recheck found them within 0.003 of each other at range, but up to 0.33
+apart at 5–10 m where the depth test decides].
 Every image was looked at.
 
 | # | finding | root cause | fix (file) | result (before → after) |
 |---|---|---|---|---|
 | F1 major | the SF50 taxi light was drawn through its own open nose-gear doors, at every range (2.5–400 m): the table said "seen" (0.87–0.92) where the drawn door hides the lamp completely, and from the ground band nearly head-on it drew ~2× the seen share; 15.11 gave its largest error as 0.16, against the drawn pose 0.96 | `js/aircraft/glb.js` `lampTables` ray-cast the **raw glTF rest geometry**, where the SF50's nose doors are closed. In every drawn gear-down state they stand open: `js/aircraft/kinematics.js` `gearSequence` `doorDown` = 1 with the gear down and the doors' pivot `seq: 'down'` (the SF50 builder: "open whenever the gear is down", AFM Fig 1-1 shows them open) - correct, and unchanged. The doors lie within the reach + 0.3 m, so vExt did not see them, and at near range the floor tq × n(T) kept the table's value although v5 saw the door. Round 2's sweeps, the test's ray cast and the 15.11 F3 figures used the same rest geometry, so none of them could see it; the gear-up channel likewise dropped the gear parts instead of posing them | **the tables are of the DRAWN pose** (`lampTables`; glb.js now imports kinematics.js): occluders posed by `Kinematics(model).pose(...)` - the airframe and the gear with `{ gear: 1 }` for channel 0 (gear down), the gear with `{ gear: 0 }` for channel 1 (gear up: legs retracted, doors shut; was "without the gear parts"), the lamp placed with its mover's gear-down pose (every lamp of both types is at rest there); the blade exclusion kept; the reach (channel 3) an upper bound over the gear down / up / in transit (0.5) and the flaps (F3). The near floor needs no change: with a table that sees the door, T ≈ 0 behind it and the floor with it. **Also found**: the "surface behind the lamp" rule of a lamp under a clear cover looked 80 m back, so a ray through the SF50 tip landing light's cover that met the main gear legs 3 m behind counted as a view of the lamp with the gear down and not with it up (gear-down / gear-up 0.38 / 0.11 where the ray cast sees 0.08); it now looks `LAMPVIS.BACK` = 1 m behind, the recheck truth's own rule (the SF50 tables change; the PC-12 lamps have no cover). `tools/models/test_models.mjs`: the independent ray cast is of the drawn gear-down pose; new checks - the gear-up and flap tables against an independent ray cast of that pose, the reach as read in those poses an upper bound of the posed aircraft, the SF50 taxi light ≤ 0.1 at the recheck's three cameras | **CPU** (`out/od4_rc6_2/tools/sf50taxi.mjs`, 750 directions at 150 m): hidden in the drawn pose but drawn **44 → 0**; grid (`tools/grid8.mjs`, 2°, el −10..40°, az ±90°, `cpu/grid8_SF50_taxi_gear1_final.txt`): hidden cells drawn above 0.25 **792 of 1,252 → 0**, seen cells drawn more than 0.25 below 0, largest error 0.16; F3 check (`cpu/f3check_SF50.json`, 2,000 + 1,000 directions, 150 m): SF50 taxi off by more than 0.25 **20.9 % → 0.0 %** of the sphere (95 % interval 0.0–0.2 %), **32.6 % → 0.0 %** of the ground band, largest error **0.96 → 0.21**; the full sweep (below): SF50 hidden lamps drawn above 0.25 at 10–400 m 41–45 → **0**, at 5–30 m 44–50 → **0**. **GPU** (the recheck's `jobs_sf50taxi.json`; `gpu/sf50taxi/`, `cmp.json`): probe 0.875–0.901 → **0.000 in all 18 jobs** (el 13.1° az 18.5° at 150 m × 4 sub-pixel positions, 40 m × 4, 12 m and 4 m; el 16.5° az 38.5° and el 8° az 16.2° at 150 m × 4), peak added sRGB 252–255 → **0**; the crops (`gpu/sf50taxi_crops_sel.jpg`, looked at) show the open door and no glow. Re-run after the cover-rule change (`gpu/sf50taxi_final/`): the first position of each case and a 4 m close-up, **0.000 in all 6**, the GPU equal to the CPU replica. **Temporal** (the recheck's `curve150_SF50` path, 30 frames, `seq/curve150_SF50`): the taxi light drawn 0.50–1.00 for a truth of 0.42–0.97, largest \|drawn − truth\| **0.09**, **0 of 30** frames off by more than 0.25 (round 2, the recheck's 90-frame run of the same arc: drawn 0.875–1.00 for the same truth range, 76 of 90 frames off by more than 0.25, largest 0.56); 0 flicker for every light |
 | F2 major | at 10–30 m partly seen lamps (10–50 %) blinked with the sub-pixel position on a moving aircraft - mostly the SF50: tip strobes fully on / off, landing and nav lights swinging 0.3–0.7; 15.10's "never to off" held only for lamps seen ≥ 50 % and no jitter amplitude was reported | (a) the blend radius r = min(\|h·pr\|, \|h·pu\|) was the lamp ellipsoid's support along the screen x / y axes, not the minor half-axis of its projected ellipse: for the thin SF50 strobe patch (131 × 20 × 10 mm) seen tilted r was 3.8–4.7 pixels for a 0.7–0.9 pixels sliver, so w = 0 and iteration 5's v5 alone decided, its 3 × 3 taps straddling the sliver (0 or 1); (b) the near floor tq × n(T) is ~0 for T < 0.25–0.5, so v5's jitter was unbounded for partly seen lamps | `js/shaders/sprites.js` `lensVisible`: **r = the minor half-axis of the projected ellipse** (√ of the smaller eigenvalue of Σ h_i² p_i p_iᵀ, p_i = (a_i·R, a_i·U)) **× the table's share T** - the width of the SEEN part of the lamp in the worst case (a sliver along its long axis): one depth sample per pixel cannot resolve a seen part narrower than ~1.5 pixels, so the table decides there; and where the table holds (qn), **the depth test is bounded toward the table's value tq = T g vExt**: never below max(tq n(T), tq − `LENS_BM`, tq × `LENS_BLO`), never above tq + `LENS_BM` (`LENS_BM` 0.15, `LENS_BLO` 0.5; round 2's floor kept as the first term). Chosen with the CPU replica over ten variants (`cpu/sw8_nearX_*`: 250 directions × 5–40 m × 16 positions, both types; an exploration on the tables before the cover-rule change below; SF50: r alone still 1–4 on / off at 5–25 m, spreads up to 0.60; r × T alone 1 on / off at 5 m, spreads up to 0.55; the bound alone ±0.25 / ±0.15 on / off at 5–25 m / none, spreads up to 0.48 / 0.33; r × √T + bound ±0.15 0 on / off, 0.33 / 0.30 at 5 / 10 m; r × T + bound ±0.15 the smallest: 0 on / off, largest spread 0.33 at 5 m and ≤ 0.20 from 10 m; its cost on the PC-12: more steady table residuals at 5–15 m, below) [inf] | **CPU, the recheck's direction sets** (`cpu/sw8_near_*`, `sw8_main_*`; tables below, before = the recheck's own sweeps of the round-2 tree): SF50 on / off of lamps seen ≥ 25 % at 5 / 10 / 15 / 20 / 25 / 30 m **8 / 10 / 8 / 7 / 6 / 3 → 0**; light-directions whose drawn value varies by more than 0.25 between sub-pixel positions **1.9 / 3.5 / 3.8 / 3.9 / 3.2 / 2.5 % → 0.1 / 0 / 0 / 0 / 0 / 0 %**, largest spread **0.82 / 0.99 / 1.00 / 1.00 / 0.94 / 1.00 → 0.33 / 0.28 / 0.15 / 0.15 / 0.13 / 0.07** (strobes 1.00 → 0.01–0.02 from 15 m); PC-12 spread > 0.25 0.4–1.4 % → **0**, largest 0.33–0.44 → 0.04–0.27; from 40 m both types ≤ 0.02. **GPU** (the recheck's `jobs_near3_SF50.json`, its four cases × four sub-pixel positions, `gpu/near3_SF50/cmp.json`; the GPU equals the CPU replica in all 16 values): strobeR 15 m (truth 0.35–0.36) **1.000 / 0.004 / 0.004 / 1.000 → 0.270 / 0.269 / 0.267 / 0.267**; strobeL 20 m (truth 0.12) 0.33 / 1 / 1 / 1 → **0.206–0.207**; landL 25 m (truth 0.25) 0.25 / 0.001 / 0.66 / 0.33 → **0.217 × 4**; navR 20 m (truth 0.49) 0.291–0.292; the crops (`gpu/near3_sheet.jpg`, looked at) show the same disc at every position. **Temporal** (the recheck's `crawl15_SF50`: an SF50 taxiing at 1 m/s, the camera ~15 m from the right tip strobe, 40 frames at 30 fps; `seq/crawl15_SF50_truth.txt`): strobeR (truth 0.33–0.37 in every frame) drawn **0–0.5 with 8 on / off flickers → 0.25–0.28, 0 flickers, 0 jumps**; landL (truth 0.49–0.54) 0.33–0.75 with 2 jumps → **0.36–0.39, 0 jumps**; the taxi light (truth 0.05, F1) 0.875 → 0.01–0.04. At 25 m (`crawl25_SF50`, new, the same path with the camera 27 m away): 0 flicker and 0 jumps for every light; strobeR 0.46–0.50 for a truth of 0.47–0.49, landL 0.44–0.51 for 0.60–0.64 |
-| F3 minor | with flaps 40 the deployed Fowler flaps hide the PC-12 belly beacon from beside the aircraft at low elevation (az ±72–90°, el −8…+5°: a runway-side camera on a landing PC-12), but the flaps-0 table drew it at 0.76–1.0, and the deployed flap lay within reach + 0.3 m | the tables were at flaps 0 | **flap tables** (`js/aircraft/glb.js` `lampTables`, `lampFlapSettings`, `lampFlapX`, `lampVisState`): per lamp, one more table per tabulated flap setting - the smallest and the largest non-zero setting of the model's flap pivots, PC-12 15 / 40, SF50 15 / 39 (the take-off and landing settings `js/live/aircraft.js` flies) - ray cast in the same pass (the flap parts posed per setting, small BVHs); kept only for a lamp whose seen share some setting changes by more than 3 / 255 (PC-12: 7 of 10 lamps - the beacons, strobes, landing and taxi lights; SF50: the taxi light), 32 KB each. `js/scene.js` places a lamp's flap tables in consecutive atlas bands (`LampVisAtlas.bandRun`; a run that does not fit is dropped and the sprite keeps its flaps-0 table) and packs the first band and the flap position into iL5.z / iL5.w; `js/aircraft/detailed.js` `lampWorld` passes them (`lampFlapX` of the drawable's flap angle: 0 / 1 / 2 at 0 / 15 / 40°, piecewise linear, PC-12 30° = 1.6 [inf]); `js/shaders/sprites.js` `lampTable` mixes the shares and the farthest occluder linearly and takes the larger reach of the two tables (each a bound for its own setting). The reach of a lamp's flaps-0 table covers the flaps at rest, each flap table its own setting (a lamp without flap tables: every setting) | **CPU, the recheck's grid** (`tools/grid8.mjs`, 1°, el −20..10°, az 0..180°, flaps 40, `cpu/grid8_PC12_beaconBot_flaps40.txt`): hidden belly-beacon cells drawn above 0.25 **137 → 23** of 1,044 (without / with the flap tables), largest error 1.0 → 0.9 (a few cells at the flap's edge); **posed sweeps** (the recheck's `posLand` / `posClimb` states and direction sets, 80 / 150 / 300 m, `cpu/sw8_pos*`): PC-12 flaps 40 hidden lamps drawn above 0.25 **107 → 12** per range (beaconBot 5 → 1, landL 46 → 0–1, landR 46 → 1: the landing lights hidden from behind by the flaps), flaps 15 + gear up 43 → 9; SF50 0 → 0; no blinking and spread ≤ 0.02 before and after. **GPU** (the recheck's `jobs_posed_PC12.json`, `gpu/posed_PC12/cmp.json`, GPU = CPU replica): flaps 40, el 2° az 77° at 150 m **0.761–0.764 → 0.000**, el −3° az 83° at 80 m **1.000 → 0.000** (truth 0 at all positions); control flaps 0, el 0° az 80° 0.916–0.917 (truth 0.95), unchanged. Tests: the belly beacon's flap tables ≤ 0.15 at those two cameras with flaps 40 and 0.918 at the control |
+| F3 minor | with flaps 40 the deployed Fowler flaps hide the PC-12 belly beacon from beside the aircraft at low elevation (az ±72–90°, el −8…+5°: a runway-side camera on a landing PC-12), but the flaps-0 table drew it at 0.76–1.0, and the deployed flap lay within reach + 0.3 m | the tables were at flaps 0 | **flap tables** (`js/aircraft/glb.js` `lampTables`, `lampFlapSettings`, `lampFlapX`, `lampVisState`): per lamp, one more table per tabulated flap setting - the smallest and the largest non-zero setting of the model's flap pivots, PC-12 15 / 40, SF50 15 / 39 (the take-off and landing settings `js/live/aircraft.js` flies) - ray cast in the same pass (the flap parts posed per setting, small BVHs); kept only for a lamp whose seen share some setting changes by more than 3 / 255 (PC-12: 7 of 10 lamps - the beacons, strobes, landing and taxi lights; SF50: the taxi light), 32 KB each. `js/scene.js` places a lamp's flap tables in consecutive atlas bands (`LampVisAtlas.bandRun`; a run that does not fit is dropped and the sprite keeps its flaps-0 table) and packs the first band and the flap position into iL5.z / iL5.w; `js/aircraft/detailed.js` `lampWorld` passes them (`lampFlapX` of the drawable's flap angle: 0 / 1 / 2 at 0 / 15 / 40°, piecewise linear, PC-12 30° = 1.6 [inf; iteration 7: tabulated, 15.13]); `js/shaders/sprites.js` `lampTable` mixes the shares and the farthest occluder linearly and takes the larger reach of the two tables (each a bound for its own setting). The reach of a lamp's flaps-0 table covers the flaps at rest, each flap table its own setting (a lamp without flap tables: every setting) | **CPU, the recheck's grid** (`tools/grid8.mjs`, 1°, el −20..10°, az 0..180°, flaps 40, `cpu/grid8_PC12_beaconBot_flaps40.txt`): hidden belly-beacon cells drawn above 0.25 **137 → 23** of 1,044 (without / with the flap tables), largest error 1.0 → 0.9 (a few cells at the flap's edge); **posed sweeps** (the recheck's `posLand` / `posClimb` states and direction sets, 80 / 150 / 300 m, `cpu/sw8_pos*`): PC-12 flaps 40 hidden lamps drawn above 0.25 **107 → 12** per range (beaconBot 5 → 1, landL 46 → 0–1, landR 46 → 1: the landing lights hidden from behind by the flaps), flaps 15 + gear up 43 → 9; SF50 0 → 0; no blinking and spread ≤ 0.02 before and after. **GPU** (the recheck's `jobs_posed_PC12.json`, `gpu/posed_PC12/cmp.json`, GPU = CPU replica): flaps 40, el 2° az 77° at 150 m **0.761–0.764 → 0.000**, el −3° az 83° at 80 m **1.000 → 0.000** (truth 0 at all positions); control flaps 0, el 0° az 80° 0.916–0.917 (truth 0.95), unchanged. Tests: the belly beacon's flap tables ≤ 0.15 at those two cameras with flaps 40 and 0.918 at the control |
 | F4 minor | the external-occluder blind window [0, reach + 0.3 m] is large for the PC-12 in the ground band and 15.11 described it only qualitatively; the bounding-sphere fallback starts earlier than "beyond ~460 m" | the fallback distance was quoted for the edge of the corner tap's full fallback, not its start; the window was not measured per light | **documented** (below, the `js/shaders/sprites.js` header and 15.11 corrected): the per-light shares of seen directions with a window of 3 m or more, and the fallback distances with their scaling. Not done: telling the aircraft's own pixels apart in the depth copy (an aircraft id) would remove the window, but the near pass is multisampled and its resolve averages an id across a silhouette's samples - where a sub-pixel lamp's taps fall - and the aux target's four channels are in use (distance, motion, alpha); a renderer change beyond this round [inf] | per light below; the round-3 reach (per pose) leaves the flaps-0 window as round 2's: PC-12 ground band 16–60 % of seen directions have a window ≥ 3 m (belly beacon 59.9 %), whole sphere 4–27 %; SF50 ≤ 6.7 % |
 | F5 minor | 15.10's R3 tables were of the round-1 tree (rest blades in tables and truth); the final tree's figures at the R3 ranges were not in the docs; the F3 shares were quoted without their sampling uncertainty | the round-2 sweeps used a different direction set and ranges | the final tree's figures at 5–400 m with a jitter column (below; 15.10's tables annotated as superseded), on the recheck's own direction sets and truth, before (= the recheck's runs of the round-2 tree) → after; the F3 shares with Wilson 95 % intervals | below |
 
@@ -1758,8 +1770,9 @@ positions) of the light at that range. These supersede 15.10's R3 tables.
 
 So: no light of either type goes on / off with the sub-pixel position at any range (SF50 before: 3–10 per range at 5–30 m), no
 lamp seen ≥ 50 % is hidden anywhere it was not before (the one PC-12 landR direction under the belly, drawn 0.00–0.02 for a
-truth of 0.71 at every range, is round 2's: a narrow aperture, steady), the jitter is ≤ 0.33 at 5 m, ≤ 0.28 at 10 m, ≤ 0.15
-from 15 m and ≤ 0.02 from 40 m for both types, and the SF50's taxi-light leaks (F1) are gone. **The cost** is on the PC-12 at
+truth of 0.71 at every range, is round 2's: a narrow aperture, steady), the largest jitter found in these direction sets is 0.33 at
+5 m, 0.28 at 10 m, 0.15 from 15 m and 0.02 from 40 m for both types [iteration 7, 15.13 M4: not a bound - the recheck found 0.37 at
+10 m on the PC-12, and lamps seen 10–23 % drawn 0 at one sub-pixel position and 0.33 at another at 5 m], and the SF50's taxi-light leaks (F1) are gone. **The cost** is on the PC-12 at
 5–20 m: hidden lamps drawn above 0.25 at 5 / 10 / 15 / 20 m 1 / 12 / 17 / 19 → **6 / 29 / 24 / 22** (of ~1,700 hidden
 light-directions per range): directions where the table is wrong high near an edge (the round-2 F3 residual: strobes and
 landing lights in the ground band, drawn 0.24–0.76, steady at every position) and where round 2's depth test, which saw the
@@ -1854,8 +1867,9 @@ window grew with the doors in front of it: 0.3 / 1.2 % → 1.5 / 2.8 %):
 The window is wide where the aircraft itself runs along the line of sight - the PC-12 belly beacon and landing lights seen from
 low abeam / ahead (the wing, the belly fairing and the nose leg within 0.5 m of the sight line, metres in front of the lamp), the
 tip lamps along the wing (90th percentiles of ~10 m) - and narrow on the SF50 (median 0.7–1.3 m). A second aircraft parked within
-that distance of such a lamp, in that line, does not hide it while the lamp is under ~1.5 pixels; a resolved lamp's depth test (w <
-1) sees it. **Fallback to the bounding sphere**: a sub-pixel lamp's taps lie `LENS_QMIN` = 0.5 pixels apart, so a tap's texel lies
+that distance of such a lamp, in that line, does not hide it. [iteration 7, 15.13 M3: corrected - this said that a resolved lamp's
+depth test (w < 1) sees it. It does not where the camera is beyond the table's farthest occluder (qn = 1): F2's bound keeps the
+depth test at or above the table's value for a lamp the table sees ≥ 50 %, so such an occluder never dims it at any size.] **Fallback to the bounding sphere**: a sub-pixel lamp's taps lie `LENS_QMIN` = 0.5 pixels apart, so a tap's texel lies
 off = (tap offset + `LENS_TXL`) pixels from the line of sight - 1.414 pixels for a corner tap, 1.207 pixels for an edge tap, 0.707 pixels for the
 centre - and the reach is replaced by the sphere over off = 0.8 … 1 × `LENS_RHO` (0.4 … 0.5 m). With fp = d × 2 tan(fov / 2) /
 lines, a tap starts to fall back at d = 0.4 m × lines / (2 tan(fov / 2) × off) and has fully fallen back at 0.5 m × …:
@@ -1873,7 +1887,7 @@ count at that tap.
 
 **GPU** (the recheck's tools, `out/od4_it6r3/gpu/`, every job's `cmp.json` against the CPU replica of this tree; page errors 0):
 `sf50taxi` 18 + `sf50taxi_final` 6 values, `near3_SF50` 16, `posed_PC12` 12, `f3_PC12` 8: the GPU equals the CPU replica in
-every value (max |GPU − CPU| 0.000). The four documented worst F3 directions (`jobs_f3_PC12.json`, unchanged by this round's
+every one of these values (max |GPU − CPU| 0.000) [iteration 7, 15.13 M4: not in general, above]. The four documented worst F3 directions (`jobs_f3_PC12.json`, unchanged by this round's
 tables) read strobeL 0.993–0.994, beaconBot 0.872–0.875, landL 0.956, taxi 0.797 against a truth of 0 - the documented 0.99 / 0.88 / 0.95 / 0.80, unchanged: the PC-12's flaps-0 / gear-down tables are round 2's. The temporal sequences are above (F1, F2).
 
 **Tests**: `node tools/models/test_models.mjs` → **123 PASS, 13 KNOWN, 0 FAIL**, 4 INFO (`out/od4_it6r3/test_models_final.txt`;
@@ -1904,7 +1918,7 @@ camera, low ahead-right, sees no taxi-light glow before or after).
 **Load cost** (Node, this machine, load average ~10): the tables take PC-12 8.2–9.0 s, SF50 9.9–12.0 s (round 2's code in the same
 conditions 7.2 / 8.4–9.2 s): per ray one more walk for the posed gear-up and one per flap state, on small BVHs (gear 13,560 / 32,864
 triangles, flaps 4,048 / 3,780). Memory: the flap tables add 32 KB each - PC-12 7 lamps × 2, SF50 1 × 2 = 512 KB; the atlas then
-holds 35 bands (19 + 16) when both types are drawn, more than its first allocation of 32 bands (2,048 rows), so it doubles to 4,096
+holds 35 bands (24 PC-12 + 11 SF50 [iteration 7, 15.13 M4: this said 19 + 16]) when both types are drawn, more than its first allocation of 32 bands (2,048 rows), so it doubles to 4,096
 rows; on a device whose `MAX_TEXTURE_SIZE` is the WebGL2 minimum of 2,048 a table that does not fit is dropped (that sprite keeps
 the depth test alone, or its flaps-0 table) [not seen on any device here].
 
@@ -1917,14 +1931,112 @@ per-pose reach, the 1 m surface-behind rule `LAMPVIS.BACK`, `FLAPDIFF`; `lampFla
 what the tables now follow), `js/aircraft/models.js`, `js/renderer.js`, `js/gl.js`, `dev/model*`, `docs/phase3/*`, the glb files,
 `js/live/**`, `js/video/**`.
 
-**Open / not verified (round 3)**: controls deflected and cabin doors open are still not tabulated (above ~1.5 pixels of seen lamp the
-depth test sees them; below, a lamp a deflected aileron or an open airstair door hides is drawn at its table value - bounded at
-near range by the table, not by the depth test); the PC-12 nose clamshells, open only in transit, are not in either gear table
+**Open / not verified (round 3)**: controls deflected and cabin doors open are still not tabulated (a lamp a deflected
+aileron or an open airstair door hides is drawn at its table value [iteration 7, 15.13 M3: at any lamp size - this said that above
+~1.5 pixels of seen lamp the depth test sees them, which F2's bound does not allow]); the PC-12 nose clamshells, open only in transit, are not in either gear table
 (gear-in-transit lamps are mixed from the down / up tables by the leg's travel); between two tabulated flap settings the shares
-are interpolated (PC-12 30° = 0.6 of the way from 15° to 40°) [inf]; the near-range bound trades jitter for the table's own error:
+are interpolated (PC-12 30° = 0.6 of the way from 15° to 40°) [inf] [iteration 7, 15.13 M1 / M2: 30° and the gear in transit are
+tabulated]; the near-range bound trades jitter for the table's own error:
 at 5–20 m the PC-12 draws 6–29 hidden light-directions per range above 0.25 (steady; round 2 1–19) and a seen lamp can be drawn up
 to `LENS_BM` away from what its resolved depth test says; `LENS_BM` 0.15, `LENS_BLO` 0.5 and the r × T measure are inferred from the
 CPU exploration; the external-occluder blind window (F4) is unchanged and documented, not removed; the flap tables need the atlas to
 grow past 2,048 rows when both types are drawn; laptop GPU frame time still not measured. A video-determinism comparison spanning
 this round will see the SF50 taxi light behind its doors, the PC-12 belly beacon and landing lights behind the deployed flaps, and
 the steadier near-range lamps.
+
+### 15.13 OD4 iteration 7 (recheck of iteration 6 round 3, findings M1–M4): dispositions
+The recheck of 15.12 left four minor findings. The container was replaced since: every earlier `out/` folder (the evidence and tools
+named in 15.1–15.12) is gone; the tools of this round were written anew in `out/od4_it7/` (gitignored). **Before** = commit 0cdb4fb
+(`out/od4_it7/head/`), **after** = this tree. **Truth** = `tools/lib7.mjs` `truth`: an own ray caster (own BVH; it shares only
+`kinematics.js` pose and the lamp shapes with the code under test), 13 × 13 perspective rays over the lamp's support (41 × 41 when
+few meet it; 7 × 7 / 21 × 21 in the CPU sequences), the model in the drawn pose, no propeller blades. **CPU replica** of the shader: `lens` in the same file.
+
+| # | finding | root cause | fix (file) | result (before → after) |
+|---|---|---|---|---|
+| M1 minor | at flaps 30 the belly beacon was drawn at ~0.47–0.49 where the flaps hide it | tables existed for PC-12 15 / 40 only and 30 was read at 1.6 between them; `js/live/aircraft.js` flies 30 on base and on final above 500 ft | `js/aircraft/glb.js` `lampFlapSettings`: **every non-zero setting** of the flap pivots, ascending (PC-12 15 / 30 / 40; SF50 15 / 39, its full list already); `lampFlapX` 0 … 3, piecewise linear, so an interpolated share is read only while the flaps move (1–1.5 s per step) | CPU, flaps 30 / gear down, 1,200 directions × 10 lights at 150 m: off by more than 0.25 **180 → 76**, hidden lamps drawn above 0.25 **94 → 29** of 3,519 - the residual of the other tabulated settings (flaps 0 / 15 / 40: 22 / 27 / 28); belly beacon 6 → 1 of 360, landing lights 32 / 39 → 4 / 7 of ~505. GPU: abeam (el 0°, az ±85°, 80 and 150 m) **0.343 → 0.000** (truth 0); el −10°, az 90°, where the same blend dimmed a beacon that is seen, **0.567 → 1.000** (truth 1) |
+| M2 minor | with the gear in transit the belly beacon was drawn at up to 1.0 behind a swinging main leg, 2–3 s of each 6-s cycle | the share was the blend of the gear-down and gear-up tables by leg travel; the leg hides the lamp only in between | **transit tables** (`glb.js` `lampTables`, `occ.visG`): the shares at 7 leg positions (1/8 … 7/8 of the travel, transit doors open; `kinematics.js` `gearAtLeg`), for every flap state the lamp has a table of, linear in the leg's travel between two positions; kept for a lamp whose share departs from the old blend by more than 0.1 somewhere (`GEARDIFF`: PC-12 nav lights, both beacons, landing lights; SF50 landing lights). The reach of the gear in transit is a separate channel read only while the gear moves. Not taken: the minimum of the down / mid / up shares - it hides a lamp the ray cast sees ≥ 50 % in 31–47 % of the affected samples (dark for the whole swing, although the leg covers it for a part of it); one mid table - halves the error only (table below) | CPU, 19 gear positions × 1,200 directions: PC-12, flaps 0 / 15 / 30: off by more than 0.5 **810 / 848 / 943 → 236 / 274 / 236** of 205,200, hidden drawn above 0.25 **844 / 939 / 2,174 → 438 / 533 / 533** (19 × the static residual above is 418 / 513 / 551), belly beacon alone, flaps 0: 143 → 32. **SF50: unchanged, 0 hidden lamps drawn before and after** - in 3,000 directions per lamp at 25 gear positions, flaps 0 and 15, no share changes by more than 0.23 over the cycle (its lamps are at the tips and the tail; the taxi light is off once the leg leaves the lock). GPU, gear 0.5 (el −10° az 55°, el −2.5° az −55°; 80 and 150 m) **0.986–1.000 → 0.000**, gear 0.4 with flaps 30 (el −5° az 55°, 120 m) **0.989 → 0.000** (truth 0); controls between the legs 1.000 → 1.000; SF50 at gear 0.5 and 0.3 with flaps 15 (nav, strobe, tail, landing light, 100 m): 0.87–1.00 for a truth of 0.80–0.99 |
+| M3 minor | three texts said that the depth test catches, for a resolved lamp, what the tables do not hold | not true since round 3's bound: with the camera beyond the table's farthest occluder and T ≥ 0.5 the floor is the table's value | **texts corrected**: 15.12 (F4 paragraph, open items), `glb.js` header, and the same claim in the propeller note of `glb.js` and in the `sprites.js` header; the consequence is stated at the bound in `sprites.js`. The bound itself is **unchanged** - measured below | a plate that hides a lamp completely, inside the reach window: drawn at 0.99–1.00 of the unobstructed lamp at 5–40 m, both types (that is the limit the texts now state) |
+| M4 minor | 15.12 figures and a test label | as listed | corrected in place in 15.12, marked [iteration 7]: the jitter figures are the largest found in those direction sets, not bounds (recheck: 0.37 at 10 m on the PC-12; lamps seen 10–23 % going 0 ↔ 0.33 at 5 m); GPU = CPU replica holds for the values listed there, not in general; 35 bands = 24 + 11. `test_models.mjs`: the SF50's blade check no longer names the PC-12 taxi light | this round's own sets (gear down, flaps 0, 16 sub-pixel positions, `tools/near.mjs`, `m4.mjs`): largest spread PC-12 0.27 at 5 m (15,000 light-directions), 0.22 at 10 m (45,000; the recheck's 0.37 was not met there), SF50 0.33 / 0.28 (12,623 each); lamps seen 5–25 % going on / off: SF50 1 at 5 m (0 ↔ 0.33). GPU − CPU: 0.000 in all 21 values at 80–150 m and the 90 sequence frames (5 lights each), up to **0.14** in 8 PC-12 values at 10 m, 0.000 in 8 of the SF50's at 5–10 m |
+
+**How many leg positions (M2).** The PC-12's belly beacon and landing lights, 9,000 directions each (el −75…20°), the ray cast at 101
+gear positions; exact shares at the nodes, so the grid's own error is left out (`tools/gearfine.mjs`, `mix2.mjs`). Share of the
+(affected direction, gear position) samples: off by more than 0.25 / hidden but drawn above 0.25.
+
+| shares tabulated in transit | belly beacon (289 affected directions) | landing light L (617) | landing light R (619) |
+|---|---|---|---|
+| none (before) | 22.3 / 12.0 % | 27.9 / 10.2 % | 27.0 / 8.9 % |
+| 1 (gear 0.5) | 16.3 / 6.4 % | 19.7 / 7.9 % | 19.8 / 7.4 % |
+| 3 | 6.6 / 2.0 % | 11.1 / 4.3 % | 11.2 / 3.9 % |
+| 6 | 2.3 / 0.7 % | 6.2 / 2.3 % | 6.0 / 2.0 % |
+| 8 | 1.5 / 0.4 % | 4.7 / 1.8 % | 4.6 / 1.5 % |
+
+7 positions + the transit reach fill two RGBA8 tables. The doors moving at the locks (0.72 s each, the leg still) change a landing
+light's share by more than 0.25 in ~0.1 % of the directions and the belly beacon's in none: not tabulated.
+
+**Over the gear cycle** (`tools/seqcpu.mjs`, `cpu/seqcpu.txt`: 40 cameras at 60–160 m ahead / below, drifting up to 8° per cycle, 120
+frames per 6-s cycle, CPU replica of the whole test, fov 45° / 1080 lines). PC-12 extension at flaps 30, belly beacon: frames off by
+more than 0.25 **8.9 → 3.0 %**, more than 0.5 2.7 → 0.2 %, hidden but drawn 100 → 53 of 4,800; retraction at flaps 15 4.9 → 2.8 %, 112
+→ 42. Landing lights 2.4–4.3 → 1.7–2.4 %. SF50 retraction with the flaps going 15 → 0: the same before and after for every light,
+no hidden lamp drawn. **Flicker** (two opposite steps over 0.1 in three frames): **0** for every light, type and direction; the largest
+step between two frames 0.18 (the ray cast's own, a leg edge crossing the lamp: 0.70).
+
+**GPU sequences** (`tools/seqgpu.mjs`, night, neutral pad, each lamp lit at its flash peak in every frame, looked at:
+`seq/sheet_ext.png`, `seq/sheet_30fps.png`). PC-12 gear extension at flaps 30, camera 90 m ahead-right and below (el −8 → −5°, az 52 → 60°),
+30 frames over the whole cycle: the belly beacon is fully drawn until the leg reaches it, fades to 0.00 within ~0.8 s (truth: 0.98 → 0 at
+gear 0.35–0.38) and is 0.00–0.05 for gear 0.41–0.59 (before: 0.76–1.00 there), then 0.13–0.30 to the locked-down 0.21 (truth 0–0.18: the
+grid's residual behind the thin leg, before and after alike); frames off by more than 0.25 **14 → 4**; 0 flicker for every light. The leg's crossing at
+30 frames per second (gear 0.29 → 0.45, flaps 15, 110 m): 0.99 → 0.00 in 22 frames without one step back, largest step 0.07; the other lights
+steady within 0.03. The ray cast goes from 0.98 to 0 within 4 frames there: the drawn beacon starts to fade ~0.4 s before the leg's edge meets it and
+is out ~0.3 s after (the linear interpolation between two leg positions).
+
+**The bound (M3), measured and left.** Variants that let the depth test go below the table when its counted taps see an occluder,
+evaluated on this tree's tables (`tools/near.mjs`, `plate.mjs`, `rules.mjs`: 16 sub-pixel positions, 5–40 m; the aircraft alone, and a
+plate inside the reach window whose edge covers 50 / 75 / 90 / 100 % of the lamp). Every variant dims the fully covered lamp at 5–8 m (to
+0–0.6 of it), but: (a) on the SF50, **a lamp the ray cast sees ≥ 25 % goes on / off again** with the sub-pixel position, in 1 of 2,525
+light-directions per range at 5–20 m (at 15–20 m in the freest variant; none with the bound), with a spread up to 0.91; (b) a lamp the
+plate covers by 75–90 % jumps by 0.3–1.0 between sub-pixel positions (with the bound ≤ 0.22, but drawn at full); (c) beyond ~25 m (PC-12) /
+~40 m (SF50) hardly anything changes, because the table alone decides there. The recheck found no camera of that kind reachable with the
+app's rig, so the gain would be out of reach and the cost is a blink: not taken.
+
+**The tables' texture.** The stacked bands passed the 2,048 rows WebGL2 guarantees (35 bands before; this round 82 tables: PC-12 67, SF50 15).
+`js/scene.js` `LampVisAtlas` is now a **texture array**, 128 × 64 RGBA8, one layer per table: 256 layers are guaranteed, 96 are allocated
+at first (3 MB; the tables themselves 2.6 MB), a lamp's tables in consecutive layers; a table that cannot be placed warns in the console.
+The sprite record stays 40 floats: iL5 = first layer, gear travel, layers per flap state, flap position. The flaps 0 / 15 / 40 gear-down and
+gear-up shares are bit-identical to the committed tables (`tools/headstate.mjs`).
+
+**Load cost** (Node, this machine with other jobs running): `lampTables` PC-12 7.6–8.4 → 8.0–9.9 s, SF50 10.7–11.5 → 12.0–13.0 s; rays that miss the box
+of the moving gear / flaps skip them. Its setup (BVHs, voxels) now yields too: longest block of the page's event loop PC-12 0.8–0.9 → 0.4 s,
+SF50 0.9–1.0 → 0.35 s.
+
+**Tests**: `node tools/models/test_models.mjs` → **142 PASS, 4 KNOWN, 13 SKIP, 0 FAIL**, 4 INFO (`out/od4_it7/test_final.txt`; the 13 SKIP are the local
+reference data, absent in the new container; the committed tree there: 119 PASS). New: every flap setting tabulated; the flaps-15 / 30 / 40 tables, the
+gear in transit at a tabulated leg position, half way between two, and with flaps, each against the independent ray cast of that pose
+(PC-12 transit mean error 0.077 / 0.081 / 0.143 where the committed blend has 0.67 / 0.75 / 0.73), the reach an upper bound in each of
+those poses; the belly beacon at the cameras of M1 and M2; the texture array's wiring and its table count (≤ 256). The independent
+ray cast no longer allocates per triangle (the whole file 2.8 minutes with five more poses). **`python3 -I -B tools/check_airport.py`** →
+**RESULT: ALL HARD CHECKS PASSED** (`out/od4_it7/check_airport_final.txt`).
+
+**App** (`out/od4_it7/tools/app7.mjs`, `app/`, looked at): the live app, snapshot mode, a recorded pack (gitignored) at an instant when a PC-12
+taxis, night environment: the model's tables computed in the app, the lit lamps' runs in the texture array (none refused), the tail light
+drawn from the follow camera, 0 page or console errors. The load wait there is the software
+renderer's: a slice of table work per ~1-s frame, 291 s with the committed tree and 167 s with this one (one run each, other jobs running; not a
+comparison of the code).
+
+**Docs stills**: the four with aircraft lights of the current model (`pc12_chase`, `viewer_sf50_chase`, `viewer_sf50_gear_half`,
+`viewer_sf50_lights_dusk`) re-rendered (`out/od4_it7/stills/`, side by side `docs_cmp.jpg`, looked at): mean |difference| ≤ 0.016 sRGB levels, at
+most 1 pixel off by more than 24; `docs/phase3/` is unchanged.
+
+**Files changed**: `js/aircraft/glb.js`, `js/aircraft/kinematics.js` (`gearAtLeg` only), `js/aircraft/detailed.js` (`lampWorld`), `js/scene.js`
+(`LampVisAtlas`, `put`), `js/shaders/sprites.js` (`lampPose` / `lampTable`, texts), `dev/model.js` (the probe's uniforms), `tools/models/test_models.mjs`, this file.
+
+**Open / not verified (iteration 7)**: the static residual of the 2.8° grid behind thin occluders (15.11, 15.12: per-light tables) is
+unchanged and now also the floor of the transit poses - e.g. the belly beacon behind the locked main leg at el −5…−8°, az 60° is drawn at
+~0.2 for a truth of 0; at a leg's edge between two tabulated positions the drawn share fades instead of switching, and the error can be large for part of a second (recheck,
+70 cameras per lamp whose view the leg crosses, belly beacon and landing lights: largest error median 0.40-0.46, up to 0.60 for the beacon and 0.96
+for a landing light, above 0.5 in 58 of 210; off by more than 0.25 for 0.25-0.40 s of the 6-s cycle in the median, 0.65-0.95 s at the 90th
+percentile; the tree before this iteration 1.5 s in the median; no flicker; 82 of the 256 guaranteed layers are used, so more leg positions
+would fit); the shares while the flaps move
+between two settings are interpolated (six angles in between: hidden drawn 335 → 253 of 20,771) [inf]; control surfaces deflected, cabin
+doors open and any other object within the reach + 0.3 m in front of a lamp never dim it (M3); the two videos were not re-rendered here; no
+device GPU measured. A video-determinism
+comparison spanning this round will see the PC-12's belly beacon change at flaps 30 and while the gear moves.

@@ -7,7 +7,8 @@
 //        pose[mover] x rest geometry. Movers are posed parents first (glTF hierarchy), so a tab rides on its aileron and
 //        an elevator on the trimming stabiliser.
 //   gearSequence(gear) -> { leg, door }    gear 1 = down (locked) .. 0 = up (the GaAircraft field), leg 0 = down .. 1 =
-//        retracted (eased), door 0 = closed .. 1 = open for 'transit' doors (open only between the locks)
+//        retracted (eased), door 0 = closed .. 1 = open for 'transit' doors (open only between the locks); gearAtLeg(leg) = its
+//        inverse for the leg (OD4 iteration 7)
 //   solveKnee(A, B, L1, L2, axis, bendRef) -> K    port of pc12/model/brace.py solve_knee
 //   rotAbout(origin, axis, rad) -> m4      right-handed rotation about the line (origin, axis)
 //
@@ -84,6 +85,13 @@ export const DOOR_T = 0.12;
 export function gearSequence(gear) {
   const s = clamp(1 - gear, 0, 1);
   return { s, leg: smooth((s - DOOR_T) / (1 - 2 * DOOR_T)), door: smooth(s / DOOR_T) * (1 - smooth((s - (1 - DOOR_T)) / DOOR_T)), doorDown: 1 - smooth((s - (1 - DOOR_T)) / DOOR_T) };
+}
+/** The `gear` value at which the leg is at the share `leg` of its travel (0 = down .. 1 = up; the inverse of gearSequence's
+ *  leg between the locks; 0 -> 1 = locked down, 1 -> 0 = locked up). OD4 iteration 7: glb.js lampTables' gear-in-transit poses. */
+export function gearAtLeg(leg) {
+  if (!(leg > 0)) return 1; if (leg >= 1) return 0;
+  let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (smooth(m) < leg) a = m; else b = m; }
+  return 1 - (DOOR_T + (1 - 2 * DOOR_T) * (a + b) / 2);
 }
 
 export const DEFAULT_STATE = { gear: 1, flaps: 0, rotorAng: 0, bladePitch: 0, roll: 0, pitch: 0, yaw: 0, stabTrim: 0, ailTrim: 0, rudTrim: 0, doors: {} };
