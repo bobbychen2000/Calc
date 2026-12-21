@@ -7,7 +7,7 @@
 //     structures: barriers, deck sides and soffits, columns ('obj' vertex layout of js/geom.js)
 //     at:         height of the highest road surface over (x, z), -Infinity without one (floor of js/world/terrain.js floorAt)
 // A surface lies at least CLEAR above the drawn terrain triangles. Of two surfaces at one level the senior class lies a few mm higher.
-const CLEAR = 0.07, RANK_DY = 0.012, CELL = 40;
+const CLEAR = 0.07, EDGE_UP = 0.3, RANK_DY = 0.012, CELL = 40;
 const F_BRIDGE = 1, F_OBS = 2, F_LCOV = 4, F_RCOV = 8, F_LBAR = 16, F_RBAR = 32, F_STREET = 64;
 const BAR_H = 0.91, BAR_W = 0.4;   // concrete barrier: 36 in (Caltrans type 60 median / 836 bridge rail class)
 const CONC = [0.44, 0.43, 0.40, 1], SOFF = [0.36, 0.355, 0.335, 1], ROUGH = [0.92, 0, 0, 0], LEG_R = [0.9, 0, 0, 0], ASPH = [0.13, 0.13, 0.132, 1], PCC = [0.27, 0.262, 0.245, 1];
@@ -30,11 +30,13 @@ export function buildRoads(file, terrain, opts = {}) {
   for (let w = 0; w < NW; w++) { const o = W[w * C], n = W[w * C + 1];
     for (let i = o; i < o + n; i++) { const a = Math.max(o, i - 1), b = Math.min(o + n - 1, i + 1); let tx = x[b] - x[a], tz = z[b] - z[a]; const l = Math.hypot(tx, tz) || 1; nx[i] = -tz / l; nz[i] = tx / l; if (i > o) along[i] = along[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]); } }
   // heights: above the drawn ground
-  let lifted = 0;
+  let lifted = 0, lift1 = 0, liftMax = 0;
   for (let w = 0; w < NW; w++) { const o = W[w * C], n = W[w * C + 1], rk = W[w * C + 3];
     for (let i = o; i < o + n; i++) { y[i] -= RANK_DY * rk; const wl = sb[i * 4] / 10, wr = sb[i * 4 + 1] / 10; let up = 0;
-      for (const u of [-wl - 0.2, -wl * 0.5, 0, wr * 0.5, wr + 0.2]) { const d = terrain.meshY(x[i] + nx[i] * u, z[i] + nz[i] * u) + CLEAR - RANK_DY * rk * 0.5 - (y[i] + tl(i) * u); if (d > up) up = d; }
-      if (up > 0) { y[i] += Math.min(up, sb[i * 4 + 2] & F_BRIDGE ? 1.5 : 4); lifted++; } } }
+      // the middle half of the carriageway stays above the drawn ground; an edge that touches a cutting or an abutment slope lifts the whole
+      // section by at most EDGE_UP (the toe of the slope then covers the shoulder)
+      for (const u of [-wl - 0.2, -wl * 0.5, 0, wr * 0.5, wr + 0.2]) { let d = terrain.meshY(x[i] + nx[i] * u, z[i] + nz[i] * u) + CLEAR - RANK_DY * rk * 0.5 - (y[i] + tl(i) * u); if (u < -wl || u > wr) d = Math.min(d, EDGE_UP); if (d > up) up = d; }
+      if (up > 0) { up = Math.min(up, sb[i * 4 + 2] & F_BRIDGE ? 1.5 : 4); y[i] += up; lifted++; if (up > 1) lift1++; if (up > liftMax) liftMax = up; } } }
   const R = new Map(), T = new Map(); const chunk = (M, i, rib) => { const k = Math.floor(x[i] / 3000) * 1000 + Math.floor(z[i] / 3000); let b = M.get(k); if (!b || b.n > 60000) { b = new Buf(rib); M.set(k, b); (M.all || (M.all = [])).push(b); } return b; };
   const grid = new Map(); let km = 0, kmB = 0;
   for (let w = 0; w < NW; w++) {
@@ -79,7 +81,7 @@ export function buildRoads(file, terrain, opts = {}) {
       const h = (y[i] + tl(i) * u) * (1 - t) + (y[j] + tl(j) * u) * t; if (h > best) best = h; }
     return best; };
   const ribbons = (R.all || []).map(b => b.data()), structures = [...(T.all || []), ...(cM.all || [])].filter(b => b.n).map(b => b.data());
-  return { ribbons, structures, at, stats: { stations: N, km: +(km / 1000).toFixed(1), kmBridges: +(kmB / 1000).toFixed(1), columns: cols, lifted, vertices: ribbons.concat(structures).reduce((a, b) => a + b.pos.length / 3, 0), triangles: ribbons.concat(structures).reduce((a, b) => a + b.idx.length / 3, 0) }, raw: { x, y, z, sb, tilt, ways: W, C } };
+  return { ribbons, structures, at, stats: { stations: N, km: +(km / 1000).toFixed(1), kmBridges: +(kmB / 1000).toFixed(1), columns: cols, lifted, lift1, liftMax: +liftMax.toFixed(2), vertices: ribbons.concat(structures).reduce((a, b) => a + b.pos.length / 3, 0), triangles: ribbons.concat(structures).reduce((a, b) => a + b.idx.length / 3, 0) }, raw: { x, y, z, sb, tilt, ways: W, C } };
 }
 
 // scene items of the roads for buildLiveWorld / buildBaseWorld; three: js/three/renderer3.js draws the ribbons with the material of

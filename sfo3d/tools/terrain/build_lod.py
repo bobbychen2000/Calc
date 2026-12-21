@@ -27,7 +27,7 @@ def corr_dist(x, z):
     return d
 
 
-def leaves(F, tol0, k, deep, sh0, shk, lakes, roads=None, rk=0.004):
+def leaves(F, tol0, k, deep, sh0, shk, lakes, roads=None, rk=0.004, poke=None):
     M = 4; out = []; cur = np.array([(i, j) for j in range(16) for i in range(16)], np.int64); lev = 4   # (level 4: 480 m cells)
     while len(cur):
         size = 2 * R / 2 ** lev; keep = []; split = []
@@ -42,6 +42,7 @@ def leaves(F, tol0, k, deep, sh0, shk, lakes, roads=None, rk=0.004):
                 bb = L['ring'].bounds; near = (x0 < bb[2]) & (x0 + size > bb[0]) & (z0 < bb[3]) & (z0 + size > bb[1]); shore |= near & (h.max((1, 2)) > L['level'] + 0.2) & (h.min((1, 2)) < L['level'] - 0.35)
             cell = size / T; go = (e > tol) | (shore & (cell * 0.35 > sh0 + d * shk)); under = h.max((1, 2)) < -0.3
             if roads is not None: go |= roads(x0, z0, size) & (cell > 7.6 + d * rk)
+            if poke is not None: pk = poke(lev); go |= np.array([(int(a), int(b)) in pk for a, b in q])
             go &= ~under; sp = go & (lev < deep)
             split += [q[sp]]; keep += [q[~sp & ~under]]
         for a in keep:
@@ -77,6 +78,28 @@ def road_tiles():
     return q
 
 
+def road_poke(F, slope=0.0):
+    """level -> tiles (i, j) of that level whose drawn surface would cover a road at grade (> 6 cm + slope x
+    the distance from the climb corridor over the pavement, at -1, -0.5, 0, 0.5, 1 half widths)"""
+    d = np.load(os.path.join(WORK, 'roads.npz'), allow_pickle=True); st, sb, ways = d['st'], d['sb'], d['ways']; P = []
+    for r in ways:
+        a, n = int(r[0]), int(r[1]); q = st[a:a + n]; m = (sb[a:a + n, 2].astype(int) & 129) == 0
+        if n < 2 or not m.any(): continue
+        t = np.gradient(q[:, :2], axis=0); t /= np.maximum(1e-6, np.hypot(*t.T))[:, None]
+        for u in (-1, -0.5, 0, 0.5, 1):
+            w = u * (sb[a:a + n, 0] if u < 0 else sb[a:a + n, 1]) / 10; P.append(np.column_stack([q[:, 0] - t[:, 1] * w, q[:, 1] + t[:, 0] * w, q[:, 2] + q[:, 3] * w - 0.012 * r[3]])[m])
+    P = np.vstack(P); lim = P[:, 2] + 0.06 + slope * corr_dist(P[:, 0], P[:, 1]); cache = {}
+
+    def at(lev):
+        if lev not in cache:
+            c = 2 * R / 2 ** lev / T; u, v = (P[:, 0] + R) / c, (P[:, 1] + R) / c; i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64); u, v = u - i, v - j
+            a, b, e, f = (F(-R + (i + p) * c, -R + (j + q) * c) for p, q in ((0, 0), (1, 0), (0, 1), (1, 1)))
+            y = np.maximum(np.where(u + v < 1, a + (b - a) * u + (e - a) * v, f + (e - f) * (1 - u) + (b - f) * (1 - v)), np.where(u > v, a + (b - a) * u + (f - b) * v, a + (f - e) * u + (e - a) * v))     # (either diagonal)
+            m = y > lim; cache[lev] = set(zip((i[m] // T).tolist(), (j[m] // T).tolist()))
+        return cache[lev]
+    return at
+
+
 def main():
     D = np.load(os.path.join(WORK, 'height.npz')); J = json.load(open(os.path.join(WORK, 'height.json')))
     lk = [L for L in J['lakes']]; verts, LL = [], []; nv = 0
@@ -96,7 +119,7 @@ def main():
     lakes = [{'ring': Polygon(L['ring']), 'level': L['level']} for L in lk]; S = []; info = {}; roads = road_tiles()
     only = [a for a in sys.argv[1:] if a in TIERS]
     for t, (tol0, k, deep, sh0, shk, f) in TIERS.items():
-        t0 = time.time(); Q = leaves(Field(f), tol0, k, deep, sh0, shk, lakes, roads if f == 'height_hi.bin' else None, {'ultra': 0.001, 'high': 0.0016}.get(t, 0.004)); a = np.array(Q); c = np.bincount(a[:, 0], minlength=12)
+        t0 = time.time(); Q = leaves(Field(f), tol0, k, deep, sh0, shk, lakes, roads if f == 'height_hi.bin' else None, {'ultra': 0.001, 'high': 0.0016}.get(t, 0.004), road_poke(Field(f), 0 if t == 'ultra' else 4e-5) if t in ('ultra', 'high') else None); a = np.array(Q); c = np.bincount(a[:, 0], minlength=12)
         info[t] = {'tiles': len(Q), 'vertices': len(Q) * (T + 1) ** 2, 'triangles': len(Q) * 2 * T * T, 'per_level': {int(l): int(n) for l, n in enumerate(c) if n}, 'file': f, 'tol0': tol0, 'tol_per_m': k}
         S.append((t, 'u16', a.astype(np.uint16), {})); print(t, info[t], f'{time.time() - t0:.0f} s', flush=True)
     pack.write(os.path.join(OUT, 'lod.bin'), {'kind': 'lod', 'R': R, 'T': T, 'tiers': info}, S)

@@ -36,6 +36,9 @@ export function polySDF(x, y, poly) { // positive inside
   return pointInPoly(x, y, poly) ? d : -d;
 }
 
+// triangles over (x, z) wound so that they face up like the sea plane: the water material culls back faces (the reservoirs were invisible)
+function faceUp(t, f) { for (let i = 0; i < t.length; i += 3) { const a = t[i] * 2, b = t[i + 1] * 2, c = t[i + 2] * 2; if ((f[b + 1] - f[a + 1]) * (f[c] - f[a]) - (f[b] - f[a]) * (f[c + 1] - f[a + 1]) < 0) { const q = t[i + 1]; t[i + 1] = t[i + 2]; t[i + 2] = q; } } return t; }
+
 export class Terrain {
   constructor(data = null) {
     this.data = data; this.G = []; this.lakes = []; this.decks = null;
@@ -46,7 +49,7 @@ export class Terrain {
       const V = S.lakeV.data;
       for (const L of head.lakes) { const ring = []; const flat = []; for (let i = L.v[0]; i < L.v[0] + L.v[1]; i++) { ring.push([V[i * 2], V[i * 2 + 1]]); flat.push(V[i * 2], V[i * 2 + 1]); }
         let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-        this.lakes.push({ name: L.name || L.osm, osm: L.osm, level_y: L.level, navd88: L.navd88, area: L.area, src: L.src, ring, tris: earcut(flat), box: [x0, z0, x1, z1] }); }
+        this.lakes.push({ name: L.name || L.osm, osm: L.osm, level_y: L.level, navd88: L.navd88, area: L.area, src: L.src, ring, tris: faceUp(earcut(flat), flat), box: [x0, z0, x1, z1] }); }
     }
   }
   height(x, z) {

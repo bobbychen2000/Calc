@@ -220,7 +220,8 @@ def smb(W):
 
 
 def piers(S, W, log=print):
-    """columns under the decks (inferred: the plans are not public data): spans of about 30 m, never on another carriageway"""
+    """columns under the decks (inferred: the plans are not public data): spans of about 30 m, up to 75 m and thicker columns under high decks, never on
+    another carriageway"""
     X = np.vstack([s['xz'] for s in S]); sid = np.concatenate([np.full(len(s['id']), k) for k, s in enumerate(S)]); loc = np.concatenate([np.arange(len(s['id'])) for s in S]); T = cKDTree(X); g = Grid(np.load(os.path.join(WORK, 'near_game.npy'))); P = []
     def free(k, p, r, y):
         for j in T.query_ball_point(p, 26):
@@ -234,8 +235,10 @@ def piers(S, W, log=print):
         br = np.nonzero(s['br'])[0]
         if len(br) < 4: continue
         last = s['d'][br[0]]; end = s['d'][br[-1]]; r = 0.75 if s['w'] > 9 else 0.6; lats = [0.0] if s['w'] < 11 else [-s['w'] * 0.27, s['w'] * 0.27] if s['w'] < 22 else [-s['w'] * 0.33, 0.0, s['w'] * 0.33]
+        r0 = r
         for i in br[1:-1]:
-            if s['d'][i] - last < 26 or end - s['d'][i] < 14: continue
+            hd = max(0.0, float(s['y'][i] - s['gy'][i])); span = min(75.0, 26 + max(0.0, hd - 9) * 1.6); r = r0 * min(2.2, max(1.0, hd / 12))
+            if s['d'][i] - last < span or end - s['d'][i] < span * 0.55: continue
             C = [s['xz'][i] + s['n'][i] * l for l in lats]; y = s['y'][i]; gy = g(np.array([c[0] for c in C]), np.array([c[1] for c in C]))
             if y - max(gy) < 3.2 or not all(free(k, c, r, y) for c in C): continue
             for c, l in zip(C, lats): P.append((c[0], c[1], y + s['tilt'][i] * l - s['dep'][i] + 0.1, r))
