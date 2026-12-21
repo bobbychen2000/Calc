@@ -64,6 +64,10 @@
 {
 "file":"refs/cache/film/globe_20261108_1230_2040.json.xz",
 "sha256":"e15137db2c5406a4efcb177a93a9d96d3c6d6e105f024de8644ebd1633408ee2"
+},
+{
+"file":"tools/trailer/takeoff/pack/types_20261108.json",
+"sha256":"2fd9779e9c76d2de52b52c04c348bed95ba6bedf727e2cdbf92c7df293f7b8f0"
 }
 ],
 "parked":{
@@ -414,13 +418,13 @@
 "info":{
 "flight":"UAL616",
 "reg":"N54561",
-"icao":null,
-"desc":null,
+"icao":"A21N",
+"desc":"AIRBUS A-321neo",
 "ownOp":null
 },
 "gate":"E10",
-"x":-822.9742580324609,
-"z":-86.22990559306695,
+"x":-819.6700954607223,
+"z":-82.57183314169006,
 "hd":2.4069835714253798,
 "mode":"stand",
 "t":1794165213100,
@@ -756,7 +760,7 @@
 "info":{
 "flight":"EJA138",
 "reg":"N138QS",
-"icao":null,
+"icao":"GL5T",
 "desc":null,
 "ownOp":null
 },
@@ -846,13 +850,13 @@
 "info":{
 "flight":"UAL433",
 "reg":"N37472",
-"icao":null,
-"desc":null,
+"icao":"B39M",
+"desc":"BOEING 737 MAX 9",
 "ownOp":null
 },
 "gate":"E13",
-"x":-766.0862008537358,
-"z":-98.34296266802819,
+"x":-765.580692577653,
+"z":-98.99114889343862,
 "hd":-2.4792402024579454,
 "mode":"stand",
 "t":1794168480100,
@@ -972,13 +976,13 @@
 "info":{
 "flight":"UAL2199",
 "reg":"N37483",
-"icao":null,
-"desc":null,
+"icao":"B39M",
+"desc":"BOEING 737 MAX 9",
 "ownOp":null
 },
 "gate":"D12",
-"x":-548.2619225929211,
-"z":33.32185057860654,
+"x":-548.4546515891554,
+"z":32.5227638911874,
 "hd":2.9049260070193617,
 "mode":"stand",
 "t":1794168600100,

@@ -8,7 +8,7 @@
  "last_event": 1794173159.05,
  "events": 2880,
  "aircraft": 260,
- "output_sha256": "16d164d88b1232065d4dbb7926aeb330e8fbea1f3c759fc0c9d8261691ff930f",
+ "output_sha256": "f748559077f8aa5e45ed79cb96e84207bba469871010cb5b986b7ba551b85e59",
  "licence": "ODbL 1.0 (database derived from ADSB.lol data)",
  "inputs": [
   {
@@ -22,6 +22,10 @@
   {
    "file": "tools/trailer/takeoff/pack/globe_20261108.json.xz",
    "sha256": "856541508260ba9026dc6d602ebf6676865c6c829d47e717d9c6ed982537e906"
+  },
+  {
+   "file": "tools/trailer/takeoff/pack/types_20261108.json",
+   "sha256": "2fd9779e9c76d2de52b52c04c348bed95ba6bedf727e2cdbf92c7df293f7b8f0"
   },
   {
    "file": "tools/trailer/takeoff/pack/metar_ksfo_20261108.json",

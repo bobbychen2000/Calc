@@ -30,7 +30,7 @@ hours were polled in bursts (about 12 s of responses, then 48 s without), which 
 Usage: python3 tools/build3/replay_pack.py --minutes 35 [--end-ago 1] [--relay http://localhost:8000] --out DIR
        python3 tools/build3/replay_pack.py --from 2026-11-08T20:38:00Z --until 2026-11-08T21:26:00Z \
            --metar tools/trailer/takeoff/pack/metar_ksfo_20261108.json --routes tools/trailer/takeoff/pack/routes_20261108.json \
-           --globe tools/trailer/takeoff/pack/globe_20261108.json.xz \
+           --globe tools/trailer/takeoff/pack/globe_20261108.json.xz --types tools/trailer/takeoff/pack/types_20261108.json \
            --out tools/trailer/takeoff/pack/replay_20261108_2038_2126.json.gz
 """
 import argparse, bisect, datetime as dt, gzip, hashlib, json, lzma, math, os, shutil, subprocess, sys, tempfile, time, urllib.request
@@ -82,7 +82,7 @@ HOLD_GAP_S, HOLD_M = 100.0, 3.0   # merge_globe(): a history gap this long, with
 LIST_S = 60.0                     # an aircraft stays in the response this long after its last position (readsb's own limit)
 
 
-def merge_globe(hours, globe, t0, t1, out, step=1):
+def merge_globe(hours, globe, t0, t1, out, step=1, types=None):
     """One adsb.lol response per `step` seconds, written in the recorder's format (adsblol_<day>_<hour>.jsonl.gz in `out`), from the
     recorded responses and adsb.lol's daily history of the same receivers. Every position is an observed one: for each aircraft the
     positions of both sources are put in time order (position time = response time - seen_pos), and a response at time T
@@ -104,6 +104,7 @@ def merge_globe(hours, globe, t0, t1, out, step=1):
     base = {}
     for a in G['aircraft']:
         h = a['icao']; base[h] = {k: v for k, v in (('hex', h), ('r', a.get('r')), ('t', a.get('t')), ('desc', a.get('desc'))) if v}
+        if types and h in types and not a.get('t'): base[h] = {**base[h], **types[h]}      # (aircraft adsb.lol's database did not know yet)
         for p in a['trace']:
             t, lat, lon, alt, gs, trk, fl, vr, ob, src, ag, gr, ias, roll = (p + [None] * 14)[:14]
             g = alt == 'ground'; f = {'lat': lat, 'lon': lon, 'alt_baro': alt, 'gs': gs, 'true_heading' if g else 'track': trk, 'type': src}
@@ -158,7 +159,7 @@ def fixed_window(a):
     while h < t1: hours.append(os.path.join(a.rec_pack, time.strftime('adsblol_%Y%m%d_%H.jsonl.xz', time.gmtime(h)))); h += 3600
     with tempfile.TemporaryDirectory() as tmp:
         stats = G = None
-        if a.globe: stats, G = merge_globe(hours, a.globe, t0, t1, tmp)
+        if a.globe: stats, G = merge_globe(hours, a.globe, t0, t1, tmp, types=json.load(open(a.types))['types'] if a.types else None)
         for p in [] if a.globe else hours:    # the recorder's gzip format, which build_stream.py / recio.py read
             with lzma.open(p) as i, gzip.open(os.path.join(tmp, os.path.basename(p)[:-3] + '.gz'), 'wb', 6) as o: shutil.copyfileobj(i, o)
         raw = os.path.join(tmp, 'stream_raw.jsonl.gz'); build_stream(a.t0, a.t1, tmp, raw)
@@ -176,7 +177,7 @@ def fixed_window(a):
     prov = {'about': 'Inputs of ' + os.path.basename(a.out) + ' (tools/build3/replay_pack.py, fixed-window mode)', 'window': [a.t0, a.t1],
             'first_event': ev[0]['T'], 'last_event': ev[-1]['T'], 'events': len(ev), 'aircraft': len({r[0] for e in ev for r in e['p']['d']}),
             'output_sha256': sha(a.out), 'licence': 'ODbL 1.0 (database derived from ADSB.lol data)',
-            'inputs': [{'file': rel(p), 'sha256': sha(p)} for p in hours + ([a.globe] if a.globe else []) + [a.metar, a.routes]], 'attribution': att,
+            'inputs': [{'file': rel(p), 'sha256': sha(p)} for p in hours + ([a.globe] if a.globe else []) + ([a.types] if a.types else []) + [a.metar, a.routes]], 'attribution': att,
             'note': 'adsb.lol only, trimmed to 25 nm / 18,000 ft of SFO; one provider response every ~5.5 s, positions time-stamped by the '
                     'provider (_pt). The packs of November 2026 also merged adsb.fi, whose terms do not allow redistribution.'}
     if a.globe:
@@ -196,7 +197,7 @@ def main():
     ap.add_argument('--rec', default=os.path.join(ROOT, 'refs/cache/rec'))
     ap.add_argument('--from', dest='t0', help='fixed window: start (ISO 8601, Z); needs --until, --metar, --routes; --out is a file')
     ap.add_argument('--until', dest='t1'); ap.add_argument('--metar'); ap.add_argument('--routes')
-    ap.add_argument('--globe', help="adsb.lol's daily history of the window (tools/trailer/takeoff/fetch_globe_history.py)")
+    ap.add_argument('--globe', help="adsb.lol's daily history of the window (tools/trailer/takeoff/fetch_globe_history.py)"); ap.add_argument('--types', help='types of aircraft the ADS-B data has none for (tools/trailer/takeoff/fetch_types.py)')
     ap.add_argument('--rec-pack', default=os.path.join(ROOT, 'refs/cache/rec_pack'))
     ap.add_argument('--out', required=True)
     a = ap.parse_args()

@@ -1,0 +1,131 @@
+{
+ "about": "adsb.lol's database did not know aircraft registered shortly before the day of the recording: 737 MAX 9, A321neo and 787-9\ndelivered in 2026, among them N71112 of UAL900. Without a type the app draws a marker and no aircraft. This looks up exactly those\naddresses (N-numbered, no type in the --globe files) in the current tar1090-db and writes one line each; airport vehicles and\naircraft the database does not know either stay without a type.",
+ "source": "https://raw.githubusercontent.com/wiedehopf/tar1090-db/csv/aircraft.csv.gz",
+ "source_sha256": "fd1e268efed6dc992aa528b11cefe09f75f34fd408f19f645866f4d057e20476",
+ "looked_up": "2026-12-21",
+ "unknown": {
+  "a24f2b": "N248QX",
+  "a26060": "N252QX",
+  "a3247d": "N301QX",
+  "a32834": "N302QX",
+  "a33ac7": "N307QX",
+  "a3536a": "N313QX",
+  "a365fd": "N318QX",
+  "a369b4": "N319QX",
+  "a37732": "N322QX",
+  "a38257": "N325QX",
+  "a38d7c": "N328QX",
+  "a39133": "N329QX",
+  "a63f1b": "N501QX",
+  "a64689": "N503QX",
+  "a6591c": "N508QX",
+  "a65cd3": "N509QX",
+  "a662e3": "N510QX",
+  "a66a51": "N512QX",
+  "a6792d": "N516QX",
+  "a67ce4": "N517QX",
+  "a68452": "N519QX",
+  "a96127": "N703QX",
+  "a99014": "N715QX",
+  "a99782": "N717QX",
+  "a99b39": "N718QX",
+  "a9b025": "N723QX"
+ },
+ "types": {
+  "a05b25": {
+   "r": "N122AE",
+   "t": "RV10"
+  },
+  "a09a58": {
+   "r": "N138QS",
+   "t": "GL5T"
+  },
+  "a12b78": {
+   "r": "N17479",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a2b89f": {
+   "r": "N27464",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a3c8d1": {
+   "r": "N343DU",
+   "t": "BCS3",
+   "desc": "AIRBUS A220-300"
+  },
+  "a4460f": {
+   "r": "N37472",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a44633": {
+   "r": "N37483",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a44634": {
+   "r": "N37484",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a44636": {
+   "r": "N37486",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a44639": {
+   "r": "N37489",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a4b136": {
+   "r": "N401JX",
+   "t": "AT46"
+  },
+  "a6edc3": {
+   "r": "N54561",
+   "t": "A21N",
+   "desc": "AIRBUS A-321neo"
+  },
+  "a7124e": {
+   "r": "N555DE",
+   "t": "A21N",
+   "desc": "AIRBUS A-321neo"
+  },
+  "a7f50e": {
+   "r": "N61115",
+   "t": "B789",
+   "desc": "BOEING 787-9 Dreamliner"
+  },
+  "a8bf92": {
+   "r": "N663CB",
+   "t": "GLF4"
+  },
+  "a8ee1e": {
+   "r": "N67481",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "a9825a": {
+   "r": "N71112",
+   "t": "B789",
+   "desc": "BOEING 787-9 Dreamliner"
+  },
+  "a9a8fa": {
+   "r": "N721TP",
+   "t": "SR20"
+  },
+  "aa7b4a": {
+   "r": "N77471",
+   "t": "B39M",
+   "desc": "BOEING 737 MAX 9"
+  },
+  "ab0fa7": {
+   "r": "N81110",
+   "t": "B789",
+   "desc": "BOEING 787-9 Dreamliner"
+  }
+ }
+}
