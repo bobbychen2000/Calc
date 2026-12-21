@@ -1,0 +1,11 @@
+{
+ "schema": "sfo-film/1",
+ "note": "Smoke test of the tools with the other film's aircraft (UAL900, 787-9 N71112, same pack): nothing in them may assume the take-off film.",
+ "pack": "../pack/replay_20261108_2038_2126.json.gz", "parked": "../pack/parked_20261108_2038.json",
+ "F0": "2026-11-08T20:45:58.662Z", "hex": "a9825a", "track": ["a28dc8"], "params": { "wheelspin": "1", "fanspin": "1" },
+ "fps": 24, "size": [1280, 720], "ev": 14.6,
+ "shots": [
+  { "id": "touchdown", "dur": 3, "time": { "T0": 984 }, "platform": "tripod", "eye": { "in": "ground", "at": [880, 2, -80] }, "aim": { "in": "ac", "at": [-31, 4, 0] }, "fov": { "frame_m": 45, "min": 1.5 }, "marks": [ { "s": 1.492, "event": "touchdown" } ] },
+  { "id": "pull_in", "dur": 2, "time": { "T0": 1720 }, "platform": "drone", "eye": { "in": "ground", "at": [-1530, 24, 80] }, "aim": { "in": "acyaw", "at": [-25, 5, 0] }, "fov": 40, "marks": [ { "frame": 26, "event": "park" } ] }
+ ]
+}

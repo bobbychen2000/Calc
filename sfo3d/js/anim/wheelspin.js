@@ -37,7 +37,7 @@ export function stepWheels(traffic, dt) {
 }
 // ---------------------------------------------------------------- fans
 // The fan with its spinner is one part of the engine (zone 2): round about the engine axis, thin, with vertices down to the
-// axis. It turns with a low-pressure speed that follows what the drawn aircraft does [all levels, times and the order of the
+// axis (777), or a spinner with a ring of equal blades (787). It turns with a low-pressure speed that follows what the drawn aircraft does [all levels, times and the order of the
 // engine starts are inferred, not recorded: ground idle 22 %, take-off 95 % of 2,355 rpm, the 100 % N1 of the GE90-115B; the
 // second engine is started 45 s after the first, both during the push-back]. Counter-clockwise seen from the front.
 const RPM = 2355 / 60;
@@ -47,8 +47,13 @@ export function findFans(pos, extra, idx, nv) {
   for (let i = 0; i < nv; i++) if (eng(i)) { const k = Math.round(pos[i * 3] * 2000) + ',' + Math.round(pos[i * 3 + 1] * 2000) + ',' + Math.round(pos[i * 3 + 2] * 2000); const j = at.get(k); if (j === undefined) at.set(k, i); else P[f(i)] = f(j); }
   for (let t = 0; t + 2 < idx.length; t += 3) { if (!eng(idx[t])) continue; const a = f(idx[t]); P[f(idx[t + 1])] = a; P[f(idx[t + 2])] = f(a); }
   const C = new Map(); for (let i = 0; i < nv; i++) if (eng(i)) { const r = f(i); let c = C.get(r); if (!c) C.set(r, c = { n: 0, i: [], b: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }); c.n++; c.i.push(i); for (let k = 0; k < 3; k++) { c.b[k] = Math.min(c.b[k], pos[i * 3 + k]); c.b[k + 3] = Math.max(c.b[k + 3], pos[i * 3 + k]); } }
-  const out = new Float32Array(nv * 3); let n = 0; for (const c of C.values()) { const dx = c.b[3] - c.b[0], dy = c.b[4] - c.b[1], dz = c.b[5] - c.b[2]; if (c.n < 150 || dy < 1 || dy > 4 || Math.abs(dy - dz) > 0.04 * dy || dx > 0.3 * dy) continue; const cy = (c.b[1] + c.b[4]) / 2, cz = (c.b[2] + c.b[5]) / 2; let r0 = 1e9; for (const i of c.i) r0 = Math.min(r0, Math.hypot(pos[i * 3 + 1] - cy, pos[i * 3 + 2] - cz)); if (r0 > 0.08 * dy) continue; n++; for (const i of c.i) { out[i * 3] = cy; out[i * 3 + 1] = cz; out[i * 3 + 2] = cz < 0 ? 1 : 2; } }
-  return n ? { attr: out, fans: n } : null;
+  const out = new Float32Array(nv * 3), at_ = []; for (const c of C.values()) { const dx = c.b[3] - c.b[0], dy = c.b[4] - c.b[1], dz = c.b[5] - c.b[2]; if (c.n < 150 || dy < 1 || dy > 4 || Math.abs(dy - dz) > 0.04 * dy || dx > 0.3 * dy) continue; const cy = (c.b[1] + c.b[4]) / 2, cz = (c.b[2] + c.b[5]) / 2; let r0 = 1e9; for (const i of c.i) r0 = Math.min(r0, Math.hypot(pos[i * 3 + 1] - cy, pos[i * 3 + 2] - cz)); if (r0 > 0.08 * dy) continue; at_.push({ x: c.b[3], y: cy, z: cz, R: dy / 2 }); for (const i of c.i) { out[i * 3] = cy; out[i * 3 + 1] = cz; out[i * 3 + 2] = cz < 0 ? 1 : 2; } }
+  // ... or a spinner with separate blades about it (the 787 model): 12 or more equal parts in the same slab, off the axis
+  if (!at_.length) { const G = new Map(); for (const c of C.values()) { if (c.n < 40) continue; const k = [c.n, Math.round(c.b[0] * 25), Math.round(c.b[3] * 25), Math.sign(c.b[2] + c.b[5])].join(','); if (!G.has(k)) G.set(k, []); G.get(k).push(c); }
+    for (const q of G.values()) { if (q.length < 12) continue; const b = [1, 2].map(k => [Math.min(...q.map(c => c.b[k])), Math.max(...q.map(c => c.b[k + 3]))]), cy = (b[0][0] + b[0][1]) / 2, cz = (b[1][0] + b[1][1]) / 2, R = (b[0][1] - b[0][0]) / 2; if (R < 0.5 || R > 2 || Math.abs(b[1][1] - b[1][0] - 2 * R) > 0.12 * R) continue; const x0 = q[0].b[0], x1 = q[0].b[3];
+      const hub = [...C.values()].filter(c => { const y = (c.b[1] + c.b[4]) / 2, z = (c.b[2] + c.b[5]) / 2, d = c.b[4] - c.b[1]; return Math.hypot(y - cy, z - cz) < 0.05 * R && Math.abs(d - (c.b[5] - c.b[2])) < 0.06 * d && d < R && d > 0.2 * R && c.b[0] < x1 && c.b[3] > x1; }); if (!hub.length) continue;
+      at_.push({ x: x1, y: cy, z: cz, R }); for (const c of [...q, ...hub]) for (const i of c.i) { out[i * 3] = cy; out[i * 3 + 1] = cz; out[i * 3 + 2] = cz < 0 ? 1 : 2; } } }
+  return at_.length ? { attr: out, fans: at_.length, at: at_ } : null;
 }
 /** One engine step: disp.fanP / disp.fanS = revolutions of the port / starboard fan. */
 export function stepFans(traffic, dt) {

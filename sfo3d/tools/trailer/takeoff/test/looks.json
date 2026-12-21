@@ -4,7 +4,7 @@
  "pack": "../pack/replay_20261108_2038_2126.json.gz", "parked": "../pack/parked_20261108_2038.json",
  "F0": "2026-11-08T20:45:58.662Z", "hex": "a28dc8", "track": ["a9825a"],
  "params": { "wheelspin": "1", "fanspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280" },
- "fps": 24, "size": [1280, 720], "blur": { "px": 6, "shutter": 0.5, "max": 40 },
+ "fps": 24, "size": [1280, 720], "blur": { "px": 6, "shutter": 0.5, "max": 40 }, "ev": 14.6,
  "shots": [
   { "id": "gate_wide", "frames": 48, "time": { "T0": 120 }, "platform": "drone", "eye": { "in": "acyaw", "at": [70, 24, 60] }, "aim": { "in": "acyaw", "at": [-30, 5, 0] }, "fov": 42 },
   { "id": "tug_front", "frames": 48, "time": { "T0": 262 }, "platform": "drone", "eye": { "in": "acyaw", "at": [14, 3, 15] }, "aim": { "in": "acyaw", "at": [-5, 1.6, 0] }, "fov": 36 },
