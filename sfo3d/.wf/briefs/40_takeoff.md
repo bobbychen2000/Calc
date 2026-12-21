@@ -1,0 +1,24 @@
+# Lane: takeoff (worktree /home/user/wt/takeoff, branch wf/takeoff-v2)
+
+Owns: `tools/trailer/takeoff/**`, `js/anim/pushtug.js` (or where the push-back tug lives), film-only hooks that are off unless a URL parameter turns them on.
+Specification: `../recovered/takeoff_01..11`. 01 = measured limits, 05 = the judged shot list, 06 + 09 = tooling, 10 + 11 = open defects.
+
+The film: United UAL857 (Boeing 777-300ER N2639U, hex a28dc8), 8 Nov 2026, gate G13, push-back, taxi, take-off from runway 28R, climb-out. Real recorded ADS-B.
+F0 = 2026-11-08T20:45:58.662Z. About 2:45, 2560x1440, 24 fps, music only (final decision: no ATC audio, no voice).
+Owner's words: "fancy angle switches and fancy zoom in/out with details and higher resolution and much better rendering"; "I also don't see landing gear pull up during take off video".
+
+1. Replay pack: rebuild the 8 Nov 20:38-21:26Z window from `refs/cache/rec_pack/adsblol_20261108_20|21.jsonl.xz`. Give `tools/build3/replay_pack.py` a fixed
+   `--from/--until` mode that takes METARs from an archive (e.g. Iowa State ASOS archive or aviationweather.gov) and routes from a stored file. Commit the pack (a few MB) with its provenance.
+2. `film.mjs`: deterministic renderer. Virtual clock stepped from the pack start; same frame number gives the same pose in any session; chunks of at most 200 frames per
+   browser session; resumable by chunk; per-frame log (pose, gear, speed, camera). Motion blur by accumulation: n per frame from the measured screen motion including zoom at the frame corners,
+   at most 6 px between copies; camera sub-steps are continuous (not limited by the 1 ms clock). It must render any shot list, because the arrival film (UAL900) will use the same tool.
+3. `shotlist.json` (committed): re-create the judged list with every fix of reviews 10 and 11. In particular: gear retraction clearly visible as its own shot; lift-off shot with the main
+   wheels either visibly spinning (URL-gated wheel spin from ground speed) or not the subject; fast crash zooms with enough blur copies; ground at most about 30 % of low infield frames;
+   varied angles during the roll; no sign or logo cropped at a cut; cut points on the music's phrases; the last cards long enough to read; honest labels for time-lapse, slow motion, lighting override
+   and drawn (approximate) speeds.
+4. `check_cameras`: every platform type known or the gate fails; no camera inside ground, water, buildings or aircraft; line of sight; runway safety area rules for ground cameras.
+5. Post-render check: recompute roll start, rotation, lift-off, gear-up from the per-frame logs; fail if a label or cut is off by more than one frame.
+6. `music.py` build with an arc for the roll and lift-off; cards (title, facts, sources: OSM ODbL, adsb.lol ODbL, FAA, USDA NAIP, USGS, NLCD, AERONET as used); assembler to MP4 (H.264, yuv420p, +faststart) and
+   chapters under 30 MB each for mobile.
+7. `estimate`: render hours and disk from measured per-frame costs on this machine, as a range.
+8. Prove it with an animatic (640x360, 6-8 fps) of the whole film and 1440p stills of the 8 hardest moments, on the current scene. The final render waits for the merged v6 scene.
