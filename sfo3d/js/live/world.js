@@ -27,9 +27,10 @@ function gateWorld(g) {
 export function buildLiveWorld(R, airport, log = console.log, opts = {}) {
   const details = opts.details || null;
   let t0 = performance.now();
-  const terrain = new Terrain(); log('terrain maps ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
-  const chunks = terrain.buildMeshes([0, 0], opts.terrainStep || 15); log('terrain mesh ' + chunks.length + ' chunks ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
-  const regionTex = texture(REGION.res, REGION.res, { data: terrain.regionRGBA, mips: true, aniso: 8 });
+  const terrain = new Terrain(opts.terrainData || null); log('terrain maps ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
+  const chunks = terrain.buildMeshes(); log('terrain mesh ' + chunks.length + ' chunks ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
+  const three = !!(R && R.requestBake);   // the three.js renderer reads the land cover as a texture array (js/three/ground.js coverTexture)
+  const regionTex = three ? null : texture(REGION.res, REGION.res, { data: terrain.regionRGBA, mips: true, aniso: 8 });
   terrain.regionRGBA = null;
   const gates = opts.stands ? standGates(opts.stands) : liveGates(airport); log((opts.stands ? 'surveyed stands ' : 'gates ') + gates.length);
   const apt = paintAirportMapReal(airport, gates, opts.mapRes || APT_RECT.res, details, { paint: opts.paint || null, pavement: opts.pavement || null, endZones: endZoneRects() }); const aptTex = texture(apt.w, apt.h, { data: apt.data, mips: true, aniso: 8 });

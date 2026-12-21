@@ -50,6 +50,26 @@ function pathToneTexture() {
   t.userData.stats = { paths: P.length, km: +km.toFixed(2) };
   return t;
 }
+// Land cover and relief of the terrain (js/world/terrain.js coverArray; tools/terrain/build_cover.py): one RGBA8 texture array (one
+// sampler), nested windows (the first that contains the point). coverAt(xz) -> { w: tree, urban, turf, shrub weights; q: normal x, z (coded), commercial, bare }
+const coverCache = new WeakMap();
+export function coverTexture(world, aniso = 8) {
+  const T = world.terrain; if (coverCache.has(T)) return coverCache.get(T);
+  const C = T.coverArray && T.coverArray() || { data: new Uint8Array(2 * 2 * 4 * 6).map((_, i) => i >= 48 && i % 4 < 2 ? 128 : 0), n: 2, layers: 6, windows: [[-1, -1, 1, 1], [-1, -1, 1, 1], [-61440, -61440, 61440, 61440]] };
+  const t = new THREE.DataArrayTexture(C.data, C.n, C.n, C.layers); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
+  t.userData.windows = C.windows; T._cover = null; coverCache.set(T, t); return t;
+}
+export function coverAt(tex, xz) {
+  const W = tex.userData.windows, N = W.length; const { select, vec2, float, step, dFdx, dFdy, int } = TSL;
+  const inside = (r) => step(float(r[0]), xz.x).mul(step(xz.x, float(r[2]))).mul(step(float(r[1]), xz.y)).mul(step(xz.y, float(r[3]))).greaterThan(0.5);
+  const inW = W.slice(0, N - 1).map(r => inside(r).toVar()); const pick = (f) => { let n = f(W[N - 1], N - 1); for (let i = N - 2; i >= 0; i--) n = select(inW[i], f(W[i], i), n); return n; };
+  const org = pick(r => vec2(r[0], r[1])).toVar(), inv = pick(r => vec2(1 / (r[2] - r[0]), 1 / (r[3] - r[1]))).toVar(), layer = pick((r, i) => int(i)).toVar();
+  const u = xz.sub(org).mul(inv).toVar(), gx = dFdx(xz).mul(inv).toVar(), gy = dFdy(xz).mul(inv).toVar();
+  return { w: TSL.texture(tex, u).depth(layer).grad(gx, gy).toVar(), q: TSL.texture(tex, u).depth(layer.add(int(N))).grad(gx, gy).toVar() };
+}
+// world normal of the relief layers
+export function coverNormal(q) { const { vec3, float, sqrt, max } = TSL; const d = q.xy.mul(255.0 / 127.0).sub(128.0 / 127.0); const n = d.mul(d.abs()); return vec3(n.x, sqrt(max(float(1.0).sub(n.x.mul(n.x)).sub(n.y.mul(n.y)), 0.02)), n.y); }
+
 const { Fn, uniform, uniformArray, vec2, vec3, vec4, float, uv, texture, dot, exp, pow, sqrt, max, min, mix, smoothstep, step, clamp, normalize, length, abs, floor, fract, mod, select, If, fwidth, dFdx, dFdy, positionWorld, cameraPosition, normalWorld, cameraViewMatrix, sin, cos, atan, reflect } = TSL;
 
 const toView = (nW) => normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
@@ -89,7 +109,7 @@ function makeUrban() {
     const ca = cos(ang), sa = sin(ang);
     const q = vec2(ca.mul(xz.x).add(sa.mul(xz.y)), sa.negate().mul(xz.x).add(ca.mul(xz.y))).toVar();
     const bx = float(86.0).add(zh(5).mul(20.0)).toVar(), by = float(150.0).add(zh(6).mul(70.0)).toVar();
-    const commercial = zh(9).lessThan(0.12).or(dens.lessThan(0.55));
+    const commercial = dens.lessThan(0.55);   // (measured: OSM land use; was also a random 12 % of the zones)
     const cell = floor(q.div(vec2(bx, by))).toVar(); const f = q.sub(cell.mul(vec2(bx, by))).toVar();
     const sw = 10.5;
     const asphalt = vec3(0.13, 0.13, 0.135), sidewalk = vec3(0.3, 0.29, 0.27);
@@ -233,12 +253,12 @@ export class GroundBakes {
     return m;
   }
   cityMaterial(rect, far) {
-    const regionTex = textureOf(this.W.textures.regionTex); const RR = this.W.groundU.uRegionRect; const sun = this.sky.u.sunDir; const texel = rect[2] / this.Q.cityRes;
+    const coverTex = coverTexture(this.W, this.Q.aniso); const sun = this.sky.u.sunDir; const texel = rect[2] / this.Q.cityRes;
     const urban = this.urban;
     const m = bakeMat();
     m.colorNode = Fn(() => {
       const xz = vec2(rect[0], rect[1]).add(uv().mul(vec2(rect[2], rect[3]))).toVar();
-      const reg = texture(regionTex, xz.sub(vec2(RR[0], RR[1])).div(vec2(RR[2], RR[3])));
+      const dens = float(1.0).sub(coverAt(coverTex, xz).q.z).toVar();   // < 0.55 = commercial / industrial blocks (OSM land use)
       const acc = vec3(0).toVar();
       const roofShade = (c, lo, hi) => { const t = urbanTilt(c); const tl = select(t.greaterThan(1.5), float(0.5), select(t.greaterThan(0.5), float(-0.5), float(0.0))); return Fn(() => {
         // zone orientation (same as inside urbanSample) for the roof normal
@@ -249,11 +269,11 @@ export class GroundBakes {
       if (!far) {
         for (let k = 0; k < 4; k++) {
           const p = xz.add(vec2((k & 1) - 0.5, (k >> 1) - 0.5).mul(texel * 0.5));
-          const u = urban(p, reg.g).toVar(); const kind = urbanKind(u.w);
+          const u = urban(p, dens).toVar(); const kind = urbanKind(u.w);
           const s = float(1.0).toVar();
           If(kind.lessThan(0.5), () => {
             const sd = sun.xz.negate().div(max(sun.y, 0.15));
-            const s1 = urban(p.sub(sd.mul(3.0)), reg.g), s2 = urban(p.sub(sd.mul(6.5)), reg.g);
+            const s1 = urban(p.sub(sd.mul(3.0)), dens), s2 = urban(p.sub(sd.mul(6.5)), dens);
             s.assign(float(1.0).sub(max(step(3.0, urbanH(s1.w)), step(6.5, urbanH(s2.w))).mul(0.75)));
           }).ElseIf(kind.lessThan(1.5), () => { s.assign(roofShade(u.w, 0.55, 1.25)); });
           acc.addAssign(u.xyz.mul(s));
@@ -262,7 +282,7 @@ export class GroundBakes {
       }
       for (let k = 0; k < 16; k++) {
         const p = xz.add(vec2((k & 3) + 0.5 - 2.0, (k >> 2) + 0.5 - 2.0).mul(texel * 0.25)).add(hash22(vec2(k, 1.0).add(xz)).sub(0.5).mul(texel * 0.25));
-        const u = urban(p, reg.g).toVar(); const kind = urbanKind(u.w);
+        const u = urban(p, dens).toVar(); const kind = urbanKind(u.w);
         const s = select(kind.greaterThan(1.5), float(0.8), select(kind.greaterThan(0.5), roofShade(u.w, 0.6, 1.2), float(0.85)));
         acc.addAssign(u.xyz.mul(s));
       }
@@ -472,8 +492,8 @@ function cityNight(xz, fw, urb, albedo, fwMin = fw) {
 // ---------------------------------------------------------------- ground material (GROUND_FS)
 export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr: js/three/ssr.js makeSSR() (wet-pavement object reflections, env-2)
   const G = world.groundU; const T = world.textures;
-  const regionTex = textureOf(T.regionTex, { anisotropy: 8 }); const noiseTex = textureOf(T.noise, { anisotropy: Q.aniso }); const glyphTex = textureOf(T.glyphs);
-  const RR = G.uRegionRect, AR = G.uAptRect, Vw = G.uVw, Uw = G.uUw, CR = CITY_RECT, CFR = CITYFAR_RECT;
+  const coverTex = coverTexture(world, Q.aniso); const noiseTex = textureOf(T.noise, { anisotropy: Q.aniso }); const glyphTex = textureOf(T.glyphs);
+  const AR = G.uAptRect, Vw = G.uVw, Uw = G.uUw, CR = CITY_RECT, CFR = CITYFAR_RECT;
   const aptAlb = bakes.apt.texture, aptAux = bakes.aux.texture, city = bakes.city.texture, cityFar = bakes.cityFar.texture;
   const glyph = makeGlyph(glyphTex);
   const night = sky.u.night;
@@ -484,21 +504,24 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const N = normalize(normalWorld).toVar();
     const st = vec2(dot(wp.xz, vec2(Vw[0], Vw[1])), dot(wp.xz, vec2(Uw[0], Uw[1]))).toVar();
     const fw = length(fwidth(wp.xz)).mul(0.7).add(0.001).toVar();
-    const reg = texture(regionTex, wp.xz.sub(vec2(RR[0], RR[1])).div(vec2(RR[2], RR[3]))).toVar();
+    const cov = coverAt(coverTex, wp.xz);   // measured land cover (js/world/terrain.js CLASS_W)
     const nzA = texture(noiseTex, wp.xz.mul(1 / 2300)).toVar(), nzB = texture(noiseTex, wp.xz.mul(1 / 170)).toVar();
     const h = wp.y;
-    const hillDry = mix(vec3(0.46, 0.38, 0.24), vec3(0.36, 0.29, 0.18), nzA.g); const scrub = vec3(0.11, 0.135, 0.07);
-    const slope = float(1.0).sub(N.y), north = N.z.negate();
-    const forest = smoothstep(0.35, 0.65, clamp(reg.b.add(nzA.b.sub(0.5).mul(1.2)).add(north.mul(0.9)).add(slope.mul(0.8)).sub(0.25), 0.0, 1.0)).mul(smoothstep(8.0, 60.0, h));
-    const albedo = mix(hillDry, scrub, forest).mul(nzB.r.mul(0.3).add(0.85)).toVar();
-    const shore = float(1.0).sub(smoothstep(0.4, 2.2, h)).toVar();
+    // natural ground: dry grassland, watered turf, chaparral, bare soil / sand, trees (November, linear albedo)
+    const albedo = mix(vec3(0.215, 0.168, 0.098), vec3(0.165, 0.128, 0.076), nzA.g).toVar();
+    albedo.assign(mix(albedo, vec3(0.075, 0.115, 0.042), cov.w.z));
+    albedo.assign(mix(albedo, mix(vec3(0.105, 0.105, 0.055), vec3(0.075, 0.082, 0.042), nzA.b), cov.w.w));
+    albedo.assign(mix(albedo, vec3(0.29, 0.25, 0.18), cov.q.w));
+    albedo.mulAssign(nzB.r.mul(0.3).add(0.85));
+    const treeC = mix(vec3(0.05, 0.066, 0.03), vec3(0.036, 0.05, 0.024), nzB.g).mul(nzA.a.mul(0.3).add(0.85));
+    const shore = float(1.0).sub(smoothstep(0.1, 0.7, h)).toVar();
     albedo.assign(mix(albedo, vec3(0.19, 0.17, 0.13), shore));
     const auv = vec2(st.x.sub(AR[0]).div(AR[2]), float(1.0).sub(st.y.sub(AR[1]).div(AR[3]))).toVar();
     const inApt = step(0.0, auv.x).mul(step(auv.x, 1.0)).mul(step(0.0, auv.y)).mul(step(auv.y, 1.0)).toVar();
     const aptA = texture(aptAlb, auv).mul(inApt).toVar();
     const aux = texture(aptAux, auv).toVar();
     // urban
-    const urb = reg.g.mul(float(1.0).sub(smoothstep(110.0, 180.0, h.add(nzA.r.mul(60.0))))).mul(float(1.0).sub(shore)).mul(float(1.0).sub(aptA.a)).toVar();
+    const urb = cov.w.y.mul(float(1.0).sub(shore)).mul(float(1.0).sub(aptA.a)).toVar();
     const cuv = wp.xz.sub(vec2(CR[0], CR[1])).div(vec2(CR[2], CR[3])); const fuv = wp.xz.sub(vec2(CFR[0], CFR[1])).div(vec2(CFR[2], CFR[3]));
     const cNear = texture(city, cuv).rgb, cFar = texture(cityFar, fuv).rgb;
     const farProc = vec3(0.2, 0.19, 0.175).mul(nzB.g.mul(0.5).add(0.75)).mul(nzA.a.mul(0.3).add(0.85));
@@ -508,7 +531,7 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const e = min(min(cuv.x, cuv.y), min(float(1.0).sub(cuv.x), float(1.0).sub(cuv.y)));
     const cc = mix(farC, cNear, inC.mul(smoothstep(0.0, 0.04, e)));
     albedo.assign(mix(albedo, cc, urb));
-    albedo.assign(mix(albedo, vec3(0.17, 0.17, 0.18), reg.a.mul(float(1.0).sub(aptA.a)).mul(0.9)));
+    albedo.assign(mix(albedo, treeC, cov.w.x.mul(float(1.0).sub(aptA.a))));
     const rough = float(0.95).toVar();
     // airfield
     albedo.assign(mix(albedo, aptA.rgb, aptA.a));
@@ -560,16 +583,21 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const c = core(); const wp = positionWorld; const h = wp.y;
     const st = vec2(dot(wp.xz, vec2(Vw[0], Vw[1])), dot(wp.xz, vec2(Uw[0], Uw[1])));
     const fw = length(fwidth(wp.xz)).mul(0.7).add(0.001);
-    const reg = texture(regionTex, wp.xz.sub(vec2(RR[0], RR[1])).div(vec2(RR[2], RR[3])));
-    const nzA = texture(noiseTex, wp.xz.mul(1 / 2300));
-    const shore = float(1.0).sub(smoothstep(0.4, 2.2, h));
+    const cov = coverAt(coverTex, wp.xz);
+    const shore = float(1.0).sub(smoothstep(0.1, 0.7, h));
     const auv = vec2(st.x.sub(AR[0]).div(AR[2]), float(1.0).sub(st.y.sub(AR[1]).div(AR[3])));
     const inApt = step(0.0, auv.x).mul(step(auv.x, 1.0)).mul(step(0.0, auv.y)).mul(step(auv.y, 1.0));
     const aptA = texture(aptAlb, auv).a.mul(inApt);
-    const urbN = reg.g.mul(float(1.0).sub(smoothstep(110.0, 180.0, h.add(nzA.r.mul(60.0))))).mul(float(1.0).sub(shore)).mul(float(1.0).sub(aptA));
+    const urbN = cov.w.y.mul(float(1.0).sub(shore)).mul(float(1.0).sub(aptA));
     const fwMin = min(length(dFdx(wp.xz)), length(dFdy(wp.xz))).add(0.001);
     return cityNight(wp.xz, fw, urbN, c.xyz, fwMin).mul(night);
   }).once();
+  // relief: the height field's own normal per pixel (finer than the mesh far away); the airfield plane keeps the mesh normal
+  mat.normalNode = toView(Fn(() => {
+    const wp = positionWorld; const st = vec2(dot(wp.xz, vec2(Vw[0], Vw[1])), dot(wp.xz, vec2(Uw[0], Uw[1]))); const auv = vec2(st.x.sub(AR[0]).div(AR[2]), float(1.0).sub(st.y.sub(AR[1]).div(AR[3])));
+    const inApt = step(0.0, auv.x).mul(step(auv.x, 1.0)).mul(step(0.0, auv.y)).mul(step(auv.y, 1.0));
+    return normalize(mix(coverNormal(coverAt(coverTex, wp.xz).q), normalize(normalWorld), texture(aptAlb, auv).a.mul(inApt)));
+  })());
   mat.colorNode = vec4(core().xyz, 1.0);
   mat.roughnessNode = core().w;
   // + screen-space reflections of objects in the wet, glossy pavement (js/three/ssr.js; close-out round 3, env-2)

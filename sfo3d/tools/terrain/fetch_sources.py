@@ -8,6 +8,7 @@
   dem13  USGS 3DEP 1/3 arc-second DEM, tile n38w123, over the MID window -> dem/dem13.tif
   dem1   USGS 3DEP 1 arc-second DEM, six tiles, over the FAR window -> dem/dem1_<tile>.tif
   nlcd   MRLC NLCD 2021 land cover and percent impervious over the FAR window (WCS 2.0.1, EPSG:5070, 30 m) -> landcover/
+  worldcover  ESA WorldCover 2021 v200, 10 m (CC BY 4.0) -> landcover/worldcover_*.tif
   osm    OpenStreetMap (ODbL) through Overpass: see QUERIES -> osm_terrain/<name>.json
 All elevations are NAVD88 metres, NAD83 horizontal. Licences and queries are recorded in the SOURCES.json beside the files.
 """
@@ -71,6 +72,22 @@ def dem1():
         record(DEM, name, url=url, licence=PD, product='USGS 3DEP 1 arc-second DEM (current), NAVD88, NAD83; window of the FAR ring'); print(name, s, flush=True)
 
 
+def worldcover():
+    """ESA WorldCover 2021 v200, 10 m (one Cloud-Optimized GeoTIFF, EPSG:4326): full resolution over the NEAR window, the 40 m overview over the FAR one"""
+    os.makedirs(LC, exist_ok=True); url = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N36W123_Map.tif'
+    import rasterio
+    from rasterio.windows import from_bounds, Window
+    for name, win, level in (('worldcover_near.tif', [NEAR[0] - 500, NEAR[1] - 500, NEAR[2] + 500, NEAR[3] + 500], 0), ('worldcover_far.tif', FAR, 2)):
+        out = os.path.join(LC, name)
+        if os.path.exists(out): print('have', name); continue
+        la0, lo0, la1, lo1 = ll_bbox(win); kw = {'overview_level': level - 1} if level else {}
+        with rasterio.open('/vsicurl/' + url, **kw) as d:
+            w = from_bounds(max(lo0, d.bounds.left), la0, lo1, la1, transform=d.transform); w = Window(int(w.col_off), int(w.row_off), math.ceil(w.width), math.ceil(w.height)); a = d.read(1, window=w); T = d.window_transform(w)
+            with rasterio.open(out + '.part', 'w', driver='GTiff', dtype='uint8', width=a.shape[1], height=a.shape[0], count=1, crs=d.crs, transform=T, tiled=True, blockxsize=512, blockysize=512, compress='deflate') as o: o.write(a, 1)
+        os.replace(out + '.part', out)
+        record(LC, name, url=url, licence='CC BY 4.0: (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, https://esa-worldcover.org/en/data-access', product='ESA WorldCover 2021 v200, ' + ('10 m, NEAR window' if level == 0 else 'overview level %d, FAR window' % level)); print(name, a.shape, flush=True)
+
+
 NLCD_COV = {'nlcd2021_landcover': 'mrlc_download__NLCD_2021_Land_Cover_L48', 'nlcd2021_impervious': 'mrlc_download__NLCD_2021_Impervious_L48'}
 CC0 = 'CC0 1.0 (USGS data release doi:10.5066/P9JZ7AO3, NLCD 2021 Products ver. 2.0)'
 
@@ -109,7 +126,7 @@ def nlcd():
 
 
 # ------------------------------------------------------------------------------------------------ OpenStreetMap (Overpass)
-OVERPASS = ['https://ovp.dresel.systems/api-na/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']   # (dresel: the North America extract, one state per night)
+OVERPASS = ['https://ovp.dresel.systems/api-na/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.openstreetmap.fr/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']   # (dresel: the North America extract, one state per night)
 ODBL = 'ODbL 1.0 - contains information from OpenStreetMap (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright'
 # name: (window [x0, z0, x1, z1], tiles per axis, query body with {b} = the bbox)
 WIDE_NEAR = [-14000, -12000, 14000, 14000]
@@ -145,7 +162,7 @@ def osm(names=None):
                             r = requests.post(ep, data={'data': q}, headers={'User-Agent': UA}, timeout=240)
                             if r.ok and r.text.lstrip().startswith('{'):
                                 J = r.json()
-                                if J.get('remark') or not J['elements']: raise ValueError(J.get('remark', 'no elements')[:120])
+                                if J.get('remark') or (not J['elements'] and (n == 1 or k < 2)): raise ValueError(J.get('remark', 'no elements')[:120])   # (a tile over the Bay may be empty: accepted on the third answer)
                                 J['endpoint'] = ep; J['query'] = q; json.dump(J, open(f + '.p', 'w')); os.replace(f + '.p', f); used = ep; break
                             print(name, i, j, ep.split('/')[2], r.status_code, flush=True)
                         except Exception as e: print(name, i, j, ep.split('/')[2], type(e).__name__, str(e)[:100], flush=True)
@@ -173,7 +190,7 @@ def check():
 if __name__ == '__main__':
     a = [v for v in sys.argv[1:] if not v.startswith('--')]
     if '--check' in sys.argv: sys.exit(1 if check() else 0)
-    todo = a or ['dem13', 'dem1', 'nlcd', 'dem1m', 'osm']
+    todo = a or ['dem13', 'dem1', 'worldcover', 'dem1m', 'osm', 'nlcd']
     for t in todo:
         if t in QUERIES: osm([t])
-        else: {'dem1m': dem1m, 'dem13': dem13, 'dem1': dem1, 'nlcd': nlcd, 'osm': osm}[t]()
+        else: {'dem1m': dem1m, 'dem13': dem13, 'dem1': dem1, 'nlcd': nlcd, 'worldcover': worldcover, 'osm': osm}[t]()
