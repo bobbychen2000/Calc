@@ -12,4 +12,4 @@ building material settings used by them. Specification: `../recovered/issues_01.
    apron faces only; roof ribs / skylight bands; roof plant; wall albedo about 0.6-0.7, not primer white. Vault gables triangulated as strips or flat-shaded (no fan artefact).
    LOD0-LOD2 all show the doors and roof tone at film distance (300-1500 m).
 4. `verify_landside.py`: create its output directory (makedirs), and extend it to the new buildings (footprint, height, no floating parts, closed meshes).
-5. Report download size and triangle counts before / after per level of detail.
+5. Report triangle counts and render cost before / after for the full tier only.

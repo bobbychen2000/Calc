@@ -18,7 +18,7 @@ Two agents work here one after the other: T1 (data and runtime), then T2 (look).
    undecked pits; merge overlapping decks (no barrier through a carriageway). San Mateo-Hayward bridge: published clearances only,
    anything else tagged `inf`.
 5. Aircraft and vehicles never go below terrain or decks (traffic floors); legacy `live.html` keeps working.
-6. Phone tiers: a smaller region set at usable resolution (the review found region C too coarse); report bytes and vertex counts per tier.
+6. Phone / low tiers: only a simple fallback that loads without errors (owner: no work on the light version). Put the effort into the full tier; its data may be larger (up to about 60 MB in total).
 7. A verification script `tools/terrain/verify_terrain.py` with pass/fail numbers (height error against 3DEP samples, step at the field
    edge, buried buildings, deck clearances, lake levels).
 
@@ -31,4 +31,4 @@ Judge from the film's own viewpoints (low infield, tower, chase during climb-out
 3. Hill relief: gully normals and a finer mesh toward the climb corridor, so San Bruno Mountain and the coastal range do not look like dunes.
 4. Airfield infields: grass / soil with variation, not uniform sand. West Field and other land inside the airport without a class gets a
    developed / pavement fallback instead of tan; paved ground under existing road and parking markings (OSM highway / parking polygons).
-5. Check the frame cost at 1440p and on the phone tier; fix what you added if a tier loses more than about 10 %.
+5. Check the frame cost of the full tier at 1440p (seconds per frame and memory in the software renderer): quality first, but the film has about 4000 frames, so report the cost of each expensive feature.

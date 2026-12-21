@@ -35,7 +35,8 @@ You are not asked to repeat the old rounds: go straight to the last known-good d
   in data, a note in the docs). Say so when something cannot be verified. Physical plausibility everywhere (nothing floats,
   nothing is buried, lit surfaces match the sun).
 - Look at your own renders at full size before calling something fixed; compare before and after at the SAME camera.
-- The live app must keep working: phone / low tiers, load time and frame cost. Report what your change costs.
+- PRIORITY (owner, 21 Dec 2026 20:30Z): "No need to flesh out the light version. Focus on generating videos from full rendering." Spend your time on the full (high) quality
+  tier as rendered in the films. Phone / low / medium tiers must still load without errors, and that is all: no tuning, no separate assets, no measurements for them.
 - Existing checks stay green: `npm test` if present, `node tools/build3/build.mjs --app`, and your lane's verify scripts.
 - Do not write report files. Return your result through the structured output: concise, with file paths, commit hashes, measured
   numbers, what is NOT done and why.
