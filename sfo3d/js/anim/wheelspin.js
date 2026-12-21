@@ -1,0 +1,41 @@
+// Turning wheels of the imported models that carry their own landing gear (js/live/models.js gearLegs: the 737 and 777
+// families). Off by default: js/live/app.js imports this module only with ?wheelspin=1 (the film renderer sets it); without
+// it no attribute, no uniform and no shader code is added.
+//
+// A wheel is a connected part of the gear (zone 3) that is round about the lateral axis, tyre-sized and stands on the
+// ground plane; found on the drawn mesh, so the axle is right for every stretched variant. The angle is the distance the
+// drawn aircraft has rolled along its own axis divided by the tyre radius: it cannot slip against the picture, and it turns
+// backwards during a push-back. In the air the wheels run on until the gear starts to move and are then stopped
+// within a second (the brakes are applied automatically during retraction, the nose wheels rub on snubbers) [the one second is a
+// design value]; they spin up at touchdown.
+const STOP_S = 1.0, FREE_TAU_S = 40;
+
+/** Per-vertex (axle x, axle y, tyre radius; 0 = not a wheel) in model units, or null. pos: xyz, extra: vec4 (x = zone + role). */
+export function findWheels(pos, extra, idx, nv) {
+  const P = new Int32Array(nv); for (let i = 0; i < nv; i++) P[i] = i; const f = (i) => { while (P[i] !== i) { P[i] = P[P[i]]; i = P[i]; } return i; };
+  const gear = (i) => Math.floor(extra[i * 4] + 0.5) === 3; const at = new Map(); let low = 1e9;
+  for (let i = 0; i < nv; i++) if (gear(i)) { const k = Math.round(pos[i * 3] * 2000) + ',' + Math.round(pos[i * 3 + 1] * 2000) + ',' + Math.round(pos[i * 3 + 2] * 2000); const j = at.get(k); if (j === undefined) at.set(k, i); else P[f(i)] = f(j); low = Math.min(low, pos[i * 3 + 1]); }
+  for (let t = 0; t + 2 < idx.length; t += 3) { if (!gear(idx[t])) continue; const a = f(idx[t]); P[f(idx[t + 1])] = a; P[f(idx[t + 2])] = f(a); }
+  const C = new Map(); for (let i = 0; i < nv; i++) if (gear(i)) { const r = f(i); let c = C.get(r); if (!c) C.set(r, c = { n: 0, b: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }); c.n++; for (let k = 0; k < 3; k++) { c.b[k] = Math.min(c.b[k], pos[i * 3 + k]); c.b[k + 3] = Math.max(c.b[k + 3], pos[i * 3 + k]); } }
+  const W = []; for (const [r, c] of C) { const dx = c.b[3] - c.b[0], dy = c.b[4] - c.b[1], dz = c.b[5] - c.b[2]; if (c.n > 150 && dx > 0.35 && dx < 1.8 && Math.abs(dx - dy) < 0.04 * dx && dz > 0.1 * dx && dz < 0.7 * dx && c.b[1] - low < 0.4) W.push({ r, x: (c.b[0] + c.b[3]) / 2, y: (c.b[1] + c.b[4]) / 2, z0: c.b[2], z1: c.b[5], R: (dx + dy) / 4 }); }
+  if (!W.length) return null;
+  // hubs and axle ends that are parts of their own: round, on the same axle, inside the tyre
+  const own = new Map(W.map(w => [w.r, w])); for (const [r, c] of C) { if (own.has(r)) continue; const x = (c.b[0] + c.b[3]) / 2, y = (c.b[1] + c.b[4]) / 2, d = Math.max(c.b[3] - c.b[0], c.b[4] - c.b[1]); const w = W.find(q => Math.hypot(q.x - x, q.y - y) < 0.03 * q.R * 2 && d < 1.7 * q.R && c.b[2] >= q.z0 - 0.15 && c.b[5] <= q.z1 + 0.15); if (w && Math.abs((c.b[3] - c.b[0]) - (c.b[4] - c.b[1])) < 0.05 * d) own.set(r, w); }
+  const out = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) if (gear(i)) { const w = own.get(f(i)); if (w) { out[i * 3] = w.x; out[i * 3 + 1] = w.y; out[i * 3 + 2] = w.R; } }
+  return { attr: out, wheels: W };
+}
+/** One engine step: disp.wheelS = metres rolled (forward +), disp.wheelV = its rate. */
+export function stepWheels(traffic, dt) {
+  if (!(dt > 0)) return;
+  for (const tr of traffic.tracks.values()) {
+    const d = tr.disp; if (!d.valid || tr.vehicle) continue; const L = tr._wheel || (tr._wheel = { x: d.x, z: d.z }); if (d.wheelS === undefined) { d.wheelS = 0; d.wheelV = 0; }
+    const ds = (d.x - L.x) * Math.sin(d.hdg) - (d.z - L.z) * Math.cos(d.hdg); L.x = d.x; L.z = d.z;
+    if (d.ground) d.wheelV = Math.abs(ds) < 12 ? ds / dt : 0; else if ((d.gear ?? 1) < 0.995) d.wheelV = Math.abs(d.wheelV) < 1 ? 0 : d.wheelV * Math.max(0, 1 - 3 * dt / STOP_S); else d.wheelV *= Math.exp(-dt / FREE_TAU_S);
+    d.wheelS += d.wheelV * dt;
+  }
+}
+/** Wrap the engine's update and hand the renderer the wheel finder. */
+export function installWheelSpin(traffic, aircraftRenderer) {
+  const up = traffic.update.bind(traffic); traffic.update = (now, dt) => { const r = up(now, dt); stepWheels(traffic, dt); return r; };
+  if (aircraftRenderer) aircraftRenderer.wheels = findWheels;
+}

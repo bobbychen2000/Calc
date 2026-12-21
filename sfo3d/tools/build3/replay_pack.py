@@ -82,8 +82,8 @@ HOLD_GAP_S, HOLD_M = 100.0, 3.0   # merge_globe(): a history gap this long, with
 LIST_S = 60.0                     # an aircraft stays in the response this long after its last position (readsb's own limit)
 
 
-def merge_globe(hours, globe, t0, t1, out):
-    """One adsb.lol response per second, written in the recorder's format (adsblol_<day>_<hour>.jsonl.gz in `out`), from the
+def merge_globe(hours, globe, t0, t1, out, step=1):
+    """One adsb.lol response per `step` seconds, written in the recorder's format (adsblol_<day>_<hour>.jsonl.gz in `out`), from the
     recorded responses and adsb.lol's daily history of the same receivers. Every position is an observed one: for each aircraft the
     positions of both sources are put in time order (position time = response time - seen_pos), and a response at time T
     carries the newest one at or before T with its real age. The other fields (callsign, squawk, category, NIC, ...) come
@@ -145,7 +145,7 @@ def merge_globe(hours, globe, t0, t1, out):
         k = time.strftime('adsblol_%Y%m%d_%H.jsonl.gz', time.gmtime(T))
         if k not in files: files[k] = gzip.open(os.path.join(out, k), 'wt')
         files[k].write(json.dumps({'t': float(T), 'tr': T + 0.05, 'p': 'adsblol', 'code': 200, 'd': {'ac': ac, 'now': T * 1000, 'total': len(ac)}}, separators=(',', ':')) + '\n')
-        st['responses'] += 1; T += 1
+        st['responses'] += 1; T += step
     for f in files.values(): f.close()
     return st, G
 
