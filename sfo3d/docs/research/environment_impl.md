@@ -1185,3 +1185,85 @@ the page before the grid change); the checks are the Node ones above (same chunk
 
 R3.5: at night own = 0 (no facade shadow) - corrected in place. R3.2 request (env-12) closed: `jobs/extract2d.mjs` (commit
 904dcfe) drops the retired taxiway polygons and exports `retiredParts`.
+
+
+## §9 Light and colour pass: sky, haze, white balance, probe, paint, glare, Moon (2026-12-21)
+
+Reported in the film of 8 Nov 2026 (Sun 11° high, METAR `30010KT 10SM CLR`): khaki horizon all round, the 777's dark blue
+fin washed out to pale lilac from behind, shade and concrete yellow, hills lost in grey, a bright plume when looking down
+toward the Sun's side, a dark ring by the Sun, speckled cirrus under CLR. Tags: M measured, V from a verified source, I inferred.
+
+### 9.1 What was wrong (measured on the old frames, `tools/env/env_views.mjs` + `measure_views.py`)
+
+| symptom | cause |
+|---|---|
+| khaki / olive horizon | RGB single scattering (no multiple scattering), one grey extinction for the haze, no white balance: the horizon 180° from the Sun displayed hue 36–60° |
+| fin pale from behind | clear-coat Fresnel → a mirror at 80–85° incidence, and the environment probe showed the bright horizon sky down to 20° below the horizon (the ground faded in over that range), on a second dielectric highlight under the coat |
+| shade and undersides yellow | probe ground = mean of the airfield bake (0.308, 0.282, 0.221); measured reflectance (0.132, 0.122, 0.091) |
+| plume looking down | haze colour = horizon sky in the azimuth of the view ray at ANY elevation: a ray 60° down under the Sun mirrored the glow 4° beside it, plus a second aerosol lobe added on top |
+| dark ring | sharpening (CAS) undershoot beside the Sun's disc (not the Moon: it was 7° from the Sun, 0.4 % lit, contrast 2e-4) |
+| speckle | an invented cirrus texture drawn under CLR |
+
+### 9.2 Sky and sun (V + I): `js/env/atmo/sky_spectral.js`, `js/three/sky.js`
+
+Eight wavelength bins (380–720 nm), Rayleigh (Bodhaine et al. 1999), ozone and solar spectrum from the tables of the
+Bruneton 2017 code (BSD-3-Clause, `docs/licences/`, `data/sky_spectral.js`), aerosol with Ångström exponent 0.99 (AERONET),
+single scattering along the view ray + isotropic multiple scattering after Hillaire 2020 (table on the CPU, 32 × 12). The same
+functions run on the CPU for the sunlight and the ambient terms. Against a 35-bin evaluation: mean error 1 %, worst 5.7 % (Sun on
+the horizon) (M). The level stays calibrated to USNO Circular 171 (factor 0.71–0.85 for Sun 5–20°; 0.87 kept below −9.7°).
+Under CLR nothing is drawn in the sky; reported high layers (SCT200 …) still are.
+
+### 9.3 Clear-day haze (I on M): `js/env/atmo/clear_day.js`, `state.js`
+
+"10SM" and "P6SM" are reporting limits. For them the air is the clear-day median of the month from AERONET NASA_Ames (35 km SE,
+1,916 days 2007–2025, Version 3 Level 2.0): AOD 550 nm 0.047 (Nov) – 0.096 (Apr), 1,200 m scale height; visual range
+(Koschmieder, 2 %) 75 km on 8 Nov, 43 km in April. `atm.visualRange` = {m, src: 'inf', basis, reportedAtLeastM}; the
+`?qa=env` line says "inferred". Any lower METAR value is used as reported (src 'obs'), its fog slabs as before (their excess
+over the clear air). The extinction is per colour channel (4.1 / 5.3 / 7.9 × 10⁻⁵ m⁻¹ on 8 Nov), so far hills turn
+blue, not grey: green transmittance 0.79 / 0.40 / 0.10 at 5 / 20 / 50 km (M). `?aod=` overrides.
+
+### 9.4 White balance (I): `js/env/white_balance.js`, applied in `engine.js` before bloom and AgX
+
+Bradford adaptation from D65 toward the colour of the direct beam: 0.4 of the way in the cone gains, at most 40 mired (white
+point ≥ 5,150 K), faded out between Sun +1° and −4° and with the share of the beam blocked by cloud. Why partial: full
+adaptation to the light of the scene turns the whole sky cyan (hue 188–194°) and a sunset white; none leaves the horizon khaki.
+Results (M, `test_light.mjs` A-WB): beam 4,132 K → white 5,289 K at the film's time; grey card saturation 0.02 at noon,
+0.04 in the film; sunlit white paint at Sun 2° stays orange (hue 45°, saturation 0.22). `?wb=0` off, `?wb=<degree>` fixed.
+
+Blues in the display curve (I): AgX compresses the largest channel most, so bright blues drift to cyan (sunlit United blue, hue 207,
+displayed at 200). In `agxLook` the green channel of colours with B > G > R moves 40 % (`grade.lookHue`) of the way back to
+its place in the scene colour, fading out toward cyan, magenta and grey: fin top +4°, sky aloft +2°, warm colours unchanged.
+`tools/env/display.mjs` is the JS mirror. The
+assembly scripts no longer add `eq=saturation` (`tools/trailer/track/assemble_track.py`, `long/assemble_long.py`).
+
+### 9.5 Environment probe (M + I): `js/env/atmo/ibl_probe.js`
+
+The probe's lower hemisphere is ray-marched on whatever terrain is loaded (`world.terrain.height`, 96 azimuths × 48 elevations,
+−30° … +9°, to 60 km; `R.refreshIBLProbe()` after a terrain change): airfield, city, hills or bay with measured reflectance
+(Landsat 8/9 Collection 2 Level 2, 8 scenes 23 Oct – 22 Nov 2022–2024, `tools/env/measure_albedo.py`), the bay with
+Fresnel sky reflection, all seen through the haze. Local ground bounce (R3.6) is now relative to that ground, so objects on the
+concrete still get the light of the concrete as rendered. The airfield bake itself is 2.3 × brighter and warmer than the Landsat
+mean: open, terrain track.
+
+### 9.6 Paint (I): `js/three/aircraft.js` `topCoat`
+
+The mirror part of the clear coat is limited to PAINT_F_MAX = 0.10 at grazing angles (0.04 at normal incidence unchanged, glass
+keeps the full Fresnel curve), standing for a weathered, orange-peeled top coat; the pigment under it no longer has its own
+dielectric highlight. Both airliner materials, every livery. Not a gloss measurement of a real aircraft.
+
+### 9.7 Exposure at low Sun (I): `js/env/atmo/exposure.js` `domeShift`
+
+The day exposure was tied to an 18 % grey card lying on the ground. With the Sun 11° up an upright surface facing it gets 3.5 times
+that light, so white paint clipped and the sunlit blue fin displayed at 95 % brightness. The target now moves up by the
+reading of an incident meter's dome (mean of the horizontal and the Sun-facing vertical illuminance): +1.17 EV in the film,
++0.29 EV at Sun 33°, 0 above about 50°, under cloud and at night. The upper bound (+1 EV) follows it; readings below it move 70 % of
+the way. `envInfo().evDome` reports it.
+
+### 9.8 Looking down, Moon, sharpening (V geometry)
+
+- Haze below the horizon takes the colour of the horizon at the SAME ANGLE from the Sun as the view ray (not the same azimuth),
+  faded by the depth of air actually crossed; the extra aerosol lobe is gone. No plume (A-PLUME).
+- Moon: the lit part carries C171's illuminance divided by the LIT area (before: by the whole disc) and is added in front of the
+  sky; the unlit part adds nothing, so it can never be darker than the sky. On 8 Nov: 0.36 % lit, 8.4 cd/m² against
+  43,390 cd/m² of sky, contrast 1.9 × 10⁻⁴ = invisible; full Moon 3,020 cd/m² (A-MOONV).
+- Sharpening (CAS) output is limited to the range of its five taps: no dark ring at the Sun's disc or along lamps.
