@@ -268,7 +268,7 @@ export async function startApp(cfg) {
   const poseST = (tr, P0 = null) => { const T = tr.model && TYPES[tr.model.t] || TYPES.a320; const P = P0 || tr.dockPose || (tr.parkPos ? { x: tr.parkPos[0], z: tr.parkPos[1], hdg: tr.parkHdg } : { x: tr.last.x, z: tr.last.z, hdg: tr.last.hd });
     const h = hdgVec(P.hdg); const k = antOf(T);
     const n = worldToST(P.x + h[0] * k, P.z + h[1] * k), o = worldToST(0, 0), d = worldToST(h[0], h[1]); return { nose: n, dir: [d[0] - o[0], d[1] - o[1]] }; };
-  const traffic = new Traffic({ gates: world.gates, airport: cfg.airport, persist: cfg.mode === 'live', centerlines: cfg.details ? cfg.details.centerlines : null, taxigraph: cfg.taxigraph || null, stands: cfg.stands || null,
+  const traffic = new Traffic({ gates: world.gates, airport: cfg.airport, persist: cfg.mode === 'live', centerlines: cfg.details ? cfg.details.centerlines : null, taxigraph: cfg.taxigraph || null, stands: cfg.stands || null, floorAt: (x, z) => world.terrain.floorAt(x, z),
     onGateChange: (g, tr, opt) => applyGate(g, tr, opt) });
   envCore.setTraffic(traffic);
   // the physical bridges of a stand: its own, or -- for an alternative (MARS) position without bridges of its own, e.g.
@@ -393,7 +393,7 @@ export async function startApp(cfg) {
     return out;
   }
   // ---------------------------------------------------------------- camera
-  const rig = new CameraRig(canvas, { heightAt: (x, z) => world.terrain.height(x, z), onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; } });
+  const rig = new CameraRig(canvas, { heightAt: (x, z) => world.terrain.floorAt(x, z), onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; } });
   const tower = world.towerPos || [-600, GROUND_Y, 300];
   const thr = (n) => RWY.find(r => r.name === n);
   const mid = (a, b) => [(a[0] + b[0]) / 2, GROUND_Y, (a[1] + b[1]) / 2];

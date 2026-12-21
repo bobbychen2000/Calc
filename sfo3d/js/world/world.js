@@ -1,6 +1,7 @@
 import { gl, Mesh, texture, Program, fullscreen } from '../gl.js';
 import { FS_VERT } from '../shaders/common.js';
 import { Terrain, REGION } from './terrain.js';
+import { roadItems } from './terrain_roads.js';
 import { RWY, APT_RECT, computeGates, paintAirportMap, buildMarkingRibbons } from './airfield.js';
 import { V, U, AIRPORT_LAND_ST } from '../geo.js';
 import { makeGlyphAtlas, glyphCode, makeWaveTexture, makeCloudTexture, makeNoiseTexture } from './textures.js';
@@ -40,6 +41,7 @@ export function buildBaseWorld(R, log = console.log, terrainData = null) {
     const m = new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx });
     items.push({ mesh: m, prog: 'ground', uniforms: groundU, bbox: c.bbox, castShadow: false });
   }
+  items.push(...roadItems(terrain, Mesh, false));
   // water: nonuniform grid
   const coords = []; { let x = 0, s = 20; coords.push(0); while (x < 70000) { x += s; s *= 1.08; coords.push(x); coords.unshift(-x); } }
   const n = coords.length; const wpos = new Float32Array(n * n * 3); const widx = [];

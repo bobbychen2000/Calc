@@ -31,6 +31,7 @@ import { Engine, QUALITY3, LITE3 } from './engine.js';
 import { Sky } from './sky.js';
 import { GroundBakes, groundMaterial, waterMaterial } from './ground.js';
 import { objectMaterial } from './objects.js';
+import { roadMaterial } from './roads.js';
 import { markingMaterial } from './markings.js';
 import { loadSignFont, SignBuilder, signMaterials, signMeshes, faceIndex, worldSignAtlasMap, atlasSignMaterial } from './signs.js';
 import { Bridges3 } from './bridges.js';
@@ -451,6 +452,9 @@ export class Renderer3 {
         if (P && m0 && Math.hypot(P[0] - m0.x, P[2] - m0.z) < 1.5 && Math.abs(P[1] - GROUND_Y) < 1.0) m.layers.set(MAST_LAYER);
         // cars on the garage roofs as instanced boxes (review round 2: a mosaic of flat squares read as confetti)
         const cars = garageCars(it.mesh.data, it.model, this.carMat, this.tier); if (cars) { if (it.b3d) cars.userData.b3d = it.b3d; G.add(cars); }
+      } else if (p === 'road') {   // motorways and decks (js/world/terrain_roads.js; terrain lane)
+        if (!this.roadMat) this.roadMat = roadMaterial({ noiseTex: this.noiseTex, reversed: this.engine.reversed });
+        const m = new THREE.Mesh(geometryOf(it.mesh), this.roadMat); m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m);
       } else if (p === 'mark') {
         const m = new THREE.Mesh(geometryOf(it.mesh), this.markMat); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; G.add(m);
       } else if (p === 'sign') this.pendingSigns.push(it);

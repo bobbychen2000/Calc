@@ -81,7 +81,7 @@ def solve(game, raw, water, flat, log=print):
         q, kn = smooth_line(a, before, after); br = np.full(len(q), w['bridge'])
         if w['ext'][0]: br[:np.nonzero(kn == 2)[0][0]] = False
         if w['ext'][1]: br[np.nonzero(kn == len(a) - 3)[0][0] + 1:] = False
-        m = (q[:, 0] > X0 + 30) & (q[:, 0] < X1 - 30) & (q[:, 1] > Z0 + 30) & (q[:, 1] < Z1 - 30)
+        m = (q[:, 0] > X0 + 4) & (q[:, 0] < X1 - 4) & (q[:, 1] > Z0 + 4) & (q[:, 1] < Z1 - 4)
         lab, n = ndi.label(m)
         for c in range(1, n + 1):
             i = np.nonzero(lab == c)[0]
@@ -197,6 +197,52 @@ def couple(S, W, Y):
     return out
 
 
+def smb(W):
+    """San Mateo-Hayward Bridge (CA-92), outside the lidar tiles. Published: 41.1 m vertical and 201.1 m horizontal clearance (NOAA ENC, US harbour
+    band, VERCLR / HORCLR; Coast Pilot 7: 135 ft), the racon at the middle of the channel span, spans 750 / 375 / 292 ft, 9 x 208 ft west and 10 of
+    186-208 ft east of them, high-rise 1.9 mi, trestle 871 spans in 5.1 mi (MTC fact sheet, Wikipedia). MHW y = MSL (0.99 NAVD88) + 0.907 (NOAA 9414458) = 0.90.
+    Everything else is inferred (src inf): girder depths, grades, the trestle's deck height"""
+    MHW, CLR, DEEP, LOW, HI = 0.90, 41.1, 4.6, 6.4, 3058.0; S, P = [], []; rx, rz = (float(v[0]) for v in ll2w([37.5836963], [-122.2516258]))
+    for e in osm('motorways'):
+        if e['id'] not in (42248740, 156047241): continue
+        t = e['tags']; a = way_xz(e); w, n, l, r = width(t); W.append({'id': e['id'], 'tags': t, 'xz': a, 'bridge': True, 'w': w, 'lanes': n, 'ls': l, 'rs': r, 'rank': 0, 'street': False, 'oneway': True})
+        q, kn = smooth_line(a, None, None); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); west = q[0, 0] < q[-1, 0]; s = d if west else d[-1] - d      # distance from the west end
+        sc = float(s[np.argmin(np.hypot(q[:, 0] - rx, q[:, 1] - rz))]); top = MHW + CLR + DEEP; y0 = 7.0; L = 760.0; f = lambda u, rise: rise * np.where(u > L / 2, 1 - (u - L / 4) / (H - L / 4), 1 - u * u / (L * (H - L / 4)))
+        H = sc; yw = y0 + np.maximum(0, f(np.abs(s - sc), top - y0)); H = HI - sc; ye = LOW + np.maximum(0, f(np.abs(s - sc), top - LOW)); y = np.where(s < sc, yw, ye); end = d[-1] - (d if west else d[-1] - d); y = np.where(end < 160, np.minimum(y, 3.6 + (LOW - 3.6) * end / 160), y)
+        tt = tangents(q); u = np.abs(s - sc); dep = np.where(u < 318, DEEP, np.where(s < HI, 2.8, 0.9)); m = len(q); S.append({'way': len(W) - 1, 'xz': q, 'id': np.arange(m), 'br': np.ones(m, bool), 'w': w, 't': tt, 'n': np.column_stack([-tt[:, 1], tt[:, 0]]), 'd': d, 'obs': np.zeros(m, bool), 'tilt': np.zeros(m), 'y': y, 'dep': dep, 'smb': True})
+        FT = 0.3048; at = [-HI]; k = [sc + o * FT for o in (-375 - 375 - 292 - 208 * 9 + 208 * i for i in range(10))] + [sc + o * FT for o in (-375 - 375, -375, 375, 375 + 375, 375 + 375 + 292)] + [sc + (1042 + 200 * i) * FT for i in range(1, 11)]
+        lo_, hi_ = k[0], max(k); k += list(np.arange(lo_ - 36, 20, -36)) + list(np.arange(hi_ + 36, HI, 36)); big = [(v, 1) for v in k] + [(v, 0) for v in np.arange(HI + 5, d[-1] - 20, 5.1 * 1609.34 / 871)]
+        o = np.argsort(s)
+        for v, b in big:
+            x, z, yy, dp = (float(np.interp(v, s[o], c[o])) for c in (q[:, 0], q[:, 1], y, dep)); i = int(np.argmin(np.abs(s - v))); nx, nz = S[-1]['n'][i]
+            for lat in ((-4.4, 4.4) if b else (-6.5, -2.2, 2.2, 6.5)): P.append((x + nx * lat, z + nz * lat, yy - dp + 0.1, 1.5 if b and dp > 3 else 1.1 if b else 0.3))
+    return S, P
+
+
+def piers(S, W, log=print):
+    """columns under the decks (inferred: the plans are not public data): spans of about 30 m, never on another carriageway"""
+    X = np.vstack([s['xz'] for s in S]); sid = np.concatenate([np.full(len(s['id']), k) for k, s in enumerate(S)]); loc = np.concatenate([np.arange(len(s['id'])) for s in S]); T = cKDTree(X); g = Grid(np.load(os.path.join(WORK, 'near_game.npy'))); P = []
+    def free(k, p, r, y):
+        for j in T.query_ball_point(p, 26):
+            q = sid[j]
+            if q == k: continue
+            b = S[q]; e = p - b['xz'][loc[j]]; lon, lat = float(e @ b['t'][loc[j]]), float(e @ b['n'][loc[j]])
+            if abs(lon) < STEP and abs(lat) < b['w'] / 2 + r + 0.6 and b['y'][loc[j]] < y - 1.0: return False
+        return True
+    for k, s in enumerate(S):
+        if s.get('smb'): continue
+        br = np.nonzero(s['br'])[0]
+        if len(br) < 4: continue
+        last = s['d'][br[0]]; end = s['d'][br[-1]]; r = 0.75 if s['w'] > 9 else 0.6; lats = [0.0] if s['w'] < 11 else [-s['w'] * 0.27, s['w'] * 0.27] if s['w'] < 22 else [-s['w'] * 0.33, 0.0, s['w'] * 0.33]
+        for i in br[1:-1]:
+            if s['d'][i] - last < 26 or end - s['d'][i] < 14: continue
+            C = [s['xz'][i] + s['n'][i] * l for l in lats]; y = s['y'][i]; gy = g(np.array([c[0] for c in C]), np.array([c[1] for c in C]))
+            if y - max(gy) < 3.2 or not all(free(k, c, r, y) for c in C): continue
+            for c, l in zip(C, lats): P.append((c[0], c[1], y + s['tilt'][i] * l - s['dep'][i] + 0.1, r))
+            last = s['d'][i]
+    log('columns', len(P)); return P
+
+
 def edges(S, W, log=print):
     """per station: right and left half width (medians and gaps between carriageways closed), covered edges, barriers, clearances"""
     X = np.vstack([s['xz'] for s in S]); sid = np.concatenate([np.full(len(s['id']), k) for k, s in enumerate(S)]); loc = np.concatenate([np.arange(len(s['id'])) for s in S]); T = cKDTree(X)
@@ -229,23 +275,30 @@ def edges(S, W, log=print):
                 if cov: s['fl'][i] |= cv
                 elif gap < 9 and w['oneway']: s[wk][i] = h + gap / 2 + 0.05; s['fl'][i] |= bar | cv; ext += 1      # paved median with a concrete barrier
                 elif s['br'][i]: s['fl'][i] |= bar
-    log('median stations', ext)
+    # second pass with the final widths: no barrier may stand inside another carriageway
+    drop = 0
+    for k, s in enumerate(S):
+        for sd, wk, cv, bar in ((-1, 'wl', F_LCOV, F_LBAR), (1, 'wr', F_RCOV, F_RBAR)):
+            for i in np.nonzero(s['fl'] & bar)[0]:
+                u = sd * (s[wk][i] - 0.2); p = s['xz'][i] + s['n'][i] * u; y = s['y'][i] + s['tilt'][i] * u
+                if any(abs(yy - y) < 1.2 and -S[q]['wl'][j] + 0.35 < lat < S[q]['wr'][j] - 0.35 for q, j, lat, yy in at(k, i, p, y)): s['fl'][i] = (s['fl'][i] & ~bar) | cv; drop += 1
+    log('median stations', ext, 'barriers dropped', drop)
 
 
-def save(W, S, path=None):
+def save(W, S, P, path=None):
     U = {}; names = []
     def nm(t):
         q = t.get('name') or t.get('ref') or t.get('destination') or ''
         if q not in U: U[q] = len(names); names.append(q)
         return U[q]
-    st = np.vstack([np.column_stack([s['xz'], s['y'], s['tilt']]) for s in S]).astype(np.float32); sb = np.vstack([np.column_stack([np.round(np.clip(s['wl'], 0, 25) * 10), np.round(np.clip(s['wr'], 0, 25) * 10), s['fl'], np.zeros(len(s['id']))]) for s in S]).astype(np.uint8)
+    st = np.vstack([np.column_stack([s['xz'], s['y'], s['tilt']]) for s in S]).astype(np.float32); sb = np.vstack([np.column_stack([np.round(np.clip(s['wl'], 0, 25) * 10), np.round(np.clip(s['wr'], 0, 25) * 10), s['fl'], np.round(s['dep'] * 10)]) for s in S]).astype(np.uint8)
     o = 0; R = []
     for s in S:
-        w = W[s['way']]; R.append([o, len(s['id']), w['lanes'], w['rank'], round(w['ls'] * 10), round(w['rs'] * 10), int(w['oneway']), nm(w['tags'])]); o += len(s['id'])
+        w = W[s['way']]; R.append([o, len(s['id']), w['lanes'], w['rank'], round(w['ls'] * 10), round(w['rs'] * 10), int(w['oneway']), nm(w['tags']), {'concrete': 1, 'asphalt': 0}.get(w['tags'].get('surface'), int(w['tags']['highway'] == 'motorway'))]); o += len(s['id'])
     xq = np.round((st[:, 0] + 16384) * 0 + st[:, 0] * 100).astype(np.int32); zq = np.round(st[:, 1] * 100).astype(np.int32)
     dl = lambda a: np.concatenate([a[:1], np.diff(a)]).astype(np.int32)       # delta coded: small numbers compress
     pack.write(path or os.path.join(OUT, 'roads.bin'), {'kind': 'roads', 'names': names, 'src': 'alignment, lanes: OpenStreetMap contributors (ODbL); heights: USGS 3DEP DEM and lidar CA_CaliforniaGaps_3_B23 (public domain)'}, [
-        ('x', 'i32', dl(xq), {'delta': 1, 'q': 0.01}), ('z', 'i32', dl(zq), {'delta': 1, 'q': 0.01}), ('y', 'i32', dl(np.round(st[:, 2] * 100).astype(np.int32)), {'delta': 1, 'q': 0.01}), ('tilt', 'i16', np.round(st[:, 3] * 1e4).astype(np.int16), {'q': 1e-4}), ('sb', 'u8', sb, {}), ('ways', 'i32', np.array(R, np.int32), {})])
+        ('x', 'i32', dl(xq), {'delta': 1, 'q': 0.01}), ('z', 'i32', dl(zq), {'delta': 1, 'q': 0.01}), ('y', 'i32', dl(np.round(st[:, 2] * 100).astype(np.int32)), {'delta': 1, 'q': 0.01}), ('tilt', 'i16', np.round(st[:, 3] * 1e4).astype(np.int16), {'q': 1e-4}), ('sb', 'u8', sb, {}), ('ways', 'i32', np.array(R, np.int32), {}), ('piers', 'f32', np.array(P, np.float32), {})])
     np.savez(os.path.join(WORK, 'roads.npz'), st=st, sb=sb, ways=np.array(R, np.int64), osm=np.array([W[s['way']]['id'] for s in S]))
 
 
@@ -258,8 +311,10 @@ def run(game, raw, water, flat, log=print):
         lab, n = ndi.label(~a)
         for c in range(1, n + 1):
             q = np.nonzero(lab == c)[0]; q = np.arange(max(0, q[0] - 1), min(len(a), q[-1] + 2))
-            if len(q) > 2: out.append({**s, **{k: s[k][q] for k in ('xz', 'id', 'br', 't', 'n', 'gy', 'gt', 'd', 'nb', 'nc', 'obs', 'tilt', 'y', 'lt')}})
-    log(f'{cut} stations drawn by roadways.glb'); edges(out, W, log); save(W, out); return W, out
+            if len(q) >= 2: out.append({**s, **{k: s[k][q] for k in ('xz', 'id', 'br', 't', 'n', 'gy', 'gt', 'd', 'nb', 'nc', 'obs', 'tilt', 'y', 'lt')}})
+    log(f'{cut} stations drawn by roadways.glb')
+    for s in out: s['dep'] = np.full(len(s['id']), 0.9 if W[s['way']]['street'] else 1.7 if s['w'] > 10 else 1.4)
+    Q, P = smb(W); out += Q; edges(out, W, log); P += piers(out, W, log); save(W, out, P); return W, out
 
 
 if __name__ == '__main__':

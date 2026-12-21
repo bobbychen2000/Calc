@@ -81,38 +81,20 @@ const check = (name, ok, info = '') => { n++; if (!ok) fails++; console.log(`${o
   const spec = JSON.parse(fs.readFileSync(path.join(HERE, 'lighting_spec.json'), 'utf8'));
   check('lighting spec: in-pavement runway-edge points not on retired F1 pavement (101 -> 98)', spec.in_pavement.counts.runway_edge === 98, JSON.stringify(spec.in_pavement.counts));
 }
-// ---------------------------------------------------------------- env-14: the Peninsula reservoirs carved into the terrain
+// ---------------------------------------------------------------- env-14: the Peninsula reservoirs in the measured terrain
 {
-  // canvas stub (no masks: the land / water and urban masks are blank; the lakes are 5-14 km inland, away from the Bay)
-  if (!globalThis.document) { const ctx2d = new Proxy({ getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }, { get: (t, k) => k in t ? t[k] : () => {}, set: () => true }); globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx2d }) }; }
-  const { Terrain } = await import('../../js/world/terrain.js'); const { RESERVOIRS } = await import('../../js/env/reservoirs_data.js');
-  const T = new Terrain();
-  for (const L of RESERVOIRS.lakes) {
-    const R = L.ring; const A = R.reduce((s, p, i) => s + p[0] * R[(i + 1) % R.length][1] - R[(i + 1) % R.length][0] * p[1], 0);
-    let inB = 0, inN = 0, outA = 0, outN = 0;
-    for (let i = 0; i < R.length; i += 3) { const a = R[i], b = R[(i + 1) % R.length]; const ex = b[0] - a[0], ez = b[1] - a[1], l = Math.hypot(ex, ez); if (l < 5) continue;
-      const s = A < 0 ? -1 : 1, nx = s * ez / l, nz = -s * ex / l, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;   // outward normal
-      inN++; if (T.height(mx - nx * 30, mz - nz * 30) < L.level_y) inB++; outN++; if (T.height(mx + nx * 100, mz + nz * 100) > L.level_y) outA++; }
-    check(`terrain carved for ${L.name} (level y ${L.level_y}): bed below the water 30 m inside, ground above it 100 m outside (>= 85 %; narrow arms excepted)`, inB / inN >= 0.85 && outA / outN >= 0.85, `inside ${inB}/${inN}, outside ${outA}/${outN}`);
-  }
-  // close-out round 5 (c3 verifier env-14): what the terrain MESH shows - the triangles Terrain.buildMeshes builds (its
-  // grid: step to +-4.2 km, then x1.052 per cell, + the lake-box lines of lakeCell 80 m), interpolated as drawn; the water
-  // is visible where that surface lies below the level (round 3: 94 / 73 / 69 %, the bed only 3 m deep against a bank
-  // rising 0.12 m/m; round 5 bed alone: 95.3 / 86.4 / 85.9 %, the far cells 100-550 m long)
-  const inR = (R, x, z) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xa, za] = R[j], [xb, zb] = R[i]; if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) c = !c; } return c; };
-  for (const step of [15, 30]) {
-    const ch = T.buildMeshes([0, 0], step); const X = new Set(), Z = new Set();
-    for (const c of ch) for (let k = 0; k < c.pos.length; k += 3) { X.add(c.pos[k]); Z.add(c.pos[k + 2]); }
-    const xs = Float64Array.from(X).sort(), zs = Float64Array.from(Z).sort(), nx = xs.length, Hm = new Float32Array(nx * zs.length);
-    const bs = (C, v) => { let lo = 0, hi = C.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (C[m] <= v) lo = m; else hi = m; } return lo; };
-    for (const c of ch) for (let k = 0; k < c.pos.length; k += 3) Hm[bs(zs, c.pos[k + 2] + 1e-3) * nx + bs(xs, c.pos[k] + 1e-3)] = c.pos[k + 1];
-    const meshH = (x, z) => { const i = bs(xs, x), j = bs(zs, z); const u = (x - xs[i]) / (xs[i + 1] - xs[i]), v = (z - zs[j]) / (zs[j + 1] - zs[j]);
-      const a = Hm[j * nx + i], b = Hm[j * nx + i + 1], c = Hm[(j + 1) * nx + i], d = Hm[(j + 1) * nx + i + 1];   // the chunk's diagonals (chunks start on even indices)
-      if ((i + j) & 1) return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
-      return u >= v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u; };
-    const vis = []; for (const L of RESERVOIRS.lakes) { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of L.ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-      let n = 0, b = 0; for (let x = x0; x <= x1; x += 25) for (let z = z0; z <= z1; z += 25) { if (!inR(L.ring, x, z)) continue; n++; if (meshH(x, z) < L.level_y) b++; } vis.push(b / n); }
-    check(`lakes over the built terrain MESH (step ${step}${step === 30 ? ', low / phone' : ', high'}): water visible >= 95 % of each lake`, vis.every(v => v >= 0.95), vis.map(v => (100 * v).toFixed(1) + ' %').join(' / ') + `; ${nx} x ${zs.length} vertices`);
+  // js/world/terrain.js reads data/terrain/*.bin (tools/terrain/): lakes with their level and shore ring from the 3DEP surface
+  const { loadTerrain } = await import('../../js/world/terrain_data.js'); const { Terrain, polySDF } = await import('../../js/world/terrain.js'); const dir = path.join(HERE, '..', '..', 'data', 'terrain');
+  const read = async (f) => { const b = fs.readFileSync(path.join(dir, f + '.bin')); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  // measured levels (NAVD 88, m; USGS 3DEP 1 m hydro-flattened surfaces): Lower / Upper Crystal Springs, San Andreas
+  const WANT = [['Lower Crystal Springs', 84.88], ['Upper Crystal Springs', 84.86], ['San Andreas', 134.35]];
+  for (const tier of ['high', 'low']) {
+    const T = new Terrain(await loadTerrain({ tier, read })); T.buildMeshes();
+    for (const [name, lev] of WANT) {
+      const LL = T.lakes.filter(l => l.name.startsWith(name)); const L = LL.reduce((a, l) => l.area > a.area ? l : a, LL[0]); check(`${name}: level ${lev} m NAVD88 (${tier})`, L && Math.abs(L.navd88 - lev) < 0.1, L ? L.navd88 : 'missing');
+      let n = 0, wet = 0, dry = 0, out = 0; const [x0, z0, x1, z1] = L.box; for (let x = x0 - 60; x <= x1 + 60; x += 25) for (let z = z0 - 60; z <= z1 + 60; z += 25) { const d = polySDF(x, z, L.ring), y = T.meshY(x, z); if (d > 25) { n++; if (y < L.level_y) wet++; } else if (d < -25 && d > -60 && !T.lakes.some(o => o !== L && polySDF(x, z, o.ring) > -25)) { out++; if (y > L.level_y) dry++; } }
+      check(`${name}: drawn terrain below the water 25 m inside, above it 25-60 m outside (>= ${tier === 'high' ? 90 : 80} %: cells of 30-120 m there, ${tier})`, wet / n > (tier === 'high' ? 0.97 : 0.9) && dry / out > (tier === 'high' ? 0.9 : 0.8), `${(100 * wet / n).toFixed(1)} % / ${(100 * dry / out).toFixed(1)} %`);
+    }
   }
 }
 // ---------------------------------------------------------------- env-3: fog aureole profile (js/three/lights.js, CPU mirror)

@@ -27,7 +27,7 @@ def corr_dist(x, z):
     return d
 
 
-def leaves(F, tol0, k, deep, sh0, shk, lakes, roads=None):
+def leaves(F, tol0, k, deep, sh0, shk, lakes, roads=None, rk=0.004):
     M = 4; out = []; cur = np.array([(i, j) for j in range(16) for i in range(16)], np.int64); lev = 4   # (level 4: 480 m cells)
     while len(cur):
         size = 2 * R / 2 ** lev; keep = []; split = []
@@ -41,7 +41,7 @@ def leaves(F, tol0, k, deep, sh0, shk, lakes, roads=None):
             for L in lakes:
                 bb = L['ring'].bounds; near = (x0 < bb[2]) & (x0 + size > bb[0]) & (z0 < bb[3]) & (z0 + size > bb[1]); shore |= near & (h.max((1, 2)) > L['level'] + 0.2) & (h.min((1, 2)) < L['level'] - 0.35)
             cell = size / T; go = (e > tol) | (shore & (cell * 0.35 > sh0 + d * shk)); under = h.max((1, 2)) < -0.3
-            if roads is not None: go |= roads(x0, z0, size) & (cell > 7.6 + d * 0.004)
+            if roads is not None: go |= roads(x0, z0, size) & (cell > 7.6 + d * rk)
             go &= ~under; sp = go & (lev < deep)
             split += [q[sp]]; keep += [q[~sp & ~under]]
         for a in keep:
@@ -96,7 +96,7 @@ def main():
     lakes = [{'ring': Polygon(L['ring']), 'level': L['level']} for L in lk]; S = []; info = {}; roads = road_tiles()
     only = [a for a in sys.argv[1:] if a in TIERS]
     for t, (tol0, k, deep, sh0, shk, f) in TIERS.items():
-        t0 = time.time(); Q = leaves(Field(f), tol0, k, deep, sh0, shk, lakes, roads if f == 'height_hi.bin' else None); a = np.array(Q); c = np.bincount(a[:, 0], minlength=12)
+        t0 = time.time(); Q = leaves(Field(f), tol0, k, deep, sh0, shk, lakes, roads if f == 'height_hi.bin' else None, {'ultra': 0.001, 'high': 0.0016}.get(t, 0.004)); a = np.array(Q); c = np.bincount(a[:, 0], minlength=12)
         info[t] = {'tiles': len(Q), 'vertices': len(Q) * (T + 1) ** 2, 'triangles': len(Q) * 2 * T * T, 'per_level': {int(l): int(n) for l, n in enumerate(c) if n}, 'file': f, 'tol0': tol0, 'tol_per_m': k}
         S.append((t, 'u16', a.astype(np.uint16), {})); print(t, info[t], f'{time.time() - t0:.0f} s', flush=True)
     pack.write(os.path.join(OUT, 'lod.bin'), {'kind': 'lod', 'R': R, 'T': T, 'tiers': info}, S)

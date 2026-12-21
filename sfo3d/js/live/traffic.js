@@ -490,7 +490,8 @@ export function dockPath(T, c, g, S) {
 
 // ---------------------------------------------------------------- traffic
 export class Traffic {
-  constructor({ gates = [], airport = null, delay = DELAY_MS, onGateChange = null, persist = true, centerlines = null, taxigraph = null, stands = null } = {}) {
+  constructor({ gates = [], airport = null, delay = DELAY_MS, onGateChange = null, persist = true, centerlines = null, taxigraph = null, stands = null, floorAt = null } = {}) {
+    this.floorAt = floorAt;   // (x, z) -> the drawn ground, water or road deck there (js/world/terrain.js floorAt; terrain lane)
     this.centerlines = centerlines; this.tracks = new Map(); this.gates = prepGates(gates, stands); this.gateBy = new Map(this.gates.map(g => [g.name, g])); this.taxiways = prepPolys(airport, taxigraph && taxigraph.retired); this.delay = delay; this.delayTarget = delay; this.offset = null;
     this.adaptDelay = true; this.net = new TaxiNet(taxigraph); this.audioDelay = 0; this.audioDelayTarget = 0;
     this.qnh = 1013.25; this.qnhSrc = 'standard'; this.metarQnh = null; this.onGateChange = onGateChange; this.persist = persist;
@@ -2695,6 +2696,13 @@ export class Traffic {
     // an unseen liftoff (lost on the roll): a 1,600 ft/min initial climb from the estimated liftoff point until data returns
     if (p === 'climb' && M.lo && M.lo.synthetic && o.ex > 0 && tr.last && tr.last.t < M.lo.t + 1000) { const s = clamp((t - M.lo.t) / 1000, 0, 90); o.y = Math.max(o.y, GROUND_Y + 8.1 * s * sstep(0, 4, s)); o.vy = 8.1 * sstep(0, 4, s); }
   }
+  // nothing is drawn below the terrain or a road deck (the airfield itself is GROUND_Y). The report altitudes are quantised to 25 ft and the
+  // hills reach 300 ft/min climbers: in the air the body starts to rise up to 3 s before the obstacle (<= 12 m/s), the floor itself is hard
+  keepAbove(c, dt) {
+    const F = this.floorAt(c.x, c.z); let up = 0;
+    if (!c.ground && c.v > 5) { const f = hdgVec(c.psi); for (const s of [1, 2, 3]) up = Math.max(up, this.floorAt(c.x + f[0] * c.v * s, c.z + f[1] * c.v * s)); if (up > c.y && up > GROUND_Y + 0.2) { c.y = Math.min(up, c.y + 12 * dt); if (c.vy < 0) c.vy = 0; } }
+    if (F > GROUND_Y + 0.2 && c.y < F) { c.y = F; if (c.vy < 0) c.vy = 0; if (c.ay < 0) c.ay = 0; this.counters.floorLifts = (this.counters.floorLifts || 0) + 1; }
+  }
   step(tr, tDisp, dt) {
     const o = this.target(tr, tDisp, this._tgt); const D = tr.disp; const T = typeOf(tr);
     let c = tr.ctl;
@@ -2759,6 +2767,7 @@ export class Traffic {
     } else if (o.ground) this.ctlGround(tr, T, c, o, tDisp, dt); else this.ctlAir(tr, T, c, o, tDisp, dt);
     if (this.debug === tr.hex || (this.debugSet && this.debugSet.has(tr.hex))) tr._dbg = { t: tDisp, ox: o.x, oz: o.z, oy: o.y, ovx: o.vx, ovz: o.vz, ovy: o.vy, stop: o.stop, ph: o.phase, ex: o.ex, v: c.v, a: c.a, k: c.k, psi: c.psi, x: c.x, z: c.z, y: c.y, vy: c.vy };
     this.attitude(tr, T, c, o, tDisp, dt);
+    if (this.floorAt) this.keepAbove(c, dt);
     D.x = c.x; D.y = c.y; D.z = c.z; D.gs = Math.abs(c.v); D.vs = c.vy; D.ground = c.ground; D.extrap = o.ex; D.valid = true;
     tr.phase = this.displayPhase(tr, o.phase, tDisp);
     if (tr.phase === 'final' && tr.m.rwy) { const R = RWYN[tr.m.rwy]; const [aa, cc] = rwyCoords(R, c.x, c.z); tr.finalInfo = { R, a: aa, c: cc }; }

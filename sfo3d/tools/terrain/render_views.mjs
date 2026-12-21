@@ -1,6 +1,7 @@
 // Named terrain views of live3.html (or any page) for before / after pairs at the same camera: eye position, azimuth, pitch.
 //   CHROMIUM_KEEP_GL_SWITCHES=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a -s "-screen 0 2560x1440x24" \
 //     env PLAYWRIGHT_MODULE=... ROOT=<sfo3d folder> OUT=<dir> W=960 H=540 FRAMES=10 VIEWS=tower,climb500 PREFIX=after node tools/terrain/render_views.mjs
+//   NOB3D=1: without the airport's building assets (much faster start; terrain work only)
 //   PAGE=live3.html  QS=mode=snapshot&res=1&fixedres=1  VIEWS=name | x/y/z/azimuth/pitch/fov ;-separated custom views via VIEWX
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -10,7 +11,7 @@ export const VIEWS = {   // [eye x, y, z, azimuth deg, pitch deg (down +), verti
   tower: [-741, 60, 331, 300, 3, 40], towersw: [-741, 60, 331, 240, 2, 50], thr28r: [1560, 8, 557, 298, 0.5, 45], climb500: [-2650, 3 + 500 * FT + 6, -1610, 298, 7, 55], climb1500: [-4600, 1500 * FT + 30, -2650, 292, 9, 55],
   bay: [4200, 1000, 2600, 288, 11, 45], sbm: [-1500, 420, -2500, 330, 6, 45], i380: [-1900, 260, -1300, 300, 22, 50], dam: [1750, 260, 9250, 222, 24, 50], smb: [9500, 500, 6800, 95, 10, 50], horizon: [-300, 2500, 1500, 250, 9, 60], west: [-2400, 90, 300, 262, 8, 55] };
 const TY = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' };
-const srv = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'); if (u.pathname === '/api/ping') { r.statusCode = 404; return r.end(); } fs.readFile(path.join(ROOT, decodeURIComponent(u.pathname)), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', TY[path.extname(u.pathname)] || 'application/octet-stream'); r.end(b); }); });
+const srv = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'); if (u.pathname === '/api/ping' || process.env.NOB3D && /buildings3d\/.*\.glb$/.test(u.pathname)) { r.statusCode = 404; return r.end(); } fs.readFile(path.join(ROOT, decodeURIComponent(u.pathname)), (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', TY[path.extname(u.pathname)] || 'application/octet-stream'); r.end(b); }); });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
 const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1).padStart(6), ...a);
 const b = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--js-flags=--max-old-space-size=4000'] });

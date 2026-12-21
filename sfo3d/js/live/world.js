@@ -1,6 +1,7 @@
 // World assembly for SFO Live: terrain, water and city from the base world; airport layout from real data.
 import { gl, Mesh, texture } from '../gl.js';
 import { Terrain, REGION } from '../world/terrain.js';
+import { roadItems } from '../world/terrain_roads.js';
 import { RWY, APT_RECT } from '../world/airfield.js';
 import { V, U, AIRPORT_LAND_ST, stToWorld, GROUND_Y } from '../geo.js';
 import { makeGlyphAtlas, glyphCode, makeWaveTexture, makeCloudTexture, makeNoiseTexture } from '../world/textures.js';
@@ -57,6 +58,7 @@ export function buildLiveWorld(R, airport, log = console.log, opts = {}) {
   };
   const items = [];
   for (const c of chunks) items.push({ mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: 'ground', uniforms: groundU, bbox: c.bbox, castShadow: false });
+  items.push(...roadItems(terrain, Mesh, three)); log('roads ' + JSON.stringify(terrain.roadStats || null) + ' ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
   const coords = []; { let x = 0, s = 20; coords.push(0); while (x < 70000) { x += s; s *= 1.08; coords.push(x); coords.unshift(-x); } }
   const n = coords.length; const wpos = new Float32Array(n * n * 3); const widx = [];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 3; wpos[k] = coords[i]; wpos[k + 1] = 0; wpos[k + 2] = coords[j]; }
