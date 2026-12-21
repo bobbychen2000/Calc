@@ -1,0 +1,32 @@
+{
+ "source": "https://www.ncei.noaa.gov/data/automated-surface-observing-system-five-minute/access/2026/11/asos-5min-KSFO-202611.dat",
+ "licence": "NOAA NCEI ASOS five-minute data: U.S. Government work, public domain",
+ "sha256_raw": "23e2dac6599571f5c74e69b8f9ffed69c766c10fc54cbed8e1cf2b37e7003ba8",
+ "fetched": "2026-12-21",
+ "metar": [
+  {
+   "icaoId": "KSFO",
+   "obsTime": 1794171300,
+   "receiptTime": "2026-11-08T20:55:00Z",
+   "metarType": "METAR",
+   "rawOb": "METAR KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010 RMK AO2 SLP193 T01780133 50008",
+   "src": "ASOS five-minute observation"
+  },
+  {
+   "icaoId": "KSFO",
+   "obsTime": 1794167700,
+   "receiptTime": "2026-11-08T19:55:00Z",
+   "metarType": "METAR",
+   "rawOb": "METAR KSFO 081955Z 06005KT 10SM FEW008 BKN200 17/13 A3013 RMK AO2 SLP203 T01720133",
+   "src": "ASOS five-minute observation"
+  },
+  {
+   "icaoId": "KSFO",
+   "obsTime": 1794164100,
+   "receiptTime": "2026-11-08T18:55:00Z",
+   "metarType": "METAR",
+   "rawOb": "METAR KSFO 081855Z 06004KT 10SM FEW008 BKN200 17/13 A3015 RMK AO2 SLP210 T01720133",
+   "src": "ASOS five-minute observation"
+  }
+ ]
+}

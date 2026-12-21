@@ -1,0 +1,37 @@
+{
+ "about": "Inputs of replay_20261108_2038_2126.json.gz (tools/build3/replay_pack.py, fixed-window mode)",
+ "window": [
+  "2026-11-08T20:38:00Z",
+  "2026-11-08T21:26:00Z"
+ ],
+ "first_event": 1794170281.827,
+ "last_event": 1794173112.326,
+ "events": 473,
+ "aircraft": 255,
+ "output_sha256": "dff4f56f98109187b667df3eb023d78c6dfda3424478fc2a11161225fe08f275",
+ "licence": "ODbL 1.0 (database derived from ADSB.lol data)",
+ "inputs": [
+  {
+   "file": "refs/cache/rec_pack/adsblol_20261108_20.jsonl.xz",
+   "sha256": "ea07dbf4675416a623d7b96daab3647a645f69df7b30a5fa83ef96748f545ec8"
+  },
+  {
+   "file": "refs/cache/rec_pack/adsblol_20261108_21.jsonl.xz",
+   "sha256": "294861acdcd2340160364744fbe7946deed361fd083e23ca6da1ebafb068cd5e"
+  },
+  {
+   "file": "tools/trailer/takeoff/pack/metar_ksfo_20261108.json",
+   "sha256": "5241b6590444ebb42a960b777e7303ae1a11acdaf8b2a22980d198ede10ca83a"
+  },
+  {
+   "file": "tools/trailer/takeoff/pack/routes_20261108.json",
+   "sha256": "39cbe3a20550f0ae32ce82f4664b81468142660bc1f2b16eaa13be97913aabe5"
+  }
+ ],
+ "attribution": {
+  "adsb": "Aircraft data: contains information from ADSB.lol (https://adsb.lol), which is made available here under the Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/).",
+  "routes": "Routes: Virtual Radar Server standing data (https://github.com/vradarserver/standing-data, CC0 1.0).",
+  "metar": "Weather: NOAA NCEI ASOS observations of KSFO (public domain)."
+ },
+ "note": "adsb.lol only, trimmed to 25 nm / 18,000 ft of SFO; one provider response every ~5.5 s, positions time-stamped by the provider (_pt). The packs of November 2026 also merged adsb.fi, whose terms do not allow redistribution."
+}
