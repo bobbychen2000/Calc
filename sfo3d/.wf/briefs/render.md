@@ -11,3 +11,7 @@
   Without CHROMIUM_KEEP_GL_SWITCHES=1 the browser wrapper removes `--use-gl=angle`. Do not export a variable called ARGS: xvfb-run uses that name.
 - Named views: `livetest.mjs` + `tools/build3/job_views.mjs` (`W= H= OUT= FRAMES= VIEWS=...`), in your own worktree. Log to a file, unbuffered; do not pipe through `tail`.
 - At most about 200 virtual-clock frames per browser session (the GPU process grows about 10 MB per frame).
+
+# Large imagery (not in git)
+The NAIP 2024 rasters (`naip_2024_sfo_utm10n.tif`, `naip_2024_world_0.5m.png`) are only in `/home/user/Calc/sfo3d/refs/cache/naip/`: read them there, or symlink
+the single files into your worktree's `refs/cache/naip/`. ADS-B recording packs (`refs/cache/rec_pack/`) are in every worktree.
