@@ -126,8 +126,8 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Moon disc for the sky shader: direction, angular radius, disc basis (right, up: up = the zenith projected on the
  *  disc plane), the Sun direction seen from the Moon, and the luminance of its LIT part = C171's horizontal Moon
  *  illuminance (clear, i.e. × D) / sin(el) / (disc solid angle × lit fraction) (V via C171; the lit part is drawn
- *  uniformly bright, I). C171's illuminance falls much faster with the phase angle than the lit fraction (0.02 % of
- *  the full Moon's at 2 % lit), so by day a thin crescent is far below the luminance of the sky in front of it: it adds
+ *  uniformly bright, I). C171's illuminance falls much faster with the phase angle than the lit fraction (0.03 % of
+ *  the full Moon's at 2.7 % lit), so by day a thin crescent is far below the luminance of the sky in front of it: it adds
  *  nothing visible, and the unlit part adds exactly nothing (no dark disc: the sky in front of the Moon is brighter than
  *  the Moon's night side). Until December 2026 the illuminance was spread over the whole disc. */
 export function moonDisc(st) {

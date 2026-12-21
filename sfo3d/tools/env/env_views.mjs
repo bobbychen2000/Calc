@@ -14,6 +14,7 @@ const RE = process.env.VIEWS ? new RegExp(process.env.VIEWS) : null;
 fs.mkdirSync(OUT, { recursive: true });
 // the film's instant and report (tools/trailer/track/shots3.json d_roll): Sun el ~11 deg, az ~238 deg
 export const FILM_T = '2026-11-08T23:56:22Z', FILM_METAR = 'METAR KSFO 082356Z 30010KT 10SM CLR 17/08 A3010';
+export const TAKEOFF_T = '2026-11-08T21:05:00Z';   // the UAL857 take-off film (Sun el ~35 deg)
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
   const p = path.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)); const f = path.join(ROOT, p);
@@ -30,7 +31,7 @@ const on = (d, up = 0) => [THR[0] + HX * d, 3 + up, THR[1] + HZ * d];
 const POSE = { u777: { hex: 'aad012', d: 60 }, swa: { hex: 'aaa621', d: 330 }, asa: { hex: 'a70333', d: 560 }, jal: { hex: 'a2a41e', d: 800 } };   // dark blue fins: United, Southwest, Alaska; white fin: Japan Airlines
 const tgt = (k, up = 2) => on(POSE[k].d, up);
 // view = { env, look: [target, yaw (compass bearing from target to camera), pitch, dist, fov], ac: airliner whose fin is measured }
-const film = 'film';
+const film = 'film', toff = 'takeoff';
 const chase = (k, off, pitch, dist, fov, up = 2) => ({ env: film, ac: k, look: [tgt(k, up), HDG + off, pitch, dist, fov] });
 const spot = (env, pos, bearing, el, fov, extra = {}) => { // camera at pos looking along compass bearing / elevation: target 1000 m ahead
   const c = Math.cos(el * Math.PI / 180), t = [pos[0] + 1000 * c * Math.sin(bearing * Math.PI / 180), pos[1] + 1000 * Math.sin(el * Math.PI / 180), pos[2] - 1000 * c * Math.cos(bearing * Math.PI / 180)];
@@ -41,6 +42,9 @@ export const VIEWS = {
   fin_777_m4: chase('u777', 176, 4, 85, 42), fin_777_p3: chase('u777', 183, 3, 92, 42), fin_777_p6: chase('u777', 186, 2.5, 100, 42),
   finz_777_m4: chase('u777', 176, 4, 85, 11, 13), finz_777_p3: chase('u777', 183, 3, 85, 11, 13),
   fin_swa_p4: chase('swa', 184, 3, 60, 30), fin_asa_p4: chase('asa', 184, 3, 60, 30), fin_jal_p4: chase('jal', 184, 3, 80, 34), fin_jal_m4: chase('jal', 176, 3, 80, 34),
+  // the aircraft still turning onto the runway (heading 259.8): the fin mirrors the sky 15 deg beside the low Sun (worst case)
+  finsun_777: { ...chase('u777', 183, 3, 92, 42), hdg: 259.8, look: [tgt('u777'), 259.8 + 183, 3, 92, 42] },
+  t_fin_777_p3: { ...chase('u777', 183, 3, 92, 42), env: toff }, t_side_777: { ...chase('u777', 118, 6, 120, 34), env: toff }, t_tower: { env: toff, look: [[-450, 3, 150], 138, 12, 900, 50] },
   side_777: chase('u777', 118, 6, 120, 34), side_777_shade: chase('u777', 250, 6, 120, 34),
   // item 2 / 3: sky at the film's time; tower-height camera
   sky_anti: spot(film, [-1200, 60, -400], 58, 12, 60), sky_90: spot(film, [-1200, 60, -400], 328, 12, 60), sky_sun: spot(film, [-1200, 60, -400], 238, 8, 60),
@@ -67,7 +71,7 @@ if (process.env.SHADERS) { // shader sources (GLSL from three, per program) into
   fs.mkdirSync(`${OUT}/glsl`, { recursive: true }); let ns = 0; await page.exposeFunction('__shader', (src, t) => fs.writeFileSync(`${OUT}/glsl/${String(ns++).padStart(3, '0')}_${t}_${src.length}.glsl`, src));
   await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype, o = P.shaderSource; P.shaderSource = function (sh, src) { window.__shader(src, Math.round(performance.now() / 1000)); return o.call(this, sh, src); }; });
 }
-const firstEnv = VIEWS[names[0]].env; const qEnv = (e) => e === film ? `t=${FILM_T}&metar=${encodeURIComponent(FILM_METAR)}` : `wx=${e}`;
+const firstEnv = VIEWS[names[0]].env; const qEnv = (e) => e === film || e === toff ? `t=${e === film ? FILM_T : TAKEOFF_T}&metar=${encodeURIComponent(FILM_METAR)}` : `wx=${e}`;
 await page.goto(`${BASE}/live3.html?mode=snapshot&quality=${QUAL}&res=1&${qEnv(firstEnv)}${EXTRA}`);
 await page.waitForFunction(() => window.__sfoReady || window.__sfoError, null, { timeout: 0, polling: 500 });
 const err = await page.evaluate(() => window.__sfoError || null); if (err) { console.log('APPERR', err); process.exit(3); }
@@ -78,7 +82,7 @@ await page.evaluate(({ POSE, THR, HX, HZ, HDG }) => {
   const byHex = Object.fromEntries(Object.values(POSE).map(p => [p.hex, p]));
   const orig = SFO.physics.resolve.bind(SFO.physics);
   SFO.physics.resolve = (tr, dt) => { orig(tr, dt); for (const [hex, p] of Object.entries(byHex)) { const t = tr.tracks.get(hex); if (!t || !t.disp) continue; const D = t.disp;
-    D.valid = true; D.ground = true; D.x = THR[0] + HX * p.d; D.z = THR[1] + HZ * p.d; D.hdg = HDG * Math.PI / 180; D.pitch = 0; D.roll = 0; } };
+    D.valid = true; D.ground = true; D.x = THR[0] + HX * p.d; D.z = THR[1] + HZ * p.d; D.hdg = ((hex === POSE.u777.hex && window.__hdg) || HDG) * Math.PI / 180; D.pitch = 0; D.roll = 0; } };
   const pres = SFO.R.present.bind(SFO.R); window.__grab = null;
   SFO.R.present = (w, h) => { pres(w, h); if (window.__grab) { const f = window.__grab; window.__grab = null; const c = SFO.R.canvas; f(c.toDataURL('image/png')); } };
 }, { POSE, THR, HX, HZ, HDG });
@@ -95,6 +99,7 @@ for (const n of names) {
     cur = v.env; await page.evaluate((a) => SFO.qa.look(...a), v.look); await waitFrames(4);
     await page.waitForFunction(() => SFO.R.isComplete(), null, { timeout: 0, polling: 500 });
   }
+  await page.evaluate((h) => { window.__hdg = h; }, v.hdg || null);
   await page.evaluate((a) => SFO.qa.look(...a), v.look); await waitFrames(v.env === film ? FRAMES : FRAMES + 6);
   const url = await page.evaluate(() => new Promise(r => { window.__grab = r; }));
   fs.writeFileSync(`${OUT}/${n}.png`, Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));

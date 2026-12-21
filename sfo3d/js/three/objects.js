@@ -37,8 +37,8 @@
 //      is the WHOLE-airfield mean albedo (renderer3 groundAlb (0.30, 0.27, 0.21): grass and sand, warm) where the pane
 //      faces the concrete apron, SUNLIT where the strip in front of a facade facing away from the sun is in the
 //      building's own shadow. Now the pane mirrors a LOCAL apron: the material's environment radiance (setupEnvironment
-//      below) gets envAdd = gW x G x (kLoc - 1) added, G = the env's ground radiance (sky.js envColor: ground x 0.9, blended
-//      in by gW = smoothstep(0, -0.35, R.y)) and kLoc = (local apron radiance) / G per channel = kG x mix(1, shadeK x svf,
+//      below) gets envAdd = gW x G x (kLoc - 1) added, G = the env's ground radiance (sky.js envColor; since
+//      environment_impl.md §9 without the 0.9 and the 20-deg blend at the horizon: gW = smoothstep(-0.005, -0.03, R.y)) and kLoc = (local apron radiance) / G per channel = kG x mix(1, shadeK x svf,
 //      own): kG = concrete mean / IBL ground albedo (renderer3 apronAlb: the airfield bake averaged over the aux bake's
 //      concrete mask); own = the reflected point lies in the facade's shadow, where only the sky lights it (shadeK =
 //      E_sky / (E_sun + E_sky), renderer3) through the sky view factor svf = (1 + cos t) / 2 that the wall leaves open
@@ -284,9 +284,9 @@ export function objectMaterial(opts) {
       // facing away from the sun's azimuth, which halved the night ground reflection through svf)
       const own = float(1.0).sub(smoothstep(shLen.mul(0.8), shLen, dN)).mul(smoothstep(shLen0.mul(0.8), shLen0.add(1e-3), dN)).mul(smoothstep(0.0, 0.02, sunDir.y));
       const svf = dN.div(length(vec2(dN, hTop))).mul(0.5).add(0.5);
-      const gW = smoothstep(0.0, -0.35, Rw.y).mul(float(1.0).sub(frame)).mul(isWall); // the env's ground blend (sky.js envColor); panes only
+      const gW = smoothstep(-0.005, -0.03, Rw.y).mul(float(1.0).sub(frame)).mul(isWall); // the env shows ground right below the horizon (sky.js envColor, environment_impl.md §9.5; was a 20-deg blend); panes only
       const kLoc = kG.mul(mix(vec3(1.0), shadeK.mul(svf), own)); // local apron radiance / the env's ground radiance G
-      if (envG) { let ea = envG.mul(0.9).mul(kLoc.sub(1.0)).mul(gW); if (AB) ea = ea.mul(float(1.0).sub(AB.x)); envAdd.assign(ea); }
+      if (envG) { let ea = envG.mul(kLoc.sub(1.0)).mul(gW); if (AB) ea = ea.mul(float(1.0).sub(AB.x)); envAdd.assign(ea); }
       rough.assign(mix(hP.mul(0.05).add(0.03), 0.4, mull)); metal.assign(mix(0.0, 0.8, mull));
       ior.assign(mix(2.0, 1.5, frame)); spec.assign(mix(tint, vec3(1.0), frame)); // tint x 1/9 = GLASS_F0 (three: F0 = min(((ior-1)/(ior+1))^2 x specularColor, 1))
       if (AB) specI.assign(mix(float(1.0), AB.y, float(1.0).sub(frame).mul(isWall))); // reflection weight (F0 and F90)

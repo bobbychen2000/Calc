@@ -33,7 +33,7 @@ import { SPEC } from '../../data/sky_spectral.js';
 import { Re, Ra, HR, HM, OZ_H, OZ_W, MIE_G, MIE_EXT, OP_W, OP_H, MS_W, MS_H, MS_MU0, Y_MIN, VIEW_STEPS, opticalPath, msTable, coeffs } from '../env/atmo/sky_spectral.js';
 import { ALBEDO, TAB_W, TAB_H, EL0, EL1 } from '../env/atmo/ibl_probe.js';
 export { skyAmbientCPU };
-const { Fn, uniform, vec2, vec3, vec4, float, uv, texture, texture3D, dot, exp, log, pow, sqrt, max, min, mix, smoothstep, clamp, normalize, length, abs, sin, cos, acos, atan, floor, Loop, If, Break, select, positionWorld, positionWorldDirection, cameraPosition, fract, step } = TSL;
+const { Fn, uniform, vec2, vec3, vec4, float, uv, texture, texture3D, dot, exp, log, pow, sqrt, max, min, mix, smoothstep, clamp, normalize, length, abs, sin, cos, acos, atan, floor, Loop, If, select, positionWorld, positionWorldDirection, cameraPosition, fract, step } = TSL;
 const PI = Math.PI;
 
 // ---------------------------------------------------------------- spectral sky (js/env/atmo/sky_spectral.js)
@@ -285,7 +285,7 @@ export class Sky {
         If(span.greaterThan(0.0), () => {
           const sum = float(0).toVar();   // (jittered per pixel / frame as floodScatter; the CPU mirror takes the midpoints)
           const jit = TSL.interleavedGradientNoise(TSL.screenCoordinate.xy.add(fract(U.time.mul(5.31)).mul(64.0)));
-          for (let k = 0; k < N; k++) sum.addAssign(this.horizDelta(a.add(dir.mul(len.mul(s0.add(span.mul(jit.add(k).div(N))))))));
+          Loop(N, ({ i }) => { sum.addAssign(this.horizDelta(a.add(dir.mul(len.mul(s0.add(span.mul(jit.add(float(i)).div(N)))))).toVar())); });   // (a shader loop: unrolled, the fog was 2/3 of every material's code)
           out.assign(sum.div(N).mul(len).mul(span));
         });
       });
@@ -335,11 +335,11 @@ export class Sky {
         If(span.greaterThan(0.0), () => {
           const sum = float(0).toVar();
           const jit = TSL.interleavedGradientNoise(TSL.screenCoordinate.xy.add(fract(U.time.mul(7.13)).mul(64.0)));
-          for (let k = 0; k < N; k++) {
-            const sk = s0.add(span.mul(jit.add(k).div(N)));
-            const p = a.add(dir.mul(len.mul(sk)));
+          Loop(N, ({ i }) => {
+            const sk = s0.add(span.mul(jit.add(float(i)).div(N))).toVar();
+            const p = a.add(dir.mul(len.mul(sk))).toVar();
             sum.addAssign(this.floodField(p).mul(exp(sig.mul(len).mul(max(sk.sub(sIn), 0.0)).add(tauAbove).negate())));
-          }
+          });
           out.assign(vec3(...FLOOD_COLOR).mul(U.floodI).mul(sum.mul(span.mul(len)).div(N)).mul(sig).div(4 * PI));
         });
         // fog-top glow (look2-6): the camera above the lowest slab, the ray entering its top before it ends
