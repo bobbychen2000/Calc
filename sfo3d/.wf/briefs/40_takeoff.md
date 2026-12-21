@@ -22,3 +22,6 @@ Owner's words: "fancy angle switches and fancy zoom in/out with details and high
    chapters under 30 MB each for mobile.
 7. `estimate`: render hours and disk from measured per-frame costs on this machine, as a range.
 8. Prove it with an animatic (640x360, 6-8 fps) of the whole film and 1440p stills of the 8 hardest moments, on the current scene. The final render waits for the merged v6 scene.
+
+Both films count (owner, 21 Dec 2026): after the take-off film the UAL900 (787-9) arrival film is re-rendered on the same scene with this tool. Keep film.mjs, the camera gate,
+the post-render check, cards, music and assembly free of UAL857-specific assumptions (flight, pack, events and texts come from the shot list file).
