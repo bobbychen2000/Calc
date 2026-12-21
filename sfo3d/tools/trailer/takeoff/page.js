@@ -72,6 +72,8 @@
     const fr = S.scene.frame.bind(S.scene); S.scene.frame = (t, p) => fr(hook.simT, p);
     const rr = S.R.render.bind(S.R); S.R.render = (f, c, t, post) => (F.noGpu ? null : rr(f, F.cam || c, hook.simT, post));
     const cm = S.rig.camera.bind(S.rig); S.rig.camera = () => F.cam || cm();
+    // the coloured dots of vehicles and of aircraft without a 3-D model are user interface, not things on the airport
+    const SL = S.scene.staticLights; if (SL) for (let i = 0; i < SL.length; i++) { const f = SL[i]; if (typeof f === 'function') SL[i] = (...a) => { const L = f(...a); return L && L.some && L.some(q => q.marker) ? L.filter(q => !q.marker) : L; }; }
     if (F.noGpu === undefined) F.noGpu = false;
     for (const e of iv.values()) e.due = B.epoch + e.ms;
     F.X = await import('/js/env/atmo/exposure.js');
