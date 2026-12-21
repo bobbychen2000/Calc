@@ -28,7 +28,7 @@ export function roadMaterial({ noiseTex, reversed, land = null }) {   // land: t
     const k = floor(a.div(lw).add(0.5)), dl = a.sub(k.mul(lw)), P = 48 * FT, D = 12 * FT; const isLane = step(0.5, k).mul(step(k, n.sub(0.5))).mul(float(1).sub(two.mul(step(abs(k.sub(n.mul(0.5))), 0.25))));
     const m = mod(s, P), dash = clamp(m.div(max(fs, 1e-4)).add(0.5), 0, 1).mul(clamp(float(D).sub(m).div(max(fs, 1e-4)).add(0.5), 0, 1)); const dsh = mix(dash, float(D / P), smoothstep(P * 0.3, P * 0.9, fs));
     const h = 3 * 0.0254; const white = line(dl, h, f).mul(isLane).mul(dsh).add(line(a.sub(W), h, f).mul(float(1).sub(E.y))).add(line(a, h, f).mul(float(1).sub(E.x)).mul(two)); const yellow = line(a, h, f).mul(float(1).sub(E.x)).mul(float(1).sub(two)).add(line(abs(a.sub(W.mul(0.5))).sub(0.11), h * 0.7, f).mul(two));
-    const chev = line(mod(s.add(abs(u)), 6.1).sub(3.05), 0.21, max(f, fs)).mul(gore).mul(step(abs(u), L.x.sub(0.25)));
+    const chev = line(mod(s.add(abs(u)), 6.1).sub(3.05), 0.21, max(f, fs)).mul(gore).mul(step(1.5, L.y)).mul(step(abs(u), L.x.sub(0.25))).mul(0.8);
     c.assign(mix(c, vec3(0.62, 0.62, 0.60), clamp(mix(white, chev, gore), 0, 1).mul(0.85))); c.assign(mix(c, vec3(0.62, 0.40, 0.07), clamp(yellow, 0, 1).mul(0.85).mul(float(1).sub(gore))));
     // the edge drop into the ground: gravel and dirt
     c.assign(mix(c, vec3(0.20, 0.17, 0.13), float(1).sub(step(0.5, normalLocal.y)).mul(0.8)));

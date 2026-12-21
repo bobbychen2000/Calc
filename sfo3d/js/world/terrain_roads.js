@@ -49,7 +49,7 @@ export function buildRoads(file, terrain, opts = {}) {
       for (let i = o; i < o + n; i++) { let best = null;
         for (const [k, u] of [[0, ls - hw], [1, hw - rs]]) { const px = x[i] + nx[i] * u, pz = z[i] + nz[i] * u, py = y[i] + tl(i) * u;
           near(px, py, pz, w, (w2, a, b, t, u2, tx, tz) => { const h2 = half(w2), l2 = W[w2 * C + 4] / 10 - h2, r2 = h2 - W[w2 * C + 5] / 10; if (u2 > l2 + 0.45 && u2 < r2 - 0.45) hid[i * 2 + k] = 1;
-            const g = l2 - u2; if (k === 1 && g > 0.15 && g < 7.5 && tx * nz[i] - tz * nx[i] > 0.9 && W[w * C + 6] && W[w2 * C + 6] && (!best || g < best.g)) { const X = x[a] + (x[b] - x[a]) * t + -tz * l2, Z = z[a] + (z[b] - z[a]) * t + tx * l2; best = { g, a: [px, py, pz], b: [X, y[a] * (1 - t) + y[b] * t + tl(a) * l2, Z], s: along[i] }; } }); }
+            const g = l2 - u2; if (k === 1 && g > 0.15 && g < 7.5 && tx * nz[i] - tz * nx[i] > 0.9 && W[w * C + 6] && W[w2 * C + 6] && (!best || g < best.g)) { const X = x[a] + (x[b] - x[a]) * t + -tz * l2, Z = z[a] + (z[b] - z[a]) * t + tx * l2; best = { g, a: [px, py, pz], b: [X, y[a] * (1 - t) + y[b] * t + tl(a) * l2, Z], s: along[i], m: Math.max(W[w * C + 2], W[w2 * C + 2]) }; } }); }
         if (best && !hid[i * 2 + 1]) { (run || (run = [])).push(best); } else if (run) { gores.push(run); run = null; } }
       if (run) gores.push(run); } }
   // only gaps that open from (or close to) a point; at most 160 m of them
@@ -90,7 +90,8 @@ export function buildRoads(file, terrain, opts = {}) {
     }
   }
   if (!legacy) for (const r of goreRuns) { const k = [r[0].a[0], r[0].a[2]]; const key = Math.floor(k[0] / 3000) * 1000 + Math.floor(k[1] / 3000); let b = R.get(key); if (!b || b.n > 60000) { b = new Buf(true); R.set(key, b); (R.all || (R.all = [])).push(b); }
-    r.forEach((q, i) => { const c = [q.g / 2, 1, 0, 0], e = [0, 0, 0, 16], v = b.v(q.a[0], q.a[1] + 0.03, q.a[2], 0, 1, 0, c, e, -q.g / 2, q.s); b.v(q.b[0], q.b[1] + 0.03, q.b[2], 0, 1, 0, c, e, q.g / 2, q.s); if (i) b.idx.push(v - 2, v - 1, v, v - 1, v + 1, v); }); }
+    const hatched = r[0].m >= 3;   // inferred: NAIP shows chevrons at some exits of the main carriageways and none on the connectors looked at
+    r.forEach((q, i) => { const c = [q.g / 2, hatched ? 2 : 1, 0, 0], e = [0, 0, 0, 16], v = b.v(q.a[0], q.a[1] + 0.03, q.a[2], 0, 1, 0, c, e, -q.g / 2, q.s); b.v(q.b[0], q.b[1] + 0.03, q.b[2], 0, 1, 0, c, e, q.g / 2, q.s); if (i) b.idx.push(v - 2, v - 1, v, v - 1, v + 1, v); }); }
   // columns: octagonal, from the soffit into the ground (or the bed)
   const Q = S.piers ? S.piers.data : []; let cols = 0; const cM = new Map();
   for (let i = 0; i < Q.length; i += 4) { const px = Q[i], pz = Q[i + 1], yt = Q[i + 2], r = Q[i + 3]; const yb = Math.min(terrain.meshY(px, pz), yt - 0.5) - 0.8; const k = Math.floor(px / 3000) * 1000 + Math.floor(pz / 3000); let G = cM.get(k); if (!G || G.n > 60000) { G = new Buf(false); cM.set(k, G); (cM.all || (cM.all = [])).push(G); }
@@ -100,7 +101,7 @@ export function buildRoads(file, terrain, opts = {}) {
       const h = (y[i] + tl(i) * u) * (1 - t) + (y[j] + tl(j) * u) * t; if (h > best) best = h; }
     return best; };
   const ribbons = (R.all || []).map(b => b.data()), structures = [...(T.all || []), ...(cM.all || [])].filter(b => b.n).map(b => b.data());
-  return { ribbons, structures, at, stats: { stations: N, gores: goreRuns.length, km: +(km / 1000).toFixed(1), kmBridges: +(kmB / 1000).toFixed(1), columns: cols, lifted, lift1, liftMax: +liftMax.toFixed(2), vertices: ribbons.concat(structures).reduce((a, b) => a + b.pos.length / 3, 0), triangles: ribbons.concat(structures).reduce((a, b) => a + b.idx.length / 3, 0) }, raw: { x, y, z, sb, tilt, ways: W, C } };
+  return { ribbons, structures, at, stats: { stations: N, gores: goreRuns.length, km: +(km / 1000).toFixed(1), kmBridges: +(kmB / 1000).toFixed(1), columns: cols, lifted, lift1, liftMax: +liftMax.toFixed(2), vertices: ribbons.concat(structures).reduce((a, b) => a + b.pos.length / 3, 0), triangles: ribbons.concat(structures).reduce((a, b) => a + b.idx.length / 3, 0) }, raw: { hid, goreRuns, half, x, y, z, sb, tilt, ways: W, C } };
 }
 
 // scene items of the roads for buildLiveWorld / buildBaseWorld; three: js/three/renderer3.js draws the ribbons with the material of
