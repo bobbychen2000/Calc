@@ -330,7 +330,8 @@ export async function startApp(cfg) {
   // (close-out round 7 verifier R7.4.2: rebuilt when a bridge's rest per occupant changes -- ground.js restBridgeField)
   const restBridges = (() => { try { return restBridgeField(world.gates, gateSys, GROUND_Y); } catch (e) { console.warn('bridge solids', e); return null; } })();
   const physics = new GroundPhysics({ paved: pavedMask, building: buildingAt, net: traffic.net, bridges: restBridges });
-  if (new URLSearchParams(location.search).has('wheelspin')) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, R.acr);   // off by default (film renderer)
+  if (new URLSearchParams(location.search).has('pushtug')) (await import('../anim/pushtug.js')).installPushTug(traffic, gateSys, new URLSearchParams(location.search).get('pushtugfrom'));   // off by default (film renderer)
+  { const q = new URLSearchParams(location.search), wheels = q.has('wheelspin'), fans = q.has('fanspin'); if (wheels || fans) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, R.acr, { wheels, fans }); }   // off by default (film renderer)
   traffic.restBridgeAt = restBridges;   // (traffic.js fusInRestBridge: no rest pose accepted past a stop inside a bridge)
   // (close-out round 3 fix round 2, verifier v4: the docked / moving bridges' CURRENT solids, for traffic.js ctlGround's bridge
   // veto -- a moving body never enters another stand's docked tunnel; ground.js liveBridges, the harness sets the same)
@@ -379,7 +380,7 @@ export async function startApp(cfg) {
       const D = tr.disp; v.visible = !(D.alpha < 0.5);   // re-placements fade out / in (traffic.js CUT_S)
       const h = hdgVec(D.hdg); const back = v.T.xMain - antOf(v.T); // model origin = main gear; reported point = antenna
       v.pos = [D.x - h[0] * back, D.y, D.z - h[1] * back]; v.fwd = [h[0], 0, h[1]];
-      v.pitch = D.pitch; v.roll = D.roll; v.gear = D.gear; v.flaps = D.flaps; v.spoilers = D.spoilers; if (D.wheelS !== undefined) v.wheelS = D.wheelS;
+      v.pitch = D.pitch; v.roll = D.roll; v.gear = D.gear; v.flaps = D.flaps; v.spoilers = D.spoilers; if (D.wheelS !== undefined) v.wheelS = D.wheelS; if (D.fanP !== undefined) { v.fanP = D.fanP; v.fanS = D.fanS; }
       if (v.liv !== tr.livery) { v.liv = tr.livery; v._pu = null; }
       const moving = !D.ground || D.gs > 0.5, air = !D.ground, ph = tr.phase;
       // exterior lights per phase (environment step 2: AIM 4-3-24, 14 CFR 91.209; js/env/aircraft_lights.js)

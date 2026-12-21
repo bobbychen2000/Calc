@@ -75,6 +75,7 @@
     if (F.noGpu === undefined) F.noGpu = false;
     for (const e of iv.values()) e.due = B.epoch + e.ms;
     F.X = await import('/js/env/atmo/exposure.js');
+    if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
     const b = S.R.b3d; if (b && b._nearUpdate) { orig.near = b._nearUpdate.bind(b); b._nearUpdate = () => { }; }   // (files are loaded and released between shots only: F.near)
     return { delay: D / 1000, T0: tOf(0) };
   };
@@ -108,7 +109,9 @@
   // one draw at film time T with camera c = {pos, target, fov (rad), near, far, shadowSplits, up}; ctr = global frame number
   F.draw = (T, c, ctr, hexes) => {
     const E = S.R.engine; if (tOf(k) < T || tOf(k - 1) > T + 1e-6) throw new Error('draw outside the grid interval: ' + T);
-    pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
+    // (every draw is one second of wall clock to the renderer: its lamp ramp and its registration uploads, at most two a
+    // second, are then done on the first frame that needs them, in every session)
+    vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
     const q = rafQ; rafQ = []; for (const cb of q) cb(vperf);

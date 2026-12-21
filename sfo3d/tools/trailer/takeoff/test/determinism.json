@@ -5,7 +5,7 @@
  "parked": "../pack/parked_20261108_2038.json",
  "F0": "2026-11-08T20:45:58.662Z",
  "hex": "a28dc8",
- "track": [], "params": { "wheelspin": "1" },
+ "track": [], "params": { "wheelspin": "1", "fanspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280" },
  "fps": 24, "size": [960, 540],
  "blur": { "px": 6, "shutter": 0.5, "max": 40 },
  "shots": [

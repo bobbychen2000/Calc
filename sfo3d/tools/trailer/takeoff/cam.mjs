@@ -107,7 +107,7 @@ export function project(c, w, W, H) { const f = c.dir, r = norm([-f[2], 0, f[0]]
 export function ray(c, px, py, W, H) { const f = c.dir, r = norm([-f[2], 0, f[0]]), u = cross(r, f), t = Math.tan(c.fov * DEG / 2) / (H / 2); return norm(add(f, add(mul(r, (px - W / 2) * t), mul(u, (H / 2 - py) * t)))); }
 
 // ---------------------------------------------------------------- motion blur: how far does the picture move during the shutter?
-const REF = [[0, 5.5, 0], [-36, 6, 0], [-73, 6, 0], [-40, 3.5, 30], [-40, 3.5, -30], [-70, 18, 0], [-32, 0.3, 5], [-32, 0.3, -5], [-14.5, 2.7, 9.7], [-14.5, 2.7, -9.7]];   // (777-300ER-sized; scaled by length)
+const REF = [[0, 5.5, 0], [-36, 6, 0], [-73, 6, 0], [-44, 6.6, 31.5], [-44, 6.6, -31.5], [-70, 18, 0], [-37, 0.3, 5.6], [-37, 0.3, -5.6], [-6.3, 0.3, 0], [-26.6, 2.8, 9.9], [-26.6, 2.8, -9.9]];   // nose, middle, tail, wing tips, fin, trucks, nose wheels, intakes (777-300ER model, metres; scaled by length)
 /** Largest displacement (px, at height H) of anything the frame shows between shutter opening and closing: points at rest at the
  *  frame's corners, edges and centre (on the ground, at the subject's distance and far away: pan, zoom, parallax) and points of
  *  the tracked aircraft in the frame. */

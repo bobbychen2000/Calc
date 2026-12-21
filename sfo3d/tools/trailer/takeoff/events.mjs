@@ -29,3 +29,9 @@ export function eventsOf(rows) {
   }
   return E;
 }
+// the same thresholds as single crossings: [value, threshold, direction]
+export const CROSS = { push: [p => p.gs, 0.3, 1], roll: [p => p.gs, 5 * KT, 1], rotate: [p => p.pitch, Math.PI / 180, 1], liftoff: [p => p.y - GROUND_Y, 0.1, 1], touchdown: [p => p.y - GROUND_Y, 0.1, -1], gear_move: [p => p.gear, 0.995, -1], gear_up: [p => p.gear, 0.005, -1], gear_out: [p => p.gear, 0.005, 1], gear_down: [p => p.gear, 0.995, 1] };
+/** The crossing of an event's threshold in rows [[T, pose], ...] that lies closest to T0, or null. */
+export function crossingNear(rows, event, T0) {
+  const [f, v, s] = CROSS[event]; let best = null; for (let i = 1; i < rows.length; i++) { const a = (f(rows[i - 1][1]) - v) * s, b = (f(rows[i][1]) - v) * s; if (!(a <= 0 && b > 0) && !(s < 0 && a < 0 && b >= 0)) continue; const T = rows[i - 1][0] + (rows[i][0] - rows[i - 1][0]) * Math.min(1, Math.max(0, -a / (b - a || 1))); if (best == null || Math.abs(T - T0) < Math.abs(best - T0)) best = T; } return best;
+}

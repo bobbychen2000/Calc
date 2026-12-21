@@ -1,0 +1,30 @@
+{
+ "schema": "sfo-film/1",
+ "note": "Cameras that must NOT pass the gate: each shot names the rules it has to break (test/selftest.mjs).",
+ "pack": "../pack/replay_20261108_2038_2126.json.gz", "parked": "../pack/parked_20261108_2038.json",
+ "F0": "2026-11-08T20:45:58.662Z", "hex": "a28dc8", "fps": 24, "size": [2560, 1440],
+ "shots": [
+  { "id": "tripod_40m", "expect": ["agl"], "frames": 12, "platform": "tripod", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2100, 40, 200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 20 },
+  { "id": "tower_over_threshold", "expect": ["tower"], "frames": 12, "platform": "tower", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [0, 300, 0] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 20 },
+  { "id": "inside_nacelle", "expect": ["aircraft"], "frames": 12, "platform": "drone", "time": { "T0": 1862 }, "eye": { "in": "ac", "at": [-29, 2.8, 9.9] }, "aim": { "in": "ac", "at": [0, 3, 9] }, "fov": 40 },
+  { "id": "inside_nacelle_onboard", "expect": ["aircraft"], "frames": 12, "platform": "onboard", "time": { "T0": 1862 }, "eye": { "in": "ac", "at": [-29, 2.8, 9.9] }, "aim": { "in": "ac", "at": [0, 3, 9] }, "fov": 40 },
+  { "id": "inside_wing_root", "expect": ["aircraft"], "frames": 12, "platform": "drone", "time": { "T0": 1862 }, "eye": { "in": "ac", "at": [-32, 4.7, 5] }, "aim": { "in": "ac", "at": [0, 5, 0] }, "fov": 40 },
+  { "id": "inside_fin", "expect": ["aircraft"], "frames": 12, "platform": "helicopter", "time": { "T0": 1870 }, "eye": { "in": "ac", "at": [-68, 12, 0] }, "aim": { "in": "ac", "at": [0, 5, 0] }, "fov": 40 },
+  { "id": "onboard_floating", "expect": ["aircraft"], "frames": 12, "platform": "onboard", "time": { "T0": 1862 }, "eye": { "in": "ac", "at": [-30, 16, 0] }, "aim": { "in": "ac", "at": [0, 5, 0] }, "fov": 40 },
+  { "id": "underground", "expect": ["terrain"], "frames": 12, "platform": "tripod", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2100, -6, 200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 20 },
+  { "id": "in_the_terminal", "expect": ["building"], "frames": 12, "platform": "tripod", "time": { "T0": 150 }, "eye": { "in": "ground", "at": [-1230, 2, 330] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 40 },
+  { "id": "behind_the_terminal", "expect": ["sight"], "frames": 12, "platform": "drone", "time": { "T0": 150 }, "eye": { "in": "ground", "at": [-1000, 6, 560] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 20 },
+  { "id": "in_the_bay", "expect": ["water"], "frames": 12, "platform": "tripod", "time": { "T0": 1838 }, "eye": { "in": "ground", "at": [1200, 1, -1900] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 10 },
+  { "id": "on_the_runway", "expect": ["rsa", "pavement"], "frames": 12, "platform": "remote", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [3300, 0.5, 8] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 10 },
+  { "id": "drone_in_rsa", "expect": ["rsa"], "frames": 12, "platform": "drone", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2300, 8, -75] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 30 },
+  { "id": "tripod_in_ofa", "expect": ["rofa"], "frames": 12, "platform": "tripod", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2300, 2, -100] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 30 },
+  { "id": "by_the_taxiway", "expect": ["tsa"], "frames": 12, "platform": "tripod", "time": { "T0": 1200 }, "eye": { "in": "ground", "at": [394, 2, 398] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 30 },
+  { "id": "unknown_name", "expect": ["platform"], "frames": 12, "platform": "Tripod", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2100, 2, 200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 20 },
+  { "id": "no_name", "expect": ["platform"], "frames": 12, "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2100, 2, 200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 20 },
+  { "id": "supersonic_drone", "expect": ["speed", "accel"], "frames": 24, "platform": "drone", "time": { "T0": 1862 }, "eye": { "in": "ground", "keys": [[0, [-900, 60, -400]], [1, [-1400, 60, -700]]] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 50 },
+  { "id": "looks_away", "expect": ["subject"], "frames": 12, "platform": "tripod", "time": { "T0": 1838 }, "eye": { "in": "rwy:28R", "at": [2100, 2, 200] }, "aim": { "in": "rwy:28R", "at": [9000, 200, 900] }, "fov": 10 },
+  { "id": "jet_wake", "expect": ["wake"], "frames": 12, "platform": "tripod", "time": { "T0": 1815 }, "eye": { "in": "acyaw", "at": [-200, 2, 20] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": 30 },
+  { "id": "still_wheels", "expect": ["wheels"], "frames": 12, "platform": "remote", "time": { "T0": 1838 }, "eye": { "in": "acyaw", "at": [-37, 1, 125] }, "aim": { "in": "ac", "at": [-37, 1, 5.6] }, "fov": 6 },
+  { "id": "still_fans", "expect": ["fan"], "frames": 12, "platform": "remote", "time": { "T0": 1838 }, "eye": { "in": "acyaw", "at": [90, 1, 60] }, "aim": { "in": "ac", "at": [-26.6, 2.8, 9.9] }, "fov": 6 }
+ ]
+}
