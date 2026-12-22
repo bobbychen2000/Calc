@@ -10,6 +10,7 @@ cover, floors), `js/world/terrain_roads.js` (roads and bridges), `js/three/city.
 | DEM tiles -> world grids 2.5 / 10 / 30 m | `build_grids.py` | `refs/cache/terrain_work/{near,mid,far}.npy` |
 | height field: airfield plane, shores, lakes, seats under the roads; calls `build_roads.py` | `build_height.py` | `height.npz`, `roads.bin` |
 | the freeways behind both landings of the San Mateo-Hayward Bridge, the bridge itself (replaces and appends strips, NEAR stays as it is) | `fetch_sources.py motorways approach_bridges dem1m_approaches`, `build_approaches.py --lidar`, `build_approaches.py` | `roads.bin` |
+| vehicles on the freeways, the bridge and the airport roads (after every change of `roads.bin`) | `python3 tools/terrain/build_traffic.py` (about 35 s, files of the repository only), then `node --no-warnings tools/terrain/test_traffic.mjs` | `data/terrain/traffic.bin` |
 | shipped height files, mesh quadtrees per tier | `build_lod.py [tier]` | `height_*.bin`, `lod.bin` |
 | land-cover classes | `build_cover.py` | `cover_*.bin` |
 | NAIP 2024 tiles (1.2 m, 0.6 m near San Bruno), lidar returns above ground | `fetch_naip.py`, `fetch_lidar_dsm.py` | `refs/cache/{naip12,naip06}`, `refs/cache/terrain_work/hag` |
@@ -82,6 +83,14 @@ With the look of the land (seconds per frame, median, one browser session per ro
 
 At 2560 x 1440 the browser holds 7.6 GB (largest process 5.6 GB, 1.84 GB of textures); at 960 x 540 it reached 8.6 GB (6.6 GB). The first frame of a session takes 40 - 97 s (29 s before),
 the second about 10 s; the cause was not profiled.
+
+## Road traffic (22 Dec 2026)
+- `build_traffic.py` makes lanes from the road strips, routes over the ramps and a timetable of slots 2 s apart that repeats after 1,024 s; `js/anim/roadtraffic.js` turns a time into
+  the vehicles in view (no state: any moment can be asked for, in any order), `js/three/roadtraffic.js` draws them from one instance buffer. `?roadtraffic=0` switches it off. High tiers only.
+- 21,100 vehicles in the timetable, about 7,000 on the road at once. The header of `traffic.bin` carries check values of `roads.bin`: if they do not match, the app draws no vehicles and says so.
+- Flows: Caltrans AADT 2023 x 6 % for one Sunday early-afternoon hour, both ways [inferred share]; the through lanes of the model carry 12 % less than that on average. Per vehicle type, speed, colour, exit: inferred.
+- Limits: no lane changes; streets carry no vehicles; airport roads carry none below the International Terminal (the passages are closed in the model) and none where the modelled deck stops for
+  some metres; where the two carriageways of US-101 overlap in the road strips the vehicles of the inner lanes keep up to 1.8 m away from the drawn lane.
 
 ## Known limits
 - `roadways.glb` has inferred deck levels. Highest model surface against the nearest lidar deck cluster at 1,071 stations: median -0.7 m, p05 -4.5, p95 +4.9 m

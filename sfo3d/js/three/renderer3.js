@@ -449,7 +449,7 @@ export class Renderer3 {
     this.city = new City(W, { noiseTex: this.noiseTex, night: this.nightE, Q, tier: this.tier }); S.add(this.city.group); tlog('city ' + JSON.stringify(this.city.stats));   // js/three/city.js (terrain lane)
     // vehicles on the freeways, the bridge and the airport roads (?roadtraffic=0: none)
     if (W.terrain && W.terrain.data && W.terrain.data.traffic && new URLSearchParams(location.search).get('roadtraffic') !== '0') { this.roadTraffic = new RoadTraffic({ night: this.nightE, sunDir: E.sunDirU, shadeK: this.shadeK, sky, reversed: E.reversed, shadows: Q.ao === 'prepass' }); S.add(this.roadTraffic.group); }
-    if (this.volumes && E.depthNode) { this.tyreSmoke = new TyreSmokeFx(E, sky, { depthNode: E.depthNode, sunDir: E.sunDirU, shadeK: this.shadeK, reversed: E.reversed }); S.add(this.tyreSmoke.group); }   // (what to draw: scene.tyreSmoke, js/live/app.js)
+    if (this.volumes && E.depthNode) { this.tyreSmoke = new TyreSmokeFx(E, sky, { depthNode: E.depthNode, sunDir: E.sunDirU, shadeK: this.shadeK, reversed: E.reversed, frame: E.shadowFrame || null }); S.add(this.tyreSmoke.group); }   // (what to draw: scene.tyreSmoke, js/live/app.js)
     this.built = true; tlog('static scene built');
     this.b3d = new Buildings3D(this); this.b3d.start(); // loads after the static scene; first-pass buildings until then
     // rain / drizzle particles in the light-sprite pass (js/three/rain.js) and the low cloud-layer planes (environment step 3)

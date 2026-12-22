@@ -10,12 +10,12 @@
 import { THREE, TSL } from './lib.js';
 import { detailNoise } from '../env/atmo/scraps.js';
 import { LIFE, GROUND } from '../anim/tyresmoke.js';
-const { Fn, int, Break, attribute, varying, vec2, vec3, vec4, float, texture3D, exp, pow, sqrt, max, min, mix, clamp, dot, abs, normalize, step, smoothstep, positionGeometry, positionWorld, cameraPosition, cameraViewMatrix, cameraNear, cameraFar, screenUV, If, Loop, select, perspectiveDepthToViewZ } = TSL;
-const MAXN = 24, STEPS = 20, T_EMIT = 0.5, DRAG = 0.30, TAU = 0.35, OPAC = 3.0;
+const { Fn, int, Break, attribute, varying, vec2, vec3, vec4, float, texture3D, exp, pow, sqrt, max, min, mix, clamp, dot, abs, normalize, step, smoothstep, positionGeometry, positionWorld, cameraPosition, cameraViewMatrix, cameraNear, cameraFar, screenUV, screenCoordinate, fract, If, Loop, select, perspectiveDepthToViewZ } = TSL;
+const MAXN = 24, STEP_M = 0.30, STEPS = 38, T_EMIT = 0.5, DRAG = 0.30, TAU = 0.35, OPAC = 3.0;
 // growth of a parcel of age a: half width across and height (m, times the tyre size)
 const wide = (a) => 0.24 + 0.62 * Math.pow(a, 0.75), high = (a) => 0.40 + 1.05 * Math.pow(a, 0.70);
 export class TyreSmokeFx {
-  constructor(E, sky, { depthNode, sunDir, shadeK, reversed }) {
+  constructor(E, sky, { depthNode, sunDir, shadeK, reversed, frame = null }) {
     this.sky = sky; this.group = new THREE.Group(); this.group.name = 'tyre smoke'; this.n = 0; this.tmp = []; this.S = sunDir;
     const n = 32; this.det = new THREE.Data3DTexture(detailNoise(n), n, n, n); Object.assign(this.det, { format: THREE.RedFormat, type: THREE.UnsignedByteType, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, wrapR: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, generateMipmaps: false, unpackAlignment: 1 }); this.det.needsUpdate = true;
     const names = ['iA', 'iB', 'iC', 'iD', 'iE', 'iF', 'iG']; this.attr = names.map(() => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAXN * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; });
@@ -34,13 +34,16 @@ export class TyreSmokeFx {
         const w = pow(a, 0.75).mul(0.62).add(0.24).mul(size).toVar(), h = pow(a, 0.70).mul(1.05).add(0.40).mul(size).toVar(), e = q.z.sub(C.y.mul(a)).toVar();
         const soft = w.div(v).mul(0.9).toVar();       // the ends of the trail are as soft as it is wide
         const rate = smoothstep(soft.negate(), soft.add(0.012), s).mul(exp(max(s, 0.0).div(-0.14))).mul(smoothstep(T_EMIT, T_EMIT * 0.6, s)).mul(smoothstep(-0.004, 0.02, age.sub(s)));
-        const g1 = e.sub(C.z).div(w), g2 = e.add(C.z).div(w), across = exp(g1.mul(g1).mul(-0.5)).add(exp(g2.mul(g2).mul(-0.5))).mul(0.5), yh = q.y.div(h), up = exp(yh.mul(yh).mul(-0.9)).mul(step(0.0, q.y));
-        const b = rate.mul(across).mul(up).toVar(), amp = B.z.mul(OPAC).div(h.mul(1.0)).div(w.mul(2.5066)).mul(h.mul(0.4).add(0.6)).mul(smoothstep(LIFE, LIFE * 0.38, age));
-        if (!noise) return b.mul(amp).mul(0.8);
-        // the noise belongs to the parcel: it stretches with it, rolls slowly, and is offset for every puff
-        const L = w.mul(5.2), m = vec3(s.mul(v).div(w.mul(7.0).add(1.4)).add(B.w.mul(5.3)), q.y.div(L).sub(a.mul(0.16)).add(B.w.mul(3.1)), e.div(L).add(a.mul(0.05)).add(B.w)).toVar();
-        const n1 = texture3D(this.det, m).level(0).r, n2 = texture3D(this.det, m.mul(3.13).add(vec3(0.37, a.mul(-0.21), 0.11))).level(0).r; const nz = n1.mul(0.68).add(n2.mul(0.32)).sub(0.5);
-        return amp.mul(b).mul(clamp(nz.mul(5.0).add(sqrt(b).mul(1.9)).add(0.12), 0.0, 2.2));
+        const amp = B.z.mul(OPAC).div(h).div(w.mul(2.5066)).mul(h.mul(0.4).add(0.6)).mul(smoothstep(LIFE, LIFE * 0.38, age)).mul(rate).toVar();
+        const shape = (sh, hh) => { const g1 = e.sub(sh).sub(C.z).div(w), g2 = e.sub(sh).add(C.z).div(w), yh = q.y.div(hh); return exp(g1.mul(g1).mul(-0.5)).add(exp(g2.mul(g2).mul(-0.5))).mul(0.5).mul(exp(yh.mul(yh).mul(-0.9))).mul(step(0.0, q.y)); };
+        if (!noise) return shape(float(0), h).mul(amp).mul(0.8);
+        const o = float(0.0).toVar(); If(amp.greaterThan(0.004).and(q.y.lessThan(h.mul(2.6))), () => {
+          // the noise belongs to the parcel: it grows with it, rolls slowly, and is offset for every puff. Large waves move the puff about and lift its top, small ones make the billows
+          const L = w.mul(5.6).add(0.5), m = vec3(s.mul(v).div(L).add(B.w.mul(5.3)), q.y.div(L).sub(a.mul(0.16)).add(B.w.mul(3.1)), e.div(L).add(a.mul(0.05)).add(B.w)).toVar();
+          const n0 = texture3D(this.det, vec3(m.x.mul(0.41), a.mul(0.06).add(B.w), m.z.mul(0.3))).level(0).r.sub(0.5).toVar(); const b = shape(n0.mul(w).mul(2.2), h.mul(clamp(n0.mul(2.4).add(0.92), 0.55, 1.35))).toVar();
+          const n1 = texture3D(this.det, m).level(0).r, n2 = texture3D(this.det, m.mul(2.71).add(vec3(0.37, a.mul(-0.21), 0.11))).level(0).r; const nz = n1.mul(0.66).add(n2.mul(0.34)).sub(0.5);
+          o.assign(amp.mul(b).mul(clamp(nz.mul(5.4).add(sqrt(b).mul(1.9)).add(0.15), 0.0, 2.0)));
+        }); return o;
       };
       // the Sun at q under the aircraft: its body and wing as flat shapes at the height of the wing
       const lit = (q, S) => { const k = max(F.x.sub(q.y), 0.0).div(max(S.y, 0.08)), f = q.x.add(S.x.mul(k)).sub(Ex.y), l = abs(q.z.add(S.z.mul(k)).add(Ex.z)), edge = 0.7;
@@ -58,11 +61,12 @@ export class TyreSmokeFx {
         const vz = cameraViewMatrix.mul(vec4(rd, 0.0)).z; t1.assign(min(t1, perspectiveDepthToViewZ(depthNode.sample(screenUV).r, cameraNear, cameraFar).div(min(vz, -1e-3))));
         const col = vec3(0.0).toVar(), Tv = float(1.0).toVar(), len = t1.sub(t0).toVar();
         If(len.greaterThan(0.0), () => {
-          const dt = len.div(STEPS).toVar(), mu = dot(rd, sunDir).toVar(), tm = t0.add(t1).mul(0.5), p1 = hg(mu, 0.62).toVar(), p2 = hg(mu, 0.25).mul(0.8).toVar(), sunL = U.sunColor.mul(sky.cloudShadow(positionWorld)).toVar(), i = float(0.5).toVar(); const fine = vec3(0.86, 0.93, 1.0), many = vec3(0.90, 0.94, 0.97);
-          Loop({ start: int(0), end: int(STEPS), type: 'int', condition: '<' }, () => {
+          const ns = clamp(len.div(STEP_M).ceil(), 10.0, STEPS).toVar(), dt = len.div(ns).toVar(), mu = dot(rd, sunDir).toVar(), tm = t0.add(t1).mul(0.5), p1 = hg(mu, 0.62).toVar(), p2 = hg(mu, 0.25).mul(0.8).toVar(), sunL = U.sunColor.mul(sky.cloudShadow(positionWorld)).toVar(), i = (frame ? fract(fract(dot(screenCoordinate.xy.add(frame.mul(5.588238)), vec2(0.06711056, 0.00583715))).mul(52.9829189)).mul(0.6).add(0.2) : float(0.5)).toVar(); const fine = vec3(0.82, 0.91, 1.0), many = vec3(0.84, 0.89, 0.94);
+          // (the first step is moved by up to 0.6 of its length, another way for every pixel and frame: the pictures of a frame and the temporal antialiasing average the slices away)
+          Loop({ start: int(0), end: int(ns), type: 'int', condition: '<' }, () => {
             const q = o.add(d.mul(t0.add(dt.mul(i)))).toVar(); i.addAssign(1.0); const e = M.dens(q, true).toVar();
             If(e.greaterThan(0.002), () => {
-              const st = exp(e.mul(dt).negate()).toVar(); const L1 = 0.45, L2 = 1.5; const ts = M.dens(q.add(S.mul(0.25)), true).mul(L1).add(M.dens(q.add(S.mul(0.45 + L2 / 2)), false).mul(L2)).toVar(), tu = M.dens(q.add(vec3(0.0, 0.7, 0.0)), false).mul(1.3).toVar(), up = clamp(q.y.div(max(M.Ex.x, 0.5)), 0.0, 1.0);
+              const st = exp(e.mul(dt).negate()).toVar(); const L1 = 0.45, L2 = 1.5; const ts = M.dens(q.add(S.mul(0.25)), true).mul(L1).add(M.dens(q.add(S.mul(0.45 + L2 / 2)), false).mul(L2)).toVar(), tu = M.dens(q.add(vec3(0.0, 0.7, 0.0)), false).mul(1.3).toVar(), up = clamp(q.y.div(max(M.Ex.x.mul(0.8), 0.5)), 0.0, 1.0);
               const J = sunL.mul(M.lit(q, S)).mul(fine.mul(p1.mul(exp(ts.negate()))).add(many.mul(p2.mul(exp(ts.mul(-0.5))))).add(many.mul(float(0.075).div(ts.mul(0.45).add(1.0))))).add(U.skyUp.mul(many).mul(exp(tu.mul(-0.8)).mul(0.50).add(float(0.22).div(tu.mul(0.3).add(1.0))))).add(U.ground.mul(many).mul(float(1.0).sub(up).mul(0.16).add(0.10))).add(U.skyFloor.mul(0.5));
               col.addAssign(J.mul(Tv).mul(float(1.0).sub(st))); Tv.mulAssign(st); If(Tv.lessThan(0.01), () => { Break(); });
             });
@@ -89,7 +93,7 @@ export class TyreSmokeFx {
       if (n >= MAXN || q.d > 6e7) continue; const p = q.p, a = q.age, o = n * 4, size = Math.max(0.45, p.r / 0.64), v = p.v, b = p.body;
       // the wind near the runway (0.7 of the 10 m wind) and the air pressed out from under the wing (1.2 m/s for a 60 m span, dying down)
       const wx = wind[0] * 0.7, wz = wind[1] * 0.7, al = wx * p.dx + wz * p.dz, ac = wz * p.dx - wx * p.dz + p.out * 1.2 * p.span / 60 * (1 - Math.exp(-a / 1.5)) / Math.max(a, 0.05) * 1.5;
-      const W = wide(a) * size * 3 + p.pair / 2, H = high(a) * size * 2.05, drag = v * DRAG * TAU * (1 - Math.exp(-a / TAU)), x0 = -W + Math.min(0, al * a), x1 = Math.min(a, T_EMIT) * v + drag + W * 0.5 + Math.max(0, al * a);
+      const W = wide(a) * size * 3.1 + p.pair / 2, H = high(a) * size * 2.6, drag = v * DRAG * TAU * (1 - Math.exp(-a / TAU)), x0 = -W + Math.min(0, al * a), x1 = Math.min(a, T_EMIT) * v + drag + W * 0.5 + Math.max(0, al * a);
       A[o] = p.x; A[o + 1] = p.z; A[o + 2] = p.dx; A[o + 3] = p.dz; B[o] = a; B[o + 1] = v; B[o + 2] = p.amount; B[o + 3] = p.seed; C[o] = al; C[o + 1] = ac; C[o + 2] = p.pair / 2; C[o + 3] = size;
       D[o] = x0; D[o + 1] = -W + Math.min(0, ac * a); D[o + 2] = x1; D[o + 3] = W + Math.max(0, ac * a); E[o] = H; E[o + 1] = v * a + p.back; E[o + 2] = b.z; E[o + 3] = b.R; F[o] = b.Hc; F[o + 1] = b.back; F[o + 2] = p.L; F[o + 3] = p.span / 2; G[o] = b.back - b.root; G[o + 1] = b.chord; G[o + 2] = b.sweep; G[o + 3] = b.tip; n++;
     }
