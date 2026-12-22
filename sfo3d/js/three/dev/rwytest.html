@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>runway paint filter test</title>
+<!-- Dev check of the runway markings in js/three/ground.js: runwayAt() alone on a flat plane, paint coverage as linear grey.
+     ?eye=x,y,z&az=298&pitch=0.5&fov=45 (camera as in tools/terrain/render_views.mjs). Compare one pixel per pixel against the
+     same view rendered at 5x and averaged: tools/build3/rwy_markings_test.mjs. -->
+<script type="importmap">{ "imports": { "../../gl.js": "../compat/gl.js" } }</script>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block}</style></head><body><script type="module">
+import { THREE, TSL } from '../lib.js';
+import { runwayAt, makeGlyph } from '../ground.js';
+import { textureOf } from '../convert.js';
+import { makeGlyphAtlas, glyphCode } from '../../world/textures.js';
+import { RWY } from '../../world/airfield.js';
+import { rwEndUniform } from '../../live/airport.js';
+import * as geo from '../../geo.js';
+const q = new URLSearchParams(location.search), out = {};
+try {
+  const { Fn, vec2, vec3, vec4, dot, length, fwidth, positionWorld } = TSL;
+  const r = new THREE.WebGPURenderer({ antialias: false, forceWebGL: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; document.body.appendChild(r.domElement); await r.init();
+  const rw = [], info = []; RWY.forEach(k => { rw.push(k.axis, k.c, k.a0, k.a1); info.push(k.disp0, k.disp1, glyphCode(k.name[0]), glyphCode(k.name[1])); });
+  const G = { uRw: rw, uRwInfo: info, uRwEnd: rwEndUniform() }, glyph = makeGlyph(textureOf(makeGlyphAtlas()));
+  const mat = new THREE.MeshBasicNodeMaterial();
+  mat.colorNode = Fn(() => {
+    const xz = positionWorld.xz, st = vec2(dot(xz, vec2(geo.DIR_S[0], geo.DIR_S[2])), dot(xz, vec2(geo.DIR_T[0], geo.DIR_T[2]))).toVar();
+    const R = runwayAt.length === 3 ? runwayAt(st, G, glyph) : runwayAt(st, length(fwidth(xz)).mul(0.7).add(0.001).toVar(), G, glyph); return vec4(vec3(R.m), 1);
+  })();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), mat); m.rotation.x = -Math.PI / 2; m.position.y = geo.GROUND_Y; const scene = new THREE.Scene(); scene.add(m);
+  const [x, y, z] = q.get('eye').split(',').map(Number), az = +q.get('az') * Math.PI / 180, pit = +(q.get('pitch') || 0) * Math.PI / 180;
+  const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 45), innerWidth / innerHeight, 0.5, 20000); cam.position.set(x, y, z); cam.lookAt(x + Math.sin(az) * Math.cos(pit), y - Math.sin(pit), z - Math.cos(az) * Math.cos(pit));
+  for (let i = 0; i < 2; i++) await r.renderAsync(scene, cam);
+  out.ok = true;
+} catch (err) { out.err = String(err && err.stack || err); }
+window.__probe = out;
+</script></body></html>

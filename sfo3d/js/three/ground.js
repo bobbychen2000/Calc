@@ -17,7 +17,7 @@
 import { THREE, TSL } from './lib.js';
 import { POROSITY, ROUGH_FILM, ROUGH_PUDDLE, PUDDLE_ALBEDO } from '../env/atmo/weather_fx.js';
 import { shoreField } from '../env/shore_field.js';   // NAIP shoreline distance for the seawall foam (env-13)
-import { hash12, hash13, hash22, vnoise, fbm2, band } from './tsl/common.js';
+import { hash12, hash13, hash22, vnoise, fbm2 } from './tsl/common.js';
 import { geometryOf, textureOf } from './convert.js';
 import { CITY_RECT, CITYFAR_RECT } from '../world/world.js';
 import { APT_RECT } from '../world/airfield.js';
@@ -315,67 +315,80 @@ export class GroundBakes {
 function bakeMat() { const m = new THREE.NodeMaterial(); m.depthTest = m.depthWrite = false; m.blending = THREE.NoBlending; m.transparent = false; return m; }
 
 // ---------------------------------------------------------------- runway markings (groundfuncs)
-function makeGlyph(glyphTex) {
-  // SDF glyph atlas (textures.js makeGlyphAtlas: 16 cells, 0.5 = edge, 64 atlas px per unit), fwidth AA
-  return (code, gu) => {
-    const t = vec2(code.add(gu.x).div(16.0), float(1.0).sub(gu.y));
-    const d = texture(glyphTex, t).r.sub(0.5);
-    const w = max(fwidth(d), 1e-3).mul(0.75);
-    const inside = step(0.0, gu.x).mul(step(gu.x, 1.0)).mul(step(0.0, gu.y)).mul(step(gu.y, 1.0)).mul(step(code, 14.5));
-    return smoothstep(w.negate(), w, d).mul(inside);
+// Paint is filtered over the pixel's footprint measured along and across the runway separately. At a grazing view a pixel
+// covers metres along the runway and centimetres across it; one isotropic width (the longer of the two) smeared the
+// stripe edges sideways and broke the designation numbers up.
+//   boxCov: exact coverage of the interval [a, b] by a footprint of width f centred on x
+//   pulseCov: the same for stripes of width w repeated every P (x measured from the start of a stripe)
+const boxCov = (x, a, b, f) => { const h = f.mul(0.5); return clamp(min(x.add(h), b).sub(max(x.sub(h), a)).div(f), 0.0, 1.0); };
+const pulseCov = (x, P, w, f) => { const I = t => { const k = floor(t.div(P)); return k.mul(w).add(min(t.sub(k.mul(P)), w)); }; const h = f.mul(0.5); return clamp(I(x.add(h)).sub(I(x.sub(h))).div(f), 0.0, 1.0); };
+const GLYPH_W = 7.2, GLYPH_H = 18.3, GLYPH_N = 8, GLYPH_SD = 64 / 21.9;   // m, m, samples, metres per unit of the distance field (22 atlas px per m)
+export function makeGlyph(glyphTex) {
+  // SDF glyph atlas (textures.js makeGlyphAtlas: 16 cells, 0.5 = edge, 64 atlas px per unit): GLYPH_N samples along the
+  // longer axis of the pixel footprint, each filtered over its share. g = position in the glyph box [m] (x right, y up);
+  // long / short = the footprint's axes in that frame [m per pixel]
+  return (code, g, long, short) => {
+    const uvOf = v => vec2(v.x.div(GLYPH_W * 16), v.y.div(-GLYPH_H)); const gl = uvOf(long).div(GLYPH_N), gs = uvOf(short);
+    const w = clamp(max(length(short), length(long).div(GLYPH_N)), 0.02, 2.0); let sum = float(0);
+    for (let i = 0; i < GLYPH_N; i++) {
+      const p = g.add(long.mul((i + 0.5) / GLYPH_N - 0.5)); const inside = step(0.0, p.x).mul(step(p.x, GLYPH_W)).mul(step(0.0, p.y)).mul(step(p.y, GLYPH_H));
+      const d = texture(glyphTex, vec2(code.add(p.x.div(GLYPH_W)).div(16.0), float(1.0).sub(p.y.div(GLYPH_H)))).grad(gs, gl).r.sub(0.5).mul(GLYPH_SD);
+      sum = sum.add(clamp(d.div(w).add(0.5), 0.0, 1.0).mul(inside));
+    }
+    return sum.div(GLYPH_N).mul(step(code, 14.5));
   };
 }
-// endMarkings(x, y, disp, codes, fw): x = distance from the pavement end inward, y lateral (pilot's right)
-function endMarkings(x, y, disp, codes, fw, glyph) {
-  const ay = abs(y).toVar(); const m = float(0).toVar(); const xt = x.sub(disp).toVar();
+// endMarkings(x, y, disp, codes, F, long, short): x = distance from the pavement end inward, y lateral (pilot's right),
+// F = pixel footprint [m] along x and across y, long / short = the footprint's axes as (y, x) vectors
+function endMarkings(x, y, disp, codes, F, long, short, glyph) {
+  const ay = abs(y).toVar(); const m = float(0).toVar(); const xt = x.sub(disp).toVar(); const fx = F.x, fy = F.y;
   // threshold bar at every end (AC 150/5340-1M Chg 1, 2.9.1.2-2.9.1.5; js/shaders/ground.js): 10 ft on the landing side
   // of the (displaced) threshold, between the edge markings - NAIP 2024 shows it at all eight SFO ends
-  m.assign(max(m, band(xt, 0.0, 3.05, fw).mul(band(ay, -1.0, 29.27, fw))));
+  m.assign(max(m, boxCov(xt, 0.0, 3.05, fx).mul(boxCov(ay, -29.27, 29.27, fy))));
   // displaced threshold: arrowhead row at +-25 / +-75 ft, centreline arrows every 55 m (HANDOFF §4, imagery-measured)
   If(disp.greaterThan(1.0).and(xt.lessThan(0.0)), () => {
-    const xa = xt.negate().sub(5.0);
-    const hwa = xa.mul(2.3 / 12.0); const yy = min(abs(ay.sub(7.62)), abs(ay.sub(22.86)));
-    m.assign(max(m, float(1.0).sub(smoothstep(hwa.sub(fw), hwa.add(fw), yy)).mul(step(0.0, xa)).mul(step(xa, 12.0))));
+    const SL = 2.3 / 12.0; const fe = length(vec2(fy, fx.mul(SL))); const tri = (half, off) => clamp(half.sub(off).div(fe).add(0.5), 0.0, 1.0);
+    const xa = xt.negate().sub(5.0); const yy = min(abs(ay.sub(7.62)), abs(ay.sub(22.86)));
+    m.assign(max(m, tri(xa.mul(SL), yy).mul(boxCov(xa, 0.0, 12.0, fx))));
     const xr = xt.negate().sub(25.0);
     If(xr.greaterThan(0.0).and(x.greaterThan(20.0)), () => {
       const k = floor(xr.div(55.0)); const xl = xr.sub(k.mul(55.0));
       If(x.sub(float(27.0).sub(xl)).greaterThan(12.0).or(k.lessThan(0.5)), () => {
-        const hwc = xl.mul(2.3 / 12.0);
-        const head = float(1.0).sub(smoothstep(hwc.sub(fw), hwc.add(fw), ay)).mul(step(xl, 12.0));
-        const shaft = band(ay, -1.0, 0.45, fw).mul(band(xl, 12.0, 27.0, fw)).mul(step(12.0, xl));
+        const head = tri(xl.mul(SL), ay).mul(boxCov(xl, 0.0, 12.0, fx));
+        const shaft = boxCov(ay, -0.45, 0.45, fy).mul(boxCov(xl, 12.0, 27.0, fx));
         m.assign(max(m, max(head, shaft)));
       });
     });
   });
   // threshold stripes (AC 150/5340-1M 2.5.5): 16 x 5.75 ft, double centre gap
-  const k8 = floor(ay.sub(1.75).div(3.5)); const f8 = ay.sub(1.75).sub(k8.mul(3.5));
-  m.assign(max(m, band(f8, 0.0, 1.75, fw).mul(band(xt, 6.1, 51.8, fw)).mul(step(0.0, k8)).mul(step(k8, 7.5))));
-  // designation: letter then digits
-  const l = floor(codes.div(256.0)), d1 = floor(mod(codes, 256.0).div(16.0)), d2 = mod(codes, 16.0);
-  const inDes = step(60.0, xt).mul(step(xt, 118.0));
-  const gy = xt.sub(94.5).div(18.3);
-  const gl = glyph(l, vec2(y.add(3.6).div(7.2), xt.sub(64.0).div(18.3)));
-  const single = step(14.5, d2);
-  const g1 = glyph(d1, vec2(mix(y.add(8.8), y.add(3.6), single).div(7.2), gy));
-  const g2 = glyph(d2, vec2(y.sub(1.6).div(7.2), gy)).mul(float(1.0).sub(single));
-  m.assign(max(m, max(gl, max(g1, g2)).mul(inDes)));
+  m.assign(max(m, pulseCov(ay.sub(1.75), 3.5, 1.75, fy).mul(boxCov(ay, 0.875, 28.875, fy)).mul(boxCov(xt, 6.1, 51.8, fx))));
+  // designation: letter (nearest the threshold), then the digits
+  If(xt.greaterThan(56.0).and(xt.lessThan(120.0)).and(ay.lessThan(14.0)), () => {
+    const l = floor(codes.div(256.0)), d1 = floor(mod(codes, 256.0).div(16.0)), d2 = mod(codes, 16.0); const single = step(14.5, d2);
+    const g0 = glyph(l, vec2(y.add(3.6), xt.sub(64.0)), long, short);
+    const g1 = glyph(d1, vec2(mix(y.add(8.8), y.add(3.6), single), xt.sub(94.5)), long, short);
+    const g2 = glyph(d2, vec2(y.sub(1.6), xt.sub(94.5)), long, short).mul(float(1.0).sub(single));
+    m.assign(max(m, max(g0, max(g1, g2))));
+  });
   // aiming point (2.6) and touchdown zone bars
-  m.assign(max(m, band(xt, 310.9, 356.6, fw).mul(band(ay, 11.0, 20.1, fw))));
-  const tdz = [[152.4, 3], [457.2, 2], [609.6, 2], [762.0, 1], [914.4, 1]];
-  const ft = ay.sub(10.7); const kt = floor(ft.div(3.35)); const fft = ft.sub(kt.mul(3.35));
-  for (const [x0, nb] of tdz) m.assign(max(m, band(fft, 0.0, 1.83, fw).mul(band(xt, x0, x0 + 22.9, fw)).mul(step(0.0, kt)).mul(step(kt, nb - 0.5))));
+  m.assign(max(m, boxCov(xt, 310.9, 356.6, fx).mul(boxCov(ay, 11.0, 20.1, fy))));
+  const tdz = [[152.4, 3], [457.2, 2], [609.6, 2], [762.0, 1], [914.4, 1]]; const bars = pulseCov(ay.sub(10.7), 3.35, 1.83, fy).toVar();
+  for (const [x0, nb] of tdz) m.assign(max(m, bars.mul(boxCov(ay, 9.94, 9.94 + nb * 3.35, fy)).mul(boxCov(xt, x0, x0 + 22.9, fx))));
   return m;
 }
 // runwayAt: returns {m, rub, flag, local}; runway data are constants read from world.groundU (uRw, uRwInfo, uRwEnd)
-function runwayAt(st, fw, G, glyph) {
+export function runwayAt(st, G, glyph) {
   const rw = G.uRw, info = G.uRwInfo, ends = G.uRwEnd;
+  // pixel footprint in runway axes: Jx / Jy = change of st over one pixel to the right / down; F = its extent along u and v
+  const Jx = dFdx(st).toVar(), Jy = dFdy(st).toVar(); const ext = length(vec2(Jx.x, Jy.x)).toVar(), eyt = length(vec2(Jx.y, Jy.y)).toVar();
+  const fU = float(1).toVar(), fV = float(1).toVar(), axX = float(0).toVar();
   const found = float(0).toVar(); const flag = float(0).toVar(); const m = float(0).toVar(); const rub = float(0).toVar(); const local = vec2(0).toVar();
   const ex = float(0).toVar(), ey = float(0).toVar(), edisp = float(0).toVar(), ecode = float(0).toVar(), x0v = float(0).toVar(), x1v = float(0).toVar(), dvv = float(0).toVar(), d0v = float(0).toVar(), d1v = float(0).toVar();
   for (let i = 0; i < rw.length / 4; i++) {
     const axis = rw[i * 4], c = rw[i * 4 + 1], a0 = rw[i * 4 + 2], a1 = rw[i * 4 + 3];
     const disp0 = info[i * 4], disp1 = info[i * 4 + 1], code0 = info[i * 4 + 2], code1 = info[i * 4 + 3];
     const eA = ends ? ends[i * 4] : 0, lA = ends ? ends[i * 4 + 1] : 0, eB = ends ? ends[i * 4 + 2] : 0, lB = ends ? ends[i * 4 + 3] : 0;
-    const u = axis < 0.5 ? st.x : st.y, v = axis < 0.5 ? st.y : st.x;
+    const u = axis < 0.5 ? st.x : st.y, v = axis < 0.5 ? st.y : st.x; const fu = max(axis < 0.5 ? ext : eyt, 0.01), fv = max(axis < 0.5 ? eyt : ext, 0.002);
     const dv = v.sub(c); const inW = abs(dv).lessThan(30.48);
     let padCond = null;
     if (eA > 0.5) padCond = u.lessThanEqual(a0).and(u.greaterThan(a0 - lA));
@@ -386,13 +399,13 @@ function runwayAt(st, fw, G, glyph) {
       // chevron apexes on the axis every 100 ft (30.48 m), the first 17.0 m beyond the runway end: NAIP 2024 yellow peaks
       // 10L 17.1, 10R 16.6, 28R 17.3, 28L 17.1 m, pitch 30.4-30.6 m (docs/requests/static_geometry_round2.md,
       // bridges_engine.md §2; AC 150/5340-1M Fig. A-9: 100 ft spacing); identical to js/shaders/ground.js (was 15.0 / 29.7)
-      const q = xb.sub(abs(dv)).sub(17.0); const k = floor(q.div(30.48).add(0.5)); const f = q.sub(k.mul(30.48));
-      const chev = float(1.0).sub(smoothstep(float(0.64).sub(fw), float(0.64).add(fw), abs(f))).mul(step(0.0, k));
-      const mm = max(chev, band(xb, 0.0, 0.91, fw)).mul(band(abs(dv), -1.0, 29.9, fw));
+      const q = xb.sub(abs(dv)).sub(17.0); const fq = length(vec2(fu, fv));
+      const chev = pulseCov(q.add(0.64), 30.48, 1.28, fq).mul(step(-15.24, q));
+      const mm = max(chev, boxCov(xb, 0.0, 0.91, fu)).mul(boxCov(abs(dv), -29.9, 29.9, fv));
       m.assign(select(typ.lessThan(1.5), mm, float(0.0))); flag.assign(select(typ.lessThan(1.5), float(2.0), float(3.0))); local.assign(vec2(u, dv));
     });
     If(found.lessThan(0.5).and(inW).and(u.greaterThan(a0)).and(u.lessThan(a1)), () => {
-      found.assign(1.0); flag.assign(1.0);
+      found.assign(1.0); flag.assign(1.0); fU.assign(fu); fV.assign(fv); axX.assign(axis < 0.5 ? 1 : 0);
       const x0 = u.sub(a0), x1 = float(a1).sub(u); const y0 = axis < 0.5 ? dv.negate() : dv;
       const first = x0.lessThan((a1 - a0) * 0.5);
       ex.assign(select(first, x0, x1)); ey.assign(select(first, y0, y0.negate())); edisp.assign(select(first, float(disp0), float(disp1))); ecode.assign(select(first, float(code0), float(code1)));
@@ -403,12 +416,15 @@ function runwayAt(st, fw, G, glyph) {
     });
   }
   If(flag.greaterThan(0.5).and(flag.lessThan(1.5)), () => {
-    const mk = endMarkings(ex, ey, edisp, ecode, fw, glyph).toVar();
+    // footprint axes as (y, x) of the runway-end frame, up to a common sign, which the symmetric sampling does not see
+    // (ex = +-u, ey = -+dv on the x-axis runways and +-dv on the others)
+    const toEnd = J => select(axX.greaterThan(0.5), vec2(J.y.negate(), J.x), J); const jx = toEnd(Jx).toVar(), jy = toEnd(Jy).toVar(); const xLong = dot(jx, jx).greaterThan(dot(jy, jy));
+    const mk = endMarkings(ex, ey, edisp, ecode, vec2(fU, fV), select(xLong, jx, jy).toVar(), select(xLong, jy, jx).toVar(), glyph).toVar();
     // centreline: 120 ft stripes, 80 ft gaps from 120 m past the threshold (existing renderer values)
     const xc = x0v.sub(120.0).sub(d0v);
     const onC = step(d0v.add(120.0), x0v).mul(step(d1v.add(120.0), x1v));
-    mk.assign(max(mk, band(abs(dvv), -1.0, 0.45, fw).mul(band(fract(xc.div(60.96)).mul(60.96), 0.0, 36.58, fw)).mul(onC)));
-    mk.assign(max(mk, band(abs(dvv), 29.27, 30.18, fw)));
+    mk.assign(max(mk, boxCov(abs(dvv), -0.45, 0.45, fV).mul(pulseCov(xc, 60.96, 36.58, fU)).mul(onC)));
+    mk.assign(max(mk, boxCov(abs(dvv), 29.27, 30.18, fV)));
     m.assign(mk);
   });
   return { m, rub, flag, local };
@@ -515,7 +531,7 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const rip = float(1.0).sub(smoothstep(1.6, 2.7, h)).mul(smoothstep(-3.0, -1.0, h)).mul(aptA.a);
     const rk = texture(noiseTex, st.mul(0.35)).r.mul(0.6).add(texture(noiseTex, st.mul(1.1)).g.mul(0.4));
     albedo.assign(mix(albedo, vec3(0.3, 0.28, 0.26).mul(rk.mul(0.8).add(0.5)), rip));
-    const R = runwayAt(st, fw, G, glyph);
+    const R = runwayAt(st, G, glyph);
     const paintM = float(0).toVar(); // marking paint on the runways (no puddles on it; wet surfaces below)
     const n1 = texture(noiseTex, R.local.mul(vec2(0.0012, 0.02))).b, n2 = texture(noiseTex, R.local.mul(vec2(0.02, 0.5))).r;
     If(R.flag.greaterThan(1.5).and(inApt.greaterThan(0.5)), () => {
