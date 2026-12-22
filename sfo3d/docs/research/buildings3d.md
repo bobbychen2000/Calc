@@ -561,8 +561,9 @@ track ends reached, closed and carried by a column within 12 m; door area per fa
 | 2 | 24,762 -> 34,990 | 0 | 127 -> 240 |
 
 24 -> 35 units, `landside.glb` 22.5 -> 25.6 MB, unit files 24 MB in total (loaded per unit within 1,400 m). The same frame with and without the landside group, 960 x 540 on software GL
-(4 threads, one sample each on a shared machine, noise about 0.1 s): Long-Term Parking view 0.55 s before, 0.29 s after of 2.4-2.5 s per frame; Superbay view 0.06 s before,
-0.03 s after of 2.7-2.8 s. The rebuild does not make the frame slower within that noise.
+(4 threads, median of 4 frames, machine shared with other jobs, so differences below 0.2 s say nothing): Long-Term Parking view 2.54 s before (1.99 s without landside),
+2.43 s after (2.14 s without); Superbay view 2.68 s before (2.62 s), 2.82 s after (2.79 s); after only: United base from the air 2.63 s (2.83 s), MOC apron 1.06 s (1.08 s),
+vault hangars 2.05 s (1.91 s). The rebuild does not make the frame slower within that noise.
 
 
 **Known differences from the lidar, not changed here.** The Central Garage roof deck is 14 m too high: 23.6 m in the model (from "81 ft" [pub], definition
