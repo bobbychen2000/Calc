@@ -458,7 +458,7 @@ def section_unit(key):
 
 # the yard tracks run into the maintenance facility through its north wall (OSM building passages); deck level there from the lidar
 PORTAL_WAYS = ('823277497', '823277496', '823277495', '411477430', '823277494')
-PORTAL_W, PORTAL_CLEAR_H = 4.4, 4.9        # train 2.8 m wide, 3.8 m above the deck [pub Innovia 100]; opening inf
+PORTAL_W, PORTAL_CLEAR_H = 3.4, 4.9        # train 2.8 m wide, 3.8 m above the deck [pub Innovia 100]; opening inf
 
 
 def facility_portals(F, sh, cm):
@@ -466,13 +466,13 @@ def facility_portals(F, sh, cm):
     AT = LG.AT; out = []; lev = AT.OBS['guideway']['tracks']
     for w in PORTAL_WAYS:
         p, q = np.array(AT.OSM[w]['pts'][0], float), np.array(AT.OSM[w]['pts'][1], float); d = (q - p) / np.linalg.norm(q - p)
-        near = [r for t in lev.values() for r in (t if isinstance(t, list) else t['pts']) if math.hypot(r[0] - p[0], r[1] - p[1]) < 14 and r[2] > 5]
-        z = float(np.median([r[2] for r in near])) if near else 8.5
+        near = sorted((math.hypot(r[0] - p[0], r[1] - p[1]), r[2]) for t in lev.values() for r in (t if isinstance(t, list) else t['pts']) if math.hypot(r[0] - p[0], r[1] - p[1]) < 14 and r[2] > 5)
+        z = float(np.median([r[1] for r in near[:2]])) if near else 8.5
         P = np.array(F.L(*p)); n = -np.array([d[0], -d[1]]); t = np.array([n[1], -n[0]]); hw = PORTAL_W / 2; z0, z1 = z - 0.9, z + PORTAL_CLEAR_H
         for mb in (sh, cm):
             a, b = P - t * hw, P + t * hw
-            mb.face_dir([(*(a + n * .05), z0), (*(b + n * .05), z0), (*(b + n * .05), z1), (*(a + n * .05), z1)], 'interior', [(0, 0), (1, 0), (1, 1), (0, 1)], (*n, 0))
-            band(mb, a - t * .4, b + t * .4, n, z1, z1 + .5, 0.6, 'door_track'); band(mb, a - t * .4, a, n, 0, z1, 0.6, 'concrete'); band(mb, b, b + t * .4, n, 0, z1, 0.6, 'concrete')
+            mb.face_dir([(*(a - n * .25), z0), (*(b - n * .25), z0), (*(b - n * .25), z1), (*(a - n * .25), z1)], 'interior', [(0, 0), (1, 0), (1, 1), (0, 1)], (*n, 0))
+            band(mb, a - t * .25, b + t * .25, n, z1, z1 + .5, 0.4, 'door_track', back=-.25); band(mb, a - t * .25, a, n, z + .08, z1, 0.4, 'concrete', back=-.25); band(mb, b, b + t * .25, n, z + .08, z1, 0.4, 'concrete', back=-.25)
         out.append(dict(way=w, at=[round(float(p[0]), 2), round(float(p[1]), 2)], deck=round(z, 2)))
     return out
 

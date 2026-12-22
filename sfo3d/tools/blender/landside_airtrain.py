@@ -28,6 +28,7 @@ import sys
 import numpy as np
 import shapely
 import shapely.prepared
+from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import unary_union
 
@@ -306,14 +307,28 @@ def skeleton(mask):
 
 
 # ------------------------------------------------------------------------------------------------ meshes
-def deck_shell(mb, F, poly_w, lev, mat_top='guideway_deck', mat_side='guideway', walls=True, seg=4.0, open_line=None):
+def facility_mouth():
+    """the stretch of the maintenance facility's facade that the yard tracks run through (first to last building passage, + 3.5 m each way)"""
+    a, b = (np.array(OSM[w]['pts'][0], float) for w in ('823277497', '823277494')); d = (b - a) / np.hypot(*(b - a))
+    return a - d * 3.5, b + d * 3.5
+
+
+def deck_shell(mb, F, poly_w, lev, mat_top='guideway_deck', mat_side='guideway', walls=True, seg=4.0, open_line=None, mouth=None):
     """guideway deck on a world polygon: top at lev.h, bottom DECK_T below, trough side walls WALL_H high on every edge.
-    poly_w: world polygon (may have holes). Faces outward; all vertices follow the level field."""
+    poly_w: world polygon (may have holes). Faces outward; all vertices follow the level field. mouth: the facade (two world
+    points) of a building the tracks run into: the deck ends there without a side wall across the tracks."""
     from landside_mesh import tri_poly
     Pw = orient_all(shapely.segmentize(poly_w, seg))
     Lp = F.poly(Pw)
     H = lambda X, Y: float(lev.h(*F.W(X, Y)))
     inner = orient_all(Lp.buffer(-WALL_T, join_style=2)) if walls else Lp
+    at_mouth = lambda a, b: False
+    if walls and mouth is not None:
+        m0, m1 = (np.array(F.L(*q)) for q in mouth); line = LineString([m0, m1]); d = np.array([-(m1 - m0)[1], (m1 - m0)[0]]) / np.hypot(*(m1 - m0))
+        end = Lp.intersection(line.buffer(0.8, cap_style=2))
+        if end.area > 1.0:
+            inner = orient_all(unary_union([Lp] + [affinity.translate(end, *(d * q)) for q in (-0.6, -0.3, 0.3, 0.6)]).buffer(-WALL_T, join_style=2).intersection(Lp))
+            at_mouth = lambda a, b: line.distance(Point(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))) < 0.75 and abs(float(np.dot(np.subtract(b, a), d))) < 0.5 * math.hypot(b[0] - a[0], b[1] - a[1])
     # top cap (inside the side walls) and bottom cap (whole outline)
     for p in polys(inner):
         p = orient_all(shapely.segmentize(p, seg))
@@ -335,8 +350,9 @@ def deck_shell(mb, F, poly_w, lev, mat_top='guideway_deck', mat_side='guideway',
                 ha, hb = H(*a), H(*b)
                 if open_line is not None and open_line.distance(Point(*F.W(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])))) < 0.05:
                     s += L; continue          # cut by another asset (the deck continues inside it): no end face
-                mb.face([(a[0], a[1], ha - DECK_T), (b[0], b[1], hb - DECK_T), (b[0], b[1], hb + top_off), (a[0], a[1], ha + top_off)], mat_side,
-                        [(s / 4.0, -DECK_T / 4.0), ((s + L) / 4.0, -DECK_T / 4.0), ((s + L) / 4.0, top_off / 4.0), (s / 4.0, top_off / 4.0)])
+                to = 0.0 if at_mouth(a, b) else top_off
+                mb.face([(a[0], a[1], ha - DECK_T), (b[0], b[1], hb - DECK_T), (b[0], b[1], hb + to), (a[0], a[1], ha + to)], mat_side,
+                        [(s / 4.0, -DECK_T / 4.0), ((s + L) / 4.0, -DECK_T / 4.0), ((s + L) / 4.0, to / 4.0), (s / 4.0, to / 4.0)])
                 s += L
     if not walls:
         return
@@ -352,6 +368,7 @@ def deck_shell(mb, F, poly_w, lev, mat_top='guideway_deck', mat_side='guideway',
                 if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
                 if open_line is not None and open_line.distance(Point(*F.W(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])))) < WALL_T + 0.05:
                     continue
+                if at_mouth(a, b): continue
                 ha, hb = H(*a), H(*b)
                 mb.face([(b[0], b[1], hb), (a[0], a[1], ha), (a[0], a[1], ha + WALL_H), (b[0], b[1], hb + WALL_H)], mat_side,
                         [(0, 0), (1, 0), (1, 0.3), (0, 0.3)])
@@ -1222,17 +1239,17 @@ def build(clip_world, building_outlines, Bldg, Part, dim, station_exclude=None, 
                      not_modelled=['walkways / railings of single-track sections', 'lamp posts, cable trays, power-rail details',
                                    'stair / elevator towers of the terminal-area stations (positions not measured)',
                                    'Grand Hyatt enclosed bridge, LTP pedestrian bridge (positions not measured)'])
-            F = B.F
+            F = B.F; fac_w = facility_mouth()
             sh = MB(key + '_deck')
             if not part.is_empty:
-                deck_shell(sh, F, part, lev, open_line=clip.boundary if not clip.is_empty else None)
+                deck_shell(sh, F, part, lev, open_line=clip.boundary if not clip.is_empty else None, mouth=fac_w)
             det0, det1 = MB(key + '_piers0'), MB(key + '_piers1')
             trk0, trk1, rails0 = MB(key + '_track0'), MB(key + '_track1'), MB(key + '_rails0')
             coarse = MB(key + '_L2')
             if not part.is_empty:
                 # LOD2 keeps the trough walls (review r1: the LOD2 tiles were 1.1 m low without them)
                 deck_shell(coarse, F, part.simplify(0.6, preserve_topology=True), lev, walls=True, seg=12.0,
-                           open_line=clip.boundary if not clip.is_empty else None)
+                           open_line=clip.boundary if not clip.is_empty else None, mouth=fac_w)
             if not part.is_empty:
                 guide_beams(trk0, F, part, lev, lod=0, rails=rails0)
                 guide_beams(trk1, F, part, lev, seg=8.0, lod=1)
