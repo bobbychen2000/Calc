@@ -39,12 +39,12 @@ const mid = (...a) => [0, 1, 2].map(k => a.reduce((s, p) => s + p[k], 0) / a.len
 
 // ---------------------------------------------------------------- the pieces of the two gears
 // Box of a piece relative to the middle of its truck: x0..x1 forward, y0..y1 up from the axle, w0..w1 outboard (negative =
-// inboard); n = triangles. The FlightGear 777-200ER and -300ER carry the same gear, piece for piece. -> bone suffix
+// inboard); n = triangles; wheel = it is a wheel (the -200ER's have few triangles). The FlightGear 777-200ER and -300ER carry the same gear, piece for piece. -> bone suffix
 // ('' = the leg itself, null = part of the airframe)
 function part777(r) {
   const cx = (r.x0 + r.x1) / 2;
   if (r.w1 - r.w0 > 4) return null;                                                                  // the beam the trunnion sits on
-  if (r.n > 2000 || r.y1 < 0.16 || (r.x0 < -1.45 && r.y1 < 1.1)) return 'Truck';                     // wheels, axles, beam, brake rods, hose frame at the rear axle
+  if (r.wheel || r.n > 2000 || r.y1 < 0.16 || (r.x0 < -1.45 && r.y1 < 1.1)) return 'Truck';                     // wheels, axles, beam, brake rods, hose frame at the rear axle
   if (r.y1 < 1.62 && Math.abs(cx) < 0.1 && r.n < 40) return 'Slide';                                  // piston and its foot
   if (r.n === 40 && r.x1 < -0.7) return 'Tq1';                                                       // pin of the torque links
   if (r.n === 12 && r.x0 < -0.9 && r.x1 < 0.05 && r.w0 > -0.4) return r.y0 > 0.9 ? 'Tq1' : 'Tq2';
@@ -55,7 +55,7 @@ function part777(r) {
   return '';
 }
 const part738 = (r) => (r.n === 127 ? 'Br1' : r.n === 107 ? 'Br2' : '');
-const nose777 = (r) => (r.n > 2000 || r.y1 < 0.17 || (r.n === 32 && r.y1 < 1.45 && r.y0 < 0) ? 'Slide' : r.n === 12 && r.x0 < -0.4 && r.y0 < 1.6 && r.x1 - r.x0 > 0.4 ? (r.y0 > 0.7 ? 'Tq1' : 'Tq2') : '');
+const nose777 = (r) => (r.wheel || r.n > 2000 || r.y1 < 0.17 || (r.n === 32 && r.y1 < 1.45 && r.y0 < 0) ? 'Slide' : r.n === 12 && r.x0 < -0.4 && r.y0 < 1.6 && r.x1 - r.x0 > 0.4 ? (r.y0 > 0.7 ? 'Tq1' : 'Tq2') : '');
 // Side brace of the 777 model: with the knee where the model has it (half way) and the upper end where it is, the folded brace
 // stands 0.9 m out of the wing's upper skin, or hangs 0.7 m below its lower one if it folds the other way (and then the lock links do
 // not reach). So the upper end sits 0.31 m higher and 0.40 m further inboard (inside the body fairing) and the knee at 0.655 of the
@@ -63,6 +63,7 @@ const nose777 = (r) => (r.n > 2000 || r.y1 < 0.17 || (r.n === 32 && r.y1 < 1.45 
 // difference of the two lengths), the lock links reach too, and every part of the brace stays inside the wing. inf: checked by
 // tools/models/test_gear_rig.mjs; the lower end, on the leg, is the model's own. (Model units, 0.993 m.)
 export const BRACE777 = { up: 0.31, in: 0.40, f: 0.655, sag: 0.02, lockSag: 0.05 };
+export const FS777 = 1.36; const FS_CUT = -0.45;                               // hose scissors: knee this much further from the line between their ends; hoses bend this far above it
 // nose3: deg the nose leg folds further than gearPivots finds (98 % of the tyres above the belly): clear of the shut doors, which are 2 cm thick
 const TABLE = { b77w: { main: part777, nose: nose777, brace: BRACE777, nose3: 3 }, b772: { main: part777, nose: nose777, brace: BRACE777, nose3: 3 }, b738: { main: part738, nose: () => '' } };
 
@@ -85,7 +86,7 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
       const m = mid([c.b[0], c.b[1], c.b[2]], [c.b[3], c.b[4], c.b[5]]), roles = {}; for (const i of c.v) { const r = Math.round((extra[i * 4] - zone[i]) / 0.05); roles[r] = (roles[r] || 0) + 1; }
       const L = legs.find(l => (l.q === 'n') === (m[0] > noseX) && (l.q === 'n' || (l.sg > 0) === (m[2] > 0))), role = +Object.keys(roles).reduce((a, b) => (roles[b] > roles[a] ? b : a)), belly = c.zone === 4 && (role === 7 || role === 8);
       if (belly) { put(c, role, role === 7 ? 'doorP' : 'doorS'); doorOf(rig, pos, c, role === 7 ? 'doorP' : 'doorS', role === 7 ? -1 : 1); continue; }
-      const w = [c.b[2], c.b[5]].map(z => (z - L.C[2]) * L.sg), r = { n: c.tri, zone: c.zone, x0: c.b[0] - L.C[0], x1: c.b[3] - L.C[0], y0: c.b[1] - L.C[1], y1: c.b[4] - L.C[1], w0: Math.min(...w), w1: Math.max(...w) };
+      const w = [c.b[2], c.b[5]].map(z => (z - L.C[2]) * L.sg), r = { n: c.tri, zone: c.zone, wheel: W.includes(c), x0: c.b[0] - L.C[0], x1: c.b[3] - L.C[0], y0: c.b[1] - L.C[1], y1: c.b[4] - L.C[1], w0: Math.min(...w), w1: Math.max(...w) };
       const known = role !== 4 || (role === 4 && Object.keys(roles).length > 1 && L.q !== 'n'), sfx = role === 0 || !known ? null : (L.q === 'n' ? T.nose : T.main)(r);
       if (sfx === null) { put(c, 4, ''); continue; }
       (by[L.q][sfx] ||= []).push(c);
@@ -111,7 +112,12 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
       for (const c of Q.hoseAft || []) { const y = (i) => pos[i * 3] - L.C[0]; put(c, L.role, q + 'Truck'); put(c, L.role, q + 'Hs', i => y(i) > -1.62); }
       if (Q.hoseAft) { const z = L.C[2]; leg.bars.push({ bone: q + 'Hs', A: [L.C[0] - 0.17, L.C[1] + 2.235, z], B: [L.C[0] - 1.72, L.C[1] + 0.725, z], on: [q, q + 'Truck'] }); }
       for (const c of Q.hoseMid || []) { put(c, L.role, q); if (tq) { put(c, L.role, q + 'Tq2', i => pos[i * 3 + 1] <= tq.K[1]); put(c, L.role, q + 'Tq1', i => pos[i * 3 + 1] > tq.K[1] && pos[i * 3 + 1] < L.C[1] + 1.70); } }
-      for (const c of Q.hoseFwd || []) { put(c, L.role, q + 'Fs1'); if (fs) put(c, L.role, q + 'Fs2', i => pos[i * 3 + 1] < fs.K[1] - 0.2); }
+      // hose scissors ahead of the leg: 1.74 long, they would not reach a leg that is 0.50 longer: their knee stands 0.17 further forward (inf)
+      if (fs) {
+        const K = fs.K.map((v, k) => v + (FS777 - 1) * (v - (fs.A[k] + fs.B[k]) / 2) * (k === 2 ? 0 : 1)), M1 = stretchT(fs.A, fs.K, fs.A, K), M2 = stretchT(fs.K, fs.B, K, fs.B), y0 = fs.K[1] + FS_CUT, mv = (i, M) => { const p = at(M, [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]); for (let k = 0; k < 3; k++) pos[i * 3 + k] = p[k]; };
+        for (const c of Q.hoseFwd || []) { put(c, L.role, q + 'Fs1'); put(c, L.role, q + 'Fs2', i => pos[i * 3 + 1] < y0); for (const i of c.v) mv(i, pos[i * 3 + 1] < y0 ? M2 : M1); }
+        for (const [n, M] of [['Fs1', M1], ['Fs2', M2]]) for (const c of Q[n]) for (const i of c.v) mv(i, M); fs.K = K;
+      }
       // the piston ends just inside its cylinder: its upper ring is moved up, out of sight, so that a longer leg shows no gap
       for (const c of Q.Slide || []) { if (c.tri > 40 || c.b[4] - L.C[1] < 1.2) continue; const top = c.b[4]; for (const i of c.v) if (pos[i * 3 + 1] > top - 0.02) pos[i * 3 + 1] += main ? 0.75 : 0.45; }
     }

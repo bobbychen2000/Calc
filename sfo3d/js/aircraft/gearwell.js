@@ -13,6 +13,7 @@
 // deep, nothing open further forward. inf: that a second pair ahead of it shuts again once the leg is down, its length (long
 // enough for the wheels when they are up), and what the bays look like inside.
 import { rotAbout, at } from './gearmotion.js';
+const SUNK = 0.07;                                                            // the front doors and the bay above them are built this far inside the skin: shut, nothing of them may show, and the noses have hollows
 const OFF = 0.012;                                                            // patches and shut doors: distance from the skin (model units, about 1 m)
 // nose: x of the axle (null = from the rig), half = half width of the opening, rear / front = its two parts, metres ahead of the axle
 const WELLS = {
@@ -36,20 +37,20 @@ export function addWells(key, S, R) {
   const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
   if (W.nose) {
-    const w = W.nose, xa = w.axle ?? R.rig.nose.C[0], h = w.half, on = (off) => (x, z) => { const q = skin(x, z).lo; return q && { p: [x + q.n[0] * off, q.y + q.n[1] * off, z + q.n[2] * off], n: q.n, uv: q.uv, m: q.m }; };
+    const w = W.nose, xa = w.axle ?? R.rig.nose.C[0], h = w.half, on = (off, up = 0) => (x, z) => { const q = skin(x, z).lo; return q && { p: [x + q.n[0] * off, q.y + q.n[1] * off + up, z + q.n[2] * off], n: q.n, uv: q.uv, m: q.m }; };
     // dark openings: the rear one is drawn outside the skin and pulled in when the doors are shut, the front one the other way round
     const covers = R.rig.covers ||= [];
     sheet(span(xa + w.rear[0], xa + w.rear[1], 8), span(-h, h, 10), on(OFF), dark, 'nWell'); covers.push({ bone: 'nWell', move: [0, 3 * OFF, 0], seq: 'doorDown', when: 0 });
-    sheet(span(xa + w.front[0], xa + w.front[1], 10), span(-h, h, 10), on(-OFF), dark, 'nWellF'); covers.push({ bone: 'nWellF', move: [0, -2 * OFF, 0], seq: 'door', when: 1 });
+    sheet(span(xa + w.front[0], xa + w.front[1], 10), span(-h, h, 10), on(OFF, SUNK), dark, 'nWellF'); covers.push({ bone: 'nWellF', move: [0, -SUNK, 0], seq: 'door', when: 1 });
     for (const sg of [-1, 1]) {
       const s = sg < 0 ? 'P' : 'S', zs = span(sg * 0.012, sg * h, 6);
       const plate = (x0, x1, bone, open, seq) => {
         // hinge along the outer edge, straight, at the skin; `open` > 0: built standing open by that angle
         const q0 = skin(x0, sg * h).lo, q1 = skin(x1, sg * h).lo; if (!q0 || !q1) return; const hinge = [x0, q0.y, sg * h], ax = [x1 - x0, q1.y - q0.y, 0], turn = sg * (x1 > x0 ? -1 : 1);
-        const T = open ? rotAbout(hinge, ax, turn * open) : null, D = open ? rotAbout([0, 0, 0], ax, turn * open) : null, put = (off, side) => (x, z) => { const q = on(off)(x, z); if (!q) return null; const n = side < 0 ? q.n.map(v => -v) : q.n; return { p: T ? at(T, q.p) : q.p, n: D ? at(D, n) : n, uv: q.uv }; };
+        const T = open ? rotAbout(hinge, ax, turn * open) : null, D = open ? rotAbout([0, 0, 0], ax, turn * open) : null, put = (off, side) => (x, z) => { const q = on(off, open ? 0 : SUNK)(x, z); if (!q) return null; const n = side < 0 ? q.n.map(v => -v) : q.n; return { p: T ? at(T, q.p) : q.p, n: D ? at(D, n) : n, uv: q.uv }; };
         const xs = span(x0, x1, 8), m = skin((x0 + x1) / 2, sg * h * 0.5).lo.m;
         sheet(xs, zs, put(open ? OFF : -0.6 * OFF, 1), m, bone, sg > 0); sheet(xs, zs, put(open ? -0.02 : -0.6 * OFF - 0.02, -1), primer, bone, sg < 0);
-        R.rig.doors.push({ bone, P: hinge, h: ax, ang: open ? -turn * open : turn * 95 * Math.PI / 180, seq, nose: true });
+        R.rig.doors.push({ bone, P: hinge, h: ax, ang: open ? -turn * open : turn * 95 * Math.PI / 180, seq, nose: true, sunk: open ? 0 : SUNK });
       };
       plate(xa + w.front[0], xa + w.front[1], 'nFront' + s, 0, 'door');
       if (w.doors) plate(xa - 0.30, xa + w.rear[1], 'nRear' + s, 99 * Math.PI / 180, 'shut');   // 99 = hangs straight down: the skin falls 9 deg towards the keel there

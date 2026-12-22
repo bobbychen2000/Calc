@@ -115,6 +115,7 @@ export class LiveAircraft extends Aircraft {
     U.uFlaps = this.model.flapRig ? Math.min(1, Math.max(0, this.flaps || 0)) : 0; U.uSpoil = this.model.flapRig ? Math.min(1, Math.max(0, this.spoilers || 0)) : 0;
     return U;
   }
+  legFrame() { return this.model && this.model.gearBones && this.model.gearBones.rig.main.length ? this.placement() : null; }
   // the moving parts of the model's own gear and of its belly doors (js/aircraft/gearrig.js) in model units, null = as built
   gearPalette() {
     const G = this.model && this.model.gearBones, st = this.gearState(); if (!G || !st.moving) return null;

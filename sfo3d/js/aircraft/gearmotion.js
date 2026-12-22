@@ -126,7 +126,7 @@ export function legPose(rig, st) {
     }
     for (const b of L.bars || []) { const F = M[b.on[0]] || IDENT, inv = inverseT(F); M[b.bone] = mulT(F, stretchT(b.A, b.B, b.A, at(inv, on(b.on[1], b.B)))); }   // in the frame of its first end, so that it does not twist against it
   }
-  for (const D of rig.doors || []) M[D.bone] = rotAbout(D.P, D.h, D.ang * (st[D.seq] || 0));
+  for (const D of rig.doors || []) { const o = st[D.seq] || 0, R = rotAbout(D.P, D.h, D.ang * o); M[D.bone] = !D.sunk ? R : o > 1e-3 ? mulT(R, moveT([0, -D.sunk, 0])) : HIDE; }   // sunk: built that far above its place; shut, the skin itself is the door
   for (const C of rig.covers || []) if (C.when ? st[C.seq] > 1e-3 : st[C.seq] < 1e-3) M[C.bone] = moveT(C.move);
   return { M, short };
 }
@@ -137,4 +137,81 @@ export function stretchT(A0, B0, A, B) {
   const u = norm(sub(B0, A0)), v = norm(sub(B, A)), k = len(sub(B, A)) / (len(sub(B0, A0)) || 1), ax = cross(u, v), s = len(ax), c = dot(u, v);
   const R = s > 1e-9 ? rotAbout([0, 0, 0], ax, Math.atan2(s, c)) : IDENT, S = IDENT.slice(); for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) S[r * 4 + q] += (k - 1) * u[r] * u[q];
   return mulT(moveT(A), mulT(R, mulT(S, moveT(mulS(A0, -1)))));
+}
+
+// ---------------------------------------------------------------- hanging legs and the runway
+// How far a leg gets longer (m along the strut) and its truck tilts (rear wheels low) once nothing presses on it.
+//   777   tilt obs 10.5 +- 1.5 deg, hub 0.40-0.74 m lower than on the ground, measured with a fitted camera on 777-300ER A7-BEP, N2737U
+//         (30 Apr 2025), G-STBO, F-GSQM (12 Sep 2025) on short final; 0.50 m taken. Nose leg 0.30 m: inf (the torque links of the model reach
+//         0.32). 777-200ER / LR, 777-9: the same gear, inf.
+//   787   tilt obs 13.5 +- 2.3 deg (PH-BHI, 19 Mar 2018), hub 0.74 +- 0.10 m lower; 0.50 m taken, which is what torque links of the
+//         measured size reach: inf. Nose leg 0.25 m: inf (torque links reach 0.29).
+// Photographs, authors' titles and licences: docs/ATTRIBUTION.md. Not here (rigid legs, as before): every other type.
+// c = truck pivot, u = strut downwards, half = half the distance between the outer axles, dy = axles below the pivot, z = leg from the
+// centre line; all in the frame of the aircraft on level ground, m (tools/models/test_gear_motion.mjs compares them with the drawn gear)
+const deg = Math.PI / 180, L777 = { ext: 0.50, tilt: 10.5 * deg, nose: 0.30, u: [-0.006, -1], half: 1.481, dy: 0 }, L787 = { ext: 0.50, tilt: 13 * deg, nose: 0.25, u: [-0.1628, -0.9867], dy: -0.05, c: [0, 0.736], half: 0.755, z: 4.90 };
+export const LEGS = {
+  b77w: { ...L777, c: [0.372, 0.649], z: 5.578 }, b77l: { ...L777, c: [0.373, 0.649], z: 5.578 }, b779: { ...L777, c: [0.372, 0.649], z: 5.578 }, b772: { ...L777, c: [0.363, 0.646], half: 1.475, z: 5.556 }, b773: { ...L777, c: [0.362, 0.646], half: 1.475, z: 5.556 },
+  b789: L787, b78x: L787, b788: { ...L787, c: [0, 0.685], half: 0.73 },
+};
+/** How far the lowest wheel of a hanging leg reaches below the point where it stands on level ground, for a body pitched up by `pitch`
+ *  (rad) about its main-gear ground point: the body has to sit this much higher for the wheels to be just at the runway (m) */
+export function hangLift(type, pitch) {
+  const L = LEGS[type]; if (!L) return 0; const s = Math.sin(pitch), c = Math.cos(pitch), t = L.tilt, X = L.c[0] + L.ext * L.u[0] - L.half * Math.cos(t) - L.dy * Math.sin(t), Y = L.c[1] + L.ext * L.u[1] - L.half * Math.sin(t) + L.dy * Math.cos(t);
+  return L.c[1] + L.dy - (s * X + c * Y);
+}
+
+/** The legs of an aircraft over the runway. row / row0: height above the runway of a point p of the rig's frame = row[0] p.x + row[1]
+ *  p.y + row[2] p.z + row[3] (m), now and standing level on the ground (where the drawn legs, as built, touch it). H = LEGS[type].
+ *  -> { tilt: { p, s }, oleo: { p, s, n }, air: { p, s }, idle } for legPose: on the runway the truck lies flat and the strut is as long as the
+ *  height of the body asks; if the strut at full length does not reach, the truck tips on to its rear wheels; if they do not reach either,
+ *  the leg hangs. idle: nothing differs from the gear as built. */
+export const OLEO_MIN = -0.05;                                                // m a strut gives way beyond its static length, at most
+export function contact(rig, row, row0, H) {
+  const tilt = {}, oleo = {}, air = {}; let idle = true; const k = Math.hypot(row0[0], row0[1], row0[2]) || 1, h = (r, p) => r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + r[3];
+  for (const L of rig.main) {
+    const d = -(row[0] * L.u[0] + row[1] * L.u[1] + row[2] * L.u[2]), hC = h(row, L.C), f = Math.atan2(row0[0], row0[1]) - Math.atan2(row[0], row[1]);   // d: m the wheels go down per unit of strut; f: angle at which the truck is as level as it was built
+    // height of each axle when its tyre stands on the runway: as built while the aircraft stands level; the 777 model is seated 0.3 deg nose down (js/aircraft/fit.js), its
+    // front tyres 9 mm deep and its rear ones as much too high, so away from that pose all axles of a truck count as equally high
+    const built = Math.max(0, 1 - Math.abs(f) / 0.02 - Math.abs(hC - h(row0, L.C)) / 0.1), H0 = L.wheels.map(w => h(row0, [L.C[0] + w.d[0], L.C[1] + w.d[1], L.C[2] + w.d[2]])), m0 = H0.reduce((a, b) => a + b, 0) / H0.length, W = L.wheels.map((w, i) => ({ d: w.d, r: m0 + built * (H0[i] - m0) })), fl = f - (1 - built) * Math.atan2(row0[0], row0[1]);
+    const low = (e, t) => { const c = Math.cos(t), s = Math.sin(t); let m = 1e9; for (const w of W) m = Math.min(m, hC - e * d + row[0] * (c * w.d[0] - s * w.d[1]) + row[1] * (s * w.d[0] + c * w.d[1]) + row[2] * w.d[2] - w.r); return m; };
+    const eM = H.ext / k, tM = H.tilt - Math.atan2(row0[0], row0[1]); let e, t; air[L.q] = low(eM, tM);
+    if (air[L.q] >= 0) { e = eM; t = tM; } else {
+      e = low(0, fl) / d; t = fl;                                                                                                                                        // flat on the runway
+      if (e > eM) { e = eM; let a = fl, b = tM; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; low(eM, m) > 0 ? a = m : b = m; } t = (a + b) / 2; }
+      e = Math.max(OLEO_MIN / k, e);
+    }
+    tilt[L.q] = t; oleo[L.q] = e; if (Math.abs(t) > 5e-4 || Math.abs(e * k) > 5e-4) idle = false;
+  }
+  if (rig.nose) { const L = rig.nose, d = -(row[0] * L.u[0] + row[1] * L.u[1] + row[2] * L.u[2]), g = h(row, L.C) - h(row0, L.C), e = Math.max(OLEO_MIN / k, Math.min(H.nose / k, g / d)); oleo.n = e; if (Math.abs(e * k) > 5e-4) idle = false; }
+  return { tilt, oleo, air, idle };
+}
+
+// ---------------------------------------------------------------- the body on its legs
+// D.y (js/live/traffic.js) is the height of the main-gear ground point of a gear as built, and stays what it was: the track, the tyre
+// smoke, the film's events read it. The body is drawn `lift` higher: by hangLift in the air (then the hanging wheels are where the
+// wheels of the gear as built were: they reach the runway at the same moment), by nothing once it has settled.
+//   landing    from the first contact the body goes on sinking at the rate it had and comes to rest SETTLE_S later (inf: a cubic; a real
+//              strut needs 1-3 s until the spoilers have put the weight on the wheels)
+//   take-off   the wing takes the weight over: the body rises evenly accelerated from UNLOAD_S before the main gear is 0.10 m up (the film's
+//              definition of the lift-off moment, tools/trailer/takeoff/events.mjs) and the last wheels leave the runway at that moment (inf:
+//              the time; it makes the speed of the body run on into that of the track, 0.5 m/s)
+export const SETTLE_S = 2.3, UNLOAD_S = 3.6, LIFTOFF_H = 0.10, LIFTOFF_AFTER = 0.34;   // LIFTOFF_AFTER: s from the track's lift-off (M.lo, y starts to rise) to LIFTOFF_H
+const FADE = [15, 60];                                                       // m: between these heights the lift fades: high up the body is drawn where the track is
+/** One step. R = {} (kept by the caller), q = { type, t (s), dt, h (D.y above the ground, m), vs, roll, pitch, ground, valid, lo (s, time of the track's
+ *  lift-off, also when it is still ahead; null) } -> lift (m) */
+export function rideStep(R, q) {
+  const L = LEGS[q.type]; if (!L) return 0; const E = hangLift(q.type, q.pitch), side = Math.abs(L.z * Math.sin(q.roll)), dep = q.lo != null && q.t > q.lo + LIFTOFF_AFTER - UNLOAD_S && q.t < q.lo + 60; let lift, free = false;
+  if (!q.ground && q.vs < 0) R.vs = q.vs;
+  if (dep) {
+    const x = Math.min(1, (q.t - q.lo - LIFTOFF_AFTER) / UNLOAD_S + 1), g = q.h < LIFTOFF_H ? q.h : LIFTOFF_H * (1 - smooth((q.h - LIFTOFF_H) / 1.5)); lift = E * x * x - g; R.up = q.h > LIFTOFF_H; R.t0 = null;
+  } else {
+    if (R.up && q.h - side <= 0.012) { R.up = false; R.t0 = q.t; R.B0 = q.h + E; R.v0 = Math.max(-1, Math.min(-0.15, R.vs || -0.3)); }      // the same rule as js/anim/tyresmoke.js
+    if (!q.ground && q.h - side > 0.1) { R.up = true; if (R.t0 != null && q.t - R.t0 > 0.5) R.t0 = null; }
+    if (R.t0 != null && q.t - R.t0 < SETTLE_S && q.t >= R.t0) { const u = (q.t - R.t0) / SETTLE_S; lift = Math.max(0, R.B0 * (1 - u * u * (3 - 2 * u)) + SETTLE_S * R.v0 * u * (1 - u) * (1 - u)) - q.h; free = true; } else lift = R.up ? E : 0;
+  }
+  lift = Math.max(0, lift) * (1 - smooth((q.h - FADE[0]) / (FADE[1] - FADE[0])));
+  // an event that came late (a lift-off seen only afterwards, a track that starts in the air) does not make the body jump
+  if (q.valid && R.lift != null && !free) { const m = 1.5 * q.dt; lift = Math.max(R.lift - m, Math.min(R.lift + m, lift)); }
+  return (R.lift = lift);
 }

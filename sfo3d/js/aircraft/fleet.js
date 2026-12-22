@@ -3,7 +3,7 @@ import { Mesh } from '../gl.js';
 import { m4, v3 } from '../math.js';
 import { buildAircraft, TYPES } from './model.js';
 import { cockpitPanes } from './cockpit.js';
-import { gearSequence, travelPose, partTurn, legPose, toMat4 } from './gearmotion.js';
+import { gearSequence, travelPose, contact, LEGS, partTurn, legPose, toMat4 } from './gearmotion.js';
 import { aircraftSprites, lightViewer, lampUnits, NAV_H, NAV_REAR_CD, MINIMA_FACTOR, AV_RED, AV_GREEN, AV_WHITE } from '../env/aircraft_lights.js';
 // position lights of pages without a light viewer (the offline renderer, js/main.js): one source with the live app,
 // js/env/aircraft_lights.js (close-out round 3, aircraft-9: these records were i 40 / s 0.22 and i 25 / s 0.2, 26 / 13 cd at
@@ -130,11 +130,16 @@ export class Aircraft {
     });
     return out;
   }
-  // where the gear is in its travel (js/aircraft/gearmotion.js gearSequence); the same object as long as nothing moves
+  // where the gear is in its travel and how its legs stand (js/aircraft/gearmotion.js); the same object as long as nothing moves.
+  // this.groundY = height of the runway below: set (js/live/app.js), the legs reach for it; not set: legs as built while down
   gearState() {
-    const k = this.gear; if (this._gs && this._gs.k === k) return this._gs;
-    return (this._gs = { k, moving: k < 0.99995, ...travelPose(this.legRig(), gearSequence(k)) });
+    const k = this.gear, y = this.pos[1], g = this._gs; if (g && g.k === k && g.y === y && g.ground === this.groundY && g.pitch === this.pitch && g.roll === this.roll) return g;
+    const rig = this.legRig(), H = this.groundY != null && rig.main.length ? LEGS[this.type] : null, still = Math.abs(y - this.groundY) < 5e-4 && Math.abs(this.pitch) < 5e-4 && Math.abs(this.roll) < 5e-4; let c = null;
+    if (H && !still && k > 0.001) { const F = this.legFrame(), W = F ? m4.mul(this.matrix(), F) : this.matrix(), row = (M, d) => [M[1], M[5], M[9], M[13] - d]; c = contact(rig, row(W, this.groundY), F ? row(F, 0) : [0, 1, 0, 0], H); }
+    const travel = k < 0.99995; return (this._gs = { k, y, ground: this.groundY, pitch: this.pitch, roll: this.roll, moving: travel || !!(c && !c.idle), ...(travel || !c ? travelPose(rig, gearSequence(k), c) : { ...gearSequence(1), tilt: c.tilt, oleo: c.oleo }) });
   }
+  // frame of the legs in the frame of the aircraft (null = the same)
+  legFrame() { return null; }
   // the legs that are drawn: those of the imported model (js/aircraft/gearrig.js), else the procedural ones
   legRig() { const G = this.model && this.model.gearBones, R = G && G.rig.main.length ? G.rig : this.M.A.gearRig; return R || NO_LEGS; }
   // matrix of one moving part of the procedural gear (js/aircraft/model.js gear787, joints in M.A.gearRig)

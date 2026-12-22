@@ -10,25 +10,26 @@ import { applyStretch } from '../../js/aircraft/stretch.js';
 import { TYPES } from '../../js/aircraft/types.js';
 import { stretchFor, seatType, TYPE_MODEL } from '../../js/aircraft/fit.js';
 import { buildGearRig } from '../../js/aircraft/gearrig.js';
-import { addWells } from '../../js/aircraft/gearwell.js';
+import { addWells, hasWell } from '../../js/aircraft/gearwell.js'; import { repairNormals } from '../../js/live/models.js';
 import { buildAircraft } from '../../js/aircraft/model.js';
-import { legPose, gearSequence, travelPose, partTurn, rotAbout, at, IDENT } from '../../js/aircraft/gearmotion.js';
+import { legPose, gearSequence, travelPose, partTurn, rotAbout, at, IDENT, LEGS, contact } from '../../js/aircraft/gearmotion.js';
 const raw = {};
 export function loadModel(key) {
   if (raw[key]) return raw[key];
   let b = fs.readFileSync(new URL(`../../data/models/${key}.sfom`, import.meta.url)); if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b);
   const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), dv = new DataView(ab), hl = dv.getUint32(8, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 12, hl)));
-  const B = 12 + hl, nv = head.nv, q = head.quant, o = head.offsets, pq = new Uint16Array(ab, B + o.pos, nv * 3), zone = new Uint8Array(ab, B + o.zone, nv).slice(), pos = new Float32Array(nv * 3);
+  const B = 12 + hl, nv = head.nv, q = head.quant, o = head.offsets, pq = new Uint16Array(ab, B + o.pos, nv * 3), zone = new Uint8Array(ab, B + o.zone, nv).slice(), pos = new Float32Array(nv * 3), nq = new Int8Array(ab, B + o.nrm, nv * 4), nrm = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) nrm[i * 3 + k] = nq[i * 4 + k] / 127;
   for (let i = 0; i < nv * 3; i++) pos[i] = q.pmin[i % 3] + pq[i] * q.pscale[i % 3];
   const idx = head.idxType === 'u16' ? new Uint16Array(ab, B + o.idx, head.ni).slice() : new Uint32Array(ab, B + o.idx, head.ni).slice();
-  return (raw[key] = { head, nv, zone, pos, idx });
+  return (raw[key] = { head, nv, zone, pos, nrm, idx });
 }
 /** what decodeModel makes of the gear of model `key` on type `t` */
 export function rigModel(t, key) {
   const R = loadModel(key), nv = R.nv, zone = R.zone, pos = R.pos.slice(), extra = new Float32Array(nv * 4), dims = { ...R.head.dims }; for (let i = 0; i < nv; i++) extra[i * 4] = zone[i];
   const legs = dims.hasGear ? gearLegs(pos, zone, extra, nv) : null, st = stretchFor(t, key); if (st) applyStretch(pos, zone, nv, st, dims);
   const G = legs ? gearPivots(pos, zone, extra, nv, legs, R.idx) : null, built = pos.slice(), bones = buildGearRig(key, G, pos, zone, extra, nv, R.idx);
-  const W = addWells(key, { pos, nrm: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), zone, extra, idx: R.idx, nv, draws: R.head.draws, mats: R.head.mats }, bones);
+  const nrm = R.nrm.slice(); if (hasWell(key)) repairNormals(pos, nrm, R.idx, nv);
+  const W = addWells(key, { pos, nrm, uv: new Float32Array(nv * 2), zone, extra, idx: R.idx, nv, draws: R.head.draws, mats: R.head.mats }, bones);
   return { key, nv: W.nv, nv0: nv, ni0: R.idx.length, zone: W.zone, pos: W.pos, built, idx: W.idx, extra: W.extra, dims, legs, G, bones };
 }
 /** type `t` as drawn: { unit: metres per unit of the frame, parts: [{ name, kind, tri: Float32Array (9 per triangle, as built), move(pose) }], skin, rig }
@@ -51,12 +52,20 @@ export function gearScene(t) {
     // doors of the model in metres, procedural legs
     if (rig) rig = { ...rig, doors: rig.doors.map(d => ({ ...d, P: [T.xMain + s * d.P[0], T.Hc + s * d.P[1], s * d.P[2]] })) };
     const A = buildAircraft(t, 1);
-    if (A.gearRig) rig = { ...A.gearRig, doors: rig ? rig.doors : [] };
+    if (A.gearRig) rig = { ...A.gearRig, doors: rig ? rig.doors : [], covers: rig ? rig.covers : [] };
     A.gear.forEach((g, i) => { if (g.rest) return; const P = g.data.pos, tri = []; for (const j of g.data.idx) tri.push(P[j * 3], P[j * 3 + 1], P[j * 3 + 2]); const n = g.bone || g.kind + i; parts.push({ name: n, kind: g.kind === 'nosedoor' ? 'nosedoor' : g.bone ? kindOf(g.bone) : 'leg', tri, move: g.bone ? 'bone' : 'part', part: g }); });
   }
   for (const p of parts) p.tri = Float32Array.from(p.tri);
   return { t, key, own, s, unit: own ? s : 1, T, M, rig, parts, skin: Float32Array.from(skin), mix };
 }
+/** m by which the posed parts of the names reach out of the skin below them, at the most (null: none of them there) */
+export function outside(S, posed, name) {
+  const R = S._skinRays ||= rays(S.skin); let m = null;
+  for (const p of posed) if (name.test(p.name)) { const V = p.tri; if (V[0] === V[3] && V[3] === V[6] && V[1] === V[4]) continue; /* put away: one point */ for (let i = 0; i < V.length; i += 9) for (let a = 0; a <= 4; a++) for (let b = 0; a + b <= 4; b++) { const u = a / 4, v = b / 4, c = 1 - u - v, q = [0, 1, 2].map(k => u * V[i + k] + v * V[i + 3 + k] + c * V[i + 6 + k]), h = R(q[0], q[2]); if (h && (m === null || h[0] - q[1] > m)) m = h[0] - q[1]; } }
+  return m === null ? null : m * S.unit;
+}
+/** the legs of the type hanging in the air (null: rigid legs): what they carry with them when they leave "down" */
+export const hanging = (S) => (LEGS[S.t] && S.rig && S.rig.main.length ? contact(S.rig, [0, S.unit, 0, 1e3], [0, S.unit, 0, 0], LEGS[S.t]) : null);
 /** the state of the gear at `gear` (1 down .. 0 up), leaving "down" with the legs as `carry` says */
 export const stateAt = (S, gear, carry = null) => (S.rig ? travelPose(S.rig, gearSequence(gear), carry) : gearSequence(gear));
 export function apply(M, tri, out = new Float32Array(tri.length)) { for (let i = 0; i < tri.length; i += 3) { const x = tri[i], y = tri[i + 1], z = tri[i + 2]; out[i] = M[0] * x + M[1] * y + M[2] * z + M[3]; out[i + 1] = M[4] * x + M[5] * y + M[6] * z + M[7]; out[i + 2] = M[8] * x + M[9] * y + M[10] * z + M[11]; } return out; }

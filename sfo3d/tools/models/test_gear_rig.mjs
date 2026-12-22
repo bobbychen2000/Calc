@@ -1,6 +1,7 @@
 // The travel of the landing gear, on what the app draws: every type whose model carries its own gear (777, 737), the 787s with
 // their procedural gear (js/aircraft/model.js gear787) and every other model that has belly doors. The triangles are posed with the
-// app's own functions (tools/models/gearcheck.mjs) at 21 moments of the travel, 0 = down .. 20 = up. Per type:
+// app's own functions (tools/models/gearcheck.mjs) at 21 moments of the travel, 0 = down .. 20 = up;
+// 777 and 787 leave "down" with hanging trucks and long struts, as in flight (js/aircraft/gearmotion.js LEGS). Per type:
 //   order     the legs stand still until the doors are open, the doors stand still until the legs are up; both ends of the travel as before
 //   doors     no triangle of a leg, truck or brace cuts a belly door or a nose-gear door (7,520 pairs on the 777-300ER before 22 Dec 2026)
 //   opening   no open area under the belly doors with the gear down and with the gear up (34.8 m2 on the 787 before)
@@ -14,7 +15,7 @@
 //   roles     whole zone numbers in extra.x (the shaders read them), the same parts on port and starboard
 // usage: node tools/models/test_gear_rig.mjs [type,type]   (exit 1 on failure; about 12 s for all, on 4 processes)
 import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
-import { TYPES, gearScene, stateAt, pose, gridOf, crossings, rays, openArea, rigModel, loadModel } from './gearcheck.mjs';
+import { TYPES, gearScene, stateAt, pose, gridOf, crossings, rays, openArea, outside, loadModel, hanging } from './gearcheck.mjs';
 import { TYPE_MODEL } from '../../js/aircraft/fit.js';
 import { gearSequence, at, rotAbout, IDENT } from '../../js/aircraft/gearmotion.js';
 const OWN = new Set(['b738', 'b772', 'b77w']), hasDoors = (key) => { const M = loadModel(key); return M.zone.includes(4); };
@@ -45,13 +46,14 @@ if (!arg) {
 for (const t of arg) {
   const S = gearScene(t), own = S.own && OWN.has(S.key), doors = S.parts.filter(p => p.kind === 'door'), id = `${t} (${S.key})`, m = S.unit, gears = (P) => P.list.filter(p => p.kind === 'leg' || p.kind === 'truck' || p.kind === 'brace');
   const skin = gridOf(S.skin), top = rays(S.skin), above = (T) => { let w = -9; for (let j = 0; j < T.length; j += 3) { const h = top(T[j], T[j + 2]); if (h) w = Math.max(w, T[j + 1] - h[1]); } return w * m; };
-  const D = [], N = [], K = []; let low0 = 0, dip = 0, short = 0, gap = 0, len = 0, tear = 0, up = -9, upN = '', base = null, last = null; const open = [0, 0];
+  const carry = hanging(S), D = [], N = [], K = [], out = [], rear = []; let low0 = 0, dip = 0, short = 0, gap = 0, len = 0, tear = 0, up = -9, upN = '', base = null, last = null; const open = [0, 0];
   for (let i = 0; i <= 20; i++) {
-    const st = stateAt(S, 1 - i / 20), P = pose(S, st), G = gears(P), by = {}; for (const p of G) by[p.name] = above(p.tri);
+    const st = stateAt(S, 1 - i / 20, carry), P = pose(S, st), G = gears(P), by = {}; for (const p of G) by[p.name] = above(p.tri);
     const of = (kind) => { const T = P.list.filter(p => p.kind === kind).map(p => p.tri), L = T.reduce((n, x) => n + x.length, 0), o = new Float32Array(L); let k = 0; for (const x of T) { o.set(x, k); k += x.length; } return o; };
     const d = of('door'), n = of('nosedoor'), gd = gridOf(d), gn = gridOf(n);
     D.push(G.reduce((s, p) => s + crossings(p.tri, gd), 0)); N.push(G.reduce((s, p) => s + crossings(p.tri, gn), 0)); K.push(G.filter(p => p.name[0] !== 'n').reduce((s, p) => s + crossings(p.tri, skin), 0));
     if (!i) base = by; else for (const k in by) { const e = by[k] - Math.max(0, base[k]); if (e > up) { up = e; upN = `${k} at ${i}`; } }
+    if (i === 0 || i === 20) { const o = outside(S, P.list, i ? /^n(Front|Well)/ : /^n(Front|WellF)/), r = i ? outside(S, P.list, /^nRear/) : null; if (o !== null) out.push(o); if (r !== null) rear.push(r); }
     if (i === 0 || i === 20) open[i / 20] = openArea(S, P.list, p => p.kind !== 'leg');
     if (S.rig && P.M) {
       short = Math.max(short, P.short * m);
@@ -67,6 +69,7 @@ for (const t of arg) {
   ok(sum(D.slice(0, 20)) === 0 && D[20] <= lim, `${id} gear x belly doors: ${sum(D)} pairs over 21 steps${sum(D) ? ` (${D.join(' ')}; only at the end, <= ${lim})` : ''}`);
   if (S.parts.some(p => p.kind === 'nosedoor')) ok(sum(N) === 0, `${id} gear x nose-gear doors: ${sum(N)} pairs${sum(N) ? ' ' + N.join(' ') : ''}`);
   if (doors.length || S.parts.some(p => p.name === 'doorsShut')) ok(open[0] <= 0.05 && open[1] <= 0.05, `${id} open belly area: ${open[0].toFixed(2)} m2 gear down, ${open[1].toFixed(2)} m2 gear up (<= 0.05)`);
+  if (out.length) ok(Math.max(...out) <= -0.004 && Math.max(0, ...rear) <= 0.016, `${id} hidden: bay sheets and shut front nose doors ${(-Math.max(...out) * 1000).toFixed(0)} mm inside the skin at least (>= 4)${rear.length ? `, shut rear nose doors ${(rear[0] * 1000).toFixed(0)} mm proud of it (12 meant, <= 16)` : ''}`);
   ok(!SKIN[t] || sum(K) <= 1.05 * SKIN[t], `${id} main gear x skin: ${sum(K)} pairs${SKIN[t] ? ' (<= ' + Math.round(1.05 * SKIN[t]) + ', what the model forces)' : ''}: ${K.join(' ')}`);
   const maxDip = own ? 0.10 : S.rig && S.rig.main.length ? 0.30 : 0.35;   // 787: the truck is first turned square to its leaning leg
   ok(dip <= maxDip, `${id} lowest wheel dips ${dip.toFixed(3)} m below its level on the ground while it swings (<= ${maxDip.toFixed(2)})`);
@@ -84,6 +87,8 @@ for (const t of arg) {
     ok(e <= 0.01, `${id} folded main wheels: ${(e * 1000).toFixed(1)} mm from where they were before the parts moved on their own (<= 10)`);
     const isW = (i) => { const b = M.bones.names[Math.floor((M.extra[i * 4] - M.zone[i]) * 2000 + 0.5) % 100]; return /Truck$/.test(b); }; for (let i = 0; i < M.nv0; i++) if (M.zone[i] === 3 && isW(i)) down = Math.max(down, Math.hypot(M.pos[i * 3] - M.built[i * 3], M.pos[i * 3 + 1] - M.built[i * 3 + 1], M.pos[i * 3 + 2] - M.built[i * 3 + 2]) * m);
     ok(down === 0, `${id} gear down: wheels, axles and beams where the model has them (${down.toFixed(4)} m)`);
+    // every wheel on the part that turns with its truck (737: legs without trucks)
+    if (S.key !== 'b738') { let n = 0; const tot = [S.rig.nose, ...S.rig.main].reduce((k, L) => k + L.wheels.length, 0); for (const L of [S.rig.nose, ...S.rig.main]) { const T = S.parts.find(p => p.name === L.q + (L.q === 'n' ? 'Slide' : 'Truck')).tri; for (const w of L.wheels) { let y = 1e9; for (let j = 0; j < T.length; j += 3) if (Math.abs(T[j] - L.C[0] - w.d[0]) < 0.1 && Math.abs(T[j + 2] - L.C[2] - w.d[2]) < w.w / 2 + 0.02) y = Math.min(y, T[j + 1]); if (Math.abs(y - (L.C[1] + w.d[1] - w.r)) < 0.01) n++; } } ok(n === tot && tot === 14, `${id} wheels that move with their truck or slide: ${n} of ${tot}`); }
     // roles: whole zone numbers, port = starboard
     const cnt = {}; let bad = 0; for (let i = 0; i < M.nv0; i++) { if (M.zone[i] !== 3 && M.zone[i] !== 4) continue; if (Math.floor(M.extra[i * 4] + 0.5) !== M.zone[i]) bad++; const r = Math.floor((M.extra[i * 4] - M.zone[i]) * 20 + 0.01); cnt[r] = (cnt[r] || 0) + 1; }
     ok(bad === 0 && cnt[1] > 0 && cnt[2] > 0 && Math.abs(cnt[2] - cnt[3]) <= 0.05 * cnt[2] && (cnt[5] || 0) === (cnt[6] || 0), `${id} zones whole, vertices per role ${JSON.stringify(cnt)}`);
