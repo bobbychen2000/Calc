@@ -406,9 +406,9 @@ def patch_atlas():
                 c['w'], c['h'] = int(math.ceil(w)) + 2 * atlas.PAD, int(math.ceil(h)) + 2 * atlas.PAD
             if skyline(cs, S): return cs, kpm
             kpm *= 0.985
-    bp = atlas.band_positions; atlas.band_positions = lambda P, idx, bo, bands: bp(P, idx, bo, [dict(b, dmax=b['dmax'] * 0.3) for b in bands])
+    bp = atlas.band_positions; atlas.band_positions = lambda P, idx, bo, bands: bp(P, idx, bo, [dict(b, dmax=min(b['dmax'], 0.15)) for b in bands])
     # (the 2 cm plug bands have charts as wide as the longest plug: on the unstretched aircraft the texture shrinks 50 times
-    # across them and the livery's line breaks there; 0.3 of the width is enough for the 777-9's windows)
+    # across them and the livery's line breaks there; the price: two windows of the 777-9 on each side are blurred)
     atlas.classify = classify; atlas.pack = pack; atlas.bake_neutral = neutral_doors; atlas.source_images = lambda key: {}      # (the source checkout is not kept)
 
 
@@ -581,7 +581,7 @@ def united(c):
     c.gradient([(0.0, U['united']), (0.3, U['united']), (0.5, '#002A86'), (0.75, '#0048B2'), (1.0, '#0872C6')], c.fv, where=fin)
     c.fin_decal(LV.art.united_globe(2048, bg=U['united'], tile=U['sky']), 0.59, 0.10, 0.96, where=fin)
     c.engines(U['united']); c.tips('#F3F3F3');             # (raked tips: wing colour [inf])
-    c.hstab('#DADCDE'); c.pylons('#E4E6E8')
+    c.hstab('#DADCDE'); c.pylons('#E4E6E8'); c.gear_doors(U['gray'])   # (belly doors: colour of the belly)
 
 
 def livery(size=4096):
