@@ -34,6 +34,11 @@ try {
   for (const k of ['a319', 'a320', 'a321', 'a333', 'a359', 'a388', 'b738', 'b744', 'b748', 'b752', 'b763', 'b772', 'b77w', 'b788', 'crj2', 'crj7', 'crj9', 'e170', 'e190', 'e75l', 'md11']) MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom';
   const noise = textureOf(makeNoiseTexture()); noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   const AR = new AircraftRenderer(scene, { noiseTex: noise, Q: { name: tier } }), have = new Map();
+  // outlines of the panes that face the camera, in pixels (tools/models/pane_light.py measures them)
+  const outline = (D, M, cam) => { if (!D) return []; const C = new THREE.PerspectiveCamera(cam.fov * 180 / Math.PI, innerWidth / innerHeight, 0.3, 5000); C.position.fromArray(cam.pos); C.lookAt(new THREE.Vector3().fromArray(cam.target)); C.updateMatrixWorld(); C.updateProjectionMatrix();
+    const { pos, idx } = D.glass, V = [], up = []; const find = (i) => { while (up[i] !== i) i = up[i]; return i; }; for (let i = 0; i < pos.length / 3; i++) { const v = new THREE.Vector3().fromArray(pos, i * 3).applyMatrix4(M).project(C); V.push([(v.x + 1) * innerWidth / 2, (1 - v.y) * innerHeight / 2]); up.push(i); }
+    const E = new Map(); for (let i = 0; i < idx.length; i += 3) for (let k = 0; k < 3; k++) { const a = idx[i + k], b = idx[i + (k + 1) % 3]; up[find(a)] = find(b); if (!E.delete(b + ',' + a)) E.set(a + ',' + b, [a, b]); }
+    const next = new Map([...E.values()]), out = []; while (next.size) { const [s] = next.keys(), P = []; let q = s; while (next.has(q)) { P.push(V[q].map(Math.round)); const n = next.get(q); next.delete(q); q = n; } let A = 0; P.forEach((p, i) => { const n = P[(i + 1) % P.length]; A += p[0] * n[1] - p[1] * n[0]; }); if (A < -800) out.push(P); } return out; };
   window.hl = { AR, E, r, scene, have, async set(o) {
     const key = o.type + ':' + (o.livery || 'UAL'); let ac = have.get(key);
     if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.model || o.type, L || LIVERIES[0], { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
@@ -41,8 +46,10 @@ try {
     const M = new THREE.Matrix4().fromArray(m4.mul(ac.matrix(), ac.placement())), P = (p) => new THREE.Vector3(...p).applyMatrix4(M), c = P(o.pos), t = P(o.target), s = new THREE.Vector3(...(o.sun || [-0.35, 0.75, 0.55])).normalize().toArray(), k = o.sunK ?? 1;
     E.setSun(s, [7 * k, 6.2 * k, 5.2 * k]); scene.environmentIntensity = o.env ?? 0.9; scene.backgroundIntensity = o.env ?? 1; E.expo.value = o.expo ?? 0.62;
     const crec = { pos: c.toArray(), target: t.toArray(), fov: (o.fov || 35) * Math.PI / 180, near: 0.3, far: 5000, shadowSplits: o.splits || [84, 450, 2500] };
-    const t0 = performance.now(); let i = 0; for (; i < (o.frames || 40); i++) { AR.sync([ac], [c.x, c.y, c.z]); E.setCamera(crec, innerWidth, innerHeight); E.render(); await new Promise(q => setTimeout(q, 20)); if (i > 9 && !(ac.liveryPending && ac.liveryPending()) && performance.now() - t0 > (o.wait ?? 300)) break; }
-    const e = AR.entries.get(ac); return { real: !!(e.real && e.real.visible), deck: !!(e.deck && e.deck.glass.visible), count: ac.model.deck && ac.model.deck.count, notes: ac.model.deck && ac.model.deck.notes, dims: ac.model.dims.L, scale: ac.T.L / ac.model.dims.L, frames: i };
+    const t0 = performance.now(); let i = 0; for (; i < (o.frames || 40); i++) {
+      const tr = E.traaNode; if (i < 4 && tr && tr._historyRenderTarget) tr._historyRenderTarget.setSize(8, 8);      // a new picture: nothing of the last one in the anti-aliasing's memory (it is filled from the picture before)
+      AR.sync([ac], [c.x, c.y, c.z]); E.setCamera(crec, innerWidth, innerHeight); E.render(); await new Promise(q => setTimeout(q, 20)); if (i > 9 && !(ac.liveryPending && ac.liveryPending()) && performance.now() - t0 > (o.wait ?? 300)) break; }
+    const e = AR.entries.get(ac); return { real: !!(e.real && e.real.visible), deck: !!(e.deck && e.deck.glass.visible), count: ac.model.deck && ac.model.deck.count, notes: ac.model.deck && ac.model.deck.notes, dims: ac.model.dims.L, scale: ac.T.L / ac.model.dims.L, frames: i, panes: outline(ac.model.deck, M, crec) };
   } };
   out.ok = true;
 } catch (err) { out.err = String(err && err.stack || err); }

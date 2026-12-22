@@ -229,13 +229,13 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   }
 
   // --- glass: the same panes twice, clear (deck.glass) and dark (main mesh)
-  const glass = { pos: [], nrm: [], idx: [] };
+  const glass = { pos: [], nrm: [], idx: [], film: [] };
   S.sheets.forEach((P, i) => {
     const R = clearRing[i], flat = Math.max(...S.panes[i].xyz.map(p => Math.abs(P.uv(p)[2]))) < 0.002, pts = R.slice(), step = 0.13, xs = R.map(p => p[0]), ys = R.map(p => p[1]);
     if (!flat) for (let u = Math.min(...xs) + step / 2; u < Math.max(...xs); u += step) for (let v = Math.min(...ys) + step / 2; v < Math.max(...ys); v += step) if (polyDist(R, u, v) < -0.05) pts.push([u, v]);
     const tri = triangulate(pts).filter(t => polyDist(R, (pts[t[0]][0] + pts[t[1]][0] + pts[t[2]][0]) / 3, (pts[t[0]][1] + pts[t[1]][1] + pts[t[2]][1]) / 3) < 0), W = line(P, pts, -D);
     both((put) => { for (const t of tri) put(FAR, W[t[0]], W[t[1]], W[t[2]]); });
-    for (const g of [1, -1]) { const b = glass.pos.length / 3; for (const q of W) { glass.pos.push(q.p[0], q.p[1], g * q.p[2]); glass.nrm.push(q.n[0], q.n[1], g * q.n[2]); } for (const t of tri) glass.idx.push(...(g > 0 ? [t[0], t[1], t[2]] : [t[0], t[2], t[1]]).map(k => k + b)); }
+    for (const g of [1, -1]) { const b = glass.pos.length / 3; for (const q of W) { glass.pos.push(q.p[0], q.p[1], g * q.p[2]); glass.nrm.push(q.n[0], q.n[1], g * q.n[2]); glass.film.push(...S.film[i]); } for (const t of tri) glass.idx.push(...(g > 0 ? [t[0], t[1], t[2]] : [t[0], t[2], t[1]]).map(k => k + b)); }
   });
   outfit(S, face, { ARM, METAL, SEAL });
 
@@ -249,7 +249,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   for (const m of new Set(keep.map(k => k[1]))) { const first = idxN.length; for (const [P, q] of keep) if (q === m) { const c = P.map(v => { const i = nn++; NP.push(v[0] / s, v[1] / s, v[2] / s); const n = unit([v[3], v[4], v[5]]); NN.push(...n); NU.push(v[6], v[7]); NZ.push(0); return i; }); for (let i = 1; i + 1 < c.length; i++) idxN.push(c[0], c[i], c[i + 1]); } draws.push({ mat: m, first, count: idxN.length - first, part: 'cut' }); }
   const name = new Map([[atlas, 'skin'], [FAR, 'far'], [PLATE, 'plate'], [JOINT, 'joint'], [SEAL, 'seal'], [BEVEL, 'bevel'], [REVEAL, 'reveal'], [ARM, 'dark'], [METAL, 'metal']]), count = {}; for (const [m, L] of faces) { const first = idxN.length, z = m === atlas ? 0 : 5; for (const q of L) idxN.push(extra(q, z, m)); draws.push({ mat: m, first, count: L.length, part: name.get(m) }); count[name.get(m)] = L.length / 3; }
   const grow = (A, B, Ty) => { const R = new Ty(A.length + B.length); R.set(A); R.set(B, A.length); return R; };
-  deck.glass = { pos: U(glass.pos), nrm: Float32Array.from(glass.nrm), idx: Uint32Array.from(glass.idx) }; deck.count = { ...count, glass: glass.idx.length / 3 };
+  deck.glass = { pos: U(glass.pos), nrm: Float32Array.from(glass.nrm), idx: Uint32Array.from(glass.idx), film: Float32Array.from(glass.film) }; deck.count = { ...count, glass: glass.idx.length / 3 };
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < deck.glass.pos.length; i++) { mn[i % 3] = Math.min(mn[i % 3], deck.glass.pos[i]); mx[i % 3] = Math.max(mx[i % 3], deck.glass.pos[i]); } deck.box = [mn, mx];
   return { pos: grow(pos, NP, Float32Array), nrm: grow(nrm, NN, Float32Array), uv: grow(uv, NU, Float32Array), zone: grow(zone, NZ, Uint8Array), idx: Uint32Array.from(idxN), nv: nn, draws, mats, deck };
 }

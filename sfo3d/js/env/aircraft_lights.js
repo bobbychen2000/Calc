@@ -129,6 +129,7 @@ let viewer = null, pxAngle = 0;
 /** The camera position for the direction-dependent intensities (set once per frame by js/live/app.js); px = the angle
  *  of one screen pixel at distance 1 (2 tan(fov / 2) / height px; 0 = unknown: no lens footprint, see NAV_LENS_S). */
 export function setLightViewer(p, px = 0) { viewer = p; pxAngle = px > 0 ? px : 0; }
+export const viewerPixel = () => pxAngle;   // radians per pixel of the picture being drawn, 0 = not told (js/three/deck.js: how far the clear cockpit glass reaches)
 export const lightViewer = () => viewer;
 let frameT = { prev: null, t: null };
 // Viewing conditions (spec §4.10, as for the airfield lights): the renderer's slabs (renderSlabs + slabTau), E_T and the day display
