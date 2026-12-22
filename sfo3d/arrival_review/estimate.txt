@@ -1,0 +1,30 @@
+open               192 frames    291 renders of   4435 ms (scaled)   21.5 min
+fin                120 frames    563 renders of   1251 ms (scaled)   11.7 min
+gear               192 frames    511 renders of   1041 ms (scaled)    8.9 min
+glitter            120 frames    217 renders of    768 ms (scaled)    2.8 min
+wing               120 frames    240 renders of   2347 ms (scaled)    9.4 min
+bridge             168 frames    168 renders of    735 ms (scaled)    2.1 min
+shore              144 frames    408 renders of   2547 ms (scaled)   17.3 min
+pilots             192 frames    348 renders of  11025 ms (scaled)   63.9 min
+crossing           144 frames    144 renders of   3432 ms (scaled)    8.2 min
+flyby              144 frames    432 renders of   2788 ms (others)   20.1 min
+fence               96 frames    288 renders of   2788 ms (others)   13.4 min
+touch              144 frames    466 renders of   2788 ms (others)   21.6 min
+terminals          144 frames    347 renders of   2788 ms (others)   16.1 min
+rollout            120 frames    360 renders of   2788 ms (others)   16.7 min
+tower              120 frames    286 renders of   2788 ms (others)   13.3 min
+exit               144 frames    277 renders of   2788 ms (others)   12.9 min
+taxi_lapse         168 frames    730 renders of   4117 ms (scaled)   50.1 min
+engine              96 frames    253 renders of   2788 ms (others)   11.8 min
+hold               120 frames    482 renders of   2788 ms (others)   22.4 min
+sister             192 frames    227 renders of   2788 ms (others)   10.5 min
+round_g            168 frames    564 renders of   2788 ms (others)   26.2 min
+lineup             120 frames    245 renders of   2788 ms (others)   11.4 min
+turnin             168 frames    215 renders of   2788 ms (others)     10 min
+tail               120 frames    234 renders of   2788 ms (others)   10.9 min
+dock               192 frames    192 renders of   2788 ms (others)    8.9 min
+last               240 frames    300 renders of   2788 ms (others)   13.9 min
+3888 frames, 8788 renders, 68 chunks, 68 sessions
+before the frames: start of a session 73 s, simulation 3.4 ms per 0.1 s, 7 s of loading per chunk and 12 renders
+render lock: 6.9 - 18.1 h (expected 10.5 h: frames 7.3, before them 3.2)
+disk: clips 2.51 - 3.77 GB; with master and deliverables up to 6.53 GB; free now 62 GB, floor 8 GB

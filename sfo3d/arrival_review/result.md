@@ -1,0 +1,127 @@
+# UAL900 arrival film: result
+
+United 900, Boeing 787-9 N71112 (hex a9825a), London Heathrow to San Francisco, 8 November 2026. Branch `wf/arrival`, folder
+`sfo3d/tools/trailer/takeoff/arrival/`. The shot list is ready to render; the film itself is not rendered.
+
+## Numbers
+
+- Film: 162 s of picture (26 shots, 3,888 frames at 24 fps, 2560x1440) and 18 s of closing notes: 180 s with the notes.
+- Camera check (`check_cameras.mjs`): 26 shots, 0 broken rules, 1 waived. The waived rule is the wheel hubs in `gear`: the wheels stand still in the air before landing.
+- Cameras against the city buildings and trees (`arrival/city_check.mjs`, own tool): 0 shots with a finding.
+- Plan (`film.mjs plan`): 26 shots, 3888 frames (162.0 s), 8788 renders, 68 sessions to do. No frame needs more than the limit of 24 copies (most: `shore` 24, `tower` 23, `pilots` 22, each for a moment in a zoom).
+- Time (`estimate.mjs`, scaled from the 640x360 draft): render lock: 6.9 - 18.1 h (expected 10.5 h: frames 7.3, before them 3.2).
+- disk: clips 2.51 - 3.77 GB; with master and deliverables up to 6.53 GB; free now 62 GB, floor 8 GB
+- Per shot: `estimate.txt`. The time is for one machine like this one (4 cores, 16 GB, software rendering). It splits well over several.
+
+Render command (from `sfo3d/`, after `probe`):
+
+```bash
+node tools/trailer/takeoff/film.mjs run --shots tools/trailer/takeoff/arrival/shotlist.json --out DIR --budget 170
+```
+
+`ev.json` in this folder holds the exposures; copy it to `DIR/ev.json` first. Texts, notes, chapters and score cues are in
+`shotlist.json` (`labels`, `finish`, `music`), in the format of `assemble.py` and `music.py` on `wf/takeoff-v2` (a27dad5).
+
+## Shot list
+
+| No. | Shot | Film time, s | Camera | Speed | What it shows |
+|---|---|---|---|---|---|
+| 01 | `open` | 0-8 | camera_plane | 1x | London flight over the south bay, camera comes round from behind |
+| 02 | `fin` | 8-13 | camera_plane | 1x | fin and N71112, crash zoom out to the whole aircraft |
+| 03 | `gear` | 13-21 | camera_plane | 1x | landing gear coming down, close |
+| 04 | `glitter` | 21-26 | camera_plane | 1x | from above against the Sun on the water |
+| 05 | `wing` | 26-31 | onboard | 1x | view over the wing: Foster City lagoons |
+| 06 | `bridge` | 31-38 | camera_plane | 1x | from above over the San Mateo-Hayward Bridge |
+| 07 | `shore` | 38-44 | drone | 1x | long lens from the shore, passing overhead |
+| 08 | `pilots` | 44-52 | onboard | 1x | runways from flight-deck height, crash zoom in |
+| 09 | `crossing` | 52-58 | tripod | 1x | 757 lifts off runway 1R under the approaching 787 |
+| 10 | `flyby` | 58-64 | helicopter | 1x | beside the aircraft, over water |
+| 11 | `fence` | 64-68 | camera_plane | 1x | over the light pier to the runway numbers |
+| 12 | `touch` | 68-74 | remote | 1x, 1/2x around the touchdown | touchdown, labelled 1/2 speed |
+| 13 | `terminals` | 74-80 | remote | 1x | landing roll in front of the terminals |
+| 14 | `rollout` | 80-85 | helicopter | 1x | landing roll from above |
+| 15 | `tower` | 85-90 | tower | 1x | from the tower cab, zoom in |
+| 16 | `exit` | 90-96 | remote | 1x | leaving runway 28R |
+| 17 | `taxi_lapse` | 96-103 | drone | 9x | taxi from above, 9x |
+| 18 | `engine` | 103-107 | drone | 1x | engine and logo passing close |
+| 19 | `hold` | 107-112 | drone | 1x | pan along the waiting aircraft |
+| 20 | `sister` | 112-120 | drone | 2.5x | United 901, also a 787-9, passes |
+| 21 | `round_g` | 120-127 | drone | 9x | around Boarding Area G, 9x |
+| 22 | `lineup` | 127-132 | drone | 2x | along the pier, crash zoom to the nose |
+| 23 | `turnin` | 132-139 | drone | 8x | turn into G7 from above, 8x |
+| 24 | `tail` | 139-144 | drone | 2x | N71112, pull back to the gate |
+| 25 | `dock` | 144-152 | drone | 12x | both jet bridges drive to the doors, 12x |
+| 26 | `last` | 152-162 | drone | 1x | gate G7, zoom out to the whole airport, United 857 lifts off |
+
+## What was checked
+
+- Every shot was rendered at least once at 2560x1440 and looked at as a whole picture. One line per picture is in the next table.
+- The whole film was rendered at 640x360, 6 fps, one copy per frame, and watched as contact sheets. The present versions of the last 17 shots are still being looked at.
+- Texts: a trial of `assemble.py` from `wf/takeoff-v2` on the 640x360 clips put title, captions, speed strip and closing notes where they
+  belong. A trial of `music.py` gave 180 s of score at -15.6 LUFS, peak -1.0 dBFS. Neither the clip nor the sound is committed.
+- Facts in the texts and where each comes from: `arrival/cards.json`.
+- Touchdown 13:02:24 PST and parking 13:14:40 PST are the times of the smoothed track.
+
+## Pictures in this folder
+
+The number in front is the shot, the number behind is the frame. All are 2560x1440.
+
+| File | What was seen |
+|---|---|
+| `01_open_0150` | Aircraft over the south bay, bridge line and hills in haze. Clean. |
+| `02_fin_0112` | Port side, N71112 and flag. Belly closed (an earlier camera from below looked into the open wheel bay). |
+| `03_gear_0160` | Both main legs down. The door is a plain white square and the lower beacon sits just clear of the belly. |
+| `04_glitter_0060` | Aircraft against the Sun on the water. Clean. |
+| `05_wing_0070` | Wing over the Foster City lagoons. Near ground is soft imagery, houses stand only in part of it. |
+| `06_bridge_0090` | From above over the bridge. No cars on it. |
+| `07_shore_0100` | Port side from below, gear down, N71112 readable. The near engine covers part of the logo at this moment. |
+| `08_pilots_0040`, `_0150` | Runways 28L and 28R from far and near; light piers, terminals, traffic. Clean. |
+| `09_crossing_0086` | 757 lifting off under the 787. Far left the bridge ends in the air (about 20 pixels, see below). |
+| `10_flyby_0080` | Port side low over the water. Clean. |
+| `11_fence_0046` | Aircraft over the light pier, runway numbers, the 757 climbing. Clean. |
+| `12_touch_0096` | The moment of touchdown: right main gear on the runway, left just above it. Registration missing (see below). |
+| `13_terminals_0110` | Landing roll, sign "8" (8,000 ft left), terminals and hills. |
+| `14_rollout_0060` | Runway from above with shadow. Clean. |
+| `15_tower_0070` | From the tower across both runways. The registration is missing (see below), taxiway edge lines have kinks. |
+| `16_exit_0060` | Leaving the runway, N71112 readable. |
+| `17_taxi_lapse_0070` | Crossing runway 28L towards the terminals. |
+| `18_engine_0060` | Engine, nose and logo. The lower beacon hangs just under the belly, the edge of the "U" is stepped. |
+| `19_hold_0030`, `_0060`, `_0104` | Start, middle and end of the pan along the aircraft. In the middle the plain square gear door passes through the centre of the picture. |
+| `20_sister_0110` | United 900 and 901 passing, tower and Boarding Area F behind. |
+| `21_round_g_0060` | Boarding Area G, International Terminal, tower. |
+| `22_lineup_0030`, `_0100` | Aircraft in front of the pier with signs G4, G7 and G8; nose and engine close. |
+| `23_turnin_0120` | Turning onto the G7 line, wing clear of the 777 at G8. |
+| `24_tail_0012`, `_0112` | N71112 filling the frame, then the aircraft in front of G7. |
+| `25_dock_0176` | Both bridges at the doors, none touches wing or engine; sign G7 with "B789". |
+| `26_last_0200` | Whole airport, UAL900 at G7, United 857 lifting off behind. |
+
+## Problems in the scene and the tools (nothing changed there)
+
+1. **Registration disappears with long lenses.** `js/three/aircraft.js` has 32 slots for registrations, given to whoever asks first
+   (`RegAtlas`, lines 366-381; the comment promises the nearest). The film tool divides the distance by the zoom (`page.js:90`), so a long lens
+   near the terminals makes 50-80 aircraft ask. Six shots were rebuilt with shorter lenses. More than 32 still ask in `crossing`, `touch`,
+   `tower`, `engine` and `last`; it was seen missing in `touch` and `tower`. Giving the slots to the nearest aircraft, or more slots, would mend it.
+2. **787-9 model:** plain square main-gear doors, open wheel bays without doors when the gear is up, lower beacon not touching the belly, jagged
+   colour edge at the wingtip, stepped logo edges very near, thin seams through two windows. Flaps, spoilers and reversers do not move,
+   wheels do not turn, no tyre smoke. The closing notes say so for flaps, spoilers and reversers.
+3. **San Mateo-Hayward Bridge** ends in the air at its landing (`tools/terrain/build_roads.py`), seen in `crossing`. It carries no cars.
+4. **Taxiway lines:** kinks in the edge lines near taxiway E and coarse curves at Boarding Areas F and G; soft patches on the apron.
+5. **`check_cameras.mjs` does not know the city buildings and trees.** Two cameras stood in or behind a building and passed. `city_check.mjs`
+   covers this for the present list.
+6. **`film.mjs meter` keeps all shots in one session** and ran out of memory after 14 shots. The rest came from a second run, merged into `ev.json`.
+7. **The copy planner overstates movement** in shots flown beside the aircraft (points in empty air). These shots have a larger blur step by hand.
+
+## Not done
+
+- No film rendered, no 1440p moving clip. Stills cannot show flicker or stutter at full size.
+- Exposures `runway`, `taxi` and `gate` rest on few readings; `engine` and `lineup` were not metered on their own. The stills look right.
+- Music heard only as numbers and level, not by ear.
+- Tools of `wf/takeoff-v2` not merged: this checkout has no common history with that branch.
+
+## Doubts
+
+- **Memory:** a 1440p session of `pilots` or of several shots at the terminals reaches the floor of 3.2 GB on a 16 GB machine. The tool stops
+  and goes on in a new session by itself, which costs about 90 s each time. The estimate does not count this.
+- **The estimate is scaled from 640x360.** It says 20 % either way for each shot.
+- `dock` (12x) and the start of `last` show jet bridges and vehicles moving by the model's own rules, not from a recording.
+- Parked aircraft that send nothing come from `pack/parked_20261108_2038.json`: they were seen arriving at the stand, that they stayed is inferred.
