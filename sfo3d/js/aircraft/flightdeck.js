@@ -13,7 +13,7 @@
 // Axes: x forward from the nose, y up, z starboard. Real metres in here, model units (real / scale) in what comes out.
 // Pure arithmetic, no WebGL, the same result every time: tools/models/test_flightdeck.mjs runs the same code.
 import { FLIGHTDECK } from './flightdeck_table.js';
-import { makeNose } from './flightdeck_nose.js';
+import { makeNose, spline, at } from './flightdeck_nose.js';
 
 const RAD = Math.PI / 180, RHO = 1.7;                                       // chart of the nose: (metres aft, angle * RHO metres)
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -72,9 +72,10 @@ export function specOf(key, table = FLIGHTDECK) {
   const T = table[key]; if (!T) return null; if (cache.has(T)) return cache.get(T);
   const nose = makeNose(T), P = T.panes.map((p, i) => makePane(p, T.seal[i], T.metal && !i ? 8 : 5)), wide = P.map((_, i) => (T.metal ? (i ? 0.055 : T.metal.w) : 0));
   // the skin at (metres aft, degrees from the crown): the nose table, pulled onto the panes' own surfaces round them
-  const REACH = 0.32;
+  // (foot: under the lower edge of the windshield's plate the pull ends within a few centimetres: there the hood meets the glass at an angle, as in Boeing's side view)
+  const REACH = 0.32, low = T.foot ? Math.min(...P[0].outline.map(q => q[1])) - wide[0] : 0, reach = (i, e) => (T.foot && !i ? REACH + (T.foot - REACH) * smooth((low + 0.02 - e[1]) / 0.05) : REACH);
   // [pane, place on it, distance to its frame, share at that distance] of the panes within reach of p (starboard side), soft = where two panes begin to mix
-  const pull = (p, soft) => { let W = 0, rest = 1; const G = []; P.forEach((q, i) => { const e = q.uv(p), d = q.dist(e[0], e[1]) - wide[i]; if (d > REACH) return; const g = 1 - smooth(d / REACH), near = g / (Math.max(d, 0) + soft) ** 2; G.push([q, e, near]); W += near; rest *= 1 - g; }); for (const e of G) e[2] *= (1 - rest) / (W || 1); return G; };
+  const pull = (p, soft) => { let W = 0, rest = 1; const G = []; P.forEach((q, i) => { const e = q.uv(p), d = q.dist(e[0], e[1]) - wide[i], R = reach(i, e); if (d > R) return; const g = 1 - smooth(d / R), near = g / (Math.max(d, 0) + soft) ** 2; G.push([q, e, near]); W += near; rest *= 1 - g; }); for (const e of G) e[2] *= (1 - rest) / (W || 1); return G; };
   const far = (x, a) => x < 0.85 || x > 3.9 || a > 88, fold = (q, th) => (th < 0 ? mirror(q) : q);
   function Q(x, th) {
     const a = Math.abs(th), p = nose.point(x, a), o = [0, 0, 0]; if (far(x, a)) return fold(p, th); for (const [q, e, w] of pull(p, 0.005)) { const r = q.at(e[0], e[1]); for (let k = 0; k < 3; k++) o[k] += (r[k] - p[k]) * w; }
@@ -131,12 +132,25 @@ function scatter(box, H, levels, size, far, inside) {
   return out;
 }
 
+// ---------------------------------------------------------------- the nose cone ahead of the cut
+// The old corners of the upper nose moved up onto the drawing's crown line (table: lift); normals follow the slope of the lift.
+function raiseNose(M, L, s) {
+  const pos = Float32Array.from(M.pos), nrm = Float32Array.from(M.nrm), X = L.x, n = X.length, M2 = spline(X, L.up);
+  const up = (x, y, z) => x <= 0 || x >= X[n - 1] ? 0 : Math.max(0, at(X, L.up, M2, x)) * smooth((L.th[1] - Math.atan2(Math.abs(z), y - L.y) / RAD) / (L.th[1] - L.th[0]));
+  for (let i = 0; i < M.nv; i++) {
+    const x = -pos[i * 3] * s, y = pos[i * 3 + 1] * s, z = pos[i * 3 + 2] * s; if (x > X[n - 1] || y < L.y) continue; const d = up(x, y, z); if (!d) continue; const e = 2e-3, k = (n, m) => (n - m) / (2 * e);
+    const gx = -k(up(x + e, y, z), up(x - e, y, z)), gy = k(up(x, y + e, z), up(x, y - e, z)), gz = k(up(x, y, z + e), up(x, y, z - e)), q = nrm[i * 3 + 1] / (1 + gy), m = unit([nrm[i * 3] - gx * q, q, nrm[i * 3 + 2] - gz * q]);
+    pos[i * 3 + 1] = (y + d) / s; nrm.set(m, i * 3);
+  }
+  return { pos, nrm };
+}
+
 // ---------------------------------------------------------------- the cut
 // mesh: { pos, nrm, uv, zone, idx, nv, draws: [{ mat, first, count }], mats } (as js/aircraft/highlift.js cutHighLift takes it). Returns null (no table row / no
 // skin found) or the arrays with the new corners appended (old corners keep their numbers), the new draw list (part: what the draw is) and deck = { glass, inside, box, notes }.
 // `room`: { flightdeckInside, DECK_MATS } of js/aircraft/flightdeck_inside.js; without it a plain dark box stands behind the glass.
 export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
-  const S = specOf(key, table); if (!S) return null; const s = S.scale, { pos, nrm, uv, zone, idx, nv } = M, nt = idx.length / 3, K = S.cut, notes = [], { nose } = S;
+  const S = specOf(key, table); if (!S) return null; const s = S.scale, { uv, zone, idx, nv } = M, { pos, nrm } = S.lift ? raiseNose(M, S.lift, s) : M, nt = idx.length / 3, K = S.cut, notes = [], { nose } = S;
   const triMat = new Int32Array(nt); for (const d of M.draws) for (let t = d.first / 3; t < (d.first + d.count) / 3; t++) triMat[t] = d.mat;
   // --- the nose: triangles of the painted hull that reach into the box, in welded pieces; the largest piece is the skin
   const own = []; for (let t = 0; t < nt; t++) { const a = idx[t * 3], z = zone[a]; if (z !== 0 && z !== 5) continue; const x = Math.max(pos[a * 3], pos[idx[t * 3 + 1] * 3], pos[idx[t * 3 + 2] * 3]) * s; if (x > -K.x1) own.push(t); }

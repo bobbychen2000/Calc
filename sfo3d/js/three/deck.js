@@ -10,7 +10,7 @@
 // Costs one draw for the inside, two for the glass, one more for each shadow cascade, at most 15,000 triangles, for aircraft inside DECK_FAR only.
 import { THREE, TSL } from './lib.js';
 import { DECK_MATS } from '../aircraft/flightdeck_inside.js';
-import { viewerPixel } from '../env/aircraft_lights.js';
+import { viewerPixel, lightViewer } from '../env/aircraft_lights.js';
 import { facingNormalView, lampK } from './tsl/common.js';
 const { uniform, attribute, vec3, vec4, float, dot, clamp, mix, pow } = TSL;
 
@@ -49,17 +49,18 @@ const shape = (D, more = {}) => { const g = new THREE.BufferGeometry(); for (con
 
 /** one per scene: the two materials, the meshes per model, the switch per aircraft */
 export class FlightDecks {
-  constructor(group, { on = true } = {}) { this.group = group; this.on = on; this.shapes = new WeakMap(); this.mats = null; }
+  constructor(group, { on = true } = {}) { this.group = group; this.on = on; this.shapes = new WeakMap(); this.waiting = new WeakSet(); this.mats = null; }
   /** stands for the dark panes of the aircraft's own mesh while the clear ones are drawn */
   static hidden = Object.assign(new THREE.MeshBasicNodeMaterial(), { visible: false });
+  start() {
+    if (this.mats) return; this.mats = { glass: glassMaterial(), inside: insideMaterial() };
+    // one triangle without area in each material, always drawn: the programs are there before the first aircraft comes near (no missing pane on the first picture)
+    const keep = (g, m, order, cast) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = order; q.castShadow = cast; q.receiveShadow = true; this.group.add(q); };
+    const D = { pos: new Float32Array(9), nrm: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), idx: new Uint32Array([0, 1, 2]), mat: new Uint8Array(3), amb: new Float32Array(3) }; keep(shape(D, { deckFilm: [new Float32Array(9), 3] }), this.mats.glass, 2, false); keep(insideGeometry(D), this.mats.inside, 0, true);
+  }
+  /** glass and inside of one model: made when an aircraft comes near, or before that in a quiet moment (some 0.2 to 0.7 s of arithmetic the first time) */
   meshesOf(model) {
     let s = this.shapes.get(model); if (s) return s;
-    if (!this.mats) {
-      this.mats = { glass: glassMaterial(), inside: insideMaterial() };
-      // one triangle without area in each material, always drawn: the programs are there before the first aircraft comes near (no missing pane on the first picture)
-      const keep = (g, m, order, cast) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = order; q.castShadow = cast; q.receiveShadow = true; this.group.add(q); };
-      const D = { pos: new Float32Array(9), nrm: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), idx: new Uint32Array([0, 1, 2]), mat: new Uint8Array(3), amb: new Float32Array(3) }; keep(shape(D, { deckFilm: [new Float32Array(9), 3] }), this.mats.glass, 2, false); keep(insideGeometry(D), this.mats.inside, 0, true);
-    }
     const G = model.deck.glass, m2 = (model.deck.scale || 1) ** 2, area = new Float32Array(G.idx.length), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();   // half the cross product of each triangle: normal x square metres
     for (let i = 0; i < G.idx.length; i += 3) { a.fromArray(G.pos, G.idx[i] * 3); b.fromArray(G.pos, G.idx[i + 1] * 3).sub(a); c.fromArray(G.pos, G.idx[i + 2] * 3).sub(a); b.cross(c).multiplyScalar(0.5 * m2).toArray(area, i); }
     s = { glass: shape(G, { deckFilm: [G.film, 3] }), inside: insideGeometry(model.deck.inside), area }; this.shapes.set(model, s); return s;
@@ -71,11 +72,14 @@ export class FlightDecks {
     const a = (m[0] * x + m[1] * y + m[2] * z) / l, b = (m[4] * x + m[5] * y + m[6] * z) / l, c = (m[8] * x + m[9] * y + m[10] * z) / l; let S = 0; for (let i = 0; i < area.length; i += 3) S += Math.max(0, area[i] * a + area[i + 1] * b + area[i + 2] * c);
     const k = L.intensity * S * BOUNCE; return out.set(L.color.r * k, L.color.g * k, L.color.b * k);
   }
-  // e: the aircraft's entry in js/three/aircraft.js, d: distance to the camera in metres (the lens comes from the app's setLightViewer). Returns true when the clear glass is drawn (the dark panes stay away)
+  later(model) { if (this.shapes.has(model) || this.waiting.has(model) || typeof requestIdleCallback !== 'function') return; this.waiting.add(model); requestIdleCallback(() => { if (this.on) this.meshesOf(model); }); }
+  // e: the aircraft's entry in js/three/aircraft.js, d: distance to the camera in metres. Where the app has told its camera and lens (setLightViewer) the real distance from there to
+  // the nose counts instead of d: the film renderer hands in a camera moved closer by its longest lens, and the lens must not count twice. Returns true when the clear glass is drawn (the dark panes stay away)
   update(e, ac, model, d, shadow) {
-    d *= (viewerPixel() || PIXEL) / PIXEL;
-    const near = this.on && !!model && !!model.deck && d < DECK_FAR; if (!model || !model.deck || !this.on) { this.hide(e); return false; }
-    const S = this.meshesOf(model); if (!near) { this.hide(e); return false; }
+    if (!model || !model.deck || !this.on) { this.hide(e); return false; }
+    const v = lightViewer(), px = viewerPixel(); if (v && px) { const r = (ac.T && ac.T.xMain) || 0, f = ac.fwd || [0, 0, 0], p = ac.pos; d = Math.hypot(v[0] - p[0] - f[0] * r, v[1] - p[1] - f[1] * r, v[2] - p[2] - f[2] * r) * px / PIXEL; }
+    this.start(); if (!(d < DECK_FAR)) { this.hide(e); this.later(model); return false; }
+    const S = this.meshesOf(model);
     if (!e.deck || e.deck.model !== model) {
       this.drop(e); const mesh = (g, m, order) => { const q = new THREE.Mesh(g, m); q.matrixAutoUpdate = false; q.userData.acU = e.U; q.renderOrder = order; q.receiveShadow = true; e.group.add(q); return q; };
       e.deck = { model, glass: mesh(S.glass, this.mats.glass, 2), inside: mesh(S.inside, this.mats.inside, 0) };

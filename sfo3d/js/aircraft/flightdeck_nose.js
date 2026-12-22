@@ -2,7 +2,7 @@
 // th = degrees from straight up (positive = starboard, symmetric). yc and r are tables joined by natural cubic splines: smooth to the second
 // derivative, so no line in the reflections. Shared by flightdeck.js (skin, openings, glass) and flightdeck_inside.js (what stands behind them).
 // Pure arithmetic, no WebGL.
-function spline(X, Y) {                      // natural cubic spline: second derivatives
+export function spline(X, Y) {                      // natural cubic spline: second derivatives
   const n = X.length, M = new Float64Array(n), u = new Float64Array(n);
   for (let i = 1; i < n - 1; i++) {
     const s = (X[i] - X[i - 1]) / (X[i + 1] - X[i - 1]), p = s * M[i - 1] + 2; M[i] = (s - 1) / p;
@@ -10,7 +10,7 @@ function spline(X, Y) {                      // natural cubic spline: second der
   }
   M[n - 1] = 0; for (let k = n - 2; k >= 0; k--) M[k] = M[k] * M[k + 1] + u[k]; M[0] = 0; return M;
 }
-function at(X, Y, M, x) {
+export function at(X, Y, M, x) {
   let a = 0, b = X.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (X[m] > x) b = m; else a = m; }
   const h = X[b] - X[a], A = (X[b] - x) / h, B = 1 - A; return A * Y[a] + B * Y[b] + ((A * A * A - A) * M[a] + (B * B * B - B) * M[b]) * h * h / 6;
 }

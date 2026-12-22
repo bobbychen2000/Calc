@@ -2,7 +2,8 @@
 <html><head><meta charset="utf-8"><title>flight-deck windows of the imported models</title>
 <!-- One aircraft in the app's own engine (js/three/engine.js: shadows, contact shadows, TRAA, bloom of the tier ?tier=high) and materials. A made-up sky: a gradient
      with soft clouds, so there is something to mirror. No airport. window.hl.set({ type, model, livery, gear, pos, target, fov, ground, sun, sunK, env, expo, cabin })
-     draws one picture; pos / target in model units (x forward from the nose, y up, z starboard), sun = direction, cabin = night light 0..1, near: false = the dark
+     draws one picture; world: { ac: { pos, fwd, pitch, roll }, pos, dir, near, ground } = camera and attitude of a film shot in the airport's own axes (x east,
+     y up, z south; ground = height of the airfield, left out in flight), instead of pos / target; pos / target in model units (x forward from the nose, y up, z starboard), sun = direction, cabin = night light 0..1, near: false = the dark
      panes that distant aircraft show. Pictures: PAGE=decktest.html node tools/models/shot_flaps.mjs shots.json outdir (see there). -->
 <script type="importmap">
 { "imports": { "../../gl.js": "../compat/gl.js" } }
@@ -36,17 +37,17 @@ try {
   const noise = textureOf(makeNoiseTexture()); noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   const AR = new AircraftRenderer(scene, { noiseTex: noise, Q: { name: tier } }), have = new Map();
   // outlines of the panes that face the camera, in pixels (tools/models/pane_light.py measures them)
-  const outline = (D, M, cam) => { if (!D) return []; const C = new THREE.PerspectiveCamera(cam.fov * 180 / Math.PI, innerWidth / innerHeight, 0.3, 5000); C.position.fromArray(cam.pos); C.lookAt(new THREE.Vector3().fromArray(cam.target)); C.updateMatrixWorld(); C.updateProjectionMatrix();
+  const outline = (D, M, cam) => { if (!D) return []; const C = new THREE.PerspectiveCamera(cam.fov * 180 / Math.PI, innerWidth / innerHeight, cam.near, 5000); C.position.fromArray(cam.pos); C.lookAt(new THREE.Vector3().fromArray(cam.target)); C.updateMatrixWorld(); C.updateProjectionMatrix();
     const { pos, idx } = D.glass, V = [], up = []; const find = (i) => { while (up[i] !== i) i = up[i]; return i; }; for (let i = 0; i < pos.length / 3; i++) { const v = new THREE.Vector3().fromArray(pos, i * 3).applyMatrix4(M).project(C); V.push([(v.x + 1) * innerWidth / 2, (1 - v.y) * innerHeight / 2]); up.push(i); }
     const E = new Map(); for (let i = 0; i < idx.length; i += 3) for (let k = 0; k < 3; k++) { const a = idx[i + k], b = idx[i + (k + 1) % 3]; up[find(a)] = find(b); if (!E.delete(b + ',' + a)) E.set(a + ',' + b, [a, b]); }
     const next = new Map([...E.values()]), out = []; while (next.size) { const [s] = next.keys(), P = []; let q = s; while (next.has(q)) { P.push(V[q].map(Math.round)); const n = next.get(q); next.delete(q); q = n; } let A = 0; P.forEach((p, i) => { const n = P[(i + 1) % P.length]; A += p[0] * n[1] - p[1] * n[0]; }); if (A < -800) out.push(P); } return out; };
   window.hl = { AR, E, r, scene, have, async set(o) {
     const key = o.type + ':' + (o.livery || 'UAL'); let ac = have.get(key);
     if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.model || o.type, L || LIVERIES[0], { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
-    ac.pos = [0, 0, 0]; ac.fwd = [1, 0, 0]; ac.flaps = o.flaps || 0; ac.gear = o.gear ?? 1; ac.shadowDist = 5000; ac.cabin = o.cabin || 0; g.visible = o.ground !== false; if (AR.decks) AR.decks.on = tier !== 'low' && o.near !== false;
-    const M = new THREE.Matrix4().fromArray(m4.mul(ac.matrix(), ac.placement())), P = (p) => new THREE.Vector3(...p).applyMatrix4(M), c = P(o.pos), t = P(o.target), s = new THREE.Vector3(...(o.sun || [-0.35, 0.75, 0.55])).normalize().toArray(), k = o.sunK ?? 1;
+    const w = o.world; ac.pos = [0, 0, 0]; ac.fwd = w ? w.ac.fwd : [1, 0, 0]; ac.pitch = w ? w.ac.pitch : 0; ac.roll = w ? w.ac.roll : 0; ac.spoilers = o.spoilers || 0; ac.flaps = o.flaps || 0; ac.gear = o.gear ?? 1; ac.shadowDist = 5000; ac.cabin = o.cabin || 0; g.visible = w ? w.ground != null : o.ground !== false; g.position.y = w && w.ground != null ? w.ground - w.ac.pos[1] : 0; g.scale.setScalar(w ? 20 : 1); if (AR.decks) AR.decks.on = tier !== 'low' && o.near !== false;
+    const M = new THREE.Matrix4().fromArray(m4.mul(ac.matrix(), ac.placement())), P = (p) => new THREE.Vector3(...p).applyMatrix4(M), c = w ? new THREE.Vector3(...w.pos.map((v, i) => v - w.ac.pos[i])) : P(o.pos), t = w ? c.clone().addScaledVector(new THREE.Vector3(...w.dir), 100) : P(o.target), s = new THREE.Vector3(...(o.sun || [-0.35, 0.75, 0.55])).normalize().toArray(), k = o.sunK ?? 1;
     E.setSun(s, [7 * k, 6.2 * k, 5.2 * k]); scene.environmentIntensity = o.env ?? 0.9; scene.backgroundIntensity = o.env ?? 1; E.expo.value = o.expo ?? 0.62;
-    const crec = { pos: c.toArray(), target: t.toArray(), fov: (o.fov || 35) * Math.PI / 180, near: 0.3, far: 5000, shadowSplits: o.splits || [84, 450, 2500] };
+    const crec = { pos: c.toArray(), target: t.toArray(), fov: (o.fov || 35) * Math.PI / 180, near: (w && w.near) || 0.3, far: 5000, shadowSplits: o.splits || [84, 450, 2500] };
     setLightViewer(crec.pos, 2 * Math.tan(crec.fov / 2) / innerHeight);      // the lens, as the app tells it: how far the clear glass reaches
     const t0 = performance.now(); let i = 0; for (; i < (o.frames || 40); i++) {
       const tr = E.traaNode; if (i < 4 && tr && tr._historyRenderTarget) tr._historyRenderTarget.setSize(8, 8);      // a new picture: nothing of the last one in the anti-aliasing's memory (it is filled from the picture before)
