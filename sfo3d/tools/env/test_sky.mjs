@@ -9,6 +9,13 @@ import { rng } from '../../js/math.js';
 import * as SM from '../../js/env/atmo/sky_model.js';
 import * as EX from '../../js/env/atmo/exposure.js';
 import * as WX from '../../js/env/atmo/weather_fx.js';
+import * as SCR from '../../js/env/atmo/scraps.js';
+import { wgs84ToWorld } from '../../js/geo.js';
+import { skyRadiance, HR, HM, Re as RE } from '../../js/env/atmo/sky_spectral.js';
+import fs from 'fs';
+import zlib from 'zlib';
+import * as CIR from '../../js/env/atmo/cirrus.js';
+import { TAU_IN, TAU_AREA, KC_OBS } from '../../data/sfo_upper_air.js';
 
 const want = new Set(process.argv.slice(2));
 const run = (g) => !want.size || want.has(g);
@@ -66,9 +73,11 @@ if (run('A-EXP')) {
     const k = cal.k;
     let row = { id: p.id, sunEl: +st.sun.el.toFixed(2), c171ClearLux: +cal.c171Lux.toPrecision(4), modelLux: +cal.modelLux.toPrecision(4), k: k == null ? null : +k.toFixed(3) };
     if (k != null) {
-      const L = SM.modelLight(st.sun.dir, cal.mie, 20 * k); const C = SM.cloudAdjust(L, st);
+      const L = SM.modelLight(st.sun.dir, cal.mie, 20 * k); // (thin cirrus among the layers: its own transmittance replaces the opaque-cover law in the renderer, sky_model.js
+      // cloudLight, so the GHI is held against clear sky x that; everything else as before against EnvState's C171 / D)
+      const cl = SM.cloudLight(SM.cloudLayers(st, SM.detailDistribution(new Float64Array(256).fill(1 / 256))), st); const C = SM.cloudAdjust(L, st, 1, cl); if (cl) row.cloudLight = { P: +cl.P.toFixed(3), kc: +cl.kc.toFixed(3), kcEnvState: +(1 / st.natural.D).toFixed(3) };
       row.renderedGhiLux = +(C.ghi * SM.LUX_PER_UNIT).toPrecision(4); row.c171Lux = +st.natural.E.toPrecision(4);
-      row.err = +(row.renderedGhiLux / (st.natural.E - st.natural.moon - 0.0005 / st.natural.D) - 1).toFixed(4);
+      row.err = +(row.renderedGhiLux / ((st.natural.E - st.natural.moon - 0.0005 / st.natural.D) * (cl ? cl.kc * st.natural.D : 1)) - 1).toFixed(4);
     }
     row.ev100Target = +st.exposure.ev100Target.toFixed(2); row.ev100Clamped = +EX.clampEV(st.exposure.ev100Target, st.sun.elTrue).toFixed(2);
     r.presets.push(row);
@@ -183,7 +192,8 @@ if (run('A-CLD')) {
   for (const p of ENV_PRESETS) {
     const st = env(p.id); const L = SM.cloudLayers(st, dist);
     const rep = (st.wx.decoded.sky || []).filter(s => s.cover && s.cover !== 'VV' && s.cover !== 'CLR' && s.cover !== 'SKC' && s.height_ft != null && s.height_ft >= SM.MIN_CLOUD_FT);
-    ok(L.length === Math.min(rep.length, SM.MAX_CLOUD_LAYERS), `${p.id}: ${L.length} layers drawn for ${rep.length} reported`);
+    const nHigh = rep.filter(s => s.height_ft >= SM.CIRRUS_FT).length, nRep = Math.min(rep.length, SM.MAX_CLOUD_LAYERS) - Math.max(0, nHigh - 1);   // (all cirriform layers are one field)
+    ok(L.length === nRep, `${p.id}: ${L.length} layers drawn for ${rep.length} reported`);
     const row = { id: p.id, layers: [] };
     let shadowMean = 0; const NS = 20000;
     const dens = [];
@@ -191,6 +201,11 @@ if (run('A-CLD')) {
       ok(Math.abs(l.baseY - (3 + l.baseFt * 0.3048)) < 1e-6, `${p.id}: base of ${l.cover}${l.baseFt}`);
       // area mean of the shader's density over a large area (random points over 50 x 50 km)
       let m = 0; const D = [];
+      if (l.tech === 'cirrus') {   // ice cloud is drawn by optical depth, not by opacity: "covered" = optical depth > 0.03, the visibility limit of cirrus (Sassen & Cho 1992), thin parts count as sky cover (FMH-1 9.4)
+        const T = CIR.cirrusTexture(11, CIR.CIR_N); let s = 0; for (let i = 0; i < NS; i++) { const [n, lm] = CIR.cirrusN(T, (R() - 0.5) * 600000, (R() - 0.5) * 600000), t = CIR.cirrusTau(n, lm, l.thr, l.gain); if (t > CIR.TAU_SEEN) { m++; s += t; } D.push(1 - CIR.beamT(t, Math.max(st.sun.dir[1], 0.05))); }
+        const inC = s / m; m /= NS; dens.push(D); row.layers.push({ cover: l.cover, baseFt: l.baseFt, own: +l.own.toFixed(3), drawn: +m.toFixed(3), tauInCloud: +inC.toFixed(3), tauMean: +l.tauMean.toFixed(3), wind: l.windSrc, kind: l.kind });
+        ok(Math.abs(m - l.own) <= 0.1, `${p.id}: ${l.cover}${l.baseFt} coverage ${f(m)} vs own ${f(l.own)}`); ok(Math.abs(inC / TAU_IN - 1) < 0.15, `${p.id}: mean optical depth inside the cirrus ${f(inC)} vs ${TAU_IN}`); continue;
+      }
       for (let i = 0; i < NS; i++) { const x = (R() - 0.5) * 50000, z = (R() - 0.5) * 50000; const u = x / l.scale + l.off[0], v = z / l.scale + l.off[1];
         const n = samp(u, v) + SM.CLOUD_DETAIL * (samp(u * 7.3 + 0.43, v * 7.3 + 0.71) - 0.5); const d = SM.sstep(l.thr - SM.CLOUD_RAMP, l.thr + SM.CLOUD_RAMP, n) * l.opacity; m += d; D.push(d); }
       m /= NS; dens.push(D);
@@ -199,11 +214,87 @@ if (run('A-CLD')) {
     }
     // sun transmittance through all layers (product of 1 - d, independent layers at different offsets) vs sunVisibleP
     for (let i = 0; i < NS; i++) { let t = 1; for (const D of dens) t *= 1 - D[i]; shadowMean += t; }
-    row.sunVisibleDrawn = +(shadowMean / NS).toFixed(3); row.sunVisibleP = st.sunVisibleP;
-    if (L.length) ok(Math.abs(row.sunVisibleDrawn - st.sunVisibleP) <= 0.1, `${p.id}: mean sun transmittance ${row.sunVisibleDrawn} vs sunVisibleP ${st.sunVisibleP}`);
+    row.sunVisibleDrawn = +(shadowMean / NS).toFixed(3); row.sunVisibleP = st.sunVisibleP; const cl = SM.cloudLight(L, st);
+    // (with cirrus the drawn beam is held against cloudLight, not against sunVisibleP, which counts thin ice cloud as opaque)
+    if (L.length && cl) { row.P = +cl.P.toFixed(3); if (st.sun.el > 0) ok(Math.abs(row.sunVisibleDrawn - cl.P) <= 0.1, `${p.id}: mean sun transmittance ${row.sunVisibleDrawn} vs cloudLight ${f(cl.P)}`); }
+    else if (L.length) ok(Math.abs(row.sunVisibleDrawn - st.sunVisibleP) <= 0.1, `${p.id}: mean sun transmittance ${row.sunVisibleDrawn} vs sunVisibleP ${st.sunVisibleP}`);
     r.presets.push(row);
   }
   out['A-CLD'] = r;
+}
+
+// [sine of the Sun's elevation, optical depth, view elevation, azimuth from the Sun (deg), radiance / irradiance of the beam]
+const MC_SLAB = [[0.25,0.3,12,25,0.204], [0.25,0.3,12,120,0.0173], [0.25,0.3,45,25,0.0391], [0.25,0.3,45,120,0.00695], [0.25,1.5,12,25,0.0898], [0.25,1.5,12,120,0.024], [0.25,1.5,45,25,0.0715], [0.25,1.5,45,120,0.0226], [0.25,5,12,25,0.0193], [0.25,5,12,120,0.0164], [0.25,5,45,25,0.0354], [0.25,5,45,120,0.0258], [0.25,12,12,25,0.0093], [0.25,12,12,120,0.0104], [0.25,12,45,25,0.0168], [0.25,12,45,120,0.0166], [0.534,0.3,12,25,0.168], [0.534,0.3,12,120,0.0207], [0.534,0.3,45,25,0.0902], [0.534,0.3,45,120,0.00976], [0.534,1.5,12,25,0.199], [0.534,1.5,12,120,0.0516], [0.534,1.5,45,25,0.216], [0.534,1.5,45,120,0.0451], [0.534,5,12,25,0.0625], [0.534,5,12,120,0.0436], [0.534,5,45,25,0.109], [0.534,5,45,120,0.0709], [0.534,12,12,25,0.0298], [0.534,12,12,120,0.0277], [0.534,12,45,25,0.0474], [0.534,12,45,120,0.0488]];
+// ------------------------------------------------------------------------------------------------ A-CIR
+// cirrus of 8 Nov 2026 (both films): the drawn field against the observations of that hour (data/sfo_upper_air.js), its light, no visible period
+if (run('A-CIR')) {
+  const r = {}; const st = buildEnvState(Date.parse('2026-11-08T21:10:00Z'), { mode: 'snapshot', overridden: true, reports: ['METAR KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010'], live: true, groundY: 3 });
+  const L = SM.cloudLayers(st, SM.detailDistribution(new Float64Array(256).fill(1 / 256))), c = L.find(l => l.tech === 'cirrus'), T = CIR.cirrusTexture(11, CIR.CIR_N);
+  const tau = CIR.solveCirrus(T, c.own, TAU_IN).tau.slice().sort((a, b) => a - b), pct = (q) => +tau[Math.floor(q * tau.length)].toFixed(3);
+  r.film = { own: c.own, thr: c.thr, gain: c.gain, tauMean: c.tauMean, pct: [0.25, 0.5, 0.75, 0.95].map(pct), beam: c.beam, total: c.total, contrast: c.contrast, drift: c.drift };
+  ok(Math.abs(c.tauMean / TAU_AREA - 1) < 0.15, `area mean optical depth ${f(c.tauMean)} vs GOES-18 CODC ${TAU_AREA}`);
+  const cl = SM.cloudLight(L, st); r.film.kc = cl.kc; r.film.kcObs = KC_OBS; r.film.kcEnvState = +(1 / st.natural.D).toFixed(3);
+  ok(Math.abs(cl.kc - KC_OBS) < 0.05, `global irradiance / clear sky ${f(cl.kc)} vs GOES-18 DSRF ${KC_OBS} (EnvState's opaque-cover law: ${r.film.kcEnvState})`);
+  // forward scattering: brighter towards the Sun than away from it (a thin and a mean cloud, view 30 deg up)
+  const mu0 = st.sun.dir[1]; for (const t of [0.1, 0.5]) { const a = CIR.slabL(t, mu0, 0.5, 0.98), b = CIR.slabL(t, mu0, 0.5, -0.3); ok(a > 5 * b, `optical depth ${t}: ${f(a / b, 1)} x brighter 11 deg from the Sun than 107 deg from it`); }
+  // the thick end against the satellite's, averaged over its pixel (GOES-18 CODC, 2.4 km here, 44,000 values within 40 km, 20:46-21:26Z: 95 % below 1.60, 99 % 1.94, 99.9 % 2.45, largest 3.04)
+  { const R3 = rng(5), B = []; for (let q = 0; q < 2500; q++) { const x = R3() * 3e5, y = R3() * 3e5; let s = 0; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const [n, m] = CIR.cirrusN(T, x + (i + R3()) * 300, y + (j + R3()) * 300); s += CIR.cirrusTau(n, m, c.thr, c.gain) / 64; } B.push(s); } B.sort((a, b) => a - b);
+    r.film.pixels = [0.95, 0.99, 0.999, 1].map(q => +B[Math.min(B.length - 1, Math.floor(q * B.length))].toFixed(2)); ok([1.60, 1.94, 2.45, 3.04].every((o, k) => Math.abs(r.film.pixels[k] / o - 1) < 0.15), `optical depth over a satellite pixel ${r.film.pixels} (95, 99, 99.9 %, largest) vs GOES-18 1.60, 1.94, 2.45, 3.04`); }
+  const p999 = pct(0.999); r.film.p999 = p999;
+  // by day never darker than the sky around it: the composite of js/three/sky.js cirrusOver through the clear air below the cloud, every channel, from the
+  // thinnest veil to the densest core of the field, all round the Sun (view 6 and 12 deg up: within 3 %, the sky low down opposite the Sun is brighter than what thin ice adds)
+  { const mie = 21e-6, y = c.baseY, Ls = SM.cirrusLight(st.sun.dir, mie, 20, y), H = SM.hazeCoeffs(mie), saz = Math.atan2(st.sun.dir[0], st.sun.dir[2]); r.gain = {};
+    for (const t of [0.1, 0.5, 1, 2, p999]) for (const [els, lim] of [[[25, 45, 80], 1], [[6, 12], 0.97]]) { let worst = 99, at = ''; for (const el of els) for (const az of [0, 25, 60, 120, 180]) { const e = el * Math.PI / 180, a = saz + az * Math.PI / 180, d = [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], b = d[1] * RE, L = (2 * RE * y + y * y) / (b + Math.sqrt(b * b + 2 * RE * y + y * y)), mv = d[1] + L / RE;
+        const Lc = CIR.slabL(t, mu0, mv, d[0] * st.sun.dir[0] + d[1] * mu0 + d[2] * st.sun.dir[2]), veil = 1 - Math.exp(-CIR.VEIL_K * t / mv), sky = skyRadiance(d, st.sun.dir, { mie }), col = (h) => h * (1 - Math.exp(-y / h)) * L / y;
+        for (let k = 0; k < 3; k++) { const T = Math.exp(-H.R[k] * col(HR) - H.M[k] * col(HM)), g = 1 + T * ((Ls.sun[k] * Lc + Ls.amb[k] * veil) / (sky[k] * 20) - Ls.share[k] * veil); if (g < worst) { worst = g; at = `${el} deg up, ${az} deg from the Sun`; } } }
+      r.gain[t + '@' + els[0]] = +worst.toFixed(3); ok(worst > lim, `optical depth ${t}: drawn at least ${f(worst, 3)} x as bright as the clear sky beside it (${at})`); } }
+  // the closed form against Monte Carlo values (tools/env/cirrus_mc.mjs, 30,000 photons): tau, sines of the Sun and of the view, scattering cosine from (view, azimuth), radiance
+  { let sq = 0, n = 0, w = 1; for (const [m0, t, el, az, L] of MC_SLAB) { const e = el * Math.PI / 180, mv = Math.sin(e), q = CIR.slabL(t, m0, mv, Math.sqrt(1 - m0 * m0) * Math.cos(e) * Math.cos(az * Math.PI / 180) + m0 * mv) / L; sq += Math.log(q) ** 2; n++; if (Math.abs(Math.log(q)) > Math.abs(Math.log(w))) w = q; } r.mcRms = +Math.sqrt(sq / n).toFixed(3); ok(r.mcRms < 0.2 && Math.abs(Math.log(w)) < 0.45, `slab light against Monte Carlo, tau 0.3-12: ${f(100 * r.mcRms, 0)} % r.m.s., worst ${f(w, 2)} x`); }
+  // the shadow map: area mean = the beam's mean, contrast below the beam's own
+  ok(c.contrast > 0.1 && c.contrast < 0.8, `shadow contrast factor ${f(c.contrast)}`);
+  // no visible period: correlation of the field with itself one large period away, along and across the wind, stays small
+  { const R2 = rng(9), n = 6000; let worst = 0; for (const [da, db] of [[1, 0], [0, 1], [1, 1]].map(v => v.map(x => x * CIR.CIR_P[0]))) for (const rot of [0, CIR.CIR_ROT[0]]) { const ca = Math.cos(rot), sa = Math.sin(rot), X = da * ca - db * sa, Y = da * sa + db * ca; let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+      for (let i = 0; i < n; i++) { const a = R2() * 3e5, b = R2() * 3e5, u = CIR.cirrusN(T, a, b)[0], v = CIR.cirrusN(T, a + X, b + Y)[0]; sx += u; sy += v; sxx += u * u; syy += v * v; sxy += u * v; } worst = Math.max(worst, (sxy / n - sx * sy / n / n) / Math.sqrt((sxx / n - (sx / n) ** 2) * (syy / n - (sy / n) ** 2))); }
+    r.repeatCorr = +worst.toFixed(3); r.repeatKm = CIR.CIR_P[0] / 1000; }
+  // deterministic: the texture is the same every time (the films compare frames of different sessions bit for bit)
+  { let h = 0; const u = new Uint32Array(T.data.buffer); for (let i = 0; i < u.length; i += 7) h = (Math.imul(h, 31) + u[i]) | 0; r.textureHash = h >>> 0; }
+  out['A-CIR'] = r;
+}
+
+// ------------------------------------------------------------------------------------------------ A-SCR
+// low broken cloud as volumes (js/env/atmo/scraps.js): amount, the keep-out rule on the recorded tracks of both films' aircraft, repeatability
+if (run('A-SCR')) {
+  const r = {}; const at = (raw, t = '2026-11-08T21:16:00Z') => buildEnvState(Date.parse(t), { mode: 'snapshot', overridden: true, reports: [raw], live: true, groundY: 3 }); const D0 = SM.detailDistribution(new Float64Array(256).fill(1 / 256));
+  const lay = (raw) => SM.cloudLayers(at(raw), D0, { volumes: true });
+  const L = lay('METAR KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010'), few = L[0], F = few.field; ok(few.tech === 'scraps' && L[1].tech === 'cirrus', 'FEW008 BKN200: volumes + cirrus');
+  // amount seen from the field: share of the sky dome, sum of the clouds' solid angles (cos-free, small and far)
+  const dome = (t) => F.items.reduce((a, s) => { const [x, z, k] = SCR.scrapAt(F, s, few.drift, t), d = Math.hypot(x, s.y - 8, z); return a + (k > 0.1 ? 0.5 * s.w * Math.max(s.h, s.w * (s.y / d)) / (d * d) : 0); }, 0) / (2 * Math.PI);
+  const n = (t) => F.items.filter(s => SCR.scrapAt(F, s, few.drift, t)[2] > 0.1).length; r.few = { items: F.items.length, widths: [Math.min(...F.items.map(s => s.w)), Math.max(...F.items.map(s => s.w))].map(Math.round), drawn: [0, 1800, 2900].map(n), dome: [0, 1800, 2900].map(t => +dome(t).toExponential(2)) };
+  for (const t of [0, 1800, 2900]) ok(n(t) >= 8 && dome(t) > 0 && dome(t) <= 0.25, `FEW008 at scene time ${t} s: ${n(t)} scraps, ${dome(t).toExponential(1)} of the sky (FEW = trace .. 2/8, FMH-1)`);
+  ok(F.items.every(s => s.w < 500), 'FEW scraps narrower than the 0.5 km pixel in which GOES-18 shows none');
+  // both aircraft, every recorded position below 2,500 ft: the rule leaves no cloud there, nor on the lines from cameras at the airport to them
+  const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../trailer/takeoff/pack/replay_20261108_2038_2126.json.gz', import.meta.url)))), cur = {}, tr = {}; const F0 = Date.parse('2026-11-08T20:45:58.662Z') / 1000;
+  for (const e of pack.events) for (const [hex, o] of (e.p && e.p.d) || []) if (hex === 'a28dc8' || hex === 'a9825a') { const c = Object.assign(cur[hex] ??= {}, o); if (o.lat != null && typeof c.alt_baro === 'number' && c.alt_baro < 2500) { const w = wgs84ToWorld(c.lat, c.lon); (tr[hex] ??= []).push([e.T - F0 + 1000, w[0], Math.max(3, c.alt_baro * 0.3048), w[2]]); } }   // (scene clock of the film renderer = film time + 1000 s)
+  const cams = [[-741, 60, 331], [1560, 8, 557], [880, 2, -80], [-1900, 5, -700], [-2650, 161, -1610], [1700, 5, 1100]];
+  for (const [hex, P] of Object.entries(tr)) { let near = 1e9, kMax = 0, kLine = 0;
+    for (const [t, x, y, z] of P) { kMax = Math.max(kMax, SCR.keepOut(x, z)); for (const s of F.items) { const [sx, sz, k] = SCR.scrapAt(F, s, few.drift, t); if (k > 0.004) near = Math.min(near, Math.hypot(sx - x, s.y - y, sz - z) - s.w / 2); }
+      if (y < 500) for (const c of cams) for (let q = 0; q <= 40; q++) kLine = Math.max(kLine, SCR.keepOut(c[0] + (x - c[0]) * q / 40, c[2] + (z - c[2]) * q / 40)); }
+    r[hex] = { points: P.length, nearestScrapM: Math.round(near) }; ok(P.length > 30 && kMax === 0 && kLine === 0 && near > 1000, `${hex}: ${P.length} positions below 2,500 ft and the lines to them are free (${kMax}, ${kLine}), nearest scrap ${Math.round(near)} m`); }
+  // SCT: the volumes cover the layer's own share of the sky seen from below
+  for (const raw of ['METAR KSFO 082055Z 28012KT 10SM SCT008 18/13 A3010', 'METAR KSFO 082055Z 28012KT 10SM FEW004 SCT012 BKN250 18/13 A3010']) { const S = lay(raw).find(l => l.cover === 'SCT'); r['sct' + S.baseFt] = { n: S.field.items.length, cover: S.field.cover, own: S.own, alphaMean: S.field.alphaMean }; ok(S.tech === 'scraps' && Math.abs(S.field.cover - S.own) < 0.06, `SCT0${S.baseFt / 100}: covers ${f(S.field.cover)} vs own ${f(S.own)}`); }
+  ok(lay('METAR KSFO 082055Z 28012KT 10SM BKN010 OVC020 18/13 A3010').every(l => l.tech === 'sheet'), 'BKN / OVC decks stay sheets');
+  // a thunderstorm or towering cumulus is not a fair-weather scrap
+  for (const raw of ['METAR KSFO 082055Z 28012G22KT 10SM TS SCT030CB BKN080 18/13 A3010', 'METAR KSFO 082055Z 28012G22KT 10SM FEW035TCU SCT045CB 18/13 A3010']) { const S = lay(raw).filter(l => l.baseFt < 5000); ok(S.length > 0 && S.every(l => l.tech === 'sheet'), `${raw.slice(33)}: ${S.map(l => l.kind + ' ' + l.tech)}`); }
+  // no jump when the report changes: the films' reports one after the other (081955Z 06005KT, 082055Z 06004KT), every 15 s; then the live app's way (another wind, carried over)
+  { const M = JSON.parse(fs.readFileSync(new URL('../trailer/takeoff/pack/metar_ksfo_20261108.json', import.meta.url))).metar; let prev = null, step = 0; const winds = new Set();
+    for (let T = 0; T <= 2430; T += 15) { const st = buildEnvState(Math.round(F0 * 1000) + T * 1000, { mode: 'replay', reports: M, live: false, groundY: 3 }), l = SM.cloudLayers(st, D0, { volumes: true })[0]; winds.add(st.clouds[0].drift.map(v => v.toFixed(2)).join()); const P = l.field.items.map(s => SCR.scrapAt(l.field, s, l.drift, T + 1000));
+      if (prev) P.forEach((p, i) => { const d = Math.hypot(p[0] - prev[i][0], p[1] - prev[i][1]); if (d < l.field.tile / 2) step = Math.max(step, d); }); prev = P; }
+    r.step15s = +step.toFixed(1); ok(winds.size > 1 && step < 60, `over the film (${winds.size} surface winds reported) no scrap moves more than ${f(step, 1)} m in 15 s`);
+    const a = { key: 'k', drift: [-2.2, 1.3], carry: [0, 0] }, b = { key: 'k', drift: [4, -3] }, t = 5000, c = SCR.carryOver(a, b, t), s = F.items[0], p0 = SCR.scrapAt(F, s, a.drift, t, a.carry), p1 = SCR.scrapAt(F, s, b.drift, t, c); ok(Math.hypot(p0[0] - p1[0], p0[1] - p1[1]) < 1e-6, 'live: another wind leaves the clouds where they are'); }
+  // empty at the box faces (no cut edge), the same on every start
+  { const { K, NX, NY, NZ } = SCR.VOL, d = SCR.shapes().d; let m = 0; for (let k = 0; k < K; k++) for (let z = 0; z < NZ; z++) for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (x === 0 || y === 0 || z === 0 || x === NX - 1 || y === NY - 1 || z === NZ - 1) m = Math.max(m, d[((k * NZ + z) * NY + y) * NX + x]); ok(m < 0.02, `density at the faces of the volumes ${m}`);
+    const G = SCR.scrapField({ cover: 'FEW', baseY: few.baseY, own: few.own, thickness: null }, 0); ok(JSON.stringify(G.items) === JSON.stringify(F.items), 'the same places on every start'); }
+  out['A-SCR'] = r;
 }
 
 // ------------------------------------------------------------------------------------------------ A-RAIN
@@ -269,7 +360,7 @@ if (run('A-WIND')) {
   out['A-WIND'] = r;
 }
 
-if (process.env.JSON_OUT) { const fs = await import('fs'); fs.writeFileSync(process.env.JSON_OUT, JSON.stringify(out, null, 1)); }
+if (process.env.JSON_OUT) { fs.writeFileSync(process.env.JSON_OUT, JSON.stringify(out, null, 1)); }
 if (process.argv.includes('--print') || process.env.PRINT) console.log(JSON.stringify(out, null, 1));
-console.log(`${fails ? 'FAIL' : 'PASS'}: ${checks - fails}/${checks} checks (${[...(want.size ? want : ['A-SUN', 'A-MOON', 'A-EXP', 'A-FOG', 'A-CLD', 'A-RAIN', 'A-WET', 'A-LTG', 'A-WIND'])].join(', ')})`);
+console.log(`${fails ? 'FAIL' : 'PASS'}: ${checks - fails}/${checks} checks (${[...(want.size ? want : ['A-SUN', 'A-MOON', 'A-EXP', 'A-FOG', 'A-CLD', 'A-CIR', 'A-SCR', 'A-RAIN', 'A-WET', 'A-LTG', 'A-WIND'])].join(', ')})`);
 process.exit(fails ? 1 : 0);

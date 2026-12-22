@@ -1315,3 +1315,116 @@ The haze and flood integrals became shader loops: largest material program 320 �
 - A median day stands for every "10SM" day; a report of the day's real visual range above 10 miles does not exist in the METAR.
 - `live.html` (the old renderer) keeps its RGB sky.
 - Lit windows in dark glass now stand out at dawn and dusk (the panes mirror dark ground instead of the bright horizon).
+
+## §10 Clouds: ice cloud with optical depth, low cloud as volumes (2026-12-22)
+
+M = measured, V = verified against a reference, I = inferred. Both films are on 8 Nov 2026, 20:46-21:26Z, METAR `FEW008 BKN200 10SM`.
+Pictures: `js/three/dev/cloudtest.html` (sky, light, exposure and white balance of renderer3.js without the airport, seconds per picture),
+driven by `tools/env/cloud_views.mjs`; the airport itself with `tools/terrain/render_views.mjs`.
+
+### 10.1 What was wrong
+
+Every layer was one tiling noise texture cut at a threshold: a high broken layer looked like paper cut-outs with hard edges and one
+opacity; a FEW layer at 800 ft was a flat sheet with holes that disappeared seen from the side and cut through whatever stood in it.
+
+### 10.2 High cloud (base 18,000 ft and up): `js/env/atmo/cirrus.js`, `Sky.cirrusOver`
+
+- One field for all high layers together: optical depth τ from three octaves of a 1024² texture (generated: filaments along the wind,
+  tufts with one-sided streaks, patches, crossing filaments), turned against each other, repeat 97 km. `solveCirrus` sets the
+  threshold so that the reported cover is met and the gain so that the mean of τ is `TAU_IN`; the same function runs in Node.
+- τ levels off softly at `TAU_MAX` = 5. Without the limit the thickest 0.1 % of the field reached 7.5 and more (up to 24), three times what the satellite saw, and
+  such cores were drawn as dark blue-grey spots. Averaged over a satellite pixel (2.4 km), field / GOES-18 within 40 km (about 44,000 pixels, M): p95 1.42 / 1.60,
+  p99 1.95 / 1.94, p99.9 2.68 / 2.45, largest 2.87 / 3.04. Gate A-CIR: within 15 %.
+- **Cover, new definition for cirrus**: covered = τ > 0.03, the visible limit of cirrus (Sassen & Cho 1992). The old check counted opacity after a hard
+  threshold, which a translucent cloud does not have. The reported group's own share is met to ±0.02 as before (gate A-CLD, limits unchanged).
+- Light: closed form of the light through a slab with an ice phase function (two Henyey-Greenstein lobes), fitted to a Monte Carlo calculation
+  (`tools/env/cirrus_mc.mjs`): 16 % r.m.s. over τ 0.05-12, view 6-88°, all angles to the Sun (V; the worst single case, looking into the Sun through
+  τ 3, is off by a factor 2.6). A third term carries the light that has been scattered many times and leaves a thick core as diffuse light; the first version had
+  none and went to black with growing τ. Bright towards the Sun, nearly white elsewhere. By day a cloud as drawn, haze in front included, is not darker than
+  the clear sky beside it from τ 0.1 up to the 99.9th percentile of the field (gate A-CIR; view 25° up and higher: 1.02-1.5 times the sky; at 6°, where the sky
+  behind is haze, 0.98-1.0); after sunset
+  it is a dim silhouette, as it should be with the Sun below its horizon. No halo at 22° is drawn (I: thin aggregates rarely show one).
+- Direct sunlight at the ground: mean beam transmittance of the field (0.75 for the films; half of the scattered light stays within a few degrees of the Sun
+  and counts as beam), local variation ± as the field, blurred over 100 m or more. The shadows on the ground are soft streaks, no patches.
+
+| Film day | measured (M) | drawn |
+|---|---|---|
+| mean τ within 40 km | 0.44 (0.32-0.51 over nine scans) | 0.45 |
+| cover within 20 / 40 km | 0.68 / 0.51 | 0.70 (the METAR's BKN) |
+| surface irradiance / clear day | 0.936 | 0.92 |
+| wind at the cloud | 244°, 20.7 m/s | the same |
+
+Sources: GOES-18 cloud optical depth, cloud mask and surface irradiance, Oakland sounding of 9 Nov 00Z: `tools/env/fetch_cirrus_obs.py`, hashes in `docs/ATTRIBUTION.md`.
+
+Satellite and airport do not agree everywhere; the airport's observation is drawn:
+- Height: the sounding is near ice saturation only from 9.3 to 13.0 km (30,500-42,600 ft) and very dry at 6.1 km. The METAR gives 20,000 ft (an estimate of
+  the observer; the ceilometer ends at 12,000 ft). Drawn at 20,000 ft with the wind of the real level.
+- FEW008: GOES band 2 (0.5 km) shows no low cloud over the Bay, the airport or the hills within 40 km. A few scraps smaller than a pixel fit both.
+- `state.js` estimates the irradiance of this report as 0.72 of a clear day (Kasten & Czeplak: made for thicker cloud). Measured 0.94. The ground light now
+  follows the layer (`cloudLight`); the exposure target and the white balance follow the same numbers since the merge (renderer3.js `evTarget` = EnvState's target + log2(kc · D), +0.36 EV on this day; `whiteBalance` with `cloudLight` P).
+
+### 10.3 Low FEW / SCT (base below 5,000 ft): `js/env/atmo/scraps.js`, `js/three/scraps.js`
+
+- Separate clouds in place of the plane with holes (all tiers with a depth prepass: medium, high, ultra; low keeps the planes): boxes with
+  one of five density shapes (3-D texture), baked optical depth towards the Sun and towards the zenith, the ray ends at the depth of the scene (no cut
+  where a cloud meets a hill or an aircraft). The same columns, as a map, give the shadow, the reflection in the water and the light probe.
+- Steps per ray: 14 for a cloud far away, up to 36 close by and inside (14 m apart, or 1 % of the distance); the noise is blurred to match the step within 1.5-4 km.
+  With a fixed 14 the slices of the noise showed as combs and smears.
+- Shading: the Sun dies away with the depth towards it, the sky's light with the depth towards the zenith; the diffuse part of both falls off as 1 / (1 + a τ), as in
+  a layer that scatters without absorbing, not as an exponential (which made the bases of SCT008 almost black). The ground lights the base a little. Extinction of
+  FEW 0.036 / m (I: 0.15 g/m3 in droplets of 6 µm, cumulus fractus). Undersides are ragged, not one level.
+  sRGB levels, sunlit top -> base (M): FEW from the side 220 -> 203 (first version 216 -> 210), from below 218 -> 194 (209 -> 207); SCT008 191 -> 123-131 (186 -> 159-171).
+- CB and TCU are not fair-weather scraps: they keep the sheet of 10.1 (gate A-SCR, `SCT030CB`, `FEW035TCU`).
+- FEW: 33 scraps of 140-440 m in eight groups per 36 km. 24-26 are drawn at a time; together they cover under 0.1 % of the sky from the
+  airport: the least that "FEW" allows (FMH-1: more than none, up to 2/8), because the satellite shows nothing larger. SCT: 441 clouds per
+  20 km, sized to the layer's own share (0.43 for 0.44, 0.32 for 0.33).
+- **Where they stand is inferred.** Rule (`keepOut`): none within 3.4 km of the field, none within 2.4 km of the extended centrelines of 10/28 up to
+  17 km and 1.5 km of 1/19 up to 9 km, full number 0.8-0.9 km farther out. Gate A-SCR checks every recorded position of both film aircraft
+  below 2,500 ft and the lines from cameras at the airport to them: nearest scrap 3.3 km (UAL900) and 3.4 km (UAL857).
+  The seed (723) was picked from 2,900 so that some are in sight of the usual cameras at the films' times.
+- They move with the surface wind and fade at the edge of their 36 km tile, 18 km away. One wind for the whole time of the films, 060° 4 kt (`LOW_AIR`,
+  METAR 082055Z): place = drift x scene clock, so a new wind in the next report (06005KT -> 06004KT at 541 s of the take-off film) would move every cloud at
+  once, by 750-790 m in the first version. Largest step now 31 m in 15 s, which is the wind (gate A-SCR). The live app has no such table: there the clouds go on from
+  where they are when the wind changes (`carryOver`).
+- BKN and OVC decks, and the layers between 5,000 and 18,000 ft, are the same code as before.
+
+### 10.4 Time
+
+Only the scene clock enters (`Sky.u.time`); every random number is seeded. The same instant gives the same picture in any order.
+
+### 10.5 Results
+
+Film METAR, 21:16Z, the airport scene at `climb500`, `climb1500`, `thr28r`, `bay`, `towersw`, towards the Sun and 80 deg up. Before (old cloud
+code in the same tree, `bay` and `towersw`): seen from the tower dark flat sheets with outlined edges, from
+1,000 m white paper sheets across the runways and dark blots on the bay. After: fibrous white cloud
+that thins out into the haze, soft reflections of the same streaks in the bay, a few small scraps over the San Bruno ridge.
+
+Cost (M), CPU seconds per 2560 x 1440 frame of the test page (one llvmpipe thread; old code / new code): climb500 2.96 / 3.13, climb1500
+2.88 / 3.25, runway 28R 3.05 / 3.23, bay 3.14 / 3.52, straight up 2.74 / 2.29. The ground of that
+page samples the same shadow function as the airport's materials. Not measured cleanly: the difference in the airport scene itself. At climb500, four
+threads, the old code took 18.9 CPU seconds per frame and the new one 24.0, 14.2, 12.4 while buildings were still loading; they load for more than nine
+minutes in the software renderer, so neither figure is a settled one.
+After the review round (limit and diffuse term of the cirrus, extra steps in the scraps), same page, two passes each, first version / now, mean of both: climb500
+3.94 / 3.79, climb1500 3.94 / 4.06, runway 28R 3.79 / 3.96, bay 3.86 / 3.86, straight up 2.74 / 2.94, scraps from 3 km 3.70 / 3.96; two passes of the same code differ by up to 0.5, so
+the round costs 0.1 ± 0.2 s. Clouds one flies through (SCT008 at climb1500, 1920 x 1080) are the exception: 3.6 -> 5.3 s wall time for the extra steps; no film goes there.
+Once per start: cirrus texture 1.8 s, shapes of the low clouds 1.2 s, only when a FEW / SCT below 5,000 ft is reported.
+
+Unchanged (M): the same view with the old and the new code at SCT080 BKN150 and BKN002 OVC004: identical pixels; FEW003 OVC005 and
++RA FEW006 BKN015 OVC048 differ by at most 3 / 255 (their FEW layer changed); the night presets are black
+on that page, so they say nothing. Two fresh sessions: identical pixels; scene time 600 s drawn after other times
+against drawn first, after 128 frames of temporal antialiasing: at most 2 / 255 (what is left of its history).
+
+Side effect of the measured light: the direct Sun behind this cirrus is 0.76 of the clear beam instead of 0.25. `towersw`, same tree, old -> new
+clouds (sRGB): shadow on the ramp 125 / 123 / 124 -> 60 / 62 / 70, sunlit apron 177 / 170 / 166 -> 180 / 172 / 165, white roof 192 / 187 / 185 -> 193 / 187 / 183:
+shadows as on a clear day, sunlit grey very slightly warmer. (These pictures were made with the old share of the white balance, `sunVisibleP` 0.25, degree 0.10; since the merge
+`renderer3.js` passes the share of the cloud model, 0.76, degree 0.30.)
+
+### 10.6 Open
+
+- One ice layer for all high groups; no contrails, no halo, no cirrostratus veil texture of its own.
+- Where the streaks are seen along their length they look grainy (tufts end-on).
+- A thunderstorm or towering cumulus is still a flat sheet; it needs a model of its own.
+- Inside the thickest cirrus the light hardly changes with τ (τ 1-5: the calculation says the same), so large dense patches look even.
+- The scraps take the shadow of the cirrus, not that of a deck between 5,000 and 18,000 ft, and do not darken each other.
+- The light baked into the scraps follows the Sun in steps of 2 deg (about every 8 minutes): one small step in brightness, not a drift.
+- On days without a stored sounding the cirrus moves with a mean westerly (260°, 20 m/s, I).
