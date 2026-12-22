@@ -1,6 +1,7 @@
 # Lane "effects": bridge landings, road traffic, tyre smoke (22 Dec 2026)
 
-Branch `wf/scene-effects`. The arrival view `last` contains no road of the road data (checked by projection): there both pictures are equal. Pictures: `before_*.jpg` = the state this branch started from (4a84109), `after_*.jpg` = this branch; the arrival film's own cameras, 2560 x 1440, real film tool.
+Branch `wf/scene-effects`. The arrival view `last` contains no road of the road data (checked by projection): there both pictures are equal. Pictures: `before_*.jpg` = the state this branch started from (4a84109), `after_*.jpg` = this branch; the arrival film's own cameras, 2560 x 1440, real film tool. `after_us101_close.jpg` (14 m above US-101) and `after_airport_roads_close.jpg`
+(13 m above the airport's roads) are two extra cameras, 1920 x 1080, to show the vehicles near by.
 
 ## Done
 **San Mateo-Hayward Bridge.** Both landings reach the ground and the roads go on behind them: CA-92 through Foster City with US-101 and the 92 / 101 interchange in the west, CA-92 past the
