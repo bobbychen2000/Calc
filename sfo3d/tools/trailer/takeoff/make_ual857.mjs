@@ -2,9 +2,10 @@
 // Shot list of the take-off film: UAL857, 777-300ER N2639U, SFO G13 -> runway 28R -> climb-out, 8 Nov 2026 -> shotlist.json.
 //   node make_ual857.mjs [out.json]
 // 120 beats a minute = 12 frames a beat, 48 a bar: every cut lies on a beat, the acts change on the bars of the score (music.py reads the marks written here).
-// From film second 56 on the clock runs without a gap (T = film second + 1744, the recorded pace); only the lift-off is stretched, and labelled.
+// From film second 56 on the clock runs without a gap (the recorded pace); only the lift-off is stretched, and labelled.
 // The aircraft points nose right up to the hold, nose left on the runway seen from the sunlit south side; views along the runway or from above lie between.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; const HERE = path.dirname(fileURLToPath(import.meta.url));
+const NOTES = 21;                                                                                    // seconds of closing notes after the last picture
 const S = [], lab = [], marks = {}; let film = 0, T = null; const LIFT = 1846.159, ROLL = 1808.621, GEAR = 1849.823;
 /** shot(id, seconds, {T0 | none = goes on where the last one ended, speed: number | [[s, rate], ...], camera ...}) */
 const shot = (id, dur, o) => { const { T0 = T, speed = 1, ...r } = o; const s = { id, dur, time: { T0: +T0.toFixed(4), speed }, ...r }; S.push(s); T = T0 + adv(speed, dur); film = +(film + dur).toFixed(4); return s; };
@@ -17,7 +18,7 @@ const s = { ease: 'smooth' }, ss = { ease: 'smoother' }, x = { ease: 'expo' }, l
 // copies per frame: 6 px apart at half a frame of shutter; where the background streaks and nothing in it is read, wider apart and a shorter shutter
 const slow = { px: 7, shutter: 0.45, max: 24, fan: 5 }, fast = { px: 10, shutter: 0.38, max: 12, fan: 5 }, streak = { px: 13, shutter: 0.35, max: 8, fan: 5 };
 // ================================================================ I. gate G13, 0-14.5 (the bridges are away, the last vehicles gone)
-shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [4.5, [-20.5, 4.6, 5], s]), fov: K([0, 14], [1, 14.5, s], [4.5, 48, ss]) });
+shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [1, [-26.4, 2.8, 9.7], s], [4.5, [-20.5, 4.6, 5], ss]), fov: K([0, 14], [1, 14.5, s], [4.5, 48, ss]) });
 shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58, 5.6, 3]], [1.75, [-58, 5.6, 3]], [2.5, [-68.5, 12.5, 0], x]), fov: K([0, 10], [1.75, 9.2], [2.5, 21, x], [3.5, 22]) });
 shot('g3_title', 6.5, { blur: slow, platform: 'drone', eye: yawK([0, [16, 6, 40]], [6.5, [58, 44, 96], s]), aim: yawK([0, [-20, 6, 0]], [6.5, [-22, 2, -14], s]), fov: 42 });
 // ================================================================ II. push-back, engine start, taxi, hold, line-up, 14.5-56
@@ -26,17 +27,17 @@ shot('p1_tug', 4, { blur: { ...slow, fan_px: 150 }, T0: 245.488, platform: 'doll
 shot('p2_push', 5.5, { blur: slow, speed: 12, platform: 'drone', eye: { in: 'ground', ...K([0, [-1600, 84, -180]], [5.5, [-1560, 50, -170], lin]) }, aim: yaw([-34, 4, 0], { smooth: 5 }), fov: 36 });
 shot('e1_start', 3.5, { blur: slow, T0: 420, platform: 'tripod', eye: ground(-1580, 1.8, -70), aim: ac([-26.6, 3.1, 10.2]), fov: K([0, 4.3], [3.5, 2.8]) });
 shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER, aim: yaw([-36, 6, 0], { smooth: 4 }), fov: { frame_m: K([0, 260], [4, 90]) } });
-shot('t2_taxi', 4.5, { T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 82), aim: yaw([-10, 12.5, 0]), fov: 7 });
 shot('j1_cross', 4, { blur: slow, T0: 1397.3, platform: 'remote', eye: rwy(2092, 1.4, 100), aim: yaw([60, 15, 6]), place: [-0.3, 0], fov: 9.5 });
+shot('t2_taxi', 4.5, { T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 82), aim: yaw([-10, 12.5, 0]), fov: 7 });
 shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-20, 8, 0]], [3.2, [-0.6, 5.0, 0], s]), fov: K([0, 9.5], [3.2, 1.9, ss], [3.5, 1.85]) });
 shot('h2_landing', 5, { blur: fast, T0: 1708.4, platform: 'remote', eye: rwy(-120, 1.2, -140), aim: yaw([-20, 19, 0]), fov: 14 });
-shot('l1_lineup', 7.5, { blur: streak, T0: 1733, speed: 8.4, platform: 'drone', eye: rwyK([0, [-60, 118, 70]], [7.5, [-120, 62, 0], s]), aim: yawK([0, [-30, 3, 0]], [7.5, [40, 3, 0]]), fov: 48 });
+shot('l1_lineup', 7.5, { blur: streak, T0: 1735.5, speed: 8, platform: 'drone', eye: rwyK([0, [-60, 118, 70]], [7.5, [-120, 62, 0], s]), aim: yawK([0, [-30, 3, 0]], [7.5, [40, 3, 0]]), fov: 48 });
 if (film !== 56) throw new Error('the take-off starts at 56, not ' + film);
-// ================================================================ III. take-off, recorded pace: T = film + 1744
-shot('r0_head', 3, { T0: 1800, platform: 'remote', eye: rwy(1100, 1.2, -78), aim: ac([-5, 13, 0]), fov: K([0, 3.2], [3, 2.5]) });
+// ================================================================ III. take-off, recorded pace; the aircraft moves off at film second 64
+shot('r0_head', 3, { T0: ROLL - 8, platform: 'remote', eye: rwy(1100, 1.2, -78), aim: ac([-5, 13, 0]), fov: K([0, 3.2], [3, 2.5]) });
 shot('r1_fan', 3, { blur: slow, platform: 'remote', eye: rwy(330, 1.4, -78), aim: ac([-26.6, 3.0, -10.5]), fov: K([0, 1.55], [3, 1.3]) });
-marks.roll = +(ROLL - 1744).toFixed(3);
-shot('r2_brakes', 4.5, { blur: fast, platform: 'remote', eye: rwy(-39, 1.2, -80), aim: acK([0, [-37, 1.9, -5.6]], [3, [-37, 1.9, -5.6]], [3.75, [-35, 8.5, 0], x]), fov: { frame_m: K([0, 9], [3, 7.6], [3.75, 44, x], [4.5, 47]) } });
+marks.roll = 64;
+shot('r2_brakes', 4.5, { blur: fast, platform: 'remote', eye: rwy(-39, 1.2, -80), aim: acK([0, [-37, 1.9, -5.6]], [2.6, [-37, 1.9, -5.6]], [3.35, [-35, 8.5, 0], x]), fov: { frame_m: K([0, 9], [2.6, 7.6], [3.35, 44, x], [4.5, 47]) } });
 shot('r3_pace', 4.5, { platform: 'drone', eye: rwyK([0, [-52, 70, 0.4]], [4.5, [8, 62, 0.4], { ease: 'in' }]), aim: rwyK([0, [34, 0, 0.2]], [4.5, [84, 0, 0.2], { ease: 'in' }]), fov: 46 });
 shot('r4_nosegear', 3, { platform: 'onboard', eye: ac([-14, 1.15, 0.9]), aim: ac([30, 2.2, -0.6]), fov: 60, blur: streak });
 shot('r5_heli', 3.5, { blur: fast, platform: 'helicopter', eye: rwyK([0, [130, 80, -150]], [3.5, [330, 72, -150], lin]), aim: yawK([0, [-14, 4, 0]], [3.5, [-52, 4, 0], lin]), fov: 30 });
@@ -55,9 +56,27 @@ shot('k1_gear', 4, { blur: fast, platform: 'remote', eye: rwy(2990, 1.2, -120), 
 shot('k2_belly', 4, { blur: streak, platform: 'onboard', eye: ac([-15, 1.3, 0.2]), aim: ac([-40, 1.4, 0]), fov: 58 });
 shot('c0_over', 4.5, { blur: fast, platform: 'tripod', eye: rwy(3819, 1.8, -202), aim: ac([-34, 4, 0]), fov: 12 });
 shot('c1_climb', 4, { blur: fast, platform: 'camera_plane', eye: along(3, [0, [90, 62, -90]], [4, [30, 70, -110], lin]), aim: yaw([-36, 6, 0]), fov: 34 });
-shot('c2_air', 7.5, { blur: { ...streak, max: 6 }, platform: 'camera_plane', eye: along(3, [0, [20, 12, -150]], [7.5, [-60, 26, -170], s]), aim: acK([0, [-1.2, 5.3, 0]], [2, [-1.2, 5.3, 0]], [5.5, [-34, 6, 0], ss]), fov: K([0, 3.2], [2, 3.1], [5.5, 24, ss], [7.5, 26]) });
-{ const D = 9, q = (d) => ({ blur: fast, platform: 'camera_plane', eye: { ...along(6, ...[[0, [330, 34, -60]], [11.5, [-45, -56, -64]]].map(k => [k[0] - d, k[1], lin])) }, aim: { in: 'acyaw', smooth: 6, ...K(...[[0, [-30, 0, 10]], [7.5, [-30, 0, 10]], [11.5, [-520, -110, 60], s]].map(k => [k[0] - d, ...k.slice(1)])) }, fov: K([-d, 20], [8 - d, 32]) });
-  shot('c3_back', D, q(0)); shot('c4_bay', 11.5 - D, { ...q(D), no_subject: true }); }                          // (one move in two entries: the aircraft leaves over the camera, the airport and the Bay stay for the notes)
+shot('c2_air', 7, { blur: { ...streak, max: 6 }, platform: 'camera_plane', eye: along(3, [0, [20, 12, -150]], [7, [-60, 26, -170], s]), aim: acK([0, [-1.2, 5.3, 0]], [2, [-1.2, 5.3, 0]], [5.5, [-34, 6, 0], ss]), fov: K([0, 3.2], [2, 3.1], [5.5, 24, ss], [7, 26]) });
+{ const D = 9.5, q = (d) => ({ blur: fast, platform: 'camera_plane', eye: { ...along(6, ...[[0, [330, 34, -60]], [12, [-60, -58, -64]]].map(k => [k[0] - d, k[1], lin])) }, aim: { in: 'acyaw', smooth: 6, ...K(...[[0, [-30, 0, 10]], [8.4, [-30, 0, 10]], [12, [-520, -110, 60], s]].map(k => [k[0] - d, ...k.slice(1)])) }, fov: K([-d, 20], [8 - d, 32]) });
+  shot('c3_back', D, q(0)); shot('c4_bay', 12 - D, { ...q(D), no_subject: true }); }                          // (one move in two entries: the aircraft leaves over the camera, the airport and the Bay stay for the notes)
+// ================================================================ what is written on the picture (assemble.py); times of day: F0 + T, Pacific Standard Time
+const st = (id) => { let t = 0; for (const q of S) { if (q.id === id) return t; t += q.dur; } throw new Error('no shot ' + id); }, en = (id) => st(id) + S.find(q => q.id === id).dur; const cap = (at, to, text, sub) => lab.push({ kind: 'caption', at: +at.toFixed(3), to: +to.toFixed(3), text, ...(sub ? { sub } : {}) }), badge = (id, text, a = 0, b = 0) => lab.push({ kind: 'badge', at: +(st(id) + a).toFixed(3), to: +(en(id) - b).toFixed(3), text });
+cap(st('g2_reg') + 0.3, en('g2_reg'), 'Boeing 777-300ER', 'N2639U at gate G13');
+lab.push({ kind: 'title', at: st('g3_title') + 0.5, to: en('g3_title') - 0.2, text: 'United 857', lines: ['San Francisco to Shanghai Pudong', '8 November 2026, from recorded ADS-B positions'] });
+cap(marks.push, en('p2_push'), 'Push-back', '12:50 PST'); badge('p2_push', 'Time-lapse, 12x');
+cap(st('e1_start') + 0.2, en('e1_start'), 'Engine start', 'modelled, the time is not recorded');
+cap(st('t1_tower'), en('t1_tower'), 'Taxi to runway 28R', 'seen from the control tower'); badge('t1_tower', 'Time-lapse, 8x');
+cap(st('j1_cross'), en('j1_cross'), 'Japan Airlines 1 departs ahead', 'runway 1R, 13:09 PST');
+cap(st('h2_landing') + 0.4, en('h2_landing'), 'American 3035 lands', 'United 857 holds short of runway 28R');
+badge('l1_lineup', 'Time-lapse, 8x'); cap(st('r0_head'), marks.roll, 'Lined up, runway 28R', '13:16 PST');
+lab.push({ kind: 'data', at: marks.roll, to: st('u3_heli'), show: ['kt'], text: 'Drawn speed' }, { kind: 'data', at: st('u3_heli'), to: st('c3_back') + 8, show: ['kt', 'ft'], text: 'Drawn speed, height' });
+{ const rot = st('u1_rotate') + 1840.776 - S.find(q => q.id === 'u1_rotate').time.T0; cap(rot, en('u1_rotate') + 0.5, 'Rotation'); }
+badge('u2_liftoff', 'Slow motion, down to 1/4', 0.9, 0.4); cap(marks.liftoff, en('u2_liftoff') + 0.4, 'Lift-off', '13:16 PST');
+cap(marks.gear, marks.gear_up, 'Gear retracting'); cap(marks.gear_up, marks.gear_up + 2.6, 'Gear up');
+lab.push({ kind: 'note', at: film + 0.6, to: film + 7, head: 'Recorded', body: ['Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:50 to 13:17 PST, collected by adsb.lol.', 'Weather: the airport\'s own report. Few clouds at 800 ft, broken at 20,000 ft, 10 miles visibility.'] },
+  { kind: 'note', at: film + 7, to: film + 14.2, head: 'Modelled', body: ['Aircraft are drawn smoothly between the reports: up to 51 m behind them on the take-off roll and 28 m off them in the push-back.', 'Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound.'] },
+  { kind: 'note', at: film + 14.2, to: film + NOTES - 0.4, head: 'Sources', body: ['Flight data adsb.lol (ODbL 1.0). Map \u00a9 OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.', 'Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, \u00a9 ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.', 'Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines.'] });
+const finish = { notes: NOTES, chapters: [['Gate and taxi', 0], ['Take-off', st('r0_head')], ['Lift-off and climb', st('u2_liftoff')]] };
 console.log('film', film, 'T', T.toFixed(2)); fs.mkdirSync('/tmp', { recursive: true });
-const L = { schema: 'sfo-film/1', title: 'UAL857', pack: 'pack/replay_20261108_2038_2126.json.gz', parked: 'pack/parked_20261108_2038.json', F0: '2026-11-08T20:45:58.662Z', hex: 'a28dc8', track: ['a55b50', 'abb94f', '868056', '8990ef', '86d646', 'aa8a07'], params: { wheelspin: '1', fanspin: '1', pushtug: '1', pushtugfrom: 'a28dc8:1794170280' }, until: 1990, fps: 24, size: [2560, 1440], blur: { px: 6, shutter: 0.5, max: 24 }, marks, shots: S, labels: lab };
+const L = { schema: 'sfo-film/1', title: 'UAL857', pack: 'pack/replay_20261108_2038_2126.json.gz', parked: 'pack/parked_20261108_2038.json', F0: '2026-11-08T20:45:58.662Z', hex: 'a28dc8', track: ['a55b50', 'abb94f', '868056', '8990ef', '86d646', 'aa8a07'], params: { wheelspin: '1', fanspin: '1', pushtug: '1', pushtugfrom: 'a28dc8:1794170280' }, until: 1990, fps: 24, size: [2560, 1440], blur: { px: 6, shutter: 0.5, max: 24 }, music: { bpm: 120, seed: 7, lufs: -15, cues: { start: 0, pulse: marks.push, hold: 40, tension: 56, drop: marks.roll, build: 96, still: 100, peak: marks.liftoff, calm: 132, out: film, end: film + NOTES }, hits: [{ at: 8, g: 0.5 }, { at: 45.5, g: 0.35 }] }, finish, marks, shots: S, labels: lab };
 fs.writeFileSync(process.argv[2] || path.join(HERE, 'shotlist.json'), JSON.stringify(L, null, 1)); console.log(S.length, 'shots,', film, 's,', Math.round(film * 24), 'frames', marks);

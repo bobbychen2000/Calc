@@ -3,11 +3,12 @@
 liveries, tops of buildings (probe), jet bridges, service vehicles, hills (data/terrain) and, where it is on disk, the NAIP picture as ground.
 For framing, blocking and cutting only: light, materials, motion blur, small objects (signs, lights) are not in it.
   previs.py --shots S.json --out PROBE_DIR --sheet sheet.jpg [--n 4] [--only id,id] [--w 480]        contact sheet, n frames per shot
-  previs.py --shots S.json --out PROBE_DIR --mp4 previs.mp4 [--fps 12] [--audio music.wav] [--w 640]   the whole film with burnt-in time"""
+  previs.py --shots S.json --out PROBE_DIR --mp4 previs.mp4 [--fps 12] [--audio music.wav] [--w 640]   the whole film with burnt-in time
+  previs.py --shots S.json --out PROBE_DIR --chunks DIR [--fps 8] [--w 640]            one clean file per shot, named like the renderer's chunks (to try assemble.py --chunks DIR)"""
 import argparse, ctypes, gzip, json, os, struct, subprocess, sys, tempfile
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../../../..')); sys.path.insert(0, os.path.join(ROOT, 'tools/terrain')); import pack
-A = argparse.ArgumentParser(); [A.add_argument(a, **k) for a, k in (('--shots', {}), ('--out', {}), ('--sheet', {}), ('--mp4', {}), ('--audio', {}), ('--n', dict(type=int, default=4)), ('--only', {}), ('--w', dict(type=int, default=480)), ('--fps', dict(type=int, default=12)), ('--naip', dict(default=os.environ.get('NAIP_NPY', os.path.join(ROOT, 'refs/cache/naip/naip_2024_world_0.5m_bgr.npy')))), ('--cols', dict(type=int, default=0)))]; a = A.parse_args()
+A = argparse.ArgumentParser(); [A.add_argument(a, **k) for a, k in (('--shots', {}), ('--out', {}), ('--sheet', {}), ('--mp4', {}), ('--chunks', {}), ('--audio', {}), ('--n', dict(type=int, default=4)), ('--only', {}), ('--w', dict(type=int, default=480)), ('--fps', dict(type=int, default=12)), ('--naip', dict(default=os.environ.get('NAIP_NPY', os.path.join(ROOT, 'refs/cache/naip/naip_2024_world_0.5m_bgr.npy')))), ('--cols', dict(type=int, default=0)))]; a = A.parse_args()
 so = os.path.join(tempfile.gettempdir(), f'sfo_previs_{os.getuid()}.so'); src = os.path.join(HERE, 'raster.c')
 if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src): subprocess.check_call(['gcc', '-O3', '-march=native', '-fopenmp', '-shared', '-fPIC', src, '-o', so, '-lm'])
 LIB = ctypes.CDLL(so); F = ctypes.c_float
@@ -79,9 +80,10 @@ def draw(c, meta, SC, HEX):
         t, uv, zn, col, part = model(ty, C); fr = [q[1] for q in meta['craft'].get(hx, {}).get('flights', [])]; fl = fl or (fr[-1] if fr else None); w = np.array(pos) + (t[..., 0:1] + C['xMain']) * np.array(f) + t[..., 1:2] * np.array(uu) + t[..., 2:3] * np.array(rr); w = w.reshape(-1, 9); tex = livery(ty, fl) if uv is not None else None; keep = np.ones(len(w), bool) if gear > .02 else ~np.isin(zn, (3, 4)); pm = keep & (part >= 0 if part is not None else False) & (tex is not None)
         if pm.any(): T(w[pm], None, uv[pm].reshape(-1, 6), tex)
         o = keep & ~pm; T(w[o], np.where((part[o] >= 0)[:, None], 225, col[o]) if part is not None else col[o])
+    if a.chunks: return im
     im2 = im.copy(); f0 = meta['s'][c['shot']]; t = f0['f0'] / meta['fps'] + c['i'] / meta['fps']; hero = next((q for q in c['ac'] if q[0] == HEX), None); s = f"{c['shot']} {c['i']}/{c['n']}  film {t:5.1f}  T {c['T']:.1f} x{c['rate']:g}  fov {c['fov']:.1f} d {c['dist']:.0f}" + (f"  {hero[7]:.0f}kt" if hero else ''); cv2.putText(im2, s, (6, H - 7), 0, W / 1500 + .08, (0, 0, 0), 3, cv2.LINE_AA); cv2.putText(im2, s, (6, H - 7), 0, W / 1500 + .08, (255, 255, 255), 1, cv2.LINE_AA)
     cv2.line(im2, (0, H * 2 // 3), (6, H * 2 // 3), (0, 0, 255), 1); return im2
-cmd = ['node', os.path.join(HERE, 'cams.mjs'), '--shots', a.shots, '--out', a.out] + (['--only', a.only] if a.only else []) + (['--n', str(a.n)] if a.sheet else ['--fps', str(a.fps)]); P = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True); meta = None; SC = None; R = []; enc = None; n = 0
+cmd = ['node', os.path.join(HERE, 'cams.mjs'), '--shots', a.shots, '--out', a.out] + (['--only', a.only] if a.only else []) + (['--n', str(a.n)] if a.sheet else ['--fps', str(a.fps)]); P = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True); meta = None; SC = None; R = []; enc = None; n = 0; cur = None
 for l in P.stdout:
     j = json.loads(l)
     if 'meta' in j: meta = j['meta']; meta['s'] = {s['id']: s for s in meta['shots']}; SC = scene(a.out); continue
@@ -89,6 +91,9 @@ for l in P.stdout:
     im = draw(j, meta, SC, meta['hex']); n += 1
     if a.sheet: R.append(im)
     else:
+        if a.chunks and j['shot'] != cur:
+            if enc: enc.stdin.close(); enc.wait(); enc = None
+            cur = j['shot']; os.makedirs(a.chunks, exist_ok=True); a.mp4 = f"{a.chunks}/{cur}_0000_{j['n'] - 1:04d}.mp4"
         if enc is None: enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(a.fps), '-i', '-', *(['-i', a.audio, '-c:a', 'aac', '-shortest'] if a.audio else []), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', a.mp4], stdin=subprocess.PIPE)
         enc.stdin.write(im.tobytes())
 if P.wait(): print(P.stderr.read()[-3000:])

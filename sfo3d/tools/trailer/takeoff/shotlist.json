@@ -30,9 +30,54 @@
   "shutter": 0.5,
   "max": 24
  },
+ "music": {
+  "bpm": 120,
+  "seed": 7,
+  "lufs": -15,
+  "cues": {
+   "start": 0,
+   "pulse": 16,
+   "hold": 40,
+   "tension": 56,
+   "drop": 64,
+   "build": 96,
+   "still": 100,
+   "peak": 104,
+   "calm": 132,
+   "out": 144,
+   "end": 165
+  },
+  "hits": [
+   {
+    "at": 8,
+    "g": 0.5
+   },
+   {
+    "at": 45.5,
+    "g": 0.35
+   }
+  ]
+ },
+ "finish": {
+  "notes": 21,
+  "chapters": [
+   [
+    "Gate and taxi",
+    0
+   ],
+   [
+    "Take-off",
+    56
+   ],
+   [
+    "Lift-off and climb",
+    100
+   ]
+  ]
+ },
  "marks": {
   "push": 16,
-  "roll": 64.621,
+  "roll": 64,
   "liftoff": 104,
   "gear": 108.939,
   "gear_up": 115.869
@@ -88,6 +133,17 @@
       ]
      ],
      [
+      1,
+      [
+       -26.4,
+       2.8,
+       9.7
+      ],
+      {
+       "ease": "smooth"
+      }
+     ],
+     [
       4.5,
       [
        -20.5,
@@ -95,7 +151,7 @@
        5
       ],
       {
-       "ease": "smooth"
+       "ease": "smoother"
       }
      ]
     ]
@@ -491,32 +547,6 @@
    }
   },
   {
-   "id": "t2_taxi",
-   "dur": 4.5,
-   "time": {
-    "T0": 1487,
-    "speed": 1
-   },
-   "platform": "remote",
-   "eye": {
-    "in": "rwy:28R",
-    "at": [
-     560,
-     1.2,
-     82
-    ]
-   },
-   "aim": {
-    "in": "acyaw",
-    "at": [
-     -10,
-     12.5,
-     0
-    ]
-   },
-   "fov": 7
-  },
-  {
    "id": "j1_cross",
    "dur": 4,
    "time": {
@@ -551,6 +581,32 @@
     0
    ],
    "fov": 9.5
+  },
+  {
+   "id": "t2_taxi",
+   "dur": 4.5,
+   "time": {
+    "T0": 1487,
+    "speed": 1
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     560,
+     1.2,
+     82
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "at": [
+     -10,
+     12.5,
+     0
+    ]
+   },
+   "fov": 7
   },
   {
    "id": "h1_hold",
@@ -654,8 +710,8 @@
    "id": "l1_lineup",
    "dur": 7.5,
    "time": {
-    "T0": 1733,
-    "speed": 8.4
+    "T0": 1735.5,
+    "speed": 8
    },
    "blur": {
     "px": 13,
@@ -715,7 +771,7 @@
    "id": "r0_head",
    "dur": 3,
    "time": {
-    "T0": 1800,
+    "T0": 1800.621,
     "speed": 1
    },
    "platform": "remote",
@@ -752,7 +808,7 @@
    "id": "r1_fan",
    "dur": 3,
    "time": {
-    "T0": 1803,
+    "T0": 1803.621,
     "speed": 1
    },
    "blur": {
@@ -795,7 +851,7 @@
    "id": "r2_brakes",
    "dur": 4.5,
    "time": {
-    "T0": 1806,
+    "T0": 1806.621,
     "speed": 1
    },
    "blur": {
@@ -825,7 +881,7 @@
       ]
      ],
      [
-      3,
+      2.6,
       [
        -37,
        1.9,
@@ -833,7 +889,7 @@
       ]
      ],
      [
-      3.75,
+      3.35,
       [
        -35,
        8.5,
@@ -853,11 +909,11 @@
        9
       ],
       [
-       3,
+       2.6,
        7.6
       ],
       [
-       3.75,
+       3.35,
        44,
        {
         "ease": "expo"
@@ -875,7 +931,7 @@
    "id": "r3_pace",
    "dur": 4.5,
    "time": {
-    "T0": 1810.5,
+    "T0": 1811.121,
     "speed": 1
    },
    "platform": "drone",
@@ -933,7 +989,7 @@
    "id": "r4_nosegear",
    "dur": 3,
    "time": {
-    "T0": 1815,
+    "T0": 1815.621,
     "speed": 1
    },
    "platform": "onboard",
@@ -965,7 +1021,7 @@
    "id": "r5_heli",
    "dur": 3.5,
    "time": {
-    "T0": 1818,
+    "T0": 1818.621,
     "speed": 1
    },
    "blur": {
@@ -1029,7 +1085,7 @@
    "id": "r6_wheels",
    "dur": 2.5,
    "time": {
-    "T0": 1821.5,
+    "T0": 1822.121,
     "speed": 1
    },
    "platform": "remote",
@@ -1063,7 +1119,7 @@
    "id": "r7_north",
    "dur": 4,
    "time": {
-    "T0": 1824,
+    "T0": 1824.621,
     "speed": 1
    },
    "blur": {
@@ -1095,7 +1151,7 @@
    "id": "r8_tower",
    "dur": 4,
    "time": {
-    "T0": 1828,
+    "T0": 1828.621,
     "speed": 1
    },
    "blur": {
@@ -1151,7 +1207,7 @@
    "id": "r9_fin",
    "dur": 3.5,
    "time": {
-    "T0": 1832,
+    "T0": 1832.621,
     "speed": 1
    },
    "blur": {
@@ -1183,7 +1239,7 @@
    "id": "r10_front",
    "dur": 4.5,
    "time": {
-    "T0": 1835.5,
+    "T0": 1836.121,
     "speed": 1
    },
    "blur": {
@@ -1215,7 +1271,7 @@
    "id": "u1_rotate",
    "dur": 4,
    "time": {
-    "T0": 1840,
+    "T0": 1840.621,
     "speed": [
      [
       0,
@@ -1266,18 +1322,18 @@
    "id": "u2_liftoff",
    "dur": 6.5,
    "time": {
-    "T0": 1843.5,
+    "T0": 1844.121,
     "speed": [
      [
       0,
       1
      ],
      [
-      1.512,
+      0.684,
       1
      ],
      [
-      2.912,
+      2.084,
       0.25
      ],
      [
@@ -1538,7 +1594,7 @@
   },
   {
    "id": "c2_air",
-   "dur": 7.5,
+   "dur": 7,
    "time": {
     "T0": 1865.884,
     "speed": 1
@@ -1563,7 +1619,7 @@
       ]
      ],
      [
-      7.5,
+      7,
       [
        -59.41,
        26,
@@ -1625,7 +1681,7 @@
       }
      ],
      [
-      7.5,
+      7,
       26
      ]
     ]
@@ -1633,9 +1689,9 @@
   },
   {
    "id": "c3_back",
-   "dur": 9,
+   "dur": 9.5,
    "time": {
-    "T0": 1873.384,
+    "T0": 1872.884,
     "speed": 1
    },
    "blur": {
@@ -1661,11 +1717,11 @@
       }
      ],
      [
-      11.5,
+      12,
       [
-       -22.89,
-       -56,
-       60.31
+       -9.65,
+       -58,
+       67.35
       ],
       {
        "ease": "linear"
@@ -1686,7 +1742,7 @@
       ]
      ],
      [
-      7.5,
+      8.4,
       [
        -30,
        0,
@@ -1694,7 +1750,7 @@
       ]
      ],
      [
-      11.5,
+      12,
       [
        -520,
        -110,
@@ -1738,7 +1794,7 @@
     "smooth": 6,
     "keys": [
      [
-      -9,
+      -9.5,
       [
        -352.12,
        34,
@@ -1751,9 +1807,9 @@
      [
       2.5,
       [
-       -22.89,
-       -56,
-       60.31
+       -9.65,
+       -58,
+       67.35
       ],
       {
        "ease": "linear"
@@ -1766,7 +1822,7 @@
     "smooth": 6,
     "keys": [
      [
-      -9,
+      -9.5,
       [
        -30,
        0,
@@ -1774,7 +1830,7 @@
       ]
      ],
      [
-      -1.5,
+      -1.0999999999999996,
       [
        -30,
        0,
@@ -1797,11 +1853,11 @@
    "fov": {
     "keys": [
      [
-      -9,
+      -9.5,
       20
      ],
      [
-      -1,
+      -1.5,
       32
      ]
     ]
@@ -1809,5 +1865,164 @@
    "no_subject": true
   }
  ],
- "labels": []
+ "labels": [
+  {
+   "kind": "caption",
+   "at": 4.8,
+   "to": 8,
+   "text": "Boeing 777-300ER",
+   "sub": "N2639U at gate G13"
+  },
+  {
+   "kind": "title",
+   "at": 8.5,
+   "to": 14.3,
+   "text": "United 857",
+   "lines": [
+    "San Francisco to Shanghai Pudong",
+    "8 November 2026, from recorded ADS-B positions"
+   ]
+  },
+  {
+   "kind": "caption",
+   "at": 16,
+   "to": 24,
+   "text": "Push-back",
+   "sub": "12:50 PST"
+  },
+  {
+   "kind": "badge",
+   "at": 18.5,
+   "to": 24,
+   "text": "Time-lapse, 12x"
+  },
+  {
+   "kind": "caption",
+   "at": 24.2,
+   "to": 27.5,
+   "text": "Engine start",
+   "sub": "modelled, the time is not recorded"
+  },
+  {
+   "kind": "caption",
+   "at": 27.5,
+   "to": 31.5,
+   "text": "Taxi to runway 28R",
+   "sub": "seen from the control tower"
+  },
+  {
+   "kind": "badge",
+   "at": 27.5,
+   "to": 31.5,
+   "text": "Time-lapse, 8x"
+  },
+  {
+   "kind": "caption",
+   "at": 31.5,
+   "to": 35.5,
+   "text": "Japan Airlines 1 departs ahead",
+   "sub": "runway 1R, 13:09 PST"
+  },
+  {
+   "kind": "caption",
+   "at": 43.9,
+   "to": 48.5,
+   "text": "American 3035 lands",
+   "sub": "United 857 holds short of runway 28R"
+  },
+  {
+   "kind": "badge",
+   "at": 48.5,
+   "to": 56,
+   "text": "Time-lapse, 8x"
+  },
+  {
+   "kind": "caption",
+   "at": 56,
+   "to": 64,
+   "text": "Lined up, runway 28R",
+   "sub": "13:16 PST"
+  },
+  {
+   "kind": "data",
+   "at": 64,
+   "to": 106.5,
+   "show": [
+    "kt"
+   ],
+   "text": "Drawn speed"
+  },
+  {
+   "kind": "data",
+   "at": 106.5,
+   "to": 140,
+   "show": [
+    "kt",
+    "ft"
+   ],
+   "text": "Drawn speed, height"
+  },
+  {
+   "kind": "caption",
+   "at": 96.155,
+   "to": 100.5,
+   "text": "Rotation"
+  },
+  {
+   "kind": "badge",
+   "at": 100.9,
+   "to": 106.1,
+   "text": "Slow motion, down to 1/4"
+  },
+  {
+   "kind": "caption",
+   "at": 104,
+   "to": 106.9,
+   "text": "Lift-off",
+   "sub": "13:16 PST"
+  },
+  {
+   "kind": "caption",
+   "at": 108.939,
+   "to": 115.869,
+   "text": "Gear retracting"
+  },
+  {
+   "kind": "caption",
+   "at": 115.869,
+   "to": 118.469,
+   "text": "Gear up"
+  },
+  {
+   "kind": "note",
+   "at": 144.6,
+   "to": 151,
+   "head": "Recorded",
+   "body": [
+    "Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:50 to 13:17 PST, collected by adsb.lol.",
+    "Weather: the airport's own report. Few clouds at 800 ft, broken at 20,000 ft, 10 miles visibility."
+   ]
+  },
+  {
+   "kind": "note",
+   "at": 151,
+   "to": 158.2,
+   "head": "Modelled",
+   "body": [
+    "Aircraft are drawn smoothly between the reports: up to 51 m behind them on the take-off roll and 28 m off them in the push-back.",
+    "Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound."
+   ]
+  },
+  {
+   "kind": "note",
+   "at": 158.2,
+   "to": 164.6,
+   "head": "Sources",
+   "body": [
+    "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.",
+    "Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.",
+    "Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines."
+   ]
+  }
+ ]
 }
