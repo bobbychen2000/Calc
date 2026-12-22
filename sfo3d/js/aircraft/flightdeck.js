@@ -228,7 +228,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   }
   const segs = want.map(([a, b]) => [C2[a], C2[b]]), sg = segGrid(segs), n0 = T.length;
   for (const [x, b] of scatter([K.x0, -4, K.x1, 4], 0.16, 3, (d) => Math.min(0.16, 0.045 + 0.4 * d), sg, (p) => polyDist(domain, p[0], p[1]) < 0 && !holeLoops.some(h => polyDist(h, p[0], p[1]) < 0))) {
-    const th = b / RHO / RAD, p = S.Q(x, th), n = S.normal(x, th), y = p[1], w = Math.max(1 - smooth((x - K.x0 - 0.02) / (K.blend || 0.22)), 1 - smooth((K.x1 - 0.02 - x) / 0.45), 1 - smooth((y - K.y - 0.02) / 0.4));
+    const th = b / RHO / RAD, p = S.Q(x, th), n = S.normal(x, th), y = p[1], w = Math.max(1 - smooth((x - K.x0 - 0.02) / (K.blend || 0.22)), 1 - smooth((K.x1 - 0.02 - x) / (K.aft || 0.45)), 1 - smooth((y - K.y - 0.02) / 0.4));
     let q = p, m = n; if (w > 0) { const o = seek(x, th); if (o) { const c = O[o.i].T, v = (k) => o.w[0] * c[0][k] + o.w[1] * c[1][k] + o.w[2] * c[2][k]; q = mix(p, [v(0), v(1), v(2)], w); m = unit(mix(n, unit([v(3), v(4), v(5)]), w)); } }
     T.push({ p: q, n: m }); C2.push([x, b]);
   }
