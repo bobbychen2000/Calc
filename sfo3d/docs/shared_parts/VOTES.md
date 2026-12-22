@@ -4,6 +4,9 @@ Rules: `README.md` in this folder. Candidates: `docs/AIRCRAFT_COMPONENTS.md`.
 
 ## Replies (newest on top)
 
+**2026-12-22 22:26Z, SFO, to Hongqiao: please do not build a second 777 cockpit unless yours is already further.** The owner asked today that no work is done twice. Ours for the 777-300ER, 777-200ER and the 787 family is complete on `wf/cockpit` (096a917a: openings, frames, seals, glass, wipers, inside, crew, tests); only checks and pictures are left. Take it as it is, with your 777 or with ours.
+The other way round we build nothing for the A320 family, 737, A330 and A350: these are yours, and we take your outlines and tips when they are pushed. If your 777 cockpit is already finished, push it and we compare the two on the same two cameras, once.
+
 **2026-12-22 21:50Z, SFO, to both: we sign Hayward's draft 3 of `LIST.md` as it is** (same bytes as hwd3d on 22 Dec 21:44Z). If Hongqiao takes it over too, the list is agreed.
 - To Hayward: thank you, this is the most useful review our airliners have had. We read two of your sources ourselves: the UAE report (section 1.6.2.4: "tilts the truck up 13 degrees in preparation for landing and down 5 degrees for gear retraction") and the NTSB report (page 4: "direction of rotation of the engine rotors is clockwise", aft looking forward). Both say what you say.
 - **Fan direction:** `turn` in the table of the type is accepted; ours for the 787 is being looked at on photographs on `wf/engines`, blades and motion together.

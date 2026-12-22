@@ -21,6 +21,9 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 - `js/three/aircraft.js`, `js/live/aircraft.js`, `js/live/models.js`, `js/shaders/aircraft_real.js`: touched by five lanes; read each lane's reason in its commit message before choosing.
 - Wing shape near the root: engines (round leading edge, landing light, ram-air inlet) and gear (wells) touch the same area; look at it from below after the build.
 
+- Counted at 22:26Z with `git merge-tree` (files in conflict, `docs/ATTRIBUTION.md` and livery manifests left out): app-fixes + scene-effects: `data/models/dock_foot.js`, `tools/models/test_wing_stretch.mjs`, `effects_review/*` (drop the folder); app-fixes + ua-globe: `js/three/aircraft.js`, `tools/liveries/liveries.py`; engines + ua-globe: these two and `hero_777.py`; engines + gear: `js/three/aircraft.js`, `dev/hltest.html`; gear + cockpit: `js/live/models.js`; ground + the others: `terrain_data.js`; app-fixes + arrival: `fit.js`, `stretch.js`, `common.py`, `liveries.py`, United textures (take app-fixes); app-fixes + takeoff-v2 and + neighbours: none.
+- `wf/hero-787` is already inside `wf/app-fixes`; its second merge into `wf/scene-effects` (58501842) brings nothing new.
+
 ## After the merge
 - **United textures again**, on the final models: `python3 tools/liveries/build.py UAL UAL-X UAL-G` (b788 was not rebuilt on wf/ua-globe). Then look at N2639U and N71112 from both sides, at the tail, at the engines and at the registration.
 - **Fin of the 777** moved 0.5-0.7 m aft and 0.5 m up on wf/engines; the globe on it was fitted on photographs before that: compare again with the measured points in `tools/liveries/united_globe.py`.
