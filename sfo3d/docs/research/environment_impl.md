@@ -1379,11 +1379,13 @@ Only the scene clock enters (`Sky.u.time`); every random number is seeded. The s
 ### 10.5 Results
 
 Film METAR, 21:16Z, the airport scene at `climb500`, `climb1500`, `thr28r`, `bay`, `towersw`, towards the Sun and 80 deg up. Before (old cloud
-code in the same tree, `bay` and `towersw`): dark flat sheets with outlined edges under a grey veil, dark blots on the bay. After: fibrous white cloud
+code in the same tree, `bay` and `towersw`): seen from the tower dark flat sheets with outlined edges, from
+1,000 m white paper sheets across the runways and dark blots on the bay. After: fibrous white cloud
 that thins out into the haze, soft reflections of the same streaks in the bay, a few small scraps over the San Bruno ridge.
 
 Cost (M), CPU seconds per 2560 x 1440 frame of the test page (one llvmpipe thread; old code / new code): climb500 2.96 / 3.13, climb1500
-2.88 / 3.25, runway 28R 3.05 / 3.23, bay 3.14 / 3.52, straight up 2.74 / 2.29. COSTFULL
+2.88 / 3.25, runway 28R 3.05 / 3.23, bay 3.14 / 3.52, straight up 2.74 / 2.29. The airport scene at climb500, 2560 x 1440, four threads: old
+code 18.9 CPU seconds per frame; the new code was only measured while buildings were still loading (24.0, 14.2, 12.4), so no difference is claimed from it.
 Once per start: cirrus texture 1.8 s, shapes of the low clouds 1.2 s, only when a FEW / SCT below 5,000 ft is reported.
 
 Unchanged (M): the same view with the old and the new code at SCT080 BKN150 and BKN002 OVC004: identical pixels; FEW003 OVC005 and
@@ -1400,6 +1402,6 @@ share of the cloud model would make the degree 0.30. One argument of the `whiteB
 
 - One ice layer for all high groups; no contrails, no halo, no cirrostratus veil texture of its own.
 - Where the streaks are seen along their length they look grainy (tufts end-on).
-- The scraps are lit without shadows of the higher cloud on them, and do not darken each other.
+- The scraps take the shadow of the cirrus, not that of a deck between 5,000 and 18,000 ft, and do not darken each other.
 - The light baked into the scraps follows the Sun in steps of 2 deg (about every 8 minutes): one small step in brightness, not a drift.
 - On days without a stored sounding the cirrus moves with a mean westerly (260°, 20 m/s, I).
