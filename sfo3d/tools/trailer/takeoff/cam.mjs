@@ -41,10 +41,11 @@ export const acPoint = (c, A, q) => add(A.pos, add(add(mul(A.f, c.xMain + q[0]),
 export const acLocal = (c, A, w) => { const d = sub(w, A.pos); return [dot(d, A.f) - c.xMain, dot(d, A.u), dot(d, A.r)]; };
 
 // ---------------------------------------------------------------- shot list
-export function loadShots(file) {
+/** The shot list; fps / size: another frame rate (counts and marks given in frames are converted) or picture size than the list's own. */
+export function loadShots(file, { fps = null, size = null } = {}) {
   const L = JSON.parse(fs.readFileSync(file, 'utf8')); if (!/^sfo-film\/1/.test(L.schema || '')) throw new Error(file + ': schema must be sfo-film/1');
-  L.file = file; L.F0s = Date.parse(L.F0) / 1000; L.fps = L.fps || 24; L.size = L.size || [2560, 1440]; L.pack = path.resolve(path.dirname(file), L.pack); if (L.parked) L.parked = path.resolve(path.dirname(file), L.parked);
-  let f0 = 0; const ids = new Set(); L.shots.forEach((s, i) => { if (ids.has(s.id)) throw new Error('two shots named ' + s.id); ids.add(s.id); s.i = i; s.frames = s.frames ?? Math.round(s.dur * L.fps); if (!(s.frames > 0)) throw new Error(s.id + ': dur or frames'); s.hex = s.hex || L.hex; s.track = s.track || L.track || []; s.spin = { wheels: !!(L.params || {}).wheelspin, fans: !!(L.params || {}).fanspin }; s.f0 = f0; f0 += s.frames; for (const k of ['light', 'ev', 'blur']) if (s[k] === undefined && L[k] !== undefined) s[k] = L[k]; });
+  L.file = file; L.F0s = Date.parse(L.F0) / 1000; const own = L.fps || 24, kf = (fps || own) / own; L.fps = fps || own; L.size = size || L.size || [2560, 1440]; for (const m of [...(L.labels || []), ...L.shots.flatMap(s => s.marks || [])]) if (m.frame != null) m.frame *= kf; L.pack = path.resolve(path.dirname(file), L.pack); if (L.parked) L.parked = path.resolve(path.dirname(file), L.parked);
+  let f0 = 0; const ids = new Set(); L.shots.forEach((s, i) => { if (ids.has(s.id)) throw new Error('two shots named ' + s.id); ids.add(s.id); s.i = i; s.frames = Math.round(s.frames != null ? s.frames * kf : s.dur * L.fps); if (!(s.frames > 0)) throw new Error(s.id + ': dur or frames'); s.hex = s.hex || L.hex; s.track = s.track || L.track || []; s.spin = { wheels: !!(L.params || {}).wheelspin, fans: !!(L.params || {}).fanspin }; s.f0 = f0; f0 += s.frames; for (const k of ['light', 'ev', 'blur']) if (s[k] === undefined && L[k] !== undefined) s[k] = L[k]; });
   L.frames = f0; return L;
 }
 // film second s of a shot -> T. time: {T0, speed} (speed: number or [[s, speed], ...], linear between keys) or {keys: [[s, T], ...]}
@@ -120,7 +121,7 @@ export function motionPx(P, shot, i, fps, W, H, shutter = 0.5) {
   return { px: m, who };
 }
 // Turning parts that are large in the picture need copies of their own (only with the hooks that turn them: params wheelspin / fanspin):
-// a tyre so many that its rim moves at most blur.px between two copies (12 at most), a fan disc 8 (its 18 or 22 blades then merge)
+// a tyre so many that its rim moves at most blur.px between two copies (12 at most), a fan disc 9 (its 18 or 22 blades then merge)
 function spinCopies(P, shot, i, fps, W, H, b) {
   if (!shot.spin || !(shot.spin.wheels || shot.spin.fans)) return 0; const c = camAt(P, shot, (i + 0.5) / fps, W / H), px = (w, m) => { const v = project(c, w, W, H); return v[2] < 0.5 || v[0] < 0 || v[0] > W || v[1] < 0 || v[1] > H ? 0 : m * H / 2 / Math.tan(c.fov * DEG / 2) / v[2]; }; let n = 0;
   for (const hex of new Set([shot.hex, ...(shot.track || [])])) { const C = P.craft(hex), q = C && P.at(hex, c.T); if (!q || q.alpha < 0.5) continue; const A = axes(C, q), k = C.L / 73.9, v = norm(sub(c.pos, A.pos)), rate = Math.abs(speedAt(shot, (i + 0.5) / fps));
