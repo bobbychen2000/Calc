@@ -1,4 +1,6 @@
-# Airplane parts shared by the three airport projects
+# SFO's airplane parts: its entry for the shared list
+
+> **This is not the shared list.** The three projects vote on each part and agree on one merged list: `docs/shared_parts/README.md` (22 Dec 2026). What follows is what SFO has to offer and what it uses until then.
 
 SFO (`sfo3d/`, branch `claude/sfo-live-3d-handoff-er667m`), Shanghai Hongqiao (`sha3d/`, `claude/sha-live-3d`) and Hayward (`hwd3d/`, `claude/hwd-live-3d`) live in one repository.
 The owner asked on 22 Dec 2026 that they share their key airplane parts: engine blades, winglets, wheels, landing gear and its retraction, flaps, cockpit, livery.
@@ -27,7 +29,7 @@ bake them again (`tools/liveries/bake.py`) in the same commit that takes the new
 | **Cockpit windows** | `js/aircraft/cockpit.js` | panes as flat facets fitted to each type's nose, drawn in the shader; posts and seals included | outlines by type from photographs, inf where not measured |
 | **Liveries** | painter `tools/liveries/{paint,liveries,art}.py`, `build.py`; choice by registration `tools/liveries/brands_meta.py` `REG_OVERRIDE` | about 60 airlines; United in both its liveries and a tail globe measured on photographs is being painted on `wf/ua-globe` | sources per airline in `docs/research/liveries_impl.md` |
 
-## What SFO takes from the others
+## What SFO takes from the others for its two films, until the vote
 
 | From | Part | Decision |
 |---|---|---|
