@@ -3,16 +3,16 @@
 verify_landside.py). All heights are metres above the local grade: the median NAVD88 height of the ground returns (class 2)
 around the object, which is subtracted (key `ground`), because the scene puts every asset on its own grade.
 
-    python3 tools/blender/landside_lidar_measure.py [--only guideway,ltp,facility,hangars,terminal]
+    python3 tools/blender/landside_lidar_measure.py [--only guideway,stations,facility,ltp,grid]
 
 Groups
   guideway   deck level every 5 m along the OSM AirTrain tracks (west of x -1700) and along the SFO Museum guideway polygon
              (terminal area): the low surface between the trough walls = 20th percentile of the returns within 1.1 m of the track
              centre that lie on the deck; trough-wall top = 95th percentile 2-3 m off the centre
-  ltp        Long-Term Parking garages: deck, parapet, PV canopies, cores, helices; station roof; connecting bridges
+  stations   West Field Road / RCC / LTP station roofs and platforms
+  ltp        Long-Term Parking garages: decks, PV canopies, light well, towers (fitted rectangles and planes)
   facility   AirTrain maintenance facility: main roof, south annex
-  hangars    Superbay, MOC, barrel vaults: roof profiles
-  terminal   central garage, garages A / G, RCC, CAC, hotel: roof levels (check of the published figures)"""
+  grid       roof heights of every landside building on a 4-m grid -> landside_lidar_grid.json (reference of verify_landside.py)"""
 import argparse, json, math, os, sys
 import cv2
 import numpy as np
@@ -205,13 +205,39 @@ def ltp(C):
     return out
 
 
+def grid(step=4.0, r=0.8):
+    """observed roof heights for the verifier: every `step` m inside each landside building the median return height above the local
+    grade, kept only where the surface is flat (5-95 % spread < 0.6 m) or a plane (residual < 0.4 m) -> landside_lidar_grid.json {key: {g, p: [[x, z, h]]}}."""
+    import landside_geom as LG
+    out = {}; names = ('north_field', 'west', 'terminals', 'superbay'); clouds = {}
+    for B in LG.build_all()[0]:
+        P = B.footprint_w; b = P.bounds; got = None
+        for n in names:
+            d = clouds.get(n) or clouds.setdefault(n, Cloud([n]))
+            bb = shapely.box(d.x.min(), d.z.min(), d.x.max(), d.z.max())
+            if bb.intersection(P).area > 0.7 * P.area: got = d; break
+        if got is None: print(B.key, 'no lidar'); continue
+        g = float(getattr(B, 'grade', None) or got.ground(*P.centroid.coords[0], 60.0)); q = P.buffer(-1.0); X, Z = np.meshgrid(np.arange(np.floor(b[0]) + 2, b[2], step), np.arange(np.floor(b[1]) + 2, b[3], step)); ok = shapely.contains_xy(q, X, Z); pts = []
+        for x, z in zip(X[ok], Z[ok]):
+            i = got.win(x - r, z - r, x + r, z + r)
+            if len(i) < 4: continue
+            h = got.h[i]
+            if len(i) >= 6:                              # sloped roofs: plane through the returns, value at the point
+                M = np.c_[got.x[i] - x, got.z[i] - z, np.ones(len(i))]; c = np.linalg.lstsq(M, h, rcond=None)[0]; e = h - M @ c
+                if np.hypot(c[0], c[1]) < 1.4 and np.percentile(e, 95) - np.percentile(e, 5) < 0.4: pts.append([int(x), int(z), round(float(c[2]) - g, 2)]); continue
+            if np.percentile(h, 95) - np.percentile(h, 5) < 0.6: pts.append([int(x), int(z), round(float(np.median(h)) - g, 2)])
+        out[B.key] = dict(ground=round(g, 2), p=pts); print(B.key, round(g, 2), len(pts), 'of', int(ok.sum()))
+    f = os.path.join(HERE, 'landside_lidar_grid.json'); json.dump(dict(about='roof heights above the local grade on a %g-m grid, USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain), landside_lidar_measure.py --only grid; reference for verify_landside.py' % step, buildings=out), open(f, 'w'), separators=(',', ':'))
+    return dict(file=os.path.basename(f), n=sum(len(v['p']) for v in out.values()))
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--only'); a = ap.parse_args()
     O = json.load(open(OUT)) if os.path.exists(OUT) else {}
     O['about'] = 'heights above local grade measured in USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain; work unit survey 2023) by tools/blender/landside_lidar_measure.py; world frame ltp-nad83-2011'
     O['source'] = json.load(open(os.path.join(CACHE, 'SOURCES.json')))
     groups = dict(guideway=lambda: guideway(Cloud(['north_field', 'west', 'terminals'])),
-                  stations=lambda: stations(Cloud(['north_field', 'west'])), facility=lambda: facility(Cloud(['west'])), ltp=lambda: ltp(Cloud(['north_field', 'west'])))
+                  stations=lambda: stations(Cloud(['north_field', 'west'])), facility=lambda: facility(Cloud(['west'])), ltp=lambda: ltp(Cloud(['north_field', 'west'])), grid=grid)
     for k in (a.only.split(',') if a.only else groups):
         O[k] = groups[k](); print(k, 'done')
     json.dump(O, open(OUT, 'w'), separators=(',', ':')); print(os.path.getsize(OUT) // 1024, 'kB')

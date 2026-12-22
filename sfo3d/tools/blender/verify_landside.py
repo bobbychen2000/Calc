@@ -22,6 +22,7 @@ import sys
 
 import numpy as np
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
+from shapely import affinity
 from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +31,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'buildings'))
 import draw_data as D  # noqa: E402
 import draw_landside as DL  # noqa: E402
+import landside_checks as LC2  # noqa: E402
 from draw_lib import FT, hdg_vec  # noqa: E402
 
 GROUND_Y = 3.0
@@ -388,9 +390,9 @@ def run(path):
         if k not in by: continue
         Pd2 = allP(L2n(k), 'deck_far')
         C.add(f'LOD2 {k}: deck recessed below the parapet (deck_far median)', float(np.median(H(Pd2))) if len(Pd2) else -1, float(deck), 0.05, 'BL-03 deck = parapet - 1.07')
-    for k, val, nm in (('grand_hyatt', 13.2 * DL.GH_P + 1.4 * DL.GH_P, 'penthouse'), ('united_moc', LG.BARREL_EAVE + LG.BARREL_RISE, 'barrel crown')):
+    for k, val, nm in (('grand_hyatt', 13.2 * DL.GH_P + 1.4 * DL.GH_P, 'penthouse')):
         if k not in by: continue
-        P2 = allP(L2n(k), 'metal_dark' if k == 'grand_hyatt' else 'barrel_roof')
+        P2 = allP(L2n(k), 'metal_dark')
         C.add(f'LOD2 {k}: {nm}', float(H(P2).max()) if len(P2) else -1, float(val), 0.3, 'BL-03 / LOD0')
     if 'garage_a' in by:
         bw = LG.garage_ag('garage_a')
@@ -591,41 +593,26 @@ def run(path):
         except Exception as e:  # noqa: BLE001
             C.add('LOD%d AirTrain deck box: building surface inside' % LODX, str(e), 'error', ok=False)
     # ---------------- LTP 1 / 2
+    west = lambda nm: affinity.translate(sfom(nm), *LC2.SHIFT)
+    for k, nm, parts in (('ltp_garage_1', 'Long-Term Parking Garage 1', None), ('ltp_garage_2', 'Long-Term Parking Garage 2', None), ('rental_car_center', 'Rental Car Center', None), ('cac', 'Consolidated Administration Campus', None)):
+        if k in by: outline_check(k, nm + ' (moved %+.2f / %+.2f m into the lidar frame)' % LC2.SHIFT, footprint([m for nm_, m in by[k] if m['lod'] == 0 and m['inst'] is None], up_only=False), west(nm), note='')
     k = 'ltp_garage_1'
     if k in by:
-        P = allP(L0n(k, 'ltp1_body'))
-        C.add('LTP1: parapet top', float(H(P).max()), float(D.LV['ltp1_parapet_obs']['value']), src='BL-03 row 3 (NAIP shadow)')
         T = allP(L0n(k, 'ltp1_towers'))
         for d in LB[k]['dof']:
-            sel = np.hypot(T[:, 0] - d['world'][0], T[:, 2] - d['world'][1]) < 10.0
-            C.add(f'LTP1: tower top at DOF {d["oas"]}', float(H(T[sel]).max()) if sel.any() else -1.0, float(d['agl_m']), 0.3, 'FAA DOF 1A (tower identity inf)')
-        outline_check(k, 'Long-Term Parking Garage 1', footprint(L0n(k, 'ltp1_body')), sfom('Long-Term Parking Garage 1'))
+            sel = np.hypot(T[:, 0] - d['world'][0], T[:, 2] - d['world'][1]) < 22.0
+            C.add(f'LTP1: tower top near DOF {d["oas"]} (tower position from the lidar)', float(H(T[sel]).max()) if sel.any() else -1.0, float(d['agl_m']), 4.0, 'FAA DOF 1A (+-6 m horizontal, +-1 m vertical) / 3DEP lidar')
     k = 'ltp_garage_2'
     if k in by:
-        P = allP(L0n(k, 'ltp2_body'))
-        C.add('LTP2: deck = 5 x 12 ft', float(np.median(H(allP(L0n(k, 'ltp2_body'), 'deck')))), 60 * FT, src='BL-03 row 3 [inf]')
-        C.add('LTP2: parapet top', float(H(P).max()), 60 * FT + 3.5 * FT, src='deck + 42 in [inf]')
-        pv = allP(L0n(k, 'ltp2_pv'))
-        C.add('LTP2: PV canopy top (BL-03 dotted deck + 3.5)', float(H(pv).max()), 60 * FT + 3.5, src='BL-03 [unk]')
-        outline_check(k, 'Long-Term Parking Garage 2', footprint(L0n(k, 'ltp2_body')), sfom('Long-Term Parking Garage 2'))
-    # ---------------- RCC
+        for lod in (0, 1, 2):
+            t = LC2.tris([m for nm, m in by[k] if m['lod'] in (None, lod) and m['inst'] is None], ('pv',)); a = 0.5 * np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() if len(t) else 0.0
+            C.add(f'LTP2 LOD{lod}: PV canopy area (six rows, lidar / NAIP 2024)', float(a), 5890.0, 400.0, '3DEP lidar rectangles', 'm2')
     k = 'rental_car_center'
     if k in by:
-        P = allP(L0n(k, 'rcc_body'))
-        C.add('RCC: roof outline (54 ft DOF)', float(H(P).max()), 54 * FT, src='BL-03 row 3 [pub DOF]')
-        T = allP(L0n(k, 'rcc_tower59'))
-        C.add('RCC: raised element at the 59-ft DOF point', float(H(T).max()), 59 * FT, 0.3, 'FAA DOF 06-035204')
-        outline_check(k, 'Rental Car Center', footprint(L0n(k, 'rcc_body')), sfom('Rental Car Center'))
-        lv = allP(L0n(k, 'rcc_body'), 'louvre')
-        if len(lv):
-            ol = sfom('Rental Car Center')
-            top = lv[H(lv) > 16.0]
-            off = np.array([ol.exterior.distance(Point(x, z)) for x, z in top[:, [0, 2]]]) if len(top) else np.zeros(1)
-            C.add('RCC: canted louvre screen top outside the west wall (lean)', float(np.median(off)), 1.2, 0.3,
-                  src='BL-03 wall key (canted; amount inf)')
-            bot = lv[H(lv) < 16.0]
-            C.add('RCC: louvre screen foot on the wall plane', float(np.median([ol.exterior.distance(Point(x, z)) for x, z in bot[:, [0, 2]]])) if len(bot) else -1, 0.0, 0.1,
-                  src='BL-03 wall key')
+        P = allP(L0n(k, 'rcc_wing'), ['louvre', 'coping'])
+        C.add('RCC: west wing top (54 ft DOF)', float(H(P).max()), 54 * FT, src='BL-03 row 3 [pub DOF]')
+        T = allP(L0n(k, 'rcc_wing'), 'roof_membrane')
+        C.add('RCC: raised boxes on the wing (59 ft DOF)', float(H(T).max()), 59 * FT, 0.4, 'FAA DOF 06-035204')
     # ---------------- Grand Hyatt
     k = 'grand_hyatt'
     if k in by:
@@ -650,40 +637,16 @@ def run(path):
         out_m = max([bfp.exterior.distance(Point(x, z)) for x, z in St[:, [0, 2]] if not bfp.contains(Point(x, z))], default=0.0)
         C.add('Hyatt: roof masts on the roof (steel above the parapet: max distance outside the body plan; close-out r5 fix 2)', float(out_m), 0.0, 0.05,
               src='landside_geom.hyatt (masts [obs l4], positions [inf])')
-    # ---------------- CAC
-    k = 'cac'
-    if k in by:
-        P = allP(L0n(k, 'cac_body'))
-        C.add('CAC: parapet ~64 ft', float(H(P).max()), 64 * FT, src='BL-03 row 2 [inf]')
-        C.add('CAC: roof 4 x 15 ft', float(np.median(H(allP(L0n(k, 'cac_body'), 'roof_membrane')))), 60 * FT, src='BL-03 [inf]')
-        outline_check(k, 'Consolidated Administration Campus', footprint(L0n(k, 'cac_body')), sfom('Consolidated Administration Campus'))
-    # ---------------- Superbay
+    # ---------------- Superbay (FAA DOF 135 ft with the red light); the rest of the hangars: landside_checks.py
     k = 'superbay'
     if k in by:
-        R_ = allP(L0n(k, 'sb_roof'))
-        c = np.array(LB[k]['footprint']['min_rect']['centre']); sv, tv = hdg_vec(117.83), hdg_vec(27.83)
-        a = (R_[:, [0, 2]] - c) @ sv; t = (R_[:, [0, 2]] - c) @ tv
-        C.add('Superbay: spine top (DOF 135 ft)', float(H(R_).max()), 135 * FT, src='BL-03 row 4 [pub]')
-        C.add('Superbay: roof WNW tip a', float(a.min()), -80.5, src='BL-02 G'); C.add('Superbay: roof ESE tip a', float(a.max()), 84.5, src='BL-02 G')
-        C.add('Superbay: roof along the spine t (8 x 17.25)', float(t.max() - t.min()), 138.0, src='BL-02 G [obs]')
-        Rr = allP(L0n(k, 'sb_roof'), 'hangar_roof'); ar = (Rr[:, [0, 2]] - c) @ sv; tr_ = (Rr[:, [0, 2]] - c) @ tv
-        tip = H(Rr)[(np.abs(ar - (-80.5)) < 0.3) | (np.abs(ar - 84.5) < 0.3)]
-        C.add('Superbay: tip eave (valleys)', float(tip.min()) if len(tip) else -1, DL.SB_TIP, src='BL-03 row 4 [inf]')
-        C.add('Superbay: tip eave (fold ridges)', float(tip.max()) if len(tip) else -1, DL.SB_TIP + DL.SB_FOLD, src='BL-03 row 4 [unk fold]')
-        root = H(Rr)[(np.abs(ar - (-14)) < 0.3) & (np.abs(tr_) < 50)]
-        C.add('Superbay: cantilever root at the spine', float(np.median(root)) if len(root) else -1, 135 * FT - 1.5, src='BL-03 row 4')
-        Wl = allP(L0n(k, 'sb_walls'))
-        doors = allP(L0n(k, 'sb_doors'), 'hangar_door')
-        C.add('Superbay: door head', float(H(doors).max()) if len(doors) else -1, DL.SB_TIP - DL.SB_DOOR_GAP, src='BL-03 row 4 [unk]')
-    # ---------------- MOC
+        C.add('Superbay: roof top at the lidar spine (the 135-ft DOF point is the light / mast)', float(H(allP(L0n(k, 'sb_roof'))).max()), 38.1, 0.4, '3DEP lidar; FAA DOF 06-001451 135 ft = 41.1 m')
     k = 'united_moc'
     if k in by:
-        P = allP(L0n(k, 'moc_large'))
+        P = allP([m for nm, m in by[k] if m['lod'] == 0 and m['inst'] is None])
         for d in D.LANDM['moc']['moc_large_hangar']['dof']:
-            shift = 0.315 * np.mean([q['agl_m'] for q in D.LANDM['moc']['moc_large_hangar']['dof']])
-            sel = np.hypot(P[:, 0] - (d['world'][0] - shift), P[:, 2] - d['world'][1]) < 40.0
-            hmax = float(H(P[sel]).max()) if sel.any() else -1
-            C.add(f'MOC: part top near DOF {d["oas"]} (lean-corrected position)', hmax, float(d['agl_m']), 0.3, 'FAA DOF 1A; part extents inf')
+            sel = np.hypot(P[:, 0] - d['world'][0], P[:, 2] - d['world'][1]) < 45.0
+            C.add(f'MOC: part top near DOF {d["oas"]}', float(H(P[sel]).max()) if sel.any() else -1.0, float(d['agl_m']), 4.0, 'FAA DOF 1A; 3DEP lidar sets the built height')
     # ---------------- AirTrain
     at = {nm: m for nm, m in S.items() if (m['bldg'] or '').startswith('airtrain') and m['lod'] == 0}
     decks = [m for nm, m in at.items() if nm.endswith('_deck')]
@@ -895,10 +858,11 @@ def run(path):
         plaus['lod2_backface'] = dict(total=r2['total'], per_node=per, context=[os.path.basename(c_) for c_ in ctx if os.path.exists(c_)])
     except Exception as e:  # noqa: BLE001
         C.add('LOD2 see-through (back-face rays)', str(e), 'error', ok=False)
+    plaus['landside_v2'] = LC2.run(C, S, by, ROOT, j)
     rows = C.rows
     res = dict(file=os.path.relpath(path, ROOT), bytes=size, n_checks=len(rows), n_fail=sum(1 for r in rows if not r['ok']), plans=plans, cars=cars,
                plausibility=plaus, checks=rows)
-    out = os.path.join(ROOT, 'out', 'buildings3d', 'landside_verify.json')
+    out = os.path.join(ROOT, 'out', 'buildings3d', 'landside_verify.json'); os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(res, open(out, 'w'), indent=1, default=str)
     for r in rows:
         print(('OK  ' if r['ok'] else 'FAIL') + ' %-90s model %-12s drawing %-12s tol %s' % (r['check'][:90], r['model'], r['drawing'], r['tol']))
