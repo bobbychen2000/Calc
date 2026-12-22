@@ -22,7 +22,7 @@ The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Ple
 | United paint | `wf/ua-globe` | Globe livery of N2639U, tail globe, small marks | finished |
 | Bridge, traffic, smoke | `wf/scene-effects` | those three | finished; the 787 merged there is already in `wf/app-fixes` |
 | Arrival film | `wf/arrival` | shot list, music, titles | finished, waits; its render is started by the main session |
-| Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:40Z; later small commits of the lanes are added at the end |
+| Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z; later small commits of the lanes are added at the end |
 | Review, renders | session branch | everything after the merge | waits |
 
 **Shared with Hongqiao and Hayward:** list agreed (`docs/shared_parts/`). Their engine generator, tips and wheels are taken as they are, not built again here.
