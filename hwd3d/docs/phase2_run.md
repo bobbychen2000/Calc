@@ -867,9 +867,8 @@ section on this machine (4 CPUs, Node 22); the constants are read from the code.
 - Cases are named by window, ICAO type and an anonymous label ("case A"). No time of an aircraft's event is given.
 - An aircraft flagged LADD / PIA is named by class only. I checked locally, against the full-identity packs (types and
   counts only), that every type named here next to one of the five dated windows (heli, pat, night, weekday, weekend)
-  belongs to unflagged aircraft. The OD3 windows are not dated here. The one exception is a flagged business jet in the
-  weekend window, named here only as "the weekend business jet". Sections 8.8 and 9 were changed to match;
-  `phase2_traffic.md` still names its type (8.7).
+  belongs to unflagged aircraft. The OD3 windows are not dated here. Every other aircraft is named by class only. Sections 8.8 and 9
+  were changed to match.
 
 ### 8.2 The third review's findings and their status
 
@@ -1165,10 +1164,7 @@ Causes of the residuals, where traced: 8.8.4, 9.4 and `phase2_traffic.md` §7.
   - `jobs/horizon.mjs` and the card-altitude probes (iteration 2 / 3 results only);
   - the snapshot-mode finding F6.
 - **Before column:** measured through a scratch shim for `traffic.spd` (8.1); two gates are n/a.
-- **D1 in other docs.** `phase2_traffic.md` §4 / §7 (not edited here) still names the weekend business jet by its ICAO
-  type in a named hour, and another flagged weekend jet type in its `grass_route_frames` residuals. This is against the
-  round-1 rule ("a type plus an hour of a LADD / PIA-flagged aircraft is not repeated in committed docs", 6.1). That
-  file's owner should reword both.
+- **D1 in other docs.** `phase2_traffic.md` §4 / §7 did not yet follow the round-1 rule on types (6.1); reworded since.
 - **Assumptions:** every constant of 8.3 not marked [obs] is a design value [inf]. Wind, weight and density altitude
   are not modelled. Only west-flow windows were run.
 
@@ -1280,8 +1276,7 @@ Other checks:
 ## 9. Record of review fix round 3, iteration 3 (as written by its fixer, 2026-11-14)
 
 (*Note, after the final recheck:* the summary of round 3 is in section 8, including the final numbers (re-measured,
-identical to 9.3) and the open findings of the final recheck. Corrected in place below: 9.2 F3 and 9.4 (F6). The
-weekend business jet, which is flagged LADD / PIA, is named by class: 8.1 D1.)
+identical to 9.3) and the open findings of the final recheck. Corrected in place below: 9.2 F3 and 9.4 (F6).)
 
 The second recheck of round 3 raised F1 (major) and F2-F8 (minor). This iteration changed `js/live/{traffic,ui,app}.js`,
 `tools/traffic/replay_engine.mjs` and these docs (nothing committed). Windows: heli, pat, night, weekday, weekend and the
@@ -1298,8 +1293,8 @@ unchanged). Cases are named by window, type and an anonymous label, never by tim
   at the arrival. `--open tstart` keeps the old mode for comparison; `--lookahead S` replays a pack with another display
   delay. Planted case `planted_open_burst`: a track heard 58 s, 50 s and 0 s before the start keeps all three fixes with
   `--open app` and only the newest with `--open tstart` (it must, or the gate fails).
-- **Cuts are absences.** A re-placement fade (`tr.cutting`) counts as an absence for the teleport rule - the 411-m
-  re-placement of the floating business jet faded only to alpha ~0.25 and was never tested.
+- **Cuts are absences.** A re-placement fade (`tr.cutting`) counts as an absence for the teleport rule - a
+  re-placement that faded only to alpha ~0.25 was never tested.
 - **New gates (all limit 0; definitions in the harness, `iter3Frame` / `iter3End`):** `air_float_runway_frames` (fixed-wing
   airborne below 15 ft over a runway > 6 s at a speed varying < 2 kt; data-supported frames INFO),
   `recon_substall_samples` (a reconstructed airborne target below the type's stall speed `vapp / 1.3` and below 0.95 x
@@ -1315,7 +1310,7 @@ unchanged). Cases are named by window, type and an anonymous label, never by tim
 
 | # | Finding | Root cause | Change | Status |
 |---|---|---|---|---|
-| F1 | Landing reconstruction flown at sub-stall speed (the weekend business jet 'floating' at 100.8 kt 2-12 ft over 28L for ~20 s, re-placed 411 m, touchdown ~780 m past the threshold, a 153-m ground cut) | `planLanding` gave the roll-out its natural time and ALL the rest of the hole to the approach, with no upper bound on the approach time: with the next fix back-taxiing at 9 kt the approach was planned at 23 kt. The fallback transitions (OAK / SFO arrivals, `landingF`) and air holes between a low fix and a climbing fix had the same flaw | `planLanding` rewritten: for each touchdown point (the touchdown zone, then 25-m steps toward the threshold and to twice the TDZ distance) the approach takes [L / 1.1 x the faster speed, L / `airFloor`] (`airFloor` = VR, i.e. ~1.1 x stall, or 0.97 x the reported speed if observed slower, never below `vmin`), the ground part the rest, within its shortest / longest drivable time; the air curve must stay ≥ 0.93 x the floor all along. A back-taxiing next fix (direction from the fixes after it) gets a roll-out, a U-turn on the runway (as wide as the runway allows) and the back-taxi; firm braking (3.6 m/s² jets / turboprops, 3.0 pistons) only when the normal braking cannot fit. A low approach fix (< 100 ft) touches down where a 3.5° path plus a 2.5-s flare ends, bleeding 4.5 % in the flare. Far / fallback landings touch down earlier instead of flying slower. New: an unseen touch-and-go across an air → air hole lined up with a runway when the air curve would be flown below the floor or the classifier decided a touch-and-go (`planTouchGo`); a silent aircraft last heard low on final continues its landing to an exit (`airLandCont`); the flare floor of the body follows the target's touchdown speed | fixed: teleports weekend 2 → 0; `recon_substall_samples` 58 / 213 / 56 / 277 / 174 / 0 / 26 → 0 everywhere; `air_float_runway_frames` pat 48 → 0, weekday 16 → 0, weekend 138 → 9; `air_substall_samples` 57 / 220 / 54 / 258 / 181 / 0 / 25 → 0 / 0 / 0 / 0 / 8 / 0 / 0. The business jet now touches down ~315 m past the displaced threshold at 122 kt, brakes, turns round at the west end at 11 kt and joins its back-taxi fix - no cut |
+| F1 | Landing reconstruction flown at sub-stall speed (a business jet 'floating' at its floor speed low over the runway for many seconds, then re-placed and touching down far past the threshold) | `planLanding` gave the roll-out its natural time and ALL the rest of the hole to the approach, with no upper bound on the approach time: with the next fix back-taxiing at 9 kt the approach was planned at 23 kt. The fallback transitions (OAK / SFO arrivals, `landingF`) and air holes between a low fix and a climbing fix had the same flaw | `planLanding` rewritten: for each touchdown point (the touchdown zone, then 25-m steps toward the threshold and to twice the TDZ distance) the approach takes [L / 1.1 x the faster speed, L / `airFloor`] (`airFloor` = VR, i.e. ~1.1 x stall, or 0.97 x the reported speed if observed slower, never below `vmin`), the ground part the rest, within its shortest / longest drivable time; the air curve must stay ≥ 0.93 x the floor all along. A back-taxiing next fix (direction from the fixes after it) gets a roll-out, a U-turn on the runway (as wide as the runway allows) and the back-taxi; firm braking (3.6 m/s² jets / turboprops, 3.0 pistons) only when the normal braking cannot fit. A low approach fix (< 100 ft) touches down where a 3.5° path plus a 2.5-s flare ends, bleeding 4.5 % in the flare. Far / fallback landings touch down earlier instead of flying slower. New: an unseen touch-and-go across an air → air hole lined up with a runway when the air curve would be flown below the floor or the classifier decided a touch-and-go (`planTouchGo`); a silent aircraft last heard low on final continues its landing to an exit (`airLandCont`); the flare floor of the body follows the target's touchdown speed | fixed: teleports weekend 2 → 0; `recon_substall_samples` 58 / 213 / 56 / 277 / 174 / 0 / 26 → 0 everywhere; `air_float_runway_frames` pat 48 → 0, weekday 16 → 0, weekend 138 → 9; `air_substall_samples` 57 / 220 / 54 / 258 / 181 / 0 / 25 → 0 / 0 / 0 / 0 / 8 / 0 / 0. The business jet now touches down ~315 m past the displaced threshold at 122 kt, brakes, turns round at the west end at 11 kt and joins its back-taxi fix - no cut |
 | F2 | Strict harness blind to the opening burst | `recv = tStart` for the first batch | `--open app` default (9.1), planted case | fixed |
 | F3 | Silent touch-and-go continuation labelled 'Final', vanishing mid-air over the runway | the continuation's air segment fell back to the plan label 'final' (`P.kind` 'depart' is not 'takeoff'); the continuation ended after 20 s and nothing joined a fix heard later | continuation segments carry their phase (climbing out, crosswind); a pattern aircraft turns crosswind on its runway's NASR pattern side and climbs toward the TPA for up to 40 s more; a new fix heard during the continuation is joined by an airborne anchor from where the body is (did not occur in the seven windows: counter 0) | fixed: `label_vertical_sense` → 0 in all windows (weekend 96 → 0). The weekend C172 now climbs out, turns crosswind to the south (28L left traffic) and is hidden ~50 s after its last fix at the end of that leg (not over the runway); its next fix comes 137 s after the last, and it reappears 82 m from where it was hidden, on the take-off reconstruction to that fix. (*Correction, final recheck F2:* "82 m from where it was hidden" leaves out that it reappears at another height, heading and speed, and is then labelled 'Climbing out 28L' for ~58 s while it flies the downwind leg - open, 8.6 F2) |
 | F4 | Visible label contradictions | runway labels kept on airborne bodies, no vertical-sense, base/final, stopped or debounce rules | `labelPost`: a runway or ground label on an airborne body becomes its flight phase (plan, else vertical sense); final climbing → go-around, base climbing → crosswind, climbing out descending → final / arriving, base lined up → final; a slow non-accelerating 'take-off roll' → runway taxi; 'Stopped' / 'Stopped on the runway' after 10 s at rest; changes into a roll label held 2 s, a roll label kept ≥ 2 s (a landing roll that speeds up is released at once) | fixed except `label_roll_flicker` weekday 4 → 1 and `tg_no_contact` 11 → 5 (residuals, 9.4); `label_base_aligned` 1,490 → 0, `label_taxi_stopped` 2,382 → 0 samples, `label_contradictions` 62 → 0 |
@@ -2601,3 +2596,169 @@ The working tree holds no D1 material (`tools/check_airport.py` hard checks, 15.
 
 The WIP checkpoint 974d219 holds none of it. Removing it from the pushed history needs a rewrite of the branch (and a force-push), which
 changes every later commit's hash and is the owner's decision; nothing was rewritten.
+
+## 16. Fix round 6 - engine, video gates and D1 (recheck findings R0-R7, items H1-H7, 2026-12-21 / 2026-12-22)
+
+The recheck of round 5 iteration 3 left R0-R7 open. This round was started twice: the first attempt was cut off with its edits in the tree
+(comments '(round 6, H1)' to '(round 6, H7)', checkpoints 11a7662 / 0cdb4fb), the restart checked each of them before / after, corrected or
+finished them, and froze the engine below. It changed `js/live/{traffic,motion,ground,aircraft}.js`, `tools/traffic/replay_engine.mjs`,
+`tools/video/render.mjs` (the plan's reversal gate), `tools/check_airport.py`, `docs/phase2/` (one image and `SOURCES.json`) and the docs.
+Cases are named by window, class and, where needed, an anonymous label.
+
+### 16.1 Method
+
+- **Before** = the engine of commit 7d32fa6 (section 15's final one, `traffic.js` cf1d7dce5631, `motion.js` 255fa1fb9cf6) under this round's
+  harness; on every gate that 16.2 does not change it gives table 15.4's 'after' cell for cell. **After** = `traffic.js` 585b757fa719,
+  `motion.js` 800ec1961265, `ground.js` 0ef12d61867a under `replay_engine.mjs` 7d0a9086429e. Command
+  `node tools/traffic/replay_engine.mjs <w> --strict --open app --lookahead 120|60 --log`, 10-Hz frames, frozen copies of the trees.
+- **Probes** (local scripts in `out/`, not committed: they print types and window seconds): every drawn track of the seven windows recorded
+  at 10 Hz (position, speed, heading, bank, target mode, label) before and after; on them: shown-speed drops faster than 3.6 m/s² over 0.3 s
+  on the ground, drawn position steps more than 0.15 m off the shown speed, bank swings (>= 4° one way and back within 1.5 s) and
+  reversals, the bank below 50 ft after each lift-off, the roll rate and vertical acceleration within 2-3 s of each climb-out hand-over.
+- The OD3 traces and both video scouts: `docs/phase3_video.md` section 20. The app: `docs/phase2_app.md` section 15.
+
+### 16.2 New and changed gates
+
+Harness (`r6Frame`, all limit 0; fixed-wing unless stated):
+- `ground_pos_step_frames` (H1; also helicopters): on the ground in both frames, the drawn position's step more than 0.15 m off the step at the
+  shown speed.
+- `heli_ground_decel_frames` (H1): a helicopter on the ground slowing faster than 3.6 m/s² over 0.3 s.
+- `bank_reversal_episodes` (H3): airborne, the drawn bank changing sign by >= 15° in total within 4 s, from >= 3° one way to >= 3° the other.
+- `landing_roll_speed_rise` (H4, changed): also any phase after a drawn touchdown (the old gate counted only the 'Landing roll' label): frames more
+  than 2 m/s above the roll's lowest speed, until the aircraft is airborne again (then it was a touch-and-go), slower than 7.7 m/s, or turned
+  > 8° off its touchdown heading below 25 kt. A rise the reports make themselves is INFO `landing_roll_rise_reported` (a landed aircraft
+  reported at 18 kt and 7 s later at 32-35 kt along the runway: weekend 643, pat 1,123, weekday 639 frames).
+
+Video plan (`tools/video/render.mjs plan`): **bank reversals of the hero** by the same rule in data time, limit 0 (job key `gates.bankRev`).
+
+### 16.3 Items: reproduction, cause, change, status
+
+| # | Reproduced (engine of 7d32fa6) | Change | Status |
+|---|---|---|---|
+| H1 (R0, major) ground speed and position jolts | Weekend, a business jet released from its touchdown hold with its target turning away: shown speed 13.8 → 0.5 kt in 0.3 s, then a pivot in place; a helicopter's hover-to-ground: 15.4 → 0 kt in 0.3 s. Seven windows: 12 fixed-wing and 19 helicopter episodes faster than 3.6 m/s², 20 episodes of position steps | The body's speed is limited from its OWN speed: braking behind a touchdown <= 3.5 m/s², a merge that steers to a point on the target's sampled way ahead instead of dropping onto the trail end, a run past the trail end braked over the relative stopping distance, a target beside the body laid as a path, bodies created while moving given a trail with a direction, corner speed <= 0.9 x turn-rate limit x radius, the drawn point moved at the shown speed in corners; helicopters braked the same way. Labels: a landing roll that has become 'Taxiing on the runway' never goes back, and ends when the aircraft turns off the runway heading below 25 kt | Fixed: 0 fixed-wing, 0 helicopter speed episodes; 6 position-step episodes left (16.6). The jet slows to 10 kt and turns through its back-taxi without a stop |
+| H2 (R1, major) S-turns and wing rock at fixes | Pat, a data turn: the target's direction jumped 25° in one frame at a fix whose report agrees with one chord only | One shared tangent only where a fix's two tangents disagree by > 6° (also beside a recorder hole, whose path starts along the report); every other interval keeps its curve. The drawn bank = the Hann-weighted mean of the target's turn rate over ±2.5 s (it was an even ±1 s, and inside a plan the body's own turn, late) | Fixed for the rock: `bank_rock_episodes` 3 / 6 / 2 / 2 / 11 / 0 / 2 → 1 / 1 / 0 / 0 / 2 / 0 / 0. Paths moved by the shared tangent alone: weekend 1.2 % of frames by > 0.05 m, 0.5 % by > 1 m, largest 10.8 m; pat 0.8 %, 0.2 %, 12.5 m; two and three tracks by > 1 m. `air_accel_samples` falls in five windows, `air_climb_samples` and `air_overspeed_samples` within ±2 |
+| H3 (R6) reversals after a turn | Case S rolled out of its climbing turn -24 → +20 → +7°; weekend, a forced homebuilt climb-out +18 → -18 → +8° and 99 → 117 kt in 5 s | A hole's air path ends tangent to the first fix's track (the two-arc join that turns past it is replaced: same rung one way, else the widest one-way radius with an even speed rise, else an end <= 40 m beside the fix that the hand-over blend takes out); the gates of 16.2 | Case S -18 → -4 → -1°, no overshoot. `bank_reversal_episodes` 9 / 17 / 2 / 13 / 51 / 4 / 4 → 4 / 8 / 0 / 3 / 24 / 2 / 2: partly fixed (16.6) |
+| H4 (R4) speed held or rising after a touchdown | Pat 225, weekend 44, od3p 10 frames rising with another label; roll-outs that held the touchdown speed for ~5 s | The roll-out never holds its touchdown speed (>= 0.5 m/s² from the wheels on), spends spare time later, and brakes at 1.8 m/s² where the hole leaves time (case P: 38 → 17 kt in 4 s became 38 → 15 kt in 7 s); a body on a planned landing roll never speeds up; an aircraft already in its flare is not flown faster to give the roll-out its time | Fixed: 0 in every window |
+| H5 (R5) bank right after a lift-off, hand-over | 11 of 102 lift-offs banked > 5° below 50 ft (largest 15.1° at 4 ft) | Climb-outs keep the runway heading to ~50 ft; the drawn bank <= 3° at the wheels, <= 15° at 50 ft; the bank window of H2 runs across the hand-over | 1 of 102 left (weekday, a light single, 7.7° at 50 ft). Hand-overs (53): roll rate median 11.1 → 4.8, 90th percentile 15.0 → 9.3°/s; bank span 90th percentile 28.6 → 17.0°, largest 32.9 → 24.9°. **The vertical speed was not smoothed further**: its change still reaches the engine's limit (2.5 m/s²) at one hand-over in ten, where the altitude reports ask for it (16.6) |
+| H6 (R3, D1) | The statistics-sheet screenshot of section 8 showed clocks and movements at an instant a committed job fixes | Masked (57,660 bytes, by-eye `d1_clock` review); `check_airport.py`: every screenshot of a committed job is job-clocked and must have every aircraft state masked or none shown (8 planted entries) | `python3 -I -B tools/check_airport.py` passes every hard check |
+| H7 (R7) strict gates | Table 16.4 | Beyond the above: a rest target of a long aircraft is reached at its main gear, not its antenna (a business jet turned twice through 360° at its hold); an arriving aircraft is not re-placed for a wheel over the pavement edge; a parked aircraft released only to turn does not creep to its target; dips of a climb-out's altitude reports <= 20 ft are not flown as descents | Failed gates 21 / 22 / 16 / 21 / 30 / 4 / 18 → 19 / 19 / 13 / 19 / 27 / 2 / 13. Every window still fails; the rises are listed in 16.6 |
+
+### 16.4 Results: strict harness, before → after, all seven windows
+
+Cells: 120-s lookahead before → after (60 s: before → after); bold = still above its limit (0). Gates that are 0 before and after in every
+window are not listed (92 gates checked, 36 listed). Before = table 15.4's 'after' engine under this round's harness (16.1).
+
+| Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
+|---|---|---|---|---|---|---|---|
+| `air_accel_samples` | 13 → **13** (13 → 13) | 8 → **5** (8 → 5) | 6 → **5** (6 → 5) | 9 → **7** (9 → 7) | 27 → **24** (27 → 24) | 0 → 0 (0 → 0) | 4 → **1** (4 → 1) |
+| `air_climb_samples` | 57 → **58** (57 → 58) | 66 → **65** (66 → 65) | 3 → **3** (3 → 3) | 16 → **14** (16 → 17) | 101 → **101** (104 → 104) | 3 → **3** (3 → 3) | 20 → **20** (20 → 20) |
+| `air_float_runway_frames` | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_overspeed_samples` | 0 → 0 (0 → 0) | 3 → **2** (3 → 2) | 1 → **1** (1 → 1) | 1 → **1** (1 → 1) | 2 → **4** (2 → 4) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_substall_samples` | 2 → **1** (2 → 1) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 1 → 0 (1 → 0) |
+| `bank_reversal_episodes` (new) | 9 → **4** (9 → 4) | 17 → **8** (17 → 8) | 2 → 0 (2 → 0) | 13 → **3** (13 → 4) | 51 → **24** (52 → 25) | 4 → **2** (4 → 2) | 4 → **2** (4 → 2) |
+| `bank_rock_episodes` | 3 → **1** (3 → 1) | 6 → **1** (6 → 1) | 2 → 0 (2 → 0) | 2 → 0 (2 → 0) | 11 → **2** (11 → 2) | 0 → 0 (0 → 0) | 2 → 0 (2 → 0) |
+| `forced_low_bank_frames` | 0 → 0 (0 → 0) | 13 → 0 (13 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 120 → **146** (120 → 146) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `fw_in_building_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 53 → **50** (53 → 50) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `grass_route_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 47 → **49** (43 → 47) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_decel_frames` | 6 → **8** (6 → 8) | 41 → **27** (36 → 27) | 11 → **5** (11 → 5) | 39 → **10** (39 → 10) | 98 → **15** (98 → 15) | 0 → 0 (0 → 0) | 5 → **3** (5 → 3) |
+| `ground_fast_roll_frames` | 19 → **20** (19 → 20) | 5 → **5** (5 → 5) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 24 → **14** (24 → 14) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_overlap_frames` | 0 → 0 (0 → 0) | 0 → 0 (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_pos_step_frames` (new) | 13 → **4** (12 → 4) | 22 → **4** (22 → 4) | 2 → 0 (2 → 0) | 12 → **1** (12 → 1) | 8 → **3** (5 → 3) | 4 → 0 (4 → 0) | 4 → **3** (4 → 3) |
+| `handover_rate_frames` | 64 → **54** (64 → 50) | 15 → **19** (17 → 21) | 11 → **10** (11 → 10) | 20 → **19** (20 → 19) | 59 → **58** (59 → 58) | 0 → 0 (0 → 0) | 35 → **34** (35 → 34) |
+| `heli_ground_decel_frames` (new) | 22 → 0 (27 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 7 → 0 (7 → 0) | 3 → 0 (3 → 0) | 0 → 0 (0 → 0) | 14 → 0 (14 → 0) |
+| `label_flicker` | 7 → **7** (7 → 6) | 18 → **17** (20 → 19) | 3 → **2** (3 → 2) | 9 → **9** (12 → 11) | 26 → **23** (25 → 23) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) |
+| `label_overflight_hwd` | 0 → 0 (59 → 59) | 122 → **122** (173 → 173) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 154 → **154** (235 → 235) | 0 → 0 (0 → 0) | 0 → 0 (58 → 58) |
+| `label_roll_backward` | 2 → **1** (2 → 1) | 0 → 0 (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (2 → 1) | 1 → 0 (2 → 1) | 0 → 0 (0 → 0) | 2 → **1** (2 → 1) |
+| `label_takeoff_slow` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (2 → 1) | 5 → **5** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `landing_roll_speed_rise` (changed) | 0 → 0 (0 → 0) | 225 → 0 (222 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 44 → 0 (44 → 0) | 0 → 0 (0 → 0) | 10 → 0 (10 → 0) |
+| `liftoff_plateau_frames` | 18 → **18** (18 → 18) | 21 → **21** (21 → 21) | 0 → 0 (0 → 0) | 9 → **9** (9 → 9) | 8 → **8** (8 → 8) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `low_bank_frames` | 18 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `low_bank_landing_frames` | 0 → 0 (0 → 0) | 12 → 0 (12 → 0) | 0 → 0 (0 → 0) | 16 → **9** (16 → 9) | 45 → **22** (45 → 22) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `m3_hidden_runway_consistent` | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `misaligned_transitions` | 0 → 0 (0 → 0) | 1 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `off_pavement_moving_frames` | 15 → **16** (15 → 20) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 85 → **53** (86 → 56) | 0 → 0 (0 → 0) | 15 → **15** (15 → 15) |
+| `pitch_phase_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 0) | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `pivot_in_place` | 4 → **2** (5 → 2) | 1 → **1** (3 → 3) | 2 → **1** (2 → 1) | 2 → **1** (2 → 1) | 3 → **1** (3 → 2) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) |
+| `rest_pose_change_frames` | 0 → 0 (1 → 0) | 0 → **1** (16 → 19) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_start_yaw_frames` | 10 → **11** (10 → 11) | 8 → **8** (8 → 8) | 5 → **5** (5 → 5) | 28 → **28** (28 → 28) | 25 → **25** (26 → 26) | 0 → 0 (0 → 0) | 10 → **11** (10 → 11) |
+| `roll_turn_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 7 → **1** (7 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_yaw_rate_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) | 6 → 0 (6 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `route_runway_stop_frames` | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) |
+| `taxi_speed_mismatch_frames` | 9 → **3** (9 → 3) | 32 → **8** (33 → 8) | 8 → **1** (8 → 1) | 0 → **2** (0 → 2) | 11 → **3** (14 → 3) | 1 → 0 (0 → 0) | 9 → 0 (9 → 0) |
+| `tg_no_contact` | 3 → **3** (3 → 3) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) | 5 → **5** (5 → 5) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+
+Failed gates per window (heli / pat / night / weekday / weekend / od3s / od3p), 120 s: 21 / 22 / 16 / 21 / 30 / 4 / 18 → 19 / 19 / 13 / 19 /
+27 / 2 / 13; 60 s: 22 / 25 / 16 / 23 / 30 / 3 / 19 → 20 / 21 / 13 / 20 / 28 / 2 / 14 (the before counts include the new gates). No teleport of
+any kind before or after.
+
+10-Hz probe (120 s; before → after): bank-swing frames heli 70 → 23, pat 159 → 26, night 11 → 8, weekday 124 → 34, weekend 422 → 106, od3s 0,
+od3p 28 → 9; tracks with a swing 7 / 7 / 2 / 7 / 15 / 0 / 3 → 3 / 2 / 1 / 3 / 9 / 0 / 1.
+
+### 16.5 Cases, checked like a pilot (final engine)
+
+- **Case S (light-jet take-off, 28L).** OD3 trace per second: lines up at 7.3 kt without stopping, rolls at a steady 3.4 kt/s, rotates from 78 kt,
+  lifts off 550 m along 28L at 85.0 kt and 8.4° pitch, wings level (<= 0.3°) to 60 ft, 802 ft/min 10 s after the lift-off, gear up from ~300 ft,
+  flaps from ~420 ft, 1,740 ft/min in the climb; the turn rolls in over ~4 s, holds 20-23° left and rolls out -22 → -18 → -10 → -4 → -1.3° in
+  4 s with no overshoot (before: +20° the other way). The labels never go back. What a pilot would still remark: it gains 25 kt in the first 7 s
+  after the lift-off (1.8 m/s²) while climbing at only ~700 ft/min - the reports ask for it; at its hold it turns 3° on the spot once.
+- **Case P (single-turboprop landing, 28L).** 596 ft/min down final at 95 → 82 kt, flare from ~28 ft, touchdown 411 m past the threshold at
+  80.7 kt, 5.0° nose up and 223 ft/min; braking from the wheels on (4.5 kt in the first second, then easing), 61.9 kt at the first ground report,
+  then the reports' ~2 kt/s to 38 kt and **1.8 m/s² to 15 kt** (before: 3.0 m/s² to 17 kt in 4 s), 12.7 kt to the exit, the turn-off at 6.7-8.1 kt,
+  a 10-s hold-short, taxi-in at ~8 kt. No reversal, no label going back. The label still reads 'Final 28R' for ~4 s far out on final before
+  'Final 28L' (as before).
+- **Weekend, a landing (business jet).** Touches down at 127 kt, coasts at 0.5 m/s² for ~5 s, brakes at 3.5 m/s², slows to 15 kt, swings to the runway
+  edge for its back-taxi turn without stopping (10 kt at the slowest), 'Landing roll 28L' → 'Taxiing on the runway' once. An intermediate engine
+  of this round flew its last 3 s at up to 139 kt (reported: 128) and flashed 'Take-off roll' at the touchdown: found on the label
+  sequences, not by a gate; fixed (H4) and re-measured in all windows.
+- **Weekend, the forced climb-out of a homebuilt single.** One turn at 15-24° of bank, rolled out to ~1° at the join, the speed rising evenly to its
+  reported 117 kt.
+
+### 16.6 Residuals (not fixed; measured above)
+
+- **Position steps** (`ground_pos_step_frames` 4 / 4 / 0 / 1 / 3 / 0 / 3, 7 logged episodes): three helicopters at their touchdown from a hover
+  (0.16-0.22 m drawn against 0.46-0.52 m shown in one frame, 9-10 kt); two taxi corners (0.08 against 0.26 m at 5 kt, a light single, pat; 0.15
+  against 0.36 m at 6.7 kt, a single turboprop, heli); two bodies that step onto a new trail nearly at rest (0.57 m at 1.3 kt, a single turboprop,
+  heli; 0.73 m at 2.6 kt, a homebuilt single, weekday).
+- **`ground_decel_frames`** 8 / 27 / 5 / 10 / 15 / 0 / 3: all 22 logged episodes are the gate's position term - the drawn position's speed ALONG THE
+  HEADING falls 3.6-6.5 m/s² over 0.3 s in a tight taxi corner while the shown speed falls <= 3 m/s² (18 of them at <= 11 kt, the rest 15-19 kt).
+- **`bank_reversal_episodes`** 4 / 8 / 0 / 3 / 24 / 2 / 2: by kind (120 s, 43): reconstructed approaches turning onto final 11 (-10 to -23° → +3 to
+  +4.5°: the approach path's last turn passes the runway line and comes back); fix-following paths 32, of which 9 are ONE homebuilt single in the
+  weekend window whose fixes scatter (it also gives the `air_overspeed_samples` rise and the `fw_in_building_frames`).
+- **Hand-over vertical speed** (H5): above 50 ft the climb-out follows the altitude reports (25-ft steps); at about 5 of 53 hand-overs the vertical
+  speed changes by 500-770 ft/min within a few seconds, at the engine's 2.5-m/s² limit. The drawn pitch lags it.
+- **Rises against table 15.4** (120 s): `forced_low_bank_frames` weekend 120 → 146 (the eased climb-out of 16.5: 20.5-21.2° at 264-300 ft against the
+  rule's 19-20°); `air_overspeed_samples` weekend 2 → 4; `grass_route_frames` weekend 47 → 49; `handover_rate_frames` pat 15 → 19 (one hand-over);
+  `taxi_speed_mismatch_frames` weekday 0 → 2; `ground_decel_frames` heli 6 → 8 (position term); `ground_fast_roll_frames` heli 19 → 20;
+  `off_pavement_moving_frames` heli 15 → 16; `roll_start_yaw_frames` heli, od3p 10 → 11; `air_climb_samples` heli 57 → 58; `rest_pose_change_frames`
+  pat 0 → 1. At 60 s the same, and `off_pavement_moving_frames` heli 15 → 20, `rest_pose_change_frames` pat 16 → 19, `air_climb_samples` weekday
+  16 → 17, `grass_route_frames` weekend 43 → 47.
+- **The weekend's off-pavement frames** (H7) 85 → 53: the business jet at its hold no longer pivots over the taxiway edge; the 53 left are a main
+  wheel over the edge in corners of inferred taxi routes at 4-13 kt (two business jets, three light singles).
+- **Plan building stalls the page**: the longest single engine update in the weekend window takes 5.0 s here (5.4 s on the before engine; four
+  more take 2.4-3.6 s; this machine, 4 shared CPUs). It happens when a hole's plan is first built, not per frame. Not changed.
+
+### 16.7 For the owner: take-offs no plan fits (decision (e))
+
+`takeoffForcedNoFit` (120-s lookahead; the 60-s one is below `REC_LOOK_S` and forces only aircraft that were already rolling): one case each in
+three windows, none in pat, night, od3s, od3p. All three are hidden with the 1.5-s fade (M3).
+
+| Window | Class | What blocks the least implausible plan |
+|---|---|---|
+| heli | light single | the turn onto its first airborne report below ~400 ft: 9° of bank over the forced rule (15° at the wheels, 20° at 300 ft), i.e. ~25-29° at low height |
+| weekday | single turboprop | the same turn, tighter: 12° over the rule even with the fastest line-up; every rung fails on the bank, some also on the speed |
+| weekend | large business jet | the runway left: it must reach ~122 kt within ~810 m of its line-up point, a mean 2.4-2.5 m/s² against the weight-capped 2.0 m/s² of `rollLimOf` |
+
+Options, not taken here: allow ~30° at low height for the first two (steep for pattern work), or ~2.5 m/s² for the third (0 to 122 kt in ~25 s, hard for a
+large-cabin jet [inf]); or keep them hidden.
+
+### 16.8 Inferred constants, checks, not verified
+
+- **Inferred constants added** (all [inf], chosen on the probes, not from a source): `TAN_JUMP_DEG` 6°, `BANK_W` 2.5 s, `BANK_BAND` 8 → 9°,
+  `CLIMB_LEVEL_FT` 50 ft and the 3° / 15° caps below it, `A_ROLL0` 0.5 m/s², `ROLL_DEC_G` 1.8 m/s², `MERGE_LD` 2.5 s, `MERGE_S` 15 s, the 3°
+  overshoot and the rungs of `easeJoin` (15-26°, <= 40 m), `CO_DIP_FT` 20 ft / 200 ft/min, the 0.5 % faster roll-out of an aircraft already in its
+  flare, the arrival radius 8 m, the gates' limits (16.2).
+- **Checked**: `node --check` on every changed module; `check_airport.py` in full after these docs; the two video cases re-snapshotted, re-scouted and
+  re-planned (all gates pass, no override), 6 / 6 frames identical per case, stills looked at (`docs/phase3_video.md` 20); four app snapshots
+  looked at (`docs/phase2_app.md` 15).
+- **Not run**: live mode, a real phone, the full videos. The label sequences of a part of the weekend window were read by eye; those of the
+  other windows only through the gates.

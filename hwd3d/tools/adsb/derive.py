@@ -68,7 +68,7 @@ def surface_ft(rid, along):
 def motion_track(a):
     """track (deg) per fix: the direction of the displacement to the neighbouring fixes (<= 15 s apart, >= 4 m moved),
     else the reported track (airborne) / true_heading (ground flag), else NaN. Displacement first: on the surface the
-    reported 'track' can be stale (observed: a BE20 take-off roll at 46-91 kt reporting track 55.0 while true_heading and
+    reported 'track' can be stale (observed: a twin turboprop's take-off roll reporting track 55.0 while true_heading and
     the displacement gave 300.9)."""
     t = a['t']; x = a['x']; z = a['z']; n = len(t)
     trk = np.where(a['g'] & ~np.isnan(a['hdg']), a['hdg'], a['trk']).astype(float)

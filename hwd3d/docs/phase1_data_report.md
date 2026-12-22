@@ -328,7 +328,7 @@ whichever lies farther from the reference point (`size.planform.disc_radius_per_
   - `capacity_below_smallest_common_type`: 27 (10). The rise comes from the round-2 heading-less disc: two such spots
     12.04 m apart (RE127N262 / RE131N273, C172 default) now get a capacity span of 9.58 m each, below a C150. Aircraft
     parked parallel fit there in reality; the disc must hold the aircraft in any heading because the heading is not known;
-  - `no_design_size`: 1, RE154S340, an inf BE20 stay 14.4 m from the obs jet stand RE155S326.
+  - `no_design_size`: 1, RE154S340, an inf twin-turboprop stay 14.4 m from the obs jet stand RE155S326.
 
 Green Ramp rows: design 9.1 m (pitch − 10 ft) and capacity 11.15 m (pitch − 1.0 m). Overall: 155 spots ADG I, 4 ADG II,
 1 ADG III, 1 none; 130 of 161 design sizes are limited by a neighbour, a building or a helipad. Helipad spots carry `max_rotor_m`:

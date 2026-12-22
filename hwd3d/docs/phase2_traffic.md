@@ -316,7 +316,7 @@ with a per-unit altitude bias was drawn rolling over the grass of the approach.
     than a PA-28 - and no wind model: a 12-kt headwind shortens a 55-kt ground roll to ~0.6 ×, recalled), and last a
     faster taxi with a climb-out at ≤ 1.3 × the reported speed and 2.0 × (ADS-B position latency of 1-2 s is not
     modelled either) [inf: all]. The climb-out must also: lift off ≥ 30 m + the distance to climb to the fix's height at
-    twice the type climb rate *before* a first fix that lies on the climb-out (a GLF4's table roll ended 180 m past such
+    twice the type climb rate *before* a first fix that lies on the climb-out (a heavy jet's table roll ended past such
     a fix and the plan turned back to it); keep its mean climb ≤ 2 × the type's take-off climb rate or 1.25 × the fix's
     reported climb; accelerate after lift-off no harder than it rolled (≤ 2.5 m/s²; `retimePath` now limits its final
     blend like its first ramp - the fixed min(0.25 D, 6) s blend gave 2.7-6 m/s²); and start its climb level (vertical
@@ -369,8 +369,8 @@ with a per-unit altitude bias was drawn rolling over the grass of the approach.
   basis in the code, [inf] = design value). Cases are named by window, type and an anonymous label, never by time.
   - **F1 - no reconstructed airborne segment below the type's flying speed.** `planLanding` gave the roll-out its natural
     time and the whole rest of the hole to the approach, unbounded: with the next fix back-taxiing at 9 kt, the approach of
-    weekend business jet 'case F' was planned at 23 kt and the body floated at its 100.8-kt floor 2-12 ft over 28L until it was
-    re-placed. Now `airFloor(tr, vRep)` = VR (~1.1 x the stall speed: VR = 0.85 x the ACD approach speed, which is 1.3 x
+    a business jet was planned far below its flying speed and the body floated at its floor speed low over the runway until it
+    was re-placed. Now `airFloor(tr, vRep)` = VR (~1.1 x the stall speed: VR = 0.85 x the ACD approach speed, which is 1.3 x
     the stall speed [recalled]) or 0.97 x the reported speed when the aircraft was observed slower, never below `vmin`;
     for each touchdown point (touchdown zone, then 25-m steps to 10 m past the threshold and on to twice the TDZ
     distance) the approach takes [L / 1.1 x the faster speed, L / floor] (L x 1.12 when the fix is not lined up), the
@@ -867,7 +867,7 @@ Denominators:
   to ramp spots, a C152 to a tie-down, a C182 to a hangar-apron spot (types of jets in a named hour are not given: one
   may be LADD / PIA-flagged; fix round 1).
 - Unspotted parks are aircraft on pavement where Phase 1 placed no spot, or whose zone's spots were taken. In the
-  weekend run these are two C172s, another single-engine piston, an unknown type and a TBM9 that parked three times. They draw at their own
+  weekend run these are two C172s, another single-engine piston, an unknown type and a single-engine turboprop that parked three times. They draw at their own
   median pose, which the pavement check (§5) keeps on asphalt and clear of the others.
 - A span over a spot's capacity still matches when the span fits (§5): the GLEX (28.7 m span) took a ramp spot whose
   equal-share capacity is 18.4 m because its neighbours were free.

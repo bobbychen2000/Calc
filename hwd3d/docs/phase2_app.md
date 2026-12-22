@@ -481,3 +481,22 @@ type-only video packs, 4 cases): video S's SF50 at its hold (Holding short, take
 hold-short, crossing 28R at 7.0 kt and taxiing in at 9.1 kt - wheel contacts -2.2 to +1.8 cm against `site.groundY`, the 90-frame freeze at
 the frozen clock changes neither pose nor card, the card type-only; the 16 images looked at (the hold marking as above; the PC-12 on the
 pavement, wheels on the ground, across the runway edge line at 7 kt). Local only (`out/`), not committed: they show recorded traffic.
+
+## 15. Fix round 6 (2026-12-22): motion at hand-overs, roll-outs, labels (findings R0, R1, R4-R7)
+
+No app-shell file changed; what the app shows changed with the engine (`docs/phase2_run.md` section 16). In `js/live/aircraft.js` one text changed: the
+card says 'model still loading, placeholder shown' while a PC-12 / SF50 is drawn with its placeholder (it claimed the detailed model).
+- **Ground**: no aircraft or helicopter stops dead at a hand-over any more; roll-outs brake from the touchdown on and gently where there is time; a
+  landing roll that has become 'Taxiing on the runway' does not go back to 'Landing roll'.
+- **Air**: turns end without a swing the other way where the path is reconstructed; the wings follow the turn, not the scatter of single reports; the
+  wings stay level just after a lift-off.
+
+App check (`livetest.mjs`, a local job, snapshot mode on the type-only video packs, desktop 1280 x 720): video S's SF50 holding short with its take-off
+flaps, in the climbing turn (-21.8° of bank, 133 kt) and after it (-1.3°); video P's PC-12 turning off 28L at 6.7 kt and taxiing in at 8.2 kt. In all
+five the drawn aircraft is within 0.34 m of the OD3 trace at that instant with the same speed, bank and label, the 90-frame freeze changes nothing, the card is
+type-only and the console is clean. Looked at; local only.
+
+**For OD4 (not fixed here):** the detailed models did not load within 120 s in this app on this machine (SwiftShader, ~2 frames/s): `loadModel`
+builds its lamp tables in 25-ms slices with one turn of the event loop between them, and every turn here waits for a whole frame. With the app's loop
+paused (`HWD.qa.pause()`) they load in 6-13 s. At 30 frames/s or more the wait is short, but the placeholder is what a slow device shows first.
+Also seen: in the desktop card the line '... ft above airport elevation' runs out of the card's right edge.

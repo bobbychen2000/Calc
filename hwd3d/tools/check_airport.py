@@ -616,6 +616,37 @@ def _d1w_units(rel_, txt, names):
     return units
 
 
+# (round 6 iteration 2, K1) A type that identifies a flagged aircraft in ANY of the dated windows may not be used, anywhere in the
+# committed prose, for ONE aircraft and what it did - also where the unit names no window: a code comment that names the type next to
+# figures the docs give for 'a business jet' in a dated window is a certain join. One aircraft: an article, a possessive or a short
+# adjective phrase before the type ('a X rolled', 'the T-hangar X', "X's roll-out"); what it did: an event / state word or a figure
+# with a motion unit in the same sentence. Lists, counts, tables of types and code tables name no single aircraft and do not hit.
+D1E_ONE = re.compile(r"(?:^|[^\w-])(?:[Aa]n?|[Oo]ne|[Tt]he|[Tt]his|[Tt]hat|[Ii]ts|[Ss]ame|[Aa]nother|[Ss]econd)\s+(?:[A-Za-z][\w'’/-]*\s+){0,3}[('\"*]*$")
+D1E_DID = re.compile(r"\b(?:roll(?:s|ed|ing)?|roll-?outs?|flew|flown|flies|flying|float(?:s|ed|ing)?|park(?:s|ed)|stays?|stood|stops?|stopped|turn(?:s|ed|ing)|back-?tax\w+|taxi(?:s|ed|ing)?|"
+                     r"held|holds|(?:was|were|is|are) (?:drawn|hidden|re-placed|shown|labelled)|took off|take-?offs?|land(?:s|ed|ing)|touch(?:es|ed)?[- ]?(?:downs?|and-?go(?:es)?)|"
+                     r"lift(?:s|ed)?[- ]?offs?|departed|departs|arriv(?:es|ed|al)|approach(?:es|ed)?|climb(?:s|ed|ing)?|descend(?:s|ed|ing)?|braked|brakes|crossed|crosses|overflew|entered|left)\b"
+                     r"|\d\s?(?:kt|ft|m/s2?|m/s²|ft/min|km|m|s|deg|°)(?![A-Za-z0-9])", re.I)
+
+
+def _d1e_hits(lines, rx):
+    """(line number, column, matched text) of every place in a unit where a type of rx (compiled) stands for one aircraft and the
+    sentence says what it did"""
+    txt = ''; at = []
+    for ln, t in lines:
+        t2 = re.sub(r'^\s*(?://+|#+|\*|>)?\s?', lambda m: ' ' * len(m.group(0)), t)
+        at.append((len(txt), ln)); txt += t2 + ' '
+    ends = [0] + [m.end() for m in re.finditer(r'(?<=[.;!?])[)\]]*\s+(?=[(\[A-Z`*"\'-])|\s\|\s|\s{2,}[-*]\s', txt)] + [len(txt)]
+    out = []
+    for m in rx.finditer(txt):
+        i = max(k for k, e in enumerate(ends) if e <= m.start()); sent = txt[ends[i]:ends[i + 1]] if i + 1 < len(ends) else txt[ends[i]:]
+        pre = re.sub(r'\s+', ' ', txt[max(ends[i], m.start() - 90):m.start()])
+        one = bool(D1E_ONE.search(pre)) or bool(re.match(r"['’]s\s", txt[m.end():]))
+        if not one or not D1E_DID.search(sent.replace(m.group(0), ' ')): continue
+        ln = next(l for o, l in reversed(at) if o <= m.start()); o0 = next(o for o, l in reversed(at) if o <= m.start())
+        out.append((ln, m.start() - o0 + 1, m.group(0)))
+    return out
+
+
 def _d1w_dates(s):
     """recording hours (file stems) named by explicit dates in s"""
     import datetime as _dt
@@ -759,6 +790,32 @@ def d1_dated_windows():
     for rel_, txt in sorted(texts.items()):
         h_, n_ = scan(rel_, txt); hits += h_; nunits += n_
     hits = sorted(set(hits))
+    # (K1) an identifying type of any named window used for one aircraft and what it did, whether or not the unit names a window
+    ids_all = sorted({t for v in names.values() for s_ in v for t in ident.get(s_, ())})
+    rx_ev = [(rx, ts) for rx, ts in pats.items() if ts & set(ids_all)]
+    skip_ev = ('refs/cache/', 'data/')   # generated tables (no prose about one aircraft; the D1 identity scan reads them)
+    def scan_ev(rel_, txt):
+        return [(rel_, ln, c, ' / '.join(sorted({cls(x) for x in ts}))) for lines, _, _ in _d1w_units(rel_, txt, names) for rx, ts in rx_ev for ln, c, _ in _d1e_hits(lines, rx)]
+    plant_e = []
+    if ids_all:
+        t = ids_all[0]; t2 = ids_all[-1]
+        plant_e = [(True, 'p.js', 'x = 1;\n// (no time for it; a %s rolled 1.2 km, turned\n// round and back-taxied)\ny = 2;\n' % t),
+                   (True, 'p.js', '// a floor speed: it used to be flown at 23 kt by a %s (the body floated)\n' % t2),
+                   (True, 'p.md', 'Text. A T-hangar %s was drawn inside a closed hangar.\n' % t),
+                   (True, 'p.md', '- a slow %s\n  take-off roll at 46-91 kt\n' % t2),
+                   (True, 'p.py', '"""the %s\'s table roll ended 180 m past the fix"""\n' % t),
+                   (True, 'p.json', json.dumps({'x.jpg': {'caption': 'The %s holds short of the runway.' % t}})),
+                   (False, 'p.md', '| Types | C172 42, %s 4, C182 7 |\n' % t),
+                   (False, 'p.md', '- jets: E55P 5, %s 4, C510 3 (stays >= 2 min)\n' % t2),
+                   (False, 'p.md', 'The type table gives the %s a class. A single rolled 300 m.\n' % t),
+                   (False, 'p.js', 'const T = { %s: [1, 2] };   // table\n' % t)]
+    bad_e = [i for i, (want, f, txt) in enumerate(plant_e) if bool(scan_ev(f, txt)) != want]
+    hits_e = sorted({h for rel_, txt in texts.items() if not rel_.startswith(skip_ev) for h in scan_ev(rel_, txt)})
+    say('   D1(d) types that identify a flagged aircraft in at least one named window: %d; committed places that use one for a single aircraft and what it did, with or without the window: %d; planted cases %d, wrongly classified %d %s - hard' % (
+        len(ids_all), len(hits_e), len(plant_e), len(bad_e), bad_e))
+    for h in hits_e: say('   D1(d) EVENT HIT %s:%d:%d  class %s' % h)
+    if bad_e or not plant_e: probs.append('D1(d) event planted cases: %d of %d wrong' % (len(bad_e), len(plant_e)))
+    probs += ['%s:%d identifying type used for one aircraft\'s event (%s)' % (h[0], h[1], h[3]) for h in hits_e]
     # images: pixels are not read here. Every committed app screenshot (docs/phase2/, or an image whose SOURCES entry names
     # livetest or a replay / snapshot pack) carries a by-eye review note 'd1_labels' ('checked ...' or 'masked ...') saying its
     # type labels were compared with the identifying types of the window it documents - hard; and (round 5 iteration 2, G2) a

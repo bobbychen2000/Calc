@@ -152,6 +152,10 @@ aircraft), follow / chase / free camera, and About / statistics / ATC bottom she
   (`traffic.js groundAhead`; `ground_decel_frames` 0-196 -> 0-98 per window, partly fixed), forced climb-outs turn evenly, inferred routes
   spread their spare time and never stop on a runway, reconstructed touch-and-goes read 'Touch-and-go', and holds A1 / Z1 are painted the
   right way round; the fix-following wing rock and a stop at the start of a planned back-taxi turn remain (15.7).
+  Round 6 (`docs/phase2_run.md` 16): no dead stops at ground hand-overs (0 episodes over 3.6 m/s², fixed-wing and helicopters), the drawn bank is a
+  ±2.5-s weighted mean of the target's turn (`bank_rock_episodes` 0-2 per window), reconstructed climb-outs turn onto their fix one way, roll-outs brake
+  from the touchdown; new gates for position steps, helicopter braking and bank reversals (also in the video plan). The strict harness (92 gates) still
+  fails in every window (16.4, 16.6); three take-offs no plan fits are listed for the owner (16.7).
 
   Integration notes: `docs/phase2_app.md`.
 - **Phase 3 — aircraft** (`docs/PLAN.md` §7): real GA models (C172, PA-28, SR22, C182, the PC-12 from `pc12/`, a bizjet

@@ -1,5 +1,10 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
+**Status 2026-12-22, fix round 6 (section 20):** both snapshots taken fresh from the whole tree (engine of round 6, today's renderer, models and hold
+marking), re-scouted and re-planned; a new plan gate counts the hero's bank reversals (0 in both); video S's climbing turn ends without the swing to
+the right, video P's roll-out brakes gently. All gates pass with no override; determinism and stills re-checked. Re-snapshot before the final render if
+OD4 still changes the renderer.
+
 **2026-12-21 (section 19):** the local work files of this page (`out/od3/`, `out/video/packs/`) were lost with a container and rebuilt; their
 sources are now committed (`tools/video/jobs/{S,P}.template.json`) and `node tools/video/build_jobs.mjs` rebuilds them from the recordings.
 
@@ -316,8 +321,7 @@ is a 1-s linear ramp (a slow-down ends at the boundary, a speed-up starts there)
 (no frame shows it; the engine runs through it) and must coincide with a shot start (`plan` checks). The overlay shows the
 segment's factor.
 
-**Case S — SF50 take-off, 28L** (3,720 frames, 2:04.0; low sun from the east-south-east, so the dolly and the edge camera
-stand south of the runway with the sun behind them):
+**Case S — SF50 take-off, 28L** (3,720 frames, 2:04.0; the dolly and the edge camera stand south of the runway):
 
 | Shot | Frames | Video | Speed | What |
 |---|---|---|---|---|
@@ -334,7 +338,7 @@ The two skip segments cut out engine motion at rest (finding F5): the 10 s aroun
 "at rest" yawed ~9° and back over 3 frames with a 0.2-m sideways step and later hopped 0.16 m backwards, and the end of
 the hold, where a one-frame yaw snap sits at a hole edge. `hold-wide` now starts after them: rest jitter 0 frames [obs].
 
-**Case P — PC-12 landing, 28L** (3,107 frames, 1:43.6; high sun from the south):
+**Case P — PC-12 landing, 28L** (3,107 frames, 1:43.6):
 
 | Shot | Frames | Video | Speed | What |
 |---|---|---|---|---|
@@ -470,7 +474,7 @@ Three stills each (10 / 50 / 90 %), all looked at.
 | `out/video/P/test3_final.mp4` (this round; rendered on `baa39ff…`, then again on the refreshed `90e710a…`) | 90, frames 368–457 | 2.56 MB | final chase, 1× | `90e710a…` | **0.00000 m** (both) |
 
 What the stills and spot frames show (all looked at; spot frames by `render --pick`, `out/video/<case>/picks4*/`):
-- **S taxi chase (8×), test clip**: the detailed SF50 on the taxiway centreline in the low sun with long shadows, the 8×
+- **S taxi chase (8×), test clip**: the detailed SF50 on the taxiway centreline with its shadow, the 8×
   badge, the METAR in force. In this range the engine stops the SF50 for ~16 s of data inside a recorder hole (section 3):
   the caption reads "Stopped" and "Reconstructed (no ADS-B fix) · no fix for 48 s: the stop is inferred", then "Taxiing"
   and the green "Recorded ADS-B position" as the observed window passes. Problems: the hangar wall fills the left third,
@@ -489,7 +493,7 @@ What the stills and spot frames show (all looked at; spot frames by `render --pi
   when it starts to move is inferred"; a parked GA placeholder sits in the foreground, 34 m from the camera); S 1000
   (`hold-wide`, 24×: the SF50 on the left third at the hold; the ground right of it is a soft smear in both renders);
   S 1600 (the dolly at 5 m: the SF50 starting its roll); S 2380 / 2440 (the edge camera at 4.5 m: the SF50 lifting off
-  against the low sun); S 3000 (the climb-out chase in the left turn, 2×); S 3700 (end card); P 1213 (the touchdown edge
+  against the light); S 3000 (the climb-out chase in the left turn, 2×); S 3700 (end card); P 1213 (the touchdown edge
   camera at 4.5 m, the 28L VASI boxes 48 m away on the right); **P 1327** (24 frames after the cut into the dolly, the
   frame the review found off its thirds line: the PC-12 now sits on the right thirds line, the background streaked by the
   car's speed); P 1415 (roll-out); P 2214 (8× taxi chase in a turn); **P 2900** ("Stopped" in the T-hangar lane, where the
@@ -558,7 +562,7 @@ ground beside the runway is soft at the 4.5–5 m cameras (section 11, low camer
 - Every PC-12 / SF50 is drawn with its detailed model (Phase 3b), but still positioned with the engine's class-rule dims
   (section 8, item 1: `traffic.js` `modelDims` open); every other type is a GA placeholder (a blocky bizjet stands next
   to the detailed SF50 in the taxi shots).
-- The S lift-off edge camera looks east into the low sun, so the SF50 lifts off as a silhouette against the glare (left for
+- The S lift-off edge camera looks into the sun, so the SF50 lifts off as a silhouette against the glare (left for
   the owner). In the 8× taxi chase of case S a hangar wall fills the left third for a few seconds.
 - Not verified: `dev/video.html` on a real GPU (loaded headless in this round on the working tree: it boots, pre-rolls,
   steps three frames with the planned camera and the overlay; no page error, no missing file); the render time with the blur pass on a quiet machine and with two
@@ -941,8 +945,7 @@ node tools/video/render.mjs out/od3/video_S.json snapshot|scout|plan|render     
 - **D1.** `tools/check_airport.py` `d1_video_jobs` (hard, also in `--d1-windows`): no date, clock time, epoch, window or fix count in the
   templates, in any other committed video job, or in the code of `tools/video/`; 9 planted cases. It hits on both resolved jobs, as it should.
 - **METARs.** The recorded hours are past the 30-day look-back of aviationweather.gov, so `build_replay.py` falls back to the committed cache
-  `refs/cache/metar/`. The archive its first file came from is not reachable here; NOAA NCEI's GHCN-hourly file for KHWD is, and the reports of
-  the recorded hours are committed from it (140, equal to the first file's seven character for character). NCEI's file has no KHWD report
+  `refs/cache/metar/`: the 140 KHWD reports of the recorded hours from NOAA NCEI's GHCN-hourly file. That file has no KHWD report
   from 9 Nov 2026 16:43 UTC to the end of the recording, so packs of those hours carry none (weekday); the default replay pack, weekend,
   has five. The engine does not read the METAR, the app's weather in replay mode does. `tools/live/test_shim.mjs` now expects the 120-s
   lookahead of decision (c) and, on a pack without reports, the shim's "no METAR" answer (502).
@@ -988,11 +991,55 @@ never committed and were not compared.
 
 **Stills looked at** (`render --pick`, hero vs scout 0.00000 m, 0 page errors, 2-4 s per frame): S 100, 700, 1100, 1450, 1700, 2482, 3262; P 400,
 1187, 1831, 2109, 2222, 2900. One per shot of each case, and the framing is that of section 6: the parked SF50 on the right third with the
-parked single in the foreground, the business jet beside the taxi lane, the hold on the left third, both dollies on the thirds line, the lift-off
-against the low sun, the climb seen from below; the PC-12 right of the centre on final, on the edge camera at the touchdown beside the VASI
+parked single in the foreground, the business jet beside the taxi lane, the hold on the left third, both dollies on the thirds line, the lift-off,
+the climb seen from below; the PC-12 right of the centre on final, on the edge camera at the touchdown beside the VASI
 boxes, taxiing, and stopped in the T-hangar lane.
 
 **Not done.** No clip or full video; the determinism runs were not repeated. The snapshots, traces and stills of this comparison stay local
 (`out/restore/results/`), and the renders need a new snapshot of the then-current tree anyway (section 11). Still lost, and not needed for the
 above: the digitised drawing readings and the local ident lookup under `refs/cache/local/` (the tests that read them print SKIP) and the
 offline event reference of `tools/traffic/ref_window.py` (an information column of the harness, not a gate).
+
+## 20. Fix round 6 (recheck findings R0, R4-R7): fresh snapshots, the bank-reversal gate (2026-12-22)
+
+**Findings.** R6: video S's SF50 rolled out of its climbing turn past level (-24 → +20 → +7°) before the end card; no gate saw it. R4: video P's
+PC-12 braked from 38 to 17 kt in 4 s in its roll-out. R0 / R5 / R7 (ground jolts, bank right after a lift-off) touched neither hero. The engine
+causes and changes are in `docs/phase2_run.md` section 16.
+
+**New plan gate.** `plan` counts the hero's **bank reversals** (`tools/video/render.mjs`: the drawn bank going from >= 3° one way to >= 3° the other,
+>= 15° in total, within 4 s of data time) and fails above `gates.bankRev` (default 0). Both cases: 0.
+
+**Snapshots now** (`snapshot --refresh`, the WHOLE tree: engine, renderer, shaders, models, world paint; no frozen parts any more): S tree
+**464b64b9d77f**, P tree **a50060854d53**, holding `traffic.js` 585b757fa719, `motion.js` 800ec1961265, `sf50.glb` 49242e41, `pc12.glb` 87731cce. The
+jobs are unchanged. The renderer may still change under OD4: **re-snapshot, re-scout and re-plan before the final render.**
+
+**Events** (scouts): S parked at frame 0, moves at 102, 'Holding short' from 1079, taxis on at 1247, on the runway 1676, roll 1811, lift-off 2482 at
+84.9 kt, flaps up from 2987, 'Crosswind' 3360, 'Departing' 3493. P touchdown 1187 at 80.8 kt, 'Taxiing on the runway' from 1953 (section 18:
+earlier, at 17 kt), off the runway 2055, hold-short 2109-2151, 'Stopped' 2850. Hero not drawn: 0 frames; 0 page errors.
+
+**Plans** : **all gates pass, no override**. S: lag <= 0.62 m and hero <= 0.13 px/frame in `c-roll-dolly`, <= 0.47 px/frame² in `e-liftoff-edge`, camera
+step <= 4.93 m and |ndc| <= 0.21 in `d-climb-chase` (section 19: 4.99, 0.22); 22 caption frames held over states shorter than 0.5 s. P: `c-roll-dolly`
+hero <= 0.31 px/frame² (0.21) and lag <= 1.2 m, `a-ramp-establish` clearances 69.32 / 528.06 m; judder <= 0.01 (S taxi), else 0.
+
+**Checked on the scout traces** (every frame, local checker):
+
+| | Case S | Case P |
+|---|---|---|
+| bank reversals; roll rate below 200 ft / above | 0; <= 4.8 / <= 7.8°/s (section 18: 2.4 / 15) | 0; <= 0.2 / <= 1.1°/s |
+| the climbing turn's end | -22.8° at frame 3500, -9.2° at 3540, -2.2° at 3560, -1.1° from 3577 to 3610, -1.5° at 3659: one way | - |
+| ground: largest drop of the shown speed over 0.3 s | 2.1 m/s² (frame 1793, the slow-down on 28L before the roll) | 2.4 m/s² (frame 1520, the reports' own braking; section 18: 3.2 at 1821) |
+| ground: drawn step off the drawn speed (> 0.05 m) | none but the timeline's two cuts | 1 frame, 0.07 m (2149, starting from the hold-short) |
+| wings within 60 ft of the lift-off | <= 0.4° | - |
+| taxi-in after the hold-short | - | 5.9-12.4 kt, 5.9 kt in the corner after the 28R crossing (2222) |
+| flaps | 0 → 15° from 1079, up from 2987 | 40° to the exit, retracting from 2055, 19.8° at 2109, < 0.05° from 2163 |
+
+**Determinism** (`determinism`, shutter 0.5, these snapshots): S frames 3574-3579 (the end of the climbing turn): 6 / 6 PNGs identical between two
+fresh browser runs and 6 / 6 after rendering earlier frames first. P frames 1828-1833 (the roll-out): 6 / 6 and 6 / 6.
+
+**Spot stills** (`render --pick`, hero vs scout 0.00000 m, 0 page errors, 2-3 s per frame; looked at; local, not committed: they show the scene clock):
+S 1450, 1560, 1620 (`lineup-chase`: the turn onto 28L past the chevrons, on the yellow line), 1790, 2482 (rotation, mains just leaving the runway), 3262 (the climbing turn, steady left bank), 3577 and 3640 (wings level, no swing to the right), 3700 (end card); P 1187 (touchdown on the
+mains beside the VASI boxes), 1400, 1831 and 1900 (roll-out on the centreline), 1980 (taxiing on the runway), 2036 (turning off), 2222 (after the 28R
+crossing). Seen, not changed here: at 3577 the strobes flash as three round white discs, each about as wide as the fuselage (OD4's); at 2222 the PC-12 is
+a few metres left of the taxiway centreline while its inferred route joins the line (not traced).
+
+**Not done**: no clip and no full video.

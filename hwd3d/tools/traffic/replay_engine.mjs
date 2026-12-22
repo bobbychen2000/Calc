@@ -18,7 +18,7 @@
 //          payload (older than 3 s at the start) at its OWN send time, the freshest at the start time - so a track first heard
 //          in the burst keeps its older fixes (traffic.js drops a new track's fix older than 45 s at its receive time). The
 //          harness of round 3 ingested the whole first batch at the start time (--open tstart): every gate was blind to what
-//          the app draws in the first minute of a session (a landing reconstructed from those fixes floated and was re-placed)
+//          the app reconstructs from the burst's older fixes
 //   --lookahead S: display S s behind the stream head instead of the pack's lookahead_s (what a pack built with
 //          build_replay.py --lookahead S would do; the same payloads)
 import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -169,7 +169,7 @@ function presence(now) {
   for (const [k, V] of PRES) if (!traffic.tracks.has(k) && V.last) { if (!V.absent) V.absent = { t: td, why: new Set() }; V.absent.why.add('removed'); }
   for (const tr of traffic.tracks.values()) {
     // (iteration 3, F1: a re-placement fade - tr.cutting - is an absence too: the body fades to ~0.25 and is drawn again
-    // elsewhere; with alpha > 0.02 alone a 411-m re-placement of a floating GLF4 in 0.4 s was never tested by the teleport rule)
+    // elsewhere; with alpha > 0.02 alone a long re-placement within 0.4 s was never tested by the teleport rule)
     const D = tr.disp, present = !!(D.valid && tr.inView && !tr.hidden && D.alpha > 0.02 && tr.dims && !tr.cutting);
     let V = PRES.get(tr.key); if (!V) PRES.set(tr.key, V = { last: null, absent: null });
     if (present) {
@@ -340,7 +340,7 @@ function extraFrame(now) {
 }
 // ---- iteration 3 of review round 3 (F1, F3, F4, F6), fixed-wing, drawn (alpha > 0.02) unless stated:
 //   air_float_runway_frames  airborne below 15 ft AGL over a runway (its rectangle + 3 m) for more than 6 s, the drawn speed
-//                            varying by < 2 kt over the last 6 s (a business jet held 2-12 ft up at 100.8 kt for 20 s); frames whose two
+//                            varying by < 2 kt over the last 6 s (a body held at its floor speed low over the runway); frames whose two
 //                            bracketing reports are themselves airborne below 25 ft over the runway are INFO (_reported)
 //   recon_substall_samples   1 Hz: a reconstructed (plan / xplan) airborne TARGET slower than the type's stall speed
 //                            spd(tr).vapp / 1.3 (the ACD approach speed is 1.3 x the landing-configuration stall speed [recalled,
@@ -787,7 +787,7 @@ function r5i3Frame(tr, D, td, t, s1, agl, kt, lab) {
 //   bank_reversal_episodes  H3 (fixed-wing): airborne, the drawn bank changing sign by >= 15 deg in total within 4 s - from a bank of >= 3 deg
 //                           one way to >= 3 deg the other (video S's climbing-turn exit: -22 -> +21 -> 0 deg); one episode, then the window restarts
 //   landing_roll_rise_any   H4 (fixed-wing): after a drawn touchdown (airborne the frame before), on the ground until airborne again or below
-//                           7.7 m/s, frames whose drawn speed is > 2 m/s above the roll's lowest so far, in any phase label - counted when the roll
+//                           7.7 m/s (or turned > 8 deg off the touchdown heading below 25 kt: it is leaving the roll), frames whose drawn speed is > 2 m/s above the roll's lowest so far, in any phase label - counted when the roll
 //                           does NOT lift off again (a touch-and-go accelerates by design); added to landing_roll_speed_rise (which counts the
 //                           'Landing roll' label only) for the frames that gate did not count
 // The limits are design values [inf].
@@ -814,9 +814,9 @@ function r6Frame(tr, D, td, t, s1, agl, kt, lab, fw) {
     if (Math.abs(rollD) >= 3) for (const q of B) if (q[1] * rollD < 0 && Math.abs(q[1]) >= 3 && Math.abs(q[1] - rollD) >= 15) {
       PL.bank_reversal_episodes++; r6Log('bank_reversal', t, lab, +q[1].toFixed(1), +rollD.toFixed(1), +((td - q[0]) / 1000).toFixed(1), Math.round(agl), tr._tgtMode || ''); B.length = 0; B.push([td, rollD]); break; } }
   // H4: a speed rise after a drawn touchdown, any phase
-  if (D.ground && pv && !pv.ground) P.ep = { vmin: D.gs, n: 0, nLab: 0, t, mode: tr._tgtMode || '' };
+  if (D.ground && pv && !pv.ground) P.ep = { vmin: D.gs, h0: D.hdg, n: 0, nLab: 0, t, mode: tr._tgtMode || '' };
   if (P.ep && !D.ground) P.ep = null;   // airborne again: a touch-and-go, the rise was its take-off roll
-  if (P.ep && D.gs < 7.7) { if (P.ep.n > P.ep.nLab) { PL.landing_roll_rise_any += P.ep.n - P.ep.nLab; r6Log('landing_roll_rise', P.ep.t, lab, +(P.ep.vmin / 0.514444).toFixed(1), +(P.ep.vmax / 0.514444).toFixed(1), P.ep.n, P.ep.mode); } P.ep = null; }
+  if (P.ep && (D.gs < 7.7 || (D.gs < 12.9 && Math.abs(((D.hdg - P.ep.h0) % 360 + 540) % 360 - 180) > 8))) { if (P.ep.n > P.ep.nLab) { PL.landing_roll_rise_any += P.ep.n - P.ep.nLab; r6Log('landing_roll_rise', P.ep.t, lab, +(P.ep.vmin / 0.514444).toFixed(1), +(P.ep.vmax / 0.514444).toFixed(1), P.ep.n, P.ep.mode); } P.ep = null; }
   // (a rise the reports make themselves - one of the two fixes around the frame reports more than 2 m/s over the lowest and at least the drawn speed
   // - 1 m/s: a landed aircraft reported at 18 kt and 7 s later at 32-35 kt along the runway - is INFO landing_roll_rise_reported)
   if (P.ep) { P.ep.vmin = Math.min(P.ep.vmin, D.gs); const Rp = D.gs > P.ep.vmin + 2 ? repAt(tr, td) : null, vR = Rp ? Math.max((Rp.a && Rp.a.ground ? Rp.a.gs : 0) || 0, (Rp.b && Rp.b.ground ? Rp.b.gs : 0) || 0) * 0.514444 : 0;

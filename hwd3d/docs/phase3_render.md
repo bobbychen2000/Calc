@@ -26,13 +26,8 @@ Models checked:
   ground. They run on SwiftShader at 1920×1080 with MSAA 4 and 4096² shadow cascades. The page is driven by
   `out/phase3_render/shoot.mjs`, a copy of M2's `dev/model_shot.mjs` with two differences: it passes `?metar=`, and it
   records the light sprites. `shoot_flash.mjs` renders at an instant when a strobe or beacon is flashing.
-- **SF50 morning.** An early-November morning with a calm, clear sky taken from a real KHWD METAR. The sun is low in
-  the east-southeast.
-- **PC-12 midday.** An early-November midday with a light westerly and a clear sky taken from a real KHWD METAR. The
-  sun is in the south. Both METARs come from `refs/cache/metar/` (IEM archive). (The render instants are not given here,
-  default D1.)
-- **Night.** 2026-11-06 03:40Z (19:40 PST, sun elevation −30.2°). The last available METAR, 052054Z, is carried forward
-  [inf: no report for that hour is in the cache].
+- **SF50, low sun** and **PC-12, high sun**: a clear autumn day, `?metar=` set by hand to a clear-sky KHWD report.
+- **Night.** An autumn evening, sun elevation −30.2°; the weather is an earlier KHWD report carried forward [inf].
 - **Placement.**
   - The ramp shots are on the Green Ramp at heading 135.
   - The runway shots are on runway 28L, 300 m past the threshold, on the runway heading.
@@ -86,7 +81,7 @@ trailing-arm protrusion of 67 mm.
 
 | Image | Pose |
 |---|---|
-| `render_sf50_ramp_am_front34.jpg`, `render_sf50_ramp_am_rear34.jpg` | Ramp, morning sun (the rear view is into the sun) |
+| `render_sf50_ramp_am_front34.jpg`, `render_sf50_ramp_am_rear34.jpg` | Ramp, low sun (the rear view is into the sun) |
 | `render_sf50_chase_takeoff_roll.jpg`, `render_sf50_chase_rotation8.jpg` | Close chase from behind and above (eye 13 m behind, 4.5 m up, 2.5 m right), flaps 15, fan running, nav/strobe/landing on |
 | `render_sf50_side_rotation8.jpg` | Starboard side, rotation 8°: tail and ventral fins clear, nose wheel off the ground |
 | `render_sf50_gear_075.jpg`, `render_sf50_gear_050_under.jpg`, `render_sf50_gear_000.jpg` | Gear transition, 8 m up |
@@ -98,7 +93,7 @@ trailing-arm protrusion of 67 mm.
 
 | Image | Pose |
 |---|---|
-| `render_pc12_ramp_noon_front34.jpg`, `render_pc12_ramp_noon_rear34.jpg` | Ramp, midday sun |
+| `render_pc12_ramp_noon_front34.jpg`, `render_pc12_ramp_noon_rear34.jpg` | Ramp, high sun |
 | `render_pc12_chase_final.jpg`, `render_pc12_chase_flare.jpg` | Close chase from behind and above (eye 20 m behind, 6.5 m up, 3.5 m right), flaps 40, 1,700 rpm with the prop disc, at 4 m and 0.6 m |
 | `render_pc12_side_flare.jpg` | Starboard side, flare 5° |
 | `render_pc12_gear_075.jpg`, `render_pc12_gear_050_under.jpg`, `render_pc12_gear_000.jpg` | Gear transition, 10 m up |

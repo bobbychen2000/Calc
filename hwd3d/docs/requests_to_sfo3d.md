@@ -49,7 +49,7 @@ information: the hwd3d fork also queries lifecycle-prefixed keys (`nwr[~"^[a-z_]
 2. `sfo3d/tools/imagery/adsb_ground_cells.py` header: "NACp >= 8 (EPU < 30 m; ...)". In the DO-260B NACp table (from
    memory, not re-read) NACp 8 is EPU < 0.05 NM (92.6 m) and NACp 9 is < 30 m. The selection itself is fine; only the
    stated bound is off by one category.
-3. For information: on the ground, readsb's `track` can be stale (an HWD BE20 take-off roll at 46-91 kt reported track
+3. For information: on the ground, readsb's `track` can be stale (a twin turboprop's take-off roll at HWD reported track
    55.0 while `true_heading` and the position displacement gave 300.9). If sfo3d derives ground headings from `track`,
    prefer the displacement or `true_heading` on the surface.
 

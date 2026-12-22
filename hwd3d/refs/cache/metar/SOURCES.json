@@ -1,18 +1,10 @@
 {
- "khwd_metar_20261105_14-21Z_iem.csv": {
-  "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=HWD&data=metar&year1=2026&month1=11&day1=5&hour1=14&year2=2026&month2=11&day2=5&hour2=21&tz=Etc/UTC&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3",
-  "licence": "METAR reports of the KHWD ASOS (FAA/NWS observations, U.S. Government works, public domain), retrieved through the Iowa Environmental Mesonet ASOS archive (Iowa State University), which redistributes them freely; credit: Iowa Environmental Mesonet",
-  "fetched": "2026-11-13",
-  "sha256": "6b93aa3b96d6db26cad58546fa5751deba511271929d3c55cdfac3ad7a0bc1b0",
-  "made_by": null,
-  "note": "Routine METARs 14:54-20:54 UTC on 5 Nov 2026. Weather for the renderer's ?metar= override."
- },
  "khwd_metar_20261104-20261109_ncei_ghcnh.csv": {
   "url": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/2026/psv/GHCNh_USW00093228_2026.psv",
   "licence": "METAR / SPECI reports of the KHWD ASOS (FAA/NWS observations, U.S. Government works, public domain), from NOAA NCEI, Global Historical Climatology Network hourly (GHCNh), station USW00093228",
   "fetched": "2026-12-21",
   "sha256": "4b1bd21c58f2e0e998fafe2ca207e8117504fb5377a39b5c11214b58798ea994",
   "made_by": "the REM column (the report as sent) of every row from 2026-11-04T14Z to 2026-11-11T14Z whose REM is a KHWD report; type from the report type code (FM15 METAR, FM16 SPECI); one BUFR placeholder row left out",
-  "note": "140 reports, 2026-11-04 14:54Z to 2026-11-09 16:43Z, no gap over 90 min inside; the source has no KHWD report text between that and the end of the recording. Source file sha256 a822447a5aab6efaf798519d5e4f8f4cfbb0582fb092ca46e32de335110eb3c7 (40,930,569 bytes, last modified 2026-12-18). The seven reports of khwd_metar_20261105_14-21Z_iem.csv are in it, character for character."
+  "note": "140 reports, 2026-11-04 14:54Z to 2026-11-09 16:43Z, no gap over 90 min inside; the source has no KHWD report text between that and the end of the recording. Source file sha256 a822447a5aab6efaf798519d5e4f8f4cfbb0582fb092ca46e32de335110eb3c7 (40,930,569 bytes, last modified 2026-12-18)."
  }
 }

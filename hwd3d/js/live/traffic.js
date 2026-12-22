@@ -232,6 +232,8 @@ const BANK_H = 1.0, BANK_LAG_S = 0.3, BANK_BAND = 9;   // (round 6: 8 -> 9 - the
 // (round 6, H2) the drawn bank's window: a Hann-weighted mean of the target's turn rate over +-BANK_W s around now (its own history and the target
 // sampled ahead) - pulses shorter than a pilot rolls in and out of are averaged, a turn is rolled into and out of on time [inf: 2.5 s]
 const BANK_W = 2.5;
+// (round 6, H7) ft; m/s: the dip of a climb-out's target below the body that is not flown as a descent, and the sink rate it is flown at [inf]
+const CO_DIP_FT = 20, CO_DIP_VS = 200 * FT / 60;
 // (round 5 iteration 2, G5) m/s2: the hardest a drawn ground body brakes where its moving target falls back to it at a mode hand-over [inf]
 const G_DEC = 3.0;
 // (round 5 iteration 3, G2) ground ANTICIPATION: s ahead at which a moving ground body samples its target (up to GA_H_MAX, and no further than
@@ -1172,7 +1174,7 @@ export class Traffic {
     if (!spot) { if (pose.hdg == null) { pose.hdg = this.faceTaxi(ax, az); hsrc = 'inf (nose toward the nearest taxi line)'; } pose = toOrigin(pose, pose.hdg); }
     P = { ...pose, n: run.length, spot, isPark, hsrc, t0: k };   // t0 = the run's stable start (classifier run0)
     // standing inside a hangar footprint (its own still fixes put it there): it is in the hangar - not drawn through the walls
-    // (fix round 1: helicopters and a T-hangar M20P were drawn inside closed hangars) [inf: no doors are modelled]
+    // (fix round 1: helicopters and a T-hangar single were drawn inside closed hangars) [inf: no doors are modelled]
     if (this.site) { const bA = this.site.buildingAt(ax, az); const bd = bA && (/hangar/.test(bA.kind || '')); if (bd && !(spot && this.parking && (this.parking.byId.get(spot.id) || {}).door)) { P.inHangar = bA.name || bA.kind; } }
     tr.rests.set(k, P); if (tr.rests.size > 12) tr.rests.delete(tr.rests.keys().next().value);
     if (isPark) this.notePark(tr, P, run[run.length - 1].t);
@@ -2355,7 +2357,7 @@ export class Traffic {
     const segs = [];
     if (land) {
       // (iteration 3, F1: the approach is never flown slower than airFloor - with more time than that, the touchdown is earlier and
-      // the roll-out takes the rest; a GLF4's fallback approach was flown at 40 kt 2-13 ft over 28L for 30 s)
+      // the roll-out takes the rest; a jet's fallback approach was flown far below its stall speed, low over the runway)
       let tE2 = tE; const Lch = distAE * 1.05, vF = this.airFloor(tr, sA), tAirMax = Lch / vF;
       if ((tE - a.t) / 1000 > tAirMax) { const tAir = clamp(Lch / Math.max(10, (sA + vfly) / 2), Lch / (1.1 * Math.max(sA, vfly)), tAirMax); tE2 = a.t + tAir * 1000; this.counters.fallbackEarlyTD = (this.counters.fallbackEarlyTD || 0) + 1; }
       // (round 4 iteration 3, F9) the fallback approach keeps the landing bank limit too (LAND_BANK_DEG below LAND_BANK_FT): longer straight
@@ -2481,8 +2483,8 @@ export class Traffic {
     // (round 5 iteration 2, G4: up to the TYPE's limit rollLimOf, not the class's; every rung above it is skipped below)
     if (this._forceAny) { const fMax = rollLimOf(T) / Math.max(0.3, SP.accTO); if (fMax > 2.0) OPTS.push([fMax, 150, FORCE_KMAX, 1]); OPTS.push([Math.min(2.0, fMax), 150, FORCE_KMAX, 1]); }
     // the first airborne fix on the climb-out (aligned within 45 deg, <= 150 m beside the extended centreline): the lift-off must
-    // lie BEFORE it, by at least the distance to climb to its height at twice the type's climb rate + 30 m (a GLF4's 1,000-m
-    // table roll ended 180 m past such a fix - the body flew on and the plan turned back to the fix behind it) [inf]
+    // lie BEFORE it, by at least the distance to climb to its height at twice the type's climb rate + 30 m (a heavy jet's
+    // table roll ended past such a fix - the body flew on and the plan turned back to the fix behind it) [inf]
     const bAl = (b.px - r.origin[0]) * r.dir[0] + (b.pz - r.origin[1]) * r.dir[1], bAc = (b.px - r.origin[0]) * r.right[0] + (b.pz - r.origin[1]) * r.right[1];
     const bOnCl = Math.abs(bAc) <= 150 && Math.abs(wrapPi((b.trk != null ? b.trk * D2R : b.dir) - hR)) < 45 * D2R;
     const bH = Math.max(0, b.y - this.groundY(b.px, b.pz));
@@ -2895,8 +2897,8 @@ export class Traffic {
   // here (speedsOf: VR = 0.85 x the ACD approach speed, the approach speed being 1.3 x the stall speed [recalled]) - or 0.97 x
   // the reported speed when the aircraft was observed slower (a groundspeed into a headwind), never below the engine's minimum
   // drawn airborne speed vmin (0.7 x the approach speed, ~0.9 x the stall speed: a groundspeed with a headwind). A landing whose hole leaves more time than the approach takes at that speed spends it on the ground (an earlier
-  // touchdown, a longer, slower roll-out, a stop) - it used to be flown at 23 kt by a GLF4 (the body floated at its 100.8-kt
-  // floor 2-12 ft over the runway for 20 s and was re-placed 411 m) [inf]
+  // touchdown, a longer, slower roll-out, a stop) - it used to be planned far below any flying speed (the body then
+  // floated at its floor speed, low over the runway, and was re-placed) [inf]
   airFloor(tr, vRep) { const SP = this.spd(tr); return Math.max(SP.vmin, Math.min(SP.vr, 0.97 * (vRep || SP.vr))); }
   // the slowest speed sampled along an air segment's curve
   segMinV(S, n = 24) { const D = (S.t1 - S.t0) / 1000; let m = 1e9; for (let j = 0; j <= n; j++) m = Math.min(m, S.C.at(D * j / n).v); return m; }
@@ -3012,9 +3014,12 @@ export class Traffic {
         if (!tgNext && vb > TAXI_V) tGmax = sB <= dR ? (vTD - vb) / aMax + (dR - sB) / Math.max(0.5, vb) : 2 * dR / (vTD + vb); }
       else { const G0 = this.profiled(tr, pts, 1e-3, null, bb, 'rollout', true, { v0: vTD, rwyHead }); if (!G0) { lastWhy = 7; continue; } tGmin = G0.P.tmin; dR = G0.R.len; }
       // (no time for the roll-out at the normal braking: firm braking - jets / turboprops 3.6 m/s2 with reversers, pistons 3.0 [inf:
-      // ~0.35 g; a GLF4 rolled 1.2 km, turned round and back-taxied 30 m within 47 s of its last airborne fix])
+      // ~0.35 g; a long roll-out, a turn on the runway and the start of the back-taxi inside one recorder hole])
       let dec = null;
       if (!straight && tot - tGmin < Math.max(tAirLo, 0.5) && vTD > TAXI_V) { dec = T.cls === 'jet' || T.cls === 'turboprop' ? 3.6 : 3.0; const G1 = this.profiled(tr, pts, 1e-3, null, bb, 'rollout', true, { v0: vTD, rwyHead, dec }); if (G1) tGmin = G1.P.tmin; }
+      // (round 6, H4: where the ground part leaves an aircraft already in its flare (< 50 ft, < 5 s to go) less than its natural time, it may be played 0.5 % fast: a plan flew the
+      // last seconds before a touchdown well above the reported speed to gain a fraction of a second)
+      if (!straight && lined && hA0 < 50 && tAirNat < 5 && tot - tGmin < 0.98 * tAirNat) tGmin = Math.max(tGmin / 1.005, Math.min(tGmin, tot - tAirNat));
       const lo = Math.max(tAirLo, 0.5, tot - tGmax), hi = Math.min(tAirHi, tot - tGmin);
       if (this.debugPlan) console.log('planLanding cand', JSON.stringify({ al: Math.round(al), back, Lair: Math.round(Lair), tAirLo: +tAirLo.toFixed(1), tAirNat: +tAirNat.toFixed(1), tAirHi: +tAirHi.toFixed(1), tGmin: +tGmin.toFixed(1), tot: +tot.toFixed(1) }));
       if (hi < lo) { lastWhy = 7; continue; }
@@ -3774,6 +3779,9 @@ export class Traffic {
     let ay = om * om * (ty - c.y) + 2 * ze * om * ((landing ? Math.min(o.vy, -0.5) : o.vy) - c.vy); ay = clamp(ay, -LIM.airVAcc, LIM.airVAcc);
     const vsMax = LIM.airVs[T && T.cls] || LIM.airVs.default;
     c.vy = clamp(c.vy + ay * dt, -vsMax, vsMax);
+    // (round 6, H7) above 200 ft within a minute of a take-off a dip of the target of at most CO_DIP_FT below the body - the 25-ft steps of the altitude reports - is not
+    // flown as a descent: the body sinks at <= 200 ft/min until the target is higher again (a 0.3-s dip of -320 ft/min flashed 'Arriving') [inf]
+    if (!landing && c.vy < -CO_DIP_VS && tr._toT != null && this._stepT - tr._toT < 60000 && T && T.cls !== 'heli' && c.y - gy > 200 * FT && c.y - o.y < CO_DIP_FT * FT) c.vy = -CO_DIP_VS;
     c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt;
     const sp = Math.hypot(c.vx, c.vz); c.v = sp;
     const heli = T && T.cls === 'heli';
@@ -4158,7 +4166,7 @@ export class Traffic {
     }
     // (round 4 iteration 3, F6) a body accelerating (> 0.3 m/s over 1 s) with its nose up (> 2 deg, the rotation) is taking off, never
     // 'Landing roll' (0.1 s at 59 kt and 7.2 deg on weekday 'case A')
-    if (r[0] === 'landing_roll' && acc1 > 0.3 && (tr.disp.pitch || 0) > 2 * D2R) r = mk('takeoff_roll', 'accelerating with the nose up');
+    if (r[0] === 'landing_roll' && acc1 > 0.3 && (tr.disp.pitch || 0) > 2 * D2R && !(tr.xplan && tr.xplan.kind === 'landing' && t >= tr.xplan.t0 && t <= tr.xplan.t1)) r = mk('takeoff_roll', 'accelerating with the nose up');
     if (RWY_LABELS.includes(r[0]) && U) { const e = endOfBody(); if (e && r[1].rwy !== e) r = [r[0], { ...r[1], rwy: e }]; }
     // (and off the runway inside a plan: its runway end, as in the air above)
     else if (r[1] && r[1].rwy && r[1].rwy.includes('/') && tr._planEnd && r[1].rwy.split('/').includes(tr._planEnd)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
@@ -4203,7 +4211,9 @@ export class Traffic {
     // (round 6, H1) a landing roll that has slowed to taxi speed stays 'Taxiing on the runway' when it runs on faster - a planned back-taxi at 15-20 kt read
     // 'Landing roll 28L' again; the latch ends in the air, at a stop, off the runway, or above 30 kt
     if (c && (!c.ground || Math.abs(c.v) < 0.3 || Math.abs(c.v) > 15.4 || !this.onRunway(c.x, c.z, 0))) tr._lrDone = false;
-    if (c && c.ground && out === 'landing_roll' && (Math.abs(c.v) < 7.7 || tr._lrDone || !this.onRunway(c.x, c.z, 0)) && !(tr.dims && tr.dims.cls === 'heli')) { tr._lr = null; if (this.onRunway(c.x, c.z, 0)) tr._lrDone = true; return [this.runwayStrict(c.x, c.z) ? 'runway_taxi' : 'taxi', { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: the landing roll has slowed to taxi speed / left the runway', provisional: true }]; }
+    // (... and once it has turned off the runway's heading below 25 kt: a jet swinging to the runway edge at 15-21 kt for its back-taxi turn read 'Landing roll')
+    const offAxis = (() => { if (!c || !c.ground || Math.abs(c.v) > 12.9) return false; const U = this.runwayAt(c.x, c.z, 0); if (!U) return false; const f = hvR(c.psi); return Math.abs(f[0] * U.r.dir[0] + f[1] * U.r.dir[1]) < Math.cos(8 * D2R); })();
+    if (c && c.ground && out === 'landing_roll' && (Math.abs(c.v) < 7.7 || offAxis || tr._lrDone || !this.onRunway(c.x, c.z, 0)) && !(tr.dims && tr.dims.cls === 'heli')) { tr._lr = null; if (this.onRunway(c.x, c.z, 0)) tr._lrDone = true; return [this.runwayStrict(c.x, c.z) ? 'runway_taxi' : 'taxi', { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: the landing roll has slowed to taxi speed / left the runway', provisional: true }]; }
     if (c && c.ground && out === 'landing_roll' && !(tr.dims && tr.dims.cls === 'heli')) {
       const v = Math.abs(c.v), kt = v / KT, q = tr._lr || (tr._lr = { vmin: v }); q.vmin = Math.min(q.vmin, v);
       if (v > q.vmin + 2.0) { const rw = this.onRunway(c.x, c.z); return [rw && v > 0.75 * this.spd(tr).vr ? 'takeoff_roll' : this.runwayStrict(c.x, c.z) ? 'runway_taxi' : 'taxi', { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: rolling faster again after the landing roll', provisional: true }]; }

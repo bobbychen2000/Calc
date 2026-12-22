@@ -77,11 +77,11 @@ def iso(t): return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))
 
 
 def cached_metars(t0, t1):
-    """KHWD METARs in [t0 - 3 h, t1] from the committed cache (refs/cache/metar/khwd_metar_*.csv: NOAA NCEI's
-    GHCN-hourly and the Iowa Environmental Mesonet ASOS archive; SOURCES.json there): the fallback when aviationweather.gov
-    cannot answer (window past its 30-day look-back, network refused). NCEI's file has no KHWD report from 2026-11-09 16:43Z to
-    the end of the recording: a pack of those hours carries none, or only the ones before the gap. The archives drop the
-    report's leading 'METAR ' / 'SPECI ' word; it is put back (AWC's rawOb form)."""
+    """KHWD METARs in [t0 - 3 h, t1] from the committed cache (refs/cache/metar/khwd_metar_*.csv, NOAA NCEI GHCN-hourly;
+    SOURCES.json there): the fallback when aviationweather.gov cannot answer (window past its 30-day look-back, network
+    refused). NCEI's file has no KHWD report from 2026-11-09 16:43Z to the end of the recording: a pack of those hours
+    carries none, or only the ones before the gap. The archive drops the report's leading 'METAR ' / 'SPECI ' word; it is
+    put back (AWC's rawOb form)."""
     import csv
     out = {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'refs', 'cache', 'metar', 'khwd_metar_*.csv'))):
