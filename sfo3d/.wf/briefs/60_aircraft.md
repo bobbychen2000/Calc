@@ -64,3 +64,18 @@ Before / after at the same camera, looked at full size. Existing checks stay gre
 2. The lower beacon of the 787 hangs just clear of the belly: seat it on the skin (check the 777, 737, A320 too).
 3. The 787's wheels do not turn (js/anim/wheelspin.js only knows models with their own gear): make the drawn gear's wheels roll with the ground speed and spin up at touchdown, as the 777's do.
 4. Seams through two cabin windows of the 787; stepped edge of the "U" of UNITED at close range (if the 787 lane has not solved them).
+5. **Wing tips of the lengthened types (found by the arrival session, confirmed here by measurement, 22 Dec 2026 19:45Z; the owner had noticed it).** `js/aircraft/stretch.js` moves everything
+   aft of `cut2` back by `d2`, and the swept tips of the 787-9 / -10 (also A350-1000, 777-300, 777-200LR, 777-9, 737-600 / -700 / MAX 7) reach behind that cut. On `wf/hero-787` at 16123e81 the 787-9's trailing edge
+   still jumps from 40.7 to 44.1 m between |z| 27.5 and 28.0, and the tip ends at 45.98 m from the nose; Boeing D6-58333 Rev Q p. 2-6: 43.36 m. The 787 lane's new tip is right for the 787-8 only.
+   Tested fix: `sfo3d/arrival_review/fix_wingtips.patch` on `origin/wf/arrival` (af362703). Take its CODE parts by hand: `js/aircraft/fit.js` (wingZ, wingX), `js/aircraft/stretch.js`, `tools/liveries/common.py` (the Python twin).
+   Do not take its livery pictures or manifests: they were painted on the old model; regenerate the liveries that change after everything is merged.
+   The flap lane's moving parts and the hinge / wheel anchors must use the same stretched positions as the skin (no gap at the flap ends of a lengthened type).
+   Prove it: `node SCRATCH/prog/tipx.mjs /home/user/wt/v6/sfo3d` (SCRATCH = /tmp/claude-0/s/335132543821/scratchpad) prints leading and trailing edge by span station: no jump for b789 and b78x, tip end 42.9-43.4 m for the b789;
+   `check_dims.py`, `test_gear_rig`, `dock_check`, `skin_check`, `qa_stance` before and after; a picture from above of the 787-9, -10, 777-300ER and 737-700.
+6. **Colour of the 787's tips.** Item 3 of the 787 list above ("one clean blue / white paint edge") was wrong. The arrival session saw three photographs of United 787-9s with tips in the wing's own colour. Paint them unpainted
+   (`bare_tips` in `tools/liveries/{paint,liveries}.py` of the same patch), United's 787s only, and correct the note in `docs/research/liveries.md` (line 166-177). 777-300ER: see the note below, if there is one; without one, leave it as it is.
+7. **N2639U wears the older Globe livery** (photograph of 24 May 2026; `75_globe_livery.md`). A separate session paints it on branch `wf/ua-globe` (based on `wf/hero-777`). Do not do it yourself and do not merge that branch: the main session merges it after you.
+   So leave the 777-300ER's blue tips of the 2019 livery as they are; for the film's aircraft the question is settled (light grey tips).
+8. The tail globe of United's liveries, the 787's "DREAMLINER" marks and registration size are being corrected against a photograph on `wf/ua-globe` (painter code: `tools/liveries/art.py`, `liveries.py`). Do not work on them here; the main session merges that branch last and rebuilds the United textures.
+   Confirmed on the same photograph (N22995 at SFO, 24 Oct 2026): the 787-9's wing tips are unpainted (item 6 stands).
+9. **Gear motion (order of doors and legs, tilting trucks, folding braces) is done on `wf/gear` (brief 85_gear.md): do not do it here.** The cockpit windows are done on `wf/cockpit` (80_cockpit.md): do not touch them either. The main session merges both afterwards.
