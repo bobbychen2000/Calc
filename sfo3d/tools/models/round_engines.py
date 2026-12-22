@@ -29,7 +29,7 @@ STEEP = 0.45         # an edge that climbs more than this (along x or r, per met
 WIDE = 50.0          # deg: a longer edge round the axis is a chord of a flat closing face, not a side of a ring: stays straight
 
 # per model: what is known of its engines. Filled in below (FANS); a model without an entry is not touched.
-ENGINES = {'b772': dict(lips=(-21.72,)), 'a321': {}, 'b752': {}}
+ENGINES = {'b772': dict(lips=(-21.72,)), 'a321': {}, 'b752': {}, 'b738': {}, 'a320': {}, 'a319': {}, 'a359': dict(inner=0.012), 'a333': {}, 'e75l': dict(box=(-13.7, -9.5, -1.70, 4.02, 0.95)), 'e170': {}, 'e190': {}, 'crj7': {}, 'crj9': {}, 'crj2': {}}
 
 
 # ---------------------------------------------------------------- file
@@ -157,7 +157,7 @@ class Part:
     def cut(self, a, b):
         """number of equal steps round the axis into which the edge (a, b) is split"""
         if min(self.R[a], self.R[b]) < self.rmin or (min(a, b), max(a, b)) in self.inner: return 1
-        d = abs(wrap(self.T[b] - self.T[a])); r = max(self.R[a], self.R[b]); return 1 if d >= np.radians(WIDE) else max(1, int(np.ceil(0.5 * d / np.arccos(1 - SAG / max(r, 0.05)) - 0.02)))
+        d = abs(wrap(self.T[b] - self.T[a])); r = max(self.R[a], self.R[b]); return 1 if d >= np.radians(WIDE) else max(1, int(np.ceil(0.5 * d / np.arccos(1 - self.sag(r) / max(r, 0.05)) - 0.02)))
 
     def points(self, a, b, n):
         """the n - 1 points between the corners a and b, on the curve; the same from both ends"""
@@ -208,6 +208,10 @@ def zipper(A, B, ua, ub):
 
 
 # ---------------------------------------------------------------- rounding
+def inbox(P, T, box):
+    x0, x1, y, z, r = box; q = P[T]; return ((q[..., 0] > x0) & (q[..., 0] < x1) & (np.hypot(q[..., 1] - y, np.abs(q[..., 2]) - z) < r)).all(1)
+
+
 def coaxial(P, W, zt, eng, ok, log):
     """mask of the triangles of round parts on an engine's axis that the file keeps in another zone (the 777-200's polished lip is in zone 0)"""
     vs = np.unique(W[eng]); out = np.zeros(len(W), bool); box = []
@@ -236,9 +240,10 @@ def coaxial(P, W, zt, eng, ok, log):
     return out
 
 
-def round_cowls(m, drop=None, log=print, lips=()):
-    """splits the engine's triangles; m is changed. drop = mask of triangles left out (the old fan). -> report"""
-    P0 = m['pmin'] + m['pq'] * m['pscale']; T, Z, M = m['idx'], m['zone'], m['mat']; eng = (Z[T] == 2).all(1); drop = np.zeros(len(T), bool) if drop is None else drop
+def round_cowls(m, drop=None, log=print, lips=(), box=None, inner=SAG):
+    """splits the engine's triangles; m is changed. drop = mask of triangles left out (the old fan); lips = first stations of the lips to be fitted as
+    Lip; box = (x0, x1, y, |z|, r) of the engines where the file does not mark them (zone 2); inner = SAG for what lies inside 0.8 of the cowl. -> parts"""
+    P0 = m['pmin'] + m['pq'] * m['pscale']; T, Z, M = m['idx'], m['zone'], m['mat']; eng = (Z[T] == 2).all(1) if box is None else inbox(P0, T, box) & (Z[T] == 0).all(1); drop = np.zeros(len(T), bool) if drop is None else drop
     # corners by place: the quantised place is the identity (parts that touch have the same numbers)
     uq, inv = np.unique(m['pq'], axis=0, return_inverse=True); inv = inv.reshape(-1); W = inv[T]; P = m['pmin'] + uq * m['pscale']; n = len(P)
     ok = (W[:, 0] != W[:, 1]) & (W[:, 1] != W[:, 2]) & (W[:, 2] != W[:, 0])
@@ -250,6 +255,15 @@ def round_cowls(m, drop=None, log=print, lips=()):
         vs = np.unique(t); E = np.unique(np.sort(np.r_[t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]], 1), axis=0); ax, share = fit_axis(P, vs, E)
         if share < 0.7: continue
         parts[l] = (Lip if any(abs(P[vs, 0].min() - x) < 0.03 for x in lips) else Part)(P, t, ax); report.append(dict(tris=len(t), share=share, r=parts[l].rmax, x=(float(P[vs, 0].min()), float(P[vs, 0].max())), centre=ax.at(P[vs, 0].mean()).round(3).tolist()))
+    # what is not on the axis of the engine is none of it (a lamp at the nose, the tail cone)
+    for s in (-1, 1):
+        q = {l: p for l, p in parts.items() if (p.ax.p[1, 0] > 0) == (s > 0)}
+        if not q: continue
+        w = max((p for p in q.values() if abs(p.ax.p[1, 0]) > 1), key=lambda p: p.rmax); Rw = w.rmax
+        for l, p in q.items():
+            x = p.X[p.vs].mean()
+            if np.hypot(*(p.ax.at(x) - w.ax.at(x))) > 0.3 * Rw or p.X[p.vs].min() > w.X[w.vs].max() + Rw or p.X[p.vs].max() < w.X[w.vs].min() - 2 * Rw: del parts[l]
+            else: p.sag = lambda r, lim=0.8 * Rw: inner if r < lim else SAG
     # open edges of the round parts and the corners that lie on them (T-joints)
     from scipy.spatial import cKDTree
     key = lambda a, b: (a, b) if a < b else (b, a); owner = {}; count = {}
@@ -310,7 +324,7 @@ def round_cowls(m, drop=None, log=print, lips=()):
         for t in zipper(A, B, ua, ub): out_tri.append(t); src.append(i); round_.append(bool(rnd[i]))
     out_tri = np.array(out_tri, np.int64); src = np.array(src); round_ = np.array(round_); VP = np.array(VP); VU = np.array(VU); VN = np.array(VN); VZ = np.array(VZ)
     # places on the file's own grid; triangles that vanish on it are left out (never at an edge: both sides round alike)
-    vq = np.round((VP - m['pmin']) / m['pscale']).astype(np.int64); assert vq.min() >= 0 and vq.max() <= 65535
+    grow(m, VP); vq = np.round((VP - m['pmin']) / m['pscale']).astype(np.int64); assert vq.min() >= 0 and vq.max() <= 65535
     k = [vq[out_tri[:, j]] for j in range(3)]; good = ~((k[0] == k[1]).all(1) | (k[1] == k[2]).all(1) | (k[2] == k[0]).all(1)); out_tri, src, round_ = out_tri[good], src[good], round_[good]
     N = normals(VP, vq, out_tri, src, round_, VN, m, T, np.array(VE), [parts.get(l) for l in tl])
     # corners: the old ones keep their number where the material and the normal allow it
@@ -345,6 +359,15 @@ def engine_box(parts):
             if p.rmax > 0.75 * w.rmax: x1 = max(x1, float(p.X[p.vs].max()))
         b.update(x0=round(min(x0, b.get('x0', 9e9)), 3), x1=round(max(x1, b.get('x1', -9e9)), 3), R=round(max(w.rmax + 0.06, b.get('R', 0)), 3))
     return b
+
+
+def grow(m, V):
+    """a wider grid for the places if the new corners need it (A330: the cowl is the lowest part of the file); the old corners move by half a step at most"""
+    lo, hi = V.min(0), V.max(0); a, b = m['pmin'], m['pmin'] + 65535 * m['pscale']
+    for k in range(3):
+        if lo[k] >= a[k] - 0.4 * m['pscale'][k] and hi[k] <= b[k] + 0.4 * m['pscale'][k]: continue
+        p = a[k] + m['pq'][:, k] * m['pscale'][k]; c, d = min(a[k], lo[k] - 1e-4), max(b[k], hi[k] + 1e-4); m['pmin'][k] = c; m['pscale'][k] = (d - c) / 65535; m['pq'][:, k] = np.round((p - c) / m['pscale'][k]); m['grown'] = True
+    if m.get('grown'): m['h']['quant'] = dict(m['h']['quant'], pmin=m['pmin'].tolist(), pscale=m['pscale'].tolist())
 
 
 def normals(VP, vq, tri, src, rnd, VN, m, T, VE, part):
@@ -384,9 +407,9 @@ def patch(path, src=None, log=print):
     E = ENGINES[key]
     if m['h'].get('engines', {}).get('v'): log(f'{key}: engines done already'); return False
     n0, v0 = len(m['idx']), len(m['pq']); log(f'{key}: {n0} triangles, {v0} corners'); sha = lambda a, ty: hashlib.sha256(a.astype(ty).tobytes()).hexdigest()[:16]
+    parts, tl = round_cowls(m, None, log, E.get('lips', ()), E.get('box'), E.get('inner', SAG)); m['h']['engines'] = {}; m['h']['engines'].update(box=engine_box(parts), fans=False)
     # what the test compares: the old corners are the first of the new file, with their places, texture coordinates and zones
-    m['h']['engines'] = dict(v=VERSION, nv0=v0, pos=sha(m['pq'], np.uint16), uv=sha(m['uq'], np.uint16), zone=sha(m['zone'], np.uint8))
-    parts, tl = round_cowls(m, None, log, E.get('lips', ())); m['h']['engines'].update(box=engine_box(parts), fans=False)
+    m['h']['engines'].update(v=VERSION, nv0=v0, pos=sha(m['pq'][:v0], np.uint16), uv=sha(m['uq'][:v0], np.uint16), zone=sha(m['zone'][:v0], np.uint8), grid=bool(m.get('grown')))
     h, size = write(path, m); log(f"  -> {len(m['idx'])} triangles (+{len(m['idx']) - n0}), {len(m['pq'])} corners, {size / 1e3:.0f} kB")
     mp = os.path.join(os.path.dirname(path), 'manifest.json')
     if os.path.exists(mp):
