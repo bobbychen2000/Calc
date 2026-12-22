@@ -40,7 +40,7 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
   under the climb, 3 m and 6.7 m around it (27 x 27 km). Streets, car parks, roofs, crowns, cemeteries, golf courses, infields and West Field are therefore observed.
 - Digital number to albedo: 0.52 ((DN - d) / (255 - d))^2.45 with d = 8 / 15.5 / 25 for R / G / B (haze: makes the asphalt of US-101 and I-380, median DN 127 / 131 / 136,
   grey). Inferred: scale and exponent fitted to typical albedos (asphalt 0.09, airport PCC 0.28, freeway PCC decks 0.40, clipped white roofs 0.52),
-  no field measurement. The shading of the slopes is divided out with the sun of the flight (azimuth 127, elevation 63 deg, fitted on 4.3 M slope pixels).
+  no field measurement. The page adds 22 % chroma (haze again, inferred; brightness unchanged). The shading of the slopes is divided out with the sun of the flight (azimuth 127, elevation 63 deg, fitted on 4.3 M slope pixels).
 - Season: the flight is from May, the film from November. Herbaceous ground that is not watered (golf, cemeteries and pitches in OSM) is moved to the tone of dry
   grass, keeping its measured light and dark pattern. Inferred. Class means in the climb corridor: grass 0.15, scrub 0.12, trees 0.09.
 - Cars and long shadows in the images are those of the flight: parked and moving cars are part of the ground picture and do not move.
@@ -67,6 +67,16 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
 
 The first frames after a camera jump are included and other jobs ran at the same time, so read these as a ratio, not as a frame rate. Cheapest ways down:
 the `road_poke` slope and `tol_per_m` of `TIERS` in `build_lod.py`.
+
+With the look of the land (seconds per frame, median, one browser session per row, parts switched off in turn: `COST=1` in `tools/terrain/render_views.mjs`):
+| View, size | All | No buildings | No trees | No shadows cast by the city | No buildings and trees |
+|---|---|---|---|---|---|
+| climb-out 500 ft, 960 x 540 (before the shadow ranges were shortened) | 2.70 | 2.18 | 2.05 | 2.06 | 1.28 |
+| I-380 interchange, 960 x 540 (the same) | 2.71 - 2.87 | 2.18 | 2.38 | 2.30 | 1.66 |
+| climb-out 500 ft, 2560 x 1440 (2 frames each) | 11.46, repeated 10.36 | 10.54 | 10.37 | 9.64 | 7.28 |
+
+At 2560 x 1440 the browser holds 7.6 GB (largest process 5.6 GB, 1.84 GB of textures); at 960 x 540 it reached 8.6 GB (6.6 GB). The first frame of a session takes 40 - 97 s (29 s before),
+the second about 10 s; the cause was not profiled.
 
 ## Known limits
 - `roadways.glb` has inferred deck levels. Highest model surface against the nearest lidar deck cluster at 1,071 stations: median -0.7 m, p05 -4.5, p95 +4.9 m
