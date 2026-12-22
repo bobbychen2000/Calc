@@ -27,11 +27,11 @@ shot('p1_tug', 4, { blur: { ...slow, fan_px: 150 }, T0: 245.488, platform: 'doll
 shot('p2_push', 5.5, { blur: slow, speed: 12, platform: 'drone', eye: { in: 'ground', ...K([0, [-1815, 17, -60]], [5.5, [-1826, 13, -50], lin]) }, aim: { in: 'ground', ...K([0, [-1634, 12, -26]], [2.75, [-1668, 13, -68], lin], [5.5, [-1708, 14, -92], lin]) }, fov: 26 });
 shot('e1_start', 3.5, { blur: { ...slow, fan: 4 }, T0: 420, platform: 'tripod', eye: ground(-1580, 1.8, -70), aim: ac([-26.6, 3.1, 10.2]), fov: K([0, 4.3], [3.5, 2.8]) });
 shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER(337.5), aim: yaw([-36, 6, 0], { smooth: 4 }), place: K([0, [0.24, -0.02]], [1.2, [0.22, -0.02]], [4, [0, 0], s]), fov: { frame_m: K([0, 270], [1, 262, s], [4, 90, s]) } });
-shot('j1_cross', 4, { blur: slow, T0: 1397.3, platform: 'remote', eye: rwy(2092, 1.4, 100), aim: yaw([60, 15, 6]), place: [-0.3, 0], fov: 9.5 });
+shot('j1_cross', 4, { blur: slow, T0: 1396.7, platform: 'remote', eye: rwy(2092, 1.4, 100), aim: yaw([60, 15, 6]), place: [-0.3, 0], fov: 9.5 });
 shot('t2_taxi', 4.5, { blur: slow, T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 91), aim: acK([0, [-10, 12.5, 0]], [1.25, [-10, 12.5, 0]], [4.5, [-4, 5.2, 0], ss]), fov: K([0, 7], [1.25, 6.8], [4.5, 2.4, ss]) });
-shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-35, 9, 0]], [0.6, [-34, 9, 0]], [3, [-3, 5.2, 0], s]), fov: K([0, 12.5], [0.6, 12.2], [3, 2.7, ss], [3.5, 2.6]) });
+shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-35, 9, 0]], [0.6, [-34, 9, 0]], [3, [-13.5, 5.6, 0], s]), fov: K([0, 12.5], [0.6, 12.2], [3, 5.2, ss], [3.5, 5.1]) });
 shot('h2_landing', 5, { blur: { px: 7.5, shutter: 0.38, max: 12, fan: 5 }, T0: 1707.3, platform: 'remote', eye: rwy(-120, 1.2, -140), aim: yaw([-20, 19, 0]), fov: K([0, 14.5], [5, 12.6]) });
-shot('l1_lineup', 7.5, { blur: streak, T0: 1735.5, speed: 8, platform: 'drone', eye: rwyK([0, [-60, 118, 70]], [7.5, [-120, 62, 0], s]), aim: yawK([0, [-30, 3, 0]], [7.5, [40, 3, 0]]), fov: 48 });
+shot('l1_lineup', 7.5, { blur: streak, T0: 1735.5, speed: 8, platform: 'drone', eye: rwyK([0, [-230, 80, 40]], [7.5, [-150, 63, 0], s]), aim: yawK([0, [-36, 3, 0]], [4.5, [-36, 3, 0]], [7.5, [30, 3, 0], s]), fov: K([0, 36], [7.5, 44]) });   // always looking down the runway: from straight above, the turn at 8x spun the whole picture
 if (film !== 56) throw new Error('the take-off starts at 56, not ' + film);
 // ================================================================ III. take-off, recorded pace; the aircraft moves off at film second 64
 shot('r0_head', 3, { blur: slow, T0: ROLL - 8, platform: 'remote', eye: rwy(1100, 1.2, -78), aim: acK([0, [-5, 12, 0]], [3, [-5, 7.5, 0]]), fov: K([0, 2.9], [3, 1.6]) });
