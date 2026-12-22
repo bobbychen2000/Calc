@@ -14,6 +14,7 @@ Evidence, sources and errors of every number: `docs/research/engines_777_787.md`
 ## Before and after, the film's own cameras
 
 Same frame, light and exposure; left the models before this work, right now. Film renderer at 2560 x 1440, reduced for this page.
+Pictures 3, 4 and 7 were made before the last small corrections (ram-air inlet of the 777, fairing in the 787's duct); neither can be seen in them. All others show the final models.
 
 **777-300ER, `g1_fan`, frame 24.** Blades with faces, twist and metal edges, ring with bolts, rub strip; spiral; two joints and hatches; round slat and wing root with the landing light; flush ram-air inlet.
 ![777 fan](1_777_fan.jpg)
@@ -76,6 +77,7 @@ fills more of the picture: **the film lane may want to raise this camera by abou
 
 The new test's limits for the 787 follow the photograph, not the 777: its blades need to cover only 80 % of the outer half seen along the axis (they cover 83 %).
 A ray counts as "through" when it runs on more than 1.2 m behind the blades, because the dark end of the duct lies about 1.1 m behind them.
+Both limits were tighter at first (90 % and 0.9 m) and I set them to the present values when the 787's blades and duct were rebuilt after the photograph.
 
 ## What is left
 
@@ -86,4 +88,4 @@ A ray counts as "through" when it runs on more than 1.2 m behind the blades, bec
 - 787: chord, camber and lean of the blades, the number of latches and the places of the hatches are inferred.
 - Small markings on the cowls: none added, no photograph showed one clearly enough to read.
 - Not this lane's: `tools/models/qa_stance.mjs` fails for a 737-700 and a 737-9, before and after this work.
-- The sister project had no `detail_engine.js` on its branch when last looked at (22:43Z, commit cc2447b7); nothing was taken from it.
+- The sister project had no `detail_engine.js` on its branch when last looked at (23:53Z, commit cc2447b7); nothing was taken from it.
