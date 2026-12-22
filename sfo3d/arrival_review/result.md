@@ -20,6 +20,8 @@ The main session merges all lanes and then starts both film renders (`.wf/BOARD.
 What this film needs after the merge:
 
 1. The merged scene on this branch. For the wing rule take **theirs** (`WING_AFT`, first in 3d354523 on `wf/app-fixes`), not no. 8 below: it also keeps the 777-300 whole.
+   Tip colour, measured in the textures of `wf/app-fixes` and `wf/engines` at 22:35 UTC: 787 and 777-300ER plain, as they should be; United's 777-200 (N794UA is in `last`) and
+   767-400ER still have blue tips. On this branch they are plain: `_united` in `tools/liveries/liveries.py`, the line with `bare_tips()`. Same rule, no photograph of these two.
 2. Take the renderer of `wf/takeoff-v2` (0880b98e or later). Without it a lost graphics context can leave black clips that count as done.
 3. `probe`, `check_cameras.mjs`, `arrival/city_check.mjs`, `meter`, `plan`, in this order. Only the shot list, texts and music carry over; `ev.json` does not.
 4. Texts: the note "Modelled" says that flaps, spoilers and reversers are not shown. This will be wrong for flaps and spoilers.
