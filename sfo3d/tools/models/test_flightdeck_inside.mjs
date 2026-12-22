@@ -13,7 +13,7 @@ function load(key) {                                                            
   return { pos, nrm, uv, zone: new Uint8Array(ab, B + o.zone, nv).slice(), idx: Uint32Array.from(h.idxType === 'u16' ? new Uint16Array(ab, B + o.idx, h.ni) : new Uint32Array(ab, B + o.idx, h.ni)), nv, draws: h.draws, mats: h.mats };
 }
 const slice = (pos, idx, first, count, x, k, put) => { for (let i = first; i < first + count; i += 3) { const T = [0, 1, 2].map(j => idx[i + j] * 3), d = T.map(t => pos[t] * k - x); if (Math.min(...d) > 0 || Math.max(...d) < 0) continue; const e = []; for (let j = 0; j < 3; j++) { const a = T[j], b = T[(j + 1) % 3], p = d[j], q = d[(j + 1) % 3]; if ((p > 0) === (q > 0)) continue; const t = p / (p - q); e.push([1, 2].map(c => (pos[a + c] + (pos[b + c] - pos[a + c]) * t) * k)); } if (e.length === 2) put(e[0], e[1], i); } };
-for (const key of ['b788', 'b77w']) {
+for (const key of ['b788', 'b77w', 'b772']) {
   const S = specOf(key), N = makeNose(S), G = room.flightdeckInside(S), G2 = room.flightdeckInside(S), n = G.pos.length / 3, nt = G.idx.length / 3; console.log(`${key}: ${n} corners, ${nt} triangles`);
   say(G.pos instanceof Float32Array && G.nrm instanceof Float32Array && G.mat instanceof Uint8Array && G.idx instanceof Uint32Array && G.nrm.length === n * 3 && G.mat.length === n, 'array types and lengths');
   say(G.pos.every((v, i) => v === G2.pos[i]) && G.idx.every((v, i) => v === G2.idx[i]) && G.pos.every(Number.isFinite), 'finite, same result twice'); say(nt <= 9500, 'at most 9,500 triangles'); say(G.mat.every(m => room.DECK_MATS[m]), 'materials known');
