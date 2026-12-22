@@ -2,6 +2,9 @@
 paint goes on, and centre lines interrupted at a hold bar."""
 import math
 import numpy as np
+from scipy.ndimage import maximum_filter1d
+from scipy.sparse import coo_matrix, diags
+from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 from shapely import STRtree
 from shapely.geometry import LineString, Point
@@ -131,6 +134,33 @@ def run(P, C, S, E, zone, holds, yellow, log):
 def pull(c, l, fade):
     """the end of c onto line l, the last metres along with it"""
     g = np.array(l.interpolate(l.project(Point(*c[-1]))).coords[0]) - c[-1]; s = arc(c); f = np.clip(1 - (s[-1] - s) / fade, 0, 1); return c + g * (f * f * (3 - 2 * f))[:, None]
+
+
+def calm(C, S, log, Lc=40.0, most=0.12, reach=0.35):
+    """small waves out of the centre and stand lines (where two lines merge the trace leans a little towards the other one; a long lens shows it as a
+    bend): the third derivative is held down, which leaves straight lines and arcs of any radius alone, and no point moves more than about `most` metres.
+    Ends that lay on another line are put back on it."""
+    R = C + S; L = [LineString(r['c']) for r in R]; tree = STRtree(L); on = []; moved = []
+    for i, r in enumerate(R):
+        if r.get('closed'): continue
+        for e in (0, 1):
+            p = Point(*r['c'][-1 if e else 0]); J = [int(j) for j in tree.query(p.buffer(reach)) if j != i]; J = [j for j in J if L[j].distance(p) < reach]
+            if J: on.append((i, e, min(J, key=lambda j: L[j].distance(p))))
+    for r in R:
+        c = np.asarray(r['c'], float); s = arc(c); k = [0]
+        for j in range(1, len(c)):
+            if s[j] - s[k[-1]] > 0.4: k.append(j)
+        if len(k) < 12: continue
+        x = s[k]; q = c[k]; n = len(k); a = np.arange(n - 3); V = np.stack([6 / np.prod([x[a + m] - x[a + o] for o in range(4) if o != m], 0) for m in range(4)]); T = coo_matrix((V.ravel(), (np.tile(a, 4), (a + np.arange(4)[:, None]).ravel())), (n - 3, n)).tocsr()
+        K = (Lc / (2 * math.pi)) ** 6 * (T.T @ T); W = np.ones(n); W[:2] = W[-2:] = 1e5
+        for _ in range(12):
+            y = spsolve((K + diags(W)).tocsc(), W[:, None] * q); g = np.hypot(*(y - q).T)
+            if g.max() < most * 1.15: break
+            W *= np.clip(maximum_filter1d(g, 9) / most, 1, 5) ** 2
+        u = y - q; r['c'] = c + np.stack([np.interp(s, x, u[:, m]) for m in (0, 1)], 1); moved.append(np.hypot(*(r['c'] - c).T))
+    L = [LineString(r['c']) for r in R]
+    for i, e, j in on: r = R[i]; r['c'] = pull(r['c'], L[j], 12.0) if e else pull(r['c'][::-1], L[j], 12.0)[::-1]
+    v = np.concatenate(moved); log('centre and stand lines calmed: moved median %.3f, 95 %% %.3f, most %.2f m; %d ends back on their lines' % (np.median(v), np.percentile(v, 95), v.max(), len(on)))
 
 
 def settle(P, E, bars, log, Lc=11.0, runway=30.2):

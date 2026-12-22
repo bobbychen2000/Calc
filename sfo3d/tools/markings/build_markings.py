@@ -22,7 +22,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint import Paint, ROOT, Walker, arc, fit, resample, ridge_points, tangents, thin, X0, Z0, RES
-import net as N, corners as K, finish as F, last
+import net as N, corners as K, finish as F, last, ramps
 
 DATA = os.path.join(ROOT, 'data'); load = lambda n: json.load(open(os.path.join(DATA, n)))
 # NAIP 2024 (20 May 2024) shows taxiways A / B torn up here; OSM has the finished lines (drawn on the 2025 San Francisco orthoimagery): they count as mapped
@@ -271,7 +271,7 @@ def main():
         if not new: break
     left = reroute(S, keep + O, log); O = [r for r in O if any(r is x for x in left)]; keep = [r for r in keep if any(r is x for x in left)]; C += keep; N.drop_doubles(C); N.join(C, log, others=S, near=5.0); onward(P, S, C, E, O, log); N.join(S, log, others=C, near=5.0); unkink(S); trim(P, C)
     C = [r for r in C if len(r['c']) >= 14 or r['ends'][0] is not None and r['ends'][1] is not None]
-    F.lead_on_ends(P, C, log); found = last.run(P, C, S, E, zone, [(np.array(h['a'], float), np.array(h['b'], float)) for h in D['holds']], yellow, log); log('hold lines that are not in the hold data: %s' % [h['p'] for h in found])
+    F.lead_on_ends(P, C, log); found = last.run(P, C, S, E, zone, [(np.array(h['a'], float), np.array(h['b'], float)) for h in D['holds']], yellow, log); ramps.run(P, C, S, {s['name']: (np.array(s['nose'], float), np.array([math.sin(math.radians(s['hdg'])), -math.cos(math.radians(s['hdg']))])) for s in load('sfo_stands.json')['stands']}, yellow, WORKS, log); last.calm(C, S, log); log('hold lines that are not in the hold data: %s' % [h['p'] for h in found])
     log('centre lines %d, %.1f km (%d found on the picture only, %.1f km)' % (len(C), sum(len(r['c']) for r in C) / 1000, len(keep), sum(len(r['c']) for r in keep) / 1000))
     log('edge lines %d, %.1f km; other lines %d, %.1f km' % (len(E), sum(len(r['c']) for r in E) / 1000, len(O), sum(len(r['c']) for r in O) / 1000))
     last.settle(P, E, stripes(P, E), log); bars = stripes(P, E); log('bars across the shoulders: %d' % len(bars))
