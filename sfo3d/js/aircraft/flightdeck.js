@@ -73,14 +73,15 @@ export function specOf(key, table = FLIGHTDECK) {
   const nose = makeNose(T), P = T.panes.map((p, i) => makePane(p, T.seal[i], T.metal && !i ? 8 : 5)), wide = P.map((_, i) => (T.metal ? (i ? 0.055 : T.metal.w) : 0));
   // the skin at (metres aft, degrees from the crown): the nose table, pulled onto the panes' own surfaces round them
   const REACH = 0.32;
+  // [pane, place on it, distance to its frame, share at that distance] of the panes within reach of p (starboard side), soft = where two panes begin to mix
+  const pull = (p, soft) => { let W = 0, rest = 1; const G = []; P.forEach((q, i) => { const e = q.uv(p), d = q.dist(e[0], e[1]) - wide[i]; if (d > REACH) return; const g = 1 - smooth(d / REACH), near = g / (Math.max(d, 0) + soft) ** 2; G.push([q, e, near]); W += near; rest *= 1 - g; }); for (const e of G) e[2] *= (1 - rest) / (W || 1); return G; };
+  const far = (x, a) => x < 0.85 || x > 3.9 || a > 88, fold = (q, th) => (th < 0 ? mirror(q) : q);
   function Q(x, th) {
-    const a = Math.abs(th), p = nose.point(x, a); if (x < 0.85 || x > 3.9 || a > 88) return th < 0 ? mirror(p) : p;
-    let W = 0, rest = 1; const G = [];
-    P.forEach((q, i) => { const e = q.uv(p), d = q.dist(e[0], e[1]) - wide[i]; if (d > REACH) return; const g = 1 - smooth(d / REACH), near = g / (Math.max(d, 0) + 0.005) ** 2; G.push([q, e, near]); W += near; rest *= 1 - g; });
-    if (W > 0) { const o = [0, 0, 0]; for (const [q, e, near] of G) { const r = q.at(e[0], e[1]), w = near / W * (1 - rest); for (let k = 0; k < 3; k++) o[k] += (r[k] - p[k]) * w; } for (let k = 0; k < 3; k++) p[k] += o[k]; if (p[2] < 0) p[2] = 0; }
-    return th < 0 ? mirror(p) : p;
+    const a = Math.abs(th), p = nose.point(x, a), o = [0, 0, 0]; if (far(x, a)) return fold(p, th); for (const [q, e, w] of pull(p, 0.005)) { const r = q.at(e[0], e[1]); for (let k = 0; k < 3; k++) o[k] += (r[k] - p[k]) * w; }
+    for (let k = 0; k < 3; k++) p[k] += o[k]; if (p[2] < 0) p[2] = 0; return fold(p, th);
   }
-  const normal = (x, th) => { const a = Q(x + 4e-3, th), b = Q(x - 4e-3, th), c = Q(x, th + 0.2), d = Q(x, th - 0.2); return unit(cross(sub(a, b), sub(c, d))); };
+  // the normal is mixed like the place (not taken from the finished surface: a step of a millimetre between two panes would show in every reflection)
+  const normal = (x, th) => { const a = Math.abs(th), n = nose.normal(x, a); if (far(x, a)) return fold(n, th); const p = nose.point(x, a), m = n.slice(); for (const [q, e, w] of pull(p, T.metal ? 0.005 : 0.03)) { const r = q.normal(e[0], e[1]); for (let k = 0; k < 3; k++) m[k] += (r[k] - n[k]) * w; } return fold(unit(m), th); };
   const spec = { ...T, key, nose, Q, normal, sheets: P, panes: P.map((q, i) => { const o = q.outline.map(e => q.at(e[0], e[1])); return { name: T.names[i], normal: q.n, centre: q.c, xyz: o, outline: o.map(p => { const e = nose.chart(p); return [e.x, e.th]; }) }; }) };
   cache.set(T, spec); return spec;
 }
