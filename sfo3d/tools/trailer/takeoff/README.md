@@ -50,6 +50,7 @@ Another size or frame rate (an animatic) goes to its own directory and never mix
 
 `run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
 
+A probe holds only the aircraft its shot list names (`hex`, `track`, and those a shot, eye or aim refers to) and replaces the one in `--out`: use one `--out` per film.
 The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app change, not when shots change. Probe, exposures and chunks carry a hash of the
 app they were made with (`js`, `data`, `vendor/three/three.module.js`, `live3.html`; chunks also of `page.js` and the patched three.js): after a merge `run`, `still`, the gate and `verify` refuse
 the old ones. `--any-scene` accepts them, for a change that cannot be seen in the film. Whatever the hashes say, the render stops if a drawn pose differs from
@@ -124,9 +125,12 @@ Measured on 22 Dec 2026 on the merged scene with `test/determinism.json` (24 fra
 | | poses and camera | pictures |
 |---|---|---|
 | `push` 0-11 in a second session | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
-| `push` 12-23 in a third session, begun at frame 12 | equal to the last bit | 48.9 dB PSNR at the first frame after the seam, along edges only (0.06 % of the pixels by more than 25 of 255, 0.02 % four frames later, 0.0004 % at the end); 50 dB and more from the third frame on, as two encodings of equal pictures have |
+| `push` 12-23 in a third session, begun at frame 12 | equal to the last bit | 48.9 dB PSNR at the first frame after the seam, along edges only (0.06 % of the pixels by more than 25 of 255, 0.02 % three frames later, 0.0004 % at the end); 50 dB and more from the third frame on, as two encodings of equal pictures have |
 | `roll` 12-23 in the same session, after `push` | equal to the last bit | 49.2 dB and 0.02 % at the seam, 0.0008 % and less from the third frame on |
 | one still (`far_lens` of `test/looks.json`, 1280x720) alone, and after a shot three minutes earlier in the same session | - | 80.6 dB; 0.012 % of the pixels differ at all |
+
+These clips were rendered before the push-back tug was made to leave for good (`js/anim/pushtug.js`, the same day): in `roll` they show it at the nose gear. The renderer
+is the same, and the probe repeated with the change gave the same 615,641 pose values.
 
 So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
 and jitter taken from the film's frame number, exposure fixed, files loaded before the picture that needs them, one level of detail per shot. The lead-in of
@@ -138,6 +142,11 @@ and one shader program for equal materials (memory of the graphics process at a 
 
 Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
 finds it again in the rendered frames.
+
+## Known flaw of a model
+
+The fan blades of the 787-9 do not fill the inlet: the blue inside of the cowl shows between them, with and without `fanspin` (same camera, both looked at). Keep the camera
+out of its inlets, or have the model mended first. The fan of the 777-300ER is one closed part.
 
 ## Cost
 
