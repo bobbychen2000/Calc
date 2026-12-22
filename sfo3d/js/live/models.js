@@ -6,6 +6,7 @@ import { gl, Mesh } from '../gl.js';
 import { applyStretch } from '../aircraft/stretch.js';
 import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
 import { buildGearRig } from '../aircraft/gearrig.js';
+import { addWells, hasWell } from '../aircraft/gearwell.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -85,11 +86,12 @@ export async function decodeModel(buf, stretch = null) {
     lift = cutHighLift(head.key, { pos, nrm: N, uv, zone: zq, idx: idxIn, nv, draws: head.draws, mats: head.mats });
     if (lift) { const e = extra; pos = lift.pos; nrm = lift.nrm; uv = lift.uv; zq = lift.zone; nv = lift.nv; idxAll = lift.idx; drawsIn = lift.draws; mats = lift.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = nv0; i < nv; i++) extra[i * 4] = zq[i] + lift.code[i]; }
   }
-  const col = new Float32Array(nv * 4);
   if (stretch) applyStretch(pos, zq, nv, stretch, dims);
   const gear = legs ? gearPivots(pos, zq0, extra, nv0, legs, idxIn) : null, gearBones = buildGearRig(head.key, gear, pos, zq0, extra, nv0, idxIn);   // (moving parts: js/aircraft/gearrig.js)
   const flapRig = lift ? rigHighLift(lift, pos, head.key) : null; if (flapRig) flapRig.id = ++rigs;
+  if (hasWell(head.key)) { if (!lift) repairNormals(pos, nrm, idxAll, nv); ({ pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats } = addWells(head.key, { pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats }, gearBones)); }
   // bake material properties into vertices; regroup triangles by texture
+  const col = new Float32Array(nv * 4);
   const groups = new Map(); // tex index (-1 = none) -> [draws]
   for (const d of drawsIn) {
     const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;

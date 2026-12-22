@@ -57,12 +57,14 @@ function part777(r) {
 const part738 = (r) => (r.n === 127 ? 'Br1' : r.n === 107 ? 'Br2' : '');
 const nose777 = (r) => (r.n > 2000 || r.y1 < 0.17 || (r.n === 32 && r.y1 < 1.45 && r.y0 < 0) ? 'Slide' : r.n === 12 && r.x0 < -0.4 && r.y0 < 1.6 && r.x1 - r.x0 > 0.4 ? (r.y0 > 0.7 ? 'Tq1' : 'Tq2') : '');
 // Side brace of the 777 model: with the knee where the model has it (half way) and the upper end where it is, the folded brace
-// stands 0.9 m out of the wing's upper skin, or hangs 0.7 m below its lower one if it folds the other way. So the upper end sits
-// 0.40 m higher and 0.10 m further inboard (inside the wing root) and the knee at 0.66 of the length: then every part of it stays
-// inside the wing over the whole travel. inf: found by a search over both, checked by tools/models/test_gear_rig.mjs; the lower
-// end, on the leg, is the model's own. (Model units, 0.993 m.)
-export const BRACE777 = { up: 0.40, in: 0.10, f: 0.66, sag: 0.02, lockSag: 0.05 };
-const TABLE = { b77w: { main: part777, nose: nose777, brace: BRACE777 }, b772: { main: part777, nose: nose777, brace: BRACE777 }, b738: { main: part738, nose: () => '' } };
+// stands 0.9 m out of the wing's upper skin, or hangs 0.7 m below its lower one if it folds the other way (and then the lock links do
+// not reach). So the upper end sits 0.31 m higher and 0.40 m further inboard (inside the body fairing) and the knee at 0.655 of the
+// length: the only place in a search over all three where both links reach over the whole travel (the ends come as close as the
+// difference of the two lengths), the lock links reach too, and every part of the brace stays inside the wing. inf: checked by
+// tools/models/test_gear_rig.mjs; the lower end, on the leg, is the model's own. (Model units, 0.993 m.)
+export const BRACE777 = { up: 0.31, in: 0.40, f: 0.655, sag: 0.02, lockSag: 0.05 };
+// nose3: deg the nose leg folds further than gearPivots finds (98 % of the tyres above the belly): clear of the shut doors, which are 2 cm thick
+const TABLE = { b77w: { main: part777, nose: nose777, brace: BRACE777, nose3: 3 }, b772: { main: part777, nose: nose777, brace: BRACE777, nose3: 3 }, b738: { main: part738, nose: () => '' } };
 
 /** Bones and joints of model `key` on the vertices as drawn (after the stretch). G = gearPivots(...) or null for a model without
  *  its own gear. Writes role and bone of every gear / door vertex into extra.x; lengthens the pistons inside their cylinders
@@ -90,7 +92,7 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
       if (!sfx.startsWith('hose')) put(c, /^(Br|Lk)/.test(sfx) ? L.role + 3 : L.role, L.q + sfx);
     }
     for (const L of legs) {
-      const Q = by[L.q], q = L.q, main = q !== 'n', leg = { q, P: main ? [0, yM, zM * L.sg] : [xN, yN, 0], h: main ? [1, 0, 0] : [0, 0, 1], ang: main ? aM * L.sg : aN, u: [0, -1, 0], C: L.C, links: [], bars: [], wheels: L.w.map(w => ({ d: w.c.map((v, k) => v - L.C[k]), r: w.r, w: w.w })) };
+      const Q = by[L.q], q = L.q, main = q !== 'n', leg = { q, P: main ? [0, yM, zM * L.sg] : [xN, yN, 0], h: main ? [1, 0, 0] : [0, 0, 1], ang: main ? aM * L.sg : aN + (T.nose3 || 0) * DEG, u: [0, -1, 0], C: L.C, links: [], bars: [], wheels: L.w.map(w => ({ d: w.c.map((v, k) => v - L.C[k]), r: w.r, w: w.w })) };
       const pair = (a, b, on, h, joint) => { if (!Q[a] || !Q[b]) return; const E1 = Q[a].filter(joint || (() => true)).map(c => ends(pos, c)), E2 = Q[b].filter(joint || (() => true)).map(c => ends(pos, c)); const near = (e, p) => { const d = e.map(x => Math.hypot(x[1] - p[1], x[2] - p[2], x[0] - p[0])); return d[0] < d[1] ? [e[0], e[1]] : [e[1], e[0]]; };
         const m2 = mid(...E2.flat()), m1 = mid(...E1.flat()), A = mid(...E1.map(e => near(e, m2)[1])), k1 = mid(...E1.map(e => near(e, m2)[0])), B = mid(...E2.map(e => near(e, m1)[1])), k2 = mid(...E2.map(e => near(e, m1)[0])), K = mid(k1, k2);
         const l = { bones: [q + a, q + b], A, K, B, h, on }; leg.links.push(l); return l; };
@@ -99,6 +101,8 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
         const br = pair('Br1', 'Br2', ['', q], [1, 0, 0]);                                                         // side brace: airframe - knee - leg
         const lk = br && pair('Lk1', 'Lk2', ['knee:0', q], [1, 0, 0]);                                              // lock links: knee of the brace - joint - leg
         if (br && T.brace) reshape(pos, Q, br, lk, T.brace, L.sg);
+        // the small plate over the trunnion: its inboard corners turn up to 0.15 out of the wing when the leg folds; drawn in by 0.22 (rear) and 0.12
+        for (const c of Q[''] || []) if (T.brace && c.zone === 4 && c.tri === 12 && c.b[5] - c.b[2] < 1) for (const i of c.v) if ((pos[i * 3 + 2] - (L.sg > 0 ? c.b[2] : c.b[5])) * L.sg < 0.1) pos[i * 3 + 2] += (pos[i * 3] < c.b[0] + 0.1 ? 0.22 : 0.12) * L.sg;
       }
       const long = (c) => c.tri === 12 && c.b[3] - c.b[0] > 0.2 && c.b[4] - c.b[1] > 0.3;
       pair('Tq1', 'Tq2', [q, q + 'Slide'], lateral, long); const fs = pair('Fs1', 'Fs2', [q, q + 'Truck'], lateral, long), tq = leg.links.find(l => l.bones[0] === q + 'Tq1');
@@ -135,7 +139,7 @@ function reshape(pos, Q, br, lk, B, sg) {
 function doorOf(rig, pos, c, bone, sg) {
   const az = (i) => Math.abs(pos[i * 3 + 2]), in0 = Math.min(...c.v.map(az)), out = Math.max(...c.v.map(az)), y = (sel) => { const v = c.v.filter(sel).map(i => pos[i * 3 + 1]); return v.reduce((s, q) => s + q, 0) / v.length; };
   const yi = y(i => az(i) < in0 + 0.06), yo = y(i => az(i) > out - 0.06), had = rig.doors.find(d => d.bone === bone); if (had && had.in0 <= in0) return;
-  const D = { bone, P: [0, yi, in0 * sg], h: [1, 0, 0], ang: sg * (Math.atan2(yo - yi, out - in0) + DOOR_HANG), seq: 'door', in0, out, x: [c.b[0], c.b[3]] }; if (had) Object.assign(had, D); else rig.doors.push(D);
+  const D = { bone, P: [0, yi, in0 * sg], h: [1, 0, 0], ang: sg * (Math.atan2(yo - yi, out - in0) + DOOR_HANG), seq: 'door', in0, out, yo, x: [c.b[0], c.b[3]] }; if (had) Object.assign(had, D); else rig.doors.push(D);
 }
 /** the 3 x 4 matrices of all bones, three rows each, in the order of names (Float32Array, BONES x 12) */
 export function bonePalette(R, st, out = new Float32Array(BONES * 12)) {

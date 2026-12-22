@@ -118,6 +118,7 @@ export class LiveAircraft extends Aircraft {
   // the moving parts of the model's own gear and of its belly doors (js/aircraft/gearrig.js) in model units, null = as built
   gearPalette() {
     const G = this.model && this.model.gearBones, st = this.gearState(); if (!G || !st.moving) return null;
+    if (st.k <= 0.001) return (G.up ||= bonePalette(G, st));                                    // all aircraft of a type fly with the same one
     if (this._palSt !== st || this._palG !== G) { this._palSt = st; this._palG = G; this._pal = bonePalette(G, st, this._pal); }
     return this._pal;
   }

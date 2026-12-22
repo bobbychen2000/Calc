@@ -3,7 +3,7 @@ import { Mesh } from '../gl.js';
 import { m4, v3 } from '../math.js';
 import { buildAircraft, TYPES } from './model.js';
 import { cockpitPanes } from './cockpit.js';
-import { gearSequence, partTurn, legPose, toMat4 } from './gearmotion.js';
+import { gearSequence, travelPose, partTurn, legPose, toMat4 } from './gearmotion.js';
 import { aircraftSprites, lightViewer, lampUnits, NAV_H, NAV_REAR_CD, MINIMA_FACTOR, AV_RED, AV_GREEN, AV_WHITE } from '../env/aircraft_lights.js';
 // position lights of pages without a light viewer (the offline renderer, js/main.js): one source with the live app,
 // js/env/aircraft_lights.js (close-out round 3, aircraft-9: these records were i 40 / s 0.22 and i 25 / s 0.2, 26 / 13 cd at
@@ -75,6 +75,8 @@ export const gearPartMatrix = (part, ac) => (part.bone ? ac.gearBone(part.bone) 
 /** the 787's legs exist twice: in one piece (`rest`) and in moving parts; which of the two is drawn now (a wheel pair is always) */
 export const gearPartShown = (part, ac) => (part.wheel || !(part.rest || part.bone) ? true : ac.gearState().moving ? !part.rest : !!part.rest);
 
+const NO_LEGS = { main: [], nose: null };
+
 export class Aircraft {
   constructor(type, livery, opts = {}) {
     this.type = type; this.lod = opts.lod ?? 1; this.M = meshes(type, this.lod); this.T = TYPES[type];
@@ -131,8 +133,10 @@ export class Aircraft {
   // where the gear is in its travel (js/aircraft/gearmotion.js gearSequence); the same object as long as nothing moves
   gearState() {
     const k = this.gear; if (this._gs && this._gs.k === k) return this._gs;
-    return (this._gs = { k, moving: k < 0.99995, ...gearSequence(k) });
+    return (this._gs = { k, moving: k < 0.99995, ...travelPose(this.legRig(), gearSequence(k)) });
   }
+  // the legs that are drawn: those of the imported model (js/aircraft/gearrig.js), else the procedural ones
+  legRig() { const G = this.model && this.model.gearBones, R = G && G.rig.main.length ? G.rig : this.M.A.gearRig; return R || NO_LEGS; }
   // matrix of one moving part of the procedural gear (js/aircraft/model.js gear787, joints in M.A.gearRig)
   gearBone(name) {
     const st = this.gearState(); if (!st.moving) return I4;

@@ -340,10 +340,10 @@ const GEAR_787 = {
 };
 const LEAN = 0.165;                                                          // lean of the leg (obs 9.5 deg)
 // What the drawings do not show (inf; found by a search with tools/models/gearcheck.mjs, checked by tools/models/test_gear_rig.mjs):
-// swing = angle a leg folds through: the tyres rest above the shut belly doors, the leg inside the wing root; ext = extension kept in
+// swing / nose = angle a main / the nose leg folds through: the tyres rest above the shut belly doors, the leg inside the wing root; ext = extension kept in
 // the well (m); F / A = the side brace ahead of / behind the leg: up = how far it runs on into the wing beyond the point where the
 // front view loses it (share of its length), f = place of its knee, to = side to which the knee moves (x forward, y up, z outboard)
-export const GEAR_787_FOLD = { swing: 88, ext: 0.08, F: { up: 0.15, f: 0.40, to: [0, 0.3, 1] }, A: { up: 0.15, f: 0.60, to: [1.5, -0.15, 1] } };
+export const GEAR_787_FOLD = { swing: 88, ext: 0.08, nose: 92, F: { up: 0.15, f: 0.40, to: [0, 0.3, 1] }, A: { up: 0.15, f: 0.60, to: [1.5, -0.15, 1] } };
 function gear787(D, T, X, hi) {
   const steel = [0.70, 0.71, 0.72, 1], dull = [0.50, 0.51, 0.52, 1], chrome = [0.86, 0.87, 0.88, 1], black = [0.035, 0.035, 0.04, 1], tyre = [0.055, 0.055, 0.058, 1], inner = [0.74, 0.75, 0.73, 1];
   const eS = E(PART.gear, 0.42, 0.35), eC = E(PART.gear, 0.12, 1.0), eD = E(PART.gear, 0.6, 0.2), eT = E(PART.tire, 0.88, 0), eR = E(PART.hub, 0.38, 0.55), eI = E(PART.generic, 0.5, 0), eP = E(PART.generic, 0.32, 0), skin = [0.80, 0.805, 0.80, 1];
@@ -465,7 +465,7 @@ function gear787(D, T, X, hi) {
     }
     bar(part('Br1'), [lk[0], lk[1], -0.27], [lk[0], lk[1], 0.27], 0.032, 0.032, dull, eS, 10);
     bar(g, [xg + 0.05, 1.52, -0.22], [xg + 0.05, 1.52, 0.22], 0.03, 0.03, steel, eS); bar(part('Tq1'), [xg - 0.45, 0.86, 0], [xg - 0.36, 0.86, 0], 0.03, 0.03, dull, eS);
-    const L = rig.nose = { q: 'n', P: [xg, top, 0], h: [0, 0, 1], ang: Math.PI / 2 * 0.95, u: [0, -1, 0], C: [xg, R, 0], bars: [], wheels: [1, -1].map(s => ({ d: [0, 0, s * D.nlat / 2], r: R, w: D.nw })), links: [
+    const L = rig.nose = { q: 'n', P: [xg, top, 0], h: [0, 0, 1], ang: GEAR_787_FOLD.nose * Math.PI / 180, u: [0, -1, 0], C: [xg, R, 0], bars: [], wheels: [1, -1].map(s => ({ d: [0, 0, s * D.nlat / 2], r: R, w: D.nw })), links: [
       { bones: ['nTq1', 'nTq2'], A: [xg - 0.11, 1.10, 0], K: k, B: [xg - 0.08, R + 0.12, 0], h: [0, 0, 1], on: ['n', 'nSlide'] }, { bones: ['nBr1', 'nBr2'], A: lb, K: lk, B: la, h: [0, 0, 1], on: ['', 'n'] }] };
     const rest = { pivot: L.P, axis: L.h, angle: L.ang, kind: 'nose' }; emit('n', B, rest); gears.push({ ...rest, g: w, wheel: { c: [xg, R, 0], r: R }, bone: 'nSlide' });
     // the two doors ahead of the leg (obs: 1.22 m ahead to 0.12 m behind the axle, lower edge 1.37 .. 1.31 m, 0.62 m from the centre

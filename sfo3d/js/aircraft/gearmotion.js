@@ -24,11 +24,11 @@ export const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 export const smoother = (x) => { x = clamp01(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 /** gear: 1 = down and locked .. 0 = up and locked (linear in time).
  *  -> s 0 (down) .. 1 (up); leg 0..1 swing; door 0..1 of the doors that open only for the transit (main gear body doors);
- *     doorDown 0..1 of the doors that stay open while the leg is out (nose gear doors) */
+ *     doorDown 0..1 of the doors that stay open while the leg is out (rear nose gear doors); shut = 1 - doorDown */
 export function gearSequence(gear) {
   const s = clamp01(1 - gear), d = DOOR_T;
   const open = smooth(s / d), shut = 1 - smooth((s - (1 - d)) / d);
-  return { s, leg: smooth((s - d) / (1 - 2 * d)), door: open * shut, doorDown: shut };
+  return { s, leg: smooth((s - d) / (1 - 2 * d)), door: open * shut, doorDown: shut, shut: 1 - shut };
 }
 
 /** Truck angle and leg extension while the gear travels: from what the legs carried or hung at when it left "down" (carry = { tilt: { p,
@@ -69,12 +69,12 @@ export function signedAngle(a, b, h) { const n = norm(h), p = sub(a, mulS(n, dot
 
 // ---------------------------------------------------------------- two-link struts
 /** The knee K of a strut A - K - B whose links turn about axes parallel to h; L1, L2 = lengths of the links square to h; the knee
- *  lies on the side of the line A-B on which `ref` (a direction) points. short > 0: the ends are further apart than the links reach */
+ *  lies on the side of the line A-B on which `ref` (a direction) points. short > 0: the ends are further apart than the links reach, or closer than they fold */
 export function solveKnee(A, B, L1, L2, h, ref) {
   const n = norm(h), AB = sub(B, A), ab = sub(AB, mulS(n, dot(AB, n))), d0 = len(ab), d = Math.min(Math.max(d0, Math.abs(L1 - L2) + 1e-9), L1 + L2 - 1e-9);
   const u = mulS(ab, 1 / (d0 || 1)), a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), H = Math.sqrt(Math.max(0, L1 * L1 - a * a));
   let w = cross(n, u); if (dot(w, ref) < 0) w = mulS(w, -1);
-  return { K: add(add(A, mulS(u, a)), mulS(w, H)), short: d0 - d };
+  return { K: add(add(A, mulS(u, a)), mulS(w, H)), short: Math.abs(d0 - d) };
 }
 /** A strut with ball joints at its ends whose knee moves to the side `toward` (a direction of the airframe): the plane it folds in turns with
  *  its ends. (foldLinks with a fixed hinge axis needs ends that keep their distance along that axis.) */
@@ -105,7 +105,9 @@ export function foldLinks(L, A, B) {
 //     links [{ bones: [link A-K, link K-B], A, K, B, h | toward, on: [part A sits on, part B sits on] }]   two-link struts, joints as built;
 //           h = hinge axis of the joints, or toward = the side to which the knee of a strut with ball joints moves
 //     bars  [{ bone, A, B, on }]                                      a bar or hose that is stretched between two points
-//   doors: [{ bone, P, h, ang, seq }] }          seq 'door' | 'doorDown': which door movement of gearSequence
+//   doors: [{ bone, P, h, ang, seq }],           seq 'door' | 'doorDown' | 'shut': which door movement of gearSequence
+//   covers: [{ bone, move, seq, when }] }        a dark opening drawn on closed skin (gearwell.js), shifted by `move` while that door movement
+//                                                is not 0 (when 1) or is 0 (when 0)
 // Bones of a leg: q (cylinder and what is bolted to it), q + 'Slide' (piston: moves along u), q + 'Truck' (beam, axles, wheels:
 // turns about C) and those of its links and bars. `on`: '' = the airframe, a bone name, or 'knee:<i>' = the knee of links[i].
 /** state { leg, door, doorDown (gearSequence), tilt: { p, s } rad, rear wheels low > 0, oleo: { p, s, n } extension in rig units }
@@ -122,9 +124,10 @@ export function legPose(rig, st) {
       const f = foldLinks(K, F ? at(inv, A) : A, F ? at(inv, B) : B); short = Math.max(short, f.short);
       M[K.bones[0]] = F ? mulT(F, f.M1) : f.M1; M[K.bones[1]] = F ? mulT(F, f.M2) : f.M2; knees.push(F ? at(F, f.K) : f.K);
     }
-    for (const b of L.bars || []) M[b.bone] = stretchT(b.A, b.B, on(b.on[0], b.A), on(b.on[1], b.B));
+    for (const b of L.bars || []) { const F = M[b.on[0]] || IDENT, inv = inverseT(F); M[b.bone] = mulT(F, stretchT(b.A, b.B, b.A, at(inv, on(b.on[1], b.B)))); }   // in the frame of its first end, so that it does not twist against it
   }
   for (const D of rig.doors || []) M[D.bone] = rotAbout(D.P, D.h, D.ang * (st[D.seq] || 0));
+  for (const C of rig.covers || []) if (C.when ? st[C.seq] > 1e-3 : st[C.seq] < 1e-3) M[C.bone] = moveT(C.move);
   return { M, short };
 }
 /** inverse of a rigid transform */

@@ -3155,7 +3155,7 @@ export class Traffic {
     // configuration
     const agl = c.y - GROUND_Y;
     let gearT = 0, gearFt = null; const M = tr.m; const since = (e) => e ? (t - e.t) / 1000 : 1e9;
-    if (c.ground) gearT = 1;
+    if (c.ground || ph === 'rollout' || ph === 'takeoff') gearT = 1;   // (rollout / takeoff: the track can still be, or already be, a few cm up)
     else if (ph === 'final' || ph === 'flare' || ph === 'approach') { const g = ph !== 'approach' ? 900 : 600; gearT = agl < g ? 1 : 0; gearFt = g / 0.3048; }
     else if (ph === 'climb' || ph === 'departure' || ph === 'goaround') gearT = since(M.lo && ph !== 'goaround' ? M.lo : { t: M.gaT || 0 }) < 4 && agl < 150 ? 1 : 0;
     D.gear += clamp(gearT - D.gear, -dt / 7, dt / 7);

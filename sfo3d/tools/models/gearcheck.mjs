@@ -10,6 +10,7 @@ import { applyStretch } from '../../js/aircraft/stretch.js';
 import { TYPES } from '../../js/aircraft/types.js';
 import { stretchFor, seatType, TYPE_MODEL } from '../../js/aircraft/fit.js';
 import { buildGearRig } from '../../js/aircraft/gearrig.js';
+import { addWells } from '../../js/aircraft/gearwell.js';
 import { buildAircraft } from '../../js/aircraft/model.js';
 import { legPose, gearSequence, travelPose, partTurn, rotAbout, at, IDENT } from '../../js/aircraft/gearmotion.js';
 const raw = {};
@@ -27,21 +28,22 @@ export function rigModel(t, key) {
   const R = loadModel(key), nv = R.nv, zone = R.zone, pos = R.pos.slice(), extra = new Float32Array(nv * 4), dims = { ...R.head.dims }; for (let i = 0; i < nv; i++) extra[i * 4] = zone[i];
   const legs = dims.hasGear ? gearLegs(pos, zone, extra, nv) : null, st = stretchFor(t, key); if (st) applyStretch(pos, zone, nv, st, dims);
   const G = legs ? gearPivots(pos, zone, extra, nv, legs, R.idx) : null, built = pos.slice(), bones = buildGearRig(key, G, pos, zone, extra, nv, R.idx);
-  return { key, nv, zone, pos, built, idx: R.idx, extra, dims, legs, G, bones };
+  const W = addWells(key, { pos, nrm: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), zone, extra, idx: R.idx, nv, draws: R.head.draws, mats: R.head.mats }, bones);
+  return { key, nv: W.nv, nv0: nv, ni0: R.idx.length, zone: W.zone, pos: W.pos, built, idx: W.idx, extra: W.extra, dims, legs, G, bones };
 }
 /** type `t` as drawn: { unit: metres per unit of the frame, parts: [{ name, kind, tri: Float32Array (9 per triangle, as built), move(pose) }], skin, rig }
- *  kind: 'leg' | 'truck' | 'brace' | 'door' (belly doors) | 'nosedoor' | 'static' */
+ *  kind: 'leg' | 'truck' | 'brace' | 'door' (belly doors) | 'nosedoor' | 'cover' (dark opening on closed skin) | 'static' */
 export function gearScene(t) {
   const key = TYPE_MODEL[t]; seatType(t, key); const T = TYPES[t], M = rigModel(t, key), s = T.L / M.dims.L, own = M.dims.hasGear, by = new Map(), skin = [];
-  const kindOf = (n) => (/^door/.test(n) ? 'door' : /(Br|Lk)\d/.test(n) ? 'brace' : /Truck$/.test(n) || n === 'nSlide' ? 'truck' : 'leg');
+  const kindOf = (n) => (/^door/.test(n) ? 'door' : /^n(Front|Rear)/.test(n) ? 'nosedoor' : /^nWell/.test(n) ? 'cover' : /(Br|Lk)\d/.test(n) ? 'brace' : /Truck$/.test(n) || n === 'nSlide' ? 'truck' : 'leg');
   const put = (name, kind, move) => { let p = by.get(name); if (!p) by.set(name, p = { name, kind, tri: [], move }); return p.tri; };
   const place = own ? (i) => [M.pos[i * 3], M.pos[i * 3 + 1], M.pos[i * 3 + 2]] : (i) => [T.xMain + s * M.pos[i * 3], T.Hc + s * M.pos[i * 3 + 1], s * M.pos[i * 3 + 2]];
   const role = (i) => Math.floor((M.extra[i * 4] - M.zone[i]) * 20 + 0.5), bone = (i) => (M.bones ? M.bones.names[Math.floor((M.extra[i * 4] - M.zone[i]) * 2000 + 0.5) % 100] : '');
   const mix = [];
   for (let k = 0; k < M.idx.length; k += 3) {
     const v = [M.idx[k], M.idx[k + 1], M.idx[k + 2]], z = M.zone[v[0]], c = v.flatMap(place);
-    if (z !== 3 && z !== 4) { if (z !== 8) skin.push(...c); continue; }
-    if (role(v[0]) === 4) { (z === 4 ? put('doorsShut', 'static') : put('fixed', 'static')).push(...c); continue; }
+    if (z !== 3 && z !== 4) { if (k >= M.ni0) put('bay', 'static').push(...c); else if (z !== 8) skin.push(...c); continue; }
+    if (role(v[0]) === 4 && !bone(v[0])) { (z === 4 ? put('doorsShut', 'static') : put('fixed', 'static')).push(...c); continue; }
     const b = v.map(bone); if (b[0] === b[1] && b[1] === b[2]) put(b[0], kindOf(b[0]), 'bone').push(...c); else { put('flex', 'leg', 'flex').push(...c); mix.push(b); }   // hoses over two parts
   }
   const parts = [...by.values()]; let rig = M.bones && M.bones.rig;
