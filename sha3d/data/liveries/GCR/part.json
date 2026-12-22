@@ -82,6 +82,14 @@
    "icao": [
     "A321"
    ],
+   "seen": {
+    "A321": "seen on this type"
+   },
+   "fonts": [
+    "Courgette 400",
+    "Montserrat 800 italic",
+    "Zhi Mang Xing 400"
+   ],
    "pxm": 32.7,
    "files": {
     "hi": "GCR/a321-hi.webp",

@@ -510,7 +510,7 @@ Interval scheduling over `plan.stands[name] = [{from, to, mv, af}]`, in rotation
 | Minimum radius | R_min = 0.27 × wheelbase; junction fillets R = 45 m (narrow) / 55 m (wide), cut to the room on the legs, never < 1.6 R_min | traffic.js:2782 and :457 (`Rlo`) |
 | Rapid exit | entry ≤ 25 m/s, decelerating | ICAO RET design speed 93 km/h for code 3/4 (from memory: unverified) |
 | Take-off | accelerate 2.0 (narrow) / 1.7 (wide) m/s² to Vlof = `LIFTOFF_KT` (traffic.js:154) or 150 / 165 kt by length; rotate 3°/s to 8°; liftoff | sfo3d prior; roll ≤ TORA − 400 m checked |
-| Climb-out | γ = 7° to 3,000 ft, straight on the runway heading; fade at 15 km | the SID turn "at 200 m" of 36L/36R (AD 2.20 1.5) has no published direction here: not drawn |
+| Climb-out | straight on the runway heading, fade at 15 km; γ was 7° to 3,000 ft in this design, since the end-to-end review it depends on the type with a small spread per flight and there is no level-off (`movement.md`) | the SID turn "at 200 m" of 36L/36R (AD 2.20 1.5) has no published direction here: not drawn |
 | Approach | 3° glide path to the PAPI abeam point (TCH ≈ 25 / 21 m), straight-in from 12 km; Vapp 135-145 kt by type; gear down by 600 m AGL, flaps by speed (sfo3d `attitude` :3149-3152) | AIP (mirror) PAPI 3° (aip_facts) |
 | Flare, landing | flare from 12 m, touchdown sink 1 m/s, decel as §4.2 | sfo3d `attitude` flare rule (:3135) |
 

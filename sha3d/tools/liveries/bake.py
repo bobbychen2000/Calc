@@ -12,7 +12,7 @@ import argparse, contextlib, hashlib, importlib.util, json, os, sys, time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common, pairs
+import common, fonts, pairs
 from PIL import Image
 
 SIZES = dict(hi=2048, mid=1024, lo=512)
@@ -140,8 +140,13 @@ def draft_sheet(img, c, model, rep, title, views=VIEWS, W=1500):
 
 
 def facts(B):
-    keys = ('name', 'livery', 'since', 'airlines', 'colors', 'runtime', 'refs', 'evidence', 'lettering', 'unknown', 'note')
+    keys = ('name', 'livery', 'since', 'airlines', 'colors', 'runtime', 'wears', 'card', 'transferred', 'refs', 'evidence', 'lettering', 'unknown', 'note')
     return {k: B[k] for k in keys if B.get(k) not in (None, [], {})} | dict(cargo=bool(B.get('cargo')))
+
+
+def seen(B, icao):
+    """per type of a bake: was the scheme seen on this type, or is it taken from another one? (BRAND transferred=dict(A332='A330-300'))"""
+    T = B.get('transferred', {}); return {k: f'transferred from the {T[k]}' if k in T else 'seen on this type' for k in icao}
 
 
 def write_json(fn, o):
@@ -159,9 +164,9 @@ def bake(code, types=None):
     recs = {}; art = dict(brand=art_sha(B), shared=shared_sha())
     for name, j in J.items():
         with slot():
-            t0 = time.time(); img, c = paint_one(B, j['model'], j['rep']); files = save_all(img, os.path.join(d, name))
+            t0 = time.time(); fonts.USED.clear(); img, c = paint_one(B, j['model'], j['rep']); used = [f + f' {w}' + (' italic' if i else '') for f, w, i in sorted(fonts.USED)]; files = save_all(img, os.path.join(d, name))
         by = {r: os.path.getsize(os.path.join(common.LIV, f)) for r, f in files.items()}
-        recs[name] = dict(bake=name, model=j['model'], painted_as=j['rep'], types=j['types'], icao=j['icao'], pxm=pxm(j['model']), files=files, bytes=by, frame=frame_of(c), art=art)
+        recs[name] = dict(bake=name, model=j['model'], painted_as=j['rep'], types=j['types'], icao=j['icao'], seen=seen(B, j['icao']), fonts=used, pxm=pxm(j['model']), files=files, bytes=by, frame=frame_of(c), art=art)
         print(f"{code} {name:12s} ({', '.join(j['icao'])})  hi {by['hi'] // 1024} kB, mid {by['mid'] // 1024} kB, lo {by['lo'] // 1024} kB, {time.time() - t0:.0f} s", flush=True)
     import fcntl
     with open(os.path.join(common.WORK, 'slots', 'part-' + code), 'w') as lk:          # (two runs for one airline, e.g. with different --types: neither loses the other's)

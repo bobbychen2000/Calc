@@ -25,6 +25,7 @@ export function createSimHost({ data, standPose = null, onChange = null, log = n
   const { inputs, stands } = data;
   const say = (m) => { if (log) log(m); };
   const client = createSimClient({ data, standPose, fileDays, use, log, onChange: (e) => { if (e.kind === 'reset') say('the past of this day changed: decided again'); if (onChange) onChange(e); } });
+  const byAirline = { plan: null, n: null };
   const host = {
     get sim() { return client.sim; }, get plan() { return client.plan; }, get day() { return client.day; }, get overlay() { return client.overlay; }, get error() { return client.error; }, get source() { return client.source; },
     dayOf: (t) => dayOf(t, inputs), dayWindow: (d) => dayWindow(d, inputs), inputs,
@@ -40,9 +41,17 @@ export function createSimHost({ data, standPose = null, onChange = null, log = n
     movement: (id) => (client.plan && id != null ? client.movement(id) || client.plan.movements.find(x => x.id === id) || null : null),
     label: (id) => { const m = host.movement(id); return m ? labelFor(m, client.overlay, { inputs, plan: client.plan, day: client.day }) : null; },
     // (the version for Claude never has flight identities: it says so instead of pointing to the days that have some)
-    dayLine: () => { const p = client.plan; if (!p) return ''; if (!window.SHA_ARTIFACT || client.overlay) return dayLine(p, client.overlay, inputs);
-      return `No flight here was observed: airline and type are inferred${p.tiers.pub ? `, ${p.tiers.pub} flight numbers are from published schedules` : ''}.`; },
-    airlineName: (a) => (a && inputs.airlines && inputs.airlines[a] ? inputs.airlines[a].name : a || 'Business jet'),
+    dayLine: () => { const p = client.plan; if (!p) return ''; if (!window.SHA_ARTIFACT || client.overlay || p.tiers.pub) return dayLine(p, client.overlay, inputs);
+      return 'No flight here was observed: airline and type are inferred.'; },
+    /** (the short name, as in the titles and rows of js/sim/identity.js: one name per airline) */
+    airlineName: (a) => { const A = a && inputs.airlines && inputs.airlines[a]; return A ? A.short || A.name : a || 'Business jet'; },
+    /** the airline of the day's plan that a search means, by its code (DKH, HO) or by a part of its name that no other one has: {code, name, exact: by its code, n: its movements that day} or null */
+    airlineOf(q) {
+      const p = client.plan; q = String(q || '').trim().toLowerCase(); if (!p || q.length < 2) return null;
+      if (byAirline.plan !== p) { byAirline.plan = p; byAirline.n = new Map(); for (const m of p.movements) if (m.airline) byAirline.n.set(m.airline, (byAirline.n.get(m.airline) || 0) + 1); }
+      const L = [...byAirline.n].map(([code, n]) => ({ code, n, name: host.airlineName(code), I: (inputs.airlines || {})[code] || {} })), out = (x, exact) => (x ? { code: x.code, name: x.name, exact, n: x.n } : null);
+      const x = L.find(x => q === x.code.toLowerCase() || q === String(x.I.iata || '').toLowerCase()); if (x) return out(x, true); const M = L.filter(x => `${x.name}|${x.I.name || ''}`.toLowerCase().includes(q)); return M.length === 1 ? out(M[0], false) : null;
+    },
     /** the committed or planned times of a movement: {t, planned} (ms) */
     timesOf(id) { const r = client.record(id); const m = host.movement(id); if (!m) return null;
       if (r && !r.gone) return r.role === 'dep' ? { role: 'dep', off: r.off, pushEnd: r.pushEnd, taxi: r.taxi0, rwy: r.roll, committed: true } : { role: 'arr', on: r.on, rwy: r.td, committed: true };

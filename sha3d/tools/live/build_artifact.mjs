@@ -35,7 +35,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // how long the page waits for a day file (ms). The client's own 8 s also count while the page is blocked, and a slow phone is, by building the scene: the
 // file was there and the day was decided again all the same. A refused request still falls back at once.
 const FILE_MS = 60000;
-const TITLE = 'Hongqiao Live 3D', ROW = Math.max(0, Math.min(200, Math.round(+(opt('--row') || 0)) || 0));
+const TITLE = /<title>([^<]+)<\/title>/.exec(fs.readFileSync(path.join(CODE, 'live.html'), 'utf8'))[1], ROW = Math.max(0, Math.min(200, Math.round(+(opt('--row') || 0)) || 0));
 // what the publish has to declare: the page brings its own controls, so the host's row of Share, Comment and people is not drawn over them
 const SEARCH = 'A 3D model of Shanghai Hongqiao airport (SHA, ZSSS) with simulated aircraft that land, taxi, dock at jet bridges and take off. Pick one of five days in November 2026 with its recorded weather, play it at up to 60 times real time, follow an aircraft or fly to a stand. Looks like a flight tracker over a 3D airport, but every aircraft is simulated.';
 const CAPABILITIES = { ui: { claims: 'all' } }, ICON = 'plane', DESCRIPTION = 'Shanghai Hongqiao airport in 3D with simulated traffic: five recorded days of weather, no live data.';
@@ -130,14 +130,10 @@ function page({ scripts, modules }) {
 ${css}
 /* the page's own cover until the program is here (js/live/ui.js then shows its own loading box, which looks the same) */
 #boot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--bg); }
-#boot .lbox { width: min(420px, 86vw); text-align: center; }
 #boot .bar i { transition: width 0.2s; }
-#boot small { display: block; margin-top: 10px; color: var(--dim); }
-/* a switch that needs the local tables of observed flights, which this page does not have */
-#settings label:has([data-set="repflights"]) { display: none; }
 ${ROW ? `:root { --safe-t: calc(env(safe-area-inset-top, 0px) + ${ROW}px); }   /* free for the host's own row */\n` : ''}</style>
 <div id="app"></div>
-<div id="boot" role="status"><div class="lbox"><div class="brand big"><b>SHA</b> Live 3D</div><div class="bar"><i style="width:0"></i></div><div class="msg">Loading the airport…</div><small>Shanghai Hongqiao. Every aircraft is simulated.</small></div></div>
+<div id="boot" role="status"><div class="lbox"><div class="brand big"><b>SHA</b> Live 3D</div><div class="place">Shanghai Hongqiao Airport, simulated traffic</div><div class="bar"><i style="width:0"></i></div><div class="msg">Loading the airport…</div></div></div>
 <script>
 // what this version of the app is: the recorded snapshot and its days, no relay, no network (js/live/entry.js, js/live/relay.js read these)
 window.SHA_ARTIFACT = true;   // (js/live/sim_host.js: this copy has no flight identities)

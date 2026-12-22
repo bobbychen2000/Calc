@@ -5,7 +5,7 @@
 //   labelItems(list, cam, W, H, opts)                     3-D labels: which aircraft get one, where, in what order
 // The texts themselves (tier wording, source lines) live in js/sim/identity.js; nothing here invents an identity: the
 // registration exists only on a tier-2 movement with a local overlay, and it is taken from the ACTIVE movement (plan.md s.8).
-import { typeInfo } from './lookup.js';
+import { typeInfo, airlineInfo } from './lookup.js';
 import { runwayEnd, GROUND_Y } from '../geo.js';
 
 const KT = 0.514444, FT = 0.3048, NM = 1852;
@@ -44,7 +44,8 @@ export function phaseLabel(tr, now = null, short = false) {
   }
 }
 
-const typeFull = (icao) => { const t = icao && typeInfo(icao); return (t && t.full) || icao || 'Type not known'; };
+// (some type names repeat the maker: "Gulfstream Gulfstream G280")
+const typeFull = (icao) => { const t = icao && typeInfo(icao); return ((t && t.full) || icao || 'Type not known').replace(/^(.+?) \1(?![a-z0-9])/i, '$1'); };
 const altFt = (a) => { if (a.ground) return null; const f = (a.y - GROUND_Y) / FT; return f < 1000 ? Math.round(f / 25) * 25 : Math.round(f / 100) * 100; };
 
 /** L = labelFor(movement) of the active movement; opts: {role, airlineName, note, plan movement m} */
@@ -56,7 +57,8 @@ export function updateTrack(tr, a, L, opts = {}) {
   if (tr._L !== L || tr._mv !== a.mv) {      // (texts only when the active movement changes)
     tr._L = L; tr._mv = a.mv;
     const m = opts.m || {};
-    tr.cs = { display: L ? L.title : a.icao, airline: { name: opts.airlineName || a.airline || '' } };
+    tr.cs = { display: L ? L.title : a.icao, airline: { name: opts.airlineName || a.airline || '' } }; const al = a.airline && airlineInfo(a.airline);
+    tr.codes = a.airline ? [a.airline, al && al.iata].filter(Boolean) : ['BIZ'];   // (the first is the one on the map, js/sim/identity.js label)
     tr.label = L ? L.label : a.icao; tr.sub = L ? L.sub : null; tr.row = L ? L.row : a.icao; tr.chips = L ? L.chips : ['inf']; tr.lines = L ? L.lines : []; tr.modelNote = L ? L.modelNote : null;
     tr.info.flight = m.tier === 'oe' || m.tier === 'pub' || m.tier === 'rep' ? tr.cs.display : null;
     if (m.tier === 'oe' && m.reg && L && L.chips.includes('obs elsewhere')) tr.info.reg = m.reg; else delete tr.info.reg;

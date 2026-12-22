@@ -35,6 +35,9 @@
    "stripe": "#AC0A1E",
    "bellyLine": -1.0
   },
+  "transferred": {
+   "A20N": "737-800"
+  },
   "refs": [
    {
     "curid": 201287996,
@@ -73,6 +76,14 @@
    "icao": [
     "A20N"
    ],
+   "seen": {
+    "A20N": "transferred from the 737-800"
+   },
+   "fonts": [
+    "Archivo 700",
+    "Archivo 800 italic",
+    "Noto Sans SC 800"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "YZR/a320@a20n-hi.webp",
@@ -92,7 +103,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "9b27bcabadc5d7e2",
+    "brand": "4a0e39fc290f0828",
     "shared": "8d33866dcac26098"
    }
   }

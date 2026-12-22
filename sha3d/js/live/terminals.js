@@ -15,7 +15,7 @@ import { registerExtension } from './ext.js';
 import { gl, Mesh, texture } from '../gl.js';
 import { m4 } from '../math.js';
 import { Geo } from '../geom.js';
-import { buildPart, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges } from '../world/buildings3d.js';
+import { buildPart, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement } from '../world/buildings3d.js';
 import { OBJ_NIGHT } from '../shaders/objects.js';
 import * as GROUND_SHADER from '../shaders/ground.js';   // URBAN_NIGHT (core, when the fix round 3 hand-off lands: see FAR_NIGHT)
 
@@ -106,13 +106,13 @@ vec3 shaGroundFarHaze(vec3 col, vec3 wp, float dist, vec3 V, float ext, float ni
   // haze colour: the sky the sky pass draws (the renderer's sky base, set in start()) at the horizon in the view
   // direction; toward the end of the ground mesh (80 km) the direction tends to the actual (below-horizon) view ray, so
   // the mesh edge meets the sky drawn beyond it without a step. Fallback before start(): the env map.
-  float w = smoothstep(25000.0, 75000.0, dist); vec3 rd = -V;
+  float w = smoothstep(25000.0, 75000.0, dist); vec3 rd = -V; vec2 ha = hazeAzimuth(rd);   // (js/shaders/common.js)
   // the 80 km mesh edge always meets the drawn sky (with a long L). Fix round 3: the ramp starts at 25 km (was 45 km): with the
   // boundary-layer weighting a high camera sees a < 0.6 at 45-78 km, and the 45 km ramp then left a step 6 px tall at the
   // mesh edge in the overview_far view (out/fix3/buildings/d1_overview_far_a.png) [inf]
   a = max(a, smoothstep(25000.0, 78000.0, dist) * step(0.0, dS));
-  vec3 hz = uHasFarSky > 0.5 ? textureLod(uFarSky, dirToEquirect(normalize(vec3(rd.x, mix(0.0, rd.y, w), rd.z))), 0.0).rgb
-                             : mix(skyEnv(normalize(vec3(rd.x, 0.02, rd.z)), 3.0), skyEnv(rd, 3.0), w);
+  vec3 hz = uHasFarSky > 0.5 ? textureLod(uFarSky, dirToEquirect(normalize(vec3(ha.x, mix(0.0, rd.y, w), ha.y))), 0.0).rgb * uSkyGain
+                             : mix(skyEnv(normalize(vec3(ha.x, 0.02, ha.y)), 3.0), skyEnv(rd, 3.0), w);
   hz = max(hz, uFarNightAir * night * (1.0 - w));   // fix round 3 (V5): the haze lit by the city at night [inf]
   return mix(col, hz, clamp(a, 0.0, 0.99));
 }
@@ -281,7 +281,7 @@ registerExtension({
     const byQ = new Map(); for (const b of ctxB) { const k = quad(b); if (!byQ.has(k)) byQ.set(k, []); byQ.get(k).push(b); }
     info.context = 0; for (const [k, list] of byQ) info.context += buildContextBlocks(grp(k), list, skip);
     // canal / river bank kerbs (the water surface itself is the core ground shader's)
-    if (ctx.airport.context) { const gw = new Geo(); info.bankKerbM = buildWaterEdges(gw, ctx.airport.context); const it = item(gw, G, { what: 'banks', castShadow: false, nightAmb: null }); if (it) items.push(it); }
+    if (ctx.airport.context) { const gw = new Geo(); info.bankKerbM = buildWaterEdges(gw, ctx.airport.context, airsidePavement(ctx.airport)); const it = item(gw, G, { what: 'banks', castShadow: false, nightAmb: null }); if (it) items.push(it); }
     for (const [k, g] of groups) { const it = item(g, G, { what: k, placeholder: null, nightAmb: /^ctx/.test(k) ? OBJ_NIGHT.context : OBJ_NIGHT.building }); if (it) items.push(it); }
     info.items = items.length; info.tris = items.reduce((s, it) => s + (it.tris || it.mesh.count / 3 || 0), 0);
     info.ms = Math.round(performance.now() - t0);

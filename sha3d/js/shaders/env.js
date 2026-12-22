@@ -46,7 +46,7 @@ float cirrus(vec3 ro, vec3 rd){
 void main(){
   vec4 w = uInvViewProj * vec4(vNdc, 1.0, 1.0);
   vec3 rd = normalize(w.xyz / w.w);
-  vec3 col = textureLod(uSkyBase, dirToEquirect(rd), 0.0).rgb;
+  vec3 col = textureLod(uSkyBase, dirToEquirect(rd), 0.0).rgb * uSkyGain;
   // sun disk
   float mu = dot(rd, uSunDir);
   float sunR = 0.99998918;
@@ -178,7 +178,7 @@ export const CLOUD_FS = `
 #include <common>
 in vec4 vClip; in vec4 vPrevClip; in vec3 vWP;
 uniform vec4 uLayer; // cover, k (0 bottom .. 1 top), uv offset, opacity
-uniform float uH; uniform vec3 uCamDir; uniform vec2 uRange;
+uniform float uH; uniform vec3 uCamDir; uniform vec2 uRange; uniform vec3 uSunTop;   // uSunTop: the sun on the tops (uSunColor is what is left of it below the deck)
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 float dens(vec2 xz, float thr){
   vec2 uv = (xz + uCloudWind * uTime) / uCloud.z + uLayer.z;
@@ -202,7 +202,7 @@ void main(){
     col *= mix(0.72, 1.0, k) * mix(1.0, 0.82, d);
   } else {
     float shade = exp(-d2 * 1.4 * (1.0 - k * 0.6));
-    col = uSunColor * (0.08 + 0.3 * shade) * (0.8 + hg * 3.0) + uSkyUp * (0.8 + 0.25 * k);
+    col = uSunTop * (0.08 + 0.3 * shade) * (0.8 + hg * 3.0) + uSkyUp * (0.8 + 0.25 * k);
   }
   float a = d * uLayer.w * (1.0 - smoothstep(20000.0, 38000.0, length(wp.xz - uCamPos.xz)));
   col = applyFog(col, wp);

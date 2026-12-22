@@ -17,20 +17,22 @@ SOFTGL=1 node livetest.mjs tools/sim/pave.mjs    # pave.mjs against SHA.qa.paved
 
 ## 0. Current state
 
-Run of 2026-12-22 on the merged simulator (scheduler and movement fixes of the second round, `schedule.md` §8, `movement.md` round 6): **535 pass, 39 fail,
-22 known fail, 51 info** on ten days (53-56 rows a day), 91 planted-fault and control rows and three cost rows. Before the merge (827a9e0) the same suite gave
-479 / 95 / 22 / 51. `night`, `crossing`, `follow`, `lowvis`, `yawStep`, `steerRate`, `noseLeap` and `bodySwing` failed then and pass on every day now.
+Run of 22 December 2026, working copy after 2eb9e15 (`movement.md` round 7: landing roll, climb-out, business jets): **532 pass, 34 fail, 20 known fail, 46 info** on
+nine days (57-60 rows a day), 95 planted-fault and control rows and three cost rows. The tenth day, 12 Nov with the local overlay, was skipped: its tables are not in
+this checkout. The same nine days before the round: 492 / 34 / 20 / 46. The same rows fail on the same days; the 40 more that pass are four new rows on nine days and
+their planted faults: `rollUp` (the speed after touchdown never rises before taxi speed), `climb` (different heights, no level flight), `approach` (nose up) and `pitchRate`.
+Run against the code before the round, the first three fail (20 Nov: 357 of 399 landings speed up again, by up to 6.4 m/s; every departure level at 917 m; 10 approaches with the nose down).
 
-Time: 244 s with two workers on the shared machine (463 s of CPU, load about 8); target 4 min.
+Time: 358 s with two workers beside other jobs (448 s of CPU); target 4 min, reached on a quieter machine (260 s).
 
-The failures are five rows:
+The failures are four rows; a fifth, `taxisep`, only shows on the skipped day:
 
 | Row | Days | What | For |
 |---|---|---|---|
-| `taxisep` | the local 12 Nov, one case | an aircraft has just stopped on 235 when the one on 236 begins its push: 5.16 m, the distance of the two stands as they are built. 0 on the nine public days | stand data |
-| `wing` | all | 6-18 passes a day closer than 4.5 / 7.5 m to a parked aircraft outside the 25 stand pairs built closer (§3.3) | stand data |
-| `pavement` | all | 20-43 wheel samples a day off the pavement at seven places outside the known gaps, at most 1.91 m (§3.4) | pavement data, movement |
-| `rot`, `rotNarrow` | all; 8 | 55-81 % of all landings, 71-87 % of the narrow-bodies clear 18L/36R within 50 s when most land on 36R (92-99 % with south flow); longest 66 s, 77 s in `closure` and `fog` | movement |
+| `taxisep` | the local 12 Nov, one case | an aircraft has just stopped on 235 when the one on 236 begins its push: 5.16 m, the distance of the two stands as they are built (run of 21 December). 0 on the nine public days | stand data |
+| `wing` | all | 5-17 passes a day closer than 4.5 / 7.5 m to a parked aircraft outside the 25 stand pairs built closer (§3.3) | stand data |
+| `pavement` | all | 23-41 wheel samples a day off the pavement at six places outside the known gaps, at most 2.04 m (§3.4) | pavement data, movement |
+| `rot`, `rotNarrow` | all; 7 | 60-81 % of all landings, 78-90 % of the narrow-bodies clear 18L/36R within 50 s when most land on 36R (93-99 % with much south flow); longest 65 s, 76 s in `closure` and `fog` | movement |
 
 The scheduler asks for 11.2 m between the outlines of two moving aircraft where the rule is 10 m, because the drawn models stand out of the outlines of `types.js` by up to
 1.2 m (sharklets, wing position).
@@ -84,7 +86,7 @@ Test weather is scripted (`RMK TEST`): the archive the design names is not reach
 
 ### Planted faults
 
-Every judged row has a fault that it must find (76 faults), and 14 controls without a fault must pass; `planted:every` checks that no row is left out. Only the
+Every judged row has a fault that it must find (80 faults), and 14 controls without a fault must pass; `planted:every` checks that no row is left out. Only the
 four timing rows have none (`stateCost`, `costPlan`, `costCommit`, `heap`). For the gaps the reviews found:
 
 | | Gap | Now fires |
@@ -108,7 +110,7 @@ Every case with instant, movement and place: `day_report.mjs findings`. Ids are 
 A departure entered 18L/36R at H4 1.6-2 s before the tail of a landing that leaves at A2 had passed; 8 finals began after a fog report; three departures planned after
 06:00 rolled before it; pairs followed each other at 42.5 m (16.7 m on `2026-11-13:intowind`); one aircraft stood 1,008 s on the taxiways; the body turned in steps
 (up to 23°/s within 0.1 s, nose wheel 922°/s) and swung 12-16° after pushes from 313 and 606. Causes and fixes: `schedule.md` §8, `movement.md` round 6. Now: 0 cases; largest
-change of the yaw rate 1.1°/s per 0.1 s, nose wheel 25°/s, swing 1.2°, no departure stops longer than 360 s on its way.
+change of the yaw rate 1.4°/s per 0.1 s, nose wheel 25°/s, swing 1.2°, no departure stops longer than 360 s on its way.
 
 ### 3.2 Landings that do not come
 Diverted by the simulator: 2 landings in fog and the 2 departures of their aircraft; in `closure` 12 landings planned
@@ -116,36 +118,38 @@ for 01:00-01:19. The plan leaves out 1 landing on 12, 13 and 14 Nov and `fog`, 2
 to 01:00-02:07. The suite sees a cause for all 27.
 
 ### 3.3 Stands: wing tips and neighbours
-108 passes on the nine public days: 268 / 267 (40, wide-bodies, from 5.3 m), **224 beside 225** (34, from 2.69 m: the lead-in of 224 passes the wing of 225),
-227 / 228 (20, from 4.25 m), 235 / 236 (10, from 4.36 m, mostly as close as they stand), 280 beside 281 (4, 4.45 m). All five are pairs of neighbours whose
+102 passes on the nine public days: 268 / 267 (38, wide-bodies, from 5.3 m), **224 beside 225** (34, from 2.69 m: the lead-in of 224 passes the wing of 225),
+227 / 228 (20, from 4.25 m), 235 / 236 (6, from 4.42 m, mostly as close as they stand), 280 beside 281 (4, 4.45 m). All five are pairs of neighbours whose
 positions and headings come from OpenStreetMap; no other route or push can widen them (`movement.md` §7).
 
 **Nine corner pairs are missing in the neighbour lists** of the stand data, with 26-54 m between their stop nodes: 111/112, 112/113, 218/219, 231/232,
-235/236, 236/237, 261/262, 265/266, 285/286. So the scheduler lets two aircraft move there at once, 1-8 times a day (37 on the nine public days). Row
+235/236, 236/237, 261/262, 265/266, 285/286. So the scheduler lets two aircraft move there at once, 1-8 times a day (38 on the nine public days). Row
 `adjacent` counts these and does not judge them (lead decision: the AIP rule is about adjacent stands, and these meet only at a corner).
 
 ### 3.4 Pavement
 | At a known gap (centreline off the polygons too) | samples a day | farthest | Elsewhere | passes in nine days | farthest |
 |---|---|---|---|---|---|
-| (277, −391), nodes 662 / 473 | 0-466 | 7.8 m | (−290, −2263) | 85 | 0.18 m |
-| (245, −794), nodes 603 / 464 | 94-185 | 2.3 m | (−554, 2053) | 89 | 0.33 m |
-| (241, −981), node 544 | 16-32 | 16.7 m | (−408, 2251) | 53 | 0.23 m |
-| | | | (−579, 1624), stands 605-608 | 26 | 1.91 m |
-| | | | (−278, −2009); (174, −1492); (365, 1146) | 2; 6; 1 | 0.01; 0.04; 0.00 m |
+| (277, −391), nodes 662 / 473 | 0-526 | 7.8 m | (−290, −2263) | 70 | 0.20 m |
+| (245, −794), nodes 603 / 464 | 83-180 | 2.2 m | (−554, 2052) | 98 | 0.33 m |
+| (241, −981), node 544 | 17-32 | 16.5 m | (−408, 2251) | 52 | 0.22 m |
+| | | | (−578, 1625), stands 605-608 | 27 | 2.04 m |
+| | | | (−278, −2009); (174, −1492) | 2; 6 | 0.00; 0.04 m |
 
 `pave.mjs` = the page's `pavedVec` on 10,000 points (6,000 of them within 3 m of an edge): 0 differences (run of 2026-12-21, test unchanged).
 
 ### 3.5 Main gear on pushes
-Information without a target (`mainSlip`): 86-127 movements a day have a main gear that moves more than 5°, up to 20°, sideways against the body axis, nearly all
+Information without a target (`mainSlip`): 84-125 movements a day have a main gear that moves more than 5°, up to 20°, sideways against the body axis, nearly all
 near the stand (235, 232, 264), where `movement.md` §1.2 blends it from the painted lead-in onto its track.
 
 ### 3.6 Night movements and waits
 On the public days one: `south` m:0782, landing scheduled 00:12:41, planned and flown 01:38:39 (the plan's own delay, 86 min). In `closure` 46
 movements fly at night because the test plan puts them there; none lands while F4551 is in force.
 
-Waits (table by day: `day_report.mjs`): at the stand beyond the plan p50 34-77 s, p90 428-824 s, longest 1,730 s (`closure`); landings later than planned p50
-30-58 s, p90 161-388 s, longest 605 s (2,849 s in fog); stops on the way out p90 130-177 s, longest 360 s (the scheduler's cap); on the way in p90 9-28 s,
-longest 487 s (`switch`, m:0398 at the hold of 18R/36L). Most of the delay of departures is the queue for 18R/36L (the separation rules applied again at every 5 s of a wait).
+Waits (table by day: `day_report.mjs`): at the stand beyond the plan p50 33-77 s, p90 428-824 s, longest 1,730 s (`closure`); landings later than planned p50
+30-57 s, p90 163-388 s, longest 605 s (2,850 s in fog); stops on the way out p90 130-177 s, longest 360 s (the scheduler's cap); on the way in p90 8-26 s,
+longest 486 s (`switch`, m:0398 at the hold of 18R/36L). Most of the delay of departures is the queue for 18R/36L (the separation rules applied again at every 5 s of a wait).
+
+(The two plots are of the run before this round; they were not made again.)
 
 ![Movements per hour](day_suite_hours.svg)
 ![Delay of departures by cause](day_suite_waits.svg)

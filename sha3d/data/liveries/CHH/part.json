@@ -102,6 +102,14 @@
    "icao": [
     "A333"
    ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [
+    "Archivo 700",
+    "Archivo 800 italic",
+    "Noto Sans SC 800"
+   ],
    "pxm": 20.1,
    "files": {
     "hi": "CHH/a333-hi.webp",
@@ -135,6 +143,14 @@
    "icao": [
     "B738"
    ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Archivo 700",
+    "Archivo 800 italic",
+    "Noto Sans SC 800"
+   ],
    "pxm": 36.1,
    "files": {
     "hi": "CHH/b738-hi.webp",
@@ -167,6 +183,14 @@
    ],
    "icao": [
     "B789"
+   ],
+   "seen": {
+    "B789": "seen on this type"
+   },
+   "fonts": [
+    "Archivo 700",
+    "Archivo 800 italic",
+    "Noto Sans SC 800"
    ],
    "pxm": 24.5,
    "files": {

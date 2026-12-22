@@ -16,7 +16,7 @@ BRAND = dict(
     evidence=dict(layout='measured on photo: A321neo 168360426 and 194436890, A320 193048041, A350 199939483', titles='measured on photo', tail='measured on photo',
                   pages='https://commons.wikimedia.org/?curid=168360426 (A321neo, starboard side, 2025) and https://commons.wikimedia.org/?curid=199939483 (A350-900, starboard side, 2026), both CC BY-SA 4.0; photographer: see the Commons page'),
     lettering='Chinese title: LXGW WenKai TC Bold (OFL), widened, nearest free face; English title: PT Sans Caption Bold (OFL), nearest free face; the bird is our own path',
-    unknown=['the course of the stripes over the wing of the A350 (hidden by the wing and the engine in the photo): drawn on as on the A321neo',
+    transferred=dict(A20N='A321neo'), unknown=['the course of the stripes over the wing of the A350 (hidden by the wing and the engine in the photo): drawn on as on the A321neo',
              'the A320neo: places taken from the A321neo', 'the port side of the A320 and the A350: same places as on the starboard side, titles reading from left to right as on the A321neo'],
     note='the photographer of the two pages under evidence.pages is not named here: the user name has the form of an aircraft registration, and none is written in these files',
     runtime=dict(top=C['white'], belly=C['white'], tail=C['red'], tail2=C['gold'], eng=C['white'], tip=C['red'], bellyLine=-1.0),

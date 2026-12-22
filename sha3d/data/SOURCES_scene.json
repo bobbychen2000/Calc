@@ -1,0 +1,102 @@
+{
+ "what": "Sources and licences of the scene, name and weather data that have no SOURCES file of their own",
+ "date": "2026-12-22",
+ "how": "Each licence is quoted from the header or licence field of the file itself, or from the tool or document named under 'licence_from'. 'not stated' means that no licence was found there; nothing is guessed.",
+ "others": "airport geometry SOURCES_airport.json; stands, bridges, taxi graph SOURCES_stands.json; routes SOURCES_routes.json; day plan inputs SOURCES_sim.json; replay days SOURCES_simdays.json; liveries SOURCES_liveries.json. The code has no licence file; the aircraft models themselves lie in sfo3d/data/models (sfo3d/docs/ATTRIBUTION_models.md)",
+ "files": {
+  "sha_ground_s2.js": {
+   "what": "colour of the ground, 10 m",
+   "generator": "tools/terrain/s2_ground_hint.py",
+   "licence": "Copernicus Sentinel data legal notice (free, full and open; reproduction, distribution and adaptation allowed with the notice)",
+   "attribution": "Contains modified Copernicus Sentinel data 2026",
+   "licence_from": "the file: licence, attribution",
+   "inputs": "Sentinel-2 L2A scene S2B_51RUQ_20261014_0_L2A"
+  },
+  "sha_landcover_far.js": {
+   "what": "land-cover colours beyond the detailed area, 50 m",
+   "generator": "tools/terrain/worldcover_far.py",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted: resampled to 50 m class fractions and coloured",
+   "attribution": "(c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; colour calibration: Contains modified Copernicus Sentinel data 2026",
+   "licence_from": "the file: licence, attribution, calibration",
+   "inputs": "ESA WorldCover 10 m 2021 v200, doi:10.5281/zenodo.7254221"
+  },
+  "sha_buildings3d.js, sha_buildings3d.json": {
+   "what": "building volumes of the terminals, towers, hangars and the hub",
+   "generator": "tools/buildings/build_buildings3d.py",
+   "licence": "ODbL 1.0 (derived from OpenStreetMap outlines); heights and styles are our modelling parameters",
+   "attribution": "(c) OpenStreetMap contributors (ODbL); heights: Copernicus WorldDEM-30, Umbra Open Data CC BY 4.0, Commons photo CC BY-SA 4.0 by MNXANL (meas/b3_building_heights.json); proportions from Commons photos (docs/phase1/photos_credits.md)",
+   "licence_from": "the file: licence, attribution"
+  },
+  "sha_masts.js, sha_masts.json": {
+   "what": "places of the apron floodlight masts, all inferred",
+   "generator": "jobs/gates.mjs SET=masts (js/live/gate_system.js placeMasts)",
+   "licence": "not stated",
+   "attribution": "none in the file",
+   "licence_from": "neither the file nor its generator names a licence",
+   "inputs": "stands, bridges and pavement of the page: sha_stands.json and sha_airport.json, both ODbL 1.0"
+  },
+  "sha_snapshot.js, sha_snapshot.json": {
+   "what": "ZSSS METARs and TAFs of the five replay days",
+   "generator": "tools/live/build_snapshot.py",
+   "licence": "not stated in the file; its generator: weather data are NOAA/NWS (AWC) data, the hosts state public domain for what they serve; the reports are issued by the CAAC aviation meteorological service",
+   "attribution": "NOAA/NWS Aviation Weather Center (aviationweather.gov) data; the ZSSS reports are issued by the CAAC aviation meteorological service. Not official NOAA material. Reports without a receipt time also come from the archive of the Iowa Environmental Mesonet, Iowa State University",
+   "licence_from": "tools/live/build_snapshot.py header; the file: attribution, days_note"
+  },
+  "sha_gate_times.js, sha_gate_times.json": {
+   "what": "how long each jet bridge takes for each aircraft type, measured on our own model",
+   "generator": "tools/sim/build_gate_times.mjs",
+   "licence": "not stated",
+   "attribution": "none in the file; bridge speeds from an Oshkosh AeroTech sell sheet (the file: note)",
+   "licence_from": "neither the file nor its generator names a licence"
+  },
+  "meas/b3_building_heights.json": {
+   "what": "building heights chosen from the measurements below",
+   "generator": "not named in the file (task B3)",
+   "licence": "Copernicus WorldDEM-30 notice; Umbra CC BY 4.0; OSM ODbL; Commons photo CC BY-SA 4.0 (MNXANL)",
+   "attribution": "produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; Umbra Lab, Inc., Umbra SAR Open Data, CC BY 4.0, modified; (c) OpenStreetMap contributors (ODbL 1.0); photo ratio: Wikimedia Commons photo by MNXANL, CC BY-SA 4.0 (docs/phase1/photos_credits.md)",
+   "licence_from": "the file: licences, attribution"
+  },
+  "meas/b3_dem_building_samples.json": {
+   "what": "surface heights in and around the building outlines",
+   "generator": "not named in the file (task B3)",
+   "licence": "Copernicus DEM GLO-30 licence; OSM footprints: ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+   "attribution": "produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved; (c) OpenStreetMap contributors (ODbL 1.0)",
+   "licence_from": "the file: licence, attribution"
+  },
+  "meas/b3_umbra_layover.json": {
+   "what": "building heights read from one radar image",
+   "generator": "not named in the file (task B3)",
+   "licence": "Umbra: CC BY 4.0; OSM footprints: ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+   "attribution": "Umbra Lab, Inc., Umbra SAR Open Data, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), modified; (c) OpenStreetMap contributors (ODbL 1.0)",
+   "licence_from": "the file: licence, attribution"
+  },
+  "models/manifest.js": {
+   "what": "dimensions and measured features of the aircraft models (numbers only)",
+   "generator": "sfo3d/tools/convert_models.py, sfo3d/tools/models/model_features.py; copied from sfo3d@e3218d6",
+   "licence": "not stated for these numbers; the models they were measured on: FlightGear aircraft, GPL-2.0 or later (the A380 textures may still be under CC BY-NC 3.0)",
+   "attribution": "FGMEMBERS / FlightGear aircraft via FlightAirMap-3dmodels (Ysurac)",
+   "licence_from": "sfo3d/tools/convert_models.py (license field of each model), sfo3d/docs/ATTRIBUTION_models.md"
+  },
+  "models/dock_foot.js": {
+   "what": "shape of the skin around each docking door (numbers only)",
+   "generator": "sfo3d/tools/models/dock_foot.mjs; copied from sfo3d@e3218d6",
+   "licence": "not stated for these numbers; measured on the same models, GPL-2.0 or later",
+   "attribution": "as models/manifest.js",
+   "licence_from": "sfo3d/docs/ATTRIBUTION_models.md; the file and its generator name no licence"
+  },
+  "brands.js": {
+   "what": "which livery an aircraft wears (inherited from sfo3d; the airlines painted for Hongqiao are in liveries/brands.js)",
+   "generator": "sfo3d/tools/liveries/build_brands_js.py; copied from sfo3d@e3218d6",
+   "licence": "registrations and their brands: US DOT BTS marketing-carrier data, public domain; names, colours and rules: not stated",
+   "attribution": "US DOT BTS Marketing Carrier On-Time Performance, months 2026_5 to 2026_7; FAA Releasable Aircraft Database for type and owner",
+   "licence_from": "the file: header and BRAND_SOURCE"
+  },
+  "lookup.js": {
+   "what": "names of airlines and aircraft types",
+   "generator": "not named in the file; copied from sfo3d@e3218d6",
+   "licence": "not stated in the file; Virtual Radar Server standing data, whose LICENSE reads CC0 1.0 Universal",
+   "attribution": "Virtual Radar Server standing data (github.com/vradarserver/standing-data)",
+   "licence_from": "the file: header (source); docs/phase1/observed_elsewhere.md (licence of the source, read 2026-11-12)"
+  }
+ }
+}

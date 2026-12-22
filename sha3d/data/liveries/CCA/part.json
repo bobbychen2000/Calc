@@ -43,6 +43,9 @@
    "stripe": "#0F3F8C",
    "bellyLine": -0.35
   },
+  "transferred": {
+   "A332": "A330-300"
+  },
   "refs": [
    {
     "curid": 188757638,
@@ -117,6 +120,14 @@
    "icao": [
     "C919"
    ],
+   "seen": {
+    "C919": "seen on this type"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "CCA/a320-hi.webp",
@@ -136,7 +147,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   },
@@ -149,6 +160,14 @@
    ],
    "icao": [
     "A21N"
+   ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
    ],
    "pxm": 32.7,
    "files": {
@@ -169,7 +188,7 @@
     "ycM": -0.0
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   },
@@ -182,6 +201,14 @@
    ],
    "icao": [
     "A333"
+   ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
    ],
    "pxm": 20.1,
    "files": {
@@ -202,7 +229,7 @@
     "ycM": 0.256
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   },
@@ -215,6 +242,14 @@
    ],
    "icao": [
     "A332"
+   ],
+   "seen": {
+    "A332": "transferred from the A330-300"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
    ],
    "pxm": 20.1,
    "files": {
@@ -235,7 +270,7 @@
     "ycM": 0.27
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   },
@@ -248,6 +283,14 @@
    ],
    "icao": [
     "A359"
+   ],
+   "seen": {
+    "A359": "seen on this type"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
    ],
    "pxm": 19.8,
    "files": {
@@ -268,7 +311,7 @@
     "ycM": -0.246
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   },
@@ -281,6 +324,14 @@
    ],
    "icao": [
     "B738"
+   ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
    ],
    "pxm": 36.1,
    "files": {
@@ -301,7 +352,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   },
@@ -314,6 +365,14 @@
    ],
    "icao": [
     "B77W"
+   ],
+   "seen": {
+    "B77W": "seen on this type"
+   },
+   "fonts": [
+    "Liu Jian Mao Cao 400",
+    "Long Cang 400",
+    "Zhi Mang Xing 400"
    ],
    "pxm": 22.1,
    "files": {
@@ -334,7 +393,7 @@
     "ycM": -0.099
    },
    "art": {
-    "brand": "0d7b067e7bf5dd48",
+    "brand": "ba844e6def2b5109",
     "shared": "8d33866dcac26098"
    }
   }

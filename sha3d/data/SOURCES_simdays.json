@@ -7,7 +7,7 @@
  "inputs": {
   "sha_sim_inputs": {
    "file": "data/sha_sim_inputs.json",
-   "sha256_16": "44a08d5f5b45d8df"
+   "sha256_16": "c66e14f09c441aff"
   },
   "sha_stands": {
    "file": "data/sha_stands.json",
@@ -19,11 +19,11 @@
   },
   "sha_routes": {
    "file": "data/sha_routes.json",
-   "sha256_16": "51c8b6a3afa71bda"
+   "sha256_16": "dc9f30b428ef70ce"
   },
   "sha_gate_times": {
    "file": "data/sha_gate_times.json",
-   "sha256_16": "b2f91c3b4d416134"
+   "sha256_16": "c9fcf27cb027e8a0"
   },
   "sha_snapshot": {
    "file": "data/sha_snapshot.json",
@@ -34,43 +34,43 @@
  "output": {
   "2026-11-10": {
    "file": "data/sha_sim_days/2026-11-10.json",
-   "bytes": 73649,
-   "sha256_16": "769ba4ca045799c0",
+   "bytes": 73135,
+   "sha256_16": "d0bcd83506c51966",
    "movements": 802,
    "plan": "193e38c0fb59a0a1",
-   "commit": "fff4797a"
+   "commit": "0ce8cfcd"
   },
   "2026-11-12": {
    "file": "data/sha_sim_days/2026-11-12.json",
-   "bytes": 77123,
-   "sha256_16": "663b53f7f42ab640",
+   "bytes": 76941,
+   "sha256_16": "21383201ab5a745a",
    "movements": 801,
    "plan": "6e861035e0f09d5e",
-   "commit": "2c2d3974"
+   "commit": "c74e3af4"
   },
   "2026-11-13": {
    "file": "data/sha_sim_days/2026-11-13.json",
-   "bytes": 75658,
-   "sha256_16": "6a7e4046a57c247b",
+   "bytes": 75702,
+   "sha256_16": "afbbd5b91cf7ac6d",
    "movements": 801,
    "plan": "9a9ce093abb29fac",
-   "commit": "f31f6dd9"
+   "commit": "bb453b60"
   },
   "2026-11-14": {
    "file": "data/sha_sim_days/2026-11-14.json",
-   "bytes": 76511,
-   "sha256_16": "d7f7a21b4dab3ad9",
+   "bytes": 76972,
+   "sha256_16": "6c3e1251ea5f68a4",
    "movements": 801,
    "plan": "687a18924cfcd877",
-   "commit": "1f2f5a2a"
+   "commit": "33a58ec3"
   },
   "2026-11-20": {
    "file": "data/sha_sim_days/2026-11-20.json",
-   "bytes": 72905,
-   "sha256_16": "895c17204aaf465a",
+   "bytes": 72857,
+   "sha256_16": "71952eefcf95015f",
    "movements": 800,
    "plan": "db4a863451064d11",
-   "commit": "9e19f47d"
+   "commit": "e56d14f3"
   }
  },
  "deterministic": "no clock or randomness; two builds give the same bytes (tools/sim/test_days.mjs)"

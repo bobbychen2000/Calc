@@ -83,6 +83,12 @@
    "icao": [
     "A320"
    ],
+   "seen": {
+    "A320": "seen on this type"
+   },
+   "fonts": [
+    "Ma Shan Zheng 400"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "CQH/a320-hi.webp",
@@ -116,6 +122,12 @@
    "icao": [
     "A20N"
    ],
+   "seen": {
+    "A20N": "seen on this type"
+   },
+   "fonts": [
+    "Ma Shan Zheng 400"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "CQH/a320@a20n-hi.webp",
@@ -148,6 +160,12 @@
    ],
    "icao": [
     "A21N"
+   ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "Ma Shan Zheng 400"
    ],
    "pxm": 32.7,
    "files": {

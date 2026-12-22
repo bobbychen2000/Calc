@@ -2873,7 +2873,10 @@ export class LiveGateSystem {
       for (const y of [fuse + 6.8, fuse + 10.5]) if (yield* put('tug', at(a0, y, 0), tc)) { for (let i = 0; i < 3; i++) yield* put('cart', at(a0 + 3.4 + i * 3.4, y, 0), cc[i]); break; } }
     // (catering truck square to the door, its front 0.7 m off the fuselage side: the mesh reaches 4.55 m ahead of its origin)
     // (its box lifted to the door's floor: cateringFloor; the hull is the chassis, cab, column and the lifted box)
-    if (R() < 0.45 && T.doors[1] != null) { const F = cateringFloor(T); const st = F != null && setting('catering', F); if (st) yield* put(st[0], at(T.doors[1] + 1, fuse + 4.85, -Math.PI / 2), [0.95, 0.95, 0.95, 1], cateringBoxes(st[1])); }
+    // (1 m clear of an engine behind that door: on the A321 family and the 757 the truck, 1.2 m to either side, stands up to 0.9 m further forward;
+    // at the 787 it stands 0.4 m ahead of the door station: the drawn nacelles begin about 2 m behind it, some 5 m ahead of types.js) [inf]
+    if (R() < 0.45 && T.doors[1] != null) { const F = cateringFloor(T); const st = F != null && setting('catering', F); let x = T.doors[1] + (/^b78/.test(g.acType) ? -0.4 : 1); for (const e of T.eng || []) { const ex = T.wing.rootLE + Math.abs(e.z) * tangents(T).ta - (e.fwd || 3); if (ex > T.doors[1]) x = Math.min(x, ex - 2.2); }
+      if (st) yield* put(st[0], at(x, fuse + 4.85, -Math.PI / 2), [0.95, 0.95, 0.95, 1], cateringBoxes(st[1])); }
     if (R() < 0.35 && T.eng.length) yield* put('fuel', at(T.xMain - 5, T.eng[T.eng.length - 1].z + 7.5, 0), [0.85, 0.85, 0.85, 1]);
     if (R() < 0.6) yield* put('gpu', at(3.5, fuse + 3.4, 0.3));
     const span = T.wing ? T.wing.span / 2 : 18;

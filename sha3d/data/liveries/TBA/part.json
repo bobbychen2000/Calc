@@ -97,6 +97,14 @@
    "icao": [
     "A332"
    ],
+   "seen": {
+    "A332": "seen on this type"
+   },
+   "fonts": [
+    "Asul 700",
+    "Jomolhari 400",
+    "LXGW WenKai TC 700"
+   ],
    "pxm": 20.1,
    "files": {
     "hi": "TBA/a333@a332-hi.webp",

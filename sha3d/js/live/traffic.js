@@ -20,8 +20,8 @@
 // gate engine's occupant (gates.js park(), gate_sync.standPose), so nothing jumps when a taxi-in ends or a push begins.
 import { registerExtension } from './ext.js';
 import { LiveAircraft, seatType, stretchFor, typeForIcao } from './aircraft.js';
-import { getModel, MODEL_SOURCES } from './models.js';
-import { liveryForAirline } from './lookup.js';
+import { getModel, MODEL_SOURCES, NET, TEX, retryLater } from './models.js';
+import { liveryForAirline, liveryCard } from './lookup.js';
 import { liveryTextureFor } from '../aircraft/liveries.js';
 import { rotAxisAbout } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
@@ -89,11 +89,13 @@ class TrafficAircraft extends LiveAircraft {
   }
   allowReal(on) {
     this.wantReal = on; this.lodDist = on ? this.tierLod : (this.modelKey ? 0 : this.tierLod);
-    if (on && this.modelKey && !this.model && !this.loading) {
-      this.loading = true; this.stretch = stretchFor(this.type, this.modelKey);
-      this.ready = getModel(this.modelKey, this.stretch).then(m => { this.model = m; this._items = null; }).catch(e => { console.log('model load failed', this.modelKey, e.message); });
+    if (on && this.modelKey && !this.model && !this.loading && (!this.retry || this.retry())) {
+      this.loading = true; this.retry = null; this.stretch = stretchFor(this.type, this.modelKey);
+      this.ready = getModel(this.modelKey, this.stretch).then(m => { this.model = m; this._items = null; }).catch(e => { this.loading = false; this.retry = retryLater(); console.log('model load failed', this.modelKey, e.message); });
     }
   }
+  /** its model could not be had and may be asked for again */
+  modelDue() { return this.wantReal && !this.model && !!this.retry && this.retry(); }
   lodState(camPos) { return (this._S = super.lodState(camPos)); }
   /** 0: neither the body nor its shadow is in the picture; else the number of shadow maps it has to be drawn into */
   seen(d) {
@@ -135,9 +137,9 @@ class TrafficAircraft extends LiveAircraft {
   // sprite to place)
   matrix() { const k = this._mk; if (k && k[0] === this.pos && k[1] === this.fwd && k[2] === this.pitch && k[3] === this.roll && k[4] === this.gear) return this._m; this._mk = [this.pos, this.fwd, this.pitch, this.roll, this.gear]; return (this._m = super.matrix()); }
   lightSprites(t) { const L = this.lightsOn; if (!(L.nav || L.beacon || L.strobe || L.landing || L.taxi)) return NONE; return super.lightSprites(t); }
-  updateLiveryTexture() { if (this._lvM === this.model && this._lvL === this._livIn) return; this._lvM = this.model; this._lvL = this._livIn; super.updateLiveryTexture(); }   // (neither changes afterwards)
+  updateLiveryTexture() { if (this._lvM === this.model && this._lvL === this._livIn && !this.liveryDue()) return; this._lvM = this.model; this._lvL = this._livIn; super.updateLiveryTexture(); }   // (neither changes afterwards)
   /** true while something it should show is still loading */
-  pending() { return this.wantReal && !!this.modelKey && !this.model && (this._S ? this._S.d <= this.tierLod : false); }
+  pending() { return this.wantReal && !!this.modelKey && !this.model && !this.retry && (this._S ? this._S.d <= this.tierLod : false); }
 }
 /**
  * The largest pitch (radians) at which the rear fuselage stays clear of the ground: the simulator raises the nose at one rate for
@@ -168,8 +170,8 @@ function liveryOf(airline, icao) {
   const L = liveryForAirline(airline || null, null, null, icao); if (L.brand || !FAMILY[airline]) return L;
   let v = famCache.get(airline); if (!v) famCache.set(airline, v = Object.assign({}, L, FAMILY[airline], { familySrc: 'inf' })); return v;
 }
-function liveryNote(ac) {   // what the card says about the paint
-  const L = ac.liv; if (L && L.brand && ac.modelKey && liveryTextureFor(L.brand, ac.modelKey, ac.type)) return null;
+function liveryNote(ac, a) {   // what the card says about the paint (a business jet flies for no airline)
+  const L = ac.liv; if (!a.airline) return null; if (L && L.brand && ac.modelKey && liveryTextureFor(L.brand, ac.modelKey, ac.type)) return liveryCard(L.brand, a.icao);
   return L && (L.brand || L.familySrc) ? 'Livery: approximate airline colours only (its scheme is not drawn for this type)' : 'Livery: plain white (this airline\'s scheme is not drawn)';
 }
 
@@ -258,9 +260,10 @@ registerExtension({
 
 function createTraffic(app, B) {
   const { ui, rig, scene, R } = app, { host, data, snapDays, isSnap, t00, d00, today, recorded } = B, sys = scene.gateSys, tier = app.quality.lite ? 'lite' : app.quality.name; const cap = VIEW.realCap[tier] ?? 24;
+  if (tier === 'low' || tier === 'lite') TEX.max = 1024; NET.onLoss = () => ui.toast('No network: some aircraft are drawn simply');
   const gs = createGateSync(sys, null, { gateTimes: data.gateTimes, firstBuildMs: VIEW.gateMs, check: tier === 'low' || tier === 'lite' ? 1 : 5 }); B.pose = gs.standPose; const [w0, w1] = host.dayWindow(d00);
   const clock = new SimClock({ mode: isSnap ? 'snapshot' : 'live', t0: w0, t1: w1, now: t00 });
-  const V = { ac: new Map(), tracks: new Map(), queue: [], tPrev: null, state: null, force: true, stage: null, day: null, sel: null, follow: null, tLod: 0, tLab: 0, tUi: 0, tEnv: null, envDue: false, frame: 0, err: null, live: null, obs: new Map(), hud: null, firstDraw: null, firstAll: null, jumps: 0, evQ: [], evTo: 0, ms: { sim: 0, gate: 0, sync: 0, ui: 0, n: 0, max: 0 }, token: 0, lift: 0 };
+  const V = { ac: new Map(), tracks: new Map(), queue: [], tPrev: null, state: null, force: true, stage: null, day: null, sel: null, follow: null, tLod: 0, tLab: 0, tUi: 0, tEnv: null, envDue: false, frame: 0, err: null, live: null, obs: new Map(), hud: null, firstDraw: null, firstAll: null, jumps: 0, evQ: [], evTo: 0, ms: { sim: 0, gate: 0, sync: 0, ui: 0, n: 0, max: 0 }, token: 0, off: [0, 0], offTo: [0, 0] };
   const standRow = new Map((data.stands.stands || []).map(s => [String(s.name), s]));
   let bar = null, tug = null;
 
@@ -344,7 +347,7 @@ function createTraffic(app, B) {
     // cabin windows at night: lit while the aircraft works, dark on a cold stand [inf] (sfo3d app.js: 0.9 x the night factor)
     const night = 0.9 * ((R.extraCommon && R.extraCommon.uNight) || 0); for (const r of L) { const s = PARKED.has(r.a.phase) && V.state ? V.state.stands.get(r.a.stand) : null; r.ac.cabin = s && s.service === 'cold' ? 0 : night; }
     L.sort((a, b) => a.d - b.d); let n = 0; const pxm = R.H / (2 * Math.tan((R.curCam.fov || 0.87) / 2));   // (pixels per metre at 1 m)
-    for (const r of L) { const on = r.id === V.sel || (n < cap && r.d <= app.quality.lod * (r.ac.wantReal ? 1.08 : 1) && r.ac.T.L * pxm / Math.max(1, r.d) >= VIEW.realPx * (r.ac.wantReal ? 0.9 : 1)); if (on) n++; if (on !== r.ac.wantReal || r.ac.lodDist !== (on ? r.ac.tierLod : r.ac.modelKey ? 0 : r.ac.tierLod)) r.ac.allowReal(on); }
+    for (const r of L) { const on = r.id === V.sel || (n < cap && r.d <= app.quality.lod * (r.ac.wantReal ? 1.08 : 1) && r.ac.T.L * pxm / Math.max(1, r.d) >= VIEW.realPx * (r.ac.wantReal ? 0.9 : 1)); if (on) n++; if (on !== r.ac.wantReal || (on && r.ac.modelDue()) || r.ac.lodDist !== (on ? r.ac.tierLod : r.ac.modelKey ? 0 : r.ac.tierLod)) r.ac.allowReal(on); }
     V.nReal = n;
   }
 
@@ -456,17 +459,23 @@ function createTraffic(app, B) {
     if (V.follow && V.follow.id !== id) unfollow(); V.sel = id; const r = recOf(id); if (r && r.ac) r.ac.selected = 1; V.tLod = 0;
     card(true); ui.renderList(true, listTracks());
     if (isPhone()) { ui.setSheet('peek'); ui.compact(true); }
-    if (fly) { const p = centre(id); if (p) { rig.stopFollow(); rig.leaveTower(); const to = { dist: Math.max(170, 5 * lenOf(id)), pitch: 22 * DEG, fov: 50 * DEG }; rig.flyTo({ target: lower(p, freeLift(), { yaw: rig.yaw, ...to }), ...to }); viewsOff(); } }
+    if (fly) { const p = centre(id); if (p) { rig.stopFollow(); rig.leaveTower(); const F = freePart(), to = { dist: Math.max(170, 5 * lenOf(id), fitDist(id, F, 50 * DEG)), pitch: 22 * DEG, fov: 50 * DEG }; rig.flyTo({ target: beside(p, F.at, { yaw: rig.yaw, ...to }), ...to }); viewsOff(); } }
     return true;
   }
-  /** upright phone: the card covers the lower part of the picture. By how many pixels the middle of what is left free lies above the middle of the screen */
-  function freeLift() {
-    const C = ui.el.card; if (C.hidden || !isPhone()) return 0; const H = innerHeight, c = C.getBoundingClientRect(); if (c.width < 0.7 * innerWidth) return 0;   // (phone on its side: the card is a column on the right)
-    const b = document.getElementById('views').getBoundingClientRect().bottom; return Math.max(0, Math.min(0.35 * H, H / 2 - (b + c.top) / 2));
+  /** the part of the screen that the list, the card and the bars leave free: {at: [right, up] of its middle from the middle of the screen, w, h} (CSS px). Of all empty rectangles
+   *  between them the one that shows an aircraft largest (it is about twice as wide as high in these views) */
+  function freePart() {
+    const W = innerWidth, H = innerHeight, O = [], X = [0, W], Y = [0, H]; const c = ui.el.card.getBoundingClientRect(), up = isPhone() && c.width >= 0.7 * W;   // (upright phone: the card covers the list, which still slides away)
+    for (const e of [ui.el.card, up ? null : ui.el.panel, ...['top', 'views', 'timebar'].map(k => document.getElementById(k))]) { if (!e || e.hidden) continue; const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.right <= 0 || b.left >= W || b.bottom <= 0 || b.top >= H) continue; O.push(b); X.push(Math.max(0, b.left), Math.min(W, b.right)); Y.push(Math.max(0, b.top), Math.min(H, b.bottom)); }
+    let best = { at: [0, 0], w: W, h: H }, top = -1; X.sort((a, b) => a - b); Y.sort((a, b) => a - b);
+    for (const x0 of X) for (const x1 of X) for (const y0 of Y) for (const y1 of Y) { const w = x1 - x0, h = y1 - y0, k = Math.min(w, 2 * h) + 1e-4 * w * h; if (w > 0 && h > 0 && k > top && !O.some(b => b.left < x1 - 0.5 && b.right > x0 + 0.5 && b.top < y1 - 0.5 && b.bottom > y0 + 0.5)) { top = k; best = { at: [(x0 + x1 - W) / 2, (H - y0 - y1) / 2], w, h }; } }
+    return best;
   }
-  /** the camera target that shows the point p `px` pixels above the middle of the screen */
-  function lower(p, px, c = rig) {
-    if (!(px > 0.5)) return p; const k = px * 2 * c.dist * Math.tan(c.fov / 2) / innerHeight, s = Math.sin(c.pitch); return [p[0] + k * s * Math.sin(c.yaw), p[1] - k * Math.cos(c.pitch), p[2] - k * s * Math.cos(c.yaw)];
+  /** how far away the camera has to be for the whole aircraft to fit into a free part, whichever way it stands */
+  function fitDist(id, F, fov) { const r = recOf(id), D = r && r.ac ? Math.max(r.ac.T.L, r.ac.T.wing.span) : 40; return D / 2 + D * innerHeight / (2 * Math.tan(fov / 2) * 0.9 * Math.max(40, Math.min(F.w, 2 * F.h))); }
+  /** the camera target that shows the point p at [right, up] pixels from the middle of the screen */
+  function beside(p, at, c = rig) {
+    if (Math.abs(at[0]) + Math.abs(at[1]) < 0.5) return p; const m = 2 * c.dist * Math.tan(c.fov / 2) / innerHeight, k = at[1] * m, r = at[0] * m, s = Math.sin(c.pitch), a = Math.sin(c.yaw), b = Math.cos(c.yaw); return [p[0] + k * s * a + r * b, p[1] - k * Math.cos(c.pitch), p[2] - k * s * b + r * a];
   }
   const viewsOff = () => ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.remove('on'));
   const lenOf = (id) => { const r = recOf(id); return r && r.ac ? r.ac.T.L : 40; };
@@ -476,23 +485,23 @@ function createTraffic(app, B) {
   }
   // Follow keeps the camera's direction, Chase stays behind the aircraft. The path has no transition curves, so the yaw rate
   // steps at every corner: the chase heading goes through a critically damped second-order filter (FOLLOW_TAU, wall time)
-  // before the rig's own 1.2 s low-pass, and the target is the aircraft's centre itself (hooks.camera), so it never lags. On an
-  // upright phone the aircraft is held in the middle of the picture above the card (V.lift, freeLift).
+  // before the rig's own 1.2 s low-pass, and the target is the aircraft's centre itself (hooks.camera), so it never lags. The
+  // aircraft is held in the middle of the part of the picture that the list and the card leave free (V.off, freePart).
   const FOLLOW_TAU = 0.7;
   function follow(mode) {
     if (mode === 'free' || (V.follow && V.follow.mode === mode)) { unfollow(); card(true); return; }
     if (V.sel == null || (mode !== 'follow' && mode !== 'chase')) return;
-    rig.leaveTower(); const tr = trackOf(V.sel); const F = V.follow = { id: V.sel, mode, h: tr.disp.hdg * DEG, w: 0, t: performance.now() }; viewsOff(); V.lift = V.liftTo = freeLift();
-    rig.setFollow(() => { const p = centre(F.id), x = trackOf(F.id); if (!p || !x) return null; return { p: lower(p, V.lift), hdg: F.h, L: lenOf(F.id) }; }, { chase: mode === 'chase', pitch: 14 * DEG, dist: Math.max(70, lenOf(F.id) * 2.4) });
+    rig.leaveTower(); const tr = trackOf(V.sel); const F = V.follow = { id: V.sel, mode, h: tr.disp.hdg * DEG, w: 0, t: performance.now() }; viewsOff(); const P = freePart(), d0 = Math.max(70, lenOf(F.id) * 2.4), d = Math.max(d0, fitDist(F.id, P, rig.fov)); V.off = V.offTo = P.at;   // (from farther away also from higher up: a neighbour on the next stand would hide it)
+    rig.setFollow(() => { const p = centre(F.id), x = trackOf(F.id); if (!p || !x) return null; return { p: beside(p, V.off), hdg: F.h, L: lenOf(F.id) }; }, { chase: mode === 'chase', pitch: (14 + 8 * Math.min(1, 2 * (d / d0 - 1))) * DEG, dist: d });
     card(true);
   }
-  function unfollow() { V.follow = null; V.lift = V.liftTo = 0; rig.stopFollow(); }
+  function unfollow() { V.follow = null; V.off = V.offTo = [0, 0]; rig.stopFollow(); }
   const wrap = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
   function camera(dt) {
     const F = V.follow; if (!F) return; if (rig.mode !== 'follow') { V.follow = null; card(true); return; }
     const p = centre(F.id), tr = trackOf(F.id); if (!p || !tr) { unfollow(); return; }
     const w0 = 2 / FOLLOW_TAU; let left = Math.min(0.5, dt); while (left > 1e-6) { const h = Math.min(0.02, left); left -= h; const e = wrap(tr.disp.hdg * DEG - F.h); F.w += (w0 * w0 * e - 2 * w0 * F.w) * h; F.h += F.w * h; }
-    V.lift += ((V.liftTo || 0) - V.lift) * (1 - Math.exp(-Math.min(0.5, dt) / 0.25)); if (!rig.anim) { const q = lower(p, V.lift); for (let i = 0; i < 3; i++) rig.target[i] = q[i]; }
+    { const k = 1 - Math.exp(-Math.min(0.5, dt) / 0.25); V.off = V.off.map((v, i) => v + (V.offTo[i] - v) * k); } if (!rig.anim) { const q = beside(p, V.off); for (let i = 0; i < 3; i++) rig.target[i] = q[i]; }
   }
   /** the aircraft under a tap (CSS px): the nearest fuselage line or wing line within `tol` px, nearest to the camera first */
   function pick(x, y, coarse) {
@@ -520,7 +529,7 @@ function createTraffic(app, B) {
   }
   function card(force) {
     if (V.sel == null) return; const tr = trackOf(V.sel); if (!tr) return; const r = recOf(V.sel); const notes = [];
-    if (tr.modelNote) notes.push(tr.modelNote); if (tr.src === 'inf' && r && r.ac) { const n = liveryNote(r.ac); if (n) notes.push(n); }
+    if (tr.modelNote) notes.push(tr.modelNote); if (tr.src === 'inf' && r && r.ac) { const n = liveryNote(r.ac, r.a); if (n) notes.push(n); }
     let standNote = null; if (tr.overflow === 'crossSide') { const s = standRow.get(String(tr.gate && tr.gate.name)); standNote = `${s && s.area ? s.area + ' ' : ''}(overflow, inferred)`; }
     ui.renderCard(tr, { follow: V.follow && V.follow.id === V.sel ? V.follow.mode : null, modelNote: notes.join('. '), now: clock.now(), standNote, runway: tr.runway, note: tr.src === 'inf' ? rowNote(tr) : null, force });
   }
@@ -536,7 +545,7 @@ function createTraffic(app, B) {
     // (the list twice as rarely as the card, and only its counts while the phone's sheet is closed)
     ui.setPreparing(V.shown || V.err ? null : `Preparing the simulated traffic of ${dayLong(V.day || d00)}…`, V.shown ? listTracks : null);
     if (V.shown) { card(false); if (V.uiN = !V.uiN) ui.renderList(false, listTracks()); } else ui.renderList(false, []);
-    if (V.follow) V.liftTo = freeLift();
+    if (V.follow) V.offTo = freePart().at;
     if (app.hooks.status) try { app.hooks.status(Date.now()); } catch (e) { }
   }
 

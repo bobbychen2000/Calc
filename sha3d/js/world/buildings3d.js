@@ -477,20 +477,47 @@ function offsetLine(pts, d) {   // polyline offset by d (left positive), mitred,
   return out;
 }
 function nrm(a, b) { const dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; }
-export function buildWaterEdges(g, context) {
-  const areas = (context.water_areas || []).map(w => [w.ring, ...(w.holes || [])]);
-  const inArea = (x, z) => areas.some(pl => inRing(pl[0], x, z) && !pl.slice(1).some(h => inRing(h, x, z)));
-  let len = 0;
-  for (const pl of areas) for (const r of pl) for (let i = 0; i < r.length; i++) len += kerb(g, r[i], r[(i + 1) % r.length]);
+// where the segment a-b crosses the ring edges of `polys` ([outer, ...holes] each with .bb): the parts between the crossings
+function pieces(a, b, polys) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), z0 = Math.min(a[1], b[1]), z1 = Math.max(a[1], b[1]); const T = [0, 1];
+  for (const pl of polys) { const B = pl.bb; if (B[0] > x1 || B[2] < x0 || B[1] > z1 || B[3] < z0) continue;
+    for (const r of pl) for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; if ((p[0] < x0 && q[0] < x0) || (p[0] > x1 && q[0] > x1) || (p[1] < z0 && q[1] < z0) || (p[1] > z1 && q[1] > z1)) continue; const ex = q[0] - p[0], ez = q[1] - p[1], D = dx * ez - dz * ex; if (Math.abs(D) < 1e-9) continue;
+      const t = ((p[0] - a[0]) * ez - (p[1] - a[1]) * ex) / D, u = ((p[0] - a[0]) * dz - (p[1] - a[1]) * dx) / D; if (t > 0 && t < 1 && u >= 0 && u <= 1) T.push(t); } }
+  T.sort((m, n) => m - n); const at = (t) => [a[0] + dx * t, a[1] + dz * t], out = []; for (let i = 0; i + 1 < T.length; i++) if (T[i + 1] - T[i] > 1e-6) out.push([at(T[i]), at(T[i + 1])]); return out;
+}
+const boxed = (polys) => polys.map(pl => { const o = pl.slice(); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of pl[0]) { x0 = Math.min(x0, p[0]); z0 = Math.min(z0, p[1]); x1 = Math.max(x1, p[0]); z1 = Math.max(z1, p[1]); } o.bb = [x0, z0, x1, z1]; return o; });
+const within = (polys, x, z) => polys.some(pl => x >= pl.bb[0] && x <= pl.bb[2] && z >= pl.bb[1] && z <= pl.bb[3] && insidePolys([pl], x, z));
+/** the airside pavement of data/sha_airport.js as polygons [outer, ...holes] (what js/world/ground.js paints) */
+export function airsidePavement(airport) {
+  const S = airport.surfaces || {}, L = (a) => (a || []).map(p => [p.ring, ...(p.holes || [])]);
+  return ['runway', 'runway_shoulders_blast_pads', 'taxiway', 'taxiway_shoulders'].flatMap(k => L(S[k])).concat(L(airport.aprons), L(airport.helipads));
+}
+/**
+ * Kerbs along the water; `pave` = airsidePavement(). No kerb lies on pavement, nor along a line with water on both sides (an outline
+ * shared by two areas). Where pavement crosses a water area (taxiway BN, a bridge in the data) a kerb of the same form runs along its
+ * edge over the water, just outside the pavement [inf]. on(a, b): called for every kerb drawn (the test).
+ */
+export function buildWaterEdges(g, context, pave = [], on = null) {
+  const areas = boxed((context.water_areas || []).map(w => [w.ring, ...(w.holes || [])])), P = boxed(pave);
+  const inArea = (x, z) => within(areas, x, z), paved = (x, z) => within(P, x, z);
+  let len = 0; const K = (a, b) => { const l = kerb(g, a, b); if (l && on) on(a, b); len += l; };
+  // both sides of the middle of a piece, 0.3 m off the line
+  const sides = (a, b, f) => { const n = nrm(a, b), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; return [f(x + n[0] * 0.3, z + n[1] * 0.3), f(x - n[0] * 0.3, z - n[1] * 0.3)]; };
+  const dry = (a, b) => sides(a, b, paved).every(v => !v);
+  for (const pl of areas) for (const r of pl) for (let i = 0; i < r.length; i++) for (const [a, b] of pieces(r[i], r[(i + 1) % r.length], [...P, ...areas.filter(q => q !== pl)])) if (dry(a, b) && !sides(a, b, inArea).every(v => v)) K(a, b);
   for (const w of context.water_lines || []) {
     const hw = BANK_W[w.waterway]; if (!hw || (w.tunnel && w.tunnel !== 'no')) continue;
     for (const ln of w.lines || []) {
       // split the line into runs outside the water areas
       let run = [];
-      const flush = () => { if (run.length >= 2) for (const s of [hw / 2, -hw / 2]) { const o = offsetLine(run, s); for (let i = 0; i + 1 < o.length; i++) len += kerb(g, o[i], o[i + 1]); } run = []; };
+      const flush = () => { if (run.length >= 2) for (const s of [hw / 2, -hw / 2]) { const o = offsetLine(run, s); for (let i = 0; i + 1 < o.length; i++) for (const [a, b] of pieces(o[i], o[i + 1], P)) if (dry(a, b)) K(a, b); } run = []; };
       for (let i = 0; i < ln.length; i++) { if (inArea(ln[i][0], ln[i][1])) flush(); else run.push(ln[i]); }
       flush();
     }
   }
+  // the edges of pavement over water
+  const near = P.filter(p => areas.some(q => p.bb[0] < q.bb[2] && p.bb[2] > q.bb[0] && p.bb[1] < q.bb[3] && p.bb[3] > q.bb[1]));
+  for (const pl of near) for (const r of pl) for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; if (!areas.some(A => Math.min(p[0], q[0]) < A.bb[2] && Math.max(p[0], q[0]) > A.bb[0] && Math.min(p[1], q[1]) < A.bb[3] && Math.max(p[1], q[1]) > A.bb[1])) continue;
+    for (const [a, b] of pieces(p, q, [...areas, ...near.filter(o => o !== pl)])) { if (!inArea((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue; const [l, m] = sides(a, b, paved); if (l === m) continue; const n = nrm(a, b), d = l ? -0.2 : 0.2; K([a[0] + n[0] * d, a[1] + n[1] * d], [b[0] + n[0] * d, b[1] + n[1] * d]); } }
   return Math.round(len);
 }

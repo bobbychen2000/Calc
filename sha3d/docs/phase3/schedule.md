@@ -24,35 +24,34 @@ node tools/sim/test_sched.mjs wide:1            # 18 more days without the dista
 
 ## 0. Current state
 
-Public plans, 2026-12-22, node 22 on the shared sandbox. `test_sched.mjs`: **216 pass, 0 fail, 3 known fail** (the cost and
-memory targets, §5). Day suite (`day_suite.md`): `crossing`, `follow` and `lowvis` now pass on every day, no other row
-changed its result. Days: 10, 12, 13, 14 and 20 Nov with their own weather, and four days with a direction switch.
+Public plans, 22 December 2026, working copy after 2eb9e15 (movement package round 7: landing roll, business jets), node 22 on the shared sandbox.
+`test_sched.mjs`: **216 pass, 0 fail, 3 known fail** (the cost and memory targets, §5). Day suite (`day_suite.md`): no row of this package fails. Days: 10, 12, 13, 14 and 20 Nov with their own weather, and four days with a direction switch.
 
 | Acceptance | Measured | Status |
 |---|---|---|
 | Scripted cases of design §7.2: queue at a hold, crossing batch, handover with a held departure, direction switch at a peak, F4551 window, end-box hold | all pass; also fog, fog that comes back, reports about the past, parked aircraft in the way, interface shapes, runway timeline against `runwayMode` | pass |
-| 0 reservation violations | 0 on all days (about 110,000 reservations each; also 0 head-on on two-way links) | pass |
-| Two moving aircraft at least 10 m apart (design §5), outlines refined to 0.1 s | 0 pairs closer on the five days; smallest 10.8 / 10.9 / 10.9 / 10.6 / 10.9 m (12 / 13 / 14 / 20 / 10 Nov) | pass |
-| Taxiing in trail ≥ 60 m, nose to tail, both above 2 m/s (design §5) | 0 pairs closer on the nine days of the day suite; smallest 62.5 m | pass |
-| No departure stands on the taxiways for more than 6 min in all | 0 on 28 days; longest 360 s | pass |
+| 0 reservation violations | 0 on all days (109,000 to 114,000 reservations each; also 0 head-on on two-way links) | pass |
+| Two moving aircraft at least 10 m apart (design §5), outlines refined to 0.1 s | 0 pairs closer on the five days; smallest 11.5 / 12.0 / 11.9 / 11.6 / 11.9 m (12 / 13 / 14 / 20 / 10 Nov) | pass |
+| Taxiing in trail ≥ 60 m, nose to tail, both above 2 m/s (design §5) | 0 pairs closer on the nine days of the day suite; smallest on the five days 62.4 m | pass |
+| No departure stands on the taxiways for more than 6 min in all | 0 on the ten days of this test and the day suite, longest 360 s (before round 7 also 0 on 18 more) | pass |
 | Departures scheduled from 06:00 on do not roll before 06:00 | 0; 12 and 14 Nov and the south day: one each at 06:00:00, no stop on the way | pass |
 | No final begins in fog, also when the report comes after the decision; two waits for the next report at most, then diverted | 0; nobody waits a third time (day suite `fog`; three scripted cases) | pass |
 | A report that changes the past (late, or corrected) gives the day of the new list | same commit hash; start, end or length of a fog and a direction change commit the day again, other values do not | pass |
-| No contact with a parked aircraft; 4.5 m (code C) / 7.5 m (wide-bodies) away from the own stand | 0 contacts, 0 closer on the five days; at the own stand 2.5 m or more (stand layout, 224 beside 225). Other days pass 109, 288 or 330-332 closer, 0-6 times a day (§1 no. 6, `parkedTight`) | pass |
+| No contact with a parked aircraft; 4.5 m (code C) / 7.5 m (wide-bodies) away from the own stand | 0 contacts, 0 closer on the five days; at the own stand 2.4 m or more (stand layout, 224 beside 225). Other days pass 109, 288 or 330-332 closer, 0-6 times a day (§1 no. 6, `parkedTight`) | pass |
 | 0 planform overlaps with `bodies.js`, any two aircraft at 5 s | 0 / 0 in 17,280 samples a day | pass |
 | 0 double-occupied stands | 0; exclusive pairs 0; neighbouring stands moving together 0 | pass |
 | Dropped 0 | 0 on every day; diverted 0; every plan movement is drawn | pass |
 | Sliced = unsliced, two runs identical | same commit hash and same 50 state hashes: 0.3 ms slices, a second router, any scrub order, reports fed one by one | pass |
 | `stateAt` a pure function of t | the same while later commits are open or half made (441 instants, also inside a switch or a fog event), and every minute from 6 min before to 20 min after 11 switches | pass |
-| No jump at a phase change (1 ms before and after) | 5,500 changes a day: at most 28 mm, 0.02 deg heading, 0.01 deg pitch | pass |
+| No jump at a phase change (1 ms before and after) | 5,500 changes a day: at most 27 mm, 0.02 deg heading, 0.01 deg pitch | pass |
 | No sin / cos / atan2 / hypot / exp / pow / random inside a commit | 0 calls in a whole day (counted) | pass |
 | `Sim` interface as §7.1 | every name present, tested on a scripted turnaround | pass |
-| Crossing wait p90 ≤ 5 min (design §5) | 0 to 93 s on the five days | pass |
-| Commit ≤ 300 ms per day (design §5) | scheduling part 1.0 s, whole day 5.0 s | **fail**, §5 |
-| Memory ≤ 40 MB (design §5; package C2 measures) | 59 MB for a committed day | **fail**, §5 |
+| Crossing wait p90 ≤ 5 min (design §5) | 0 to 82 s on the five days | pass |
+| Commit ≤ 300 ms per day (design §5) | scheduling part 1.6 s, whole day 5.7 s beside other jobs | **fail**, §5 |
+| Memory ≤ 40 MB (design §5; package C2 measures) | 41-44 MB for a committed day | **fail**, §5 |
 
 The runway rules of §3 and the distances are read again from the display trajectories with code of their own: 0 violations. A wider
-run without the distance test (`wide`: every third day from 3 Nov to 24 Dec, moved weather, both runway rules, 14,416 movements): 0 dropped,
+run without the distance test, made before round 7 of the movement package and not repeated (`wide`: every third day from 3 Nov to 24 Dec, moved weather, both runway rules, 14,416 movements): 0 dropped,
 1 diverted, 0 violations, every movement placed with 10 m and 60 m in trail; one route touches parked aircraft (§5), as before.
 
 ## 1. How a movement is placed
@@ -127,7 +126,7 @@ All `src: 'inf'`; the basis column says where a value comes from. Code: `RWY` in
 | Taxi waits of a departure | ≤ 6 min in all | this package |
 | Roll start of a departure scheduled from 06:00 on | ≥ 06:00 local | lead decision |
 | Outline to a parked aircraft | ≥ 4.5 m (code C), ≥ 7.5 m (wide-bodies); on the push, at start-up, on the last 80 m to the stand, and when waiting for it costs more than 2 min ≥ 1 m | design §5: MH 5001-2021 table 4.9.5; stands.md §3 (25 stand pairs are closer by layout) |
-| Arrival spacing | ≥ 5 km, wake minimum, 2.5 NM in trail on the drawn final; the previous arrival's own tail-clear time + 10 s before the threshold | AIP (mirror) AD 2.22 4.1; wake: CCAR-93TM-R5 art. 254, read (§9) |
+| Arrival spacing | ≥ 5 km, wake minimum, 2.5 NM in trail on the drawn final; the previous arrival's own tail-clear time + 10 s before the threshold | AIP (mirror) AD 2.22 4.1; wake: CCAR-93TM-R5 art. 254, read (§9). **The 5 km hold only when the leader vacates within 50 s on a dry runway; the simulator does not check these two conditions** (count below §4) |
 | Departure spacing | 60 s; 120 s for a lighter aircraft behind a Heavy, none between two Heavies; the next aircraft enters the strip after the leader's liftoff | design §4.6; wake: CCAR-93TM-R5 art. 248, read (§9) |
 | Take-offs from opposite ends | the second enters the strip ≥ 120 s after the first one's liftoff, or when it has left the drawn climb-out | this package |
 | Departure and parallel landing | no roll start from 40 s before to 10 s after a touchdown | design §4.6 |
@@ -147,28 +146,41 @@ ROT; no go-arounds; `stretchForCrossers` off (not implemented).
 
 Seconds, p50 / p90 / max. "Stand" = off-block later than planned.
 
+State: 22 December 2026, working copy after 2eb9e15.
+
 | | 12 Nov | 13 Nov | 20 Nov |
 |---|---|---|---|
 | Movements (landings + take-offs) | 400 + 401 | 400 + 401 | 399 + 401 |
 | Direction switches (daytime) | 1 | 2 | 0 |
-| Wait at the runway hold | 0 / 133 / 356 | 0 / 125 / 357 | 0 / 137 / 312 |
-| Wait at the crossing hold, departures over 18L/36R | 0 / 0 / 293 | 0 / 0 / 311 | 0 / 60 / 258 |
-| Wait at the crossing hold, arrivals over 18R/36L | 0 / 54 / 140 | 0 / 56 / 137 | 0 / 47 / 97 |
-| Wait at the end-around hold | 0 / 28 / 241 | 0 / 16 / 209 | 0 / 10 / 109 |
-| Whole taxi-out / taxi-in wait | 0 / 160 / 356, 0 / 28 / 241 | 0 / 144 / 357, 0 / 10 / 209 | 0 / 147 / 312, 0 / 8 / 220 |
-| Stand | 54 / 557 / 1,516 | 56 / 561 / 1,267 | 34 / 555 / 1,160 |
-| Landing against the plan | +38 / 235 / 639 | +39 / 195 / 410 | +35 / 186 / 490 |
-| Take-off against the plan | −111 / 341 / 1,372 | −108 / 320 / 1,089 | −159 / 344 / 991 |
-| Largest hourly difference to the plan | 3 | 4 | 5 |
+| Wait at the runway hold | 0 / 143 / 359 | 0 / 133 / 336 | 0 / 140 / 328 |
+| Wait at the crossing hold, departures over 18L/36R | 0 / 0 / 309 | 0 / 0 / 213 | 0 / 82 / 258 |
+| Wait at the crossing hold, arrivals over 18R/36L | 0 / 54 / 145 | 0 / 71 / 238 | 0 / 48 / 99 |
+| Wait at the end-around hold | 0 / 27 / 227 | 0 / 8 / 209 | 0 / 8 / 110 |
+| Whole taxi-out / taxi-in wait | 0 / 177 / 359, 0 / 26 / 227 | 0 / 139 / 342, 0 / 8 / 238 | 0 / 145 / 347, 0 / 8 / 220 |
+| Stand | 49 / 565 / 1,221 | 56 / 572 / 1,269 | 32 / 528 / 1,289 |
+| Landing against the plan | +39 / 217 / 475 | +37 / 197 / 433 | +35 / 187 / 489 |
+| Take-off against the plan | −109 / 341 / 1,084 | −108 / 317 / 1,105 | −163 / 307 / 962 |
+| Largest hourly difference to the plan | 3 | 5 | 4 |
+
+**The 5 km rule and its conditions.** Consecutive landings on one runway end that follow each other closer than 6 km (measured at touchdown with the follower's approach speed), and how
+often a condition of the rule is missing. Precipitation: the newest report before the leader's landing names rain or drizzle; whether the runway was wet is not known.
+
+| | 10 Nov | 12 Nov | 13 Nov | 14 Nov | 20 Nov |
+|---|---|---|---|---|---|
+| Pairs of landings | 400 | 398 | 397 | 398 | 398 |
+| closer than 6 km | 154 | 145 | 157 | 155 | 166 |
+| of them: the leader needs more than 50 s | 20 | 11 | 13 | 16 | 22 |
+| of them: precipitation reported | 0 | 40 | 63 | 84 | 0 |
+| of them: one or both | 20 | 43 | 69 | 92 | 22 |
 
 - **Where aircraft stand.** At the runway hold, the crossing holds, the end-around hold and the push end (start-up). A departure also
   stops at a place further back: `queue` within 800 m of the hold, `block` before that. Stops of more than 1 min there: 0-4 departures and
-  1-6 arrivals a day (longest 343 s). They stand at the last place before a stretch that aircraft decided earlier use in that time.
-- **Crossing holds.** 5-8 departures a day wait more than 2 min, some of them although the way beyond is free: they wait for their take-off slot
+  1-6 arrivals a day (longest 343 s; counted before round 7). They stand at the last place before a stretch that aircraft decided earlier use in that time.
+- **Crossing holds.** 3-7 departures a day wait more than 2 min, some of them although the way beyond is free: they wait for their take-off slot
   on the far side of 18L/36R.
-- **End-around holds** of more than 1 min (4-10 a day, longest 259 s): the arrival's own stand is still occupied, or a take-off is due.
-- ROT touchdown to tail clear: narrow-bodies p50 45, p90 51, max 56 s; within 50 s 89 / 86 / 77 % (12 / 13 / 20 Nov;
-  20 Nov is all 36R); wide-bodies p50 55-56, max 63 s. The 90 % target of movement.md is on its nominal cases, without the ±60 m spread.
+- **End-around holds** of more than 1 min (longest 276 s, 10 Nov): the arrival's own stand is still occupied, or a take-off is due.
+- ROT touchdown to tail clear: narrow-bodies p50 45-46, p90 50, max 55 s; within 50 s 86 / 92 / 90 / 90 / 89 % (10 / 12 / 13 / 14 / 20 Nov;
+  10 and 20 Nov are nearly all 36R); wide-bodies p50 55-56, max 62 s, within 50 s 0-7 %. The 90 % target of movement.md is on its nominal cases, without the ±60 m spread.
 - Up to 13-14 aircraft move on the ground at once.
 - The busy hour 21:00-22:00 of 20 Nov was plotted and looked at (scratch): every stop has one of the reasons above.
 - Gate engine: the events of 06:00-13:00 on 20 Nov play on the real engine (node) without a conflict; 0 of 171 pushes start with
@@ -176,15 +188,17 @@ Seconds, p50 / p90 / max. "Stand" = off-block later than planned.
 
 ## 5. Not met, and limits
 
-- **Cost.** Day of 20 Nov, node, first run in a new process, on the shared machine (`cost`; busier hours give up to twice that):
+- **Cost.** Day of 20 Nov, node, first run in a new process, on the shared machine (`cost`, 22 December 2026, working copy after 2eb9e15; other jobs ran beside it; the
+  day suite measured 3.8 s for the whole day in a quieter minute):
 
   | | Total | Route building | Trajectories | Scheduling | Rest |
   |---|---|---|---|---|---|
-  | 04:00 to a 21:00 start | 4.5 s | 2.6 s | 0.75 s | 0.9 s | 0.2 s |
-  | whole day | 5.0 s | 3.0 s | 0.8 s | 1.0 s (stations and resources 0.2, search 0.3, outlines 0.5) | 0.2 s |
+  | 04:00 to a 21:00 start | 5.2 s | 2.2 s | 1.2 s | 1.5 s | 0.2 s |
+  | whole day | 5.7 s | 2.5 s | 1.3 s | 1.6 s (stations and resources 0.4, search 0.5, outlines 0.75) | 0.25 s |
 
-  The 300 ms target is missed also for the scheduling part alone. Route building is package B's code (assembly, exit choice,
-  about 100 live second ways). Not dearer than before the changes of §8: the sum of all steps, each the fastest of four runs taken in turn, is 3.90 s
+  The 300 ms target is missed also for the scheduling part alone. Route building is package B's code (assembly, exit choice). The five recorded days are
+  not decided in the page at all: it reads them from their day files (`faststart.md`). Older measurements, before the second round of the movement package:
+  not dearer than before the changes of §8: the sum of all steps, each the fastest of four runs taken in turn, is 3.90 s
   (4.53 before) on 20 Nov and 3.60 s (4.34) on 12 Nov; an earlier pair of runs gave 4.20 (4.21) and 3.95 (4.33). The changes after the review cost nothing on the suite's days: the same searches
   and trajectories on nine of ten. What would help: the commit in a Worker (package D), cheaper routes (package B, next point). A phone was not measured.
 - **Steps.** `commitUntil(t, budgetMs)` can pause after every step, about 11,000 a day (3,500 before). With slices of 6 ms p99 is 19 ms and 8 of 545 slices are longer
@@ -193,15 +207,16 @@ Seconds, p50 / p90 / max. "Stand" = off-block later than planned.
   for other closed links (`makeRouter`, 20-30 ms). Package B changed both on the same day; with its working copy the longest step of 20 Nov is 4-13 ms (fastest of
   three runs, measured twice) and the sum of all steps 2.0-3.0 s. After the merge, one run at load 11: 735 slices of 6 ms to a start at 21:00, p99 19 ms, 22 over 16 ms, 2
   over 25 ms, the longest 156 ms (a single run on a busy machine).
-- **Memory.** 59 MB: routes with their gear followers (120 kept per router), the routers themselves (6-7 MB each: the base one, one
+- **Steps now.** 492 slices of 6 ms to a 21:00 start, p99 11 ms, one longer than 16 ms (76 ms, on the busy machine).
+- **Memory.** 44 MB (41 MB in the day suite; 59 MB in the run before round 6 of the movement package): routes with their gear followers (120 kept per router), the routers themselves (6-7 MB each: the base one, one
   without C, one without D, F4552 when needed) and 7 MB of reservations.
 - **Moving departures at a switch are not re-routed** (D2): 0-1 per switch still taxi to the old end with more than 8 min to go.
 - **Outlines are those of the drawn types** (`js/aircraft/types.js`), not of the 3-D models; types without a model use their stand-in,
   stretched to the published length and span. `bodies.js` measures with boxes around the points and gives smaller figures (7.5-9.7 m).
 - **Turn-off.** An arrival's taxi route starts up to 6 cm beside the runway axis (package B): a sideways step nobody sees at 25 m/s.
-- **Queues are short**: a longer wait is taken at the stand (6 min cap, held on all 28 days). Before 2026-12-22 the cap gave way when keeping it made the
+- **Queues are short**: a longer wait is taken at the stand (6 min cap, held on every day looked at). Before 2026-12-22 the cap gave way when keeping it made the
   take-off more than 3 min later: 8 of the 18 `wide` days, up to 17 min on `closure`.
-- **Arrivals have no cap.** On the ten days of the suite the longest stands 487 s (`switch` 15:52 m:0398, at the crossing hold of 18R/36L). On 50 other day and
+- **Arrivals have no cap.** On the nine days of the suite the longest stands 486 s (`switch` 15:52 m:0398, at the crossing hold of 18R/36L). On 50 other day and
   weather combinations 9 arrivals stand longer than 6 min, the longest 576 s (24 Nov, m:0064, end-around hold): departures decided before it use the junctions
   ahead. Before the last change it was 1,200 s, behind a parked aircraft that left later (§8).
 - **A parked aircraft in the way** (`parkedKept`): on 9 Dec with moved weather an A332 from 237 to 18R, and on 8 Dec with a constant south wind one from 246, touch the aircraft

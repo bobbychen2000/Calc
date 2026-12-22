@@ -77,6 +77,10 @@
    "icao": [
     "A21N"
    ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [],
    "pxm": 32.7,
    "files": {
     "hi": "KAL/a321@a21n-hi.webp",

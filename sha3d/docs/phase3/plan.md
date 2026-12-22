@@ -39,7 +39,7 @@ of an in-memory run on the gitignored observed-elsewhere tables.
 | `js/sim/inputs.js` | `simInputs(win = globalThis)` (reads the global only when called), operating-day window, local hour, totals, NOTAM queries (`noLandingAt`, `closedStands`) |
 | `js/sim/plan.js` | `buildDayPlan({day, inputs, stands, overlay = null, notams, gateTimes, prevEnd = null, opts}) -> DayPlan` exactly as §7.1 (fields added, none renamed), `typeInfo`, `endState` |
 | `js/sim/alloc.js` | stand allocation §2.4 (`allocate`, `standTable` with the per-side capacities, `closureWindows`) |
-| `js/sim/identity.js` | `checkOverlay(obj)`, `labelFor(movement, overlay, opts)` with the §6.1 texts, `dayLine`, `modelNote`, `repCandidates` (Q1, local only) |
+| `js/sim/identity.js` | `checkOverlay(obj)`, `labelFor(movement, overlay, opts)` with the §6.1 texts (the line of a simulated airline flight reworded on 22 December 2026: "airline and type follow the mix of Hongqiao flights seen at other airports"), `dayLine` (a day with published flight numbers says how many and from where), `modelNote`, `repCandidates` (Q1, local only) |
 | `tools/sim/observed_overlay.py` | LOCAL: the overlay of one day from `refs/cache/observed_elsewhere/sha_observed_<day>.json`, allow-listed fields only, stdout only |
 | `sha_live_server.py` | `GET /api/observed_elsewhere?day=` (loopback only unless `--identity-lan`; §5), `/api/ping` `features.identity`, banner line; METAR look-back `WX_HOURS` 26 h (§1.4) |
 | `tools/sim/test_observed_overlay.py`, `tools/live/test_relay.py` (+5) | overlay and endpoint tests on synthetic data; one overlay test reads the real local tables and is reported as skipped without them |
@@ -85,14 +85,14 @@ type of the same family. The airline weights are not merged: they mirror the per
 | Rotation pairing | the ready airframe whose gap is nearest its drawn gap (`pairPick` nearest); without one at most **50 ‰** of the fill departures take the airframe with the smallest shortfall that has the minimum turn (`rushCapPermille`, counted `stats.counters.rushed`); otherwise a night-stopper | inf | design §2.2 step 6 ("nearest a drawn turnaround"); round 1, F5 |
 | International / HMT | carriers based outside the mainland 100 %; MU, FM, CA a common **5.45 %** so that the full-day expectation is 6.3 % | inf | CAAC 2025: 6,978 international + 10,905 HMT of 282,692 |
 | Terminal rule | T1 = 9C, NS, MF and every international / HMT flight; T2 = other domestic | inf | SAA airline directory (field.md §2.2) |
-| Taxi estimates | T1 in 263 s / out 747 s; T2 in 757 s / out 691 s; business apron in 309 s / out 724 s | inf | route-table medians per side (P3-B) / 7 m/s + 60 s (arrival) or 390 s (push 120 + start-up 90 + queue 180) |
+| Taxi estimates | T1 in 263 s / out 747 s; T2 in 757 s / out 691 s; business apron in 309 s / out 728 s | inf | route-table medians per side (P3-B) / 7 m/s + 60 s (arrival) or 390 s (push 120 + start-up 90 + queue 180) |
 | Delays (tiers 3 and 4 only) | 80 % ±10 min, 15 % +15-60 min, 5 % +60-120 min | inf | design §2.2 step 8; never tier 2 or continuations (M10) |
 | Night | no scheduled movement 01:00-05:59 local; an arrival delayed into a no-landing window (F4551 + AD 2.20 2.1.6) is diverted to Pudong (counted, not drawn) | inf / AIP (mirror) | design §2.5 |
 | Stand buffer | [on − 10 min, off + 10 min] free: consecutive occupants of a stand or exclusive pair at least **10 min** apart | inf | design §2.4 |
 | Night-stop cap | at most 0.85 × usable(side) night-stoppers parked on a side (T1 41, T2 73); the rest go to the other side, counted | inf | design §2.2 step 7 (see deviation D2) |
 | Remote-first share | **50 ‰** of ground visits try their side's remote stands first, and every visit occupying more than **4 h** of the active day 06:00-01:00 (`longRemoteS`) | inf | calibrated to the caacnews 2023 bridge rate of about 72 % (76.5 % in a peak week, field.md §3.1); see D3 |
 | Business jets | 4 movements a day by 2 airframes (each departure takes its own arrival, 3-5 h later), types CL60 / C68A / CL35 / G280 (span ≤ 22.04 m) | inf | the business stands' `span_max` is 22.4-26.1 m (design §2.3 default 4 a day) |
-| Stand-ins | C919 → A320 model (span 35.8 m, length 38.9 m for the stand fit), AJ27 / C909 → CRJ900 model | sec / inf | design §2.3; the card note "3D model: Airbus A320 stand-in (no C919 model until Phase 4)" |
+| Stand-ins | C919 → A320 model (span 35.8 m, length 38.9 m for the stand fit), AJ27 / C909 → CRJ900 model | sec / inf | design §2.3; the card note "3D model: Airbus A320 stand-in (no C919 model yet)" |
 | Published rows | HKG 13 Nov: 12 rows (6 arrivals, 6 departures); TSA 14 Nov: 8 rows (4 + 4); 14 with a published actual time; TSA type for all 8 (first listed type) | obs (far end) / inf (SHA time) | DATA.GOV.HK, OGDL v1.0; 1 HKG row whose SHA time falls on the 12 Nov operating day is not used (Q1b: own date only) |
 | SHA time of a published row | far-end off-block + far taxi-out (HKG 15, TSA 10 min) + air time (HKG 6,639 s, TSA 4,207 s); departures the reverse (far taxi-in 8 / 5 min) | inf | air time = 1,195 s + 4.42 s/km × great-circle km (observed-elsewhere calibration, aggregate) |
 | NOTAM records | F4548-F4552, F4313, F4301, F4275 / F4276: ids, kinds, targets, expanded windows | obs (OD3 facts) | eAIP NOTAM Summary in force 2026-11-02 07:06Z; later NOTAMs not known |
@@ -150,15 +150,16 @@ rows OGDL v1.0 ("Taipei Songshan Airport, CAA Taiwan, OGDL v1.0"); the attributi
 ## 4. Results (aggregates)
 
 Public plans (no overlay; identical with `?identity=0` on the observed days), with the P3-E gate-times table and the P3-B
-route table `f3273304bb313e04` (sha256 prefix). The hashes of 12, 14 and 20 Nov are new in round 4 (business-jet pairing):
+route table `dc9f30b428ef70ce` (sha256 prefix). Hashes of 22 December 2026, working copy after 2eb9e15 (`test_plan.mjs`); the route table of the movement
+package's round 7 has other bytes than that of round 6 (`51c8b6a3afa71bda`) but the same links and lengths, so it gives the same five hashes:
 
 | Day | Plan hash | Movements (target 802) | Tier 3 | Night-stoppers T1 / T2 (parked T1 / T2) | Flow bound (with min. turn) | Cross-side | Diverted | Contact T1 / T2 |
 |---|---|---|---|---|---|---|---|---|
-| 10 Nov | `cc9e3987d51d4986` | 802 | 0 | 30 / 100 (48 / 82) | 91 (109) | 48 | 0 | 78.4 / 71.5 % |
-| 12 Nov | `d1e70edef050deb9` | 801 | 0 | 30 / 103 (47 / 86) | 91 (106) | 48 | 1 | 66.7 / 75.2 % |
-| 13 Nov | `c651deb4dc08858f` | 801 | 12 (HKG) | 33 / 101 (48 / 86) | 91 (105) | 29 | 1 | 65.8 / 73.6 % |
-| 14 Nov | `d955196d97c39ed4` | 801 | 8 (TSA) | 32 / 101 (47 / 86) | 91 (109) | 45 | 1 | 69.3 / 73.7 % |
-| 20 Nov | `0644830d1b6199b4` | 800 | 0 | 30 / 100 (46 / 84) | 93 (105) | 36 | 2 | 65.9 / 75.1 % |
+| 10 Nov | `193e38c0fb59a0a1` | 802 | 0 | 30 / 100 (48 / 82) | 91 (109) | 48 | 0 | 78.4 / 71.5 % |
+| 12 Nov | `6e861035e0f09d5e` | 801 | 0 | 30 / 103 (47 / 86) | 91 (106) | 48 | 1 | 66.7 / 75.2 % |
+| 13 Nov | `9a9ce093abb29fac` | 801 | 12 (HKG) | 33 / 101 (48 / 86) | 91 (105) | 29 | 1 | 65.8 / 73.6 % |
+| 14 Nov | `687a18924cfcd877` | 801 | 8 (TSA) | 32 / 101 (47 / 86) | 91 (109) | 45 | 1 | 69.3 / 73.7 % |
+| 20 Nov | `db4a863451064d11` | 800 | 0 | 30 / 100 (46 / 84) | 93 (105) | 36 | 2 | 65.9 / 75.1 % |
 
 The hashes change as soon as a new route table moves a taxi time by a second (7 m of median length).
 

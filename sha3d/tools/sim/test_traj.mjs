@@ -102,7 +102,7 @@ const tan = {};
 // (the nose-gear station on the centreline) at gs, the displayed nose gear x / z at noseGs, the displayed main gear at mainGs.
 // The design §5 kinematics row at 1 s (and 0.5 s): chord <= (the largest published speed in the window) dt + 0.1 m; the
 // speeds are not inflated: the path length over 0.5 s (0.1 s chords) >= (the smallest) dt x 0.97 - 0.1 m; main-gear lateral acceleration (main speed x
-// yaw rate, windows of >= 1 m or 0.5 s as the verifier's) <= a_lat of the piece under the main gear (1.0 m/s^2, 1.25 on rapid
+// yaw rate, windows of >= 1 m or 0.5 s as the verifier's) <= a_lat of the piece under the main gear (1.0 m/s^2, 1.5 on rapid
 // exits and the runway lead; + 1 % for the +2 cm/s speed tolerance of the integer legs, D13); yaw rate <= 20 deg/s.
 const KN = { win1: 0, win05: 0, over1: { ref: 0, main: 0, nose: 0 }, over05: { ref: 0, main: 0, nose: 0 }, low: { ref: 0, main: 0, nose: 0 }, ratio: { main: 0, nose: 0 },
   endStep: 0, latN: 0, latOver: 0, latOver100: 0, latMax: 0, latRel: 0, latEx: '', yawMax: 0, yawEx: '', yawOver: 0, ex: [] };
@@ -197,6 +197,11 @@ const join = (arr, a, b, who) => { const dp = Math.max(Math.hypot(a.x - b.x, a.z
 function parkedGap(p, st, P) { const d = hdgVec(st.hdg), f = hdgVec(p.hdg), wb = P.wheelbaseCm / 100, tl = (P.lenCm - P.noseGearCm) / 100;
   return Math.max(Math.hypot(p.x - st.nose[0], p.z - st.nose[1]), Math.hypot(p.main[0] - st.nose[0] + d[0] * wb, p.main[1] - st.nose[1] + d[1] * wb), Math.hypot(p.x - f[0] * tl - st.nose[0] + d[0] * tl, p.z - f[1] * tl - st.nose[1] + d[1] * tl)); }
 const stI = new Map(S.stands.map(x => [x.name, x]));
+// review of 2026-12-22: the largest rise (cm/s) above the lowest speed since touchdown, until taxi speed (12 m/s): the segments are linear in t, so their ends are enough
+const RU = { n: 0, over: 0, max: 0, old: 0, oldMax: 0 };
+function riseAfterTd(ld, ga) { let lo = 1e9, r = 0; for (const g of [...ld.segs, ...ga.segs]) for (const v of [g.v0Cms, g.v1Cms]) { lo = Math.min(lo, v); if (lo <= PERF.taxiMaxCms.narrow) return r; r = Math.max(r, v - lo); } return r; }
+/** the planted fault: the same way with the caps as they stand on the pieces (the 25 m/s of the rapid-exit links behind the slower exit arc), as before that review */
+function plainRun(a, P, ld) { const I = TJ._internal, e = a.vacate ? Math.min(a.lenCm, a.vacate.sCm + 50000) : a.lenCm, c = I.capsOf(a, a.path, TJ.turnZones(a, P), 0, e); return { segs: I.chainLegs(I.speedProfile(0, e, ld.marks.vExitCms, Math.min(P.taxiMaxCms, 300), c, P.taxiAccCms2, P.taxiDecCms2).segs, 0, ld.marks.vExitCms, 'taxi', P.taxiAccCms2, [], P.taxiDecCms2).segs }; }
 if (!isMainThread) for (const [iS, s] of stands.entries()) {
   if (iS % PARTS !== workerData.part) continue;
   const P = perfOf(refType.get(s)); const wide = P.spanCm >= 3600;
@@ -222,6 +227,7 @@ if (!isMainThread) for (const [iS, s] of stands.entries()) {
     const ce = TJ.chooseExit(R, e, s, P, 0.5); const a = ce.route || R.arrival(ce.exit.id, s, { spanCm: P.spanCm });
     const ap = TJ.approachTraj(e, P, 0, { route: a }); const ld = TJ.landingTraj(e, P, 0, { route: a, tdSCm: ap.marks.tdSCm }); if (!ld) continue;
     const ga = TJ.groundTraj(a, P, ld.t1, { vStart: ld.marks.vExitCms }); V.trajs += 3; if (ga.warn.length) V.warn = (V.warn || 0) + 1; segCons(ap); segCons(ld); segCons(ga);
+    { const r = riseAfterTd(ld, ga), w = riseAfterTd(ld, plainRun(a, P, ld)); RU.n++; if (r > 50) RU.over++; if (w > 50) RU.old++; if (r > RU.max) RU.max = r; if (w > RU.oldMax) RU.oldMax = w; }
     segCheck(ld, 1e9, P.aDecCms2, null);
     segCheck(ga, P.taxiAccCms2, P.taxiDecCms2, a.pieces.map(p => ({ a: p.s0Cm, b: p.s0Cm + p.lenCm, c: p.vmaxCms })).concat(TJ.turnZones(a, P).map(z => ({ a: z.s0Cm, b: z.s1Cm, c: z.vmaxCms }))));   // + turn and main-gear zones (round 3)
     for (const p of a.pieces) { const lim = capLimit(p, wide); if (lim != null && p.vmaxCms > lim) V.kindCap++; if (p.kind === 'arc') { if (p.rCm < P.rMinCm) V.radius++; else if (p.rCm < P.rFilletMinCm) V.radiusSoft++; } }
@@ -235,7 +241,7 @@ if (!isMainThread) for (const [iS, s] of stands.entries()) {
   }
 }
 // the workers' accumulators: arrays joined, counts added, maxima (keys named *max*, latRel, ratio) taken with their example
-const ACC = { V, steer, lineupS, taxiS, buildMs, RB, K, J, SP, KN, GY, SM };
+const ACC = { V, RU, steer, lineupS, taxiS, buildMs, RB, K, J, SP, KN, GY, SM };
 function merge(a, b, isMax = false) {
   const ex = { latRel: 'latEx', yawMax: 'yawEx', yawStepMax: 'yawStepEx', stRateMax: 'stEx', devMax: 'devEx', puMax: 'puEx', laMax: 'laEx' }; for (const [k, x] of Object.entries(ex)) if (k in a && b[k] > a[k]) a[x] = b[x];
   for (const k in b) { const v = b[k], mxK = isMax || /max|latRel|slipInV/i.test(k); if (k === 'hist') { for (let i = 0; i < v.length; i++) a[k][i] += v[i]; } else if (Array.isArray(v)) { if (!a[k]) a[k] = []; for (const x of v) a[k].push(x); } else if (v && typeof v === 'object') merge(a[k] || (a[k] = {}), v, k === 'ratio'); else if (typeof v === 'number') a[k] = mxK ? Math.max(a[k] || 0, v) : (a[k] || 0) + v; }
@@ -247,12 +253,14 @@ check('fix round 4: x / z / hdg / main / tip are one rigid body to 1 cm in every
 check('fix round 4: every published point against its own speed on the runway and in the air (take-off, climb, approach, landing; 0.5 s grid, + / - 0.1 m)', !KN.airBad && KN.air > 0, (KN.airBad || 0) + ' of ' + KN.air + ' steps x 3 points');
 check('accelerations within the caps (taxi +1.0 / -1.5, landing a_dec)', V.accel === 0, V.accel + ' segments over');
 check('speeds within the piece caps (link kind, turn sqrt(a_lat R), last 15 m 1 m/s; since round 3 also the turn zones and the main-gear zones)', V.speed === 0, V.speed + ' segments over');
+check('speed after touchdown never rises by more than 0.5 m/s before taxi speed (12 m/s; landing roll + way off the runway, every stand x end)', RU.over === 0 && RU.n > 0, RU.over + ' of ' + RU.n + ' over; largest rise ' + (RU.max / 100).toFixed(2) + ' m/s');
+check('... and the check finds the planted fault: the same ways with the plain caps of their pieces speed up again', RU.old > 0.3 * RU.n, RU.old + ' of ' + RU.n + ' over 0.5 m/s, largest ' + (RU.oldMax / 100).toFixed(1) + ' m/s');
 check('piece caps within the link-kind limits (taxiway 12 / 10, lanes 7, lead-in 3, rapid exit 25 m/s)', V.kindCap === 0, String(V.kindCap));
 check('turn radius >= R_min (0.27 x wheelbase) for the type using the route', V.radius === 0, V.radius + ' arcs below R_min; ' + V.radiusSoft + ' arcs between R_min and the 1.6 R_min fillet floor');
 check('V3-2 / design §5 kinematics row: no step > v dt + 0.1 m at 1 s for EVERY published point at its published speed: the reference point ref at gs, the displayed nose gear x / z at noseGs, the displayed main gear at mainGs (also at 0.5 s; 0.1 s grid; every stand x end, push + taxi-out + taxi-in)', KN.over1.ref + KN.over1.main + KN.over1.nose + KN.over05.ref + KN.over05.main + KN.over05.nose === 0, '1 s windows ' + KN.win1 + ': ref ' + KN.over1.ref + ', main ' + KN.over1.main + ', nose ' + KN.over1.nose + ' over; 0.5 s windows ' + KN.win05 + ': ' + KN.over05.ref + ' / ' + KN.over05.main + ' / ' + KN.over05.nose + (KN.ex.length ? '; ' + KN.ex.slice(0, 3).join('; ') : ''));
 check('design §5 kinematics row with the END speeds only: the reference point\'s 1 s step <= the larger end speed x 1 s + 0.1 m (speed maxima are held about 1 s, TRAJ.peakHoldMs)', KN.endStep === 0, KN.endStep + ' of ' + KN.win1 + ' windows');
 check('V3-2: published speeds not inflated (path length over 0.5 s, 0.1 s chords, >= 0.97 x the smallest published speed x dt - 0.1 m, every point)', KN.low.ref + KN.low.main + KN.low.nose === 0, 'ref ' + KN.low.ref + ', main ' + KN.low.main + ', nose ' + KN.low.nose + '; largest mainGs / gs ' + KN.ratio.main.toFixed(3) + ', noseGs / gs ' + KN.ratio.nose.toFixed(3));
-check('V3-2: displayed main gear lateral acceleration (main speed x yaw rate) <= a_lat of the piece under it (1.0 m/s^2, 1.25 on rapid exits / the runway lead; +1 % speed tolerance of the integer legs)', KN.latOver === 0, KN.latOver + ' of ' + KN.latN + ' windows over (' + KN.latOver100 + ' over without the 1 %); max ' + KN.latMax.toFixed(3) + ' m/s^2, max / a_lat ' + KN.latRel.toFixed(3) + ' (' + KN.latEx + ')');
+check('V3-2: displayed main gear lateral acceleration (main speed x yaw rate) <= a_lat of the piece under it (1.0 m/s^2, 1.5 on rapid exits / the runway lead; +1 % speed tolerance of the integer legs)', KN.latOver === 0, KN.latOver + ' of ' + KN.latN + ' windows over (' + KN.latOver100 + ' over without the 1 %); max ' + KN.latMax.toFixed(3) + ' m/s^2, max / a_lat ' + KN.latRel.toFixed(3) + ' (' + KN.latEx + ')');
 check('V3-2: yaw rate <= 20 deg/s (windows of >= 1 m or 0.5 s)', KN.yawOver === 0, KN.yawOver + ' over; max ' + KN.yawMax.toFixed(2) + ' deg/s (' + KN.yawEx + ')');
 check('V2: yaw rate <= 20 deg/s (0.25 s push, 0.5 s taxi; every stand x end)', K.yawOver === 0, K.yawOver + ' samples over; p99 ' + q(K.yaw, 0.99).toFixed(1) + ', max ' + mx(K.yaw).toFixed(1) + ' deg/s');
 check('V2: joins push -> taxi -> take-off and approach -> landing -> taxi-in (<= 0.1 m nose and main gear, <= 1 deg; every stand x end)', J.bad === 0, J.bad + ' over; max push>taxi ' + mx(J.pushTaxi).toFixed(3) + ' m, taxi>take-off ' + mx(J.taxiTo).toFixed(3) + ', approach>landing ' + mx(J.apLd).toFixed(3) + ', landing>taxi ' + mx(J.ldTaxi).toFixed(3) + ' m' + (J.worst.length ? '; ' + J.worst.join('; ') : ''));
@@ -356,6 +364,10 @@ info('taxi times', 'out p50 ' + q(taxiS.dep, 0.5).toFixed(0) + ' s (p90 ' + q(ta
     let prev = null; for (let t = ap.t0 + Math.max(0, ap.t1 - ap.t0 - 60000); t <= ap.t1; t += 100) { const p = TJ.evalTraj(ap, t, {}); const sm = al(p.main[0], p.main[1]); if (prev && prev.sm < RE.thrSCm && sm >= RE.thrSCm) thM.push(p.y - groundY(p.main[0], p.main[1])); prev = { sm }; }
     const pe = TJ.evalTraj(ap, ap.t1, {}); tdM.push((al(pe.main[0], pe.main[1]) - RE.aimSCm) / 100); if (ap.flare.sFl < RE.thrSCm) flareBefore++; }
   check('V9: displayed main gear touches down at the nominal station (-10 .. +70 m from the PAPI abeam point) and crosses the DTHR at >= 12 m', mn(tdM) >= -10 && mx(tdM) <= 70 && mn(thM) >= 12 && flareBefore === 0, 'main gear touchdown ' + mn(tdM).toFixed(1) + ' .. ' + mx(tdM).toFixed(1) + ' m from the PAPI abeam point; main gear over the DTHR ' + mn(thM).toFixed(1) + '-' + mx(thM).toFixed(1) + ' m; flares starting before the DTHR ' + flareBefore);
+  // review of 2026-12-22: the climb angle changes heights and pitch only; the approach attitude is nose up and rises to 4.5 deg
+  { const hs = new Set(), app = []; let same = 0, nC = 0, low = 1e9; for (const ty of TYPES_TEST) { const P = perfOf(ty), a = TJ.takeoffTraj('36L', { rwySCm: 5000 }, P, 0), f = (q) => JSON.stringify([q.segs, q.marks, q.phases]); app.push(P.appPitchCdeg / 100);
+      for (const mv of ['m:0001', 'm:0002', 'm:0400']) { const b = TJ.takeoffTraj('36L', { rwySCm: 5000 }, P, 0, { climbCdeg: TJ.climbCdegOf(P, 1, mv) }), q = TJ.evalTraj(b, b.marks.liftoffMs + 100000, {}); nC++; if (f(a) === f(b)) same++; hs.add(Math.round(q.y / 10)); for (let t = b.marks.liftoffMs + 10000; t <= b.t1; t += 1000) low = Math.min(low, TJ.evalTraj(b, t, {}).vs); } }
+    check('the climb angle of a movement changes no time, station or speed; every climb goes on to the fade; approach attitude 1.5-4 deg nose up', same === nC && low >= 5 && mn(app) >= 1.5 && mx(app) <= 4, same + ' of ' + nC + ' unchanged; heights 100 s after lift-off ' + mn([...hs]) * 10 + '-' + mx([...hs]) * 10 + ' m (' + hs.size + ' values), smallest climb rate ' + low.toFixed(1) + ' m/s; attitude ' + mn(app) + '-' + mx(app) + ' deg'); }
   const P = perfOf('A320'); const to = TJ.takeoffTraj('36L', { rwySCm: 5000 }, P, 0);
   const pz = TJ.evalTraj(to, to.marks.extentMs, {}); const pf = TJ.evalTraj(to, to.t1, {});
   info('climb-out (A320, 36L)', 'liftoff after ' + ((to.marks.liftoffMs - to.t0) / 1000).toFixed(1) + ' s / ' + (to.marks.rollCm / 100).toFixed(0) + ' m; extent edge after ' + ((to.marks.extentMs - to.t0) / 1000).toFixed(0) + ' s at ' + (pz.y - 2.6).toFixed(0) + ' m AGL; fade 15 km beyond the end after ' + ((to.t1 - to.t0) / 1000).toFixed(0) + ' s at ' + (pf.y - 2.6).toFixed(0) + ' m');

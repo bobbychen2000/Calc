@@ -20,6 +20,7 @@ import { standTable } from './alloc.js';
 import { makeRouter } from './router.js';
 import { perfOf } from './perf.js';
 import { buildDayPlan } from './plan.js';
+import { daySeed } from './rng.js';
 import * as TJ from './traj.js';
 import { TYPES, ICAO_TYPES } from '../aircraft/types.js';
 import { typeForIcao } from '../aircraft/fit.js';
@@ -57,7 +58,7 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
   const newScheduler = () => (imported ? new DayStore({ plan, timeline, stands, gateTimes, perf, router, routeTable, params: params.sched || {} }) : live());
   const live = () => new Scheduler({ plan, shape, router, routerFor, routers: () => new Set(variants.values()), perf, notamIx: nx, timeline, stands, standTable: T, gateTimes, runwayEnds: routeTable.runwayEnds, params: params.sched || {} });
   sch = newScheduler(); if (imported) for (const t of new Set(plan.movements.map(m => m.icao))) typeForIcao(t);   // (the Scheduler looks at every type; the generic business jets enter TYPES only then, and the parked pose reads them there)
-  const afOf = new Map(plan.airframes.map(a => [a.id, a]));
+  const afOf = new Map(plan.airframes.map(a => [a.id, a])), seed = daySeed(plan.day);
 
   // ---- committing
   function commitUntil(t, budgetMs = Infinity) {
@@ -88,7 +89,7 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
     const p = perf(rec.m.icao); const F = sch.fixedRoute(rec); const R = F ? null : routerFor(rec.variant); const stops = rec.stops.map(s => ({ sCm: s.sCm, untilMs: s.b, why: s.kind }));
     if (rec.role === 'dep') {
       const route = F || R.departure(rec.stand, rec.end, { entry: rec.entry, spanCm: p.spanCm });
-      q = [TJ.pushTraj(route, p, rec.off, {}), TJ.groundTraj(route, p, rec.taxi0, { stops, leadinStop: false }), TJ.takeoffTraj(rec.end, route.lineup, p, rec.roll, { route })];
+      q = [TJ.pushTraj(route, p, rec.off, {}), TJ.groundTraj(route, p, rec.taxi0, { stops, leadinStop: false }), TJ.takeoffTraj(rec.end, route.lineup, p, rec.roll, { route, climbCdeg: TJ.climbCdegOf(p, seed, rec.id) })];
     } else {
       const route = F || R.arrival(rec.exitId, rec.stand, { spanCm: p.spanCm }) || router.arrival(rec.exitId, rec.stand, { spanCm: p.spanCm });
       const app = TJ.approachTraj(rec.end, p, rec.td, { tdOffsetCm: rec.tdOffsetCm, route });

@@ -97,6 +97,8 @@ function loftSurface(g, stations, n, col, ext, opts = {}) {
   }
 }
 
+/** wing-tip fences, not sharklets: the detailed models of these types have them (js/aircraft/types.js derives the three from the neo) */
+const FENCED = new Set(['a319', 'a320', 'a321']);
 export function buildAircraft(typeName, lod = 1) {
   const T = TYPES[typeName]; const { L, R, Hc, xMain } = T;
   const X = (xn) => xMain - xn; // nose-based distance -> local x
@@ -106,7 +108,7 @@ export function buildAircraft(typeName, lod = 1) {
   const hi = lod > 0.5;
   // ---------- fuselage (two half-ellipses per section) ----------
   const nAround = hi ? 56 : 18, nAlong = hi ? 110 : 30;
-  const W = T.wing;
+  const W = FENCED.has(typeName) ? { ...T.wing, tip: 'fence', tipH: 1.7 } : T.wing;
   {
     const base = body.nv; const xs = [];
     for (let i = 0; i <= nAlong; i++) { const u = i / nAlong;
@@ -309,7 +311,7 @@ export function buildAircraft(typeName, lod = 1) {
   const tipY = wingY(semi) + (W.tipH || 0) * (W.tip === 'raked' ? 0.05 : 0.08);
   // a plain tip (no device: 737-600, 777-200 / -200ER; tip 'plain' / none) ends at semi, where the lights sit on the tip
   // fairing (close-out round 4, fix round 2, verifier finding 4: the device offset put them 0.60 m outboard of the tip)
-  const plainTip = !W.tip || W.tip === 'plain' || W.tip === 'none';
+  const plainTip = !W.tip || W.tip === 'plain' || W.tip === 'none' || W.tip === 'fence';
   const tipZ = semi + (W.tip === 'raked' ? W.tipH * 0.9 : plainTip ? 0 : 0.4), out = plainTip ? 0.05 : 0.2;
   // raked tip: its leading edge sweeps aft of the straight wing LE line (tip loft above at t = 1: x = LE(semi) - 1.05 tipH),
   // so the navigation light sits at the loft's tip, not on the extended LE line (1.5 m ahead of the tip, review round 1)

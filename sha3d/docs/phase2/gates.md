@@ -1121,3 +1121,16 @@ CLAUDE.md conventions).
    (lead) plus `TOWER_CAM` back to 16:9 / 90 m.
 3. Main-pass masts still show 50-59 px heads (1280 x 720) at 55-65 m beside some remote stands (284 / 280 / 326 / 301 / 305)
    and at 256 (rotunda line); the main pass was left as designed (ranking it did not help, above).
+
+## After the end-to-end review of Phase 3 (2026-12-22): catering truck, fuel truck
+
+- Catering truck (`js/live/gate_system.js` `placeGen`): it stands square to door 2, 1 m behind the door's station. Where an engine is close behind
+  that door it now stands further forward, so that its side is about 1 m or more clear of the engine's front [inf]:
+  - A321 family and 757: up to 0.9 m. The gap was 0.29 m at the A21N, 0.49 m at the A321 and 0.07 m at the 757 by the table of `types.js`, and the
+    0.3 m test then often refused the truck.
+  - 787: 1.4 m, to 0.4 m ahead of the door's station. The drawn nacelles begin some 5 m ahead of the place `js/aircraft/types.js` gives, so the
+    collision test did not see that the truck touched the engine (stand 268, 20 Nov 10:00, from above); now about 1.3 m are free between
+    them in the same picture.
+- Fuel truck (`js/world/gates.js`): a dark frame under the tank and the cab; without it the tank hung in the air.
+- Neither changes a dock time: `build_gate_times.mjs` in a scratch copy gave the same table (only `inputs_sha256_16` differs), and
+  `test_gate_sync.mjs` passed there (34 of 34). The stored mast placement stays valid (no console warning).

@@ -30,7 +30,7 @@
  },
  "output": {
   "file": "data/sha_routes.json",
-  "sha256_16": "51c8b6a3afa71bda",
+  "sha256_16": "dc9f30b428ef70ce",
   "bytes": 512752,
   "licence": "ODbL 1.0 (derivative database of OSM through the taxi graph); runwayEnds / variants.F4552: short cited facts, not covered by ODbL"
  },

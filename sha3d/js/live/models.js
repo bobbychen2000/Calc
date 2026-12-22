@@ -17,25 +17,55 @@ for (const k of ['b772', 'b77w']) MODEL_SOURCES[k] = () => {
 };
 export const KIND = { paint: 0, glass: 1, metal: 2, dark: 3, light: 4 };
 
+// A load that failed leaves its cache and is asked for again by the aircraft that needs it: after retryMs, or at once when the browser says that the network is back
+// (review of 2026-12-22: one short loss left aircraft in the simple shape, or without their airline's paint, until the page was opened again).
+// onLoss: called once per loss (js/live/traffic.js shows a message); a loss ends with the browser's 'online' event, or with a load that works 30 s after the last failure
+export const NET = { retryMs: 10000, onLoss: null, lost: false, at: 0, epoch: 0 };
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => { NET.epoch++; NET.lost = false; });
+/** the answer of a request (or its body); no answer at all counts as a loss of the network */
+async function net(p) {
+  try { const v = await p; if (NET.lost && performance.now() - NET.at > 3 * NET.retryMs) NET.lost = false; return v; }
+  catch (e) { NET.at = performance.now(); if (!NET.lost) { NET.lost = true; if (NET.onLoss) NET.onLoss(); } throw e; }
+}
+/** after a failure -> () => true as soon as it may be tried again */
+export function retryLater() { const t = performance.now() + NET.retryMs, e = NET.epoch; return () => NET.epoch !== e || performance.now() >= t; }
+
 async function gunzip(buf) {
   if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot decompress models (DecompressionStream missing).');
   const ds = new DecompressionStream('gzip');
   return await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();
 }
 
-function srgbTexture(src) {
+/** an empty colour texture with room for its mip levels, bound */
+function emptySrgb(w, h) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  const w = src.width, h = src.height;
-  const levels = Math.floor(Math.log2(Math.max(w, h))) + 1;
-  gl.texStorage2D(gl.TEXTURE_2D, levels, gl.SRGB8_ALPHA8, w, h);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.SRGB8_ALPHA8, w, h);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  gl.generateMipmap(gl.TEXTURE_2D);
   const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-  return { tex: t, w, h };
+  return { tex: t };
+}
+function srgbTexture(src) {
+  const w = src.width, h = src.height, t = emptySrgb(w, h);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+  return { ...t, w, h };
+}
+// Every stretched version of a model (737-700 / -800 / MAX, A321 / A321neo, 787-9 / -10, ...) shows the same pictures: they are uploaded once. On the low tier (phones) nothing is
+// larger than TEX.max pixels, and the livery atlas of a model (2048 x 2048 = 22 MB, only seen on an aircraft without a painted livery) half of that. Set by js/live/traffic.js before the first model
+export const TEX = { max: Infinity };
+const modelTex = new Map();   // 'a333:0@1024' -> Promise<texture>
+function modelTexture(head, raw, B, i) {
+  const t = head.textures[i], max = head.atlas && i === 0 ? TEX.max / 2 : TEX.max, k = head.key + ':' + i + '@' + max; let p = modelTex.get(k);
+  if (!p) { modelTex.set(k, p = decodeImage(new Uint8Array(raw, B + t.offset, t.length), MIME[t.fmt] || 'image/jpeg').then(im => { let o = srgbTexture(im.img); im.close(); while (Math.max(o.w, o.h) > max) { const h = halved(o); if (!h) break; o = h; } return o; })); p.catch(() => modelTex.delete(k)); }
+  return p;
+}
+/** a texture of half the size, its first mip level copied on the graphics chip (no canvas: that would lose the colours under a transparent alpha); the large one is freed. null: not possible */
+function halved(o) {
+  const w = o.w >> 1, h = o.h >> 1, fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.tex, 1);
+  let out = null; if (w && h && gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) { out = { ...emptySrgb(w, h), w, h }; gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h); gl.generateMipmap(gl.TEXTURE_2D); gl.deleteTexture(o.tex); }
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.deleteFramebuffer(fb); return out;
 }
 const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
 async function decodeImage(bytes, type) {
@@ -105,10 +135,7 @@ export async function decodeModel(buf, stretch = null) {
   const tip = wingTip(pos, zq, nv, mn, mx);
   const mesh = new Mesh({ pos, nrm, uv, col, extra, idx: idx.slice(0, nIdx) });
   const textures = [];
-  for (const t of head.textures) {
-    const im = await decodeImage(new Uint8Array(raw, B + t.offset, t.length), MIME[t.fmt] || 'image/jpeg');
-    textures.push(srgbTexture(im.img)); im.close();
-  }
+  for (let i = 0; i < head.textures.length; i++) textures.push(await modelTexture(head, raw, B, i));
   const white = { tex: null };
   const atlas = !!head.atlas;
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
@@ -321,7 +348,7 @@ function lightAnchors(pos, nv, mn, mx, R0) {
 }
 async function sourceBytes(src) {
   if (typeof src === 'function') src = await src();
-  if (typeof src === 'string') { const r = await fetch(src); if (!r.ok) throw new Error('model fetch ' + r.status); return await r.arrayBuffer(); }
+  if (typeof src === 'string') { const r = await net(fetch(src)); if (!r.ok) throw new Error('model fetch ' + r.status); return await net(r.arrayBuffer()); }
   return src;
 }
 // the model file of `key`, fetched once and shared by every stretched variant decoded from it (737-700/-800/-900/MAX on
@@ -354,7 +381,7 @@ export function getModel(key, stretch) {
       const m = await decodeModel(await keyBytes(key), stretch);
       p._value = m; return m;
     })();
-    cache.set(ck, p);
+    cache.set(ck, p); p.catch(() => { if (cache.get(ck) === p) cache.delete(ck); });
   }
   return cache.get(ck);
 }
@@ -364,15 +391,14 @@ export function getModel(key, stretch) {
 // the sharp ones of the aircraft near the camera come from sharpLivery() below, within a budget
 const livCache = new Map();
 async function loadLivery(url, wanted = () => true) {
-  const r = await fetch(url); if (!r.ok) throw new Error('livery fetch ' + r.status + ' ' + url);
-  const im = await decodeImage(new Uint8Array(await r.arrayBuffer()), MIME[url.split('.').pop()] || 'image/webp');
+  const r = await net(fetch(url)); if (!r.ok) throw new Error('livery fetch ' + r.status + ' ' + url);
+  const im = await decodeImage(new Uint8Array(await net(r.arrayBuffer())), MIME[url.split('.').pop()] || 'image/webp');
   const t = wanted() ? srgbTexture(im.img) : null; im.close(); return t;
 }
 export function getLiveryTexture(url) {
   if (!livCache.has(url)) {
     const p = loadLivery(url);
-    p.catch(e => console.log('livery load failed', url, e.message));
-    livCache.set(url, p);
+    livCache.set(url, p); p.catch(e => { if (livCache.get(url) === p) livCache.delete(url); console.log('livery load failed', url, e.message); });
   }
   return livCache.get(url);
 }
@@ -387,7 +413,7 @@ function drop(url, e) { sharp.delete(url); sBytes -= e.bytes; e.gone = true; if 
 /** the sharp texture of `url` for an aircraft d metres away (0: it must have it) -> the texture; undefined: it is coming; null: not now (no room, or it failed) */
 export function sharpLivery(url, d) {
   const now = performance.now(); sClock += Math.min(50, now - sLast); sLast = now;             // (a clock that stands still while the page does)
-  let e = sharp.get(url);
+  let e = sharp.get(url); if (e && e.failed && e.retry()) { sharp.delete(url); e = null; }
   if (e) { if (d <= e.d || sClock - e.dAt > 300) { e.d = d; e.dAt = sClock; } e.last = sClock; return e.tex || (e.failed ? null : undefined); }
   if (sBusy >= 2) return undefined;
   const need = sizeOf(url); if (d > 0 && sClock < sNoRoom) return null;
@@ -397,7 +423,7 @@ export function sharpLivery(url, d) {
     drop(worst, sharp.get(worst));
   }
   e = { tex: null, bytes: need, d, dAt: sClock, last: sClock, failed: false, gone: false }; sharp.set(url, e); sBytes += need; sBusy++;
-  loadLivery(url, () => !e.gone).then(t => { e.tex = t; }).catch(err => { e.failed = true; if (!e.gone) { sBytes -= e.bytes; e.bytes = 0; } console.log('livery load failed', url, err.message); }).finally(() => { sBusy--; });
+  loadLivery(url, () => !e.gone).then(t => { e.tex = t; }).catch(err => { e.failed = true; e.retry = retryLater(); if (!e.gone) { sBytes -= e.bytes; e.bytes = 0; } console.log('livery load failed', url, err.message); }).finally(() => { sBusy--; });
   return undefined;
 }
 export function sharpInfo() { let n = 0; for (const e of sharp.values()) if (e.tex) n++; return { n, bytes: sBytes, budget: SHARP.budget, busy: sBusy, small: livCache.size }; }

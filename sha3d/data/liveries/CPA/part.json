@@ -83,6 +83,12 @@
    "icao": [
     "A333"
    ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [
+    "Cinzel 700"
+   ],
    "pxm": 20.1,
    "files": {
     "hi": "CPA/a333-hi.webp",

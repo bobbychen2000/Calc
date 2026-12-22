@@ -16,7 +16,7 @@ BRAND = dict(
     refs=[photo(201287996, 'Windmemories', 'CC BY-SA 4.0', 2026, '737-800, port side'), photo(187602528, 'Windmemories', 'CC BY-SA 4.0', 2026, '737-800, starboard side')],
     evidence=dict(layout='measured on photo (737-800)', titles='measured on photo (737-800)', tail='as Hainan Airlines, compared with both photos'),
     lettering='Chinese title: Noto Sans SC ExtraBold (OFL); English title: Archivo Bold (OFL); both nearest free faces; the bird is our own drawing',
-    unknown=['the A320neo itself: scheme and places are taken from the 737-800'],
+    transferred=dict(A20N='737-800'), unknown=['the A320neo itself: scheme and places are taken from the 737-800'],
     runtime=dict(top=C['white'], belly=C['white'], tail=C['red'], tail2=C['yellow'], eng=C['white'], tip=C['red'], stripe=C['red'], bellyLine=-1.0),
 )
 

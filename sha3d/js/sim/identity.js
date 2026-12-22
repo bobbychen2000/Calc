@@ -89,7 +89,7 @@ export function labelFor(m, overlay, opts = {}) {
     row: `${airlineShort(I, m.airline)} · ${type}`,
     lines: [m.side === 'BIZ'
       ? 'Simulated flight (inferred): a generic business jet on the business apron. No flight number or registration is known for it.'
-      : 'Simulated flight (inferred): airline and type follow the Hongqiao mix. No flight number or registration is known for it.'],
+      : 'Simulated flight (inferred): airline and type follow the mix of Hongqiao flights seen at other airports. No flight number or registration is known for it.'],
   });
   if (m.tier === 'oe') {
     const rec = overlay && overlay.records ? overlay.records.find(r => r.uid === m.ident) : null;
@@ -143,6 +143,8 @@ export function labelFor(m, overlay, opts = {}) {
 export function dayLine(plan, overlay, inputs) {
   const n = plan && plan.tiers ? plan.tiers.oe : 0;
   if (overlay && n > 0) return `Identities: ${n} flights observed elsewhere on this day (local data)`;
+  const pub = plan && plan.tiers ? plan.tiers.pub : 0;
+  if (pub > 0) return `${pub} flight numbers of this day come from published airport schedules (Hong Kong, Taipei Songshan). All other aircraft: airline and type only.`;
   const obs = (inputs && inputs.params && inputs.params.observedDays) || ['2026-11-10', '2026-11-12'];
   if (plan && obs.includes(plan.day)) return 'Identities of flights observed elsewhere on this day are not in this copy (local data only).';
   const days = obs.map(fmtDay);

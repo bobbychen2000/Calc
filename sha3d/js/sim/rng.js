@@ -28,7 +28,7 @@ export function splitmix32(x) {
 /** draw purposes (constants, so that two draws for one slot never share a stream) */
 export const PURPOSE = Object.freeze({
   TIME: 0x1001, AIRLINE: 0x1002, TYPE: 0x1003, DELAY_BAND: 0x1004, DELAY_VAL: 0x1005, TURN: 0x1006, INTL: 0x1007,
-  SHUFFLE: 0x1008, BIZ: 0x1009, STAND: 0x100a, CONT: 0x100b,
+  SHUFFLE: 0x1008, BIZ: 0x1009, STAND: 0x100a, CONT: 0x100b, CLIMB: 0x100c,   // CLIMB: the climb angle that is drawn (traj.js climbCdegOf), no part of the plan
 });
 
 export const daySeed = (day) => fnv1a32('sha3d-plan|v' + PLAN_VERSION + '|' + day);

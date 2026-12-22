@@ -80,6 +80,13 @@
    "icao": [
     "B738"
    ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Montserrat 700",
+    "Zhi Mang Xing 400"
+   ],
    "pxm": 36.1,
    "files": {
     "hi": "HBH/b738-hi.webp",

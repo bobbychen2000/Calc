@@ -23,6 +23,7 @@ uniform vec3 uSkyUp;         // ambient irradiance from upper hemisphere
 uniform vec3 uSkyHorizon;
 uniform vec3 uGroundBounce;
 uniform sampler2D uSkyTex;   // equirect sky+clouds env (HDR)
+uniform float uSkyGain;      // the sky's light now against that of its picture (js/renderer.js followSky; 1 right after a refresh)
 uniform float uTime;
 uniform vec4 uFog;           // x: density at sea level (1/m), y: height falloff (1/m), z: mie strength, w: max opacity
 uniform vec4 uCloud;         // x: coverage, y: base height, z: scale, w: shadow strength
@@ -32,7 +33,7 @@ uniform sampler2D uNoise;
 const float PI = 3.14159265;
 
 vec2 dirToEquirect(vec3 d){ float u = atan(d.x, -d.z) / (2.0*PI) + 0.5; float v = acos(clamp(d.y,-1.,1.)) / PI; return vec2(u, v); }
-vec3 skyEnv(vec3 d, float lod){ return textureLod(uSkyTex, dirToEquirect(normalize(d)), lod).rgb; }
+vec3 skyEnv(vec3 d, float lod){ return textureLod(uSkyTex, dirToEquirect(normalize(d)), lod).rgb * uSkyGain; }
 
 float cloudDensityAt(vec2 xz){
   vec2 uv = (xz + uCloudWind * uTime) / uCloud.z;
@@ -47,6 +48,13 @@ float cloudShadow(vec3 wp){
   return 1.0 - uCloud.w * cloudDensityAt(p);
 }
 
+// The horizontal direction in which a ray's haze looks up the horizon sky: the ray's own, but a ray steeply down looks at no horizon, so it
+// turns to the horizon beside the sun; else a low sun put a bright patch on the ground seen from above (Top view, mist) [inf]
+vec2 hazeAzimuth(vec3 rd){
+  float k = smoothstep(0.6, 0.95, -rd.y); if (k <= 0.0) return rd.xz;
+  vec2 q = vec2(-uSunDir.z, uSunDir.x) / max(length(uSunDir.xz), 1e-3), h = rd.xz / max(length(rd.xz), 1e-4); return mix(h, dot(q, h) < 0.0 ? -q : q, k) * length(rd.xz) + 1e-4;
+}
+
 // Aerial perspective: exponential height fog with sky-colored inscatter + mie sun glow
 vec3 applyFog(vec3 col, vec3 wp){
   vec3 d = wp - uCamPos; float dist = length(d); vec3 rd = d / max(dist, 1e-3);
@@ -57,7 +65,7 @@ vec3 applyFog(vec3 col, vec3 wp){
   if (abs(rd.y) > 1e-4) fogAmt = a * exp(-b * ch) * (1.0 - exp(-b * rd.y * dist)) / (b * rd.y);
   else fogAmt = a * exp(-b * ch) * dist;
   float T = exp(-fogAmt);
-  vec3 hd = normalize(vec3(rd.x, max(rd.y, 0.0) * 0.5 + 0.035, rd.z));
+  vec2 ha = hazeAzimuth(rd); vec3 hd = normalize(vec3(ha.x, max(rd.y, 0.0) * 0.5 + 0.035, ha.y));
   vec3 inscat = skyEnv(hd, 5.0);
   float mu = dot(rd, uSunDir);
   float g = 0.75; float hg = (1.0 - g*g) / pow(1.0 + g*g - 2.0*g*mu, 1.5) / (4.0*PI);

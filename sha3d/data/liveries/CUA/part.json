@@ -77,6 +77,13 @@
    "icao": [
     "B738"
    ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Noto Sans SC 600",
+    "Red Hat Display 700"
+   ],
    "pxm": 36.1,
    "files": {
     "hi": "CUA/b738-hi.webp",

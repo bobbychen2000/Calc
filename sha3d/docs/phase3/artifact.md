@@ -1,6 +1,6 @@
 # Phase 3, package ART: the app as a page inside Claude
 
-State 2026-12-22: `tools/live/build_artifact.mjs` writes the page (127 files, 13.1 MB, one publish), `jobs/artifact.mjs` checks it. Everything
+State 2026-12-22: `tools/live/build_artifact.mjs` writes the page (244 files, 16.61 MB, one publish), `jobs/artifact.mjs` checks it. Everything
 below was tested in an emulator of the viewer and in a test host of our own, both Chromium with software graphics. Every aircraft is simulated and labelled **inferred** (`src: 'inf'`).
 
 The page is the app of app.md in snapshot mode: it opens at the recorded instant (20 Nov 2026, 12:15), plays, jumps and replays the five recorded days. No relay, no live mode, no
@@ -12,7 +12,7 @@ request to another address, no observed flight.
 node tools/live/build_artifact.mjs                    # -> out/artifact/site/ (the page), manifest.json, publish.json; 7 s
 node tools/live/build_artifact.mjs --check            # is out/artifact/ what this checkout gives? exit 1 when not
 SOFTGL=1 node jobs/artifact.mjs                       # 1280 x 720, every scene; also DEVICE='iPhone 15', DEVICE='iPhone 15 landscape', SCENES=load,days,...
-python3 -I tools/sim/audit_identity.py --files $(find out/artifact/site -type f)      # only where the local tables are
+python3 -I tools/sim/audit_identity.py --files $(find out/artifact/site -type f)      # only where the local tables are; without them exit 1, nothing checked
 ```
 
 Build again after every change of `js/`, `data/`, `live.html` or `live.css`. The build stops when
@@ -33,17 +33,17 @@ description and `capabilities` are in the same file. For an update, pass the pag
 
 | Part | Files | Bytes | gzip |
 |---|---|---|---|
-| `index.html`: `live.html` without skeleton and web fonts, `live.css`, a loading cover, the switches (`SHA_MODE`, `SHA_MODEL_BASE`, ...) | 1 | 52 kB | 12 kB |
+| `index.html`: `live.html` without skeleton and web fonts (its title is the page's), `live.css`, a loading cover, the switches (`SHA_MODE`, `SHA_MODEL_BASE`, ...) | 1 | 57 kB | 13 kB |
 | Data scripts of `live.html` | 10 | 4.69 MB | 1.48 MB |
-| Modules reached from `js/live/entry.js`, byte for byte (the day files accept only the program text they were made with) | 91 | 2.80 MB | 0.92 MB |
+| Modules reached from `js/live/entry.js`, byte for byte (the day files accept only the program text they were made with) | 91 | 2.85 MB | 0.94 MB |
 | `sha_masts.json` | 1 | 12 kB | 3 kB |
 | Day files (one is read at the start) | 5 | 0.38 MB | 0.22 MB |
 | The simulator's worker (used for the other runway rule) | 1 | 7 kB | 3 kB |
 | Aircraft models, `.sfom` published as `.wasm` because the host refuses types it does not know | 9 | 5.07 MB | 4.86 MB |
 | Liveries, 512 px, and 1024 px for an aircraft close to the camera | 126 | 3.55 MB | 3.51 MB |
-| **All** | **244** | **16.56 MB** | 11.0 MB |
+| **All** | **244** | **16.61 MB** | 11.0 MB |
 
-**Before the first picture: 103 files, 7.56 MB** (2.41 MB if the host compresses; the emulator does not), and 73 kB for the day with its aircraft. Models and liveries come when an aircraft is near.
+**Before the first picture: 103 files, 7.61 MB** (2.43 MB if the host compresses; the emulator does not), and 73 kB for the day with its aircraft. Models and liveries come when an aircraft is near.
 
 - **Which models and liveries** follows from the day plans: 4,005 movements, 68 pairs of airline and type, both runway rules. A baked airline scheme exists for 63 pairs, 3,983 movements
   (`docs/phase4/liveries.md`); the other 22 movements are an EVA Air 787-10 and business jets.
@@ -56,7 +56,7 @@ description and `capabilities` are in the same file. For an update, pass the pag
 | Question | Answer |
 |---|---|
 | Empty `location.search` | Fine: `index.html` sets the switches |
-| Settings that start the page again (quality, traffic) | `location.reload()` works in the emulator for the owner, a viewer and a public link. With closed storage the address carries the choice; when a frame ignores the reload the page says so |
+| Settings that start the page again (quality, traffic) | `location.reload()` works in the emulator for the owner, a viewer and a public link. With closed storage the address carries the choice; when a frame ignores the reload the page says so. Day, time, speed, camera and card go into the address (`?day= &sim= &speed= &restore=`) for this one start and are removed after it |
 | `localStorage` throws | Everything else works; settings are not remembered |
 | Visible height | The page fills its frame, tried from 205 to 852 px |
 | Share / Comment row | In the emulator it is a bar above the frame (393 to 1200 px wide), so it covers nothing. `claude.use('ui')` answers `null` there, so the effect of the claim **could not be tried**. A mock of the row in the corner covers the clock and part of the status on an upright phone, and the view buttons on its side; with `--row 48` nothing |
@@ -91,7 +91,12 @@ The first row and a last look in the emulator are from the merged code, the rest
 **With the painted liveries (22 December 2026, 244 files):** iPhone 15 48 of 48, 960 x 540 with the picture comparison 7 of 7 (0 of 472,320 pixels differ in the T2 view). The table above and the times below
 are from the build before.
 
-**Identity audit.** No hit in the day files, plan inputs, routes, snapshot or page. The 64 are the same in files that have been public since the fork: 50 are registrations and flight numbers in the
+**After the second review (22 December 2026, 244 files, 16.61 MB):** the head line, the loading cover, the page title and the phone sheet are those of app.md. iPhone 15: 49 of 49 (every scene but the
+picture comparison), and after the last changes of the layout 45 of 45 (eight scenes); 1280 x 720, start, layout and picture comparison: 16 of 16 (253 of 860,160 pixels of the T2 view differ by more than 8 of
+255; 395 differ in the page by itself between two pictures 6 s apart). New in the job: About and legend name neither relay nor web fonts nor flights observed elsewhere.
+
+**Identity audit.** It has covered only the first build of 127 files. The page has more now: the painted liveries, the day files and texts made since, and changed modules have **not** been audited as a page.
+That has to be done where the local tables are, before the page is published. In those 127 files: no hit in the day files, plan inputs, routes, snapshot or page. The 64 are the same in files that have been public since the fork: 50 are registrations and flight numbers in the
 captions of reference photos (`refs` in `data/brands.js` and `data/liveries/manifest.js`, which the program does not use), 5 stand elsewhere in the livery list, 7 are type names in `data/lookup.js` and comments in `js/live/lookup.js`, 2 are chance
 matches in the binary data of two models (their text headers: none). They say nothing about a flight at Hongqiao. Flagged for a look by eye because the tool cannot
 read them: the 9 models and 3 day files. 20 published flight numbers of Hong Kong and Taipei are allowed on their own dates.
@@ -115,5 +120,6 @@ machine: at load 17-23 the emulator took 33 / 37 / 96 s to the first picture, an
 - System fonts instead of Barlow and IBM Plex Mono: labels are a little wider.
 - Close to the camera the wide-bodies' liveries (1024 px) are softer than in the app on a laptop (2048 px).
 - With `--row 48` in a frame only 205 px high, the list tabs and the legend button overlap.
-- "Flight numbers seen on other days" is hidden in Settings, because it needs local tables.
+- "Flight numbers seen on other days" and "Show traffic not bound for SHA" are not in Settings, because the page has neither the local tables nor a relay (`js/live/shell.js` shows them only where the
+  data are). About names neither the relay nor the web fonts (`window.SHA_ARTIFACT`).
 - The page does not update itself: a new build has to be published.

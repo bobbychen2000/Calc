@@ -1,6 +1,6 @@
 # Liveries painted: Air China, Shandong, Shenzhen, Hainan, Tibet, All Nippon
 
-State 22 December 2026. Six airlines, 17 textures, 505 of the 4,005 recorded movements. Every pair of these airlines with seven movements or more has a texture. Pictures: `liveries_NORTH.png`
+State 22 December 2026. Six airlines, 17 textures, 505 of the 4,005 simulated movements of the five recorded days. Every pair of these airlines with seven movements or more has a texture. Pictures: `liveries_NORTH.png`
 (our renders only: left, right, three-quarter front). How it is done: `liveries.md`. The drawings are `tools/liveries/brands/<CODE>.py`; each photo's page id, photographer, licence
 and year are in the drawing and in `data/liveries/<CODE>/part.json` (one photographer is not named, see the end).
 

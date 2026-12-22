@@ -1,6 +1,6 @@
 # Liveries painted: Korean, Chengdu, China Airlines, Tianjin, EVA, Asiana, Japan Airlines, Suparna, Hebei
 
-State 22 December 2026. Nine airlines with 7 to 18 recorded movements each, nine textures, 91 of the 4,005 movements. Pictures: `liveries_OTHERS.png` (our renders only: left, right,
+State 22 December 2026. Nine airlines with 7 to 18 movements each, nine textures, 91 of the 4,005 simulated movements of the five recorded days. Pictures: `liveries_OTHERS.png` (our renders only: left, right,
 three-quarter front). How it is done: `liveries.md`. The drawings are `tools/liveries/brands/<CODE>.py`; each photo's page id, photographer, licence and year are in the drawing and in
 `data/liveries/<CODE>/part.json`.
 

@@ -161,13 +161,16 @@ export function brandName(code) { const I = infoOf(code); return (I && I.name) |
 
 // ------------------------------------------------------------------ liveries (colour family objects)
 const HEX = (h) => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
-function familyOf(code) {
+function familyOf(code, type) {
   const I = infoOf(code);
   if (I && I.colors) {
-    const c = I.colors; const s = c.stripe ? [...HEX(c.stripe), 1] : [0, 0, 0, 0];
+    // (I.as: a type that wears another airline's colours: Shanghai Airlines A321, A330)
+    const c = ((I.as && I.as[type] && infoOf(I.as[type])) || I).colors; const s = c.stripe ? [...HEX(c.stripe), 1] : [0, 0, 0, 0];
     // bellyLine in data/brands.js: belly boundary as a fraction of the fuselage half height (cabin eta, painter convention);
     // the colour families use metres on a 1.98 m radius fuselage (scaled per type in js/aircraft/fleet.js / aircraft.js)
     const F = L(HEX(c.top), HEX(c.belly), HEX(c.tail), HEX(c.tail2 || c.tail), HEX(c.eng), c.bellyLine != null ? c.bellyLine * 1.98 : -5, s);
+    // painted here: one fin colour, the mean of the painted fin of this type, and how far the body below it wears it (tools/liveries/far.py), instead of the two bands of tailStyle 1
+    const f = I.far && (I.far[type] || Object.values(I.far)[0]); if (f) { F.tail = F.tail2 = HEX(f[0]); F.tailStyle = f[1]; }
     if (c.tip) F.tip = HEX(c.tip);          // (colour of the sharklets / split tips that js/live/aircraft.js adds to the A320neo family and the 737 MAX)
     return F;
   }
@@ -177,11 +180,11 @@ function familyOf(code) {
 // every aircraft resolved the same way (e.g. 'callsign UAL') shared the first one's registration -- UAL900 N71112 wore
 // UAL901's N61115 decal (js/three/aircraft.js regU via js/live/aircraft.js registration()).
 const livCache = new Map();
-function livery(code, B, airline) {
-  const k = (code || '-') + '|' + (B ? B.src + '|' + B.why + '|' + (B.reg || '') : '') + '|' + (airline || '');
+function livery(code, B, airline, type) {
+  const I = code && infoOf(code), k = (code || '-') + (I && I.far ? '@' + type : '') + '|' + (B ? B.src + '|' + B.why + '|' + (B.reg || '') : '') + '|' + (airline || '');
   let v = livCache.get(k);
   if (!v) {
-    const fam = (code && familyOf(code)) || famOf(airline) || NEUTRAL;
+    const fam = (code && familyOf(code, type)) || famOf(airline) || NEUTRAL;
     v = Object.assign({}, fam, { brand: code || null, brandName: brandName(code), brandSrc: B ? B.src : null, brandWhy: B ? B.why : null,
       reg: B ? B.reg || null : null, special: B && B.special ? B.special.special : null, airline: airline || null, resolved: !!(B && B.reg) });
     livCache.set(k, v);
@@ -192,7 +195,7 @@ function livery(code, B, airline) {
 // (brand, brandName, brandSrc 'obs' | 'inf', brandWhy). Unknown operators: NEUTRAL (white, grey tail, no titles).
 export function liveryForAirline(icao, reg = null, hex = null, icaoType = null) {
   const B = brandFor({ airline: icao || null, reg, hex, icaoType });
-  return livery(B ? B.brand : null, B, icao || null);
+  return livery(B ? B.brand : null, B, icao || null, icaoType);
 }
 // the livery an aircraft wears, from the livery its track carries plus the aircraft's own ICAO address and type (used
 // by js/live/aircraft.js while js/live/traffic.js passes only the callsign airline)
@@ -200,8 +203,10 @@ export function resolveLivery(L, hex, icaoType) {
   if (!L || L.resolved || !hex) return L;
   const B = brandFor({ airline: L.airline, reg: L.reg, hex, icaoType });
   if (!B) return L;
-  return livery(B.brand, B, L.airline);
+  return livery(B.brand, B, L.airline, icaoType);
 }
+/** the line of an aircraft's card about a livery that was not seen on this type, or that is another airline's (facts of the airline: tools/liveries/brands/<CODE>.py), or null */
+export const liveryCard = (code, type) => (SHA_BRANDS[code] && SHA_BRANDS[code].card && SHA_BRANDS[code].card[type]) || null;
 
 // ------------------------------------------------------------------ freighters
 // An aircraft is drawn as a freighter (no cabin windows: js/shaders/aircraft_real.js uNoCabin) when (review round 1: only

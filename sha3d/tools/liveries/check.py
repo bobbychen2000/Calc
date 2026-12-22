@@ -36,6 +36,9 @@ def facts_errors(B):
     for r in B.get('refs') or []:
         if not isinstance(r, dict) or not ('curid' in r or 'url' in r): bad.append('refs: use photo(...) or document(...)')
         elif r.get('curid') in (12345678, 23456789): bad.append(f'refs: {r["curid"]} is the page id of the template')
+    for k in ('transferred', 'wears', 'card'):
+        if not isinstance(B.get(k, {}), dict) or not all(re.fullmatch(r'[A-Z][A-Z0-9]{2,3}', str(t)) and isinstance(v, str) and v for t, v in B.get(k, {}).items()): bad.append(f'{k}: use dict(<ICAO type>=\'...\')')
+    bad += [f'card.{t} does not start with "Livery: "' for t, v in B.get('card', {}).items() if not str(v).startswith('Livery: ')]
     s = json.dumps({k: v for k, v in B.items() if k != 'paint'}, ensure_ascii=False, default=str)
     if REG.search(s): bad.append('a registration in the facts: ' + REG.search(s).group())
     if FILEISH.search(s): bad.append('a photo file name in the facts')
@@ -60,10 +63,13 @@ def check(code):
     pf = os.path.join(common.LIV, code, 'part.json'); size = 0
     if not os.path.exists(pf): return bad + ['not baked yet'], warn, 0
     P = json.load(open(pf, encoding='utf8')); have = {r['bake']: r for r in P['bakes']}; want = bake.jobs(B)
+    for k in ('transferred', 'wears', 'card'):
+        bad += [f'{k}: {t} is not painted for this airline' for t in B.get(k, {}) if t not in {i for j in want.values() for i in j['icao']}]
     for n in want:
         if n not in have: bad.append(f'{n} ({", ".join(want[n]["icao"])}) is not baked')
     if json.loads(json.dumps(bake.facts(B))) != P['facts']: bad.append('the facts changed since the last bake: bake again')
     for n, r in have.items():
+        if r.get('seen') != bake.seen(B, r['icao']): bad.append(f'{n}: `seen` does not say what the brand file says: bake again')
         if r['art']['brand'] != bake.art_sha(B): bad.append(f'{n}: the brand file changed since it was baked' + (f' (or {", ".join(B["uses"])}.py, which it paints with)' if B.get('uses') else ''))
         elif r['art']['shared'] != bake.shared_sha(): warn.append(f'{n}: a shared tool changed since it was baked')
         for res, px in bake.SIZES.items():
@@ -82,6 +88,9 @@ def main():
         bad, warn, size = check(c); fail += bool(bad); print(f'{c}: ' + ('FAILED' if bad else 'ok') + f' ({size / 1e6:.2f} MB)')
         for x in bad: print('   error:', x)
         for x in warn: print('   note:', x)
+    import merge
+    src = open(merge.SRC, encoding='utf8').read() if os.path.exists(merge.SRC) else ''
+    for bad in ['data/SOURCES_liveries.json is missing (merge.py)'] * (not src) + ['data/SOURCES_liveries.json: looks like a registration: ' + m.group() for m in REG.finditer(src)] + ['data/SOURCES_liveries.json: looks like a photo file name'] * bool(FILEISH.search(json.dumps(json.loads(src or '{}').get('photographs', {})))): fail += 1; print('   error:', bad)
     tot = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(common.LIV) for f in fs if f.endswith('.webp'))
     print(f'data/liveries: {tot / 1e6:.2f} MB of textures (limit {TOTAL / 1e6:.0f} MB)'); sys.exit(1 if fail or tot > TOTAL else 0)
 

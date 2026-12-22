@@ -38,6 +38,10 @@
    "eng": "#CDD2D5",
    "tip": "#F6F7F8"
   },
+  "transferred": {
+   "B737": "737-800",
+   "A320": "A320neo"
+  },
   "refs": [
    {
     "curid": 180540806,
@@ -139,6 +143,7 @@
   "lettering": "Chinese title (upright characters with round stroke ends): M PLUS Rounded 1c extra bold (OFL); English title: Arimo bold with rounded corners (OFL), drawn a little heavier than on the aircraft because the texture blurs it; both nearest free faces; the swallow is our own drawing",
   "unknown": [
    "the 737-700 (its titles are placed as on the 737-800)",
+   "the A320 with the older engines (the A320neo and the C919 were seen; same length as the A320neo)",
    "the port side of the 777 and the starboard side of the A350"
   ],
   "note": "the swallow on the small wing-tip fences of the A319, A320 and A321 and on the sharklets of the neo types is missing (not in the texture); the A320 texture is also worn by the C919 (drawn as an A320): on the real C919 both titles sit about 1.2 m farther aft; the names of branch companies that some aircraft carry aft of the title are left out",
@@ -154,6 +159,13 @@
    ],
    "icao": [
     "A319"
+   ],
+   "seen": {
+    "A319": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 35.5,
    "files": {
@@ -174,7 +186,7 @@
     "ycM": -0.011
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -188,6 +200,14 @@
    "icao": [
     "A320",
     "C919"
+   ],
+   "seen": {
+    "A320": "transferred from the A320neo",
+    "C919": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 35.9,
    "files": {
@@ -208,7 +228,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -221,6 +241,13 @@
    ],
    "icao": [
     "A20N"
+   ],
+   "seen": {
+    "A20N": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 35.9,
    "files": {
@@ -241,7 +268,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -254,6 +281,13 @@
    ],
    "icao": [
     "A321"
+   ],
+   "seen": {
+    "A321": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 32.7,
    "files": {
@@ -274,7 +308,7 @@
     "ycM": -0.0
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -287,6 +321,13 @@
    ],
    "icao": [
     "A21N"
+   ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 32.7,
    "files": {
@@ -307,7 +348,7 @@
     "ycM": -0.0
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -320,6 +361,13 @@
    ],
    "icao": [
     "A333"
+   ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 20.1,
    "files": {
@@ -340,7 +388,7 @@
     "ycM": 0.256
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -353,6 +401,13 @@
    ],
    "icao": [
     "A332"
+   ],
+   "seen": {
+    "A332": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 20.1,
    "files": {
@@ -373,7 +428,7 @@
     "ycM": 0.27
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -386,6 +441,13 @@
    ],
    "icao": [
     "A359"
+   ],
+   "seen": {
+    "A359": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 19.8,
    "files": {
@@ -406,7 +468,7 @@
     "ycM": -0.246
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -419,6 +481,13 @@
    ],
    "icao": [
     "B738"
+   ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 36.1,
    "files": {
@@ -439,7 +508,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -452,6 +521,13 @@
    ],
    "icao": [
     "B737"
+   ],
+   "seen": {
+    "B737": "transferred from the 737-800"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 36.1,
    "files": {
@@ -472,7 +548,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   },
@@ -485,6 +561,13 @@
    ],
    "icao": [
     "B77W"
+   ],
+   "seen": {
+    "B77W": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 22.1,
    "files": {
@@ -505,7 +588,7 @@
     "ycM": -0.099
    },
    "art": {
-    "brand": "bd0cc522105f7a06",
+    "brand": "44abad444a292389",
     "shared": "8d33866dcac26098"
    }
   }

@@ -82,6 +82,10 @@
    "icao": [
     "A333"
    ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [],
    "pxm": 20.1,
    "files": {
     "hi": "EVA/a333-hi.webp",

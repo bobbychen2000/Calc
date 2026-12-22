@@ -50,7 +50,7 @@ BRAND = dict(
           photo(84785817, 'LN9267', 'CC BY-SA 4.0', 2019, 'A321 with sharklets, port side')],
     evidence=dict(layout='measured on photo', titles='measured on photo', tail='measured on photo'),
     lettering='Chinese title: Noto Serif TC (OFL), slanted, nearest free face; AIR MACAU: Marcellus (OFL) made bolder and slanted; airmacau.com.mo: Open Sans Italic (OFL); the dove: own shape',
-    unknown=['an A330 of this airline (no photo found; the A321 scheme is used)', 'whether airmacau.com.mo is also on the port side', 'whether the scheme changed after 2023', 'the belly from below', 'the inboard side of the engines'],
+    transferred=dict(A333='A321'), unknown=['an A330 of this airline (no photo found; the A321 scheme is used)', 'whether airmacau.com.mo is also on the port side', 'whether the scheme changed after 2023', 'the belly from below', 'the inboard side of the engines'],
     runtime=dict(top=C['white'], belly=C['white'], tail=C['purple'], tail2=C['red'], eng=C['purple'], tip=C['purple']),
 )
 

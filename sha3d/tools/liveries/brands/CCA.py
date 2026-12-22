@@ -17,7 +17,7 @@ BRAND = dict(
     evidence=dict(layout='measured on photo', titles='measured on photo', tail='measured on photo'),
     lettering='AIR CHINA and the phoenix are our own paths. Chinese title (the handwritten one, with the traditional forms of the second to fourth character): Liu Jian Mao Cao, Zhi Mang Xing and Long Cang (all OFL), '
               'per character the nearest free face',
-    unknown=['the A330-200: places taken from the A330-300'],
+    transferred=dict(A332='A330-300'), unknown=['the A330-200: places taken from the A330-300'],
     note='the name on the underside of the wings and the aircraft type on the tail are left out',
     runtime=dict(top=C['white'], belly=C['belly'], tail=C['white'], tail2=C['red'], eng=C['white'], tip=C['white'], stripe=C['blue'], bellyLine=-0.35),
 )

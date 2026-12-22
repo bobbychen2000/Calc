@@ -47,6 +47,14 @@
    "stripe": "#D0342B",
    "bellyLine": -0.3
   },
+  "wears": {
+   "A321": "CES",
+   "A333": "CES"
+  },
+  "card": {
+   "A321": "Livery: China Eastern colours, as photographed on A321 and A330 that Wikimedia Commons lists under this airline (inferred)",
+   "A333": "Livery: China Eastern colours, as photographed on A321 and A330 that Wikimedia Commons lists under this airline (inferred)"
+  },
   "refs": [
    {
     "curid": 204090548,
@@ -102,6 +110,13 @@
    "icao": [
     "A321"
    ],
+   "seen": {
+    "A321": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
+   ],
    "pxm": 32.7,
    "files": {
     "hi": "CSH/a321-hi.webp",
@@ -121,7 +136,7 @@
     "ycM": -0.0
    },
    "art": {
-    "brand": "9a1ff78391e08e3f",
+    "brand": "83f8132f0c82ce40",
     "shared": "8d33866dcac26098"
    }
   },
@@ -134,6 +149,13 @@
    ],
    "icao": [
     "A333"
+   ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [
+    "Arimo 700",
+    "M PLUS Rounded 1c 800"
    ],
    "pxm": 20.1,
    "files": {
@@ -154,7 +176,7 @@
     "ycM": 0.256
    },
    "art": {
-    "brand": "9a1ff78391e08e3f",
+    "brand": "83f8132f0c82ce40",
     "shared": "8d33866dcac26098"
    }
   },
@@ -168,6 +190,10 @@
    "icao": [
     "B738"
    ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [],
    "pxm": 36.1,
    "files": {
     "hi": "CSH/b738-hi.webp",
@@ -187,7 +213,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "9a1ff78391e08e3f",
+    "brand": "83f8132f0c82ce40",
     "shared": "8d33866dcac26098"
    }
   },
@@ -201,6 +227,10 @@
    "icao": [
     "B38M"
    ],
+   "seen": {
+    "B38M": "seen on this type"
+   },
+   "fonts": [],
    "pxm": 36.1,
    "files": {
     "hi": "CSH/b738@b38m-hi.webp",
@@ -220,7 +250,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "9a1ff78391e08e3f",
+    "brand": "83f8132f0c82ce40",
     "shared": "8d33866dcac26098"
    }
   },
@@ -234,6 +264,10 @@
    "icao": [
     "B789"
    ],
+   "seen": {
+    "B789": "seen on this type"
+   },
+   "fonts": [],
    "pxm": 24.5,
    "files": {
     "hi": "CSH/b788@b789-hi.webp",
@@ -253,7 +287,7 @@
     "ycM": -0.024
    },
    "art": {
-    "brand": "9a1ff78391e08e3f",
+    "brand": "83f8132f0c82ce40",
     "shared": "8d33866dcac26098"
    }
   }

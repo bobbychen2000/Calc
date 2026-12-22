@@ -80,6 +80,13 @@
    "icao": [
     "A320"
    ],
+   "seen": {
+    "A320": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans TC 900"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "CRK/a320-hi.webp",

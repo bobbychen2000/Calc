@@ -580,3 +580,17 @@ The verifier confirmed F6 (`stand_head_fill` 21 rings / 69 stands / 28,182 m2 by
 `apron_polys`, two scratch rebuilds md5-identical, differing from the committed file only in the `inputs_sha256_16` path key);
 nothing changed in this package. `test_buildings3d.mjs` re-run: all checks passed (stand-head fill 21 rings / 69 stands /
 28,180.77 m2). The round's gates changes (Tower view, gap fill) are in `gates.md` "Verification fixes, round 1".
+
+## After the end-to-end review of Phase 3 (2026-12-22): the basin under taxiway BN
+
+Taxiway BN crosses a basin (x -275, z -2010 to -2255); in the data it is a bridge. The ground shader drew the water over it, so aircraft taxied on
+water, and the bank kerbs ran across the taxiway.
+
+- `js/shaders/ground.js`: no water where the airside pavement is (`water x (1 - paved)`). This holds for every taxiway and shoulder.
+- `js/world/buildings3d.js` `buildWaterEdges(g, context, pave, on)`: the kerb lines are cut at the edges of `airsidePavement(airport)` (runways,
+  taxiways, shoulders, aprons, helipads) and nothing is drawn on it. A line with water on both sides (two water areas that share an edge, as the two
+  halves of this basin do) gets no kerb either. Where pavement crosses a water area, a kerb of the same form (0.5 x 0.35 m) runs along its edge,
+  just outside it [inf]. 66.0 km of kerb (was 67.0 km).
+- `tools/buildings/test_buildings3d.mjs`: new check, every metre of every kerb is off airside pavement (0 of 66,483 samples on it; 88 before),
+  and the strip of BN over the basin has one kerb on each side.
+- Not changed: landside roads that cross water are still covered by it (bridges and viaducts are drawn at ground level, `core.md` open issue 3).

@@ -17,7 +17,7 @@ export default async ({ page, shot, base, W, H }) => {
     const err = await page.evaluate(() => window.__shaError || null); if (err) throw new Error(err);
     await page.waitForTimeout(1500); await settle(8);
     const st = await page.evaluate(() => ({ mode: SHA.qa.mode(), status: document.querySelector('#status').innerText.replace(/\s+/g, ' '), clock: document.querySelector('#clock').innerText.replace(/\s+/g, ' '),
-      note: document.querySelector('#note').textContent, runway: (() => { const m = SHA.runwayMode(); return m && { dir: m.dir, arr: m.arr, dep: m.dep, rule: m.rule, report: m.report && m.report.raw, reason: m.reason }; })() }));
+      note: document.querySelector('#note .nx').textContent, line: document.querySelector('#note .n1').textContent, runway: (() => { const m = SHA.runwayMode(); return m && { dir: m.dir, arr: m.arr, dep: m.dep, rule: m.rule, report: m.report && m.report.raw, reason: m.reason }; })() }));
     console.log('state', JSON.stringify(st));
     return st;
   }
@@ -33,7 +33,7 @@ export default async ({ page, shot, base, W, H }) => {
     await page.evaluate(() => SHA.qa.openLegend(true)); await settle(2);
     await shot(process.env.PREFIX + '_legend');
     { const lg = await page.evaluate(() => document.querySelector('#legend').innerText);
-      for (const k of ['Airfield lighting', 'not modelled yet', 'floodlight masts', 'Idle airstairs', 'nose wheel']) console.log('legend has', k, lg.includes(k) ? 'ok' : 'MISSING'); }
+      for (const k of ['Airfield lighting', 'not modelled yet', 'Simulated traffic is switched off (Settings).', 'Rain, snow and thunderstorms are not drawn', 'floodlight masts', 'Idle airstairs', 'nose wheel']) console.log('legend has', k, lg.includes(k) ? 'ok' : 'MISSING'); }
     await page.evaluate(() => SHA.qa.openLegend(false));
     // T2 with stand labels; tap / click a label -> stand card
     await page.evaluate(() => SHA.qa.view('t2')); await settle(8);
@@ -79,9 +79,10 @@ export default async ({ page, shot, base, W, H }) => {
     await page.evaluate(() => { const a = document.querySelector('#about'); a.scrollTop = a.scrollHeight; }); await settle(2);
     await shot(process.env.PREFIX + '_about_end');
     const about = await page.evaluate(() => document.querySelector('#about').innerText);
-    for (const k of ['OpenStreetMap', 'ODbL', 'ADSB.lol', 'Copernicus Sentinel', 'WorldDEM', 'Umbra', 'WorldCover', 'standing data', 'Mictronics', 'NOAA/NWS', 'AIP China', 'MH 5001-2021', 'GPL-2.0', 'trademarks', 'simulated and inferred', 'No ATC audio', 'Airfield lighting: not modelled yet (Phase 5)', 'UTC+8'])
+    for (const k of ['OpenStreetMap', 'ODbL', 'ADSB.lol', 'Copernicus Sentinel', 'WorldDEM', 'Umbra', 'WorldCover', 'standing data', 'Mictronics', 'NOAA/NWS', 'AIP China', 'MH 5001-2021', 'GPL-2.0', 'trademarks', 'simulated and inferred', 'No ATC audio', 'Airfield lighting: not modelled yet', 'Simulated traffic is switched off (Settings).', 'No flight-board data of the Shanghai airports', 'SOURCES_liveries.json', 'UTC+8'])
       console.log('about has', k, about.includes(k) ? 'ok' : 'MISSING');
     await page.evaluate(() => SHA.qa.openAbout(false));
+    console.log('check: no text on the page names a phase of the project ->', await page.evaluate(() => { const t = document.querySelector('#app').textContent + [...document.querySelectorAll('#app [title]')].map(e => e.title).join(' ') + document.querySelector('#list').textContent; const m = /.{30}Phase \d.{20}/.exec(t); return m ? 'FAIL ' + m[0] : 'ok'; }));
   }
   if (scenes.includes('offline')) {
     // no relay answering (the harness may proxy one: block the API for this scene)

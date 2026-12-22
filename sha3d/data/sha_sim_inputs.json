@@ -2052,21 +2052,21 @@
     "model": "A320",
     "spanM": 35.8,
     "lenM": 38.9,
-    "note": "3D model: Airbus A320 stand-in (no C919 model until Phase 4)",
+    "note": "3D model: Airbus A320 stand-in (no C919 model yet)",
     "src": "COMAC C919 span 35.8 m, length 38.9 m [sec] (design s.2.3)"
    },
    "AJ27": {
     "model": "CRJ9",
     "spanM": 27.3,
     "lenM": 33.5,
-    "note": "3D model: Bombardier CRJ900 stand-in (no C909 model until Phase 4)",
+    "note": "3D model: Bombardier CRJ900 stand-in (no C909 model yet)",
     "src": "sha_stands.json class_ref.B (span 27.3 m, length 33.5 m) [sec]"
    },
    "C909": {
     "model": "CRJ9",
     "spanM": 27.3,
     "lenM": 33.5,
-    "note": "3D model: Bombardier CRJ900 stand-in (no C909 model until Phase 4)",
+    "note": "3D model: Bombardier CRJ900 stand-in (no C909 model yet)",
     "src": "as AJ27 [sec]"
    }
   },
@@ -2098,7 +2098,7 @@
   "data/lookup.js": "91b6d65831376ef7",
   "data/sha_stands.json": "4e202d17b31febce",
   "refs/cache/notam/zsss_notams_2026-11.json (local)": "8b36e589221f72ee",
-  "data/sha_routes.json": "51c8b6a3afa71bda",
+  "data/sha_routes.json": "dc9f30b428ef70ce",
   "refs/cache/observed_elsewhere/sha_observed_2026-11-10.json (local)": "local, hash withheld (OD4: no fingerprint of an observed-elsewhere table in a committable file)",
   "refs/cache/observed_elsewhere/sha_observed_2026-11-12.json (local)": "local, hash withheld (OD4: no fingerprint of an observed-elsewhere table in a committable file)",
   "refs/cache/schedules_open/hkia/hkia_2026-11-13_arrival-false.json": "c4b6ecef8604bcdc",

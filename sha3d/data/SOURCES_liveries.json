@@ -1,0 +1,1073 @@
+{
+ "what": "sources and licences of the airline liveries painted for this airport: data/liveries/<CODE>/*.webp",
+ "generator": "tools/liveries/merge.py (from data/liveries/<CODE>/part.json)",
+ "textures": {
+  "licence": "GPL-2.0",
+  "why": "derivative works of the FlightGear aircraft models below: the shape of each texture and its surface detail (panel lines, doors, shading) come from the model it is painted for; the colours, letters and emblems on top are drawn by us (tools/liveries/brands/<CODE>.py)",
+  "files": 186,
+  "airlines": 25
+ },
+ "trademarks": "Airline names, logos and liveries are trademarks of their owners. They are drawn again here for a non-commercial depiction; no airline and no owner of a mark takes part in this project or endorses it.",
+ "models": {
+  "a319": {
+   "name": "Airbus A319",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a320/glTF2/A319.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/a319.sfom",
+   "worn_by": [
+    "CES"
+   ]
+  },
+  "a320": {
+   "name": "Airbus A320",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a320/glTF2/A320.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/a320.sfom",
+   "worn_by": [
+    "CCA",
+    "CES",
+    "CQH",
+    "CRK",
+    "CSN",
+    "CSZ",
+    "YZR"
+   ]
+  },
+  "a321": {
+   "name": "Airbus A321",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a320/glTF2/A321.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/a321.sfom",
+   "worn_by": [
+    "AAR",
+    "AMU",
+    "CCA",
+    "CES",
+    "CQH",
+    "CSH",
+    "CSN",
+    "CSZ",
+    "DKH",
+    "GCR",
+    "KAL",
+    "UEA"
+   ]
+  },
+  "a333": {
+   "name": "Airbus A330-300",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a333/glTF2/A333.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/a333.sfom",
+   "worn_by": [
+    "AMU",
+    "CAL",
+    "CCA",
+    "CES",
+    "CHH",
+    "CPA",
+    "CSH",
+    "CSN",
+    "EVA",
+    "TBA"
+   ]
+  },
+  "a359": {
+   "name": "Airbus A350-900",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a350/glTF2/A350.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/a359.sfom",
+   "worn_by": [
+    "CCA",
+    "CES",
+    "CSN",
+    "CSZ"
+   ]
+  },
+  "b738": {
+   "name": "Boeing 737-800",
+   "source": "FGMEMBERS/737-800 (FlightGear)",
+   "repository": "https://github.com/FGMEMBERS/737-800",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/b738.sfom",
+   "worn_by": [
+    "CCA",
+    "CDG",
+    "CES",
+    "CHH",
+    "CSH",
+    "CSN",
+    "CUA",
+    "CXA",
+    "HBH"
+   ]
+  },
+  "b77w": {
+   "name": "Boeing 777-300ER",
+   "source": "FGMEMBERS/777 @371a354 (FlightGear, GPL-2.0) 777-300ER.ac",
+   "repository": "https://github.com/FGMEMBERS/777",
+   "licence": "GPL-2.0",
+   "file": "../sfo3d/data/models/b77w.sfom",
+   "worn_by": [
+    "CCA",
+    "CES",
+    "CSN"
+   ]
+  },
+  "b788": {
+   "name": "Boeing 787-8",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), b788/glTF2/B788.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "../sfo3d/data/models/b788.sfom",
+   "worn_by": [
+    "ANA",
+    "CHH",
+    "CSH",
+    "DKH",
+    "JAL"
+   ]
+  }
+ },
+ "fonts": {
+  "licence": "SIL Open Font License 1.1",
+  "source": "https://fonts.google.com",
+  "use": "letters are drawn into the textures; no font file is part of this repository",
+  "families": {
+   "Alegreya Sans SC": [
+    "CAL"
+   ],
+   "Archivo": [
+    "CHH",
+    "YZR"
+   ],
+   "Arimo": [
+    "CES",
+    "CSH"
+   ],
+   "Asul": [
+    "TBA"
+   ],
+   "BIZ UDGothic": [
+    "CDG"
+   ],
+   "Barlow": [
+    "AAR"
+   ],
+   "Belleza": [
+    "CDG"
+   ],
+   "Cinzel": [
+    "CPA"
+   ],
+   "Courgette": [
+    "GCR"
+   ],
+   "Jomolhari": [
+    "TBA"
+   ],
+   "LXGW WenKai TC": [
+    "CSZ",
+    "TBA"
+   ],
+   "Liu Jian Mao Cao": [
+    "CCA"
+   ],
+   "Long Cang": [
+    "CCA"
+   ],
+   "M PLUS Rounded 1c": [
+    "CES",
+    "CSH"
+   ],
+   "Ma Shan Zheng": [
+    "CQH"
+   ],
+   "Marcellus": [
+    "AMU",
+    "CRK",
+    "CSN",
+    "DKH"
+   ],
+   "Montserrat": [
+    "CXA",
+    "GCR",
+    "HBH",
+    "JAL",
+    "UEA"
+   ],
+   "Noto Sans SC": [
+    "CHH",
+    "CSN",
+    "CUA",
+    "CXA",
+    "YZR"
+   ],
+   "Noto Sans TC": [
+    "CRK"
+   ],
+   "Noto Serif TC": [
+    "AMU"
+   ],
+   "Open Sans": [
+    "AMU"
+   ],
+   "PT Sans": [
+    "ANA"
+   ],
+   "PT Sans Caption": [
+    "CSZ"
+   ],
+   "Red Hat Display": [
+    "CUA"
+   ],
+   "Vollkorn SC": [
+    "CDG"
+   ],
+   "ZCOOL XiaoWei": [
+    "DKH"
+   ],
+   "Zhi Mang Xing": [
+    "CCA",
+    "GCR",
+    "HBH",
+    "UEA"
+   ]
+  }
+ },
+ "photographs": {
+  "use": "looked at and measured (places, colours); never copied: no photograph and no part of one is in this repository",
+  "page": "https://commons.wikimedia.org/?curid=<page>",
+  "airlines": {
+   "AAR": {
+    "airline": "Asiana Airlines",
+    "photos": [
+     {
+      "page": 193360492,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side"
+     },
+     {
+      "page": 193336795,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side"
+     },
+     {
+      "page": 193364773,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side from ahead"
+     }
+    ],
+    "other_pages": "the port side was looked at on Commons page 173690530 (CC BY-SA 4.0, 2025); its photographer stands there: the user name has the form of an aircraft registration"
+   },
+   "AMU": {
+    "airline": "Air Macau",
+    "photos": [
+     {
+      "page": 81422420,
+      "photographer": "Melv_L - MACASR",
+      "licence": "CC BY-SA 2.0",
+      "year": 2019,
+      "shows": "A321 with sharklets, starboard side"
+     },
+     {
+      "page": 146205965,
+      "photographer": "Bahnfrend",
+      "licence": "CC BY-SA 4.0",
+      "year": 2023,
+      "shows": "A321 with sharklets, starboard side, at night"
+     },
+     {
+      "page": 84785817,
+      "photographer": "LN9267",
+      "licence": "CC BY-SA 4.0",
+      "year": 2019,
+      "shows": "A321 with sharklets, port side"
+     }
+    ]
+   },
+   "ANA": {
+    "airline": "All Nippon Airways",
+    "photos": [
+     {
+      "page": 153319214,
+      "photographer": "BWard 1997",
+      "licence": "CC BY 4.0",
+      "year": 2024,
+      "shows": "787-10, starboard side"
+     },
+     {
+      "page": 193586895,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "787-10, starboard side"
+     }
+    ]
+   },
+   "CAL": {
+    "airline": "China Airlines",
+    "photos": [
+     {
+      "page": 203974994,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, port side"
+     },
+     {
+      "page": 203975477,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, port side"
+     },
+     {
+      "page": 202583277,
+      "photographer": "Benlisquare",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A330-300, port side from behind"
+     }
+    ]
+   },
+   "CCA": {
+    "airline": "Air China",
+    "photos": [
+     {
+      "page": 188757638,
+      "photographer": "Mitchul Hope",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A350-900, starboard side"
+     },
+     {
+      "page": 151782793,
+      "photographer": "Bahnfrend",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "A350-900, starboard side"
+     },
+     {
+      "page": 193047066,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-800, starboard side"
+     },
+     {
+      "page": 193051794,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, starboard side"
+     },
+     {
+      "page": 189689256,
+      "photographer": "Sg1959",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "777-300ER, starboard side"
+     },
+     {
+      "page": 202587391,
+      "photographer": "Benlisquare",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A321neo, port side"
+     },
+     {
+      "page": 196276158,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "C919, starboard side"
+     }
+    ]
+   },
+   "CDG": {
+    "airline": "Shandong Airlines",
+    "photos": [
+     {
+      "page": 143669017,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "737-800, port side"
+     },
+     {
+      "page": 167612166,
+      "photographer": "JULIANISME",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "737-800, starboard side"
+     }
+    ]
+   },
+   "CES": {
+    "airline": "China Eastern Airlines",
+    "photos": [
+     {
+      "page": 180540806,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "A321, port side"
+     },
+     {
+      "page": 193047785,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321, starboard side"
+     },
+     {
+      "page": 202591273,
+      "photographer": "Benlisquare",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A321neo, port side"
+     },
+     {
+      "page": 198778401,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A320neo, starboard side"
+     },
+     {
+      "page": 155070340,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2024,
+      "shows": "A319, starboard side"
+     },
+     {
+      "page": 191285791,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "C919, starboard side"
+     },
+     {
+      "page": 164694805,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "737-800, starboard side"
+     },
+     {
+      "page": 163606019,
+      "photographer": "kitmasterbloke",
+      "licence": "CC BY 2.0",
+      "year": 2025,
+      "shows": "737-800, port side from behind"
+     },
+     {
+      "page": 185903927,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-800, starboard side and underside"
+     },
+     {
+      "page": 203977057,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, port side"
+     },
+     {
+      "page": 193586416,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-200, starboard side"
+     },
+     {
+      "page": 180545047,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "A350-900, port side"
+     },
+     {
+      "page": 193608724,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "777-300ER, starboard side"
+     }
+    ]
+   },
+   "CHH": {
+    "airline": "Hainan Airlines",
+    "photos": [
+     {
+      "page": 184418091,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "787-9, port side"
+     },
+     {
+      "page": 189114566,
+      "photographer": "André Gerwing",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "787-9, starboard side"
+     },
+     {
+      "page": 193051841,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, starboard side"
+     },
+     {
+      "page": 146169498,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "737-800, port side"
+     }
+    ],
+    "documents": [
+     {
+      "url": "https://www.hnair.com/dachenghaihang/hhjd/jdxx/",
+      "title": "fleet page of the airline, picture of the 787"
+     }
+    ]
+   },
+   "CPA": {
+    "airline": "Cathay Pacific",
+    "photos": [
+     {
+      "page": 204417991,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, starboard side from below"
+     },
+     {
+      "page": 187465829,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, starboard side from below"
+     }
+    ],
+    "documents": [
+     {
+      "url": "https://news.cathaypacific.com/new-era-begins-for-cathay-pacific-as-airline-unveils-changes-to-aircraft-livery-141164",
+      "title": "Cathay Pacific news of 1 November 2015 (green, grey and white); cited after the inherited A350 livery, not opened again"
+     }
+    ]
+   },
+   "CQH": {
+    "airline": "Spring Airlines",
+    "photos": [
+     {
+      "page": 143663526,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "A321neo, port side"
+     },
+     {
+      "page": 192826926,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side"
+     },
+     {
+      "page": 187602152,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A320neo, starboard side"
+     },
+     {
+      "page": 177250548,
+      "photographer": "LN9267",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "A320 with sharklets, port side from below"
+     }
+    ]
+   },
+   "CRK": {
+    "airline": "Hong Kong Airlines",
+    "photos": [
+     {
+      "page": 193360361,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A320, starboard side"
+     },
+     {
+      "page": 143660552,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "A320 with sharklets, port side"
+     },
+     {
+      "page": 203968332,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A320 with sharklets, port side"
+     }
+    ]
+   },
+   "CSH": {
+    "airline": "Shanghai Airlines",
+    "photos": [
+     {
+      "page": 204090548,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-800, starboard side"
+     },
+     {
+      "page": 204090549,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-800, port side"
+     },
+     {
+      "page": 180545143,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "787-9, port side"
+     },
+     {
+      "page": 193852818,
+      "photographer": "BWard 1997",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "787-9, port side from ahead"
+     }
+    ]
+   },
+   "CSN": {
+    "airline": "China Southern Airlines",
+    "photos": [
+     {
+      "page": 147929499,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "737-800, starboard side"
+     },
+     {
+      "page": 188658675,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, port side"
+     },
+     {
+      "page": 193051877,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, starboard side"
+     },
+     {
+      "page": 164059077,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "A330-300, starboard side"
+     },
+     {
+      "page": 151153936,
+      "photographer": "Alec Wilson",
+      "licence": "CC BY-SA 2.0",
+      "year": 2024,
+      "shows": "737 MAX 8, starboard side"
+     },
+     {
+      "page": 174411077,
+      "photographer": "Inahohara313",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "777-300ER, starboard side"
+     },
+     {
+      "page": 196056644,
+      "photographer": "Tim Wu",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side"
+     },
+     {
+      "page": 192911487,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321, starboard side"
+     },
+     {
+      "page": 192761874,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A350-900, starboard side"
+     },
+     {
+      "page": 204422103,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A320, starboard side"
+     }
+    ]
+   },
+   "CSZ": {
+    "airline": "Shenzhen Airlines",
+    "photos": [
+     {
+      "page": 194436890,
+      "photographer": "Bahnfrend",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A321neo, port side"
+     },
+     {
+      "page": 193048041,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A320, starboard side"
+     }
+    ],
+    "other_pages": "https://commons.wikimedia.org/?curid=168360426 (A321neo, starboard side, 2025) and https://commons.wikimedia.org/?curid=199939483 (A350-900, starboard side, 2026), both CC BY-SA 4.0; photographer: see the Commons page"
+   },
+   "CUA": {
+    "airline": "China United Airlines",
+    "photos": [
+     {
+      "page": 189441362,
+      "photographer": "4084470 0.smil",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-700, starboard side"
+     },
+     {
+      "page": 196523393,
+      "photographer": "4084470 0.smil",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-800, port side"
+     },
+     {
+      "page": 202504454,
+      "photographer": "TNLHK",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "737-800 with a special body, port side: titles and fin mark"
+     }
+    ]
+   },
+   "CXA": {
+    "airline": "Xiamen Airlines",
+    "photos": [
+     {
+      "page": 178715519,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "737-800, starboard side"
+     },
+     {
+      "page": 176985182,
+      "photographer": "Bahnfrend",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "737-800, starboard side"
+     },
+     {
+      "page": 143669018,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "737-800, port side"
+     },
+     {
+      "page": 143669021,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "737-800, port side"
+     }
+    ]
+   },
+   "DKH": {
+    "airline": "Juneyao Air",
+    "photos": [
+     {
+      "page": 192850715,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321, starboard side"
+     },
+     {
+      "page": 143661471,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "A321, port side"
+     },
+     {
+      "page": 164028137,
+      "photographer": "kitmasterbloke",
+      "licence": "CC BY 2.0",
+      "year": 2025,
+      "shows": "A321neo, port side"
+     },
+     {
+      "page": 147587668,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "787-9 with the ribbon, port side"
+     },
+     {
+      "page": 147587669,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "787-9 with the ribbon, starboard side"
+     },
+     {
+      "page": 202582615,
+      "photographer": "Benlisquare",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "787-9 with the ribbon, port side"
+     },
+     {
+      "page": 193048471,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "787-9 with another design aft, starboard side"
+     },
+     {
+      "page": 143670184,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2024,
+      "shows": "787-9 with a third design aft, port side"
+     }
+    ]
+   },
+   "EVA": {
+    "airline": "EVA Air",
+    "photos": [
+     {
+      "page": 203975336,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, port side"
+     },
+     {
+      "page": 204366843,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A330-300, starboard side"
+     }
+    ]
+   },
+   "GCR": {
+    "airline": "Tianjin Airlines",
+    "photos": [
+     {
+      "page": 143149523,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2023,
+      "shows": "A321, starboard side"
+     },
+     {
+      "page": 143149522,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2023,
+      "shows": "A321, port side"
+     },
+     {
+      "page": 187602140,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A320, starboard side, with an advertisement"
+     }
+    ]
+   },
+   "HBH": {
+    "airline": "Hebei Airlines",
+    "photos": [
+     {
+      "page": 162557608,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "737-800, starboard side from below"
+     },
+     {
+      "page": 196736697,
+      "photographer": "4084470 0.smil",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "737-800, port side"
+     }
+    ]
+   },
+   "JAL": {
+    "airline": "Japan Airlines",
+    "photos": [
+     {
+      "page": 204095139,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "787-9, starboard side from ahead"
+     },
+     {
+      "page": 193720478,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "787-9, port side"
+     },
+     {
+      "page": 193720459,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "787-9, starboard side, with the large titles of its alliance: for the fin only"
+     }
+    ]
+   },
+   "KAL": {
+    "airline": "Korean Air",
+    "photos": [
+     {
+      "page": 193719724,
+      "photographer": "S5A-0043",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side"
+     },
+     {
+      "page": 191408047,
+      "photographer": "HawkeyeUK",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A321neo, port side"
+     },
+     {
+      "page": 192804138,
+      "photographer": "LMP 2001",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side, in the older scheme"
+     }
+    ]
+   },
+   "TBA": {
+    "airline": "Tibet Airlines",
+    "photos": [
+     {
+      "page": 186353807,
+      "photographer": "4300streetcar",
+      "licence": "CC BY 4.0",
+      "year": 2025,
+      "shows": "A330-200, port side"
+     },
+     {
+      "page": 202591513,
+      "photographer": "Benlisquare",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "A330-200, port side"
+     },
+     {
+      "page": 69305865,
+      "photographer": "MNXANL",
+      "licence": "CC BY-SA 4.0",
+      "year": 2018,
+      "shows": "A330-200, port side, from far away"
+     },
+     {
+      "page": 73497289,
+      "photographer": "emperornie",
+      "licence": "CC BY-SA 2.0",
+      "year": 2018,
+      "shows": "A330-200, port side, three-quarter front: the whole Tibetan title"
+     }
+    ]
+   },
+   "UEA": {
+    "airline": "Chengdu Airlines",
+    "photos": [
+     {
+      "page": 202207867,
+      "photographer": "4084470 0.smil",
+      "licence": "CC BY 4.0",
+      "year": 2026,
+      "shows": "A321neo, starboard side"
+     },
+     {
+      "page": 179315958,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2025,
+      "shows": "A320neo, port side"
+     }
+    ]
+   },
+   "YZR": {
+    "airline": "Suparna Airlines",
+    "photos": [
+     {
+      "page": 201287996,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "737-800, port side"
+     },
+     {
+      "page": 187602528,
+      "photographer": "Windmemories",
+      "licence": "CC BY-SA 4.0",
+      "year": 2026,
+      "shows": "737-800, starboard side"
+     }
+    ]
+   }
+  }
+ }
+}

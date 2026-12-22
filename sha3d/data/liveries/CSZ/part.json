@@ -42,6 +42,9 @@
    "tip": "#BC0F2C",
    "bellyLine": -1.0
   },
+  "transferred": {
+   "A20N": "A321neo"
+  },
   "refs": [
    {
     "curid": 194436890,
@@ -84,6 +87,13 @@
    "icao": [
     "A320"
    ],
+   "seen": {
+    "A320": "seen on this type"
+   },
+   "fonts": [
+    "LXGW WenKai TC 700",
+    "PT Sans Caption 700"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "CSZ/a320-hi.webp",
@@ -103,7 +113,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "f406268f4d411664",
+    "brand": "d370f18d65a6a497",
     "shared": "8d33866dcac26098"
    }
   },
@@ -116,6 +126,13 @@
    ],
    "icao": [
     "A20N"
+   ],
+   "seen": {
+    "A20N": "transferred from the A321neo"
+   },
+   "fonts": [
+    "LXGW WenKai TC 700",
+    "PT Sans Caption 700"
    ],
    "pxm": 35.9,
    "files": {
@@ -136,7 +153,7 @@
     "ycM": 0.0
    },
    "art": {
-    "brand": "f406268f4d411664",
+    "brand": "d370f18d65a6a497",
     "shared": "8d33866dcac26098"
    }
   },
@@ -149,6 +166,13 @@
    ],
    "icao": [
     "A21N"
+   ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "LXGW WenKai TC 700",
+    "PT Sans Caption 700"
    ],
    "pxm": 32.7,
    "files": {
@@ -169,7 +193,7 @@
     "ycM": -0.0
    },
    "art": {
-    "brand": "f406268f4d411664",
+    "brand": "d370f18d65a6a497",
     "shared": "8d33866dcac26098"
    }
   },
@@ -182,6 +206,13 @@
    ],
    "icao": [
     "A359"
+   ],
+   "seen": {
+    "A359": "seen on this type"
+   },
+   "fonts": [
+    "LXGW WenKai TC 700",
+    "PT Sans Caption 700"
    ],
    "pxm": 19.8,
    "files": {
@@ -202,7 +233,7 @@
     "ycM": -0.246
    },
    "art": {
-    "brand": "f406268f4d411664",
+    "brand": "d370f18d65a6a497",
     "shared": "8d33866dcac26098"
    }
   }

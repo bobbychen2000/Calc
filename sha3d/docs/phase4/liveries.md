@@ -2,7 +2,7 @@
 
 ## State (22 December 2026)
 
-- **25 airlines are painted, 62 textures. They cover 3,983 of the 4,005 movements of the five recorded days (99.5 %).** Every airline and type with seven movements or more
+- **25 airlines are painted, 62 textures. They cover 3,983 of the 4,005 simulated movements of the five recorded days (99.5 %).** Every airline and type with seven movements or more
   has a texture of its own; none still wears an inherited one. The other 22 movements: EVA Air 787-10 (2, approximate colours) and business jets (20, plain white).
 - What each airline looks like, after which photos, and what is not known: [East](liveries_EAST.md) (China Eastern, Shanghai, China United), [North](liveries_NORTH.md) (Air China,
   Shandong, Shenzhen, Hainan, Tibet, All Nippon), [South](liveries_SOUTH.md) (Spring, Juneyao, China Southern, Xiamen, Hong Kong, Air Macau, Cathay Pacific),
@@ -15,6 +15,9 @@
 ![Terminal 2, 20 November, 12:15, simulated traffic](liveries_t2.jpg)
 
 Airline names, logos and liveries are trademarks of their owners. They are drawn again by us, for a non-commercial depiction. No registration is painted.
+
+The textures are derivative works of the FlightGear aircraft models, which lend them their layout and surface detail, and so stand under the GPL-2.0; `data/SOURCES_liveries.json` (written by `merge.py`) lists
+the models with their repositories, the fonts, and every reference photograph with its page, photographer, licence and year.
 
 ## Add an airline
 
@@ -34,14 +37,14 @@ Work from `sha3d/`. `CES` stands for the airline's three-letter code. Needs `pip
    (software graphics: on the busy machine 6 pictures took 4.5 minutes and 12 took 10, so use drafts while drawing). `SHEET=1` adds one image with all
    pictures. `python3 tools/liveries/sheet.py CES A321` puts the photos above our pictures. Look once from above (`VIEWS=above`) and into the cockpit (`cockpit`) too.
 
-After any change to the brand file: steps 5 and 6 again. `check.py` says when a texture is older than its drawing. A drawing that paints with another airline's file names it
+After any change to the brand file: steps 5 and 6 again (all 62 textures: about 8 minutes; an unchanged drawing gives the same bytes). `check.py` says when a texture is older than its drawing. A drawing that paints with another airline's file names it
 (`uses=['CES']` in `BRAND`), so that a change there is noticed too. `test_liveries.mjs` without a code fails when any wanted pair has no livery.
 
 **Several people at once.** The tools take turns by themselves: three bakes, two browser jobs and one request to Commons at a time in a checkout. Commons often
 answers "too many requests"; `refs.py` then waits and goes on.
 
 **Who writes what.** An airline has one drawing (`tools/liveries/brands/CES.py`) and one folder (`data/liveries/CES/`), and only its painter writes them. `merge.py`
-makes `data/liveries/manifest.js` and `data/liveries/brands.js` from all folders; anyone may run it at any time. Do not edit those two files by hand. `kit.py`,
+makes `data/liveries/manifest.js`, `data/liveries/brands.js` and `data/SOURCES_liveries.json` from all folders; anyone may run it at any time. Do not edit those three files by hand. `kit.py`,
 `paint.py`, `art.py` and `fonts.py` are shared: shapes of one airline belong in its own file.
 
 ## Things to know when drawing
@@ -65,7 +68,12 @@ makes `data/liveries/manifest.js` and `data/liveries/brands.js` from all folders
   is drawn as a path: `svg_image('<svg ...>')`.
 - **Sharklets and split tips** of the A320neo family and the 737 MAX are not part of the texture: they take `runtime.tip`, one plain colour. The winglets of the
   737-800 and A350 are in the texture: `c.tips()`.
-- **The simple airframe** (far away, or until the texture is there) takes the `runtime` colours.
+- **The simple airframe** (far away, or until the texture is there) takes the `runtime` colours, except the fin: `merge.py` reads the mean colour of the painted fin out of the texture, one per
+  type, so the tone of the fin stays about the same when the detailed model comes (`tools/liveries/far.py`; seen close up, a dark fin with a large light sign looks paler: Cathay Pacific, ANA, Spring). Where the body below the fin is painted too (Shanghai, Hainan, Shenzhen), it takes half of that colour. The
+  two bands in `tail` and `tail2` are only drawn for an airline without a painted livery; `tail2` is not used here any more.
+- **A type that was not seen on a photo** is named in the drawing: `transferred=dict(A332='A330-300')`. The card of such an aircraft then says "Livery: transferred from the A330-300, not seen on this type (inferred)".
+  So marked: Air China A330-200, China Eastern A320 and the smaller 737 (-700), Shenzhen A320neo, Air Macau A330, Suparna A320neo. `part.json` says for every texture and type whether it was seen or transferred.
+- **A type that wears another airline's colours** (Shanghai Airlines A321 and A330: China Eastern): `wears=dict(A321='CES')` gives the simple airframe those colours, `card=dict(A321='Livery: ...')` is the line on the card.
 - **C919** is drawn as an A320 until it has a model, so it wears the airline's A320 texture.
 - **A photographer whose user name looks like a registration** cannot be named in these files (`check.py` stops). Give the page id in `evidence` under `pages` and say that the name stands there.
 - An sfo3d design can be used for one more type: `paint = sfo_livery('ANA')['paint']`. Look at it first; several are strongly simplified.
@@ -130,6 +138,11 @@ graphics memory in a replay of five days, too much for a phone. So the small tex
 the aircraft is selected. The sharp ones share a limit: 72 MB on a phone, 144 MB in `medium`, 288 MB in `high`, 640 MB in `ultra`. When it is reached, one that nobody has used for 1.5 s goes first, then
 that of the farthest aircraft if it is 1.5 times as far away as the one that asks. `window.SHA_LIVERY_RES` forces one size without a second step (`jobs/liveries.mjs` `RES=`).
 
+**The textures of the models themselves** (`modelTexture()` in `js/live/models.js`). All stretched versions of one model show the same uploaded pictures. On the low tier (phones) none of them is larger than
+1024 px, and the livery atlas of a model, which is only seen on an aircraft without a painted livery, not larger than 512 px (it is halved on the graphics chip after loading). One aircraft of every type on 20 November,
+one after another, on an iPhone 15 on its side (emulated), low tier: 383 MB of textures; before, with an own upload per version and no limit, 710 MB. In the high tier the pictures stayed the same: in four views
+at most 96 pixels differ, by one step of 255.
+
 A texture may take up to 220, 100 and 50 kB in the three sizes; `check.py` notes larger ones. All together must stay under 20 MB; the 62 take 8.2 MB (on average 76, 38 and 19 kB).
 
 ## In the app
@@ -140,4 +153,7 @@ A texture may take up to 220, 100 and 50 kB in the three sizes; `check.py` notes
   `window.SHA_LIVERY_BASE` names one folder for both; no file name occurs in both.
 - `js/live/lookup.js` asks `data/liveries/brands.js` first, so an airline painted here wins over the inherited tables and over the approximate colours in
   `js/live/traffic.js`. For a type that is not painted here the inherited texture stays; `merge.py` prints which.
+- After a network loss: a model or livery that could not be loaded is asked for again after 10 s, and at once when the browser says that the network is back (`NET` in `js/live/models.js`). The page says it once per loss:
+  'No network: some aircraft are drawn simply'. Measured with the software renderer in the view of T1: with a loss before the view, all models and liveries were there 42 s after the network came back; without a
+  loss the same view took 41 s from the first request, so the time is that of loading and not of waiting.
 - The version inside Claude carries the textures of both folders in 512 and 1024 px (`tools/live/build_artifact.mjs`).

@@ -95,6 +95,14 @@
    "icao": [
     "B738"
    ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Montserrat 500",
+    "Montserrat 800",
+    "Noto Sans SC 700"
+   ],
    "pxm": 36.1,
    "files": {
     "hi": "CXA/b738-hi.webp",

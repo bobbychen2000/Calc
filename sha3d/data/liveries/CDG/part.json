@@ -79,6 +79,14 @@
    "icao": [
     "B738"
    ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "BIZ UDGothic 700",
+    "Belleza 400",
+    "Vollkorn SC 700"
+   ],
    "pxm": 36.1,
    "files": {
     "hi": "CDG/b738-hi.webp",

@@ -56,7 +56,7 @@ void main(){
 export const FINAL_FS = `
 in vec2 vUV; out vec4 o;
 uniform sampler2D uColor; uniform sampler2D uBloom; uniform sampler2D uOverlay;
-uniform float uExposure; uniform float uBloomMix; uniform float uTime; uniform float uVignette; uniform float uGrain;
+uniform float uExposure; uniform float uExposureLo; uniform float uBloomMix; uniform float uTime; uniform float uVignette; uniform float uGrain;
 uniform vec3 uLift; uniform vec3 uGain; uniform float uSat; uniform float uFade; uniform vec2 uRes;
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 vec3 RRTAndODTFit(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
@@ -75,7 +75,10 @@ void main(){
   col.g = texture(uColor, uv).g;
   col.b = texture(uColor, uv + dc * 0.0012 * r2).b;
   col += texture(uBloom, uv).rgb * uBloomMix;
-  col *= uExposure;
+  // two exposures [inf]: uExposureLo for the ground and everything as dark as it, uExposure for bright parts (the sky near a low sun, sunlit
+  // walls), changing over around a luminance of 0.65; equal by day and at night (js/live/app.js expose). Brighter stays brighter as long as
+  // Lo - Hi < 8 x Hi
+  { float x = dot(col, vec3(0.2126, 0.7152, 0.0722)) / 0.65; col *= uExposure + (uExposureLo - uExposure) / (1.0 + x * x); }
   // grade
   col = col * uGain + uLift;
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(l), col, uSat);

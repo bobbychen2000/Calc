@@ -37,7 +37,7 @@ export const PATH = {
   mergeKinkTan: 0.2679491924311227,        // a neighbour deflecting < 30 deg (tan of the half angle < tan 15 deg) may be absorbed whatever its sign
   mergeDevCm: 800,                         // fix round 1 (V1 / V3): a merge is kept only if every input vertex it absorbs stays within 8 m of the merged corner's two legs (cascaded merges had moved corners 60-140 m off the links; 4 m left 169 arcs < 15 m, 8 m 39, unbounded 258 route nodes > 20 m off the path) (inf)
   aLatCms2: 100,                           // lateral acceleration in turns, v <= sqrt(a_lat R): 1.0 m/s^2 (design §4.4, inf)
-  aLatRapidCms2: 125,                      // on rapid exits and the runway lead: 1.25 m/s^2 (ICAO RET design 93 km/h on 550 m = 1.2 m/s^2, from memory) [inf]
+  aLatRapidCms2: 150,                      // on rapid exits and the runway lead: 1.5 m/s^2 = 0.15 g [inf] (the ICAO RET design, 93 km/h on 550 m, asks for 1.2 m/s^2, from memory; the drawn exit arcs are tighter, and since the speed after touchdown never rises (traj.js landingCaps) 1.25 left 63 % of the narrow-body cases inside the 50 s of the AIP (mirror), 1.5 leaves 92 %: movement.md D8)
   src: 'inf',
   basis: 'design.md §4.4 (fillets 45 / 55 m, a_lat 1.0 m/s^2); merge / cut tolerance values are this package\'s choices',
 };

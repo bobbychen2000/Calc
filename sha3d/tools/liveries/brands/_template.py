@@ -15,6 +15,8 @@ BRAND = dict(
     evidence=dict(layout='measured on photo', titles='measured on photo', tail='approx'),
     lettering='Chinese title: Noto Serif SC Black (OFL), nearest free face; English title: Montserrat (OFL)',
     unknown=['the belly', 'the inboard side of the engines'],
+    # transferred=dict(A20N='A321neo'),     # ICAO type -> the type its places were taken from, when the scheme was not seen on this type: the card of the aircraft says so
+    # wears=dict(A333='CES'),               # ICAO type -> the airline whose colours it wears (the simple airframe takes them too); card=dict(A333='Livery: ...') says why on the card
     # colours of the simple airframe (far away, or while the texture loads) and of the added sharklets / split tips (tip)
     runtime=dict(top=C['white'], belly=C['grey'], tail=C['blue'], tail2=C['red'], eng=C['white'], tip=C['blue'], bellyLine=-0.5),
 )

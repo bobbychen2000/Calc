@@ -7,7 +7,7 @@
 // side faces pavement. Prints counts; exits 1 on a failure.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import vm from 'vm';
 import { Geo } from '../../js/geom.js';
-import { buildPart, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, insidePolys } from '../../js/world/buildings3d.js';
+import { buildPart, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement, insidePolys } from '../../js/world/buildings3d.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const load = (f, name) => { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx); return ctx.window[name]; };
@@ -53,7 +53,15 @@ for (const t of D.towers) {
   } else { const g = new Geo(); buildBlockTower(g, t); tris += check(g, t.id, t.polys); }
 }
 { const g = new Geo(); const n = buildContextBlocks(g, A.context.buildings, new Set(D.claims)); tris += check(g, 'context', null); console.log('context blocks', n); }
-{ const g = new Geo(); const L = buildWaterEdges(g, A.context); tris += check(g, 'banks', null); console.log('bank kerb m', L); }
+// no bank kerb lies on airside pavement (sampled every metre along the kerbs), and where taxiway BN crosses the basin both edges of
+// the paved strip carry one over the water
+{ const g = new Geo(), pave = airsidePavement(A), kerbs = []; const L = buildWaterEdges(g, A.context, pave, (a, b) => kerbs.push([a, b])); tris += check(g, 'banks', null); let n = 0, on = 0;
+  for (const [a, b] of kerbs) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0.05; s < l; s += 1) { n++; if (insidePolys(pave, a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l)) on++; } }
+  if (on) bad(`banks: ${on} of ${n} kerb samples lie on airside pavement`);
+  const bn = A.taxiways.find(t => t.ref === 'BN' && t.bridge), mid = bn && [(bn.pts[0][0] + bn.pts[bn.pts.length - 1][0]) / 2, (bn.pts[0][1] + bn.pts[bn.pts.length - 1][1]) / 2]; const side = [0, 0];
+  if (bn) for (const [a, b] of kerbs) { if ((a[1] - mid[1]) * (b[1] - mid[1]) > 0) continue; const x = a[0] + (b[0] - a[0]) * (mid[1] - a[1]) / (b[1] - a[1] || 1); if (Math.abs(x - mid[0]) < 30) side[x < mid[0] ? 0 : 1]++; }
+  if (bn && (side[0] !== 1 || side[1] !== 1)) bad(`banks: taxiway BN over the basin has ${side.join(' / ')} kerbs west / east of it, expected 1 / 1`);
+  console.log(`bank kerb m ${L}, ${kerbs.length} pieces; samples on airside pavement ${on} / ${n}; taxiway BN over the basin: kerbs west / east ${side.join(' / ')}`); }
 // fix round 1 (review L2): the T1 hall arch keeps its crest at the B3 height + the 1.3 m slab, eaves rise lower
 for (const p of D.parts.filter(p => p.roof_form && p.roof_form.kind === 'arch')) {
   const g = new Geo(); buildPart(g, p); let top = -1e9, lo = 1e9; for (let i = 1; i < g.pos.length; i += 3) top = Math.max(top, g.pos[i]);

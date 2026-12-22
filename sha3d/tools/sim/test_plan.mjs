@@ -18,7 +18,8 @@ const { buildDayPlan, endState, typeInfo, hourTargets } = await import(path.join
 const { hashOf } = await import(path.join(ROOT, 'js/sim/rng.js'));
 const { standTable, closureWindows } = await import(path.join(ROOT, 'js/sim/alloc.js'));
 const { checkOverlay, labelFor, dayLine, repCandidates, OVERLAY_FIELDS } = await import(path.join(ROOT, 'js/sim/identity.js'));
-const { TYPE_MODELS, BIZ } = await import(path.join(ROOT, 'js/aircraft/fit.js'));
+const { TYPE_MODELS, BIZ, typeForIcao } = await import(path.join(ROOT, 'js/aircraft/fit.js'));
+const { perfOf } = await import(path.join(ROOT, 'js/sim/perf.js')), { TYPES } = await import(path.join(ROOT, 'js/aircraft/types.js'));
 const I = simInputs();
 const P = I.params;
 
@@ -234,6 +235,13 @@ for (const day of DAYS_PUBLIC) {
   const standIn = p.movements.filter(m => m.model !== m.icao).length;
   check(`${day} every type in TYPE_MODELS or with a stand-in model`, bad.length === 0, `${bad.length} invalid; ${standIn} with a stand-in model`);
 }
+// the simulator moves the body that is drawn (review of 2026-12-22: a business jet of 20 m ran on the wheelbase of a 30 m one); the stand-ins (C919, C909) are the A320 / CRJ900 body
+// scaled to the published length: their own wheelbase is not known here
+{
+  const L = [...new Set(DAYS_PUBLIC.flatMap(d => plans[d].movements.map(m => m.icao)))].sort().map(t => { const p = perfOf(t), k = typeForIcao(t), T = k && TYPES[k.t]; return { t, d: T ? Math.abs(p.wheelbaseCm / 100 - (T.xMain - T.xNose)) : null, n: T ? Math.abs(p.noseGearCm / 100 - T.xNose) : null, unknown: p.unknown }; });
+  const own = L.filter(e => e.d != null), other = L.filter(e => e.d == null).map(e => e.t), bad = own.filter(e => !(e.d <= 0.1 && e.n <= 0.1) || e.unknown);
+  check('wheelbase and nose-gear station of perf.js = the drawn body (js/aircraft) within 0.1 m for every type of the five plans, no type unknown (stand-ins apart)', !bad.length && other.every(t => P.standIns[t]) && !L.some(e => e.unknown), `${own.length} types, largest difference ${Math.max(...own.map(e => Math.max(e.d, e.n))).toFixed(3)} m${bad.length ? '; ' + bad.map(e => e.t).join(' ') : ''}; stand-ins ${other.join(', ')}`);
+}
 // 5. stands
 for (const day of DAYS_PUBLIC) {
   const v = standViolations(plans[day]);
@@ -357,6 +365,10 @@ for (const day of ['2026-11-12', '2026-11-20']) { const a = build(day), b = buil
     `${o.records.length} kept, ${o.dropped} dropped`);
   const L = labelFor({ tier: 'oe', ident: 'u4', icao: 'B738', model: 'B738', airline: 'XXX', side: 'T2', role: 'dep' }, o, { inputs: I });
   check('tier-2 card text as design s.6.1 (synthetic)', L.lines[0] === 'Identity observed elsewhere: open ADS-B saw this flight outside the Shanghai coverage gap on 12 Nov 2026. Its time at Hongqiao is inferred (±1 min, 1σ). Stand, taxi route, runway and position are simulated.' && L.chips.join() === 'obs elsewhere,inf', L.title);
+  const inf = labelFor({ tier: 'inf', icao: 'A320', model: 'A320', airline: 'CES', side: 'T2', role: 'arr' }, null, { inputs: I }).lines[0], pub = plans['2026-11-13'];
+  check('card text of a simulated airline flight', inf === 'Simulated flight (inferred): airline and type follow the mix of Hongqiao flights seen at other airports. No flight number or registration is known for it.', inf);
+  if (pub) check('day line of a day with published flight numbers', pub.tiers.pub > 0 && dayLine(pub, null, I) === `${pub.tiers.pub} flight numbers of this day come from published airport schedules (Hong Kong, Taipei Songshan). All other aircraft: airline and type only.`, dayLine(pub, null, I));
+  { const n = (t, m) => labelFor({ tier: 'inf', icao: t, model: m, airline: 'CES', side: 'T2', role: 'arr' }, null, { inputs: I }).modelNote; check('model notes of the stand-ins', n('C919', 'A320') === '3D model: Airbus A320 stand-in (no C919 model yet)' && n('AJ27', 'CRJ9') === '3D model: Bombardier CRJ900 stand-in (no C909 model yet)' && n('C909', 'CRJ9') === n('AJ27', 'CRJ9'), n('C919', 'A320') + '; ' + n('AJ27', 'CRJ9')); }
   check('day line without identities', dayLine(plans['2026-11-20'], null, I) === 'No real identities for this day: flights observed elsewhere exist for 10 and 12 Nov 2026 only.', dayLine(plans['2026-11-20'], null, I));
   if (plans['2026-11-12']) check('day line of an observed day without the local table', dayLine(plans['2026-11-12'], null, I) === 'Identities of flights observed elsewhere on this day are not in this copy (local data only).', dayLine(plans['2026-11-12'], null, I));
   check('repeat-flight switch (Q1) off by default: tiers.rep 0 on every public plan', DAYS_PUBLIC.every(d => !plans[d].tiers.rep), 'rep 0');

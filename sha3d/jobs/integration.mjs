@@ -49,7 +49,7 @@ export default async ({ page, base }) => {
     const i = SHA.qa.info(); const w = i.world || {};
     const ext = {}; for (const k of i.extensions) ext[k] = w[k] === undefined ? '(no buildWorld)' : typeof w[k] === 'string' ? w[k] : 'ok';
     return { quality: i.quality, extensions: i.extensions, ext, mode: SHA.qa.mode ? SHA.qa.mode() : null, status: (document.querySelector('#status') || {}).textContent || null,
-      note: (SHA.ui.el.note && SHA.ui.el.note.textContent) || null, runway: SHA.runwayMode ? (({ dir, flow, arr, dep, rule }) => ({ dir, flow, arr, dep, rule }))(SHA.runwayMode() || {}) : null,
+      note: ((document.querySelector('#note .nx') || {}).textContent) || null, runway: SHA.runwayMode ? (({ dir, flow, arr, dep, rule }) => ({ dir, flow, arr, dep, rule }))(SHA.runwayMode() || {}) : null,
       items: SHA.world.items.length, gates: SHA.qa.gates ? (({ stands, contact, remote, bridges, vdgs, refTypeDocks }) => ({ stands, contact, remote, bridges, vdgs, refTypeDocks }))((SHA.qa.gates() || {}).summary || {}) : null };
   });
   for (const sc of scenes) {

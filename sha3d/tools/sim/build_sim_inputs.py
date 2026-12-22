@@ -536,9 +536,9 @@ def build():
                         'aggregate) [inf]',
         'farTaxiS': {'HKG': {'out': 15 * 60, 'in': 8 * 60}, 'TSA': {'out': 10 * 60, 'in': 5 * 60}},
         'farTaxiBasis': 'taxi time at the far end between its published off-block / on-block time and the runway [inf]',
-        'standIns': {'C919': {'model': 'A320', 'spanM': 35.8, 'lenM': 38.9, 'note': '3D model: Airbus A320 stand-in (no C919 model until Phase 4)', 'src': 'COMAC C919 span 35.8 m, length 38.9 m [sec] (design s.2.3)'},
-                     'AJ27': {'model': 'CRJ9', 'spanM': 27.3, 'lenM': 33.5, 'note': '3D model: Bombardier CRJ900 stand-in (no C909 model until Phase 4)', 'src': 'sha_stands.json class_ref.B (span 27.3 m, length 33.5 m) [sec]'},
-                     'C909': {'model': 'CRJ9', 'spanM': 27.3, 'lenM': 33.5, 'note': '3D model: Bombardier CRJ900 stand-in (no C909 model until Phase 4)', 'src': 'as AJ27 [sec]'}},
+        'standIns': {'C919': {'model': 'A320', 'spanM': 35.8, 'lenM': 38.9, 'note': '3D model: Airbus A320 stand-in (no C919 model yet)', 'src': 'COMAC C919 span 35.8 m, length 38.9 m [sec] (design s.2.3)'},
+                     'AJ27': {'model': 'CRJ9', 'spanM': 27.3, 'lenM': 33.5, 'note': '3D model: Bombardier CRJ900 stand-in (no C909 model yet)', 'src': 'sha_stands.json class_ref.B (span 27.3 m, length 33.5 m) [sec]'},
+                     'C909': {'model': 'CRJ9', 'spanM': 27.3, 'lenM': 33.5, 'note': '3D model: Bombardier CRJ900 stand-in (no C909 model yet)', 'src': 'as AJ27 [sec]'}},
         'refless': False,
         'reflessBasis': 'the 4 OSM positions without a ref (design s.2.4 overflow 2) are not used: they have no route in the route '
                         'table and no gate object [inf; deviation documented in docs/phase3/plan.md]',

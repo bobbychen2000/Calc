@@ -30,6 +30,13 @@ export const OBJ_FLOOD = { level: AF.level, tint: AF.tint, gScale: AF.gScale || 
 // (curtain wall ~0.10-0.32 x uNight, mat 1) and well below the apron flood; no FAA / CAAC value (lighting levels are rendering
 // parameters, inf).
 export const OBJ_NIGHT = { building: [0.12, 0.04], context: [0.20, 0.14], src: 'inf: fraction of the apron flood level (OBJ_FLOOD.level x tint x albedo) on up-facing / vertical faces of noFlood items at night; review_visual_fix2.md V3 / V5' };
+// Sky glow on objects away from the lit apron [inf]: the ground of the aerodrome gets AERO_NIGHT (js/shaders/ground.js, k 0.10 x
+// albedo) wherever the apron flood does not reach, but an aircraft on a taxiway or runway, or in the air, got nothing and was
+// nearly black at night. shaObjFlood gives it the same glow in all directions (light scattered back by the sky), at any height, so
+// a climbing aircraft does not go dark at the flood's upper limit. Over the apron it is off below h[0] m: what stands there looks
+// as before. Items with uObjFlood 0 (terminals, tower) keep uObjNightAmb alone.
+const AN = GROUND_SHADER.AERO_NIGHT || { k: 0.10, tint: [1.0, 0.75, 0.5] };
+export const OBJ_SKYGLOW = { k: AN.k, tint: AN.tint, h: [20, 30], src: 'inf: the ground\'s AERO_NIGHT on aircraft and vehicles outside the apron flood' };
 export const OBJ_FLOOD_GLSL = `
 uniform sampler2D uAptMap; uniform vec4 uAptRect; uniform float uObjFlood; uniform float uFloodNight;
 uniform sampler2D uObjLight; uniform vec4 uObjLightRect; uniform float uObjLightOn;
@@ -37,18 +44,41 @@ uniform vec2 uObjNightAmb;   // fix round 3 (V3 / V5): noFlood items' night ambi
 vec3 shaObjFlood(vec3 wp, vec3 N, vec3 alb, float hAbove){
   if (uFloodNight < 0.001) return vec3(0.0);
   if (uObjFlood < 0.5) return alb * vec3(${OBJ_FLOOD.tint.map(v => (+v).toFixed(3)).join(', ')}) * ${(+OBJ_FLOOD.level).toFixed(3)} * mix(uObjNightAmb.y, uObjNightAmb.x, max(N.y, 0.0)) * uFloodNight;
-  float hk = 1.0 - smoothstep(${OBJ_FLOOD.h[0].toFixed(1)}, ${OBJ_FLOOD.h[1].toFixed(1)}, hAbove);
-  if (hk <= 0.0) return vec3(0.0);
+  float hk = 1.0 - smoothstep(${OBJ_FLOOD.h[0].toFixed(1)}, ${OBJ_FLOOD.h[1].toFixed(1)}, hAbove), hg = 1.0 - smoothstep(${OBJ_SKYGLOW.h[0].toFixed(1)}, ${OBJ_SKYGLOW.h[1].toFixed(1)}, hAbove);
+  float apronN = 0.0, k = 1.0;
   vec2 p = wp.xz + N.xz * ${OBJ_FLOOD.probe.toFixed(1)};   // the ground in front of the surface
   vec2 auv = (p - uAptRect.xy) / uAptRect.zw;
-  if (any(lessThan(auv, vec2(0.0))) || any(greaterThan(auv, vec2(1.0)))) return vec3(0.0);
-  vec4 apt = textureLod(uAptMap, auv, 2.0);
-  float apronN = smoothstep(0.35, 0.65, apt.r) * smoothstep(0.86, 0.95, apt.g);   // apron = R paved + G 255 (js/world/ground.js)
-  float k = 1.0;
-  if (uObjLightOn > 0.5) { vec2 L = textureLod(uObjLight, (p - uObjLightRect.xy) / max(uObjLightRect.zw, vec2(1.0)), 1.0).rg; apronN = max(apronN, L.r); k = ${(+OBJ_FLOOD.gScale).toFixed(2)} * L.g; }
-  return alb * vec3(${OBJ_FLOOD.tint.map(v => (+v).toFixed(3)).join(', ')}) * ${(+OBJ_FLOOD.level).toFixed(3)} * apronN * k * hk * (0.5 + 0.5 * max(N.y, 0.0)) * uFloodNight;
+  if (hg > 0.0 && all(greaterThanEqual(auv, vec2(0.0))) && all(lessThanEqual(auv, vec2(1.0)))) {
+    vec4 apt = textureLod(uAptMap, auv, 2.0);
+    apronN = smoothstep(0.35, 0.65, apt.r) * smoothstep(0.86, 0.95, apt.g);   // apron = R paved + G 255 (js/world/ground.js)
+    if (uObjLightOn > 0.5) { vec2 L = textureLod(uObjLight, (p - uObjLightRect.xy) / max(uObjLightRect.zw, vec2(1.0)), 1.0).rg; apronN = max(apronN, L.r); k = ${(+OBJ_FLOOD.gScale).toFixed(2)} * L.g; }
+  }
+  return alb * (vec3(${OBJ_FLOOD.tint.map(v => (+v).toFixed(3)).join(', ')}) * ${(+OBJ_FLOOD.level).toFixed(3)} * apronN * k * hk * (0.5 + 0.5 * max(N.y, 0.0))
+    + vec3(${OBJ_SKYGLOW.tint.map(v => (+v).toFixed(3)).join(', ')}) * ${(+OBJ_SKYGLOW.k).toFixed(3)} * (1.0 - apronN * hg)) * uFloodNight;
 }`;
 defineChunk('sha_obj_flood', OBJ_FLOOD_GLSL);
+
+// The patch of light an aircraft's taxi or landing light throws on the ground ahead of it at night [inf: reach (m) and level are chosen for the
+// picture; the lights themselves are sprites, js/env/aircraft_lights.js]. A flat piece on the ground, drawn with blend 'light' (dst x (1 + src),
+// js/renderer.js): the light already there is known (the flood or glow above, sky and sun), so src = lamp / that light adds exactly
+// albedo x lamp, whatever the ground's paint and concrete are, and next to nothing on the lit apron or by day.
+export const LAMP = { taxi: [75, 0.30], landing: [190, 0.42], tint: [1.0, 0.95, 0.86], off: [8, 40], maxDist: 3500, src: 'inf' };   // [reach, level x albedo]; off: gone between these heights of the wheels
+export const LAMP_VS = `
+#include <common>
+#include <vout>
+layout(location=0) in vec3 aPos; uniform mat4 uModel; uniform vec2 uLamp; out vec3 vWP; out vec2 vL;
+void main(){ vL = vec2(aPos.x * uLamp.x, aPos.z * (3.0 + 0.16 * uLamp.x) * 1.8); vec4 wp = uModel * vec4(vL.x, 0.0, vL.y, 1.0); vWP = wp.xyz; emitClip(wp.xyz, wp.xyz); }`;
+export const LAMP_FS = `
+#include <common>
+#include <fout>
+#include <sha_obj_flood>
+in vec3 vWP; in vec2 vL; uniform vec2 uLamp;
+void main(){
+  float x = vL.x / uLamp.x, w = vL.y / (3.0 + 0.16 * vL.x);
+  float I = uLamp.y * smoothstep(0.02, 0.25, x) * pow(1.0 - smoothstep(0.2, 1.0, x), 1.5) * exp(-w * w);
+  vec3 there = shaObjFlood(vWP, vec3(0.0, 1.0, 0.0), vec3(1.0), 0.0) + uSkyUp + uSunColor * max(uSunDir.y, 0.0) / PI;
+  oColor = vec4(vec3(${LAMP.tint.map(v => v.toFixed(3)).join(', ')}) * I / max(there, vec3(0.01)), 0.0); oAux = vec4(0.0);
+}`;
 export const OBJ_VS = `
 #include <common>
 #include <vout>

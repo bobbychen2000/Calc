@@ -73,6 +73,12 @@
    "icao": [
     "B789"
    ],
+   "seen": {
+    "B789": "seen on this type"
+   },
+   "fonts": [
+    "Montserrat 800 italic"
+   ],
    "pxm": 24.5,
    "files": {
     "hi": "JAL/b788@b789-hi.webp",

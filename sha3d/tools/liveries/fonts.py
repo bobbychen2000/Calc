@@ -6,10 +6,11 @@ from common import ROOT
 
 DIR = os.path.join(ROOT, 'refs', 'cache', 'fonts')
 _cmap = {}
+USED = set()              # (family, weight, italic) asked for since it was last emptied: bake.py writes them down with each texture
 
 
 def font(family, weight=700, italic=False):
-    os.makedirs(DIR, exist_ok=True)
+    os.makedirs(DIR, exist_ok=True); USED.add((family, weight, bool(italic)))
     fn = os.path.join(DIR, f"{family.replace(' ', '')}-{weight}{'i' if italic else ''}.ttf")
     if os.path.exists(fn): return fn
     # (a family without an italic, or with one weight only, refuses the axis form)

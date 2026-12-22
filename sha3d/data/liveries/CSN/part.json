@@ -142,6 +142,13 @@
    "icao": [
     "A320"
    ],
+   "seen": {
+    "A320": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
+   ],
    "pxm": 35.9,
    "files": {
     "hi": "CSN/a320-hi.webp",
@@ -174,6 +181,13 @@
    ],
    "icao": [
     "A321"
+   ],
+   "seen": {
+    "A321": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
    ],
    "pxm": 32.7,
    "files": {
@@ -208,6 +222,13 @@
    "icao": [
     "A21N"
    ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
+   ],
    "pxm": 32.7,
    "files": {
     "hi": "CSN/a321@a21n-hi.webp",
@@ -240,6 +261,13 @@
    ],
    "icao": [
     "A333"
+   ],
+   "seen": {
+    "A333": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
    ],
    "pxm": 20.1,
    "files": {
@@ -274,6 +302,13 @@
    "icao": [
     "A359"
    ],
+   "seen": {
+    "A359": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
+   ],
    "pxm": 19.8,
    "files": {
     "hi": "CSN/a359-hi.webp",
@@ -306,6 +341,13 @@
    ],
    "icao": [
     "B738"
+   ],
+   "seen": {
+    "B738": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
    ],
    "pxm": 36.1,
    "files": {
@@ -340,6 +382,13 @@
    "icao": [
     "B38M"
    ],
+   "seen": {
+    "B38M": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
+   ],
    "pxm": 36.1,
    "files": {
     "hi": "CSN/b738@b38m-hi.webp",
@@ -372,6 +421,13 @@
    ],
    "icao": [
     "B77W"
+   ],
+   "seen": {
+    "B77W": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "Noto Sans SC 900"
    ],
    "pxm": 22.1,
    "files": {

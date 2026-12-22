@@ -20,6 +20,7 @@
 
 import { pointAt, pointAtDet, sinCosDet } from './path.js';
 import { PERF } from './perf.js';
+import { drawRange, PURPOSE } from './rng.js';
 import { hdgVec, vecHdg, groundY } from '../geo.js';
 
 export const TRAJ = {
@@ -27,10 +28,11 @@ export const TRAJ = {
   approachCm: 1200000,                              // straight-in from 12 km before the threshold (design §4.4) [inf]
   flareFromCm: 1200,                                // flare from 12 m (sfo3d attitude rule :3135) [inf]
   tdSinkCms: 100,                                   // touchdown sink 1 m/s (design §4.4) [inf]
-  climbDeg: 7, tanClimb: 0.1227845609029046, climbToCm: 91440,   // gamma 7 deg to 3,000 ft (design §4.4) [inf]
-  climbInMs: 4000, levelOffMs: 10000,               // the climb angle builds up over 4 s x Vlof and goes back to 0 over 10 s x 250 kt (parabolas, <= 0.3 g) [inf]
+  climbInMs: 5000,                                  // the climb angle of the type (perf.js climbCdeg +- climbSpreadCdeg per movement) builds up over 5 s x Vlof (a parabola, <= 0.3 g) and stays to the fade [inf]
+  climbSpreadCdeg: 60, climbPitchDeg: 5,            // +- 0.6 deg between flights of one type (weight, day); the body stands 5 deg above the climb path [inf]
+  flarePitchDeg: 4.5,                               // the flare raises the approach attitude (perf.js appPitchCdeg) to 4.5 deg [inf]
   fadeBeyondEndCm: 1500000,                         // the climb-out fades 15 km beyond the far runway end (design §4.4) [inf]
-  rotateDegS: 3, rotatePitchDeg: 8,                 // rotate 3 deg/s to 8 deg at lift-off (sfo3d attitude :3138), on to climbDeg + 5 at the same rate [inf]
+  rotateDegS: 3, rotatePitchDeg: 8,                 // rotate 3 deg/s to 8 deg at lift-off (sfo3d attitude :3138), on to the climb angle + 5 at the same rate [inf]
   gearMs: 7000, flapsMs: 12000, spoilersMs: 1500, flapsUpCms: 10546, spoilersDownCms: 2058,   // full travel times; take-off flaps in from 205 kt, spoilers from 40 kt (sfo3d attitude :3149-3152) [inf]
   rotMaxMs: 50000,                                  // AIP (mirror) AD 2.20 2.1.4.2: vacate within 50 s after touchdown
   rolloutDecCms2: 50,                                // roll-out before braking: idle reverse + drag 0.5 m/s^2 (inf)
@@ -318,6 +320,9 @@ export function arrivalEntryCms(route, perf, vMax = PERF.vExitCms) {
   for (let i = caps.length - 1; i >= 0; i--) { const c = caps[i]; v = Math.min(c.c, isqrt(v * v + 2 * aDec * (c.b - c.a))); if (i > 0) v = Math.min(v, caps[i - 1].c); }
   v = Math.min(vMax, v); m.set(key, v); return v;
 }
+/** The way off the runway: a cap never above the ones before it until they are down to taxi speed (12 m/s). Without this the 25 m/s of the rapid-exit links after
+ *  the exit arc (18-20 m/s) made aircraft speed up again after the landing roll. Changes and returns `caps`; the entry speed (arrivalEntryCms) fits either way */
+function landingCaps(caps, on) { if (on) { let m = 1e9; for (const k of caps) { if (m <= PERF.taxiMaxCms.narrow) break; if (k.c > m) k.c = m; else m = k.c; } } return caps; }
 /**
  * Ground trajectory along route.path (taxi) from s = sStart at time t0.
  * opts: {vStart, vEnd, stops: [{sCm, dwellMs} | {sCm, untilMs}], leadinStop (default true: the route's 'leadin' holds),
@@ -333,7 +338,7 @@ export function groundTraj(route, perf, t0, opts = {}) {
   if (opts.leadinStop !== false) for (const h of route.holds || []) if (h.kind === 'leadin' && h.dwellMs) stops.push({ sCm: h.sCm, dwellMs: h.dwellMs, why: 'leadin' });
   for (const s of opts.stops || []) stops.push(s);
   const st = stops.filter(s => (s.sCm > sStart || (s.sCm === sStart && !vStart)) && s.sCm < sEnd).sort((a, b) => a.sCm - b.sCm);
-  const caps = capsOf(route, path, turnZones(route, perf), sStart, sEnd);
+  const caps = landingCaps(capsOf(route, path, turnZones(route, perf), sStart, sEnd), route.kind === 'arr' && sStart === 0);
   const segs = []; const warn = []; let t = t0, s = sStart, v = vStart;
   const legs = st.map(x => ({ ...x })).concat([{ sCm: sEnd, end: true }]);
   for (const lg of legs) {
@@ -369,7 +374,7 @@ function marksOf(tr, route, perf) {
   for (const c of route.crossings || []) (m.crossings || (m.crossings = [])).push({ runway: c.runway, node: c.node, inMs: timeAtS(tr, c.sInCm), outTailMs: timeAtS(tr, Math.min(c.sOutCm + tail, tr.segs[tr.segs.length - 1].s1Cm)) });
   return m;
 }
-const slimPerf = (p) => ({ icao: p.icao, typeKey: p.typeKey, wheelbaseCm: p.wheelbaseCm, noseGearCm: p.noseGearCm, lenCm: p.lenCm, spanCm: p.spanCm, wide: p.wide, vlofCms: p.vlofCms, vappCms: p.vappCms });
+const slimPerf = (p) => ({ icao: p.icao, typeKey: p.typeKey, wheelbaseCm: p.wheelbaseCm, noseGearCm: p.noseGearCm, lenCm: p.lenCm, spanCm: p.spanCm, wide: p.wide, vlofCms: p.vlofCms, vappCms: p.vappCms, climbCdeg: p.climbCdeg, appPitchCdeg: p.appPitchCdeg });
 
 /** Push-back along route.push.path (tail first), then the start-up hold at the push end. */
 export function pushTraj(route, perf, t0, opts = {}) {
@@ -444,7 +449,9 @@ export function landingTraj(end, perf, tTd, opts = {}) {
   const t1 = c.t;
   return { kind: 'landing', role: 'arr', end, t0: tTd, t1, segs, route: opts.route ?? null, rwy: R, perf: slimPerf(perf), dir: 1, phases: [[tTd, 'landing']], marks: { touchdownMs: tTd, exitStartMs: t1, vExitCms: c.v, tdSCm: sTd - (perf.wheelbaseCm || 0) } };
 }
-/** Take-off from the line-up point (entry = route.lineup or {rwySCm}) at tRoll: roll at aTo to Vlof, then climb to the fade. */
+/** climb angle (0.01 deg) of one movement: its type's, with a spread drawn from the movement id [inf]. Heights and pitch only: no time, station or speed reads it */
+export const climbCdegOf = (perf, seed, mv) => perf.climbCdeg + drawRange(seed, mv, PURPOSE.CLIMB, -TRAJ.climbSpreadCdeg, TRAJ.climbSpreadCdeg);
+/** Take-off from the line-up point (entry = route.lineup or {rwySCm}) at tRoll: roll at aTo to Vlof, then climb to the fade (opts.climbCdeg: the climb angle, else the type's). */
 export function takeoffTraj(end, entry, perf, tRoll, opts = {}) {
   const R = rwyOf(end, opts); const s0 = entry.rwySCm ?? entry.sCm ?? 0; const a = perf.aToCms2, vl = perf.vlofCms;
   const dRoll = Math.round(vl * vl / (2 * a));
@@ -458,7 +465,7 @@ export function takeoffTraj(end, entry, perf, tRoll, opts = {}) {
   const tLof = g1.t1;
   const marks = { rollMs: tRoll, liftoffMs: tLof, liftoffSCm: sLof, rollCm: dRoll, fadeMs: segs[segs.length - 1].t1 };
   const route = opts.route ?? entry.route ?? null;   // the departure route (router.js gives route.lineup a non-enumerable back-reference)
-  const tr = { kind: 'takeoff', role: 'dep', end, t0: tRoll, t1: segs[segs.length - 1].t1, segs, route, rwy: R, perf: slimPerf(perf), dir: 1, phases: [[tRoll, 'takeoff'], [tLof, 'departure']], marks };
+  const tr = { kind: 'takeoff', role: 'dep', end, t0: tRoll, t1: segs[segs.length - 1].t1, segs, route, rwy: R, perf: slimPerf(perf), climbCdeg: opts.climbCdeg ?? perf.climbCdeg, dir: 1, phases: [[tRoll, 'takeoff'], [tLof, 'departure']], marks };
   marks.farEndMs = timeAtS(tr, R.lenCm);
   if (R.extentBeyondEndCm != null) marks.extentMs = timeAtS(tr, R.lenCm + R.extentBeyondEndCm);
   const toraLeft = (entry.toraLeftCm != null) ? entry.toraLeftCm : (R.toraCm != null ? R.toraCm - s0 : null);
@@ -533,7 +540,7 @@ function rwyGroundY(R, s) { const c = Math.max(0, Math.min(R.lenCm, s)); return 
 /** vertical path of an air / runway trajectory at NOSE-GEAR station s (cm): out.h = height (m) of the main gear above the runway, out.k = its slope
  *  dh / ds, continuous but at touchdown. The approach's glide path, flare and touchdown are main-gear stations (V9): evaluated at s - wheelbase */
 function airPath(tr, s, out) {
-  out.h = 0; out.k = 0; const g = TRAJ.tanGlide, c = TRAJ.tanClimb;
+  out.h = 0; out.k = 0; const g = TRAJ.tanGlide;
   if (tr.kind === 'approach') {
     const { sFl, sTd } = tr.flare; const sm = s - (tr.flare.wb || 0);
     if (sm <= sFl) { out.h = (tr.flare.sWi - sm) * g / 100; out.k = -g; return out; }
@@ -541,17 +548,13 @@ function airPath(tr, s, out) {
     const b = 2 * TRAJ.flareFromCm / uF - g, a = (g - b) / (2 * uF);   // h = a u^2 + b u, h(uF) = 12 m, h'(uF) = tan 3
     out.h = (a * u * u + b * u) / 100; out.k = -(2 * a * u + b); return out;
   }
-  if (tr.kind === 'takeoff') {   // lift-off: a parabola up to 7 deg; a straight climb; a parabola into level flight at 3,000 ft (round 5, BV-2)
+  if (tr.kind === 'takeoff') {   // lift-off: a parabola up to the movement's climb angle, then a straight climb to the fade
     const u = s - tr.marks.liftoffSCm; if (u <= 0) return out;
-    const L1 = tr.perf.vlofCms * TRAJ.climbInMs / 1000, L2 = PERF.vClimbCms * TRAJ.levelOffMs / 1000, uL = levelOffU(tr);   // uL: the level-off starts
-    if (u < L1) { out.h = c * u * u / (2 * L1) / 100; out.k = c * u / L1; }
-    else if (u < uL) { out.h = c * (u - L1 / 2) / 100; out.k = c; }
-    else { const w = Math.max(0, uL + L2 - u); out.h = (TRAJ.climbToCm - c * w * w / (2 * L2)) / 100; out.k = c * w / L2; }
+    const L1 = tr.perf.vlofCms * TRAJ.climbInMs / 1000, c = Math.tan(tr.climbCdeg / 100 * D2R);
+    if (u < L1) { out.h = c * u * u / (2 * L1) / 100; out.k = c * u / L1; } else { out.h = c * (u - L1 / 2) / 100; out.k = c; }
   }
   return out;
 }
-/** distance (cm) from lift-off to the start of the level-off at climbToCm */
-const levelOffU = (tr) => TRAJ.climbToCm / TRAJ.tanClimb + (tr.perf.vlofCms * TRAJ.climbInMs - PERF.vClimbCms * TRAJ.levelOffMs) / 2000;
 /** first time (ms) at which the speed is <= vCms (up false) or >= vCms (up true), or Infinity */
 function timeAtV(tr, vCms, up) {
   for (const g of tr.segs) { if (up ? g.v0Cms >= vCms : g.v0Cms <= vCms) return g.t0; if (up ? g.v1Cms >= vCms : g.v1Cms <= vCms) return g.t0 + (g.t1 - g.t0) * (vCms - g.v0Cms) / (g.v1Cms - g.v0Cms); }
@@ -591,7 +594,7 @@ const appFlaps = (P) => clamp01((235 - P.vappCms / 100 / KT) / 80);
 // - Take-off roll: the tractrix goes on from the line-up pose until it is on the centreline.
 // s keeps its meaning on the commit path: the station along the centreline (= the nose gear on straights); in corners the displayed nose gear is up to 10 m
 // outside it and moves at v / cos(steering angle). groundTraj lowers the speed wherever the displayed main gear would turn harder than the piece's a_lat
-// (1.0 m/s^2, 1.25 on rapid exits and the runway lead, design §4.4 / D8), the body yaw faster than yawMaxDegS or the nose wheel turn faster than
+// (1.0 m/s^2, 1.5 on rapid exits and the runway lead, design §4.4 / D8), the body yaw faster than yawMaxDegS or the nose wheel turn faster than
 // steerRateDegS (mainGearZones, part of turnZones). The scheduler's outlines (resv.js Way) use the same poses.
 // pose.main is this model; pose.mainChord is the round-0 chord model (both gears on the path), kept for comparison (C2).
 export const FOLLOW = { stepCm: 10, sampleCm: 100, alignWb: 2.5, alignAddCm: 1000, oversteer: { maxOffCm: 1000, rampCm: 1000, rampK: 5, r0Cm: 1000, r1Cm: 2000, gridCm: 500 },
@@ -958,19 +961,18 @@ export function evalTraj(tr, t, out = {}) {
   }
   setBody(out, x, z, mx, mz, wb, ng); out.steer = turnTo(out.hdg, vecHdg(h[0], h[1])); out.steerDeg = Math.abs(out.steer);
   out.gs = v; out.noseGs = v; out.mainGs = v * rm; out.ground = agl <= 0.001; out.roll = 0; out.spoilers = 0;
-  out.vs = slope * v; const gam = Math.atan(slope) / D2R; const c = cfgOf(tr);
+  out.vs = slope * v; const c = cfgOf(tr);
   // round 5 (BV-2): sfo3d's attitude rule with its rates (pitch <= 3 deg/s, gear 7 s, flaps 12 s, spoilers 1.5 s) as closed-form ramps of t
   if (tr.kind === 'approach') {
-    const p0 = -TRAJ.glideDeg + (P.vappCms < 7500 ? 4.5 : 2.5), u = clamp01((tt - tr.marks.flareMs) / (tr.t1 - tr.marks.flareMs));
-    out.pitch = p0 + (4.5 - p0) * u * u * (3 - 2 * u);   // raised to 4.5 deg over the flare
+    const p0 = P.appPitchCdeg / 100, u = clamp01((tt - tr.marks.flareMs) / (tr.t1 - tr.marks.flareMs));
+    out.pitch = p0 + (TRAJ.flarePitchDeg - p0) * u * u * (3 - 2 * u);   // raised to 4.5 deg over the flare
     out.gear = clamp01((tt - c.gear) / TRAJ.gearMs); out.flaps = appFlaps(P);
   } else if (tr.kind === 'landing') {
-    const since = tt - tr.t0; out.pitch = Math.max(0, 4.5 - 1.5 * since / 1000); out.gear = 1; out.flaps = Math.min(1, appFlaps(P) + since / TRAJ.flapsMs);
+    const since = tt - tr.t0; out.pitch = Math.max(0, TRAJ.flarePitchDeg - 1.5 * since / 1000); out.gear = 1; out.flaps = Math.min(1, appFlaps(P) + since / TRAJ.flapsMs);
     out.spoilers = clamp01((since - 500) / TRAJ.spoilersMs); out.ground = true;   // out until the turn-off (the taxi-in retracts them)
   } else {   // takeoff
-    const since = tt - tr.marks.liftoffMs, u = s - tr.marks.liftoffSCm;
-    if (u < levelOffU(tr)) out.pitch = Math.max(0, Math.min(TRAJ.climbDeg + 5, TRAJ.rotatePitchDeg + since / 1000 * TRAJ.rotateDegS));
-    else out.pitch = gam + 2.5 + 2.5 * gam / TRAJ.climbDeg;   // climb angle + 5 deg -> level flight at 2.5 deg
+    const since = tt - tr.marks.liftoffMs;
+    out.pitch = Math.max(0, Math.min(tr.climbCdeg / 100 + TRAJ.climbPitchDeg, TRAJ.rotatePitchDeg + since / 1000 * TRAJ.rotateDegS));
     out.gear = clamp01(1 - (since - 4000) / TRAJ.gearMs); out.flaps = Math.max(0, 0.35 - Math.max(0, tt - c.flaps) / TRAJ.flapsMs); out.ground = since < 0;
   }
   return out;

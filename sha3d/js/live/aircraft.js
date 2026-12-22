@@ -6,7 +6,7 @@ import { Mesh } from '../gl.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { Aircraft, linearLivery } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
-import { getModel, getLiveryTexture, sharpLivery, SHARP, registrationTexture } from './models.js';
+import { getModel, getLiveryTexture, sharpLivery, retryLater, SHARP, registrationTexture } from './models.js';
 import { resolveLivery, isFreighter } from './lookup.js';
 import { liveryTextureFor, neutralTextureFor, liverySteps, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
 import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN } from '../aircraft/fit.js';
@@ -53,8 +53,8 @@ export class LiveAircraft extends Aircraft {
     const find = (res) => (L && L.brand ? liveryTextureFor(L.brand, this.modelKey, this.type, res) : null) || neutralTextureFor(this.modelKey, this.type, res);
     const f = find(R.far);
     const key = f ? f.url : null;
-    if (key === this._livTexKey) return;
-    this._livTexKey = key; this.livTex = null; this._livNeutral = !!(f && f.neutral); this._items = null; this._livFailed = false; this._livSharp = null; this._livWait = false;
+    const again = key === this._livTexKey; if (again && !this.liveryDue()) return;     // (again: the load failed; the aircraft keeps its look until the texture is there)
+    this._livTexKey = key; this.livTex = null; this._livNeutral = !!(f && f.neutral); this._items = null; this._livFailed = again; this._livRetry = null; this._livSharp = null; this._livWait = false;
     { const n = f && R.near ? find(R.near) : null; this._livNear = n && n.url !== key ? n.url : null; this._livPxm = f ? f.pxm / 4 : 7; }   // the sharp one; texels per metre of the small one
     // the model's own atlas carries the cabin windows of the model's own type: on a type with other fuselage plugs or
     // another window row (737-700 / -900 / MAX on the 737-800 model, 787-9 / -10, A321neo, ...) it would show that row
@@ -62,8 +62,8 @@ export class LiveAircraft extends Aircraft {
     this._ownAtlasWrong = !!neutralTextureFor(this.modelKey, this.type);
     this._frame = liveryFrame(f ? f.key : null, this.modelKey);
     if (!f) return;
-    getLiveryTexture(f.url).then(t => { if (this._livTexKey === key) { this.livTex = t; this._items = null; } })
-      .catch(() => { if (this._livTexKey === key) { this._livFailed = true; this._items = null; } });
+    getLiveryTexture(f.url).then(t => { if (this._livTexKey === key) { this.livTex = t; this._livFailed = false; this._items = null; } })
+      .catch(() => { if (this._livTexKey === key) { this._livFailed = true; this._livRetry = retryLater(); this._items = null; } });
   }
   // the sharp texture while the small one is coarser than the picture (or the aircraft is selected); asked for before every draw, because it may
   // have been given up for a nearer aircraft (js/live/models.js sharpLivery)
@@ -72,6 +72,8 @@ export class LiveAircraft extends Aircraft {
     const want = this.selected || SHARP.pxm > d * this._livPxm * (this._livSharp ? 0.7 : 0.9), t = want ? sharpLivery(this._livNear, this.selected ? 0 : Math.max(1, d)) : null;
     this._livWait = t === undefined; if ((t || null) !== this._livSharp) { this._livSharp = t || null; this._items = null; }
   }
+  /** the texture could not be had and may be asked for again (js/live/models.js retryLater) */
+  liveryDue() { return !!(this._livFailed && this._livRetry && this._livRetry()); }
   // true while the brand / neutral texture of a type whose own atlas is wrong for it is still loading
   liverySharpPending() { return this._livWait; }
   liveryPending() { return !!(this._livTexKey && !this.livTex && !this._livFailed && this._ownAtlasWrong); }

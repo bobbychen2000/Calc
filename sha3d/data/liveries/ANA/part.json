@@ -83,6 +83,12 @@
    "icao": [
     "B78X"
    ],
+   "seen": {
+    "B78X": "seen on this type"
+   },
+   "fonts": [
+    "PT Sans 400 italic"
+   ],
    "pxm": 24.5,
    "files": {
     "hi": "ANA/b788@b78x-hi.webp",

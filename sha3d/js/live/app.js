@@ -14,13 +14,15 @@
 import { initGL, gl, Mesh } from '../gl.js';
 import '../shaders/common.js';
 import '../shaders/ground.js';
-import { Renderer, sunTransmittance } from '../renderer.js';
+import { LAMP, LAMP_VS, LAMP_FS } from '../shaders/objects.js';
+import { Renderer, sunTransmittance, sunLight, CLOUD_SUN } from '../renderer.js';
 import * as GEO from '../geo.js';
 import { Scene } from '../scene.js';
 import { TYPES } from '../aircraft/types.js';
 import { CLOUD_VS, CLOUD_FS } from '../shaders/env.js';
 import { AppEnv } from '../env/app_env.js';
 import { setRunwayHeadings } from '../env/state.js';
+import { m4 } from '../math.js';
 import { aircraftLightStates, setLightViewer, setLightFrame, setLightEnv } from '../env/aircraft_lights.js';
 import { DAY_GAIN } from '../env/lighting/display.js';
 import { LiveAircraft, TYPE_MODELS } from './aircraft.js';
@@ -102,15 +104,23 @@ export async function startApp(cfg) {
   GEO.onRunwayHeadings(setRunwayHeadings);
   envCore.rendererNote = 'live.html (WebGL2) renderer: fog = one exponential, one cloud deck (sfo3d old-renderer limits)';
   envCore.setLightMode(lightMode); envCore.attachHud(root);
-  let metar = null, env = null, lastSunKey = '', nightF = 0, exposure = 0.45, cloudItems = [], envInfo = null;
+  let metar = null, env = null, lastSunKey = '', nightF = 0, exposure = 0.45, exposureLo = 0.45, cloudItems = [], envInfo = null;
   // Phase 3 (P3-D, review D-6): the sky's own light is drawn and read back from the graphics chip, which stalls the frame. It is
   // refreshed when the weather changes or the sun has moved SKY_STEP degrees since (at x60 that is every 1-4 s, at x1 minutes);
   // in between only the direction and colour of the sun, the exposure and the night factor follow, which costs nothing.
   const SKY_STEP = (el) => (el > 15 ? 1 : el > 5 ? 0.5 : el > -12 ? 0.25 : 2);   // [inf: in the twilight the ambient light changes by at most about 10 % per step]
   let sky = null;                      // {dir, wx} of the last refresh
-  function expose(E) {                 // exposure, night factor and lamps for the sun's elevation and the cloud cover of `env`
-    const elN = E.sun.elTrue, dark = sstep(2, -10, elN); nightF = sstep(6, -4, elN);
-    exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + sstep(8, 2, elN) * (1 - dark) * 0.25;
+  // The exposure of the ground by the sun's elevation (deg) under a clear sky [inf]: day value down to 30 deg, then rising so that the apron
+  // gets steadily darker from noon to night (it used to be darkest at sunrise and sunset, darker than at 02:00). Bright parts of the picture
+  // keep `exposure`, the old value, so the sky at a low sun does not burn out (js/shaders/post.js)
+  const EXPO = [[-10, 2.4], [-4, 2.6], [0, 2.9], [2, 2.85], [4, 2.3], [6, 1.74], [8, 1.36], [11.4, 1.0], [16, 0.74], [20, 0.61], [25, 0.52], [30, 0.45]];
+  const expoAt = (el) => { let i = 1; while (i < EXPO.length - 1 && el > EXPO[i][0]) i++; const [a, b] = [EXPO[i - 1], EXPO[i]], u = clamp((el - a[0]) / (b[0] - a[0]), 0, 1); return Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * u); };
+  /** the least light from the sky and the ground at night, by the sun's elevation [inf] */
+  const nightFloor = (el) => { const nf = sstep(3, -9, el), hz = [0.012, 0.011, 0.012].map(v => v * nf); return { up: [0.010, 0.012, 0.018].map(v => v * nf), hz, ground: hz.map(v => v * 0.5) }; };
+  function expose(E) {                 // exposures, night factor and lamps for the sun's elevation and the cloud cover of `env`
+    const elN = E.sun.elTrue, dark = sstep(2, -10, elN), dull = 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark); nightF = sstep(6, -4, elN);
+    exposure = (0.45 + dull) * (1 - dark) + 2.4 * dark + sstep(8, 2, elN) * (1 - dark) * 0.25; exposureLo = Math.max(exposure, expoAt(elN) * (1 + 0.5 * dull / 0.45));
+    const haze = 1 - 1 / (1 + Math.max(0, E.atm.sigmaSurface - 5e-5) / 6e-4); exposureLo += (exposure - exposureLo) * haze * sstep(-5, 3, elN);   // (haze lit by a low sun is bright itself: less of the rise the lower the visibility)
     R.extraCommon = { uNight: nightF, uGroundY: GROUND_Y, uFloodNight: nightF };   // uFloodNight: the objects' apron flood (fix 2, N3)
     setLightEnv(E, DAY_GAIN / 258); envInfo = { sun: { az: E.sun.az, el: E.sun.el }, metar };
   }
@@ -122,9 +132,9 @@ export async function startApp(cfg) {
     if (!force && key === lastSunKey) return; lastSunKey = key;
     const d = E.sun.dir, moved = sky ? Math.acos(clamp(d[0] * sky.dir[0] + d[1] * sky.dir[1] + d[2] * sky.dir[2], -1, 1)) / DEG : 999;
     if (!force && sky && sky.wx === wx && moved < SKY_STEP(elN)) {
-      env.sunDir = d; const T = sunTransmittance(d, env.mie, 30); R.light.sunDir = d; R.light.sunColor = T.map(t => t * env.sunI * (1 - 0.55 * env.cloud[0])); expose(E); return;   // (as js/renderer.js setupSky)
+      env.sunDir = d; const L = sunLight(env, sunTransmittance(d, env.mie, 30)); R.light.sunDir = d; R.light.sunColor = L.sunColor; R.light.sunTop = L.sunTop; R.followSky(elN, sky.el, nightFloor(elN)); expose(E); return;   // (as js/renderer.js setupSky)
     }
-    sky = { dir: d, wx }; const M = metar; const layers = M ? M.clouds.slice().sort((a, b) => a.ft - b.ft) : [];
+    sky = { dir: d, wx, el: elN }; const M = metar; const layers = M ? M.clouds.slice().sort((a, b) => a.ft - b.ft) : [];
     const COVER = { FEW: 0.14, SCT: 0.4, BKN: 0.68, OVC: 0.95 };
     const cl = layers.filter(c => c.ft >= 100 && E.clouds.some(l => l.cover === c.cover && l.baseFt === c.ft));
     const main = cl.find(c => (c.cover === 'BKN' || c.cover === 'OVC') && c.ft <= 5000) || cl[0];
@@ -135,18 +145,20 @@ export async function startApp(cfg) {
     const fogTop = Math.max(5, (surf.length ? Math.max(...surf.map(sl => sl.y1)) : GROUND_Y + 914) - GROUND_Y);
     const ownOf = (c) => { const L = c && E.clouds.find(l => l.cover === c.cover && l.baseFt === c.ft); return L ? L.own : c ? COVER[c.cover] : 0; };
     const baseOf = (c) => { const L = c && E.clouds.find(l => l.cover === c.cover && l.baseFt === c.ft); return L ? L.base : c ? GROUND_Y + c.ft * FT : 1500; };
+    // rain falls from a closed deck, also when the report names none (ZSSS reports no cloud above 1,500 m): then one is drawn there [inf]
+    const deck = E.precip && !lowSlab ? [0.92, GROUND_Y + 1500] : [ownOf(main), main ? baseOf(main) : 1500];
     env = { sunDir: E.sun.dir, mie: 21e-6, sunI: 20, fog: [E.atm.sigmaSurface * Math.exp(GROUND_Y / fogTop), 1 / fogTop, 1.0, 1.0],
-      cloud: [ownOf(main), main ? baseOf(main) : 1500, lowSlab ? 4200 : 14000, 0.5],
+      cloud: [...deck, lowSlab ? 4200 : 14000, 0.5],
       cloudWind: [windTo[0] * wms, windTo[2] * wms], cloudTex: world.textures.clouds, noiseTex: world.textures.noise, refPos: [0, 60, 0],
-      slab: !!lowSlab, wind: [windTo[0] * wms, windTo[2] * wms] };
+      slab: !!lowSlab, wind: [windTo[0] * wms, windTo[2] * wms], cover: E.clouds.reduce((m, c) => (c.baseFt < 20000 ? Math.max(m, c.total ?? c.own) : m), 0), rain: !!E.precip };   // (cover: all layers but cirrus, js/renderer.js CLOUD_SUN)
     R.setupSky(env);
-    const nf = sstep(3, -9, elN);
-    const floorUp = [0.010, 0.012, 0.018].map(v => v * nf), floorHz = [0.012, 0.011, 0.012].map(v => v * nf);
-    R.light.skyUp = R.light.skyUp.map((v, i) => Math.max(v, floorUp[i])); R.light.skyHorizon = R.light.skyHorizon.map((v, i) => Math.max(v, floorHz[i]));
-    R.light.ground = R.light.ground.map((v, i) => Math.max(v, floorHz[i] * 0.5));
+    R.followSky(elN, elN, nightFloor(elN));
     expose(E);
     setClouds(lowSlab ? { H: env.cloud[1], cov: env.cloud[0] } : null);
   }
+  // A low deck is a closed sky for a camera below it. Seen from above it would hide the airport, which is what the views from above are for:
+  // each of its three layers fades to a thin veil while the camera rises past it (opacity op -> veil from `from` m below to `to` m above it) [inf]
+  const DECK = { op: 0.55, veil: 0.012, from: -10, to: 30, src: 'inf' };
   function setClouds(slab) {
     world.items = world.items.filter(it => !cloudItems.includes(it)); cloudItems = [];
     if (!slab) return;
@@ -158,9 +170,9 @@ export async function startApp(cfg) {
       setClouds.plane = new Mesh({ pos: new Float32Array(pos), idx: new Uint32Array(idx) });
     }
     for (let k = 0; k < 3; k++) {
-      const L = { H: slab.H + k * 32, cov: slab.cov, k: k / 2, off: 0, op: 0.55 };
+      const L = { H: slab.H + k * 32, cov: slab.cov, k: k / 2, off: 0 };
       const it = { mesh: setClouds.plane, prog: 'cloud', blend: 'alpha', bothPasses: true, bbox: null, castShadow: false, noCull: true, sortKey: (cp) => Math.abs(cp[1] - L.H),
-        uniforms: () => ({ uH: L.H, uExtent: 40000, uLayer: [L.cov, L.k, L.off, L.op], uCamDir: R.curCam.dir, uRange: R.curRange }) };
+        uniforms: () => ({ uH: L.H, uExtent: 40000, uLayer: [L.cov, L.k, L.off, DECK.op + (DECK.veil - DECK.op) * sstep(DECK.from, DECK.to, R.curCam.pos[1] - L.H)], uCamDir: R.curCam.dir, uRange: R.curRange, uSunTop: R.light.sunTop }) };
       cloudItems.push(it); world.items.push(it);
     }
   }
@@ -169,7 +181,7 @@ export async function startApp(cfg) {
   Object.assign(MODEL_SOURCES, cfg.models || {});
   const qaModels = [];
   // ---------------------------------------------------------------- camera and views
-  const rig = new CameraRig(canvas, { heightAt: (x, z) => GEO.groundY(x, z), onTap: (x, y) => { if (hooks.tap) hooks.tap(x, y); }, onUserMove: () => { followMode = null; } });
+  const rig = new CameraRig(canvas, { heightAt: (x, z) => GEO.groundY(x, z), onTap: (x, y) => { if (hooks.tap) hooks.tap(x, y); }, onUserMove: () => { followMode = null; if (back) back.moved = true; } });
   const A = world.anchors; const G = GROUND_Y;
   const t1 = A.t1 ? A.t1.pos : [600, 180], t2 = A.t2 ? A.t2.pos : [-1220, 220];
   const VIEWS = {
@@ -214,14 +226,43 @@ export async function startApp(cfg) {
     }
     ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   }
-  // Settings that need a new start of the page. The address no longer overrides them; where storage is closed (a private window, a
-  // frame without it) the address carries the setting instead. A host that ignores the reload gets a note.
-  const reload = { now: () => location.reload() };
+  // Settings that need a new start of the page. The setting itself goes to storage; where that is closed (a private window, a frame without
+  // it) the address carries it instead. What is on the screen goes into the address for this one start, storage or not: the day, the instant
+  // and the speed as ?day= &sim= &speed= (js/live/traffic.js reads them; not in live mode, which has only one instant), camera, view and card
+  // as ?restore= (JSON). startApp puts it all back once and gives the page its address back. A host that ignores the reload gets a note.
+  const reload = { now: () => location.reload() }, PLACE = ['day', 'sim', 'speed'];
+  // what restart() wrote (null: an ordinary start), the day, instant and speed in it while no traffic runs, and the page's own address
+  let back = null, held = null; { const q = new URLSearchParams(location.search), r = q.get('restore'); if (r) try { const k = JSON.parse(r); if (k && Array.isArray(k.c) && k.c.every(Number.isFinite) && k.c.length === (k.m === 'fp' ? 6 : 7)) { back = k; held = PLACE.map(x => q.get(x)); } } catch (e) { } }
+  let own = back ? String(back.a || '') : location.search;
   function restart(k, v) {
-    const u = new URL(location.href); u.searchParams.delete(k); store.set(k, v);
-    const kept = store.get(k, null) === v; if (!kept) u.searchParams.set(k, k === 'traffic' ? (v ? '1' : '0') : v);
-    try { if (u.href !== location.href) history.replaceState(null, '', u.href); reload.now(); } catch (e) { }
+    const u = new URL(location.href), P = u.searchParams; u.search = own; P.delete(k); store.set(k, v);
+    const kept = store.get(k, null) === v; if (!kept) P.set(k, k === 'traffic' ? (v ? '1' : '0') : v);
+    own = u.search; const n = (x, d) => +x.toFixed(d), TR = app.traffic && app.traffic.day() ? app.traffic : null, place = !TR ? held : TR.clock.mode === 'live' ? [null, null, null] : [TR.day(), new Date(TR.t()).toISOString(), String(TR.clock.speed)];
+    const A = rig.anim && !rig.anim.to.follow ? rig.anim.to : rig, F = rig.mode === 'fp' ? rig.fp : null, on = ui.root.querySelector('#views .on');   // (a camera on its way: where it is going)
+    const keep = { a: own, m: rig.mode, c: F ? [...F.pos.map(x => n(x, 2)), n(F.yaw, 5), n(F.pitch, 5), n(F.fov, 5)] : [...A.target.map(x => n(x, 2)), n(A.yaw, 5), n(A.pitch, 5), n(A.fov || rig.fov, 5), n(A.dist, 2)], v: on ? on.dataset.view : '', l: lastView,
+      s: ui.cardKind && ui.sel ? [ui.cardKind, ui.sel, ui.el.card.classList.contains('compact') ? 1 : 0] : back && back.s, f: rig.mode === 'follow' ? [rig.chase ? 'chase' : 'follow', n(rig.chaseOff || 0, 4)] : back && back.f };
+    if (place) PLACE.forEach((x, i) => { if (place[i] != null) P.set(x, place[i]); else P.delete(x); });
+    P.set('restore', JSON.stringify(keep)); let moved = false; try { history.replaceState(null, '', u.href); moved = true; } catch (e) { }
+    if (kept || moved) try { reload.now(); } catch (e) { }
     setTimeout(() => ui.toast(kept ? 'Saved. This applies when the page is opened again.' : 'This page cannot start again here, so the setting has no effect.'), 2500);
+  }
+  const marked = (name) => ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  function restoreCamera() {
+    const c = back.c; if (VIEWS[back.l] || back.l === 'tower') lastView = back.l;
+    if (back.m === 'fp') rig.setTower(c.slice(0, 3), { yaw: c[3], pitch: c[4], fov: c[5] }); else { rig.anim = null; rig.target = c.slice(0, 3); [rig.yaw, rig.pitch, rig.fov, rig.dist] = c.slice(3); }
+    marked(back.v);
+  }
+  /** the card (and a camera that followed): a stand at once, an aircraft when it is there. The first touch or another card ends the wait */
+  function restoreCard() {
+    const B = back, S = B.s, TR = app.traffic || null; if (TR) held = null;
+    if (!S || (S[0] !== 'stand' && !TR)) { back = null; return; }
+    const compact = () => ui.compact(!!S[2]);
+    if (S[0] === 'stand') { if (qa.selectStand && qa.selectStand(S[1], false)) compact(); back = null; return; }
+    const t0 = performance.now(), again = () => {
+      if (back !== B) return; if (ui.cardKind) { back = null; return; }
+      if (!TR.select(S[1], false)) { if (TR.settled() || performance.now() - t0 > 60000) back = null; else setTimeout(again, 100); return; }   // (it is not there any more)
+      compact(); if (B.f && !B.moved) { TR.follow(B.f[0]); rig.anim = null; [rig.yaw, rig.pitch, rig.fov, rig.dist] = B.c.slice(3); rig.chaseOff = B.f[1]; } back = null;
+    }; again();
   }
   function setting(k, v) {
     if (k === 'light') { lightMode = v; store.set('light', v); envCore.setLightMode(v); applyEnv(Date.now(), true); }
@@ -234,13 +275,13 @@ export async function startApp(cfg) {
     const wx = async () => { const L = await fetchMetarList(); if (L) { envCore.setReports(L); applyEnv(Date.now(), false); if (hooks.reports) hooks.reports(L); } else if (hooks.reports) hooks.reports([]); };
     wx(); setInterval(wx, RELAY.metarPollMs);
   }
-  ui.emptyText = 'No traffic yet. Open ADS-B does not cover Hongqiao; simulated traffic (labelled inferred) comes in Phase 3.';
-  ui.setNote('Static scene · Phase 2 core · no traffic yet'); ui.renderList(true, []);
+  ui.emptyText = 'No traffic in this view.';
+  ui.setNote('Static scene, no traffic'); ui.renderList(true, []);
   document.body.classList.add('no-traffic');   // (the Phase 3 traffic engine removes it when it starts)
   // (the Observed / Inferred legend is the UI shell's, js/live/shell.js; ?legend=1 opens it)
   // ---------------------------------------------------------------- loop
   { const V = VIEWS.overview; rig.anim = null; rig.target = V.target.slice(); rig.dist = V.dist; rig.yaw = V.yaw * DEG; rig.pitch = V.pitch * DEG; rig.fov = V.fov * DEG; }
-  ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === 'overview'));
+  marked('overview'); if (back) restoreCamera();
   ui.progress(0.9, 'Almost there…'); await nextFrame();
   let last = performance.now(), simT = 0, tUi = 0, tEnv = 0, ftEMA = 16, tScale = 0;
   const post = { exposure: 0.45, shutter: 0, bloom: 0.012, vignette: 0.18, grain: 0.0, sat: 1.1 };
@@ -261,7 +302,18 @@ export async function startApp(cfg) {
   // the program's uniform never keeps a previous item's value) [inf]
   const floodOn = gU.uAptMap ? { uAptMap: gU.uAptMap, uAptRect: gU.uAptRect, uObjFlood: 1, uObjLight: gU.uApLight || gU.uAptMap,
     uObjLightRect: gU.uApLight ? gU.uApLightRect : gU.uAptRect, uObjLightOn: gU.uApLight && gU.uApLightOn ? 1 : 0, uObjNightAmb: [0, 0] } : null;
-  const floodOff = floodOn && { ...floodOn, uObjFlood: 0 };
+  const floodOff = floodOn && { ...floodOn, uObjFlood: 0 }; let lampMesh = null;
+  // the taxi and landing lights on the ground (js/shaders/objects.js LAMP): one flat piece per lit aircraft on or near the ground, at night
+  if (floodOn) scene.extraItemFns.push(() => {
+    if (nightF < 0.05) return []; const out = [], y = GROUND_Y + 0.05;
+    for (const ac of scene.aircraft) {
+      const on = ac.lightsOn, L = on && (on.landing ? LAMP.landing : on.taxi ? LAMP.taxi : null); if (!L) continue; const p = ac.pos, f = ac.fwd, k = 1 - sstep(LAMP.off[0], LAMP.off[1], p[1] - GROUND_Y); if (k <= 0 || Math.hypot(p[0] - camPos[0], p[2] - camPos[2]) > LAMP.maxDist) continue;
+      if (!R.progs.lamp) { R.addProgram('lamp', LAMP_VS, LAMP_FS); lampMesh = new Mesh({ pos: new Float32Array([0, 0, -1, 1, 0, -1, 1, 0, 1, 0, 0, 1]), idx: new Uint32Array([0, 1, 2, 0, 2, 3]) }); }
+      const x = p[0] + f[0] * ac.T.xMain, z = p[2] + f[2] * ac.T.xMain, h = Math.hypot(f[0], f[2]) || 1, r = L[0] + 4, U = { ...floodOn, uLamp: [L[0], L[1] * k * nightF] };
+      out.push({ mesh: lampMesh, prog: 'lamp', blend: 'light', bothPasses: true, sortKey: () => 1e11, model: m4.basis([f[0] / h, 0, f[2] / h], [0, 1, 0], [x, y, z]), bbox: [x - r, y - 0.5, z - r, x + r, y + 0.5, z + r], castShadow: false, noCull: true, polyOffset: [-2, -7], uniforms: U });   // (after the paint, which it lights too: sortKey)
+    }
+    return out;
+  });
   const floodWrapped = new WeakSet();
   function floodUniforms(items) {
     if (!floodOn) return;
@@ -285,7 +337,7 @@ export async function startApp(cfg) {
       SHARP.pxm = (R.H || canvas.height || 720) / (2 * Math.tan((cam.fov || 0.8) / 2));
       if (hooks.view) hooks.view(cam);                  // (Phase 3: what this frame can see)
       const fr = scene.frame(simT, cam.pos); floodUniforms(fr.items);
-      post.exposure = exposure;
+      post.exposure = exposure; post.exposureLo = exposureLo;
       R.render(fr, cam, simT, post); scene.commit(); R.present(canvas.width, canvas.height);
       if ((tUi += wall) > 1) { tUi = 0; status(now); }
     } catch (e) { console.error(e); }
@@ -295,7 +347,7 @@ export async function startApp(cfg) {
   }
   function status(now) {
     if (hooks.status) { try { return hooks.status(now); } catch (e) { console.warn('[shell] status', e); } }
-    ui.setStatus({ state: 'snap', text: cfg.relay ? 'Relay · no traffic yet' : 'Static scene', sub: '', title: 'Phase 2 core: airfield, sun, sky and weather; the traffic engine comes in Phase 3' + (cfg.relay ? ' (relay connected: METAR)' : ' (no relay: no live weather)') });
+    ui.setStatus({ state: 'snap', text: cfg.relay ? 'Relay · no traffic' : 'Static scene', sub: '', title: 'Airfield, sun, sky and weather, without traffic' + (cfg.relay ? ' (relay connected: METAR)' : ' (no relay: no live weather)') });
     const M = metar; const wx = M ? `${M.windDir != null ? String(M.windDir).padStart(3, '0') + '°' : 'VRB'} ${M.windKt ?? 0} kt${M.clouds.length ? ' · ' + M.clouds.map(c => c.cover + String(c.ft / 100).padStart(3, '0')).join(' ') : ''}` : '';
     ui.setClock(new Date(now), wx + envCore.clockNote());
   }
@@ -335,7 +387,7 @@ export async function startApp(cfg) {
     info: () => ({ world: world.info, anchors: world.anchors, quality: Q.name, extensions: extensions().map(e => e.name), runways: GEO.RUNWAYS.map(r => ({ id: r.id, hdg: r.hdg, len: +r.len.toFixed(1), width: r.width })) }),
   };
   const app = { R, scene, rig, ui, world, view, lastView: () => lastView, applyEnv, flood: floodOn, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
-    cfg, mode: cfg.mode, hooks, quality: Q, reload };
+    cfg, mode: cfg.mode, hooks, quality: Q, reload, light: { deck: DECK, clouds: CLOUD_SUN, exposure: EXPO } };   // light: the [inf] lighting values, to try others in the page
   window.SHA = app;
   // extensions: start hooks (live systems), per-frame items and lights
   for (const e of extensions()) {
@@ -343,5 +395,6 @@ export async function startApp(cfg) {
     if (e.lights) scene.staticLights.push((t) => { try { return e.lights(t, app) || []; } catch (err) { return []; } });
     if (e.start) { try { await e.start(app); } catch (err) { console.error('[ext] start ' + e.name, err); } }
   }
+  if (back) { try { history.replaceState(null, '', location.pathname + own + location.hash); } catch (e) { } restoreCard(); }
   return app;
 }

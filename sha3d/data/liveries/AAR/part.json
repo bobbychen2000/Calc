@@ -98,6 +98,12 @@
    "icao": [
     "A21N"
    ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "Barlow 600"
+   ],
    "pxm": 32.7,
    "files": {
     "hi": "AAR/a321@a21n-hi.webp",

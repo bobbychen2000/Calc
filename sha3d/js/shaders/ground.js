@@ -172,7 +172,8 @@ void main(){
   // Shanghai canals are turbid green-brown [inf: rendering albedo, not measured], and a reflection floor (ripples, haze)
   // keeps near-normal views from going black. Narrow ditches / drains (3-5 m, peak coverage < 0.9 in the 4 m context map)
   // stay body-only (damp ground lines); water wider than ~10 m (coverage 1) gets the full Fresnel term with the floor.
-  float water = sharp(ctx.r, 0.0, 1.0) * extF;
+  // Airside pavement lies over the water (taxiway BN crosses a basin on a bridge): no water where it is paved
+  float water = sharp(ctx.r, 0.0, 1.0) * extF * (1.0 - paved);
   float farW = farWater * (1.0 - ext); water = max(water, farW);
   if (water > 0.001) {
     vec2 rp = (texture(uNoise, wp.xz * 0.05 + uTime * 0.01).rg - 0.5) * 0.06 * near;

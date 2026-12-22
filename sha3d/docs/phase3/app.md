@@ -1,6 +1,6 @@
 # Phase 3, package D: the app and its UI
 
-State 2026-12-22, after the corrections of one review and merged with the second round of the simulator and the sliced gate engine: the simulated traffic is on the screen, end to end: aircraft land, taxi, dock, are pushed back and take off, the
+State 2026-12-22, after the corrections of two reviews (the second one: texts, phones, search and keys) and merged with the second round of the simulator and the sliced gate engine: the simulated traffic is on the screen, end to end: aircraft land, taxi, dock, are pushed back and take off, the
 jet bridges, stairs and ground equipment follow them, and the page plays live, a replayed day or the snapshot. Everything drawn is
 **inferred** (`src: 'inf'`) and labelled so; no flight identity is in this file or in its renders.
 
@@ -11,7 +11,7 @@ jet bridges, stairs and ground equipment follow them, and the page plays live, a
 | `js/live/traffic.js` | extension `traffic`: aircraft, gate engine, selection, follow camera, push-back tractors, live ADS-B records |
 | `js/live/sim_host.js` | the only module that talks to the simulator, through `js/sim/worker_client.js` (faststart.md): answers `ready(t)`, `stateAt(t)`, `events(a, b)` |
 | `js/live/sim_clock.js` | the clock: live, replay x1 / x10 / x60, snapshot |
-| `js/live/time_bar.js` | play, speed, Live / Snapshot, day, slider |
+| `js/live/time_bar.js` | play, speed, Live / Snapshot, day, slider; folds day and slider away where they do not fit |
 | `js/live/labels.js` | what a label, a list row and a card say; which aircraft get a label |
 | `js/live/{app,entry,shell,ui,about,traffic_api}.js`, `js/env/{clock,app_env}.js`, `live.html`, `live.css` | hooks, pill, runway line, legend, card, About, weather of the replayed day |
 | `jobs/traffic.mjs` | acceptance checks, renders, frame time, long tasks |
@@ -19,7 +19,7 @@ jet bridges, stairs and ground equipment follow them, and the page plays live, a
 ```bash
 python3 sha_live_server.py                                          # live: today, by the wall clock, with the ZSSS METAR
 python3 -m http.server 8000                                         # repository root; /sha3d/live.html = snapshot mode
-SOFTGL=1 TRAFFIC=1 SCENES=checks W=640 H=400 node livetest.mjs jobs/traffic.mjs      # 19 checks, about 3 min; the job's header lists the rest
+SOFTGL=1 TRAFFIC=1 SCENES=checks W=640 H=400 node livetest.mjs jobs/traffic.mjs      # 24 checks, about 4 min; the job's header lists the rest
 SOFTGL=1 TRAFFIC=1 SCENES=days,gone,tail W=640 H=400 node livetest.mjs jobs/traffic.mjs      # ?day=, a followed aircraft that is gone, tails
 ```
 
@@ -46,17 +46,32 @@ traffic off. The harness has it off unless `TRAFFIC=1`.
   0.17 m or more above the runway at the rotation [inf, from the type's dimensions]; the simulator's own pitch would push the A330, B777 and B787
   tails through it.
 - **Models.** The nearest 12 / 24 / 40 / 80 aircraft (low / medium / high / ultra) show their detailed model if they are at least 34
-  pixels long, the others a one-mesh body with its gear. C919 is drawn as an A320; the card says so. Baked liveries exist for few airline and type pairs here; the others wear approximate
-  colours without titles [inf, from memory], and the card says that too. China Eastern's body and fin are plain white in this scheme.
+  pixels long, the others a one-mesh body with its gear. C919 is drawn as an A320; the card says so. What the aircraft wear: `docs/phase4/liveries.md`.
 - **Draw calls.** An aircraft whose body and shadow are both outside the picture is not drawn; a far aircraft is one mesh; every aircraft casts its
   shadow in one draw, only into the shadow maps where it can be seen; equal uniforms are not set again. Moving bridges are written anew every
   frame near the camera, 5 times a second elsewhere. The pictures are the same as without all this, but for details smaller than a pixel.
 - **Labels.** At most 30: the selected one, then moving aircraft, then parked ones within 420 m. An aircraft without an identity is in italics
-  and dimmer. Overlapping labels are hidden; stand labels give way to aircraft labels.
+  and dimmer. Overlapping labels are hidden; stand labels give way to aircraft labels. A stand label hangs 5 m ahead of the nose, on the terminal's side; a stand with an
+  aircraft on it shows its label only within 500 m of the camera, a free one as far as before, the selected one always [inf: distances by eye].
 - **Camera.** Follow keeps the direction, Chase stays behind. Selection: tap the aircraft, its label or its row. When a followed aircraft leaves the
   simulated area, or does not exist at the instant of a jump, a note says so and the camera returns to the last view.
 - **Phone.** Upright: list sheet, time bar and card from below, and a followed aircraft is held in the middle of the picture above the card. On its side:
-  one row of controls above, the time bar with its slider below, the list folded to its tabs, the card a column on the right.
+  one row of controls above, the time bar with its slider below, the list folded to its tabs, the card a column on the right. The note above the list is one line
+  there (wind, weather, landing and take-off runway); a tap opens the rest, and it scrolls away with the list. Settings and About stay at the right edge; only the view buttons
+  scroll. On touch screens the buttons of card, views and legend answer in at least 40 x 40 px; what is drawn is smaller.
+- **Time bar.** Day menu and slider are in the row wherever they fit (measured: a bar of 592 px has room, one of 552 px has not). Where they do not, the time is a button with the day and an arrow, and opens
+  them above the bar; so does the clock at the top.
+- **Card.** Its buttons stay at the lower edge while the rest scrolls. A row of the list, an aircraft's or a stand's, flies there and opens the card (on phones with its first lines only). A stand
+  card also says: closed by NOTAM (with the dates), which bridge 238A and 259A use, and that a bridge stays at rest where it reaches no door of the type (`dockN` 0 in the gate-time table).
+- **Search.** Words, stand numbers, and the airlines' codes of three and two letters (DKH, HO). A code finds only that airline. Below the hits: how many are at the airport now, and how
+  many movements that airline has in the day's plan. The row and the card show the code that is on the map.
+- **Keys.** Tab and the arrows go through the rows, Enter opens one; Enter in the search opens the first hit; Escape closes a pop-up, then the card. Settings and About take the focus and give it
+  back. About lists the keys of the camera and the time.
+- **What is not there is not offered.** "Show traffic not bound for SHA" is in Settings only when the relay delivers ADS-B, "Flight numbers seen on other days" only when the local tables of all observed
+  days exist. With the traffic off, list, status, legend and About say "Simulated traffic is switched off (Settings)."
+- **Weather line.** It names the present weather as the report does (-RA BR). Rain, snow and thunderstorms are not drawn; legend and About say so.
+
+The pictures were made before the second review. Since then the name of the airport is in the head line, the phone's note is one line, the time bar folds, and stand labels hang ahead of the nose.
 
 ![The overview, T2 and T1](app_airport.png)
 ![Stand 233 and 404](app_stand.png)
@@ -83,7 +98,10 @@ traffic off. The harness has it off unless `TRAFFIC=1`.
 | Parked aircraft where the gate engine docks them | 0.0 mm at 56 stands; no step over 0.1 mm / 0.001 deg at 800 on-blocks and pushes |
 | Card texts as design §6.1; runway line = `SHA.sim.runway(t)` | pass (tier `inf` on the public plan; tier `obs elsewhere` with fabricated records) |
 | A replayed day keeps its METARs over 5 min of live polling | pass: 310 s, 5 polls |
-| Time bar and UI on `iPhone 15`, `iPhone 15 landscape` and 1280 x 720 | pass: 18, 16 and 16 checks, also 16 on `iPhone 15 Pro Max landscape`; no panel covers another, the list or the credit strip. On its side the phone shows about 240 of 343 px of scene (40 px before) |
+| UI on `iPhone 15`, `iPhone 15 landscape` and 1280 x 720, after the second review | pass: 29, 25 and 24 checks; no panel covers another, the list or the credit strip, no control of the time bar another. On its side the phone shows about 240 of 343 px of scene |
+| Phone upright (393 x 659), before and after the second review | whole rows with the sheet open: 3 -> 4 (with the note opened 2); closed sheet 138 -> 104 px high; a tap on the row of stand 233: the camera stayed where it was and "Fly to stand" lay under the time bar -> the camera is at the stand and the button can be hit |
+| Other sizes, looked at: 768 x 1024, 1000 x 700, 960 x 540 and 640 x 360 (200 % zoom), 360 x 640, 320 x 568 | nothing covers anything; day and slider are in the row at 1000 x 700 and 640 x 360; at 960 x 540, 768 x 1024 and on upright phones they fold. At 320 px the status is cut after a few letters |
+| 14 Nov 09:30, weather | "040° 2 m/s · 5 km · -RA BR · BKN006 · Q1017", on phones "Wind 040° 2 m/s · light rain, mist · landing 36R, take-off 36L" |
 | `?day=`, the end of a day, days without weather, impossible dates | pass: 8 checks, clean console; in live mode tried by hand |
 | A followed aircraft that leaves the area or is not there after a jump | pass: a note, and the camera returns to the last view |
 | Rear fuselage above the runway at the rotation, 16 types, 401 departures | pass: 0.17 m (A332) or more; with the simulator's own pitch -0.40 m (A333, B789), -0.39 (B78X), -0.15 (A332), -0.11 (B77W) |
@@ -145,4 +163,4 @@ single frames, because the software renderer shows about one frame a second.
   each change of `js/sim` (faststart.md §2); until then the page decides those days itself, with the same result.
 - The switch "Flight numbers seen on other days" and the days with identities work only with the local tables (tried locally, counts only).
 - JavaScriptCore (iPhone) is untested; `DEVICE='iPhone 15'` is Chromium with that screen and touch.
-- The push-back tractor, the airline colours and the lit cabin windows are inventions of this package [inf].
+- The push-back tractor and the lit cabin windows are inventions of this package [inf].

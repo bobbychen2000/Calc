@@ -37,8 +37,9 @@ export const RULE = {   // design s.4.4-4.6, s.5 (numbers), all [inf] unless the
   hourTol: (n) => Math.max(2, 0.1 * n), dayTol: 0.02, bufferMs: 10 * MIN, taxiSepM: 10, followM: 60, followMs: 2, followLawM: 50 /* CCAR-93TM-R5 art. 299 (3), read by the scheduler package (schedule.md s.9); counted, not the target */, wingM: { C: 4.5, D: 7.5 },
   thrSepM: 5000, inTrailM: 4630, inTrailV: 304.8, wakeNM: { HH: 4, HM: 5, HL: 6, ML: 5 }, depS: 60, depHeavyS: 120, parS: [40, 10], crossClearS: 10, crossNearS: 12, crossBeyondS: 20, crossBlastS: 40,
   endAround: { half: 75, start: [5, 30], far: [0, 30] }, corridorS: 120, rotS: 50, rotShare: 0.9, rotMaxS: 70, crossWaitS: 300, taxi: { n: 12, w: 10, lane: 7, lead: 3, push: 1.2, rapid: 25 }, acc: 1.0, dec: 1.5, decLand: { n: 2.0, w: 1.7 }, accTo: { n: 2.0, w: 1.7 }, accPush: 0.3,
-  latA: 1.0, latRapid: 1.25, rMin: 0.27, yawMax: 20, costCommitMs: 300, costPlanMs: 200, costStateMs: 2, heapMB: 40,
+  latA: 1.0, latRapid: 1.5, rMin: 0.27, yawMax: 20, costCommitMs: 300, costPlanMs: 200, costStateMs: 2, heapMB: 40,
   holdM: 90, tolS: 0.5, stepTolM: 0.1, hdgStep: 0.5, lowVisM: 550,
+  rollUp: 0.5, climbValues: 20, climbAtS: 100, climbVs: 5, pitchRate: 3,   // review of 2026-12-22: landing roll, climb-out, attitude (js/sim/traj.js landingCaps, climbCdegOf; perf.js appPitchCdeg)
   // lead decisions of 2026-12-21, changed from the design
   standGapMs: 2 * MIN,          // as flown; the 10 min are a planning rule
   // this suite's own limits, all inferred
@@ -235,6 +236,7 @@ export function scanMover(m, C, o = {}) {
       if (q.ground) { const ds = st(q.mx, q.mz, prev.mx, prev.mz); const lat = ds / d * yaw * RAD; if (q.phase === prev.phase && q.phase !== 'landing') K.latMax = Math.max(K.latMax, lat);
         win.push([t, ds, dh]); while (win.length > 4) win.shift(); if (win.length === 4) { let a = 0, b = 0; for (const w of win) { a += w[1]; b += w[2]; } if (b > 1) { const R = a / (b * RAD); const push = q.phase === 'pushback'; const M = push ? K.pushR : K.taxiR; if (R < (M.min ?? 1e9)) { M.min = R; M.at = [m.id, m.stand, t, m.icao]; } if (push) m.pushR = Math.min(m.pushR ?? 1e9, R); if (R < RULE.rMin * wb * 0.98) C.bad('radius', m, t, `${r1(R)} m, smallest possible ${r1(RULE.rMin * wb)} (${q.phase})`); } }
         if (q.phase === 'pushback') { m.turn += dh; m.net += angd(q.hdg, prev.hdg); m.pushLen += st(q.x, q.z, prev.x, prev.z); } }
+      let pr = Math.abs(q.pitch - prev.pitch) / d; if (pr * d > 1.2 && d > 0.2) { let a = prev.pitch; pr = 0; for (let i = 1; i <= 10; i++) { const b = i === 10 ? q.pitch : m.pose(prev.t + (t - prev.t) * i / 10).pitch; pr = Math.max(pr, Math.abs(b - a) * 10 / d); a = b; } } if (pr > (m.pitchRate ?? 0)) { m.pitchRate = pr; m.pitchT = t; }   // (a change of more than 1.2 deg is looked at in ten parts)
       const dy = Math.abs(q.y - prev.y); if (dy > Math.max(Math.abs(q.vs), Math.abs(prev.vs)) * d * 1.05 + 0.1) C.bad('step', m, t, `height ${r2(dy)} m in ${d} s (${q.phase})`);
       if (q.phase !== prev.phase || q.ground !== prev.ground) m.joins.push([prev.t, t]);
       if (m.lift == null && m.role === 'dep' && prev.ground && !q.ground) m.lift = flip(x => m.pose(x).ground, prev.t, t); if (m.td == null && m.role === 'arr' && !prev.ground && q.ground) m.td = flip(x => m.pose(x).ground, prev.t, t);
@@ -523,6 +525,20 @@ function blockRow(X) {
   return [mkRow('blocks', 'one aircraft per block, junction box and one-at-a-time lane (nose in to tail out + 5 s); no head-on on a two-way lane', '0', `${v} overlaps of ${pairs.size} pairs in ${n} windows${v ? ', longest ' + r1(big / 1000) + ' s' : ''}; ${head} head-on`, v === 0 && head === 0, { ex: xs })];
 }
 
+/** landing roll, climb-out and attitude (review of 2026-12-22) */
+function airRows(X) {
+  const at = (m, t) => ({ ...m.pose(t) }), says = (m, s) => `${m.id} ${m.icao} ${m.stand} ${m.end}: ${s}`;
+  // the largest rise above the lowest speed since touchdown, until taxi speed (12 m/s) or a stop
+  const up = X.A.map(m => { const { t, v } = m.G; let lo = 1e9, r = 0; for (let i = 0; i < t.length; i++) { if (t[i] < m.td) continue; lo = Math.min(lo, v[i]); if (lo <= RULE.taxi.n + 0.06) break; r = Math.max(r, v[i] - lo); } return [r, m]; }).sort((a, b) => b[0] - a[0]), over = up.filter(e => e[0] > RULE.rollUp);
+  // the climb-out: heights at one time after lift-off, and the vertical speed from 10 s after it to the fade
+  const D = X.D.filter(m => m.lift != null && m.t1 > m.lift + RULE.climbAtS * 1000), y = D.map(m => at(m, m.lift + RULE.climbAtS * 1000).y), N = new Set(y.map(v => Math.round(v / 10))).size, vs = X.D.filter(m => m.lift != null).map(m => { let e = 1e9; for (let t = m.lift + 10000; t < m.t1; t += 5000) e = Math.min(e, m.pose(t).vs); return [e, m]; }).sort((a, b) => a[0] - b[0]);
+  const app = X.A.map(m => { let e = 1e9; for (let t = m.t0; t < m.td; t += 2000) e = Math.min(e, m.pose(t).pitch); return [e, m]; }).sort((a, b) => a[0] - b[0]), pr = X.M.filter(m => m.pitchRate > RULE.pitchRate * 1.02 + 0.01).sort((a, b) => b.pitchRate - a.pitchRate);
+  return [mkRow('rollUp', 'speed after touchdown never rises before taxi speed is reached', `<= ${RULE.rollUp} m/s`, `${over.length} of ${up.length} landings over, largest rise ${up[0] ? r2(up[0][0]) : 0} m/s`, over.length === 0, { ex: over.slice(0, 6).map(([r, m]) => says(m, `${r1(r)} m/s`)) }),
+    mkRow('climb', `climb-out: different heights ${RULE.climbAtS} s after lift-off (rounded to 10 m), and no level flight`, `>= ${RULE.climbValues} values; climbs with >= ${RULE.climbVs} m/s`, `${N} values in ${D.length} departures, ${Math.round(Math.min(...y))}-${Math.round(Math.max(...y))} m; smallest climb rate ${vs[0] ? r1(vs[0][0]) : '-'} m/s`, N >= Math.min(RULE.climbValues, D.length) && vs.every(e => e[0] >= RULE.climbVs), { ex: vs.filter(e => e[0] < RULE.climbVs).slice(0, 6).map(([e, m]) => says(m, `${r1(e)} m/s`)) }),
+    mkRow('approach', 'nose up on the whole approach', '> 0 deg', `${app.filter(e => e[0] <= 0).length} of ${app.length} below, smallest ${app[0] ? r1(app[0][0]) : '-'} deg, ${new Set(app.map(e => r1(e[0]))).size} values`, app.every(e => e[0] > 0), { ex: app.filter(e => e[0] <= 0).slice(0, 6).map(([e, m]) => says(m, `${r1(e)} deg`)) }),
+    mkRow('pitchRate', 'pitch has no steps (0.05-0.1 s where it changes by more than 1.2 deg between two samples)', `<= ${RULE.pitchRate} deg/s`, `${pr.length} movements over, largest ${r2(Math.max(0, ...X.M.map(m => m.pitchRate || 0)))} deg/s`, pr.length === 0, { ex: pr.slice(0, 6).map(m => says(m, `${r1(m.pitchRate)} deg/s at ${locm(m.pitchT)}`)) })];
+}
+
 /** kinematics from scanMover (V2, V7) */
 function kinRows(X) {
   const { M, D } = X, k = X.C.kin, f = (key) => (X.ex[key] || []), show = (key, n = 6) => f(key).slice(0, n).map(e => ({ ...e, s0: undefined })), fine = M.some(m => m.leap); const rows = [], row = (...a) => rows.push(mkRow(...a));
@@ -531,6 +547,7 @@ function kinRows(X) {
   row('speeds', 'speeds inside the limit of the lane (12 / 10, 7, 3 m/s; push 1.2)', '0 over', `${f('speed').length} movements over`, f('speed').length === 0, { ex: show('speed') });
   row('radius', 'turn radius of the main gear', '>= 0.27 x wheelbase', `${f('radius').length} movements below; smallest taxi ${r1(k.taxiR.min)} m, push ${r1(k.pushR.min)} m`, f('radius').length === 0, { ex: show('radius') });
   row('yaw', 'yaw rate', `<= ${RULE.yawMax} deg/s`, `${f('yaw').length} movements over, largest ${r1(k.yawMax)} deg/s, ${M.filter(m => m.yaw > 12).length} movements above 12`, f('yaw').length === 0, { ex: show('yaw') });
+  rows.push(...airRows(X));
   if (fine) {
     const top = (key) => M.filter(m => m[key] && m[key][0] > 0).sort((a, b) => b[key][0] - a[key][0]), txt = (m, key, u) => { const e = m[key]; return `${m.id} ${m.icao} ${m.role} ${m.stand} ${locm(e[1])}: ${r2(e[0])} ${u} (${e[2]}, ${r1(e[3])} m/s)`; };
     const over = (key, lim) => M.filter(m => m[key] && m[key][0] > lim).length, big = (key) => { const m = top(key)[0]; return m ? r2(m[key][0]) : 0; };
@@ -777,6 +794,13 @@ function plantedPart() {
     for (const [n, e, a, b] of [['taxiing aircraft (10 m/s) jumps 0.3 m sideways', s, 0, 0.3], ['taxiing aircraft (10 m/s) jumps 0.3 m backwards', s, -0.3, 0], ['taxiing aircraft (10 m/s) jumps 3 m backwards', s, -3, 0], ['standing aircraft jumps 0.3 m sideways', w0, 0, 0.3], ['pushed aircraft jumps 0.3 m sideways', push, 0, 0.3]]) { const m = jump(e.m, e.t, a, b); put('leap', `a ${n} (${e.m.id})`, `${(m.ex.leap || [{ what: 'nothing' }])[0].what}; row steps: ${(m.ex.step || []).length ? 'found' : 'nothing'}`, (m.ex.leap || []).length > 0); }
     // V5: to the side for some seconds, as far as the nearest edge needs
     let w = 14, g = null; for (; w < 60 && !g; w += 4) g = steady((x, z, h) => !pave.paved(x + w * Math.cos(h), z + w * Math.sin(h))); w -= 4; const b = moved(g.m, 0, (q, t) => { const u = (t - g.t) / 6000, a = q.hdg * RAD, k = w * Math.exp(-u * u); q.x += Math.cos(a) * k; q.z += Math.sin(a) * k; return q; }, { pave: true }), P = paveRows({ ...X, C: b.C }), r = pick(P, 'pavement'); put('pavement', 'a wheel leaves the pavement in the middle of a taxiway', r.value + (r.ex && r.ex[0] ? `; first: ${r.ex[0]}` : ''), r.status === 'fail'); }
+
+  // landing roll, climb-out, attitude: the faults that the review of 2026-12-22 found
+  { const row = (id, L) => pick(airRows(mk(L)), id), a = A[8], b = D[8], u = (t, p, q) => Math.max(0, Math.min(1, (t - p) / (q - p))), t18 = a.G.t[a.G.t.findIndex((t, i) => t > a.td + 10000 && a.G.v[i] < 22)];
+    const r = row('rollUp', [moved(a, 0, (q, t) => { q.gs += 8 * u(t, t18 + 1000, t18 + 3000) * (1 - u(t, t18 + 5000, t18 + 12000)); return q; })]); put('rollUp', `a landing that speeds up again at the exit arc (${a.id})`, r.value, r.status === 'fail');
+    const lv = row('climb', D.slice(0, 60).map(m => moved(m, 0, (q) => { if (!q.ground && q.y > 914) { q.y = 914; q.vs = 0; } return q; }))); put('climb', 'every departure flies level at 3,000 ft', lv.value, lv.status === 'fail' && parseInt(lv.value) < RULE.climbValues);
+    const ap = row('approach', [moved(a, 0, (q, t) => { if (t < a.td - 8000) q.pitch = -0.5; return q; })]); put('approach', 'an approach with the nose 0.5 deg down', ap.value, ap.status === 'fail');
+    const ps = row('pitchRate', [moved(b, 0, (q, t) => { if (t > b.lift + 60000) q.pitch += 2.5; return q; })]); put('pitchRate', 'the pitch of a departure steps by 2.5 deg', ps.value, ps.status === 'fail'); }
 
   // V1: too early, too late without a cause; a really late one passes
   { const N = (m, sched, planned, flown) => { const f = flownAt(m), rec = { ...m.rec, m: { ...by(m), tSched: at(sched), tRwy: at(planned), prev: null } }, n = moved(m, at(flown) - f, null, { rec }); const Y = mk([n]); Y.why = waits(Y.M, Y.A, Y.D, X.C, sim, runwayRules(Y.M, Y.A, Y.D, X.C, sim), sc.plan, d).why; return nightRow({ ...Y, plan: { movements: [] }, closed: [] })[0]; }; const at = (s) => { const [h, m, q = 0] = s.split(':').map(Number); return t0 + (((h - 4 + 24) % 24) * 60 + m) * MIN + q * 1000; }; const p = D[10], show = (r) => r.ex.map(e => `scheduled ${e.scheduled}, planned ${e.planned}, flown ${e.flown}: ${e.status}`).join();

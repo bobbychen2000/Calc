@@ -246,3 +246,55 @@ Render times on this sandbox (llvmpipe, 1280 × 720, high tier): about 15 s per 
 9. **Fonts**: `live.html` still links Google Fonts (R10); the UI falls back to system fonts without them.
 10. Sun / Moon positions were not re-verified against JPL Horizons at ZSSS (same algorithm as sfo3d's verified one).
 11. The relay itself (`sha_live_server.py`) and the Observed / Inferred legend content are other packages.
+
+## 10. Changes after the end-to-end review of Phase 3 (2026-12-22): light, clouds, restart
+
+All values here are rendering choices **[inf]**. They can be tried in the page through `SHA.light` = `{deck, clouds, exposure}`.
+
+**Exposure** (`js/live/app.js` `EXPO`, `expose()`; `js/shaders/post.js`). The picture has two exposures. `exposureLo` acts on the ground and on
+everything as dark as it. It follows the sun's elevation: 0.45 from 30 deg up, 0.61 at 20, 1.0 at 11.4, 1.74 at 6, 2.9 at 0, 2.4 from -10 deg
+down, interpolated in the logarithm. `exposure`, the old value, acts on bright parts (sky near a low sun, sunlit walls); the change is around a
+luminance of 0.65: `Hi + (Lo - Hi) / (1 + (L / 0.65)^2)`. Under BKN / OVC `exposureLo` is up to 1.28 times higher; in mist, which a low sun
+lights up by itself, the rise is smaller (x 1 / (1 + (sigma - 5e-5) / 6e-4), sigma = the surface extinction per metre). Above 30 deg and below -10 deg both are equal, so noon and night look as before.
+Before, the apron was darkest at sunrise and sunset, darker than at 02:00. Mean grey of one patch of the T2 apron (T2 view of 20 Nov, 1280 x 720,
+x 300-500, y 520-600), before and now:
+
+| Local time | 12:15 | 16:30 | 16:45 | 16:55 | 17:05 | 17:15 | 17:30 | 02:00 | 06:15 | 06:35 | 07:30 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sun, deg | 38.4 | 3.9 | 1.0 | -1 | -3 | -5 | -8 | -56.7 | -3 | 1 | 11.4 |
+| Grey before | 159.7 | 37.4 | 29.1 | 34.4 | 43.4 | 52.6 | 65.8 | 68.7 | 43.1 | 26.7 | 67.3 |
+| Grey now | 159.7 | 102.7 | 91.1 | 84.1 | 76.5 | 71.4 | 70.1 | 68.7 | 75.8 | 85.8 | 111.6 |
+
+In steps of 10 minutes from 05:50 to 08:40 the grey only rises. No pixel is white (all channels >= 250) in the T2 and tower views of 16:30, 16:45 and 07:30,
+before or now; in the tower view at 16:45, which looks at the sun, the red channel is full on 0.93 % of the picture (0.08 % before).
+
+The sky is still drawn and read back only when the sun has moved by `SKY_STEP`. In between `js/renderer.js` `followSky()` now scales its light and
+its picture (`uSkyGain`) by the clear sky's light at the sun's elevation (`SKY_LUM`, worked out from the sky shader), so a sunset at x60 has no
+steps: in steps of 15 s of sim time (what x60 shows) from 16:05 to 17:30 the apron patch changes by at most 1.0 of 255
+per step and rises again by at most 0.3 (before: 1.2 and 1.0, on an apron a third as bright).
+
+**Clouds and sun** (`js/renderer.js` `CLOUD_SUN`, `sunLight()`, used by `setupSky` and by the fast path of `applyEnv`). The direct sun depends on the
+cover of all layers below 20,000 ft: as before up to 4/8 (1 - 0.55 x cover), 0.25 at 6/8 (BKN), 0.04 at 8/8 and whenever it rains. 60 % of
+the light taken away beyond the old rule comes back as colourless sky light, so there are no sharp shadows under rain and the scene is not
+dark. ZSSS reports no cloud above 1,500 m; when it rains and the report has no BKN / OVC below 5,000 ft, a deck (cover 0.92) is drawn in the
+sky at 1,500 m. Rain itself is not drawn.
+
+**A low deck seen from above** (`js/live/app.js` `DECK`). A BKN / OVC deck below 5,000 ft is three planes, 32 m apart. Below them the sky is closed, as
+before (opacity 0.55 each). Each plane fades to 0.012 while the camera rises from 10 m below to 30 m above it, so that Overview, T2, T1,
+Runways and Top show the airport. The tops keep their own sunlight (`uSunTop`). The planes are cut at the view depth 1.08 x `split`, where the
+near pass ends (`js/renderer.js` `curRange`); cut at `split` they left a dark line across the picture. The haze on a ray steeply down takes its
+colour from the horizon beside the sun (`js/shaders/common.js` `hazeAzimuth`, also in the far haze of `js/live/terminals.js`); before, a low sun
+put a bright patch on the ground of the Top view.
+
+**Night, away from the apron** (`js/shaders/objects.js`). Aircraft and vehicles get the ground's sky glow (`OBJ_SKYGLOW` = `AERO_NIGHT`, 0.10 x tint x
+albedo) where the apron flood does not reach, at any height. Over the apron it is off below 20 m, so what stands there looks as before. Items
+with the flood off (terminals, tower) are unchanged. An aircraft on or near the ground with its taxi or landing light on throws a patch of light
+ahead of it (`LAMP`: reach 75 m / 190 m, level 0.30 / 0.42 x albedo; gone between 8 and 40 m height; blend mode `light` in `js/renderer.js`).
+Runway and taxiway lights are still not modelled (Phase 5).
+
+**Restart** (`js/live/app.js` `restart()`). Quality and the traffic switch need a new start of the page. Day, instant and speed go into the
+address as `?day= &sim= &speed=`; camera, view button, card and follow mode as `?restore=` (JSON). The new start sets the camera at once, opens a
+stand card at the end of the start and an aircraft card when the aircraft is there, and gives the page its old address back. Storage is not
+needed for this (the version for Claude has none); it only keeps the setting itself, which otherwise stays in the address. In live mode the time
+is not kept. With the traffic off the page shows the snapshot's instant; the day, instant and speed it had come back when the traffic is switched
+on again in the same page.

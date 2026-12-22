@@ -119,6 +119,13 @@
    "icao": [
     "A321"
    ],
+   "seen": {
+    "A321": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "ZCOOL XiaoWei 400"
+   ],
    "pxm": 32.7,
    "files": {
     "hi": "DKH/a321-hi.webp",
@@ -152,6 +159,13 @@
    "icao": [
     "A21N"
    ],
+   "seen": {
+    "A21N": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "ZCOOL XiaoWei 400"
+   ],
    "pxm": 32.7,
    "files": {
     "hi": "DKH/a321@a21n-hi.webp",
@@ -184,6 +198,13 @@
    ],
    "icao": [
     "B789"
+   ],
+   "seen": {
+    "B789": "seen on this type"
+   },
+   "fonts": [
+    "Marcellus 400",
+    "ZCOOL XiaoWei 400"
    ],
    "pxm": 24.5,
    "files": {

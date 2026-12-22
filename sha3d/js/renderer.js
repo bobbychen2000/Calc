@@ -24,6 +24,23 @@ export function sunTransmittance(sunDir, mie, camH = 50) {
   return bR.map((br, k) => Math.exp(-((br + bO[k]) * odR + mie * 1.1 * odM)));
 }
 
+// The sun under clouds [inf]: `share` = the part of its direct light that is left by total cloud cover (eighths / 8, env.cover): up to 4/8 as
+// before (1 - 0.55 x cover), then down to 1/4 under BKN (6/8) and next to nothing under OVC; `rain`: never more than this while it rains (the
+// deck above the rain is closed, whatever the report's lowest layer says). `back`: the part of the light taken away beyond the old rule that
+// comes back as sky light, colourless, so that the scene is flat but not dark.
+export const CLOUD_SUN = { share: [[0, 1], [0.5, 0.725], [0.75, 0.25], [1, 0.04]], rain: 0.04, back: 0.6, src: 'inf' };
+export function sunShare(env) {
+  const c = env.cover ?? (env.cloud ? env.cloud[0] : 0), P = CLOUD_SUN.share; let i = 1; while (i < P.length - 1 && c > P[i][0]) i++;
+  const f = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * clamp((c - P[i - 1][0]) / (P[i][0] - P[i - 1][0]), 0, 1); return env.rain ? Math.min(f, CLOUD_SUN.rain) : f;
+}
+/** the sun's light for the scene and, for the tops of a deck seen from above, without the loss below it (js/shaders/env.js CLOUD_FS) */
+export function sunLight(env, T) { const f = sunShare(env), c = 1 - 0.55 * (env.cloud ? env.cloud[0] : 0); return { sunColor: T.map(t => t * env.sunI * f), sunTop: T.map(t => t * env.sunI * Math.max(f, c)), lost: Math.max(0, c - f) }; }
+
+// The clear sky's light (luminance of `skyUp` before the night floor) by the sun's elevation (deg), worked out from SKY_PRECOMPUTE_FS. Between two
+// refreshes of the sky (js/live/app.js SKY_STEP) followSky() scales the sky's light and its picture by it, so that at x60 a sunset has no steps.
+const SKY_LUM = [[-8, 1.19e-5], [-7, 5.96e-5], [-6, 2.89e-4], [-5, 1.09e-3], [-4, 3.23e-3], [-3, 0.0114], [-2, 0.024], [-1, 0.0409], [0, 0.0621], [1, 0.0871], [2, 0.113], [3, 0.138], [4, 0.162], [6, 0.202], [8, 0.235], [10, 0.264], [12, 0.289], [15, 0.321], [18, 0.349], [22, 0.382], [30, 0.436], [40, 0.49]];
+export function skyLum(el) { let i = 1; while (i < SKY_LUM.length - 1 && el > SKY_LUM[i][0]) i++; const [a, b] = [SKY_LUM[i - 1], SKY_LUM[i]], u = clamp((el - a[0]) / (b[0] - a[0]), 0, 1); return Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * u); }
+
 export class Renderer {
   constructor(W, H, opts = {}) {
     this.W = W; this.H = H; this.samples = opts.msaa ?? 4; this.shadowRes = opts.shadowRes || 4096;
@@ -90,9 +107,10 @@ export class Renderer {
     const E = sunColor.map((s, k) => s * Math.max(sunDir[1], 0) + up[k] * Math.PI);
     const ground = E.map(e => e * 0.16 / Math.PI);
     const cloudCover = env.cloud ? env.cloud[0] : 0;
-    // overcast: reduce direct, increase diffuse
-    const direct = sunColor.map(s => s * (1 - 0.55 * cloudCover));
-    this.light = { sunDir, sunColor: direct, skyUp: up.map(v => v * (1 + 0.3 * cloudCover)), skyHorizon: hz.map((v, k) => v * 0.6 + ground[k] * 0.4), ground };
+    // overcast: reduce direct, increase diffuse (CLOUD_SUN)
+    const S = sunLight(env, T), Y = 0.2126 * sunColor[0] + 0.7152 * sunColor[1] + 0.0722 * sunColor[2], back = CLOUD_SUN.back * S.lost * Y * Math.max(sunDir[1], 0) / Math.PI;
+    this.light = { sunDir, sunColor: S.sunColor, sunTop: S.sunTop, skyUp: up.map(v => v * (1 + 0.3 * cloudCover) + back), skyHorizon: hz.map((v, k) => v * 0.6 + ground[k] * 0.4 + back), ground };
+    this.light.found = { up: this.light.skyUp, hz: this.light.skyHorizon, ground }; env.skyGain = 1;
     // env compose
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.envFB); gl.viewport(0, 0, 512, 256);
     this.envProg.use();
@@ -102,9 +120,15 @@ export class Renderer {
     gl.bindTexture(gl.TEXTURE_2D, this.envTex.tex); gl.generateMipmap(gl.TEXTURE_2D);
     this.env = env;
   }
+  /** the sky's light for the sun's elevation `el` now (deg), from what setupSky found at `el0`; `floor`: {up, hz, ground}, the least of each */
+  followSky(el, el0, floor) {
+    const L = this.light, B = L.found, g = this.env.skyGain = skyLum(el) / skyLum(el0), k = (v, f) => v.map((x, i) => Math.max(x * g, f[i]));
+    L.skyUp = k(B.up, floor.up); L.skyHorizon = k(B.hz, floor.hz); L.ground = k(B.ground, floor.ground);
+  }
   setLightUniforms(p, env) {
     const L = this.light;
     p.setAll({
+      uSkyGain: env.skyGain ?? 1,
       uSunDir: L.sunDir, uSunColor: L.sunColor, uSkyUp: L.skyUp, uSkyHorizon: L.skyHorizon, uGroundBounce: L.ground,
       uSkyTex: this.envTex, uNoise: env.noiseTex, uFog: env.fog, uCloud: env.cloud, uCloudWind: env.cloudWind, uCloudTex: env.cloudTex, uTime: env.time || 0,
     });
@@ -188,6 +212,7 @@ export class Renderer {
       if (it.model) { p.set('uModel', it.model); p.set('uPrevModel', it.prevModel || it.model); }
       if (it.blend === 'add') { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); }
       else if (it.blend === 'alpha') { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }
+      else if (it.blend === 'light') { gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ONE); gl.depthMask(false); }   // (dst x (1 + src): js/shaders/objects.js LAMP)
       if (it.polyOffset && passName !== 'shadow') { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(it.polyOffset[0], it.polyOffset[1]); }
       if (it.noCull) gl.disable(gl.CULL_FACE);
       it.mesh.draw();
@@ -255,7 +280,7 @@ export class Renderer {
     this.skyProg.setAll({ uInvViewProj: invVP, uPrevViewProj: prevVP, uCamPos: C.pos, uSkyBase: this.skyBase.tex[0], uSunDiskScale: 1.0, uTime: t, uSkyClouds: this.env.slab ? 0 : 1 });
     fullscreen();
     gl.depthMask(true);
-    this.curRange = [C.split, 1e9];
+    this.curRange = [C.split * 1.08, 1e9];   // (the near pass draws, and covers, everything up to split x 1.08: clouds cut at split left a dark line there)
     { const fb = scene.items.filter(it => it.blend && it.bothPasses).map(it => ({ it, key: it.sortKey(C.pos) })).sort((a, b) => b.key - a.key).map(o => o.it);
       this.drawItems(fb, 'main', C.vpFar, C.pos, planesFar, () => true); }
     this._sync('far+sky');
@@ -264,7 +289,7 @@ export class Renderer {
     this._frameId++;
     const planesNear = this.frustumPlanes(C.vpNear);
     this.drawItems(scene.items, 'main', C.vpNear, C.pos, planesNear, it => !it.blend && distMin(it.bbox) < C.split * 1.08);
-    this.curRange = [0, C.split];
+    this.curRange = [0, C.split * 1.08];
     const blended = scene.items.filter(it => !!it.blend).map(it => ({ it, key: it.sortKey ? it.sortKey(C.pos) : -1e9 })).sort((a, b) => b.key - a.key).map(o => o.it);
     this.drawItems(blended, 'main', C.vpNear, C.pos, planesNear, it => !it.farOnly && distMin(it.bbox) < C.split * 1.08);
     this._sync('near');
@@ -294,7 +319,7 @@ export class Renderer {
     // final
     this.final.bind();
     this.post.final.use().setAll({
-      uColor: src, uBloom: u, uOverlay: this.overlayTex, uExposure: post.exposure, uBloomMix: post.bloom ?? 0.012, uTime: t,
+      uColor: src, uBloom: u, uOverlay: this.overlayTex, uExposure: post.exposure, uExposureLo: post.exposureLo ?? post.exposure, uBloomMix: post.bloom ?? 0.012, uTime: t,
       uVignette: post.vignette ?? 0.25, uGrain: post.grain ?? 0.012, uLift: post.lift || [0, 0, 0], uGain: post.gain || [1, 1, 1], uSat: post.sat ?? 1.0, uFade: post.fade ?? 1.0, uRes: [this.W, this.H],
     });
     fullscreen();

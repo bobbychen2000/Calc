@@ -19,7 +19,7 @@ BRAND = dict(
           photo(180545047, 'S5A-0043', 'CC BY 4.0', 2025, 'A350-900, port side'), photo(193608724, 'S5A-0043', 'CC BY 4.0', 2026, '777-300ER, starboard side')],
     evidence=dict(layout='measured on photo', titles='measured on photo', tail='measured on photo'),
     lettering='Chinese title (upright characters with round stroke ends): M PLUS Rounded 1c extra bold (OFL); English title: Arimo bold with rounded corners (OFL), drawn a little heavier than on the aircraft because the texture blurs it; both nearest free faces; the swallow is our own drawing',
-    unknown=['the 737-700 (its titles are placed as on the 737-800)', 'the port side of the 777 and the starboard side of the A350'],
+    transferred=dict(B737='737-800', A320='A320neo'), unknown=['the 737-700 (its titles are placed as on the 737-800)', 'the A320 with the older engines (the A320neo and the C919 were seen; same length as the A320neo)', 'the port side of the 777 and the starboard side of the A350'],
     note='the swallow on the small wing-tip fences of the A319, A320 and A321 and on the sharklets of the neo types is missing (not in the texture); the A320 texture is also worn by the C919 (drawn as an A320): on the real C919 both titles sit about 1.2 m farther aft; the names of branch companies that some aircraft carry aft of the title are left out',
     runtime=dict(top=C['white'], belly=C['white'], tail=C['white'], tail2=C['red'], eng=C['cowl'], tip=C['white']),
 )

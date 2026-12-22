@@ -8,11 +8,11 @@ Read first: `docs/PLAN.md` (§4 architecture, **§6a owner decisions OD0-OD4, bi
 `docs/phase0/arch.md` (reuse map, what must not leak from sfo3d), and the phase reports in `docs/phase1/` and
 `docs/phase2/` (`core.md`, `markings.md`, `gates.md`, `buildings.md`, `relay_ui.md`, `integration.md`).
 
-**Status (2026-12-22): Phase 3 built** - simulated traffic, every aircraft labelled inferred: a day plan (`js/sim/plan.js`), a deterministic scheduler, movement on
+**Status (2026-12-22): Phase 3 built and reviewed** - simulated traffic, every aircraft labelled inferred: a day plan (`js/sim/plan.js`), a deterministic scheduler, movement on
 the real taxi graph, bridges and ground equipment that follow, a time bar (live / replay / snapshot), and a version for Claude. Read `docs/phase3/`: `design.md` (binding
-interfaces §7.1), `app.md`, `schedule.md`, `movement.md`, `plan.md`, `faststart.md`, `gates_time.md`, `day_suite.md` (what passes and what does not), `artifact.md`. Open:
-the end-to-end review of Phase 3. **Phase 4 begun:** airline liveries are painted (`docs/phase4/liveries.md`: 25 airlines, 62 textures, 99.5 % of the recorded
-movements; `tools/liveries/`, `data/liveries/`, `jobs/liveries.mjs`). Next in Phase 4: C919 / C909 models.
+interfaces §7.1), `app.md`, `schedule.md`, `movement.md`, `plan.md`, `faststart.md`, `gates_time.md`, `day_suite.md` (what passes and what does not), `artifact.md`,
+`integration.md` (the end-to-end review: what it found, what was repaired, what is left). **Phase 4 begun:** airline liveries are painted (`docs/phase4/liveries.md`: 25 airlines, 62 textures, 99.5 % of the simulated
+movements of the five days; `tools/liveries/`, `data/liveries/`, `jobs/liveries.mjs`). Next in Phase 4: C919 / C909 models.
 
 **Phase 3 in short**
 - After ANY change (a comment counts) to a `js/sim` module of `CODE_FILES` (`js/sim/daypack.js`), `js/aircraft/{fit,types}.js`, `js/env/wx/metar*.js`, `js/geo.js` or the data the
@@ -23,7 +23,8 @@ movements; `tools/liveries/`, `data/liveries/`, `jobs/liveries.mjs`). Next in Ph
 - URL options: `traffic=0`, `day=YYYY-MM-DD`, `sim=<ISO>`, `speed=0|1|10|60`, `identity=0`. In the page: `SHA.traffic`, `SHA.sim`.
 - For Claude: `node tools/live/build_artifact.mjs` (`--check`), `SOFTGL=1 [DEVICE='iPhone 15'] node jobs/artifact.mjs`. A new `fetch` / `Worker` / image address in `js/` must be added to
   `LOADS` in the builder. It has no flight identities and no option for them.
-- Before every commit: `python3 tools/sim/audit_identity.py --staged` (exit 0; packed day files are looked at once and passed with `--reviewed`).
+- Before every commit: `python3 -I tools/sim/audit_identity.py --staged` (exit 0; packed day files are looked at once and passed with `--reviewed`). It works only on a machine that has
+  the local tables of `refs/cache/observed_elsewhere/`; without them it checks nothing and ends with exit 1, so such a checkout cannot give the all-clear.
   `data/liveries/manifest.js` and `js/live/lookup.js` hold 22 hits inherited from sfo3d (photo captions, comments; public since the fork): when one of them changes, audit the new text alone.
 
 **Phase 2 (2026-11-20)** - a static, sun-lit, weather-aware ZSSS scene: airfield pavement with CAAC
@@ -149,14 +150,14 @@ contrast).
 Tests (no browser):
 ```bash
 node tools/common/test_geo_js.mjs           # js/geo.js vs tools/common/frame.py and the data (mm)
-python3 -I tools/live/test_relay.py         # relay against a local mock: limits, allow-list, UA (7 tests)
+python3 -I tools/live/test_relay.py         # relay against a local mock: limits, allow-list, UA (12 tests)
 node tools/wx/test_metar_zsss_js.mjs        # ZSSS METAR decoder vs the Python reference (archive part needs refs/cache)
 node tools/buildings/test_buildings3d.mjs   # building geometry checks
 python3 -I tools/common/test_frame.py       # the frame (Python)
 ```
 
 In the page, `window.SHA` = `{R, scene, rig, ui, world, view, applyEnv, qa, env(), envCore, geo, data, extensions,
-cfg, mode, hooks, quality, runwayMode(), setRunwayRule(), observed, markings}`; readiness `window.__shaReady` /
+cfg, mode, hooks, quality, runwayMode(), setRunwayRule(), observed, markings, light}` (`light`: `{deck, clouds, exposure}`, the inferred lighting values of `docs/phase2/core.md` section 10); readiness `window.__shaReady` /
 `__shaError`; storage prefix `shalive.`. `SHA.qa`: `hideUI, look, view, threshold, stand, tower, placeModel` (QA only),
 `clearModels, info`; gates: `park, unpark, unparkAll, parked, gates, gate, bridgeView`; shell: `selectStand, closeCard,
 openAbout, openSettings, openLegend, sheet, search, standLabels, runway, mode, standCam(name)` (the "Fly to stand" side,
@@ -300,11 +301,17 @@ liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
 | `sha_buildings3d.js/.json` | `SHA_BUILDINGS3D` | building parts, towers, hangars, claims, `airside_fill` (asphalt band + `apron_polys`), `stand_head_fill` (inf) | `tools/buildings/build_buildings3d.py` (also reads `js/live/caac_markings.js`) |
 | `sha_landcover_far.js` | `SHA_LANDCOVER_FAR` | ESA WorldCover 2021 at 50 m beyond the extent (CC BY 4.0) | `tools/terrain/worldcover_far.py` |
 | `sha_masts.js/.json` | `SHA_MASTS` (the page fetches the `.json`) | the stored apron floodlight mast placement (inf): `inputs` hash, `hash`, `masts`, `uncovered`, `stats` | `jobs/gates.mjs SET=masts` (the page's own live pass) |
-| `sha_snapshot.js/.json` | `SHA_SNAPSHOT` | snapshot instant 2026-11-20 04:15Z, METARs + TAF, `days[]` = the five recorded days with their METARs (no observed aircraft) | `tools/live/build_snapshot.py` |
+| `sha_snapshot.js/.json` | `SHA_SNAPSHOT` | snapshot instant 2026-11-20 04:15Z, METARs + TAF, `days[]` = the five replay days with their recorded METARs (no observed aircraft) | `tools/live/build_snapshot.py` |
+| `sha_sim_inputs.js/.json` | `SHA_SIM_INPUTS` | what the day plan is made from: hourly profile, airline and type shares (aggregates), published Hong Kong / Taipei rows, NOTAM effects, parameters | `tools/sim/build_sim_inputs.py` |
+| `sha_routes.js/.json` | `SHA_ROUTES` | taxi routes of every stand and runway end, with the NOTAM variant | `tools/sim/build_routes.mjs` |
+| `sha_gate_times.js/.json` | `SHA_GATE_TIMES` | dock and retract times per stand and type, `dockN` = bridges that reach the type (0: the bridge stays at rest, and the stand card says so), `alt` = 238A / 259A | `tools/sim/build_gate_times.mjs` |
+| `sha_sim_days/<day>.json` | - (read by URL) | the five replay days, already decided; accepted only by the program text they were made with | `tools/sim/build_days.mjs` |
+| `liveries/<airline>/*.webp`, `liveries/manifest.js`, `liveries/brands.js` | - | the 25 airlines painted here, 62 textures in three sizes, and the lists made from them (`docs/phase4/liveries.md`) | `tools/liveries/bake.py`, `merge.py` |
 | `meas/*.json` | - | measurements (runway ends, taxiway refit, SAR / S2 stand evidence, building heights) | `tools/airport/*`, B3 |
-| `models/manifest.js`, `dock_foot.js`, `liveries/manifest.js`, `lookup.js`, `brands.js` | - | copied sfo3d metadata (`.sfom` and textures stay in sfo3d) | sfo3d |
+| `models/manifest.js`, `models/dock_foot.js`, `lookup.js`, `brands.js` | - | copied sfo3d metadata (the `.sfom` models and the liveries of other airports stay in sfo3d) | sfo3d |
 
-Sources and licences: `data/SOURCES_*.json`, `docs/phase1/SOURCES_*.json`. Third-party downloads live in the gitignored
+Sources and licences: `data/SOURCES_*.json` (`_airport`, `_stands`, `_routes`, `_sim`, `_simdays`; `_liveries` = photographs, fonts and models behind the textures; `_scene` = ground, far ground,
+buildings, masts, weather, gate times, model numbers, names), `docs/phase1/SOURCES_*.json`. Third-party downloads live in the gitignored
 `refs/cache/` (local only unless redistributable and staged with `git add -f` next to a `SOURCES.json`).
 
 ## Committing

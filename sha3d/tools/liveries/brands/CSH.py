@@ -14,6 +14,8 @@ BRAND = dict(
           photo(180545143, 'S5A-0043', 'CC BY 4.0', 2025, '787-9, port side'), photo(193852818, 'BWard 1997', 'CC BY 4.0', 2026, '787-9, port side from ahead')],
     evidence=dict(layout='measured on photo', titles='measured on photo', tail='measured on photo'),
     lettering='Chinese title: our own brush strokes after the lettering on the aircraft; English title: our own square capitals after the lettering on the aircraft, about a tenth taller than there because the texture blurs them; the crane is our own drawing',
+    wears=dict(A321='CES', A333='CES'),
+    card=dict.fromkeys(('A321', 'A333'), 'Livery: China Eastern colours, as photographed on A321 and A330 that Wikimedia Commons lists under this airline (inferred)'),
     unknown=['the starboard side of the 787', 'how the red band runs under the wing', 'the titles of the 737 MAX (placed as on the 737-800; seen on a small picture only)'],
     note='the A321 and A330 of the airline are painted in the colours of China Eastern, after three aircraft photographed from 2024 to 2026 (Commons pages 143663904, 191959255 and 202588228). The photos name China Eastern or no airline; that these aircraft belong to Shanghai Airlines comes from the Commons categories Airbus A330-300, Airbus A330-200 and Airbus A321 of Shanghai Airlines, which hold them (Commons lists them as current China Eastern aircraft as well)',
     runtime=dict(top=C['white'], belly=C['grey'], tail=C['red'], tail2=C['white'], eng=C['cowl'], tip=C['red'], stripe=C['red'], bellyLine=-0.3),
