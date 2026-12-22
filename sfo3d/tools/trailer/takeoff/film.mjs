@@ -115,9 +115,13 @@ function sessions(L, only) {
 
 // ================================================================ render session
 // near files along the path, then everything the camera's picture needs; mostly without drawing to the GPU (at full size only so: a draw costs seconds)
-async function settle(pg, rec, path_, gpu) {
-  const t0 = Date.now(); const near = await pg.evaluate((p) => SFOFilm.near(p), path_); let busy = [], quiet = 0, said = 0, was = '';
-  for (let i = 0; i < 600 && quiet < 3; i++) { busy = await pg.evaluate((q) => { SFOFilm.noGpu = !!q.no; try { SFOFilm.draw(q.T, q.cam, q.ctr || 0); } finally { SFOFilm.noGpu = false; } return SFOFilm.busy(); }, { ...rec, no: !gpu || i % 10 !== 9 }); quiet = busy.length ? 0 : quiet + 1; const w = busy.join(', ').slice(0, 200); if (busy.length && Date.now() - said > 20000 && Date.now() - t0 > 15000) { said = Date.now(); if (w !== was) log('  waiting for', w); was = w; } await new Promise(r => setTimeout(r, busy.length ? 300 : 60)); }
+async function settle(S, rec, path_, gpu) {
+  const pg = S.page;
+  const t0 = Date.now(); const near = await pg.evaluate((p) => SFOFilm.near(p), path_); const tn = Date.now(); let busy = [], quiet = 0, said = 0, draws = 0;
+  for (let i = 0; Date.now() - tn < 300000 && quiet < 3; i++) {
+    if (S.state()) throw new Error(S.state()); const no = !gpu || i % 10 !== 9, t1 = Date.now(); busy = await pg.evaluate((q) => { SFOFilm.noGpu = !!q.no; try { SFOFilm.draw(q.T, q.cam, q.ctr || 0); } finally { SFOFilm.noGpu = false; } return SFOFilm.busy(); }, { ...rec, no }); quiet = busy.length ? 0 : quiet + 1; if (!no) draws++;
+    if (busy.length && Date.now() - said > 20000 && Date.now() - t0 > 10000) { said = Date.now(); log('  waiting for', busy.length, 'things:', busy.join(', ').slice(0, 160), `(${draws} draws, the last step ${said - t1} ms, near files ${((tn - t0) / 1000).toFixed(0)} s)`); }
+    await new Promise(r => setTimeout(r, busy.length ? 200 : 60)); }
   if (busy.length) log('NOT SETTLED', busy.join(', ')); return { near, ms: Date.now() - t0, busy };
 }
 const LIN = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); const ENC = new Uint8Array(65537).map((_, i) => { const v = i / 65536; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
@@ -134,7 +138,7 @@ const countFrames = (f) => +execFileSync('ffprobe', ['-v', 'error', '-select_str
 export function writePng(file, rgb, W, H) { const r = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', '-frames:v', '1', file], { input: rgb, maxBuffer: 1e9 }); return r; }
 
 async function session(L, chunks, still) {
-  const P = plan(L), [W, H] = L.size, t0 = Date.now(); const S = await boot(L, [640, 360]); log('started', JSON.stringify(await S.start())); const pg = S.page; const acc = new Accum(W, H); sink = async (b, q) => acc.add(b, q.one === '1');
+  const P = plan(L), [W, H] = L.size, t0 = Date.now(); const S = await boot(L, [640, 360]); log('started', JSON.stringify(await S.start()), 'mem', Math.round(memMB()), 'MB'); const pg = S.page; const acc = new Accum(W, H); sink = async (b, q) => acc.add(b, q.one === '1');
   const cam = (s, sec) => CAM.camAt(P, s, sec, W / H); const stat = { load_s: S.el() }; const hexes = tracked(L); let big = false, code = 0;
   try {
     for (const c of chunks) {
@@ -142,17 +146,20 @@ async function session(L, chunks, still) {
       // the renders before the first output frame: the real previous ones, or the first frame standing still at a cut
       let pre = []; for (let i = c.a - 1; i >= 0 && pre.length < PREROLL; i--) pre = subs(i).concat(pre); pre = pre.slice(-PREROLL); if (!pre.length) pre = Array.from({ length: PREROLL }, (_, j) => ({ sec: F[0].S[0], ctr: F[0].c - PREROLL + j }));
       const spec = (q, skip) => { const k = cam(s, q.sec); return { T: k.T, cam: k.rec, ctr: q.ctr, skip }; }; const first = spec(pre[0], true);
-      const r0 = await pg.evaluate(T => SFOFilm.simTo(T), first.T); await pg.evaluate(([l, e]) => SFOFilm.light(l, e), [s.light || null, ev]);
       // near files along the whole chunk, then everything the first and last cameras need, without drawing to the GPU
       const path_ = []; for (let i = c.a; i <= c.b; i += Math.max(1, Math.round(L.fps / 2))) path_.push(cam(s, F[i].S[0]).pos); path_.push(cam(s, F[c.b].S[0]).pos);
+      // (they load while the traffic is simulated)
+      const nearP = pg.evaluate((p) => SFOFilm.near(p), path_); const r0 = await pg.evaluate(T => SFOFilm.simTo(T), first.T); const tn = Date.now(); await nearP; log(`simulated to T ${first.T.toFixed(1)} in ${(r0.ms / 1000).toFixed(0)} s, near files ${((Date.now() - tn) / 1000).toFixed(0)} s more, mem ${Math.round(memMB())} MB`); await pg.evaluate(([l, e]) => SFOFilm.light(l, e), [s.light || null, ev]);
       if (!big) { await pg.evaluate((q) => { SFOFilm.draw(q.T, q.cam, q.ctr); }, first); }
-      const ST = await settle(pg, first, path_, !big);
+      const ST = await settle(S, first, path_, !big);
+      const m1 = Math.round(memMB());
+      { const dump = opt('dump-shaders'), q = await pg.evaluate((d) => { const o = SFOFilm.programs(); if (!d) for (const k of ['vertex', 'fragment']) { delete o[k].src; delete o[k].hashes; } return o; }, !!dump); if (dump) { fs.mkdirSync(dump, { recursive: true }); fs.writeFileSync(path.join(dump, 'programs.json'), JSON.stringify(q)); for (const k of ['vertex', 'fragment']) { delete q[k].src; delete q[k].hashes; } } log('programs', JSON.stringify(q)); }
       if (!big) { await pg.setViewportSize({ width: W, height: H }); await pg.evaluate(() => window.dispatchEvent(new Event('resize'))); big = true; }
       const lod = []; for (let i = 0; i < c.a; i++) lod.push(cam(s, F[i].S[0]).pos); await pg.evaluate((p) => SFOFilm.walkLod(p), lod.length ? lod.slice(0, Math.max(1, c.a - 12)) : [cam(s, F[0].S[0]).pos]);
       await pg.evaluate(() => SFOFilm.newHistory());
       const rp = await pg.evaluate(([l, h]) => SFOFilm.shoot(l, h, null), [pre.map(q => spec(q, true)), hexes]); const info = await pg.evaluate(() => SFOFilm.info()); const dig = await pg.evaluate(() => SFOFilm.digest());
       if (info.W !== W || info.H !== H) throw new Error(`canvas ${info.W}x${info.H}, wanted ${W}x${H}`);
-      const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, near', ST.near, ', settling', ST.ms, 'ms)', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash);
+      const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, near', ST.near, ', settling', ST.ms, 'ms, preroll', rp.map(q => q.ms[1]).join(' '), 'ms, mem', m1, Math.round(memMB()), 'MB)', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash);
       const base = path.join(L.dir, chunkName(c)), part = base + '.part.mp4', rows = []; const enc = still ? null : encoder(part, W, H, L.fps); let stop = null, b = c.b;
       try {
         for (let i = c.a; i <= c.b; i++) {
@@ -178,9 +185,9 @@ async function session(L, chunks, still) {
 
 // ================================================================ automatic exposure per shot (metered at its first, middle and last frame)
 async function meter(L, only) {
-  const P = plan(L); const S = await boot(L, [960, 540]); log('started', JSON.stringify(await S.start())); const pg = S.page; const E = fs.existsSync(evFile(L)) ? JSON.parse(fs.readFileSync(evFile(L))) : {}; const G = {};
+  const P = plan(L); const S = await boot(L, [960, 540]); log('started', JSON.stringify(await S.start()), 'mem', Math.round(memMB()), 'MB'); const pg = S.page; const E = fs.existsSync(evFile(L)) ? JSON.parse(fs.readFileSync(evFile(L))) : {}; const G = {};
   const list = L.shots.filter(s => !only || only.includes(s.id)).flatMap(s => (+opt('readings', 3) === 1 ? [0.5] : [0, 0.5, 1]).map(u => ({ s, sec: u * (s.frames - 1) / L.fps }))).map(q => ({ ...q, k: CAM.camAt(P, q.s, q.sec) })).sort((a, b) => a.k.T - b.k.T);
-  for (const q of list) { const r0 = await pg.evaluate(T => SFOFilm.simTo(T), q.k.T); await pg.evaluate(l => SFOFilm.light(l, null), q.s.light || null); const rec = { T: q.k.T, cam: q.k.rec }, t0 = Date.now(); const n = await settle(pg, rec, [q.k.pos], true);
+  for (const q of list) { const r0 = await pg.evaluate(T => SFOFilm.simTo(T), q.k.T); await pg.evaluate(l => SFOFilm.light(l, null), q.s.light || null); const rec = { T: q.k.T, cam: q.k.rec }, t0 = Date.now(); const n = await settle(S, rec, [q.k.pos], true);
     const v = await pg.evaluate(async (q) => { const F = SFOFilm, R = SFO.R; for (let i = 0; i < 5; i++) { R._meterSnap = true; R.ae.Lcd = null; F.draw(q.T, q.cam, i); await F.sleep(250); while (R._meterBusy) await F.sleep(50); } F.draw(q.T, q.cam, 6); return { ev: R.evUsed, reflected: R.evReflected, target: SFO.env().exposure && SFO.env().exposure.ev100Target }; }, rec); log(q.s.id, q.sec.toFixed(2), JSON.stringify(v), `(sim ${(r0.ms / 1000).toFixed(0)} s, settling ${((n.ms) / 1000).toFixed(0)} s, metering ${((Date.now() - t0 - n.ms) / 1000).toFixed(0)} s)`); (G[q.s.ev_group || q.s.id] ||= []).push(v.ev); }
   for (const [g, a] of Object.entries(G)) { const b = a.filter(Number.isFinite).sort((x, y) => x - y); E[g] = { ev: +b[b.length >> 1].toFixed(3), readings: a.map(v => +(v ?? NaN).toFixed(3)) }; } fs.writeFileSync(evFile(L), JSON.stringify(E, null, 1)); await S.close();
 }

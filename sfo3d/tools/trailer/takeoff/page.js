@@ -62,7 +62,7 @@
     const n1 = await until(() => { const R = S.R; return [!R.ready && 'renderer', !R.built && 'static scene', !R.compiled && 'programs', !R.bridges && 'bridges', R.bakes && R.bakes.pending && 'bakes ' + R.bakes.pending, R.pendingSigns && R.pendingSigns.length && 'signs', R.isComplete && !R.isComplete() && 'incomplete']; }, 120000); const w1 = Real.perf();
     mode = 'step'; for (let i = 0; i < 1500 && !rafQ.length; i++) await sleep(20);
     const n2 = await until(() => { const b = S.R.b3d; return [!b ? 'b3d' : b.mode !== 'off' && (!b.done || b.pending) && 'b3d ' + (b.pending || 'start')]; }, 300000);
-    if (!rafQ.length) throw new Error('the app loop did not hand over');
+    if (!rafQ.length) throw new Error('the app loop did not hand over'); F.gc();
     // a constant display delay: longer than the live app's 1-3 s, so that positions are interpolated between real reports
     // rather than dead-reckoned (the app's own ATC-delay setting does the same)
     T.adaptDelay = false; T.delay = T.delayTarget = opt.delay * 1000 / 2; T.audioDelay = T.audioDelayTarget = opt.delay * 1000 / 2; D = T.delay + T.audioDelay;
@@ -125,6 +125,9 @@
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
     const W = window.SFO_TRAA_WEIGHT; if (W && !F.noGpu) W.value = Math.max(0.05, 1 / ++F.history);   // (F.history: frames in the temporal AA's memory, see browser.mjs filmThree)
+    // three.js does its once-a-frame work (temporal AA, motion vectors) when its frame counter has moved on: exactly one step per
+    // draw, not whenever its own animation loop comes round
+    if (!F.noGpu) S.R.engine.renderer._nodes.nodeFrame.update();
     const q = rafQ; rafQ = []; for (const cb of q) cb(vperf);
     const out = {}; for (const h of hexes || []) out[h] = F.poseOf(h);
     unpose(); vnow = B.epoch + k * TICK;
@@ -170,7 +173,9 @@
   // buildings near a camera path are loaded before its first frame, and every level-of-detail switch is walked from the
   // shot's first frame on, so a resumed chunk holds the same levels as an uninterrupted one
   F.near = async (path) => { const b = S.R.b3d; if (!b || b.mode === 'off') return 0; let n = 0; const T3 = S.R.engine.camera.position.constructor;
-    for (const p of path) for (let i = 0; i < 400 && !b.settled(p); i++) { orig.near(new T3(p[0], p[1], p[2])); await sleep(100); n++; } return n; };
+    for (const p of path) for (let i = 0; i < 400 && !b.settled(p); i++) { orig.near(new T3(p[0], p[1], p[2])); await sleep(100); if (++n % 40 === 0) F.gc(); } if (n) F.gc(); return n; };
+  // decoded images live in the graphics process until the garbage collector finds their owners: some 4 GB while the building files load
+  F.gc = () => { if (window.gc) window.gc(); };
   F.walkLod = (path) => { const b = S.R.b3d; if (!b || b.mode === 'off') return; const T3 = S.R.engine.camera.position.constructor; const far = new T3(1e6, 1e5, 1e6);
     for (const St of b.sets) b._setLod(St, far); for (const p of path) { const v = new T3(p[0], p[1], p[2]); for (const St of b.sets) b._setLod(St, v); } };
   F.light = async (iso, ev, force) => {
@@ -180,6 +185,9 @@
   };
   F.info = () => { const R = S.R, st = S.env(); const L = {}; for (const u of Object.keys(R.b3d ? R.b3d.units : {})) L[u] = 1;
     return { tier: R.tier, W: R.W, H: R.H, evUsed: R.evUsed, metered: R.ae && R.ae.metered, pre: R.pre, expoTotal: R.expoTotal, tEnv: st && st.tEnv, sun: st && st.sun ? { el: +st.sun.el.toFixed(3), az: +(st.sun.az || 0).toFixed(3) } : null, metar: st && st.wx && st.wx.raw || null, b3d: R.b3d ? { kind: R.b3d.kind, units: Object.keys(L), failed: R.b3d.failed } : null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, texMB: Math.round((R.engine.renderer.info.memory.texturesSize || 0) / 1048576) }; };
+  // shader programs held by three.js: counts, and how many would be left without the running numbers in their names
+  F.programs = () => { const p = S.R.engine.renderer._pipelines, o = { pipelines: p.caches.size }; for (const k of ['vertex', 'fragment']) { const c = [...p.programs[k].keys()], h = (t) => { let a = 0x811c9dc5; for (let i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 0x01000193) >>> 0; return a.toString(16) + t.length; };
+    const n = c.map(t => t.replace(/(NodeBuffer_|buffer)\d+/g, '$1#')); o[k] = { n: c.length, kB: Math.round(c.reduce((a, t) => a + t.length, 0) / 1024), distinct: new Set(n.map(h)).size, hashes: n.map(h) }; o[k].src = c; } return o; };
   // state digest: every drawn aircraft and every bridge at the current grid step (the determinism test compares it)
   F.digest = () => {
     let h1 = 0x811c9dc5, n = 0; const put = (s) => { for (let i = 0; i < s.length; i++) { h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 0x01000193) >>> 0; } n++; };

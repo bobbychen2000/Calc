@@ -11,8 +11,26 @@ const THREE_MODULE = '/vendor/three/three.module.js';
 // frame. page.js averages the first frames after a cut (or after a resumed chunk's lead-in) evenly, 1, 1/2, 1/3 ... 1/20, and
 // then stays at the app's 0.05: with the constant alone the very first frame still made up 54 % of the picture 12 frames later.
 export function filmThree() {
-  const src = fs.readFileSync(path.join(ROOT, THREE_MODULE), 'utf8'); const U = /([\w$]+) as UniformNode[,}]/.exec(src), re = /=([\w$]+)\(\.05\)\.toVar\(\)/g; if (!U || (src.match(re) || []).length !== 1) throw new Error('vendor/three changed: the TRAA weight was not found once');
-  return src.replace(re, `=(globalThis.SFO_TRAA_WEIGHT=new ${U[1]}(.05,"float")).toVar()`);
+  const src = fs.readFileSync(path.join(ROOT, THREE_MODULE), 'utf8'); const U = /([\w$]+) as UniformNode[,}]/.exec(src), once = (re, what) => { const m = src.match(new RegExp(re, 'g')); if (!m || m.length !== 1) throw new Error('vendor/three changed: ' + what + ' was not found once'); return new RegExp(re).exec(src); };
+  if (!U) throw new Error('vendor/three changed: no UniformNode'); const w = once('=([\\w$]+)\\(\\.05\\)\\.toVar\\(\\)', 'the TRAA weight'), v2 = once('this\\.velocityNode\\.load\\([\\w$]+\\)\\.xy\\.mul\\(([\\w$]+)\\(\\.5,-\\.5\\)\\)', 'the TRAA velocity')[1];
+  const h = once('=([\\w$]+)\\.sample\\(([\\w$]+)\\),([\\w$]+)=[\\w$]+\\.sub\\(\\2\\)\\.mul\\(([\\w$]+)\\)\\.length\\(\\)\\.div\\(this\\.maxVelocityLength\\)', 'the TRAA history'), cr = `=globalThis.SFO_CATMULL(${h[1]},${h[2]},${v2}(${h[4]}),${v2})`;
+  // One program for equal materials. three.js names uniform blocks after a running number, and two kinds of block are made anew all the time: the shadow
+  // cascades (once per material) and the matrices of an instanced mesh (once per mesh). The sources then differ by that number only, and every material
+  // becomes programs of its own: 352 instead of 122 at a gate, some 20 MB and a quarter of a second each in the software driver, 11 GB in all (the process was
+  // killed for lack of memory). Here the cascades have a fixed name and instance matrices are vertex attributes. Same picture.
+  const i1 = once('[\\w$]+\\*16\\*4<=[\\w$]+\\.getUniformBufferLimit\\(\\)(?=\\)[\\w$]+=[\\w$]+\\([\\w$]+\\.array,"mat4")', 'the instancing block'), i2 = once('Math\\.max\\([\\w$]+\\.count,1\\)\\*16\\*4>[\\w$]+\\.getUniformBufferLimit\\(\\)&&', 'the instancing update');
+  const b1 = once('`buffer\\$\\{([\\w$]+)\\.id\\}`', 'the block array name'), b2 = once('`NodeBuffer_\\$\\{([\\w$]+)\\.id\\}`', 'the block name');
+  const head = `globalThis.SFO_CATMULL=${catmullRom.toString()};\nglobalThis.SFO_BLOCK=(n)=>n.bufferType==='vec4'&&n.bufferCount===3?'cascades':n.id;\n`;
+  return head + src.replace(i1[0], () => '!1').replace(i2[0], () => '').replace(b1[0], () => '`buffer${globalThis.SFO_BLOCK(' + b1[1] + ')}`').replace(b2[0], () => '`NodeBuffer_${globalThis.SFO_BLOCK(' + b2[1] + ')}`').replace(w[0], () => `=(globalThis.SFO_TRAA_WEIGHT=new ${U[1]}(.05,"float")).toVar()`).replace(h[0], () => h[0].replace(`=${h[1]}.sample(${h[2]})`, () => cr));
+}
+// history read with a Catmull-Rom filter (five bilinear taps, no corners) instead of a bilinear one: with a moving camera the
+// history is resampled at every draw, and twenty bilinear steps are a blur of some two pixels (seen on cabin windows and fences)
+function catmullRom(tex, uv, size, vec2) {
+  const p = uv.mul(size), c = p.sub(0.5).floor().add(0.5).toVar(), f = p.sub(c).toVar(), f2 = f.mul(f).toVar(), f3 = f2.mul(f).toVar();
+  const w0 = f2.sub(f3.add(f).mul(0.5)).toVar(), w1 = f3.mul(1.5).sub(f2.mul(2.5)).add(1).toVar(), w3 = f3.sub(f2).mul(0.5).toVar(), w2 = w0.add(w1).add(w3).oneMinus().toVar(), w12 = w1.add(w2).toVar();
+  const t0 = c.sub(1).div(size).toVar(), t3 = c.add(2).div(size).toVar(), t12 = c.add(w2.div(w12)).div(size).toVar();
+  const k = [w12.x.mul(w0.y), w0.x.mul(w12.y), w12.x.mul(w12.y), w3.x.mul(w12.y), w12.x.mul(w3.y)].map(q => q.toVar()), at = [vec2(t12.x, t0.y), vec2(t0.x, t12.y), t12, vec2(t3.x, t12.y), vec2(t12.x, t3.y)];
+  let s = null, n = null; at.forEach((q, i) => { const v = tex.sample(q).mul(k[i]); s = s ? s.add(v) : v; n = n ? n.add(k[i]) : k[i]; }); return s.div(n).max(0).toVar();
 }
 
 export function readPack(file) { const p = JSON.parse(zlib.gunzipSync(fs.readFileSync(file))); return { from: p.from, until: p.until, events: p.events.length, file }; }
@@ -40,7 +58,7 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
   const P = readPack(pack), t0 = Date.now(), el = () => +((Date.now() - t0) / 1000).toFixed(1);
   const boot = { epoch: Math.round(P.from * 1000 - 500), F0, parked, storeKey: STORE_KEY, livery };
   const { srv, port } = await serve({ pack, boot, onFrame });
-  const browser = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--force-device-scale-factor=1', '--js-flags=--max-old-space-size=4096',
+  const browser = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--force-device-scale-factor=1', '--js-flags=--max-old-space-size=4096 --expose-gc',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
     env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } });
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1 });

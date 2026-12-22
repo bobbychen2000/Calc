@@ -16,7 +16,7 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
 | `estimate.mjs` | hours and disk from measured costs |
 | `compare.mjs` | two renders of the same frames: poses and pixels |
-| `test/` | `determinism.json` (three legal test shots), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
+| `test/` | `determinism.json` (three legal test shots), `arrival.json` (the other film's aircraft: the tools must not assume the take-off), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
 
 ## Finding camera positions
 
@@ -107,5 +107,5 @@ areas, taxiway areas, pavement, jet wake, tower cab, and parts that do not turn 
 
 ## Off by default in the app
 
-`?wheelspin=1` (`js/anim/wheelspin.js`), `?pushtug=1[&pushtugfrom=hex:epoch]` (`js/anim/pushtug.js`). Without the parameters neither module is
+`?wheelspin=1`, `?fanspin=1` (`js/anim/wheelspin.js`; wheels of the 737 and 777 models, fans of the 777, 787 and A350 models), `?pushtug=1[&pushtugfrom=hex:epoch]` (`js/anim/pushtug.js`). Without the parameters neither module is
 loaded. `window.SFO_FILM` (set by `page.js` only) replaces the app's simulated time for light flashes and water.
