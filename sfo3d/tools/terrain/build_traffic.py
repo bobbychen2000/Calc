@@ -15,8 +15,10 @@ share that takes each ramp, vehicle types and colours are inferred.
     python3 tools/terrain/build_traffic.py        (about a minute; needs only files of the repository)"""
 import sys, time
 from build_roads import *   # noqa: F403
+from scipy.ndimage import median_filter
 
-HEAD, SLOTS, JIT = 2.0, 512, 0.55; OUTF = os.path.join(OUT, 'traffic.bin'); SUNDAY = 0.060; RAMP = 480; RND = np.random.default_rng(20261108); LW = 3.66
+HEAD, SLOTS, JIT = 2.0, 512, 0.55; OUTF = os.path.join(OUT, 'traffic.bin'); SUNDAY = 0.060; RAMP = 480; APT = 470; RND = np.random.default_rng(20261108); LW = 3.66
+# (APT: vehicles per hour and lane where the airport's roads begin: the ramps from the airport to US-101 and I-380 carry some 47,000 vehicles a day (Caltrans ramp volumes 2023: 21,100 + 16,300 + 9,500), 6 % of that in the hour, on six lanes of the terminal loop)
 # vehicle types: length, width, height (m)
 TYPES = [('sedan', 4.85, 1.85, 1.45), ('suv', 4.75, 1.92, 1.72), ('pickup', 5.75, 2.00, 1.88), ('van', 5.95, 2.05, 2.55), ('box', 8.6, 2.45, 3.45), ('semi', 20.2, 2.55, 4.05), ('bus', 12.2, 2.55, 3.35)]
 # both-way AADT of 2023 at check points (road, x, z on the axis, AADT, truck share): Caltrans Traffic Census, 2023 volumes and truck AADT
@@ -375,7 +377,7 @@ class Demand:
 
     def source(d, c, k, i):
         p = d.P[k]
-        if c not in d.src: d.src[c] = 170 if p['apt'] else d.target[k] * (0.94 + 0.12 * hsh(k, i, 5)) if p['rank'] == 0 else RAMP
+        if c not in d.src: d.src[c] = APT if p['apt'] else d.target[k] * (0.94 + 0.12 * hsh(k, i, 5)) if p['rank'] == 0 else RAMP
         return d.src[c]
 
     def share(d, b):
@@ -499,7 +501,9 @@ def heights(L, A):
     for h in L.C:
         Y = []
         for (k, i, f, u) in h['N']: p = L.P[k]; j = min(i + 1, len(p['y']) - 1); Y.append((p['y'][i] + p['tl'][i] * u) * (1 - f) + (p['y'][j] + p['tl'][j] * u) * f)
-        h['Y'] = Y = np.array(Y); g = np.abs(np.diff(Y)) / np.maximum(np.hypot(*np.diff(h['X'], axis=0).T), 2.0); e = np.diff(h['X'], axis=0); a = np.arctan2(e[:, 1], e[:, 0]); k = np.abs(np.angle(np.exp(1j * np.diff(a)))) * (np.minimum(np.hypot(*e[1:].T), np.hypot(*e[:-1].T)) > 0.8) if len(e) > 1 else np.zeros(0)
+        Y = np.array(Y); apt = np.array([L.P[k]['apt'] for k, _, _, _ in h['N']])
+        if apt.any() and len(Y) > 4: m = median_filter(Y, 5, mode='nearest'); Y = np.where(apt & (np.abs(Y - m) > 0.5), m, Y)      # (one station on a surface that is not the road: the underside of a deck above, a wall)
+        h['Y'] = Y; g = np.abs(np.diff(Y)) / np.maximum(np.hypot(*np.diff(h['X'], axis=0).T), 2.0); e = np.diff(h['X'], axis=0); a = np.arctan2(e[:, 1], e[:, 0]); k = np.abs(np.angle(np.exp(1j * np.diff(a)))) * (np.minimum(np.hypot(*e[1:].T), np.hypot(*e[:-1].T)) > 0.8) if len(e) > 1 else np.zeros(0)
         h['steep'] = sorted({int(j) for j in np.nonzero(g > 0.13)[0]} | {int(j) for j in np.nonzero(k > 0.33)[0]})      # too steep, or a kink of 19 deg: nobody drives there
 
 

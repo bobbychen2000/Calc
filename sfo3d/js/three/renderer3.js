@@ -31,6 +31,7 @@ import { Engine, QUALITY3, LITE3 } from './engine.js';
 import { Sky } from './sky.js';
 import { Scraps } from './scraps.js';
 import { RoadTraffic } from './roadtraffic.js';
+import { TyreSmokeFx } from './tyresmoke.js';
 import { GroundBakes, landTexture, groundMaterial, waterMaterial } from './ground.js';
 import { objectMaterial } from './objects.js';
 import { roadMaterial } from './roads.js'; import { City } from './city.js';   // terrain lane
@@ -448,6 +449,7 @@ export class Renderer3 {
     this.city = new City(W, { noiseTex: this.noiseTex, night: this.nightE, Q, tier: this.tier }); S.add(this.city.group); tlog('city ' + JSON.stringify(this.city.stats));   // js/three/city.js (terrain lane)
     // vehicles on the freeways, the bridge and the airport roads (?roadtraffic=0: none)
     if (W.terrain && W.terrain.data && W.terrain.data.traffic && new URLSearchParams(location.search).get('roadtraffic') !== '0') { this.roadTraffic = new RoadTraffic({ night: this.nightE, sunDir: E.sunDirU, shadeK: this.shadeK, sky, reversed: E.reversed, shadows: Q.ao === 'prepass' }); S.add(this.roadTraffic.group); }
+    if (this.volumes && E.depthNode) { this.tyreSmoke = new TyreSmokeFx(E, sky, { depthNode: E.depthNode, sunDir: E.sunDirU, shadeK: this.shadeK, reversed: E.reversed }); S.add(this.tyreSmoke.group); }   // (what to draw: scene.tyreSmoke, js/live/app.js)
     this.built = true; tlog('static scene built');
     this.b3d = new Buildings3D(this); this.b3d.start(); // loads after the static scene; first-pass buildings until then
     // rain / drizzle particles in the light-sprite pass (js/three/rain.js) and the low cloud-layer planes (environment step 3)
@@ -524,6 +526,7 @@ export class Renderer3 {
   }
   // ------------------------------------------------------------ per frame (compat/scene.js Scene.frame)
   frameScene(sc, t, camPos) {
+    this._smokeSrc = sc.tyreSmoke && sc.displayTime ? sc : null;
     if (!this.ready || !this.bakes || !this.sky) return;
     if (!this._stepBakes() && !this.built) return; // the first bake completes before the scene is built
     if (!this.built) this._buildStatic();
@@ -658,6 +661,7 @@ export class Renderer3 {
     { const p = cam.pos, q = this._lastCamPos; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 30) this._meterSnap = true; this._lastCamPos = p.slice(); }
     if (this.cloudCentre) this.cloudCentre.value.set(cam.pos[0], cam.pos[2]); if (this.scraps) this.scraps.update(cam.pos);
     if (this.roadTraffic) { this.roadTraffic.attach(this.world.terrain, GROUND_Y); this.roadTraffic.update(Date.now() / 1000, this.curCam, this.W, this.H); }
+    if (this.tyreSmoke) { const q = this._smokeSrc, w = (st && st.wind) || {}, a = (w.fromTrue ?? 0) * DEGR, sp = w.speed || 0; this.tyreSmoke.update(q && q.tyreSmoke, q ? q.displayTime() : 0, [-Math.sin(a) * sp, Math.cos(a) * sp], cam.pos); }
     // only the cloud-plane side the camera can see is drawn (review look1-12: the hidden side rasterised full-screen at
     // opacity 0): the base plane from below, the top plane from above
     if (this.cloudPlanes) for (const m of this.cloudPlanes) { const l = this.sky.sheets[m.userData.k]; m.visible = !!(l && l.slab && (m.userData.top ? l.thickness > 0 && cam.pos[1] > l.baseY + l.thickness : cam.pos[1] < l.baseY)); }
