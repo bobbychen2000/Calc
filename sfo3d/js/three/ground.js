@@ -45,7 +45,9 @@ function pathToneTexture() {
     r.pts.forEach((p, i) => { const q = tx(p[0], p[1]); if (i) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); if (i) km += Math.hypot(p[0] - r.pts[i - 1][0], p[1] - r.pts[i - 1][1]) / 1000; });
     cx.stroke();
   }
-  const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+  // tone times coverage, so that tone = r / a holds between the texels too (the canvas hands out the plain tone beside empty texels: whitish seams along the paths)
+  const im = cx.getImageData(0, 0, W, H), D = im.data, px = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) if (D[i + 3]) { px[i] = px[i + 1] = px[i + 2] = Math.round(D[i] * D[i + 3] / 255); px[i + 3] = D[i + 3]; }
+  const t = new THREE.DataTexture(px, W, H, THREE.RGBAFormat); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   t.userData.stats = { paths: P.length, km: +km.toFixed(2) };
   return t;
 }
@@ -97,6 +99,26 @@ export function landTone(tex, xz, m) {
   const c = TSL.texture(tex, xz.sub(org).mul(inv)).depth(layer).level(lv).toVar(); return { rgb: vivid(c.rgb.mul(c.rgb)), a: smoothstep(0, 900, edge(W[N - 1])) };
 }
 
+// Kinds of airfield ground with sharp borders (data/terrain/surface.webp, tools/markings/build_surface.py): one RGBA8 texel per metre of APT_RECT, r, g =
+// the way to the nearest border between two kinds in s and t (3 m range, 0 = further away), b = kind. The way is linear across a border, so a border
+// comes out as an exact line at any distance from the camera, and the colour of either side is taken from the airfield bake a good metre off it, where
+// the bake is not blended yet. Without the file the ground looks as before (borders 1 to 2 m soft).
+const SURF_RANGE = 3, KIND = { imaged: 0, dark: 1, concrete: 2, green: 3, light: 4 };
+const surfCache = new WeakMap();
+export function surfaceTexture(world) {
+  const T = world.terrain; if (surfCache.has(T)) return surfCache.get(T); const S = T.data && T.data.surface; let t = null;
+  if (S && S.data && S.w === Math.round(APT_RECT.w) && S.h === Math.round(APT_RECT.h)) {
+    t = new THREE.DataTexture(S.data, S.w, S.h, THREE.RGBAFormat, THREE.UnsignedByteType); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; S.data = null;
+  }
+  surfCache.set(T, t); return t;
+}
+// { v: way to the border, l: its length (0 = none within reach), u: its direction }
+function borderAt(tex, st) {
+  const { vec2, float, max, length, select } = TSL; const uv = vec2(st.x.sub(APT_RECT.s0).div(APT_RECT.w), float(APT_RECT.t0 + APT_RECT.h).sub(st.y).div(APT_RECT.h));
+  const v = TSL.texture(tex, uv).level(0).rg.mul(255).sub(128).mul(SURF_RANGE / 127).toVar(), n = length(v).toVar(); const l = select(n.lessThan(0.012), float(0), n).toVar(); return { v, l, u: v.div(max(n, 1e-4)).toVar() };
+}
+const kindAt = (tex, st) => { const { ivec2, clamp, floor, vec2, float, round, int } = TSL; const p = clamp(floor(vec2(st.x.sub(APT_RECT.s0), float(APT_RECT.t0 + APT_RECT.h).sub(st.y))), vec2(0, 0), vec2(APT_RECT.w - 1, APT_RECT.h - 1)); return round(TSL.textureLoad(tex, ivec2(p), int(0)).b.mul(255)); };
+
 const { Fn, uniform, uniformArray, vec2, vec3, vec4, float, uv, texture, dot, exp, pow, sqrt, max, min, mix, smoothstep, step, clamp, normalize, length, abs, floor, fract, mod, select, If, fwidth, dFdx, dFdy, positionWorld, cameraPosition, normalWorld, cameraViewMatrix, sin, cos, atan, reflect } = TSL;
 
 const toView = (nW) => normalize(cameraViewMatrix.mul(vec4(nW, 0.0)).xyz);
@@ -139,7 +161,7 @@ export class GroundBakes {
   aptPoly() { const a = this.W.aptPoly; const P = []; for (let i = 0; i < a.length; i += 2) P.push([a[i], a[i + 1]]); return P; }
   aptMaterial() {
     const aptTex = this.src.apt, paintTex = this.src.paint, pathTex = this.src.path;
-    const A = [APT_RECT.s0, APT_RECT.t0, APT_RECT.w, APT_RECT.h]; const poly = this.aptPoly(); const fw = float(this.res); const land = landTexture(this.W, this.Q.aniso), Vw = this.W.groundU.uVw, Uw = this.W.groundU.uUw;
+    const A = [APT_RECT.s0, APT_RECT.t0, APT_RECT.w, APT_RECT.h]; const poly = this.aptPoly(); const fw = float(this.res); const land = landTexture(this.W, this.Q.aniso), Vw = this.W.groundU.uVw, Uw = this.W.groundU.uUw, surf = land && surfaceTexture(this.W);
     const m = bakeMat();
     m.colorNode = Fn(() => {
       const vu = uv(); const st = vec2(float(A[0]).add(vu.x.mul(A[2])), float(A[1]).add(float(1.0).sub(vu.y).mul(A[3]))).toVar();
@@ -147,7 +169,14 @@ export class GroundBakes {
       const apt = texture(aptTex, vu).toVar();
       const sdf = polySDF(st, poly);
       // unpaved ground and everything not mapped as airfield pavement: as imaged (NAIP 2024, tools/terrain/build_land.py); without the images dry grass
-      const g = land ? landAt(land, xz).rgb.toVar() : grassCol(st, fw);
+      // (surf: near a border the image is read 2.2 m off it, where no pavement or paint is mixed in)
+      let kind = null, gxz = xz;
+      if (surf) {
+        const b = borderAt(surf, st), off = (m) => select(b.l.greaterThan(0).and(b.l.lessThan(m)), b.l.sub(m), float(0)); kind = kindAt(surf, st.add(b.u.mul(off(1.0)))).toVar();
+        const q = b.u.mul(off(2.2)); gxz = xz.add(vec2(Vw[0], Vw[1]).mul(q.x)).add(vec2(Uw[0], Uw[1]).mul(q.y)).toVar();
+      }
+      const isK = (k) => abs(kind.sub(k)).lessThan(0.5);
+      const g = land ? landAt(land, gxz).rgb.toVar() : grassCol(st, fw);
       const n1 = fbm2(st.mul(0.013), 3).toVar(), n2 = vnoise(st.mul(0.6)).toVar();
       const asph = vec3(0.13, 0.13, 0.135).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)).toVar();
       const pc = floor(st.div(vec2(37.0, 23.0))); asph.mulAssign(select(hash12(pc.add(3.1)).lessThan(0.12), float(1.2), float(1.0)));
@@ -158,7 +187,17 @@ export class GroundBakes {
       const joint = float(1.0).sub(smoothstep(0.0, fw.mul(0.6), min(jf.x, jf.y))).mul(0.03).div(fw);
       conc.mulAssign(float(1.0).sub(clamp(joint, 0.0, 1.0).mul(0.25)));
       conc.mulAssign(float(1.0).sub(smoothstep(0.6, 0.9, vnoise(st.mul(0.15))).mul(vnoise(st.mul(1.3))).mul(0.18)));
-      if (pathTex) { const pt = texture(pathTex, vu); asph.assign(mix(asph, vec3(pt.r.mul(0.5)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), pt.a.mul(float(1.0).sub(step(0.5, apt.g))))); }   // light aged asphalt as imaged (env-11)
+      if (surf) {
+        // aged asphalt of the shoulders: lighter than the lanes, warm grey, blotchy, without slab joints; asphalt paths in their own tone
+        // (the shoulders are 203 in the grey of the pictures as well: the same scale, 0.298 / 203)
+        const aged = vec3(0.305, 0.298, 0.280).mul(n1.mul(0.22).add(0.87)).mul(n2.mul(0.10).add(0.95)).mul(fbm2(st.mul(0.021).add(3.0), 4).mul(0.26).add(0.87)).toVar();
+        if (pathTex) { const pt = texture(pathTex, vu); aged.assign(mix(aged, vec3(1.02, 1.0, 0.94).mul(pt.r.div(max(pt.a, 0.01)).mul(0.5 * 0.298 / PATH_CONC_ALB)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), step(0.5, pt.a))); }
+        const green = vec3(0.075, 0.2, 0.105).mul(n1.mul(0.2).add(0.9)).mul(n2.mul(0.1).add(0.95));
+        const pv = select(isK(KIND.concrete), conc, select(isK(KIND.light), aged, asph)).toVar(); pv.mulAssign(float(1.0).sub(apt.b.mul(vnoise(st.mul(0.3)).mul(0.3).add(0.5))));
+        pv.assign(select(isK(KIND.green), mix(aged, green, 0.95), pv));
+        return vec4(select(isK(KIND.imaged), g, pv), max(step(0.5, kind), smoothstep(-1.0, 1.0, sdf)));
+      }
+      if (pathTex) { const pt = texture(pathTex, vu); asph.assign(mix(asph, vec3(pt.r.div(max(pt.a, 0.01)).mul(0.5)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), pt.a.mul(float(1.0).sub(step(0.5, apt.g))))); }   // light aged asphalt as imaged (env-11)
       const pav = mix(asph, conc, apt.g).toVar();
       pav.mulAssign(float(1.0).sub(apt.b.mul(vnoise(st.mul(0.3)).mul(0.3).add(0.5))));
       if (land) If(apt.a.greaterThan(0.4), () => { pav.assign(g); });   // landside roads and car parks as imaged
@@ -181,12 +220,12 @@ export class GroundBakes {
     return m;
   }
   auxMaterial() {
-    const aptTex = this.src.apt; const A = [APT_RECT.s0, APT_RECT.t0, APT_RECT.w, APT_RECT.h]; const poly = this.aptPoly();
+    const aptTex = this.src.apt; const A = [APT_RECT.s0, APT_RECT.t0, APT_RECT.w, APT_RECT.h]; const poly = this.aptPoly(), surf = landTexture(this.W, this.Q.aniso) && surfaceTexture(this.W);
     const m = bakeMat();
     m.colorNode = Fn(() => {
       const vu = uv(); const st = vec2(float(A[0]).add(vu.x.mul(A[2])), float(A[1]).add(float(1.0).sub(vu.y).mul(A[3])));
       const sdf = polySDF(st, poly); const apt = texture(aptTex, vu);
-      return vec4(clamp(sdf.negate().div(40.0), 0.0, 1.0), clamp(sdf.div(40.0).mul(0.5).add(0.5), 0.0, 1.0), apt.r.mul(apt.g).mul(float(1.0).sub(step(0.3, apt.a))), 1.0);
+      return vec4(clamp(sdf.negate().div(40.0), 0.0, 1.0), clamp(sdf.div(40.0).mul(0.5).add(0.5), 0.0, 1.0), surf ? select(abs(kindAt(surf, st).sub(KIND.concrete)).lessThan(0.5), float(1.0), select(abs(kindAt(surf, st).sub(KIND.light)).lessThan(0.5), float(0.45), float(0.0))) : apt.r.mul(apt.g).mul(float(1.0).sub(step(0.3, apt.a))), 1.0);
     })();
     return m;
   }
@@ -406,7 +445,7 @@ function cityNight(xz, fw, urb, albedo, fwMin = fw) {
 export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr: js/three/ssr.js makeSSR() (wet-pavement object reflections, env-2)
   const G = world.groundU; const T = world.textures;
   const coverTex = coverTexture(world, Q.aniso); const noiseTex = textureOf(T.noise, { anisotropy: Q.aniso }); const glyphTex = textureOf(T.glyphs);
-  const AR = G.uAptRect, Vw = G.uVw, Uw = G.uUw; const land = landTexture(world, Q.aniso);
+  const AR = G.uAptRect, Vw = G.uVw, Uw = G.uUw; const land = landTexture(world, Q.aniso), surf = land && surfaceTexture(world);
   const aptAlb = bakes.apt.texture, aptAux = bakes.aux.texture;
   const glyph = makeGlyph(glyphTex);
   const night = sky.u.night;
@@ -432,6 +471,30 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const auv = vec2(st.x.sub(AR[0]).div(AR[2]), float(1.0).sub(st.y.sub(AR[1]).div(AR[3]))).toVar();
     const inApt = step(0.0, auv.x).mul(step(auv.x, 1.0)).mul(step(0.0, auv.y)).mul(step(auv.y, 1.0)).toVar();
     const aptA = texture(aptAlb, auv).mul(inApt).toVar();
+    if (surf) {
+      // borders between the kinds of ground: either side from the bake M metres off the border, the border itself filtered over the pixel's footprint
+      // across it. Ground without pavement has a ragged edge (grass and soil reach up to 0.3 m over the shoulder, crumbs lie further in)
+      const M = 1.2; const b = borderAt(surf, st), gx = dFdx(auv).toVar(), gy = dFdy(auv).toVar(), jx = dFdx(st).toVar(), jy = dFdy(st).toVar();
+      const e1 = texture(noiseTex, wp.xz.mul(0.31)).r.toVar(), e2 = texture(noiseTex, wp.xz.mul(1.27)).g.toVar(), e3 = texture(noiseTex, wp.xz.mul(4.1)).b.toVar();
+      If(inApt.greaterThan(0.5).and(b.l.greaterThan(0.0)).and(b.l.lessThan(M)).and(fw.lessThan(1.6)), () => {
+        const own = kindAt(surf, st.add(b.u.mul(b.l.sub(1.0)))).toVar(), oth = kindAt(surf, st.add(b.u.mul(b.l.add(1.0)))).toVar();
+        If(abs(own.sub(oth)).greaterThan(0.5), () => {
+          const at = (d) => { const q = st.add(b.u.mul(b.l.add(d))); return texture(aptAlb, vec2(q.x.sub(AR[0]).div(AR[2]), float(1.0).sub(q.y.sub(AR[1]).div(AR[3])))).grad(gx, gy); };
+          const A = at(-M).toVar(), B = at(M).toVar(); const f = max(length(vec2(dot(jx, b.u), dot(jy, b.u))), 0.004).toVar();
+          const o0 = own.lessThan(0.5), t0 = oth.lessThan(0.5); const sg = select(o0, float(1.0), select(t0, float(-1.0), float(0.0))).toVar();
+          // (only soil and grass, told by their hue; the image also shows service roads and slabs, whose edge is as straight as the other pavement's)
+          const im = select(o0, A.rgb, B.rgb).toVar(), soil = smoothstep(0.1, 0.26, im.r.sub(im.b).div(max(im.r, 0.01))).toVar();
+          const rag = e1.sub(0.5).mul(0.34).add(e2.sub(0.5).mul(0.22)).add(e3.sub(0.5).mul(0.10)).mul(soil);
+          const s = b.l.sub(sg.mul(rag)).toVar(); const c = clamp(s.div(f).add(0.5), 0.0, 1.0).toVar();
+          aptA.assign(mix(B, A, c));
+          // crumbs of soil on the pavement next to it, a dark joint between two pavements
+          const crumbs = smoothstep(0.62, 0.72, e3.mul(0.55).add(e2.mul(0.45)).add(float(0.16).mul(float(1.0).sub(smoothstep(0.0, 0.9, b.l))))).mul(float(1.0).sub(smoothstep(0.35, 0.95, b.l))).mul(0.55);
+          const pavedHere = select(o0, float(1.0).sub(c), c);
+          aptA.assign(mix(aptA, vec4(im.mul(0.85), aptA.a), crumbs.mul(soil).mul(abs(sg)).mul(pavedHere)));
+          aptA.rgb.mulAssign(float(1.0).sub(clamp(float(0.03).add(f.mul(0.5)).sub(b.l).div(f), 0.0, 1.0).mul(min(1.0, float(0.05).div(f))).mul(0.4).mul(float(1.0).sub(abs(sg)))));
+        });
+      });
+    }
     const aux = texture(aptAux, auv).toVar();
     // urban
     const urb = cov.w.y.mul(float(1.0).sub(shore)).mul(float(1.0).sub(aptA.a)).toVar();
@@ -492,7 +555,7 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     // look1-3, puddles were dark stains); lamps are mirrored by renderer3's reflected light sprites (no SSR). Uniforms:
     // js/three/renderer3.js
     If(sky.u.wetPore.greaterThan(0.0).or(sky.u.puddle.greaterThan(0.0)), () => {
-      const paved = clamp(max(concMask, step(0.5, R.flag).mul(inApt)), 0.0, 1.0);
+      const paved = clamp(max(surf ? smoothstep(0.1, 0.4, concMask) : concMask, step(0.5, R.flag).mul(inApt)), 0.0, 1.0);
       const por = mix(float(POROSITY.asphalt), float(POROSITY.concrete), concMask);
       albedo.mulAssign(float(1.0).add(float(1.0).add(por.mul(0.2 - 1.0)).sub(1.0).mul(sky.u.wetPore)));
       rough.assign(mix(rough, float(ROUGH_FILM), sky.u.wetFilm.mul(paved)));

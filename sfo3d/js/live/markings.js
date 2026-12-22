@@ -1,10 +1,15 @@
 // Airfield surface markings as anti-aliased decal ribbons, built to FAA AC 150/5340-1 dimensions:
 //   taxiway centerline 6 in yellow; enhanced centerline: dashed 9 ft / 3 ft gaps each side for 150 ft before a hold line;
 //   runway holding position: 4 yellow lines 12 in wide, 12 in apart (2 solid on the holding side, 2 dashed 3 ft / 3 ft);
-//   taxiway edge: two continuous 6 in lines 6 in apart; ramp service road: white 6 in lines, dashed centre.
+//   taxiway edge: two continuous 6 in lines 6 in apart; yellow bars 3 ft wide across the paved shoulders outside it;
+//   ramp service road: white 6 in lines, dashed centre.
+// Where the lines run: data/sfo_markings.js (tools/markings/build_markings.py), every line traced on USDA NAIP 2024 as a smooth curve that joins its
+// neighbours; tools/markings/measure_lines.py measures them against the picture. The centrelines and edges of data/sfo_details.js stay for routing,
+// hold lines and lights and are drawn only where that file is missing (M = null).
 // Lines keep a minimum on-screen width (with proportionally reduced opacity) so they stay stable at a distance.
 import { Mesh } from '../gl.js';
 import { GROUND_Y } from '../geo.js';
+import { SFO_MARKINGS } from '../../data/sfo_markings.js';
 
 const FT = 0.3048, IN = 0.0254;
 const YEL = [0.85, 0.6, 0.06], WHT = [0.86, 0.86, 0.84], RED = [0.55, 0.03, 0.03];
@@ -120,16 +125,16 @@ function centerlineBack(cls, p, dir, len, skip) {
   }
   return res.length >= 2 ? res.reverse() : null; // drawn from the far end towards the hold line
 }
-export function buildMarkings(details) {
+export function buildMarkings(details, M = SFO_MARKINGS) {
   const R = new Ribbons();
-  const cl = details.centerlines || [];
+  const cl = M ? M.centre.map(l => l.pts) : details.centerlines || [];
   // taxiway centerlines. Review round 4: lines the generator found (almost) no paint on in NAIP 2024 (paint in < 25 % of
   // the samples, or naip_unverified: data centerlineMeta[i].drawn === false) are not painted - they stay in the data for
   // routing (traffic.js) and for the hold / enhanced-centreline search below
-  const meta = details.centerlineMeta || [];
+  const meta = M ? [] : details.centerlineMeta || [];
   for (let i = 0; i < cl.length; i++) if (!meta[i] || meta[i].drawn !== false) R.line(cl[i], 3 * IN, YEL, 1);
   // runway holding positions + enhanced centerline + painted holding position signs
-  for (const h of details.holds || []) {
+  for (const h of [...details.holds || [], ...M && M.holds || []]) {
     const u = h.dir, n = [-u[1], u[0]]; // u points toward the runway
     const a = h.a, b = h.b; const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -159,7 +164,9 @@ export function buildMarkings(details) {
     if (path) for (const sg of [-1, 1]) R.line(path, 3 * IN, YEL, 1, sg * 12 * IN, [12 * FT, 9 * FT]);
   }
   // taxiway edge markings (continuous: two 6 in lines, 6 in apart)
-  for (const e of details.edges || []) { R.line(e, 3 * IN, YEL, 0.95, -4.5 * IN); R.line(e, 3 * IN, YEL, 0.95, 4.5 * IN); }
+  for (const e of M ? M.edge.map(l => l.pts) : details.edges || []) { R.line(e, 3 * IN, YEL, 0.95, -4.5 * IN); R.line(e, 3 * IN, YEL, 0.95, 4.5 * IN); }
+  // bars across the shoulders, from the edge line outwards (AC 150/5340-1M: 3 ft wide, up to 25 ft long; each one where NAIP 2024 shows it)
+  if (M) for (const [x, z, ux, uz, len] of M.bars) R.line([[x + ux * 0.3, z + uz * 0.3], [x + ux * len, z + uz * len]], 18 * IN, YEL, 0.95);
   // ramp service road: white edge lines and dashed centre (10 ft dashes, 20 ft gaps)
   for (const r of details.roads || []) R.line(r.pts, 3 * IN, WHT, 0.9, 0, r.off > 10 ? null : null);
   const roadPairs = (details.roads || []);
@@ -168,7 +175,7 @@ export function buildMarkings(details) {
 }
 // stand markings for the surveyed contact stands: lead-in line along the mapped (possibly curved) lead-in (6 in yellow; no stop bars -
 // none visible in NAIP 2024, review round 4) and the red equipment-staging boxes found in the satellite imagery
-export function buildStandMarks(gates, boxes = [], gridDir = null) {
+export function buildStandMarks(gates, boxes = [], gridDir = null, M = SFO_MARKINGS) {
   const R = new Ribbons();
   for (const g of gates) {
     if (!g.bridge || !g.w) continue;
@@ -177,7 +184,7 @@ export function buildStandMarks(gates, boxes = [], gridDir = null) {
     const back = (d) => [nose[0] - f[0] * d, nose[1] - f[1] * d];
     // lead-in: the painted line as mapped (OSM lead-in way, curved where the paint curves; data/sfo_stands.json
     // 'leadin'), continued straight to 1.5 m past the nose point; a straight line only where the data has none
-    const L = g.leadinW;
+    const L = (M && M.leadin[g.name]) || g.leadinW;   // (M: the same line as a smooth curve on the paint, from the taxilane it leaves)
     if (L && L.length >= 2) {
       const last = L[L.length - 1]; const ahead = (last[0] - nose[0]) * f[0] + (last[1] - nose[1]) * f[1];
       R.line(ahead < 1.5 ? [...L, back(-1.5)] : L, 3 * IN, YEL, 1);
