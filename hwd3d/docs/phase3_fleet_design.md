@@ -403,7 +403,7 @@ not change across a switch and are therefore handled outside the geometry: paint
 (L2's opaque `glass_far` is tuned per type to the median of L1's blended pane at the switch).
 
 What each level holds: **L0** everything. **L1** same movers, no rivets or seams, seats as 250-triangle shapes. **L2 [C12]** all movers whose swing is over half a pixel at 80 mm: `gear`, `gear_door`, `brace`, `flap`, `elevator`, `rudder`, `spoiler`, `spin`, `pitch`, `rotor`,
-`blade_flap`; no interior, no blended glass, parts tagged `detail` (wicks, vanes, whips, steps) left out. **L3** `gear`, `gear_door`, `flap` (jets), `rotor` / disc, and one body. **Every other part merges into its nearest kept ancestor, never straight into the body**: `nose_steer` hangs
+`blade_flap`; no interior, no blended glass, parts tagged `detail` (wicks, vanes, whips, steps) and pieces thinner than 10 mm left out. **L3** `gear`, `gear_door`, `flap` (jets), `rotor` / disc, and one body. **Every other part merges into its nearest kept ancestor, never straight into the body**: `nose_steer` hangs
 under `gear_nose`, tabs under their surface. As first written ("the rest merged into one body at rest") the nose wheel and the folding struts of a jet would have stayed hanging in the air with the gear up, and a parked single's drooped elevator (about 9 cm at the trailing edge), a taxiing
 jet's rudder (about 24 cm) and open spoilers would have snapped to neutral at the L1 / L2 switch. At L3 `brace` parts are left out. **S0** (shadow): L2's movers, opaque only, within 4 mm (the PC-12's tolerance, `wtP:tools/models/pc12/import_pc12.mjs:44`), used in the first cascade; the other two
 cascades draw L3 (their texels are far coarser than its 40 mm: at 45 deg and 16:9 the three cascades have about 29, 186 and 1,160 mm per texel [inf: computed from `js/renderer.js:184-211` with the splits of `js/live/controls.js:46`]).
@@ -437,15 +437,15 @@ A far triangle costs more than twice a near one, because the re-lit corner norma
 
 ### 4.3 Budgets per type
 
-| | Singles | Jets | Helicopters | bytes per triangle [inf from 4.2] |
+| | Singles | Jets | Helicopters | bytes per triangle, measured on the smoke test, 2026-12-22 (the first estimate) |
 |---|---|---|---|---|
-| L0 (of it interior) | 200,000 (20,000) | 280,000 (15,000) | 190,000 (25,000) | 5.8 |
-| L1 | 60,000 | 80,000 | 60,000 | 10.5 |
-| L2 | 8,000 | 10,000 | 9,000 | 10.5 |
-| L3 | 1,200 | 1,400 | 1,600 | 9 |
-| S0 | 14,000 | 18,000 | 16,000 | 7 |
+| L0 (of it interior) | 200,000 (20,000) | 280,000 (15,000) | 190,000 (25,000) | 4.7 (5.8); the SF50 packed as a fleet type 5.0 |
+| L1 | 60,000 | 80,000 | 60,000 | 8.7 (10.5); SF50 11.7 |
+| L2 | 8,000 | 10,000 | 9,000 | 19.6 (10.5): 2.4 vertices a triangle, since the re-lit corners share few |
+| L3 | 1,200 | 1,400 | 1,600 | 8.3 (9) |
+| S0 | 14,000 | 18,000 | 16,000 | 4.5 (7) |
 | **All** | **283,000** | **389,000** | **277,000** | |
-| Lamp tables | 40 kB | 40 kB | 40 kB | [inf] |
+| Lamp tables | 49 kB | 49 kB | 49 kB | 5.4 kB a lamp, nine lamps on the smoke test (40 kB) |
 | **File** | **2.0 MB** | **2.8 MB** (GLF4 3.0) | **2.0 MB** | |
 | GPU memory (20 B a vertex, `wtP:js/aircraft/detailed.js:418-424`, 32-bit indices) | 7 MB | 10 MB | 7 MB | |
 
@@ -483,7 +483,7 @@ New file `js/aircraft/fleet.js`:
 
 "40 of one type" is the stand-ins' design case (`js/aircraft/placeholder.js:202`). Nothing limits the count: if someone parks a hundred, all are drawn at full quality (OD1).
 
-**File format.** `HWD_mesh_pack` stays (`wtP:js/aircraft/glb.js:59-68`). Two additions: `lod` 3 = L2 and 4 = L3 next to 0 near, 1 far, 2 shadow (the loader keeps three lists today and would fail on a fourth,
+**File format.** `HWD_mesh_pack` stays (`wtP:js/aircraft/glb.js:59-68`). Two additions: `lod` 4 = L2 and 5 = L3 next to 0 near, 1 far, 2 shadow (3 is the line level the renderer update has added since) (the loader keeps three lists today and would fail on a fourth,
 `:269`, `:278`), and a `lamps` block. Step 0.1 mm and 13-bit normals are read from the file already (`:108-109`), so they need no code. Merged movers of L2 / L3 need none either: positions
 are in scene coordinates at rest (`:68`), so the packer hangs those primitives on a part `lod_body`.
 
@@ -642,7 +642,12 @@ Not checked and therefore not used: everything else one knows about these aircra
 4. Model years: which 172, 182 and PA-28 to draw (the designator covers decades)? The facts files now propose 172S, 182T, 152 (150M by parameter), PA-28-181 Archer III, SR22 G5 on, G-IV-SP, R44 II, 206B-3, EC145 C-2; to be stated on the card.
 5. C72R (four airframes in PLAN section 3) needs a retractable variant of the C172: second wave, or alias with a visible note?
 6. Should the SF50 and PC-12 in the app also vary in colour? Possible with material rows; the SF50 has the palettes, the PC-12 would need them.
-7. Lamp tables at 40 kB per type, the L0 bytes per triangle and the claim that paint-free skins bring L1 to 60,000 triangles (the SF50's far level has 120,000) are estimates; package B replaces them with real numbers on `_demo` before the types start packing.
+7. **Measured (package B, 2026-12-22), no longer open.** On the smoke test `_demo` (a strut-braced single with the whole library on it: flaps, spoilers, a folding nose leg in a bay, corrugated tail; 249,558 triangles built, 21 movers): L0 167,500
+   triangles within 0.25 mm at 4.65 B, L1 63,600 within 1 mm at 8.7 B, S0 13,600 at 4.5 B, L2 9,600 within 8 mm at 19.6 B, L3 1,100 at 8.3 B; nine lamp tables 49 kB; the file 1.67 MB. With the limits of a single the same shape gives L1 52,700, still
+   within 1 mm, and L2 7,800, outline still inside its limits (run without baked light). The SF50's own surfaces with paint borders and seam cuts closed, through the same packer (776,646 triangles built): L0 280,200 at 5.0 B, L1 73,100 within 1.5 mm at 11.7 B, where its shipped far level has 123,000. So
+   the claim holds for jets: without paint borders a model at the density of the bar fits L1's 80,000. Its L0 is 200 triangles over 280,000 with the shading weighted as low as the packer goes, so that limit is exactly the bar, without reserve; its L2 (23,200) and S0 (36,300)
+   do not fit: small parts must carry `detail`, and the builder brings the far shape. A type at all its limits makes about 1.75 MB (single) or 2.7 MB (jet, bytes as the SF50's), inside the file limits of 4.3 [computed]. Draw ranges, not asked
+   then: 24 a type in L0 and in L1, 18 in L2 and S0, 4 in L3, so 96 when 60 aircraft of one type show every level and 672 for ten types; the 450 of 5.5 need movers merged in L1.
 
 ## 11. Check of 2026-12-22 (what was wrong, and where it is corrected)
 
@@ -667,4 +672,4 @@ Not checked and therefore not used: everything else one knows about these aircra
 
 **Redone and right:** pixel sizes and switch distances of 4.1 (all twelve), cascade texels (29 / 186 / 1,160 mm), triangle and byte sums of 4.3 (283,200 / 389,400 / 276,600; 2.02 / 2.75 / 1.99 MB), the 1.5 M worst case, 31.3 / 41.7 / 52.7 / 59.0 MB, the base of 10.9 MB from the files, the PC-12's level figures
 (1,787,215 / 360,270 / 134,126 triangles; 7.03 / 3.14 / 0.92 MB) from the file itself, the livery counts 45 / 39 / 48, the ACD values, every code statement not listed above.
-**Not repeated:** the simplifier runs of 4.2 (first two tables; they need minutes of CPU, which this phase does not allow), so the 5.8 B per triangle of L0 and the 60,000 triangles of L1 remain estimates (section 10, item 7).
+**Not repeated:** the simplifier runs of 4.2 (first two tables; they need minutes of CPU, which this phase does not allow), so the 5.8 B per triangle of L0 and the 60,000 triangles of L1 were estimates then; measured since (section 10, item 7).

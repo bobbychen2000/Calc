@@ -211,6 +211,25 @@ export function smoothPath(R0, opt) {
   const P = []; for (let k = 0; k <= m; k++) P.push([GX[k], GZ[k]]); return polyOf(P);
 }
 
+// (round 7 iteration 2, Q7) the first metres of an arrival's next path: it starts at a report, where smoothPath leaves both ends as they are, and the way from there to the graph's line
+// turned the nose by 12 deg in a second, held it for a second and then turned it by the other 20 deg of the corner (video P, the corner into the hangar row). One cubic from the
+// start - along opt.h0, the direction the aircraft arrives there with - to a point 12 to 45 m along the path, tangent to it there, replaces the stretch where that halves the changes
+// of curvature (the sum of their squares over 1-m steps, the straight arrival included), stays within opt.dev (1.5 m) of the path and passes opt.ok -> the new path | null [inf: every limit]
+export function evenStart(R, opt) {
+  const D2 = Math.PI / 180, ok = opt.ok, dev = opt.dev ?? 1.5, h0 = opt.h0; if (h0 == null || !(R.len > 15)) return null; const S = Math.min(60, R.len);
+  const rough = (Q, L) => { const n = Math.max(3, Math.ceil(L)), H = []; for (let k = 0; k <= n; k++) { const s = Q.len * 0 + L * k / n, a = polyAt(Q, Math.max(0, s - 1)), b = polyAt(Q, Math.min(Q.len, s + 1)); H.push(Math.atan2(b.x - a.x, -(b.z - a.z))); }
+    let j = 0, q = wrapPi(H[0] - h0), tv = Math.abs(q), sum = q; j += q * q; for (let k = 1; k <= n; k++) { const d = wrapPi(H[k] - H[k - 1]); j += (d - q) ** 2; q = d; tv += Math.abs(d); sum += d; } return { j, tv, net: Math.abs(sum) }; };
+  const T0 = rough(R, S); if (T0.tv < 15 * D2 || T0.tv > 120 * D2) return null; const A = R.pts[0], tA = [Math.sin(h0), -Math.cos(h0)]; let best = null;
+  for (let sb = 12; sb <= Math.min(45, R.len - 2); sb += 3) { const B = polyAt(R, sb), ch = Math.hypot(B.x - A[0], B.z - A[1]); if (ch < 6) continue;
+    for (const ma of [0.6, 0.8, 1, 1.2, 1.4]) for (const mb of [0.6, 0.8, 1, 1.2, 1.4]) { const m = Math.max(6, Math.ceil(ch)), P = []; let good = true;
+      for (let j = 0; j <= m; j++) { const u = j / m, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = (u3 - 2 * u2 + u) * ch * ma, c = 3 * u2 - 2 * u3, d = (u3 - u2) * ch * mb; P.push([a * A[0] + b * tA[0] + c * B.x + d * B.ux, a * A[1] + b * tA[1] + c * B.z + d * B.uz]); }
+      for (let j = 1; j < m && good; j++) { let q = 1e9; for (let s = Math.max(0, sb * j / m - 6); q > dev && s <= Math.min(R.len, sb * j / m + 6); s += 1) { const g = polyAt(R, s); q = Math.min(q, Math.hypot(g.x - P[j][0], g.z - P[j][1])); } good = q <= dev; }
+      if (!good) continue; const out = P.map(q => [q[0], q[1]]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > sb + 0.2) out.push(R.pts[k]); const Q = polyOf(out), T = rough(Q, Math.min(S, Q.len)); if (T.j > 0.5 * T0.j || T.tv > T0.tv + 3 * D2 || (best && T.j >= best.j)) continue;
+      for (let j = 1; j < P.length && good; j++) { const l = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]) || 1; good = ok(P[j][0], P[j][1], (P[j][0] - P[j - 1][0]) / l, (P[j][1] - P[j - 1][1]) / l, j < 3 || j > m - 3); }
+      if (good) best = { j: T.j, Q }; } }
+  return best ? best.Q : null;
+}
+
 // ---------------------------------------------------------------- ground speed profile
 // opt: { acc, dec, lat, w (rad/s), pivotW (rad/s), cap(s) -> m/s, vTyp (cruise floor before a stop is added), vCont (round 4),
 //        lu: { len (m), lat (m/s2), w (rad/s), vmax (m/s) } (round 4 iteration 2: a line-up section at the end of the path) }

@@ -4,16 +4,17 @@ test_fleet.mjs repeats the ones that matter on the packed file.  parts are in PA
 
 A type calls the ones that need its Body and Wing at the end of its build() and hands the rows to ctx.checks (build.py runs dimensions, ground_contact and clearances by itself):
 
-    ctx.checks += verify.surface_travel(parts, P, body=B, att=ctx.att) + verify.gear_sweep(parts, P, B, wing=W, att=ctx.att) + verify.interior_inside(parts, B, ctx.att) + verify.planform_area(W, P)
+    ctx.checks += verify.movers_clear(parts, P) + verify.surface_travel(parts, P, body=B, att=ctx.att) + verify.gear_sweep(parts, P, B, wing=W, att=ctx.att) + verify.interior_inside(parts, B, ctx.att) + verify.planform_area(W, P)
 """
 from __future__ import annotations
 
 import numpy as np
 
-from .assemble import _turned, measure_frame
+from .assemble import _turned, measure_frame, posed
 from .params import V
 
 GROUND_TOL, SIDE_TOL, SHOE_SHARE, ROTOR_CLEAR = 0.001, 0.010, 0.60, 0.15        # design 5.2; the last one [inf]
+DROOP = 0.54                                   # share of its down travel at which a parked elevator hangs (js/aircraft/models.js elevatorDroop)
 RIM = 0.012                                    # a surface moves inside its own cove: this much (m) next to its hinge line is not looked at
 
 
@@ -213,6 +214,104 @@ def surface_travel(parts, P, body=None, att=None, depth=0.002) -> list:
         if a is not None and b is not None and a.meshes and b.meshes:
             ya, yb = np.abs(_verts(a)[:, 1]), np.abs(_verts(b)[:, 1])
             out.append(least(f"gap flap / aileron {s}", 0.002, float(yb.min() - ya.max())))
+    return out
+
+
+def soup(p) -> np.ndarray:
+    """Triangles (n, 3, 3) of a part without its ribbons (seams and rivet strips float over a skin)."""
+    T = [m.V[m.F] for m, mat in p.meshes if m.nf and not mat.startswith(("seam", "rivet_row"))]
+    return np.concatenate(T) if T else np.zeros((0, 3, 3))
+
+
+def crossings(X, Y, cell=0.06):
+    """Where the edges of the triangles X (n, 3, 3) go through the triangles Y and the other way round -> (points (k, 3), depths (k,)): depth = how far the nearer end of the edge lies beyond the
+    plane it went through (m), so two skins that merely touch give next to nothing."""
+    pts, dep = [np.zeros((0, 3))], [np.zeros(0)]
+    lo, hi = np.maximum(X.min((0, 1)), Y.min((0, 1))) - 1e-3, np.minimum(X.max((0, 1)), Y.max((0, 1))) + 1e-3
+    near = lambda T: T[((T.max(1) >= lo) & (T.min(1) <= hi)).all(1)]
+    X, Y = near(X), near(Y)
+    if not len(X) or not len(Y):
+        return pts[0], dep[0]
+    for U, T in ((X, Y), (Y, X)):
+        E = np.concatenate([U[:, [0, 1]], U[:, [1, 2]], U[:, [2, 0]]])
+        E = E[((E.max(1) >= lo) & (E.min(1) <= hi)).all(1)]
+        if not len(E):
+            continue
+        swap = (E[:, 0] * [1.0, 1.7, 2.9]).sum(1) > (E[:, 1] * [1.0, 1.7, 2.9]).sum(1)       # every edge once
+        E[swap] = E[swap][:, ::-1]
+        E = E[np.unique(np.round(E.reshape(-1, 6) * 2e4).astype(np.int64), axis=0, return_index=True)[1]]
+        tl, th = T.min(1), T.max(1)
+        key = np.floor(E.mean(1) / cell).astype(int)
+        order = np.lexsort(key.T)
+        for g in np.split(order, np.nonzero((np.diff(key[order], axis=0) != 0).any(1))[0] + 1):
+            a, b = E[g, 0], E[g, 1]
+            q = np.nonzero(((th >= np.minimum(a, b).min(0)) & (tl <= np.maximum(a, b).max(0))).all(1))[0]
+            if not len(q):
+                continue
+            v0, e1, e2 = T[q, 0], T[q, 1] - T[q, 0], T[q, 2] - T[q, 0]
+            d = (b - a)[:, None]
+            h = np.cross(d, e2[None])
+            det = np.sum(e1[None] * h, -1)
+            ok = np.abs(det) > 1e-14
+            inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+            s_ = a[:, None] - v0[None]
+            u = np.sum(s_ * h, -1) * inv
+            c = np.cross(s_, e1[None])
+            v, t = np.sum(d * c, -1) * inv, np.sum(e2[None] * c, -1) * inv
+            i, j = np.nonzero(ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1))
+            if len(i):
+                n = np.cross(e1[j], e2[j])
+                rise = np.abs(np.sum(n * (b - a)[i], 1)) / np.maximum(np.linalg.norm(n, axis=1), 1e-15)
+                pts.append(a[i] + t[i, j][:, None] * (b - a)[i])
+                dep.append(np.minimum(t[i, j], 1 - t[i, j]) * rise)
+    return np.concatenate(pts), np.concatenate(dep)
+
+
+def movers_clear(parts, P, depth=0.001) -> list:
+    """Every moving surface, the steered nose wheel and the propeller against EVERY other part, triangle against triangle: at rest, at both limits (a flap at every setting), an elevator also as it
+    hangs when parked, and the pairs that meet with both of them deflected (elevators and rudder, flap and aileron).  One row per mover: the deepest crossing (m); a skin may touch another by `depth`.
+      A fitting that the mover runs over or in (a flap's track plate) names it in its info: {"carries": "flap_R"}; that pair is left out.  Gear that folds: gear_sweep().
+    A row that fails says which part, in which pose and where (parked axes)."""
+    det = [p for p in parts if p.lod != "L3" and p.show != "air" and p.meshes]
+    by = {p.id: p for p in det}
+    out = []
+    solid = {k: soup(p) for k, p in by.items()}
+
+    def turned(angles):
+        full = dict(angles)
+        for p in det:                                                                  # geared tabs follow their surface
+            if p.pivot and p.pivot["kind"] == "tab" and p.parent in angles and p.pivot["gearing"]:
+                full[p.id] = float(p.pivot["gearing"]) * angles[p.parent]
+        return {p.id: p for p in posed(det, full)}
+    limits = lambda p: [float(v) for v in p.pivot["range"]]
+    movers = [p for p in det if p.pivot and p.pivot["kind"] in ("flap", "aileron", "elevator", "rudder", "spoiler", "steer", "spin")]
+    for p in movers:
+        pv, k = p.pivot, p.pivot["kind"]
+        fam = _family(det, p.id)
+        poses = {"flap": lambda: [float(v) for v in pv["settings"] if v], "spoiler": lambda: [float(pv["open"])], "steer": lambda: [-float(pv["pedal_deg"]), float(pv["pedal_deg"])],
+                 "spin": lambda: [30.0, 60.0, 90.0, 120.0, 150.0], "elevator": lambda: limits(p) + [DROOP * limits(p)[1]]}.get(k, lambda: limits(p))()
+        worst = (0.0, "")
+
+        def look(ids, angles):
+            nonlocal worst
+            q = turned(angles) if angles else by
+            A = np.concatenate([soup(q[i]) for i in fam if i in q])
+            for i in ids:
+                if by[i].info.get("carries") == p.id or (k == "steer" and i == p.parent) or not len(solid[i]):         # (a strut turns in its own cylinder)
+                    continue
+                pt, d = crossings(A, soup(q[i]) if i in angles or by[i].parent in angles else solid[i])
+                if len(d) and d.max() > worst[0]:
+                    x = pt[int(np.argmax(d))]
+                    worst = (float(d.max()), f"{i}, " + (" ".join(f"{a} {v:+.4g}" for a, v in angles.items()) or "at rest") + f", at ({x[0]:.3f}, {x[1]:.3f}, {x[2]:.3f})")
+        others = [i for i in by if i not in fam]
+        for v in [0.0, *poses]:
+            look(others, {p.id: v} if v else {})
+        partner = {"rudder": ["elevator_R", "elevator_L", "stabilator"], "aileron": [f"flap_{p.id[-1]}"]}.get(k, [])
+        for i in (i for i in partner if i in by):
+            for v in limits(p):
+                for w in ([float(by[i].pivot["max"])] if by[i].pivot["kind"] == "flap" else limits(by[i])):
+                    look([i], {p.id: v, i: w})
+        out.append(row(f"{p.id} clears every other part" + (f" ({worst[1]})" if worst[0] > depth else ""), 0.0, worst[0], depth))
     return out
 
 

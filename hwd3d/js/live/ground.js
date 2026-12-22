@@ -17,6 +17,7 @@
 //   .stats                      { fixed, free, moving, moved, unresolved, overlapsMoving }
 //   samples(dims, x, z, hdg) / inside(B, q, m) / overlaps(A, B, m) / bodyOf(dims, x, z, hdg)   (also used by tools/traffic)
 import { PAVE_NAIP } from '../aircraft/pave_naip.js';
+import { gapAt } from './paving.js';
 const D2R = Math.PI / 180;
 const hv = (h) => [Math.sin(h * D2R), -Math.cos(h * D2R)];
 // airside asphalt seen on NAIP 2024 but not in the OSM pavement of the site model (tools/traffic/build_pave_mask.py: grey
@@ -30,7 +31,7 @@ export function naipPaved(x, z) {
   return i >= 0 && j >= 0 && i < P.nx && j < P.nz && NAIPM[j * P.nx + i] === 1;
 }
 // the pavement the physics uses: the site model's (P2) united with the NAIP-seen airside asphalt
-export const pavedWith = (site) => (x, z) => (site ? site.paved(x, z) : false) || naipPaved(x, z);
+export const pavedWith = (site) => (x, z) => (site ? site.paved(x, z) : false) || naipPaved(x, z) || gapAt(x, z);   // (round 7: and what js/live/pave_gaps.js adds from the photograph)
 export const PHYS_RULES = { PARK_GAP_M: 1.0, OTHER_GAP_M: 3.0, MOVING_M: 1.5, SCATTER_M: 6, SEEK_MAX_M: 25, ROTOR_M: 0.0, LOCK_M: 3.0, PUSH_M: 6.0, BLD_PUSH_V: 8.0 };   // BLD_PUSH_V m/s (round 4 iteration 3, F9): taxi bodies below it are pushed clear of building footprints [inf]   // LOCK_M = traffic.js REST_LOCK_M (round 4)   // SEEK_MAX_M 15 -> 25 m (fix round 1: a GNSS pose 15-20 m off the runway end pavement stayed on the grass) [inf]
 
 // planform sample points of an aircraft whose main-gear origin is at (x, z), nose heading hdg (deg). Local: a = metres

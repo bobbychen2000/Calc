@@ -533,3 +533,15 @@ plans ahead on a real GPU (SwiftShader here is too slow to show it); a phone. Th
 business jet of N3 at five instants ('Taxiing' at 8 and 4 kt while it turns into its place, then 'Stopped'); the weekday light single and the heli window's single turboprop of N3; the touch-and-go of N6 at two instants; a
 climbing homebuilt single's card with its height line on three lines inside the card. 20 images, all looked at; console clean; snapshots frozen. Local only. **Not checked:** the phone layout of the longer
 line, a real phone, live mode.
+
+## 18. Fix round 7, iteration 2 (2026-12-22): labels of slow turns, helicopters, the card's label column (findings Q1, Q9, Q10)
+
+- **New label 'Being repositioned'** [inf]: an aircraft at a parking place that is turned at about 5°/s before it moves off, as if by hand or tug. Elsewhere such a turn reads 'Taxiing'. 'Parked', 'Stopped' and 'Holding
+  short' end once the body has turned 10°, and the new label holds for 2 s after the turn, so it does not flicker.
+- **Helicopters** above 50 ft or 25 kt read 'Helicopter in flight', no longer 'Hover-taxi'.
+- **The card**: the label column is as wide as its longest label (`live.css`, `max-content`), on desktop and phone; 'Registration' touched its value.
+- **The ground**: asphalt that the map leaves out between two paved areas is painted as pavement (`js/live/paving.js`, `docs/phase2_run.md` 17.6 Q8).
+
+**Checked** (`livetest.mjs`, a local job, snapshot mode, RELAY=none; the camera on the aircraft): 16 instants on the desktop (1280 x 720) - the weekend business jet parked, being repositioned and taxiing;
+weekend, pat and weekday light singles parked, at a run-up, turning at a hold, leaving a runway and after a touch-and-go; the homebuilt and the low-wing single; a heli-window single - and two on the phone layout
+(390 x 844). All 18 images looked at; console clean; snapshots frozen; the card's columns are apart in every one. Local only. **Not checked:** a real phone, live mode.

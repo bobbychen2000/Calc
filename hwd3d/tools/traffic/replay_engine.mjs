@@ -129,7 +129,9 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 7: see r7Frame (vs_reversal_far_episodes: r6i2Frame)
   ground_wag_episodes: 0, ground_wag_inferred: 0, ground_wag_reported: 0, pirouette_episodes: 0, vs_reversal_far_episodes: 0,
   // round 7 iteration 2: see r7i2Frame
-  spot_turn_episodes: 0, spot_turn_slow: 0, standing_turn_episodes: 0, heli_hover_label_frames: 0, r7Log: [] };
+  spot_turn_episodes: 0, spot_turn_slow: 0, standing_turn_episodes: 0, heli_hover_label_frames: 0,
+  // round 7 iteration 3: see r7i3Frame
+  doubleback_episodes: 0, doubleback_reported: 0, stop_surge_episodes: 0, r7Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -339,7 +341,7 @@ function extraFrame(now) {
     if (fw) r5i3Frame(tr, D, td, t, s1, agl, kt, lab);
     r6Frame(tr, D, td, t, s1, agl, kt, lab, fw);
     if (fw) r6i2Frame(tr, D, td, t, agl, lab);
-    if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); }
+    if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); r7i3Frame(tr, D, td, t, lab); }
     // (round 7 iteration 2, Q9) a helicopter above 100 ft and 40 kt labelled hovering or hover-taxiing
     else if (T.cls === 'heli' && !D.ground && agl > 100 && kt > 40 && /^Hover/.test((tr.phaseInfo && tr.phaseInfo.label) || '')) PL.heli_hover_label_frames++;
   }
@@ -914,6 +916,29 @@ function r7i2Frame(tr, D, td, t, lab, label) {
   if (P.S && d != null) { P.S.net += d; if (w >= 1.5) P.S.last = td; if (Math.abs(P.S.net) >= 15 && !P.S.n++) { PL.standing_turn_episodes++; r7Log('standing_turn', t, lab, label, Math.round(P.S.net), +(D.gs / 0.514444).toFixed(1), tr._tgtMode || ''); } }
   Object.assign(P, { td, hdg: D.hdg, x: D.x, z: D.z });
 }
+// ---- round 7 iteration 3 (docs/phase2_run.md 17.7; findings Q1, Q5), fixed-wing, on the ground, within 2.5 km:
+//   doubleback_episodes     Q1: a body taxiing at >= 7 kt ends up >= 15 m behind the farthest point it reached along that direction (and within 35 m beside that line) within 60 s,
+//                           although its next report does not lie >= 8 m behind that point: it stopped and drove back on its own. doubleback_reported (INFO): its next report does
+//   stop_surge_episodes     Q5: over the last 10 m before a stop the shown speed rises by >= 1 kt from its lowest value there (from below 6 kt; the way to the stop, not a new start)
+// The limits are design values [inf].
+const R73 = new Map(), KN = 0.514444;
+function r7i3Frame(tr, D, td, t, lab) {
+  const P = R73.get(tr.key) || { S: [], L: [], last: -1e12, tS: -1e12 }; R73.set(tr.key, P);
+  if (!D.ground || !(D.alpha > 0.9) || Math.hypot(D.x, D.z) > 2500 || (P.td != null && td - P.td > 250)) { P.S.length = 0; P.L.length = 0; P.td = td; P.still = false; if (!D.ground || !(D.alpha > 0.9) || Math.hypot(D.x, D.z) > 2500) return; }
+  P.td = td;
+  for (const q of P.S) { const dx = D.x - q.x, dz = D.z - q.z, al = dx * q.ux + dz * q.uz; if (al > q.mx) q.mx = al;
+    if (q.mx - al < 15 || Math.abs(-dx * q.uz + dz * q.ux) > 35 || td - P.last < 60000) continue;
+    P.last = td; const f = tr.fx.find(r => r.t > td && !r.synthetic), af = f && f.ground ? (f.x - q.x) * q.ux + (f.z - q.z) * q.uz : null;
+    if (af != null && af <= q.mx - 8) PL.doubleback_reported++; else { PL.doubleback_episodes++; r7Log('doubleback', t, lab, +(q.gs / KN).toFixed(1), Math.round(q.mx), af == null ? null : Math.round(af), +((td - q.td) / 1000).toFixed(0), tr._tgtMode || ''); }
+    P.S.length = 0; break; }
+  while (P.S.length && td - P.S[0].td > 60000) P.S.shift();
+  if (D.gs >= 7 * KN && td - P.tS >= 500) { P.tS = td; const h = D.hdg * Math.PI / 180; P.S.push({ td, x: D.x, z: D.z, ux: Math.sin(h), uz: -Math.cos(h), mx: 0, gs: D.gs }); }
+  // the way to a stop: the last 10 m driven, their speeds
+  const L = P.L, q = L[L.length - 1], ds = q ? Math.hypot(D.x - q.x, D.z - q.z) : 0; L.push({ x: D.x, z: D.z, v: D.gs, s: (q ? q.s : 0) + ds }); while (L.length > 2 && L[L.length - 1].s - L[1].s > 10) L.shift(); if (L.length > 1200) L.shift();
+  const still = D.gs < 0.15; if (still && !P.still && q && D.gs < q.v + 1e-9) { let lo = 1e9, up = 0; for (const r of L) { if (r.v < lo) lo = r.v; else if (lo < 6 * KN) up = Math.max(up, r.v - lo); }
+    if (up >= KN && L[L.length - 1].s - L[0].s > 1) { PL.stop_surge_episodes++; r7Log('stop_surge', t, lab, +(up / KN).toFixed(1), +(lo / KN).toFixed(1), tr._tgtMode || ''); } }
+  if (still) { P.still = true; L.length = 0; } else if (D.gs > 0.3) P.still = false;
+}
 const R43 = new Map();
 const r43Log = (...a) => { if (PL.r4i3Log.length < 900) PL.r4i3Log.push(a); };
 function r4i3Frame(tr, D, td, t, s1, agl, kt, lab) {
@@ -1073,7 +1098,9 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   // round 7 (r7Frame; r6i2Frame beyond 4.5 km)
   ground_wag_episodes: [PL.ground_wag_episodes, 0], pirouette_episodes: [PL.pirouette_episodes, 0], vs_reversal_far_episodes: [PL.vs_reversal_far_episodes, 0],
   // round 7 iteration 2 (r7i2Frame)
-  spot_turn_episodes: [PL.spot_turn_episodes, 0], standing_turn_episodes: [PL.standing_turn_episodes, 0], heli_hover_label_frames: [PL.heli_hover_label_frames, 0] };
+  spot_turn_episodes: [PL.spot_turn_episodes, 0], standing_turn_episodes: [PL.standing_turn_episodes, 0], heli_hover_label_frames: [PL.heli_hover_label_frames, 0],
+  // round 7 iteration 3 (r7i3Frame)
+  doubleback_episodes: [PL.doubleback_episodes, 0], stop_surge_episodes: [PL.stop_surge_episodes, 0] };
 // (iteration 2, F4) planted cases: each gate below must FIRE on its planted input and must NOT fire on its planted
 // exception - a gate that cannot fire is dead code (ground_air_reappear read a field that was never stored)
 { const last = { t: 0, x: 0, y: 12, z: 0, gs: 0, ground: true, cls: 'single_hw' }, Dp = { x: -800, y: 45, z: -400, gs: 36, ground: false };

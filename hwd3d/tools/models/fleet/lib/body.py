@@ -375,7 +375,7 @@ class Body:
     """Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=('tip', 'tip'), knots=None)
       crown, keel   [(x, z)] highest and lowest line            half    [(x, y)] half breadth, >= 0
       zmw           [(x, z)] height of the widest line          n_top, n_bot   [(x, exponent)] or one number (2 = ellipse, > 2 = squarer)
-      box           [(x, q, r_top, r_bot)] or None: rounded-box share and corner radii (header)
+      box           [(x, q, r_top, r_bot[, q_bot])] or None: rounded-box share and corner radii (header); q_bot = the share of the lower half where it differs (an arched windshield over a slab-sided hull)
       creases       stations where every line may bend, or {'crown': [x], ...} for single lines
       ends          at the first / last station: 'tip' = closed to a point, 'open' = cut off there (a cowl's front, a boom's root; close it with cowling() or cap())
       knots         {'crown': [x], ...} spline knots where the automatic ones do not follow the table
@@ -411,10 +411,11 @@ class Body:
         self._box = None
         if box is not None and len(box):
             b = np.asarray(box, float)
-            if b.ndim != 2 or b.shape[1] != 4:
-                raise ValueError("Body: box = [(x, q, r_top, r_bot)]")
+            if b.ndim != 2 or b.shape[1] not in (4, 5):
+                raise ValueError("Body: box = [(x, q, r_top, r_bot[, q_bot])]")
             q, rt, rb = (line(k, b[:, [0, i]], 0.01) for i, k in ((1, "box_q"), (2, "r_top"), (3, "r_bot")))
-            self._box = lambda x: (np.clip(q(x), 0.0, 1.0), np.maximum(rt(x), 1e-4), np.maximum(rb(x), 1e-4))
+            qb = line("box_q", b[:, [0, 4]], 0.01) if b.shape[1] == 5 else q
+            self._box = lambda x: (np.clip(q(x), 0.0, 1.0), np.clip(qb(x), 0.0, 1.0), np.maximum(rt(x), 1e-4), np.maximum(rb(x), 1e-4))
         for x in np.linspace(self.x0, self.x1, 200)[4:-4]:
             if not self.z_bot(x) < mid_(x) < self.z_top(x):
                 raise ValueError(f"Body: at station {x:.3f} the widest line z = {float(mid_(x)):.3f} is not between keel {float(self.z_bot(x)):.3f} and crown {float(self.z_top(x)):.3f}")
@@ -439,7 +440,8 @@ class Body:
             rho = (s ** n + c ** n) ** (-1.0 / n)
         if self._box is None:
             return rho
-        q, rt, rb = self._box(x)
+        q, qb, rt, rb = self._box(x)
+        q = np.where(up, q, qb)
         if not (q > 1e-6).any():
             return rho
         s, c, w, h, r, q = np.broadcast_arrays(s, c, np.maximum(w, 1e-6), np.maximum(h, 1e-6), np.where(up, rt, rb), q)

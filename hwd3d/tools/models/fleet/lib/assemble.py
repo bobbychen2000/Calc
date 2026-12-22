@@ -166,7 +166,7 @@ def mirrored(p: Part) -> Part:
     b.anchors = dict(p.info.get("light_anchors", {}))
     b = b.mirrored()
     q = Part(_swap_id(p.id), p.name.replace("Right", "Left"), p.step, parent=_swap_id(p.parent), group=p.group, qty=p.qty, material_note=p.material_note,
-             info={k: v for k, v in p.info.items() if k != "light_anchors"}, detail=p.detail, lod=p.lod, show=p.show)
+             info={k: _swap_id(v) if k == "carries" else v for k, v in p.info.items() if k != "light_anchors"}, detail=p.detail, lod=p.lod, show=p.show)
     if p.pivot:
         pv = dict(p.pivot)
         if pv["kind"] in ("spin", "rotor"):

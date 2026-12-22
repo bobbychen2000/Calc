@@ -2,12 +2,14 @@
 //
 //   no type          every type installed in js/aircraft/models/fleet/      `_demo`, `c172`, ...: the packed pair in --dir
 //   --dir=<dir>      where the packed files are (default: out/fleet/pack, then js/aircraft/models/fleet)
+//   (controls: also every mover against every other part, triangle by triangle: moversCheck)
 //   --only=<a,b>     sections: facts, frame, controls, ground, gear, closed, levels, budget, lamps, provenance, privacy, app
 //   --grid=0.005     metres between two rays of the closed and outline tests (default 5 mm, coarser when a picture would pass 9 million rays; L3 20 mm)
 //   --quick          closed surfaces and outlines at rest only, 10 mm           --deep     every level closed in every drawn pose; packs the builder's file again and compares the bytes
 //   --selftest       damages the model on purpose (a hole, a flipped patch, a nose wheel merged into the body, a sunk tyre ...) and fails unless every fault is found
 //   --pictures=<dir> for every surface that is not closed: the worst direction whole and close up, back faces red (<level>_<pose>_<n>.png)      --json=<file>   the results as JSON
 // Prints PASS / FAIL / KNOWN / INFO / SKIP lines; exit code 1 on any FAIL.
+// Outlines: a level is not asked for the pieces it leaves out by rule: `detail` parts and pieces thinner than 10 mm (L2) or 20 mm (L3): static wicks, whips, hoses (pack/common.mjs LEVELS wires).
 //
 // ALLOWANCES: types/<type>/checks.json, written by the owner of the type.
 //   "<check name>": "reason"                      the check may fail (KNOWN); or { "reason": "..", "limit": 12.5 }: as long as its measured value stays at or below the limit
@@ -20,7 +22,7 @@ import { closed, compare, picture, directions13, directions26 } from './pack/sil
 import { fleetLoadOpts, pack } from './pack/fleet_pack.mjs';
 import { readLamps } from './pack/lamps.mjs';
 import { pieces, diagonal, thickness } from './pack/simplify.mjs';
-const { bvhBuild, bvhFirst, bvhAny } = GLB, { xform, gearAtLeg } = KIN;
+const { bvhBuild, bvhFirst, bvhAny, BVH_HIT } = GLB, { xform, gearAtLeg } = KIN;
 
 const QUICK = flag('quick'), DEEP = flag('deep'), SELF = flag('selftest'), ONLY = opt('only') ? new Set(opt('only').split(',')) : null, results = []; let fails = 0;
 const mm = (v) => +(v * 1000).toFixed(1), r3 = (v) => Math.round(v * 1000) / 1000, pct = (v) => +(v * 100).toFixed(3);
@@ -95,6 +97,26 @@ function controls(t) {
     if (k === 'aileron') { const d = mean(p, { roll: 1 }), s = /_R$/.test(p.id) ? 1 : -1; if (d && !(d[1] * s > 0)) bad.push(`${p.id}: wrong way for a roll to the right`); continue; } if (k === 'steer') { const i = m.parts.indexOf(p), V = vertices(m, q => chainHas(m, q, x => x === p)).flatMap(q => q.P).sort((a, b) => b[0] - a[0]).slice(0, 30), M = P.pose({ yaw: 1 })[i], d = V.reduce((s, v) => s + xform(M, v)[2] - v[2], 0); if (!(d > 0)) bad.push(`${p.id}: right pedal turns the nose wheel to port`); continue; }
     if (!want[k]) continue; const [s, ax, sg, text] = want[k], d = mean(p, s); if (d && !(d[ax] * sg > 0)) bad.push(`${p.id}: not "${text}"`); else if (d) say.push(`${p.id} ${mm(d[ax])}`); }
   t.check('surfaces move the right way', !bad.length, bad.length ? bad : { trailing_edge_mm: say }); if (P.kin.unsupported.length) t.check('no pivot kind is unknown', false, P.kin.unsupported);
+  moversCheck(t);
+}
+// How far edges of one set of triangles reach through the other (both ways), as lib/verify.py crossings(): the nearer end of the edge beyond the plane it went through.
+function crossing(A, B) {
+  const a = bounds(A), b = bounds(B), lo = [0, 1, 2].map(k => Math.max(a[k], b[k]) - 1e-3), hi = [0, 1, 2].map(k => Math.min(a[k + 3], b[k + 3]) + 1e-3), out = { depth: 0, at: null, n: 0 }; if (lo.some((v, k) => v > hi[k])) return out;
+  const near = (T) => { const o = []; for (let i = 0; i < T.length; i += 9) { let ok = true; for (let k = 0; k < 3; k++) if (Math.max(T[i + k], T[i + 3 + k], T[i + 6 + k]) < lo[k] || Math.min(T[i + k], T[i + 3 + k], T[i + 6 + k]) > hi[k]) { ok = false; break; } if (ok) for (let k = 0; k < 9; k++) o.push(T[i + k]); } return Float32Array.from(o); };
+  const X = near(A), Y = near(B); if (!X.length || !Y.length) return out;
+  for (const [E, T, side] of [[X, Y, 0], [Y, X, 1]]) { const tree = bvhBuild(T), seen = new Set(); for (let i = 0; i < E.length; i += 9) for (let e = 0; e < 3; e++) { const p = i + e * 3, q = i + ((e + 1) % 3) * 3, P = [E[p], E[p + 1], E[p + 2]], Q = [E[q], E[q + 1], E[q + 2]], key = [P, Q].map(v => v.map(x => Math.round(x * 1e4)).join()).sort().join(); if (seen.has(key)) continue; seen.add(key);
+      const d = Q.map((v, k) => v - P[k]), l = Math.hypot(...d); if (l < 1e-6) continue; const u = d.map(v => v / l); let from = 0; for (let k = 0; k < 16; k++) { const t = bvhFirst(tree, ...P, ...u, from, l); if (t < 0) break; const o = BVH_HIT[0] * 9, g = [T[o + 3] - T[o], T[o + 4] - T[o + 1], T[o + 5] - T[o + 2]], h = [T[o + 6] - T[o], T[o + 7] - T[o + 1], T[o + 8] - T[o + 2]], n = [g[1] * h[2] - g[2] * h[1], g[2] * h[0] - g[0] * h[2], g[0] * h[1] - g[1] * h[0]], s = Math.abs(n[0] * u[0] + n[1] * u[1] + n[2] * u[2]) / (Math.hypot(...n) || 1), depth = Math.min(t, l - t) * s;
+        out.n++; if (depth > out.depth) { out.depth = depth; out.at = P.map((v, k) => v + u[k] * t); out.tri = side ? null : BVH_HIT[0]; } from = t + 1e-6; } } }
+  return out;
+}
+/** Every moving surface and the steered wheel against EVERY other part (design 5.2; lib/verify.py movers_clear on the packed file): at rest, at both limits, flaps at every setting, elevators as they hang when parked, elevators with rudder and
+ *  flaps with ailerons deflected together.  Limit 1.5 mm: L0 may lie 0.25 mm off on either side.  Left out: a fitting whose builder names the surface it carries (meta parts info.carries), a strut in its own cylinder. */
+export function moversCheck(t, m = t.m.L0, only = null) {
+  const carries = new Map((t.meta.parts || []).filter(p => p.info && p.info.carries).map(p => [p.id, p.info.carries])), settings = [...new Set(m.parts.filter(p => kindOf(p) === 'flap').flatMap(p => p.pivot.settings || []))].filter(Boolean), max = Math.max(0, ...settings), S = { steer: false };
+  const poses = { aileron: [{}, { roll: 1 }, { roll: -1 }, ...(max ? [{ roll: 1, flaps: max }, { roll: -1, flaps: max }] : [])], elevator: [{}, { pitch: 1 }, { pitch: -1 }, { pitch: -DRAWN.droop }], rudder: [{}, { yaw: 1 }, { yaw: -1 }, ...[1, -1].flatMap(y => [1, -1].map(p => ({ yaw: y, pitch: p })))], flap: [{}, ...settings.map(f => ({ flaps: f }))], spoiler: [{}, { spoiler: 1 }], steer: [{ steer: true }, { yaw: 1, steer: true }, { yaw: -1, steer: true }] };
+  const done = {}, bad = []; let worst = 0; for (const p of m.parts) { const k = kindOf(p); if (!poses[k] || p.extras.show || (only && p.id !== only)) continue; const mine = (q) => q && chainHas(m, q, x => x === p), theirs = (q) => q && !mine(q) && carries.get(q.id) !== p.id && !(k === 'steer' && m.parts[p.parent] === q); let deep = { depth: 0 };
+    for (const s of poses[k]) { const A = posedTriangles(m, { ...S, ...s }, { sel: solid(mine) }), B = posedTriangles(m, { ...S, ...s }, { sel: solid(theirs) }); if (!A.n || !B.n) continue; const r = crossing(A.T, B.T); if (r.depth > deep.depth) deep = { ...r, pose: s }; } done[p.id] = mm(deep.depth); worst = Math.max(worst, deep.depth); if (deep.depth > 0.0015) bad.push({ part: p.id, mm: mm(deep.depth), pose: deep.pose, at: deep.at.map(r3) }); }
+  t.check('no moving surface cuts another part, at rest, at its limits or parked (1.5 mm)', !bad.length, bad.length ? bad : { deepest_mm: done }, mm(worst));
 }
 
 // ---------------------------------------------------------------- 5.2 ground, clearances, gear, flaps, rotor, cabin
@@ -213,6 +235,7 @@ function selftest(t) {
   const poses = drawnPoses(t.m.L0); if (poses.gear_up) { const m = t.m.L2, nose = m.parts.findIndex(p => p.id === 'gear_nose'), ok = levelCheck(t.m.L0, m, 'L2', poses.gear_up, 0.01), bad = levelCheck(t.m.L0, changed(m, g => (g.mover === nose ? { ...g, mover: -1 } : null)), 'L2', poses.gear_up, 0.01), rest = levelCheck(t.m.L0, changed(m, g => (g.mover === nose ? { ...g, mover: -1 } : null)), 'L2', poses.rest, 0.01); T('a nose wheel merged into the body of L2 (gear up)', bad.value > ok.value + 50 && rest.value <= ok.value + 5, { gap_mm: { sound: ok.value, merged: bad.value, merged_at_rest: rest.value } }); }
   { const m = t.m.L1, wing = m.groups.find(g => pid(m, g) === 'wing_R') || m.groups.find(g => g.opaque), pos = wing.opaque.pos.slice(); const b = bounds(pos); for (let i = 0; i < pos.length; i += 3) if (pos[i + 2] > b[5] - 0.3) pos[i + 2] -= 0.01 * (pos[i + 2] - b[5] + 0.3) / 0.3; const r = levelCheck(t.m.L0, changed(m, g => (g === wing ? { ...g, opaque: Object.assign(Object.create(Object.getPrototypeOf(g.opaque)), g.opaque, { pos }) } : null)), 'L1', poses.rest, 0.005); T('a wing tip 10 mm short in L1', !r.ok && r.value > 5, r.detail); }
   { const quiet = Object.assign(Object.create(Type.prototype), t, { check: (n, ok) => { got.push([n, ok]); return ok; }, info() {} }), got = [], m = changed(t.m.L0, g => { const d = g.opaque; if (!d || g.show === 'air' || !/main_R/.test(pid(t.m.L0, g))) return null; const pos = d.pos.slice(); for (let i = 1; i < pos.length; i += 3) pos[i] -= 0.003; return { ...g, opaque: Object.assign(Object.create(Object.getPrototypeOf(d)), d, { pos }) }; }); groundCheck(quiet, m); T('a tyre 3 mm in the ground', got.some(([n, ok]) => /below/.test(n) && !ok) || got.some(([n, ok]) => /tyres stand/.test(n) && !ok), Object.fromEntries(got)); }
+  { const p = t.m.L0.parts.find(q => kindOf(q) === 'rudder') || t.m.L0.parts.find(q => kindOf(q) === 'elevator'); if (p) { const got = [], quiet = Object.assign(Object.create(Type.prototype), t, { check: (n, ok, d, v) => { got.push([ok, v]); return ok; } }), chain = new Set(t.m.L0.parts.filter(q => chainHas(t.m.L0, q, x => x === p))), m = changed(t.m.L0, g => { const d = g.opaque; if (!d || !(g.part >= 0) || !chain.has(t.m.L0.parts[g.part])) return null; const pos = d.pos.slice(); for (let i = 0; i < pos.length; i += 3) pos[i] += 0.02; return { ...g, opaque: Object.assign(Object.create(Object.getPrototypeOf(d)), d, { pos }) }; }); moversCheck(quiet, t.m.L0, p.id); moversCheck(quiet, m, p.id); T(`a ${p.id} 20 mm too far forward`, got[1] && !got[1][0] && got[1][1] > got[0][1] + 1, { deepest_mm: { sound: got[0][1], moved: got[1] && got[1][1] } }); } }
   T('a registration in a text', reg.test('scheme of N' + '123AB') && !reg.test('N1 speed, NACA 2412, A00018CH, N4 and R44'), 'pattern');
 }
 

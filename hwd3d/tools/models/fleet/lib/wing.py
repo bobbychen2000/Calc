@@ -21,12 +21,13 @@ import builtins
 
 import numpy as np
 
-from .kernel import Bag, Mesh, Opening, Section, bezier, cos_pts, cylinder, disk, fast, grid_count, grid_step, grid_surface, naca00, planar_cap, rotation_about, soap_film
+from .kernel import Airfoil, Bag, Mesh, Opening, Section, bezier, cos_pts, cylinder, disk, fast, grid_count, grid_step, grid_surface, naca00, planar_cap, rotation_about, soap_film
 from .body import cut, refine, wall
 from .surf import BIG, Fillet, Surf, rounded_and, unit
 
 A = np.array
 SPOILER_PAN = 0.009             # depth of the recess under a spoiler panel (m)
+LIP = 0.001                     # thickness of the skin's lip over the nose of a plain surface (m)
 LAMP_COLOUR = {"red": "light_red", "green": "light_green", "white": "light_white"}
 
 
@@ -40,6 +41,26 @@ def law(v, a=0.0, b=1.0):
     if v.shape == (2,):
         v = A([[a, v[0]], [b, v[1]]])
     return lambda s: np.interp(s, v[:, 0], v[:, 1])
+
+
+def faired(t, te=0.16):
+    """Symmetric section of a strut or leg fairing, thickness t (share of the chord): elliptic to 34 % chord, tapering to a round trailing edge te times as thick as the section.  A thick NACA section
+    ends in a knife edge of 50 degrees, round which no fillet can be laid.  -> Airfoil"""
+    h, m = 0.5 * t, 0.34
+    r = te * h                                                                   # radius of the trailing edge, chord units
+
+    def th(x):
+        x = np.clip(np.asarray(x, float), 0, 1)
+        fore = np.sqrt(np.clip(1 - ((m - x) / m) ** 2, 0, 1))
+        u = np.clip((x - m) / (1 - m), 0, 1)
+        aft = 1 - (1 - te) * u ** 1.7 * (1 + 0.15 * (1 - u))
+        return h * np.where(x < m, fore, aft) * np.sqrt(np.clip(1 - np.clip((x - (1 - r)) / r, 0, 1) ** 2, 0, 1))
+    return Airfoil(f"faired {t:.2f}", th, lambda x: 0.0 * np.asarray(x, float))
+
+
+def round_w(n):
+    """Section samples w for a surface with a round trailing edge: dense at both edges."""
+    return np.sin(0.5 * np.pi * np.linspace(-1, 1, n))
 
 
 # ------------------------------------------------------------------------------------------------ planform
@@ -194,18 +215,42 @@ def _smooth(d, n, closed=False):
     return d
 
 
-def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.60, 0.50), steps=12, rows=None):
+def _tucked(m, nu, nv, lift, flip):
+    """A fairing grid of nu x nv points (Surf.grid; flip: its triangles were turned) raised by `lift`, its two long edges turned down into the skins they lie on, half a lift deep.  The turned-down
+    row keeps the normal of the edge, so it does not show as a line."""
+    if not lift:
+        return m
+    V, N, F, uv, n = [m.V + lift * m.N], [m.N], [m.F], [m.UV], m.nv
+    a = np.arange(nu) * nv
+    for col in (0, nv - 1):
+        e = a + col
+        p, q = (e[1:], e[:-1]) if col == 0 else (e[:-1], e[1:])                         # against the direction in which the grid beside it runs along the edge
+        k = n + np.arange(nu)
+        p_, q_ = (k[1:], k[:-1]) if col == 0 else (k[:-1], k[1:])
+        T = np.vstack([np.stack([p, q, q_], 1), np.stack([p, q_, p_], 1)])
+        F.append(T[:, ::-1] if flip else T)
+        V.append(m.V[e] - 0.5 * lift * m.N[e])
+        N.append(m.N[e])
+        uv.append(m.UV[e])
+        n += nu
+    return Mesh(np.vstack(V), np.vstack(F), np.vstack(N), np.vstack(uv))
+
+
+def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.60, 0.50), steps=12, rows=None, cut_off=False, lift=0.0005):
     """Concave fairing where a surface P(s, w) (wing, fin, strut, pylon; w = -1..1 lower / upper with x = w^2) runs into a body given by its field `implicit` (< 0 inside).
       s_out, s_in   a span outside the body and one inside it: where the intersection is looked for
       foot, height  width (m) on the surface and on the body: a number or [(chord share, upper, lower)];   tail = extra length behind the trailing edge (m)
     The foot is a line of constant distance on the surface, the top one on the body (walked along its skin), between them a Bezier surface tangent to both.  Where only a part of the contour meets the
-    body (a wing whose upper skin is the cabin roof) the fairing covers that part and runs out at its ends.  -> (Mesh, dict(w=, s=, foot_s=, closed=, surf=)) or (None, ...)"""
+    body (a wing whose upper skin is the cabin roof) the fairing covers that part and runs out at its ends.
+      cut_off       w stops short of the trailing edge, at the lips of a cove: there the fairing keeps its size and ends in a flat wall
+      lift          (m) both edges stand this much over the skins and are turned down into them: between two points of the edge a rounder skin bulges past the straight line and would show as nicks
+    -> (Mesh, dict(w=, s=, foot_s=, closed=, surf=)) or (None, ...)"""
     w = np.linspace(-1, 1, grid_count(177, 81)) if w is None else np.asarray(w, float)
     ss, hit = pierce(surf, w, implicit, s_out, s_in)
     i0, i1 = _run(hit)
     if i1 - i0 < 8:
         return None, {"w": w, "s": ss, "foot_s": ss, "closed": False, "hit": hit, "surf": None}
-    closed = i0 == 0 and i1 == len(w) - 1
+    closed = i0 == 0 and i1 == len(w) - 1 and not cut_off
     w_, ss = w[i0:i1 + 1], ss[i0:i1 + 1]
     x, up = w_ * w_, w_ >= 0
     ft, hg = _spread(foot, x, up), _spread(height, x, up)
@@ -213,9 +258,9 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
         L = np.linspace(0, 1, len(w_))
         lim = lambda at_end: np.sqrt(np.clip(at_end / 0.16, 0, 1))
         r = np.ones(len(w_))
-        if i0 > 0:
+        if i0 > 0 and not cut_off:
             r = np.minimum(r, lim(L))
-        if i1 < len(w) - 1:
+        if i1 < len(w) - 1 and not cut_off:
             r = np.minimum(r, lim(1 - L))
         ft, hg = ft * (0.10 + 0.90 * r), hg * (0.10 + 0.90 * r)
     if closed:                                                            # upper and lower side blend round the leading edge
@@ -231,10 +276,15 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
     fs = ss + sg * ft
     F = P(fs, w_)
     tf = -sg * unit(P(fs + 1e-3, w_) - P(fs - 1e-3, w_))
-    if closed:
+    n0 = unit((nb[0] + nb[-1])[None])[0]
+    e1 = unit((A([1.0, 0, 0]) - n0[0] * n0)[None])[0]
+    blunt = closed and np.linalg.norm(S[0] - S[-1]) < 1e-6 and min(d[0] @ e1, d[-1] @ e1) > 0.8       # a round trailing edge: the contour is smooth all the way round and needs no fan
+    if blunt:
+        hg = hg + tail * np.clip(np.sum(d * e1, 1), 0, 1) ** 2 * np.clip((x - 0.5) / 0.4, 0, 1)
+        S, F, tf, d, hg = S[:-1], F[:-1], tf[:-1], d[:-1], _smooth(hg[:-1], 4, True)
+        S, F, tf, d, hg = (np.concatenate([v, v[:1]]) for v in (S, F, tf, d, hg))
+    elif closed:
         # toward the trailing edge the directions turn aft, over the last quarter of the chord already, and go on through a fan behind it: the fairing ends in one smooth tail
-        n0 = unit((nb[0] + nb[-1])[None])[0]
-        e1 = unit((A([1.0, 0, 0]) - n0[0] * n0)[None])[0]
         turn = np.radians(38.0) * np.clip((x - 0.72) / 0.28, 0, 1) ** 2 * (3 - 2 * np.clip((x - 0.72) / 0.28, 0, 1))
         aft = e1 - np.sum(e1 * nb, 1)[:, None] * nb
         across = unit(d - np.sum(d * unit(aft), 1)[:, None] * unit(aft))
@@ -297,7 +347,13 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
     mes = fl.c * 1.0 + 0.35 * turn / max(turn[-1], 1e-9)
     nr = rows or grid_count(int(np.clip(fl.length / 0.030, 56, 170)), 40)
     u = np.interp(np.linspace(0, mes[-1], nr), mes, fl.c)
-    mesh = fl.surf.grid(u, np.linspace(0, 1, grid_count(steps, 7)))
+    nv = grid_count(steps, 7)
+    mesh = _tucked(fl.surf.grid(u, np.linspace(0, 1, nv)), nr, nv, lift, fl.surf.sign < 0)
+    if cut_off:                                                            # flat walls where the contour was cut, from the fairing's edge to the corner it fills
+        V = mesh.V[:nr * nv].reshape(nr, nv, 3)
+        for i, c in ((0, S[0]), (-1, S[-1])):
+            ring = np.vstack([V[i], c[None]])
+            mesh = Mesh.merge([mesh, planar_cap(ring, (1.0, 0.0, 0.0))])
     return mesh, {"w": w_, "s": ss, "foot_s": fs[:len(w_)], "closed": closed, "hit": hit, "surf": fl.surf, "top": Q, "foot": F}
 
 
@@ -328,14 +384,14 @@ class _Hinge:
         r = self.ru + (self.rl - self.ru) * (0.5 - 0.5 * np.cos(np.pi * q))
         return np.stack([self.xh + r * np.cos(th), self.zh + r * np.sin(th)], 1)
 
-    def cove(self, slot, xa, xb, skin=0.002, n=23):
+    def cove(self, slot, xa, xb, skin=0.001, n=23):
         """Fixed side: from the lip of the upper skin (chord share xa) under it, round the nose at `slot` clearance and back to the lip of the lower skin (xb).  -> (m, 2)"""
         q = np.linspace(0.03, 0.97, n)
         th = self.au + (self.al - self.au) * q
         r = self.ru + (self.rl - self.ru) * q + slot
         arc = np.stack([self.xh + r * np.cos(th), self.zh + r * np.sin(th)], 1)
-        arc[:, 1] = np.clip(arc[:, 1], self.af.lower(arc[:, 0]) + skin, self.af.upper(arc[:, 0]) - skin)          # it stays inside the skin
-        arc[:, 0] = np.minimum(arc[:, 0], np.where(arc[:, 1] > self.zh, xa, xb) - 2e-4)                             # nor does it reach past the lips
+        arc[:, 0] = np.minimum(arc[:, 0], np.where(arc[:, 1] > self.zh, xa, xb) - 2e-4)                             # it does not reach past the lips
+        arc[:, 1] = np.clip(arc[:, 1], self.af.lower(arc[:, 0]) + skin, self.af.upper(arc[:, 0]) - skin)          # and stays inside the skin (asked last: at the station where it ends up)
         up, lo = A([xa, float(self.af.upper(xa))]), A([xb, float(self.af.lower(xb))])
         return np.vstack([up, up - [0, skin], arc, lo + [0, skin], lo])
 
@@ -376,13 +432,17 @@ def _slot_cove(af, x_lo, x_lip, nose, gap, sheet, deeper=None, over=None):
     return np.vstack([[[x_lo, float(af.lower(x_lo))]], c[::-1], lip])
 
 
-def corrugate(surface, pitch, depth, x0, x1, along="s"):
+def corrugate(surface, pitch, depth, x0, x1, along="s", width=None):
     """The same Surf with beads: V-shaped, rounded ribs running chordwise from chord share x0 to x1 (faded out over 10 % at both ends), `pitch` apart along the span,
-    `depth` high (m), on both faces.  along = 'x': beads along the span, `pitch` (m) apart in chord direction.  x0, x1: law() of the span.  -> Surf"""
+    `depth` high (m), on both faces.  along = 'x': beads along the span, `pitch` (m) apart in chord direction.  x0, x1: law() of the span.
+    width (m): narrow ridges of this width with flat skin between them (crimped sheet); None: one rounded wave after the other.  -> Surf"""
     fa, fb = law(x0), law(x1)
 
     def rib(q):
         """Rounded triangle wave 0..1, period 1, crest at q = 1/2."""
+        if width is not None:
+            d = np.abs(np.mod(q, 1.0) - 0.5) * pitch / (0.5 * width)
+            return np.where(d < 1, 0.5 + 0.5 * np.cos(np.pi * np.minimum(d, 1.0)), 0.0)
         a = 2 * np.pi * (q - 0.5)
         v = np.cos(a) + np.cos(3 * a) / 9 + np.cos(5 * a) / 25
         return 0.5 + 0.5 * v / (1 + 1 / 9 + 1 / 25)
@@ -430,6 +490,7 @@ class Wing:
             self.surf.sign = -1.0
         self.parts, self._moving, self._bands, self._holes, self._late = [], [], [], [], []
         self._tip, self._tipsurf, self._extra, self._fair = None, None, Bag(), None
+        self._fair_args, self._fair_bag, self._tracks = None, Bag(), Bag()
         self._whole, self._trim, self._built = False, None, None
         self.info, self._tip_aft = {}, []
 
@@ -523,6 +584,8 @@ class Wing:
 
     # ---------------------------------------------------------------- moving surfaces: cut-out, cove and ribs go to the wing, the Part is returned
     def _spans(self, a, b, step=0.14):
+        if callable(step):
+            return step(a, b)
         br = [q for q in self.pf.rows[1:-1, 0] if a + 0.01 < q < b - 0.01]
         cuts = [a] + sorted(br) + [b]
         out = [a]
@@ -547,7 +610,8 @@ class Wing:
                      the lip: chord share about x_lip - (slope of the upper skin there) x (depth of the hinge below it / chord), typically x_lip - 0.02
           travel     (dx, dz) metres of extra aft / down motion at max (added to the rotation), or None
           gap        clearance at each end (m); corrugated = corrugate() keywords (pitch, depth[, x0, x1]) or None
-          tracks     hinge fairings: spans (two plates, hinge_bracket(), from the wing and the flap to the drop hinge), or dict(y=, x0=, x1=, depth=, half=) (a canoe()): the fixed part goes to the wing, the moving part to the flap
+          tracks     hinge fairings: spans (two plates, hinge_bracket(), from the wing and the flap to the drop hinge), or dict(y=, x0=, x1=, depth=, half=) (a canoe()): the fixed part goes to the wing, the moving part to the flap;
+                     or dict(y=, reach=0.028, t=0.004): a track plate inside the cove, hidden while the flap is up, on which the nose of the lowered flap runs (Part details_tracks_R, `detail`)
         -> Part flap_R, pivot kind 'flap'"""
         from .assemble import new_part, pivot
         lo, lip = law(x_lo, y0, y1), law(x_lip, y0, y1)
@@ -572,28 +636,53 @@ class Wing:
             hinge = (lambda s: lo(s) + 0.02, 0.5 * float(q.airfoil.thickness(x)) * q.chord)
         return self.slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel, gap, None, name, tracks, vane)
 
-    def plain(self, y0, y1, xh, kind="aileron", range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None):
+    def plain(self, y0, y1, xh, kind="aileron", range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None, inner=None, root_open=False):
         """Plain surface hinged at chord share xh on the camber line, round nose in a round cove.
           kind    'aileron' | 'elevator' | 'rudder' (pivot kind and sense, assemble.PIVOTS)
           range   (-up, +down) deg; rudder (-port, +starboard)
           gap     end clearance (m); slot = clearance of nose and cove (m)
           horn    dict(s=..., x=...) balance horn: outboard of span s the surface starts at chord share x
+          inner   (span at the trailing edge, metres) chamfered inner end: at the hinge the surface begins at y0, keeps that for so many metres behind the hinge line and runs from there straight out to
+                  the given span at the trailing edge (elevators beside a rudder); the fixed surface ends at the hinge all the way to the root (root_open)
+          root_open   the cut-out goes on from y0 to the first station, though the surface begins at y0 (a rudder over its foot): nothing fixed is left behind the hinge line there
+          xh      number | pair (at y0, at y1): a straight hinge line between the two | table | function of the span
           with_tip   the part of the tip() behind the surface's nose moves with it (a rudder or elevator that ends at the last station); None: yes for these two, no for an aileron
         -> Part <kind>_R (rudder: no side)"""
         from .assemble import new_part, pivot
-        xf = law(xh, y0, y1)
+        xf = self._straight(xh, y0, y1)
         a, b = self._hinge_line(y0, y1, xf)
         extra = {"sign": 1} if kind == "aileron" else {}
         with_tip = (kind != "aileron" if with_tip is None else with_tip) and y1 > self.pf.s1 - 1e-6
+        if inner is not None and not (float(inner[0]) > y0 and float(inner[1]) >= 0):
+            raise ValueError("plain: inner = (span at the trailing edge > y0, metres behind the hinge where the chamfer begins)")
         p = new_part(name or self._id(kind), pivot(kind, a, b - a, range=[float(q) for q in range], **extra))
-        q = np.linspace(y0, y1, 5)
+        q = np.linspace(y0, y1, 17)
         H = [_Hinge(self.pf.airfoil(s), float(xf(s))) for s in q]
         c = A([float(self.pf.chord(s)) for s in q])
         xu, xl = A([h.xu for h in H]), A([h.xl for h in H])
+        # the lips end so far ahead of where the nose touches the skin line that the round nose passes under them, and that at the limit the straight skin behind it, which then rises from under
+        # the lip, stays clear of the lip's lower edge
+        def room(r, deg, low=LIP + 0.0010):
+            t = np.radians(min(abs(float(deg)), 60.0))
+            d = np.sqrt(2 * r * low)
+            return np.where(r * np.sin(t) > d, np.maximum(d, r * np.tan(0.5 * t) + low / max(np.tan(t), 1e-3)), d)
+        lead = [A([h.ru for h in H]) * c, A([h.rl for h in H]) * c]
+        k = 1 if kind == "rudder" else 0                                             # the starboard lip limits the swing to starboard, the upper one that up
+        du, dl = room(lead[0], range[k]), room(lead[1], range[1 - k])
         self._moving.append(dict(type="plain", part=p, y0=float(y0), y1=float(y1), xh=xf, gap=float(gap), slot=float(slot), corr=corrugated, horn=horn, tabs=[], tracks=(), tip=with_tip,
-                                 mu=law(np.stack([q, xu], 1)), ml=law(np.stack([q, xl], 1)), up=law(np.stack([q, xu - 0.6 * slot / c], 1)), lo=law(np.stack([q, xl - 0.6 * slot / c], 1))))
+                                 mu=law(np.stack([q, xu], 1)), ml=law(np.stack([q, xl], 1)), up=law(np.stack([q, xu - du / c], 1)), lo=law(np.stack([q, xl - dl / c], 1)),
+                                 c0=self.pf.s0 if inner is not None or root_open else float(y0), inner=None if inner is None else (float(inner[0]), float(inner[1]))))
+        self._refair()
         self.parts.append(p)
         return p
+
+    def _straight(self, xh, y0, y1):
+        """law(xh), but a pair gives a hinge line that is straight in space: shares that run evenly along a tapered wing bend it (8 mm in the middle of a light aircraft's aileron), and a surface that
+        turns about the straight axis would cut its cove."""
+        if callable(xh) or np.shape(xh) != (2,):
+            return law(xh, y0, y1)
+        X = [float(self.pf.x_le(s) + x * self.pf.chord(s)) for s, x in zip((y0, y1), xh)]
+        return lambda s: (X[0] + (X[1] - X[0]) * (np.asarray(s, float) - y0) / (y1 - y0) - self.pf.x_le(s)) / self.pf.chord(s)
 
     def _record(self, part):
         for m in self._moving:
@@ -670,11 +759,21 @@ class Wing:
         def head(s):
             P, N = self._pn(A([s - 0.01, s, s + 0.01]), np.zeros(3))
             return P[1], unit((P[2] - P[0])[None])[0]
-        return self._lamp_unit(self.surf, lens, depth, [(*head(q[0]), *q[1:]) for q in lamps])
+
+        def seat(s, r):
+            """Centre of a lamp head that stands inside the nose: halfway between the skins, as far back as its rim (1.28 r) needs to clear them by 2 mm."""
+            sec = self._section(s)
+            x = np.linspace(0.002, 0.25, 500)
+            free = sec.airfoil.thickness(x) * sec.chord >= 2 * (1.28 * r + 0.002)
+            if not free.any():
+                raise ValueError(f"lamp_bay: a lamp of radius {r:.3f} m does not fit into the nose of the {self.name} at span {s:.2f}")
+            k = int(np.argmax(free))
+            return sec.point(A(x[k]), A(float(sec.airfoil.camber(x[k]))))
+        return self._lamp_unit(self.surf, lens, depth, [(*head(q[0]), *q[1:5], seat(q[0], float(q[3])) if q[4] == "fwd" else None) for q in lamps])
 
     def _lamp_unit(self, surf, lens, depth, heads):
-        """Lens with dark housing behind it and lamp heads [(point on the edge, tangent of the edge, kind, colour, radius, 'fwd' | 'square' | 'out')]."""
-        b = Bag([(surf.finish(lens, 0.0003), "lens")])
+        """Lens with dark housing behind it and lamp heads [(point on the edge, tangent of the edge, kind, colour, radius, 'fwd' | 'square' | 'out'[, centre])]."""
+        b = Bag([(surf.finish(lens), "lens")])
         skin = surf.finish(lens)
         n0 = unit(skin.N.mean(0)[None])[0]
         back = soap_film(skin)                                                   # the back wall spans the rim; a lens on a flat skin gets a shallow box behind it
@@ -684,11 +783,12 @@ class Wing:
             b.add(wall(lens, depth * 0.9, hole=True), "gloss_black")
         back.V = back.V - 0.0006 * n0
         b.add(back if np.sum(back.compute_normals().N @ n0) > 0 else back.flipped(), "gloss_black")
-        for p, t, kind, colour, r, look in heads:
+        for p, t, kind, colour, r, look, *own in heads:
             fwd = A([-1.0, 0, 0])
             out = unit((fwd - fwd @ t * t)[None])[0] if look != "out" else n0
             d = fwd if look == "fwd" else out
             c = p - min(0.55 * deep, 0.45 * depth + 0.35 * r) * out if deep >= 0.8 * depth else p - 0.6 * depth * n0
+            c = own[0] if own and own[0] is not None else c
             b.add(disk(c, d, r, n=24), LAMP_COLOUR[colour]).add(disk(c - 0.0008 * d, d, 1.28 * r, n=24), "metal").add(cylinder(c - 0.012 * d, c - 0.001 * d, 1.28 * r, n=20, cap=False), "metal_dark")
             if kind:
                 b.lamp(kind, c + 0.012 * d, colour, "[inf] lamp unit of the wing")
@@ -802,11 +902,23 @@ class Wing:
         [(chord share, m upper, m lower)]; tail (m) = how far it runs on behind the trailing edge.  -> Bag (also in build())"""
         if self.body is None:
             raise ValueError("root_fairing: the wing has no body")
+        self._fair_args, self._fair_bag = (foot, height, tail, material, steps), Bag()
+        self._refair()
+        return self._fair_bag
+
+    def _refair(self):
+        """The root fairing for the cut-outs known so far: where a surface is hinged right up to the root (c0 = the first station) it covers the fixed part of the chord and ends in a wall at the lips."""
+        if self._fair_args is None:
+            return
+        foot, height, tail, material, steps = self._fair_args
         out = min(self.pf.s1, self._root_span() + 1.2 * float(np.max(foot)) + 0.35) if self.pf.axis == "y" else self.pf.s1
-        m, self._fair = junction(self.surf, self.body.implicit, out, self.pf.s0, foot, height, tail, steps=steps)
-        b = Bag([(m, material)] if m is not None else [])
-        self._extra.take(b)
-        return b
+        cut_ = next((m for m in self._moving if m["type"] == "plain" and m["c0"] <= self.pf.s0 + 1e-6), None)
+        w = None
+        if cut_ is not None:
+            back = 0.002 / float(self.pf.chord(self.pf.s0))
+            w = np.linspace(-np.sqrt(float(cut_["lo"](self.pf.s0)) - back), np.sqrt(float(cut_["up"](self.pf.s0)) - back), grid_count(161, 73))
+        m, self._fair = junction(self.surf, self.body.implicit, out, self.pf.s0, foot, height, tail, w=w, steps=steps, cut_off=cut_ is not None)
+        self._fair_bag.meshes[:] = [(m, material)] if m is not None else []
 
     def take(self, *bags) -> "Wing":
         """Add loose geometry (a lamp_bay(), seams(), fittings on the skin) to the fixed part this wing builds.  -> self"""
@@ -822,8 +934,10 @@ class Wing:
         return float(s[np.nonzero(k)[0].max()]) if k.any() else self.pf.s0
 
     def strut(self, p_body, p_wing, chord, t, cuffs=None, material="livery_plan", section=None):
-        """Streamlined strut from p_body to p_wing (level points on its axis, 35 % chord; trimmed at both skins): chord (m) or (chord at body, at wing), thickness share t; cuffs = dict(length, width,
-        height) fairings at the ends (reach along the strut, on the skins; body = / wing = dict for one end) or None.  -> Part strut_R"""
+        """Streamlined strut from p_body to p_wing (level points on its axis, 35 % chord; trimmed at both skins): chord (m) or (chord at body, at wing), thickness share t; section = an Airfoil (None:
+        faired(t), with a round trailing edge); cuffs = dict(length, width,
+        height) fairings at the ends (reach along the strut, on the skins; body = / wing = dict for one end; material = that of the cuff, 'livery_side' for
+        one on the fuselage, so that it takes the hull's paint) or None.  -> Part strut_R"""
         from .assemble import new_part
         p0, p1 = A(p_body, float), A(p_wing, float)
         D = float(np.linalg.norm(p1 - p0))
@@ -832,7 +946,7 @@ class Wing:
         et = np.cross(a, ec)
         et = et if et[2] > 0 else -et
         ch = law(chord if np.ndim(chord) == 0 else tuple(chord), 0.0, D)
-        af = section or naca00(t, closed_te=True)
+        af = section or faired(t)
 
         def fn(uv):
             s, w = uv[:, 0], np.clip(uv[:, 1], -1, 1)
@@ -842,7 +956,7 @@ class Wing:
         if S.N(A([[0.5 * D, 0.6]]))[0] @ et < 0:
             S.sign = -1.0
         p = new_part("strut_R")
-        w = np.linspace(-1, 1, grid_count(37, 21))
+        w = round_w(grid_count(45, 25)) if section is None else np.linspace(-1, 1, grid_count(37, 21))
         ends = []                                                          # (field, span outside, span inside)
         if self.body is not None:
             ends.append(("body", self.body.implicit, 0.45 * D, -0.25))
@@ -859,7 +973,8 @@ class Wing:
             q = dict(cuffs or {})
             q = dict(q, **q.get(which, {}))
             if cuffs and q.get("length"):
-                j, _ = junction(S, f, so, si, float(q["length"]), float(q.get("height", q.get("width", 0.02))), tail=float(q.get("tail", 0.01)), fan=20, steps=11, k=(0.62, 0.55))
+                j, _ = junction(S, f, so, si, float(q["length"]), float(q.get("height", q.get("width", 0.02))), tail=float(q.get("tail", 0.01)), w=round_w(grid_count(161, 81)) if section is None else None, fan=20, steps=11,
+                                k=(0.62, 0.55))
                 p.add(j, q.get("material", material))
         p.add(m, material)
         self.info["strut"] = S
@@ -874,10 +989,10 @@ class Wing:
                 continue
             if m["horn"]:
                 sh, xn = float(m["horn"]["s"]), float(m["horn"]["x"])
-                out.append((m["y0"], sh, m["lo"], m["up"], m))
+                out.append((m.get("c0", m["y0"]), sh, m["lo"], m["up"], m))
                 out.append((sh, m["y1"], law(xn), law(xn), m))
             else:
-                out.append((m["y0"], m["y1"], m["lo"], m["up"], m))
+                out.append((m.get("c0", m["y0"]), m["y1"], m["lo"], m["up"], m))
         return sorted(out, key=lambda r: r[0])
 
     def skin(self, cutouts=(), step=0.26, around=97):
@@ -918,16 +1033,21 @@ class Wing:
             return pts
         if reg:
             Lo, Up = edges(2), edges(3)
-            rows, ss = [], []
+            rows, ss, runs = [], [], [[]]
             for v in s:
                 ends = [r for r in reg if abs(r[0] - v) < 1e-9 or abs(r[1] - v) < 1e-9]
                 variants = sorted({(round(float(r[2](v)), 6), round(float(r[3](v)), 6)) for r in ends}) or [(float(np.interp(v, *Lo.T)), float(np.interp(v, *Up.T)))]
                 if len(variants) > 1:                                             # a jump of the edge at this span: two rows, the regions' order kept
                     order = sorted(ends, key=lambda r: r[0])
                     variants = [(float(r[2](v)), float(r[3](v))) for r in order]
-                for lo, up in variants:
-                    rows.append(self._warp(base, lo, up))
+                for n_, e in enumerate(variants):
+                    if n_:
+                        runs.append([])
+                    runs[-1].append(e)
                     ss.append(v)
+            for run in runs:                                                        # one grid line per edge from jump to jump: picked row by row it could change over and leave a tongue of skin behind the edge
+                k = self._lines(base, *(A(run).mean(0)))
+                rows += [self._warp(base, lo, up, *k) for lo, up in run]
             W, s = A(rows), A(ss)
         else:
             W = np.tile(base, (len(s), 1))
@@ -967,6 +1087,11 @@ class Wing:
             w = np.linspace(-1, 1, grid_count(41, 21))
             ring = S.P(np.stack([np.full(len(w), pf.s0), w], 1))
             end = planar_cap(ring[:-1] if np.linalg.norm(ring[0] - ring[-1]) < 1e-6 else ring, -self.e_span)
+            hung = next((r[4] for r in reg if r[0] <= pf.s0 + 1e-6 and r[4]["type"] == "plain"), None)
+            if hung is not None:                                                        # a surface hinged down to the root: the end face runs from its cove forward
+                w = np.linspace(-np.sqrt(float(hung["lo"](pf.s0))), np.sqrt(float(hung["up"](pf.s0))), grid_count(41, 21))
+                ring = np.vstack([S.P(np.stack([np.full(len(w), pf.s0), w], 1)), self._pt(pf.s0, self._cove_curve(hung)(self._section(pf.s0)))[::-1][1:-1]])
+                end = planar_cap(ring, -self.e_span)
             out["ribs"] = Mesh.merge([out["ribs"], end])
         te = self._te_strip(S, s)
         if te is not None:
@@ -987,13 +1112,16 @@ class Wing:
         return v
 
     @staticmethod
-    def _warp(base, lo, up):
-        """w samples with grid lines exactly at the lower edge -sqrt(lo) and the upper edge sqrt(up)."""
-        wl, wu = -np.sqrt(lo), np.sqrt(up)
-        i, j = int(np.argmin(np.abs(base - wl))), int(np.argmin(np.abs(base - wu)))
-        i, j = min(max(i, 1), len(base) - 2), min(max(j, 1), len(base) - 2)
+    def _lines(base, lo, up):
+        """Indices of the grid lines nearest to the lower edge -sqrt(lo) and the upper edge sqrt(up)."""
+        i, j = int(np.argmin(np.abs(base + np.sqrt(lo)))), int(np.argmin(np.abs(base - np.sqrt(up))))
+        return min(max(i, 1), len(base) - 2), min(max(j, 1), len(base) - 2)
+
+    @staticmethod
+    def _warp(base, lo, up, i, j):
+        """w samples with the grid lines i and j exactly at the lower edge -sqrt(lo) and the upper edge sqrt(up)."""
         mid = len(base) // 2
-        return np.interp(base, [-1.0, base[i], base[mid], base[j], 1.0], [-1.0, wl, 0.0, wu, 1.0])
+        return np.interp(base, [-1.0, base[i], base[mid], base[j], 1.0], [-1.0, -np.sqrt(lo), 0.0, np.sqrt(up), 1.0])
 
     def _sweep(self, s, fn, hint):
         """Surface through a 2-D chord-unit curve fn(section) at every span of s, facing `hint`."""
@@ -1042,7 +1170,7 @@ class Wing:
         def plain(sec):
             s = self._s_of(sec)
             h = _Hinge(sec.airfoil, float(m["xh"](s)))
-            return h.cove(m["slot"] / sec.chord, float(m["up"](s)), float(m["lo"](s)), 0.0015 / sec.chord)[::-1]
+            return h.cove(m["slot"] / sec.chord, float(m["up"](s)), float(m["lo"](s)), LIP / sec.chord)[::-1]
         return slot if m["type"] == "slot" else plain
 
     @staticmethod
@@ -1067,7 +1195,7 @@ class Wing:
                 s = self._spans(m["y0"], m["y1"])
                 cove += [self.patch(s, m["xa"], m["xb"], True, n=5, lift=-SPOILER_PAN), wall(self.patch(s, m["xa"], m["xb"], True, n=5), SPOILER_PAN, hole=True)]
                 continue
-            y0, y1 = m["y0"], m["y1"]
+            y0, y1 = m.get("c0", m["y0"]), m["y1"]
             horn = m["horn"]
             ye = float(horn["s"]) if horn else y1
             cove.append(self._sweep(self._spans(y0, ye, 0.12), self._cove_curve(m), (1.0, 0, 0)))
@@ -1076,16 +1204,22 @@ class Wing:
             fn = self._cove_curve(m)
             for y, sg in ((y0, 1.0), (ye, -1.0)):
                 if (y == y0 and (open_(y, -0.004) or y <= self.pf.s0 + 1e-6)) or (y == ye and not horn and (open_(y, 0.004) or m.get("tip"))):
+                    d = -0.004 if y == y0 else 0.004                                    # the neighbour's cut-out goes on here; where this one reaches further forward the wall stands up to the neighbour's edge
+                    for r in others:
+                        if r[0] - 0.02 < y + d < r[1] + 0.02:
+                            xe = min(float(r[2](y)), float(r[3](y)))
+                            if xe > max(float(m["lo"](y)), float(m["up"](y))) + 0.01:
+                                ribs.append(self._rib(y, fn(self._section(y)), float(m["lo"](y)), float(m["up"](y)), sg, xe))
                     continue
                 if horn and y == ye:                                                   # inner face beside the horn: from the horn's nose to the cove
                     continue
                 ribs.append(self._rib(y, fn(self._section(y)), float(m["lo"](y)), float(m["up"](y)), sg))
             if horn:
                 xn = float(horn["x"])
-                ribs.append(self._face(self._spans(ye, y1, 0.12), xn, 1.0))
+                ribs.append(self._face(self._spans(ye, y1 + (0.004 if m["tip"] else 0.0), 0.12), xn, 1.0))         # 4 mm into the tip: no slit where the tip's own wall begins
                 af = self.pf.airfoil(ye)
-                x = np.linspace(xn, 0.5 * (float(m["lo"](ye)) + float(m["up"](ye))), 14)
-                P = np.vstack([np.stack([x, af.lower(x)], 1), np.stack([x, af.upper(x)], 1)[::-1]])
+                xl, xu = np.linspace(xn, float(m["lo"](ye)), 14), np.linspace(float(m["up"](ye)), xn, 14)
+                P = np.vstack([np.stack([xl, af.lower(xl)], 1), fn(self._section(ye))[1:-1], np.stack([xu, af.upper(xu)], 1)])          # back to the cove, in which the nose beside the horn goes on
                 ribs.append(planar_cap(self._pt(ye, P), self.e_span))
                 if not m["tip"]:
                     x = np.linspace(xn, 1.0, 20)
@@ -1093,7 +1227,15 @@ class Wing:
                     ribs.append(planar_cap(self._pt(y1, P), -self.e_span))
         return (Mesh.merge(cove) if cove else None), (Mesh.merge(ribs) if ribs else None)
 
-    def _bead(self, m, x0, x1):
+    def _chamfer(self, m, ya):
+        """Chord share at which a surface with a chamfered inner end stops, as a function of the span (1 outboard of the chamfer), or None."""
+        if not m.get("inner"):
+            return None
+        pf, (yt, d) = self.pf, m["inner"]
+        a, b = float(pf.x_le(ya) + m["xh"](ya) * pf.chord(ya)) + d, float(pf.x_le(yt) + pf.chord(yt))
+        return lambda s: np.clip((a + (b - a) * (np.asarray(s, float) - ya) / (yt - ya) - pf.x_le(s)) / pf.chord(s), 0.0, 1.0)
+
+    def _bead(self, m, x0, x1, chamfer=None):
         """Surface of a moving part: the wing's, with beads if it is corrugated."""
         if not m["corr"]:
             return self.surf, 0.14
@@ -1101,15 +1243,26 @@ class Wing:
         a, b = c.pop("x0", None), c.pop("x1", 0.985)
         lo = law(a, m["y0"], m["y1"]) if a is not None else (lambda s: np.maximum(x0(s), x1(s)) + 0.012)
         y0, y1 = m["y0"], m["y1"]
-        S = corrugate(self.surf, c["pitch"], c["depth"], lo, law(b, y0, y1), c.get("along", "s"))
+        S = corrugate(self.surf, c["pitch"], c["depth"], lo, law(b, y0, y1), c.get("along", "s"), c.get("width"))
         raw, plain = S.fn, self.surf.P
         e0, e1 = m["ends"]
 
         def fn(uv):                                                        # flat over the last 10 mm at both ends, where the end ribs are
             k = np.clip(np.minimum(uv[:, 0] - e0, e1 - uv[:, 0]) / 0.010, 0, 1)[:, None]
+            if chamfer is not None:                                                    # and toward a chamfered end
+                k = k * np.clip((chamfer(uv[:, 0]) - uv[:, 1] ** 2) * self.pf.chord(uv[:, 0]) / 0.030, 0, 1)[:, None]
             P = plain(uv)
             return P + k * (raw(uv) - P)
         S.fn = fn
+        if c.get("width") and c.get("along", "s") == "s":                    # rows of points at the feet, the flanks and the crest of every ridge, none wasted on the flat skin
+            pi, w = c["pitch"], c["width"]
+
+            def rows(a_, b_):
+                k = np.arange(np.floor(a_ / pi) - 1, np.ceil(b_ / pi) + 1)
+                q = np.sort(np.r_[tuple((k + 0.5) * pi + f * w for f in ((-0.5, 0.0, 0.5) if fast() else (-0.5, -0.25, 0.0, 0.25, 0.5)))])
+                q = q[(q > a_ + 0.002) & (q < b_ - 0.002)]
+                return np.r_[a_, q, b_]
+            return S, rows
         return S, c["pitch"] / (6 if fast() else 8)
 
     def _fill(self, m):
@@ -1135,8 +1288,8 @@ class Wing:
             nose = lambda sec: _Hinge(sec.airfoil, float(m["xh"](self._s_of(sec)))).nose(grid_count(17, 9))[::-1]
         horn = m["horn"]
         yh = float(horn["s"]) + g if horn else yb
-        m["ends"] = (ya, yh)
-        S, step = self._bead(m, fu, fl_)
+        m["ends"], chamfer = (ya, yh), self._chamfer(m, ya)
+        S, step = self._bead(m, fu, fl_, chamfer)
         # chord samples common to all pieces, so that neighbours share their corners
         xt = [float(t["xt"](0.5 * (t["y0"] + t["y1"]))) for t in m["tabs"]]
         x_front = max(float(np.max(fu(A([ya, yh])))), float(np.max(fl_(A([ya, yh])))))
@@ -1152,6 +1305,15 @@ class Wing:
             p.add(self.patch(s, x0u, x1, True, surf=Q, xs=xs), mat)
             p.add(self.patch(s, x0l, x1, False, surf=Q, xs=xs), mat)
         spans, q = [], ya
+        if chamfer:
+            yt = m["inner"][0]
+            if any(t["y0"] < yt - 1e-6 for t in m["tabs"]):
+                raise ValueError(f"{p.id}: a tab begins inboard of the chamfered end (span {yt:.3f} m at the trailing edge)")
+            strip(ya, yt, fu, fl_, chamfer)
+            face = self._face(self._spans(ya, yt, step), chamfer, 1.0, S)
+            e = face.V[face.F]
+            p.add(Mesh(face.V, face.F[np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1) > 1e-10], face.N), mat)
+            q = yt
         for t in sorted(m["tabs"], key=lambda t: t["y0"]):
             spans += [(q, t["y0"], None), (t["y0"], t["y1"], t)]
             q = t["y1"]
@@ -1170,7 +1332,7 @@ class Wing:
             if (y == yh and horn) or (y == yb and tip and not horn):
                 continue
             sec = self._section(y)
-            p.add(self._rib(y, nose(sec), float(fl_(y)), float(fu(y)), sg, float(near[0]["xt"](y)) if near else 1.0), mat)
+            p.add(self._rib(y, nose(sec), float(fl_(y)), float(fu(y)), sg, float(near[0]["xt"](y)) if near else float(chamfer(y)) if chamfer and y == ya else 1.0), mat)
         if horn:
             xn = float(horn["x"])
             fh = lambda s: xn + g / chord(s)
@@ -1178,18 +1340,21 @@ class Wing:
             s = self._spans(yh, yb, 0.10)
             for up in (True, False):
                 p.add(self.patch(s, fh, 1.0, up, xs=h_in[h_in > float(np.max(fh(s))) + 1e-3]), mat)
-            p.add(self._face(s, fh, -1.0), mat)
+            p.add(self._face(self._spans(yh, yb + (0.004 if tip else 0.0), 0.10), fh, -1.0), mat)
             x, af = np.linspace(float(fh(yh)), max(float(fu(yh)), float(fl_(yh))), 14), self.pf.airfoil(yh)
             p.add(planar_cap(self._pt(yh, np.vstack([np.stack([x, af.lower(x)], 1), np.stack([x, af.upper(x)], 1)[::-1]])), -self.e_span), mat)
             if not tip:
                 x, af = np.linspace(float(fh(yb)), 1.0, 22), self.pf.airfoil(yb)
                 p.add(planar_cap(self._pt(yb, np.vstack([np.stack([x, af.lower(x)], 1), np.stack([x, af.upper(x)], 1)[::-1][1:]])), self.e_span), mat)
-        te = self._te_strip(self.surf, self._spans(ya, yb))
+        te = self._te_strip(self.surf, self._spans(yt if chamfer else ya, yb))
         if te is not None:
             p.add(te, mat)
         if m["vane"] if m["type"] == "slot" else None:
             self._extra.take(self._vane(m))
         for t in m["tracks"]:
+            if isinstance(t, dict) and "depth" not in t:
+                self._tracks.take(self._track(m, **t))
+                continue
             if isinstance(t, dict):
                 q = dict(t)
                 fixed, moving = canoe(self, q.pop("y"), **q)
@@ -1199,6 +1364,35 @@ class Wing:
                 moving = hinge_bracket(self, float(t) + 0.011, lo + 0.025, builtins.min(lo + 0.15, 0.97), -dh, xm=xh)
             self._extra.take(fixed)
             p.take(moving)
+
+    def _track(self, m, y, reach=0.028, t=0.004):
+        """Track plate of a slotted flap: upright in the cove at span y, from its front wall along under the shroud to `reach` metres behind the lip, a dark slot and two rollers on each face.  -> Bag"""
+        sec = self._section(y)
+        c, lo, lip = sec.chord, float(m["lo"](y)), float(m["up"](y))
+        up = lambda x: np.asarray(sec.airfoil.upper(x), float)
+        H = float(sec.airfoil.thickness(lo)) * c
+        at = lambda x, deep: np.stack([np.asarray(x, float), up(np.asarray(x, float)) - np.asarray(deep, float) / c], -1)         # chord shares, metres below the upper skin
+        a, b, e = lo + 0.004 / c, lip - 0.003 / c, lip + reach / c
+        h = min(0.022, 0.24 * H)                                                 # half the plate's depth at its rear end, where the nose of the lowered flap sits
+        q = np.linspace(0.5, -0.5, 7) * np.pi
+        tip = np.stack([e + (h * np.cos(q) - h) / c, np.full(7, float(up(e)) - 1.5 * h / c) + h * np.sin(q) / c], 1)
+        P = np.vstack([at(np.linspace(a, b, 6), 0.0014), tip, at([lo + 0.45 * (e - lo), a], [3.0 * h, min(3.6 * h, 0.80 * H)])])
+        ring, n = self._pt(y, P), self.e_span
+        out = Bag([(planar_cap(ring + 0.5 * t * n, n), self.material), (planar_cap(ring - 0.5 * t * n, -n), self.material)])
+        R = np.vstack([ring, ring[:1]])
+        g = grid_surface(np.stack([R - 0.5 * t * n, R + 0.5 * t * n], 1))
+        g = g if np.sum((g.V - ring.mean(0)) * g.N) > 0 else g.flipped()
+        out.add(Mesh(g.V[g.F].reshape(-1, 3), np.arange(3 * g.nf).reshape(-1, 3)), self.material)
+        x = np.linspace(a + 0.018 / c, e - 1.1 * h / c, 6)
+        mid = np.interp(x, [a, e], [1.9 * h, 1.5 * h])
+        for sg in (1.0, -1.0):
+            A_, B_ = self._pt(y, at(x, mid - 0.0045)) + sg * (0.5 * t + 0.0006) * n, self._pt(y, at(x, mid + 0.0045)) + sg * (0.5 * t + 0.0006) * n
+            s = grid_surface(np.stack([A_, B_], 1))
+            out.add(s if s.N.mean(0) @ n * sg > 0 else s.flipped(), "black")
+            for k in (3, 5):
+                p = 0.5 * (A_[k] + B_[k])
+                out.add(cylinder(p - sg * 0.002 * n, p + sg * 0.006 * n, 0.0085, n=14), "steel_dark")
+        return out
 
     def _fill_tab(self, t):
         g, mat, p = t["gap"], self.material, t["part"]
@@ -1211,7 +1405,7 @@ class Wing:
             x = float(fx(self._s_of(sec)))
             r = 0.5 * float(sec.airfoil.upper(x) - sec.airfoil.lower(x))
             z, th = float(sec.airfoil.camber(x)), np.linspace(1.5 * np.pi, 0.5 * np.pi, 9)
-            return np.stack([x + 0.5 * r * np.cos(th), z + r * np.sin(th)], 1)
+            return np.stack([x + min(0.5 * r, 0.7 * g / sec.chord) * np.cos(th), z + r * np.sin(th)], 1)          # it stays ahead of its gap, clear of the parent's face
         xs = lim + (1 - lim) * A([0.25, 0.5, 0.75])
         for up in (True, False):
             p.add(self.patch(s, fx, 1.0, up, xs=xs), mat)
@@ -1268,11 +1462,14 @@ class Wing:
             for me in ms:
                 w.add(me, mat)
         self._add_tip(w)
-        w.take(self._extra)
+        w.take(self._extra, self._fair_bag)
         parts = [w]
         for m in self._moving:
             parts.append(m["part"])
             parts += [t["part"] for t in m["tabs"]]
+        if self._tracks.meshes:
+            flap = next(m["part"].id for m in self._moving if m["type"] == "slot")
+            parts.append(new_part(self._id("details_tracks"), detail=True, info={"carries": flap}).take(self._tracks))
         if self._whole:
             b = Bag(w.meshes)
             b.anchors = dict(w.info.get("light_anchors", {}))

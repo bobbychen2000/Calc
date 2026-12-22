@@ -1,5 +1,8 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
+**Status 2026-12-22, fix round 7 iteration 2 (section 23):** video P taken again: its turn off 28L and its corner into the hangar row are each one even turn, the patches around
+taxiway E are gone. All gates pass with no override (section 22: the yaw gate); determinism and stills re-checked. Video S was not taken again: its aircraft are unchanged on camera, its ground is not.
+
 **Status 2026-12-22, fix round 6 iteration 2 (section 21):** both snapshots taken again on the engine with the smooth height track; a second new plan gate
 checks the hero's vertical motion (0 faults in both). All gates pass with no override; determinism and stills re-checked. Re-snapshot before the final
 render if OD4 still changes the renderer.
@@ -1101,5 +1104,35 @@ earlier frames first.
 **Spot stills** (`render --pick`, hero vs scout 0.00000 m, 0 page errors; looked at; local, not committed: they show the scene clock): P 2036, 2044, 2052, 2060 (the turn-off), 2090, 2109 (the
 hold), every fifth frame from 2140 to 2245 (the crossing), 2290, 2310, 2385, 2395, 2405, 2440 (the corners on the way in), 2530, 2600, 2650, 2690, 2705, 2720, 2740, 2800 (the ramp and the stop). The nose holds the
 centreline all the way across; in the bends of the painted line after it (2290-2310, 2385) the aircraft cuts the corner by 1-2 m. The 'few metres left of the centreline' of sections 20 and 21 are gone.
+
+**Not done**: no clip and no full video.
+
+## 23. Fix round 7, iteration 2 (recheck findings Q7, Q8): even turns, no patches (2026-12-22)
+
+Causes and changes: `docs/phase2_run.md` 17.6. Changed in the pipeline: `tools/video/lib.mjs` `ENGINE_FILES` now include `js/live/paving.js` and `pave_gaps.js`, which the traffic engine imports.
+
+**Snapshot now** (`snapshot --refresh`, the whole tree): P tree **f21be41d5887** (engine files of 17.6; `sf50.glb` 49242e41, `pc12.glb` 87731cce; job and pack unchanged). The upgraded aircraft models (OD5)
+are not in it: the final render needs a new snapshot, scout and plan once they are in.
+
+**Plan P**: **all gates pass, no override**, the yaw gate included (0 reversals). Hero not drawn: 0 frames; 0 page errors. Touchdown at frame 1187 at 80.8 kt, as before.
+
+| Hero, per frame at 8 x | Recheck | Now |
+|---|---|---|
+| Turn off 28L (2019-2063) | 0.5 → 3.6 → 1.3 → 4.2°, speed 8.1 → 6.7 kt | up to 2.8°, 2.3° in the middle, up to 3.5°, then down to 0; 9.3 → 7.8 kt while it turns in, then 7.8 kt |
+| Corner into the hangar row (2380-2399) | in steps | up to 2.7°, one way, 9.7 kt |
+| Bend after the crossing (2281-2296) | - | up to 0.6° |
+
+It stands at the bar until frame 2152, turns by 1.2° as it moves off, and crosses 28R at 31° ± 1°.
+
+**Q8**: the pavement of the apron around taxiway E is one surface; the outer shoulders of the runways and taxiways stay the photograph. Taking the ground from this tree also changes the look of video S's ground.
+
+**Case S**: all positions, headings and labels of the hero from before the first frame on, and of the six other aircraft its camera sees, equal those of section 22 (hero within 2.5 mm and 0.09°, the others within half a
+pixel), read from the engine at 10 Hz with section 22's cameras. Its snapshot, scout and plan were not run again.
+
+**Determinism** (shutter 0.5): P frames 2176-2181: 6 / 6 PNGs identical between two fresh browser runs and 6 / 6 after rendering earlier frames first.
+
+**Spot stills** (`render --pick`, 59 frames, hero vs scout 0.00000 m, 0 page errors; all looked at; local, not committed: they show the scene clock): the touchdown, every fifth frame of 2020-2060 (turn-off) and
+2140-2250 (hold and crossing), 2090, 2109, 2270-2440 (13, the bends and the corner), 2531-2926 (11, the ramp and the stop). The aircraft leaves 28L in one turn onto the taxiway's line, holds that line across 28R,
+and stops between the hangars; in the two bends it cuts the painted corner by 1-2 m.
 
 **Not done**: no clip and no full video.

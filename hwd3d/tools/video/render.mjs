@@ -262,6 +262,15 @@ function yawReversals(trace, win, cuts = new Set(), lim = 8) {
     if (Math.max(up, dn) >= lim) { const g = up >= dn ? fu : fd, e = W.find(r => r[0] === g)[1], a0 = up >= dn ? Math.min(...W.filter(r => r[0] <= g).map(r => r[1])) : Math.max(...W.filter(r => r[0] <= g).map(r => r[1])); out.push({ f: g, a: +(e - a0).toFixed(1), b: +(acc - e).toFixed(1), frames: f - W[0][0] }); W = [[f, acc]]; } }
   return out;
 }
+// (round 7 iteration 3, Q5) the hero's SURGES before a stop on the ground in a scout trace: over the last 10 m it drives before standing still (< 0.3 kt) the shown speed may not rise by
+// >= 1 kt from its lowest value there, once that is below 6 kt -> [{ f (of the stop), up, lo (kt) }]. A cut restarts it. [inf: 10 m, 1 kt, 6 kt]
+function stopSurges(trace, cuts = new Set()) {
+  const out = []; let W = [], still = true;
+  for (let f = 0; f < trace.length; f++) { const q = trace[f]; if (!q || !q.found || !q.ground || cuts.has(f)) { W = []; still = true; if (!q || !q.found || !q.ground) continue; }
+    const p = W[W.length - 1]; W.push({ s: (p ? p.s : 0) + (p ? Math.hypot(q.x - p.x, q.z - p.z) : 0), x: q.x, z: q.z, v: q.gs }); while (W.length > 2 && W[W.length - 1].s - W[1].s > 10) W.shift();
+    if (q.gs < 0.3) { if (!still && W[W.length - 1].s > W[0].s + 1) { let lo = 1e9, up = 0, l0 = 0; for (const r of W) { if (r.v < lo) lo = r.v; else if (lo < 6 && r.v - lo > up) { up = r.v - lo; l0 = lo; } } if (up >= 1) out.push({ f, up: +up.toFixed(1), lo: +l0.toFixed(1) }); } still = true; W = []; } else if (q.gs > 0.6) still = false; }
+  return out;
+}
 async function plan() {
   const { M, m } = await snap(); const TL = timeline(m.buildTimeline);
   const raw = fs.readFileSync(P('trace.json')); const { trace, events, scoutKey: sk } = JSON.parse(raw);
@@ -308,6 +317,10 @@ async function plan() {
   { const Y = yawReversals(trace, FPS, new Set(TL.frames.map((q, i) => (q && q.cut ? i : -1)).filter(i => i >= 0))), lim = (job.gates && job.gates.yawRev && job.gates.yawRev.max) ?? 0;
     log(`heading reversals on the ground (>= 8 deg one way and back within 1 s of video): ${Y.length}${Y.length ? ' - ' + Y.map(r => `frame ${r.f}: ${r.a} / ${r.b} deg`).join('; ') : ''}`);
     if (Y.length > lim) fails.push(`hero heading reversal on the ground x${Y.length} (first at frame ${Y[0].f}: ${Y[0].a} / ${Y[0].b} deg)`); }
+  // (round 7 iteration 3, Q5) and its last metres before a stop: one falling speed; limit 0, job.gates.stopSurge = { max, why } overrides
+  { const Z = stopSurges(trace, new Set(TL.frames.map((q, i) => (q && q.cut ? i : -1)).filter(i => i >= 0))), lim = (job.gates && job.gates.stopSurge && job.gates.stopSurge.max) ?? 0;
+    log(`speed surges before a stop on the ground (>= 1 kt within the last 10 m): ${Z.length}${Z.length ? ' - ' + Z.map(r => `frame ${r.f}: +${r.up} kt from ${r.lo}`).join('; ') : ''}`);
+    if (Z.length > lim) fails.push(`hero speed surge before a stop x${Z.length} (frame ${Z[0].f}: +${Z[0].up} kt from ${Z[0].lo})`); }
   // the caption of every frame (pill + phase line, held >= 0.5 s of video), deduplicated
   const cap = m.captionTrack(trace, { fps: FPS, ...(job.caption || {}), cuts: shots.map(s => s.f0).filter(f => f > 0) }); const tab = [], ix = new Map(), capIdx = cap.map(c => { const k = JSON.stringify([c.phase, c.cls, c.text, c.sub]); if (!ix.has(k)) { ix.set(k, tab.length); tab.push({ phase: c.phase, cls: c.cls, text: c.text, sub: c.sub }); } return ix.get(k); });
   const held = cap.filter(c => c.held).length;

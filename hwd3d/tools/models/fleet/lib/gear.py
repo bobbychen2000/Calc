@@ -398,19 +398,19 @@ def oleo_main(p_top, p_axle, r_cyl, r_piston, stroke_shown, links="aft", fairing
     return b.add(tube(smooth_path(P, 5), 0.0038, 8), "black")
 
 
-def _fork(kind, crown, d, X, tyre_d, tyre_w, r_p, twin, material, arm_side):
+def _fork(kind, crown, d, X, tyre_d, tyre_w, r_p, twin, material, arm_side, tuck=0.0):
     """Fork from the crown (on the strut axis, just over the tyre) to the axle X.  -> Bag"""
     b = Bag()
     top = X[2] + 0.5 * tyre_d
     if kind == "twin":
         b.add(arm([crown - 0.02 * d, 0.5 * (crown + X), X - [0, 0, 1.1 * r_p]], [[1.4 * r_p, 1.35 * r_p], [1.35 * r_p, 1.25 * r_p], [1.2 * r_p, 1.2 * r_p]], e=2.3), material)
         return b.add(rod(X - [0, 1.7 * r_p, 0], X + [0, 1.7 * r_p, 0], 1.3 * r_p), material)
-    w = 0.5 * tyre_w + 0.020
+    w = 0.5 * tyre_w + 0.020 - 0.5 * tuck
     kh = max(1.0, r_p / 0.021)
     sides = (-1, 1) if kind == "two" else (arm_side,)
     f = u1(A(1.0, 0, 0) - d[0] * d)
     for sg in sides:
-        q = [crown + 0.004 * d * 0, crown + [0, sg * 0.45 * w, -0.002], [crown[0] + 0.25 * (X[0] - crown[0]), sg * 0.94 * w, top - 0.012], [X[0] + 0.35 * (crown[0] - X[0]), sg * w, 0.45 * top + 0.55 * X[2]],
+        q = [crown + 0.004 * d * 0, crown + [0, sg * 0.45 * w, -0.002 - 0.6 * tuck], [crown[0] + 0.25 * (X[0] - crown[0]), sg * 0.94 * w, top - 0.012 - tuck], [X[0] + 0.35 * (crown[0] - X[0]), sg * w, 0.45 * top + 0.55 * X[2]],
              [X[0], sg * w, X[2] - 0.020 * kh]]
         b.add(arm(smooth_path(q, 2 if fast() else 4), A([[0.034, 0.0165], [0.032, 0.0150], [0.026, 0.0115], [0.022, 0.0095], [0.021, 0.0090], [0.017, 0.0085]]) * kh, fore=f), material)
         b.add(rod(X + [0, sg * (w - 0.004), 0], X + [0, sg * (w + 0.013), 0], 0.016 * kh), "steel").add(hex_nut(X + [0, sg * (w + 0.012), 0], (0, sg, 0), 0.0115 * kh, 0.007), "steel_dark")
@@ -420,30 +420,32 @@ def _fork(kind, crown, d, X, tyre_d, tyre_w, r_p, twin, material, arm_side):
 
 
 def oleo_nose(p_top, p_axle, fork="two", r_cyl=0.030, r_piston=0.021, stroke_shown=0.10, tyre_d=0.0, tyre_w=0.0, rim_d=0.0, twin=0.0, links="aft", pedal_deg=10.0, max_deg=None,
-              damper=True, lamp=None, bar=None, trail=0.0, arm_side=-1, material="gear_leg", style=None, n=64, **wheel_kw):
+              damper=True, lamp=None, bar=None, trail=0.0, arm_side=-1, material="gear_leg", style=None, n=64, crown=0.030, link_lift=0.0, tuck=0.0, **wheel_kw):
     """Nose strut from p_top (on the airframe) to the axle.
       fork        'one' (single-sided arm, on arm_side) | 'two' (yoke) | 'twin' (axle through the strut foot, two wheels `twin` apart)
       links       torque links on 'aft' | 'fwd' | None;  damper = shimmy damper;  bar = steering rods up to the firewall [(p0, p1)] or None
       pedal_deg   steering angle at full rudder (a castering nose too: the angle it trails at [inf], design 2.2)
       lamp        dict(p=, r=[, d=, housing=, src=]) taxi lamp on the strut -> anchor 'taxi', or None;  a list of dicts: several lamps, the first has the anchor
       trail       the axle lies this far behind the strut's axis (m);  style, n, wheel_kw as wheel_set()
+      crown       height of the fork's crown over the tyre (m), small when a wheel fairing covers it;  link_lift = the torque links end this far above the crown (m), clear of a fairing;
+                  tuck = the fork's shoulders sit this much lower and half as much closer to the tyre (m), to go inside a fairing
     -> [Part gear_nose (no pivot; retract_leg gives it one), Part nose_steer (kind 'steer', axis down the strut: piston, fork, wheel)]"""
     T = A(p_top)
     X = A([p_axle[0], p_axle[1], tyre_d / 2 - SQUAT if p_axle[2] is None else p_axle[2]])
     d = u1(X - [trail, 0, 0] - T)
     at = lambda z: T + (z - T[2]) / d[2] * d
-    crown = at(X[2] + 0.5 * tyre_d + 0.030) if fork != "twin" else at(X[2] + 2.2 * r_piston)
+    crown = at(X[2] + 0.5 * tyre_d + float(crown)) if fork != "twin" else at(X[2] + 2.2 * r_piston)
     Lc = float(np.linalg.norm(crown - T))
     s1 = Lc - stroke_shown                                                              # lower end of the cylinder
     P = lambda s: T + s * d
     fix, st = Bag(), Bag()
     fix.add(rev([(0, 0), (0, r_cyl), (s1 - 0.034, r_cyl), (s1 - 0.030, 1.16 * r_cyl), (s1 - 0.004, 1.16 * r_cyl), (s1, 1.08 * r_cyl), (s1, r_piston)], T, d), material)
     st.add(rod(P(s1 - 0.015), P(Lc), r_piston, cap=False), "chrome")
-    st.take(_fork(fork, crown, d, X, tyre_d, tyre_w, r_piston, twin, material, arm_side))
+    st.take(_fork(fork, crown, d, X, tyre_d, tyre_w, r_piston, twin, material, arm_side, tuck))
     f = u1(A(1.0, 0, 0) - d[0] * d)
     if links:
         x = f if links == "aft" else -f
-        p0, p1 = P(s1 - 0.046) + 1.10 * r_cyl * x, P(Lc) + 1.35 * r_piston * x
+        p0, p1 = P(s1 - 0.046) + 1.10 * r_cyl * x, P(Lc - link_lift) + 1.35 * r_piston * x
         st.take(torque_links(p0, p1, 0.60 * np.linalg.norm(p1 - p0) + 0.010, x, 0.80 * r_cyl, material))
         st.add(*_collar(P(s1 - 0.046), d, 1.22 * r_cyl, 0.020, material))
     if damper:
@@ -510,12 +512,15 @@ def castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_d
 
 
 # ------------------------------------------------------------------------------------------------ wheel fairing
-def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.55, leg=None, split_z=None, material="livery_side", tyre_size=None, max_x=0.40, tail_w=None, gap=0.012, n_top=2.05):
+def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.55, leg=None, split_z=None, material="livery_side", tyre_size=None, max_x=0.40, tail_w=None, gap=0.012, n_top=2.05, lines=None):
     """Wheel fairing round a wheel as a Body, so that it carries the livery: length L, width W, height H (m); lower edge cut_z above the ground, open over the tyre with an inner
     reveal; nose_x = share of L ahead of the axle; tail 'pointed' | 'blunt'; top = share of H above the axle; leg = (r_fore, r_side) hole for the leg on top or None; split_z = height of the
     parting line (seam) or None.
       tyre_size  (diameter, width) of the wheel inside: the slot in the floor is `gap` wider than it (None: guessed from the axle's height and W)
       n_top      exponent of the upper half's section (2 = ellipse, 2.5 = squarer);  max_x = share of L where it is thickest;  tail_w = share of the thickness left at the tail (None: 0.45 blunt, 0.03 pointed)
+      lines      dict(crown=[(dx, dz)], keel=[(dx, dz)], half=[(dx, w)], corners=dict(crown=(dx, ...), keel=(dx, ...))): the fairing's own side view and half widths in metres from the axle, front to rear,
+                 in place of L, W, H, nose_x, top, tail and max_x (a chamfered tail, a straight ramp in front); corners = where a line bends sharply.  Crown and keel meet at the front; behind, what is left
+                 between them is closed by a flat end.  cut_z = height of the keel over the ground at the axle
     A tyre that would stand out of the fairing raises ValueError with the missing millimetres.
     -> (Bag, Body in parked axes built about y = 0: a main wheel's fairing lies at y + p_axle[1])"""
     from .body import Body
@@ -536,7 +541,19 @@ def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.5
     q = np.maximum(k - np.abs(keel - cut_z), 0) / k
     keel = np.where(shape > 0, np.minimum(np.maximum(keel, cut_z) + q * q * k * 0.25, zc), zc)
     flat = np.clip((cut_z - (zc - (zc[0] - zb) * shape)) / (0.35 * H), 0, 1)              # where the floor cuts deep, the lower half is squarer
-    B = Body(crown=list(zip(x, crown)), keel=list(zip(x, keel)), half=list(zip(x, 0.5 * W * shape)), zmw=list(zip(x, np.maximum(zc, keel + 0.25 * (crown - keel)))), n_top=n_top,
+    if lines:
+        q_ = {n_: A(lines[n_]) for n_ in ("crown", "keel", "half")}
+        x0, x1, blunt = X[0] + q_["crown"][0, 0], X[0] + q_["crown"][-1, 0], True
+        L, W = x1 - x0, 2 * float(q_["half"][:, 1].max())
+        for n_ in ("crown", "keel"):
+            q_[n_] = q_[n_] + [X[0], X[2]]
+        q_["half"] = q_["half"] + [X[0], 0.0]
+        x = np.unique(np.r_[q_["crown"][:, 0], q_["keel"][:, 0], np.linspace(x0, x1, 15)])
+        up, lo = np.interp(x, *q_["crown"].T), np.interp(x, *q_["keel"].T)
+        cr = {n_: tuple(X[0] + float(v) for v in w_) for n_, w_ in dict(lines.get("corners", {})).items()}
+        deep = np.clip((up - lo) / float((up - lo).max()), 0, 1)
+        B = Body(crown=q_["crown"], keel=q_["keel"], half=q_["half"], zmw=list(zip(x, 0.52 * up + 0.48 * lo)), n_top=n_top, n_bot=list(zip(x, 2.4 + 6.0 * deep ** 2)), creases=dict(cr, zmw=tuple(sorted({v for w_ in cr.values() for v in w_}))), ends=("tip", "open"))
+    B = B if lines else Body(crown=list(zip(x, crown)), keel=list(zip(x, keel)), half=list(zip(x, 0.5 * W * shape)), zmw=list(zip(x, np.maximum(zc, keel + 0.25 * (crown - keel)))), n_top=n_top,
              n_bot=list(zip(x, 2.1 + 1.6 * flat)), ends=("tip", "open" if blunt else "tip"))
     td, twd = tyre_size or (2.05 * X[2], 0.62 * W)
     y0 = X[1]                                                                           # the Body is symmetric about y = 0; it is moved to the wheel afterwards
@@ -568,21 +585,17 @@ def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.5
         if pcs.get(nm) is not None:
             w = rim(pcs[nm], 0.018 if nm == "slot" else 0.006)
             b.add(w.flipped() if w is not None else None, "black")
-    xs = np.linspace(x0 + 0.05 * L, x1 - (0.0 if blunt else 0.06 * L), 14)                # dark inside, seen past the tyre
-    t = np.linspace(0, 1, 25)[:-1]
-    I = A([B.section(np.full(24, xx), t) for xx in xs])
-    cen = I.mean(1, keepdims=True)
-    I = cen + (I - cen) * 0.955
-    inner = surface(I, True, ("from", I.reshape(-1, 3).mean(0))).flipped()
-    keep = field(inner.V[inner.F].mean(1)) > 0.006
-    b.add(Mesh(inner.V, inner.F[keep], inner.N).compact(), "black")
+    for nm, deep in (("slot", 0.016), ("leg", 0.005)):                                      # a dark floor just inside every opening, the tyre and the leg come through it: nothing of the inside shows
+        if pcs.get(nm) is not None:
+            q = B.surf.finish(pcs[nm], -deep)
+            b.add(Mesh(q.V, q.F, q.N), "black")
     if blunt:
         r = B.section(np.full(48, x1), np.arange(48) / 48)
         c = r.mean(0)
         rr = [c + (r - c) * f + [dx, 0, 0] for f, dx in ((1.0, 0.0), (0.985, 0.0035), (0.95, 0.005), (0.5, 0.006))]                    # softly rounded edge
         b.add(surface(A(rr), True, (1, 0, 0)), material).add(fan(rr[-1], (1, 0, 0)), material)
     if split_z is not None:
-        xs = np.linspace(x0, x1, 4000)
+        xs = np.linspace(x0, x1 if not lines else min([x1, *(v for w_ in cr.values() for v in w_ if v > X[0])]), 4000)          # not round a chamfered tail
         on = xs[B.side_y(xs, np.full(4000, split_z)) > 1e-4]
         xs = on[0] + 2e-4 + (on[-1] - on[0] - 4e-4) * np.linspace(0, 1, 160) ** 2 if len(on) else on
         for sg in (-1, 1) if len(on) else ():

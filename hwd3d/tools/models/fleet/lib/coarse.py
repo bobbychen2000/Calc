@@ -99,7 +99,7 @@ def _w_samples(nw):
 
 def far_wing(wing, ns=2, nw=9, s0=None, s1=None, both=True, without=()):
     """A Wing: ns spans per panel between planform breaks, nw points round the section, closed tip; both = also the port side; without = flap Parts of this wing that are far shapes of their own
-    (far_flap): their room is left out.  -> Bag (the wing's material)"""
+    (far_flap): their room is left out.  A cut-out between two chamfered elevators (tail.elevator inner=) is cut out here too.  -> Bag (the wing's material)"""
     from .body import sound
     pf = wing.pf
     a, b = pf.s0 if s0 is None else float(s0), pf.s1 if s1 is None else float(s1)
@@ -108,17 +108,22 @@ def far_wing(wing, ns=2, nw=9, s0=None, s1=None, both=True, without=()):
         f = wing.body.implicit(wing.surf.P(np.stack([np.repeat(q, 21), np.tile(w, 120)], 1))).reshape(120, 21).max(1)
         a = max(a, float(q[f < -0.02].max(initial=a)))                             # the last span whose whole section is inside; a wing over the cabin goes through
     gone = [wing._record(p) for p in without]
-    marks = sorted({q for q in pf.rows[1:-1, 0] if a + 0.02 < q < b - 0.02} | {m[k] for m in gone for k in ("y0", "y1") if a + 1e-6 < m[k] < b - 1e-6})
+    notch = next((r for r in wing._moving if r.get("inner")), None)
+    marks = sorted({q for q in pf.rows[1:-1, 0] if a + 0.02 < q < b - 0.02} | {m[k] for m in gone for k in ("y0", "y1") if a + 1e-6 < m[k] < b - 1e-6} | ({notch["inner"][0]} if notch else set()))
     w, out = _w_samples(nw), Bag()
     for p, q in zip([a, *marks], [*marks, b]):
         s = np.linspace(p, q, ns + 1)
         m = next((r for r in gone if r["y0"] < 0.5 * (p + q) < r["y1"]), None)
         g = _rows(wing, s, w)
-        if m is not None:                                                              # cut off along the slot: the points behind it move onto the cut
+        edge = (lambda y: _slot_share(m, y)) if m is not None else None
+        if notch and q <= notch["inner"][0] + 1e-9:                                      # from the hinge at the root straight out to the trailing edge
+            f = wing._chamfer(notch, a)
+            edge = lambda y: min(float(f(y)), 0.9999)
+        if edge is not None:                                                           # cut off along the slot: the points behind it move onto the cut
             V = g.V.reshape(len(s), len(w), 3).copy()
             faces = []
             for i, y in enumerate(s):
-                x = _slot_share(m, y)
+                x = edge(y)
                 up, lo = _at_share(V[i].copy(), w, x)
                 V[i][(w > 0) & (w * w >= x)], V[i][(w < 0) & (w * w >= x)] = up, lo
                 faces.append([lo, up])

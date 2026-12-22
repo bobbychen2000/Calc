@@ -356,7 +356,7 @@ def mound(p, ax, hx, hy, h, e=2.6, n=None, rows=5, skirt=0.0):
     r = (np.abs(c) ** e + np.abs(s) ** e) ** (-1 / e)
     q = np.sin(np.linspace(0, np.pi / 2, rows))
     w = np.sqrt(np.maximum(1 - q ** 2, 0))
-    w[-1] = 0.02
+    w[-1] = min(max(0.02, 0.0006 / min(hx, hy)), 0.3)                       # the flat top stays wide enough for the packer's 0.12 mm weld
     P = A(p) + (hx * w[:, None] * c * r)[..., None] * a + (hy * w[:, None] * s * r)[..., None] * l + (h * q)[:, None, None] * k
     if skirt:
         P = np.vstack([P[:1] - skirt * k, P])
@@ -565,6 +565,20 @@ def hinge(p, n, along=(1.0, 0.0, 0.0), size=(0.06, 0.012), material="slot_upper"
     return b
 
 
+def hinge_cover(p, n, along=(1.0, 0.0, 0.0), size=(0.26, 0.044, 0.014), material="livery_side"):
+    """Streamlined cover over an external door hinge: a drop lying on the skin, blunt end at p, pointed end `size[0]` further along; size = (length, width, height) m.  -> Bag"""
+    a, l, k = axes_of(n, along)
+    p, (L, W, H) = A(p), size
+    r = 0.5 * W / L                                                                  # the blunt end is half a circle
+    s = np.r_[r * (1 - np.cos(np.linspace(0, np.pi / 2, 6))), np.linspace(r, 1.0, 9)[1:]]
+    u = np.clip((s - r) / (1 - r), 0, 1)
+    w = np.where(s < r, np.sqrt(np.clip(1 - ((r - s) / r) ** 2, 0, 1)), 1 - u ** 1.25).clip(0.03)
+    th = np.linspace(-0.5 * np.pi, 0.5 * np.pi, 13)
+    lift = H * np.minimum(w, 1.0) ** 0.8
+    P = p + (L * s)[:, None, None] * a + (0.5 * W * w)[:, None, None] * np.sin(th)[None, :, None] * l + (lift[:, None] * np.cos(th)[None] - 0.004)[..., None] * k
+    return Bag([(surface(P, False, tuple(k)), material)])
+
+
 def louvre(p, n, along=(1.0, 0.0, 0.0), n_slots=6, size=(0.05, 0.006), pitch=0.018, material="vent_dark", hood=None):
     """Group of slots behind one another along `along` (each size[0] long across it, size[1] open), or a NACA inlet with n_slots = 0 (size = length, width).  hood = paint of the stamped
     hoods in front of the slots ('livery_side'), None = plain slots.  -> Bag"""
@@ -764,7 +778,7 @@ def _colour(c):
 def beacon(p, n, kind="beaconTop", colour="red", r=0.035, h=0.05, src=""):
     """Anti-collision beacon: lens dome on a base ring, lamp inside.  kind 'beaconTop' | 'beaconBot' | 'strobeTail'.  src = basis line with [obs] / [inf].  -> Bag with the anchor"""
     p, k = A(p), u1(n)
-    b = Bag([(rev([(-0.004, 1.22 * r), (0.004, 1.22 * r), (0.007, 1.14 * r), (0.007, 1.0 * r)], p, k), "metal")])
+    b = Bag([(rev([(-0.014, 0), (-0.014, 1.12 * r), (0.004, 1.22 * r), (0.007, 1.14 * r), (0.007, 1.0 * r)], p, k), "metal")])
     b.add(_dome(p + 0.006 * k, k, r, h), "lens").add(rev([(0.0065, 0.96 * r), (0.0065, 0)], p, k), "steel_dark")
     b.add(rev([(0.006, 0.80 * r), (0.55 * h, 0.76 * r), (0.80 * h, 0.55 * r), (0.90 * h, 0.25 * r), (0.90 * h, 0)], p, k, crease=60), _colour(colour))
     return b.lamp(kind, p + 0.5 * h * k, colour, src)
@@ -773,7 +787,7 @@ def beacon(p, n, kind="beaconTop", colour="red", r=0.035, h=0.05, src=""):
 def strobe(p, n, kind, r=0.018, h=0.02, src=""):
     """White strobe lamp: 'strobeL' | 'strobeR' | 'strobeTail'.  -> Bag with the anchor"""
     p, k = A(p), u1(n)
-    b = Bag([(rev([(-0.003, 1.2 * r), (0.002, 1.2 * r), (0.0035, 1.1 * r), (0.0035, 0.98 * r)], p, k), "metal"), (_dome(p + 0.003 * k, k, r, h, 5), "lens")])
+    b = Bag([(rev([(-0.008, 0), (-0.008, 1.12 * r), (0.002, 1.2 * r), (0.0035, 1.1 * r), (0.0035, 0.98 * r)], p, k), "metal"), (_dome(p + 0.003 * k, k, r, h, 5), "lens")])
     b.add(rev([(0.002, 0.62 * r), (0.55 * h, 0.58 * r), (0.72 * h, 0.3 * r), (0.72 * h, 0)], p, k, crease=60), "light_white")
     return b.lamp(kind, p + 0.5 * h * k, "white", src)
 
@@ -795,7 +809,7 @@ def nav_lamp(p, n, kind, r=0.020, h=0.022, teardrop=0.0, src="", aft=(1.0, 0.0, 
         q = p - 0.13 * L * a + 0.55 * w * k
         b.add(_dome(q - 0.4 * r * k, k, 0.45 * r, 0.8 * r, 5), _colour(colour))
         return b.lamp(kind, q, colour, src)
-    b.add(rev([(-0.003, 1.22 * r), (0.002, 1.22 * r), (0.0035, 1.12 * r), (0.0035, 0.98 * r)], p, k), "metal").add(_dome(p + 0.003 * k, k, r, h, 6), "lens")
+    b.add(rev([(-0.008, 0), (-0.008, 1.14 * r), (0.002, 1.22 * r), (0.0035, 1.12 * r), (0.0035, 0.98 * r)], p, k), "metal").add(_dome(p + 0.003 * k, k, r, h, 6), "lens")
     b.add(_dome(p + 0.003 * k, k, 0.70 * r, 0.72 * h, 5), _colour(colour))
     return b.lamp(kind, p + 0.5 * h * k, colour, src)
 

@@ -37,8 +37,9 @@ def fin(pf, body=None, tip="round", tip_kw=None, fairing=None):
 def rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006):
     """Rudder of a fin between heights z0 and z1, hinge at chord share xh (one number or (at z0, at z1)); range = (-port, +starboard) deg; horn = dict(s, x) mass-balance
     horn above s; foot = [(x, z)] outline of a foot that runs down behind the tail cone (its top edge on z0, listed any way round), or None.  Registered in the fin.
+    With a foot the fixed fin ends at the hinge line down to its first station: nothing of it is left inside the foot.
     -> Part 'rudder' (tab: fin.tab(rudder, ...))"""
-    p = fin_.plain(z0, z1, xh, kind="rudder", range=range, horn=horn, corrugated=corrugated, gap=gap)
+    p = fin_.plain(z0, z1, xh, kind="rudder", range=range, horn=horn, corrugated=corrugated, gap=gap, root_open=foot is not None)
     if foot is not None:
         fin_._late.append(lambda: p.take(_foot(fin_, z0, law(xh, z0, z1), foot, gap)))
     return p
@@ -95,7 +96,8 @@ def _foot(fin_, z0, xh, outline, gap):
     if S.N(A([[0.5 * (zl + z0), 0.6]]))[0, 1] < 0:
         S.sign = -1.0
     zs = np.unique(np.r_[zl + R * (1 - np.cos(np.linspace(0, np.pi / 2, 9))), np.linspace(zl + R, z0 + gap, max(4, int((z0 - zl) / 0.05)))])
-    return Bag([(S.grid(zs, np.linspace(-1, 1, 2 * k - 1)), "livery_side")])
+    ring = S.P(np.stack([np.full(2 * k - 1, zs[-1]), np.linspace(-1, 1, 2 * k - 1)], 1))                 # closed on top: a foot may reach further aft than the rudder above it
+    return Bag([(S.grid(zs, np.linspace(-1, 1, 2 * k - 1)), "livery_side"), (planar_cap(ring[:-1] if np.linalg.norm(ring[0] - ring[-1]) < 1e-6 else ring, (0, 0, 1.0)), "livery_side")])
 
 
 # ------------------------------------------------------------------------------------------------ stabiliser, elevators
@@ -114,13 +116,16 @@ def stabiliser(pf, body=None, trim=None, tip="round", tip_kw=None, fairing=None)
     return H
 
 
-def elevator(stab, y0, y1, xh, range, horn=None, corrugated=None, tab=None, tab_side="R", gap=0.006):
+def elevator(stab, y0, y1, xh, range, horn=None, corrugated=None, tab=None, tab_side="R", gap=0.006, inner=None):
     """Elevator halves of a stabiliser: hinge at chord share xh; range = (-up, +down) deg; tab = dict(y0, y1, xt, gearing, range) on tab_side 'R' | 'L' | 'both'.
+      inner   (span at the trailing edge, metres behind the hinge) chamfered inner ends, the V-shaped cut-out in which a rudder below or between them swings: y0 is then the inner end at the hinge, just
+              outside the fuselage, and the fixed tailplane ends at the hinge line over the whole span.  Without it the fixed tailplane runs back to the trailing edge inboard of y0: right only where
+              no rudder swings there (under the bullet of a T-tail)
     -> [Part elevator_R, elevator_L, elevator_tab_...] (both sides at once, because the tab is on one side only); they get their geometry when the stabiliser is built"""
     from .assemble import mirrored
     if tab_side not in ("R", "L", "both"):
         raise ValueError("elevator: tab_side 'R' | 'L' | 'both'")
-    R = stab.plain(y0, y1, xh, kind="elevator", range=range, horn=horn, corrugated=corrugated, gap=gap)
+    R = stab.plain(y0, y1, xh, kind="elevator", range=range, horn=horn, corrugated=corrugated, gap=gap, inner=inner)
     if stab._trim:
         R.parent = "stabilizer"
     out, m = [R], stab._record(R)

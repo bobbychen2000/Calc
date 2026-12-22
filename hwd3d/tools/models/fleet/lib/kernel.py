@@ -199,7 +199,7 @@ def _laplacian(m):
     A_ = coo_matrix((np.concatenate(W), (np.concatenate(I), np.concatenate(J))), shape=(n, n)).tocsr()
     edge = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
     _, inv, cnt = np.unique(edge, axis=0, return_inverse=True, return_counts=True)
-    border = np.zeros(n, bool)
+    border = np.bincount(F.ravel(), minlength=n) == 0                                  # a point no triangle uses (its slivers vanished in _join) has no equation: it stays where it is
     border[edge[cnt[inv.ravel()] == 1].ravel()] = True
     return diags(np.asarray(A_.sum(1)).ravel()) - A_, border
 

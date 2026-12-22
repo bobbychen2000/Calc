@@ -34,7 +34,7 @@ single with one call per part. There must never be a `types/__init__.py`: a pack
   schema is in the header of `lib/params.py`. A row with `value: null` and a `basis` line carries a fitted table or a modelling choice.
 - **Never committed:** readings digitised from manufacturer drawings (they stay in `out/` or `refs/cache/local/models/`). A committed table is our own fitted line, tagged inf.
 - **`ctx`:** `.att` (Attitude), `.fast`, `.out`, `.options`, `.use(call, stand_in)`: runs the stand-in while a library function is a stub and lists it; `.checks`: append rows of `lib/verify.py` that need the type's Body and
-  Wing (`surface_travel`, `gear_sweep`, `interior_inside`, `planform_area`); `.body`, `.root`: set them and the layouts are checked against the fuselage and the wing root.
+  Wing (`movers_clear`, `surface_travel`, `gear_sweep`, `interior_inside`, `planform_area`); `.body`, `.root`: set them and the layouts are checked against the fuselage and the wing root.
 - **Result:** all parts in *parked* axes.
 
 ## Shapes: what to know before drawing one
@@ -124,11 +124,60 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 3. Windows are cut in one step (`Opening`), so 1.3's "pane, frame, reveal" come from `glaze()` after `Body.skin()`.
 4. `Attitude`: several facts files give level drawings and a parked angle; tyres stand on z = 0 after it.
 5. Fixed gear uses the ids `gear_main_*`, `gear_nose` without a pivot; `nose_steer` hangs under `gear_nose` in both cases.
-6. `box` rows of a Body are `(x, q, r_top, r_bot)`. Wing and tail stations are given at the chord share `ref` (0.25), twist about it.
+6. `box` rows of a Body are `(x, q, r_top, r_bot[, q_bot])`. Wing and tail stations are given at the chord share `ref` (0.25), twist about it.
 7. H of a helicopter includes the main rotor head, not the blades or the tail rotor. Parts tagged `detail` count in no overall dimension.
 8. A palette's numbers stand in `lib/livery.py` for the check pictures and in `js/aircraft/livery_tables.js` for the app.
 9. Glass of the far shape stands 20 mm (not 5) outside the true skin: the coarse body may bulge by up to its 40 mm where the skin is hollow (rear windows).
 10. `H.build()[:1] + elevator(...)`: the elevators of both sides come from `tail.elevator`, because a trim tab sits on one side only.
+
+## Change list (after the freeze: additions and repairs, nothing renamed)
+
+**T1, pilot type C172, 2026-12-22**
+
+| file | change |
+|---|---|
+| `body.py` | `box` rows may carry a fifth column `q_bot`: the lower half's own rounded-box share (an arched windshield over a slab-sided hull; one share for both halves left a dent in the belly) |
+| `prop.py` | the nose bowl follows a cowl that already runs down to the spinner (raked chin) instead of bulging below it; `cowling(back_line=, front_line=)` for joints that are not a straight cut at one station, their fasteners on the upper half only, the joint's line without a hole where the bowl ends; finer screen in the chin opening; fins behind the inlets no longer mirror the sky; `spinner`: a dark core, so that no back face shows through the blade cut-outs; `exhaust_stub`: wall 3.5 mm (L1 is only good to 1.5 mm) |
+| `gear.py` | `oleo_nose(crown=, link_lift=)` for a fork inside a wheel fairing; `pant`: a dark floor just inside the slot and the leg hole takes the place of the liner (which had gaps and cost three times the triangles) |
+| `wing.py` | `corrugate(width=)` and `corrugated=dict(pitch, depth, width)`: narrow crimped ridges with flat skin between, rows of points only where the ridge turns (sharper than waves and fewer triangles); two cut-outs that touch (flap and aileron): the deeper one gets its end wall up to the neighbour's edge; lamp covers lie in the skin, not 0.3 mm over it |
+| `tail.py` | the foot of a rudder is closed on top where it reaches further aft than the rudder |
+| `surf.py` | two repairs of `sf50_surf.py` ported: `metric` keeps the plain value where the field jumps (a stray piece of panel line), `cut` refuses a mesh that was lifted off its surface before the cut |
+| `kernel.py` | `soap_film`, `dome`: a point that no triangle uses any more stays where it is (singular matrix: the smoke test's `--fast` build broke off in a lamp bay) |
+| `details.py` | `mound`: its flat top survives the packer's weld (opposed triangles); `beacon`, `strobe`, `nav_lamp`: bases closed underneath and 8-14 mm deep |
+
+**T1 again, after the review of the pilot, 2026-12-22**
+
+| file | change |
+|---|---|
+| `verify.py` | **`movers_clear(parts, P)`: every moving surface, the steered wheel and the propeller against every other part**, triangle against triangle, at rest, at both limits, flaps at every setting, elevators as they hang when parked, and the pairs that meet with both deflected. Call it in every type. (`surface_travel` asks the fuselage only: the rudder of the pilot cut the tailplane and all checks passed.) `test_fleet.mjs` repeats it on the packed file. A fitting on which a mover runs names it: `info={"carries": "flap_R"}` |
+| `tail.py`, `wing.py` | `elevator(inner=(span at the trailing edge, metres))`, `plain(inner=, root_open=)`: chamfered inner ends, the V-shaped cut-out in which the rudder swings; the fixed tailplane ends at the hinge line over the whole span. **Any type with a rudder between its elevators needs it.** A rudder with a `foot` leaves no fixed fin behind the hinge below it |
+| `wing.py` plain surfaces | the lips of the fixed skin end where nose and skin clear them at every angle (they touched at rest, 790 crossings on one aileron); a pair of hinge shares gives a hinge line that is straight in space (it bowed by 8 mm); one grid line per cut-out edge along a whole run (a tongue of skin was left behind the rudder's hinge); 17 instead of 5 sections for the tangent points (a hairline along the hinge) |
+| `wing.py` `junction` | both edges stand 0.5 mm over the skins and are turned down into them (`lift`): no nicks where a rounder skin came through between two points; `cut_off`: a fairing that ends at a cove gets flat end walls; a section with a round trailing edge (`faired()`, `round_w()`, now the default of `strut`) needs no fan and does not tear |
+| `wing.py` `strut` | `cuffs={"body": {..., "material": "livery_side"}}`: the foot takes the hull's paint |
+| `wing.py` `slotted_flap` | `tracks=[dict(y=)]`: track plates inside the cove, hidden while the flap is up (Part `details_tracks_R`, `detail`) |
+| `wing.py` `lamp_bay` | lamp heads sit between the two skins, as far back as their rims need (they stuck out under the wing) |
+| `prop.py` | with `front_line` the bowl is the body's own section from just ahead of the joint back: the joint no longer waves over the nose |
+| `gear.py` | `pant(lines=dict(crown=, keel=, half=, corners=))`: a fairing from its own side view (chamfered tail, straight ramp), squarer below; `oleo_nose(tuck=)`: a fork that fits inside |
+| `details.py` | `hinge_cover`: streamlined cover of a door hinge, `livery_side` |
+| `coarse.py` | `far_wing` cuts the same notch between chamfered elevators |
+| `pack/preview.mjs` | the paint cut halves an edge in both triangles beside it or in none: the specks of light on dark hulls were cracks of the preview, not rivet strips (those are left out of it) |
+
+What the pilot found, for the next types:
+
+- **Give `pant()` the free tyre** (`tyre_size=(free diameter, width)`), not twice the parked axle height: otherwise the crown of the tyre stands out of the top.
+- **L2 and S0 limits**: put what is small or hidden into parts marked `detail` (`split_small` in `types/c172/build_type.py`: cylinder fins, screens, fasteners, wheels and forks inside fairings, door fittings). That took the
+  C172 from 9,090 to 7,980 triangles in L2.
+- **A wing over a cabin** whose roof is the wing's own upper side: let the planform dive into the body just inboard of the root (`wing.stations`, second and third row) and lead the crown line 4 mm over the wing's upper side;
+  the wing's nose then ends in a cuff beside the windshield, as on the aeroplane.
+- **A windshield edge made of two limits** (deck in plan, side in side view) waves where they run almost parallel and `radii` rounds between them. Fit both to one curve (they coincide over some 5 cm, then part) and
+  give that joint a radius of 4 mm.
+- `sheet.mjs <type> --src=<dir> --packed=<dir>` draws a type from its owner's own directories, without a second pack; a changed viewer or packer in out/fleet/wtP needs `--refresh` once.
+- Lay the outlines of the level model over the levelled drawings first (side, plan) and correct there; look at perspective pictures afterwards.
+- Let `flap` y1 and `aileron` y0 be the same number; the `gap` keywords make the slot.
+- **Outlines are readings too.** Digitised corner points turned into metres are still the maker's drawing (they sit on the grid they were read on). Commit straight sides, corner radii and round metric values that lie on the
+  picture, and say so in the basis line. Test: how many numbers fall on the reading grid? It must be chance.
+- Paint fittings with the zone they sit on (`livery_side`, `livery_plan`), not `slot_upper`: that is a white blob on a dark hull.
+- After the last source change build, pack and test once more: the meta file names the hash of every source.
 
 ## Owners
 
@@ -196,8 +245,10 @@ class Planform(stations, airfoils, axis='y', ref=0.25, smooth=0.0)
     .mac()
 gradient(f, P, e=0.0008)
 pierce(surf, w, implicit, s_out, s_in, n=140)
-junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.6, 0.5), steps=12, rows=None)
-corrugate(surface, pitch, depth, x0, x1, along='s')
+junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.6, 0.5), steps=12, rows=None, cut_off=False, lift=0.0005)
+faired(t, te=0.16)
+round_w(n)
+corrugate(surface, pitch, depth, x0, x1, along='s', width=None)
 class Wing(planform, body=None, name='wing', material='livery_plan')
     .on_skin(x, s, upper=True)
     .on_chord(s, xc, upper=True)
@@ -205,7 +256,7 @@ class Wing(planform, body=None, name='wing', material='livery_plan')
     .patch(s, xa, xb, upper=True, n=9, lift=0.0, surf=None, xs=None)
     .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=(), vane=None)
     .fowler_flap(y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name='flap', tracks=())
-    .plain(y0, y1, xh, kind='aileron', range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None)
+    .plain(y0, y1, xh, kind='aileron', range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None, inner=None, root_open=False)
     .tab(parent, y0, y1, xt, gearing, range=None, gap=0.004, name=None)
     .spoiler(y0, y1, x0, x1, open, n=1, name='spoiler')
     .opening(name, outline, upper=False, depth=0.03, material=None)
@@ -230,7 +281,7 @@ hinge_bracket(wing, y, x0, x1, depth, t=0.004, xm=None, bolt=True)
 fin(pf, body=None, tip='round', tip_kw=None, fairing=None)
 rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006)
 stabiliser(pf, body=None, trim=None, tip='round', tip_kw=None, fairing=None)
-elevator(stab, y0, y1, xh, range, horn=None, corrugated=None, tab=None, tab_side='R', gap=0.006)
+elevator(stab, y0, y1, xh, range, horn=None, corrugated=None, tab=None, tab_side='R', gap=0.006, inner=None)
 new_like(p)
 stabilator(pf, hinge, range, tab_gearing, tab_xt=0.8, tab_y=None, tab_range=None, body=None, tip='square', tip_kw=None)
 bullet(crown, keel, half, stab=None, fin_=None, movable=False, n=2.0, zmw=None)
@@ -247,8 +298,8 @@ endplate_fin(boom, outline, at, cant=0.0, t=0.03, side=1)
 spinner(R, L, n=2, blade_r=0.045, back=0.0, nose=0.35, material='slot_accent', hub_r=None)
 blade(R, chord_law, twist_law, section='clark', tip='round', r0=0.1, sweep=None, bands=(), material='prop_blade', back_material=None, axis_at=0.42, n=26, rows=26)
 propeller(n, hub, axis=(-1.0, 0.0, 0.0), spinner=None, blade=None, pitch='fixed', feather=0.0, reverse=0.0, rpm=None, azimuth=0.0)
-cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.1, spinner_r=0.0, spinner_x=None, split_z=None, x_back=None, flaps=(), fasteners=True, spinner_z=None, lamps=(), lip=0.014, step=0.035, around=152, fastener_pitch=0.11, material='livery_side', engine=True)
-exhaust_stub(p, d, r, L, t=0.0015, cut=0.0, material='exhaust')
+cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.1, spinner_r=0.0, spinner_x=None, split_z=None, x_back=None, flaps=(), fasteners=True, spinner_z=None, lamps=(), lip=0.014, step=0.035, around=152, fastener_pitch=0.11, material='livery_side', engine=True, back_line=None, front_line=None)
+exhaust_stub(p, d, r, L, t=0.0035, cut=0.0, material='exhaust')
 ```
 
 **`lib/gear.py`**
@@ -263,9 +314,9 @@ leg_path(p0, p1, bow=0.0, n=14)
 spring_leg(p_body, p_axle, sections, bow=0.0, fairing=None, step=None, brake_line=True, material='slot_upper', inset=0.1)
 torque_links(p0, p1, reach, direction=(1.0, 0.0, 0.0), half=0.026, material='gear_leg')
 oleo_main(p_top, p_axle, r_cyl, r_piston, stroke_shown, links='aft', fairing=None, inset=0.1, material='gear_leg')
-oleo_nose(p_top, p_axle, fork='two', r_cyl=0.03, r_piston=0.021, stroke_shown=0.1, tyre_d=0.0, tyre_w=0.0, rim_d=0.0, twin=0.0, links='aft', pedal_deg=10.0, max_deg=None, damper=True, lamp=None, bar=None, trail=0.0, arm_side=-1, material='gear_leg', style=None, n=64, **wheel_kw)
+oleo_nose(p_top, p_axle, fork='two', r_cyl=0.03, r_piston=0.021, stroke_shown=0.1, tyre_d=0.0, tyre_w=0.0, rim_d=0.0, twin=0.0, links='aft', pedal_deg=10.0, max_deg=None, damper=True, lamp=None, bar=None, trail=0.0, arm_side=-1, material='gear_leg', style=None, n=64, crown=0.03, link_lift=0.0, tuck=0.0, **wheel_kw)
 castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_deg=10.0, material='slot_upper', bow=0.0, max_deg=None, n=64, **wheel_kw)
-pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail='pointed', top=0.55, leg=None, split_z=None, material='livery_side', tyre_size=None, max_x=0.4, tail_w=None, gap=0.012, n_top=2.05)
+pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail='pointed', top=0.55, leg=None, split_z=None, material='livery_side', tyre_size=None, max_x=0.4, tail_w=None, gap=0.012, n_top=2.05, lines=None)
 main_leg(kind, trunnion, p_axle, tyre_d, tyre_w, rim_d, twin=0.0, knee=None, r=0.032, lamp=None, inset=None, stroke_shown=0.1, links='aft', r_piston=None, style='slotted', span=0.1, material='gear_leg', **kw)
 retract_leg(name, trunnion, axis, angle, leg, doors=(), braces=())
 stowed(leg_parts, angle=None)
@@ -353,6 +404,7 @@ rivets(surface, polyline, axis='x', w=0.008, lift=0.0003, step=0.05)
 screws(p, n, r=0.004, material='steel_dark')
 handle(p, n, along=(1.0, 0.0, 0.0), size=(0.12, 0.03), kind='flush', material='metal')
 hinge(p, n, along=(1.0, 0.0, 0.0), size=(0.06, 0.012), material='slot_upper')
+hinge_cover(p, n, along=(1.0, 0.0, 0.0), size=(0.26, 0.044, 0.014), material='livery_side')
 louvre(p, n, along=(1.0, 0.0, 0.0), n_slots=6, size=(0.05, 0.006), pitch=0.018, material='vent_dark', hood=None)
 antenna_blade(p, n, h=0.2, chord=0.12, taper=0.62, sweep=20.0, t=0.1, aft=(1.0, 0.0, 0.0), material='antenna_white')
 antenna_whip(p, n, L=0.4, rake=45.0, r=0.0022, base=True, aft=(1.0, 0.0, 0.0), material='antenna_white')
@@ -412,6 +464,9 @@ disc(parts, hub, blades)
 ground_contact(parts)
 clearances(parts, P)
 surface_travel(parts, P, body=None, att=None, depth=0.002)
+soup(p)
+crossings(X, Y, cell=0.06)
+movers_clear(parts, P, depth=0.001)
 gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.004)
 interior_inside(parts, body, att, margin=0.0)
 planform_area(wing, P)

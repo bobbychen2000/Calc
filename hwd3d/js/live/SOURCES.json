@@ -3,6 +3,6 @@
   "url": null,
   "licence": "Derived from OpenStreetMap ((c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/; the pavement of data/hwd_airport.json and js/aircraft/pave_naip.js) and USDA NAIP 2024 (public domain grey test). Offered under ODbL 1.0.",
   "made_by": "hwd3d/tools/traffic/build_pave_gaps.py",
-  "note": "125 polygons (29,587 m2) of asphalt that NAIP 2024 shows between two pieces of the mapped pavement [inf: a closing of 20 m; two false patches excluded by eye], drawn as pavement by js/live/airport.js; no per-aircraft data."
+  "note": "144 polygons (33,083 m2) of asphalt that NAIP 2024 shows between two pieces of the mapped pavement [inf: a closing of 20 m, two false patches excluded by eye; eight lobes of runway throats and blast pads, each from a seed set by eye, by the photograph's own colour; enclosed patches under 300 m2 that are not coloured like grass], drawn as pavement by js/live/airport.js and drivable for the ground physics (js/live/ground.js pavedWith); no per-aircraft data."
  }
 }

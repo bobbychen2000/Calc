@@ -122,7 +122,7 @@ Checks
      recorded window and an aircraft's event or state, D1T_AT; 60 / 120 s and whole seconds below 10 are read as lookaheads and time steps.
      Iteration 2: and any other wording of >= 100 s or >= 3 min in such a unit, D1T_NUM / D1T_BARE, but for the listed durations, limits, hole lengths and times counted from
      an event, D1T_NUM_PRE / _POST; and a render's scene minute as an option, D1T_MIN, anywhere.)
-     D1 history pointers (round 7 iteration 2; d1_history_pointers): no commit id, and no words about the pushed / git history with a file name, in the same paragraph,
+     D1 pointers (round 7 iteration 2; d1_history_pointers): no commit id, and no words about the repository's past with a file name, in the same paragraph,
      table row, JSON entry or comment block as D1 / privacy wording - hard, with planted cases. Also run by --d1-windows.
      Every D1 scan reads the files git lists (_git_files): when git lists no tracked file - a copy without its repository - the
      D1 part FAILS instead of passing on nothing (round 7; planted case).
@@ -995,7 +995,8 @@ D1T_WINDOW = re.compile(r"\b(?:weekend|weekday|pat|pattern|heli|night|od3[sp]?|d
 # 't = N' / 'second N' without a unit, '+N s', 'N s in', '(N s)', 'N-M s:', 'after N s', 'N min M s' and 'frame N of the ... recording'. Not (D1T_NUM_OK): the two lookaheads
 # (60 / 120 s, 'N-s lookahead'), a hole / gap / silence length, a duration ('for N s', 'within N s', 'N s long', 'an N-s wait'), a limit ('<= N s', 'up to N min'), a time counted
 # from something else ('N s after', 'N min before', 'N s later'), a rate or a total ('N s per', 'N s of taxiing'), a run's or a check's own running time
-D1T_NUM = re.compile(r"(?<![\w.,/])(?P<n>\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:-|–|—|to|\.\.|and)\s*\d[\d,]*(?:\.\d+)?)?[\s-]?(?P<u>s|secs?|seconds?|min|mins|minutes?)\b(?![-/²]?\d)", re.I)
+# (a capital S after a number is no second: 'Cessna 172S')
+D1T_NUM = re.compile(r"(?<![\w.,/])(?P<n>\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:-|–|—|to|\.\.|and)\s*\d[\d,]*(?:\.\d+)?)?[\s-]?(?P<u>(?-i:s)|secs?|seconds?|min|mins|minutes?)\b(?![-/²]?\d)", re.I)
 D1T_BARE = re.compile(r"\b(?:t\s*=\s*|second\s+|t\+\s*)(\d{1,3}(?:,\d{3})+|\d{3,})(?!\s*(?:s|ms|kt|m|ft|%|px)\b)\b|\bframes?\s+(\d[\d,]{2,})(?:\s*(?:-|–|to)\s*\d[\d,]*)?\s+of\s+(?:the|a|its)\s+(?:[\w-]+\s+){0,2}(?:recording|probe|window|pack)\b|\bat\s+\d:[0-5]\d:[0-5]\d\b(?!\s*(?:Z|UTC|PST|PDT))", re.I)
 D1T_MIN = re.compile(r"(?<![\w-])--min(?:ute)?[ =]\d+(?:\.\d+)?\b", re.I)   # (Q3) the scene minute of tools/traffic/shoot.mjs, with any pack (its default is a named window)
 D1T_NUM_PRE = re.compile(r"(?:\b(?:for|within|over|every|up to|at (?:least|most)|(?:less|more|longer|shorter|farther) than|lasts?|took|takes?|holds?|waits?|stands?|stood|stands still|holes? of|gaps? of|silen(?:ce|t) (?:of|for)|lookahead(?:s)?(?: of)?|total(?:s|ling)?|spans?|limit|under|"
@@ -1198,14 +1199,14 @@ def d1_event_times():
     import datetime as _dt
     root = os.path.dirname(HWD)
     allf = sorted(_git_files('hwd3d'))
-    hits = []; nf = 0; nu = 0; t = _d1t_synthetic(); o1, o2, hist = _d1t_plant_offsets(t)
+    hits = []; nf = 0; nu = 0; t = _d1t_synthetic(); o1, o2 = _d1t_plant_offsets(t)
     for f in allf:
         rel_ = os.path.relpath(os.path.join(root, f), HWD)
         if rel_.rsplit('.', 1)[-1].lower() not in D1W_TEXT_EXT or rel_.startswith('out/'): continue
         try: txt = open(os.path.join(HWD, rel_), encoding='utf-8').read()
         except (OSError, UnicodeDecodeError): continue
         nf += 1; h_, n_ = _d1t_scan(rel_, txt); hits += h_; nu += n_
-        hits += [(rel_, ln, x, 'an offset number the docs held before') for ln, x in _d1t_known_hits(txt)]
+        hits += [(rel_, ln, x, 'a number on the exclusion list') for ln, x in _d1t_known_hits(txt)]
     hits = sorted(set(hits))
     # planted cases, built at run time from an instant outside every recorded hour: event times, scene minutes with an
     # aircraft's state and pinning offsets must be found (also in .py / .js / .mjs string literals); window labels, run spans,
@@ -1241,6 +1242,7 @@ def d1_event_times():
              ('hit', 'p.md', 'renders: `node tools/traffic/shoot.mjs --min %d --phone`' % o2), ('clean', 'p.md', 'renders: `node tools/traffic/shoot.mjs --min <min> --phone`'),
              ('clean', 'p.md', 'Weekend, a twin parked for %d s, then taxied; the 120-s lookahead; a recorder hole of %d s.' % (n1, n1)), ('clean', 'p.md', 'Weekend: a twin takes off <= %d s after its last report, or %d s later.' % (n1, n1)),
              ('clean', 'p.md', 'Weekend, a twin: lift-off, the gear up at %d s after it.' % o1),
+             ('clean', 'p.md', 'heli: a parked twin, model %dS' % n1),   # a type's letter, not seconds
              ('clean', 'p.md', 'heli and night windows, take-offs: at 60 s the same as at 120 s.'),
              ('clean', 'p.md', 'Weekend, a twin takes off; the plan is sampled at %d s steps.' % (o2 + 10)),
              ('clean', 'p.md', 'Weekend, a twin takes off; a wait fitted at %d.5 s.' % min(o1, 8)),
@@ -1257,13 +1259,14 @@ def d1_event_times():
              ('clean', 'p.js', "const BUILD = '%sZ';  // build stamp\n" % iso),
              ('clean', 'p.py', "STAMP = '%sZ'   # the build\n" % iso)]
     bad = [i for i, (w, f, x) in enumerate(plant) if bool(_d1t_scan(f, x)[0]) != (w == 'hit')]
-    say('   D1 event times: %d committed text files (%d units, incl. string literals of .py / .js / .mjs) scanned; planted cases %d (times from an instant outside every recorded hour, offsets %d / %d min, neither among the %s offset numbers of the docs\' history; east-flow runways 10L/R, which no recorded hour used), wrongly classified %d %s; event times, scene minutes or offsets next to an aircraft event: %d - hard' % (nf, nu, len(plant), o1, o2, hist if hist is not None else 'unread (no git history)', len(bad), bad, len(hits)))
+    say('   D1 event times: %d committed text files (%d units, incl. string literals of .py / .js / .mjs) scanned; planted cases %d (times from an instant outside every recorded hour, offsets %d / %d min, each stepped on while it equals a number on the exclusion list; east-flow runways 10L/R, which no recorded hour used), wrongly classified %d %s; event times, scene minutes or offsets next to an aircraft event: %d - hard' % (nf, nu, len(plant), o1, o2, len(bad), bad, len(hits)))
     for h in hits: say('   D1 event time HIT %s:%d  %s  (%s)' % h)
     return ['%s:%d' % (h[0], h[1]) for h in hits] + (['D1 event-time planted cases: %d wrong' % len(bad)] if bad else [])
 
 
-# (round 7 iteration 2, Q4) a committed text must not tell a reader where removed D1 material sits in the git history: a commit id - or words about the pushed / git history
-# together with a file name - in the same paragraph (list item with its parents, table row, JSON entry, comment block) as D1 / privacy wording. The fork base is no such pointer
+# (round 7 iteration 2, Q4) no committed text points from D1 / privacy wording into the repository's past: a commit id - or words about the pushed / earlier state together with a file
+# name - in the same paragraph (list item with its parents, table row, JSON entry, comment block) as such wording. The fork base is no such pointer. (Iteration 3, Q3: this file too - all of
+# it is about D1, so every comment and every string of it counts; exempt are only the D1H_ patterns and the planted cases of d1_history_pointers)
 D1H_WORD = re.compile(r"\bD1\b|\bprivacy\b|\bLADD\b|\bPIA\b|\b(?:aircraft|ADS-B)[\w -]{0,20} identit(?:y|ies)\b|\bunmasked\b|\bclock times?\b|\bscene minutes?\b", re.I)
 D1H_ID = re.compile(r"(?<![0-9a-zA-Z_.#/-])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-zA-Z_-])")
 D1H_HIST = re.compile(r"\b(?:(?:pushed|git|branch(?:'s)?|repository(?:'s)?|commit)\s+(?:history|log)|(?:pushed|earlier|old)\s+(?:commits?|checkpoints?|HEAD|tip)|in\s+the\s+(?:pushed\s+)?history|git\s+(?:show|log))\b", re.I)
@@ -1288,26 +1291,47 @@ def _d1h_hits(rel_, txt, commits):
     return hits
 
 
+def _d1h_self(txt, commits):
+    """the same rule for this file: -> [(file, line, text)] of every comment and string literal that speaks of the repository's past or names a commit of it, but for the
+    assignments to D1H_* and to `plant` in d1_history_pointers"""
+    import ast, io, tokenize
+    skip = set(); T = ast.parse(txt)
+    for q in ast.walk(T):
+        body = q.body if isinstance(q, ast.FunctionDef) and q.name == 'd1_history_pointers' else q.body if isinstance(q, ast.Module) else []
+        for a in body:
+            if isinstance(a, ast.Assign) and any(isinstance(n, ast.Name) and (n.id.startswith('D1H_') if q is T else n.id == 'plant') for t in a.targets for n in ast.walk(t)): skip.update(range(a.lineno, a.end_lineno + 1))
+    past = re.compile(D1H_HIST.pattern + r"|\b(?:docs?|files?|repo)(?:'s?|s')?\s+history\b|\bhistory\s+(?:still\s+)?(?:holds?|held|has|had)\b", re.I); hits = []
+    for tk in tokenize.generate_tokens(io.StringIO(txt).readline):
+        if tk.type not in (tokenize.COMMENT, tokenize.STRING): continue
+        for i, l in enumerate(tk.string.split('\n')):
+            if tk.start[0] + i in skip: continue
+            hits += [('tools/check_airport.py', tk.start[0] + i, m.group(0)) for m in past.finditer(l)]
+            hits += [('tools/check_airport.py', tk.start[0] + i, m.group(0)) for m in D1H_ID.finditer(l) if m.group(0)[:7] not in D1H_ALLOW and any(c.startswith(m.group(0)) for c in commits)]
+    return hits
+
+
 def d1_history_pointers():
     root = os.path.dirname(HWD); hits = []; nf = 0
     r = subprocess.run(['git', '-C', root, 'log', '--all', '--format=%H'], capture_output=True, text=True); commits = set(r.stdout.split()) if r.returncode == 0 else set()
     for f in sorted(_git_files('hwd3d')):
         rel_ = os.path.relpath(os.path.join(root, f), HWD)
-        if rel_.rsplit('.', 1)[-1].lower() not in D1W_TEXT_EXT or rel_.startswith('out/') or rel_ == 'tools/check_airport.py': continue
+        if rel_.rsplit('.', 1)[-1].lower() not in D1W_TEXT_EXT or rel_.startswith('out/'): continue
         try: txt = open(os.path.join(HWD, rel_), encoding='utf-8').read()
         except (OSError, UnicodeDecodeError): continue
-        nf += 1; hits += _d1h_hits(rel_, txt, commits)
+        nf += 1; hits += _d1h_self(txt, commits) if rel_ == 'tools/check_airport.py' else _d1h_hits(rel_, txt, commits)
     fake = 'c0ffee1' + '0' * 33; C = {fake}   # planted cases with a commit id of no repository
     plant = [('hit', 'The clock times (D1) were still in `docs/x.md` of c0ffee1.'), ('hit', '| G1 (D1) | two cases | fixed; old plants in c0ffee1 |'), ('hit', '- D1 material:\n  - images up to c0ffee1\n'),
              ('hit', 'D1: the pushed history still holds the old `docs/x.md`.'), ('hit', 'Privacy: `git show` of an old checkpoint gives `a.json` unmasked.'),
              ('clean', 'D1: the owner has the list; nothing was rewritten.'), ('clean', '**Before** = the engine of commit c0ffee1 under this harness.'), ('clean', 'D1 clean; `traffic.js` 0ef12d61867a.'), ('clean', 'Forked from sfo3d @ a967f9b; identity is never committed (D1).')]
     bad = [i for i, (w, x) in enumerate(plant) if bool(_d1h_hits('p.md', x + '\n', C)) != (w == 'hit')]
-    say('   D1 pointers into the git history: %d committed text files; a commit id or the history with a file name next to D1 / privacy wording: %d; planted cases %d, wrongly classified %d %s - hard' % (nf, len(hits), len(plant), len(bad), bad))
-    for h in hits: say('   D1 history pointer HIT %s:%d  %s' % h)
-    return ['%s:%d' % h[:2] for h in hits] + (['D1 history-pointer planted cases: %d wrong' % len(bad)] if bad else []) + ([] if commits else ['no commit list'])
+    own = [('hit', "# the numbers %s holds\nx = 1\n" % ('git ' + 'history')), ('hit', "def f():\n    '''read from the docs' %s'''\n" % 'history'), ('hit', "say('removed in c0ffee1')\n"), ('clean', "r = run(['git', 'log', '--all'])   # the commit list\n"), ('clean', "D1H_HIST = '%s'\n" % ('git ' + 'log'))]
+    bad += ['own %d' % i for i, (w, x) in enumerate(own) if bool(_d1h_self(x, C)) != (w == 'hit')]
+    say('   D1 pointers: %d committed text files, this one included; a commit id or the repository\'s past next to D1 / privacy wording: %d; planted cases %d, wrongly classified %d %s - hard' % (nf, len(hits), len(plant) + len(own), len(bad), bad))
+    for h in hits: say('   D1 pointer HIT %s:%d  %s' % h)
+    return ['%s:%d' % h[:2] for h in hits] + (['D1 pointer planted cases: %d wrong' % len(bad)] if bad else []) + ([] if commits else ['no commit list'])
 
 
-D1T_KNOWN = None   # the offset numbers (minutes) the docs' git history holds, read by _d1t_plant_offsets
+D1T_KNOWN = None   # the exclusion list (minutes), filled by _d1t_plant_offsets
 def _d1t_known_hits(txt):
     """(round 7 iteration 2, Q3) -> [(line, text)]: one of those numbers written as a scene minute or as a planted literal again: '--min N', 'minute N', 'at=N', 'N min into / of',
     '% N)' - whatever the unit says around it"""
@@ -1318,24 +1342,22 @@ def _d1t_known_hits(txt):
 
 
 def _d1t_plant_offsets(t):
-    """(o1, o2, n): the two planted offsets (minutes) - synthetic, from the synthetic instant t (its second // 10 - 1 and its minute + 10),
-    each stepped on while it equals an offset number that ever appeared in the docs' git history (every + / - line of hwd3d/docs/**
-    and hwd3d/**.md, read with D1T_OFFSET), so no plant repeats a real offset; n = how many distinct offset numbers the history holds
-    (None without git history)"""
-    seen = set(); n = None
+    """(o1, o2): the two planted offsets (minutes) - synthetic, from the synthetic instant t (its second // 10 - 1 and its minute + 10); each planted
+    number is stepped on while it equals a number on the exclusion list, so no plant repeats a real offset"""
+    seen = set()
     try:
         r = subprocess.run(['git', '-C', HWD, 'log', '-p', '--no-color', '--format=format:@@', '--', 'docs', '*.md'], capture_output=True, text=True, timeout=120)
         if r.returncode == 0:
             for ln in r.stdout.splitlines():
                 if ln[:1] in '+-' and not ln.startswith(('+++', '---')):
                     for m in D1T_OFFSET.finditer(ln): seen.update(int(float(x)) for x in re.findall(r'\d+(?:\.\d+)?', m.group(0)))
-            n = len(seen); globals()['D1T_KNOWN'] = set(seen)
+            globals()['D1T_KNOWN'] = set(seen)
     except (OSError, subprocess.SubprocessError): pass
     out = []
     for c in (max(1, t.second // 10 - 1), t.minute + 10):
         while c in seen or c in out: c = c % 59 + 1
         out.append(c)
-    return out[0], out[1], n
+    return out[0], out[1]
 
 
 def pave_path(x, z, FE, res=1.0):
@@ -2215,7 +2237,7 @@ def main():
     if d1w: hard.append('D1 dated windows (decision (d))')
     d1t = d1_event_times()   # D1: no clock time of an individual aircraft's event (round 4 iteration 3, F3)
     if d1t: hard.append('D1 event clock times')
-    d1h = d1_history_pointers()   # D1: no pointer to where removed material sits in the git history (round 7 iteration 2, Q4)
+    d1h = d1_history_pointers()   # D1: no text points into the repository's past (round 7 iteration 2, Q4; iteration 3, Q3)
     if d1h: hard.append('D1 history pointers')
     d1j = d1_video_jobs()    # D1: the committed sources of the OD3 video jobs date nothing (docs/phase3_video.md section 19)
     if d1j: hard.append('D1 video jobs')
