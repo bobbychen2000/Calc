@@ -10,7 +10,8 @@
 // Frame: x forward (cab end), y up, origin on the ground at the rear axle. The nose wheels stand in the open cradle, 1.8 m
 // ahead of the rear axle, and the tractor points along the nose wheels: away from the aircraft, turned by the steering
 // angle its own motion implies. After the release it drives off ahead and to the side [inferred].
-// ?pushtugfrom=a28dc8:1794170400 keeps it at the nose from that display time (epoch s) on: coupled before the first move.
+// ?pushtugfrom=a28dc8:1794170400 keeps it at the nose from that display time (epoch s) on: coupled before the first move, until the
+// engine's tow ends (once: after that it does not come back).
 import { Geo } from '../geom.js';
 import { Mesh } from '../gl.js';
 import { m4 } from '../math.js';
@@ -68,7 +69,7 @@ export class PushTug {
       if (want) { if (!S.on) { S.on = true; S.s = 0; } if (this.traffic.towOn(tr, t)) S.towed = true; const vx = (N[0] - S.x) / dt, vz = (N[1] - S.z) / dt, v = Math.hypot(vx, vz);
         if (v > 0.08 && v < 12) { let a = Math.atan2(vx, -vz) - d.hdg; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > Math.PI / 2) a -= Math.sign(a) * Math.PI; a = Math.max(-STEER, Math.min(STEER, a)); S.d += (a - S.d) * (1 - Math.exp(-dt / 1.2)); }
         S.rel = [N[0], N[1], d.hdg + S.d]; }
-      else { if (S.on) { S.on = false; S.s = 0; } S.s += V_OFF * Math.min(1, 0.15 + S.s / 6) * dt; if (S.s > GONE_M) { tr._tug = null; d.tugOn = 0; continue; } }
+      else { if (S.on) { S.on = false; S.s = 0; } S.s += V_OFF * Math.min(1, 0.15 + S.s / 6) * dt; if (S.s > GONE_M) { tr._tug = null; d.tugOn = 0; this.from.delete(tr.hex); continue; } }
       S.x = N[0]; S.z = N[1]; d.tugOn = S.on ? 1 : 0.5; d.tugD = S.d; d.tugS = S.s; d.tugRX = S.rel[0]; d.tugRZ = S.rel[1]; d.tugRH = S.rel[2];
     }
   }

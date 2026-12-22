@@ -139,6 +139,16 @@ and one shader program for equal materials (memory of the graphics process at a 
 Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
 finds it again in the rendered frames.
 
+## Cost
+
+Measured on 22 Dec 2026 on the merged scene at 2560x1440 (4 cores, software rendering, other lanes' programs running at times), per render, that is per sub-frame:
+`push` 5.4-5.9 s, `chase` over the city 7.3-7.8 s, `roll` through a long lens across the airport 8.0-8.7 s. At 960x540: 2.4-2.9 s and 3.5-4.7 s. A frame has as many renders as
+its motion blur needs (`plan` prints them: here 2, 7 and 6-8). In `chase` the ground takes about half of a render, the city a quarter, shadows a seventh.
+A session needs 90 s to start, 60-110 s for the simulation up to a late shot, and per chunk 40-80 s of loading and 13 renders; its programs hold 9-11 GB. `estimate` adds
+all this up for a shot list; render an animatic first and it takes every shot's own cost.
+
+A session starts only with `MEM_NEED_MB` (9000) free, takes another shot only with `MEM_SHOT_MB` (6000) free (else exit code 4 and a new session) and stops at `MEM_FLOOR_MB` (1500).
+
 ## Camera gate
 
 Platforms: `tripod remote dolly vehicle mast roof tower drone helicopter camera_plane onboard satellite`, each with height, speed, acceleration and

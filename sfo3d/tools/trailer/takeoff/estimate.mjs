@@ -5,13 +5,13 @@
 // first frame) and every session's start. The sessions are those "film.mjs run" would make. Cost of a render, for every shot the best there is:
 //   own     chunks of this shot in DIR at the picture size asked for;
 //   scaled  chunks of this shot in DIR at another size (an animatic): a render costs as much as FIX + its own pixels. Measured on 22 Dec on the
-//           merged scene, 960x540 against 2560x1440: push 2.45 and 5.75 s, roll 4.2 and 10.2 s;
+//           merged scene, 960x540 against 2560x1440: push 2.6 and 5.6 s, roll 4.1 and 8.1 s;
 //   others  the median of all chunks measured (a view of the city costs twice a view of the sky: the range is wide).
 // The range adds up, shot by shot, 7 % less and 10 % more for "own", 20 % either way for "scaled", the 10th and 90th percentile of the chunks for
 // "others", and on top a reserve for repeats. Waiting for a shared lock and other programs' work at the same time are not in it.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import * as CAM from './cam.mjs'; import { ROOT } from './browser.mjs';
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; }, qn = (a, q) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.max(0, Math.round(q * (b.length - 1))))]; }, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
-const FIX = 1.75e6, SIM_MS = 7.5;   // pixels; ms per simulation step of 0.1 s (chunks without their own measurement)
+const FIX = 2.2e6, SIM_MS = 7.5;   // pixels; ms per simulation step of 0.1 s (chunks without their own measurement)
 export function measure(dirs) {
   const C = []; for (const d of dirs) { const [w, h] = path.basename(d).split('_')[0].split('x').map(Number); for (const f of fs.readdirSync(d)) { if (!f.endsWith('.json')) continue; const j = JSON.parse(fs.readFileSync(path.join(d, f))); const rows = fs.readFileSync(path.join(d, f + 'l'), 'utf8').trim().split('\n').map(JSON.parse); const v = path.join(d, f.replace(/json$/, 'mp4')); const old = ((j.digest || {}).k || 0) * SIM_MS, sim = j.sim || [0, j.lead_ms - old > 3e4 ? old : 0];   // (older chunks: simulated from the pack's start if there was time for it)
    
