@@ -581,7 +581,8 @@ def united(c):
     k = c.H / 3.9; img = LV.text_image('UNITED', LV.font('Montserrat', 800), 800, U['united'], spacing=0.16, stretch=1.08)
     LV.title_box(c, img, 0.335 * c.H, c.doors[0] + 1.7 * k, c.winY + 0.2 * k); fin = c.fin_proper()
     c.gradient([(0.0, U['united']), (0.3, U['united']), (0.5, '#002A86'), (0.75, '#0048B2'), (1.0, '#0872C6')], c.fv, where=fin)
-    c.fin_decal(LV.art.united_globe(2048, bg=U['united'], tile=U['sky']), 0.59, 0.10, 0.96, where=fin)
+    g = LV.art.united_globe(2048, bg=U['united'], tile=U['sky']); m = Image.new('RGBA', (2176, 2176), (255, 255, 255, 0)); m.paste(g, (64, 64))   # (empty rim: no
+    c.fin_decal(m, 0.59, 0.10, 0.96 * 2176 / 2048, where=fin)                                                  #  smear where the ring touches the picture's edge)
     c.engines(U['united']); c.tips('#F3F3F3');             # (raked tips: wing colour [inf])
     c.hstab('#DADCDE'); c.pylons('#E4E6E8'); c.gear_doors(U['gray'])   # (belly doors: colour of the belly)
 
