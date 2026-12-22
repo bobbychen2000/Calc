@@ -78,3 +78,7 @@ Before / after at the same camera, looked at full size. Existing checks stay gre
    So leave the 777-300ER's blue tips of the 2019 livery as they are; for the film's aircraft the question is settled (light grey tips).
 8. The tail globe of United's liveries, the 787's "DREAMLINER" marks and registration size are being corrected against a photograph on `wf/ua-globe` (painter code: `tools/liveries/art.py`, `liveries.py`). Do not work on them here; the main session merges that branch last and rebuilds the United textures.
    Confirmed on the same photograph (N22995 at SFO, 24 Oct 2026): the 787-9's wing tips are unpainted (item 6 stands).
+9. **Gear and doors in the right order** (idea taken from Hayward's `gearSequence`, `git show origin/claude/hwd-live-3d:hwd3d/js/aircraft/kinematics.js`; the take-off film has a shot of its own for this, `k1_gear`). In `js/three/aircraft.js` (and the old shader
+   `js/shaders/aircraft_real.js`, and the formulas copied in `tools/models/test_gear_rig.mjs`) the legs turn by `uGearT` while the belly doors are still opening (0 - 0.2) and closing (0.8 - 1). On the aircraft the doors open, the legs move, the doors close.
+   Let the legs and braces use `smoothstep(0.15, 0.85, uGearT)` and keep the doors as they are; extension is the same backwards. No tyre may pass through a door or the belly at any moment: add that to the gear test (20 moments, every type with its own gear),
+   and look at `k1_gear` at 5 moments and at the arrival film's gear-down shot.
