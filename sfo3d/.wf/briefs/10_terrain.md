@@ -35,3 +35,6 @@ Judge from the film's own viewpoints (low infield, tower, chase during climb-out
 6. Seen by the main session in T1's renders (21 Dec, climb500 and climb1500 cameras): commercial blocks are blank grey slabs on a perfect grid; houses repeat in
    regular rows; freeway ramps blend into one surface where they merge (no gore areas, barriers or lane edges, one smooth grey). Fix all three: roof detail and varied footprints
    for commercial blocks, broken-up house rows following the OSM streets, and readable merges / diverges with edge lines and gores.
+7. (main session, from r2/a1_*) Big improvement. Left to check: I-380 in climb500 still reads as one wide pale slab where carriageways merge (barriers, lane edges, asphalt/concrete joints);
+   trees are plain ellipsoids up close; warehouse walls blank (dock doors, parapet shade are enough); the overall palette leans grey, compare vegetation and roof saturation with NAIP;
+   the infield near 28L/28R looks blotchy from the bay view.
