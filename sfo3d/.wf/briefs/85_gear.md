@@ -27,3 +27,13 @@ taking what Hongqiao and Hayward already have. Branch `wf/gear`. Read `00_rules.
 Keep the module boundaries: what others can use goes into a pure module (`js/aircraft/gearmotion.js`: time and state in, angles and lengths out), so that it can go on the shared list. Do not touch: liveries, `tools/liveries/**`, `js/aircraft/flightdeck*`, `cockpit.js`, `fit.js`, `stretch.js`, the engines.
 Other lanes edit the glass and paint part of `js/three/aircraft.js` at the same time: keep your changes to the vertex part, small and in one place.
 Finish: `sfo3d/gear_review/result.md` with pictures (JPEG, under 300 kB each), what was taken from whom (commit), obs / inf, what is left. Push. Stop.
+
+## Added 22 Dec 20:50Z, from the comparison of the three projects' gear (measured, not opinion)
+
+- **The 777's belly doors hinge on the wrong edge.** With our order of motion the trucks cross the belly doors 7,520 times (triangle crossings summed over 21 steps of the travel); with Hayward's order alone 5,454 are left; with the doors hinged at their INBOARD edge (next to the keel) and Hayward's order: 0. `js/live/models.js:155` says
+  "open about their outboard hinge". Check on dated photographs of a 777 with its gear moving where the opened doors hang (near the centre line, or out at the side), note obs or inf, and correct the hinge.
+- **Holes in the belly with the gear up.** The belly doors are not drawn once the gear is retracted: 34.8 m2 are open on the 787 (new model too), 34.5 on the A330, 13.7 on the 747-400, 6.7 on the A320. Keep them drawn, closed, with the gear up; test: no open area in the belly at gear 0 and at gear 1. The arrival film looks at the 787 with its gear up before
+  791 s, the take-off film at the 777 after 1857 s (`c0_over`, `c3_back`, `c4_bay`).
+- **787:** the braces swing as stiff bars and end up to 1.28 m above the wing; the nose leg crosses its own doors (they must wait for the leg). Split the braces off the leg.
+- Hongqiao's `rig.js` finds parts by the triangle count of their pieces; on the new `b77w.sfom` it finds 0 wheels and 0 fans. Take its motion, not its search; ours is `findWheels` / `findFans` in `js/anim/wheelspin.js`.
+- The measuring scripts of the comparison were throwaway ones; write the crossing count and the open-area count into `tools/models/test_gear_rig.mjs`.
