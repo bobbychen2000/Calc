@@ -179,6 +179,17 @@ Cross-checks:
     the newest of the eight dated files there; Globe also on 13 Aug 2022). No later photograph and no report of a repaint found by
     22 Dec 2026, so Globe on 8 Nov 2026 is `inf`. To put it back into the 2019 livery delete its line and run
     `python3 tools/liveries/build_brands_js.py --info-only`.
+    The enthusiasts' list below agrees (S): N2639U is not among the four repainted 777-300ERs of 22 Dec 2025, and it is not named in the posts of
+    19 Dec 2025 to 7 Dec 2026 (two posts of that page could not be read).
+  - **The neighbours in the two films** (22 Dec 2026). No photograph of 2026 could be got for any of them, so nobody was added to the table. What there is (S):
+    the Infinite Flight community's fleet list, https://community.infiniteflight.com/t/united-airlines-fleet-tracking-thread/754508, post 1 "Last updated on
+    December 22, 2025". It underlines registrations without saying what that means; in 17 of its 19 types the number underlined is the
+    number its table calls "Painted" (the other two differ by one), so underlined is read as "2019 livery" (`inf`). Underlined: N799UA, N794UA, N769UA, N779UA, N79011, N798UA (777-200), N2749U
+    (777-300ER), N17104, N13138, N12109 (757-200), N57863, N77865 (757-300), N17317 (737 MAX 8). Not in the list at all: N61115, N71112 (787-9), N54561
+    (A321neo), N67481 (737 MAX 9). Not underlined, thus probably Globe in December 2025, state on 8 Nov 2026 unknown: N77539 (737-800), N67134 (757-200); both are
+    drawn blue and at most 204 px long at 2560 px picture width.
+  - N794UA has an unexplained asterisk in that list, and the title of its Flightradar24 page calls it "Star Alliance Livery" (undated, read in a search index only).
+    It is drawn in the 2019 livery; a dated photograph is needed to change that.
 - **Globe livery as measured on that photograph** (starboard side; camera fitted on 14 door corners and the fin tip with 1.1 px; 1 px = 3.4 cm;
   heights from the fuselage centre line; the port side is taken as read from the front, `inf`):
   - white above, light grey below a level line (centre 0.73 m below, 0.12 m wide, browner than the globe's gold); UNITED 11.95 m long above
