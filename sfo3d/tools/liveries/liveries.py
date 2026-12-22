@@ -12,7 +12,10 @@ height (-1 keel, +1 crown), c.winY = cabin window centre line, c.H = cabin secti
 centres (TYPES doors of the rendered type), c.fin (fu 0 LE .. 1 TE, fv 0 root .. 1 tip).
 """
 import numpy as np
-import art
+from PIL import Image
+from scipy.interpolate import PchipInterpolator
+import art, common
+import united_globe as united_globe_art
 from fonts import font
 from paint import text_image, text_shaped
 
@@ -58,6 +61,13 @@ def lockup(c, items, s0, where=None):
     return b0, b1
 
 
+def place(c, img, s0, yc, h, w=None, **kw):
+    """decal of a picture that is drawn up to its edges, in a transparent frame: decal() repeats the outermost pixels for another 1 % of
+    the size, which left a nub beside the D and the U of a 12 m title"""
+    W, H = img.size; w = w or h * W / H; p = int(np.ceil(.015 * max(W, H))); f = Image.new('RGBA', (W + 2 * p, H + 2 * p)); f.paste(img, (p, p))
+    q = kw.get('s_anchor') == 'center'; c.decal(f, s0 if q else s0 - w * p / W, yc, h * (1 + 2 * p / H), width=w * (1 + 2 * p / W), **kw)
+
+
 # ================================================================================================ United (2019 "blue")
 UA = dict(rhapsody='#0B233E', united='#0033A0', gray='#D3D4D0', sky='#6CB2E2', white='#F7F8F8', express='#8E9396')
 UA_REFS = [
@@ -68,12 +78,42 @@ UA_SWOOP = [(0.0, -1.0), (0.046, -0.97), (0.079, -0.60), (0.111, -0.47), (0.162,
             (0.532, -0.57), (0.616, -0.58), (0.699, -0.46), (0.783, -0.36), (0.823, -0.25), (0.866, 0.0), (0.905, 0.55), (0.93, 1.05), (1.0, 1.5)]
 
 
+# The 787s, measured in metres on N22995 (787-9, 24 Oct 2026, starboard side, camera fitted on the doors; 1 px = 4.1 cm): line of the
+# swoop (station, height over the fuselage centre line; hidden by engine and wing from 20 to 29 m [inf]), letters of UNITED (from, to; head and foot from the window
+# centre line), marks as (centre station, height over the window centre line, size). `aft`: stations count from the last door (49.63 m), so that
+# they keep their place on the 787-8 and -10 [inf]. Port side as starboard, read from the front [inf]
+B787 = dict(types=('b788', 'b789', 'b78x'), aft=49.63, line=0.14, le=0.33,
+            swoop=[(0.0, -2.9), (2.5, -2.32), (5.0, -1.83), (6.5, -1.58), (8.0, -1.33), (9.5, -1.13), (11.0, -0.98), (12.5, -0.86), (14.0, -0.77), (15.5, -0.69), (17.0, -0.65), (18.5, -0.64), (20.5, -0.67),
+                   (24.0, -0.92), (27.0, -1.23), (30.0, -1.50), (32.0, -1.62), (34.0, -1.72), (36.0, -1.78), (38.0, -1.78), (40.0, -1.72), (42.0, -1.62), (44.0, -1.48), (46.0, -1.27), (48.0, -1.02), (50.0, -0.73), (52.0, -0.40), (54.0, 0.0), (55.3, 0.25), (58.0, 0.85), (62.8, 1.9)],
+            title=dict(U=(21.69, 23.64), N=(18.79, 20.73), I=(17.27, 17.78), T=(14.62, 16.46), E=(12.15, 13.85), D=(9.25, 11.29)), head=1.11, foot=-0.52,
+            dreamliner=(45.86, -0.975, 3.48), star=(4.56, 0.0, 0.50))
+# The 737s, on N37440 (737-9 MAX, starboard, nearly square to the side; 40.7 px per m on the side, doors at 5.03 and 34.52 m [obs]; the
+# other lengths [inf]): as above, the line of the swoop too in heights over the window centre line; the bare leading edge ends at the dorsal fin,
+# which is white
+U737 = dict(types=('b736', 'b737', 'b738', 'b739', 'b37m', 'b38m', 'b39m', 'b3xm'), aft=34.52, line=0.075,
+            swoop=[(0.0, -3.0), (2.0, -2.3), (2.87, -1.97), (3.1, -1.90), (3.4, -1.81), (3.7, -1.74), (4.3, -1.62), (4.9, -1.52), (5.8, -1.40), (7.1, -1.28), (8.3, -1.19), (9.5, -1.13), (11.0, -1.085), (12.3, -1.075), (13.8, -1.11),
+                   (24.9, -1.57), (26.3, -1.58), (27.8, -1.51), (29.3, -1.39), (30.8, -1.22), (32.2, -1.02), (33.7, -0.75), (34.5, -0.60), (35.8, -0.33), (38.0, 0.18), (42.1, 1.2)],      # (hidden from 14 to 25 m and aft of 36 m [inf])
+            title=dict(U=(15.83, 17.16), N=(13.82, 15.17), I=(12.76, 13.11), T=(10.97, 12.20), E=(9.15, 10.35), D=(7.16, 8.56)), head=0.71, foot=-0.38, star=(4.22, 0.0, 0.46), le=0.135)
+
+
+def _united_marks(c, q):
+    """UNITED across the window line, letter by letter, and the marks as measured (metres of the real aircraft)"""
+    m = 1 / common.app()['types'][c.type]['fit']['s']; fus = c.fuselage() & (np.abs(c.z) > 0.4); d4 = c.doors[-1] - q['aft'] * m
+    b0, b1 = q['title']['D'][0], q['title']['U'][1]; h = (q['head'] - q['foot']) * m; k = 400 if b1 - b0 < 12 else 260; im = Image.new('RGBA', (int((b1 - b0) * k), int((q['head'] - q['foot']) * k)))
+    for a, (s0, s1) in q['title'].items(): im.alpha_composite(text_image(a, font('Montserrat', 800), 500, UA['united'], pad=0).resize((int((s1 - s0) * k), im.size[1]), Image.LANCZOS), (int((b1 - s1) * k), 0))
+    place(c, im, b0 * m, c.winY + (q['head'] + q['foot']) / 2 * m, h, where=fus)
+    if 'dreamliner' in q: s, y, w = q['dreamliner']; place(c, art.dreamliner(), s * m + d4, c.winY + y * m, w * m * art.DREAM_H, where=fus, s_anchor='center')
+    s, y, w = q['star']; c.decal(art.star_alliance(), s * m, c.winY + y * m, w * m, mode='mirror', where=fus, s_anchor='center')
+
+
 def _united(c, express=False):
     c.paint(1.0, UA['white'])
-    fus = c.fuselage()
-    sw = c.curve(UA_SWOOP)
+    fus = c.fuselage(); b787 = c.type in B787['types']; own = None if express else B787 if b787 else U737 if c.type in U737['types'] else None
+    if own:      # (station from the nose; behind the wing from the last door)
+        m = 1 / common.app()['types'][c.type]['fit']['s']; d4 = c.doors[-1] / m - own['aft']; P = np.array(own['swoop']); P[:, 0] += d4 * np.interp(P[:, 0], [.35 * own['aft'], .72 * own['aft']], [0, 1]); sw = PchipInterpolator(P[:, 0] * m, P[:, 1] * m)(np.clip(c.s, 0, P[-1, 0] * m)) + (0 if b787 else c.winY)
+    else: sw = c.curve(UA_SWOOP)
     c.below(sw, UA['gray'], where=fus)
-    c.band(sw + 0.0, 0.10 * c.H / 3.9, UA['rhapsody'], where=fus)
+    c.band(sw + 0.0, own['line'] * m if own else 0.10 * c.H / 3.9, UA['rhapsody'], where=fus)
     # wordmark: United Blue, 0.335 x cabin height, centred 0.2 m (737) above the window line, starting 1.7 m (737) aft of door 1
     k = c.H / 3.9
     f = font('Montserrat', 800)
@@ -90,20 +130,17 @@ def _united(c, express=False):
         h = min(0.25 * c.H, (0.34 * c.L - gap) / asp)
         yc = c.winY + c.winH / 2 + 0.03 * c.H + h / 2
         lockup(c, [(img, h, yc, 0.0, 0.0), (img2, h * img2.size[1] / img.size[1], yc, None, gap)], 0.21 * c.L)
+    elif own: _united_marks(c, own)
     else:
         img = text_image('UNITED', f, 400, UA['united'], spacing=0.16, stretch=1.08)
         title_box(c, img, 0.335 * c.H, c.doors[0] + 1.7 * k, c.winY + 0.2 * k)
-    # tail: blue gradient, lighter toward the tip (stops measured on the official graphic: fv 0.5 #002A86 .. tip #0872C6),
-    # globe low on the fin (fu 0.59, fv 0.10, d = 0.96 fin h)
-    fin = c.fin_proper()
-    if c.fin is not None:
-        c.gradient([(0.0, UA['united']), (0.3, UA['united']), (0.5, '#002A86'), (0.75, '#0048B2'), (1.0, '#0872C6')], c.fv, where=fin)
-        c.fin_decal(art.united_globe(1024, bg=UA['united'], tile=UA['sky']), 0.59, 0.10, 0.96, where=fin)
+    # tail: halftone from United Blue to Sky Blue, the globe, bare leading edge (united_globe.py: measured on N22995, 24 Oct 2026)
+    if c.fin is not None: united_globe_art.blue_tail(c, UA, le=(own or B787)['le'])
     c.engines(UA['united'])
     # "engines and wingtips ... United Blue" (release of 24 Apr 2019) are the winglets: the 787's raked tips are left in the wing's
     # own colour (photographs of three 787-9s seen by the arrival session: two in this livery, N29978 and one unread, and N24988 in a
     # special scheme; N22995 at SFO, 24 Oct 2026, Commons)
-    if c.key == 'b788': c.bare_tips()
+    if b787: c.bare_tips()
     else: c.tips(UA['united'])
     c.hstab('#DADCDE')
     c.pylons('#E4E6E8')
@@ -113,7 +150,7 @@ def _united(c, express=False):
         refs=UA_REFS, colors={k: (v, 'official: United livery graphic PDF swatch' if k != 'white' else 'approx') for k, v in UA.items() if k != 'express'},
         types=['A319', 'A320', 'A21N', 'B38M', 'B39M', 'B738', 'B739', 'B752', 'B753', 'B763', 'B764', 'B788', 'B789', 'B78X'],
         runtime=dict(top='#F7F8F8', belly='#D3D4D0', tail='#0033A0', tail2='#6CB2E2', eng='#0033A0', stripe='#0B233E', bellyLine=-0.45),
-        status='layout measured on the official United livery graphic (737-800); other types scaled by fuselage length')
+        status='787 and 737 measured on photographs of N22995 and N37440 (liveries.md §3.1), other types after the official United livery graphic (737-800), scaled by fuselage length; tail globe and halftone measured')
 def united(c):
     _united(c)
 
@@ -169,24 +206,26 @@ def title_span(c, text, fam, weight, color, h_frac, s0, s1, dy=0.0, spacing=0.05
 
 
 # ================================================================================================ United 2010 "Globe" (legacy variant)
-@livery('UAL-G', name='United Airlines (2010-2019 "Globe" livery)', version='post-merger livery: white top, grey belly, gold/blue cheatline, gold globe on a blue tail', since=2010,
-        refs=['FlightGear 737-800 UAL.png (GPL-2.0, FGMEMBERS/737-800 @9126249) as layout reference',
+# colours measured on N2639U, 24 May 2026 (liveries.md §3.1)
+UG = dict(blue='#0F2C66', gold='#CAA880', line='#B1937B', gray='#BEBFC2', white='#F7F8F8', cowl='#DCDEE0')
+
+
+@livery('UAL-G', name='United Airlines (2010-2019 "Globe" livery)', version='2010 post-merger livery: white above, light grey below a gold line, dark blue title and tail, gold globe', since=2010,
+        refs=['https://commons.wikimedia.org/wiki/File:N2639U_NRT_2026-05-24.jpg (777-300ER N2639U, 24 May 2026, starboard: measured, reference only)',
+              'FlightGear 737-800 UAL.png (GPL-2.0, FGMEMBERS/737-800 @9126249) as layout reference',
               'https://www.norebbo.com/united-airlines-livery/ (profile 737-900ER, reference only)'],
-        colors=dict(blue=('#0E2D6E', 'approx'), gold=('#B8904F', 'approx'), gray=('#C5C8CC', 'approx')),
-        types=['B738', 'B739', 'A319', 'A320'],
-        runtime=dict(top='#F5F6F6', belly='#C5C8CC', tail='#0E2D6E', tail2='#B8904F', eng='#C5C8CC', stripe='#B8904F', bellyLine=-0.35),
-        status='legacy variant (still on part of the fleet; no per-tail list, liveries.md §3.1): used only by per-registration override')
+        colors={k: (v, 'measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)') for k, v in UG.items()},
+        types=['B77W', 'B738', 'B739', 'A319', 'A320'],
+        runtime=dict(top='#F5F6F6', belly=UG['gray'], tail=UG['blue'], tail2=UG['gold'], eng=UG['cowl'], stripe=UG['line'], bellyLine=-0.23),
+        status='777-300ER measured on N2639U; narrowbodies carry its proportions [inf]. Worn only by the registrations of brands_meta.REG_OVERRIDE, which name a dated photograph (liveries.md §3.1)')
 def united_globe(c):
-    base(c, '#F5F6F6')
-    y = belly(c, [(0, -1.2), (0.05, -0.85), (0.15, -0.55), (0.6, -0.52), (0.85, -0.4), (0.95, 0.2), (1.0, 0.6)], '#C5C8CC')
-    c.band(y + 0.035 * c.H, 0.022 * c.H, '#B8904F', where=c.fuselage())
-    c.band(y + 0.012 * c.H, 0.012 * c.H, '#0E2D6E', where=c.fuselage())
-    title(c, 'UNITED', 'Montserrat', 800, '#0E2D6E', 0.17, d1(c, 0.55), dy=0.2, spacing=0.3)
-    fin = c.fin_proper()
-    fin_all(c, '#0E2D6E', dorsal=False)
-    if c.fin is not None:
-        c.fin_decal(art.united_globe(1024, bg='#0E2D6E', tile='#B8904F', ring='#FFFFFF'), 0.62, 0.12, 0.95, where=fin)
-    c.engines('#C5C8CC'); c.tips('#0E2D6E'); c.hstab('#DADCDE'); c.pylons('#E4E6E8')
+    """narrowbodies; the 777-300ER is painted by tools/models/hero_777.py from its own measurements"""
+    k = c.H / 6.4      # sizes as on the 777-300ER in cabin heights [inf]
+    base(c, UG['white']); fus = c.fuselage(); y = np.full(len(c.s), c.winY - 1.13 * k)
+    c.below(y, UG['gray'], where=fus); c.band(y, 0.12 * k, UG['line'], where=fus)
+    place(c, art.united_title(color=UG['blue']), d1(c, 0.55), c.winY + 1.14 * k, 1.27 * k, where=fus)
+    if c.fin is not None: united_globe_art.gold_tail(c, UG)
+    c.engines(UG['cowl']); c.hstab('#DADCDE'); c.pylons('#E4E6E8')
 
 
 # ================================================================================================ Delta
@@ -1779,7 +1818,7 @@ for _c in ('FDX', 'UPS'): LIVERIES[_c]['cargo'] = True
 # includes them (docs/research/liveries.md §1: DataSF landings by airline and model, "B773" = 777-300 / -300ER = ADS-B
 # B77W; the recorder's airframes) get bakes on them. Designs are the brands' own (layout in fractions of the length and
 # cabin height, so they carry over; checked on the renders, not on 777 photos unless stated).
-FLEET_777 = {'UAL': ['B772', 'B77W'], 'EVA': ['B77W'], 'CPA': ['B77W'], 'JAL': ['B77W'], 'ANA': ['B77W'], 'BAW': ['B77W'],
+FLEET_777 = {'UAL': ['B772', 'B77W'], 'UAL-G': ['B77W'], 'EVA': ['B77W'], 'CPA': ['B77W'], 'JAL': ['B77W'], 'ANA': ['B77W'], 'BAW': ['B77W'],
              'AIC': ['B77W', 'B772'], 'AFR': ['B77W'], 'KAL': ['B77W'], 'ACA': ['B77W', 'B77L'], 'SWR': ['B77W'], 'CES': ['B77W'],
              'CCA': ['B77W'], 'PAL': ['B77W']}
 for _c, _t in FLEET_777.items():
@@ -1791,14 +1830,24 @@ for _c, _t in FLEET_777.items():
 # js/live/aircraft.js + js/shaders/aircraft_real.js): sn = forward end of the registration + flag block as a fraction of
 # the fuselage length from the nose (port side), dy = centre height above the window centre line in fuselage heights H
 # (negative: below the windows), h = letter height / H, flag = national flag painted with it ('US', 'MX'), flag_first =
-# the flag ahead of the letters on the port side. Measured on the reference photographs (refs/cache/livref, Wikimedia
+# the flag ahead of the letters on the port side, by_type = rows measured on one type (over the brand's own), ink = colour of the letters, style = CSS font style and weight (else bold),
+# fleet = the airline's own small number: centre, height and how it follows from the registration (js/aircraft/liveries.js regPlace, fleetNumber). Measured on the reference photographs (refs/cache/livref, Wikimedia
 # Commons, reference only; stations measured along the fuselage in the side views): src 'photo <file>'. Brands without a
 # measurement use REG_DEFAULT (src 'inf': aft fuselage above the windows, where most of the photographed airlines paint it).
 REG_DEFAULT = dict(sn=0.74, dy=0.18, h=0.10, flag=None, flag_first=False, src='inf (default: aft fuselage above the windows)')
 REG = {
-    'UAL': dict(sn=0.73, dy=0.20, h=0.12, flag='US', src='photo UAL_2 (737-8 N37440, starboard): N-number then the US flag aft of it, above the windows'),
+    'UAL': dict(sn=0.72, dy=0.15, h=0.06, flag='US', src='photo UAL_2 (737-9 MAX N37440, starboard): N-number then the US flag aft of it, above the windows; other narrowbodies [inf]',
+                by_type={**{t: dict(dy=0.12, h=h, src='letters 0.3 m as on N22995 and N37440 [inf]') for t, h in (('b772', 0.046), ('b77l', 0.046), ('b77w', 0.046), ('b762', 0.055), ('b763', 0.055), ('b764', 0.055))},
+                         **{t: dict(sn=(30.36 + d4 - 34.52) / L, dy=0.152, h=0.062, style='italic bold', src='photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted)' + ('' if t == 'b39m' else ' [inf for this type]'),
+                                    fleet=dict(sn=(35.21 + d4 - 34.52) / L, dy=0.173, h=0.027, re=r'^N\d(\d{4})$', src='7440 on N37440 (obs); the rule for the others inf'))
+                            for t, L, d4 in (('b736', 31.24, 23.65), ('b737', 33.63, 26.04), ('b738', 39.47, 31.88), ('b739', 42.11, 34.52), ('b37m', 35.56, 27.97), ('b38m', 39.47, 31.88), ('b39m', 42.11, 34.52), ('b3xm', 43.79, 36.2))}, **{t: dict(sn=(45.12 + d4 - 49.66) / L, dy=0.119, h=0.048, src='photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m)' + ('' if t == 'b789' else ' [inf for this type]'),
+                                 fleet=dict(sn=(50.92 + d4 - 49.66) / L, dy=0.145, h=0.019, re=r'^N\d\d(9\d\d)$', lead='0', src='0995 on N22995 (obs); the rule for the others inf'))
+                         for t, L, d4 in (('b788', 56.72, 43.56), ('b789', 62.81, 49.66), ('b78x', 68.30, 55.14))}}),
     'UAL-X': dict(sn=0.65, dy=0.13, h=0.11, flag='US', src='photo UAL-X_2 (E175 N86371, port): above the windows aft of the wing, flag aft'),
-    'UAL-G': dict(sn=0.73, dy=0.20, h=0.12, flag='US', src='as UAL (inf)'),
+    'UAL-G': dict(sn=0.72, dy=0.15, h=0.06, flag='US', src='as UAL (inf)',
+                  # below the gold line; the flag stands alone above the windows and is part of the texture
+                  by_type={'b77w': dict(sn=0.7586, dy=-0.231, h=0.0455, flag=None, ink='#0F2C66', style='italic', src='photo N2639U NRT 2026-05-24 (777-300ER, starboard; letters 0.31 m along the skin)',
+                                        fleet=dict(sn=0.8225, dy=0.146, h=0.028, of={'N2639U': '2139'}, src='same photo'))}),
     'AAL': dict(sn=0.745, dy=-0.17, h=0.10, flag='US', flag_first=True, src='photo AAL_2 (A321 N913US, port): below the windows aft, flag ahead of it'),
     'AAL-E': dict(sn=0.745, dy=-0.17, h=0.10, flag='US', flag_first=True, src='as AAL (inf)'),
     'DAL': dict(sn=0.72, dy=0.20, h=0.10, flag='US', flag_first=True, src='photo DAL_1 (737-900 N884DN, port): flag then N-number above the windows aft'),

@@ -26,7 +26,7 @@ import { SPIN } from '../anim/spin.js';
 import { THREE, TSL } from './lib.js';
 import { m4 } from '../math.js';
 import { linearLivery, rotAxisAbout } from '../aircraft/fleet.js';
-import { brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
+import { brandIsCargo, liveryFrame, regPlace, fleetNumber } from '../aircraft/liveries.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { HL_ROW, HL_STEPS } from '../aircraft/highlift.js';
 import { geometryOf, geometryFromData, textureOf } from './convert.js';
@@ -58,7 +58,7 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide, clearcoat: 1 });
   const uTop = ou('top', V3()), uBelly = ou('belly', V3()), uTail = ou('tail', V3()), uEng = ou('eng', V3()), uStripe = ou('stripe', V4());
   const uBellyLine = ou('bellyLine', 0), uDirt = ou('dirt', 0.3), uFus = ou('fus', V4()), uFusB = ou('fusB', V4()), uLights = ou('lights', 0), uGearUp = ou('gearUp', 0), uSel = ou('sel', 0), uNoCabin = ou('noCabin', 0);
-  const uRegOn = ou('regOn', 0), uReg = ou('reg', V4()), uRegRect = ou('regRect', V4());
+  const uRegOn = ou('regOn', 0), uReg = ou('reg', V4()), uReg2 = ou('reg2', V4()), uRegRect = ou('regRect', V4());
   const col = attribute('color', 'vec4'), ext = attribute('extra', 'vec4'), LP = attribute('position', 'vec3'), LN = attribute('normal', 'vec3');
   const zone = floor(ext.x.add(0.5));
   // landing-gear retraction of models carrying their own gear (js/live/models.js gearLegs / gearPivots: role code in the
@@ -186,10 +186,13 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
     // 0.45) of paint (kind 0, zone 0), not on window glass.
     {
       const stb = LP.z.greaterThan(0.0);
-      const u0 = LP.x.negate().sub(uReg.x).div(max(uReg.y, 1e-4)); const u = select(stb, float(1.0).sub(u0), u0);
-      const v = uReg.z.add(uReg.w.mul(0.5)).sub(LP.y).div(max(uReg.w, 1e-4));
+      // uReg2: the same four values of the airline's own number (width 0 = none), drawn in the last FLEET_W rows of the slot (its width follows from its height, uRegRect.w)
+      const st = LP.x.negate(); const in2 = step(uReg2.x, st).mul(step(st, uReg2.x.add(uReg2.y))).mul(step(abs(LP.y.sub(uReg2.z)), uReg2.w.mul(0.5))).mul(step(1e-4, uReg2.y));
+      const rr = mix(uReg, uReg2, in2);
+      const u0 = st.sub(rr.x).div(max(rr.y, 1e-4)); const u = select(stb, float(1.0).sub(u0), u0);
+      const v = rr.z.add(rr.w.mul(0.5)).sub(LP.y).div(max(rr.w, 1e-4));
       const inR = step(0.0, u).mul(step(u, 1.0)).mul(step(0.0, v)).mul(step(v, 1.0));
-      const ruv = vec2(uRegRect.x.add(clamp(u, 0.0, 1.0).mul(uRegRect.z)), uRegRect.y.add(clamp(v, 0.0, 1.0).add(select(stb, float(1.0), float(0.0))).mul(0.5).mul(uRegRect.w)));
+      const uc = clamp(u, 0.0, 1.0); const ruv = vec2(uRegRect.x.add(mix(uc.mul(uRegRect.z), uc.sub(1.0).mul(FLEET_W * REG_ROW / REG_W).add(1.0).mul(uRegRect.w.mul(REG_W * regAtlas.H / (REG_H * regAtlas.W))), in2)), uRegRect.y.add(clamp(v, 0.0, 1.0).add(select(stb, float(1.0), float(0.0))).mul(0.5).mul(uRegRect.w)));
       const r = texture(regAtlas.tex, ruv);
       const on = inR.mul(uRegOn).mul(select(kind.equal(0).and(zone.equal(0)), float(1.0), float(0.0))).mul(step(winA, 0.5)).mul(step(0.45, abs(LN.z))).mul(step(0.004, r.a));
       const ink = step(max(r.r, max(r.g, r.b)), 0.03);
@@ -366,7 +369,7 @@ function realUFallback(ac, U) {
 // An aircraft asks when its letters are REG_PX tall or it is within REG_DIST; one outside the picture asks last. A holder keeps its
 // slot until another's letters are REG_HOLD times as tall, so slots do not change hands from frame to frame. The first
 // `big` slots have twice the resolution, for the aircraft nearest to the camera (letters over 47 pixels tall).
-const REG_ROW = 64, REG_CAP = 0.74, REG_W = 512, REG_H = 2 * REG_ROW, REG_DIST = 350, REG_PX = 1.5, REG_HOLD = 1.5, REG_BIG_PX = REG_ROW * REG_CAP;
+const REG_ROW = 64, REG_CAP = 0.74, REG_W = 512, REG_H = 2 * REG_ROW, REG_DIST = 350, REG_PX = 1.5, REG_HOLD = 1.5, REG_BIG_PX = REG_ROW * REG_CAP, FLEET_W = 1.5, FLEET_CAP = 0.5;
 function drawFlag(ctx, kind, x, y, h, mirror) { // js/live/models.js drawFlag (replica)
   const w = h * (kind === 'MX' ? 7 / 4 : 19 / 10);
   ctx.save(); ctx.translate(x + (mirror ? w : 0), y); ctx.scale(mirror ? -1 : 1, 1);
@@ -394,7 +397,7 @@ export class RegAtlas {
     for (let r = top; r < rows; r++) for (let c = 0; c < cols; c++) slot(c * REG_W, r * REG_H, 1);
     this.dirty = false; this.tUp = -1e9;
   }
-  // wants: [{ key, reg, flag, flagFirst, px }] of this frame (px: height of the letters on the screen, also the rank)
+  // wants: [{ key, reg, flag, flagFirst, ink, no, style, px }] of this frame (px: height of the letters on the screen, also the rank)
   assign(wants) {
     if (!this.ctx) return;
     const W = new Map(); for (const w of wants) { const q = W.get(w.key); if (!q || q.px < w.px) W.set(w.key, w); }
@@ -404,7 +407,7 @@ export class RegAtlas {
     const take = (k, px) => { let m = null; for (const s of this.slots) if (s.k === k && (!m || (s.key === null ? -1 : s.score) < (m.key === null ? -1 : m.score))) m = s; return m && (m.key === null || m.score * REG_HOLD < px) ? m : null; };
     const put = (s, w) => {
       if (s.key !== null && this.byKey.get(s.key) === s) this.byKey.delete(s.key);
-      s.key = w.key; s.score = w.px; s.aspect = this.draw(s, w.reg, w.flag, w.flagFirst); s.ready = false; this.dirty = true; return s;
+      s.key = w.key; s.score = w.px; s.aspect = this.draw(s, w.reg, w.flag, w.flagFirst, w.ink || '#000000', w.no, w.style || 'bold'); s.ready = false; this.dirty = true; return s;
     };
     for (const w of list) {
       const h = this.byKey.get(w.key);
@@ -421,21 +424,26 @@ export class RegAtlas {
     const s = this.byKey.get(key); if (!s || !s.ready) return null;
     return { rect: [s.x / this.W, s.y / this.H, s.w / this.W, REG_H * s.k / this.H], aspect: s.aspect };
   }
-  draw(s, reg, flag, flagFirst) {
-    const ctx = this.ctx, x0 = s.x, y0 = s.y, ROW = REG_ROW * s.k, CW = REG_W * s.k, CH = REG_H * s.k;
+  draw(s, reg, flag, flagFirst, ink, fleet, style) {
+    const ctx = this.ctx, x0 = s.x, y0 = s.y, ROW = REG_ROW * s.k, CW = REG_W * s.k, CH = REG_H * s.k, WM = CW - 4 - (fleet ? FLEET_W * ROW : 0);   // (the fleet number's field at the right end of the slot: js/live/models.js)
     ctx.clearRect(x0, y0, CW, CH);
-    let px = Math.round(ROW * REG_CAP / 0.72); ctx.font = `bold ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+    let px = Math.round(ROW * REG_CAP / 0.72); ctx.font = `${style} ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
     let tw = Math.ceil(ctx.measureText(reg).width); let fh = ROW * REG_CAP, fw = flag ? fh * 1.9 : 0, gap = flag ? ROW * 0.35 : 0;
     let W = Math.ceil(tw + fw + gap + 8);
-    if (W > CW - 4) { const k = (CW - 4) / W; px = Math.floor(px * k); fh *= k; fw *= k; gap *= k; ctx.font = `bold ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`; tw = Math.ceil(ctx.measureText(reg).width); W = Math.ceil(tw + fw + gap + 8); }
+    if (W > WM) { const k = WM / W; px = Math.floor(px * k); fh *= k; fw *= k; gap *= k; ctx.font = `${style} ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`; tw = Math.ceil(ctx.measureText(reg).width); W = Math.ceil(tw + fw + gap + 8); }
     ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, CW, CH); ctx.clip(); ctx.textBaseline = 'alphabetic';
     const row = (yy, flagLeft, mirror) => {
       let x = x0 + 4; const base = yy + ROW * (0.5 + REG_CAP / 2);
       if (flag && flagLeft) { x += drawFlag(ctx, flag, x, base - fh, fh, mirror) + gap; }
-      ctx.fillStyle = '#000000'; ctx.fillText(reg, x, base); x += tw + gap;
+      ctx.fillStyle = ink; ctx.fillText(reg, x, base); x += tw + gap;
       if (flag && !flagLeft) drawFlag(ctx, flag, x, base - fh, fh, mirror);
     };
     row(y0, flagFirst, false); row(y0 + ROW, !flagFirst, true);
+    if (fleet) {
+      const F = FLEET_W * ROW, f = (q) => `bold ${q}px Helvetica, Arial, "Liberation Sans", sans-serif`; let q = Math.round(ROW * FLEET_CAP / 0.72); ctx.font = f(q);
+      const t = ctx.measureText(fleet).width; if (t > F - 6) { q = Math.floor(q * (F - 6) / t); ctx.font = f(q); }
+      ctx.fillStyle = ink; for (const yy of [y0, y0 + ROW]) ctx.fillText(fleet, x0 + CW - F / 2 - ctx.measureText(fleet).width / 2, yy + ROW * (0.5 + FLEET_CAP / 2));
+    }
     ctx.restore(); s.w = W; return W / ROW;
   }
   // a full atlas upload (new registrations are rare), called before the uniforms are filled: at once when letters of legible size
@@ -454,15 +462,17 @@ let regAtlas = new RegAtlas();
 // registration decal of one aircraft (js/live/aircraft.js regUniforms, replicated: see RegAtlas): place and size in model units, or null
 function regOf(ac) {
   const reg = ac.registration ? ac.registration() : null; if (!reg) return null;
-  const L = ac.liv; const B = (L && L.brand && LIVERY_BRANDS[L.brand]) || LIVERY_BRANDS._N || {}; const P = B.reg;
+  const L = ac.liv; const P = regPlace(L && L.brand, ac.type);
   const F = ac._frame !== undefined ? ac._frame : liveryFrame(null, ac.modelKey); if (!P || !F) return null;
-  const flag = P.flag || null, flagFirst = !!P.flag_first; return { key: reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0), reg, flag, flagFirst, P, F };
+  const flag = P.flag || null, flagFirst = !!P.flag_first, no = fleetNumber(P, reg);
+  return { key: reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0) + '|' + (P.ink || '') + '|' + (no || '') + '|' + (P.style || ''), reg, flag, flagFirst, ink: P.ink, no, style: P.style, P, F };
 }
 function regU(ac, U) {
   U.regOn = 0; const q = regOf(ac), a = q && regAtlas.get(q.key); if (!a) return;
-  const { P, F } = q, h = P.h * F.H / REG_CAP;
+  const { P, F, no } = q, h = P.h * F.H / REG_CAP;
   (U.reg = U.reg || new THREE.Vector4()).set(P.sn * F.L, h * a.aspect, F.winY + P.dy * F.H, h);
   (U.regRect = U.regRect || new THREE.Vector4()).set(...a.rect); U.regOn = 1;
+  const f = no ? P.fleet : null, h2 = f ? f.h * F.H / FLEET_CAP : 0; (U.reg2 = U.reg2 || new THREE.Vector4()).set(f ? f.sn * F.L - FLEET_W * h2 / 2 : 0, FLEET_W * h2, f ? F.winY + f.dy * F.H : 0, h2);
 }
 // what the aircraft of a frame ask of the atlas. view: { dir, fov (vertical, rad), asp, H (picture height in px) } or null (then by distance)
 function regWants(list, camPos, view) {

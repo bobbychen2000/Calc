@@ -2626,9 +2626,9 @@
      "file": "UAL/b738@b38m-mid.webp",
      "painted_as": "b38m",
      "bytes": {
-      "hi": 109032,
-      "mid": 51504,
-      "lo": 24412
+      "hi": 104044,
+      "mid": 48826,
+      "lo": 23230
      }
     },
     {
@@ -2644,9 +2644,9 @@
      "file": "UAL/b738@b39m-mid.webp",
      "painted_as": "b39m",
      "bytes": {
-      "hi": 111718,
-      "mid": 53236,
-      "lo": 25194
+      "hi": 105892,
+      "mid": 50146,
+      "lo": 23784
      }
     }
    ],
@@ -2661,9 +2661,9 @@
    "file": "UAL/b738-mid.webp",
    "painted_as": "b738",
    "bytes": {
-    "hi": 109340,
-    "mid": 52110,
-    "lo": 24496
+    "hi": 104342,
+    "mid": 49454,
+    "lo": 23278
    }
   },
   {
@@ -2781,9 +2781,9 @@
    "file": "UAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 270336,
-    "mid": 65378,
-    "lo": 31838
+    "hi": 389530,
+    "mid": 68700,
+    "lo": 31312
    }
   },
   {
@@ -2902,9 +2902,9 @@
      "file": "UAL-G/b738@b39m-mid.webp",
      "painted_as": "b39m",
      "bytes": {
-      "hi": 109900,
-      "mid": 49914,
-      "lo": 23020
+      "hi": 75072,
+      "mid": 36210,
+      "lo": 17988
      }
     }
    ],
@@ -2919,9 +2919,30 @@
    "file": "UAL-G/b738-mid.webp",
    "painted_as": "b738",
    "bytes": {
-    "hi": 108568,
-    "mid": 48956,
-    "lo": 22380
+    "hi": 73712,
+    "mid": 35648,
+    "lo": 17542
+   }
+  },
+  {
+   "brand": "UAL-G",
+   "model": "b77w",
+   "pxm": 40.1,
+   "variants": [],
+   "types": [
+    "b77w"
+   ],
+   "files": {
+    "hi": "UAL-G/b77w-hi.webp",
+    "mid": "UAL-G/b77w-mid.webp",
+    "lo": "UAL-G/b77w-lo.webp"
+   },
+   "file": "UAL-G/b77w-mid.webp",
+   "painted_as": "b77w",
+   "bytes": {
+    "hi": 234900,
+    "mid": 55926,
+    "lo": 27476
    }
   },
   {
@@ -3752,7 +3773,7 @@
      "approx"
     ]
    },
-   "status": "layout measured on the official United livery graphic (737-800); other types scaled by fuselage length",
+   "status": "787 and 737 measured on photographs of N22995 and N37440 (liveries.md §3.1), other types after the official United livery graphic (737-800), scaled by fuselage length; tail globe and halftone measured",
    "types": [
     "A319",
     "A320",
@@ -3773,12 +3794,198 @@
    ],
    "cargo": false,
    "reg": {
-    "sn": 0.73,
-    "dy": 0.2,
-    "h": 0.12,
+    "sn": 0.72,
+    "dy": 0.15,
+    "h": 0.06,
     "flag": "US",
     "flag_first": false,
-    "src": "photo UAL_2 (737-8 N37440, starboard): N-number then the US flag aft of it, above the windows"
+    "src": "photo UAL_2 (737-9 MAX N37440, starboard): N-number then the US flag aft of it, above the windows; other narrowbodies [inf]",
+    "by_type": {
+     "b772": {
+      "dy": 0.12,
+      "h": 0.046,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b77l": {
+      "dy": 0.12,
+      "h": 0.046,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b77w": {
+      "dy": 0.12,
+      "h": 0.046,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b762": {
+      "dy": 0.12,
+      "h": 0.055,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b763": {
+      "dy": 0.12,
+      "h": 0.055,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b764": {
+      "dy": 0.12,
+      "h": 0.055,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b736": {
+      "sn": 0.6238796414852752,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.7791293213828424,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b737": {
+      "sn": 0.6506095747844185,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.7948260481712754,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b738": {
+      "sn": 0.7023055485178615,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.825183683810489,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b739": {
+      "sn": 0.7209688909997624,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.8361434338636904,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b37m": {
+      "sn": 0.669572553430821,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.8059617547806522,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b38m": {
+      "sn": 0.7023055485178615,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.825183683810489,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b39m": {
+      "sn": 0.7209688909997624,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted)",
+      "fleet": {
+       "sn": 0.8361434338636904,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b3xm": {
+      "sn": 0.7316738981502626,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.8424297784882392,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b788": {
+      "sn": 0.6879407616361074,
+      "dy": 0.119,
+      "h": 0.048,
+      "src": "photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m) [inf for this type]",
+      "fleet": {
+       "sn": 0.7901974612129762,
+       "dy": 0.145,
+       "h": 0.019,
+       "re": "^N\\d\\d(9\\d\\d)$",
+       "lead": "0",
+       "src": "0995 on N22995 (obs); the rule for the others inf"
+      }
+     },
+     "b789": {
+      "sn": 0.7183569495303296,
+      "dy": 0.119,
+      "h": 0.048,
+      "src": "photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m)",
+      "fleet": {
+       "sn": 0.8106989332908773,
+       "dy": 0.145,
+       "h": 0.019,
+       "re": "^N\\d\\d(9\\d\\d)$",
+       "lead": "0",
+       "src": "0995 on N22995 (obs); the rule for the others inf"
+      }
+     },
+     "b78x": {
+      "sn": 0.7408491947291361,
+      "dy": 0.119,
+      "h": 0.048,
+      "src": "photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m) [inf for this type]",
+      "fleet": {
+       "sn": 0.8257686676427527,
+       "dy": 0.145,
+       "h": 0.019,
+       "re": "^N\\d\\d(9\\d\\d)$",
+       "lead": "0",
+       "src": "0995 on N22995 (obs); the rule for the others inf"
+      }
+     }
+    }
    }
   },
   "UAL-X": {
@@ -3835,28 +4042,42 @@
   },
   "UAL-G": {
    "name": "United Airlines (2010-2019 \"Globe\" livery)",
-   "livery": "post-merger livery: white top, grey belly, gold/blue cheatline, gold globe on a blue tail",
+   "livery": "2010 post-merger livery: white above, light grey below a gold line, dark blue title and tail, gold globe",
    "since": 2010,
    "refs": [
+    "https://commons.wikimedia.org/wiki/File:N2639U_NRT_2026-05-24.jpg (777-300ER N2639U, 24 May 2026, starboard: measured, reference only)",
     "FlightGear 737-800 UAL.png (GPL-2.0, FGMEMBERS/737-800 @9126249) as layout reference",
     "https://www.norebbo.com/united-airlines-livery/ (profile 737-900ER, reference only)"
    ],
    "colors": {
     "blue": [
-     "#0E2D6E",
-     "approx"
+     "#0F2C66",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
     ],
     "gold": [
-     "#B8904F",
-     "approx"
+     "#CAA880",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
+    ],
+    "line": [
+     "#B1937B",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
     ],
     "gray": [
-     "#C5C8CC",
-     "approx"
+     "#BEBFC2",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
+    ],
+    "white": [
+     "#F7F8F8",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
+    ],
+    "cowl": [
+     "#DCDEE0",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
     ]
    },
-   "status": "legacy variant (still on part of the fleet; no per-tail list, liveries.md §3.1): used only by per-registration override",
+   "status": "777-300ER measured on N2639U; narrowbodies carry its proportions [inf]. Worn only by the registrations of brands_meta.REG_OVERRIDE, which name a dated photograph (liveries.md §3.1)",
    "types": [
+    "B77W",
     "B738",
     "B739",
     "A319",
@@ -3864,12 +4085,32 @@
    ],
    "cargo": false,
    "reg": {
-    "sn": 0.73,
-    "dy": 0.2,
-    "h": 0.12,
+    "sn": 0.72,
+    "dy": 0.15,
+    "h": 0.06,
     "flag": "US",
     "flag_first": false,
-    "src": "as UAL (inf)"
+    "src": "as UAL (inf)",
+    "by_type": {
+     "b77w": {
+      "sn": 0.7586,
+      "dy": -0.231,
+      "h": 0.0455,
+      "flag": null,
+      "ink": "#0F2C66",
+      "style": "italic",
+      "src": "photo N2639U NRT 2026-05-24 (777-300ER, starboard; letters 0.31 m along the skin)",
+      "fleet": {
+       "sn": 0.8225,
+       "dy": 0.146,
+       "h": 0.028,
+       "of": {
+        "N2639U": "2139"
+       },
+       "src": "same photo"
+      }
+     }
+    }
    }
   },
   "DAL": {
