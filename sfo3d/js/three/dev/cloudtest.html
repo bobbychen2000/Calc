@@ -40,6 +40,11 @@ try {
   if (water) gm.colorNode = TSL.Fn(() => { const v = TSL.normalize(TSL.positionWorld.sub(TSL.cameraPosition)), r = TSL.vec3(v.x, v.y.negate(), v.z); const F = TSL.pow(TSL.float(1).sub(r.y), 5).mul(0.98).add(0.02); return sky.skyAlong(TSL.positionWorld, r, 1).mul(F).add(sky.u.ground.mul(0.35)); })();
   const g = new THREE.Mesh(new THREE.PlaneGeometry(240000, 240000).rotateX(-Math.PI / 2), gm); g.position.y = 3; g.receiveShadow = !water; S.add(g);
   let scr = null; if (VOLS) { t0 = performance.now(); scr = new Scraps(E, sky, { time: sky.u.time, depthNode: E.depthNode }); scr.setLayers(sky.scraps, st.sun.dir); out.scrMs = Math.round(performance.now() - t0); }
+  // decks below 5,000 ft are planes (renderer3.js _cloudPlanes)
+  const centre = TSL.uniform(new THREE.Vector2(0, 0)), N = 16, pos = [], idx = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) pos.push(i / N * 2 - 1, 0, j / N * 2 - 1);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); pg.setIndex(idx);
+  sky.sheets.forEach((l, k) => { if (!l.slab) return; for (const top of [false, true]) { const m = new THREE.Mesh(pg, sky.cloudSlabMaterial(k, top, centre)); m.frustumCulled = false; m.renderOrder = 5; S.add(m); } });
   window.__sky = sky; window.__scr = scr; window.__E = E;
   window.__view = async (v, t = 0, n = 6) => {
     const [x, y, z, az, pit, fov] = v, A = az * Math.PI / 180, P = pit * Math.PI / 180, f = fov * Math.PI / 180; sky.u.time.value = t; if (scr) scr.update([x, y, z]); sky.u.pxAng.value = 2 * Math.tan(f / 2) / innerHeight; const ms = [];

@@ -1315,3 +1315,74 @@ The haze and flood integrals became shader loops: largest material program 320 �
 - A median day stands for every "10SM" day; a report of the day's real visual range above 10 miles does not exist in the METAR.
 - `live.html` (the old renderer) keeps its RGB sky.
 - Lit windows in dark glass now stand out at dawn and dusk (the panes mirror dark ground instead of the bright horizon).
+
+## §10 Clouds: ice cloud with optical depth, low cloud as volumes (2026-12-22)
+
+M = measured, V = verified against a reference, I = inferred. Both films are on 8 Nov 2026, 20:46-21:26Z, METAR `FEW008 BKN200 10SM`.
+Pictures: `js/three/dev/cloudtest.html` (sky, light, exposure and white balance of renderer3.js without the airport, seconds per picture),
+driven by `tools/env/cloud_views.mjs`; the airport itself with `tools/terrain/render_views.mjs`.
+
+### 10.1 What was wrong
+
+Every layer was one tiling noise texture cut at a threshold: a high broken layer looked like paper cut-outs with hard edges and one
+opacity; a FEW layer at 800 ft was a flat sheet with holes that disappeared seen from the side and cut through whatever stood in it.
+
+### 10.2 High cloud (base 18,000 ft and up): `js/env/atmo/cirrus.js`, `Sky.cirrusOver`
+
+- One field for all high layers together: optical depth τ from three octaves of a 1024² texture (generated: filaments along the wind,
+  tufts with one-sided streaks, patches, crossing filaments), turned against each other, repeat 97 km. `solveCirrus` sets the
+  threshold so that the reported cover is met and the gain so that the mean of τ is `TAU_IN`; the same function runs in Node.
+- **Cover, new definition for cirrus**: covered = τ > 0.03, the visible limit of cirrus (Sassen & Cho 1992). The old check counted opacity after a hard
+  threshold, which a translucent cloud does not have. The reported group's own share is met to ±0.02 as before (gate A-CLD, limits unchanged).
+- Light: closed form of the light through a slab with an ice phase function (two Henyey-Greenstein lobes), fitted to a Monte Carlo calculation
+  (`tools/env/cirrus_mc.mjs`): 13 % r.m.s. over τ 0.05-4, view 6-88°, all angles to the Sun (V; the worst single case is off by a factor 2.6). Bright
+  towards the Sun, nearly white elsewhere. By day the cloud adds more light than it takes from the sky behind it in every channel (gate A-CIR); after sunset
+  it is a dim silhouette, as it should be with the Sun below its horizon. No halo at 22° is drawn (I: thin aggregates rarely show one).
+- Direct sunlight at the ground: mean beam transmittance of the field (0.77 for the films; half of the scattered light stays within a few degrees of the Sun
+  and counts as beam), local variation ± as the field, blurred over 100 m or more. The shadows on the ground are soft streaks, no patches.
+
+| Film day | measured (M) | drawn |
+|---|---|---|
+| mean τ within 40 km | 0.44 (0.32-0.51 over nine scans) | 0.44 |
+| cover within 20 / 40 km | 0.68 / 0.51 | 0.70 (the METAR's BKN) |
+| surface irradiance / clear day | 0.936 | 0.92 |
+| wind at the cloud | 244°, 20.7 m/s | the same |
+
+Sources: GOES-18 cloud optical depth, cloud mask and surface irradiance, Oakland sounding of 9 Nov 00Z: `tools/env/fetch_cirrus_obs.py`, hashes in `docs/ATTRIBUTION.md`.
+
+Satellite and airport do not agree everywhere; the airport's observation is drawn:
+- Height: the sounding is near ice saturation only from 9.3 to 13.0 km (30,500-42,600 ft) and very dry at 6.1 km. The METAR gives 20,000 ft (an estimate of
+  the observer; the ceilometer ends at 12,000 ft). Drawn at 20,000 ft with the wind of the real level.
+- FEW008: GOES band 2 (0.5 km) shows no low cloud over the Bay, the airport or the hills within 40 km. A few scraps smaller than a pixel fit both.
+- `state.js` estimates the irradiance of this report as 0.72 of a clear day (Kasten & Czeplak: made for thicker cloud). Measured 0.94. The ground light now
+  follows the layer (`cloudLight`); the exposure target and the white balance still use the old estimate (`sunVisibleP`, `natural.D`): not changed here.
+
+### 10.3 Low FEW / SCT (base below 5,000 ft): `js/env/atmo/scraps.js`, `js/three/scraps.js`
+
+- Separate clouds in place of the plane with holes (all tiers with a depth prepass: medium, high, ultra; low keeps the planes): boxes with
+  one of five density shapes (3-D texture), 14 steps per ray, baked depth towards the Sun, the ray ends at the depth of the scene (no cut
+  where a cloud meets a hill or an aircraft). The same columns, as a map, give the shadow, the reflection in the water and the light probe.
+- FEW: 33 scraps of 140-440 m in eight groups per 36 km. 24-26 are drawn at a time; together they cover under 0.1 % of the sky from the
+  airport: the least that "FEW" allows (FMH-1: more than none, up to 2/8), because the satellite shows nothing larger. SCT: 441 clouds per
+  20 km, sized to the layer's own share (0.43 for 0.44, 0.32 for 0.33).
+- **Where they stand is inferred.** Rule (`keepOut`): none within 3.4 km of the field, none within 2.4 km of the extended centrelines of 10/28 up to
+  17 km and 1.5 km of 1/19 up to 9 km, full number 0.8-0.9 km farther out. Gate A-SCR checks every recorded position of both film aircraft
+  below 2,500 ft and the lines from cameras at the airport to them: nearest scrap 3.3 km (UAL900) and 3.4 km (UAL857).
+  The seed (723) was picked from 2,900 so that some are in sight of the usual cameras at the films' times.
+- They move with the surface wind and fade at the edge of their 36 km tile, 18 km away.
+- BKN and OVC decks, and the layers between 5,000 and 18,000 ft, are the same code as before.
+
+### 10.4 Time
+
+Only the scene clock enters (`Sky.u.time`); every random number is seeded. The same instant gives the same picture in any order.
+
+### 10.5 Results
+
+RESULTS
+
+### 10.6 Open
+
+- One ice layer for all high groups; no contrails, no halo, no cirrostratus veil texture of its own.
+- Where the streaks are seen along their length they look grainy (tufts end-on).
+- The scraps are lit without shadows of the higher cloud on them, and do not darken each other.
+- On days without a stored sounding the cirrus moves with a mean westerly (260°, 20 m/s, I).
