@@ -1,7 +1,7 @@
 // SFO Live 3D — application: boot, render loop, live feed / recorded snapshot, camera views, UI glue.
 import { initGL, gl, Mesh, texture } from '../gl.js';
 import { shoreField } from '../env/shore_field.js';   // old renderer: seawall foam from the NAIP shoreline (env-13)
-import { RESERVOIRS } from '../env/reservoirs_data.js';   // Peninsula reservoir water surfaces (env-14)
+import { loadTerrain } from '../world/terrain_data.js'; import { lakeItem } from '../world/world.js';   // 3DEP terrain, lakes (tools/terrain/)
 import '../shaders/common.js';
 import '../shaders/ground.js';
 import { Renderer } from '../renderer.js';
@@ -112,15 +112,14 @@ export async function startApp(cfg) {
   R.onFatal = (html) => ui.fail(html);
   // ---------------------------------------------------------------- world
   ui.progress(0.12, 'Building terrain and airport…'); await nextFrame();
-  const world = buildLiveWorld(R, cfg.airport, () => { }, { terrainStep: Q.terrainStep, mapRes: Q.mapRes, details: cfg.details, buildings: cfg.buildings, stands: cfg.stands, paint: cfg.paint, pavement: cfg.pavement, runways: RUNWAY_SIGNS() });
+  const terrainData = await loadTerrain({ tier: Q.lite ? 'lite' : Q.name, land: !!R.requestBake });
+  const world = buildLiveWorld(R, cfg.airport, () => { }, { terrainData, mapRes: Q.mapRes, details: cfg.details, buildings: cfg.buildings, stands: cfg.stands, paint: cfg.paint, pavement: cfg.pavement, runways: RUNWAY_SIGNS() });
   // seawall foam from the NAIP 2024 shoreline in the old renderer (js/env/shore_field.js, js/shaders/env.js WATER_FS;
   // close-out round 3, env-13; renderer3 builds its own texture in js/three/ground.js)
   if (typeof R.frameScene !== 'function' && world.waterU) { try { const F = shoreField(); world.waterU.uShoreDist = texture(F.w, F.h, { data: F.data, internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE }); world.waterU.uShoreRect = F.rect; } catch (e) { console.warn('shore field', e); } }
-  // the Peninsula reservoirs' water surfaces at their own levels (js/env/reservoirs_data.js, OSM + USGS; the terrain is carved
-  // to them in js/world/terrain.js; close-out round 3, env-14): water items of both renderers (the world's water plane is
+  // the lakes' water surfaces at their measured levels (js/world/terrain.js lakes: 3DEP; env-14): water items of both renderers (the world's water plane is
   // the Bay at sea level)
-  for (const L of RESERVOIRS.lakes || []) { const pos = new Float32Array(L.ring.length * 3); L.ring.forEach(([x, z], i) => { pos[i * 3] = x; pos[i * 3 + 1] = L.level_y; pos[i * 3 + 2] = z; }); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of L.ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    world.items.push({ mesh: new Mesh({ pos, idx: new Uint32Array(L.tris) }), prog: 'water', uniforms: world.waterU, bbox: [x0, L.level_y - 1, z0, x1, L.level_y + 1, z1], castShadow: false, water: true, lake: L.name }); }
+  for (const L of world.terrain.lakes) world.items.push(lakeItem(L, world.waterU));
   const scene = new Scene(R, world);
   const gateSys = new LiveGateSystem(world.gates, { atlasExtra: Object.keys(TYPE_MODELS) }); scene.gateSys = gateSys;
   ui.progress(0.45, 'Airfield lighting…'); await nextFrame();
@@ -269,7 +268,7 @@ export async function startApp(cfg) {
   const poseST = (tr, P0 = null) => { const T = tr.model && TYPES[tr.model.t] || TYPES.a320; const P = P0 || tr.dockPose || (tr.parkPos ? { x: tr.parkPos[0], z: tr.parkPos[1], hdg: tr.parkHdg } : { x: tr.last.x, z: tr.last.z, hdg: tr.last.hd });
     const h = hdgVec(P.hdg); const k = antOf(T);
     const n = worldToST(P.x + h[0] * k, P.z + h[1] * k), o = worldToST(0, 0), d = worldToST(h[0], h[1]); return { nose: n, dir: [d[0] - o[0], d[1] - o[1]] }; };
-  const traffic = new Traffic({ gates: world.gates, airport: cfg.airport, persist: cfg.mode === 'live', centerlines: cfg.details ? cfg.details.centerlines : null, taxigraph: cfg.taxigraph || null, stands: cfg.stands || null,
+  const traffic = new Traffic({ gates: world.gates, airport: cfg.airport, persist: cfg.mode === 'live', centerlines: cfg.details ? cfg.details.centerlines : null, taxigraph: cfg.taxigraph || null, stands: cfg.stands || null, floorAt: (x, z) => world.terrain.floorAt(x, z),
     onGateChange: (g, tr, opt) => applyGate(g, tr, opt) });
   envCore.setTraffic(traffic);
   // the physical bridges of a stand: its own, or -- for an alternative (MARS) position without bridges of its own, e.g.
@@ -394,7 +393,7 @@ export async function startApp(cfg) {
     return out;
   }
   // ---------------------------------------------------------------- camera
-  const rig = new CameraRig(canvas, { heightAt: (x, z) => world.terrain.height(x, z), onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; } });
+  const rig = new CameraRig(canvas, { heightAt: (x, z) => world.terrain.floorAt(x, z), onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; } });
   const tower = world.towerPos || [-600, GROUND_Y, 300];
   const thr = (n) => RWY.find(r => r.name === n);
   const mid = (a, b) => [(a[0] + b[0]) / 2, GROUND_Y, (a[1] + b[1]) / 2];

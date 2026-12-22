@@ -1,6 +1,7 @@
 // World assembly for SFO Live: terrain, water and city from the base world; airport layout from real data.
 import { gl, Mesh, texture } from '../gl.js';
 import { Terrain, REGION } from '../world/terrain.js';
+import { roadItems } from '../world/terrain_roads.js';
 import { RWY, APT_RECT } from '../world/airfield.js';
 import { V, U, AIRPORT_LAND_ST, stToWorld, GROUND_Y } from '../geo.js';
 import { makeGlyphAtlas, glyphCode, makeWaveTexture, makeCloudTexture, makeNoiseTexture } from '../world/textures.js';
@@ -27,9 +28,10 @@ function gateWorld(g) {
 export function buildLiveWorld(R, airport, log = console.log, opts = {}) {
   const details = opts.details || null;
   let t0 = performance.now();
-  const terrain = new Terrain(); log('terrain maps ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
-  const chunks = terrain.buildMeshes([0, 0], opts.terrainStep || 15); log('terrain mesh ' + chunks.length + ' chunks ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
-  const regionTex = texture(REGION.res, REGION.res, { data: terrain.regionRGBA, mips: true, aniso: 8 });
+  const terrain = new Terrain(opts.terrainData || null); log('terrain maps ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
+  const chunks = terrain.buildMeshes(); log('terrain mesh ' + chunks.length + ' chunks ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
+  const three = !!(R && R.requestBake);   // the three.js renderer reads the land cover as a texture array (js/three/ground.js coverTexture)
+  const regionTex = three ? null : texture(REGION.res, REGION.res, { data: terrain.regionRGBA, mips: true, aniso: 8 });
   terrain.regionRGBA = null;
   const gates = opts.stands ? standGates(opts.stands) : liveGates(airport); log((opts.stands ? 'surveyed stands ' : 'gates ') + gates.length);
   const apt = paintAirportMapReal(airport, gates, opts.mapRes || APT_RECT.res, details, { paint: opts.paint || null, pavement: opts.pavement || null, endZones: endZoneRects() }); const aptTex = texture(apt.w, apt.h, { data: apt.data, mips: true, aniso: 8 });
@@ -56,6 +58,7 @@ export function buildLiveWorld(R, airport, log = console.log, opts = {}) {
   };
   const items = [];
   for (const c of chunks) items.push({ mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: 'ground', uniforms: groundU, bbox: c.bbox, castShadow: false });
+  items.push(...roadItems(terrain, Mesh, three)); log('roads ' + JSON.stringify(terrain.roadStats || null) + ' ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
   const coords = []; { let x = 0, s = 20; coords.push(0); while (x < 70000) { x += s; s *= 1.08; coords.push(x); coords.unshift(-x); } }
   const n = coords.length; const wpos = new Float32Array(n * n * 3); const widx = [];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 3; wpos[k] = coords[i]; wpos[k + 1] = 0; wpos[k + 2] = coords[j]; }

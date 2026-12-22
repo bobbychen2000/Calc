@@ -3,6 +3,7 @@ import './shaders/common.js';
 import './shaders/ground.js';
 import { Renderer } from './renderer.js';
 import { buildBaseWorld, bakeGround } from './world/world.js';
+import { loadTerrain } from './world/terrain_data.js';
 import { solarPosition, sunVector } from './world/textures.js';
 import { ARP, stToWorld, GROUND_Y } from './geo.js';
 import { LiveAircraft } from './live/aircraft.js';
@@ -27,7 +28,7 @@ window.initApp = async function (cfg) {
   const canvas = document.createElement('canvas'); canvas.width = 4; canvas.height = 4; document.body.appendChild(canvas);
   initGL(canvas);
   const R = new Renderer(cfg.W, cfg.H, { msaa: cfg.msaa ?? 4, shadowRes: cfg.shadowRes || 4096 });
-  const world = buildBaseWorld(R, log);
+  const world = buildBaseWorld(R, log, await loadTerrain({ tier: 'high' }));
   APP.R = R; APP.world = world; APP.cfg = cfg;
   setEnvironment(cfg.env || {});
   APP.scene = new Scene(R, world);

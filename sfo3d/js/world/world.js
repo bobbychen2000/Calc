@@ -1,6 +1,7 @@
 import { gl, Mesh, texture, Program, fullscreen } from '../gl.js';
 import { FS_VERT } from '../shaders/common.js';
 import { Terrain, REGION } from './terrain.js';
+import { roadItems } from './terrain_roads.js';
 import { RWY, APT_RECT, computeGates, paintAirportMap, buildMarkingRibbons } from './airfield.js';
 import { V, U, AIRPORT_LAND_ST } from '../geo.js';
 import { makeGlyphAtlas, glyphCode, makeWaveTexture, makeCloudTexture, makeNoiseTexture } from './textures.js';
@@ -9,9 +10,9 @@ import { WATER_VS, WATER_FS, DECAL_VS, DECAL_FS } from '../shaders/env.js';
 import { OBJ_VS, OBJ_FS } from '../shaders/objects.js';
 import { buildBuildings } from './buildings.js';
 
-export function buildBaseWorld(R, log = console.log) {
+export function buildBaseWorld(R, log = console.log, terrainData = null) {
   let t0 = performance.now();
-  const terrain = new Terrain(); log('terrain maps ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
+  const terrain = new Terrain(terrainData); log('terrain maps ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
   const chunks = terrain.buildMeshes(); log('terrain mesh ' + chunks.length + ' chunks ' + (performance.now() - t0).toFixed(0) + 'ms'); t0 = performance.now();
   const regionTex = texture(REGION.res, REGION.res, { data: terrain.regionRGBA, mips: true, aniso: 8 });
   const gates = computeGates(); log('gates ' + gates.length);
@@ -40,6 +41,7 @@ export function buildBaseWorld(R, log = console.log) {
     const m = new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx });
     items.push({ mesh: m, prog: 'ground', uniforms: groundU, bbox: c.bbox, castShadow: false });
   }
+  items.push(...roadItems(terrain, Mesh, false));
   // water: nonuniform grid
   const coords = []; { let x = 0, s = 20; coords.push(0); while (x < 70000) { x += s; s *= 1.08; coords.push(x); coords.unshift(-x); } }
   const n = coords.length; const wpos = new Float32Array(n * n * 3); const widx = [];
@@ -50,6 +52,7 @@ export function buildBaseWorld(R, log = console.log) {
   const aptPoly = AIRPORT_LAND_ST.flat();
   const waterU = { uWaves: waves, uWind: [3, -1], uWaveAmp: 1.0, uAptRect: groundU.uAptRect, uVw: Vw, uUw: Uw };
   items.push({ mesh: waterMesh, prog: 'water', uniforms: waterU, bbox: [-70000, -1, -70000, 70000, 1, 70000], castShadow: false, water: true });
+  for (const L of terrain.lakes) items.push(lakeItem(L, waterU));
   // markings
   const rib = buildMarkingRibbons(gates);
   const ribMesh = new Mesh({ pos: rib.pos, col: rib.col, idx: rib.idx });
@@ -62,6 +65,11 @@ export function buildBaseWorld(R, log = console.log) {
   return { terrain, items, gates, textures: { regionTex, aptTex, glyphs, waves, clouds, noise }, groundU, waterU, aptPoly };
 }
 
+// a lake's water surface at its own level (js/world/terrain.js lakes)
+export function lakeItem(L, waterU) {
+  const pos = new Float32Array(L.ring.length * 3); L.ring.forEach(([x, z], i) => { pos[i * 3] = x; pos[i * 3 + 1] = L.level_y; pos[i * 3 + 2] = z; }); const b = L.box;
+  return { mesh: new Mesh({ pos, idx: new Uint32Array(L.tris) }), prog: 'water', uniforms: waterU, bbox: [b[0], L.level_y - 1, b[1], b[2], L.level_y + 1, b[3]], castShadow: false, water: true, lake: L.name };
+}
 export const CITY_RECT = [-8400, -4300, 8400, 8400]; // x0, z0, w, h (world)
 export const CITYFAR_RECT = [-32000, -32000, 64000, 64000];
 

@@ -29,8 +29,9 @@
 import { THREE, TSL } from './lib.js';
 import { Engine, QUALITY3, LITE3 } from './engine.js';
 import { Sky } from './sky.js';
-import { GroundBakes, groundMaterial, waterMaterial } from './ground.js';
+import { GroundBakes, landTexture, groundMaterial, waterMaterial } from './ground.js';
 import { objectMaterial } from './objects.js';
+import { roadMaterial } from './roads.js'; import { City } from './city.js';   // terrain lane
 import { markingMaterial } from './markings.js';
 import { loadSignFont, SignBuilder, signMaterials, signMeshes, faceIndex, worldSignAtlasMap, atlasSignMaterial } from './signs.js';
 import { Bridges3 } from './bridges.js';
@@ -415,6 +416,7 @@ export class Renderer3 {
     this.sprites = new Sprites(24000, { depthNode: E.depthNode, expo: E.expo, night: this.night, slopeTaps: this.tier === 'low' ? 2 : 4, aurTail: this.tier !== 'low' }); E.fxScene.add(this.sprites.mesh);   // aurTail: the phone tier draws no broad aureole lobe (fill rate; env-3)
     this.acr = new AircraftRenderer(S, { noiseTex: this.noiseTex, Q: this.Q, renderer: E.renderer });
     this.staticGroup = new THREE.Group(); this.staticGroup.name = 'world'; S.add(this.staticGroup);
+    this.city = new City(W, { noiseTex: this.noiseTex, night: this.nightE, Q, tier: this.tier }); S.add(this.city.group); tlog('city ' + JSON.stringify(this.city.stats));   // js/three/city.js (terrain lane)
     this.built = true; tlog('static scene built');
     this.b3d = new Buildings3D(this); this.b3d.start(); // loads after the static scene; first-pass buildings until then
     // rain / drizzle particles in the light-sprite pass (js/three/rain.js) and the low cloud-layer planes (environment step 3)
@@ -451,6 +453,9 @@ export class Renderer3 {
         if (P && m0 && Math.hypot(P[0] - m0.x, P[2] - m0.z) < 1.5 && Math.abs(P[1] - GROUND_Y) < 1.0) m.layers.set(MAST_LAYER);
         // cars on the garage roofs as instanced boxes (review round 2: a mosaic of flat squares read as confetti)
         const cars = garageCars(it.mesh.data, it.model, this.carMat, this.tier); if (cars) { if (it.b3d) cars.userData.b3d = it.b3d; G.add(cars); }
+      } else if (p === 'road') {   // motorways and decks (js/world/terrain_roads.js; terrain lane)
+        if (!this.roadMat) this.roadMat = roadMaterial({ noiseTex: this.noiseTex, reversed: this.engine.reversed, land: landTexture(this.world, this.Q.aniso) });
+        const m = new THREE.Mesh(geometryOf(it.mesh), this.roadMat); m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m);
       } else if (p === 'mark') {
         const m = new THREE.Mesh(geometryOf(it.mesh), this.markMat); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; G.add(m);
       } else if (p === 'sign') this.pendingSigns.push(it);
@@ -503,6 +508,7 @@ export class Renderer3 {
       else if (!this.bridges.signMats && this.fontFailed && !this.bridges.atlasFallback) this.bridges.useAtlasFallback();
       this.bridges.update(Date.now()); sc.gateSys.sprites = this.bridges.sprites;
     }
+    this.city.update(camPos);
     this.acr.sync(sc.aircraft, camPos);
     if (this.b3d) this.b3d.update(camPos);
   }

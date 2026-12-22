@@ -1,110 +1,21 @@
-import { BAY_WATER_KM, AIRPORT_LAND_ST, stToEN, enToST, GROUND_Y } from '../geo.js';
-import { fbm, ridged, vnoise, smooth, clamp } from '../math.js';
-// Shoreline measured on USDA NAIP 2024 near-infrared (tools/imagery/shore_naip.py, review round 3): decides land vs Bay
-// water inside the NAIP coverage around the airport. AIRPORT_LAND_ST (js/geo.js, 16 vertices) stays the airport AREA
-// mask of the shaders; as a coastline the old one was off by tens of metres (east edge 44 m out in the Bay at the 28
-// ends, the north basin as land), and the regional BAY_WATER_KM polygon is km-scale.
-import { SHORE } from '../../data/sfo_shore.js';
-// Peninsula reservoirs and the SFPUC watershed (close-out round 3, env-14; engine_closeout.md §2: the San Andreas valley
-// west of the airport had no water and city blocks, and the "crystal springs / san andreas valley lakes carve" comment
-// below carved nothing). js/env/reservoirs_data.js (tools/env/build_reservoirs.py: OSM ways 33449157 / 815759758 /
-// 23782143 and relation 3944756, ODbL; San Andreas Lake level from USGS 3DEP, Crystal Springs from the OSM ele tags):
-// the watershed (94 km², SFPUC, undeveloped) is excluded from the urban mask like NATURE_KM, and each lake is carved into
-// the procedural terrain: a bed below its level inside the shore line (LAKE_BED_MAX below), and around it the ground raised to at
-// least the level + a bank rising LAKE_BANK_SLOPE per metre over LAKE_BANK_M (the procedural valley floor lies 30-50 m
-// below the Crystal Springs levels and 0-80 m below San Andreas Lake: a water surface there would float; I). The water
-// surfaces themselves are items of their own (js/live/app.js, both renderers).
-import { RESERVOIRS } from '../env/reservoirs_data.js';
-export const LAKE_DEPTH = 3.0, LAKE_BANK_M = 400, LAKE_BANK_SLOPE = 0.12;   // (LAKE_DEPTH: the round-3 bed depth, unused since round 5)
-// The terrain MESH samples height() on its grid (buildMeshes below: 15 m cells to +-4.2 km, then x1.052 per cell - up to
-// 550 m long at the lakes, 5-14 km out) and interpolates linearly between the samples, so the drawn shore lies where the
-// interpolated ground crosses the water level. With a bed only LAKE_DEPTH below the level inside the shore and the bank
-// rising LAKE_BANK_SLOPE per metre outside, that crossing fell up to ~0.9 cell INTO the lake and the land covered 6-31 %
-// of each lake (c3 verifier env-14: 69-94 % of the water visible). Close-out round 5: (1) the bed falls with the bank's
-// slope mirrored (0.5 m + LAKE_BANK_SLOPE x distance below the level, to LAKE_BED_MAX), so a cell spanning the shore
-// interpolates to the level near the shore itself (the depth is not drawn: the water surface hides it, I); (2) buildMeshes
-// adds grid lines across the lake boxes (lakeCell 80 m). Built mesh, step 15 / 30: 95.3-98.7 % of each lake visible
-// (tools/env/test_c3.mjs, >= 95 %).
-export const LAKE_BED_MAX = 60;
-// Per lake: the ring's segments, bucketed (uniform LAKE_GRID cells; a segment is listed in every cell within LAKE_DMAX of
-// its bounding box) for the distance, and per LAKE_BAND z-band for the even-odd crossing test, so height() near a lake
-// costs a few dozen segments instead of the whole 269-510-point ring (the round-5 mesh lines put ~90k grid vertices in
-// the lake boxes). Exact for every distance below LAKE_DMAX, which covers both uses: the bed reaches LAKE_BED_MAX at
-// (LAKE_BED_MAX - 0.5) / LAKE_BANK_SLOPE = 496 m and the bank ends at LAKE_BANK_M.
-const LAKE_DMAX = Math.max(LAKE_BANK_M, (LAKE_BED_MAX - 0.5) / LAKE_BANK_SLOPE) + 1, LAKE_GRID = 250, LAKE_BAND = 50;
-const LAKES = (RESERVOIRS.lakes || []).map(L => {
-  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of L.ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-  const box = [x0 - LAKE_BANK_M, z0 - LAKE_BANK_M, x1 + LAKE_BANK_M, z1 + LAKE_BANK_M];
-  const R = L.ring, n = R.length, S = new Float64Array(n * 4);
-  for (let i = 0, j = n - 1; i < n; j = i++) { S[i * 4] = R[j][0]; S[i * 4 + 1] = R[j][1]; S[i * 4 + 2] = R[i][0]; S[i * 4 + 3] = R[i][1]; }
-  const gx0 = box[0] - LAKE_DMAX, gz0 = box[1] - LAKE_DMAX, gw = Math.ceil((box[2] - box[0] + 2 * LAKE_DMAX) / LAKE_GRID) + 1, gh = Math.ceil((box[3] - box[1] + 2 * LAKE_DMAX) / LAKE_GRID) + 1;
-  const cells = Array.from({ length: gw * gh }, () => []);
-  const bz0 = z0, bands = Array.from({ length: Math.ceil((z1 - z0) / LAKE_BAND) + 1 }, () => []);
-  for (let i = 0; i < n; i++) { const xa = S[i * 4], za = S[i * 4 + 1], xb = S[i * 4 + 2], zb = S[i * 4 + 3];
-    const ci0 = Math.max(0, Math.floor((Math.min(xa, xb) - LAKE_DMAX - gx0) / LAKE_GRID)), ci1 = Math.min(gw - 1, Math.floor((Math.max(xa, xb) + LAKE_DMAX - gx0) / LAKE_GRID));
-    const cj0 = Math.max(0, Math.floor((Math.min(za, zb) - LAKE_DMAX - gz0) / LAKE_GRID)), cj1 = Math.min(gh - 1, Math.floor((Math.max(za, zb) + LAKE_DMAX - gz0) / LAKE_GRID));
-    for (let cj = cj0; cj <= cj1; cj++) for (let ci = ci0; ci <= ci1; ci++) cells[cj * gw + ci].push(i);
-    const b0 = Math.max(0, Math.floor((Math.min(za, zb) - bz0) / LAKE_BAND)), b1 = Math.min(bands.length - 1, Math.floor((Math.max(za, zb) - bz0) / LAKE_BAND));
-    for (let b = b0; b <= b1; b++) bands[b].push(i); }
-  return { ...L, box, S, cells, gx0, gz0, gw, gh, bands, bz0, zr: [z0, z1] };
-});
-function lakeShape(x, z, h) {   // inside a lake: its bed; near one or more: the highest bank requirement (Upper / Lower Crystal Springs adjoin)
-  let out = h;
-  for (const L of LAKES) {
-    const b = L.box; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
-    const S = L.S; let inside = false, d = 1e9;
-    if (z >= L.zr[0] && z <= L.zr[1]) for (const i of L.bands[Math.min(L.bands.length - 1, Math.floor((z - L.bz0) / LAKE_BAND))]) {   // even-odd rule
-      const xa = S[i * 4], za = S[i * 4 + 1], xb = S[i * 4 + 2], zb = S[i * 4 + 3];
-      if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) inside = !inside; }
-    const ci = Math.floor((x - L.gx0) / LAKE_GRID), cj = Math.floor((z - L.gz0) / LAKE_GRID);
-    if (ci >= 0 && cj >= 0 && ci < L.gw && cj < L.gh) for (const i of L.cells[cj * L.gw + ci]) {
-      const xa = S[i * 4], za = S[i * 4 + 1], dx = S[i * 4 + 2] - xa, dz = S[i * 4 + 3] - za, l2 = dx * dx + dz * dz || 1;
-      const t = Math.max(0, Math.min(1, ((x - xa) * dx + (z - za) * dz) / l2)); d = Math.min(d, Math.hypot(x - xa - t * dx, z - za - t * dz)); }
-    if (inside) return L.level_y - Math.min(LAKE_BED_MAX, 0.5 + d * LAKE_BANK_SLOPE);   // (the bank's slope mirrored: see LAKE_BED_MAX)
-    if (d < LAKE_BANK_M) { const bank = L.level_y + 0.5 + d * LAKE_BANK_SLOPE; const k = smooth(LAKE_BANK_M * 0.5, LAKE_BANK_M, d); out = Math.max(out, Math.max(h, bank) * (1 - k) + h * k); }   // at least the bank near the shore, the terrain beyond
-  }
-  return out;
-}
-
+import { AIRPORT_LAND_ST, stToEN, GROUND_Y, enToST } from '../geo.js';
+import { clamp } from '../math.js';
+import { earcut } from '../live/earcut.js';
+import { HQ, H0 } from './terrain_data.js';
+// The ground around SFO, measured: USGS 3DEP heights, OpenStreetMap shore lines and lakes, ESA WorldCover + OSM land cover
+// (tools/terrain/, docs/research/terrain.md). The files are loaded by js/world/terrain_data.js; without them (null) the
+// ground is a flat coast. The airfield stays the plane y = GROUND_Y all airport models stand on; y = 0 is the Bay.
+//   height(x, z)   the measured field (bilinear; the finest patch / ring that covers the point)
+//   meshY(x, z)    the drawn surface (triangles of buildMeshes), for everything that must rest on it
+//   floorAt(x, z)  what a wheel or a belly must stay above: the drawn ground, the water planes and the road decks
 export const REGION = { x0: -60000, z0: -60000, size: 120000, res: 2048 };
+export const LOD_R = 61440, LOD_T = 16;
 
-// Pacific coast (km e,n) -> ocean to the west
-const PACIFIC_COAST_KM = [[-9.0, 40], [-9.2, 15], [-9.6, 8], [-10.3, 3], [-10.7, -1], [-11.2, -5], [-12.3, -8.7], [-11.2, -13], [-8.5, -17], [-7, -22], [-5.5, -30], [-3, -40], [-3, -70], [-70, -70], [-70, 70], [-9, 70]];
-
-// Nature (non-urban) areas in km (e,n)
-const NATURE_KM = [
-  // Coast range west of the San Andreas valley, south of San Bruno
-  [[-5.6, 3.2], [-4.2, -3.0], [-1.6, -6.6], [1.4, -10.1], [3.4, -12.8], [6.5, -17], [8, -22], [-3, -40], [-12, -12], [-11, -2], [-9.5, 3.5], [-7.5, 4.2]],
-  // San Bruno Mountain
-  [[-7.6, 8.9], [-5.8, 8.6], [-3.4, 8.0], [-2.3, 7.3], [-2.6, 6.6], [-4.5, 6.6], [-6.5, 7.2], [-7.8, 7.9]],
-];
-const FREEWAYS_KM = [
-  // US-101 west of SFO (approx)
-  [[6.0, -8.0], [3.6, -5.2], [1.2, -3.3], [-0.6, -2.3], [-1.6, -1.2], [-2.05, -0.2], [-2.3, 0.8], [-2.0, 2.2], [-1.3, 3.4], [-0.9, 4.8], [-1.1, 6.2], [-1.2, 7.4], [-1.0, 9.2], [-1.6, 11.5], [-2.3, 14.0], [-2.0, 16.5], [-1.6, 18.2]],
-  // I-380
-  [[-2.1, 1.0], [-3.2, 1.6], [-4.6, 1.9], [-5.8, 1.6]],
-  // I-280
-  [[-8.6, 9.0], [-7.4, 5.4], [-5.9, 2.0], [-5.0, -0.5], [-4.3, -2.6], [-2.4, -5.3], [0.3, -8.4], [2.4, -10.5], [4.8, -13.5], [7.5, -17.5]],
-  // San Mateo Bridge approach (SR-92)
-  [[0.5, -9.8], [3.0, -8.4], [5.8, -6.6], [9.5, -4.6]],
-  // I-880 east bay
-  [[6.0, 20.0], [9.0, 16.0], [12.8, 12.5], [15.5, 9.0], [18.0, 5.5], [20.5, 2.0], [22.0, -2.0], [24.5, -8.0], [27.0, -14.0]],
-];
-
-// Ridges: polylines with height profiles [e,n,h] (km, km, m) and half-width (km)
-const RIDGES = [
-  { pts: [[-7.8, 1.5, 300], [-7.4, -1.0, 390], [-8.4, -4.5, 470], [-9.3, -7.1, 580], [-6.5, -10.5, 430], [-3.0, -14.5, 470], [1.0, -18.5, 560], [4.5, -23, 600]], w: 2.6 },
-  { pts: [[-7.3, 8.4, 250], [-5.2, 7.6, 402], [-3.8, 7.3, 330], [-2.5, 7.0, 160]], w: 1.1 },
-  { pts: [[-4.4, 4.8, 170], [-3.7, 2.6, 190], [-3.4, 0.2, 170], [-2.3, -3.2, 180], [-0.4, -6.2, 190], [2.2, -9.2, 210], [4.6, -12.2, 220]], w: 1.4 },
-  // San Francisco hills
-  { pts: [[-7.4, 12.8, 150], [-6.9, 13.8, 280], [-6.4, 15.1, 280], [-6.0, 16.5, 170], [-5.0, 17.5, 90]], w: 1.2 },
-  { pts: [[-4.6, 12.6, 120], [-3.4, 13.8, 130], [-2.5, 14.8, 60]], w: 0.8 },
-  // East Bay hills
-  { pts: [[6.5, 28, 420], [8.6, 23, 470], [11.4, 18.6, 480], [14.4, 13.6, 420], [17.6, 9.2, 330], [20.8, 4.8, 330], [23.6, 0.2, 400], [26.4, -5, 420], [29.6, -10.4, 520], [33.4, -16.6, 760], [36, -22, 700]], w: 3.2 },
-  { pts: [[12, 30, 350], [18, 24, 420], [24, 16, 480], [30, 8, 520], [36, 0, 600], [42, -8, 700]], w: 5.0 },
-  // Mt Diablo
-  { pts: [[39.5, 28.0, 900], [41.2, 29.2, 1173], [43.0, 30.0, 950]], w: 4.5 },
-];
+// land-cover class -> weights of the ground material: tree, urban, turf (watered), shrub, commercial, bare (rest = dry grass)
+export const CLASS_W = {
+  sea: [0, 0, 0, 0, 0, 0.5], lake: [0, 0, 0, 0, 0, 0.5], tree: [1, 0, 0, 0, 0, 0], shrub: [0, 0, 0, 1, 0, 0], grass: [0, 0, 0, 0, 0, 0], turf: [0, 0, 1, 0, 0, 0], crop: [0, 0, 0.55, 0.2, 0, 0], bare: [0, 0, 0, 0, 0, 1],
+  wetland: [0, 0, 0.2, 0.55, 0, 0.1], residential: [0, 1, 0, 0, 0, 0], commercial: [0, 1, 0, 0, 1, 0], paved: [0, 1, 0, 0, 1, 0], beach: [0, 0, 0, 0, 0, 1], saltpond: [0, 0, 0, 0, 0, 0.8], urban_tree: [0.6, 0.55, 0, 0, 0, 0], urban_grass: [0, 0.5, 0.35, 0, 0, 0],
+  cemetery: [0, 0, 1, 0, 0, 0], golf: [0, 0, 1, 0, 0, 0], school: [0, 0.6, 0.3, 0, 0.6, 0], quarry: [0, 0, 0, 0, 0, 0.8], airfield: [0, 0, 0, 0, 0, 0] };
 
 function pointInPoly(x, y, poly) {
   let inside = false;
@@ -125,226 +36,116 @@ export function polySDF(x, y, poly) { // positive inside
   return pointInPoly(x, y, poly) ? d : -d;
 }
 
+// triangles over (x, z) wound so that they face up like the sea plane: the water material culls back faces (the reservoirs were invisible)
+function faceUp(t, f) { for (let i = 0; i < t.length; i += 3) { const a = t[i] * 2, b = t[i + 1] * 2, c = t[i + 2] * 2; if ((f[b + 1] - f[a + 1]) * (f[c] - f[a]) - (f[b] - f[a]) * (f[c + 1] - f[a + 1]) < 0) { const q = t[i + 1]; t[i + 1] = t[i + 2]; t[i + 2] = q; } } return t; }
+
 export class Terrain {
-  constructor() {
-    const R = REGION.res;
-    // --- paint regional maps with canvas ---
-    const cv = document.createElement('canvas'); cv.width = R; cv.height = R;
-    const cx = cv.getContext('2d');
-    const toPx = (e, n) => [(e * 1000 - REGION.x0) / REGION.size * R, (-n * 1000 - REGION.z0) / REGION.size * R];
-    const poly = (pts, km = true) => { cx.beginPath(); pts.forEach((p, i) => { const q = km ? toPx(p[0], p[1]) : p; if (i) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); }); cx.closePath(); };
-    const aptPolyEN = AIRPORT_LAND_ST.map(([s, t]) => { const [e, n] = stToEN(s, t); return [e / 1000, n / 1000]; });
-    this.aptPolyEN = aptPolyEN;
-    // Water mask
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, R, R);
-    cx.fillStyle = '#fff'; poly(BAY_WATER_KM); cx.fill(); poly(PACIFIC_COAST_KM); cx.fill();
-    cx.fillStyle = '#000'; poly(aptPolyEN); cx.fill();
-    const water = cx.getImageData(0, 0, R, R).data;
-    // urban-allowed mask
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, R, R);
-    cx.fillStyle = '#fff'; cx.fillRect(0, 0, R, R);
-    cx.fillStyle = '#000'; NATURE_KM.forEach(p => { poly(p); cx.fill(); });
-    // the SFPUC Peninsula Watershed: no urban development (env-14; world x, z -> km e, n)
-    for (const r of (RESERVOIRS.watershed && RESERVOIRS.watershed.rings) || []) { poly(r.map(([x, z]) => [x / 1000, -z / 1000])); cx.fill(); }
-    poly(aptPolyEN); cx.fill();
-    // parks (circles)
-    const parks = [[-8.2, 16.6, 0.9], [-5.6, 12.4, 0.6], [3.9, -2.9, 0.35], [-0.2, 11.7, 0.3]];
-    parks.forEach(([e, n, r]) => { const [x, y] = toPx(e, n); cx.beginPath(); cx.arc(x, y, r * 1000 / REGION.size * R, 0, 7); cx.fill(); });
-    const urban = cx.getImageData(0, 0, R, R).data;
-    // freeways
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, R, R);
-    cx.strokeStyle = '#fff'; cx.lineWidth = 45 / REGION.size * R; cx.lineJoin = 'round';
-    FREEWAYS_KM.forEach(l => { cx.beginPath(); l.forEach((p, i) => { const q = toPx(p[0], p[1]); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }); cx.stroke(); });
-    const fwy = cx.getImageData(0, 0, R, R).data;
-    this.freeways = FREEWAYS_KM;
-
-    // --- signed distance field to shoreline (meters, + on land) ---
-    const N = R; const INF = 1e9;
-    const inW = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) inW[i] = water[i * 4] > 127 ? 1 : 0;
-    const dt = (target) => { // distance (in px) to nearest pixel with inW==target
-      const d = new Float32Array(N * N).fill(INF);
-      for (let i = 0; i < N * N; i++) if (inW[i] === target) d[i] = 0;
-      const a = 1, b = Math.SQRT2;
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const i = y * N + x; let v = d[i];
-        if (x > 0) v = Math.min(v, d[i - 1] + a);
-        if (y > 0) { v = Math.min(v, d[i - N] + a); if (x > 0) v = Math.min(v, d[i - N - 1] + b); if (x < N - 1) v = Math.min(v, d[i - N + 1] + b); }
-        d[i] = v;
-      }
-      for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) {
-        const i = y * N + x; let v = d[i];
-        if (x < N - 1) v = Math.min(v, d[i + 1] + a);
-        if (y < N - 1) { v = Math.min(v, d[i + N] + a); if (x < N - 1) v = Math.min(v, d[i + N + 1] + b); if (x > 0) v = Math.min(v, d[i + N - 1] + b); }
-        d[i] = v;
-      }
-      return d;
-    };
-    const dLand = dt(0), dWater = dt(1); const px = REGION.size / R;
-    this.sdf = new Float32Array(N * N);
-    for (let i = 0; i < N * N; i++) this.sdf[i] = inW[i] ? -(dLand[i] - 0.5) * px : (dWater[i] - 0.5) * px;
-
-    // --- pack region texture RGBA: R water, G urban, B forest, A freeway ---
-    const rgba = new Uint8Array(N * N * 4);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const i = y * N + x; const e = (REGION.x0 + (x + 0.5) * px) / 1000, n = -(REGION.z0 + (y + 0.5) * px) / 1000;
-      const forest = clamp((fbm(e * 0.9 + 3.1, n * 0.9 - 7.7, 4) - 0.52) * 4.0, 0, 1);
-      rgba[i * 4] = water[i * 4]; rgba[i * 4 + 1] = urban[i * 4]; rgba[i * 4 + 2] = forest * 255; rgba[i * 4 + 3] = fwy[i * 4];
+  constructor(data = null) {
+    this.data = data; this.G = []; this.lakes = []; this.decks = null;
+    this.aptPolyEN = AIRPORT_LAND_ST.map(([s, t]) => { const [e, n] = stToEN(s, t); return [e / 1000, n / 1000]; });
+    if (data) {
+      const { head, S } = data.height;
+      for (const s of head.sections) if (s.enc === 'h16') this.G.push({ x0: s.x0, z0: s.z0, s: s.s, nx: s.shape[1], nz: s.shape[0], q: S[s.name].data, name: s.label || s.name });
+      const V = S.lakeV.data;
+      for (const L of head.lakes) { const ring = []; const flat = []; for (let i = L.v[0]; i < L.v[0] + L.v[1]; i++) { ring.push([V[i * 2], V[i * 2 + 1]]); flat.push(V[i * 2], V[i * 2 + 1]); }
+        let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+        this.lakes.push({ name: L.name || L.osm, osm: L.osm, level_y: L.level, navd88: L.navd88, area: L.area, src: L.src, ring, tris: faceUp(earcut(flat), flat), box: [x0, z0, x1, z1] }); }
     }
-    this.regionRGBA = rgba;
-    this.urbanMask = urban; this.fwyMask = fwy;
-    this.buildShore();
-  }
-
-  // NAIP shoreline (data/sfo_shore.js) as a 2.5 m mask over its coverage: 255 land, 0 Bay water, 128 no data.
-  // shoreAt() -> land fraction 0..1 (bilinear), -1 outside the coverage or on no-data pixels
-  buildShore() {
-    this.shore = null;
-    if (!SHORE || !SHORE.rings || !SHORE.coverage) return;
-    const res = 2.5, [x0, z0, x1, z1] = SHORE.coverage; const W = Math.ceil((x1 - x0) / res), H = Math.ceil((z1 - z0) / res);
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true });
-    const path = (rings) => { cx.beginPath(); for (const r of rings) r.forEach((p, i) => { const X = (p[0] - x0) / res, Y = (p[1] - z0) / res; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.closePath(); };
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
-    cx.fillStyle = '#fff'; for (const r of SHORE.rings) { path([r]); cx.fill(); }
-    cx.fillStyle = '#808080'; for (const r of SHORE.nodata || []) { path([r]); cx.fill(); }
-    const d = cx.getImageData(0, 0, W, H).data; const m = new Uint8Array(W * H);
-    for (let i = 0; i < W * H; i++) m[i] = d[i * 4];
-    cv.width = cv.height = 1;
-    this.shore = { m, W, H, ox: x0, oz: z0, res };
-  }
-  shoreAt(x, z) {
-    const S = this.shore; if (!S) return -1;
-    const fx = (x - S.ox) / S.res - 0.5, fz = (z - S.oz) / S.res - 0.5;
-    if (fx < 0 || fz < 0 || fx >= S.W - 1 || fz >= S.H - 1) return -1;
-    const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz, m = S.m, W = S.W;
-    const a = m[iz * W + ix], b = m[iz * W + ix + 1], c = m[(iz + 1) * W + ix], dd = m[(iz + 1) * W + ix + 1];
-    if (a === 128 || b === 128 || c === 128 || dd === 128) return -1;
-    return (a + (b - a) * tx + (c - a) * tz + (a - b - c + dd) * tx * tz) / 255;
-  }
-
-  sampleSDF(x, z) {
-    const N = REGION.res; const fx = (x - REGION.x0) / REGION.size * N - 0.5, fz = (z - REGION.z0) / REGION.size * N - 0.5;
-    const ix = clamp(Math.floor(fx), 0, N - 2), iz = clamp(Math.floor(fz), 0, N - 2); const tx = clamp(fx - ix, 0, 1), tz = clamp(fz - iz, 0, 1);
-    const s = this.sdf; const a = s[iz * N + ix], b = s[iz * N + ix + 1], c = s[(iz + 1) * N + ix], d = s[(iz + 1) * N + ix + 1];
-    return a + (b - a) * tx + (c - a) * tz + (a - b - c + d) * tx * tz;
-  }
-  sampleMask(arr, x, z) {
-    const N = REGION.res; const ix = clamp(Math.floor((x - REGION.x0) / REGION.size * N), 0, N - 1), iz = clamp(Math.floor((z - REGION.z0) / REGION.size * N), 0, N - 1);
-    return arr[(iz * N + ix) * 4] / 255;
-  }
-  hills(e, n) { // e,n in meters
-    const ek = e / 1000, nk = n / 1000; let h = 0;
-    for (const r of RIDGES) {
-      let best = 0;
-      for (let i = 0; i < r.pts.length - 1; i++) {
-        const a = r.pts[i], b = r.pts[i + 1];
-        const [d, t] = segDist(ek, nk, a[0], a[1], b[0], b[1]);
-        const hh = a[2] + (b[2] - a[2]) * t;
-        const w = r.w * (0.8 + 0.4 * vnoise(ek * 0.7 + i, nk * 0.7));
-        const f = Math.exp(-Math.pow(d / w, 2) * 1.6);
-        best = Math.max(best, hh * f);
-      }
-      h = Math.max(h, best) + 0.15 * Math.min(h, best);
-    }
-    // ridged detail scaled by height
-    const det = ridged(ek * 1.3, nk * 1.3, 5);
-    h *= 0.75 + 0.5 * det;
-    return h;
   }
   height(x, z) {
-    const e = x, n = -z;
-    // airport exact SDF (in s,t)
-    const [s, t] = enToST(e, n);
-    const aptD = polySDF(s, t, AIRPORT_LAND_ST);
-    let d = this.sampleSDF(x, z);
-    if (aptD > -400) d = Math.max(d, aptD); // union
-    let h;
-    if (d < 0) { // water
-      h = -1.2 - Math.min(-d * 0.004, 9) - 1.5 * fbm(e * 0.0005, n * 0.0005, 3);
-      if (aptD > -60) h = Math.min(h, -2.5 + aptD * 0.08);
-    } else {
-      const coastal = Math.min(d * 0.012, 30) + 1.2;
-      const hillsH = this.hills(e, n) * smooth(0, 900, d);
-      const bumps = (fbm(e * 0.002, n * 0.002, 4) - 0.5) * 14 * smooth(200, 1500, d);
-      h = coastal + hillsH + bumps;
-      // the Peninsula reservoirs (env-14: the old comment here promised a carve that the code never did)
-      h = lakeShape(x, z, h);
-      // airport flattening
-      if (aptD > -400) {
-        const k = smooth(-400, 20, aptD);
-        const flat = GROUND_Y;
-        h = h * (1 - k) + flat * k;
-        const dReg = this.sampleSDF(x, z);
-        if (aptD < 25 && dReg < 30) { // seawall only where the outside is bay water
-          const w = smooth(-9, 6, aptD); h = Math.min(h, -2.6 + (flat + 2.6) * w);
-        }
-      }
-      // gentle shore slope for natural shores
-      if (aptD < -250) h = Math.min(h, d * 0.09 + 0.3);
+    const G = this.G;
+    for (let k = 0; k < G.length; k++) {
+      const g = G[k], u = (x - g.x0) / g.s, v = (z - g.z0) / g.s; if (!(u >= 0 && v >= 0 && u <= g.nx - 1 && v <= g.nz - 1)) continue;
+      const i = Math.min(u | 0, g.nx - 2), j = Math.min(v | 0, g.nz - 2), a = u - i, b = v - j, o = j * g.nx + i, q = g.q;
+      return ((q[o] * (1 - a) + q[o + 1] * a) * (1 - b) + (q[o + g.nx] * (1 - a) + q[o + g.nx + 1] * a) * b) * HQ + H0;
     }
-    // review round 3: inside the NAIP coverage (~4.8 x 5 km around the airport) the measured shoreline decides land and
-    // water (the regional Bay polygon and the 16-vertex airport polygon are km- / 100 m-scale approximations): water
-    // drops to the Bay floor at the line (vertical seawalls), land rises to the airfield level near the airport
-    // (within 200 m of its polygon) and to at least 1.2 m elsewhere
-    const m = this.shoreAt(x, z);
-    if (m >= 0) {
-      // (only where the ground is coastal lowland: a misclassified 'water' cell in the hills became a 100 m deep shaft --
-      // the US-101 / I-380 strip at the NAIP west edge, 13 Nov 2026; the data is fixed in tools/imagery/shore_naip.py, this
-      // guard keeps any future misclassification from carving more than the shore: real water cells lie below 8.5 m here)
-      if (m < 0.5 && h < 20) h = Math.min(h, -2.6 - 0.8 * fbm(e * 0.0011, n * 0.0011, 2));
-      else if (aptD > -200 && h < GROUND_Y) h = GROUND_Y;
-      else if (h < 1.2) h = 1.2;
-    }
-    return h;
+    if (G.length) return -7.8;
+    const [s, t] = enToST(x, -z); const d = polySDF(s, t, AIRPORT_LAND_ST); return d > 0 ? GROUND_Y : Math.max(-3, GROUND_Y + d * 0.4);   // no data: the airport alone
   }
+  // flat runtime test for the airfield plane (js/live/traffic.js floors)
+  lakeAt(x, z) { for (const L of this.lakes) { const b = L.box; if (x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3] && pointInPoly(x, z, L.ring)) return L; } return null; }
 
-  // Build chunked non-uniform grid mesh data. lakeCell: across each reservoir's box (+ LAKE_BANK_M) the grid lines are
-  // no further apart than this (extra lines, per axis), so the drawn shore follows the ring (0 = off). Without them the
-  // cells there are 100-550 m along z and the interpolated land covered 5-17 % of the water (close-out round 5, env-14;
-  // scratch lake_mesh2.mjs, San Andreas / Lower / Upper Crystal Springs visible: step 15 (high) 95.3 / 86.4 / 85.9 % ->
-  // 96.7 / 95.7 / 98.7 % at 80 m, +14 % vertices; step 30 (low / phone) 94.5 / 83.3 / 84.7 -> 95.9 / 95.1 / 98.3 %, +25 %
-  // = +53k vertices; tools/env/test_c3.mjs checks the built mesh). GPU cost unmeasured (owner item OD-7).
-  buildMeshes(center = [0, 0], step = 15, inner = 4200, lakeCell = 80) {
-    const coords = []; // 1D grid coords (fine region +-inner)
-    for (let x = -inner; x <= inner + 1e-6; x += step) coords.push(x);
-    let x = inner, s = step; const rr = 1.052;
-    while (x < 60000) { s *= rr; x += s; coords.unshift(-x); coords.push(x); }
-    const refine = (C, ranges) => {   // split the cells that overlap a range into equal parts <= lakeCell
-      if (!(lakeCell > 0) || !ranges.length) return C; const out = [C[0]];
-      for (let i = 1; i < C.length; i++) { const a = C[i - 1], b = C[i];
-        if (b - a > lakeCell && ranges.some(([r0, r1]) => b > r0 && a < r1)) { const k = Math.ceil((b - a) / lakeCell); for (let q = 1; q < k; q++) out.push(a + (b - a) * q / k); }
-        out.push(b); }
-      return out; };
-    const LB = LAKES.map(L => L.box);   // (already grown by LAKE_BANK_M)
-    const xs = refine(coords, LB.map(b => [b[0] - center[0], b[2] - center[0]])), zs = refine(coords, LB.map(b => [b[1] - center[1], b[3] - center[1]]));
-    const nx = xs.length, nz = zs.length;
-    const H = new Float32Array(nx * nz);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = this.height(xs[i] + center[0], zs[j] + center[1]);
-    this.gridN = nx; this.gridNz = nz;
-    // chunks
-    const CH = 48; const chunks = [];
-    for (let cj = 0; cj < nz - 1; cj += CH) for (let ci = 0; ci < nx - 1; ci += CH) {
-      const i1 = Math.min(ci + CH, nx - 1), j1 = Math.min(cj + CH, nz - 1);
-      const w = i1 - ci + 1, h = j1 - cj + 1;
-      const pos = new Float32Array(w * h * 3), nrm = new Float32Array(w * h * 3);
-      let minY = 1e9, maxY = -1e9;
-      for (let j = cj; j <= j1; j++) for (let i = ci; i <= i1; i++) {
-        const k = ((j - cj) * w + (i - ci)) * 3; const y = H[j * nx + i];
-        pos[k] = xs[i] + center[0]; pos[k + 1] = y; pos[k + 2] = zs[j] + center[1];
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-        const il = Math.max(0, i - 1), ir = Math.min(nx - 1, i + 1), jl = Math.max(0, j - 1), jr = Math.min(nz - 1, j + 1);
-        const dx = xs[ir] - xs[il], dz = zs[jr] - zs[jl];
-        const gx = (H[j * nx + ir] - H[j * nx + il]) / dx, gz = (H[jr * nx + i] - H[jl * nx + i]) / dz;
-        const l = Math.hypot(gx, 1, gz); nrm[k] = -gx / l; nrm[k + 1] = 1 / l; nrm[k + 2] = -gz / l;
+  // ------------------------------------------------------------------------------------------------ mesh
+  // the tier's leaves (tools/terrain/build_lod.py): tiles of 16 x 16 cells, neighbours at most one level apart; the odd vertices of an
+  // edge that meets a coarser tile lie on its edge (no cracks). Returned in chunks of <= 56 tiles in quadtree order (culling).
+  buildMeshes(tier) {
+    const T = LOD_T, N = T + 1, R = LOD_R; const D = this.data; this.tiles = null;
+    const name = D ? (D.lod.S[tier || D.tier] ? tier || D.tier : 'high') : null; const L = D ? D.lod.S[name].data : fallbackLeaves();
+    const n = L.length / 3; const key = (l, i, j) => l * 4194304 + j * 2048 + i; const M = new Map(); for (let k = 0; k < n; k++) M.set(key(L[k * 3], L[k * 3 + 1], L[k * 3 + 2]), k);
+    // quadtree (Morton) order at the finest level
+    const spread = (v) => { v = (v | v << 8) & 0x00FF00FF; v = (v | v << 4) & 0x0F0F0F0F; v = (v | v << 2) & 0x33333333; v = (v | v << 1) & 0x55555555; return v; };
+    const order = Array.from({ length: n }, (_, k) => k); const code = new Float64Array(n); for (let k = 0; k < n; k++) { const s = 11 - L[k * 3]; code[k] = spread(L[k * 3 + 1] << s) + 2 * spread(L[k * 3 + 2] << s); } order.sort((a, b) => code[a] - code[b]);
+    const H = new Float32Array(n * N * N), W = N + 2, g = new Float64Array(W * W), chunks = []; this.tiles = { M, L, H, key, name, n };
+    const PER = 56; let nv = 0;
+    for (let c = 0; c < n; c += PER) {
+      const m = Math.min(PER, n - c); const pos = new Float32Array(m * N * N * 3), nrm = new Float32Array(m * N * N * 3), idx = new Uint16Array(m * T * T * 6); let q = 0; const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+      for (let t = 0; t < m; t++) {
+        const k = order[c + t], l = L[k * 3], ti = L[k * 3 + 1], tj = L[k * 3 + 2], size = 2 * R / 2 ** l, cell = size / T, x0 = -R + ti * size, z0 = -R + tj * size;
+        for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) g[j * W + i] = this.height(x0 + (i - 1) * cell, z0 + (j - 1) * cell);
+        const coarse = (di, dj) => !M.has(key(l, ti + di, tj + dj)) && M.has(key(l - 1, (ti + di) >> 1, (tj + dj) >> 1));
+        const at = (i, j) => (j + 1) * W + i + 1; const snap = [];
+        if (coarse(-1, 0)) for (let j = 1; j < T; j += 2) snap.push(at(0, j), (g[at(0, j - 1)] + g[at(0, j + 1)]) / 2);
+        if (coarse(1, 0)) for (let j = 1; j < T; j += 2) snap.push(at(T, j), (g[at(T, j - 1)] + g[at(T, j + 1)]) / 2);
+        if (coarse(0, -1)) for (let i = 1; i < T; i += 2) snap.push(at(i, 0), (g[at(i - 1, 0)] + g[at(i + 1, 0)]) / 2);
+        if (coarse(0, 1)) for (let i = 1; i < T; i += 2) snap.push(at(i, T), (g[at(i - 1, T)] + g[at(i + 1, T)]) / 2);
+        const b0 = t * N * N, h0 = k * N * N;
+        for (let j = 0, v = b0; j < N; j++) for (let i = 0; i < N; i++, v++) { const o = at(i, j), gx = (g[o + 1] - g[o - 1]) / (2 * cell), gz = (g[o + W] - g[o - W]) / (2 * cell), s = 1 / Math.hypot(gx, 1, gz); nrm[v * 3] = -gx * s; nrm[v * 3 + 1] = s; nrm[v * 3 + 2] = -gz * s; }
+        for (let s = 0; s < snap.length; s += 2) g[snap[s]] = snap[s + 1];
+        for (let j = 0, v = b0; j < N; j++) for (let i = 0; i < N; i++, v++) { const y = g[at(i, j)]; pos[v * 3] = x0 + i * cell; pos[v * 3 + 1] = y; pos[v * 3 + 2] = z0 + j * cell; H[h0 + v - b0] = y; if (y < bb[1]) bb[1] = y; if (y > bb[4]) bb[4] = y; }
+        bb[0] = Math.min(bb[0], x0); bb[2] = Math.min(bb[2], z0); bb[3] = Math.max(bb[3], x0 + size); bb[5] = Math.max(bb[5], z0 + size);
+        for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const a = b0 + j * N + i, b = a + 1, e = a + N, d = e + 1;
+          if ((i + j) & 1) { idx[q++] = a; idx[q++] = e; idx[q++] = b; idx[q++] = b; idx[q++] = e; idx[q++] = d; } else { idx[q++] = a; idx[q++] = e; idx[q++] = d; idx[q++] = a; idx[q++] = d; idx[q++] = b; } }
       }
-      const idx = new Uint32Array((w - 1) * (h - 1) * 6); let q = 0;
-      for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {
-        const a = j * w + i, b = a + 1, c = a + w, d = c + 1;
-        // alternate diagonal for better shape
-        if ((i + j) & 1) { idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
-        else { idx[q++] = a; idx[q++] = c; idx[q++] = d; idx[q++] = a; idx[q++] = d; idx[q++] = b; }
-      }
-      chunks.push({ pos, nrm, idx, bbox: [xs[ci] + center[0], minY, zs[cj] + center[1], xs[i1] + center[0], maxY, zs[j1] + center[1]] });
+      nv += m * N * N; chunks.push({ pos, nrm, idx, bbox: bb });
     }
+    this.stats = { tier: name, tiles: n, vertices: nv, triangles: n * T * T * 2, chunks: chunks.length };
     return chunks;
   }
+  // height of the drawn triangle under (x, z); -7.8 where no tile is drawn (open water)
+  meshY(x, z) {
+    const D = this.tiles; if (!D) return this.height(x, z); const T = LOD_T, N = T + 1, R = LOD_R;
+    for (let l = 11; l >= 4; l--) { const size = 2 * R / 2 ** l, fi = (x + R) / size, fj = (z + R) / size, i = Math.floor(fi), j = Math.floor(fj); const k = D.M.get(D.key(l, i, j)); if (k === undefined) continue;
+      const u = (fi - i) * T, v = (fj - j) * T, ci = Math.min(T - 1, u | 0), cj = Math.min(T - 1, v | 0), a = u - ci, b = v - cj, o = k * N * N + cj * N + ci, H = D.H; const A = H[o], B = H[o + 1], C = H[o + N], E = H[o + N + 1];
+      if ((ci + cj) & 1) return a + b <= 1 ? A + (B - A) * a + (C - A) * b : E + (C - E) * (1 - a) + (B - E) * (1 - b);
+      return a >= b ? A + (B - A) * a + (E - B) * b : A + (C - A) * b + (E - C) * a; }
+    return -7.8;
+  }
+  floorAt(x, z) {
+    let y = Math.max(0, this.meshY(x, z)); const L = this.lakeAt(x, z); if (L && L.level_y > y) y = L.level_y;
+    if (this.decks) { const d = this.decks.at(x, z); if (d > y) y = d; }
+    return y;
+  }
+
+  // ------------------------------------------------------------------------------------------------ land cover
+  // the class maps as one RGBA8 texture array for the ground material (js/three/ground.js): layers 0 .. n-1 = the nested windows'
+  // weights (tree, urban, turf, shrub), layers n .. 2n-1 = the same windows' normal x, z of the height field (signed-square-root
+  // code, 128 = 0), commercial and bare weights. hi: NEAR in four quadrants, MID, FAR; lo: NEAR, MID, FAR
+  coverArray() {
+    const D = this.data; if (!D || !D.cover) return null; if (this._cover) return this._cover;
+    const C = D.cover, n = C.S.c0.shape[0], W = C.head.windows, NW = W.length, out = new Uint8Array(n * n * 4 * 2 * NW); const lut = new Uint8Array(256 * 6); C.head.classes.forEach((k, i) => (CLASS_W[k] || CLASS_W.grass).forEach((v, c) => { lut[i * 6 + c] = Math.round(v * 255); }));
+    const rings = this.G.filter(g => /^[rl]\d$/.test(g.name)); const enc = (v) => { const s = Math.sqrt(Math.abs(v)) * 127; return 128 + Math.round(v < 0 ? -s : s); };
+    for (let l = 0; l < NW; l++) {
+      const c = C.S['c' + l].data, w = W[l], g = rings[Math.max(0, l - NW + 3)], o0 = l * n * n * 4, o1 = (l + NW) * n * n * 4; const px = (w[2] - w[0]) / n, pz = (w[3] - w[1]) / n;
+      // bilinear height row by row from the window's own ring (water planes at 0: no bed relief near the shore)
+      const row = (j) => { const r = new Float32Array(n + 2), v = clamp((w[1] + (j + 0.5) * pz - g.z0) / g.s, 0, g.nz - 1.001), b = v | 0, f = v - b, q = g.q, o = b * g.nx;
+        for (let i = 0; i < n + 2; i++) { const u = clamp((w[0] + (i - 0.5) * px - g.x0) / g.s, 0, g.nx - 1.001), a = u | 0, e = u - a, k = o + a; r[i] = Math.max(0, ((q[k] * (1 - e) + q[k + 1] * e) * (1 - f) + (q[k + g.nx] * (1 - e) + q[k + g.nx + 1] * e) * f) * HQ + H0); } return r; };
+      let A = row(-1), B = row(0);
+      for (let j = 0, k = 0; j < n; j++) { const E = row(j + 1);
+        for (let i = 0; i < n; i++, k++) { const t = c[k] * 6, p = o0 + k * 4, q = o1 + k * 4; out[p] = lut[t]; out[p + 1] = lut[t + 1]; out[p + 2] = lut[t + 2]; out[p + 3] = lut[t + 3]; out[q + 2] = lut[t + 4]; out[q + 3] = lut[t + 5];
+          const gx = (B[i + 2] - B[i]) / (2 * px), gz = (E[i + 1] - A[i + 1]) / (2 * pz), s = 1 / Math.sqrt(1 + gx * gx + gz * gz); out[q] = enc(-gx * s); out[q + 1] = enc(-gz * s); }
+        A = B; B = E; }
+    }
+    return this._cover = { data: out, n, layers: 2 * NW, windows: W };
+  }
+  // the old one-window region map (R water, G urban, B forest, A freeway) for the WebGL2 renderer (js/shaders/ground.js)
+  get regionRGBA() {
+    if (this._region !== undefined) return this._region; const D = this.data, N = REGION.res, out = new Uint8Array(N * N * 4); this._region = out; if (!D || !D.cover) return out;
+    const C = D.cover, n = C.S.c0.shape[0], W = C.head.windows, K = C.head.classes, w = K.map(k => CLASS_W[k] || CLASS_W.grass), px = REGION.size / N; const sea = K.indexOf('sea'), pav = K.indexOf('paved');
+    for (let j = 0, k = 0; j < N; j++) { const z = REGION.z0 + (j + 0.5) * px; for (let i = 0; i < N; i++, k += 4) { const x = REGION.x0 + (i + 0.5) * px; let l = W.length - 1; for (let t = 0; t < l; t++) if (x > W[t][0] && x < W[t][2] && z > W[t][1] && z < W[t][3]) { l = t; break; }
+      const r = W[l], c = C.S['c' + l].data[Math.min(n - 1, (z - r[1]) / (r[3] - r[1]) * n | 0) * n + Math.min(n - 1, (x - r[0]) / (r[2] - r[0]) * n | 0)], v = w[c]; out[k] = c === sea ? 255 : 0; out[k + 1] = v[1] * 255; out[k + 2] = Math.min(1, v[0] + 0.6 * v[3]) * 255; out[k + 3] = c === pav && l > W.length - 3 ? 255 : 0; } }
+    return out;
+  }
+  set regionRGBA(v) { this._region = v; }
 }
+// without data: one level of 480 m tiles around the airport
+function fallbackLeaves() { const a = []; for (let j = 14; j < 18; j++) for (let i = 14; i < 18; i++) a.push(5, i, j); return Uint16Array.from(a); }

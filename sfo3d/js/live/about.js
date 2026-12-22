@@ -17,7 +17,7 @@ export function aboutHtml({ mode, relay }) {
 <ul>
 <li>3D aircraft models are community models (FlightGear / FlightAirMap). A few types are adapted from a close relative (e.g. 737 MAX from the 737-800, 787-9/-10 from the 787-8); the 777 family uses a simplified procedural airframe; business jets use a generic scaled airframe. Aircraft without a model appear as markers.</li>
 <li>Airline liveries are simplified colour schemes — no logos or lettering.</li>
-<li>Terrain, city and water are stylised; jet-bridge motion and ground vehicles are illustrative.</li>
+<li>Terrain heights, lakes and motorways are measured (USGS 3DEP elevation and lidar, OpenStreetMap; land cover ESA WorldCover 2021, CC BY 4.0, and NLCD 2021); the houses painted on the ground and the water are stylised; jet-bridge motion and ground vehicles are illustrative.</li>
 </ul>
 <h4>Controls</h4>
 <p>Drag to pan · right-drag (or two-finger twist/tilt) to rotate · scroll or pinch to zoom · tap an aircraft or list row to follow it.</p>

@@ -394,19 +394,18 @@ void main(){
   vec4 nzB = texture(uNoise, wp.xz * (1.0 / 170.0));
   float h = wp.y;
   // natural terrain
-  vec3 hillDry = mix(vec3(0.46, 0.38, 0.24), vec3(0.36, 0.29, 0.18), nzA.g);
-  vec3 scrub = vec3(0.11, 0.135, 0.07);
-  float slope = 1.0 - N.y; float north = -N.z;
-  float forest = clamp(reg.b + (nzA.b - 0.5) * 1.2 + north * 0.9 + slope * 0.8 - 0.25, 0.0, 1.0);
-  forest = smoothstep(0.35, 0.65, forest) * smoothstep(8.0, 60.0, h);
-  vec3 albedo = mix(hillDry, scrub, forest) * (0.85 + 0.3 * nzB.r);
-  float shore = 1.0 - smoothstep(0.4, 2.2, h);
+  // (measured land cover since the 3DEP terrain, js/world/terrain.js regionRGBA: reg.b = trees and chaparral, reg.g = built-up;
+  // the old gates by height and slope are gone)
+  vec3 hillDry = mix(vec3(0.215, 0.168, 0.098), vec3(0.165, 0.128, 0.076), nzA.g);
+  vec3 scrub = mix(vec3(0.05, 0.066, 0.03), vec3(0.036, 0.05, 0.024), nzB.g);
+  vec3 albedo = mix(hillDry, scrub, reg.b * (1.0 - reg.g)) * (0.85 + 0.3 * nzB.r);
+  float shore = 1.0 - smoothstep(0.1, 0.7, h);
   albedo = mix(albedo, vec3(0.19, 0.17, 0.13), shore);
   vec2 auv = (st - uAptRect.xy) / uAptRect.zw; auv.y = 1.0 - auv.y;
   bool inApt = auv.x > 0.0 && auv.x < 1.0 && auv.y > 0.0 && auv.y < 1.0;
   vec4 aptA = inApt ? texture(uAptAlb, auv) : vec4(0.0);
   // urban
-  float urb = reg.g * (1.0 - smoothstep(110.0, 180.0, h + 60.0 * nzA.r)) * (1.0 - shore) * (1.0 - aptA.a);
+  float urb = reg.g * (1.0 - shore) * (1.0 - aptA.a);
   if (urb > 0.01) {
     vec2 cuv = (wp.xz - uCityRect.xy) / uCityRect.zw;
     vec3 far = vec3(0.2, 0.19, 0.175) * (0.75 + 0.5 * nzB.g) * (0.85 + 0.3 * nzA.a);
@@ -459,7 +458,7 @@ void main(){
   vec3 H = normalize(uSunDir + V); float spec = D_GGX(max(dot(N, H), 0.0), rough) * 0.03 * NoL * sh;
   col += uSunColor * spec * (1.0 - rough) * 2.0;
   if (uNight > 0.001) {
-    float urbN = reg.g * (1.0 - smoothstep(110.0, 180.0, h + 60.0 * nzA.r)) * (1.0 - shore) * (1.0 - aptA.a);
+    float urbN = reg.g * (1.0 - shore) * (1.0 - aptA.a);
     col += nightLight(wp.xz, st, fw, urbN, concMask, inApt ? aptA.a : 0.0, albedo) * uNight;
   }
   col = applyFog(col, wp);
