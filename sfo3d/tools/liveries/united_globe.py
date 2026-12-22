@@ -30,6 +30,9 @@ BLUE = dict(s0=52.989, y0=1.922, R=7.088, az=1.7142, el=0.6546, asp=0.9519, shea
 # coverage of the light blue in the halftone over the height (m, as above) at 0.6 of the chord; + SLOPE m per chord further aft
 HALFTONE = ((8.1, 0.0), (8.7, 0.035), (9.2, 0.10), (9.6, 0.19), (10.0, 0.27), (10.5, 0.39), (11.0, 0.53), (11.5, 0.66), (12.0, 0.80), (12.6, 0.92))
 SLOPE = 2.2
+# share of Rhapsody Blue over the distance outside the rim (m, on the 787): the fin is darkest just above the globe, also in dots. Between what the blue channel
+# gives at 0.6-1.0 m on N22995 (at least 0.5), N37440 (at least 0.3) and United's drawing (0.35, 0.15); no dark left at 1.5-1.8 m on all three; +-0.2
+DARK = ((0.2, 0.58), (0.6, 0.50), (0.8, 0.43), (1.0, 0.34), (1.2, 0.23), (1.4, 0.13), (1.6, 0.05), (1.8, 0.0))
 PITCH = 0.078        # m between the rows of dots, which run at 45 deg up and down (Fourier peaks of the photograph: 0.082 and 0.075 m, +-45 deg); it grows with the fin: 0.049-0.059 m on N37440's
 
 
@@ -108,10 +111,11 @@ def gold_tail(c, col, hinge=None, le=0.11):
 
 
 def blue_tail(c, col, le=0.33):
-    """2019 livery: blue fin that turns light towards tip and trailing edge in a halftone, sky-blue tiles; every parallel is a dark
+    """2019 livery: blue fin, dark next to the globe, that turns light towards tip and trailing edge in halftones, sky-blue tiles; every parallel is a dark
     arc with a light one below it, from which the next tiles hang; white rim, bare leading edge"""
     g = BLUE; where = area(c, g); S, Y, t = on_photo(c, g); lat, lon, ga, go, d = fields(g, S, Y); aa = lambda x: np.clip(0.5 - x / t, 0, 1); inside = aa(d - g['rim'][0])
     c.paint(1.0, col['united'], where=where)
+    q = np.array(DARK); c.paint(halftone(S, Y, np.interp(d, q[:, 0], q[:, 1]), t), col['rhapsody'], where=where & (d > 0) & (d < 1.8))
     q = np.array(HALFTONE); cov = np.interp(Y + SLOPE * (fin_u(c)[0] - 0.6), q[:, 0], q[:, 1]); c.paint(halftone(S, Y, cov, t), col['sky'], where=where & (d > -1))
     dark = np.min([np.maximum(k - lat, lat - k - g['dark']) for k in g['lat']], 0) / ga; light = np.min([np.maximum(k - g['light'] - lat, lat - k) for k in g['lat']], 0) / ga
     # beyond the sphere (r > 1) up to the rim line the picture is light, as between the last arc and the rim on the photograph

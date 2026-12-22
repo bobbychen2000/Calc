@@ -193,6 +193,11 @@ Cross-checks:
   - 2019 (N22995, 787-9, Commons, File:N22995 @ KSFO, 2026-10-24.jpg): parallels at 71.2 / 57.3 / 44.7 / 31.9 deg, every one a dark arc with a light
     one below it from which the next tiles hang; 97 points, 3.2 cm rms, 12 cm at most. The Globe arcs map onto it with scale 0.79, a turn of 5.5 deg and
     4 % stretch at 3.7 cm rms. The same on the 737-9 N37440.
+  - The other side is the mirror image, pole at the leading edge again: `obs` for the 2019 livery on United's own drawing of the port side (graphic of the press
+    release of 24 Apr 2019, 737-800: the same four arcs, light bands and tiles, but the painted aircraft differ from it by up to half a tile, so nothing is
+    measured on it); `inf` for the Globe livery (no port-side photograph of N2639U could be fetched).
+  - The 2019 fin has three blues, as the press release says: Rhapsody Blue just above the globe's rim (about half of the surface at 0.6 m, none beyond 1.8 m on
+    the 787), United Blue, then Sky Blue.
   - The light blue towards the tip and the trailing edge of the 2019 fin is a halftone: rows about 0.08 m apart on the 787 and 0.05 to 0.06 m on the smaller 737 fin, up and down at 45 deg, dots that grow
     upwards and aft (`obs` on N22995 and N37440). The leading edge is bare over its whole length: 0.33 m on the 787, 0.10 m on the 737, where the dorsal fin is white.
   - The pale lines beside the gold tiles on small copies of the N2639U photograph are its sharpening (1 px at 1920 and at 3840 px): not paint.
