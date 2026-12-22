@@ -30,7 +30,7 @@ BLUE = dict(s0=52.989, y0=1.922, R=7.088, az=1.7142, el=0.6546, asp=0.9519, shea
 # coverage of the light blue in the halftone over the height (m, as above) at 0.6 of the chord; + SLOPE m per chord further aft
 HALFTONE = ((8.1, 0.0), (8.7, 0.035), (9.2, 0.10), (9.6, 0.19), (10.0, 0.27), (10.5, 0.39), (11.0, 0.53), (11.5, 0.66), (12.0, 0.80), (12.6, 0.92))
 SLOPE = 2.2
-PITCH = 0.078        # m between the rows of dots, which run at 45 deg up and down (Fourier peaks of the photograph: 0.082 and 0.075 m, +-45 deg)
+PITCH = 0.078        # m between the rows of dots, which run at 45 deg up and down (Fourier peaks of the photograph: 0.082 and 0.075 m, +-45 deg); it grows with the fin: 0.049-0.059 m on N37440's
 
 
 def fields(g, S, Y):
@@ -52,7 +52,7 @@ def edge(c):
     of some fins are not in the livery atlas: heights, foremost stations; the same with the straight edge continued below the knee,
     from which the chord counts; trailing edge"""
     if getattr(c, '_fin_edge', None): return c._fin_edge
-    F = c.fin; m, H = c.m, F['yT'] - F['yR']; I = m['idx']; T = c.P[I[m['zone'][I[:, 0]] == 1]]; T = T[T[..., 1].max(1) > F['yR'] - .3 * H]; Y = []; A = []
+    F = c.fin; m, H = c.m, F['yT'] - F['yR']; I = m['idx']; T = c.P[I[(m['zone'][I] == 1).any(1)]]; T = T[T[..., 1].max(1) > F['yR'] - .3 * H]; Y = []; A = []
     for y in np.linspace(T[..., 1].min(), F['yT'], 160):
         x = [];
         for k in range(3):

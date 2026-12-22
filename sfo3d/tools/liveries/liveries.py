@@ -146,7 +146,7 @@ def _united(c, express=False):
         refs=UA_REFS, colors={k: (v, 'official: United livery graphic PDF swatch' if k != 'white' else 'approx') for k, v in UA.items() if k != 'express'},
         types=['A319', 'A320', 'A21N', 'B38M', 'B39M', 'B738', 'B739', 'B752', 'B753', 'B763', 'B764', 'B788', 'B789', 'B78X'],
         runtime=dict(top='#F7F8F8', belly='#D3D4D0', tail='#0033A0', tail2='#6CB2E2', eng='#0033A0', stripe='#0B233E', bellyLine=-0.45),
-        status='layout measured on the official United livery graphic (737-800); other types scaled by fuselage length')
+        status='787 and 737 measured on photographs of N22995 and N37440 (liveries.md §3.1), other types after the official United livery graphic (737-800), scaled by fuselage length; tail globe and halftone measured')
 def united(c):
     _united(c)
 
