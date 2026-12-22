@@ -180,8 +180,8 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
     // --- trailing-edge devices
     for (const e of el) {
       if (e.k !== 'flap' && e.k !== 'vane' && e.k !== 'drop') continue;
-      // (z: what is cut; g: where the device really ends, when the model has a gap beside it: the cove runs through behind the gap)
-      const [za, zb] = e.z, [ga, gb] = e.g || e.z, xU = line(e, e.up), xL = line(e, e.lo), zm = (ga + gb) / 2, S = e.id, parent = e.par ? e.par.id : 0;
+      // (z: what is cut; g: where the device really ends, when the model has a gap beside it: the cove runs through behind the gap; `on`: there is no skin to measure in the gap)
+      const [za, zb] = e.z, [ga, gb] = e.g || e.z, on = e.g ? (z) => clamp(z, ga + 0.002, gb - 0.002) : (z) => z, xU = line(e, e.up), xL = line(e, e.lo), zm = (ga + gb) / 2, S = e.id, parent = e.par ? e.par.id : 0;
       const sp = e.k === 'flap' || e.k === 'drop' ? el.filter(q => q.k === 'spoiler' && q.z[0] > za - 0.2 && q.z[1] < zb + 0.2) : [];
       const hAt = memo((z) => { const x = Math.max(xU(z), xL(z)); return Math.max(0.05, skin.top(x, z) - skin.bot(x, z)); });
       const nx = e.nose ? line(e, e.nose) : (z) => Math.max(xU(z), xL(z)) + 0.3 * hAt(z);
@@ -189,8 +189,8 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const hinge = sp.length ? (z) => { const q = sp.find(q => z >= q.z[0] - 1e-6 && z <= q.z[1] + 1e-6) || sp.reduce((a, b) => (Math.min(Math.abs(a.z[0] - z), Math.abs(a.z[1] - z)) < Math.min(Math.abs(b.z[0] - z), Math.abs(b.z[1] - z)) ? a : b)); return line(q, q.hinge)(z); } : null;
       const deep = (z) => (hinge ? Math.max(hinge(z) + 0.05, wall(z)) : wall(z));
       // lower skin over the bay; where a wheel well opens it, its roof is not taken for the skin: the level of the skin beside it counts
-      const low = (x, z) => { let b = skin.bot(x, z); if (b !== null) for (const d of [0.4, -0.4, 0.8]) { const c = skin.bot(x, z + d); if (c !== null && z + d > za && z + d < zb && b - c > 0.08 + 0.25 * Math.abs(d)) b = c - 0.15 * d; } return b; };
-      const ends = memo((z) => { const xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = low(xw, z) ?? 0; return [xh, xw, t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b)]; });
+      const low = (x, z0) => { const z = on(z0); let b = skin.bot(x, z); if (b !== null) for (const d of [0.4, -0.4, 0.8]) { const c = skin.bot(x, z + d); if (c !== null && z + d > za && z + d < zb && b - c > 0.08 + 0.25 * Math.abs(d)) b = c - 0.15 * d; } return b; };
+      const ends = memo((z0) => { const z = on(z0), xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = low(xw, z) ?? 0; return [xh, xw, t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b)]; });
       const floorY = (p) => { const [xh, xw, y0, y1] = ends(p[2]); return lerp(y0, y1, clamp((xh - p[0]) / (xh - xw), 0, 1)); };
       const edU = [], edL = [];
       const next = [];
@@ -217,14 +217,14 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const zs = new Set([za, zb]); for (const E of [...edU, ...edL]) for (const p of [E.a, E.b]) zs.add(clamp(p[2], za, zb)); const n0 = Math.max(2, Math.round((zb - za) / 0.8)); for (let i = 1; i < n0; i++) zs.add(lerp(za, zb, i / n0));
       const must = [za, ga, gb, zb], Z = [...zs].filter(z => must.every(m => Math.abs(z - m) > 0.004)).concat(must).sort((a, b) => a - b).filter((z, i, A) => i === 0 || (must.includes(z) ? z !== A[i - 1] : z - A[i - 1] > 0.004));
       const onEdge = (E, z, y0) => { let best = null; for (const q of E) { const lo = Math.min(q.a[2], q.b[2]), hi = Math.max(q.a[2], q.b[2]); if (z < lo - 1e-6 || z > hi + 1e-6) continue; const f = hi - lo < 1e-9 ? 0 : (z - q.a[2]) / (q.b[2] - q.a[2]), v = mixV(q.a, q.b, f); if (!best || Math.abs(v[1] - y0) < Math.abs(best.v[1] - y0)) best = { v, m: q.m }; } return best; };
-      const edgeAt = (E, z, zmid, x, up) => { const y0 = up ? skin.top(x, z) : skin.bot(x, z); // (the edge that covers the middle of the interval, taken at z)
+      const edgeAt = (E, z, zmid, x, up) => { const y0 = up ? skin.top(x, on(z)) : skin.bot(x, on(z)); // (the edge that covers the middle of the interval, taken at z)
         let q = null, dq = 1e9; const ym = up ? skin.top((up ? xU : xL)(zmid), zmid) : skin.bot(xL(zmid), zmid); for (const g of E) { const lo = Math.min(g.a[2], g.b[2]), hi = Math.max(g.a[2], g.b[2]); if (zmid < lo || zmid > hi || hi - lo < 1e-9) continue; const y = lerp(g.a[1], g.b[1], (zmid - g.a[2]) / (g.b[2] - g.a[2])); if (Math.abs(y - ym) < dq) { dq = Math.abs(y - ym); q = g; } }
         if (q) return { v: mixV(q.a, q.b, (z - q.a[2]) / (q.b[2] - q.a[2])), m: q.m }; const o = onEdge(E, z, y0) || (E.length ? { v: E[0].a.slice(), m: E[0].m } : { v: [x, y0, z, 0, up ? 1 : -1, 0, 0, 0], m: light }); o.v[0] = x; o.v[1] = y0; o.v[2] = z; return o; };
       // profile of the device in front of its skin at one station: [upper row U -> nose, lower row nose -> L] of (x, y)
       const slope = (x, z, up) => { const f = up ? 'top' : 'bot', d = 0.18, a = skin[f](x + d, z), b = skin[f](x - d, z); return a === null || b === null ? 0 : (a - b) / (2 * d); };
       const NU = 9, NL = 6;
       // the trailing lip of the part in front. The aft element of a double-slotted flap dips under the lip of the fore one: its own skin starts a step below, and is what one sees through the slot
-      const lipOf = memo((z) => { const x0 = xU(z), y0 = skin.top(x0, z); if (e.k === 'vane') for (let x = x0 + 0.002; x < x0 + 0.06; x += 0.002) { const y = skin.top(x, z); if (y !== null && y - y0 > 0.02) return [x, y]; } return null; });
+      const lipOf = memo((z1) => { const z = on(z1), x0 = xU(z), y0 = skin.top(x0, z); if (e.k === 'vane') for (let x = x0 + 0.002; x < x0 + 0.06; x += 0.002) { const y = skin.top(x, z); if (y !== null && y - y0 > 0.02) return [x, y]; } return null; });
       const slopeU = (z) => { if (!lipOf(z)) return slope(xU(z), z, true); const a = skin.top(xU(z) - 0.005, z), b = skin.top(xU(z) - 0.2, z); return a === null || b === null ? 0 : (a - b) / 0.195; };
       const prof = (z, yU, yL) => { const u = [xU(z), yU], l = [xL(z), yL], xn = nx(z), su = slopeU(z) - 0.06, sl = slope(l[0], z, false);
         const yb = yL + sl * Math.min(0, xn - l[0]) , yt = yU + su * (xn - u[0]); const yn = e.k === 'vane' ? lerp(yb, yt, 0.4) : lerp(yb, yt, 0.42); const N = [xn, yn]; const du = xn - u[0], dl = xn - l[0];
@@ -232,7 +232,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         for (let i = 0; i <= NU; i++) up.push(bez(u, A, B, N, i / NU)); for (let i = 0; i <= NL; i++) lo.push(bez(N, C, D, l, i / NL)); return { up, lo, N }; };
       const nrmOf = (row) => row.map((p, i) => { const a = row[Math.max(0, i - 1)], b = row[Math.min(row.length - 1, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });   // left of the walk: up / fore / down along U -> N -> L
       // cove of the part in front (fixed wing or parent flap): from the lip (or the spoilers' hinge line) round to the lower lip
-      const cove = (z, yU, yL) => { const xw = wall(z), P = []; const T = (x) => skin.top(x, z) ?? yU, Bt = (x) => low(x, z) ?? yL; const h = T(xw) - Bt(xw), rt = e.k === 'vane' ? 0.55 : 0.12;
+      const cove = (z, yU, yL) => { const xw = wall(z), P = []; const T = (x) => skin.top(x, on(z)) ?? yU, Bt = (x) => low(x, z) ?? yL; const h = T(xw) - Bt(xw), rt = e.k === 'vane' ? 0.55 : 0.12;
         if (e.k === 'vane') { const L = lipOf(z) || [xU(z), yU], m = 6; P.push(L); for (let i = 1; i <= m; i++) { const x = lerp(L[0], xw, i / m); P.push([x, T(x) - rt * h * Math.pow(i / m, 0.8)]); } }
         else if (hinge) { const xh = Math.max(hinge(z), xU(z) + 0.1); P.push([xh, T(xh)]); const x1 = Math.max(xh, xw); P.push([lerp(xh, x1, 0.5) + 0.01, T(xh) - 0.10 * h - 0.02]); P.push([x1 + 0.02, T(x1) - 0.3 * h]); }
         else { P.push([xU(z), yU]); for (const f of [0.12, 0.4, 0.75]) { const x = lerp(xU(z), xw, f); P.push([x, T(x) - 0.012 - rt * h * f]); } P.push([xw - 0.01, T(xw) - 0.24 * h]); P.push([xw, T(xw) - 0.4 * h]); }
@@ -257,10 +257,10 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const q = st.find(q => q.z === z), xt = TE(zin), xn = nx(z); const inv = (R, x) => { for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if ((x - a[0]) * (x - b[0]) <= 1e-12 && a[0] !== b[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; };
         const X = []; const n = 22; for (let i = 0; i <= n; i++) X.push(lerp(xt, xn, 1 - Math.pow(1 - i / n, 1.5)));
         const yu = (x) => x <= xU(z) ? skin.top(x, zin) ?? q.yU : inv(q.p.up, x) ?? q.p.N[1], yl = (x) => x <= xL(z) ? skin.bot(x, zin) ?? q.yL : inv(q.p.lo, x) ?? q.p.N[1];
-        const face = (X, yu, yl, m, s, nz) => { const A = [], B = []; for (const x of X) { A.push([x, yu(x), z, 0, 0, nz, 0, 0]); B.push([x, Math.min(yl(x), yu(x)), z, 0, 0, nz, 0, 0]); } strip(A, B, m, s); };
+        const face = (X, yu, yl, m, s, nz, zf = z) => { const A = [], B = []; for (const x of X) { A.push([x, yu(x), zf, 0, 0, nz, 0, 0]); B.push([x, Math.min(yl(x), yu(x)), zf, 0, 0, nz, 0, 0]); } strip(A, B, m, s); };
         face(X, yu, yl, light, S, dir);
         const beside = el.some(o => o !== e && ['flap', 'drop', 'vane'].includes(o.k) && o.k !== 'vane' === (e.k !== 'vane') && Math.min(Math.abs(o.z[0] - z), Math.abs(o.z[1] - z)) < 0.12);
-        if (!beside && e.k !== 'vane') { const xw = wall(z), Y = []; for (let i = 0; i <= n; i++) Y.push(lerp(xt, Math.max(xw, hinge ? hinge(z) : xw), i / n)); const zo = z + dir * 0.004; const src = edgeAt(edU, z, zin, xU(z), true), n0 = made.length; face(Y, x => skin.top(x, zo) ?? q.yU, x => skin.bot(x, zo) ?? q.yL, src.m, 0, -dir); for (let i = n0; i < made.length; i++) for (const v of made[i].P) { v[6] = src.v[6]; v[7] = src.v[7]; } }   // (in the paint of the skin beside it: the wing root is in body colours)
+        if (!beside && e.k !== 'vane') { const xw = wall(z), Y = []; for (let i = 0; i <= n; i++) Y.push(lerp(xt, Math.max(xw, hinge ? hinge(z) : xw), i / n)); const zw = dir < 0 ? za : zb, zo = zw + dir * (e.g ? 0.008 : 0.004); const src = edgeAt(edU, z, zin, xU(z), true), n0 = made.length; face(Y, x => skin.top(x, zo) ?? q.yU, x => skin.bot(x, zo) ?? q.yL, src.m, 0, -dir, zw); for (let i = n0; i < made.length; i++) for (const v of made[i].P) { v[6] = src.v[6]; v[7] = src.v[7]; } }   // (in the paint of the skin beside it: the wing root is in body colours)
       }
       // reference points for the rig (they take part in the stretch): lip, nose, lower lip at both ends, profile at mid-span
       const zc = zm, um = edgeAt(edU, zc, zc, xU(zc), true).v[1], lm = edgeAt(edL, zc, zc, xL(zc), false).v[1], pm = prof(zc, um, lm); const xt = TE(zc), skU = [], skL = []; for (let i = 0; i <= 12; i++) { const x = lerp(xU(zc), xt, i / 12); skU.push([x, skin.top(x, zc) ?? um]); const x2 = lerp(xL(zc), xt, i / 12); skL.push([x2, skin.bot(x2, zc) ?? lm]); }
