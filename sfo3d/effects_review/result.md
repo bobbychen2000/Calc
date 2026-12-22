@@ -27,7 +27,7 @@ with a 10 m slope into the ground, inferred). Deck heights at the landings and b
 | Whole frame, on against off | no difference above the spread of the runs (1280 x 720, software renderer: 2.46-2.70 s with, 2.54-2.63 s without vehicles; 1.53-1.65 s with, 1.63-1.69 s without smoke). A real graphics card was not available here |
 | Start of the app | 341 kB more to load (timetable 290 kB, roads behind the landings 52 kB); the timetable is unpacked in 0.12-0.16 s |
 | Traffic flow against the counts | through lanes 12 % below the counts on average; bridge about 6,440 vehicles an hour both ways (count x 6 %: 6,240) |
-| Drawn road minus wheel | -0.009 to +0.005 m for 98 % of the vehicles; worst -0.37 / +0.86 m, where strips of ramps overlap |
+| Drawn road minus wheel | -0.009 to +0.005 m for 98 % of the vehicles; single worst values -0.37 and +0.86 m |
 
 ## Checks
 | Check | Result |
