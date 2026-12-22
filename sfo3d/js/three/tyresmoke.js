@@ -11,7 +11,7 @@ import { THREE, TSL } from './lib.js';
 import { detailNoise } from '../env/atmo/scraps.js';
 import { LIFE, GROUND } from '../anim/tyresmoke.js';
 const { Fn, int, Break, attribute, varying, vec2, vec3, vec4, float, texture3D, exp, pow, sqrt, max, min, mix, clamp, dot, abs, normalize, step, smoothstep, positionGeometry, positionWorld, cameraPosition, cameraViewMatrix, cameraNear, cameraFar, screenUV, screenCoordinate, fract, If, Loop, select, perspectiveDepthToViewZ } = TSL;
-const MAXN = 24, STEP_M = 0.30, STEPS = 38, T_EMIT = 0.5, DRAG = 0.30, TAU = 0.35, OPAC = 3.0;
+const MAXN = 24, STEP_M = 0.30, STEPS = 38, T_EMIT = 0.5, DRAG = 0.30, TAU = 0.35, OPAC = 3.3;
 // growth of a parcel of age a: half width across and height (m, times the tyre size)
 const wide = (a) => 0.24 + 0.62 * Math.pow(a, 0.75), high = (a) => 0.40 + 1.05 * Math.pow(a, 0.70);
 export class TyreSmokeFx {
@@ -35,7 +35,7 @@ export class TyreSmokeFx {
         const soft = w.div(v).mul(0.9).toVar();       // the ends of the trail are as soft as it is wide
         const rate = smoothstep(soft.negate(), soft.add(0.012), s).mul(exp(max(s, 0.0).div(-0.14))).mul(smoothstep(T_EMIT, T_EMIT * 0.6, s)).mul(smoothstep(-0.004, 0.02, age.sub(s)));
         const amp = B.z.mul(OPAC).div(h).div(w.mul(2.5066)).mul(h.mul(0.4).add(0.6)).mul(smoothstep(LIFE, LIFE * 0.38, age)).mul(rate).toVar();
-        const shape = (sh, hh) => { const g1 = e.sub(sh).sub(C.z).div(w), g2 = e.sub(sh).add(C.z).div(w), yh = q.y.div(hh); return exp(g1.mul(g1).mul(-0.5)).add(exp(g2.mul(g2).mul(-0.5))).mul(0.5).mul(exp(yh.mul(yh).mul(-0.9))).mul(step(0.0, q.y)); };
+        const shape = (sh, hh) => { const g1 = e.sub(sh).sub(C.z).div(w), g2 = e.sub(sh).add(C.z).div(w), yh = q.y.div(hh); return exp(g1.mul(g1).mul(-0.5)).add(exp(g2.mul(g2).mul(-0.5))).mul(0.5).mul(exp(yh.mul(yh).mul(-0.9))).mul(smoothstep(0.0, hh.mul(0.38).add(0.05), q.y).mul(0.88).add(0.12)).mul(step(0.0, q.y)); };   // (thin in the last decimetres above the runway: no hard edge)
         if (!noise) return shape(float(0), h).mul(amp).mul(0.8);
         const o = float(0.0).toVar(); If(amp.greaterThan(0.004).and(q.y.lessThan(h.mul(2.6))), () => {
           // the noise belongs to the parcel: it grows with it, rolls slowly, and is offset for every puff. Large waves move the puff about and lift its top, small ones make the billows

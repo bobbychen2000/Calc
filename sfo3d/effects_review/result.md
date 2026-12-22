@@ -1,0 +1,47 @@
+# Lane "effects": bridge landings, road traffic, tyre smoke (22 Dec 2026)
+
+Branch `wf/scene-effects`. Pictures: `before_*.jpg` = the state this branch started from (4a84109), `after_*.jpg` = this branch; the arrival film's own cameras, 2560 x 1440, real film tool.
+
+## Done
+**San Mateo-Hayward Bridge.** Both landings reach the ground and the roads go on behind them: CA-92 through Foster City with US-101 and the 92 / 101 interchange in the west, CA-92 past the
+toll plaza in the east. No deck ends in the air. Deck heights at the landings and behind them are measured (lidar), the profile between the landings is the published clearance and grade.
+
+**Road traffic.** Moving vehicles on the bridge, US-101, I-380, I-280, CA-92, their ramps and the airport's own roads.
+- Right-hand traffic in the lanes of the road data. A repeating timetable (1,024 s) gives every vehicle a slot no other vehicle uses, so the picture depends on the time only.
+- Cars, SUVs, pickups, vans, box trucks, tractor-trailers and buses at real sizes, plain colours; wheels on the drawn road surface, with its cross slope; a small soft shadow each; smaller than
+  about a pixel they fade out.
+- Files: `js/anim/roadtraffic.js` (where), `js/three/roadtraffic.js` (drawing), `tools/terrain/build_traffic.py` -> `data/terrain/traffic.bin` (291 kB). `?roadtraffic=0` switches it off.
+
+**Tyre smoke.** One puff per main-gear bogie, at the moment the drawn wheels meet the runway, for every landing the app itself has detected (its touchdown event).
+- UAL900 in the film: right bogie at T 985.480, left at 985.863 (film event `touchdown`: 985.492); the departing UAL857 makes none. The puff is dragged along at first, drifts with the reported wind and the air under the wing, grows, and is gone 3.0 s after its contact.
+- A small ray-marched volume: soft at the ground and at the wheels, lit by the Sun through the smoke, in the shadow of body and wing while the aircraft is above it, with its own soft shadow.
+- Files: `js/anim/tyresmoke.js` (when, where), `js/three/tyresmoke.js` (drawing). `?tyresmoke=0` switches it off.
+
+## Measured
+| | |
+|---|---|
+| Vehicles | 21,100 in the timetable, about 7,000 on the roads at once; 437 in view from 160 m above the airport towards US-101 |
+| Cost of the vehicles | 4 draw calls, 28,000 triangles in that view (of 2,365 and 7.9 million); 0.30 ms of processor time per frame |
+| Cost of the smoke | 3 draw calls while a puff is in the air, none otherwise; 0.004 ms of processor time per frame |
+| Whole frame, on against off | no difference above the spread of the runs (1280 x 720, software renderer: 2.46-2.70 s with, 2.54-2.63 s without vehicles; 1.53-1.65 s with, 1.63-1.69 s without smoke). A real graphics card was not available here |
+| Start of the app | 291 kB more to load, the timetable is unpacked in about 0.13 s |
+| Traffic flow against the counts | through lanes 12 % below the counts on average; bridge about 6,440 vehicles an hour both ways (count x 6 %: 6,240) |
+| Wheel height over the drawn road | -0.009 to +0.005 m for 98 % of the vehicles; worst -0.37 / +0.86 m, where strips of ramps overlap |
+
+## Checks
+| Check | Result |
+|---|---|
+| `node --no-warnings tools/terrain/test_traffic.mjs` (new) | passed: 539 moments over the whole timetable, no vehicle through another; none on the wrong side; same time, same picture |
+| `node --no-warnings tools/live/test_tyresmoke.mjs` (new; runs the app's traffic engine on the recording) | passed: 9 landings in 16 minutes, all 9 with smoke, none without a landing; UAL900 right first, left 0.26 s later; gone after 3 s |
+| `tools/env/run_gates.sh` | exit 0, same output as before this branch |
+| `node tools/models/test_gear_rig.mjs` | passed |
+| `node tools/build3/build.mjs --app` | builds; `vendor/three/three.module.js` unchanged byte for byte |
+
+## Sources
+Rows in `docs/ATTRIBUTION.md`. Bridge: OpenStreetMap (ODbL), USGS 3DEP lidar and elevation models (public domain), NOAA chart clearance. Traffic: Caltrans Traffic Census 2023 (AADT, truck AADT,
+ramp volumes). Wind: the METAR the app uses. **Inferred, not observed:** the 6 % of a day's traffic in one Sunday early-afternoon hour, speeds, exit shares, vehicle mix and colours, every single
+vehicle; size, time course and opacity of the smoke.
+
+## Changes outside new files
+`js/live/app.js` (one import, one line), `js/three/renderer3.js` (creation, per-frame update, debug numbers), `js/world/terrain_data.js` (loads `traffic.bin`), `js/world/terrain_roads.js` (hands on
+the road strips it has built). Nothing in the other lanes' files; no change needed there.
