@@ -32,7 +32,7 @@ with a 10 m slope into the ground, inferred). Deck heights at the landings and b
 ## Checks
 | Check | Result |
 |---|---|
-| `node --no-warnings tools/terrain/test_traffic.mjs` (new) | passed: 539 moments over the whole timetable, no vehicle through another; none on the wrong side; same time, same picture; on decks no shadow ends beside the road (without the limit 12 of 3,136 did) |
+| `node --no-warnings tools/terrain/test_traffic.mjs` (new) | passed: 539 moments over the whole timetable, no vehicle through another; none on the wrong side; same time, same picture; on decks no shadow ends beside the road (without the limit 15 of 3,136 did) |
 | `node --no-warnings tools/live/test_tyresmoke.mjs` (new; runs the app's traffic engine on the recording) | passed: 9 landings in 16 minutes, all 9 with smoke, none without a landing; UAL900 right first, left 0.26 s later; gone after 3 s |
 | `tools/env/run_gates.sh` | exit 0, same output as before this branch |
 | `node tools/models/test_gear_rig.mjs` | passed |
