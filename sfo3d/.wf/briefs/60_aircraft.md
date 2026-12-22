@@ -7,6 +7,10 @@ Look first at these stills (real film cameras, present state):
 - 787: `/tmp/claude-0/s/335132543821/scratchpad/prog/arr1/*.jpg` (2560x1440; 03_gear, 12_touch, 18_engine, 19_hold_*, 22_lineup_*, 24_tail_*, 25_dock) and the crop `.../prog/arr_close.png`.
 - 777: `/home/user/wt/takeoff/sfo3d/refs/cache/film/ual857/still_*_2560x1440.png` (k1_gear, u2_liftoff, g1_fan, r4_nosegear, k2_belly, c3_back), the 1280x720 stills there, and `.../prog/tko_2k.png`.
 
+**Owner, 22 Dec 2026 16:54Z, about this pass: "Be meticulous."** For the merge-and-check agent this means: go through every numbered item of all three lanes one by one, on a
+2560x1440 picture you opened yourself at full size (100 % crops of the engine, wing tip, flap edge, gear and fuselage line, both sides of the aircraft, from in front and from behind);
+compare shape, proportion and count (blades, wheels, fairings, flap panels) with a named source; report each item as pass / fail with the picture, never "looks fine" for the group. A failed item is fixed or listed.
+
 ## Lanes (read `00_rules.md` too: same rules, but your worktree / branch are the ones below, all made from `wf/app-fixes` 250e650b)
 | lane | worktree | branch | owns |
 |---|---|---|---|
