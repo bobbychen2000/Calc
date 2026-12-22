@@ -561,6 +561,9 @@ export class Renderer3 {
       if (!L._albScaled) { const a = this.iblAlb; if (!L._ground0) L._ground0 = L.ground.slice(); L.ground = L._ground0.map((g, k) => g / 0.16 * a[k]); L._albScaled = true; } // Sky.lightFor: ground = E x 0.16 / pi
       if (!st) { const bu = this.baseLight ? this.baseLight.skyUp : L.skyUp; L.skyFloor = L.skyUp.map((v, k) => Math.max(0, v - bu[k])); }
       this.sky.applyLight(L);
+      // (time and light of this picture, set again below: after a jump in time the sky's light was baked with the clouds and the Sun where they were before)
+      this.time.value = t;
+      this.sky.u.lightDir.value.set(...(st && st.sun.el < -1 && st.moon.el > 0 ? st.moon.dir : L.sunDir));
       this.sky.renderSky(R);
       this.sky.updateEnvironment(R, S);
       { const sy = Math.max(0, L.sunDir[1]); const k = [0, 1, 2].map(c => { const sk = Math.PI * L.skyUp[c], su = L.sunColor[c] * sy; return sk + su > 1e-12 ? sk / (sk + su) : 1; }); this.shadeK.value.set(k[0], k[1], k[2]); }
