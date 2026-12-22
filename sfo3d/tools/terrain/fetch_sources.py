@@ -55,6 +55,20 @@ def dem1m():
         record(DEM, name, url=url, licence=PD, product='USGS 3DEP 1 meter DEM, NAVD88, EPSG:26910; 2 m overview, window ' + str([round(v) for v in b]) + ', values rounded to 1 cm'); print(name, s, f'{time.time() - t0:.0f} s', flush=True)
 
 
+def dem1m_approaches():
+    """the two landings of the San Mateo-Hayward Bridge and the freeways behind them (build_approaches.py)"""
+    from pyproj import Transformer
+    os.makedirs(DEM, exist_ok=True); tr = Transformer.from_crs(4269, 26910, always_xy=True)
+    for tag, win, tiles in (('apW', [5540, 1980, 11560, 11560], (('CA_CaliforniaGaps_B23', 'x56y416'), ('CA_CaliforniaGaps_B23', 'x56y417'))), ('apE', [19000, -1500, 23100, 900], (('CA_AlamedaCounty_2021_B21', 'x57y417'),))):
+        la0, lo0, la1, lo1 = ll_bbox(win); P = [tr.transform(lo, la) for la in (la0, la1) for lo in (lo0, lo1)]; b = (min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P))
+        for proj, t in tiles:
+            name = f'{tag}_{proj}_{t}.tif'; out = os.path.join(DEM, name)
+            if os.path.exists(out): print('have', name); continue
+            url = f'{S3}/1m/Projects/{proj}/TIFF/USGS_1M_10_{t}_{proj}.tif'; s = cog_window(url, b, out, level=1)
+            if s is None: print('no overlap', name); continue
+            record(DEM, name, url=url, licence=PD, product='USGS 3DEP 1 meter DEM, NAVD88, EPSG:26910; 2 m overview, window ' + str([round(v) for v in b])); print(name, s, flush=True)
+
+
 def dem13():
     os.makedirs(DEM, exist_ok=True); out = os.path.join(DEM, 'dem13.tif')
     if os.path.exists(out): print('have dem13.tif'); return
@@ -137,6 +151,7 @@ QUERIES = {
     'dams': (MID, 1, '(way[waterway=dam]({b});way[man_made=dam]({b});node[waterway=dam]({b}););out tags geom;'),
     'landuse': (WIDE_NEAR, 3, '(way[landuse]({b});way[leisure~"^(park|golf_course|pitch|nature_reserve|garden|track|stadium)$"]({b});way[amenity~"^(parking|school|university|college|hospital|grave_yard)$"]({b});way[natural~"^(wood|scrub|grassland|beach|bare_rock|cliff|wetland|sand)$"]({b}););out tags geom;(relation[landuse]({b});relation[leisure~"^(park|golf_course|nature_reserve)$"]({b});relation[natural~"^(wood|scrub|grassland|beach|wetland)$"]({b}););out body geom;'),
     'streets': (WIDE_NEAR, 4, 'way[highway~"^(primary|secondary|tertiary|unclassified|residential|living_street|primary_link|secondary_link|tertiary_link|service)$"]({b});out tags geom;'),
+    'approach_bridges': ([5500, -1500, 23000, 11560], 1, 'way[bridge][bridge!=no][highway~"^(primary|secondary|tertiary|unclassified|residential|living_street|primary_link|secondary_link|tertiary_link)$"]({b});out tags geom;'),      # street bridges at the approaches of CA-92 (build_approaches.py)
     'tracks': (WIDE_NEAR, 1, 'way[highway~"^(track|path|footway|bridleway)$"][footway!=sidewalk][footway!=crossing]({b});out tags geom;'),
     'rail': (WIDE_NEAR, 1, 'way[railway~"^(rail|subway|light_rail)$"]({b});out tags geom;'),
     'buildings': (WIDE_NEAR, 5, 'way[building]({b});out tags geom;relation[building]({b});out body geom;'),
@@ -193,4 +208,4 @@ if __name__ == '__main__':
     todo = a or ['dem13', 'dem1', 'worldcover', 'dem1m', 'osm', 'nlcd']
     for t in todo:
         if t in QUERIES: osm([t])
-        else: {'dem1m': dem1m, 'dem13': dem13, 'dem1': dem1, 'nlcd': nlcd, 'worldcover': worldcover, 'osm': osm}[t]()
+        else: {'dem1m': dem1m, 'dem1m_approaches': dem1m_approaches, 'dem13': dem13, 'dem1': dem1, 'nlcd': nlcd, 'worldcover': worldcover, 'osm': osm}[t]()
