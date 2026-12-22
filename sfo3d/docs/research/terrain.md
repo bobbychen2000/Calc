@@ -88,8 +88,9 @@ the second about 10 s; the cause was not profiled.
 ## Road traffic (22 Dec 2026)
 - `build_traffic.py` makes lanes from the road strips, routes over the ramps and a timetable of slots 2 s apart that repeats after 1,024 s; `js/anim/roadtraffic.js` turns a time into
   the vehicles in view (no state: any moment can be asked for, in any order), `js/three/roadtraffic.js` draws them from one instance buffer. `?roadtraffic=0` switches it off. High tiers only.
-- 21,100 vehicles in the timetable, about 7,000 on the road at once. The header of `traffic.bin` carries check values of `roads.bin`: if they do not match, the app draws no vehicles and says so.
+- 20,900 vehicles in the timetable, about 7,000 on the road at once. The header of `traffic.bin` carries check values of `roads.bin`: if they do not match, the app draws no vehicles and says so.
 - Flows: Caltrans AADT 2023 x 6 % for one Sunday early-afternoon hour, both ways [inferred share]; the through lanes of the model carry 12 % less than that on average. Per vehicle type, speed, colour, exit: inferred.
+- On the airport's modelled decks the lanes move inwards where a car would stand in a parapet: free pavement measured in `roadways.glb` at and between the nodes (`inside` in `build_traffic.py`; at most 4.3 m).
 - Limits: no lane changes; streets carry no vehicles; airport roads carry none below the International Terminal (the passages are closed in the model) and none where the modelled deck stops for
   some metres; where the two carriageways of US-101 overlap in the road strips the vehicles of the inner lanes keep up to 1.8 m away from the drawn lane.
 

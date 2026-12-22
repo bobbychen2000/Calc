@@ -76,6 +76,7 @@ def airport(A, n0, log):
             u = ((b[2] - c[2]) * (p[0] - c[0]) + (c[0] - b[0]) * (p[1] - c[2])) / d; v = ((c[2] - a[2]) * (p[0] - c[0]) + (a[0] - c[0]) * (p[1] - c[2])) / d
             if u > -1e-6 and v > -1e-6 and u + v < 1 + 1e-6: L.append(u * a[1] + v * b[1] + (1 - u - v) * c[1])
         return [m for m, _ in clusters(np.array(L), 0.35)] if L else []      # (kerbs and sidewalks stand less than 0.35 m above the pavement)
+    airport.levels = levels
     def cont(i, end):
         a = W[i][1]; p, q = (a[0], a[1]) if end == 0 else (a[-1], a[-2]); d = (p - q) / np.hypot(*(p - q)); best = None
         for j, e in ends[key(p)]:
@@ -308,6 +309,9 @@ class Lanes:
                 if (m == 0 and 'from' in h) or (m == n - 1 and 'to' in h): continue
                 k, st, f, u = h['N'][m]; h['N'][m][3] = u + float(np.clip((p[m] - X[m]) @ s.P[k]['n'][st], -1.2, 1.2))
         for h in s.C: h['X'] = s.xy(h)
+        s.joints()
+
+    def joints(s):
         for h in s.C:      # the joints follow the lanes
             for e, m in (('from', 0), ('to', -1)):
                 if e in h: c, j = h[e]; k, st, f, u = h['N'][m]; h['N'][m][3] = u + float((s.C[c]['X'][j] - h['X'][m]) @ s.P[k]['n'][st]); h['X'][m] = s.pos(*h['N'][m])
@@ -508,6 +512,39 @@ def heights(L, A):
 
 
 
+def inside(L, levels, log, half=0.98, gap=0.35):
+    """keeps the vehicles between the parapets of the airport's modelled decks, which are narrower than lanes x standard width in places: the free pavement
+    left and right of every node, looked up in the drawn surface; the lane moves by what a car (2 x half wide) needs, evenly over some 15 m"""
+    G = np.arange(-4.5, 4.51, 0.1); free = lambda p, y: any(abs(v - y) < 0.12 for v in levels(p))
+    def need(h, m):
+        k, i, f, u = h['N'][m]; p = L.P[k]; X, Y = h['X'], h['Y']
+        if not p['apt']: return 0.0, 0.0
+        lo, hi = -9.0, 9.0
+        for a, w in ((m, 0), (max(m - 1, 0), 0.33), (max(m - 1, 0), 0.67), (min(m + 1, len(X) - 1), 0.33), (min(m + 1, len(X) - 1), 0.67)):      # (between the nodes too: a chord of a curve)
+            if w and a == m: continue
+            c, y = X[m] * (1 - w) + X[a] * w, Y[m] * (1 - w) + Y[a] * w
+            if not free(c, y) and abs(y - 3.0) < 0.05 or all(free(c + p['n'][i] * o, y) for o in (-half - gap, -half / 2, half / 2, half + gap)): continue
+            ok = np.array([free(c + p['n'][i] * o, y) for o in G])
+            if not ok.any(): continue
+            c = np.nonzero(ok)[0]; c = c[np.argmin(np.abs(G[c]))]; a = b = c
+            while a > 0 and ok[a - 1]: a -= 1
+            while b < len(G) - 1 and ok[b + 1]: b += 1
+            lo, hi = max(lo, G[a] + half + gap if a else -9.0), min(hi, G[b] - half - gap if b < len(G) - 1 else 9.0)
+        o = (lo + hi) / 2 if lo > hi else min(max(0.0, lo), hi); return o, max(0.0, max(lo, -hi) - gap)
+    for go in (0, 1, 2):
+        n = bad = 0; worst = 0.0
+        for h in L.C:
+            if not any(L.P[k]['apt'] for k, _, _, _ in h['N']): continue
+            q = np.array([need(h, m) for m in range(len(h['N']))]); n += len(q); bad += int((q[:, 1] > 0).sum()); worst = max(worst, q[:, 1].max())
+            if go == 2 or not q[:, 0].any(): continue
+            d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(h['X'], axis=0).T))]); D = np.abs(d[:, None] - d[None]) < 7.5; x = np.array([q[w, 0][np.abs(q[w, 0]).argmax()] for w in D]); x = np.array([x[w].mean() for w in D])
+            for m, v in enumerate(x): h['N'][m][3] += float(v)
+        log(f'airport lanes: {bad} of {n} nodes with a side of the car in or over a parapet, worst {worst:.2f} m' + (' (after the shift)' if go else ''))
+        if go < 2:
+            for h in L.C: h['X'] = L.xy(h)
+            L.joints()
+
+
 def state(RT, rid, t0, t, _c={}):
     """every vehicle on the road at t: (index, x, z, y, direction)"""
     PER = SLOTS * HEAD; BIG = 1e5
@@ -571,7 +608,7 @@ def save(path, H, X, n0, L, V):
 
 
 def main(log=print):
-    t1 = time.time(); H, A, n0 = load(); X = airport(A, n0, log); A += X; P, nn = pieces(A); log(len(A), 'strips', len(P), 'pieces', nn, 'nodes'); ms = median(P); log(f'inner lanes moved apart on {ms / 1000:.1f} km'); prim, div, mrg, pair = connect(P, nn); log('lane links', len(prim), 'splits', len(div), 'joins', len(mrg)); L = Lanes(P, prim, div, mrg, pair, log); heights(L, A); L.speeds(); L.phases(log); D = Demand(L); V, F = balance(L, D, 7, log)
+    t1 = time.time(); H, A, n0 = load(); X = airport(A, n0, log); A += X; P, nn = pieces(A); log(len(A), 'strips', len(P), 'pieces', nn, 'nodes'); ms = median(P); log(f'inner lanes moved apart on {ms / 1000:.1f} km'); prim, div, mrg, pair = connect(P, nn); log('lane links', len(prim), 'splits', len(div), 'joins', len(mrg)); L = Lanes(P, prim, div, mrg, pair, log); heights(L, A); inside(L, airport.levels, log); heights(L, A); L.speeds(); L.phases(log); D = Demand(L); V, F = balance(L, D, 7, log)
     return H, A, X, n0, L, V, D, F, t1
 
 
