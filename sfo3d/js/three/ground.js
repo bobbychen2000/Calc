@@ -430,9 +430,10 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const rough = float(0.95).toVar();
     // airfield
     albedo.assign(mix(albedo, aptA.rgb, aptA.a));
-    const rip = float(1.0).sub(smoothstep(1.6, 2.7, h)).mul(smoothstep(-3.0, -1.0, h)).mul(aptA.a);
+    // rip-rap at the waterline of the airfield; the images already carry its colour, so there only its stones (and only on the bank: car parks north-west lie at 2 m)
+    const rip = float(1.0).sub(land ? smoothstep(0.5, 1.4, h) : smoothstep(1.6, 2.7, h)).mul(smoothstep(-3.0, -1.0, h)).mul(aptA.a);
     const rk = texture(noiseTex, st.mul(0.35)).r.mul(0.6).add(texture(noiseTex, st.mul(1.1)).g.mul(0.4));
-    albedo.assign(mix(albedo, vec3(0.3, 0.28, 0.26).mul(rk.mul(0.8).add(0.5)), rip));
+    albedo.assign(mix(albedo, (land ? albedo : vec3(0.3, 0.28, 0.26)).mul(rk.mul(0.8).add(land ? 0.6 : 0.5)), rip));
     const R = runwayAt(st, fw, G, glyph);
     const paintM = float(0).toVar(); // marking paint on the runways (no puddles on it; wet surfaces below)
     const n1 = texture(noiseTex, R.local.mul(vec2(0.0012, 0.02))).b, n2 = texture(noiseTex, R.local.mul(vec2(0.02, 0.5))).r;
