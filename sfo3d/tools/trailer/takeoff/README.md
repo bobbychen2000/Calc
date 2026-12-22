@@ -182,4 +182,7 @@ areas, taxiway areas, pavement, jet wake, tower cab, and parts that do not turn 
 ## Off by default in the app
 
 `?wheelspin=1`, `?fanspin=1` (`js/anim/wheelspin.js`; wheels of the 737 and 777 models, fans of the 777, 787 and A350 models), `?pushtug=1[&pushtugfrom=hex:epoch]` (`js/anim/pushtug.js`). Without the parameters neither module is
-loaded. `window.SFO_FILM` (set by `page.js` only) replaces the app's simulated time for light flashes and water.
+loaded. `?pathfit=hex[,hex:from-to[@x/z/hdg]]` (needs `pushtug=1`; display time, epoch s) draws the push-back of `hex`, and its taxi within each window, along the recorded
+heading and position instead of the engine's pursuit steering, whose swings of the nose (+-8 deg every ~11 s in the UAL857 push-back, 18 deg in the line-up) show as a
+wagging tail in a time-lapse; `@x/z/hdg` is where the taxi ends (antenna, m; true heading, deg). Compare drawn and recorded headings for every time-lapse shot of a turn. Like
+every parameter it changes the simulation: probe again. Test: `test/tug.mjs`. `window.SFO_FILM` (set by `page.js` only) replaces the app's simulated time for light flashes and water.
