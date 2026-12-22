@@ -482,13 +482,15 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
           const at = (d) => { const q = st.add(b.u.mul(b.l.add(d))); return texture(aptAlb, vec2(q.x.sub(AR[0]).div(AR[2]), float(1.0).sub(q.y.sub(AR[1]).div(AR[3])))).grad(gx, gy); };
           const A = at(-M).toVar(), B = at(M).toVar(); const f = max(length(vec2(dot(jx, b.u), dot(jy, b.u))), 0.004).toVar();
           const o0 = own.lessThan(0.5), t0 = oth.lessThan(0.5); const sg = select(o0, float(1.0), select(t0, float(-1.0), float(0.0))).toVar();
-          const rag = e1.sub(0.5).mul(0.34).add(e2.sub(0.5).mul(0.22)).add(e3.sub(0.5).mul(0.10));
+          // (only soil and grass, told by their hue; the image also shows service roads and slabs, whose edge is as straight as the other pavement's)
+          const im = select(o0, A.rgb, B.rgb).toVar(), soil = smoothstep(0.1, 0.26, im.r.sub(im.b).div(max(im.r, 0.01))).toVar();
+          const rag = e1.sub(0.5).mul(0.34).add(e2.sub(0.5).mul(0.22)).add(e3.sub(0.5).mul(0.10)).mul(soil);
           const s = b.l.sub(sg.mul(rag)).toVar(); const c = clamp(s.div(f).add(0.5), 0.0, 1.0).toVar();
           aptA.assign(mix(B, A, c));
           // crumbs of soil on the pavement next to it, a dark joint between two pavements
           const crumbs = smoothstep(0.62, 0.72, e3.mul(0.55).add(e2.mul(0.45)).add(float(0.16).mul(float(1.0).sub(smoothstep(0.0, 0.9, b.l))))).mul(float(1.0).sub(smoothstep(0.35, 0.95, b.l))).mul(0.55);
           const pavedHere = select(o0, float(1.0).sub(c), c);
-          aptA.assign(mix(aptA, vec4(select(o0, A.rgb, B.rgb).mul(0.85), aptA.a), crumbs.mul(abs(sg)).mul(pavedHere)));
+          aptA.assign(mix(aptA, vec4(im.mul(0.85), aptA.a), crumbs.mul(soil).mul(abs(sg)).mul(pavedHere)));
           aptA.rgb.mulAssign(float(1.0).sub(clamp(float(0.03).add(f.mul(0.5)).sub(b.l).div(f), 0.0, 1.0).mul(min(1.0, float(0.05).div(f))).mul(0.4).mul(float(1.0).sub(abs(sg)))));
         });
       });
