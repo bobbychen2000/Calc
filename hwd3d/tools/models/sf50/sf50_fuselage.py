@@ -371,7 +371,7 @@ def build_nose_bay(parts):
     rolled edges, an inner stiffening bead and goose-neck hinges; open with the gear down (AFM Fig 1-1, photos)."""
     o = G.NOSE_BAY
     x0, x1, hw = o["x0"], o["x1"], o["hw"]
-    top = 1.21                        # clears the stowed nose tyre (sf50_gear.check_stowed)
+    top = G.NOSE_BAY_TOP
     xs = np.linspace(x0, x1, 18)
     zk = G.z_bot(xs)
     walls = []

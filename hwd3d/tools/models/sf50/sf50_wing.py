@@ -1,7 +1,7 @@
 """
 SF50 wing: tapered low wing, NACA 23015 -> 23012, single-slotted flaps, ailerons with the left trim tab and the right
 servo tab, glossy de-ice boots, a concave root fairing into the fuselage, upswept wing tips with a clear lens over the leading
-edge (landing, position and strobe lamps), main-gear wells, heated pitot probes, flap-track canoes, fuel caps, root vortex
+edge (landing and position lamps), a flush strobe lens on the outboard face, main-gear wells, heated pitot probes, flap-track canoes, fuel caps, root vortex
 generators, aileron fences, static wicks.  Skins are analytic surfaces cut in parameter space (sf50_surf).
 """
 from __future__ import annotations
@@ -9,7 +9,7 @@ import numpy as np
 
 from sf50_kernel import (Mesh, planar_cap, grid_surface, box, trim, cylinder, sdf2d, poly_sdf,
                          sweep_tube, Section, curve_patch, closed_body, bezier, cos_pts, naca230xx,
-                         Part, rotation_matrix, disk)
+                         Part, rotation_matrix, disk, boundary_loops)
 import sf50_geom as G
 import sf50_livery as LV
 from sf50_surf import Surf, Fillet, refine, cut, imprint, regions, rounded_and, rim, unit, BIG
@@ -184,7 +184,7 @@ WELL_C = (G.X_MAIN_AXLE, G.GEAR_BL + G.MAIN_TIRE_D / 2 - TRUNNION[2])     # stow
 WELL_R = G.MAIN_TIRE_D / 2 + 0.013
 # leg-door outline in plan when stowed (FS, BL): wide at the trunnion, sweeping aft and narrowing toward the wheel
 # [inf: photos -- deployed, the door leans aft from the leg to the lower half of the wheel]
-DOOR_PLAN = [(4.930, 1.648), (5.310, 1.648), (5.345, 1.580), (5.395, 1.420), (5.480, 1.230), (5.560, 1.062), (5.352, 1.052),
+DOOR_PLAN = [(4.928, 1.660), (5.307, 1.660), (5.345, 1.580), (5.395, 1.420), (5.480, 1.230), (5.560, 1.062), (5.352, 1.052),
              (5.262, 1.200), (5.160, 1.370), (5.020, 1.500), (4.940, 1.580)]
 
 
@@ -224,7 +224,7 @@ TIP = dict(
     t_edge=0.009,       # thickness of the top edge, m [inf]
     flat=0.70,          # share of the upper-surface camber that fades toward the edge [inf: photos: a straight top edge]
 )
-Y_TIP = G.SPAN / 2 - 0.0045          # (the top edge adds 1.5 mm, the wick base 1.5 mm)
+Y_TIP = G.SPAN / 2 - 0.0015          # (the rounded top edge adds 1.5 mm)
 
 
 def _tip_raw(uv, R):
@@ -240,7 +240,7 @@ def _tip_raw(uv, R):
     cam, th = TIP_AF._c(x), TIP_AF._t(x)
     up = (cam + th) * c * (1 - TIP["flat"] * a ** 2)
     h = 2 * th * c * np.sqrt(np.maximum(1 - a ** 2.2, 0.0)) + TIP["t_edge"] * a ** 4 * np.sqrt(np.clip(np.sin(np.pi * x), 0, 1))
-    lift = R * a ** 2.6 * np.clip(x, 0, 1) ** 1.25
+    lift = R * a ** 2.6 * np.clip(x, 0, 1) ** 2.2
     z = np.where(w >= 0, up, up - h) + lift
     X = x_le + x * c
     tw = twist_at(y)
@@ -273,24 +273,41 @@ if TIPS.N(np.array([[0.4, 0.6]]))[0, 2] < 0:
     TIPS.sign = -1.0
 
 
+def lens_half(y):
+    """Lens width behind the leading edge on the upper / lower surface (m) at butt line y."""
+    t = np.clip((y - 5.525) / (5.845 - 5.525), 0, 1)
+    return 0.036 + 0.079 * t ** 0.8, 0.032 + 0.066 * t ** 0.8
+
+
 def lens_g(P, uv):
     """Clear lens over the tip leading edge: a teardrop whose blunt end wraps the rounded corner [inf: photos]."""
     a, w = np.sin(np.clip(uv[:, 0], 0, np.pi / 2)), uv[:, 1]
     y = P[:, 1]
     c = G.wing_chord(y)
     d = w * w * c                                     # distance behind the leading edge (chordwise)
-    t = np.clip((y - 5.525) / (5.845 - 5.525), 0, 1)
-    half = np.where(w >= 0, 0.030 + 0.085 * t ** 0.8, 0.026 + 0.072 * t ** 0.8)
+    up, lo = lens_half(y)
+    half = np.where(w >= 0, up, lo)
     f1 = d - half
     f2 = np.maximum(5.525 - y, y - 5.862)
     return rounded_and(f1, f2, 0.022) + 0 * a
 
 
+def strobe_g(P, uv):
+    """Flush strobe lens on the outboard face of the tip, ahead of the aft corner (seen from abeam and behind) [inf]."""
+    x, y = uv[:, 1] ** 2, P[:, 1]
+    fx = np.abs(x - 0.72) * G.wing_chord(y) - 0.055
+    s = np.clip(uv[:, 0], 0, np.pi / 2)
+    fs = np.abs(s - 1.19) * 0.060 - 0.0125             # along the girth of the outboard face (~ 60 mm per radian there)
+    return np.where(uv[:, 1] < 0, rounded_and(fx, fs, 0.010), BIG)
+
+
 def tip_parts():
     """-> dict of meshes of the right tip and its lamp anchors."""
     m = TIPS.grid(np.linspace(0, np.pi / 2, 34), np.linspace(-1, 1, 81))
-    m = refine(TIPS, m, [(lens_g, 0.010)], levels=4)
+    m = refine(TIPS, m, [(lens_g, 0.010), (strobe_g, 0.006)], levels=4)
     lens, skin = cut(TIPS, m, lens_g)
+    st_lens, skin = cut(TIPS, skin, strobe_g)
+    strobe = TIPS.finish(cut(TIPS, st_lens, lambda P, uv: strobe_g(P, uv) + 0.003)[0], -0.006)
     pin = TIPS.metric(lambda P: P[:, 1] - 5.520)
     skin = imprint(TIPS, skin, pin)
     band, skin = cut(TIPS, skin, lambda P, uv: np.abs(pin(P, uv)) - 0.005)
@@ -302,29 +319,41 @@ def tip_parts():
     edge = grid_surface(rows)
     if edge.N[:, 1].mean() < 0:
         edge = edge.flipped()
-    # lamp unit behind the lens: black housing, LED modules in front of it [inf: layout; photos show one lamp group per tip]
-    house = TIPS.finish(Mesh(lens.V, lens.F, lens.N, lens.UV), -0.026)
+    # lamp unit: LED heads standing in the lens volume, facing forward (landing) or square to the raked leading edge (position),
+    # in front of a gloss-black back wall that joins the upper and lower lens edges [inf: layout]
+    sg = np.linspace(np.arcsin((5.530 - G.Y_TIPCAP) / (Y_TIP - G.Y_TIPCAP)), np.arcsin((5.857 - G.Y_TIPCAP) / (Y_TIP - G.Y_TIPCAP)), 30)
+    y_ = TIPS.P(np.stack([sg, 0 * sg], 1))[:, 1]
+    c_ = G.wing_chord(y_)
+    up_, lo_ = lens_half(y_)
+    house = grid_surface(np.linspace(TIPS.P(np.stack([sg, np.sqrt(up_ / c_)], 1)), TIPS.P(np.stack([sg, -np.sqrt(lo_ / c_)], 1)), 5) + [0.024, 0, 0])
+    if house.N[:, 0].mean() > 0:
+        house = house.flipped()
+    wq = np.linspace(-np.sqrt((lo_[0] + 0.024) / c_[0]), np.sqrt((up_[0] + 0.024) / c_[0]), 40)      # inboard end wall of the lamp bay
+    house = Mesh.merge([Mesh(house.V, house.F, house.N), planar_cap(TIPS.P(np.stack([np.full(40, sg[0] - 0.004), wq], 1)), (0, 1, 0))])
 
-    def optic(y0, d0, r, lift=-0.014):
-        """Round LED optic of radius r centred at butt line y0, d0 metres (signed: + upper) behind the leading edge."""
-        def f(P, uv):
-            return np.hypot(P[:, 1] - y0, np.sign(uv[:, 1]) * uv[:, 1] ** 2 * G.wing_chord(P[:, 1]) - d0) - r
-        a, _ = cut(TIPS, refine(TIPS, lens, [(f, 0.45 * r)], levels=5), f)
-        return TIPS.finish(a, lift)
-    land = [optic(5.600 + 0.046 * k, d0, 0.0125) for k in range(3) for d0 in (0.022, -0.012)]
-    nav = Mesh.merge([optic(5.752, 0.028, 0.0105), optic(5.768, -0.004, 0.0105)])
-    strobe = Mesh.merge([optic(5.800, 0.040, 0.0110), optic(5.816, 0.012, 0.0110)])
-    bezels = Mesh.merge([optic(5.600 + 0.046 * k, d0, 0.0165, -0.0165) for k in range(3) for d0 in (0.022, -0.012)] +
-                        [optic(5.752, 0.028, 0.0145, -0.0165), optic(5.768, -0.004, 0.0145, -0.0165),
-                         optic(5.800, 0.040, 0.0150, -0.0165), optic(5.816, 0.012, 0.0150, -0.0165)])
+    def head(y0, back, r, square):
+        """Round LED head at butt line y0, `back` metres inside the leading edge -> (lamp face, bezel)."""
+        s0 = float(np.arcsin((y0 - G.Y_TIPCAP) / (Y_TIP - G.Y_TIPCAP)))
+        q = TIPS.P(np.array([[s0 - 0.01, 0.0], [s0, 0.0], [s0 + 0.01, 0.0]]))
+        t = unit((q[2] - q[0])[None])[0]
+        out = unit((np.array([-1.0, 0, 0]) - np.array([-1.0, 0, 0]) @ t * t)[None])[0]        # square to the edge
+        c0 = q[1] - back * out
+        d = out if square else np.array([-1.0, 0.0, 0.0])
+        ring = [disk(c0 - 0.0008 * d, d, r * 1.30, n=26), cylinder(c0 - 0.012 * d, c0 - 0.001 * d, r * 1.30, n=26)]
+        return disk(c0, d, r, n=24), Mesh.merge(ring)
+    land = [head(yy, 0.029, 0.0105, False) for yy in (5.590, 5.625, 5.660)]
+    navs = [head(yy, 0.033, 0.0095, True) for yy in (5.712, 5.746)]
+    bezels = Mesh.merge([b_ for _, b_ in land + navs])
+    nav = Mesh.merge([a_ for a_, _ in navs])
+    land = [a_ for a_, _ in land]
 
     def centre(mm, out):
         n = unit(mm.N.mean(0)[None])[0]
         return mm.V.mean(0) + out * n
 
-    anchors = dict(nav=centre(nav, 0.015), land=centre(Mesh.merge(land), 0.015), strobe=centre(strobe, 0.015))
-    return dict(skin=skin, band=band, edge=edge, lens=TIPS.finish(lens, 0.0004), house=house, lamp_white=Mesh.merge(land),
-                lamp_nav=nav, strobe_lamp=strobe, bezels=bezels, rims=rim(lens, 0.024), anchors=anchors)
+    anchors = dict(nav=centre(nav, 0.012), land=centre(Mesh.merge(land), 0.012), strobe=centre(strobe, 0.012))
+    return dict(skin=skin, band=band, edge=edge, lens=Mesh.merge([TIPS.finish(lens, 0.0004), TIPS.finish(st_lens, 0.0004)]), house=house, lamp_white=Mesh.merge(land),
+                lamp_nav=nav, strobe_lamp=strobe, bezels=bezels, rims=Mesh.merge([rim(lens, 0.010), rim(st_lens, 0.010)]), anchors=anchors)
 
 
 # ------------------------------------------------------------------------------------------------ root fairing
@@ -424,7 +453,8 @@ def boot_g(P, uv):
 
 
 def build_right():
-    ys = np.unique(np.r_[np.linspace(0.62, 1.20, 13), span_stations(1.20, G.Y_TIPCAP, 0.14)])
+    ys = np.unique(np.r_[np.linspace(0.62, 1.10, 11), G.Y_FLAP[0], span_stations(1.30, 3.38, 0.14), G.Y_FLAP[1], G.Y_AIL[0], span_stations(3.70, 5.20, 0.14),
+                         G.Y_AIL[1], 5.40, G.Y_TIPCAP])
     m = WING.grid(ys, np.linspace(-1, 1, 97))
     ax = lambda uv: uv[:, 1] ** 2
     xl_a, xu_a = x_end_of_plain(section_at(0.5 * sum(G.Y_AIL)), G.AIL_XH)
@@ -518,7 +548,7 @@ def build(parts):
         parts[p.id] = p
         build_controls(parts, R, side, sgn, mir)
         build_tip_lights(p, TX, side, sgn, mir)
-        build_wing_details(p, sgn, mir)
+        build_wing_details(p, parts[f"flap_fairings_{side}"], sgn, mir)
 
 
 def hinge_line(y0, y1, xc, zc_fn=None):
@@ -564,9 +594,21 @@ def build_controls(parts, R, side, sgn, mir):
              group="Flight controls", material_note="Aluminium (Wikipedia: 'primary flight control surfaces and wing flaps are aluminum')",
              info={"deflection": "UP 0, 50 % 15.0 deg, 100 % 39.0 deg (FAA TCDS A00018CH)", "span": f"BL {G.Y_FLAP[0]}-{G.Y_FLAP[1]} [inf]"})
     f.add(mir(R["flap"]), wm)
-    fx = Part(f"flap_fairings_{side}", f"{'Right' if sgn > 0 else 'Left'} flap-track fairings", "controls_wing",
-              group="Wing", material_note="Three slender canoes per side [obs: photos; inf: stations, size]")
-    fx.add(mir(Mesh.merge([canoe(1.42), canoe(2.46), canoe(3.50)])), wm)
+    # flap-track canoes: the nose is fixed to the wing, the tail rides on the flap (split at the shroud, closed by bulkheads)
+    fore, aft = [], []
+    for y in (1.42, 2.46, 3.40):
+        c = canoe(y)
+        xs = float(section_at(y).point(np.array(0.735), np.array(0.0))[0])
+        a, b = trim(c, xs - 0.002 - c.V[:, 0], "positive"), trim(c, c.V[:, 0] - xs - 0.002, "positive")
+        for m_, lst, sg in ((a, fore, 1.0), (b, aft, -1.0)):
+            lst.append(m_)
+            for loop in boundary_loops(m_):
+                if len(loop) > 8 and np.ptp(m_.V[loop, 0]) < 1e-3:
+                    lst.append(planar_cap(m_.V[loop], (sg, 0, 0)))
+    f.add(mir(Mesh.merge(aft)), wm)
+    fx = Part(f"flap_fairings_{side}", f"{'Right' if sgn > 0 else 'Left'} flap-track fairings, aileron fence", "controls_wing",
+              group="Wing", material_note="Three slender canoes per side, their tails on the flap [obs: photos; inf: stations, size]")
+    fx.add(mir(Mesh.merge(fore)), wm)
     parts[fx.id] = fx
     parts[f.id] = f
     # aileron + tab: left = roll trim tab (TCDS 'LH Aileron Trim' +-10 deg, AFM 'LH Aileron, Roll Trim Tab'),
@@ -610,7 +652,7 @@ def wick(p, d, L=0.125):
 
 
 def build_tip_lights(wing_part, TX, side, sgn, mir):
-    """Lamps behind the clear leading-edge lens. Anchors -> wing part info 'light_anchors' and light:<kind> nodes."""
+    """Lamps behind the clear leading-edge lens and the strobe lens. Anchors -> wing part info 'light_anchors' and light:<kind> nodes."""
     m = lambda v: np.asarray(v, float) * [1, sgn, 1]
     col = "light_red" if sgn < 0 else "light_green"
     wing_part.add(mir(TX["lens"]), "lens").add(mir(TX["house"]), "gloss_black").add(mir(TX["bezels"]), "metal")
@@ -628,7 +670,7 @@ def build_tip_lights(wing_part, TX, side, sgn, mir):
     }
 
 
-def build_wing_details(p, sgn, mir):
+def build_wing_details(p, fair, sgn, mir):
     wm = LV.LIVERY.wing_material()
     # heated pitot probe: a painted streamlined mast, a metal elbow and a forward tube (AFM 'Wing Tip ... Pitot Probe') [photos]
     y = 5.30
@@ -649,7 +691,7 @@ def build_wing_details(p, sgn, mir):
     tube = sweep_tube(path, 0.0165, n=16, scale=np.array([1.0, 1.0, 0.85, 0.58, 0.45]))
     p.add(mir(mast), wm).add(mir(tube), "steel")
     p.add(mir(disk(path[-1] + [-0.0005, 0, 0], (-1, 0, 0), 0.0045, n=12)), "black")
-    # wing-root vortex generator: a light half-moon plate on the lower fuselage ahead of the wing root (AFM 'Wing Root Vortex
+    # wing-root vortex generator: a half-moon plate in the body colour on the lower fuselage ahead of the wing root (AFM 'Wing Root Vortex
     # Generator') [obs: photos; inf: station, size]
     t = np.linspace(0, np.pi, 22)
     x0, L, H = 3.955, 0.250, 0.062
@@ -663,7 +705,7 @@ def build_wing_details(p, sgn, mir):
     top = top if top.N[:, 2].mean() > 0 else top.flipped()
     bot = bot if bot.N[:, 2].mean() < 0 else bot.flipped()
     edge = grid_surface(np.array([out + [0, 0, 0.001], out - [0, 0, 0.001]]))
-    p.add(mir(Mesh.merge([top, bot, edge])), "paint_white")
+    p.add(mir(Mesh.merge([top, bot, edge])), wm)
     # small vanes on the upper surface behind the boot at the root, aileron fence (AFM 'Aileron Fence (if installed)') [inf]
     vg = []
     for k, yy in enumerate((1.16, 1.22, 1.28, 1.34)):
@@ -681,10 +723,10 @@ def build_wing_details(p, sgn, mir):
     f1 = f1 if f1.N[:, 1].mean() > 0 else f1.flipped()
     f2 = grid_surface(np.array([a - [0, 0.0012, 0], b - [0, 0.0009, 0]]))
     f2 = f2 if f2.N[:, 1].mean() < 0 else f2.flipped()
-    p.add(mir(Mesh.merge([f1, f2])), wm)
+    fair.add(mir(Mesh.merge([f1, f2])), wm)
     # static wick at the aft tip corner; tie-down ring under the wing [inf]
-    q = TIPS.P(np.array([[np.pi / 2 - 0.02, 0.995]]))[0]
-    p.add(mir(wick(q - [0.012, 0, 0], (1, 0, 0.02), 0.11)), "black")
+    q = TIPS.P(np.array([[1.12, 0.995]]))[0]
+    p.add(mir(wick(q - [0.012, 0, 0], (1, 0, 0), 0.11)), "black")
     sec = section_at(3.95)
     q = sec.point(np.array(0.42), np.array(float(sec.airfoil.lower(0.42))))
     a = np.linspace(0, np.pi, 11)

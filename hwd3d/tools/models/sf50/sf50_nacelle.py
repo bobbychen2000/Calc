@@ -66,6 +66,7 @@ def section_yz(x, zc, hw, hh, n_top, n_bot, fw, phi):
     L = np.sqrt(1 + dzdy ** 2)
     ty, tz = 1 / L, dzdy / L                                  # crown tangent, outward and down
     a = np.mod(phi, 2 * np.pi)
+    a = np.where(a < 1e-6, 2 * np.pi, a)                      # phi = 0 and 2 pi are the same (side) point
     v = np.where(np.cos(phi) >= 0, (2 * np.pi - a) / (np.pi / 2), (a - np.pi) / (np.pi / 2))      # 0 side .. 1 bottom
     v = np.clip(v, 0, 1)
     u = np.clip(v / 0.8, 0, 1)
@@ -195,14 +196,14 @@ def build_cowl():
     # polished band: the first 40 mm of the cowl behind the lip
     lipband, m = cut(COWL, m, lambda P, uv: P[:, 0] - 5.948)
     reg = FU.paint(m, extra=[("vent_dark", v) for v in vents] + [("seam", s) for s in seams], surf=COWL)
-    lip = surf_grid(_lip, np.linspace(0, np.pi, 19), 120, np.array([-1.0, 0, 0.2]))
+    lip = surf_grid(_lip, np.linspace(0, np.pi, 25), 256, np.array([-1.0, 0, 0.2]))
     return reg, Mesh.merge([Mesh(lipband.V, lipband.F, lipband.N), Mesh(lip.V, lip.F, lip.N)])
 
 
 def build_duct():
     q0 = 0.085                                                     # the polished lip runs this far into the duct
     out = np.array([0, 0, -1.0])
-    a = surf_grid(_duct, np.linspace(0, q0, 4), 120, out)
+    a = surf_grid(_duct, np.linspace(0, q0, 5), 256, out)
     b = surf_grid(_duct, np.linspace(q0, 1, 16), 120, out)
     return Mesh(a.V, a.F, a.N), Mesh(b.V, b.F, b.N)
 
@@ -335,7 +336,7 @@ def build(parts):
     fore, aft = trim(pyl, 6.9 - pyl.V[:, 0], "positive"), trim(pyl, pyl.V[:, 0] - 6.9, "positive")
     p.add(Mesh.merge([lip, dlip]), "inlet_lip").add(duct, "inlet_dark").add(nlip, "exhaust").add(wall, "exhaust_soot")
     p.add(plug, "exhaust_soot").add(back, "inlet_dark").add(fore, up).add(aft, LV.SLOT_MATERIAL["lower"])
-    p.add(Mesh.merge([strake(-1), strake(1)]), "paint_white")
+    p.add(Mesh.merge([strake(-1), strake(1)]), "antenna_white")
     p.add(tray, "exhaust_tray").add(rivets, "steel_dark").add(pipes, "exhaust_polished")
     parts[p.id] = p
     hub, blades, face = build_fan()

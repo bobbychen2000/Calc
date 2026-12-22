@@ -312,7 +312,7 @@ def build_brace(parts, side, sgn, gear_id):
     s = np.array([1.0, sgn, 1.0])
     A, B = BR_A * s, BR_B * s
     ax = np.array([1.0, 0, 0])
-    bend = np.array([0.0, -0.6 * sgn, -0.8])
+    bend = np.array([0.0, 0.0, 1.0])                   # the knee breaks upward and folds inboard into the wing
     K = solve_knee(A, B, *BR_L, ax, bend)
     e = np.array([0.012, 0, 0])
     up = Part(f"brace_main_{side}_up", f"{'Right' if sgn > 0 else 'Left'} main-gear side brace (upper link)", "gear",
@@ -432,10 +432,15 @@ def check_stowed(parts):
         zu, zl = wing_surface_z(V[:, 0], V[:, 1], upper=True), wing_surface_z(V[:, 0], V[:, 1])
         out[f"main_{side}_below_upper"] = float((zu - V[:, 2])[ok].min())
         out[f"main_{side}_above_lower"] = float((V[:, 2] - zl)[ok].min())
+        s = 1 if side == "R" else -1
+        M = rotation_about((1, 0, 0), np.radians(-s * 90.0), T0 * [1, s, 1])
+        B = M[:3, :3] @ (BR_B * [1, s, 1]) + M[:3, 3]
+        K = solve_knee(BR_A * [1, s, 1], B, *BR_L, np.array([1.0, 0, 0]), np.array([0, 0, 1.0]))
+        out[f"brace_{side}_knee"] = [float(wing_surface_z(K[0], K[1], upper=True) - K[2] - 0.016), float(K[2] - 0.016 - wing_surface_z(K[0], K[1]))]
     V = retracted(parts, "gear_nose")
     z = np.interp(V[:, 0], *(lambda x: (x, G.z_bot(x)))(np.linspace(1.0, 2.6, 200)))
     out["nose_above_keel"] = float((V[:, 2] - z).min())
-    out["nose_below_bay_top"] = float((1.06 - V[:, 2]).min())
+    out["nose_below_bay_top"] = float((G.NOSE_BAY_TOP - V[:, 2]).min())
     out["nose_fs"] = [float(V[:, 0].min()), float(V[:, 0].max())]
     out["nose_half_width"] = float(np.abs(V[:, 1]).max())
     return out

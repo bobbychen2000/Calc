@@ -664,8 +664,8 @@ function r5Frame(tr, D, td, t, s1, agl, kt, lab) {
   // taxi are not counted for the view rule, whose arrival branch keeps the previous setting there)
   const post0 = !!P.post;
   if (D.ground && ph === 'landing_roll') P.post = true;
-  // (round 7: or it has stood still for 5 min - the engine's own rule for a new start, traffic.js _postLand; an aircraft that holds short after its landing now does stand still)
-  if (D.gs < 0.3) { if (P.stT == null) P.stT = td; if (td - P.stT > 300000) P.post = false; } else P.stT = null;
+  // (round 7: or it has stood still for 5 min, less 2 s for the two speeds' thresholds - the engine's own rule for a new start, traffic.js _postLand; an aircraft that holds short after its landing now does stand still)
+  if (D.gs < 0.3) { if (P.stT == null) P.stT = td; if (td - P.stT > 298000) P.post = false; } else P.stT = null;
   if (!D.ground || ['line_up', 'takeoff_roll', 'runup', 'touch_and_go', 'stop_and_go', 'parked', 'hangared'].includes(ph) || /^x?plan:takeoff/.test(mode)) P.post = false;
   const set = FLAPSET[tr.dims && tr.dims.type] || FLAPSET[tr.info.icao] || [0, 15, 30];
   const fv = flapRuleOf(set, P.prev, D, D.ground ? 0 : agl * 0.3048, ph, P.S, tr); P.prev = fv;

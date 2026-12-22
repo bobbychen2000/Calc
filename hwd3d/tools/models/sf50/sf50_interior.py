@@ -184,7 +184,7 @@ def build_details(parts):
         dark.append(disk([x0, s * (y + 0.0022), 1.42], (0, s, -0.35), 0.0035, n=10))
     p = Part("details", "Antennas, AOA vane, EVS camera, TKS spray bar, static ports, belly scoops", "details", group="Systems",
              material_note="Positions [inf: photos]; items listed in the AFM walk-around")
-    p.add(Mesh.merge(white), "paint_white").add(Mesh.merge(dark), "black").add(Mesh.merge(metal), "metal").add(Mesh.merge(steel), "steel")
+    p.add(Mesh.merge(white), "antenna_white").add(Mesh.merge(dark), "black").add(Mesh.merge(metal), "metal").add(Mesh.merge(steel), "steel")
     p.add(Mesh.merge(low), LV.SLOT_MATERIAL["lower"])
     # ice-inspection light (AFM Kinds of Operation: 1 installed) on the left fuselage ahead of the wing [inf]
     xi, zi = 3.62, 1.46

@@ -111,8 +111,9 @@ MATERIALS = {
     "seal":          ((0.010, 0.010, 0.012), 0.0, 0.50, dict(specular=0.16)),
     "seal_cabin":    ((0.05, 0.055, 0.06), 0.0, 0.12),
     "seam":          ((0.018, 0.018, 0.020), 0.0, 0.60, dict(specular=0.6)),
-    "glass_windshield": ((0.02, 0.02, 0.02, 0.30), 0.0, 0.02),
-    "glass_cabin":   ((0.03, 0.035, 0.04, 0.45), 0.0, 0.02),
+    # pc12 names, sf50 opacities: the Vision Jet's panes are tinted (photographs); pc12 has 0.30 / 0.45
+    "glass_windshield": ((0.02, 0.02, 0.02, 0.50), 0.0, 0.02),
+    "glass_cabin":   ((0.03, 0.035, 0.04, 0.62), 0.0, 0.02),
     "deice_boot":    ((0.012, 0.012, 0.014), 0.0, 0.25),
     "metal":         ((0.62, 0.64, 0.66), 0.85, 0.35),
     "metal_dark":    ((0.25, 0.26, 0.27), 0.8, 0.45),
@@ -152,7 +153,9 @@ MATERIALS = {
     "carpet":        ((0.016, 0.021, 0.046), 0.0, 0.95),
     "lining":        ((0.86, 0.84, 0.80), 0.0, 0.70),
     "lining_flightdeck": ((0.10, 0.098, 0.095), 0.0, 0.75),
-    # ---- sf50: fan blades (bare titanium, a little brighter than "titanium"), light-grey erosion / diverter strips
+    # ---- sf50: paint_white is also the livery's "upper" slot, so fittings that stay white in every palette have their own name
+    "antenna_white": ((0.90, 0.905, 0.91), 0.0, 0.30, PAINT),
+    # fan blades (bare titanium, a little brighter than "titanium"), light-grey erosion / diverter strips
     "fan":           ((0.42, 0.43, 0.45), 0.90, 0.30),
     "strip_grey":    ((0.55, 0.55, 0.54), 0.0, 0.45),
     "exhaust_tray":  ((0.50, 0.49, 0.47), 0.90, 0.30),

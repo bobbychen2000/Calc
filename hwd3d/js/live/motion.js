@@ -137,6 +137,29 @@ export function drivePath(R0, opt) {
   return { R: polyOf(sub(0, hi).concat(tail)), n, left };
 }
 
+// (round 7) an S at the start of a path: from a parking place the graph's way out may lead right first and then back left - spur, lane, taxiway - where the
+// aircraft would turn left at once (video S's hero: 40 deg right, then 134 deg left, in its first 40 m). When the path swings by >= 15 deg BOTH ways within its first opt.reach
+// (90) m, one turn-straight-turn path from its start (direction opt.h0) to a point of it at most that far along replaces the stretch if it costs <= 0.85 x as much (length +
+// 1.5 r per radian turned, up to the reach), swings back by no more than half as much, and passes opt.ok all along (its first 4 m: the centre only). The end of a path: the same on
+// the reversed path (opt.end, h0 = the direction of travel at the end) -> the new path | null [inf: every limit]
+export function shortcutS(R0, opt) {
+  const D2 = Math.PI / 180, r = opt.r, ok = opt.ok, rev = !!opt.end, R = rev ? polyOf(R0.pts.slice().reverse()) : R0, h0 = rev ? opt.h0 + Math.PI : opt.h0, S = Math.min(opt.reach ?? 90, R.len);
+  if (h0 == null || !(S > 8)) return null; const sg = rev ? -1 : 1;
+  const tvOf = (Q, hs, s0, s1) => { const n = Math.max(1, Math.ceil(s1 - s0)); let h = hs, rt = 0, lt = 0; for (let k = 0; k <= n; k++) { const s = s0 + (s1 - s0) * k / n, a = polyAt(Q, Math.max(0, s - 1)), b = polyAt(Q, Math.min(Q.len, s + 1)), g = Math.atan2(b.x - a.x, -(b.z - a.z)); if (h != null) { const d = wrapPi(g - h); if (d > 0) rt += d; else lt -= d; } h = g; } return { rt, lt, tv: rt + lt, h }; };
+  const T0 = tvOf(R, h0, 0, S), sw0 = Math.min(T0.rt, T0.lt); if (sw0 < 15 * D2) return null;
+  const base = S + 1.5 * r * T0.tv, d0 = [Math.sin(h0), -Math.cos(h0)], a = [R.pts[0][0], R.pts[0][1]], C = [];
+  for (let sb = 6; sb <= S + 1e-6; sb = sb < S && sb + 3 > S ? S : sb + 3) { const P = polyAt(R, sb), T1 = tvOf(R, null, sb, S);
+    for (const rr of [3 * r, 2 * r, 1.5 * r, r]) { const K = dubinsCSC(a, d0, [P.x, P.z], [P.ux, P.uz], rr, 0, true); if (!K || K.A0 + K.A1 > 250 * D2) continue;
+      const cost = K.plen + 1.5 * r * (K.A0 + K.A1 + T1.tv) + (S - sb) + (rr === r ? 0.5 * r : 0); if (cost <= 0.85 * base) C.push({ cost, sb, rr, b: [P.x, P.z], d1: [P.ux, P.uz] }); } if (sb >= S) break; }
+  C.sort((x, y) => x.cost - y.cost);
+  for (const c of C) { const P = dubinsCSC(a, d0, c.b, c.d1, c.rr).pts, Q = polyOf(P), T1 = tvOf(Q, h0, 0, Q.len), T2 = tvOf(R, T1.h, c.sb, S); if (Math.min(T1.rt + T2.rt, T1.lt + T2.lt) > 0.5 * sw0) continue;
+    let s = 0, good = true; for (let k = 1; k < P.length && good; k++) { const l = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); if (l < 1e-6) continue; const tx = sg * (P[k][0] - P[k - 1][0]) / l, tz = sg * (P[k][1] - P[k - 1][1]) / l, n = Math.max(1, Math.ceil(l));
+      for (let q = 1; q <= n && good; q++) { const x = P[k - 1][0] + (P[k][0] - P[k - 1][0]) * q / n, z = P[k - 1][1] + (P[k][1] - P[k - 1][1]) * q / n; good = ok(x, z, tx, tz) || (s + l * q / n < 4 && ok(x, z, 0, 0, true)); } s += l; }
+    if (!good) continue; const out = P.map(q => [q[0], q[1]]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > c.sb + 0.2) out.push(R.pts[k]);
+    return polyOf(rev ? out.reverse() : out); }
+  return null;
+}
+
 // (round 7, N1) a JOG of a taxi route: its direction swings by >= 5 deg one way and back within 30 m either side - a painted line that shifts by 3 m round a sign, a graph
 // node a metre or two beside the taxiway, the lead-off curves of both sides of a crossing. The nose followed every one of them (at 8 x video speed it wagged by 11 deg in
 // half a second). Each is replaced by one cubic from up to 40 m before it to up to 40 m after it, tangent to the route at both ends, when that stays within opt.dev (2 m)

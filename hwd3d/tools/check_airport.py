@@ -118,7 +118,10 @@ Checks
      window', '?at=<min>', a render's '_m<n>_' minute index) next to an event or state, are hits too; window labels on the hour and
      either end of a span of >= 5 min are not events. Scanned: markdown / JSON / text units, code comments and docstrings, and
      every string literal of .py / .js / .mjs files. Planted cases with times built at run time from an instant outside every
-     recorded hour - hard. Also run by --d1-windows.
+     recorded hour - hard. Also run by --d1-windows. (Round 7: and a bare number of seconds or minutes after 'at' in a unit that names a
+     recorded window and an aircraft's event or state, D1T_AT; 60 / 120 s and whole seconds below 10 are read as lookaheads and time steps.)
+     Every D1 scan reads the files git lists (_git_files): when git lists no tracked file - a copy without its repository - the
+     D1 part FAILS instead of passing on nothing (round 7; planted case).
      D1 video jobs (d1_video_jobs, docs/phase3_video.md section 19): the job templates tools/video/jobs/*.json, any other committed
      JSON with a video job's shot list, and the code of tools/video/ hold no date, clock time, epoch, job window, pack build window
      or fix count of the two OD3 movements (times are relative to the event) - hard, with planted cases. Also run by --d1-windows.

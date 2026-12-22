@@ -244,6 +244,7 @@ BAG_DOOR = dict(cx=6.43, cz=1.62, hx=0.316, hz=0.245, r=0.055)
 REG_PANEL = dict(x0=7.05, x1=8.30, zc=1.635, h=0.30)
 # nose-gear bay in the keel [inf: fitted to the open nose-gear doors of AFM Fig 1-1]
 NOSE_BAY = dict(x0=1.33, x1=2.30, hw=0.165, r=0.05)
+NOSE_BAY_TOP = 1.21       # bay roof, clears the stowed nose tyre (sf50_gear.check_stowed) [inf]
 
 # ------------------------------------------------------------------------------------------------ wing
 # NACA 23015 root -> NACA 23012 tip.  The SF50 section is not published (the Incomplete Guide to Airfoil Usage lists

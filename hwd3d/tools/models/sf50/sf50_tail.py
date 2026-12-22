@@ -228,7 +228,7 @@ def build(parts):
         return f if f.N[:, 0].mean() * sg > 0 else f.flipped()
     dx = GAP / float(chord(np.array([[sh, 0.0]]))[0])
     fixed_faces = Mesh.merge([cove] + ribs[:1] + [region_cap(sh, xn, xh, 1), face(xn, 1)])
-    mov_faces = Mesh.merge([nz, region_cap(s0 + GAP, xh, 0.995, -1), region_cap(sh + GAP, xn + dx, xh, -1), face(xn + dx, -1)])
+    mov_faces = Mesh.merge([region_cap(s0 + GAP, xh, 0.995, -1), region_cap(sh + GAP, xn + dx, xh, -1), face(xn + dx, -1)])
     rv_edge, tab_edge = rim(rv, 0.006), rim(tab, 0.006)
     a = vt_section(t0)
     b = vt_section(t1)
@@ -276,7 +276,7 @@ def build(parts):
                        "mixing": "deflection = pitch term + side x yaw term (TE down positive) [inf: mixing law]"})
         for mat, me in rr.items():
             r.add(mir(me), mat)
-        r.add(mir(Mesh.merge([mov_faces, rv_edge])), base).add(mir(Mesh.merge(wicks)), "black").add(mir(Mesh.merge(act)), base)
+        r.add(mir(mov_faces), base).add(mir(Mesh.merge([nz, rv_edge])), "seam").add(mir(Mesh.merge(wicks)), "black").add(mir(Mesh.merge(act)), base)
         parts[r.id] = r
         ma, mb = (np.asarray(v) * [1, sgn, 1] for v in (ha, hb))
         tax = (mb - ma) / np.linalg.norm(mb - ma) * (1 if sgn > 0 else -1)

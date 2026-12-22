@@ -18,9 +18,6 @@ from sf50_kernel import MATERIALS, PAINT, _hex
 
 # ---- paints of the slots (linear base, metallic, roughness, clear coat).  Metallic paints carry a moderate metallic factor and
 # a rough base under a sharp clear coat, as the pc12 livery does.
-MATERIALS.update({
-    "paint_sf_upper": (MATERIALS["paint_white"][0], 0.0, 0.30, PAINT),
-})
 PAINTS = {
     "pearl_white":  (MATERIALS["paint_white"][0], 0.0, 0.30),
     "midnight":     ((0.0065, 0.0150, 0.0520), 0.35, 0.44),      # near-black navy
@@ -29,7 +26,7 @@ PAINTS = {
     "graphite":     ((0.0200, 0.0220, 0.0270), 0.40, 0.44),
     "silver":       ((0.42, 0.42, 0.43), 0.55, 0.36),            # = pc12 paint_silver
     "ice_silver":   ((0.66, 0.69, 0.72), 0.25, 0.32),
-    "copper":       ((0.52, 0.150, 0.035), 0.45, 0.36),
+    "copper":       ((0.470, 0.165, 0.058), 0.60, 0.34),
     "candy_red":    ((0.330, 0.0060, 0.0130), 0.35, 0.40),
     "teal":         ((0.0060, 0.0750, 0.0920), 0.35, 0.42),
     "champagne":    ((0.52, 0.42, 0.27), 0.45, 0.36),
@@ -44,11 +41,13 @@ LAYOUTS = {
         ribbon=[(0.85, 0.010), (1.60, 0.016), (2.60, 0.030), (4.00, 0.056), (5.20, 0.088), (6.30, 0.130), (7.20, 0.180), (8.2, 0.200)],
         pins=[(0.024, 0.0085)],            # gap below the ribbon, width
         wing="lower", tip="ribbon", tail="lower", belly=None),
-    # light body, coloured tail: arcs rise from the belly behind the door, the wings stay light
+    # light cabin and wings between a coloured nose and a coloured tail: one arc cuts the nose behind the windshield base, dips
+    # below the belly and rises again behind the wing over the tail cone
     "arc": dict(
-        D=[(5.20, 0.420), (5.70, 0.600), (6.20, 0.850), (6.60, 1.110), (6.95, 1.390), (7.25, 1.680), (7.50, 1.960), (7.70, 2.220),
-           (7.88, 2.500), (8.10, 2.90)],
-        ribbon=[(5.20, 0.060), (6.20, 0.090), (7.00, 0.120), (7.60, 0.150), (8.2, 0.170)],
+        D=[(0.85, 5.991), (1.20, 4.782), (1.60, 3.612), (2.00, 2.653), (2.20, 2.246), (2.40, 1.885), (2.60, 1.568), (2.80, 1.292),
+           (3.00, 1.055), (3.40, 0.691), (4.00, 0.385), (4.60, 0.314), (5.20, 0.420), (5.70, 0.600), (6.20, 0.850), (6.60, 1.110),
+           (6.95, 1.390), (7.25, 1.680), (7.50, 1.960), (7.70, 2.220), (7.88, 2.500), (8.10, 2.90)],
+        ribbon=[(0.85, 0.090), (3.40, 0.060), (5.20, 0.060), (6.20, 0.090), (7.00, 0.120), (7.60, 0.150), (8.2, 0.170)],
         pins=[(-0.050, 0.026), (-0.098, 0.010)],   # negative: above the curve
         wing="upper", tip="lower", tail="lower", belly=None),
 }
@@ -67,9 +66,9 @@ PALETTES = {
         "lagoon":   dict(upper="pearl_white", lower="teal", ribbon="champagne", pin="teal", tip="teal"),
     },
 }
-DEFAULT = ("crest", "azure")
+DEFAULT = ("crest", "copper")
 SLOTS = ("upper", "lower", "ribbon", "pin", "tip")
-SLOT_MATERIAL = {s: f"paint_sf_{s}" for s in SLOTS}
+SLOT_MATERIAL = dict(upper="paint_white", lower="paint_lower", ribbon="paint_ribbon", pin="paint_pin", tip="paint_tip")   # GLB material names
 
 
 class Livery:
@@ -97,11 +96,12 @@ class Livery:
         return self._w(np.clip(P[:, 0], self.x0, 8.2))
 
     def rules(self, surf):
-        """Body paint on a skin.  Everything is built from ONE normalised signed distance to the main curve (smooth; a field with
-        a kink on its own centre line must never be normalised: its gradient vanishes there).
+        """Body paint on a skin (surf is kept in the signature for schemes that need surface distances).  All offsets are the
+        perpendicular distance in SIDE VIEW, the same on every surface, so the ribbon and the pins run on without a step where the
+        cowl shoulders, the root fairings and the doors meet the fuselage.
         -> rules [(material, g(P, uv))] in order of precedence, base material, lines to imprint, refinement fields [(g, h)]"""
         S = SLOT_MATERIAL
-        d = surf.metric(self.dist)
+        d = lambda P, uv: self.dist(P)
         w = self.width
         rules, lines = [], [lambda P, uv: d(P, uv) + 0.5 * w(P)]
         for gap, q in self.L["pins"]:

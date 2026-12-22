@@ -28,12 +28,31 @@ def _jsonable(o):
     return o
 
 
+def sound_normals(m):
+    """Unit normals; a vertex whose own normal degenerated (a pole of a builder grid) takes the mean of its faces."""
+    N = np.nan_to_num(np.asarray(m.N, float))
+    L = np.linalg.norm(N, axis=1)
+    bad = L < 0.5
+    if bad.any():
+        fn = np.cross(m.V[m.F[:, 1]] - m.V[m.F[:, 0]], m.V[m.F[:, 2]] - m.V[m.F[:, 0]])
+        A = np.zeros_like(N)
+        for k in range(3):
+            np.add.at(A, m.F[:, k], fn)
+        LA = np.linalg.norm(A, axis=1)
+        ok = LA > 1e-14
+        A[ok] /= LA[ok, None]
+        A[~ok] = [0.0, 0.0, 1.0]
+        N[bad] = A[bad]
+        L = np.linalg.norm(N, axis=1)
+    return N / np.maximum(L, 1e-12)[:, None]
+
+
 def merged(meshes):
     """One mesh per material (the draw order and the shared vertices of each stay as built)."""
     by = {}
     for m, mat in meshes:
         if m is not None and m.nf:
-            by.setdefault(mat, []).append(Mesh(m.V, m.F, m.N))
+            by.setdefault(mat, []).append(Mesh(m.V, m.F, sound_normals(m)))
     return [(ms[0] if len(ms) == 1 else Mesh.merge(ms), mat) for mat, ms in by.items()]
 
 
