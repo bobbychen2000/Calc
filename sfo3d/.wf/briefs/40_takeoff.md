@@ -54,3 +54,6 @@ Known flaw to fix for it: the registration painted on the 787 livery is N61115, 
   deep shadows and a warm-neutral white; the Sun stands at about 32 deg in the south (azimuth about 200). Large dense cirrus patches can look like an even white: prefer framings with streaks or blue in them.
 - `tools/trailer/takeoff/farm.mjs` (on the session branch) spreads the final render over several machines. You do not run it: finish shot list, cards, music, animatic and exposures (`ev.json`), and say in
   your report which commit, shot list and `--budget` the final render has to use.
+- 22 Dec, 11:55Z: the merged scene was looked at from tower, 28R, climb 500 / 1500 ft and the Bay in the film's weather: hills, sky, city and light are good. In a plain page load the detailed landside
+  units (Superbay hangar, United base, garages) come last, about 18 minutes in, and stand as blank boxes until then: after your merge, prove on one still that `F.detail` brings them in
+  (`superbay` seen from the 28R threshold: doors and glazing, not a white box).
