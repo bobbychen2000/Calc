@@ -339,10 +339,10 @@ function rangeOf(TL) {
   const fr = opt('frames'); if (fr) { const [a, b] = String(fr).split('-').map(Number); return [a, Math.min(TL.frames.length - 1, b)]; }
   return [0, TL.frames.length - 1];
 }
-// overlay state of frame f: fade from black at the start, captions fade in, the end card fades in over 0.8 s
+// overlay state of frame f: the picture and its captions stand from the first frame (a player shows that frame as the thumbnail), the end card fades in over 0.8 s
 function overlayState(TL, f) {
   const F = TL.frames, endF = job.end && job.end.seconds ? F.length - Math.round(job.end.seconds * FPS) : F.length;
-  return { fade: f < 12 ? 1 - f / 12 : 0, caption: clamp01((f - 6) / 18), end: f >= endF ? clamp01((f - endF + 1) / (0.8 * FPS)) : 0 };
+  return { fade: 0, caption: 1, end: f >= endF ? clamp01((f - endF + 1) / (0.8 * FPS)) : 0 };
 }
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 /** the plan of the current snapshot + job, checked: -> { TL, C (cams.json), tr (trace), stamp } */
@@ -393,7 +393,7 @@ async function render({ dir = 'frames', range = null, quiet = false } = {}) {
     for (let f = first; f <= b; f++) {
       const t1 = Date.now(); const ov = overlayState(TL, f); const draw = todoSet.has(f); const cap = C.capTab[C.capIdx[f]];
       // a fully opaque end card needs no 3-D frame
-      const pose = await S.page.evaluate(async ([gpu, capt, ov]) => { const p = await __vd.step(gpu); if (capt) __vd.overlay({ ...ov, pose: p }); return p; }, [draw && !(ov.end >= 1), draw, { ...ov, cap }]);
+      const pose = await S.page.evaluate(async ([gpu, capt, ov]) => { const p = await __vd.step(gpu); if (capt) __vd.overlay({ ...ov, pose: p }); return p; }, [draw && !(ov.end >= 1), draw, { ...ov, cap, nos: C.capTab.some(c => c.cls === 'nos') }]);
       const q = tr[f];
       if (q && pose.found && q.found) { const dv = Math.hypot(pose.x - q.x, pose.y - q.y, pose.z - q.z); if (dv > maxDev) { maxDev = dv; maxDevAt = f; }
         if (dv > MAXDEV || pose.phase !== q.phase || pose.label !== q.label) throw new Error(`frame ${f}: the hero is ${dv.toFixed(4)} m from its scout pose (limit ${MAXDEV}), phase ${pose.phase} / ${q.phase}, label ${pose.label} / ${q.label}: snapshot, scout and plan again`); }

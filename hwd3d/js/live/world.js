@@ -15,7 +15,7 @@
 //   World = { items, site, towerPos, towerEye, textures, groundU, waterU: null, staticSprites(t), stats, ready (Promise),
 //             setWind(fromDeg, speedMs, ext), setGroundMode('naip' | 'procedural'), lightEnv, inventory }
 //   quality 'high' | 'low' (phone): pavement map 0.5 / 1.0 m, NAIP 1.2 / 2.4 m, region 8 / 16 m, terrain cells 10 / 12.5 m.
-//   staticSprites(t) uses R.curCam (the previous frame's camera) for the direction-dependent VASI / PAPI colours, and
+//   staticSprites(t) uses R.curCam (this frame's camera, set by js/live/app.js before scene.frame) for the direction-dependent VASI / PAPI colours, and
 //   world.lightEnv, which js/env/render_env.js applyEnvToRenderer sets. Light sprites are blended items: the renderer
 //   draws them in the near range only (cam.split), so keep split >= ~2.5 km where approach lights matter.
 import { gl, Mesh, texture } from '../gl.js';

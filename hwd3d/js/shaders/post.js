@@ -3,6 +3,21 @@ export const POST_VS = `
 layout(location=0) in vec3 aPos; out vec2 vUV;
 void main(){ vUV = aPos.xy * 0.5 + 0.5; gl_Position = vec4(aPos.xy, 0.0, 1.0); }`;
 
+// Speck filter (detailed aircraft only: aux alpha 2, js/aircraft/detailed.js ACOBJ_FS). The samples of a pixel are averaged before the tone curve, so one sample that hits a
+// millimetre-wide lip in full sun (flap and aileron gaps) makes the whole pixel white, and it comes and goes from frame to frame. A pixel may be at most SPECK times as bright as
+// the second brightest of its eight neighbours: a line or an area of light keeps its brightness, a single dot goes. Lamps are sprites (aux alpha 0) and are left alone.
+export const SPECK_FS = `
+in vec2 vUV; out vec4 o; uniform sampler2D uColor; uniform sampler2D uAux;
+float pk(ivec2 p){ vec3 c = texelFetch(uColor, p, 0).rgb; return max(max(c.r, c.g), c.b); }
+void main(){
+  ivec2 p = ivec2(gl_FragCoord.xy); o = texelFetch(uColor, p, 0);
+  if (texelFetch(uAux, p, 0).a < 1.1) return;
+  ivec2 hi = textureSize(uColor, 0) - 1; float a = 0.0, b = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { if (i == 0 && j == 0) continue;
+    float v = pk(clamp(p + ivec2(i, j), ivec2(0), hi)); if (v > a) { b = a; a = v; } else if (v > b) b = v; }
+  float m = max(max(o.r, o.g), o.b); o.rgb *= min(1.0, 1.3 * b / max(m, 1e-5));
+}`;
+
 export const MBLUR_FS = `
 in vec2 vUV; out vec4 o;
 uniform sampler2D uColor; uniform sampler2D uAux; uniform vec2 uTexel; uniform float uShutter; uniform float uMaxPx;

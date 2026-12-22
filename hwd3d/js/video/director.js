@@ -193,7 +193,7 @@ class Director {
     const m = this.metars.filter(x => x.obsTime * 1000 <= tData).pop();
     // the planned caption of this frame (render runs), else the live sample (the preview without a plan)
     const c = o.cap || (() => { const [text, sub] = pillText(p); return { phase: p.label || '', cls: p.src, text, sub }; })();
-    this.ov.update({ phase: c.phase || '', tData, src: c.cls, srcText: c.text, srcSub: c.sub, speed: speedLabel(F.nominal ?? F.speed), metar: m ? m.rawOb : '', end: o.end || 0, fade: o.fade || 0, caption: o.caption });
+    this.ov.update({ phase: c.phase || '', tData, src: c.cls, srcText: c.text, srcSub: c.sub, speed: speedLabel(F.nominal ?? F.speed), metar: m ? m.rawOb : '', end: o.end || 0, nos: o.nos, fade: o.fade || 0, caption: o.caption });
     return true;
   }
 }

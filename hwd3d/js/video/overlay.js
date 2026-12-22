@@ -16,8 +16,8 @@ const D1_BAD = [/\bx[0-9a-f]{8}\b/, /\b(?=[0-9a-f]*[a-f])[0-9a-f]{6}\b/, /\bN[1-
 export const TYPE_NAMES = { SF50: 'Cirrus SF50 Vision Jet', PC12: 'Pilatus PC-12' };
 // what the drawn model is, and what the data does not say (owner rule: no unverified key assumption)
 export const MODEL_NOTES = {
-  PC12: 'The aircraft is drawn as a PC-12 PRO (NGX airframe), the model of this repository; the ADS-B data gives only the ICAO type designator PC12, which covers every PC-12 variant (PC-12/45, /47, /47E, NGX, PRO), so this aircraft\'s variant is not known.',
-  SF50: 'The aircraft is drawn with the SF50 model of this repository; the ADS-B data gives only the ICAO type designator SF50, so this aircraft\'s production generation is not known.',
+  PC12: 'The aircraft is drawn as a PC-12 PRO (NGX airframe), this project\'s own model; the ADS-B data gives only the ICAO type designator PC12, which covers every PC-12 variant (PC-12/45, /47, /47E, NGX, PRO), so this aircraft\'s variant is not known.',
+  SF50: 'The aircraft is drawn with this project\'s own SF50 model; the ADS-B data gives only the ICAO type designator SF50, so this aircraft\'s production generation is not known.',
 };
 const plain = (h) => String(h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,8 +28,12 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 export const EXTRA_CREDITS = [
   'Weather: KHWD METAR from NOAA (NWS Aviation Weather Center / NCEI GHCN-hourly), a U.S. Government work',
   'Ground imagery: USDA NAIP 2024 (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations), public domain. The 24 km backdrop beyond the airport is the USDA NAIP image-service mosaic, which includes undated overview imagery.',
-  'Aircraft models: Cirrus SF50 Vision Jet - procedural model from published dimensions; Pilatus PC-12 PRO (NGX airframe) - parametric model (pc12/). Both own work of this repository, neutral livery, no logos and no registration.',
 ];
+// the credit of the model that is drawn (the video shows one hero type; other aircraft in view are drawn as simple shapes or with the same two models)
+export const MODEL_CREDITS = {
+  SF50: 'Aircraft model: Cirrus SF50 Vision Jet, built for Hayward Live 3D from published dimensions; own work, neutral livery, no logos and no registration.',
+  PC12: 'Aircraft model: Pilatus PC-12 PRO (NGX airframe), built for Hayward Live 3D; own work, neutral livery, no logos and no registration.',
+};
 
 const CSS = `
 #vov { position: fixed; inset: 0; z-index: 50; pointer-events: none; font-family: Inter, 'DejaVu Sans', sans-serif; color: #fff;
@@ -40,6 +44,7 @@ const CSS = `
 #vov .vv-type { font-size: 50px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.08; }
 #vov .vv-where { font-size: 27px; font-weight: 450; opacity: .92; margin-top: 8px; }
 #vov .vv-what { font-size: 27px; font-weight: 500; margin-top: 14px; display: flex; gap: 18px; align-items: baseline; }
+#vov .vv-what { text-shadow: 0 1px 3px rgba(0,0,0,.8), 0 0 16px rgba(0,0,0,.55); }   /* over a bright morning sky */
 #vov .vv-what .vv-ph { color: #ffe9b0; }
 #vov .vv-what .vv-tm { opacity: .9; font-weight: 450; font-variant-numeric: tabular-nums; }   /* tnum only here: Inter's tnum also widens the hyphen ('ADS - B') */
 #vov .vv-spd { position: absolute; right: 64px; top: 48px; text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,.55); transition: none; }
@@ -84,19 +89,20 @@ export class Overlay {
 <div class="vv-wx"></div><div class="vv-credit">Recorded ADS-B: adsb.lol (ODbL) · Map data © OpenStreetMap contributors (ODbL) · USDA NAIP · FAA NASR</div>
 <div class="vv-end"><h1>${esc(name)} · ${ev}, runway ${esc(this.o.runway)}</h1>
 <div class="vv-sub">Hayward Executive Airport (KHWD), Hayward, California · <span class="vv-day"></span></div>
-<div class="vv-note">A real recorded flight: positions, altitudes and speeds are the aircraft's own ADS-B reports as recorded by adsb.lol, shown by aircraft type only (no registration, callsign or operator). The recorder saw about 14 s of each minute; the Hayward Live 3D traffic engine interpolates between the reports, stretches marked <i>reconstructed</i> have no report at all, and <i>no ADS-B signal</i> marks a silence of the transponder itself. ${esc(MODEL_NOTES[this.o.type] || '')} Rendered with the Hayward Live 3D WebGL2 renderer.</div>
-<h2>Credits</h2><ul>${[...NOTICES.map(plain), ...EXTRA_CREDITS].map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+<div class="vv-note">A real recorded flight: positions, altitudes and speeds are the aircraft's own ADS-B reports as recorded by adsb.lol, shown by aircraft type only (no registration, callsign or operator). Hayward Live 3D's own recorder listened for about 14 s of each minute; the motion between the reports is interpolated, and stretches marked <i>reconstructed</i> have no report at all.<span class="vv-nosnote"> <i>No ADS-B signal</i> marks a silence of the aircraft's transponder itself.</span> ${esc(MODEL_NOTES[this.o.type] || '')} Rendered with the Hayward Live 3D WebGL2 renderer.</div>
+<h2>Credits</h2><ul>${[...NOTICES.map(plain).map(t => t.replace('are in this repository', 'are in the project\'s public repository')), ...EXTRA_CREDITS, MODEL_CREDITS[this.o.type]].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
 <div class="vv-fade"></div>`;
     document.body.appendChild(el);
     this.q = (s) => el.querySelector(s);
     this.last = {};
   }
   set(sel, prop, v) { if (this.last[sel + prop] === v) return; this.last[sel + prop] = v; const e = this.q(sel); if (prop === 'text') e.textContent = v; else if (prop === 'cls') e.className = v; else e.style[prop] = v; }
-  /** s: { phase, tData (ms), src: 'obs'|'inf'|'rec'|'nos', srcText, srcSub, speed (label or null), metar (raw line or ''), end (0..1), fade (0..1), caption (0..1) } */
+  /** s: { phase, tData (ms), src: 'obs'|'inf'|'rec'|'nos', srcText, srcSub, speed (label or null), metar (raw line or ''), end (0..1), fade (0..1), caption (0..1), nos (false: no caption of this video says 'No ADS-B signal') } */
   update(s) {
     const tz = this.o.tz, d = new Date(s.tData);
     const tm = d.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
-    this.set('.vv-what .vv-ph', 'text', s.phase || '');
+    this.set('.vv-what .vv-ph', 'text', (s.phase || '').replace(/ on the runway (?=\d)/, ' on runway '));   // the app's label is 'Taxiing on the runway' + the end
+    this.set('.vv-nosnote', 'display', s.nos === false ? 'none' : '');
     this.set('.vv-what .vv-tm', 'text', tm);
     this.set('.vv-spd', 'opacity', s.speed ? '1' : '0'); this.set('.vv-spd .vv-k', 'text', s.speed || '');
     this.set('.vv-src', 'cls', 'vv-src vv-' + (s.src || 'obs')); this.set('.vv-src .vv-t', 'text', s.srcText || ''); this.set('.vv-src .vv-sub', 'text', s.srcSub || '');

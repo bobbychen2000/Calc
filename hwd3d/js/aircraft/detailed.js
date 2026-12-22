@@ -366,11 +366,14 @@ void main(){
   // screen gets a depth anywhere along its length - the bulkhead ahead of the panel stood as a tick on the nose of a passing aircraft, seats made single dark dots. Where that error
   // could reach through the skin (some 20 mm) it is not drawn; nothing of it shows. (22, the displays, are such walls too: abeam of the SF50's panel they were a pale tick on the nose)
   if ((mat == 22 || mat == 23 || mat == 26 || mat == 29) && abs(dot(Ng, V)) < min(uPxSize * dist / 0.16, 0.12) * length(Ng)) discard;
+  if (mat == 29 && back) discard;   // a well's walls are only ever seen from inside the well: where one lies 2-6 mm under the skin (the PC-12's wing roots) its outside came through as crawling light dots
 #endif
   float rough0 = m1.x, metal = m1.y, specF = m1.w, coat = m2.x;
   acMirror = metal > 0.9 && rough0 < 0.25;
-  // the inside of a painted skin is bare lining, not paint (OD5: pc12 viewer LINING: 0.2 grey, roughness 0.72)
-  if (back && mat == 25) { albedo = vec3(0.2, 0.2, 0.195); rough0 = 0.72; metal = 0.0; coat = 0.0; }
+  // the inside of a painted skin is bare lining, not paint (OD5: pc12 viewer LINING: 0.2 grey, roughness 0.72). Outside the cabin too: the inner faces of flap and aileron skins, seen
+  // through the hinge gaps, took a low sun like polished paint - single bright dots that sparkled along the gaps; next to no sun gets in there [inf: 0.2]
+  bool skin = back && mat == 21;
+  if (back && (mat == 25 || skin)) { albedo = vec3(0.2, 0.2, 0.195); rough0 = 0.72; metal = 0.0; coat = 0.0; }
   float rough = min(max(rough0, 0.0525) + gRough, 1.0);
   vec3 emis = vec3(0.0);   // only the displays emit (id 22, below); the light lamps are sprites
   // light that reaches a cabin surface (header): the sun through the openings (shadow map) x the glazing transmission, the sky
@@ -393,6 +396,7 @@ void main(){
   if (cabin) { float fd = smoothstep(-max(uDeckRamp, 1e-3), 0.0, dot(uDeckPlane.xyz, vWP) + uDeckPlane.w);
     sunT = mix(sunT, clamp(uDeckSun, 0.0, 1.0), fd); ambT = mix(ambT, clamp(uDeckAmb, 0.0, 1.0), fd); }
   if (deck) { sunT = clamp(uDeckSun, 0.0, 1.0); ambT = clamp(uDeckAmb, 0.0, 1.0); }
+  if (skin) sunT *= 0.2;
   // OD5: the baked window light of the cabin (glb.js _AO channel 1: the share of a surface's hemisphere that sees out through the
   // glazing, with one bounce) replaces the constant shares: what reaches a seat is the daylight of its own windows. The windows see the
   // horizon and the ground more than the zenith [inf: half ground, half low sky]
@@ -429,7 +433,7 @@ void main(){
 #ifdef AC_LINE
   writeOut(min(col, vec3(30000.0)), vWP, cover);
 #else
-  writeOut(min(col, vec3(30000.0)), vWP, 1.0);
+  writeOut(min(col, vec3(30000.0)), vWP, 1.0); oAux.a = 2.0;   // marks the pixel for the speck filter (js/shaders/post.js SPECK_FS)
 #endif
 }`;
 // Shadow pass of 'acobj' (fix round 2): the renderer's shadow program is 'void main(){}' (js/renderer.js SHADOW_FS), so a
@@ -604,7 +608,8 @@ export class DetailedAircraft {
     this.placeholder = T ? new GaAircraft(T, { id, colour, lodDist, shadowDist }) : null;
     this.m = null; this.res = null; this.loaded = false; this.error = null; this._pose = null; this._prev = new Map(); this._cur = new Map();
     this.glassProg = installAircraftPrograms(R);
-    this.ready = Promise.resolve(model).then((mdl) => { if (!mdl) throw new Error('no model'); this.m = mdl; this.res = resources(mdl); this.loaded = true; return this; })
+    const bind = (mdl) => { if (!mdl) throw new Error('no model'); this.m = mdl; this.res = resources(mdl); this.loaded = true; return this; };
+    this.ready = (model && model.value ? new Promise((ok) => ok(bind(model.value))) : Promise.resolve(model).then(bind))
       .catch((e) => { this.error = String(e && e.message || e); return this; });
   }
   get info() { const m = this.m; return m ? { name: m.name, tris: m.stats.tris, parts: m.stats.parts, movers: this.res.kin.movers.length, bbox: m.bbox, contacts: m.contacts, wheelbase: m.wheelbase, track: m.track, prop: this.res.prop && !this.res.prop.fan ? { R: this.res.prop.R, rpm: this.res.prop.rpm } : null } : null; }

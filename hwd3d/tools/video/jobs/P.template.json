@@ -13,9 +13,9 @@
   { "from": 16, "to": 170, "speed": 8 },
   { "from": 170, "to": 196, "speed": 2 }
  ],
- "end": { "seconds": 6 },
+ "end": { "seconds": 10 },
  "shots": [
-  { "name": "d-final-chase", "kind": "chase", "from": -58, "back": 60, "up": 6, "side": -9, "lead": 60, "fov": 38 },
+  { "name": "d-final-chase", "kind": "chase", "from": -58, "back": 50, "up": 5.5, "side": -1.5, "lead": 60, "fov": 38 },
   { "name": "e-touchdown-edge", "kind": "fixed", "from": { "event": "touchdown", "dt": -7 }, "at": { "rwy": "28L", "event": "touchdown", "dalong": 70, "across": -42, "h": 4.5 }, "zoom": 0.2 },
   { "name": "c-roll-dolly", "kind": "dolly", "from": { "event": "touchdown", "dt": 3 }, "rwy": "28L", "side": "left", "off": 60, "h": 5, "lag": -8, "fov": 36 },
   { "name": "b-taxi-chase", "kind": "chase", "from": 16, "back": 42, "up": 16, "lead": 14, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.22] },

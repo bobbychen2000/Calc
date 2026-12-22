@@ -17,7 +17,7 @@
   { "from": -36, "to": 4, "speed": 1 },
   { "from": 4, "to": 60, "speed": 2 }
  ],
- "end": { "seconds": 6 },
+ "end": { "seconds": 10 },
  "shots": [
   { "name": "a-establish", "kind": "establish", "from": -456, "az": 135, "dist": 72, "h": 12, "drift": [0, 0.5], "fov": 38, "frame": [0.33, -0.25] },
   { "name": "b-taxi-chase", "kind": "chase", "from": -446, "back": 40, "up": 16, "lead": 14, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.22] },

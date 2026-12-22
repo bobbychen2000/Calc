@@ -330,9 +330,10 @@ export async function startApp(cfg) {
     let cam = camOverride ? camOverride({ dt, now, simT }) : null;
     if (!cam) { rig.update(dt); cam = rig.camera(); }
     setLightViewer(cam.pos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H)); setLightFrame(simT);
+    R.curCam = R.computeCamera(cam);   // this frame's camera for the direction-dependent light colours (js/live/world.js staticSprites): with the last frame's, the approach-slope lights flashed for one frame at a camera cut
     const fr = scene.frame(simT, cam.pos);
     post.exposure = exposure * Math.pow(2, post.ev);
-    if (opts.cut) R.prev = null;
+    if (opts.cut) { R.prev = null; for (const it of fr.items) it.prevModel = null; }   // the first frame of a shot has no motion blur: neither the camera's nor the aircraft's
     let C;
     if (opts.render === false) { C = R.computeCamera(cam); R.curCam = C; R.prev = C; scene.commit(); }
     else { C = R.render(fr, cam, simT, post); scene.commit(); R.present(canvas.width, canvas.height); }

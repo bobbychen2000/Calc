@@ -1180,3 +1180,22 @@ The app itself is unchanged; whether its exposure should open up at low sun is a
 
 **Snapshot, scout, plan** (both cases): all gates pass, no override. Hero not drawn: 0 frames; page errors: 0. P touches down at frame 1187 at 80.8 kt, S lifts off at frame 2482 at 84.9 kt, as in section 24. 27 preview stills of each case,
 spread over every shot, looked at before the long render.
+
+### 25.1 The first full render of case P, reviewed, and what changed before both were rendered again
+
+Two independent reviewers went through all 3,107 frames of the first render of case P (crops of the aircraft, difference images, every cut). Motion, captions and the seam of the resumed render were right; the picture was not. The render of case S was stopped halfway for the last fault in this table.
+
+| Fault | Cause | Fix |
+|---|---|---|
+| **Light dots crawling over both wing roots of the PC-12** | the outer side of the gear wells' walls, 2-6 mm under the wing skin: the depth buffer lets single samples through | walls of a wheel well (material 29) are drawn from inside the well only (`js/aircraft/detailed.js` ACOBJ_FS) |
+| **Bright dots sparkling along the SF50's flap and aileron gaps** in the low sun | one of the four samples of a pixel hits a lip a few millimetres wide in full sun, or the inside of a skin shaded like polished paint; the samples are averaged before the tone curve, so the whole pixel turns white, and it comes and goes from frame to frame | the inside of every painted skin is dull lining that gets a fifth of the sun [inf]; and a filter after the resolve (`js/shaders/post.js` SPECK_FS): a pixel that holds a detailed aircraft may be at most 1.3 times as bright as the second brightest of its eight neighbours. A line or an area of light keeps its brightness (compared on three frames: the wing's highlight and its glow are unchanged), lamps are sprites and are left alone. Both also hold in the app |
+| One frame with four light boxes flashing at a cut | the approach-slope lights took their colour from the last frame's camera | `js/live/app.js` sets this frame's camera before the scene is built |
+| The aircraft smeared for one frame at a cut | the motion blur had the camera's reference cleared, not the aircraft's | a cut clears both |
+| "Taxiing on the runway 28L" | the app's label followed by the runway's name | the overlay writes "Taxiing on runway 28L" |
+| End card: "the recorder saw", "this repository", a legend for a caption that never appears, both models credited; 6 s too short to read | | reworded; the "No ADS-B signal" sentence only where a caption says so; the drawn model only; 10 s |
+| A black first frame, which a player shows as the thumbnail | fade from black over 12 frames | no fade: picture and captions stand from frame 0. Behind the fade the first frame had the simple placeholder instead of the detailed aircraft (the model was bound one step later): a view now takes a loaded model at once, in the app too |
+| Case P, final approach: the aircraft seemed to fly beside the runway | the chase camera stood 9 m to the left | 1.5 m left, 50 m back, 5.5 m up |
+
+Left as it is: the propeller is close to invisible from the front at taxi speed (it is drawn as the even, thin disc that turning blades leave in a frame); thin shadow edges flicker a little on the roll.
+Captions have a darker shadow in case S, where they stand over a bright morning sky.
+

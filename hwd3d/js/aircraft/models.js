@@ -181,7 +181,7 @@ export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palet
     m.lampVis = await lampTables(m, { yieldMs: 25 });
     return m;
   })());
-  const p = CACHE.get(key); p.catch(() => CACHE.delete(key)); return p;
+  const p = CACHE.get(key); p.then((m) => { p.value = m; }, () => CACHE.delete(key)); return p;   // p.value: the model once it is there (js/aircraft/detailed.js takes it at once: no frame with the placeholder)
 }
 export function createAircraft(T, opts = {}) {
   const type = T && T.type;

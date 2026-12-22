@@ -16,7 +16,7 @@ import { gl, Program, FBO, texture, fullscreen } from './gl.js';
 export const BLOOM_KNEE = 4;
 import { m4, v3, clamp } from './math.js';
 import { SKY_PRECOMPUTE_FS, FS_VERT } from './shaders/common.js';
-import { POST_VS, MBLUR_FS, DOWN_FS, UP_FS, FINAL_FS } from './shaders/post.js';
+import { POST_VS, SPECK_FS, MBLUR_FS, DOWN_FS, UP_FS, FINAL_FS } from './shaders/post.js';
 import { SKY_VS, SKY_FS, ENV_FS } from './shaders/env.js';
 
 const HF = () => ({ internal: gl.RGBA16F, format: gl.RGBA, type: gl.HALF_FLOAT });
@@ -54,7 +54,7 @@ export class Renderer {
     this.shadowFBO = [0, 1, 2].map(() => new FBO(this.shadowRes, this.shadowRes, [], 'shadow'));
     this.progs = {};
     this.post = {
-      mblur: new Program(POST_VS, MBLUR_FS), down: new Program(POST_VS, DOWN_FS), up: new Program(POST_VS, UP_FS), final: new Program(POST_VS, FINAL_FS),
+      speck: new Program(POST_VS, SPECK_FS), mblur: new Program(POST_VS, MBLUR_FS), down: new Program(POST_VS, DOWN_FS), up: new Program(POST_VS, UP_FS), final: new Program(POST_VS, FINAL_FS),
     };
     this.skyProg = new Program(SKY_VS, SKY_FS);
     this.overlayTex = texture(W, H, { internal: gl.RGBA8 });
@@ -326,8 +326,12 @@ export class Renderer {
     this._sync('resolve');
     // motion blur
     let src = this.resColor.tex[0];
+    if (scene.items.some(it => it.prog === 'acobj')) {   // speck filter: into the motion-blur target when no blur follows
+      const f = post.shutter > 0 ? (this.ds || (this.ds = new FBO(this.W, this.H, [HF()], null))) : this.mb;
+      f.bind(); this.post.speck.use().setAll({ uColor: src, uAux: this.resAux.tex[0] }); fullscreen(); src = f.tex[0];
+    }
     if (post.shutter > 0) {
-      this.mb.bind(); this.post.mblur.use().setAll({ uColor: this.resColor.tex[0], uAux: this.resAux.tex[0], uTexel: [1 / this.W, 1 / this.H], uShutter: post.shutter, uMaxPx: this.W * 0.03 }); fullscreen();
+      this.mb.bind(); this.post.mblur.use().setAll({ uColor: src, uAux: this.resAux.tex[0], uTexel: [1 / this.W, 1 / this.H], uShutter: post.shutter, uMaxPx: this.W * 0.03 }); fullscreen();
       src = this.mb.tex[0];
     }
     this._sync('mblur');
@@ -357,8 +361,8 @@ export class Renderer {
   resize(W, H) {
     if (W === this.W && H === this.H) return;
     const del = (f) => f && f.dispose && f.dispose();
-    [this.ms, this.resColor, this.resAux, this.mb, this.final, ...this.down, ...this.up].forEach(del);
-    this.W = W; this.H = H;
+    [this.ms, this.resColor, this.resAux, this.mb, this.ds, this.final, ...this.down, ...this.up].forEach(del);
+    this.W = W; this.H = H; this.ds = null;
     this.ms = new FBO(W, H, [HF(), HF()], 'rb', this.samples);
     this.resColor = new FBO(W, H, [HF()], null); this.resAux = new FBO(W, H, [HF()], null); this.mb = new FBO(W, H, [HF()], null);
     this.down = []; this.up = []; let w = W, h = H;
