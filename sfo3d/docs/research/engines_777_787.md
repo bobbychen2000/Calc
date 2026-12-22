@@ -78,4 +78,4 @@ Fillet, distance of the outline ahead of the extended straight leading edge, mea
 | Behind the blades | hub gap, then stator vanes of the booster from r 1.37 to 1.80 (0.66-0.88 m), a light splitter ring; outside it the dark duct (X3) | one dark disc | splitter ring and vanes, dark duct |
 
 Shape of the band's outer edge (s in parts of the spinner's length) every 30 deg from its start:
-.075 .125 .180 .220 .262 .302 .343 .395 .425 .443 .460 .480 .512, end at 380 deg .54.
+.075 .125 .180 .220 .262 .302 .343 .395 .425 .443 .460 .480 .512, end at 380 deg .54. Drawn as a smooth curve through these, at most .01 from them.
