@@ -16,7 +16,7 @@ const VIEWS = {
   yard: [[-2010, 60, -690], [-2140, 8, -545], 42], yard_near: [[-2085, 26, -625], [-2138, 9, -558], 48],
   sb_ese: [[230, 45, -690], [-85, 16, -855], 42], sb_roll: [[620, 14, 40], [-92, 22, -862], 16], sb_air: [[-420, 190, -470], [-92, 15, -862], 34],
   moc_wsw: [[-1960, 60, -1775], [-1625, 16, -1925], 45], vaults: [[-1330, 45, -1580], [-1590, 8, -1703], 40], b15: [[-1420, 95, -1350], [-1780, 10, -1640], 42],
-  base: [[-1080, 260, -1080], [-1790, 5, -1850], 40], climb: [[-620, 130, -470], [-1880, 5, -1560], 42], rcc: [[-1560, 90, -560], [-1900, 8, -330], 45] };
+  base: [[-1080, 260, -1080], [-1790, 5, -1850], 40], climb: [[-620, 130, -470], [-1880, 5, -1560], 42], rcc: [[-1990, 120, -880], [-2170, 10, -960], 50] };
 for (const v of (process.env.VIEWX || '').split(';').filter(Boolean)) { const [n, e, t, f] = v.split(':'); VIEWS[n] = [e.split(',').map(Number), t.split(',').map(Number), +f || 45]; }
 const names = (process.env.VIEWS ?? 'ltp,yard,sb_ese,sb_roll,moc_wsw,vaults,b15,base,climb').split(',').concat((process.env.VIEWX || '').split(';').filter(Boolean).map(v => v.split(':')[0])).filter(Boolean);
 const TY = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' };
