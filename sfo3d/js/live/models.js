@@ -4,6 +4,7 @@
 // can wear a brand livery texture (getLiveryTexture, js/aircraft/liveries.js); its alpha marks cabin-window glass.
 import { gl, Mesh } from '../gl.js';
 import { applyStretch } from '../aircraft/stretch.js';
+import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -14,6 +15,7 @@ for (const k of ['b772', 'b77w']) MODEL_SOURCES[k] = () => {
   if (w.SFO_EMBED && w.SFO_EMBED[k]) { const bin = atob(w.SFO_EMBED[k]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
   return (w.SFO_MODEL_BASE || 'data/models/') + k + (w.SFO_MODEL_EXT || '.sfom');
 };
+let rigs = 0;                 // number of flap rigs made (a rig belongs to one stretch of one model: js/three/aircraft.js materialsFor)
 export const KIND = { paint: 0, glass: 1, metal: 2, dark: 3, light: 4 };
 
 async function gunzip(buf) {
@@ -61,9 +63,9 @@ export async function decodeModel(buf, stretch = null) {
   if (magic !== 'SFOM') throw new Error('bad model file');
   const hl = dv.getUint32(8, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 12, hl)));
-  const B = 12 + hl; const nv = head.nv, q = head.quant, o = head.offsets;
-  const pq = new Uint16Array(raw, B + o.pos, nv * 3), nq = new Int8Array(raw, B + o.nrm, nv * 4), uq = new Uint16Array(raw, B + o.uv, nv * 2), zq = new Uint8Array(raw, B + o.zone, nv);
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4), col = new Float32Array(nv * 4);
+  const B = 12 + hl; const nv0 = head.nv, q = head.quant, o = head.offsets; let nv = nv0;
+  const pq = new Uint16Array(raw, B + o.pos, nv * 3), nq = new Int8Array(raw, B + o.nrm, nv * 4), uq = new Uint16Array(raw, B + o.uv, nv * 2), zq0 = new Uint8Array(raw, B + o.zone, nv); let zq = zq0;
+  let pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4);
   for (let i = 0; i < nv; i++) {
     for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q.pmin[k] + pq[i * 3 + k] * q.pscale[k]; nrm[i * 3 + k] = nq[i * 4 + k] / 127; }
     uv[i * 2] = q.umin[0] + uq[i * 2] * q.uscale[0]; uv[i * 2 + 1] = q.umin[1] + uq[i * 2 + 1] * q.uscale[1];
@@ -73,36 +75,45 @@ export async function decodeModel(buf, stretch = null) {
   // retraction legs of the model's own gear (737 / 777): legs on the unstretched mesh (the same assignment for every
   // variant), pivots / fold angles on the stretched one (what is drawn)
   const legs = dims.hasGear ? gearLegs(pos, zq, extra, nv) : null;
-  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
   const idxIn = head.idxType === 'u16' ? new Uint16Array(raw, B + o.idx, head.ni) : new Uint32Array(raw, B + o.idx, head.ni);
-  const gear = legs ? gearPivots(pos, zq, extra, nv, legs, idxIn) : null;
+  // moving flaps, slats and spoilers (js/aircraft/highlift.js): the wing is cut on the unstretched mesh with the repaired
+  // normals of the mesh as it is drawn, the new corners (after the file's own, nv0 on) then follow the stretch
+  let lift = null, idxAll = idxIn, drawsIn = head.draws, mats = head.mats;
+  if (hasHighLift(head.key)) {
+    const P = pos.slice(); if (stretch) applyStretch(P, zq, nv, stretch, { ...dims }); const N = nrm.slice(); repairNormals(P, N, idxIn, nv);
+    lift = cutHighLift(head.key, { pos, nrm: N, uv, zone: zq, idx: idxIn, nv, draws: head.draws, mats: head.mats });
+    if (lift) { const e = extra; pos = lift.pos; nrm = lift.nrm; uv = lift.uv; zq = lift.zone; nv = lift.nv; idxAll = lift.idx; drawsIn = lift.draws; mats = lift.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = nv0; i < nv; i++) extra[i * 4] = zq[i] + lift.code[i]; }
+  }
+  const col = new Float32Array(nv * 4);
+  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
+  const gear = legs ? gearPivots(pos, zq0, extra, nv0, legs, idxIn) : null;
+  const flapRig = lift ? rigHighLift(lift, pos, head.key) : null; if (flapRig) flapRig.id = ++rigs;
   // bake material properties into vertices; regroup triangles by texture
-  const mats = head.mats;
   const groups = new Map(); // tex index (-1 = none) -> [draws]
-  for (const d of head.draws) {
+  for (const d of drawsIn) {
     const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;
     for (let i = d.first; i < d.first + d.count; i++) {
-      const v = idxIn[i];
+      const v = idxAll[i];
       col[v * 4] = m.color[0]; col[v * 4 + 1] = m.color[1]; col[v * 4 + 2] = m.color[2]; col[v * 4 + 3] = m.white ?? 0.9;
       extra[v * 4 + 1] = kind + (m.alphaTest ? 8 : 0); extra[v * 4 + 2] = m.rough; extra[v * 4 + 3] = m.metal;
     }
     const key = m.tex >= 0 ? m.tex : -1;
     if (!groups.has(key)) groups.set(key, []); groups.get(key).push(d);
   }
-  const idx = new Uint32Array(head.ni); let w = 0; const draws = [];
+  const idx = new Uint32Array(idxAll.length); let w = 0; const draws = [];
   for (const [tex, list] of groups) {
     const first = w;
-    for (const d of list) for (let i = d.first; i < d.first + d.count; i++) idx[w++] = idxIn[i];
+    for (const d of list) for (let i = d.first; i < d.first + d.count; i++) idx[w++] = idxAll[i];
     draws.push({ tex, first, count: w - first });
   }
   const nIdx = w;
-  repairNormals(pos, nrm, idx.subarray(0, nIdx), nv);
+  if (!lift) repairNormals(pos, nrm, idx.subarray(0, nIdx), nv);
   // (a triangle that joins two roles of the gear gets corners of its own: cut below, the arrays grow by its new corners)
   const cut = gear ? splitGearRoles(extra, idx, nIdx, nv) : [];
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-  for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
-  const anchors = lightAnchors(pos, nv, mn, mx, dims.R || 2);
-  const tip = wingTip(pos, zq, nv, mn, mx);
+  for (let i = 0; i < nv0; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+  const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2);
+  const tip = wingTip(pos, zq, nv0, mn, mx);
   const more = (A, m, x) => { if (!cut.length) return A; const B = new Float32Array(A.length + cut.length * m); B.set(A); cut.forEach(([i, e], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; if (x) B[A.length + k * m] = e; }); return B; };
   const mesh = new Mesh({ pos: more(pos, 3), nrm: more(nrm, 3), uv: more(uv, 2), col: more(col, 4), extra: more(extra, 4, true), idx: idx.slice(0, nIdx) });
   const textures = [];
@@ -115,7 +126,7 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear };
+  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, flapRig };
 }
 
 // The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two
