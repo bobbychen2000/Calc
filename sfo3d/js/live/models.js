@@ -414,43 +414,51 @@ export function drawFlag(ctx, kind, x, y, h, mirror) {
 // §7 / engine_closeout.md §4): row height `row` px (default ROW), the font and the draw list of both rows (port on top: nose
 // on the left, the flag aft of the text unless flagFirst; starboard below: order reversed, flag mirrored). measure(font,
 // text) -> width px (a 2-D context's measureText); maxW: when the layout would be wider, everything is scaled down to fit
-// (RegAtlas slots). -> { font, px, w, h, aspect, ops: [{ op: 'flag', kind, x, y, h, mirror } | { op: 'text', text, x, y }] }
+// (RegAtlas slots). ink: colour of the letters (black = inked by the shader); fleet: the airline's own number, FLEET_CAP of the row
+// tall in a field FLEET_W rows wide at the right end, for a second place on the body (uReg2). -> { font, px, w, h, aspect, ops: [{ op: 'flag', kind, x, y, h, mirror } | { op: 'text', text, x, y }] }
 // (coordinates relative to the layout's top-left corner; text y is the alphabetic baseline). drawRegistration draws it.
-export function registrationLayout(reg, flag = null, flagFirst = false, { row = ROW, maxW = Infinity, measure } = {}) {
-  const fontOf = (px) => `bold ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+export const FLEET_W = 1.5, FLEET_CAP = 0.5;
+export function registrationLayout(reg, flag = null, flagFirst = false, { row = ROW, maxW = Infinity, measure, ink = '#000000', style = 'bold', fleet = null } = {}) {
+  const fontOf = (px, st = style) => `${st} ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
   let px = Math.round(row * CAP / 0.72), font = fontOf(px);
   let tw = Math.ceil(measure(font, reg)), fh = row * CAP, fw = flag ? fh * 1.9 : 0, gap = flag ? row * 0.35 : 0;
-  let W = Math.ceil(tw + fw + gap + 8);
+  let W = Math.ceil(tw + fw + gap + 8); if (fleet) maxW -= FLEET_W * row;
   if (W > maxW) { const k = maxW / W; px = Math.floor(px * k); fh *= k; fw *= k; gap *= k; font = fontOf(px); tw = Math.ceil(measure(font, reg)); W = Math.ceil(tw + fw + gap + 8); }
   const flagW = flag ? fh * (flag === 'MX' ? 7 / 4 : 19 / 10) : 0; const ops = [];
   const line = (y0, flagLeft, mirror) => {
     let x = 4; const base = y0 + row * (0.5 + CAP / 2);
     if (flag && flagLeft) { ops.push({ op: 'flag', kind: flag, x, y: base - fh, h: fh, mirror }); x += flagW + gap; }
-    ops.push({ op: 'text', text: reg, x, y: base }); x += tw + gap;
+    ops.push({ op: 'text', text: reg, x, y: base, ink }); x += tw + gap;
     if (flag && !flagLeft) ops.push({ op: 'flag', kind: flag, x, y: base - fh, h: fh, mirror });
   };
   line(0, flagFirst, false); line(row, !flagFirst, true);
-  return { font, px, w: W, h: 2 * row, aspect: W / row, ops };
+  let w = W;
+  if (fleet) {      // (centred in its field, both rows)
+    const q = Math.round(row * FLEET_CAP / 0.72), k = Math.min(1, (FLEET_W * row - 6) / measure(fontOf(q, 'bold'), fleet)), f = fontOf(Math.floor(q * k), 'bold'), t = measure(f, fleet);
+    for (const y0 of [0, row]) ops.push({ op: 'text', text: fleet, x: W + (FLEET_W * row - t) / 2, y: y0 + row * (0.5 + FLEET_CAP / 2), ink, font: f });
+    w = Math.ceil(W + FLEET_W * row);
+  }
+  return { font, px, w, h: 2 * row, aspect: W / row, main: W / w, ops };
 }
 export function drawRegistration(ctx, L, x0 = 0, y0 = 0) {
   ctx.font = L.font; ctx.textBaseline = 'alphabetic';
   for (const o of L.ops) {
     if (o.op === 'flag') drawFlag(ctx, o.kind, x0 + o.x, y0 + o.y, o.h, o.mirror);
-    else { ctx.fillStyle = '#000000'; ctx.fillText(o.text, x0 + o.x, y0 + o.y); }
+    else { ctx.font = o.font || L.font; ctx.fillStyle = o.ink || '#000000'; ctx.fillText(o.text, x0 + o.x, y0 + o.y); }
   }
 }
-export function registrationTexture(reg, flag = null, flagFirst = false) {
-  const key = reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0);
+export function registrationTexture(reg, flag = null, flagFirst = false, ink = undefined, fleet = null, style = undefined) {
+  const key = reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0) + '|' + (ink || '') + '|' + (fleet || '') + '|' + (style || '');
   if (regCache.has(key)) return regCache.get(key);
   let out = null;
   try {
     const mk = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
     const m = mk(8, 8).getContext('2d'); const measure = (font, text) => { m.font = font; return m.measureText(text).width; };
-    const L = registrationLayout(reg, flag, flagFirst, { measure });
+    const L = registrationLayout(reg, flag, flagFirst, { measure, ink, fleet, style });
     const cv = mk(L.w, L.h), ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, L.w, L.h);
     drawRegistration(ctx, L);           // port side: nose on the left, the image runs nose -> tail; starboard: nose on the right (the shader flips u)
-    out = { ...srgbTexture(cv), aspect: L.aspect };
+    out = { ...srgbTexture(cv), aspect: L.aspect, main: L.main };
   } catch (e) { out = null; }
   regCache.set(key, out);
   return out;

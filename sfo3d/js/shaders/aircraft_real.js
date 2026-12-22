@@ -52,7 +52,7 @@ uniform float uBellyLine; uniform float uTailStyle; uniform float uDirt; uniform
 uniform vec4 uFus;   // R, Rz, tailX, length (model units)
 uniform float uLights; // 1 = landing/taxi lights on (lens glow)
 uniform float uSel;    // selection highlight
-uniform sampler2D uRegTex; uniform vec4 uReg; uniform float uRegOn; // registration decal (see header)
+uniform sampler2D uRegTex; uniform vec4 uReg; uniform vec4 uReg2; uniform float uRegMain; uniform float uRegOn; // registration decal (see header)
 vec3 glassRefl(vec3 Ng, vec3 V, float sh, float F0, out float F){
   float NoV = clamp(dot(Ng, V), 1e-3, 1.0);
   F = F0 + (1.0 - F0) * pow(1.0 - NoV, 5.0);
@@ -120,10 +120,12 @@ void main(){
   if (uNoCabin > 0.5 && winA0 > 0.01) albedo = mix(albedo, uLivTop, winA0);   // freighter: window texels in the body colour
   if (uRegOn > 0.5 && kind == 0 && zone == 0 && !plug && winA < 0.5 && abs(vLN.z) > 0.45) {
     float st = -vLP.x; bool stb = vLP.z > 0.0;
-    float u = (st - uReg.x) / uReg.y; if (stb) u = 1.0 - u;
-    float v = (uReg.z + 0.5 * uReg.w - vLP.y) / uReg.w;
+    vec4 rr = uReg; float ua = 0.0, ub = uRegMain;              // the registration; or the fleet number, at the right end of the texture
+    if (uReg2.y > 0.0 && st > uReg2.x && st < uReg2.x + uReg2.y && abs(vLP.y - uReg2.z) < 0.5 * uReg2.w) { rr = uReg2; ua = uRegMain; ub = 1.0; }
+    float u = (st - rr.x) / rr.y; if (stb) u = 1.0 - u;
+    float v = (rr.z + 0.5 * rr.w - vLP.y) / rr.w;
     if (u > 0.0 && u < 1.0 && v > 0.0 && v < 1.0) {
-      vec4 r = texture(uRegTex, vec2(u, (v + (stb ? 1.0 : 0.0)) * 0.5));
+      vec4 r = texture(uRegTex, vec2(mix(ua, ub, u), (v + (stb ? 1.0 : 0.0)) * 0.5));
       if (r.a > 0.004) {
         vec3 c = r.rgb;                                    // straight (not premultiplied) alpha
         bool ink = max(c.r, max(c.g, c.b)) < 0.03;

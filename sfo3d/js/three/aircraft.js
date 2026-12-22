@@ -26,7 +26,7 @@ import { SPIN } from '../anim/spin.js';
 import { THREE, TSL } from './lib.js';
 import { m4 } from '../math.js';
 import { linearLivery, rotAxisAbout } from '../aircraft/fleet.js';
-import { brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
+import { brandIsCargo, liveryFrame, regPlace, fleetNumber } from '../aircraft/liveries.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { geometryOf, geometryFromData, textureOf } from './convert.js';
 import { hash12, hash13, facingNormalView, lampK } from './tsl/common.js';
@@ -57,7 +57,7 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide, clearcoat: 1 });
   const uTop = ou('top', V3()), uBelly = ou('belly', V3()), uTail = ou('tail', V3()), uEng = ou('eng', V3()), uStripe = ou('stripe', V4());
   const uBellyLine = ou('bellyLine', 0), uDirt = ou('dirt', 0.3), uFus = ou('fus', V4()), uFusB = ou('fusB', V4()), uLights = ou('lights', 0), uGearUp = ou('gearUp', 0), uSel = ou('sel', 0), uNoCabin = ou('noCabin', 0);
-  const uRegOn = ou('regOn', 0), uReg = ou('reg', V4()), uRegRect = ou('regRect', V4());
+  const uRegOn = ou('regOn', 0), uReg = ou('reg', V4()), uReg2 = ou('reg2', V4()), uRegRect = ou('regRect', V4());
   const col = attribute('color', 'vec4'), ext = attribute('extra', 'vec4'), LP = attribute('position', 'vec3'), LN = attribute('normal', 'vec3');
   const zone = floor(ext.x.add(0.5));
   // landing-gear retraction of models carrying their own gear (js/live/models.js gearLegs / gearPivots: role code in the
@@ -172,10 +172,13 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
     // 0.45) of paint (kind 0, zone 0), not on window glass.
     {
       const stb = LP.z.greaterThan(0.0);
-      const u0 = LP.x.negate().sub(uReg.x).div(max(uReg.y, 1e-4)); const u = select(stb, float(1.0).sub(u0), u0);
-      const v = uReg.z.add(uReg.w.mul(0.5)).sub(LP.y).div(max(uReg.w, 1e-4));
+      // uReg2: the same four values of the airline's own number (width 0 = none), drawn in the last FLEET_W rows of the slot
+      const st = LP.x.negate(); const in2 = step(uReg2.x, st).mul(step(st, uReg2.x.add(uReg2.y))).mul(step(abs(LP.y.sub(uReg2.z)), uReg2.w.mul(0.5))).mul(step(1e-4, uReg2.y));
+      const rr = mix(uReg, uReg2, in2);
+      const u0 = st.sub(rr.x).div(max(rr.y, 1e-4)); const u = select(stb, float(1.0).sub(u0), u0);
+      const v = rr.z.add(rr.w.mul(0.5)).sub(LP.y).div(max(rr.w, 1e-4));
       const inR = step(0.0, u).mul(step(u, 1.0)).mul(step(0.0, v)).mul(step(v, 1.0));
-      const ruv = vec2(uRegRect.x.add(clamp(u, 0.0, 1.0).mul(uRegRect.z)), uRegRect.y.add(clamp(v, 0.0, 1.0).add(select(stb, float(1.0), float(0.0))).mul(0.5).mul(uRegRect.w)));
+      const uc = clamp(u, 0.0, 1.0); const ruv = vec2(uRegRect.x.add(mix(uc.mul(uRegRect.z), uc.mul(FLEET_W * REG_ROW).add(REG_W - FLEET_W * REG_ROW).div(regAtlas.cols * REG_W), in2)), uRegRect.y.add(clamp(v, 0.0, 1.0).add(select(stb, float(1.0), float(0.0))).mul(0.5).mul(uRegRect.w)));
       const r = texture(regAtlas.tex, ruv);
       const on = inR.mul(uRegOn).mul(select(kind.equal(0).and(zone.equal(0)), float(1.0), float(0.0))).mul(step(winA, 0.5)).mul(step(0.45, abs(LN.z))).mul(step(0.004, r.a));
       const ink = step(max(r.r, max(r.g, r.b)), 0.03);
@@ -347,7 +350,7 @@ function realUFallback(ac, U) {
 // js/live/models.js registrationTexture (lines ~281-325 on 26 Sep 2026: ROW, CAP, drawFlag, port row over starboard row,
 // flag aft of the text unless flag_first) and js/live/aircraft.js regUniforms (lines ~102-113: CAP_FRAC, h = P.h x F.H /
 // CAP_FRAC, station P.sn x F.L, height F.winY + P.dy x F.H); requested as exports in docs/requests/engine_exports.md §7.
-const REG_ROW = 64, REG_CAP = 0.74, REG_W = 512, REG_H = 2 * REG_ROW, REG_DIST = 350;
+const REG_ROW = 64, REG_CAP = 0.74, REG_W = 512, REG_H = 2 * REG_ROW, REG_DIST = 350, FLEET_W = 1.5, FLEET_CAP = 0.5;
 function drawFlag(ctx, kind, x, y, h, mirror) { // js/live/models.js drawFlag (replica)
   const w = h * (kind === 'MX' ? 7 / 4 : 19 / 10);
   ctx.save(); ctx.translate(x + (mirror ? w : 0), y); ctx.scale(mirror ? -1 : 1, 1);
@@ -373,34 +376,40 @@ class RegAtlas {
     this.dirty = false; this.tUp = 0;
   }
   // -> { rect: [u0, v0, du, dv], aspect } or null
-  get(reg, flag, flagFirst, now) {
+  get(reg, flag, flagFirst, now, ink = null, fleet = null, style = 'bold') {
     if (!this.ctx || !reg) return null;
-    const key = reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0);
+    const key = reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0) + '|' + (ink || '') + '|' + (fleet || '') + '|' + style;
     let s = this.byKey.get(key);
     if (!s) {
       s = this.slots.reduce((a, b) => (a.last <= b.last ? a : b)); if (now - s.last < 0.5 && s.key) return null; // all slots in use this frame
       if (s.key) this.byKey.delete(s.key);
-      s.key = key; this.byKey.set(key, s); s.aspect = this.draw(s, reg, flag, flagFirst); this.dirty = true;
+      s.key = key; this.byKey.set(key, s); s.aspect = this.draw(s, reg, flag, flagFirst, ink || '#000000', fleet, style); this.dirty = true;
     }
     s.last = now;
     const c = s.i % this.cols, r = Math.floor(s.i / this.cols); const W = this.cols * REG_W, H = this.rows * REG_H;
     return { rect: [(c * REG_W) / W, (r * REG_H) / H, s.w / W, REG_H / H], aspect: s.aspect };
   }
-  draw(s, reg, flag, flagFirst) {
+  draw(s, reg, flag, flagFirst, ink, fleet, style) {
+    const WM = REG_W - 4 - (fleet ? FLEET_W * REG_ROW : 0);      // (the fleet number's field at the right end of the slot: js/live/models.js)
     const ctx = this.ctx; const c = s.i % this.cols, r = Math.floor(s.i / this.cols); const x0 = c * REG_W, y0 = r * REG_H;
     ctx.clearRect(x0, y0, REG_W, REG_H);
-    let px = Math.round(REG_ROW * REG_CAP / 0.72); ctx.font = `bold ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+    let px = Math.round(REG_ROW * REG_CAP / 0.72); ctx.font = `${style} ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
     let tw = Math.ceil(ctx.measureText(reg).width); let fh = REG_ROW * REG_CAP, fw = flag ? fh * 1.9 : 0, gap = flag ? REG_ROW * 0.35 : 0;
     let W = Math.ceil(tw + fw + gap + 8);
-    if (W > REG_W - 4) { const k = (REG_W - 4) / W; px = Math.floor(px * k); fh *= k; fw *= k; gap *= k; ctx.font = `bold ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`; tw = Math.ceil(ctx.measureText(reg).width); W = Math.ceil(tw + fw + gap + 8); }
+    if (W > WM) { const k = WM / W; px = Math.floor(px * k); fh *= k; fw *= k; gap *= k; ctx.font = `${style} ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`; tw = Math.ceil(ctx.measureText(reg).width); W = Math.ceil(tw + fw + gap + 8); }
     ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, REG_W, REG_H); ctx.clip(); ctx.textBaseline = 'alphabetic';
     const row = (yy, flagLeft, mirror) => {
       let x = x0 + 4; const base = yy + REG_ROW * (0.5 + REG_CAP / 2);
       if (flag && flagLeft) { x += drawFlag(ctx, flag, x, base - fh, fh, mirror) + gap; }
-      ctx.fillStyle = '#000000'; ctx.fillText(reg, x, base); x += tw + gap;
+      ctx.fillStyle = ink; ctx.fillText(reg, x, base); x += tw + gap;
       if (flag && !flagLeft) drawFlag(ctx, flag, x, base - fh, fh, mirror);
     };
     row(y0, flagFirst, false); row(y0 + REG_ROW, !flagFirst, true);
+    if (fleet) {
+      const F = FLEET_W * REG_ROW, f = (q) => `bold ${q}px Helvetica, Arial, "Liberation Sans", sans-serif`; let q = Math.round(REG_ROW * FLEET_CAP / 0.72); ctx.font = f(q);
+      const t = ctx.measureText(fleet).width; if (t > F - 6) { q = Math.floor(q * (F - 6) / t); ctx.font = f(q); }
+      ctx.fillStyle = ink; for (const yy of [y0, y0 + REG_ROW]) ctx.fillText(fleet, x0 + REG_W - F / 2 - ctx.measureText(fleet).width / 2, yy + REG_ROW * (0.5 + FLEET_CAP / 2));
+    }
     ctx.restore(); s.w = W; return W / REG_ROW;
   }
   // upload at most twice a second (a full atlas upload; new registrations are rare)
@@ -411,12 +420,13 @@ const regAtlas = new RegAtlas();
 function regU(ac, U, near, now) {
   U.regOn = 0; if (!near) return;
   const reg = ac.registration ? ac.registration() : null; if (!reg) return;
-  const L = ac.liv; const B = (L && L.brand && LIVERY_BRANDS[L.brand]) || LIVERY_BRANDS._N || {}; const P = B.reg;
+  const L = ac.liv; const P = regPlace(L && L.brand, ac.type);
   const F = ac._frame !== undefined ? ac._frame : liveryFrame(null, ac.modelKey); if (!P || !F) return;
-  const a = regAtlas.get(reg, P.flag || null, !!P.flag_first, now); if (!a) return;
+  const no = fleetNumber(P, reg); const a = regAtlas.get(reg, P.flag || null, !!P.flag_first, now, P.ink, no, P.style); if (!a) return;
   const h = P.h * F.H / REG_CAP;
   (U.reg = U.reg || new THREE.Vector4()).set(P.sn * F.L, h * a.aspect, F.winY + P.dy * F.H, h);
   (U.regRect = U.regRect || new THREE.Vector4()).set(...a.rect); U.regOn = 1;
+  const f = no ? P.fleet : null, h2 = f ? f.h * F.H / FLEET_CAP : 0; (U.reg2 = U.reg2 || new THREE.Vector4()).set(f ? f.sn * F.L - FLEET_W * h2 / 2 : 0, FLEET_W * h2, f ? F.winY + f.dy * F.H : 0, h2);
 }
 function procU(ac, U) {
   const P = ac.procUniforms(); liveryU(ac, U);

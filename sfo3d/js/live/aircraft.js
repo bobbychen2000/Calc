@@ -5,9 +5,9 @@ import { Mesh } from '../gl.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { Aircraft, linearLivery } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
-import { getModel, getLiveryTexture, registrationTexture } from './models.js';
+import { getModel, getLiveryTexture, registrationTexture, FLEET_W, FLEET_CAP } from './models.js';
 import { resolveLivery, isFreighter } from './lookup.js';
-import { liveryTextureFor, neutralTextureFor, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
+import { liveryTextureFor, neutralTextureFor, brandIsCargo, liveryFrame, regPlace, fleetNumber } from '../aircraft/liveries.js';
 import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN } from '../aircraft/fit.js';
 
 // The ICAO designator -> (airframe, model) mapping and the fit of each model to the published dimensions of its type
@@ -134,16 +134,17 @@ export class LiveAircraft extends Aircraft {
   // measured placement (manifest brands.<code>.reg, tools/liveries/liveries.py REG), in the design frame of the airframe
   // the texture was baked for (manifest frames; model units of the stretched model)
   regUniforms(U, L) {
-    const reg = this.registration(); const B = (L && L.brand && LIVERY_BRANDS[L.brand]) || LIVERY_BRANDS._N || {};
+    const reg = this.registration();
     if (this._frame === undefined) this._frame = liveryFrame(null, this.modelKey);
-    const P = B.reg; const F = this._frame;
-    const key = reg + '|' + (L && L.brand) + '|' + (F ? F.name : '-');
+    const P = regPlace(L && L.brand, this.type); const F = this._frame;
+    const key = reg + '|' + (L && L.brand) + '|' + this.type + '|' + (F ? F.name : '-');
     if (key === U._regKey) return;
-    U._regKey = key; U.uRegOn = 0;
+    U._regKey = key; U.uRegOn = 0; U.uReg2 = [0, 0, 0, 0]; U.uRegMain = 1;
     if (!reg || !P || !F || this.uNoReg) return;
-    const tex = registrationTexture(reg, P.flag || null, !!P.flag_first); if (!tex) return;
+    const no = fleetNumber(P, reg); const tex = registrationTexture(reg, P.flag || null, !!P.flag_first, P.ink, no, P.style); if (!tex) return;
     const h = P.h * F.H / CAP_FRAC;                              // row height (letters are CAP_FRAC of the row)
-    U.uRegTex = tex; U.uReg = [P.sn * F.L, h * tex.aspect, F.winY + P.dy * F.H, h]; U.uRegOn = 1;
+    U.uRegTex = tex; U.uReg = [P.sn * F.L, h * tex.aspect, F.winY + P.dy * F.H, h]; U.uRegOn = 1; U.uRegMain = tex.main;
+    if (no) { const h2 = P.fleet.h * F.H / FLEET_CAP; U.uReg2 = [P.fleet.sn * F.L - FLEET_W * h2 / 2, FLEET_W * h2, F.winY + P.fleet.dy * F.H, h2]; }
   }
   // exterior lights at the real model's wing tips / tail / crown once it is loaded (procedural positions until then)
   lightSprites(t) {

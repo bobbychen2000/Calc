@@ -586,32 +586,54 @@ def united(c):
     gs = gaussian_filter1d(np.interp(g, g[ct > 0], mean[ct > 0]), 24, mode='nearest'); w = np.clip((s - 10) / 3, 0, 1); d = f / (gt * (1 - w) + np.interp(s, g, gs) * w)   # distance along the skin
     c.paint(c.aa(d), U['gray'], where=fus); c.paint(c.aa(np.abs(d) - 0.05 * c.H / 3.9), U['rhapsody'], where=fus)
     k = c.H / 3.9; img = LV.text_image('UNITED', LV.font('Montserrat', 800), 800, U['united'], spacing=0.16, stretch=1.08)
-    LV.title_box(c, img, 0.335 * c.H, c.doors[0] + 1.7 * k, c.winY + 0.2 * k); fin = c.fin_proper()
-    c.gradient([(0.0, U['united']), (0.3, U['united']), (0.5, '#002A86'), (0.75, '#0048B2'), (1.0, '#0872C6')], c.fv, where=fin)
-    g = LV.art.united_globe(2048, bg=U['united'], tile=U['sky']); m = Image.new('RGBA', (2176, 2176), (255, 255, 255, 0)); m.paste(g, (64, 64))   # (empty rim: no
-    c.fin_decal(m, 0.59, 0.10, 0.96 * 2176 / 2048, where=fin)                                                  #  smear where the ring touches the picture's edge)
+    LV.title_box(c, img, 0.335 * c.H, c.doors[0] + 1.7 * k, c.winY + 0.2 * k); LV.united_globe_art.blue_tail(c, U)
     c.engines(U['united']); c.tips('#F3F3F3');             # (raked tips: wing colour [inf])
     c.hstab('#DADCDE'); c.pylons('#E4E6E8'); c.gear_doors(U['gray'])   # (belly doors: colour of the belly)
 
 
-def livery(size=4096):
-    """data/liveries/UAL/b77w-hi.webp at `size` px (mid and lo as usual) and the manifest"""
+# N2639U in the 2010 "Globe" livery, measured on the photograph of 24 May 2026 (starboard side; camera fitted on 14 door corners with
+# 1.1 px rms, 1 px = 3.4 cm); metres: station aft of the nose, height above the fuselage centre line. Port side as starboard, titles
+# read from the front on both sides [inf]
+LINE = [(0.0, -0.66), (2.64, -0.67), (5.5, -0.71), (8.5, -0.73), (62.0, -0.73), (74.0, -0.73)]; LINE_W = 0.12
+TITLE = (10.09, 11.95, 0.90, 2.18)               # front, length, foot and head of UNITED
+STAR = (4.62, 0.74, 0.60); FLAG = (57.25, 1.295, 0.31)      # centre station and height, size
+HINGE_LINE = (RUDDER[0][1] * -1 - RUDDER[0][0] * (RUDDER[1][1] - RUDDER[0][1]) / (RUDDER[0][0] - RUDDER[1][0]), (RUDDER[1][1] - RUDDER[0][1]) / (RUDDER[0][0] - RUDDER[1][0]))
+
+
+def globe(c):
+    """the 2010 "Globe" livery on the 777-300ER"""
+    import liveries as LV
+    U = LV.UG; c.paint(1.0, U['white']); fus = c.fuselage(); q = np.array(LINE) * K; y = np.interp(c.s, q[:, 0], q[:, 1]); n = c.nrm[:, 1]; t = np.sqrt(np.maximum(1 - n * n, 0.05))
+    d = (c.y - y) / t; c.paint(c.aa(d), U['gray'], where=fus); c.paint(c.aa(np.abs(d) - LINE_W * K / 2), U['line'], where=fus)
+    # the letters are as tall as a sign painter lays them, along the skin: their picture is mapped by the arc of the round section
+    R = 3.10 * K; arc = lambda v: R * np.arcsin(np.clip(v / R, -1, 1)); a, b = arc(TITLE[2] * K), arc(TITLE[3] * K); h = (TITLE[3] - TITLE[2]) * K; v = (b - arc(c.y)) / (b - a)
+    side = fus & (np.abs(c.z) > .5) & (c.y < 2.4 * K); LV.place(c, LV.art.united_title(color=U['blue']), TITLE[0] * K, c.y - h / 2 + v * h, h, TITLE[1] * K, where=side)
+    c.decal(LV.art.star_alliance(), STAR[0] * K, STAR[1] * K, STAR[2] * K, mode='mirror', where=side, s_anchor='center')
+    LV.place(c, LV.art.us_flag(), FLAG[0] * K, FLAG[1] * K, FLAG[2] * K, mode='mirror', where=side, s_anchor='center')
+    LV.united_globe_art.gold_tail(c, U, HINGE_LINE)
+    c.engines(U['cowl']); c.tips('#F3F3F3'); c.hstab('#DADCDE'); c.pylons('#E4E6E8'); c.gear_doors(U['gray'])
+
+
+def livery(size=4096, brands=('UAL', 'UAL-G')):
+    """data/liveries/<brand>/b77w-hi.webp at `size` px (mid and lo as usual) and the manifest"""
     import build, paint
     from paint import Canvas
     st = common.apply_stretch; common.apply_stretch = lambda P, *a: np.asarray(st(P, *a), np.float32)            # (half the memory: 4096 px is 4 x the usual bake)
     ld = sfom.load; sfom.load = lambda *a, **k: (lambda m: dict(m, nrm=m['nrm'].astype(np.float32), pos=m['pos'].astype(np.float32)))(ld(*a, **k))
     rs = paint.raster; paint.raster = lambda *a: (lambda t, b: (t, b.astype(np.float32)))(*rs(*a))
     c = Canvas(os.path.join(common.MD, KEY + '.sfom'), KEY, size); build.save_frame(KEY, c)
-    f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g]); c.keep[:] = 0; c.reset(); united(c)
+    f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g]); c.keep[:] = 0
     for x, a, b, w, r in MAIN:                                                # the doors' small windows
         q = np.flatnonzero(f & (np.abs(c.s - x * K) < .2) & (np.abs(c.y - c.winY) < .4) & (np.abs(c.z) > .5)); dx = np.abs(c.s[q] - x * K) - 0.02; dy = np.abs(c.y[q] - c.winY) - 0.08
         c.win[q] = np.maximum(c.win[q], np.clip(0.5 - (np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - 0.05) / c.tex[q], 0, 1))
-    img = c.finish(); base = os.path.join(common.LIV, 'UAL', KEY)
-    for res, n, ql in (('hi', size, 90), ('mid', 1024, 86), ('lo', 512, 80)): (img if n == size else img.resize((n, n), Image.BOX)).save(f'{base}-{res}.webp', 'WEBP', quality=ql, method=6, alpha_quality=80)
-    print('UAL', size, 'px,', os.path.getsize(base + '-hi.webp') // 1024, 'KB'); build.write_manifest()
+    for brand in brands:
+        c.reset(); {'UAL': united, 'UAL-G': globe}[brand](c); img = c.finish(); base = os.path.join(common.LIV, brand, KEY)
+        for res, n, ql in (('hi', size, 90), ('mid', 1024, 86), ('lo', 512, 80)): (img if n == size else img.resize((n, n), Image.BOX)).save(f'{base}-{res}.webp', 'WEBP', quality=ql, method=6, alpha_quality=80)
+        print(brand, size, 'px,', os.path.getsize(base + '-hi.webp') // 1024, 'KB')
+    build.write_manifest()
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=None); ap.add_argument('--size', type=int, default=2048); ap.add_argument('--keep', default=None, help='also save the model before the atlas here')
-    ap.add_argument('--livery', type=int, nargs='?', const=4096, help='only bake the United livery on the present model, at this size')
-    a = ap.parse_args(); livery(a.livery) if a.livery else process(a.out, a.size, a.keep)
+    ap.add_argument('--livery', type=int, nargs='?', const=4096, help='only bake the United liveries on the present model, at this size')
+    ap.add_argument('--brands', default='UAL,UAL-G'); a = ap.parse_args(); livery(a.livery, a.brands.split(',')) if a.livery else process(a.out, a.size, a.keep)

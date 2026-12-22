@@ -137,7 +137,7 @@ const ADSB_BTS = { E75L: 'E175', E75S: 'E175', E170: 'E170', CRJ2: 'CRJ2', CRJ7:
 export function brandFor({ airline = null, reg = null, hex = null, icaoType = null } = {}) {
   let R = reg ? String(reg).toUpperCase().replace(/-/g, '') : null, regSrc = 'feed';
   if (!R && hex) { R = nNumberFromHex(hex); regSrc = 'hex'; }
-  if (R && REG_OVERRIDE[R]) { const o = REG_OVERRIDE[R]; return { brand: o.brand, src: 'obs', why: 'registration ' + R + ': ' + o.special, reg: R, special: o }; }
+  if (R && REG_OVERRIDE[R]) { const o = REG_OVERRIDE[R]; return { brand: o.brand, src: o.conf || 'obs', why: 'registration ' + R + ': ' + o.special, reg: R, special: o }; }
   if (R && REG_MAP.has(R)) return { brand: REG_MAP.get(R), src: 'obs', why: 'registration ' + R + ' (' + regSrc + ') in the US DOT BTS tail table', reg: R };
   const op = airline && REGIONAL_OPS[airline];
   if (op) {

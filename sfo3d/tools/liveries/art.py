@@ -39,26 +39,57 @@ def _aa(d, px):
 
 
 # ---------------------------------------------------------------------------------------------- United
-def united_globe(n=1024, bg='#0033A0', tile='#6CB2E2', ring='#FFFFFF', ring_w=0.025):
-    """United's globe as painted on the 2019 tail (United livery graphic, united.mediaroom.com 24 Apr 2019): a sphere
-    seen with its pole tilted to the upper right, Sky Blue tiles separated by United Blue meridian and latitude gaps,
-    a thin white ring. Constructed: orthographic sphere, tiles = cells of a lat/lon grid."""
-    x, y = _grid(n); px = 2.0 / n
-    r = np.hypot(x, y)
-    zz = np.sqrt(np.clip(1 - r * r, 0, 1))
-    p = np.array([0.55, 0.76, 0.30]); p /= np.linalg.norm(p)          # pole direction (viewer right-up-front)
-    e1 = np.cross(p, [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(p, e1)
-    N = np.stack([x, y, zz], -1)
-    lat = np.degrees(np.arcsin(np.clip(N @ p, -1, 1)))
-    lon = np.degrees(np.arctan2(N @ e2, N @ e1))
-    # latitude bands every 12 deg (gap 3.2 deg), meridians every 15 deg (gap narrowing toward the pole)
-    fl = np.mod(lat + 3, 15.0); gl = np.minimum(fl, 15.0 - fl)
-    fm = np.mod(lon + 6, 12.0); gm = np.minimum(fm, 12.0 - fm) * np.cos(np.radians(lat))
-    # soft edges in degrees -> use a fixed ramp
-    tile_a = np.clip((gl - 1.5) / 0.5, 0, 1) * np.clip((gm - 2.4) / 0.5, 0, 1) * (lat < 72)
-    disk = _aa(r - 1 + ring_w, px)
-    ring_a = _aa(r - 1, px) - disk
-    return _rgba([(disk, bg), (disk * tile_a, tile), (ring_a, ring)], n, n)
+# (the globe on the tail, both liveries: united_globe.py)
+def united_title(px=320, color='#0F2C66'):
+    """UNITED as on the 2010 "Globe" livery, wide sans-serif capitals with wide spaces, drawn from the letters' own places measured on
+    N2639U (777-300ER, 24 May 2026, camera fitted on the doors; +-0.04 m): (from, to) along the fuselage in m from the front of the U;
+    1.50 m tall along the skin; upright strokes 0.42 m (N 0.36), level ones 0.31 m. The middle arm of the E is hidden by the wing on the photograph [inf]"""
+    at = dict(U=(0.0, 1.57), N=(2.31, 3.87), I=(4.81, 5.23), T=(6.00, 7.47), E=(8.14, 9.47), D=(10.35, 11.95))
+    W, H = 11.95, 1.50; ss = 2; k = px * ss; im = Image.new('L', (int(W * k), int(H * k)), 0); d = ImageDraw.Draw(im); v, h = 0.42, 0.31
+    R = lambda x0, y0, x1, y1, f=255: d.rectangle([x0 * k, y0 * k, x1 * k - 1, y1 * k - 1], fill=f)
+    P = lambda pts, f=255: d.polygon([(x * k, y * k) for x, y in pts], fill=f)
+    a, b = at['U']; r = (b - a) / 2; q = 0.70                                            # (elliptic bottom)
+    R(a, 0, b, H - q + .01); d.pieslice([a * k, (H - 2 * q) * k, b * k - 1, H * k - 1], 0, 180, fill=255); R(a + v, 0, b - v, H - q + .01, 0); d.pieslice([(a + v) * k, (H - 2 * q + h) * k, (b - v) * k, (H - h) * k], 0, 180, fill=0)
+    a, b = at['N']; n = 0.36; R(a, 0, a + n, H); R(b - n, 0, b, H); P([(a, 0), (a + 0.44, 0), (b, H), (b - 0.44, H)])
+    a, b = at['I']; R(a, 0, b, H)
+    a, b = at['T']; m = (a + b) / 2; R(a, 0, b, h); R(m - v / 2, 0, m + v / 2, H)
+    a, b = at['E']; R(a, 0, a + v, H); R(a, 0, b, h); R(a, H - h, b, H); R(a, (H - h) / 2, b - 0.08, (H + h) / 2)
+    a, b = at['D']; w = b - a; R(a, 0, a + v, H); rx = min(0.80, w - v); R(a, 0, b - rx + .01, H); d.pieslice([(b - 2 * rx) * k, 0, b * k - 1, H * k - 1], -90, 90, fill=255); R(a + v, h, b - rx + .01, H - h, 0); d.pieslice([(b - 2 * rx + v) * k, h * k, (b - v) * k, (H - h) * k], -90, 90, fill=0); R(a, 0, a + v, H)
+    A = np.asarray(im).astype(np.float32) / 255; A = _down(A[:A.shape[0] // ss * ss, :A.shape[1] // ss * ss], ss)
+    return _rgba([(A, color)], *A.shape)
+
+
+DREAM_H = 0.65 / 3.48      # height of the mark / its length
+
+
+def dreamliner(px=300, color='#4A4C50'):
+    """the 787's name mark: light wide capitals, a crescent between DREAM and LINER; places in m measured on N22995 (letters 0.29 m tall)"""
+    from fonts import font
+    from paint import text_image
+    im = Image.new('RGBA', (int(3.48 * px), int(0.65 * px)))
+    for t, a, b in (('DREAM', 0.0, 1.75), ('LINER', 2.13, 3.48)): im.alpha_composite(text_image(t, font('Montserrat', 400), 400, color, spacing=0.10, pad=0).resize((int((b - a) * px), int(0.29 * px)), Image.LANCZOS), (int(a * px), int(0.18 * px)))
+    H, W = im.size[1], im.size[0]; y, x = np.mgrid[0:H, 0:W].astype(np.float32) / px; tip, half = 1.65, 0.325      # crescent between two arcs through the same tips
+    arc = lambda depth: (lambda r: np.hypot(x - (tip + depth - r), y - half) - r)((half ** 2 + depth ** 2) / (2 * depth))
+    im.alpha_composite(_rgba([(_aa(np.maximum(arc(0.38), -arc(0.26)), 1 / px), color)], H, W)); return im
+
+
+def star_alliance(n=256, color='#3A3D42'):
+    """the Star Alliance mark at the size it has on a fuselage: five pointed pieces round an empty star"""
+    x, y = _grid(n, 4); a = np.zeros_like(x)
+    for i in range(5):
+        t = np.radians(90 + 72 * i); u = x * np.cos(t) + y * np.sin(t); w = -x * np.sin(t) + y * np.cos(t)
+        a = np.maximum(a, ((u > 0.30) & (np.abs(w) < (1 - u) * 0.50) & (np.abs(w) < (u - 0.18) * 0.95)).astype(np.float32))
+    a = _down(a, 4); return _rgba([(a, color)], n, n)
+
+
+def us_flag(n=512):
+    """flag of the United States, 19 : 10, canton at the left"""
+    h = n * 10 // 19 // 13 * 13; w = h * 19 // 10; im = Image.new('RGBA', (w, h), '#FFFFFF'); d = ImageDraw.Draw(im); s = h // 13
+    for i in range(0, 13, 2): d.rectangle([0, i * s, w, (i + 1) * s - 1], fill='#B22234')
+    cw = int(w * 0.4); d.rectangle([0, 0, cw, 7 * s - 1], fill='#3C3B6E'); r = h * 0.022
+    for i in range(5):
+        for j in range(6): cx, cy = cw * (j + .5) / 6, 7 * s * (i + .5) / 5; d.ellipse([cx - r, cy - r, cx + r, cy + r], fill='#FFFFFF')
+    return im
 
 
 # ---------------------------------------------------------------------------------------------- generic helpers
