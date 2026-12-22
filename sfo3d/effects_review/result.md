@@ -29,6 +29,9 @@ aft section.
   model: only the 787s change, by up to 0.17 m. The `after_*` stills show the merged state, so they differ from `before_*` in the aircraft as well.
 - Seen on the merged 787, not touched here (its livery belongs to the 787 lane): a small white notch in the dark fuselage line where it passes the fairing of the tailplane (`after_touch_0114.jpg`, `after_open_0150.jpg`).
 
+- For the merge: `wf/app-fixes` already has the wing rule (3d35452 = 956bbe3 here) and the rebuilt 787, but not the follow-up in ade2cdf (`js/aircraft/fit.js`, `pose(.., true)`): without it the winglet
+  tops of the 737-700 stand 5 cm above the published height. `fit.js` merges by itself and keeps it; `data/models/dock_foot.js` conflicts and is simply made again with `node tools/models/dock_foot.mjs`.
+
 ## Measured
 | | |
 |---|---|
