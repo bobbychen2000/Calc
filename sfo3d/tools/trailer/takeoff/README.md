@@ -124,8 +124,9 @@ Measured on 22 Dec 2026 on the merged scene with `test/determinism.json` (24 fra
 | | poses and camera | pictures |
 |---|---|---|
 | `push` 0-11 in a second session | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
-| `push` 12-23 in a third session (what `run` does when it goes on) | equal to the last bit | the first frame after the seam 48.8 dB PSNR, along edges only (0.06 % of the pixels by more than 25 of 255); from the third frame on the difference is that of two encodings of equal pictures (50 dB and more) |
-| `roll` 12-23 in a session that had rendered `push` before | equal to the last bit | 48.9 dB and 0.02 % at the seam, 0.004 % one frame later, then at most 0.0006 % |
+| `push` 12-23 in a third session, begun at frame 12 | equal to the last bit | 48.9 dB PSNR at the first frame after the seam, along edges only (0.06 % of the pixels by more than 25 of 255, 0.02 % four frames later, 0.0004 % at the end); 50 dB and more from the third frame on, as two encodings of equal pictures have |
+| `roll` 12-23 in the same session, after `push` | equal to the last bit | 49.2 dB and 0.02 % at the seam, 0.0008 % and less from the third frame on |
+| one still (`far_lens` of `test/looks.json`, 1280x720) alone, and after a shot three minutes earlier in the same session | - | 80.6 dB; 0.012 % of the pixels differ at all |
 
 So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
 and jitter taken from the film's frame number, exposure fixed, files loaded before the picture that needs them, one level of detail per shot. The lead-in of
