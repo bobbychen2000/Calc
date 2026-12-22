@@ -4,7 +4,8 @@ meshes of one part share one quantisation grid, so the vertices of a paint bound
 pc12 node conventions:
   part node  : name = part id, translation = pivot origin relative to the parent part's origin (glTF axes),
                extras = {part, name, step, group, qty, note, tris, info, pivot?}
-  mesh nodes : '<part>#<k>' children carrying the de-quantisation transform
+  mesh nodes : '<part>#<k>' children carrying the de-quantisation transform; a mesh added as '<material>#line' is a panel gap's seal, drawn as a
+               line (primitive extras {line: true}; tools/models/pc12/glbpack.mjs lines, js/aircraft/detailed.js 'acline')
   light nodes: 'light:<kind>' children, extras.light = '<kind>' (+ colour, src obs/inf, basis) - js/aircraft/glb.js reads these
   reg panels : part 'reg_panel_L/R', extras.info.reg_panel = {centre, normal, up, length, height} (model axes)
 """
@@ -69,7 +70,7 @@ def light_src(a):
 
 def write_glb(parts, path, meta=None, quantize=True):
     gb = GLBBuilder(quantize=quantize, normal_bits=16)
-    used = sorted({mat for p in parts.values() for _, mat in p.meshes})
+    used = sorted({mat.split("#")[0] for p in parts.values() for _, mat in p.meshes})
     for name in used:
         rgba, met, rough, *ext = MATERIALS[name]
         gb.material(name, rgba, met, rough, double_sided=True, ext=ext[0] if ext else None)
@@ -86,7 +87,9 @@ def write_glb(parts, path, meta=None, quantize=True):
         ms = merged(p.meshes)
         grid = gb.grid([m for m, _ in ms], origin=origin_of[pid]) if ms and quantize else None
         for k, (m, mat) in enumerate(ms):
-            kids.append(gb.mesh_node(f"{pid}#{k}", m, gb.mat_index[mat], origin=origin_of[pid], grid=grid))
+            kids.append(gb.mesh_node(f"{pid}#{k}", m, gb.mat_index[mat.split("#")[0]], origin=origin_of[pid], grid=grid))
+            if mat.endswith("#line"):
+                gb.meshes[-1]["primitives"][0]["extras"] = {"line": True}
         for cid in [c for c in ids if parts[c].parent == pid]:
             kids.append(make(cid))
         info = dict(p.info)

@@ -20,10 +20,10 @@
 //        (fix round 2; Phase 3b)
 //   MODEL_LOAD_OPTS(type, { palette = true }) -> the convertGLB options of a registered type (the app, the tests and the
 //        import tool use the same ones); palette false = the glb's colour factors as written (dev comparisons, see
-//        PAINT_FIT below)
+//        paletteLook below)
 // Node: loadModel needs a fetchFn (e.g. (u) => fs.readFile(fileURLToPath(u))) - tools/models/test_models.mjs reads the
 // files directly with convertGLB instead.
-import { convertGLB, lampTables } from './glb.js';
+import { convertGLB, unpackGLB, lampTables } from './glb.js';
 import { DetailedAircraft } from './detailed.js';
 import { GaAircraft } from './placeholder.js';
 import { gaDims } from './ga_dims.js';
@@ -37,13 +37,16 @@ const here = (p) => new URL(p, import.meta.url).href;
 // 'clear' lens covers keep 0 (diffuse translucent plastic). OD4 iteration 4: 25 = a plain / paint material of a part that
 // encloses the cabin (AC_PART_CABIN below; set per part by AC_PART_MAT), 26 = a plain material of the flight deck
 // (AC_PART_DECK below), 27 = the glazing of the flight deck (AC_PART_DECK_GLASS below; 24 stays the cabin windows); OD4
-// iteration 6: 27 = its windshield, 28 = its crew side windows.
+// iteration 6: 27 = its windshield, 28 = its crew side windows. OD5 review round 1: 29 = the walls of a wheel well (plain PBR; not drawn where they are seen edge-on:
+// detailed.js ACOBJ_FS), 0 again on a part of the cabin or flight deck.
 export const AC_MAT = (info) => /^(paint_|trim_)/.test(info.name) ? 21 : /^screen/.test(info.name) ? 22
-  : /^(leather|carpet|lining|wood|panel_black|interior|seat|cabin)/.test(info.name) ? 23 : info.cls === 'glass' ? 24 : 0;
+  : /^(leather|carpet|lining|wood|panel_|interior|seat_|cabin|veneer|sheepskin|curtain|harness|belt_|ledge_|psu_|yoke_|grip_black|lav_|toilet|upholstery)/.test(info.name) ? 23 : info.cls === 'glass' ? 24 : info.name === 'gear_bay' ? 29 : 0;
 // OD4: parts whose every plain material is cabin / flight-deck interior (id 23: lit only through the glazing, js/aircraft/
 // detailed.js ACOBJ_FS), whatever the material is called - e.g. pc12's metal_dark seat frames in 'cabin_interior' and the
 // panel hardware in 'flight_deck', the SF50's 'cabin_lining' / 'cabin_seats'. Paint (21) and displays (22) keep their ids.
-export const AC_PART_INTERIOR = /^(flight_deck|cabin_interior|cabin_lining|cabin_seats|cockpit_interior)$/;
+// OD5: + the newest PC-12's cabin parts (cabin_floor, interior_lining, seat_pax1..6) and flight-deck parts (AC_PART_DECK), and every opaque
+// material on them counts, paint too (its red handles and white seat plates would otherwise be lit as the outside is).
+export const AC_PART_INTERIOR = /^(flight_deck|cabin_interior|cabin_lining|cabin_seats|cockpit_interior|cabin_floor|interior_lining|seat_pax\d)$/;
 // OD4 iteration 4 (review G2): the parts that ENCLOSE the cabin and flight deck - the fuselage skins, the doors and hatches,
 // the door frames and the window / windshield frames and seals (PC-12: fus_fwd, fus_center, fus_aft, door_airstair,
 // door_cargo, exit_hatch, door_frames, glazing_cabin, glazing_flightdeck; SF50: fuselage, windshield, cabin_windows,
@@ -57,7 +60,7 @@ export const AC_PART_CABIN = /^(fus_fwd|fus_center|fus_aft|door_airstair|door_ca
 // interior materials (ids 0 and 23) take id 26, lit by the flight deck's own shares of sky and sun (js/aircraft/detailed.js
 // DECK_SKY_SHARE / DECK_SUN_T): the windshield and side windows are most of what the flight deck sees, the cabin's few
 // windows a small part of what the cabin sees. Displays keep 22.
-export const AC_PART_DECK = /^(flight_deck|cockpit_interior)$/;
+export const AC_PART_DECK = /^(flight_deck|cockpit_interior|fd_consoles|fd_divider|yoke_[LR]|seat_pilot|seat_copilot)$/;
 // OD4 iteration 4 (review G3): the GLAZING of the flight deck - the windshield and the crew side windows (PC-12 part
 // glazing_flightdeck: glass_windshield + glass; SF50 part windshield: glass_windshield) - takes id 27, the cabin windows keep
 // 24: the flight-deck panes take the direct sun in their diffuse return (js/aircraft/detailed.js GLASS_FS, GLASS_VEIL_SUN_DECK).
@@ -66,96 +69,78 @@ export const AC_PART_DECK = /^(flight_deck|cockpit_interior)$/;
 // one value fitted to both had moved most sunlit windshield boxes away from the references for the side windows' gain.
 export const AC_PART_DECK_GLASS = /^(glazing_flightdeck|windshield)$/;
 export const AC_DECK_WINDSHIELD = /^glass_windshield$/;
-export const AC_PART_MAT = (id, part, mat) => (part && AC_PART_DECK.test(part) && (id === 0 || id === 23) && !(mat && mat.blend) ? 26
+export const AC_PART_MAT = (id, part, mat) => id === 29 ? acPartMat(0, part, mat) || 29 : acPartMat(id, part, mat);
+const acPartMat = (id, part, mat) => (part && AC_PART_DECK.test(part) && (id === 0 || id === 21 || id === 23) && !(mat && mat.blend) ? 26
   : id === 24 && part && AC_PART_DECK_GLASS.test(part) ? (mat && !AC_DECK_WINDSHIELD.test(mat.name || '') ? 28 : 27)
-  : id === 0 && part && AC_PART_INTERIOR.test(part) ? 23
+  : (id === 0 || id === 21) && part && AC_PART_INTERIOR.test(part) && !(mat && mat.blend) ? 23
   : (id === 0 || id === 21) && part && AC_PART_CABIN.test(part) && !(mat && mat.blend) ? 25 : id);
+// How the drawn material differs from the file's factors on every detailed model (the registry's `look`, below): both builders use the same material table
+// (pc12/model/assemble.py and tools/models/sf50/sf50_kernel.py MATERIALS), so the same things look the same on both. From the PC-12 model's own viewer
+// (pc12/web/viewer/materials.js VIEWER and specularForSurfaces @ ce305b33): the panes reflect from 2 (flight deck) or 4 (cabin windows) surfaces -> F0 0.077 /
+// 0.140; matt tyres, a near-black inlet duct; lamp lenses that are off read as tinted glass, not as paint
+const LOOK = {
+  glass_windshield: { f0: 0.077 }, lens: { f0: 0.077 }, glass_cabin: { f0: 0.140 },
+  tire: { spec: 0.5 }, tire_tread: { spec: 0.5 }, tire_groove: { spec: 0.4 }, inlet_dark: { spec: 0.3 },
+  light_red: { base: [0.35, 0.01, 0.01], rough: 0.1 }, light_green: { base: [0.01, 0.3, 0.05], rough: 0.1 }, light_white: { base: [0.55, 0.55, 0.57], rough: 0.1 },
+};
 export const MODELS = {
-  // own work: pc12/ parametric model - the ORIGINAL model of this repository's pc12/ project, pc12/out/pc12.glb copied
-  // unchanged (sha256 87731cce..., pc12 @ f097de2; owner request 2026-11-14 "use whatever we had in the past": the hwd3d-side
-  // variants fr2 / fr3 of tools/models/pc12/build_pc12_variant.py are retired, the builder stays in the repo unused; its
-  // --set=none reproduces this file bit for bit), with provenance (docs/phase3_models.md section 4); the internal primary
-  // structure (frames / stringers / spars, 'structure') is left out: it is inside the skins and the pc12 viewer shows it
-  // only in X-ray
-  PC12: { url: here('./models/pc12.glb'), meta: here('./models/pc12_meta.json'), exclude: ['structure'], note: 'pc12/ parametric model (own work)',
-    // origin height = pc12's own ground (glTF Y 0, "ground = 0, static on gear", pc12/CLAUDE.md): pc12 sinks its tyres by a
-    // static deflection (pc12/model/gear.py: main axle WL 0.265 vs tyre radius 0.2795 -> 14.5 mm; nose 0.212 vs 0.2225 ->
-    // 10.5 mm), so the sourced height 4.26 m and prop clearance 0.32 m hold in the hwd3d frame (fix round 1; it was the
-    // tyre bottom, 14.5 mm lower)
-    groundGl: 0,
-    // wing landing lights: the pc12 model has none (its only lamp is the nose-strut lens, kept as the taxi light). The
-    // Pilatus "PC-12 NGX Model Building Plan" p. 4 (https://www.pilatus-aircraft.com/assets/files/Model-Building-Plans/
-    // PC-12-NGX-Model-Building-Plan.pdf, photo "LANDING LIGHTS") shows a multi-LED lamp in a fairing under the wing beside a
-    // flap-track fairing [obs]; the spanwise station is not readable from the close-up, so the anchors sit just inboard of
-    // the middle flap-track fairing (pc12 BL 3.30), 4.6 cm below the wing lower surface (WL 1.047 at BL 3.15 / STA 6.20 in
-    // pc12/out/pc12.glb, measured 2026-11-14; the retired fr3 build's wing sat 0.15 m higher there) [inf: position].
-    // Model axes (x = station, y = butt line, z = water line); sprites only (no lamp geometry: a pc12 owner item).
+  // own work: pc12/ parametric model - since OD5 (2026-12-22) the NEWEST one of this repository (branch claude/pc12-modeling-migration-jcghrf
+  // @ ce305b33), its exterior at full tessellation, imported and packed by tools/models/pc12/import_pc12.mjs (docs/phase3_models.md section 16)
+  PC12: { url: here('./models/pc12.glb'), meta: here('./models/pc12_meta.json'), exclude: [], note: 'pc12/ parametric model (own work)',
+    groundGl: 0,   // pc12's own ground (glTF Y 0, "ground = 0, static on gear"): its tyres are built flattened on it
+    // landing lights: the round LED lamps on the forward faces of the two main legs (pc12/model/gear.py MAIN_LAMP: photos of two aircraft [obs there]);
+    // the nose-leg lamp is the taxi light (found by its lens, js/aircraft/glb.js lightAnchors). Model axes (x = station, y = butt line, z = water line),
+    // the centres of the two lenses measured in the source file 2026-12-22. They ride on the legs, so they are off with the gear up
     lightAnchors: {
-      landL: { p: [6.20, -3.15, 1.000], src: 'Pilatus PC-12 NGX Model Building Plan p.4 photo "LANDING LIGHTS" (lamp under the wing beside a flap-track fairing) [obs]; station BL 3.15 / STA 6.20 [inf]' },
-      landR: { p: [6.20, 3.15, 1.000], src: 'Pilatus PC-12 NGX Model Building Plan p.4 photo "LANDING LIGHTS" (lamp under the wing beside a flap-track fairing) [obs]; station BL 3.15 / STA 6.20 [inf]' },
+      landL: { p: [5.972, -2.265, 0.800], part: 'gear_main_L', src: 'lens of the port main-leg lamp (pc12/model/gear.py MAIN_LAMP) [inf: read from the model]' },
+      landR: { p: [5.972, 2.265, 0.800], part: 'gear_main_R', src: 'lens of the starboard main-leg lamp (pc12/model/gear.py MAIN_LAMP) [inf: read from the model]' },
+      // the source draws the wing-tip lamps as flat lenses let into the winglets' canted end faces: taken literally they would show only to a camera above that
+      // plane, though a position light shows over 0-110 deg from dead ahead (14 CFR 25.1387, js/env/aircraft_lights.js). The lamp is therefore a bulb of 20 mm
+      // radius 12 mm proud of each lens (bulb: glb.js lampShape), the lens stays as drawn [inf]
+      ...Object.fromEntries([['navL', 6.753, -1], ['navR', 6.753, 1], ['strobeL', 6.938, -1], ['strobeR', 6.938, 1]].map(([k, x, s]) => [k, { p: [x, s * 8.139, 2.175], bulb: true, src: '12 mm proud of the lens in the winglet end face (pc12/model/details.py winglet_light_caps) [inf]' }])),
     },
-    // flight-deck region (OD4 iteration 5, review F4; js/aircraft/detailed.js ACOBJ_FS uDeckPlane): local x of its aft
-    // boundary - forward of it, the cabin interior (id 23) and the back faces of the cabin-enclosing parts (id 25: the inside
-    // of fus_fwd, the windshield / side-window frames) take the flight deck's shares of sky and sun, as its crew seats and
-    // panel (id 26) do. 2.00 = the aft end of the 'flight_deck' part (crew seats, x 2.03-3.17) ahead of 'cabin_interior'
-    // (x <= 1.97), measured in this file's frame [inf: boundary]
-    // ramp (OD4 iteration 6, recheck R5): metres aft of xAft over which those shares fade into the cabin's. The PC-12 keeps
-    // iteration 5's 1 m (rampNote): it has no bulkhead behind the crew seats, its first passenger row (front edge x 1.60) sits
-    // in the open forward cabin that the windshield and the crew side windows light, and the door window and the shaded crew
-    // side windows of the reference cameras read closer to both references with it than with a ramp ending before that row
-    // (0.3 m: cockpit door window (20, 28, 36) vs (26, 33, 41) with 1 m; dev (45, 48, 50), stage (57, 62, 65);
-    // docs/phase3_models.md 15.10) [inf]
-    deck: { xAft: 2.00, ramp: 1.00, rampNote: 'no bulkhead behind the crew seats: the first passenger row (front edge x 1.60) is partly deck-lit [inf]; checked against the reference door window / shaded side windows (docs/phase3_models.md 15.10)', src: 'aft end of the flight_deck part (crew seat backs) in js/aircraft/models/pc12.glb, measured 2026-11-20 [inf]' },
-    // drawn colour of the navy livery band (OD4 iterations 2-3, review F1 / F2; PAINT_FIT below): linear, fitted so that the band
-    // in the HWD world, in sun AND in shade together, looks as in the pc12 viewer [inf: appearance fit]; the glb's own factor is
-    // (0.10, 0.17, 0.27)
-    paintFit: { paint_accent: [0.035, 0.086, 0.181] },
+    // flight-deck region (OD4 iteration 5; js/aircraft/detailed.js ACOBJ_FS uDeckPlane): forward of the partition behind the crew
+    // seats (part fd_divider, x 1.84-1.96) the cabin-rule surfaces take the flight deck's share of the direct sun; the daylight share itself is baked per
+    // vertex in this model (glb.js stats.baked)
+    deck: { xAft: 1.96, ramp: 0.12, src: 'forward face of the fd_divider part (x 1.837-1.964) in the source model, measured 2026-12-22 [inf]' },
+    // how the drawn material differs from the file's factors (linear values; MODEL_LOAD_OPTS look): the common table + satin de-ice boots and matt blades
+    look: { ...LOOK, glass: { f0: 0.077 },   // (the crew side windows)
+      // the blue: under the HWD world's tone curve (each channel on its own, ACES-like; the viewer's AgX keeps the hue) the file's (0.0066, 0.034, 0.205)
+      // turns 5-7 deg toward ultramarine; more green brings the sunlit skin back to the viewer's hue (docs section 16.4) [inf: appearance fit]
+      paint_blue: { base: [0.0075, 0.044, 0.200] },
+      deice_boot: { rough: 0.6, spec: 0.18 }, prop_blade: { spec: 0.3 }, composite: { base: [0.03, 0.03, 0.034], spec: 0.4 },
+    },
+    // free elevators at rest: the yoke's parked rest 35 mm forward of 65 mm of push travel (pc12/model interior.YOKE rest / travel_push) -> 0.54 of the
+    // 15 deg down travel = 8 deg, as parked aircraft of the type show (pc12/web/viewer/kinematics.js: two photos [obs there])
+    elevatorDroop: 0.54,
     // measured frame (convertGLB with the options above; tools/models/test_models.mjs fails if the GLB disagrees by > 5 mm):
     // xMain = nose tip -> main-gear contact, xNose = nose tip -> nose-wheel contact (js/live/ground.js meaning), metres
-    frame: { L: 14.400, span: 16.281, H: 4.260, xMain: 6.040, xNose: 2.560, track: 4.530, wheelbase: 3.480,
-      basis: 'measured from js/aircraft/models/pc12.glb (= pc12/out/pc12.glb @ f097de2, unchanged) by js/aircraft/glb.js; L / span / H / track / wheelbase agree with pc12/CLAUDE.md sourced facts (14.40, 16.28, 4.26, 4.53, 3.48)' },
+    frame: { L: 14.400, span: 16.281, H: 4.260, xMain: 6.021, xNose: 2.541, track: 4.530, wheelbase: 3.480,
+      basis: 'measured from js/aircraft/models/pc12.glb (from pc12/out/pc12.glb @ ce305b33) by js/aircraft/glb.js; L / span / H / track / wheelbase agree with pc12/CLAUDE.md sourced facts (14.40, 16.28, 4.26, 4.53, 3.48)' },
   },
-  // own work: hwd3d/tools/models/sf50 (procedural, from published dimensions; M1, Phase 3)
+  // own work: tools/models/sf50 (procedural, from published dimensions; M1, Phase 3; exterior rebuilt under OD5), packed with levels of detail and baked
+  // ambient light like the PC-12 (tools/models/sf50/pack_sf50.mjs, docs/phase3_sf50.md sections 10 and 11)
   SF50: { url: here('./models/sf50.glb'), meta: here('./models/sf50_meta.json'), exclude: [], note: 'tools/models/sf50 procedural model (own work)',
-    groundGl: 0,   // the SF50 builder's ground (z = 0 static on the gear); its tyres touch it (no deflection modelled)
-    // flight-deck region (OD4 iteration 5, review F4; see PC12): the SF50's crew seats are the front row of 'cabin_seats'
-    // (x 1.5-2.33; the second row ends at ~1.0) and its cockpit lining is the forward part of 'cabin_lining' - forward of x
-    // 1.40 both take the flight deck's shares, with the back faces of the windshield frame / fuselage there [inf: boundary]
-    // ramp (OD4 iteration 6, recheck R5): 0.30 m, ending at x 1.10, before the second row (front edge x 1.06); iteration 5's
-    // 1 m gave that front edge ~65 % of the deck's sky and sun shares
-    deck: { xAft: 1.40, ramp: 0.30, veilWs: 0.65, veilNote: 'no SF50 reference boxes: its windshield keeps the common deck value of iteration 5 (detailed.js GLASS_VEIL_SUN_DECK); GLASS_VEIL_SUN_WS was fitted to the PC-12 references only (docs/phase3_models.md 15.10) [inf]', src: 'between the front row (x 1.5-2.33) and the second row (front edge x 1.06) of cabin_seats in js/aircraft/models/sf50.glb, measured 2026-11-20 / 21 [inf]; ramp 0.30 m ends before the second row [inf]' },
-    frame: { L: 9.357, span: 11.793, H: 3.325, xMain: 4.453, xNose: 1.148, track: 3.414, wheelbase: 3.305,
+    groundGl: 0,   // the SF50 builder's ground (z = 0 static on the gear); its tyres are built flattened on it
+    // (the lamps are the builder's anchors, tools/models/sf50/sf50_wing.py: nav and landing lamps in the tip's leading edge, a strobe on its outer face, the
+    // tail light and its strobe in the tail cone, the taxi light on the nose leg)
+    // flight-deck region (OD4 iteration 5, review F4; see PC12): the crew seats are the front row of 'cabin_seats' (x 1.66-2.33 over the cushions; the second row's front
+    // edge is at x 1.0) and the cockpit lining is the forward part of 'cabin_lining': forward of x 1.40 both take the flight deck's share of the direct sun
+    // [inf: boundary]; the daylight share itself is baked per vertex. ramp 0.30 m: ends at x 1.10, before the second row (OD4 iteration 6, recheck R5)
+    deck: { xAft: 1.40, ramp: 0.30, veilWs: 0.65, veilNote: 'no SF50 reference boxes: its windshield keeps the common deck value of iteration 5 (detailed.js GLASS_VEIL_SUN_DECK); GLASS_VEIL_SUN_WS was fitted to the PC-12 references only (docs/phase3_models.md 15.10) [inf]', src: 'between the front row and the second row of cabin_seats in js/aircraft/models/sf50.glb [inf]; ramp 0.30 m ends before the second row [inf]' },
+    // the white lamps are LED clusters in polished reflectors behind the tip's clear lens (photographs: tools/models/sf50/SF50_FACTS.md S14): a mirror in place of a white ball [inf]
+    look: { ...LOOK, light_white: { base: [0.72, 0.73, 0.75], metal: 1, rough: 0.16 } },
+    frame: { L: 9.357, span: 11.796, H: 3.325, xMain: 4.453, xNose: 1.148, track: 3.414, wheelbase: 3.305,
       basis: 'measured from js/aircraft/models/sf50.glb by js/aircraft/glb.js; L / span / H / track from FAA ACD + AFM Fig 1-1 (tools/models/sf50/SF50_FACTS.md), wheelbase read off AFM Fig 1-1 [inf]' },
   },
 };
 export const hasModel = (type) => !!MODELS[type];
-// PAINT_FIT (OD4 iteration 2, review F1 "navy cheatline on any sunlit side"): a registry entry's `paintFit` replaces the
-// LINEAR base colour of the named materials at load (the glb bytes are not changed; MODEL_LOAD_OPTS palette false and the
-// dev viewer's palette=glb draw the file's factors). PC-12: paint_accent only. Why: pc12/model/assemble.py MATERIALS gives
-// paint_accent (0.10, 0.17, 0.27) (glTF: linear) and pc12/model/livery.py calls the band "a navy swoosh" [obs: our pc12
-// source]. The pc12 viewer shows it navy because its studio light keeps it in the toe of the ACES curve; in the HWD world's
-// direct noon sun (white paint ~230, as in the reference) the same factor read steel blue: (106-117, 126-137, 142-152)
-// against the reference's (42-62, 66-90, 92-120) at the same pixels (out/pc12_look_rc1, 5 sunlit cameras). A darker world
-// exposure was tried and rejected (dull airport, docs section 15.4). Reading the factor as sRGB-encoded (decoded (0.010,
-// 0.025, 0.059), the review's option b) was tried and rejected: sunlit grey-navy (41-55, 51-61, 64-73), shaded band near
-// black and neutral (14-20, 18-22, 23-27), and under the pc12 viewer's own light (dev/studio.js) black (1-4, 2-17, 8-39)
-// where the reference shows (20-42, 36-66, 54-92) - the pc12 author tuned the palette in that viewer, so the factor is
-// not sRGB-typed. Iteration 2 fitted the band in direct sun only ((0.017, 0.059, 0.137)); the review of iteration 2 (F2) found
-// the shaded sides then near-black navy. The fitted factor since OD4 iteration 3: per channel, the linear value that
-// minimises the squared sRGB error of the band's median against the reference viewer's (pc12/web/dev.html, the n_all.png
-// harness) at the same pixels over ALL 11 reference cameras of out/pc12_ref_viewer/cameras.json together (dev/model.html,
-// HWD Green Ramp 2026-11-13 12:30 PST: the five starboard hwd_* cameras in sun, the five port cameras in shade, the nose),
-// each camera's band interpolated in log factor between renders at five factors on the line from the glb factor to the
-// iteration-2 one: (0.035, 0.086, 0.181) [inf: appearance fit, docs section 15.7]. A navy (sRGB #345376 at full
-// reflectance; navy paints reflect ~1-15 %) near this repository's SF50 accent (0.025, 0.064, 0.147). No single factor
-// matches both sides: the world's direct sun puts ~6x the shade's light on the sunlit side, the pc12 viewer's studio ~2-3x,
-// so the band stays a little lighter than the reference in sun and darker in shade (docs section 15.7). The decision belongs
-// to the pc12 owner, who may retune pc12's palette - then this entry goes. Other pc12 factors are kept as written (white,
-// belly, the gold pin-stripe: they read as in the reference in sun and shade, docs section 15.6). Comparisons under the pc12
-// viewer's own light (dev look=studio) need palette=glb (the file's factor) since iteration 2.
+// A registry entry's `look` (OD5): material name -> the fields of js/aircraft/glb.js AircraftModel.materials it replaces when the model is loaded (the glb
+// bytes are not changed; MODEL_LOAD_OPTS palette false and the dev viewer's palette=glb draw the file's factors). (OD4's PAINT_FIT, a fitted navy
+// for the retired PC-12 model's cheatline, went with that model.)
 export function paletteLook(e) {
-  const fit = e && e.paintFit; if (!fit || !Object.keys(fit).length) return undefined;
-  return (info) => (fit[info.name] ? { base: [...fit[info.name].slice(0, 3), info.base[3]], baseGlb: info.base.slice(), palette: 'paint-fit' } : null);
+  const L = e && e.look; if (!L || !Object.keys(L).length) return undefined;
+  return (info) => { const o = L[info.name]; if (!o) return null; return { ...o, ...(o.base ? { base: [...o.base.slice(0, 3), info.base[3]], baseGlb: info.base.slice(), palette: 'look' } : {}) }; };
 }
 export const MODEL_LOAD_OPTS = (type, { palette = true } = {}) => { const e = MODELS[type]; return e ? { name: type, exclude: e.exclude, groundGl: e.groundGl, lightAnchors: e.lightAnchors, matId: AC_MAT, partMatId: AC_PART_MAT, look: palette ? paletteLook(e) : undefined } : null; };
 
@@ -189,7 +174,7 @@ export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palet
     const [buf, meta] = await Promise.all([fetchFn(e.url), fetchFn(e.meta).then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => null)]);
     // keepCpu false (the app): js/aircraft/detailed.js drops the vertex / index arrays once they are on the GPU (~21 MB of
     // JS heap per type); the dev viewer and the tests keep them
-    const m = convertGLB(buf, MODEL_LOAD_OPTS(type, { palette })); m.meta = meta; m.type = type; m.keepCpu = !!keepCpu; m.deck = e.deck || null;
+    const m = convertGLB(await unpackGLB(buf), MODEL_LOAD_OPTS(type, { palette })); m.meta = meta; m.type = type; m.keepCpu = !!keepCpu; m.deck = e.deck || null; m.elevatorDroop = e.elevatorDroop || 0;
     // OD4 iteration 6 (recheck R1 / R2, docs/phase3_models.md 15.10): every lamp's self-visibility table (js/aircraft/glb.js
     // lampTables: ray casting the CPU geometry, which js/aircraft/detailed.js drops after the GPU upload) before the model is
     // handed out, so every frame of a still or a video sees the same lens test; time-sliced (the page keeps running)

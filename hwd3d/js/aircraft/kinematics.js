@@ -27,11 +27,17 @@
 //   trim       state.stabTrim (deg, range)
 //   door       `open` (rad) x state.doors[part id] (0..1, eased)
 //   gear       `retract` (deg) x gearSequence(state.gear).leg
-//   gear_door  `open` (deg) x door(state.gear) - `seq: 'transit'` (default: open between the locks, closed down and up:
-//              pc12 nose clamshells) or `seq: 'down'` (open whenever the leg is out of the well, closed only when up)
+//   gear_door  `open` (deg) x (door(state.gear) - `rest`) - `seq: 'transit'` (default: open between the locks, closed down and up) or
+//              `seq: 'down'` (open whenever the leg is out of the well, closed only when up). `rest` (OD5; 0 .. 1, default 0) = the share of
+//              the opening the geometry is BUILT at: the newest PC-12's nose clamshells are built open (rest 1) and hang open whenever
+//              the gear is down or travelling (pc12/web/viewer/kinematics.js), so a pivot with rest 1 and no `seq` is 'down'
+//   steer      (OD5) the nose-wheel fork about the strut axis: state.yaw x `pedal_deg` (+ = nose wheel right), only while the leg is at the
+//              down lock (it centres as the leg leaves it: pc12 viewer, within 5 % of the travel)
 //   brace      two-link over-centre strut: upper link about A, lower link about the knee; B = the leg attach point B0
 //              carried by the `gear` part's pose; knee solved by solveKnee on the side of `bend`
-// Unknown kinds stay at rest and are listed in kin.unsupported.
+// Kinds of the newest PC-12 that move nothing seen from outside with the doors shut - INTERIOR_KINDS: yoke, pedal (crew controls), table,
+// table_leaf (club tables), fold, stretch (airstair handrail and cables, which follow their door) - are not movers: their parts stay with
+// the part that carries them. Any other unknown kind stays at rest too and is listed in kin.unsupported.
 
 const DEG = Math.PI / 180;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -95,15 +101,18 @@ export function gearAtLeg(leg) {
 }
 
 export const DEFAULT_STATE = { gear: 1, flaps: 0, rotorAng: 0, bladePitch: 0, roll: 0, pitch: 0, yaw: 0, stabTrim: 0, ailTrim: 0, rudTrim: 0, doors: {} };
-const KNOWN = new Set(['spin', 'pitch', 'flap', 'aileron', 'tab', 'elevator', 'rudder', 'ruddervator', 'trim', 'door', 'gear', 'gear_door', 'brace']);
+export const ANIMATED = new Set(['spin', 'pitch', 'flap', 'aileron', 'tab', 'elevator', 'rudder', 'ruddervator', 'trim', 'door', 'gear', 'gear_door', 'brace', 'steer']);
+export const INTERIOR_KINDS = new Set(['yoke', 'pedal', 'table', 'table_leaf', 'fold', 'stretch']);
+const STEER_LOCK = 0.05;   // share of the leg's travel over which the steered nose wheel centres (pc12 viewer) [inf]
 
 export class Kinematics {
   constructor(model) {
     this.model = model; const P = model.parts;
-    this.movers = P.map((p, i) => i).filter(i => P[i].pivot && !P[i].excluded);
-    this.unsupported = this.movers.filter(i => !KNOWN.has(P[i].pivot.kind)).map(i => P[i].id + ':' + P[i].pivot.kind);
+    const moves = (p) => !!p.pivot && ANIMATED.has(p.pivot.kind);
+    this.movers = P.map((p, i) => i).filter(i => moves(P[i]) && !P[i].excluded);
+    this.unsupported = P.filter(p => p.pivot && !p.excluded && !moves(p) && !INTERIOR_KINDS.has(p.pivot.kind)).map(p => p.id + ':' + p.pivot.kind);
     // the mover above each mover (pose parent)
-    this.up = P.map((p) => { let q = p.parent; while (q >= 0 && !P[q].pivot) q = P[q].parent; return q; });
+    this.up = P.map((p) => { let q = p.parent; while (q >= 0 && !moves(P[q])) q = P[q].parent; return q; });
     this.byId = model.partIndex;
     // braces: upper / lower pairs and their gear
     this.braces = [];
@@ -133,7 +142,8 @@ export class Kinematics {
         case 'trim': { const [lo, hi] = pv.range || [-90, 90]; ang = clamp(S.stabTrim, lo, hi) * DEG; break; }
         case 'door': ang = (pv.open || 0) * smooth((S.doors && S.doors[p.id]) || 0); break;
         case 'gear': ang = (pv.retract || 0) * DEG * seq.leg; break;
-        case 'gear_door': ang = (pv.open || 0) * DEG * (pv.seq === 'down' ? seq.doorDown : seq.door); break;
+        case 'gear_door': { const rest = pv.rest || 0; ang = (pv.open || 0) * DEG * (((pv.seq || (rest ? 'down' : 'transit')) === 'down' ? seq.doorDown : seq.door) - rest); break; }
+        case 'steer': ang = clamp(S.yaw, -1, 1) * (pv.pedal_deg || 0) * DEG * (1 - clamp(seq.leg / STEER_LOCK, 0, 1)); break;
         case 'tab': ang = NaN; break;     // after its parent (below)
         case 'brace': ang = NaN; break;
         default: ang = 0;

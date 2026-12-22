@@ -94,10 +94,10 @@
   "superseded_note": "shows the retired fix-round-3-iteration-3 variant fr3 (957b3c4e...): since OD4 (owner request 2026-11-14) hwd3d draws the original pc12/out/pc12.glb unchanged (87731cce...), which has none of fr3's nose-gear housing, strut-slot doors, flat cabin floor or re-lofted belly; not re-shot (docs/phase3_models.md section 15)"
  },
  "pc12_chase.jpg": {
-  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), low chase camera on runway 28L, 300 m past the threshold; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), low chase camera on runway 28L, 300 m past the threshold; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing; at rwy28L, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:56:16.626Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:31:14.529Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -116,7 +116,7 @@
    "doors": null,
    "lights": "nav,beacon,strobe,landing",
    "at": "rwy28L",
-   "hdg": null,
+   "hdg": 135,
    "alpha": null,
    "lseed": null,
    "cam": "chase",
@@ -127,8 +127,8 @@
  "pc12_cockpit.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: windshield and side windows over the flight deck; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:56:37.404Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:31:27.649Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -190,8 +190,8 @@
  "pc12_flaps40.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp, flaps fully down (the pivot clamps 40 to the type maximum); gear 1, flaps 40, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:57:28.393Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:31:36.523Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -221,8 +221,8 @@
  "pc12_front34.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 on the Green Ramp (overall shape, livery, glazing, shadow); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:55:25.474Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:31:47.941Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -252,8 +252,8 @@
  "pc12_gear_closeup.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right main gear (trailing link, leg door, side brace), radar pod; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:57:49.528Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:32:00.933Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -281,10 +281,10 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "pc12_gear_half.jpg": {
-  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from below, 9 m up over 28L, gear half way (doors, legs, braces); gear 0.5, flaps 15, 1700 rpm, 9 m up, pitch 6 deg, lights nav,beacon,strobe,landing; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from below, 9 m up over 28L, gear half way (doors, legs, braces, round tyres); gear 0.5, flaps 15, 1700 rpm, 9 m up, pitch 6 deg, lights nav,beacon,strobe,landing; at rwy28L, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "9ccfd9a564c0ade4f816b2d2035f4465958db76be21e1693a0a6de039da7c630",
-  "rendered_utc": "2026-11-13T20:17:45.216Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:32:15.562Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -303,14 +303,13 @@
    "doors": null,
    "lights": "nav,beacon,strobe,landing",
    "at": "rwy28L",
-   "hdg": null,
+   "hdg": 135,
    "alpha": null,
+   "lseed": null,
    "cam": "under",
-   "desc": "from below, 9 m up over 28L, gear half way (doors, legs, braces)"
+   "desc": "from below, 9 m up over 28L, gear half way (doors, legs, braces, round tyres)"
   },
-  "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption.",
-  "superseded": true,
-  "superseded_note": "shows the fix-round-2 PC-12 (9ccfd9a5…, override set fr2); fix round 3 changed the fuselage loft, glazing, openings, wing / gear height, fairings, dorsal fin, strakes and winglet (docs/phase3_models.md section 4) and re-shot only side, front34, rear34, port, chase, flaps40, gear_closeup and the new belly_low"
+  "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "pc12_gearup_housing.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), gear up, 1.5 m up, from below and behind the nose-gear housing: closed clamshell doors on its rounded floor and the closed strut-slot doors ahead of them, no liner or strut showing (fix round 3 iteration 3, finding F3); gear 0, flaps 0, rotor stopped, 1.5 m up; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
@@ -344,10 +343,10 @@
   "superseded_note": "shows the retired fix-round-3-iteration-3 variant fr3 (957b3c4e...): since OD4 (owner request 2026-11-14) hwd3d draws the original pc12/out/pc12.glb unchanged (87731cce...), which has none of fr3's nose-gear housing, strut-slot doors, flat cabin floor or re-lofted belly; not re-shot (docs/phase3_models.md section 15)"
  },
  "pc12_lights_dusk.jpg": {
-  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), runway 28L at dusk from ahead / right: wing landing-light anchors under the wing (sprites; position inferred, WL follows the fix-round-2 wing), nose-strut taxi lamp, nav lights; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing,taxi; at rwy28L; time 2026-11-14T01:05:00Z.",
+  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), runway 28L at dusk from ahead / right: landing lights on the main legs, taxi light on the nose leg, position lights at the winglet tips; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing,taxi; at rwy28L, heading 135; time 2026-11-14T01:05:00Z.",
   "model": "PC12",
-  "model_sha256": "9ccfd9a564c0ade4f816b2d2035f4465958db76be21e1693a0a6de039da7c630",
-  "rendered_utc": "2026-11-13T20:20:07.281Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:33:18.924Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "22,2.4,9",
@@ -366,14 +365,13 @@
    "doors": null,
    "lights": "nav,beacon,strobe,landing,taxi",
    "at": "rwy28L",
-   "hdg": null,
+   "hdg": 135,
    "alpha": null,
+   "lseed": null,
    "cam": "front",
-   "desc": "runway 28L at dusk from ahead / right: wing landing-light anchors under the wing (sprites; position inferred, WL follows the fix-round-2 wing), nose-strut taxi lamp, nav lights"
+   "desc": "runway 28L at dusk from ahead / right: landing lights on the main legs, taxi light on the nose leg, position lights at the winglet tips"
   },
-  "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption.",
-  "superseded": true,
-  "superseded_note": "shows the fix-round-2 PC-12 (9ccfd9a5…, override set fr2); fix round 3 changed the fuselage loft, glazing, openings, wing / gear height, fairings, dorsal fin, strakes and winglet (docs/phase3_models.md section 4) and re-shot only side, front34, rear34, port, chase, flaps40, gear_closeup and the new belly_low"
+  "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "pc12_nose_housing.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range, low from the front left: nose gear down through the slot in the nose-gear housing floor, the two strut-slot doors hanging open beside the strut, rounded housing edges, closed clamshell doors (fix round 3 iterations 2-3, findings F5 / F3); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
@@ -407,10 +405,10 @@
   "superseded_note": "shows the retired fix-round-3-iteration-3 variant fr3 (957b3c4e...): since OD4 (owner request 2026-11-14) hwd3d draws the original pc12/out/pc12.glb unchanged (87731cce...), which has none of fr3's nose-gear housing, strut-slot doors, flat cabin floor or re-lofted belly; not re-shot (docs/phase3_models.md section 15)"
  },
  "pc12_port.jpg": {
-  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), port profile on the Green Ramp (the original pc12 model, OD4); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), port profile on the Green Ramp (the newest pc12 model, OD5); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:56:55.300Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:32:26.042Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "-0.5,1.7,-24",
@@ -432,15 +430,15 @@
    "hdg": 135,
    "alpha": null,
    "lseed": null,
-   "desc": "port profile on the Green Ramp (the original pc12 model, OD4)"
+   "desc": "port profile on the Green Ramp (the newest pc12 model, OD5)"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "pc12_rear.jpg": {
-  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from straight behind on the Green Ramp (pc12 dihedral 4.5 deg, estimated in pc12/); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from straight behind on the Green Ramp; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:57:10.606Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:32:33.136Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "-32,1.7,0",
@@ -462,15 +460,15 @@
    "hdg": 135,
    "alpha": null,
    "lseed": null,
-   "desc": "from straight behind on the Green Ramp (pc12 dihedral 4.5 deg, estimated in pc12/)"
+   "desc": "from straight behind on the Green Ramp"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "pc12_rear34.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp (tail, wing tips, nacelle / bullet fairing); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:55:58.920Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:32:41.685Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -500,8 +498,8 @@
  "pc12_side.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), starboard side on the Green Ramp (profile, windows, gear); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
-  "rendered_utc": "2026-11-20T23:55:41.556Z",
+  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "rendered_utc": "2026-12-22T13:32:52.160Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -835,82 +833,82 @@
  "sf50_34.png": {
   "caption": "SF50 check render: 3/4 front, gear down, flaps up. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:28:55Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:07:33Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_34rear.png": {
   "caption": "SF50 check render: rear 3/4, flaps 39 deg (TCDS 100 %), ruddervators half pull, roll right 0.4, cabin door open. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:29:08Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:07:49Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_front.png": {
   "caption": "SF50 check render: front view, orthographic, gear down (track, height, V-tail and wing dihedral, upswept wing tips). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:28:43Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:07:19Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_gearup.png": {
   "caption": "SF50 check render: from below, gear retracted (mains inward into the wing, nose forward [inf: directions]). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-13T21:14:37Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:08:09Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1)."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_inlet.png": {
   "caption": "SF50 check render: close range dorsal inlet (raised D lip, heated lip finish), fan, cowl fillets into the spine. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:35:11Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:14:07Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_nose.png": {
   "caption": "SF50 check render: close range nose, windshield, cabin door, nose gear and lamp, cabin interior. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:32:07Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:10:59Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
+ },
+ "sf50_od5_compare.jpg": {
+  "caption": "SF50 before (build 49242e41, rendered at the start of the OD5 round) and after it, and the PC-12, at the same four cameras (front 3/4, rear 3/4, nose, tail) on the Green Ramp, gear 1, flaps 0; time 2026-11-13T20:30Z (default, 12:30 PST). Rendered by dev/model_shot.mjs in the hwd3d renderer; the middle and right columns after the review of docs/phase3_models.md 16.9. No live traffic in view.",
+  "model": "SF50",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:51:31Z",
+  "made_by": "dev/model_shot.mjs (sheet assembled with PIL)",
+  "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of own aircraft models (original liveries; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "sf50_side.png": {
   "caption": "SF50 check render: left side, orthographic, gear down, dimensioned (length, height, nose -> wing root LE, wheelbase). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:28:20Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:06:52Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_tail.png": {
   "caption": "SF50 check render: close range nacelle exhaust and mixer, V-tail, ruddervators and tabs, ventral fins / yaw SAS. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:33:53Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:12:39Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_top.png": {
   "caption": "SF50 check render: top view, orthographic, dimensioned (span to the outermost tip point, nose -> root LE / TE, fuselage width). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "37e2952f1a97f96ed0e66b0adde379ca22e2ed5846b6a55756649f56a2839f14",
-  "rendered_utc": "2026-11-13T20:28:31Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:07:05Z",
   "made_by": "tools/models/sf50/render_checks.py",
-  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original neutral livery, no manufacturer logo, no registration (D1).",
-  "superseded": "rendered from SF50 build 37e2952f... (fix round 2). The current build 49242e41... (fix round 3) differs from it only in the main-gear trailing link (axis 0.092 m instead of 0.100 m inboard of the wheel centre, tube radius 0.020 instead of 0.022 m; finding S1) and in light-anchor metadata (src obs / inf + basis; finding V1); not re-rendered in fix round 3 (CPU budget). The shapes shown are otherwise those of the current build."
+  "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "viewer_desktop.jpg": {
   "caption": "Dev model viewer (dev/model.html) with its HUD and controls, desktop 1920x1080: PC12, camera preset front34.",
@@ -935,8 +933,8 @@
  "viewer_sf50_chase.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), low chase camera on runway 28L, 300 m past the threshold; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-20T23:58:13.725Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:27:41.357Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -964,10 +962,10 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_fade.jpg": {
-  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 at a screen-door fade of alpha 0.5; fix round 2: the shadow is dithered by the same alpha; gear 1, flaps 0, rotor stopped, on the ground, fade alpha 0.5; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 at a screen-door fade of alpha 0.5 (the shadow is dithered by the same alpha); gear 1, flaps 0, rotor stopped, on the ground, fade alpha 0.5; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:23:32.862Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:27:59.879Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -990,15 +988,15 @@
    "alpha": 0.5,
    "lseed": null,
    "cam": "front34",
-   "desc": "front 3/4 at a screen-door fade of alpha 0.5; fix round 2: the shadow is dithered by the same alpha"
+   "desc": "front 3/4 at a screen-door fade of alpha 0.5 (the shadow is dithered by the same alpha)"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_flaps40.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp, flaps fully down (the pivot clamps 40 to the type maximum); gear 1, flaps 40, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:23:57.961Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:28:11.801Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1026,10 +1024,10 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_front.jpg": {
-  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from straight ahead on the Green Ramp (fix round 2: wing root 0.10 m higher, matching the AFM Fig 1-1 front view); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from straight ahead on the Green Ramp; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-20T23:58:48.424Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:28:21.305Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "22,1.3,0",
@@ -1051,15 +1049,15 @@
    "hdg": 135,
    "alpha": null,
    "lseed": null,
-   "desc": "from straight ahead on the Green Ramp (fix round 2: wing root 0.10 m higher, matching the AFM Fig 1-1 front view)"
+   "desc": "from straight ahead on the Green Ramp"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_front34.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 on the Green Ramp (overall shape, livery, glazing, shadow); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:24:40.524Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:28:41.236Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1089,8 +1087,8 @@
  "viewer_sf50_gear_half.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from below, 9 m up over 28L, gear half way (doors, legs, braces); gear 0.5, flaps 15, 1700 rpm, 9 m up, pitch 6 deg, lights nav,beacon,strobe,landing; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-20T23:59:11.736Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:28:57.497Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1118,10 +1116,10 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_gearup_root_top.jpg": {
-  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), fix round 3 (S1): SF50 gear up, starboard wing root from above; gear 0, flaps 0, rotor stopped, 9 m up; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), gear up, starboard wing root from above: nothing of the stowed leg shows through the upper skin; gear 0, flaps 0, rotor stopped, 9 m up; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:25:12.438Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:29:09.863Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "1.6,3.2,2.6",
@@ -1143,15 +1141,15 @@
    "hdg": null,
    "alpha": null,
    "lseed": null,
-   "desc": "fix round 3 (S1): SF50 gear up, starboard wing root from above"
+   "desc": "gear up, starboard wing root from above: nothing of the stowed leg shows through the upper skin"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_lights_dusk.jpg": {
-  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), runway 28L at dusk from ahead / right: wing-tip landing and position lights behind the flush lenses, nose-gear lamp (light-flash phase pinned, lseed 0.378: all three strobes flash in this frame, but from this side their lamps are hidden - the left tip strobe behind its tip (5 % of its lamp's projected area visible by ray casting), the right tip strobe and the tail strobe 0 % - so no strobe disc is drawn: 0 levels added at each strobe anchor against the same frame without strobes, 255 at each with the lens test switched off; lens occlusion by the lamp's own shape, OD4 iteration 5); gear 1, flaps 15, rotor stopped, on the ground, lights nav,strobe,landing,taxi; at rwy28L; time 2026-11-14T01:05:00Z.",
+  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), runway 28L at dusk from ahead / right: landing and position lights behind the lens of the right wing tip; the lit lamp on the nose gear is hidden by the open gear door from here (light-flash phase pinned, lseed 0.378); gear 1, flaps 15, rotor stopped, on the ground, lights nav,strobe,landing,taxi; at rwy28L; time 2026-11-14T01:05:00Z.",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T00:01:08.969Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:30:48.381Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "15,1.8,6.5",
@@ -1174,15 +1172,15 @@
    "alpha": null,
    "lseed": 0.378,
    "cam": "front",
-   "desc": "runway 28L at dusk from ahead / right: wing-tip landing and position lights behind the flush lenses, nose-gear lamp (light-flash phase pinned, lseed 0.378: all three strobes flash in this frame, but from this side their lamps are hidden - the left tip strobe behind its tip (5 % of its lamp's projected area visible by ray casting), the right tip strobe and the tail strobe 0 % - so no strobe disc is drawn: 0 levels added at each strobe anchor against the same frame without strobes, 255 at each with the lens test switched off; lens occlusion by the lamp's own shape, OD4 iteration 5)"
+   "desc": "runway 28L at dusk from ahead / right: landing and position lights behind the lens of the right wing tip; the lit lamp on the nose gear is hidden by the open gear door from here (light-flash phase pinned, lseed 0.378)"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_nacelle.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: dorsal nacelle from ahead / port (raised D inlet lip, cowl faired into the spine); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:25:27.998Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:29:25.631Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "2.6,3.4,-2.4",
@@ -1211,8 +1209,8 @@
  "viewer_sf50_rear34.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp (tail, wing tips, nacelle / bullet fairing); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:25:40.291Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:29:41.732Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1242,8 +1240,8 @@
  "viewer_sf50_side.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), starboard side on the Green Ramp (profile, windows, gear); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T03:25:51.952Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:29:55.749Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1271,10 +1269,10 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_tip_front.jpg": {
-  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right wing tip from ahead / outboard (fix round 2: short pointed fin, top 0.06 m above the upper-surface line as in the AFM front view; flush lens with landing + position lights); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
+  "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right wing tip from ahead / outboard (short pointed upturn; position and landing lights behind one flush lens, pitot tube); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T00:00:28.749Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:30:08.573Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "3.0,2.3,8.2",
@@ -1296,15 +1294,15 @@
    "hdg": 135,
    "alpha": null,
    "lseed": null,
-   "desc": "close range: right wing tip from ahead / outboard (fix round 2: short pointed fin, top 0.06 m above the upper-surface line as in the AFM front view; flush lens with landing + position lights)"
+   "desc": "close range: right wing tip from ahead / outboard (short pointed upturn; position and landing lights behind one flush lens, pitot tube)"
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "viewer_sf50_tip_rear.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right wing tip from behind / outboard (the pointed, aft-raked upturn; strobe lens on its outboard face); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "rendered_utc": "2026-11-21T00:00:46.037Z",
+  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "rendered_utc": "2026-12-22T13:30:20.897Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "-3.6,1.9,7.6",

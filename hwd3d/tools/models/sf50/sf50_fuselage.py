@@ -135,14 +135,14 @@ def seam_lines():
 
 
 # ------------------------------------------------------------------------------------------------ build
-def paint(m, extra=(), surf=OML):
-    """Livery regions of an OML mesh.  extra: [(material, g)] cut before the paint."""
-    rules, base, _, _ = LV.LIVERY.rules(surf)
+def paint(m, extra=(), surf=OML, belly=None):
+    """Livery regions of an OML mesh.  extra: [(material, g)] cut before the paint; belly: sf50_livery Livery.rules."""
+    rules, base, _, _ = LV.LIVERY.rules(surf, belly)
     return regions(surf, m, list(extra) + rules, base)
 
 
-def paint_fields(surf=OML):
-    return LV.LIVERY.rules(surf)[3]
+def paint_fields(surf=OML, belly=None):
+    return LV.LIVERY.rules(surf, belly)[3]
 
 
 def imprint_paint(m, surf=OML):
@@ -157,7 +157,26 @@ def add_regions(part, reg, lift=0.0):
             part.add(reg[mat], mat)
 
 
+SEAL_IN = 0.0012          # the seal of a door gap lies this far under the skin, between the doors' rolled edges [inf]
+
+
+def seal(surf, strip, painter, lift=-SEAL_IN):
+    """The seal in the gap round a door: the strip of skin between the two edges, sunk by SEAL_IN.  -> [(mesh, material)]: in the paint of the skin, and as a
+    dark line on it ('seam#line').  A renderer draws a line narrower than a pixel as a faint continuous one; the bare gap broke into dots."""
+    if strip is None or not strip.nf:
+        return []
+    out = [(surf.finish(m, lift), mat) for mat, m in painter(strip).items()]
+    return out + [(surf.finish(Mesh(strip.V, strip.F, strip.N, strip.UV), lift + 0.0003), "seam#line")]
+
+
+def between(surf, m, g, a, b):
+    """The part of m with a < g < b."""
+    m, _ = cut(surf, m, lambda P, uv: g(P, uv) - b)
+    return cut(surf, m, lambda P, uv: g(P, uv) - a)[1]
+
+
 def build(parts):
+    import sf50_nacelle as NA                         # (imports this module: the openings under the pylon shoulders and the trough behind the nozzle)
     sk = OML.grid(G.station_grid(), np.linspace(0, 1, N_AROUND + 1))
     m = OML.metric
     wins = {(side, k): m(window_sdf_side(k, side)) for side in (-1, 1) for k in ("w1", "w2", "w3") if not (side < 0 and k == "w1")}
@@ -168,6 +187,8 @@ def build(parts):
              (lambda P, uv, g=g, q=q: np.maximum(np.abs(g(P, uv)) - w, q(P, uv))) for g, q in slines]
     F = [(g, 0.018) for g in wins.values()] + [(windshield_g, 0.022), (g_door, 0.022), (g_bag, 0.018), (g_bay, 0.018)]
     F += [(g, 0.024) for g, _ in slines] + paint_fields()
+    under = [plain(f) for f in NA.recess_cuts()]
+    F += [(g, 0.010) for g in under] + [(plain(NA.trough_f), 0.014)]
     sk = refine(OML, sk, F, levels=4)
     for g, _ in slines:
         sk = imprint(OML, sk, g)
@@ -176,6 +197,8 @@ def build(parts):
     _, body = cut(OML, sk, lambda P, uv: g_door(P, uv) - GAP)
     _, body = cut(OML, body, lambda P, uv: g_bag(P, uv) - GAP)
     _, body = cut(OML, body, lambda P, uv: g_bay(P, uv) - GAP)
+    for g in under + [plain(NA.trough_f)]:
+        _, body = cut(OML, body, g)
     # ---- glazing out of the same mesh: panes, borders, centre post (flush, crack-free)
     ws, body = cut(OML, body, windshield_g)
     build_glazing(parts, ws, body, wins)
@@ -192,7 +215,10 @@ def build(parts):
     add_regions(fus, paint(body, extra=[("seam", g) for g in seams]))
     # reveals of the door openings (dark, 30 mm)
     edge = Mesh.merge([p for p in (rim_of(sk, g_door, GAP), rim_of(sk, g_bag, GAP), rim_of(sk, g_bay, GAP)) if p is not None])
-    fus.add(edge, "seam")
+    fus.add(edge, "seal")                             # (a name of its own: the 'seam' strips become drawn lines, tools/models/pc12/glbpack.mjs)
+    for g in (g_door, g_bag):
+        for me, mat in seal(OML, between(OML, sk, g, -GAP, GAP), paint):
+            fus.add(me, mat)
     fus.add(radome_strips(), "strip_grey")
     parts[fus.id] = fus
     for tag, me in reg.items():
@@ -293,8 +319,7 @@ def build_doors(parts, wins):
                  "down' (AOPA); opening 24.6 x 49.4 in (AFM Fig 1-2)",
                  info={"split": f"z {G.DOOR_SPLIT_Z} m [inf]"})
         edge = rim(me, 0.034, lead=0.0022)
-        inner = OML.finish(Mesh(me.V, me.F, me.N, me.UV), -0.036).flipped()
-        extra = []
+        inner, extra = me, []
         if pid == "door_upper":
             pane, me = cut(OML, me, g_win)
             fr, pane = cut(OML, pane, lambda P, uv: -(g_win(P, uv) + G.WINDOW_FRIT))
@@ -303,10 +328,15 @@ def build_doors(parts, wins):
             extra = [("black", g_handle), ("metal", g_lock)]
         add_regions(p, paint(me, extra=extra))
         p.add(edge, LV.SLOT_MATERIAL["upper"] if pid == "door_upper" else LV.SLOT_MATERIAL["lower"])
+        inner = OML.finish(Mesh(inner.V, inner.F, inner.N, inner.UV), -0.036).flipped()
+        if float(G.fus_implicit(inner.V).max()) > -0.025:
+            raise ValueError("the inner skin of the cabin door comes up to the outer one")
         p.add(inner, "lining")
         if pid == "door_upper":     # the flush handle lever in its recess [inf: photos]
             c = np.array([4.010, side * (float(G.side_y(4.010, 1.690)) + 0.001), 1.690])
             p.add(superellipsoid(c, (0.062, 0.004, 0.009), e=(0.4, 0.4), nu=8, nv=14), "metal")
+            for me_, mat in seal(OML, between(OML, panel, g_split, -0.8 * GAP, 0.8 * GAP), paint):      # the joint of the two halves
+                p.add(me_, mat)
         parts[pid] = p
     # baggage door (port, aft): hinged at the top, opens up [inf: hinge]
     o = G.BAG_DOOR
@@ -398,9 +428,12 @@ def build_nose_bay(parts):
     g_bay = m(nose_bay_f)
     for side, tag in ((-1, "L"), (1, "R")):
         g_mid = m(lambda P, s=side: 0.0022 - P[:, 1] * s)
-        patch = skin_patch(x0 - 0.02, x1 + 0.02, 0.5 - 0.075 if side > 0 else 0.4995, 0.5005 if side > 0 else 0.5 + 0.075, 0.022)
+        patch = skin_patch(x0 - 0.02, x1 + 0.02, 0.5 - 0.075 if side > 0 else 0.4985, 0.5015 if side > 0 else 0.5 + 0.075, 0.022)
         patch = refine(OML, patch, [(g_bay, 0.014), (g_mid, 0.03)] + paint_fields(), levels=4)
+        ring = between(OML, patch, g_bay, -GAP, GAP)              # seals: round the bay, and down the middle on the right door
+        ring, _ = cut(OML, ring, lambda P, uv, s=side: 0 * uv[:, 0] - P[:, 1] * s)
         dm, _ = cut(OML, patch, lambda P, uv: g_bay(P, uv) + GAP)
+        mid = between(OML, dm, lambda P, uv: P[:, 1], -0.0022, 0.0022) if side > 0 else None
         # the free corners at the centre line are rounded
         g_rr = m(lambda P, s=side: np.where(P[:, 2] < 1.0, sdf2d.rrect(P[:, 0], P[:, 1] * s, 0.5 * (x0 + x1), 0.5 * hw - 0.05, 0.5 * (x1 - x0),
                                                                         0.5 * hw + 0.05 - 0.0022, 0.022) , BIG))
@@ -414,7 +447,10 @@ def build_nose_bay(parts):
                                open=float(side * 85.0), seq="down"),
                     group="Landing gear", material_note="Keel-skin panel, open whenever the gear is down (AFM Fig 1-1, photos) [inf: angle]")
         add_regions(door, paint(dm))
-        door.add(rim(dm, 0.013, lead=0.0025), LV.SLOT_MATERIAL["lower"])
+        for st in (ring, mid):
+            for me, mat in seal(OML, st, paint):
+                door.add(me, mat)
+        door.add(rim(dm, 0.013, lead=0.0025), LV.LIVERY.under_material())
         # inner skin with a raised stiffener (a second, smaller skin 9 mm further in)
         inner = OML.finish(Mesh(dm.V, dm.F, dm.N, dm.UV), -0.0155).flipped()
         g_in = lambda P, uv, g=g_bay, q=g_mid: np.maximum(g(P, uv) + 0.032, q(P, uv) + 0.030)
@@ -434,4 +470,4 @@ def build_nose_bay(parts):
         parts[door.id] = door
 
 
-del unit, boundary_loops, cylinder, plain
+del unit, boundary_loops, cylinder

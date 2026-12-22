@@ -12,7 +12,7 @@ from sf50_kernel import Mesh, grid_surface, trim, revolve, disk, superellipsoid,
 import sf50_geom as G
 import sf50_livery as LV
 import sf50_fuselage as FU
-from sf50_surf import Surf, refine, cut, imprint, regions, rim, unit, ribbon
+from sf50_surf import Surf, refine, cut, imprint, regions, rim, unit, ribbon, boundary_loops
 
 FAN_X = 6.205
 FAN_ZC = 2.362
@@ -141,34 +141,207 @@ def surf_grid(fn, us, nphi, outward, du=1e-3):
     return s.grid(us, np.linspace(0, 2 * np.pi, nphi + 1))
 
 
-def decal(surf, uv0, sdf, flip=1.0):
-    """Region of a surface given by a 2-D signed distance in the local frame at uv0: first axis along +x (aft)."""
-    uv0 = np.asarray(uv0, float)[None]
-    C, N = surf.P(uv0)[0], surf.N(uv0)[0]
-    ex = np.array([1.0, 0, 0]) - N[0] * N
-    ex /= np.linalg.norm(ex)
-    ey = np.cross(N, ex) * flip
+# ------------------------------------------------------------------------------------------------ recesses in the pylon shoulders
+# AFM walk-around 'Pylon NACA Inlet' and 'Pylon Louver'; the photographs (SF50_FACTS S14, lifestyle-20) show two flush inlets on the starboard shoulder,
+# one inlet and a framed louver on the port one, and a small three-slot louver on each side ahead of the aft pylon joint [obs: which; inf: stations, sizes].
+# Every one is a real recess: the outline is cut out of the cowl, a floor hangs below it at depth(a, b), rolled edges and walls join the two.
+class Recess:
+    """An opening in the cowl.  (x, deg): centre, deg = angle below the side point; side: +1 starboard, -1 port.
+    a = metres aft along the skin, b = metres outboard-down along the skin (both sides alike)."""
+    EDGE = 0.0028                     # radius of the rolled edge [inf]
 
-    def f(P, uv):
-        d = P - C
-        near = np.abs(d @ N) < 0.05
-        return np.where(near & (np.linalg.norm(d, axis=1) < 0.4), sdf(d @ ex, d @ ey), 1.0)
-    return f
+    def __init__(self, x, deg, side, sdf, depth, reach):
+        phi = np.radians(deg) if side > 0 else np.radians(180.0 - deg)
+        uv0 = np.array([[x, np.mod(phi, 2 * np.pi)]])
+        self.C, self.N = COWL.P(uv0)[0], COWL.N(uv0)[0]
+        ex = np.array([1.0, 0, 0]) - self.N[0] * self.N
+        self.ex = ex / np.linalg.norm(ex)
+        self.ey = np.cross(self.N, self.ex) * (-1.0 if side > 0 else 1.0)
+        if self.ey[2] > 0:
+            self.ey = -self.ey
+        self.sdf, self.dep, self.reach, self.side = sdf, depth, reach, side
+        self.surf = Surf(lambda uv: COWL.P(uv) - self.depth(COWL.P(uv))[:, None] * COWL.N(uv), sign=COWL.sign, du=5e-4, dv=1.5e-3, ulim=(X_OUT, G.NAC_X1))
+
+    def ab(self, P):
+        d = P - self.C
+        return d @ self.ex, d @ self.ey, d @ self.N
+
+    def depth(self, P):
+        a, b, _ = self.ab(P)
+        return self.dep(a, b)
+
+    def g(self, P, uv=None):
+        a, b, h = self.ab(P)
+        r = np.hypot(a, b)
+        return np.where((np.abs(h) < 0.07) & (r < self.reach), self.sdf(a, b), np.maximum(r - self.reach, 0) + 0.05)
 
 
-def naca_sdf(a, b):
-    """Flush NACA inlet outline: a narrow throat opening aft to a straight lip."""
-    L = 0.135
+NACA_L, NACA_W, NACA_D = 0.160, 0.034, 0.036      # length, half width at the lip, depth at the throat [inf]
+
+
+def naca_sdf(a, b, L=NACA_L, W=NACA_W):
+    """Flush NACA inlet outline: a narrow start opening aft to a straight lip."""
     u = np.clip((a + L / 2) / L, 0, 1)
-    half = 0.006 + 0.026 * (0.5 - 0.5 * np.cos(np.pi * u ** 0.85))
+    half = 0.005 + (W - 0.005) * (0.5 - 0.5 * np.cos(np.pi * u ** 0.85))
     return np.maximum(np.abs(b) - half, np.abs(a) - L / 2)
+
+
+def naca_depth(a, b, L=NACA_L):
+    t = np.clip((a + L / 2) / L, 0, 1)
+    return 0.0006 + NACA_D * (0.72 * t + 0.28 * t * t * (3 - 2 * t))
+
+
+def louver(n, pitch, hb, d=0.017, r=0.007):
+    """-> (outline sdf, depth, half length along the flow): a framed panel of n slots across the flow."""
+    ha = 0.5 * n * pitch + 0.003
+    return (lambda a, b: sdf2d.rrect(a, b, 0.0, 0.0, ha, hb, r)), (lambda a, b: np.full_like(a, d)), ha
+
+
+LV_BIG, LV_SMALL = dict(n=6, pitch=0.0165, hb=0.046), dict(n=3, pitch=0.0140, hb=0.021)
+RECESSES = [("naca", Recess(6.835, -49.0, 1, naca_sdf, naca_depth, 0.13)), ("naca", Recess(7.095, -51.5, 1, naca_sdf, naca_depth, 0.13)),
+            ("naca", Recess(6.835, -49.0, -1, naca_sdf, naca_depth, 0.13)),
+            (LV_BIG, Recess(7.090, -52.0, -1, *louver(**LV_BIG)[:2], 0.10)),
+            (LV_SMALL, Recess(7.400, -51.0, 1, *louver(**LV_SMALL)[:2], 0.06)), (LV_SMALL, Recess(7.400, -51.0, -1, *louver(**LV_SMALL)[:2], 0.06))]
+
+
+def recess_cuts():
+    """The same openings in the fuselage skin a few millimetres under the shoulders (the floors hang below it): fields of P."""
+    return [lambda P, r=r: r.g(P) + 0.0015 for _, r in RECESSES]
+
+
+def paint_names(P):
+    """Livery material at points of the body."""
+    rules, base, _, _ = LV.LIVERY.rules(COWL)
+    out = np.full(len(P), base, dtype=object)
+    todo = np.ones(len(P), bool)
+    for name, g in rules:
+        hit = todo & (g(P, None) < 0)
+        out[hit] = name
+        todo &= ~hit
+    return out
+
+
+def add_painted(reg, m, P=None):
+    """Faces of m join the livery regions by the colour at their centres (P: other points to look the colour up at)."""
+    names = paint_names((m.V if P is None else P)[m.F].mean(1))
+    for nm in np.unique(names):
+        reg.setdefault(nm, []).append(Mesh(m.V, m.F[names == nm], m.N))
+
+
+def recess_parts(kind, rec, hole, reg, dark):
+    """Floor, rolled edge, walls and slats of one recess; painted faces go to reg, the dark ones to dark[material].  The ramp and the walls of an inlet are bare
+    dark composite [inf: on the photograph the insides are far darker than the paint round them], the duct under its lip and the louvers' inside darker still."""
+    f = refine(rec.surf, Mesh(rec.surf.P(hole.UV), hole.F, hole.N, hole.UV), [], levels=4, sag=0.0003, sag_levels=4)
+    floor = Mesh(f.V, f.F, f.N)
+    naca = kind == "naca"
+    inner = "vent_dark" if naca else "inlet_dark"
+    dark[inner].append(floor)
+    for loop in boundary_loops(hole):
+        V, N = hole.V[loop], hole.N[loop]
+        a, b, _ = rec.ab(V)
+        d = rec.depth(V)
+        side = unit(np.cross(np.roll(V, -1, 0) - np.roll(V, 1, 0), N))
+        if np.mean(np.sum(side * (V.mean(0) - V), 1)) < 0:
+            side = -side                                            # into the opening
+        r = np.minimum(rec.EDGE, 0.7 * d)[:, None]
+        rows, nrm = [], []
+        for t in np.linspace(0, np.pi / 2, 6):
+            rows.append(V + side * r * np.sin(t) - N * r * (1 - np.cos(t)))
+            nrm.append(N * np.cos(t) + side * np.sin(t))
+        lip = V + side * r - N * (r + np.minimum(0.003, 0.3 * d)[:, None])      # the skin's own thickness under the roll
+        low = V + side * r - N * (d + 0.0015)[:, None]
+        n = len(V)
+        nxt = np.r_[np.arange(1, n), 0]
+        throat = naca & (a > NACA_L / 2 - 0.0025) & (a[nxt] > NACA_L / 2 - 0.0025) if naca else np.ones(n, bool)
+
+        def quads(R0, R1, N0, N1, keep=None):
+            W, NN = np.vstack([R0, R1]), np.vstack([N0, N1])
+            i = np.arange(n) if keep is None else np.nonzero(keep)[0]
+            F = np.vstack([np.stack([i, nxt[i], nxt[i] + n], 1), np.stack([i, nxt[i] + n, i + n], 1)])
+            fn = np.cross(W[F[:, 1]] - W[F[:, 0]], W[F[:, 2]] - W[F[:, 0]])
+            if np.sum(fn * NN[F[:, 0]]) < 0:
+                F = F[:, ::-1]
+            return Mesh(W, F, NN)
+        look = np.vstack([V, V])
+        for k in range(5):
+            add_painted(reg, quads(rows[k], rows[k + 1], nrm[k], nrm[k + 1]), look)
+        add_painted(reg, quads(rows[-1], lip, side, side), look)
+        if (~throat).any():
+            dark[inner].append(quads(lip, low, side, side, ~throat))
+        if throat.any():                                            # under the lip the duct goes on aft: dark
+            dark["inlet_dark"].append(quads(lip, low, side, side, throat))
+    if not naca:                                                    # slats across the flow, tilted into the slots
+        ha = 0.5 * kind["n"] * kind["pitch"]
+        for k in range(kind["n"] + 1):
+            a0 = -ha + k * kind["pitch"]
+            hb = kind["hb"] - 0.001
+            t = np.linspace(-hb, hb, 9)
+            uvs = _uv_at(rec, np.full_like(t, a0), t)
+            top, Nt = COWL.P(uvs), COWL.N(uvs)
+            tilt = -0.60 * rec.ex[None] - 0.80 * Nt                 # down and forward: the slots open aft
+            tilt = unit(tilt)
+            th = unit(np.cross(tilt, rec.ey[None])) * 0.0011
+            p0, p1 = top - 0.0010 * Nt, top - 0.0010 * Nt + tilt * 0.0125
+            for sg in (1.0, -1.0):
+                q = grid_surface(np.array([p0 + sg * th, p1 + sg * th]))
+                add_painted(reg, q if np.sum(q.N * (sg * np.vstack([th, th]))) > 0 else q.flipped(), np.vstack([top, top]))
+            e = grid_surface(np.array([p0 + th, p0 - th]))
+            add_painted(reg, e if np.sum(e.N * np.vstack([Nt, Nt])) > 0 else e.flipped(), np.vstack([top, top]))
+
+
+def _uv_at(rec, a, b):
+    """(u, v) of the cowl points at the local coordinates (a, b) of a recess (Newton)."""
+    uv = np.stack([rec.C[0] + a * rec.ex[0], np.full_like(a, 0.0)], 1)
+    phi = np.radians(np.linspace(-75, -25, 200)) if rec.side > 0 else np.radians(180.0 - np.linspace(-75, -25, 200))
+    phi = np.mod(phi, 2 * np.pi)
+    for i in range(len(a)):
+        for _ in range(2):
+            P = COWL.P(np.stack([np.full(200, uv[i, 0]), phi], 1))
+            la, lb, _ = rec.ab(P)
+            k = np.argmin(np.abs(lb - b[i]))
+            uv[i] = [uv[i, 0] + (a[i] - la[k]) / rec.ex[0], phi[k]]
+    return uv
+
+
+# ------------------------------------------------------------------------------------------------ the trough behind the nozzle
+# A V-shaped stainless trough let into the tail-cone spine, open under the nozzle and closing to a point between the tail roots, so the nozzle stands clear
+# of it as a complete ring [obs: photo lifestyle-20; inf: size, depth].
+TROUGH = dict(x0=7.840, x1=8.560, h0=0.146, d0=0.046, xd=8.05)
+
+
+def trough_half(x):
+    return TROUGH["h0"] * np.clip((TROUGH["x1"] - x) / (TROUGH["x1"] - 7.900), 0, 1) ** 0.85
+
+
+def trough_depth(x, s):
+    """Depth below the skin at the share s of the half width (|s| = 1 at the edge)."""
+    q = np.clip((TROUGH["x1"] - x) / (TROUGH["x1"] - TROUGH["xd"]), 0, 1) ** 0.75
+    t = np.clip((np.abs(s) - 0.74) / 0.26, 0, 1)
+    return TROUGH["d0"] * q * (1 - t)
+
+
+def trough_f(P):
+    """Plan outline of the trough (negative inside), on the spine only."""
+    f = np.maximum(np.maximum(TROUGH["x0"] - P[:, 0], P[:, 0] - (TROUGH["x1"] - 0.012)), np.abs(P[:, 1]) - trough_half(P[:, 0]))
+    return np.where(P[:, 2] > G.z_mw(P[:, 0]) + 0.10, f, 0.5)
+
+
+def _trough(uv):
+    x, s = uv[:, 0], uv[:, 1]
+    y = s * (trough_half(x) + 0.0015)
+    return np.stack([x, y, crown_z(x, np.abs(y)) - 0.0012 - trough_depth(x, s)], 1)
+
+
+def solid_f(P):
+    """The fuselage as the cowl meets it: the skin less the trough (negative inside)."""
+    return np.maximum(G.fus_implicit(P), -trough_f(P))
 
 
 def build_cowl():
     xs = np.unique(np.r_[np.linspace(X_OUT, 6.12, 14), np.linspace(6.12, 7.60, 38), np.linspace(7.60, G.NAC_X1, 14)])
     m = COWL.grid(xs, np.linspace(0, 2 * np.pi, 121))
     met = COWL.metric
-    g_in = lambda P, uv: G.fus_implicit(P) + 0.002
+    g_in = lambda P, uv: solid_f(P) + 0.002
     ph = lambda deg: np.radians(deg)
     # panel lines: fan-cowl rings, top split, lower cowl edge along the shoulder [inf: photos]
     lines = [met(lambda P: P[:, 0] - 6.465), met(lambda P: P[:, 0] - 7.520)]
@@ -179,23 +352,27 @@ def build_cowl():
         edges.append(lambda P, uv, d=d: (uv[:, 1] - ph(d)) * 0.33)
     seams = [lambda P, uv, g=lines[0]: np.abs(g(P, uv)) - wl, lambda P, uv, g=lines[1]: np.abs(g(P, uv)) - wl]
     seams += [lambda P, uv, g=e: np.maximum(np.abs(g(P, uv)) - wl, span(P)) for e in edges]
-    vents = []
-    for sg, flip in ((0.0, 1.0), (180.0, -1.0)):
-        for x, deg in ((6.86, -52.0), (7.12, -44.0)):
-            phi = ph(deg) if sg == 0 else ph(180.0 - deg)
-            vents.append(decal(COWL, (x, np.mod(phi, 2 * np.pi)), naca_sdf, flip))
-    slots = lambda a, b: np.min([sdf2d.rrect(a, b, -0.030 + 0.015 * k, 0.0, 0.0045, 0.030, 0.004) for k in range(5)], 0)
-    vents.append(decal(COWL, (7.33, np.mod(ph(180.0 + 40.0), 2 * np.pi)), slots))
-    F = [(g_in, 0.02)] + [(g, 0.024) for g in lines] + [(v, 0.010) for v in vents[:4]] + [(vents[4], 0.006)]
+    # the joint of each louver panel, 6 mm outside its opening
+    seams += [lambda P, uv, r=r: np.abs(r.g(P) - 0.006) - 0.0012 for k, r in RECESSES if k is LV_BIG]
+    F = [(g_in, 0.02)] + [(g, 0.024) for g in lines] + [(lambda P, uv, r=r: r.g(P), 0.006) for _, r in RECESSES]
+    F += [(lambda P, uv, r=r: r.g(P) - 0.006, 0.010) for k, r in RECESSES if k is LV_BIG]
     F += [(lambda P, uv, g=e: g(P, uv) + 0 * P[:, 0], 0.03) for e in edges] + FU.paint_fields(COWL)
     m = refine(COWL, m, F, levels=4)
-    for g in lines + edges:
+    for g in lines + edges + [lambda P, uv, r=r: r.g(P) - 0.006 for k, r in RECESSES if k is LV_BIG]:
         m = imprint(COWL, m, g)
     m = FU.imprint_paint(m, COWL)
     _, m = cut(COWL, m, g_in)
     # polished band: the first 40 mm of the cowl behind the lip
     lipband, m = cut(COWL, m, lambda P, uv: P[:, 0] - 5.948)
-    reg = FU.paint(m, extra=[("vent_dark", v) for v in vents] + [("seam", s) for s in seams], surf=COWL)
+    dark, rec_reg = {"vent_dark": [], "inlet_dark": []}, {}
+    for kind, r in RECESSES:
+        hole, m = cut(COWL, m, lambda P, uv, r=r: r.g(P))
+        recess_parts(kind, r, hole, rec_reg, dark)
+    reg = FU.paint(m, extra=[("seam", s) for s in seams], surf=COWL)
+    for nm, L in rec_reg.items():
+        reg[nm] = Mesh.merge([Mesh(q.V, q.F, q.N) for q in ([reg[nm]] if nm in reg else []) + L])
+    for nm, L in dark.items():
+        reg[nm] = Mesh.merge(L)
     lip = surf_grid(_lip, np.linspace(0, np.pi, 25), 256, np.array([-1.0, 0, 0.2]))
     return reg, Mesh.merge([Mesh(lipband.V, lipband.F, lipband.N), Mesh(lip.V, lip.F, lip.N)])
 
@@ -216,7 +393,10 @@ def build_nozzle():
     zc = float(G.nac_zc(G.NAC_X1)) + 0.028
     plug = revolve([(0.0, 0.0), (0.0, 0.080), (0.10, 0.074), (0.20, 0.050), (0.28, 0.018), (0.30, 0.0)], n=40,
                    axis_origin=(G.NAC_X1 - 0.41, 0, zc), axis_dir=(1, 0, 0))
-    back = disk((G.NAC_X1 - 0.418, 0, zc), (1, 0, 0), 0.17, n=48)
+    # the dark end of the duct, with rings of vertices (a plain disc has them only under the plug and outside the wall, where nothing sees them)
+    back = revolve([(0.0, r) for r in (0.0, 0.05, 0.085, 0.105, 0.125, 0.145, 0.158, 0.170)], n=48, axis_origin=(G.NAC_X1 - 0.418, 0, zc), axis_dir=(1, 0, 0))
+    if back.N[:, 0].mean() < 0:
+        back = back.flipped()
     lobes = []
     for k in range(12):   # mixer lobes [inf: FJ33 'exhaust mixer' (TCDS E3GL)]
         a = 2 * np.pi * k / 12
@@ -257,7 +437,8 @@ def build_pylon():
     k = 48
     phis = np.linspace(0, 2 * np.pi, k, endpoint=False)
     out = []
-    for xs, hwf in ((np.linspace(5.975, 6.60, 22), lambda x: 0.19 * np.sqrt(np.clip((x - 5.975) / 0.22, 0, 1) * (2 - np.clip((x - 5.975) / 0.22, 0, 1)))),
+    # (stations close together at the rounded nose, which is shut: it began with a 6 mm slit)
+    for xs, hwf in ((5.975 + 0.625 * (1 - np.cos(np.linspace(0, np.pi / 2, 34))), lambda x: 0.19 * np.sqrt(np.clip((x - 5.975) / 0.22, 0, 1) * (2 - np.clip((x - 5.975) / 0.22, 0, 1)))),
                     (np.linspace(7.25, 7.960, 26), lambda x: np.interp(x, [7.25, 7.6, 7.9, 7.960], [0.17, 0.125, 0.060, 0.008]))):
         rows = []
         for x in xs:
@@ -265,7 +446,7 @@ def build_pylon():
             top = float(G.nac_zc(x) - G.nac_hh(x) * waist(x)) + (0.02 if x < 7 else 0.004)
             bot = crown - 0.06
             cy, cz = _se(phis, 3.0)
-            hw = max(float(hwf(x)), 0.003)
+            hw = max(float(hwf(x)), 0.0002)
             rows.append(np.stack([np.full(k, x), hw * cy, 0.5 * (top + bot) + max(0.5 * (top - bot), 0.004) * cz], 1))
         m = grid_surface(np.array(rows), close_v=True)
         i = np.argmax(m.V[:, 1])
@@ -300,31 +481,41 @@ def strake(sgn):
 
 
 def heat_shield():
-    """Stainless tray on the tail-cone spine below and behind the nozzle: a V closing between the tail roots [photos; inf: size]."""
-    x0, x1, h0 = 7.900, 8.560, 0.150
-    f = lambda P: np.maximum(np.maximum(x0 - P[:, 0], P[:, 0] - x1), (np.abs(P[:, 1]) - h0 * np.clip((x1 - P[:, 0]) / (x1 - x0), 0, 1) ** 0.85 - 0.004))
-    g = lambda P, uv: f(P)
-    m = FU.skin_patch(x0 - 0.02, x1 + 0.03, -0.11, 0.11, 0.022)
-    m = refine(FU.OML, m, [(g, 0.012)], levels=3)
-    m, _ = cut(FU.OML, m, g)
-    plate = FU.OML.finish(m, 0.0030)
-    edge = rim(plate, 0.0035)
+    """Stainless trough on the tail-cone spine below and behind the nozzle, its rivets and the two drain pipes in its upper corners [photo; inf: size]."""
+    t = TROUGH
+    S = Surf(_trough, du=5e-4, dv=2e-3, ulim=(t["x0"] - 0.004, t["x1"]), vlim=(-1, 1))
+    if S.N(np.array([[8.2, 0.1]]))[0, 2] < 0:
+        S.sign = -1.0
+    x = np.r_[np.linspace(t["x0"] - 0.004, 8.06, 12), np.linspace(8.08, t["x1"] - 0.005, 26)]
+    y = np.unique(np.r_[np.linspace(-1, -0.74, 7), np.linspace(-0.74, 0.74, 13), np.linspace(0.74, 1, 7)])
+    tray = S.grid(x, y)
+    # front wall under the cowl
+    xf = np.full(41, t["x0"])
+    sv = np.linspace(-1, 1, 41)
+    lo = _trough(np.stack([xf, sv], 1))
+    up = np.stack([xf, lo[:, 1], crown_z(xf, np.abs(lo[:, 1]))], 1)
+    wall = grid_surface(np.array([up, lo]))
+    wall = wall if wall.N[:, 0].mean() > 0 else wall.flipped()
     riv = []
-    for x in np.linspace(x0 + 0.05, x1 - 0.12, 8):
-        for s in (-1, 1):
-            y = s * (h0 * ((x1 - x) / (x1 - x0)) ** 0.85 - 0.014)
-            c = np.array([x, y, float(crown_z(x, abs(y))) + 0.0032])
-            riv.append(disk(c, (0, 0.1 * s, 1), 0.0035, n=8))
-    pipes = [sweep_tube(np.array([[7.90, s * 0.158, float(crown_z(7.9, 0.158)) + 0.012], [7.985, s * 0.154, float(crown_z(7.98, 0.154)) + 0.016]]), 0.011, n=14)
-             for s in (-1, 1)]
-    return Mesh.merge([Mesh(plate.V, plate.F, plate.N), edge]), Mesh.merge(riv), Mesh.merge(pipes)
+    for xr in np.linspace(8.045, 8.440, 7):
+        for s_ in (-0.60, 0.60):
+            q = np.array([[xr, s_]])
+            riv.append(disk(S.P(q)[0] + 0.0006 * S.N(q)[0], S.N(q)[0], 0.0036, n=8))
+    pipes = []
+    for s_ in (-1, 1):
+        q0, q1 = (np.array([xx, s_ * yy, float(crown_z(xx, yy)) + dz]) for xx, yy, dz in ((7.90, 0.152, 0.010), (7.985, 0.146, 0.013)))
+        pipes.append(sweep_tube(np.array([q0, q1]), 0.0105, n=16))
+        d = unit((q1 - q0)[None])[0]
+        pipes.append(sweep_tube(np.array([q1, q0 + d * 0.02]), 0.0082, n=16).flipped())        # the bore
+    ends = Mesh.merge([disk(np.array([7.93, s_ * 0.1499, float(crown_z(7.93, 0.1499)) + 0.0110]), (1, 0, 0.03), 0.0085, n=16) for s_ in (-1, 1)])
+    return Mesh.merge([Mesh(tray.V, tray.F, tray.N), wall]), Mesh.merge(riv), Mesh.merge(pipes), ends
 
 
 def build(parts):
     reg, lip = build_cowl()
     dlip, duct = build_duct()
     nlip, wall, plug, back = build_nozzle()
-    tray, rivets, pipes = heat_shield()
+    tray, rivets, pipes, bores = heat_shield()
     up = LV.SLOT_MATERIAL["upper"]
     p = Part("nacelle", "Engine nacelle, inlet & exhaust (FJ33-5A)", "powerplant", group="Powerplant",
              material_note="Composite cowls; bleed-air heated polished inlet lip; round nozzle over a stainless tray",
@@ -337,7 +528,7 @@ def build(parts):
     p.add(Mesh.merge([lip, dlip]), "inlet_lip").add(duct, "inlet_dark").add(nlip, "exhaust").add(wall, "exhaust_soot")
     p.add(plug, "exhaust_soot").add(back, "inlet_dark").add(fore, up).add(aft, LV.SLOT_MATERIAL["lower"])
     p.add(Mesh.merge([strake(-1), strake(1)]), "antenna_white")
-    p.add(tray, "exhaust_tray").add(rivets, "steel_dark").add(pipes, "exhaust_polished")
+    p.add(tray, "exhaust_tray").add(rivets, "steel_dark").add(pipes, "exhaust_polished").add(bores, "exhaust_soot")
     parts[p.id] = p
     hub, blades, face = build_fan()
     f = Part("fan", "FJ33-5A fan & spinner", "powerplant",
@@ -351,4 +542,4 @@ def build(parts):
     parts[fb.id] = fb
 
 
-del cylinder, regions, unit, ribbon
+del cylinder, regions, ribbon

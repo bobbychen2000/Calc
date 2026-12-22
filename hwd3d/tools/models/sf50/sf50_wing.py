@@ -6,6 +6,7 @@ generators, aileron fences, static wicks.  Skins are analytic surfaces cut in pa
 """
 from __future__ import annotations
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from sf50_kernel import (Mesh, planar_cap, grid_surface, box, trim, cylinder, sdf2d, poly_sdf,
                          sweep_tube, Section, curve_patch, closed_body, bezier, cos_pts, naca230xx,
@@ -43,7 +44,8 @@ def wing_point(y, x, z):
     c = G.wing_chord(y) + G.te_fillet(y)
     tw = twist_at(y)
     cs, sn = np.cos(tw), np.sin(tw)
-    return np.stack([G.wing_x_le(y) + (x * cs + z * sn) * c, y, G.wing_z_le(y) + (-x * sn + z * cs) * c], -1)
+    z = z * (1 + G.root_thick(y))
+    return np.stack([G.wing_x_le(y) + (x * cs + z * sn) * c, y, G.wing_z_le(y) + (-x * sn + z * cs) * c + G.te_lift(y) * np.clip(x, 0, 1) ** 5], -1)
 
 
 def af_z(y, w):
@@ -370,8 +372,8 @@ def root_lines():
         a, b = np.where(ins, a, mid), np.where(ins, mid, b)
     ys = 0.5 * (a + b)
     x = w * w
-    up = np.interp(x, [0, 0.08, 0.35, 0.7, 0.85, 1.0], [0.105, 0.135, 0.170, 0.230, 0.290, 0.350])
-    lo = np.interp(x, [0, 0.10, 0.30, 0.75, 1.0], [0.105, 0.070, 0.045, 0.050, 0.100])
+    up = np.interp(x, [0, 0.08, 0.35, 0.65, 0.85, 1.0], [0.105, 0.135, 0.170, 0.195, 0.165, 0.105])
+    lo = np.interp(x, [0, 0.10, 0.30, 0.75, 1.0], [0.105, 0.070, 0.045, 0.050, 0.070])
     return w, ys, ys + np.where(w >= 0, up, lo)
 
 
@@ -403,19 +405,19 @@ def root_fillet():
         N2 = -N2
     # smooth the normal round the leading edge and add the fan behind the trailing edge
     x = w * w
-    d = np.where(w >= 0, np.interp(x, [0, 0.05, 0.3, 0.7, 1.0], [0.215, 0.200, 0.180, 0.215, 0.225]),
+    d = np.where(w >= 0, np.interp(x, [0, 0.05, 0.3, 0.7, 1.0], [0.215, 0.200, 0.180, 0.170, 0.095]),
                  np.interp(x, [0, 0.05, 0.25, 0.7, 1.0], [0.215, 0.150, 0.060, 0.050, 0.060]))
     m = 40
     au, al = np.arctan2(N2[-1, 1], N2[-1, 0]), np.arctan2(N2[0, 1], N2[0, 0])
     ang = np.linspace(au, al, m + 2)[1:-1]
     q = np.linspace(0, 1, m + 2)[1:-1]
-    dd = (1 - q) * d[-1] + q * d[0] + 0.30 * np.sin(np.pi * q) ** 2
+    dd = (1 - q) * d[-1] + q * d[0] + 0.10 * np.sin(np.pi * q) ** 2
     yt = (1 - q) * yf[-1] + q * yf[0]
     Se = (1 - q)[:, None] * S[-1] + q[:, None] * S[0]
     fe = _wing(np.stack([yt, np.ones(m)], 1))
     te = _inboard(yt, np.full(m, 0.999))
     # behind the trailing edge the fairing leaves the wing aft, not inboard: a tail cone instead of a pinched fan
-    th = np.radians(80.0) * np.sin(np.pi * q) ** 1.5
+    th = np.radians(45.0) * np.sin(np.pi * q) ** 1.5
     te = unit(np.cos(th)[:, None] * te + np.sin(th)[:, None] * np.array([1.0, 0, 0.10]))
     S = np.vstack([S, Se, S[:1]])
     foot = np.vstack([foot, fe, foot[:1]])
@@ -439,6 +441,21 @@ def root_fillet():
     v = S - top
     tt = unit(v - np.sum(v * nf, 1)[:, None] * nf)
     fl = Fillet(foot, tf, top, tt, 0.60, 0.50)
+    # the surface must stay outside the skin it runs onto: behind the trailing edge it dipped under it for part of its way (15 mm) and came out again, a crumpled end.
+    # Where it would, its tangent at the wing turns away from the body
+    P1 = fl.ctrl[1](fl.c)
+    v = np.linspace(0.08, 0.94, 22)
+    away = np.vstack([unit(nf[:n] - np.sum(nf[:n] * WING.N(np.stack([yf, w], 1)), 1)[:, None] * WING.N(np.stack([yf, w], 1))), nf[n:]])
+    for _ in range(12):
+        F = np.array([G.fus_implicit(fl._fn(np.stack([fl.c, np.full_like(fl.c, a)], 1))) - 0.002 * np.sin(np.pi * a) for a in v])
+        h = np.maximum(0, -F.min(0))
+        if h.max() < 2e-4:
+            break
+        h = np.array([h[max(0, i - 3):i + 4].max() for i in range(len(h))])
+        for _ in range(8):
+            h[1:-1] = (h[:-2] + 2 * h[1:-1] + h[2:]) / 4
+        P1 += away * (1.6 * h)[:, None]
+        fl.ctrl[1] = PchipInterpolator(fl.c, P1)
     return fl.orient((0.75 * n / (n + m), 0.5), np.array([0.0, 0.6, 0.8]))
 
 
@@ -453,7 +470,9 @@ def boot_g(P, uv):
 
 
 def build_right():
-    ys = np.unique(np.r_[np.linspace(0.62, 1.10, 11), G.Y_FLAP[0], span_stations(1.30, 3.38, 0.14), G.Y_FLAP[1], G.Y_AIL[0], span_stations(3.70, 5.20, 0.14),
+    # (the skin starts well inside the fairing's foot everywhere, also at the trailing edge where the fuselage has narrowed: started at BL 0.62 it left a
+    # wedge-shaped hole, 0.16 m wide at the trailing edge, open to the fuselage side between lower skin and fairing)
+    ys = np.unique(np.r_[np.linspace(0.30, 0.62, 8), np.linspace(0.62, 1.10, 11), G.Y_FLAP[0], span_stations(1.30, 3.38, 0.14), G.Y_FLAP[1], G.Y_AIL[0], span_stations(3.70, 5.20, 0.14),
                          G.Y_AIL[1], 5.40, G.Y_TIPCAP])
     m = WING.grid(ys, np.linspace(-1, 1, 97))
     ax = lambda uv: uv[:, 1] ** 2
@@ -465,7 +484,8 @@ def build_right():
                                         (np.where(uv[:, 1] >= 0, x_up, x_lo) - ax(uv)) * chord(P))
     g_flap = cut_g(*G.Y_FLAP, G.FLAP_X_LO, G.FLAP_X_LIP)
     g_ail = cut_g(*G.Y_AIL, xl_a, xu_a)
-    g_foot = lambda P, uv: P[:, 1] - (foot_y(uv[:, 1]) - 0.015)
+    # (4 mm of overlap under the fairing's foot: both lie in one plane there, and with 15 mm of it the wing showed through the fairing in dashes)
+    g_foot = lambda P, uv: P[:, 1] - (foot_y(uv[:, 1]) - 0.004)
     g_well = lambda P, uv: np.where(uv[:, 1] < 0, main_opening_sdf(P[:, 0], P[:, 1]), BIG)
     cap = (4.02, 0.30)                               # fuel filler cap (BL, chord share) [inf: photos]
     pc = wing_point(np.array([cap[0]]), np.array([cap[1]]), af_z(np.array([cap[0]]), np.sqrt(np.array([cap[1]]))))[0]
@@ -477,7 +497,7 @@ def build_right():
     _, m = cut(WING, m, g_foot)
     hole, m = cut(WING, m, g_well)
     reg = regions(WING, m, [("deice_boot", boot_g), ("strip_grey", lambda P, uv: np.maximum(g_cap(P, uv), -g_cap(P, uv) - 0.012)),
-                            ("metal", g_cap)], "paint")
+                            ("metal", g_cap), ("under", lambda P, uv: uv[:, 1])], "paint")
     out = {"reg": reg, "ribs": [], "cove": [], "well_edge": rim(hole, 0.020)}
     yf = span_stations(*G.Y_FLAP, 0.12)
     out["cove"].append(curve_patch(section_at, yf, flap_cove, outward_hint=lambda s: s.e_c))
@@ -508,11 +528,22 @@ def wing_surface_z(x, y, upper=False):
     return wing_point(y, w * w, af_z(y, w))[..., 2]
 
 
+def add_split(p, m, top, under):
+    """A closed control surface or fairing: faces that look down in the paint of the undersides."""
+    if top == under:
+        return p.add(m, top)
+    lo = m.face_normals()[:, 2] < 0
+    for k, mat in ((~lo, top), (lo, under)):
+        if k.any():
+            p.add(Mesh(m.V, m.F[k], m.N), mat)
+    return p
+
+
 def build(parts):
     R = build_right()
     TX = tip_parts()
     FL = root_fillet()
-    fm = FL.surf.grid(np.linspace(0, 1, 150), np.linspace(0, 1, 17))
+    fm = FL.surf.grid(np.linspace(0, 1, 301), np.linspace(0, 1, 33))   # (15 mm: the clear coat mirrors straight shadow edges here, and 30 mm drew them wavy)
     # well liner: a shallow dish above the lower-skin opening (right side)
     xs = np.linspace(4.90, 5.62, 40)
     ysl = np.linspace(WELL_C[1] - WELL_R - 0.02, 1.70, 44)
@@ -524,9 +555,15 @@ def build(parts):
     dish = trim(dish, main_opening_sdf(dish.V[:, 0], dish.V[:, 1]) - 0.02, "negative")
     from sf50_fuselage import paint, paint_fields, imprint_paint
     surf = FL.surf
-    fm = imprint_paint(refine(surf, fm, paint_fields(surf), levels=2), surf)
-    fil = paint(fm, surf=surf)
-    wm = LV.LIVERY.wing_material()
+    # the fairing's lower half, from the leading edge round to the point of its tail, is belly; the edge of the light belly runs on from there (sf50_livery.py `belly`)
+    u_le, u_te = float(FL.c[100]) - 0.0015, float(FL.c[200 + np.argmax(FL.ctrl[3](FL.c)[200:, 0])])
+    under = lambda P, uv: np.minimum(uv[:, 0] - u_le, u_te - uv[:, 0]) * FL.length
+    if LV.LIVERY.L["belly"]:                         # ahead of the wing and behind it the edge on the body runs on across the fairing
+        side = under
+        under = lambda P, uv: np.where((P[:, 0] < 4.60) | ((uv[:, 0] > FL.c[200]) & (P[:, 0] > 6.70)), LV.LIVERY.belly(P), side(P, uv))
+    fm = imprint_paint(refine(surf, fm, paint_fields(surf, under), levels=2), surf)
+    fil = paint(fm, surf=surf, belly=under)
+    wm, um = LV.LIVERY.wing_material(), LV.LIVERY.under_material()
     for side, sgn in (("R", 1), ("L", -1)):
         mir = (lambda m: m) if sgn > 0 else (lambda m: m.mirrored_y())
         p = Part(f"wing_{side}", f"{'Right' if sgn > 0 else 'Left'} wing", "wing", group="Wing",
@@ -536,10 +573,10 @@ def build(parts):
                        "LE sweep": f"{np.degrees(G.LE_SWEEP):.2f} deg [inf]", "dihedral": f"{np.degrees(G.DIHEDRAL):.1f} deg [inf]",
                        "area": f"{G.WING_AREA} m2 (TCDS)"})
         for mat, me in R["reg"].items():
-            p.add(mir(me), wm if mat == "paint" else mat)
+            p.add(mir(me), {"paint": wm, "under": um}.get(mat, mat))
         for mat, me in fil.items():
             p.add(mir(me), mat)
-        p.add(mir(Mesh.merge(R["ribs"] + R["cove"])), wm).add(mir(dish), "gear_bay").add(mir(R["well_edge"]), wm)
+        p.add(mir(Mesh.merge(R["ribs"] + R["cove"])), wm).add(mir(dish), "gear_bay").add(mir(R["well_edge"]), um)
         tm = LV.LIVERY.tip_material()
         p.add(mir(TX["skin"]), tm).add(mir(TX["edge"]), tm).add(mir(TX["band"]), LV.SLOT_MATERIAL["pin"]).add(mir(TX["rims"]), "black")
         p.info["tip"] = ("upswept tip: leading edge raked aft %.0f %% of the chord under the lens, lower surface swept up to a thin top edge, "
@@ -558,22 +595,29 @@ def hinge_line(y0, y1, xc, zc_fn=None):
     return ha, hb
 
 
-def canoe(y, x0=0.46, x1=1.085, depth=0.086, half=0.037):
-    """Flap-track fairing: a slender drop under the wing, deepest at 60 % of its length, pointed aft [inf: photos]."""
+CANOE = dict(at=0.795, length=0.430, depth=0.122, half=0.043)   # centre (chord share), metres [inf: photographs]
+
+
+def canoe(y):
+    """Flap-track fairing: a short, deep half-moon under the flap, flat against the lower surface, its lower edge rounded [obs: photographs west-coast-jet
+    0179 and air-to-air 08, looked at only; inf: size]."""
     sec = section_at(y)
-    n, k = 40, 28
+    o = CANOE
+    k_ = float(sec.chord) / 1.60                       # a little smaller outboard
+    L, D, H = o["length"] * k_ ** 0.5, o["depth"] * k_ ** 0.5, o["half"] * k_ ** 0.3
+    n, k = 44, 36
     t = 0.5 * (1 - np.cos(np.linspace(0, np.pi, n)))
-    shape = (t ** 0.85) * (1 - t) ** 0.95
-    shape /= shape.max()
-    rows = []
     a = np.linspace(0, 2 * np.pi, k, endpoint=False)
-    for ti, s in zip(t, shape):
-        x = x0 + (x1 - x0) * ti
-        z = float(sec.airfoil.lower(min(x, 1.0)))
-        p = sec.point(np.array(x), np.array(z))
-        c = np.array([p[0], y, p[2] + 0.012 * s])
-        rows.append(np.stack([np.full(k, c[0]), c[1] + half * s * np.cos(a),
-                              c[2] + np.where(np.sin(a) < 0, depth, 0.02) * s * np.sin(a)], 1))
+    rows = []
+    for ti in t:
+        x = o["at"] + (ti - 0.5) * L / sec.chord
+        p = sec.point(np.array(x), np.array(float(sec.airfoil.lower(min(x, 1.0)))))
+        q = max(4 * ti * (1 - ti), 0.0)
+        deep = D * q ** 0.60 * (0.94 + 0.12 * ti)      # the deepest point a little behind the middle
+        wide = H * q ** 0.52
+        cs, sn = np.cos(a), np.sin(a)
+        r = (np.abs(cs) ** 2.3 + np.abs(sn) ** 2.3) ** (-1 / 2.3)
+        rows.append(np.stack([np.full(k, p[0]), y + wide * r * cs, p[2] + 0.004 + np.where(sn < 0, deep + 0.004, 0.012 * q) * r * sn], 1))
     m = grid_surface(np.array(rows), close_v=True)
     low = np.argmin(m.V[:, 2])
     if m.N[low, 2] > 0:
@@ -583,7 +627,7 @@ def canoe(y, x0=0.46, x1=1.085, depth=0.086, half=0.037):
 
 def build_controls(parts, R, side, sgn, mir):
     m = lambda v: np.asarray(v) * [1, sgn, 1]
-    wm = LV.LIVERY.wing_material()
+    wm, um = LV.LIVERY.wing_material(), LV.LIVERY.under_material()
     # single-slotted flap on a drop hinge below the lower surface [inf: hinge position]; TCDS: 15 deg (50 %), 39 deg (100 %)
     ha, hb = hinge_line(G.Y_FLAP[0], G.Y_FLAP[1], 0.80, lambda s: float(s.airfoil.lower(0.80)) - 0.065)
     ha, hb = m(ha), m(hb)
@@ -593,7 +637,7 @@ def build_controls(parts, R, side, sgn, mir):
                         settings=[0, 15, 39]),
              group="Flight controls", material_note="Aluminium (Wikipedia: 'primary flight control surfaces and wing flaps are aluminum')",
              info={"deflection": "UP 0, 50 % 15.0 deg, 100 % 39.0 deg (FAA TCDS A00018CH)", "span": f"BL {G.Y_FLAP[0]}-{G.Y_FLAP[1]} [inf]"})
-    f.add(mir(R["flap"]), wm)
+    add_split(f, mir(R["flap"]), wm, um)
     # flap-track canoes: the nose is fixed to the wing, the tail rides on the flap (split at the shroud, closed by bulkheads)
     fore, aft = [], []
     for y in (1.42, 2.46, 3.40):
@@ -605,10 +649,10 @@ def build_controls(parts, R, side, sgn, mir):
             for loop in boundary_loops(m_):
                 if len(loop) > 8 and np.ptp(m_.V[loop, 0]) < 1e-3:
                     lst.append(planar_cap(m_.V[loop], (sg, 0, 0)))
-    f.add(mir(Mesh.merge(aft)), wm)
+    f.add(mir(Mesh.merge(aft)), um)
     fx = Part(f"flap_fairings_{side}", f"{'Right' if sgn > 0 else 'Left'} flap-track fairings, aileron fence", "controls_wing",
-              group="Wing", material_note="Three slender canoes per side, their tails on the flap [obs: photos; inf: stations, size]")
-    fx.add(mir(Mesh.merge(fore)), wm)
+              group="Wing", material_note="Three short half-moon fairings per side, their aft halves on the flap [obs: photos; inf: stations, size]")
+    fx.add(mir(Mesh.merge(fore)), um)
     parts[fx.id] = fx
     parts[f.id] = f
     # aileron + tab: left = roll trim tab (TCDS 'LH Aileron Trim' +-10 deg, AFM 'LH Aileron, Roll Trim Tab'),
@@ -622,7 +666,7 @@ def build_controls(parts, R, side, sgn, mir):
               pivot=dict(origin=ha.tolist(), axis=axis.tolist(), kind="aileron", range=[-15.0, 11.5], sign=sgn),
               group="Flight controls", material_note="Aluminium, sealed gap",
               info={"deflection": "UP 15.0, DOWN 11.5 deg (FAA TCDS A00018CH)", "span": f"BL {G.Y_AIL[0]}-{G.Y_AIL[1]} [inf]"})
-    ai.add(mir(body), wm)
+    add_split(ai, mir(body), wm, um)
     parts[ai.id] = ai
     ta, tb = m(ta), m(tb)
     tax = (tb - ta) / np.linalg.norm(tb - ta) * sgn
@@ -634,7 +678,7 @@ def build_controls(parts, R, side, sgn, mir):
         tp = Part(f"ail_tab_{side}", "Right aileron roll servo tab", "controls_wing", parent=ai.id,
                   pivot=dict(origin=ta.tolist(), axis=tax.tolist(), kind="tab", gearing=-0.5, range=[-12.0, 12.0]),
                   group="Flight controls", material_note="Servo tab (AFM walk-around) [inf: gearing]")
-    tp.add(mir(tabm), wm)
+    add_split(tp, mir(tabm), wm, um)
     parts[tp.id] = tp
     wicks = []
     for yy in (G.Y_AIL[0] + 0.85, G.Y_AIL[0] + 1.25, G.Y_AIL[1] - 0.10):     # static wicks (AFM 'Static Wicks')
@@ -671,7 +715,7 @@ def build_tip_lights(wing_part, TX, side, sgn, mir):
 
 
 def build_wing_details(p, fair, sgn, mir):
-    wm = LV.LIVERY.wing_material()
+    wm, um = LV.LIVERY.wing_material(), LV.LIVERY.under_material()
     # heated pitot probe: a painted streamlined mast, a metal elbow and a forward tube (AFM 'Wing Tip ... Pitot Probe') [photos]
     y = 5.30
     sec = section_at(y)
@@ -689,7 +733,7 @@ def build_wing_details(p, fair, sgn, mir):
     path = np.array([[base[0] + 0.004, y, z1], [base[0] + 0.004, y, z1 - 0.030], [base[0] - 0.006, y, z1 - 0.050],
                      [base[0] - 0.030, y, z1 - 0.060], [base[0] - 0.110, y, z1 - 0.060]])
     tube = sweep_tube(path, 0.0165, n=16, scale=np.array([1.0, 1.0, 0.85, 0.58, 0.45]))
-    p.add(mir(mast), wm).add(mir(tube), "steel")
+    p.add(mir(mast), um).add(mir(tube), "steel")
     p.add(mir(disk(path[-1] + [-0.0005, 0, 0], (-1, 0, 0), 0.0045, n=12)), "black")
     # wing-root vortex generator: a half-moon plate in the body colour on the lower fuselage ahead of the wing root (AFM 'Wing Root Vortex
     # Generator') [obs: photos; inf: station, size]
@@ -705,7 +749,7 @@ def build_wing_details(p, fair, sgn, mir):
     top = top if top.N[:, 2].mean() > 0 else top.flipped()
     bot = bot if bot.N[:, 2].mean() < 0 else bot.flipped()
     edge = grid_surface(np.array([out + [0, 0, 0.001], out - [0, 0, 0.001]]))
-    p.add(mir(Mesh.merge([top, bot, edge])), wm)
+    p.add(mir(Mesh.merge([top, bot, edge])), um)
     # small vanes on the upper surface behind the boot at the root, aileron fence (AFM 'Aileron Fence (if installed)') [inf]
     vg = []
     for k, yy in enumerate((1.16, 1.22, 1.28, 1.34)):

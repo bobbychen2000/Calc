@@ -171,6 +171,14 @@ function angles(p, fwd, right, up) {
   const f = v[0] * fwd[0] + v[1] * fwd[1] + v[2] * fwd[2], r = v[0] * right[0] + v[1] * right[1] + v[2] * right[2], u = v[0] * up[0] + v[1] * up[1] + v[2] * up[2];
   return { az: Math.atan2(r, f) / DEG, el: Math.asin(clamp(u / d, -1, 1)) / DEG };
 }
+/** Intensity (cd) of a beam of `cd` with the half-angle `half` (deg) seen `off` deg from its axis: full inside, 10 dB less for every further half-angle (−20 dB at 3 ×; I),
+ *  down to the glow of the lit lens itself (LENS_CD x cos; I), which ends abeam. Until OD5's review it was cut to nothing at 3 × half, where 1 % of a landing
+ *  light is still 7,700 cd: the glare of an aircraft passing a fixed camera went out from one frame to the next. */
+export const LENS_CD = 150;
+export function beamIntensity(off, cd, half) {
+  if (off <= half) return cd; if (off >= 90) return 0;
+  return cd * Math.pow(10, -(off - half) / half) + Math.min(LENS_CD, 0.01 * cd) * Math.cos(off * DEG) * clamp((off - half) / half, 0, 1);
+}
 /** Sprite records for one aircraft. L = world light anchors {navL, navR, tail, beaconTop, beaconBot, strobeL, strobeR,
  *  landL, landR, taxi}, axes = {fwd, right, up} world unit vectors, on = light states, seed = per-aircraft phase offset (s),
  *  t = time (s). All records carry phys: true (physical intensity day and night: js/three/renderer3.js draws them at
@@ -209,9 +217,7 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
   const beamCd = (p, dir, cd, hw, vw) => {
     if (!viewer) return cd;
     const v = [viewer[0] - p[0], viewer[1] - p[1], viewer[2] - p[2]]; const d = Math.hypot(v[0], v[1], v[2]) || 1;
-    const c = (v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2]) / d; const off = Math.acos(clamp(c, -1, 1)) / DEG;
-    const half = (hw + vw) / 4;                                           // mean half-angle of the beam (I: circular)
-    return off <= half ? cd : off <= 3 * half ? cd * Math.pow(10, -2 * (off - half) / (2 * half)) : 0;   // −20 dB at 3× (I)
+    return beamIntensity(Math.acos(clamp((v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2]) / d, -1, 1)) / DEG, cd, (hw + vw) / 4);   // mean half-angle of the beam (I: circular)
   };
   if (on.landing && axes.landDir) for (const p of [L.landL, L.landR]) put(p, [1, 0.95, 0.85], beamCd(p, axes.landDir, LANDING_CD, LANDING_BEAM[0], LANDING_BEAM[1]), 0.35, { beam: 'landing' });
   if (on.taxi && gearDown > 0.5 && axes.taxiDir && L.taxi) put(L.taxi, [1, 0.96, 0.9], beamCd(L.taxi, axes.taxiDir, TAXI_CD, 20, 20), 0.3, { beam: 'taxi' });

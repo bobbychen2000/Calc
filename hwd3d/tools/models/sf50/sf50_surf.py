@@ -113,10 +113,13 @@ class Surf:
             f0 = f(P)
             a, b, w = self._d(uv, 0, self.du, self.ulim)
             Pa, Pb = self.P(a), self.P(b)
-            Pu, fu = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0]
+            Pu, fu, h_u = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0], w[:, 0]
             a, b, w = self._d(uv, 1, self.dv, self.vlim)
             Pa, Pb = self.P(a), self.P(b)
-            Pv, fv = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0]
+            Pv, fv, h_v = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0], w[:, 0]
+            # a field with a jump (BIG outside its validity) divided by the "gradient" across the jump came out near 0: a stray 33 mm piece
+            # of panel line stood on the nose where the parachute cover's field starts.  A step is no slope: such points keep the plain value
+            fu, fv = np.where(np.abs(fu * h_u) > 0.5, 0.0, fu), np.where(np.abs(fv * h_v) > 0.5, 0.0, fv)
             E, F_, G_ = np.sum(Pu * Pu, 1), np.sum(Pu * Pv, 1), np.sum(Pv * Pv, 1)
             D = np.maximum(E * G_ - F_ * F_, 1e-18)
             g2 = (G_ * fu * fu - 2 * F_ * fu * fv + E * fv * fv) / D
@@ -212,6 +215,11 @@ def cut(surf, m, g, joined=False):
     """Split m along g = 0 -> (part with g < 0 | None, part with g >= 0 | None); the cut points lie on the surface."""
     if m is None or m.nf == 0:
         return m if joined else (None, None)
+    # the cut points are evaluated on the surface itself, so a mesh that has been lifted off it (Surf.finish(m, lift)) must be cut before the lift: cut
+    # after it, the cabin door's inner skin had its cut vertices on the outer one and showed through it as hairlines round the window
+    q = np.linspace(0, len(m.V) - 1, min(len(m.V), 40)).astype(int)
+    if np.abs(surf.P(m.UV[q]) - m.V[q]).max() > 2e-4:
+        raise ValueError("cut(): the mesh does not lie on the surface it is cut on (lifted before the cut?)")
     f = g(m.V, m.UV)
     if joined and ((f < 0).all() or (f >= 0).all()):
         return m

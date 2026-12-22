@@ -14,7 +14,7 @@
 //           groundRef (ground y under the aircraft for the contact occlusion of the acobj shader; null = off)
 //   Until the model is ready (or if it fails to load) the drawable delegates to a GaAircraft placeholder of the same
 //   dims record, so an aircraft is never invisible.
-//   installAircraftPrograms(R)   registers 'acglass' (alpha-blended glass / clear lenses / propeller disc) and 'acobj'
+//   installAircraftPrograms(R)   registers 'acglass' (alpha-blended glass / clear lenses), 'acdisc' (propeller disc) and 'acobj'
 //     (opaque aircraft surfaces: the glTF metallic-roughness BRDF, cabin lit through its openings, self-lit displays; OD4). Without them everything is drawn
 //     with the obj program and the glass is opaque (dark, glossy: still reflective, no interior).
 //
@@ -24,12 +24,17 @@
 // three.js draws a transparent double-sided material). Propeller: when it turns faster than PROP_BLUR
 // rad/s, the blade groups fade out and a blurred disc (radial profile + five soft blade sectors that drift at a slow
 // apparent rate) fades in - a picture of a 30-fps camera, not physics [inf]; the hub / spinner keeps its true angle.
-import { Mesh, Program, defineChunk } from '../gl.js';
+// OD5 (2026-12-22, docs/phase3_models.md section 16; the newest PC-12): 'acobj' shades KHR_materials_clearcoat / _specular as three.js r160's
+// MeshPhysicalMaterial, takes the baked ambient visibility of the exterior and the baked window light of the cabin, mirrors the pavement with the
+// aircraft's own shadow on it, and filters its own shadow smoothly; vertices are 20 bytes with a material table (AC_VS, AcMesh); a model
+// file's far and shadow levels are drawn where they cannot be told from the near one (FAR_*); parts of one state only (tyres, blade cuffs:
+// items() `shown`); the disc's colour and density per radius come from the blades (program 'acdisc').
+import { gl, Mesh, Program, defineChunk, texture } from '../gl.js';
 import { m4 } from '../math.js';
 import { GaAircraft } from './placeholder.js';
 import { Kinematics, DEFAULT_STATE, xform, xdir, gearSequence } from './kinematics.js';
 import { aircraftSprites } from '../env/aircraft_lights.js';
-import { lampFlapX } from './glb.js';
+import { lampFlapX, octEncode } from './glb.js';
 import '../shaders/common.js';   // shader chunks 'common', 'shadow' (side effect: defineChunk)
 import '../shaders/ground.js';   // shader chunks 'vout', 'fout' (camera-relative clip + the colour / aux outputs)
 
@@ -50,16 +55,62 @@ float acGeomRough(vec3 n){ vec3 dxy = max(abs(dFdx(n)), abs(dFdy(n))); return ma
 uniform float uEnvSphere;   // 1: the env map holds the whole sphere (dev/studio.js); 0 (default): the sky, ground below the horizon
 uniform float uEnvLod0;     // minimum env-map blur (dev/studio.js: three's PMREM base blur); 0 in the app
 // the ground an aircraft sees: the HWD pavement (js/shaders/ground.js 'asph', albedo 0.295 / 0.285 / 0.258 - the world's
-// own pavement, NAIP-calibrated) lit by the sun (x 0.8: the aircraft's own shadow on it [inf]) and the sky; the renderer's
-// uGroundBounce assumes albedo 0.16 (generic terrain) and is kept for the world
-vec3 acGround(){ return vec3(0.295, 0.285, 0.258) * (uSunColor * max(uSunDir.y, 0.0) * 0.8 / PI + uSkyUp); }
-vec3 acEnv(vec3 R, float r){ float lod = max(r * 7.0, uEnvLod0); if (uEnvSphere > 0.5) return skyEnv(R, lod);
-  vec3 e = skyEnv(R.y < 0.0 ? vec3(R.x, -R.y * 0.3, R.z) : R, lod);
-  return R.y < 0.0 ? mix(e, acGround(), smoothstep(0.0, -0.25, R.y)) : e; }
+// own pavement, NAIP-calibrated) lit by the sun where the ground is in the sun and by the sky; the renderer's uGroundBounce assumes
+// albedo 0.16 (generic terrain) and is kept for the world.
+// OD5 (docs/phase3_models.md 16.3): near the ground (uGroundRef = its height) the share of it that is in the aircraft's own shadow is looked up in the
+// shadow map: where a reflected ray meets the ground (acEnv: a glossy side mirrors the shaded pavement under it and the sunlit pavement beyond), and
+// for the diffuse light at five points around the foot of the surface point (acSky). It was a constant 0.8.
+uniform float uGroundRef;   // ground height under the aircraft (render item field groundRef, set by the renderer per draw); -1e4 = far away / unknown
+const vec3 AC_PAVE = vec3(0.295, 0.285, 0.258);
+// cascade i at a point: shadow-map coordinates, w = 0 outside it
+vec4 acCasc(int i, vec3 p){ vec3 c = ((i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2) * vec4(p, 1.0)).xyz * 0.5 + 0.5;
+  return vec4(c, all(greaterThan(c.xy, vec2(0.004))) && all(lessThan(c.xy, vec2(0.996))) && c.z < 1.0 ? 1.0 : 0.0); }
+float acTap(int i, vec3 c){ return i == 0 ? texture(uShadow0, c) : i == 1 ? texture(uShadow1, c) : texture(uShadow2, c); }
+// the sun at a point on the ground: n filtered lookups on a disc of r metres (a blurred mirror image, or 1)
+float acSunAt(vec3 p, float r, int n){ float d = length(p - uCamPos);
+  for (int i = 0; i < 3; i++) { if (d >= uShadowSplits[i]) continue; vec4 c = acCasc(i, p); if (c.w < 0.5) continue; float s = 0.0, k = r / (uShadowTexel[i] * uShadowRes); c.z -= 0.0001 * float(i + 1);
+    for (int j = 0; j < n; j++) { float a = float(j) * 2.39996, q = n > 1 ? sqrt((float(j) + 0.5) / float(n)) * k : 0.0; s += acTap(i, vec3(c.xy + vec2(cos(a), sin(a)) * q, c.z)); }
+    return s / float(n); }
+  return 1.0; }
+// the aircraft's own shadow (OD5): 16 filtered lookups on a disc of 2.2 texels, a smooth edge where getShadow's five, turned at random per
+// pixel, left teeth and grain on close, grazing skins; the point is lifted off the skin by 1.5 texels + the shadow level's tolerance, and each lookup
+// compares with the depth of the skin's own plane at that lookup (g: depth per map unit along it), or a grazing sun scallops the shadow's edge
+float acShadow(vec3 wp, vec3 N, float dist, float NoL){ if (NoL <= 0.0) return 0.0;
+  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= 0.00004 * float(i + 2);
+    mat4 M = i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2; vec3 rx = vec3(M[0][0], M[1][0], M[2][0]), ry = vec3(M[0][1], M[1][1], M[2][1]), rz = vec3(M[0][2], M[1][2], M[2][2]);
+    float nz = dot(N, rz) / dot(rz, rz); vec2 g = -vec2(dot(N, rx) / dot(rx, rx), dot(N, ry) / dot(ry, ry)) / (abs(nz) < 1e-6 ? 1e-6 : nz);
+    float lim = 20.0 * length(rz) / length(rx); g *= min(1.0, lim / max(length(g), 1e-9));   // (at most 20 metres of depth per metre across: 3 deg off the light)
+    float wide = 2.2 * clamp(0.25 / NoL, 1.0, 3.0);   // a grazing sun stretches a texel over the skin: a wider disc, or its glint shows the map's steps
+    for (int j = 0; j < 16; j++) { float a = float(j) * 2.39996, q = sqrt((float(j) + 0.5) / 16.0) * wide / uShadowRes; vec2 o = vec2(cos(a), sin(a)) * q; s += acTap(i, vec3(c.xy + o, c.z + dot(g, o))); }
+    s /= 16.0; return (i == 2 ? mix(s, 1.0, smoothstep(uShadowSplits.z * 0.8, uShadowSplits.z, dist)) : s) * smoothstep(0.02, 0.16, NoL); }   // (the last 9 deg fade out: a map cannot say what a sun along the skin reaches)
+  return 1.0; }
+// Polished metal (an inlet lip, a spinner, an exhaust stack) does not ask the shadow map whether the spot of pavement it mirrors lies in the aircraft's shadow: on so tight a curve
+// the answer for one ray was a black thorn in the corner of the metal. It mirrors the whole apron at once, or the body beside it, and takes the apron's mean (main sets acMirror)
+bool acMirror = false;
+vec3 acPave(float sun, float sky){ return AC_PAVE * (uSunColor * max(uSunDir.y, 0.0) * sun / PI + uSkyUp * sky); }
+// share of the sky that reaches the ground close under the aircraft: half at a hand's breadth, all from 4 m on [inf]
+float acUnder(float h){ return 0.5 + 0.5 * smoothstep(0.2, 4.0, h); }
+bool acLow(vec3 wp){ return uGroundRef > -1000.0 && wp.y - uGroundRef < 15.0; }
+vec3 acEnv(vec3 wp, vec3 R, float r){ float lod = max(r * 7.0, uEnvLod0); if (uEnvSphere > 0.5) return skyEnv(R, lod);
+  if (R.y >= 0.0 && r < 0.02) return skyEnv(R, lod);
+  // the horizon as sharp as the surface is smooth (it was one 14-deg ramp for every roughness: no gloss coat mirrored a horizon)
+  float w = mix(0.03, 0.25, clamp(r * 1.6, 0.0, 1.0)), k = smoothstep(w * 0.35, -w, R.y);
+  vec3 e = skyEnv(R.y < 0.0 ? vec3(R.x, -R.y * 0.3, R.z) : R, lod); if (k <= 0.0) return e;
+  float sun = 1.0, sky = 1.0; if (acLow(wp)) { float t = (wp.y - uGroundRef) / max(-R.y, 0.02); if (t < 14.0) {   // farther away the coat's own blur and the small angle leave nothing of it
+      float far = smoothstep(5.0, 14.0, t); sun = mix(0.75, 1.0, far); sky = acUnder(t);
+      if (!acMirror) sun = mix(acSunAt(vec3(wp.x + R.x * t, uGroundRef + 0.01, wp.z + R.z * t), 0.02 + 0.5 * r * r * t + 0.015 * t, 6), 1.0, far); } }
+  return mix(e, acPave(sun, sky), k); }
 uniform vec3 uAmbSH[9];   // studio (uEnvSphere 1): E(N) / pi on [1, x, y, z, xy, yz, 3z^2 - 1, xz, x^2 - y^2], fitted to the room (dev/studio.js)
 vec3 acSky(vec3 N){ if (uEnvSphere > 0.5) return max(uAmbSH[0] + uAmbSH[1] * N.x + uAmbSH[2] * N.y + uAmbSH[3] * N.z + uAmbSH[4] * N.x * N.y
     + uAmbSH[5] * N.y * N.z + uAmbSH[6] * (3.0 * N.z * N.z - 1.0) + uAmbSH[7] * N.x * N.z + uAmbSH[8] * (N.x * N.x - N.y * N.y), vec3(0.0));
-  return mix(acGround(), mix(uSkyHorizon, uSkyUp, clamp(N.y, 0.0, 1.0)), 0.5 + 0.5 * N.y); }
+  return mix(acPave(1.0, 1.0), mix(uSkyHorizon, uSkyUp, clamp(N.y, 0.0, 1.0)), 0.5 + 0.5 * N.y); }
+// ... with the aircraft's own shadow on the ground it faces: five patches of it around the foot of the point, each as wide as the point is high (a point
+// lookup would throw the shadow's edge on the skin like a slide), and none of it left where the ground is far enough for acLow to end
+vec3 acSkyAt(vec3 wp, vec3 N){ if (uEnvSphere > 0.5 || !acLow(wp) || N.y > 0.96) return acSky(N);
+  float h = max(wp.y - uGroundRef, 0.02), q = h * 0.9, r = 0.1 + 0.55 * h; vec3 c = vec3(wp.x, uGroundRef + 0.01, wp.z) + vec3(N.x, 0.0, N.z) * h * 0.9;
+  float sun = 0.32 * acSunAt(c, r, 16) + 0.17 * (acSunAt(c + vec3(q, 0.0, q), r, 11) + acSunAt(c + vec3(-q, 0.0, q), r, 11) + acSunAt(c + vec3(q, 0.0, -q), r, 11) + acSunAt(c + vec3(-q, 0.0, -q), r, 11));
+  sun = mix(sun, 1.0, smoothstep(4.0, 14.5, h));
+  return mix(acPave(sun, acUnder(h)), mix(uSkyHorizon, uSkyUp, clamp(N.y, 0.0, 1.0)), 0.5 + 0.5 * N.y); }
 `);
 
 // ---------------------------------------------------------------- glass / disc program (own shader, same chunks as obj)
@@ -75,18 +126,54 @@ void main(){
   vWP = wp.xyz; vN = normalize(mat3(uModel) * aNrm); vCol = aCol; vExt = aExtra; vUV = aUV;
   emitClip(wp.xyz, (uPrevModel * vec4(aPos, 1.0)).xyz);
 }`;
+// OD5 (docs/phase3_models.md 16.2): the vertex form of the detailed models - 20 bytes a vertex (AcMesh below; 64 before) - and their material table: a
+// vertex carries the row of its material, the fragment shader reads the factors from the RGBA32F texture uMat (3 texels a row, materialTexels()):
+//   (base colour, alpha) (roughness, metallic, material id, specular factor) (clear coat, its roughness, image-light scale, dielectric F0)
+export const AC_VS = `
+#include <common>
+#include <vout>
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in uint aCol;   // position, octahedral normal, ambient (visibility, window light), material row
+uniform mat4 uModel; uniform mat4 uPrevModel;
+out vec3 vWP; centroid out vec3 vN; centroid out vec2 vAO; flat out int vMat;   // centroid: at the edge of a thin triangle the pixel centre lies outside it, and an extrapolated normal sparkles
+void main(){
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vec3 n = vec3(aNrm, 1.0 - abs(aNrm.x) - abs(aNrm.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+  vWP = wp.xyz; vN = normalize(mat3(uModel) * n); vAO = aUV; vMat = int(aCol);
+  emitClip(wp.xyz, (uPrevModel * vec4(aPos, 1.0)).xyz);
+}`;
+// Panel lines, pin-stripes and door seals ('acline'; round 1 of the OD5 review, docs/phase3_models.md 16.9). A 3.4 mm line is a third of a pixel from 24 m: as part of the skin it hit a
+// sample here and there and broke into dots that ran along it from frame to frame. The packers take these strips out of the skin (glbpack.mjs lines; glb.js lineData) and the
+// program draws each one on it as what a pixel sees of it: the line's profile averaged over LINE_PX pixels. The vertex shader widens the strip by that much, along the
+// skin and measured on the screen; the fragment shader (ACOBJ_FS, AC_LINE) blends the line's own shading in by the averaged coverage, so a wide line has a clean edge
+// and a thin one is a faint, whole and steady one. The strip is pulled a little toward the camera: a widened one must not dip into a curved skin, and a seal lies 2.4 mm down its gap.
+export const LINE_PX = 1.35;
+export const AC_LINE_VS = `
+#include <common>
+#include <vout>
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in uint aCol; layout(location=4) in vec3 aAcross; layout(location=5) in float aWidth;
+uniform mat4 uModel; uniform mat4 uPrevModel; uniform float uPxScale;   // uPxScale: size of a pixel at distance 1
+out vec3 vWP; centroid out vec3 vN; centroid out vec2 vAO; flat out int vMat; out vec4 vLine;   // vLine: distance from the centre line, half the filter, half the width (m), fade
+void main(){
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vec3 n = vec3(aNrm, 1.0 - abs(aNrm.x) - abs(aNrm.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+  vN = normalize(mat3(uModel) * n); vAO = aUV; vMat = int(aCol);
+  vec3 a = mat3(uModel) * aAcross, v = uCamPos - wp.xyz; float d = max(length(v), 0.05); v /= d; a /= max(length(a), 1e-6);
+  // the share of a length across the line that shows beside it: the skin's foreshortening over that of the line itself (a ring seam seen along the body is thin on the screen
+  // although a length across it still runs far - along the line)
+  vec3 t = cross(vN, a); float nv = dot(vN, v), k = clamp(abs(nv) / max(length(t - v * dot(t, v)), 1e-3), 0.06, 1.0);
+  float f = 0.5 * LINE_PX * uPxScale * d / k, w = 0.5 * abs(aWidth), side = aWidth > 0.0 ? 1.0 : 0.0;
+  vec3 q = wp.xyz + a * f * side + v * (0.0004 + 0.0046 * smoothstep(0.25, 0.7, f / (2.0 * w)) + 0.35 * f);
+  vLine = vec4(side * (w + f), f, w, smoothstep(0.03, 0.14, nv));   // gone where the skin turns away (its far side must not show through the pull)
+  vWP = q; emitClip(q, (uPrevModel * vec4(aPos, 1.0)).xyz + (q - wp.xyz));
+}`.replace('LINE_PX *', LINE_PX.toFixed(2) + ' *');
 export const GLASS_FS = `
 #include <common>
 #include <shadow>
 #include <fout>
 #include <acbrdf>
-in vec3 vWP; in vec3 vN; in vec4 vCol; in vec4 vExt; in vec2 vUV;
+in vec3 vWP; centroid in vec3 vN; centroid in vec2 vAO; flat in int vMat;
+uniform sampler2D uMat;   // the model's material table (AC_VS note)
 uniform vec2 uRange;      // view-depth range of this pass (renderer curRange), as the cloud shader
-uniform float uKind;      // 0 = glass / clear lens, 1 = propeller disc
-uniform float uDisc;      // disc opacity scale (0..1)
-uniform float uDiscAng;   // apparent blade angle (rad) of the disc sectors
-uniform float uHub;       // hub radius / tip radius
-uniform vec3 uDiscCol; uniform vec3 uTipCol;
 uniform float uAlpha;     // item fade (render item field 'alpha', set by the renderer like the obj shader's): scales the blend alpha
 uniform float uVeilSun;   // glazing (mat 24): share of the direct sun in the pane's diffuse return (GLASS_VEIL_SUN); sky part always 1
 uniform float uVeilSunWs;   // flight-deck windshield (mat 27; OD4 iteration 4, review G3; iteration 6, R4): the same share (GLASS_VEIL_SUN_WS)
@@ -97,8 +184,9 @@ void main(){
   vec3 V = uCamPos - vWP; float dist = length(V); V /= dist;
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
   float sh = getShadow(vWP, N, dist) * cloudShadow(vWP);
+  vec4 vCol = texelFetch(uMat, ivec2(0, vMat), 0), m1 = texelFetch(uMat, ivec2(1, vMat), 0), m2 = texelFetch(uMat, ivec2(2, vMat), 0);
   vec3 col; float alpha;
-  if (uKind < 0.5) {
+  {
     // glazing (OD4): a thin tinted sheet - ONE specular lobe at the glb's roughness (the sun glint: GGX, shadowed; the sky /
     // ground reflection: env map with three's DFG term), not reduced by the opacity; the pane's own diffuse return (the
     // glb's tint, Lambert, at 'opacity' coverage - three.js r160's rule for the glb's BLEND glass, i.e. the reference
@@ -125,32 +213,46 @@ void main(){
     // 73) / stage (48, 55, 62)). 0.8 minimises the distance outside the dev-stage range over 11 windshield / side-window
     // boxes at six cameras (5.3 levels; 0: 15.5, 0.5: 7.4, 1: 5.7 - docs/phase3_models.md 15.8). The cabin windows keep 0:
     // there iteration 3 measured the veil above the references (hwd_side, veil 0.25: (44, 48, 52) vs (35, 42, 49) / (24, 29, 34)).
-    float NoV = clamp(dot(N, V), 1e-4, 1.0); float r = min(max(vExt.x, 0.0525) + gRough, 1.0), a = r * r;
-    vec2 fab = acDFG(NoV, r); float Fe = 0.04 * fab.x + fab.y;            // directional albedo of the specular lobe
+    float NoV = clamp(dot(N, V), 1e-4, 1.0); float r = min(max(m1.x, 0.0525) + gRough, 1.0), a = r * r;
+    float F0 = m2.w;                                                      // OD5: a pane reflects from each of its surfaces (4 % one surface; models.js look: 2 or 4 of them)
+    vec2 fab = acDFG(NoV, r); float Fe = F0 * fab.x + fab.y;              // directional albedo of the specular lobe
     vec3 L = uSunDir, H = normalize(L + V); float NoL = clamp(dot(N, L), 0.0, 1.0);
-    vec3 spec = acEnv(reflect(-V, N), r) * Fe
-      + (0.04 + 0.96 * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0)) * acVis(NoL, NoV, a) * acD(clamp(dot(N, H), 0.0, 1.0), a) * uSunColor * NoL * sh;
+    vec3 spec = acEnv(vWP, reflect(-V, N), r) * Fe
+      + (F0 + (1.0 - F0) * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0)) * acVis(NoL, NoV, a) * acD(clamp(dot(N, H), 0.0, 1.0), a) * uSunColor * NoL * sh;
     float a0 = vCol.a;
-    bool glz = int(vExt.z + 0.5) == 24;     // cabin windows (iteration 3 rule: no sun in the veil)
+    int gid = int(m1.z + 0.5); bool glz = gid == 24;     // cabin windows (iteration 3 rule: no sun in the veil)
     // flight-deck glazing (iteration 4, review G3): the windshield (27) and the crew side windows (28; iteration 6, recheck R4:
     // fitted separately - GLASS_VEIL_SUN_WS / GLASS_VEIL_SUN_SIDE)
-    int gid = int(vExt.z + 0.5); bool wsg = gid == 27, sdg = gid == 28;
+    bool wsg = gid == 27, sdg = gid == 28;
     vec3 body = vCol.rgb * (uSunColor * NoL * sh / PI * (wsg ? uVeilSunWs : sdg ? uVeilSunSide : glz ? uVeilSun : 1.0) + acSky(N));
     alpha = clamp(Fe + (1.0 - Fe) * a0, 0.0, 1.0);
     vec3 pre = spec + body * (1.0 - Fe) * a0;
     col = min(pre / max(alpha, 1e-3), vec3(30000.0));
-  } else {
-    // propeller disc: radial coverage profile, soft blade sectors, white tip band
-    float x = length(vUV); float ph = atan(vUV.y, vUV.x) - uDiscAng;
-    float sector = pow(0.5 + 0.5 * cos(5.0 * ph), 6.0);
-    float cover = smoothstep(uHub, uHub + 0.05, x) * (1.0 - smoothstep(0.95, 1.0, x));
-    float tip = smoothstep(0.87, 0.91, x);
-    vec3 alb = mix(uDiscCol, uTipCol, tip * 0.6);
-    alpha = cover * uDisc * mix(0.15 + 0.22 * sector, 0.08 + 0.12 * sector, tip) * mix(1.0, 0.7, x);
-    col = shadePBR(alb, N, V, 0.5, 0.0, sh, 1.0, 0.6);
   }
   col = applyFog(col, vWP);
   writeOut(col, vWP, alpha * clamp(uAlpha, 0.0, 1.0));
+}`;
+// The blurred propeller disc ('acdisc', GLASS_VS's plain vertex layout): radial coverage, soft blade sectors, the tip band
+export const DISC_FS = `
+#include <common>
+#include <shadow>
+#include <fout>
+in vec3 vWP; in vec3 vN; in vec4 vCol; in vec4 vExt; in vec2 vUV;
+uniform vec2 uRange;      // view-depth range of this pass
+uniform float uDisc;      // disc opacity scale (0..1)
+uniform float uDiscAng;   // apparent blade angle (rad) of the disc sectors
+uniform float uBlades;    // number of blades
+uniform float uAlpha;     // item fade
+void main(){
+  if (vClip.w < uRange.x || vClip.w > uRange.y) discard;
+  vec3 V = uCamPos - vWP; float dist = length(V); V /= dist; vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
+  float sh = getShadow(vWP, N, dist) * cloudShadow(vWP);
+  // OD5: vCol = the blades' own colour and coverage at this radius (discGeo). A camera's 180-deg shutter at 30 frames/s turns a propeller of
+  // 900-1,700 rpm by 90-170 deg while it is open, more than the 72 deg between two of five blades: an even veil with weak sectors [inf: +-25 %]
+  float ph = atan(vUV.y, vUV.x) - uDiscAng, sector = 0.5 + 0.5 * cos(uBlades * ph);
+  float alpha = min(1.0, vCol.a * uDisc * (uBlades > 0.5 ? mix(0.8, 1.3, sector * sector) : 1.0)); vec3 alb = vCol.rgb;   // (uBlades 0: a fan)
+  vec3 col = shadePBR(alb, N, V, 0.5, 0.0, sh, 1.0, 0.6);
+  writeOut(applyFog(col, vWP), vWP, alpha * clamp(uAlpha, 0.0, 1.0));
 }`;
 // Opaque aircraft surfaces ('acobj'). OD4 (owner request 2026-11-14: the PC-12 must look in hwd3d as it does in the pc12
 // project's own three.js viewer) replaced the obj shader's PBR path + the added clear-coat lobe by the glTF 2.0
@@ -196,12 +298,22 @@ void main(){
 // far more sky than the windows; the cabin is then lit as the pc12 viewer lights it, sky unoccluded, sun through the
 // shadow map); uDeckAmb / uDeckSun follow it (1 with any cabin door open). Unknown ids take the plain path; the obj program
 // draws the same vertices (ids 21-26 unused there) when 'acobj' is not installed.
+// OD5 (docs/phase3_models.md section 16): the paints of the newest PC-12 bring their own clear coat (KHR_materials_clearcoat 1.0 / 0.03 over a base whose
+// specular factor is 0.2), so the second lobe is back - from the file, with the base dimmed by it, not added to every paint; ambT / sunT of the
+// cabin are the constant shares above only for a model without baked window light (uBakedAO 0: the SF50 of 2026-11-14).
 export const ACOBJ_FS = `
 #include <common>
 #include <shadow>
 #include <fout>
-in vec3 vWP; in vec3 vN; in vec4 vCol; in vec4 vExt; in vec2 vUV;
-uniform float uEmissiveBoost; uniform float uNight; uniform float uGroundRef;
+in vec3 vWP; centroid in vec3 vN; centroid in vec2 vAO; flat in int vMat;
+#ifdef AC_LINE
+in vec4 vLine; uniform vec2 uRange;   // AC_LINE_VS; the view-depth range of this pass (a blended item is drawn in both)
+#endif
+uniform sampler2D uMat;   // the model's material table (AC_VS note)
+uniform float uAoOpen;    // a gear door's (a leg's) way from its open (down) pose, in which its ambient visibility was baked, to shut and flush with the skin (1: nothing hides it)
+uniform float uBakedAO;   // 1: the model carries baked ambient visibility and window light (_AO: the newest PC-12), 0: none (vAO = 1)
+uniform float uNight;
+uniform float uPxSize;   // size of a pixel at distance 1
 uniform float uCabinAmb; // share of the sky that reaches this group's interior surfaces: 0.35 closed cabin [inf], 1 = rule off (door open)
 uniform float uCabinSun; // share of the direct sun that reaches them: the glazing transmission tau of the type (closed cabin), 1 = rule off
 uniform float uDeckAmb;  // flight deck (id 26, displays 22; OD4 iteration 4, review G3): share of the sky (DECK_SKY_SHARE closed, 1 = rule off)
@@ -216,15 +328,40 @@ uniform float uDeckRamp;
 uniform float uAlpha;
 float acBayer4(vec2 p){ ivec2 q = ivec2(mod(p, 4.0)); int i = q.x + q.y * 4; int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5); return (float(m[i]) + 0.5) / 16.0; }
 #include <acbrdf>
+// OD5: what the panes let in, on top of the opacity they are drawn with: from outside by day a cabin reads dark behind its windows - tinted double
+// panes, dust, the frames' shade - and the model's own viewer lights a closed cabin at 5 % of the studio (materials.js CABIN.outside) [inf: appearance]
+const float AC_PANE = 0.45;
 void main(){
-  float gRough = acGeomRough(normalize(vN));   // before the discard (derivatives in uniform control flow)
+  float gRough = acGeomRough(normalize(vN)); vec3 Ng = cross(dFdx(vWP), dFdy(vWP));   // before the discard (derivatives in uniform control flow)
+#ifdef AC_LINE
+  // the box filter of 2 vLine.y over a line of 2 vLine.z: a trapezoid, its top at width / filter
+  float cover = min(clamp((vLine.z + vLine.y - abs(vLine.x)) / (2.0 * vLine.y), 0.0, 1.0), vLine.z / vLine.y) * vLine.w * clamp(uAlpha, 0.0, 1.0);
+  if (vClip.w < uRange.x || vClip.w > uRange.y || cover < 0.004) discard;
+#else
   if (uAlpha < 0.999 && uAlpha >= 0.0 && acBayer4(gl_FragCoord.xy) > uAlpha) discard;
+#endif
   vec3 V = uCamPos - vWP; float dist = length(V); V /= dist;
+#ifdef AC_LINE
+  vec3 N = normalize(vN); bool back = false;
+#else
   vec3 N = normalize(vN); bool back = !gl_FrontFacing; if (back) N = -N;
+#endif
   // roughness as three.js r160 (OD4 iteration 4, review G4; GLASS_FS): max(r, 0.0525) + geometric roughness, at most 1 (was
   // clamp(r, 0.03, 1))
-  vec3 albedo = vCol.rgb; float rough = min(max(vExt.x, 0.0525) + gRough, 1.0), metal = vExt.y; int mat = int(vExt.z + 0.5);
-  vec3 emis = albedo * vExt.w * uEmissiveBoost;
+  vec4 m0 = texelFetch(uMat, ivec2(0, vMat), 0), m1 = texelFetch(uMat, ivec2(1, vMat), 0), m2 = texelFetch(uMat, ivec2(2, vMat), 0);
+  vec3 albedo = m0.rgb; int mat = int(m1.z + 0.5);
+#ifndef AC_LINE
+  // walls and seats of the cabin and walls of a wheel well seen edge-on (by the triangle's own plane): the rasteriser snaps its corners to 1/16 of a pixel or finer, so one that is thinner than that on the
+  // screen gets a depth anywhere along its length - the bulkhead ahead of the panel stood as a tick on the nose of a passing aircraft, seats made single dark dots. Where that error
+  // could reach through the skin (some 20 mm) it is not drawn; nothing of it shows
+  if ((mat == 23 || mat == 26 || mat == 29) && abs(dot(Ng, V)) < min(uPxSize * dist / 0.32, 0.12) * length(Ng)) discard;
+#endif
+  float rough0 = m1.x, metal = m1.y, specF = m1.w, coat = m2.x;
+  acMirror = metal > 0.9 && rough0 < 0.25;
+  // the inside of a painted skin is bare lining, not paint (OD5: pc12 viewer LINING: 0.2 grey, roughness 0.72)
+  if (back && mat == 25) { albedo = vec3(0.2, 0.2, 0.195); rough0 = 0.72; metal = 0.0; coat = 0.0; }
+  float rough = min(max(rough0, 0.0525) + gRough, 1.0);
+  vec3 emis = vec3(0.0);   // only the displays emit (id 22, below); the light lamps are sprites
   // light that reaches a cabin surface (header): the sun through the openings (shadow map) x the glazing transmission, the sky
   // x the openings' share of the cabin's view. OD4 iteration 4 (review G2): a BACK face counts as cabin only on the parts that
   // enclose the cabin (id 25, js/aircraft/models.js AC_PART_CABIN) - before, every back face did (the main-gear wells, the
@@ -245,28 +382,44 @@ void main(){
   if (cabin) { float fd = smoothstep(-max(uDeckRamp, 1e-3), 0.0, dot(uDeckPlane.xyz, vWP) + uDeckPlane.w);
     sunT = mix(sunT, clamp(uDeckSun, 0.0, 1.0), fd); ambT = mix(ambT, clamp(uDeckAmb, 0.0, 1.0), fd); }
   if (deck) { sunT = clamp(uDeckSun, 0.0, 1.0); ambT = clamp(uDeckAmb, 0.0, 1.0); }
-  // ground-contact occlusion of belly / wells / gear near the pavement (item groundRef = ground y; -1e4 = off), a softer
-  // version of the obj shader's building rule (0.55 over 4 m): 0.8 over 2 m [inf]
-  float ao = 1.0; if (uGroundRef > -1000.0) ao *= mix(0.8, 1.0, smoothstep(0.0, 2.0, vWP.y - uGroundRef));
-  float sh = getShadow(vWP, N, dist) * cloudShadow(vWP);
-  // glTF metallic-roughness: f0 = mix(0.04, base, metallic), diffuse = base x (1 - metallic), alpha = roughness^2
-  vec3 f0 = mix(vec3(0.04), albedo, metal); vec3 cdiff = albedo * (1.0 - metal); float a = rough * rough;
+  // OD5: the baked window light of the cabin (glb.js _AO channel 1: the share of a surface's hemisphere that sees out through the
+  // glazing, with one bounce) replaces the constant shares: what reaches a seat is the daylight of its own windows. The windows see the
+  // horizon and the ground more than the zenith [inf: half ground, half low sky]
+  // (either face of a cabin surface: the linings are single sheets seen from both sides; the inside of a skin, id 25, has no baked light)
+  bool inside = cabin || deck, baked = inside && uBakedAO > 0.5 && mat != 25; float win = 1.0;
+  if (baked) { win = uCabinAmb > 0.99 ? mix(vAO.y, 1.0, 0.4) : vAO.y * AC_PANE; ambT = 1.0; if (uCabinAmb < 0.99) sunT *= AC_PANE; }
+  float ao = inside ? 1.0 : mix(vAO.x, 1.0, uAoOpen);     // the exterior's ambient visibility (OD5: baked; wells, coves, under the wing, behind the wheels)
+  // glTF metallic-roughness + KHR_materials_specular: dielectric F0 0.04 and F90 scaled by the specular factor; diffuse = base x (1 - metallic)
+  vec3 f0 = mix(vec3(0.04) * specF, albedo, metal); float f90 = mix(specF, 1.0, metal); vec3 cdiff = albedo * (1.0 - metal); float a = rough * rough;
   float NoV = clamp(dot(N, V), 1e-4, 1.0);
   // sun (direct): GGX x Smith-correlated x Schlick + Lambert
   vec3 L = uSunDir, H = normalize(L + V); float NoL = clamp(dot(N, L), 0.0, 1.0), NoH = clamp(dot(N, H), 0.0, 1.0), VoH = clamp(dot(V, H), 0.0, 1.0);
-  vec3 Fs = f0 + (1.0 - f0) * pow(1.0 - VoH, 5.0);
-  vec3 direct = (cdiff / PI + Fs * acVis(NoL, NoV, a) * acD(NoH, a)) * uSunColor * NoL * sh * sunT;
-  // sky + ground (indirect): irradiance from the two view factors of a plane (header); specular from the env map with
-  // three's single + multiple scattering split
-  vec3 Lamb = acSky(N) * ambT * ao;     // cosine-weighted radiance (irradiance / pi)
-  vec2 fab = acDFG(NoV, rough); vec3 FssEss = f0 * fab.x + fab.y; float Ess = fab.x + fab.y, Ems = 1.0 - Ess;
+  float sh = acShadow(vWP, N, dist, NoL) * cloudShadow(vWP);
+  float f5 = pow(1.0 - VoH, 5.0); vec3 Fs = f0 + (vec3(f90) - f0) * f5; vec3 sun = uSunColor * NoL * sh * sunT;
+  vec3 direct = (cdiff / PI + Fs * acVis(NoL, NoV, a) * acD(NoH, a)) * sun;
+  // sky + ground (indirect): irradiance from the two view factors of a plane; specular from the env map with three's single + multiple
+  // scattering split; the ambient visibility narrows the mirrored cone too (Lagarde & de Rousiers 2014, specular occlusion)
+  vec3 Lamb = baked ? win * 0.5 * (mix(uSkyHorizon, uSkyUp, 0.4) + acPave(1.0, 1.0)) : acSkyAt(vWP, N) * ambT * ao;
+  vec2 fab = acDFG(NoV, rough); vec3 FssEss = f0 * fab.x + f90 * fab.y; float Ess = fab.x + fab.y, Ems = 1.0 - Ess;
   vec3 Favg = f0 + (1.0 - f0) * 0.047619; vec3 Fms = FssEss * Favg / (1.0 - Ems * Favg);
-  vec3 radiance = acEnv(reflect(-V, N), rough) * ambT * ao;
+  vec3 Rv = reflect(-V, N); float so = clamp(pow(NoV + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao, 0.0, 1.0);
+  vec3 radiance = baked ? Lamb : acEnv(vWP, Rv, rough) * ambT * so * m2.z;
   vec3 indirect = radiance * FssEss + Lamb * (Fms * Ems) + Lamb * cdiff * (1.0 - (FssEss + Fms * Ems));
   vec3 col = direct + indirect;
+  // OD5: the clear coat (KHR_materials_clearcoat as three.js r160 MeshPhysicalMaterial): a second dielectric lobe on top (F0 0.04), the
+  // base dimmed by what the coat reflects
+  if (coat > 0.0) { float rc = min(max(m2.y, 0.0525) + gRough, 1.0), ac = rc * rc; vec2 fc = acDFG(NoV, rc);
+    vec3 cs = sun * (0.04 + 0.96 * f5) * acVis(NoL, NoV, ac) * acD(NoH, ac);
+    float sc = clamp(pow(NoV + ao, exp2(-16.0 * rc - 1.0)) - 1.0 + ao, 0.0, 1.0);
+    cs += (baked ? Lamb : acEnv(vWP, Rv, rc) * ambT * sc * m2.z) * (0.04 * fc.x + fc.y);
+    col = col * (1.0 - coat * (0.04 + 0.96 * pow(1.0 - NoV, 5.0))) + cs * coat; }
   if (mat == 22) emis += albedo * 2.0 + vec3(0.04, 0.07, 0.11) * (1.0 + 5.0 * uNight);
   col = applyFog(col + emis, vWP);
+#ifdef AC_LINE
+  writeOut(min(col, vec3(30000.0)), vWP, cover);
+#else
   writeOut(min(col, vec3(30000.0)), vWP, 1.0);
+#endif
 }`;
 // Shadow pass of 'acobj' (fix round 2): the renderer's shadow program is 'void main(){}' (js/renderer.js SHADOW_FS), so a
 // fading aircraft cast its full shadow at once (review: pc12_fade.jpg, a dithered aircraft over a solid shadow). The same
@@ -279,13 +432,15 @@ float acBayer4s(vec2 p){ ivec2 q = ivec2(mod(p, 4.0)); int i = q.x + q.y * 4; in
 void main(){ if (uAlpha < 0.999 && uAlpha >= 0.0 && acBayer4s(gl_FragCoord.xy) > uAlpha) discard; }`;
 export function installAircraftPrograms(R) {
   if (!(R && R.progs)) return false;
-  if (!R.progs.acglass) R.addProgram('acglass', GLASS_VS, GLASS_FS);
+  if (!R.progs.acglass) R.addProgram('acglass', AC_VS, GLASS_FS);
+  if (!R.progs.acdisc) R.addProgram('acdisc', GLASS_VS, DISC_FS);
   if (!R.progs.acobj) {
-    R.addProgram('acobj', GLASS_VS, ACOBJ_FS);
-    try { R.progs.acobj.shadow = new Program(GLASS_VS, ACOBJ_SHADOW_FS, { SHADOW_PASS: 1 }); R.progs.acobj.fadeShadow = true; }
+    R.addProgram('acobj', AC_VS, ACOBJ_FS);
+    try { R.progs.acobj.shadow = new Program(AC_VS, ACOBJ_SHADOW_FS, { SHADOW_PASS: 1 }); R.progs.acobj.fadeShadow = true; }
     catch (e) { R.progs.acobj.fadeShadow = false; }   // keep the renderer's plain shadow program (items then switch at alpha 0.5)
   }
-  return !!(R.progs.acglass && R.progs.acobj);
+  if (!R.progs.acline) R.addProgram('acline', AC_LINE_VS, ACOBJ_FS, { AC_LINE: 1 });
+  return !!(R.progs.acglass && R.progs.acobj && R.progs.acdisc && R.progs.acline);
 }
 
 // ---------------------------------------------------------------- shared per model (types repeat: one GPU copy)
@@ -310,24 +465,76 @@ export const GLASS_VEIL_SUN_SIDE = 0.45; // [inf: appearance fit]
 export const DECK_SKY_SHARE = 1.0;   // share of the sky that reaches the closed flight deck (ACOBJ_FS header, OD4 it. 4, G3) [inf]
 export const DECK_SUN_T = 1.0;       // share of the direct sun on the flight deck where the shadow map lets it in (OD4 it. 4, G3) [inf]
 export const cabinSunT = (model) => { const t = model && model.stats && model.stats.glazingT; return t != null && isFinite(t) ? Math.max(0, Math.min(1, t)) : CABIN_SUN_T; };
+// ---------------------------------------------------------------- GPU form (OD5; AC_VS)
+/** The material table of a model: 3 RGBA32F texels a row (AC_VS note), one row per entry of AircraftModel.materials. */
+export function materialTexels(materials) {
+  const o = new Float32Array(materials.length * 12);
+  materials.forEach((m, i) => o.set([m.base[0], m.base[1], m.base[2], m.base[3], m.rough, m.metal, m.matId, m.spec ?? 1, m.cc || 0, m.ccRough || 0, m.env ?? 1, m.f0 ?? 0.04], i * 12)); return o;
+}
+/** A GeoData (js/aircraft/glb.js) interleaved to 20 bytes a vertex: float32 x 3 position, int16 x 2 octahedral normal, uint8 x 2 ambient, uint16 material row. */
+export function interleave(d) {
+  const n = d.pos.length / 3, B = new ArrayBuffer(n * 20), F = new Float32Array(B), I = new Int16Array(B), U = new Uint8Array(B), H = new Uint16Array(B);
+  for (let i = 0; i < n; i++) { F[i * 5] = d.pos[i * 3]; F[i * 5 + 1] = d.pos[i * 3 + 1]; F[i * 5 + 2] = d.pos[i * 3 + 2];
+    const [u, v] = octEncode(d.nrm[i * 3], d.nrm[i * 3 + 1], d.nrm[i * 3 + 2]); I[i * 10 + 6] = Math.round(u * 32767); I[i * 10 + 7] = Math.round(v * 32767); U[i * 20 + 16] = d.ao[i * 2]; U[i * 20 + 17] = d.ao[i * 2 + 1]; H[i * 10 + 9] = d.mat[i]; }
+  return B;
+}
+export class AcMesh {
+  constructor(d) {
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.bufs = [gl.createBuffer(), gl.createBuffer()];
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bufs[0]); gl.bufferData(gl.ARRAY_BUFFER, interleave(d), gl.STATIC_DRAW);
+    for (const k of [0, 1, 2, 3]) gl.enableVertexAttribArray(k);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 2, gl.SHORT, true, 20, 12); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, true, 20, 16); gl.vertexAttribIPointer(3, 1, gl.UNSIGNED_SHORT, 20, 18);
+    const small = d.pos.length / 3 < 65536; this.type = small ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufs[1]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, small ? Uint16Array.from(d.idx) : d.idx, gl.STATIC_DRAW);
+    this.count = d.idx.length; this.bbox = d.bbox; gl.bindVertexArray(null);
+  }
+  draw() { gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, this.type, 0); }
+  dispose() { for (const b of this.bufs) gl.deleteBuffer(b); gl.deleteVertexArray(this.vao); this.bufs = []; }
+}
+/** The lines of a group (js/aircraft/glb.js lineData; AC_LINE_VS): 36 bytes a vertex. */
+export class LineMesh {
+  constructor(d) {
+    const n = d.wid.length, B = new ArrayBuffer(n * 36), F = new Float32Array(B), I = new Int16Array(B), U = new Uint8Array(B), H = new Uint16Array(B);
+    for (let i = 0; i < n; i++) { F.set([d.pos[i * 3], d.pos[i * 3 + 1], d.pos[i * 3 + 2]], i * 9); const [u, v] = octEncode(d.nrm[i * 3], d.nrm[i * 3 + 1], d.nrm[i * 3 + 2]); I[i * 18 + 6] = Math.round(u * 32767); I[i * 18 + 7] = Math.round(v * 32767); U[i * 36 + 16] = d.ao[i * 2]; U[i * 36 + 17] = 255; H[i * 18 + 9] = d.mat[i]; F.set([d.across[i * 3], d.across[i * 3 + 1], d.across[i * 3 + 2], d.wid[i]], i * 9 + 5); }
+    this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.bufs = [gl.createBuffer(), gl.createBuffer()]; gl.bindBuffer(gl.ARRAY_BUFFER, this.bufs[0]); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
+    for (const k of [0, 1, 2, 3, 4, 5]) gl.enableVertexAttribArray(k);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.vertexAttribPointer(1, 2, gl.SHORT, true, 36, 12); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, true, 36, 16); gl.vertexAttribIPointer(3, 1, gl.UNSIGNED_SHORT, 36, 18); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, 36, 20); gl.vertexAttribPointer(5, 1, gl.FLOAT, false, 36, 32);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufs[1]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.idx, gl.STATIC_DRAW); this.count = d.idx.length; gl.bindVertexArray(null);
+  }
+  draw() { gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0); }
+  dispose() { for (const b of this.bufs) gl.deleteBuffer(b); gl.deleteVertexArray(this.vao); this.bufs = []; }
+}
+// Levels of detail (OD5). A model file may carry a far level (the same surfaces within FAR_ERR metres) and a shadow level (tools/models/pc12/
+// import_pc12.mjs FAR / SHADOW). The far level is drawn where FAR_ERR is under FAR_PX of a pixel at the aircraft's nearest point, with FAR_HYST
+// between the two directions of the switch; the shadow maps always draw the shadow level (its error is under half a shadow-map texel).
+export const GEAR_STOWED_AO = 0.75;   // see doorShut
+export const EDGE_ON = [0.5, 0];   // items(): slope-scaled depth offset of the opaque levels
+export const LINE_FAR = 220;   // m
+export const FAR_ERR = 0.0015, FAR_PX = 0.06, FAR_HYST = 1.12;
 const RES = new WeakMap();
 function resources(model) {
   let r = RES.get(model); if (r) return r;
   const kin = new Kinematics(model); const P = model.parts;
-  // propeller: a 'spin' mover with 'pitch' blade movers below it -> a disc (blade tip radius, hub radius, plane)
+  // propeller: a 'spin' mover with 'pitch' blade movers below it -> a disc (blade tip radius, hub radius, plane); a fan: a 'spin' mover whose blades are a group
+  // of their own (`show` slow, the SF50's packer) -> the same disc without blade sectors: at 400 turns a second nothing of the 20 blades is left in a frame
   let prop = null;
   const spin = kin.movers.find(i => P[i].pivot.kind === 'spin');
   if (spin != null) {
-    const blades = kin.movers.filter(i => P[i].pivot.kind === 'pitch' && kin.up[i] === spin);
-    if (blades.length) {
-      const o = P[spin].pivot.origin, a = P[spin].pivot.axis; let R = 0, along = 0, n = 0, tipCol = null, bladeCol = null;
-      for (const g of model.groups) { if (!blades.includes(g.mover) || !g.opaque) continue; const p = g.opaque.pos;
-        for (let i = 0; i < p.length; i += 3) { const d = [p[i] - o[0], p[i + 1] - o[1], p[i + 2] - o[2]]; const t = d[0] * a[0] + d[1] * a[1] + d[2] * a[2];
-          const rr = Math.hypot(d[0] - a[0] * t, d[1] - a[1] * t, d[2] - a[2] * t); if (rr > R) { R = rr; tipCol = [g.opaque.col[i / 3 * 4], g.opaque.col[i / 3 * 4 + 1], g.opaque.col[i / 3 * 4 + 2]]; } along += t; n++; }
-        bladeCol = bladeCol || [g.opaque.col[0], g.opaque.col[1], g.opaque.col[2]]; }
-      let hub = 0; const sg = model.groups.find(g => g.mover === spin);
+    const blades = kin.movers.filter(i => P[i].pivot.kind === 'pitch' && kin.up[i] === spin), fan = !blades.length && model.groups.some(g => g.mover === spin && g.show === 'slow');
+    if (blades.length || fan) {
+      const o = P[spin].pivot.origin, a = P[spin].pivot.axis; let R = 0, along = 0, n = 0;
+      const polar = (p, i) => { const d = [p[i] - o[0], p[i + 1] - o[1], p[i + 2] - o[2]], t = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [Math.hypot(d[0] - a[0] * t, d[1] - a[1] * t, d[2] - a[2] * t), t]; };
+      const bg = model.groups.filter(g => (fan ? g.mover === spin && g.show === 'slow' : blades.includes(g.mover)) && g.opaque); for (const g of bg) { const p = g.opaque.pos; for (let i = 0; i < p.length; i += 3) { const [r, t] = polar(p, i); if (r > R) R = r; along += t; n++; } }
+      // OD5: what the turning blades cover at each radius (their area seen along the axis / the ring's area) and their colour there: the disc's rings
+      const NB = DISC_RINGS, area = new Float64Array(NB), cr = new Float64Array(NB * 3);
+      for (const g of bg) { const d = g.opaque, p = d.pos; for (let t = 0; t < d.idx.length; t += 3) { const [i, j, k] = [d.idx[t] * 3, d.idx[t + 1] * 3, d.idx[t + 2] * 3], u = [p[j] - p[i], p[j + 1] - p[i + 1], p[j + 2] - p[i + 2]], v = [p[k] - p[i], p[k + 1] - p[i + 1], p[k + 2] - p[i + 2]];
+        const A = Math.abs((u[1] * v[2] - u[2] * v[1]) * a[0] + (u[2] * v[0] - u[0] * v[2]) * a[1] + (u[0] * v[1] - u[1] * v[0]) * a[2]) / 4;   // half: two sides
+        const q = Math.min(NB - 1, Math.floor((polar(p, i)[0] + polar(p, j)[0] + polar(p, k)[0]) / 3 / R * NB)), c = model.materials[d.mat[d.idx[t]]].base, ao = fan && d.ao ? (d.ao[d.idx[t] * 2] + d.ao[d.idx[t + 1] * 2] + d.ao[d.idx[t + 2] * 2]) / 765 : 1; area[q] += A; for (let e = 0; e < 3; e++) cr[q * 3 + e] += c[e] * ao * A; } }   // (the fan stands in its duct: what little light its blades get)
+      for (let k = 0; k < 4; k++) { const A0 = area.slice(), C0 = cr.slice(); for (let q = 1; q < NB - 3; q++) { area[q] = (A0[q - 1] + 2 * A0[q] + A0[q + 1]) / 4; for (let e = 0; e < 3; e++) cr[q * 3 + e] = (C0[(q - 1) * 3 + e] + 2 * C0[q * 3 + e] + C0[(q + 1) * 3 + e]) / 4; } }   // (the bins are as coarse as the triangles)
+      const rings = Array.from({ length: NB }, (_, q) => ({ cover: Math.min(1, area[q] / (Math.PI * R * R * ((q + 1) ** 2 - q * q) / (NB * NB))), col: [0, 1, 2].map(e => (area[q] ? cr[q * 3 + e] / area[q] : 0)) }));
+      let hub = 0; const sg = model.groups.find(g => g.mover === spin && !g.show);
       if (sg && sg.opaque) { const p = sg.opaque.pos; for (let i = 0; i < p.length; i += 3) { const d = [p[i] - o[0], p[i + 1] - o[1], p[i + 2] - o[2]]; const t = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; hub = Math.max(hub, Math.hypot(d[0] - a[0] * t, d[1] - a[1] * t, d[2] - a[2] * t)); } }
-      prop = { spin, blades, R, hub: Math.min(0.6, hub / R), centre: [o[0] + a[0] * along / n, o[1] + a[1] * along / n, o[2] + a[2] * along / n], axis: a, bladeCol, tipCol, rpm: P[spin].pivot.rpm || null };
+      prop = { spin, blades, R, hub: Math.min(0.6, hub / R), centre: [o[0] + a[0] * along / n, o[1] + a[1] * along / n, o[2] + a[2] * along / n], axis: a, n: blades.length, fan, rings, rpm: P[spin].pivot.rpm || null };
       prop.disc = discGeo(prop);
     }
   }
@@ -335,28 +542,33 @@ function resources(model) {
   r = { kin, prop, spin: spin != null ? spin : -1, gpu: null, glassProg: false };
   RES.set(model, r); return r;
 }
+const DISC_RINGS = 40;
 function discGeo(pr) {   // flat annulus in the prop plane; uv = (cos, sin) x r / R in the disc's own basis
   const a = pr.axis, t1 = Math.abs(a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   let u = [a[1] * t1[2] - a[2] * t1[1], a[2] * t1[0] - a[0] * t1[2], a[0] * t1[1] - a[1] * t1[0]]; const lu = Math.hypot(...u); u = u.map(v => v / lu);
   const w = [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]];
-  const S = 96, rings = [pr.hub * 0.95, 0.5, 0.88, 0.9, 1.0], pos = [], nrm = [], col = [], ext = [], uv = [], idx = [];
+  const S = 96, NB = pr.rings.length, q0 = Math.max(0, Math.floor(pr.hub * 0.95 * NB)), rings = [], pos = [], nrm = [], col = [], ext = [], uv = [], idx = [];   // one ring of vertices per radius bin centre, + the rim
+  for (let q = q0; q < NB; q++) rings.push([q === q0 ? pr.hub * 0.95 : (q + 0.5) / NB, pr.rings[q]]); rings.push([1, { ...pr.rings[NB - 1], cover: 0 }]);
   for (let j = 0; j < rings.length; j++) for (let i = 0; i <= S; i++) {
-    const f = i / S * Math.PI * 2, c = Math.cos(f), s = Math.sin(f), r = rings[j] * pr.R;
+    const f = i / S * Math.PI * 2, c = Math.cos(f), s = Math.sin(f), x = rings[j][0], r = x * pr.R, g = rings[j][1];
     pos.push(pr.centre[0] + (u[0] * c + w[0] * s) * r, pr.centre[1] + (u[1] * c + w[1] * s) * r, pr.centre[2] + (u[2] * c + w[2] * s) * r);
-    nrm.push(a[0], a[1], a[2]); col.push(1, 1, 1, 1); ext.push(0.5, 0, 0, 0); uv.push(c * rings[j], s * rings[j]);
+    nrm.push(a[0], a[1], a[2]); col.push(g.col[0], g.col[1], g.col[2], g.cover); ext.push(0.5, 0, 0, 0); uv.push(c * x, s * x);
   }
   for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < S; i++) { const p = j * (S + 1) + i, q = p + S + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
   const P = new Float32Array(pos); const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { bb[k] = Math.min(bb[k], P[i + k]); bb[k + 3] = Math.max(bb[k + 3], P[i + k]); }
   return { pos: P, nrm: new Float32Array(nrm), col: new Float32Array(col), extra: new Float32Array(ext), uv: new Float32Array(uv), idx: new Uint32Array(idx), bbox: bb };
 }
-function gpu(res, model) {
+function gpu(res, model, ac) {   // ac: the aircraft programs are installed (AcMesh + material table); else plain meshes of the near level for the obj program
   if (res.gpu) return res.gpu;
-  res.gpu = { groups: model.groups.map(g => ({ key: g.key, mover: g.mover, opaque: g.opaque ? new Mesh(g.opaque) : null, glass: g.glass ? new Mesh(g.glass) : null })),
+  const mk = (d) => (!d ? null : ac ? new AcMesh(d) : new Mesh({ pos: d.pos, nrm: d.nrm, uv: d.uv, col: d.col, extra: d.extra, idx: d.idx, bbox: d.bbox }));
+  res.gpu = { groups: model.groups.map(g => ({ key: g.key, mover: g.mover, show: g.show || null, opaque: mk(g.opaque), glass: mk(g.glass),
+      far: ac && g.far ? { opaque: mk(g.far.opaque), glass: mk(g.far.glass) } : null, shadow: ac && g.shadow ? mk(g.shadow.opaque) : null, lines: ac && g.lines ? new LineMesh(g.lines) : null })), hasFar: ac && model.groups.some(g => g.far), hasShadow: ac && model.groups.some(g => g.shadow),
+    mat: ac ? texture(3, model.materials.length, { internal: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data: materialTexels(model.materials), nearest: true }) : null,
     disc: res.prop ? new Mesh(res.prop.disc) : null };
   // the vertex / index arrays are on the GPU now: a model loaded by js/aircraft/models.js loadModel with keepCpu false (the
-  // app) drops its CPU copies (~21 MB of JS heap per type; the review's cost finding); a model passed in directly (tests,
-  // tools) or loaded with keepCpu true (dev viewer) keeps them. Kinematics, lights, bbox and the prop disc do not need them.
-  if (model.keepCpu === false) for (const g of model.groups) for (const k of ['opaque', 'glass']) if (g[k]) g[k] = { bbox: g[k].bbox, released: true };
+  // app) drops its CPU copies; a model passed in directly (tests, tools) or loaded with keepCpu true (dev viewer) keeps them.
+  // Kinematics, lights, bbox and the prop disc do not need them.
+  if (model.keepCpu === false) for (const g of model.groups) { for (const k of ['opaque', 'glass']) if (g[k]) g[k] = { bbox: g[k].bbox, released: true }; g.far = g.shadow = g.lines = null; }
   return res.gpu;
 }
 
@@ -375,7 +587,7 @@ export class DetailedAircraft {
     this.T = T; this.id = id; this.colour = colour; this.lodDist = lodDist; this.shadowDist = shadowDist; this.R = R; this.propBlur = propBlur;
     this.pos = [0, 0, 0]; this.fwd = [0, 0, -1]; this.pitch = 0; this.roll = 0; this.gear = 1; this.rotor = 0; this.rotorAng = 0; this.discAng = 0;
     this.visible = true; this.alpha = 1; this.selected = false; this.lightsOn = { nav: false, beacon: false, strobe: false, landing: false, taxi: false };
-    this.seed = Math.random() * 10; this.model = m4.ident(); this.prevModel = null;
+    this.seed = Math.random() * 10; this._v = 0; this._at = null; this.model = m4.ident(); this.prevModel = null;
     this.flaps = 0; this.flapsTarget = 0; this.groundRef = null;   // groundRef: ground y under the aircraft (contact AO; null = off)
     this.ctl = { roll: 0, pitch: 0, yaw: 0, stabTrim: 0, ailTrim: 0, rudTrim: 0, bladePitch: 0 }; this.ctlTarget = { ...this.ctl }; this.doors = {};
     this.placeholder = T ? new GaAircraft(T, { id, colour, lodDist, shadowDist }) : null;
@@ -384,7 +596,7 @@ export class DetailedAircraft {
     this.ready = Promise.resolve(model).then((mdl) => { if (!mdl) throw new Error('no model'); this.m = mdl; this.res = resources(mdl); this.loaded = true; return this; })
       .catch((e) => { this.error = String(e && e.message || e); return this; });
   }
-  get info() { const m = this.m; return m ? { name: m.name, tris: m.stats.tris, parts: m.stats.parts, movers: this.res.kin.movers.length, bbox: m.bbox, contacts: m.contacts, wheelbase: m.wheelbase, track: m.track, prop: this.res.prop ? { R: this.res.prop.R, rpm: this.res.prop.rpm } : null } : null; }
+  get info() { const m = this.m; return m ? { name: m.name, tris: m.stats.tris, parts: m.stats.parts, movers: this.res.kin.movers.length, bbox: m.bbox, contacts: m.contacts, wheelbase: m.wheelbase, track: m.track, prop: this.res.prop && !this.res.prop.fan ? { R: this.res.prop.R, rpm: this.res.prop.rpm } : null } : null; }
   // ---- commands
   setFlaps(deg, instant = false) { this.flapsTarget = Math.max(0, +deg || 0); if (instant) this.flaps = this.flapsTarget; return this; }
   setControls(o = {}, instant = false) {
@@ -395,10 +607,16 @@ export class DetailedAircraft {
   // a fan (a 'spin' mover without blade movers: no disc) shows the slow apparent angle above PROP_BLUR[1] rad/s, so a
   // video does not strobe through random blade positions [inf: a picture choice]
   state() {
-    const fanApparent = this.res && !this.res.prop && Math.abs(this.rotor) > PROP_BLUR[1];
-    return { ...DEFAULT_STATE, gear: this.gear, flaps: this.flaps, rotorAng: fanApparent ? this.discAng : this.rotorAng, ...this.ctl, doors: this.doors };
+    const fanApparent = this.res && !(this.res.prop && !this.res.prop.fan) && Math.abs(this.rotor) > PROP_BLUR[1];
+    // OD5: free elevators hang trailing edge down on the ground until the air holds them up (registry `elevatorDroop`: the share of the down travel, js/aircraft/
+    // models.js); gone at 30 m/s and in the air [inf: the speeds]
+    const dr = this.m && this.m.elevatorDroop, low = this.groundRef == null || this.pos[1] - this.groundRef < 0.03, sp = Math.min(1, Math.max(0, (this._v - 12) / 18));
+    const droop = dr && low ? dr * (1 - sp * sp * (3 - 2 * sp)) * (1 - Math.min(1, Math.abs(this.ctl.pitch))) : 0;
+    return { ...DEFAULT_STATE, gear: this.gear, flaps: this.flaps, rotorAng: fanApparent ? this.discAng : this.rotorAng, ...this.ctl, pitch: this.ctl.pitch - droop, doors: this.doors };
   }
   step(dt) {
+    // ground speed (for the elevators' droop), from the drawn position; a re-placement (over 100 m/s) is not a speed
+    if (dt > 0) { const q = this._at, v = q ? Math.hypot(this.pos[0] - q[0], this.pos[2] - q[2]) / dt : 0; if (v < 100) this._v += (v - this._v) * Math.min(1, dt * 4); this._at = [this.pos[0], this.pos[1], this.pos[2]]; }
     this.rotorAng = (this.rotorAng + this.rotor * dt) % (Math.PI * 2);
     // apparent disc-sector rate: a slow drift (stroboscopic look of a video camera) [inf]
     this.discAng = (this.discAng + Math.sign(this.rotor) * Math.min(Math.abs(this.rotor), 2.5) * dt) % (Math.PI * 2);
@@ -419,7 +637,7 @@ export class DetailedAircraft {
       const p = this.syncPlaceholder(); const it = p ? p.items(camPos) : []; const a = this.alpha == null ? 1 : +this.alpha;
       if (a < 0.5) for (const i of it) i.castShadow = false; return it;
     }
-    const m = this.m, res = this.res, R0 = this.R; const G = gpu(res, m); this.model = this.basis();
+    const m = this.m, res = this.res, R0 = this.R; const G = gpu(res, m, !!(this.glassProg && R0)); this.model = this.basis();
     const d = camPos ? Math.hypot(camPos[0] - this.pos[0], camPos[1] - this.pos[1], camPos[2] - this.pos[2]) : 0;
     if (d > this.lodDist) return [];
     const pose = this._pose = res.kin.pose(this.state());
@@ -439,6 +657,9 @@ export class DetailedAircraft {
     const spinning = (mv) => { if (res.spin < 0 || w < PROP_BLUR[0]) return false; for (let q = mv; q >= 0; q = res.kin.up[q]) if (q === res.spin) return true; return false; };
     this._cur.clear();
     const R = this.R, glassOK = this.glassProg && R;
+    // OD5: the far level where its error is far below a pixel (FAR_* above); the picture height and lens are those of the last frame drawn
+    if (G.hasFar) { const C = R && R.curCam, px = (C && R.H ? 2 * Math.tan(C.fov / 2) / R.H : 0.0006) * Math.max(1, d - Math.hypot(b[3] - b[0], b[5] - b[2]) / 2); this._far = FAR_ERR < FAR_PX * px * (this._far ? FAR_HYST : 1); }
+    const far = !!this._far && !this.forceNear;
     // cabin rule (ACOBJ_FS header): the openings' share of the sky - 0.35 with every cabin door closed [inf]; 1 (rule off) for
     // an open door's own group and, while any cabin door is open, for every group (review F6)
     const doorPart = (g) => g.mover >= 0 && m.parts[g.mover].pivot && m.parts[g.mover].pivot.kind === 'door';
@@ -454,17 +675,35 @@ export class DetailedAircraft {
     // change kept, the blade rotation left out: ~340 deg per 30-fps frame at 1,700 rpm is not a velocity a buffer can hold)
     // - fix round 1: it was the current model, i.e. no aircraft motion at all, which streaks under a moving chase camera
     const prevBasis = this.prevModel || this.model;
+    // OD5: geometry of one state only (part extras `show`, js/aircraft/glb.js groups): tyres flattened on the ground / round in the air, the open
+    // blade roots of a slow propeller / their blurred band on the spinner of a fast one
+    const onGround = this.groundRef == null || this.pos[1] - this.groundRef < 0.03, fast = blur >= (prop && prop.fan ? 1 : 0.5);   // (a fan's blades go when their disc is all there)
+    const shown = (g) => !g.show || g.show === (g.show === 'ground' || g.show === 'air' ? (onGround ? 'ground' : 'air') : fast ? 'fast' : 'slow');
+    const seqG = gearSequence(this.gear), doorShut = (mv) => { const pv = mv >= 0 && m.parts[mv].pivot; if (!pv) return 0;
+      // a leg door rides on its gear part and was baked hanging under the wing: stowed, it is a piece of the lower skin again (it showed as a darker patch under the SF50's wing); the wheel beside it lies in an open well, so not all of the way
+      return pv.kind === 'gear_door' ? 1 - ((pv.seq || (pv.rest ? 'down' : 'transit')) === 'down' ? seqG.doorDown : seqG.door) : pv.kind === 'gear' ? GEAR_STOWED_AO * seqG.leg : 0; };
     for (const g of G.groups) {
       if (prop && blur >= 1 && prop.blades.includes(g.mover)) continue;   // blades replaced by the disc
       const Mg = g.mover >= 0 && pose[g.mover] ? m4.mul(this.model, pose[g.mover]) : this.model;
       const prev = spinning(g.mover) ? m4.mul(prevBasis, pose[g.mover]) : (this._prev.get(g.key) || Mg); this._cur.set(g.key, Mg);
+      if (!shown(g)) continue;
       // acobj uniforms are set on EVERY draw (GL keeps uniform values per program, so a value would leak to the next aircraft):
       // the selection glow and the share of the sky that reaches this group's interior surfaces (OD4; door open: rule off)
-      if (g.opaque) out.push({ mesh: g.opaque, prog: glassOK ? 'acobj' : 'obj', model: Mg, prevModel: prev, bbox: bb, castShadow: sh, noCull: true,
-        uniforms: glassOK ? { uEmissiveBoost: this.selected ? 0.15 : 0, uCabinAmb: anyDoorOpen ? 1 : CABIN_SKY_SHARE, uCabinSun: anyDoorOpen ? 1 : tauSun,
+      const L = far && g.far ? g.far : g, own = !(G.hasShadow && glassOK);   // own: the drawn level casts its own shadow (a model without a shadow level)
+      // polyOffset (half of the depth a facet spans per pixel; a quarter left some, one drew the lips of the flap gap dashed): the rasteriser snaps a triangle's corners to a fraction of a pixel (1/16 in SwiftShader) but
+      // keeps its depth gradient, so a wall seen edge-on, thinner than that, comes out centimetres in front of where it is: the sunlit walls inside a gear door or
+      // a flap cove sparkled through the skin before them, single white samples. (Only where the shadow level casts: js/renderer.js resets the shadow pass's own offset.)
+      if (L.opaque) out.push({ mesh: L.opaque, prog: glassOK ? 'acobj' : 'obj', model: Mg, prevModel: prev, bbox: bb, castShadow: sh && own, noCull: true, polyOffset: own ? undefined : EDGE_ON,
+        uniforms: glassOK ? { uMat: G.mat, uPxSize: R.curCam ? 2 * Math.tan(R.curCam.fov / 2) / R.H : 0.0006, uBakedAO: m.stats.baked ? 1 : 0, uAoOpen: doorShut(g.mover), uCabinAmb: anyDoorOpen ? 1 : CABIN_SKY_SHARE, uCabinSun: anyDoorOpen ? 1 : tauSun,
           uDeckAmb: anyDoorOpen ? 1 : DECK_SKY_SHARE, uDeckSun: anyDoorOpen ? 1 : DECK_SUN_T, uDeckPlane: deckPlane, uDeckRamp: deckRamp } : (this.selected ? { uEmissiveBoost: 0.15 } : undefined),
         groundRef: glassOK && this.groundRef != null ? this.groundRef : undefined });
-      if (g.glass) {
+      // the shadow level: an item only the shadow pass draws (js/renderer.js: blended items never cast from the main pass's opaque list, and a
+      // farOnly one without bothPasses is in neither blended pass)
+      if (!own && g.shadow && sh) out.push({ mesh: g.shadow, prog: 'acobj', blend: 'shadow-only', farOnly: true, model: Mg, prevModel: prev, bbox: bb, castShadow: true, noCull: true });
+      // panel lines, pin-stripes, seals: blended onto the skin before any other blended item (LINE_FAR: a 3 mm line is under 3 % of a pixel there)
+      if (g.lines && glassOK && d < LINE_FAR) out.push({ mesh: g.lines, prog: 'acline', blend: 'alpha', bothPasses: true, model: Mg, prevModel: prev, bbox: bb, castShadow: false, noCull: true, sortKey: () => 1e8, groundRef: this.groundRef != null ? this.groundRef : undefined,
+        uniforms: () => ({ uMat: G.mat, uRange: R.curRange || [0, 1e9], uPxScale: R.curCam ? 2 * Math.tan(R.curCam.fov / 2) / R.H : 0.0006, uBakedAO: m.stats.baked ? 1 : 0, uAoOpen: doorShut(g.mover), uCabinAmb: 1, uCabinSun: 1, uDeckAmb: 1, uDeckSun: 1, uDeckPlane: [0, 0, 0, -1e4], uDeckRamp: 1 }) });
+      if (L.glass) {
         // OD4 iteration 4 (review G4): the glass is drawn in TWO passes, back faces first (cullFront), then front faces (the
         // renderer culls back faces), as three.js r160 draws a transparent double-sided material (the pc12 viewer). In one
         // pass the triangles blended in index order: where the view crosses the glazing twice - the near pane of the
@@ -472,23 +711,23 @@ export class DetailedAircraft {
         // alternated strip by strip, a dotted hatch in vertical columns (also under look=studio)
         if (glassOK) { const c = xform(Mg, [(m.bbox[0] + m.bbox[3]) / 2, (m.bbox[1] + m.bbox[4]) / 2, (m.bbox[2] + m.bbox[5]) / 2]);
           const veilWs = m.deck && Number.isFinite(m.deck.veilWs) ? m.deck.veilWs : GLASS_VEIL_SUN_WS;   // a type without reference boxes keeps its own (models.js deck.veilWs)
-          const gU = () => ({ uRange: R.curRange || [0, 1e9], uKind: 0, uVeilSun: GLASS_VEIL_SUN, uVeilSunWs: veilWs, uVeilSunSide: GLASS_VEIL_SUN_SIDE });
-          const key = (cp) => Math.hypot(cp[0] - c[0], cp[1] - c[1], cp[2] - c[2]) - 0.01;
-          out.push({ mesh: g.glass, prog: 'acglass', blend: 'alpha', bothPasses: true, model: Mg, prevModel: prev, bbox: bb, castShadow: false, cullFront: true,
+          const gU = () => ({ uMat: G.mat, uRange: R.curRange || [0, 1e9], uVeilSun: GLASS_VEIL_SUN, uVeilSunWs: veilWs, uVeilSunSide: GLASS_VEIL_SUN_SIDE });
+          const key = (cp) => Math.hypot(cp[0] - c[0], cp[1] - c[1], cp[2] - c[2]) - 0.01, gr = this.groundRef != null ? this.groundRef : undefined;
+          out.push({ mesh: L.glass, prog: 'acglass', blend: 'alpha', bothPasses: true, model: Mg, prevModel: prev, bbox: bb, castShadow: false, cullFront: true, groundRef: gr,
             sortKey: (cp) => key(cp) + 0.001, uniforms: gU });   // back faces (inner sides), drawn first (farther key)
-          out.push({ mesh: g.glass, prog: 'acglass', blend: 'alpha', bothPasses: true, model: Mg, prevModel: prev, bbox: bb, castShadow: false,
+          out.push({ mesh: L.glass, prog: 'acglass', blend: 'alpha', bothPasses: true, model: Mg, prevModel: prev, bbox: bb, castShadow: false, groundRef: gr,
             sortKey: key, uniforms: gU }); }                       // front faces (outer sides)
-        else out.push({ mesh: g.glass, prog: 'obj', model: Mg, prevModel: prev, bbox: bb, castShadow: false, noCull: true });
+        else out.push({ mesh: L.glass, prog: 'obj', model: Mg, prevModel: prev, bbox: bb, castShadow: false, noCull: true });
       }
     }
     if (prop && blur > 0 && glassOK && G.disc) {
       const par = res.kin.up[prop.spin], Md = par >= 0 ? m4.mul(this.model, pose[par]) : this.model; const c = xform(Md, prop.centre);
       const Mdp = par >= 0 ? m4.mul(prevBasis, pose[par]) : prevBasis;   // the disc moves with the aircraft (see above)
-      const U = { uKind: 1, uDisc: blur, uDiscAng: this.discAng * Math.sign(this.rotor || 1), uHub: prop.hub, uDiscCol: prop.bladeCol || [0.05, 0.05, 0.05], uTipCol: prop.tipCol || [0.9, 0.9, 0.9] };
-      out.push({ mesh: G.disc, prog: 'acglass', blend: 'alpha', bothPasses: true, model: Md, prevModel: Mdp, bbox: bb, castShadow: false, noCull: true,
+      const U = { uDisc: blur, uDiscAng: this.discAng * Math.sign(this.rotor || 1), uBlades: prop.n };
+      out.push({ mesh: G.disc, prog: 'acdisc', blend: 'alpha', bothPasses: true, model: Md, prevModel: Mdp, bbox: bb, castShadow: false, noCull: true,
         sortKey: (cp) => Math.hypot(cp[0] - c[0], cp[1] - c[1], cp[2] - c[2]), uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9] }, U) });
     }
-    for (const it of out) { if (!it.uniforms) delete it.uniforms; if (it.groundRef === undefined) delete it.groundRef; it.alpha = alpha; }
+    for (const it of out) { if (!it.uniforms) delete it.uniforms; if (it.groundRef === undefined) delete it.groundRef; if (!it.polyOffset) delete it.polyOffset; it.alpha = alpha; }
     return out;
   }
   // world position of a local point riding on part `mover` (-1 = airframe)
@@ -526,7 +765,8 @@ export class DetailedAircraft {
     const landDir = m4.xdir(this.model, [Math.cos(0.05), -Math.sin(0.05), 0]), taxiDir = m4.xdir(this.model, [Math.cos(0.1), -Math.sin(0.1), 0]);
     const axes = { fwd, right, up, landDir, taxiDir };
     try {
-      const S = aircraftSprites(W, axes, on, this.seed, t, this.gear);
+      // (OD5: landing lights on the legs - the newest PC-12 - are gone while the gear travels; aircraftSprites expects both or the light off)
+      const S = aircraftSprites(W, axes, W.landL && W.landR ? on : { ...on, landing: false }, this.seed, t, this.gear);
       // a tail strobe (SF50: AFM anti-collision lights 3 = 2 tips + tail): js/env/aircraft_lights.js draws strobeL / strobeR
       // only, so the third one goes through the same function as a 'strobeL' with the same seed -> the same flash phase
       if (on.strobe && W.strobeTail) for (const sp of aircraftSprites({ strobeL: W.strobeTail }, axes, { strobe: true }, this.seed, t, this.gear)) S.push(sp);

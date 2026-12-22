@@ -1,5 +1,8 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
+**Aircraft models SUPERSEDED since 2026-12-22 (OD5):** the frames, snapshots and model hashes on this page (SF50 `49242e41`, PC-12 `87731cce`) predate the rebuilt
+models (SF50 `24512936`, PC-12 `d24f25d2`; `docs/phase3_models.md` 16.9). The videos have to be rendered again.
+
 **Status 2026-12-22, fix round 7 iteration 2 (section 23):** video P taken again: its turn off 28L and its corner into the hangar row are each one even turn, the patches around
 taxiway E are gone. All gates pass with no override (section 22: the yaw gate); determinism and stills re-checked. Video S was not taken again: its aircraft are unchanged on camera, its ground is not.
 
