@@ -59,16 +59,17 @@ export class PushTug {
   }
   dims(tr) { const T = tr.model && TYPES[tr.model.t]; if (!T || T.xNose == null) return null; const wide = T.R > 2.3; return { T, back: T.xMain - antOf(T), s: wide ? 1 : 0.78, h: wide ? 1 : 0.7 }; }
   noseGear(d, q) { const h = [Math.sin(d.hdg), -Math.cos(d.hdg)], a = q.T.xMain - q.back - q.T.xNose; return [d.x + h[0] * a, d.z + h[1] * a]; }      // (world x, z; reported point = antenna)
+  // (tr._tugDone: the push is over; without it ?pushtugfrom coupled a second tug as soon as the first was out of sight, and the 777 took off with it)
   // on the engine's own step: coupled or not, steering angle, metres driven since the release (fields of tr.disp: tugOn, tugD, tugS)
   step(now, dt) {
     if (!(dt > 0)) return; const t = this.traffic.displayTime(now);
     for (const tr of this.traffic.tracks.values()) {
-      const d = tr.disp; if (!d.valid || tr.vehicle) continue; const st = tr._tug; const f0 = this.from.get(tr.hex); const want = d.ground && (this.traffic.towOn(tr, t) || (f0 != null && t >= f0 && !(st && st.towed))); if (!want && !st) continue;
+      const d = tr.disp; if (!d.valid || tr.vehicle) continue; const st = tr._tug; const f0 = this.from.get(tr.hex); const want = d.ground && (this.traffic.towOn(tr, t) || (f0 != null && t >= f0 && !tr._tugDone && !(st && st.towed))); if (!want && !st) continue;
       const q = this.dims(tr); if (!q) continue; const N = this.noseGear(d, q); const S = st || (tr._tug = { x: N[0], z: N[1], on: true, towed: false, d: 0, s: 0, rel: null });
       if (want) { if (!S.on) { S.on = true; S.s = 0; } if (this.traffic.towOn(tr, t)) S.towed = true; const vx = (N[0] - S.x) / dt, vz = (N[1] - S.z) / dt, v = Math.hypot(vx, vz);
         if (v > 0.08 && v < 12) { let a = Math.atan2(vx, -vz) - d.hdg; a = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(a) > Math.PI / 2) a -= Math.sign(a) * Math.PI; a = Math.max(-STEER, Math.min(STEER, a)); S.d += (a - S.d) * (1 - Math.exp(-dt / 1.2)); }
         S.rel = [N[0], N[1], d.hdg + S.d]; }
-      else { if (S.on) { S.on = false; S.s = 0; } S.s += V_OFF * Math.min(1, 0.15 + S.s / 6) * dt; if (S.s > GONE_M) { tr._tug = null; d.tugOn = 0; continue; } }
+      else { if (S.on) { S.on = false; S.s = 0; } S.s += V_OFF * Math.min(1, 0.15 + S.s / 6) * dt; if (S.s > GONE_M) { tr._tug = null; tr._tugDone = true; d.tugOn = 0; continue; } }
       S.x = N[0]; S.z = N[1]; d.tugOn = S.on ? 1 : 0.5; d.tugD = S.d; d.tugS = S.s; d.tugRX = S.rel[0]; d.tugRZ = S.rel[1]; d.tugRH = S.rel[2];
     }
   }
