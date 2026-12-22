@@ -119,9 +119,13 @@
   const unpose = () => { for (const [h, tr] of S.traffic.tracks) { const b = Bs.get(h); if (b) Object.assign(tr.disp, b); } };
   F.poseOf = (hex) => { const tr = S.traffic.tracks.get(hex); if (!tr || !tr.disp.valid) return null; const d = tr.disp;
     return { x: d.x, y: d.y, z: d.z, hdg: d.hdg, pitch: d.pitch || 0, roll: d.roll || 0, gs: d.gs || 0, vs: d.vs || 0, gear: d.gear, flaps: d.flaps, spoilers: d.spoilers, ground: !!d.ground, alpha: d.alpha, phase: tr.phase, m: tr.m.phase, ex: d.extrap || 0 }; };
+  // A lost context stays lost for three.js (Renderer._isDeviceLost: every later render() returns at once), also when the browser has given the canvas a
+  // new one and gl.isContextLost() is false again: from then on every picture is black and nothing says so (22 Dec: memory ran out during the simulation
+  // before the first frame, four chunks of black pictures were written as done).
+  F.alive = () => { const r = S.R.engine.renderer, gl = r.backend.gl; if (r._isDeviceLost || !gl || gl.isContextLost()) throw new Error('WebGL context lost'); };
   // one draw at film time T with camera c = {pos, target, fov (rad), near, far, shadowSplits, up}; ctr = global frame number
   F.draw = (T, c, ctr, hexes) => {
-    const E = S.R.engine; if (tOf(k) < T || tOf(k - 1) > T + 1e-6) throw new Error('draw outside the grid interval: ' + T);
+    const E = S.R.engine; if (E) F.alive(); if (tOf(k) < T || tOf(k - 1) > T + 1e-6) throw new Error('draw outside the grid interval: ' + T);
     // (every draw is one second of wall clock to the renderer: its lamp ramp and its registration uploads, at most two a
     // second, are then done on the first frame that needs them, in every session)
     vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
@@ -152,14 +156,14 @@
   const packed = (gl, b, f) => { const old = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); f(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, old); };
   F.read = () => {
     const r = S.R.engine.renderer, gl = r.backend.gl; if (!gl) throw new Error('not the WebGL 2 backend');
-    if (gl.isContextLost()) throw new Error('WebGL context lost');
+    F.alive();
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, n = w * h * 4; packi ^= 1; let p = packs[packi]; if (p && p.busy) throw new Error('two pictures already on their way'); if (!p) p = packs[packi] = { b: gl.createBuffer(), n: 0 };
     const fb = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     packed(gl, p.b, () => { if (p.n !== n) { gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_READ); p.n = n; p.px = new Uint8Array(n); } gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); });
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); p.busy = true; p.w = w; p.h = h; p.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return p;
   };
   F.fetch = async (p) => {
-    const gl = S.R.engine.renderer.backend.gl; for (;;) { if (gl.isContextLost()) throw new Error('WebGL context lost'); const q = gl.clientWaitSync(p.sync, 0, 0); if (q === gl.ALREADY_SIGNALED || q === gl.CONDITION_SATISFIED) break; if (q === gl.WAIT_FAILED) throw new Error('the picture did not come'); await sleep(4); }
+    const gl = S.R.engine.renderer.backend.gl; for (;;) { F.alive(); const q = gl.clientWaitSync(p.sync, 0, 0); if (q === gl.ALREADY_SIGNALED || q === gl.CONDITION_SATISFIED) break; if (q === gl.WAIT_FAILED) throw new Error('the picture did not come'); await sleep(4); }
     gl.deleteSync(p.sync); p.sync = null; packed(gl, p.b, () => gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, p.px)); return p.px;
   };
   // As a Blob: a plain body goes through the debugging protocol as text (0.7 s for a 1440p picture instead of 0.05). The browser keeps a Blob until the

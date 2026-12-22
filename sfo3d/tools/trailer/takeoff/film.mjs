@@ -174,7 +174,7 @@ async function session(L, chunks, still) {
       try {
         // the last picture of a frame arrives while the next frame is drawn (page.js F.read): a frame is written one turn later
         let last = Date.now(), hold = null; const turn = () => { const t = Date.now() - last; last += t; return t; }; const write = async ({ i, r, wall }) => {
-          const rgb = acc.take(i), Tc = r.reduce((a, q) => a + q.T, 0) / r.length, mid = CAM.camAt(P, s, F[i].S.reduce((a, q) => a + q, 0) / F[i].n, W / H); let drift = 0;
+          const rgb = acc.take(i); { let lo = 255, hi = 0; for (let q = 0; q < rgb.length; q += 997) { const v = rgb[q]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo < 3) throw new Error(`an empty picture (${lo}-${hi}) at ${s.id} frame ${i}`); } const Tc = r.reduce((a, q) => a + q.T, 0) / r.length, mid = CAM.camAt(P, s, F[i].S.reduce((a, q) => a + q, 0) / F[i].n, W / H); let drift = 0;
           for (const q of r) for (const h of hexes) { const g = q.pose[h], w = P.at(h, q.T); if (g && w) drift = Math.max(drift, Math.hypot(g.x - w.x, g.y - w.y, g.z - w.z)); }
           const sum = (k) => r.map(q => q.ms[k]);
           const po = r[r.length >> 1].pose; rows.push({ shot: s.id, i, f: s.f0 + i, T: +Tc.toFixed(4), n: F[i].n, px: F[i].px, pose: Object.fromEntries(Object.entries(po).filter(([, v]) => v).map(([h, v]) => [h, { ...v, agl: v.y - CAM.GROUND_Y, kt: v.gs / 0.514444 }])), sub: r.map(q => ({ T: q.T, gear: q.pose[s.hex] && q.pose[s.hex].gear })), cam: { pos: mid.pos, dir: mid.dir, fov: mid.fov, dist: mid.dist }, ev, drift, sha: sha(rgb).slice(0, 16), ms: { wall, prepare: sum(0), draw: sum(1), read: sum(2), wait: r.reduce((a, q) => a + q.wait, 0), tris: r[0].cost[0], calls: r[0].cost[1] } });
