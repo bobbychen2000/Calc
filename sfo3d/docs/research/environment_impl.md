@@ -1373,7 +1373,7 @@ Satellite and airport do not agree everywhere; the airport's observation is draw
 - Shading: the Sun dies away with the depth towards it, the sky's light with the depth towards the zenith; the diffuse part of both falls off as 1 / (1 + a τ), as in
   a layer that scatters without absorbing, not as an exponential (which made the bases of SCT008 almost black). The ground lights the base a little. Extinction of
   FEW 0.036 / m (I: 0.15 g/m3 in droplets of 6 µm, cumulus fractus). Undersides are ragged, not one level.
-  sRGB levels, sunlit top -> base (M): FEW from the side 220 -> 203 (first version 216 -> 210), from below 218 -> 194 (209 -> 207); SCT008 191 -> 123-131 (185 -> 160).
+  sRGB levels, sunlit top -> base (M): FEW from the side 220 -> 203 (first version 216 -> 210), from below 218 -> 194 (209 -> 207); SCT008 191 -> 123-131 (186 -> 159-171).
 - CB and TCU are not fair-weather scraps: they keep the sheet of 10.1 (gate A-SCR, `SCT030CB`, `FEW035TCU`).
 - FEW: 33 scraps of 140-440 m in eight groups per 36 km. 24-26 are drawn at a time; together they cover under 0.1 % of the sky from the
   airport: the least that "FEW" allows (FMH-1: more than none, up to 2/8), because the satellite shows nothing larger. SCT: 441 clouds per
@@ -1404,6 +1404,9 @@ Cost (M), CPU seconds per 2560 x 1440 frame of the test page (one llvmpipe threa
 page samples the same shadow function as the airport's materials. Not measured cleanly: the difference in the airport scene itself. At climb500, four
 threads, the old code took 18.9 CPU seconds per frame and the new one 24.0, 14.2, 12.4 while buildings were still loading; they load for more than nine
 minutes in the software renderer, so neither figure is a settled one.
+After the review round (limit and diffuse term of the cirrus, extra steps in the scraps), same page, two passes each, first version / now, mean of both: climb500
+3.94 / 3.79, climb1500 3.94 / 4.06, runway 28R 3.79 / 3.96, bay 3.86 / 3.86, straight up 2.74 / 2.94, scraps from 3 km 3.70 / 3.96; two passes of the same code differ by up to 0.5, so
+the round costs 0.1 ± 0.2 s. Clouds one flies through (SCT008 at climb1500, 1920 x 1080) are the exception: 3.6 -> 5.3 s wall time for the extra steps; no film goes there.
 Once per start: cirrus texture 1.8 s, shapes of the low clouds 1.2 s, only when a FEW / SCT below 5,000 ft is reported.
 
 Unchanged (M): the same view with the old and the new code at SCT080 BKN150 and BKN002 OVC004: identical pixels; FEW003 OVC005 and
