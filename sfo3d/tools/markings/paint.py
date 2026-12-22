@@ -160,3 +160,64 @@ def radius(c):
     if n < 5: return r
     a, b, d = c[:-4], c[2:-2], c[4:]; A = np.abs((b[:, 0] - a[:, 0]) * (d[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (d[:, 0] - a[:, 0])); l = np.hypot(*(b - a).T) * np.hypot(*(d - b).T) * np.hypot(*(d - a).T)
     r[2:-2] = np.where(A > 1e-9, l / (2 * np.maximum(A, 1e-9)), np.inf); return r
+
+
+# ---------------------------------------------------------------- following paint without a map
+def _angdiff(a, b): return abs((a - b + math.pi / 2) % math.pi - math.pi / 2)
+
+
+class Walker:
+    """Walks along a painted line from a point: every metre the ridge near the predicted place (heading and curvature of the last metres) is taken;
+    up to `gap` metres without paint are crossed when the line goes on beyond them in the predicted direction."""
+    def __init__(self, P, thr=4.0, gap=7.0, reach=0.7, back=10):
+        self.P = P; self.thr = thr; self.gap = gap; self.back = back; self.o = np.arange(-reach - 0.3, reach + 0.301, 0.1); self.reach = reach
+
+    def probe(self, p, h, wide=0.0):
+        P = self.P; n = np.array([-math.sin(h), math.cos(h)]); o = self.o if not wide else np.arange(-self.reach - wide, self.reach + wide + 0.01, 0.1)
+        X = p[0] + n[0] * o; Z = p[1] + n[1] * o; r, c = (Z - Z0) / RES - 0.5, (X - X0) / RES - 0.5
+        if r.min() < 1 or c.min() < 1 or r.max() > P.R.shape[0] - 3 or c.max() > P.R.shape[1] - 3: return None
+        i, j = r.astype(int), c.astype(int); f, g = r - i, c - j; R = P.R; v = R[i, j] * (1 - f) * (1 - g) + R[i + 1, j] * f * (1 - g) + R[i, j + 1] * (1 - f) * g + R[i + 1, j + 1] * f * g
+        k = int((v - 2.0 * o ** 2).argmax())
+        if k in (0, len(o) - 1) or v[k] < self.thr: return None
+        a = P.A[int(round(r[k])), int(round(c[k]))] * (math.pi / NDIR)
+        if _angdiff(a, h) > math.radians(16): return None
+        d = v[k - 1] - 2 * v[k] + v[k + 1]; s = 0.5 * (v[k - 1] - v[k + 1]) / d * 0.1 if d < -1e-6 else 0.0; return p + n * (o[k] + float(np.clip(s, -0.1, 0.1))), float(v[k])
+
+    def state(self, L):
+        q = np.array(L[-self.back:]); m = len(q)
+        if m < 3: d = q[-1] - q[0]; return math.atan2(d[1], d[0]), 0.0
+        s = np.arange(m) - (m - 1.0); deg = 2 if m >= 7 else 1; cx = np.polyfit(s, q[:, 0], deg); cz = np.polyfit(s, q[:, 1], deg)
+        if deg == 1: return math.atan2(cz[0], cx[0]), 0.0
+        x1, z1 = cx[1], cz[1]; h = math.atan2(z1, x1); k = (x1 * 2 * cz[0] - z1 * 2 * cx[0]) / max(1e-9, (x1 * x1 + z1 * z1) ** 1.5); return h, float(np.clip(k, -0.12, 0.12)) * (0.8 if m >= self.back else 0.4)
+
+    def walk(self, start, h, n_max=4000, stop=None):
+        """-> points beyond start (excluded). start: list of points already on the line (at least one), h: heading if there is only one"""
+        L = [np.asarray(p, float) for p in start]; n0 = len(L); origin = L[0].copy()
+        while len(L) - n0 < n_max:
+            if len(L) >= 3: h, k = self.state(L)
+            else: k = 0.0
+            hit = None; g = 0
+            while g <= self.gap:
+                d = 1.0 + g; hh = h + k * d / 2; p = L[-1] + d * np.array([math.cos(hh), math.sin(hh)]); q = self.probe(p, h + k * d, wide=0.06 * g)
+                if q is not None:
+                    if g == 0: hit = (g, q[0]); break
+                    # beyond a gap the paint must go on for three more metres
+                    ok = all(self.probe(q[0] + e * np.array([math.cos(h + k * d), math.sin(h + k * d)]), h + k * d) is not None for e in (1.0, 2.0, 3.0))
+                    if ok: hit = (g, q[0]); break
+                g += 1
+            if hit is None: break
+            a = L[-1]
+            for j in range(1, hit[0] + 1): L.append(a + (hit[1] - a) * j / (hit[0] + 1))
+            L.append(hit[1])
+            if stop is not None and stop(L[-1], h): break
+            if len(L) - n0 > 30 and np.hypot(*(L[-1] - origin)) < 1.2: L.append(origin); break
+        return L[n0:]
+
+
+def ridge_points(P, thr=7.0, step=1):
+    """local maxima of the ridge strength across its direction: (x, z, strength, angle)"""
+    R, A = P.R, P.A; H, W = R.shape; r, c = np.where(R[2:-2, 2:-2] > thr); r += 2; c += 2; a = A[r, c] * (math.pi / NDIR); nx, nz = -np.sin(a), np.cos(a); v = R[r, c]; ok = np.ones(len(r), bool)
+    for s in (-1.5, 1.5):
+        rr, cc = r + nz * s, c + nx * s; i, j = np.floor(rr).astype(int), np.floor(cc).astype(int); i = np.clip(i, 0, H - 2); j = np.clip(j, 0, W - 2); f, g = rr - i, cc - j
+        ok &= v > R[i, j] * (1 - f) * (1 - g) + R[i + 1, j] * f * (1 - g) + R[i, j + 1] * (1 - f) * g + R[i + 1, j + 1] * f * g
+    r, c, v, a = r[ok], c[ok], v[ok], a[ok]; return np.stack([X0 + (c + 0.5) * RES, Z0 + (r + 0.5) * RES, v, a], 1)
