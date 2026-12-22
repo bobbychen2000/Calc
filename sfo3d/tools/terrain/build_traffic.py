@@ -543,6 +543,15 @@ def inside(L, levels, log, half=0.98, gap=0.35):
         if go < 2:
             for h in L.C: h['X'] = L.xy(h)
             L.joints()
+    # free pavement left and right of every node on the decks (the shadows end there); on the ground 25.5 m = no limit
+    for h in L.C:
+        h['D'] = np.full((len(h['N']), 2), 25.5)
+        for m, (k, i, f, u) in enumerate(h['N']):
+            c, y = h['X'][m], h['Y'][m]
+            if not L.P[k]['apt'] or abs(y - 3.0) < 0.05: continue
+            for e, s in ((0, -1), (1, 1)):
+                o = next((o for o in np.arange(0.3, 12.1, 0.3) if not free(c + L.P[k]['n'][i] * s * o, y)), None)
+                if o is not None: h['D'][m, e] = max([0.0] + [q for q in (o - 0.3, o - 0.2, o - 0.1) if free(c + L.P[k]['n'][i] * s * q, y)])
 
 
 def state(RT, rid, t0, t, _c={}):
@@ -596,14 +605,17 @@ def save(path, H, X, n0, L, V):
     used = sorted({c for v in V for c, a, b, m in v[0]}); new = {c: i for i, c in enumerate(used)}; R = {}; rows = []
     for v in V:
         l0 = v[0]; q = tuple((new[c], L.segs[c].index(a), L.segs[c].index(b), m - l0[0][3]) for c, a, b, m in l0); r = R.setdefault(q, len(R)); rows.append((r, v[1] % SLOTS, round(v[2] / JIT * 127), v[3], int(v[4] * 255.99)))
-    rows.sort(); rows = np.array(rows); legs = np.array([l for q in R for l in q]); cn, st, fr, u, dt, T0, cuts, cc = [], [], [], [], [], [], [], []
+    rows.sort(); rows = np.array(rows); legs = np.array([l for q in R for l in q]); cn, st, fr, u, dt, T0, cuts, cc, wd = [], [], [], [], [], [], [], [], []
     for c in used:
         h = L.C[c]; N = h['N']; T = np.round(h['T'] * 1000).astype(np.int64); cn.append(len(N)); T0.append(T[0]); dt.append(np.diff(T, prepend=T[0])); cuts += L.segs[c]; cc.append(len(L.segs[c]))
-        for k, j, f_, u_ in N: st.append(L.P[k]['i0'] + j); fr.append(round(f_ * 250)); u.append(round(float(u_) * 200))
+        for (k, j, f_, u_), w in zip(N, h['D']):
+            st.append(L.P[k]['i0'] + j); fr.append(round(f_ * 250)); u.append(round(float(u_) * 200))
+            if st[-1] >= n0: wd.append(w)
     dt = np.concatenate(dt); assert dt.max() < 65536 and dt.min() >= 0; I = lambda a: np.diff(np.asarray(a, np.int64), prepend=0); ap = np.vstack([s['xz'] for s in X]); ay = np.concatenate([s['y'] for s in X]); gr = np.concatenate([s['gr'] for s in X]); HR, SR = pack.read(os.path.join(OUT, 'roads.bin'))
     meta = {'what': 'road traffic (tools/terrain/build_traffic.py)', 'head': HEAD, 'slots': SLOTS, 'jitter': JIT, 'types': [list(t) for t in TYPES], 'stations': int(n0), 'check': [int(SR['x'].astype(np.int64).sum()), int(SR['z'].astype(np.int64).sum())], 'src': 'inf: volumes from Caltrans Traffic Census 2023 (public domain), single vehicles, speeds and routes inferred', 'licence': 'lanes (c) OpenStreetMap contributors, ODbL'}
     sec = [('apx', 'i32', I(np.round(ap[:, 0] * 100)), {}), ('apz', 'i32', I(np.round(ap[:, 1] * 100)), {}), ('apy', 'i16', np.round(ay * 100), {}), ('apg', 'u8', gr, {}), ('aps', 'i32', np.array([len(s['xz']) for s in X]), {}), ('cn', 'i32', np.array(cn), {}), ('t0', 'i32', np.array(T0), {}), ('st', 'i32', I(st), {}), ('fr', 'u8', np.array(fr), {}), ('u', 'i16', np.array(u), {}), ('dt', 'u16', dt, {}), ('cc', 'i32', np.array(cc), {}), ('cuts', 'i32', np.array(cuts), {}),
            ('rn', 'u16', np.array([len(q) for q in R]), {}), ('lc', 'u16', legs[:, 0], {}), ('la', 'u16', legs[:, 1], {}), ('lb', 'u16', legs[:, 2], {}), ('lm', 'i32', legs[:, 3], {}), ('vr', 'u16', I(rows[:, 0]), {}), ('vs', 'u16', rows[:, 1], {}), ('vo', 'u8', rows[:, 2] + 127, {}), ('vt', 'u8', rows[:, 3], {}), ('vh', 'u8', rows[:, 4], {})]
+    wd = np.round(np.array(wd) * 10); sec += [('dl', 'u8', wd[:, 0], {}), ('dr', 'u8', wd[:, 1], {})]
     return pack.write(path, meta, sec)
 
 

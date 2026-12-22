@@ -3,11 +3,12 @@
 //   far vehicles   one draw call: three boxes each (body, cabin or load, cab), 30 triangles
 //   near vehicles  one draw call per type in view (sedan, SUV, pickup, van, box truck, tractor-trailer, bus), 120 to 300 triangles
 //   shadows        one draw call: a quad on the road under each, darkened where the box of the vehicle keeps the Sun off (analytic, soft by the pixel) and close to
-//                  the body; by the share of the sky in the light (renderer3 shadeK), as far as the air lets it through. Not in the shadow maps.
+//                  the body; by the share of the sky in the light (renderer3 shadeK), as far as the air lets it through. It ends at the edge of a deck. Not in
+//                  the shadow maps.
 // Motion vectors for TRAA come with each instance (metres since the last frame along its heading). High tiers only.
 import { THREE, TSL } from './lib.js';
 import { buildTraffic, vehiclesAt, viewPlanes, STRIDE } from '../anim/roadtraffic.js';
-const { Fn, If, attribute, varying, uniform, uniformArray, vec2, vec3, vec4, float, int, floor, fract, min, max, abs, clamp, mix, step, smoothstep, normalize, cross, dot, length, exp, fwidth, select, positionWorld, sign } = TSL;
+const { Fn, If, attribute, varying, uniform, uniformArray, vec2, vec3, vec4, float, int, floor, fract, min, max, abs, clamp, mix, step, smoothstep, normalize, cross, dot, length, exp, fwidth, select, positionWorld, cameraPosition, sign } = TSL;
 const CAP = 9000, NEAR_CAP = 160, NEAR_PX = 5, MIN_PX = 1.1;
 const PAINT = 0, GLASS = 1, DARK = 2, HEAD = 3, TAIL = 4, LOAD = 5;
 
@@ -58,7 +59,7 @@ function farShape() { const s = new Shape(), part = []; for (let k = 0; k < 3; k
 export class RoadTraffic {
   /** night: lamp scale (renderer3 nightE), sunDir, shadeK: uniforms; sky: Sky3 (airTo); reversed: reversed depth */
   constructor({ night, sunDir, shadeK, sky, reversed, shadows = true }) {
-    this.group = new THREE.Group(); this.group.name = 'road traffic'; this.n = 0; this.t = null; this.T = null; this.stats = { vehicles: 0, near: 0, ms: 0 }; this.u = { night, sunDir, shadeK };
+    this.group = new THREE.Group(); this.group.name = 'road traffic'; this.n = 0; this.t = null; this.T = null; this.stats = { vehicles: 0, near: 0, ms: 0 }; this.u = { night, sunDir, shadeK, px: uniform(1000) };
     this.data = new Float32Array(CAP * STRIDE); this.buf = this._buffer(this.data); const types = [[4.85, 1.85, 1.45], [4.75, 1.92, 1.72], [5.75, 2.00, 1.88], [5.95, 2.05, 2.55], [8.6, 2.45, 3.45], [20.2, 2.55, 4.05], [12.2, 2.55, 3.35]]; this.types = types;
     this.far = this._mesh(farShape(), this.buf, this._material(true), 'vehicles far'); const mat = this._material(false);
     this.near = shapes(types).map((g, i) => { const d = new Float32Array(NEAR_CAP * STRIDE), b = this._buffer(d); return { d, b, n: 0, mesh: this._mesh(g, b, mat, 'vehicles near ' + i) }; });
@@ -66,7 +67,7 @@ export class RoadTraffic {
   }
   _buffer(d) { const b = new THREE.InstancedInterleavedBuffer(d, STRIDE, 1); b.setUsage(THREE.DynamicDrawUsage); return b; }
   _mesh(s, buf, mat, name) {
-    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(s.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(s.n, 3)); g.setAttribute('vk', new THREE.BufferAttribute(s.k, 1)); g.setIndex(s.i); ['iP', 'iD', 'iS', 'iC'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(buf, 4, i * 4))); g.instanceCount = 0;
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(s.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(s.n, 3)); g.setAttribute('vk', new THREE.BufferAttribute(s.k, 1)); g.setIndex(s.i); ['iP', 'iD', 'iS', 'iC'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(buf, 4, i * 4))); g.setAttribute('iW', new THREE.InterleavedBufferAttribute(buf, 3, 16)); g.instanceCount = 0;
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; m.name = name; this.group.add(m); return m;
   }
   // position on the road and axes of an instance (right with the cross slope, up, forward)
@@ -98,12 +99,15 @@ export class RoadTraffic {
     return mat;
   }
   _shadowMaterial(sky, reversed) {
-    const off = reversed ? 1 : -1, m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: off * 2, polygonOffsetUnits: off * 6, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); m.fog = false;
+    const off = reversed ? 1 : -1, m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: off * 6, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); m.fog = false;
     const iS = attribute('iS', 'vec4'), S = this.u.sunDir, vQ = varying(vec2(0), 'vRsQ'), vH = varying(vec2(0), 'vRsH'), vS = varying(vec2(0), 'vRsS');
     m.positionNode = Fn(() => {
       const F = RoadTraffic.frame(), q = attribute('position', 'vec3'); const h = vec2(iS.y, iS.x).mul(0.5).toVar(), up = max(dot(S, F.u), 0.07), k = iS.z.mul(0.86).div(up).negate(); const s = vec2(dot(S, F.r), dot(S, F.f)).mul(k).toVar(); s.mulAssign(min(float(1), float(26).div(max(length(s), 1e-3))));
-      const M = 0.55, lo = min(h.negate(), h.negate().add(s)).sub(M), hi = max(h, h.add(s)).add(M), c = mix(lo, hi, vec2(q.x, q.z).mul(0.5).add(0.5)).toVar(); vQ.assign(c); vH.assign(h); vS.assign(s);
-      return F.p.add(F.r.mul(c.x)).add(F.f.mul(c.y)).add(F.u.mul(0.03));
+      const M = 0.55, lo = min(h.negate(), h.negate().add(s)).sub(M), hi = max(h, h.add(s)).add(M), iW = attribute('iW', 'vec3'), c = mix(vec2(max(lo.x, iW.x.negate()), lo.y), vec2(min(hi.x, iW.y), hi.y), vec2(q.x, q.z).mul(0.5).add(0.5)).toVar(); vQ.assign(c); vH.assign(h); vS.assign(s);
+      // the ribbons of js/three/roads.js are drawn one pixel's worth of depth nearer than they are: the shadow goes a little further along the line of sight (same
+      // place in the picture). The airport's decks are not, and a shadow drawn nearer would show through their parapets.
+      const v = cameraPosition.sub(F.p).toVar(), d = length(v), up1 = max(abs(dot(v, F.u)).div(d), 0.01), pull = iW.z.mul(1.3).div(this.u.px).div(up1);
+      return mix(F.p.add(F.r.mul(c.x)).add(F.f.mul(c.y)).add(F.u.mul(0.03)), cameraPosition, min(pull, 0.2));
     })();
     m.colorNode = Fn(() => {
       // the box swept along the shadow: q is covered while q - k s lies in the plan of the box for some k in 0 .. 1
@@ -122,7 +126,7 @@ export class RoadTraffic {
   }
   /** t: the app's time (s); cam: { pos, dir, up, fov }; W, H: pixels */
   update(t, cam, W, H) {
-    const T = this.T; if (!T) return 0; const t0 = performance.now(), px = H / 2 / Math.tan(cam.fov / 2); const dt = this.t === null ? 0 : t - this.t; this.t = t;
+    const T = this.T; if (!T) return 0; const t0 = performance.now(), px = H / 2 / Math.tan(cam.fov / 2); const dt = this.t === null ? 0 : t - this.t; this.t = t; this.u.px.value = px;
     const n = vehiclesAt(T, t, dt, { pos: cam.pos, planes: viewPlanes({ pos: cam.pos, dir: cam.dir, up: cam.up, fov: cam.fov, aspect: W / Math.max(1, H) }), px, minPx: MIN_PX, nearPx: NEAR_PX }, this.data);
     const D = this.data; let nn = 0; for (const q of this.near) q.n = 0;
     for (let i = 0, o = 0; i < n; i++, o += STRIDE) if (D[o + 11] > 0.5) { const q = this.near[Math.floor(D[o + 15])]; if (q.n >= NEAR_CAP) { D[o + 11] = 0; continue; } const e = q.n++ * STRIDE; for (let k = 0; k < STRIDE; k++) q.d[e + k] = D[o + k]; nn++; }

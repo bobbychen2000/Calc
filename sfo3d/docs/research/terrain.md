@@ -91,6 +91,7 @@ the second about 10 s; the cause was not profiled.
 - 20,900 vehicles in the timetable, about 7,000 on the road at once. The header of `traffic.bin` carries check values of `roads.bin`: if they do not match, the app draws no vehicles and says so.
 - Flows: Caltrans AADT 2023 x 6 % for one Sunday early-afternoon hour, both ways [inferred share]; the through lanes of the model carry 12 % less than that on average. Per vehicle type, speed, colour, exit: inferred.
 - On the airport's modelled decks the lanes move inwards where a car would stand in a parapet: free pavement measured in `roadways.glb` at and between the nodes (`inside` in `build_traffic.py`; at most 4.3 m).
+- Shadow of a vehicle: a flat quad on the road. It ends at the barrier or edge of a deck (widths and barrier flags of `roads.bin`; arrays `dl`, `dr` of `traffic.bin` on the airport's decks). Depth: on the ribbons of `js/three/roads.js`, which have a polygon offset of factor 1, the quad moves 1.3 pixels' worth of depth along the line of sight; on the airport's decks it does not, otherwise it shows through the parapets from far away.
 - Limits: no lane changes; streets carry no vehicles; airport roads carry none below the International Terminal (the passages are closed in the model) and none where the modelled deck stops for
   some metres; where the two carriageways of US-101 overlap in the road strips the vehicles of the inner lanes keep up to 1.8 m away from the drawn lane.
 
