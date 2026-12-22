@@ -3,8 +3,9 @@
 // Materials are baked into vertex attributes so a whole airframe draws in one call per texture.
 // Texture 0 of an atlased model (head.atlas, tools/liveries/atlas.py) is the livery atlas: its draw carries uAtlas = 1 and
 // can wear a brand livery texture (getLiveryTexture, js/aircraft/liveries.js); its alpha marks cabin-window glass.
-import { gl, Mesh } from '../gl.js';
+import { gl, Mesh, texture } from '../gl.js';
 import { applyStretch } from '../aircraft/stretch.js';
+import { hasRig, findParts, buildRig, rotorMesh, fanMap } from '../aircraft/rig.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -104,9 +105,11 @@ export async function decodeModel(buf, stretch = null) {
   // retraction legs of the model's own gear (737 / 777): legs on the unstretched mesh (the same assignment for every
   // variant), pivots / fold angles on the stretched one (what is drawn)
   const legs = dims.hasGear ? gearLegs(pos, zq, extra, nv) : null;
-  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
   const idxIn = head.idxType === 'u16' ? new Uint16Array(raw, B + o.idx, head.ni) : new Uint32Array(raw, B + o.idx, head.ni);
-  const gear = legs ? gearPivots(pos, zq, extra, nv, legs, idxIn) : null;
+  // moving parts (js/aircraft/rig.js): found on the unstretched mesh like the legs, hinges and axles on the drawn one; the part number goes into extra.x
+  const found = hasRig(head.key) ? findParts(head.key, { pos, zone: zq, extra, nv, idx: idxIn, low: head.dims.low }) : null;
+  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
+  const gear = legs ? gearPivots(pos, zq, extra, nv, legs, idxIn) : null, rig = buildRig(found, { pos, extra, nv, idx: idxIn, uv, stretch });
   // bake material properties into vertices; regroup triangles by texture
   const mats = head.mats;
   const groups = new Map(); // tex index (-1 = none) -> [draws]
@@ -141,7 +144,13 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv, tris: nIdx / 3, anchors, tip, gearRig: gear };
+  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv, tris: nIdx / 3, anchors, tip, gearRig: gear, rig };
+}
+/** the wheels and fans of a model drawn anew (js/aircraft/rig.js rotorMesh, program 'rotor'): made when the first one comes near -> { mesh, map: the picture of one fan-blade spacing } or null */
+export function rotorOf(model) {
+  if (model._rotor !== undefined || !model.rig) return model._rotor || null; const R = model.rig, map = R.fans.length ? fanMap(R.fans[0]) : { w: 1, h: 1, data: new Uint8Array([128, 0, 0, 255]) };
+  const tex = texture(map.w, map.h, { data: map.data, repeat: true }); gl.bindTexture(gl.TEXTURE_2D, tex.tex || tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return (model._rotor = { mesh: new Mesh(rotorMesh(R)), map: tex });
 }
 
 // Retraction of a model that carries its own landing gear (dims.hasGear: the 737 / 777 families; zone 3 = gear, 4 = gear

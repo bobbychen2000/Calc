@@ -38,34 +38,40 @@ void main(){
   oColor = vec4(c, 0.0); oAux = vec4(0.0);
 }`;
 
-// Lit smoke puffs (alpha blended billboards)
+// Lit smoke puffs (alpha blended billboards; js/live/touchdown_fx.js). sha3d Phase 4: each puff is shaded as a soft ball (sun from its side, more light
+// through its thin edge towards the sun, less in its middle), and it fades towards the ground instead of being cut off by it
 export const SMOKE_VS = `
 #include <common>
 #include <vout>
 layout(location=0) in vec3 aPos;
 layout(location=5) in vec4 iM0; layout(location=6) in vec4 iM1; layout(location=7) in vec4 iM2; layout(location=8) in vec4 iData;
 uniform vec3 uCamRight; uniform vec3 uCamUp;
-out vec2 vQ; out float vA; out float vSeed; out vec3 vWP;
+out vec2 vQ; out vec2 vQ0; out float vA; out float vSeed; out vec3 vWP; out float vS;
 void main(){
-  vec3 p = iM0.xyz; float s = iM0.w;
+  vec3 p = iM0.xyz; float s = iM0.w * 1.35;
   float ang = iM1.y * 6.283; mat2 R = mat2(cos(ang), sin(ang), -sin(ang), cos(ang));
   vec2 q = R * aPos.xy;
   vec3 wp = p + (uCamRight * q.x + uCamUp * q.y) * s;
-  vQ = aPos.xy; vA = iM1.x; vSeed = iM1.y; vWP = wp;
+  vQ = aPos.xy; vQ0 = q; vA = iM1.x; vSeed = iM1.y; vWP = wp; vS = s;
   emitClip(wp, wp);
 }`;
 export const SMOKE_FS = `
 #include <common>
 in vec4 vClip; in vec4 vPrevClip;
-in vec2 vQ; in float vA; in float vSeed; in vec3 vWP;
+in vec2 vQ; in vec2 vQ0; in float vA; in float vSeed; in vec3 vWP; in float vS;
+uniform vec3 uCamRight; uniform vec3 uCamUp; uniform float uGroundY;
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 void main(){
   float r = length(vQ); if (r > 1.0) discard;
-  float n = texture(uNoise, vQ * 0.35 + vSeed * 7.3).b * 0.6 + texture(uNoise, vQ * 0.9 + vSeed * 3.1).g * 0.4;
-  float a = smoothstep(1.0, 0.25, r + (n - 0.5) * 0.6) * vA;
-  vec3 V = normalize(uCamPos - vWP); float mu = dot(-V, uSunDir);
-  float phase = 0.6 + 0.8 * pow(max(mu, 0.0), 4.0);
-  vec3 col = (uSkyUp * 1.1 + uSunColor * max(uSunDir.y, 0.1) * 0.35 * phase) * 0.8;
+  vec2 o = vec2(vSeed * 7.3, vSeed * 3.1);
+  float n = texture(uNoise, vQ * 0.11 + o).b * 0.5 + texture(uNoise, vQ * 0.27 + o.yx).g * 0.32 + texture(uNoise, vQ * 0.6 - o).b * 0.18;
+  float q = r + (n - 0.5) * 1.25, dens = 1.0 - smoothstep(0.0, 0.95, q); dens = pow(dens, 1.4) * (1.0 - smoothstep(0.6, 1.0, r));
+  float a = dens * vA * smoothstep(-0.05, 0.55, (vWP.y - uGroundY) / max(vS * 0.5, 0.2)); if (a < 0.002) discard;
+  vec3 V = normalize(uCamPos - vWP); float mu = dot(-V, uSunDir), z = sqrt(max(1.0 - r * r, 0.0));
+  vec3 N = normalize(uCamRight * (vQ0.x + (n - 0.5) * 0.7) + uCamUp * (vQ0.y + (n - 0.5) * 0.5) + V * z * 0.8);
+  float wrap = clamp(dot(N, uSunDir) * 0.6 + 0.4, 0.0, 1.0), thin = 1.0 - 0.55 * dens;
+  float fwd = pow(max(mu, 0.0), 6.0) * 1.6 * thin;
+  vec3 col = (uSkyUp * (0.62 + 0.38 * N.y) * 0.95 + uSunColor * 0.24 * (wrap + fwd)) * vec3(0.68, 0.69, 0.715);
   col = applyFog(col, vWP);
   oColor = vec4(col, a);
   oAux = vec4(length(vWP - uCamPos), 0.0, 0.0, a);

@@ -1,4 +1,7 @@
 // forked from sfo3d@e3218d6 js/renderer.js
+// sha3d: the camera may carry what only the film recorder uses (js/film/, never loaded by the app): jitter [x, y] in pixels, shadowFocus (three spheres
+// {c, r} to put the shadow maps round instead of slices of the view), keepShadows (draw none, use the last ones), and R.film, an object whose
+// finish(R, C, t, post) takes the picture over after the resolve. Without them nothing changes.
 import { gl, Program, FBO, texture, fullscreen } from './gl.js';
 import { m4, v3, clamp } from './math.js';
 import { SKY_PRECOMPUTE_FS, FS_VERT } from './shaders/common.js';
@@ -145,9 +148,9 @@ export class Renderer {
     }
     const view = m4.lookDir(dir, up);
     const aspect = this.W / this.H;
-    // subpixel jitter not used
     const projNear = m4.perspective(cam.fov, aspect, cam.near, cam.split * 1.08);
     const projFar = m4.perspective(cam.fov, aspect, cam.split, cam.far);
+    if (cam.jitter) for (const P of [projNear, projFar]) { P[8] -= 2 * cam.jitter[0] / this.W; P[9] -= 2 * cam.jitter[1] / this.H; }
     return { pos: cam.pos, dir, up, view, vpNear: m4.mul(projNear, view), vpFar: m4.mul(projFar, view), fov: cam.fov, aspect, near: cam.near, split: cam.split, far: cam.far };
   }
   frustumPlanes(vp) {
@@ -172,6 +175,7 @@ export class Renderer {
   // --- cascaded shadows ---
   computeCascades(C, splits) {
     const L = this.light.sunDir; const res = this.shadowRes; const out = [];
+    if (C.shadowFocus) return C.shadowFocus.map((s, i) => this.cascadeAt(s.c, s.r, res, L, 1e6));
     let prev = C.near;
     const tanY = Math.tan(C.fov / 2), tanX = tanY * C.aspect;
     const right = v3.norm(v3.cross(C.dir, C.up)), upv = v3.cross(right, C.dir);
@@ -183,7 +187,13 @@ export class Renderer {
         corners.push(v3.add(C.pos, v3.add(v3.mul(C.dir, d), v3.add(v3.mul(right, sx * tanX * d), v3.mul(upv, sy * tanY * d)))));
       let c = [0, 0, 0]; corners.forEach(p => c = v3.add(c, p)); c = v3.mul(c, 1 / 8);
       let r = 0; corners.forEach(p => r = Math.max(r, v3.dist(p, c)));
-      r = Math.ceil(r);
+      out.push(this.cascadeAt(c, Math.ceil(r), res, L, d1));
+      prev = d1;
+    }
+    return out;
+  }
+  /** the shadow map of a sphere (centre c, radius r), snapped to its own texels */
+  cascadeAt(c, r, res, L, far) {
       // light basis
       const lz = L; const lx = v3.norm(v3.cross([0, 1, 0.001], lz)); const ly = v3.cross(lz, lx);
       const texel = 2 * r / res;
@@ -193,10 +203,7 @@ export class Renderer {
       const depthR = Math.max(r, 3000);
       const view = new Float32Array([lx[0], ly[0], lz[0], 0, lx[1], ly[1], lz[1], 0, lx[2], ly[2], lz[2], 0, -cx, -cy, -cz, 1]);
       const proj = m4.ortho(-r, r, -r, r, -depthR - 1500, depthR);
-      out.push({ vp: m4.mul(proj, view), texel, far: d1 });
-      prev = d1;
-    }
-    return out;
+      return { vp: m4.mul(proj, view), texel, far };
   }
 
   drawItems(items, passName, vp, camPos, planes, filter) {
@@ -235,8 +242,8 @@ export class Renderer {
     this.env.time = t;
     const prev = this.prev || C;
     // shadows
-    const splits = camIn.shadowSplits || [120, 700, 3500];
-    const cas = this.computeCascades(C, splits);
+    C.shadowFocus = camIn.shadowFocus || null; const splits = C.shadowFocus ? [1e6, 1e6, 1e6] : camIn.shadowSplits || [120, 700, 3500];
+    const keep = camIn.keepShadows && this._cas, cas = this._cas = keep ? this._cas : this.computeCascades(C, splits);
     this.frameUniforms.common = Object.assign({ uPrevCamPos: prev.pos, uTime: t }, this.extraCommon || {});
     this.frameUniforms.shadow = {
       uShadow0: this.shadowFBO[0].depth, uShadow1: this.shadowFBO[1].depth, uShadow2: this.shadowFBO[2].depth,
@@ -244,7 +251,7 @@ export class Renderer {
     };
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); this.cull = true;
-    for (let i = 0; i < 3; i++) {
+    if (!keep) for (let i = 0; i < 3; i++) {
       this.shadowFBO[i].bind(); gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2.0);
       this.frameUniforms.common.uPrevViewProj = cas[i].vp;
@@ -260,7 +267,8 @@ export class Renderer {
     this.ms.bind();
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 1]); gl.clearBufferfv(gl.COLOR, 1, [60000, 0, 0, 1]);
-    const prevVP = m4.mul(m4.perspective(C.fov, C.aspect, C.near, C.far), prev.view);
+    const prevP = m4.perspective(prev.fov, C.aspect, C.near, C.far); if (camIn.jitter) { prevP[8] -= 2 * camIn.jitter[0] / this.W; prevP[9] -= 2 * camIn.jitter[1] / this.H; }
+    const prevVP = m4.mul(prevP, prev.view);   // (with the zoom of that frame and the jitter of this one: the motion vectors hold real motion only)
     this.frameUniforms.common.uPrevViewProj = prevVP;
     // far range
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -303,6 +311,7 @@ export class Renderer {
     gl.blitFramebuffer(0, 0, this.W, this.H, 0, 0, this.W, this.H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     this._sync('resolve');
+    if (this.film) { this.film.finish(this, C, t, post); this.prev = C; return C; }
     // motion blur
     let src = this.resColor.tex[0];
     if (post.shutter > 0) {
@@ -333,8 +342,8 @@ export class Renderer {
     gl.blitFramebuffer(0, 0, this.W, this.H, 0, 0, cw, ch, gl.COLOR_BUFFER_BIT, (cw === this.W && ch === this.H) ? gl.NEAREST : gl.LINEAR);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
   }
-  resize(W, H) {
-    if (W === this.W && H === this.H) return;
+  resize(W, H, samples = this.samples) {
+    if (W === this.W && H === this.H && samples === this.samples) return; this.samples = samples;
     const del = (f) => f && f.dispose && f.dispose();
     [this.ms, this.resColor, this.resAux, this.mb, this.final, ...this.down, ...this.up].forEach(del);
     this.W = W; this.H = H;

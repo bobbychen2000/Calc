@@ -418,9 +418,9 @@ export function envHudLines(st) {
 }
 
 // Short form for the HUD (one line): sha3d's open defaults (docs/PLAN.md s.6b; docs/phase2/core.md)
-export const OPEN_QUESTION_SHORT = 'sha3d Phase 2: runway mode not modelled · airfield lighting not modelled (CAAC MH 5001-2021 package) · photometric thresholds = sfo3d defaults [inf]';
+export const OPEN_QUESTION_SHORT = 'sha3d Phase 2: runway mode not modelled · airfield lighting inferred (docs/phase5/lights.md) · photometric thresholds = sfo3d defaults [inf]';
 export const OPEN_QUESTION_DEFAULTS = [
   'Runway mode: not modelled in Phase 2 (Phase 3 simulator: AIP mode + METAR wind + NOTAMs)',
-  'Airfield lighting: not modelled (no FAA controller; CAAC MH 5001-2021 / AIP AD 2.14 package later)',
+  'Airfield lighting: js/live/airfield_lights.js, positions and intensities inferred (docs/phase5/lights.md)',
   'Sky, exposure, photocell and floodlight thresholds: sfo3d photometric defaults (ASOS, Allard, Kyba), inf at ZSSS',
 ];

@@ -22,6 +22,9 @@
 //     hint is loaded).
 import { gl, Mesh, texture } from '../gl.js';
 import { GROUND_Y } from '../geo.js';
+import { GROUND_VS, GROUND_FS } from '../shaders/ground.js';
+import { BLADE_VS, BLADE_FS } from '../shaders/ground_close.js';
+import { buildClose } from './ground_close.js';
 
 export const ROAD_W = { motorway: 24, trunk: 21, primary: 17, secondary: 13, tertiary: 9, motorway_link: 8, trunk_link: 8, primary_link: 7, secondary_link: 7, tertiary_link: 6 };
 export const WATER_W = { river: 16, canal: 10, stream: 5, ditch: 3, drain: 3 };
@@ -169,6 +172,10 @@ export function buildGroundMesh(y = GROUND_Y) {
 }
 
 // ---------------------------------------------------------------------------------------------- assembly
+// Close range (js/world/ground_close.js, js/shaders/ground_close.js, docs/phase5/ground_close.md): on the tiers with a fine airfield
+// map (mapRes <= 1.3: medium, high, ultra) the tiles that hold the aerodrome are drawn with program 'groundD' = the ground shader
+// compiled with SHA_GD, and grass blades stand around a low camera (not on medium). All other tiles, and every tile of the low
+// tier, keep the plain program. ?close=0 switches it off (comparison, measurements).
 // opts: {mapRes, ctxRes, exts}. Returns {items, uniforms, maps: {apt, ctx}, pavedAt(x, z), s2}
 export async function buildGround(R, airport, opts = {}) {
   const t0 = performance.now();
@@ -188,7 +195,10 @@ export async function buildGround(R, airport, opts = {}) {
   // neutral: the luminance of the mean Sentinel-2 reflectance of the extent, slightly green-grey [inf]
   const neutral = (() => { const m = s2 ? s2.mean : [0.10, 0.10, 0.085]; const L = 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; return [L * 1.0, L * 1.03, L * 0.94]; })();
   const uniforms = { uAptMap: aptTex, uAptRect: apt.rect, uCtxMap: ctxTex, uCtxRect: ctxm.rect, uS2: s2 ? s2.tex : aptTex, uS2Rect: s2 ? s2.rect : [0, 0, 1, 1], uHasS2: s2 ? 1 : 0, uS2Mix: 0.85, uGridDir: gd, uNeutral: neutral };
-  const items = buildGroundMesh().map(c => ({ mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: 'ground', uniforms, bbox: c.bbox, castShadow: false, ground: true }));
-  const info = { aptMap: `${apt.w}x${apt.h} @ ${apt.res} m`, ctxMap: `${ctxm.w}x${ctxm.h} @ ${ctxm.res} m`, pavedKm2: +apt.stats.pavedKm2.toFixed(3), s2: !!s2, paintMs: Math.round(t1 - t0), totalMs: Math.round(performance.now() - t0) };
-  return { items, uniforms, maps: { apt: { rect: apt.rect, res: apt.res, w: apt.w, h: apt.h }, ctx: { rect: ctxm.rect, res: ctxm.res, w: ctxm.w, h: ctxm.h } }, pavedAt, s2, info };
+  let close = null; const fine = (opts.mapRes || 1.0) <= 1.3 && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('close') === '0');
+  if (fine) { try { R.addProgram('groundD', GROUND_VS, GROUND_FS, { SHA_GD: 1 }); R.addProgram('grass', BLADE_VS, BLADE_FS); close = buildClose(R, airport, uniforms, pavedAt, GROUND_Y, { blades: (opts.mapRes || 1.0) <= 1.1, aniso: (opts.mapRes || 1.0) < 0.9 ? 8 : 4 }); } catch (e) { console.error('[ground] close range not available', e); close = null; } }
+  const items = buildGroundMesh().map(c => ({ mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: close && close.inAero(c.bbox) ? 'groundD' : 'ground', uniforms, bbox: c.bbox, castShadow: false, ground: true }));
+  if (close) items.push(...close.items);
+  const info = { aptMap: `${apt.w}x${apt.h} @ ${apt.res} m`, ctxMap: `${ctxm.w}x${ctxm.h} @ ${ctxm.res} m`, pavedKm2: +apt.stats.pavedKm2.toFixed(3), s2: !!s2, close: !!close, paintMs: Math.round(t1 - t0), totalMs: Math.round(performance.now() - t0) };
+  return { items, uniforms, maps: { apt: { rect: apt.rect, res: apt.res, w: apt.w, h: apt.h }, ctx: { rect: ctxm.rect, res: ctxm.res, w: ctxm.w, h: ctxm.h } }, pavedAt, s2, info, close };
 }

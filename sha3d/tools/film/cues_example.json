@@ -1,0 +1,35 @@
+{
+ "duration": 100.0,
+ "sections": [
+  {"name": "opening", "at": 0.0, "bars": 4, "energy": 0.30},
+  {"name": "approach", "at": 10.0, "bars": 5, "energy": 0.55},
+  {"name": "touchdown", "at": 22.5, "bars": 4, "energy": 0.85},
+  {"name": "taxi", "at": 32.5, "bars": 3, "energy": 0.55},
+  {"name": "gate", "at": 40.0, "bars": 8, "energy": 0.75},
+  {"name": "sunset line-up", "at": 60.0, "bars": 3, "energy": 0.28},
+  {"name": "take-off roll", "at": 67.5, "bars": 5, "energy": 0.70},
+  {"name": "lift-off", "at": 80.0, "bars": 6, "energy": 1.0},
+  {"name": "end", "at": 95.0, "bars": 2, "energy": 0.60}
+ ],
+ "hits": [
+  {"at": 10.0, "kind": "swell", "strength": 0.5},
+  {"at": 22.5, "kind": "impact", "strength": 0.9},
+  {"at": 40.0, "kind": "swell", "strength": 0.6},
+  {"at": 60.0, "kind": "drop", "strength": 0.7},
+  {"at": 70.0, "kind": "riser", "strength": 0.9, "to": 79.375},
+  {"at": 79.375, "kind": "breath", "strength": 0.9, "to": 80.0},
+  {"at": 80.0, "kind": "impact", "strength": 1.0},
+  {"at": 95.0, "kind": "impact", "strength": 0.5}
+ ],
+ "sfx": [
+  {"at": 18.75, "kind": "pass", "len": 5.0, "pan": [-0.8, 0.8]},
+  {"at": 22.5, "kind": "touch"},
+  {"at": 24.375, "kind": "reverse", "len": 5.0, "pan": [-0.2, 0.3]},
+  {"at": 42.5, "kind": "spool", "len": 3.0},
+  {"at": 45.0, "kind": "bridge", "len": 3.75, "pan": [-0.5, -0.2]},
+  {"at": 48.75, "kind": "dock"},
+  {"at": 55.0, "kind": "start", "len": 5.0},
+  {"at": 67.5, "kind": "roar", "to": 85.0, "peak": 0.72, "pan": [-0.7, 0.7]},
+  {"at": 85.0, "kind": "gear", "len": 2.5}
+ ]
+}

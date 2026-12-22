@@ -6,7 +6,8 @@ import { Mesh } from '../gl.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { Aircraft, linearLivery } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
-import { getModel, getLiveryTexture, sharpLivery, retryLater, SHARP, registrationTexture } from './models.js';
+import { getModel, getLiveryTexture, sharpLivery, retryLater, SHARP, registrationTexture, rotorOf } from './models.js';
+import { RIG, STILL, rigGeom, rigPose } from '../aircraft/rig.js';
 import { resolveLivery, isFreighter } from './lookup.js';
 import { liveryTextureFor, neutralTextureFor, liverySteps, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
 import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN } from '../aircraft/fit.js';
@@ -39,6 +40,9 @@ export class LiveAircraft extends Aircraft {
     super(typeKey, livery, opts);
     this.modelKey = modelKey; this.model = null; this.lodDist = opts.lodDist ?? 1600; this.farDist = opts.farDist ?? 14000; this.shadowDist = opts.shadowDist ?? 1500;
     this.cabin = 0; this.selected = 0; this._items = null;
+    // moving parts (js/aircraft/rig.js): motion: a function that gives the state of the parts for this frame (js/live/traffic.js), or null: rigIn over
+    // flaps, spoilers and gear (tests); rigState: what is drawn (fan speed n1 [% per engine], wheelW [rad/s], wheelA [rad], flaps, spoilers, tilt, ...)
+    this.motion = null; this.rigIn = null; this.rigState = STILL; this.lift = 0; this.rigOn = false; this.rotorOn = false; this._rigU = {};
     if (modelKey) {
       this.stretch = stretchFor(typeKey, modelKey);
       this.ready = getModel(modelKey, this.stretch).then(m => { this.model = m; this._items = null; }).catch(e => { console.log('model load failed', modelKey, e.message); });
@@ -112,6 +116,15 @@ export class LiveAircraft extends Aircraft {
     this._plc = P; this._plcModel = this.model; this._plcFit = T.fit;
     return P;
   }
+  /** the state of the moving parts for an aircraft d metres from the camera; small on the screen: they stay as modelled */
+  rigStep(d) {
+    const R = this.model && this.model.rig, k = SHARP.pxm / Math.max(1, d); this.rigOn = !!R && RIG.on && 1.5 * k >= RIG.partPx; this.rotorOn = this.rigOn && !!RIG.rotor && 1.3 * k >= RIG.rotorPx;
+    if (!this.rigOn) { this.rigState = STILL; this.lift = 0; return 0; }
+    if (this._rigFor !== this.model) { this._rigFor = this.model; this._rigG = rigGeom(R, this.placement(), this.type); }
+    let s = this.motion ? this.motion(this._rigG) : { ...STILL, flaps: this.flaps, spoilers: this.spoilers, gear: this.gear, ...this.rigIn }; const o = typeof RIG.override === 'function' ? RIG.override(s, this) : RIG.override; if (o) s = { ...s, ...o };
+    this.rigState = s; this.lift = s.lift || 0; return s.n1.reduce((a, x, i) => a + x * (3.1 + i) + (s.fanA[i] || 0) * (5.3 + i), 0) + s.wheelA * 7.7 + s.wheelW * 0.013 + s.noseA * 1.9 + s.noseW * 0.017 + s.flaps * 11 + s.spoilers * 13 + s.steer * 17 + s.tilt * 19 + s.oleo * 23 + s.noseOleo * 29 + s.elev * 31 + s.rud * 37 + s.ail * 41 + RIG.exposure();   // (changes when anything does)
+  }
+  matrix() { const M = super.matrix(); if (this.lift) M[13] += this.lift; return M; }   // (on extended legs the body stands higher: rigState.lift)
   realUniforms(U) {
     const L = this.liv, T = this.T, d = this.model.dims; const s = T.L / d.L; const C = linearLivery(L);
     U.uLivTop = C.top; U.uLivBelly = C.belly; U.uLivTail = C.tail; U.uLivTail2 = C.tail2; U.uLivEngine = C.eng; U.uLivStripe = C.stripe;
@@ -126,6 +139,8 @@ export class LiveAircraft extends Aircraft {
     // start / stop; the pivots of the legs in model units
     const gr = this.model.gearRig, gt = gr ? Math.min(1, Math.max(0, 1 - this.gear)) : 0;
     U.uGearT = gt * gt * (3 - 2 * gt); U.uGearRig = gr ? gr.slice(0, 4) : [0, 0, 0, 0]; U.uGearB = gr ? gr.slice(4, 8) : [0, 0, 0, 0];
+    U.uRigOn = this.rigOn ? 1 : 0;
+    if (this.rigOn) { const R = this.model.rig; rigPose(R, this.rigState, { gt: U.uGearT, gearRig: gr, up: this.gear <= 0.001, rotor: this.rotorOn, scale: this._rigG.s, rpm: this._rigG.rpm }, this._rigU); U.uPart = this._rigU.part; U.uFlex = R.flex; }
     return U;
   }
   // freighter (lookup.js isFreighter): cargo brand, all-cargo operator, cargo-only type of the operator, or the database
@@ -183,6 +198,7 @@ export class LiveAircraft extends Aircraft {
   items(camPos) {
     if (!this.visible) return [];
     const S = this.lodState(camPos);                   // (the decision js/three/aircraft.js reads too)
+    if (S.draw === 'real') this.rigStep(S.d); else { this.lift = 0; this.rigOn = this.rotorOn = false; }
     if (S.draw === 'none') { this.nextPrev = {}; return []; }
     const W = this.matrix();
     const bbR = this.T.L * 0.6;
@@ -206,6 +222,11 @@ export class LiveAircraft extends Aircraft {
     this.realUniforms(this._U);
     const out = [];
     for (const it of this._items) { it.model = model; it.prevModel = prevModel; it.bbox = bbox; it.castShadow = shadow; out.push(it); }
+    // the turning wheels and fans (one draw; js/shaders/aircraft_real.js ROTOR_VS)
+    if (this.rotorOn) {
+      const Q = rotorOf(M), P = this._rigU; if (!this._rotU) this._rotU = { uFanMap: Q.map, uGroup: P.group, uSpin: P.spin, uDirt: this.dirt, ...RIG.flood };
+      out.push({ mesh: Q.mesh, prog: 'rotor', model, prevModel, uniforms: this._rotU, bbox, castShadow: shadow, noCull: true });
+    }
     // procedural wing-tip device (A320neo sharklets, 737 MAX split tips) at the model's own wing tip
     const tk = this.T.fit && this.T.fit.tipAdd;
     if (S.tip) {

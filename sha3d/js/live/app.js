@@ -328,7 +328,7 @@ export async function startApp(cfg) {
   function tick() {
     if (!running) return;
     const tp = performance.now(); const wall = (tp - last) / 1000; const dt = Math.min(wall, 0.1); last = tp; simT += dt;
-    const now = Date.now();
+    const now = Date.now(); if (hooks.time) simT = hooks.time(simT);   // (the film recorder: scene time follows simulated time)
     try {
       if (hooks.frame) hooks.frame(now, dt);           // (Phase 3: traffic; it also asks for the environment, in sim time)
       rig.update(dt); if (hooks.camera) hooks.camera(dt);
@@ -386,7 +386,7 @@ export async function startApp(cfg) {
     clearModels() { for (const a of qaModels.splice(0)) { const i = scene.aircraft.indexOf(a); if (i >= 0) scene.aircraft.splice(i, 1); } },
     info: () => ({ world: world.info, anchors: world.anchors, quality: Q.name, extensions: extensions().map(e => e.name), runways: GEO.RUNWAYS.map(r => ({ id: r.id, hdg: r.hdg, len: +r.len.toFixed(1), width: r.width })) }),
   };
-  const app = { R, scene, rig, ui, world, view, lastView: () => lastView, applyEnv, flood: floodOn, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
+  const app = { R, scene, rig, post, ui, world, view, lastView: () => lastView, applyEnv, flood: floodOn, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
     cfg, mode: cfg.mode, hooks, quality: Q, reload, light: { deck: DECK, clouds: CLOUD_SUN, exposure: EXPO } };   // light: the [inf] lighting values, to try others in the page
   window.SHA = app;
   // extensions: start hooks (live systems), per-frame items and lights

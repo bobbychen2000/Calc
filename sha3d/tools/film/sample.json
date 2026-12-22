@@ -1,0 +1,19 @@
+{ "film": { "title": "Recorder sample", "day": "2026-11-10", "hero": { "airline": "CES", "icao": "B77W", "arrival": "14", "departure": "16" }, "fps": 24, "bpm": 96, "size": [1920, 1080] },
+  "shots": [
+    { "id": "a_final", "what": "Long lens from the far end of the runway: the 777 comes straight at the camera, its lights on", "dur": 5,
+      "clock": { "ev": "touchdown", "keys": [[0, -15], [5, -10]] },
+      "cam": { "keys": [ { "t": 0, "pos": { "rwy": "36R", "s": 1150, "lat": -38, "h": 2.6 }, "aim": { "hero": [4, 5.5, 0] }, "fov": 4.6, "blur": 0.35 }, { "t": 5, "pos": { "rwy": "36R", "s": 1150, "lat": -36, "h": 2.6 }, "aim": { "hero": [4, 5.5, 0] }, "fov": 6.2, "blur": 0.35 } ] },
+      "lens": { "shake": 0.03, "flare": 0.3 }, "ev": 0, "grade": "day", "note": "" },
+    { "id": "b_wheels", "what": "The main wheels meet the runway, eight times slower", "dur": 3.75,
+      "clock": { "ev": "touchdown", "keys": [[0, -0.5], [1.4, -0.1], [2.4, 0.03], [3.75, 0.3]] },
+      "cam": { "keys": [ { "t": 0, "pos": { "hero": [13, 1.5, -17] }, "aim": { "hero": [0, 1.6, -5] }, "fov": 26, "blur": 0.6 }, { "t": 3.75, "pos": { "hero": [9, 1.2, -16] }, "aim": { "hero": [-1.5, 1.5, -5] }, "fov": 22, "blur": 0.6 } ] },
+      "lens": { "shake": 0.05, "flare": 0 }, "ev": 0, "grade": "day", "note": "" },
+    { "id": "c_stand", "what": "Time-lapse at stand 267: the bridges come to the aircraft", "dur": 5,
+      "clock": { "ev": "dock", "keys": [[0, -14], [5, 96]] },
+      "cam": { "keys": [ { "t": 0, "pos": { "stand": "267", "local": [30, 17, 48] }, "aim": { "stand": "267", "local": [-14, 5, -6] }, "fov": 44 }, { "t": 5, "pos": { "stand": "267", "local": [44, 13, 26] }, "aim": { "stand": "267", "local": [-10, 5, -7] }, "fov": 40 } ] },
+      "lens": { "shake": 0, "flare": 0 }, "ev": 0, "grade": "day", "note": "" },
+    { "id": "d_climb", "what": "Behind and beside the 777 as it climbs into the sunset, the wheels going up", "dur": 5,
+      "clock": { "ev": "liftoff", "keys": [[0, 1.5], [5, 9.5]] },
+      "cam": { "keys": [ { "t": 0, "pos": { "hero": [-86, 9, 52] }, "aim": { "hero": [6, 6, 0] }, "fov": 34, "roll": -2 }, { "t": 5, "pos": { "hero": [-62, 3, 68] }, "aim": { "hero": [2, 7, 0] }, "fov": 36, "roll": 2 } ] },
+      "lens": { "shake": 0.08, "flare": 0.8 }, "ev": 0, "grade": "sunset", "note": "" }
+  ] }

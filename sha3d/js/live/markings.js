@@ -180,6 +180,9 @@ vec4 shaGroundPaint(vec3 wp, float fw, vec4 dxy, vec4 apt, float paved, inout fl
     rub *= smoothstep(13.0, 6.5, abs(y)) * (0.55 + 0.45 * smoothstep(1.0, 4.5, abs(y)));
     rub *= 0.25 + 0.75 * texture(uNoise, vec2(s * 0.004, t * 0.21)).r * texture(uNoise, vec2(s * 0.031, t * 0.45)).g;
     rub = clamp(rub * 0.85, 0.0, 0.7) * paved;
+#ifdef SHA_GD
+    rub = 0.0;   // drawn finer by js/shaders/ground_close.js gdRubber
+#endif
     vec3 C = uMkWhite * m; float A = m;
     C = uMkYellow * my + C * (1.0 - my); A = my + A * (1.0 - my);
     C = uMkRubber * rub + C * (1.0 - rub); A = rub + A * (1.0 - rub);

@@ -20,6 +20,9 @@ movements of the five days; `tools/liveries/`, `data/liveries/`, `jobs/liveries.
   gate engine `node tools/sim/build_gate_times.mjs` first.
 - Tests: `node tools/sim/{test_plan,test_router,test_traj,test_sched,test_gate_sync,test_days,test_day}.mjs` (test_day = ten whole days, 4 min; its known failures are in `day_suite.md`);
   page: `SOFTGL=1 TRAFFIC=1 SCENES=checks|days,gone,tail|ui|perf|jumps W=640 H=400 node livetest.mjs jobs/traffic.mjs`. The harness has the traffic off without `TRAFFIC=1`.
+- Moving parts (turning fans and wheels, flaps, spoilers, gear trucks, tyre smoke): `js/aircraft/rig.js`, `js/live/touchdown_fx.js`, `docs/phase4/moving_parts.md`, `node tools/aircraft/test_rig.mjs`;
+  settings `SHA.moving`, `SHA.smoke`. Ground seen from close by: `js/world/ground_close.js`, `js/shaders/ground_close.js` (`?close=0`).
+- Films: `tools/film/README.md` (shot list, recorder, music, titles, assembly). `js/film/**` is loaded only by the recorder.
 - URL options: `traffic=0`, `day=YYYY-MM-DD`, `sim=<ISO>`, `speed=0|1|10|60`, `identity=0`. In the page: `SHA.traffic`, `SHA.sim`.
 - For Claude: `node tools/live/build_artifact.mjs` (`--check`), `SOFTGL=1 [DEVICE='iPhone 15'] node jobs/artifact.mjs`. A new `fetch` / `Worker` / image address in `js/` must be added to
   `LOADS` in the builder. It has no flight identities and no option for them.
@@ -192,6 +195,7 @@ groundUniforms, pavement, claimBuildings, buildWorld, start, frame, lights})`; `
 | `js/live/markings.js` (+ `caac_markings.js` table, `caac_decals.js`, `caac_signs.js`) | P2b | CAAC runway paint in the ground shader (`sha_ground_paint` chunk), taxiway / hold / stand decals, sign assemblies |
 | `js/live/gates.js` (+ `gate_system.js` engine, `gate_signs.js`, `js/world/gates.js` GSE) | P2c | stands -> gate objects, apron-drive jet bridges, VDGS, CAAC stand-number signs, remote-stand stairs / buses, DEBUG park, push overlay |
 | `js/live/terminals.js` (+ `js/world/buildings3d.js`) | P2d | T1 / T2 parts, east tower (`anchors.tower` with `eyeY`, `cabHalf`), hangars, hub, context LOD blocks, far ground (`sha_ground_far` chunk) |
+| `js/live/airfield_lights.js` (order 60) | P5 | approach, runway, PAPI and taxiway lights, stop bars, guard lights (6,620 lamps placed by rule, inf); `SHA.lights`, `?lights=0` |
 | `js/live/shell.js` (order 90) | P2e | status pill / clock by mode, METAR + inferred runway lines, legend, stand labels / card / search, TAF and ADS-B polls, About tail |
 
 Core: `js/live/world.js` (ground + placeholders + extensions), `js/world/ground.js` (1 m airfield map, 4 m context map,
@@ -234,8 +238,8 @@ liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
   `uFarNight` / `uFarNightAir` (built-up glow and a warm night airlight in the far haze, inf). The **aerodrome** is dark, not
   black, at night (fix round 4, F5; `ground.js AERO_NIGHT`, inf): a sky glow k 0.10 × albedo (URBAN_NIGHT tint) and the urban
   glow feathered ~200-400 m into it (mip `featherLod` 5.5 of the context map's aerodrome alpha), both kept off the flood-lit
-  apron (`shaApronLit`). Airfield lighting (runway / taxiway lights, stop bars) is **not modelled** (Phase 5); the legend and
-  About say so.
+  apron (`shaApronLit`). Airfield lighting: `js/live/airfield_lights.js` (`docs/phase5/lights.md`, every position and
+  level inf). The ground program has no free texture unit (16 of 16): a new picture goes into a layer of `uGdTex` (`docs/phase5/ground_close.md`).
 - **Object and aircraft flood** (fix round 2): chunk `sha_obj_flood` (`js/shaders/objects.js` `shaObjFlood`, inf) gives
   object surfaces over the lit apron the ground's flood (faded out 14-24 m above the ground). The object programs and
   both aircraft programs (`aircraft.js` AC_FS, `aircraft_real.js` ACR_FS) include it; `app.js floodUniforms` binds the
@@ -302,6 +306,7 @@ liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
 | `sha_landcover_far.js` | `SHA_LANDCOVER_FAR` | ESA WorldCover 2021 at 50 m beyond the extent (CC BY 4.0) | `tools/terrain/worldcover_far.py` |
 | `sha_masts.js/.json` | `SHA_MASTS` (the page fetches the `.json`) | the stored apron floodlight mast placement (inf): `inputs` hash, `hash`, `masts`, `uncovered`, `stats` | `jobs/gates.mjs SET=masts` (the page's own live pass) |
 | `sha_snapshot.js/.json` | `SHA_SNAPSHOT` | snapshot instant 2026-11-20 04:15Z, METARs + TAF, `days[]` = the five replay days with their recorded METARs (no observed aircraft) | `tools/live/build_snapshot.py` |
+| `sha_airfield_lights.js/.json` | `SHA_AIRFIELD_LIGHTS` | the airfield lamps (inf); rebuild after a change of `sha_airport.json` or `sha_taxigraph.json` | `tools/airport/build_lights.py` (`--check`) |
 | `sha_sim_inputs.js/.json` | `SHA_SIM_INPUTS` | what the day plan is made from: hourly profile, airline and type shares (aggregates), published Hong Kong / Taipei rows, NOTAM effects, parameters | `tools/sim/build_sim_inputs.py` |
 | `sha_routes.js/.json` | `SHA_ROUTES` | taxi routes of every stand and runway end, with the NOTAM variant | `tools/sim/build_routes.mjs` |
 | `sha_gate_times.js/.json` | `SHA_GATE_TIMES` | dock and retract times per stand and type, `dockN` = bridges that reach the type (0: the bridge stays at rest, and the stand card says so), `alt` = 238A / 259A | `tools/sim/build_gate_times.mjs` |

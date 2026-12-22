@@ -78,8 +78,9 @@ function legendLines(app) {
   L.push(['traffic', app.traffic ? '<b>Traffic:</b> simulated from a day plan <span class="srcchip inf">inf</span>: every position, stand, taxi route and runway is inferred. <span class="srcchip pub">published</span>: flight number from a published airport schedule (Hong Kong, Taipei Songshan).'
     + (window.SHA_ARTIFACT ? '' : ' <span class="srcchip oe">obs elsewhere</span>: a flight seen by open ADS-B outside the Shanghai coverage gap, its time at Hongqiao inferred; only on days with such records, in a local copy that has them.') + ' No registration is invented.'
     : '<b>Traffic:</b> ' + offText(app)]);
-  // (fix round 1) night scenes must not pass for the real airfield: runway / taxiway lights, stop bars and RGLs come later
-  L.push(['lighting', '<b>Airfield lighting:</b> not modelled yet: no runway or taxiway lights, stop bars or approach lights at night. The apron glow (brighter near the masts; it also lights the aircraft, vehicles and jet bridges on the apron), the floodlight-mast lamps, the lit signs, the faint glow on aircraft away from the apron and the patch of light ahead of a taxi or landing light are <span class="srcchip inf">inf</span>.']);
+  // (Phase 5, docs/phase5/lights.md) which lamps exist follows the AIP (mirror) and the standard; no lamp has been surveyed
+  if (names.has('lights') && app.lights) L.push(['lighting', '<b>Airfield lighting:</b> approach, runway, PAPI and taxiway lights, stop bars. Which systems exist follows the AIP (mirror), their pattern the CAAC standard; every position, brightness and on / off state is <span class="srcchip inf">inf</span>, as are the apron glow (brighter near the masts; it also lights the aircraft, vehicles and jet bridges on the apron), the floodlight-mast lamps, the lit signs, the faint glow on aircraft away from the apron and the patch of light ahead of a taxi or landing light.']);
+  else L.push(['lighting', '<b>Airfield lighting:</b> switched off: no runway or taxiway lights, stop bars or approach lights. The apron glow (brighter near the masts; it also lights the aircraft, vehicles and jet bridges on the apron), the floodlight-mast lamps, the lit signs, the faint glow on aircraft away from the apron and the patch of light ahead of a taxi or landing light are <span class="srcchip inf">inf</span>.']);
   return L;
 }
 

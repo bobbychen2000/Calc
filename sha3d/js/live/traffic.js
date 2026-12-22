@@ -25,6 +25,7 @@ import { liveryForAirline, liveryCard } from './lookup.js';
 import { liveryTextureFor } from '../aircraft/liveries.js';
 import { rotAxisAbout } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
+import { RIG, motionOf } from '../aircraft/rig.js';
 import { aircraftLightStates } from '../env/aircraft_lights.js';
 import { hdgVec, GROUND_Y, llToWorld } from '../geo.js';
 import { m4 } from '../math.js';
@@ -105,10 +106,11 @@ class TrafficAircraft extends LiveAircraft {
     const far = d + r + T.L + Math.hypot(sx, h, sz), S = CAM.splits; return S && far < S[0] ? 1 : S && far < S[1] ? 2 : 3;
   }
   items(camPos) {
-    const S = this.lodState(camPos); this.nextPrev = {}; if (S.draw === 'none') return NONE; const nMaps = this.seen(S.d); if (!nMaps) return NONE;
-    const W = this.matrix(), down = this.gear > 0.999, near = S.d <= VIEW.gearM, up = !(this.gear > 0.001), key = `${S.draw}|${down ? 1 : up ? 0 : 2}|${near}|${S.shadow ? nMaps : 0}|${S.tip}|${S.gear}`;
+    const S = this.lodState(camPos); this.nextPrev = {}; this.lift = 0; if (S.draw === 'none') return NONE; const nMaps = this.seen(S.d); if (!nMaps) return NONE;
+    let rig = 0; if (S.draw === 'real') rig = this.rigStep(S.d); else this.rigOn = this.rotorOn = false;   // (moving parts: js/live/aircraft.js rigStep)
+    const W = this.matrix(), down = this.gear > 0.999, near = S.d <= VIEW.gearM, up = !(this.gear > 0.001), key = `${S.draw}|${down ? 1 : up ? 0 : 2}|${near}|${S.shadow ? nMaps : 0}|${S.tip}|${S.gear}|${this.rigOn ? 1 : 0}${this.rotorOn ? 1 : 0}`;
     if (this._k === key && this._kM === W && this._kL === this.liv && this._kI === this._items && S.draw !== 'proc') {   // (nothing has moved; the cabin, the lamps and the selection are uniforms of the detailed model)
-      if (S.draw === 'real') { const O = this.lightsOn, q = this.cabin + 10 * this.selected + (O.landing || O.taxi ? 100 : 0); if (q !== this._kU) { this._kU = q; this.realUniforms(this._U); } }
+      if (S.draw === 'real') { const O = this.lightsOn, q = this.cabin + 10 * this.selected + (O.landing || O.taxi ? 100 : 0) + 1000 * rig; if (q !== this._kU) { this._kU = q; this.realUniforms(this._U); } }
       return this._list;
     }
     let L; const cast = S.shadow;
@@ -122,7 +124,8 @@ class TrafficAircraft extends LiveAircraft {
         if (S.gear && down && n) { L.length -= n; const m = L[0]; L.push({ mesh: joinedMesh(this.M, 'gear'), prog: 'aircraft', model: W, prevModel: W, bbox: m.bbox, castShadow: cast, noCull: true }); }
         for (const it of L) if (it.prog === 'acr') { if (a && this._own !== this._items) { it.uniforms = { ...it.uniforms }; it.ownFlood = true; } a = a || it; it.castShadow = false; }   // (the parts of one airframe follow each other: after the first only their own texture and flags differ)
         this._own = this._items;
-        if (cast && a) { const U = this._U; L.push({ ...SHADOW, mesh: this.model.all, prog: 'acr', model: a.model, bbox: a.bbox, castShadow: true, shadowMaxCascade: nMaps, uniforms: { uGearUp: U.uGearUp, uGearT: U.uGearT, uGearRig: U.uGearRig, uGearB: U.uGearB } }); }   // (what the vertex shader reads)
+        if (cast && a) { const U = this._U; L.push({ ...SHADOW, mesh: this.model.all, prog: 'acr', model: a.model, bbox: a.bbox, castShadow: true, shadowMaxCascade: nMaps, uniforms: { uGearUp: U.uGearUp, uGearT: U.uGearT, uGearRig: U.uGearRig, uGearB: U.uGearB, uRigOn: U.uRigOn, ...(U.uRigOn ? { uPart: U.uPart, uFlex: U.uFlex } : null) } }); }   // (what the vertex shader reads)
+        for (const it of L) if (it.prog === 'rotor') it.shadowMaxCascade = Math.min(2, nMaps);
       }
     }
     for (let i = L.length - 1; i >= 0; i--) { const it = L[i]; if (it.prog !== 'aircraft' || it.shadowOnly) continue; it.uniforms = this.paint(); it.ownFlood = true; if (it.castShadow) { it.castShadow = false; L.push({ ...SHADOW, mesh: it.mesh, prog: 'aircraft', model: it.model, bbox: it.bbox, castShadow: true, shadowMaxCascade: nMaps }); } }
@@ -135,7 +138,7 @@ class TrafficAircraft extends LiveAircraft {
   }
   // (most aircraft stand still and dark: their matrix is kept until place() sets a new pose, and without a light there is no
   // sprite to place)
-  matrix() { const k = this._mk; if (k && k[0] === this.pos && k[1] === this.fwd && k[2] === this.pitch && k[3] === this.roll && k[4] === this.gear) return this._m; this._mk = [this.pos, this.fwd, this.pitch, this.roll, this.gear]; return (this._m = super.matrix()); }
+  matrix() { const k = this._mk; if (k && k[0] === this.pos && k[1] === this.fwd && k[2] === this.pitch && k[3] === this.roll && k[4] === this.gear && k[5] === this.lift) return this._m; this._mk = [this.pos, this.fwd, this.pitch, this.roll, this.gear, this.lift]; return (this._m = super.matrix()); }
   lightSprites(t) { const L = this.lightsOn; if (!(L.nav || L.beacon || L.strobe || L.landing || L.taxi)) return NONE; return super.lightSprites(t); }
   updateLiveryTexture() { if (this._lvM === this.model && this._lvL === this._livIn && !this.liveryDue()) return; this._lvM = this.model; this._lvL = this._livIn; super.updateLiveryTexture(); }   // (neither changes afterwards)
   /** true while something it should show is still loading */
@@ -316,6 +319,7 @@ function createTraffic(app, B) {
     const a = r.a, m = host.movement(a.mv), D = drawnType(a, m); r.type = D.t;
     r.ac = new TrafficAircraft(D.t, D.mk, liveryOf(a.airline, a.icao), { id: a.id, lod: 1, lodDist: app.quality.lod, shadowDist: app.quality.shadowDist });
     r.ac.dirt = 0.35; r.ng = noseGearX(r.ac.T, D.mk); r.phase = null; r.ac.allowReal(false); r.ac.selected = V.sel === a.id ? 1 : 0; place(r, a); scene.add(r.ac);
+    const seed = parseInt(a.id.slice(3), 10) % 97 / 97; r.ac.motion = (g) => { const b = r.a, sim = host.sim, rec = sim && b.mv ? sim.record(b.mv) : null, t = V.tPrev; return motionOf(rec && !rec.gone ? rec : null, rec && !PARKED.has(b.phase) ? sim.trajs(b.mv) : null, b, t, g, seed); };   // (wheels, fans, flaps: js/aircraft/rig.js)
   }
   function sync(st, jump) {
     const seen = new Set();
@@ -411,7 +415,7 @@ function createTraffic(app, B) {
   // ---------------------------------------------------------------- the frame
   function env() { V.envDue = false; V.tEnv = clock.now(); V.wEnv = performance.now(); try { app.applyEnv(Date.now(), false); } catch (e) { console.warn('[traffic] env', e); } }
   function frame() {
-    const p0 = performance.now(), wall = Date.now(); V.frame++; if (V.p0) { V.gap = Math.min(2000, p0 - V.p0); V.gaps = [...(V.gaps || [0]).slice(-2), V.gap]; host.pace(V.gap); } V.p0 = p0;
+    const p0 = performance.now(), wall = Date.now(); V.frame++; RIG.clockRate = clock.speed || 1; if (V.p0) { V.gap = Math.min(2000, p0 - V.p0); V.gaps = [...(V.gaps || [0]).slice(-2), V.gap]; host.pace(V.gap); } V.p0 = p0;
     // live mode: the operating day changes at 04:00
     if (clock.mode === 'live' && V.day && host.dayOf(wall) !== V.day) { setDay(host.dayOf(wall), wall, { home: true }); return; }
     const t = clock.now(wall); let busy = false;   // (busy: this frame has done its share of a jump; the environment waits for the next)

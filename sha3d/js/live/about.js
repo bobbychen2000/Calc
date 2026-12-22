@@ -147,8 +147,9 @@ ${ART ? '' : `<li>Fonts: Barlow Semi Condensed and IBM Plex Mono (SIL Open Font 
 <ul>
 <li>No ATC audio: no lawful, verified source exists for Hongqiao.</li>
 <li>No flight-board data of the Shanghai airports, no Google, Baidu or Amap imagery, no OpenSky data.</li>
-<li><b>Airfield lighting: not modelled yet.</b> Night views show no runway or taxiway lights, stop bars, guard
-lights or approach lights, so they are not a picture of the real airfield at night. The apron glow (also on the aircraft,
+<li><b>No surveyed airfield lights.</b> The approach, runway, PAPI and taxiway lights, stop bars and guard lights are drawn where
+the CAAC standard and the systems named in the AIP (mirror) would put them; their positions, brightness and state are inferred, so a
+night view is not a picture of the real airfield at night. The apron glow (also on the aircraft,
 vehicles and jet bridges standing on the apron), the floodlight-mast lamps, the lit signs and windows, and the dim night
 glow of the roofs, the city blocks and the built-up land around the airport are inferred.</li>
 </ul>

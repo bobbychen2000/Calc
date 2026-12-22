@@ -12,6 +12,7 @@
 // the detailed extent: its default returns the neutral colour and no haze, i.e. exactly the core behaviour above.
 // Every material value below is an inferred rendering default [inf], not a measured property.
 import { defineChunk } from '../gl.js';
+import './ground_close.js';   // the chunk sha_ground_close: close-range turf, pavement, rubber and grazing light (only under SHA_GD, program 'groundD')
 
 defineChunk('sha_ground_paint', `
 // Ground paint hook (default: no paint). Return rgb = paint albedo (linear), a = coverage 0..1. Inputs: wp world position,
@@ -34,7 +35,7 @@ vec3 shaGroundFarHaze(vec3 col, vec3 wp, float dist, vec3 V, float ext, float ni
 // Apron night flood (fix round 1, review M1 part a) [inf]: photos 12, 13, 19 and 20 show brightly flood-lit aprons (high-mast
 // LED / sodium flood). The apron (airfield map G = 255) gets a warm flood of APRON_FLOOD x albedo (the stand mean), varied
 // over ~2 km and ~150 m. Shared with the decal shader so the apron paint is lit like the apron. Runway, taxiway and stop-bar
-// lighting is Phase 5, not here.
+// lighting: js/live/airfield_lights.js.
 // Fix round 2 (review N2 / M1 / N4): when a light map is bound (uApLightOn = 1; built by js/live/markings.js apronLightMap,
 // parameters CAAC.apronFlood in js/live/caac_markings.js, MH 5001-2021 9.2.2 / 9.2.6) the lit area is
 //   max(apron, map R) - R = apron + the airside pavement packages add to the airfield map (the T1 / T2 airside fill, which is
@@ -53,13 +54,13 @@ vec3 shaGroundFarHaze(vec3 col, vec3 wp, float dist, vec3 V, float ext, float ni
 // (x albedo, warm).
 export const URBAN_NIGHT = { k: 0.8, road: 0.3, tint: [1.0, 0.75, 0.5], src: 'inf: rendering levels (lit city at night), review_visual_fix2.md V5' };
 // Aerodrome night ambient (fix round 4, review_visual_fix3.md F5) [inf]: with the landside lit (V5) the aerodrome read as a
-// pure-black hole with straight polygon edges in the night overview (runway / taxiway lighting is Phase 5). Two terms:
+// pure-black hole with straight polygon edges in the night overview (the lamps themselves: js/live/airfield_lights.js). Two terms:
 //  - k: a faint sky glow on the whole aerodrome ground, k x albedo x uNight, URBAN_NIGHT tint (the city's light scattered
 //    back by the sky; dark, never black);
 //  - feather: the landside urban glow reaches into the aerodrome over ~200-400 m, faded by the aerodrome mask read from a
 //    coarse mip (featherLod) of the context map's alpha (0.5 x extent + 0.5 x aerodrome, 4 m texels: lod 5.5 ~ 180 m
 //    texels, trilinear), so the boundary is a gradient, not a polygon edge. Outside the aerodrome nothing changes.
-export const AERO_NIGHT = { k: 0.10, featherLod: 5.5, tint: URBAN_NIGHT.tint, src: 'inf: rendering levels (sky glow over the dark airfield until the Phase 5 airfield lighting), review_visual_fix3.md F5' };
+export const AERO_NIGHT = { k: 0.10, featherLod: 5.5, tint: URBAN_NIGHT.tint, src: 'inf: rendering levels (sky glow over the dark airfield between the lamps of js/live/airfield_lights.js), review_visual_fix3.md F5' };
 export const APRON_FLOOD = { level: 0.42, tint: [1.0, 0.82, 0.6], gScale: 2.5, src: 'inf: level and tint chosen against photos 12/13/19/20 (= the mean over the lit area); shape: light map (CAAC.apronFlood: 9.2.6-1 stand floor, 9.2.6-2 other-apron floor)' };
 export const APRON_FLOOD_GLSL = `
 uniform sampler2D uApLight; uniform vec4 uApLightRect; uniform float uApLightOn;   // light map: R lit area + spill, G pool factor / gScale
@@ -100,6 +101,7 @@ uniform sampler2D uS2; uniform vec4 uS2Rect; uniform float uHasS2; uniform float
 uniform vec2 uGridDir;                                // runway axis (world x, z), for the concrete slab grid
 uniform vec3 uNeutral;                                // ground albedo beyond the detailed extent
 uniform float uNight;
+#include <sha_ground_close>
 float sharp(float v, float lo, float hi){ float w = clamp(fwidth(v) * 0.75, 0.004, 0.5); return smoothstep(0.5 - w, 0.5 + w, v); }
 vec3 srgb2lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 bool inRect(vec2 uv){ return uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0; }
@@ -114,8 +116,19 @@ void main(){
   // the OSM context lines (roads, rail, water, ditches) end at the extent polygon, where the soft mask is 0.5: fade them out
   // inside the ramp so they do not stop at half weight (fix round 1, buildings hand-off; rendering rule, inf)
   float extF = smoothstep(0.55, 0.95, ext);
+#ifdef SHA_GD
+  float gdL = gdLod(dxy); vec4 nzA = gdN(wp.xz, 1.0 / 1900.0, gdL), nzB = gdN(wp.xz, 1.0 / 150.0, gdL), nzC = gdN(wp.xz, 1.0 / 11.0, gdL);
+#else
   vec4 nzA = texture(uNoise, wp.xz * (1.0 / 1900.0)), nzB = texture(uNoise, wp.xz * (1.0 / 150.0)), nzC = texture(uNoise, wp.xz * (1.0 / 11.0));
-  float near = 1.0 - smoothstep(150.0, 900.0, dist);
+#endif
+  float near = 1.0 - smoothstep(150.0, 900.0, dist), nearG = near;
+#ifdef SHA_GD
+  GdS gd = GdS(vec2(0.0), 0.0, 0.5, 1.0, 1e3, -1e3, 0.0, 0.0, vec4(0.5), vec4(0.5), gdL, 0.0, 0.0); gdRunway(wp.xz, gd);
+  vec2 gdg = vec2(dot(wp.xz, vec2(-uGridDir.y, uGridDir.x)), dot(wp.xz, uGridDir));   // (across, along) the runway axis, and its change per pixel
+  vec4 gdj = vec4(dot(dxy.xy, vec2(-uGridDir.y, uGridDir.x)), dot(dxy.xy, uGridDir), dot(dxy.zw, vec2(-uGridDir.y, uGridDir.x)), dot(dxy.zw, uGridDir));
+  { float r0 = apt.r; apt.r = gdEdge(r0, nzC, dist); if (r0 < 0.98 && apt.b > 0.04) apt.b = max(apt.b, apt.r); }   // (the shoulder's asphalt goes as far as its ragged edge)
+  nearG *= 1.0 - aero; gdFetch(gdg, gdj, dist, apt, gd);
+#endif
   // ---- unpaved ground: procedural grass (inside the aerodrome) / urban-green mix (outside) [inf], S2 colour on top
   vec3 grass = mix(vec3(0.115, 0.125, 0.060), vec3(0.150, 0.140, 0.080), nzA.g) * (0.86 + 0.28 * nzB.r);
   vec3 urban = mix(vec3(0.115, 0.112, 0.100), vec3(0.085, 0.105, 0.055), nzA.b) * (0.82 + 0.36 * nzB.g);
@@ -125,10 +138,13 @@ void main(){
     if (inRect(suv)) { vec4 s = texture(uS2, suv); vec3 rho = srgb2lin(s.rgb) * 0.5;
       // inside the aerodrome the 10 m pixels next to pavement are mixed with concrete: keep the hint's brightness but cap it
       rho = mix(rho, min(rho, vec3(0.16)), aero);
-      alb = mix(alb, rho * mix(1.0, 0.82 + 0.36 * nzC.r, near), uS2Mix * s.a); }
+      alb = mix(alb, rho * mix(1.0, 0.82 + 0.36 * nzC.r, nearG), uS2Mix * s.a); }
   }
-  alb *= mix(1.0, 0.9 + 0.2 * nzC.g, near * 0.6);
+  alb *= mix(1.0, 0.9 + 0.2 * nzC.g, nearG * 0.6);
   alb *= 1.0 - 0.3 * smoothstep(0.08, 0.4, ctx.r) * (1.0 - smoothstep(0.45, 0.55, ctx.r)) * extF;   // ditches / drains: damp ground (js/world/ground.js)
+#ifdef SHA_GD
+  gdTurf(wp, dist, V, gdg, gdj, apt.r, aero, nzB, nzC, alb, gd);
+#endif
   // ---- beyond the detailed extent: neutral ground with a large-scale variation only
   vec3 neutral = uNeutral * (0.95 + 0.1 * nzA.r) * (0.97 + 0.06 * nzB.g);
   float farWater = 0.0, farGlow = 0.0;
@@ -145,6 +161,9 @@ void main(){
   if (paved > 0.001) {
     float conc = sharp(apt.g, 0.0, 1.0), shoulder = sharp(apt.b, 0.0, 1.0);
     vec2 g = vec2(dot(wp.xz, vec2(-uGridDir.y, uGridDir.x)), dot(wp.xz, uGridDir));   // (across, along) the runway axis
+#ifdef SHA_GD
+    vec3 pav = gdPave(wp, dist, g, gdj, conc, shoulder, apt.g, nzA, nzB, nzC, rough, gd); rough = mix(0.95, rough, paved); alb = mix(alb, pav, paved);
+#else
     vec3 asph = vec3(0.085, 0.087, 0.092) * (0.86 + 0.28 * nzB.b) * (0.94 + 0.12 * nzC.g);
     // concrete: 5 m slabs on the runway grid [inf: slab size not sourced], per-slab tone, stains
     vec2 slab = floor(g / 5.0);
@@ -158,15 +177,24 @@ void main(){
     pav = mix(pav, sh, shoulder * (1.0 - conc));
     alb = mix(alb, pav, paved);
     rough = mix(0.95, mix(0.82, 0.88, conc), paved);
+#endif
   }
   vec4 paint = shaGroundPaint(wp, fw, dxy, apt, paved, rough);
+#ifdef SHA_GD
+  gdPaint(paint, gd, nzC, dist); alb = mix(alb, paint.rgb, paint.a); gd.n *= 1.0 - 0.35 * paint.a;
+  { float rb = gdRubber(gd, gdj, dist) * paved; alb = mix(alb, vec3(0.023, 0.022, 0.022), rb); rough = mix(rough, 0.56, rb); }
+#else
   alb = mix(alb, paint.rgb, paint.a);
+#endif
   // ---- light
   float sh = getShadow(wp, N, dist) * cloudShadow(wp);
   float NoL = max(uSunDir.y, 0.0);
   vec3 col = alb / PI * uSunColor * NoL * sh + alb * uSkyUp;
   vec3 H = normalize(uSunDir + V); float spec = D_GGX(max(H.y, 0.0), rough) * 0.03 * NoL * sh;
   col += uSunColor * spec * (1.0 - rough) * 2.0 * max(paved, road);
+#ifdef SHA_GD
+  col = gdLight(alb, V, dist, sh, rough, max(paved, road * 0.6), smoothstep(0.35, 0.65, apt.g), gd);
+#endif
   // ---- water (canals, rivers, ponds: OSM context): turbid body + sky reflection with Fresnel [inf]
   // fix round 1 (review M6): the body was ink-black (0.016, 0.022, 0.016) from above while the far rivers read blue; the
   // Shanghai canals are turbid green-brown [inf: rendering albedo, not measured], and a reflection floor (ripples, haze)

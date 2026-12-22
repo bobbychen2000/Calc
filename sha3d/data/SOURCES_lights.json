@@ -1,0 +1,35 @@
+{
+ "what": "sources of data/sha_airfield_lights.json / .js (airfield lights)",
+ "generator": "tools/airport/build_lights.py",
+ "inputs": {
+  "airport": {
+   "file": "data/sha_airport.json",
+   "what": "runway ends, displaced thresholds, widths, taxiway lines and outlines, OSM holding positions; aip_facts (PAPI side and distance, approach light lengths, declared distances)",
+   "licence": "ODbL 1.0; aip_facts not covered"
+  },
+  "taxigraph": {
+   "file": "data/sha_taxigraph.json",
+   "what": "inferred runway-holding positions (90 m), use of the links (exit only)",
+   "licence": "ODbL 1.0"
+  },
+  "mh5001": {
+   "what": "CAAC MH 5001-2021 ch. 7: short numeric rules with clause numbers, read from the notes of docs/phase1/standards_refs.md s.1.6 (the text itself was not opened again for this package)",
+   "redistributed": false
+  },
+  "aip_mirror": {
+   "what": "which light systems exist: docs/phase0/aip.md rows 24 and 26 (AD 2.9, AD 2.14, AD 2.20 2.8), label \"AIP (mirror)\"",
+   "redistributed": "short facts only (owner decision OD3)"
+  },
+  "annex14": {
+   "what": "order of magnitude of intensities and beam widths, ICAO Annex 14 Vol I appendix 2, from memory: not checked, tagged inf",
+   "redistributed": false
+  }
+ },
+ "not_known": [
+  "positions of the real lamps",
+  "the approach light pattern (barrettes or single lamps)",
+  "whether taxiway centreline and edge lamps exist, and where",
+  "stop bars at the holding positions other than the rapid exits",
+  "intensity stages in use"
+ ]
+}

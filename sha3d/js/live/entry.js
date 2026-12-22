@@ -18,7 +18,9 @@ import { startApp } from './app.js';
 import './markings.js';
 import './gates.js';
 import './terminals.js';
+import './airfield_lights.js';  // Phase 5: runway, approach and taxiway lights (off: ?lights=0)
 import { prepareTraffic } from './traffic.js';   // Phase 3 (P3-D): simulated traffic (off: ?traffic=0, window.SHA_TRAFFIC_DEFAULT = false, ?park=)
+import './touchdown_fx.js';     // turning wheels and fans (program 'rotor'), tyre smoke at touchdown
 import './shell.js';            // UI shell (P2e): legend, stand labels / cards, runway mode, status, observed ADS-B
 import { detectRelay, relayState } from './relay.js';
 import { aboutHtml, attribHtml } from './about.js';
