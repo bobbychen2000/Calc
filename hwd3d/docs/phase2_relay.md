@@ -331,6 +331,13 @@ unreachable spots:
   - enters a runway outline;
   - passes within 1.0 m of a building or hangar.
 
+**Straight runway crossings** (2026-12-22, `docs/phase2_run.md` 17; way `conn:cross`, src inf). Where a taxiway crosses a runway the painted lines, and so
+the OSM ones, are lead-off curves at both edges: the only way across ran out along one curve and back along the next. The builder now joins the two forks
+(the first vertex shared with another line past each hold bar) by a straight link when it turns by at most 30° against either taxiway and is paved 4 m either
+side (OSM pavement, runway outline or NAIP 2024 grey). Seven: C, D and E on both runways, A - Z at the 28L threshold; six turn by ≤ 2°, D on 10R/28L by 26°. They are cut at the runway
+outline, have no node on the runway centreline (a crossing is not an exit) and are listed in `checks.runway_crossings`. The painted curves stay as they were. The
+graph now has 148 ways, 758 nodes, 864 links and 2,293 edges; the table below is the build of 2026-11-13.
+
 **Results** (2026-11-13, input sha256: airport `554d1e9f…`, OSM `fc792197…`, NAIP `e646ef8e…`):
 
 | Item | Value |
@@ -377,7 +384,7 @@ saturation 0.11–0.14 against a threshold of 0.16.
 | `relay_smoke.py` (replay rec_pack 8 Nov 20Z, ×4, 40 s) | PASS, 33 / 33 checks. 30 events (2 full + 28 delta). Median 24 aircraft per event; no event emptied the picture. Delta reconstruction equalled `/api/adsb` at 19 / 19 sampled seqs. 29 records inside 8 NM; 3 masked, all `x`+8 hex with no identity field. `?history=60` sent 33 payloads at once. ident masked → type only; unknown key 404. METAR 4 reports, none after the replay time. Removed endpoints 404; deny rules 404; pack 200. |
 | `relay_smoke.py --url` against a **live** relay (22 s) | PASS. adsb.lol 5 / 5 OK, p50 latency 193 ms, period 7.7 s, quota 466 of 475 left. adsb.fi 19 / 19 OK, p50 150 ms, every 2.0 s. 4 aircraft at 03:30 PST. Mictronics ready (455,928). Live METAR newest `METAR KHWD 131054Z AUTO …`. |
 | `test_shim.mjs` (Chromium, weekend and weekday packs) | PASS on both. `installReplay` 44 ms. First stream payload 45 ms after load, carrying every pack event of the first 60 s at once (11 for weekday). Head `now` is wall time; `now − dataNow` is constant. Display time (head − 60 s) is bracketed by real fixes for 24 / 25 (weekend) and 18 / 19 (weekday) aircraft. All keys `x`+8 hex with no identity field. Soft loop on a 12-s synthetic pack: restart, traffic again, seq increasing. |
-| `test_taxigraph.py` | 9 / 9 OK. Covers format and licence header, `.js` = `.json`, link ends on nodes, lengths, no air links in `edges`, ways = open OSM ways, closed = closed ways, A1/Z1 spans, one component, all spots, helipads and hangars reachable from both runways, holds within 15 m of their bar, runway links inside outlines, connectors clear of buildings and fences, no identity strings. |
+| `test_taxigraph.py` | 9 / 9 OK (10 / 10 since 2026-12-22, with the runway crossings). Covers format and licence header, `.js` = `.json`, link ends on nodes, lengths, no air links in `edges`, ways = open OSM ways, closed = closed ways, A1/Z1 spans, one component, all spots, helipads and hangars reachable from both runways, holds within 15 m of their bar, runway links inside outlines, connectors clear of buildings and fences, no identity strings. |
 | `build_replay.py` | Both packs built in 5.7 s; leak check OK (0 found). |
 
 Network use by these tests on 2026-11-13: adsb.lol 5 relay requests plus 1 OpenAPI fetch; adsb.fi 19; aviationweather.gov

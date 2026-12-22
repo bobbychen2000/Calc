@@ -20,7 +20,7 @@ glTF (pc12/cad/glb.py to_gl): X = y (starboard), Y = z (up), Z = x (aft).
 """
 from __future__ import annotations
 import numpy as np
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import PchipInterpolator, make_lsq_spline
 
 IN = 0.0254
 FT = 0.3048
@@ -84,30 +84,61 @@ _NTOP = [(0.90, 2.0), (2.0, 2.05), (2.6, 2.25), (3.4, 2.35), (5.6, 2.35), (7.0, 
 _NBOT = [(0.90, 2.0), (2.0, 2.15), (3.2, 2.35), (3.95, 2.45), (4.40, 3.05), (5.80, 3.10), (6.40, 2.75), (7.20, 2.35),
          (8.50, 2.15), (10.257, 2.0)]
 
-z_top = pchip(_CROWN)
-z_bot = pchip(_KEEL)
-half_w = pchip(_HALF)
-z_mw = pchip(_ZMW)
-n_top = pchip(_NTOP)
-n_bot = pchip(_NBOT)
+X_NOSE_TAIL = (X_NOSE, X_TAIL)
+
+
+def _theta(x):
+    """Station -> angle (0 at the nose tip, pi at the tail end): the control lines leave both tips like sqrt(distance), so
+    they are smooth functions of this angle."""
+    return np.arccos(np.clip(1.0 - 2.0 * (np.asarray(x, float) - X_NOSE) / (X_TAIL - X_NOSE), -1.0, 1.0))
+
+
+class SmoothLine:
+    """Quintic least-squares spline (C4) through a fitted control-line table, in the tip-regular angle _theta (OD5 round,
+    2026-12-22; before: the piecewise-cubic pchip of the table itself, whose curvature jumps at every table point showed as
+    wobbling highlights along the fuselage).  The tips are held; the line stays within ~11 mm of the table (the tables are
+    themselves fits [inf]); tools/models/sf50/build_sf50.py prints the residuals."""
+
+    def __init__(self, table, knots):
+        t = np.linspace(0, np.pi, 1500)
+        x = X_NOSE + (1 - np.cos(t)) * 0.5 * (X_TAIL - X_NOSE)
+        f = pchip(table)(x)
+        kt = np.r_[[0.0] * 6, _theta(np.asarray(knots, float)), [np.pi] * 6]
+        w = np.ones_like(t)
+        w[0] = w[-1] = 300.0
+        self.s = make_lsq_spline(t, f, kt, k=5, w=w)
+        self.table = table
+        r = self.s(t) - f
+        self.max_residual = float(np.abs(r).max())
+
+    def __call__(self, x):
+        return self.s(_theta(x))
+
+
+z_top = SmoothLine(_CROWN, [0.93, 1.02, 1.2, 1.5, 1.9, 2.2, 2.36, 2.55, 2.9, 3.4, 4.0, 4.8, 5.6, 6.2, 6.8, 7.6, 8.6, 9.6, 10.1])
+z_bot = SmoothLine(_KEEL, [0.93, 1.02, 1.2, 1.5, 1.9, 2.4, 3.0, 3.7, 4.2, 4.8, 5.6, 6.2, 6.8, 7.6, 8.6, 9.6, 10.1])
+half_w = SmoothLine(_HALF, [0.93, 1.02, 1.2, 1.5, 2.0, 2.6, 3.3, 4.2, 5.0, 5.8, 6.6, 7.4, 8.2, 8.8, 9.3, 9.8, 10.1])
+z_mw = SmoothLine(_ZMW, [1.1, 1.7, 2.5, 3.3, 4.2, 6.0, 8.0, 9.4])
+n_top = SmoothLine(_NTOP, [1.6, 2.4, 3.2, 4.2, 6.0, 7.6])
+n_bot = SmoothLine(_NBOT, [1.6, 2.6, 3.6, 4.2, 4.7, 5.4, 6.0, 6.8, 7.8])
 CONTROL_LINES = dict(crown=_CROWN, keel=_KEEL, half_breadth=_HALF, max_breadth_wl=_ZMW, n_top=_NTOP, n_bot=_NBOT)
+LINE_RESIDUALS = dict(crown=z_top.max_residual, keel=z_bot.max_residual, half_breadth=half_w.max_residual, max_breadth_wl=z_mw.max_residual)
 
 
 def section(x, t):
-    """OML point(s).  t in [0, 1): 0 = crown, 0.25 = starboard max breadth, 0.5 = keel, 0.75 = port."""
+    """OML point(s).  t in [0, 1): 0 = crown, 0.25 = starboard max breadth, 0.5 = keel, 0.75 = port.  The super-ellipse
+    |y/hw|^n + |z/hz|^n = 1 in its POLAR parameter (the direction angle in the half-axis frame): the same curve as before,
+    evenly sampled and with finite derivatives at the crown, keel and maximum breadth."""
     x = np.asarray(x, float)
-    t = np.asarray(t, float)
-    a = 2 * np.pi * t
+    a = 2 * np.pi * np.asarray(t, float)
     s, c = np.sin(a), np.cos(a)
     up = c >= 0
     n = np.where(up, n_top(x), n_bot(x))
     hw = np.maximum(half_w(x), 0.0)
     zm = z_mw(x)
-    hz = np.where(up, z_top(x) - zm, zm - z_bot(x))
-    hz = np.maximum(hz, 0.0)
-    y = hw * np.sign(s) * np.abs(s) ** (2.0 / n)
-    z = zm + hz * np.sign(c) * np.abs(c) ** (2.0 / n)
-    return np.stack(np.broadcast_arrays(x, y, z), -1)
+    hz = np.maximum(np.where(up, z_top(x) - zm, zm - z_bot(x)), 0.0)
+    rho = (np.abs(s) ** n + np.abs(c) ** n) ** (-1.0 / n)
+    return np.stack(np.broadcast_arrays(x, hw * s * rho, zm + hz * c * rho), -1)
 
 
 def side_y(x, z):
@@ -120,6 +151,20 @@ def side_y(x, z):
     hz = np.maximum(np.where(up, z_top(x) - zm, zm - z_bot(x)), 1e-6)
     r = np.clip(np.abs(z - zm) / hz, 0, 1)
     return np.maximum(half_w(x), 0) * (1 - r ** n) ** (1.0 / n)
+
+
+def fus_implicit(P):
+    """Smooth implicit function of the OML: < 0 inside, > 0 outside (super-ellipse radius - 1, times the local half
+    breadth: about metres near the skin)."""
+    P = np.asarray(P, float)
+    x = np.clip(P[..., 0], X_NOSE + 1e-4, X_TAIL - 1e-4)
+    zm = z_mw(x)
+    up = P[..., 2] >= zm
+    n = np.where(up, n_top(x), n_bot(x))
+    hz = np.maximum(np.where(up, z_top(x) - zm, zm - z_bot(x)), 1e-4)
+    hw = np.maximum(half_w(x), 1e-4)
+    r = (np.abs(P[..., 1] / hw) ** n + np.abs((P[..., 2] - zm) / hz) ** n) ** (1.0 / n)
+    return (r - 1.0) * np.minimum(hw, hz)
 
 
 def inside_fuselage(P):
@@ -141,44 +186,59 @@ def t_of(x, z, side=1):
     up = z >= zm
     n = np.where(up, n_top(x), n_bot(x))
     hz = np.where(up, z_top(x) - zm, zm - z_bot(x))
-    r = np.clip((z - zm) / hz, -1, 1)
-    c = np.sign(r) * np.abs(r) ** (n / 2.0)
-    t = np.arccos(np.clip(c, -1, 1)) / (2 * np.pi)
+    c = np.clip((z - zm) / hz, -1, 1)
+    s = (1 - np.abs(c) ** n) ** (1.0 / n)
+    t = np.arctan2(s, c) / (2 * np.pi)
     return t if side > 0 else 1.0 - t
 
 
-def station_grid():
-    tip = np.r_[np.linspace(0.900, 0.915, 5), np.linspace(0.92, 1.00, 12)]
-    body = np.arange(1.01, 10.20, 0.022)
-    tail = np.linspace(10.20, X_TAIL, 9)
-    return np.unique(np.r_[tip, body, tail, [2.30, 2.40, 4.25, 4.45]])
+def station_grid(step=0.035):
+    """Body stations: dense at the tips (even steps of the angle _theta), `step` along the body."""
+    th = np.linspace(0, np.pi, 260)
+    x = X_NOSE + (1 - np.cos(th)) * 0.5 * (X_TAIL - X_NOSE)
+    keep = [x[0]]
+    for v in x[1:]:
+        if len(keep) < 14 or v - keep[-1] >= step * 0.98 or X_TAIL - v < 0.10:
+            keep.append(v)
+    keep[-1] = X_TAIL
+    return np.array(keep)
 
 
 # ------------------------------------------------------------------------------------------------ glazing & openings
-# Windshield: two wrap-around panes with a centre post (Cirrus: "two panoramic pilot and copilot windows").
-# Plan outline (FS, BL) and sill line (FS, WL) [inf: fitted to AFM Fig 1-1 plan + side].
-WS_PLAN = [(2.355, -0.20), (2.355, 0.0), (2.372, 0.15), (2.415, 0.30), (2.495, 0.44), (2.615, 0.56), (2.775, 0.66),
-           (2.950, 0.74), (3.100, 0.80), (3.180, 0.98), (3.560, 0.98), (3.495, 0.77), (3.445, 0.65), (3.370, 0.51),
-           (3.265, 0.35), (3.150, 0.19), (3.075, 0.06), (3.058, 0.0), (3.058, -0.20)]
-WS_SILL = [(2.25, 1.880), (2.40, 1.818), (2.55, 1.786), (2.75, 1.757), (3.00, 1.740), (3.25, 1.739), (3.45, 1.760),
-           (3.60, 1.800)]
-WS_POST = 0.040          # half-width of the centre post [inf: fitted to AFM Fig 1-1 plan]
+# Windshield: two wrap-around panes with a thin centre post (Cirrus: "two panoramic pilot and copilot windows").
+# Front edge: the plan outline (FS, BL) and sill line (FS, WL) [inf: fitted to AFM Fig 1-1 plan + side].  OD5 round
+# (2026-12-22), from the Cirrus product-page photographs (SF50_FACTS S11 / S14, looked at only): the top edge runs level
+# below the crown, the aft edge is parallel to the cabin-door seam ~85 mm ahead of it, both aft corners are large radii, the
+# glass is flush with the skin and carries a gloss-black border ~45 mm wide; the centre post is thin [inf: photos].
+WS_FRONT = [(2.355, 0.0), (2.372, 0.15), (2.415, 0.30), (2.495, 0.44), (2.615, 0.56), (2.775, 0.66), (2.950, 0.74), (3.18, 0.83)]
+WS_SILL = [(2.25, 1.880), (2.40, 1.818), (2.55, 1.786), (2.75, 1.757), (3.00, 1.740), (3.25, 1.739), (3.45, 1.755),
+           (3.60, 1.790)]
+WS_TOP_Z = [(2.9, 2.205), (3.06, 2.190), (3.30, 2.182), (3.60, 2.170)]   # top edge WL over FS [inf: photos, AFM plan at BL 0]
+WS_AFT_GAP = 0.088       # aft edge ahead of the door's forward seam [inf: photos]
+WS_R_TOP, WS_R_SILL = 0.125, 0.185   # corner radii, top aft / lower aft [inf: photos]
+WS_POST = 0.017          # half-width of the centre post [inf: photos]
+WS_FRIT = 0.042          # gloss-black border inside the glass edge [inf: photos]
 z_sill = pchip(WS_SILL)
+z_ws_top = pchip(WS_TOP_Z)
 
-# cabin windows: squircles in side projection (cx, cz, half-length, half-height, exponent) [inf: fitted to AFM Fig 1-1
-# side view; same stations on the right side per the plan view]
+# cabin windows: rounded, leaning with the door (cx, cz, half-length, half-height, exponent of the lower half) [inf: sizes and
+# stations fitted to AFM Fig 1-1 side view; same stations on the right side per the plan view; shape (rounder top, squarer
+# bottom, forward-leaning axis) from the photographs]
 WINDOWS = {
-    "w1": (3.935, 1.950, 0.240, 0.205, 3.2),    # port: in the cabin door; starboard: emergency egress window
+    "w1": (3.935, 1.950, 0.240, 0.205, 3.1),    # port: in the cabin door; starboard: emergency egress window
     "w2": (4.617, 1.930, 0.220, 0.200, 3.0),
-    "w3": (5.232, 1.905, 0.168, 0.160, 2.7),
+    "w3": (5.232, 1.905, 0.168, 0.160, 2.8),
 }
+WINDOW_N_TOP = 2.35      # exponent of the upper half [inf: photos]
+WINDOW_LEAN = 0.16       # dx/dz of the window axis [inf: photos; the door leans 0.22]
+WINDOW_FRIT = 0.017      # dark edge band inside the pane edge [inf: photos]
 # cabin door (port only, clam-shell: "pull the bottom half of the door up and the top half down", AOPA) -- parallelogram
 # leaning forward at the bottom.  AFM Fig 1-2: opening 24.6 in wide x 49.4 in high.  [obs: size; inf: placement]
-DOOR = dict(bf=(3.385, 0.975), ba=(4.010, 0.975), ta=(4.300, 2.270), tf=(3.675, 2.270), r=0.07)
-DOOR_SPLIT_Z = 1.625     # [inf: below the door window; AFM Fig 2-21/2-22 "Door Operation, Upper / Lower"]
+DOOR = dict(bf=(3.385, 0.975), ba=(4.010, 0.975), ta=(4.300, 2.270), tf=(3.675, 2.270), r=(0.13, 0.15, 0.15, 0.15))
+DOOR_SPLIT_Z = 1.625     # [inf: below the door handle; AFM Fig 2-21/2-22 "Door Operation, Upper / Lower"; photos]
 # baggage door (port, aft fuselage: AFM walk-around "Left Fuselage ... Baggage Door"); AFM Fig 1-2 opening 23.0 / 24.9 in
 # wide x 19.3 / 17.6 in high.  [obs: size; inf: position from AFM Fig 8-1]
-BAG_DOOR = dict(cx=6.43, cz=1.62, hx=0.316, hz=0.245, r=0.05)
+BAG_DOOR = dict(cx=6.43, cz=1.62, hx=0.316, hz=0.245, r=0.055)
 # registration panel: blank area on each side of the aft fuselage, filled by the runtime only for aircraft not flagged
 # LADD/PIA (D1).  [inf: position; FAA 14 CFR 45.29 marks >= 12 in high -> panel 0.32 m]
 REG_PANEL = dict(x0=7.05, x1=8.30, zc=1.635, h=0.30)
@@ -232,7 +292,7 @@ def wing_z_le(y):
 # root trailing-edge fillet: the TE curves aft into the fuselage to the AFM Fig 1-1 "18.3 ft" station [obs: dimension; inf: shape]
 def te_fillet(y):
     y = np.abs(y)
-    u = np.clip((1.15 - y) / 0.30, 0, 1.25)
+    u = np.clip((1.15 - y) / 0.302, 0, 1.0)
     return 0.36 * u ** 1.8
 
 
@@ -252,7 +312,8 @@ VT_S_TIP = (VT_TIP_Y - VT_ROOT_Y) / np.cos(VT_DIHEDRAL)   # span along the surfa
 VT_LE_ROOT, VT_TE_ROOT = 8.64, 9.93   # root chord 1.29 m [inf: fitted to AFM Fig 1-1 side + plan]
 VT_LE_TIP, VT_TE_TIP = 9.545, 10.248  # [inf: tip chord 0.70 m; TE tip = aft-most point (overall length)]
 RV_XH = 0.66                      # ruddervator hinge (chord fraction) [inf: AFM Fig 8-1]
-RV_S = (0.18, 2.40)               # ruddervator span along the surface [inf]
+RV_S = (0.18, 2.40)               # ruddervator span along the surface [inf] (its hinge line; the body starts at the root fairing)
+RV_HORN_S, RV_HORN_X = 2.43, 0.40  # balance horn: outboard of this span the surface runs forward to this chord share [obs: photos; inf: size]
 
 # ------------------------------------------------------------------------------------------------ nacelle (FJ33-5A)
 # engine: length 42.7 in (108.5 cm), height 25.1 in, forward flange OD 18.4 in [obs: FAA TCDS E3GL]
@@ -268,9 +329,9 @@ _NAC = [  # (FS, centre z, half-width, half-height); the lower part merges into 
     (6.60, 2.265, 0.354, 0.285),
     (7.00, 2.200, 0.345, 0.280),
     (7.40, 2.130, 0.312, 0.260),
-    (7.70, 2.105, 0.262, 0.215),
-    (7.90, 2.093, 0.215, 0.172),
-    (8.010, 2.075, 0.180, 0.135),
+    (7.70, 2.095, 0.264, 0.222),
+    (7.90, 2.058, 0.216, 0.200),        # OD5 round: the exit is a round nozzle of 0.37 m (photographs), same top line [inf]
+    (8.010, 2.026, 0.187, 0.186),
 ]
 nac_zc = pchip([(a, b) for a, b, c, d in _NAC])
 nac_hw = pchip([(a, c) for a, b, c, d in _NAC])

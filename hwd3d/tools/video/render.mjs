@@ -248,6 +248,20 @@ function verticalFaults(trace) {
   }
   return { rev, sink };
 }
+// (round 7, N1) the hero's HEADING REVERSALS on the ground in a scout trace, in VIDEO time (a taxi plays at 8 x: a 4-s swing of the nose is half a second on the screen): within `win`
+// frames (1 s) of one segment the drawn heading goes >= 8 deg one way and >= 8 deg back -> [{ f, a, b, frames }] (a, b: the two halves, deg; one per episode, the window
+// restarts). A cut of the timeline (cuts: frame numbers) or a frame off the ground restarts it. [inf: 8 deg, 1 s]
+function yawReversals(trace, win, cuts = new Set(), lim = 8) {
+  const out = [], wr = (d) => ((d % 360) + 540) % 360 - 180; let W = [], acc = 0, pv = null;
+  for (let f = 0; f < trace.length; f++) { const q = trace[f];
+    if (!q || !q.found || !q.ground || q.hdg == null || cuts.has(f)) { W = []; pv = null; if (!q || !q.found || !q.ground || q.hdg == null) continue; }
+    if (pv != null) acc += wr(q.hdg - pv); pv = q.hdg; W.push([f, acc]); while (W[0][0] <= f - win) W.shift();
+    // the extremes of the window before now, and how far the heading had come to them
+    let mx = -1e9, mn = 1e9, up = 0, dn = 0, fu = f, fd = f;
+    for (const [g, a] of W) { mn = Math.min(mn, a); mx = Math.max(mx, a); if (a - mn > 0 && Math.min(a - mn, a - acc) > up) { up = Math.min(a - mn, a - acc); fu = g; } if (mx - a > 0 && Math.min(mx - a, acc - a) > dn) { dn = Math.min(mx - a, acc - a); fd = g; } }
+    if (Math.max(up, dn) >= lim) { const g = up >= dn ? fu : fd, e = W.find(r => r[0] === g)[1], a0 = up >= dn ? Math.min(...W.filter(r => r[0] <= g).map(r => r[1])) : Math.max(...W.filter(r => r[0] <= g).map(r => r[1])); out.push({ f: g, a: +(e - a0).toFixed(1), b: +(acc - e).toFixed(1), frames: f - W[0][0] }); W = [[f, acc]]; } }
+  return out;
+}
 async function plan() {
   const { M, m } = await snap(); const TL = timeline(m.buildTimeline);
   const raw = fs.readFileSync(P('trace.json')); const { trace, events, scoutKey: sk } = JSON.parse(raw);
@@ -290,6 +304,10 @@ async function plan() {
   { const V = verticalFaults(trace), lim = (job.gates && job.gates.vertical && job.gates.vertical.max) ?? 0;
     log(`vertical: speed reversals (>= 1,300 ft/min through zero within 6 s) ${V.rev.length}, touchdowns over 360 ft/min ${V.sink.length}${V.rev.length + V.sink.length ? ' - ' + JSON.stringify(V) : ''}`);
     if (V.rev.length + V.sink.length > lim) fails.push(`hero vertical motion: ${V.rev.length} reversal(s), ${V.sink.length} hard touchdown(s) ${JSON.stringify(V)}`); }
+  // (round 7, N1) and its nose on the ground: no swing >= 8 deg one way and back within 1 s of video; limit 0, job.gates.yawRev = { max, why } overrides
+  { const Y = yawReversals(trace, FPS, new Set(TL.frames.map((q, i) => (q && q.cut ? i : -1)).filter(i => i >= 0))), lim = (job.gates && job.gates.yawRev && job.gates.yawRev.max) ?? 0;
+    log(`heading reversals on the ground (>= 8 deg one way and back within 1 s of video): ${Y.length}${Y.length ? ' - ' + Y.map(r => `frame ${r.f}: ${r.a} / ${r.b} deg`).join('; ') : ''}`);
+    if (Y.length > lim) fails.push(`hero heading reversal on the ground x${Y.length} (first at frame ${Y[0].f}: ${Y[0].a} / ${Y[0].b} deg)`); }
   // the caption of every frame (pill + phase line, held >= 0.5 s of video), deduplicated
   const cap = m.captionTrack(trace, { fps: FPS, ...(job.caption || {}), cuts: shots.map(s => s.f0).filter(f => f > 0) }); const tab = [], ix = new Map(), capIdx = cap.map(c => { const k = JSON.stringify([c.phase, c.cls, c.text, c.sub]); if (!ix.has(k)) { ix.set(k, tab.length); tab.push({ phase: c.phase, cls: c.cls, text: c.text, sub: c.sub }); } return ix.get(k); });
   const held = cap.filter(c => c.held).length;

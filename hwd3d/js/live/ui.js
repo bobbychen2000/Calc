@@ -235,7 +235,7 @@ export class UI {
   ${park ? `<dt>Parking</dt><dd>${park}</dd>` : ''}
   ${P.rwy ? `<dt>Runway</dt><dd class="mono"><b>${esc(P.rwy)}</b>${P.leg ? ` <span class="dim">${esc(P.leg)}</span>` : ''}</dd>` : ''}
   <dt>Traffic</dt><dd>${esc(scope)}${tr.scope === 'overflight' ? '' : ''}</dd>
-  ${AT ? `<dt>Altitude</dt><dd class="mono"><span class="nw">${esc(AT.msl)}</span> <span class="dim nw">· ${esc(AT.above)}</span></dd>` : `<dt>Altitude</dt><dd>${D.ground || tr.stale ? 'On the ground' : '—'}</dd>`}
+  ${AT ? `<dt>Altitude</dt><dd class="mono"><span class="nw">${esc(AT.msl)}</span> <span class="dim">· ${esc(AT.above).replace(/(\d) ft\b/g, '$1\u00a0ft')}</span></dd>` : `<dt>Altitude</dt><dd>${D.ground || tr.stale ? 'On the ground' : '—'}</dd>`}
   <dt>Speed</dt><dd class="mono">${tr.stale ? '—' : fmtInt(D.gs / KT) + ' kt'}${vs != null && Math.abs(vs) > 150 ? ` <span class="dim">· ${vs > 0 ? '+' : ''}${fmtInt(Math.round(vs / 50) * 50)} ft/min</span>` : ''}</dd>
   <dt>Tower</dt><dd>${T.open == null ? '—' : T.open ? 'Open <span class="dim">(07:00–21:00)</span>' : 'Closed · <span class="mono">CTAF 120.2</span>'}</dd>
   <dt>Data</dt><dd>${tr.stale ? 'last signal ' + ago(extra.staleMs) : extra.ageS == null ? '—' : `position <b class="mono">${extra.ageS < 10 ? extra.ageS.toFixed(1) : Math.round(extra.ageS)} s</b> old`}${extra.srcText ? ` <span class="dim">· ${esc(extra.srcText)}</span>` : ''}${AM ? `<br><span class="dim small altm" title="${esc(AM.title)}">altitude: ${esc(AM.text)}</span> ${inf(AM.title)}` : ''}</dd>

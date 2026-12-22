@@ -1,15 +1,15 @@
 """
-Imports of the pc12 "loftkit" kernel (read-only use of /pc12; run python with -B so nothing is written there) plus
-small SF50-specific helpers: airfoils, squircle / polygon SDFs, materials.
+Imports of the vendored "loftkit" kernel (tools/models/kernel: byte-for-byte copies of this repository's newest pc12/cad and
+pc12/model modules, see its README) plus small SF50-specific helpers: airfoils, squircle / polygon SDFs, materials.
 """
 from __future__ import annotations
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-PC12 = Path(__file__).resolve().parents[4] / "pc12"
-if str(PC12) not in sys.path:
-    sys.path.insert(0, str(PC12))
+KERNEL = Path(__file__).resolve().parents[1] / "kernel"
+if str(KERNEL) not in sys.path:
+    sys.path.insert(0, str(KERNEL))
 
 import numpy as np                                                                    # noqa: E402
 from cad.mesh import (Mesh, grid_surface, grid_normals, trim, band, boundary_loops, solidify, revolve,  # noqa: E402,F401
@@ -83,48 +83,77 @@ def smin(a, b, k=0.02):
 
 
 # ------------------------------------------------------------------------------------------------ materials
-# name -> (rgba, metallic, roughness).  Names kept compatible with pc12/model/assemble.py where they mean the same thing;
-# glass names contain "glass" (js/aircraft/glb.js GLASS_RE), tyres start with "tire", lights with "light_" / "lens".
+# name -> (rgba linear, metallic, roughness[, ext]); ext = clearcoat / clearcoat_rough / specular (KHR_materials_*).
+# Every entry whose name also exists in the newest pc12/model/assemble.py MATERIALS (branch claude/pc12-modeling-migration-jcghrf
+# @ ce305b33) carries that file's values unchanged; the entries marked "sf50" are this model's own.  Names matter to the loader:
+# paint_* / trim_* = paint shading, *glass* + alpha = glazing, tire* = tyres (ground contact), light_* / lens = lamps.
+CC = dict(clearcoat=1.0, clearcoat_rough=0.03)
+PAINT = dict(CC, specular=0.2)
+
+
 def _lin(c):
     """sRGB design value -> linear (glTF baseColorFactor is linear)."""
     c = np.asarray(c, float)
-    return tuple(np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).round(4))
+    return tuple(float(v) for v in np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).round(4))
+
+
+def _hex(h):
+    return _lin([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 
 
 MATERIALS = {
-    # paint (original neutral scheme) - design colours in sRGB, stored linear
-    "paint_white":   (_lin((0.955, 0.958, 0.958)), 0.0, 0.28),
-    "paint_belly":   (_lin((0.720, 0.735, 0.750)), 0.0, 0.34),
-    "paint_accent":  (_lin((0.170, 0.280, 0.420)), 0.15, 0.30),     # slate blue
-    "paint_stripe":  (_lin((0.600, 0.620, 0.645)), 0.35, 0.32),     # cool grey pin-stripe
-    "reg_panel":     (_lin((0.955, 0.958, 0.958)), 0.0, 0.28),      # blank registration area (runtime decal target)
-    "trim_black":    ((0.012, 0.013, 0.015), 0.0, 0.18),
-    "glass_windshield": ((0.018, 0.024, 0.032, 0.72), 0.0, 0.02),
-    "glass_cabin":   ((0.016, 0.020, 0.027, 0.80), 0.0, 0.03),
-    "seal":          ((0.020, 0.020, 0.024), 0.0, 0.70),
-    "seam":          (_lin((0.350, 0.360, 0.370)), 0.0, 0.60),
-    "deice_boot":    (_lin((0.200, 0.205, 0.210)), 0.0, 0.70),
-    "metal":         ((0.640, 0.650, 0.670), 0.85, 0.32),
-    "inlet_lip":     ((0.780, 0.790, 0.800), 1.0, 0.18),
-    "metal_dark":    ((0.250, 0.260, 0.270), 0.80, 0.45),
-    "exhaust":       ((0.330, 0.310, 0.290), 0.80, 0.55),
-    "inlet_dark":    ((0.020, 0.021, 0.024), 0.30, 0.65),
-    "fan":           ((0.420, 0.430, 0.450), 0.90, 0.30),
-    "black":         ((0.015, 0.015, 0.018), 0.0, 0.55),
-    "tire":          ((0.020, 0.020, 0.022), 0.0, 0.85),
-    "wheel":         ((0.700, 0.710, 0.720), 0.60, 0.35),
-    "gear_leg":      ((0.660, 0.670, 0.680), 0.70, 0.30),
-    "chrome":        ((0.920, 0.930, 0.940), 1.0, 0.08),
-    "gear_bay":      (_lin((0.500, 0.515, 0.525)), 0.20, 0.70),
-    "lens":          ((0.850, 0.870, 0.900, 0.45), 0.0, 0.05),
-    "light_red":     ((0.900, 0.050, 0.050), 0.0, 0.20),
-    "light_green":   ((0.050, 0.800, 0.200), 0.0, 0.20),
-    "light_white":   ((0.950, 0.950, 0.950), 0.0, 0.10),
-    "lining":        (_lin((0.820, 0.810, 0.790)), 0.0, 0.75),
-    "carpet":        (_lin((0.280, 0.280, 0.300)), 0.0, 0.95),
-    "leather":       (_lin((0.640, 0.610, 0.560)), 0.0, 0.55),
-    "leather_dark":  (_lin((0.220, 0.220, 0.230)), 0.0, 0.55),
-    "panel_black":   ((0.015, 0.015, 0.017), 0.20, 0.40),
-    "screen":        ((0.006, 0.020, 0.045), 0.0, 0.08),
-    "composite":     (_lin((0.250, 0.260, 0.270)), 0.10, 0.55),
+    # ---- pc12 names and values
+    "paint_white":   ((0.90, 0.905, 0.91), 0.0, 0.30, PAINT),
+    "paint_silver":  ((0.42, 0.42, 0.43), 0.55, 0.36, PAINT),
+    "paint_black":   ((0.012, 0.013, 0.015), 0.0, 0.30, dict(CC, specular=0.0)),
+    "trim_black":    ((0.010, 0.010, 0.012), 0.0, 0.50, dict(specular=0.16)),
+    "gloss_black":   ((0.008, 0.008, 0.010), 0.0, 0.10, dict(clearcoat=1.0, clearcoat_rough=0.06)),
+    "seal":          ((0.010, 0.010, 0.012), 0.0, 0.50, dict(specular=0.16)),
+    "seal_cabin":    ((0.05, 0.055, 0.06), 0.0, 0.12),
+    "seam":          ((0.018, 0.018, 0.020), 0.0, 0.60, dict(specular=0.6)),
+    "glass_windshield": ((0.02, 0.02, 0.02, 0.30), 0.0, 0.02),
+    "glass_cabin":   ((0.03, 0.035, 0.04, 0.45), 0.0, 0.02),
+    "deice_boot":    ((0.012, 0.012, 0.014), 0.0, 0.25),
+    "metal":         ((0.62, 0.64, 0.66), 0.85, 0.35),
+    "metal_dark":    ((0.25, 0.26, 0.27), 0.8, 0.45),
+    "brake_housing": ((0.80, 0.80, 0.79), 0.25, 0.45),
+    "brake_disc":    ((0.10, 0.088, 0.075), 0.60, 0.55),
+    "wheel_main":    ((0.24, 0.24, 0.25), 0.30, 0.60),
+    "wheel":         ((0.62, 0.63, 0.64), 0.25, 0.35, dict(clearcoat=0.6, clearcoat_rough=0.03, specular=0.2)),
+    "steel_dark":    ((0.085, 0.085, 0.09), 0.65, 0.45),
+    "steel":         ((0.72, 0.73, 0.74), 0.9, 0.25),
+    "cadmium":       ((0.50, 0.40, 0.18), 0.85, 0.40),
+    "exhaust":       ((0.36, 0.33, 0.31), 0.8, 0.55),
+    "exhaust_soot":  ((0.006, 0.006, 0.006), 0.0, 0.60, dict(specular=0.16)),
+    "exhaust_polished": ((0.50, 0.42, 0.30), 1.0, 0.06),
+    "titanium":      ((0.60, 0.60, 0.58), 0.8, 0.40),
+    "inlet_lip":     ((0.624, 0.6038, 0.5647), 1.0, 0.06),
+    "inlet_dark":    ((0.018, 0.018, 0.022), 0.0, 0.85, dict(specular=0.6)),
+    "vent_dark":     ((0.060, 0.062, 0.068), 0.0, 0.60, dict(specular=0.6)),
+    "black":         ((0.028, 0.028, 0.032), 0.0, 0.50),
+    "tire":          ((0.030, 0.030, 0.031), 0.0, 0.66, dict(specular=1.1)),
+    "tire_tread":    ((0.028, 0.028, 0.029), 0.0, 0.58),
+    "tire_groove":   ((0.014, 0.014, 0.015), 0.0, 0.85, dict(specular=0.8)),
+    "gear_leg":      ((0.72, 0.73, 0.74), 0.0, 0.32, dict(clearcoat=0.6, clearcoat_rough=0.03, specular=0.2)),
+    "chrome":        ((0.90, 0.91, 0.92), 1.0, 0.035),
+    "gear_bay":      ((0.30, 0.31, 0.32), 0.0, 0.55, dict(specular=0.8)),
+    "composite":     ((0.20, 0.21, 0.22), 0.1, 0.55),
+    # lens: pc12's clear polycarbonate has a 0.85 base; this renderer multiplies it with the sky, which turned the SF50's large
+    # leading-edge lens into a grey plate, so its clear cover is dark and thin (sf50 values)
+    "lens":          ((0.050, 0.055, 0.060, 0.10), 0.0, 0.02),
+    "light_red":     ((0.9, 0.05, 0.05), 0.0, 0.2),
+    "light_green":   ((0.05, 0.8, 0.2), 0.0, 0.2),
+    "light_white":   ((0.95, 0.95, 0.95), 0.0, 0.1),
+    "leather":       ((0.45, 0.445, 0.435), 0.0, 0.55, dict(specular=0.8)),
+    "leather_crew_shell": ((0.042, 0.044, 0.048), 0.0, 0.50, dict(specular=0.8)),
+    "leather_glareshield": ((0.045, 0.045, 0.047), 0.0, 0.48, dict(specular=0.5)),
+    "panel_dark":    ((0.040, 0.041, 0.044), 0.25, 0.48, dict(specular=0.5)),
+    "screen":        ((0.004, 0.005, 0.007), 0.0, 0.05),
+    "carpet":        ((0.016, 0.021, 0.046), 0.0, 0.95),
+    "lining":        ((0.86, 0.84, 0.80), 0.0, 0.70),
+    "lining_flightdeck": ((0.10, 0.098, 0.095), 0.0, 0.75),
+    # ---- sf50: fan blades (bare titanium, a little brighter than "titanium"), light-grey erosion / diverter strips
+    "fan":           ((0.42, 0.43, 0.45), 0.90, 0.30),
+    "strip_grey":    ((0.55, 0.55, 0.54), 0.0, 0.45),
+    "exhaust_tray":  ((0.50, 0.49, 0.47), 0.90, 0.30),
 }

@@ -13,6 +13,11 @@
 //                                                               off pavement / in a
 //                                                               building) and the radius is halved down to 1 m; turns
 //                                                               above 150 deg (a turn-around) stay sharp (pivot there)
+//   drivePath(R, opt)                -> { R, n, left } | null   (round 7) a taxi path no tighter than a nose wheel turns: sharp
+//                                                               corners, spurs and a start / end heading off the path are
+//                                                               replaced by turn-straight-turn arcs on pavement
+//   straightenJogs(R, opt)           -> R | null                (round 7) small swings of a taxi line (a jog of a few metres, a
+//                                                               node beside the line) taken in one shallow S
 //   profilePath(R, D, v0, v1, opt)   -> profile                 a speed profile along R that starts at v0, ends at v1 and
 //                                                               respects corner speeds (v <= sqrt(lat * r), v <= w * r),
 //                                                               per-section caps and the accel / brake limits, timed to
@@ -86,6 +91,78 @@ export function filletPath(pts, r, ok = null) {
   }
   out.push(pts[pts.length - 1]);
   return out;
+}
+
+// (round 7, N1 / N3) a DRIVABLE taxi path. A route is a polyline of the taxi graph: its corners are rounded where the pavement and the segment
+// lengths allow (filletPath), but a spur, a doubled-back vertex, a short jog between two lines or a first segment that does not point where the
+// nose does stayed sharp, and the body turned on the spot there - a business jet through 470 deg at 1 kt on the ramp, a single turboprop from its hold
+// bar toward the first route point and back. Every stretch of R that turns tighter than radius opt.r (heading change over 3 m against 3 m / r + 12 deg)
+// and a start / end whose direction is more than tol0 / tol1 off the given heading h0 / h1 is replaced by the cheapest turn-straight-turn path
+// (dubinsCSC, radius 1.5 r, else r) between a point of R up to 35 m before it and one up to 35 m after it - cost: length + 1.5 r per radian turned -
+// whose points all pass opt.ok (wheels on pavement, wings clear of buildings) and which turns by no more than maxTurn. A start at h0 with no end
+// heading may also run straight to the path's end (12 end directions tried). What finds no such path stays as it was (left counts them).
+//   opt: { r, ok(x, z, tx, tz), h0, h1 (rad | null), tol0, tol1, maxTurn, keepEnd (m) } -> { R, n (replaced), left } | null (nothing to replace) [inf: all]
+const DP_OFF = [0, 2, 4, 6, 9, 13, 18, 25, 35];
+export function drivePath(R0, opt) {
+  const D2 = Math.PI / 180, r = opt.r, ok = opt.ok, tol0 = opt.tol0 ?? 8 * D2, tol1 = opt.tol1 ?? 12 * D2, maxTurn = opt.maxTurn ?? 250 * D2;
+  let R = R0; const L0 = R.len; if (!(L0 > 1.5)) return null;
+  const hA = (s) => { const p = polyAt(R, clamp(s, 0, R.len)); return Math.atan2(p.ux, -p.uz); };
+  const chord = (a, b) => { const p = polyAt(R, a), q = polyAt(R, b); return Math.atan2(q.x - p.x, -(q.z - p.z)); };
+  const thr = Math.max(30 * D2, 3 / r + 12 * D2), I = [];
+  for (let s = 0.5; s < L0 - 0.4; s += 0.5) if (Math.abs(wrapPi(hA(s + 1.5) - hA(s - 1.5))) > thr) { const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); }
+  if (opt.h0 != null && Math.abs(wrapPi(chord(0, Math.min(3, L0)) - opt.h0)) > tol0) { if (I.length && I[0].a <= 2 * r) { I[0].a = 0; I[0].start = true; } else I.unshift({ a: 0, b: 0, start: true }); }
+  if (opt.h1 != null && Math.abs(wrapPi(chord(Math.max(0, L0 - 3), L0) - opt.h1)) > tol1) { const Q = I[I.length - 1]; if (Q && L0 - Q.b <= 2 * r) { Q.b = L0; Q.end = true; } else I.push({ a: L0, b: L0, end: true }); }
+  if (!I.length) return null;
+  const sub = (a, b) => { const out = []; if (b - a < 1e-6) return out; const p = polyAt(R, a), q = polyAt(R, b); out.push([p.x, p.z]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > a + 1e-6 && R.cum[k] < b - 1e-6) out.push(R.pts[k]); out.push([q.x, q.z]); return out; };
+  // (the first and last 4 m may start / end beside the pavement's edge or a building, where the fix is: the centre only)
+  const clear = (P, s0, len) => { let s = 0; for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, n = Math.max(1, Math.ceil(l));
+      for (let q = 1; q <= n; q++) { const x = a[0] + (b[0] - a[0]) * q / n, z = a[1] + (b[1] - a[1]) * q / n, sq = s0 + s + l * q / n; if (!ok(x, z, tx, tz) && !((sq < 4 || len - sq < 4) && ok(x, z, 0, 0, true))) return false; } s += l; } return true; };
+  const keep = opt.keepEnd || 0;   // (the last keepEnd m stay as they are: the straight of a line-up)
+  if (keep > 0 && I[I.length - 1].b > L0 - keep) { I[I.length - 1].b = Math.max(I[I.length - 1].a, L0 - keep); }
+  let hi = L0 - keep, n = 0, left = 0, tail = keep > 0 ? sub(L0 - keep, L0) : null;   // tail: the finished points from hi on (null: R itself)
+  for (let i = I.length - 1; i >= 0; i--) { const Q = I[i], lo = i ? I[i - 1].b : 0, C = [];
+    const end1 = Q.end && opt.h1 != null, last = hi >= L0 - 1e-6;   // (keepEnd: never)
+    for (const p of Q.start ? [0] : DP_OFF) { const sa = Q.a - p; if (sa < lo - 1e-6) break;
+      const P0 = polyAt(R, sa), g0 = Q.start && opt.h0 != null && p === 0 ? opt.h0 : hA(sa - 0.01), d0 = [Math.sin(g0), -Math.cos(g0)], a = [P0.x, P0.z];
+      const add = (b, d1, sb) => { for (const rr of [1.5 * r, r]) { const K = dubinsCSC(a, d0, b, d1, rr, 0, true); if (!K || K.A0 + K.A1 > maxTurn) continue;
+          C.push({ sa, sb, a, d0, b, d1, rr, cost: sa + K.plen + (hi - sb) + 1.5 * r * (K.A0 + K.A1) + (rr === r ? 0.5 * r : 0) }); } };
+      for (const q of end1 ? [0] : DP_OFF) { const sb = Q.b + q; if (sb > hi + 1e-6) break; if (sb - sa < 0.5) continue;
+        const P1 = polyAt(R, sb), g1 = end1 ? opt.h1 : hA(sb + 0.01); add([P1.x, P1.z], [Math.sin(g1), -Math.cos(g1)], sb); }
+      if (last && !end1 && hi - Q.b < 60) { const E = R.pts[R.pts.length - 1]; for (let k = 0; k < 12; k++) { const g = opt.h1 != null ? opt.h1 : k * Math.PI / 6; add(E, [Math.sin(g), -Math.cos(g)], hi); if (opt.h1 != null) break; } } }
+    C.sort((x, y) => x.cost - y.cost);
+    let best = null; for (const c of C) { const K = dubinsCSC(c.a, c.d0, c.b, c.d1, c.rr); if (clear(K.pts, c.sa, c.sa + K.plen + (hi - c.sb) + (tail ? 1e3 : 0))) { best = { ...c, pts: K.pts }; break; } }
+    if (!best) { left++; continue; }
+    tail = best.pts.concat(sub(best.sb, hi), tail || []); hi = best.sa; n++; }
+  if (!n) return { R: R0, n, left };
+  return { R: polyOf(sub(0, hi).concat(tail)), n, left };
+}
+
+// (round 7, N1) a JOG of a taxi route: its direction swings by >= 5 deg one way and back within 30 m either side - a painted line that shifts by 3 m round a sign, a graph
+// node a metre or two beside the taxiway, the lead-off curves of both sides of a crossing. The nose followed every one of them (at 8 x video speed it wagged by 11 deg in
+// half a second). Each is replaced by one cubic from up to 40 m before it to up to 40 m after it, tangent to the route at both ends, when that stays within opt.dev (2 m)
+// of the route and passes opt.ok, and swings by at most 0.7 x as much; the one that swings least is taken. opt.s0: nothing before this arc length is touched
+// -> the new { pts, cum, len } | null (no jog replaced) [inf: every limit]
+export function straightenJogs(R0, opt) {
+  const D2 = Math.PI / 180, ok = opt.ok, dev = opt.dev ?? 2, s0 = Math.max(0, opt.s0 || 0); let R = R0, done = 0; const skip = [];
+  const amp = (H, k, w) => { let l = [0, 0], r = [0, 0]; for (let j = Math.max(0, k - w); j < k; j++) { const d = wrapPi(H[k] - H[j]); l = [Math.min(l[0], d), Math.max(l[1], d)]; } for (let j = k + 1; j <= Math.min(H.length - 1, k + w); j++) { const d = wrapPi(H[k] - H[j]); r = [Math.min(r[0], d), Math.max(r[1], d)]; }
+    return Math.max(Math.min(l[1], r[1]), Math.min(-l[0], -r[0])); };
+  const heads = (Q) => { const n = Math.max(2, Math.ceil(Q.len)), H = []; for (let k = 0; k <= n; k++) { const a = polyAt(Q, Math.max(0, Q.len * k / n - 1)), b = polyAt(Q, Math.min(Q.len, Q.len * k / n + 1)); H.push(Math.atan2(b.x - a.x, -(b.z - a.z))); } return H; };
+  for (let it = 0; it < 6; it++) {
+    if (!(R.len > 12)) break; const H = heads(R), n = H.length - 1, h = R.len / n; let k0 = -1, a0 = 5 * D2;
+    for (let k = Math.ceil(s0 / h) + 1; k < n; k++) { const s = k * h; if (skip.some(q => Math.abs(q - s) < 6)) continue; const a = amp(H, k, 30); if (a > a0 && a < 45 * D2) { a0 = a; k0 = k; } }
+    if (k0 < 0) break; const sK = k0 * h; let best = null;
+    for (const la of [8, 14, 22, 30, 40]) for (const lb of [8, 14, 22, 30, 40]) { const sa = Math.max(s0, sK - la), sb = Math.min(R.len, sK + lb); if ((sa > s0 && sK - la < s0) || sb - sa < 8) continue;
+      const A = polyAt(R, sa), B = polyAt(R, sb), hA = H[Math.round(sa / h)], hB = H[Math.min(n, Math.round(sb / h))], ch = Math.hypot(B.x - A.x, B.z - A.z), m = Math.max(4, Math.ceil(ch / 1.5)), P = []; let good = true;
+      const tA = sa <= s0 + 1e-6 ? [A.ux, A.uz] : [Math.sin(hA), -Math.cos(hA)], tB = [Math.sin(hB), -Math.cos(hB)];
+      for (let j = 0; j <= m; j++) { const u = j / m, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, c = 3 * u2 - 2 * u3, d = u3 - u2; P.push([a * A.x + b * ch * tA[0] + c * B.x + d * ch * tB[0], a * A.z + b * ch * tA[1] + c * B.z + d * ch * tB[1]]); }
+      for (let j = 1; j < m && good; j++) { let q = 1e9; for (let s = Math.max(sa, sa + (sb - sa) * j / m - 6); s <= Math.min(sb, sa + (sb - sa) * j / m + 6); s += 1) { const g = polyAt(R, s); q = Math.min(q, Math.hypot(g.x - P[j][0], g.z - P[j][1])); } if (q > dev) good = false; }
+      if (!good) continue; const Q = polyOf(P), HQ = heads(Q); let w = 0; for (let k = 1; k < HQ.length - 1; k++) w = Math.max(w, amp(HQ, k, 30)); if (w > 0.7 * a0 || (best && w >= best.w - 0.3 * D2)) continue;
+      for (let j = 1; j < P.length && good; j++) { const l = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]) || 1; if (!ok(P[j][0], P[j][1], (P[j][0] - P[j - 1][0]) / l, (P[j][1] - P[j - 1][1]) / l, j < 3 || j > m - 3)) good = false; }
+      if (good) best = { w, sa, sb, P }; }
+    if (!best) { skip.push(sK); continue; }
+    const sub = (a, b) => { const out = []; if (b - a < 1e-6) return out; const p = polyAt(R, a), q = polyAt(R, b); out.push([p.x, p.z]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > a + 1e-6 && R.cum[k] < b - 1e-6) out.push(R.pts[k]); out.push([q.x, q.z]); return out; };
+    R = polyOf(sub(0, best.sa).concat(best.P, sub(best.sb, R.len))); done++; }
+  return done ? R : null;
 }
 
 // ---------------------------------------------------------------- ground speed profile
