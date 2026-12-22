@@ -45,7 +45,7 @@
     "eye": { "in": "acyaw", "smooth": 8, "keys": [[0, [-150, 72, 70]], [7, [-120, 60, -60]]] }, "aim": { "in": "acyaw", "smooth": 4, "at": [-20, 4, 0] }, "fov": 40 },
   { "id": "engine", "dur": 4, "time": { "T0": 1107 }, "platform": "drone", "ev_group": "taxi",
     "eye": { "in": "acyaw", "keys": [[0, [-66, 3.4, -44]], [4, [-58, 3.6, -46]]] }, "aim": { "in": "ac", "keys": [[0, [-25, 3.4, -9.7]], [4, [-28, 4, -6]]] }, "fov": { "keys": [[0, 9], [4, 17]] } },
-  { "id": "hold", "dur": 5, "time": { "T0": 1205 }, "platform": "drone", "ev_group": "taxi",
+  { "id": "hold", "dur": 5, "time": { "T0": 1205 }, "platform": "drone", "ev_group": "taxi", "blur": { "px": 4, "shutter": 0.45, "max": 24, "min": 1 },
     "eye": { "in": "ground", "at": [-1552, 3, -326.4] }, "aim": { "in": "ac", "keys": [[0, [-11, 5.4, 0]], [5, [-52, 7.5, 0]]] }, "fov": 23 },
   { "id": "sister", "dur": 8, "time": { "T0": 1341, "speed": 2.5 }, "platform": "drone", "ev_group": "taxi",
     "eye": { "in": "ground", "keys": [[0, [-1604, 23, -318]], [8, [-1606, 20, -296]]] }, "aim": { "in": "ground", "keys": [[0, [-1516, 10, -282]], [3, [-1516, 10, -276]], [8, [-1506, 10, -226]]] }, "fov": { "keys": [[0, 37], [8, 37]] } },
