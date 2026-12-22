@@ -15,7 +15,7 @@ import { open, underLock, ROOT, HERE } from './browser.mjs'; import * as CAM fro
 const SELF = fileURLToPath(import.meta.url); const [cmd, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; }; const has = (k) => rest.includes('--' + k);
 const sizeOf = (s) => s.split('x').map(Number); const now = () => new Date().toISOString().slice(11, 19); const log = (...a) => console.log(now(), ...a);
-export const PREROLL = 12, DISK_FLOOR_GB = +(process.env.DISK_FLOOR_GB || 8), MEM_FLOOR_MB = +(process.env.MEM_FLOOR_MB || 900);
+const PREROLL = CAM.PREROLL; export const DISK_FLOOR_GB = +(process.env.DISK_FLOOR_GB || 8), MEM_FLOOR_MB = +(process.env.MEM_FLOOR_MB || 900);
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const freeGB = (d) => { const s = fs.statfsSync(d); return s.bavail * s.bsize / 1e9; }; const memMB = () => +/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1] / 1024;
 export const chunkName = (c) => `${c.shot}_${String(c.a).padStart(4, '0')}_${String(c.b).padStart(4, '0')}`;
@@ -107,11 +107,7 @@ function covered(L, s) { const R = [], key = keyOf(L, s); for (const f of fs.rea
 function setAside(L, only) { const by = new Map(L.shots.map(s => [s.id, s])); for (const f of fs.readdirSync(L.dir)) { if (/\.part\.mp4$/.test(f)) { fs.unlinkSync(path.join(L.dir, f)); continue; } const m = /^(.+)_(\d{4,})_(\d{4,})\.json$/.exec(f), s = m && by.get(m[1]); if (!s || (only && !only.includes(s.id))) continue; const j = JSON.parse(fs.readFileSync(path.join(L.dir, f))); if (j.key === keyOf(L, s)) continue;
   const to = path.join(L.dir, 'stale', j.key); fs.mkdirSync(to, { recursive: true }); for (const x of ['json', 'jsonl', 'mp4']) { const n = f.replace(/json$/, x); if (fs.existsSync(path.join(L.dir, n))) fs.renameSync(path.join(L.dir, n), path.join(to, n)); } log('set aside (other settings):', f); } }
 function missing(L, s) { const out = []; let p = 0; for (const [a, b] of covered(L, s)) { if (a > p) out.push([p, a - 1]); p = Math.max(p, b + 1); } if (p < s.frames) out.push([p, s.frames - 1]); return out; }
-function sessions(L, only) {
-  const C = []; for (const s of L.shots) { if (only && !only.includes(s.id)) continue; for (const [a, b] of missing(L, s)) { let i = a, r = PREROLL; for (let q = a; q <= b; q++) { if (r + s.F[q].n > L.budget && q > i) { C.push({ shot: s.id, a: i, b: q - 1, r }); i = q; r = PREROLL; } r += s.F[q].n; } C.push({ shot: s.id, a: i, b, r }); } }
-  const T0 = (c) => { const s = L.shots.find(q => q.id === c.shot); return Math.min(CAM.timeAt(s, c.a / L.fps), CAM.timeAt(s, (c.a - 13) / L.fps)); }, T1 = (c) => CAM.timeAt(L.shots.find(q => q.id === c.shot), (c.b + 1) / L.fps);
-  const out = []; for (const c of C) { const S = out[out.length - 1]; if (S && S.r + c.r <= L.budget && T0(c) > S.T1 + 0.3) { S.chunks.push(c); S.r += c.r; S.T1 = T1(c); } else out.push({ chunks: [c], r: c.r, T1: T1(c) }); } return out;   // (film time only runs forward inside a session)
-}
+const sessions = (L, only) => CAM.sessions(L, (s) => only && !only.includes(s.id) ? [] : missing(L, s));
 
 // ================================================================ render session
 // near files along the path, then everything the camera's picture needs; mostly without drawing to the GPU (at full size only so: a draw costs seconds)
@@ -176,7 +172,7 @@ async function session(L, chunks, still) {
         if (enc) { await enc.end(); const n = countFrames(part); if (n !== b - c.a + 1) throw new Error(`${n} frames in ${part}, wanted ${b - c.a + 1}`); }
       } catch (e) { if (enc) enc.kill(); try { fs.unlinkSync(part); } catch (x) { } throw e; }
       const d = { ...c, b }, o = path.join(L.dir, chunkName(d)); if (!still) { fs.writeFileSync(o + '.jsonl', rows.map(r => JSON.stringify(r)).join('\n') + '\n'); fs.renameSync(part, o + '.mp4'); }
-      fs.writeFileSync((still ? path.join(L.out, 'still_' + chunkName(d)) : o) + '.json', JSON.stringify({ key: keyOf(L, s), ...d, made: new Date().toISOString(), lead_ms: lead, load_s: stat.load_s, info, digest: dig, preroll_ms: rp.map(q => q.ms[1]), rows: still ? rows : undefined, stop, mem_mb: Math.round(memMB()) }));
+      fs.writeFileSync((still ? path.join(L.out, 'still_' + chunkName(d)) : o) + '.json', JSON.stringify({ key: keyOf(L, s), ...d, made: new Date().toISOString(), lead_ms: lead, load_s: stat.load_s, info, digest: dig, preroll_ms: rp.map(q => q.ms[1]), rows: still ? rows : undefined, stop, sim: [r0.n, r0.ms], mem_mb: Math.round(memMB()) }));
       log('done', chunkName(d), ((Date.now() - tc) / 1000).toFixed(0), 's', stop ? 'STOPPED: ' + stop : ''); if (stop) { code = code || 4; break; }
     }
   } catch (e) { log('FAILED', String(e && e.stack || e).slice(0, 600)); code = 3; }

@@ -134,6 +134,15 @@ export function subframes(P, shot, i, fps, W, H) {
   const b = { px: 6, shutter: 0.5, max: 40, min: 1, ...(shot.blur || {}) }; const m = motionPx(P, shot, i, fps, W, H, b.shutter); const n = clamp(Math.max(m.px < b.px * 0.5 ? 1 : Math.ceil(m.px / b.px), spinCopies(P, shot, i, fps, W, H, b)), b.min, b.max);
   return { n, px: +m.px.toFixed(1), who: m.who, over: m.px / n > b.px + 1e-6, S: Array.from({ length: n }, (_, j) => (i + 0.5 + ((j + 0.5) / n - 0.5) * (n > 1 ? b.shutter : 0)) / fps) };
 }
+/** Renders before the first output frame of a chunk (they fill the temporal anti-aliasing). */
+export const PREROLL = 12;
+/** What is still to render (missing(shot) -> [[first, last], ...]; every shot carries .F, its sub-frames), cut into chunks and browser sessions of at
+ *  most L.budget renders. Film time only runs forward inside a session. */
+export function sessions(L, missing) {
+  const C = []; for (const s of L.shots) for (const [a, b] of missing(s)) { let i = a, r = PREROLL; for (let q = a; q <= b; q++) { if (r + s.F[q].n > L.budget && q > i) { C.push({ shot: s.id, a: i, b: q - 1, r }); i = q; r = PREROLL; } r += s.F[q].n; } C.push({ shot: s.id, a: i, b, r }); }
+  for (const c of C) { const s = L.shots.find(q => q.id === c.shot); c.T0 = Math.min(timeAt(s, c.a / L.fps), timeAt(s, (c.a - 13) / L.fps)); c.T1 = timeAt(s, (c.b + 1) / L.fps); }
+  const out = []; for (const c of C) { const S = out[out.length - 1]; if (S && S.r + c.r <= L.budget && c.T0 > S.T1 + 0.3) { S.chunks.push(c); S.r += c.r; S.T1 = c.T1; } else out.push({ chunks: [c], r: c.r, T1: c.T1 }); } return out;
+}
 /** Sub-frames of a whole shot. The count of a frame is the largest needed within two frames of it: a count that flips between
  *  1 and 2 on a slow pan would make the picture shimmer. */
 export function shotSubframes(P, shot, fps, W, H) {
