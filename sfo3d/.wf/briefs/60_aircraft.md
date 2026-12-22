@@ -76,3 +76,5 @@ Before / after at the same camera, looked at full size. Existing checks stay gre
    (`bare_tips` in `tools/liveries/{paint,liveries}.py` of the same patch), United's 787s only, and correct the note in `docs/research/liveries.md` (line 166-177). 777-300ER: see the note below, if there is one; without one, leave it as it is.
 7. **N2639U wears the older Globe livery** (photograph of 24 May 2026; `75_globe_livery.md`). A separate session paints it on branch `wf/ua-globe` (based on `wf/hero-777`). Do not do it yourself and do not merge that branch: the main session merges it after you.
    So leave the 777-300ER's blue tips of the 2019 livery as they are; for the film's aircraft the question is settled (light grey tips).
+8. The tail globe of United's liveries, the 787's "DREAMLINER" marks and registration size are being corrected against a photograph on `wf/ua-globe` (painter code: `tools/liveries/art.py`, `liveries.py`). Do not work on them here; the main session merges that branch last and rebuilds the United textures.
+   Confirmed on the same photograph (N22995 at SFO, 24 Oct 2026): the 787-9's wing tips are unpainted (item 6 stands).
