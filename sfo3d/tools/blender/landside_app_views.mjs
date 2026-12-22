@@ -38,6 +38,11 @@ for (const n of names) { const v = VIEWS[n]; if (!v) { log('no view', n); contin
   if ((Date.now() - t0) / 1000 > +(process.env.MAXS || 1e9)) { log('time is up before', n); break; }
   await p.setViewportSize(SMALL);
   const [e, t, fov] = v, d = [e[0] - t[0], e[1] - t[1], e[2] - t[2]], D = Math.hypot(...d), yaw = Math.atan2(d[0], -d[2]) * 180 / Math.PI, pit = Math.asin(d[1] / D) * 180 / Math.PI, a = Date.now();
+  // only the units inside the picture (+ 4 degrees each side) or within 150 m of the camera load; the others keep their LOD2
+  await p.evaluate(([e, t, fov, asp]) => { const B = SFO.R.b3d; B._allTrig = B._allTrig || B.unitTrig; const a0 = Math.atan2(t[0] - e[0], t[2] - e[2]), h = Math.atan(Math.tan(fov * Math.PI / 360) * asp) + .07;
+    B.unitTrig = B._allTrig.filter(({ box: b }) => { if (Math.hypot(Math.max(b.min.x - e[0], 0, e[0] - b.max.x), Math.max(b.min.z - e[2], 0, e[2] - b.max.z)) < 150) return true;
+      const q = []; for (const f of [0, .25, .5, .75, 1]) for (const g of [0, .25, .5, .75, 1]) q.push([b.min.x + (b.max.x - b.min.x) * f, b.min.z + (b.max.z - b.min.z) * g]);
+      return q.some(([x, z]) => { let d = Math.atan2(x - e[0], z - e[2]) - a0; d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) < h; }); }); }, [e, t, fov, W / H]);
   await p.evaluate(([t, yaw, pit, D, fov]) => SFO.qa.look(t, yaw, pit, D, fov), [t, yaw, pit, D, fov]);
   await frames(2); await p.waitForFunction(() => SFO.R.b3d.settled() && SFO.R.isComplete(), null, { polling: 200 }); log(n, 'units loaded'); await p.setViewportSize({ width: W, height: H }); await frames(NF);
   const f = path.join(OUT, `${PRE}_${n}.png`); await p.screenshot({ path: f });
