@@ -44,13 +44,25 @@ node tools/trailer/takeoff/estimate.mjs   --shots $S --out $O
 of one's own), and release it between sessions. `run` renders what is missing: start it again after a crash, a stop or a
 change of one shot. A chunk is `chunks/<size>_<fps>/<shot>_<first>_<last>.{mp4,jsonl,json}` (H.264 4:4:4, crf 10; one log line per frame:
 film time, sub-frames, pose, gear, speed, camera, exposure, cost, picture hash). A chunk made with other settings (camera,
-exposure, size, pack, parameters) is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory.
+exposure, size, pack, parameters) or with another version of the app is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory.
 Another size or frame rate (an animatic) goes to its own directory and never mixes with the film.
 
 `run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
 
-The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app's traffic engine change (the render stops if a drawn
-pose differs from the probe's by more than 1 mm), not when shots change.
+The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app change, not when shots change. Probe, exposures and chunks carry a hash of the
+app they were made with (`js`, `data`, `vendor/three`, `live3.html`; chunks also of `page.js` and `browser.mjs`): after a merge `run`, `still`, the gate and `verify` refuse
+the old ones. `--any-scene` accepts them, for a change that cannot be seen in the film. Whatever the hashes say, the render stops if a drawn pose differs from
+the probe's by more than 1 mm.
+
+## What a frame waits for
+
+A picture counts only when everything in it is there. `page.js F.detail` takes the cameras of the whole shot before its first frame: every building group and landside
+unit that is in the picture at any time gets its detailed file, at any distance, and is never drawn as its far box; a file that does not load after three tries stops
+the render. The level of detail (LOD0 or LOD1) is one per part and shot, chosen by the smallest distance during the shot, and a distance through a long lens
+counts as the one at which the app's 50-degree lens shows the thing as large: nothing switches while the camera moves, and a resumed chunk has the levels of an
+uninterrupted one. The ranges of aircraft models, liveries, registrations, their shadows, houses and trees are stretched by the longest lens of the shot. Before every
+render the frame is put together once without the graphics processor; aircraft that need a model or a livery hold it up until they have it. An object
+without a finished shader program, a file still loading after five minutes, or a building gone at the end of a chunk is an error, not a log line.
 
 ## Shot list (`sfo-film/1`)
 
@@ -105,7 +117,7 @@ Measured on 22 Dec 2026 with `test/determinism.json`, shot `push` (24 frames, 2 
 | frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fifth frame on the difference is that of two encodings of equal pictures (50 dB and more) |
 
 So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
-and jitter taken from the film's frame number, exposure fixed, files loaded between shots only, level-of-detail switches walked from the shot's first frame. The lead-in of
+and jitter taken from the film's frame number, exposure fixed, files loaded before the picture that needs them, one level of detail per shot. The lead-in of
 every chunk logs a digest of the state of all aircraft and bridges; equal frames in two sessions must show equal digests.
 
 `browser.mjs` serves a patched copy of the vendored three.js to the film page only (`filmThree`; the file in the repository is not touched, and the patch stops with an

@@ -1,9 +1,17 @@
 // One browser session on the app with page.js in front: static server, launch, load, hand-over to the film clock.
 // Used by film.mjs (render, probe, meter). Everything is local: requests to other hosts are refused.
-import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url'; import { spawn } from 'child_process';
+import crypto from 'crypto'; import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url'; import { spawn } from 'child_process';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url)); export const ROOT = path.resolve(HERE, '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.wasm': 'application/wasm' };
+/** Which app is this? {app: hash of everything the page is served from, id: that and the film's own page side}. Pictures of two versions do not
+ *  belong into one shot, and a probe of another version may have other poses and buildings. */
+let SCENE = null; export function scene() {
+  if (SCENE) return SCENE; const H = crypto.createHash('sha256'), T = crypto.createHash('sha256'); const add = (h, f) => { h.update(path.relative(ROOT, f) + '\0'); h.update(fs.readFileSync(f)); };
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile()) add(H, f); } };
+  for (const d of ['data', 'js', 'vendor/three']) walk(path.join(ROOT, d)); add(H, path.join(ROOT, 'live3.html')); for (const f of ['page.js', 'browser.mjs']) add(T, path.join(HERE, f)); add(T, path.join(ROOT, 'tools/build3/replay_shim.js'));
+  const app = H.digest('hex').slice(0, 12); return (SCENE = { app, id: app + T.digest('hex').slice(0, 6) });
+}
 export const STORE_KEY = 'sfolive.parked.v4';               // js/live/traffic.js STORE_KEY
 
 const THREE_MODULE = '/vendor/three/three.module.js';

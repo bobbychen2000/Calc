@@ -86,7 +86,10 @@
     for (const e of iv.values()) e.due = B.epoch + e.ms;
     F.X = await import('/js/env/atmo/exposure.js');
     if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
-    const b = S.R.b3d; if (b && b._nearUpdate) { orig.near = b._nearUpdate.bind(b); b._nearUpdate = () => { }; }   // (files are loaded and released between shots only: F.near)
+    const b = S.R.b3d; if (b && b._nearUpdate) { b._nearUpdate = () => { }; b._setLod = () => { }; }   // (which files are in and which level is drawn is settled once per shot: F.detail)
+    const ac = S.R.acr; if (ac) { const up = ac.update.bind(ac); ac.update = (a, c) => up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); }
+    // three.js leaves out, without a word, whatever has no finished shader program yet: every draw counts them
+    const PL = S.R.engine.renderer._pipelines, ir = PL.isReady.bind(PL); PL.isReady = (o) => { const r = ir(o); if (!r) F.left++; return r; };
     return { delay: D / 1000, T0: tOf(0), scene_s: +((w1 - w0) / 1000).toFixed(1), buildings_s: +((Real.perf() - w1) / 1000).toFixed(1), not_ready: [...n1, ...n2] };
   };
   async function step() {
@@ -124,6 +127,7 @@
     vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
+    if (!F.noGpu) F.left = 0;
     const W = window.SFO_TRAA_WEIGHT; if (W && !F.noGpu) W.value = Math.max(0.05, 1 / ++F.history);   // (F.history: frames in the temporal AA's memory, see browser.mjs filmThree)
     // three.js does its once-a-frame work (temporal AA, motion vectors) when its frame counter has moved on: exactly one step per
     // draw, not whenever its own animation loop comes round
@@ -152,14 +156,20 @@
   // garbage collector finds it, so that is called after every 400 MB.
   let blobs = 0; F.send = (url, px) => { blobs += px.length; if (blobs > 4e8) { blobs = 0; F.gc(); } return Real.fetch(url, { method: 'POST', body: new Blob([px]) }); };
   // The canvas is hidden meanwhile: the browser would put every picture on its own (virtual) screen, a copy nobody looks at.
+  // Aircraft come and go during a shot: before every draw the frame is put together without the graphics processor, and if
+  // that asked for a model, a livery or a texture, the draw waits for it (once: what is loaded stays).
+  F.ready = async (s) => {
+    let waited = 0; for (;;) { F.noGpu = true; try { F.draw(s.T, s.cam, s.ctr); } finally { F.noGpu = false; } const w = F.busy(); if (!w.length) return waited; if (waited > 180000) throw new Error('not loaded at T ' + s.T.toFixed(2) + ': ' + w.join(', ')); const t0 = Real.perf(); await sleep(50); waited += Real.perf() - t0; }
+  };
   F.shoot = async (list, hexes, url) => {                     // the sub-frames of one output frame
     const out = [], cv = S.R.engine.renderer.domElement; let sent = null; const done = async () => { if (!sent) return; const a = await sent; sent = null; if (!a.ok) throw new Error('frame upload ' + a.status); };
     cv.style.visibility = 'hidden';
     for (const s of list) {
-      const t0 = Real.perf(); await F.simTo(s.T); const t1 = Real.perf();
+      const t0 = Real.perf(); await F.simTo(s.T); const wait = Math.round(await F.ready(s)), t1 = Real.perf();
       const p = F.draw(s.T, s.cam, s.ctr, hexes); const t2 = Real.perf(); let t3 = t2, t4 = t2, w = 0, h = 0;
       if (url && !s.skip) { const r = F.read(); w = r.w; h = r.h; t3 = Real.perf(); await done(); sent = F.send(url + '&w=' + w + '&h=' + h, r.px); t4 = Real.perf(); }   // (one at a time: they arrive in order)
-      out.push({ T: s.T, pose: p, ms: [t1 - t0, t2 - t1, t3 - t2, t4 - t3].map(v => Math.round(v)), w, h });
+      if (url && !s.skip && F.left) throw new Error(F.left + ' objects without a finished shader program at T ' + s.T.toFixed(2));
+      out.push({ T: s.T, pose: p, left: F.left, wait, ms: [t1 - t0, t2 - t1, t3 - t2, t4 - t3].map(v => Math.round(v)), w, h });
     }
     await done(); return out;
   };
@@ -169,28 +179,54 @@
     if (F.loads) why.push('requests ' + F.loads);
     if (R.isComplete && !R.isComplete()) why.push('renderer');
     if (b && (!b.done || b.pending)) why.push('b3d ' + (b.pending || 'start'));
-    if (F.cam && b && !b.settled(F.cam.pos)) why.push('b3d near');
     if (document.getElementById('loading')) why.push('overlay');
     const cp = F.cam ? F.cam.pos : null;
-    if (cp && R.acr) for (const [ac, e] of R.acr.entries) { const d = Math.hypot(cp[0] - ac.pos[0], cp[1] - ac.pos[1], cp[2] - ac.pos[2]);
+    if (cp && R.acr) for (const [ac, e] of R.acr.entries) { const d = Math.hypot(cp[0] - ac.pos[0], cp[1] - ac.pos[1], cp[2] - ac.pos[2]) / F.tele;
       if (d < ac.lodDist && ac.visible !== false && ac.modelKey && !(e.real && e.real.visible)) why.push('aircraft ' + ac.id); }
     return why;
   };
-  // buildings near a camera path are loaded before its first frame, and every level-of-detail switch is walked from the
-  // shot's first frame on, so a resumed chunk holds the same levels as an uninterrupted one
-  F.near = async (path) => { const b = S.R.b3d; if (!b || b.mode === 'off') return 0; let n = 0; const T3 = S.R.engine.camera.position.constructor;
-    for (const p of path) for (let i = 0; i < 400 && !b.settled(p); i++) { orig.near(new T3(p[0], p[1], p[2])); await sleep(100); if (++n % 40 === 0) F.gc(); } if (n) F.gc(); return n; };
+  // ---------------------------------------------------------------- levels of detail, one choice per shot
+  // The app chooses them by distance alone, for its own 50-degree lens, and switches while the camera moves. A film looks through
+  // long lenses, and a switch in the middle of a shot is a jump. So F.detail(id, cams) takes the cameras of the WHOLE shot (cams:
+  // [{pos, dir, fov, asp}], several a second; a resumed chunk passes the same ones) and settles it before the first frame:
+  //   * every building group and landside unit that is in the picture at any time gets its detailed file, at any distance, and is
+  //     never drawn as its far (LOD2) box; one that cannot be loaded stops the render;
+  //   * LOD0 or LOD1, and fine parts with a range of their own: by the smallest distance during the shot, a distance through a
+  //     long lens counting as the one at which the app's lens shows the thing as large; the same for the whole shot;
+  //   * aircraft (model, livery, registration, shadow) and the city's houses and trees: ranges stretched by the longest lens.
+  // What is not in the picture (it may cast a shadow into it) follows the app's own distances.
+  const REF = Math.tan(25 * Math.PI / 180);                        // js/live/controls.js: 50 degrees
+  F.tele = 1; F.left = 0; let shotNo = null, seen = null;
+  const inView = (B, c) => {                                       // a box against the picture, a quarter larger each way
+    const f = c.dir, h = Math.hypot(f[0], f[2]) || 1e-9, r = [-f[2] / h, 0, f[0] / h], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], ty = Math.tan(c.fov / 2) * 1.25, tx = ty * c.asp; let o = 31;
+    for (let i = 0; i < 8 && o; i++) { const d = [(i & 1 ? B.max.x : B.min.x) - c.pos[0], (i & 2 ? B.max.y : B.min.y) - c.pos[1], (i & 4 ? B.max.z : B.min.z) - c.pos[2]]; const z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2], x = d[0] * r[0] + d[1] * r[1] + d[2] * r[2], y = d[0] * u[0] + d[1] * u[1] + d[2] * u[2];
+      o &= (z < 0.1 ? 1 : 0) | (x > tx * z ? 2 : 0) | (x < -tx * z ? 4 : 0) | (y > ty * z ? 8 : 0) | (y < -ty * z ? 16 : 0); } return !o; };
+  const dist = (B, p) => Math.hypot(Math.max(B.min.x - p[0], 0, p[0] - B.max.x), Math.max(B.min.y - p[1], 0, p[1] - B.max.y), Math.max(B.min.z - p[2], 0, p[2] - B.max.z));
+  // {near: the smallest distance, seen: in the picture at all, eff: the smallest distance through the lens}
+  const look = (B, cams) => { const o = { near: 1e9, eff: 1e9, seen: false }; for (const c of cams) { const d = dist(B, c.pos); o.near = Math.min(o.near, d); const v = inView(B, c); if (v) o.seen = true; o.eff = Math.min(o.eff, v ? d * Math.min(1, Math.tan(c.fov / 2) / REF) : d); } return o; };
+  F.detail = async (id, cams) => {
+    if (shotNo === id) return seen; const b = S.R.b3d, t0 = Real.perf(); F.tele = Math.max(1, ...cams.map(c => REF / Math.tan(c.fov / 2)));
+    const C = S.R.city; if (C && C.chunks) for (const c of C.chunks) { c.r0 ??= c.r; c.near0 ??= c.near; const k = Math.min(4, F.tele); c.r = c.r0 * k; if (c.near0 != null) c.near = c.near0 * k; }   // (4: the whole map)
+    seen = { tele: +F.tele.toFixed(2), groups: [], units: [], loaded: 0, lod: { 0: 0, 1: 0, 2: 0 }, ms: 0 }; if (!b || b.mode !== 'near') { shotNo = id; return seen; }
+    while (!b.done || b.pending) await sleep(50);
+    const get = async (name, key, run, there) => { for (let i = 0; !there(); i++) { if (i === 3) throw new Error('no detailed model of ' + name + ', which is in the picture: ' + (b.failed[key] || 'not loaded')); delete b.failed[key]; b.pending = name; try { await run(); } finally { b.pending = null; } if (i) await sleep(500); seen.loaded++; F.gc(); } };
+    for (const g of b.groups) { const T = b.near[g]; if (!T) continue; const L = T.map(t => ({ ...look(t.box, cams), d: t.d })), v = L.some(q => q.seen); if (v) seen.groups.push(g); if (v || L.some(q => q.near < q.d)) await get(g, g, () => b._loadGroup(g, 'full'), () => b.kind[g] === 'full'); }
+    for (const t of b.unitTrig || []) { const n = t.e.unit, q = look(t.box, cams); if (q.seen) seen.units.push(n); if (q.seen || q.near < t.d) await get(n, 'unit:' + n, () => b._loadUnit(t.e), () => !!b.units[n]); }
+    for (const Q of b.sets) { const q = look(Q.box, cams), far = !!Q.lods[2] && !q.seen && q.near > (Q.sw[2] ?? Infinity); Q.cur2 = far; for (const k of [0, 1, 2]) if (Q.lods[k]) Q.lods[k].visible = k === 2 ? far : !far; if (far) { seen.lod[2]++; continue; }
+      for (const u of Q.units) { const e = look(u.box, cams).eff, w = e > (Q.sw[1] ?? Infinity) ? 1 : 0; u.cur = w; seen.lod[w]++; for (const k of [0, 1]) for (const n of u.nodes[k]) n.visible = k === w; if (u.fade && !w) for (const f of u.fade) f.node.visible = look(f.box, cams).eff <= f.d; } }
+    b._swapOld(); shotNo = id; seen.ms = Math.round(Real.perf() - t0); return seen;
+  };
+  // every building in the picture still there in detail? (asked at the end of every chunk)
+  F.coarse = () => { const b = S.R.b3d; if (!b || b.mode !== 'near' || !seen) return []; return [...seen.groups.filter(g => b.kind[g] !== 'full'), ...seen.units.filter(n => !b.units[n] || !b.lsBox.visible)]; };
   // decoded images live in the graphics process until the garbage collector finds their owners: some 4 GB while the building files load
   F.gc = () => { if (window.gc) window.gc(); };
-  F.walkLod = (path) => { const b = S.R.b3d; if (!b || b.mode === 'off') return; const T3 = S.R.engine.camera.position.constructor; const far = new T3(1e6, 1e5, 1e6);
-    for (const St of b.sets) b._setLod(St, far); for (const p of path) { const v = new T3(p[0], p[1], p[2]); for (const St of b.sets) b._setLod(St, v); } };
   F.light = async (iso, ev, force) => {
     const c = S.envCore.clock; const ms = iso ? Real.Date.parse(iso) : null; const same = F._light === iso; F._light = iso; c.overrideT = ms;
     if (!same || force) S.applyEnv(vnow, true);
     const R = S.R; R.fixedEV = ev == null ? null : ev; R.pinPre = ev == null ? null : F.X.preExposure(0, F.X.exposureForEV(ev) * (R.exposureScale || 1));
   };
   F.info = () => { const R = S.R, st = S.env(); const L = {}; for (const u of Object.keys(R.b3d ? R.b3d.units : {})) L[u] = 1;
-    return { tier: R.tier, W: R.W, H: R.H, evUsed: R.evUsed, metered: R.ae && R.ae.metered, pre: R.pre, expoTotal: R.expoTotal, tEnv: st && st.tEnv, sun: st && st.sun ? { el: +st.sun.el.toFixed(3), az: +(st.sun.az || 0).toFixed(3) } : null, metar: st && st.wx && st.wx.raw || null, b3d: R.b3d ? { kind: R.b3d.kind, units: Object.keys(L), failed: R.b3d.failed } : null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, texMB: Math.round((R.engine.renderer.info.memory.texturesSize || 0) / 1048576) }; };
+    return { tier: R.tier, W: R.W, H: R.H, evUsed: R.evUsed, metered: R.ae && R.ae.metered, pre: R.pre, expoTotal: R.expoTotal, tEnv: st && st.tEnv, sun: st && st.sun ? { el: +st.sun.el.toFixed(3), az: +(st.sun.az || 0).toFixed(3) } : null, metar: st && st.wx && st.wx.raw || null, b3d: R.b3d ? { kind: R.b3d.kind, units: Object.keys(L), failed: R.b3d.failed, detail: seen } : null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, texMB: Math.round((R.engine.renderer.info.memory.texturesSize || 0) / 1048576) }; };
   // shader programs held by three.js: counts, and how many would be left without the running numbers in their names
   F.programs = () => { const p = S.R.engine.renderer._pipelines, o = { pipelines: p.caches.size }; for (const k of ['vertex', 'fragment']) { const c = [...p.programs[k].keys()], h = (t) => { let a = 0x811c9dc5; for (let i = 0; i < t.length; i++) a = Math.imul(a ^ t.charCodeAt(i), 0x01000193) >>> 0; return a.toString(16) + t.length; };
     const n = c.map(t => t.replace(/(NodeBuffer_|buffer)\d+/g, '$1#')); o[k] = { n: c.length, kB: Math.round(c.reduce((a, t) => a + t.length, 0) / 1024), distinct: new Set(n.map(h)).size, hashes: n.map(h) }; o[k].src = c; } return o; };
