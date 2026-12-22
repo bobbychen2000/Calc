@@ -97,11 +97,14 @@ export async function decodeModel(buf, stretch = null) {
   }
   const nIdx = w;
   repairNormals(pos, nrm, idx.subarray(0, nIdx), nv);
+  // (a triangle that joins two roles of the gear gets corners of its own: cut below, the arrays grow by its new corners)
+  const cut = gear ? splitGearRoles(extra, idx, nIdx, nv) : [];
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
   const anchors = lightAnchors(pos, nv, mn, mx, dims.R || 2);
   const tip = wingTip(pos, zq, nv, mn, mx);
-  const mesh = new Mesh({ pos, nrm, uv, col, extra, idx: idx.slice(0, nIdx) });
+  const more = (A, m, x) => { if (!cut.length) return A; const B = new Float32Array(A.length + cut.length * m); B.set(A); cut.forEach(([i, e], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; if (x) B[A.length + k * m] = e; }); return B; };
+  const mesh = new Mesh({ pos: more(pos, 3), nrm: more(nrm, 3), uv: more(uv, 2), col: more(col, 4), extra: more(extra, 4, true), idx: idx.slice(0, nIdx) });
   const textures = [];
   for (const t of head.textures) {
     const im = await decodeImage(new Uint8Array(raw, B + t.offset, t.length), MIME[t.fmt] || 'image/jpeg');
@@ -112,7 +115,19 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv, tris: nIdx / 3, anchors, tip, gearRig: gear };
+  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear };
+}
+
+// The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two
+// roles (100 on the 777s, 63 on the 737-800): with one corner swung away or collapsed some were spikes from the wing root to the nose while
+// the gear moved. Such a triangle gets corners of its own, all of one role: the brace, else the belly door, else the leg.
+// Changes idx in place; returns the new corners [[copied vertex, extra.x], ...], numbered from nv on.
+export function splitGearRoles(extra, idx, nIdx, nv) {
+  const role = (i) => { const x = extra[i * 4], z = Math.floor(x + 0.5); return z === 3 || z === 4 ? Math.floor((x - z) * 20 + 0.5) : 0; };
+  const rank = (r) => (r === 5 || r === 6 ? 4 : r === 7 || r === 8 ? 3 : r && r !== 4 ? 2 : r ? 1 : 0), add = [];
+  for (let t = 0; t < nIdx; t += 3) { const c = [idx[t], idx[t + 1], idx[t + 2]], r = c.map(role); if (r[0] === r[1] && r[1] === r[2]) continue;
+    const b = r.reduce((p, q, j) => (rank(q) > rank(r[p]) ? j : p), 0); for (let j = 0; j < 3; j++) if (r[j] !== r[b]) { idx[t + j] = nv + add.length; add.push([c[j], extra[c[b] * 4]]); } }
+  return add;
 }
 
 // Retraction of a model that carries its own landing gear (dims.hasGear: the 737 / 777 families; zone 3 = gear, 4 = gear

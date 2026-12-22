@@ -6,9 +6,11 @@
 //   mains  port and starboard rigid legs >= 0.05 apart at full fold; the lowest leg point never more than 0.10 below its
 //          static level during the swing; no rigid leg vertex above the top skin (vertical ray-cast, +0.05) at 25-100 %
 //   roles  zone integer kept (floor(x + 0.5)); every type gets the same role counts as its model's unstretched mesh
+//   seams  no triangle joins two roles (splitGearRoles); so no edge grows by more than 0.3 while the gear moves (spikes from the wing root
+//          to the nose before 22 Dec 2026)
 // usage: node tools/models/test_gear_rig.mjs   (exit 1 on failure)
 import fs from 'fs'; import zlib from 'zlib';
-import { gearLegs, gearPivots, skinMap } from '../../js/live/models.js';
+import { gearLegs, gearPivots, skinMap, splitGearRoles } from '../../js/live/models.js';
 import { applyStretch } from '../../js/aircraft/stretch.js';
 import { TYPES } from '../../js/aircraft/types.js';
 import { stretchFor } from '../../js/aircraft/fit.js';
@@ -70,5 +72,13 @@ for (const t of types) {
   let above = 0, worst = 0, W = null;
   for (const u of [0.25, 0.5, 0.75, 1]) for (let i = 0; i < nv; i++) { if (zone[i] !== 3) continue; const cd = code(i); if (cd !== 2 && cd !== 3) continue; const [y, z] = rot(i, u); const tp = topHit(pos[i * 3], z); if (tp !== null && y > tp + 0.05) { above++; if (y - tp > worst) { worst = y - tp; W = [u, pos[i * 3].toFixed(2), pos[i * 3 + 1].toFixed(2), pos[i * 3 + 2].toFixed(2), '->', y.toFixed(2), z.toFixed(2), 'top', tp.toFixed(2)]; } } }
   ok(above === 0, `${t} rigid main-leg vertices above the top skin (ray-cast) at 25-100 % travel: ${above} (worst ${worst.toFixed(2)}${W ? ' at ' + W.join(' ') : ''})`);
+  // seams: longest growth of a gear triangle's edge during the swing, as loaded and with the corners split
+  const seams = (I, E, src) => { const cd = v => { const x = E[v * 4], z = Math.floor(x + 0.5); return z === 3 || z === 4 ? Math.round((x - z) / STEP) : 0; }, P = v => { const j = src(v); return [pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]]; };
+    const at = (v, u) => { const k = cd(v), q = P(v); if (k === 1) { const a = u * aN, c = Math.cos(a), s = Math.sin(a), dx = q[0] - xN, dy = q[1] - yN; return [c * dx - s * dy + xN, s * dx + c * dy + yN, q[2]]; } if (k === 2 || k === 3) { const sg = k === 3 ? 1 : -1, a = u * aM * sg, c = Math.cos(a), s = Math.sin(a), dy = q[1] - yM, dz = q[2] - zM * sg; return [q[0], c * dy - s * dz + yM, s * dy + c * dz + zM * sg]; } return k === 5 || k === 6 ? [0, 0, 0] : q; };
+    let mixed = 0, grow = 0; for (let t3 = 0; t3 < I.length; t3 += 3) { const v = [I[t3], I[t3 + 1], I[t3 + 2]], k = v.map(cd); if (k.some(x => x === 7 || x === 8) && k[0] === k[1] && k[1] === k[2]) continue; if (!(k[0] === k[1] && k[1] === k[2])) mixed++; else if (!k[0]) continue;
+      for (const u of [0.25, 0.5, 1]) for (let j = 0; j < 3; j++) { const a = v[j], b = v[(j + 1) % 3]; grow = Math.max(grow, Math.hypot(...at(a, u).map((x, q) => x - at(b, u)[q])) - Math.hypot(...P(a).map((x, q) => x - P(b)[q]))); } } return { mixed, grow }; };
+  const was = seams(R0.idx, extra, v => v), I2 = Uint32Array.from(R0.idx), add = splitGearRoles(extra, I2, I2.length, nv), E2 = new Float32Array((nv + add.length) * 4); E2.set(extra); add.forEach(([, x], k) => { E2[(nv + k) * 4] = x; }); const now = seams(I2, E2, v => v < nv ? v : add[v - nv][0]);
+  let moved = 0; for (let k = 0; k < I2.length; k++) { const j = I2[k] < nv ? I2[k] : add[I2[k] - nv][0]; if (j !== R0.idx[k]) moved++; }
+  ok(now.mixed === 0 && now.grow <= 0.3 && moved === 0, `${t} triangles joining two roles ${was.mixed} -> ${now.mixed}, longest growth of an edge ${was.grow.toFixed(1)} -> ${now.grow.toFixed(2)} (${add.length} new corners, none moved)`);
 }
 process.exit(fail ? 1 : 0);

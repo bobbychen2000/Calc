@@ -411,7 +411,7 @@ export class Engine {
     const r = c.shadowSplits || [300, 1500, 6000]; const Q = this.Q;
     const s = Q.splits ? Q.splits(r, Q) : Q.cascades >= r.length ? r.slice() : Q.cascades === 2 ? [r[0], Math.max(r[0] * 2, Math.min(r[r.length - 1], Math.max(Q.shadowDist, r[1] || 0)))] : r.slice(0, Q.cascades);
     const maxFar = Math.max(200, s[s.length - 1]);
-    const key = s.map(v => Math.round(v)).join(',') + ':' + Math.round(near * 100);
+    const key = s.map(v => Math.round(v)).join(',') + ':' + Math.round(near * 100) + ':' + cam.fov.toFixed(2) + ':' + cam.aspect.toFixed(3);   // (the lens too: in a zoom the cascades kept the size of the lens before it)
     if (key !== this._splitKey && this.csm.mainFrustum) { this._splitKey = key; this.splits = s; this.csm.maxFar = maxFar; this.csm.updateFrustums(); }
     else if (!this.csm.mainFrustum) { this.splits = s; this.csm.maxFar = maxFar; }
     // per-cascade normal offset = 1.25 texels (0.2 m was < 1 texel of a 1024² map over hundreds of metres) and the
