@@ -15,6 +15,7 @@ dimension, and replaces the rest:
   wing tip  a loft from the wing's own section at |z| = 25.4 to the tip: sweep growing smoothly, same tip point, one paint edge
   fairings  five closed canoe bodies per side in the places of the source's flat ones (zone 0, parts of their own; their
             boxes are written to head.hero.fairings for the flap animation)
+  mast      fuel jettison mast per side at |z| 20.99, a round open tube in the place of the source's rod (fixed wing, head.hero.mast)
   atlas     a layout of its own (4096 px): fuselage sides about 110 px per metre, crown and keel less; the plug bands as before
   livery    tools/liveries/liveries.py painted into it (HeroCanvas): the swoop follows the fuselage's own smooth centre line
             (not the belly fairing or the antennas), line width measured across the line, fin colour ends at the fin root
@@ -360,6 +361,17 @@ def fairings(g, sub, W, uv, rec):
                         y=[round(float(P[..., 1].min()), 3), round(float(P[..., 1].max()), 3)], xTE=round(float(xte), 3)))
 
 
+def mast(g, sub, uv, rec):
+    """fuel jettison mast behind the outer end of the outboard flap: a tube of 5 cm with an open end on the axis of the source's
+    six-sided rod (its place and length kept), leaving the wing's lower skin just ahead of the trailing edge"""
+    z, x0, x1, r = 20.99, -34.52, -35.312, 0.025; ax = lambda x: 1.099 + (x + 34.335) * 0.1905; a = np.linspace(0, 2 * np.pi, 29)
+    ring = lambda x, q: np.stack([np.full(29, x), ax(x) + q * np.cos(a), z + q * np.sin(a)], -1); mid = lambda P: P - np.stack([P[..., 0], ax(P[..., 0]), np.full(P.shape[:2], z)], -1)
+    out = np.stack([ring(x, q) for x, q in ((x0, 0.010), (x0 - 0.02, r), (-34.9, r), (x1 + 0.004, r), (x1, r - 0.004))])
+    g.grid(out, mid, 'wing', 0, wrap=True, uv=np.broadcast_to(uv, out.shape[:2] + (2,)))
+    g.grid(np.stack([ring(x1, r - 0.004), ring(x1 + 0.12, r - 0.005), ring(x1 + 0.121, 0.0005)]), lambda P: -mid(P), 'bore', 0, wrap=True)
+    rec.append(dict(side=sub, zc=z if sub else -z, x=[x1, x0], r=r))
+
+
 # ------------------------------------------------------------------------------------------------ wing tip
 def tip(g, sub, m, W, rec):
     """loft from the cut section to the tip. Leading and trailing edge: straight continuation of the wing's edges (0.690 and 0.450
@@ -467,7 +479,7 @@ MATS = dict(       # material name -> sfom material (kind, zone filled in, colou
     nozzle=dict(kind='dark', color=[0.20, 0.205, 0.21], rough=0.55, metal=0.3), core=dict(kind='metal', color=[0.62, 0.61, 0.59], rough=0.35, metal=1.0),
     hot=dict(kind='dark', color=[0.30, 0.265, 0.225], rough=0.45, metal=0.85), hotin=dict(kind='dark', color=[0.05, 0.045, 0.04], rough=0.7, metal=0.5),
     blade=dict(kind='dark', color=[0.040, 0.042, 0.046], rough=0.40, metal=0.0), bladele=dict(kind='metal', color=[0.62, 0.63, 0.65], rough=0.3, metal=1.0),
-    spinner=dict(kind='dark', color=[0.035, 0.036, 0.040], rough=0.40, metal=0.0), swirl=dict(kind='paint', color=[0.39, 0.39, 0.39], rough=0.4, metal=0.0))
+    spinner=dict(kind='dark', color=[0.035, 0.036, 0.040], rough=0.40, metal=0.0), bore=dict(kind='dark', color=[0.03, 0.03, 0.032], rough=0.7, metal=0.0), swirl=dict(kind='paint', color=[0.39, 0.39, 0.39], rough=0.4, metal=0.0))
 
 
 def components(P, idx, tol=0.002):
@@ -498,7 +510,7 @@ def build_mesh():
         if hi[0] < -2.4 and lo[0] > -4.4 and az1 < 0.9 and hi[1] < -1.6: n_ = np.cross(P[idx[t, 1]] - P[idx[t, 0]], P[idx[t, 2]] - P[idx[t, 0]])[:, 1]; drop[t[(np.array(Z[t]) == 6) | (n_ > 0)]] = True; continue
         if set(Z[t]) <= {6}: continue                                        # lights stay
         if az0 > 7.7 and az1 < 11.8 and hi[0] < -17.4 and (lo[0] > -25.4 or 7 in Z[t]): drop[t] = True      # nacelle, fan, core, plug, strake, pylon
-        elif az0 > 8.4 and az1 - az0 < 0.7 and hi[0] < -26 and lo[0] > -35.4 and set(tm[t]) == {10}: drop[t] = True    # flap-track fairings, the loose sliver at |z| 21
+        elif az0 > 8.4 and az1 - az0 < 0.7 and hi[0] < -26 and lo[0] > -35.4 and set(tm[t]) == {10}: drop[t] = True    # flap-track fairings, the fuel jettison mast at |z| 21 (mast())
     m['idx'], m['tri_mat'] = idx[~drop], tm[~drop]; print(f'  {int(drop.sum())} source triangles out (engines, pylons, fairings)')
     split_z(m, Z_ROOT, lambda P, I: (m['tri_mat'] == 10) & (P[I][:, :, 0].min(1) > -44))
     # wing tip: cut at |z| = Z_CUT, the part outboard goes (its skin is kept aside for the texture coordinates)
@@ -527,10 +539,11 @@ def build_mesh():
         except np.linalg.LinAlgError: continue
         u = b @ m['uv'][T]; c = im[int((u[1] % 1) * im.shape[0]) % im.shape[0], int((u[0] % 1) * im.shape[1]) % im.shape[1]]; smp.append((u, c))
     med = np.median([c for _, c in smp], 0); m['wing_uv'] = min(smp, key=lambda q: np.abs(q[1] - med).sum())[0]
-    G = Geo(); rec = dict(v=1, fairings=[], tip={}, engine=dict(blades=N_BLADE, chevrons=N_CHEV, segments=NSEG, fanR=R_FAN, axis=[YC, ZC], lip=XL))
+    G = Geo(); rec = dict(v=1, fairings=[], mast=[], tip={}, engine=dict(blades=N_BLADE, chevrons=N_CHEV, segments=NSEG, fanR=R_FAN, axis=[YC, ZC], lip=XL))
     engine(G, -ZC, 0); engine(G, ZC, 1)
     mirrored(G, lambda g, s: pylon(g, s, W))
     mirrored(G, lambda g, s: fairings(g, s, W, m['wing_uv'], rec['fairings']))
+    mirrored(G, lambda g, s: mast(g, s, m['wing_uv'], rec['mast']))
     mirrored(G, lambda g, s: tip(g, s, m, W, rec['tip']))
     # the source wing materials for the wing-textured new parts
     m['new_mats'] = [dict(q) for q in mats]; ids = {}
