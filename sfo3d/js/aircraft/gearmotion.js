@@ -199,11 +199,14 @@ export function contact(rig, row, row0, H) {
 //              definition of the lift-off moment, tools/trailer/takeoff/events.mjs) and the last wheels leave the runway at that moment (inf:
 //              the time; it makes the speed of the body run on into that of the track, 0.5 m/s)
 export const SETTLE_S = 2.3, UNLOAD_S = 3.6, LIFTOFF_H = 0.10, LIFTOFF_AFTER = 0.34;   // LIFTOFF_AFTER: s from the track's lift-off (M.lo, y starts to rise) to LIFTOFF_H
-const FADE = [15, 60];                                                       // m: between these heights the lift fades: high up the body is drawn where the track is
+// m: between these heights the lift fades: high up the body is drawn where the track is. Slow (at most 0.1 m/s) and above 60 m, so that the body does not
+// slide past a camera fixed to the track: take-off film k2_belly, 28-50 m, arrival film pilots, above 154 m
+const FADE = [60, 130];
 /** One step. R = {} (kept by the caller), q = { type, t (s), dt, h (D.y above the ground, m), vs, roll, pitch, ground, valid, lo (s, time of the track's
  *  lift-off, also when it is still ahead; null) } -> lift (m) */
 export function rideStep(R, q) {
-  const L = LEGS[q.type]; if (!L) return 0; const E = hangLift(q.type, q.pitch), side = Math.abs(L.z * Math.sin(q.roll)), dep = q.lo != null && q.t > q.lo + LIFTOFF_AFTER - UNLOAD_S && q.t < q.lo + 60; let lift, free = false;
+  const L = LEGS[q.type]; if (!L) return 0; const side = Math.abs(L.z * Math.sin(q.roll)), dep = q.lo != null && q.t > q.lo + LIFTOFF_AFTER - UNLOAD_S && q.t < q.lo + 60; let lift, free = false;
+  const E = dep && q.h > 3 && R.E ? R.E : (R.E = hangLift(q.type, q.pitch));                          // 3 m up after a take-off no wheel is near the runway: hold
   if (!q.ground && q.vs < 0) R.vs = q.vs;
   if (dep) {
     const x = Math.min(1, (q.t - q.lo - LIFTOFF_AFTER) / UNLOAD_S + 1), g = q.h < LIFTOFF_H ? q.h : LIFTOFF_H * (1 - smooth((q.h - LIFTOFF_H) / 1.5)); lift = E * x * x - g; R.up = q.h > LIFTOFF_H; R.t0 = null;

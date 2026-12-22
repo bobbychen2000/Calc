@@ -86,6 +86,7 @@ const TOUCH = 0.006;
   for (const [t, hex, w, dir] of [['b77w', 'a28dc8', [1849.823, 1856.753], -1], ['b789', 'a9825a', [791.023, 797.953], 1]]) {
     const { g } = fly(t, F.rows[hex].filter(r => dir < 0 ? r[0] > 1849 : r[0] < 900)), x = (v) => cross(g, o => o.gear - v), a = x(dir < 0 ? 0.995 : 0.005), b = x(dir < 0 ? 0.005 : 0.995);
     ok(Math.abs(a - w[0]) < 0.01 && Math.abs(b - w[1]) < 0.01, `${t} gear ${dir < 0 ? 'up' : 'down'} from ${a.toFixed(3)} to ${b.toFixed(3)} s (${w.join(' - ')})`);
+    if (dir < 0) { const l = g.filter(o => o.T > 1849.6).map(o => o.lift), d = Math.max(...l) - Math.min(...l); ok(d < 0.05, `${t} the body stays where it is above the track while the gear goes up, for the belly camera: ${(d * 1000).toFixed(0)} mm`); }
   }
   for (const t in LEGS) { const p = A[t]; let e = 0; const at = (gear) => { p.set({ y: 40, pitch: 0.12, roll: 0.02, gear }); const st = p.ac.gearState(); return pose(p.S, st).list; };
     for (const [u, v] of [[1, 0.9999], [0.0012, 0.0011]]) { const a = at(u), b = at(v); a.forEach((q, i) => { for (let j = 0; j < q.tri.length; j += 9) e = Math.max(e, Math.hypot(q.tri[j] - b[i].tri[j], q.tri[j + 1] - b[i].tri[j + 1], q.tri[j + 2] - b[i].tri[j + 2])); }); }
