@@ -1075,3 +1075,31 @@ fresh browser runs and 6 / 6 after rendering earlier frames first, in both cases
 the PC-12 a few metres left of the taxiway centreline at P 2222 are still there.
 
 **Not done**: no clip and no full video.
+
+## 22. Fix round 7 (recheck finding N1): the hero steers like an aircraft, the yaw gate (2026-12-22)
+
+In the video of case P the hero's nose swung while it crossed 28R at 8 x speed. The causes and the changes are in `docs/phase2_run.md` 17: straight crossing links in the taxi graph, a start
+from rest that joins its line gradually, one gentle path for the last metres before a stop, one shallow S for a jog of the painted line.
+
+**New plan gate** (`tools/video/render.mjs`, `yawReversals`): in the scout trace the hero's heading on the ground may not turn >= 8° one way and >= 8° back within 1 s of VIDEO time
+(a cut starts anew). Limit 0; `gates.yawRev = { max, why }` in the job overrides it. On the traces of section 21: P **5**, S 0. Now: **P 0, S 0**.
+
+**Snapshots now** (`snapshot --refresh`, the whole tree): P tree **cd68ad41de08**, S tree **16099bf6f59e**, with the engine files of 17.1, `sf50.glb` 49242e41, `pc12.glb` 87731cce. Jobs and
+packs unchanged. The upgraded aircraft models (owner decision OD5) are not in them yet: the renders need new snapshots, scouts and plans once those are in.
+
+**Plans**: **all gates pass, no override**, for both cases. Events: the same frames as section 20 (P touchdown 1187 at 80.8 kt, S lift-off 2482 at 84.9 kt). Hero not drawn: 0 frames; 0 page errors.
+
+**P**: the turn-off from 28L is one turn (301° → 29°), it stops at the bar on the centreline, crosses 28R at 30° ± 2° on the centreline, turns into the hangar row (34°, then 62°) and stops, 58°. Clearances:
+`a-ramp-establish` >= 69.54 m to other aircraft, `c-roll-dolly` hero <= 0.31 px/frame², lag <= 1.2 m.
+
+**S does not change on camera**: positions, attitudes and cameras of all 3,840 frames equal those of section 21 exactly. Only the caption differs, in 10 frames: 'Parked' and 'Holding short' stay 6 and 4 frames
+longer as the jet starts to roll.
+
+**Determinism** (shutter 0.5, this snapshot): P frames 2176-2181 (moving over the hold bar toward 28R): 6 / 6 PNGs identical between two fresh browser runs and 6 / 6 after rendering
+earlier frames first.
+
+**Spot stills** (`render --pick`, hero vs scout 0.00000 m, 0 page errors; looked at; local, not committed: they show the scene clock): P 2036, 2044, 2052, 2060 (the turn-off), 2090, 2109 (the
+hold), every fifth frame from 2140 to 2245 (the crossing), 2290, 2310, 2385, 2395, 2405, 2440 (the corners on the way in), 2530, 2600, 2650, 2690, 2705, 2720, 2740, 2800 (the ramp and the stop). The nose holds the
+centreline all the way across; in the bends of the painted line after it (2290-2310, 2385) the aircraft cuts the corner by 1-2 m. The 'few metres left of the centreline' of sections 20 and 21 are gone.
+
+**Not done**: no clip and no full video.

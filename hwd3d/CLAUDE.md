@@ -158,7 +158,10 @@ aircraft), follow / chase / free camera, and About / statistics / ATC bottom she
   listed for the owner (16.7). Iteration 2 (16.9): the drawn height is a smoothing spline through each run of reports (`traffic.js vertFit`, `motion.js
   smoothHeights`; no vertical-speed swing through zero >= 1,300 ft/min is left, was 59), every landing has a flare (0 of 113 touchdowns over 350 ft/min),
   take-off plans are built ahead of the display (`Traffic.prebuild`, called by `app.js`), the flight list holds only drawn aircraft (`listed`). The strict
-  harness (96 gates) still fails in every window. **D1 also covers comments and docs that name no window**: a type that identifies a flagged aircraft in any
+  harness (96 gates then) still fails in every window. Round 7 (`docs/phase2_run.md` 17): the taxi graph has straight, inferred links across the runways (`conn:cross`); taxi paths are
+  made drivable for a nose wheel (`motion.js drivePath`, `shortcutS`, `straightenJogs`); a landing leaves its runway only by a turn-off for its direction (`exitsFor`). Spins on the spot 27 -> 5, nose swings
+  231 -> 119 over the seven windows, no engine jump. New gates `ground_wag_episodes`, `pirouette_episodes`, `vs_reversal_far_episodes` (99 now) and the video plan's `yawReversals`; every window still fails
+  (17.4, 17.5). **D1 also covers comments and docs that name no window**: a type that identifies a flagged aircraft in any
   named window may not stand for one aircraft and what it did (hard check, `--d1-windows`).
 
   Integration notes: `docs/phase2_app.md`.

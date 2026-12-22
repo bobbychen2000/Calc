@@ -2214,13 +2214,18 @@ export class Traffic {
       const Bx = this.axisPt(r, clamp(RWb.al, 0, r.length)), pts = [Ax, Bx]; if (Math.hypot(B0[0] - Bx[0], B0[1] - Bx[1]) > 3) pts.push(B0);
       const G = this.profiled(tr, pts, dt, a, b, 'route', false, { rwyHead: 1e9, v0 }); if (G) return G;
     }
-    const dMin = Math.max(5, (v0 * v0 - 49) / (2 * 3.0)), C = [], blk = this.routeBlock(tr);
+    const dMin = Math.max(5, (v0 * v0 - 49) / (2 * 3.0)), C = [], E = [], blk = this.routeBlock(tr);
     for (const e of this.net.exitsFor(r, sgn)) {
       const d = (e.al - al0) * sgn; if (d < dMin) continue;
       const R = this.net.routeFrom(e.n, B0[0], B0[1], h1, { span: T.span, noRunway: true, block: blk, first: e.first, firstN: e.n }); if (!R) continue;
+      E.push({ e, d, R, raw: d + R.len + (e.tier ? 60 : 0) });
+    }
+    // (round 7: the shortest first, and none whose route is longer than the shortest one that fits, however much its corners are cut - all of them took up to 0.4 s in one frame) [inf: 0.85, 20 m]
+    E.sort((p, q) => p.raw - q.raw); let bestL = 1e9;
+    for (const { e, d, R, raw } of E) { if (0.85 * raw - 20 > bestL) break;
       const pts = [Ax, [e.x, e.z], ...R.pts.slice(1)];
       const G = this.profiled(tr, pts, dt, a, b, 'route', true, { rwyHead: d, v0 }); if (!G) continue;
-      C.push({ G, d, tmin: G.P.tmin, len: G.R.len + (e.tier ? 60 : 0) });
+      const len = G.R.len + (e.tier ? 60 : 0); C.push({ G, d, tmin: G.P.tmin, len }); if (G.P.tmin <= dt * 1.05) bestL = Math.min(bestL, len);
     }
     if (!C.length) return null;
     const ok = C.filter(c => c.tmin <= dt * 1.05); if (ok.length) { ok.sort((p, q) => p.len - q.len); return ok[0].G; }

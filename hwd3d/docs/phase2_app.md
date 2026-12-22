@@ -521,3 +521,15 @@ K3 as two snapshots, +250 and +500 ft/min on the card (was +1,350, then -1,000);
 smoothed through the reports'; video S's SF50 with 'Placeholder shown, detailed model still loading' and, once loaded, the detailed model and its own
 text; one minute of replay with no listed aircraft missing from the scene. Console clean. Looked at; local only. **Not checked:** the frame rate gained by building
 plans ahead on a real GPU (SwiftShader here is too slow to show it); a phone. The card's '... ft above airport elevation' line still runs out of its right edge.
+
+## 17. Fix round 7 (2026-12-22): ground motion in the app, the card's height line (findings N2, N3, N6)
+
+- **Ground motion** (`docs/phase2_run.md` 17): aircraft leave a runway by a turn-off painted for their direction, cross runways straight, drive into and out of parking places on arcs their nose wheel can
+  follow, and no longer depend on the frame rate for it. A body that turns about one wheel reads 'Taxiing' (it read 'Stopped').
+- **The card's height line** ('... ft above airport elevation (52 ft)') ran out of the right edge: the span was kept on one line. It now wraps; only a number and its unit stay together (`ui.js`).
+- The next path of an aircraft leaving a runway across a recorder hole took up to 0.4 s of one frame in this round's first engine; no such frame over 0.17 s is left in the heli and weekday windows (`docs/phase2_run.md` 17.4).
+
+**Checked** (`livetest.mjs`, a local job, desktop 1280 x 720, snapshot mode, RELAY=none; the camera on the aircraft): the three landings of N2, three instants each (roll, turn-off, clear of the runway); the
+business jet of N3 at five instants ('Taxiing' at 8 and 4 kt while it turns into its place, then 'Stopped'); the weekday light single and the heli window's single turboprop of N3; the touch-and-go of N6 at two instants; a
+climbing homebuilt single's card with its height line on three lines inside the card. 20 images, all looked at; console clean; snapshots frozen. Local only. **Not checked:** the phone layout of the longer
+line, a real phone, live mode.

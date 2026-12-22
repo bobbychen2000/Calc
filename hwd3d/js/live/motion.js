@@ -170,16 +170,18 @@ export function straightenJogs(R0, opt) {
   const amp = (H, k, w) => { let l = [0, 0], r = [0, 0]; for (let j = Math.max(0, k - w); j < k; j++) { const d = wrapPi(H[k] - H[j]); l = [Math.min(l[0], d), Math.max(l[1], d)]; } for (let j = k + 1; j <= Math.min(H.length - 1, k + w); j++) { const d = wrapPi(H[k] - H[j]); r = [Math.min(r[0], d), Math.max(r[1], d)]; }
     return Math.max(Math.min(l[1], r[1]), Math.min(-l[0], -r[0])); };
   const heads = (Q) => { const n = Math.max(2, Math.ceil(Q.len)), H = []; for (let k = 0; k <= n; k++) { const a = polyAt(Q, Math.max(0, Q.len * k / n - 1)), b = polyAt(Q, Math.min(Q.len, Q.len * k / n + 1)); H.push(Math.atan2(b.x - a.x, -(b.z - a.z))); } return H; };
+  // (cum: the summed heading change up to each sample - amp is never more than the sum on its smaller side, so most samples need no look)
+  const cum = (H) => { const C = new Float64Array(H.length); for (let k = 1; k < H.length; k++) C[k] = C[k - 1] + Math.abs(wrapPi(H[k] - H[k - 1])); return C; }, most = (C, k, w) => Math.min(C[k] - C[Math.max(0, k - w)], C[Math.min(C.length - 1, k + w)] - C[k]);
   for (let it = 0; it < 6; it++) {
-    if (!(R.len > 12)) break; const H = heads(R), n = H.length - 1, h = R.len / n; let k0 = -1, a0 = 5 * D2;
-    for (let k = Math.ceil(s0 / h) + 1; k < n; k++) { const s = k * h; if (skip.some(q => Math.abs(q - s) < 6)) continue; const a = amp(H, k, 30); if (a > a0 && a < 45 * D2) { a0 = a; k0 = k; } }
+    if (!(R.len > 12)) break; const H = heads(R), CH = cum(H), n = H.length - 1, h = R.len / n; let k0 = -1, a0 = 5 * D2;
+    for (let k = Math.ceil(s0 / h) + 1; k < n; k++) { if (most(CH, k, 30) + 1e-9 <= a0) continue; const s = k * h; if (skip.some(q => Math.abs(q - s) < 6)) continue; const a = amp(H, k, 30); if (a > a0 && a < 45 * D2) { a0 = a; k0 = k; } }
     if (k0 < 0) break; const sK = k0 * h; let best = null;
     for (const la of [8, 14, 22, 30, 40]) for (const lb of [8, 14, 22, 30, 40]) { const sa = Math.max(s0, sK - la), sb = Math.min(R.len, sK + lb); if ((sa > s0 && sK - la < s0) || sb - sa < 8) continue;
       const A = polyAt(R, sa), B = polyAt(R, sb), hA = H[Math.round(sa / h)], hB = H[Math.min(n, Math.round(sb / h))], ch = Math.hypot(B.x - A.x, B.z - A.z), m = Math.max(4, Math.ceil(ch / 1.5)), P = []; let good = true;
       const tA = sa <= s0 + 1e-6 ? [A.ux, A.uz] : [Math.sin(hA), -Math.cos(hA)], tB = [Math.sin(hB), -Math.cos(hB)];
       for (let j = 0; j <= m; j++) { const u = j / m, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, c = 3 * u2 - 2 * u3, d = u3 - u2; P.push([a * A.x + b * ch * tA[0] + c * B.x + d * ch * tB[0], a * A.z + b * ch * tA[1] + c * B.z + d * ch * tB[1]]); }
-      for (let j = 1; j < m && good; j++) { let q = 1e9; for (let s = Math.max(sa, sa + (sb - sa) * j / m - 6); s <= Math.min(sb, sa + (sb - sa) * j / m + 6); s += 1) { const g = polyAt(R, s); q = Math.min(q, Math.hypot(g.x - P[j][0], g.z - P[j][1])); } if (q > dev) good = false; }
-      if (!good) continue; const Q = polyOf(P), HQ = heads(Q); let w = 0; for (let k = 1; k < HQ.length - 1; k++) w = Math.max(w, amp(HQ, k, 30)); if (w > 0.7 * a0 || (best && w >= best.w - 0.3 * D2)) continue;
+      for (let j = 1; j < m && good; j++) { let q = 1e9; for (let s = Math.max(sa, sa + (sb - sa) * j / m - 6); q > dev && s <= Math.min(sb, sa + (sb - sa) * j / m + 6); s += 1) { const g = polyAt(R, s); q = Math.min(q, Math.hypot(g.x - P[j][0], g.z - P[j][1])); } if (q > dev) good = false; }
+      if (!good) continue; const Q = polyOf(P), HQ = heads(Q), CQ = cum(HQ); let w = 0; for (let k = 1; k < HQ.length - 1; k++) if (most(CQ, k, 30) + 1e-9 > w) w = Math.max(w, amp(HQ, k, 30)); if (w > 0.7 * a0 || (best && w >= best.w - 0.3 * D2)) continue;
       for (let j = 1; j < P.length && good; j++) { const l = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]) || 1; if (!ok(P[j][0], P[j][1], (P[j][0] - P[j - 1][0]) / l, (P[j][1] - P[j - 1][1]) / l, j < 3 || j > m - 3)) good = false; }
       if (good) best = { w, sa, sb, P }; }
     if (!best) { skip.push(sK); continue; }

@@ -2867,3 +2867,130 @@ bank caps of K5; the vertical hand-over 3-6 s; 15 s / 6 s (`PRE_*`); the new gat
 **Checked**: `node --check` on every changed module; `check_airport.py` in full; the harness table above; the plans built ahead against those built when needed on the
 10-Hz tracks of all seven windows (0 of 1,982,138 drawn aircraft-frames differ by more than 0.05 m); both video cases (`docs/phase3_video.md` 21); the app (`docs/phase2_app.md` 16). **Not run**: live mode, a
 real phone, the full videos.
+
+## 17. Fix round 7 - ground motion, the video's yaw gate, D1 (recheck findings N1-N6, 2026-12-22)
+
+The recheck of 16.9 found that aircraft do not steer like aircraft on the ground: the nose swung at runway crossings, a landing left the runway by a curve painted for
+the other direction, and aircraft turned round on the spot on the ramp. Changed: `js/live/{traffic,motion,ui}.js`, the taxi graph (`tools/live/build_taxigraph.py`,
+`data/hwd_taxigraph.*`, its test), `tools/traffic/{replay_engine,od3_trace}.mjs`, `tools/video/render.mjs`, `tools/check_airport.py` and docs.
+Cases are named by window, class and, where needed, an anonymous label.
+
+### 17.1 Method
+
+**Before** = the engine and the taxi graph of 16.9 (`traffic.js` 81daf1d91fe6, `motion.js` a07ab816ffd5) under this round's harness. **After** = `traffic.js` e1497b794ccc,
+`motion.js` 17532357e81e, `hwd_taxigraph.js` 8b9f8475cefa under `replay_engine.mjs` f42a8de0baa9 (sha1, first 12 digits). Commands, windows, lookaheads and frozen copies as in 16.1. Local probes
+(not committed) read the drawn tracks of all seven windows at 10 Hz, and one window at 30 Hz: heading swings of >= 10° one way and back within 8 s; heading changes that sum
+to >= 200° within 40 s inside 15 m. Every remaining spin and the worst swings were looked at on plots over the NAIP image.
+
+### 17.2 Findings
+
+| # | Reproduced | Cause and change | After |
+|---|---|---|---|
+| N1 (major) nose swings at a crossing; the video of case P | The new plan gate finds 5 reversals in the old trace of video P | (a) The graph had only the lead-off curves at a runway, so a crossing ran out along one and back along the next: **straight crossing links** (`docs/phase2_relay.md` 6, derived, inferred). (b) The body started from its rest pose beside the route's first point and turned to it: it now joins the line gradually (`startOnLine`), and a route beside a recorder hole starts at the rest pose (`endPt`). (c) The last metres before a stop followed fixes that move less than their own error: one gentle path (`creepOf`). (d) Small jogs of painted lines: one shallow S (`motion.js straightenJogs`) | 0 reversals in video P; swings on all windows below |
+| N2 (major) loop on the runway | Three landings (weekend, pat, weekday; light singles) stopped on 28R, looped right round to a lead-off curve painted for the other direction and swung out of it | The exit was the nearest graph node with any link off the runway. `exitsFor`: only links that leave within 50° of the landing direction, or a square taxiway (up to 100°); the exit point moves along the runway to one of them. Used by every reconstructed landing, roll-out and continuation | All three leave by one turn, the speed held at 8-11 kt |
+| N3 (major) turning round on the spot | 27 spins (>= 200° within 40 s, 15 m) of fixed-wing aircraft in the seven windows; the worst a weekday light single through 621° and a weekend business jet through 473° | Not one cause but six: sharp corners, spurs and doubled-back vertices of routes, now **turn-straight-turn arcs a nose wheel can drive** (`motion.js drivePath`, radius 1.2 x wheelbase, 4-18 m, wheels on pavement, wings clear of buildings and standing aircraft); a start or an end that swings both ways, now one turn where the drawn pavement allows it (`shortcutS`); a fix up to a second old lying behind the aircraft (`backStep`); a true heading that points 45° off the motion for minutes (ignored while it does); scattered rest positions within their reported accuracy (`restOf`); headings taken from the chord across a hole (`runDir`). The label reads the speed of the body's reference point, so a turn about one wheel is 'Taxiing' | 27 → 5 (17.4) |
+| N4 (minor) a dive far out | One ground report at flying speed between airborne ones was planned as a landing 9 km from the field: -2,360 ft/min | A ground report the aircraft cannot have reached from its last airborne one, or one between airborne reports away from the field, is a faulty flag (`report()`, `loneGround`) | The plan is gone. The 100-ft steps of its reports still give +520 → -780 → +310 ft/min (2 episodes of the new far gate) |
+| N5 (D1 check) | 'at N s' beside a window's name was not seen; a copy without its git repository passed on nothing | `check_airport.py`: D1T_AT and planted cases with synthetic numbers; every D1 scan reads its file list through `_git_files`, and no tracked file is a hard failure (planted case) | The tree passes; a copy without `.git` fails |
+| N6 (minor) | (a) a weekend light single drawn 2 ft up on ground reports, 'Climbing out'; (b) a weekday light single yaws and brakes for 1 s on its roll; (c) the card's height line runs off its edge | (a) A touch that short is planned as a touch-and-go with >= 3 s on the wheels. (b) A runway roll takes the runway's direction where a single fix-to-fix chord is a few degrees off. (c) The line may wrap; only the number and its unit stay together (`ui.js`) | (a) touches down, rolls, 'Touch-and-go'; (b) gone; (c) `docs/phase2_app.md` 17 |
+
+**Also changed on the way.** At the waiting start of a taxi route the body no longer pivots by less than 20° (`SOFT_HD`): a parked light jet yawed 11° on the spot more than a minute before
+it left. A parked aircraft whose way out lies more than 45° off its nose keeps one slow pivot (as if turned by hand or tug). A chord across an apron goes round a standing aircraft. A landing already in its flare is not carried on for more than ~4 s to make its roll-out slower (`planLanding`).
+Between calm ground labels the hold now applies below 2.3 m/s (was 1.5).
+
+### 17.3 New gates
+
+Harness (`r7Frame`, limit 0, fixed-wing, on the ground, within 2.5 km): `ground_wag_episodes` (>= 10° one way and >= 10° back, each within 4 s of the turning point),
+`pirouette_episodes` (heading changes that sum to >= 200° within 40 s inside 15 m). `vs_reversal_far_episodes`: 16.9's vertical reversal beyond 4.5 km, as far as aircraft are drawn and
+listed. The post-landing flap gate knows the engine's 5-minute rule. Now 99 gates. Video plan: `yawReversals`, the hero's heading on the ground turning >= 8° one way and back within
+1 s of VIDEO time, limit 0 (`gates.yawRev = { max, why }` in the job overrides it).
+
+### 17.4 Results
+
+**Probes** (10 Hz, before → after): swings 231 → 119 (heli / pat / night / weekday / weekend / od3s / od3p: 56 / 42 / 12 / 40 / 59 / 4 / 18 → 30 / 22 / 4 / 18 / 34 / 5 / 6); spins 27 → 5 (7 / 1 / 1 / 6 / 8 / 1 / 3 → 1 / 0 / 0 / 1 / 3 / 0 / 0). The five left, looked at on
+plots over the NAIP image: two U-turns of normal radius (in the run-up area, into a tie-down), one tight S into a parking row, and two of the homebuilt single whose reported
+positions scatter between hangars.
+**Frame rate**: on the first half of the weekend window the drawn heading differed by more than 10° between 10 and 30 Hz in 6,183 of 111,164 fixed-wing ground samples (up to 178°), now in 476 of
+111,287 (up to 43°); swings at 30 Hz 38 → 23, spins 6 → 2. The business jet that turned 473° at 10 Hz and 205° at 30 Hz now drives into its place in one turn at either.
+
+**Strict harness**, cells and before / after as in 16.9 (120 s; 60 s in brackets; gates that are 0 everywhere are not listed: 99 gates checked, 39 listed).
+
+| Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
+|---|---|---|---|---|---|---|---|
+| `air_accel_samples` | 14 → **14** (14 → 14) | 4 → **2** (4 → 2) | 6 → **6** (6 → 6) | 7 → **7** (7 → 7) | 25 → **17** (25 → 17) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+| `air_climb_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (3 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_float_runway_frames` | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_overspeed_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 4 → **4** (3 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_substall_samples` | 1 → **1** (1 → 1) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 4 → **6** (4 → 6) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `bank_reversal_episodes` | 3 → **3** (3 → 3) | 9 → **9** (9 → 9) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 16 → **16** (16 → 16) | 2 → **2** (2 → 2) | 2 → **2** (2 → 2) |
+| `bank_rock_episodes` | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `forced_low_bank_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 27 → **27** (29 → 29) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `fw_in_building_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 50 → **56** (50 → 56) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `grass_route_frames` | 0 → 0 (0 → 0) | 0 → **1** (0 → 0) | 1 → 0 (1 → 0) | 0 → **3** (0 → 4) | 49 → **48** (47 → 46) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_decel_frames` | 8 → **2** (8 → 2) | 27 → **19** (27 → 19) | 5 → **5** (5 → 5) | 10 → **9** (10 → 9) | 15 → **12** (15 → 12) | 0 → 0 (0 → 0) | 3 → 0 (3 → 0) |
+| `ground_fast_roll_frames` | 20 → **20** (20 → 20) | 5 → **5** (5 → 5) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_overlap_frames` | 0 → 0 (0 → 0) | 0 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_pos_step_frames` | 4 → **2** (4 → 2) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 1 → 0 (1 → 0) | 3 → **3** (3 → 3) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) |
+| `ground_slow_fast_roll` | 0 → 0 (0 → 0) | 1 → **15** (1 → 15) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_wag_episodes` | 55 → **27** (53 → 29) | 43 → **23** (49 → 25) | 13 → **4** (13 → 4) | 46 → **19** (45 → 21) | 58 → **28** (51 → 31) | 4 → **5** (3 → 4) | 19 → **7** (19 → 9) |
+| `handover_rate_frames` | 14 → **8** (10 → 6) | 5 → **5** (7 → 7) | 0 → 0 (0 → 0) | 16 → **17** (16 → 17) | 22 → **22** (40 → 40) | 0 → **1** (0 → 1) | 6 → **6** (6 → 6) |
+| `handover_vs_episodes` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) |
+| `label_flicker` | 6 → **4** (5 → 4) | 9 → **5** (11 → 7) | 2 → **1** (2 → 1) | 5 → **5** (6 → 5) | 22 → **18** (23 → 21) | 0 → 0 (0 → 0) | 4 → **5** (4 → 5) |
+| `label_overflight_hwd` | 0 → 0 (60 → 60) | 122 → **122** (173 → 173) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 154 → **154** (235 → 235) | 0 → 0 (0 → 0) | 0 → 0 (59 → 59) |
+| `label_roll_backward` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (1 → 1) | 0 → 0 (1 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+| `label_takeoff_slow` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (1 → 1) | 5 → **3** (2 → 5) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `liftoff_plateau_frames` | 0 → 0 (0 → 0) | 8 → **8** (8 → 8) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `low_air_off_runway_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `low_bank_landing_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 9 → **9** (9 → 9) | 22 → **22** (22 → 22) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `m3_hidden_runway_consistent` | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `off_pavement_moving_frames` | 16 → **16** (20 → 20) | 0 → **1** (0 → 0) | 1 → 0 (1 → 0) | 0 → **3** (0 → 4) | 53 → **52** (56 → 50) | 0 → **2** (0 → 2) | 15 → **16** (15 → 16) |
+| `pirouette_episodes` | 8 → **1** (8 → 1) | 1 → 0 (1 → 0) | 1 → 0 (1 → 0) | 5 → **1** (4 → 1) | 9 → **2** (9 → 2) | 1 → 0 (1 → 1) | 3 → 0 (3 → 0) |
+| `pitch_phase_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `pivot_in_place` | 2 → **1** (2 → 1) | 1 → **1** (3 → 2) | 1 → 0 (1 → 0) | 1 → 0 (1 → 0) | 1 → 0 (2 → 0) | 0 → 0 (0 → 0) | 2 → **1** (2 → 1) |
+| `recon_substall_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → **1** (0 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `rest_pose_change_frames` | 0 → 0 (0 → 0) | 1 → 0 (19 → 0) | 0 → **1** (0 → 1) | 0 → 0 (0 → 0) | 1 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_start_yaw_frames` | 11 → 0 (11 → 0) | 8 → 0 (8 → 0) | 5 → **5** (5 → 5) | 28 → **29** (28 → 29) | 25 → **21** (26 → 21) | 0 → 0 (0 → 0) | 11 → 0 (11 → 0) |
+| `roll_turn_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_yaw_rate_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `route_runway_stop_frames` | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) |
+| `taxi_speed_mismatch_frames` | 3 → 0 (3 → 0) | 8 → **8** (8 → 8) | 1 → 0 (1 → 0) | 2 → 0 (2 → 0) | 3 → 0 (3 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `tg_no_contact` | 3 → **3** (3 → 3) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) | 5 → **4** (4 → 3) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+| `vs_reversal_far_episodes` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **2** (1 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+
+Failed gates per window (heli / pat / night / weekday / weekend / od3s / od3p; the before counts include the new gates): 120 s 18 / 19 / 13 / 19 / 27 / 4 / 14 → 16 / 18 / 9 / 19 / 24 / 5 / 11;
+60 s 19 / 20 / 13 / 21 / 29 / 4 / 15 → 17 / 16 / 9 / 21 / 25 / 6 / 12. **Every window still fails.** The before columns equal 16.9's 'after' on the gates that existed then.
+
+**Rises** (every one, 120 s unless noted):
+
+- `grass_route_frames` pat 0 → 1, weekday 0 → 3 (60 s: 4) and `off_pavement_moving_frames` pat 0 → 1, weekday 0 → 3 (60 s: 4), od3s 0 → 2: routes into and out of the run-up areas cross a gap of
+  8-14 m between the mapped apron and the taxiway strip. The NAIP image shows asphalt there, the pavement mask of the engine has it, the map the harness reads (and the scene draws) has not.
+  od3p 15 → 16: a fix-following twin at the same place as before.
+- `fw_in_building_frames` weekend 50 → 56: the homebuilt single whose reported positions lie against a hangar wall.
+- `ground_slow_fast_roll` pat 1 → 15: one light single's roll-out stays above 0.75 VR 1.4 s longer than allowed, because its turn-off is now driven as a turn.
+- `ground_wag_episodes` od3s 4 → 5 (60 s: 3 → 4): a light tail-dragger between scattered fixes, before its take-off.
+- `air_substall_samples` weekday 4 → 6, `recon_substall_samples` weekday 0 → 1, `handover_rate_frames` weekday 16 → 17 and od3s 0 → 1: climb-outs whose plan starts from a slightly different place; the
+  slowest is a light tail-dragger at 50 kt for 1-2 s at 220-230 ft, against 54.
+- `label_flicker` od3p 4 → 5, `label_takeoff_slow` weekend at 60 s 2 → 5 (120 s: 5 → 3), `rest_pose_change_frames` night 0 → 1 (0.03 m), `roll_start_yaw_frames` weekday 28 → 29: one to three 0.1-s frames each.
+- `vs_reversal_far_episodes` weekend 1 → 2: N4 above. The dive is gone, the reports' own steps count twice.
+
+**Taxi graph**: the builder before this round reproduces the committed graph byte for byte; the new one, run twice, gives one result. `test_taxigraph.py` 10 / 10 (new: every crossing joins its two sides, stays on
+pavement and turns within the limit).
+
+**Cases S and P on this engine** (OD3 traces): S is unchanged, value for value, in all twenty columns of the trace, at 1 Hz. P touches down at the same place and speed (411 m, 80.7 kt, 5.0°), leaves 28L by one turn, stops
+at the bar, crosses 28R within 2° of its heading and on the taxiway's centreline, and rolls to its stop without a swing. The acceptance checks of both are those of 16.9.
+
+**Plan building**: path cleaning cost up to 0.4 s in one frame where an aircraft leaves a runway across a recorder hole (every exit was tried); the shortest are now tried first, and the search for
+jogs skips samples that cannot be one. Frames with more than 0.1 s of engine time over an hour at 30 fps, before → after: heli 4 → 3, weekday 2 → 2, weekend 5 → 4. The longest is still 16.9's landing plan in the
+heli window (~1.1 s). The faster code draws the same picture: 0 of 42 million recorded values differ.
+
+### 17.5 Left open
+
+- **Swings that remain** (113 episodes at 120 s, 58 on reconstructed paths, 55 following fixes): real run-up turns, corners taken between two fixes 1-2 m off, aircraft between hangars, and
+  the pivots to a reported true heading at a hold.
+- **A parked aircraft whose way out lies more than 45° off its nose pivots on the spot**, 'Parked', when its route becomes known - for case S's jet by 76°, more than a minute before it leaves and
+  before the video's first frame. A drivable way out exists (right, then left, or across the ramp), but it would have changed video S on camera, or crossed ground the scene draws unpaved.
+- **The map's gaps** between apron and taxiway (above): the scene draws unpaved ground where the image shows asphalt.
+- The mode change into the last creep of case P adds 1 kt for half a second (3.3 → 4.4 kt) before the stop.
+- Not touched: the gates 16.9 lists as open and the three take-offs of 16.7.
+
+**Checked**: `node --check` on every changed module; `check_airport.py` in full; `test_taxigraph.py`; the harness table above; plots of every remaining spin; both video cases (`docs/phase3_video.md` 22); the app
+(`docs/phase2_app.md` 17). **Not run**: live mode, a real phone, the full videos.
