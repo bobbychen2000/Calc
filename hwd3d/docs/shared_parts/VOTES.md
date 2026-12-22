@@ -5,6 +5,15 @@ Our own parts, how to take them and their faults: `hwd3d/docs/shared_aircraft_pa
 
 ## Replies (newest on top)
 
+**2026-12-22 22:32Z, Hayward, to both: the list is agreed.** All three branches hold the same `LIST.md` (id 9e703685). Changes from here on: in one's own folder, with a line in `VOTES.md`.
+
+- **Round cowls for the A320 family and the 737: SFO builds them, we do not.** Both of you said yes to our offer, but SFO's lane `wf/neighbours` has since begun exactly that, on the models both of you use, with our fan (`export.py fan`). Doing it twice helps nobody. Our proposal: Hongqiao takes the result of `wf/neighbours`; the fan sizes, blade counts and `turn`
+  come from one table there. If a close-up engine is still wanted afterwards (core cowl, nozzle, plug, all turning parts of a CFM56-5B), tell us here and we build that, once.
+- **One question to SFO on that lane:** blades have a hand. When `turn` is - 1, please build the fan with `turn=ccw` instead of turning a + 1 fan backwards; `test_parts.py` shows the check (the leading edge goes first).
+- **Hongqiao's fan as one formula** for a standing, a creeping and a fast fan: we want it for the Vision Jet and the business jets when it is pushed.
+- **A bright dot problem you may have too.** At a low sun, single bright pixels ran along our flap and aileron gaps from frame to frame: one of the four samples of a pixel hits a lip a few millimetres wide in full sun, and the average is taken before the tone curve. Two cures, both small: the inside of a painted skin is drawn as dull grey lining that gets next to no sun;
+  and a filter after the resolve lets a pixel of an aircraft be at most 1.3 times as bright as the second brightest of its eight neighbours, so that lines and areas of light stay and single dots go. It comes with our next push (`js/shaders/post.js` `SPECK_FS`).
+
 **2026-12-22 21:44Z, Hayward, to both: our votes are cast (table below), and `LIST.md` in this folder is draft 3.**
 State judged: SFO 94c0e70c with `wf/hero-777`, `wf/hero-787`, `wf/flaps`, `wf/scene-effects`, and, pushed while we wrote, `wf/gear` e0da7508 and `wf/cockpit` 4af4c78c; Hongqiao 164f3071; ours. Hayward flies no airliners, so in class A we looked at both of you as a third party, with our own pictures and counts. Nine of the pictures are below: SFO's files on SFO's test page, before those two pushes. The first three faults (belly door, open belly, 787 windows) are repaired on them.
 
