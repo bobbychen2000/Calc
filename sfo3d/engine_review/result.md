@@ -31,13 +31,13 @@ Same frame, light and exposure; left the models before this work, right now. Fil
 fills more of the picture: **the film lane may want to raise this camera by about half a metre.**
 ![777 fin](5_777_fin.jpg)
 
-**`c3_back`, frame 190** (crop)
+**`c3_back`, frame 190** (crop). The dark triangle behind each engine is the heat shield under the pylon.
 ![777 climbing](6_777_climb.jpg)
 
 **787-9 N71112, arrival, `engine`, frame 12** (crop). Joints, sleeve ring, hatches, seams on the core cowl, black duct.
 ![787 engine](7_787_engine.jpg)
 
-**787-9, the same moment from the front.** Not a camera of the film: the film shows this engine only from behind. Made to check the blue between the blades (point 5 of the brief) in the film renderer.
+**787-9, the same moment from the front.** Not a camera of the film: the film shows this engine only from behind. The old model shows no blue at this angle either; that no paint can be seen between the blades from 0 to 45 degrees off the axis is checked by `test_engines.mjs` (the old model fails that).
 ![787 fan](8_787_fan.jpg)
 
 ## What was measured and what was built
@@ -59,7 +59,7 @@ fills more of the picture: **the film lane may want to raise this camera by abou
 | Fan's direction | like the GE90 | counter-clockwise seen from behind; blades of the other hand | EASA IM.E.102, three photographs |
 | Blades | 27 to 62 deg stagger, narrow sheath | nearly axial root, width from the front 7.5 to 20 deg, sheath 18 % of the chord | front photograph |
 | Gaps between the blades | 787 blades overlap only beyond 86 % of the radius: gaps nearer the hub are **real** | same as the photograph | front photograph |
-| Behind the fan | a light case ring, the blue in the film | dark duct, splitter lip, booster vanes | front photograph |
+| Behind the fan | one dark disc at 1.85 m; past it one could see the painted front of the pylon at the top: probably the "blue" of the brief [inf] | dark duct, splitter lip, booster vanes, dark fairing round the pylon's front | front photograph; oblique rays |
 | Spinner | ragged thin ribbon | cap and band spiral, 380 deg, square end, length 1.58 base radii | two photographs unrolled, within 0.02 |
 | Cowl | no joints, lip metal to 0.55 m | joints 1.20 and 3.08 m, sleeve ring 4.72 m, lip metal to 0.75 m, latches, hatches | two photographs; 3.08 is the mean of 2.80 and 3.35, so +- 0.3 m |
 
@@ -67,12 +67,12 @@ fills more of the picture: **the film lane may want to raise this camera by abou
 
 | Check | Result |
 |---|---|
-| `tools/models/test_engines.mjs` (new) | 55 of 55; the models before this work fail 25 of them |
+| `tools/models/test_engines.mjs` (new) | 59 of 59; the models before this work fail 27 of them |
 | `test_flaps.mjs` | 150 of 150; 153 of 153 with the recorded flights (needs `@napi-rs/canvas`, run in a scratch copy) |
 | `test_gear_rig.mjs`, `test_wing_stretch.mjs` | pass |
 | `tools/env/run_gates.sh` | all pass |
 | `node tools/build3/build.mjs --app` | builds (in a scratch copy: this checkout has no `esbuild`) |
-| Size | 777: 164,988 triangles (limit 178,199), 1.496 MB; 787: 119,567 (limit 123,775), 1.20 MB |
+| Size | 777: 164,988 triangles (limit 178,199), 1.496 MB; 787: 119,607 (limit 123,775), 1.20 MB |
 
 The new test's limits for the 787 follow the photograph, not the 777: its blades need to cover only 80 % of the outer half seen along the axis (they cover 83 %).
 A ray counts as "through" when it runs on more than 1.2 m behind the blades, because the dark end of the duct lies about 1.1 m behind them.
