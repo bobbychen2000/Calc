@@ -117,14 +117,15 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
 7. **The copy planner overstates movement** in shots flown beside the aircraft (points in empty air). These shots have a larger blur step by hand.
 8. **Wingtips of the 787-9: wrong shape and wrong colour** (seen by the owner). **Mended on this branch**, in the shared aircraft files, with the owner's
    leave: `js/aircraft/fit.js`, `js/aircraft/stretch.js`, `tools/liveries/` and United's textures. Before and after: `wingtips_before_after.jpg`.
-   All stills in this folder show the new tips, except 19, 20 and 23 to 26, which are being made again.
+   All 31 stills in this folder were made again after that and looked at beside the old ones: only the tips differ.
    - Shape: the 787-9 is the 787-8 model made longer. `js/aircraft/stretch.js` moved everything behind a cut 38 m from the nose 3.05 m back. The swept
      tips reach behind that cut and were pulled along: a blade with two kinks. Tip end was 45.98 m from the nose, is 42.93 m now; Boeing
      (D6-58333 Rev Q, p. 2-6): 43.36 m. The wing outside the body is now left alone.
    - The same fault bent the outer wings of the 787-10, A350-1000, 777-300, 777-200LR, 777-9, 737-600, 737-700 and 737 MAX 7; these are mended too.
      Left over: the wing roots of the 777-300 and 777-200LR, where the cuts themselves lie in the wing.
    - Colour: United's release says "engines and wingtips" in United Blue, and the project painted it on every type. Photographs of three 787-9s (two in
-     this livery, one in a special scheme) and two 777-300ERs show unpainted tips. The blue now stays on types with winglets. The 787s, 777s and the
+     this livery, one in a special scheme) and two 777-300ERs show unpainted tips; one of these is N2749U, the 777
+     parked beside UAL900 in `turnin` and `tail`. The blue now stays on types with winglets. The 787s, 777s and the
      767-400 have plain tips; for the 777-200 and 767-400 this is inferred, no photograph in this livery was found.
    - Checks, old against new: `check_dims.py` 35 flagged rows, all explained, both times (only the 737-700 winglet heights differ, now closer);
      `test_gear_rig`, `dock_check`, `skin_check`, `qa_stance` same results; JavaScript and Python give the same shape for 43 types. In the textures
