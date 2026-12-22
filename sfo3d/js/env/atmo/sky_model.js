@@ -329,12 +329,13 @@ export function cloudLight(layers, st) {
   let P = 1, open = 1, kc = 1; for (const l of layers) { P *= l.beam; if (l.tech === 'cirrus') kc *= l.total; else open *= l.tech === 'sheet' ? 1 - l.own : l.beam; }
   return { P, kc: kc * Math.max(0.25, 1 - 0.75 * Math.pow(1 - open, 3.4)) };
 }
-/** Light at the height y of the cirrus (sky units): sun = the beam, top = zenith radiance of the sky above it x (sin(el) + 0.08) (its rise
- *  towards the horizon is divided out), amb = diffuse light the ice scatters down (mean sky above; the ground's share is added by the renderer). */
+/** Light at the height y of the cirrus (sky units): sun = the beam, amb = diffuse light the ice scatters down (mean sky above; the ground's
+ *  share is added by the renderer), share = radiance of the sky above y / of the whole sky below it, in one direction (mean of five at
+ *  35 deg; per channel): times the transmittance of the air underneath, the part of the seen sky colour that lies behind the cloud. */
 export function cirrusLight(sunDir, mie, sunI, y) {
-  const o = { mie, h0: y }, el = 35 * DEG, s = [0, 0, 0]; const az0 = Math.atan2(sunDir[0], sunDir[2]);
-  for (const a of [70, 110, 180, 250, 290]) { const L = skyRadiance([Math.cos(el) * Math.sin(az0 + a * DEG), Math.sin(el), Math.cos(el) * Math.cos(az0 + a * DEG)], sunDir, o); for (let k = 0; k < 3; k++) s[k] += L[k] / 5 * sunI; }
-  return { sun: sunTransmittance(sunDir, o).map(v => v * sunI), top: s.map(v => v * (Math.sin(el) + 0.08)), amb: s.map(v => v * 0.8) };
+  const o = { mie, h0: y }, el = 35 * DEG, s = [0, 0, 0], g = [0, 0, 0]; const az0 = Math.atan2(sunDir[0], sunDir[2]);
+  for (const a of [70, 110, 180, 250, 290]) { const d = [Math.cos(el) * Math.sin(az0 + a * DEG), Math.sin(el), Math.cos(el) * Math.cos(az0 + a * DEG)], L = skyRadiance(d, sunDir, o), L0 = skyRadiance(d, sunDir, { mie }); for (let k = 0; k < 3; k++) { s[k] += L[k] / 5 * sunI; g[k] += L[k] / Math.max(L0[k], 1e-12) / 5; } }
+  return { sun: sunTransmittance(sunDir, o).map(v => v * sunI), share: g.map(v => clamp(v, 0, 1)), amb: s.map(v => v * 0.8) };
 }
 
 // ------------------------------------------------------------------------------------------------ 7. A-SUN render half

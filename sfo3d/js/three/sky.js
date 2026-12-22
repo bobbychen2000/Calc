@@ -100,7 +100,7 @@ export class Sky {
       nLayers: uniform(0), layA: Array.from({ length: MAX_CLOUD_LAYERS }, V4), layB: Array.from({ length: MAX_CLOUD_LAYERS }, V4), layC: Array.from({ length: MAX_CLOUD_LAYERS }, V4),
       // layA: (base y, thr, opacity, period m); layB: (off u, off v, drift x, drift z m/s); layC: (sun transmittance above, sky-shader layer 1/0, thickness m, 0)
       // cirrus (js/env/atmo/cirrus.js): cirA = (threshold, gain, wind x, z: unit, towards), cirB = (drift x, z m/s, base y, on), the beam and the
-      // diffuse light at that height, the sky's zenith radiance above it (all x pre); pxAng = angle of a pixel (rad)
+      // diffuse light at that height, both x pre; cirTop = share of the seen sky that lies above it; pxAng = angle of a pixel (rad)
       cirA: uniform(new THREE.Vector4(99, 0, 1, 0)), cirB: uniform(new THREE.Vector4(0, 0, 6099, 0)), cirC: uniform(new THREE.Vector2(1, 1)), cirSun: uniform(new THREE.Color(0, 0, 0)), cirAmb: uniform(new THREE.Color(0, 0, 0)), cirTop: uniform(new THREE.Color(0, 0, 0)), pxAng: uniform(0.0006),
       // low broken cloud drawn as volumes (js/three/scraps.js), per layer: scrA = (mean height y, tile m, on, keep-out rule on), scrB = (drift x, z m/s)
       scrA: Array.from({ length: SCRAP_MAX }, V4), scrB: Array.from({ length: SCRAP_MAX }, () => uniform(new THREE.Vector2(0, 0))),
@@ -193,7 +193,7 @@ export class Sky {
     const U = this.u; const pi4 = 1 / (4 * PI);
     const hg = (mu, g) => { const x = float(1 + g * g).sub(mu.mul(2 * g)); return float(1 - g * g).div(x.mul(sqrt(x))); };
     const phase = (mu, s) => hg(mu, PHASE.g1 * s).mul(PHASE.w).add(hg(mu, PHASE.g2 * s).mul(1 - PHASE.w));
-    const slab = (A, B) => { const d = B.sub(A).toVar(); const e = select(abs(d).lessThan(1e-4), float(1e-4), d); return B.mul(exp(A.negate())).mul(float(1.0).sub(exp(e.negate()))).div(e); };
+    const slab = (A, B) => { const d = B.sub(A).toVar(); const e = select(abs(d).lessThan(1e-4), float(1e-4), d); return B.mul(exp(A.negate()).sub(exp(A.add(e).negate()))).div(e); };   // (no growing exponential: a very long slant path of a low Sun overflowed)
     return Fn(() => {
       const out = vec3(bg).toVar();
       If(U.cirB.w.greaterThan(0.5).and(rd.y.greaterThan(0.0)).and(ro.y.lessThan(U.cirB.z)), () => {
@@ -209,11 +209,11 @@ export class Sky {
           const L1 = phase(cs, 1).mul(slab(a.mul(SLAB.k1), b.mul(SLAB.k1))).mul(pi4 / SLAB.k1);
           const L2 = phase(cs, SLAB.s2).mul(slab(a.mul(SLAB.k2), b.mul(SLAB.k2))).mul(float(1.0).sub(exp(a.mul(-SLAB.q)))).mul(pi4 * SLAB.w2 / SLAB.k2);
           const veil = float(1.0).sub(exp(b.mul(-VEIL_K)));
-          // the sky beyond the cloud (dimmed by it) brightens towards the horizon with the air mass
-          const L = U.cirSun.mul(L1.add(L2)).add(U.cirAmb.add(U.flashCol.mul(U.flash.w).mul(0.4)).mul(veil)).sub(U.cirTop.mul(veil).div(mu.add(0.08)));
+          const L = U.cirSun.mul(L1.add(L2)).add(U.cirAmb.add(U.flashCol.mul(U.flash.w).mul(0.4)).mul(veil));
           // through the clear air below it: extinction from the eye to the cloud (its in-scatter is part of bg already)
           const col = (Hs) => exp(max(ro.y, 0.0).div(-Hs)).sub(exp(U.cirB.z.div(-Hs))).mul(Hs).mul(t).div(H.h);
-          out.assign(max(out.add(L.mul(exp(U.airR.mul(col(HR)).add(U.airM.mul(col(HM))).negate()))), vec3(0.0)));
+          // and the sky beyond the cloud dimmed by it: the share of the colour seen that comes from above it
+          const T = exp(U.airR.mul(col(HR)).add(U.airM.mul(col(HM))).negate()).toVar(); out.assign(out.mul(vec3(1.0).sub(U.cirTop.mul(T).mul(veil))).add(L.mul(T)));
         });
       });
       return out;
@@ -749,7 +749,7 @@ export class Sky {
     const U = this.u, p = this.pre, L = this.rawLight;
     if (L) { U.sunColor.value.setRGB(...L.sunColor.map(v => v * p)); U.skyUp.value.setRGB(...L.skyUp.map(v => v * p)); U.skyHorizon.value.setRGB(...L.skyHorizon.map(v => v * p)); U.ground.value.setRGB(...L.ground.map(v => v * p)); U.skyFloor.value.setRGB(...L.skyFloor.map(v => v * p)); }
     if (this.rawFog) U.fogCol.value.setRGB(...this.rawFog.map(v => v * p));
-    if (this.rawCir && L) { const C = this.rawCir; U.cirSun.value.setRGB(...C.sun.map(v => v * p)); U.cirTop.value.setRGB(...C.top.map(v => v * p)); U.cirAmb.value.setRGB(...C.amb.map((v, k) => (v + 0.2 * L.ground[k] + L.skyFloor[k]) * p)); }   // (lit from below by the ground, at night by the city)
+    if (this.rawCir && L) { const C = this.rawCir; U.cirSun.value.setRGB(...C.sun.map(v => v * p)); U.cirTop.value.setRGB(...C.share); U.cirAmb.value.setRGB(...C.amb.map((v, k) => (v + 0.2 * L.ground[k] + L.skyFloor[k]) * p)); }   // (lit from below by the ground, at night by the city)
     U.moonL.value = (this.rawMoonL || 0) * p;
     if (this.rawFlash) U.flashCol.value.setRGB(...this.rawFlash.map(v => v * p)); else U.flashCol.value.setRGB(0, 0, 0);
   }

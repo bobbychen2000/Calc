@@ -25,7 +25,7 @@ const KIND = {
 };
 // ------------------------------------------------------------------------------------------------ keep-out
 /** Radii (m): inside the first none, beyond the second all. The corridors run along the extended runways 10/28 and 1/19, len m from the field. */
-export const KEEP = { disc: [3400, 4300], corridor: [{ dir: [DIR_S[0], DIR_S[2]], off: 120, len: 15000, r: [1900, 2700] }, { dir: [DIR_T[0], DIR_T[2]], off: 90, len: 9000, r: [1500, 2300] }] };
+export const KEEP = { disc: [3400, 4300], corridor: [{ dir: [DIR_S[0], DIR_S[2]], off: 120, len: 17000, r: [2400, 3200] }, { dir: [DIR_T[0], DIR_T[2]], off: 90, len: 9000, r: [1500, 2300] }] };
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /** 0 where no low scrap may be, 1 where it may (world x, z). */
 export function keepOut(x, z) {
@@ -74,7 +74,7 @@ export function detailNoise(n = 32, seed = 8) { const R = rng(seed), A = noise3(
 
 // ------------------------------------------------------------------------------------------------ places
 // (the seed of the FEW field: one that leaves a few scraps in sight of the usual cameras, looking along the runway from the field and from the approach; I)
-export const SEED = 1536;
+export const SEED = 723;
 /** Field of one layer: list of {x, z (tile coordinates, m), w (width), h, y (base), k (shape), s (noise offset)}, tile, sigma, cover map (Uint8 alpha seen from straight below, MAP_N^2). */
 export function scrapField(layer, index = 0) {
   const T = KIND[layer.cover] || KIND.SCT, R = rng((T.keep ? SEED : 101) + index * 37), L = [], lu = (a, b) => a * Math.pow(b / a, R()); const hMax = Math.min(T.hMax, layer.thickness || 300);
