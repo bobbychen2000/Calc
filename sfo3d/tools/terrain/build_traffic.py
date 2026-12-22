@@ -118,7 +118,10 @@ def pieces(A):
     for i in range(len(E)):
         if lab[i] < 0: lab[T.query_ball_point(E[i] * [1, 1, 0.2], 0.5)] = n; n += 1
     for k, p in enumerate(P): p['a'], p['b'] = int(lab[k]), int(lab[k + len(P)])
-    return P, n
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components      # isolated bits carry no traffic
+    _, comp = connected_components(coo_matrix((np.ones(len(P)), ([p['a'] for p in P], [p['b'] for p in P])), shape=(n, n)), directed=False); tot = defaultdict(float)
+    for p in P: tot[comp[p['a']]] += p['L']
+    return [p for p in P if tot[comp[p['a']]] > 1200], n
 
 
 def median(P, want=4.6):
@@ -211,6 +214,12 @@ class Lanes:
         s.main = {b: a for a, b in pair.values()}; s.follow = {a: b for a, b in pair.values()}; s.feed = {b: (a, sd) for a, b, sd in s.div}; s.join = {a: (b, sd) for a, b, sd in s.mrg}; s.pair = pair; s.prv = prv; s.nxt = nxt
         for h in s.C: s.geometry(h)
         s.ends()
+        for _ in range(3): s.smooth()
+        for h in s.C:      # a ramp that meets its lane at more than 9 deg is not used
+            for e, q in (('from', h['X'][:3]), ('to', h['X'][-3:])):
+                if e not in h or len(q) < 2: continue
+                c, j = h[e]; g = s.C[c]['X'][max(0, j - 1):j + 2]; a, b = q[-1] - q[0], g[-1] - g[0]
+                if abs(np.angle(complex(*a) / complex(*b))) > 0.16: h['dead' if e == 'from' else 'shut'] = True
 
     def line(s, k, end, dist=260.0):
         """stations of the through road from the node on (end 0: downstream from the start of piece k) or up to it (1)"""
@@ -282,6 +291,31 @@ class Lanes:
             if ea != len(h['L']) - 1: continue
             k, i, f, u = h['N'][-1]; st = float((p - h['X'][-1]) @ s.P[k]['n'][i]); X = h['X']; d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(X, axis=0).T))]); w = np.clip(1 - (d[-1] - d) / SP, 0, 1); h['off'] += st * w * w * (3 - 2 * w); h['to'] = (cb, g['start'][eb])
         for h in s.C: shift(h)
+
+    def smooth(s, W=32.0, K=12, ahead=45.0):
+        """takes the kinks out of the paths: every node moves across the road onto a parabola fitted to W m on both sides (curves stay as they are);
+        the first and the last node stay on the lanes they come from and go to"""
+        old = [h['X'] for h in s.C]
+        for h in s.C:
+            X = h['X']; a, b = [], []
+            if 'from' in h: c, j = h['from']; a = s.run(old[c], j, -1, ahead)
+            if 'to' in h: c, j = h['to']; b = s.run(old[c], j, 1, ahead)
+            Q = np.vstack([q for q in (a, X, b) if len(q)]); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]); n, o = len(X), len(a); i = np.arange(o, o + n); J = np.clip(i[:, None] + np.arange(-K, K + 1), 0, len(Q) - 1); D = d[J] - d[i][:, None]; dup = np.zeros_like(D, bool); dup[:, 1:] = J[:, 1:] == J[:, :-1]
+            w = np.where(dup, 0, np.clip(1 - np.abs(D / W) ** 3, 0, 1) ** 3); D = D / W; B = np.stack([np.ones_like(D), D, D * D], -1); M = np.einsum('nk,nki,nkj->nij', w, B, B) + np.eye(3) * [0, 1e-6, 1e-4]; r = np.einsum('nk,nki,nkc->nic', w, B, Q[J]); p = np.linalg.solve(M, r)[:, 0]
+            for m in range(n):
+                if (m == 0 and 'from' in h) or (m == n - 1 and 'to' in h): continue
+                k, st, f, u = h['N'][m]; h['N'][m][3] = u + float(np.clip((p[m] - X[m]) @ s.P[k]['n'][st], -1.2, 1.2))
+        for h in s.C: h['X'] = s.xy(h)
+        for h in s.C:      # the joints follow the lanes
+            for e, m in (('from', 0), ('to', -1)):
+                if e in h: c, j = h[e]; k, st, f, u = h['N'][m]; h['N'][m][3] = u + float((s.C[c]['X'][j] - h['X'][m]) @ s.P[k]['n'][st]); h['X'][m] = s.pos(*h['N'][m])
+
+    @staticmethod
+    def run(X, j, way, L):
+        """nodes of a lane next to node j: up to it (way -1) or behind it (1), L m long"""
+        o = []; d = 0.0; i = j
+        while 0 <= i + way < len(X) and d < L: d += float(np.hypot(*(X[i + way] - X[i]))); i += way; o.append(X[i])
+        return np.array(o[::-1] if way < 0 else o) if o else []
 
     # -------------------------------------------------------------------------------------------- times
     def speeds(s):
@@ -457,7 +491,7 @@ def places(L, V):
         for c, a, b in q:
             h = L.C[c]; s = 0 if not T else 1; tt = h['T'][a:b + 1]; tt = tt - tt[0] + (0 if not T else T[-1][-1]); T.append(tt[s:] if len(tt) > s else tt[:0]); X.append(h['X'][a:b + 1][s:]); Y.append(h['Y'][a:b + 1][s:])
             T = [t for t in T if len(t)]
-        T, X, Y = np.concatenate(T), np.vstack(X), np.concatenate(Y); RT.append((T, X, Y))
+        T, X, Y = np.concatenate(T), np.vstack(X), np.concatenate(Y); g = np.vstack([X[1:] - X[:-1], np.zeros(2)]); g[1:] += X[1:] - X[:-1]; RT.append((T, X, Y, g / np.maximum(1e-6, np.hypot(*g.T))[:, None]))
     t0 = np.array([v[1] * HEAD + L.C[v[0][0][0]]['T'][v[0][0][1]] + v[2] for v in V]); return list(R), np.array(rid), RT, t0
 
 
@@ -465,24 +499,24 @@ def heights(L, A):
     for h in L.C:
         Y = []
         for (k, i, f, u) in h['N']: p = L.P[k]; j = min(i + 1, len(p['y']) - 1); Y.append((p['y'][i] + p['tl'][i] * u) * (1 - f) + (p['y'][j] + p['tl'][j] * u) * f)
-        h['Y'] = Y = np.array(Y); g = np.abs(np.diff(Y)) / np.maximum(np.hypot(*np.diff(h['X'], axis=0).T), 2.0); h['steep'] = [int(j) for j in np.nonzero(g > 0.13)[0]]
+        h['Y'] = Y = np.array(Y); g = np.abs(np.diff(Y)) / np.maximum(np.hypot(*np.diff(h['X'], axis=0).T), 2.0); e = np.diff(h['X'], axis=0); a = np.arctan2(e[:, 1], e[:, 0]); k = np.abs(np.angle(np.exp(1j * np.diff(a)))) * (np.minimum(np.hypot(*e[1:].T), np.hypot(*e[:-1].T)) > 0.8) if len(e) > 1 else np.zeros(0)
+        h['steep'] = sorted({int(j) for j in np.nonzero(g > 0.13)[0]} | {int(j) for j in np.nonzero(k > 0.33)[0]})      # too steep, or a kink of 19 deg: nobody drives there
 
 
-def state(RT, rid, t0, t, age=False):
-    """position, heading of every vehicle on the road at t: (index, x, z, y, direction)"""
-    PER = SLOTS * HEAD; out = []
-    for r in range(len(RT)):
-        T, X, Y = RT[r]; v = np.nonzero(rid == r)[0]; a = np.mod(t - t0[v], PER); n = int(np.ceil(T[-1] / PER))
-        for k in range(n):
-            q = a + k * PER; m = q < T[-1]
-            if not m.any(): continue
-            q = q[m]; j = np.clip(np.searchsorted(T, q, 'right') - 1, 0, len(T) - 2); f = (q - T[j]) / np.maximum(1e-9, T[j + 1] - T[j]); p = X[j] * (1 - f)[:, None] + X[j + 1] * f[:, None]; e = X[j + 1] - X[j]; e /= np.maximum(1e-6, np.hypot(*e.T))[:, None]; out.append(np.column_stack([v[m], p, Y[j] * (1 - f) + Y[j + 1] * f, e, np.full(m.sum(), k)]))
+
+def state(RT, rid, t0, t, _c={}):
+    """every vehicle on the road at t: (index, x, z, y, direction)"""
+    PER = SLOTS * HEAD; BIG = 1e5
+    if _c.get('key') is not RT: _c.update(key=RT, end=np.array([r[0][-1] for r in RT]), T=np.concatenate([r[0] + i * BIG for i, r in enumerate(RT)]), X=np.vstack([r[1] for r in RT]), Y=np.concatenate([r[2] for r in RT]), G=np.vstack([r[3] for r in RT]))
+    a = np.mod(t - t0, PER); end = _c['end'][rid]; T, X, Y, G = _c['T'], _c['X'], _c['Y'], _c['G']; out = []
+    for k in range(int(np.ceil(end.max() / PER))):
+        q = a + k * PER; v = np.nonzero(q < end)[0]; q = q[v] + rid[v] * BIG; j = np.searchsorted(T, q, 'right') - 1; f = (q - T[j]) / np.maximum(1e-9, T[j + 1] - T[j]); g = 1 - f; e = G[j] * g[:, None] + G[j + 1] * f[:, None]; e /= np.maximum(1e-6, np.hypot(*e.T))[:, None]; out.append(np.column_stack([v, X[j] * g[:, None] + X[j + 1] * f[:, None], Y[j] * g + Y[j + 1] * f, e]))
     return np.vstack(out)
 
 
-def hits(S, ty, margin=0.25):
-    """pairs of vehicles whose boxes touch (level within 2.5 m)"""
-    dim = np.array([t[1:3] for t in TYPES]); v = S[:, 0].astype(int); p = S[:, 1:3]; e = S[:, 4:6]; hl, hw = dim[ty[v], 0] / 2 + margin, dim[ty[v], 1] / 2 + margin * 0.4; T = cKDTree(p); q = T.query_pairs(21, output_type='ndarray'); q = q[np.abs(S[q[:, 0], 3] - S[q[:, 1], 3]) < 2.5]; a, b = q[:, 0], q[:, 1]
+def hits(S, ty, margin=(0.45, 0.32)):
+    """pairs of vehicles whose boxes touch (level within 2.6 m); the margins cover what js/anim/roadtraffic.js adds: size +-4.5 %, place in the lane +-0.25 m"""
+    dim = np.array([t[1:3] for t in TYPES]); v = S[:, 0].astype(int); p = S[:, 1:3]; e = S[:, 4:6]; hl, hw = dim[ty[v], 0] / 2 + margin[0], dim[ty[v], 1] / 2 + margin[1]; T = cKDTree(p); q = T.query_pairs(21, output_type='ndarray'); q = q[np.abs(S[q[:, 0], 3] - S[q[:, 1], 3]) < 2.6]; a, b = q[:, 0], q[:, 1]
     q = q[np.hypot(*(p[a] - p[b]).T) < np.hypot(hl[a], hw[a]) + np.hypot(hl[b], hw[b])]; a, b = q[:, 0], q[:, 1]; ok = np.ones(len(q), bool); d = p[b] - p[a]; n = np.column_stack([-e[:, 1], e[:, 0]])
     for ax in (e[a], n[a], e[b], n[b]):
         r = lambda i: hl[i] * np.abs((e[i] * ax).sum(1)) + hw[i] * np.abs((n[i] * ax).sum(1)); ok &= np.abs((d * ax).sum(1)) < r(a) + r(b)
@@ -495,7 +529,7 @@ def _hits(a):
     return o
 
 
-def conflicts(RT, rid, t0, ty, step=0.4):
+def conflicts(RT, rid, t0, ty, step=0.2):
     """pairs of vehicles that touch at any time of the period"""
     from concurrent.futures import ProcessPoolExecutor
     ts = np.arange(0, SLOTS * HEAD, step); n = os.cpu_count() or 1
