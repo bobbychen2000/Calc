@@ -2,7 +2,9 @@
 //   up       every corner stays where it is; the wing looks as it did before the cut: height pictures of the model and of the cut
 //            model from above, below, behind and ahead (3 cm pixels): share of pixels in which one has a surface and the other has
 //            none (outline: nothing may be lost; what is gained are see-through slits and open fairing ends of the model that the cut
-//            closes), and that differ by more than 1 cm (relief)
+//            closes), and that differ by more than 1 cm (relief); the same four times obliquely, 25 degrees from the horizontal: what
+//            one looks at must not lie more than 3 cm (40 cm: seen through) deeper than in the model (openings under a lip are hidden
+//            from straight above); no piece of an engine or pylon rides on a slat
 //   out      no triangle joins two surfaces (so none is stretched: no spikes); turn and shift per 1/16 of the travel bounded; the
 //            fixed wing ahead of the flaps has no hole seen from above or below; no part of a flap stands above the skin ahead of its lip
 //   config   the lever / spoiler state does not depend on the frame step; the two film flights over the recorded traffic (needs
@@ -42,6 +44,15 @@ for (const key of only) {
   let out = 0, rel = 0, on = 0, gone = 0, sunk = 0; const worst = []; for (const [name, V] of Object.entries(VIEWS)) { const B = V.u[0] ? [X0, X1, zi, zm + 0.1] : [zi, zm + 0.1, -7, 7], a = picture(M.pos, M.idx, V, B), b = picture(C.pos, C.idx, V, B); let o = 0, r = 0, k = 0, lost = 0; const at = new Map(); for (let i = 0; i < a.D.length; i++) { const p = a.D[i] > -1e8, q = b.D[i] > -1e8; if (p) k++; if (p !== q) { o++; if (p) lost++; if (process.env.WHERE) { const c = (B[0] + (i % a.W) * R).toFixed(0) + ',' + (B[2] + Math.floor(i / a.W) * R).toFixed(1); at.set(c, (at.get(c) || 0) + (p ? 1 : -1)); } } else if (p && Math.abs(a.D[i] - b.D[i]) > 0.01) { r++; if (name === 'above' && a.D[i] - b.D[i] > 0.03) sunk++; } } out += o; rel += r; on += k; worst.push(`${name} ${o}/${r}`); gone += lost; if (process.env.WHERE) console.log('  ', key, name, 'lost', lost, 'of', o, [...at].sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 8).map(e => e.join(':')).join('  ')); }
   ok(d0 < 1e-5 && gone / on < 0.0001 && (out - gone) / on < 0.003 && rel / on < 0.02, `${key} up: corners move ${d0.toExponential(1)} m; outline differs in ${(100 * out / on).toFixed(3)} %, relief > 1 cm in ${(100 * rel / on).toFixed(2)} % of ${on} pixels; ${gone} pixels of the outline lost, ${out - gone} gained (${worst.join(', ')})`);
   ok(sunk * R * R < 0.06, `${key} up: ${(sunk * R * R * 1e4).toFixed(0)} cm2 of the upper skin (one side) missing, that is more than 3 cm deeper than in the model`);
+  { const ca = Math.cos(25 * Math.PI / 180), sa = Math.sin(25 * Math.PI / 180); let sum = 0, through = 0; const each = [];
+    for (const [name, dx, dy] of [['aft above', -1, 1], ['aft below', -1, -1], ['fore above', 1, 1], ['fore below', 1, -1]]) {
+      const V = { u: [0, 0, 1], v: [-dx * dy * sa, ca, 0], d: [dx * ca, dy * sa, 0] }, e = [X0, X1].map(x => x * V.v[0]), B = [zi, zm + 0.1, Math.min(...e) - 6, Math.max(...e) + 6], a = picture(M.pos, M.idx, V, B), b = picture(C.pos, C.idx, V, B); let k = 0; const at = new Map();
+      for (let i = 0; i < a.D.length; i++) if (a.D[i] > -1e8 && a.D[i] - b.D[i] > 0.03) { k++; if (a.D[i] - b.D[i] > 0.4) through++; if (process.env.WHERE) { const v = B[2] + (Math.floor(i / a.W) + 0.5) * R, z = B[0] + (i % a.W + 0.5) * R, c = (v * V.v[0] + a.D[i] * V.d[0]).toFixed(1) + ',' + z.toFixed(1); at.set(c, (at.get(c) || 0) + 1); } }
+      sum += k; each.push(`${name} ${(k * R * R * 1e4).toFixed(0)}`); if (process.env.WHERE && k) console.log('  ', key, name, 'deeper', k, [...at].sort((x, y) => y[1] - x[1]).slice(0, 10).map(e => e.join(':')).join('  ')); }
+    ok(sum * R * R < 0.25 && through * R * R < 0.06, `${key} up, seen obliquely: ${(sum * R * R * 1e4).toFixed(0)} cm2 more than 3 cm deeper than in the model (${each.join(', ')}), ${(through * R * R * 1e4).toFixed(0)} cm2 more than 40 cm deeper`); }
+  // what a device takes along belongs to it: nothing far below the wing or far ahead of a slat (pieces of engines and pylons filed under the wing)
+  { let stray = 0; for (let i = 0; i < C.nv; i++) { const q = s[i] && C.surfaces[s[i] - 1]; if (!q) continue; const e = q.el, z = Math.abs(C.pos[i * 3 + 2]), u = Math.min(1, Math.max(0, (z - e.z[0]) / (e.z[1] - e.z[0]))), y = q.ref.N0[1] + (q.ref.N1[1] - q.ref.N0[1]) * u; if ((q.cls === 'slat' && (C.pos[i * 3] > e.up[0] + (e.up[1] - e.up[0]) * u + 1.5 || C.pos[i * 3 + 1] < y - 0.9))) stray++; }
+    ok(!stray, `${key}: ${stray} corners on the slats that are no part of the wing`); }
   // out
   let mix = 0; for (let t = 0; t < C.idx.length; t += 3) if (s[C.idx[t]] !== s[C.idx[t + 1]] || s[C.idx[t]] !== s[C.idx[t + 2]]) mix++; let turn = 0, shift = 0; for (const K of G.samples) for (let k = 1; k < K.length; k++) { turn = Math.max(turn, Math.abs(K[k][0] - K[k - 1][0]) * 180 / Math.PI); shift = Math.max(shift, Math.hypot(K[k][1] - K[k - 1][1], K[k][2] - K[k - 1][2])); }
   ok(!mix && turn < 14 && shift < 0.3, `${key} out: ${mix} triangles across two surfaces; at most ${turn.toFixed(1)} deg and ${shift.toFixed(2)} m per 1/${HL_STEPS} of the travel`);
