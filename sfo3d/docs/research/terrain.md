@@ -38,7 +38,8 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
 ## Look of the land (from 2026-12-21; three.js renderer only, the WebGL2 page keeps its painted city)
 - Ground albedo: USDA NAIP 2024 (public domain, flown 2024-05-20) in six nested 4096 x 4096 windows, 0.8 m per texel at San Bruno, 1.2 m at the airport, 1.6 m
   under the climb, 3 m and 6.7 m around it (27 x 27 km). Streets, car parks, roofs, crowns, cemeteries, golf courses, infields and West Field are therefore observed.
-- Digital number to albedo: 0.60 ((DN - 8) / 247)^2.5. Inferred: fitted to typical albedos of three surfaces (PCC 0.33, aged asphalt 0.19, white membrane roof 0.6),
+- Digital number to albedo: 0.52 ((DN - d) / (255 - d))^2.45 with d = 8 / 15.5 / 25 for R / G / B (haze: makes the asphalt of US-101 and I-380, median DN 127 / 131 / 136,
+  grey). Inferred: scale and exponent fitted to typical albedos (asphalt 0.09, airport PCC 0.28, freeway PCC decks 0.40, clipped white roofs 0.52),
   no field measurement. The shading of the slopes is divided out with the sun of the flight (azimuth 127, elevation 63 deg, fitted on 4.3 M slope pixels).
 - Season: the flight is from May, the film from November. Herbaceous ground that is not watered (golf, cemeteries and pitches in OSM) is moved to the tone of dry
   grass, keeping its measured light and dark pattern. Inferred. Class means in the climb corridor: grass 0.15, scrub 0.12, trees 0.09.

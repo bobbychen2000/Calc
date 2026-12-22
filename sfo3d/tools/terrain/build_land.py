@@ -2,8 +2,9 @@
 """Stage 7: ground albedo of the land around the airport -> data/terrain/land_<k>.webp + land.json (nested windows, finest first, 4096^2 each)
 
 USDA NAIP 2024 (public domain, flown 20 May 2024, 0.6 m) turned into an albedo map for early November:
-  1 radiometry   albedo = 0.60 ((DN - 8) / 247)^2.5. Two parameters fitted to known surfaces: airport PCC paths DN 203 = 0.33, asphalt lots DN 165 = 0.19,
-                 white membrane roofs DN 255 = 0.6 (inferred, no field measurement; docs/research/terrain.md)
+  1 radiometry   albedo = 0.52 ((DN - DARK) / (255 - DARK))^2.45. DARK (R 8, G 15.5, B 25: haze) makes the asphalt of US-101 / I-380 grey (median DN 127, 131, 136);
+                 scale and exponent put it at 0.09, airport PCC (DN 203) at 0.28, freeway PCC decks (DN 230) at 0.40, clipped white roofs at 0.52
+                 (typical albedos of these surfaces; inferred, no field measurement; docs/research/terrain.md)
   2 relief       the shading of the slopes is divided out (sun of the flight fitted on 4.3 M slope pixels: azimuth 127, elevation 63)
   3 shadows      house and tree shadows are lifted to 60 % of the open ground's level in the town (the scene has its own sun)
   4 season       annual grassland is green in May and dead in November: the tone of herbaceous pixels outside watered land (golf, cemeteries, pitches; OSM) moves
@@ -15,6 +16,10 @@ from naip import *   # noqa: F403
 from build_cover import CLASSES
 C = {n: i for i, n in enumerate(CLASSES)}
 W = [('near', 'naip06', [-5000.0, -3450.0, 0.8]), ('airport', 'naip12', [-2650.0, -2350.0, 1.2]), ('corridor', 'naip12', [-8200.0, -5900.0, 1.6]), ('north-west', 'naip12', [-13560.0, -9600.0, 3.0]), ('south-east', 'naip12', [-2000.0, 1300.0, 3.0]), ('all', 'naip12', [-13580.0, -11780.0, 6.68])]
+DARK = np.array([8, 15.5, 25], np.float32)
+def albedo(dn): return 0.52 * np.clip((np.asarray(dn, np.float32) - DARK) / (255 - DARK), 0, 1) ** 2.45
+
+
 NP = 4096; SUN = (127.0, 63.0); TAN = np.array([1.23, 0.955, 0.56], np.float32); LUM = np.array([.2126, .7152, .0722], np.float32)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
@@ -32,7 +37,7 @@ def main():
         inN = (X > NEAR[0]) & (X < NEAR[2]) & (Z > NEAR[1]) & (Z < NEAR[3])
         cls = np.where(inN, look(c['c0'], NEAR, (NEAR[2] - NEAR[0]) / 4096, (NEAR[3] - NEAR[1]) / 4096, cv2.INTER_NEAREST), look(c['c1'], MID, 20, 20, cv2.INTER_NEAREST))
         h = np.where(inN, look(near, NEAR, 5, 5, cv2.INTER_LINEAR), look(mid, MID, 10, 10, cv2.INTER_LINEAR))
-        A = 0.60 * np.clip((I[..., :3].astype(np.float32) - 8) / 247, 0, 1) ** 2.5; nd = (I[..., 3].astype(np.float32) - I[..., 0]) / (I[..., 3].astype(np.float32) + I[..., 0] + 1); del I
+        A = albedo(I[..., :3]); nd = (I[..., 3].astype(np.float32) - I[..., 0]) / (I[..., 3].astype(np.float32) + I[..., 0] + 1); del I
         g = lambda q, m: cv2.GaussianBlur(q, (0, 0), max(.4, m / s))
         # relief
         hs = g(h, 8.0); gz, gx = np.gradient(hs, s); nl = (S[1] - gx * S[0] - gz * S[2]) / np.sqrt(1 + gx * gx + gz * gz); A /= np.clip(nl / S[1] * .82 + .18, .55, 1.25)[..., None]; del gz, gx, nl, hs
@@ -51,7 +56,7 @@ def main():
         # season: herbaceous = bright for a plant, or in a grass class; not watered
         herb = hill * smooth(.06, .115, Y) * (1 - watered); herb = np.maximum(herb, f('urban_grass', 'turf', 'airfield') * smooth(.02, .14, nd) * smooth(.08, .13, Y) * (1 - watered) * .75)
         soil = smooth(.02, -.12, nd)                       # bare ground, trails and rock keep their own colour
-        dry = Y * (1.32 - .40 * smooth(.12, .3, Y)) ; t = (herb * (1 - .7 * soil))[..., None]; A = A * (1 - t) + (dry[..., None] * TAN) * t
+        dry = Y * (1.65 - .60 * smooth(.12, .3, Y)) ; t = (herb * (1 - .7 * soil))[..., None]; A = A * (1 - t) + (dry[..., None] * TAN) * t
         t = (np.maximum(hill, .6 * town * woody) * (1 - herb) * woody)[..., None]; Yv = (A @ LUM)[..., None]; A = A * (1 - t) + (A * .72 + Yv * np.array([.30, .27, .17], np.float32)) * .93 * t
         A[..., :] = np.clip(A, .006, .62)
         # water

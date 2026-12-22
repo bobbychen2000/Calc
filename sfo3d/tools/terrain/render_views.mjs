@@ -2,6 +2,7 @@
 //   CHROMIUM_KEEP_GL_SWITCHES=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 xvfb-run -a -s "-screen 0 2560x1440x24" \
 //     env PLAYWRIGHT_MODULE=... ROOT=<sfo3d folder> OUT=<dir> W=960 H=540 FRAMES=10 VIEWS=tower,climb500 PREFIX=after node tools/terrain/render_views.mjs
 //   NOB3D=1: without the airport's building assets (much faster start; terrain work only)
+//   COST=1: after each picture the seconds per frame with parts of the land switched off (buildings, trees, their shadows, all of them), and the memory of the browser
 //   PROBE=<js expression>: evaluated in the page before the views, its value is logged
 //   PAGE=live3.html  QS=mode=snapshot&res=1&fixedres=1  VIEWS=name | x/y/z/azimuth/pitch/fov ;-separated custom views via VIEWX
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -28,5 +29,12 @@ for (const [n, v] of names) { if (!v) { log('no view', n); continue; }
   await p.evaluate(([x, y, z, az, pit, fov]) => { const D = 300, A = az * Math.PI / 180, P = pit * Math.PI / 180, c = Math.cos(P); SFO.qa.look([x + D * Math.sin(A) * c, y - D * Math.sin(P), z - D * Math.cos(A) * c], az + 180, pit, D, fov || 50); }, v);
   const a = Date.now(), n0 = +(process.env.FRAMES || 10);
   if (three) { const f = await p.evaluate(() => SFO.R.frames); await p.waitForFunction(([f, n]) => SFO.R.frames >= f + n, [f, n0], { polling: 100 }); } else await p.waitForTimeout(+(process.env.SETTLE || 6000));
-  const f = path.join(OUT, `${PRE}_${n}.png`); await p.screenshot({ path: f }); log(n, ((Date.now() - a) / n0 / 1000).toFixed(2), 's/frame', f, three ? await p.evaluate(() => JSON.stringify(SFO.R.debugInfo ? SFO.R.debugInfo() : {}).slice(0, 260)) : ''); }
+  const f = path.join(OUT, `${PRE}_${n}.png`); await p.screenshot({ path: f }); log(n, ((Date.now() - a) / n0 / 1000).toFixed(2), 's/frame', f, three ? await p.evaluate(() => JSON.stringify(SFO.R.debugInfo ? SFO.R.debugInfo() : {}).slice(0, 260)) : ''); if (process.env.COST) await cost(n); }
 await b.close(); srv.close(); process.exit(0);
+// seconds per frame with parts switched off: the median of n frames each, in one session, so the variants can be compared with each other
+async function cost(name) {
+  const V = { all: '', 'no buildings': 'C.m.forEach(q => { if (!/trees/.test(q.name)) q.material.visible = false; })', 'no trees': 'C.m.forEach(q => { if (/trees/.test(q.name)) q.material.visible = false; })', 'no city shadows': 'C.m.forEach(q => { q.castShadow = false; })', 'no city': 'C.g.visible = false', 'all again': '' }, n = +(process.env.COSTN || 8), r = {};
+  for (const [k, js] of Object.entries(V)) r[k] = await p.evaluate(async ([js, n]) => { const g = SFO.R.city.group, C = { g, m: g.children }; g.visible = true; g.children.forEach(q => { q.material.visible = true; q.castShadow = true; }); eval(js); const t = []; let f = SFO.R.frames, a = performance.now(); while (t.length < n + 2) { await new Promise(requestAnimationFrame); if (SFO.R.frames > f) { const b = performance.now(); t.push((b - a) / (SFO.R.frames - f)); f = SFO.R.frames; a = b; } } g.visible = true; g.children.forEach(q => { q.material.visible = true; q.castShadow = true; }); const u = t.slice(2).sort((x, y) => x - y); return +(u[u.length >> 1] / 1000).toFixed(2); }, [js, n]);
+  const kids = (q) => { let o = []; for (const d of fs.readdirSync('/proc')) if (/^\d+$/.test(d)) try { const st = fs.readFileSync(`/proc/${d}/stat`, 'utf8'); if (+st.slice(st.lastIndexOf(')') + 2).split(' ')[1] === q) o.push(+d, ...kids(+d)); } catch (e) { } return o; }; let rss = [0, 0]; for (const c of kids(process.pid)) try { const m = +/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${c}/status`, 'utf8'))[1] / 1048576; rss[0] += m; rss[1] = Math.max(rss[1], m); } catch (e) { }
+  log('cost', name, JSON.stringify(r), `memory of the browser ${rss[0].toFixed(1)} GB, largest process ${rss[1].toFixed(1)} GB`);
+}

@@ -11,7 +11,7 @@
     -1723.2,
     -173.2
    ],
-   "bytes": 2389882
+   "bytes": 2282798
   },
   {
    "file": "land_1.webp",
@@ -22,7 +22,7 @@
     2265.2,
     2565.2
    ],
-   "bytes": 1122976
+   "bytes": 1069998
   },
   {
    "file": "land_2.webp",
@@ -33,7 +33,7 @@
     -1646.4,
     653.6
    ],
-   "bytes": 3488494
+   "bytes": 3367920
   },
   {
    "file": "land_3.webp",
@@ -44,7 +44,7 @@
     -1272.0,
     2688.0
    ],
-   "bytes": 2491328
+   "bytes": 2398704
   },
   {
    "file": "land_4.webp",
@@ -55,7 +55,7 @@
     10288.0,
     13588.0
    ],
-   "bytes": 2814106
+   "bytes": 2718564
   },
   {
    "file": "land_5.webp",
@@ -66,7 +66,7 @@
     13781.28,
     15581.28
    ],
-   "bytes": 1601184
+   "bytes": 1535686
   }
  ],
  "src": "USDA NAIP 2024 (public domain; USDA Farm Production and Conservation - Business Center, Geospatial Enterprise Operations), processed: radiometry, relief, shadows, season (tools/terrain/build_land.py)"

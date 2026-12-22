@@ -29,7 +29,7 @@ export class City {
       for (let k = 0; k < C[c + 2]; k++) {
         const f = hd[h * 5], kind = f & 15, nr = f >> 5, n0 = hd[h * 5 + 1], n = hd[h * 5 + 2], nt = hd[h * 5 + 3], base = hd[h * 5 + 4] * HQ + H0; const rings = []; let left = n0; for (let i = 1; i < nr; i++) { rings.push(hd[(h + i) * 5]); left -= hd[(h + i) * 5]; } rings.push(left); h += nr;
         let top = 0, lo = 1e9; for (let i = 0; i < n; i++) { const y = Y[v + i] * HQ + H0; if (y > top) top = y; if (i < n0 && y < lo) lo = y; } if (kind !== 5) id++;
-        const G = B[kind === 0 || kind === 5 && top - base < 4 ? 0 : 1], r = hash(id), pal = kind === 0 ? HOUSE : kind === 1 ? HOUSE : kind === 2 ? WORKS : OFFICE; const w = kind === 5 ? [.42, .42, .41] : pal[Math.floor(r * pal.length)], g = 0.88 + 0.24 * hash(id + 7919);
+        const G = B[kind === 0 || kind === 5 && top - base < 4 ? 0 : 1], r = hash(id), pal = kind === 0 ? HOUSE : kind === 1 ? HOUSE : kind === 2 ? WORKS : OFFICE; const w = kind === 5 ? [.42, .42, .41] : pal[Math.floor(r * pal.length)], g = 0.68 + 0.24 * hash(id + 7919);
         const flat = top - lo < 0.12 && kind > 0, par = flat ? (kind === 5 ? 0 : 0.7) : 0, seed = Math.floor(hash(id + 104729) * 255), foot = kind === 5 ? base : footOf(T, xz, v, n0, ox, oz, base), col = [w[0] * g, w[1] * g, w[2] * g]; const a = G.n;
         // walls: ring at the top (raised by a parapet on flat roofs), ring at the foot; roof vertices of their own when there is a parapet
         for (let i = 0; i < n0; i++) { const x = xz[(v + i) * 2] / 10, z = xz[(v + i) * 2 + 1] / 10, y = Y[v + i] * HQ + H0; G.v(x, y + par, z, col, kind, seed, base + 0.5, y); G.v(x, foot, z, col, kind, seed, base + 0.5, y); }
@@ -46,7 +46,7 @@ export class City {
       const n = C[c + 2], ox = F.head.x0 + C[c] * CH, oz = F.head.z0 + C[c + 1] * CH; const im = new THREE.InstancedMesh(lods[0], mat, n); let top = -1e9, lo = 1e9;
       for (let i = 0; i < n; i++, o++) { const x = P[o * 2] / 10, z = P[o * 2 + 1] / 10, h = Z[o * 2] / 5, r = Z[o * 2 + 1] / 20, y = T.meshY(ox + x, oz + z); q.setFromAxisAngle(up, hash(o) * 6.283); M.compose(p.set(x, y, z), q, s.set(r * 1.12, h, r * 1.12)); im.setMatrixAt(i, M); if (y + h > top) top = y + h; if (y < lo) lo = y;
         // the crown colour as imaged from above (sunlit side), held inside the range of living foliage
-        let a = (K[o * 3] / 255) ** 2, b = (K[o * 3 + 1] / 255) ** 2, d = (K[o * 3 + 2] / 255) ** 2; const Y = Math.max(.02, .3 * a + .6 * b + .1 * d), g = Math.min(.085, Math.max(.034, Y * .8)) / Y; a *= g; b *= g; d *= g; const m = Math.max(a, b * .72); im.setColorAt(i, col.setRGB(Math.min(m, b * 1.12), Math.max(b, .035), Math.min(d, b * .68))); }
+        let a = (K[o * 3] / 255) ** 2, b = (K[o * 3 + 1] / 255) ** 2, d = (K[o * 3 + 2] / 255) ** 2; const Y = Math.max(.02, .3 * a + .6 * b + .1 * d), g = Math.min(.105, Math.max(.05, Y * 1.1)) / Y; a *= g; b *= g; d *= g; const m = Math.max(a, b * .72); im.setColorAt(i, col.setRGB(Math.min(m, b * 1.12), Math.max(b, .045), Math.min(d, b * .68))); }
       const box = new THREE.Box3(new THREE.Vector3(-8, lo, -8), new THREE.Vector3(CH + 8, top, CH + 8)); im.boundingBox = box; im.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       const L = lods.map((g, k) => { if (!k) return im; const m = new THREE.InstancedMesh(g, mat, n); m.instanceMatrix = im.instanceMatrix; m.instanceColor = im.instanceColor; m.boundingBox = box; m.boundingSphere = im.boundingSphere; return m; });
       for (const m of L) { m.position.set(ox, 0, oz); m.updateMatrix(); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.name = 'city-trees'; m.visible = false; this.group.add(m); }
@@ -92,7 +92,9 @@ function buildingMaterial(world, { noiseTex, night, Q }) {
     const wp = positionWorld, up = abs(N.y), isRoof = smoothstep(.25, .35, up).toVar(); const kind = floor(H.z.add(.5)).toVar(), seed = W.w;
     // roof: as imaged from above, gravel / shingle grain close up
     const px = length(fwidth(wp)).toVar(); const grain = texture(noiseTex, wp.xz.mul(.31)).r.mul(.5).add(texture(noiseTex, wp.xz.mul(1.3)).g.mul(.5)).sub(.5).mul(float(1).sub(smoothstep(.15, .8, px))).mul(.35).add(1);
-    const roofC = (land ? landAt(land, wp.xz).rgb : vec3(.3, .29, .27)).mul(grain);
+    const roof0 = (land ? landAt(land, wp.xz).rgb : vec3(.3, .29, .27)).mul(grain).toVar();
+    // white membrane roofs are clipped in the survey: soiling and ponding stains at 60, 14 and 4 m (inferred)
+    const st = texture(noiseTex, wp.xz.mul(.0042)).r.mul(.45).add(texture(noiseTex, wp.xz.mul(.018).add(.37)).g.mul(.35)).add(texture(noiseTex, wp.xz.mul(.066)).b.mul(.2)); const roofC = roof0.mul(mix(vec3(1), mix(vec3(.60, .585, .55), vec3(1.02), smoothstep(.36, .62, st)), smoothstep(.30, .46, roof0.g)));
     // wall coordinates: along the wall, height above the ground at the foot
     const tx = normalize(vec2(N.z.negate(), N.x).add(vec2(1e-5, 0))); const u = wp.x.mul(tx.x).add(wp.z.mul(tx.y)).toVar(), h = wp.y.sub(H.x).toVar(); const col = W.xyz.mul(W.xyz).toVar(); const fu = max(fwidth(u), 1e-3), fh = max(fwidth(h), 1e-3);
     // box-filtered periodic bar: share of the pixel inside [a, b] of a pattern of period P
