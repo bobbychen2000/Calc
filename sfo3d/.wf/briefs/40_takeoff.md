@@ -35,3 +35,14 @@ Known flaw to fix for it: the registration painted on the 787 livery is N61115, 
 - Weather is observed and constant over both films: FEW008 BKN200, 10SM, wind 030-060 at 3-5 kt (5-minute observations 20:30-22:05Z). Keep it; do not switch to a clear sky. Today's hard-edged
   clouds are being replaced.
 - Building units load one by one (20-70 s of compilation each here): a frame counts only when every unit in view has its detailed model, never the plain box.
+
+## Update 22 Dec 2026, 10:00Z (read this before the shot list)
+- Landside (hangars, United base, AirTrain end, garages) and the corrected ground under it are merged on `claude/sfo-live-3d-handoff-er667m` (758159e1 and later). Merge that
+  branch before you frame shots. The new clouds (thin cirrus, a few scraps far away) follow soon and change only the sky and the depth of the shadows (deeper).
+- The film will be rendered on several cloud machines at once (a pilot gave bit-identical pictures on a second machine). Measured there at 2560x1440: 8.6 s per copy
+  (sub-frame) over the field, about 6 minutes of start and lead-in per session, some 100 to 170 copies per session (memory limit of the container: 13.7 GB, MEM_FLOOR_MB=3200).
+- So the number of COPIES is the budget, not the number of frames: keep the whole film at or below about 10,000 copies (`film.mjs plan` prints it) for about 3,960 frames.
+  Ways that do not hurt: up to 8 to 10 px between copies where the background streaks and nothing in it is read (6 px stays for the aircraft and for slow pans),
+  a shorter shutter (0.35 to 0.4) in fast pans, tyres and fans only where they are large in the picture. Do not drop the crash zooms, the detail shots or the gear shot for it.
+- Animatic and stills run on this machine under the lock as before. Commit the shot list as soon as it passes the camera gate and send the first good 1440p stills early:
+  the owner asked for pictures as they are ready (put them in `/tmp/claude-0/s/335132543821/scratchpad/wf/takeoff/stills/`).
