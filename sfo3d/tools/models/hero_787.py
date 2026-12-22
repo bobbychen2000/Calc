@@ -168,15 +168,16 @@ def engine(G, zc, sub):
     G.grid(P, axis, 'paint', 2, N=N, rows=slice(ln - 1, None), part='eng', sub=sub, grp=('cowl', sub), Q=q)
     # fan case: throat -> fan -> dark ring with the outlet guide vanes' shadow behind the blades
     ab = np.array([0.55, 0.75, 1.0, 1.25, 1.42]); rb = np.array([R_THROAT, 1.374, 1.392, 1.413, 1.425])
-    t1, t2 = th[::2], th[::4]; Pb = ring(zc, ab, rb, t1); G.grid(Pb, inward, 'liner', 2)
+    t1, t2 = th[::2], th[::4]                                             # (the coarser dark discs reach a few mm into the walls: no light at the joint)
+    Pb = ring(zc, ab, rb, t1); G.grid(Pb, inward, 'liner', 2)
     G.grid(ring(zc, np.array([1.42, 1.9, 2.45]), np.full(3, 1.425), t1), inward, 'case', 2)
-    G.grid(ring(zc, np.full(3, 2.45), np.array([1.425, 0.95, 0.44]), t2, False), fwd, 'dark', 2)
+    G.grid(ring(zc, np.full(3, 2.45), np.array([1.433, 0.95, 0.44]), t2, False), fwd, 'dark', 2)
     # fan nozzle: edge (thickness 1.8 cm, inf), inner wall, dark ring at its front
     Pe = np.stack([P[-1], P[-1] - 0.018 * axis(P[-1]) / np.linalg.norm(axis(P[-1]), axis=-1, keepdims=True)]); G.grid(Pe, aft, 'nozzle', 2, N=np.broadcast_to([-1.0, 0, 0], Pe.shape))
     An = np.stack([3.1 + (aE - 3.1) * t for t in (0, 0.35, 0.65, 0.88, 1.0)]); rn = np.interp(An, [3.1, 4.2, 4.9], [1.64, 1.66, 1.62]); k = smooth((An - 4.3) / 0.9)
     Rn = rn * (1 - k) + (cowl_r(An) - 0.018) * k; Rn[-1] = R[-1] - 0.018
     Pn = ring(zc, An, Rn, th); G.grid(Pn, inward, 'nozzle', 2, wrap=True, N=None)
-    G.grid(ring(zc, np.full(2, 3.1), np.array([1.64, 1.05]), t2, False), aft, 'dark', 2)
+    G.grid(ring(zc, np.full(2, 3.1), np.array([1.65, 1.05]), t2, False), aft, 'dark', 2)
     # core cowl (metal), core nozzle (heat-tinted), its inner wall, the plug (obs: nozzle exit 6.3 m aft of the lip with r 0.70,
     # plug r 0.52 there, plug tip at 7.9 m; the rest inf)
     fc = PchipInterpolator([3.1, 3.9, 4.6, 5.2, 5.75, 6.3], [1.06, 1.11, 1.07, 0.955, 0.825, 0.70])
@@ -184,7 +185,7 @@ def engine(G, zc, sub):
     G.grid(Pc, axis, 'core', 2, N=Nc, rows=slice(0, 10)); G.grid(Pc, axis, 'hot', 2, N=Nc, rows=slice(9, None))
     Pr = ring(zc, np.full(2, 6.3), np.array([0.70, 0.686]), t1, False); G.grid(Pr, aft, 'hot', 2, N=np.broadcast_to([-1.0, 0, 0], Pr.shape))
     G.grid(ring(zc, np.array([6.3, 6.0, 5.6]), np.array([0.686, 0.715, 0.73]), t1, False), inward, 'hotin', 2)
-    G.grid(ring(zc, np.full(2, 5.6), np.array([0.73, 0.40]), t2, False), aft, 'dark', 2)
+    G.grid(ring(zc, np.full(2, 5.6), np.array([0.738, 0.40]), t2, False), aft, 'dark', 2)
     fp = CubicSpline([5.6, 6.0, 6.3, 6.8, 7.3, 7.7, 7.85], [0.50, 0.535, 0.52, 0.40, 0.225, 0.075, 0.02])
     ap = np.concatenate([np.linspace(5.6, 7.7, 12), [7.78, 7.85, 7.862]]); rp = np.maximum(fp(np.minimum(ap, 7.85)), 0); rp[-1] = 0.0
     G.grid(ring(zc, ap, rp, t1, False), axis, 'hot', 2)
@@ -526,6 +527,7 @@ def build_mesh():
         if name in ids: return ids[name]
         d = dict(kind='paint', color=[1.0, 1.0, 1.0], rough=0.35, metal=0.0) if name == 'paint' else MATS[name]
         m['new_mats'].append(dict(kind=d['kind'], zone=zone, tex=-1, white=0.9, color=d['color'], rough=d['rough'], metal=d['metal'], alphaTest=False)); ids[name] = len(m['new_mats']) - 1; return ids[name]
+    round_nose(m)
     P2, N2, UV2, Z2, Q2, T2 = G.arrays(); n0 = len(m['pos']); k0 = len(m['idx'])
     tmn = np.array([mat_id(t[0], int(Z2[T2[i, 0]])) for i, t in enumerate(G.tri)], np.int32)
     m['pos'] = np.concatenate([m['pos'], P2]); m['nrm'] = np.concatenate([m['nrm'], N2]); m['uv'] = np.concatenate([m['uv'], UV2]); m['zone'] = np.concatenate([m['zone'], Z2.astype(m['zone'].dtype)])
@@ -536,6 +538,8 @@ def build_mesh():
 
 
 # ------------------------------------------------------------------------------------------------ atlas
+atlas.BAND_EPS = 0.0018        # the plug bands of the unstretched type (787-8) are as narrow as the 0.9 mm steps of the vertex format allow (they were 20 mm:
+# a bright slit through the title and a window, their long texture pressed into less than a pixel)
 if 'wroot' not in atlas.PARTS: atlas.PARTS.append('wroot'); atlas.PID['wroot'] = len(atlas.PARTS) - 1
 Z_ROOT = 4.30                  # the app paints wing-textured skin inside the fuselage's envelope (|z| < 1.12 x 3.82) with the livery's plain
 # fuselage colours and stripe; there the wing's own skin goes into the atlas, with its own look
@@ -577,6 +581,83 @@ def fuselage_line(P, idx, L):
         if not ys: continue
         Y = np.array(ys); c = Y[Y[:, 1] < max(0.35, 0.12 * Y[:, 1].max())]; c = c if len(c) else Y; top[i], bot[i] = c[:, 0].max(), c[:, 0].min()
     ok = ~np.isnan(top); top = np.interp(s, s[ok], top[ok]); bot = np.interp(s, s[ok], bot[ok]); return s, top, bot
+
+
+def round_nose(m, x1=-57.0, ang=4.5, rounds=2):
+    """the coarse facets of the fuselage (16 to 18 deg from one to the next: letters and the line had a corner at each) made round: every edge between two smooth
+    outer-skin triangles whose end normals differ by more than ang is split at the point of the cubic edge curve through the
+    source's own vertices (point-normal triangles). The vertices of the source stay where they are; open edges, creases and the
+    window frames stay straight, so nothing opens. The painted line follows this skin without a corner at each facet"""
+    from collections import defaultdict
+    from scipy.spatial import cKDTree
+    P, N, UV, Z, I, tm = (np.array(m[k]) for k in ('pos', 'nrm', 'uv', 'zone', 'idx', 'tri_mat')); s_, t_, b_ = fuselage_line(P, I, m['head']['dims']['L']); lab = components(P, I)
+    def outer(I_, own):
+        A, B, C = P[I_[:, 0]], P[I_[:, 1]], P[I_[:, 2]]; F = np.cross(B - A, C - A); ar = np.linalg.norm(F, axis=1); F = F / np.maximum(ar, 1e-12)[:, None]; M = (A + B + C) / 3; yc = np.interp(-M[:, 0], s_, (t_ + b_) / 2)
+        r = np.stack([np.zeros(len(M)), M[:, 1] - yc, M[:, 2]], 1); r /= np.maximum(np.linalg.norm(r, axis=1), 1e-6)[:, None]; r[:, 0] = np.clip(1 - (-M[:, 0]) / 2.5, 0, 1) * 1.5
+        X = P[I_][:, :, 0]; return own & (ar > 1e-8) & ((F * r).sum(1) > 0.15) & (X.min(1) > x1), F, ar, M
+    body = lab[np.where((Z[I[:, 0]] == 0) & (P[I][:, :, 0].max(1) > -0.3))[0]]; body = np.bincount(body).argmax(); own = (lab == body) & (Z[I[:, 0]] == 0)
+    o, F, ar, M = outer(I, own)
+    # panel corners of the nose underside that miss each other by up to 2 cm are brought together, edges that pass a corner get it
+    v = np.unique(I[o]); v = v[(P[v, 1] < -1.5) & (P[v, 0] > -6.5)]; up = {int(a): int(a) for a in v}
+    def root(a):
+        while up[a] != a: a = up[a]
+        return a
+    for a, b in cKDTree(P[v]).query_pairs(0.025): up[root(int(v[a]))] = root(int(v[b]))
+    g = defaultdict(list)
+    for a in up: g[root(a)].append(a)
+    mv = max(np.linalg.norm(P[q] - P[q].mean(0), axis=1).max() for q in g.values())
+    for q in g.values(): P[q] = P[q].mean(0)
+    ns = 0
+    for _ in range(6):
+        w = np.unique(np.round(P / 0.0005).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1); E = defaultdict(list); o = outer(I, own)[0]
+        for t in np.where(o)[0]:
+            for i in range(3): a, b = w[I[t, i]], w[I[t, (i + 1) % 3]]; E[(min(a, b), max(a, b))].append((t, i))
+        v = np.unique(I[o]); v = v[(P[v, 1] < -1.5) & (P[v, 0] > -6.5)]; done, new, newm = set(), [], []
+        for q in E.values():
+            t, i = q[0]
+            if len(q) > 1 or t in done: continue
+            a, b, c = I[t, i], I[t, (i + 1) % 3], I[t, (i + 2) % 3]; e = P[b] - P[a]; L = np.linalg.norm(e)
+            if L < 0.05 or P[a, 1] > -1.5: continue
+            u = (P[v] - P[a]) @ e / L / L; d = np.linalg.norm(P[v] - P[a] - u[:, None] * e, axis=1); k = np.where((d < 0.02) & (u * L > 0.03) & ((1 - u) * L > 0.03))[0]
+            if not len(k): continue
+            k = k[np.argmin(np.abs(u[k] - 0.5))]; j = len(P); P = np.vstack([P, P[v[k]]]); n = N[a] * (1 - u[k]) + N[b] * u[k]; N = np.vstack([N, n / np.linalg.norm(n)]); UV = np.vstack([UV, UV[a] * (1 - u[k]) + UV[b] * u[k]]); Z = np.append(Z, Z[a])
+            I[t] = (a, j, c); new.append((j, b, c)); newm.append(t); done.add(t); ns += 1
+        if not new: break
+        I = np.vstack([I, new]); tm = np.append(tm, tm[newm]); own = np.append(own, own[newm])
+    n0 = len(I)
+    for it in range(rounds):
+        o, F, ar, M = outer(I, own); w = np.unique(np.round(P / 0.0005).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
+        if it == 0: WN = np.zeros((w.max() + 1, 3)); ow = w; np.add.at(WN, w[I[o]].reshape(-1), np.repeat(F[o] * ar[o][:, None], 3, 0)); WN /= np.maximum(np.linalg.norm(WN, axis=1), 1e-9)[:, None]; pn = WN[w]
+        # not the flight deck's glazing and its frames, nor the flat keel facet aft of the nose (skin_check.mjs measures 5 cm above it)
+        sel = o & ((M[:, 1] < 0.15) | (M[:, 0] < -4.4)) & ((M[:, 0] > -10) | (M[:, 1] > np.interp(-M[:, 0], s_, b_) + 0.2)); E = defaultdict(list)
+        for t in np.where(o)[0]:
+            for i in range(3): a, b = w[I[t, i]], w[I[t, (i + 1) % 3]]; E[(min(a, b), max(a, b))].append((t, i))
+        cut = {}
+        for q in E.values():
+            if len(q) != 2 or not (sel[q[0][0]] and sel[q[1][0]]) or F[q[0][0]] @ F[q[1][0]] < 0.82: continue
+            t, i = q[0]; a, b = I[t, i], I[t, (i + 1) % 3]
+            if pn[a] @ pn[b] > math.cos(math.radians(ang)) or np.linalg.norm(P[a] - P[b]) < 0.10: continue
+            e = P[b] - P[a]; d = -((e @ pn[a]) * pn[a] - (e @ pn[b]) * pn[b]) / 8; l = np.linalg.norm(d); d *= min(1, 0.06 / max(l, 1e-9)); mid = (P[a] + P[b]) / 2 + d
+            s2 = pn[a] + pn[b]; h = s2 - 2 * (e @ s2) / (e @ e) * e; h = s2 + 2 * h / np.linalg.norm(h); h /= np.linalg.norm(h)
+            for t, i in q: cut[(t, i)] = (mid, h)
+        nv, new, newm, keep = {}, [], [], np.ones(len(I), bool); aP, aN, aU, aZ, aW = [], [], [], [], []
+        def vert(i, j, mid, h):
+            k = (min(i, j), max(i, j))
+            if k not in nv: nv[k] = len(P) + len(aP); n = N[i] + N[j]; aP.append(mid); aN.append(n / np.linalg.norm(n)); aU.append((UV[i] + UV[j]) / 2); aZ.append(Z[i]); aW.append(h)
+            return nv[k]
+        for t in sorted({t for t, _ in cut}):
+            q = [i for i in range(3) if (t, i) in cut]; T = I[t]; V = {i: vert(int(T[i]), int(T[(i + 1) % 3]), *cut[(t, i)]) for i in q}; keep[t] = False
+            if len(q) == 3: r = [(T[0], V[0], V[2]), (V[0], T[1], V[1]), (V[2], V[1], T[2]), (V[0], V[1], V[2])]
+            elif len(q) == 1: i = q[0]; a, b, c = T[i], T[(i + 1) % 3], T[(i + 2) % 3]; r = [(a, V[i], c), (V[i], b, c)]
+            else:
+                i = q[0] if (q[0] + 1) % 3 == q[1] else q[1]; j = (i + 1) % 3; a, b, c = T[i], T[j], T[(i + 2) % 3]; r = [(V[i], b, V[j])]             # corner b between the two cut edges
+                pos = lambda k: P[k] if k < len(P) else aP[k - len(P)]
+                r += [(a, V[i], V[j]), (a, V[j], c)] if np.linalg.norm(pos(a) - pos(V[j])) < np.linalg.norm(pos(c) - pos(V[i])) else [(a, V[i], c), (V[i], V[j], c)]
+            new += r; newm += [t] * len(r)
+        if not new: break
+        P, N, UV, Z, pn = np.vstack([P, aP]), np.vstack([N, aN]), np.vstack([UV, aU]), np.append(Z, aZ), np.vstack([pn, aW]); I = np.vstack([I[keep], np.array(new, I.dtype)]); tm = np.concatenate([tm[keep], tm[newm]]); own = np.concatenate([own[keep], own[newm]])
+    print(f'  fuselage rounded: corners joined within {1000 * mv:.0f} mm, {ns} edges given a corner, {n0} -> {len(I)} triangles')
+    m.update(pos=P.astype(m['pos'].dtype), nrm=N.astype(m['nrm'].dtype), uv=UV.astype(m['uv'].dtype), zone=Z.astype(m['zone'].dtype), idx=I.astype(m['idx'].dtype), tri_mat=tm.astype(m['tri_mat'].dtype))
 
 
 def seal_seams(P, N, T, sel, w=0.015, sink=0.004):
@@ -810,6 +891,7 @@ class HeroCanvas(Canvas):
             n = self.nrm[q] * np.stack([sg * sg, sg * sg, sg], 1); c = tree.query(p)[1]; b = np.cross(T[c], n); b /= np.maximum(np.linalg.norm(b, axis=1, keepdims=True), 1e-3); dz = ((p - Q[c]) * b).sum(1); b[:, 2] *= sg
             tz = np.maximum(np.hypot(b[:, 1] * self.dyu[q] - b[:, 0] * self.dsu[q] + b[:, 2] * self.dzu[q], b[:, 1] * self.dyv[q] - b[:, 0] * self.dsv[q] + b[:, 2] * self.dzv[q]), 1e-4)
             d[q] = d[q] * w[q] + dz * (1 - w[q]); t[q] = t[q] * w[q] + tz * (1 - w[q])
+            f = self.s < -Q[:, 0].max() - 0.3; d[f] = 10.0; t[f] = 1.0           # ahead of the crossing there is no line (it left a small arc on the radome)
         return d, t
 
     def below(self, ycurve, color, where=None, soft=0.0):

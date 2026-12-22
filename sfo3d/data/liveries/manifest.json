@@ -131,7 +131,7 @@
   {
    "brand": "AAL",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -145,9 +145,9 @@
      "file": "AAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 101198,
-      "mid": 43752,
-      "lo": 19582
+      "hi": 101666,
+      "mid": 43272,
+      "lo": 19334
      }
     }
    ],
@@ -162,9 +162,9 @@
    "file": "AAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 97462,
-    "mid": 41958,
-    "lo": 18744
+    "hi": 97374,
+    "mid": 40544,
+    "lo": 17882
    }
   },
   {
@@ -314,7 +314,7 @@
   {
    "brand": "ACA",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -327,9 +327,9 @@
    "file": "ACA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 69176,
-    "mid": 31168,
-    "lo": 15002
+    "hi": 69886,
+    "mid": 31446,
+    "lo": 15026
    }
   },
   {
@@ -538,7 +538,7 @@
   {
    "brand": "AMX",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -551,9 +551,9 @@
    "file": "AMX/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 89088,
-    "mid": 38792,
-    "lo": 17222
+    "hi": 91046,
+    "mid": 37492,
+    "lo": 17008
    }
   },
   {
@@ -580,7 +580,7 @@
   {
    "brand": "ANA",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -594,9 +594,9 @@
      "file": "ANA/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 94230,
-      "mid": 39808,
-      "lo": 18206
+      "hi": 95084,
+      "mid": 40034,
+      "lo": 18168
      }
     }
    ],
@@ -611,15 +611,15 @@
    "file": "ANA/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 89054,
-    "mid": 37860,
-    "lo": 17096
+    "hi": 86192,
+    "mid": 36376,
+    "lo": 16698
    }
   },
   {
    "brand": "ANZ",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -632,15 +632,15 @@
    "file": "ANZ/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 51694,
-    "mid": 24614,
-    "lo": 11646
+    "hi": 54144,
+    "mid": 24714,
+    "lo": 12216
    }
   },
   {
    "brand": "APZ",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -653,9 +653,9 @@
    "file": "APZ/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 43222,
-    "mid": 20128,
-    "lo": 9534
+    "hi": 44176,
+    "mid": 20076,
+    "lo": 9926
    }
   },
   {
@@ -1005,7 +1005,7 @@
   {
    "brand": "CSN",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -1018,9 +1018,9 @@
    "file": "CSN/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 76384,
-    "mid": 33372,
-    "lo": 15276
+    "hi": 77456,
+    "mid": 33608,
+    "lo": 15330
    }
   },
   {
@@ -1488,7 +1488,7 @@
   {
    "brand": "EVA",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -1501,9 +1501,9 @@
    "file": "EVA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 85200,
-    "mid": 37072,
-    "lo": 17168
+    "hi": 86760,
+    "mid": 37198,
+    "lo": 17774
    }
   },
   {
@@ -1899,7 +1899,7 @@
   {
    "brand": "JAL",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -1913,9 +1913,9 @@
      "file": "JAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 75568,
-      "mid": 32414,
-      "lo": 14304
+      "hi": 73228,
+      "mid": 31362,
+      "lo": 14280
      }
     }
    ],
@@ -1930,9 +1930,9 @@
    "file": "JAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 65974,
-    "mid": 29448,
-    "lo": 13244
+    "hi": 64576,
+    "mid": 27626,
+    "lo": 12598
    }
   },
   {
@@ -2040,7 +2040,7 @@
   {
    "brand": "KAL",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2054,9 +2054,9 @@
      "file": "KAL/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 72018,
-      "mid": 32894,
-      "lo": 15616
+      "hi": 71172,
+      "mid": 32446,
+      "lo": 15762
      }
     }
    ],
@@ -2071,15 +2071,15 @@
    "file": "KAL/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 71414,
-    "mid": 31538,
-    "lo": 15440
+    "hi": 70850,
+    "mid": 31856,
+    "lo": 15350
    }
   },
   {
    "brand": "KLM",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2093,9 +2093,9 @@
      "file": "KLM/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 73632,
-      "mid": 32976,
-      "lo": 15810
+      "hi": 74674,
+      "mid": 34058,
+      "lo": 15624
      }
     }
    ],
@@ -2110,15 +2110,15 @@
    "file": "KLM/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 75402,
-    "mid": 33708,
-    "lo": 15800
+    "hi": 76738,
+    "mid": 34296,
+    "lo": 15910
    }
   },
   {
    "brand": "LOT",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2132,9 +2132,9 @@
      "file": "LOT/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 56036,
-      "mid": 24966,
-      "lo": 11792
+      "hi": 55994,
+      "mid": 24462,
+      "lo": 11782
      }
     }
    ],
@@ -2149,9 +2149,9 @@
    "file": "LOT/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 52274,
-    "mid": 23694,
-    "lo": 10984
+    "hi": 51200,
+    "mid": 22114,
+    "lo": 10624
    }
   },
   {
@@ -2220,7 +2220,7 @@
   {
    "brand": "QFA",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -2233,9 +2233,9 @@
    "file": "QFA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 56118,
-    "mid": 25642,
-    "lo": 12648
+    "hi": 56878,
+    "mid": 25570,
+    "lo": 13048
    }
   },
   {
@@ -2486,7 +2486,7 @@
   {
    "brand": "THY",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -2499,15 +2499,15 @@
    "file": "THY/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 69612,
-    "mid": 31638,
-    "lo": 15122
+    "hi": 70620,
+    "mid": 31404,
+    "lo": 15792
    }
   },
   {
    "brand": "TZP",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b788"
@@ -2520,9 +2520,9 @@
    "file": "TZP/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 62546,
-    "mid": 28618,
-    "lo": 13050
+    "hi": 62118,
+    "mid": 27288,
+    "lo": 12528
    }
   },
   {
@@ -2789,7 +2789,7 @@
   {
    "brand": "UAL",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2803,9 +2803,9 @@
      "file": "UAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 243046,
-      "mid": 47874,
-      "lo": 20958
+      "hi": 235988,
+      "mid": 45924,
+      "lo": 20580
      }
     },
     {
@@ -2820,9 +2820,9 @@
      "file": "UAL/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 248718,
-      "mid": 49102,
-      "lo": 21686
+      "hi": 240498,
+      "mid": 47486,
+      "lo": 21376
      }
     }
    ],
@@ -2837,9 +2837,9 @@
    "file": "UAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 239532,
-    "mid": 46184,
-    "lo": 19970
+    "hi": 225764,
+    "mid": 43042,
+    "lo": 19388
    }
   },
   {
@@ -3137,7 +3137,7 @@
   {
    "brand": "VIR",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -3150,9 +3150,9 @@
    "file": "VIR/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 73172,
-    "mid": 31928,
-    "lo": 14962
+    "hi": 72618,
+    "mid": 31754,
+    "lo": 14804
    }
   },
   {
@@ -3274,7 +3274,7 @@
   {
    "brand": "WJA",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -3287,9 +3287,9 @@
    "file": "WJA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 76220,
-    "mid": 34170,
-    "lo": 16408
+    "hi": 76910,
+    "mid": 34082,
+    "lo": 16834
    }
   },
   {
@@ -3663,7 +3663,7 @@
   {
    "brand": "_N",
    "model": "b788",
-   "pxm": 51.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -3677,9 +3677,9 @@
      "file": "_N/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 36798,
-      "mid": 16232,
-      "lo": 7836
+      "hi": 36370,
+      "mid": 16320,
+      "lo": 7822
      }
     }
    ],
@@ -3694,9 +3694,9 @@
    "file": "_N/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 34694,
-    "mid": 15344,
-    "lo": 7416
+    "hi": 35384,
+    "mid": 15212,
+    "lo": 7570
    }
   },
   {
