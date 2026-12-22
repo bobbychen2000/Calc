@@ -70,7 +70,7 @@ if span('pulse'):
     for s, d, c in P: r, n = CH[c]; [chorus('pad', s, d, m, 0.06, 0.6) for m in n]; key(s, motif[c][0], 0.15, -0.2); key(s + 3 * B, motif[c][1] - 12, 0.11, 0.2)
     t = t0; i = 0
     while t < t1 - 1e-6: r = CH[at(t)][0]; e = adsr(int(0.16 * SR), 0.005, 0.2, 0.4, 0.12); put('bass', t, saw(hz(r), len(e)) * e + 0.8 * np.sin(2 * np.pi * hz(r) * np.arange(len(e)) / SR) * e, 0.17); kick(t, 0.42 if t < mid else 0.6) if i % 2 == 0 else None; put('drum', t + B / 2, HAT, 0.05 if t < mid else 0.09, 0.3); put('drum', t, CLAP, 0.07) if t >= mid and i % 4 == 2 else None; t += B / 2; i += 1
-    swell(t1, 0.25)
+    swell(t1, 0.17)
 if span('hold'):
     P = bars('hold', ['Bb9', 'Gm', 'Asus', 'Asus'], 2 * BAR); t0, t1 = span('hold'); auto('pad', (t0, 1500), (t1, 700)); auto('arp', (t0, 2200), (t1, 500))
     for s, d, c in P: r, n = CH[c]; [chorus('pad', s, d, m, 0.075, 0.8) for m in n]; chorus('pad', s, d, r, 0.10, 0.5, 1.5, 3, 0.05, 0.2); key(s, n[-1] + 12, 0.18, 0.1); key(s + 4 * B, n[-2] + 12, 0.13, -0.2)
@@ -81,9 +81,9 @@ if span('tension'):
     n = int((t1 - t0) / B)
     for i in range(n): w = i / n; tom(t0 + i * B, 52, 0.30 + 0.25 * w); tom(t0 + i * B + 0.17, 47, 0.16 + 0.15 * w)
     for j, m in enumerate((62, 65, 69, 74)): s = t0 + (t1 - t0) * (0.25 + 0.17 * j); chorus('str', s, t1 - s - 0.12, m, 0.055, (t1 - s) * 0.8, 0.12, 6, 0.13, 0.9, 1.0)
-    rise(t1 - min(8 * B, t1 - t0), t1 - 0.12, 0.24, 38); swell(t1, 0.24, 2.0)
+    rise(t1 - min(8 * B, t1 - t0), t1 - 0.12, 0.24, 38); swell(t1, 0.19, 2.0)
 if span('drop'):
-    P = bars('drop', ['Dm', 'Bb', 'F', 'C'], BAR); t0, t1 = span('drop'); at = lookup(P); half = t0 + (t1 - t0) / 2; auto('arp', (t0, 900), (half, 2600), (t1, 7000)); auto('bass', (t0, 260), (half, 700), (t1, 1500)); auto('pad', (t0, 700), (t1, 3200)); auto('str', (t0, 900), (t1, 5200)); boom(t0, 1.0); boom(half, 0.5); swell(half, 0.35)
+    P = bars('drop', ['Dm', 'Bb', 'F', 'C'], BAR); t0, t1 = span('drop'); at = lookup(P); half = t0 + (t1 - t0) / 2; auto('arp', (t0, 900), (half, 2600), (t1, 7000)); auto('bass', (t0, 260), (half, 700), (t1, 1500)); auto('pad', (t0, 700), (t1, 3200)); auto('str', (t0, 900), (t1, 5200)); boom(t0, 1.0); boom(half, 0.5); swell(half, 0.2)
     arps(t0, t1, at, 0.13, 4, 0); arps(half, t1, at, 0.07, 4, 12)
     for s, d, c in P: r, n = CH[c]; [chorus('pad', s, d, m, 0.05, 0.06, 0.4) for m in n]
     for s, d, c in P:
@@ -111,7 +111,7 @@ if span('still'):
     for m in n: chorus('pad', t0, t1 - t0 - 0.25, m, 0.09, 0.05, 0.2)
     for m in (72, 79, 84): chorus('str', t0, t1 - t0 - 0.2, m, 0.05, 1.5, 0.2, 6, 0.10, 1.0, 1.0)
     for i in range(int((t1 - t0) / (2 * B))): tom(t0 + i * 2 * B, 46, 0.5); tom(t0 + i * 2 * B + 0.2, 42, 0.3)
-    swell(t1, 0.3, 2.4); rise(t0 + (t1 - t0) * 0.4, t1 - 0.05, 0.18, 48)
+    swell(t1, 0.2, 2.4); rise(t0 + (t1 - t0) * 0.4, t1 - 0.05, 0.18, 48)
 if span('peak'):
     P = bars('peak', ['F', 'C/E', 'Dm', 'Bb'], 2 * BAR); t0, t1 = span('peak'); at = lookup(P); auto('pad', (t0, 5200), (t1, 3600)); auto('str', (t0, 8000), (t1, 6000)); auto('arp', (t0, 6500), (t1, 3000)); auto('bass', (t0, 1100), (t1, 700)); boom(t0, 1.25)
     for s, d, c in P:

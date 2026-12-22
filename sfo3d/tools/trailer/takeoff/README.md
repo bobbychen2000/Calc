@@ -15,6 +15,10 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `check_cameras.mjs`, `hull.mjs` | the camera gate |
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
 | `estimate.mjs` | hours and disk from measured costs, shot by shot: from the shot's own chunks at that size, scaled from its animatic, or from the other shots (it says which) |
+| `make_ual857.mjs` -> `shotlist.json` | the take-off film: 33 shots in 144 s, 21 s of closing notes, every cut on the beat of the score; the generator holds the reasons for the cameras. Change the generator, not the JSON |
+| `previs/previs.py` (`cams.mjs`, `raster.c`) | a shot list in seconds instead of hours: the film's own cameras and poses, the aircraft meshes with their liveries, aerial photograph, grey buildings. For framing and rhythm only: no light, no bridges, no tug |
+| `music.py` | the score, synthesised (nothing sampled, no third-party sound), from `music` in the shot list: tempo, cue times, hits, loudness |
+| `assemble.py`, `strip.mjs` | rendered chunks + titles, labels, data strip, closing notes + score -> MP4 (H.264, yuv420p, BT.709, +faststart), chapters below a given size, contact sheets. All texts come from the shot list |
 | `compare.mjs` | two renders of the same frames: poses and pixels |
 | `test/` | `determinism.json` (three legal test shots), `arrival.json` (the other film's aircraft: the tools must not assume the take-off), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
 
@@ -38,7 +42,12 @@ node tools/trailer/takeoff/film.mjs still --shots $S --out $O --at roll:12,chase
 node tools/trailer/takeoff/film.mjs run   --shots $S --out $O [--only roll] [--size 640x360 --fps 8] [--sessions 3]
 node tools/trailer/takeoff/verify.mjs     --shots $S --out $O      # must pass before anything is assembled
 node tools/trailer/takeoff/estimate.mjs   --shots $S --out $O
+python3 tools/trailer/takeoff/music.py    --shots $S --out film.wav                                          # numpy; ~1 min
+python3 tools/trailer/takeoff/assemble.py --shots $S --out $O --audio film.wav --mp4 film.mp4 --chapters chapters   # numpy, Pillow, ffmpeg, Inter (INTER_DIR)
 ```
+
+Before that, to find the cut: `python3 tools/trailer/takeoff/previs/previs.py --shots $S --out $O --sheet x.jpg --n 4` (needs the probe only). After an animatic:
+`assemble.py ... --size 640x360 --fps 8 --sheet x.jpg --every 0.5`. `assemble.py` stops at a frame that was not rendered; `--allow-missing` holds the last picture under a red bar.
 
 `run` and `still` take the shared render lock themselves, one browser session at a time (`RENDER_LOCK=none` for a machine
 of one's own), and release it between sessions. `run` renders what is missing: start it again after a crash, a stop or a
@@ -86,7 +95,10 @@ without a finished shader program, a file still loading after five minutes, or a
     "light": "2026-11-08T23:30:00Z", "ev": 13.2, "ev_group": "roll", "blur": {...},
     "subject": "a28dc8", "no_subject": false, "waive": { "rsa": "reason" },
     "marks": [ { "s": 2.4, "event": "liftoff", "what": "downbeat" } ] } ],
-  "labels": [ { "shot": "roll", "s": 1.5, "dur": 3, "text": "160 KT", "value": { "kt": 160 }, "event": "rotate" } ] }
+  "labels": [ { "shot": "roll", "s": 1.5, "dur": 3, "text": "160 KT", "value": { "kt": 160 }, "event": "rotate" } ],   // checked by verify.mjs
+                                                              // drawn by assemble.py: "kind" title | caption | badge | data | note, "at" and "to" in seconds of the film (its header)
+  "music": { "bpm": 120, "seed": 7, "lufs": -15, "cues": { "start": 0, "pulse": 16, "drop": 64, "peak": 104, "end": 165 }, "hits": [ { "at": 8, "g": 0.5 } ] },   // music.py
+  "finish": { "notes": 21, "chapters": [["Gate and taxi", 0], ["Take-off", 56]] } }
 ```
 
 Frames for `eye` and `aim`: `world` [x east, y up, z south] · `ground` [x, metres above the airfield, z] · `rwy:28R` [along from the
@@ -111,7 +123,8 @@ Reading a picture back does not hold up the page: it goes on with the next sub-f
 drawn. `ms` in the log: `wall` (the frame's share of the clock), per sub-frame `prepare` (dry run), `draw`, `read` (waiting for the picture before), and triangles
 and draw calls of the last one.
 
-Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 9), whatever the camera does.
+Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans up to `blur.fan`, 9), whatever the camera does.
+`blur.fan_px` (50) is the radius of a fan disc in 1440-line pixels above which that happens. Copies are the cost of a film: `slow`, `fast` and `streak` in `make_ual857.mjs` are the settings it was planned with.
 
 The first frames after a cut or a resumed chunk: 12 renders (`PREROLL`) of the frames before it, not written, fill the temporal anti-aliasing; they are
 averaged evenly (1, 1/2, 1/3 ... 1/20; `browser.mjs filmThree`), so a seam between two chunks has the same picture as an uninterrupted render to within

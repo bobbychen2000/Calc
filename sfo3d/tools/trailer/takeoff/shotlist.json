@@ -406,7 +406,14 @@
       }
      ]
     ]
-   }
+   },
+   "marks": [
+    {
+     "s": 1.5,
+     "event": "push",
+     "what": "beat or label"
+    }
+   ]
   },
   {
    "id": "p2_push",
@@ -925,7 +932,14 @@
       ]
      ]
     }
-   }
+   },
+   "marks": [
+    {
+     "s": 2,
+     "event": "roll",
+     "what": "beat or label"
+    }
+   ]
   },
   {
    "id": "r3_pace",
@@ -1386,7 +1400,14 @@
       ]
      ]
     }
-   }
+   },
+   "marks": [
+    {
+     "s": 4,
+     "event": "liftoff",
+     "what": "beat or label"
+    }
+   ]
   },
   {
    "id": "u3_heli",
@@ -1477,7 +1498,14 @@
       5.4
      ]
     ]
-   }
+   },
+   "marks": [
+    {
+     "s": 0.439,
+     "event": "gear_move",
+     "what": "beat or label"
+    }
+   ]
   },
   {
    "id": "k2_belly",
@@ -1509,7 +1537,14 @@
      0
     ]
    },
-   "fov": 58
+   "fov": 58,
+   "marks": [
+    {
+     "s": 3.369,
+     "event": "gear_up",
+     "what": "beat or label"
+    }
+   ]
   },
   {
    "id": "c0_over",
@@ -1871,7 +1906,9 @@
    "at": 4.8,
    "to": 8,
    "text": "Boeing 777-300ER",
-   "sub": "N2639U at gate G13"
+   "sub": "N2639U at gate G13",
+   "shot": "g2_reg",
+   "s": 0.3
   },
   {
    "kind": "title",
@@ -1881,67 +1918,88 @@
    "lines": [
     "San Francisco to Shanghai Pudong",
     "8 November 2026, from recorded ADS-B positions"
-   ]
+   ],
+   "shot": "g3_title",
+   "s": 0.5
   },
   {
    "kind": "caption",
    "at": 16,
    "to": 24,
    "text": "Push-back",
-   "sub": "12:50 PST"
+   "sub": "12:50 PST",
+   "shot": "p1_tug",
+   "s": 1.5,
+   "event": "push"
   },
   {
    "kind": "badge",
    "at": 18.5,
    "to": 24,
-   "text": "Time-lapse, 12x"
+   "text": "Time-lapse, 12x",
+   "shot": "p2_push",
+   "s": 0
   },
   {
    "kind": "caption",
    "at": 24.2,
    "to": 27.5,
    "text": "Engine start",
-   "sub": "modelled, the time is not recorded"
+   "sub": "modelled, the time is not recorded",
+   "shot": "e1_start",
+   "s": 0.2
   },
   {
    "kind": "caption",
    "at": 27.5,
    "to": 31.5,
    "text": "Taxi to runway 28R",
-   "sub": "seen from the control tower"
+   "sub": "seen from the control tower",
+   "shot": "t1_tower",
+   "s": 0
   },
   {
    "kind": "badge",
    "at": 27.5,
    "to": 31.5,
-   "text": "Time-lapse, 8x"
+   "text": "Time-lapse, 8x",
+   "shot": "t1_tower",
+   "s": 0
   },
   {
    "kind": "caption",
    "at": 31.5,
    "to": 35.5,
    "text": "Japan Airlines 1 departs ahead",
-   "sub": "runway 1R, 13:09 PST"
+   "sub": "runway 1R, 13:09 PST",
+   "shot": "j1_cross",
+   "s": 0
   },
   {
    "kind": "caption",
    "at": 43.9,
    "to": 48.5,
    "text": "American 3035 lands",
-   "sub": "United 857 holds short of runway 28R"
+   "sub": "United 857 holds short of runway 28R",
+   "shot": "h2_landing",
+   "s": 0.4
   },
   {
    "kind": "badge",
    "at": 48.5,
    "to": 56,
-   "text": "Time-lapse, 8x"
+   "text": "Time-lapse, 8x",
+   "shot": "l1_lineup",
+   "s": 0
   },
   {
    "kind": "caption",
    "at": 56,
    "to": 64,
    "text": "Lined up, runway 28R",
-   "sub": "13:16 PST"
+   "sub": "13:16 PST",
+   "shot": "r0_head",
+   "s": 0
   },
   {
    "kind": "data",
@@ -1950,7 +2008,9 @@
    "show": [
     "kt"
    ],
-   "text": "Drawn speed"
+   "text": "Drawn speed",
+   "shot": "r2_brakes",
+   "s": 2
   },
   {
    "kind": "data",
@@ -1960,38 +2020,54 @@
     "kt",
     "ft"
    ],
-   "text": "Drawn speed, height"
+   "text": "Drawn speed, height",
+   "shot": "u3_heli",
+   "s": 0
   },
   {
    "kind": "caption",
    "at": 96.155,
    "to": 100.5,
-   "text": "Rotation"
+   "text": "Rotation",
+   "shot": "u1_rotate",
+   "s": 0.155,
+   "event": "rotate"
   },
   {
    "kind": "badge",
    "at": 100.9,
    "to": 106.1,
-   "text": "Slow motion, down to 1/4"
+   "text": "Slow motion, down to 1/4",
+   "shot": "u2_liftoff",
+   "s": 0.9
   },
   {
    "kind": "caption",
    "at": 104,
    "to": 106.9,
    "text": "Lift-off",
-   "sub": "13:16 PST"
+   "sub": "13:16 PST",
+   "shot": "u2_liftoff",
+   "s": 4,
+   "event": "liftoff"
   },
   {
    "kind": "caption",
    "at": 108.939,
    "to": 115.869,
-   "text": "Gear retracting"
+   "text": "Gear retracting",
+   "shot": "k1_gear",
+   "s": 0.439,
+   "event": "gear_move"
   },
   {
    "kind": "caption",
    "at": 115.869,
    "to": 118.469,
-   "text": "Gear up"
+   "text": "Gear up",
+   "shot": "k2_belly",
+   "s": 3.369,
+   "event": "gear_up"
   },
   {
    "kind": "note",
@@ -2000,8 +2076,10 @@
    "head": "Recorded",
    "body": [
     "Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:50 to 13:17 PST, collected by adsb.lol.",
-    "Weather: the airport's own report. Few clouds at 800 ft, broken at 20,000 ft, 10 miles visibility."
-   ]
+    "Weather: the airport's own report. Few clouds at 800 ft, broken at 20,000 ft, visibility 10 miles."
+   ],
+   "shot": "c4_bay",
+   "s": 2.5
   },
   {
    "kind": "note",
@@ -2011,7 +2089,9 @@
    "body": [
     "Aircraft are drawn smoothly between the reports: up to 51 m behind them on the take-off roll and 28 m off them in the push-back.",
     "Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound."
-   ]
+   ],
+   "shot": "c4_bay",
+   "s": 2.5
   },
   {
    "kind": "note",
@@ -2022,7 +2102,9 @@
     "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.",
     "Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.",
     "Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines."
-   ]
+   ],
+   "shot": "c4_bay",
+   "s": 2.5
   }
  ]
 }
