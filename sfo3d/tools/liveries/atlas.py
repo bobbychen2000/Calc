@@ -892,6 +892,7 @@ def write_sfom(key, h, P, N, UV, Z, tri, mats, draws, tex_out, atlas_meta, outdi
     if os.path.exists(mp) and os.path.abspath(outdir) == os.path.abspath(common.MD):
         man = json.load(open(mp))
         if key in man: man[key].update(nv=int(len(P)), ni=int(len(ib)), size=len(gz), atlas=True); json.dump(man, open(mp, 'w'), indent=1)
+    import round_engines; round_engines.patch(out)                                           # tools/models/round_engines.py: round cowls, real fans
     return head
 
 
