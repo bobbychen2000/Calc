@@ -1,6 +1,10 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
-**Status 2026-12-22, fix round 6 (section 20):** both snapshots taken fresh from the whole tree (engine of round 6, today's renderer, models and hold
+**Status 2026-12-22, fix round 6 iteration 2 (section 21):** both snapshots taken again on the engine with the smooth height track; a second new plan gate
+checks the hero's vertical motion (0 faults in both). All gates pass with no override; determinism and stills re-checked. Re-snapshot before the final
+render if OD4 still changes the renderer.
+
+**Before that, the same day, fix round 6 (section 20):** both snapshots taken fresh from the whole tree (engine of round 6, today's renderer, models and hold
 marking), re-scouted and re-planned; a new plan gate counts the hero's bank reversals (0 in both); video S's climbing turn ends without the swing to
 the right, video P's roll-out brakes gently. All gates pass with no override; determinism and stills re-checked. Re-snapshot before the final render if
 OD4 still changes the renderer.
@@ -562,7 +566,7 @@ ground beside the runway is soft at the 4.5–5 m cameras (section 11, low camer
 - Every PC-12 / SF50 is drawn with its detailed model (Phase 3b), but still positioned with the engine's class-rule dims
   (section 8, item 1: `traffic.js` `modelDims` open); every other type is a GA placeholder (a blocky bizjet stands next
   to the detailed SF50 in the taxi shots).
-- The S lift-off edge camera looks into the sun, so the SF50 lifts off as a silhouette against the glare (left for
+- The S lift-off edge camera is back-lit, so the SF50 lifts off as a silhouette against the glare (left for
   the owner). In the 8× taxi chase of case S a hangar wall fills the left third for a few seconds.
 - Not verified: `dev/video.html` on a real GPU (loaded headless in this round on the working tree: it boots, pre-rolls,
   steps three frames with the planned camera and the overlay; no page error, no missing file); the render time with the blur pass on a quiet machine and with two
@@ -1041,5 +1045,33 @@ S 1450, 1560, 1620 (`lineup-chase`: the turn onto 28L past the chevrons, on the 
 mains beside the VASI boxes), 1400, 1831 and 1900 (roll-out on the centreline), 1980 (taxiing on the runway), 2036 (turning off), 2222 (after the 28R
 crossing). Seen, not changed here: at 3577 the strobes flash as three round white discs, each about as wide as the fuselage (OD4's); at 2222 the PC-12 is
 a few metres left of the taxiway centreline while its inferred route joins the line (not traced).
+
+**Not done**: no clip and no full video.
+
+## 21. Fix round 6, iteration 2 (recheck findings K3-K5): snapshots on the final engine, the vertical gate (2026-12-22)
+
+The engine now draws a smooth height through the altitude reports and flies the last metres of every landing with a flare (`docs/phase2_run.md` 16.9).
+
+**New plan gate** (`tools/video/render.mjs`, `verticalFaults`): in the scout trace, in data time, the hero's vertical speed may not go through zero by >= 1,300
+ft/min within 6 s, and it may not touch down sinking faster than 360 ft/min. Limit 0; `gates.vertical = { max, why }` in the job overrides it. Both cases: 0 and 0.
+
+**Snapshots now** (`snapshot --refresh`, the whole tree): S tree **8b5af3c7f3da**, P tree **f82360d1399b**, with the engine files of 16.9, `sf50.glb` 49242e41,
+`pc12.glb` 87731cce. Jobs and packs unchanged.
+
+**Events** (scouts): the same frames as section 20 (S lift-off 2482 at 84.9 kt; P touchdown 1187 at 80.8 kt). Hero not drawn: 0 frames; 0 page errors.
+
+**Plans**: **all gates pass, no override**. S: lag <= 0.62 m and hero <= 0.13 px/frame in `c-roll-dolly`, <= 0.47 px/frame² in `e-liftoff-edge`, camera step
+<= 4.92 m and |ndc| <= 0.21 in `d-climb-chase`. P: `c-roll-dolly` hero <= 0.31 px/frame² and lag <= 1.2 m, `a-ramp-establish` clearances 69.32 / 528.06 m.
+Judder <= 0.01.
+
+**The hero's vertical motion** (scout traces): S climbs without a dip from the lift-off on (315 ft/min at 7 ft, 1,000 at 120 ft, 1,740 from ~420 ft); P descends at
+most 768 ft/min on final, 420 at 13 ft, 264 at 3 ft and touches down at 190 ft/min, 5.0° nose up.
+
+**Determinism** (shutter 0.5, these snapshots): S frames 2600-2605 (just after the lift-off) and P frames 1185-1190 (across the touchdown): 6 / 6 PNGs identical between two
+fresh browser runs and 6 / 6 after rendering earlier frames first, in both cases.
+
+**Spot stills** (`render --pick`, hero vs scout 0.00000 m, 0 page errors; looked at; local, not committed: they show the scene clock): S 1790, 2482, 2600, 2800, 3262,
+3577 and the end card; P 300, 900, 1140 (flare), 1187 (touchdown on the mains), 1400, 1831, 2036, 2222. As in section 20: the strobe discs at S 3577 (OD4's) and
+the PC-12 a few metres left of the taxiway centreline at P 2222 are still there.
 
 **Not done**: no clip and no full video.

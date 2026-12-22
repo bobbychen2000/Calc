@@ -154,8 +154,12 @@ aircraft), follow / chase / free camera, and About / statistics / ATC bottom she
   right way round; the fix-following wing rock and a stop at the start of a planned back-taxi turn remain (15.7).
   Round 6 (`docs/phase2_run.md` 16): no dead stops at ground hand-overs (0 episodes over 3.6 m/s², fixed-wing and helicopters), the drawn bank is a
   ±2.5-s weighted mean of the target's turn (`bank_rock_episodes` 0-2 per window), reconstructed climb-outs turn onto their fix one way, roll-outs brake
-  from the touchdown; new gates for position steps, helicopter braking and bank reversals (also in the video plan). The strict harness (92 gates) still
-  fails in every window (16.4, 16.6); three take-offs no plan fits are listed for the owner (16.7).
+  from the touchdown; new gates for position steps, helicopter braking and bank reversals (also in the video plan). Three take-offs no plan fits are
+  listed for the owner (16.7). Iteration 2 (16.9): the drawn height is a smoothing spline through each run of reports (`traffic.js vertFit`, `motion.js
+  smoothHeights`; no vertical-speed swing through zero >= 1,300 ft/min is left, was 59), every landing has a flare (0 of 113 touchdowns over 350 ft/min),
+  take-off plans are built ahead of the display (`Traffic.prebuild`, called by `app.js`), the flight list holds only drawn aircraft (`listed`). The strict
+  harness (96 gates) still fails in every window. **D1 also covers comments and docs that name no window**: a type that identifies a flagged aircraft in any
+  named window may not stand for one aircraft and what it did (hard check, `--d1-windows`).
 
   Integration notes: `docs/phase2_app.md`.
 - **Phase 3 — aircraft** (`docs/PLAN.md` §7): real GA models (C172, PA-28, SR22, C182, the PC-12 from `pc12/`, a bizjet

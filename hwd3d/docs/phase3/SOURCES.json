@@ -649,7 +649,7 @@
   "superseded": "shows pc12.glb 87731cce (the unchanged pc12/out copy, before fix round 2: 6 cabin windows per side, a window in the airstair door, the cargo door 0.68 m aft, 4.5 deg dihedral); the current PC-12 is the fix-round-2 build (docs/phase3_models.md section 4). Re-render by the render-check package (docs/phase3_render.md), not by M2"
  },
  "render_pc12_ramp_noon_front34.jpg": {
-  "caption": "PC-12 on the Green Ramp, front 3/4, midday sun (an early-November midday, sun and sky from a KHWD METAR of that hour). Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
+  "caption": "PC-12 on the Green Ramp, front 3/4, high sun, clear sky set by hand. Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
   "model": "PC12",
   "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
   "runtime_note": "rendered before fix round 1 of the runtime (PC-12 origin 14.5 mm higher; no wing landing-light anchors)",
@@ -659,7 +659,7 @@
   "superseded": "shows pc12.glb 87731cce (the unchanged pc12/out copy, before fix round 2: 6 cabin windows per side, a window in the airstair door, the cargo door 0.68 m aft, 4.5 deg dihedral); the current PC-12 is the fix-round-2 build (docs/phase3_models.md section 4). Re-render by the render-check package (docs/phase3_render.md), not by M2"
  },
  "render_pc12_ramp_noon_rear34.jpg": {
-  "caption": "PC-12 on the Green Ramp, rear 3/4, midday sun. Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
+  "caption": "PC-12 on the Green Ramp, rear 3/4, high sun. Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
   "model": "PC12",
   "model_sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
   "runtime_note": "rendered before fix round 1 of the runtime (PC-12 origin 14.5 mm higher; no wing landing-light anchors)",
@@ -806,7 +806,7 @@
   "licence": "Own render (the independent render check, docs/phase3_render.md) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1) in the hwd3d renderer (dev/model.html). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "render_sf50_ramp_am_front34.jpg": {
-  "caption": "SF50 on the Green Ramp, front 3/4, morning sun (an early-November morning, sun and sky from a KHWD METAR of that hour). Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
+  "caption": "SF50 on the Green Ramp, front 3/4, low sun, clear sky set by hand. Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
   "model": "SF50",
   "model_sha256": "9267d3e0da9fe63b0acc843659c3e69804bfef4b74c678d5064c8b9e89c2a8e3",
   "superseded": "shows SF50 build 9267d3e0 (before fix round 1: flat wing-tip cap with box lamps, tube nacelle, inverted ruddervator-tab range); re-render by the render-check package (docs/phase3_render.md), not by the model packages",
@@ -815,7 +815,7 @@
   "licence": "Own render (the independent render check, docs/phase3_render.md) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1) in the hwd3d renderer (dev/model.html). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "render_sf50_ramp_am_rear34.jpg": {
-  "caption": "SF50 on the Green Ramp, rear 3/4 into the morning sun (an early-November morning). Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
+  "caption": "SF50 on the Green Ramp, rear 3/4 into the low sun. Independent render check of Phase 3a (docs/phase3_render.md), SwiftShader 1920x1080, MSAA 4, 4096 shadow cascades.",
   "model": "SF50",
   "model_sha256": "9267d3e0da9fe63b0acc843659c3e69804bfef4b74c678d5064c8b9e89c2a8e3",
   "superseded": "shows SF50 build 9267d3e0 (before fix round 1: flat wing-tip cap with box lamps, tube nacelle, inverted ruddervator-tab range); re-render by the render-check package (docs/phase3_render.md), not by the model packages",

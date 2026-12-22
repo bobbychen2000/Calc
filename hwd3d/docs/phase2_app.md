@@ -500,3 +500,24 @@ type-only and the console is clean. Looked at; local only.
 builds its lamp tables in 25-ms slices with one turn of the event loop between them, and every turn here waits for a whole frame. With the app's loop
 paused (`HWD.qa.pause()`) they load in 6-13 s. At 30 frames/s or more the wait is short, but the placeholder is what a slow device shows first.
 Also seen: in the desktop card the line '... ft above airport elevation' runs out of the card's right edge.
+
+## 16. Fix round 6, iteration 2 (2026-12-22): the list, the card, heights (findings K3, K4, K6-K8)
+
+- **K6 - listed before drawn.** The flight list, the search and the phase counts asked only for a valid position in view; with the 120-s lookahead of a
+  recorded pack an aircraft stood there for up to 4 minutes with a frozen height and speed before it was drawn, and selecting it showed an empty sky.
+  `traffic.js listed(tr)` now decides for all of them (`ui.js shown`, `stats.js phaseCounts`): drawn now or within the last 2 s (a re-placement
+  fade), in a hangar, or silent and parked.
+- **K7 - the card's model line** while a PC-12 / SF50 is still loading: 'Placeholder shown, detailed model still loading'; after an error: 'Placeholder
+  shown, the detailed model failed to load'. The sentence about the detailed model appears only once that model is drawn.
+- **K3 / K4 - heights.** The engine now draws a smooth height through the reports (`docs/phase2_run.md` 16.9). The card's height is called a report
+  ('reported GNSS height ..., smoothed as drawn') only where the drawn height is within one 25-ft step of it, else 'drawn height, smoothed through
+  the reports'.
+- **K8 - page stalls.** `app.js` calls `traffic.prebuild(6)` after each frame: the next take-off plans are built ahead, at most ~6 ms per frame (one
+  step more where a step is longer). Not in snapshot mode and not under the video pipeline's virtual clock, whose results stay independent of the machine's speed.
+
+**Checked.** K6 on the default replay pack, second by second in the engine: the old rule listed an aircraft that was not drawn in 1,468 of 3,553 s, `listed` in 2 s
+(the re-placement fade), and no drawn aircraft was missing from the list. In the app (`livetest.mjs`, a local job, desktop 1280 x 720): the weekend window's climb-out of
+K3 as two snapshots, +250 and +500 ft/min on the card (was +1,350, then -1,000); a light single just after its lift-off, +950 ft/min with 'altitude: drawn height,
+smoothed through the reports'; video S's SF50 with 'Placeholder shown, detailed model still loading' and, once loaded, the detailed model and its own
+text; one minute of replay with no listed aircraft missing from the scene. Console clean. Looked at; local only. **Not checked:** the frame rate gained by building
+plans ahead on a real GPU (SwiftShader here is too slow to show it); a phone. The card's '... ft above airport elevation' line still runs out of its right edge.

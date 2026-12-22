@@ -734,7 +734,7 @@ excludes hangar-door spots, gives 0 in this window.
 **Strict harness still fails.** `--strict` fails in all five windows:
 
 - route samples on grass: 1-74 per hour (≤ 7.4 s of drawn time);
-- 1 hop in pat (a single-engine piston at 68 s, 54 m, 0 ft: a ground / air flip at lift-off);
+- 1 hop in pat (a single-engine piston, 54 m, 0 ft: a ground / air flip at lift-off);
 - 3 misaligned transitions: two lift-offs in the weekday window (25° and 67°) and a touchdown in the weekend window
   (18°).
 
@@ -2765,3 +2765,105 @@ large-cabin jet [inf]); or keep them hidden.
   looked at (`docs/phase2_app.md` 15).
 - **Not run**: live mode, a real phone, the full videos. Some label sequences of the weekend window were read by eye; the rest only
   through the gates.
+
+### 16.9 Iteration 2 - recheck findings K1-K8 (2026-12-22)
+
+Changed: `js/live/{traffic,motion,classifier,app,ui,stats,aircraft}.js`, `tools/traffic/replay_engine.mjs`, `tools/video/render.mjs`,
+`tools/check_airport.py`, `tools/live/build_replay.py` (a comment), comments in `tools/adsb/derive.py`, `refs/cache/metar/`, docs. **Before** = the engine of 16.1
+(`traffic.js` 585b757fa719) under this iteration's harness; **after** = `traffic.js` 81daf1d91fe6, `motion.js` a07ab816ffd5, `classifier.js` a4cdd27f9cbc,
+`ground.js` 0ef12d61867a under `replay_engine.mjs` 06c11dd0ddf6 (sha1, first 12 digits, as in 16.1). Commands, windows and lookaheads as in 16.1; the
+probes again read local 10-Hz recordings of every drawn track, now with the target's height and the reports as received.
+
+| # | Reproduced | Cause and change | Status |
+|---|---|---|---|
+| K1 (major, D1) | Comments and docs together said more about single aircraft than decision (d) allows | The comments and three other docs say the class; figures that follow from a type's own table are gone. **New hard check** (`check_airport.py`, also in `--d1-windows`): a type that identifies a flagged aircraft in at least one of the nine named windows may not stand for ONE aircraft and what it did (an article or possessive before the type, an event word or a figure with a unit in the same sentence) in any committed doc, caption or comment, with or without the window. 26 such types; 10 planted cases; it finds 11 places in the tree before this iteration, 0 now | Fixed in the tree; the pushed part is in 15.9 |
+| K2 (major, D1) | Some weather wording in the docs | Reworded (`phase3_render.md`, `phase3_video.md`, ATTRIBUTION, the `docs/phase3/` captions); the METAR cache is the one NOAA NCEI file of the whole recording | Fixed |
+| K3 (major) hand-over surge | Weekend, a homebuilt-type light single after a touch-and-go: 472 → 1,340 → -1,005 ft/min, 99 ft above its reports | (a) The plan ended at the first report's height and vertical speed, which the next reports contradict; it now ends on the fitted height track (K4). (b) The hand-over blends the vertical part on its own, over 3-6 s instead of the lateral part's 5-12 s | Fixed: 454 → 208 → 686 ft/min, never sinking; <= 31 ft off the reports. Hand-overs spanning >= 1,000 ft/min from 2 s before to 10 s after: 13 of 54 → 0 of 53 |
+| K4 (major) porpoising, no flare | 59 vertical-speed swings through zero of >= 1,300 ft/min within 6 s; 19 of 113 touchdowns sinking faster than 350 ft/min (11 over 500, the hardest -1,521) | The drawn height followed the reported heights, which step by 25 ft or, on some aircraft, by 100 ft and back, while the reported vertical speed is smooth. **Height track** (`traffic.js vertFit`, `motion.js smoothHeights`): each run of airborne reports is fitted with a smoothing spline that reads both the heights and the vertical speeds; rates no ADS-B unit sends (not a multiple of 64 ft/min) or no such aircraft flies are ignored, rates the heights contradict count less, and a report whose height and rate both lie off the fit on the same side is not treated as an outlier. Every curve - between reports, across a hole, a plan's end - uses the fitted values, and the body follows the target's vertical acceleration. **Flare**: the last metres are flown at no more than 1.1 m/s + height / 2.6 s, so the touchdown comes 1-4 s later where the reports ask for the ground at once. A low pass rounds out before it climbs. **After a lift-off** that follows the reports the body climbs at no more than 1.25 x the type's climb rate, or 190 ft/min above the reports' own: the first airborne report is often 70-90 ft up 1.5 s after a ground one, and light singles climbed after it at up to 2,310 ft/min | Fixed: 0 swings, 0 of 113 touchdowns over 350 ft/min (hardest -249); light singles climbing > 1,300 ft/min in the first 30 s: 14 → 4 of 100 lift-offs. Drawn against reported height, 95th percentile: weekend 40 → 33 ft, pat 30 → 25, heli 53 → 46, weekday 29 → 21, night 22 → 20, od3s 23 → 18, od3p 60 → 47 |
+| K5 bank after a lift-off | Above 5° below 60 ft: 5 of 102; above 10° below 100 ft: 5, largest 17.2° | Plans keep the runway heading to 100 ft where a path fits (else 50 ft, as before); the drawn bank is capped at 3° at the wheels, 5° at 60 ft, 15° at 110 ft | Below 60 ft: 0 over 5°. 60-100 ft: over 5°: 10 → 10 of 102, over 10°: 5 → 6, the largest 17.2 → 12.4° - the turn now builds up between 60 and 110 ft |
+| K6 list before drawn | 'Arriving' entries with a frozen height up to 4 min before the aircraft appears | `traffic.js listed()`: drawn now or within 2 s, in a hangar, or silent and parked; used by the list, the search and the phase counts | Fixed (`docs/phase2_app.md` 16) |
+| K7 card text | 'Drawn with the detailed model ... placeholder shown' | 'Placeholder shown, detailed model still loading' | Fixed |
+| K8 residuals | One homebuilt single's scattered positions; page stalls | **Scattered positions** (`scatterFit`): a run whose positions lie more than 5 m (median) off the path of its own reported velocities - most aircraft: 2-3 m - is fitted the same way; all other runs keep their fixes exactly. **Plan building**: options that must fail are recognised before their path is built, and none is tried twice (the same plans, compared on the 10-Hz tracks of three windows); the app builds the next take-off plans ahead, 6 ms per frame (`Traffic.prebuild`; not in snapshots or videos), from the end of the recorder's burst on, i.e. ~50 s before the display needs them | Bank swings of >= 6° both ways within 5 s: 12 → 1 in the weekend window, 17 → 2 in all. Longest engine update: built when needed 5.0 s (weekend) and 12-19 s (weekday) → 1.4 and 3.5 s; built ahead <= 0.2 s in six windows, 0.9 s in heli (one landing plan); the slices themselves <= ~45 ms |
+
+**Also found and fixed on the way:** a frame split into sub-steps when a silent aircraft was heard again built a take-off plan from its old place on the
+runway and pulled the climbing aircraft down onto it at -1,800 ft/min (weekend, a light single; it depended on the frame times, so it could happen in the
+app at any moment); a homebuilt single on final at 49 kt, slower than its type's table allows, was put on the runway and drawn 90 ft too low (weekday; its
+touch-and-go is now planned as one); a climb that the reports turn into a descent was drawn climbing on, 130 ft above them, by this iteration's first
+fit (its unit sends 100-ft heights, which only its pressure altitude shows).
+
+**New gates** (`r6i2Frame`, limit 0, fixed-wing, within 4.5 km): `vs_reversal_episodes` (>= 1,300 ft/min through zero within 6 s, >= 300 either way),
+`touchdown_sink_episodes` (> 360 ft/min in the last 0.4 s), `handover_vs_episodes` (>= 1,000 ft/min from 2 s before to 12 s after a hand-over),
+`liftoff_bank_episodes` (> 5.5° below 60 ft). The video plan has the first two for the hero (`gates.vertical`).
+
+**Strict harness**, cells and before / after as above (120 s; 60 s in brackets; bold = above the limit 0; gates that are 0 everywhere are not listed: 96 gates
+checked, 38 listed). The before columns equal 16.4's 'after' cell for cell on the gates that existed then.
+
+| Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
+|---|---|---|---|---|---|---|---|
+| `air_accel_samples` | 13 → **14** (13 → 14) | 5 → **4** (5 → 4) | 5 → **6** (5 → 6) | 7 → **7** (7 → 7) | 24 → **25** (24 → 25) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+| `air_climb_samples` | 58 → 0 (58 → 0) | 65 → 0 (65 → 0) | 3 → **1** (3 → 1) | 14 → 0 (17 → 0) | 101 → 0 (104 → 3) | 3 → 0 (3 → 0) | 20 → 0 (20 → 0) |
+| `air_float_runway_frames` | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_overspeed_samples` | 0 → 0 (0 → 0) | 2 → 0 (2 → 0) | 1 → 0 (1 → 0) | 1 → **1** (1 → 1) | 4 → **4** (4 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `air_substall_samples` | 1 → **1** (1 → 1) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 2 → **4** (2 → 4) | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `bank_reversal_episodes` | 4 → **3** (4 → 3) | 8 → **9** (8 → 9) | 0 → 0 (0 → 0) | 3 → **4** (4 → 4) | 24 → **16** (25 → 16) | 2 → **2** (2 → 2) | 2 → **2** (2 → 2) |
+| `bank_rock_episodes` | 1 → **1** (1 → 1) | 1 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 2 → 0 (2 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `forced_low_bank_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 146 → **27** (146 → 29) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `fw_in_building_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 50 → **50** (50 → 50) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `grass_route_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 49 → **49** (47 → 47) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_decel_frames` | 8 → **8** (8 → 8) | 27 → **27** (27 → 27) | 5 → **5** (5 → 5) | 10 → **10** (10 → 10) | 15 → **15** (15 → 15) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) |
+| `ground_fast_roll_frames` | 20 → **20** (20 → 20) | 5 → **5** (5 → 5) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) | 14 → **2** (14 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_overlap_frames` | 0 → 0 (0 → 0) | 0 → 0 (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_pos_step_frames` | 4 → **4** (4 → 4) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 3 → **3** (3 → 3) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) |
+| `ground_slow_fast_roll` | 0 → 0 (0 → 0) | 0 → **1** (0 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `handover_rate_frames` | 54 → **14** (50 → 10) | 19 → **5** (21 → 7) | 10 → 0 (10 → 0) | 19 → **16** (19 → 16) | 58 → **22** (58 → 40) | 0 → 0 (0 → 0) | 34 → **6** (34 → 6) |
+| `handover_vs_episodes` | 3 → 0 (3 → 0) | 2 → 0 (2 → 0) | 2 → 0 (2 → 0) | 1 → 0 (1 → 0) | 5 → 0 (5 → 0) | 1 → **1** (1 → 1) | 2 → 0 (2 → 0) |
+| `label_flicker` | 7 → **6** (6 → 5) | 17 → **9** (19 → 11) | 2 → **2** (2 → 2) | 9 → **5** (11 → 6) | 23 → **22** (23 → 23) | 0 → 0 (0 → 0) | 4 → **4** (4 → 4) |
+| `label_overflight_hwd` | 0 → 0 (59 → 60) | 122 → **122** (173 → 173) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 154 → **154** (235 → 235) | 0 → 0 (0 → 0) | 0 → 0 (58 → 59) |
+| `label_roll_backward` | 1 → 0 (1 → 0) | 0 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (1 → 1) | 0 → 0 (1 → 1) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+| `label_takeoff_slow` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (1 → 1) | 5 → **5** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `liftoff_bank_episodes` | 0 → 0 (0 → 0) | 1 → 0 (1 → 0) | 0 → 0 (0 → 0) | 3 → 0 (4 → 0) | 1 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `liftoff_plateau_frames` | 18 → 0 (18 → 0) | 21 → **8** (21 → 8) | 0 → 0 (0 → 0) | 9 → **4** (9 → 4) | 8 → 0 (8 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `low_air_off_runway_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → **1** (0 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `low_bank_landing_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 9 → **9** (9 → 9) | 22 → **22** (22 → 22) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `m3_hidden_runway_consistent` | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `off_pavement_moving_frames` | 16 → **16** (20 → 20) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 53 → **53** (56 → 56) | 0 → 0 (0 → 0) | 15 → **15** (15 → 15) |
+| `pitch_phase_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → 0 (0 → 0) | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `pivot_in_place` | 2 → **2** (2 → 2) | 1 → **1** (3 → 3) | 1 → **1** (1 → 1) | 1 → **1** (1 → 1) | 1 → **1** (2 → 2) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) |
+| `rest_pose_change_frames` | 0 → 0 (0 → 0) | 1 → **1** (19 → 19) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_start_yaw_frames` | 11 → **11** (11 → 11) | 8 → **8** (8 → 8) | 5 → **5** (5 → 5) | 28 → **28** (28 → 28) | 25 → **25** (26 → 26) | 0 → 0 (0 → 0) | 11 → **11** (11 → 11) |
+| `roll_turn_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **2** (1 → 2) | 1 → 0 (1 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_yaw_rate_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `route_runway_stop_frames` | 2 → **2** (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) |
+| `taxi_speed_mismatch_frames` | 3 → **3** (3 → 3) | 8 → **8** (8 → 8) | 1 → **1** (1 → 1) | 2 → **2** (2 → 2) | 3 → **3** (3 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `tg_no_contact` | 3 → **3** (3 → 3) | 4 → **4** (4 → 4) | 0 → 0 (0 → 0) | 2 → **2** (2 → 2) | 5 → **5** (5 → 4) | 0 → 0 (0 → 0) | 1 → **1** (1 → 1) |
+| `touchdown_sink_episodes` | 2 → 0 (2 → 0) | 5 → 0 (5 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 8 → 0 (8 → 0) | 0 → 0 (0 → 0) | 2 → 0 (2 → 0) |
+| `vs_reversal_episodes` | 9 → 0 (9 → 0) | 20 → 0 (20 → 0) | 1 → 0 (1 → 0) | 5 → 0 (6 → 0) | 28 → 0 (28 → 0) | 0 → 0 (0 → 0) | 4 → 0 (4 → 0) |
+
+Failed gates per window (heli / pat / night / weekday / weekend / od3s / od3p; the before counts include the new gates): 120 s 22 / 23 / 15 / 22 / 31 / 3 / 16 → 16 / 17 / 11 / 17 / 24 / 2 / 12;
+60 s 23 / 25 / 15 / 23 / 32 / 3 / 17 → 17 / 18 / 11 / 19 / 26 / 2 / 13. **Every window still fails.**
+
+**Case S and P on this engine** (OD3 traces, `docs/phase3_video.md` 21): S lifts off at the same place and speed (550 m, 85 kt, 8.4°) and climbs evenly, 191 →
+969 ft/min over the first 10 s, then 1,740; P touches down 411 m past the threshold at 80.7 kt, 5.0° nose up, sinking at 193 ft/min (223).
+
+**Left open (measured above):**
+
+- **Rises** (120 s): `air_substall_samples` weekday 2 → 4 (a light taildragger's longer flare, 42-44 kt at 3-7 ft); `low_air_off_runway_frames` weekend 0 → 1;
+  `ground_slow_fast_roll` pat 0 → 1; `roll_turn_samples` weekday 1 → 2; `bank_reversal_episodes` pat 8 → 9 and weekday 3 → 4; `air_accel_samples` heli, night and
+  weekend +1 each. At 60 s the same except the weekday's bank reversals (4 → 4), and `label_overflight_hwd` heli and od3p +1. All others are equal or lower.
+- **`handover_vs_episodes`** od3s 1: the light jet's climb rate rises one way, 720 → 1,730 ft/min; its reports rise from 640 to 1,410 ft/min and the
+  height across the following hole asks for 1,740. Not a surge; the gate counts any span.
+- **Drawn against reported height**: single reports stay up to 160 ft off the drawn path where the unit's height jumps by 100 ft and back. For up to
+  ~20 s after a data-following lift-off the body is up to 86 ft below the reports (it was up to 146 ft for a few seconds, and climbed faster than the type can).
+- **`bank_reversal_episodes`** 3 / 9 / 0 / 4 / 16 / 2 / 2: 10 of the 36 are the last turn of a reconstructed approach (16.6), 1 a touch-and-go plan, the rest fix-following paths; three of
+  the weekend's are the homebuilt single with the scattered positions.
+- **Plan building**: only take-off plans are built ahead; one landing plan still takes ~1 s in the heli window. A plan built ahead that no longer fits its
+  inputs when the display arrives is built again at once.
+- Not touched: `label_overflight_hwd`, `fw_in_building_frames`, `off_pavement_moving_frames`, `roll_start_yaw_frames`, `ground_decel_frames`, the three take-offs of 16.7.
+
+**Inferred constants added** (all [inf], chosen on the probes): heights 12 / 35 ft and vertical speeds 0.6 m/s as standard errors, stiffness 0.1 m²/s³ (`VF_*`); positions
+5 m, 1.2 m/s, 20 m²/s³ (`HF_*`); the flare 1.1 m/s, 2.6 s, 3.5 m/s², 7.5° (`FLARE_*`); 1.25 x and 0.95 m/s (`LO_VS_*`); 100 / 50 ft (`CLIMB_LEVELS_FT`) and the
+bank caps of K5; the vertical hand-over 3-6 s; 15 s / 6 s (`PRE_*`); the new gates' limits.
+
+**Checked**: `node --check` on every changed module; `check_airport.py` in full; the harness table above; the plans built ahead against those built when needed on the
+10-Hz tracks of all seven windows (0 of 1,982,138 drawn aircraft-frames differ by more than 0.05 m); both video cases (`docs/phase3_video.md` 21); the app (`docs/phase2_app.md` 16). **Not run**: live mode, a
+real phone, the full videos.
