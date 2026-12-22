@@ -104,8 +104,8 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
    (`RegAtlas`, lines 366-381; the comment promises the nearest). The film tool divides the distance by the zoom (`page.js:90`), so a long lens
    near the terminals makes 50-80 aircraft ask. Six shots were rebuilt with shorter lenses. More than 32 still ask in `crossing`, `touch`,
    `tower`, `engine` and `last`; it was seen missing in `touch` and `tower`. Giving the slots to the nearest aircraft, or more slots, would mend it.
-2. **787-9 model:** plain square main-gear doors, open wheel bays without doors when the gear is up, lower beacon not touching the belly, jagged
-   colour edge at the wingtip, stepped logo edges very near, thin seams through some windows. Flaps, spoilers and reversers do not move,
+2. **787-9 model:** plain square main-gear doors, open wheel bays without doors when the gear is up, lower beacon not touching the belly, wrong
+   wingtips (no. 8), stepped logo edges very near, thin seams through some windows. Flaps, spoilers and reversers do not move,
    wheels do not turn, no tyre smoke. The closing notes say so for flaps, spoilers and reversers.
 3. **San Mateo-Hayward Bridge** ends in the air at its landing (`tools/terrain/build_roads.py`), seen in `crossing`. It carries no cars.
 4. **Taxiway lines:** kinks in the edge lines near taxiway E and coarse curves at Boarding Areas F and G; soft patches on the apron.
@@ -113,6 +113,18 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
    covers this for the present list.
 6. **`film.mjs meter` keeps all shots in one session** and ran out of memory after 14 shots. The rest came from a second run, merged into `ev.json`.
 7. **The copy planner overstates movement** in shots flown beside the aircraft (points in empty air). These shots have a larger blur step by hand.
+8. **Wingtips of the 787-9: wrong shape and wrong colour** (seen by the owner). A tested fix is ready, not applied: `fix_wingtips.patch`, pictures in
+   `wingtips_before_after.jpg`. All stills in this folder still show the old tips.
+   - Shape: the 787-9 is the 787-8 model made longer. `js/aircraft/stretch.js` moves everything behind a cut 38 m from the nose 3.05 m back. The swept
+     tips reach behind that cut and were pulled along: a blade with two kinks. Tip end 45.98 m from the nose; Boeing (D6-58333 Rev Q, p. 2-6): 43.36 m;
+     with the fix 42.93 m. The fix leaves the wing outside the body alone.
+   - The same fault bends the outer wings of the 787-10, A350-1000, 777-300, 777-200LR, 777-9, 737-600, 737-700 and 737 MAX 7. The fix mends these outer
+     wings too. Left over: the wing roots of the 777-300 and 777-200LR, where the cuts themselves lie in the wing.
+   - Colour: United's release says "engines and wingtips" in United Blue, and the project painted it on every type. Photographs of three 787-9s (two in
+     this livery, one in a special scheme) show unpainted tips. The patch changes United's 787s only. Raked tips of its 777-300ER and 767-400 are not checked.
+   - Checks, old against new: `check_dims.py` 35 flagged rows, all explained, both times (only the 737-700 winglet heights differ, now closer);
+     `test_gear_rig`, `dock_check`, `skin_check`, `qa_stance` same results; JavaScript and Python give the same shape for 43 types.
+   - After applying it: run `probe` again (the film tool demands it when `js/` or `data/` change) and make the stills with the aircraft again.
 
 ## Not done
 
