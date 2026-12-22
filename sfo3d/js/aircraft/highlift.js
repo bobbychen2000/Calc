@@ -22,7 +22,7 @@ import { HIGHLIFT } from './highlift_table.js';
 
 export const HL_STEPS = 16;                       // settings sampled: 0, 1/16 ... 1
 export const HL_ROW = HL_STEPS + 3;               // vec4 per surface: hinge point + spoiler share, axis, 17 x (angle, dx, dy, -)
-export const HL_CLASS = { flap: 1, vane: 2, drop: 3, slat: 4, spoiler: 5, cone: 6 };
+export const HL_CLASS = { flap: 1, vane: 2, drop: 3, slat: 4, spoiler: 5 };
 export const hlCode = (cls, n) => cls * 0.05 + n * 0.0005;
 /** is there a cutting plan for this model? */
 export const hasHighLift = (key, table = HIGHLIFT) => !!(table[key] && table[key].el);
@@ -102,7 +102,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
   const row = table[key]; if (!row || !row.el) return null;
   const { pos, nrm, uv, zone, idx, nv } = M; const nt = idx.length / 3; const W = partsOf(pos, zone, idx, nv);
   const mats = M.mats.slice(); const matOf = (m) => { mats.push(m); return mats.length - 1; };
-  const inner = matOf({ kind: 'dark', color: [0.30, 0.31, 0.31], tex: -1, rough: 0.7, metal: 0, white: 1, hl: 'cove' }), light = matOf({ kind: 'dark', color: [0.62, 0.63, 0.64], tex: -1, rough: 0.5, metal: 0, white: 1, hl: 'inner' });
+  const inner = matOf({ kind: 'dark', color: [0.17, 0.175, 0.17], tex: -1, rough: 0.7, metal: 0, white: 1, hl: 'cove' }), light = matOf({ kind: 'dark', color: [0.62, 0.63, 0.64], tex: -1, rough: 0.5, metal: 0, white: 1, hl: 'inner' });
   const triMat = new Int32Array(nt); for (const d of M.draws) for (let t = d.first / 3; t < (d.first + d.count) / 3; t++) triMat[t] = d.mat;
   const gone = new Uint8Array(nt), out = [], surfaces = [], notes = [];
   const xs = row.x;                                                     // wing box in plan: [aft, fore] of everything cut
@@ -237,7 +237,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         keep(h.in, S); if (h.cut) edH.push({ a: h.cut[0], b: h.cut[1], m: w.m });
       }
       work = next;
-      for (const T of plates) { if (gone[T.t]) continue; const B = W.box.get(W.part[T.t]), x = (B[0] + B[3]) / 2, z = Math.abs(B[2] + B[5]) / 2; if (z < za || z > zb || x > xH(z) + 0.4 || x < xU(z) - 0.8) continue; gone[T.t] = 1; made.push({ P: [T[0], T[1], T[2]], m: triMat[T.t], s: S }); }
+      for (const T of plates) { if (gone[T.t]) continue; const B = W.box.get(W.part[T.t]), x = (B[0] + B[3]) / 2, z = Math.abs(B[2] + B[5]) / 2; if (z < za || z > zb || x > xH(z) + 0.4 || x < xU(z) - 0.8) continue; gone[T.t] = 1; const m = triMat[T.t], A = split([T[0], T[1], T[2]], p => p[2] - za), C = A.in && split(A.in, p => zb - p[2]); for (const [q, s] of [[A.out, 0], [C && C.out, 0], [C && C.in, S]]) if (q && area(q) > 1e-8) made.push({ P: q, m, s }); }   // (a panel that reaches past the flap is cut there)
       // underside: from the lip (no thickness) to the hinge line, then up to it
       const T = (x, z) => skin.top(x, z), th = (z) => Math.min(0.05, 0.05 * (xH(z) - xU(z))); const K = [0, 0.15, 0.5, 0.9, 1], D = [0, 0.7, 1, 1, 0.1];
       const Z = []; const m = Math.max(2, Math.round((zb - za) / 0.6)); for (let i = 0; i <= m; i++) Z.push(lerp(za, zb, i / m)); const rowAt = (z, zi) => K.map((k, j) => { const x = lerp(xU(z), xH(z), k); return [x, T(x, zi) - D[j] * th(z), z, 0, -1, 0, 0, 0]; });
@@ -289,14 +289,16 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const zc = (za + zb) / 2, at = (z) => { const zi = clamp(z, za + 0.01, zb - 0.01); return [xU(z), skin.top(xU(z), zi), z]; }, sc = sec(zc); const p0 = at(za), p1 = at(zb), ch = sc.le - xU(zc);
       Object.assign(surfaces[S - 1], { ref: { N0: p0, N1: p1, le: [sc.le, sc.yle, zc] }, chord: ch });
     }
-    // --- aft cones of the flap-track fairings
+    // --- flap-track fairings: the part aft of the lower lip rides with the flap (as if bolted to it), the part ahead stays.
+    // One that is a single piece is cut there and gets a sleeve that reaches into the front part, so that no gap opens
     for (const F of fair.values()) {
-      const B = F.box, zc = Math.abs(B[2] + B[5]) / 2; const e = el.find(q => (q.k === 'flap' || q.k === 'drop') && zc > q.z[0] - 0.25 && zc < q.z[1] + 0.25); if (!e) continue; const z = clamp(zc, e.z[0], e.z[1]), xf = line(e, e.lo)(z) + 0.05; const y = skin.bot(xf, z); if (y === null) continue;
-      if (B[0] > xf - 0.35 || B[3] < xf + 0.35 || B[1] > y) continue;                         // ends ahead of the flap, or begins behind the lip: stays as it is
-      const S = surf({ el: e, cls: 'cone' }), Ps = [], loop = []; let ylo = 1e9, yhi = -1e9;
-      for (const T of F.tris) { const r = split(T, p => xf - p[0]); if (r.in && area(r.in) > 1e-8) { gone[T.t] = 1; Ps.push({ P: r.in, m: triMat[T.t], s: S }); if (r.out && area(r.out) > 1e-8) Ps.push({ P: r.out, m: triMat[T.t], s: 0 }); if (r.cut) { loop.push(r.cut); for (const p of r.cut) { ylo = Math.min(ylo, p[1]); yhi = Math.max(yhi, p[1]); } } } }
-      made.push(...Ps); if (!loop.length) continue; const c = [xf, lerp(ylo, yhi, 0.5), zc]; for (const [a, b] of loop) for (const [s, nx] of [[S, 1], [0, -1]]) add([[...c, nx, 0, 0, 0, 0], [a[0], a[1], a[2], nx, 0, 0, 0, 0], [b[0], b[1], b[2], nx, 0, 0, 0, 0]], inner, s);
-      Object.assign(surfaces[S - 1], { ref: { N0: [xf, lerp(ylo, yhi, 0.12), zc - 0.2], N1: [xf, lerp(ylo, yhi, 0.12), zc + 0.2] }, of: e.id });
+      const B = F.box, zc = Math.abs(B[2] + B[5]) / 2; const e = el.find(q => (q.k === 'flap' || q.k === 'drop') && zc > q.z[0] - 0.25 && zc < q.z[1] + 0.25); if (!e) continue; const z = clamp(zc, e.z[0] + 0.01, e.z[1] - 0.01), xf = line(e, e.lo)(z), y = skin.bot(xf, z);
+      if (y === null || B[0] > xf - 0.35 || B[1] > y) continue;                               // ends ahead of the flap: stays as it is
+      if (B[3] < xf + 0.6) { for (const T of F.tris) { gone[T.t] = 1; made.push({ P: [T[0], T[1], T[2]], m: triMat[T.t], s: e.id }); } continue; }
+      const loop = []; for (const T of F.tris) { const r = split(T, p => xf - p[0]); if (!(r.in && area(r.in) > 1e-8)) continue; gone[T.t] = 1; made.push({ P: r.in, m: triMat[T.t], s: e.id }); if (r.out && area(r.out) > 1e-8) made.push({ P: r.out, m: triMat[T.t], s: 0 }); if (r.cut) loop.push({ c: r.cut, m: triMat[T.t] }); }
+      if (!loop.length) continue; let y0 = 1e9, y1 = -1e9; for (const { c } of loop) for (const p of c) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } const c = [xf, lerp(y0, y1, 0.8), zc], len = Math.min(0.5, (B[3] - xf) * 0.4), S = e.id;
+      const at = (p, f, x) => [xf + x, c[1] + (p[1] - c[1]) * f, c[2] + (p[2] - c[2]) * f, p[3], p[4], p[5], p[6], p[7]], face = (p, n) => [p[0], p[1], p[2], n, 0, 0, 0, 0];
+      for (const { c: [a, b], m } of loop) { const a1 = at(a, 0.96, 0.02), b1 = at(b, 0.96, 0.02), a2 = at(a, 0.7, len), b2 = at(b, 0.7, len); add([a, b, b1], m, S); add([a, b1, a1], m, S); add([a1, b1, b2], m, S); add([a1, b2, a2], m, S); add([face(at(c, 1, len), 1), face(a2, 1), face(b2, 1)], m, S); add([face(c, -1), face(a, -1), face(b, -1)], inner, 0); }
     }
     { const whole = new Set(); for (const w of work) if (w.whole && !w.s) whole.add(w.t); for (const T of own) if (!whole.has(T.t)) gone[T.t] = 1; }   // (cut, or dropped)
     for (const w of work) if (!(w.whole && !w.s)) out.push({ P: w.P, m: w.m, s: w.s, sg }); for (const w of made) out.push({ ...w, sg });
@@ -314,7 +316,7 @@ function assemble(M, mats, triMat, gone, out, surfaces, notes) {
   for (const o of out) { const v = o.P.map(p => vert(p, o.sg, o.m, o.s)); for (let i = 1; i + 1 < v.length; i++) { const a = [v[0], v[i], v[i + 1]]; if (a[0] === a[1] || a[1] === a[2] || a[0] === a[2]) continue; push(o.m, o.sg < 0 ? [a[0], a[2], a[1]] : a); } }
   // reference points: corners without a triangle, so that the stretch moves them with the wing
   const refs = []; const ref = (p, sg) => { P.push(p[0], p[1], p[2] * sg); N.push(0, 1, 0); U.push(0, 0); Zn.push(0); C.push(0); refs.push(n); return n++; };
-  const S = surfaces.map(s => ({ side: s.side, cls: s.cls, el: s.el, of: s.of || 0, parent: s.parent || 0, nU: s.nU || 0, chord: s.chord || 0, ref: Object.fromEntries(Object.entries(s.ref || {}).map(([k, p]) => [k, ref(p, s.side)])), prof: (s.prof || []).map(p => ref(p, s.side)) }));
+  const S = surfaces.map(s => ({ side: s.side, cls: s.cls, el: s.el, parent: s.parent || 0, nU: s.nU || 0, chord: s.chord || 0, ref: Object.fromEntries(Object.entries(s.ref || {}).map(([k, p]) => [k, ref(p, s.side)])), prof: (s.prof || []).map(p => ref(p, s.side)) }));
   const cat = (A, B, K) => { const o = new K(A.length + B.length); o.set(A); o.set(B, A.length); return o; };
   const I = [], draws = []; for (const d of M.draws.concat(mats.map((_, m) => ({ mat: m })))) { const L = per.get(d.mat); if (!L) continue; per.delete(d.mat); const first = I.length; for (const t of L) I.push(t[0], t[1], t[2]); draws.push({ ...d, mat: d.mat, first, count: I.length - first }); }
   const code = new Float32Array(n); code.set(C, nv);
@@ -329,7 +331,7 @@ export function rigHighLift(cut, pos, key, table = HIGHLIFT) {
   const S = cut.surfaces, n = S.length, D = new Float32Array(n * HL_ROW * 4), row = table[key]; const g = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
   const lever = row.lever, info = [];
   const samples = [];
-  const order = S.map((_, i) => i).sort((a, b) => (S[a].cls === 'vane' || S[a].cls === 'cone' ? 1 : 0) - (S[b].cls === 'vane' || S[b].cls === 'cone' ? 1 : 0));   // (what is carried by a flap after the flap)
+  const order = S.map((_, i) => i).sort((a, b) => (S[a].cls === 'vane'  ? 1 : 0) - (S[b].cls === 'vane' ? 1 : 0));   // (what is carried by a flap after the flap)
   for (const i of order) { const s = S[i];
     const o = i * HL_ROW * 4, e = s.el; if (!s.ref.N0) { samples[i] = []; continue; } let a = g(s.ref.N0), b = g(s.ref.N1); if (a[2] > b[2]) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), A = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]; let P = a.slice(), w = 0; const K = [];
     if (s.cls === 'flap' || s.cls === 'drop') {
@@ -351,7 +353,6 @@ export function rigHighLift(cut, pos, key, table = HIGHLIFT) {
     } else if (s.cls === 'slat') {
       const c = s.chord, R = (e.r ?? 1.1) * c; P = [(a[0] + b[0]) / 2 + 0.25 * c, (a[1] + b[1]) / 2 - R, (a[2] + b[2]) / 2]; for (let k = 0; k <= HL_STEPS; k++) K.push([-tab(e.ang, k / HL_STEPS) * DEG, 0, 0]);
     } else if (s.cls === 'spoiler') { w = -(e.max ?? 50) * DEG; for (let k = 0; k <= HL_STEPS; k++) K.push([tab(e.ang || [[0, 0]], k / HL_STEPS) * DEG, 0, 0]); }
-    else { const fl = samples[s.of - 1]; for (let k = 0; k <= HL_STEPS; k++) K.push([fl[k][0] * (row.cone ?? 0.7), 0, 0]); }
     samples[i] = K; D.set([P[0], P[1], P[2], w, A[0], A[1], A[2], HL_CLASS[s.cls]], o); K.forEach((q, k) => D.set([q[0], q[1], q[2], 0], o + 8 + k * 4));
   }
   void lever; return { n, data: D, surfaces: S, info, samples };

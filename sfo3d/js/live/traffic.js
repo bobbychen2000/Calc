@@ -19,6 +19,7 @@ import { parseCallsign, typeInfo, liveryForAirline, isVehicle } from './lookup.j
 import { typeForIcao } from './aircraft.js';
 import { TYPES } from '../aircraft/types.js';
 import { STANDS } from '../../data/sfo_stands.js';   // (antenna_ref.families: ANT_REF)
+import { stepConfig } from '../anim/config.js';
 import { bodyOf, overlaps } from './ground.js';   // (planform overlap of a silent docking's drive; ground.js imports antOf from here: only inside functions)
 
 const { runwayByEnd, RUNWAYS, GROUND_Y, stToWorld } = GEO;
@@ -3153,13 +3154,16 @@ export class Traffic {
     D.hdg = wrapPi(c.psi + c.crab);
     // configuration
     const agl = c.y - GROUND_Y;
-    let gearT = 0, flapsT = 0, splT = 0;
-    const M = tr.m; const since = (e) => e ? (t - e.t) / 1000 : 1e9;
-    if (c.ground) { gearT = 1; flapsT = ph === 'rollout' ? 1 : ph === 'takeoff' || ph === 'lineup' || (ph === 'taxi' && tr.dirSFO === 'dep') ? 0.35 : ph === 'taxi' && since(M.td) < 300 ? 0.5 : 0; splT = ph === 'rollout' && since(M.td) > 0.5 && gs > 40 * KT ? 1 : 0; }
-    else if (ph === 'final' || ph === 'flare' || ph === 'approach') { gearT = agl < 600 || (ph !== 'approach' && agl < 900) ? 1 : 0; flapsT = clamp((235 - gs / KT) / 80, 0, 1) * (agl < 3000 ? 1 : 0); }
-    else if (ph === 'climb' || ph === 'departure' || ph === 'goaround') { gearT = since(M.lo && ph !== 'goaround' ? M.lo : { t: M.gaT || 0 }) < 4 && agl < 150 ? 1 : 0; flapsT = gs / KT < 205 && agl < 1200 ? 0.35 : 0; }
-    D.gear += clamp(gearT - D.gear, -dt / 7, dt / 7); D.flaps += clamp(flapsT - D.flaps, -dt / 12, dt / 12); D.spoilers += clamp(splT - D.spoilers, -dt / 1.5, dt / 1.5);
-    if (!D.valid) { D.gear = gearT; D.flaps = flapsT; D.pitch = pitchT; D.roll = rollT; }
+    let gearT = 0, gearFt = null; const M = tr.m; const since = (e) => e ? (t - e.t) / 1000 : 1e9;
+    if (c.ground) gearT = 1;
+    else if (ph === 'final' || ph === 'flare' || ph === 'approach') { const g = ph !== 'approach' ? 900 : 600; gearT = agl < g ? 1 : 0; gearFt = g / 0.3048; }
+    else if (ph === 'climb' || ph === 'departure' || ph === 'goaround') gearT = since(M.lo && ph !== 'goaround' ? M.lo : { t: M.gaT || 0 }) < 4 && agl < 150 ? 1 : 0;
+    D.gear += clamp(gearT - D.gear, -dt / 7, dt / 7);
+    if (!D.valid) { D.gear = gearT; D.pitch = pitchT; D.roll = rollT; }
+    // flaps, slats and ground spoilers (js/anim/config.js: by the moments of the track's own phases; inferred, not in ADS-B)
+    const H = tr.phaseAt(t), moved = tr.pushed || !!tr.offBlock;
+    tr.cfg = stepConfig(D.valid ? tr.cfg || null : null, { t, ph, phT: H && H[1] === ph ? H[0] : null, ground: c.ground, kt: gs / KT, agl, dep: tr.dirSFO === 'dep' || moved, pushed: moved, arrived: !moved && !!M.td && since(M.td) < 3600, tdT: M.td ? M.td.t : null, gear: gearT > 0, gearFt, icao: tr.info.icao || (T && T.key) });
+    D.flaps = tr.cfg.flaps; D.spoilers = tr.cfg.spoilers;
   }
   routeDirection(tr) {
     const r = tr.route; if (!r || !r.codes || !r.plausible || tr.dirFromRoute) return;
