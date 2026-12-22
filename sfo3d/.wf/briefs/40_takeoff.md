@@ -27,3 +27,11 @@ Both films count (owner, 21 Dec 2026): after the take-off film the UAL900 (787-9
 the post-render check, cards, music and assembly free of UAL857-specific assumptions (flight, pack, events and texts come from the shot list file).
 The arrival uses the SAME replay pack (UAL900, hex a9825a, N71112, touchdown about T 980 s after F0, pull-in at G7 about T 1740; old shot list in tools/trailer/track/make_shots3.py).
 Known flaw to fix for it: the registration painted on the 787 livery is N61115, not N71112. Check the 777's painted registration (N2639U) for the same mistake.
+
+## Update 22 Dec 2026, 04:10Z
+- The new terrain (T1 + T2), the sky / light work and the film tools up to e43807e3 are merged on `claude/sfo-live-3d-handoff-er667m` (27840674 and later). Merge that branch into
+  `wf/takeoff-v2` (`git merge origin/claude/sfo-live-3d-handoff-er667m`) before you frame shots, make hard stills or estimate the render time: hills, city, exposure and cost all changed.
+  Landside (AirTrain end, hangars, United base, parking garages) and clouds (`wf/clouds-v2`, high thin cloud and a few low scraps) follow; do not wait for them.
+- Weather is observed and constant over both films: FEW008 BKN200, 10SM, wind 030-060 at 3-5 kt (5-minute observations 20:30-22:05Z). Keep it; do not switch to a clear sky. Today's hard-edged
+  clouds are being replaced.
+- Building units load one by one (20-70 s of compilation each here): a frame counts only when every unit in view has its detailed model, never the plain box.
