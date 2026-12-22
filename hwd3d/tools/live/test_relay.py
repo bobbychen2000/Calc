@@ -144,8 +144,8 @@ class Merge(unittest.TestCase):
         h = S.Hub(); T = time.time()
         a = feed(h, FI, T, [ac('abc123', alt_baro='ground', track=118.0, true_heading=298.1, mlat=['track', 'gs'], gs=8)])['abc123']
         self.assertNotIn('track', a); self.assertNotIn('gs', a); self.assertEqual(a['_drop'], ['gs', 'track'])
-        feed(h, LOL, T, [ac('a24f2b', alt_baro='ground', category='C2')])
-        a = feed(h, LOL, T + 1, [ac('a24f2b', alt_baro='ground')])['a24f2b']
+        feed(h, LOL, T, [ac('eee555', alt_baro='ground', category='C2')])
+        a = feed(h, LOL, T + 1, [ac('eee555', alt_baro='ground')])['eee555']
         self.assertEqual(a.get('_veh'), 1)
 
     def test_old_position_becomes_lastPosition_and_delta(self):

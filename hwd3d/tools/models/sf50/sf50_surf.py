@@ -17,7 +17,7 @@ Fillet        concave fairing between a wing-like contour and the fuselage skin 
 """
 from __future__ import annotations
 import numpy as np
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import CubicSpline, PchipInterpolator
 
 from sf50_kernel import Mesh, boundary_loops
 
@@ -113,10 +113,13 @@ class Surf:
             f0 = f(P)
             a, b, w = self._d(uv, 0, self.du, self.ulim)
             Pa, Pb = self.P(a), self.P(b)
-            Pu, fu = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0]
+            Pu, fu, h_u = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0], w[:, 0]
             a, b, w = self._d(uv, 1, self.dv, self.vlim)
             Pa, Pb = self.P(a), self.P(b)
-            Pv, fv = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0]
+            Pv, fv, h_v = (Pa - Pb) / w, (f(Pa) - f(Pb)) / w[:, 0], w[:, 0]
+            # a field with a jump (BIG outside its validity) divided by the "gradient" across the jump came out near 0: a stray 33 mm piece
+            # of panel line stood on the nose where the parachute cover's field starts.  A step is no slope: such points keep the plain value
+            fu, fv = np.where(np.abs(fu * h_u) > 0.5, 0.0, fu), np.where(np.abs(fv * h_v) > 0.5, 0.0, fv)
             E, F_, G_ = np.sum(Pu * Pu, 1), np.sum(Pu * Pv, 1), np.sum(Pv * Pv, 1)
             D = np.maximum(E * G_ - F_ * F_, 1e-18)
             g2 = (G_ * fu * fu - 2 * F_ * fu * fv + E * fv * fv) / D
@@ -212,6 +215,11 @@ def cut(surf, m, g, joined=False):
     """Split m along g = 0 -> (part with g < 0 | None, part with g >= 0 | None); the cut points lie on the surface."""
     if m is None or m.nf == 0:
         return m if joined else (None, None)
+    # the cut points are evaluated on the surface itself, so a mesh that has been lifted off it (Surf.finish(m, lift)) must be cut before the lift: cut
+    # after it, the cabin door's inner skin had its cut vertices on the outer one and showed through it as hairlines round the window
+    q = np.linspace(0, len(m.V) - 1, min(len(m.V), 40)).astype(int)
+    if np.abs(surf.P(m.UV[q]) - m.V[q]).max() > 2e-4:
+        raise ValueError("cut(): the mesh does not lie on the surface it is cut on (lifted before the cut?)")
     f = g(m.V, m.UV)
     if joined and ((f < 0).all() or (f >= 0).all()):
         return m
@@ -286,9 +294,9 @@ def rounded_and(a, b, r):
     return np.where((a > -r) & (b > -r), np.hypot(u, v) - r, np.maximum(a, b))
 
 
-def rim(m, depth, keep=None, lead=0.0):
+def rim(m, depth, keep=None, lead=0.0, along=None):
     """Inward wall along the boundary loops of m (a door edge, a window reveal).  keep(V (n,3)) -> bool per loop; lead: a
-    small rolled edge (m) before the wall drops, so that the edge catches the light."""
+    small rolled edge (m) before the wall drops, so that the edge catches the light; along(V (n,3)) -> bool per point: only those stretches of the loops."""
     out = []
     for loop in boundary_loops(m):
         if len(loop) < 6 or (keep is not None and not keep(m.V[loop])):
@@ -323,6 +331,11 @@ def rim(m, depth, keep=None, lead=0.0):
         fnrm = np.cross(W[F[:, 1]] - W[F[:, 0]], W[F[:, 2]] - W[F[:, 0]])
         if np.mean(np.sum(fnrm * NN[F[:, 0]], 1)) < 0:
             F = F[:, ::-1]
+        if along is not None:
+            on = along(V)
+            F = F[on[F % n].all(1)]
+            if not len(F):
+                continue
         out.append(Mesh(W, F, NN))
         del VV
     return Mesh.merge(out) if out else None
@@ -343,11 +356,20 @@ class Fillet:
         c = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
         self.c = c / c[-1]
         self.length = float(c[-1])
-        self.ctrl = [PchipInterpolator(self.c, A) for A in (foot, P1, P2, top)]
-        self.surf = Surf(self._fn, sign=sign, du=2e-4, dv=2e-3, ulim=(0, 1), vlim=(0, 1))
+        self.closed = closed
+        self.ctrl = [self.curve(A, k == 0) for k, A in enumerate((foot, P1, P2, top))]
+        self.surf = Surf(self._fn, sign=sign, du=2e-4, dv=2e-3, ulim=None if closed else (0, 1), vlim=(0, 1))
+
+    def curve(self, A, corners=False):
+        """A control curve through the points A (one per self.c).  closed: the last point is the first one again and the curve runs on over the join with one
+        slope and one curvature (an open one has another slope on either side of it, and the light showed that as a crease); corners: keep the corners of A."""
+        if not self.closed:
+            return PchipInterpolator(self.c, A)
+        k = 8
+        return (PchipInterpolator if corners else CubicSpline)(np.r_[self.c[-1 - k:-1] - 1, self.c, self.c[1:k + 1] + 1], np.vstack([A[-1 - k:-1], A, A[1:k + 1]]))
 
     def _fn(self, uv):
-        A, B, C, D = (f(np.clip(uv[:, 0], 0, 1)) for f in self.ctrl)
+        A, B, C, D = (f(uv[:, 0] if self.closed else np.clip(uv[:, 0], 0, 1)) for f in self.ctrl)
         v = np.clip(uv[:, 1], 0, 1)[:, None]
         w = 1 - v
         return w ** 3 * A + 3 * w * w * v * B + 3 * w * v * v * C + v ** 3 * D

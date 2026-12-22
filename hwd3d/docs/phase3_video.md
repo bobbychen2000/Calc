@@ -1,5 +1,8 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
+**Aircraft models SUPERSEDED since 2026-12-22 (OD5):** the frames, snapshots and model hashes on this page (SF50 `49242e41`, PC-12 `87731cce`) predate the rebuilt
+models (SF50 `985f36f6`, PC-12 `79f52116`; `docs/phase3_models.md` 16.10). The final renders are made with the new ones (section 25).
+
 **Status 2026-12-22, fix round 7 iteration 2 (section 23):** video P taken again: its turn off 28L and its corner into the hangar row are each one even turn, the patches around
 taxiway E are gone. All gates pass with no override (section 22: the yaw gate); determinism and stills re-checked. Video S was not taken again: its aircraft are unchanged on camera, its ground is not.
 
@@ -1165,3 +1168,15 @@ every fifth frame of 2140-2250 (crossing), the bends and the corner (2260-2450),
 from the turn-off to the bar and across 28R; in the two bends it cuts the painted corner by 1-2 m; the stop in the hangar row is quiet.
 
 **Not done**: no clip and no full video.
+
+## 25. The final renders (2026-12-22)
+
+Tree: the engine of section 24, the aircraft models of `docs/phase3_models.md` 16.10 (SF50 `985f36f6`, PC-12 `79f52116`), the renderer that goes with them. Jobs and packs unchanged but for one new option.
+
+**New option `ev`** (job, or `--ev=` on the command line; part of the render stamp): an exposure compensation in stops, multiplied onto the environment's exposure (`HWD.setPost({ ev })`, `js/live/app.js`; 0 in the app). A camera
+would do the same. The app's exposure is one constant from full sun down to a sun 8° high, so the early-morning frames of case S (sun about 10° high) came out at a mean of 54-108 of 255, where case P, near noon, has 142-157. Tried on
+eight frames at 0, 0.5, 0.8 and 1.1 stops: **case S is rendered at +0.8** (mean 83-140, 99th percentile at most 241: the sky toward the sun keeps its gradient). Case P stays at 0. [inf: chosen by eye]
+The app itself is unchanged; whether its exposure should open up at low sun is a question for the look of the whole scene.
+
+**Snapshot, scout, plan** (both cases): all gates pass, no override. Hero not drawn: 0 frames; page errors: 0. P touches down at frame 1187 at 80.8 kt, S lifts off at frame 2482 at 84.9 kt, as in section 24. 27 preview stills of each case,
+spread over every shot, looked at before the long render.

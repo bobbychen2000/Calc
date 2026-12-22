@@ -14,7 +14,8 @@ from sf50_kernel import (Mesh, cylinder, box, superellipsoid, sweep_tube, disk, 
 import sf50_geom as G
 import sf50_livery as LV
 from sf50_surf import Surf, refine, cut, rim, unit
-from sf50_wing import WELL_C, TRUNNION, wing_surface_z, door_plan_sdf, DOOR_OUT
+from sf50_fuselage import between, seal
+from sf50_wing import WELL_C, WELL_R, TRUNNION, wing_surface_z, door_plan_sdf, DOOR_OUT
 
 SQUAT = 0.006            # static flattening of the tyres at the ground (the free radius is that much larger) [inf]
 
@@ -219,13 +220,18 @@ def leg_door():
     m = s.grid(np.linspace(lo[0], hi[0], 22), np.linspace(lo[1], hi[1], 22))
     g = lambda P, uv: door_plan_sdf(uv[:, 0], uv[:, 1])
     m = refine(s, m, [(g, 0.008)], levels=4)
+    # the seal round the door, in the 4.5 mm gap to the wing skin when stowed (not along the open wheel well)
+    well = lambda P, uv: WELL_R - np.hypot(uv[:, 0] - WELL_C[0], uv[:, 1] - WELL_C[1])
+    ring = between(s, m, g, 0.0, 0.0045)
+    ring, _ = cut(s, ring, well)
+    seals = seal(s, ring, lambda q: {LV.LIVERY.under_material(): q})
     m, _ = cut(s, m, g)
     inner = s.finish(Mesh(m.V, m.F, m.N, m.UV), -0.012).flipped()
     g2 = lambda P, uv: door_plan_sdf(uv[:, 0], uv[:, 1]) + 0.045       # stiffened centre of the inner face
     bead, _ = cut(s, refine(s, m, [(g2, 0.012)], levels=2), g2)
     hat = s.finish(Mesh(bead.V, bead.F, bead.N, bead.UV), -0.019).flipped()
     hr = rim(s.finish(Mesh(bead.V, bead.F, bead.N, bead.UV), -0.012), 0.007)
-    return Mesh(m.V, m.F, m.N), rim(m, 0.0095, lead=0.0025), Mesh.merge([inner, hat, hr])
+    return Mesh(m.V, m.F, m.N), rim(m, 0.0095, lead=0.0025), Mesh.merge([inner, hat, hr]), seals
 
 
 def build_main(parts, side, sgn):
@@ -282,8 +288,10 @@ def build_main(parts, side, sgn):
     q.add(Mesh.merge([cylinder([5.075, y0 - 0.012, BR_B[2]], BR_B, 0.013, n=14), cylinder(BR_B - [0.016, 0, 0], BR_B + [0.016, 0, 0], 0.016, n=16)]), "gear_leg")
     main_wheel(q, A0)
     # leg door and its two brackets
-    face, edge, inner = leg_door()
-    q.add(face, LV.LIVERY.wing_material()).add(edge, LV.LIVERY.wing_material()).add(inner, "gear_bay")
+    face, edge, inner, seals = leg_door()
+    for me, mat in seals:
+        q.add(me, mat)
+    q.add(face, LV.LIVERY.under_material()).add(edge, LV.LIVERY.under_material()).add(inner, "gear_bay")
     for zc in (0.735, 0.515):
         c = np.array([np.interp(zc, leg[::-1, 2], leg[::-1, k]) for k in range(3)])
         yd = float(_door(np.array([[c[0] + 0.05, zc - T0[2] + T0[1]]]))[0, 1]) - 0.018
@@ -446,4 +454,4 @@ def check_stowed(parts):
     return out
 
 
-del superellipsoid, WELL_C
+del superellipsoid

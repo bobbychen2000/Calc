@@ -46,16 +46,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { initGL, Program } from '../../js/gl.js';
-import { convertGLB, parseGLB, KINDS, lampTables, lampVisLookup, lampVisFar, lampVisReach, lampVisState, lampFlapSettings, lampFlapX, LAMPVIS } from '../../js/aircraft/glb.js';
+import { convertGLB, unpackGLB, parseGLB, KINDS, lampTables, lampVisLookup, lampVisFar, lampVisReach, lampVisState, lampFlapSettings, lampFlapX, LAMPVIS } from '../../js/aircraft/glb.js';
 import { Kinematics, xform, rotAbout, gearSequence, gearAtLeg } from '../../js/aircraft/kinematics.js';
 import { MODELS, MODEL_LOAD_OPTS, withModelFrame, AC_PART_MAT, AC_PART_CABIN, AC_PART_DECK, AC_PART_DECK_GLASS } from '../../js/aircraft/models.js';
-import { DetailedAircraft, SYNC_KEYS, ACOBJ_FS, ACOBJ_SHADOW_FS, GLASS_FS, PROP_BLUR, CABIN_SKY_SHARE, GLASS_VEIL_SUN, GLASS_VEIL_SUN_WS, GLASS_VEIL_SUN_SIDE, DECK_SKY_SHARE, DECK_SUN_T, DECK_RAMP_DEFAULT, LAMPVIS_BS_MARGIN, cabinSunT } from '../../js/aircraft/detailed.js';
+import { DetailedAircraft, AC_LINE_VS, LINE_PX, materialTexels, interleave, FAR_ERR, FAR_PX, SYNC_KEYS, ACOBJ_FS, ACOBJ_SHADOW_FS, GLASS_FS, DISC_FS, AC_VS, PROP_BLUR, CABIN_SKY_SHARE, GLASS_VEIL_SUN, GLASS_VEIL_SUN_WS, GLASS_VEIL_SUN_SIDE, DECK_SKY_SHARE, DECK_SUN_T, DECK_RAMP_DEFAULT, LAMPVIS_BS_MARGIN, GEAR_STOWED_AO, cabinSunT } from '../../js/aircraft/detailed.js';
 import { Scene } from '../../js/scene.js';
 import { gaDims } from '../../js/aircraft/ga_dims.js';
+import { beamIntensity, LANDING_CD, LANDING_BEAM, TAXI_CD } from '../../js/env/aircraft_lights.js';
 
 const HWD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ACD = JSON.parse(fs.readFileSync(path.join(HWD, 'data/ga_types.json'), 'utf8')).types;
+// a model file as js/aircraft/models.js loadModel hands it to convertGLB (OD5: the PC-12 is packed, js/aircraft/glb.js unpackGLB)
+const readModel = (type) => unpackGLB(fs.readFileSync(fileURLToPath(MODELS[type].url)));
+// OD5: geometry of one state only (part extras `show`): what is drawn with the aircraft standing (tyres flattened on the ground, the blade
+// cuffs) and what is drawn in flight (round tyres); the blurred spinner band of a turning propeller is in neither
+const onGround = (g) => g.show !== 'air' && g.show !== 'fast', inFlight = (g) => g.show !== 'ground' && g.show !== 'fast';
 const results = []; let fails = 0, known = 0;
 const check = (model, name, ok, detail) => {
   // a KNOWN entry bounds one measured value ({key, limit}) or several ({limits: {key: limit, ...}}, all must hold)
@@ -82,51 +89,27 @@ const SKIP_LOCAL = (name) => `(local reference data not present) ${path.relative
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const REQUIRED = {
-  PC12: { spin: 1, pitch: 5, flap: 2, aileron: 2, tab: 2, elevator: 2, rudder: 1, trim: 1, door: 2, gear: 3, gear_door: 2, brace: 6 },
+  PC12: { spin: 1, pitch: 5, flap: 2, aileron: 2, tab: 3, elevator: 2, rudder: 1, trim: 1, door: 2, gear: 3, gear_door: 2, brace: 6, steer: 1 },
   SF50: { spin: 1, gear: 3, flap: 2 },
 };
 // Known deviations of a model from a check, measured and reported rather than hidden: the check prints KNOWN (not PASS)
 // while the measured value stays within `limit`; beyond it, it FAILS. Each one is an open item in docs/phase3_models.md.
-// OD4 (owner request 2026-11-14 "use whatever we had in the past"): hwd3d draws the ORIGINAL pc12/out/pc12.glb unchanged
-// (sha256 87731cce...). The checks the retired fix-round-2 / 3 variants were built to pass (tools/models/pc12/
-// build_pc12_variant.py, docs/phase3_models.md sections 4 and 10-14) now report the original model's deviations from the
-// Pilatus drawing / NGX documents as KNOWN, bounded by the values measured on that file (it is bit-identical, so they cannot
-// drift; a different file fails them). They are pc12 owner items (pc12/CLAUDE.md "Estimated / reconstructed"), not changed here.
-const ORIG = 'original pc12 model (pc12/out/pc12.glb, used unchanged since the owner request of 2026-11-14; the retired hwd3d variants fr2 / fr3 corrected it, docs/phase3_models.md section 4): ';
+// OD5 (2026-12-22): the PC-12 is the newest model of this repository (branch claude/pc12-modeling-migration-jcghrf @ ce305b33). The KNOWN
+// deviations of the model used until then (window count, belly fairing, cabin floor, drawing outlines) went with it: every one of
+// those checks runs against the new model without an allowance.
 const KNOWN = {
   PC12: {
-    'gear retracted: only tyres protrude (documented amount)': { key: 'other_max_protrusion_mm', limit: 70,
-      note: 'pc12 model (not hwd3d): with the mains retracted, the trailing-link arm / axle near the trunnion (gear_leg material, STA ~6.03, BL ~1.74) hangs below the local wing lower skin (67 mm in pc12/out, the current model; 51 / 58 mm in the retired fr2 / fr3 builds); the POH says only the tyres protrude (~1 in). Open item for pc12/ (owner), not changed here.' },
-    'cabin windows per side vs the Pilatus NGX drawings': { limits: { window_count_excess: 3 },
-      note: ORIG + 'port 4 fixed windows + airstair-door + cargo-door windows (6), starboard 5 + exit window (6); the Pilatus NGX drawings show port 4 (3 + cargo-door window, no airstair-door window) and starboard 5 incl. the exit: 3 windows too many (measured in review fix round 2).' },
-    'belly fairing covers the wing (no wing vertex below the fairing within its width)': { limits: { worst_mm: 52, below_fairing: 6 },
-      note: ORIG + '6 wing-skin vertices hang up to 51.7 mm below the belly fairing near STA 5.43, BL 0.60 (the fairing\'s forward lower edge).' },
-    'cabin floor: no other part rises through the carpet (floor footprint, up to 0.15 m above its top)': { limits: { worst_mm: 125, area_m2: 3.62 },
-      note: ORIG + 'the belly fairing\'s closed upper half (and the wing skins at the root) stand up to 125 mm above the carpet (WL 1.12) over 3.6 m2 of the floor footprint, inside the cabin; visible only through the cabin windows / open doors.' },
-    'cabin window / door / exit stations and water lines vs Pilatus drawing 190.10.40.432 + MBP p.5 (+-0.03 m)': { limits: { n_deviations: 27, max_dev_mm: 765 },
-      note: ORIG + 'pc12\'s own cabin layout: window centres WL 2.009 vs the drawn 2.187, windows 0.33 x 0.447 m vs 0.30 x 0.384, airstair door STA 4.715 vs 4.969, cargo door 8.925 vs 8.239 (its window 8.72 vs 7.959: the largest, 761 mm), exit 5.52 vs 6.203, window counts as in the windows check (review fix round 2 findings).' },
-    'fuselage profile (crown / keel) vs Pilatus drawing 190.10.40.432 side view': { limits: { max_mm: 141 },
-      note: ORIG + 'crown and keel 139-141 mm below the drawn profile along the cabin (fix round 2 finding P2).' },
-    'aft-fuselage underside vs Pilatus drawing 190.10.40.432 side view': { limits: { max_mm: 339 },
-      note: ORIG + 'aft underside up to 339 mm below the drawn line at FR38 (fix round 2 finding P2).' },
-    'fuselage half-breadth vs Pilatus drawing 190.10.40.432 plan view': { limits: { max_mm: 232 },
-      note: ORIG + 'aft fuselage up to 232 mm wider than drawn aft of FR33 (fix round 2 finding P2).' },
-    'fuselage sections vs Pilatus drawing 190.10.40.432 body plan': { limits: { worst_rms_mm: 180, worst_max_mm: 344 },
-      note: ORIG + 'body-plan sections FR10-FR38 30-180 mm rms off the drawn frames (the profile and half-breadth deviations above, plus pc12\'s rounder lower section).' },
-    'dorsal fin start and top edge vs Pilatus drawing 190.10.40.432 side view': { limits: { top_edge_max_mm: 449 },
-      note: ORIG + 'no dorsal fin above the crown before STA 10.4 (drawn from STA 9.07), top edge up to 449 mm below the drawn one (fix round 2 finding P2).' },
-    'winglet side view vs Pilatus drawing 190.10.40.432': { limits: { top_short_mm: 255 },
-      note: ORIG + 'winglet top at WL 1.86, 0.25 m below the drawn top chord (WL 2.11), so no drawn edge level is reached; the cabin / wing sit 0.14-0.21 m lower than drawn (fix round 2 finding P3).' },
-    'wing front-view silhouette (dihedral, winglet) vs Pilatus drawing 190.10.40.432': { limits: { shape_rms_mm: 55, top_line_dev_deg: 1.66, winglet_rise_dev_mm: 30 },
-      note: ORIG + 'pc12\'s estimated 4.5 deg dihedral: top line 3.66 deg in front view vs the drawn 5.31 deg, shape 55 mm rms (fix round 1 / 2 findings; the winglet rise agrees).' },
-    'cabin crown / wing height above the ground vs Pilatus drawing 190.10.40.432': { limits: { offset_max_mm: 277 },
-      note: ORIG + 'cabin crown 139 mm, wing 189-210 mm and winglet top 277 mm below the drawn heights (fix round 2 KNOWN item).' },
+    'gear retracted: only tyres protrude (documented amount)': { limits: { other_max_protrusion_mm: 25, tyre_max_protrusion_mm: 35 },
+      note: 'newest pc12 model (not hwd3d): with the mains up, the inboard edge of the leg door (paint_wing_dark, STA 6.38, BL 1.63) stands up to 22 mm below the lowest wing skin beside it (measured within +-5 cm of its butt line and 0.6 m fore and aft: the lower skin curves up toward the root fairing there). An item for the pc12 project.' },
+    'lens: the tables of the drawn gear up pose (kinematics pose {"gear":0}) agree with an independent ray cast of that pose where the pose changes the table by > 0.3 (mean |table - ray cast| <= 0.12) (round 3, F1)': { limits: { mean_abs_err: 0.16 },
+      note: 'the 2.8 deg grid of the tables behind thin occluders (docs/phase3_models.md 15.11 - 15.13, open there): of this model\'s lamps only the belly beacon changes, in five of the 600 directions, and one grazes the lower edge of a flap canoe 1.1 m away (table 0.57, ray cast 0.23). The file before the OD5 review gave 0.104, this one 0.149; its surfaces there are the same within the 1.5 mm of the far level the tables are cast against. (The pose half way, leg 4/8, needed the same allowance until then; it reads 0.107 now and has none.)' },
   },
 };
 const TYRE_PROTRUSION = { PC12: { max_m: 0.0254, src: 'POH NGX (pc12/CLAUDE.md sourced facts): main tyres protrude ~1 in when retracted' } };
-// static tyre deflection of the source model (tyres sunk into its own ground plane, which is the hwd3d origin height):
-// pc12/model/gear.py MAIN_AXLE z 0.265 vs MAIN_TYRE R 0.2795, NOSE_AXLE z 0.212 vs NOSE_TYRE R 0.2225
-const DEFLECTION = { PC12: { main: 0.0145, nose: 0.0105, src: 'pc12/model/gear.py: axle heights vs free tyre radii' }, SF50: { main: 0, nose: 0, src: 'SF50 builder: tyres touch the ground plane' } };
+// static tyre deflection of the source model (tyres sunk into its own ground plane, which is the hwd3d origin height). OD5: the newest
+// PC-12's tyres are BUILT flattened on the ground (pc12/model/wheels.py: contact patches at WL 0), so nothing sinks; its round tyres of
+// the flying aircraft hang lower by the deflection (main 41 mm, nose 16 mm: pc12_meta.json _provenance.triangles.tyres)
+const DEFLECTION = { PC12: { main: 0, nose: 0, src: 'pc12/model/wheels.py: tyres built with their contact patch on the ground plane' }, SF50: { main: 0, nose: 0, src: 'SF50 builder: tyres built with their contact patch on the ground plane (squat 6 mm)' } };
 // sourced propeller ground clearance (gear down, static): pc12/CLAUDE.md "prop clearance 0.32"
 const PROP_CLEARANCE = { PC12: { m: 0.32, tol: 0.02, src: 'pc12/CLAUDE.md sourced facts: prop clearance 0.32 m' } };
 // Control-surface travels from the type certificate (deg; up = trailing edge up). SF50: FAA TCDS A00018CH Rev. 7
@@ -160,7 +143,7 @@ const models = {};
 for (const [type, e] of Object.entries(MODELS)) {
   const file = fileURLToPath(e.url);
   if (!fs.existsSync(file)) { console.log(`SKIP ${type}: ${path.relative(HWD, file)} not present`); results.push({ model: type, name: 'present', ok: null, detail: 'file not present (skipped)' }); continue; }
-  const buf = fs.readFileSync(file);
+  const buf = await unpackGLB(fs.readFileSync(file));
   const O = MODEL_LOAD_OPTS(type);
   // ---- 1. parse + convert
   let m, mp;
@@ -168,7 +151,7 @@ for (const [type, e] of Object.entries(MODELS)) {
   catch (err) { check(type, 'parse', false, String(err)); continue; }
   models[type] = { m, mp, buf };
   let badIdx = 0, badN = 0, nv = 0;
-  for (const g of m.groups) for (const d of [g.opaque, g.glass]) { if (!d) continue; const n = d.pos.length / 3; nv += n;
+  for (const g of m.groups) for (const d of [g.opaque, g.glass, ...(g.far ? [g.far.opaque, g.far.glass] : []), ...(g.shadow ? [g.shadow.opaque] : [])]) { if (!d) continue; const n = d.pos.length / 3; nv += n;
     for (const i of d.idx) if (i >= n) badIdx++;
     for (let i = 0; i < d.nrm.length; i += 3) { const l = Math.hypot(d.nrm[i], d.nrm[i + 1], d.nrm[i + 2]); if (!(Math.abs(l - 1) < 1e-3)) badN++; } }
   check(type, 'parse', badIdx === 0 && badN === 0 && m.stats.tris > 0, { tris: m.stats.tris, verts: nv, parts: m.stats.parts, groups: m.stats.groups, excluded: m.stats.excluded, badIndices: badIdx, nonUnitNormals: badN, textured: m.stats.textured });
@@ -189,7 +172,7 @@ for (const [type, e] of Object.entries(MODELS)) {
       { mainL: C.mainL.map(r3), mainR: C.mainR.map(r3), origin_gl: m.originGl.map(r3), track_m: r3(m.track), ground: O.groundGl != null ? `source ground plane (glTF Y ${O.groundGl})` : 'lowest tyre point', static_deflection_m: DF.main, deflection_src: DF.src });
     if (C.nose) check(type, 'nose wheel touches the ground', Math.abs(C.nose[1] + DF.nose) < 0.002, { nose: C.nose.map(r3), expected_y: -DF.nose, wheelbase_m: r3(m.wheelbase) });
     let minTyre = Infinity, minOther = Infinity, otherPart = null;
-    for (const g of mp.groups) { const d = g.opaque; if (!d) continue; for (let i = 0; i < d.pos.length; i += 3) { const y = d.pos[i + 1]; const tyre = m.materials[d.mat[i / 3]].cls === 'tyre';
+    for (const g of mp.groups.filter(onGround)) { const d = g.opaque; if (!d) continue; for (let i = 0; i < d.pos.length; i += 3) { const y = d.pos[i + 1]; const tyre = m.materials[d.mat[i / 3]].cls === 'tyre';
       if (tyre) minTyre = Math.min(minTyre, y); else if (y < minOther) { minOther = y; otherPart = g.key; } } }
     check(type, 'nothing below the ground (rest; tyres within their static deflection)', minOther > -0.001 && minTyre > -(Math.max(DF.main, DF.nose) + 0.001),
       { lowest_non_tyre_y_m: r3(minOther), part: otherPart, lowest_tyre_y_m: r3(minTyre), allowed_tyre_y_m: -Math.max(DF.main, DF.nose) });
@@ -248,7 +231,7 @@ for (const [type, e] of Object.entries(MODELS)) {
   // lowest point over the gear sweep (gear 1 -> 0): retraction must start at least this high above the ground
   let sweepLow = { y: Infinity };
   for (let gi = 0; gi <= 40; gi++) { const g = 1 - gi / 40, P = kin.pose({ gear: g });
-    for (const grp of mp.groups) { const d = grp.opaque; if (!d) continue; const p = grp.part >= 0 ? m.parts[grp.part] : null; if (!p) continue;
+    for (const grp of mp.groups.filter(inFlight)) { const d = grp.opaque; if (!d) continue; const p = grp.part >= 0 ? m.parts[grp.part] : null; if (!p) continue;
       let gearish = false; for (let q = grp.mover; q >= 0; q = kin.up[q]) { const k = m.parts[q].pivot && m.parts[q].pivot.kind; if (k === 'gear' || k === 'brace' || k === 'gear_door') gearish = true; }
       if (!gearish) continue; const Mx = grp.mover >= 0 ? P[grp.mover] : null;
       for (let i = 0; i < d.pos.length; i += 3) { const v = Mx ? xform(Mx, [d.pos[i], d.pos[i + 1], d.pos[i + 2]]) : [d.pos[i], d.pos[i + 1], d.pos[i + 2]]; if (v[1] < sweepLow.y) sweepLow = { y: v[1], gear: g, part: grp.key }; } } }
@@ -261,7 +244,7 @@ for (const [type, e] of Object.entries(MODELS)) {
   const gearMover = (mv) => { for (let q = mv; q >= 0; q = kin.up[q]) { const k = m.parts[q].pivot && m.parts[q].pivot.kind; if (k === 'gear' || k === 'brace') return true; } return false; };
   const isSkin = (p) => /^(Fuselage|Wing)$/.test(p.group || '') || (p.pivot && p.pivot.kind === 'gear_door');
   const skin = [], gearV = [];
-  for (const g of mp.groups) {
+  for (const g of mp.groups.filter(inFlight)) {   // (OD5: with the round tyres of the flying aircraft)
     const p = g.part >= 0 ? m.parts[g.part] : null; if (!p || !g.opaque) continue; const Mx = g.mover >= 0 ? P0[g.mover] : null; const d = g.opaque;
     if (gearMover(g.mover)) {
       for (let i = 0; i < d.pos.length; i += 3) { const v = Mx ? xform(Mx, [d.pos[i], d.pos[i + 1], d.pos[i + 2]]) : [d.pos[i], d.pos[i + 1], d.pos[i + 2]]; gearV.push({ v, part: p.id, mat: m.materials[d.mat[i / 3]].name, tyre: m.materials[d.mat[i / 3]].cls === 'tyre' }); } }
@@ -318,7 +301,7 @@ for (const [type, e] of Object.entries(MODELS)) {
         note: 'mm = gear vertex height minus the topmost upward-facing skin at its plan position (negative = below the skin)' });
   }
   let low = { y: Infinity };
-  for (const g of mp.groups) { const d = g.opaque; if (!d) continue; const Mx = g.mover >= 0 ? P0[g.mover] : null; for (let i = 0; i < d.pos.length; i += 3) { const v = Mx ? xform(Mx, [d.pos[i], d.pos[i + 1], d.pos[i + 2]]) : [d.pos[i], d.pos[i + 1], d.pos[i + 2]]; if (v[1] < low.y) low = { y: v[1], part: g.key, at: v.map(r3) }; } }
+  for (const g of mp.groups.filter(inFlight)) { const d = g.opaque; if (!d) continue; const Mx = g.mover >= 0 ? P0[g.mover] : null; for (let i = 0; i < d.pos.length; i += 3) { const v = Mx ? xform(Mx, [d.pos[i], d.pos[i + 1], d.pos[i + 2]]) : [d.pos[i], d.pos[i + 1], d.pos[i + 2]]; if (v[1] < low.y) low = { y: v[1], part: g.key, at: v.map(r3) }; } }
   info(type, 'gear retracted: lowest point (report)', { lowest_y_m: r3(low.y), part: low.part, at: low.at });
   // PC-12 nose-gear housing closed with the gear up (fix round 3 iteration 3, finding F3; geometry only): seen from below
   // within the housing's plan footprint (1 cm cells, gear 0), no zinc-chromate liner and no gear part is the lowest surface
@@ -365,10 +348,12 @@ for (const [type, e] of Object.entries(MODELS)) {
   check(type, 'light anchors: every light the model names is kept', dropped.length === 0, { named: [...named].sort(), dropped, kinds_drawn: KINDS.filter(k => m.lights[k]), kept_not_drawn: Object.keys(m.lights).filter(k => m.lights[k] && !KINDS.includes(k)) });
   const AC = ANTICOLLISION[type]; const acl = ['beaconTop', 'beaconBot', 'strobeL', 'strobeR', 'strobeTail'].filter(k => m.lights[k]);
   if (AC) check(type, 'anti-collision lights drawn = documented count', acl.length === AC.n, { drawn: acl, documented: AC.n, src: AC.src });
-  if (type === 'PC12') {   // wing landing lights (Pilatus MBP p.4 photo), separate from the nose-strut lamp (taxi)
-    const L1 = m.lights.landL, R1 = m.lights.landR, Tx = m.lights.taxi;
-    check(type, 'landing lights on the wings, apart from the nose-strut taxi lamp', !!(L1 && R1 && Tx) && L1.part === -1 && R1.part === -1 && Math.abs(L1.p[2] - R1.p[2]) > 2 && Math.hypot(L1.p[0] - Tx.p[0], L1.p[2] - Tx.p[2]) > 1,
-      { landL: L1 && { p: L1.p.map(r3), part: L1.part }, landR: R1 && { p: R1.p.map(r3), part: R1.part }, taxi: Tx && { p: Tx.p.map(r3), part: Tx.part >= 0 ? m.parts[Tx.part].id : null }, src: L1 && L1.src });
+  if (type === 'PC12') {   // OD5: the landing lights are the LED lamps the model carries on its two main legs (until then the model had none and the
+    // registry put them under the wings), apart from the nose-strut lamp (taxi); each anchor lies on a lens of its leg
+    const L1 = m.lights.landL, R1 = m.lights.landR, Tx = m.lights.taxi, lensAt = (L) => { let d = Infinity; for (const g of m.groups) if (g.mover === L.part && g.glass) for (let i = 0; i < g.glass.pos.length; i += 3) if (m.materials[g.glass.mat[i / 3]].name === 'lens') d = Math.min(d, Math.hypot(g.glass.pos[i] - L.p[0], g.glass.pos[i + 1] - L.p[1], g.glass.pos[i + 2] - L.p[2])); return d; };
+    const id = (L) => (L && L.part >= 0 ? m.parts[L.part].id : null);
+    check(type, 'landing lights on the two main legs, taxi light on the nose leg, each on a lens of its leg', !!(L1 && R1 && Tx) && id(L1) === 'gear_main_L' && id(R1) === 'gear_main_R' && /^gear_nose/.test(id(Tx) || '') && Math.abs(L1.p[2] + R1.p[2]) < 0.01 && lensAt(L1) < 0.03 && lensAt(R1) < 0.03,
+      { landL: L1 && { p: L1.p.map(r3), part: id(L1), lens_mm: Math.round(lensAt(L1) * 1000) }, landR: R1 && { p: R1.p.map(r3), part: id(R1), lens_mm: Math.round(lensAt(R1) * 1000) }, taxi: Tx && { p: Tx.p.map(r3), part: id(Tx) }, src: L1 && L1.src });
   }
   // ---- 8. registration panels: every builder field kept
   const regSrc = m.parts.filter(p => p.extras && p.extras.info && p.extras.info.reg_panel);
@@ -499,8 +484,11 @@ for (const [type, e] of Object.entries(MODELS)) {
     // surface inside 0.98 of the fairing's local half-width (fix round 2 with the 6.2 deg dihedral: the wing hung up to 65 mm
     // below it from STA 5.4 to 6.8)
     {
-      const bf = part('belly_fairing').opaque, BP = bf.pos, BI = bf.idx, CELL = 0.05, grid = new Map(); let x0 = Infinity, x1 = -Infinity; const hw = new Map();
-      for (let i = 0; i < BP.length; i += 3) { x0 = Math.min(x0, BP[i]); x1 = Math.max(x1, BP[i]); const k = Math.round(BP[i] / 0.02); hw.set(k, Math.max(hw.get(k) || 0, Math.abs(BP[i + 2]))); }
+      // (OD5: the newest PC-12's fairing also carries the fillets ABOVE the wing root, out to BL 1.2: 'lower surface' and half-width are those of its
+      // downward-facing shell, normal y < -0.3)
+      const bf = part('belly_fairing').opaque, BP = bf.pos, CELL = 0.05, grid = new Map(), dn = (i) => bf.nrm[3 * i + 1] < -0.3, BI = []; for (let t = 0; t < bf.idx.length; t += 3) if (dn(bf.idx[t]) && dn(bf.idx[t + 1]) && dn(bf.idx[t + 2])) BI.push(bf.idx[t], bf.idx[t + 1], bf.idx[t + 2]);
+      let x0 = Infinity, x1 = -Infinity; const hw = new Map();
+      for (const v of BI) { const i = 3 * v; x0 = Math.min(x0, BP[i]); x1 = Math.max(x1, BP[i]); const k = Math.round(BP[i] / 0.02); hw.set(k, Math.max(hw.get(k) || 0, Math.abs(BP[i + 2]))); }
       for (let t = 0; t < BI.length; t += 3) { const T3 = [BI[t], BI[t + 1], BI[t + 2]].map(i => [BP[3 * i], BP[3 * i + 1], BP[3 * i + 2]]);
         const i0 = Math.floor(Math.min(...T3.map(v => v[0])) / CELL), i1 = Math.floor(Math.max(...T3.map(v => v[0])) / CELL), j0 = Math.floor(Math.min(...T3.map(v => v[2])) / CELL), j1 = Math.floor(Math.max(...T3.map(v => v[2])) / CELL);
         for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i + ',' + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(T3); } }
@@ -520,10 +508,11 @@ for (const [type, e] of Object.entries(MODELS)) {
     // check (build_pc12_variant.py patch_verify) agrees. The fix-round-3 build failed all three: 1.257 m, top WL 1.244 ->
     // 1.371 aft (pc12's planar panel warped by the station-wise loft map), seat rails 65 mm / lining 40 mm below it
     {
-      const g = part('cabin_interior'), d = g.opaque, nm = (i) => m.materials[d.mat[i]].name, other = [], CELL = 0.05, grid = new Map(), face = [];
+      // (OD5: the newest PC-12's floor is a part of its own, 'cabin_floor': floor panels with a carpet runner on them; the other cabin parts stand on it)
+      const FLOOR = /^(floor_panel|carpet\w*)$/, g = part('cabin_floor'), d = g.opaque, nm = (i) => m.materials[d.mat[i]].name, other = [], CELL = 0.05, grid = new Map(), face = [];
       // the panel's upward-facing triangles (all three vertex normals up), hashed in plan (local x, z); the floor top at a
       // plan point = the highest of them there (works for a warped panel too)
-      for (let t = 0; t < d.idx.length; t += 3) { const I3 = [d.idx[t], d.idx[t + 1], d.idx[t + 2]]; if (!I3.every(i => nm(i) === 'carpet' && d.nrm[3 * i + 1] > 0.5)) continue;
+      for (let t = 0; t < d.idx.length; t += 3) { const I3 = [d.idx[t], d.idx[t + 1], d.idx[t + 2]]; if (!I3.every(i => FLOOR.test(nm(i)) && d.nrm[3 * i + 1] > 0.5)) continue;
         const T3 = I3.map(i => [d.pos[3 * i], d.pos[3 * i + 1], d.pos[3 * i + 2]]); face.push(...T3);
         const i0 = Math.floor(Math.min(...T3.map(v => v[0])) / CELL), i1 = Math.floor(Math.max(...T3.map(v => v[0])) / CELL), j0 = Math.floor(Math.min(...T3.map(v => v[2])) / CELL), j1 = Math.floor(Math.max(...T3.map(v => v[2])) / CELL);
         for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i + ',' + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(T3); } }
@@ -531,23 +520,24 @@ for (const [type, e] of Object.entries(MODELS)) {
         const den = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]); if (Math.abs(den) < 1e-12) continue;
         const l1 = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (z - C[2])) / den, l2 = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (z - C[2])) / den, l3 = 1 - l1 - l2;
         if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9) continue; hi = Math.max(hi, l1 * A[1] + l2 * B[1] + l3 * C[1]); } return hi; };
-      for (let i = 0; i < d.pos.length / 3; i++) if (nm(i) !== 'carpet') other.push([d.pos[3 * i], d.pos[3 * i + 1], d.pos[3 * i + 2]]);
+      for (const q of mp.groups.filter(q => /^(cabin_interior|seat_pax\d)$/.test(q.key))) { const o = q.opaque; for (let i = 0; i < o.pos.length; i += 3) other.push([o.pos[i], o.pos[i + 1], o.pos[i + 2]]); }
       const ys = face.map(v => v[1]), yTop = Math.max(...ys), flat = yTop - Math.min(...ys);
-      const mid = face.filter(v => Math.abs(STA(v[0]) - 6.0) < 0.15), width = mid.length ? Math.max(...mid.map(v => v[2])) - Math.min(...mid.map(v => v[2])) : 0;
+      // the width at STA 6: where a line across finds the floor (OD5: the imported cabin is simplified, a flat panel has vertices only at its rim)
+      let w0 = Infinity, w1 = -Infinity; for (let z = -1.2; z <= 1.2; z += 0.005) if (isFinite(highAt(og - 6.0, z))) { w0 = Math.min(w0, z); w1 = Math.max(w1, z); } const width = Math.max(0, w1 - w0);
       let n = 0, worst = 0, at = null; for (const [x, y, z] of other) { const h = highAt(x, z); if (!isFinite(h)) continue; if (y < h - 0.003) { n++; if (h - y > worst) { worst = h - y; at = [r3(STA(x)), r3(z), r3(y)]; } } }
       const mf = JSON.parse(fs.readFileSync(fileURLToPath(MODELS.PC12.meta), 'utf8')), mc = (mf.checks || []).find(c => /^Cabin floor width/.test(c.check));
-      const tol = 0.02 * 1.30, metaOK = !!mc && Math.abs(mc.model - 1.30) <= tol;
-      check('PC12', 'cabin floor: one flat panel, sourced 1.30 m wide (2 %), no cabin item below its top; meta floor-width check within 2 %', flat <= 0.002 && Math.abs(width - 1.30) <= tol && n === 0 && metaOK,
+      const tol = 0.02 * 1.30, metaOK = !!mc && (mc.kind === 'min' ? mc.model >= mc.official : Math.abs(mc.model - 1.30) <= tol);   // (OD5: the newest model checks the room for the sourced width: at least 1.30 m)
+      check('PC12', 'cabin floor: one flat panel at least as wide as the sourced 1.30 m (2 %), no cabin item below its top; meta floor-width check', flat <= 0.002 && width >= 1.30 - tol && n === 0 && metaOK,
         { floor_top_wl: r3(yTop), top_face_spread_mm: Math.round(flat * 10000) / 10, width_at_sta6_m: r3(width), sourced_m: 1.30, tolerance_m: r3(tol), cabin_vertices_below_floor_top: n, worst_mm: Math.round(worst * 1000), worst_at_sta_bl_wl: at,
           meta_check: mc ? { check: mc.check, model: mc.model, delta_mm: mc.delta_mm } : 'missing', src: 'pc12/CLAUDE.md sourced facts: cabin 5.16 x 1.52 x 1.47 m, floor 1.30 m' });
       // F4 (iteration 3): nothing else rises through the carpet - inside the floor's plan footprint (2 cm cells, rest pose) no
       // opaque surface of a non-cabin part lies between the floor top and 0.15 m above it. Iteration 2 failed it: the wing's
       // carry-through upper skin came up to 14 mm through the carpet over STA 5.80-6.46, |BL| <= 0.64 (0.74 m2, 0.32 m2 in the aisle)
       {
-        const C2 = 0.02, fx = face.map(v => v[0]), fz = face.map(v => v[2]), X0 = Math.min(...fx), X1 = Math.max(...fx), Z0 = Math.min(...fz), Z1 = Math.max(...fz);
+        const C2 = 0.02, fx = face.map(v => v[0]), fz = face.map(v => v[2]), X0 = Math.min(...fx), X1 = Math.max(...fx), Z0 = Math.max(-0.64, Math.min(...fz)), Z1 = Math.min(0.64, Math.max(...fz));   // (OD5: the 2-cm cells whose centres lie within the sourced floor width, |BL| <= 0.65; the cargo door's inner face stands on that line, on the panel's edge)
         const hit = new Map(); let tris = 0;
         for (const q of mp.groups) {
-          if (q.key === 'cabin_interior' || !q.opaque) continue; const P = q.opaque.pos, I = q.opaque.idx;
+          if (m.parts[q.part].group === 'Interior' || !q.opaque) continue; const P = q.opaque.pos, I = q.opaque.idx;
           for (let t = 0; t < I.length; t += 3) {
             const A = [P[3 * I[t]], P[3 * I[t] + 1], P[3 * I[t] + 2]], B = [P[3 * I[t + 1]], P[3 * I[t + 1] + 1], P[3 * I[t + 1] + 2]], Cc = [P[3 * I[t + 2]], P[3 * I[t + 2] + 1], P[3 * I[t + 2] + 2]];
             if (Math.max(A[1], B[1], Cc[1]) <= yTop || Math.min(A[1], B[1], Cc[1]) > yTop + 0.15) continue;
@@ -710,7 +700,7 @@ for (const [type, e] of Object.entries(MODELS)) {
     const pv = m2.parts[spinIdx].pivot, ax = pv.axis, t1 = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     let u = [ax[1] * t1[2] - ax[2] * t1[1], ax[2] * t1[0] - ax[0] * t1[2], ax[0] * t1[1] - ax[1] * t1[0]]; const lu = Math.hypot(...u); u = u.map(v => v / lu);
     const off = [pv.origin[0] + 0.25 * u[0], pv.origin[1] + 0.25 * u[1], pv.origin[2] + 0.25 * u[2]];
-    const rideSpin = (i) => { const grp = ac.res.gpu.groups.find(g => g.opaque === i.mesh || g.glass === i.mesh); if (!grp) return i.prog === 'acglass' && i.mesh === ac.res.gpu.disc; for (let q = grp.mover; q >= 0; q = ac.res.kin.up[q]) if (q === spinIdx) return true; return false; };
+    const rideSpin = (i) => { const grp = ac.res.gpu.groups.find(g => g.opaque === i.mesh || g.glass === i.mesh); if (!grp) return i.prog === 'acdisc' && i.mesh === ac.res.gpu.disc; for (let q = grp.mover; q >= 0; q = ac.res.kin.up[q]) if (q === spinIdx) return true; return false; };
     const mvRes = {}; let mvOK = spinIdx != null;
     for (const wr of [40, 59, 178]) {
       const a2 = new DetailedAircraft(T, { model: m2 }); await a2.ready; a2.pos = [0, 0, 0]; a2.fwd = [0, 0, -1]; a2.rotor = wr;
@@ -745,7 +735,7 @@ for (const [type, e] of Object.entries(MODELS)) {
     const cClosed = await cab({}), cOpen = doorIds.length ? await cab({ [doorIds[0]]: 1 }) : null;
     const lightPath = ACOBJ_FS.split('void main')[1] || '';
     const tau = cabinSunT(m2);
-    const cabOK = cClosed.amb.length === 1 && cClosed.amb[0] === CABIN_SKY_SHARE && cClosed.sun.length === 1 && Math.abs(cClosed.sun[0] - m2.stats.glazingT) < 1e-9 && tau > 0.1 && tau < 0.5
+    const cabOK = cClosed.amb.length === 1 && cClosed.amb[0] === CABIN_SKY_SHARE && cClosed.sun.length === 1 && Math.abs(cClosed.sun[0] - m2.stats.glazingT) < 1e-9 && tau > 0.1 && tau < 0.8   // (OD5: the newest PC-12's panes have the opacities 0.30 / 0.35 / 0.45 of real tinted glazing, not 0.8)
       && (cOpen === null || (cOpen.amb.length === 1 && cOpen.amb[0] === 1 && cOpen.sun.length === 1 && cOpen.sun[0] === 1))
       && /float sunT = cabin \? clamp\(uCabinSun/.test(lightPath) && /ambT = cabin \? clamp\(uCabinAmb/.test(lightPath);
     check(type, 'drawable: cabin rule - direct sun x glazing tau, sky x share 0.35 (no glass factor) closed, both 1 on every group with a cabin door open (review F1; it. 2 F2 / F6)', cabOK,
@@ -754,8 +744,8 @@ for (const [type, e] of Object.entries(MODELS)) {
     // only the sky / ground part; lens covers (mat 0) keep the sun; every glass draw sets uVeilSun
     const gIt = new DetailedAircraft(T, { model: m2, R: fakeR }); await gIt.ready; gIt.pos = [0, 0, 0]; gIt.fwd = [0, 0, -1]; gIt.step(1 / 30);
     const gU = gIt.items([20, 5, 0]).filter(i => i.prog === 'acglass' && typeof i.uniforms === 'function').map(i => i.uniforms());
-    const veilOK = GLASS_VEIL_SUN === 0 && gU.length > 0 && gU.every(u => u.uVeilSun === GLASS_VEIL_SUN && u.uKind === 0)
-      && /glz \? uVeilSun : 1\.0/.test(GLASS_FS) && /bool glz = int\(vExt\.z \+ 0\.5\) == 24/.test(GLASS_FS);
+    const veilOK = GLASS_VEIL_SUN === 0 && gU.length > 0 && gU.every(u => u.uVeilSun === GLASS_VEIL_SUN)
+      && /glz \? uVeilSun : 1\.0/.test(GLASS_FS) && /int gid = int\(m1\.z \+ 0\.5\); bool glz = gid == 24;/.test(GLASS_FS);
     check(type, 'drawable: glazing veil without the direct sun (GLASS_VEIL_SUN 0; lens covers keep it) (review F1)', veilOK, { GLASS_VEIL_SUN, glass_draws: gU.length });
     // OD4 iteration 4 (reviews G2 / G3): material ids per (part, material) as the loader assigns them (AC_PART_MAT through
     // convertGLB). 25 (a plain / paint material whose BACK face is the cabin) only on the parts that enclose the cabin - G2:
@@ -775,14 +765,14 @@ for (const [type, e] of Object.entries(MODELS)) {
     const g27 = E.filter(e => e.id === 27 || e.id === 28), g27bad = g27.filter(e => !(AC_PART_DECK_GLASS.test(e.part || '') && e.cls === 'glass' && (e.id === 27) === /^glass_windshield$/.test(e.mat))).map(e => `${e.part}|${e.mat}=${e.id}`);
     const g24 = E.filter(e => e.id === 24 && e.cls === 'glass').map(e => `${e.part}|${e.mat}`);
     const dk = async (doors) => { const x = new DetailedAircraft(T, { model: m2, R: fakeR }); await x.ready; x.pos = [0, 0, 0]; x.fwd = [0, 0, -1]; x.setControls({ doors }, true); x.step(1 / 30);
-      const it = x.items([20, 5, 0]); const o = it.filter(i => i.prog === 'acobj'), gl = it.filter(i => i.prog === 'acglass' && typeof i.uniforms === 'function').map(i => i.uniforms()).filter(u => u.uKind === 0);
+      const it = x.items([20, 5, 0]); const o = it.filter(i => i.prog === 'acobj'), gl = it.filter(i => i.prog === 'acglass' && typeof i.uniforms === 'function').map(i => i.uniforms());
       return { amb: [...new Set(o.map(i => i.uniforms.uDeckAmb))], sun: [...new Set(o.map(i => i.uniforms.uDeckSun))], veilWs: [...new Set(gl.map(u => u.uVeilSunWs))], veilSide: [...new Set(gl.map(u => u.uVeilSunSide))] }; };
     const dClosed = await dk({}), dOpen = doorIds.length ? await dk({ [doorIds[0]]: 1 }) : null;
     const deckOK = deck.some(e => e.id === 26) && deckBad.length === 0 && g27.length > 0 && g27bad.length === 0 && g24.length > 0
       && dClosed.amb.length === 1 && dClosed.amb[0] === DECK_SKY_SHARE && dClosed.sun.length === 1 && dClosed.sun[0] === DECK_SUN_T
       && dClosed.veilWs.length === 1 && dClosed.veilWs[0] === (MODELS[type].deck && Number.isFinite(MODELS[type].deck.veilWs) ? MODELS[type].deck.veilWs : GLASS_VEIL_SUN_WS) && dClosed.veilSide.length === 1 && dClosed.veilSide[0] === GLASS_VEIL_SUN_SIDE
       && (dOpen === null || (dOpen.amb.length === 1 && dOpen.amb[0] === 1 && dOpen.sun.length === 1 && dOpen.sun[0] === 1))
-      && /int gid = int\(vExt\.z \+ 0\.5\); bool wsg = gid == 27, sdg = gid == 28;/.test(GLASS_FS) && /wsg \? uVeilSunWs : sdg \? uVeilSunSide : glz \? uVeilSun : 1\.0/.test(GLASS_FS)
+      && /bool wsg = gid == 27, sdg = gid == 28;/.test(GLASS_FS) && /wsg \? uVeilSunWs : sdg \? uVeilSunSide : glz \? uVeilSun : 1\.0/.test(GLASS_FS)
       && /deck = mat == 26 \|\| mat == 22/.test(lightPath) && /if \(deck\) \{ sunT = clamp\(uDeckSun, 0\.0, 1\.0\); ambT = clamp\(uDeckAmb, 0\.0, 1\.0\); \}/.test(lightPath);
     check(type, 'drawable: flight deck lit by its own shares (id 26, displays 22; DECK_SKY_SHARE / DECK_SUN_T closed, 1 with a door open), its windshield (id 27) and crew side windows (id 28) take the sun in their veils, cabin windows 24 (review G3, it. 6 R4: the windshield veil is the type\'s deck.veilWs when the registry gives one - the SF50, which has no reference boxes)', deckOK,
       { deck_entries: deck.map(e => `${e.mat}=${e.id}`), deck_bad: deckBad, deck_glass: g27.map(e => `${e.part}|${e.mat}=${e.id}`), deck_glass_bad: g27bad, cabin_glass: g24, DECK_SKY_SHARE, DECK_SUN_T, GLASS_VEIL_SUN_WS, GLASS_VEIL_SUN_SIDE, closed: dClosed, door_open: dOpen });
@@ -790,23 +780,55 @@ for (const [type, e] of Object.entries(MODELS)) {
     // front faces (back faces culled) - three.js r160's order for a transparent double-sided material; one noCull pass blended
     // the near and far panes of the wrap-around windshield in index order (a dotted hatch); the propeller disc stays one pass
     const gItems = gIt.items([20, 5, 0]).filter(i => i.prog === 'acglass');
-    const byMesh = new Map(); for (const i of gItems) { const u = typeof i.uniforms === 'function' ? i.uniforms() : i.uniforms; if (u.uKind !== 0) continue; if (!byMesh.has(i.mesh)) byMesh.set(i.mesh, []); byMesh.get(i.mesh).push(i); }
+    const byMesh = new Map(); for (const i of gItems) { if (!byMesh.has(i.mesh)) byMesh.set(i.mesh, []); byMesh.get(i.mesh).push(i); }
     const cp = [20, 5, 0], twoBad = [];
     for (const [, L] of byMesh) { const b = L.filter(i => i.cullFront), f = L.filter(i => !i.cullFront);
       if (!(L.length === 2 && b.length === 1 && f.length === 1 && !b[0].noCull && !f[0].noCull && b[0].sortKey(cp) > f[0].sortKey(cp))) twoBad.push(L.map(i => ({ cullFront: !!i.cullFront, noCull: !!i.noCull }))); }
     const rsrc0 = fs.readFileSync(path.join(HWD, 'js/renderer.js'), 'utf8');
     const passOK = byMesh.size > 0 && twoBad.length === 0 && /else if \(it\.cullFront\) gl\.cullFace\(gl\.FRONT\)/.test(rsrc0) && /else if \(it\.cullFront\) gl\.cullFace\(gl\.BACK\)/.test(rsrc0);
     check(type, 'drawable: glazing drawn back faces first, then front faces (two items per glass group; review G4)', passOK, { glass_groups: byMesh.size, bad: twoBad.slice(0, 3) });
-    // OD4 iteration 2 (review F1): paintFit materials take the registry's fitted linear colour at load (alpha kept, the glb's
-    // factor recorded as baseGlb), every other factor is the glb's; with palette false every factor is the glb's
-    const raw = convertGLB(models[type].buf, MODEL_LOAD_OPTS(type, { palette: false })), fit = MODELS[type].paintFit || {};
+    // OD5 (OD4 iteration 2, review F1: the retired model's fitted navy): the registry's `look` replaces the named materials' fields at load (alpha
+    // kept, a replaced colour's file factor recorded as baseGlb), every other factor is the glb's; with palette false every factor is the glb's
+    const raw = convertGLB(models[type].buf, MODEL_LOAD_OPTS(type, { palette: false })), look = MODELS[type].look || {}, FIELDS = ['rough', 'metal', 'cc', 'ccRough', 'spec', 'f0', 'env'];
     const palBad = [];
-    for (const mt of m2.materials) { const r0 = raw.materials.find(q => q.name === mt.name); if (!r0) continue;
-      const want = fit[mt.name] ? [...fit[mt.name], r0.base[3]] : r0.base;
+    for (const mt of m2.materials) { const r0 = raw.materials.find(q => q.name === mt.name); if (!r0) continue; const w = look[mt.name] || {};
+      const want = w.base ? [...w.base, r0.base[3]] : r0.base;
       if (want.some((v, k) => Math.abs(v - mt.base[k]) > 1e-6)) palBad.push(mt.name);
-      if (fit[mt.name] && !(mt.baseGlb && mt.baseGlb.every((v, k) => v === r0.base[k]))) palBad.push(mt.name + ' (baseGlb)'); }
-    const pal = Object.fromEntries(m2.materials.filter(mt => fit[mt.name]).map(mt => [mt.name, { glb: mt.baseGlb && mt.baseGlb.map(r3), drawn: mt.base.map(r3) }]));
-    check(type, 'palette: paintFit colours replace the named glb factors at load, every other factor = the glb (review F1)', palBad.length === 0 && Object.keys(fit).every(n => pal[n]), { paintFit: fit, materials: pal, mismatches: palBad });
+      for (const k of FIELDS) if (Math.abs((w[k] ?? r0[k]) - mt[k]) > 1e-9) palBad.push(`${mt.name}.${k}`);
+      if (w.base && !(mt.baseGlb && mt.baseGlb.every((v, k) => v === r0.base[k]))) palBad.push(mt.name + ' (baseGlb)'); }
+    const missing = Object.keys(look).filter(n => !m2.materials.some(mt => mt.name === n));
+    check(type, 'look: the registry\'s material values replace the named glb factors at load, every other factor = the glb', palBad.length === 0 && missing.length === 0, { look: Object.keys(look), not_in_the_model: missing, mismatches: palBad });
+    // OD5: the GPU form - the material table holds every row the vertices name, the vertices keep their positions exactly and their normals to 0.01 deg
+    { const tx = materialTexels(raw.materials), d = raw.groups.find(g => g.key === 'static').opaque, B = interleave(d), F = new Float32Array(B), I16 = new Int16Array(B), U16 = new Uint16Array(B); let posBad = 0, worstN = 0, matBad = 0;
+      for (let i = 0; i < d.mat.length; i += 7) { for (let k = 0; k < 3; k++) if (F[i * 5 + k] !== d.pos[i * 3 + k]) posBad++; if (U16[i * 10 + 9] !== d.mat[i]) matBad++;
+        let u = Math.max(-1, I16[i * 10 + 6] / 32767), v = Math.max(-1, I16[i * 10 + 7] / 32767), z = 1 - Math.abs(u) - Math.abs(v); if (z < 0) [u, v] = [(1 - Math.abs(v)) * (u >= 0 ? 1 : -1), (1 - Math.abs(u)) * (v >= 0 ? 1 : -1)]; const l = Math.hypot(u, v, z), c = [0, 1, 2].map(k => [u / l, v / l, z / l][k] - d.nrm[i * 3 + k]); worstN = Math.max(worstN, Math.hypot(...c)); }
+      const rowOK = tx.length === raw.materials.length * 12 && raw.materials.every((mt, i) => Math.abs(tx[i * 12 + 4] - mt.rough) < 1e-6 && tx[i * 12 + 6] === mt.matId && Math.abs(tx[i * 12 + 8] - mt.cc) < 1e-6);
+      check(type, 'drawable: 20-byte vertices + material table = the model (positions exact, normals within 0.01 deg, every row)', posBad === 0 && matBad === 0 && rowOK && worstN * 180 / Math.PI < 0.01 && Math.max(...raw.groups.flatMap(g => [g.opaque, g.glass]).filter(Boolean).map(q => q.mat.reduce((a, b) => Math.max(a, b), 0))) < raw.materials.length,
+        { rows: raw.materials.length, bytes_per_vertex: B.byteLength / d.mat.length, worst_normal_deg: +(worstN * 180 / Math.PI).toFixed(5) }); }
+    // OD5: levels of detail - the near level close by, the far one where its error is far below a pixel, the shadow level alone in the shadow pass
+    if (raw.groups.some(g => g.far)) {
+      const mL = convertGLB(models[type].buf, MODEL_LOAD_OPTS(type)), R2 = { ...fakeR, progs: fakeR.progs, H: 1080, curCam: { fov: 40 * Math.PI / 180 } }, x = new DetailedAircraft(T, { model: mL, R: R2 }); await x.ready; x.pos = [0, 0, 0]; x.fwd = [0, 0, -1]; x.step(1 / 30);
+      const tri = (L) => L.reduce((a, i) => a + i.mesh.count / 3, 0), at = (dist) => { const it = x.items([0, 2, dist]); return { near: !x._far, main: tri(it.filter(i => i.blend !== 'shadow-only')), shadow: tri(it.filter(i => i.castShadow)), dbl: it.filter(i => i.castShadow && i.blend !== 'shadow-only').length }; };
+      const d15 = at(15), d40 = at(40), d200 = at(200), dSwitch = (() => { for (let q = 10; q < 400; q += 1) { x._far = false; if (at(q).near === false) return q; } return null; })();
+      const pxAt = 2 * Math.tan(20 * Math.PI / 180) / 1080 * (dSwitch - Math.hypot(mL.bbox[3] - mL.bbox[0], mL.bbox[5] - mL.bbox[2]) / 2);
+      check(type, 'levels of detail: near level close by, far level only where its tolerance is under FAR_PX of a pixel at the aircraft\'s nearest point, one shadow level in every shadow map', d15.near && !d200.near && d200.main < d15.main / 4 && d15.dbl === 0 && d200.dbl === 0 && d15.shadow === d200.shadow && d15.shadow < d15.main / 4 && FAR_ERR / pxAt <= FAR_PX * 1.05,
+        { triangles_drawn: { at_15_m: d15, at_40_m: d40, at_200_m: d200 }, per_frame_with_3_cascades: { near: d15.main + 3 * d15.shadow, far: d200.main + 3 * d200.shadow }, switch_m_at_40deg_1080_lines: dSwitch, tolerance_in_pixels_there: +(FAR_ERR / pxAt).toFixed(3) }); }
+    // OD5: states - round tyres in the air, flattened ones on the ground; blade cuffs with a slow propeller, the blurred band with a fast one
+    if (raw.groups.some(g => g.show)) { const st = async (y, rotor) => { const x = new DetailedAircraft(T, { model: convertGLB(models[type].buf, MODEL_LOAD_OPTS(type)), R: fakeR }); await x.ready; x.pos = [0, y, 0]; x.fwd = [0, 0, -1]; x.groundRef = 0; x.rotor = rotor; x.step(1 / 30); const it = new Set(x.items([15, 3, 5]).map(i => i.mesh)); return x.res.gpu.groups.filter(g => g.show && it.has(g.opaque)).map(g => g.key).sort(); };
+      const gs = await st(0, 0), gf = await st(0, 150), af = await st(5, 150); const has = (L, a, b) => L.some(k => k.endsWith('#' + a)) && !L.some(k => k.endsWith('#' + b));
+      check(type, 'drawable: geometry of one state only - flattened tyres on the ground / round ones in the air, blade cuffs / their blurred band on the spinner, fan blades only while they can be seen', has(gs, 'ground', 'air') && has(af, 'air', 'ground') && (raw.groups.some(g => g.show === 'fast') ? has(gs, 'slow', 'fast') && has(gf, 'fast', 'slow') : raw.groups.some(g => g.show === 'slow') ? has(gs, 'slow', 'fast') && !gf.some(k => k.endsWith('#slow')) && !af.some(k => k.endsWith('#slow')) : true), {   // (the SF50 has no propeller; its fan blades go when the fan's disc is there: 12c d)
+        standing: gs, turning_on_the_ground: gf, flying: af }); }
+    // OD5: a leg door was baked hanging under the wing and is a piece of the lower skin when stowed: the ambient visibility of a gear part goes most of the way to 1 as its leg comes up, a gear door's as it shuts
+    { const x = new DetailedAircraft(T, { model: convertGLB(models[type].buf, MODEL_LOAD_OPTS(type)), R: fakeR }); await x.ready; x.pos = [0, 20, 0]; x.fwd = [0, 0, -1]; x.groundRef = 0;
+      const amb = (gear) => { x.gear = gear; const it = x.items([15, 3, 5]), o = {}; for (const g of x.res.gpu.groups) { const pv = g.mover >= 0 && x.m.parts[g.mover].pivot, i = pv && /^gear/.test(pv.kind) && it.find(q => q.mesh === g.opaque); if (i && i.uniforms) (o[pv.kind] ||= new Set()).add(+i.uniforms.uAoOpen.toFixed(3)); } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); };
+      const dn = amb(1), up = amb(0), all = (L, v) => !!L && L.length === 1 && Math.abs(L[0] - v) < 1e-6;
+      check(type, 'drawable: the stowed gear is lit as part of the skin around it (ambient visibility baked with the gear down)', all(dn.gear, 0) && all(up.gear, GEAR_STOWED_AO) && all(up.gear_door, 1), { down: dn, up }); }
+    // OD5: the lights with every switch on through the gear's travel - lamps on a leg go out as it leaves its lock, and take no other light with them (a PC-12 with
+    // its landing lights on the legs lost all of its lights while the gear moved: aircraftSprites threw on the missing lamp)
+    { const x = new DetailedAircraft(T, { model: convertGLB(models[type].buf, MODEL_LOAD_OPTS(type)), R: fakeR }); await x.ready; x.pos = [0, 20, 0]; x.fwd = [0, 0, -1]; x.groundRef = 0; x.lightsOn = { nav: true, beacon: true, strobe: true, landing: true, taxi: true }; const rows = [];
+      for (const g of [1, 0.5, 0]) { x.gear = g; x.step(1 / 30); x.items([15, 3, 5]); let nav = 0, land = 0, beacon = 0; for (let k = 0; k < 90; k++) { const S = x.lightSprites(k / 30); nav = Math.max(nav, S.filter(s => s.nav).length); land = Math.max(land, S.filter(s => s.beam === 'landing').length); beacon = Math.max(beacon, S.filter(s => s.flash === 'beacon' || s.flash === 'strobe').length); }
+        rows.push({ gear: g, nav, landing: land, flashing: beacon }); }
+      const onLeg = x.m.lights.landL.part >= 0; check(type, 'drawable: every light switched on, gear down / half way / up: position and flashing lights stay, only landing lights on a leg go out', !x._lightErr && rows.every(r => r.nav > 0 && r.nav === rows[0].nav && r.flashing === rows[0].flashing && r.landing === (onLeg && r.gear < 0.98 ? 0 : 2)), { landing_lights_on_the_legs: onLeg, rows }); }
   }
   // OD4 iteration 2 (review F8): the final pass's chromatic aberration is off unless a caller sets post.ca
   const rsrc = fs.readFileSync(path.join(HWD, 'js/renderer.js'), 'utf8');
@@ -851,14 +873,18 @@ for (const [type, e] of Object.entries(MODELS)) {
   const spsrc5 = fs.readFileSync(path.join(HWD, 'js/shaders/sprites.js'), 'utf8'), ssrc5 = fs.readFileSync(path.join(HWD, 'js/scene.js'), 'utf8');
   const gsrc5 = fs.readFileSync(path.join(HWD, 'js/gl.js'), 'utf8'), dsrc5 = fs.readFileSync(path.join(HWD, 'js/aircraft/detailed.js'), 'utf8');
   for (const type of ['PC12', 'SF50']) {
-    const m = convertGLB(fs.readFileSync(path.join(HWD, `js/aircraft/models/${type.toLowerCase()}.glb`)), MODEL_LOAD_OPTS(type));
+    const m = convertGLB(await readModel(type), MODEL_LOAD_OPTS(type));
     const drawn = KINDS.filter(k => m.lights[k]); const bad = [];
     for (const k of drawn) { const o = m.lights[k].occ;
       if (!o || !Array.isArray(o.c) || o.h.some(v => !(v > 0 && v < 0.2)) || !/^(ellipsoid|box)$/.test(o.shape) || Math.hypot(...o.c.map((v, i) => v - m.lights[k].p[i])) > 0.06) bad.push(k);
       const ax = o ? o.ax : null; if (ax && Math.abs(ax[0][0] * ax[1][0] + ax[0][1] * ax[1][1] + ax[0][2] * ax[1][2]) > 1e-6) bad.push(k + ':axes'); }
     const geomLamps = drawn.filter(k => m.lights[k].occ.geom).length;
-    // PC-12: every lamp but the registry landing lights and the clear nose-strut lens is an opaque body (geom); SF50: the strobes are one-sided patches (face)
-    const typeOK = type === 'PC12' ? ['navL', 'navR', 'tail', 'beaconTop', 'beaconBot', 'strobeL', 'strobeR'].every(k => m.lights[k].occ.geom && m.lights[k].occ.shape === 'ellipsoid') && !m.lights.landL.occ.geom && !m.lights.taxi.occ.geom
+    // PC-12: every lamp but the clear lenses on the gear legs is an opaque body (geom); SF50: the strobes are one-sided patches (face)
+    // (OD5: the newest PC-12's landing lights are the clear lenses of the leg lamps; its domes lost the half buried in their bases, so the tail light is a one-sided
+    // cap; its wing-tip lamps, flat lenses in the winglets' end faces, are the registry's bulbs, js/aircraft/models.js lightAnchors)
+    const typeOK = type === 'PC12' ? ['tail', 'beaconTop', 'beaconBot'].every(k => m.lights[k].occ.geom && /^light_(white|red)$/.test(m.lights[k].occ.mat)) && !!m.lights.tail.occ.face && ['landL', 'landR', 'taxi'].every(k => !m.lights[k].occ.geom && m.lights[k].occ.mat === 'lens' && m.lights[k].occ.face && m.lights[k].occ.face.n[0] > 0.9)   // (they shine forward)
+      
+      && ['navL', 'navR', 'strobeL', 'strobeR'].every(k => !m.lights[k].occ.geom && m.lights[k].occ.mat === null && m.lights[k].occ.h.every(v => v === 0.02))
       : ['strobeL', 'strobeR'].every(k => m.lights[k].occ.face && m.lights[k].occ.face.cos > -1);
     check(type, 'lights: every drawn light has its lamp shape (glb.js lampShape: centre within 6 cm of the anchor, half extents 0-0.2 m, orthonormal axes) (it. 5, F1 / F3)', bad.length === 0 && typeOK,
       { drawn, bad, geom_lamps: geomLamps, shapes: Object.fromEntries(drawn.map(k => [k, `${m.lights[k].occ.shape}${m.lights[k].occ.geom ? '' : ' virtual'}${m.lights[k].occ.face ? ' one-sided' : ''} h ${m.lights[k].occ.h.map(v => v.toFixed(3)).join('/')}`])) });
@@ -893,7 +919,7 @@ for (const [type, e] of Object.entries(MODELS)) {
   const LC = Object.fromEntries(['LENS_R1', 'LENS_R2', 'LENS_G0', 'LENS_G1', 'LENS_QMIN'].map(k => [k, +((spsrc6.match(new RegExp(k + ' = ([0-9.]+)')) || [])[1])]));
   let nTables7 = 0;   // iteration 7: the tables of both types together, the layers js/scene.js LampVisAtlas needs
   for (const type of ['PC12', 'SF50']) {
-    const m = convertGLB(fs.readFileSync(path.join(HWD, `js/aircraft/models/${type.toLowerCase()}.glb`)), MODEL_LOAD_OPTS(type));
+    const m = convertGLB(await readModel(type), MODEL_LOAD_OPTS(type));
     const t0 = Date.now(); const st = await lampTables(m); const ms = Date.now() - t0; nTables7 += st.tables;
     const drawn = KINDS.filter(k => m.lights[k] && m.lights[k].occ);
     const bad = drawn.filter(k => { const v = m.lights[k].occ.vis; return !v || v.NA !== LAMPVIS.NA || v.NE !== LAMPVIS.NE || !(v.data instanceof Uint8Array) || v.data.length !== v.NA * v.NE * 4; });
@@ -903,7 +929,7 @@ for (const [type, e] of Object.entries(MODELS)) {
     // where the blades are replaced by the translucent disc): every triangle of a part below a 'pitch' mover below the 'spin'
     // mover is left out, and the PC-12's nose-leg taxi light is seen through the disc from ground cameras ahead
     const P6 = m.parts, bladeMv = (pi) => { let pitch = false; for (let q = pi; q >= 0; q = P6[q].parent) { const kk = P6[q].pivot && P6[q].pivot.kind; if (kk === 'pitch') pitch = true; else if (kk === 'spin') return pitch; } return false; };
-    let nBladeTris = 0; for (const g of m.groups) if (g.opaque && g.opaque.idx && g.mover >= 0 && bladeMv(g.mover)) nBladeTris += g.opaque.idx.length / 3;
+    let nBladeTris = 0; for (const g of m.groups) { const d = (g.far && g.far.opaque) || g.opaque; if (d && d.idx && g.mover >= 0 && bladeMv(g.mover)) nBladeTris += d.idx.length / 3; }   // (OD5: the tables are cast on the far level)
     const hasProp = P6.some(p => p.pivot && p.pivot.kind === 'pitch');
     const taxiAt = []; if (type === 'PC12' && m.lights.taxi && m.lights.taxi.occ) { const S = m.lights.taxi.occ;
       for (const [el, az] of [[2, -16], [2, 16], [2, -14], [-2, 18], [-2, -16], [6, 12], [6, -12]]) { const e = el * Math.PI / 180, z = az * Math.PI / 180; taxiAt.push([el, az, +lampVisLookup(S.vis, S, [Math.cos(e) * Math.cos(z), Math.sin(e), Math.cos(e) * Math.sin(z)], 0).toFixed(3)]); } }
@@ -924,7 +950,8 @@ for (const [type, e] of Object.entries(MODELS)) {
       const t = [d.pos[a], d.pos[a + 1], d.pos[a + 2], d.pos[b], d.pos[b + 1], d.pos[b + 2], d.pos[c], d.pos[c + 1], d.pos[c + 2]];
       if (!Mx) return t; return [...xform(Mx, t.slice(0, 3)), ...xform(Mx, t.slice(3, 6)), ...xform(Mx, t.slice(6, 9))]; };
     const T = [], Tm = [], Tg = [], LTr = new Map();
-    for (const g of m.groups) { for (const [d, isGlass] of [[g.opaque, false], [g.glass, true]]) { if (!d || !d.idx) continue;
+    // (OD5: this ray cast takes the NEAR level, the tables the far one: it also checks that the far level will do for them)
+    for (const g of m.groups.filter(onGround)) { for (const [d, isGlass] of [[g.opaque, false], [g.glass, true]]) { if (!d || !d.idx) continue;
       for (let i = 0; i < d.idx.length; i += 3) { const mt = m.materials[d.mat[d.idx[i]]];
         const tri = triOf(d, i, PDn, g.mover);
         if (isGlass) { if (mt && mt.cls === 'clear') { const key = g.mover; if (!LTr.has(key)) LTr.set(key, []); LTr.get(key).push({ tri, mat: mt.name, cls: mt.cls }); } continue; }
@@ -987,7 +1014,7 @@ for (const [type, e] of Object.entries(MODELS)) {
         if (!isFinite(tl)) continue; foot++; let first = Infinity; for (const t of near) { const h = hit(t, o, md); if (h > 0 && h < first) first = h; }
         if (S.geom ? (first >= tl - TOL && first <= tl + LAMPVIS.BACK) : !(first < tl - TOL)) vis++; }
       return foot >= 4 ? vis / foot : null; };
-    const trisOf = (P) => { const out = []; for (const g of m.groups) { const d = g.opaque; if (!d || !d.idx || (g.mover >= 0 && bladeMv(g.mover))) continue; for (let i = 0; i < d.idx.length; i += 3) out.push(triOf(d, i, P, g.mover)); } return out; };
+    const trisOf = (P) => { const out = []; for (const g of m.groups.filter(onGround)) { const d = g.opaque; if (!d || !d.idx || (g.mover >= 0 && bladeMv(g.mover))) continue; for (let i = 0; i < d.idx.length; i += 3) out.push(triOf(d, i, P, g.mover)); } return out; };
     const flapSetT = lampFlapSettings(m);
     // iteration 7 (recheck M1 / M2; docs/phase3_models.md 15.13): EVERY non-zero flap setting (PC-12 30 deg, flown on base and on
     // final, was a blend of the 15 and 40 deg tables), and the gear in transit at a tabulated leg position (gear 0.5: leg 4/8),
@@ -995,8 +1022,9 @@ for (const [type, e] of Object.entries(MODELS)) {
     // and gear-up shares, which the committed tables drew
     const allSet = [...new Set(m.parts.filter(p => p.pivot && p.pivot.kind === 'flap').flatMap(p => p.pivot.settings || []))].filter(v => v > 0).sort((a, b) => a - b);
     const appSet = type === 'PC12' ? [15, 30, 40] : [15, 39];   // js/live/aircraft.js flapRuleOf: settings 2, n - 1 and n of the pivot's list
+    // (OD5: the SF50's flaps hide none of its lamps - they sit in the wing tips and the tail cone -, so it has no such table; the ray casts of the flap poses below hold that)
     check(type, 'lens: every non-zero flap setting of the model\'s flap pivots (every setting js/live/aircraft.js flies) is tabulated for each lamp the flaps hide from somewhere (it. 7, M1)',
-      JSON.stringify(flapSetT) === JSON.stringify(allSet) && appSet.every(f => flapSetT.includes(f)) && drawn.some(k => m.lights[k].occ.visF) && drawn.every(k => { const F = m.lights[k].occ.visF; return !F || (JSON.stringify(F.set) === JSON.stringify(flapSetT) && F.tables.length === flapSetT.length); }),
+      JSON.stringify(flapSetT) === JSON.stringify(allSet) && appSet.every(f => flapSetT.includes(f)) && (type !== 'PC12' || drawn.some(k => m.lights[k].occ.visF)) && drawn.every(k => { const F = m.lights[k].occ.visF; return !F || (JSON.stringify(F.set) === JSON.stringify(flapSetT) && F.tables.length === flapSetT.length); }),
       { settings: allSet, tabulated: flapSetT, lamps_with_flap_tables: drawn.filter(k => m.lights[k].occ.visF) });
     const poses = [['gear up', { gear: 0 }, (S, dv) => lampVisLookup(S.vis, S, dv, 1), (S, dv) => Math.abs(lampVisLookup(S.vis, S, dv, 1) - lampVisLookup(S.vis, S, dv, 0)), (L) => !(L.part >= 0)]];
     for (const f of flapSetT) poses.push([`flaps ${f}`, { gear: 1, flaps: f }, (S, dv) => lampVisState(S, dv, 0, lampFlapX(S.visF.set, f))[0], (S, dv) => Math.abs(lampVisState(S, dv, 0, lampFlapX(S.visF.set, f))[0] - lampVisLookup(S.vis, S, dv, 0)), (L) => !!L.occ.visF]);
@@ -1039,15 +1067,21 @@ for (const [type, e] of Object.entries(MODELS)) {
       const at = [[13.1, 18.5], [16.5, 38.5], [8, 16.2]].map(([el, az]) => { const dv = dirOf(el, az); return [el, az, +lampVisLookup(S.vis, S, dv, 0).toFixed(3), castShare(T, own, S, dv)]; });
       check(type, 'lens: the taxi light\'s table sees its own open nose-gear doors (drawn gear-down pose, seq \'down\'): <= 0.1 from the recheck\'s cameras ahead / above, as the ray cast of the drawn pose (round 3, F1; the rest-geometry table read 0.87-0.92)',
         at.every(r => r[2] <= 0.1 && r[3] != null && r[3] <= 0.1), { el_az_table_raycast: at.map(r => [r[0], r[1], r[2], r[3] == null ? null : +r[3].toFixed(3)]) }); }
-    if (type === 'PC12' && m.lights.beaconBot && m.lights.beaconBot.occ) { const S = m.lights.beaconBot.occ, x40 = S.visF ? lampFlapX(S.visF.set, 40) : 0;
-      const hid = [[2, 77], [-3, 83]].map(([el, az]) => [el, az, +lampVisState(S, dirOf(el, az), 0, x40)[0].toFixed(3)]), seen0 = +lampVisState(S, dirOf(0, 80), 0, 0)[0].toFixed(3);
-      check(type, 'lens: the belly beacon\'s flap tables: hidden by the flaps at 40 deg from abeam at low elevation (el 2 az 77, el -3 az 83: <= 0.15), seen there at flaps 0 (el 0 az 80: >= 0.5) (round 3, F3; the flaps-0 table drew it at 0.76-1.0)',
-        !!S.visF && hid.every(r => r[2] <= 0.15) && seen0 >= 0.5, { flapTables: !!S.visF, flaps40_el_az_value: hid, flaps0_el0_az80: seen0, flapLamps: st.flapLamps, flapSet: st.flapSet });
-      // iteration 7 (M1 / M2): the two cameras of the recheck's findings - flaps 30 from abeam, the main legs half way from ahead
-      const x30 = S.visF ? lampFlapX(S.visF.set, 30) : 0, at = (el, az, leg, fx) => +lampVisState(S, dirOf(el, az), leg, fx)[0].toFixed(3), h30 = [[0, 85], [0, -85]].map(([e, a]) => [e, a, at(e, a, 0, x30)]), s30 = [[-10, 90], [-10, -90]].map(([e, a]) => [e, a, at(e, a, 0, x30)]);
-      check(type, 'lens: the belly beacon at flaps 30: hidden by the flaps from abeam (el 0 az +-85: <= 0.1), seen under them (el -10 az +-90: >= 0.9) (it. 7, M1; the blend of the 15 and 40 deg tables read 0.34 and 0.57)', h30.every(r => r[2] <= 0.1) && s30.every(r => r[2] >= 0.9), { hidden_el_az_value: h30, seen_el_az_value: s30 });
-      const ht = [[-10, 55], [-10, -55], [-2.5, 55], [-2.5, -55]].map(([e, a]) => [e, a, at(e, a, 0.5, 0)]), se = [[-15, 0], [-20, 20]].map(([e, a]) => [e, a, at(e, a, 0.5, 0)]);
-      check(type, 'lens: the belly beacon with the gear half way: hidden by a main leg from ahead / below (el -2.5 and -10, az +-55: <= 0.1), seen between the legs (el -15 az 0, el -20 az 20: >= 0.9) (it. 7, M2; the blend of the gear-down and gear-up tables read 0.99-1.0)', ht.every(r => r[2] <= 0.1) && se.every(r => r[2] >= 0.9), { hidden_el_az_value: ht, seen_el_az_value: se, transit_lamps: drawn.filter(k => m.lights[k].occ.visG) }); }
+    // (OD5: the newest PC-12 carries its belly beacon 0.47 m further aft and its flaps and legs elsewhere, so the three checks have new cameras: directions in
+    // which flaps 40, flaps 30 or a leg half way changes what is seen of this model's beacon; and each value is now also held against the ray cast of that pose)
+    if (type === 'PC12' && m.lights.beaconBot && m.lights.beaconBot.occ) { const S = m.lights.beaconBot.occ, own = []; const inS = (p) => { const u = S.ax.map(a => dot3(sub3(p, S.c), a)); return u.every((v, i) => Math.abs(v) <= S.h[i] * 1.05); };
+      T.forEach((tri, i) => { if (Tg[i] === m.lights.beaconBot.part && Tm[i] === S.mat && inS([(tri[0] + tri[3] + tri[6]) / 3, (tri[1] + tri[4] + tri[7]) / 3, (tri[2] + tri[5] + tri[8]) / 3])) own.push(tri); });
+      const rows = (tris, leg, f, dirs) => dirs.map(([el, az]) => { const dv = dirOf(el, az), r = castShare(tris, own, S, dv); return [el, az, +lampVisState(S, dv, leg, S.visF && f ? lampFlapX(S.visF.set, f) : 0)[0].toFixed(3), r == null ? null : +r.toFixed(3)]; });
+      const hid = (R) => R.every(r => r[2] <= 0.1 && r[3] != null && r[3] <= 0.1), see = (R) => R.every(r => r[2] >= 0.45 && r[3] != null && r[3] >= 0.5);   // (0.45, was 0.5: abeam at el 0 a cell has 29 rays on the lens, one is 0.035; the table reads 0.480 / 0.515 there, or 0.515 / 0.515, by which side of an edge one ray falls, the ray cast 0.634)
+      { const side = [[0, 80], [0, -80], [-8, 80], [-8, -80]], P40 = trisOf(poseOf({ gear: 1, flaps: 40 })), h40 = rows(P40, 0, 40, side), s0 = rows(T, 0, 0, side);
+        check(type, 'lens: the belly beacon\'s flap tables: hidden by the flaps at 40 deg from abeam at low elevation (el 0 and -8, az +-80: table and ray cast <= 0.1), seen there at flaps 0 (table >= 0.45, ray cast >= 0.5) (round 3, F3; cameras of the OD5 model)',
+          !!S.visF && hid(h40) && see(s0), { flapTables: !!S.visF, flaps40_el_az_table_raycast: h40, flaps0_el_az_table_raycast: s0, flapLamps: st.flapLamps, flapSet: st.flapSet }); }
+      // iteration 7 (M1 / M2): flaps 30 from abeam, the main legs half way from ahead
+      { const P30 = trisOf(poseOf({ gear: 1, flaps: 30 })), h30 = rows(P30, 0, 30, [[-5, 70], [-5, -70], [-10, 70], [-10, -70]]), s30 = rows(P30, 0, 30, [[-10, 90], [-10, -90], [-15, 0]]);
+        check(type, 'lens: the belly beacon at flaps 30: hidden by the flaps (el -5 and -10, az +-70: table and ray cast <= 0.1), seen behind and under them (el -10 az +-90, el -15 az 0: both >= 0.5) (it. 7, M1; cameras of the OD5 model)', hid(h30) && see(s30), { hidden_el_az_table_raycast: h30, seen_el_az_table_raycast: s30 }); }
+      { const PH = trisOf(poseOf({ gear: +gearAtLeg(0.5).toFixed(6), flaps: 0 })), ht = rows(PH, 0.5, 0, [[-10, 55], [-10, -55]]), se = rows(PH, 0.5, 0, [[-15, 0], [-20, 20], [-20, 55]]), up = [55, -55].map(az => +lampVisState(S, dirOf(-10, az), 1, 0)[0].toFixed(3));
+        check(type, 'lens: the belly beacon with the gear half way: hidden by a main leg from ahead / below (el -10, az +-55: table and ray cast <= 0.1; seen there with the gear up), seen between and under the legs (el -15 az 0, el -20 az 20 and 55: both >= 0.5) (it. 7, M2; cameras of the OD5 model)',
+          hid(ht) && see(se) && up.every(v => v >= 0.5), { hidden_el_az_table_raycast: ht, gear_up_same_cameras: up, seen_el_az_table_raycast: se, transit_lamps: drawn.filter(k => m.lights[k].occ.visG) }); } }
     // the sub-pixel regime: from which distance every light takes a share of its table (w > 0: smaller projected half extent
     // under LENS_R2 px from every direction), and from which distance it is the table alone (under LENS_R1 px), at the app's /
     // the videos' sharpest view (fov 30 deg, 1080 lines). Beyond the first, a lamp the table sees is never drawn at 0 whatever
@@ -1063,12 +1097,11 @@ for (const [type, e] of Object.entries(MODELS)) {
     check(type, 'lens: from 80 m (the nearest range where iteration 5 blinked) every light takes a share of its table even at fov 30 deg / 1080 lines, so a lamp the table sees is never drawn at 0; below LENS_R1 px the test is the table alone (it. 6, R1)', dAny <= 80,
       { every_light_table_share_beyond_m: +dAny.toFixed(1), lamp: worstA, table_alone_beyond_m: +dTab.toFixed(1), largest_lamp: worstK, LENS_R1: LC.LENS_R1, LENS_R2: LC.LENS_R2 });
     // R5: the deck-light ramp ends before the first seat row aft of the deck boundary
-    const dk = MODELS[type].deck, seatPart = type === 'PC12' ? 'cabin_interior' : 'cabin_seats';
-    const mp = convertGLB(fs.readFileSync(path.join(HWD, `js/aircraft/models/${type.toLowerCase()}.glb`)), { ...MODEL_LOAD_OPTS(type), groupBy: 'part' });
+    const dk = MODELS[type].deck, seatPart = type === 'PC12' ? 'seat_pax1' : 'cabin_seats';
+    const mp = convertGLB(await readModel(type), { ...MODEL_LOAD_OPTS(type), groupBy: 'part' });
     const sg = mp.groups.find(g => g.key === seatPart); let front = -1e9;
     if (sg && sg.opaque) for (let i = 0; i < sg.opaque.pos.length; i += 3) { const x = sg.opaque.pos[i]; if (x < dk.xAft - 0.25 && x > front) front = x; }
-    // (vertices within 0.25 m aft of the boundary are a strip of the crew-seat bulkhead lining, not a seat row: PC-12 4 + 4 vertices at x 1.75 / 1.95)
-    // (a type whose ramp reaches that row says why in deck.rampNote: the PC-12, no bulkhead behind its crew seats)
+    // (a type whose ramp reaches that row says why in deck.rampNote; OD5: neither does, the newest PC-12 has a partition behind its crew seats)
     check(type, 'flight deck: the deck-light ramp ends before the first cabin seat row aft of the deck boundary, or the registry says why not (models.js deck.ramp / rampNote; it. 6, R5)',
       Number.isFinite(dk.ramp) && (dk.xAft - dk.ramp > front || (typeof dk.rampNote === 'string' && dk.rampNote.length > 20)) && (type !== 'SF50' || dk.xAft - dk.ramp > front),
       { xAft: dk.xAft, ramp: dk.ramp, ramp_ends_at: +(dk.xAft - dk.ramp).toFixed(3), seat_row_front_edge: +front.toFixed(3), part: seatPart, rampNote: dk.rampNote || null });
@@ -1130,8 +1163,13 @@ for (const [type, e] of Object.entries(MODELS)) {
   const prov = {}, pbad = [];
   for (const [type, e] of Object.entries(MODELS)) { const meta = fileURLToPath(e.meta); if (!fs.existsSync(meta)) continue; const M = JSON.parse(fs.readFileSync(meta, 'utf8')), pv = M._provenance || {};
     if (type === 'SF50') { if (!pv.sources_sha256) { pbad.push('SF50: no sources_sha256 in _provenance'); continue; } const t = treeOf(pv.sources_sha256);
-      if (t.tree !== pv.sources_tree_sha256) pbad.push('SF50 builder sources changed since the build: ' + t.changed.join(', ')); prov.SF50 = { builder_state: pv.builder_state, sources: Object.keys(pv.sources_sha256).length, tree: String(pv.sources_tree_sha256).slice(0, 16) }; }
-    if (type === 'PC12') { const v = pv.variant; if (!v) { prov.PC12 = 'pc12/out copy (no variant)'; continue; } const bs = sha(path.join(REPO, v.builder)); if (bs !== v.builder_sha256) pbad.push('PC12 variant builder changed since the build');
+      if (t.tree !== pv.sources_tree_sha256) pbad.push('SF50 builder sources changed since the build: ' + t.changed.join(', '));
+      // OD5: the second step (tools/models/sf50/pack_sf50.mjs) and its mesh tools
+      const pk = (pv.packed && pv.packed.packer_sha256) || {}, pc = treeOf(pk).changed; if (!Object.keys(pk).length || pc.length) pbad.push('SF50 packer changed since the build: ' + (pc.join(', ') || 'no packer_sha256')); prov.SF50 = { builder_state: pv.builder_state, sources: Object.keys(pv.sources_sha256).length, tree: String(pv.sources_tree_sha256).slice(0, 16) }; }
+    if (type === 'PC12') { // OD5: the import names its source blob; where the commit is in this clone, the blob must have the recorded hash (a shallow clone: reported)
+      let blob = null; try { blob = crypto.createHash('sha256').update(execFileSync('git', ['-C', REPO, 'cat-file', 'blob', pv.commit + ':pc12/out/pc12.glb'], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })).digest('hex'); } catch { blob = null; }
+      if (blob && blob !== pv.source_sha256) pbad.push('PC12: the source blob is not the recorded one'); prov.PC12 = { source: pv.source, commit: String(pv.commit).slice(0, 8), source_sha256: String(pv.source_sha256).slice(0, 16), blob_in_this_clone: blob ? 'checked' : 'commit not present' }; continue; }
+    if (type === 'PC12-variant') { const v = pv.variant; const bs = sha(path.join(REPO, v.builder)); if (bs !== v.builder_sha256) pbad.push('PC12 variant builder changed since the build');
       const t = treeOf(v.pc12_sources || {}); if (t.tree !== v.pc12_sources_tree_sha256) pbad.push('PC12 pc12 sources changed since the variant build: ' + t.changed.join(', '));
       prov.PC12 = { variant: v.set, builder_sha256: v.builder_sha256.slice(0, 16), pc12_sources_tree: v.pc12_sources_tree_sha256.slice(0, 16), pc12_sources_dirty: v.pc12_sources_dirty }; } }
   check('provenance', 'builder sources on disk = the ones recorded at build time (rebuild reproduces the GLB)', pbad.length === 0, { problems: pbad, models: prov });
@@ -1177,6 +1215,104 @@ for (const [type, e] of Object.entries(MODELS)) {
       hits.length ? hits.slice(0, 20) : { files_scanned: files.length, tokens: String(TOK) });
   }
 }
+
+// ---- 12b. OD5: the model files - size, levels, what is in them
+for (const type of ['PC12', 'SF50']) {
+  if (!models[type]) continue; const file = fileURLToPath(MODELS[type].url), bytes = fs.statSync(file).size, { json } = parseGLB(fs.readFileSync(file)), X = json.extensions && json.extensions.HWD_mesh_pack, M = models[type].m;
+  const meta = JSON.parse(fs.readFileSync(fileURLToPath(MODELS[type].meta), 'utf8')), st = (meta._provenance.packed || meta._provenance).triangles;
+  check(type, 'file: at most 20 MB, packed (HWD_mesh_pack), no texture, no text or registration material', bytes <= 20e6 && !!X && !(json.images || []).length && !json.materials.some(mt => /legend|placard|decal|reg_|logo/i.test(mt.name)), { bytes, vertices: X && X.nv, triangles: X && X.ni / 3, step_mm: X && X.step * 1000, normal_bits: X && X.nbits });
+  // the far level against the near one: a sample of its vertices and triangle centres to the nearest near-level triangle of the same moving group
+  const dist2 = (p, a, b, c) => { const ab = [0, 1, 2].map(k => b[k] - a[k]), ac = [0, 1, 2].map(k => c[k] - a[k]), ap = [0, 1, 2].map(k => p[k] - a[k]), D = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], d1 = D(ab, ap), d2 = D(ac, ap); const at = (u, v) => { const q = [0, 1, 2].map(k => a[k] + ab[k] * u + ac[k] * v - p[k]); return D(q, q); };
+    if (d1 <= 0 && d2 <= 0) return at(0, 0); const bp = [0, 1, 2].map(k => p[k] - b[k]), d3 = D(ab, bp), d4 = D(ac, bp); if (d3 >= 0 && d4 <= d3) return at(1, 0); const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) return at(d1 / (d1 - d3), 0);
+    const cp = [0, 1, 2].map(k => p[k] - c[k]), d5 = D(ab, cp), d6 = D(ac, cp); if (d6 >= 0 && d5 <= d6) return at(0, 1); const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) return at(0, d2 / (d2 - d6)); const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / (d4 - d3 + d5 - d6); return at(1 - w, w); }
+    const k = 1 / (va + vb + vc); return at(vb * k, vc * k); };
+  let n = 0, over = 0, worst = { d: 0 }; const C = 0.03, inside = new Set(['Interior', 'Doors']);
+  for (const g of M.groups) { if (!g.far || !g.far.opaque || !g.opaque) continue; const P = g.opaque.pos, I = g.opaque.idx, H = new Map(), key = (x, y, z) => x * 73856093 ^ y * 19349663 ^ z * 83492791;
+    for (let t = 0; t < I.length; t += 3) { const q = [0, 1, 2].map(k => [P[I[t] * 3 + k], P[I[t + 1] * 3 + k], P[I[t + 2] * 3 + k]]), lo = q.map(v => Math.floor((Math.min(...v) - 0.004) / C)), hi = q.map(v => Math.floor((Math.max(...v) + 0.004) / C)); for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = key(x, y, z), l = H.get(k); if (l) l.push(t); else H.set(k, [t]); } }
+    const F = g.far.opaque, at = (i, Q) => [Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]], cls = (i) => M.materials[F.mat[i]].matId;
+    for (let t = 0; t < F.idx.length; t += 3 * 5) { if ([23, 26, 22].includes(cls(F.idx[t]))) continue;   // (the cabin's far level has its own, wider tolerance)
+      const a = at(F.idx[t], F.pos), b = at(F.idx[t + 1], F.pos), c = at(F.idx[t + 2], F.pos), p = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3); let best = 1; for (const q of H.get(key(...p.map(v => Math.floor(v / C)))) || []) best = Math.min(best, dist2(p, at(I[q], P), at(I[q + 1], P), at(I[q + 2], P))); const d = Math.sqrt(best); n++; if (d > FAR_ERR * 2) over++; if (d > worst.d && d < 1) worst = { d, at: p.map(r3), group: g.key }; } }
+  void inside;
+  check(type, 'far level: the centres of its exterior triangles lie within twice FAR_ERR of the near level (98 %; the simplifier bounds the error quadric, not every point)', n > 1000 && over / n <= 0.02, { sampled: n, over, share_over: +(over / n).toFixed(4), worst_mm: +(worst.d * 1000).toFixed(1), worst_at: worst.at, group: worst.group, FAR_ERR_mm: FAR_ERR * 1000 });
+  info(type, 'triangles (import record)', st);
+}
+
+// ---- 12c. OD5 review round 1: what the review saw and no check had caught (docs/phase3_models.md 16.9)
+// (a) nothing that shows is missing from the packed model: rays from all round, aimed at points of the source's exterior, must meet the packed near level where they meet the
+//     source (the dark end of the SF50's exhaust duct had been dropped as hidden). The PC-12's source is read from git, the SF50's is the builder's file (SKIP without it).
+//     A seam strip of the source is 0.8 mm proud of the skin and is drawn as a line on that skin (level 3, 16.10): a ray that grazes it meets the skin behind it a good way further on, so
+//     there the skin has to be within 3 mm measured across it, not within 5 mm along the ray
+{ const PK = await import('./pc12/glbpack.mjs'), IM = fs.readFileSync(path.join(HWD, 'tools/models/pc12/import_pc12.mjs'), 'utf8');
+  const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const SRC = { PC12: () => { try { return execFileSync('git', ['-C', path.resolve(HWD, '..'), 'cat-file', 'blob', 'ce305b33:pc12/out/pc12.glb'], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; } },
+    SF50: () => { const f = path.join(HWD, 'out/sf50_src/sf50.glb'); return fs.existsSync(f) ? fs.readFileSync(f) : null; } };
+  for (const type of ['PC12', 'SF50']) { if (!models[type]) continue; const name = 'every surface seen from outside is in the packed near level (60,000 rays aimed at the source\'s exterior meet it within 5 mm of the source)';
+    const src = SRC[type](); if (!src) { skip(type, name, 'the source model is not here (SF50: python3 -B tools/models/sf50/build_sf50.py)'); continue; }
+    const { json, parts } = PK.readParts(src), DROP = type === 'PC12' ? new RegExp(IM.match(/const DROP = \/(.*)\/;/)[1]) : /^$/, DMAT = type === 'PC12' ? new RegExp(IM.match(/const DROP_MAT = \/(.*)\/;/)[1]) : /^$/;
+    const inside = (p, x) => p.extras.group === 'Interior' || /^(lining|leather|carpet|zinc|interior|jamb|glazing_retainer)/.test(x.name), T = [], tag = [], L = [], cum = []; let area = 0;
+    for (const p of parts) { if (DROP.test(p.id)) continue; for (const x of p.prims) { if (DMAT.test(x.name) || x.line || json.materials[x.mat].alphaMode === 'BLEND') continue; const io = inside(p, x), wick = x.name === 'black' && /^winglet/.test(p.id);
+      for (let t = 0; t < x.idx.length; t += 3) { const V = [0, 1, 2].map(k => { const v = x.idx[t + k] * 3; return [x.pos[v], x.pos[v + 1], x.pos[v + 2]]; }); T.push(...V.flat()); tag.push(io || wick ? null : p.id + '/' + x.name); if (io || wick) continue;
+        const u = V[1].map((q, i) => q - V[0][i]), w = V[2].map((q, i) => q - V[0][i]); area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2; L.push(V); cum.push(area); } } }
+    const g = await unpackGLB(fs.readFileSync(fileURLToPath(MODELS[type].url))), J = g.json, Q = []; const show = new Map(); (function walk(i, sh) { const n = J.nodes[i]; sh = (n.extras && n.extras.show) || sh; if (n.mesh != null) show.set(n.mesh, sh); (n.children || []).forEach(c => walk(c, sh)); })(J.scenes[0].nodes[0], null);
+    J.meshes.forEach((me, i) => { if (/^(air|fast)$/.test(show.get(i) || '')) return; for (const pr of me.primitives) { const e = pr.extensions.HWD_mesh_pack; if (e.lod || J.materials[pr.material].alphaMode === 'BLEND') continue; for (let k = e.i0; k < e.i0 + e.ni; k++) { const v = (e.v0 + g.packed.idx[k]) * 3; Q.push(g.packed.pos[v], g.packed.pos[v + 1], g.packed.pos[v + 2]); } } });
+    const rnd = mulberry(7), N = 60000, R = new Float64Array(N * 6); for (let i = 0; i < N; i++) { const a = rnd() * area; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < a) lo = m + 1; else hi = m; } let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const V = L[lo], P = [0, 1, 2].map(k => V[0][k] + (V[1][k] - V[0][k]) * u + (V[2][k] - V[0][k]) * v), z = 2 * rnd() - 1, f = 2 * Math.PI * rnd(), r = Math.sqrt(1 - z * z), d = [r * Math.cos(f), z, r * Math.sin(f)]; for (let k = 0; k < 3; k++) { R[i * 6 + k] = P[k] + d[k] * 25; R[i * 6 + 3 + k] = -d[k]; } }
+    const A = PK.surfaceHits(Float32Array.from(T), R), B = PK.surfaceHits(Float32Array.from(Q), R), by = {}; let n = 0, bad = 0, grazed = 0; const steep = (t, i) => { const q = (v, k) => T[(t * 3 + v) * 3 + k], u = [0, 1, 2].map(k => q(1, k) - q(0, k)), v = [0, 1, 2].map(k => q(2, k) - q(0, k)), c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; return Math.abs(c[0] * R[i * 6 + 3] + c[1] * R[i * 6 + 4] + c[2] * R[i * 6 + 5]) / (Math.hypot(...c) || 1); };
+    for (let i = 0; i < N; i++) { const w = A.tri[i] >= 0 && tag[A.tri[i]]; if (!w) continue; n++; if (B.t[i] > A.t[i] + 0.005) { if (/\/seam$/.test(w) && (B.t[i] - A.t[i]) * steep(A.tri[i], i) < 0.003) { grazed++; continue; } bad++; by[w] = (by[w] || 0) + 1; } }
+    // (a ray along an edge may pass it on one side in one file and on the other in the other: single ones, everywhere; a missing surface is many on one part)
+    const worst = Object.entries(by).sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+    check(type, name, n > 20000 && bad / n < 0.0015 && worst[1] <= 12, { rays_on_the_exterior: n, missed: bad, most_on_one_part: worst, grazing_a_seam_with_the_skin_under_it: grazed }); } }
+// (b) no daylight through the engine: rays into the SF50's nozzle and the PC-12's exhaust stacks end on their dark inside, in the near and the far level
+{ const PK = await import('./pc12/glbpack.mjs');
+  const AIM = { SF50: { what: 'exhaust nozzle', box: [[-2.66, 2.03 - 0.150, -0.150], [-2.655, 2.03 + 0.150, 0.150]], round: true, eyes: [[-15, 1.6, 0.6], [-15, 3.4, 1.2], [-22, 4.5, 5], [-30, 1.6, 0], [-7, 2.6, 0.3], [-48, 0.5, 12]] },
+    PC12: { what: 'exhaust stacks', box: [[4.52, 1.615, -0.730], [4.60, 1.750, -0.685]], eyes: [[2.4, 1.6, -3.4], [0, 2.2, -3], [-10, 2, -6], [-20, 4, -8], [-3, 1.7, -4]] } };
+  for (const [type, a] of Object.entries(AIM)) { if (!models[type]) continue; const M = models[type].m, out = {}; let ok = true;
+    for (const lod of ['near', 'far']) { const T = [], mt = []; for (const gr of M.groups) { if (gr.show === 'air' || gr.show === 'fast' || gr.show === 'slow' || gr.mover >= 0) continue; const d = lod === 'near' ? gr.opaque : gr.far && gr.far.opaque; if (!d) continue; for (let t = 0; t < d.idx.length; t += 3) { mt.push(M.materials[d.mat[d.idx[t]]].name); for (let k = 0; k < 3; k++) { const v = d.idx[t + k] * 3; T.push(d.pos[v], d.pos[v + 1], d.pos[v + 2]); } } }
+      const R = []; for (const E of a.eyes) for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { const f = (i + 0.5) / 24, h = (j + 0.5) / 24, [lo, hi] = a.box; if (a.round && Math.hypot(f - 0.5, h - 0.5) > 0.5) continue; const P = [lo[0] + (hi[0] - lo[0]) * f, lo[1] + (hi[1] - lo[1]) * h, lo[2] + (hi[2] - lo[2]) * f], d = P.map((v, k) => v - E[k]), l = Math.hypot(...d); R.push(...E, ...d.map(v => v / l)); }
+      const H = PK.surfaceHits(Float32Array.from(T), Float64Array.from(R)), by = {}; let n = 0, bad = 0; H.tri.forEach((t, i) => { const nm = t < 0 ? 'nothing' : mt[t], P = [0, 1, 2].map(k => R[i * 6 + k] + R[i * 6 + 3 + k] * (t < 0 ? 0 : H.t[i])); const lo = a.box[0]; if (t >= 0 && P[0] < lo[0] - 0.02) return;   // something in front of the opening (a tail surface)
+        n++; if (!/^(exhaust|inlet_dark|hot_section|seal|black)/.test(nm)) { bad++; by[nm] = (by[nm] || 0) + 1; } }); out[lod] = { rays: n, through: bad, by }; if (!(n > 500) || bad > 0.004 * n) ok = false; }
+    check(type, 'no daylight through the ' + a.what + ' (rays from behind end on the dark inside, near and far level)', ok, out); } }
+// (c) panel lines are drawn as lines: level 3 of both files, a width under 11 mm each (negative on the centre line), the unit direction across everywhere; program 'acline'
+for (const type of ['PC12', 'SF50']) { if (!models[type]) continue; let v = 0, bad = 0, wide = 0, m0 = 0; for (const g of models[type].m.groups) { const d = g.lines; if (!d) continue; v += d.wid.length; for (let i = 0; i < d.wid.length; i++) { const l = Math.hypot(d.across[i * 3], d.across[i * 3 + 1], d.across[i * 3 + 2]); if (Math.abs(l - 1) > 1e-3) bad++; if (d.wid[i] < 0) m0++; const w = Math.abs(d.wid[i]); if (!(w > 0.0004 && w < 0.011)) wide++; } }
+  check(type, 'panel lines and seals are lines of their own (width under 11 mm, sides and centre line told apart)', v > 500 && !bad && !wide && m0 > 0.2 * v, { vertices: v, on_the_centre_line: m0, bad_direction: bad, bad_width: wide, triangles: models[type].m.stats.lodTris.lines }); }
+{ const vs = AC_LINE_VS, ok = /\+ a \* f \* side/.test(vs) && !/LINE_PX/.test(vs.split('main')[1]) && /#ifdef AC_LINE[\s\S]*cover/.test(ACOBJ_FS) && /writeOut\(min\(col, vec3\(30000\.0\)\), vWP, cover\)/.test(ACOBJ_FS);
+  check('runtime', 'acline: a line narrower than a pixel is widened to the filter and blended by its coverage', ok, { LINE_PX }); }
+// (d) the fan becomes a disc when it runs, as the propeller
+if (models.SF50) { const d = new DetailedAircraft(null, { model: models.SF50.m }); await d.ready; const p = d.res.prop; check('SF50', 'the running fan is a blurred disc: blades in a group of their own, a disc of their radius, coverage and colour', !!p && p.fan && p.n === 0 && p.R > 0.15 && p.R < 0.25 && p.rings.some(r => r.cover > 0.5), p && { R: r3(p.R), hub: r3(p.hub), cover_at_mid_span: r3(p.rings[Math.floor(p.rings.length * 0.7)].cover) }); }
+// (e) landing and taxi lights: no step in the intensity seen by a camera passing out of the beam (it was cut to nothing where 1 % of 770,000 cd was left)
+{ let worst = { r: 1 }; for (const [cd, half] of [[LANDING_CD, (LANDING_BEAM[0] + LANDING_BEAM[1]) / 4], [TAXI_CD, 10]]) { let q = beamIntensity(0, cd, half); for (let a = 0.25; a <= 90; a += 0.25) { const v = beamIntensity(a, cd, half); const r = Math.max(v, 10) / Math.max(q, 10); if (r < worst.r) worst = { r: +r.toFixed(3), at_deg: a, cd }; if (v > q + 1e-9) worst = { r: 0, rises_at: a }; q = v; } }
+  check('runtime', 'landing / taxi beams fall off without a step (at most 10 % per quarter degree down to 10 cd)', worst.r >= 0.9 && beamIntensity(90, LANDING_CD, 7.75) === 0, worst); }
+
+// ---- 12d. the small leftovers before filming (docs/phase3_models.md 16.10)
+// (a) what stands still ends at a control surface's hinge and side gaps: nothing of another part may run along its free trailing edge (the SF50's yaw-SAS surfaces left a black frame behind)
+for (const type of ['PC12', 'SF50']) { if (!models[type]) continue; const M = models[type].m, C = 0.02, key = (p) => p.map(v => Math.floor(v / C)).join(), kind = /^(aileron|flap|elevator|rudder|ruddervator|tab)$/, bad = {}, seen = {};
+  const under = (i, top) => { for (let q = i; q >= 0; q = M.parts[q].parent) if (q === top) return true; return false; };
+  for (const g of M.groups) { const pt = g.mover >= 0 && M.parts[g.mover]; if (!pt || !kind.test(pt.pivot.kind) || g.show || !g.opaque) continue; const P = g.opaque.pos, O = pt.pivot.origin, A = pt.pivot.axis, NB = 14, st = (i) => { const d = [0, 1, 2].map(k => P[i + k] - O[k]), t = d[0] * A[0] + d[1] * A[1] + d[2] * A[2]; return [t, d.map((v, k) => v - A[k] * t)]; };
+    let t0 = 1e9, t1 = -1e9; for (let i = 0; i < P.length; i += 3) { const t = st(i)[0]; t0 = Math.min(t0, t); t1 = Math.max(t1, t); } const far = new Float64Array(NB), bin = (t) => Math.min(NB - 1, Math.floor((t - t0) / (t1 - t0) * NB)); for (let i = 0; i < P.length; i += 3) { const [t, d] = st(i), b = bin(t); far[b] = Math.max(far[b], -d[0]); }   // (-x: aft)
+    const edge = new Map(); let n = 0; for (let i = 0; i < P.length; i += 3) { const [t, d] = st(i), b = bin(t); if (b < 1 || b > NB - 2 || -d[0] < far[b] - 0.004) continue; const p = [P[i], P[i + 1], P[i + 2]], k = key(p); if (!edge.has(k)) edge.set(k, []); edge.get(k).push(p); n++; }
+    let hit = 0; for (const h of M.groups) { if (h === g || !h.opaque || (h.mover >= 0 && (under(h.mover, g.mover) || under(g.mover, h.mover) && M.parts[g.mover].pivot.kind === 'tab'))) continue; const Q = h.opaque.pos;
+      for (let i = 0; i < Q.length; i += 3) { const p = [Q[i], Q[i + 1], Q[i + 2]], c = p.map(v => Math.floor(v / C)); let near = false; for (let x = -1; x <= 1 && !near; x++) for (let y = -1; y <= 1 && !near; y++) for (let z = -1; z <= 1 && !near; z++) for (const e of edge.get([c[0] + x, c[1] + y, c[2] + z].join()) || []) if (Math.hypot(e[0] - p[0], e[1] - p[1], e[2] - p[2]) < 0.008) { near = true; break; } if (near) hit++; } }
+    seen[pt.id] = n; if (hit) bad[pt.id] = hit; }
+  check(type, 'no fixed part runs along the free trailing edge of a control surface (within 8 mm of it, the end twelfths left out)', Object.keys(seen).length >= 6 && Object.values(seen).every(v => v > 3) && !Object.keys(bad).length, { surfaces: Object.keys(seen).length, vertices_of_other_parts: bad }); }
+// (b) no sun through the slots of the wing's control surfaces: in the shadow level seen from the sun (el 50, 63, 76 deg, eight directions, 3 mm cells) no lit cell of the wing has shade within 15 mm on
+// both sides of it, along the span or along the chord. One lit texel of the map is a spot of 25 mm on the ground however thin the slit it looks through, so every such cell counts
+// (up to 19 are the small steps where one surface's trailing edge ends beside another's; the files of 16.9: 161 SF50, 244 PC-12)
+for (const type of ['PC12', 'SF50']) { if (!models[type]) continue; const M = models[type].m, kin = new Kinematics(M), P = kin.pose({ flaps: 0 }), RES = 0.003, LIM = 30, spots = []; const wing = M.groups.filter(g => g.shadow && g.shadow.opaque && !g.show && (g.mover < 0 || /^(aileron|flap)$/.test(M.parts[g.mover].pivot.kind) || /^ail_tab/.test(M.parts[g.mover].id)));
+  const tips = M.groups.filter(g => g.mover >= 0 && M.parts[g.mover].pivot.kind === 'aileron').map(g => g.bbox), z0 = 0.9, zw = Math.max(...tips.map(b => b[5])), x0 = Math.min(...tips.map(b => b[0])) - 0.25, x1 = Math.max(...tips.map(b => b[3])) + 0.9, yw = tips[0][4];
+  for (const el of [50, 63, 76]) for (let az = 0; az < 360; az += 45) for (const side of [-1, 1]) { const D = Math.PI / 180, s = [Math.cos(el * D) * Math.cos(az * D) / Math.sin(el * D), Math.cos(el * D) * Math.sin(az * D) / Math.sin(el * D)];   // the shadow on the plane y = yw, from the points above and below it
+    const W = Math.ceil((x1 - x0) / RES), H = Math.ceil((zw - z0) / RES), G = new Uint8Array(W * H);
+    for (const g of wing) { const d = g.shadow.opaque, m = g.mover >= 0 && P[g.mover]; const X = new Float32Array(d.pos.length / 3), Z = new Float32Array(d.pos.length / 3); for (let i = 0; i < X.length; i++) { let p = [d.pos[i * 3], d.pos[i * 3 + 1], d.pos[i * 3 + 2]]; if (m) p = xform(m, p); X[i] = (p[0] - s[0] * (p[1] - yw) - x0) / RES; Z[i] = ((p[2] - s[1] * (p[1] - yw)) * side - z0) / RES; }
+      for (let t = 0; t < d.idx.length; t += 3) { const [a, b, c] = [d.idx[t], d.idx[t + 1], d.idx[t + 2]], h0 = Math.max(0, Math.ceil(Math.min(Z[a], Z[b], Z[c]) - 0.5)), h1 = Math.min(H - 1, Math.floor(Math.max(Z[a], Z[b], Z[c]) - 0.5)); for (let h = h0; h <= h1; h++) { const zc = h + 0.5; let lo = 1e9, hi = -1e9; for (const [u, v] of [[a, b], [b, c], [c, a]]) { if ((Z[u] <= zc) === (Z[v] <= zc)) continue; const x = X[u] + (X[v] - X[u]) * (zc - Z[u]) / (Z[v] - Z[u]); lo = Math.min(lo, x); hi = Math.max(hi, x); } for (let x = Math.max(0, Math.ceil(lo - 0.5)); x <= Math.min(W - 1, Math.floor(hi - 0.5)); x++) G[h * W + x] = 1; } } }
+    let cells = 0, at = null; const L = 5; for (let h = L; h < H - L; h++) for (let x = L; x < W - L; x++) { const k = h * W + x; if (G[k]) continue; let a = 0, b = 0, c = 0, d = 0; for (let q = 1; q <= L; q++) { a |= G[k - q]; b |= G[k + q]; c |= G[k - q * W]; d |= G[k + q * W]; } if ((a && b) || (c && d)) { cells++; at ||= [+(x0 + x * RES).toFixed(2), +(side * (z0 + h * RES)).toFixed(2)]; } }
+    if (cells > LIM) spots.push({ cells, el, az, at }); }
+  spots.sort((a, b) => b.cells - a.cells); check(type, 'no sun through the slots of flaps, ailerons and tabs: at most 30 cells of 3 mm lit between shade in the shadow of the wing outboard of BL 0.9 (el 50 / 63 / 76, 8 azimuths, each side)', !spots.length, { directions_over: spots.length, largest: spots.slice(0, 5) }); }
+// (c) the shadow lookup's quick exit: where its first lookups all agree, the full filter would have said nearly the same (a numerical model of the 2 x 2 comparison taps, with the numbers of the shader)
+{ const src = fs.readFileSync(path.join(HWD, 'js/shaders/common.js'), 'utf8'), [, lowR, highR] = src.match(/const vec2 SH_R = vec2\(([\d.]+), ([\d.]+)\);/).map(Number), step = +src.match(/\(vec2\(i, j\) - h\) \* ([\d.]+) \/ uShadowRes/)[1], split = +src.match(/int n = k < ([\d.]+) \? 3 : 4;/)[1];
+  const out = {}; let worst = 0; for (const [name, r] of [['high_sun', highR], ['low_sun', lowR]]) { const n = r < split ? 3 : 4, Q = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!(n === 4 && (i === 0 || i === 3) && (j === 0 || j === 3))) Q.push([(i - (n - 1) / 2) * step, (j - (n - 1) / 2) * step]);
+    const F = Array.from({ length: 16 }, (_, j) => { const q = (j + 0.5) / 16, a = j * 2.39996; return [Math.cos(a) * Math.sqrt(q) * r, Math.sin(a) * Math.sqrt(q) * r, (1 - 0.75 * q) / 10]; });
+    for (const [shape, lit] of [['one texel', (x, y) => x === 16 && y === 16], ['a line one texel wide', (x) => x === 16], ['a slanting line two texels wide', (x, y) => Math.abs((x - 16) * 0.94 + (y - 16) * 0.34) < 1], ['an edge', (x, y) => (x - 16) * 0.94 + (y - 16) * 0.34 > 0]]) {
+      const tap = (x, y) => { x -= 0.5; y -= 0.5; const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, t = (a, b) => (lit(a, b) ? 1 : 0); return (t(i, j) * (1 - u) + t(i + 1, j) * u) * (1 - v) + (t(i, j + 1) * (1 - u) + t(i + 1, j + 1) * u) * v; };
+      let w = 0; for (let y = 10; y < 23; y += 0.0625) for (let x = 10; x < 23; x += 0.0625) { let m = 0; for (const q of Q) m += tap(x + q[0], y + q[1]); if (m >= 0.001 && m <= Q.length - 0.001) continue; let f = 0; for (const q of F) f += tap(x + q[0], y + q[1]) * q[2]; w = Math.max(w, m < 0.001 ? f : 1 - f); } out[name + ': ' + shape] = +w.toFixed(3); worst = Math.max(worst, w); } }
+  check('runtime', 'shadow lookup: the quick exit reads every texel of the disc that counts (what it passes over changes the full result by 4 % at most)', worst <= 0.04, out); }
 
 // ---- 13. a synthetic glb exercising the generic paths the pc12 file does not use (FLOAT positions in an interleaved
 // buffer with byteStride, a node rotation quaternion, a node matrix, UNSIGNED_INT indices, no normals, a light anchor in

@@ -6,7 +6,7 @@
   "video": { "name": "vS", "before_min": 2, "after_min": 3 },
   "harness": { "name": "od3s", "before_min": 10, "after_min": 5 }
  },
- "fps": 30, "size": [1920, 1080], "preStep": 0.1,
+ "fps": 30, "size": [1920, 1080], "preStep": 0.1, "ev": 0.8,
  "segments": [
   { "from": -456, "to": -446, "speed": 1 },
   { "from": -446, "to": -242, "speed": 8 },

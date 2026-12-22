@@ -139,7 +139,7 @@ def items(posed, skip=()):
         if pid in skip:
             continue
         for m, mat in lst:
-            rgba, met, rough = K.MATERIALS[mat][:3]
+            rgba, met, rough = K.MATERIALS[mat.split("#")[0]][:3]
             rgba = list(rgba) + [1.0] * (4 - len(rgba))
             (gl if rgba[3] < 1 else op).append((m.V, m.F, m.N, rgba, met, rough))
     return op, gl

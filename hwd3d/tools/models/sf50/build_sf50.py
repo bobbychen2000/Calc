@@ -2,8 +2,9 @@
 """
 Cirrus SF50 Vision Jet -- own parametric model for hwd3d (Phase 3, M1).
 
-    cd hwd3d && python3 -B tools/models/sf50/build_sf50.py      # -> js/aircraft/models/sf50.glb + sf50_meta.json (~40 s)
-    #   --livery=<layout>:<palette>   (sf50_livery.py; default crest:azure)   --out-dir=<dir>   trial builds
+    cd hwd3d && python3 -B tools/models/sf50/build_sf50.py      # -> out/sf50_src/sf50.glb + sf50_meta.json (plain glTF, ~30 s)
+    node tools/models/sf50/pack_sf50.mjs                       # -> js/aircraft/models/sf50.glb + sf50_meta.json (what the app loads)
+    #   --livery=<layout>:<palette>   (sf50_livery.py; default crest:copper)   --out-dir=<dir>   trial builds
     python3 -B tools/models/sf50/render_checks.py               # -> docs/phase3/sf50_*.png (ortho + 3/4 views)
 
 Uses the vendored "loftkit" kernel (tools/models/kernel, copies of this repository's newest pc12 modules).  Every dimension is
@@ -37,7 +38,8 @@ from sf50_assemble import write_glb                    # noqa: E402
 HWD = HERE.parents[2]
 REPO = HWD.parent
 # --out-dir=<dir> writes the pair there instead (trial builds under hwd3d/out/, gitignored)
-_OUT_DIR = next((Path(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--out-dir=")), HWD / "js/aircraft/models")
+# the plain glTF goes to the gitignored out/sf50_src: tools/models/sf50/pack_sf50.mjs makes the file the app loads from it
+_OUT_DIR = next((Path(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--out-dir=")), HWD / "out/sf50_src")
 OUT_GLB = _OUT_DIR / "sf50.glb"
 OUT_META = _OUT_DIR / "sf50_meta.json"
 _LIV = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--livery=")), None)
@@ -124,7 +126,7 @@ def verify(parts):
     wb = 0.5 * (tyres["gear_main_R"][0] + tyres["gear_main_L"][0]) - tyres["gear_nose"][0]
     ys = np.linspace(0, G.WING_SEMI_REF, 2001)
     area = 2 * np.trapezoid(G.wing_chord(ys), ys)
-    te_root = float(G.wing_x_le(G.Y_FUS) + G.wing_chord(G.Y_FUS) + G.te_fillet(G.Y_FUS))
+    te_root = G.te_root_station()
     eng_len_ok = (G.NAC_X1 - sf50_nacelle.FAN_X) >= G.ENGINE_LEN * 0.80
     C = [
         ("Overall length", G.LENGTH, V[:, 0].max() - V[:, 0].min(), "FAA ACD 30.7 ft / AFM Fig 1-1 / EASA TCDS 9.36 m"),
@@ -177,7 +179,7 @@ def main():
     for k, p in parts.items():
         info = {kk: vv for kk, vv in p.info.items() if kk != "light_anchors"}
         bom.append({"id": k, "name": p.name, "step": p.step, "group": p.group, "qty": p.qty, "note": p.material_note,
-                    "tris": p.tri_count(), "materials": sorted(set(m for _, m in p.meshes)), "parent": p.parent,
+                    "tris": p.tri_count(), "materials": sorted(set(m.split("#")[0] for _, m in p.meshes)), "parent": p.parent,
                     "info": info})
         if p.pivot:
             pv = {kk: (np.round(np.asarray(vv, float), 5).tolist() if kk in ("origin", "axis", "travel") else vv)

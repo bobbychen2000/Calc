@@ -3174,7 +3174,7 @@ Failed gates per window (heli / pat / night / weekday / weekend / od3s / od3p), 
 0 → 3 (60 s: 1 → 3), `taxi_speed_mismatch_frames` pat 2 → 3. (17.6 by its own table; the two new gates were not run on it.)
 
 **Frame rate**: the engine at 30 fps shows the same over the seven windows (17.6 → now): swings 101 → 59, coming back along its own line 13 → 5, turns of >= 60° within 5 m 24 → 16. Heading apart by more than 10° between 10 and 30 fps, in ground
-samples: heli 18,894 → 0, pat 3,361 → 151, night 198 → 26, od3p 10,495 → 4, weekend 53 → 34, od3s 0 → 0, but weekday 48 → **1,247** of ~199,000 (one single at a run-up stand, below); at most 36°. Position apart: at most 11 m (night), 8 m (weekday), 6.7 m (pat).
+samples: heli 18,894 → 0, pat 3,361 → 151, night 198 → 26, od3p 10,495 → 4, weekend 53 → 34, od3s 0 → 0, but weekday 48 → **1,247** of ~199,000 (one single at a run-up stand, below); at most 36°. Position apart: at most 11 m (night), 8 m (weekday), 6.7 m (pat). All figures of this paragraph count samples within 2.5 km of the field; over everything drawn, Oakland included, the recheck counted heli 114, od3s 24, weekend 56 and positions up to 50 m apart.
 Engine time for the weekend window at 10 Hz: 61 → 66 s of CPU; frames over 0.2 s: 8 → 9, the longest 0.91 → 0.82 s (on this shared machine).
 
 **Cases S and P** (OD3 traces, 1 Hz, read line by line; `docs/phase3_video.md` 24). S is the trace of 17.6 byte for byte, and at 10 Hz every aircraft of its video pack is the same from before the first frame on. P: touchdown, roll-out, the turn
@@ -3191,3 +3191,17 @@ as before).
 - Inferred driving above 15 kt on aprons and lanes: weekday 12 s (at most 21 kt), pat 17 s (at most 16 kt), od3p and heli 1 s. Not touched: the other gates 16.9 lists as open and the take-offs of 16.7.
 - **The edge of the painted gaps** follows the photograph's pixels and is wavy by up to a metre close up.
 - **Not run**: live mode, a real phone, the full videos. The upgraded aircraft models (OD5) are not in the video snapshot.
+
+### 17.8 The last recheck of round 7 (2026-12-22)
+
+An independent recheck on a frozen copy (own snapshot, scout and plan of case P, own probes at 10 Hz and 30 fps) found video P ready: every plan gate without an override, the nose wheel within 0.6 m of the taxi line from the runway exit to the
+stop, no wheel off the drawn pavement. All 1,456 cells of the strict harness equal 17.7's table; every window still fails.
+
+| Finding | State |
+|---|---|
+| (major) the privacy tool's picker of planted numbers | fixed: the planted numbers are synthetic and longer than any one-hour window; the pointer check now finds such a call |
+| (minor) a unit test used an address that occurs in the recordings (a ground vehicle) | fixed: an invented one |
+| (minor) the frame-rate paragraph of 17.7 did not name its area | fixed |
+| (minor) the event-time scan misses plain wordings (verbs that are not on its list, a time "after the window opens") | open |
+| (minor) labels: 36 stretches of 2 s or more name the wrong end of a runway, or 'Downwind' on the aligned final (not new) | open |
+| (minor) 11 side slips of >= 25° at a runway exit (17 before), two of them in the default pack, both at 3.2 kt or less | open |

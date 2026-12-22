@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/shaders/common.js @ a967f9b. Kept: noise, common (camera-relative clip, sky env, cloud shadow, height fog, GGX PBR), shadow (3 cascades), sky precompute, fullscreen VS. Changed: nothing. Dropped: nothing.
+// Forked from sfo3d/js/shaders/common.js @ a967f9b. Kept: noise, common (camera-relative clip, sky env, cloud shadow, height fog, GGX PBR), shadow (3 cascades), sky precompute, fullscreen VS. Changed: the shadow lookup (OD5 review round 1: sixteen lookups against the receiving plane in place of five turned at random, see the shadow chunk). Dropped: nothing.
 import { defineChunk } from '../gl.js';
 
 defineChunk('noise', `
@@ -103,27 +103,38 @@ uniform mat4 uShadowMat2;
 uniform vec3 uShadowSplits; // view distances where cascades end
 uniform vec3 uShadowTexel;  // world size of a texel per cascade
 uniform float uShadowRes;
-float sampleCascade(sampler2DShadow s, mat4 M, vec3 wp, float radius, float bias){
-  vec4 p = M * vec4(wp, 1.0); vec3 c = p.xyz / p.w * 0.5 + 0.5;
+// Changed for hwd3d (OD5 review round 1, docs/phase3_models.md 16.9): sfo3d's five lookups 1.5 texels wide, turned at random per pixel, left the map's stair-steps in every slanting edge, and
+// a low sun stretches a texel to 5-6 times its size on the ground: the shadow of the aircraft had a comb for an outline. Now 16 lookups on a disc of SH_R.y texels (SH_R.x under a low sun, whose penumbra is that wide on the ground anyway), weighted toward its middle, each compared with
+// the depth of the receiving plane at that lookup (the wider disc would shade the ground with itself otherwise).
+// Where no edge is near (nearly everywhere) a first set of lookups says so and is all it takes. Round 2 (16.10): it is a square grid 1.9 texels apart, 3 x 3 under a high sun and 4 x 4 without
+// its corners for the wider disc of a low one: a lookup reads the 2 x 2 texels around it, so the grid leaves no texel of the disc unread. The five it was first (the middle
+// and four on the rim) missed what lay between them: thin dark lines ran through every small patch of light, and thin shadows broke up
+const vec2 SH_R = vec2(3.6, 2.4);
+float shTap(sampler2DShadow s, vec3 c, vec2 g, vec2 o){ return texture(s, vec3(c.xy + o, c.z + dot(g, o))); }
+float sampleCascade(sampler2DShadow s, mat4 M, vec3 wp, vec3 N, float bias){
+  vec4 p = M * vec4(wp, 1.0); vec3 c = p.xyz / p.w * 0.5 + 0.5; float k = mix(SH_R.x, SH_R.y, smoothstep(0.15, 0.5, uSunDir.y)), r = k / uShadowRes;
   if (c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0) return -1.0;
-  float ang = hash12(gl_FragCoord.xy) * 6.283; vec2 d1 = vec2(cos(ang), sin(ang)) * radius, d2 = vec2(-d1.y, d1.x);
-  float z = c.z - bias;
-  float sum = texture(s, vec3(c.xy, z)) * 2.0;
-  sum += texture(s, vec3(c.xy + d1, z)) + texture(s, vec3(c.xy - d1, z)) + texture(s, vec3(c.xy + d2, z)) + texture(s, vec3(c.xy - d2, z));
-  return sum / 6.0;
+  c.z -= bias;
+  vec3 rx = vec3(M[0][0], M[1][0], M[2][0]), ry = vec3(M[0][1], M[1][1], M[2][1]), rz = vec3(M[0][2], M[1][2], M[2][2]);   // depth per unit of the map along the receiver's plane, at most 20 m a metre
+  float nz = dot(N, rz) / dot(rz, rz); vec2 g = -vec2(dot(N, rx) / dot(rx, rx), dot(N, ry) / dot(ry, ry)) / (abs(nz) < 1e-6 ? 1e-6 : nz);
+  g *= min(1.0, 20.0 * length(rz) / length(rx) / max(length(g), 1e-9));
+  int n = k < 2.6 ? 3 : 4; float h = 0.5 * float(n - 1), m = 0.0, all = n == 3 ? 9.0 : 12.0;
+  for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) { if (n == 4 && (i == 0 || i == 3) && (j == 0 || j == 3)) continue; m += shTap(s, c, g, (vec2(i, j) - h) * 1.9 / uShadowRes); }
+  if (m < 0.001) return 0.0; if (m > all - 0.001) return 1.0;
+  float sum = 0.0; for (int j = 0; j < 16; j++) { float a = float(j) * 2.39996, q = (float(j) + 0.5) / 16.0; sum += shTap(s, c, g, vec2(cos(a), sin(a)) * (sqrt(q) * r)) * (1.0 - 0.75 * q); }
+  return sum / 10.0;   // (16 x (1 - 0.75 / 2))
 }
 float getShadow(vec3 wp, vec3 N, float viewDist){
-  float r = 1.5 / uShadowRes;
   if (viewDist < uShadowSplits.x) {
-    float s = sampleCascade(uShadow0, uShadowMat0, wp + N * uShadowTexel.x * 1.5, r, 0.00008);
+    float s = sampleCascade(uShadow0, uShadowMat0, wp + N * uShadowTexel.x * 1.5, N, 0.00008);
     if (s >= 0.0) return s;
   }
   if (viewDist < uShadowSplits.y) {
-    float s = sampleCascade(uShadow1, uShadowMat1, wp + N * uShadowTexel.y * 1.5, r, 0.00012);
+    float s = sampleCascade(uShadow1, uShadowMat1, wp + N * uShadowTexel.y * 1.5, N, 0.00012);
     if (s >= 0.0) return s;
   }
   if (viewDist < uShadowSplits.z) {
-    float s = sampleCascade(uShadow2, uShadowMat2, wp + N * uShadowTexel.z * 1.5, r, 0.00018);
+    float s = sampleCascade(uShadow2, uShadowMat2, wp + N * uShadowTexel.z * 1.5, N, 0.00018);
     if (s >= 0.0) return mix(s, 1.0, smoothstep(uShadowSplits.z * 0.8, uShadowSplits.z, viewDist));
   }
   return 1.0;

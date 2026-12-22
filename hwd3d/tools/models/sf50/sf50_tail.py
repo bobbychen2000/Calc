@@ -12,6 +12,7 @@ from sf50_kernel import Mesh, planar_cap, grid_surface, Section, curve_patch, na
 import sf50_geom as G
 import sf50_livery as LV
 from sf50_surf import Surf, Fillet, refine, cut, imprint, regions, rounded_and, rim, march_to, unit
+from sf50_fuselage import seal
 from sf50_wing import plain_cove, x_end_of_plain, cut_rib, span_stations, wick
 
 VT_AF = naca00(0.10, closed_te=True)
@@ -191,6 +192,12 @@ def build(parts):
     _, fixed = cut(TAIL, fixed, g_foot)
     mov, _ = cut(TAIL, m, g_rv)
     tab, rv = cut(TAIL, mov, g_tab)
+    paint_t = lambda q: regions(TAIL, q, rules, base)
+    # seals in the narrow gaps: round the tab, and round the balance horn (sf50_fuselage.seal)
+    tab_seal = seal(TAIL, cut(TAIL, tab, lambda P, uv: g_tab(P, uv) + 0.0035)[1], paint_t, -0.0012)
+    horn = lambda g: (lambda P, uv: np.maximum(aft(xn, xn)(P, uv) + g, (sh + g) - uv[:, 0]))
+    hs = cut(TAIL, cut(TAIL, cut(TAIL, m, horn(0.0))[0], horn(GAP))[1], lambda P, uv: (xf(uv) - xh) * chord(uv) + 0.004)[0]
+    horn_seal = seal(TAIL, hs, paint_t, -0.0012)
     tab, _ = cut(TAIL, tab, lambda P, uv: g_tab(P, uv) + 0.0035)
     fr = regions(TAIL, fixed, [("deice_boot", g_boot)] + rules, base)
     rr, tr = regions(TAIL, rv, rules, base), regions(TAIL, tab, rules, base)
@@ -230,6 +237,21 @@ def build(parts):
     fixed_faces = Mesh.merge([cove] + ribs[:1] + [region_cap(sh, xn, xh, 1), face(xn, 1)])
     mov_faces = Mesh.merge([region_cap(s0 + GAP, xh, 0.995, -1), region_cap(sh + GAP, xn + dx, xh, -1), face(xn + dx, -1)])
     rv_edge, tab_edge = rim(rv, 0.006), rim(tab, 0.006)
+    # the wall round the ruddervator's edges: dark in the gaps, in the colours of the scheme along the trailing edge (all dark, it drew the tail's rear outline in black)
+    c_ = rv_edge.V[rv_edge.F].mean(1)
+    s_ = (c_ - np.array([0.0, G.VT_ROOT_Y, G.VT_ROOT_Z])) @ E_S
+    le_, te_ = vt_x(s_)
+    at_te = (c_[:, 0] - le_) / (te_ - le_) > 0.985
+    te_edge = {}
+    q_ = np.stack([np.repeat(s_[at_te], 1), np.ones(at_te.sum())], 1)
+    left = np.ones(len(q_), bool)
+    F_ = rv_edge.F[at_te]
+    for nm, g in rules + [(base, lambda P, uv: np.full(len(uv), -1.0))]:
+        hit = left & (g(None, q_) < 0)
+        if hit.any():
+            te_edge[nm] = Mesh(rv_edge.V, F_[hit], rv_edge.N)
+        left &= ~hit
+    rv_edge = Mesh(rv_edge.V, rv_edge.F[~at_te], rv_edge.N)
     a = vt_section(t0)
     b = vt_section(t1)
     ha = a.point(np.array(xt + 0.004), np.array(0.0))
@@ -259,7 +281,9 @@ def build(parts):
                        "span (tip to tip)": f"{G.VTAIL_SPAN:.3f} m (AFM Fig 1-1, 14.7 ft)", "section": "NACA 0010 [inf]"})
         for mat, me in fr.items():
             p.add(mir(me), mat)
-        p.add(mir(fm), base).add(mir(seam), "seam").add(mir(fixed_faces), "seam").add(mir(Mesh.merge(vgs)), LV.SLOT_MATERIAL["upper"])
+        p.add(mir(fm), base).add(mir(seam), "seam").add(mir(fixed_faces), "seal").add(mir(Mesh.merge(vgs)), "strip_grey")
+        for me, mat in horn_seal:
+            p.add(mir(me), mat)
         parts[p.id] = p
         # ruddervator with pitch servo / trim tab (AFM 'Ruddervators, Pitch Servo Tabs'; TCDS trim UP 7 / DOWN 18)
         a, b = vt_section(G.RV_S[0], sgn), vt_section(G.RV_S[1], sgn)
@@ -276,7 +300,11 @@ def build(parts):
                        "mixing": "deflection = pitch term + side x yaw term (TE down positive) [inf: mixing law]"})
         for mat, me in rr.items():
             r.add(mir(me), mat)
-        r.add(mir(mov_faces), base).add(mir(Mesh.merge([nz, rv_edge])), "seam").add(mir(Mesh.merge(wicks)), "black").add(mir(Mesh.merge(act)), base)
+        r.add(mir(mov_faces), base).add(mir(Mesh.merge([nz, rv_edge])), "seal").add(mir(Mesh.merge(wicks)), "black").add(mir(Mesh.merge(act)), base)
+        for mat, me in te_edge.items():
+            r.add(mir(me), mat)
+        for me, mat in tab_seal:
+            r.add(mir(me), mat)
         parts[r.id] = r
         ma, mb = (np.asarray(v) * [1, sgn, 1] for v in (ha, hb))
         tax = (mb - ma) / np.linalg.norm(mb - ma) * (1 if sgn > 0 else -1)
@@ -301,7 +329,7 @@ VF_END = 0.62
 VF_LE = G.pchip([(0.0, 7.90), (0.20, 8.22), (0.32, 8.50), (0.44, 8.86), (0.54, 9.20), (0.60, 9.42), (0.62, 9.52)])
 VF_TE = 9.935
 SAS_X = 9.66                        # yaw-SAS hinge station [inf]
-SAS_S = (0.435, 0.602)
+SAS_S = (0.435, 0.602)              # its inboard end, and the outer point of its hinge; the surface runs out to the tip of the fin
 VF_ES = np.array([0.0, np.sin(VF_CANT), -np.cos(VF_CANT)])
 VF_ET = np.array([0.0, np.cos(VF_CANT), np.sin(VF_CANT)])
 VF_T = 0.024                        # half thickness, m [inf]
@@ -332,12 +360,15 @@ def build_ventral(parts):
     ts = np.unique(np.r_[np.linspace(0.14, VF_END - 0.03, 16), VF_END - 0.03 * (1 - np.sin(np.linspace(0, np.pi / 2, 10)))])
     m = VFIN.grid(ts, np.linspace(-1, 1, 57))
     g_foot = lambda P, uv: uv[:, 0] - (foot_s(uv[:, 1]) - 0.008)
-    g_sas = lambda P, uv: np.maximum(SAS_X - P[:, 0], np.maximum(SAS_S[0] - uv[:, 0], uv[:, 0] - SAS_S[1]))
+    g_sas = lambda P, uv: np.maximum(SAS_X - P[:, 0], SAS_S[0] - uv[:, 0])
     m = refine(VFIN, m, [(g_sas, 0.02), (g_foot, 0.02)], levels=4, sag=0.0006, sag_levels=1)
     sas, fixed = cut(VFIN, m, g_sas)
     _, fixed = cut(VFIN, fixed, g_foot)
     sas, _ = cut(VFIN, sas, lambda P, uv: g_sas(P, uv) + 0.005)
-    sas_edge, fix_edge = rim(sas, 0.008), rim(cut(VFIN, m, g_sas)[0], 0.012)
+    # walls in the slot: along the hinge line and the inboard end only. A wall round the whole cut-out also followed the trailing edge and the tip, and stayed behind in
+    # the air as a black wire frame when the surface moved
+    inner = lambda gap: (lambda V: (V[:, 0] < SAS_X + gap + 5e-4) | ((V - VF_ROOT) @ VF_ES < SAS_S[0] + gap + 5e-4))
+    sas_edge, fix_edge = rim(sas, 0.008, along=inner(0.005)), rim(cut(VFIN, m, g_sas)[0], 0.012, along=inner(0.0))
     fm = fl.surf.grid(np.linspace(0, 1, 100), np.linspace(0, 1, 9))
     # spar web behind the gap
     q = _vfin(np.stack([np.linspace(*SAS_S, 5), np.zeros(5)], 1))
@@ -347,7 +378,7 @@ def build_ventral(parts):
         mir = (lambda q: q) if sgn > 0 else (lambda q: q.mirrored_y())
         p = Part(f"ventral_fin_{side}", f"Ventral fin (strake), {'left' if sgn < 0 else 'right'}", "empennage",
                  group="Empennage", material_note="AFM walk-around 'Ventral Fins' [inf: shape, cant]")
-        p.add(mir(fixed), mat).add(mir(fm), mat).add(mir(Mesh.merge([fix_edge, web])), "seam")
+        p.add(mir(fixed), mat).add(mir(fm), mat).add(mir(Mesh.merge([fix_edge, web])), "seal")
         parts[p.id] = p
         # yaw-SAS surface (TCDS 'Yaw SAS UP 15 / DOWN 15 deg')
         c1 = VF_ROOT + SAS_S[0] * VF_ES

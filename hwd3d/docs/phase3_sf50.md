@@ -1,28 +1,34 @@
 # Phase 3 (M1): Cirrus SF50 Vision Jet — own parametric model
 
-Status 2026-11-13 after **review fix round 3** (§9): current build 2026-11-13T21:13:45Z, **sha256 49242e41…**, 7,051,212 B
-(builder source hashes in `sf50_meta.json` `_provenance.sources_sha256`, tree 48ac26ba…; fix round 2 build: 37e2952f…).
+**Current build: sections 10 to 13 (OD5 round, 2026-12-22)**, `sf50.glb` sha256 985f36f6… (6,273,752 B). Section 10 is the shape, section 11 the second build step
+(levels of detail, baked light) and the merge with the PC-12's renderer, sections 12 and 13 the reviews after it: where they name a part, they are the current description. Sections 3-9 describe the model up to fix round 3 (build 49242e41…, SUPERSEDED):
+frame, dimensions, pivots, travels and provenance rules still hold; where section 10 names a part (paint, glazing outline, wing tip, root fairings, nacelle,
+tail tips, gear, kernel), section 10 is the current description.
 
 Owner decision OD3 asks for a follow-cam video of a real SF50 take-off from 28L, so the SF50 must hold up at chase-camera
 range: gear down and retracting, fan, control surfaces, flaps, lights, glazing. This is an own model, built in Python with
-the `pc12/` loft kernel, from published dimensions and the manufacturer's flight-manual drawings. No third-party geometry,
+the `pc12/` loft kernel (vendored in `tools/models/kernel/` since section 10), from published dimensions and the manufacturer's flight-manual drawings. No third-party geometry,
 texture, photo or drawing is in the repository.
 
 | file | what |
 |---|---|
-| `tools/models/sf50/build_sf50.py` | build entry point → `js/aircraft/models/sf50.glb` + `sf50_meta.json` |
+| `tools/models/sf50/build_sf50.py` | build entry point → `out/sf50_src/sf50.glb` + `sf50_meta.json` (plain glTF) |
+| `tools/models/sf50/pack_sf50.mjs` | second step → `js/aircraft/models/sf50.glb` + `sf50_meta.json`, the files the app loads (section 11) |
 | `tools/models/sf50/sf50_geom.py` | every parameter, control line and section law, each tagged `[obs: …]` / `[inf: …]` |
 | `tools/models/sf50/sf50_{fuselage,wing,tail,nacelle,gear,interior}.py` | component builders |
-| `tools/models/sf50/sf50_kernel.py`, `sf50_assemble.py` | pc12 kernel import (read-only), airfoils, SDFs, materials; glTF writer |
+| `tools/models/sf50/sf50_surf.py`, `sf50_livery.py` | parametric surfaces (refine / cut / paint in parameter space, fillets); liveries (section 10) |
+| `tools/models/sf50/sf50_kernel.py`, `sf50_assemble.py` | kernel import, airfoils, SDFs, materials; glTF writer |
+| `tools/models/kernel/` | vendored copies of the newest pc12 kernel modules (README: branch, commit) |
 | `tools/models/sf50/raster.py`, `render_checks.py` | numpy z-buffer rasteriser and the check renders below |
 | `tools/models/sf50/SF50_FACTS.md` | **the fact table**: every value with its source URL, quoted words and obs/inf |
 
 ```bash
 cd hwd3d
-python3 -B tools/models/sf50/build_sf50.py        # ~3 s: 43 parts, 463,121 triangles, 7,051,212 B GLB, prints the checks
-#   (--out-dir=out/<dir> for a trial build; the meta records the sha256 of every builder / kernel source: fix round 2)
+python3 -B tools/models/sf50/build_sf50.py        # ~40 s: 45 parts, 1,044,050 triangles, 18.8 MB of plain glTF in out/sf50_src, prints the checks
+#   --livery=<layout>:<palette>                    (sf50_livery.py; default crest:copper)
+node tools/models/sf50/pack_sf50.mjs              # ~10 min: js/aircraft/models/sf50.glb + sf50_meta.json + the SF50 entries of SOURCES.json
+#   (needs meshoptimizer 0.22.0 in out/npm: tools/models/pc12/import_pc12.mjs header; --out=<file.glb>: trial, nothing else written)
 python3 -B tools/models/sf50/render_checks.py     # ~7.5 min (CPU): docs/phase3/sf50_*.png + their captions in docs/phase3/SOURCES.json
-node tools/models/pc12/import_pc12.mjs --sources-only   # after EVERY rebuild: js/aircraft/models/SOURCES.json hashes
 node tools/models/test_models.mjs                 # M2's loader / kinematics / provenance test (fails on a stale SOURCES or caption)
 ```
 Always run Python with `-B`: the builder imports `pc12/cad` and `pc12/model/{lifting,airfoil,parts}.py` and must not write
@@ -299,3 +305,162 @@ the rebuild) and the builder state "committed (= HEAD)". Decisions (a) and (b) a
 A new provenance check in `test_models.mjs` greps the Phase 3a write-ups, builders, facts, metas and captions for raster
 tokens (px/m, px/in, "<n> px", "<n> dpi"): 0 hits (it would have caught the old `docs/phase3_render.md` D3 and the old
 `sf50_geom.py` header).
+
+## 10. OD5 round: the exterior raised to the newest PC-12's level (2026-12-22)
+
+Owner, 2026-12-22: "Sf50, at least, needs to be at pc12 fidelity (the pc12 model in another cc session in same repo)", and earlier
+"make sure aircraft modeling look sane ;) and even better with some common cool good looking liveries". The bar was that
+session's PC-12 (branch `claude/pc12-modeling-migration-jcghrf` @ ce305b33). The first build of this section was 48408354…
+(plain glTF, 942,890 triangles, 45 parts); section 11 corrects the wing root and packs the file. Evidence for shapes: Cirrus product-page photographs, looked at only (SF50_FACTS S14, section 2b).
+
+### 10.1 Defect list (old SF50 against the PC-12 and the photographs, same cameras) and what was done
+
+| defect | done |
+|---|---|
+| dashed / broken seams on the nose, cheat line and ventral fins (3.5 mm bands cut from a 22 mm grid) | skins are analytic surfaces refined and cut in parameter space; the centre line of every seam and stripe is imprinted first, so a band is continuous at any width |
+| wobbling highlights along the fuselage | control lines are quintic least-squares splines (C4) through the fitted tables (largest residual 11 mm, printed in the meta) instead of a pchip of every table point; normals come from the surface function, 16-bit in the GLB |
+| windshield: pointed lower aft corner, wide dull frame, thick post | level top edge, aft edge parallel to the door, large corner radii, flush glass, 42 mm gloss-black border, thin post |
+| cabin windows: recessed squircles | flush, leaning, rounder at the top, thin dark edge band; egress-window panel line |
+| wing stuck to the fuselage without a fairing | concave root fairing round the whole contour with a tail cone behind the trailing edge |
+| pale greenish wing-tip lens block, spike-like tip | one clear lens over the leading edge with round LED optics in a dark housing; lower surface swept up to a straight top edge with a pointed aft corner (height unchanged: 0.058 m, AFM) |
+| boots: matt strips with square ends | glossy, rounded ends, stopping at the root fairing and at the tip lens |
+| nose-gear door: a flat slab | the keel skin itself, 13 mm thick with rolled edges, a stiffened inner face and hinge arms, in the body's lower colour |
+| saw-tooth edge between leg door and wing | the door is cut out of the wing's lower skin at its stowed position and swung down with the leg; its top ends just below the skin |
+| simplified legs, wheels, tyres, brakes | forged leg, clevis, trailing arm, shock absorber with chrome rod, hose, folding side brace (kinematic `brace` pairs), slotted wheels, tie bolts, disc and caliper, ribbed tyres with a contact patch; arched nose fork, torque links, LED landing light |
+| nacelle: oval exit, visible gap patches | round nozzle over a stainless tray with rivets and drains, shoulders that let go at FS 7.6, cowl panel lines, side strakes, flush inlets, louver, antennas; fan with 20 cambered blades |
+| V-tail: no root fillets, plain tips | root fairings with a panel line, balance horns, rounded nearly square tips; fixed and moving skins cut from one surface, so the paint runs across the gaps |
+| flap fairings: ellipsoids | three canoes per side, tails on the flap |
+| missing small parts | static wicks, pitot probes, root vortex generators, fuel caps, tie-down rings, spray bar, AOA vane plate, radome strips, belly scoops and blades |
+
+### 10.2 Surfaces, paint and size
+
+`sf50_surf.py`: `Surf` (P(u, v), normals by central differences), `refine` (splits edges near the zero sets of fields), `cut` /
+`regions` / `imprint`, `rim` (door and lip edges with a rolled radius), `Fillet`. Both sides of every cut hold the same (u, v), and
+the meshes of one part share one quantisation grid, so paint edges are crack-free. Materials carry the names **and values** of
+`pc12/model/assemble.py` @ ce305b33 wherever the thing is the same (paint_white, tyres, wheels, brakes, chrome, inlet lip, seams,
+boots ...). The SF50's own values, each commented in `sf50_kernel.py`: pane opacity 0.50 / 0.62 (tinted panes; pc12 0.30 / 0.45),
+`lens` (dark and thin: pc12's 0.85 base turned the large leading-edge lens into a grey plate in this renderer), `antenna_white`,
+`fan`, `strip_grey`, `exhaust_tray` and the livery slots.
+
+### 10.3 Liveries (original designs, no logo, lettering or registration)
+
+`sf50_livery.py` has two layouts. **crest**: a dividing line that leaves the nose low, sweeps up under the windows, over the pylon and
+across the nacelle's tail; below it the dark body, wings and tail; on it a ribbon that widens from 10 mm to 0.2 m, and an
+8.5 mm pin-stripe under the ribbon; the ribbon returns on the V-tail under a light tip; wing tips in the ribbon colour. **arc**: light cabin
+and wings between a coloured nose and a coloured tail with a double stripe. Tried in the renderer, in sun and against a low sun: crest
+in azure, ember and copper, and arc in azure. **Default: crest:copper** (pearl white over graphite, copper ribbon): the white cabin keeps
+its shape against a low sun, and it does not repeat the PC-12's blue. Palettes of one layout are pure material changes:
+`sf50_meta.json` `liveries.table` lists the linear values per GLB material (`paint_white` = upper body, `paint_lower`, `paint_ribbon`,
+`paint_pin`, `paint_tip`, since section 12 `paint_belly`), so a runtime can select one without a new mesh; the other layout needs `--livery=arc:<palette>`.
+Registration panels stay blank parts (`reg_panel_L/R`), now in the body paint, so nothing shows until something is drawn there (D1).
+
+### 10.4 What stayed the same
+
+Dimensions and frame (`js/aircraft/models.js` SF50 frame: every value within 3 mm of the measured model, limit 5 mm), light kinds,
+registration-panel fields, and the 21 pivots of the old model with their kinds, limits and travel. Axes and origins are the old ones
+except where the skin they sit on moved: the three doors' hinges by 2.5-5 mm, the nose-gear doors' by 3 mm, and the two small
+ventral-fin tabs (`yaw_sas_{L,R}`, kind `rudder`), whose hinge line is now square to the fuselage axis as on the photographs (it ran
+along the old swept trailing edge). New pivots: `brace_main_{L,R}_{up,lo}` (kind `brace`, already supported). Stowed gear (`sf50_gear.check_stowed`, written to the meta): mains 3.9 mm below the upper skin and flush below,
+brace knee 16 mm inside, nose gear 17 mm above the keel and 15 mm below the bay roof (raised to WL 1.21: the stowed tyre used to
+pass through the old roof).
+
+### 10.5 Open points of the shape
+
+- Within one layout a livery is a pure material change (10.3); the other layout needs a rebuild of both steps. `arc:lagoon` was built but not looked at.
+- **[inf]:** stations and sizes of the small parts (antennas, vortex generators, inlets, wicks, spray bar, tie-downs), the window and door outlines, the
+  root fairing, the brace geometry, the nacelle shoulders and the tyre tread are read by eye from photographs, not measured; the gear retraction directions are
+  unchanged from section 3. The wheelbase stays 17 mm under the ACD's rounded value and the V-tail span 10 mm over the AFM's.
+
+Stills: `docs/phase3/sf50_{side,top,front,34,34rear,gearup,nose,tail,inlet}.png` (`render_checks.py`, this build) and `docs/phase3/sf50_od5_compare.jpg` (the
+SF50 beside the PC-12 at the same cameras in the hwd3d renderer).
+
+## 11. OD5 round, second step: one path for both aircraft (2026-12-22)
+
+The SF50 now goes through the same offline tools, the same file form and the same shading as the PC-12 (`docs/phase3_models.md` sections 16 and 16.8).
+`js/aircraft/models/sf50.glb`: 5,415,400 B, sha256 dd2a58d3… at the end of this step (the builder's plain glTF: 16.8 MB, 972,506 triangles); the present file and its numbers are in section 12.
+
+| Level | Triangles | What |
+|---|---|---|
+| near | 822,930 | every surface of the builder at full tessellation; the cabin as seen through the panes: 24,241 of 274,294 triangles, within 2.5 mm (the reveals behind the panes 0.4 mm); 42,459 triangles that no ray reaches from outside are left out |
+| far | 122,977 | the same surfaces within 1.5 mm (cabin 8 mm); drawn from about 45 m on (40° lens, 1080 lines) |
+| shadow | 79,602 | opaque surfaces within 2 mm, for the shadow maps (the PC-12's: 4 mm; the polished inlet lip threw a polygon on its pylon at 4 mm) |
+
+- **Baked light.** Exterior: ambient visibility, 96 rays per vertex, as the PC-12's; the nose-gear doors are baked open, the pose in which they are seen (they are
+  built shut). Cabin: `glbpack.mjs bakeWindowLight`, the measure of `pc12/cad/ao.py` (share of the hemisphere that sees out through the panes, plus one bounce).
+  Median on the seats 0.14-0.15, the PC-12's seats 0.12-0.15. The constant cabin shares of OD4 are not used by either model any more. A vertex buried in the skin
+  (the foot of an antenna or a vane) takes its neighbours' value; light between the white surfaces around the nacelle is added after Jimenez et al. 2016 [inf].
+- **Tyres** stand flattened by 6 mm on the ground and are round in the air (part extras `show`, as the PC-12's).
+- **Materials.** `js/aircraft/models.js LOOK` holds what both aircraft share (reflections of the panes, tyres, inlet duct, lamps that are off). Of its own the SF50 has the white
+  lamps as mirrors (LED clusters in reflectors) and the windshield veil of section 15.10 there.
+- **Lamps.** The builder's anchors (nav, landing, strobe in each wing tip, tail light and tail strobe, taxi light on the nose leg) travel as part extras `light_anchors`.
+
+Found when both models stood side by side in the merged tree, and fixed:
+
+| finding | cause and fix |
+|---|---|
+| a black wedge, 0.16 m wide, under each wing root at the trailing edge, seen from below in the climb | the lower wing skin started at BL 0.62, but the fairing's foot runs in to BL 0.46 where the fuselage has narrowed: a hole. The skin starts at BL 0.30 now; a pinhole left at the corner is backed (`sf50_wing.py`) |
+| a row of light dots in the wing's shadow on the ground | the sun through the slot of the aileron tab. In the shadow level the tabs overlap their slots by 8 mm (`pack_sf50.mjs`) |
+| white specks on dark surfaces: the leg door, the PC-12's flap gaps | renderer: `docs/phase3_models.md` 16.8 |
+| white vanes on the V-tail read as holes in the paint | light grey, as the other small plates |
+| nav and landing lamps like white and green balls | the look above |
+| wavy mirrored shadow edges on the strongly curved root fairing, 3 m away | the fairing's grid was too coarse for its curvature: 301 x 33 points (`sf50_wing.py`) |
+| gear up, the leg door showed as a dark patch in the wing's lower skin (28.7 against 47.3 of 255 beside it) | renderer: `docs/phase3_models.md` 16.8 (46.3 after) |
+
+**Tests** (`node tools/models/test_models.mjs`): the packed SF50 passes every check that runs; the AFM outline checks are SKIP (the local reference file is not in this container).
+**Open:** no device GPU was measured; the outlines were not compared again with the AFM figure after this step (the shape did not change, except for the closed
+holes and the finer fairing named above).
+
+## 12. OD5 round, review of 2026-12-22: findings V1–V16
+
+The review, its causes and the renderer's share are in `docs/phase3_models.md` 16.9. What changed in the SF50's own shape and paint:
+
+| | Change | Source |
+|---|---|---|
+| nozzle, tray | the dark disc at the end of the duct has rings of vertices (`sf50_nacelle.py`), so the packer cannot take it for hidden; the stainless tray is a trough let **into** the tail-cone spine, FS 7.84–8.56, 0.146 m half wide under the nozzle, 46 mm deep, closing to a point between the tail roots, with a front wall, rivets and the two drains; the nozzle ring stands clear of it, whole | ring and V-shaped tray: S14 (lifestyle 20) [obs]; numbers [inf] |
+| pylon inlets, louvers | openings in the skin (class `Recess`): NACA inlets 160 mm long, 68 mm wide at the lip, 36 mm deep at the throat, two to starboard, one to port; one framed louver panel of six slots to port, a small three-slot one on each side; rolled edges of 2.8 mm; dark inside; the panel lines keep clear of them | position and kind: S14 [obs]; numbers [inf] |
+| wing-root fairing | the trailing edge runs from the flap's inner end to the body in one curve (`sf50_geom.py TE_FIL`, `te_lift`) and crosses the fuselage outline at FS 5.580 (AFM 18.3 ft = 5.578); behind it the fairing closes in a point on the tail cone. Where the fairing's surface dipped under the fuselage skin and came out again (up to 15 mm) its tangent now turns away from the body. Inboard of the flap the wing is up to 10.5 % thicker (`root_thick`), so that the stowed wheel stays 4.0 mm under the upper skin | AFM station [obs]; curve [inf: photographs] |
+| flap-track fairings | short half moons, 0.43 m long, 0.122 m deep, 86 mm wide, centred on 79.5 % of the chord (`sf50_wing.py CANOE`) | shape: Cirrus photographs (west-coast-jet-0179, air-to-air-08), looked at only [inf: numbers] |
+| cabin door, nose | the door's skin is cut before it is lifted by its paint thickness; every gap round a door, the ruddervator tabs, the horns and the leg doors has a seal: a strip in the paint of the skin with a dark line on it | - |
+| pylon front | closed (the skin ended in an open wedge under the inlet) | - |
+| underside | livery slot `belly` (below) | original design |
+
+**Livery slot `belly`** (`sf50_livery.py`, layout crest): a leaf along the keel from the nose-gear doors to the ventral fins whose edge meets the wing's leading edge and
+runs on from the point of the root fairing; with it the lower skins of the wings, flaps and ailerons, the wheel wells' rims, the flap-track fairings and the belly scoops. In the default palette, copper, it is
+the PC-12's silver; material `paint_belly`. From below against the sky the aircraft was one black shape; now belly, wing, fairings and gear read apart. The arc layout has no belly slot (its underside is light already).
+The dimension checks (section 4) are unchanged: length +0.4 mm, span 0.0, height +2.9, track 0.0, wheelbase −17.3, V-tail +10.5, wing root LE 0.0, TE +1.6 mm (was +7).
+
+`js/aircraft/models/sf50.glb` at the end of this step: 6,236,344 B, sha256 24512936… (the builder's plain glTF: 18.7 MB, 1,034,402 triangles); the present file is in section 13.
+
+| Level | Triangles | What |
+|---|---|---|
+| near | 896,727 | as in section 11, the window and door reveals as built; 26,537 triangles that no ray reaches from outside are left out, decided on the face, not only at the corners; everything in the exhaust stays |
+| far | 156,769 | within 1.5 mm (cabin 8 mm) |
+| shadow | 110,270 | within 2 mm; flaps, ailerons, tabs 9 mm larger all round, so no sun falls through their slots |
+| lines | 50,075 | 45 panel lines, pin-stripes and seals, 68 m, 2.4–10.2 mm wide, drawn by the renderer as lines |
+
+**Fan.** The 20 blades are a part of their own (`fan_blades`, shown while the fan turns slowly); a running fan is a disc with the blades' coverage and mean colour at each radius.
+
+The slats of the louvers and the wing-root vortex generators are single plates.
+
+## 13. OD5 round, small leftovers before filming (2026-12-22)
+
+Findings and the renderer's share: `docs/phase3_models.md` 16.10. In the SF50 itself:
+
+- **Yaw-SAS surfaces** (`sf50_tail.py build_ventral`). The dark wall in the slot runs along the hinge line and the inboard end only; before, it ringed the whole cut-out and stayed in the air as a wire frame when the surface moved.
+  The surface now includes the tip of the fin aft of its hinge (18 mm that stood still beside it) [inf, as the surface's size], and its trailing edge is as sharp as the fin's.
+- **Tail of the wing-root fairing** (`sf50_wing.py root_fillet`, `sf50_surf.py Fillet`). The fairing goes once round the wing's contour and behind the trailing edge, and its first and last curve are the same line on the lower surface.
+  They were computed as the two ends of an open strip: 9.4 mm apart in the middle and at an angle, a lip seen from below. The control curves run on over that join now, with one slope and one curvature; the smoothing round the tail starts gradually
+  and keeps the fairing tangent to the wing along its foot (0.0° at the lower side, up to 3° before at the upper). The wing's skin reaches 4 mm under the fairing measured on the skin; measured across the aircraft it was 20 mm at the
+  trailing edge, which runs aft along the body, and stood out as bright slivers. Within 0.12 m of the point where the trailing edge ends (fading out by 0.26 m) the shading normals are the surface's averaged over 22 mm [inf: for the look]. The shape moved by up to 18 mm in the last 0.15 m, up to 8 mm in the 0.3 m
+  before it and less than 6 mm elsewhere; the dimension checks are unchanged.
+- **Flap-track fairings.** The 4 mm slit between the fixed and the moving half is bridged 1 mm under the surface and its bulkheads are dark: from abeam it flashed white for single frames.
+- **Shadow level**: `docs/phase3_models.md` 16.10, N5.
+
+`js/aircraft/models/sf50.glb`: **6,273,752 B, sha256 985f36f6…** (the builder's plain glTF: 18.8 MB, 1,044,050 triangles).
+
+| Level | Triangles |
+|---|---|
+| near | 906,303 |
+| far | 158,417 |
+| shadow | 111,316 |
+| lines | 50,071 |

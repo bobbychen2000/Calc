@@ -290,11 +290,34 @@ def wing_z_le(y):
     return Z_LE0 + np.abs(y) * np.tan(DIHEDRAL)
 
 
-# root trailing-edge fillet: the TE curves aft into the fuselage to the AFM Fig 1-1 "18.3 ft" station [obs: dimension; inf: shape]
+# root trailing-edge fillet: one concave curve from the flap's inboard corner to the fuselage, which it crosses in plan (at the fuselage's half breadth
+# there) at the AFM Fig 1-1 "18.3 ft" station, and on under the belly as the edge of the fairing's tail [obs: dimension; inf: shape]
+TE_FIL = dict(y0=1.150, y1=0.632, x=0.3565, p=2.1)
+
+
 def te_fillet(y):
-    y = np.abs(y)
-    u = np.clip((1.15 - y) / 0.302, 0, 1.0)
-    return 0.36 * u ** 1.8
+    u = np.clip((TE_FIL["y0"] - np.abs(y)) / (TE_FIL["y0"] - TE_FIL["y1"]), 0, None)
+    w = np.minimum(u, 1.0) ** TE_FIL["p"] + TE_FIL["p"] * np.maximum(u - 1.0, 0)      # inboard of y1 straight on
+    return TE_FIL["x"] * np.minimum(w, 2.05)
+
+
+def te_lift(y):
+    """How far the trailing edge rises toward the fuselage side as it runs aft along it (m) [inf: photographs]."""
+    u = np.clip((TE_FIL["y0"] - np.abs(y)) / (TE_FIL["y0"] - TE_FIL["y1"]), 0, 2.0)
+    return 0.205 * np.clip((u - 0.50) / 1.1, 0, None) ** 1.6
+
+
+def root_thick(y):
+    """How much thicker the wing grows inboard of the flap (share of its thickness) [inf]: the stowed wheel's axle end and brake need the room under the upper skin."""
+    u = np.clip((1.150 - np.abs(y)) / 0.220, 0, 1)
+    return 0.105 * u * u * (3 - 2 * u)
+
+
+def te_root_station():
+    """Station where the trailing edge crosses the fuselage outline in plan."""
+    y = np.linspace(TE_FIL["y1"] - 0.06, TE_FIL["y0"], 4000)
+    x = wing_x_le(y) + wing_chord(y) + te_fillet(y)
+    return float(x[np.argmin(np.abs(half_w(x) - y))])
 
 
 # control surfaces [inf: AFM Fig 8-1 isometric: single-slotted flap over the inner ~60 % of the semi-span, aileron outboard]
