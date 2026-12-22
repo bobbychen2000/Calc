@@ -20,6 +20,7 @@ import sf50_kernel as K                                # noqa: E402
 import sf50_geom as G                                  # noqa: E402
 import raster as RS                                    # noqa: E402
 import build_sf50 as B                                 # noqa: E402
+import sf50_gear as GEAR                               # noqa: E402
 
 OUT = HERE.parents[2] / "docs/phase3"
 MODEL_GLB = HERE.parents[2] / "js/aircraft/models/sf50.glb"
@@ -42,7 +43,7 @@ def write_captions():
                    "rendered_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime((OUT / name).stat().st_mtime)),
                    "made_by": "tools/models/sf50/render_checks.py",
                    "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; "
-                              "original neutral livery, no manufacturer logo, no registration (D1)."}
+                              "original livery, no manufacturer logo, no registration (D1)."}
     keys = sorted(S, key=lambda k: (k != "_note", k))
     f.write_text(json.dumps({k: S[k] for k in keys}, indent=1) + "\n")
 
@@ -99,10 +100,28 @@ def pose_parts(parts, st):
             M[:3, 3] += tr
         return M
 
+    def brace(pid):
+        """World transform of a side-brace link: the knee is solved from the leg's pose (js/aircraft/kinematics.js solveKnee)."""
+        up = parts[pid] if parts[pid].pivot["role"] == "upper" else parts[parts[pid].parent]
+        pv = up.pivot
+        A, B0, K0 = (np.asarray(pv[k], float) for k in ("A", "B0", "K0"))
+        Bw = (W(pv["gear"]) @ np.r_[B0, 1.0])[:3]
+        Kw = GEAR.solve_knee(A, Bw, pv["L1"], pv["L2"], pv["axis"], np.asarray(pv["bend"], float))
+        a0, b0, a1, b1 = (A, K0, A, Kw) if up is parts[pid] else (K0, B0, Kw, Bw)
+        ax = np.asarray(pv["axis"], float)
+        u, v = b0 - a0, b1 - a1
+        ang_ = np.arctan2(np.dot(np.cross(u, v), ax), np.dot(u, v))
+        M = K.rotation_about(ax, ang_, a0)
+        M[:3, 3] += a1 - a0
+        return M
+
     def W(pid):
         if pid in world:
             return world[pid]
         p = parts[pid]
+        if p.pivot and p.pivot["kind"] == "brace":
+            world[pid] = brace(pid)
+            return world[pid]
         Pm = W(p.parent) if p.parent else np.eye(4)
         world[pid] = Pm @ local(pid)
         return world[pid]
@@ -120,7 +139,7 @@ def items(posed, skip=()):
         if pid in skip:
             continue
         for m, mat in lst:
-            rgba, met, rough = K.MATERIALS[mat]
+            rgba, met, rough = K.MATERIALS[mat.split("#")[0]][:3]
             rgba = list(rgba) + [1.0] * (4 - len(rgba))
             (gl if rgba[3] < 1 else op).append((m.V, m.F, m.N, rgba, met, rough))
     return op, gl

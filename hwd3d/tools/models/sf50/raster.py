@@ -224,7 +224,7 @@ def items_from_parts(parts, materials, skip=(), only=None):
         if pid in skip or (only and not any(pid.startswith(o) for o in only)):
             continue
         for m, mat in p.meshes:
-            rgba, met, rough = materials[mat]
+            rgba, met, rough = materials[mat][:3]
             rgba = list(rgba) + [1.0] * (4 - len(rgba))
             it = (m.V, m.F, m.N, rgba, met, rough)
             (glass if rgba[3] < 1 else opaque).append(it)

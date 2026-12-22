@@ -5,6 +5,7 @@
 //                           [--format=png]   (lossless PNG instead of the size-capped JPEG: pixel measurements, OD4 comparisons)
 //                           [--look=studio]  (dev/model.html look=studio: the pc12 reference viewer's lighting, OD4)
 //                           [--palette=glb]  (dev/model.html palette=glb: the glb's colour factors as written, OD4 it. 2)
+//                           [--lod=near|far]  (dev/model.html lod=: one level of detail, OD5)
 //                           [--paint=<material>:r,g,b]  (dev/model.html paint=: a linear colour experiment, OD4 it. 2)
 // A static server on 127.0.0.1 (first free port in 8800-8899) serves hwd3d/; Chromium (SwiftShader: no GPU here) loads
 // the viewer ONCE per model and every shot is posed with window.HWDM.set() (no reload), rendered by the page and read
@@ -99,7 +100,7 @@ try {
       model: MODEL, model_sha256: MODEL_SHA, rendered_utc: new Date().toISOString(), made_by: 'dev/model_shot.mjs --viewer=' + VIEWER, licence: LICENCE(worldV) } });
     await vctx.close(); await browser.close(); server.close(); process.exit(0);
   }
-  const qs = new URLSearchParams({ shot: '1', model: MODEL, scale: '1' }); if (opt('world')) qs.set('world', opt('world')); if (opt('t')) qs.set('t', opt('t')); if (opt('look')) qs.set('look', opt('look')); if (opt('palette')) qs.set('palette', opt('palette')); if (opt('paint')) qs.set('paint', opt('paint'));
+  const qs = new URLSearchParams({ shot: '1', model: MODEL, scale: '1' }); if (opt('world')) qs.set('world', opt('world')); if (opt('t')) qs.set('t', opt('t')); if (opt('look')) qs.set('look', opt('look')); if (opt('palette')) qs.set('palette', opt('palette')); if (opt('paint')) qs.set('paint', opt('paint')); if (opt('lod')) qs.set('lod', opt('lod'));
   const PNG = opt('format') === 'png';
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${port}/dev/model.html?${qs}`);

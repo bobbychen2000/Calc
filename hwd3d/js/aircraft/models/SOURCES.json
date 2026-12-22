@@ -1,28 +1,28 @@
 {
  "pc12.glb": {
   "url": null,
-  "source": "pc12/out/pc12.glb @ f097de2fa548fa017d101e30e3b7b47f8dede813 (2026-11-08T12:47:05+00:00), this repository, copied unchanged (the original model; owner request 2026-11-14); reproduced bit for bit by python3 -B tools/models/pc12/build_pc12_variant.py --set=none (hwd3d; nothing written into pc12/)",
-  "sha256": "87731ccee221de967c80f3743d4f6acd724fdbfbb0bd7c3c6a1ef0142d0bed60",
+  "source": "pc12/out/pc12.glb @ ce305b336ca4f4e002122f636dd278e7ac987641 (2026-11-04T18:51:51+00:00, branch claude/pc12-modeling-migration-jcghrf), this repository, sha256 9f972538f80e3477cc0b3a4b9c5d37583ca3f737a1cf093446f3e8257007416d; exterior at full tessellation, cabin simplified, ambient visibility baked, packed (HWD_mesh_pack: js/aircraft/glb.js) - owner decision OD5 (2026-12-22)",
+  "sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
   "licence": "own work (this repository); no third-party geometry or texture",
-  "made_by": "pc12/model/build.py (loftkit, plain Python + numpy); copied unchanged by hwd3d/tools/models/pc12/import_pc12.mjs",
+  "made_by": "pc12/model/build.py of that branch (loftkit, plain Python + numpy); hwd3d/tools/models/pc12/import_pc12.mjs",
   "overrides": null,
-  "note": "Pilatus PC-12 PRO (NGX) parametric model, 69 parts (as built), pivots in node extras. Sourced dimensions in pc12/CLAUDE.md; reconstructed contours marked there. Original neutral livery, no registration or logo (D1)."
+  "note": "Pilatus PC-12 PRO (NGX) parametric model, 84 of 98 parts, pivots in node extras. Sourced dimensions in pc12/CLAUDE.md; reconstructed contours marked there. Own blue livery, no registration, logo or lettering (D1)."
  },
  "pc12_meta.json": {
   "url": null,
-  "source": "subset of pc12/out/pc12_meta.json @ f097de2fa548fa017d101e30e3b7b47f8dede813 + the frame measured by js/aircraft/glb.js",
-  "sha256": "2f55cf8f4701e00745c2352f62b4128301d8d34154592b659b65cfbd900dd524",
+  "source": "subset of pc12/out/pc12_meta.json @ ce305b336ca4f4e002122f636dd278e7ac987641 + the frame measured by js/aircraft/glb.js",
+  "sha256": "05ad38a81b9418c544d11d7cdd8367694cc718cc030b8d2cb3b9b15c4ee531de",
   "licence": "own work (this repository)",
   "made_by": "hwd3d/tools/models/pc12/import_pc12.mjs"
  },
  "sf50.glb": {
   "url": null,
-  "source": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; pc12/cad loftkit kernel, read-only), committed (= HEAD), sources tree sha256 e4adfda73a54d9a849cfd713482009591b273e5fac649c46d4eca171201a9d8e (per-file hashes in sf50_meta.json _provenance.sources_sha256; git HEAD at build b0d55c116e7efb103f89b358b065f46a767a5c16), built 2026-11-14T00:21:53Z",
-  "sha256": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
-  "builder_state": "committed (= HEAD)",
-  "sources_tree_sha256": "e4adfda73a54d9a849cfd713482009591b273e5fac649c46d4eca171201a9d8e",
-  "rebuild": "cd hwd3d && python3 -B tools/models/sf50/build_sf50.py (deterministic: the same sources give the same GLB bytes)",
-  "sha256_recorded_by_builder": "49242e4166f7a6a2fe33ce2d5b553bdcb5fd8661a1ae4384cd86f30bd439f697",
+  "source": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; vendored loftkit kernel tools/models/kernel), then hwd3d/tools/models/sf50/pack_sf50.mjs, working tree (modified since HEAD), sources tree sha256 e166641def49393a9b2b5d38b235598776776d0e6444323b05f989ffb31ad8e8 (per-file hashes in sf50_meta.json _provenance.sources_sha256; git HEAD at build cbe8dce4266bd392cf45f191ec676bdd9520ae71), built 2026-12-22T12:53:08Z",
+  "sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
+  "builder_state": "working tree (modified since HEAD)",
+  "sources_tree_sha256": "e166641def49393a9b2b5d38b235598776776d0e6444323b05f989ffb31ad8e8",
+  "rebuild": "cd hwd3d && python3 -B tools/models/sf50/build_sf50.py && node tools/models/sf50/pack_sf50.mjs (deterministic: the same sources give the same GLB bytes)",
+  "sha256_recorded_by_builder": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
   "sha256_match": true,
   "licence": "own work (this repository); no third-party geometry or texture",
   "facts": "hwd3d/tools/models/sf50/SF50_FACTS.md",
@@ -31,10 +31,10 @@
  },
  "sf50_meta.json": {
   "url": null,
-  "source": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; pc12/cad loftkit kernel, read-only), committed (= HEAD)",
-  "sha256": "2adb149cab002808755838e6839bb6e389627e81fffe25354e08e1f7cd2f1d0e",
+  "source": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; vendored loftkit kernel tools/models/kernel), then hwd3d/tools/models/sf50/pack_sf50.mjs, working tree (modified since HEAD)",
+  "sha256": "37963c84a26d4f645986dce85bbc69ccf69acce9631d704bf1d929ea751523bb",
   "licence": "own work (this repository); no third-party geometry or texture",
-  "made_by": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; pc12/cad loftkit kernel, read-only)",
+  "made_by": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; vendored loftkit kernel tools/models/kernel), then hwd3d/tools/models/sf50/pack_sf50.mjs",
   "note": "SF50 model metadata written by its builder with the GLB (parts, pivots, light anchors, checks, frame, _provenance); facts and their sources: hwd3d/tools/models/sf50/SF50_FACTS.md"
  }
 }

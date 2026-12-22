@@ -223,6 +223,20 @@ prompt that says "everything must work on a phone" or asks for phone performance
   at the fidelity of the pc12 project's own three.js viewer (dark windshield surround, framed windows, glossy glass,
   navy cheatline with gold pin-stripe).
 
+- **OD5 (2026-12-22, fleet models and liveries):** "make sure aircraft modeling look sane ;) and even better with some common cool good
+  looking liveries" and "let's at least build the common types to much higher fidelity ... getting to that level of competence [the pc12
+  model] for external look is what I think is sufficient". The aircraft types common at HWD get detailed **exterior** models at the PC-12
+  model's level, with good-looking generic liveries. Not part of the first deliverable (the two videos do not wait for it).
+  - Types by airframes seen on the ground at HWD in the whole recording: the Cessna 172 family by far, then C182, PC-12 (done), C150 / C152,
+    Phenom 300, SR22, PA-28, Mooney, Bell 206, Gulfstream, EC145, R44. First wave: C172 / C182 / C152, SR22 / PA-28, Phenom 300 / large
+    Gulfstream, R44 / a turbine helicopter; every other type keeps the generic lofted stand-in (`js/aircraft/placeholder.js`).
+  - **The bar is the newest PC-12 model** of this repository (owner, same day: "Sf50, at least, needs to be at pc12 fidelity (the pc12 model in
+    another cc session in same repo)"): `pc12/out/pc12.glb` of branch `claude/pc12-modeling-migration-jcghrf` @ ce305b33 (98 parts, 2.8 M triangles,
+    clear-coat paint, baked cabin occlusion), not the older 6-MB file this branch carries. hwd3d imports that model's exterior (this supersedes OD4's
+    "unchanged copy of the file at f097de2"), and the **SF50 is raised to the same level before the two videos are rendered**.
+  - Liveries are **original designs** in the style of common factory schemes: no logo, operator name or registration (D1). Which scheme an aircraft
+    wears is picked from its opaque in-page key, so it says nothing about the real aircraft; the card marks it as generic [inferred].
+
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
 

@@ -19,7 +19,8 @@ layout(location=0) in vec3 aPos; // quad corner in [-1,1]
 layout(location=5) in vec4 iM0; layout(location=6) in vec4 iM1; layout(location=7) in vec4 iM2; layout(location=8) in vec4 iData;
 uniform vec2 uViewport; uniform float uFovScale; // 2*tan(fov/2)/H  (world size per pixel at distance 1)
 uniform vec3 uCamRight; uniform vec3 uCamUp;
-out vec2 vQ; out vec3 vCol; out float vI; out float vLens;
+const float GLARE_I = 100.0, GLARE_LOG = 0.15; const vec2 GLARE_PX = vec2(4.0, 16.0);   // [inf: by eye]
+out vec2 vQ; out vec3 vCol; out float vI; out float vLens; out float vGlare;
 // OD4 iteration 5 (review F1 / F3; docs/phase3_models.md 15.9): lens occlusion of a light on a detailed aircraft (iData.y
 // > 0.5). Iteration 4 moved the lens centre 0.09 m + 0.0008 m per metre toward the camera and counted a 3 x 3 tap visible
 // when the scene depth lay behind that point: a tap past an occluder's silhouette onto the background, or onto the skin
@@ -243,6 +244,13 @@ void main(){
   float minPx = 2.2; float s = size;
   if (pxSize < minPx) { float k = minPx / max(pxSize, 1e-4); s *= k; I /= (k * k); }
   float glow = 1.6; s *= glow; I /= glow * glow * 0.35;
+  // OD5 (merge of the two detailed models): the glare of a near light on a detailed aircraft. A landing light seen from inside its beam comes with
+  // I = 22,000 (photometry.js I_CAP): the halo was still white at the rim of the quad, so the lamp was drawn as a hard-edged white ball 1.1 m across,
+  // over the whole main gear. A camera's glare is a small white core in a glow that fades to nothing: from GLARE_PX pixels of half-size on, the
+  // intensity above GLARE_I only counts by its logarithm, the core is narrower and the glow is brought to zero at the rim (SPRITE_FS). Farther away
+  // nothing changes.
+  vGlare = iData.y > 0.5 && iData.x < 0.5 ? smoothstep(GLARE_PX.x, GLARE_PX.y, s / (d * uFovScale)) : 0.0;
+  if (I > GLARE_I) I = mix(I, GLARE_I * (1.0 + GLARE_LOG * log(I / GLARE_I)), vGlare);
   // OD4 iteration 4 (G1, above): a hidden lens hides its whole sprite (a zero-size quad draws nothing)
   if (iData.y > 0.5 && uOcclude > 0.5) { float lv = lensVisible(p); I *= lv; if (lv <= 0.0) s = 0.0; }
   // iData.y (hwd3d OD4 iteration 3, review F7; js/scene.js put() packs s.pull): a light on a detailed aircraft
@@ -262,12 +270,12 @@ void main(){
 export const SPRITE_FS = `
 #include <common>
 in vec4 vClip; in vec4 vPrevClip;
-in vec2 vQ; in vec3 vCol; in float vI; in float vLens;
+in vec2 vQ; in vec3 vCol; in float vI; in float vLens; in float vGlare;
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 void main(){
   float r2 = dot(vQ, vQ); if (r2 > 1.0) discard;
-  float core = exp(-r2 * 22.0); float halo = exp(-r2 * 6.0) * 0.08 * (1.0 - step(0.5, vLens));
-  vec3 c = vCol * vI * (core + halo);
+  float core = exp(-r2 * mix(22.0, 50.0, vGlare)); float halo = exp(-r2 * 6.0) * mix(0.08, 0.015, vGlare) * (1.0 - step(0.5, vLens));
+  vec3 c = vCol * vI * (core + halo) * mix(1.0, (1.0 - r2) * (1.0 - r2), vGlare);
   oColor = vec4(c, 0.0); oAux = vec4(0.0);
 }`;
 

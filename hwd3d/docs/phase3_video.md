@@ -1,5 +1,8 @@
 # Phase 3 (OD3) — deterministic video pipeline
 
+**Aircraft models SUPERSEDED since 2026-12-22 (OD5):** the frames, snapshots and model hashes on this page (SF50 `49242e41`, PC-12 `87731cce`) predate the rebuilt
+models (SF50 `dd2a58d3`, PC-12 `e144c39f`; `docs/phase3_models.md` 16.8). The videos have to be rendered again.
+
 **Status 2026-12-22, fix round 6 iteration 2 (section 21):** both snapshots taken again on the engine with the smooth height track; a second new plan gate
 checks the hero's vertical motion (0 faults in both). All gates pass with no override; determinism and stills re-checked. Re-snapshot before the final
 render if OD4 still changes the renderer.

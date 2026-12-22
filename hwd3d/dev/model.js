@@ -17,10 +17,11 @@
 //   look=studio              (OD4) the pc12 project's own three.js viewer lighting (pc12/web/dev.html: room environment,
 //                            sun 1.6, hemisphere 0.6, ACES exposure 1, background (223, 227, 230), no shadows, no world):
 //                            dev/studio.js; for 1:1 comparisons with out/pc12_ref_viewer
-//   palette=glb              (OD4 it. 2) the glb's colour factors exactly as written (no js/aircraft/models.js paintFit),
+//   palette=glb              (OD4 it. 2) the glb's colour factors exactly as written (no js/aircraft/models.js look),
 //                            to compare the material path with the reference viewer 1:1
 //   paint=<material>:r,g,b[;<material>:r,g,b]   (OD4 it. 2) dev-only experiment: replace a material's LINEAR base colour
 //                            in the loaded model (e.g. paint=paint_accent:0.03,0.06,0.13); never used by the app
+//   lod=near|far             (OD5) one level of detail at every distance
 //   lseed=<s>                (OD4 it. 2, review F9) the aircraft's light-flash phase seed (DetailedAircraft.seed, random in
 //                            the app); default 0.5: beacon and strobes are between flashes in the final frame of shot()
 //                            (t = 1.033..1.066 s), so a still does not depend on a random flash phase
@@ -266,10 +267,11 @@ window.HWDM = { R, cam, PRESETS, P, post, set, render, shot, reencode, lensProbe
     ac = new DetailedAircraft(dims, { R, model: MODELS[TYPE] ? loadModel(TYPE, { keepCpu: true, palette: q.get('palette') !== 'glb' }) : null, lodDist: 1e9, shadowDist: 1e9 });
     poseAircraft(); scene.add(ac);
     await Promise.all([ac.ready, world.ready.catch((e) => { worldErr = 'textures: ' + e; })]);
-    // paint=...: dev-only colour experiment (header) - patches the CPU vertex colours before the first upload
-    if (ac.loaded && q.get('paint')) for (const e of q.get('paint').split(';').filter(Boolean)) { const [name, v] = e.split(':'); const c = v.split(',').map(Number);
-      const mi = ac.m.materials.findIndex(mt => mt.name === name); if (mi < 0 || c.length < 3) continue;
-      for (const g of ac.m.groups) { const d = g.opaque; if (!d || !d.mat) continue; for (let i = 0; i < d.mat.length; i++) if (d.mat[i] === mi) { d.col[i * 4] = c[0]; d.col[i * 4 + 1] = c[1]; d.col[i * 4 + 2] = c[2]; } } }
+    // paint=...: dev-only colour experiment (header) - patches the model's material rows before the first upload
+    if (ac.loaded && q.get('paint')) for (const e of q.get('paint').split(';').filter(Boolean)) { const [name, v] = e.split(':'); const c = v.split(',').map(Number); if (c.length < 3) continue;
+      for (const mt of ac.m.materials) if (mt.name === name) mt.base = [c[0], c[1], c[2], mt.base[3]]; }
+    // lod=near: the near level at every distance (comparisons of the levels)
+    if (q.get('lod') === 'near') ac.forceNear = true; if (q.get('lod') === 'far') Object.defineProperty(ac, '_far', { get: () => true, set: () => {} });
     poseAircraft(); applyEnv(true);
     window.HWDM.info = ac.info; window.HWDM.error = ac.error;
     window.HWDM.itemProgs = () => { const c = {}; for (const it of ac.items(camera().pos)) c[it.prog] = (c[it.prog] || 0) + 1; return c; };
