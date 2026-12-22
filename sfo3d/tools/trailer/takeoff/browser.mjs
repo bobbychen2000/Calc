@@ -1,9 +1,17 @@
 // One browser session on the app with page.js in front: static server, launch, load, hand-over to the film clock.
 // Used by film.mjs (render, probe, meter). Everything is local: requests to other hosts are refused.
-import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url'; import { spawn } from 'child_process';
+import crypto from 'crypto'; import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url'; import { spawn } from 'child_process';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url)); export const ROOT = path.resolve(HERE, '../../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.wasm': 'application/wasm' };
+/** Which app is this? {app: hash of everything the page is served from, id: that and the film's own page side}. Pictures of two versions do not
+ *  belong into one shot, and a probe of another version may have other poses and buildings. */
+let SCENE = null; export function scene() {
+  if (SCENE) return SCENE; const H = crypto.createHash('sha256'), T = crypto.createHash('sha256'); const add = (h, f) => { h.update(path.relative(ROOT, f) + '\0'); h.update(fs.readFileSync(f)); };
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile()) add(H, f); } };
+  for (const d of ['data', 'js']) walk(path.join(ROOT, d)); for (const f of [THREE_MODULE, 'live3.html']) add(H, path.join(ROOT, f)); add(T, path.join(HERE, 'page.js')); T.update(filmThree()); add(T, path.join(ROOT, 'tools/build3/replay_shim.js'));
+  const app = H.digest('hex').slice(0, 12); return (SCENE = { app, id: app + T.digest('hex').slice(0, 6) });
+}
 export const STORE_KEY = 'sfolive.parked.v4';               // js/live/traffic.js STORE_KEY
 
 const THREE_MODULE = '/vendor/three/three.module.js';
@@ -60,7 +68,18 @@ export async function serve({ pack, boot, onFrame }) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); return { srv, port: srv.address().port };
 }
 
-export async function open({ pack, F0, parked = null, params = {}, size = [640, 360], livery = 'auto', delay = 12, log = () => { }, onFrame = () => { }, loadTimeout = 900 }) {
+// (in the page, only on request: what the picture's memory is made of) window.__gpu() -> MB of live textures, render targets and buffers, largest kinds first
+function countGpu() {
+  const G = WebGL2RenderingContext.prototype, T = new Map(), B = new Map(), R = new Map(); let unit = 0; const bt = new Map(), bb = new Map(); let rb = null;
+  const bpp = { 0x8058: 4, 0x8C43: 4, 0x881A: 8, 0x8814: 16, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822E: 4, 0x822F: 4, 0x8230: 8, 0x8C3A: 4, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8059: 4, 0x8D62: 2 }; const nm = {}; for (const k in WebGL2RenderingContext) { const v = WebGL2RenderingContext[k]; if (typeof v === 'number' && v > 0x8000) nm[v] ??= k; }
+  const w = (n, f) => { const o = G[n]; G[n] = function (...a) { f(this, a); return o.apply(this, a); }; }; const lv = (l) => (l > 1 ? 4 / 3 : 1), cur = (t) => bt.get(unit + ':' + t); const face = (t) => t === 0x8513 ? 6 : 1;
+  w('activeTexture', (g, [u]) => { unit = u; }); w('bindTexture', (g, [t, x]) => { bt.set(unit + ':' + t, x); }); w('deleteTexture', (g, [x]) => { T.delete(x); }); w('bindBuffer', (g, [t, x]) => { bb.set(t, x); }); w('deleteBuffer', (g, [x]) => { B.delete(x); }); w('bindRenderbuffer', (g, [t, x]) => { rb = x; }); w('deleteRenderbuffer', (g, [x]) => { R.delete(x); });
+  w('texStorage2D', (g, [t, l, f, W, H]) => { const x = cur(t); if (x) T.set(x, [W * H * (bpp[f] || 1) * lv(l) * face(t), `${W}x${H}${face(t) > 1 ? 'x6' : ''} ${nm[f] || f.toString(16)}`]); }); w('texStorage3D', (g, [t, l, f, W, H, D]) => { const x = cur(t); if (x) T.set(x, [W * H * D * (bpp[f] || 1) * lv(l), `${W}x${H}x${D} ${nm[f] || f.toString(16)}`]); });
+  w('texImage2D', (g, a) => { const x = cur(a[0]); if (x && a.length > 6 && a[1] === 0) T.set(x, [a[3] * a[4] * (bpp[a[2]] || 4), `${a[3]}x${a[4]} ${nm[a[2]] || a[2].toString(16)}`]); }); w('bufferData', (g, [t, d]) => { const x = bb.get(t); if (x) B.set(x, [typeof d === 'number' ? d : d ? d.byteLength : 0, 'buffer ' + (nm[t] || t)]); });
+  w('renderbufferStorage', (g, [t, f, W, H]) => { if (rb) R.set(rb, [W * H * (bpp[f] || 4), `rb ${W}x${H}`]); }); w('renderbufferStorageMultisample', (g, [t, n, f, W, H]) => { if (rb) R.set(rb, [n * W * H * (bpp[f] || 4), `rb ${W}x${H} x${n}`]); });
+  window.__gpu = () => { const k = new Map(), sum = (M) => { let q = 0; for (const [b, n] of M.values()) { q += b; const e = k.get(n) || [0, 0]; e[0] += b; e[1]++; k.set(n, e); } return Math.round(q / 1048576); }; const o = { textures: sum(T), buffers: sum(B), renderbuffers: sum(R) }; o.top = [...k].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14).map(([n, [b, c]]) => `${n}: ${c}, ${Math.round(b / 1048576)} MB`); return o; };
+}
+export async function open({ pack, F0, parked = null, params = {}, size = [640, 360], livery = 'auto', delay = 12, log = () => { }, onFrame = () => { }, loadTimeout = 900, count = false }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node-tools/node_modules/playwright/index.mjs');
   const P = readPack(pack), t0 = Date.now(), el = () => +((Date.now() - t0) / 1000).toFixed(1);
   const boot = { epoch: Math.round(P.from * 1000 - 500), F0, parked, storeKey: STORE_KEY, livery };
@@ -69,9 +88,9 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
   const browser = await chromium.launch({ headless: false, args: ['--proxy-server=direct://', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--force-device-scale-factor=1', '--js-flags=--max-old-space-size=4096 --expose-gc',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
     env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4', MESA_SHADER_CACHE_MAX_SIZE: process.env.MESA_SHADER_CACHE_MAX_SIZE || '3G' } });   // (compiled shaders are kept on disk between sessions: a new one costs up to 2.5 s)
-  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1 }); if (count) await page.addInitScript(countGpu);
   let crashed = null; page.on('crash', () => { crashed = 'page crashed'; }); browser.on('disconnected', () => { crashed = crashed || 'browser closed'; });
-  page.on('pageerror', e => log('PAGEERR ' + String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (m.type() === 'error' || /warn|fail|lost|^\[film\]/i.test(s) && !/swiftshader/i.test(s)) log('console ' + m.type() + ': ' + s.slice(0, 240)); });
+  page.on('pageerror', e => log('PAGEERR ' + String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (m.type() === 'error' || /warn|fail|lost|^\[film\]/i.test(s) && !/swiftshader|READ-usage/i.test(s)) log('console ' + m.type() + ': ' + s.slice(0, 240)); });
   const q = new URLSearchParams({ res: '1', fixedres: '1', b3d: 'near', ...params });
   await page.goto(`http://127.0.0.1:${port}/film.html?${q}`);
   const until = Date.now() + loadTimeout * 1000;
@@ -82,11 +101,13 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
     close: async () => { try { await Promise.race([browser.close(), new Promise(r => setTimeout(r, 15000))]); } catch (e) { } srv.close(); srv.closeAllConnections && srv.closeAllConnections(); } };
 }
 
-// re-run this script under Xvfb and the shared render lock (one Chromium job at a time on this machine)
-export function underLock(script, args, { lock = process.env.RENDER_LOCK || '/tmp/claude-0/s/335132543821/scratchpad/render.lock', log, screen = '2560x1440x24' } = {}) {
-  const cmd = ['xvfb-run', '-a', '-s', `-screen 0 ${screen}`, process.execPath, script, ...args]; const full = lock && lock !== 'none' ? ['flock', '-o', lock, ...cmd] : cmd;
-  return new Promise((res) => { const fd = log ? fs.openSync(log, 'a') : null; const p = spawn(full[0], full.slice(1), { detached: true, stdio: ['ignore', fd ?? 'inherit', fd ?? 'inherit'], env: { ...process.env, CHROMIUM_KEEP_GL_SWITCHES: '1', LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } }); 
+// Re-run this script under Xvfb and the shared render lock (one Chromium job at a time on this machine). A session at a gate takes some 9 GB, and
+// whoever is there when the memory runs out is killed: with less than MEM_NEED_MB free it gives the lock back and tries again half a minute later.
+export async function underLock(script, args, { lock = process.env.RENDER_LOCK || '/tmp/claude-0/s/335132543821/scratchpad/render.lock', log, screen = '2560x1440x24', need = +(process.env.MEM_NEED_MB || 9000) } = {}) {
+  const cmd = ['sh', '-c', 'a=$(awk \'/MemAvailable/{print int($2/1024)}\' /proc/meminfo); [ "$a" -ge "$0" ] || exit 77; exec "$@"', String(need), 'xvfb-run', '-a', '-s', `-screen 0 ${screen}`, process.execPath, script, ...args]; const full = lock && lock !== 'none' ? ['flock', '-o', lock, ...cmd] : cmd;
+  const once = () => new Promise((res) => { const fd = log ? fs.openSync(log, 'a') : null; const p = spawn(full[0], full.slice(1), { detached: true, stdio: ['ignore', fd ?? 'inherit', fd ?? 'inherit'], env: { ...process.env, CHROMIUM_KEEP_GL_SWITCHES: '1', LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } });
     // (its own process group: stopping this process stops the session, its browser and its X server too)
     const stop = () => { try { process.kill(-p.pid, 'SIGTERM'); } catch { /* gone */ } }, bye = () => { stop(); process.exit(143); }; process.once('SIGTERM', bye); process.once('SIGINT', bye); process.once('SIGHUP', bye);
     p.on('exit', (c, s) => { process.removeListener('SIGTERM', bye); process.removeListener('SIGINT', bye); process.removeListener('SIGHUP', bye); if (fd != null) fs.closeSync(fd); res(c ?? (s ? 128 : 1)); }); });
+  for (let k = 0; ; k++) { const c = await once(); if (c !== 77) return c; if (k % 10 === 0) console.log(new Date().toISOString().slice(11, 19), `less than ${need} MB of memory free: waiting`); await new Promise(r => setTimeout(r, 30000)); }
 }

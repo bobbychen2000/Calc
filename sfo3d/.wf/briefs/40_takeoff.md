@@ -47,7 +47,7 @@ Known flaw to fix for it: the registration painted on the 787 livery is N61115, 
 - Animatic and stills run on this machine under the lock as before. Commit the shot list as soon as it passes the camera gate and send the first good 1440p stills early:
   the owner asked for pictures as they are ready (put them in `/tmp/claude-0/s/335132543821/scratchpad/wf/takeoff/stills/`).
 - FOUND in the pilot's `roll` frames and in `detA/roll` (22 Dec): the push-back tug stood at the nose at 156 kt. Cause: after the drive-off `tr._tug` was deleted and `?pushtugfrom`
-  coupled a new one. Fixed on the session branch (`js/anim/pushtug.js`, test `node tools/trailer/takeoff/test/tug.mjs`); it reaches you with the merge. Lesson for every still and
+  coupled a new one. Fixed on the session branch (`js/anim/pushtug.js`, covered by `tools/trailer/takeoff/test/selftest.mjs`). Lesson for every still and
   animatic frame: look at the whole picture for things that cannot be (tug, stairs, bridges, vehicles on the runway, other aircraft through each other), not only at the hero.
 - 22 Dec, 10:55Z: the clouds are merged too (7902b0b2 on `claude/sfo-live-3d-handoff-er667m`), with the white balance and the exposure target following the light that is drawn. The scene is now
   complete: merge that branch into yours first (it merges clean), then probe and meter anew; stills and exposures from before that commit do not count. The day now has thin high cloud,

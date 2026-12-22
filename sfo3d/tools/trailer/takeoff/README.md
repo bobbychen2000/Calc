@@ -14,7 +14,7 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `events.mjs` | definitions of roll start, rotation, lift-off, gear up, touchdown ... |
 | `check_cameras.mjs`, `hull.mjs` | the camera gate |
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
-| `estimate.mjs` | hours and disk from measured costs |
+| `estimate.mjs` | hours and disk from measured costs, shot by shot: from the shot's own chunks at that size, scaled from its animatic, or from the other shots (it says which) |
 | `compare.mjs` | two renders of the same frames: poses and pixels |
 | `test/` | `determinism.json` (three legal test shots), `arrival.json` (the other film's aircraft: the tools must not assume the take-off), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
 
@@ -30,7 +30,7 @@ sight to the aircraft), nearest first, with the distance and the aspect (0 = ahe
 
 ```bash
 S=tools/trailer/takeoff/test/determinism.json; O=refs/cache/film/test
-node tools/trailer/takeoff/film.mjs probe --shots $S --out $O      # ~1.5 min: whole pack simulated once -> poses, events, site
+node tools/trailer/takeoff/film.mjs probe --shots $S --out $O      # ~4 min: whole pack simulated once -> poses, events, site
 node tools/trailer/takeoff/check_cameras.mjs --shots $S --out $O   # must pass before anything is rendered
 node tools/trailer/takeoff/film.mjs meter --shots $S --out $O      # automatic exposure per shot (or ev_group) -> ev.json
 node tools/trailer/takeoff/film.mjs plan  --shots $S --out $O      # frames, sub-frames, sessions
@@ -44,13 +44,29 @@ node tools/trailer/takeoff/estimate.mjs   --shots $S --out $O
 of one's own), and release it between sessions. `run` renders what is missing: start it again after a crash, a stop or a
 change of one shot. A chunk is `chunks/<size>_<fps>/<shot>_<first>_<last>.{mp4,jsonl,json}` (H.264 4:4:4, crf 10; one log line per frame:
 film time, sub-frames, pose, gear, speed, camera, exposure, cost, picture hash). A chunk made with other settings (camera,
-exposure, size, pack, parameters) is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory.
+exposure, size, pack, parameters) or with another version of the app is not reused. Stops by itself below 8 GB of free disk or 1500 MB of free memory;
+a session starts only when `MEM_NEED_MB` (9000) are free, else it gives the lock back and tries again, and goes on to another shot only with `MEM_SHOT_MB` (6000) free (the buildings of the last shot stay loaded). A session renders at most `--budget` (170) pictures and 200 frames.
 Another size or frame rate (an animatic) goes to its own directory and never mixes with the film.
 
 `run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
 
-The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app's traffic engine change (the render stops if a drawn
-pose differs from the probe's by more than 1 mm), not when shots change.
+A probe holds only the aircraft its shot list names (`hex`, `track`, and those a shot, eye or aim refers to) and replaces the one in `--out`: use one `--out` per film.
+The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app change, not when shots change. Probe, exposures and chunks carry a hash of the
+app they were made with (`js`, `data`, `vendor/three/three.module.js`, `live3.html`; chunks also of `page.js` and the patched three.js): after a merge `run`, `still`, the gate and `verify` refuse
+the old ones. `--any-scene` accepts them, for a change that cannot be seen in the film. Whatever the hashes say, the render stops if a drawn pose differs from
+the probe's by more than 1 mm.
+
+## What a frame waits for
+
+A picture counts only when everything in it is there. `page.js F.detail` takes the cameras of the whole shot before its first frame: every building group and landside
+unit that is in the picture at any time gets its detailed file, at any distance, and is never drawn as its far box; a file that does not load after three tries stops
+the render. The level of detail (LOD0 or LOD1) is one per part and shot, chosen by the smallest distance during the shot, and a distance through a long lens
+counts as the one at which the app's 50-degree lens shows the thing as large: nothing switches while the camera moves, and a resumed chunk has the levels of an
+uninterrupted one. The ranges of aircraft models, liveries, registrations, their shadows, houses and trees are stretched by the longest lens of the shot.
+Aircraft that are small in the picture are drawn with their vertices merged on a grid of at most 0.4 px (`thin` in `page.js`; the choice depends on pose and
+camera only): a wide picture of the airport holds seventy of them. Before every output frame the frame is put together once without the graphics processor, at
+its last sub-frame; aircraft that need a model or a livery hold it up until they have it. An object
+without a finished shader program, a file still loading after five minutes, or a building gone at the end of a chunk is an error, not a log line.
 
 ## Shot list (`sfo-film/1`)
 
@@ -86,7 +102,14 @@ more than `blur.px` apart; `plan` prints the count and flags a shot that runs in
 exact sub-frame time (no millisecond clock).
 
 Exposure is fixed per shot or `ev_group` (cuts between shots of one group do not jump). `light` fixes the sun and sky of a shot to one
-instant (time-lapse shots without flicker); without it they follow the recorded clock.
+instant (time-lapse shots without flicker). Without it sun, sky and weather are those of the shot's first second, in a shot that covers more than a minute those
+of each of its minutes, and so are the clouds in the light from the sky: the app takes them anew every thirty draws and with the clouds of the draw before, and the
+ground of a still was up to 7 % brighter or darker depending on what the session had drawn before it. Strobes and beacons
+are averaged over the time since the sub-frame before.
+
+Reading a picture back does not hold up the page: it goes on with the next sub-frame while the picture is on its way, so a frame is written one turn after it was
+drawn. `ms` in the log: `wall` (the frame's share of the clock), per sub-frame `prepare` (dry run), `draw`, `read` (waiting for the picture before), and triangles
+and draw calls of the last one.
 
 Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 9), whatever the camera does.
 
@@ -96,16 +119,21 @@ the numbers in "Determinism".
 
 ## Determinism
 
-Measured on 22 Dec 2026 with `test/determinism.json`, shot `push` (24 frames, 2 sub-frames each, 960x540, camera and aircraft moving), and
-`compare.mjs`:
+Measured on 22 Dec 2026 on the merged scene with `test/determinism.json` (24 frames each of `push`, 2 sub-frames, and of `roll`, 3 to 4 sub-frames and turning wheels;
+960x540, camera and aircraft moving) and `compare.mjs`; one uninterrupted session against the others:
 
 | | poses and camera | pictures |
 |---|---|---|
-| frames 0-11 in two separate browser sessions | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
-| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fifth frame on the difference is that of two encodings of equal pictures (50 dB and more) |
+| `push` 0-11 in a second session | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
+| `push` 12-23 in a third session, begun at frame 12 | equal to the last bit | 48.9 dB PSNR at the first frame after the seam, along edges only (0.06 % of the pixels by more than 25 of 255, 0.02 % three frames later, 0.0004 % at the end); 50 dB and more from the third frame on, as two encodings of equal pictures have |
+| `roll` 12-23 in the same session, after `push` | equal to the last bit | 49.2 dB and 0.02 % at the seam, 0.0008 % and less from the third frame on |
+| one still (`far_lens` of `test/looks.json`, 1280x720) alone, and after a shot three minutes earlier in the same session | - | 80.6 dB; 0.012 % of the pixels differ at all |
+
+These clips were rendered before the push-back tug was made to leave for good (`js/anim/pushtug.js`, the same day): in `roll` they show it at the nose gear. The renderer
+is the same, and the probe repeated with the change gave the same 615,641 pose values.
 
 So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
-and jitter taken from the film's frame number, exposure fixed, files loaded between shots only, level-of-detail switches walked from the shot's first frame. The lead-in of
+and jitter taken from the film's frame number, exposure fixed, files loaded before the picture that needs them, one level of detail per shot. The lead-in of
 every chunk logs a digest of the state of all aircraft and bridges; equal frames in two sessions must show equal digests.
 
 `browser.mjs` serves a patched copy of the vendored three.js to the film page only (`filmThree`; the file in the repository is not touched, and the patch stops with an
@@ -114,6 +142,21 @@ and one shader program for equal materials (memory of the graphics process at a 
 
 Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
 finds it again in the rendered frames.
+
+## Known flaw of a model
+
+The fan blades of the 787-9 do not fill the inlet: the blue inside of the cowl shows between them, with and without `fanspin` (same camera, both looked at). Keep the camera
+out of its inlets, or have the model mended first. The fan of the 777-300ER is one closed part.
+
+## Cost
+
+Measured on 22 Dec 2026 on the merged scene at 2560x1440 (4 cores, software rendering, other lanes' programs running at times), per render, that is per sub-frame:
+`push` 5.4-5.9 s, `chase` over the city 7.3-7.8 s, `roll` through a long lens across the airport 8.0-8.7 s. At 960x540: 2.4-2.9 s and 3.5-4.7 s. A frame has as many renders as
+its motion blur needs (`plan` prints them: here 2, 7 and 6-8). In `chase` the ground takes about half of a render, the city a quarter, shadows a seventh.
+A session needs 90 s to start, 60-110 s for the simulation up to a late shot, and per chunk 40-80 s of loading and 13 renders; its programs hold 9-11 GB. `estimate` adds
+all this up for a shot list; render an animatic first and it takes every shot's own cost.
+
+A session starts only with `MEM_NEED_MB` (9000) free, takes another shot only with `MEM_SHOT_MB` (6000) free (else exit code 4 and a new session) and stops at `MEM_FLOOR_MB` (1500).
 
 ## Camera gate
 

@@ -8,16 +8,20 @@
 //   node film.mjs plan   --shots S.json --out DIR             frames, sub-frames, chunks (no browser)
 //   node film.mjs run    --shots S.json --out DIR [--only id,..] [--sessions N]    render what is missing, chunk by chunk
 //   node film.mjs still  --shots S.json --out DIR --at id:frame,id:frame           PNG stills with the film's own settings
-// Common options: --size 2560x1440 --fps 24 --quality high --delay 12 --budget 170 (renders per session) --profile NAME
+// Debugging: --gpu-mem (what the graphics memory is made of, per chunk), --dump-shaders DIR
+// Common options: --size 2560x1440 --fps 24 --quality high --delay 12 --budget 170 (renders per session)
+//   --any-scene: go on with a probe, exposures and chunks made with an earlier version of the app (after a change that cannot be seen in the film)
 import fs from 'fs'; import path from 'path'; import os from 'os'; import crypto from 'crypto'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
-import { open, underLock, ROOT, HERE } from './browser.mjs'; import * as CAM from './cam.mjs'; import { findEvents } from './events.mjs';
+import { open, underLock, scene, ROOT, HERE } from './browser.mjs'; import * as CAM from './cam.mjs'; import { findEvents } from './events.mjs';
 
 const SELF = fileURLToPath(import.meta.url); const [cmd, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i >= 0 ? rest[i + 1] : d; }; const has = (k) => rest.includes('--' + k);
 const sizeOf = (s) => s.split('x').map(Number); const now = () => new Date().toISOString().slice(11, 19); const log = (...a) => console.log(now(), ...a);
-const PREROLL = CAM.PREROLL; export const DISK_FLOOR_GB = +(process.env.DISK_FLOOR_GB || 8), MEM_FLOOR_MB = +(process.env.MEM_FLOOR_MB || 900);
+const PREROLL = CAM.PREROLL; export const DISK_FLOOR_GB = +(process.env.DISK_FLOOR_GB || 8), MEM_FLOOR_MB = +(process.env.MEM_FLOOR_MB || 1500), MEM_SHOT_MB = +(process.env.MEM_SHOT_MB || 6000);
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const freeGB = (d) => { const s = fs.statfsSync(d); return s.bavail * s.bsize / 1e9; }; const memMB = () => +/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1] / 1024;
+// resident memory of this session and everything it started (browser, graphics process, encoder), MB
+const ownMB = () => { const up = new Map(), kb = new Map(); for (const d of fs.readdirSync('/proc')) { if (!/^\d+$/.test(d)) continue; try { const t = fs.readFileSync(`/proc/${d}/status`, 'utf8'); up.set(+d, +/PPid:\s+(\d+)/.exec(t)[1]); kb.set(+d, +((/VmRSS:\s+(\d+)/.exec(t) || [0, 0])[1])); } catch { /* gone */ } } let q = 0; for (const [d, k] of kb) { let a = d; while (a && a !== process.pid) a = up.get(a); if (a) q += k; } return Math.round(q / 1024); };
 export const chunkName = (c) => `${c.shot}_${String(c.a).padStart(4, '0')}_${String(c.b).padStart(4, '0')}`;
 
 function setup() {
@@ -30,14 +34,15 @@ const params = (L) => ({ quality: L.quality, ...(L.params || {}), ...Object.from
 const parked = (L) => { if (!L.parked) return null; return JSON.parse(fs.readFileSync(L.parked, 'utf8')).parked; };
 const tracked = (L) => [...new Set(L.shots.flatMap(s => [s.hex, ...(s.track || []), s.eye && s.eye.hex, s.aim && s.aim.hex]).concat(L.hex, L.track || []).filter(Boolean))];
 async function boot(L, size, extra = {}) {
-  const S = await open({ pack: L.pack, F0: L.F0s, parked: parked(L), params: { ...params(L), ...extra }, size, livery: L.livery || 'hi', delay: L.delay, log, onFrame: (b, q) => sink(b, q) });
+  scene();   // (the version that is served from now on, whatever is edited while this session runs)
+  const S = await open({ pack: L.pack, F0: L.F0s, parked: parked(L), params: { ...params(L), ...extra }, size, livery: L.livery || 'hi', delay: L.delay, log, onFrame: (b, q) => sink(b, q), count: has('gpu-mem') });
   const r = await S.page.evaluate(() => ({ ua: navigator.userAgent.replace(/^.*(Chrome\/[\d.]+).*$/, '$1') })); log('loaded', S.el(), 's', r.ua); return S;
 }
 let sink = async () => { };
 
 // ================================================================ probe: the pack's simulation, once
 async function probe(L) {
-  const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); const st = log('started', JSON.stringify(await S.start())); const P = S.page; const hexes = tracked(L); const end = Math.min(+opt('until', L.until ?? 1e9), S.P.until - L.F0s - L.delay - 1);
+  const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); const st = await S.start(); log('started', JSON.stringify(st)); const P = S.page; const hexes = tracked(L); const end = Math.min(+opt('until', L.until ?? 1e9), S.P.until - L.F0s - L.delay - 1);
   log('simulating', st.T0.toFixed(1), '->', end.toFixed(1), 's, tracking', hexes.join(' '));
   await P.evaluate((h) => { const F = SFOFilm, T = SFO.traffic; F.rows = Object.fromEntries(h.map(x => [x, { k0: null, d: [] }])); F.others = []; F.dig = []; F.info1 = {}; F.ev0 = 0; const C = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers']; let n = 0;
     F.gs = []; F.veh = []; const gst = {}; let chg = false; const r2 = v => +v.toFixed(2);
@@ -51,7 +56,7 @@ async function probe(L) {
       if (k % 500 === 0) F.dig.push(F.digest()); }; }, hexes);
   await P.evaluate(t => { SFOFilm.T00 = t; }, st.T0); let sim = 0, r;
   for (;;) { r = await P.evaluate((T) => SFOFilm.simTo(T, 20000), end); sim += r.ms; log('T', r.T.toFixed(1), (r.ms / r.n).toFixed(2), 'ms per step'); if (r.done) break; }
-  const meta = { made: new Date().toISOString(), pack: path.basename(L.pack), pack_sha256: sha(fs.readFileSync(L.pack)), parked_sha256: L.parked ? sha(fs.readFileSync(L.parked)) : null, F0: L.F0, delay: L.delay, tick: 0.1, T0: st.T0, until: end, cols: CAM.COLS, craft: {}, sim_ms: sim };
+  const meta = { scene: scene().app, made: new Date().toISOString(), pack: path.basename(L.pack), pack_sha256: sha(fs.readFileSync(L.pack)), parked_sha256: L.parked ? sha(fs.readFileSync(L.parked)) : null, F0: L.F0, delay: L.delay, tick: 0.1, T0: st.T0, until: end, cols: CAM.COLS, craft: {}, sim_ms: sim };
   const bufs = []; let off = 0;
   for (const h of hexes) { const info = await P.evaluate((h) => SFOFilm.info1[h] || null, h); if (info && !info.type) throw new Error(h + ': the engine has no model for it');
     const { k0, n } = await P.evaluate((h) => ({ k0: SFOFilm.rows[h].k0, n: SFOFilm.rows[h].d.length }), h); if (k0 == null) { log('never seen:', h); continue; }
@@ -94,37 +99,45 @@ async function siteModel() {
 function shotFrames(L, P, s) { const out = []; let c = s.c0; for (const [i, f] of CAM.shotSubframes(P, s, L.fps, L.size[0], L.size[1]).entries()) { out.push({ i, c, ...f }); c += f.n; } return out; }
 function plan(L) {
   const P = new CAM.Poses(L.out); if (P.meta.delay !== L.delay || P.meta.pack_sha256 !== sha(fs.readFileSync(L.pack))) throw new Error('probe.json was made with another pack or delay: run probe again');
+  if (P.meta.scene !== scene().app && !has('any-scene')) throw new Error('the app (js, data, vendor/three, live3.html) is not the one of probe.json: run probe again, or pass --any-scene if the change cannot be seen in the film');
   loadSite(L); let c = 1000; for (const s of L.shots) { s.c0 = c; s.F = shotFrames(L, P, s); c += s.F.reduce((a, f) => a + f.n, 0) + 64; }   // (counters start anew at every shot)
   return P;
 }
 function loadSite(L) { const f = path.join(L.out, 'site.json'); if (fs.existsSync(f)) { const S = JSON.parse(fs.readFileSync(f)); for (const r of S.runways) CAM.RUNWAYS[r.name] = r; return S; } return null; }
 const evFile = (L) => path.join(L.out, 'ev.json');
-function evOf(L, s) { if (typeof s.ev === 'number') return s.ev; const f = evFile(L); const E = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : {}; const v = E[s.ev_group || s.id]; if (!v) throw new Error(`${s.id}: no exposure; run "film.mjs meter" or set "ev"`); return v.ev; }
-// settings that change pixels: a chunk made with others is not reused
+function evOf(L, s) { if (typeof s.ev === 'number') return s.ev; const f = evFile(L); const E = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : {}; const v = E[s.ev_group || s.id]; if (!v) throw new Error(`${s.id}: no exposure; run "film.mjs meter" or set "ev"`); if (v.scene !== scene().app && !has('any-scene')) throw new Error(`${s.id}: the exposure was metered in another version of the app; run "film.mjs meter" again or pass --any-scene`); return v.ev; }
+// settings that change pixels: a chunk made with others, or with another version of the app or of the page side, is not reused
+const sameScene = (j) => has('any-scene') || j.scene === scene().id;
 const keyOf = (L, s) => sha(JSON.stringify([L.size, L.fps, params(L), L.livery || 'hi', L.delay, s.time, s.eye, s.aim, s.fov, s.place, s.shake, s.blur, s.light, evOf(L, s), s.hex, s.frames, s.csmtele, s.shadow_half, fs.statSync(L.pack).size])).slice(0, 12);
-function covered(L, s) { const R = [], key = keyOf(L, s); for (const f of fs.readdirSync(L.dir)) { const m = /^(.+)_(\d{4,})_(\d{4,})\.json$/.exec(f); if (!m || m[1] !== s.id) continue; const j = JSON.parse(fs.readFileSync(path.join(L.dir, f))); if (j.key === key && fs.existsSync(path.join(L.dir, f.replace(/json$/, 'mp4')))) R.push([+m[2], +m[3]]); } return R.sort((a, b) => a[0] - b[0]); }
+function covered(L, s) { const R = [], key = keyOf(L, s); for (const f of fs.readdirSync(L.dir)) { const m = /^(.+)_(\d{4,})_(\d{4,})\.json$/.exec(f); if (!m || m[1] !== s.id) continue; const j = JSON.parse(fs.readFileSync(path.join(L.dir, f))); if (j.key === key && sameScene(j) && fs.existsSync(path.join(L.dir, f.replace(/json$/, 'mp4')))) R.push([+m[2], +m[3]]); } return R.sort((a, b) => a[0] - b[0]); }
 // chunks of these shots made with other settings are moved out of the way (stale/), so that the check and the assembler meet one version only
-function setAside(L, only) { const by = new Map(L.shots.map(s => [s.id, s])); for (const f of fs.readdirSync(L.dir)) { if (/\.part\.mp4$/.test(f)) { fs.unlinkSync(path.join(L.dir, f)); continue; } const m = /^(.+)_(\d{4,})_(\d{4,})\.json$/.exec(f), s = m && by.get(m[1]); if (!s || (only && !only.includes(s.id))) continue; const j = JSON.parse(fs.readFileSync(path.join(L.dir, f))); if (j.key === keyOf(L, s)) continue;
-  const to = path.join(L.dir, 'stale', j.key); fs.mkdirSync(to, { recursive: true }); for (const x of ['json', 'jsonl', 'mp4']) { const n = f.replace(/json$/, x); if (fs.existsSync(path.join(L.dir, n))) fs.renameSync(path.join(L.dir, n), path.join(to, n)); } log('set aside (other settings):', f); } }
+function setAside(L, only) { const by = new Map(L.shots.map(s => [s.id, s])); for (const f of fs.readdirSync(L.dir)) { if (/\.part\.mp4$/.test(f)) { fs.unlinkSync(path.join(L.dir, f)); continue; } const m = /^(.+)_(\d{4,})_(\d{4,})\.json$/.exec(f), s = m && by.get(m[1]); if (!s || (only && !only.includes(s.id))) continue; const j = JSON.parse(fs.readFileSync(path.join(L.dir, f))); if (j.key === keyOf(L, s) && sameScene(j)) continue;
+  const to = path.join(L.dir, 'stale', j.key + '_' + (j.scene || 'old')); fs.mkdirSync(to, { recursive: true }); for (const x of ['json', 'jsonl', 'mp4']) { const n = f.replace(/json$/, x); if (fs.existsSync(path.join(L.dir, n))) fs.renameSync(path.join(L.dir, n), path.join(to, n)); } log('set aside (other settings):', f); } }
 function missing(L, s) { const out = []; let p = 0; for (const [a, b] of covered(L, s)) { if (a > p) out.push([p, a - 1]); p = Math.max(p, b + 1); } if (p < s.frames) out.push([p, s.frames - 1]); return out; }
 const sessions = (L, only) => CAM.sessions(L, (s) => only && !only.includes(s.id) ? [] : missing(L, s));
 
 // ================================================================ render session
-// near files along the path, then everything the camera's picture needs; mostly without drawing to the GPU (at full size only so: a draw costs seconds)
-async function settle(S, rec, path_, gpu) {
-  const pg = S.page;
-  const t0 = Date.now(); const near = await pg.evaluate((p) => SFOFilm.near(p), path_); const tn = Date.now(); let busy = [], quiet = 0, said = 0, draws = 0;
-  for (let i = 0; Date.now() - tn < 300000 && quiet < 3; i++) {
+// the cameras of the whole shot, four a second and the last one: page.js F.detail settles the levels of detail with them
+const shotCams = (P, L, s, asp) => { const out = [], st = Math.max(1, Math.floor(L.fps / 4)); for (let i = 0; i <= s.frames; i += st) out.push(i); out.push(s.frames); return out.map(i => { const c = CAM.camAt(P, s, i / L.fps, asp); return { pos: c.pos, dir: c.dir, fov: c.rec.fov, asp }; }); };
+// everything the camera's picture needs is loaded and compiled before it is drawn; mostly without drawing to the GPU (at full
+// size only so: a draw costs seconds). What does not come within five minutes stops the session: no picture without it.
+async function settle(S, rec, gpu) {
+  const pg = S.page, t0 = Date.now(); let busy = [], quiet = 0, said = 0, draws = 0;
+  for (let i = 0; Date.now() - t0 < 300000 && quiet < 3; i++) {
     if (S.state()) throw new Error(S.state()); const no = !gpu || i % 10 !== 9, t1 = Date.now(); busy = await pg.evaluate((q) => { SFOFilm.noGpu = !!q.no; try { SFOFilm.draw(q.T, q.cam, q.ctr || 0); } finally { SFOFilm.noGpu = false; } return SFOFilm.busy(); }, { ...rec, no }); quiet = busy.length ? 0 : quiet + 1; if (!no) draws++;
-    if (busy.length && Date.now() - said > 20000 && Date.now() - t0 > 10000) { said = Date.now(); log('  waiting for', busy.length, 'things:', busy.join(', ').slice(0, 160), `(${draws} draws, the last step ${said - t1} ms, near files ${((tn - t0) / 1000).toFixed(0)} s)`); }
+    if (busy.length && Date.now() - said > 20000 && Date.now() - t0 > 10000) { said = Date.now(); log('  waiting for', busy.length, 'things:', busy.join(', ').slice(0, 160), `(${draws} draws, the last step ${said - t1} ms)`); }
     await new Promise(r => setTimeout(r, busy.length ? 200 : 60)); }
-  if (busy.length) log('NOT SETTLED', busy.join(', ')); return { near, ms: Date.now() - t0, busy };
+  if (quiet < 3) throw new Error('not loaded after 300 s: ' + busy.join(', ').slice(0, 300)); return { ms: Date.now() - t0 };
 }
 const LIN = new Float32Array(256).map((_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); const ENC = new Uint8Array(65537).map((_, i) => { const v = i / 65536; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
-class Accum {                                                     // sub-frames averaged in linear light -> top-down RGB
-  constructor(W, H) { this.W = W; this.H = H; this.a = new Float32Array(W * H * 3); this.out = Buffer.alloc(W * H * 3); this.n = 0; }
-  add(b, one) { const { W, H, a, out } = this; if (b.length !== W * H * 4) throw new Error('frame size ' + b.length); for (let y = 0; y < H; y++) { let p = (H - 1 - y) * W * 4, q = y * W * 3; if (one) for (let x = 0; x < W; x++, p += 4, q += 3) { out[q] = b[p]; out[q + 1] = b[p + 1]; out[q + 2] = b[p + 2]; } else for (let x = 0; x < W; x++, p += 4, q += 3) { a[q] += LIN[b[p]]; a[q + 1] += LIN[b[p + 1]]; a[q + 2] += LIN[b[p + 2]]; } } this.n++; this.one = one; }
-  take() { if (!this.one) { const k = 65536 / this.n, { a, out } = this; for (let i = 0; i < a.length; i++) { out[i] = ENC[Math.min(65536, Math.round(a[i] * k))]; a[i] = 0; } } this.n = 0; return this.out; }
+class Accum {                                                     // sub-frames averaged in linear light -> top-down RGB of frame q.f, once all q.n are there
+  constructor(W, H) { this.W = W; this.H = H; this.a = new Float32Array(W * H * 3); this.n = 0; this.f = null; this.done = new Map(); }
+  add(b, { f, n }) {
+    const { W, H, a } = this, one = n === '1', out = one ? Buffer.alloc(W * H * 3) : null; if (b.length !== W * H * 4) throw new Error('frame size ' + b.length); if (this.n && this.f !== f) throw new Error(`frame ${f} before ${this.f} was complete`);
+    for (let y = 0; y < H; y++) { let p = (H - 1 - y) * W * 4, q = y * W * 3; if (one) for (let x = 0; x < W; x++, p += 4, q += 3) { out[q] = b[p]; out[q + 1] = b[p + 1]; out[q + 2] = b[p + 2]; } else for (let x = 0; x < W; x++, p += 4, q += 3) { a[q] += LIN[b[p]]; a[q + 1] += LIN[b[p + 1]]; a[q + 2] += LIN[b[p + 2]]; } }
+    this.f = f; if (++this.n < +n) return; this.n = 0; this.done.set(+f, one ? out : this.mean(+n)); }
+  mean(n) { const k = 65536 / n, { a } = this, out = Buffer.alloc(a.length); for (let i = 0; i < a.length; i++) { out[i] = ENC[Math.min(65536, Math.round(a[i] * k))]; a[i] = 0; } return out; }
+  take(f) { const r = this.done.get(f); if (!r) throw new Error(`frame ${f} is not complete`); this.done.delete(f); return r; }
 }
 function encoder(file, W, H, fps) {
   const ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-r', String(fps), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', opt('preset', 'medium'), '-crf', opt('crf', '10'), '-pix_fmt', 'yuv444p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', String(fps), '-threads', '2', file], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -134,45 +147,53 @@ const countFrames = (f) => +execFileSync('ffprobe', ['-v', 'error', '-select_str
 export function writePng(file, rgb, W, H) { const r = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', `${W}x${H}`, '-i', '-', '-frames:v', '1', file], { input: rgb, maxBuffer: 1e9 }); return r; }
 
 async function session(L, chunks, still) {
-  const P = plan(L), [W, H] = L.size, t0 = Date.now(); const S = await boot(L, [640, 360]); log('started', JSON.stringify(await S.start()), 'mem', Math.round(memMB()), 'MB'); const pg = S.page; const acc = new Accum(W, H); sink = async (b, q) => acc.add(b, q.one === '1');
+  const P = plan(L), [W, H] = L.size, t0 = Date.now(); const S = await boot(L, [640, 360]); log('started', JSON.stringify(await S.start()), 'mem', Math.round(memMB()), 'MB'); const pg = S.page; const acc = new Accum(W, H); sink = async (b, q) => acc.add(b, q);
   const cam = (s, sec) => CAM.camAt(P, s, sec, W / H); const stat = { load_s: S.el() }; const hexes = tracked(L); let big = false, code = 0;
   try {
-    for (const c of chunks) {
+    let last = null; for (const c of chunks) {
+      // (the buildings of the shots before stay loaded: with little memory left the next shot gets its own session)
+      if (last && last !== c.shot && memMB() < MEM_SHOT_MB) { log(`${Math.round(memMB())} MB free, ${ownMB()} MB used here: ${c.shot} is left to a new session`); code = 4; break; } last = c.shot;
       const s = L.shots.find(q => q.id === c.shot), F = s.F, tc = Date.now(); const ev = evOf(L, s); const subs = (i) => F[i].S.map((sec, j) => ({ sec, ctr: F[i].c + j }));
       // the renders before the first output frame: the real previous ones, or the first frame standing still at a cut
       let pre = []; for (let i = c.a - 1; i >= 0 && pre.length < PREROLL; i--) pre = subs(i).concat(pre); pre = pre.slice(-PREROLL); if (!pre.length) pre = Array.from({ length: PREROLL }, (_, j) => ({ sec: F[0].S[0], ctr: F[0].c - PREROLL + j }));
       const spec = (q, skip) => { const k = cam(s, q.sec); return { T: k.T, cam: k.rec, ctr: q.ctr, skip }; }; const first = spec(pre[0], true);
-      // near files along the whole chunk, then everything the first and last cameras need, without drawing to the GPU
-      const path_ = []; for (let i = c.a; i <= c.b; i += Math.max(1, Math.round(L.fps / 2))) path_.push(cam(s, F[i].S[0]).pos); path_.push(cam(s, F[c.b].S[0]).pos);
-      // (they load while the traffic is simulated)
-      const nearP = pg.evaluate((p) => SFOFilm.near(p), path_); const r0 = await pg.evaluate(T => SFOFilm.simTo(T), first.T); const tn = Date.now(); await nearP; log(`simulated to T ${first.T.toFixed(1)} in ${(r0.ms / 1000).toFixed(0)} s, near files ${((Date.now() - tn) / 1000).toFixed(0)} s more, mem ${Math.round(memMB())} MB`); await pg.evaluate(([l, e]) => SFOFilm.light(l, e), [s.light || null, ev]);
+      // the detailed models of every building the shot shows (they load while the traffic is simulated)
+      let nearE = null; const nearP = pg.evaluate(([id, l]) => SFOFilm.detail(id, l), [s.id, shotCams(P, L, s, W / H)]).catch(e => { nearE = e; }); const r0 = await pg.evaluate(T => SFOFilm.simTo(T), first.T); const tn = Date.now(), dt = await nearP; if (nearE) throw nearE; log(`simulated to T ${first.T.toFixed(1)} in ${(r0.ms / 1000).toFixed(0)} s, building models ${((Date.now() - tn) / 1000).toFixed(0)} s more, mem ${Math.round(memMB())} MB; in the picture`, JSON.stringify(dt)); let envT = null; const light = async (i) => { const t = CAM.envTime(s, i / L.fps); if (t !== envT) await pg.evaluate(([l, e, t]) => SFOFilm.light(l, e, t), [s.light || null, ev, envT = t]); }; await light(c.a);
       if (!big) { await pg.evaluate((q) => { SFOFilm.draw(q.T, q.cam, q.ctr); }, first); }
-      const ST = await settle(S, first, path_, !big);
+      const ST = await settle(S, first, !big);
       const m1 = Math.round(memMB());
       { const dump = opt('dump-shaders'), q = await pg.evaluate((d) => { const o = SFOFilm.programs(); if (!d) for (const k of ['vertex', 'fragment']) { delete o[k].src; delete o[k].hashes; } return o; }, !!dump); if (dump) { fs.mkdirSync(dump, { recursive: true }); fs.writeFileSync(path.join(dump, 'programs.json'), JSON.stringify(q)); for (const k of ['vertex', 'fragment']) { delete q[k].src; delete q[k].hashes; } } log('programs', JSON.stringify(q)); }
       if (!big) { await pg.setViewportSize({ width: W, height: H }); await pg.evaluate(() => window.dispatchEvent(new Event('resize'))); big = true; }
-      const lod = []; for (let i = 0; i < c.a; i++) lod.push(cam(s, F[i].S[0]).pos); await pg.evaluate((p) => SFOFilm.walkLod(p), lod.length ? lod.slice(0, Math.max(1, c.a - 12)) : [cam(s, F[0].S[0]).pos]);
-      await pg.evaluate(() => SFOFilm.newHistory());
-      const rp = await pg.evaluate(([l, h]) => SFOFilm.shoot(l, h, null), [pre.map(q => spec(q, true)), hexes]); const info = await pg.evaluate(() => SFOFilm.info()); const dig = await pg.evaluate(() => SFOFilm.digest());
+      // (the first draw is repeated until every object in it has its shader program; from then on a missing one is an error. And once more in any case: the
+      // renderer makes the light from the sky before it sets the exposure and the direction of the light of that draw)
+      const lead_ = (l) => pg.evaluate(([l, h]) => SFOFilm.shoot(l, h, null), [l.map(q => spec(q, true)), hexes]); let rp; for (let k = 0, ok = 0; ; k++) { await pg.evaluate(() => SFOFilm.newHistory()); rp = await lead_(pre.slice(0, 1)); if (!rp[0].left && ++ok === 2) break; await pg.evaluate(() => { SFO.R.envDirty = true; }); if (!rp[0].left) continue; log('  first draw without', rp[0].left, 'objects: again'); if (k > 5) throw new Error(rp[0].left + ' objects without a finished shader program'); }
+      rp = rp.concat(await lead_(pre.slice(1))); if (rp.some(q => q.left)) throw new Error('objects without a finished shader program in the lead-in: ' + rp.map(q => q.left).join(' ')); const info = await pg.evaluate(() => SFOFilm.info()); const dig = await pg.evaluate(() => SFOFilm.digest()); await pg.evaluate(() => SFOFilm.drain());
       if (info.W !== W || info.H !== H) throw new Error(`canvas ${info.W}x${info.H}, wanted ${W}x${H}`);
-      const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, near', ST.near, ', settling', ST.ms, 'ms, preroll', rp.map(q => q.ms[1]).join(' '), 'ms, mem', m1, Math.round(memMB()), 'MB)', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash);
+      const lead = Date.now() - tc; log(chunkName(c), 'lead-in', (lead / 1000).toFixed(1), 's (sim', r0.n, 'steps', r0.ms, 'ms, settling', ST.ms, 'ms, preroll', rp.map(q => q.ms[1]).join(' '), 'ms, mem', m1, Math.round(memMB()), 'MB)', 'EV', ev.toFixed(2), 'sun', JSON.stringify(info.sun), JSON.stringify(info.b3d && info.b3d.units), 'digest', dig.hash); if (has('gpu-mem')) log('memory by kind', JSON.stringify(await pg.evaluate(() => window.__gpu())), 'own', ownMB(), 'MB');
       const base = path.join(L.dir, chunkName(c)), part = base + '.part.mp4', rows = []; const enc = still ? null : encoder(part, W, H, L.fps); let stop = null, b = c.b;
       try {
-        for (let i = c.a; i <= c.b; i++) {
-          const tf = Date.now(); const list = subs(i).map(q => spec(q, false)); const one = list.length === 1; const r = await pg.evaluate(([l, h, u]) => SFOFilm.shoot(l, h, u), [list, hexes, '/__film/frame?one=' + (one ? 1 : 0)]);
-          if (S.state()) throw new Error(S.state()); const rgb = acc.take(), Tc = r.reduce((a, q) => a + q.T, 0) / r.length, mid = CAM.camAt(P, s, F[i].S.reduce((a, q) => a + q, 0) / F[i].n, W / H); let drift = 0;
+        // the last picture of a frame arrives while the next frame is drawn (page.js F.read): a frame is written one turn later
+        let last = Date.now(), hold = null; const turn = () => { const t = Date.now() - last; last += t; return t; }; const write = async ({ i, r, wall }) => {
+          const rgb = acc.take(i), Tc = r.reduce((a, q) => a + q.T, 0) / r.length, mid = CAM.camAt(P, s, F[i].S.reduce((a, q) => a + q, 0) / F[i].n, W / H); let drift = 0;
           for (const q of r) for (const h of hexes) { const g = q.pose[h], w = P.at(h, q.T); if (g && w) drift = Math.max(drift, Math.hypot(g.x - w.x, g.y - w.y, g.z - w.z)); }
-          const po = r[r.length >> 1].pose; rows.push({ shot: s.id, i, f: s.f0 + i, T: +Tc.toFixed(4), n: F[i].n, px: F[i].px, pose: Object.fromEntries(Object.entries(po).filter(([, v]) => v).map(([h, v]) => [h, { ...v, agl: v.y - CAM.GROUND_Y, kt: v.gs / 0.514444 }])), sub: r.map(q => ({ T: q.T, gear: q.pose[s.hex] && q.pose[s.hex].gear })), cam: { pos: mid.pos, dir: mid.dir, fov: mid.fov, dist: mid.dist }, ev, drift, sha: sha(rgb).slice(0, 16), ms: { wall: Date.now() - tf, draw: r.map(q => q.ms[1]), read: r.map(q => q.ms[2]) } });
+          const sum = (k) => r.map(q => q.ms[k]);
+          const po = r[r.length >> 1].pose; rows.push({ shot: s.id, i, f: s.f0 + i, T: +Tc.toFixed(4), n: F[i].n, px: F[i].px, pose: Object.fromEntries(Object.entries(po).filter(([, v]) => v).map(([h, v]) => [h, { ...v, agl: v.y - CAM.GROUND_Y, kt: v.gs / 0.514444 }])), sub: r.map(q => ({ T: q.T, gear: q.pose[s.hex] && q.pose[s.hex].gear })), cam: { pos: mid.pos, dir: mid.dir, fov: mid.fov, dist: mid.dist }, ev, drift, sha: sha(rgb).slice(0, 16), ms: { wall, prepare: sum(0), draw: sum(1), read: sum(2), wait: r.reduce((a, q) => a + q.wait, 0), tris: r[0].cost[0], calls: r[0].cost[1] } });
           if (drift > 1e-3) throw new Error(`pose differs from the probe by ${drift.toFixed(3)} m at ${s.id} frame ${i}`);
-          if (still) { const f = path.join(L.out, `still_${s.id}_${String(i).padStart(4, '0')}_${W}x${H}.png`); writePng(f, rgb, W, H); log('still', f, 'n', F[i].n, 'px', F[i].px); } else await enc.write(Buffer.from(rgb));
-          if ((i - c.a) % 24 === 0) log(chunkName(c), 'frame', i, 'n', F[i].n, rows[rows.length - 1].ms.wall, 'ms, mem', Math.round(memMB()), 'MB');
+          if (still) { const f = path.join(L.out, `still_${s.id}_${String(i).padStart(4, '0')}_${W}x${H}.png`); writePng(f, rgb, W, H); log('still', f, 'n', F[i].n, 'px', F[i].px); } else await enc.write(rgb);
+          if ((i - c.a) % 24 === 0) log(chunkName(c), 'frame', i, 'n', F[i].n, wall, 'ms, own', ownMB(), 'MB, free', Math.round(memMB()), 'MB');
+        };
+        for (let i = c.a; i <= c.b; i++) {
+          await light(i); const list = subs(i).map(q => spec(q, false)); const r = await pg.evaluate(([l, h, u]) => SFOFilm.shoot(l, h, u), [list, hexes, `/__film/frame?f=${i}&n=${list.length}`]); if (S.state()) throw new Error(S.state());
+          if (hold) await write(hold); hold = { i, r, wall: turn() };
           if (i < c.b && memMB() < MEM_FLOOR_MB) { stop = 'memory ' + Math.round(memMB()) + ' MB'; b = i; break; }
           if (freeGB(L.dir) < DISK_FLOOR_GB) { stop = 'disk below ' + DISK_FLOOR_GB + ' GB'; b = i; code = 5; break; }
         }
+        await pg.evaluate(() => SFOFilm.flush()); hold.wall += turn(); await write(hold);
+        const co = await pg.evaluate(() => SFOFilm.coarse()); if (co.length) throw new Error('without their detailed model: ' + co.join(', '));
         if (enc) { await enc.end(); const n = countFrames(part); if (n !== b - c.a + 1) throw new Error(`${n} frames in ${part}, wanted ${b - c.a + 1}`); }
       } catch (e) { if (enc) enc.kill(); try { fs.unlinkSync(part); } catch (x) { } throw e; }
       const d = { ...c, b }, o = path.join(L.dir, chunkName(d)); if (!still) { fs.writeFileSync(o + '.jsonl', rows.map(r => JSON.stringify(r)).join('\n') + '\n'); fs.renameSync(part, o + '.mp4'); }
-      fs.writeFileSync((still ? path.join(L.out, 'still_' + chunkName(d)) : o) + '.json', JSON.stringify({ key: keyOf(L, s), ...d, made: new Date().toISOString(), lead_ms: lead, load_s: stat.load_s, info, digest: dig, preroll_ms: rp.map(q => q.ms[1]), rows: still ? rows : undefined, stop, sim: [r0.n, r0.ms], mem_mb: Math.round(memMB()) }));
+      fs.writeFileSync((still ? path.join(L.out, 'still_' + chunkName(d)) : o) + '.json', JSON.stringify({ key: keyOf(L, s), scene: scene().id, ...d, made: new Date().toISOString(), lead_ms: lead, load_s: stat.load_s, info, digest: dig, preroll_ms: rp.map(q => q.ms[1]), rows: still ? rows : undefined, stop, sim: [r0.n, r0.ms], mem_mb: Math.round(memMB()), own_mb: ownMB() }));
       log('done', chunkName(d), ((Date.now() - tc) / 1000).toFixed(0), 's', stop ? 'STOPPED: ' + stop : ''); if (stop) { code = code || 4; break; }
     }
   } catch (e) { log('FAILED', String(e && e.stack || e).slice(0, 600)); code = 3; }
@@ -183,9 +204,9 @@ async function session(L, chunks, still) {
 async function meter(L, only) {
   const P = plan(L); const S = await boot(L, [960, 540]); log('started', JSON.stringify(await S.start()), 'mem', Math.round(memMB()), 'MB'); const pg = S.page; const E = fs.existsSync(evFile(L)) ? JSON.parse(fs.readFileSync(evFile(L))) : {}; const G = {};
   const list = L.shots.filter(s => !only || only.includes(s.id)).flatMap(s => (+opt('readings', 3) === 1 ? [0.5] : [0, 0.5, 1]).map(u => ({ s, sec: u * (s.frames - 1) / L.fps }))).map(q => ({ ...q, k: CAM.camAt(P, q.s, q.sec) })).sort((a, b) => a.k.T - b.k.T);
-  for (const q of list) { const r0 = await pg.evaluate(T => SFOFilm.simTo(T), q.k.T); await pg.evaluate(l => SFOFilm.light(l, null), q.s.light || null); const rec = { T: q.k.T, cam: q.k.rec }, t0 = Date.now(); const n = await settle(S, rec, [q.k.pos], true);
+  for (const q of list) { const r0 = await pg.evaluate(T => SFOFilm.simTo(T), q.k.T); await pg.evaluate(([l, t]) => SFOFilm.light(l, null, t), [q.s.light || null, CAM.envTime(q.s, q.sec)]); const rec = { T: q.k.T, cam: q.k.rec }, t0 = Date.now(); await pg.evaluate(([id, l]) => SFOFilm.detail(id, l), [q.s.id, shotCams(P, L, q.s, L.size[0] / L.size[1])]); const n = await settle(S, rec, true);
     const v = await pg.evaluate(async (q) => { const F = SFOFilm, R = SFO.R; for (let i = 0; i < 5; i++) { R._meterSnap = true; R.ae.Lcd = null; F.draw(q.T, q.cam, i); await F.sleep(250); while (R._meterBusy) await F.sleep(50); } F.draw(q.T, q.cam, 6); return { ev: R.evUsed, reflected: R.evReflected, target: SFO.env().exposure && SFO.env().exposure.ev100Target }; }, rec); log(q.s.id, q.sec.toFixed(2), JSON.stringify(v), `(sim ${(r0.ms / 1000).toFixed(0)} s, settling ${((n.ms) / 1000).toFixed(0)} s, metering ${((Date.now() - t0 - n.ms) / 1000).toFixed(0)} s)`); (G[q.s.ev_group || q.s.id] ||= []).push(v.ev); }
-  for (const [g, a] of Object.entries(G)) { const b = a.filter(Number.isFinite).sort((x, y) => x - y); E[g] = { ev: +b[b.length >> 1].toFixed(3), readings: a.map(v => +(v ?? NaN).toFixed(3)) }; } fs.writeFileSync(evFile(L), JSON.stringify(E, null, 1)); await S.close();
+  for (const [g, a] of Object.entries(G)) { const b = a.filter(Number.isFinite).sort((x, y) => x - y); E[g] = { scene: scene().app, ev: +b[b.length >> 1].toFixed(3), readings: a.map(v => +(v ?? NaN).toFixed(3)) }; } fs.writeFileSync(evFile(L), JSON.stringify(E, null, 1)); await S.close();
 }
 
 // ================================================================ commands
@@ -199,7 +220,8 @@ async function main() {
     let ss = null; try { ss = sessions(L, only); } catch (e) { console.log(String(e.message)); } console.log(`${L.shots.length} shots, ${L.frames} frames (${(L.frames / L.fps).toFixed(1)} s), ${N} renders` + (ss ? `, ${ss.length} sessions to do` : '')); return; }
   if (cmd === 'still') { const by = {}; const C = opt('at').split(',').map(q => { const [shot, i] = q.split(':'); return { shot, a: +i, b: +i }; }).sort((x, y) => CAM.timeAt(L.shots.find(s => s.id === x.shot), x.a / L.fps) - CAM.timeAt(L.shots.find(s => s.id === y.shot), y.a / L.fps)); for (const c of C) if (!L.shots.some(s => s.id === c.shot)) throw new Error('no shot ' + c.shot);
     const G = []; let r = 0; for (const c of C) { const s = L.shots.find(q => q.id === c.shot), k = PREROLL + s.F[c.a].n; const T = CAM.timeAt(s, c.a / L.fps); const g = G[G.length - 1]; if (g && r + k <= L.budget && T > g.T + 1) { g.c.push(c); g.T = T; r += k; } else { G.push({ c: [c], T }); r = k; } }
-    for (const g of G) { const c = await underLock(SELF, ['session', ...rest, '--still', '--chunks', g.c.map(c => `${c.shot}:${c.a}:${c.b}`).join(',')], { log: LOGF(L, 'still'), screen: `${Math.max(1280, L.size[0])}x${Math.max(720, L.size[1])}x24` }); log('stills', g.c.map(c => c.shot + ':' + c.a).join(' '), 'exit', c); if (c) process.exitCode = c; } return; }
+    for (const g of G) { const t0 = Date.now(), done = (c) => { try { return fs.statSync(path.join(L.out, 'still_' + chunkName(c) + '.json')).mtimeMs > t0; } catch { return false; } };
+      const c = await underLock(SELF, ['session', ...rest, '--still', '--chunks', g.c.map(c => `${c.shot}:${c.a}:${c.b}`).join(',')], { log: LOGF(L, 'still'), screen: `${Math.max(1280, L.size[0])}x${Math.max(720, L.size[1])}x24` }); log('stills', g.c.map(c => c.shot + ':' + c.a).join(' '), 'exit', c); const left = g.c.filter(q => !done(q)); if (c === 4 && left.length && left.length < g.c.length) G.push({ c: left }); else if (c) process.exitCode = c; } return; }   // (4: memory; the rest in a new session)
   if (cmd === 'run') { setAside(L, only); let bad = 0, max = +opt('sessions', 1e9); for (let k = 0; k < max; k++) { const Q = sessions(L, only); if (!Q.length) { log('complete'); break; } if (freeGB(L.dir) < DISK_FLOOR_GB) { log('disk below the floor'); process.exitCode = 5; break; }
       const q = Q[0]; log(`${Q.length} sessions left; next ${q.chunks.map(chunkName).join(' ')} (${q.r} renders)`); const c = await underLock(SELF, ['session', ...passOn(), '--chunks', q.chunks.map(c => `${c.shot}:${c.a}:${c.b}`).join(',')], { log: LOGF(L, 'run'), screen: `${Math.max(1280, L.size[0])}x${Math.max(720, L.size[1])}x24` });
       if (c === 5) { process.exitCode = 5; break; } if (c && c !== 4) { bad++; log('session exit', c); if (bad >= 3) { log('three failed sessions in a row'); process.exitCode = 3; break; } } else bad = 0; } return; }

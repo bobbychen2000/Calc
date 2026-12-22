@@ -13,6 +13,8 @@
   { "id": "tail", "frames": 48, "time": { "T0": 500 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-85, 5, 32] }, "aim": { "in": "ac", "at": [-62, 6, 0] }, "fov": 34 },
   { "id": "arrival_787", "hex": "a9825a", "frames": 48, "time": { "T0": 1300 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-60, 6, 36] }, "aim": { "in": "ac", "at": [-46, 5.5, 0] }, "fov": 34 },
   { "id": "wheels", "frames": 48, "time": { "T0": 1832 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-33, 1.6, 26] }, "aim": { "in": "ac", "at": [-37, 1.6, 5.6] }, "fov": 20 },
+  { "id": "far_lens", "frames": 48, "time": { "T0": 300 }, "platform": "drone", "eye": { "in": "ground", "at": [1500, 40, -700] }, "aim": { "in": "ground", "at": [-760, 22, 300] }, "fov": 7 },
+  { "id": "terminals", "frames": 48, "time": { "T0": 305 }, "platform": "drone", "eye": { "in": "ground", "at": [-250, 260, -500] }, "aim": { "in": "ground", "at": [-1250, 0, 250] }, "fov": 50 },
   { "id": "gear", "frames": 48, "time": { "T0": 1852.2 }, "platform": "camera_plane", "eye": { "in": "acyaw", "at": [-20, -6, 46] }, "aim": { "in": "ac", "at": [-36, 3, 0] }, "fov": 40 }
  ]
 }

@@ -55,6 +55,8 @@ export function timeAt(shot, s) {
   for (let i = 1; i < v.length; i++) { const [a, va] = v[i - 1], [b, vb] = v[i]; if (s <= b) { const u = s - a; return T + va * u + (vb - va) * u * u / (2 * (b - a)); } T += (va + vb) / 2 * (b - a); }
   const e = v[v.length - 1]; return T + (s - e[0]) * e[1];
 }
+/** Film time whose sun and weather light second s of a shot: the shot's start; when it covers more than a minute (time lapse), of each minute. */
+export function envTime(shot, s) { const a = timeAt(shot, 0); return a + 60 * Math.max(0, Math.floor((timeAt(shot, s) - a) / 60)); }
 const slope = (K, i) => K.length < 2 ? 0 : (K[i + 1][1] - K[i][1]) / (K[i + 1][0] - K[i][0]);
 export const speedAt = (shot, s) => (timeAt(shot, s + 1e-3) - timeAt(shot, s - 1e-3)) / 2e-3;
 
@@ -137,11 +139,12 @@ export function subframes(P, shot, i, fps, W, H) {
 /** Renders before the first output frame of a chunk (they fill the temporal anti-aliasing). */
 export const PREROLL = 12;
 /** What is still to render (missing(shot) -> [[first, last], ...]; every shot carries .F, its sub-frames), cut into chunks and browser sessions of at
- *  most L.budget renders. Film time only runs forward inside a session. */
+ *  most L.budget renders and MAX_FRAMES frames. Film time only runs forward inside a session. */
+export const MAX_FRAMES = 200;
 export function sessions(L, missing) {
-  const C = []; for (const s of L.shots) for (const [a, b] of missing(s)) { let i = a, r = PREROLL; for (let q = a; q <= b; q++) { if (r + s.F[q].n > L.budget && q > i) { C.push({ shot: s.id, a: i, b: q - 1, r }); i = q; r = PREROLL; } r += s.F[q].n; } C.push({ shot: s.id, a: i, b, r }); }
+  const C = []; for (const s of L.shots) for (const [a, b] of missing(s)) { let i = a, r = PREROLL; for (let q = a; q <= b; q++) { if ((r + s.F[q].n > L.budget || q - i >= MAX_FRAMES) && q > i) { C.push({ shot: s.id, a: i, b: q - 1, r }); i = q; r = PREROLL; } r += s.F[q].n; } C.push({ shot: s.id, a: i, b, r }); }
   for (const c of C) { const s = L.shots.find(q => q.id === c.shot); c.T0 = Math.min(timeAt(s, c.a / L.fps), timeAt(s, (c.a - 13) / L.fps)); c.T1 = timeAt(s, (c.b + 1) / L.fps); }
-  const out = []; for (const c of C) { const S = out[out.length - 1]; if (S && S.r + c.r <= L.budget && c.T0 > S.T1 + 0.3) { S.chunks.push(c); S.r += c.r; S.T1 = c.T1; } else out.push({ chunks: [c], r: c.r, T1: c.T1 }); } return out;
+  const out = []; for (const c of C) { const S = out[out.length - 1]; const f = c.b - c.a + 1; if (S && S.r + c.r <= L.budget && S.f + f <= MAX_FRAMES && c.T0 > S.T1 + 0.3) { S.chunks.push(c); S.r += c.r; S.f += f; S.T1 = c.T1; } else out.push({ chunks: [c], r: c.r, f, T1: c.T1 }); } return out;
 }
 /** Sub-frames of a whole shot. The count of a frame is the largest needed within two frames of it: a count that flips between
  *  1 and 2 on a slow pan would make the picture shimmer. */
