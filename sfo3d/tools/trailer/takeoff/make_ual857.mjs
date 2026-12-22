@@ -26,16 +26,16 @@ marks.push = 16;
 shot('p1_tug', 4, { blur: { ...slow, fan_px: 150 }, T0: 245.488, platform: 'dolly', eye: yawK([0, [12, 0.9, 12]], [4, [10.5, 1.2, 14.5], s]), aim: acK([0, [-3.5, 1.2, 0]], [2.2, [-3.5, 1.6, 0]], [4, [-6, 4.6, 0], s]), fov: K([0, 16], [4, 32, s]) });
 shot('p2_push', 5.5, { blur: slow, speed: 12, platform: 'drone', eye: { in: 'ground', ...K([0, [-1815, 17, -60]], [5.5, [-1826, 13, -50], lin]) }, aim: { in: 'ground', ...K([0, [-1634, 12, -22]], [2.75, [-1668, 13, -58], lin], [5.5, [-1708, 14, -88], lin]) }, fov: 34 });
 shot('e1_start', 3.5, { blur: slow, T0: 420, platform: 'tripod', eye: ground(-1580, 1.8, -70), aim: ac([-26.6, 3.1, 10.2]), fov: K([0, 4.3], [3.5, 2.8]) });
-shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER(337.5), aim: yaw([-36, 6, 0], { smooth: 4 }), fov: { frame_m: K([0, 260], [4, 90]) } });
+shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER(337.5), aim: yaw([-36, 6, 0], { smooth: 4 }), place: K([0, [0.24, -0.02]], [1.2, [0.22, -0.02]], [4, [0, 0], s]), fov: { frame_m: K([0, 270], [1, 262, s], [4, 90, s]) } });
 shot('j1_cross', 4, { blur: slow, T0: 1397.3, platform: 'remote', eye: rwy(2092, 1.4, 100), aim: yaw([60, 15, 6]), place: [-0.3, 0], fov: 9.5 });
-shot('t2_taxi', 4.5, { T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 82), aim: yaw([-10, 12.5, 0]), fov: 7 });
-shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-20, 8, 0]], [3.2, [-0.6, 5.0, 0], s]), fov: K([0, 9.5], [3.2, 1.9, ss], [3.5, 1.85]) });
-shot('h2_landing', 5, { blur: fast, T0: 1708.4, platform: 'remote', eye: rwy(-120, 1.2, -140), aim: yaw([-20, 19, 0]), fov: 14 });
+shot('t2_taxi', 4.5, { T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 91), aim: yaw([-10, 12.5, 0]), fov: 7 });
+shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-35, 9, 0]], [0.6, [-34, 9, 0]], [3, [-3, 5.2, 0], s]), fov: K([0, 12.5], [0.6, 12.2], [3, 2.7, ss], [3.5, 2.6]) });
+shot('h2_landing', 5, { blur: { px: 6, shutter: 0.38, max: 14, fan: 5 }, T0: 1708.4, platform: 'remote', eye: rwy(-120, 1.2, -140), aim: yaw([-20, 19, 0]), fov: 14 });
 shot('l1_lineup', 7.5, { blur: streak, T0: 1735.5, speed: 8, platform: 'drone', eye: rwyK([0, [-60, 118, 70]], [7.5, [-120, 62, 0], s]), aim: yawK([0, [-30, 3, 0]], [7.5, [40, 3, 0]]), fov: 48 });
 if (film !== 56) throw new Error('the take-off starts at 56, not ' + film);
 // ================================================================ III. take-off, recorded pace; the aircraft moves off at film second 64
 shot('r0_head', 3, { T0: ROLL - 8, platform: 'remote', eye: rwy(1100, 1.2, -78), aim: ac([-5, 13, 0]), fov: K([0, 3.2], [3, 2.5]) });
-shot('r1_fan', 3, { blur: slow, platform: 'remote', eye: rwy(330, 1.4, -78), aim: ac([-26.6, 3.0, -10.5]), fov: K([0, 1.55], [3, 1.3]) });
+shot('r1_fan', 3, { blur: slow, platform: 'remote', eye: rwy(330, 1.4, -78), aim: ac([-26.6, 2.3, -10.3]), fov: K([0, 1.5], [3, 1.28]) });
 marks.roll = 64;
 shot('r2_brakes', 4.5, { blur: fast, platform: 'remote', eye: rwy(-39, 1.2, -80), aim: acK([0, [-37, 1.9, -5.6]], [2.6, [-37, 1.9, -5.6]], [3.35, [-35, 8.5, 0], x]), fov: { frame_m: K([0, 9], [2.6, 7.6], [3.35, 44, x], [4.5, 47]) } });
 shot('r3_pace', 4.5, { platform: 'drone', eye: rwyK([0, [-52, 70, 0.4]], [4.5, [8, 62, 0.4], { ease: 'in' }]), aim: rwyK([0, [34, 0, 0.2]], [4.5, [84, 0, 0.2], { ease: 'in' }]), fov: 46 });
@@ -49,10 +49,10 @@ shot('r10_front', 4.5, { blur: slow, platform: 'remote', eye: rwy(1980, 1.3, -82
 // ================================================================ IV. rotation, lift-off (slowed), gear, climb
 shot('u1_rotate', 4, { blur: fast, speed: [[0, 1], [2.5, 1], [3.5, 0.5], [4, 0.5]], platform: 'remote', eye: rwy(1800, 1.2, -130), aim: ac([-36, 9, 0]), fov: { frame_m: 46 } });
 { const a = 4, slow = 0.25; let k = 0, hi = 3; for (let i = 0; i < 40; i++) { const m = (k + hi) / 2; if (T + m + 1.4 * (1 + slow) / 2 + (a - m - 1.4) * slow < LIFT) k = m; else hi = m; } marks.liftoff = film + a;   // full speed for k seconds, then down to a quarter; the wheels leave the ground 4 s in
-  shot('u2_liftoff', 6.5, { blur: streak, speed: [[0, 1], [+k.toFixed(3), 1], [+(k + 1.4).toFixed(3), slow], [5.3, slow], [6.1, 1]], platform: 'remote', eye: rwy(2070, 1.0, -100), aim: ac([-36, 3.6, -5.6]), fov: { frame_m: K([0, 17], [4, 14.5], [6.5, 20]) } }); }
+  shot('u2_liftoff', 6.5, { blur: { ...streak, max: 10 }, speed: [[0, 1], [+k.toFixed(3), 1], [+(k + 1.4).toFixed(3), slow], [5.3, slow], [6.1, 1]], platform: 'remote', eye: rwy(2070, 1.0, -100), aim: acK([0, [-39.6, 3.6, -5.6]], [4, [-38.2, 3.6, -5.6]], [5.2, [-38.2, 3.4, -5.6]], [6, [-37, 8.5, 0], x]), fov: { frame_m: K([0, 12.5], [4, 14.3, s], [5.2, 14], [6, 50, x], [6.5, 53]) } }); }
 shot('u3_heli', 2, { blur: fast, platform: 'helicopter', eye: rwyK([0, [2260, 62, -150]], [2, [2410, 64, -150], lin]), aim: yaw([-34, 0, 4]), fov: 32 });
 marks.gear = +(film + GEAR - T).toFixed(3); marks.gear_up = +(film + GEAR + 6.93 - T).toFixed(3);
-shot('k1_gear', 4, { blur: fast, platform: 'remote', eye: rwy(2990, 1.2, -120), aim: ac([-29, 2.4, 0]), fov: K([0, 4.4], [4, 5.4]) });
+shot('k1_gear', 4, { blur: fast, platform: 'remote', eye: rwy(2990, 1.2, -120), aim: ac([-29, 2.4, 0]), place: [0, -0.1], fov: K([0, 4.4], [4, 5.4]) });
 shot('k2_belly', 4, { blur: streak, platform: 'onboard', eye: ac([-15, 1.3, 0.2]), aim: ac([-40, 1.4, 0]), fov: 58 });
 shot('c0_over', 4.5, { blur: fast, platform: 'tripod', eye: rwy(3819, 1.8, -202), aim: ac([-34, 4, 0]), fov: 12 });
 shot('c1_climb', 4, { blur: fast, platform: 'camera_plane', eye: along(3, [0, [90, 62, -90]], [4, [30, 70, -110], lin]), aim: yaw([-36, 6, 0]), fov: 34 });
