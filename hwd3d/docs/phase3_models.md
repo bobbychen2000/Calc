@@ -3,8 +3,8 @@
 Status 2026-12-22, after **OD5** (section 16: hwd3d draws the newest PC-12 model of this repository, whose level the owner set as the bar). Package M2 of
 Phase 3: the glTF runtime for the hwd3d renderer (parser, kinematics, a drawable with the GaAircraft interface, a registry), the PC-12, a dev
 viewer with headless stills, and Node tests. The SF50 (`tools/models/sf50/**`, `docs/phase3_sf50.md`) uses the same conventions.
-**Current models: the SF50 sha256 24512936… (6,236,344 B, `docs/phase3_sf50.md`) and the PC-12 imported from `pc12/out/pc12.glb` of branch
-`claude/pc12-modeling-migration-jcghrf` @ ce305b33 (sha256 d24f25d2…, 11,229,560 B; sections 16 and 16.9).** Sections 4, 7 and 10–15 describe the PC-12
+**Current models: the SF50 sha256 985f36f6… (6,273,752 B, `docs/phase3_sf50.md`) and the PC-12 imported from `pc12/out/pc12.glb` of branch
+`claude/pc12-modeling-migration-jcghrf` @ ce305b33 (sha256 79f52116…, 11,231,460 B; sections 16, 16.9 and 16.10).** Sections 4, 7 and 10–15 describe the PC-12
 models used before it (the unchanged f097de2 file 87731cce…, OD4, and the retired variants fr2 / fr3) and the rounds that made the runtime
 what it is; where they differ from section 16, section 16 holds. Each image's caption in `docs/phase3/SOURCES.json` names the model hash it
 shows (stills of earlier builds are marked superseded there), and `tools/models/test_models.mjs` fails when a caption that claims the current
@@ -19,7 +19,7 @@ Phase 3b.
 | `js/aircraft/kinematics.js` | pivots → animation (Node-pure): gear + braces + doors, Fowler flaps, ailerons + tabs, elevators, rudder, ruddervators, stabiliser trim, propeller spin + blade pitch |
 | `js/aircraft/detailed.js` | `DetailedAircraft` (GaAircraft interface + `setFlaps`, `setControls`), own programs `acobj` / `acglass` |
 | `js/aircraft/models.js` | registry ICAO type → `{url, meta, groundGl, lightAnchors, frame}` (PC12, SF50), `MODEL_LOAD_OPTS`, `loadModel`, `createAircraft` (placeholder fallback), `withModelFrame` (traffic frame of a detailed type) |
-| `js/aircraft/models/pc12.glb` | **since OD5 (2026-12-22) the newest pc12 model, d24f25d2…**: exterior at full tessellation, simplified cabin, far, shadow and line levels, baked ambient visibility, packed (section 16.1). Before: the unchanged `pc12/out/pc12.glb` @ f097de2 (87731cce…; OD4 and until fix round 1) and the retired variants fr2 / fr3 (957b3c4e…, 6e349329…, c46fe4fb…, 9ccfd9a5…) |
+| `js/aircraft/models/pc12.glb` | **since OD5 (2026-12-22) the newest pc12 model, 79f52116…**: exterior at full tessellation, simplified cabin, far, shadow and line levels, baked ambient visibility, packed (section 16.1). Before: the unchanged `pc12/out/pc12.glb` @ f097de2 (87731cce…; OD4 and until fix round 1) and the retired variants fr2 / fr3 (957b3c4e…, 6e349329…, c46fe4fb…, 9ccfd9a5…) |
 | `tools/models/pc12/build_pc12_variant.py` | (fix round 2; **its override sets retired by OD4**, kept for the record and for `--set=none`, which reproduces the current model bit for bit) runs pc12's builders (python3 -B, nothing written into pc12/) with a documented override set, writes `out/pc12_<set>/` (gitignored) with the pc12 commit, a dirty flag and the sha256 of every pc12 source + of itself; `--set=none` reproduces `pc12/out/pc12.glb` bit for bit (checked: 87731cce…) |
 | `js/aircraft/models/pc12_meta.json` | subset of `pc12/out/pc12_meta.json` (BOM, checks, wing, stats; OD4) + provenance (`_provenance.source` / `glb_sha256` name `pc12/out/pc12.glb`; `_provenance.reproduced`: the `--set=none` rebuild, identical) + the frame measured with the runtime's own options |
 | `js/aircraft/models/SOURCES.json` | provenance of every model file (pc12 from the import; SF50 from its builder's `_provenance`, hash re-computed; refreshed after every SF50 build with `--sources-only`; checked by the test) |
@@ -35,7 +35,7 @@ Phase 3b.
 
 Run:
 ```bash
-node tools/models/pc12/import_pc12.mjs [--meshopt=<unpacked meshoptimizer 0.22.0>]   # the CURRENT PC-12 (OD5), d24f25d2…, 15-25 minutes on this machine with other jobs; the header says how to get the tool
+node tools/models/pc12/import_pc12.mjs [--meshopt=<unpacked meshoptimizer 0.22.0>]   # the CURRENT PC-12 (OD5), 79f52116…, 15-25 minutes on this machine with other jobs; the header says how to get the tool
 node tools/models/pc12/import_pc12.mjs --sources-only   # after EVERY SF50 rebuild (SOURCES.json hashes)
 node tools/models/test_models.mjs --json=out/test_models.json
 node dev/model_shot.mjs --model=PC12 --out=docs/phase3 --prefix=pc12 [--set=standard] [--jobs=jobs.json] [--t=<ISO>]
@@ -2046,15 +2046,15 @@ it with the newest one: `pc12/out/pc12.glb` of branch `claude/pc12-modeling-migr
 
 ### 16.1 What the committed file holds
 
-`js/aircraft/models/pc12.glb`: **11,229,560 B, sha256 d24f25d2…** (the aim was 20 MB or less), written by `tools/models/pc12/import_pc12.mjs`. Two
-imports in a row gave the same bytes (15–25 minutes with other jobs running; the numbers of this section are those of the file after the review of 16.9, which added the line level).
+`js/aircraft/models/pc12.glb`: **11,231,460 B, sha256 79f52116…** (the aim was 20 MB or less), written by `tools/models/pc12/import_pc12.mjs`. Two
+imports in a row gave the same bytes (15–25 minutes with other jobs running; the numbers of this section are those of the present file, after 16.10).
 
 | Level | Triangles | What |
 |---|---|---|
-| near | 1,819,020 | every exterior surface at the source's full tessellation; the cabin and flight deck as seen through the windows: 80,152 of 1,003,784 triangles, within 2.5 mm, with the source's baked occlusion and window light |
-| far | 367,969 | the same surfaces within 1.5 mm (cabin 8 mm) |
-| shadow | 135,451 | opaque surfaces within 4 mm (cabin 20 mm), control surfaces 9 mm larger all round, for the shadow maps |
-| lines | 2,055 | panel lines and the seals of the nose-gear doors, drawn as lines (16.9) |
+| near | 1,814,104 | every exterior surface at the source's full tessellation; the cabin and flight deck as seen through the windows: 80,152 of 1,003,784 triangles, within 2.5 mm, with the source's baked occlusion and window light |
+| far | 365,512 | the same surfaces within 1.5 mm (cabin 8 mm) |
+| shadow | 134,184 | opaque surfaces within 4 mm (cabin 20 mm), control surfaces a little larger so that they overlap their slots (16.10, N5), for the shadow maps |
+| lines | 8,496 | panel lines, the outlines of the three doors and hatches and the seals of the nose-gear doors, drawn as lines (16.9, 16.10) |
 
 - **Left out**: the engine and its mount, firewall, frames and stringers, pedals, tables, the airstair's cable and rails (88,493 triangles in
   parts that cannot be seen with the doors shut); the panel's legends and annunciators (10,512); triangles that no ray reaches from outside
@@ -2218,7 +2218,7 @@ PC-12 0.9 and 11 s; until then the app draws the placeholder. The tables are sti
 ### 16.9 Review of both models (2026-12-22): findings V1–V16
 
 An independent look at both aircraft at the videos' cameras (still and moving, high sun, low sun, shade, dusk; gear, flaps, controls) found sixteen faults: eight major. Each was
-traced to its cause before anything was changed. The files are now `sf50.glb` **24512936…** (6,236,344 B) and `pc12.glb` **d24f25d2…** (11,229,560 B).
+traced to its cause before anything was changed. The files of this step were `sf50.glb` 24512936… (6,236,344 B) and `pc12.glb` d24f25d2… (11,229,560 B); SUPERSEDED by those of 16.10.
 
 | | Fault | Cause | What was done |
 |---|---|---|---|
@@ -2229,7 +2229,7 @@ traced to its cause before anything was changed. The files are now `sf50.glb` **
 | V5 | panel seams break into dots that run | a 2.5–4 mm band is a third of a pixel at 24 m and hits a sample here and there | the **line level**, below |
 | V6 | SF50: NACA inlets and louver like stickers | they were paint | cut into the skin: ramps 36 mm deep at the throat with curved side walls and rolled edges, a framed louver with slats, dark inside (`sf50_nacelle.py Recess, RECESSES` [inf: photograph]); seams end at their rims |
 | V7 | SF50: black thorns in the corners of the inlet lip | the lip mirrors the ground, and each mirrored ray asked the shadow map whether that spot of pavement is in the aircraft's shadow: right for a flat panel, a ragged black spike on a tight curve, which mirrors the whole apron in a few pixels (and here in fact the white body beside it) | polished metal (metal over 0.9, roughness under 0.25: inlet lips, spinner, exhaust stacks) takes the apron's mean instead (`detailed.js acMirror`). The PC-12's stacks lost a speckled streak by it, its spinner the crisp shadow of the propeller. Fading by the measured curvature was tried and dropped: it flickered from facet to facet |
-| V8 | saw-toothed ground shadow in low sun | five lookups 1.5 texels wide, turned at random per pixel, do not reach over a texel's step, and a sun at 10° stretches the step 5–6 times on the ground | `js/shaders/common.js getShadow`: 16 weighted lookups on a disc of 2.4 texels, 4 under a low sun, each against the depth of the receiving plane at that lookup; where the first five agree (nearly everywhere) they are all it takes. **For the whole world**, not only aircraft |
+| V8 | saw-toothed ground shadow in low sun | five lookups 1.5 texels wide, turned at random per pixel, do not reach over a texel's step, and a sun at 10° stretches the step 5–6 times on the ground | `js/shaders/common.js getShadow`: 16 weighted lookups on a disc of 2.4 texels, 4 under a low sun (3.6 since 16.10), each against the depth of the receiving plane at that lookup; where a first set agrees (nearly everywhere) it is all it takes (five lookups here, 9 or 12 since 16.10). **For the whole world**, not only aircraft |
 | V9 | light specks in the wing's shadow (PC-12; SF50 flaps down) | the sun through the slots of tabs, ailerons, flaps | `glbpack.mjs overlapShadow`: in the shadow level every control surface is 9 mm larger all round in plan, both types |
 | V10 | PC-12: the open nose-gear door a white plank in low sun | a true glint: the door is flat, so all of it mirrors the sun at once | its normals are turned in the import as on a slightly bulged panel, 26° over its height and 4° over its length [inf: for the look; the shape is the source's], so the glint is a band along it |
 | V11 | PC-12: the blue cowl through the exhaust stacks | the source's stacks are open at the elbow | the import closes each bore with a dark disc at BL 0.30 |
@@ -2262,3 +2262,36 @@ gear on its way, high sun, low sun, night; three consecutive moving frames at 24
 **Open**: the glint on the PC-12's nose-gear door is smaller and has a gradient, but the door is still the brightest part of that picture; the sunlit rim of its belly fairing, less than a pixel wide, is a row of dots from 16 m below, as
 before; the frames of `docs/phase3_video.md` were rendered with the models before OD5. No device GPU was measured: the ground shadow costs five lookups per pixel as before, 21 along its edges; the lines are one more
 draw call per moving part that has some.
+
+### 16.10 Small leftovers before filming (2026-12-22): N1–N7
+
+The second look at both aircraft passed; seven small faults were left. The files are now `sf50.glb` **985f36f6…** (6,273,752 B) and `pc12.glb` **79f52116…** (11,231,460 B).
+
+| | Fault | Cause | What was done |
+|---|---|---|---|
+| N1 | SF50: a black wire frame stayed in the air when a yaw-SAS surface moved | the wall in the slot (`sf50_tail.py`) followed the whole cut-out, so also the free trailing edge and the tip, 12 mm to either side | walls along the hinge line and the inboard end only (`sf50_surf.rim`, `along`); the surface runs out to the tip of the fin. No other surface of either type has such a wall (new check) |
+| N2 | SF50: a one-pixel tick on the nose, for single frames abeam of the panel | the displays (id 22) seen edge-on through the skin: the rule of 16.9 for cabin walls named the ids 23, 26 and 29 only | 22 added (`detailed.js ACOBJ_FS`). The same ticks on the PC-12's doors: their steps and latches are cabin materials now (`cabin_*`, `import_pc12.mjs`), all but the three release handles on the outer skin |
+| N3 | the ground shadow mirrored in a light underside came in 4–6 steps with toothed edges; smudges on the belly at 9 m | six lookups of equal weight | `acSunMirrored`: 20 weighted lookups on a disc at least 2.4 texels wide; it fades out between 2.5 and 7 m above the ground |
+| N4 | SF50: a small crumple at the tail end of the wing-root fairing | the fairing is a closed ring, but its curves began and ended under the trailing edge with different tangents and 9 mm apart; the wing's skin stood out of it by 20 mm | `docs/phase3_sf50.md` 13 |
+| N5 | SF50: a light leak in the wing's shadow with a dark grid in it | (a) the shadow level's tab and the aileron it sits in were both enlarged from their own middle, so 7 of the 8 mm of slot at the tab's inner end stayed open; (b) the first five shadow lookups, which decide whether the full filter runs, read only part of the disc | (a) `glbpack.mjs overlapShadow`: 22 mm at the two ends of a surface, where only the ends themselves move, and at a tab's leading edge, 9 mm else; (b) below |
+| N6 | PC-12: the open nose-gear door nearly white in low sun at one camera | a sunlit light-silver panel under a belly in shade; the clear coat has little part in it | **left as it is**: with a rougher coat (0.2 and 0.4 for 0.03) the door is the same or lighter at four cameras (mean 140 → 141 → 148 of 255 at the review's kind of view) |
+| N7 | PC-12: the outlines of the cabin and cargo doors broke into pieces that ran at 30 m | a 7 mm band 0.8 mm proud of the skin, so no paint beside it and not found by `lines()`, and an open gap of 4 mm inside it | the band is a line of the line level (12 m more of it), the gap is closed by a rim of the door in the paint beside it (`glbpack.mjs outlineRim`); the exit hatch likewise |
+
+**The quick exit of `getShadow`** (`js/shaders/common.js`; for the whole world). A lookup reads the 2 × 2 texels round it, so lookups up to 2 texels apart leave no texel out. The first set is now a grid 1.9 texels apart:
+3 × 3 for the disc of a high sun, 4 × 4 without its corners for that of a low one (3.6 texels wide now, 4 before). What it passes over changes the full result by 1 % under a high sun and 3 % under a low one at most, against up to 26 % and 35 % before (numerical model, now a check).
+**Cost**: 9 lookups per pixel (12 below about 24° of sun) where no edge is near, 25 (28) along the edges; before 5 and 21. The mirrored shadow on the aircraft: 20 per reflection for 6, on paint that faces the ground within 7 m of it, none above.
+In SwiftShader, with other jobs on the machine, the fastest of six frames took 7 % less to 21 % more time than before over six views (about 3 s a frame); no device GPU was measured.
+
+**The world with the new lookup**: runway, ramp and tower views at high sun, low sun and night, against the old one: at most 82 of 921,600 pixels differ by more than 8 levels, none by more than 21, none at all at night; a placeholder aircraft's shadow at high and low sun is the same.
+
+**New checks** (`test_models.mjs` 12d): nothing of another part along a control surface's free trailing edge; no lit slits in the shadow level of the wings under 24 suns (open ones too); the quick exit against the full filter. The files of 16.9 fail the first (SF50) and the
+second (both types).
+One expectation changed: a seam strip of the PC-12's source stands 0.8 mm proud of the skin and is a line on that skin now, so a ray that grazes it meets the skin a good way behind; in the check of rays against the source the skin under
+such a strip has to be within 3 mm measured across it (13 of 59,320 rays), everything else within 5 mm along the ray as before.
+Whole suite: 173 PASS, 0 FAIL, the 2 known deviations, 13 SKIP (local reference data not here); `check_airport.py`: all hard checks passed.
+
+**Open**: N6; at the point where the SF50's trailing edge meets the fairing a bright spot of a few millimetres is left; the PC-12's door lines are fainter than the band was, as every panel line is (7 mm are a third to a half of a pixel at 30 m).
+
+**The independent recheck** of 16.10 (own rebuilds, byte for byte the same; own stills and moving frames): ready to film. N1, N3, N5 (wings) and N7 fixed, N4 improved, N6 left with a sound reason. It found the same kind of tick as N2 at two more places, both older than
+this round: the end bulkheads of the SF50's cabin lining, single frames from abeam within about 3°, and the clear pane in the PC-12's flight-deck divider, which the glass pass draws. Changed after it (`js/aircraft/detailed.js`): the edge-on limit of the opaque pass is
+twice as wide, and the glass pass has the same rule for panes that are no windows (on the windows it cut teeth into the outline of the SF50's windshield). Not changed: a light slit in the ground shadow of the PC-12's elevator horn in high sun, a 5 mm black nib at the inboard end of the SF50's yaw-damper surface.

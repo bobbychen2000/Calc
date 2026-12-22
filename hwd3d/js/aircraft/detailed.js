@@ -72,6 +72,13 @@ float acSunAt(vec3 p, float r, int n){ float d = length(p - uCamPos);
     for (int j = 0; j < n; j++) { float a = float(j) * 2.39996, q = n > 1 ? sqrt((float(j) + 0.5) / float(n)) * k : 0.0; s += acTap(i, vec3(c.xy + vec2(cos(a), sin(a)) * q, c.z)); }
     return s / float(n); }
   return 1.0; }
+// the same for the spot of pavement a glossy skin mirrors: 20 lookups weighted toward the middle of a disc at least as wide as the shadow lookup's of the ground itself
+// (js/shaders/common.js SH_R). With six of equal weight a light underside showed the shadow's edge as six copies of the map's stair-steps, one beside the other
+float acSunMirrored(vec3 p, float r){ float d = length(p - uCamPos);
+  for (int i = 0; i < 3; i++) { if (d >= uShadowSplits[i]) continue; vec4 c = acCasc(i, p); if (c.w < 0.5) continue; float s = 0.0, k = max(r / uShadowTexel[i], 2.4) / uShadowRes; c.z -= 0.0001 * float(i + 1);
+    for (int j = 0; j < 20; j++) { float a = float(j) * 2.39996, q = (float(j) + 0.5) / 20.0; s += acTap(i, vec3(c.xy + vec2(cos(a), sin(a)) * (sqrt(q) * k), c.z)) * (1.0 - 0.75 * q); }
+    return s / 12.5; }
+  return 1.0; }
 // the aircraft's own shadow (OD5): 16 filtered lookups on a disc of 2.2 texels, a smooth edge where getShadow's five, turned at random per
 // pixel, left teeth and grain on close, grazing skins; the point is lifted off the skin by 1.5 texels + the shadow level's tolerance, and each lookup
 // compares with the depth of the skin's own plane at that lookup (g: depth per map unit along it), or a grazing sun scallops the shadow's edge
@@ -97,8 +104,9 @@ vec3 acEnv(vec3 wp, vec3 R, float r){ float lod = max(r * 7.0, uEnvLod0); if (uE
   float w = mix(0.03, 0.25, clamp(r * 1.6, 0.0, 1.0)), k = smoothstep(w * 0.35, -w, R.y);
   vec3 e = skyEnv(R.y < 0.0 ? vec3(R.x, -R.y * 0.3, R.z) : R, lod); if (k <= 0.0) return e;
   float sun = 1.0, sky = 1.0; if (acLow(wp)) { float t = (wp.y - uGroundRef) / max(-R.y, 0.02); if (t < 14.0) {   // farther away the coat's own blur and the small angle leave nothing of it
-      float far = smoothstep(5.0, 14.0, t); sun = mix(0.75, 1.0, far); sky = acUnder(t);
-      if (!acMirror) sun = mix(acSunAt(vec3(wp.x + R.x * t, uGroundRef + 0.01, wp.z + R.z * t), 0.02 + 0.5 * r * r * t + 0.015 * t, 6), 1.0, far); } }
+      // (and as the aircraft climbs it fades: from 7 m the sun's own penumbra and the waviness of the paint leave a mirrored shadow without a shape [inf], and what was drawn were smudges)
+      float far = max(smoothstep(5.0, 14.0, t), smoothstep(2.5, 7.0, wp.y - uGroundRef)); sun = mix(0.75, 1.0, far); sky = acUnder(t);
+      if (!acMirror && far < 1.0) sun = mix(acSunMirrored(vec3(wp.x + R.x * t, uGroundRef + 0.01, wp.z + R.z * t), 0.02 + 0.5 * r * r * t + 0.015 * t), 1.0, far); } }
   return mix(e, acPave(sun, sky), k); }
 uniform vec3 uAmbSH[9];   // studio (uEnvSphere 1): E(N) / pi on [1, x, y, z, xy, yz, 3z^2 - 1, xz, x^2 - y^2], fitted to the room (dev/studio.js)
 vec3 acSky(vec3 N){ if (uEnvSphere > 0.5) return max(uAmbSH[0] + uAmbSH[1] * N.x + uAmbSH[2] * N.y + uAmbSH[3] * N.z + uAmbSH[4] * N.x * N.y
@@ -178,10 +186,13 @@ uniform float uAlpha;     // item fade (render item field 'alpha', set by the re
 uniform float uVeilSun;   // glazing (mat 24): share of the direct sun in the pane's diffuse return (GLASS_VEIL_SUN); sky part always 1
 uniform float uVeilSunWs;   // flight-deck windshield (mat 27; OD4 iteration 4, review G3; iteration 6, R4): the same share (GLASS_VEIL_SUN_WS)
 uniform float uVeilSunSide; // flight-deck crew side windows (mat 28; OD4 iteration 6, recheck R4): the same share (GLASS_VEIL_SUN_SIDE)
+uniform float uPxSize;   // size of a pixel at distance 1
 void main(){
-  float gRough = acGeomRough(normalize(vN));   // three.js r160 geometric roughness (below), before the discard
+  float gRough = acGeomRough(normalize(vN)); vec3 Ng = cross(dFdx(vWP), dFdy(vWP));   // three.js r160 geometric roughness (below), before the discard
   if (vClip.w < uRange.x || vClip.w > uRange.y) discard;
   vec3 V = uCamPos - vWP; float dist = length(V); V /= dist;
+  // a clear pane inside the cabin or a lamp cover seen edge-on: the rule of ACOBJ_FS (the pane in the PC-12's flight-deck divider was a pale tick on the skin). Not the windows (24, 27, 28): their rounded edges are the outline
+  int eid = int(texelFetch(uMat, ivec2(1, vMat), 0).z + 0.5); if (eid != 24 && eid != 27 && eid != 28 && abs(dot(Ng, V)) < min(uPxSize * dist / 0.16, 0.12) * length(Ng)) discard;
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
   float sh = getShadow(vWP, N, dist) * cloudShadow(vWP);
   vec4 vCol = texelFetch(uMat, ivec2(0, vMat), 0), m1 = texelFetch(uMat, ivec2(1, vMat), 0), m2 = texelFetch(uMat, ivec2(2, vMat), 0);
@@ -353,8 +364,8 @@ void main(){
 #ifndef AC_LINE
   // walls and seats of the cabin and walls of a wheel well seen edge-on (by the triangle's own plane): the rasteriser snaps its corners to 1/16 of a pixel or finer, so one that is thinner than that on the
   // screen gets a depth anywhere along its length - the bulkhead ahead of the panel stood as a tick on the nose of a passing aircraft, seats made single dark dots. Where that error
-  // could reach through the skin (some 20 mm) it is not drawn; nothing of it shows
-  if ((mat == 23 || mat == 26 || mat == 29) && abs(dot(Ng, V)) < min(uPxSize * dist / 0.32, 0.12) * length(Ng)) discard;
+  // could reach through the skin (some 20 mm) it is not drawn; nothing of it shows. (22, the displays, are such walls too: abeam of the SF50's panel they were a pale tick on the nose)
+  if ((mat == 22 || mat == 23 || mat == 26 || mat == 29) && abs(dot(Ng, V)) < min(uPxSize * dist / 0.16, 0.12) * length(Ng)) discard;
 #endif
   float rough0 = m1.x, metal = m1.y, specF = m1.w, coat = m2.x;
   acMirror = metal > 0.9 && rough0 < 0.25;
@@ -711,7 +722,7 @@ export class DetailedAircraft {
         // alternated strip by strip, a dotted hatch in vertical columns (also under look=studio)
         if (glassOK) { const c = xform(Mg, [(m.bbox[0] + m.bbox[3]) / 2, (m.bbox[1] + m.bbox[4]) / 2, (m.bbox[2] + m.bbox[5]) / 2]);
           const veilWs = m.deck && Number.isFinite(m.deck.veilWs) ? m.deck.veilWs : GLASS_VEIL_SUN_WS;   // a type without reference boxes keeps its own (models.js deck.veilWs)
-          const gU = () => ({ uMat: G.mat, uRange: R.curRange || [0, 1e9], uVeilSun: GLASS_VEIL_SUN, uVeilSunWs: veilWs, uVeilSunSide: GLASS_VEIL_SUN_SIDE });
+          const gU = () => ({ uMat: G.mat, uRange: R.curRange || [0, 1e9], uVeilSun: GLASS_VEIL_SUN, uVeilSunWs: veilWs, uVeilSunSide: GLASS_VEIL_SUN_SIDE, uPxSize: R.curCam ? 2 * Math.tan(R.curCam.fov / 2) / R.H : 0.0006 });
           const key = (cp) => Math.hypot(cp[0] - c[0], cp[1] - c[1], cp[2] - c[2]) - 0.01, gr = this.groundRef != null ? this.groundRef : undefined;
           out.push({ mesh: L.glass, prog: 'acglass', blend: 'alpha', bothPasses: true, model: Mg, prevModel: prev, bbox: bb, castShadow: false, cullFront: true, groundRef: gr,
             sortKey: (cp) => key(cp) + 0.001, uniforms: gU });   // back faces (inner sides), drawn first (farther key)

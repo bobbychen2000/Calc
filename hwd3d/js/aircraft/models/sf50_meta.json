@@ -1,7 +1,7 @@
 {
  "_provenance": {
   "made_by": "hwd3d/tools/models/sf50/build_sf50.py (python3 -B; vendored loftkit kernel tools/models/kernel), then hwd3d/tools/models/sf50/pack_sf50.mjs",
-  "repo_rev": "cbe8dce4266bd392cf45f191ec676bdd9520ae71",
+  "repo_rev": "038cc5a7da81998ee277114fd55381bb13c08b9b",
   "repo_rev_note": "git HEAD when built; the builder itself is identified by builder_state / sources_tree_sha256",
   "sources_sha256": {
    "hwd3d/tools/models/kernel/cad/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -25,36 +25,36 @@
    "hwd3d/tools/models/sf50/sf50_kernel.py": "6f2625eb36dc507e6b35336f2fd407e1673ae1eb638b03361b00fe285122eca3",
    "hwd3d/tools/models/sf50/sf50_livery.py": "c0e7fe9a0dac5fd6b39b2a2ab699a3823d0c872dcfd377f3baadcd0dee4265d8",
    "hwd3d/tools/models/sf50/sf50_nacelle.py": "d163a520009997d99cd54ec0d5bd23d772a0b1f06f8e6fd5b9379fc6e36e3248",
-   "hwd3d/tools/models/sf50/sf50_surf.py": "764836d88fc82fd391f7a4d8cadbff8047cfcf637d427834d66762140ac9f22e",
-   "hwd3d/tools/models/sf50/sf50_tail.py": "3f70d1f87f0daa33acbc14817157fd5b7bd722c4eb2436910df0cd7e8f0ecb45",
-   "hwd3d/tools/models/sf50/sf50_wing.py": "c3f6089f3c3e72dc664d31b9eade6a242777e349181f75ee502f7f802a10b4b0"
+   "hwd3d/tools/models/sf50/sf50_surf.py": "b1b66d7795d40a982b6f7bb19baad401f9a98075e4f596bbaf8ef6c7603149c5",
+   "hwd3d/tools/models/sf50/sf50_tail.py": "92e67022acadc0a94eddcd0ba588966c9610c535a82e3da13f7aca59b43093d7",
+   "hwd3d/tools/models/sf50/sf50_wing.py": "ded8ca992ccaed0fba7786272bc0de7c43fa724f544f1215e645de0bb85442db"
   },
-  "sources_tree_sha256": "e166641def49393a9b2b5d38b235598776776d0e6444323b05f989ffb31ad8e8",
+  "sources_tree_sha256": "f96f9da2bb6cbe69e85d7c3a02021b5e4cdb3ea5fa1a26702d176313fa54042a",
   "builder_state": "working tree (modified since HEAD)",
   "builder_dirty": true,
   "kernel": "tools/models/kernel (vendored from pc12 @ ce305b33, branch claude/pc12-modeling-migration-jcghrf)",
-  "kernel_dirty": true,
+  "kernel_dirty": false,
   "rebuild": "cd hwd3d && python3 -B tools/models/sf50/build_sf50.py && node tools/models/sf50/pack_sf50.mjs (deterministic: the same sources give the same GLB bytes)",
-  "glb_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "built": "2026-12-22T12:53:08Z",
+  "glb_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "built": "2026-12-22T16:24:27Z",
   "facts": "hwd3d/tools/models/sf50/SF50_FACTS.md",
   "doc": "hwd3d/docs/phase3_sf50.md",
   "licence": "own work (this repository); no third-party geometry or texture",
-  "builder_glb_sha256": "47a4125001b793a7debe56fc17365b3b0634e810987695fd14dffb690b906109",
+  "builder_glb_sha256": "baf1d083dfd00d3cef21d43f8e544a4f48df98728a0773c04dcde7e4606b67ac",
   "packed": {
    "form": "HWD_mesh_pack (js/aircraft/glb.js)",
    "made_with": "meshoptimizer 0.22.0 (MIT; offline tool, nothing of it is in the file), node 22.23.5",
    "packer_sha256": {
     "hwd3d/tools/models/sf50/pack_sf50.mjs": "c5374d92dcfe7bc4bd49ad9ec4f56f971a8ca6d6b0df40e7f311fdefdaa17245",
-    "hwd3d/tools/models/pc12/glbpack.mjs": "e56aae63967635966aeebaf84e992e7a067e452c7282faae0bb1299db66b9e1d"
+    "hwd3d/tools/models/pc12/glbpack.mjs": "106eef4e7db99a7c40531d0c942c3680b066c89918977b89b15f4009a38d7006"
    },
    "triangles": {
-    "source": 1034402,
-    "hidden": 26537,
+    "source": 1044050,
+    "hidden": 26725,
     "interior_before": 274426,
     "interior_after": 31819,
-    "welded": 11805,
-    "stitched": 5318,
+    "welded": 12079,
+    "stitched": 5434,
     "split": 26728,
     "tyres": {
      "main_R": {
@@ -73,10 +73,10 @@
     "lines": 45,
     "line_m": 68,
     "overlapped": 8,
-    "near": 896727,
-    "far": 156769,
-    "shadow": 110270,
-    "line_tris": 50075
+    "near": 906303,
+    "far": 158417,
+    "shadow": 111316,
+    "line_tris": 50071
    }
   }
  },
@@ -453,7 +453,7 @@
    "group": "Wing",
    "qty": 1,
    "note": "Carbon spar, carbon sandwich skins, integral fuel tank (296 US gal usable total, TCDS)",
-   "tris": 79621,
+   "tris": 84135,
    "materials": [
     "black",
     "deice_boot",
@@ -488,7 +488,7 @@
    "group": "Wing",
    "qty": 1,
    "note": "Carbon spar, carbon sandwich skins, integral fuel tank (296 US gal usable total, TCDS)",
-   "tris": 79621,
+   "tris": 84135,
    "materials": [
     "black",
     "deice_boot",
@@ -523,10 +523,11 @@
    "group": "Wing",
    "qty": 1,
    "note": "Three short half-moon fairings per side, their aft halves on the flap [obs: photos; inf: stations, size]",
-   "tris": 3885,
+   "tris": 4992,
    "materials": [
     "paint_belly",
-    "paint_lower"
+    "paint_lower",
+    "seal"
    ],
    "parent": null,
    "info": {}
@@ -541,7 +542,8 @@
    "tris": 9027,
    "materials": [
     "paint_belly",
-    "paint_lower"
+    "paint_lower",
+    "seal"
    ],
    "parent": null,
    "info": {
@@ -590,10 +592,11 @@
    "group": "Wing",
    "qty": 1,
    "note": "Three short half-moon fairings per side, their aft halves on the flap [obs: photos; inf: stations, size]",
-   "tris": 3885,
+   "tris": 4992,
    "materials": [
     "paint_belly",
-    "paint_lower"
+    "paint_lower",
+    "seal"
    ],
    "parent": null,
    "info": {}
@@ -608,7 +611,8 @@
    "tris": 9027,
    "materials": [
     "paint_belly",
-    "paint_lower"
+    "paint_lower",
+    "seal"
    ],
    "parent": null,
    "info": {
@@ -781,7 +785,7 @@
    "group": "Empennage",
    "qty": 1,
    "note": "AFM walk-around 'Ventral Fins' [inf: shape, cant]",
-   "tris": 8378,
+   "tris": 7623,
    "materials": [
     "paint_lower",
     "seal"
@@ -796,7 +800,7 @@
    "group": "Flight controls",
    "qty": 1,
    "note": "Servo-driven yaw stability augmentation surface (AOPA, TCDS)",
-   "tris": 1285,
+   "tris": 1418,
    "materials": [
     "paint_lower"
    ],
@@ -810,7 +814,7 @@
    "group": "Empennage",
    "qty": 1,
    "note": "AFM walk-around 'Ventral Fins' [inf: shape, cant]",
-   "tris": 8378,
+   "tris": 7623,
    "materials": [
     "paint_lower",
     "seal"
@@ -825,7 +829,7 @@
    "group": "Flight controls",
    "qty": 1,
    "note": "Servo-driven yaw stability augmentation surface (AOPA, TCDS)",
-   "tris": 1285,
+   "tris": 1418,
    "materials": [
     "paint_lower"
    ],
@@ -2801,20 +2805,20 @@
   }
  ],
  "stats": {
-  "triangles": 896727,
-  "vertices": 594201,
-  "glb_bytes": 6236344,
+  "triangles": 906303,
+  "vertices": 599960,
+  "glb_bytes": 6273752,
   "parts": 52,
   "builder": {
-   "triangles": 1034402,
-   "vertices": 707994,
-   "glb_bytes": 18670796,
+   "triangles": 1044050,
+   "vertices": 714478,
+   "glb_bytes": 18835732,
    "parts": 45
   },
   "tris_drawn": {
-   "near": 896727,
-   "far": 156769,
-   "shadow": 110270,
+   "near": 906303,
+   "far": 158417,
+   "shadow": 111316,
    "lines": 55756
   }
  },

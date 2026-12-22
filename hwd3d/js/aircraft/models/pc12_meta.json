@@ -5,7 +5,7 @@
   "commit_date": "2026-11-04T18:51:51+00:00",
   "source_sha256": "9f972538f80e3477cc0b3a4b9c5d37583ca3f737a1cf093446f3e8257007416d",
   "source_meta_sha256": "293ea5c8bf61e6d566d583a8f21bf4473eb6cd63f25d7e8e08ae158c2f496461",
-  "glb_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
+  "glb_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
   "licence": "own work (this repository)",
   "made_by": "hwd3d/tools/models/pc12/import_pc12.mjs",
   "made_with": "meshoptimizer 0.22.0 (MIT; offline tool, nothing of it is in the file), node 22.23.5",
@@ -13,7 +13,7 @@
    "source": 2803875,
    "dropped_parts": 88493,
    "dropped_materials": 10512,
-   "hidden": 101052,
+   "hidden": 101241,
    "interior_before": 1003784,
    "interior_after": 80152,
    "welded": 29366,
@@ -39,14 +39,25 @@
    "doors_bent": 2,
    "door_seals": 2,
    "stitched": 12817,
-   "lines": 6,
-   "line_m": 15,
+   "door_band_tris": 7387,
+   "door_rim_tris": {
+    "door_airstair": 900,
+    "door_cargo": 1270,
+    "exit_hatch": 490
+   },
+   "lines": 9,
+   "line_m": 27,
    "split": 74709,
+   "door_handles": [
+    "door_airstair",
+    "door_cargo",
+    "exit_hatch"
+   ],
    "overlapped": 8,
-   "near": 1819020,
-   "far": 367969,
-   "shadow": 135451,
-   "line_tris": 2055
+   "near": 1814104,
+   "far": 365512,
+   "shadow": 134184,
+   "line_tris": 8496
   },
   "facts": "dimensions and configuration facts with their sources: pc12/CLAUDE.md \"Sourced facts\" (Pilatus, POH NGX, EASA TCDS, Jane's); contours, airfoils, interior and livery are estimated / reconstructed (\"Estimated / reconstructed\" there)",
   "livery": "the pc12 project's own blue scheme (pc12/model/livery.py); no registration, logo or lettering"
@@ -194,10 +205,10 @@
    }
   },
   "tris_drawn": {
-   "near": 1819020,
-   "far": 367969,
-   "shadow": 135451,
-   "lines": 4521
+   "near": 1814104,
+   "far": 365512,
+   "shadow": 134184,
+   "lines": 13762
   }
  },
  "checks": [
@@ -303,8 +314,8 @@
  "stats": {
   "source_parts": 98,
   "parts": 84,
-  "tris": 1819020,
-  "verts": 1138472
+  "tris": 1814104,
+  "verts": 1134865
  },
  "parts": [
   {
@@ -313,9 +324,9 @@
    "group": "Fuselage",
    "note": "2024-T3 skin, 5.8 psi max differential",
    "tris": [
-    131756,
-    44998,
-    7482,
+    131752,
+    45009,
+    7499,
     0
    ],
    "source_tris": 141600,
@@ -329,7 +340,7 @@
    "tris": [
     36750,
     10741,
-    1121,
+    1134,
     0
    ],
    "source_tris": 36814,
@@ -343,7 +354,7 @@
    "tris": [
     54676,
     19154,
-    3637,
+    3660,
     0
    ],
    "source_tris": 89007,
@@ -357,7 +368,7 @@
    "tris": [
     25207,
     1923,
-    536,
+    544,
     0
    ],
    "source_tris": 25231,
@@ -383,9 +394,9 @@
    "group": "Doors",
    "note": "Downward-opening, integral steps",
    "tris": [
-    12200,
-    1140,
-    762,
+    13100,
+    1267,
+    870,
     0
    ],
    "source_tris": 38986,
@@ -402,9 +413,9 @@
    "group": "Doors",
    "note": "Upward-opening, 120 deg (its gas struts are not modelled: owner decision)",
    "tris": [
-    36614,
-    6968,
-    6697,
+    37884,
+    7099,
+    6825,
     0
    ],
    "source_tris": 73176,
@@ -420,9 +431,9 @@
    "group": "Doors",
    "note": "Plug type, removed inward (0.48 x 0.64 m projected)",
    "tris": [
-    8673,
-    3654,
-    1899,
+    9163,
+    3836,
+    1971,
     0
    ],
    "source_tris": 10624,
@@ -438,10 +449,10 @@
    "group": "Doors",
    "note": "Machined door frames",
    "tris": [
-    16820,
-    7375,
-    4428,
-    0
+    9248,
+    4468,
+    2882,
+    6441
    ],
    "source_tris": 42602,
    "info": {}
@@ -453,8 +464,8 @@
    "note": "2024/7075 two-spar box, integral tank ribs 3-16",
    "tris": [
     46805,
-    2581,
-    1400,
+    2586,
+    1404,
     0
    ],
    "source_tris": 41018,
@@ -493,8 +504,8 @@
    "note": "Composite fairing over the wing carry-through and the root junction",
    "tris": [
     94299,
-    17409,
-    2374,
+    17403,
+    2384,
     0
    ],
    "source_tris": 95261,
@@ -620,7 +631,7 @@
    "tris": [
     21467,
     3694,
-    684,
+    707,
     0
    ],
    "source_tris": 26880,
@@ -634,7 +645,7 @@
    "tris": [
     6540,
     1872,
-    283,
+    269,
     0
    ],
    "source_tris": 7639,
@@ -648,7 +659,7 @@
    "tris": [
     7653,
     547,
-    231,
+    229,
     0
    ],
    "source_tris": 7643,
@@ -662,7 +673,7 @@
    "tris": [
     17438,
     7531,
-    934,
+    944,
     0
    ],
    "source_tris": 17833,
@@ -707,7 +718,7 @@
    "tris": [
     82957,
     22763,
-    4386,
+    4385,
     0
    ],
    "source_tris": 115853,
@@ -721,7 +732,7 @@
    "tris": [
     14926,
     3639,
-    160,
+    167,
     0
    ],
    "source_tris": 15484,
@@ -781,7 +792,7 @@
    "tris": [
     10240,
     2554,
-    492,
+    482,
     0
    ],
    "source_tris": 12024,
@@ -809,7 +820,7 @@
    "tris": [
     27274,
     4146,
-    631,
+    642,
     552
    ],
    "source_tris": 27268,
@@ -823,7 +834,7 @@
    "tris": [
     105252,
     45075,
-    25914,
+    25902,
     1095
    ],
    "source_tris": 108075,
@@ -837,7 +848,7 @@
    "tris": [
     40230,
     5961,
-    4393,
+    4400,
     0
    ],
    "source_tris": 40392,
@@ -851,7 +862,7 @@
    "tris": [
     45640,
     4081,
-    1092,
+    1082,
     0
    ],
    "source_tris": 44972,
@@ -1431,7 +1442,7 @@
    "tris": [
     94559,
     44585,
-    7929,
+    7811,
     0
    ],
    "source_tris": 110083,
@@ -1459,7 +1470,7 @@
    "tris": [
     4322,
     1449,
-    494,
+    499,
     0
    ],
    "source_tris": 6946,

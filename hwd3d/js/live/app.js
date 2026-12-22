@@ -305,7 +305,7 @@ export async function startApp(cfg) {
   ui.progress(0.92, 'Loading imagery…');
   await Promise.race([world.ready, new Promise(r => setTimeout(r, 20000))]);
   let last = performance.now(), simT = 0, tList = 1, tCard = 0, tEnv = 0, ftEMA = 16, tScale = 0, nFrames = 0;
-  const post = { exposure: 0.45, shutter: 0, bloom: 0.012, vignette: 0.18, grain: 0.0, sat: 1.05 };
+  const post = { exposure: 0.45, ev: 0, shutter: 0, bloom: 0.012, vignette: 0.18, grain: 0.0, sat: 1.05 };
   function onResize() { S = size(); if (canvas.width !== S.cw || canvas.height !== S.ch) { canvas.width = S.cw; canvas.height = S.ch; } R.resize(S.rw, S.rh); rig.resize(canvas.clientWidth, canvas.clientHeight); }
   window.addEventListener('resize', onResize); onResize();
   let lastC = null, qaPaused = false, camOverride = null;
@@ -331,7 +331,7 @@ export async function startApp(cfg) {
     if (!cam) { rig.update(dt); cam = rig.camera(); }
     setLightViewer(cam.pos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H)); setLightFrame(simT);
     const fr = scene.frame(simT, cam.pos);
-    post.exposure = exposure;
+    post.exposure = exposure * Math.pow(2, post.ev);
     if (opts.cut) R.prev = null;
     let C;
     if (opts.render === false) { C = R.computeCamera(cam); R.curCam = C; R.prev = C; scene.commit(); }
@@ -449,10 +449,10 @@ export async function startApp(cfg) {
     shot: (n = 2) => { for (let i = 0; i < n; i++) frame(1 / 60); const px = R.readPixels(); const c = document.createElement('canvas'); c.width = R.W; c.height = R.H; const cx = c.getContext('2d'); const id = cx.createImageData(R.W, R.H); for (let y = 0; y < R.H; y++) id.data.set(px.subarray((R.H - 1 - y) * R.W * 4, (R.H - y) * R.W * 4), y * R.W * 4); cx.putImageData(id, 0, 0); return c.toDataURL('image/png'); },
   };
   // Phase 3b hooks for the video pipeline (docs/phase3_video.md section 8): stepEngine(now, dt) = the engine part of a frame;
-  // setPost({shutter, bloom, vignette, grain, sat}) = post settings of the following frames (the exposure stays the
-  // environment's) -> the current settings; setCamera(fn | null): fn({dt, now, simT}) -> a renderer camera used by frame()
+  // setPost({shutter, bloom, vignette, grain, sat, ev}) = post settings of the following frames (the exposure stays the
+  // environment's; ev = a compensation in stops on top of it, 0 in the app) -> the current settings; setCamera(fn | null): fn({dt, now, simT}) -> a renderer camera used by frame()
   // instead of the rig (the rig is not updated while it is set; null or a null result = the rig again)
-  const POST_KEYS = ['shutter', 'bloom', 'vignette', 'grain', 'sat'];
+  const POST_KEYS = ['shutter', 'bloom', 'vignette', 'grain', 'sat', 'ev'];
   const setPost = (o = {}) => { for (const k of POST_KEYS) if (o[k] != null && Number.isFinite(+o[k])) post[k] = +o[k]; return { ...post }; };
   const setCamera = (fn) => { camOverride = typeof fn === 'function' ? fn : null; return !!camOverride; };
   window.HWD = { R, scene, world, site, traffic, physics, parking, views, rig, ui, env: envCore, qa, VIEWS, select: (key, fly) => select(key, fly), view, applyEnv: () => applyEnv(Date.now(), true),

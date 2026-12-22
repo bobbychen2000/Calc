@@ -24,7 +24,7 @@
 //                             and reports which vertices no ray leaves (hidden from outside)
 //   hiddenFaces(jobs, occluders, opts)          -> per primitive which triangles no ray reaches: the vertices alone do not tell (a large disc deep in a nozzle
 //                             whose vertices lie outside its wall and under its plug was dropped: one saw through the engine); points on the face are cast too
-//   skirt(x, sel, w, sink)    see the function
+//   skirt(x, sel, w, sink), outlineRim(L, sel, w, sink)    see the functions
 //   overlapShadow(L)          the shadow level's control surfaces made to overlap their slots
 //   surfaceHits(tris, rays)   what the first ray hits are: the check that a packed model still has every surface that shows (tools/models/test_models.mjs)
 //   bakeWindowLight(prims, walls, opts)         window light of a cabin per vertex -> prim.ao[.. x 2 + 1] (for a model whose source does not bring it: the
@@ -271,14 +271,31 @@ export function skirt(x, sel, w, sink = 0) {
   for (const { i, j } of L) { const a = q.get(v[i]), b = q.get(v[j]); idx.push(a, b + 1, b, a, a + 1, b + 1); }
   return { mat: x.mat, name: x.name, pos: Float64Array.from(pos), nrm: Float32Array.from(nrm), ao: null, idx: Uint32Array.from(idx) };
 }
+// The same for a door whose outer face is several primitives (one per paint), welded and stitched: a rim along its whole outline, each piece in the paint beside it. sel(face normal, a point
+// of the face); minLoop: outlines shorter than this many metres (a window, a handle) get none. -> the new primitives
+export function outlineRim(L, sel, w, sink = 0, minLoop = 1.5) {
+  const at = (Q, i) => [Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]], id = new Map(), vid = L.map(x => Int32Array.from({ length: x.pos.length / 3 }, (_, i) => { const k = at(x.pos, i).join(); if (!id.has(k)) id.set(k, id.size); return id.get(k); })), E = new Map();
+  L.forEach((x, m) => { const v = vid[m]; for (let t = 0; t < x.idx.length; t += 3) { const I = [x.idx[t], x.idx[t + 1], x.idx[t + 2]], [a, b, c] = I.map(i => at(x.pos, i)), u = b.map((q, i) => q - a[i]), z = c.map((q, i) => q - a[i]), n = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]], l = Math.hypot(...n); if (l < 1e-12) continue;
+    const s = I.reduce((q, i) => q + n[0] * x.nrm[i * 3] + n[1] * x.nrm[i * 3 + 1] + n[2] * x.nrm[i * 3 + 2], 0) < 0 ? -1 : 1; if (!sel(n.map(q => q / l * s), a)) continue;
+    for (let e = 0; e < 3; e++) { const i = I[e], j = I[(e + 1) % 3]; if (v[i] === v[j]) continue; const k = Math.min(v[i], v[j]) + '_' + Math.max(v[i], v[j]); if (E.has(k)) E.set(k, null); else E.set(k, { m, i, j, o: I[(e + 2) % 3] }); } } });
+  const open = [...E.values()].filter(Boolean), up = Int32Array.from({ length: id.size }, (_, i) => i), root = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, len = new Map(), dir = new Map(), add = (k, i, x, d) => { const o = dir.get(k) || { d: [0, 0, 0], n: at(x.nrm, i) }; for (let q = 0; q < 3; q++) o.d[q] += d[q]; dir.set(k, o); };
+  for (const { m, i, j } of open) up[root(vid[m][i])] = root(vid[m][j]); for (const { m, i, j } of open) { const r = root(vid[m][i]); len.set(r, (len.get(r) || 0) + Math.hypot(...at(L[m].pos, i).map((q, k) => q - L[m].pos[j * 3 + k]))); }
+  const rim = open.filter(({ m, i }) => len.get(root(vid[m][i])) >= minLoop);
+  for (const { m, i, j, o } of rim) { const x = L[m], a = at(x.pos, i), b = at(x.pos, j), c = at(x.pos, o), u = b.map((q, k) => q - a[k]), z = c.map((q, k) => q - a[k]), s = (u[0] * z[0] + u[1] * z[1] + u[2] * z[2]) / (u[0] ** 2 + u[1] ** 2 + u[2] ** 2), d = z.map((q, k) => u[k] * s - q), l = Math.hypot(...d) || 1, e = d.map(q => q / l); add(vid[m][i], i, x, e); add(vid[m][j], j, x, e); }
+  const out = []; L.forEach((x, m) => { const pos = [], nrm = [], idx = [], q = new Map(), put = (i) => { const k = vid[m][i]; if (!q.has(k)) { const { d, n } = dir.get(k), l = Math.hypot(...d) || 1, p = at(x.pos, i); q.set(k, pos.length / 3); for (const f of [0, w]) { pos.push(...p.map((c, r) => c + d[r] / l * f - n[r] * sink)); nrm.push(...n); } } return q.get(k); };
+    for (const { m: mm, i, j } of rim) { if (mm !== m) continue; const a = put(i), b = put(j); idx.push(a, b + 1, b, a, a + 1, b + 1); } if (idx.length) out.push({ mat: x.mat, name: x.name, pos: Float64Array.from(pos), nrm: Float32Array.from(nrm), ao: null, idx: Uint32Array.from(idx) }); });
+  return out;
+}
 // The slots round a tab, an aileron, a flap or an elevator run straight through the surface: in the shadow on the ground the sun drew them as rows of dots, a slot being narrower
-// than a texel of the map. The shadow level's moving surfaces are `by` metres larger all round, in plan (their thickness stays), and so overlap their slots.
+// than a texel of the map. The shadow level's moving surfaces are larger in plan (their thickness stays) and so overlap their slots: `by` metres before and behind, and 2.5 times as much
+// at their two ends. Only the ends themselves move (the last 3 % of the span): with the whole surface stretched from its middle, the aileron's edge of the tab's slot moved away from the tab
+// as fast as the tab grew toward it. A tab grows 2.5 times as much at its leading edge too. An elevator, whose horn stands outboard of the tailplane's tip, moves inboard instead.
 export function overlapShadow(L, by = 0.009) {
   let n = 0; for (const { kind, prims } of L) { if (!/^(tab|aileron|flap|elevator)$/.test(kind || '') || !prims.length) continue; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const x of prims) for (let k = 0; k < x.pos.length; k++) { lo[k % 3] = Math.min(lo[k % 3], x.pos[k]); hi[k % 3] = Math.max(hi[k % 3], x.pos[k]); }
     if (hi[1] - lo[1] > 0.6 * (hi[2] - lo[2]) && hi[0] - lo[0] < 0.3) continue;   // an upright one (a rudder's tab): it would only get thicker
     // (the long side in small steps: a swept or cranked surface keeps its shape, each vertex moves away from the middle of the slice it lies in)
     const NB = 24, z0 = new Float64Array(NB).fill(1e9), z1 = new Float64Array(NB).fill(-1e9), bin = (X) => Math.max(0, Math.min(NB - 1, Math.floor((X - lo[0]) / (hi[0] - lo[0] || 1) * NB))); for (const x of prims) for (let t = 0; t < x.idx.length; t += 3) { const V = [0, 1, 2].map(k => x.idx[t + k] * 3), a = Math.min(...V.map(v => bin(x.pos[v]))), b = Math.max(...V.map(v => bin(x.pos[v]))); for (let q = a; q <= b; q++) for (const v of V) { z0[q] = Math.min(z0[q], x.pos[v + 2]); z1[q] = Math.max(z1[q], x.pos[v + 2]); } }
-    const mx = (lo[0] + hi[0]) / 2; for (const x of prims) for (let v = 0; v < x.pos.length; v += 3) { const q = bin(x.pos[v]), m = (z0[q] + z1[q]) / 2, h = (z1[q] - z0[q]) / 2 || 1; x.pos[v + 2] += by * Math.max(-1, Math.min(1, (x.pos[v + 2] - m) / h)); x.pos[v] += by * Math.max(-1, Math.min(1, (x.pos[v] - mx) / ((hi[0] - lo[0]) / 2))); } n++; }
+    const mx = (lo[0] + hi[0]) / 2, side = 2.5 * by, front = kind === 'tab' ? side : by; for (const x of prims) for (let v = 0; v < x.pos.length; v += 3) { const q = bin(x.pos[v]), m = (z0[q] + z1[q]) / 2, h = (z1[q] - z0[q]) / 2 || 1, c = Math.max(-1, Math.min(1, (x.pos[v + 2] - m) / h)); x.pos[v + 2] += (c < 0 ? front : by) * c; const r = Math.max(-1, Math.min(1, (x.pos[v] - mx) / ((hi[0] - lo[0]) / 2))); x.pos[v] += kind === 'elevator' ? -Math.sign(mx) * by * Math.abs(r) : side * Math.sign(r) * (kind === 'tab' ? Math.abs(r) : Math.max(0, (Math.abs(r) - 0.97) / 0.03)); } n++; }
   return n;
 }
 // First hits: tris Float32Array (9 per triangle), rays Float64Array (origin, unit direction: 6 per ray) -> { t: distance | Infinity, tri: index | -1 }

@@ -1,7 +1,7 @@
 # Phase 3 (M1): Cirrus SF50 Vision Jet — own parametric model
 
-**Current build: sections 10 to 12 (OD5 round, 2026-12-22)**, `sf50.glb` sha256 24512936… (6,236,344 B). Section 10 is the shape, section 11 the second build step
-(levels of detail, baked light) and the merge with the PC-12's renderer, section 12 the review after it: where it names a part, it is the current description. Sections 3-9 describe the model up to fix round 3 (build 49242e41…, SUPERSEDED):
+**Current build: sections 10 to 13 (OD5 round, 2026-12-22)**, `sf50.glb` sha256 985f36f6… (6,273,752 B). Section 10 is the shape, section 11 the second build step
+(levels of detail, baked light) and the merge with the PC-12's renderer, sections 12 and 13 the reviews after it: where they name a part, they are the current description. Sections 3-9 describe the model up to fix round 3 (build 49242e41…, SUPERSEDED):
 frame, dimensions, pivots, travels and provenance rules still hold; where section 10 names a part (paint, glazing outline, wing tip, root fairings, nacelle,
 tail tips, gear, kernel), section 10 is the current description.
 
@@ -24,7 +24,7 @@ texture, photo or drawing is in the repository.
 
 ```bash
 cd hwd3d
-python3 -B tools/models/sf50/build_sf50.py        # ~30 s: 45 parts, 1,034,402 triangles, 18.7 MB of plain glTF in out/sf50_src, prints the checks
+python3 -B tools/models/sf50/build_sf50.py        # ~40 s: 45 parts, 1,044,050 triangles, 18.8 MB of plain glTF in out/sf50_src, prints the checks
 #   --livery=<layout>:<palette>                    (sf50_livery.py; default crest:copper)
 node tools/models/sf50/pack_sf50.mjs              # ~10 min: js/aircraft/models/sf50.glb + sf50_meta.json + the SF50 entries of SOURCES.json
 #   (needs meshoptimizer 0.22.0 in out/npm: tools/models/pc12/import_pc12.mjs header; --out=<file.glb>: trial, nothing else written)
@@ -429,7 +429,7 @@ runs on from the point of the root fairing; with it the lower skins of the wings
 the PC-12's silver; material `paint_belly`. From below against the sky the aircraft was one black shape; now belly, wing, fairings and gear read apart. The arc layout has no belly slot (its underside is light already).
 The dimension checks (section 4) are unchanged: length +0.4 mm, span 0.0, height +2.9, track 0.0, wheelbase −17.3, V-tail +10.5, wing root LE 0.0, TE +1.6 mm (was +7).
 
-`js/aircraft/models/sf50.glb`: **6,236,344 B, sha256 24512936…** (the builder's plain glTF: 18.7 MB, 1,034,402 triangles).
+`js/aircraft/models/sf50.glb` at the end of this step: 6,236,344 B, sha256 24512936… (the builder's plain glTF: 18.7 MB, 1,034,402 triangles); the present file is in section 13.
 
 | Level | Triangles | What |
 |---|---|---|
@@ -441,3 +441,26 @@ The dimension checks (section 4) are unchanged: length +0.4 mm, span 0.0, height
 **Fan.** The 20 blades are a part of their own (`fan_blades`, shown while the fan turns slowly); a running fan is a disc with the blades' coverage and mean colour at each radius.
 
 The slats of the louvers and the wing-root vortex generators are single plates.
+
+## 13. OD5 round, small leftovers before filming (2026-12-22)
+
+Findings and the renderer's share: `docs/phase3_models.md` 16.10. In the SF50 itself:
+
+- **Yaw-SAS surfaces** (`sf50_tail.py build_ventral`). The dark wall in the slot runs along the hinge line and the inboard end only; before, it ringed the whole cut-out and stayed in the air as a wire frame when the surface moved.
+  The surface now includes the tip of the fin aft of its hinge (18 mm that stood still beside it) [inf, as the surface's size], and its trailing edge is as sharp as the fin's.
+- **Tail of the wing-root fairing** (`sf50_wing.py root_fillet`, `sf50_surf.py Fillet`). The fairing goes once round the wing's contour and behind the trailing edge, and its first and last curve are the same line on the lower surface.
+  They were computed as the two ends of an open strip: 9.4 mm apart in the middle and at an angle, a lip seen from below. The control curves run on over that join now, with one slope and one curvature; the smoothing round the tail starts gradually
+  and keeps the fairing tangent to the wing along its foot (0.0° at the lower side, up to 3° before at the upper). The wing's skin reaches 4 mm under the fairing measured on the skin; measured across the aircraft it was 20 mm at the
+  trailing edge, which runs aft along the body, and stood out as bright slivers. Within 0.12 m of the point where the trailing edge ends (fading out by 0.26 m) the shading normals are the surface's averaged over 22 mm [inf: for the look]. The shape moved by up to 18 mm in the last 0.15 m, up to 8 mm in the 0.3 m
+  before it and less than 6 mm elsewhere; the dimension checks are unchanged.
+- **Flap-track fairings.** The 4 mm slit between the fixed and the moving half is bridged 1 mm under the surface and its bulkheads are dark: from abeam it flashed white for single frames.
+- **Shadow level**: `docs/phase3_models.md` 16.10, N5.
+
+`js/aircraft/models/sf50.glb`: **6,273,752 B, sha256 985f36f6…** (the builder's plain glTF: 18.8 MB, 1,044,050 triangles).
+
+| Level | Triangles |
+|---|---|
+| near | 906,303 |
+| far | 158,417 |
+| shadow | 111,316 |
+| lines | 50,071 |

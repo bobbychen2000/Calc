@@ -329,7 +329,7 @@ VF_END = 0.62
 VF_LE = G.pchip([(0.0, 7.90), (0.20, 8.22), (0.32, 8.50), (0.44, 8.86), (0.54, 9.20), (0.60, 9.42), (0.62, 9.52)])
 VF_TE = 9.935
 SAS_X = 9.66                        # yaw-SAS hinge station [inf]
-SAS_S = (0.435, 0.602)
+SAS_S = (0.435, 0.602)              # its inboard end, and the outer point of its hinge; the surface runs out to the tip of the fin
 VF_ES = np.array([0.0, np.sin(VF_CANT), -np.cos(VF_CANT)])
 VF_ET = np.array([0.0, np.cos(VF_CANT), np.sin(VF_CANT)])
 VF_T = 0.024                        # half thickness, m [inf]
@@ -360,12 +360,15 @@ def build_ventral(parts):
     ts = np.unique(np.r_[np.linspace(0.14, VF_END - 0.03, 16), VF_END - 0.03 * (1 - np.sin(np.linspace(0, np.pi / 2, 10)))])
     m = VFIN.grid(ts, np.linspace(-1, 1, 57))
     g_foot = lambda P, uv: uv[:, 0] - (foot_s(uv[:, 1]) - 0.008)
-    g_sas = lambda P, uv: np.maximum(SAS_X - P[:, 0], np.maximum(SAS_S[0] - uv[:, 0], uv[:, 0] - SAS_S[1]))
+    g_sas = lambda P, uv: np.maximum(SAS_X - P[:, 0], SAS_S[0] - uv[:, 0])
     m = refine(VFIN, m, [(g_sas, 0.02), (g_foot, 0.02)], levels=4, sag=0.0006, sag_levels=1)
     sas, fixed = cut(VFIN, m, g_sas)
     _, fixed = cut(VFIN, fixed, g_foot)
     sas, _ = cut(VFIN, sas, lambda P, uv: g_sas(P, uv) + 0.005)
-    sas_edge, fix_edge = rim(sas, 0.008), rim(cut(VFIN, m, g_sas)[0], 0.012)
+    # walls in the slot: along the hinge line and the inboard end only. A wall round the whole cut-out also followed the trailing edge and the tip, and stayed behind in
+    # the air as a black wire frame when the surface moved
+    inner = lambda gap: (lambda V: (V[:, 0] < SAS_X + gap + 5e-4) | ((V - VF_ROOT) @ VF_ES < SAS_S[0] + gap + 5e-4))
+    sas_edge, fix_edge = rim(sas, 0.008, along=inner(0.005)), rim(cut(VFIN, m, g_sas)[0], 0.012, along=inner(0.0))
     fm = fl.surf.grid(np.linspace(0, 1, 100), np.linspace(0, 1, 9))
     # spar web behind the gap
     q = _vfin(np.stack([np.linspace(*SAS_S, 5), np.zeros(5)], 1))

@@ -1206,7 +1206,6 @@ def d1_event_times():
         try: txt = open(os.path.join(HWD, rel_), encoding='utf-8').read()
         except (OSError, UnicodeDecodeError): continue
         nf += 1; h_, n_ = _d1t_scan(rel_, txt); hits += h_; nu += n_
-        hits += [(rel_, ln, x, 'a number on the exclusion list') for ln, x in _d1t_known_hits(txt)]
     hits = sorted(set(hits))
     # planted cases, built at run time from an instant outside every recorded hour: event times, scene minutes with an
     # aircraft's state and pinning offsets must be found (also in .py / .js / .mjs string literals); window labels, run spans,
@@ -1237,7 +1236,7 @@ def d1_event_times():
              ('hit', 'p.md', 'weekend: a twin lands on 10L (%d s)' % n1), ('hit', 'p.md', 'weekend %d s: a twin touches down' % n1), ('hit', 'p.md', 'heli, %d-%d s: a twin turns off 10L' % (n1, n1 + 13)),
              ('hit', 'p.md', 'In the weekend window a twin touches down %d s in.' % n1), ('hit', 'p.md', 'In the weekend window a twin touches down after %d s.' % n1), ('hit', 'p.md', 'weekend, t = %d: a twin lifts off' % n1),
              ('hit', 'p.md', 'pat t=%d s a twin lifts off' % n1), ('hit', 'p.md', 'night: lift-off of a twin, %d min %d s' % (o2, o1)), ('hit', 'p.md', 'weekend: a twin lifts off %d minutes into it' % o2),
-             ('hit', 'p.md', 'weekend: a twin rolls out; frame %d of the 10-Hz recording' % (n1 * 10)), ('hit', 'p.md', 'weekend: a twin turns off at second %d' % n1), ('hit', 'p.md', 'weekday at 0:%02d:%02d a twin lifts off' % (o2, o1)),
+             ('hit', 'p.md', 'weekend: a twin rolls out; frame %d of the 10-Hz recording' % (n1 * 10)), ('hit', 'p.md', 'weekend: a twin turns off at second %d' % n1), ('hit', 'p.md', 'weekday at 1:%02d:%02d a twin lifts off' % (o2 - 60, o1 - 60)),
              ('hit', 'p.md', 'weekend, from %d s to %d s, a twin taxis' % (n1, n1 + 13)), ('hit', 'p.md', 'weekend, around %d s: a twin taxis' % n1), ('hit', 'p.md', 'od3p: a twin touches down at +%d s' % n1),
              ('hit', 'p.md', 'renders: `node tools/traffic/shoot.mjs --min %d --phone`' % o2), ('clean', 'p.md', 'renders: `node tools/traffic/shoot.mjs --min <min> --phone`'),
              ('clean', 'p.md', 'Weekend, a twin parked for %d s, then taxied; the 120-s lookahead; a recorder hole of %d s.' % (n1, n1)), ('clean', 'p.md', 'Weekend: a twin takes off <= %d s after its last report, or %d s later.' % (n1, n1)),
@@ -1259,7 +1258,7 @@ def d1_event_times():
              ('clean', 'p.js', "const BUILD = '%sZ';  // build stamp\n" % iso),
              ('clean', 'p.py', "STAMP = '%sZ'   # the build\n" % iso)]
     bad = [i for i, (w, f, x) in enumerate(plant) if bool(_d1t_scan(f, x)[0]) != (w == 'hit')]
-    say('   D1 event times: %d committed text files (%d units, incl. string literals of .py / .js / .mjs) scanned; planted cases %d (times from an instant outside every recorded hour, offsets %d / %d min, each stepped on while it equals a number on the exclusion list; east-flow runways 10L/R, which no recorded hour used), wrongly classified %d %s; event times, scene minutes or offsets next to an aircraft event: %d - hard' % (nf, nu, len(plant), o1, o2, len(bad), bad, len(hits)))
+    say('   D1 event times: %d committed text files (%d units, incl. string literals of .py / .js / .mjs) scanned; planted cases %d (times from an instant outside every recorded hour, offsets %d / %d min, longer than any one-hour window; east-flow runways 10L/R, which no recorded hour used), wrongly classified %d %s; event times, scene minutes or offsets next to an aircraft event: %d - hard' % (nf, nu, len(plant), o1, o2, len(bad), bad, len(hits)))
     for h in hits: say('   D1 event time HIT %s:%d  %s  (%s)' % h)
     return ['%s:%d' % (h[0], h[1]) for h in hits] + (['D1 event-time planted cases: %d wrong' % len(bad)] if bad else [])
 
@@ -1307,6 +1306,10 @@ def _d1h_self(txt, commits):
             if tk.start[0] + i in skip: continue
             hits += [('tools/check_airport.py', tk.start[0] + i, m.group(0)) for m in past.finditer(l)]
             hits += [('tools/check_airport.py', tk.start[0] + i, m.group(0)) for m in D1H_ID.finditer(l) if m.group(0)[:7] not in D1H_ALLOW and any(c.startswith(m.group(0)) for c in commits)]
+    for q in ast.walk(T):   # a git call that reads the patches or the files of earlier versions
+        if isinstance(q, (ast.List, ast.Tuple)):
+            w = [e.value for e in q.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+            if w[:1] == ['git'] and ({'show', 'cat-file', 'grep'} & set(w) or ('log' in w and {'-p', '-u', '--patch', '-S', '-G'} & set(w))): hits.append(('tools/check_airport.py', q.lineno, 'git call that reads earlier versions'))
     return hits
 
 
@@ -1324,40 +1327,16 @@ def d1_history_pointers():
              ('hit', 'D1: the pushed history still holds the old `docs/x.md`.'), ('hit', 'Privacy: `git show` of an old checkpoint gives `a.json` unmasked.'),
              ('clean', 'D1: the owner has the list; nothing was rewritten.'), ('clean', '**Before** = the engine of commit c0ffee1 under this harness.'), ('clean', 'D1 clean; `traffic.js` 0ef12d61867a.'), ('clean', 'Forked from sfo3d @ a967f9b; identity is never committed (D1).')]
     bad = [i for i, (w, x) in enumerate(plant) if bool(_d1h_hits('p.md', x + '\n', C)) != (w == 'hit')]
-    own = [('hit', "# the numbers %s holds\nx = 1\n" % ('git ' + 'history')), ('hit', "def f():\n    '''read from the docs' %s'''\n" % 'history'), ('hit', "say('removed in c0ffee1')\n"), ('clean', "r = run(['git', 'log', '--all'])   # the commit list\n"), ('clean', "D1H_HIST = '%s'\n" % ('git ' + 'log'))]
+    own = [('hit', "# the numbers %s holds\nx = 1\n" % ('git ' + 'history')), ('hit', "def f():\n    '''read from the docs' %s'''\n" % 'history'), ('hit', "say('removed in c0ffee1')\n"), ('clean', "r = run(['git', 'log', '--all'])   # the commit list\n"), ('hit', "r = run(['git', 'log', '-p', '--', 'docs'])\n"), ('hit', "r = run(['git', 'show', ref])\n"), ('clean', "D1H_HIST = '%s'\n" % ('git ' + 'log'))]
     bad += ['own %d' % i for i, (w, x) in enumerate(own) if bool(_d1h_self(x, C)) != (w == 'hit')]
     say('   D1 pointers: %d committed text files, this one included; a commit id or the repository\'s past next to D1 / privacy wording: %d; planted cases %d, wrongly classified %d %s - hard' % (nf, len(hits), len(plant) + len(own), len(bad), bad))
     for h in hits: say('   D1 pointer HIT %s:%d  %s' % h)
     return ['%s:%d' % h[:2] for h in hits] + (['D1 pointer planted cases: %d wrong' % len(bad)] if bad else []) + ([] if commits else ['no commit list'])
 
 
-D1T_KNOWN = None   # the exclusion list (minutes), filled by _d1t_plant_offsets
-def _d1t_known_hits(txt):
-    """(round 7 iteration 2, Q3) -> [(line, text)]: one of those numbers written as a scene minute or as a planted literal again: '--min N', 'minute N', 'at=N', 'N min into / of',
-    '% N)' - whatever the unit says around it"""
-    ks = sorted(k for k in D1T_KNOWN or () if k >= 10)
-    if not ks: return []
-    rx = re.compile(r"(?:--min(?:ute)?[ =]|\bminute\s+|[?&]at=|%% )(?:%s)(?![\d.])|\b(?:%s)\s*(?:min|minutes?)\s+(?:into|in\b|of the (?:window|hour|pack|recording))" % ('|'.join(map(str, ks)), '|'.join(map(str, ks))), re.I)
-    return [(i + 1, m.group(0)) for i, l in enumerate(txt.split('\n')) for m in rx.finditer(l)]
-
-
 def _d1t_plant_offsets(t):
-    """(o1, o2): the two planted offsets (minutes) - synthetic, from the synthetic instant t (its second // 10 - 1 and its minute + 10); each planted
-    number is stepped on while it equals a number on the exclusion list, so no plant repeats a real offset"""
-    seen = set()
-    try:
-        r = subprocess.run(['git', '-C', HWD, 'log', '-p', '--no-color', '--format=format:@@', '--', 'docs', '*.md'], capture_output=True, text=True, timeout=120)
-        if r.returncode == 0:
-            for ln in r.stdout.splitlines():
-                if ln[:1] in '+-' and not ln.startswith(('+++', '---')):
-                    for m in D1T_OFFSET.finditer(ln): seen.update(int(float(x)) for x in re.findall(r'\d+(?:\.\d+)?', m.group(0)))
-            globals()['D1T_KNOWN'] = set(seen)
-    except (OSError, subprocess.SubprocessError): pass
-    out = []
-    for c in (max(1, t.second // 10 - 1), t.minute + 10):
-        while c in seen or c in out: c = c % 59 + 1
-        out.append(c)
-    return out[0], out[1]
+    """(o1, o2): the two planted offsets (minutes), synthetic: both over 60, which no one-hour window can contain, so no plant repeats a real offset"""
+    return 61 + t.second // 10, 71 + t.minute // 4
 
 
 def pave_path(x, z, FE, res=1.0):

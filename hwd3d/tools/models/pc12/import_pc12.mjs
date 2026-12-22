@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { convertGLB, unpackGLB, PACK } from '../../../js/aircraft/glb.js';
 import { ANIMATED } from '../../../js/aircraft/kinematics.js';
-import { MODELS, MODEL_LOAD_OPTS } from '../../../js/aircraft/models.js';
+import { MODELS, MODEL_LOAD_OPTS, AC_MAT } from '../../../js/aircraft/models.js';
 import * as G from './glbpack.mjs';
 
 const HWD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), REPO = path.resolve(HWD, '..'), OUT = path.join(HWD, 'js/aircraft/models');
@@ -147,6 +147,14 @@ for (const p of kept) if (/^gear_door_N[RL]$/.test(p.id)) { const s = p.id.endsW
 const welds = new Map(); for (const p of kept) { const c = chain(p), k = (c.length ? c[0].id : 'static') + (p.extras.show ? '#' + p.extras.show : ''); if (!welds.has(k)) welds.set(k, []); welds.get(k).push(...p.prims); }
 for (const L of welds.values()) stat.welded += G.weld(L, 1.2e-4);
 for (const L of welds.values()) stat.stitched = (stat.stitched || 0) + G.stitch(L);
+// The outlines of the airstair door, the cargo door and the exit hatch: a 7 mm dark band on the skin round each opening (part door_frames, 0.8 mm proud of it) and inside it the
+// open gap of 4 mm. Both are thinner than a pixel from 13 m on and came and went in pieces as the camera moved. The band becomes a line on the skin like the panel lines (it lies
+// on whole skin), and the gap is closed by a rim of the door in the paint beside it, 0.8 mm down
+{ const out = (n, p) => { const y = p[1] - 1.85, l = Math.hypot(p[0], y) || 1; return (n[0] * p[0] + n[1] * y) / l > 0.7; }, F = kept.find(p => p.id === 'door_frames'), sub = (x, T) => { const re = new Map(), P = [], N = [], A = x.ao && [], I = []; for (const t of T) for (let k = 0; k < 3; k++) { const v = x.idx[t + k]; let q = re.get(v); if (q === undefined) { re.set(v, q = re.size); for (let c = 0; c < 3; c++) { P.push(x.pos[v * 3 + c]); N.push(x.nrm[v * 3 + c]); } if (A) A.push(x.ao[v * 2], x.ao[v * 2 + 1]); } I.push(q); } return { ...x, pos: Float64Array.from(P), nrm: Float32Array.from(N), ao: A && Uint8Array.from(A), idx: Uint32Array.from(I) }; };
+  for (const x of F.prims.filter(q => q.name === 'seam')) { const on = [], rest = []; for (let t = 0; t < x.idx.length; t += 3) { const [a, b, c] = [0, 1, 2].map(k => [0, 1, 2].map(q => x.pos[x.idx[t + k] * 3 + q])), u = b.map((q, i) => q - a[i]), w = c.map((q, i) => q - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n); (l > 1e-14 && (out(n.map(q => q / l), a) || out(n.map(q => -q / l), a)) ? on : rest).push(t); }
+    F.prims = F.prims.filter(q => q !== x); if (rest.length) F.prims.push(sub(x, rest)); if (on.length) F.prims.push({ ...sub(x, on), line: true }); stat.door_band_tris = (stat.door_band_tris || 0) + on.length; }
+  for (const id of ['door_airstair', 'door_cargo', 'exit_hatch']) { const p = kept.find(q => q.id === id), r = G.outlineRim(p.prims.filter(x => /^paint_/.test(x.name)), out, 0.004, 0.0008); p.prims.push(...r); (stat.door_rim_tris || (stat.door_rim_tris = {}))[id] = G.triCount(r); if (!r.length) throw new Error('no outline: ' + id);
+    const c = chain(p), k = (c.length ? c[0].id : 'static') + (p.extras.show ? '#' + p.extras.show : ''); welds.get(k).push(...r); } }
 // panel lines out of the skins
 { const by = new Map(); for (const p of kept) { if (INTERIOR(p)) continue; const c = chain(p), k = (c.length ? c[0].id : 'static') + (p.extras.show ? '#' + p.extras.show : ''); if (!by.has(k)) by.set(k, []); by.get(k).push({ part: p, prims: p.prims.slice() }); } const F = []; for (const L of by.values()) F.push(...G.lines(L, { names: LINE_MATS, maxWidth: LINE_MAX }));
   stat.lines = F.length; stat.line_m = Math.round(F.reduce((a, f) => a + f.length, 0)); say('lines:', F.length, 'strips,', stat.line_m, 'm'); if (REPORT) for (const f of F) console.log('   ', JSON.stringify(f));
@@ -156,15 +164,22 @@ for (const L of welds.values()) stat.stitched = (stat.stitched || 0) + G.stitch(
 say('read', stat.source, 'triangles;', kept.length, 'parts kept; vertices moved to a shared edge position', stat.welded, ', added on open edges', stat.stitched, ', triangles split', stat.split);
 
 // ---------------------------------------------------------------- cabin and flight deck, and the doors' cabin side
+// steps, latches and jambs on the doors' cabin side go by the names of metals the outside has too: they get names of their own, by which the runtime counts them as cabin
+// (js/aircraft/models.js AC_MAT: lit through the windows, and not drawn edge-on, when they came through the door's skin as thin ticks at 30 m)
+const cabinMats = new Map(), cabinSide = (i) => { const m = json.materials[i]; if (m.alphaMode === 'BLEND' || AC_MAT({ name: m.name, cls: 'opaque' }) >= 22) return i; if (!cabinMats.has(i)) { cabinMats.set(i, json.materials.length); json.materials.push({ ...m, name: 'cabin_' + m.name }); } return cabinMats.get(i); };
+const outer = (x) => { if (x.name !== 'metal_dark' || G.triCount([x]) < 500) return false; for (let i = 0; i < x.pos.length; i += 3) { const y = x.pos[i + 1] - 1.85; if ((x.nrm[i] * x.pos[i] + x.nrm[i + 1] * y) / Math.hypot(x.pos[i], y) < 0.7) return false; } return true; };
 for (const p of kept) {
   const sel = INTERIOR(p) ? p.prims : DOOR.test(p.id) ? p.prims.filter(x => !DOOR_SKIN.test(x.name) && !x.line) : []; if (!sel.length) continue;
   const rest = p.prims.filter(x => !sel.includes(x)), before = G.triCount(sel); for (const x of sel) if (!x.ao) x.ao = new Uint8Array(x.pos.length / 3 * 2).fill(255);
   // surfaces of the doors with no baked light: between the walls, dark
   if (DOOR.test(p.id)) for (const x of sel) if (x.ao.every(v => v === 255)) x.ao.fill(40);
+  // (the release handle of each door is a patch on the outer skin, 1.2 mm proud: it keeps its metal)
+  if (DOOR.test(p.id)) for (const x of sel) { if (outer(x)) { (stat.door_handles || (stat.door_handles = [])).push(p.id); continue; } x.mat = cabinSide(x.mat); x.name = json.materials[x.mat].name; }
   const out = G.split(G.simplify(S, G.merge(sel), INT_ERR)); for (const x of out) { x.name = json.materials[x.mat].name; x.inside = true; }
   p.prims = [...rest, ...out]; stat.interior_before += before; stat.interior_after += G.triCount(out);
 }
-say('interior', stat.interior_before, '->', stat.interior_after);
+if (new Set(stat.door_handles).size !== 3) throw new Error('outer door handles: ' + stat.door_handles);
+say('interior', stat.interior_before, '->', stat.interior_after, '; handles on', stat.door_handles.join(', '));
 
 // ---------------------------------------------------------------- ambient visibility of the exterior; triangles no ray reaches
 const soup = (sel) => { const L = []; for (const p of kept) if (sel(p)) for (const x of p.prims) if (json.materials[x.mat].alphaMode !== 'BLEND' && !x.line) L.push(x); const o = new Float32Array(G.triCount(L) * 9); let k = 0; for (const x of L) for (const v of x.idx) { o[k++] = x.pos[v * 3]; o[k++] = x.pos[v * 3 + 1]; o[k++] = x.pos[v * 3 + 2]; } return o; };

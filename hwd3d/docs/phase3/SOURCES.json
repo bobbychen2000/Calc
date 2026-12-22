@@ -96,8 +96,8 @@
  "pc12_chase.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), low chase camera on runway 28L, 300 m past the threshold; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing; at rwy28L, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:31:14.529Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:03:00.949Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -127,8 +127,8 @@
  "pc12_cockpit.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: windshield and side windows over the flight deck; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:31:27.649Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:03:25.051Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -190,8 +190,8 @@
  "pc12_flaps40.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp, flaps fully down (the pivot clamps 40 to the type maximum); gear 1, flaps 40, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:31:36.523Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:03:41.653Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -221,8 +221,8 @@
  "pc12_front34.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 on the Green Ramp (overall shape, livery, glazing, shadow); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:31:47.941Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:04:09.083Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -252,8 +252,8 @@
  "pc12_gear_closeup.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right main gear (trailing link, leg door, side brace), radar pod; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:32:00.933Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:04:45.352Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -283,8 +283,8 @@
  "pc12_gear_half.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from below, 9 m up over 28L, gear half way (doors, legs, braces, round tyres); gear 0.5, flaps 15, 1700 rpm, 9 m up, pitch 6 deg, lights nav,beacon,strobe,landing; at rwy28L, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:32:15.562Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:05:21.421Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -345,8 +345,8 @@
  "pc12_lights_dusk.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), runway 28L at dusk from ahead / right: landing lights on the main legs, taxi light on the nose leg, position lights at the winglet tips; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing,taxi; at rwy28L, heading 135; time 2026-11-14T01:05:00Z.",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:33:18.924Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:06:58.087Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "22,2.4,9",
@@ -407,8 +407,8 @@
  "pc12_port.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), port profile on the Green Ramp (the newest pc12 model, OD5); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:32:26.042Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:05:40.571Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "-0.5,1.7,-24",
@@ -437,8 +437,8 @@
  "pc12_rear.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from straight behind on the Green Ramp; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:32:33.136Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:05:47.789Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "-32,1.7,0",
@@ -467,8 +467,8 @@
  "pc12_rear34.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp (tail, wing tips, nacelle / bullet fairing); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:32:41.685Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:05:58.913Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -498,8 +498,8 @@
  "pc12_side.jpg": {
   "caption": "PC12 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), starboard side on the Green Ramp (profile, windows, gear); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "PC12",
-  "model_sha256": "d24f25d212edfe8716972544397071ee064a57a0c7a670209d3167f9c9150d54",
-  "rendered_utc": "2026-12-22T13:32:52.160Z",
+  "model_sha256": "79f5211635cc21ab2f011a6872c25701d564db0650828bfdbeb7d88b90236b3d",
+  "rendered_utc": "2026-12-22T18:06:12.813Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -833,80 +833,80 @@
  "sf50_34.png": {
   "caption": "SF50 check render: 3/4 front, gear down, flaps up. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:07:33Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:41:21Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_34rear.png": {
   "caption": "SF50 check render: rear 3/4, flaps 39 deg (TCDS 100 %), ruddervators half pull, roll right 0.4, cabin door open. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:07:49Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:41:39Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_front.png": {
   "caption": "SF50 check render: front view, orthographic, gear down (track, height, V-tail and wing dihedral, upswept wing tips). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:07:19Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:41:05Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_gearup.png": {
   "caption": "SF50 check render: from below, gear retracted (mains inward into the wing, nose forward [inf: directions]). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:08:09Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:42:02Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_inlet.png": {
   "caption": "SF50 check render: close range dorsal inlet (raised D lip, heated lip finish), fan, cowl fillets into the spine. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:14:07Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:48:59Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_nose.png": {
   "caption": "SF50 check render: close range nose, windshield, cabin door, nose gear and lamp, cabin interior. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:10:59Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:45:01Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_od5_compare.jpg": {
-  "caption": "SF50 before (build 49242e41, rendered at the start of the OD5 round) and after it, and the PC-12, at the same four cameras (front 3/4, rear 3/4, nose, tail) on the Green Ramp, gear 1, flaps 0; time 2026-11-13T20:30Z (default, 12:30 PST). Rendered by dev/model_shot.mjs in the hwd3d renderer; the middle and right columns after the review of docs/phase3_models.md 16.9. No live traffic in view.",
+  "caption": "SF50 before (build 49242e41, rendered at the start of the OD5 round) and after it, and the PC-12, at the same four cameras (front 3/4, rear 3/4, nose, tail) on the Green Ramp, gear 1, flaps 0; time 2026-11-13T20:30Z (default, 12:30 PST). Rendered by dev/model_shot.mjs in the hwd3d renderer; the middle and right columns after docs/phase3_models.md 16.10. No live traffic in view.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:51:31Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T18:08:34Z",
   "made_by": "dev/model_shot.mjs (sheet assembled with PIL)",
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of own aircraft models (original liveries; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "sf50_side.png": {
   "caption": "SF50 check render: left side, orthographic, gear down, dimensioned (length, height, nose -> wing root LE, wheelbase). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:06:52Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:40:34Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_tail.png": {
   "caption": "SF50 check render: close range nacelle exhaust and mixer, V-tail, ruddervators and tabs, ventral fins / yaw SAS. Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:12:39Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:47:12Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
  "sf50_top.png": {
   "caption": "SF50 check render: top view, orthographic, dimensioned (span to the outermost tip point, nose -> root LE / TE, fuselage width). Rendered from the builder's meshes (tools/models/sf50/build_sf50.py build_parts) by the numpy z-buffer rasteriser tools/models/sf50/raster.py; blue = model vs a published value, orange = inferred.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:07:05Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:40:49Z",
   "made_by": "tools/models/sf50/render_checks.py",
   "licence": "Own render of an own model (this repository): no third-party geometry, texture or photo; original livery, no manufacturer logo, no registration (D1)."
  },
@@ -933,8 +933,8 @@
  "viewer_sf50_chase.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), low chase camera on runway 28L, 300 m past the threshold; gear 1, flaps 15, 1700 rpm, on the ground, lights nav,beacon,strobe,landing; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:27:41.357Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:29:43.953Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -964,8 +964,8 @@
  "viewer_sf50_fade.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 at a screen-door fade of alpha 0.5 (the shadow is dithered by the same alpha); gear 1, flaps 0, rotor stopped, on the ground, fade alpha 0.5; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:27:59.879Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:30:05.015Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -995,8 +995,8 @@
  "viewer_sf50_flaps40.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp, flaps fully down (the pivot clamps 40 to the type maximum); gear 1, flaps 40, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:28:11.801Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:30:18.025Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1026,8 +1026,8 @@
  "viewer_sf50_front.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from straight ahead on the Green Ramp; gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:28:21.305Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:30:25.251Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "22,1.3,0",
@@ -1056,8 +1056,8 @@
  "viewer_sf50_front34.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), front 3/4 on the Green Ramp (overall shape, livery, glazing, shadow); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:28:41.236Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:30:34.873Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1087,8 +1087,8 @@
  "viewer_sf50_gear_half.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), from below, 9 m up over 28L, gear half way (doors, legs, braces); gear 0.5, flaps 15, 1700 rpm, 9 m up, pitch 6 deg, lights nav,beacon,strobe,landing; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:28:57.497Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:30:46.710Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1118,8 +1118,8 @@
  "viewer_sf50_gearup_root_top.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), gear up, starboard wing root from above: nothing of the stowed leg shows through the upper skin; gear 0, flaps 0, rotor stopped, 9 m up; at rwy28L; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:29:09.863Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:31:00.092Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "1.6,3.2,2.6",
@@ -1148,8 +1148,8 @@
  "viewer_sf50_lights_dusk.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), runway 28L at dusk from ahead / right: landing and position lights behind the lens of the right wing tip; the lit lamp on the nose gear is hidden by the open gear door from here (light-flash phase pinned, lseed 0.378); gear 1, flaps 15, rotor stopped, on the ground, lights nav,strobe,landing,taxi; at rwy28L; time 2026-11-14T01:05:00Z.",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:30:48.381Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:32:38.037Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "15,1.8,6.5",
@@ -1179,8 +1179,8 @@
  "viewer_sf50_nacelle.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: dorsal nacelle from ahead / port (raised D inlet lip, cowl faired into the spine); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:29:25.631Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:31:12.651Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "2.6,3.4,-2.4",
@@ -1209,8 +1209,8 @@
  "viewer_sf50_rear34.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), rear 3/4 on the Green Ramp (tail, wing tips, nacelle / bullet fairing); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:29:41.732Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:31:24.746Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1240,8 +1240,8 @@
  "viewer_sf50_side.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), starboard side on the Green Ramp (profile, windows, gear); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:29:55.749Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:31:35.611Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": null,
@@ -1271,8 +1271,8 @@
  "viewer_sf50_tip_front.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right wing tip from ahead / outboard (short pointed upturn; position and landing lights behind one flush lens, pitot tube); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:30:08.573Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:31:49.612Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "3.0,2.3,8.2",
@@ -1301,8 +1301,8 @@
  "viewer_sf50_tip_rear.jpg": {
   "caption": "SF50 in the hwd3d renderer (SwiftShader, 1920x1080, MSAA 4, 4096 shadow cascades), close range: right wing tip from behind / outboard (the pointed, aft-raked upturn; strobe lens on its outboard face); gear 1, flaps 0, rotor stopped, on the ground; at ramp, heading 135; time 2026-11-13T20:30Z (default, 12:30 PST).",
   "model": "SF50",
-  "model_sha256": "24512936c3981e35e5c216e7401b5b32603db3650f6710f50ced2c7b9b1d389b",
-  "rendered_utc": "2026-12-22T13:30:20.897Z",
+  "model_sha256": "985f36f6a6664c6229154b5a0f2d6ae02c157c7647011a09dc73f3c6516a8011",
+  "rendered_utc": "2026-12-22T17:32:00.412Z",
   "made_by": "dev/model_shot.mjs",
   "params": {
    "eye": "-3.6,1.9,7.6",

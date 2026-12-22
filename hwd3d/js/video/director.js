@@ -110,7 +110,7 @@ class Director {
     H.qa.hideUI(true);
     this.frames = cfg.frames || null; this.cams = cfg.cams || null;
     this.fps = cfg.fps || 30; this.shutter = +cfg.shutter || 0; this.cuts = new Set(cfg.cuts || []);
-    H.setPost({ shutter: this.shutter });
+    H.setPost({ shutter: this.shutter, ev: +cfg.ev || 0 });
   }
   info() { return { hero: !!this.heroStats, heroStats: this.heroStats, frames: this.frames ? this.frames.length : 0, models: this.modelOk, off: this.off, lookahead: this.L, f: this.f, shutter: this.shutter, cuts: this.cuts.size }; }
   setCams(c) { this.cams = c; return true; }

@@ -43,7 +43,7 @@ const OUTD = path.resolve(ROOT, opt('out', job.out || `out/video/${job.case}`));
 if (!path.relative(path.join(ROOT, 'out'), OUTD).split(path.sep).every(p => p !== '..')) throw new Error('--out must be under hwd3d/out/ (gitignored)');
 const SNAP = path.join(OUTD, 'app');
 const FPS = job.fps || 30, [VW, VH] = job.size || [1920, 1080];
-const SEED = job.seed ?? VIDEO_SEED, SHUTTER = job.shutter ?? 0.5, MAXDEV = job.maxDevM ?? 0.01;
+const SEED = job.seed ?? VIDEO_SEED, SHUTTER = job.shutter ?? 0.5, EV = +opt('ev', job.ev ?? 0) || 0 /* exposure compensation, stops */, MAXDEV = job.maxDevM ?? 0.01;
 const OVO = { timeOnly: !!job.timeOnly, endDate: !!job.endDate };
 const T = (v) => typeof v === 'number' ? v : Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(v) ? v : v + 'Z');
 const P = (f) => path.join(OUTD, f);
@@ -80,7 +80,7 @@ async function snap() {
 }
 const scoutKey = (M) => sha256(JSON.stringify({ tree: M.tree, job: pick(job, ['type', 'event', 'runway', 'window', 'segments', 'end', 'fps', 'rampS', 'seed', 'preStep', 'models', 'pack']), seed: SEED }));
 const planKey = (sk, traceSha) => sha256(JSON.stringify({ sk, traceSha, job: pick(job, ['shots', 'size', 'gates', 'caption']) }));
-const stampOf = (pk) => sha256(JSON.stringify({ pk, size: [VW, VH], shutter: SHUTTER, overlay: OVO })).slice(0, 16);
+const stampOf = (pk) => sha256(JSON.stringify({ pk, size: [VW, VH], shutter: SHUTTER, overlay: OVO, ...(EV ? { ev: EV } : {}) })).slice(0, 16);
 
 // ---------------------------------------------------------------- pack + timeline
 function ensurePack() {
@@ -379,7 +379,7 @@ async function render({ dir = 'frames', range = null, quiet = false } = {}) {
   if (!todo.length) { log(`render: frames ${a}-${b} already on disk`); return { a, b, times: [] }; }
   const S = await openPage({ manifest: M }); const times = [], loads = []; let maxDev = 0, maxDevAt = null;
   try {
-    await installDirector(S, TL, { cams, cuts: C.cuts, shutter: SHUTTER });
+    await installDirector(S, TL, { cams, cuts: C.cuts, shutter: SHUTTER, ev: EV });
     S.check('boot');
     // skip ahead (state only) to the first frame to draw
     const first = todo[0]; const tk = Date.now();
