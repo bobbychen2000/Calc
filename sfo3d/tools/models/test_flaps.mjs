@@ -1,7 +1,8 @@
 // Flaps, slats and spoilers of the imported models (js/aircraft/highlift.js, highlift_table.js; states js/anim/config.js).
 //   up       every corner stays where it is; the wing looks as it did before the cut: height pictures of the model and of the cut
 //            model from above, below, behind and ahead (3 cm pixels): share of pixels in which one has a surface and the other has
-//            none (outline), and that differ by more than 1 cm (relief)
+//            none (outline: nothing may be lost; what is gained are see-through slits and open fairing ends of the model that the cut
+//            closes), and that differ by more than 1 cm (relief)
 //   out      no triangle joins two surfaces (so none is stretched: no spikes); turn and shift per 1/16 of the travel bounded; the
 //            fixed wing ahead of the flaps has no hole seen from above or below; no part of a flap stands above the skin ahead of its lip
 //   config   the lever / spoiler state does not depend on the frame step; the two film flights over the recorded traffic (needs
@@ -39,7 +40,7 @@ for (const key of only) {
   const P0 = at(0, 0); let d0 = 0; for (let i = 0; i < P0.length; i++) d0 = Math.max(d0, Math.abs(P0[i] - C.pos[i])); let x0 = 0, zm = 0; for (let i = 0; i < M.nv; i++) { x0 = Math.min(x0, M.pos[i * 3]); if (M.zone[i] === 0) zm = Math.max(zm, M.pos[i * 3 + 2]); }
   const zi = Math.min(...C.surfaces.map(q => q.el.z[0])) - 0.3, X0 = 0.8 * x0, X1 = 0.22 * x0;
   let out = 0, rel = 0, on = 0, gone = 0; const worst = []; for (const [name, V] of Object.entries(VIEWS)) { const B = V.u[0] ? [X0, X1, zi, zm + 0.1] : [zi, zm + 0.1, -7, 7], a = picture(M.pos, M.idx, V, B), b = picture(C.pos, C.idx, V, B); let o = 0, r = 0, k = 0, lost = 0; const at = new Map(); for (let i = 0; i < a.D.length; i++) { const p = a.D[i] > -1e8, q = b.D[i] > -1e8; if (p) k++; if (p !== q) { o++; if (p) lost++; if (process.env.WHERE) { const c = (B[0] + (i % a.W) * R).toFixed(0) + ',' + (B[2] + Math.floor(i / a.W) * R).toFixed(1); at.set(c, (at.get(c) || 0) + (p ? 1 : -1)); } } else if (p && Math.abs(a.D[i] - b.D[i]) > 0.01) r++; } out += o; rel += r; on += k; worst.push(`${name} ${o}/${r}`); gone += lost; if (process.env.WHERE) console.log('  ', key, name, 'lost', lost, 'of', o, [...at].sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 8).map(e => e.join(':')).join('  ')); }
-  ok(d0 < 1e-5 && out / on < 0.002 && rel / on < 0.02, `${key} up: corners move ${d0.toExponential(1)} m; outline differs in ${(100 * out / on).toFixed(3)} %, relief > 1 cm in ${(100 * rel / on).toFixed(2)} % of ${on} pixels; ${gone} pixels of the outline lost, ${out - gone} gained (${worst.join(', ')})`);
+  ok(d0 < 1e-5 && gone / on < 0.0001 && (out - gone) / on < 0.003 && rel / on < 0.02, `${key} up: corners move ${d0.toExponential(1)} m; outline differs in ${(100 * out / on).toFixed(3)} %, relief > 1 cm in ${(100 * rel / on).toFixed(2)} % of ${on} pixels; ${gone} pixels of the outline lost, ${out - gone} gained (${worst.join(', ')})`);
   // out
   let mix = 0; for (let t = 0; t < C.idx.length; t += 3) if (s[C.idx[t]] !== s[C.idx[t + 1]] || s[C.idx[t]] !== s[C.idx[t + 2]]) mix++; let turn = 0, shift = 0; for (const K of G.samples) for (let k = 1; k < K.length; k++) { turn = Math.max(turn, Math.abs(K[k][0] - K[k - 1][0]) * 180 / Math.PI); shift = Math.max(shift, Math.hypot(K[k][1] - K[k - 1][1], K[k][2] - K[k - 1][2])); }
   ok(!mix && turn < 14 && shift < 0.3, `${key} out: ${mix} triangles across two surfaces; at most ${turn.toFixed(1)} deg and ${shift.toFixed(2)} m per 1/${HL_STEPS} of the travel`);

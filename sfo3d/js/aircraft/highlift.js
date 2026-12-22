@@ -64,6 +64,8 @@ function partsOf(pos, zone, idx, nv) {
 }
 
 // outer skin of one wing half (|z|): topmost / lowest surface over a plan point, and the section contour by angle
+// a function of one number that is asked for the same few numbers again and again
+const memo = (f) => { const M = new Map(); return (z) => { let v = M.get(z); if (v === undefined) M.set(z, v = f(z)); return v; }; };
 class Skin {
   constructor(tris) {
     this.C = 0.3; this.g = new Map(); this.zb = new Map(); this.T = tris;
@@ -71,12 +73,15 @@ class Skin {
       for (let b = Math.floor(z0 / this.C); b <= Math.floor(z1 / this.C); b++) { let L = this.zb.get(b); if (!L) this.zb.set(b, L = []); L.push(i); for (let a = Math.floor(x0 / this.C); a <= Math.floor(x1 / this.C); a++) { const k = a * 65536 + b; let G = this.g.get(k); if (!G) this.g.set(k, G = []); G.push(i); } } });
   }
   hit(x, z, up) {
-    const G = this.g.get(Math.floor(x / this.C) * 65536 + Math.floor(z / this.C)); if (!G) return null; let best = null;
-    for (const i of G) { const [a, b, c] = this.T[i]; const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]); if (Math.abs(d) < 1e-9) continue;
-      const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d, w = 1 - u - v; if (u < -1e-5 || v < -1e-5 || w < -1e-5) continue;
-      const y = u * a[1] + v * b[1] + w * c[1]; if (best === null || (up ? y > best : y < best)) best = y; }
+    const G = this.g.get(Math.floor(x / this.C) * 65536 + Math.floor(z / this.C)); if (!G) return null; const F = this.F || this.flat(); let best = null;
+    for (let g = 0; g < G.length; g++) { const o = G[g] * 13; if (x < F[o + 9] || x > F[o + 10] || z < F[o + 11] || z > F[o + 12]) continue;
+      const cx = F[o + 6], cz = F[o + 8], d = (F[o + 5] - cz) * (F[o] - cx) + (cx - F[o + 3]) * (F[o + 2] - cz); if (d < 1e-9 && d > -1e-9) continue;
+      const u = ((F[o + 5] - cz) * (x - cx) + (cx - F[o + 3]) * (z - cz)) / d, v = ((cz - F[o + 2]) * (x - cx) + (F[o] - cx) * (z - cz)) / d, w = 1 - u - v; if (u < -1e-5 || v < -1e-5 || w < -1e-5) continue;
+      const y = u * F[o + 1] + v * F[o + 4] + w * F[o + 7]; if (best === null || (up ? y > best : y < best)) best = y; }
     return best;
   }
+  // corners and plan box of every triangle in one array (the plan box a hair wider, as the test above it allows)
+  flat() { const F = this.F = new Float64Array(this.T.length * 13); this.T.forEach(([a, b, c], i) => { const o = i * 13; F.set([a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]], o); const x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]), z0 = Math.min(a[2], b[2], c[2]), z1 = Math.max(a[2], b[2], c[2]), ex = (x1 - x0) * 3e-5, ez = (z1 - z0) * 3e-5; F.set([x0 - ex, x1 + ex, z0 - ez, z1 + ez], o + 9); }); return F; }
   // (a point a hair outside the outline takes the nearest skin inside)
   at(x, z, up) { let y = this.hit(x, z, up); for (let k = 1; y === null && k < 9; k++) y = this.hit(x + k * 0.01, z, up) ?? this.hit(x - k * 0.01, z, up) ?? this.hit(x, z - k * 0.01, up) ?? this.hit(x, z + k * 0.01, up); return y; }
   top(x, z) { return this.at(x, z, true); }
@@ -171,12 +176,13 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       // (z: what is cut; g: where the device really ends, when the model has a gap beside it: the cove runs through behind the gap)
       const [za, zb] = e.z, [ga, gb] = e.g || e.z, xU = line(e, e.up), xL = line(e, e.lo), zm = (ga + gb) / 2, S = e.id, parent = e.par ? e.par.id : 0;
       const sp = e.k === 'flap' || e.k === 'drop' ? el.filter(q => q.k === 'spoiler' && q.z[0] > za - 0.2 && q.z[1] < zb + 0.2) : [];
-      const hAt = (z) => { const x = Math.max(xU(z), xL(z)); return Math.max(0.05, skin.top(x, z) - skin.bot(x, z)); };
+      const hAt = memo((z) => { const x = Math.max(xU(z), xL(z)); return Math.max(0.05, skin.top(x, z) - skin.bot(x, z)); });
       const nx = e.nose ? line(e, e.nose) : (z) => Math.max(xU(z), xL(z)) + 0.3 * hAt(z);
       const wall = (z) => Math.max(nx(z), xL(z)) + 0.1 + 0.12 * hAt(z);
       const hinge = sp.length ? (z) => { const q = sp.find(q => z >= q.z[0] - 1e-6 && z <= q.z[1] + 1e-6) || sp.reduce((a, b) => (Math.min(Math.abs(a.z[0] - z), Math.abs(a.z[1] - z)) < Math.min(Math.abs(b.z[0] - z), Math.abs(b.z[1] - z)) ? a : b)); return line(q, q.hinge)(z); } : null;
       const deep = (z) => (hinge ? Math.max(hinge(z) + 0.05, wall(z)) : wall(z));
-      const floorY = (p) => { const z = p[2], xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = skin.bot(xw, z) ?? 0; return lerp(t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b), clamp((xh - p[0]) / (xh - xw), 0, 1)); };
+      const ends = memo((z) => { const xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = skin.bot(xw, z) ?? 0; return [xh, xw, t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b)]; });
+      const floorY = (p) => { const [xh, xw, y0, y1] = ends(p[2]); return lerp(y0, y1, clamp((xh - p[0]) / (xh - xw), 0, 1)); };
       const edU = [], edL = [];
       const next = [];
       for (const w of work) {
