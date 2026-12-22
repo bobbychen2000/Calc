@@ -32,7 +32,7 @@ for (const tier of process.argv.length > 2 ? process.argv.slice(2) : ['high', 'l
   // buildings and trees (data/terrain/city.bin, js/three/city.js): feet in the drawn ground, roofs above it, none on a carriageway or on the airfield
   if (tier === 'high' && fs.existsSync(path.join(ROOT, 'data', 'terrain', 'city.bin'))) {
     const F = await parseTerrainFile(await read('city')), S = F.S, CH = F.head.chunk, hd = S.head.data, xz = S.xz.data, Y = S.y.data, C = S.chunks.data; let h = 0, v = 0, n = 0, gap = 0, buried = 0, road = 0, apt = 0; const gaps = [], bur = []; const { polySDF } = await imp('js/world/terrain.js');
-    for (let c = 0; c < C.length; c += 5) for (let k = 0; k < C[c + 2]; k++) { const f = hd[h * 5], kind = f & 15, nr = f >> 5, n0 = hd[h * 5 + 1], nv = hd[h * 5 + 2], base = hd[h * 5 + 4] * 0.05 - 50; h += nr;
+    for (let c = 0; c < C.length; c += 5) for (let k = 0; k < C[c + 2]; k++) { const f = hd[h * 5], kind = f & 15, nr = f >> 5 & 1023, n0 = hd[h * 5 + 1], nv = hd[h * 5 + 2], base = hd[h * 5 + 4] * 0.05 - 50; h += nr;
       if (kind !== 5) { n++; let g = -1e9, top = -1e9, lo = 1e9, X = 0, Z = 0; for (let i = 0; i < n0; i++) { const x = F.head.x0 + C[c] * CH + xz[(v + i) * 2] / 10, z = F.head.z0 + C[c + 1] * CH + xz[(v + i) * 2 + 1] / 10, m = T.meshY(x, z); X += x / n0; Z += z / n0; g = Math.max(g, base - 0.3 - m); lo = Math.min(lo, m); top = Math.max(top, Y[v + i] * 0.05 - 50 - m); }
         if (g > 1) { gap++; gaps.push([r3(g), Math.round(X), Math.round(Z)]); } if (top < 1) { buried++; bur.push([r3(top), n0, Math.round(X), Math.round(Z)]); } if (B.at(X, Z) > lo - 3 && B.at(X, Z) > -100) road++; }
       v += nv; }

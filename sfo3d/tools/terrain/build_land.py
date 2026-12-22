@@ -8,7 +8,7 @@ USDA NAIP 2024 (public domain, flown 20 May 2024, 0.6 m) turned into an albedo m
   2 relief       the shading of the slopes is divided out (sun of the flight fitted on 4.3 M slope pixels: azimuth 127, elevation 63)
   3 shadows      house and tree shadows are lifted to 60 % of the open ground's level in the town (the scene has its own sun)
   4 season       annual grassland is green in May and dead in November: the tone of herbaceous pixels outside watered land (golf, cemeteries, pitches; OSM) moves
-                 to dry grass, keeping the measured light / dark pattern; evergreen scrub and trees keep their colour, slightly duller (inferred)
+                 to dry grass, keeping the measured light / dark pattern; evergreen scrub and trees keep their colour, slightly duller; watered lawn a little greener (inferred)
   5 water        flat (the water surface is drawn above it)
 Stored as sqrt(albedo) in 8 bits. usage: build_land.py [preview dir]"""
 import sys, time
@@ -58,6 +58,7 @@ def main():
         soil = smooth(.02, -.12, nd)                       # bare ground, trails and rock keep their own colour
         dry = Y * (1.65 - .60 * smooth(.12, .3, Y)) ; t = (herb * (1 - .7 * soil))[..., None]; A = A * (1 - t) + (dry[..., None] * TAN) * t
         t = (np.maximum(hill, .6 * town * woody) * (1 - herb) * woody)[..., None]; Yv = (A @ LUM)[..., None]; A = A * (1 - t) + (A * .72 + Yv * np.array([.30, .27, .17], np.float32)) * .93 * t
+        t = (watered * smooth(.04, .22, nd))[..., None]; A *= 1 - t * np.array([.10, -.04, .14], np.float32)      # watered lawn: the haze of the flight took part of its green (inferred)
         A[..., :] = np.clip(A, .006, .62)
         # water
         sea = np.where(inN, look(sea_near, NEAR, 5, 5, cv2.INTER_LINEAR), look(mid, MID, 10, 10, cv2.INTER_LINEAR)) < -.35; sea |= np.isin(cls, (C['sea'], C['lake'])); sea = cv2.erode(sea.astype(np.uint8), np.ones((max(1, int(16 / s)) | 1,) * 2, np.uint8)); t = g(sea.astype(np.float32), 4.0)[..., None]

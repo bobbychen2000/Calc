@@ -44,10 +44,11 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
 - Season: the flight is from May, the film from November. Herbaceous ground that is not watered (golf, cemeteries and pitches in OSM) is moved to the tone of dry
   grass, keeping its measured light and dark pattern. Inferred. Class means in the climb corridor: grass 0.15, scrub 0.12, trees 0.09.
 - Cars and long shadows in the images are those of the flight: parked and moving cars are part of the ground picture and do not move.
-- Buildings: 106,731 OSM footprints; height and roof (flat, gable, hip) fitted to the lidar survey of 2023 for 103,980 (`obs`), tagged or typical height for the rest (`inf`).
-  758 footprints without a return on surveyed ground are not drawn. Outside the near window only footprints >= 500 m2. Nothing inside the airport.
+- Buildings: 107,492 OSM footprints; height and roof (flat, gable, hip) fitted to the lidar survey of 2023 for 104,737 (`obs`), tagged or typical height for the rest (`inf`).
+  765 footprints without a return on surveyed ground are not drawn. Outside the near window only footprints >= 500 m2. Inside the airport 764 buildings that have no model
+  of their own; the page leaves out any that gets one in `data/buildings3d/integration.js`.
   Roofs take their colour from the images; walls, windows and doors are inferred.
-- Trees: 197,113 crowns (local maxima of the lidar surface, green in NAIP) in the climb corridor; elsewhere the images show them flat.
+- Trees: 197,116 crowns (local maxima of the lidar surface, green in NAIP) in the climb corridor; elsewhere the images show them flat.
 - Motorways: surface tone from the images averaged over 5 m (which stretch is concrete, which asphalt). An edge line stops where it runs inside the lanes of another way at
   its level; between two edge lines that part lies a gore of at most 160 m. Its position follows the OSM topology, chevrons (only at carriageways with 3 lanes or more) are inferred.
 

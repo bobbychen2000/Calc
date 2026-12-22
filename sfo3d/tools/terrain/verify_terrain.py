@@ -127,13 +127,15 @@ def main():
 
 def city_checks(check):
     """data/terrain/city.bin and the land images"""
+    import shapely
     from shapely import contains_xy
     if not have(os.path.join(OUT, 'city.bin')) or not have(os.path.join(OUT, 'land.json')): return
     HC, SC = pack.read(os.path.join(OUT, 'city.bin')); st = HC['stats']; n = st['obs'] + st['inf']; check('buildings: height and roof measured in the lidar for >= 95 % (rest tagged or typical height, flag inf)', st['obs'] / n >= .95, f"obs {st['obs']}, inf {st['inf']}, not drawn because nothing stood there in 2023: {st['nodata']}")
     hd = SC['head'].reshape(-1, 5); ch = SC['chunks'].reshape(-1, 5); xz = SC['xz'].reshape(-1, 2) / 10.; h = v = 0; P = []
     for c in ch:
-        for _ in range(c[2]): f = hd[h]; q = xz[v:v + f[2]].mean(0); P.append((HC['x0'] + c[0] * HC['chunk'] + q[0], HC['z0'] + c[1] * HC['chunk'] + q[1])); h += f[0] >> 5; v += f[2]
-    P = np.array(P); check('buildings: none inside the airport (own models there)', contains_xy(airport_land().buffer(-15), P[:, 0], P[:, 1]).sum() == 0, f'{len(P)} solids, sections read to the end: {h == len(hd) and v == len(xz)}')
+        for _ in range(c[2]): f = hd[h]; q = xz[v:v + f[2]].mean(0); P.append((HC['x0'] + c[0] * HC['chunk'] + q[0], HC['z0'] + c[1] * HC['chunk'] + q[1], f[0] >> 15, f[0] & 15)); h += f[0] >> 5 & 1023; v += f[2]
+    P = np.array(P); inside = contains_xy(airport_land().buffer(-15), P[:, 0], P[:, 1]); own = shapely.STRtree([g for n, g in airport_buildings()]); q = shapely.points(P[inside & (P[:, 3] != 5), :2]); dup = len(own.query(q, 'intersects')[0])
+    check('buildings inside the airport: all flagged, none on a building with its own model (roof units: js/three/city.js skips them there)', P[inside, 2].all() and dup == 0, f'{int(inside.sum())} solids inside, {len(P)} in all, sections read to the end: {h == len(hd) and v == len(xz)}')
     L = json.load(open(os.path.join(OUT, 'land.json'))); cem = [(t.get('name'), g) for t, g, i in polys('landuse') if t.get('landuse') == 'cemetery' or t.get('amenity') == 'grave_yard'] if osm('landuse') else []
     im = {}; out = []
     def look(x, z):

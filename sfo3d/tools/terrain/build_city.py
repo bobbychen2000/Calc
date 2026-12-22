@@ -7,7 +7,9 @@ Buildings  OSM footprints (ODbL). Height and roof shape are measured in the 3DEP
            without any roof point where the survey covers the ground is not drawn (not built in 2023 or gone).
 Trees      crown tops = local maxima of the lidar surface above ground, 3 - 45 m, green in NAIP 2024, outside footprints and carriageways; crown radius from the
            drop of the surface around the top. Measured one by one inside TREES; the images show the others.
-Excluded   everything inside the airport (own models) and footprints on a motorway.
+Airport    buildings inside the airport without a model of their own are drawn too (West Field, north field, United base; lidar height required). Up to 800 m around
+           the airport the flag AIRPORT is set: js/three/city.js leaves these out wherever data/buildings3d/integration.js has a footprint, so a building modelled later does not stand there twice. No trees inside the airport.
+Excluded   footprints on a motorway.
 usage: build_city.py [preview.png]"""
 import sys, time
 from scipy import ndimage
@@ -17,7 +19,7 @@ import pack
 from build_cover import CLASSES
 
 HAG = os.path.join(WORK, 'hag'); FULL = [-12600.0, -9600.0, 5600.0, 11520.0]; TREES = [-10200.0, -6800.0, 1800.0, 3200.0]; CH = 600.0
-F_INF, KIND = 1, ['house', 'flats', 'works', 'office', 'civic', 'unit']
+F_INF, F_APT, KIND = 1, 1 << 15, ['house', 'flats', 'works', 'office', 'civic', 'unit']
 
 
 def lod_y(x, z, D={}):
@@ -96,7 +98,8 @@ def mesh(P, best, fr):
 
 def main():
     t0 = time.time(); T = lambda m: print(f'{time.time() - t0:6.1f} s  {m}', flush=True)
-    land = airport_land().buffer(-2); BL = polys('buildings'); T(f'{len(BL)} footprints'); LU = polys('landuse'); full = box(*FULL)
+    I3 = js_data('data/buildings3d/integration.js', 'B3D_INTEGRATION')['physics']; own = [g for _, g in airport_buildings()] + [Polygon(r[0]).buffer(0) for r in I3['rings']]; OW = shapely.STRtree(own)
+    land = airport_land().buffer(-2); around = land.buffer(800); BL = polys('buildings'); T(f'{len(BL)} footprints'); LU = polys('landuse'); full = box(*FULL)
     M = [(LineString(way_xz(e)), e['tags']) for e in osm('motorways') if e['tags'].get('highway') in ('motorway', 'motorway_link', 'trunk') and 'tunnel' not in e['tags']]; mway = shapely.STRtree([g.buffer(4) for g, t in M])
     cov = np.load(os.path.join(WORK, 'cover.npz')); cN, cM_ = cov['c0'], cov['c1']
     def cls(x, z): return CLASSES[cN[int((z - NEAR[1]) / (NEAR[3] - NEAR[1]) * 4096), int((x - NEAR[0]) / (NEAR[2] - NEAR[0]) * 4096)]] if NEAR[0] < x < NEAR[2] and NEAR[1] < z < NEAR[3] else CLASSES[cM_[int((z - MID[1]) / 20), int((x - MID[0]) / 20)]]
@@ -105,15 +108,16 @@ def main():
         for P in rings(g):
             if P.area < 16: stat['tiny'] += 1; continue
             c = P.representative_point()
-            if land.contains(c): stat['airport'] += 1; continue
+            apt = land.contains(c)
+            if apt and P.area < 40 or shapely.union_all([own[k].intersection(P) for k in OW.query(P)]).area > .15 * P.area: stat['airport'] += 1; continue
             if not full.contains(c) and P.area < 500: stat['far_small'] += 1; continue
             if any(mway.geometries[k].intersection(P).area > .15 * P.area for k in mway.query(P)) and t.get('building') != 'bridge': stat['motorway'] += 1; continue
             P = P.simplify(.25)
             if P.geom_type != 'Polygon' or P.area < 14: stat['tiny'] += 1; continue
-            S.append((t, shapely.geometry.polygon.orient(P), i))
+            S.append((t, shapely.geometry.polygon.orient(P), i, apt, around.contains(c)))
     T(f'{len(S)} kept; {stat}')
     # lidar points per footprint, crown maxima per tile
-    meta = json.load(open(os.path.join(HAG, 'meta.json'))); W0, TS = meta['win'], meta['tile']; G = shapely.STRtree([p for _, p, _ in S]); PT = {}; trees = []; seen = {}
+    meta = json.load(open(os.path.join(HAG, 'meta.json'))); W0, TS = meta['win'], meta['tile']; G = shapely.STRtree([q[1] for q in S]); PT = {}; trees = []; seen = {}
     roads = [way_xz(e) for e in osm('motorways')] + [way_xz(e) for e in osm('streets') if e['tags'].get('highway') not in ('service', 'footway', 'path', 'track')]; RT = shapely.STRtree([LineString(r) for r in roads if len(r) > 1])
     for tj in range(meta['nz']):
         for ti in range(meta['nx']):
@@ -144,8 +148,8 @@ def main():
         T(f'lidar row {tj}: {len(PT)} footprints with points, {sum(map(len, trees))} trees')
     TR = np.vstack(trees); inland = shapely.contains_xy(land, TR[:, 0], TR[:, 1]); TR = TR[~inland]
     # buildings
-    OUT_, cnt = [], dict(obs=0, inf=0, nodata=0, flat=0, gable=0, hip=0, units=0, failed=0); rng = np.random.default_rng(3); hh = []
-    for k, (t, P, i) in enumerate(S):
+    OUT_, cnt = [], dict(airport=0, obs=0, inf=0, nodata=0, flat=0, gable=0, hip=0, units=0, failed=0); rng = np.random.default_rng(3); hh = []
+    for k, (t, P, i, apt, near_) in enumerate(S):
         p = np.vstack(PT[k]) if k in PT else np.zeros((0, 4)); c = P.representative_point(); g = lod_y(np.asarray(P.exterior.coords)[:, 0], np.asarray(P.exterior.coords)[:, 1]); gm = float(np.median(g)); cl = cls(c.x, c.y); flag = 0
         need = 8 if P.area > 60 else 5
         if len(p) >= need and np.median(p[:, 3]) > 1.9:
@@ -157,7 +161,7 @@ def main():
             if hv is None and t.get('building:levels'):
                 try: hv = float(t['building:levels']) * 3.2 + 1
                 except ValueError: pass
-            if hv is None and (P.area > 45 and seen.get(k)): cnt['nodata'] += 1; continue   # surveyed ground, nothing standing on it
+            if apt or hv is None and (P.area > 45 and seen.get(k)): cnt['nodata'] += 1; continue   # surveyed ground, nothing standing on it
             best = (0, 0, gm + (hv or (3.2 if P.area < 60 else 5.5)), 0.0); fr = frame(P); flag = F_INF; cnt['inf'] += 1
         h = best[2] - gm
         if h > 200 or h < 1.5: continue
@@ -166,7 +170,7 @@ def main():
         r = mesh(P, best, fr)
         if r is None: r = mesh(P.buffer(0).simplify(.6), (0, 0, best[2] if best[0] in (0,) else best[2] - (best[3] * fr[3] * .5 if best[0] == 1 else 0), 0.0), fr)
         if r is None or not len(r[4]) or len(r[1]) > 1500: cnt['failed'] += 1; continue
-        cnt[('flat', 'gable', 'gable', 'hip')[best[0]]] += 1; hh.append(h); OUT_.append((c.x, c.y, kind, flag, r, float(g.min()) - .5))
+        cnt[('flat', 'gable', 'gable', 'hip')[best[0]]] += 1; hh.append(h); OUT_.append((c.x, c.y, kind, flag, r, float(g.min()) - .5, near_)); cnt['airport'] += bool(apt)
         # roof units: points well above a flat roof
         if best[0] == 0 and A > 300 and not flag and len(p) > 40:
             m = (p[:, 2] > best[2] + 1.3) & (p[:, 2] < best[2] + 14); b = P.bounds; s = 2.0; nx, nz = int((b[2] - b[0]) / s) + 2, int((b[3] - b[1]) / s) + 2; B = np.zeros((nz, nx), np.uint8); ii, jj = ((p[m, 0] - b[0]) / s).astype(int), ((p[m, 1] - b[1]) / s).astype(int); B[jj, ii] = 1; lab, nl = ndimage.label(B, np.ones((3, 3)))
@@ -176,7 +180,7 @@ def main():
                 pp = p[m][q]; R = shapely.MultiPoint(pp[:, :2]).buffer(.5).minimum_rotated_rectangle.intersection(P)
                 if R.geom_type != 'Polygon' or R.area < 9 or R.area > .8 * A: continue
                 yy = float(np.percentile(pp[:, 2], 70)); r2 = mesh(shapely.geometry.polygon.orient(R.simplify(.3)), (0, 0, yy, 0.0), frame(R))
-                if r2 is not None and len(r2[4]): OUT_.append((c.x, c.y, 5, 0, r2, best[2] - .3)); cnt['units'] += 1
+                if r2 is not None and len(r2[4]): OUT_.append((c.x, c.y, 5, 0, r2, best[2] - .3, near_)); cnt['units'] += 1
     T(f'{len(OUT_)} solids: {cnt}; height p10 / 50 / 90 / 99.9 {np.round(np.percentile(hh, [10, 50, 90, 99.9]), 1)}')
     # packing: solids sorted by chunk; positions in dm from the chunk corner, heights as height codes of the terrain (5 cm)
     ox, oz = WIN_[0], WIN_[1]; ck = lambda x, z: (int((z - oz) // CH), int((x - ox) // CH)); OUT_.sort(key=lambda b: ck(b[0], b[1])); chunks = []; hd, vx, vy, tri = [], [], [], []
@@ -184,7 +188,7 @@ def main():
         c = ck(b[0], b[1])
         if not chunks or chunks[-1][:2] != [c[1], c[0]]: chunks.append([c[1], c[0], 0, 0, 0])
         chunks[-1][2] += 1; rr, L, y, n0, tr = b[4]; chunks[-1][3] += len(L); chunks[-1][4] += len(tr); cx, cz = ox + c[1] * CH, oz + c[0] * CH
-        hd.append([b[2] | b[3] << 4 | len(rr) << 5, n0, len(L), len(tr), pack.quant(b[5])]); hd += [[n, 0, 0, 0, 0] for n in rr[:-1]] if len(rr) > 1 else []
+        hd.append([b[2] | b[3] << 4 | len(rr) << 5 | (F_APT if b[6] else 0), n0, len(L), len(tr), pack.quant(b[5])]); hd += [[n, 0, 0, 0, 0] for n in rr[:-1]] if len(rr) > 1 else []
         vx.append(np.round((L - [cx, cz]) * 10)); vy.append(pack.quant(y)); tri.append(tr.ravel())
     tc = np.floor((TR[:, 1] - oz) / CH).astype(int) * 1000 + np.floor((TR[:, 0] - ox) / CH).astype(int); o = np.argsort(tc, kind='stable'); TR, tc = TR[o], tc[o]; u, n = np.unique(tc, return_counts=True); tch = np.column_stack([u % 1000, u // 1000, n])
     txz = np.column_stack([np.round((TR[:, 0] - ox - (tc % 1000) * CH) * 10), np.round((TR[:, 1] - oz - (tc // 1000) * CH) * 10)]); col = np.round(np.sqrt(0.60 * np.clip((TR[:, 4:7] - 8) / 247, 0, 1) ** 2.5) * 255); size = np.column_stack([np.clip(np.round(TR[:, 2] * 5), 1, 255), np.clip(np.round(TR[:, 3] * 20), 1, 255)])
@@ -193,7 +197,7 @@ def main():
                 ('tchunks', 'i32', tch, {}), ('txz', 'u16', txz, {}), ('tsize', 'u8', size, {}), ('tcol', 'u8', col, {})])
     np.savez(os.path.join(WORK, 'city_trees.npz'), t=TR); T(f'{len(TR)} trees, height p10 / 50 / 90 {np.round(np.percentile(TR[:, 2], [10, 50, 90]), 1)}, radius {np.round(np.percentile(TR[:, 3], [10, 50, 90]), 1)}')
     if len(sys.argv) > 1:
-        w = [-3700, -2400, -2700, -1650]; s = .5; im = window(w, s, 'naip06')[..., 2::-1].copy(); f = lambda c: np.round(((np.asarray(c) - [w[0], w[1]]) / s - .5) * 16).astype(np.int32); colr = [(0, 255, 255), (0, 255, 0), (255, 0, 255), (255, 0, 0), (255, 255, 0), (0, 0, 255)]
+        w = [-2350, -2250, -1050, -200]; s = .7; im = window(w, s, "naip12")[..., 2::-1].copy(); f = lambda c: np.round(((np.asarray(c) - [w[0], w[1]]) / s - .5) * 16).astype(np.int32); colr = [(0, 255, 255), (0, 255, 0), (255, 0, 255), (255, 0, 0), (255, 255, 0), (0, 0, 255)]
         for b in OUT_:
             if w[0] < b[0] < w[2] and w[1] < b[1] < w[3]:
                 L, tr = b[4][1], b[4][4]

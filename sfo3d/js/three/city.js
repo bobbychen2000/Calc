@@ -7,6 +7,7 @@
 import { THREE, TSL } from './lib.js';
 import { landAt, landTexture } from './ground.js';
 import { HQ, H0 } from '../world/terrain_data.js';
+import { B3D_INTEGRATION } from '../../data/buildings3d/integration.js';   // footprints of the airport's own building models
 const { Fn, attribute, varying, vec2, vec3, vec4, float, texture, max, min, mod, floor, fract, abs, fwidth, positionWorld, clamp, mix, step, smoothstep, normalize, cross, dFdx, dFdy, normalWorld, positionLocal, length, select, sin } = TSL;
 
 export const CITY_RANGE = { ultra: { small: 9000, large: 20000, tree: 5000, near: 900 }, high: { small: 5200, large: 16000, tree: 3200, near: 520 }, medium: { small: 2600, large: 8000, tree: 1300, near: 250 }, low: { small: 1000, large: 3500, tree: 0, near: 0 }, lite: { small: 0, large: 2500, tree: 0, near: 0 } };
@@ -27,7 +28,8 @@ export class City {
     for (let c = 0; c < C.length; c += 5) {
       const ox = F.head.x0 + C[c] * CH, oz = F.head.z0 + C[c + 1] * CH, B = [new Buf(), new Buf()];
       for (let k = 0; k < C[c + 2]; k++) {
-        const f = hd[h * 5], kind = f & 15, nr = f >> 5, n0 = hd[h * 5 + 1], n = hd[h * 5 + 2], nt = hd[h * 5 + 3], base = hd[h * 5 + 4] * HQ + H0; const rings = []; let left = n0; for (let i = 1; i < nr; i++) { rings.push(hd[(h + i) * 5]); left -= hd[(h + i) * 5]; } rings.push(left); h += nr;
+        const f = hd[h * 5], kind = f & 15, nr = f >> 5 & 1023, n0 = hd[h * 5 + 1], n = hd[h * 5 + 2], nt = hd[h * 5 + 3], base = hd[h * 5 + 4] * HQ + H0; const rings = []; let left = n0; for (let i = 1; i < nr; i++) { rings.push(hd[(h + i) * 5]); left -= hd[(h + i) * 5]; } rings.push(left); h += nr;
+        if (f >> 15) { let x = ox, z = oz; for (let i = 0; i < n0; i++) { x += xz[(v + i) * 2] / 10 / n0; z += xz[(v + i) * 2 + 1] / 10 / n0; } if (modelled(x, z)) { v += n; t += nt * 3; if (kind !== 5) id++; continue; } }
         let top = 0, lo = 1e9; for (let i = 0; i < n; i++) { const y = Y[v + i] * HQ + H0; if (y > top) top = y; if (i < n0 && y < lo) lo = y; } if (kind !== 5) id++;
         const G = B[kind === 0 || kind === 5 && top - base < 4 ? 0 : 1], r = hash(id), pal = kind === 0 ? HOUSE : kind === 1 ? HOUSE : kind === 2 ? WORKS : OFFICE; const w = kind === 5 ? [.42, .42, .41] : pal[Math.floor(r * pal.length)], g = 0.68 + 0.24 * hash(id + 7919);
         const flat = top - lo < 0.12 && kind > 0, par = flat ? (kind === 5 ? 0 : 0.7) : 0, seed = Math.floor(hash(id + 104729) * 255), foot = kind === 5 ? base : footOf(T, xz, v, n0, ox, oz, base), col = [w[0] * g, w[1] * g, w[2] * g]; const a = G.n;
@@ -49,16 +51,21 @@ export class City {
         let a = (K[o * 3] / 255) ** 2, b = (K[o * 3 + 1] / 255) ** 2, d = (K[o * 3 + 2] / 255) ** 2; const Y = Math.max(.02, .3 * a + .6 * b + .1 * d), g = Math.min(.105, Math.max(.05, Y * 1.1)) / Y; a *= g; b *= g; d *= g; const m = Math.max(a, b * .72); im.setColorAt(i, col.setRGB(Math.min(m, b * 1.12), Math.max(b, .045), Math.min(d, b * .68))); }
       const box = new THREE.Box3(new THREE.Vector3(-8, lo, -8), new THREE.Vector3(CH + 8, top, CH + 8)); im.boundingBox = box; im.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       const L = lods.map((g, k) => { if (!k) return im; const m = new THREE.InstancedMesh(g, mat, n); m.instanceMatrix = im.instanceMatrix; m.instanceColor = im.instanceColor; m.boundingBox = box; m.boundingSphere = im.boundingSphere; return m; });
-      for (const m of L) { m.position.set(ox, 0, oz); m.updateMatrix(); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; m.name = 'city-trees'; m.visible = false; this.group.add(m); }
+      for (const m of L) { m.position.set(ox, 0, oz); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = m !== L[2]; m.name = 'city-trees'; m.visible = false; this.group.add(m); }
       this.chunks.push({ L, x: ox + CH / 2, y: (lo + top) / 2, z: oz + CH / 2, r: this.R.tree, near: this.R.near }); this.nTree += n;
     }
   }
   update(P) {
     if (!P) return; const x = P[0] !== undefined ? P[0] : P.x, y = P[1] !== undefined ? P[1] : P.y, z = P[2] !== undefined ? P[2] : P.z;
-    for (const c of this.chunks) { const d = Math.hypot(x - c.x, z - c.z, (y - (c.y || 40)) * .7) ; const on = d < c.r + 420; if (c.L) { const k = !on ? -1 : d < c.near * .45 + 420 ? 0 : d < c.near * 2 + 420 ? 1 : 2; c.L.forEach((m, i) => { m.visible = i === k; }); } else c.m.visible = on; }
+    for (const c of this.chunks) { const d = Math.hypot(x - c.x, z - c.z, (y - (c.y || 40)) * .7) ; const on = d < c.r + 420; if (c.L) { const k = !on ? -1 : d < c.near * .45 + 420 ? 0 : d < c.near * 2 + 420 ? 1 : 2; c.L.forEach((m, i) => { m.visible = i === k; }); } else { c.m.visible = on; c.m.castShadow = d < (c.m.name === 'city-small' ? 2400 : 6000); } }   // (no shadows from what is a few pixels high: a fifth of the cost)
   }
 }
 
+// is there a model of its own at (x, z)? (outer rings of all assets, boxes of the landside units except the AirTrain)
+function modelled(x, z) {
+  for (const [r] of B3D_INTEGRATION.physics.rings) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; if (c) return true; }
+  return B3D_INTEGRATION.units.landside.some(({ unit, box: b }) => !/^airtrain/.test(unit) && x > b[0] && x < b[3] && z > b[2] && z < b[5]);
+}
 // foot of a building: under the lowest drawn ground along its outline (the mesh is coarser than the survey on slopes)
 export function footOf(T, xz, v, n0, ox, oz, base) { let g = base - 0.3; for (let i = 0; i < n0; i++) { const y = T.meshY(ox + xz[(v + i) * 2] / 10, oz + xz[(v + i) * 2 + 1] / 10) - 0.3; if (y < g) g = y; } return g; }
 
@@ -94,7 +101,7 @@ function buildingMaterial(world, { noiseTex, night, Q }) {
     const px = length(fwidth(wp)).toVar(); const grain = texture(noiseTex, wp.xz.mul(.31)).r.mul(.5).add(texture(noiseTex, wp.xz.mul(1.3)).g.mul(.5)).sub(.5).mul(float(1).sub(smoothstep(.15, .8, px))).mul(.35).add(1);
     const roof0 = (land ? landAt(land, wp.xz).rgb : vec3(.3, .29, .27)).mul(grain).toVar();
     // white membrane roofs are clipped in the survey: soiling and ponding stains at 60, 14 and 4 m (inferred)
-    const st = texture(noiseTex, wp.xz.mul(.0042)).r.mul(.45).add(texture(noiseTex, wp.xz.mul(.018).add(.37)).g.mul(.35)).add(texture(noiseTex, wp.xz.mul(.066)).b.mul(.2)); const roofC = roof0.mul(mix(vec3(1), mix(vec3(.60, .585, .55), vec3(1.02), smoothstep(.36, .62, st)), smoothstep(.30, .46, roof0.g)));
+    const st = texture(noiseTex, wp.xz.mul(.0042)).r.mul(.45).add(texture(noiseTex, wp.xz.mul(.018).add(.37)).g.mul(.35)).add(texture(noiseTex, wp.xz.mul(.066)).b.mul(.2)); const roofC = roof0.mul(mix(vec3(1), mix(vec3(.80, .79, .765), vec3(1.0), smoothstep(.25, .75, st)), smoothstep(.30, .46, roof0.g)));
     // wall coordinates: along the wall, height above the ground at the foot
     const tx = normalize(vec2(N.z.negate(), N.x).add(vec2(1e-5, 0))); const u = wp.x.mul(tx.x).add(wp.z.mul(tx.y)).toVar(), h = wp.y.sub(H.x).toVar(); const col = W.xyz.mul(W.xyz).toVar(); const fu = max(fwidth(u), 1e-3), fh = max(fwidth(h), 1e-3);
     // box-filtered periodic bar: share of the pixel inside [a, b] of a pattern of period P
