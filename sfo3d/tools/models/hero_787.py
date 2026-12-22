@@ -246,15 +246,20 @@ def fan(G, zc):
             d = (P[:, 0] - P[:, nu - 1]) * (1 if s == 0 else -1); G.add(E, np.repeat(d[:, None], 2, 1), grid_tris(nr, 2), 'bladele' if s == 0 else 'blade', 2)
         cap = np.concatenate([[P[-1].mean(0)], P[-1], P[-1][:1]]); G.add(cap, np.repeat([[0, math.cos(k * 2 * np.pi / N_BLADE), math.sin(k * 2 * np.pi / N_BLADE)]], len(cap), 0),
             [(0, i, i + 1) for i in range(1, n + 1)], 'blade', 2)
-    # hub: elliptic-conical spinner with the white spiral painted by triangles that follow it (no texture), then a cylinder
+    # hub: elliptic-conical spinner, then a cylinder; the white spiral (inf) is a ribbon 3 mm above it, 3 deg per step, pointed at the ends
     nt = 72; ph = np.linspace(0, 2 * np.pi, nt + 1)
-    s = np.concatenate([np.linspace(0, 1, 27) ** 1.1, [1.06, 1.35]]); xs = -18.40 - 0.72 * np.minimum(s, 1.0); xs[-2] = -19.18; xs[-1] = -19.46
-    rs = 0.485 * np.sqrt(np.clip(1 - (1 - np.minimum(s, 1)) ** 1.75, 0, 1)); rs[-2:] = (0.488, 0.488)
-    tw = -np.radians(300) * np.clip(s / 0.72, 0, 1) ** 0.9                  # the grid itself is twisted: the spiral's edges are grid lines
-    A = ph[None] + tw[:, None]; P = np.stack([np.repeat(xs[:, None], nt + 1, 1), YC + rs[:, None] * np.cos(A), zc + rs[:, None] * np.sin(A)], -1)
+    xr = lambda s: (-18.40 - 0.72 * np.minimum(s, 1.0), 0.485 * np.sqrt(np.clip(1 - (1 - np.minimum(s, 1)) ** 1.75, 0, 1)))
+    s = np.concatenate([np.linspace(0, 1, 27) ** 1.1, [1.06, 1.35]]); xs, rs = xr(s); xs[-2:] = (-19.18, -19.46); rs[-2:] = (0.488, 0.488)
+    P = np.stack([np.repeat(xs[:, None], nt + 1, 1), YC + rs[:, None] * np.cos(ph), zc + rs[:, None] * np.sin(ph)], -1)
     N = grid_normals(P, True); ax = np.stack([np.full(P.shape[:2], 0.25), P[..., 1] - YC, P[..., 2] - zc], -1); N *= np.sign((N * ax).sum(-1).mean()); N[0] = (1, 0, 0)
-    T = grid_tris(len(s), nt + 1); row = T.min(1) // (nt + 1); cl = T.min(1) % (nt + 1); white = (cl < 5) & (row >= 2) & (s[row] < 0.70)
-    G.add(P, N, T[~white], 'spinner', 2); G.add(P, N, T[white], 'swirl', 2)
+    G.add(P, N, grid_tris(len(s), nt + 1), 'spinner', 2)
+    f = lambda s, a: np.stack([xr(s)[0], xr(s)[1] * np.cos(a), xr(s)[1] * np.sin(a)], -1); e = 1e-4; t = np.linspace(0, 1, 101); sc = 0.002 + 0.673 * t ** 1.7; ac = -math.radians(290) * (sc / 0.72) ** 0.9
+    ds, da = (f(sc + e, ac) - f(sc - e, ac)) / (2 * e), (f(sc, ac + e) - f(sc, ac - e)) / (2 * e); n = np.cross(da, ds); n *= np.sign(n[:, :1]) / np.linalg.norm(n, axis=1, keepdims=True); tg = np.gradient(f(sc, ac), axis=0)
+    bn = np.cross(n, tg); bn /= np.linalg.norm(bn, axis=1, keepdims=True); w = 0.046 * np.clip(np.sin(np.pi * np.clip(t, 0, 1) ** 0.6), 0, 1) ** 0.5; R = []
+    for q in (-0.5, 0.0, 0.5):
+        s1, a1 = sc + (bn * ds).sum(1) / (ds * ds).sum(1) * w * q, ac + (bn * da).sum(1) / (da * da).sum(1) * w * q; R.append(f(np.maximum(s1, 1e-3), a1) + 0.003 * n + np.array([0, YC, zc]))
+    R = np.stack(R); R[:, 0] = P[0, 0]                                      # (from the spinner's own tip vertex: one part with it, so it turns)
+    G.grid(R, lambda P: np.broadcast_to(n, P.shape), 'swirl', 2, N=np.broadcast_to(n, (3, 101, 3)))
 
 
 # ------------------------------------------------------------------------------------------------ wing probes
@@ -391,7 +396,12 @@ def tip(g, sub, m, W, rec):
     # resample: 27 points on top (TE -> LE), 23 below, dense at the leading edge; exact source corners are kept as polygon shape
     def side(A, n):
         d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A[:, :2], axis=0), axis=1))]); t = np.linspace(0, 1, n); t = (0.35 * t + 0.65 * np.sin(t * np.pi / 2)); return np.stack([np.interp(t * d[-1], d, A[:, k]) for k in range(A.shape[1])], -1)
-    F = np.concatenate([B, Nb], 1); up = side(F[:ile + 1], 29); dn = side(F[ile:][::-1], 25)[::-1]
+    # (the kept wing has hard edges at the leading and trailing edge: each side starts with its own normals there)
+    own = {}
+    for a, b, mt in seg: own[rep[a], rep[b]] = m['nrm'][a]; own[rep[b], rep[a]] = m['nrm'][b]
+    Fu, Fd = np.concatenate([B[:ile + 1], Nb[:ile + 1]], 1), np.concatenate([B[ile:], Nb[ile:]], 1)
+    Fu[0, 3:], Fu[-1, 3:] = own[loop[0], loop[1]], own[loop[ile], loop[ile - 1]]; Fd[0, 3:], Fd[-1, 3:] = own[loop[ile], loop[ile + 1]], own[loop[-1], loop[-2]]
+    up = side(Fu, 29); dn = side(Fd[::-1], 25)[::-1]; Nlo = dn[0, 3:]
     R0 = np.concatenate([up, dn[1:]]); n = len(R0); nl = 28                 # index of the leading edge
     ch0 = xle - xte
     xc = (xle - R0[:, 0]) / ch0; yl = B[ile, 1]; yt = B[0, 1]; tc = (R0[:, 1] - (yl + (yt - yl) * xc)) / ch0
@@ -418,18 +428,20 @@ def tip(g, sub, m, W, rec):
     for sl in (slice(0, nl + 1), slice(nl, n)):                              # upper and lower side separately: sharp trailing edge
         Ns = grid_normals(A[:, sl]); s = np.sign((Ns * (A[:, sl] - c)).sum(-1).mean()); Nn[:, sl] += Ns * s
     Nn[:, nl] /= 2; Nn /= np.maximum(np.linalg.norm(Nn, axis=-1, keepdims=True), 1e-9); Nn[-1] = Nn[-2]
-    ws = smooth((zs - z0) / 0.5)[:, None, None]; Nn = Nn * ws + R0[None, :, 3:] * (1 - ws)
+    ws = smooth((zs - z0) / (Z_PAINT - z0))[:, None, None]; Nd = Nn.copy(); Nn = Nn * ws + R0[None, :, 3:] * (1 - ws)    # the hard leading edge fades out up to the paint edge
+    Nd = np.concatenate([Nd[:, nl:nl + 1] * ws + Nlo * (1 - ws), Nn[:, nl + 1:]], 1)                                      # lower side, from the leading edge on
+    Nn /= np.linalg.norm(Nn, axis=-1, keepdims=True); Nd /= np.linalg.norm(Nd, axis=-1, keepdims=True)
     # wing texture inboard of the paint edge: the source's own coordinates of the nearest skin point there
     ip = int(np.where(np.abs(zs - Z_PAINT) < 1e-6)[0][0]); UV = np.zeros(A.shape[:2] + (2,))
     for i in range(ip + 1):
         for j in range(n): UV[i, j] = tip_uv(m, A[i, j], j <= nl)
     # metal leading edge continues to the paint edge (source: the slat's metal strip runs there)
     met = [j for j in range(n) if xc[j] < 0.085 and j <= nl] + [j for j in range(nl + 1, n) if xc[j] < 0.075]; j0, j1 = min(met), max(met)
-    for a, b, mt in ((0, j0 + 1, 'wing'), (j0, j1 + 1, 'metal'), (j1, n, 'wing')):
-        g.add(A[:ip + 1, a:b], Nn[:ip + 1, a:b], grid_tris(ip + 1, b - a), mt, 0, uv=UV[:ip + 1, a:b])
+    for a, b, mt in ((0, j0 + 1, 'wing'), (j0, nl + 1, 'metal'), (nl, j1 + 1, 'metal'), (j1, n, 'wing')):
+        g.add(A[:ip + 1, a:b], (Nd[:, a - nl:b - nl] if a >= nl else Nn[:, a:b])[:ip + 1], grid_tris(ip + 1, b - a), mt, 0, uv=UV[:ip + 1, a:b])
     arcv = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A[ip], axis=0), axis=1))]); slant = zs[ip:]
     for a, b, k in ((0, nl + 1, 'up'), (nl, n, 'dn')):
-        g.add(A[ip:, a:b], Nn[ip:, a:b], grid_tris(len(zs) - ip, b - a), 'paint', 0, part='tip', sub=sub, grp=('tip', sub, k), Q=np.stack([-A[ip:, a:b, 0], A[ip:, a:b, 2]], -1))
+        g.add(A[ip:, a:b], (Nd if a else Nn[:, a:b])[ip:], grid_tris(len(zs) - ip, b - a), 'paint', 0, part='tip', sub=sub, grp=('tip', sub, k), Q=np.stack([-A[ip:, a:b, 0], A[ip:, a:b, 2]], -1))
     rec.update(cut=Z_CUT, paint=Z_PAINT, z=round(float(A[..., 2].max()), 4), xLE=round(float(xL[-1]), 3), xTE=round(float(xT[-1]), 3))
 
 
