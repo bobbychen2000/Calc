@@ -78,14 +78,14 @@ class Buf {
 // crown of unit height and unit radius standing on y = 0: a lumpy ellipsoid from 22 % to 100 % of the height; lod 1 with a trunk
 function crownGeometry(detail, trunk) {
   const g = new THREE.IcosahedronGeometry(1, detail), P = g.attributes.position, n = P.count; const N = new Float32Array(n * 3), pos = [], nor = []; const v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).normalize(); const k = 1 + .16 * Math.sin(v.x * 5.1 + v.y * 3.3 + 1.7) * Math.sin(v.z * 4.7 - v.y * 4.1) + .10 * Math.sin(v.x * 11 + 2) * Math.sin(v.z * 9.3 + v.y * 8.1); const w = v.y < 0 ? 1 : 1 - .16 * v.y * v.y; pos.push(v.x * k * w, .60 + v.y * k * (v.y > 0 ? .40 : .38), v.z * k * w); nor.push(v.x, v.y * .8 + .25, v.z); }
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).normalize(); const k = 1 + .20 * Math.sin(v.x * 5.1 + v.y * 3.3 + 1.7) * Math.sin(v.z * 4.7 - v.y * 4.1) + .15 * Math.sin(v.x * 11 + 2) * Math.sin(v.z * 9.3 + v.y * 8.1); const w = v.y < 0 ? 1 : 1 - .16 * v.y * v.y; pos.push(v.x * k * w, .60 + v.y * k * (v.y > 0 ? .40 : .38), v.z * k * w); nor.push(v.x, v.y * .8 + .25, v.z); }
   if (trunk) for (let i = 0; i < 5; i++) { const a = i / 5 * 6.2832, b = (i + 1) / 5 * 6.2832, r = .07, A = [Math.cos(a), Math.sin(a)], B = [Math.cos(b), Math.sin(b)]; for (const [p, y] of [[A, 0], [B, .4], [B, 0], [A, 0], [A, .4], [B, .4]]) { pos.push(p[0] * r, y, p[1] * r); nor.push(p[0], 0, p[1]); } }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); o.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3)); return o;
 }
 function treeMaterial({ noiseTex }) {
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: .9, metalness: 0 });
   mat.colorNode = Fn(() => {   // leaf masses: light and dark clumps at 1.5 m and 0.4 m, darker towards the ground; bark on the trunk
-    const w = positionWorld, l = positionLocal; const p = vec2(w.x.add(w.y.mul(.7)), w.z.sub(w.y.mul(.5))); const f = float(1).sub(smoothstep(.3, 1.6, length(fwidth(w)))); const n = texture(noiseTex, p.mul(.045)).r.sub(.5).mul(1.1).add(texture(noiseTex, p.mul(.17)).g.sub(.5).mul(f).mul(1.2)).add(1);
+    const w = positionWorld, l = positionLocal; const p = vec2(w.x.add(w.y.mul(.7)), w.z.sub(w.y.mul(.5))); const f = float(1).sub(smoothstep(.3, 1.6, length(fwidth(w)))); const n = texture(noiseTex, p.mul(.045)).r.sub(.5).mul(1.1).add(texture(noiseTex, p.yx.mul(.155)).r.sub(.5).mul(f).mul(1.3)).add(1);
     return vec4(vec3(max(n, .3)).mul(smoothstep(.1, .85, l.y).mul(.55).add(.5)), 1);
   })();
   return mat;

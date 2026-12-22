@@ -16,7 +16,7 @@ export function roadMaterial({ noiseTex, reversed, land = null }) {   // land: t
   mat.colorNode = Fn(() => {
     const u = uv.x, s = uv.y, wp = positionWorld; const code = floor(E.w.add(0.5)), two = step(3.5, code), c2 = code.sub(two.mul(4)), conc = step(1.5, c2).toVar(); const n = floor(L.y.add(0.5));
     const lw = L.x.mul(2).sub(L.z).sub(L.w).div(n), a = u.add(L.x).sub(L.z), W = lw.mul(n); const f = fwidth(u), fs = fwidth(s);
-    const inside = step(0, a).mul(step(a, W)); const n1 = texture(noiseTex, wp.xz.mul(0.021)).r, n2 = texture(noiseTex, wp.xz.mul(0.31)).r, n3 = texture(noiseTex, vec2(u.mul(0.11), s.mul(0.0035))).r;
+    const inside = step(0, a).mul(step(a, W)); const n1 = texture(noiseTex, vec2(wp.x.mul(0.8).add(wp.z.mul(0.6)), wp.z.mul(0.8).sub(wp.x.mul(0.6))).mul(0.0087)).b, n2 = texture(noiseTex, wp.xz.mul(0.31)).r, n3 = texture(noiseTex, vec2(u.mul(0.11), s.mul(0.0035))).r;
     // aged concrete / asphalt; shoulders of motorways are asphalt
     const pcc = vec3(0.272, 0.263, 0.243), ac = vec3(0.128, 0.128, 0.128); const base = mix(ac, pcc, conc.mul(max(inside, E.z))).toVar(); const gore = step(15.5, code);
     if (land) { const t = landTone(land, wp.xz, 5); const Y = dot(t.rgb, vec3(.21, .72, .07)); base.assign(mix(base, mix(vec3(Y).mul(vec3(1.01, 1.0, .97)), t.rgb, .4).clamp(.055, .36), t.a)); conc.assign(mix(conc, smoothstep(.17, .24, Y), t.a)); }
