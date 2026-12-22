@@ -44,8 +44,8 @@ node tools/trailer/takeoff/estimate.mjs   --shots $S --out $O
 of one's own), and release it between sessions. `run` renders what is missing: start it again after a crash, a stop or a
 change of one shot. A chunk is `chunks/<size>_<fps>/<shot>_<first>_<last>.{mp4,jsonl,json}` (H.264 4:4:4, crf 10; one log line per frame:
 film time, sub-frames, pose, gear, speed, camera, exposure, cost, picture hash). A chunk made with other settings (camera,
-exposure, size, pack, parameters) or with another version of the app is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory;
-a session starts only when `MEM_NEED_MB` (9000) are free, else it gives the lock back and tries again. A session renders at most `--budget` (170) pictures and 200 frames.
+exposure, size, pack, parameters) or with another version of the app is not reused. Stops by itself below 8 GB of free disk or 1500 MB of free memory;
+a session starts only when `MEM_NEED_MB` (9000) are free, else it gives the lock back and tries again, and goes on to another shot only with `MEM_SHOT_MB` (6000) free (the buildings of the last shot stay loaded). A session renders at most `--budget` (170) pictures and 200 frames.
 Another size or frame rate (an animatic) goes to its own directory and never mixes with the film.
 
 `run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
@@ -110,13 +110,13 @@ the numbers in "Determinism".
 
 ## Determinism
 
-Measured on 22 Dec 2026 with `test/determinism.json`, shot `push` (24 frames, 2 sub-frames each, 960x540, camera and aircraft moving), and
+Measured on 22 Dec 2026 on the merged scene with `test/determinism.json`, shot `push` (24 frames, 2 sub-frames each, 960x540, camera and aircraft moving), and
 `compare.mjs`:
 
 | | poses and camera | pictures |
 |---|---|---|
 | frames 0-11 in two separate browser sessions | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
-| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fifth frame on the difference is that of two encodings of equal pictures (50 dB and more) |
+| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 48.8 dB PSNR, along edges only (0.06 % of the pixels by more than 25 of 255); from the third frame on the difference is that of two encodings of equal pictures (50 dB and more) |
 
 So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
 and jitter taken from the film's frame number, exposure fixed, files loaded before the picture that needs them, one level of detail per shot. The lead-in of
