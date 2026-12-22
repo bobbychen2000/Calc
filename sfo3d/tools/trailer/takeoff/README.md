@@ -102,7 +102,7 @@ Measured on 22 Dec 2026 with `test/determinism.json`, shot `push` (24 frames, 2 
 | | poses and camera | pictures |
 |---|---|---|
 | frames 0-11 in two separate browser sessions | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
-| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fourth frame on the difference is that of two encodings (50 dB and more) |
+| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fifth frame on the difference is that of two encodings of equal pictures (50 dB and more) |
 
 So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
 and jitter taken from the film's frame number, exposure fixed, files loaded between shots only, level-of-detail switches walked from the shot's first frame. The lead-in of
