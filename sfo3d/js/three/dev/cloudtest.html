@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>cloud test</title>
+<!-- Dev check of the clouds without the airport (docs/research/environment_impl.md §10): the sky, light, exposure and white balance
+     of renderer3.js for a METAR (?metar=, ?t=), a plane (grey land or ?ground=water) and nothing else, at the cameras of
+     tools/terrain/render_views.mjs. window.__view([x, y, z, azimuth, pitch down, vertical fov], t) draws one view; tools/env/cloud_views.mjs
+     drives it. ?ev= exposure, ?high=0 / ?low=0 leaves layers out. -->
+<script type="importmap">{ "imports": { "../../gl.js": "../compat/gl.js" } }</script>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><script type="module">
+import { THREE, TSL } from '../lib.js';
+import { Engine, QUALITY3 } from '../engine.js';
+import { Sky } from '../sky.js';
+import { makeNoiseTexture, makeCloudTexture } from '../../world/textures.js';
+import { textureOf } from '../convert.js';
+import { buildEnvState } from '../../env/state.js';
+import { airOf } from '../../env/atmo/clear_day.js';
+import { whiteBalance } from '../../env/white_balance.js';
+import * as SM from '../../env/atmo/sky_model.js';
+import * as EX from '../../env/atmo/exposure.js';
+const q = new URLSearchParams(location.search), out = {};
+try {
+  const c = document.createElement('canvas'); document.body.appendChild(c); const tier = q.get('tier') || 'high';
+  const E = await new Engine(document.body, QUALITY3[tier], { canvas: c }).init(); E.resize(innerWidth, innerHeight, 1); const S = E.scene;
+  const noise = textureOf(makeNoiseTexture()); noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
+  const cloudRec = makeCloudTexture(11), clouds = textureOf(cloudRec); clouds.wrapS = clouds.wrapT = THREE.RepeatWrapping; let rec = cloudRec; while (rec && !rec.isTexRecord) rec = rec.tex;
+  const dist = SM.detailDistribution(SM.histogram8(rec.data)); let t0 = performance.now();
+  const sky = new Sky(E, { cloudTex: clouds, noiseTex: noise, baseRes: QUALITY3[tier].skyRes, cirN: tier === 'low' ? 512 : 1024 }); out.skyMs = Math.round(performance.now() - t0);
+  const st = buildEnvState(Date.parse(q.get('t') || '2026-11-08T21:16:00Z'), { mode: 'snapshot', overridden: true, reports: ['METAR ' + (q.get('metar') || 'KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010')], live: true, groundY: 3 });
+  t0 = performance.now(); let layers = SM.cloudLayers(st, dist, { cirN: tier === 'low' ? 512 : 1024 }); out.solveMs = Math.round(performance.now() - t0); const cl = SM.cloudLight(layers, st);
+  if (q.get('high') === '0') layers = layers.filter(l => l.tech !== 'cirrus'); if (q.get('low') === '0') layers = layers.filter(l => l.baseFt > 5000);
+  const mie = airOf(st).mie, k = SM.sunCalibration(st, mie, st.sun.dir).k ?? 0.167;
+  const env = { sunDir: st.sun.dir, mie, sunI: 20 * k, fog: [0, 1, 1, 1], cloud: [1 - (cl ? cl.P : st.sunVisibleP), 1000, 4000, 0.5], cloudWind: [0, 0], refPos: [0, 60, 0], slab: false, physical: true };
+  const L = SM.cloudAdjust(Sky.lightFor(env), st, 1, cl), ns = SM.nightSkyLuminance(st).units; L.skyFloor = [ns, ns, ns];
+  const expo = EX.exposureForEV(q.get('ev') ? +q.get('ev') : EX.clampEV(st.exposure.ev100Target, st.sun.elTrue)), pre = EX.preExposure(null, expo);
+  sky.pre = pre; sky.setEnv(env); sky.applyLight(L);
+  sky.setSlabs(SM.renderSlabs(st), L.skyUp.map((v, i) => v * 0.8 + L.ground[i] * 0.2), SM.sstep(2e-4, 2e-3, st.atm.sigmaSurface)); sky.setLayers(layers); sky.setMoon(st.moon.el > -1 ? SM.moonDisc(st) : null);
+  sky.u.lightDir.value.set(...st.sun.dir); S.backgroundNode = sky.backgroundNode(); S.fogNode = sky.fogNode(); sky.renderSky(E.renderer); sky.updateEnvironment(E.renderer, S);
+  E.sun.colorNode = TSL.uniform(new THREE.Vector3(...L.sunColor.map(v => v * pre))).mul(sky.cloudShadow(TSL.positionWorld)); E.setSun(st.sun.dir, L.sunColor); E.expo.value = expo / pre; S.environmentIntensity = 1;
+  const wb = whiteBalance(L.sunColor, st.sun.el, st.sunVisibleP ?? 1, null); E.wb.value.set(...wb.M[0], ...wb.M[1], ...wb.M[2]);
+  const water = q.get('ground') === 'water', gm = water ? new THREE.MeshBasicNodeMaterial() : new THREE.MeshStandardNodeMaterial({ color: 0x5a5a50, roughness: 0.95 });
+  if (water) gm.colorNode = TSL.Fn(() => { const v = TSL.normalize(TSL.positionWorld.sub(TSL.cameraPosition)), r = TSL.vec3(v.x, v.y.negate(), v.z); const F = TSL.pow(TSL.float(1).sub(r.y), 5).mul(0.98).add(0.02); return sky.skyAlong(TSL.positionWorld, r, 1).mul(F).add(sky.u.ground.mul(0.35)); })();
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(240000, 240000).rotateX(-Math.PI / 2), gm); g.position.y = 3; g.receiveShadow = !water; S.add(g);
+  window.__sky = sky; window.__E = E;
+  window.__view = async (v, t = 0, n = 6) => {
+    const [x, y, z, az, pit, fov] = v, A = az * Math.PI / 180, P = pit * Math.PI / 180, f = fov * Math.PI / 180; sky.u.time.value = t; sky.u.pxAng.value = 2 * Math.tan(f / 2) / innerHeight; const ms = [];
+    for (let i = 0; i < n; i++) { const a = performance.now(); E.setCamera({ pos: [x, y, z], dir: [Math.sin(A) * Math.cos(P), -Math.sin(P), -Math.cos(A) * Math.cos(P)], fov: f, near: 0.5, far: 180000 }, innerWidth, innerHeight); E.render(); const rt = E.meter.renderTarget; await E.renderer.readRenderTargetPixelsAsync(rt, 0, 0, 1, 1); ms.push(Math.round(performance.now() - a)); await new Promise(r => requestAnimationFrame(r)); }
+    return ms;
+  };
+  Object.assign(out, { ok: true, k, pre, expo, ev: st.exposure.ev100Target, cl, P0: st.sunVisibleP, D0: st.natural.D, sun: [st.sun.az, st.sun.el], light: { sun: L.sunColor, up: L.skyUp, ghi: L.ghi * 6665 }, layers: layers.map(l => ({ ...l })) });
+} catch (e) { out.err = String(e && e.stack || e); console.error(e); }
+window.__probe = out;
+</script></body></html>

@@ -13,6 +13,8 @@
 import { opticalDepth } from '../lighting/photometry.js';
 import { skyRadiance, sunTransmittance, coeffs, toRGB } from './sky_spectral.js';
 import { airOf, clearTau, DEFAULT_AIR } from './clear_day.js';
+import { cirrusTexture, solveCirrus, beamT, totalT, CIR_N } from './cirrus.js';
+import { UPPER_AIR, TAU_IN, UPPER_WIND } from '../../../data/sfo_upper_air.js';
 
 export const LUX_PER_UNIT = 133300 / 20;            // = js/three/renderer3.js LUX_PER_UNIT (unit definition, see above)
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];   // Rec. 709 luminance of linear sRGB
@@ -84,10 +86,11 @@ export function sunCalibration(st, mie = airOf(st).mie, dir = null) {
  *  natural.D: 1 / Kasten–Czeplak, or 10 with TS/CB; I on 2nd); the beam keeps its clear radiance (the renderer's
  *  per-layer coverage maps remove it where a cloud is, their area mean = sunVisibleP); the diffuse sky takes the rest:
  *  π·skyUp' = E_clear / D − P·E_beam (≥ 0), and turns grey with the cloud cover (I). light = modelLight-like terms. */
-export function cloudAdjust(light, st, Tf = 1) {
+export function cloudAdjust(light, st, Tf = 1, cl = null) {
   // Tf: the direct beam's transmittance through the fog / mist / VV obscuration (fogBeamT; review truth1-5): the beam lost
   // there goes to the diffuse sky, so the global horizontal illuminance stays C171 ÷ D (I)
-  const P = st.sunVisibleP != null ? st.sunVisibleP : 1, D = st.natural.D || 1;
+  // cl: cloudLight() of the drawn layers, where it knows better than EnvState (thin cirrus)
+  const P = cl ? cl.P : st.sunVisibleP != null ? st.sunVisibleP : 1, D = cl ? 1 / cl.kc : st.natural.D || 1;
   const sy = Math.max(0, st.sun.dir[1]);
   const beam = lum(light.sunColor) * sy, diff = Math.PI * lum(light.skyUp);
   const target = (beam + diff) / D;
@@ -276,22 +279,55 @@ export function coverageThreshold(dist, cover, H = CLOUD_RAMP) {
   for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (meanDensity(dist, m, H) > cover) a = m; else b = m; }
   return (a + b) / 2;
 }
-/** Layers for the renderer from EnvState.clouds (≤ 6, CLR above 12,000 ft not reported): base y, own coverage,
- *  threshold, scale (texture period, m), opacity, slab (drawn as planes: base below SLAB_MAX_FT; else in the sky
- *  shader), drift (m/s, METAR surface wind, not amplified: spec §4.5, I). Thickness: EnvState value or 300 m (I). */
-export const SLAB_MAX_FT = 5000, CIRRUS_OPACITY = 0.55, MIN_CLOUD_FT = 100;
-export function cloudLayers(st, dist) {
+/** Layers for the renderer from EnvState.clouds (≤ 6, CLR above 12,000 ft not reported): base y, own coverage, drift, and how it is drawn:
+ *  - tech 'cirrus' (base ≥ CIRRUS_FT): the ice-cloud field of js/env/atmo/cirrus.js, one for all high layers together (cover = their union),
+ *    drifting with the wind at the height of the ice cloud (data/sfo_upper_air.js: the sounding of the day, else a mean westerly, I);
+ *  - tech 'sheet': threshold, scale (texture period, m), opacity, slab (drawn as planes: base below SLAB_MAX_FT; else in the sky
+ *    shader), drift = METAR surface wind, not amplified (spec §4.5, I). Thickness: EnvState value or 300 m (I).
+ *  beam = area mean of the direct light the layer lets through (the maps cut the beam where a cloud is). */
+export const SLAB_MAX_FT = 5000, CIRRUS_FT = 18000, MIN_CLOUD_FT = 100;
+/** Wind at the height of cirrus for an instant: {dir: unit vector [x, z] it blows towards, speed m/s, src}. */
+export function cirrusWind(t) {
+  const W = UPPER_AIR.find(w => t >= Date.parse(w.from) && t <= Date.parse(w.until)) || UPPER_WIND; const a = (W.fromTrue + 180) * DEG;
+  return { dir: [Math.sin(a), -Math.cos(a)], speed: W.speed, src: W.src };
+}
+export function cloudLayers(st, dist, { cirN = CIR_N } = {}) {
   // a layer based below 100 ft (e.g. 'FG BKN000') is the fog's partial obscuration, not a cloud: the fog slab draws it
   // (JO 7900.5E 9.3 / spec §4.4 'FG without VV', I)
   const L = (st.clouds || []).filter(c => c.base != null && c.baseFt >= MIN_CLOUD_FT).sort((a, b) => a.base - b.base).slice(0, MAX_CLOUD_LAYERS);
-  return L.map((c, i) => {
-    const kind = c.kind; const opacity = kind === 'cirriform' ? CIRRUS_OPACITY : 1.0;
-    // the area-mean coverage that must equal own: d × opacity; for thin cirrus the opacity is part of the cover (I)
-    const own = clamp(c.own, 0, 1); const thr = coverageThreshold(dist, Math.min(1, own / opacity));
-    const scale = kind === 'cirriform' ? 12000 : kind === 'mid' ? 7000 : (c.cover === 'FEW' || c.cover === 'SCT') ? 2600 : 4200; // texture period (m): cell sizes, I
-    return { i, cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own, thr, scale, opacity, kind,
+  const high = L.filter(c => c.baseFt >= CIRRUS_FT); const mu0 = Math.max(Math.sin((st.sun && st.sun.el > 0 ? st.sun.el : st.moon && st.moon.el > 0 ? st.moon.el : 30) * DEG), 0.05);   // the Sun, at night the Moon
+  const out = L.filter(c => c.baseFt < CIRRUS_FT).map((c, i) => {
+    const kind = c.kind, own = clamp(c.own, 0, 1), thr = coverageThreshold(dist, own);
+    const scale = kind === 'mid' ? 7000 : (c.cover === 'FEW' || c.cover === 'SCT') ? 2600 : 4200; // texture period (m): cell sizes, I
+    return { i, tech: 'sheet', cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own, thr, scale, opacity: 1, kind, beam: 1 - own,
       thickness: c.thickness != null ? c.thickness : 300, slab: c.baseFt < SLAB_MAX_FT, drift: c.drift || [0, 0], off: [0.137 * (i + 1), 0.291 * (i + 1)] };
   });
+  if (high.length) {
+    const c = high[0], own = 1 - high.reduce((p, h) => p * (1 - clamp(h.own, 0, 1)), 1), W = cirrusWind(st.tEnv); const S = solveCirrus(cirrusTexture(11, cirN), own, TAU_IN);
+    const mean = (f) => S.tau.reduce((a, t) => a + f(t), 0) / S.tau.length; const beam = mean(t => beamT(t, mu0)), total = mean(t => totalT(t, mu0));
+    // on the ground the direct light varies more than the irradiance (what the beam loses under a denser part mostly arrives there as
+    // diffuse light), but the diffuse light is drawn uniform: the shadow map carries the part of the contrast that the irradiance has
+    // (regression of the total on the direct transmittance over the field; the area mean stays `beam`)
+    const vb = mean(t => (beamT(t, mu0) - beam) ** 2), contrast = vb > 1e-9 ? clamp(mean(t => (beamT(t, mu0) - beam) * (totalT(t, mu0) - total)) / vb / 0.88, 0, 1) : 1;
+    out.push({ i: out.length, tech: 'cirrus', cover: high.length > 1 ? high.map(h => h.cover).join('+') : c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own, thr: S.thr, gain: S.gain, kind: 'cirriform', thickness: 0, slab: false,
+      along: W.dir, drift: W.dir.map(v => v * W.speed), windSrc: W.src, tauMean: mean(t => t), beam, total, contrast });
+  }
+  return out;
+}
+/** What the drawn layers do to the light, where thin cloud is among them (cirrus lets most of the light through; EnvState counts
+ *  every layer as opaque): P = area mean of the beam's transmittance, kc = global horizontal irradiance / clear sky. The other
+ *  layers keep the law of EnvState (Kasten & Czeplak 1980 on their joint cover). null = no such layer: EnvState's numbers hold. */
+export function cloudLight(layers, st) {
+  if (!layers || !layers.some(l => l.tech !== 'sheet') || (st.natural && st.natural.D >= 9.9)) return null;
+  let P = 1, open = 1, kc = 1; for (const l of layers) { P *= l.beam; if (l.tech === 'cirrus') kc *= l.total; else open *= l.tech === 'sheet' ? 1 - l.own : l.beam; }
+  return { P, kc: kc * Math.max(0.25, 1 - 0.75 * Math.pow(1 - open, 3.4)) };
+}
+/** Light at the height y of the cirrus (sky units): sun = the beam, top = zenith radiance of the sky above it x (sin(el) + 0.08) (its rise
+ *  towards the horizon is divided out), amb = diffuse light the ice scatters down (mean sky above; the ground's share is added by the renderer). */
+export function cirrusLight(sunDir, mie, sunI, y) {
+  const o = { mie, h0: y }, el = 35 * DEG, s = [0, 0, 0]; const az0 = Math.atan2(sunDir[0], sunDir[2]);
+  for (const a of [70, 110, 180, 250, 290]) { const L = skyRadiance([Math.cos(el) * Math.sin(az0 + a * DEG), Math.sin(el), Math.cos(el) * Math.cos(az0 + a * DEG)], sunDir, o); for (let k = 0; k < 3; k++) s[k] += L[k] / 5 * sunI; }
+  return { sun: sunTransmittance(sunDir, o).map(v => v * sunI), top: s.map(v => v * (Math.sin(el) + 0.08)), amb: s.map(v => v * 0.8) };
 }
 
 // ------------------------------------------------------------------------------------------------ 7. A-SUN render half

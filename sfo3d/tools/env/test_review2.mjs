@@ -8,7 +8,7 @@ import { buildEnvState, runwayConfigFrom, TAILWIND_SE_KT, IAP_ENDS } from '../..
 import { decodeMetar, extinctionFromVisibility, SM_M } from '../../js/env/wx/metar.js';
 import { controller, controllerFromEnv } from '../../js/env/lighting/controller.js';
 import { rainParams, wetStart, TRACE_MM } from '../../js/env/atmo/weather_fx.js';
-import { cloudLayers, detailDistribution, CIRRUS_OPACITY } from '../../js/env/atmo/sky_model.js';
+import { cloudLayers, detailDistribution } from '../../js/env/atmo/sky_model.js';
 import { loadFixtures } from '../../js/env/lighting/fixtures.js';
 import { AV_RED, AV_GREEN, AV_WHITE } from '../../js/env/aircraft_lights.js';
 import { AppEnv } from '../../js/env/app_env.js';
@@ -109,7 +109,7 @@ const st = (raw, t = '2026-11-05T13:56:00Z', extra = {}) => buildEnvState(Date.p
 {
   const S = st('METAR KSFO 241856Z 03006KT 10SM SCT200 22/16 A2989', '2026-09-24T19:00:00Z');
   const h = new Float64Array(256).fill(1 / 256); const L = cloudLayers(S, detailDistribution(h));
-  check('truth2-11 SCT200: cirriform, opacity ' + CIRRUS_OPACITY, S.clouds[0].kind === 'cirriform' && L[0].opacity === CIRRUS_OPACITY, `${S.clouds[0].kind}`);
+  check('truth2-11 SCT200: cirriform, drawn as thin ice cloud (js/env/atmo/cirrus.js)', S.clouds[0].kind === 'cirriform' && L[0].tech === 'cirrus' && L[0].total > 0.9, `${S.clouds[0].kind}, mean light transmittance ${L[0].total.toFixed(3)}`);
 }
 console.log(`\nreview round 2: ${n - fails}/${n} checks passed`);
 process.exit(fails ? 1 : 0);
