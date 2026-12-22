@@ -214,7 +214,7 @@ def naip_colours(bldgs):
         s_ = sample(Pv, step=1.0)
         if s_ is not None and len(s_) > 20: out['void_floor.central_garage'] = dict(rgb=np.median(s_, 0).round().astype(int).tolist(), n=len(s_), shift=[0.0, 0.0])
     if 'cac' in by:
-        b = by['cac']; P = b.footprint_w.buffer(-3.0); sh = (G.MOC_LEAN * b.top, 0.0)
+        b = by['cac']; P = b.footprint_w.buffer(-3.0); sh = (0.315 * b.top, 0.0)
         s = sample(affinity.translate(P, *sh))
         if s is not None: out['roof.cac'] = dict(rgb=np.median(s, 0).round().astype(int).tolist(), n=len(s), shift=sh)
     if 'grand_hyatt' in by:

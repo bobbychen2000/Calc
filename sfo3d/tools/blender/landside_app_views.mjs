@@ -24,6 +24,8 @@ const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).to
 const b = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--js-flags=--max-old-space-size=4000'] });
 const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }); p.setDefaultTimeout(0);
 p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver|Automatic fallback|fonts/.test(t)) log('[page]', t.slice(0, 220)); }); p.on('pageerror', e => log('[pageerror]', e.message));
+// software GL never reports a finished parallel compile, so every unit waited the loader's full 20 s: the programs are compiled at the first draw instead
+await p.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 20000 || ms === 30000 ? 300 : ms, ...a); });
 await p.goto(base + 'live3.html?' + (process.env.QS || 'mode=snapshot&res=1&fixedres=1&quality=high&b3d=near'));
 await p.waitForFunction(() => window.__sfoReady || window.__sfoError); const err = await p.evaluate(() => window.__sfoError); if (err) { log('ERROR', err); process.exit(1); }
 await p.waitForFunction(() => SFO.R.isComplete() && SFO.R.frames > 2 && SFO.R.b3d.done, null, { polling: 300 }); await p.evaluate(() => { SFO.qa.hideUI(true); }); log('complete, tier', await p.evaluate(() => SFO.R.tier));

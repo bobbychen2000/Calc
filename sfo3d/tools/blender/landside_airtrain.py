@@ -9,7 +9,8 @@ THE REFERENCE is the 2-D landside sheets (BL-01..03) and their data:
   section          spec at_section / at_station_domestic [obs photos]: concrete deck, trough side walls, single-column T-piers
                    on the extension, glazed platform enclosures with a single-pitch roof (terminal-area stations), curved
                    metal canopies with platform-door cabins (RCC / LTP / West Field), the RCC cylindrical perforated tower
-GUIDEWAY LEVEL. Not published anywhere except as station LEVELS (spec at_stations: CG Level 5, garages Level 7, ITB Level 4,
+GUIDEWAY LEVEL. West of the terminals (x < -1745): the running surface measured in the 3DEP lidar along the OSM tracks (landside_lidar_measure.py)
+[obs]. Elsewhere: not published anywhere except as station LEVELS (spec at_stations: CG Level 5, garages Level 7, ITB Level 4,
 hotel 4th floor, LTP Level 5) and two conflicting general figures ("35 to 40 ft at its highest point" [pub, low] vs the
 extension "50 ft above a public roadway" [pub]). The sheets draw placeholders (BL-03: CG L5 = 4/5 of 81 ft = 19.75 m;
 garages L7 = 6/8 of the drum ring = 29.7 / 28.2 m; RCC platform = 3/4 of 54 ft = 12.35 m) [unk]. The 3-D needs ONE
