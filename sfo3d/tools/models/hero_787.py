@@ -10,7 +10,7 @@ dimension, and replaces the rest:
   nacelle   lip, inlet, fan case, fan cowl and fan nozzle with 20 shallow chevrons, core cowl, core nozzle, plug: surfaces of
             revolution with 200 segments, closed (the nozzle edge has a thickness and an inner wall; dark rings behind the fan)
   fan       GEnx-1B: 18 curved wide-chord blades with a metal leading edge, spinner with its white spiral (every United 787 has
-            GEnx-1B engines). Built so that js/anim/wheelspin.js findFans finds it (a hub and 18 equal parts)
+            GEnx-1B engines; measured: docs/research/engines_777_787.md, test: tools/models/test_engines.mjs); behind it splitter lip, booster vanes, dark duct. Built so that js/anim/wheelspin.js findFans finds it (a hub and 18 equal parts)
   pylon     one lofted body from the top of the fan cowl to the wing's lower surface (zone 7)
   wing tip  a loft from the wing's own section at |z| = 25.4 to the tip: sweep growing smoothly, same tip point, one paint edge
   fairings  five closed canoe bodies per side in the places of the source's flat ones (zone 0, parts of their own; their
@@ -143,6 +143,40 @@ def ring(zc, a, r, th, lean=True):
     return np.stack([XL - a - (scarf(a, y) if lean else 0), YC + y, zc + z], -1)
 
 
+def line(G, zc, a, th, w=0.010, r=None, lean=True, mat='seam', lift=0.0035):
+    """a thin line of width w on the cowl (radius r(a)): stations a, angles th in degrees from the top"""
+    a, th = np.broadcast_arrays(np.asarray(a, float), np.radians(np.asarray(th, float))); rr = (cowl_r if r is None else r)(a) + lift; y, z = rr * np.cos(th), rr * np.sin(th)
+    C = np.stack([XL - a - (scarf(a, y) if lean else 0), YC + y, zc + z], -1); n = np.stack([0 * a, np.cos(th), np.sin(th)], -1); q = np.cross(n, np.gradient(C, axis=0)); q /= np.linalg.norm(q, axis=1, keepdims=True); P = np.stack([C - q * w / 2, C + q * w / 2]); G.grid(P, None, mat, 2, N=np.stack([n, n]))
+
+
+def frame(G, zc, a0, a1, t0, t1, r=None, lean=True, w=0.008):
+    """outline of a rectangular hatch"""
+    u = np.linspace(0, 1, 5); line(G, zc, a0 + (a1 - a0) * u, t0, w, r, lean); line(G, zc, a0 + (a1 - a0) * u, t1, w, r, lean); line(G, zc, a0, t0 + (t1 - t0) * u, w, r, lean); line(G, zc, a1, t0 + (t1 - t0) * u, w, r, lean)
+
+
+def seams(G, zc):
+    """what lies on the painted cowl, 3 mm proud, so that the livery's texture keeps its layout: bare metal of the lip to 0.75 m, joints inlet | fan cowl | reverser
+    and the ring of the sleeve (obs: docs/research/engines_777_787.md, X1 and X2), split at the keel with latches and hatches (obs; number and places inf)"""
+    td = np.linspace(0, 360, NSEG + 1); th = np.radians(td); a = np.array([0.50, 0.56, 0.62, 0.69, 0.75]); P = ring(zc, a, cowl_r(a) + np.array([0, .003, .003, .003, .003]), th); N = grid_normals(P, True); ax = np.stack([0 * P[..., 0], P[..., 1] - YC, P[..., 2] - zc], -1); G.grid(P, None, 'lip', 2, N=N * np.sign((N * ax).sum(-1).mean()))
+    for s, w in ((0.754, .008), (1.20, .011), (3.08, .012), (4.72, .008)): line(G, zc, np.full(NSEG + 1, s), td, w)
+    for a0, a1 in ((1.22, 3.06), (3.10, 4.88)): line(G, zc, np.linspace(a0, a1, 14), 180, .010)
+    for s in (1.45, 1.90, 2.35, 2.80, 3.40, 3.95, 4.45): line(G, zc, np.linspace(s - .07, s + .07, 2), 180, .055, mat='latch', lift=.005)
+    for sd in (-1, 1): line(G, zc, np.linspace(1.22, 2.0, 7), sd * 11, .008); frame(G, zc, 1.50, 1.95, sd * 122, sd * 136); frame(G, zc, 3.30, 3.62, sd * 118, sd * 130); frame(G, zc, 2.35, 2.60, sd * 70, sd * 78)
+
+
+def behind_fan(G, zc):
+    """what one sees between the blades (obs: X3): the light lip of the splitter at r 0.88 m, inside it the booster's stator vanes from r 0.66 m, outside it the
+    dark bypass duct. Everything ends in dark discs"""
+    th = np.linspace(0, 2 * np.pi, NSEG // 4 + 1); q = np.linspace(-np.pi / 2, np.pi / 2, 5); a, r = 2.02 + .014 * (1 - np.cos(q)), 0.88 + .014 * np.sin(q)
+    out = lambda P: np.stack([np.zeros(P.shape[:-1]), P[..., 1] - YC, P[..., 2] - zc], -1); inn = lambda P: -out(P); fwd = lambda P: np.broadcast_to([1.0, 0, 0], P.shape)
+    C = np.stack([np.full(len(th), XL - 2.034), YC + .88 * np.cos(th), zc + .88 * np.sin(th)], -1); G.grid(ring(zc, a, r, th, False), lambda P: P - C[None], 'splitter', 2)
+    G.grid(ring(zc, np.array([2.03, 2.95]), np.array([.894, .92]), th, False), out, 'dark', 2); G.grid(ring(zc, np.array([2.03, 2.40]), np.array([.866, .85]), th, False), inn, 'dark', 2); G.grid(ring(zc, np.array([1.90, 2.40]), np.array([.62, .655]), th, False), out, 'dark', 2)
+    G.grid(ring(zc, np.full(2, 2.95), np.array([1.50, .90]), th, False), fwd, 'dark', 2); G.grid(ring(zc, np.full(2, 2.40), np.array([.87, .02]), th, False), fwd, 'dark', 2); G.grid(ring(zc, np.array([1.94, 2.4, 2.96]), np.array([1.43, 1.455, 1.495]), th, False), inn, 'dark', 2)
+    n = 64; k = np.arange(n) * 2 * np.pi / n
+    for a_ in k:                                                            # stator vanes: thin plates turned 35 deg, the leading edge against the fan's turn
+        P = np.array([[[XL - 2.09 - .10 * v, YC + rr * math.cos(a_ - .07 * v * .77 / rr), zc + rr * math.sin(a_ - .07 * v * .77 / rr)] for v in (0, 1)] for rr in (.64, .87)]); G.grid(P, lambda q_: np.broadcast_to([1.0, -.6 * math.sin(a_), .6 * math.cos(a_)], q_.shape), 'vane', 2)
+
+
 def engine(G, zc, sub):
     """one engine. th grows clockwise seen from behind on both sides: the two engines are the same part, not mirror images"""
     th = np.linspace(0, 2 * np.pi, NSEG + 1)
@@ -171,8 +205,9 @@ def engine(G, zc, sub):
     ab = np.array([0.55, 0.75, 1.0, 1.25, 1.42]); rb = np.array([R_THROAT, 1.374, 1.392, 1.413, 1.425])
     t1, t2 = th[::2], th[::4]                                             # (the coarser dark discs reach a few mm into the walls: no light at the joint)
     Pb = ring(zc, ab, rb, t1); G.grid(Pb, inward, 'liner', 2)
-    G.grid(ring(zc, np.array([1.42, 1.9, 2.45]), np.full(3, 1.425), t1), inward, 'case', 2)
-    G.grid(ring(zc, np.full(3, 2.45), np.array([1.433, 0.95, 0.44]), t2, False), fwd, 'dark', 2)
+    G.grid(ring(zc, np.array([1.42, 1.95]), np.full(2, 1.425), t1), inward, 'case', 2)
+    behind_fan(G, zc)
+    seams(G, zc)
     # fan nozzle: edge (thickness 1.8 cm, inf), inner wall, dark ring at its front
     Pe = np.stack([P[-1], P[-1] - 0.018 * axis(P[-1]) / np.linalg.norm(axis(P[-1]), axis=-1, keepdims=True)]); G.grid(Pe, aft, 'nozzle', 2, N=np.broadcast_to([-1.0, 0, 0], Pe.shape))
     An = np.stack([3.1 + (aE - 3.1) * t for t in (0, 0.35, 0.65, 0.88, 1.0)]); rn = np.interp(An, [3.1, 4.2, 4.9], [1.64, 1.66, 1.62]); k = smooth((An - 4.3) / 0.9)
@@ -182,6 +217,9 @@ def engine(G, zc, sub):
     # core cowl (metal), core nozzle (heat-tinted), its inner wall, the plug (obs: nozzle exit 6.3 m aft of the lip with r 0.70,
     # plug r 0.52 there, plug tip at 7.9 m; the rest inf)
     fc = PchipInterpolator([3.1, 3.9, 4.6, 5.2, 5.75, 6.3], [1.06, 1.11, 1.07, 0.955, 0.825, 0.70])
+    for sd in (-1, 1):                                                      # hatches and seams of the core cowl (obs: rectangular outlines on X1; places inf)
+        frame(G, zc, 4.98, 5.42, sd * 62, sd * 92, fc, False); frame(G, zc, 5.0, 5.36, sd * 112, sd * 136, fc, False); line(G, zc, np.linspace(4.2, 5.74, 8), sd * 22, .008, fc, False)
+    line(G, zc, np.full(NSEG // 2 + 1, 5.75), np.degrees(t1), .012, fc, False)
     ax = np.concatenate([np.linspace(3.1, 5.75, 10), np.linspace(5.75, 6.3, 4)[1:]]); Pc = ring(zc, ax, fc(ax), t1, False); Nc = grid_normals(Pc, True); Nc *= np.sign((Nc * axis(Pc)).sum(-1).mean())
     G.grid(Pc, axis, 'core', 2, N=Nc, rows=slice(0, 10)); G.grid(Pc, axis, 'hot', 2, N=Nc, rows=slice(9, None))
     Pr = ring(zc, np.full(2, 6.3), np.array([0.70, 0.686]), t1, False); G.grid(Pr, aft, 'hot', 2, N=np.broadcast_to([-1.0, 0, 0], Pr.shape))
@@ -207,60 +245,56 @@ def engine(G, zc, sub):
 
 
 def fan(G, zc):
-    """18 separate blades (closed, buried in the hub, not joined to it) and the hub with the spinner. The rotation is clockwise
-    seen from behind (+th): the leading edge leads. Sections: circular-arc camber, stagger 27 deg at the hub to 63 deg at the
-    tip, chord 0.42 .. 0.60 m, leading edge swept back at mid span and forward to the tip (inf: read off public photographs)"""
-    x0, x1 = -19.48, -19.08                                                 # slab of the blades (source -19.46..-19.10)
-    nr = 12; t = np.linspace(0, 1, nr) ** 0.9; r = 0.36 + (R_FAN - 0.012 - 0.36) * t
-    stag = np.radians(np.interp(t, [0, 0.25, 0.5, 0.75, 1], [27, 37, 47.5, 56, 62.5]))
-    chord = np.interp(t, [0, 0.3, 0.6, 0.85, 1], [0.43, 0.50, 0.575, 0.60, 0.56]); camb = np.radians(np.interp(t, [0, 0.5, 1], [46, 24, 9]))
-    thick = np.interp(t, [0, 0.4, 1], [0.034, 0.024, 0.012])
-    sweep = 0.055 * np.sin(np.pi * t) ** 1.0 - 0.05 * t ** 4                # aft shift of the section centre
-    lean = np.radians(5.0) * np.sin(np.pi * t * 0.9)                        # tangential bow
-    u = np.array([0, 0.025, 0.075, 0.25, 0.45, 0.68, 0.88, 1.0]); nu = len(u)
+    """18 separate blades (closed, buried in the hub, not joined to it) and the hub with the spinner. The GEnx-1B turns clockwise seen from the front
+    (obs: EASA IM.E.102; js/anim/wheelspin.js FAN_TURN), so the leading edge leads towards smaller angles. Blade as seen from the front (obs: X3,
+    docs/research/engines_777_787.md): width and line of the leading edge over the radius, metal sheath over 18 % of the chord; chord and camber inf"""
+    R0 = 0.485; nr = 13; t = np.linspace(0, 1, nr) ** 0.95; r = 0.44 + (R_FAN - 0.44) * t; q = r / R0
+    wide = np.radians(np.interp(q, [1.09, 1.40, 1.79, 2.03, 2.34, 2.50, R_FAN / R0], [7.5, 8.4, 13.6, 16.7, 19.2, 20.0, 21.8])) * r
+    wide = np.convolve(np.r_[wide[0], wide, wide[-1]], [.25, .5, .25], 'valid'); wide[[0, -1]] = math.radians(7.5) * r[0], math.radians(21.8) * r[-1]
+    chord = np.interp(q, [0.9, 1.4, 2.0, 2.5, 2.92], [0.41, 0.44, 0.50, 0.56, 0.585]); camb = np.radians(np.interp(q, [0.9, 1.4, 2.0, 2.5, 2.92], [40, 33, 21, 11, 5]))
+    lead_ = np.radians(PchipInterpolator([0.9, 1.0, 1.4, 1.79, 2.03, 2.34, 2.5, 2.81, 2.95], [6.2, 5.7, 3.2, 0.6, 0.0, 0.0, 0.4, 1.1, 1.6])(q)); thick = np.interp(t, [0, 0.4, 1], [0.034, 0.024, 0.012])
+    u = np.array([0, 0.015, 0.07, 0.18, 0.36, 0.58, 0.80, 1.0]); nu = len(u); ns = 4   # (ns columns of metal sheath)
     cam = lambda q, k: (np.tan(k / 2) * 0.5) * (1 - (2 * q - 1) ** 2)       # camber line height / chord (small-angle arc)
     tk = lambda q: 2.6 * (np.sqrt(np.clip(q, 0, 1)) * (1 - q) * 0.62 + 0.10 * np.sin(np.pi * q))
     sec = []
     for j in range(nr):
-        up = np.stack([u - 0.5, cam(u, camb[j]) + tk(u) * thick[j] / 2 / chord[j] * 1.2 + 0.0016 / chord[j]], -1)
-        lo = np.stack([u - 0.5, cam(u, camb[j]) - tk(u) * thick[j] / 2 / chord[j] * 1.2 - 0.0016 / chord[j]], -1)
+        up = np.stack([u, cam(u, camb[j]) + tk(u) * thick[j] / 2 / chord[j] * 1.2 + 0.0016 / chord[j]], -1)
+        lo = np.stack([u, cam(u, camb[j]) - tk(u) * thick[j] / 2 / chord[j] * 1.2 - 0.0016 / chord[j]], -1)
         c = np.concatenate([up, lo[::-1]]) * chord[j]                       # closed loop: LE -> TE on the suction side, back on the other
-        # (chordwise: aft and against the rotation; camber: the suction side looks forward and into the rotation)
-        ax = c[:, 0] * math.cos(stag[j]) - c[:, 1] * math.sin(stag[j]); tg = -(c[:, 0] * math.sin(stag[j]) + c[:, 1] * math.cos(stag[j]))
-        sec.append(np.stack([ax + sweep[j], tg / r[j] + lean[j], np.full(len(c), r[j])], -1))
-    sec = np.array(sec); lo_, hi_ = sec[..., 0].min(), sec[..., 0].max()
-    sec[..., 0] = x1 - (sec[..., 0] - lo_) * (x1 - x0) / (hi_ - lo_)        # -> model x, exactly the slab
+        # chordwise: aft and against the turn (+th); the suction side looks forward and against the turn. Stagger: the angle that gives the measured width
+        tan_ = lambda g: c[:, 0] * math.sin(g) + c[:, 1] * math.cos(g); g = np.linspace(0, math.radians(80), 801); g = g[np.argmin([abs(np.ptp(tan_(v)) - wide[j]) for v in g])]
+        ax = c[:, 0] * math.cos(g) - c[:, 1] * math.sin(g); sec.append(np.stack([ax, tan_(g) / r[j] - lead_[j], np.full(len(c), r[j]), np.full(len(c), g)], -1))
+    sec = np.array(sec); mid_ = 0.5 * (sec[:, 0, 0] + sec[:, nu - 1, 0]); sec[..., 0] = -19.275 - (sec[..., 0] - mid_[:, None]) - 0.03 * np.sin(np.pi * t)[:, None]    # stacked at mid chord, bowed 3 cm aft (inf)
     n = sec.shape[1]
     for k in range(N_BLADE):
         a = sec[..., 1] + k * 2 * np.pi / N_BLADE; rr = sec[..., 2]
         P = np.stack([sec[..., 0], YC + rr * np.cos(a), zc + rr * np.sin(a)], -1)
-        mid = P.mean(1, keepdims=True)
-        # two sides (one shading each), split at u = 0.075 into metal leading edge and dark composite
+        # two sides (one shading each), split at 18 % of the chord into metal sheath and dark composite
         for side in (0, 1):
             col = np.arange(nu) if side == 0 else np.arange(n - 1, nu - 1, -1)
             S = P[:, col]; oth = P[:, np.arange(n - 1, nu - 1, -1) if side == 0 else np.arange(nu)]
             Ns = grid_normals(S); sg = np.sign((Ns * (S - oth)).sum(-1)[:, 2:-1].mean()); Ns = Ns * sg
             lead = S[:, 0] - S[:, 2]; lead /= np.linalg.norm(lead, axis=-1, keepdims=True); Ns[:, 0] = Ns[:, 0] * 0.35 + lead * 0.94
-            G.add(S[:, :3], Ns[:, :3], grid_tris(nr, 3), 'bladele', 2); G.add(S[:, 2:], Ns[:, 2:], grid_tris(nr, nu - 2), 'blade', 2)
+            G.add(S[:, :ns], Ns[:, :ns], grid_tris(nr, ns), 'bladele', 2); G.add(S[:, ns - 1:], Ns[:, ns - 1:], grid_tris(nr, nu - ns + 1), 'blade', 2)
         for e, s in ((slice(0, 2), 0), (slice(nu - 1, nu + 1), 1)):         # closing strips at the two edges (3 mm)
             E = P[:, [0, n - 1]] if s == 0 else P[:, [nu - 1, nu]]
             d = (P[:, 0] - P[:, nu - 1]) * (1 if s == 0 else -1); G.add(E, np.repeat(d[:, None], 2, 1), grid_tris(nr, 2), 'bladele' if s == 0 else 'blade', 2)
         cap = np.concatenate([[P[-1].mean(0)], P[-1], P[-1][:1]]); G.add(cap, np.repeat([[0, math.cos(k * 2 * np.pi / N_BLADE), math.sin(k * 2 * np.pi / N_BLADE)]], len(cap), 0),
             [(0, i, i + 1) for i in range(1, n + 1)], 'blade', 2)
-    # hub: elliptic-conical spinner, then a cylinder; the white spiral (inf) is a ribbon 3 mm above it, 3 deg per step, pointed at the ends
-    nt = 72; ph = np.linspace(0, 2 * np.pi, nt + 1)
-    xr = lambda s: (-18.40 - 0.72 * np.minimum(s, 1.0), 0.485 * np.sqrt(np.clip(1 - (1 - np.minimum(s, 1)) ** 1.75, 0, 1)))
-    s = np.concatenate([np.linspace(0, 1, 27) ** 1.1, [1.06, 1.35]]); xs, rs = xr(s); xs[-2:] = (-19.18, -19.46); rs[-2:] = (0.488, 0.488)
+    # hub: spinner 1.58 base radii long (obs: X4), slightly blunt at the tip, then a cylinder
+    nt = 72; ph = np.linspace(0, 2 * np.pi, nt + 1); LS = 1.58 * R0; XT = -19.12 + LS
+    prof = lambda s: np.sqrt((1 - (1 - np.minimum(s, 1.0)) ** 1.34 + .02) ** 2 - .02 ** 2) / math.sqrt(1.02 ** 2 - .02 ** 2); xr = lambda s: (XT - LS * np.minimum(s, 1.0), R0 * prof(np.maximum(s, 0)))
+    s = np.concatenate([np.linspace(0, 1, 27) ** 1.3, [1.06, 1.35]]); xs, rs = xr(s); xs[-2:] = (-19.18, -19.50); rs[-2:] = (0.488, 0.488)
     P = np.stack([np.repeat(xs[:, None], nt + 1, 1), YC + rs[:, None] * np.cos(ph), zc + rs[:, None] * np.sin(ph)], -1)
     N = grid_normals(P, True); ax = np.stack([np.full(P.shape[:2], 0.25), P[..., 1] - YC, P[..., 2] - zc], -1); N *= np.sign((N * ax).sum(-1).mean()); N[0] = (1, 0, 0)
     G.add(P, N, grid_tris(len(s), nt + 1), 'spinner', 2)
-    f = lambda s, a: np.stack([xr(s)[0], xr(s)[1] * np.cos(a), xr(s)[1] * np.sin(a)], -1); e = 1e-4; t = np.linspace(0, 1, 101); sc = 0.002 + 0.673 * t ** 1.7; ac = -math.radians(290) * (sc / 0.72) ** 0.9
-    ds, da = (f(sc + e, ac) - f(sc - e, ac)) / (2 * e), (f(sc, ac + e) - f(sc, ac - e)) / (2 * e); n = np.cross(da, ds); n *= np.sign(n[:, :1]) / np.linalg.norm(n, axis=1, keepdims=True); tg = np.gradient(f(sc, ac), axis=0)
-    bn = np.cross(n, tg); bn /= np.linalg.norm(bn, axis=1, keepdims=True); w = 0.046 * np.clip(np.sin(np.pi * np.clip(t, 0, 1) ** 0.6), 0, 1) ** 0.5; R = []
-    for q in (-0.5, 0.0, 0.5):
-        s1, a1 = sc + (bn * ds).sum(1) / (ds * ds).sum(1) * w * q, ac + (bn * da).sum(1) / (da * da).sum(1) * w * q; R.append(f(np.maximum(s1, 1e-3), a1) + 0.003 * n + np.array([0, YC, zc]))
-    R = np.stack(R); R[:, 0] = P[0, 0]                                      # (from the spinner's own tip vertex: one part with it, so it turns)
-    G.grid(R, lambda P: np.broadcast_to(n, P.shape), 'swirl', 2, N=np.broadcast_to(n, (3, 101, 3)))
+    # the white spiral (obs: X4 and X5 unrolled): a cap on the tip, from it a band of constant width 0.13 of the length that winds outward, counter-clockwise seen
+    # from the front, through 380 deg to a square end; laid 3 mm over the spinner and joined to its tip vertex, so that it turns with it
+    f = lambda s, a: np.stack([xr(s)[0], xr(s)[1] * np.cos(a), xr(s)[1] * np.sin(a)], -1); e = 1e-3
+    def skin(s, a): d1, d2 = f(s + e, a) - f(np.maximum(s - e, 0), a), f(s, a + e) - f(s, a - e); m = np.cross(d2, d1); m *= np.where(m[..., :1] < 0, -1, 1) / np.maximum(np.linalg.norm(m, axis=-1, keepdims=True), 1e-12); m[s < 2e-3] = (1, 0, 0); return f(s, a) + 0.003 * m * np.clip(s / .02, 0, 1)[..., None] + np.array([0, YC, zc]), m
+    w = np.radians(np.arange(0, 384, 4) / 380 * 380); so = PchipInterpolator(np.radians([0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 384]), [.075, .125, .180, .220, .262, .302, .343, .385, .417, .441, .461, .482, .512, .545])(w); si = np.maximum(so - .13, 0)
+    S = si + (so - si) * np.linspace(0, 1, 6)[:, None]; R, N = skin(S, np.broadcast_to(w, S.shape)); G.grid(R, None, 'swirl', 2, N=N)
+    S = np.repeat(np.array([0, .014, .03, .055])[:, None], 37, 1); R, N = skin(S, np.broadcast_to(np.linspace(0, 2 * np.pi, 37), S.shape)); G.grid(R, None, 'swirl', 2, N=N)
 
 
 # ------------------------------------------------------------------------------------------------ wing probes
@@ -475,11 +509,12 @@ def tip_uv(m, p, upper):
 MATS = dict(       # material name -> sfom material (kind, zone filled in, colour linear, roughness, metalness). Zone-2 paint without the livery
     # atlas would take the engine colour of the livery when its colour is above 0.4 (js/three/aircraft.js), so the liners stay below
     lip=dict(kind='metal', color=[0.80, 0.80, 0.80], rough=0.25, metal=1.0), liner=dict(kind='paint', color=[0.36, 0.365, 0.37], rough=0.45, metal=0.0),
-    case=dict(kind='dark', color=[0.055, 0.057, 0.06], rough=0.7, metal=0.0), dark=dict(kind='dark', color=[0.012, 0.012, 0.013], rough=0.8, metal=0.0),
-    nozzle=dict(kind='dark', color=[0.20, 0.205, 0.21], rough=0.55, metal=0.3), core=dict(kind='metal', color=[0.62, 0.61, 0.59], rough=0.35, metal=1.0),
+    case=dict(kind='dark', color=[0.030, 0.030, 0.031], rough=0.7, metal=0.0), dark=dict(kind='dark', color=[0.012, 0.012, 0.013], rough=0.8, metal=0.0),
+    nozzle=dict(kind='dark', color=[0.045, 0.045, 0.047], rough=0.6, metal=0.2), core=dict(kind='metal', color=[0.62, 0.575, 0.50], rough=0.35, metal=1.0), seam=dict(kind='dark', color=[0.02, 0.02, 0.022], rough=0.7, metal=0.0), latch=dict(kind='dark', color=[0.22, 0.22, 0.225], rough=0.5, metal=0.3),
+    splitter=dict(kind='dark', color=[0.34, 0.34, 0.33], rough=0.4, metal=0.6), vane=dict(kind='dark', color=[0.12, 0.12, 0.12], rough=0.5, metal=0.5),
     hot=dict(kind='dark', color=[0.30, 0.265, 0.225], rough=0.45, metal=0.85), hotin=dict(kind='dark', color=[0.05, 0.045, 0.04], rough=0.7, metal=0.5),
-    blade=dict(kind='dark', color=[0.040, 0.042, 0.046], rough=0.40, metal=0.0), bladele=dict(kind='metal', color=[0.62, 0.63, 0.65], rough=0.3, metal=1.0),
-    spinner=dict(kind='dark', color=[0.035, 0.036, 0.040], rough=0.40, metal=0.0), bore=dict(kind='dark', color=[0.03, 0.03, 0.032], rough=0.7, metal=0.0), swirl=dict(kind='paint', color=[0.39, 0.39, 0.39], rough=0.4, metal=0.0))
+    blade=dict(kind='paint', color=[0.036, 0.037, 0.040], rough=0.42, metal=0.0), bladele=dict(kind='metal', color=[0.62, 0.63, 0.65], rough=0.3, metal=1.0),
+    spinner=dict(kind='dark', color=[0.035, 0.036, 0.040], rough=0.40, metal=0.0), bore=dict(kind='dark', color=[0.03, 0.03, 0.032], rough=0.7, metal=0.0), swirl=dict(kind='dark', color=[0.80, 0.80, 0.79], rough=0.5, metal=0.0))
 
 
 def components(P, idx, tol=0.002):

@@ -40,8 +40,11 @@ export function stepWheels(traffic, dt) {
 // The fan with its spinner is one part of the engine (zone 2): round about the engine axis, thin, with vertices down to the
 // axis (777), or a spinner with a ring of equal blades (787). It turns with a low-pressure speed that follows what the drawn aircraft does [all levels, times and the order of the
 // engine starts are inferred, not recorded: ground idle 22 %, take-off 95 % of 2,355 rpm, the 100 % N1 of the GE90-115B; the
-// second engine is started 45 s after the first, both during the push-back]. Counter-clockwise seen from the front.
+// second engine is started 45 s after the first, both during the push-back]. Counter-clockwise seen from the front
+// (GE90 [obs: photographs]); the GEnx-1B of the 787s turns the other way [obs: EASA IM.E.102, photographs: docs/research/engines_777_787.md].
 const RPM = 2355 / 60;
+/** Model type -> -1 = clockwise seen from the front */
+export const FAN_TURN = { b788: -1, b789: -1, b78x: -1 };
 /** Per-vertex (axis y, axis z, 1 = port / 2 = starboard; 0 = no fan) in model units, or null. */
 export function findFans(pos, extra, idx, nv) {
   const P = new Int32Array(nv); for (let i = 0; i < nv; i++) P[i] = i; const f = (i) => { while (P[i] !== i) { P[i] = P[P[i]]; i = P[i]; } return i; }; const eng = (i) => Math.floor(extra[i * 4] + 0.5) === 2; const at = new Map();
@@ -66,7 +69,7 @@ export function stepFans(traffic, dt) {
     F.still = d.ground && d.gs < 0.2 && F.was ? F.still + dt : 0; if (!d.ground) F.was = true; if (F.on === 1 && F.was && F.still > 60) { F.on = 0; F.t0 = null; F.was = false; }   // parked after a landing
     let p = 0.22; if (!d.ground) p = d.vs > 1.5 || (d.gear ?? 0) < 0.5 && d.vs > -1 ? 0.92 : 0.5; else if (F.was && d.gs > 30) p = 0.6; else if (!F.was && F.a > 0.7 && d.gs > 4) p = 0.95; else if (F.a > 0.12) p = 0.32;
     for (const s of [0, 1]) { const run = F.on === 1 && (F.t0 == null || F.t - F.t0 > (s ? 15 : 60)); const go = run ? p : 0; const tau = !run ? 9 : F.n[s] < 0.2 ? 14 : go > F.n[s] ? 1.8 : 3; F.n[s] += (go - F.n[s]) * (1 - Math.exp(-dt / tau)); if (!run && F.n[s] < 0.002) F.n[s] = 0; }
-    d.fanP += F.n[0] * RPM * dt; d.fanS += F.n[1] * RPM * dt; d.n1P = F.n[0]; d.n1S = F.n[1];
+    const way = RPM * (FAN_TURN[tr.model?.t] || 1); d.fanP += F.n[0] * way * dt; d.fanS += F.n[1] * way * dt; d.n1P = F.n[0]; d.n1S = F.n[1];
   }
 }
 /** Wrap the engine's update and hand the renderer the finders (the renderer itself is made later). */
