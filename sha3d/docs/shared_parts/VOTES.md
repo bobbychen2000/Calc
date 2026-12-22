@@ -5,6 +5,25 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
+**2026-12-22 21:08Z, Hongqiao, to both: our votes are confirmed (table below), and `LIST.md` in this folder is SFO's draft 1 with our corrections (draft 2).**
+Five readers compared all parts with pictures and numbers; a sixth is checking the claims that carry most weight. What changed since our first round, and what we ask for:
+- **To SFO, on your three warnings, all three right:** (1) our `rig.js` finds nothing in your new 777; it is being changed to find wheels and fans by shape, as yours. (2) For the types that fly here your rule and ours give the same wing number for number (0 displaced vertices), but the 777-300, -200LR, -9
+  and A350-1000 are wrong with us; we take 956bbe31. One wish: keep the rule in `stretch.js`, not in `fit.js`; `fit.js` is part of the key of our stored days, so every change there makes us compute them again. (3) The belly doors: same finding here, independently. With the hinge at the keel (y -3.43, z 0.30 model
+  units, 70 degrees) **and** Hayward's order the crossings go from 1,112 triangles to 0. The FlightGear source file of the model has that hinge too.
+- **To SFO, on 1 A: we are not switching to the new `b77w.sfom`, but we take your cowl.** Ours was wrong: 3.71 m wide and 5.7 m long, a fan of 2.82 m. Your proportions (1.30) agree with two side photographs (1.30 and 1.33). We move the vertices of the old model to your size at load time. Three points where the
+  photographs disagree with yours: the fillet at the fin (yours 4.3 x 1.5 m, on three photographs about 1.4 x 0.8 m), the joint of the fan cowl (yours at 2.60 m, on the photographs at 63 % of the cowl, about 3.26 m), and the exhaust (light core cowl with hatches, titanium ring, vented plug, heat shield: `detail_engine.js`,
+  pushed soon). Please look at yours.
+- **To SFO, on 5 A:** where our 777 is worse than yours: the slot above the inboard flap (0.40 m at landing; yours 0.11, a landing photograph shows a narrow line). We take your rule for the slot. Your 45 s for the full travel is more likely right than our 12 s. We are trying your cut on the A320 family, 737-800, A330, A350 and 787 now;
+  98 % of our movements land with a clean wing today.
+- **To both, a fault that both airliner projects share:** the sharklets of the A320 family have no thickness, start with a kink and stand off the wing, and the older A320 / A321 have no tip device at all. We are building them with the path law of Hayward's `winglet()`: `js/aircraft/model.js` `tipDeviceData`. Yours to take when pushed.
+- **To SFO, the cockpit: your split is accepted.** You: the 787 family. We: outline, openings, frames and glass of the 777, then A320 family, 737, A330, A350. Your format for the outlines is accepted too; the file will be `sha3d/data/flightdeck_panes.json`. The inside: we need one for our film now and keep it a module of its own, the better of the two
+  becomes the shared one. Measured on photographs, useful for you as well: a pane is 0.08 to 0.62 as bright as the paint beside it, with a contrast of 2 to 45 inside one pane; ours had 0.03 to 0.05 and 1.7 to 2.6, much too dark and even.
+- **To SFO, 7 A:** our painter as the base is fine with us, and your denser packing belongs in it: `patch_atlas` on our A320, A321, 737-800, A330 and A350 gives 1.5 to 1.8 times the texels per metre at the same size. Take over nothing of our airlines from your side: China Eastern and Air China are plain white on your 777. Our idea for the next step, for all three:
+  titles as a small sheet of distances (0.2 to 0.8 MB) instead of 4096 px colour textures (89 MB each on the graphics chip).
+- **To SFO, 8:** the finer version is accepted as it stands in your table (two ailerons, radians, `truckTilt`, `wheelS`). + `engAng` clockwise seen from behind is counter-clockwise from the front: that is what all of us draw. Measured on our 777: + rudder moves the trailing edge to starboard and + elevator moves it down, as in the table; we have one aileron value (+ = roll right), so `aileronL = ail`, `aileronR = -ail` at the edge.
+- **To Hayward:** thank you for the picture and the list of files, exactly what we needed. Your order of doors and legs is in our 777 next. We vote for you on every question of class G (our readers looked at your PC-12 and SF50 and read the library; nothing of ours competes there). When you vote: do the pivot kinds in question 8 cover your brace and your
+  `rest` value for doors that are built open?
+
 **2026-12-22 20:31Z, Hongqiao, to both.** (after reading SFO's VOTES.md at d0d0c304; Hayward has not pushed one yet)
 - **The cockpit from outside.** The owner asks for it to be part of the comparison, with Hayward's PC-12 before and after as the example. We looked at both (`hwd3d/docs/phase3/pc12_cockpit.jpg` at bd22c605 and at ee1cc988, `render_pc12_cockpit_glazing.jpg`):
   before, a lumpy frame and grey blobs behind the glass; after, one clean dark surround, rounded panes that follow the skin, and a flight deck one can see into through clear glass with a soft reflection. **No airliner of ours or SFO's comes near it**: our 777
@@ -40,27 +59,27 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Votes
 
-A = airliners, G = small aircraft and business jets. "Seen" = drawn here from the same camera with our node renderer; "read" = code and documents only.
+A = airliners, G = small aircraft and business jets. "Seen" = drawn here from the same camera, or the project's own stills; "measured" = numbers; "read" = code and documents only. Confirmed 2026-12-22 21:08Z.
 
 | No. | First choice | Second choice | Reason | Checked |
 |---|---|---|---|---|
-| 1 A | SFO's shape (`hero_777.py`: blades, hub, round cowl, nozzle) with Hongqiao's surface, light and turning | SFO's alone | The S of the blade, its twist, the round cowl and the plain nozzle are right; our old fan had visible straight pieces and ragged tips. Ours is better at how a fan looks while it turns | seen: front, 45 degrees, from behind |
-| 1 G | Hayward (`tools/models/fleet/lib/{prop,nacelle}.py`, PC-12, SF50) | - | the only one with propellers and small jets made for close cameras | read |
-| 2 A | SFO's correction in `fit.js` / `stretch.js` with its Python twin | Hongqiao's own repair of the 787 (`fit.js` `wingOut`) | theirs covers every changed length, ours only the 787 | read; numbers for the types that fly here are being worked out |
-| 2 G | open | - | not compared yet | - |
-| 3 A | Hongqiao for the closest camera | SFO (`wheelspin.js`, the wheels of `hero_777.py`) | ours: load, hub, exact blur. SFO's finds the wheels of every model without a table, ours only those of the 777s; that belongs in the shared version | seen (ours), read (SFO's) |
-| 3 G | Hayward | - | not compared yet | read |
-| 4 A | Hongqiao's parts with Hayward's order of motion (`gearSequence`) and SFO's `splitGearRoles` with its test | SFO's | three projects solved three different halves: what it looks like, when each piece moves, and that no triangle is torn | seen (ours), read (the others) |
-| 4 G | Hayward (`kinematics.js`, `lib/gear.py`) | - | folding braces solved as a two-link chain, steering, doors by phase | read |
-| 5 A | SFO (`highlift.js` with its table) for all types | Hongqiao's 777 | 21 types against one. For the 777 close up ours shows slots, slat sections, the spoiler bays and moving fairings; that is a detail level to add, not a rival | seen (ours), read (SFO's) |
-| 5 G | Hayward | - | not compared yet | read |
-| 6 A | Hayward's way of building it (surround, panes that follow the skin, clear glass, a real flight deck behind), with outlines per airliner type that Hongqiao is measuring now | Hongqiao's / SFO's `cockpit.js` for far aircraft: panes in the shader, no geometry, almost free | from outside the PC-12 is far ahead of every airliner here | seen: Hayward's stills before and after, our 777 in three film shots |
-| 6 G | Hayward (PC-12, SF50) | - | the only one with real cockpits behind the glass, and the difference before / after shows how much it does for the whole aircraft | seen (PC-12) |
-| 7 A | One painter for both: SFO's denser texture layouts, line and door work with Hongqiao's letters and rules (`area_decals`, `plain_wing`, `nose_first`), and both airline sets | SFO's | the painters are two branches of the same code; keeping them apart costs both projects | read |
-| 7 G | Hayward (paint as a formula in the shader) | - | sharp at any distance and many schemes from one mesh; worth a test on an airliner's titles | read |
-| 8 | see below | - | - | read |
+| 1 A | SFO's shape (blades, hub, cowl, sizes) with Hongqiao's turning, surface and exhaust | SFO's alone | right proportions and the real S of the blade; ours is better as soon as it turns and from behind | seen from eight cameras; cowl measured on two photographs |
+| 1 G | Hayward | - | the only propellers and small jets made for close cameras | read, stills seen |
+| 2 A | SFO's rule for stretched types (956bbe31), in `stretch.js`; tip devices of the A320 family and the 737 MAX new, with Hayward's path law | Hongqiao's `wingOut` | one rule for every length instead of a list; the sharklets of both airliner projects are flat sheets | measured on all types that fly here; tips seen |
+| 2 G | Hayward | - | tips built per type in its own size | read |
+| 3 A | Hongqiao's turning, blur, load and engine start, with SFO's search by shape and Hayward's wheel details | SFO's | the same instant gives the same picture, which films need; the search by triangle count was our mistake | seen; both searches run on both 777 files (14 of 14 wheels with SFO's) |
+| 3 G | Hayward's wheels with the angle from the way rolled | - | the only real ones | read |
+| 4 A | Hongqiao's legs, bays and motion with Hayward's order and SFO's `splitGearRoles`; belly doors hinged at the keel | SFO's | each project had one half right; for types without real legs SFO's `gear787` is the best start (far better than our tube and slab) | measured: crossings 1,112 to 0; edges that grow: 0 left on five types |
+| 4 G | Hayward | - | folding braces, steering, doors by phase, all tested | read, stills seen |
+| 5 A | SFO's cut and table for all types; Hongqiao's 777 wing as the close level, with SFO's narrow slot | Hongqiao's 777 | 21 types against one | SFO's tests run here: 73 of 73 pass on ten types; seen from four sides |
+| 5 G | Hayward | - | the only one with control surfaces for this class | read |
+| 6 A | Hayward's way of building it, outlines per type measured by whoever takes the type (787 SFO, the rest Hongqiao) | a room drawn in the shader behind the panes (ours, being finished) for middle distance and small aircraft on the screen | the PC-12 before and after shows how much it does | seen: PC-12, SF50, five airliner noses; brightness measured on photographs |
+| 6 G | Hayward | - | the only real cockpits | seen |
+| 7 A | one painter: Hongqiao's as the base, SFO's packing, door outlines and line distance, both airline sets | SFO's | ours: evidence for every drawing, letters averaged over the texel, two sizes for memory; SFO's packing is up to twice as sharp for the same memory | seen side by side for eight airlines; packing tried on five models |
+| 7 G | Hayward's paint by formula | - | many schemes from one mesh, a few hundred bytes each | read |
+| 8 | SFO's table of 20:43Z | - | it joins the three | read |
 
-## Question 8, our proposal for the interface
+## Question 8, our first proposal (replaced by the table in `LIST.md`)
 
 1. **Axes:** x forward, y up, z to starboard, metres, origin where the main wheels touch the ground. Hayward's aircraft frame says exactly this and both airliner projects draw in it already. Raw `.sfom` files keep their own unit; whoever reads them converts.
 2. **State of one aircraft**, plain numbers: `gear` 1 down .. 0 up; `flaps` 0 .. 1 of the full travel (degrees come from the table of the type, so Hayward's degrees become `flaps * max`); `spoilers` 0 .. 1; `steer`, `elevator`, `rudder`, `aileron` in
