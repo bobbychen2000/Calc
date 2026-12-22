@@ -39,6 +39,7 @@ R = 6378137.0
 # world boxes (x0, z0, x1, z1), m
 BOXES = {
     'north_field': (-2420.0, -2230.0, -1080.0, -1240.0),   # LTP garages + station, United maintenance base, CAC
+    'north_east': (-1080.0, -2260.0, -960.0, -1890.0),     # east half of the North Field building 156006993
     'west': (-2420.0, -1240.0, -1900.0, -100.0),           # RCC, AirTrain yard + maintenance facility, West Field Road
     'terminals': (-2100.0, -160.0, -720.0, 760.0),          # AirTrain guideway through the terminal area, garages, hotel, BART
     'superbay': (-300.0, -960.0, 90.0, -640.0),

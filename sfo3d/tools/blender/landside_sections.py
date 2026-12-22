@@ -160,7 +160,7 @@ def main():
         O = json.load(open(OUT)); tones(O); json.dump(O, open(OUT, 'w'), separators=(',', ':')); return
     O = json.load(open(OUT)) if os.path.exists(OUT) else {}
     O['about'] = 'roof sections above local grade measured in USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain) inside OpenStreetMap footprints (ODbL 1.0) by tools/blender/landside_sections.py; world frame ltp-nad83-2011'
-    C = Cloud(['north_field', 'west']); O.setdefault('buildings', {})
+    C = Cloud(['north_field', 'north_east', 'west']); O.setdefault('buildings', {})
     for k in (a.only.split(',') if a.only else BLD):
         ways, leaf, step, name = BLD[k]; parts = []
         for w in ways:

@@ -216,6 +216,7 @@ def grid(step=4.0, r=0.8):
             d = clouds.get(n) or clouds.setdefault(n, Cloud([n]))
             bb = shapely.box(d.x.min(), d.z.min(), d.x.max(), d.z.max())
             if bb.intersection(P).area > 0.7 * P.area: got = d; break
+        if B.key == 'nf_cargo_e': got = Cloud(['north_field', 'north_east'])      # (it straddles the edge of two downloads)
         if got is None: print(B.key, 'no lidar'); continue
         g = float(getattr(B, 'grade', None) or got.ground(*P.centroid.coords[0], 60.0)); q = P.buffer(-1.0); X, Z = np.meshgrid(np.arange(np.floor(b[0]) + 2, b[2], step), np.arange(np.floor(b[1]) + 2, b[3], step)); ok = shapely.contains_xy(q, X, Z); pts = []
         for x, z in zip(X[ok], Z[ok]):
