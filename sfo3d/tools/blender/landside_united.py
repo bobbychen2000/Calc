@@ -338,10 +338,28 @@ UNITS = {
     'ual_shops_n': dict(name='United maintenance base, north shops', wall='shop_wall'),
     'ual_shops_w': dict(name='United maintenance base, west shops', wall='shop_wall'),
     'nf_cargo': dict(name='North Field cargo building', wall='shop_wall', docks=True),
-    'nf_cargo_e': dict(name='North Field cargo building (east)', wall='shop_wall', docks=True),
+    'nf_cargo_e': dict(name='North Field cargo building (east)', wall='shop_wall', docks=True, fill=True),
     'uscg': dict(name='Coast Guard Air Station hangar', wall='shop_wall'),
 }
 WTILE = {'shop_wall': (12.0, 6.0), 'office_wall': (3.0, 3.6), 'spine_wall': (3.0, 3.6), 'concrete': (4.0, 4.0)}
+
+
+def _absorb(S, full):
+    """strips narrower than 1.6 m (the offset between the OSM outline and the lidar edge) and parts of the outline without a section go to the
+    neighbour with the longest shared border. S: [polygon], full: the outline -> [polygon or None]"""
+    width = lambda g: 2.0 * g.area / max(g.length, 1e-6); keep = [g if width(g) >= 1.6 else None for g in S]
+    rest = [g for g in S if width(g) < 1.6]; have = unary_union([g for g in S if g is not None]).buffer(0.02, join_style=2)
+    rest += [g for g in polys(full.difference(have)) if g.area > 0.5]
+    for g in sorted(rest, key=lambda q: -q.area):
+        z = g.buffer(0.12, join_style=2); i = max((i for i, k in enumerate(keep) if k is not None), key=lambda i: keep[i].intersection(z).area)
+        keep[i] = unary_union([keep[i].buffer(0.03, join_style=2), g.buffer(0.03, join_style=2)]).buffer(-0.03, join_style=2)
+    for i, k in enumerate(keep):      # no overlaps, nothing outside the outline
+        if k is not None: keep[i] = _largest(k.intersection(full).difference(unary_union([q for q in keep[:i] if q is not None])))
+    return [None if k is None else orient_all(k) for k in keep]
+
+
+def _largest(g):
+    return max(polys(g), key=lambda p: p.area) if polys(g) else None
 
 
 def _pieces(part, F, spec):
@@ -349,8 +367,12 @@ def _pieces(part, F, spec):
     o = np.array(part['origin']); u = np.array(part['axis']); v = np.array([-u[1], u[0]]); A = Ax(F, o, u); out = []
     saw = spec.get('saw') if spec.get('saw') and spec['saw']['way'] == part['way'] else None
     cut = A.rect(saw['a'][0], saw['a'][1], saw['b'][0], saw['b'][1]) if saw else None
-    for s in part['sections']:
-        P = F.poly(Polygon(s['poly'], s.get('holes') or []).buffer(0))
+    whole = [F.poly(Polygon(s['poly'], s.get('holes') or []).buffer(0)) for s in part['sections']]
+    if spec.get('fill'):
+        import landside_geom as LG
+        whole = _absorb(whole, F.poly(Polygon(LG.AT.OSM[part['way']]['pts']).buffer(0)))
+    for s, P in zip(part['sections'], whole):
+        if P is None: continue
         if cut is not None: P = orient_all(P.difference(cut).buffer(-0.05, join_style=2).buffer(0.05, join_style=2))
         h = s['h']; sl = s['slope']; m = math.hypot(*sl); tone = 'roof_t%d' % s.get('tone', 0)
         tilted = m > 0.012 and m < 0.35 and s['area'] > 250 and s['rms'] < 0.9

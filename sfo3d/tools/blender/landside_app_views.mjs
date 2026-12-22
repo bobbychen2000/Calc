@@ -2,6 +2,7 @@
 //   CHROMIUM_KEEP_GL_SWITCHES=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 PLAYWRIGHT_MODULE=... xvfb-run -a -s "-screen 0 2560x1440x24" \
 //     env ROOT=<sfo3d folder to show> OUT=<dir> PREFIX=after W=960 H=540 FRAMES=14 VIEWS=ltp,yard,moc node tools/blender/landside_app_views.mjs
 //   VIEWX="name:ex,ey,ez:tx,ty,tz:fov;..."  more views (world metres: x east, y up, z south; grade y = 3)
+//   LS=1    the terminals, tower and roadways stay at their LOD2 files (only landside units load: a few minutes less per session)
 //   HIDE=1  also the seconds per frame with the landside group hidden (its own cost)      QS=<page query>
 // The page loads in a small window (software GL: the frames between two loads cost seconds) and gets the full size for the pictures. MAXS: seconds after which
 // no further view is started (the render lock is shared).
@@ -30,7 +31,7 @@ p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver|Automatic f
 await p.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms === 20000 || ms === 30000 ? 300 : ms, ...a); });
 await p.goto(base + 'live3.html?' + (process.env.QS || 'mode=snapshot&res=1&fixedres=1&quality=high&b3d=near'));
 await p.waitForFunction(() => window.__sfoReady || window.__sfoError); const err = await p.evaluate(() => window.__sfoError); if (err) { log('ERROR', err); process.exit(1); }
-await p.waitForFunction(() => SFO.R.isComplete() && SFO.R.frames > 2 && SFO.R.b3d.done, null, { polling: 300 }); await p.evaluate(() => { SFO.qa.hideUI(true); }); log('complete, tier', await p.evaluate(() => SFO.R.tier));
+await p.waitForFunction(() => SFO.R.isComplete() && SFO.R.frames > 2 && SFO.R.b3d.done, null, { polling: 300 }); await p.evaluate((ls) => { SFO.qa.hideUI(true); if (ls) SFO.R.b3d.near = {}; }, !!process.env.LS); log('complete, tier', await p.evaluate(() => SFO.R.tier));
 const frames = async (n) => { const f = await p.evaluate(() => SFO.R.frames); await p.waitForFunction(([f, n]) => SFO.R.frames >= f + n, [f, n], { polling: 50 }); };
 const cost = async (n) => p.evaluate(async (n) => { const t = []; let f = SFO.R.frames, a = performance.now(); while (t.length < n + 1) { await new Promise(requestAnimationFrame); if (SFO.R.frames > f) { const c = performance.now(); t.push((c - a) / (SFO.R.frames - f)); f = SFO.R.frames; a = c; } } return +(t.slice(1).sort((x, y) => x - y)[n >> 1] / 1000).toFixed(2); }, n);
 for (const n of names) { const v = VIEWS[n]; if (!v) { log('no view', n); continue; }

@@ -286,7 +286,10 @@ patched. tower3d_verify **110 / 110** (F2 and F1), glTF-Validator 0 errors, geom
 <!-- tower:end -->
 
 <!-- landside:begin (tools/blender/build_landside.py; numbers from out/buildings3d/landside_verify.json) -->
-## Landside: garages, AirTrain, Grand Hyatt, RCC, CAC, Superbay, United MOC (key `landside`, 5 Nov 2026)
+## Landside: garages, AirTrain, Grand Hyatt, RCC, CAC, Superbay, United MOC (key `landside`, 5 Nov 2026; west side measured again 22 Dec 2026)
+
+**The AirTrain west of the terminals, the Long-Term Parking garages, the Rental Car Center, the CAC, the hangars and the United maintenance base were rebuilt from lidar
+on 22 Dec 2026: see "Measured rebuild of the west side" at the end of this section. Numbers for these buildings in the text between are history.**
 
 ```bash
 flock out/.heavy.lock python3 tools/blender/build_landside.py     # ~2 min: geometry, textures, NAIP colours, 3 AO bakes, export, verify, manifest
