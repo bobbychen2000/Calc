@@ -13,6 +13,7 @@ short gaps (patches, dirt, parked aircraft, hold bars) and everything built afte
 Measured with tools/markings/measure_lines.py. Needs refs/cache/naip and refs/cache/osm (tools/imagery, tools/xcheck).
 
   python3 tools/markings/build_markings.py [--resume | --finish] [--debug FILE.pkl] | --write FILE.pkl
+  python3 tools/markings/mend.py      afterwards: the corrections of the independent check
 """
 import json, math, os, pickle, sys, time
 import cv2, numpy as np
