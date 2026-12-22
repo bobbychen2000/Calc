@@ -170,6 +170,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `gear.py` | `fairing_lines(outline, radii, half, tail_r)`: `lines=` of `pant()` from a side view of straight sides; `pant`: a chamfered tail is flat and ends in one round edge (a strip 10 mm high stood out like a thorn). `tyre`: the tread rolls off the ground over 15-20 mm, spokes on both sides of the ends of the patch (kinks and a trapezoid before) |
 | `tail.py` | the foot of a rudder: its rear edge may start on the rudder's trailing edge higher up (`foot` outline carried up to where the two meet); a thin wedge follows it (a step of 28 mm before). The foot has the rudder's own section where they join |
 | `wing.py` `junction` | the edges of every fairing slope gently under the skin (2.5 mm out, 1 mm deep) instead of an upright wall of 0.7 mm, which overhung after packing and was lit from the wrong side: the dotted light hairline on dark paint |
+| `prop.py` | the lips of inlets and chin opening lap 10 mm under the skin (4 before: L1 got slits) |
 | `verify.py` | `pane_bulges(body, windshield)`: every water-line section of a windshield that lies in the body's skin must be convex (hollow under 0.5 mm) |
 
 What the pilot found, for the next types:

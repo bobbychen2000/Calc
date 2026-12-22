@@ -174,7 +174,7 @@ def propeller(n, hub, axis=(-1.0, 0.0, 0.0), spinner=None, blade=None, pitch="fi
 # ------------------------------------------------------------------------------------------------ cowl
 def _hole_lip(hole, r, d, depth, flare=0.0, k=4, h=0.009):
     """Rounded lip and duct of an opening: from the rim of the cut-out piece `hole`, a roll of radius r into it, then `depth` metres along d, `flare` wider at the end.  The first row laps
-    4 mm under the skin, so the lip can have its own, even points (h apart).  -> (lip, duct, last ring)"""
+    10 mm under the skin (with 4 mm the simplifier opened slits there in L1), so the lip can have its own, even points (h apart).  -> (lip, duct, last ring)"""
     from .kernel import boundary_loops
     lp = max(boundary_loops(hole), key=len)
     V, N = hole.V[lp], unit(hole.N[lp])
@@ -190,7 +190,7 @@ def _hole_lip(hole, r, d, depth, flare=0.0, k=4, h=0.009):
     a = np.linspace(0, np.pi / 2, k + 1)
     L = V[None] + r * np.sin(a)[:, None, None] * s - r * (1 - np.cos(a))[:, None, None] * N
     nl = np.cos(a)[:, None, None] * N + np.sin(a)[:, None, None] * s
-    L, nl = np.concatenate([(V - 0.0040 * s - 0.0015 * N)[None], L]), np.concatenate([nl[:1], nl])
+    L, nl = np.concatenate([(V - 0.0100 * s - 0.0025 * N)[None], L]), np.concatenate([nl[:1], nl])
     e = L[-1]
     d = u1(d)
     ce = e.mean(0)
