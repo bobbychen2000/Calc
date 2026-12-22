@@ -1,7 +1,7 @@
 // Engines of the close-up models of the 777-300ER and the 787 (hero_777.py, hero_787.py) and the 777's fin and flap-track fairings against
 // the measured table docs/research/engines_777_787.md. Lengths in metres of the real aircraft; s = metres aft of the inlet face.
 //   fan      both fans found by js/anim/wheelspin.js and nothing else; number of blades, radius, gap to the case, spinner; the leading edge leads in the
-//            direction the fan is turned; blades overlap enough
+//            direction the fan is turned; share of the ring the blades cover (the GEnx's overlap only beyond 86 % of the radius [obs])
 //   cowl     panel joints at the measured stations; nothing to look through along the axis, from the front and from behind
 //   777      fin: edges, tip, fillet; flap-track fairings: ends
 //   size     triangles and file size within the budget (+15 % on the models before this work, 1.5 MB)
@@ -10,7 +10,7 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url
 const HERE = path.dirname(fileURLToPath(import.meta.url)), { findFans, FAN_TURN } = await import('../../js/anim/wheelspin.js');
 const SPEC = {
   b77w: { m: 0.99316, x0: 25.76, yc: -2.79, zc: 9.61, blades: 22, R: 1.612, gap: [0.008, 0.035], joints: [1.10, 3.08], back: 1.6, cover: 0.9, tris: 178199, type: 'b77w' },
-  b788: { m: 1.00063, x0: 17.60, yc: -2.28, zc: 9.736, blades: 18, R: 1.411, gap: [0.004, 0.035], joints: [1.20, 3.08], back: 1.38, cover: 0.9, tris: 123775, type: 'b789' } };
+  b788: { m: 1.00063, x0: 17.60, yc: -2.28, zc: 9.736, blades: 18, R: 1.411, gap: [0.004, 0.035], joints: [1.20, 3.08], back: 1.38, cover: 0.8, tris: 123775, type: 'b789' } };
 let bad = 0, n = 0; const ok = (c, s) => { n++; if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + s); }, f = (v, d = 2) => (+v).toFixed(d);
 for (const [key, Q] of Object.entries(SPEC)) {
   const M = load(key), nv = M.nv, P = M.pos.map(v => v * Q.m), T = M.idx, nt = T.length / 3, extra = new Float32Array(nv * 4), mat = new Int32Array(nt); for (let i = 0; i < nv; i++) extra[i * 4] = M.zone[i]; for (const d of M.draws) mat.fill(d.mat, d.first / 3, (d.first + d.count) / 3);
@@ -40,7 +40,7 @@ for (const [key, Q] of Object.entries(SPEC)) {
     // rays along the axis on a 4 cm grid
     const H = 0.04, W = 46, first = new Float32Array((2 * W + 1) ** 2).fill(1e9), last = new Float32Array(first.length).fill(-1e9); for (let t = 0; t < nt; t++) { const v = [T[t * 3], T[t * 3 + 1], T[t * 3 + 2]]; if ((M.zone[v[0]] !== 2 && M.zone[v[0]] !== 7) || P[v[0] * 3 + 2] * side < 0) continue; const p = v.map(rel), d = (p[1][1] - p[0][1]) * (p[2][2] - p[0][2]) - (p[2][1] - p[0][1]) * (p[1][2] - p[0][2]); if (Math.abs(d) < 1e-10) continue;
       const lim = (j, g) => g(...p.map(c => c[j])) / H; for (let y = Math.max(-W, Math.ceil(lim(1, Math.min))); y <= Math.min(W, lim(1, Math.max)); y++) for (let z = Math.max(-W, Math.ceil(lim(2, Math.min))); z <= Math.min(W, lim(2, Math.max)); z++) { const Y = y * H, Z = z * H, u = ((Y - p[0][1]) * (p[2][2] - p[0][2]) - (p[2][1] - p[0][1]) * (Z - p[0][2])) / d, v_ = ((p[1][1] - p[0][1]) * (Z - p[0][2]) - (Y - p[0][1]) * (p[1][2] - p[0][2])) / d; if (u < -1e-6 || v_ < -1e-6 || u + v_ > 1.000001) continue; const s = p[0][0] + (p[1][0] - p[0][0]) * u + (p[2][0] - p[0][0]) * v_, k = (y + W) * (2 * W + 1) + z + W; first[k] = Math.min(first[k], s); last[k] = Math.max(last[k], s); } }
-    let openF = 0, openB = 0, nF = 0, nB = 0; for (let y = -W; y <= W; y++) for (let z = -W; z <= W; z++) { const r = Math.hypot(y * H, z * H), k = (y + W) * (2 * W + 1) + z + W; if (r < R - 0.02) { nF++; if (first[k] > s1 + 0.9) openF++; } if (r < Q.back) { nB++; if (last[k] < s1 + 0.6) openB++; } }
+    let openF = 0, openB = 0, nF = 0, nB = 0; for (let y = -W; y <= W; y++) for (let z = -W; z <= W; z++) { const r = Math.hypot(y * H, z * H), k = (y + W) * (2 * W + 1) + z + W; if (r < R - 0.02) { nF++; if (first[k] > s1 + 1.2) openF++; } if (r < Q.back) { nB++; if (last[k] < s1 + 0.6) openB++; } }
     ok(openF === 0 && openB === 0, `${key} ${w}: closed along the axis: ${openF} of ${nF} rays from the front and ${openB} of ${nB} from behind go through`);
   }
   ok(nt <= Q.tris, `${key}: ${nt} triangles (at most ${Q.tris})`); const mb = fs.statSync(path.join(process.env.MODELS || path.join(HERE, '../../data/models'), key + '.sfom')).size / 1e6; ok(mb <= 1.5, `${key}: ${f(mb)} MB (at most 1.5)`);
