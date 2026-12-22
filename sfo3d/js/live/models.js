@@ -7,6 +7,9 @@ import { applyStretch } from '../aircraft/stretch.js';
 import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
 import { buildGearRig } from '../aircraft/gearrig.js';
 import { addWells, hasWell } from '../aircraft/gearwell.js';
+import { cutFlightdeck, hasFlightdeck } from '../aircraft/flightdeck.js';
+import * as flightdeckRoom from '../aircraft/flightdeck_inside.js';
+import { closeWindows, hasOpenWindows } from '../aircraft/flightdeck_close.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -86,13 +89,26 @@ export async function decodeModel(buf, stretch = null) {
     lift = cutHighLift(head.key, { pos, nrm: N, uv, zone: zq, idx: idxIn, nv, draws: head.draws, mats: head.mats });
     if (lift) { const e = extra; pos = lift.pos; nrm = lift.nrm; uv = lift.uv; zq = lift.zone; nv = lift.nv; idxAll = lift.idx; drawsIn = lift.draws; mats = lift.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = nv0; i < nv; i++) extra[i * 4] = zq[i] + lift.code[i]; }
   }
+  // flight-deck windows (js/aircraft/flightdeck.js): smooth nose skin, openings with frames, dark glass as a draw of its own; the clear glass and what stands
+  // behind it come back as `deck` for js/three/deck.js (drawn only near). New corners after all others, so gear and flap numbers stay.
+  let deck = null; const dims0 = { ...dims };
+  if (hasFlightdeck(head.key)) {
+    const f = cutFlightdeck(head.key, { pos, nrm, uv, zone: zq, idx: idxAll, nv, draws: drawsIn, mats }, flightdeckRoom);
+    if (f) {
+      const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; deck = f.deck; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i];
+      if (stretch) { deck.place = (p) => applyStretch(p, new Uint8Array(p.length / 3), p.length / 3, stretch, { ...dims0 }); deck.place(deck.glass.pos); }
+    }
+  } else if (hasOpenWindows(head.key)) {                    // the 737: holes instead of windows (js/aircraft/flightdeck_close.js)
+    const f = closeWindows(head.key, { pos, nrm, uv, zone: zq, idx: idxAll, nv, draws: drawsIn, mats });
+    if (f) { const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i]; }
+  }
   if (stretch) applyStretch(pos, zq, nv, stretch, dims);
   const gear = legs ? gearPivots(pos, zq0, extra, nv0, legs, idxIn) : null, gearBones = buildGearRig(head.key, gear, pos, zq0, extra, nv0, idxIn);   // (moving parts: js/aircraft/gearrig.js)
   const flapRig = lift ? rigHighLift(lift, pos, head.key) : null; if (flapRig) flapRig.id = ++rigs;
   if (hasWell(head.key)) { if (!lift) repairNormals(pos, nrm, idxAll, nv); ({ pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats } = addWells(head.key, { pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats }, gearBones)); }
   // bake material properties into vertices; regroup triangles by texture
   const col = new Float32Array(nv * 4);
-  const groups = new Map(); // tex index (-1 = none) -> [draws]
+  const groups = new Map(); // tex index (-1 = none, -2 = the dark cockpit glass of js/aircraft/flightdeck.js) -> [draws]
   for (const d of drawsIn) {
     const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;
     for (let i = d.first; i < d.first + d.count; i++) {
@@ -100,7 +116,7 @@ export async function decodeModel(buf, stretch = null) {
       col[v * 4] = m.color[0]; col[v * 4 + 1] = m.color[1]; col[v * 4 + 2] = m.color[2]; col[v * 4 + 3] = m.white ?? 0.9;
       extra[v * 4 + 1] = kind + (m.alphaTest ? 8 : 0); extra[v * 4 + 2] = m.rough; extra[v * 4 + 3] = m.metal;
     }
-    const key = m.tex >= 0 ? m.tex : -1;
+    const key = m.tex >= 0 ? m.tex : m.tex === -2 ? -2 : -1;
     if (!groups.has(key)) groups.set(key, []); groups.get(key).push(d);
   }
   const idx = new Uint32Array(idxAll.length); let w = 0; const draws = [];
@@ -129,7 +145,7 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, gearBones, flapRig };
+  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, gearBones, flapRig, deck };
 }
 
 // The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two
