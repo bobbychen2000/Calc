@@ -193,7 +193,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   const seen = new Map(), addPoint = (p, n) => { const k = p.map(v => Math.round(v * 5000)).join(); let i = seen.get(k); if (i === undefined) { i = T.length; seen.set(k, i); T.push({ p, n }); C2.push(toChart(p)); } return i; };
   const order = [(a, b) => a.h - b.h, (a, b) => a.h - b.h, (a, b) => a.x - b.x], border = { list: [], seen: new Map() };
   const track = (P, cmp) => {        // border points in order, long straight pieces divided
-    const Q = P.map(v => ({ v, x: -v[0], h: Math.atan2(v[2], v[1] - nose.yc(-v[0])) })).sort(cmp), L = []; for (const q of Q) { const e = L[L.length - 1]; if (e && Math.hypot(e.v[0] - q.v[0], e.v[1] - q.v[1], e.v[2] - q.v[2]) < 4e-4) continue; if (e) { const g = Math.hypot(e.v[0] - q.v[0], e.v[1] - q.v[1], e.v[2] - q.v[2]), m = Math.ceil(g / 0.13); for (let i = 1; i < m; i++) L.push({ v: mix(e.v, q.v, i / m) }); if (g > 0.9) notes.push(`border gap ${g.toFixed(2)} m`); } L.push(q); }
+    const Q = P.map(v => ({ v, x: -v[0], h: Math.atan2(v[2], v[1] - nose.yc(-v[0])) })).sort(cmp), L = []; for (const q of Q) { const e = L[L.length - 1]; if (e && Math.hypot(e.v[0] - q.v[0], e.v[1] - q.v[1], e.v[2] - q.v[2]) < 4e-4) continue; if (e) { const g = Math.hypot(e.v[0] - q.v[0], e.v[1] - q.v[1], e.v[2] - q.v[2]), m = Math.ceil(g / 0.13); for (let i = 1; i < m; i++) L.push({ v: mix(e.v, q.v, i / m) }); if (g > 1.5) notes.push(`border gap ${g.toFixed(2)} m`); } L.push(q); }
     return L.map(q => { const k = q.v.slice(0, 3).map(v => Math.round(v * 2500)).join(); let j = border.seen.get(k); if (j === undefined) { j = addPoint(q.v.slice(0, 3), unit(q.v.slice(3, 6))); border.seen.set(k, j); } return j; });
   };
   const front = track(rim[0], order[0]), aft = track(rim[1], order[1]), stb = track(rim[2].filter(v => v[2] > 0), order[2]), port = track(rim[2].filter(v => v[2] < 0), order[2]); if (!front.length || !aft.length || !stb.length || !port.length) return null;
@@ -239,7 +239,8 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   outfit(S, face, { ARM, METAL, SEAL });
 
   // --- the inside
-  const deck = { glass, inside: insideOf(S, room, lineIn, notes), notes, scale: s };
+  // (made when first asked for: the low tier and the old renderer never do. `place`: what the caller does to positions afterwards, js/aircraft/stretch.js)
+  let made = null; const U = (a) => Float32Array.from(a, v => v / s), deck = { notes, scale: s, place: null, get inside() { if (!made) { made = insideOf(S, room, lineIn, notes); made.pos = U(made.pos); if (deck.place) deck.place(made.pos); deck.count.inside = made.idx.length / 3; } return made; } };
 
   // --- put everything together: old corners first, untouched
   const idxN = [], draws = []; const NP = [], NN = [], NU = [], NZ = []; let nn = nv; const number = new Map(), extra = (q, z, k) => { let m = number.get(k); if (!m) number.set(k, m = new Map()); let i = m.get(q); if (i === undefined) { i = nn++; m.set(q, i); NP.push(q.p[0] / s, q.p[1] / s, q.p[2] / s); NN.push(q.n[0], q.n[1], q.n[2]); const e = q.uv || [0, 0]; NU.push(e[0], e[1]); NZ.push(z); } return i; };
@@ -247,7 +248,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   for (const m of new Set(keep.map(k => k[1]))) { const first = idxN.length; for (const [P, q] of keep) if (q === m) { const c = P.map(v => { const i = nn++; NP.push(v[0] / s, v[1] / s, v[2] / s); const n = unit([v[3], v[4], v[5]]); NN.push(...n); NU.push(v[6], v[7]); NZ.push(0); return i; }); for (let i = 1; i + 1 < c.length; i++) idxN.push(c[0], c[i], c[i + 1]); } draws.push({ mat: m, first, count: idxN.length - first, part: 'cut' }); }
   const name = new Map([[atlas, 'skin'], [FAR, 'far'], [PLATE, 'plate'], [JOINT, 'joint'], [SEAL, 'seal'], [BEVEL, 'bevel'], [REVEAL, 'reveal'], [ARM, 'dark'], [METAL, 'metal']]), count = {}; for (const [m, L] of faces) { const first = idxN.length, z = m === atlas ? 0 : 5; for (const q of L) idxN.push(extra(q, z, m)); draws.push({ mat: m, first, count: L.length, part: name.get(m) }); count[name.get(m)] = L.length / 3; }
   const grow = (A, B, Ty) => { const R = new Ty(A.length + B.length); R.set(A); R.set(B, A.length); return R; };
-  const U = (a) => Float32Array.from(a, v => v / s); deck.glass = { pos: U(glass.pos), nrm: Float32Array.from(glass.nrm), idx: Uint32Array.from(glass.idx) }; deck.inside.pos = U(deck.inside.pos); deck.count = { ...count, glass: glass.idx.length / 3, inside: deck.inside.idx.length / 3 };
+  deck.glass = { pos: U(glass.pos), nrm: Float32Array.from(glass.nrm), idx: Uint32Array.from(glass.idx) }; deck.count = { ...count, glass: glass.idx.length / 3 };
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < deck.glass.pos.length; i++) { mn[i % 3] = Math.min(mn[i % 3], deck.glass.pos[i]); mx[i % 3] = Math.max(mx[i % 3], deck.glass.pos[i]); } deck.box = [mn, mx];
   return { pos: grow(pos, NP, Float32Array), nrm: grow(nrm, NN, Float32Array), uv: grow(uv, NU, Float32Array), zone: grow(zone, NZ, Uint8Array), idx: Uint32Array.from(idxN), nv: nn, draws, mats, deck };
 }

@@ -88,12 +88,12 @@ export async function decodeModel(buf, stretch = null) {
   }
   // flight-deck windows (js/aircraft/flightdeck.js): smooth nose skin, openings with frames, dark glass as a draw of its own; the clear glass and what stands
   // behind it come back as `deck` for js/three/deck.js (drawn only near). New corners after all others, so gear and flap numbers stay.
-  let deck = null;
+  let deck = null; const dims0 = { ...dims };
   if (hasFlightdeck(head.key)) {
     const f = cutFlightdeck(head.key, { pos, nrm, uv, zone: zq, idx: idxAll, nv, draws: drawsIn, mats }, flightdeckRoom);
     if (f) {
       const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; deck = f.deck; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i];
-      if (stretch) for (const p of [deck.glass.pos, deck.inside.pos]) applyStretch(p, new Uint8Array(p.length / 3), p.length / 3, stretch, { ...dims });
+      if (stretch) { deck.place = (p) => applyStretch(p, new Uint8Array(p.length / 3), p.length / 3, stretch, { ...dims0 }); deck.place(deck.glass.pos); }
     }
   }
   const col = new Float32Array(nv * 4);

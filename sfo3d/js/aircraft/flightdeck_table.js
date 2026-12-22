@@ -124,3 +124,5 @@ export const FLIGHTDECK = {
     },
   },
 };
+// 777-200ER: the same nose (Boeing D6-58329-2 gives one flight deck for the whole family); the model's own scale is another
+FLIGHTDECK.b772 = { ...FLIGHTDECK.b77w, scale: .98913 };
