@@ -18,9 +18,9 @@ import { DIR_S, DIR_T } from '../../geo.js';
 export const SCRAP_MAX = 2;                                  // layers drawn this way at once (map channels)
 export const VOL = { K: 5, NX: 72, NY: 32, NZ: 72 };         // shapes and voxels of one (x, up, z)
 export const MAP_N = 2048, KEEP_N = 256, KEEP_W = 44000;     // cover map of a tile, keep-out map (texels, width m)
-// extinction per metre at full density: 1.5 LWC / (rho r): stratus / cumulus fractus 0.08 g/m3 and 7 um drops -> 0.017 (I), denser cells of a SCT layer 0.2 g/m3 and 8 um -> 0.0375
+// extinction per metre at full density: 1.5 LWC / (rho r): cumulus fractus 0.12 g/m3 and 6 um drops -> 0.030 (I), denser cells of a SCT layer 0.2 g/m3 and 8 um -> 0.0375
 const KIND = {
-  FEW: { tile: 36000, sigma: 0.018, w: [130, 440], ratio: [0.26, 0.42], hMax: 150, keep: true, groups: 8, per: [3, 5], spread: 750 },
+  FEW: { tile: 36000, sigma: 0.030, w: [130, 440], ratio: [0.26, 0.42], hMax: 150, keep: true, groups: 8, per: [3, 5], spread: 750 },
   SCT: { tile: 20000, sigma: 0.034, w: [420, 1100], ratio: [0.24, 0.38], hMax: 320, keep: false, cell: 950 },
 };
 // ------------------------------------------------------------------------------------------------ keep-out
@@ -54,7 +54,8 @@ export function shapes(seed = 5) {
       const X = (x + 0.5) / NX * 2 - 1, Y = (y + 0.5) / NY, Z = (z + 0.5) / NZ * 2 - 1; const wall = Math.min(1 - Math.abs(X), 1 - Math.abs(Z), Y * 2.5, (1 - Y) * 2); if (wall <= 0.02) continue;
       let s = 0; for (const b of blobs) { const dx = (X - 0.2 * Y - b.x) / b.r, dz = (Z - b.z) / b.r, dy = (Y - b.y) / b.h; s = Math.max(s, 1 - Math.sqrt(dx * dx + dz * dz + dy * dy) * 0.62) + 0.12 * Math.max(0, 1 - (dx * dx + dz * dz + dy * dy)); } if (s <= 0) continue;
       let n = 0, a = 0.5, f = 2.3; for (let o = 0; o < 5; o++) { n += a * N[o]((X + 0.22 * Y) * f + ox, Y * f * 0.55 + oy, Z * f + oz); a *= 0.58; f *= 2.05; }
-      const v = ss(0.30, 0.95, s + 0.62 * n) * ss(0, 0.22, s) * ss(0.02, 0.26, wall) * ss(0.03, 0.2, Y + 0.10 * n); if (v > 0) d[((k * NZ + z) * NY + y) * NX + x] = v;
+      const bs = 0.10 + 0.11 * N[1](X * 1.9 + ox, oy, Z * 1.9 + oz);   // the underside: not one level, ragged
+      const v = ss(0.32, 0.86, s + 0.66 * n) * ss(0, 0.22, s) * ss(0.02, 0.26, wall) * ss(bs - 0.06, bs + 0.14, Y + 0.16 * n); if (v > 0) d[((k * NZ + z) * NY + y) * NX + x] = v;
     }
     for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) { let c = 0; for (let y = 0; y < NY; y++) c += d[((k * NZ + z) * NY + y) * NX + x]; col[(k * NZ + z) * NX + x] = c / NY; }
   }
@@ -93,8 +94,12 @@ function coverMap(F) {
       const c = (col[o + z0 * NX + x0] * (1 - fx) + col[o + z0 * NX + x0 + 1] * fx) * (1 - fz) + (col[o + (z0 + 1) * NX + x0] * (1 - fx) + col[o + (z0 + 1) * NX + x0 + 1] * fx) * fz; tau[((j % MAP_N + MAP_N) % MAP_N) * MAP_N + (i % MAP_N + MAP_N) % MAP_N] += c * F.sigma * s.h; } }
   const o = new Uint8Array(tau.length); let c = 0, m = 0; for (let i = 0; i < o.length; i++) { const a = 1 - Math.exp(-tau[i]); o[i] = Math.round(255 * a); m += a; if (a > 0.25) c++; } F.cover = c / o.length; F.alphaMean = m / o.length; return o;
 }
-/** Where a scrap is at scene time t (s): world [x, z], and how much of it is left (keep-out rule, border of the tile). */
-export function scrapAt(F, s, drift, t) {
-  const w = (v) => v - Math.floor(v / F.tile + 0.5) * F.tile, x = w(s.x + drift[0] * t), z = w(s.z + drift[1] * t); const b = F.tile / 2 - Math.max(Math.abs(x), Math.abs(z));
+/** Where a scrap is at scene time t (s): world [x, z], and how much of it is left (keep-out rule, border of the tile). carry: see carryOver. */
+export function scrapAt(F, s, drift, t, carry = [0, 0]) {
+  const w = (v) => v - Math.floor(v / F.tile + 0.5) * F.tile, x = w(s.x + drift[0] * t + carry[0]), z = w(s.z + drift[1] * t + carry[1]); const b = F.tile / 2 - Math.max(Math.abs(x), Math.abs(z));
   return [x, z, (F.keep ? keepOut(x, z) : 1) * ss(0, 1800, b)];
 }
+/** Displacement [x, z] m that keeps the clouds of a layer where they are when a new report brings another wind at scene time t: place = s + drift t +
+ *  carry. was = {key, drift, carry} of the same slot before; another layer starts at zero. (Only the live app gets here: over a film the wind is
+ *  one, js/env/atmo/sky_model.js lowWind, so the carry stays zero and the places depend on the scene clock alone.) */
+export function carryOver(was, l, t) { return was && was.key === l.key ? [0, 1].map(k => was.carry[k] + (was.drift[k] - l.drift[k]) * t) : [0, 0]; }

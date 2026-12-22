@@ -14,7 +14,7 @@ import { opticalDepth } from '../lighting/photometry.js';
 import { skyRadiance, sunTransmittance, coeffs, toRGB } from './sky_spectral.js';
 import { airOf, clearTau, DEFAULT_AIR } from './clear_day.js';
 import { cirrusTexture, solveCirrus, beamT, totalT, CIR_N } from './cirrus.js';
-import { UPPER_AIR, TAU_IN, UPPER_WIND } from '../../../data/sfo_upper_air.js';
+import { UPPER_AIR, TAU_IN, UPPER_WIND, LOW_AIR } from '../../../data/sfo_upper_air.js';
 import { scrapField, SCRAP_MAX } from './scraps.js';
 
 export const LUX_PER_UNIT = 133300 / 20;            // = js/three/renderer3.js LUX_PER_UNIT (unit definition, see above)
@@ -293,6 +293,13 @@ export function cirrusWind(t) {
   const W = UPPER_AIR.find(w => t >= Date.parse(w.from) && t <= Date.parse(w.until)) || UPPER_WIND; const a = (W.fromTrue + 180) * DEG;
   return { dir: [Math.sin(a), -Math.cos(a)], speed: W.speed, src: W.src };
 }
+/** Drift [x, z] m/s of the low scraps: the surface wind of the report, but one wind for the whole time of a film (data/sfo_upper_air.js LOW_AIR):
+ *  their place is drift x scene time, so a new report with another wind would move all of them at once. Where no such time is stored, the
+ *  renderer keeps them in place when the wind changes (js/env/atmo/scraps.js carryOver). */
+export function lowWind(t, reported) {
+  const W = LOW_AIR.find(w => t >= Date.parse(w.from) && t <= Date.parse(w.until)); if (!W) return reported;
+  const a = (W.fromTrue + 180) * DEG, d = [Math.sin(a) * W.speed, -Math.cos(a) * W.speed]; return Math.hypot(d[0] - reported[0], d[1] - reported[1]) < 1.5 ? d : reported;   // (another wind set by hand, ?metar=, stays)
+}
 const fields = new Map();
 export function cloudLayers(st, dist, { cirN = CIR_N, volumes = false } = {}) {
   // a layer based below 100 ft (e.g. 'FG BKN000') is the fog's partial obscuration, not a cloud: the fog slab draws it
@@ -300,9 +307,9 @@ export function cloudLayers(st, dist, { cirN = CIR_N, volumes = false } = {}) {
   const L = (st.clouds || []).filter(c => c.base != null && c.baseFt >= MIN_CLOUD_FT).sort((a, b) => a.base - b.base).slice(0, MAX_CLOUD_LAYERS);
   const high = L.filter(c => c.baseFt >= CIRRUS_FT); const mu0 = Math.max(Math.sin((st.sun && st.sun.el > 0 ? st.sun.el : st.moon && st.moon.el > 0 ? st.moon.el : 30) * DEG), 0.05);   // the Sun, at night the Moon
   let nVol = 0; const out = L.filter(c => c.baseFt < CIRRUS_FT).map((c, i) => {
-    if (volumes && nVol < SCRAP_MAX && c.baseFt < SLAB_MAX_FT && (c.cover === 'FEW' || c.cover === 'SCT') && c.kind !== 'cb') {
+    if (volumes && nVol < SCRAP_MAX && c.baseFt < SLAB_MAX_FT && (c.cover === 'FEW' || c.cover === 'SCT') && c.kind !== 'CB' && c.kind !== 'TCU') {
       const key = [c.cover, c.base, c.own, c.thickness, nVol].join(','); if (!fields.has(key)) { if (fields.size > 6) fields.clear(); fields.set(key, scrapField({ cover: c.cover, baseY: c.base, own: c.own, thickness: c.thickness }, nVol)); } const field = fields.get(key); nVol++;
-      return { i, tech: 'scraps', key, cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own: c.own, thr: 0, kind: c.kind, thickness: 0, slab: false, field, drift: c.drift || [0, 0], beam: 1 - field.alphaMean };
+      return { i, tech: 'scraps', key, cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own: c.own, thr: 0, kind: c.kind, thickness: 0, slab: false, field, drift: lowWind(st.tEnv, c.drift || [0, 0]), beam: 1 - field.alphaMean };
     }
     const kind = c.kind, own = clamp(c.own, 0, 1), thr = coverageThreshold(dist, own);
     const scale = kind === 'mid' ? 7000 : (c.cover === 'FEW' || c.cover === 'SCT') ? 2600 : 4200; // texture period (m): cell sizes, I

@@ -11,11 +11,13 @@
 // Calibration (solveCirrus). Two numbers per layer, the threshold and the gain of the ramp, are solved from the field itself:
 //   - the share of the area with τ > TAU_SEEN equals the reported cover (an observer counts thin parts as cover, JO 7900.5E;
 //     TAU_SEEN = 0.03 is the usual limit of visible cirrus, Sassen & Cho 1992),
+//   - a soft upper limit TAU_MAX gives the thick end the spread GOES-18 measured: averaged over its pixels (2.4 km) 95 / 99 / 99.9 % of the field are
+//     below 1.4 / 1.9 / 2.6, largest 2.9; measured 1.60 / 1.94 / 2.45, 3.04 (44,000 values of that hour within 40 km, M),
 //   - the mean τ inside the cloud equals TAU_IN: GOES-18 cloud optical depth around SFO on 8 Nov 2026, data/cirrus_obs.js.
 //
 // Light. Ice scatters forward: asymmetry 0.75-0.8 (roughened crystals: 0.75, Platnick et al. 2017, MODIS C6). Phase
 // function = two Henyey-Greenstein lobes with that mean (PHASE). Radiance of a slab seen from below = single scattering
-// + a term for light scattered more than once, fitted to a Monte Carlo slab (tools/env/cirrus_mc.mjs).
+// + light scattered a few times + diffuse light, fitted to a Monte Carlo slab (tools/env/cirrus_mc.mjs).
 import { rng } from '../../math.js';
 
 export const CIR_N = 1024;                                    // texels per side
@@ -120,8 +122,10 @@ export function cirrusN(T, a, b) {
   }
   return [n, m];
 }
+/** Upper limit the optical depth runs into: tau = TAU_MAX (1 - e^(-x / TAU_MAX)) (header). */
+export const TAU_MAX = 5;
 /** Optical depth (550 nm, vertical) from the field value: thr, gain from solveCirrus. */
-export const cirrusTau = (n, m, thr, gain) => gain * Math.pow(RAMP_W * Math.log1p(Math.exp(Math.min(50, (n - thr) / RAMP_W))), RAMP_P) * Math.exp(m);
+export const cirrusTau = (n, m, thr, gain) => -TAU_MAX * Math.expm1(-gain / TAU_MAX * Math.pow(RAMP_W * Math.log1p(Math.exp(Math.min(50, (n - thr) / RAMP_W))), RAMP_P) * Math.exp(m));
 const solved = new Map();
 /** {thr, gain, mean, seen, tau: sorted sample} so that the share of the area with τ > TAU_SEEN is `cover` and the mean τ of that share `tauIn`. */
 export function solveCirrus(T, cover, tauIn) {
@@ -131,7 +135,7 @@ export function solveCirrus(T, cover, tauIn) {
   if (cover <= 0) r = { thr: 99, gain: 0 };
   else {
     let gain = tauIn, thr = 0; const seen = (t) => { let c = 0; for (const [n, m] of S) if (cirrusTau(n, m, t, gain) > TAU_SEEN) c++; return c / S.length; };
-    for (let it = 0; it < 12; it++) {
+    for (let it = 0; it < 24; it++) {
       let a = -12, b = 8; for (let q = 0; q < 24; q++) { thr = (a + b) / 2; if (seen(thr) > Math.min(cover, 0.998)) a = thr; else b = thr; }
       let s = 0, c = 0; for (const [n, m] of S) { const t = cirrusTau(n, m, thr, gain); if (t > TAU_SEEN) { s += t; c++; } } gain *= tauIn / (s / c);
     }
@@ -152,14 +156,19 @@ export const BEAM_K = 0.5;
 export const beamT = (tau, mu0) => Math.exp(-BEAM_K * tau / Math.max(mu0, 0.05));
 /** Total (direct + diffuse) transmittance of a cirrus layer: delta-Eddington, no absorption (Shettle & Weinman 1970; Joseph et al. 1976). */
 export function totalT(tau, mu0, g = G_ICE) { const m = Math.max(mu0, 0.05), t1 = (1 - g * g) * tau; return ((2 / 3 + m) + (2 / 3 - m) * Math.exp(-t1 / m)) / (4 / 3 + (1 - g) * tau); }
-// fit of the slab's transmitted radiance to the Monte Carlo reference (tools/env/cirrus_mc.mjs: τ 0.05-4, view 6-88 deg, 0-180 deg
-// from the Sun; 13 % r.m.s.): single scattering with the optical depths x k1 (the forward lobe counts as transmitted) + light
-// scattered again: phase function widened by s2, optical depths x k2, growing with the Sun's slant depth
-export const SLAB = { k1: 0.713, w2: 1.264, s2: 0.308, k2: 0.295, q: 0.206 };
+// fit of the slab's transmitted radiance to the Monte Carlo reference (tools/env/cirrus_mc.mjs: tau 0.05-12, Sun 6-58 deg, view 6-88 deg,
+// 0-180 deg from the Sun; 15 % r.m.s., 11 % for tau <= 3 at the films' Sun): single scattering with the optical depths x k1 (the
+// forward lobe counts as transmitted) + light scattered a few times: phase function widened by s2, optical depths x k2, growing with
+// the Sun's slant depth + diffuse light: the delta-Eddington transmittance of a thick slab (falls like 1 / tau, not exponentially),
+// brighter towards the zenith (m3), present once the slab is thick enough (q3)
+export const SLAB = { k1: 0.701, w2: 0.245, s2: 0.469, k2: 0.243, q: 1.425, c3: 0.491, q3: 0.409, m3: 0.993 };
 const slab1 = (A, B) => { const d = B - A; return B * Math.exp(-A) * (Math.abs(d) < 1e-6 ? 1 : -Math.expm1(-d) / d); };
-/** Radiance of the slab seen from below / the irradiance of the beam (normal to it) above the cloud: slant optical depths a (Sun), b (view), scattering cosine mu. */
-export function slabL(a, b, mu) {
-  const S = SLAB; return (icePhase(mu) / S.k1 * slab1(S.k1 * a, S.k1 * b) + S.w2 * icePhase(mu, S.s2) / S.k2 * slab1(S.k2 * a, S.k2 * b) * (1 - Math.exp(-S.q * a))) / (4 * Math.PI);
+/** Radiance of the slab seen from below / the irradiance of the beam (normal to it) above the cloud: vertical optical depth tau, sines of
+ *  the elevations of the Sun (mu0) and of the line of sight (muv), scattering cosine mu. */
+export function slabL(tau, mu0, muv, mu) {
+  const S = SLAB, a = tau / mu0, b = tau / muv;
+  return (icePhase(mu) / S.k1 * slab1(S.k1 * a, S.k1 * b) + S.w2 * icePhase(mu, S.s2) / S.k2 * slab1(S.k2 * a, S.k2 * b) * (1 - Math.exp(-S.q * a))) / (4 * Math.PI)
+    + S.c3 / Math.PI * mu0 * (2 / 3 + mu0) / (4 / 3 + (1 - G_ICE) * tau) * (1 + S.m3 * muv) * (1 - Math.exp(-S.q3 * tau)) ** 2;
 }
 /** Extinction factor of the sky light behind the cloud: half of what is scattered goes on nearly straight (as BEAM_K). */
 export const VEIL_K = 0.5;

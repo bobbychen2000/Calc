@@ -31,8 +31,8 @@ import { GROUND_Y } from '../geo.js';
 import { skyAmbientCPU, modelLight, cirrusLight, hazeCoeffs, slabAir, slabExcess, MAX_SLABS, MAX_CLOUD_LAYERS, CLOUD_RAMP, CLOUD_DETAIL, MOON_TERM, PATCH_WAVES, PATCH_RAMP, LOBE_RAMP_M, HORIZ_SAMPLES, PATCH_R_M, PATCH_FADE_M, patchThreshold } from '../env/atmo/sky_model.js';
 import { SPEC } from '../../data/sky_spectral.js';
 import { Re, Ra, HR, HM, OZ_H, OZ_W, MIE_G, MIE_EXT, OP_W, OP_H, MS_W, MS_H, MS_MU0, Y_MIN, VIEW_STEPS, opticalPath, msTable, coeffs } from '../env/atmo/sky_spectral.js';
-import { cirrusTexture, CIR_P, CIR_ROT, CIR_OFF, MIX, FINE, RAMP_P, RAMP_W, PHASE, SLAB, BEAM_K, VEIL_K, CIR_N } from '../env/atmo/cirrus.js';
-import { SCRAP_MAX, MAP_N, KEEP_N, KEEP_W, keepMap } from '../env/atmo/scraps.js';
+import { cirrusTexture, CIR_P, CIR_ROT, CIR_OFF, MIX, FINE, RAMP_P, RAMP_W, TAU_MAX, PHASE, G_ICE, SLAB, BEAM_K, VEIL_K, CIR_N } from '../env/atmo/cirrus.js';
+import { SCRAP_MAX, MAP_N, KEEP_N, KEEP_W, keepMap, carryOver } from '../env/atmo/scraps.js';
 import { ALBEDO, TAB_W, TAB_H, EL0, EL1 } from '../env/atmo/ibl_probe.js';
 export { skyAmbientCPU };
 const { Fn, uniform, vec2, vec3, vec4, float, uv, texture, texture3D, dot, exp, log, pow, sqrt, max, min, mix, smoothstep, clamp, normalize, length, abs, sin, cos, acos, atan, floor, Loop, If, select, positionWorld, positionWorldDirection, cameraPosition, fract, step } = TSL;
@@ -102,8 +102,8 @@ export class Sky {
       // cirrus (js/env/atmo/cirrus.js): cirA = (threshold, gain, wind x, z: unit, towards), cirB = (drift x, z m/s, base y, on), the beam and the
       // diffuse light at that height, both x pre; cirTop = share of the seen sky that lies above it; pxAng = angle of a pixel (rad)
       cirA: uniform(new THREE.Vector4(99, 0, 1, 0)), cirB: uniform(new THREE.Vector4(0, 0, 6099, 0)), cirC: uniform(new THREE.Vector2(1, 1)), cirSun: uniform(new THREE.Color(0, 0, 0)), cirAmb: uniform(new THREE.Color(0, 0, 0)), cirTop: uniform(new THREE.Color(0, 0, 0)), pxAng: uniform(0.0006),
-      // low broken cloud drawn as volumes (js/three/scraps.js), per layer: scrA = (mean height y, tile m, on, keep-out rule on), scrB = (drift x, z m/s)
-      scrA: Array.from({ length: SCRAP_MAX }, V4), scrB: Array.from({ length: SCRAP_MAX }, () => uniform(new THREE.Vector2(0, 0))),
+      // low broken cloud drawn as volumes (js/three/scraps.js), per layer: scrA = (mean height y, tile m, on, keep-out rule on), scrB = (drift x, z m/s, displacement carried over from an earlier wind x, z m)
+      scrA: Array.from({ length: SCRAP_MAX }, V4), scrB: Array.from({ length: SCRAP_MAX }, V4),
       moonDir: V3(), moonRight: V3(), moonUp: V3(), moonSun: V3(), moonRad: uniform(0.0045), moonL: uniform(0),
       flash: uniform(new THREE.Vector4(0, 1, 0, 0)), flashCol: uniform(new THREE.Color(0, 0, 0)),
       wetFilm: uniform(0), wetPore: uniform(0), puddle: uniform(0),
@@ -185,7 +185,7 @@ export class Sky {
     return { n, m };
   }
   // vertical optical depth of the cirrus at world xz
-  cirrusTau(p, how, reads, fine) { const A = this.u.cirA, f = this.cirrusField(p, how, reads, fine); return A.y.mul(pow(log(exp(min(f.n.sub(A.x).div(RAMP_W), 50.0)).add(1.0)).mul(RAMP_W), RAMP_P)).mul(exp(f.m)); }
+  cirrusTau(p, how, reads, fine) { const A = this.u.cirA, f = this.cirrusField(p, how, reads, fine); return float(1.0).sub(exp(A.y.mul(pow(log(exp(min(f.n.sub(A.x).div(RAMP_W), 50.0)).add(1.0)).mul(RAMP_W), RAMP_P)).mul(exp(f.m)).div(-TAU_MAX))).mul(TAU_MAX); }
   // where the ray ro + t rd meets the cirrus (a sphere around the Earth's centre: it goes down to the horizon): t and the sine of the angle there
   cirrusHit(ro, rd) { const h = max(this.u.cirB.z.sub(ro.y), 1.0), b = max(rd.y, 0.0).mul(Re), c = h.mul(2 * Re).add(h.mul(h)); const t = c.div(b.add(sqrt(b.mul(b).add(c)))).toVar(); return { h, t, mu: max(rd.y, 0.0).add(t.div(Re)).toVar() }; }
   // the cirrus over the sky colour bg along rd. foot: null = the pixel (backgrounds), else the angle (rad) a reflection is blurred over
@@ -205,11 +205,12 @@ export class Sky {
         // degree above the horizontal belongs to the haze
         const tau = this.cirrusTau(p, how, foot == null ? 3 : 2, smoothstep(0.03, 0.42, mu)).mul(smoothstep(0.0, 0.022, rd.y)).toVar();
         If(tau.greaterThan(0.0005), () => {
-          const a = tau.div(max(U.sunDir.y, 0.06)).toVar(), b = min(tau.div(mu), 40.0).toVar(), cs = dot(rd, U.sunDir).toVar();
+          const mu0 = max(U.sunDir.y, 0.06), a = tau.div(mu0).toVar(), b = min(tau.div(mu), 40.0).toVar(), cs = dot(rd, U.sunDir).toVar();
           const L1 = phase(cs, 1).mul(slab(a.mul(SLAB.k1), b.mul(SLAB.k1))).mul(pi4 / SLAB.k1);
           const L2 = phase(cs, SLAB.s2).mul(slab(a.mul(SLAB.k2), b.mul(SLAB.k2))).mul(float(1.0).sub(exp(a.mul(-SLAB.q)))).mul(pi4 * SLAB.w2 / SLAB.k2);
+          const u3 = float(1.0).sub(exp(tau.mul(-SLAB.q3))).toVar(), L3 = mu0.mul(mu0.add(2 / 3)).div(tau.mul(1 - G_ICE).add(4 / 3)).mul(min(mu, 1.0).mul(SLAB.m3).add(1.0)).mul(u3.mul(u3)).mul(SLAB.c3 / PI);
           const veil = float(1.0).sub(exp(b.mul(-VEIL_K)));
-          const L = U.cirSun.mul(L1.add(L2)).add(U.cirAmb.add(U.flashCol.mul(U.flash.w).mul(0.4)).mul(veil));
+          const L = U.cirSun.mul(L1.add(L2).add(L3)).add(U.cirAmb.add(U.flashCol.mul(U.flash.w).mul(0.4)).mul(veil));
           // through the clear air below it: extinction from the eye to the cloud (its in-scatter is part of bg already)
           const col = (Hs) => exp(max(ro.y, 0.0).div(-Hs)).sub(exp(U.cirB.z.div(-Hs))).mul(Hs).mul(t).div(H.h);
           // and the sky beyond the cloud dimmed by it: the share of the colour seen that comes from above it
@@ -229,10 +230,10 @@ export class Sky {
   // cover (0..1, seen from straight below) of the low broken cloud of slot j at world xz: the column of the same volumes that are drawn
   scrapCover(j, xz, lod = 0) {
     const A = this.u.scrA[j], B = this.u.scrB[j]; const e = A.y.mul(0.5).sub(max(abs(xz.x), abs(xz.y)));
-    return texture(this.scrMap, xz.sub(B.mul(this.u.time)).div(A.y).add(0.5)).level(lod)[j ? 'g' : 'r'].mul(mix(float(1.0), texture(this.scrKeep, xz.div(KEEP_W).add(0.5)).level(0).r, A.w)).mul(smoothstep(0.0, 1800.0, e));
+    return texture(this.scrMap, xz.sub(B.xy.mul(this.u.time)).sub(B.zw).div(A.y).add(0.5)).level(lod)[j ? 'g' : 'r'].mul(mix(float(1.0), texture(this.scrKeep, xz.div(KEEP_W).add(0.5)).level(0).r, A.w)).mul(smoothstep(0.0, 1800.0, e));
   }
   // their colour from far away or in a reflection (mean of the marched volumes: lit side to base): mu = cosine to the Sun
-  scrapLook(mu, shade) { const U = this.u; const g = 0.6, hg = float(1 - g * g).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5)).div(4 * PI); return U.sunColor.mul(shade).mul(hg.mul(0.5).add(0.05)).add(U.skyUp.mul(0.62)).add(U.ground.mul(0.35)); }
+  scrapLook(mu, shade) { const U = this.u; const g = 0.6, hg = float(1 - g * g).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5)).div(4 * PI); return U.sunColor.mul(shade).mul(hg.mul(0.5).add(0.05)).add(U.skyUp.mul(0.42)).add(U.ground.mul(0.18)); }
   // transmittance of the directional light (Sun / Moon / flash) through every layer above wp (product of 1 - d)
   cloudShadow(wp) {
     const U = this.u;
@@ -710,7 +711,8 @@ export class Sky {
   // cloud layers (js/env/atmo/sky_model.js cloudLayers) + the mean sun transmittance above each
   setLayers(layers) {
     const U = this.u; this.layers = layers; this.scraps = layers.filter(l => l.tech === 'scraps').slice(0, this.volumes ? SCRAP_MAX : 0);
-    for (let j = 0; j < SCRAP_MAX; j++) { const l = this.scraps[j]; if (l) { U.scrA[j].value.set(l.field.mid, l.field.tile, 1, l.field.keep ? 1 : 0); U.scrB[j].value.set(l.drift[0], l.drift[1]); } else U.scrA[j].value.set(0, 1000, 0, 0); }
+    this.scraps.forEach((l, j) => { l.carry = carryOver((this._scrWind || [])[j], l, U.time.value); }); this._scrWind = this.scraps.map(({ key, drift, carry }) => ({ key, drift, carry }));
+    for (let j = 0; j < SCRAP_MAX; j++) { const l = this.scraps[j]; if (l) { U.scrA[j].value.set(l.field.mid, l.field.tile, 1, l.field.keep ? 1 : 0); U.scrB[j].value.set(l.drift[0], l.drift[1], l.carry[0], l.carry[1]); } else U.scrA[j].value.set(0, 1000, 0, 0); }
     if (this.volumes) { const key = this.scraps.map(l => l.key).join('|'); if (key !== this._scrKey) { this._scrKey = key; const d = this.scrMap.image.data; for (let j = 0; j < SCRAP_MAX; j++) { const m = this.scraps[j] ? this.scraps[j].field.map : null; for (let i = 0; i < MAP_N * MAP_N; i++) d[i * 2 + j] = m ? m[i] : 0; } this.scrMap.needsUpdate = true; } }
     const cir = this.cirrus = layers.find(l => l.tech === 'cirrus') || null;
     if (cir) { U.cirA.value.set(cir.thr, cir.gain, cir.along[0], cir.along[1]); U.cirB.value.set(cir.drift[0], cir.drift[1], cir.baseY, 1); U.cirC.value.set(cir.beam, cir.contrast); } else U.cirB.value.w = 0;
