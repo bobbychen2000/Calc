@@ -139,7 +139,8 @@ export function makeSnapshot(dir, rels, info = {}) {
 // renderer, shaders, models and data of the snapshot frozen while another workflow edits them
 // (round 4 iteration 3, F4: and js/live/aircraft.js, whose flap / gear / power rules drive the detailed models from the engine's motion -
 // its only dependency on the frozen model runtime is js/aircraft/models.js createAircraft / withModelFrame, unchanged since the snapshot)
-export const ENGINE_FILES = ['js/live/traffic.js', 'js/live/motion.js', 'js/live/ground.js', 'js/live/classifier.js', 'js/live/parking.js', 'js/live/feed.js', 'js/live/lookup.js', 'js/live/aircraft.js'];
+// (round 7 iteration 2: and js/live/paving.js + pave_gaps.js, which traffic.js imports since then)
+export const ENGINE_FILES = ['js/live/traffic.js', 'js/live/motion.js', 'js/live/ground.js', 'js/live/classifier.js', 'js/live/parking.js', 'js/live/feed.js', 'js/live/lookup.js', 'js/live/aircraft.js', 'js/live/paving.js', 'js/live/pave_gaps.js'];
 export function refreshSnapshot(dir, rel) {
   const M0 = verifySnapshot(dir); const keep = {}, files = {}, rels = [].concat(rel), inR = (k) => rels.some(r => k === r || k.startsWith(r + '/'));
   for (const [k, h] of Object.entries(M0.files)) if (inR(k)) fs.rmSync(path.join(dir, k)); else keep[k] = h;

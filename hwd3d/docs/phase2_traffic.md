@@ -735,13 +735,13 @@ with a per-unit altitude bias was drawn rolling over the grass of the approach.
 - **Drawable.** `GaAircraft` draws with `prog: 'obj'` and `noCull`, because the slab winding was not checked face by
   face. The obj program has no alpha, so a track is drawn while its fade alpha is above 0.5.
 - **Renders looked at** (SwiftShader, 1280×720): `out/traffic/render_types_grid.png` (C172, CH7A, P28A, BE55, PC12,
-  SF50, C56X, R44), `render_lineup_close.png`, and `render_traffic_grid.png` (one instant of the weekend replay; which minute is not given - D1, round 5).
+  SF50, C56X, R44), `render_lineup_close.png`, and `render_traffic_grid.png` (one instant of the weekend replay).
   - The traffic render shows: a C182 at the Hangar C door spot; a C172 taxiing; a BL8 rolling out on 28L; a B06 on the
     FBO ramp; a C172 on downwind; the Green Ramp.
   - The shapes read as their classes: high and low wing, twin nacelles, V-tail with a top-mounted engine, rear-engine
     bizjet, skids and rotor.
   - Not done: the tail-dragger sits level (no sit angle).
-- **Phone renders looked at** (`node tools/traffic/shoot.mjs --min 33 --phone`: 390×844 at 2×, touch). The 16 views
+- **Phone renders looked at** (`node tools/traffic/shoot.mjs --min <min> --phone`: 390×844 at 2×, touch). The 16 views
   are in `out/traffic/render_*_phone.png`, with a contact sheet in `render_phone_grid.png`.
   - The shapes still read as their classes at phone size.
   - At an overview distance (Green Ramp) a single is only about 20 CSS px long, so P4's labels carry identification
@@ -757,7 +757,7 @@ with a per-unit altitude bias was drawn rolling over the grass of the approach.
 python3 -I tools/traffic/ref_window.py out/replay/pack_<w>_meta.json     # offline reference counts + local leak list
 node tools/traffic/replay_engine.mjs <w> [--pack PATH --tag _full] [--dump]
 python3 -I tools/traffic/plot_tracks.py <w>                                # worst drawn ground tracks over NAIP
-node tools/traffic/shoot.mjs --min 33                                      # renders (free port 8763 is checked)
+node tools/traffic/shoot.mjs --min <min>                                   # renders (free port 8763 is checked)
 ```
 
 **How it runs.** The harness feeds each P1 pack the way the shim does: the first 60 s at once, then each payload at its

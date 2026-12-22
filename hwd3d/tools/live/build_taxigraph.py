@@ -50,6 +50,14 @@ Rules (each with its basis; [obs] = taken from the data, [inf] = a rule of this 
             when its aspect < 1.25; the short sides too when neither long side connects) [inf].
   islands   taxi lines that share no vertex with the network (OSM digitised three taxilane groups on aprons without a
             join) are joined by the shortest straight leg that passes the pavement rules, <= ISLAND_M (80 m) [inf].
+  crossings a taxiway that crosses a runway carries painted lead-off curves at both runway edges here (C, D and E on both runways)
+            and no straight line between them, so the only path through the graph ran out along one curve, along the runway and
+            back along the next. The taxiway forks (the first shared vertex past a hold bar of that runway, else the taxiway's end) on the two sides of a runway
+            are joined by a straight 'conn:cross' link where no taxi line already does so: at most CROSS_MAX_M apart, within
+            CROSS_TURN_DEG of both taxiways' own directions, and the band CROSS_HALF_M either side of it on the runway, the
+            OSM pavement or NAIP grey all along (seg_pavement) [inf: the straight line; it is not painted]. It is cut at the
+            runway outline (the part inside carries `runway`) and has no node on the runway centreline: it is a crossing, not
+            an exit.
   halfWidth 5.33 m: half of the 35-ft AC default width above [inf, AC 150/5300-13B Table 4-2] (TaxiNet.paved).
 Licence: the output is a Derivative Database of data/hwd_airport.json and the OSM extract, ODbL 1.0 (OpenStreetMap
 contributors; adsb.lol for the ADS-B-observed parking spots); NAIP and NASR are public domain.
@@ -96,6 +104,11 @@ NAIP_MAX_M = 15.0    # a connector may bridge at most this much unmapped (NAIP-g
                      # element's only way in (then flagged naip_long) [inf: OSM aprons stop short of hangar fronts and of
                      # the taxiway edge by up to ~13 m here]
 MAX_AIR_M = 400.0    # helicopter spot / helipad without a ground connector: air link to the network up to this [inf]
+CROSS_MAX_M = 110.0    # longest straight runway crossing between the two taxiway forks [inf]
+CROSS_TURN_DEG = 30.0  # a crossing turns by at most this much against either taxiway [inf]
+CROSS_HALF_M = 4.0     # pavement is also tested this far either side of the crossing line (main gear of the widest GA type here) [inf]
+CROSS_OFF_M = 2.0      # a tested line of a crossing may leave the pavement test by this much in total: C on 10R/28L fails it over 1 m of new
+                       # dark asphalt, 4 m beside the line (looked at on NAIP 2024: paved all the way across) [inf]
 HALF_WIDTH = round(10.67 / 2, 2)
 ATTRIBUTION = ['© OpenStreetMap contributors (ODbL 1.0) - https://www.openstreetmap.org/copyright',
                'Contains information from ADSB.lol (https://adsb.lol), made available under the ODbL 1.0 '
@@ -215,6 +228,8 @@ def main():
                    ('hangar', 'hangar long side (2 m out) to the nearest clear paved point of the network'),
                    ('island', 'taxi lines sharing no vertex with the network (OSM digitised them on an apron without a '
                               'join) to the nearest clear paved point of the network, max %.0f m' % ISLAND_M),
+                   ('cross', 'straight runway crossing between the taxiway forks past the hold bars on its two sides (max %.0f m, within %.0f deg of '
+                             'both taxiways, paved %.0f m either side): derived, not painted' % (CROSS_MAX_M, CROSS_TURN_DEG, CROSS_HALF_M)),
                    ('air', 'helicopter spot or helipad with no paved connector: hover/air-taxi link to the nearest '
                            'network point clear of buildings and runways (not for fixed-wing routing)')):
         W_CONN[k] = len(ways)
@@ -386,6 +401,54 @@ def main():
             if ok[k_] and (not PAERO.contains(Point(qx, qz)) or PPARK.contains(Point(qx, qz))):
                 ok[k_] = False
         return float(arr[~ok, 2].sum()), float(arr[ok, 2].sum())
+
+    # (g) straight runway crossings (rules: crossings); `shared`: the vertices two or more open ways have in common
+    cross_out, cross_no = [], []
+    ends = []                     # (runway index, hold id, node, (x, z), along, across, unit direction toward the runway)
+    for h in holds_out:
+        k = next(i for i, R in enumerate(rw) if R['id'] == h['runway']); R = rw[k]; P0, P1 = R['P']
+        ux, uz = (P1[0] - P0[0]) / R['L'], (P1[1] - P0[1]) / R['L']
+        ax = lambda x, z: ((x - P0[0]) * ux + (z - P0[1]) * uz, -(x - P0[0]) * uz + (z - P0[1]) * ux)
+        P, S, L = lines[h['way']]; s_h = L.project(Point(h['x'], h['z']))
+        side = abs(ax(*point_at(P, S, s_h))[1])
+        toward = [(sg, i) for sg, i in ((-1, 0), (1, -1)) if abs(ax(*P[i])[1]) < side - 1.0]
+        for sg, i in toward:                      # the first fork (a vertex shared with another way) past the hold bar, else the way's end
+            i = i % len(P)
+            fork = [j for j in range(len(P)) if (S[j] - s_h) * sg > 0.5 and (round(P[j][0], 2), round(P[j][1], 2)) in shared]
+            if fork:
+                i = min(fork, key=lambda j: abs(S[j] - s_h))
+            al, ac = ax(*P[i]); q = point_at(P, S, S[i] - sg * 8.0); d = math.hypot(P[i][0] - q[0], P[i][1] - q[1])
+            if 0 < al < R['L'] and d > 0.5 and abs(ac) > 3.0:
+                ends.append((k, h['id'], nodes.get(*P[i]), P[i], al, ac, ((P[i][0] - q[0]) / d, (P[i][1] - q[1]) / d)))
+    seen_x = set()
+    for i, A_ in enumerate(ends):
+        for B_ in ends[i + 1:]:
+            if A_[0] != B_[0] or A_[5] * B_[5] >= 0 or (A_[2], B_[2]) in seen_x:
+                continue
+            a_, b_ = A_[3], B_[3]; d = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+            if not 1.0 < d <= CROSS_MAX_M:
+                continue
+            u = ((b_[0] - a_[0]) / d, (b_[1] - a_[1]) / d)
+            tA = math.degrees(math.acos(max(-1, min(1, u[0] * A_[6][0] + u[1] * A_[6][1]))))
+            tB = math.degrees(math.acos(max(-1, min(1, -u[0] * B_[6][0] - u[1] * B_[6][1]))))
+            if max(tA, tB) > CROSS_TURN_DEG:
+                cross_no.append({'holds': [A_[1], B_[1]], 'why': 'turns %.0f / %.0f deg' % (tA, tB)}); continue
+            R = rw[A_[0]]; off = 0.0
+            for o in (-CROSS_HALF_M, 0.0, CROSS_HALF_M):
+                sgm = LineString([(a_[0] - u[1] * o, a_[1] + u[0] * o), (b_[0] - u[1] * o, b_[1] + u[0] * o)]).difference(R['rect'])
+                for g in getattr(sgm, 'geoms', [sgm]):
+                    if g.length > 0.01:
+                        c = list(g.coords); off = max(off, seg_pavement(c[0], c[-1])[0])
+            if off > CROSS_OFF_M:
+                cross_no.append({'holds': [A_[1], B_[1]], 'why': 'off pavement %.1f m' % off}); continue
+            seen_x.add((A_[2], B_[2]))
+            inn = LineString([a_, b_]).intersection(R['rect']); c = sorted(inn.coords, key=lambda q: math.hypot(q[0] - a_[0], q[1] - a_[1]))
+            ea, eb = (nodes.get(*q, kind='runway_edge', runway=R['id']) for q in (c[0], c[-1]))
+            for n0, n1, rid in ((A_[2], ea, None), (ea, eb, R['id']), (eb, B_[2], None)):
+                if n0 != n1:
+                    extra_links.append((n0, n1, W_CONN['cross'], [nodes.xy[n0], nodes.xy[n1]], rid))
+            cross_out.append({'runway': R['id'], 'holds': sorted([A_[1], B_[1]]), 'len_m': r2(d), 'turn_deg': [r2(tA), r2(tB)], 'off_pavement_m': r2(off),
+                              'from': [r2(a_[0]), r2(a_[1])], 'to': [r2(b_[0]), r2(b_[1])]})
 
     def leg(a, b, own=None, air=False, cap=None):
         """One straight connector leg a -> b. -> (None, clearance, naip_m) when acceptable, else (reason, ...)."""
@@ -790,6 +853,7 @@ def main():
         'connector_legs_on_naip_grey': stat['naip_legs'], 'connector_m_on_naip_grey': r2(stat['naip_m']),
         'connectors_naip_long': stat['naip_long'],
         'islands_joined': islands_joined,
+        'runway_crossings': cross_out, 'runway_crossings_refused': cross_no,
         'spots_inside_footprint': sorted(s_['id'] for s_ in spots_out if s_.get('inside')),
         'spots_air_only': sorted(s_['id'] for s_ in spots_out if s_.get('mode') == 'air'),
         'links_through_buildings': thru,
@@ -817,7 +881,8 @@ def main():
                    'MAX_HANGAR_M': MAX_HANGAR_M, 'HOLD_SNAP_M': HOLD_SNAP_M, 'EDGE_MAX_M': EDGE_MAX_M, 'PAV_TOL_M': PAV_TOL_M,
                    'NAIP_DISC_M': NAIP_DISC_M, 'SAT_MAX': SAT_MAX, 'EG_MAX': EG_MAX, 'DOGLEG_R': list(DOGLEG_R),
                    'ISLAND_M': ISLAND_M, 'MAX_AIR_M': MAX_AIR_M, 'NAIP_MAX_M': NAIP_MAX_M, 'SQUARE_ASPECT': SQUARE_ASPECT,
-                   'NONGREY_RUN_M': NONGREY_RUN_M},
+                   'NONGREY_RUN_M': NONGREY_RUN_M,
+                   'CROSS_MAX_M': CROSS_MAX_M, 'CROSS_TURN_DEG': CROSS_TURN_DEG, 'CROSS_HALF_M': CROSS_HALF_M, 'CROSS_OFF_M': CROSS_OFF_M},
          'checks': checks}
     txt = json.dumps(G, separators=(',', ':'), sort_keys=False, ensure_ascii=False)
     with open(OUT_JSON, 'w') as f:

@@ -13,6 +13,11 @@
 //                                                               off pavement / in a
 //                                                               building) and the radius is halved down to 1 m; turns
 //                                                               above 150 deg (a turn-around) stay sharp (pivot there)
+//   drivePath(R, opt)                -> { R, n, left } | null   (round 7) a taxi path no tighter than a nose wheel turns: sharp
+//                                                               corners, spurs and a start / end heading off the path are
+//                                                               replaced by turn-straight-turn arcs on pavement
+//   straightenJogs(R, opt)           -> R | null                (round 7) small swings of a taxi line (a jog of a few metres, a
+//                                                               node beside the line) taken in one shallow S
 //   profilePath(R, D, v0, v1, opt)   -> profile                 a speed profile along R that starts at v0, ends at v1 and
 //                                                               respects corner speeds (v <= sqrt(lat * r), v <= w * r),
 //                                                               per-section caps and the accel / brake limits, timed to
@@ -88,6 +93,124 @@ export function filletPath(pts, r, ok = null) {
   return out;
 }
 
+// (round 7, N1 / N3) a DRIVABLE taxi path. A route is a polyline of the taxi graph: its corners are rounded where the pavement and the segment
+// lengths allow (filletPath), but a spur, a doubled-back vertex, a short jog between two lines or a first segment that does not point where the
+// nose does stayed sharp, and the body turned on the spot there - a business jet through 470 deg at 1 kt on the ramp, a single turboprop from its hold
+// bar toward the first route point and back. Every stretch of R that turns tighter than radius opt.r (heading change over 3 m against 3 m / 1.25 r + 5 deg)
+// and a start / end whose direction is more than tol0 / tol1 off the given heading h0 / h1 is replaced by the cheapest turn-straight-turn path
+// (dubinsCSC, radius 1.5 r, else - as if 2.5 r longer - r) between a point of R up to 35 m before it and one up to 35 m after it - cost: length + 1.5 r per radian turned -
+// whose points all pass opt.ok (wheels on pavement, wings clear of buildings) and which turns by no more than maxTurn. A start at h0 with no end
+// heading may also run straight to the path's end (12 end directions tried). What finds no such path stays as it was (left counts them).
+//   opt: { r, rT (a tighter one, tried last | null), ok(x, z, tx, tz), h0, h1 (rad | null), tol0, tol1, maxTurn, keepEnd (m) } -> { R, n (replaced), left } | null (nothing to replace) [inf: all]
+const DP_OFF = [0, 2, 4, 6, 9, 13, 18, 25, 35];
+export function drivePath(R0, opt) {
+  const D2 = Math.PI / 180, r = opt.r, ok = opt.ok, tol0 = opt.tol0 ?? 8 * D2, tol1 = opt.tol1 ?? 12 * D2, maxTurn = opt.maxTurn ?? 250 * D2;
+  let R = R0; const L0 = R.len; if (!(L0 > 1.5)) return null;
+  const hA = (s) => { const p = polyAt(R, clamp(s, 0, R.len)); return Math.atan2(p.ux, -p.uz); };
+  const chord = (a, b) => { const p = polyAt(R, a), q = polyAt(R, b); return Math.atan2(q.x - p.x, -(q.z - p.z)); };
+  const thr = Math.max(30 * D2, 3 / (1.25 * r) + 5 * D2), I = [];
+  for (let s = 0.5; s < L0 - 0.4; s += 0.5) if (Math.abs(wrapPi(hA(s + 1.5) - hA(s - 1.5))) > thr) { const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); }
+  if (opt.h0 != null && Math.abs(wrapPi(chord(0, Math.min(3, L0)) - opt.h0)) > tol0) { if (I.length && I[0].a <= 2 * r) { I[0].a = 0; I[0].start = true; } else I.unshift({ a: 0, b: 0, start: true }); }
+  if (opt.h1 != null && Math.abs(wrapPi(chord(Math.max(0, L0 - 3), L0) - opt.h1)) > tol1) { const Q = I[I.length - 1]; if (Q && L0 - Q.b <= 2 * r) { Q.b = L0; Q.end = true; } else I.push({ a: L0, b: L0, end: true }); }
+  if (!I.length) return null;
+  const sub = (a, b) => { const out = []; if (b - a < 1e-6) return out; const p = polyAt(R, a), q = polyAt(R, b); out.push([p.x, p.z]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > a + 1e-6 && R.cum[k] < b - 1e-6) out.push(R.pts[k]); out.push([q.x, q.z]); return out; };
+  // (the first and last 4 m may start / end beside the pavement's edge or a building, where the fix is: the centre only)
+  const clear = (P, s0, len) => { let s = 0; for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, n = Math.max(1, Math.ceil(l));
+      for (let q = 1; q <= n; q++) { const x = a[0] + (b[0] - a[0]) * q / n, z = a[1] + (b[1] - a[1]) * q / n, sq = s0 + s + l * q / n; if (!ok(x, z, tx, tz) && !((sq < 4 || len - sq < 4) && ok(x, z, 0, 0, true))) return false; } s += l; } return true; };
+  const keep = opt.keepEnd || 0;   // (the last keepEnd m stay as they are: the straight of a line-up)
+  if (keep > 0 && I[I.length - 1].b > L0 - keep) { I[I.length - 1].b = Math.max(I[I.length - 1].a, L0 - keep); }
+  let hi = L0 - keep, n = 0, left = 0, tail = keep > 0 ? sub(L0 - keep, L0) : null;   // tail: the finished points from hi on (null: R itself)
+  for (let i = I.length - 1; i >= 0; i--) { const Q = I[i], lo = i ? I[i - 1].b : 0, C = [];
+    const end1 = Q.end && opt.h1 != null, last = hi >= L0 - 1e-6;   // (keepEnd: never)
+    for (const p of Q.start ? [0] : DP_OFF) { const sa = Q.a - p; if (sa < lo - 1e-6) break;
+      const P0 = polyAt(R, sa), g0 = Q.start && opt.h0 != null && p === 0 ? opt.h0 : hA(sa - 0.01), d0 = [Math.sin(g0), -Math.cos(g0)], a = [P0.x, P0.z];
+      const add = (b, d1, sb) => { for (const rr of opt.rT ? [1.5 * r, r, opt.rT] : [1.5 * r, r]) { const K = dubinsCSC(a, d0, b, d1, rr, 0, true); if (!K || K.A0 + K.A1 > maxTurn) continue;
+          C.push({ sa, sb, a, d0, b, d1, rr, cost: sa + K.plen + (hi - sb) + 1.5 * r * (K.A0 + K.A1) + (rr < r ? 5 * r : rr === r ? 2.5 * r : 0) }); } };
+      for (const q of end1 ? [0] : DP_OFF) { const sb = Q.b + q; if (sb > hi + 1e-6) break; if (sb - sa < 0.5) continue;
+        const P1 = polyAt(R, sb), g1 = end1 ? opt.h1 : hA(sb + 0.01); add([P1.x, P1.z], [Math.sin(g1), -Math.cos(g1)], sb); }
+      if (last && !end1 && hi - Q.b < 60) { const E = R.pts[R.pts.length - 1]; for (let k = 0; k < 12; k++) { const g = opt.h1 != null ? opt.h1 : k * Math.PI / 6; add(E, [Math.sin(g), -Math.cos(g)], hi); if (opt.h1 != null) break; } } }
+    C.sort((x, y) => x.cost - y.cost);
+    let best = null; for (const c of C) { const K = dubinsCSC(c.a, c.d0, c.b, c.d1, c.rr); if (clear(K.pts, c.sa, c.sa + K.plen + (hi - c.sb) + (tail ? 1e3 : 0))) { best = { ...c, pts: K.pts }; break; } }
+    if (!best) { left++; continue; }
+    tail = best.pts.concat(sub(best.sb, hi), tail || []); hi = best.sa; n++; }
+  if (!n) return { R: R0, n, left };
+  const out = { R: polyOf(sub(0, hi).concat(tail)), n, left };
+  // (round 7 iteration 2, Q1: what is left is tried once more on the cleaned path - a corner replaced from 30 m before it had left a start no room for its own arc)
+  if (left && !opt.again) { const Q = drivePath(out.R, { ...opt, again: true }); if (Q && Q.n) return { R: Q.R, n: n + Q.n, left: Q.left }; }
+  return out;
+}
+
+// (round 7) an S at the start of a path: from a parking place the graph's way out may lead right first and then back left - spur, lane, taxiway - where the
+// aircraft would turn left at once (video S's hero: 40 deg right, then 134 deg left, in its first 40 m). When the path swings by >= 15 deg BOTH ways within its first opt.reach
+// (90) m, one turn-straight-turn path from its start (direction opt.h0) to a point of it at most that far along replaces the stretch if it costs <= 0.85 x as much (length +
+// 1.5 r per radian turned, up to the reach), swings back by no more than half as much, and passes opt.ok all along (its first 4 m: the centre only). The end of a path: the same on
+// the reversed path (opt.end, h0 = the direction of travel at the end) -> the new path | null [inf: every limit]
+export function shortcutS(R0, opt) {
+  const D2 = Math.PI / 180, r = opt.r, ok = opt.ok, rev = !!opt.end, R = rev ? polyOf(R0.pts.slice().reverse()) : R0, h0 = rev ? opt.h0 + Math.PI : opt.h0, S = Math.min(opt.reach ?? 90, R.len);
+  if (h0 == null || !(S > 8)) return null; const sg = rev ? -1 : 1;
+  const tvOf = (Q, hs, s0, s1) => { const n = Math.max(1, Math.ceil(s1 - s0)); let h = hs, rt = 0, lt = 0; for (let k = 0; k <= n; k++) { const s = s0 + (s1 - s0) * k / n, a = polyAt(Q, Math.max(0, s - 1)), b = polyAt(Q, Math.min(Q.len, s + 1)), g = Math.atan2(b.x - a.x, -(b.z - a.z)); if (h != null) { const d = wrapPi(g - h); if (d > 0) rt += d; else lt -= d; } h = g; } return { rt, lt, tv: rt + lt, h }; };
+  const T0 = tvOf(R, h0, 0, S), sw0 = Math.min(T0.rt, T0.lt); if (sw0 < 15 * D2) return null;
+  const base = S + 1.5 * r * T0.tv, d0 = [Math.sin(h0), -Math.cos(h0)], a = [R.pts[0][0], R.pts[0][1]], C = [];
+  for (let sb = 6; sb <= S + 1e-6; sb = sb < S && sb + 3 > S ? S : sb + 3) { const P = polyAt(R, sb), T1 = tvOf(R, null, sb, S);
+    for (const rr of opt.rT ? [3 * r, 3 * opt.rT, 2 * r, 2 * opt.rT, 1.5 * r, r, opt.rT] : [3 * r, 2 * r, 1.5 * r, r]) { const K = dubinsCSC(a, d0, [P.x, P.z], [P.ux, P.uz], rr, 0, true); if (!K || K.A0 + K.A1 > 250 * D2) continue;
+      const cost = K.plen + 1.5 * r * (K.A0 + K.A1 + T1.tv) + (S - sb) + (rr < r ? r : rr === r ? 0.5 * r : 0); if (cost <= 0.85 * base) C.push({ cost, sb, rr, b: [P.x, P.z], d1: [P.ux, P.uz] }); } if (sb >= S) break; }
+  C.sort((x, y) => x.cost - y.cost);
+  for (const c of C) { const P = dubinsCSC(a, d0, c.b, c.d1, c.rr).pts, Q = polyOf(P), T1 = tvOf(Q, h0, 0, Q.len), T2 = tvOf(R, T1.h, c.sb, S); if (Math.min(T1.rt + T2.rt, T1.lt + T2.lt) > 0.5 * sw0) continue;
+    let s = 0, good = true; for (let k = 1; k < P.length && good; k++) { const l = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); if (l < 1e-6) continue; const tx = sg * (P[k][0] - P[k - 1][0]) / l, tz = sg * (P[k][1] - P[k - 1][1]) / l, n = Math.max(1, Math.ceil(l));
+      for (let q = 1; q <= n && good; q++) { const x = P[k - 1][0] + (P[k][0] - P[k - 1][0]) * q / n, z = P[k - 1][1] + (P[k][1] - P[k - 1][1]) * q / n; good = ok(x, z, tx, tz) || (s + l * q / n < 4 && ok(x, z, 0, 0, true)); } s += l; }
+    if (!good) continue; const out = P.map(q => [q[0], q[1]]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > c.sb + 0.2) out.push(R.pts[k]);
+    return polyOf(rev ? out.reverse() : out); }
+  return null;
+}
+
+// (round 7, N1) a JOG of a taxi route: its direction swings by >= 5 deg one way and back within 30 m either side - a painted line that shifts by 3 m round a sign, a graph
+// node a metre or two beside the taxiway, the lead-off curves of both sides of a crossing. The nose followed every one of them (at 8 x video speed it wagged by 11 deg in
+// half a second). Each is replaced by one cubic from up to 40 m before it to up to 40 m after it, tangent to the route at both ends, when that stays within opt.dev (2 m)
+// of the route and passes opt.ok, and swings by at most 0.7 x as much; the one that swings least is taken. opt.s0: nothing before this arc length is touched
+// -> the new { pts, cum, len } | null (no jog replaced) [inf: every limit]
+export function straightenJogs(R0, opt) {
+  const D2 = Math.PI / 180, ok = opt.ok, dev = opt.dev ?? 2, s0 = Math.max(0, opt.s0 || 0); let R = R0, done = 0; const skip = [];
+  const amp = (H, k, w) => { let l = [0, 0], r = [0, 0]; for (let j = Math.max(0, k - w); j < k; j++) { const d = wrapPi(H[k] - H[j]); l = [Math.min(l[0], d), Math.max(l[1], d)]; } for (let j = k + 1; j <= Math.min(H.length - 1, k + w); j++) { const d = wrapPi(H[k] - H[j]); r = [Math.min(r[0], d), Math.max(r[1], d)]; }
+    return Math.max(Math.min(l[1], r[1]), Math.min(-l[0], -r[0])); };
+  const heads = (Q) => { const n = Math.max(2, Math.ceil(Q.len)), H = []; for (let k = 0; k <= n; k++) { const a = polyAt(Q, Math.max(0, Q.len * k / n - 1)), b = polyAt(Q, Math.min(Q.len, Q.len * k / n + 1)); H.push(Math.atan2(b.x - a.x, -(b.z - a.z))); } return H; };
+  // (cum: the summed heading change up to each sample - amp is never more than the sum on its smaller side, so most samples need no look)
+  const cum = (H) => { const C = new Float64Array(H.length); for (let k = 1; k < H.length; k++) C[k] = C[k - 1] + Math.abs(wrapPi(H[k] - H[k - 1])); return C; }, most = (C, k, w) => Math.min(C[k] - C[Math.max(0, k - w)], C[Math.min(C.length - 1, k + w)] - C[k]);
+  for (let it = 0; it < 6; it++) {
+    if (!(R.len > 12)) break; const H = heads(R), CH = cum(H), n = H.length - 1, h = R.len / n; let k0 = -1, a0 = 5 * D2;
+    for (let k = Math.ceil(s0 / h) + 1; k < n; k++) { if (most(CH, k, 30) + 1e-9 <= a0) continue; const s = k * h; if (skip.some(q => Math.abs(q - s) < 6)) continue; const a = amp(H, k, 30); if (a > a0 && a < 45 * D2) { a0 = a; k0 = k; } }
+    if (k0 < 0) break; const sK = k0 * h; let best = null;
+    for (const la of [8, 14, 22, 30, 40]) for (const lb of [8, 14, 22, 30, 40]) { const sa = Math.max(s0, sK - la), sb = Math.min(R.len, sK + lb); if ((sa > s0 && sK - la < s0) || sb - sa < 8) continue;
+      const A = polyAt(R, sa), B = polyAt(R, sb), hA = H[Math.round(sa / h)], hB = H[Math.min(n, Math.round(sb / h))], ch = Math.hypot(B.x - A.x, B.z - A.z), m = Math.max(4, Math.ceil(ch / 1.5)), P = []; let good = true;
+      const tA = sa <= s0 + 1e-6 ? [A.ux, A.uz] : [Math.sin(hA), -Math.cos(hA)], tB = [Math.sin(hB), -Math.cos(hB)];
+      for (let j = 0; j <= m; j++) { const u = j / m, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, c = 3 * u2 - 2 * u3, d = u3 - u2; P.push([a * A.x + b * ch * tA[0] + c * B.x + d * ch * tB[0], a * A.z + b * ch * tA[1] + c * B.z + d * ch * tB[1]]); }
+      for (let j = 1; j < m && good; j++) { let q = 1e9; for (let s = Math.max(sa, sa + (sb - sa) * j / m - 6); q > dev && s <= Math.min(sb, sa + (sb - sa) * j / m + 6); s += 1) { const g = polyAt(R, s); q = Math.min(q, Math.hypot(g.x - P[j][0], g.z - P[j][1])); } if (q > dev) good = false; }
+      if (!good) continue; const Q = polyOf(P), HQ = heads(Q), CQ = cum(HQ); let w = 0; for (let k = 1; k < HQ.length - 1; k++) if (most(CQ, k, 30) + 1e-9 > w) w = Math.max(w, amp(HQ, k, 30)); if (w > 0.7 * a0 || (best && w >= best.w - 0.3 * D2)) continue;
+      for (let j = 1; j < P.length && good; j++) { const l = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]) || 1; if (!ok(P[j][0], P[j][1], (P[j][0] - P[j - 1][0]) / l, (P[j][1] - P[j - 1][1]) / l, j < 3 || j > m - 3)) good = false; }
+      if (good) best = { w, sa, sb, P }; }
+    if (!best) { skip.push(sK); continue; }
+    const sub = (a, b) => { const out = []; if (b - a < 1e-6) return out; const p = polyAt(R, a), q = polyAt(R, b); out.push([p.x, p.z]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > a + 1e-6 && R.cum[k] < b - 1e-6) out.push(R.pts[k]); out.push([q.x, q.z]); return out; };
+    R = polyOf(sub(0, best.sa).concat(best.P, sub(best.sb, R.len))); done++; }
+  return done ? R : null;
+}
+
+// (round 7 iteration 2, Q7) an EVEN turn: the path resampled every 0.5 m and smoothed along its length (biweight, half-width W m, shrinking to 0 at both ends, so
+// both ends and their directions stay). A painted lead-off curve is a polyline of vertices 2-5 m apart that turn 5-25 deg each, and the fillets between two
+// graph links are arcs with straights between them: the nose followed every change of curvature (at 8 x video speed 0.5 -> 3.6 -> 1.3 -> 4.2 deg per frame in one turn).
+// A turn of radius r moves inward by W^2 / 14 r (W = 7 m, r = 12 m: 0.3 m). Where a smoothed point would fail opt.ok and the path's own point passes it, the
+// path stays as it was over +-W -> the new { pts, cum, len } | null [inf: W]
+export function smoothPath(R0, opt) {
+  const W = opt.W ?? 7, ok = opt.ok, m = Math.max(4, Math.ceil(R0.len / 0.5)), h = R0.len / m; if (!(R0.len > 2 * W)) return null;
+  const X = new Float64Array(m + 1), Z = new Float64Array(m + 1), GX = new Float64Array(m + 1), GZ = new Float64Array(m + 1), keep = new Float64Array(m + 1);
+  for (let k = 0; k <= m; k++) { const q = polyAt(R0, k * h); X[k] = q.x; Z[k] = q.z; }
+  for (let k = 0; k <= m; k++) { const w = Math.min(W, k * h, (m - k) * h), n = Math.ceil(w / h); if (w < h) { GX[k] = X[k]; GZ[k] = Z[k]; continue; }
+    let sw = 0, sx = 0, sz = 0; for (let j = -n; j <= n; j++) { const u = j * h / w; if (u <= -1 || u >= 1) continue; const g = (1 - u * u) ** 2; sw += g; sx += g * X[k + j]; sz += g * Z[k + j]; } GX[k] = sx / sw; GZ[k] = sz / sw; }
+  const dirOf = (A, B, k) => { const i = Math.max(0, k - 1), j = Math.min(m, k + 1), x = A[j] - A[i], z = B[j] - B[i], l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
+  if (ok) for (let it = 0; it < 2; it++) { let bad = 0; for (let k = 1; k < m; k++) { if (Math.hypot(GX[k] - X[k], GZ[k] - Z[k]) < 0.02) continue; const d = dirOf(GX, GZ, k); if (ok(GX[k], GZ[k], d[0], d[1])) continue; const e = dirOf(X, Z, k); if (!ok(X[k], Z[k], e[0], e[1])) continue;
+      bad++; const n = Math.ceil(W / h); for (let j = Math.max(0, k - 2 * n); j <= Math.min(m, k + 2 * n); j++) keep[j] = Math.max(keep[j], Math.min(1, 2 - Math.abs(j - k) / n)); }
+    if (!bad) break; if (it) return null; for (let k = 0; k <= m; k++) { GX[k] += (X[k] - GX[k]) * keep[k]; GZ[k] += (Z[k] - GZ[k]) * keep[k]; } }
+  const P = []; for (let k = 0; k <= m; k++) P.push([GX[k], GZ[k]]); return polyOf(P);
+}
+
 // ---------------------------------------------------------------- ground speed profile
 // opt: { acc, dec, lat, w (rad/s), pivotW (rad/s), cap(s) -> m/s, vTyp (cruise floor before a stop is added), vCont (round 4),
 //        lu: { len (m), lat (m/s2), w (rad/s), vmax (m/s) } (round 4 iteration 2: a line-up section at the end of the path) }
@@ -110,7 +233,7 @@ export function profilePath(R, D, v0, v1, opt) {
   // 9.2 -> 8.2 -> 10.3 -> 8.5 kt, 1-2.6 m/s2) [inf: 8 m, 100 m]
   // (only where the path is still drivable in time with it: a tight hole keeps the per-sample caps)
   const capRaw = cap.slice();
-  { const cw = Math.max(1, Math.round(8 / h)), cm = new Float64Array(n);
+  { const cw = Math.max(1, Math.round((opt.cornerW ?? 8) / h)), cm = new Float64Array(n);
     for (let i = 0; i < n; i++) { let mn = cap[i]; if (rr[i] < 100) for (let j = Math.max(0, i - cw); j <= Math.min(n - 1, i + cw); j++) if (rr[j] < 100) mn = Math.min(mn, cap[j]); cm[i] = mn; }
     cap.set(cm); }
   // (round 4 iteration 2, F2) a LINE-UP section (a taxi onto the runway for a take-off): from the first turning sample (radius < 60 m)

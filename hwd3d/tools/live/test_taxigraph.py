@@ -132,6 +132,33 @@ class Topology(unittest.TestCase):
         self.assertGreater(n_conn, 200)
         self.assertEqual(G['checks']['taxi_links_crossing_fences'], [])
 
+    def test_straight_runway_crossings(self):
+        """round 7: a taxiway that crosses a runway between two hold bars runs straight across (conn:cross links; the painted
+        lead-off curves alone made every route swing out along the runway and back)"""
+        cw = next(i for i, w in enumerate(G['ways']) if w['id'] == 'conn:cross')
+        X = G['checks']['runway_crossings']
+        self.assertEqual(sum(1 for c in X if c['runway'] == '10L/28R'), 3)     # C, D, E (B crosses on its own line)
+        self.assertEqual(sum(1 for c in X if c['runway'] == '10R/28L'), 4)     # A / Z, C, D, E
+        rect = {r['id']: Polygon(r['outline']['ring']) for r in A['runways']}
+        cl = {r['id']: LineString([(e['x'], e['z']) for e in r['ends']]) for r in A['runways']}
+        taxi = unary_union([LineString(w['pts']).buffer(8.0) for w in A['taxiways'] + A['taxilanes'] if w['status'] == 'open'])
+        at = {(n['x'], n['z']): i for i, n in enumerate(G['nodes'])}
+        adj = defaultdict(set)
+        for l in G['links']:
+            if l['way'] == cw:
+                adj[l['a']].add(l['b']); adj[l['b']].add(l['a'])
+                self.assertIn(l['runway'], (None, '10L/28R', '10R/28L')); self.assertEqual(len(l['pts']), 2)
+        for c in X:
+            g = LineString([c['from'], c['to']]); R = rect[c['runway']]
+            self.assertTrue(g.crosses(cl[c['runway']]) or g.intersects(cl[c['runway']]))           # from one side to the other
+            self.assertLess(g.difference(R.union(taxi)).length, 0.05, c)                          # on the runway or a taxiway (16 m wide here)
+            self.assertLessEqual(max(c['turn_deg']), 30.0)
+            a, b = at[tuple(c['from'])], at[tuple(c['to'])]
+            self.assertIn(b, reach(adj, [a]))                                                      # joined by conn:cross links alone
+            for l in G['links']:                                                                   # no node on the centreline: not a runway exit
+                if l['way'] == cw:
+                    self.assertFalse(G['nodes'][l['a']]['kind'] == 'runway' or G['nodes'][l['b']]['kind'] == 'runway')
+
     def test_no_identity_strings(self):
         """D1: the graph is built from aggregated parking spots; no ICAO hex, registration or callsign may appear."""
         txt = json.dumps(G)
