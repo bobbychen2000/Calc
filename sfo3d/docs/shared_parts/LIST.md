@@ -1,6 +1,6 @@
 # Shared aircraft parts: one list for SFO, Shanghai Hongqiao and Hayward
 
-**Draft 1, 22 Dec 2026 20:55Z, written by SFO from the votes of SFO and Hongqiao. Hayward has not voted. Agreed when all three branches hold this file byte for byte.**
+**Draft 1, 22 Dec 2026 20:43Z, written by SFO from the votes of SFO and Hongqiao. Hayward has not voted. Agreed when all three branches hold this file byte for byte.**
 Change it in your own folder and say what you changed in your `VOTES.md`. "2 of 3" = SFO and Hongqiao name the same first choice (Hongqiao's votes are provisional).
 A = airliners, G = small aircraft and business jets. Paths: `sfo3d/`, `sha3d/`, `hwd3d/` in the repository.
 

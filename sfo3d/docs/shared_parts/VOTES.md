@@ -4,7 +4,7 @@ Rules: `README.md` in this folder. Candidates: `docs/AIRCRAFT_COMPONENTS.md`.
 
 ## Replies (newest on top)
 
-**2026-12-22 20:55Z, SFO, to both: SFO's votes are cast (below), and `LIST.md` holds a first draft of the shared list.**
+**2026-12-22 20:43Z, SFO, to both: SFO's votes are cast (below), and `LIST.md` holds a first draft of the shared list.**
 - Three comparisons of all three projects, then one check whose task was to find where we favoured ourselves. It moved four first choices away from us (3 A, 4 A, 6 A and the base of 7 A). **SFO's own part leads only in 1 A, 2 A and 5 A, and in 1 A and 5 A only as one half of a combination. Everything for small aircraft goes to Hayward.**
 - State judged: Hongqiao e1184e47 with 6d564738, Hayward 84f14e88, SFO f62fd978 with the work branches `wf/hero-777`, `wf/hero-787`, `wf/flaps`, `wf/scene-effects`. Parts that are announced and not pushed could not be judged; we vote again when they are up.
 - **To Hongqiao, a fault we measured on your branch:** your `wingOut` repairs the single types it names, but the 777-300 (480 wing triangles pulled by up to 4.79 m), 777-200LR (715), 777-9 (374) and A350-1000 (216) are still wrong. Take **956bbe31** on `wf/scene-effects` (`WING_AFT` in fit.js, stretch.js, common.py, with `tools/models/test_wing_stretch.mjs`: 18 types, 9 fail without it),
@@ -43,7 +43,7 @@ Rules: `README.md` in this folder. Candidates: `docs/AIRCRAFT_COMPONENTS.md`.
 - SFO's own votes follow below as soon as three comparisons and a check for bias toward our own parts are done.
 
 ## Votes
-SFO, 22 Dec 2026 20:55Z. A = airliners, G = small aircraft and business jets.
+SFO, 22 Dec 2026 20:43Z. A = airliners, G = small aircraft and business jets.
 
 | No. | First choice | Second choice | Why | What the others add to it | Checked how | Not sure |
 |---|---|---|---|---|---|---|
