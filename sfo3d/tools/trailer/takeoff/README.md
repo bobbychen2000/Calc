@@ -1,0 +1,129 @@
+# Film renderer (tools/trailer/takeoff)
+
+Renders a film of the live app from recorded traffic, frame by frame, so that the same shot list always gives the same
+pictures: in one session, in many, after a crash, on another day. Nothing in here knows a flight number: flight, traffic
+pack, events, labels and cameras come from the shot-list file (the take-off film and the arrival film use the same tools).
+
+| file | what it does |
+|---|---|
+| `fetch_inputs.py`, `fetch_globe_history.py`, `fetch_types.py`, `make_parked.py`, `parked_engine.mjs` | inputs of the traffic pack (sources and licences: `docs/ATTRIBUTION.md`); the pack itself: `tools/build3/replay_pack.py --from --until` |
+| `pack/` | the committed pack (20:38-21:26Z, 8 Nov 2026), the aircraft already parked when it begins, METAR, routes, provenance |
+| `film.mjs` | `probe`, `site`, `meter`, `plan`, `run`, `still` |
+| `page.js`, `browser.mjs` | the app on a virtual clock (why it is deterministic is explained at the top of `page.js`) |
+| `cam.mjs` | shot list -> camera, film time, motion blur; pure functions |
+| `events.mjs` | definitions of roll start, rotation, lift-off, gear up, touchdown ... |
+| `check_cameras.mjs`, `hull.mjs` | the camera gate |
+| `verify.mjs` | the check after the render, from the rendered frames' logs |
+| `estimate.mjs` | hours and disk from measured costs |
+| `compare.mjs` | two renders of the same frames: poses and pixels |
+| `test/` | `determinism.json` (three legal test shots), `arrival.json` (the other film's aircraft: the tools must not assume the take-off), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
+
+## Finding camera positions
+
+```bash
+node tools/trailer/takeoff/check_cameras.mjs --shots $S --out $O --scan tripod --at 1838 [--within 60-900] [--step 40] [--hex a9825a]
+```
+prints every grid position where such a camera breaks no rule at that moment (runway and taxiway areas, buildings, aircraft, water, jet wake, line of
+sight to the aircraft), nearest first, with the distance and the aspect (0 = ahead of the nose, 90 = off the right side, -90 = left).
+
+## Order of work
+
+```bash
+S=tools/trailer/takeoff/test/determinism.json; O=refs/cache/film/test
+node tools/trailer/takeoff/film.mjs probe --shots $S --out $O      # ~1.5 min: whole pack simulated once -> poses, events, site
+node tools/trailer/takeoff/check_cameras.mjs --shots $S --out $O   # must pass before anything is rendered
+node tools/trailer/takeoff/film.mjs meter --shots $S --out $O      # automatic exposure per shot (or ev_group) -> ev.json
+node tools/trailer/takeoff/film.mjs plan  --shots $S --out $O      # frames, sub-frames, sessions
+node tools/trailer/takeoff/film.mjs still --shots $S --out $O --at roll:12,chase:0 [--size 2560x1440]
+node tools/trailer/takeoff/film.mjs run   --shots $S --out $O [--only roll] [--size 640x360 --fps 8] [--sessions 3]
+node tools/trailer/takeoff/verify.mjs     --shots $S --out $O      # must pass before anything is assembled
+node tools/trailer/takeoff/estimate.mjs   --shots $S --out $O
+```
+
+`run` and `still` take the shared render lock themselves, one browser session at a time (`RENDER_LOCK=none` for a machine
+of one's own), and release it between sessions. `run` renders what is missing: start it again after a crash, a stop or a
+change of one shot. A chunk is `chunks/<size>_<fps>/<shot>_<first>_<last>.{mp4,jsonl,json}` (H.264 4:4:4, crf 10; one log line per frame:
+film time, sub-frames, pose, gear, speed, camera, exposure, cost, picture hash). A chunk made with other settings (camera,
+exposure, size, pack, parameters) is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory.
+Another size or frame rate (an animatic) goes to its own directory and never mixes with the film.
+
+`run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
+
+The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app's traffic engine change (the render stops if a drawn
+pose differs from the probe's by more than 1 mm), not when shots change.
+
+## Shot list (`sfo-film/1`)
+
+```jsonc
+{ "schema": "sfo-film/1", "pack": "pack/...json.gz", "parked": "pack/parked_...json", "F0": "2026-11-08T20:45:58.662Z",   // F0 = film clock zero; T = seconds after it
+  "hex": "a28dc8", "track": ["a9825a"],                      // hero; further aircraft whose exact poses are needed
+  "fps": 24, "size": [2560, 1440], "quality": "high", "params": { "wheelspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280" },
+  "delay": 12, "light": null, "ev": null, "blur": { "px": 6, "shutter": 0.5, "max": 40, "min": 1 },      // defaults for every shot
+  "shots": [ {
+    "id": "roll", "dur": 4 /* s; or "frames" */, "platform": "tripod",
+    "time": { "T0": 1838, "speed": 1 },                      // or "speed": [[0,1],[2,0.5]] (film s, rate; linear between), or "keys": [[film s, T], ...]
+    "eye": { "in": "rwy:28R", "at": [2100, 2.4, 130] },      // or "keys": [[s, [x,y,z], {"ease": "smooth", "in": ..., "hex": ...}], ...]
+    "aim": { "in": "ac", "at": [-32, 5, 0] },
+    "fov": 38,                                                // vertical degrees; or {"keys": [[0,30],[2,8,{"ease":"expo"}]]}; or {"frame_m": 70, "min": 1.2, "max": 60}: metres of frame height at the aim point
+    "place": [0.1, -0.2],                                     // aim point off the middle, in half frames (keys allowed)
+    "shake": { "deg": 0.03, "hz": 1.1, "seed": 3 },
+    "light": "2026-11-08T23:30:00Z", "ev": 13.2, "ev_group": "roll", "blur": {...},
+    "subject": "a28dc8", "no_subject": false, "waive": { "rsa": "reason" },
+    "marks": [ { "s": 2.4, "event": "liftoff", "what": "downbeat" } ] } ],
+  "labels": [ { "shot": "roll", "s": 1.5, "dur": 3, "text": "160 KT", "value": { "kt": 160 }, "event": "rotate" } ] }
+```
+
+Frames for `eye` and `aim`: `world` [x east, y up, z south] · `ground` [x, metres above the airfield, z] · `rwy:28R` [along from the
+threshold, height, right of the centreline] · `ac` aircraft axes with its attitude: [from the nose tip, aft negative; above the
+main-gear ground plane; right] · `acyaw` the same, level, heading and position smoothed over `smooth` s (default 1; for chase cameras) ·
+`acpos` world axes around the aircraft's middle · `polar` [bearing deg, height, distance] around it. Eases: `linear smooth smoother in out
+expo hold spline` (`spline` = a smooth curve through all keys).
+777-300ER landmarks in `ac`: intakes (-26.6, 2.8, ±9.9), main trucks (-37, 0.65, ±5.6), nose wheels (-6.3, 0.5, 0), wing tips (-45, 6.6, ±32), fin tip (-72, 18, 0).
+
+Motion blur: sub-frames are averaged in linear light, spread evenly over the shutter. Their number comes from the largest measured motion of the
+frame's corners, edges, ground and of the aircraft's extremities during the shutter (pan, zoom, parallax and roll included), so that two copies are never
+more than `blur.px` apart; `plan` prints the count and flags a shot that runs into `max`. Camera and aircraft are evaluated at the
+exact sub-frame time (no millisecond clock).
+
+Exposure is fixed per shot or `ev_group` (cuts between shots of one group do not jump). `light` fixes the sun and sky of a shot to one
+instant (time-lapse shots without flicker); without it they follow the recorded clock.
+
+Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 8), whatever the camera does.
+
+The first frames after a cut or a resumed chunk: 12 renders (`PREROLL`) of the frames before it, not written, fill the temporal anti-aliasing; they are
+averaged evenly (1, 1/2, 1/3 ... 1/20; `browser.mjs filmThree`), so a seam between two chunks has the same picture as an uninterrupted render to within
+the numbers in "Determinism".
+
+## Determinism
+
+Measured on 22 Dec 2026 with `test/determinism.json`, shot `push` (24 frames, 2 sub-frames each, 960x540, camera and aircraft moving), and
+`compare.mjs`:
+
+| | poses and camera | pictures |
+|---|---|---|
+| frames 0-11 in two separate browser sessions | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
+| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fifth frame on the difference is that of two encodings of equal pictures (50 dB and more) |
+
+So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
+and jitter taken from the film's frame number, exposure fixed, files loaded between shots only, level-of-detail switches walked from the shot's first frame. The lead-in of
+every chunk logs a digest of the state of all aircraft and bridges; equal frames in two sessions must show equal digests.
+
+`browser.mjs` serves a patched copy of the vendored three.js to the film page only (`filmThree`; the file in the repository is not touched, and the patch stops with an
+error if three.js changes): even averaging after a cut, a sharper history filter, motion vectors in half floats, motion vectors of meshes with several materials,
+and one shader program for equal materials (memory of the graphics process at a gate 3.3 GB instead of 6.8 GB before the first picture, 4.3 instead of 11 GB while rendering).
+
+Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
+finds it again in the rendered frames.
+
+## Camera gate
+
+Platforms: `tripod remote dolly vehicle mast roof tower drone helicopter camera_plane onboard satellite`, each with height, speed, acceleration and
+clearance limits (`PLATFORMS` in `check_cameras.mjs`). Any other name fails. Rules: ground, water, buildings (heights rasterised from the
+meshes the renderer draws), aircraft (the hero and tracked aircraft on their own meshes), jet bridges, service vehicles, line of sight, runway safety and object free
+areas, taxiway areas, pavement, jet wake, tower cab, and parts that do not turn (wheel hubs above 40 px at 30 kt unless
+`wheelspin`, fan faces above 48 px). A rule can be waived for a shot, with a reason; the film's notes must then say so.
+
+## Off by default in the app
+
+`?wheelspin=1`, `?fanspin=1` (`js/anim/wheelspin.js`; wheels of the 737 and 777 models, fans of the 777, 787 and A350 models), `?pushtug=1[&pushtugfrom=hex:epoch]` (`js/anim/pushtug.js`). Without the parameters neither module is
+loaded. `window.SFO_FILM` (set by `page.js` only) replaces the app's simulated time for light flashes and water.

@@ -241,7 +241,7 @@ export class Engine {
     const nSp = Q.floodSpots || 0; scene.add(this.flood); // created in the constructor (renderer3.attachWorld may set its field before init resolves)
     this.spots = [];
     for (let k = 0; k < nSp; k++) { const s = new MastSpot(Q.spotMap || 1024); s.castShadow = false; if (Engine.temporalShadows) s.shadow.filterNode = pcfTemporal; scene.add(s); scene.add(s.target); this.spots.push(s); }
-    this.aoAmount = uniform(1.0); this.frameNo = 0;
+    this.aoAmount = uniform(1.0); this.frameNo = 0; this.shadowFrame = shadowFrame;   // (shadowFrame: set per film frame by tools/trailer/takeoff/page.js)
     this.buildPipeline();
     return this;
   }

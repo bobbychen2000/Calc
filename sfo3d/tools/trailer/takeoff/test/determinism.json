@@ -1,0 +1,19 @@
+{
+ "schema": "sfo-film/1",
+ "note": "Test shots of the renderer (not the film): the push-back with its tug from a slow drone, a panning telephoto of the roll with sub-frames, a chase.",
+ "pack": "../pack/replay_20261108_2038_2126.json.gz",
+ "parked": "../pack/parked_20261108_2038.json",
+ "F0": "2026-11-08T20:45:58.662Z",
+ "hex": "a28dc8",
+ "track": [], "params": { "wheelspin": "1", "fanspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280" },
+ "fps": 24, "size": [960, 540],
+ "blur": { "px": 6, "shutter": 0.5, "max": 40 }, "ev": 14.6,
+ "shots": [
+  { "id": "push", "frames": 24, "blur": { "px": 6, "shutter": 0.5, "max": 40, "min": 2 }, "time": { "T0": 262, "speed": 1 }, "platform": "drone",
+    "eye": { "in": "acyaw", "keys": [[0, [40, 14, 45]], [1, [44, 13, 40]]], "ease": "linear" }, "aim": { "in": "acyaw", "at": [-20, 5, 0] }, "fov": 38 },
+  { "id": "roll", "frames": 24, "time": { "T0": 1838, "speed": 1 }, "platform": "tripod",
+    "eye": { "in": "ground", "at": [640, 2, -200] }, "aim": { "in": "ac", "at": [-32, 5, 0] }, "fov": { "frame_m": { "keys": [[0, 70], [1, 50]] }, "min": 1.2 } },
+  { "id": "chase", "frames": 24, "time": { "T0": 1862, "speed": 1 }, "platform": "camera_plane",
+    "eye": { "in": "acyaw", "smooth": 1.5, "at": [-150, 22, 70] }, "aim": { "in": "ac", "at": [-36, 5, 0] }, "fov": 34 }
+ ]
+}

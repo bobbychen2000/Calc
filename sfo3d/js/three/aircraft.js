@@ -52,7 +52,7 @@ const topCoat = (cc, glass) => {
 };
 
 // ---------------------------------------------------------------- imported models (ACR_FS)
-function realMaterial(tex, liveryTex, atlas = false) {
+function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = false) {
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide, clearcoat: 1 });
   const uTop = ou('top', V3()), uBelly = ou('belly', V3()), uTail = ou('tail', V3()), uEng = ou('eng', V3()), uStripe = ou('stripe', V4());
   const uBellyLine = ou('bellyLine', 0), uDirt = ou('dirt', 0.3), uFus = ou('fus', V4()), uFusB = ou('fusB', V4()), uLights = ou('lights', 0), uGearUp = ou('gearUp', 0), uSel = ou('sel', 0), uNoCabin = ou('noCabin', 0);
@@ -70,6 +70,22 @@ function realMaterial(tex, liveryTex, atlas = false) {
   const gearZ = zone.equal(3).or(zone.equal(4));
   m.positionNode = Fn((builder) => {
     const p = LP.toVar(), n = LN.toVar();
+    if (wheels) {   // (?wheelspin=1 only: js/anim/wheelspin.js; wheel = axle x, y, tyre radius)
+      const WH = attribute('wheel', 'vec3'), uS = ou('wheelS', 0);
+      If(WH.z.greaterThan(0.01), () => {
+        const a = uS.div(WH.z).negate(), c = TSL.cos(a), s = TSL.sin(a); const dx = p.x.sub(WH.x), dy = p.y.sub(WH.y);
+        p.x.assign(c.mul(dx).sub(s.mul(dy)).add(WH.x)); p.y.assign(s.mul(dx).add(c.mul(dy)).add(WH.y));
+        const nx = n.x, ny = n.y; n.assign(vec3(c.mul(nx).sub(s.mul(ny)), s.mul(nx).add(c.mul(ny)), n.z));
+      });
+    }
+    if (fans) {   // (?fanspin=1 only: js/anim/wheelspin.js; fan = axis y, z, 1 port / 2 starboard; revolutions)
+      const FN = attribute('fan', 'vec3'), uP = ou('fanP', 0), uS = ou('fanS', 0);
+      If(FN.z.greaterThan(0.5), () => {
+        const a = select(FN.z.greaterThan(1.5), uS, uP).mul(6.2831853), c = TSL.cos(a), s = TSL.sin(a); const dy = p.y.sub(FN.x), dz = p.z.sub(FN.y);
+        p.y.assign(c.mul(dy).sub(s.mul(dz)).add(FN.x)); p.z.assign(s.mul(dy).add(c.mul(dz)).add(FN.y));
+        const ny = n.y, nz = n.z; n.assign(vec3(n.x, c.mul(ny).sub(s.mul(nz)), s.mul(ny).add(c.mul(nz))));
+      });
+    }
     If(gearZ.and(uGearT.greaterThan(0.0005)), () => {
       If(leg.equal(1), () => {
         const a = uGearT.mul(uGearB.x), c = TSL.cos(a), s = TSL.sin(a);
@@ -480,7 +496,7 @@ export class AircraftRenderer {
     mats = model.draws.map(d => {
       const t = d.tex >= 0 && d.U.uAlbedo ? textureOf(d.U.uAlbedo, { anisotropy: 8, colorSpace: THREE.SRGBColorSpace }) : null; if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
       const useLiv = !!(livTex && d.atlas);
-      return realMaterial(useLiv ? livTex : t, useLiv && !neutral, !!d.atlas);
+      return realMaterial(useLiv ? livTex : t, useLiv && !neutral, !!d.atlas, !!(this.wheels && this.geometryFor(model).attributes.wheel), !!(this.fans && this.geometryFor(model).attributes.fan));
     });
     mats.livTex = livTex; this.realMats.set(key, mats); return mats;
   }
@@ -492,6 +508,8 @@ export class AircraftRenderer {
   geometryFor(model) {
     let g = this.realGeo.get(model); if (g) return g;
     g = geometryOf(model.mesh).clone(); g.clearGroups(); model.draws.forEach((d, i) => g.addGroup(d.first, d.count, i));
+    if (this.wheels && model.dims.hasGear && g.index) { const w = this.wheels(g.attributes.position.array, g.attributes.extra.array, g.index.array, g.attributes.position.count); if (w) g.setAttribute('wheel', new THREE.BufferAttribute(w.attr, 3)); }
+    if (this.fans && g.index) { const w = this.fans(g.attributes.position.array, g.attributes.extra.array, g.index.array, g.attributes.position.count); if (w) g.setAttribute('fan', new THREE.BufferAttribute(w.attr, 3)); }
     g.computeBoundingSphere(); this.realGeo.set(model, g); return g;
   }
   // procedural wing-tip device at the model's own wing tip (js/live/aircraft.js items(): tipDeviceData, cached per model)
@@ -540,7 +558,7 @@ export class AircraftRenderer {
       }
       e.real.material = this.materialsFor(M, liv, neutral); e.realLiv = liv; // cached: a map lookup per frame
       e.real.matrix.fromArray(ac.placement()); e.real.visible = true; e.real.castShadow = shadow; e.real.receiveShadow = true;
-      realU(ac, e.U, e.LU); regU(ac, e.U, d < REG_DIST, this.now);
+      realU(ac, e.U, e.LU); if (this.wheels) e.U.wheelS = (ac.wheelS || 0) * M.dims.L / ac.T.L; if (this.fans) { e.U.fanP = (ac.fanP || 0) % 1; e.U.fanS = (ac.fanS || 0) % 1; } regU(ac, e.U, d < REG_DIST, this.now);
       // wing-tip device (procedural material, the livery's tail colour; placed with the model)
       const tg = this.tipFor(ac, M);
       if (tg) {

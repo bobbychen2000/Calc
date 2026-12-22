@@ -1,0 +1,18 @@
+{
+ "schema": "sfo-film/1",
+ "note": "Close looks at what the film-only hooks draw (tug, wheels, fans), at the painted registration and at the gear retraction. Not for the film: positions are free.",
+ "pack": "../pack/replay_20261108_2038_2126.json.gz", "parked": "../pack/parked_20261108_2038.json",
+ "F0": "2026-11-08T20:45:58.662Z", "hex": "a28dc8", "track": ["a9825a"],
+ "params": { "wheelspin": "1", "fanspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280" },
+ "fps": 24, "size": [1280, 720], "blur": { "px": 6, "shutter": 0.5, "max": 40 }, "ev": 14.6,
+ "shots": [
+  { "id": "gate_wide", "frames": 48, "time": { "T0": 120 }, "platform": "drone", "eye": { "in": "acyaw", "at": [70, 24, 60] }, "aim": { "in": "acyaw", "at": [-30, 5, 0] }, "fov": 42 },
+  { "id": "tug_front", "frames": 48, "time": { "T0": 262 }, "platform": "drone", "eye": { "in": "acyaw", "at": [14, 3, 15] }, "aim": { "in": "acyaw", "at": [-5, 1.6, 0] }, "fov": 36 },
+  { "id": "tug_side", "frames": 48, "time": { "T0": 290 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-2, 1.8, 24] }, "aim": { "in": "acyaw", "at": [-6, 1.5, 0] }, "fov": 28 },
+  { "id": "fan", "frames": 48, "time": { "T0": 420 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-8, 3.2, 18] }, "aim": { "in": "ac", "at": [-26.6, 2.8, 9.9] }, "fov": 20 },
+  { "id": "tail", "frames": 48, "time": { "T0": 500 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-85, 5, 32] }, "aim": { "in": "ac", "at": [-62, 6, 0] }, "fov": 34 },
+  { "id": "arrival_787", "hex": "a9825a", "frames": 48, "time": { "T0": 1300 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-60, 6, 36] }, "aim": { "in": "ac", "at": [-46, 5.5, 0] }, "fov": 34 },
+  { "id": "wheels", "frames": 48, "time": { "T0": 1832 }, "platform": "drone", "eye": { "in": "acyaw", "at": [-33, 1.6, 26] }, "aim": { "in": "ac", "at": [-37, 1.6, 5.6] }, "fov": 20 },
+  { "id": "gear", "frames": 48, "time": { "T0": 1852.2 }, "platform": "camera_plane", "eye": { "in": "acyaw", "at": [-20, -6, 46] }, "aim": { "in": "ac", "at": [-36, 3, 0] }, "fov": 40 }
+ ]
+}
