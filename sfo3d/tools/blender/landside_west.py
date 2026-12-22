@@ -63,10 +63,10 @@ def rcc():
     west_w = LineString(s1 if min(q[0] for q in s1) < min(q[0] for q in s2) else s2); west = LineString([F.L(*q) for q in west_w.coords])
     NT = np.array([NV[1], -NV[0]]); half = lambda s0, s1_: Polygon([tuple(N0 + NT * t + NV * s) for t, s in ((-big, s0), (big, s0), (big, s1_), (-big, s1_))])
     e0, e1 = np.array(_r(*BODY_E[0])), np.array(_r(*BODY_E[1])); d = (e1 - e0) / np.hypot(*(e1 - e0)); w = np.array([-abs(d[1]), -d[0]]) if d[1] < 0 else np.array([-d[1], d[0]])
-    west_of = Polygon([tuple(e0 - d * 60), tuple(e1 + d * 6.0), tuple(e1 + d * 6.0 + w * big), tuple(e0 - d * 60 + w * big)]); south = Polygon([_r(-60, -14), _r(-9, -14), _r(-9, 60), _r(-60, 60)])
+    west_of = Polygon([tuple(e0 - d * 60), tuple(e1 + d * 6.0), tuple(e1 + d * 6.0 + w * big), tuple(e0 - d * 60 + w * big)]); south = Polygon([_r(-60, -30), _r(1, -30), _r(1, 60), _r(-60, 60)])      # the south-east corner lies on the roof deck level [obs]
     wing_w = LG.largest(full.intersection(west_w.buffer(RCC['wing_w'], join_style=2, cap_style=2)).intersection(half(RCC['t2'], big)).buffer(-.3, join_style=2).buffer(.3, join_style=2))
     main_w = LG.largest(full.intersection(half(RCC['t2'], big)).intersection(unary_union([west_of, south])).difference(wing_w).buffer(-.3, join_style=2).buffer(.3, join_style=2))
-    main_w = LG.largest(main_w.difference(Polygon([_r(-3, -13), _r(-3, 30), _r(60, 30), _r(60, -13)])).buffer(0))
+    main_w = LG.largest(main_w.difference(Polygon([_r(1, -13), _r(1, 30), _r(60, 30), _r(60, -13)])).buffer(0))
     t1_w, t2_w = (LG.largest(full.intersection(half(a, b)).buffer(-.3, join_style=2).buffer(.3, join_style=2)) for a, b in ((-20.0, RCC['t1']), (RCC['t1'], RCC['t2'])))
     axis = float(LG.LB[k]['roof_cars']['car_row_axis_heading_deg']); org = tuple(mr['centre']); rc = LG.LB[k]['roof_cars']
     lev = list(RCC['slabs']); parts = [('rcc_body', main_w, deck, lev, {'t2': 9.15}), ('rcc_terrace2', t2_w, 9.15, lev[:2], {'t1': 6.1}), ('rcc_terrace1', t1_w, 6.1, lev[:1], {})]

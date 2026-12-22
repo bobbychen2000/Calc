@@ -351,7 +351,7 @@ def _pieces(part, F, spec):
     cut = A.rect(saw['a'][0], saw['a'][1], saw['b'][0], saw['b'][1]) if saw else None
     for s in part['sections']:
         P = F.poly(Polygon(s['poly'], s.get('holes') or []).buffer(0))
-        if cut is not None: P = orient_all(P.difference(cut).buffer(-0.05).buffer(0.05))
+        if cut is not None: P = orient_all(P.difference(cut).buffer(-0.05, join_style=2).buffer(0.05, join_style=2))
         h = s['h']; sl = s['slope']; m = math.hypot(*sl); tone = 'roof_t%d' % s.get('tone', 0)
         tilted = m > 0.012 and m < 0.35 and s['area'] > 250 and s['rms'] < 0.9
         for p in polys(P):
@@ -424,12 +424,8 @@ def section_unit(key):
         for p in PC:
             if p['lip']: parapet(sh, p['P'], p['h'], p['h'] + p['lip'], 'coping', 0.35, p['tone'], deck_tile=8.0)
             else: cap(sh, p['P'], p['h'], p['tone'], 8.0 if not p.get('saw') else (6.0, 3.0), zf=None if p['flat'] else p['zf'])
-        # LOD2: sections of 60 m2 and more, outlines to 0.5 m, no parapet lips; dropped slivers go to the neighbour by a small overlap
-        C2 = []
-        for p in PC:
-            if p['P'].area < 40: continue
-            for q in polys(orient_all(p['P'].simplify(0.5))):
-                C2.append(dict(p, P=q, lip=0.0))
+        # LOD2: the same sections without parapet lips (outlines simplified one by one, or small sections left out, open slots between neighbours)
+        C2 = [dict(p, lip=0.0) for p in PC]
         _piece_walls(cm, C2, spec['wall'], 2)
         for p in C2: cap(cm, p['P'], p['h'], p['tone'], 8.0, zf=None if p['flat'] else p['zf'])
         full = F.poly(Polygon(LG.AT.OSM[part['way']]['pts']).buffer(0)) if part['way'] in LG.AT.OSM else unary_union([p['P'] for p in PC])

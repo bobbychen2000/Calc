@@ -573,6 +573,9 @@ def car_layout(P_local, car_axis, origin_local, lanes=False):
 
 
 # ================================================================================================ Central garage
+CG_TROUGH = 0.9       # garage edge walls beside the guideway trough, above the deck [obs photos l1 / l5, low]
+
+
 def central_garage():
     """Central Parking Garage (BL-02 A, BL-03 row 1): SFO Museum outline with the 58.9-m void, 81 ft [pub] as the parapet
     top (what the 81 ft measures is not stated [unk]), five levels as equal fifths (BL-03 placeholder [unk]); the AirTrain
@@ -616,7 +619,7 @@ def central_garage():
         mid = Point(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
         wm = Point(*F.W(mid.x, mid.y))
         if cut_b.distance(wm) < 0.6:
-            return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z0=h5 + AT.WALL_H)
+            return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z0=h5 + CG_TROUGH)
         rr = math.hypot(mid.x - vc[0], mid.y - vc[1])
         if rr < 35.0:
             # the void: the helix ramp coils round it [obs NAIP: ramp levels visible inside the void]: the level lines rise one
@@ -695,10 +698,10 @@ def central_garage():
         def st_s(a, b):
             mid = Point(*F.W(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])))
             if outline_b.distance(mid) < 0.6:
-                return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z1=h5 + AT.WALL_H)
-            return dict(kind='solid', solid='concrete', z0=zt, z1=h5 + AT.WALL_H)
+                return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z1=h5 + CG_TROUGH)
+            return dict(kind='solid', solid='concrete', z0=zt, z1=h5 + CG_TROUGH)
         garage_facade(pl, Q, level_bands(slabs, top, deck=deck), st_s, TILES)
-        cap(pl, Q, h5 + AT.WALL_H, 'coping', 3.0)
+        cap(pl, Q, h5 + CG_TROUGH, 'coping', 3.0)
         # close-out r3 fix 2 (back-face rays, pre-existing: 827 hits on cg_plinth in the 15-18 m band, east side): the sliver's
         # inner (guideway-side) wall is single-sided and its outer edge is an open parking level, so rays through the open level met
         # its back. A lining 0.05 m inside it, facing into the sliver (dark interior), over the same band
@@ -707,7 +710,7 @@ def central_garage():
             if outline_b.distance(mid) < 0.6: continue
             n_, L_ = edge_normal(a_, b_)
             if L_ < 0.05: continue
-            pl.quad_wall(tuple(np.array(b_) - n_ * 0.05), tuple(np.array(a_) - n_ * 0.05), zt, h5 + AT.WALL_H, zt, h5 + AT.WALL_H,
+            pl.quad_wall(tuple(np.array(b_) - n_ * 0.05), tuple(np.array(a_) - n_ * 0.05), zt, h5 + CG_TROUGH, zt, h5 + CG_TROUGH,
                          'interior', 0.0, (4.0, 4.0))
     B.shells.append(Part('cg_plinth', pl, 'shell', 'inf', 'garage structure under / beside the AirTrain ring (to the guideway deck)',
                          ['cg_airtrain_level']))
@@ -778,7 +781,7 @@ def central_garage():
             if hp_.area > 1000.0 and hp_.distance(Point(*vc)) < 1.0:
                 cap(cm2, orient_all(hp_.buffer(0.3).simplify(0.5)), 0.03, 'void_floor', 12.0)
     for q in slivers_w:
-        stack_coarse(cm2, F.poly(q).simplify(0.5), h5 + AT.WALL_H, 'concrete', 'coping')
+        stack_coarse(cm2, F.poly(q).simplify(0.5), h5 + CG_TROUGH, 'concrete', 'coping')
     for p_ in poles.values():
         c_ = F.L(*p_['world'])
         boxm(cm2, c_, (1, 0), 0.45, 0.45, (deck, p_['top']), 'steel', (1.0, 1.0))
@@ -1438,7 +1441,7 @@ def bart(gG, lev, fp_w):
                            'BART tracks, platforms and the concourse inside', 'station entrances / skybridge to the ITB departures level'])
     F = B.F
     P = F.poly(fp_w)
-    top_at = lambda X, Y: float(np.clip(lev.h(*F.W(X, Y)) - AT.DECK_T - 0.02, 10.0, 19.0))
+    top_at = lambda X, Y: float(np.clip(min(lev.h(*F.W(X, Y)), AT.NET_LEVEL) - AT.DECK_T - 0.02, 10.0, 19.0))      # (the Garage G station deck is level at NET_LEVEL)
     ob = R1.get('osm', {}).get('bart', {}).get('tags', {})
     zc = BART_COLONNADE      # r2: open ground storey top 5.9 m (a2 solved camera, 5.4-6.1) [obs a2]; OSM min_height 4 [osm, unverified]
     inside_other = unary_union([gG.body_w, AT.ITB_OUTLINE]).buffer(0.6)
