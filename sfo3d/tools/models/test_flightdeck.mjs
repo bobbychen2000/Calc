@@ -56,6 +56,9 @@ for (const key of only) {
     ok(!count.old && !count.sky && !count.skin && count.in > 1000, `${name}: ${all} looks through the panes from ${N} directions: ${count.in} end on the inside, ${count.pane} leave through another pane, ${count.shell} end on a reveal; ${count.old + count.skin} on the back of the skin, ${count.sky} in the sky`); }
   }
   const V = (P, i) => [P[i * 3] * s, P[i * 3 + 1] * s, P[i * 3 + 2] * s];
+  // the cut in front: the old nose and the drawing must be together there, or the new skin starts with a dip or a step
+  { let step = 0, at = null, m = 0; for (let i = M.nv; i < C.nv; i++) { const p = V(C.pos, i); if (Math.abs(p[0] + S.cut.x0) > 2e-4 || p[1] < S.cut.y - 1e-4) continue; const e = S.nose.chart(p), q = S.Q(e.x, e.th), d = Math.abs(Math.hypot(q[1] - S.nose.yc(e.x), q[2]) - Math.hypot(p[1] - S.nose.yc(e.x), p[2])); m++; if (d > step) { step = d; at = e.th; } }
+    ok(m > 20 && step < 0.1 * (S.cut.blend || 0.22), `${key}: at the cut in front, ${S.cut.x0.toFixed(2)} m from the nose, the model's skin and the drawing are at most ${(step * 100).toFixed(1)} cm apart (at ${at && at.toFixed(0)} degrees, ${m} corners; made up over ${((S.cut.blend || 0.22) * 100).toFixed(0)} cm)`); }
   // under the skin; nothing outside
   { let d0 = 1, at = null; for (let i = 0; i < I.mat.length; i++) { if (I.mat[i] === 0) continue; const p = V(I.pos, i), e = S.nose.chart(p); if (e.x < S.nose.range[0]) continue; const q = S.Q(e.x, e.th), k = Math.hypot(q[1] - S.nose.yc(e.x), q[2]) - Math.hypot(p[1] - S.nose.yc(e.x), p[2]); if (I.amb[i] === 1) continue; if (k < d0) { d0 = k; at = p; } }                      // (amb 1: screw heads, outside)
     let out = -1; for (const [t, m] of shell) if (m !== 'skin') for (const i of t) { const p = V(C.pos, i), e = S.nose.chart(p), q = S.Q(e.x, e.th); out = Math.max(out, Math.hypot(p[1], p[2]) - Math.hypot(q[1], q[2])); }

@@ -72,7 +72,8 @@ export const FLIGHTDECK = {
     },
   },
   b77w: {
-    scale: .99316, eye: [-2.26, .855, .53], floor: -.45, rear: -4.60, cut: { x0: .95, x1: 5.4, y: -.95 },
+    // cut.x0: at 0.70 m the model's nose and the drawing agree within 2 cm all round; from 0.95 m on the model is up to 8 cm fatter at 30 to 60 degrees, and a cut there left a dip (test_flightdeck checks this; 0.72 falls on a seam of the old mesh)
+    scale: .99316, eye: [-2.26, .855, .53], floor: -.45, rear: -4.60, cut: { x0: .70, x1: 5.4, y: -.95 },
     names: ['windshield', 'side 2', 'side 3'], depth: .007, reveal: .035,
     seal: [[.019, .025, .028, .019], [.025, .025, .025, .025], [.02, .02, .02, .02]], bevel: 0,
     film: [[.14, .16, .15], [.11, .125, .13], [.11, .125, .13]],
@@ -129,4 +130,4 @@ export const FLIGHTDECK = {
   },
 };
 // 777-200ER: the same nose (Boeing D6-58329-2 gives one flight deck for the whole family); the model's own scale is another
-FLIGHTDECK.b772 = { ...FLIGHTDECK.b77w, scale: .98913 };
+FLIGHTDECK.b772 = { ...FLIGHTDECK.b77w, scale: .98913, cut: { ...FLIGHTDECK.b77w.cut, blend: .40 } };   // (this file's nose is 3.5 cm off the drawing at the cut: a longer way over)
