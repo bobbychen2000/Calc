@@ -25,7 +25,7 @@ export const HL_ROW = HL_STEPS + 3;               // vec4 per surface: hinge poi
 export const HL_CLASS = { flap: 1, vane: 2, drop: 3, slat: 4, spoiler: 5 };
 export const hlCode = (cls, n) => cls * 0.05 + n * 0.0005;
 /** is there a cutting plan for this model? */
-export const hasHighLift = (key, table = HIGHLIFT) => !!(table[key] && table[key].el);
+export const hasHighLift = (key, table = HIGHLIFT) => !!(table[key] && (table[key].el || table[key].sh));
 /** surface number (1..) of an extra.x value, 0 = fixed part */
 export function hlSurf(x) { const f = x - Math.floor(x + 0.5); if (f <= 0.02) return 0; const z = Math.floor(x + 0.5); if (z === 3 || z === 4) return 0; return Math.round(f * 2000) % 100; }
 
@@ -95,12 +95,33 @@ function far(S, cx, cy, a) {
 }
 const bez = (a, b, c, d, t) => { const s = 1 - t, A = s * s * s, B = 3 * s * s * t, C = 3 * s * t * t, D = t * t * t; return [A * a[0] + B * b[0] + C * c[0] + D * d[0], A * a[1] + B * b[1] + C * c[1] + D * d[1]]; };
 
+// A row given in shares of the half span and of the local chord (`sh`, js/aircraft/highlift_table.js): the wing's own leading and
+// trailing edge are measured on the model, and the row becomes one in metres. Null when the wing cannot be measured.
+export function measureRow(row, M, W = partsOf(M.pos, M.zone, M.idx, M.nv)) {
+  const { pos, zone, idx, nv } = M, q = row.sh; let b = 0; for (let i = 0; i < nv; i++) if (zone[i] === 0) b = Math.max(b, pos[i * 3 + 2]);
+  const z0 = q.flap[0] * b - 0.25, T = []; let xa = 1e9, xb = -1e9;
+  for (let t = 0; t < idx.length; t += 3) { const v = [idx[t], idx[t + 1], idx[t + 2]]; if (zone[v[0]] !== 0 || (pos[v[0] * 3 + 2] + pos[v[1] * 3 + 2] + pos[v[2] * 3 + 2]) / 3 < z0) continue; const B = W.box.get(W.part[t / 3]), dz = B[5] - B[2], dx = B[3] - B[0]; if (dz < 1.3 && dx > 1.2 * dz) continue; const p = v.map(i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]); T.push(p); for (const c of p) { xa = Math.min(xa, c[0]); xb = Math.max(xb, c[0]); } }
+  if (!T.length) return null; const skin = new Skin(T);
+  // trailing and leading edge at z: the ends of the longest covered stretch (nacelles and fairings stand apart or are outvoted by the neighbours)
+  const run = (z) => { let best = null, a = null; for (let x = xa; x <= xb + 0.05; x += 0.05) { const h = skin.hit(x, z, true) !== null; if (h && a === null) a = x; if (!h && a !== null) { if (!best || x - a > best[1] - best[0]) best = [a, x - 0.05]; a = null; } } return best; };
+  const edges = (z) => { const R = [-0.24, -0.12, 0, 0.12, 0.24].map(d => run(z + d)).filter(Boolean); if (R.length < 3) return null; const m = (k) => R.map(r => r[k]).sort((p, r) => p - r)[R.length >> 1]; return { te: m(0), le: m(1), c: m(1) - m(0) }; };
+  // the kink of the trailing edge: where the two straight lines through its inner and outer part meet
+  const za = q.flap[0] * b, zo = q.flap[2] * b, E = (z) => edges(z); const i0 = E(za + 0.35), i1 = E(lerp(za, q.flap[1] * b, 0.75)), o0 = E(lerp(q.flap[1] * b, zo, 0.3)), o1 = E(zo - 0.3); if (!i0 || !i1 || !o0 || !o1) return null;
+  const zi0 = za + 0.35, zi1 = lerp(za, q.flap[1] * b, 0.75), zo0 = lerp(q.flap[1] * b, zo, 0.3), zo1 = zo - 0.3, si = (i1.te - i0.te) / (zi1 - zi0), so = (o1.te - o0.te) / (zo1 - zo0); let zk = Math.abs(si - so) < 0.03 ? q.flap[1] * b : (o0.te - i0.te + si * zi0 - so * zo0) / (si - so); if (!(Math.abs(zk - q.flap[1] * b) < 0.08 * b)) zk = q.flap[1] * b;
+  const ti = (z) => i0.te + si * (z - zi0), to = (z) => o0.te + so * (z - zo0), ck = lerp(o0.c, o1.c, (zk - zo0) / (zo1 - zo0)), co = lerp(o0.c, o1.c, (zo - zo0) / (zo1 - zo0)); const [cu, cl, ch] = q.c, w = q.in ?? 1, g = 0.012;
+  const a = q.ang, el = [], A = [[0, 0], [0.12, 0], [0.35, a[0]], [0.66, a[1]], [1, a[2]]], F = [[0, 0], [0.12, 0], [0.35, 0.5], [0.66, 0.85], [1, 1]];
+  el.push({ k: 'flap', z: [za, zk - g], up: [ti(za) + cu * ck * w, ti(zk) + cu * ck * w], lo: [ti(za) + cl * ck * w, ti(zk) + cl * ck * w], ang: A, fow: F }, { k: 'flap', z: [zk + g, zo], up: [to(zk) + cu * ck, to(zo) + cu * co], lo: [to(zk) + cl * ck, to(zo) + cl * co], ang: A, fow: F });
+  for (const [s0, s1] of q.spl || []) { const inb = s1 * b < zk + 0.3, z = [Math.max(s0 * b, inb ? za : zk + g), Math.min(s1 * b, inb ? zk - g : zo)], h = (x) => (inb ? ti(x) + ch * ck * w : to(x) + ch * lerp(ck, co, (x - zk) / (zo - zk))); el.push({ k: 'spoiler', z, hinge: [h(z[0]), h(z[1])], max: 50 }); }
+  for (const [s0, s1, m] of q.slat || []) { const z = [s0 * b, s1 * b], e0 = E(z[0] + 0.3), e1 = E(z[1] - 0.3), em = E((z[0] + z[1]) / 2); if (!e0 || !e1 || !em || Math.abs((e0.le + e1.le) / 2 - em.le) > 0.12) { if (em) (row.notes || (row.notes = [])).push(`slat ${z[0].toFixed(1)}: the leading edge is not straight there`); continue; } const s = (e1.le - e0.le) / (z[1] - z[0] - 0.6), le = (x) => e0.le + s * (x - z[0] - 0.3), c = (x) => lerp(e0.c, e1.c, (x - z[0] - 0.3) / (z[1] - z[0] - 0.6)) * (m || 1); const sl = q.sl || [18, 22, 27]; el.push({ k: 'slat', z, up: z.map(x => le(x) - 0.135 * c(x)), lo: z.map(x => le(x) - 0.085 * c(x)), ang: [[0, 0], [0.12, sl[0]], [0.35, sl[0]], [0.66, sl[1]], [1, sl[2]]] }); }
+  return { ...row, x: [xa - 0.1, xb + 0.1], z0, el };
+}
+
 // ---------------------------------------------------------------- the cut
 // mesh: { pos, nrm, uv, zone, idx, nv, draws: [{ mat, first, count }], mats }. Returns null (no table row / no wing) or the
 // arrays with the new corners appended, the new draw list and the surfaces (reference points = corners without a triangle).
 export function cutHighLift(key, M, table = HIGHLIFT) {
-  const row = table[key]; if (!row || !row.el) return null;
-  const { pos, nrm, uv, zone, idx, nv } = M; const nt = idx.length / 3; const W = partsOf(pos, zone, idx, nv);
+  let row = table[key]; if (!row || !(row.el || row.sh)) return null;
+  const { pos, nrm, uv, zone, idx, nv } = M; const nt = idx.length / 3; const W = partsOf(pos, zone, idx, nv); if (row.sh && !(row = measureRow(row, M, W))) return null;
   const mats = M.mats.slice(); const matOf = (m) => { mats.push(m); return mats.length - 1; };
   const inner = matOf({ kind: 'dark', color: [0.17, 0.175, 0.17], tex: -1, rough: 0.7, metal: 0, white: 1, hl: 'cove' }), light = matOf({ kind: 'dark', color: [0.62, 0.63, 0.64], tex: -1, rough: 0.5, metal: 0, white: 1, hl: 'inner' });
   const triMat = new Int32Array(nt); for (const d of M.draws) for (let t = d.first / 3; t < (d.first + d.count) / 3; t++) triMat[t] = d.mat;
@@ -147,7 +168,8 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
     // --- trailing-edge devices
     for (const e of el) {
       if (e.k !== 'flap' && e.k !== 'vane' && e.k !== 'drop') continue;
-      const [za, zb] = e.z, xU = line(e, e.up), xL = line(e, e.lo), zm = (za + zb) / 2, S = e.id, parent = e.par ? e.par.id : 0;
+      // (z: what is cut; g: where the device really ends, when the model has a gap beside it: the cove runs through behind the gap)
+      const [za, zb] = e.z, [ga, gb] = e.g || e.z, xU = line(e, e.up), xL = line(e, e.lo), zm = (ga + gb) / 2, S = e.id, parent = e.par ? e.par.id : 0;
       const sp = e.k === 'flap' || e.k === 'drop' ? el.filter(q => q.k === 'spoiler' && q.z[0] > za - 0.2 && q.z[1] < zb + 0.2) : [];
       const hAt = (z) => { const x = Math.max(xU(z), xL(z)); return Math.max(0.05, skin.top(x, z) - skin.bot(x, z)); };
       const nx = e.nose ? line(e, e.nose) : (z) => Math.max(xU(z), xL(z)) + 0.3 * hAt(z);
@@ -167,14 +189,14 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const Q = b.in, up = upper(Q), R = split(Q, p => (up ? xU : xL)(p[2]) - p[0]); keep(a.out); keep(b.out);
         // what lies behind the cut moves if it is outer skin; what lies ahead stays; faces inside go, as far as the new cove reaches
         let n = 0; sift(R.in, up, true, (q) => { n++; keep(q, S); });
-        sift(R.out, up, false, keep, (q) => { const A = split(q, p => p[0] - deep(p[2])); keep(A.in); const B = hinge && A.out && split(A.out, p => p[0] - wall(p[2])); if (B && B.in) keep(split(B.in, p => floorY(p) - p[1]).in); });
+        sift(R.out, up, false, keep, (q) => { const A = split(q, p => p[0] - deep(p[2])); keep(A.in); const B = hinge && A.out && split(A.out, p => p[0] - wall(p[2])); if (B && B.in) keep(split(B.in, p => floorY(p) - 0.03 - p[1]).in); });
         if (R.cut && n) (up ? edU : edL).push({ a: R.cut[0], b: R.cut[1], m: w.m });
       }
       work = next;
       if (!edU.length || !edL.length) { notes.push(`${e.k} ${za}: no ${edU.length ? 'lower' : 'upper'} skin cut`); }
       // stations: every place where a cut edge ends, so that the new faces meet the skin corner by corner
       const zs = new Set([za, zb]); for (const E of [...edU, ...edL]) for (const p of [E.a, E.b]) zs.add(clamp(p[2], za, zb)); const n0 = Math.max(2, Math.round((zb - za) / 0.8)); for (let i = 1; i < n0; i++) zs.add(lerp(za, zb, i / n0));
-      const Z = [...zs].sort((a, b) => a - b).filter((z, i, A) => i === 0 || i === A.length - 1 || (z - A[i - 1] > 0.004 && zb - z > 0.004)); Z[0] = za; Z[Z.length - 1] = zb;
+      const must = [za, ga, gb, zb], Z = [...zs].filter(z => must.every(m => Math.abs(z - m) > 0.004)).concat(must).sort((a, b) => a - b).filter((z, i, A) => i === 0 || (must.includes(z) ? z !== A[i - 1] : z - A[i - 1] > 0.004));
       const onEdge = (E, z, y0) => { let best = null; for (const q of E) { const lo = Math.min(q.a[2], q.b[2]), hi = Math.max(q.a[2], q.b[2]); if (z < lo - 1e-6 || z > hi + 1e-6) continue; const f = hi - lo < 1e-9 ? 0 : (z - q.a[2]) / (q.b[2] - q.a[2]), v = mixV(q.a, q.b, f); if (!best || Math.abs(v[1] - y0) < Math.abs(best.v[1] - y0)) best = { v, m: q.m }; } return best; };
       const edgeAt = (E, z, zmid, x, up) => { const y0 = up ? skin.top(x, z) : skin.bot(x, z); // (the edge that covers the middle of the interval, taken at z)
         let q = null, dq = 1e9; const ym = up ? skin.top((up ? xU : xL)(zmid), zmid) : skin.bot(xL(zmid), zmid); for (const g of E) { const lo = Math.min(g.a[2], g.b[2]), hi = Math.max(g.a[2], g.b[2]); if (zmid < lo || zmid > hi || hi - lo < 1e-9) continue; const y = lerp(g.a[1], g.b[1], (zmid - g.a[2]) / (g.b[2] - g.a[2])); if (Math.abs(y - ym) < dq) { dq = Math.abs(y - ym); q = g; } }
@@ -203,14 +225,14 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const uA = out2(a, a.p.up, ua), uB = out2(b, b.p.up, ub), lA = out2(a, a.p.lo, la), lB = out2(b, b.p.lo, lb);
         uA[0].splice(3, 3, ...ua.v.slice(3, 6)); uB[0].splice(3, 3, ...ub.v.slice(3, 6)); lA[NL].splice(3, 3, ...la.v.slice(3, 6)); lB[NL].splice(3, 3, ...lb.v.slice(3, 6)); for (const [p, s] of [[uA, ua], [uB, ub], [lA, la], [lB, lb]]) { const i0 = p === uA || p === uB ? 0 : NL; p[i0][0] = s.v[0]; p[i0][1] = s.v[1]; }
         for (const [r, q] of [[uA[NU], lA[0]], [uB[NU], lB[0]]]) { r[3] = q[3] = 1; r[4] = q[4] = 0; }
-        strip(uA, uB, ua.m, S); strip(lA, lB, la.m, S);
+        if (zmd > ga && zmd < gb) { strip(uA, uB, ua.m, S); strip(lA, lB, la.m, S); }
         const cA = mk(a, a.c, ua), cB = mk(b, b.c, ub); const last = cA.length - 1; if (!hinge) { cA[0][0] = ua.v[0]; cA[0][1] = ua.v[1]; cB[0][0] = ub.v[0]; cB[0][1] = ub.v[1]; } cA[last][0] = la.v[0]; cA[last][1] = la.v[1]; cB[last][0] = lb.v[0]; cB[last][1] = lb.v[1];
         strip(cA, cB, e.k === 'vane' ? light : inner, parent);
       }
       // end faces of the device, and of the part beside it where that does not move
       const TE = (z) => { let x = Math.min(xU(z), xL(z)); while (skin.hit(x - 0.05, z, true) !== null) x -= 0.05; while (skin.hit(x - 0.005, z, true) !== null) x -= 0.005; return x; };
-      for (const [z, zin, dir] of [[za, za + 0.004, -1], [zb, zb - 0.004, 1]]) {
-        const q = dir < 0 ? st[0] : st[st.length - 1], xt = TE(zin), xn = nx(z); const inv = (R, x) => { for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if ((x - a[0]) * (x - b[0]) <= 1e-12 && a[0] !== b[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; };
+      for (const [z, zin, dir] of [[ga, ga + 0.004, -1], [gb, gb - 0.004, 1]]) {
+        const q = st.find(q => q.z === z), xt = TE(zin), xn = nx(z); const inv = (R, x) => { for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if ((x - a[0]) * (x - b[0]) <= 1e-12 && a[0] !== b[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; };
         const X = []; const n = 22; for (let i = 0; i <= n; i++) X.push(lerp(xt, xn, 1 - Math.pow(1 - i / n, 1.5)));
         const yu = (x) => x <= xU(z) ? skin.top(x, zin) ?? q.yU : inv(q.p.up, x) ?? q.p.N[1], yl = (x) => x <= xL(z) ? skin.bot(x, zin) ?? q.yL : inv(q.p.lo, x) ?? q.p.N[1];
         const face = (X, yu, yl, m, s, nz) => { const A = [], B = []; for (const x of X) { A.push([x, yu(x), z, 0, 0, nz, 0, 0]); B.push([x, Math.min(yl(x), yu(x)), z, 0, 0, nz, 0, 0]); } strip(A, B, m, s); };
@@ -220,12 +242,15 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       }
       // reference points for the rig (they take part in the stretch): lip, nose, lower lip at both ends, profile at mid-span
       const zc = zm, um = edgeAt(edU, zc, zc, xU(zc), true).v[1], lm = edgeAt(edL, zc, zc, xL(zc), false).v[1], pm = prof(zc, um, lm); const xt = TE(zc), skU = [], skL = []; for (let i = 0; i <= 12; i++) { const x = lerp(xU(zc), xt, i / 12); skU.push([x, skin.top(x, zc) ?? um]); const x2 = lerp(xL(zc), xt, i / 12); skL.push([x2, skin.bot(x2, zc) ?? lm]); }
-      Object.assign(surfaces[S - 1], { ref: { N0: [...st[0].p.N, za], N1: [...st[st.length - 1].p.N, zb], lip: [xU(zc), um, zc], low: [xL(zc), lm, zc] }, prof: [...skL.slice().reverse().map(p => [...p, zc]), ...pm.lo.slice(0, -1).reverse().map(p => [...p, zc]), ...pm.up.slice(0, -1).reverse().map(p => [...p, zc]), ...skU.map(p => [...p, zc])].reverse(), nU: skU.length + pm.up.length - 1, parent });
+      Object.assign(surfaces[S - 1], { ref: { N0: [...st.find(q => q.z === ga).p.N, ga], N1: [...st.find(q => q.z === gb).p.N, gb], lip: [xU(zc), um, zc], low: [xL(zc), lm, zc] }, prof: [...skL.slice().reverse().map(p => [...p, zc]), ...pm.lo.slice(0, -1).reverse().map(p => [...p, zc]), ...pm.up.slice(0, -1).reverse().map(p => [...p, zc]), ...skU.map(p => [...p, zc])].reverse(), nU: skU.length + pm.up.length - 1, parent });
     }
     // --- spoilers: the upper skin between hinge line and lip, in panels
     for (const e of el) {
       if (e.k !== 'spoiler') continue; const [za, zb] = e.z, xH = line(e, e.hinge); const fl = el.find(q => (q.k === 'flap' || q.k === 'drop') && q.z[0] < (za + zb) / 2 && q.z[1] > (za + zb) / 2); if (!fl) { notes.push('spoiler without a flap'); continue; } const xU = line(fl, fl.up);
       const S = e.id = surf({ el: e, cls: 'spoiler' }); const next = [], edH = [], n = e.n || 1;
+      // panels that the model has as slabs of their own, laid on the skin: they move, and the skin under them goes (one plane with them at the hinge)
+      const mine = (T) => { const B = W.box.get(W.part[T.t]), x = (B[0] + B[3]) / 2, z = Math.abs(B[2] + B[5]) / 2; return z >= za && z <= zb && x <= xH(z) + 0.4 && x >= xU(z) - 0.8; }; const slab = plates.filter(T => !gone[T.t] && mine(T)), over = slab.length ? new Skin(slab) : null;
+      const bare = (R, yes, depth = 0) => { if (!R || area(R) < 1e-7) return; if (!over) return yes(R); const q = probe(R); let k = 0; for (const p of q) { const y = over.hit(p[0], p[2], true); if (y !== null && y - p[1] < 0.06) k++; } if (!k) return yes(R); if (k === q.length) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of R) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); } if (depth > 7 || Math.max(x1 - x0, z1 - z0) < 0.03) return k * 2 < q.length && yes(R); const h = z1 - z0 > 2 * (x1 - x0) ? split(R, p => p[2] - (z0 + z1) / 2) : split(R, p => p[0] - (x0 + x1) / 2); bare(h.in, yes, depth + 1); bare(h.out, yes, depth + 1); };
       for (const w of work) {
         if (w.s) { next.push(w); continue; } const P = w.P; let z0 = 1e9, z1 = -1e9, x0 = 1e9, x1 = -1e9; for (const p of P) { z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
         if (z1 <= za || z0 >= zb || x0 > Math.max(xH(za), xH(zb)) || x1 < Math.min(xU(za), xU(zb))) { next.push(w); continue; }
@@ -234,10 +259,10 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const h = split(b.in, p => xH(p[2]) - p[0]); if (!h.in || area(h.in) < 1e-7) { next.push(w); continue; }
         const c = mid(h.in), t = skin.top(c[0], c[2]), bo = skin.bot(c[0], c[2]); if (t === null || (bo !== null && c[1] - bo < t - c[1])) { next.push(w); continue; }   // the lower half: not here
         keep(a.out); keep(b.out); keep(h.out); if (t - c[1] > (c[4] > 0.3 ? 0.06 : 0.012)) continue;      // (faces inside: gone)
-        keep(h.in, S); if (h.cut) edH.push({ a: h.cut[0], b: h.cut[1], m: w.m });
+        bare(h.in, R => keep(R, S)); if (h.cut) edH.push({ a: h.cut[0], b: h.cut[1], m: w.m });
       }
       work = next;
-      for (const T of plates) { if (gone[T.t]) continue; const B = W.box.get(W.part[T.t]), x = (B[0] + B[3]) / 2, z = Math.abs(B[2] + B[5]) / 2; if (z < za || z > zb || x > xH(z) + 0.4 || x < xU(z) - 0.8) continue; gone[T.t] = 1; const m = triMat[T.t], A = split([T[0], T[1], T[2]], p => p[2] - za), C = A.in && split(A.in, p => zb - p[2]); for (const [q, s] of [[A.out, 0], [C && C.out, 0], [C && C.in, S]]) if (q && area(q) > 1e-8) { if (!s) { const c = mid(q), y = skin.top(c[0], c[2]); if (y !== null && c[1] - y < 0.008) continue; } made.push({ P: q, m, s }); } }   // (a panel that reaches past the flap is cut there; what is left over lies on the skin: dropped)
+      for (const T of plates) { if (gone[T.t] || !mine(T)) continue; gone[T.t] = 1; const m = triMat[T.t], A = split([T[0], T[1], T[2]], p => p[2] - za), C = A.in && split(A.in, p => zb - p[2]); for (const [q, s] of [[A.out, 0], [C && C.out, 0], [C && C.in, S]]) if (q && area(q) > 1e-8) { if (!s) { const c = mid(q), y = skin.top(c[0], c[2]); if (y !== null && c[1] - y < 0.008) continue; } made.push({ P: q, m, s }); } }   // (a panel that reaches past the flap is cut there; what is left over in one plane with the skin: dropped)
       // underside: from the lip (no thickness) to the hinge line, then up to it
       const T = (x, z) => skin.top(x, z), th = (z) => Math.min(0.05, 0.05 * (xH(z) - xU(z))); const K = [0, 0.15, 0.5, 0.9, 1], D = [0, 0.7, 1, 1, 0.1];
       const Z = []; const m = Math.max(2, Math.round((zb - za) / 0.6)); for (let i = 0; i <= m; i++) Z.push(lerp(za, zb, i / m)); const rowAt = (z, zi) => K.map((k, j) => { const x = lerp(xU(z), xH(z), k); return [x, T(x, zi) - D[j] * th(z), z, 0, -1, 0, 0, 0]; });
@@ -334,8 +359,8 @@ export function rigHighLift(cut, pos, key, table = HIGHLIFT) {
   const order = S.map((_, i) => i).sort((a, b) => (S[a].cls === 'vane'  ? 1 : 0) - (S[b].cls === 'vane' ? 1 : 0));   // (what is carried by a flap after the flap)
   for (const i of order) { const s = S[i];
     const o = i * HL_ROW * 4, e = s.el; if (!s.ref.N0) { samples[i] = []; continue; } let a = g(s.ref.N0), b = g(s.ref.N1); if (a[2] > b[2]) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), A = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l]; let P = a.slice(), w = 0; const K = [];
-    if (s.cls === 'flap' || s.cls === 'drop') {
-      const pr = s.prof.map(g), lip = g(s.ref.lip), low = g(s.ref.low), N = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; P = [N[0] - A[0] / A[2] * 0, N[1], (a[2] + b[2]) / 2]; const up = pr.slice(0, s.nU);                                   // lip side: trailing edge -> lip -> nose
+    if (s.cls === 'flap' || s.cls === 'drop') {                              // (a drooped aileron or flaperon turns about a line just under its upper lip: no slot opens)
+      const pr = s.prof.map(g), lip = g(s.ref.lip), low = g(s.ref.low), N = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; P = s.cls === 'drop' ? [lip[0], lerp(lip[1], N[1], 0.35), (a[2] + b[2]) / 2] : [N[0], N[1], (a[2] + b[2]) / 2]; const up = pr.slice(0, s.nU);                                   // lip side: trailing edge -> lip -> nose
       const c = lip[0] - Math.min(...pr.map(p => p[0])), hide = N[0] - lip[0];
       for (let k = 0; k <= HL_STEPS; k++) { const f = k / HL_STEPS, d = tab(e.ang, f) * DEG; let dx = 0, dy = 0;
         if (s.cls === 'flap') { const tr = tab(e.fow, f); dx = -tr * Math.max(0, hide - (e.lap ?? 0.012) * c * 3); const gap = (e.gap ?? 0.035) * c * smooth(Math.min(1, tr * 1.1));
