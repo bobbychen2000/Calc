@@ -42,7 +42,7 @@ const A = {};
 for (const t in LEGS) {
   const a = A[t] = stand(t), H = LEGS[t]; let e = 0, n = 0;
   for (const deg of [0, 2, 4.5, 8, 10]) { const pitch = deg * Math.PI / 180; a.set({ y: GROUND, lift: hangLift(t, pitch) + 0.0005, pitch, roll: 0, gear: 1 }); const { out } = a.low(); for (const q of ['p', 's']) { e = Math.max(e, Math.abs(out[q] - a.rest[q])); n++; } }
-  ok(e <= 0.012, `${t} hanging legs, body raised by hangLift: lowest tyre within ${(e * 1000).toFixed(1)} mm of the runway at pitch 0-10 deg (<= 12: the drawn tyres have flat facets); extension ${H.ext} m, tilt ${(H.tilt * 57.2958).toFixed(1)} deg, body +${hangLift(t, 0).toFixed(2)} m level, +${hangLift(t, 8 * Math.PI / 180).toFixed(2)} m at 8 deg`);
+  const lim = /^b77[23]$/.test(t) ? 0.012 : 0.005; ok(e <= lim, `${t} hanging legs, body raised by hangLift: lowest tyre within ${(e * 1000).toFixed(1)} mm of the runway at pitch 0-10 deg (<= ${lim * 1000}${lim > 0.005 ? ': the tyres of this model are polygons with 16 corners' : ''}); extension ${H.ext} m, tilt ${(H.tilt * 57.2958).toFixed(1)} deg, body +${hangLift(t, 0).toFixed(2)} m level, +${hangLift(t, 8 * Math.PI / 180).toFixed(2)} m at 8 deg`);
 }
 // ---------------------------------------------------------------- the two flights
 const row = (r) => ({ T: r[0], y: r[C.y], pitch: r[C.pitch], roll: r[C.roll], gear: r[C.gear], vs: r[C.vs], ground: !!r[C.ground], lo: r[C.lo], was: r[C.lift] });
@@ -63,7 +63,7 @@ const TOUCH = 0.006;
   const s = L.find(o => o.w.s < TOUCH), p = L.find(o => o.w.p < TOUCH), n = L.find(o => o.w.n < TOUCH);
   ok(Math.abs(s.T - 985.480) <= 0.05 && Math.abs(p.T - 985.863) <= 0.05, `UAL900 drawn wheels meet the runway: right ${s.T.toFixed(3)} s (985.480), left ${p.T.toFixed(3)} s (985.863), nose ${n.T.toFixed(2)} s`);
   let lo = 0, hi = 0; for (const o of L) for (const q of ['p', 's', 'n']) { lo = Math.min(lo, o.w[q]); if (o.T > { p: p.T, s: s.T, n: n.T }[q] + 0.02) hi = Math.max(hi, o.w[q]); }
-  ok(lo >= -0.012 && hi <= 0.012, `UAL900 after contact every bogie stays on the runway: ${(lo * 1000).toFixed(1)} .. +${(hi * 1000).toFixed(1)} mm`);
+  ok(lo >= -0.005 && hi <= 0.005, `UAL900 after contact every bogie stays on the runway: ${(lo * 1000).toFixed(1)} .. +${(hi * 1000).toFixed(1)} mm`);
   const v = jump(g, o => o.y + o.lift), v0 = jump(g, o => o.y); ok(v <= 0.3, `UAL900 body: largest change of its vertical speed within 0.1 s ${v.toFixed(2)} m/s (before: ${v0.toFixed(2)})`);
   ok(L.at(-1).lift === 0 && L.at(-1).st.moving === false, 'UAL900 settled: gear as built again');
   let last = 1e9, up = 0; for (const o of L) { const B = o.y + o.lift; up = Math.max(up, B - last); last = B; } ok(up < 1e-6, 'UAL900 the body only sinks until it has settled');
@@ -75,8 +75,9 @@ const TOUCH = 0.006;
   const off = (q) => { let T = 0; for (const o of L) if (o.w[q] < TOUCH) T = o.T; return T; }, c = cross(L.filter(o => o.T > 1845), o => (o.w.p + o.w.s) / 2 - TOUCH / 2), track = cross(L.filter(o => o.T > 1845), o => o.y - GROUND - 0.1);
   ok(Math.abs(track - 1846.159) < 0.01, `UAL857 lift-off by the film's definition (main gear 0.10 m up): ${track.toFixed(3)} s, unchanged`);
   const mid = (off('p') + off('s')) / 2; ok(Math.abs(mid - 1846.159) <= 0.05, `UAL857 last wheels leave the runway: left ${off('p').toFixed(2)} s, right ${off('s').toFixed(2)} s (banked 2-3 deg to the right by the track), middle ${mid.toFixed(3)} s (1846.159)`); void c;
-  let lo = 0, hi = 0; for (const o of L) for (const q of ['p', 's']) { lo = Math.min(lo, o.w[q]); if (o.T < 1845.8) hi = Math.max(hi, o.w[q]); }
-  ok(lo >= -0.012 && hi <= 0.012, `UAL857 both bogies stay on the runway until then: ${(lo * 1000).toFixed(1)} .. +${(hi * 1000).toFixed(1)} mm (before: rear wheels up to ${(1000 * 1.48 * Math.sin(8 * Math.PI / 180)).toFixed(0)} mm in the runway)`);
+  // (standing, the gear as built: this model's front tyres are 9 mm deep, js/aircraft/fit.js; that pose blends out in the first degree of rotation)
+  let lo = 0, hi = 0, st = 0; for (const o of L) for (const q of ['p', 's']) { if (o.pitch < 0.0175 && o.T < 1842) st = Math.min(st, o.w[q]); else lo = Math.min(lo, o.w[q]); if (o.T < 1845.8) hi = Math.max(hi, o.w[q]); }
+  ok(lo >= -0.005 && hi <= 0.005 && st >= L[0].w.p - 0.0005, `UAL857 both bogies stay on the runway until then: ${(lo * 1000).toFixed(1)} .. +${(hi * 1000).toFixed(1)} mm (<= 5; standing, as the model was built, ${(st * 1000).toFixed(1)}; before: rear wheels up to ${(1000 * 1.48 * Math.sin(8 * Math.PI / 180)).toFixed(0)} mm in the runway)`);
   const v = jump(g, o => o.y + o.lift); ok(v <= 0.3, `UAL857 body: largest change of its vertical speed within 0.1 s ${v.toFixed(2)} m/s (before: ${jump(g, o => o.y).toFixed(2)})`);
   const tl = L.map(o => o.st.tilt ? (o.st.tilt.p + o.st.tilt.s) / 2 + o.pitch : 0), i0 = L.findIndex(o => o.T > 1845), i1 = L.findIndex(o => o.T > 1846.6); ok(Math.max(...tl.slice(0, L.findIndex(o => o.T > 1844)).map(Math.abs)) < 0.01 && tl[i1] > 0.29, `UAL857 the trucks lie flat on the runway while the body rotates (before 1844 s), and hang ${(tl[i1] * 57.3).toFixed(1)} deg to the horizon after lift-off`); void i0;
   if (process.argv.includes('--curve')) for (const o of g) if (o.T > 1842 && o.T < 1847.5) console.log(`     ${o.T.toFixed(3)}  body before ${(o.y - GROUND).toFixed(3)}  after ${(o.y + o.lift - GROUND).toFixed(3)}  pitch ${(o.pitch * 57.2958).toFixed(2)}`);
