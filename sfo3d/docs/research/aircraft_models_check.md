@@ -459,6 +459,10 @@ The machine-readable version of this table is `REF` in `tools/models/check_dims.
    - Neo variants (A19N/A20N/A21N/A338/A339) need sharklets or neo tips.
    - B764 needs raked tips.
 6. **Stretch.** Take per-pair plug stations from §7. `derive()` must move door 2 when the plug is ahead of it.
+   **22 Dec 2026:** the aft plug moves the fuselage and the tail only. A swept wing reaches past its station with its outer part
+   (787-8 tip 39.9 m, plug 38.0 m), which had been moved along: kinked tips on the 787-9 / -10, 777-300, 777-9, A350-1000,
+   outer wing and winglets pressed together on the 737-600 / -700 / MAX 7 and the 777-200LR. Rule `WING_AFT` in
+   `js/aircraft/fit.js`, check `tools/models/test_wing_stretch.mjs`.
 7. **Pipeline guard.** Run `tools/models/check_dims.py` in CI or before every model conversion. It exits normally but prints the flag count.
 
 ## 10. Not verified / open

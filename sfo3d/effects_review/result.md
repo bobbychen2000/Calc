@@ -19,6 +19,14 @@ with a 10 m slope into the ground, inferred). Deck heights at the landings and b
 - A small ray-marched volume: soft at the ground and at the wheels, lit by the Sun through the smoke, in the shadow of body and wing while the aircraft is above it, with its own soft shadow.
 - Files: `js/anim/tyresmoke.js` (when, where), `js/three/tyresmoke.js` (drawing). `?tyresmoke=0` switches it off.
 
+**Wing tips (added after the owner's remark on them).** The tips of UAL900 were drawn as three pieces with kinks. Cause: the 787-9 is the 787-8 model with two fuselage sections put in, and
+the aft one moved everything behind station 38.0 m, the last 1.9 m of the swept wing tips included (3.05 m aft). Now the wing outboard of the fuselage hangs on the wing box and takes no part in the
+aft section.
+- Same fault, same cure: 787-10 (5.49 m), 777-300 (4.79), A350-1000 (2.55), 777-9 (1.76); pressed together instead of pulled: 777-200LR (4.80), 737-700 (2.59: its winglets were slivers), 737-600 (2.47), 737 MAX 7 (1.53).
+- Files: `js/aircraft/fit.js` (`WING_AFT`), `js/aircraft/stretch.js` (`wingAft`), the Python port in `tools/liveries/common.py`. Pictures: `wingtips.jpg`.
+- **Still needed from `wf/hero-787`:** the ragged edge between white wing and blue tip belongs to the 787 model file, which that branch has rebuilt. The bottom row of `wingtips.jpg` is both together
+  (merged in a scratch copy, not here; the only conflict is in the table of `docs/ATTRIBUTION.md`). That branch alone still shows the kinks.
+
 ## Measured
 | | |
 |---|---|
@@ -35,6 +43,8 @@ with a 10 m slope into the ground, inferred). Deck heights at the landings and b
 |---|---|
 | `node --no-warnings tools/terrain/test_traffic.mjs` (new) | passed: 539 moments over the whole timetable, no vehicle through another; none on the wrong side; same time, same picture; on decks no shadow ends beside the road (without the limit 15 of 3,136 did) |
 | `node --no-warnings tools/live/test_tyresmoke.mjs` (new; runs the app's traffic engine on the recording) | passed: 9 landings in 16 minutes, all 9 with smoke, none without a landing; UAL900 right first, left 0.26 s later; gone after 3 s |
+| `node --no-warnings tools/models/test_wing_stretch.mjs` (new) | passed: on all 18 stretched and shortened types the aft section changes no wing edge and moves the tail by its full length; with `--old` (the rule as it was) 9 of the 18 fail |
+| `python3 tools/models/check_dims.py` | 0 unexplained deviations; against the state before, one row differs: winglet bottom of the 737-700, 0.05 instead of 0.08 m from the published height |
 | `tools/env/run_gates.sh` | exit 0, same output as before this branch |
 | `node tools/models/test_gear_rig.mjs` | passed |
 | `node tools/build3/build.mjs --app` | builds; `vendor/three/three.module.js` unchanged byte for byte |
@@ -46,7 +56,8 @@ vehicle; size, time course and opacity of the smoke.
 
 ## Changes outside new files
 `js/live/app.js` (one import, one line), `js/three/renderer3.js` (creation, per-frame update, debug numbers), `js/world/terrain_data.js` (loads `traffic.bin`), `js/world/terrain_roads.js` (hands on
-the road strips it has built). Nothing in the other lanes' files; no change needed there.
+the road strips it has built). For the wing tips: `js/aircraft/fit.js`, `js/aircraft/stretch.js`, `tools/liveries/common.py`. None of them is on another lane's
+list in brief 60.
 
 ## Not done
 - The toll plaza's canopy and booths at the eastern landing; the traffic passes there without stopping.

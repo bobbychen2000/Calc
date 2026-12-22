@@ -496,8 +496,9 @@ export function fitType(t, m) {
     }
   }
   // model point (station st, height y) -> [x, y] of the stretched, pitched model (model units)
-  const pose = (st, y) => {
-    const x = xOf(st); if (!pitch) return [x, y];
+  // (wing: a point of the wing outboard of the fuselage, which the aft plug does not move: stretch.wingAft)
+  const pose = (st, y, wing = false) => {
+    const x = wing && pl ? -(st + sh(st, pl.at1 / s0, pl.d1 / s0)) : xOf(st); if (!pitch) return [x, y];
     const ca = Math.cos(pitch.a), sa = Math.sin(pitch.a), dx = x - pitch.x0, dy = y - pitch.y0;
     return [pitch.x0 + dx * ca + dy * sa, pitch.y0 + dy * ca - dx * sa];
   };
@@ -521,7 +522,7 @@ export function fitType(t, m) {
     // TIP_H winglet height in the fitted stance (SPEC wlTop: row E with winglets, OEW value)
     const TW = TIP_H[m];
     if (TW && !cut && stance && pitch && F.wing && F.wing.tip && S.wlTop && !stretch.wing) {
-      const k = ((S.wlTop[1] - Hc) / s - pose(F.wing.tip.topSt, TW.y0)[1]) / (Math.cos(pitch.a) * (F.wing.tip.top - TW.y0));
+      const k = ((S.wlTop[1] - Hc) / s - pose(F.wing.tip.topSt, TW.y0, true)[1]) / (Math.cos(pitch.a) * (F.wing.tip.top - TW.y0));
       if (k > 0.8 && k < 1.6) stretch.tipScale = { z0: TW.z0, y0: TW.y0, k: +k.toFixed(4), xMin: +(-0.8 * d.L).toFixed(3) };
     }
     // ENG_SCALE nacelle height in the fitted stance: after the radial scale about its top line, the nacelle is raised by dy
