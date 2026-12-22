@@ -31,6 +31,7 @@ const params = (L) => ({ quality: L.quality, ...(L.params || {}), ...Object.from
 const parked = (L) => { if (!L.parked) return null; return JSON.parse(fs.readFileSync(L.parked, 'utf8')).parked; };
 const tracked = (L) => [...new Set(L.shots.flatMap(s => [s.hex, ...(s.track || []), s.eye && s.eye.hex, s.aim && s.aim.hex]).concat(L.hex, L.track || []).filter(Boolean))];
 async function boot(L, size, extra = {}) {
+  scene();   // (the version that is served from now on, whatever is edited while this session runs)
   const S = await open({ pack: L.pack, F0: L.F0s, parked: parked(L), params: { ...params(L), ...extra }, size, livery: L.livery || 'hi', delay: L.delay, log, onFrame: (b, q) => sink(b, q) });
   const r = await S.page.evaluate(() => ({ ua: navigator.userAgent.replace(/^.*(Chrome\/[\d.]+).*$/, '$1') })); log('loaded', S.el(), 's', r.ua); return S;
 }

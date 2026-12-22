@@ -30,7 +30,7 @@ sight to the aircraft), nearest first, with the distance and the aspect (0 = ahe
 
 ```bash
 S=tools/trailer/takeoff/test/determinism.json; O=refs/cache/film/test
-node tools/trailer/takeoff/film.mjs probe --shots $S --out $O      # ~1.5 min: whole pack simulated once -> poses, events, site
+node tools/trailer/takeoff/film.mjs probe --shots $S --out $O      # ~4 min: whole pack simulated once -> poses, events, site
 node tools/trailer/takeoff/check_cameras.mjs --shots $S --out $O   # must pass before anything is rendered
 node tools/trailer/takeoff/film.mjs meter --shots $S --out $O      # automatic exposure per shot (or ev_group) -> ev.json
 node tools/trailer/takeoff/film.mjs plan  --shots $S --out $O      # frames, sub-frames, sessions
@@ -44,13 +44,14 @@ node tools/trailer/takeoff/estimate.mjs   --shots $S --out $O
 of one's own), and release it between sessions. `run` renders what is missing: start it again after a crash, a stop or a
 change of one shot. A chunk is `chunks/<size>_<fps>/<shot>_<first>_<last>.{mp4,jsonl,json}` (H.264 4:4:4, crf 10; one log line per frame:
 film time, sub-frames, pose, gear, speed, camera, exposure, cost, picture hash). A chunk made with other settings (camera,
-exposure, size, pack, parameters) or with another version of the app is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory.
+exposure, size, pack, parameters) or with another version of the app is not reused. Stops by itself below 8 GB of free disk or 900 MB of free memory;
+a session starts only when `MEM_NEED_MB` (9000) are free, else it gives the lock back and tries again. A session renders at most `--budget` (170) pictures and 200 frames.
 Another size or frame rate (an animatic) goes to its own directory and never mixes with the film.
 
 `run` moves chunks of a shot that were made with other settings to `stale/`; nothing is deleted.
 
 The probe has to be repeated when the pack, `parked`, `delay`, `track` or the app change, not when shots change. Probe, exposures and chunks carry a hash of the
-app they were made with (`js`, `data`, `vendor/three`, `live3.html`; chunks also of `page.js` and `browser.mjs`): after a merge `run`, `still`, the gate and `verify` refuse
+app they were made with (`js`, `data`, `vendor/three/three.module.js`, `live3.html`; chunks also of `page.js` and the patched three.js): after a merge `run`, `still`, the gate and `verify` refuse
 the old ones. `--any-scene` accepts them, for a change that cannot be seen in the film. Whatever the hashes say, the render stops if a drawn pose differs from
 the probe's by more than 1 mm.
 
@@ -60,7 +61,8 @@ A picture counts only when everything in it is there. `page.js F.detail` takes t
 unit that is in the picture at any time gets its detailed file, at any distance, and is never drawn as its far box; a file that does not load after three tries stops
 the render. The level of detail (LOD0 or LOD1) is one per part and shot, chosen by the smallest distance during the shot, and a distance through a long lens
 counts as the one at which the app's 50-degree lens shows the thing as large: nothing switches while the camera moves, and a resumed chunk has the levels of an
-uninterrupted one. The ranges of aircraft models, liveries, registrations, their shadows, houses and trees are stretched by the longest lens of the shot. Before every
+uninterrupted one. The ranges of aircraft models, liveries, registrations, their their shadows, houses and trees are stretched by the longest lens of the shot. Aircraft that are small in the picture are drawn with their vertices merged
+on a grid of at most 0.4 px (`thin` in `page.js`; the choice depends on pose and camera only): a wide picture of the airport holds seventy of them. Before every
 render the frame is put together once without the graphics processor; aircraft that need a model or a livery hold it up until they have it. An object
 without a finished shader program, a file still loading after five minutes, or a building gone at the end of a chunk is an error, not a log line.
 

@@ -9,7 +9,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 let SCENE = null; export function scene() {
   if (SCENE) return SCENE; const H = crypto.createHash('sha256'), T = crypto.createHash('sha256'); const add = (h, f) => { h.update(path.relative(ROOT, f) + '\0'); h.update(fs.readFileSync(f)); };
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile()) add(H, f); } };
-  for (const d of ['data', 'js', 'vendor/three']) walk(path.join(ROOT, d)); add(H, path.join(ROOT, 'live3.html')); for (const f of ['page.js', 'browser.mjs']) add(T, path.join(HERE, f)); add(T, path.join(ROOT, 'tools/build3/replay_shim.js'));
+  for (const d of ['data', 'js']) walk(path.join(ROOT, d)); for (const f of [THREE_MODULE, 'live3.html']) add(H, path.join(ROOT, f)); add(T, path.join(HERE, 'page.js')); T.update(filmThree()); add(T, path.join(ROOT, 'tools/build3/replay_shim.js'));
   const app = H.digest('hex').slice(0, 12); return (SCENE = { app, id: app + T.digest('hex').slice(0, 6) });
 }
 export const STORE_KEY = 'sfolive.parked.v4';               // js/live/traffic.js STORE_KEY
@@ -90,11 +90,13 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
     close: async () => { try { await Promise.race([browser.close(), new Promise(r => setTimeout(r, 15000))]); } catch (e) { } srv.close(); srv.closeAllConnections && srv.closeAllConnections(); } };
 }
 
-// re-run this script under Xvfb and the shared render lock (one Chromium job at a time on this machine)
-export function underLock(script, args, { lock = process.env.RENDER_LOCK || '/tmp/claude-0/s/335132543821/scratchpad/render.lock', log, screen = '2560x1440x24' } = {}) {
-  const cmd = ['xvfb-run', '-a', '-s', `-screen 0 ${screen}`, process.execPath, script, ...args]; const full = lock && lock !== 'none' ? ['flock', '-o', lock, ...cmd] : cmd;
-  return new Promise((res) => { const fd = log ? fs.openSync(log, 'a') : null; const p = spawn(full[0], full.slice(1), { detached: true, stdio: ['ignore', fd ?? 'inherit', fd ?? 'inherit'], env: { ...process.env, CHROMIUM_KEEP_GL_SWITCHES: '1', LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } }); 
+// Re-run this script under Xvfb and the shared render lock (one Chromium job at a time on this machine). A session at a gate takes some 9 GB, and
+// whoever is there when the memory runs out is killed: with less than MEM_NEED_MB free it gives the lock back and tries again half a minute later.
+export async function underLock(script, args, { lock = process.env.RENDER_LOCK || '/tmp/claude-0/s/335132543821/scratchpad/render.lock', log, screen = '2560x1440x24', need = +(process.env.MEM_NEED_MB || 9000) } = {}) {
+  const cmd = ['sh', '-c', 'a=$(awk \'/MemAvailable/{print int($2/1024)}\' /proc/meminfo); [ "$a" -ge "$0" ] || exit 77; exec "$@"', String(need), 'xvfb-run', '-a', '-s', `-screen 0 ${screen}`, process.execPath, script, ...args]; const full = lock && lock !== 'none' ? ['flock', '-o', lock, ...cmd] : cmd;
+  const once = () => new Promise((res) => { const fd = log ? fs.openSync(log, 'a') : null; const p = spawn(full[0], full.slice(1), { detached: true, stdio: ['ignore', fd ?? 'inherit', fd ?? 'inherit'], env: { ...process.env, CHROMIUM_KEEP_GL_SWITCHES: '1', LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } });
     // (its own process group: stopping this process stops the session, its browser and its X server too)
     const stop = () => { try { process.kill(-p.pid, 'SIGTERM'); } catch { /* gone */ } }, bye = () => { stop(); process.exit(143); }; process.once('SIGTERM', bye); process.once('SIGINT', bye); process.once('SIGHUP', bye);
     p.on('exit', (c, s) => { process.removeListener('SIGTERM', bye); process.removeListener('SIGINT', bye); process.removeListener('SIGHUP', bye); if (fd != null) fs.closeSync(fd); res(c ?? (s ? 128 : 1)); }); });
+  for (let k = 0; ; k++) { const c = await once(); if (c !== 77) return c; if (k % 10 === 0) console.log(new Date().toISOString().slice(11, 19), `less than ${need} MB of memory free: waiting`); await new Promise(r => setTimeout(r, 30000)); }
 }

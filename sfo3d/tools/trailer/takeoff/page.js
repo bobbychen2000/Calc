@@ -87,7 +87,7 @@
     F.X = await import('/js/env/atmo/exposure.js');
     if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
     const b = S.R.b3d; if (b && b._nearUpdate) { b._nearUpdate = () => { }; b._setLod = () => { }; }   // (which files are in and which level is drawn is settled once per shot: F.detail)
-    const ac = S.R.acr; if (ac) { const up = ac.update.bind(ac); ac.update = (a, c) => up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); }
+    const ac = S.R.acr; if (ac) { const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); }; }
     // three.js leaves out, without a word, whatever has no finished shader program yet: every draw counts them
     const PL = S.R.engine.renderer._pipelines, ir = PL.isReady.bind(PL); PL.isReady = (o) => { const r = ir(o); if (!r) F.left++; return r; };
     return { delay: D / 1000, T0: tOf(0), scene_s: +((w1 - w0) / 1000).toFixed(1), buildings_s: +((Real.perf() - w1) / 1000).toFixed(1), not_ready: [...n1, ...n2] };
@@ -194,8 +194,9 @@
   //   * LOD0 or LOD1, and fine parts with a range of their own: by the smallest distance during the shot, a distance through a
   //     long lens counting as the one at which the app's lens shows the thing as large; the same for the whole shot;
   //   * aircraft (model, livery, registration, shadow) and the city's houses and trees: ranges stretched by the longest lens.
-  // What is not in the picture (it may cast a shadow into it) follows the app's own distances.
-  const REF = Math.tan(25 * Math.PI / 180);                        // js/live/controls.js: 50 degrees
+  // What is not in the picture follows the app's own distances, but gets its detailed file only beside the camera (its shadow may
+  // fall into the picture): the files are most of the memory.
+  const REF = Math.tan(25 * Math.PI / 180), BY = 200;              // js/live/controls.js: 50 degrees; metres
   F.tele = 1; F.left = 0; let shotNo = null, seen = null;
   const inView = (B, c) => {                                       // a box against the picture, a quarter larger each way
     const f = c.dir, h = Math.hypot(f[0], f[2]) || 1e-9, r = [-f[2] / h, 0, f[0] / h], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], ty = Math.tan(c.fov / 2) * 1.25, tx = ty * c.asp; let o = 31;
@@ -210,12 +211,33 @@
     seen = { tele: +F.tele.toFixed(2), groups: [], units: [], loaded: 0, lod: { 0: 0, 1: 0, 2: 0 }, ms: 0 }; if (!b || b.mode !== 'near') { shotNo = id; return seen; }
     while (!b.done || b.pending) await sleep(50);
     const get = async (name, key, run, there) => { for (let i = 0; !there(); i++) { if (i === 3) throw new Error('no detailed model of ' + name + ', which is in the picture: ' + (b.failed[key] || 'not loaded')); delete b.failed[key]; b.pending = name; try { await run(); } finally { b.pending = null; } if (i) await sleep(500); seen.loaded++; F.gc(); } };
-    for (const g of b.groups) { const T = b.near[g]; if (!T) continue; const L = T.map(t => ({ ...look(t.box, cams), d: t.d })), v = L.some(q => q.seen); if (v) seen.groups.push(g); if (v || L.some(q => q.near < q.d)) await get(g, g, () => b._loadGroup(g, 'full'), () => b.kind[g] === 'full'); }
-    for (const t of b.unitTrig || []) { const n = t.e.unit, q = look(t.box, cams); if (q.seen) seen.units.push(n); if (q.seen || q.near < t.d) await get(n, 'unit:' + n, () => b._loadUnit(t.e), () => !!b.units[n]); }
+    for (const g of b.groups) { const T = b.near[g]; if (!T) continue; const L = T.map(t => ({ ...look(t.box, cams), d: t.d })), v = L.some(q => q.seen); if (v) seen.groups.push(g); if (v || L.some(q => q.near < Math.min(q.d, BY))) await get(g, g, () => b._loadGroup(g, 'full'), () => b.kind[g] === 'full'); }
+    for (const t of b.unitTrig || []) { const n = t.e.unit, q = look(t.box, cams); if (q.seen) seen.units.push(n); if (q.seen || q.near < Math.min(t.d, BY)) await get(n, 'unit:' + n, () => b._loadUnit(t.e), () => !!b.units[n]); }
     for (const Q of b.sets) { const q = look(Q.box, cams), far = !!Q.lods[2] && !q.seen && q.near > (Q.sw[2] ?? Infinity); Q.cur2 = far; for (const k of [0, 1, 2]) if (Q.lods[k]) Q.lods[k].visible = k === 2 ? far : !far; if (far) { seen.lod[2]++; continue; }
       for (const u of Q.units) { const e = look(u.box, cams).eff, w = e > (Q.sw[1] ?? Infinity) ? 1 : 0; u.cur = w; seen.lod[w]++; for (const k of [0, 1]) for (const n of u.nodes[k]) n.visible = k === w; if (u.fade && !w) for (const f of u.fade) f.node.visible = look(f.box, cams).eff <= f.d; } }
     b._swapOld(); shotNo = id; seen.ms = Math.round(Real.perf() - t0); return seen;
   };
+  // Seventy airliners of some 50,000 triangles each are in a wide picture of the airport, 50 pixels long: half of what it costs. A model
+  // whose vertices are merged on a grid of at most 0.4 px looks the same: grids of 8 cm, 16 cm ... 1.3 m, chosen by the size of a pixel at
+  // the aircraft's nearest point, so by pose and camera only. Corners that lie on one place and face the same way stay on one place (no
+  // cracks between materials or along texture seams); texture, normal and zone come from a real corner of the same neighbourhood.
+  const thinned = new Map(), CELL = 0.08;
+  function thin(acr, a, cam) {
+    const e = acr.entries.get(a), c = F.cam; if (!e || !e.real || !e.real.visible || !c) return; const M = a.model, full = acr.geometryFor(M), k = a.T.L / M.dims.L;
+    const d = Math.max(1, Math.hypot(cam[0] - a.pos[0], cam[1] - a.pos[1], cam[2] - a.pos[2]) - a.T.L * 0.6), px = S.R.H / 2 / Math.tan(c.fov / 2) / d; const L = F.fullModels ? -1 : Math.min(4, Math.floor(Math.log2(0.4 / px / CELL)));
+    if (L < 0) { e.real.geometry = full; return; } const key = M.key + ':' + L; let g = thinned.get(key); if (!g || g.from !== full) { g = { from: full, geo: merge(full, CELL * 2 ** L / k) }; thinned.set(key, g); } e.real.geometry = g.geo;
+  }
+  function merge(G, cell) {
+    const P = G.attributes.position.array, N = G.attributes.normal, X = G.attributes.extra, U = G.attributes.uv, ix = G.index.array, n = P.length / 3; const at = new Map(), pid = new Int32Array(n), Q = new Float32Array(P.length); const n3 = (i) => (Math.round(N.getX(i)) + 1) * 9 + (Math.round(N.getY(i)) + 1) * 3 + Math.round(N.getZ(i)) + 1;
+    for (let i = 0; i < n; i++) { const key = (((Math.floor(P[i * 3] / cell) + 4096) * 8192 + Math.floor(P[i * 3 + 1] / cell) + 4096) * 8192 + Math.floor(P[i * 3 + 2] / cell) + 4096) * 27 + n3(i); let j = at.get(key); if (j === undefined) at.set(key, j = i); pid[i] = j; Q[i * 3] = P[j * 3]; Q[i * 3 + 1] = P[j * 3 + 1]; Q[i * 3 + 2] = P[j * 3 + 2]; }
+    // the paint, glass, metal and dark parts, the zones and the gear legs (js/live/models.js: extra.x, extra.y, colour) are never mixed
+    const C = G.attributes.color, kinds = new Map(), kind = new Uint16Array(n); for (let i = 0; i < n; i++) { const q = (((Math.round(X.getX(i) * 20) + 64) * 64 + Math.round(X.getY(i))) * 256 + Math.round(C.getX(i) * 255)) * 65536 + Math.round(C.getY(i) * 255) * 256 + Math.round(C.getZ(i) * 255); let j = kinds.get(q); if (j === undefined) kinds.set(q, j = kinds.size); kind[i] = j; }
+    const g = new G.constructor(); for (const [k, v] of Object.entries(G.attributes)) if (k !== 'position') g.setAttribute(k, v); const A = G.attributes.position.constructor; g.setAttribute('position', new A(Q, 3));
+    const out = []; for (const r of G.groups) { const rep = new Map(), of = (i) => { const u = (Math.floor((U.getX(i) % 32 + 32) * 24) % 768) * 768 + Math.floor((U.getY(i) % 32 + 32) * 24) % 768; const key = (pid[i] * 589824 + u) * 4096 + kind[i]; const j = rep.get(key); if (j !== undefined) return j; rep.set(key, i); return i; }; const first = out.length;
+      for (let t = r.start; t < r.start + r.count; t += 3) { const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]]; if (pid[a] === pid[b] || pid[b] === pid[c] || pid[a] === pid[c]) continue; out.push(of(a), of(b), of(c)); } g.addGroup(first, out.length - first, r.materialIndex); }
+    g.setIndex(new A(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); g.boundingSphere = G.boundingSphere; g.boundingBox = G.boundingBox; return g;
+  }
+  F.thinned = () => Object.fromEntries([...thinned].map(([k, g]) => [k, [g.geo.index.count / 3, g.from.index.count / 3]]));
   // every building in the picture still there in detail? (asked at the end of every chunk)
   F.coarse = () => { const b = S.R.b3d; if (!b || b.mode !== 'near' || !seen) return []; return [...seen.groups.filter(g => b.kind[g] !== 'full'), ...seen.units.filter(n => !b.units[n] || !b.lsBox.visible)]; };
   // decoded images live in the graphics process until the garbage collector finds their owners: some 4 GB while the building files load
