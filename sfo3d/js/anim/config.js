@@ -8,8 +8,8 @@
 //
 // Lever positions as a share of the full travel (js/aircraft/highlift_table.js gives the angles): slats first, last in.
 export const LEVER = { up: 0, 1: 0.12, 5: 0.35, 15: 0.55, 20: 0.66, 25: 0.85, 30: 1 };
-// Full travel up -> 30 in s. Published figures for large transports: trailing-edge flaps of a 747 40-55 s (avsim.com forum topic
-// 115955), 32 s for one detent on a 747-400 (pprune.org engineers & technicians 379289); no published 777 / 787 figure found.
+// Full travel up -> 30 in s. Forum statements for large transports (no maker's figure): trailing-edge flaps of a 747 40-55 s (avsim.com topic
+// 115955), 32 s for one detent on a 747-400 (pprune.org engineers & technicians 379289); no 777 / 787 figure found; the value is an assumption within that range.
 export const TRAVEL_S = 45;
 export const SPOILER_UP_S = 1.2, SPOILER_DOWN_S = 3, SPOILER_DELAY_S = 0.4;
 // Take-off setting and speed scale by type class: 777: 5 or 15 usual, 20 on short runways (avsim.com forum topic 371793); a heavy long-haul
