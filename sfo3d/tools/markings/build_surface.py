@@ -101,6 +101,9 @@ def kinds(g, G, M, I, mk):
     soil = (R - B > 17) & ((R - B) * 9 > L); gp = (Gr - R > 16) & (B - R > 2); del f, B
     bar = np.zeros((NH, NW), np.uint8)
     for x, z, a, b, l in mk['bars']: g.line(bar, [[x - a * 0.4, z - b * 0.4], [x + a * (l + 0.6), z + b * (l + 0.6)]], 2.6)
+    for h in load('sfo_details.json')['holds']: g.line(bar, [h['a'], h['b']], 4.0)
+    for k in ('centre', 'edge'):
+        for e in mk[k]: g.line(bar, e['pts'], 1.6)
     bar = bar > 0; soil = _open(soil & ~gp & ~bar, 1.6)          # the yellow bars (0.9 m wide) and lines are no ground
     pi, po = dist(pave), dist(~pave); near = (pi < 7) & (po < 7); aside = (M['road'] == 0) & (M['apron'] == 0) & field
     grey = ~soil & ~gp & (R > 60)
@@ -120,7 +123,26 @@ def kinds(g, G, M, I, mk):
     for e in mk['edge']:
         if e.get('closed'): g.fill(island, [e['pts']])
     lab[(island > 0) & ((lab == CONC) | (lab == DARK) & (v >= 150))] = LIGHT
-    _, near = cv2.distanceTransformWithLabels((bar | (dist(~bar) < 0.6)).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); i, j = np.nonzero(~(bar | (dist(~bar) < 0.6))); src = np.zeros(near.max() + 1, np.uint8); src[near[i, j]] = lab[i, j]; lab[bar] = src[near[bar]]; return lab
+    _, near = cv2.distanceTransformWithLabels((bar | (dist(~bar) < 0.6)).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); i, j = np.nonzero(~(bar | (dist(~bar) < 0.6))); src = np.zeros(near.max() + 1, np.uint8); src[near[i, j]] = lab[i, j]; lab[bar] = src[near[bar]]; return lanes(g, lab, M, mk, v, green)
+
+
+def lanes(g, lab, M, mk, v, green):
+    """a lane reaches from its centre line to its painted edge line, whatever the mapped outline says; the strip outside the edge line is shoulder:
+    green, dark or light as NAIP shows it"""
+    from scipy.spatial import cKDTree
+    C = np.vstack([dense(g.st(np.array(e['pts'])), 1.0) for e in mk['centre']]); T = cKDTree(C); tw = M['tw'] > 0; road = M['road'] > 0; ref = lab.copy(); n0 = 0
+    for e in mk['edge']:
+        q = dense(g.st(np.array(e['pts'])), 0.25)
+        if len(q) < 8: continue
+        t = np.gradient(q, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; n = np.stack([-t[:, 1], t[:, 0]], 1); a, b = T.query(q + n * 3)[0], T.query(q - n * 3)[0]; side = np.where(a < b, 1.0, -1.0); k = 61
+        side = np.where(np.convolve(np.pad(side, k // 2, mode='edge'), np.ones(k), 'valid') >= 0, 1.0, -1.0) if len(q) > k else np.full(len(q), 1.0 if side.sum() >= 0 else -1.0); n = n * side[:, None]; far = np.minimum(np.where(a < b, a, b) + 3.5, 32.0)
+        R = np.arange(0.3, 32.0, 0.4); X = q[:, None] + n[:, None] * R[None, :, None]; i, j = cell(X); hit = tw[i, j] & (ref[i, j] == DARK) | (R[None] > far[:, None]); stop = np.where(hit.any(1), hit.argmax(1), 0); m = np.arange(len(R))[None] <= stop[:, None]; m &= hit.any(1)[:, None] & ~road[i, j]; lab[i[m], j[m]] = DARK; n0 += int((ref[i[m], j[m]] != DARK).sum())
+        R = np.arange(0.4, 9.0, 0.4); X = q[:, None] - n[:, None] * R[None, :, None]; i, j = cell(X); w = tw[i, j] & (ref[i, j] == DARK) & ~road[i, j]; w &= np.logical_and.accumulate(w, 1); w &= ~w.all(1)[:, None]; i, j = i[w], j[w]; lab[i, j] = np.where(green[i, j], GREEN, np.where(v[i, j] >= 150, LIGHT, DARK))      # (a strip that does not end within 9 m is the next lane)
+    return lab
+
+
+def dense(q, step):
+    q = q[np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-3]]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; u = np.linspace(0, s[-1], max(2, int(s[-1] / step) + 1)); return np.stack([np.interp(u, s, q[:, 0]), np.interp(u, s, q[:, 1])], 1)
 
 
 class Lines:

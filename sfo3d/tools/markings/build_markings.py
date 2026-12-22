@@ -11,7 +11,7 @@ Per line: pts (world x, z; metres; at most 1.5 cm from the fitted curve), inf = 
 short gaps (patches, dirt, parked aircraft, hold bars) and everything built after May 2024. All else is observed.
 Measured with tools/markings/measure_lines.py. Needs refs/cache/naip and refs/cache/osm (tools/imagery, tools/xcheck).
 
-  python3 tools/markings/build_markings.py [--resume] [--debug FILE.pkl] | --write FILE.pkl
+  python3 tools/markings/build_markings.py [--resume | --finish] [--debug FILE.pkl] | --write FILE.pkl
 """
 import json, math, os, pickle, sys, time
 import cv2, numpy as np
@@ -200,6 +200,26 @@ def raster(g, grow=4.0):
     return m
 
 
+JOIN = dict(face=22.0, near=6.0, merge_deg=20.0, bend=(35.0, 0.5, 0.3))
+
+
+def edge_lines(P, C, L, tw, ap, outline, log):
+    # edge lines lie on the outline of the taxiways and run along it
+    E, O = [], []
+    for r in L:
+        c = r['c'][::4]; d = np.median([outline.distance(Point(*p)) for p in c]); t = np.median([along(outline, p, u) for p, u in zip(c, tangents(r['c'])[::4])]); off = ap.disjoint(Point(*r['c'][len(r['c']) // 2])); (E if t < 25 and (d < 4.5 or (off and d < 13 and len(r['c']) >= 14 and np.median(N.rwd(r['c'])) > 32)) else O).append(r)
+    works = lambda r: WORKS.contains(Point(*r['c'][len(r['c']) // 2]))
+    E = [r for r in E if not works(r)]; O = [r for r in O if not works(r)]
+    A = [r for r in O if len(r['c']) >= 12 and N.dist_all(r['c'], outline) < 16 and len(stripes(P, [r])) > len(r['c']) / 45]; E += A; O = [r for r in O if not any(r is x for x in A)]        # bars stand on it: an edge line
+    E, O = lines_on(E, O); keep = lambda E: [q for r in K.bars_out(E) if not across(r, C) for q in uncrossed(r, C)]; E = keep(E)
+    EJ = JOIN; N.join(E, log, **EJ); UE = N.Used(P.R.shape)
+    for r in E: UE.mark(r['c'])
+    extend(P, E, UE, log, thr=3.0, gap=14.0); E, O = lines_on(keep(E), O); N.drop_doubles(E); N.join(E, log, **EJ)
+    for _ in range(2): E = K.close(P, keep(E), log); N.drop_doubles(E)
+    N.join(E, log, corners=True, Lc=0, **EJ); E = [r for r in keep(E) if len(r['c']) >= 26 or r.get('closed') or (len(r['c']) >= 9 and all(x is not None for x in r['ends']))]
+    return E, O
+
+
 def main():
     t0 = time.time(); log = lambda *a: print('%5.1f' % (time.time() - t0), *a, flush=True);
     if '--write' in sys.argv: D = pickle.load(open(sys.argv[sys.argv.index('--write') + 1], 'rb')); return write(D['C'], D['E'], D['S'], D['bars'], log)      # the files again from a --debug file
@@ -214,7 +234,9 @@ def main():
             if abs(a @ b) > 0.95 * np.hypot(*a) * np.hypot(*b) and h.distance(g.centroid) < 3: return True
         return False
     cache = os.path.join(ROOT, 'refs', 'cache', 'markings', 'found.pkl')
-    if '--resume' in sys.argv: C, S, L = pickle.load(open(cache, 'rb'))        # (work on the later steps only)
+    stage = cache.replace('found', 'edges')
+    if '--finish' in sys.argv: C, S, L = [], [], []
+    elif '--resume' in sys.argv: C, S, L = pickle.load(open(cache, 'rb'))        # (work on the later steps only)
     else:
         U = N.Used(P.R.shape); C = centre_lines(P, log); N.drop_doubles(C)
         for r in C: U.mark(r['c'])
@@ -225,20 +247,10 @@ def main():
         L = rest(P, U, raster(unary_union([tw, rw, ap])), log); L = [r for r in L if not any(pg.contains(Point(*r['c'][k])) for k in (0, len(r['c']) // 2, -1)) and not bar(r)]
         L += [r for r in rest(P, U, raster(outline, 5.0), log, thr=4.5) if not pg.contains(Point(*r['c'][len(r['c']) // 2])) and not bar(r)]
         pickle.dump((C, S, L), open(cache, 'wb'))
-    # edge lines lie on the outline of the taxiways and run along it
-    E, O = [], []
-    for r in L:
-        c = r['c'][::4]; d = np.median([outline.distance(Point(*p)) for p in c]); t = np.median([along(outline, p, u) for p, u in zip(c, tangents(r['c'])[::4])]); off = ap.disjoint(Point(*r['c'][len(r['c']) // 2])); (E if t < 25 and (d < 4.5 or (off and d < 13 and len(r['c']) >= 14 and np.median(N.rwd(r['c'])) > 32)) else O).append(r)
-    works = lambda r: WORKS.contains(Point(*r['c'][len(r['c']) // 2]))
-    E = [r for r in E if not works(r)]; O = [r for r in O if not works(r)]
-    A = [r for r in O if len(r['c']) >= 12 and N.dist_all(r['c'], outline) < 16 and len(stripes(P, [r])) > len(r['c']) / 45]; E += A; O = [r for r in O if not any(r is x for x in A)]        # bars stand on it: an edge line
-    E, O = lines_on(E, O); keep = lambda E: [q for r in K.bars_out(E) if not across(r, C) for q in uncrossed(r, C)]; E = keep(E)
-    EJ = dict(face=22.0, near=6.0, merge_deg=20.0, bend=(35.0, 0.5, 0.3)); N.join(E, log, **EJ); UE = N.Used(P.R.shape)
-    for r in E: UE.mark(r['c'])
-    extend(P, E, UE, log, thr=3.0, gap=14.0); E, O = lines_on(keep(E), O); N.drop_doubles(E); N.join(E, log, **EJ)
-    for _ in range(2): E = K.close(P, keep(E), log); N.drop_doubles(E)
-    N.join(E, log, corners=True, Lc=0, **EJ); E = [r for r in keep(E) if len(r['c']) >= 26 or r.get('closed') or (len(r['c']) >= 9 and all(x is not None for x in r['ends']))]
-    A, O = F.edge_after_all(P, O, C, outline, stripes); E += A; N.join(E, log, corners=True, Lc=0, **EJ); E = F.run(P, E, log)
+    if '--finish' in sys.argv: C, S, E, O = pickle.load(open(stage, 'rb'))
+    else: K.take(P, [r['c'] for r in C + S]); E, O = edge_lines(P, C, L, tw, ap, outline, log); pickle.dump((C, S, E, O), open(stage, 'wb'))
+    EJ = JOIN; K.take(P, [r['c'] for r in C + S])
+    A, O = F.edge_after_all(P, O, C, outline, stripes); E += A; N.join(E, log, corners=True, Lc=0, **EJ); E = F.run(P, E, log, C + S, unary_union([Polygon(r['ring']).buffer(3) for r in D['pavementRetired'] + D['pavementRetiredParts'] if r.get('ring')] + [LineString(r['trace']).buffer(18) for r in D['centerlineRetired'] if r.get('trace')]))
     # what is left and runs into a centre line is a line to taxi on: lead-on and lead-off lines, crossings, lead-in lines without a stand in the data
     keep = []; O = [r for r in O if len(r['c']) >= 15 and not r.get('closed')]
     for _ in range(3):

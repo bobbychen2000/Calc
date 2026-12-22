@@ -9,6 +9,7 @@ import net as N
 
 K, CELL = 24, 0.5; U = np.array([[math.cos(2 * math.pi * k / K), math.sin(2 * math.pi * k / K)] for k in range(K)]); STEP = np.round(U / CELL).astype(int)      # moves of 1 m
 HOLDS = []        # hold bars [(a, b)]: edge lines run through them, never along them
+TAKEN = [None]    # raster of the centre and stand lines (picture's cells): no edge line runs there
 
 
 def field(P, p, half):
@@ -19,6 +20,7 @@ def field(P, p, half):
         for q in (-1.3, -1.0, 0.0, 1.0, 1.3): v.append(sum(P.at(P.Y, X + o[0] * q + t[0] * a, Z + o[1] * q + t[1] * a) for a in (-0.7, 0.0, 0.7)) / 3)
         C[k] = v[2] - np.maximum((v[0] + v[1]) / 2, (v[3] + v[4]) / 2)
     F = np.clip((C - 1.5) / 7.0, 0, 1); bars(C, F); F[:, N.rwd(np.stack([X, Z], -1)) < 29.9] = 0
+    if TAKEN[0] is not None: r, c = P.rc(X, Z); M = TAKEN[0]; F[:, M[np.clip(np.rint(r).astype(int), 0, M.shape[0] - 1), np.clip(np.rint(c).astype(int), 0, M.shape[1] - 1)] > 0] = 0
     for a, b in HOLDS:
         v = b - a; L = np.hypot(*v); v = v / L; q = np.stack([X - a[0], Z - a[1]], -1); near = (np.abs(-q[..., 0] * v[1] + q[..., 1] * v[0]) < 2.2) & (np.abs(q @ v - L / 2) < L / 2 + 2)
         if near.any(): k = int(round(math.atan2(v[1], v[0]) / (2 * math.pi / K))); F[np.ix_([(k + d) % (K // 2) for d in (-2, -1, 0, 1, 2)], *[np.arange(n_) for n_ in near.shape])] *= ~near
@@ -39,6 +41,12 @@ def bars(C, F):
                 y, x = int(round(i + pad + t[1] * a / CELL)), int(round(j + pad + t[0] * a / CELL))
                 for d in range(-3, 4): kill[(k + d) % (K // 2), y - 1:y + 2, x - 1:x + 2] = True
     F[kill[:, pad:-pad, pad:-pad]] = 0
+
+
+def take(P, L, wide=2.2):
+    M = np.zeros(P.Y.shape, np.uint8)
+    for c in L: r, q = P.rc(c[:, 0], c[:, 1]); cv2.polylines(M, [np.round(np.stack([q, r], 1) * 16).astype(np.int32)], False, 1, max(1, int(round(wide / 0.5))), 8, 4)
+    TAKEN[0] = M
 
 
 def ways(P, p, u, half=16.0, reach=34.0):
