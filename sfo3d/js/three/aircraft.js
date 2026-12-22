@@ -22,6 +22,7 @@
 // LiveAircraft.items() adds to the span-reduced models are drawn; while a type's livery texture is pending the
 // procedural airframe is drawn (LiveAircraft.liveryPending, as live.html); brand livery textures are evicted
 // least-recently-used beyond the tier's budget and re-fetched when needed again (LiveryCache).
+import { SPIN } from '../anim/spin.js';
 import { THREE, TSL } from './lib.js';
 import { m4 } from '../math.js';
 import { linearLivery, rotAxisAbout } from '../aircraft/fleet.js';
@@ -479,6 +480,8 @@ class LiveryCache {
 
 // ---------------------------------------------------------------- scene objects per aircraft
 export class AircraftRenderer {
+  get wheels() { return SPIN.wheels; }
+  get fans() { return SPIN.fans; }
   constructor(scene, { noiseTex, Q = null, renderer = null }) {
     this.scene = scene; this.noiseTex = noiseTex; this.Q = Q || {};
     this.group = new THREE.Group(); this.group.name = 'aircraft'; scene.add(this.group);

@@ -136,26 +136,32 @@
   // temporal anti-aliasing starts anew: no trace of what was drawn before
   F.history = 0; F.newHistory = () => { const t = S.R.engine.traaNode; if (t && t._historyRenderTarget) t._historyRenderTarget.setSize(8, 8); F.history = 0; };
   // the frame just drawn, bottom-up RGBA (same task as the draw: the drawing buffer is still there)
-  let px = null;
+  // (two buffers in turn: one is still being sent while the next picture is drawn)
+  const pxs = [null, null]; let pxi = 0;
   F.read = () => {
     const r = S.R.engine.renderer, gl = r.backend.gl; if (!gl) throw new Error('not the WebGL 2 backend');
     if (gl.isContextLost()) throw new Error('WebGL context lost');
-    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; if (!px || px.length !== w * h * 4) px = new Uint8Array(w * h * 4);
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; pxi ^= 1; if (!pxs[pxi] || pxs[pxi].length !== w * h * 4) pxs[pxi] = new Uint8Array(w * h * 4); const px = pxs[pxi];
     const fb = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), pb = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); if (pb) gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); if (pb) gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pb);
     return { w, h, px };
   };
+  // As a Blob: a plain body goes through the debugging protocol as text (0.7 s for a 1440p picture instead of 0.05). The browser keeps a Blob until the
+  // garbage collector finds it, so that is called after every 400 MB.
+  let blobs = 0; F.send = (url, px) => { blobs += px.length; if (blobs > 4e8) { blobs = 0; F.gc(); } return Real.fetch(url, { method: 'POST', body: new Blob([px]) }); };
+  // The canvas is hidden meanwhile: the browser would put every picture on its own (virtual) screen, a copy nobody looks at.
   F.shoot = async (list, hexes, url) => {                     // the sub-frames of one output frame
-    const out = [];
+    const out = [], cv = S.R.engine.renderer.domElement; let sent = null; const done = async () => { if (!sent) return; const a = await sent; sent = null; if (!a.ok) throw new Error('frame upload ' + a.status); };
+    cv.style.visibility = 'hidden';
     for (const s of list) {
       const t0 = Real.perf(); await F.simTo(s.T); const t1 = Real.perf();
-      const p = F.draw(s.T, s.cam, s.ctr, hexes); const t2 = Real.perf(); let t3 = t2, w = 0, h = 0;
-      if (url && !s.skip) { const r = F.read(); w = r.w; h = r.h; const a = await Real.fetch(url + '&w=' + w + '&h=' + h, { method: 'POST', body: r.px }); if (!a.ok) throw new Error('frame upload ' + a.status); t3 = Real.perf(); }
-      out.push({ T: s.T, pose: p, ms: [t1 - t0, t2 - t1, t3 - t2].map(v => Math.round(v)), w, h });
+      const p = F.draw(s.T, s.cam, s.ctr, hexes); const t2 = Real.perf(); let t3 = t2, t4 = t2, w = 0, h = 0;
+      if (url && !s.skip) { const r = F.read(); w = r.w; h = r.h; t3 = Real.perf(); await done(); sent = F.send(url + '&w=' + w + '&h=' + h, r.px); t4 = Real.perf(); }   // (one at a time: they arrive in order)
+      out.push({ T: s.T, pose: p, ms: [t1 - t0, t2 - t1, t3 - t2, t4 - t3].map(v => Math.round(v)), w, h });
     }
-    return out;
+    await done(); return out;
   };
   // ---------------------------------------------------------------- loading, light, exposure
   F.busy = () => {

@@ -41,10 +41,11 @@ export const acPoint = (c, A, q) => add(A.pos, add(add(mul(A.f, c.xMain + q[0]),
 export const acLocal = (c, A, w) => { const d = sub(w, A.pos); return [dot(d, A.f) - c.xMain, dot(d, A.u), dot(d, A.r)]; };
 
 // ---------------------------------------------------------------- shot list
-export function loadShots(file) {
+/** The shot list; fps / size: another frame rate (counts and marks given in frames are converted) or picture size than the list's own. */
+export function loadShots(file, { fps = null, size = null } = {}) {
   const L = JSON.parse(fs.readFileSync(file, 'utf8')); if (!/^sfo-film\/1/.test(L.schema || '')) throw new Error(file + ': schema must be sfo-film/1');
-  L.file = file; L.F0s = Date.parse(L.F0) / 1000; L.fps = L.fps || 24; L.size = L.size || [2560, 1440]; L.pack = path.resolve(path.dirname(file), L.pack); if (L.parked) L.parked = path.resolve(path.dirname(file), L.parked);
-  let f0 = 0; const ids = new Set(); L.shots.forEach((s, i) => { if (ids.has(s.id)) throw new Error('two shots named ' + s.id); ids.add(s.id); s.i = i; s.frames = s.frames ?? Math.round(s.dur * L.fps); if (!(s.frames > 0)) throw new Error(s.id + ': dur or frames'); s.hex = s.hex || L.hex; s.track = s.track || L.track || []; s.spin = { wheels: !!(L.params || {}).wheelspin, fans: !!(L.params || {}).fanspin }; s.f0 = f0; f0 += s.frames; for (const k of ['light', 'ev', 'blur']) if (s[k] === undefined && L[k] !== undefined) s[k] = L[k]; });
+  L.file = file; L.F0s = Date.parse(L.F0) / 1000; const own = L.fps || 24, kf = (fps || own) / own; L.fps = fps || own; L.size = size || L.size || [2560, 1440]; for (const m of [...(L.labels || []), ...L.shots.flatMap(s => s.marks || [])]) if (m.frame != null) m.frame *= kf; L.pack = path.resolve(path.dirname(file), L.pack); if (L.parked) L.parked = path.resolve(path.dirname(file), L.parked);
+  let f0 = 0; const ids = new Set(); L.shots.forEach((s, i) => { if (ids.has(s.id)) throw new Error('two shots named ' + s.id); ids.add(s.id); s.i = i; s.frames = Math.round(s.frames != null ? s.frames * kf : s.dur * L.fps); if (!(s.frames > 0)) throw new Error(s.id + ': dur or frames'); s.hex = s.hex || L.hex; s.track = s.track || L.track || []; s.spin = { wheels: !!(L.params || {}).wheelspin, fans: !!(L.params || {}).fanspin }; s.f0 = f0; f0 += s.frames; for (const k of ['light', 'ev', 'blur']) if (s[k] === undefined && L[k] !== undefined) s[k] = L[k]; });
   L.frames = f0; return L;
 }
 // film second s of a shot -> T. time: {T0, speed} (speed: number or [[s, speed], ...], linear between keys) or {keys: [[s, T], ...]}
@@ -120,18 +121,27 @@ export function motionPx(P, shot, i, fps, W, H, shutter = 0.5) {
   return { px: m, who };
 }
 // Turning parts that are large in the picture need copies of their own (only with the hooks that turn them: params wheelspin / fanspin):
-// a tyre so many that its rim moves at most blur.px between two copies (12 at most), a fan disc 8 (its 18 or 22 blades then merge)
+// a tyre so many that its rim moves at most blur.px between two copies (12 at most), a fan disc 9 (its 18 or 22 blades then merge)
 function spinCopies(P, shot, i, fps, W, H, b) {
   if (!shot.spin || !(shot.spin.wheels || shot.spin.fans)) return 0; const c = camAt(P, shot, (i + 0.5) / fps, W / H), px = (w, m) => { const v = project(c, w, W, H); return v[2] < 0.5 || v[0] < 0 || v[0] > W || v[1] < 0 || v[1] > H ? 0 : m * H / 2 / Math.tan(c.fov * DEG / 2) / v[2]; }; let n = 0;
   for (const hex of new Set([shot.hex, ...(shot.track || [])])) { const C = P.craft(hex), q = C && P.at(hex, c.T); if (!q || q.alpha < 0.5) continue; const A = axes(C, q), k = C.L / 73.9, v = norm(sub(c.pos, A.pos)), rate = Math.abs(speedAt(shot, (i + 0.5) / fps));
     if (shot.spin.wheels && q.ground && q.gs > 1) { const side = Math.abs(dot(v, A.r)); if (side > 0.25) for (const l of [[-37 * k, 0.65, 5.6 * k], [-37 * k, 0.65, -5.6 * k], [-6.3 * k, 0.5, 0]]) { const r = px(acPoint(C, A, l), 0.65); if (r > 25 * H / 1440) n = Math.max(n, Math.min(12, Math.ceil(q.gs / 0.65 * rate * b.shutter / fps * r / b.px))); } }
-    const ev = (P.meta.events || {})[hex] || {}; if (shot.spin.fans && (q.gs > 0.2 || !q.ground || (ev.push != null && c.T > ev.push))) for (const e of Hull.fansOf(C.type, P.meta)) { const w = acPoint(C, A, e.at); if (dot(norm(sub(c.pos, w)), A.f) > 0.2 && px(w, e.R) > 50 * H / 1440) n = Math.max(n, 8); } }
+    const ev = (P.meta.events || {})[hex] || {}; if (shot.spin.fans && (q.gs > 0.2 || !q.ground || (ev.push != null && c.T > ev.push))) for (const e of Hull.fansOf(C.type, P.meta)) { const w = acPoint(C, A, e.at); if (dot(norm(sub(c.pos, w)), A.f) > 0.2 && px(w, e.R) > 50 * H / 1440) n = Math.max(n, 9); } }   // (9: at ground idle 8 copies fall on every other half blade pitch and show 44 blades instead of a disc)
   return n;
 }
 /** Sub-frames of output frame i: {n, px, S: [film seconds]}; n so that two copies are at most blur.px apart, at the shutter's midpoints. */
 export function subframes(P, shot, i, fps, W, H) {
   const b = { px: 6, shutter: 0.5, max: 40, min: 1, ...(shot.blur || {}) }; const m = motionPx(P, shot, i, fps, W, H, b.shutter); const n = clamp(Math.max(m.px < b.px * 0.5 ? 1 : Math.ceil(m.px / b.px), spinCopies(P, shot, i, fps, W, H, b)), b.min, b.max);
   return { n, px: +m.px.toFixed(1), who: m.who, over: m.px / n > b.px + 1e-6, S: Array.from({ length: n }, (_, j) => (i + 0.5 + ((j + 0.5) / n - 0.5) * (n > 1 ? b.shutter : 0)) / fps) };
+}
+/** Renders before the first output frame of a chunk (they fill the temporal anti-aliasing). */
+export const PREROLL = 12;
+/** What is still to render (missing(shot) -> [[first, last], ...]; every shot carries .F, its sub-frames), cut into chunks and browser sessions of at
+ *  most L.budget renders. Film time only runs forward inside a session. */
+export function sessions(L, missing) {
+  const C = []; for (const s of L.shots) for (const [a, b] of missing(s)) { let i = a, r = PREROLL; for (let q = a; q <= b; q++) { if (r + s.F[q].n > L.budget && q > i) { C.push({ shot: s.id, a: i, b: q - 1, r }); i = q; r = PREROLL; } r += s.F[q].n; } C.push({ shot: s.id, a: i, b, r }); }
+  for (const c of C) { const s = L.shots.find(q => q.id === c.shot); c.T0 = Math.min(timeAt(s, c.a / L.fps), timeAt(s, (c.a - 13) / L.fps)); c.T1 = timeAt(s, (c.b + 1) / L.fps); }
+  const out = []; for (const c of C) { const S = out[out.length - 1]; if (S && S.r + c.r <= L.budget && c.T0 > S.T1 + 0.3) { S.chunks.push(c); S.r += c.r; S.T1 = c.T1; } else out.push({ chunks: [c], r: c.r, T1: c.T1 }); } return out;
 }
 /** Sub-frames of a whole shot. The count of a frame is the largest needed within two frames of it: a count that flips between
  *  1 and 2 on a slow pan would make the picture shimmer. */

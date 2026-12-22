@@ -65,13 +65,13 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
   const P = readPack(pack), t0 = Date.now(), el = () => +((Date.now() - t0) / 1000).toFixed(1);
   const boot = { epoch: Math.round(P.from * 1000 - 500), F0, parked, storeKey: STORE_KEY, livery };
   const { srv, port } = await serve({ pack, boot, onFrame });
-  const browser = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--force-device-scale-factor=1', '--js-flags=--max-old-space-size=4096 --expose-gc',
+  // nothing but this process can be reached (no request interception for that: it would carry every picture through the debugging protocol, 2 s each at 1440p)
+  const browser = await chromium.launch({ headless: false, args: ['--proxy-server=direct://', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--force-device-scale-factor=1', '--js-flags=--max-old-space-size=4096 --expose-gc',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'],
-    env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } });
+    env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4', MESA_SHADER_CACHE_MAX_SIZE: process.env.MESA_SHADER_CACHE_MAX_SIZE || '3G' } });   // (compiled shaders are kept on disk between sessions: a new one costs up to 2.5 s)
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 1 });
   let crashed = null; page.on('crash', () => { crashed = 'page crashed'; }); browser.on('disconnected', () => { crashed = crashed || 'browser closed'; });
   page.on('pageerror', e => log('PAGEERR ' + String(e).slice(0, 300))); page.on('console', m => { const s = m.text(); if (m.type() === 'error' || /warn|fail|lost|^\[film\]/i.test(s) && !/swiftshader/i.test(s)) log('console ' + m.type() + ': ' + s.slice(0, 240)); });
-  await page.route('**/*', r => { const u = r.request().url(); return u.startsWith(`http://127.0.0.1:${port}/`) || /^(data|blob):/.test(u) ? r.continue() : r.abort(); });
   const q = new URLSearchParams({ res: '1', fixedres: '1', b3d: 'near', ...params });
   await page.goto(`http://127.0.0.1:${port}/film.html?${q}`);
   const until = Date.now() + loadTimeout * 1000;

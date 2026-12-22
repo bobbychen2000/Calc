@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // After the render: does the film show what its labels and cuts say? Everything is recomputed from the per-frame logs of the
 // rendered chunks (film.mjs run), not from the plan.
-//   node verify.mjs --shots S.json --out DIR [--size 2560x1440] [--only id,..] [--partial] [--no-gate]
+//   node verify.mjs --shots S.json --out DIR [--size 2560x1440] [--fps 24] [--only id,..] [--partial] [--no-gate]
 //   1. every frame of every shot rendered exactly once, by chunks of one setting, and the clips hold as many frames as their logs
 //   2. roll start, rotation, lift-off, gear start / up (or touchdown, gear down ...) of every tracked aircraft from the drawn poses
 //      (definitions: events.mjs) against the probe's: at most one film frame apart
@@ -28,12 +28,12 @@ export function check(L, P, by, { partial = false } = {}) {
   return { bad, info, drawn, marks: nm };
 }
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; }, has = k => A.includes('--' + k); const size = opt('size') ? opt('size').split('x').map(Number) : null; const L = CAM.loadShots(path.resolve(opt('shots')), {}); if (size) L.size = size; const out = path.resolve(opt('out', path.join(ROOT, 'refs/cache/film/out'))); if (opt('only')) { const o = opt('only').split(','); L.shots = L.shots.filter(s => o.includes(s.id)); }
+  const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; }, has = k => A.includes('--' + k); const size = opt('size') ? opt('size').split('x').map(Number) : null; const L = CAM.loadShots(path.resolve(opt('shots')), { fps: +opt('fps', 0) || null }); if (size) L.size = size; const out = path.resolve(opt('out', path.join(ROOT, 'refs/cache/film/out'))); if (opt('only')) { const o = opt('only').split(','); L.shots = L.shots.filter(s => o.includes(s.id)); }
   const P = new CAM.Poses(out), dir = path.join(out, 'chunks', `${L.size[0]}x${L.size[1]}_${L.fps}`); const S = path.join(out, 'site.json'); if (fs.existsSync(S)) for (const r of JSON.parse(fs.readFileSync(S)).runways) CAM.RUNWAYS[r.name] = r;
   const by = readLogs(dir), R = check(L, P, by, { partial: has('partial') });
   // chunk files: one setting per shot, no overlap, frame counts
   const seen = {}; for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) { const j = JSON.parse(fs.readFileSync(path.join(dir, f))); if (!L.shots.some(s => s.id === j.shot)) continue; (seen[j.shot] ||= []).push(j); const n = +execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', path.join(dir, f.replace(/json$/, 'mp4'))]).toString(); if (n !== j.b - j.a + 1) R.bad.push(`${f}: ${n} frames in the clip, ${j.b - j.a + 1} in the log`); }
   for (const [id, c] of Object.entries(seen)) { if (new Set(c.map(q => q.key)).size > 1) R.bad.push(`${id}: chunks rendered with different settings`); c.sort((a, b) => a.a - b.a); for (let i = 1; i < c.length; i++) if (c[i].a <= c[i - 1].b) R.bad.push(`${id}: frames ${c[i].a}-${Math.min(c[i].b, c[i - 1].b)} are in two chunks`); }
-  for (const l of R.info) console.log('ok   ' + l); for (const l of R.bad) console.log('FAIL ' + l); let g = 0; if (!has('no-gate')) { const r = spawnSync(process.execPath, [path.join(HERE, 'check_cameras.mjs'), '--shots', path.resolve(opt('shots')), '--out', out, '--logs', dir, ...(opt('only') ? ['--only', opt('only')] : [])], { stdio: 'inherit' }); g = r.status; }
+  for (const l of R.info) console.log('ok   ' + l); for (const l of R.bad) console.log('FAIL ' + l); let g = 0; if (!has('no-gate')) { const r = spawnSync(process.execPath, [path.join(HERE, 'check_cameras.mjs'), '--shots', path.resolve(opt('shots')), '--out', out, '--logs', dir, ...(opt('fps') ? ['--fps', opt('fps')] : []), ...(opt('only') ? ['--only', opt('only')] : [])], { stdio: 'inherit' }); g = r.status; }
   console.log(`${R.marks} marks and labels, ${R.bad.length} failures` + (g ? ', camera gate failed' : '')); process.exit(R.bad.length || g ? 1 : 0);
 }
