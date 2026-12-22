@@ -9,12 +9,19 @@
 // setLegend(html) and other packages' 'prev + mine' appends keep working; addLegendLine(key, html) for new lines), stand
 // labels (updateStandLabels) and a stand card (renderStandCard), stands in the search, a close button on the popovers,
 // the runway-rule setting, mode-aware empty text. Phone portrait: bottom sheet; laptop: side panel (live.css).
+// Phase 3 (P3-D): list rows, card and labels of the simulated traffic (js/live/labels.js UiTrack: chips, source lines, model
+// note), `now` = sim time for the phase texts, the stand card's live part (updateStandLive), label declutter by text width.
 import { phaseLabel, category, gateLabel } from './traffic_api.js';
 import { TZ } from '../env/clock.js';
 
+/** the phone layout: upright, or on its side (live.css has the same two conditions) */
+export const PHONE = '(max-width: 760px), (max-height: 480px) and (orientation: landscape)';
+export const isPhone = () => matchMedia(PHONE).matches;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtInt = (v) => v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-US');
+const CHIP = { inf: ['inf', 'inferred (simulated)'], obs: ['obs', 'observed'], 'obs elsewhere': ['oe', 'identity observed by open ADS-B elsewhere; its time at Hongqiao is inferred'], published: ['pub', 'flight number from a published schedule'], 'seen other days': ['rep', 'flight number seen at this time on other days; not confirmed today'] };
+const chipsHtml = (list) => (list || []).map(c => { const [k, t] = CHIP[c] || ['', c]; return `<span class="srcchip ${k}" title="${esc(t)}">${esc(c)}</span>`; }).join('');
 const CAT_NAME = { arr: 'Arrivals', dep: 'Departures', ground: 'On ground', all: 'All' };
 // view buttons: [id, label]; js/live/app.js view() knows each id
 export const VIEW_BUTTONS = [['overview', 'Overview'], ['t2', 'T2'], ['t1', 'T1'], ['runways', 'Runways'], ['tower', 'Tower'], ['top', 'Top']];
@@ -58,13 +65,16 @@ export class UI {
   <label class="chk"><input type="checkbox" data-set="labels" checked> Show labels (stands, traffic)</label>
   <label title="Which runway direction the simulation infers from the METAR wind (docs/phase1/sources_sim.md s.5.2)">Runway direction rule <select data-set="rwyrule"><option value="tailwind">Tail-wind rule (default)</option><option value="intowind">Into the wind (fallback)</option></select></label>
   <label class="chk"><input type="checkbox" data-set="others" checked> Show traffic not bound for SHA</label>
+  <label class="chk p3"><input type="checkbox" data-set="traffic" checked> Show simulated traffic</label>
+  <label class="chk p3" title="Needs the local tables of the days observed elsewhere; the number is not confirmed for the day shown"><input type="checkbox" data-set="repflights"> Flight numbers seen on other days</label>
 </div>
 <div id="about" class="pop wide" hidden></div>
 <div id="legendbox" class="lg"><button id="lg-h" class="lg-h" aria-expanded="false" aria-controls="legend" title="What is observed and what is inferred"><span class="srcchip obs">obs</span> observed <span class="srcchip inf">inf</span> inferred <i class="lg-c" aria-hidden="true"></i></button><div id="legend" class="lg-b" hidden></div></div>
+<div id="toast" class="glass" role="status" aria-live="polite" hidden></div>
 <footer id="attrib"></footer>
 <div id="loading"><div class="lbox"><div class="brand big"><b>SHA</b> Live 3D</div><div class="bar"><i></i></div><div class="msg">Loading…</div></div></div>
 `);
-    this.el = { status: $('#status'), clock: $('#clock'), list: $('#list'), card: $('#card'), panel: $('#panel'), labels: $('#labels'), search: $('#search'), settings: $('#settings'), about: $('#about'), attrib: $('#attrib'), loading: $('#loading'), note: $('#note'), legend: $('#legend'), legendBox: $('#legendbox'), slabels: $('#slabels') };
+    this.el = { status: $('#status'), clock: $('#clock'), list: $('#list'), card: $('#card'), panel: $('#panel'), labels: $('#labels'), search: $('#search'), settings: $('#settings'), about: $('#about'), attrib: $('#attrib'), loading: $('#loading'), note: $('#note'), legend: $('#legend'), legendBox: $('#legendbox'), slabels: $('#slabels'), toast: $('#toast') };
     this.standLabels = new Map(); this.stands = []; this.onStand = null; this.onExtraSetting = null; this.legendLines = new Map();
     $('#lg-h').addEventListener('click', () => this.openLegend(this.el.legend.hidden));
     this.el.slabels.addEventListener('click', e => { const l = e.target.closest('[data-stand]'); if (l && this.onStand) this.onStand(l.dataset.stand, true); });
@@ -87,13 +97,20 @@ export class UI {
     this.el.card.addEventListener('click', e => {
       const b = e.target.closest('button[data-act]'); if (!b) return;
       const a = b.dataset.act;
-      if (this.cardKind === 'stand') { if (a === 'close') this.renderStandCard(null); else if (a === 'fly' && this.onStand) this.onStand(this.sel, false, true); else if (a === 'more') C.classList.toggle('compact'); return; }
+      if (this.cardKind === 'stand') { if (a === 'close') this.renderStandCard(null); else if (a === 'fly' && this.onStand) this.onStand(this.sel, false, true); else if (a === 'more') this.compact(); return; }
+      if (a === 'more') { this.compact(); return; }
       if (a === 'close') this.o.onSelect(null); else this.o.onFollow(a);
     });
     for (const p of this.pops) p.addEventListener('click', e => { if (e.target.closest('[data-close]')) p.hidden = true; });
   }
+  /** a short message above the time bar, for `ms` */
+  toast(text, ms = 6000) { const e = this.el.toast; e.textContent = text; e.hidden = false; clearTimeout(this._toast); this._toast = setTimeout(() => { e.hidden = true; }, ms); }
+  /** phones: the card with its first lines only (on), whole (off), or the other way than now */
+  compact(on) { const C = this.el.card, c = C.classList.toggle('compact', on); const b = C.querySelector('.more'); if (b) b.setAttribute('aria-expanded', String(!c)); }
+  /** Phase 3: while the day on the screen is being prepared (text), the list says so and shows no counts; null: normal */
+  setPreparing(text, tracks = null) { if (this._prep === text) return; this._prep = text; this.renderList(true, tracks ? tracks() : []); }
   toggle(p) { const show = p.hidden; for (const q of this.pops) q.hidden = true; p.hidden = !show; }
-  setSheet(s) { this.sheet = s; this.el.panel.className = s; }
+  setSheet(s) { this.sheet = s; this.el.panel.className = s; this.el.panel.scrollTop = 0; }
   progress(frac, msg) { const L = this.el.loading; if (!L) return; L.querySelector('.bar i').style.width = Math.round(frac * 100) + '%'; if (msg) L.querySelector('.msg').textContent = msg; }
   ready() { const L = this.el.loading; L.classList.add('done'); setTimeout(() => L.remove(), 700); this.el.loading = null; }
   fail(msg) { const L = this.el.loading; if (L) { L.querySelector('.msg').innerHTML = msg; L.classList.add('err'); return; }
@@ -110,6 +127,8 @@ export class UI {
     e.innerHTML = html; this.legendLines.set(key, html);
   }
   openLegend(on) { const b = this.el.legend; b.hidden = !on || !b.innerHTML; $('#lg-h').setAttribute('aria-expanded', String(!b.hidden)); this.el.legendBox.classList.toggle('open', !b.hidden); }
+  /** Phase 3: tab captions, e.g. {ground: 'At stand'} (the counts stay) */
+  setTabs(names) { for (const k in names) { const b = this.root.querySelector(`#panel .tabs [data-tab="${k}"]`); if (b) b.firstChild.textContent = names[k] + ' '; } }
   /** Note at the top of the list panel (e.g. "No traffic yet"; the UI shell's weather and runway lines). */
   setNote(text) { this._noteMain = text || ''; this._renderNote(); }
   /** P2f: an extra keyed note line under the main note ('' removes it), e.g. the gates package's DEBUG ?park= line, so
@@ -143,31 +162,35 @@ export class UI {
       if (this.tab === 'all' && cat === 'other' && !this.o.showOthers()) continue;
       if (cat === 'vehicle' && !q) continue;
       if (q) {
-        const hay = [tr.cs && tr.cs.display, tr.info.flight, tr.info.reg, tr.info.icao, tr.type && tr.type.full, tr.cs && tr.cs.airline && tr.cs.airline.name, tr.gate && tr.gate.name, tr.hex].filter(Boolean).join(' ').toLowerCase();
+        const hay = [tr.cs && tr.cs.display, tr.info.flight, tr.info.reg, tr.info.icao, tr.type && tr.type.full, tr.row, tr.gate && 'stand ' + tr.gate.name, tr.cs && tr.cs.airline && tr.cs.airline.name, tr.gate && tr.gate.name, tr.hex].filter(Boolean).join(' ').toLowerCase();
         if (!hay.includes(q)) continue;
       }
       out.push({ tr, cat });
     }
-    out.sort((a, b) => Math.hypot(a.tr.disp.x, a.tr.disp.z) - Math.hypot(b.tr.disp.x, b.tr.disp.z));
+    if (!tracks.some(t => t.row)) out.sort((a, b) => Math.hypot(a.tr.disp.x, a.tr.disp.z) - Math.hypot(b.tr.disp.x, b.tr.disp.z));
     return out;
   }
   renderList(force, tracks = this._tracks || []) {
     this._tracks = tracks;
     const counts = { arr: 0, dep: 0, ground: 0, all: 0 };
     for (const tr of tracks) { if (!tr.disp.valid && !tr.stale) continue; const c = category(tr); if (counts[c] != null) counts[c]++; if (c !== 'other' || this.o.showOthers()) counts.all++; }
-    this.root.querySelectorAll('#panel .tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === this.tab); b.querySelector('b').textContent = counts[b.dataset.tab]; });
-    const rows = this.rowsFor(tracks); const now = Date.now();
+    this.root.querySelectorAll('#panel .tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === this.tab); b.querySelector('b').textContent = this._prep ? '–' : counts[b.dataset.tab]; });
+    if (!force && this.sheet !== 'open' && isPhone()) return;   // (phone, sheet closed: the counts only)
+    const rows = this.rowsFor(tracks); const now = this.now ? this.now() : Date.now();
     const rowsHtml = rows.length ? rows.map(({ tr, cat }) => {
       const I = tr.info, D = tr.disp; const name = tr.cs && tr.cs.display || I.reg || tr.hex.toUpperCase();
       const alt = D.ground || tr.stale || I.altBaro == null ? '' : `${fmtInt(I.altBaro)} ft`;
       const spd = tr.stale ? '' : D.gs > 1 ? `${fmtInt(D.gs / 0.514444)} kt` : '';
       const src = tr.src === 'inf' ? '<span class="srcchip inf" title="inferred (simulated)">inf</span>' : tr.src === 'obs' ? '<span class="srcchip obs" title="observed">obs</span>' : '';
+      if (tr.row) return `<div class="row c-${cat}${this.cardKind === 'track' && this.sel === tr.hex ? ' sel' : ''}" data-hex="${esc(tr.hex)}" role="listitem">
+  <div class="l1"><b class="${tr.info.flight ? '' : 'anon'}">${esc(tr.row)}</b>${chipsHtml(tr.chips)}<span class="ph">${esc(phaseLabel(tr, now, true))}</span></div>
+  <div class="l2"><span class="rt">${esc(this.rowNote ? this.rowNote(tr) : '')}</span><span class="nums mono">${esc([alt, spd].filter(Boolean).join('  '))}</span></div></div>`;
       return `<div class="row c-${cat}${this.sel === tr.hex ? ' sel' : ''}${tr.stale ? ' stale' : ''}" data-hex="${tr.hex}" role="listitem">
   <div class="l1"><b>${esc(name)}</b><span class="ty mono">${esc(I.icao || '····')}</span>${src}<span class="ph">${esc(phaseLabel(tr, now))}</span></div>
   <div class="l2"><span class="rt">${esc(tr.gate ? gateLabel(tr.gate) : '')}</span><span class="nums mono">${esc([alt, spd].filter(Boolean).join('  '))}</span></div></div>`;
     }).join('') : '';
     const sr = this.standRows();
-    const html = (rowsHtml || sr) ? rowsHtml + sr : `<div class="empty">${this.q ? 'No matches.' : this.emptyText || 'No traffic.'}</div>`;
+    const html = (rowsHtml || sr) ? rowsHtml + sr : `<div class="empty">${esc(this._prep || (this.q ? 'No matches.' : this.emptyText || 'No traffic.'))}</div>`;
     if (force || html !== this._lastHtml) { const st = this.el.list.scrollTop; this.el.list.innerHTML = html; this.el.list.scrollTop = st; this._lastHtml = html; }
   }
 
@@ -175,8 +198,10 @@ export class UI {
   renderCard(tr, extra = {}) {
     const C = this.el.card;
     if (!tr) { if (this.cardKind === 'stand') return; C.hidden = true; this.sel = null; this.cardKind = null; document.body.classList.remove('has-card'); return; }
+    const same = this.cardKind === 'track' && this.sel === tr.hex && !C.hidden;
     this.sel = tr.hex; this.cardKind = 'track'; C.hidden = false; document.body.classList.add('has-card');
-    const I = tr.info, D = tr.disp, cat = category(tr), now = Date.now(); const al = tr.cs && tr.cs.airline;
+    const I = tr.info, D = tr.disp, cat = category(tr), now = extra.now ?? (this.now ? this.now() : Date.now()); const al = tr.cs && tr.cs.airline;
+    if (tr.row) { this._trafficCard(tr, extra, { cat, now, same }); return; }
     C.className = 'c-' + cat;
     C.innerHTML = `
 <div class="ch"><div class="al">${esc(al ? al.name : I.flight ? 'Callsign ' + I.flight : 'Unidentified')}</div><button data-act="close" class="x" aria-label="Close">×</button></div>
@@ -193,6 +218,31 @@ ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}
 <div class="acts"><button data-act="follow" class="${extra.follow === 'follow' ? 'on' : ''}">Follow</button><button data-act="chase" class="${extra.follow === 'chase' ? 'on' : ''}">Chase</button><button data-act="free">Free camera</button></div>`;
   }
 
+  /** Phase 3: the card of a simulated (or live observed) aircraft; texts of design s.6.1 (js/sim/identity.js) */
+  _trafficCard(tr, x, { cat, now, same }) {
+    const C = this.el.card, I = tr.info, D = tr.disp, al = tr.cs && tr.cs.airline, L = tr.lines || [];
+    const facts = L.slice(1).map(s => { const i = s.indexOf(' '); return [s.slice(0, i), s.slice(i + 1)]; }).filter(f => f[0] !== 'Type');
+    const kt = fmtInt(D.gs / 0.514444);
+    const html = `
+<div class="ch"><div class="al">${esc(al ? al.name : '')}</div><button data-act="more" class="more"><span class="m1">details</span><span class="m2">less</span></button><button data-act="close" class="x" aria-label="Close">×</button></div>
+<div class="fl"><b class="${I.flight ? '' : 'anon'}">${esc(tr.cs ? tr.cs.display : tr.row)}</b><span class="chips">${chipsHtml(tr.chips)}</span></div>
+<div class="ty">${esc(tr.type ? tr.type.full : '')} <span class="mono dim">${esc(I.icao || '')}</span></div>
+<div class="ph c-${cat}">${esc(phaseLabel(tr, now))}</div>
+<dl>
+  ${facts.map(f => `<dt>${esc(f[0])}</dt><dd class="mono">${esc(f[1])}</dd>`).join('')}
+  ${tr.gate ? `<dt>Stand</dt><dd><span class="mono">${esc(gateLabel(tr.gate))}</span>${x.standNote ? ` <span class="dim">${esc(x.standNote)}</span>` : ''}${x.note && cat === 'ground' ? ` <span class="dim">· ${esc(x.note)}</span>` : ''}</dd>` : ''}
+  ${x.runway ? `<dt>Runway</dt><dd class="mono">${esc(x.runway)}</dd>` : ''}
+  <dt>Altitude</dt><dd class="mono">${D.ground || I.altBaro == null ? 'On ground' : fmtInt(I.altBaro) + ' ft'}</dd>
+  <dt>Speed</dt><dd class="mono">${kt} kt</dd>
+  <dt>Source</dt><dd>${tr.src === 'obs' ? 'observed' : 'inferred (simulated)'}</dd>
+</dl>
+${L[0] ? `<div class="model src">${esc(L[0])}</div>` : ''}
+${x.modelNote ? `<div class="model">${esc(x.modelNote)}</div>` : ''}
+<div class="acts"><button data-act="follow" class="${x.follow === 'follow' ? 'on' : ''}">Follow</button><button data-act="chase" class="${x.follow === 'chase' ? 'on' : ''}">Chase</button><button data-act="free">Free camera</button></div>`;
+    if (same && this._cardHtml === html) return;
+    const compact = same && C.classList.contains('compact'), st = same ? C.scrollTop : 0;
+    C.className = 'track c-' + cat + (compact ? ' compact' : ''); C.innerHTML = html; C.scrollTop = st; this._cardHtml = html;
+  }
   // ------------------------------------------------------------ stands (P2e): search rows, labels, card
   /** stands: [{name, area, cls, clsSrc, contact, src, ...}] (js/live/shell.js builds them from data/sha_stands.js) */
   setStands(list) { this.stands = list || []; this.renderList(true); }
@@ -206,13 +256,14 @@ ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}
   }
   /** Stand labels: items [{name, x, y, depth, cls, clsSrc, sel}] in CSS px; overlapping labels are hidden (nearest wins). */
   updateStandLabels(items, W, H) {
-    const L = this.standLabels, seen = new Set();
+    const L = this.standLabels, seen = new Set(), taken = this.showLabels && this._acBoxes || [];   // (Phase 3: aircraft labels win)
     if (!this.showLabels) items = [];
     items.sort((a, b) => (b.sel - a.sel) || (a.depth - b.depth));
     const boxes = []; let shown = 0;
     for (const it of items) {
       const w = 18 + it.name.length * 7.5 + 16, h = 18;
       const box = [it.x - w / 2, it.y - h - 8, it.x + w / 2, it.y - 6];
+      if (!it.sel && taken.length && taken.some(b => b[0] < box[2] + 2 && box[0] < b[2] + 2 && b[1] < box[3] + 1 && box[1] < b[3] + 1)) continue;
       if (!it.sel && (shown >= 90 || boxes.some(b => b[0] < box[2] + 2 && box[0] < b[2] + 2 && b[1] < box[3] + 1 && box[1] < b[3] + 1))) continue;
       if (it.x < -40 || it.y < -40 || it.x > W + 40 || it.y > H + 40) continue;
       boxes.push(box); shown++;
@@ -233,7 +284,7 @@ ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}
     this.cardKind = 'stand'; this.sel = s.name; C.hidden = false; document.body.classList.add('has-card'); C.className = 'c-stand';   // (re-render: not compact)
     const chip = (src) => `<span class="srcchip ${src === 'obs' ? 'obs' : 'inf'}">${src === 'obs' ? 'obs' : 'inf'}</span>`;
     C.innerHTML = `
-<div class="ch"><div class="al">${esc(s.area || 'Stand')}</div><button data-act="more" class="more" aria-label="Details">details</button><button data-act="close" class="x" aria-label="Close">×</button></div>
+<div class="ch"><div class="al">${esc(s.area || 'Stand')}</div><button data-act="more" class="more"><span class="m1">details</span><span class="m2">less</span></button><button data-act="close" class="x" aria-label="Close">×</button></div>
 <div class="fl"><b>Stand ${esc(s.name)}</b>${s.alias && s.alias.length ? `<span class="dim">also ${esc(s.alias.join(', '))}</span>` : ''}</div>
 <div class="ty">${s.contact ? 'Contact stand' : 'Remote stand'}${s.service ? ` <span class="dim">· ${esc(s.service)}</span>` : ''}</div>
 <dl>
@@ -243,34 +294,45 @@ ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}
   <dt>Bridges</dt><dd>${s.bridges ? `${s.bridges} ${s.bridgesObs ? `(${s.bridgesObs} seen on SAR)` : ''} ${chip(s.bridgesObs ? 'obs' : 'inf')}` : '—'}</dd>
   <dt>Push-back</dt><dd>${s.push ? esc(s.push) + ' ' + chip('inf') : '—'}</dd>
 </dl>
+<div class="occ" hidden></div>
 <div class="model">${esc(s.note || '')}</div>
 <div class="acts"><button data-act="fly">Fly to stand</button><button data-act="close">Close</button></div>`;
     this.renderList(true);
   }
 
+  /** Phase 3: the live part of an open stand card: {occupant, service, next} (js/live/traffic.js standInfo) or null */
+  updateStandLive(i) {
+    const e = this.cardKind === 'stand' ? this.el.card.querySelector('.occ') : null; if (!e) return; const chip = '<span class="srcchip inf" title="inferred (simulated)">inf</span>';
+    const h = i ? `<dl><dt>Occupant</dt><dd>${i.occupant ? esc(i.occupant) : 'none'} ${chip}</dd>${i.service ? `<dt>Service</dt><dd>${i.service === 'cold' ? 'cold: no ground equipment, lights off' : 'turn-round: ground equipment, ' + (i.contact ? 'bridge' : 'stairs and bus')} ${chip}</dd>` : ''}<dt>Next</dt><dd>${i.next ? esc(i.next) + ' ' + chip : 'nothing planned today ' + chip}</dd></dl>` : '';
+    if (e._h !== h) { e._h = h; e.innerHTML = h; e.hidden = !h; }
+  }
+
   // ------------------------------------------------------------ 3D labels
-  updateLabels(items, W, H) { // items: [{hex, x, y, depth, cat, text, sub, sel}]
-    const L = this.labels, seen = new Set();
+  // items: [{hex, x, y, depth, pri, cat, text, sub, sel, dim, obs}] in priority order (js/live/labels.js labelItems)
+  updateLabels(items, W, H) {
+    const L = this.labels, seen = new Set(); this._acBoxes = [];
     if (!this.showLabels) { for (const [, e] of L) e.style.display = 'none'; return; }
-    items.sort((a, b) => (b.sel - a.sel) || (a.depth - b.depth));
-    const boxes = []; let shown = 0;
+    // the selected one first; then a label that is already shown keeps its place against a new one of the same priority
+    items.sort((a, b) => (b.sel - a.sel) || ((a.pri ?? 1) - (b.pri ?? 1)) || (this._on(b.hex) - this._on(a.hex)) || (a.depth - b.depth));
+    const boxes = this._acBoxes; let shown = 0;
     for (const it of items) {
       let e = L.get(it.hex);
-      if (!e) { e = document.createElement('div'); e.dataset.hex = it.hex; e.innerHTML = '<b></b><span></span><em></em>'; this.el.labels.appendChild(e); L.set(it.hex, e); }
+      if (!e) { e = document.createElement('div'); e.dataset.hex = it.hex; e.innerHTML = '<b></b><span></span>'; this.el.labels.appendChild(e); L.set(it.hex, e); e.style.display = 'none'; }
       seen.add(it.hex);
-      const w = it.sub ? 104 : 64, h = it.sub ? 34 : 20;
-      const box = [it.x - w / 2, it.y - h - 16, it.x + w / 2, it.y - 16];
-      const clash = !it.sel && (shown > 60 || boxes.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3]));
-      if (clash || it.x < -60 || it.y < -60 || it.x > W + 60 || it.y > H + 60) { e.style.display = 'none'; continue; }
+      const w = 16 + 7.1 * Math.max(it.text.length, (it.sub || '').length * 0.9), h = it.sub ? 34 : 20;
+      const box = [it.x - w / 2, it.y - h - 14, it.x + w / 2, it.y - 12];
+      const clash = !it.sel && (shown >= 30 || boxes.some(b => b[0] < box[2] + 3 && box[0] < b[2] + 3 && b[1] < box[3] + 2 && box[1] < b[3] + 2));
+      if (clash || (box[1] < 0 && !it.sel) || it.x < -60 || it.y < -20 || it.x > W + 60 || it.y > H + 60) { e.style.display = 'none'; continue; }
       boxes.push(box); shown++;
-      const cls = 'lbl c-' + it.cat + (it.sel ? ' sel' : '') + (it.stale ? ' stale' : '') + (it.sub ? '' : ' mini');
+      const cls = 'lbl c-' + it.cat + (it.sel ? ' sel' : '') + (it.dim ? ' inf' : '') + (it.obs ? ' obs' : '') + (it.sub ? '' : ' mini');
       if (e.className !== cls) e.className = cls;
-      if (e._t !== it.text) { e.firstChild.textContent = it.text; e._t = it.text; }
+      if (e._t !== it.text) { e.firstChild.textContent = it.text; e._t = it.text; e.title = it.obs ? 'observed (ADS-B)' : 'simulated (inferred)'; }
       const sub = it.sub || ''; if (e._s !== sub) { e.children[1].textContent = sub; e._s = sub; }
       e.style.display = '';
       e.style.transform = `translate3d(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px, 0)`;
     }
     for (const [hex, e] of L) if (!seen.has(hex)) { if (e._gone) { e.remove(); L.delete(hex); } else { e.style.display = 'none'; e._gone = true; } } else e._gone = false;
   }
+  _on(hex) { const e = this.labels.get(hex); return e && e.style.display !== 'none' ? 1 : 0; }
 }
 export { CAT_NAME };

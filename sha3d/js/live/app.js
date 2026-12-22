@@ -8,10 +8,13 @@
 // (window.SHA.qa, as sfo3d's window.SFO.qa). Storage prefix 'shalive.'.
 // P2e (relay / modes / UI shell): cfg.mode 'live' | 'snapshot' (js/live/entry.js), the snapshot's recorded reports feed
 // AppEnv; app.hooks.status lets js/live/shell.js own the status pill and clock line; app.cfg / app.mode for extensions.
+// Phase 3 (P3-D): the traffic extension (js/live/traffic.js) hangs on app.hooks: frame() before the scene of a frame is
+// assembled (it moves the aircraft and steps the gate engine), camera(dt) after rig.update, select / follow / tap from the UI
+// and the canvas, reports(list) from the METAR poll. Without traffic no hook is set and everything is as in Phase 2.
 import { initGL, gl, Mesh } from '../gl.js';
 import '../shaders/common.js';
 import '../shaders/ground.js';
-import { Renderer } from '../renderer.js';
+import { Renderer, sunTransmittance } from '../renderer.js';
 import * as GEO from '../geo.js';
 import { Scene } from '../scene.js';
 import { TYPES } from '../aircraft/types.js';
@@ -62,7 +65,7 @@ export async function startApp(cfg) {
   const qPref = store.get('quality', 'auto'); const Q = pickQuality(qPref);
   let lightMode = store.get('light', 'real'), showOthers = store.get('others', true);
   let followMode = null;
-  const ui = new UI(root, { onSelect: () => { }, onView: (v) => view(v), onFollow: () => { }, onSetting: (k, v) => setting(k, v), showOthers: () => showOthers });
+  const ui = new UI(root, { onSelect: (id, fly) => { if (hooks.select) hooks.select(id, fly); }, onView: (v) => view(v), onFollow: (m) => { if (hooks.follow) hooks.follow(m); }, onSetting: (k, v) => setting(k, v), showOthers: () => showOthers });
   ui.root.querySelector('[data-set="light"]').value = lightMode; ui.root.querySelector('[data-set="quality"]').value = qPref; ui.root.querySelector('[data-set="others"]').checked = showOthers;
   ui.setAbout(cfg.about || ''); ui.setAttrib(cfg.attrib || '');
   try {
@@ -97,13 +100,28 @@ export async function startApp(cfg) {
   envCore.rendererNote = 'live.html (WebGL2) renderer: fog = one exponential, one cloud deck (sfo3d old-renderer limits)';
   envCore.setLightMode(lightMode); envCore.attachHud(root);
   let metar = null, env = null, lastSunKey = '', nightF = 0, exposure = 0.45, cloudItems = [], envInfo = null;
+  // Phase 3 (P3-D, review D-6): the sky's own light is drawn and read back from the graphics chip, which stalls the frame. It is
+  // refreshed when the weather changes or the sun has moved SKY_STEP degrees since (at x60 that is every 1-4 s, at x1 minutes);
+  // in between only the direction and colour of the sun, the exposure and the night factor follow, which costs nothing.
+  const SKY_STEP = (el) => (el > 15 ? 1 : el > 5 ? 0.5 : el > -12 ? 0.25 : 2);   // [inf: in the twilight the ambient light changes by at most about 10 % per step]
+  let sky = null;                      // {dir, wx} of the last refresh
+  function expose(E) {                 // exposure, night factor and lamps for the sun's elevation and the cloud cover of `env`
+    const elN = E.sun.elTrue, dark = sstep(2, -10, elN); nightF = sstep(6, -4, elN);
+    exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + sstep(8, 2, elN) * (1 - dark) * 0.25;
+    R.extraCommon = { uNight: nightF, uGroundY: GROUND_Y, uFloodNight: nightF };   // uFloodNight: the objects' apron flood (fix 2, N3)
+    setLightEnv(E, DAY_GAIN / 258); envInfo = { sun: { az: E.sun.az, el: E.sun.el }, metar };
+  }
   function applyEnv(now, force) {
     const E = envCore.update(now, null);
     metar = envCore.summary(); R.envState = E;
     const sp = { az: E.sun.az, el: E.sun.el }, elN = E.sun.elTrue;
-    const key = sp.az.toFixed(1) + ':' + sp.el.toFixed(1) + ':' + (metar ? metar.raw : '') + ':' + E.atm.sigmaSurface.toPrecision(2);
+    const wx = (metar ? metar.raw : '') + ':' + E.atm.sigmaSurface.toPrecision(2) + ':' + E.clouds.map(c => c.cover + c.baseFt).join(), key = sp.az.toFixed(1) + ':' + sp.el.toFixed(1) + ':' + wx;
     if (!force && key === lastSunKey) return; lastSunKey = key;
-    const M = metar; const layers = M ? M.clouds.slice().sort((a, b) => a.ft - b.ft) : [];
+    const d = E.sun.dir, moved = sky ? Math.acos(clamp(d[0] * sky.dir[0] + d[1] * sky.dir[1] + d[2] * sky.dir[2], -1, 1)) / DEG : 999;
+    if (!force && sky && sky.wx === wx && moved < SKY_STEP(elN)) {
+      env.sunDir = d; const T = sunTransmittance(d, env.mie, 30); R.light.sunDir = d; R.light.sunColor = T.map(t => t * env.sunI * (1 - 0.55 * env.cloud[0])); expose(E); return;   // (as js/renderer.js setupSky)
+    }
+    sky = { dir: d, wx }; const M = metar; const layers = M ? M.clouds.slice().sort((a, b) => a.ft - b.ft) : [];
     const COVER = { FEW: 0.14, SCT: 0.4, BKN: 0.68, OVC: 0.95 };
     const cl = layers.filter(c => c.ft >= 100 && E.clouds.some(l => l.cover === c.cover && l.baseFt === c.ft));
     const main = cl.find(c => (c.cover === 'BKN' || c.cover === 'OVC') && c.ft <= 5000) || cl[0];
@@ -123,13 +141,8 @@ export async function startApp(cfg) {
     const floorUp = [0.010, 0.012, 0.018].map(v => v * nf), floorHz = [0.012, 0.011, 0.012].map(v => v * nf);
     R.light.skyUp = R.light.skyUp.map((v, i) => Math.max(v, floorUp[i])); R.light.skyHorizon = R.light.skyHorizon.map((v, i) => Math.max(v, floorHz[i]));
     R.light.ground = R.light.ground.map((v, i) => Math.max(v, floorHz[i] * 0.5));
-    nightF = sstep(6, -4, elN);
-    const dark = sstep(2, -10, elN);
-    exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + sstep(8, 2, elN) * (1 - dark) * 0.25;
-    R.extraCommon = { uNight: nightF, uGroundY: GROUND_Y, uFloodNight: nightF };   // uFloodNight: the objects' apron flood (fix 2, N3)
-    setLightEnv(E, DAY_GAIN / 258);
+    expose(E);
     setClouds(lowSlab ? { H: env.cloud[1], cov: env.cloud[0] } : null);
-    envInfo = { sun: sp, metar: M };
   }
   function setClouds(slab) {
     world.items = world.items.filter(it => !cloudItems.includes(it)); cloudItems = [];
@@ -153,7 +166,7 @@ export async function startApp(cfg) {
   Object.assign(MODEL_SOURCES, cfg.models || {});
   const qaModels = [];
   // ---------------------------------------------------------------- camera and views
-  const rig = new CameraRig(canvas, { heightAt: (x, z) => GEO.groundY(x, z), onTap: () => { }, onUserMove: () => { followMode = null; } });
+  const rig = new CameraRig(canvas, { heightAt: (x, z) => GEO.groundY(x, z), onTap: (x, y) => { if (hooks.tap) hooks.tap(x, y); }, onUserMove: () => { followMode = null; } });
   const A = world.anchors; const G = GROUND_Y;
   const t1 = A.t1 ? A.t1.pos : [600, 180], t2 = A.t2 ? A.t2.pos : [-1220, 220];
   const VIEWS = {
@@ -164,8 +177,9 @@ export async function startApp(cfg) {
     runways: { target: [-170, G, -300], dist: 4300, yaw: 180, pitch: 13, fov: 45 },      // from the south, looking north along both runways
     top: { target: [-250, G, 0], dist: 9800, yaw: 180, pitch: 89, fov: 50 },              // north up
   };
+  let lastView = 'overview';           // (Phase 3: where the camera goes back to when a followed aircraft is gone)
   function view(name) {
-    rig.stopFollow(); followMode = null; if (name !== 'tower') rig.leaveTower();
+    lastView = name; rig.stopFollow(); followMode = null; if (name !== 'tower') rig.leaveTower();
     const V = VIEWS[name];
     if (V) rig.flyTo({ target: V.target.slice(), dist: V.dist, yaw: V.yaw * DEG, pitch: V.pitch * DEG, fov: V.fov * DEG });
     else if (name === 'tower' && A.tower) {
@@ -201,10 +215,12 @@ export async function startApp(cfg) {
     if (k === 'light') { lightMode = v; store.set('light', v); envCore.setLightMode(v); applyEnv(Date.now(), true); }
     else if (k === 'quality') { store.set('quality', v); location.reload(); }
     else if (k === 'others') { showOthers = v; store.set('others', v); }
+    else if (k === 'traffic') { store.set('traffic', v); const u = new URL(location.href); u.searchParams.delete('traffic'); location.href = u.href; if (u.href === location.href) location.reload(); }
+    else if (k === 'repflights') { store.set('repflights', v); if (app.traffic) app.traffic.setDay(app.traffic.day(), app.traffic.t()); }
   }
   // ---------------------------------------------------------------- data (Phase 2: METAR through the relay only)
-  if (cfg.relay) {
-    const wx = async () => { const L = await fetchMetarList(); if (L) { envCore.setReports(L); applyEnv(Date.now(), false); } };
+  if (cfg.relay && !(cfg.relayInfo && cfg.relayInfo.features && cfg.relayInfo.features.metar === false)) {   // (a relay started with --no-metar answers 502)
+    const wx = async () => { const L = await fetchMetarList(); if (L) { envCore.setReports(L); applyEnv(Date.now(), false); if (hooks.reports) hooks.reports(L); } else if (hooks.reports) hooks.reports([]); };
     wx(); setInterval(wx, RELAY.metarPollMs);
   }
   ui.emptyText = 'No traffic yet. Open ADS-B does not cover Hongqiao; simulated traffic (labelled inferred) comes in Phase 3.';
@@ -239,7 +255,7 @@ export async function startApp(cfg) {
   function floodUniforms(items) {
     if (!floodOn) return;
     for (const it of items) {
-      if (!FLOOD_PROGS.has(it.prog) || (it.uniforms && floodWrapped.has(it.uniforms))) continue;
+      if (!FLOOD_PROGS.has(it.prog) || it.shadowOnly || it.ownFlood || (it.uniforms && floodWrapped.has(it.uniforms))) continue;
       const add = it.noFlood ? (it.nightAmb ? { ...floodOff, uObjNightAmb: it.nightAmb } : floodOff) : floodOn, u = it.uniforms;
       const w = typeof u === 'function' ? () => Object.assign(Object.create(u() || null), add) : Object.assign(Object.create(u || null), add);
       floodWrapped.add(w); it.uniforms = w;
@@ -251,9 +267,11 @@ export async function startApp(cfg) {
     const tp = performance.now(); const wall = (tp - last) / 1000; const dt = Math.min(wall, 0.1); last = tp; simT += dt;
     const now = Date.now();
     try {
-      rig.update(dt);
-      if ((tEnv += wall) > 30) { tEnv = 0; applyEnv(now, false); }
+      if (hooks.frame) hooks.frame(now, dt);           // (Phase 3: traffic; it also asks for the environment, in sim time)
+      rig.update(dt); if (hooks.camera) hooks.camera(dt);
+      if (!hooks.frame && (tEnv += wall) > 30) { tEnv = 0; applyEnv(now, false); }
       const cam = rig.camera(); camPos = cam.pos; setLightViewer(camPos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H || canvas.height || 720)); setLightFrame(simT);
+      if (hooks.view) hooks.view(cam);                  // (Phase 3: what this frame can see)
       const fr = scene.frame(simT, cam.pos); floodUniforms(fr.items);
       post.exposure = exposure;
       R.render(fr, cam, simT, post); scene.commit(); R.present(canvas.width, canvas.height);
@@ -304,7 +322,7 @@ export async function startApp(cfg) {
     clearModels() { for (const a of qaModels.splice(0)) { const i = scene.aircraft.indexOf(a); if (i >= 0) scene.aircraft.splice(i, 1); } },
     info: () => ({ world: world.info, anchors: world.anchors, quality: Q.name, extensions: extensions().map(e => e.name), runways: GEO.RUNWAYS.map(r => ({ id: r.id, hdg: r.hdg, len: +r.len.toFixed(1), width: r.width })) }),
   };
-  const app = { R, scene, rig, ui, world, view, applyEnv, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
+  const app = { R, scene, rig, ui, world, view, lastView: () => lastView, applyEnv, flood: floodOn, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
     cfg, mode: cfg.mode, hooks, quality: Q };
   window.SHA = app;
   // extensions: start hooks (live systems), per-frame items and lights

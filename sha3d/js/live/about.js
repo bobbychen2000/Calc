@@ -6,23 +6,63 @@
 // docs/phase1/*.md (sources_sim.md s.3.1, standards_refs.md, observed_elsewhere.md attribution), docs/PLAN.md s.2 and
 // sfo3d docs/ATTRIBUTION_models.md. Other packages may append their own section (e.g. terminals: buildings); the shell
 // (js/live/shell.js) moves the tail (Not included, Controls, closing notice) to the end after they did.
+// Phase 3 (P3-D): while the simulated traffic runs, js/live/traffic.js calls trafficAbout(el, info): the lead statement and the
+// mode line then say what is on the screen, and a "Simulated traffic" section (design s.6.1, s.8) is added. Without traffic
+// (?traffic=0) the panel is the Phase 2 one.
 const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const CCBY = A('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0');
 const ODBL = A('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** One line about the current mode (also used by the status pill tooltip). */
-export function modeLine({ mode, relay, relayInfo, relayWanted, relayError, snapshot }) {
+export function modeLine({ mode, relay, relayInfo, relayWanted, relayError, snapshot, traffic = false }) {
   if (mode === 'live' && relay) {
     const f = (relayInfo && relayInfo.features) || {};
     return `<b>Live</b> through the local relay: ZSSS weather (METAR / TAF) ${f.metar ? 'on' : 'off'}; observed ADS-B (adsb.lol) ${f.adsb ? 'on, at most one request per 180 s' : 'off'}.`;
   }
   if (mode === 'snapshot') {
     const t = snapshot && snapshot.nowUtc ? snapshot.nowUtc.replace('T', ' ').replace(':00Z', 'Z') : '';
-    return `<b>Snapshot</b> (static, no network): recorded ZSSS weather at ${esc(t)} (${(snapshot && snapshot.metars || []).length} METARs, ${(snapshot && snapshot.tafs || []).length} TAF), no traffic.` +
+    return `<b>Snapshot</b> (static, no network): recorded ZSSS weather at ${esc(t)} (${(snapshot && snapshot.metars || []).length} METARs, ${(snapshot && snapshot.tafs || []).length} TAF), ${traffic ? 'simulated traffic of that day; other recorded days in the time bar' : 'no traffic'}.` +
       (relayWanted ? ` <span class="warn">The relay was requested but did not answer${relayError ? ' (' + esc(relayError) + ')' : ''}.</span>` : '');
   }
+  if (traffic) return '<b>Wall clock</b> without a relay: no live weather (clear default, default runway direction), simulated traffic.';
   return '<b>Static scene</b> on the wall clock: no relay, so no live weather (clear default) and no traffic.';
+}
+
+/** Phase 3: rewrite the About panel for the running simulation. info: {inputs (SHA_SIM_INPUTS), mode, days: [...], identityDays} */
+export function trafficAbout(el, info = {}) {
+  const I = info.inputs || {}, P = I.params || {}; const inf = '<span class="srcchip inf">inf</span>', obs = '<span class="srcchip obs">obs</span>';
+  const lead = el.querySelector('.note-strong');
+  if (lead) lead.innerHTML = `<b>All Hongqiao traffic here is simulated and inferred, not observed.</b> Open ADS-B receivers do not cover Hongqiao:
+in three full days of the open adsb.lol archive (8, 10 and 12 November 2026) none of its about 780 daily movements was seen. Every aircraft
+is generated from published facts and stated rules and labelled ${inf}. No flight number or registration is invented. The rare aircraft
+seen live near Shanghai (only with the relay's ADS-B option) would be ${obs}.`;
+  const sec = document.createElement('section'); sec.id = 'about-traffic';
+  sec.innerHTML = `
+<h4>Simulated traffic</h4>
+<ul>
+<li><b>Day plan</b> ${inf}: about 800 movements a day (CAAC airport statistics; winter 2026/27 season plan from a news report). The spread over the hours
+follows the archived departures and arrivals of the far airports; airlines and types follow the mix seen there. Nobody publishes
+Hongqiao's own stand and runway use, so stands, taxi routes, runways, push-backs and times are inferred.</li>
+<li><b>What a label says:</b> <i>CES · A321</i> = airline and type only ${inf}. <span class="srcchip pub">published</span> = a flight number from a
+published airport schedule of that date (Hong Kong, Taipei Songshan). <span class="srcchip oe">obs elsewhere</span> = the flight was seen by open ADS-B outside
+the Shanghai coverage gap; its time at Hongqiao is inferred (only in a local copy that has the observation files).</li>
+<li><b>Runway direction</b> ${inf}: the rule below, applied to the reports as they would have arrived (12 min after their receipt); after a change, aircraft
+close to their runway still use the old direction.</li>
+<li><b>NOTAMs</b> in force 2026-11-02 07:06Z (summary of that date); later NOTAMs are not known. Used: the night closure of 18L/36R, closed taxiway
+links, a closed stand, the first rapid exits.</li>
+<li><b>Night:</b> nothing is scheduled between 01:00 and 06:00; parked aircraft are dark, without ground equipment, their bridges docked ${inf}.</li>
+<li><b>Overflow:</b> when a terminal side is full, aircraft park on the other side's remote stands; their card says so ${inf}.</li>
+<li><b>Pictures:</b> C919 and C909 are drawn with an Airbus A320 and a Bombardier CRJ900 until their own models exist. Few liveries of
+Chinese airlines are drawn; the others wear approximate airline colours without titles ${inf}. The push-back tractor and all ground equipment are ${inf}.
+Flaps and spoilers do not move on the detailed models.</li>
+<li>Two devices that show the same plan code, commit code and count (last line of the note above the list) show the same traffic. This is tested in Chromium and in
+Node; agreement with Safari's JavaScript engine (JavaScriptCore) is untested.</li>
+<li>Sources of the plan: ${(I.attribution || []).map(esc).join('. ')}. Airlines and routes: Virtual Radar Server standing data (CC0 1.0); aircraft types: Mictronics
+aircraft database (ODC-By 1.0).</li>
+</ul>`;
+  const h = [...el.querySelectorAll('h4')].find(x => /Weather and runway/.test(x.textContent)); if (h) h.before(sec); else el.appendChild(sec);
+  const c = [...el.querySelectorAll('h4')].find(x => /Controls/.test(x.textContent)); if (c && c.nextElementSibling) c.nextElementSibling.innerHTML += ' Tap an aircraft, its label or its row for its card, then Follow or Chase. Time: space = play / pause, [ ] = slower / faster, L = back to the start mode.';
 }
 
 export function aboutHtml(info = {}) {

@@ -9,9 +9,14 @@
 //     --adsb; the relay itself asks adsb.lol at most once per 180 s): window.SHA.observed;
 //   - stand labels (projected every 100 ms, nearest first, overlaps hidden), the stand card, stands in the list search;
 //   - the Observed / Inferred legend (default lines + whatever other packages added), the About panel's closing notice.
+// Phase 3 (P3-D, docs/phase3/design.md s.6): while the simulated traffic runs (app.traffic, js/live/traffic.js) the pill and
+// the clock follow the sim clock, the runway line is the simulator's own R(t) (SHA.sim.runway), the note carries the identity
+// line and the plan / commit hashes, the rule switch decides the day again, and an open stand card shows the occupant.
 import { registerExtension } from './ext.js';
 import { RELAY, fetchTaf, fetchAdsb } from './relay.js';
 import { modeLine } from './about.js';
+import { dayShort } from './time_bar.js';
+import { isPhone } from './ui.js';
 import { decode as decodeZsss, runwayMode, windText, RULES } from '../env/wx/metar_zsss.js';
 import { TZ } from '../env/clock.js';
 import { STAND_CAM, standCamWedge, standCamClearance, standCamNearList } from './gate_system.js';   // (fix round 2, N1) the stand camera, defined once
@@ -49,7 +54,8 @@ function legendLines(app) {
   if (names.has('terminals')) L.push(['buildings', '<b>Buildings:</b> outlines from OpenStreetMap <span class="srcchip obs">obs</span>; heights, forms, facades, the tower form <span class="srcchip inf">inf</span>. At night, the dim glow on the roofs, the city blocks and the built-up land beyond the detailed area is <span class="srcchip inf">inf</span>.']);
   else L.push(['buildings', '<b>Buildings:</b> outlines from OpenStreetMap <span class="srcchip obs">obs</span>; heights <span class="srcchip inf">inf</span>.']);
   L.push(['weather', '<b>Weather:</b> the ZSSS METAR <span class="srcchip obs">obs</span> (live via the relay, or recorded in a snapshot); the runway direction in use <span class="srcchip inf">inf</span>.']);
-  L.push(['traffic', '<b>Traffic:</b> none yet. Simulated aircraft will be <span class="srcchip inf">inf</span>; ADS-B positions <span class="srcchip obs">obs</span>.']);
+  L.push(['traffic', app.traffic ? '<b>Traffic:</b> simulated from a day plan <span class="srcchip inf">inf</span>: every position, stand, taxi route and runway is inferred. Real identities appear only on days with flights observed elsewhere (open ADS-B outside the Shanghai coverage gap): <span class="srcchip oe">obs elsewhere</span>, time at Hongqiao inferred. No registration is invented.'
+    : '<b>Traffic:</b> none yet. Simulated aircraft will be <span class="srcchip inf">inf</span>; ADS-B positions <span class="srcchip obs">obs</span>.']);
   // (fix round 1) night scenes must not pass for the real airfield: runway / taxiway lights, stop bars and RGLs are Phase 5
   L.push(['lighting', '<b>Airfield lighting:</b> not modelled yet (Phase 5): no runway or taxiway lights, stop bars or approach lights at night. The apron glow (brighter near the masts; it also lights the aircraft, vehicles and jet bridges on the apron), the floodlight-mast lamps and the lit signs are <span class="srcchip inf">inf</span>.']);
   return L;
@@ -77,10 +83,24 @@ function rwyText(m) {
 }
 
 function noteUpdate(app) {
-  const t = [S.wxLine, S.rwyLine].filter(Boolean).join('\n');
+  const t = [S.wxLine, S.rwyLine, S.dayLine].filter(Boolean).join('\n');
   app.ui.setNote(t);
 }
+// (Phase 3) the simulator's runway state at the shown instant: report latency, start anchor, NOTAM closures (design s.6.1)
+function rwyTextSim(m) {
+  const arr = m.arr.length ? 'arr ' + m.arr.join(' ') : 'no arrivals', dep = m.dep.length ? 'dep ' + m.dep.join(' ') : 'no departures'; const r = m.report && /\b(\d{6})Z\b/.exec(m.report.raw || '');
+  return `Runway in use (inferred): ${m.flow} flow · ${arr} · ${dep}${m.closed && m.closed.length ? ' · closed (NOTAM): ' + m.closed.join(' ') : ''}${r ? ` · ${m.rule === 'intowind' ? 'into-the-wind rule' : 'tail-wind rule'}, METAR ${r[1].slice(2)}Z` : ' · no METAR: default direction'}`;
+}
+const hash6 = (h) => String(h || '').slice(0, 6);
+function trafficLines(app) {
+  const m = app.traffic.runway(), h = app.traffic.hashes(); if (!m) { S.dayLine = ''; return false; }
+  const key = [m.dir, m.arr.join(), m.dep.join(), m.rule, m.closed && m.closed.join(), m.report && m.report.raw].join('|');
+  if (S.rwyKey !== key) { const changed = !S.rwy || S.rwy.dir !== m.dir; S.rwy = m; S.rwyKey = key; S.rwyLine = rwyTextSim(m); if (changed) { try { window.dispatchEvent(new CustomEvent('sha:runway', { detail: m })); } catch (e) { } } }
+  S.dayLine = `${app.traffic.dayLine()}${h ? `\nplan ${hash6(h.plan)} · commit ${hash6(h.commit)} (${h.n} movements)` : ''}`;
+  return true;
+}
 function computeRunway(app, force) {
+  if (app.traffic) { if (force) S.rwyKey = null; if (trafficLines(app)) noteUpdate(app); return; }
   const E = app.envCore; const st = E.state; if (!st) return;
   const m = runwayMode(E.reports || [], { rule: S.rule, tMs: st.tEnv });
   const key = m.dir + m.arr.join() + m.dep.join() + (m.report ? m.report.raw : '') + S.rule;
@@ -91,11 +111,29 @@ function computeRunway(app, force) {
   if (changed || force) { try { window.dispatchEvent(new CustomEvent('sha:runway', { detail: m })); } catch (e) { } }
 }
 
+// (Phase 3, design s.6.2) pill texts by the sim clock's mode; every title says that the traffic is simulated
+function trafficStatus(app, TR, M, st, mi, cfg) {
+  const ui = app.ui, C = TR.clock, t = TR.t(), day = TR.day(); const d = day ? dayShort(day) : ''; const SIM = 'Every aircraft is simulated from a day plan (inferred); open ADS-B does not cover Hongqiao.';
+  const met = M ? 'METAR ' + (M.raw.split(' ').find(x => /^\d{6}Z$/.test(x)) || '').slice(2) : 'no METAR'; const noMetar = cfg.relayInfo && cfg.relayInfo.features && cfg.relayInfo.features.metar === false;
+  if (C.mode === 'live') {
+    const obs = S.observed && S.observed.enabled ? ` · ${S.observed.ac.length} observed` : '';
+    if (cfg.relay && M) ui.setStatus({ state: 'live', text: 'Live weather · simulated traffic', sub: met + obs, title: `${SIM} Weather: ZSSS METAR / TAF through the local relay${S.observed && S.observed.enabled ? '; observed ADS-B on (adsb.lol, at most one request per 180 s)' : '; observed ADS-B off'}.` });
+    else if (cfg.relay) ui.setStatus({ state: 'wait', text: 'No live weather · simulated traffic', sub: (noMetar ? 'relay without METAR' : 'no METAR yet') + obs, title: `${SIM} ${noMetar ? 'The relay runs without METARs' : 'The relay has no ZSSS METAR yet'}: clear default weather and default runway direction.` });
+    else ui.setStatus({ state: 'wait', text: 'No live weather · simulated traffic', sub: 'no relay', title: `${SIM} No relay: clear default weather and default runway direction.` });
+  } else if (C.mode === 'snapshot') {
+    ui.setStatus({ state: mi.relayWanted && !cfg.relay ? 'err' : 'snap', text: C.speed ? `Snapshot ▶ ×${C.speed}` : 'Snapshot · ' + d, sub: 'simulated traffic' + (mi.relayWanted && !cfg.relay ? ' · relay offline' : ''),
+      title: `${SIM} Snapshot: recorded ZSSS weather of ${d}, no network.` + (mi.relayWanted && !cfg.relay ? ' The relay was requested (?relay=1) but did not answer' + (mi.relayError ? ' (' + mi.relayError + ')' : '') + '.' : '') });
+  } else ui.setStatus({ state: 'snap', text: `Replay ${C.speed ? '×' + C.speed : 'paused'} · ${d}`, sub: 'simulated traffic' + (TR.recordedDay() ? '' : ' · no recorded weather'),
+    title: `${SIM} ${TR.recordedDay() ? `Replay of ${d} with that day's recorded ZSSS weather.` : `No ZSSS weather is recorded for ${d}: clear default sky and default runway direction.`}` });
+  ui.el.status.dataset.sim = '1';
+}
+
 function status(app, now) {
   const ui = app.ui, cfg = app.cfg || {}, mi = cfg.modeInfo || {}, st = app.envCore.state;
   const M = app.envCore.summary();
-  const tShown = cfg.mode === 'snapshot' && st ? st.tEnv : now;
-  if (cfg.mode === 'live' && cfg.relay) {
+  const TR = app.traffic || null; const tShown = TR ? TR.t() : cfg.mode === 'snapshot' && st ? st.tEnv : now;
+  if (TR) trafficStatus(app, TR, M, st, mi, cfg);
+  else if (cfg.mode === 'live' && cfg.relay) {
     const age = M && st && st.wx && st.wx.ageMin != null ? Math.round(st.wx.ageMin) : null;
     const obs = S.observed && S.observed.enabled ? ` · ${S.observed.ac.length} observed` : '';
     ui.setStatus({ state: 'live', text: 'Live weather', sub: (M ? 'METAR ' + M.raw.split(' ').find(t => /^\d{6}Z$/.test(t))?.slice(2) : 'no METAR yet') + obs,
@@ -119,12 +157,14 @@ function status(app, now) {
     const tr = (d.trend || []).map(g => g.kind).join(' ');
     S.wxLine = `${d.type || 'METAR'} ${tt} (observed): ${wx}${d.temp_c != null ? ' · ' + d.temp_c + '/' + d.dew_c + ' °C' : ''}${tr ? ' · trend ' + tr + ' not applied' : ''}`;
   } else S.wxLine = st && st.wx && st.wx.forecast ? 'Weather: TAF forecast (no current METAR)' : 'Weather: no report (clear default sky)';
+  if (TR) trafficLines(app);
   noteUpdate(app);
+  if (TR && ui.cardKind === 'stand' && S.sel) { const s = S.byName.get(S.sel), i = TR.standInfo(S.sel); ui.updateStandLive(i ? { ...i, contact: s && s.contact } : null); }
   ui.setClock(new Date(tShown), wx + app.envCore.clockNote());
   // integration fix round 3: also when a new METAR list arrives (live mode with ?t= keeps tEnv fixed, so the runway line
   // stayed at "no METAR: default direction" until 30 s of wall clock had passed)
   const rep = app.envCore.reports;
-  if (st && (!S.tRwy || now - S.tRwy > 30000 || S.rwyEnvT !== st.tEnv || S.rwyRep !== rep)) { S.tRwy = now; S.rwyEnvT = st.tEnv; S.rwyRep = rep; computeRunway(app, false); }
+  if (!TR && st && (!S.tRwy || now - S.tRwy > 30000 || S.rwyEnvT !== st.tEnv || S.rwyRep !== rep)) { S.tRwy = now; S.rwyEnvT = st.tEnv; S.rwyRep = rep; computeRunway(app, false); }
 }
 
 // ------------------------------------------------------------------------------------------------ stand labels
@@ -180,9 +220,10 @@ function flyToStand(app, s) {
 }
 function selectStand(app, name, fromLabel = false, fly = false) {
   const s = S.byName.get(String(name)); if (!s) { app.ui.renderStandCard(null); S.sel = null; return false; }
+  if (app.traffic) app.traffic.select(null);
   S.sel = s.name; app.ui.renderStandCard(s);
-  if (fly || !fromLabel) { flyToStand(app, s); if (matchMedia('(max-width: 760px)').matches) app.ui.el.card.classList.add('compact'); }   // phone: keep the stand in view
-  if (app.ui.sheet === 'open' && matchMedia('(max-width: 760px)').matches) app.ui.setSheet('peek');
+  if (fly || !fromLabel) { flyToStand(app, s); if (isPhone()) app.ui.compact(true); }   // phone: keep the stand in view
+  if (app.ui.sheet === 'open' && isPhone()) app.ui.setSheet('peek');
   return true;
 }
 
@@ -196,15 +237,17 @@ registerExtension({
     S.stands = standRecords(app.data); S.byName = new Map(S.stands.map(s => [s.name, s]));
     ui.setStands(S.stands);
     ui.onStand = (name, fromLabel, fly) => selectStand(app, name, fromLabel, fly);
-    ui.emptyText = cfg.mode === 'snapshot' ? 'No traffic in this snapshot. Open ADS-B does not cover Hongqiao; simulated traffic (labelled inferred) comes in Phase 3. Search a stand number to find it.'
+    app.shell = { closeStand: () => { if (S.sel) { S.sel = null; ui.renderStandCard(null); } } };
+    if (app.traffic) ui.emptyText = 'No aircraft here at this time. All traffic is simulated (inferred). Search a stand number to find it.';
+    else ui.emptyText = cfg.mode === 'snapshot' ? 'No traffic in this snapshot. Open ADS-B does not cover Hongqiao; simulated traffic (labelled inferred) comes in Phase 3. Search a stand number to find it.'
       : 'No traffic yet. Open ADS-B does not cover Hongqiao; simulated traffic (labelled inferred) comes in Phase 3. Search a stand number to find it.';
     ui.renderList(true, []);
     // settings: runway rule
-    ui.onExtraSetting = (k, v) => { if (k === 'rwyrule' && RULES[v]) { S.rule = v; store.set('rwyrule', v); computeRunway(app, true); } };
+    ui.onExtraSetting = (k, v) => { if (k === 'rwyrule' && RULES[v]) { S.rule = v; store.set('rwyrule', v); if (app.traffic) app.traffic.setRule(v); computeRunway(app, true); } };
     // legend and About (the closing notice after the other packages' sections; the mode line refreshed)
     setupLegend(app);
     const ab = ui.el.about; const tail = ab.querySelector('.about-tail'); if (tail) ab.appendChild(tail);
-    const ml = ab.querySelector('#about-mode'); if (ml && cfg.modeInfo) ml.innerHTML = modeLine(cfg.modeInfo);
+    const ml = ab.querySelector('#about-mode'); if (ml && cfg.modeInfo) ml.innerHTML = modeLine({ ...cfg.modeInfo, traffic: !!app.traffic });
     ui.el.attrib.addEventListener('click', e => { if (e.target.closest('[data-about]')) { e.preventDefault(); ui.toggle(ui.el.about); } });
     // status / clock / runway
     app.hooks.status = (now) => status(app, now);
@@ -220,7 +263,7 @@ registerExtension({
     }
     // API for the traffic phase and QA
     app.runwayMode = () => S.rwy; window.SHA.runwayMode = app.runwayMode;
-    app.setRunwayRule = (r) => { if (!RULES[r]) return false; S.rule = r; store.set('rwyrule', r); if (sel) sel.value = r; computeRunway(app, true); return true; };
+    app.setRunwayRule = (r) => { if (!RULES[r]) return false; S.rule = r; store.set('rwyrule', r); if (sel) sel.value = r; if (app.traffic) app.traffic.setRule(r); computeRunway(app, true); return true; };
     Object.assign(app.qa, {
       selectStand: (n, fly = true) => selectStand(app, n, !fly, fly),
       closeCard: () => { S.sel = null; ui.renderStandCard(null); return true; },

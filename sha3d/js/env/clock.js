@@ -78,17 +78,20 @@ export class DataClock {
   setDataNow(dataNow, wall = Date.now()) { if (Number.isFinite(dataNow)) this.anchor = { dataNow, wall }; }
   setLightMode(m) { this.lightMode = m || 'real'; }
   /** Traffic time on screen (ms). */
+  // (Phase 3 P3-D) with the simulated traffic running, `traffic` is its clock (js/live/sim_clock.js): it also decides the
+  // instant in snapshot mode, and `replayed` says that this is not the wall clock
   trafficTime(wall = Date.now()) {
+    if (this.traffic && this.traffic.simClock) return this.traffic.displayTime(wall);
     if (this.mode === 'snapshot') return this.snapshotNow;
     const disp = this.traffic && this.traffic.displayTime ? this.traffic.displayTime(wall) : wall;
     if (this.mode === 'replay' && this.anchor) return this.anchor.dataNow + (disp - this.anchor.wall) * this.replaySpeed;
     return disp;
   }
-  /** {tEnv, tTraffic, mode, overridden, lightMode} */
+  /** {tEnv, tTraffic, mode, overridden, lightMode, replayed (Phase 3: the sim clock is not the wall clock)} */
   now(wall = Date.now()) {
     const tTraffic = this.trafficTime(wall);
     let tEnv = this.overrideT != null ? this.overrideT : tTraffic, mode = this.mode, overridden = this.overrideT != null;
     if (this.lightMode && this.lightMode !== 'real') { const L = lightModeTime(this.lightMode, tEnv); if (L.mode !== 'real') { tEnv = L.t; overridden = true; } }
-    return { tEnv, tTraffic, mode, overridden, lightMode: this.lightMode };
+    return { tEnv, tTraffic, mode, overridden, lightMode: this.lightMode, replayed: !!(this.traffic && this.traffic.simClock && this.traffic.replayed) };
   }
 }

@@ -45,15 +45,24 @@ export class AppEnv {
   setDataNow(ms, wall = Date.now()) { if (ms != null) this.clock.setDataNow(ms, wall); }
   setLightMode(m) { this.clock.setLightMode(m); }
   /** Relay JSON list [{obsTime, receiptTime, rawOb}] (ignored while a preset / ?metar= pins the report). */
-  setReports(list) { if (!this.forced && Array.isArray(list) && list.length) this.reports = list; }
+  setReports(list) { if (this.forced || !Array.isArray(list) || !list.length) return; this.liveReports = list; if (!this.dayReports) this.reports = list; }
+  /** (Phase 3 P3-D, design s.1.4) the recorded reports of the day the sim clock shows, or null = back to the live / snapshot
+   *  list. While set, the relay's 60 s poll (setReports) only updates the live list, so a replayed day keeps its own weather. */
+  setDayReports(list) {
+    if (this.forced) return; if (!this.baseReports) this.baseReports = this.reports;
+    this.dayReports = Array.isArray(list) ? list.map(r => ({ raw: r.rawOb || r.raw, obsTime: r.obsTime, receiptTime: r.receiptTime || null })) : null;
+    this.reports = this.dayReports || this.liveReports || this.baseReports;
+  }
   setTaf(t) { if (t) this.taf = t.rawTAF || t; }
   /** EnvState at wall time `wall` (observedFlow: js/live/stats.js runwayConfig of the traffic events). */
   update(wall = Date.now(), observedFlow = null) {
     const c = this.clock.now(wall);
     // snapshot: the latest TAF issued at or before min(t_env, snapshot time) (never one issued after the snapshot: Q8)
     if (this.snapshotMode) { const x = snapshotTafAt(Math.min(c.tEnv, this.snapshotNow ?? c.tEnv)); this.taf = x ? x.raw : null; }
-    this.state = buildEnvState(c.tEnv, { mode: c.mode, overridden: c.overridden || !!this.preset, reports: this.reports, taf: this.taf,
-      live: this.forced || (c.mode === 'live' && !c.overridden), observedFlow, rwyOverride: this.rwyOverride, groundY: this.groundY, prev: this.state });
+    // (a replayed day has its own METARs; the relay's TAF is today's)
+    const taf = this.dayReports && !this.snapshotMode ? null : this.taf;
+    this.state = buildEnvState(c.tEnv, { mode: c.mode, overridden: c.overridden || !!this.preset, reports: this.reports, taf,
+      live: this.forced || (c.mode === 'live' && !c.overridden && !c.replayed), observedFlow, rwyOverride: this.rwyOverride, groundY: this.groundY, prev: this.state });
     this.state.tTraffic = c.tTraffic; this.state.lightMode = c.lightMode;
     if (this.hudEl) this.renderHud();
     return this.state;

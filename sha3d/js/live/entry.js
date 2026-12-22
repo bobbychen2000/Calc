@@ -10,14 +10,15 @@
 //               text), observed ADS-B only if the relay runs with --adsb. (?mode=live without a relay: wall clock, no
 //               weather - the Phase 2 core behaviour, kept for QA.)
 //   'snapshot'  static, no network at all: the recorded METARs / TAF of data/sha_snapshot.js at its instant (window.
-//               SHA_SNAPSHOT.now; ?t= still overrides the environment time) and its traffic set (empty in Phase 2; a
-//               replay set of simulated, inferred traffic comes in Phase 3).
+//               SHA_SNAPSHOT.now; ?t= still overrides the environment time); the traffic is simulated from the day plan of
+//               the snapshot's operating day (js/live/traffic.js, Phase 3).
 //   'auto'      'live' when the relay answers, else 'snapshot'.
 import { startApp } from './app.js';
 // extension files (one per parallel package; each registers itself with js/live/ext.js)
 import './markings.js';
 import './gates.js';
 import './terminals.js';
+import { prepareTraffic } from './traffic.js';   // Phase 3 (P3-D): simulated traffic (off: ?traffic=0, window.SHA_TRAFFIC_DEFAULT = false, ?park=)
 import './shell.js';            // UI shell (P2e): legend, stand labels / cards, runway mode, status, observed ADS-B
 import { detectRelay, relayState } from './relay.js';
 import { aboutHtml, attribHtml } from './about.js';
@@ -43,6 +44,7 @@ function b64ToBuf(s) { const bin = atob(s); const u = new Uint8Array(bin.length)
     else models[k] = (window.SHA_MODEL_BASE || '../sfo3d/data/models/') + k + (window.SHA_MODEL_EXT || '.sfom');
   }
   const modeInfo = { mode, want, relay, relayInfo, relayWanted: relayState.wanted, relayError: relayState.error, snapshot };
+  try { prepareTraffic({ mode, relay, relayInfo, snapshot }); } catch (e) { console.warn('[traffic] early start', e); }   // (the day is read or decided while the scene is being built)
   const app = await startApp({ mode, relay, relayInfo, snapshot, modeInfo, airport, stands: window.SHA_STANDS || null, taxigraph: window.SHA_TAXIGRAPH || null, s2: window.SHA_GROUND_S2 || null,
     models, about: aboutHtml({ ...modeInfo, s2: !!window.SHA_GROUND_S2 }), attrib: attribHtml({ mode }) });
   window.__shaReady = true;
