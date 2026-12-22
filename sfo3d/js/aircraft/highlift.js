@@ -111,7 +111,7 @@ export function measureRow(row, M, W = partsOf(M.pos, M.zone, M.idx, M.nv)) {
   const ti = (z) => i0.te + si * (z - zi0), to = (z) => o0.te + so * (z - zo0), ck = lerp(o0.c, o1.c, (zk - zo0) / (zo1 - zo0)), co = lerp(o0.c, o1.c, (zo - zo0) / (zo1 - zo0)); const [cu, cl, ch] = q.c, w = q.in ?? 1, g = 0.012;
   const a = q.ang, el = [], A = [[0, 0], [0.12, 0], [0.35, a[0]], [0.66, a[1]], [1, a[2]]], F = [[0, 0], [0.12, 0], [0.35, 0.5], [0.66, 0.85], [1, 1]];
   el.push({ k: 'flap', z: [za, zk - g], up: [ti(za) + cu * ck * w, ti(zk) + cu * ck * w], lo: [ti(za) + cl * ck * w, ti(zk) + cl * ck * w], ang: A, fow: F }, { k: 'flap', z: [zk + g, zo], up: [to(zk) + cu * ck, to(zo) + cu * co], lo: [to(zk) + cl * ck, to(zo) + cl * co], ang: A, fow: F });
-  for (const [s0, s1] of q.spl || []) { const inb = s1 * b < zk + 0.3, z = [Math.max(s0 * b, inb ? za : zk + g), Math.min(s1 * b, inb ? zk - g : zo)], h = (x) => (inb ? ti(x) + ch * ck * w : to(x) + ch * lerp(ck, co, (x - zk) / (zo - zk))); el.push({ k: 'spoiler', z, hinge: [h(z[0]), h(z[1])], max: 50 }); }
+  for (const [s0, s1] of q.spl || []) { const inb = (s0 + s1) / 2 * b < zk, z = [Math.max(s0 * b, inb ? za + 0.05 : zk + 0.15), Math.min(s1 * b, inb ? zk - 0.15 : zo)], h = (x) => (inb ? ti(x) + ch * ck * w : to(x) + ch * lerp(ck, co, (x - zk) / (zo - zk))); el.push({ k: 'spoiler', z, hinge: [h(z[0]), h(z[1])], max: 50 }); }
   for (const [s0, s1, m] of q.slat || []) { const z = [s0 * b, s1 * b], e0 = E(z[0] + 0.3), e1 = E(z[1] - 0.3), em = E((z[0] + z[1]) / 2); if (!e0 || !e1 || !em || Math.abs((e0.le + e1.le) / 2 - em.le) > 0.12) { if (em) (row.notes || (row.notes = [])).push(`slat ${z[0].toFixed(1)}: the leading edge is not straight there`); continue; } const s = (e1.le - e0.le) / (z[1] - z[0] - 0.6), le = (x) => e0.le + s * (x - z[0] - 0.3), c = (x) => lerp(e0.c, e1.c, (x - z[0] - 0.3) / (z[1] - z[0] - 0.6)) * (m || 1); const sl = q.sl || [18, 22, 27]; el.push({ k: 'slat', z, up: z.map(x => le(x) - 0.135 * c(x)), lo: z.map(x => le(x) - 0.085 * c(x)), ang: [[0, 0], [0.12, sl[0]], [0.35, sl[0]], [0.66, sl[1]], [1, sl[2]]] }); }
   return { ...row, x: [xa - 0.1, xb + 0.1], z0, el };
 }
@@ -136,7 +136,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const x0 = Math.min(pos[a * 3], pos[b * 3], pos[c * 3]), x1 = Math.max(pos[a * 3], pos[b * 3], pos[c * 3]); if (x1 < xs[0] || x0 > xs[1]) continue;
       const B = W.box.get(r), dz = B[5] - B[2], dx = B[3] - B[0]; const tri = [a, b, c].map(i => { const v = V(i); v[2] *= sg; v[5] *= sg; return v; }); tri.t = t;
       if (zone[a] === 3) { if (dz > 1.3 && B[4] - B[1] < 0.4 * dz) plates.push(tri); continue; }   // (spoiler panels of the 777 models: boxes that lie on the wing, filed under landing gear)
-      if (dz < 1.3 && dx > 1.2 * dz && dx > 0.8) { if (zone[a] === 7 && dx > 6) continue; let F = fair.get(r); if (!F) fair.set(r, F = { box: B, tris: [] }); F.tris.push(tri); continue; }
+      if (dz < 1.3 && dx > 1.2 * dz && dx > 0.8) { let F = fair.get(r); if (!F) fair.set(r, F = { box: B, tris: [] }); F.tris.push(tri); continue; }
       if (zone[a] !== 0) continue; own.push(tri);
     }
     if (!own.length) { notes.push('no wing on side ' + sg); continue; }
@@ -319,9 +319,9 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
     for (const F of fair.values()) {
       const B = F.box, zc = Math.abs(B[2] + B[5]) / 2; const e = el.find(q => (q.k === 'flap' || q.k === 'drop') && zc > q.z[0] - 0.25 && zc < q.z[1] + 0.25); if (!e) continue; const z = clamp(zc, e.z[0] + 0.01, e.z[1] - 0.01), xf = line(e, e.lo)(z), y = skin.bot(xf, z);
       if (y === null || B[0] > xf - 0.35 || B[1] > y) continue;                               // ends ahead of the flap: stays as it is
-      if (B[3] < xf + 0.6) { for (const T of F.tris) { gone[T.t] = 1; made.push({ P: [T[0], T[1], T[2]], m: triMat[T.t], s: e.id }); } continue; }
+      if (B[3] < xf + 0.25) { for (const T of F.tris) { gone[T.t] = 1; made.push({ P: [T[0], T[1], T[2]], m: triMat[T.t], s: e.id }); } continue; }
       const loop = []; for (const T of F.tris) { const r = split(T, p => xf - p[0]); if (!(r.in && area(r.in) > 1e-8)) continue; gone[T.t] = 1; made.push({ P: r.in, m: triMat[T.t], s: e.id }); if (r.out && area(r.out) > 1e-8) made.push({ P: r.out, m: triMat[T.t], s: 0 }); if (r.cut) loop.push({ c: r.cut, m: triMat[T.t] }); }
-      if (!loop.length) continue; let y0 = 1e9, y1 = -1e9; for (const { c } of loop) for (const p of c) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } const c = [xf, lerp(y0, y1, 0.8), zc], len = Math.min(0.5, (B[3] - xf) * 0.4), S = e.id;
+      if (!loop.length) continue; let y0 = 1e9, y1 = -1e9; for (const { c } of loop) for (const p of c) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } const c = [xf, lerp(y0, y1, 0.6), zc], len = Math.min(0.26, (B[3] - xf) * 0.3), S = e.id;
       const at = (p, f, x) => [xf + x, c[1] + (p[1] - c[1]) * f, c[2] + (p[2] - c[2]) * f, p[3], p[4], p[5], p[6], p[7]], face = (p, n) => [p[0], p[1], p[2], n, 0, 0, 0, 0];
       for (const { c: [a, b], m } of loop) { const a1 = at(a, 0.96, 0.02), b1 = at(b, 0.96, 0.02), a2 = at(a, 0.7, len), b2 = at(b, 0.7, len); add([a, b, b1], m, S); add([a, b1, a1], m, S); add([a1, b1, b2], m, S); add([a1, b2, a2], m, S); add([face(at(c, 1, len), 1), face(a2, 1), face(b2, 1)], m, S); add([face(c, -1), face(a, -1), face(b, -1)], inner, 0); }
     }
