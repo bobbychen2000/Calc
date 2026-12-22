@@ -54,6 +54,8 @@ CUT = [('edge', (107.4, -316.7), (110.2, -335)), ('edge', (402.3, -253.0), (402,
 GONE = [('centre', (-1583.7, -14.7)), ('centre', (-824.0, -79.6))]
 # straight between two places: the paint is hidden (an airliner stands on it), the line had bent round it
 STRAIGHT = [('centre', (-1085.5, -685.2), (-1009.0, -688.4))]
+# the tip of an island where the line had followed a bar: its corners, in the order of the line
+TIP = [((-631.2, -170.5), (-636.7, -165.0), (-638.4, -157.1))]
 # a stand's second line that had been bent onto the first: along its own paint instead. Where it ends now, its way from the line it leaves
 MOVED = [('centre', (-915.1, 0.2), [(-911.9, -66.9), (-913.7, -63.0), (-913.5, -58.8), (-911.9, -52.5), (-912.9, -42.5), (-914, -35), (-915.5, -26), (-916.8, -17.8), (-918, -11.8), (-920, 0.7)])]
 # a stand's line drawn beside the painted one that the network has: it begins where that one ends
@@ -177,6 +179,13 @@ def main():
         e = c[q].copy(); e[w[q] == 0] = np.stack([np.interp(q[w[q] == 0], [i, j], [c[i, x], c[j, x]]) for x in (0, 1)], 1); g = fit(e, e, np.maximum(w[q], 0.0005), 45.0, ends=(80, 80)); move = np.hypot(*(g - c[q]).T).max()
         if move < 0.8: log('done before: straight', a); continue
         c[q] = g; L.put(P, kind, k, c); n += 1; log('straight between %s and %s: moved up to %.1f m' % (a, b, move))
+    for V in TIP:
+        V = np.array(V); k, c, _ = L.near('edge', V[0], 1.5); c = resample(c, 1.0, bool(J['edge'][k].get('closed')))
+        if J['edge'][k].get('closed'): c = np.roll(c, len(c) // 2 - int(np.hypot(*(c - V[1]).T).argmin()), axis=0)      # the seam on the far side
+        i, j = (int(np.hypot(*(c - q).T).argmin()) for q in (V[0], V[-1]))
+        if min(np.hypot(*(np.array(J['edge'][k]['pts']) - V[1]).T)) < 0.3: log('done before: tip', V[1]); continue
+        if i > j: V, i, j = V[::-1], j, i
+        L.put(P, 'edge', k, np.vstack([c[:i - 3]] + [np.linspace(a, b, 9)[:-1] for a, b in zip(V[:-1], V[1:])] + [V[-1:], c[j + 4:]])); n += 1; log('tip of an island at %.1f, %.1f' % tuple(V[1]))
     for kind, p, way in MOVED:
         r = L.end(kind, np.array(p))
         if r is None: log('done before: moved', p); continue
