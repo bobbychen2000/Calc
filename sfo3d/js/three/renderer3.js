@@ -29,6 +29,7 @@
 import { THREE, TSL } from './lib.js';
 import { Engine, QUALITY3, LITE3 } from './engine.js';
 import { Sky } from './sky.js';
+import { Scraps } from './scraps.js';
 import { GroundBakes, landTexture, groundMaterial, waterMaterial } from './ground.js';
 import { objectMaterial } from './objects.js';
 import { roadMaterial } from './roads.js'; import { City } from './city.js';   // terrain lane
@@ -119,7 +120,7 @@ function tierOf(opts) {
 export class Renderer3 {
   constructor(W, H, opts = {}) {
     const qs = new URLSearchParams(location.search);
-    this.W = W; this.H = H; this.tier = tierOf(opts); this.Q = QUALITY3[this.tier]; this.cirN = this.tier === 'low' ? 512 : 1024;
+    this.W = W; this.H = H; this.tier = tierOf(opts); this.Q = QUALITY3[this.tier]; this.cirN = this.tier === 'low' ? 512 : 1024; this.volumes = this.Q.ao === 'prepass';   // (low FEW / SCT clouds as volumes need the depth of the prepass)
     // lite phone build (window.SFO_LITE, engine.js LITE3): the low tier with the lite overrides; without TRAA nothing averages
     // a per-frame rotation of the shadow PCF taps, so it is turned off (as js/three/perf.js does for aa: 'fxaa')
     if (window.SFO_LITE && this.tier === 'low') { this.Q = { ...this.Q, ...LITE3 }; this.lite = true; if (!this.Q.traa) Engine.temporalShadows = false; }
@@ -255,7 +256,7 @@ export class Renderer3 {
       const envP = { ...env, mie: this.air.mie, sunDir: sunDirSky, sunI: (env.sunI || 20) * this.sunK, physical: true }; this.envEff = envP;
       // the direct beam through the fog / mist / VV obscuration (fogBeamT; review truth1-5), the loss moved to the diffuse
       // (thin cirrus lets most of the light through: cloudLight; EnvState counts every reported layer as opaque)
-      this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN }); this.cloudL = cloudLight(this.layers, st);
+      this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN, volumes: this.volumes }); this.cloudL = cloudLight(this.layers, st);
       const L = cloudAdjust(Sky.lightFor(envP), st, fogBeamT(renderSlabs(st), st.sun.el), this.cloudL);
       const ns = nightSkyLuminance(st).units;
       L.skyFloor = [ns, ns, ns]; L.skyUp = L.skyUp.map(v => Math.max(v, ns)); L.skyHorizon = L.skyHorizon.map(v => Math.max(v, ns));
@@ -282,12 +283,13 @@ export class Renderer3 {
     const P = this.cloudL ? this.cloudL.P : st.sunVisibleP ?? 1, cov = 1 - P;
     const fogCol = L.skyUp.map((v, k) => v * (0.8 - 0.3 * cov) + L.ground[k] * (0.2 + 0.3 * cov));
     S.setSlabs(slabs, fogCol, sstepE(2e-4, 2e-3, st.atm.sigmaSurface)); S.u.sunGlow.value = P;
-    this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN }); S.setLayers(this.layers); S.u.cloud.value.x = cov;
+    this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN, volumes: this.volumes }); S.setLayers(this.layers); S.u.cloud.value.x = cov;
     S.setMoon(st.moon && st.moon.el > -1 ? moonDisc(st) : null);
     this._cloudPlanes();
   }
   // planes of the low cloud layers (base seen from below, top seen from above), built once (6 layers x 2)
   _cloudPlanes() {
+    if (this.scraps) this.scraps.setLayers(this.sky.scraps, this.physLight ? this.physLight.sunDir : [0, 1, 0]);
     if (!this.cloudPlanes) {
       if (!this.built || !this.sky) return;
       const N = 64, pos = [], idx = []; const f = (x) => Math.sign(x) * Math.pow(Math.abs(x), 2.2); // denser near the camera (as js/live/app.js setClouds)
@@ -315,7 +317,7 @@ export class Renderer3 {
     const T = world.textures;
     this.noiseTex = textureOf(T.noise, { anisotropy: this.Q.aniso }); this.noiseTex.wrapS = this.noiseTex.wrapT = THREE.RepeatWrapping;
     const cloudTex = textureOf(T.clouds); cloudTex.wrapS = cloudTex.wrapT = THREE.RepeatWrapping;
-    this.sky = new Sky(this.engine, { cloudTex, noiseTex: this.noiseTex, baseRes: this.Q.skyRes, horizSamples: this.tier === 'low' ? 4 : 8, maxSlabs: this.tier === 'low' ? 4 : 6, maxLayers: this.tier === 'low' ? 4 : 6, floodSamples: this.tier === 'low' ? 3 : 6, floodSamplesBg: this.tier === 'low' ? 4 : 8, cirN: this.cirN }); // look1-12 / look2-10: fewer fog-structure / flood in-scatter samples, slab and layer loops on the phone tier
+    this.sky = new Sky(this.engine, { cloudTex, noiseTex: this.noiseTex, baseRes: this.Q.skyRes, horizSamples: this.tier === 'low' ? 4 : 8, maxSlabs: this.tier === 'low' ? 4 : 6, maxLayers: this.tier === 'low' ? 4 : 6, floodSamples: this.tier === 'low' ? 3 : 6, floodSamplesBg: this.tier === 'low' ? 4 : 8, cirN: this.cirN, volumes: this.volumes }); // look1-12 / look2-10: fewer fog-structure / flood in-scatter samples, slab and layer loops on the phone tier
     this.sky.u.night = this.nightE; this.sky.u.time = this.time; // ground.js city lights: nightE
     // cloud texture histogram -> coverage thresholds of the cloud layers (sky_model.js coverageThreshold; A-CLD)
     { let rec = T.clouds; for (let i = 0; i < 3 && rec && !rec.isTexRecord; i++) rec = rec.tex;
@@ -418,6 +420,7 @@ export class Renderer3 {
     const sky = this.sky; this.refreshIBLProbe();
     sky.setFlood(E.flood); // the floodlight field for the fog in-scatter (review look1-1; set in attachWorld before this)
     S.backgroundNode = sky.backgroundNode(); S.fogNode = sky.fogNode();
+    if (this.volumes && E.depthNode) this.scraps = new Scraps(E, sky, { time: this.time, depthNode: E.depthNode });
     // sun radiance x cloud shadow (the old shaders' getShadow() * cloudShadow(wp)); three multiplies the CSM term in
     this.sunRad = uniform(new THREE.Vector3(1, 1, 1));
     E.sun.colorNode = this.sunRad.mul(sky.cloudShadow(TSL.positionWorld));
@@ -645,7 +648,7 @@ export class Renderer3 {
     this.pxScale.value = 2 * Math.tan(cam.fov / 2) / Math.max(1, this.H); if (this.sky) this.sky.u.pxAng.value = this.pxScale.value;
     // camera cut -> the meter snaps (no adaptation across a cut)
     { const p = cam.pos, q = this._lastCamPos; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 30) this._meterSnap = true; this._lastCamPos = p.slice(); }
-    if (this.cloudCentre) this.cloudCentre.value.set(cam.pos[0], cam.pos[2]);
+    if (this.cloudCentre) this.cloudCentre.value.set(cam.pos[0], cam.pos[2]); if (this.scraps) this.scraps.update(cam.pos);
     // only the cloud-plane side the camera can see is drawn (review look1-12: the hidden side rasterised full-screen at
     // opacity 0): the base plane from below, the top plane from above
     if (this.cloudPlanes) for (const m of this.cloudPlanes) { const l = this.sky.sheets[m.userData.k]; m.visible = !!(l && l.slab && (m.userData.top ? l.thickness > 0 && cam.pos[1] > l.baseY + l.thickness : cam.pos[1] < l.baseY)); }
@@ -763,7 +766,7 @@ export class Renderer3 {
       air: this.air ? { aod550: r(this.air.aod), mie: r(this.air.mie), visualRangeKm: r(this.air.visualRangeM / 1000), src: this.air.src } : null, visualRange: this.envState && this.envState.atm ? this.envState.atm.visualRange || null : null, iblGround: this.iblAlb, probe: this.probe || null,
       ae: this.aeMode, metered: this.ae.metered, evReflected: r(this.evReflected, 4), evDome: r(this.evDome, 3), evTarget: this.envState && this.envState.exposure ? r(this.envState.exposure.ev100Target, 4) : null, evUsed: r(this.evUsed, 4), evAdapted: this.ae.Lcd ? r(ev100FromLuminance(this.ae.Lcd), 4) : null, expoTotal: r(this.expoTotal, 4), expoKeyed: r(this.expoKeyed, 4), evKeyed: this.expoKeyed ? r(evForExposure(this.expoKeyed), 4) : null,
       pre: this.pre, postExpo: r(this.engine.expo.value, 4), envIntensity: r(this.engine.scene.environmentIntensity, 4), light: this.lightName, sunRad: this.sunRad ? this.sunRad.value.toArray().map(v => r(v)) : null,
-      layers: this.layers.map(l => ({ cover: l.cover, baseFt: l.baseFt, own: r(l.own), thr: r(l.thr), slab: l.slab, tech: l.tech, tauMean: l.tauMean != null ? r(l.tauMean) : undefined })), cloudLight: this.cloudL, planes: this.cloudPlanes ? this.cloudPlanes.filter(m => m.visible).length : 0,
+      layers: this.layers.map(l => ({ cover: l.cover, baseFt: l.baseFt, own: r(l.own), thr: r(l.thr), slab: l.slab, tech: l.tech, tauMean: l.tauMean != null ? r(l.tauMean) : undefined })), cloudLight: this.cloudL, scraps: this.scraps ? this.scraps.n || 0 : null, planes: this.cloudPlanes ? this.cloudPlanes.filter(m => m.visible).length : 0,
       slabs: (this.slabs || []).map(s => [s.kind, r(s.y0, 4), r(s.y1, 4), r(s.sigma)]), moonL: this.sky ? r(this.sky.u.moonL.value) : null, rain: this.rainCount || 0, rainParams: this.rain && this.rain.params ? { kind: this.rain.params.kind, count: this.rain.params.count, streak: r(this.rain.params.streak), v: r(this.rain.params.vFall) } : null,
       wet: this.wet ? { film: r(this.wet.film), pore: r(this.wet.pore), puddle: r(this.wet.puddle) } : null, ssr: this.ssrBuilt ? { on: this.ssrOn.value, okFrames: this._ssrOk } : null, flash: this.flash, aureoles: this.nAur || 0, reflections: this.nRefl || 0, floodK: this.floodK, meterErr: this._meterErr || null, cloudTexSum: this.cloudTexSum || null };
   }

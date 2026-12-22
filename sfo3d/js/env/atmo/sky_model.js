@@ -15,6 +15,7 @@ import { skyRadiance, sunTransmittance, coeffs, toRGB } from './sky_spectral.js'
 import { airOf, clearTau, DEFAULT_AIR } from './clear_day.js';
 import { cirrusTexture, solveCirrus, beamT, totalT, CIR_N } from './cirrus.js';
 import { UPPER_AIR, TAU_IN, UPPER_WIND } from '../../../data/sfo_upper_air.js';
+import { scrapField, SCRAP_MAX } from './scraps.js';
 
 export const LUX_PER_UNIT = 133300 / 20;            // = js/three/renderer3.js LUX_PER_UNIT (unit definition, see above)
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];   // Rec. 709 luminance of linear sRGB
@@ -284,6 +285,7 @@ export function coverageThreshold(dist, cover, H = CLOUD_RAMP) {
  *    drifting with the wind at the height of the ice cloud (data/sfo_upper_air.js: the sounding of the day, else a mean westerly, I);
  *  - tech 'sheet': threshold, scale (texture period, m), opacity, slab (drawn as planes: base below SLAB_MAX_FT; else in the sky
  *    shader), drift = METAR surface wind, not amplified (spec §4.5, I). Thickness: EnvState value or 300 m (I).
+ *  - tech 'scraps' (volumes = true, FEW / SCT below SLAB_MAX_FT, the lowest SCRAP_MAX of them): separate small volumes, js/env/atmo/scraps.js;
  *  beam = area mean of the direct light the layer lets through (the maps cut the beam where a cloud is). */
 export const SLAB_MAX_FT = 5000, CIRRUS_FT = 18000, MIN_CLOUD_FT = 100;
 /** Wind at the height of cirrus for an instant: {dir: unit vector [x, z] it blows towards, speed m/s, src}. */
@@ -291,12 +293,17 @@ export function cirrusWind(t) {
   const W = UPPER_AIR.find(w => t >= Date.parse(w.from) && t <= Date.parse(w.until)) || UPPER_WIND; const a = (W.fromTrue + 180) * DEG;
   return { dir: [Math.sin(a), -Math.cos(a)], speed: W.speed, src: W.src };
 }
-export function cloudLayers(st, dist, { cirN = CIR_N } = {}) {
+const fields = new Map();
+export function cloudLayers(st, dist, { cirN = CIR_N, volumes = false } = {}) {
   // a layer based below 100 ft (e.g. 'FG BKN000') is the fog's partial obscuration, not a cloud: the fog slab draws it
   // (JO 7900.5E 9.3 / spec §4.4 'FG without VV', I)
   const L = (st.clouds || []).filter(c => c.base != null && c.baseFt >= MIN_CLOUD_FT).sort((a, b) => a.base - b.base).slice(0, MAX_CLOUD_LAYERS);
   const high = L.filter(c => c.baseFt >= CIRRUS_FT); const mu0 = Math.max(Math.sin((st.sun && st.sun.el > 0 ? st.sun.el : st.moon && st.moon.el > 0 ? st.moon.el : 30) * DEG), 0.05);   // the Sun, at night the Moon
-  const out = L.filter(c => c.baseFt < CIRRUS_FT).map((c, i) => {
+  let nVol = 0; const out = L.filter(c => c.baseFt < CIRRUS_FT).map((c, i) => {
+    if (volumes && nVol < SCRAP_MAX && c.baseFt < SLAB_MAX_FT && (c.cover === 'FEW' || c.cover === 'SCT') && c.kind !== 'cb') {
+      const key = [c.cover, c.base, c.own, c.thickness, nVol].join(','); if (!fields.has(key)) { if (fields.size > 6) fields.clear(); fields.set(key, scrapField({ cover: c.cover, baseY: c.base, own: c.own, thickness: c.thickness }, nVol)); } const field = fields.get(key); nVol++;
+      return { i, tech: 'scraps', key, cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own: c.own, thr: 0, kind: c.kind, thickness: 0, slab: false, field, drift: c.drift || [0, 0], beam: 1 - field.alphaMean };
+    }
     const kind = c.kind, own = clamp(c.own, 0, 1), thr = coverageThreshold(dist, own);
     const scale = kind === 'mid' ? 7000 : (c.cover === 'FEW' || c.cover === 'SCT') ? 2600 : 4200; // texture period (m): cell sizes, I
     return { i, tech: 'sheet', cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own, thr, scale, opacity: 1, kind, beam: 1 - own,
