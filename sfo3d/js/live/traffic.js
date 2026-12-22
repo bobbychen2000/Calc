@@ -3162,7 +3162,7 @@ export class Traffic {
     if (!D.valid) { D.gear = gearT; D.pitch = pitchT; D.roll = rollT; }
     // flaps, slats and ground spoilers (js/anim/config.js: by the moments of the track's own phases; inferred, not in ADS-B)
     const H = tr.phaseAt(t), moved = tr.pushed || !!tr.offBlock;
-    tr.cfg = stepConfig(D.valid ? tr.cfg || null : null, { t, ph, phT: H && H[1] === ph ? H[0] : null, ground: c.ground, kt: gs / KT, agl, dep: tr.dirSFO === 'dep' || moved, pushed: moved, arrived: !moved && !!M.td && since(M.td) < 3600, tdT: M.td ? M.td.t : null, gear: gearT > 0, gearFt, icao: tr.info.icao || (T && T.key) });
+    tr.cfg = stepConfig(D.valid ? tr.cfg || null : null, { t, ph, phT: H && H[1] === ph ? H[0] : null, ground: c.ground, kt: gs / KT, agl, dep: tr.dirSFO === 'dep' || moved, offT: tr.offBlock ? tr.offBlock.t : null, arrived: !moved && !!M.td && since(M.td) < 3600, tdT: M.td ? M.td.t : null, gear: gearT > 0, gearFt, icao: tr.info.icao || (T && T.key) });
     D.flaps = tr.cfg.flaps; D.spoilers = tr.cfg.spoilers;
   }
   routeDirection(tr) {
