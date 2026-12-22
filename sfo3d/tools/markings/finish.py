@@ -262,15 +262,15 @@ def mouths(E, zone, log):
     """where a taxiway is gone the edge line of the other one runs on past its old mouth (inferred)"""
     n = 0
     while True:
-        F = [(i, e, out(r, e)) for i, r in enumerate(E) for e in (0, 1) if free(r, e) and len(r['c']) > 90 and zone.distance(Point(*out(r, e)[-1])) < 25]; best = None
+        F = [(i, e, out(r, e)) for i, r in enumerate(E) for e in (0, 1) if free(r, e) and len(r['c']) > 40 and np.hypot(*(r['c'][0] - r['c'][-1])) > 25 and zone.distance(Point(*out(r, e)[-1])) < 45]; best = None
         for x in range(len(F)):
             for y in range(x + 1, len(F)):
                 (i, e, p), (j, f, q) = F[x], F[y]
                 if i == j or np.hypot(*(p[-1] - q[-1])) > 90: continue
-                for a in range(0, 81, 4):
-                    for b in range(0, 81, 4):
+                for a in range(0, min(81, len(p) - 7), 4):
+                    for b in range(0, min(81, len(q) - 7), 4):
                         u, v = p[-1 - a], q[-1 - b]; d = v - u
-                        if not 8 < np.hypot(*d) < 170 or max(turn(u - p[-6 - a], d), turn(v - q[-6 - b], -d)) > 24: continue
+                        if not 8 < np.hypot(*d) < 170 or max(turn(u - p[-6 - a], d), turn(v - q[-6 - b], -d)) > 34: continue
                         w = a + b + 2 * (turn(u - p[-6 - a], d) + turn(v - q[-6 - b], -d))
                         if best is None or w < best[0]: best = (w, i, e, j, f, a, b)
         if best is None: break
