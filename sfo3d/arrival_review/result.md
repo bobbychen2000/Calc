@@ -117,7 +117,8 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
 7. **The copy planner overstates movement** in shots flown beside the aircraft (points in empty air). These shots have a larger blur step by hand.
 8. **Wingtips of the 787-9: wrong shape and wrong colour** (seen by the owner). **Mended on this branch**, in the shared aircraft files, with the owner's
    leave: `js/aircraft/fit.js`, `js/aircraft/stretch.js`, `tools/liveries/` and United's textures. Before and after: `wingtips_before_after.jpg`.
-   All 31 stills in this folder were made again after that and looked at beside the old ones: only the tips differ.
+   All 31 stills in this folder were made again after that and looked at beside the old ones: the tips and their shadows differ,
+   and the exposure by at most 0.12 stops.
    - Shape: the 787-9 is the 787-8 model made longer. `js/aircraft/stretch.js` moved everything behind a cut 38 m from the nose 3.05 m back. The swept
      tips reach behind that cut and were pulled along: a blade with two kinks. Tip end was 45.98 m from the nose, is 42.93 m now; Boeing
      (D6-58333 Rev Q, p. 2-6): 43.36 m. The wing outside the body is now left alone.
