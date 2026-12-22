@@ -77,7 +77,7 @@ def door_row(mb, p0, p1, n, head, leaf_w, tracks, mat='hangar_door', recessed=Tr
     p0, p1, n = np.asarray(p0, float), np.asarray(p1, float), np.asarray(n, float)
     L = float(np.linalg.norm(p1 - p0)); d = (p1 - p0) / L; m = max(2, int(round(L / leaf_w)))
     if flat:
-        o = n * (min(tracks) if recessed else max(tracks))
+        o = n * (0.0 if recessed else max(tracks))                      # recessed: in the wall plane, so no open jambs
         mb.face_dir([(*(p0 + o), z0), (*(p1 + o), z0), (*(p1 + o), head), (*(p0 + o), head)], mat, [(0, 0), (m, 0), (m, 1), (0, 1)], (*n, 0))
         return m
     off = [tracks[i % len(tracks)] for i in range(m)]
@@ -128,8 +128,8 @@ def _superbay_mesh(A, sh, lod):
     a0, a1 = SB['a']; b0, b1 = SB['b']; s0, s1 = SB['spine']; f0, f1 = SB['floor']; h0, h1 = SB['hip']; ZS, ZF, ZE, SO = SB['z_spine'], SB['z_floor'], SB['z_end'], SB['soffit']
     half = SB['period'] / 2
     bs = [b0] + [SB['ridge0'] + half * (i - 1) for i in range(2 * SB['n'] + 1)] + [b1]
-    sides = ((-1, [a0, SB['tip_flat'][0], SB['panels'][0], -51.0, -33.0, s0] if lod < 2 else [a0, SB['panels'][0], s0]),
-             (1, [s1, 34.0, 52.0, SB['panels'][1], SB['tip_flat'][1], a1] if lod < 2 else [s1, SB['panels'][1], a1]))
+    # the plates are twisted (the ridge rises 14 %, the valley is level): the same strips in every LOD, one strip in LOD2 was up to 2 m off
+    sides = ((-1, [a0, SB['tip_flat'][0], SB['panels'][0], -51.0, -33.0, s0]), (1, [s1, 34.0, 52.0, SB['panels'][1], SB['tip_flat'][1], a1]))
     for sd, aa in sides:
         for i in range(len(aa) - 1):
             for j in range(len(bs) - 1):

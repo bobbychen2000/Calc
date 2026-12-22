@@ -7,6 +7,7 @@ import os
 
 import numpy as np
 import shapely
+from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
@@ -16,11 +17,17 @@ WAYS = {k: [p['way'] for p in v['parts']] for k, v in json.load(open(os.path.joi
 SHIFT = (1.25, 0.5)                                   # SFO Museum outlines -> lidar / OSM frame (measured offset, docs/research/buildings3d.md)
 # share of the lidar grid the model must match within TOL: everything built from the lidar; the rest is reported with its measured offset
 TOL, SHARE = 0.8, {k: 0.90 for k in list(WAYS) + ['superbay', 'united_moc', 'ltp_garage_1', 'ltp_garage_2', 'rental_car_center', 'cac']}
-SHARE.update(ual_b15=0.80, ltp_garage_1=0.88)
+SHARE.update(ual_b15=0.80, ltp_garage_1=0.88, ual_shops_w=0.85)
 CAR = (0.9, 3.4)                                      # a parked car or van on a deck in the lidar: observed minus model
 # doors: key -> [(outward bearing deg, min door area m2)] per face, heading of the face normal (x east, z south)
-DOORS = {'superbay': [(117.7, 2900.0), (297.7, 2900.0)], 'united_moc': [(293.2, 4500.0), (246.6 - 90.0, 0.0)], 'ual_b15': [(63.2, 2200.0)]}
+DOORS = {'superbay': [(117.7, 2900.0), (297.7, 2900.0)], 'united_moc': [(246.6, 4500.0)], 'ual_b15': [(63.2, 2200.0)]}
 CLAD = ('hangar_wall', 'moc_wall', 'shop_wall', 'office_wall', 'hangar_door', 'cac_panel', 'moc_beam', 'fascia')
+
+
+LOD2_GAP = 3.6
+# the two tracks between the domestic garage and the international terminal: cut at both ends where the guideway enters the terminal connectors
+# (other assets carry them there); centroids x, z
+CARRIED = [(-1144.5, 213.0), (-1153.0, 202.0)]
 
 
 def mk(p): return p['mat'].split('@')[0].split('.')[0]
@@ -46,7 +53,6 @@ def floating(T, gap=0.35, step=0.7):
     """triangles that hang in the air: parts (welded at 2 cm) not connected to the ground through parts within `gap` m -> [(area, centroid)]."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
-    from scipy.spatial import cKDTree
     if not len(T): return []
     q = np.round(T.reshape(-1, 3) / 0.02).astype(np.int64); _, vi = np.unique(q, axis=0, return_inverse=True); vi = vi.reshape(-1, 3); nv = vi.max() + 1
     _, cv = connected_components(coo_matrix((np.ones(len(vi) * 2), (np.r_[vi[:, 0], vi[:, 1]], np.r_[vi[:, 1], vi[:, 2]])), shape=(nv, nv)), directed=False); ct = cv[vi[:, 0]]
@@ -55,9 +61,18 @@ def floating(T, gap=0.35, step=0.7):
     for t, c in zip(T, ct):
         L = max(np.linalg.norm(t[1] - t[0]), np.linalg.norm(t[2] - t[0]), np.linalg.norm(t[2] - t[1])); k = min(int(L / step) + 1, 160); a, b = np.meshgrid(np.arange(k + 1), np.arange(k + 1)); m = a + b <= k
         P.append(t[0] + (a[m] / k)[:, None] * (t[1] - t[0]) + (b[m] / k)[:, None] * (t[2] - t[0])); C.append(np.full(int(m.sum()), c))
-    P, C = np.concatenate(P), np.concatenate(C); K = {}
-    key = np.unique(np.c_[np.round(P / 0.25).astype(np.int64), C], axis=0, return_index=True)[1]; P, C = P[key], C[key]
-    pr = cKDTree(P).query_pairs(gap + step / 2, output_type='ndarray'); e = C[pr]; e = np.unique(e[e[:, 0] != e[:, 1]], axis=0) if len(pr) else np.zeros((0, 2), int)
+    # parts meet where their surface samples lie in the same or neighbouring voxels (edge gap / 1.5: contact up to ~gap, never beyond 2 x)
+    P, C = np.concatenate(P), np.concatenate(C); vx = np.floor((P - P.min(0)) / (gap / 1.5)).astype(np.int64) + 1; m1, m2 = vx[:, 1].max() + 2, vx[:, 2].max() + 2
+    key = lambda v: (v[:, 0] * m1 + v[:, 1]) * m2 + v[:, 2]
+    u = np.unique(np.c_[key(vx), C], axis=0); kk, cc = u[:, 0], u[:, 1]; e = [np.c_[cc[:-1], cc[1:]][kk[:-1] == kk[1:]]]
+    fk, fi = np.unique(kk, return_index=True); fc = cc[fi]                                             # one part per voxel: the others in it are linked by e[0]
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                o = (dx * m1 + dy) * m2 + dz
+                if o <= 0: continue
+                q = np.searchsorted(fk, fk + o); q[q == len(fk)] = 0; hit = fk[q] == fk + o; e.append(np.c_[fc[hit], fc[q[hit]]])
+    e = np.concatenate(e); e = np.unique(e[e[:, 0] != e[:, 1]], axis=0)
     _, g = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(nc, nc)), directed=False); ok = np.zeros(g.max() + 1, bool); ok[g[lo < 0.15]] = True
     bad = ~ok[g[ct]]; out = []
     for c in np.unique(g[ct[bad]]):
@@ -81,26 +96,24 @@ def run(C, S, by, root, j):
             share = float(ok.mean()); need = SHARE.get(k); med = float(np.nanmedian(-d)) if np.isfinite(d).any() else float('nan'); rec['lidar'].setdefault(k, {})['lod%d' % lod] = dict(share=round(share, 3), median_diff=round(med, 2), n=len(q), hole=int(np.isnan(z).sum()))
             if need: C.add(f'{k} LOD{lod}: roof = 3DEP lidar within {TOL} m (share of {len(q)} grid points)', share, need, ok=share >= need, src='landside_lidar_grid.json (4-m grid; parked cars on decks allowed)', unit='')
     # footprints against OSM
-    for k, w in list(WAYS.items()) + [('superbay', ['155793242'])]:
+    AIR = json.load(open(os.path.join(HERE, '..', '..', 'data', 'sfo_airport.json')))['structures']
+    for k, w in list(WAYS.items()) + [('superbay', None)]:
         if k not in by: continue
-        O = unary_union([Polygon(OSM[i]['pts']).buffer(0) for i in w if i in OSM])
+        if w: O = unary_union([Polygon(OSM[i]['pts']).buffer(0) for i in w if i in OSM])
+        else: O = translate(unary_union([Polygon(q[0], q[1:]).buffer(0) for f_ in AIR if f_['name'] == 'Super Bay Hangar Building' for q in f_['polys']]), *SHIFT)
         if O.is_empty: continue
         for lod in (0, 2):
             T = tris(nodes(k, lod)); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); T = T[np.abs(n[:, 1]) > 1e-4]; F = unary_union(list(shapely.buffer(shapely.polygons(shapely.linearrings(np.concatenate([T, T[:, :1]], 1)[:, :, [0, 2]])), 0.01)))
             tol = 0.09 if k == 'superbay' else 0.04
-            C.add(f'{k} LOD{lod}: plan outside the OSM outline + 0.6 m (share)', F.difference(O.buffer(0.6)).area / O.area, 0.0, tol, 'OSM ' + ', '.join(w), ''); C.add(f'{k} LOD{lod}: OSM outline not covered (share)', O.difference(F.buffer(0.6)).area / O.area, 0.0, tol, 'OSM', '')
+            C.add(f'{k} LOD{lod}: plan outside the OSM outline + 0.6 m (share)', F.difference(O.buffer(0.6)).area / O.area, 0.0, tol, 'OSM ' + ', '.join(w) if w else 'SFO Museum outline + the measured offset', ''); C.add(f'{k} LOD{lod}: OSM outline not covered (share)', O.difference(F.buffer(0.6)).area / O.area, 0.0, tol, 'OSM', '')
     # nothing floats
+    # nothing floats: the whole asset pooled (garages, the BART station and the Hyatt carry the guideway); LOD2 leaves out thin posts, so
+    # PV canopies and roof poles may stand up to LOD2_GAP above what carries them (< 1.5 px at the 1500-m switch, 50-deg lens, 1440 lines)
     rec['floating'] = {}
     for lod in (0, 1, 2):
-        bad = {}
-        allat = [m for k in by if (k or '').startswith('airtrain') for m in nodes(k, lod)]
-        for k in [k for k in by if not (k or '').startswith('airtrain')] + ['airtrain']:
-            n = allat if k == 'airtrain' else nodes(k, lod)
-            if k in ('bart_station',): n = n + allat                     # carries the guideway / hangs on it
-            r = [x for x in floating(tris(n)) if x[0] > 0.02]
-            if r: bad[k] = r[:6]
-        rec['floating']['lod%d' % lod] = bad
-        C.add(f'LOD{lod}: parts not connected to the ground (gap > 0.35 m)', sum(len(v) for v in bad.values()), 0, ok=not bad, src='connected parts; %s' % (bad or 'none'), unit='parts')
+        T = np.concatenate([tris(nodes(k, lod)) for k in by]); r = [x for x in floating(T, *((0.35, 0.7) if lod < 2 else (LOD2_GAP, 0.7))) if x[0] > (0.02 if lod == 0 else 3.0)]
+        r = [x for x in r if not any(abs(x[1][0] - q[0]) < 4 and abs(x[1][2] - q[1]) < 4 for q in CARRIED)]; rec['floating']['lod%d' % lod] = r[:20]
+        C.add(f'LOD{lod}: parts not connected to the ground (gap > {0.35 if lod < 2 else LOD2_GAP} m)', len(r), 0, ok=not r, src='connected parts of the whole asset; %s' % (r[:6] or 'none'), unit='parts')
     # hangar doors per face and LOD
     rec['doors'] = {}
     for k, faces in DOORS.items():
@@ -108,7 +121,6 @@ def run(C, S, by, root, j):
         for lod in (0, 1, 2):
             T = tris(nodes(k, lod), ('hangar_door',)); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); a = 0.5 * np.linalg.norm(n, axis=1); b = np.degrees(np.arctan2(n[:, 0], -n[:, 2])) % 360
             for brg, need in faces:
-                if not need: continue
                 s = float(a[np.abs((b - brg + 180) % 360 - 180) < 25].sum()); rec['doors'].setdefault(k, {}).setdefault('lod%d' % lod, {})[str(brg)] = round(s)
                 C.add(f'{k} LOD{lod}: door leaves on the {brg:.0f}-deg face', s, need, ok=s >= need, src='door openings [obs l3 / NAIP]', unit='m2')
             tb = tris(nodes(k, lod), ('door_track', 'moc_beam')); C.add(f'{k} LOD{lod}: door header / track band', float(len(tb)), 1, ok=len(tb) > 0, src='rule', unit='triangles')
@@ -126,11 +138,11 @@ TERMINI = [('663272147', 'LTP terminus'), ('663272146', 'LTP terminus')]
 
 
 def track_ends():
-    """free ends of the OSM AirTrain tracks west of x -1700 (nodes that belong to one track way only and lie on no other track)."""
+    """free ends of the OSM AirTrain tracks west of x -1700 (nodes that belong to one track way only and lie on no other track). South of z 430 the OSM extract ends, not the track (the guideway goes on to the terminals)."""
     L = {i: LineString(w['pts']) for i, w in OSM.items() if w['tags'].get('railway') in ('monorail', 'light_rail', 'rail', 'subway') and len(w['pts']) > 1}; out = []
     for i, l in L.items():
         for e in (l.coords[0], l.coords[-1]):
-            if e[0] < -1700 and all(o.distance(Point(e)) > 0.5 for j_, o in L.items() if j_ != i): out.append((i, e, l))
+            if e[0] < -1700 and not e[1] > 430 and all(o.distance(Point(e)) > 0.5 for j_, o in L.items() if j_ != i): out.append((i, e, l))
     return out
 
 

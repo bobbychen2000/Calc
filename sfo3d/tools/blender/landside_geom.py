@@ -1715,7 +1715,7 @@ def hyatt():
         on_roof = roof_in.buffer(1e-6).contains(Point(*q)) and all(roof_e.contains(Point(*(q + s_ * 0.9 * ax))) for s_ in (-1.0, 1.0))
         if not roof_bar.is_empty and not on_roof:
             q_ = shapely.ops.nearest_points(roof_bar, Point(*q))[0]; q = np.array([q_.x, q_.y])
-        tube(det, [(q[0], q[1], H), (q[0], q[1], H + 0.8 * p)], 0.09, 6, 'steel', cap_ends=True)
+        tube(det, [(q[0], q[1], H - 1.02), (q[0], q[1], H + 0.8 * p)], 0.09, 6, 'steel', cap_ends=True)      # from the roof (1.0 m below the parapet top)
         boxm(det, q, ax, 1.8, 0.12, (H + 0.8 * p - 0.1, H + 0.8 * p), 'steel', (1, 1))
     # framed bay 0.615-0.842 up to H - p: a 0.35-m frame 0.25 m proud of the glass
     for f in (0.615, 0.842):
