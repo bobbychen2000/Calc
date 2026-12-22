@@ -30,7 +30,7 @@ One question per part, and per class where one answer cannot fit both: **A** = a
 | 3 | Wheels: tyres, rims, bogies, turning on the ground | A, G |
 | 4 | Landing gear and its retraction: legs, doors, order of motion, struts | A, G |
 | 5 | Flaps, slats, spoilers, other control surfaces | A, G |
-| 6 | Cockpit: windows and what is behind them | A, G |
+| 6 | Cockpit **as seen from outside**: window openings, frames, glass, and what is visible behind it. The owner, 22 Dec: "Cockpit external view is also important. Just look at the before vs after for pc12 in Hayward. What a change" | A, G |
 | 7 | Livery: painter, letters, choice by airline and registration | A, G |
 | 8 | The interface that lets a part be used in all three apps: axes, pivots, names of the state values, file format | one for all |
 
