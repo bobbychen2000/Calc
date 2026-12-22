@@ -354,12 +354,12 @@ def ram_inlet(B, M, side, P, F):
     def lay(g, h):
         de = fn @ n; ok = np.abs(de) > 1e-9; s = np.where(ok, ((A - g) * fn).sum(1) / np.where(ok, de, 1), 9); x = g + s[:, None] * n - A; d11, d12, d22 = (e1 * e1).sum(1), (e1 * e2).sum(1), (e2 * e2).sum(1); q1, q2 = (x * e1).sum(1), (x * e2).sum(1); D = np.maximum(d11 * d22 - d12 ** 2, 1e-15)
         u, v = (d22 * q1 - d12 * q2) / D, (d11 * q2 - d12 * q1) / D; k = ok & (u > -1e-4) & (v > -1e-4) & (u + v < 1.0001) & (np.abs(s) < .5); return g + n * ((s[k].max() if k.any() else 0) + h), k.any()
-    miss = 0
-    # (material, lift, stations aft, upper and lower bound across the ramp) all in metres: soft shadow under the upper edge, lit lower wall, front edge, rounded mouth
+    miss = 0; up = .5 * n + [0, 1, 0]; up /= np.linalg.norm(up)                 # the lower wall faces up: bright on every photograph
+    # (material, lift, stations aft, upper and lower bound across the ramp) all in metres: shadow under the upper edge, deeper towards the mouth, lit lower wall, rounded mouth
     e = np.array([0, .012, .04, .08]); q_ = .08 - np.sqrt(np.maximum(.08 ** 2 - (.08 - e) ** 2, 0)); mu = np.r_[1.58 + e, 1.98 - e[::-1]]; mr = np.r_[q_, q_[::-1]]
-    for mat, h, pu, v0, v1 in (('shade', .014, (.02, .9, 1.62), (0, 0, 0), (.006, .035, .075)), ('wall', .014, (.25, .8, 1.62), (.392, .375, .36), (.40, .40, .40)), ('shade', .014, (0, .012), (0, 0), (.40, .40)), ('inlet', .017, mu, mr, .40 - mr)):
-        us = np.unique(np.r_[np.linspace(pu[0], pu[-1], max(2, int((pu[-1] - pu[0]) / .08))), pu]); lo, hi = np.interp(us, pu, v0), np.interp(us, pu, v1); r = np.linspace(0, 1, 7 if max(v1) - min(v0) > .1 else 2)
-        G = np.array([[lay(o + (t * u_ + b * (l + (h_ - l) * q)) * K, h)[0] for q in r] for u_, l, h_ in zip(us, lo, hi)]); miss += sum(not lay(o + (t * u_ + b * l) * K, h)[1] for u_, l in zip(us, lo)); B.grid(G, M[mat], BASE, N=np.broadcast_to(n, G.shape).copy())
+    for mat, h, pu, v0, v1 in (('shade', .013, (.02, .9, 1.62), (0, 0, 0), (.006, .05, .11)), ('dusk', .015, (1.1, 1.35, 1.48, 1.62), (0, 0, 0, 0), (.004, .06, .15, .335)), ('wall', .016, (.06, .6, 1.62), (.394, .365, .335), (.40, .40, .40)), ('inlet', .017, mu, mr, .40 - mr)):
+        us = np.unique(np.r_[np.linspace(pu[0], pu[-1], max(2, int((pu[-1] - pu[0]) / (.16 if mat != 'dusk' else .3)))), pu]); lo, hi = np.interp(us, pu, v0), np.interp(us, pu, v1); r = np.linspace(0, 1, 7 if mat in ('inlet', 'dusk') else 2)
+        G = np.array([[lay(o + (t * u_ + b * (l + (h_ - l) * q)) * K, h)[0] for q in r] for u_, l, h_ in zip(us, lo, hi)]); miss += sum(not lay(o + (t * u_ + b * l) * K, h)[1] for u_, l in zip(us, lo)); B.grid(G, M[mat], BASE, N=np.broadcast_to(up if mat == 'wall' else n, G.shape).copy())
     print('  ram-air inlet', side, 'points beside the skin', miss)
 
 
@@ -712,7 +712,7 @@ def process(out=None, size=2048, keep=None):
     M = dict(lip=mat('metal', ENG, (.80, .81, .82)), cowl=mat('paint', ENG, (.8, .8, .8), .35), joint=mat('dark', ENG, (.02, .02, .022)), liner=mat('dark', ENG, (.42, .43, .44)), black=mat('dark', ENG, (.006, .006, .007)),
              edge=mat('dark', ENG, (.30, .30, .30), metal=.6), duct=mat('dark', ENG, (.030, .030, .032)), core=mat('dark', ENG, (.44, .425, .39), metal=.7), ring=mat('dark', ENG, (.34, .32, .29), metal=.7), plug=mat('dark', ENG, (.085, .08, .075), metal=.4), shield=mat('dark', ENG, (.075, .075, .078), metal=.3), case=mat('dark', ENG, (.018, .018, .019)), bolt=mat('dark', ENG, (.20, .20, .20), metal=.5), strip=mat('dark', ENG, (.075, .068, .06)), latch=mat('dark', ENG, (.22, .22, .225), metal=.3), hotin=mat('dark', ENG, (.022, .020, .018)),
              blade=mat('paint', ENG, (1, 1, 1), .42, tex=TX), bladele=mat('metal', ENG, (.62, .63, .65)), spinner=mat('dark', ENG, (1, 1, 1), tex=TX), pylon=mat('paint', PYLON, (.8, .8, .8), .35), fairing=mat('paint', BASE, (.8, .8, .8), .35),
-             tyre=mat('dark', GEAR, (1, 1, 1), tex=TX), hub=mat('dark', GEAR, (1, 1, 1), metal=.35, tex=TX), skin=mat('paint', BASE, (.8, .8, .8), .35), inlet=mat('dark', BASE, (.012, .012, .013)), lamp=mat('dark', BASE, (.55, .55, .54), metal=.5), lens=mat('dark', BASE, (.03, .03, .032)), shade=mat('dark', BASE, (.15, .15, .15)), wall=mat('dark', BASE, (.62, .62, .61)), wroot=mat('paint', BASE, (.9, .9, .9), .35, tex=0), fin=mat('paint', FIN, (.8, .8, .8), .35), well=mat('dark', BASE, (.032, .032, .032)), wellz=mat('dark', INT, (.030, .030, .030)))
+             tyre=mat('dark', GEAR, (1, 1, 1), tex=TX), hub=mat('dark', GEAR, (1, 1, 1), metal=.35, tex=TX), skin=mat('paint', BASE, (.8, .8, .8), .35), inlet=mat('dark', BASE, (.012, .012, .013)), lamp=mat('dark', BASE, (.55, .55, .54), metal=.5), lens=mat('dark', BASE, (.03, .03, .032)), shade=mat('dark', BASE, (.33, .33, .33)), dusk=mat('dark', BASE, (.13, .13, .13)), wall=mat('dark', BASE, (.62, .62, .61)), wroot=mat('paint', BASE, (.9, .9, .9), .35, tex=0), fin=mat('paint', FIN, (.8, .8, .8), .35), well=mat('dark', BASE, (.032, .032, .032)), wellz=mat('dark', INT, (.030, .030, .030)))
     mats[M['wroot']]['white'] = 2.0
     B = Build()
     def add(what, G, nn, F): B.add(G, nn, F, M['skin'], BASE)
