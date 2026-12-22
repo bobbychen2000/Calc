@@ -3,7 +3,8 @@
 import { m4 } from '../math.js';
 import { Mesh } from '../gl.js';
 import { tipDeviceData } from '../aircraft/model.js';
-import { Aircraft, linearLivery } from '../aircraft/fleet.js';
+import { Aircraft, linearLivery, gearPartMatrix, gearPartShown } from '../aircraft/fleet.js';
+import { BONES, bonePalette } from '../aircraft/gearrig.js';
 import { TYPES } from '../aircraft/types.js';
 import { getModel, getLiveryTexture, registrationTexture } from './models.js';
 import { resolveLivery, isFreighter } from './lookup.js';
@@ -108,13 +109,17 @@ export class LiveAircraft extends Aircraft {
     const cockX = Math.max(2.5, (T.win && T.win[0] ? T.win[0].x0 - 0.45 : 0.12 * T.L)) / s;
     U.uFusB = [d.crown, d.belly, cockX, this.cabin];
     U.uLights = (this.lightsOn.landing || this.lightsOn.taxi) ? 1 : 0; U.uGearUp = this.gear <= 0.001 ? 1 : 0; U.uSel = this.selected;
-    // own-gear retraction (js/live/models.js gearRig): progress 0 (down) .. 1 (up), eased like a hydraulic actuator's
-    // start / stop; the pivots of the legs in model units
-    const gr = this.model.gearRig, gt = gr ? Math.min(1, Math.max(0, 1 - this.gear)) : 0;
-    U.uGearT = gt * gt * (3 - 2 * gt); U.uGearRig = gr ? gr.slice(0, 4) : [0, 0, 0, 0]; U.uGearB = gr ? gr.slice(4, 8) : [0, 0, 0, 0];
+    // landing gear and belly doors: the matrices of their moving parts (null = as built)
+    const pal = this.gearPalette(); U.gearPal = pal; U.uGearOn = pal ? 1 : 0; U.uGearM = pal || GEAR_IDLE;
     // high-lift devices and ground spoilers of the model's own wing (js/aircraft/highlift.js): 0 = clean, 1 = full travel
     U.uFlaps = this.model.flapRig ? Math.min(1, Math.max(0, this.flaps || 0)) : 0; U.uSpoil = this.model.flapRig ? Math.min(1, Math.max(0, this.spoilers || 0)) : 0;
     return U;
+  }
+  // the moving parts of the model's own gear and of its belly doors (js/aircraft/gearrig.js) in model units, null = as built
+  gearPalette() {
+    const G = this.model && this.model.gearBones, st = this.gearState(); if (!G || !st.moving) return null;
+    if (this._palSt !== st || this._palG !== G) { this._palSt = st; this._palG = G; this._pal = bonePalette(G, st, this._pal); }
+    return this._pal;
   }
   // freighter (lookup.js isFreighter): cargo brand, all-cargo operator, cargo-only type of the operator, or the database
   // description (the track's, read through the debug hook until js/live/traffic.js hands it over: docs/requests/liveries_brand.md)
@@ -205,8 +210,9 @@ export class LiveAircraft extends Aircraft {
     if (S.gear) {
       const GU = this.procUniforms();
       this.M.gear.forEach((g, i) => {
+        if (!gearPartShown(g, this)) return;
         const key = 'g' + i;
-        const gm = m4.mul(W, rotAxisAboutLocal(g.axis, g.angle * (1 - this.gear), g.pivot));
+        const gm = m4.mul(W, gearPartMatrix(g, this));
         const pm = this.prev[key] || gm; this.nextPrev[key] = gm;
         out.push({ mesh: g.mesh, prog: 'aircraft', model: gm, prevModel: pm, uniforms: GU, bbox, castShadow: shadow, noCull: true });
       });
@@ -215,10 +221,5 @@ export class LiveAircraft extends Aircraft {
   }
 }
 
-function rotAxisAboutLocal(axis, angle, pivot) {
-  const l = Math.hypot(axis[0], axis[1], axis[2]); const x = axis[0] / l, y = axis[1] / l, z = axis[2] / l;
-  const c = Math.cos(angle), s = Math.sin(angle), t = 1 - c;
-  const R = new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]);
-  return m4.mul(m4.translate(pivot[0], pivot[1], pivot[2]), m4.mul(R, m4.translate(-pivot[0], -pivot[1], -pivot[2])));
-}
+const GEAR_IDLE = new Float32Array(BONES * 12);
 export { I4 };

@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>flaps, slats and spoilers of the imported models</title>
 <!-- One aircraft in the app's own aircraft material (js/three/aircraft.js), sun with shadows, a sky for the clear coat.
-     window.hl.set({ type, livery, flaps, spoilers, gear, pos, target, fov, ground, sun }) draws one picture; pos / target in model units
+     window.hl.set({ type, model (.sfom key if it is not the type), livery, flaps, spoilers, gear, pos, target, fov, ground, sun }) draws one picture; pos / target in model units
      (x forward from the nose, y up, z starboard) of the drawn model. tools/models/shot_flaps.mjs takes the pictures. -->
 <script type="importmap">
 { "imports": { "../../gl.js": "../compat/gl.js" } }
@@ -31,7 +31,7 @@ try {
   const AR = new AircraftRenderer(scene, { noiseTex: noise }); const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.3, 3000); const have = new Map();
   window.hl = { AR, r, scene, cam, have, async set(o) {
     const key = o.type + ':' + (o.livery || 'UAL'); let ac = have.get(key);
-    if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.type, L || LIVERIES[0], { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
+    if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.model || o.type, L || LIVERIES[0], { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
     ac.pos = [0, 0, 0]; ac.fwd = [1, 0, 0]; ac.flaps = o.flaps || 0; ac.spoilers = o.spoilers || 0; ac.gear = o.gear ?? 1; ac.shadowDist = 5000; g.visible = o.ground !== false;
     const M = m4.mul(ac.matrix(), ac.placement()), P = (p) => { const q = new THREE.Vector3(...p).applyMatrix4(new THREE.Matrix4().fromArray(M)); return q; };
     const c = P(o.pos), t = P(o.target), s = o.sun || [-0.35, 0.75, 0.55], m = P([-0.52 * ac.model.dims.L, 0, 0]); cam.position.copy(c); cam.up.set(0, 1, 0); cam.lookAt(t); cam.fov = o.fov || 35; cam.updateProjectionMatrix(); sun.target.position.copy(m); sun.position.set(m.x + s[0] * 120, m.y + s[1] * 120, m.z + s[2] * 120);

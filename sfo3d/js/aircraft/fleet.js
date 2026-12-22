@@ -3,6 +3,7 @@ import { Mesh } from '../gl.js';
 import { m4, v3 } from '../math.js';
 import { buildAircraft, TYPES } from './model.js';
 import { cockpitPanes } from './cockpit.js';
+import { gearSequence, partTurn, legPose, toMat4 } from './gearmotion.js';
 import { aircraftSprites, lightViewer, lampUnits, NAV_H, NAV_REAR_CD, MINIMA_FACTOR, AV_RED, AV_GREEN, AV_WHITE } from '../env/aircraft_lights.js';
 // position lights of pages without a light viewer (the offline renderer, js/main.js): one source with the live app,
 // js/env/aircraft_lights.js (close-out round 3, aircraft-9: these records were i 40 / s 0.22 and i 25 / s 0.2, 26 / 13 cd at
@@ -49,7 +50,7 @@ export function linearLivery(L) {
   return L._lin;
 }
 export function liveryFor(flight, fallback) { const code = flight ? flight.slice(0, 3) : null; let L = code && AIRLINE_LIVERY[code]; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; return L || fallback; }
-const cache = {};
+const cache = {}, I4 = m4.ident();
 export function meshes(type, lod) {
   const key = type + ':' + lod; if (cache[key]) return cache[key];
   const A = buildAircraft(type, lod);
@@ -68,6 +69,11 @@ export function rotAxisAbout(axis, angle, pivot) {
   const R = new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]);
   return m4.mul(m4.translate(pivot[0], pivot[1], pivot[2]), m4.mul(R, m4.translate(-pivot[0], -pivot[1], -pivot[2])));
 }
+
+/** matrix of one part of the procedural gear (js/aircraft/model.js) in the aircraft's frame, in the order doors - legs - doors */
+export const gearPartMatrix = (part, ac) => (part.bone ? ac.gearBone(part.bone) : rotAxisAbout(part.axis, part.angle * partTurn(part, ac.gearState()), part.pivot));
+/** the 787's legs exist twice: in one piece (`rest`) and in moving parts; which of the two is drawn now (a wheel pair is always) */
+export const gearPartShown = (part, ac) => (part.wheel || !(part.rest || part.bone) ? true : ac.gearState().moving ? !part.rest : !!part.rest);
 
 export class Aircraft {
   constructor(type, livery, opts = {}) {
@@ -110,7 +116,7 @@ export class Aircraft {
     };
     this.nextPrev = {};
     push('body', this.M.body, null);
-    this.M.gear.forEach((g, i) => { if (this.gear <= 0.001) return; push('g' + i, g.mesh, rotAxisAbout(g.axis, g.angle * (1 - this.gear), g.pivot)); });
+    this.M.gear.forEach((g, i) => { if (this.gear <= 0.001 || !gearPartShown(g, this)) return; push('g' + i, g.mesh, gearPartMatrix(g, this)); });
     this.M.flaps.forEach((f, i) => {
       const d = this.flaps; const ang = d * (f.kind === 'inboard' ? 0.52 : 0.45); // radians trailing edge down
       const back = m4.translate(-f.chord * 0.42 * d, -f.chord * 0.1 * d, 0);
@@ -121,6 +127,17 @@ export class Aircraft {
       push('s' + i, s.mesh, rotAxisAbout(ax, -s.side * 0.8 * this.spoilers, s.hinge));
     });
     return out;
+  }
+  // where the gear is in its travel (js/aircraft/gearmotion.js gearSequence); the same object as long as nothing moves
+  gearState() {
+    const k = this.gear; if (this._gs && this._gs.k === k) return this._gs;
+    return (this._gs = { k, moving: k < 0.99995, ...gearSequence(k) });
+  }
+  // matrix of one moving part of the procedural gear (js/aircraft/model.js gear787, joints in M.A.gearRig)
+  gearBone(name) {
+    const st = this.gearState(); if (!st.moving) return I4;
+    if (this._gb !== st) { this._gb = st; this._gm = legPose(this.M.A.gearRig, st).M; }
+    return toMat4(this._gm[name]);
   }
   commit() { this.prev = this.nextPrev || {}; }
   // world positions of lights

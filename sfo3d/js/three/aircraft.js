@@ -25,7 +25,8 @@
 import { SPIN } from '../anim/spin.js';
 import { THREE, TSL } from './lib.js';
 import { m4 } from '../math.js';
-import { linearLivery, rotAxisAbout } from '../aircraft/fleet.js';
+import { linearLivery, rotAxisAbout, gearPartMatrix, gearPartShown } from '../aircraft/fleet.js';
+import { GearPose } from './gearpose.js';
 import { brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { HL_ROW, HL_STEPS } from '../aircraft/highlift.js';
@@ -36,6 +37,7 @@ const { Fn, uniform, attribute, vec2, vec3, vec4, float, texture, dot, abs, max,
 
 const V3 = () => new THREE.Vector3(), V4 = () => new THREE.Vector4();
 // per-object uniform: value read from object.userData.acU[key] every time the object is drawn
+const gearPose = new GearPose();   // matrices of the moving gear parts, one row per aircraft
 const ou = (key, init) => uniform(init).onObjectUpdate(({ object }) => { const U = object.userData.acU; return U ? U[key] : init; });
 
 // Paint seen at a grazing angle (chase view of a fin, 2-6 deg off its plane; docs/research/environment_impl.md §9). A perfect clear
@@ -61,13 +63,10 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
   const uRegOn = ou('regOn', 0), uReg = ou('reg', V4()), uRegRect = ou('regRect', V4());
   const col = attribute('color', 'vec4'), ext = attribute('extra', 'vec4'), LP = attribute('position', 'vec3'), LN = attribute('normal', 'vec3');
   const zone = floor(ext.x.add(0.5));
-  // landing-gear retraction of models carrying their own gear (js/live/models.js gearLegs / gearPivots: role code in the
-  // fraction of extra.x, steps of 0.05; uGearRig = nose pivot x, y, main pivot y, |z|; uGearB = nose / main fold angle,
-  // belly-door hinge y, |z|; uGearT = retraction progress 0..1, eased): the nose leg swings forward about z, the mains
-  // inboard about x (normals rotated with them), braces fold away during the swing, the belly doors open about their
-  // outboard hinge while the trucks pass and close again; once the gear is up the legs and the other doors collapse away
-  // as before (ACR_VS), the static parts (4) and the closed belly doors (7, 8) stay
-  const uGearT = ou('gearT', 0), uGearRig = ou('gearRig', V4()), uGearB = ou('gearB', V4());
+  // landing gear and its doors: every connected piece belongs to one moving part, "bone" (js/aircraft/gearrig.js: its number in
+  // the fraction of extra.x, beside the role in steps of 0.05), whose 3 x 4 matrix is read from this aircraft's row of gearPose
+  // (js/three/gearpose.js; row 0 = as built). Once the gear is up the legs collapse away, static parts (4) and belly doors (7, 8) stay
+  const uGearRow = ou('gearRow', 0);
   const leg = floor(ext.x.sub(zone).mul(20.0).add(0.5));
   const gearZ = zone.equal(3).or(zone.equal(4));
   m.positionNode = Fn((builder) => {
@@ -88,28 +87,10 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
         const ny = n.y, nz = n.z; n.assign(vec3(n.x, c.mul(ny).sub(s.mul(nz)), s.mul(ny).add(c.mul(nz))));
       });
     }
-    If(gearZ.and(uGearT.greaterThan(0.0005)), () => {
-      If(leg.equal(1), () => {
-        const a = uGearT.mul(uGearB.x), c = TSL.cos(a), s = TSL.sin(a);
-        const dx = p.x.sub(uGearRig.x), dy = p.y.sub(uGearRig.y);
-        p.x.assign(c.mul(dx).sub(s.mul(dy)).add(uGearRig.x)); p.y.assign(s.mul(dx).add(c.mul(dy)).add(uGearRig.y));
-        const nx = n.x, ny = n.y; n.assign(vec3(c.mul(nx).sub(s.mul(ny)), s.mul(nx).add(c.mul(ny)), n.z));
-      }).ElseIf(leg.equal(2).or(leg.equal(3)), () => {
-        const sg = select(leg.equal(3), float(1), float(-1));
-        const a = uGearT.mul(uGearB.y).mul(sg), c = TSL.cos(a), s = TSL.sin(a), zp = uGearRig.w.mul(sg);
-        const dy = p.y.sub(uGearRig.z), dz = p.z.sub(zp);
-        p.y.assign(c.mul(dy).sub(s.mul(dz)).add(uGearRig.z)); p.z.assign(s.mul(dy).add(c.mul(dz)).add(zp));
-        const ny = n.y, nz = n.z; n.assign(vec3(n.x, c.mul(ny).sub(s.mul(nz)), s.mul(ny).add(c.mul(nz))));
-      }).ElseIf(leg.equal(5).or(leg.equal(6)), () => { p.assign(vec3(0)); })
-      .ElseIf(leg.equal(7).or(leg.equal(8)), () => {
-        // belly door: open 80 deg down/outboard during 0-0.2 of the travel, closed again over 0.8-1
-        const sg = select(leg.equal(8), float(-1), float(1));
-        const a = smoothstep(0.0, 0.2, uGearT).mul(float(1).sub(smoothstep(0.8, 1.0, uGearT))).mul(1.396).mul(sg);
-        const c = TSL.cos(a), s = TSL.sin(a), zp = uGearB.w.mul(sg.negate());
-        const dy = p.y.sub(uGearB.z), dz = p.z.sub(zp);
-        p.y.assign(c.mul(dy).sub(s.mul(dz)).add(uGearB.z)); p.z.assign(s.mul(dy).add(c.mul(dz)).add(zp));
-        const ny = n.y, nz = n.z; n.assign(vec3(n.x, c.mul(ny).sub(s.mul(nz)), s.mul(ny).add(c.mul(nz))));
-      });
+    If(gearZ.and(uGearRow.greaterThan(0.5)), () => {
+      const c = TSL.int(mod(floor(ext.x.sub(zone).mul(2000.0).add(0.5)), 100.0)).mul(3).toVar(), r = TSL.int(uGearRow.add(0.5));
+      const row = (k) => TSL.textureLoad(gearPose.tex, TSL.ivec2(c.add(k), r)).toVar(), A = row(0), B = row(1), C = row(2), q = vec4(p, 1.0).toVar(), d = vec4(n, 0.0).toVar();
+      p.assign(vec3(dot(A, q), dot(B, q), dot(C, q))); n.assign(vec3(dot(A, d), dot(B, d), dot(C, d)));
     });
     // flaps, slats, spoilers (js/aircraft/highlift.js: surface number in the fraction of extra.x, table of HL_ROW vec4 per
     // surface: hinge point + spoiler angle, axis, then angle and shift at each of 17 settings; hlMove is the same arithmetic)
@@ -339,7 +320,7 @@ function realU(ac, U, LU) {
   v3('top', LU.uLivTop); v3('belly', LU.uLivBelly); v3('tail', LU.uLivTail); v3('tail2', LU.uLivTail2); v3('eng', LU.uLivEngine); v4('stripe', LU.uLivStripe);
   U.bellyLine = LU.uBellyLine; U.tailStyle = LU.uTailStyle; U.dirt = LU.uDirt; U.noCabin = LU.uNoCabin ? 1 : 0;
   v4('fus', LU.uFus); v4('fusB', LU.uFusB); U.lights = LU.uLights; U.gearUp = LU.uGearUp; U.sel = LU.uSel || 0;
-  U.flaps = LU.uFlaps || 0; U.spoil = LU.uSpoil || 0; U.gearT = LU.uGearT || 0; v4('gearRig', LU.uGearRig || [0, 0, 0, 0]); v4('gearB', LU.uGearB || [0, 0, 0, 0]);
+  U.flaps = LU.uFlaps || 0; U.spoil = LU.uSpoil || 0; U.gearRow = gearPose.put(LU.gearPal);
 }
 // (an older LiveAircraft without realUniforms: the round-1 copy)
 function realUFallback(ac, U) {
@@ -550,7 +531,7 @@ export class AircraftRenderer {
     const now = (performance.now() - this.t0) / 1000; this.now = now;
     const alive = new Set(list);
     for (const ac of [...this.entries.keys()]) if (!alive.has(ac)) this.remove(ac);
-    for (const ac of list) this.update(ac, camPos);
+    gearPose.begin(); for (const ac of list) this.update(ac, camPos); gearPose.flush();
     this.livCache.evict(now); regAtlas.flush(now);
   }
   // LiveAircraft.items() LOD rules: real model within lodDist (procedural airframe while a livery the model's own atlas
@@ -588,7 +569,7 @@ export class AircraftRenderer {
     // procedural gear under gear-less imported models, and all moving parts of full procedural airframes
     for (const m of e.parts) {
       const { kind, p } = m.userData.part; let vis = false, L = null;
-      if (kind === 'gear') { vis = ac.gear > 0.001 && ((useReal && !M.dims.hasGear) || fullProc); if (vis) L = rotAxisAbout(p.axis, p.angle * (1 - ac.gear), p.pivot); }
+      if (kind === 'gear') { vis = ac.gear > 0.001 && ((useReal && !M.dims.hasGear) || fullProc) && gearPartShown(p, ac); if (vis) L = gearPartMatrix(p, ac); }
       else if (kind === 'flap' && fullProc) { vis = true; const dd = ac.flaps; const ang = dd * (p.kind === 'inboard' ? 0.52 : 0.45); L = m4.mul(m4.translate(-p.chord * 0.42 * dd, -p.chord * 0.1 * dd, 0), rotAxisAbout([0, 0, 1], ang, p.hinge)); }
       else if (kind === 'spoiler' && fullProc) { vis = true; const ax = [p.hinge2[0] - p.hinge[0], p.hinge2[1] - p.hinge[1], p.hinge2[2] - p.hinge[2]]; L = rotAxisAbout(ax, -p.side * 0.8 * ac.spoilers, p.hinge); }
       m.visible = vis; if (vis) { m.matrix.fromArray(L); m.castShadow = shadow; }
