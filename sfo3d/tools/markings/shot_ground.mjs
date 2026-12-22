@@ -24,7 +24,7 @@ try {
   await page.waitForFunction(() => window.__sfoReady || window.__sfoError, null, { polling: 500 }); const err = await page.evaluate(() => window.__sfoError); if (err) throw new Error(err);
   log('loaded'); await page.evaluate(() => { SFO.qa.hideUI(true); window.__cam = null; const c = SFO.rig.camera.bind(SFO.rig); SFO.rig.camera = () => window.__cam || c(); });
   for (const c of cams) {
-    await page.evaluate((c) => { const b = SFO.rig.camera(); window.__cam = { ...b, pos: c.pos, target: c.target, up: [0, 1, 0], fov: c.fov * Math.PI / 180, near: c.near || b.near, far: c.far || b.far }; if (c.ev != null) SFO.R.fixedEV = c.ev; }, c);
+    await page.evaluate((c) => { const b = SFO.rig.camera(); window.__cam = { ...b, pos: c.pos, target: c.target, up: [0, 1, 0], fov: c.fov * Math.PI / 180, near: c.near || 0.5, far: c.far || b.far }; if (c.ev != null) SFO.R.fixedEV = c.ev; }, c);
     const f0 = await page.evaluate(() => SFO.R.frames); await page.waitForFunction(([f, n]) => window.__sfoError || SFO.R.frames >= f + n && SFO.R.isComplete(), [f0, N], { polling: 250 }); const e2 = await page.evaluate(() => window.__sfoError); if (e2) throw new Error(e2);
     const f = path.join(OUT, c.name + '.png'); await page.screenshot({ path: f }); log(f);
   }

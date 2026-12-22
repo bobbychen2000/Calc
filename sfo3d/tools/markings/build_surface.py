@@ -130,14 +130,37 @@ def lanes(g, lab, M, mk, v, green):
     """a lane reaches from its centre line to its painted edge line, whatever the mapped outline says; the strip outside the edge line is shoulder:
     green, dark or light as NAIP shows it"""
     from scipy.spatial import cKDTree
-    C = np.vstack([dense(g.st(np.array(e['pts'])), 1.0) for e in mk['centre']]); T = cKDTree(C); tw = M['tw'] > 0; road = M['road'] > 0; ref = lab.copy(); n0 = 0
+    C = np.vstack([dense(g.st(np.array(e['pts'])), 1.0) for e in mk['centre']]); T = cKDTree(C); tw = M['tw'] > 0; road = M['road'] > 0; ref = lab.copy(); n0 = 0; ramp = ((ref == CONC) | (ref == LIGHT)) & ~road; wall = np.zeros((NH, NW), np.uint8); wide = np.zeros((NH, NW), bool)
+    for e in mk['edge']: g.line(wall, e['pts'], 2.0)
+    wall = wall > 0; B = np.array(mk['bars'], float); BT = cKDTree(g.st(B[:, :2]))
     for e in mk['edge']:
         q = dense(g.st(np.array(e['pts'])), 0.25)
         if len(q) < 8: continue
         t = np.gradient(q, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; n = np.stack([-t[:, 1], t[:, 0]], 1); a, b = T.query(q + n * 3)[0], T.query(q - n * 3)[0]; side = np.where(a < b, 1.0, -1.0); k = 61
         side = np.where(np.convolve(np.pad(side, k // 2, mode='edge'), np.ones(k), 'valid') >= 0, 1.0, -1.0) if len(q) > k else np.full(len(q), 1.0 if side.sum() >= 0 else -1.0); n = n * side[:, None]; far = np.minimum(np.where(a < b, a, b) + 3.5, 32.0)
         R = np.arange(0.3, 32.0, 0.4); X = q[:, None] + n[:, None] * R[None, :, None]; i, j = cell(X); hit = tw[i, j] & (ref[i, j] == DARK) | (R[None] > far[:, None]); stop = np.where(hit.any(1), hit.argmax(1), 0); m = np.arange(len(R))[None] <= stop[:, None]; m &= hit.any(1)[:, None] & ~road[i, j]; lab[i[m], j[m]] = DARK; n0 += int((ref[i[m], j[m]] != DARK).sum())
-        R = np.arange(0.4, 9.0, 0.4); X = q[:, None] - n[:, None] * R[None, :, None]; i, j = cell(X); w = tw[i, j] & (ref[i, j] == DARK) & ~road[i, j]; w &= np.logical_and.accumulate(w, 1); w &= ~w.all(1)[:, None]; i, j = i[w], j[w]; lab[i, j] = np.where(green[i, j], GREEN, np.where(v[i, j] >= 150, LIGHT, DARK))      # (a strip that does not end within 9 m is the next lane)
+        # no edge line on the other side (a ramp lies open to the lane): as wide there as on this side
+        dc = np.where(a < b, a, b) + 3; R = np.arange(0.4, 52.0, 0.4); X = q[:, None] + n[:, None] * R[None, :, None]; i, j = cell(X); on = R[None] > dc[:, None]; stop = on & ~(ramp[i, j] | (lab[i, j] == DARK)) | on & wall[i, j] | on & tw[i, j] & (ref[i, j] == DARK); m = on & (R[None] < 2 * dc[:, None]) & ~np.logical_or.accumulate(stop, 1) & (dc < 24)[:, None]
+        wide[i[m], j[m]] = True
+        R = np.arange(0.4, 9.0, 0.4); X = q[:, None] - n[:, None] * R[None, :, None]; i, j = cell(X); w = tw[i, j] & (ref[i, j] == DARK) & ~road[i, j]; w &= np.logical_and.accumulate(w, 1); on = w.all(1)
+        if on.any():        # bars stand on it: shoulder as wide as they are long, though the mapped taxiway goes on behind it
+            br = np.isfinite(BT.query(q - n * 1.0, distance_upper_bound=1.8)[0]).astype(float); br = np.convolve(np.pad(br, 100, mode='constant'), np.ones(201), 'valid') > 0; w[on & ~br] = False; w[on] &= (R[None] < 8.0) & (T.query(X[on].reshape(-1, 2), distance_upper_bound=9.0)[0].reshape(on.sum(), -1) > 8.9)
+        i, j = i[w], j[w]; lab[i, j] = np.where(green[i, j], GREEN, np.where(v[i, j] >= 150, LIGHT, DARK))      # (a strip that does not end within 9 m is the next lane)
+    wide = _open(_close(wide, 1.6), 3.0) & ramp & ~wall; lab[wide & (lab != GREEN)] = DARK; print('lanes beside open ramps: %d m2' % (wide.sum() * H * H)); return tidy(lab)
+
+
+def tidy(lab):
+    """slivers under 1.6 m wide and spots of a few square metres go to the kind of ground around them: spots of pavement to the pavement next to them,
+    ground as imaged only where the whole pavement is a sliver or a spot"""
+    def nearest(lab, out, src):
+        _, near = cv2.distanceTransformWithLabels((~src).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); i, j = np.nonzero(src); k = np.zeros(near.max() + 1, np.uint8); k[near[i, j]] = lab[i, j]; lab[out] = k[near[out]]
+    def spots(m, least):
+        o = _open(m, 0.8); _, lb, st, _ = cv2.connectedComponentsWithStats(o.astype(np.uint8), connectivity=4); small = st[:, cv2.CC_STAT_AREA] * H * H < least; small[0] = False; o[small[lb]] = False; return m & ~o
+    lab = lab.copy()
+    for _ in range(2):
+        out = spots(lab == UNPAVED, 60); nearest(lab, out, (lab != UNPAVED)); out = spots(lab != UNPAVED, 60); lab[out] = UNPAVED; out = np.zeros(lab.shape, bool)
+        for v, least in ((DARK, 150), (CONC, 100), (GREEN, 40), (LIGHT, 60)): out |= spots(lab == v, least)
+        nearest(lab, out, (lab != UNPAVED) & ~out)
     return lab
 
 
