@@ -275,7 +275,7 @@
   {
    "brand": "ACA",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [
     {
      "types": [
@@ -289,9 +289,9 @@
      "file": "ACA/b77w@b77l-mid.webp",
      "painted_as": "b77l",
      "bytes": {
-      "hi": 76042,
-      "mid": 39586,
-      "lo": 21474
+      "hi": 78524,
+      "mid": 40954,
+      "lo": 22406
      }
     }
    ],
@@ -306,9 +306,9 @@
    "file": "ACA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 79250,
-    "mid": 42074,
-    "lo": 22570
+    "hi": 81606,
+    "mid": 42832,
+    "lo": 23242
    }
   },
   {
@@ -419,7 +419,7 @@
   {
    "brand": "AFR",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -432,9 +432,9 @@
    "file": "AFR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 97624,
-    "mid": 47294,
-    "lo": 23398
+    "hi": 99620,
+    "mid": 48594,
+    "lo": 24550
    }
   },
   {
@@ -461,7 +461,7 @@
   {
    "brand": "AIC",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -474,9 +474,9 @@
    "file": "AIC/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 71570,
-    "mid": 37432,
-    "lo": 20078
+    "hi": 72910,
+    "mid": 38676,
+    "lo": 20714
    }
   },
   {
@@ -559,7 +559,7 @@
   {
    "brand": "ANA",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -572,9 +572,9 @@
    "file": "ANA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 113056,
-    "mid": 54034,
-    "lo": 26526
+    "hi": 112942,
+    "mid": 54788,
+    "lo": 27294
    }
   },
   {
@@ -837,7 +837,7 @@
   {
    "brand": "BAW",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -850,9 +850,9 @@
    "file": "BAW/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 98624,
-    "mid": 49852,
-    "lo": 25462
+    "hi": 100818,
+    "mid": 51278,
+    "lo": 26066
    }
   },
   {
@@ -879,7 +879,7 @@
   {
    "brand": "CCA",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -892,15 +892,15 @@
    "file": "CCA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 53022,
-    "mid": 28958,
-    "lo": 16002
+    "hi": 53920,
+    "mid": 29934,
+    "lo": 16608
    }
   },
   {
    "brand": "CES",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -913,9 +913,9 @@
    "file": "CES/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 53022,
-    "mid": 28958,
-    "lo": 16002
+    "hi": 53920,
+    "mid": 29934,
+    "lo": 16608
    }
   },
   {
@@ -984,7 +984,7 @@
   {
    "brand": "CPA",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -997,9 +997,9 @@
    "file": "CPA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 93274,
-    "mid": 44168,
-    "lo": 22792
+    "hi": 96298,
+    "mid": 46120,
+    "lo": 23458
    }
   },
   {
@@ -1467,7 +1467,7 @@
   {
    "brand": "EVA",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -1480,9 +1480,9 @@
    "file": "EVA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 100830,
-    "mid": 48584,
-    "lo": 25180
+    "hi": 103408,
+    "mid": 50398,
+    "lo": 26272
    }
   },
   {
@@ -1878,7 +1878,7 @@
   {
    "brand": "JAL",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -1891,9 +1891,9 @@
    "file": "JAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 79516,
-    "mid": 40238,
-    "lo": 20680
+    "hi": 81944,
+    "mid": 41794,
+    "lo": 21408
    }
   },
   {
@@ -2019,7 +2019,7 @@
   {
    "brand": "KAL",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2032,9 +2032,9 @@
    "file": "KAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 106698,
-    "mid": 51392,
-    "lo": 26350
+    "hi": 106268,
+    "mid": 52980,
+    "lo": 26906
    }
   },
   {
@@ -2199,7 +2199,7 @@
   {
    "brand": "PAL",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2212,9 +2212,9 @@
    "file": "PAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 76476,
-    "mid": 38900,
-    "lo": 20652
+    "hi": 79258,
+    "mid": 40482,
+    "lo": 21422
    }
   },
   {
@@ -2423,7 +2423,7 @@
   {
    "brand": "SWR",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2436,9 +2436,9 @@
    "file": "SWR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 76358,
-    "mid": 39976,
-    "lo": 21088
+    "hi": 77968,
+    "mid": 41110,
+    "lo": 21910
    }
   },
   {
@@ -2768,7 +2768,7 @@
   {
    "brand": "UAL",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2781,9 +2781,9 @@
    "file": "UAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 259598,
-    "mid": 63710,
-    "lo": 30986
+    "hi": 269058,
+    "mid": 64920,
+    "lo": 31574
    }
   },
   {
@@ -3624,7 +3624,7 @@
   {
    "brand": "_N",
    "model": "b77w",
-   "pxm": 38.4,
+   "pxm": 40.1,
    "variants": [
     {
      "types": [
@@ -3638,9 +3638,9 @@
      "file": "_N/b77w@b779-mid.webp",
      "painted_as": "b779",
      "bytes": {
-      "hi": 45896,
-      "mid": 24858,
-      "lo": 14178
+      "hi": 47202,
+      "mid": 25666,
+      "lo": 15306
      }
     }
    ],
@@ -3655,9 +3655,9 @@
    "file": "_N/b77w@b77l-mid.webp",
    "painted_as": "b77l",
    "bytes": {
-    "hi": 47374,
-    "mid": 25990,
-    "lo": 14534
+    "hi": 48844,
+    "mid": 27008,
+    "lo": 15492
    }
   },
   {

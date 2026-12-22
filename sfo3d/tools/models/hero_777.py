@@ -90,8 +90,9 @@ def cant(s, dy):
     return s - 0.04 * dy * np.clip(1 - s / 1.15, 0, 1) ** 2
 
 
-def revolve(B, prof, mat, side, zone=ENG, seg=SEG, uv=None, outward=True, xc=X0):
-    """surface of revolution about the engine axis; prof = [(s aft of the inlet, r)] in metres"""
+def revolve(B, prof, mat, side, zone=ENG, seg=SEG, uv=None, outward=True, xc=X0, ghost=(0, 0)):
+    """surface of revolution about the engine axis; prof = [(s aft of the inlet, r)] in metres. ghost: rows at the two ends that only
+    shape the normals, so that the light runs on over a joint"""
     p = np.asarray(prof, float); c, s_ = ring(seg)
     dy = p[:, 1:2] * c[None]; dz = p[:, 1:2] * s_[None]; s = cant(p[:, 0:1], dy)
     G = np.stack([np.broadcast_to(xc - K * s, dy.shape), YC + K * dy, side * ZC + K * dz], -1)
@@ -101,7 +102,7 @@ def revolve(B, prof, mat, side, zone=ENG, seg=SEG, uv=None, outward=True, xc=X0)
     want = np.stack([np.broadcast_to(-ns[:, None], dy.shape), nr[:, None] * c[None], nr[:, None] * s_[None]], -1) * (1 if outward else -1)
     if (N * want).sum() < 0: N = -N
     UV = None if uv is None else uv(dy, dz)
-    B.grid(G, mat, zone, True, UV, N=N)
+    k = slice(ghost[0], len(p) - ghost[1]); B.grid(G[k], mat, zone, True, None if UV is None else UV[k], N=N[k])
 
 
 # ---------------------------------------------------------------- nacelle
@@ -122,10 +123,10 @@ def cowl_r(s):
 def nacelle(B, M, side):
     revolve(B, lip_profile(), M['lip'], side)
     J = 0.006                                                                # half width of the panel joints
-    def cowl(a, b, n): s = np.linspace(a, b, n); revolve(B, np.stack([s, cowl_r(s)], -1), M['cowl'], side)
+    def cowl(s, e=(1, 1)): s = np.r_[s[:1] - 0.03 if e[0] else [], s, s[-1:] + 0.03 if e[1] else []]; revolve(B, np.stack([s, cowl_r(s)], -1), M['cowl'], side, ghost=e)
     def joint(s): r = float(cowl_r(s)); revolve(B, [(s - J, r), (s - J, r - 0.012), (s + J, r - 0.012), (s + J, r)], M['joint'], side)
-    t = np.linspace(math.acos(1 - (0.40 + 2 * J) / 1.9), math.acos(1 - 1.70 / 1.9), 7); s = 1.9 * (1 - np.cos(t)); revolve(B, np.stack([s, cowl_r(s)], -1), M['cowl'], side)
-    joint(0.40 + J); cowl(1.70, 2.60 - J, 5); joint(2.60); cowl(2.60 + J, 5.15, 11)
+    t = np.linspace(math.acos(1 - (0.40 + 2 * J) / 1.9), math.acos(1 - 1.70 / 1.9), 7); s = 1.9 * (1 - np.cos(t)); cowl(np.r_[s, np.linspace(1.70, 2.60 - J, 5)[1:]])
+    joint(0.40 + J); joint(2.60); cowl(np.linspace(2.60 + J, 5.15, 11), (1, 0))
     # paint.py engines() draws a grey lip over the front 7 % of the cowl: that band falls on this ring, hidden in the metal lip
     s = np.array([0.02, 0.06, 0.12, 0.22, 0.385]); revolve(B, np.stack([s, cowl_r(s) - np.array([.018, .03, .03, .03, .03])], -1), M['cowl'], side, seg=48)
     # inlet: acoustic liner to the fan, then the dark case round the blades
@@ -242,7 +243,7 @@ def fin(B, mat):
     le = P_([2.0, 3.05, 3.28, 3.42, 3.62, 3.86, 4.22, 4.82, 5.6, 8.0, 11.99, 12.20, 12.31, 12.36], [-58.0, -58.2, -59.9, -60.68, -61.28, -61.86, -62.35, -62.94, -63.69, -65.99, -69.81, -70.06, -70.32, -70.75])
     te = lambda y: -69.11 - (y - 2.3) * 0.3887; th = P_([2.0, 4.0, 12.0, 12.20, 12.31, 12.36], [.47, .455, .185, .155, .095, .012])
     u = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, 19)); t = 5 * (0.2969 * np.sqrt(u) - 0.126 * u - 0.3516 * u ** 2 + 0.2843 * u ** 3 - 0.1036 * u ** 4)
-    ys = np.array([2.2, 2.9, 3.1, 3.2, 3.3, 3.42, 3.6, 3.8, 4.05, 4.4, 4.82, 5.6, 6.8, 8.0, 9.4, 10.8, 11.99, 12.12, 12.22, 12.29, 12.335, 12.36]); G = []
+    ys = np.array([2.2, 2.9, 3.05, 3.12, 3.18, 3.24, 3.3, 3.36, 3.42, 3.5, 3.58, 3.66, 3.75, 3.85, 3.97, 4.1, 4.25, 4.45, 4.7, 5.0, 5.6, 6.8, 8.0, 9.4, 10.8, 11.99, 12.12, 12.22, 12.29, 12.335, 12.36]); G = []
     for y in ys:
         x = le(y) + (te(y) - le(y)) * u; z = t * th(y); G.append(np.stack([np.r_[x[::-1], x[1:]], np.full(2 * len(u) - 1, y), np.r_[z[::-1], -z[1:]]], -1))
     G = np.array(G); N = grid_normals(G, False)
@@ -531,7 +532,7 @@ def process(out=None, size=2048, keep=None):
     def add(what, G, nn, F):
         if what == 'fill': B.add(G, nn, F, M['skin'], BASE)
         else: B.grid(G, M['inlet'], BASE, N=np.array(nn))
-    close_scoops(P, N, T, lab, drop, add); fin(B, M['fin']); sk = np.isin(lab, (17, 49)) & (tm == 1) & (Z[T[:, 0]] == BASE) & ~drop
+    close_scoops(P, N, T, lab, drop, add); fin(B, M['fin']); sk = np.isin(lab, (17, 49)) & (tm == 1) & (Z[T[:, 0]] == BASE) & ~drop; Va = np.abs(P[T]); slab = (lab == 49) & (tm == 1) & (Va[..., 2].min(1) > 3.05) & (Va[..., 2].max(1) < 4.1) & (Va[..., 0].min(1) > 36.1) & (Va[..., 0].max(1) < 36.9) & (Va[..., 1].min(1) > 1.95); sk &= ~slab
     # (not beside windows, doors and wells: their straight edges stay where they are)
     from scipy.spatial import cKDTree
     near = cKDTree(P[np.unique(T[~sk & ~drop & np.isin(tm, [i for i, q in enumerate(h['mats']) if q['kind'] == 'glass' or q['zone'] in (GDOOR, INT)] + [17, 18, 19, 21, 25, M['well']])])])
@@ -539,12 +540,13 @@ def process(out=None, size=2048, keep=None):
     B.add(*(lambda q: (q[0], q[1], q[3], 1, BASE, q[2]))(smooth_skin(P, N, UV, T, sk))); drop |= sk
     # the wing's inner triangles reach into the fuselage's outline and took the livery's line and belly colour: they keep the
     # wing's own skin (white level 2 = not recoloured by the livery, js/three/aircraft.js; 0.9 = what it draws the wing with)
-    wr = (tm == 1) & np.isin(lab, (27, 28)) & (np.abs(C[:, 2]) < 6.5) & (np.abs(P[T][..., 2]).max(1) < 8.6) & ~drop
-    f = P[T[wr]]; B.add(f.reshape(-1, 3), N[T[wr]].reshape(-1, 3), np.arange(3 * wr.sum()).reshape(-1, 3), M['wroot'], BASE, UV[T[wr]].reshape(-1, 2)); drop |= wr
+    wr = (tm == 1) & np.isin(lab, (27, 28)) & (np.abs(C[:, 2]) < 6.5) & (np.abs(P[T][..., 2]).max(1) < 8.6) & ~drop; uw = UV.copy()
     un = wr & (C[:, 2] > 3.3) & (N[T].sum(1)[:, 1] < 0) & (C[:, 0] < -35); uvw = UV[T[un]].reshape(-1, 2).mean(0)
+    uw[T[slab].ravel()] = uvw; wr |= slab                                  # (a small plate at the front of the leg slot, painted like the belly)
+    f = P[T[wr]]; B.add(f.reshape(-1, 3), N[T[wr]].reshape(-1, 3), np.arange(3 * wr.sum()).reshape(-1, 3), M['wroot'], BASE, uw[T[wr]].reshape(-1, 2)); drop |= wr
     for side in (1, -1): nacelle(B, M, side); fan(B, M, side); pylon(B, M, side); fairings(B, M, side); wells(B, M, side, uvw)
     for w in wh: wheel(B, M, *w)
-    tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95      # walls of the wheel wells: dark, not painted with the livery
+    tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95; v = np.unique(T[m['tri_mat'] == 17]); P[v] += 0.02 * N[v]      # walls of the wheel wells: dark, not painted with the livery; the cockpit's lining further inside (it stuck out at a window corner)
     keep_t = ~drop; used = np.unique(T[keep_t]); rm = np.full(len(P), -1); rm[used] = np.arange(len(used))
     bp, bn, bu, bz, bt, bm = B.arrays()
     P2 = np.concatenate([P[used], bp]); N2 = np.concatenate([N[used], bn]); U2 = np.concatenate([UV[used], bu]); Z2 = np.concatenate([Z[used], bz]); T2 = np.concatenate([rm[T[keep_t]], bt + len(used)]); M2 = np.concatenate([tm[keep_t], bm])
