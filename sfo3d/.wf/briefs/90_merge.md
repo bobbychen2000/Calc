@@ -1,0 +1,46 @@
+# The big merge: one scene for both films (written 22 Dec 2026 22:21Z by the main session; keep it current)
+
+Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finished lane, passes every check and is then merged into `wf/takeoff-v2` and `wf/arrival`. From then on js/, data/, vendor three and live3.html do not change until both films are rendered (`scene()` in browser.mjs hashes them).
+
+## What goes in, in this order
+1. `wf/app-fixes` (flaps, hero 787 and 777, wing repair, registrations, beacons).
+2. `wf/scene-effects`: only what is not yet in it (traffic, contact shadows; not `effects_review/`).
+3. `wf/ground-fixes`.
+4. `wf/ua-globe` (not `globe_review/`; its result.md lists what is left).
+5. `wf/engines` (not `engine_review/`, not `.wf/inputs`).
+6. `wf/gear` (not `gear_review/`).
+7. `wf/cockpit`.
+8. `wf/neighbours` (not `neighbour_review/`), **only if finished**; its small first commits (777-300 wing root, `WING_AFT` in `stretch.js`) in any case.
+9. `wf/arrival`, `wf/takeoff-v2`: tools and shot lists (not `arrival_review/`). For the 777's wing use 956bbe31, not 7631d753.
+
+## Known conflicts and how to settle them
+- **`data/models/b77w.sfom` and `b788.sfom` are built, never merged.** engines, gear, cockpit and ua-globe each edit `tools/models/hero_777.py` / `hero_787.py`; merge the Python by function (ask of each hunk which lane owns that part of the aircraft), then build both files again from `refs/cache/models_orig/*.sfom` and run every lane's own test on the result. File size over 1.5 MB is a warning, not a stop.
+- `data/models/manifest.json`, `data/liveries/manifest.js`, `data/brands.js`: generated; run the generator.
+- `docs/ATTRIBUTION.md`: rows are only added; keep both sides.
+- `js/world/terrain_data.js`: keep both (`traffic`, `surface`, ground's `loadSurface`).
+- `js/three/aircraft.js`, `js/live/aircraft.js`, `js/live/models.js`, `js/shaders/aircraft_real.js`: touched by five lanes; read each lane's reason in its commit message before choosing.
+- Wing shape near the root: engines (round leading edge, landing light, ram-air inlet) and gear (wells) touch the same area; look at it from below after the build.
+
+- Counted at 22:26Z with `git merge-tree` (files in conflict, `docs/ATTRIBUTION.md` and livery manifests left out): app-fixes + scene-effects: `data/models/dock_foot.js`, `tools/models/test_wing_stretch.mjs`, `effects_review/*` (drop the folder); app-fixes + ua-globe: `js/three/aircraft.js`, `tools/liveries/liveries.py`; engines + ua-globe: these two and `hero_777.py`; engines + gear: `js/three/aircraft.js`, `dev/hltest.html`; gear + cockpit: `js/live/models.js`; ground + the others: `terrain_data.js`; app-fixes + arrival: `fit.js`, `stretch.js`, `common.py`, `liveries.py`, United textures (take app-fixes); app-fixes + takeoff-v2 and + neighbours: none.
+- `wf/hero-787` is already inside `wf/app-fixes`; its second merge into `wf/scene-effects` (58501842) brings nothing new.
+
+## After the merge
+- **United textures again**, on the final models: `python3 tools/liveries/build.py UAL UAL-X UAL-G` (b788 was not rebuilt on wf/ua-globe). Then look at N2639U and N71112 from both sides, at the tail, at the engines and at the registration.
+- **Fin of the 777** (seen on `wf/engines` with the old texture: the lines of the globe bend in waves at the foot of the fin, the lowest metre; they must be straight arcs after the rebuild) moved 0.5-0.7 m aft and 0.5 m up on wf/engines; the globe on it was fitted on photographs before that: compare again with the measured points in `tools/liveries/united_globe.py`.
+- **`g2_reg`** (take-off film): aim at ac -57.2, 5.1, 2.8 (fleet number at -60.8, 7.9). Check `g2` title and `r9_fin` as well, because of the moved fin.
+- **N794UA** (777-200, arrival film, 1176 px in `last`): flight trackers name it a Star Alliance aircraft; a photograph uploaded in March 2020 shows it so; no dated picture of 2026 could be read. `inf`: still in that paint. Optional: if nothing else is open, draw it (white, the alliance's title, black fin with the star) as a per-registration paint like N2639U's; otherwise it stays blue and goes on the list of flaws.
+- **N2639U** in the Globe paint on 8 Nov 2026: photograph of 24 May 2026, plus a forum post of February 2026 that the 777-300ERs are not due for repainting. Stays `inf`.
+- Arrival film, closing notes: the sentence about flaps and spoilers.
+- `docs/AIRCRAFT_COMPONENTS.md`: state line, "(lane)" marks. `docs/shared_parts/README.md`: state.
+- 787, leading edge at the wing root: a black polygon with corners (seen from the front quarter, before and after wf/engines). Landing light behind glass? Compare with a photograph and draw it so.
+- 737-800: open cockpit windows closed? (wf/cockpit)
+
+## From the engine lane (finished, `engine_review/result.md`, 23:31Z)
+- Texture layout unchanged. Build with `python3 tools/models/hero_777.py` and `python3 tools/models/hero_787.py --model`; the second also rewrites `tools/models/hero_787_line.npz`: keep the committed file.
+- `r9_fin`: the fin's tip is 0.52 m higher, raise this camera by about 0.5 m.
+- 777: 4 kB below 1.5 MB before cockpit and gear come in: the limit in `test_engines.mjs` has to follow (2.2 MB is fine for the hero aircraft), not the geometry.
+- Fans in the film: inside the blur band of a blade one still sees fine parallel lines (`r1_fan`, `e1_start` at 100 %). `cam.mjs` spreads 9 copies over a blade pitch; try an odd number that spreads the last copies evenly (11, 13) or a small random angle per copy, on one still each, and take the cheapest that is smooth.
+
+## Checks (run in parallel where they do not need the render lock; all must pass or be listed with a reason)
+gates (`tools/env/run_gates.sh`), `test_gear_rig`, `test_flaps`, `test_flightdeck`, `test_flightdeck_inside`, `test_engines`, `test_wing_stretch`, traffic, smoke, `check_dims`, `skin_check --baseline`, `qa_stance`, `dock_check`, `build.mjs --app`, the full app loads without errors, `check_cameras.mjs` for both shot lists, and the list of item 1 in `99_done.md` on pictures from the films' cameras.
+Known and allowed: `qa_stance` fails for a615d0 (737-700) and aa7ec2 (737-9), nose tyre up, as before this work.
