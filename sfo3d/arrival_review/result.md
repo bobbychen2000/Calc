@@ -9,8 +9,9 @@ United 900, Boeing 787-9 N71112 (hex a9825a), London Heathrow to San Francisco, 
 - Camera check (`check_cameras.mjs`): 26 shots, 0 broken rules, 1 waived. The waived rule is the wheel hubs in `gear`: the wheels stand still in the air before landing.
 - Cameras against the city buildings and trees (`arrival/city_check.mjs`, own tool): 0 shots with a finding.
 - Plan (`film.mjs plan`): 26 shots, 3888 frames (162.0 s), 8788 renders, 68 sessions to do. No frame needs more than the limit of 24 copies (most: `shore` 24, `tower` 23, `pilots` 22, each for a moment in a zoom).
-- Time (`estimate.mjs`, scaled from the 640x360 draft): render lock: 6.9 - 18.1 h (expected 10.5 h: frames 7.3, before them 3.2).
-- disk: clips 2.51 - 3.77 GB; with master and deliverables up to 6.53 GB; free now 62 GB, floor 8 GB
+- Time (`estimate.mjs`, scaled from the 640x360 draft): render lock: 13.3 - 21.6 h (expected 15.7 h: frames 11.7, before them 4.0).
+- Time from the 1440p stills' own render times (last still of each shot): about 10.5 h for the frames, plus the session starts above.
+- Disk: clips 2.78 - 4.17 GB; with master and deliverables up to 7.22 GB; free now 62 GB, floor 8 GB
 - Per shot: `estimate.txt`. The time is for one machine like this one (4 cores, 16 GB, software rendering). It splits well over several.
 
 Render command (from `sfo3d/`, after `probe`):
@@ -56,7 +57,9 @@ node tools/trailer/takeoff/film.mjs run --shots tools/trailer/takeoff/arrival/sh
 ## What was checked
 
 - Every shot was rendered at least once at 2560x1440 and looked at as a whole picture. One line per picture is in the next table.
-- The whole film was rendered at 640x360, 6 fps, one copy per frame, and watched as contact sheets. The present versions of the last 17 shots are still being looked at.
+- The whole film was rendered at 640x360, 6 fps, one copy per frame, and watched as contact sheets, in the version of the list committed
+  here. `verify.mjs` on these clips: 8 marks and labels, 0 failures; gear out, gear down and touchdown are drawn within one frame of the probe's times.
+  The clips themselves are not committed.
 - Texts: a trial of `assemble.py` from `wf/takeoff-v2` on the 640x360 clips put title, captions, speed strip and closing notes where they
   belong. A trial of `music.py` gave 180 s of score at -15.6 LUFS, peak -1.0 dBFS. Neither the clip nor the sound is committed.
 - Facts in the texts and where each comes from: `arrival/cards.json`.
@@ -102,7 +105,7 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
    near the terminals makes 50-80 aircraft ask. Six shots were rebuilt with shorter lenses. More than 32 still ask in `crossing`, `touch`,
    `tower`, `engine` and `last`; it was seen missing in `touch` and `tower`. Giving the slots to the nearest aircraft, or more slots, would mend it.
 2. **787-9 model:** plain square main-gear doors, open wheel bays without doors when the gear is up, lower beacon not touching the belly, jagged
-   colour edge at the wingtip, stepped logo edges very near, thin seams through two windows. Flaps, spoilers and reversers do not move,
+   colour edge at the wingtip, stepped logo edges very near, thin seams through some windows. Flaps, spoilers and reversers do not move,
    wheels do not turn, no tyre smoke. The closing notes say so for flaps, spoilers and reversers.
 3. **San Mateo-Hayward Bridge** ends in the air at its landing (`tools/terrain/build_roads.py`), seen in `crossing`. It carries no cars.
 4. **Taxiway lines:** kinks in the edge lines near taxiway E and coarse curves at Boarding Areas F and G; soft patches on the apron.
@@ -114,14 +117,19 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
 ## Not done
 
 - No film rendered, no 1440p moving clip. Stills cannot show flicker or stutter at full size.
-- Exposures `runway`, `taxi` and `gate` rest on few readings; `engine` and `lineup` were not metered on their own. The stills look right.
+- Exposures were metered before the last changes to the shots and not again. `taxi` and `gate` rest on four readings each (`taxi`: 13.72 to 14.99,
+  the median is used), without `engine` and `lineup`. The stills made since then look right.
 - Music heard only as numbers and level, not by ear.
-- Tools of `wf/takeoff-v2` not merged: this checkout has no common history with that branch.
+- Tools of `wf/takeoff-v2` not merged; they were only run from a copy outside the repository.
+- `19_hold_0030` and `_0104` were made before the blur step of `hold` was made finer; camera and time are the present ones.
 
 ## Doubts
 
-- **Memory:** a 1440p session of `pilots` or of several shots at the terminals reaches the floor of 3.2 GB on a 16 GB machine. The tool stops
-  and goes on in a new session by itself, which costs about 90 s each time. The estimate does not count this.
-- **The estimate is scaled from 640x360.** It says 20 % either way for each shot.
+- **Memory:** no whole 1440p chunk was rendered. `pilots` left 4.7 GB free at 1440p. Still sessions that go through several shots ran short of memory after
+  3 to 7 stills on this 16 GB machine; the tool then starts a new session by itself. The estimate does not count such extra starts.
+- **Render time.** `estimate.mjs` scales from 640x360 and moved by several hours when draft clips were exchanged. The 1440p stills logged their own
+  render times; with these the frames alone come to about 10.5 h, one or two stills per shot. Session starts come on top.
+- **Touchdown:** the smoothed track keeps the aircraft within 0.6 m of the runway for 2.6 s before the wheels touch, so the speed strip says "~0 ft" from the
+  start of `touch`. The real height in these seconds is not in the reports.
 - `dock` (12x) and the start of `last` show jet bridges and vehicles moving by the model's own rules, not from a recording.
 - Parked aircraft that send nothing come from `pack/parked_20261108_2038.json`: they were seen arriving at the stand, that they stayed is inferred.
