@@ -7,7 +7,7 @@ T = lambda rows, fact="design": Tab(rows, "inf", fact)
 
 P = TypeParams(
     icao="DEMO", cls="jet", facts="facts.json", name="Library smoke test (no real type)",
-    dims=dict(length=D(7.67, "length"), span=D(10.4, "span"), height=D(2.43, "height"), track=D(2.40, "track"), wheelbase=D(1.90, "wheelbase"), wing_area=D(14.47, "area")),
+    dims=dict(length=D(7.53, "length"), span=D(10.4, "span"), height=D(2.43, "height"), track=D(2.40, "track"), wheelbase=D(1.90, "wheelbase"), wing_area=D(14.47, "area")),
     attitude=dict(pitch=D(2.5), x0=D(3.05), z0=D(0.0), sink=D(0.02)),
     body=dict(crown=T([(0.62, 1.30), (0.9, 1.345), (1.3, 1.39), (1.72, 1.42), (1.80, 1.50), (1.95, 1.66), (2.15, 1.82), (2.35, 1.93), (2.6, 1.99), (3.0, 2.00), (3.4, 1.96), (3.9, 1.84), (4.3, 1.70),
                        (4.6, 1.60), (4.9, 1.56), (6.0, 1.54), (6.8, 1.52), (7.18, 1.505)]),
@@ -37,9 +37,9 @@ P = TypeParams(
     gear=dict(main=T((3.05, 1.20)), main_root=T((2.98, 0.47, 0.60)), leg=T([(0.0, 0.045, 0.020, 2.4), (0.6, 0.034, 0.017, 2.2), (1.0, 0.026, 0.015, 2.0)]), tyre_main=T((0.42, 0.15)), rim_main=D(0.152),
               nose=D(1.15), nose_top=T((1.50, 0.0, 0.74)), tyre_nose=T((0.34, 0.125)), rim_nose=D(0.127), retract=D(-119.0), pedal=D(12.0), brace_a=T((0.30, 0.0, 0.04)), brace_b=D(0.30),
               brace_links=T((0.30, 0.26)), bay=T((1.28, 2.44, 0.125)), door_open=D(88.0)),
-    power=dict(kind="prop", blades=D(2), dia=D(1.86), pitch="constant", rpm_run=D(2400.0), rpm_idle=D(800.0), hub=T((0.45, 0.0, 1.10)), spinner=T((0.155, 0.29)), feather=D(20.0), reverse=D(0.0),
+    power=dict(kind="prop", blades=D(2), dia=D(1.86), pitch="constant", rpm_run=D(2400.0), rpm_idle=D(800.0), hub=T((0.53, 0.0, 1.10)), spinner=T((0.155, 0.29, 0.06)), feather=D(20.0), reverse=D(0.0),
                inlets=T([(0.205, 1.13, 0.085, 0.060, 0.045)]), split_z=D(1.10), cowl_end=D(1.70), exhaust=T((1.02, 0.17, 0.66, 0.028, 0.16))),
-    rotor=dict(blades=D(2), dia=D(9.0), chord=D(0.25), droop=D(3.0), cone=D(3.0), rpm=D(400.0), ratio=D(6.0), hub=T((3.1, 0.0, 2.92)), tail_dia=D(1.4), tail_hub=T((7.3, -0.30, 1.95))),
+    rotor=dict(blades=D(2), dia=D(9.0), chord=D(0.25), droop=D(3.0), cone=D(3.0), rpm=D(400.0), ratio=D(6.0), hub=T((3.1, 0.0, 3.04)), tail_dia=D(1.4), tail_hub=T((7.3, -0.30, 1.95))),
     interior=dict(floor=D(0.93), seats=T([(2.32, 0.25), (3.06, 0.24)]), panel=T((2.02, 1.17, 1.50))),
     details=dict(rivet_pitch=D(0.025), rivet_head=D(0.0045)),
     livery=dict(exclude=["*:Poppy"]),

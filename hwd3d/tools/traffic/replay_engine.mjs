@@ -60,7 +60,8 @@ function expand(p) { const ac = p.d.map(r => { const a = st[r[0]] || (st[r[0]] =
 
 // ---- metrics
 const DUMP = args.includes('--dump') ? new Map() : null;
-const PAV = pavedWith(site);
+// (round 7 iteration 2: and the asphalt gaps the scene paints since then, js/live/paving.js - an older engine tree without the file is judged by the scene it drew)
+const GAPS = await import('../../js/live/paving.js').catch(() => null), PAV0 = pavedWith(site), PAV = (x, z) => PAV0(x, z) || !!(GAPS && GAPS.gapAt(x, z));
 const M = { bldCells: new Map(), inBldDoor: 0, frames: 0, visFrames: 0, groundFrames: 0, heliGroundFrames: 0, heliUnpaved: 0, offSite: 0, airFrames: 0, offPave: 0, offPaveMoving: 0, offPaveRoute: 0, inBld: 0, ovl: { parked: 0, mixed: 0, moving: 0 }, jumps: 0,
   offPaveCells: new Map(), ovlPairs: new Set(), offPaveTracks: new Set(), provisionalFrames: 0, phaseFrames: {}, scopeFrames: {}, updMs: [] };
 const DIST = { g_along: [], g_lat: [], g_w: [], a_lat: [], a_w: [], a_vs: [], a_along: [], g_plat: [], a_plat: [], g_crab: [] };
@@ -126,7 +127,9 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 6 iteration 2: see r6i2Frame
   vs_reversal_episodes: 0, touchdown_sink_episodes: 0, r6i2_touchdowns: 0, handover_vs_episodes: 0, r6i2_handovers: 0, liftoff_bank_episodes: 0, r6i2_liftoffs: 0, r6i2Log: [],
   // round 7: see r7Frame (vs_reversal_far_episodes: r6i2Frame)
-  ground_wag_episodes: 0, ground_wag_inferred: 0, ground_wag_reported: 0, pirouette_episodes: 0, vs_reversal_far_episodes: 0, r7Log: [] };
+  ground_wag_episodes: 0, ground_wag_inferred: 0, ground_wag_reported: 0, pirouette_episodes: 0, vs_reversal_far_episodes: 0,
+  // round 7 iteration 2: see r7i2Frame
+  spot_turn_episodes: 0, spot_turn_slow: 0, standing_turn_episodes: 0, heli_hover_label_frames: 0, r7Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -336,7 +339,9 @@ function extraFrame(now) {
     if (fw) r5i3Frame(tr, D, td, t, s1, agl, kt, lab);
     r6Frame(tr, D, td, t, s1, agl, kt, lab, fw);
     if (fw) r6i2Frame(tr, D, td, t, agl, lab);
-    if (fw) r7Frame(tr, D, td, t, lab);
+    if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); }
+    // (round 7 iteration 2, Q9) a helicopter above 100 ft and 40 kt labelled hovering or hover-taxiing
+    else if (T.cls === 'heli' && !D.ground && agl > 100 && kt > 40 && /^Hover/.test((tr.phaseInfo && tr.phaseInfo.label) || '')) PL.heli_hover_label_frames++;
   }
   for (let i = 0; i < air.length; i++) for (let j = i + 1; j < air.length; j++) {
     const A = air[i].disp, B = air[j].disp, d = Math.hypot(A.x - B.x, A.y - B.y, A.z - B.z); if (d >= 30) continue;
@@ -383,7 +388,8 @@ function iter3Frame(tr, D, td, t, s1, agl, kt, lab) {
   } else FL.delete(tr.key);
   // stillness, per frame: still below 0.3 m/s, moving again above 0.5 m/s (a start of taxi that the 1-Hz samples miss - a
   // 0.5-m/s creep and pivot between two samples - ends the stop)
-  { const q = STILL.get(tr.key) || { t0: null }; if (D.ground && D.gs < 0.3) { if (q.t0 == null) q.t0 = td; } else if (!D.ground || D.gs > 0.5) q.t0 = null; STILL.set(tr.key, q); }
+  // (round 7 iteration 2: a body that turns at > 1 deg/s is not standing still - a slow turn at rest is labelled 'Taxiing' / 'Being repositioned')
+  { const q = STILL.get(tr.key) || { t0: null }, turning = q.h != null && angDiff(D.hdg, q.h) * HZ > 1; if (D.ground && D.gs < 0.3 && !turning) { if (q.t0 == null) q.t0 = td; } else if (!D.ground || D.gs > 0.5 || turning) q.t0 = null; q.h = D.hdg; STILL.set(tr.key, q); }
   // roll-label flicker (every frame)
   { let h = PHH.get(tr.key); if (!h) PHH.set(tr.key, h = { cur: tr.phase, t0: td, prev: null });
     if (tr.phase !== h.cur) { if (ROLL_PH.includes(h.cur) && td - h.t0 < 2000 && h.prev === tr.phase) { PL.label_roll_flicker++; xLog('label_roll_flicker', t, lab, h.cur, +((td - h.t0) / 1000).toFixed(1), tr.phase); }
@@ -529,7 +535,8 @@ function r4Frame(tr, D, td, t, s1, agl, kt, lab) {
     // (and a pivot toward the heading of a PLANNED wait - the turn a take-off plan schedules before it taxis off or at its line-up -
     // is the plan's manoeuvre: INFO rest_turn_planned)
     // (round 4 iteration 3, F10: and the planned pivot dwell of a taxi profile - its start pivot or a turn-around, mode route / chord)
-    const planTurn = tr.restPose.planned && tr.restPose.hdg != null && /:wait$|^(route|chord|late|gg:creep)$|:prof$/.test(tr._tgtMode || '') && dp <= Math.max(0.05, dpPiv) && angDiff(D.hdg, tr.restPose.hdg) < angDiff(pv.hdg, tr.restPose.hdg);
+    // (round 7 iteration 2: and the slow turn before it moves off, ctl.preT)
+    const planTurn = (tr.ctl && tr.ctl.preT && dp <= Math.max(0.05, dpPiv)) || tr.restPose.planned && tr.restPose.hdg != null && /:wait$|^(route|chord|late|gg:creep)$|:prof$/.test(tr._tgtMode || '') && dp <= Math.max(0.05, dpPiv) && angDiff(D.hdg, tr.restPose.hdg) < angDiff(pv.hdg, tr.restPose.hdg);
     if (obsTurn && dh > 0.3) PL.rest_turn_observed = (PL.rest_turn_observed || 0) + 1;
     else if (planTurn && dh > 0.3) PL.rest_turn_planned = (PL.rest_turn_planned || 0) + 1;
     else if (arriving) PL.rest_arriving = (PL.rest_arriving || 0) + 1;
@@ -889,6 +896,24 @@ function r7Frame(tr, D, td, t, lab) {
   if (td - P.pLast > 40000) { let s = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let k = H.length - 1; k > 0; k--) { const r = H[k]; x0 = Math.min(x0, r.x); x1 = Math.max(x1, r.x); z0 = Math.min(z0, r.z); z1 = Math.max(z1, r.z); if (Math.hypot(x1 - x0, z1 - z0) > 15) break; s += Math.abs(wrapD(r.hdg - H[k - 1].hdg));
       if (s >= 200) { P.pLast = td; PL.pirouette_episodes++; r7Log('pirouette', t, lab, Math.round(s), +((td - H[k - 1].td) / 1000).toFixed(0), +Math.hypot(x1 - x0, z1 - z0).toFixed(0), mode); break; } } }
 }
+// ---- round 7 iteration 2 (docs/phase2_run.md 17.6; findings Q1, Q9), as r7Frame:
+//   spot_turn_episodes      Q1: the drawn heading turns by >= 60 deg net in one go (>= 1.5 deg/s, pauses <= 1 s) while the reference point stays inside 5 m of where the turn began -
+//                           unless it is turned slowly like by a tug or tow bar, <= 5.5 deg/s on average, which is INFO spot_turn_slow and must read so (next gate)
+//   standing_turn_episodes  Q1: the drawn heading turns by >= 15 deg net in one go under a label that says the aircraft stands (Parked, Stopped, Holding short, Engine run-up, Lined up)
+//   heli_hover_label_frames Q9: a helicopter above 100 ft AGL and 40 kt that reads 'Hover...'
+const R72 = new Map(), STANDING = /^(Parked|Stopped|Holding short|Engine run-up|Lined up)/;
+function r7i2Frame(tr, D, td, t, lab, label) {
+  const P = R72.get(tr.key) || {}; R72.set(tr.key, P); const on = D.ground && D.alpha > 0.9 && Math.hypot(D.x, D.z) <= 2500, d = P.td != null && td - P.td <= 250 ? wrapD(D.hdg - P.hdg) : null, w = d != null ? Math.abs(d) / Math.max(0.01, (td - P.td) / 1000) : 0;
+  const end = () => { const E = P.E; P.E = null; if (!E || Math.abs(E.net) < 60) return; const dt = Math.max(0.1, (E.last - E.t0) / 1000), r = Math.abs(E.net) / dt;
+    if (r <= 5.5) PL.spot_turn_slow++; else { PL.spot_turn_episodes++; r7Log('spot_turn', E.t, E.lab, E.label, Math.round(E.net), +dt.toFixed(1), +E.far.toFixed(1), E.mode); } };
+  if (P.E && (!on || d == null || td - P.E.last > 1000 || Math.hypot(D.x - P.E.x, D.z - P.E.z) >= 5)) end();
+  if (on && d != null && w >= 1.5 && !P.E) P.E = { t, t0: P.td, last: td, net: 0, x: P.x, z: P.z, lab, label, mode: tr._tgtMode || '', far: 0 };
+  if (P.E && d != null) { P.E.net += d; if (w >= 1.5) P.E.last = td; P.E.far = Math.max(P.E.far, Math.hypot(D.x - P.E.x, D.z - P.E.z)); }
+  const st = on && STANDING.test(label); if (P.S && (!st || d == null || td - P.S.last > 1000)) P.S = null;
+  if (st && d != null && w >= 1.5 && !P.S) P.S = { last: td, net: 0, n: 0 };
+  if (P.S && d != null) { P.S.net += d; if (w >= 1.5) P.S.last = td; if (Math.abs(P.S.net) >= 15 && !P.S.n++) { PL.standing_turn_episodes++; r7Log('standing_turn', t, lab, label, Math.round(P.S.net), +(D.gs / 0.514444).toFixed(1), tr._tgtMode || ''); } }
+  Object.assign(P, { td, hdg: D.hdg, x: D.x, z: D.z });
+}
 const R43 = new Map();
 const r43Log = (...a) => { if (PL.r4i3Log.length < 900) PL.r4i3Log.push(a); };
 function r4i3Frame(tr, D, td, t, s1, agl, kt, lab) {
@@ -1046,7 +1071,9 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   // round 6 iteration 2 (r6i2Frame)
   vs_reversal_episodes: [PL.vs_reversal_episodes, 0], touchdown_sink_episodes: [PL.touchdown_sink_episodes, 0], handover_vs_episodes: [PL.handover_vs_episodes, 0], liftoff_bank_episodes: [PL.liftoff_bank_episodes, 0],
   // round 7 (r7Frame; r6i2Frame beyond 4.5 km)
-  ground_wag_episodes: [PL.ground_wag_episodes, 0], pirouette_episodes: [PL.pirouette_episodes, 0], vs_reversal_far_episodes: [PL.vs_reversal_far_episodes, 0] };
+  ground_wag_episodes: [PL.ground_wag_episodes, 0], pirouette_episodes: [PL.pirouette_episodes, 0], vs_reversal_far_episodes: [PL.vs_reversal_far_episodes, 0],
+  // round 7 iteration 2 (r7i2Frame)
+  spot_turn_episodes: [PL.spot_turn_episodes, 0], standing_turn_episodes: [PL.standing_turn_episodes, 0], heli_hover_label_frames: [PL.heli_hover_label_frames, 0] };
 // (iteration 2, F4) planted cases: each gate below must FIRE on its planted input and must NOT fire on its planted
 // exception - a gate that cannot fire is dead code (ground_air_reappear read a field that was never stored)
 { const last = { t: 0, x: 0, y: 12, z: 0, gs: 0, ground: true, cls: 'single_hw' }, Dp = { x: -800, y: 45, z: -400, gs: 36, ground: false };

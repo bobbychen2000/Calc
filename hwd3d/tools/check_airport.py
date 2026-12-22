@@ -119,7 +119,11 @@ Checks
      either end of a span of >= 5 min are not events. Scanned: markdown / JSON / text units, code comments and docstrings, and
      every string literal of .py / .js / .mjs files. Planted cases with times built at run time from an instant outside every
      recorded hour - hard. Also run by --d1-windows. (Round 7: and a bare number of seconds or minutes after 'at' in a unit that names a
-     recorded window and an aircraft's event or state, D1T_AT; 60 / 120 s and whole seconds below 10 are read as lookaheads and time steps.)
+     recorded window and an aircraft's event or state, D1T_AT; 60 / 120 s and whole seconds below 10 are read as lookaheads and time steps.
+     Iteration 2: and any other wording of >= 100 s or >= 3 min in such a unit, D1T_NUM / D1T_BARE, but for the listed durations, limits, hole lengths and times counted from
+     an event, D1T_NUM_PRE / _POST; and a render's scene minute as an option, D1T_MIN, anywhere.)
+     D1 history pointers (round 7 iteration 2; d1_history_pointers): no commit id, and no words about the pushed / git history with a file name, in the same paragraph,
+     table row, JSON entry or comment block as D1 / privacy wording - hard, with planted cases. Also run by --d1-windows.
      Every D1 scan reads the files git lists (_git_files): when git lists no tracked file - a copy without its repository - the
      D1 part FAILS instead of passing on nothing (round 7; planted case).
      D1 video jobs (d1_video_jobs, docs/phase3_video.md section 19): the job templates tools/video/jobs/*.json, any other committed
@@ -963,7 +967,7 @@ def _d1_job_review_ok(v):
 # literals joined by whitespace or '+' are one unit). The planted cases use times built at run time from an instant OUTSIDE
 # every recorded hour (_d1t_synthetic), so no planted time is a time of the recording.
 D1T_TIME = re.compile(r'(?<![\d:])(?:(\d{4}-\d\d-\d\d)T)?([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d+)?)?(\s?Z|\s(?:UTC|PST|PDT))?(?![A-Za-z0-9:])')
-D1T_EVENT = re.compile(r'\b(taxi(?:ed|ing)|took off|take-?offs?|land(?:ed|s)|landing rolls?|touch(?:ed)?[- ]?downs?|lift(?:ed|s)?[- ]?offs?|'
+D1T_EVENT = re.compile(r'\b(taxi(?:s|es|ed|ing)|took off|takes off|take-?offs?|land(?:ed|s)|landing rolls?|touch(?:ed|es)?[- ]?downs?|lift(?:ed|s)?[- ]?offs?|(?:rolls|turns) (?:out|off)|'
                        r'touch-and-gos?|stop-and-gos?|low pass(?:es)?|go-arounds?|depart(?:ed|ures?|ing)|arriv(?:al|als|ed|ing)|parked|'
                        r'held short|holding short|lined up|rolled|crossed|first (?:seen|heard)|was (?:seen|heard)|heard again|'
                        r'signal (?:ended|lost|came back)|vanish\w*|re-?appear\w*|teleport\w*|climbing out|on final|hovered|hover-taxi\w*)\b', re.I)
@@ -987,6 +991,17 @@ D1T_OFFSET = re.compile(
 D1T_AT = re.compile(r"(?:\bat\s+(?:about\s+|around\s+|~\s*|≈\s*|t\s*=\s*|second\s+)?|@\s*)(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:-|–|—|to|\.\.|/|and)\s*\d[\d,]*(?:\.\d+)?)?\s*(?:s|secs?|seconds?|min|mins|minutes?)\b"
                     r"(?!\s*(?:after|before|of\b|past|behind|ahead|later|earlier|from|per\b|each|steps?|intervals?|lookahead|deep))(?![-/²])", re.I)
 D1T_WINDOW = re.compile(r"\b(?:weekend|weekday|pat|pattern|heli|night|od3[sp]?|default (?:replay )?pack|named windows?|(?:this|that|the) (?:window|hour|pack|recording))\b", re.I)
+# (round 7 iteration 2, Q5) the other ways to write the same offset: ANY number of >= 100 s or >= 3 min in a unit that names a window and an aircraft's event or state, also
+# 't = N' / 'second N' without a unit, '+N s', 'N s in', '(N s)', 'N-M s:', 'after N s', 'N min M s' and 'frame N of the ... recording'. Not (D1T_NUM_OK): the two lookaheads
+# (60 / 120 s, 'N-s lookahead'), a hole / gap / silence length, a duration ('for N s', 'within N s', 'N s long', 'an N-s wait'), a limit ('<= N s', 'up to N min'), a time counted
+# from something else ('N s after', 'N min before', 'N s later'), a rate or a total ('N s per', 'N s of taxiing'), a run's or a check's own running time
+D1T_NUM = re.compile(r"(?<![\w.,/])(?P<n>\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:-|–|—|to|\.\.|and)\s*\d[\d,]*(?:\.\d+)?)?[\s-]?(?P<u>s|secs?|seconds?|min|mins|minutes?)\b(?![-/²]?\d)", re.I)
+D1T_BARE = re.compile(r"\b(?:t\s*=\s*|second\s+|t\+\s*)(\d{1,3}(?:,\d{3})+|\d{3,})(?!\s*(?:s|ms|kt|m|ft|%|px)\b)\b|\bframes?\s+(\d[\d,]{2,})(?:\s*(?:-|–|to)\s*\d[\d,]*)?\s+of\s+(?:the|a|its)\s+(?:[\w-]+\s+){0,2}(?:recording|probe|window|pack)\b|\bat\s+\d:[0-5]\d:[0-5]\d\b(?!\s*(?:Z|UTC|PST|PDT))", re.I)
+D1T_MIN = re.compile(r"(?<![\w-])--min(?:ute)?[ =]\d+(?:\.\d+)?\b", re.I)   # (Q3) the scene minute of tools/traffic/shoot.mjs, with any pack (its default is a named window)
+D1T_NUM_PRE = re.compile(r"(?:\b(?:for|within|over|every|up to|at (?:least|most)|(?:less|more|longer|shorter|farther) than|lasts?|took|takes?|holds?|waits?|stands?|stood|stands still|holes? of|gaps? of|silen(?:ce|t) (?:of|for)|lookahead(?:s)?(?: of)?|total(?:s|ling)?|spans?|limit|under|"
+                         r"by|than|a|an|the|each|its|one|two|three|first|last|next|of|some|only|another|per)|[<>≤≥~≈×x±/]=?|[A-Z][A-Z0-9_]{2,}\s*=|(?:gap|GAP)\s*\(|sfo3d|\d\d:\d\dZ\s*\+)\s*(?:about\s+|~\s*)?$", re.I)
+D1T_NUM_POST = re.compile(r"^\s*(?:\)?\s*)?(?:after|before|ago|past|behind|ahead|later|earlier|from (?:its|the) (?:fix|report|landing|take-off|touchdown|lift-off)|per\b|each|every|steps?|intervals?|lookaheads?|deep|long|apart|span|"
+                          r"(?:recorder |polling )?(?:holes?|gaps?)|silen|otherwise|with (?:the|this|a) |of\b|waits?|holds?|stops?|dwell|horizon|budget|rule|limit|timeout|window|run\b|pack|look|old\b|spac|smooth|fade|blend|end\b|delay|total|faster|slower|more|less|shorter|longer|between)", re.I)
 D1T_CLOCK_HEAD = re.compile(r'\((?:Z|UTC|PST|PDT)\)|\bscene\b|\bclock\b|\bUTC\b', re.I)
 D1T_CODE_EXT = ('py', 'js', 'mjs')
 
@@ -1032,7 +1047,26 @@ def _d1t_hits(txt_unit, bare_ok=False):
             if m.group(1) in ('60', '120') or (float(m.group(1).replace(',', '')) < 10 and 'm' not in m.group(0).lower().split(m.group(1))[-1]): continue
             if ev_any is None: ev_any = any_ev()
             if ev_any: out.append((m.start(), m.group(0), 'seconds / minutes of a named window + ' + ev_any))
+        seen = {o for o, _, _ in out}                                               # (iteration 2, Q5) and in any other wording
+        for m in D1T_NUM.finditer(txt_unit):
+            v = float(m.group('n').replace(',', '')); u = m.group('u').lower()
+            if (v < 100 or m.group('n') in ('60', '120')) if u.startswith('s') else v < 3: continue
+            if any(abs(o - m.start()) < 12 for o in seen) or _d1t_num_ok(txt_unit, m): continue
+            if ev_any is None: ev_any = any_ev()
+            if ev_any: out.append((m.start(), m.group(0), 'a number of seconds / minutes beside a named window + ' + ev_any))
+        for m in D1T_BARE.finditer(txt_unit):
+            if ev_any is None: ev_any = any_ev()
+            if ev_any: out.append((m.start(), m.group(0), 'an instant of a named window + ' + ev_any))
+    for m in D1T_MIN.finditer(txt_unit): out.append((m.start(), m.group(0), 'a render / snapshot minute as an option'))
     return out
+
+
+def _d1t_num_ok(u, m):
+    """a duration, limit, lookahead or hole length, or a time counted from something else (D1T_NUM above)"""
+    a, b = u[max(0, m.start() - 40):m.start()], u[m.end():m.end() + 40]
+    if re.fullmatch(r'[45]\d\ds', m.group(0)): return True   # HTTP status codes ('429s')
+    b = re.sub(r'^\s*(?://|#|\*)\s*', ' ', b)                    # a comment that goes on in the next line
+    return bool(D1T_NUM_POST.match(b) or D1T_NUM_PRE.search(a))
 
 
 def _d1t_code_strings(ext, txt):
@@ -1164,22 +1198,23 @@ def d1_event_times():
     import datetime as _dt
     root = os.path.dirname(HWD)
     allf = sorted(_git_files('hwd3d'))
-    hits = []; nf = 0; nu = 0
+    hits = []; nf = 0; nu = 0; t = _d1t_synthetic(); o1, o2, hist = _d1t_plant_offsets(t)
     for f in allf:
         rel_ = os.path.relpath(os.path.join(root, f), HWD)
         if rel_.rsplit('.', 1)[-1].lower() not in D1W_TEXT_EXT or rel_.startswith('out/'): continue
         try: txt = open(os.path.join(HWD, rel_), encoding='utf-8').read()
         except (OSError, UnicodeDecodeError): continue
         nf += 1; h_, n_ = _d1t_scan(rel_, txt); hits += h_; nu += n_
+        hits += [(rel_, ln, x, 'an offset number the docs held before') for ln, x in _d1t_known_hits(txt)]
     hits = sorted(set(hits))
     # planted cases, built at run time from an instant outside every recorded hour: event times, scene minutes with an
     # aircraft's state and pinning offsets must be found (also in .py / .js / .mjs string literals); window labels, run spans,
     # build stamps and a scene minute without an aircraft must not
-    t = _d1t_synthetic(); p = t - _dt.timedelta(hours=8)
+    p = t - _dt.timedelta(hours=8)
     iso, d = t.strftime('%Y-%m-%dT%H:%M:%S'), t.strftime('%Y-%m-%d')
     hms, hm, hm2 = t.strftime('%H:%M:%S'), t.strftime('%H:%M'), (t + _dt.timedelta(seconds=6)).strftime('%H:%M:%S')
     phm, run1 = p.strftime('%H:%M'), (t + _dt.timedelta(minutes=14)).strftime('%H:%M:%S')
-    o1, o2, hist = _d1t_plant_offsets(t)
+    n1 = o2 * 60 + o1 + 100
     plant = [('hit', 'p.md', 'At %s-%sZ a twin taxiing to 10L crossed a helicopter.' % (hms, hm2)),
              ('hit', 'p.md', 'first heard at %sZ climbing out of 10R' % hms),
              ('hit', 'p.md', '| case | %sZ | taxied to the wash rack |' % hm),
@@ -1196,6 +1231,15 @@ def d1_event_times():
              ('hit', 'p.md', '- pat window: at %d min a twin held short of 10R' % o2),
              ('hit', 'p.md', '| night | a twin | lift-off at %d-%d s, late |' % (o2, o2 + 3)),
              ('hit', 'p.js', "// (od3s: a twin on final 10R at t = %d s turned back)\n" % (o1 * 60 + o2)),
+             # (round 7 iteration 2, Q3 / Q5) the other ways to write it: a bare number in brackets, before a colon, after 't =', '+', 'second', 'around', 'after', 'from ... to', 'into it',
+             # a frame of the recording, h:mm:ss, a render's minute option; and what stays allowed: lookaheads, hole lengths, durations, limits, times after an event
+             ('hit', 'p.md', 'weekend: a twin lands on 10L (%d s)' % n1), ('hit', 'p.md', 'weekend %d s: a twin touches down' % n1), ('hit', 'p.md', 'heli, %d-%d s: a twin turns off 10L' % (n1, n1 + 13)),
+             ('hit', 'p.md', 'In the weekend window a twin touches down %d s in.' % n1), ('hit', 'p.md', 'In the weekend window a twin touches down after %d s.' % n1), ('hit', 'p.md', 'weekend, t = %d: a twin lifts off' % n1),
+             ('hit', 'p.md', 'pat t=%d s a twin lifts off' % n1), ('hit', 'p.md', 'night: lift-off of a twin, %d min %d s' % (o2, o1)), ('hit', 'p.md', 'weekend: a twin lifts off %d minutes into it' % o2),
+             ('hit', 'p.md', 'weekend: a twin rolls out; frame %d of the 10-Hz recording' % (n1 * 10)), ('hit', 'p.md', 'weekend: a twin turns off at second %d' % n1), ('hit', 'p.md', 'weekday at 0:%02d:%02d a twin lifts off' % (o2, o1)),
+             ('hit', 'p.md', 'weekend, from %d s to %d s, a twin taxis' % (n1, n1 + 13)), ('hit', 'p.md', 'weekend, around %d s: a twin taxis' % n1), ('hit', 'p.md', 'od3p: a twin touches down at +%d s' % n1),
+             ('hit', 'p.md', 'renders: `node tools/traffic/shoot.mjs --min %d --phone`' % o2), ('clean', 'p.md', 'renders: `node tools/traffic/shoot.mjs --min <min> --phone`'),
+             ('clean', 'p.md', 'Weekend, a twin parked for %d s, then taxied; the 120-s lookahead; a recorder hole of %d s.' % (n1, n1)), ('clean', 'p.md', 'Weekend: a twin takes off <= %d s after its last report, or %d s later.' % (n1, n1)),
              ('clean', 'p.md', 'Weekend, a twin: lift-off, the gear up at %d s after it.' % o1),
              ('clean', 'p.md', 'heli and night windows, take-offs: at 60 s the same as at 120 s.'),
              ('clean', 'p.md', 'Weekend, a twin takes off; the plan is sampled at %d s steps.' % (o2 + 10)),
@@ -1218,6 +1262,61 @@ def d1_event_times():
     return ['%s:%d' % (h[0], h[1]) for h in hits] + (['D1 event-time planted cases: %d wrong' % len(bad)] if bad else [])
 
 
+# (round 7 iteration 2, Q4) a committed text must not tell a reader where removed D1 material sits in the git history: a commit id - or words about the pushed / git history
+# together with a file name - in the same paragraph (list item with its parents, table row, JSON entry, comment block) as D1 / privacy wording. The fork base is no such pointer
+D1H_WORD = re.compile(r"\bD1\b|\bprivacy\b|\bLADD\b|\bPIA\b|\b(?:aircraft|ADS-B)[\w -]{0,20} identit(?:y|ies)\b|\bunmasked\b|\bclock times?\b|\bscene minutes?\b", re.I)
+D1H_ID = re.compile(r"(?<![0-9a-zA-Z_.#/-])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![0-9a-zA-Z_-])")
+D1H_HIST = re.compile(r"\b(?:(?:pushed|git|branch(?:'s)?|repository(?:'s)?|commit)\s+(?:history|log)|(?:pushed|earlier|old)\s+(?:commits?|checkpoints?|HEAD|tip)|in\s+the\s+(?:pushed\s+)?history|git\s+(?:show|log))\b", re.I)
+D1H_FILE = re.compile(r"[\w./{}*-]+\.(?:md|py|m?js|json|jpe?g|png|html|css)\b")
+D1H_ALLOW = {'a967f9b'}   # sfo3d @ a967f9b: the fork base named in every fork note
+
+
+def _d1h_hits(rel_, txt, commits):
+    """-> [(file, line, text)]; commits: the repository's full commit ids (a hex word that is none of them - a file's sha1 - is no pointer)"""
+    hits = []; md = rel_.endswith('.md'); L = txt.split('\n'); done = set()
+    for lines, ctx, _ in _d1w_units(rel_, txt, {}):
+        if md and len(lines) == 1 and L[lines[0][0] - 1].lstrip().startswith('|'):
+            if lines[0][0] in done: continue
+            done.add(lines[0][0]); lines = [(lines[0][0], L[lines[0][0] - 1])]; ctx = lines[0][1]
+        u = ctx if md and ctx else ' '.join(x for _, x in lines)
+        if not D1H_WORD.search(u): continue
+        for n, x in lines:
+            for m in D1H_ID.finditer(x):
+                if m.group(0)[:7] not in D1H_ALLOW and any(c.startswith(m.group(0)) for c in commits): hits.append((rel_, n, m.group(0)))
+        own = ' '.join(x for _, x in lines); h = D1H_HIST.search(own)
+        if h and D1H_FILE.search(own): hits.append((rel_, lines[0][0], h.group(0)))
+    return hits
+
+
+def d1_history_pointers():
+    root = os.path.dirname(HWD); hits = []; nf = 0
+    r = subprocess.run(['git', '-C', root, 'log', '--all', '--format=%H'], capture_output=True, text=True); commits = set(r.stdout.split()) if r.returncode == 0 else set()
+    for f in sorted(_git_files('hwd3d')):
+        rel_ = os.path.relpath(os.path.join(root, f), HWD)
+        if rel_.rsplit('.', 1)[-1].lower() not in D1W_TEXT_EXT or rel_.startswith('out/') or rel_ == 'tools/check_airport.py': continue
+        try: txt = open(os.path.join(HWD, rel_), encoding='utf-8').read()
+        except (OSError, UnicodeDecodeError): continue
+        nf += 1; hits += _d1h_hits(rel_, txt, commits)
+    fake = 'c0ffee1' + '0' * 33; C = {fake}   # planted cases with a commit id of no repository
+    plant = [('hit', 'The clock times (D1) were still in `docs/x.md` of c0ffee1.'), ('hit', '| G1 (D1) | two cases | fixed; old plants in c0ffee1 |'), ('hit', '- D1 material:\n  - images up to c0ffee1\n'),
+             ('hit', 'D1: the pushed history still holds the old `docs/x.md`.'), ('hit', 'Privacy: `git show` of an old checkpoint gives `a.json` unmasked.'),
+             ('clean', 'D1: the owner has the list; nothing was rewritten.'), ('clean', '**Before** = the engine of commit c0ffee1 under this harness.'), ('clean', 'D1 clean; `traffic.js` 0ef12d61867a.'), ('clean', 'Forked from sfo3d @ a967f9b; identity is never committed (D1).')]
+    bad = [i for i, (w, x) in enumerate(plant) if bool(_d1h_hits('p.md', x + '\n', C)) != (w == 'hit')]
+    say('   D1 pointers into the git history: %d committed text files; a commit id or the history with a file name next to D1 / privacy wording: %d; planted cases %d, wrongly classified %d %s - hard' % (nf, len(hits), len(plant), len(bad), bad))
+    for h in hits: say('   D1 history pointer HIT %s:%d  %s' % h)
+    return ['%s:%d' % h[:2] for h in hits] + (['D1 history-pointer planted cases: %d wrong' % len(bad)] if bad else []) + ([] if commits else ['no commit list'])
+
+
+D1T_KNOWN = None   # the offset numbers (minutes) the docs' git history holds, read by _d1t_plant_offsets
+def _d1t_known_hits(txt):
+    """(round 7 iteration 2, Q3) -> [(line, text)]: one of those numbers written as a scene minute or as a planted literal again: '--min N', 'minute N', 'at=N', 'N min into / of',
+    '% N)' - whatever the unit says around it"""
+    ks = sorted(k for k in D1T_KNOWN or () if k >= 10)
+    if not ks: return []
+    rx = re.compile(r"(?:--min(?:ute)?[ =]|\bminute\s+|[?&]at=|%% )(?:%s)(?![\d.])|\b(?:%s)\s*(?:min|minutes?)\s+(?:into|in\b|of the (?:window|hour|pack|recording))" % ('|'.join(map(str, ks)), '|'.join(map(str, ks))), re.I)
+    return [(i + 1, m.group(0)) for i, l in enumerate(txt.split('\n')) for m in rx.finditer(l)]
+
+
 def _d1t_plant_offsets(t):
     """(o1, o2, n): the two planted offsets (minutes) - synthetic, from the synthetic instant t (its second // 10 - 1 and its minute + 10),
     each stepped on while it equals an offset number that ever appeared in the docs' git history (every + / - line of hwd3d/docs/**
@@ -1230,7 +1329,7 @@ def _d1t_plant_offsets(t):
             for ln in r.stdout.splitlines():
                 if ln[:1] in '+-' and not ln.startswith(('+++', '---')):
                     for m in D1T_OFFSET.finditer(ln): seen.update(int(float(x)) for x in re.findall(r'\d+(?:\.\d+)?', m.group(0)))
-            n = len(seen)
+            n = len(seen); globals()['D1T_KNOWN'] = set(seen)
     except (OSError, subprocess.SubprocessError): pass
     out = []
     for c in (max(1, t.second // 10 - 1), t.minute + 10):
@@ -1702,7 +1801,7 @@ def main():
     data = sys.argv[sys.argv.index('--data') + 1] if '--data' in sys.argv else os.path.join(HWD, 'data', 'hwd_airport.json')
     D = json.load(open(data))
     if '--d1-windows' in sys.argv:      # D1 decision (d) alone (seconds; the full run takes ~2 min)
-        say('D1 decision (d): types named with a dated window (docs/PLAN.md 6b)'); h = d1_dated_windows() + d1_event_times() + d1_video_jobs(); h += _git_none_probs()
+        say('D1 decision (d): types named with a dated window (docs/PLAN.md 6b)'); h = d1_dated_windows() + d1_event_times() + d1_history_pointers() + d1_video_jobs(); h += _git_none_probs()
         say('RESULT (D1 dated windows only): %s' % ('passed' if not h else 'FAILED: %d hits' % len(h))); return 1 if h else 0
     if '--paint-only' in sys.argv:      # check 3's paint part alone, e.g. against an older build (--data)
         FE = json.load(open(os.path.join(HWD, 'refs', 'cache', 'osm', 'khwd_features.json')))['features']
@@ -2116,6 +2215,8 @@ def main():
     if d1w: hard.append('D1 dated windows (decision (d))')
     d1t = d1_event_times()   # D1: no clock time of an individual aircraft's event (round 4 iteration 3, F3)
     if d1t: hard.append('D1 event clock times')
+    d1h = d1_history_pointers()   # D1: no pointer to where removed material sits in the git history (round 7 iteration 2, Q4)
+    if d1h: hard.append('D1 history pointers')
     d1j = d1_video_jobs()    # D1: the committed sources of the OD3 video jobs date nothing (docs/phase3_video.md section 19)
     if d1j: hard.append('D1 video jobs')
     d1g = _git_none_probs()  # D1: a scan that found no tracked file did not run (round 7, N5)

@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from .body import Body, refine
-from .kernel import Bag, Part, grid_count, naca00
-from .surf import Surf, cut
+from .body import Body, cut, refine
+from .kernel import Bag, Part, grid_count, naca00, planar_cap
+from .surf import Surf
 from .wing import Planform, Wing, junction, law                                     # noqa: F401  (Planform: re-exported)
 
 A = np.array
@@ -60,7 +60,9 @@ def _edges(outline, lo, hi, n=160):
         x = x0 + t * (x1 - x0)
         xf[m], xr[m] = np.minimum(xf[m], x[m]), np.maximum(xr[m], x[m])
     ok = np.isfinite(xf)
-    return z[ok], xf[ok], xr[ok]
+    z, xf, xr = z[ok], xf[ok], xr[ok]
+    w = np.maximum(xr - xf, min(0.03, 0.12 * float(np.max(xr - xf))))                       # a pointed end keeps a short edge instead of running to a point
+    return z, 0.5 * (xf + xr) - 0.5 * w, 0.5 * (xf + xr) + 0.5 * w
 
 
 def _foot(fin_, z0, xh, outline, gap):
@@ -225,6 +227,11 @@ def dorsal(body, fin_, line, half=0.02, foot=0.05):
     x0, x1 = float(L[0, 0]), float(L[-1, 0])
     top = SmoothLine(L, x0, x1, ("open", "open"), tol=0.003)
     hw = law(half)
+    q = np.linspace(x0, x1, 800)
+    up = np.nonzero(top(q) - body.z_top(q) > 0.0015)[0]
+    if not len(up):
+        raise ValueError("dorsal: its top line nowhere rises above the crown")
+    x0 = float(q[up[0]])                                                               # it starts where it stands out of the crown
 
     def fn(uv):
         x, v = np.clip(uv[:, 0], x0, x1), np.clip(uv[:, 1], -1, 1)
@@ -258,6 +265,9 @@ def dorsal(body, fin_, line, half=0.02, foot=0.05):
     m = refine(S, m, [(g, 0.02)], levels=3)
     _, m = cut(S, m, lambda P, uv: g(P, uv) + 0.004)
     p = new_part("dorsal").add(m, "livery_side")
+    end = S.P(np.stack([np.full(25, x1), np.linspace(-1, 1, 25)], 1))
+    if (fin_.implicit(end) > 0.002).any():                                                # it ends short of the fin: closed there
+        p.add(planar_cap(end, (1.0, 0, 0)), "livery_side")
     p.surf = S
     return p
 

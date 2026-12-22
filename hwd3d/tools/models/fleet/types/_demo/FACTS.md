@@ -6,7 +6,7 @@ and the text in `quoted` there must stand in this file word for word.
 
 | id | value | basis |
 |---|---|---|
-| length | 7.67 m | invented |
+| length | 7.53 m | invented |
 | span | 10.4 m | invented |
 | height | 2.43 m | invented, parked |
 | track | 2.40 m | invented |

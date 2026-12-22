@@ -245,6 +245,10 @@ def dome(m):
     g = sum(u[q.F[:, k]][:, None] * np.cross(n, P[:, (k + 2) % 3] - P[:, (k + 1) % 3]) for k in range(3)) / A2
     G = np.stack([np.bincount(q.F.ravel(), np.repeat(ar * g[:, k], 3), q.nv) for k in range(3)], 1) / np.maximum(np.bincount(q.F.ravel(), np.repeat(ar, 3), q.nv), 1e-18)[:, None]
     G[b] = 0.0
+    e = np.vstack([q.F[:, [0, 1]], q.F[:, [1, 2]], q.F[:, [2, 0]]])
+    for _ in range(4):                                              # triangle gradients are rough: even them out, the rim stays flat
+        S = np.stack([np.bincount(e.ravel(), G[e[:, ::-1].ravel(), k], q.nv) for k in range(3)], 1) / np.maximum(np.bincount(e.ravel(), minlength=q.nv), 1)[:, None]
+        G = np.where(b[:, None], 0.0, 0.5 * G + 0.5 * S)
     return u[inv], G[inv]
 
 

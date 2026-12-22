@@ -319,7 +319,7 @@ class Shot:
 
         s = Shot(parts, cam, P, ssaa=2);   img = s.image(layout, palette, att)      # (H, W, 3) float, sRGB
     Lighting: sun with a shadow map, sky and ground as ambient light and as a reflection with a sharp horizon under a clear coat, so that a facet, a break in the normals or a
-    dent shows as it would in the app.  share = another Shot of the same parts: its joined meshes and shadow map are used again.  zebra=True: parallel stripes instead of the sky (the classic check of surface continuity).  ground = height of the ground plane or None."""
+    dent shows as it would in the app.  share = another Shot of the same parts from about as far away: its joined meshes and shadow map are used again.  zebra=True: parallel stripes instead of the sky (the classic check of surface continuity).  ground = height of the ground plane or None."""
 
     def __init__(self, parts, cam, P=None, ssaa=2, ground=0.0, sun=SUN, shadow=True, share=None):
         from .kernel import MATERIALS
@@ -334,8 +334,12 @@ class Shot:
         else:
             groups = {False: [], True: []}
             self.names = []
+            c = np.mean([m.V.mean(0) for p in parts for m, _ in p.meshes], 0)
+            pixel = 2 * cam.half_h / H if cam.ortho else 2 * np.tan(cam.fov / 2) * np.linalg.norm(c - cam.eye) / H
             for p in parts:
                 for m, mat in p.meshes:
+                    if mat.startswith("rivet_row") or (mat == "seam" and pixel > 0.0075):      # as the app: domes only in its shader, panel lines faded out before they break into dots
+                        continue
                     rgba = self.mats[mat][0]
                     self.names.append(mat)
                     groups[len(rgba) > 3 and rgba[3] < 1].append((m, len(self.names) - 1))
@@ -537,14 +541,15 @@ def sheet(parts, path, P=None, views=("front34", "rear34", "side", "front", "pla
     W, H = size
     ssaa = ssaa or (1 if fast() else 2)
     rows = int(np.ceil(len(views) / cols))
-    img, first = Image.new("RGB", (cols * W, rows * H), (255, 255, 255)), None
+    img, first = Image.new("RGB", (cols * W, rows * H), (255, 255, 255)), {}
     for k, v in enumerate(views):
         q = dict(v) if isinstance(v, dict) else {"view": v}
         name = q.get("name", q["view"])
         cam = view_camera(use, q["view"], W, H, fov=q.get("fov", fov), zoom=q.get("zoom", zoom), target=q.get("target", target))
         below = cam.eye[2] < (ground or 0.0)
-        s = Shot(use, cam, P, ssaa, ground=None if below else ground, share=first)
-        first = first or s
+        far = q.get("zoom", zoom) < 2.2
+        s = Shot(use, cam, P, ssaa, ground=None if below else ground, share=first.get(far))
+        first.setdefault(far, s)
         a = s.image(layout, palette, att, zebra=zebra)
         x, y = (k % cols) * W, (k // cols) * H
         img.paste(_pil(a), (x, y))

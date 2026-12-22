@@ -54,7 +54,7 @@ def make_wing(P, ctx, b):
     q = P.wing
     pf = wing.Planform(q.stations, [(0, naca4c(*q.section))])
     W = wing.Wing(pf, body=b)
-    W.slotted_flap(*q.y_flap, x_lo=q.flap_lo, x_lip=q.flap_lip, max=q.flap_max, settings=q.flap_settings, hinge=q.flap_hinge, travel=q.travel, corrugated=dict(zip(("pitch", "depth"), q.bead_flap)), tracks=(1.0, 2.2))
+    W.flap = W.slotted_flap(*q.y_flap, x_lo=q.flap_lo, x_lip=q.flap_lip, max=q.flap_max, settings=q.flap_settings, hinge=q.flap_hinge, travel=q.travel, corrugated=dict(zip(("pitch", "depth"), q.bead_flap)), tracks=(1.0, 2.2))
     ail = W.plain(*q.y_aileron, q.xh_aileron, "aileron", q.aileron_range, corrugated=dict(zip(("pitch", "depth"), q.bead_aileron)))
     W.tab(ail, *q.aileron_tab, gearing=q.tab_gearing, range=(-12, 12))
     W.spoiler(*q.spoiler, open=q.spoiler_open)
@@ -84,12 +84,13 @@ def make_tail(P, ctx, b):
     parts = F.build() + H.build()[:1] + el + [tail.dorsal(b, F, q.dorsal)]
     by = {p.id: p for p in parts}
     top = F.pf.point(F.pf.s1, 0.30, 0.0)
-    by["fin"].take(details.beacon(top + [0, 0, 0.028], (0, 0, 1), "beaconTop", src=SRC), details.antenna_vee(top + [-0.05, 0, 0.02], L=0.34))
+    by["fin"].take(details.beacon(top + [0, 0, 0.028], (0, 0, 1), "beaconTop", src=SRC))
     by["rudder"].take(details.nav_lamp(F.pf.point(1.72, 1.0, 0.0), (1, 0, 0), "tail", src=SRC))
-    small = Bag([])
-    for k in (0.55, 0.8):
-        small.take(details.wick(H.pf.point(1.60 * k, 1.0, 0.0)))
-    return parts, small
+    for k in (0.55, 0.8):                                                                              # on the surface that moves, not on the airframe
+        w = details.wick(H.pf.point(1.60 * k, 1.0, 0.0))
+        by["elevator_R"].take(w)
+        by["elevator_L"].take(w.mirrored())
+    return parts, F, H
 
 
 def make_nose(P, ctx, b):
@@ -102,13 +103,13 @@ def make_nose(P, ctx, b):
         y, z, hy, hz, r = q.inlets[0]
         x, ye, ze, re, L = q.exhaust
         return prop.cowling(b, inlets=[Outline.rrect(s * y, z, hy, hz, r) for s in (-1, 1)], exhaust=[dict(p=(x, ye, ze), d=(0.35, 0.0, -1.0), r=re, L=L)], louvres=[dict(x=1.35, z=1.0, side=s, n=6, size=(0.08, 0.006),
-                            pitch=0.02) for s in (-1, 1)], spinner_r=float(q.spinner[0]) + 0.01, spinner_x=float(hub[0]) + 0.12, split_z=float(q.split_z), x_back=float(q.cowl_end), step=0.06, around=120)
+                            pitch=0.02) for s in (-1, 1)], spinner_r=float(q.spinner[0]) + 0.01, spinner_x=float(hub[0] + q.spinner[2]) + 0.006, split_z=float(q.split_z), x_back=float(q.cowl_end), step=0.06, around=120)
 
     def flat_front():
         return [new_part("cowling").add(b.cap(0), "livery_side").add(b.skin(x1=q.cowl_end, around=120)["skin"], "livery_side")]
 
     def screw():
-        s = prop.spinner(*q.spinner, n)
+        s = prop.spinner(q.spinner[0], q.spinner[1], n, back=float(q.spinner[2]))
         bl = prop.blade(R, [(0.2, 0.11), (0.6, 0.15), (1.0, 0.10)], [(0.2, 42.0), (0.75, 21.0), (1.0, 16.0)], bands=[(0.93, 1.0, "prop_tip")])
         return prop.propeller(n, hub, spinner=s, blade=bl, pitch=q.pitch, feather=float(q.feather), reverse=float(q.reverse), rpm=float(q.rpm_run))
     return ctx.use(cowl, flat_front) + ctx.use(screw, lambda: simple_propeller(q, hub, n, R))
@@ -161,24 +162,30 @@ def make_rotor(P, ctx):
     return ctx.use(lib, lambda: simple_rotor(P))
 
 
-def make_far(P, ctx, b, W, panes, tail_parts, rotor_on):
+def make_far(P, ctx, b, W, F, H, panes, dorsal, rotor_on):
     """Far shape L3; the wheels stand level here too, the tilt is small at 40 mm."""
     q, body = P.gear, Bag([])
-    body.take(coarse.far_body(b, 13, 16), glazing.far_panes(b, panes, step=0.4), coarse.far_wing(W, ns=1, nw=7))
-    for S, axis in ((P.tail.stab, "y"), (P.tail.fin, "z")):
-        t = wing.Wing(wing.Planform(S, [(0, naca4c(0, 0, 0.09))], axis=axis), name="stabilizer" if axis == "y" else "fin", material="livery_plan" if axis == "y" else "livery_side")
-        body.take(coarse.far_wing(t, ns=1, nw=7))
+    body.take(coarse.far_body(b, 13, 16), glazing.far_panes(b, panes, step=0.4), coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, -0.55, 0.0, 0.55, 1.0)),
+              coarse.far_plate(P.tail.foot, 0.05), coarse.far_wing(F, ns=1, nw=7), coarse.far_wing(H, ns=1, nw=7))
     s0, s1 = P.wing.strut
     hub = A(P.power.hub, float)
-    body.add(revolve([(-0.29, 0.0), (0.0, 0.13), (0.10, 0.155)], n=8, axis_origin=hub, axis_dir=(1, 0, 0)), "slot_accent")
+    body.add(revolve([(-0.235, 0.0), (-0.15, 0.085), (-0.02, 0.145), (0.10, 0.158)], n=8, axis_origin=hub, axis_dir=(1, 0, 0)), "slot_accent")
     up = lambda p: A([p[0], p[1], ctx.att.level(p)[2]])
     ax = up((q.main[0], q.main[1], 0.5 * q.tyre_main[0]))
     for s in (1, -1):
         m = A([1, s, 1])
         body.take(coarse.far_tube(A(s0) * m, A(s1) * m, 0.035, 4, "livery_plan"), coarse.far_wheel(ax * m, 0.5 * q.tyre_main[0], q.tyre_main[1], n=9), coarse.far_tube(A(q.main_root) * m, ax * m, 0.025, 4))
     na = up((q.nose, 0.0, 0.5 * q.tyre_nose[0]))
-    nose = Bag([]).take(coarse.far_wheel(na, 0.5 * q.tyre_nose[0], q.tyre_nose[1], n=9), coarse.far_tube(q.nose_top, na + [0.05, 0, 0.12], 0.028, 4, "gear_leg"))
-    movers = [("gear_nose", nose)]
+    nose = Bag([]).take(coarse.far_wheel(na, 0.5 * q.tyre_nose[0], q.tyre_nose[1], n=9), coarse.far_tube(q.nose_top, na + [0.05, 0, 0.12], 0.028, 4, "gear_leg"),
+                         coarse.far_plate([(na[0] + x, na[2] + z) for x, z in ((0.14, 0.17), (0.27, 0.18), (0.20, 0.33))], 0.03, "gear_leg"))       # the scissors
+    x, y, z, r, L = P.power.exhaust
+    body.take(coarse.far_tube((x - 0.02, y, z + 0.04), (x + 0.34 * L, y, z - 0.9 * L), r, 4, "exhaust"))
+    x0, x1, h = (float(v) for v in q.bay)
+    z0, z1 = (float(b.on_belly(x, h)[0][2]) for x in (x0, x1))
+    for s in (1, -1):                                                                       # the open doors; under the leg, they leave with it
+        nose.take(coarse.far_plate([(x0, z0), (x1, z1), (x1, z1 - h), (x0, z0 - h)], 0.012, y=s * h))
+    flap = coarse.far_flap(W, W.flap, ns=1, nw=7)
+    movers = [("gear_nose", nose), ("flap_R", flap), ("flap_L", flap.mirrored())]
     if rotor_on:
         r = P.rotor
         H, R = A(r.hub, float), 0.5 * float(r.dia)
@@ -195,15 +202,17 @@ def build(P, ctx):
     b, panes, bay, parts = make_body(P, ctx)
     ctx.body = b
     W, wings, small = make_wing(P, ctx, b)
-    tails, more = make_tail(P, ctx, b)
+    tails, F, H = make_tail(P, ctx, b)
+    dorsal = next(p for p in tails if p.id == "dorsal")
     legs, doors, lined = make_gear(P, ctx, b, bay)
     parts[0].take(lined)
     parts += wings + tails + make_nose(P, ctx, b) + make_interior(P, ctx, b, panes)
     if rotor_on:
         parts += make_rotor(P, ctx)
-    fit = new_part("details_small", detail=True).take(small, more, more.mirrored(), details.antenna_whip(*b.on_top(3.95, 0.0)), details.antenna_whip(*b.on_top(4.75, 0.0), L=0.3))
+    top = A([P.tail.fin[-1][1] + 0.30 * P.tail.fin[-1][2], 0.0, P.tail.fin[-1][0]])
+    fit = new_part("details_small", detail=True).take(small, details.antenna_vee(top + [-0.05, 0, 0.02], L=0.34), details.antenna_whip(*b.on_top(3.95, 0.0)), details.antenna_whip(*b.on_top(4.75, 0.0), L=0.3))
     fit.take(details.antenna_blade(*b.on_belly(3.6, 0.0), h=0.12, chord=0.09))
-    parts += [fit] + make_far(P, ctx, b, W, panes, tails, rotor_on)
+    parts += [fit] + make_far(P, ctx, b, W, F, H, panes, dorsal, rotor_on)
     out = ctx.att.pose(parts) + legs + doors                          # the airframe is posed, the gear is built where it stands
     ctx.checks += verify.surface_travel(out, P, b, ctx.att) + verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, bay)]) + verify.interior_inside(out, b, ctx.att) + verify.planform_area(W, P)
     return out

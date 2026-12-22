@@ -18,9 +18,9 @@ from __future__ import annotations
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-from .body import refine, wall, welded
+from .body import cut, refine, wall, welded
 from .kernel import Bag, Mesh, Opening, Outline, raised
-from .surf import cut, rounded_and
+from .surf import rounded_and
 
 SIDE_MARGIN = 0.02                   # a side window's field ends this far from the centre line (m)
 

@@ -1,7 +1,8 @@
 // Shared pieces of the fleet packer (package B, docs/phase3_fleet_design.md 1.1 / 4.4): where the mesh tools live, file helpers, level rules, posing.
 //
-//   BASE              the hwd3d tree whose glbpack.mjs, glb.js and kinematics.js are used: this one once the renderer update is merged into it, until then the
-//                     working copy out/fleet/wtP/hwd3d (read only). One resolver for every module, so that writer and reader always belong together
+//   BASE              the hwd3d tree whose glbpack.mjs, glb.js, kinematics.js, models.js and dev viewer are used: this one once the renderer update is merged into it. Until then a COPY of
+//                     the working copy out/fleet/wtP/hwd3d (tools/models/pc12/glbpack.mjs, js, dev, data), made once in out/fleet/build/B/base, because others change the original while
+//                     we run; --refresh (or deleting the directory) takes a new one. One resolver for every module, so that writer, reader and viewer always belong together
 //   G, GLB, KIN       tools/models/pc12/glbpack.mjs, js/aircraft/glb.js, js/aircraft/kinematics.js of BASE          MODELS()  js/aircraft/models.js of BASE
 //   meshopt()         meshoptimizer 0.22.0 (offline tool, nothing of it is in a file): out/npm, the PC-12 importer's place (npm pack), or --meshopt=<package dir>
 //   LEVELS            the level table of design 4.1 (names, lod number in the file, error, kept pivot kinds)
@@ -15,9 +16,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const HWD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..'), FLEET = path.join(HWD, 'tools/models/fleet');
 export const BUILD = path.join(HWD, 'out/fleet/build'), PACKED = path.join(HWD, 'out/fleet/pack'), SHIPPED = path.join(HWD, 'js/aircraft/models/fleet');
-const TREES = [HWD, path.join(HWD, 'out/fleet/wtP/hwd3d')];
-export const BASE = TREES.find(d => fs.existsSync(path.join(d, 'tools/models/pc12/glbpack.mjs')));
-if (!BASE) throw new Error('tools/models/pc12/glbpack.mjs is in none of: ' + TREES.join(', '));
+const WT = path.join(HWD, 'out/fleet/wtP/hwd3d'), COPY = path.join(BUILD, 'B/base'), KEY = 'tools/models/pc12/glbpack.mjs', TREES = [HWD, WT];
+function base() {
+  if (fs.existsSync(path.join(HWD, KEY))) return HWD; if (process.argv.includes('--refresh')) fs.rmSync(COPY, { recursive: true, force: true }); if (fs.existsSync(path.join(COPY, KEY))) return COPY;
+  if (!fs.existsSync(path.join(WT, KEY))) throw new Error(`${KEY} is neither in this tree nor in out/fleet/wtP/hwd3d`); const tmp = COPY + '.' + process.pid; for (const f of [KEY, 'js', 'dev', 'data']) fs.cpSync(path.join(WT, f), path.join(tmp, f), { recursive: true });
+  try { fs.renameSync(tmp, COPY); } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); if (!fs.existsSync(path.join(COPY, KEY))) throw e; } return COPY;   // (another process was faster)
+}
+export const BASE = base();
 const from = (rel) => import(pathToFileURL(path.join(BASE, rel)).href);
 export const G = await from('tools/models/pc12/glbpack.mjs'), GLB = await from('js/aircraft/glb.js'), KIN = await from('js/aircraft/kinematics.js');
 export const MODELS = () => from('js/aircraft/models.js');
@@ -38,12 +43,13 @@ export async function meshopt() {
 }
 
 // ---------------------------------------------------------------- levels (design 4.1)
-// lod: the number in the file (0-2 as js/aircraft/glb.js reads them today, 3 and 4 new). error: metres. px: metres per pixel where the level begins to be drawn.
+// wires: metres; pieces thinner than this (simplify.mjs thickness: an eighth of a pixel and less) are left out, and out of the comparison of outlines with L0
+// lod: the number in the file. 0-2 as js/aircraft/glb.js reads them today; 3 belongs to the line strips the renderer update is adding (glbpack.mjs `lines`), so L2 and L3 are 4 and 5. error: metres. px: metres per pixel where the level begins to be drawn.
 // keep: pivot kinds that stay movers; every other part merges into its nearest kept ancestor, never straight into the body. L3 takes the builder's far shapes, which name
 // the mover they ride on, so it may keep any kind the builder used there
 export const LEVELS = {
   L0: { lod: 0, error: 0.00025, px: 0, silhouette: null }, L1: { lod: 1, error: 0.0015, px: 0.025, silhouette: 0.003 },
-  S0: { lod: 2, error: 0.004, px: 0, silhouette: null, keep: null }, L2: { lod: 3, error: 0.008, px: 0.08, silhouette: 0.008, keep: null }, L3: { lod: 4, error: 0.040, px: 0.4, silhouette: 0.02, keep: null },
+  S0: { lod: 2, error: 0.004, px: 0, silhouette: null, keep: null }, L2: { lod: 4, error: 0.008, px: 0.08, silhouette: 0.008, wires: 0.01, keep: null }, L3: { lod: 5, error: 0.040, px: 0.4, silhouette: 0.02, wires: 0.02, keep: null },
 };
 LEVELS.L2.keep = LEVELS.S0.keep = new Set(['gear', 'gear_door', 'brace', 'flap', 'elevator', 'rudder', 'spoiler', 'spin', 'pitch', 'rotor', 'blade_flap']);
 LEVELS.L3.keep = new Set(['gear', 'gear_door', 'flap', 'spin', 'pitch', 'rotor', 'blade_flap']);

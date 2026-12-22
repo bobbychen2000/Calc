@@ -4,35 +4,56 @@ Builds detailed exterior models of the aircraft types common at Hayward (owner d
 the packages code against. **The signatures, ids, pivot senses, materials and file formats below are frozen (package A1, 2026-12-22): later changes are
 additions.** Wishes go to `out/fleet/design/requests/<package>.md`, answered by the owner of the file.
 
-**State (A1):** `Body`, `Wing`, tail, glazing, far shape, livery evaluation and the check pictures work; `verify.py` and the demo aircraft are being finished. A function that raises `NotImplementedError` is still a stub;
-the docstring is the specification (inputs, units, frame, result).
+**State (A1):** everything A1 owns works: `kernel, surf, params, body, glazing, wing, tail, coarse, livery, assemble, verify, raster`, `build.py` and the demo aircraft. A function anywhere in `lib/` that raises
+`NotImplementedError` is still a stub; its docstring is the specification (inputs, units, frame, result).
 
 ## Run
 
 ```bash
 cd hwd3d
-nice -n 19 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -B tools/models/fleet/build.py _demo --fast --sheet
+nice -n 19 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -B tools/models/fleet/build.py _demo --fast --sheet=crest:Harbor
 #   -> out/fleet/build/demo.glb, demo_meta.json, demo_sheet.jpg      (types: <type>.glb ...; a leading "_" is dropped from the file name)
-#   --out=<dir>  --sheet=<palette>  --l3 (picture of the far shape)  --module=<file>  --opt=<word>  --list         exit code 1 = a fault in a full build
-python3 -B tools/models/fleet/build.py _demo --opt=rotor                      # the demo with a main and a tail rotor
+#   --out=<dir>  --sheet=<layout>:<palette>  --l3 (picture of the far shape)  --liveries (every layout x palette of the class)  --module=<file>  --opt=<word>  --list
+#   exit code 1 = a fault in a full build that types/<type>/checks.json does not excuse
+python3 -B tools/models/fleet/build.py _demo --opt=rotor                      # the demo with a main and a tail rotor -> demo_rotor.glb
 python3 -B tools/models/fleet/build.py _demo --module=kits --opt=nacelle --sheet   # one kit of package A2 alone (types/_demo/kits.py)
 ```
 
-`--fast` sets the kernel's quality to 1 and doubles every grid step; use it while iterating. The quality (`PC12_RES`) is the only global, read once at import.
+`--fast` sets the kernel's quality to 1 and doubles every grid step; use it while iterating (the demo: 9 s fast, 15 s full). The quality (`PC12_RES`) is the only global, read once at import.
 At full quality the kernel's round primitives take up to twice the segments asked for: wrap small or hidden pieces in `with res.coarse():` (from `lib.kernel`) to stay in budget.
 
 ## A type
 
 `types/<type>/`, one owner: `params.py` (`P = TypeParams(...)`, numbers only), `facts.json` + `FACTS.md` (evidence), `build_type.py` (`def build(P, ctx) -> [Part]`), `layouts.py`
-(`LAYOUTS = {name: Layout}`), `checks.json` (allowed exceptions: `{"<check>": "reason"}`). Copy `types/_demo/` to start. There must never be a `types/__init__.py`: a package called
+(`LAYOUTS = {name: Layout}`), `checks.json` (allowed exceptions: `{"<check>": "reason"}`; `wells`, `openings`: header of `test_fleet.mjs`). Copy `types/_demo/` to start: `build_type.py` there is a strut-braced high-wing
+single with one call per part. There must never be a `types/__init__.py`: a package called
 `types` would hide Python's own module. One type uses another's functions with `C172 = lib.params.type_module('c172', 'build_type')`.
 
 - **Numbers.** Every number is `V(value, 'obs' | 'inf', fact id)` in SI units, every table `Tab(rows, tag, fact id)`; both behave as float and tuple. `P.check()` finds bare numbers, ids
   without a row, values that differ from their row by more than rounding, obs rows without source or quoted figure, quotes missing from `FACTS.md` and rows nobody cites. The row
   schema is in the header of `lib/params.py`. A row with `value: null` and a `basis` line carries a fitted table or a modelling choice.
 - **Never committed:** readings digitised from manufacturer drawings (they stay in `out/` or `refs/cache/local/models/`). A committed table is our own fitted line, tagged inf.
-- **`ctx`:** `.att` (Attitude), `.fast`, `.out`, `.options`, `.use(call, stand_in)`: runs the stand-in while a library function is a stub and lists it.
+- **`ctx`:** `.att` (Attitude), `.fast`, `.out`, `.options`, `.use(call, stand_in)`: runs the stand-in while a library function is a stub and lists it; `.checks`: append rows of `lib/verify.py` that need the type's Body and
+  Wing (`surface_travel`, `gear_sweep`, `interior_inside`, `planform_area`); `.body`, `.root`: set them and the layouts are checked against the fuselage and the wing root.
 - **Result:** all parts in *parked* axes.
+
+## Shapes: what to know before drawing one
+
+- **Control lines.** `Body` fits a quintic spline to each table, as fair as 2.5 mm + 0.05 % of the length allows (`Body.residuals`), so a reading error does not become a dent. A real edge (windshield base) is a `crease`; give it per line
+  (`{'crown': [x]}`). An open end stays open (`cowling()`, `cap()`); a closed one is round. `box` q near 1 makes a slab-sided cabin.
+- **Skins are cut in parameter space**, pieces share their rim: windows, panes and frames are flush by construction. `Body.skin` starts from an 8 cm grid and splits where the surface bows more than `sag`, so ask for a finer
+  grid only where a picture shows the need. `body.refine` (not `surf.refine`) follows cut lines: it splits only where the line turns.
+- **Cowled singles:** `cowling(body, ..., x_back=x)` makes the skin ahead of x, the fuselage is `body.skin(ops, x0=x, around=n)` with the same `around`.
+- **Moving surfaces** are cut out of the wing's own surface: skins, beads (`corrugated`), nose, cove, ribs. They get their geometry in `Wing.build()` (once). A surface that ends at the last station takes the tip behind its nose with
+  it when it is a rudder or an elevator (`with_tip`). Hinge shares may be a pair (at y0, at y1).
+- **Slotted flaps:** the flap slides out under the shroud lip only if its hinge lies ahead of the lip, at about `x_lip - 0.02`; the end gaps grow by what dihedral moves the flap sideways. `tracks`: plates, or canoes as dicts.
+- **Fairings:** `Wing.root_fairing`, the `cuffs` of a strut and every tail fillet are `wing.junction()`: a foot of constant width on the surface, a top line walked along the body's skin, tangent to both. Where only part of the
+  section meets the body (wing over the cabin, wing under the belly) it covers that part. Skins are trimmed on the body itself, never on the fairing.
+- **Lines on skins** are ribbons (`details.seam`, `Wing.seams`): `Wing.free_runs` keeps them off cut-outs, bands, lamps and the fairing.
+- **Far shape (L3):** `coarse.far_*`, about 1,100 triangles for the demo (`make_far` there). Give it the Wing, fin and tailplane objects of the detailed model, so the tips agree; flaps as `far_wing(W, without=[W.flap])` + `far_flap(W,
+  W.flap)` with the same `nw`; plates (rudder foot, open gear doors, torque links) as `far_plate`; what folds with a leg goes on that leg's mover. Its outline may differ from L0 by 2 % of the area and 80 mm.
+- **Look at it:** `raster.sheet(parts, path, P, views=[...], layout=, palette=, att=)`: views are names, directions or `{view, zoom, target}`; `zebra=True` shows every break in a surface; `assemble.posed(parts, {'flap_R': 30})` turns
+  movers. `raster.Shot` shades one camera many times. The paint there uses the shader's formulas.
 
 ## Axes
 
@@ -88,7 +109,8 @@ A `Layout` has two `Zone`s: `side` in (x, z) for `livery_side`, `plan` in (x, |y
 ## Files
 
 `<type>.glb`: root node `<ICAO>`; per part a node with extras `{part, name, step, group, qty, note, tris, info, pivot?, detail?, lod?, show?}`; lamps as `light:<kind>` nodes. Read by today's
-`js/aircraft/glb.js` as it is. Parts with `lod: 'L3'` feed level 3 only and never the others. `rivet_row_*` primitives carry `_AO` whose **second** channel is the position across the row (0 … 1).
+`js/aircraft/glb.js` as it is. Parts with `lod: 'L3'` feed level 3 only and never the others. Positions and normals are written as
+floats (normals to 16 bits): the file is an intermediate, the packer quantises. A build may hold about twice the L0 and interior limits of the design; the limit is checked on the packed file. `rivet_row_*` primitives carry `_AO` whose **second** channel is the position across the row (0 … 1).
 
 `<type>_meta.json`: `frame` {L, span, H, xMain, xNose, track, wheelbase, originGl, contacts}, `attitude`, `power`, `rotor`, `rivets` {pitch, head}, `look`, `deck`, `layouts` (`livery.export_layouts`: rest frame of the
 app, polylines), `livery` {exclude}, `limits`, `tris`, `parts`, `pivots`, `light_anchors`, `params` (every V with tag and fact id), `checks`, `problems`, `stubs`, `quality`, `_provenance` (source hashes, file hash).
@@ -105,6 +127,8 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 6. `box` rows of a Body are `(x, q, r_top, r_bot)`. Wing and tail stations are given at the chord share `ref` (0.25), twist about it.
 7. H of a helicopter includes the main rotor head, not the blades or the tail rotor. Parts tagged `detail` count in no overall dimension.
 8. A palette's numbers stand in `lib/livery.py` for the check pictures and in `js/aircraft/livery_tables.js` for the app.
+9. Glass of the far shape stands 20 mm (not 5) outside the true skin: the coarse body may bulge by up to its 40 mm where the skin is hollow (rear windows).
+10. `H.build()[:1] + elevator(...)`: the elevators of both sides come from `tail.elevator`, because a trim tab sits on one side only.
 
 ## Owners
 
@@ -113,12 +137,18 @@ A1: `build.py`, `lib/{kernel,surf,params,body,glazing,wing,tail,coarse,livery,as
 
 ## Function list
 
-Docstrings hold the full specification. `kernel`, `params` and `assemble` are not repeated here.
+Docstrings hold the full specification. `kernel` (sections, outlines, `Bag`, `Part`, `Opening`, `soap_film`, `raised`), `params` and `assemble` are not repeated here. Arguments after those of the design are additions with defaults.
 
 **`lib/body.py`**
 
 ```
-class SmoothLine(table, x0, x1, ends=('tip', 'tip'), creases=(), knots=None)
+class SmoothLine(table, x0, x1, ends=('tip', 'tip'), creases=(), knots=None, tol=None)
+refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=0.00035, poles=())
+cut(surf, m, g)
+full_grid(surf, us, vs)
+sound(m)
+welded(m, tol=1e-06)
+wall(m, depth, lead=0.0, hole=False)
 class Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=('tip', 'tip'), knots=None)
     .section(x, t)
     .side_y(x, z)
@@ -129,11 +159,14 @@ class Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), e
     .on_side(x, z, side=1)
     .on_top(x, y=0.0)
     .on_belly(x, y=0.0)
+    .opening(name, outline, view='plan', side=1, h=0.015)
     .stations(step=0.035, x0=None, x1=None)
-    .skin(openings=(), step=0.035, around=152, x0=None, x1=None, sag=0.0004, imprints=())
+    .metric(f, near=0.35)
+    .skin(openings=(), step=0.08, around=None, x0=None, x1=None, sag=0.0006, imprints=())
+    .finish(m, lift=0.0)
     .patch(x0, x1, z0, z1, side, pad=0.03, step=0.02, lift=0.0)
     .cap(end, recess=0.0)
-    .reveal(piece, depth=0.03, lead=0.0)
+    .reveal(piece, depth=0.03, lead=0.0, hole=True)
 ```
 
 **`lib/glazing.py`**
@@ -142,45 +175,53 @@ class Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), e
 limit_side(line, inside)
 limit_plan(line, inside)
 limit_lean(p0, p1, inside)
-windshield(body, outline_fields, radii=0.05, post=None, frame=0.04, frame_out=0.0, reveal=0.02, name='windshield', glass='glass_windshield', frame_material='gloss_black', wrap=True)
-side_window(body, name, polygon, side, r=0.05, lean=0.0, frame=0.02, frame_out=0.0, reveal=0.02, glass='glass_cabin', frame_material='seal_cabin', bars=())
+windshield(body, outline_fields, radii=0.05, post=None, frame=0.04, frame_out=0.0, reveal=0.02, name='windshield', glass='glass_windshield', frame_material='gloss_black', wrap=True, strip_material='livery_side', strip_lift=0.0012)
+side_window(body, name, polygon, side, r=0.05, lean=0.0, frame=0.02, frame_out=0.0, reveal=0.02, glass='glass_cabin', frame_material='seal_cabin', bars=(), strip_material='livery_side', strip_lift=0.0012)
 rear_window(body, outline_fields, radii=0.05, post=None, frame=0.03, name='rear_window', **kw)
 glaze(body, opening, mesh, bulge=0.0)
-bubble(body, field, height, frame=0.03, glass='glass_windshield', post=None, chin=None, name='bubble')
-far_panes(body, openings, lift=0.005, step=0.12)
+bubble(body, field, height, frame=0.03, glass='glass_windshield', post=None, chin=None, name='bubble', frame_material='gloss_black', reveal=0.02, step=0.035, around=152)
+far_panes(body, openings, lift=0.02, step=0.12)
 ```
 
 **`lib/wing.py`**
 
 ```
+law(v, a=0.0, b=1.0)
 class Planform(stations, airfoils, axis='y', ref=0.25, smooth=0.0)
+    .camber_thickness(s, x)
     .airfoil(s)
     .section(s)
     .point(s, xc, zc)
     .area(s0=0.0)
     .mac()
+gradient(f, P, e=0.0008)
+pierce(surf, w, implicit, s_out, s_in, n=140)
+junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.6, 0.5), steps=12, rows=None)
+corrugate(surface, pitch, depth, x0, x1, along='s')
 class Wing(planform, body=None, name='wing', material='livery_plan')
     .on_skin(x, s, upper=True)
     .on_chord(s, xc, upper=True)
     .implicit(P)
-    .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=())
+    .patch(s, xa, xb, upper=True, n=9, lift=0.0, surf=None, xs=None)
+    .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=(), vane=None)
     .fowler_flap(y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name='flap', tracks=())
-    .plain(y0, y1, xh, kind='aileron', range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None)
+    .plain(y0, y1, xh, kind='aileron', range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None)
     .tab(parent, y0, y1, xt, gearing, range=None, gap=0.004, name=None)
     .spoiler(y0, y1, x0, x1, open, n=1, name='spoiler')
     .opening(name, outline, upper=False, depth=0.03, material=None)
     .boots(y0, y1, up, lo, material='deice_boot', lift=0.0, r=0.018)
     .lamp_bay(y0, y1, up, lo, lamps, r=0.02)
     .tip(kind, **kw)
-    .root_fairing(foot, height, tail=0.0, material='livery_side', steps=17)
+    .root_fairing(foot, height, tail=0.0, material='livery_side', steps=12)
+    .take(*bags)
     .strut(p_body, p_wing, chord, t, cuffs=None, material='livery_plan', section=None)
-    .skin(cutouts=(), step=0.14, around=97)
-    .build(step=0.14, around=97)
+    .skin(cutouts=(), step=0.26, around=97)
+    .build(step=0.26, around=97)
+    .free_runs(s, w, margin=0.012, least=0.05)
     .seams(ribs=(), spars=(), rivets=False, upper=True, lower=True)
-corrugate(surface, pitch, depth, x0, x1, along='s')
-winglet(planform, height, cant, sweep, blend, tip_chord=None, toe=0.0, airfoil=None)
+winglet(planform, height, cant, sweep, blend, tip_chord=None, toe=0.0, airfoil=None, cap=0.03)
 canoe(wing, y, x0, x1, depth, half, split=None)
-hinge_bracket(wing, y, x0, x1, depth, t=0.004)
+hinge_bracket(wing, y, x0, x1, depth, t=0.004, xm=None, bolt=True)
 ```
 
 **`lib/tail.py`**
@@ -190,9 +231,12 @@ fin(pf, body=None, tip='round', tip_kw=None, fairing=None)
 rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006)
 stabiliser(pf, body=None, trim=None, tip='round', tip_kw=None, fairing=None)
 elevator(stab, y0, y1, xh, range, horn=None, corrugated=None, tab=None, tab_side='R', gap=0.006)
+new_like(p)
 stabilator(pf, hinge, range, tab_gearing, tab_xt=0.8, tab_y=None, tab_range=None, body=None, tip='square', tip_kw=None)
-bullet(crown, keel, half, stab=None, fin_=None, movable=False)
+bullet(crown, keel, half, stab=None, fin_=None, movable=False, n=2.0, zmw=None)
 dorsal(body, fin_, line, half=0.02, foot=0.05)
+class Sheet(outline, origin, e_s, e_t, t, tip=0.02, e_x=(1.0, 0.0, 0.0), section=None)
+    .grid(step=0.05, around=57)
 ventral(body, outline, cant=0.0, t=0.03, side=0, foot=0.03, moving=None)
 endplate_fin(boom, outline, at, cant=0.0, t=0.03, side=1)
 ```
@@ -200,31 +244,36 @@ endplate_fin(boom, outline, at, cant=0.0, t=0.03, side=1)
 **`lib/prop.py`**
 
 ```
-spinner(R, L, n=2, blade_r=0.045, back=0.0, nose=0.35, material='slot_accent')
-blade(R, chord_law, twist_law, section='clark', tip='round', r0=0.1, sweep=None, bands=(), material='prop_blade', back_material=None)
+spinner(R, L, n=2, blade_r=0.045, back=0.0, nose=0.35, material='slot_accent', hub_r=None)
+blade(R, chord_law, twist_law, section='clark', tip='round', r0=0.1, sweep=None, bands=(), material='prop_blade', back_material=None, axis_at=0.42, n=26, rows=26)
 propeller(n, hub, axis=(-1.0, 0.0, 0.0), spinner=None, blade=None, pitch='fixed', feather=0.0, reverse=0.0, rpm=None, azimuth=0.0)
-cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.1, spinner_r=0.0, spinner_x=None, split_z=None, x_back=None, flaps=(), fasteners=True)
+cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.1, spinner_r=0.0, spinner_x=None, split_z=None, x_back=None, flaps=(), fasteners=True, spinner_z=None, lamps=(), lip=0.014, step=0.035, around=152, fastener_pitch=0.11, material='livery_side', engine=True)
 exhaust_stub(p, d, r, L, t=0.0015, cut=0.0, material='exhaust')
 ```
 
 **`lib/gear.py`**
 
 ```
+flange_h(r_rim)
 tyre(c, R, W, r_rim, axis=(0.0, 1.0, 0.0), grooves=(-0.29, 0.0, 0.29), squat=0.006, ground=0.0, n=88, square=2.9)
 wheel(c, r_rim, W, axis=(0.0, 1.0, 0.0), side=1, style='split', holes=8, hub_r=0.03, bolts=8, cap=None, material='wheel')
-brake(c, r_disc, side=-1, at=90.0, axis=(0.0, 1.0, 0.0), kind='single', line=None)
-wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style='split', squat=0.006, axle_r=0.017, **wheel_kw)
-spring_leg(p_body, p_axle, sections, bow=0.0, fairing=None, step=None, brake_line=True, material='slot_upper')
-oleo_main(p_top, p_axle, r_cyl, r_piston, stroke_shown, links='aft', fairing=None)
-oleo_nose(p_top, p_axle, fork='two', r_cyl=0.03, r_piston=0.021, stroke_shown=0.1, tyre_d=0.0, tyre_w=0.0, rim_d=0.0, twin=0.0, links='aft', pedal_deg=10.0, max_deg=None, damper=True, lamp=None, bar=None)
-castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_deg=10.0, material='slot_upper')
+brake(c, r_disc, side=-1, at=90.0, axis=(0.0, 1.0, 0.0), kind='single', line=None, offset=0.065)
+wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style='split', squat=0.006, axle_r=0.017, n=72, axle_in=0.1, brake_at=60.0, disc_r=None, square=2.9, axis=(0.0, 1.0, 0.0), **wheel_kw)
+leg_path(p0, p1, bow=0.0, n=14)
+spring_leg(p_body, p_axle, sections, bow=0.0, fairing=None, step=None, brake_line=True, material='slot_upper', inset=0.1)
 torque_links(p0, p1, reach, direction=(1.0, 0.0, 0.0), half=0.026, material='gear_leg')
-pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail='pointed', top=0.55, leg=None, split_z=None, material='livery_side')
-main_leg(kind, trunnion, p_axle, tyre_d, tyre_w, rim_d, twin=0.0, knee=None, r=0.032, lamp=None, **kw)
+oleo_main(p_top, p_axle, r_cyl, r_piston, stroke_shown, links='aft', fairing=None, inset=0.1, material='gear_leg')
+oleo_nose(p_top, p_axle, fork='two', r_cyl=0.03, r_piston=0.021, stroke_shown=0.1, tyre_d=0.0, tyre_w=0.0, rim_d=0.0, twin=0.0, links='aft', pedal_deg=10.0, max_deg=None, damper=True, lamp=None, bar=None, trail=0.0, arm_side=-1, material='gear_leg', style=None, n=64, **wheel_kw)
+castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_deg=10.0, material='slot_upper', bow=0.0, max_deg=None, n=64, **wheel_kw)
+pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail='pointed', top=0.55, leg=None, split_z=None, material='livery_side', tyre_size=None, max_x=0.4, tail_w=None, gap=0.012, n_top=2.05)
+main_leg(kind, trunnion, p_axle, tyre_d, tyre_w, rim_d, twin=0.0, knee=None, r=0.032, lamp=None, inset=None, stroke_shown=0.1, links='aft', r_piston=None, style='slotted', span=0.1, material='gear_leg', **kw)
 retract_leg(name, trunnion, axis, angle, leg, doors=(), braces=())
-gear_door(name, surface, outline, hinge, open, seq='transit', rest=0.0, t=0.006, material='livery_side')
-brace(name, gear_id, A, B, L1, L2, axis, bend, r=0.012)
-well(surface, outline, depth, liner='gear_bay')
+stowed(leg_parts, angle=None)
+gear_door(name, surface, outline, hinge, open, seq='transit', rest=0.0, t=0.006, material='livery_side', lower=True, inner='gear_bay')
+leg_door(surface, outline, trunnion, axis, angle, t=0.012, material='livery_side', lower=True, inner='gear_bay')
+solve_knee(A_, B, L1, L2, axis, bend)
+brace(name, gear_id, A, B, L1, L2, axis, bend, r=0.012, material='gear_leg')
+well(surface, outline, depth, liner='gear_bay', lower=True)
 ```
 
 **`lib/nacelle.py`**
@@ -233,54 +282,78 @@ well(surface, outline, depth, liner='gear_bay')
 class Nacelle(axis_p, axis_d, stations, lip, duct, fan, nozzle, squash=None, scoop=())
     .on_skin(s, angle, side='R')
     .implicit(P, side='R')
-    .build(side='R', openings=(), seams=(), step=0.035)
-pylon(nacelle, body, chord, t, x0, z=None, sweep=0.0, side='R', fairing=0.04)
+    .build(side='R', openings=(), seams=(), step=0.035, around=96)
+pylon(nacelle, body, chord, t, x0, z=None, sweep=0.0, side='R', fairing=0.04, z_nacelle=None, n=52, material='livery_side')
 ```
 
 **`lib/rotor.py`**
 
 ```
-main_rotor(kind, n, R, chord, twist, tip='square', droop=3.0, cone=3.0, hub=(0.0, 0.0, 0.0), axis=(0.0, 0.0, 1.0), root=0.12, rpm=400.0, section=None, bands=(), under=None, azimuth=0.0, hinge=None, hub_kw=None)
-tail_rotor(n, R, chord, hub, axis=(0.0, 1.0, 0.0), ratio=6.0, rpm=None, twist=0.0, root=0.1, bands=(), kind='teeter', azimuth=90.0, pusher=True, shroud=None)
-mast(p0, p1, r, links=2, swashplate=None, boot=None)
-boom(crown, keel, half, x_root, body=None, n=2.2, frames=(), rivets=False)
-tail_guard(points, r, bands=(), brackets=())
-gearbox(p, size, axis=(0.0, 1.0, 0.0), fairing=None)
+main_rotor(kind, n, R, chord, twist, tip='square', droop=3.0, cone=3.0, hub=(0.0, 0.0, 0.0), axis=(0.0, 0.0, 1.0), root=0.12, rpm=400.0, section=None, bands=(), under=None, azimuth=0.0, hinge=None, hub_kw=None, material='blade_black', le_strip=None, tab=None, pitch75=2.0)
+tail_rotor(n, R, chord, hub, axis=(0.0, 1.0, 0.0), ratio=6.0, rpm=None, twist=0.0, root=0.1, bands=(), kind='teeter', azimuth=90.0, pusher=True, shroud=None, material='blade_black', pitch75=6.0, shaft=0.1, section=None, tip='square', hub_material='blade_grey')
+mast(p0, p1, r, links=2, swashplate=None, boot=None, material='steel', reach=0.15)
+boom(crown, keel, half, x_root, body=None, n=2.2, frames=(), rivets=False, zmw=None, end='open', step=0.06, around=72, openings=(), overlap=0.1)
+tail_guard(points, r, bands=(), brackets=(), bend=0.12, material='blade_white')
+gearbox(p, size, axis=(0.0, 1.0, 0.0), fairing=None, material='metal_dark')
 ```
 
 **`lib/skids.py`**
 
 ```
-skid_set(track, length, cross_x, tube_r, x0, shoe=0.6, dampers=False, body=None, z_attach=None, cross_r=None, bow=0.0, toe=(0.35, 0.2), heel=(0.0, 0.0), struts='arch', fairing=None, steps=(), material='skid_black')
-ground_wheels(track, x, r=0.09)
+skid_set(track, length, cross_x, tube_r, x0, shoe=0.6, dampers=False, body=None, z_attach=None, cross_r=None, bow=0.0, toe=(0.35, 0.2), heel=(0.0, 0.0), struts='arch', fairing=None, steps=(), material='skid_black', y_attach=None, cross_material=None, fairing_material='slot_upper', lugs=())
+ground_wheels(track, x, r=0.09, width=0.055, tube_r=0.035)
 ```
 
 **`lib/interior.py`**
 
 ```
-seat(p, w=0.48, back_h=0.58, recline=14.0, headrest=True, base=0.25, harness=True, material='leather', shell='leather_crew_shell')
-bench(p, w, back_h=0.5, places=2, headrests=True, material='leather')
-panel(body, x, z0, z1, displays=(), lean=0.0, gauges=(), material='panel_dark')
-glareshield(body, x0, x1, z, crown=0.03, material='leather_glareshield')
-yoke(p, w=0.3, shaft=0.25)
-stick(p, h=0.4, side=0.0)
-cyclic(p, h=0.55, kind='T')
-collective(p, L=0.45, angle=20.0)
-headset_hook(p, headset=True)
-cabin_lining(body, x0, x1, z_floor, offset=0.03, openings=(), bulkheads=(), step=0.1)
-bulkhead(body, x, z0=None, z1=None, door=None, material='lining')
+seat(p, w=0.48, back_h=0.58, recline=14.0, headrest=True, base=0.25, harness=True, material='leather', shell='leather_crew_shell', L=0.5)
+bench(p, w, back_h=0.5, places=2, headrests=True, material='leather', recline=14.0, base=0.22, L=0.46, shell='leather_crew_shell', harness=True)
+panel(body, x, z0, z1, displays=(), lean=0.0, gauges=(), material='panel_dark', gap=0.03, width=None)
+glareshield(body, x0, x1, z, crown=0.03, material='leather_glareshield', gap=0.025, lip=0.035)
+yoke(p, w=0.3, shaft=0.25, material='black')
+stick(p, h=0.4, side=0.0, material='black')
+cyclic(p, h=0.55, kind='T', material='black', span=0.8)
+collective(p, L=0.45, angle=20.0, material='black')
+headset_hook(p, headset=True, material='black')
+cabin_lining(body, x0, x1, z_floor, offset=0.03, openings=(), bulkheads=(), step=0.1, around=52, material='lining', grow=0.004)
+bulkhead(body, x, z0=None, z1=None, door=None, material='lining', gap=0.02, t=0.02)
 ```
 
 **`lib/details.py`**
 
 ```
+A(*v)
+nseg(r, lo=8, hi=96, tol=None)
+u1(v)
+axes_of(n, aft=(1.0, 0.0, 0.0))
+ring_axes(axis, up=(0.0, 0.0, 1.0))
+rev(prof, c, axis, n=None, crease=32.0, closed=False)
+rod(p0, p1, r, r1=None, cap=True, edge=None, n=None)
+smooth_path(P, n=8)
+bent_path(P, r, n=6)
+tube(path, r, n=None, cap='flat')
+fan(ring, nrm)
+surface(P, closed=False, out=None)
+arm(path, secs, fore=(1.0, 0.0, 0.0), e=2.6, n=None, cap=True)
+aero_loop(n=24, t=0.12, te=0.02)
+fin_plate(p, up, aft, h, chord, taper=1.0, sweep=0.0, t=0.1, n=20, round_tip=0.1, rows=5)
+plate(pts, p, ex, ey, t, crease=32.0, edge=0.0)
+rrect_pts(hx, hy, r, k=3)
+rbox(c, size, r, R=None, k=2)
+mound(p, ax, hx, hy, h, e=2.6, n=None, rows=5, skirt=0.0)
+ring_plate(c, axis, r0, r1, t, n=None)
+hex_nut(p, axis, r=0.006, h=0.005)
+bolt_circle(c, axis, s, r, n, rad=0.005, h=0.005, phase=0.5)
+drop(surface_, pts, view=None, side=1, it=12)
+strip_on(surface_, polyline, w, lift, closed=False, step=0.02)
 seam(surface, polyline, w=0.0034, lift=0.0006, closed=False, step=0.02, material='seam')
 outline_seam(surface, outline, view, side=1, **kw)
 rivets(surface, polyline, axis='x', w=0.008, lift=0.0003, step=0.05)
 screws(p, n, r=0.004, material='steel_dark')
 handle(p, n, along=(1.0, 0.0, 0.0), size=(0.12, 0.03), kind='flush', material='metal')
 hinge(p, n, along=(1.0, 0.0, 0.0), size=(0.06, 0.012), material='slot_upper')
-louvre(p, n, along=(1.0, 0.0, 0.0), n_slots=6, size=(0.05, 0.006), pitch=0.018, material='vent_dark')
+louvre(p, n, along=(1.0, 0.0, 0.0), n_slots=6, size=(0.05, 0.006), pitch=0.018, material='vent_dark', hood=None)
 antenna_blade(p, n, h=0.2, chord=0.12, taper=0.62, sweep=20.0, t=0.1, aft=(1.0, 0.0, 0.0), material='antenna_white')
 antenna_whip(p, n, L=0.4, rake=45.0, r=0.0022, base=True, aft=(1.0, 0.0, 0.0), material='antenna_white')
 antenna_vee(p, L=0.55, sweep=45.0, rise=5.0, r=0.003)
@@ -292,18 +365,21 @@ wick(p, d=(1.0, 0.0, 0.0), L=0.125, material='black')
 step(p, n, drop=0.25, size=(0.12, 0.08), kind='tube', material='black')
 tie_ring(p, n, r=0.018, wire=0.003, material='steel')
 fuel_cap(p, n, r=0.045, recess=0.0, material='metal')
-vortex_generators(p, n, size=(0.025, 0.012), angle=15.0, alternate=True, material='slot_upper')
+vortex_generators(p, n, size=(0.025, 0.012), angle=15.0, alternate=True, material='slot_upper', aft=(1.0, 0.0, 0.0))
 beacon(p, n, kind='beaconTop', colour='red', r=0.035, h=0.05, src='')
 strobe(p, n, kind, r=0.018, h=0.02, src='')
-nav_lamp(p, n, kind, r=0.02, h=0.022, teardrop=0.0, src='')
-landing_lamp(p, d=(-1.0, 0.0, 0.0), kind='landR', r=0.06, housing='flush', depth=0.05, src='')
+nav_lamp(p, n, kind, r=0.02, h=0.022, teardrop=0.0, src='', aft=(1.0, 0.0, 0.0))
+landing_lamp(p, d=(-1.0, 0.0, 0.0), kind='landR', r=0.06, housing='flush', depth=0.05, src='', material='metal_dark')
 ```
 
 **`lib/coarse.py`**
 
 ```
-far_body(body, nx=16, nt=24, x0=None, x1=None, cap=True)
-far_wing(wing, ns=2, nw=9, s0=None, s1=None, both=True)
+far_surf(surf, us, vs, material='livery_side')
+far_body(body, nx=16, nt=24, x0=None, x1=None, cap=True, material='livery_side')
+far_wing(wing, ns=2, nw=9, s0=None, s1=None, both=True, without=())
+far_flap(wing, part, ns=2, nw=9)
+far_plate(outline, t, material='livery_side', y=0.0, cant=0.0)
 far_nacelle(nacelle, ns=6, nt=12)
 far_wheel(p_axle, R, W, n=12, pant=None)
 far_tube(p0, p1, r, n=6, material='slot_upper')
@@ -314,27 +390,31 @@ far_parts(static, movers=())
 **`lib/livery.py`**
 
 ```
+polyline(curve, step=0.02)
 distance(curve, a, b, zone='side')
 band(d, h, lo, hi)
 shade(layout, palette, P, zone, h=0.0)
 slot_paint(palette, slot)
 materials_of(palette)
 export_layouts(layouts, att, parts, step=0.05)
-check_layouts(layouts, cls, body=None)
-contact_sheet(parts, layouts, cls, path, att, view='side', exclude=())
+check_layouts(layouts, cls, body=None, root=None, wing_slot=None)
+slots_at(zone, a, b)
+contact_sheet(parts, layouts, cls, path, att, view='side', exclude=(), P=None, size=(420, 236), cols=6, ssaa=2, zoom=1.0, target=None)
 ```
 
 **`lib/verify.py`**
 
 ```
 row(check, want, got, limit, unit='m', source='')
+least(check, want, got, unit='m', source='')
 dimensions(parts, P)
+disc(parts, hub, blades)
 ground_contact(parts)
 clearances(parts, P)
-surface_travel(parts, P, body=None, att=None)
-gear_sweep(parts, P, body, wing=None, att=None, steps=24)
+surface_travel(parts, P, body=None, att=None, depth=0.002)
+gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.004)
 interior_inside(parts, body, att, margin=0.0)
 planform_area(wing, P)
 report(rows)
-failed(rows)
+failed(rows, allowed=None)
 ```

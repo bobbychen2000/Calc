@@ -1,5 +1,5 @@
 // Headless renders of the P3 traffic test page (tools/traffic/view.html) into out/traffic/render_*.png.
-//   node tools/traffic/shoot.mjs [--pack weekend] [--min 20] [--port 8763] [--phone]
+//   node tools/traffic/shoot.mjs [--pack weekend] [--min N] [--port 8763] [--phone]
 // Static server on 127.0.0.1:<port> over hwd3d/ (serves out/replay/ for the pack), Chromium with SwiftShader (no GPU here),
 // 1280x720 (or 390x844 @2 phone). Views: a line-up of every placeholder class on the Green Ramp, then views framed on
 // drawn traffic of the replay at --min minutes (parked aircraft, an aircraft taxiing, one on a runway, a helicopter).

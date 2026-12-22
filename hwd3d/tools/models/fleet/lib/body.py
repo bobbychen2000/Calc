@@ -14,7 +14,7 @@ from scipy.interpolate import BSpline, PchipInterpolator, make_lsq_spline
 from scipy.spatial import cKDTree
 
 from .kernel import Mesh, Opening, boundary_loops, grid_count, grid_step, planar_cap
-from .surf import Surf, _edges, cut, imprint, split_edges, unit
+from .surf import Surf, _edges, imprint, split_edges, unit
 
 CORNER = 2.3                      # exponent of the box corners
 FIT_BASE, FIT_REL = 0.0025, 0.0005   # a control line may leave its table by this much + this share of its length (m): the tables are readings themselves [inf]
@@ -152,9 +152,10 @@ def _box_radius(s, c, w, h, r):
 LINE_TOL = 0.00035                # a cut line may bow this far from its chord (m) before the mesh along it is split further
 
 
-def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=LINE_TOL):
+def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=LINE_TOL, poles=()):
     """surf.refine with the cut lines measured: along the zero set of a field (g(P, uv), h) an edge is split while it is longer than reach * h, and down to h only where the line turns
-    (g at the edge's middle differs from the mean of its ends by more than tol): straight window edges stay cheap, corners round.  sag as in surf.refine.  -> Mesh"""
+    (g at the edge's middle differs from the mean of its ends by more than tol): straight window edges stay cheap, corners round.  sag as in surf.refine;
+    poles = values of u at which the surface shrinks to a point: the fan of short edges there is not split for its sag.  -> Mesh"""
     UV, F = m.UV, m.F
     P = surf.P(UV)
     vals = [g(P, UV) for g, _ in fields]
@@ -162,7 +163,6 @@ def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=
         ea, eb, eid = _edges(F)
         L = np.linalg.norm(P[ea] - P[eb], axis=1)
         on = np.zeros(len(ea), bool)
-        mid = None
         for (g, h), v in zip(fields, vals):
             fa, fb = v[ea], v[eb]
             k = np.nonzero((L > h) & ~on & (((fa < 0) != (fb < 0)) | (np.minimum(np.abs(fa), np.abs(fb)) < 0.55 * L)))[0]
@@ -175,7 +175,10 @@ def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=
             on[k[np.abs(g(surf.P(q), q) - 0.5 * (fa[k] + fb[k])) > tol]] = True
         if sag is not None and lv < sag_levels:
             mid = surf.P(0.5 * (UV[ea] + UV[eb]))
-            on |= np.linalg.norm(mid - 0.5 * (P[ea] + P[eb]), axis=1) > sag
+            bow = np.linalg.norm(mid - 0.5 * (P[ea] + P[eb]), axis=1) > sag
+            for u in poles:
+                bow &= (np.abs(UV[ea, 0] - u) > 1e-7) & (np.abs(UV[eb, 0] - u) > 1e-7)
+            on |= bow
         if not on.any():
             break
         n0 = len(UV)
@@ -184,6 +187,97 @@ def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=
         vals = [np.concatenate([v, g(Pn, UV[n0:])]) for (g, _), v in zip(fields, vals)]
         P = np.vstack([P, Pn])
     return Mesh(P, F, surf.N(UV), UV)
+
+
+SNAP = 0.10                       # a vertex this close to a cut line (share of the edge that crosses it) is moved onto the line instead of leaving a sliver
+
+
+def cut(surf, m, g):
+    """surf.cut without slivers: split m along g(P, uv) = 0 -> (part with g < 0 | None, part with g >= 0 | None).  Inner vertices next to the line are first moved onto it along the surface; vertices
+    on the border of m stay, because a neighbouring piece shares them."""
+    if m is None or m.nf == 0:
+        return None, None
+    f = g(m.V, m.UV)
+    if not (f < 0).any():
+        return None, m
+    if not (f >= 0).any():
+        return m, None
+    UV, F, V, N = m.UV.copy(), m.F, m.V.copy(), m.N.copy()
+    ea, eb, eid = _edges(F)
+
+    def crossing(a, b, fa, fb):
+        """Parameters of the points g = 0 on the edges a -> b (UV), by the secant rule kept inside a bracket."""
+        ta, tb, va, vb = np.zeros(len(a)), np.ones(len(a)), fa.copy(), fb.copy()
+        t = va / (va - vb)
+        for _ in range(3):
+            q = UV[a] * (1 - t)[:, None] + UV[b] * t[:, None]
+            fq = g(surf.P(q), q)
+            same = (fq < 0) == (va < 0)
+            ta, va, tb, vb = np.where(same, t, ta), np.where(same, fq, va), np.where(same, tb, t), np.where(same, vb, fq)
+            d = va - vb
+            t = np.clip(ta + (tb - ta) * np.where(np.abs(d) < 1e-15, 0.5, va / np.where(np.abs(d) < 1e-15, 1.0, d)), 1e-4, 1 - 1e-4)
+        return t
+    k = np.nonzero((f[ea] < 0) != (f[eb] < 0))[0]
+    t = crossing(ea[k], eb[k], f[ea[k]], f[eb[k]])
+    rim_ = np.zeros(len(V), bool)
+    n = np.bincount(eid, minlength=len(ea))
+    rim_[ea[n == 1]] = rim_[eb[n == 1]] = True
+    zero = np.zeros(len(V), bool)
+    best = np.full(len(V), SNAP)
+    move = UV.copy()
+    q = UV[ea[k]] * (1 - t)[:, None] + UV[eb[k]] * t[:, None]
+    for v, d in ((ea[k], t), (eb[k], 1 - t)):
+        o = np.argsort(-d, kind="stable")                                         # the nearest crossing is written last
+        o = o[(d[o] < best[v[o]]) & ~rim_[v[o]]]
+        move[v[o]], best[v[o]], zero[v[o]] = q[o], d[o], True
+    # a move must not turn a triangle over (in the parameter plane)
+    area = lambda W: (W[F[:, 1], 0] - W[F[:, 0], 0]) * (W[F[:, 2], 1] - W[F[:, 0], 1]) - (W[F[:, 2], 0] - W[F[:, 0], 0]) * (W[F[:, 1], 1] - W[F[:, 0], 1])
+    a0 = area(UV)
+    for _ in range(4):
+        a1 = area(np.where(zero[:, None], move, UV))
+        bad = (a1 * a0 < 0.02 * a0 * a0) & (np.abs(a0) > 1e-18)
+        if not (bad[:, None] & zero[F]).any():
+            break
+        zero[F[bad].ravel()] = False
+    UV = np.where(zero[:, None], move, UV)
+    if zero.any():
+        V[zero], N[zero], f = surf.P(UV[zero]), surf.N(UV[zero]), np.where(zero, 0.0, f)
+    s = np.where(zero, 0, np.where(f < 0, -1, 1))
+    k = np.nonzero(s[ea] * s[eb] < 0)[0]
+    t = crossing(ea[k], eb[k], f[ea[k]], f[eb[k]])
+    q = UV[ea[k]] * (1 - t)[:, None] + UV[eb[k]] * t[:, None]
+    idx = np.full(len(ea), -1, np.int64)
+    idx[k] = len(V) + np.arange(len(k))
+    V, N, UV = np.vstack([V, surf.P(q)]), np.vstack([N, surf.N(q)]), np.vstack([UV, q])
+    M, S = idx[eid].reshape(-1, 3), s[F]
+    neg, pos = (S < 0).sum(1), (S > 0).sum(1)
+    A, B = [F[(pos == 0) & (neg > 0)]], [F[(neg == 0)]]                            # a face with all three corners on the line goes to the positive side
+    for r in range(3):
+        a, b, c, sa, sb, sc = F[:, r], F[:, (r + 1) % 3], F[:, (r + 2) % 3], S[:, r], S[:, (r + 1) % 3], S[:, (r + 2) % 3]
+        mab, mbc, mca = M[:, r], M[:, (r + 1) % 3], M[:, (r + 2) % 3]
+        # one corner on the line, the opposite edge crossed: two triangles
+        w = (sa == 0) & (sb * sc < 0)
+        for one, x, y, v in ((sb, a, b, mbc), (sc, a, None, mbc)):
+            tri = np.stack([a, b, mbc], 1) if y is not None else np.stack([a, mbc, c], 1)
+            A.append(tri[w & (one < 0)])
+            B.append(tri[w & (one > 0)])
+        # a lone corner cut off by two crossed edges: a triangle and a quad
+        w = (sb * sa < 0) & (sc * sa < 0)
+        lone = np.stack([a, mab, mca], 1)
+        d1 = np.zeros(len(F), bool)
+        if w.any():
+            d1[w] = np.linalg.norm(V[mab[w]] - V[c[w]], axis=1) <= np.linalg.norm(V[b[w]] - V[mca[w]], axis=1)
+        q1 = np.where(d1[:, None], np.stack([mab, b, c], 1), np.stack([mab, b, mca], 1))
+        q2 = np.where(d1[:, None], np.stack([mab, c, mca], 1), np.stack([b, c, mca], 1))
+        for side, other, sg in ((A, B, -1), (B, A, 1)):
+            z = w & (sa == sg)
+            side.append(lone[z])
+            other += [q1[z], q2[z]]
+
+    def piece(fs):
+        G = np.vstack(fs)
+        return Mesh(V, G, N, UV).compact() if len(G) else None
+    return piece(A), piece(B)
 
 
 def full_grid(surf, us, vs):
@@ -205,7 +299,8 @@ def sound(m):
     if m is None or m.nf == 0:
         return m
     P = m.V[m.F]
-    k = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) > 1e-12
+    L = np.max(np.sum((P - P[:, [1, 2, 0]]) ** 2, 2), 1)
+    k = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) > 1e-6 * L + 1e-12
     if k.all():
         return m
     return Mesh(m.V, m.F[k], m.N, m.UV).compact()
@@ -303,11 +398,16 @@ class Body:
             if np.ndim(table) == 0:
                 return SmoothLine([(self.x0, float(table)), (self.x1, float(table))], self.x0, self.x1, self.ends)
             return SmoothLine(table, self.x0, self.x1, self.ends, cr.get(name, ()), knots.get(name), tol)
-        self.z_top, self.z_bot, self.z_mw = line("crown", crown), line("keel", keel), line("zmw", zmw)
+        self.z_top, self.z_bot, mid_ = line("crown", crown), line("keel", keel), line("zmw", zmw)
+
+        def z_mw(x):                                                                   # never outside the section: near a tip the three lines are fitted separately
+            hi, lo = self.z_top(x), self.z_bot(x)
+            return np.clip(mid_(x), lo + 0.08 * (hi - lo), hi - 0.08 * (hi - lo))
+        self.z_mw = z_mw
         half_ = line("half", half)
         self.half_w = lambda x: np.maximum(half_(x), 0.0)
         self.n_top, self.n_bot = line("n_top", n_top, FIT_LAW), line("n_bot", n_bot, FIT_LAW)
-        self.residuals = {"crown": self.z_top.max_residual, "keel": self.z_bot.max_residual, "half": half_.max_residual, "zmw": self.z_mw.max_residual}
+        self.residuals = {"crown": self.z_top.max_residual, "keel": self.z_bot.max_residual, "half": half_.max_residual, "zmw": mid_.max_residual}
         self._box = None
         if box is not None and len(box):
             b = np.asarray(box, float)
@@ -315,9 +415,9 @@ class Body:
                 raise ValueError("Body: box = [(x, q, r_top, r_bot)]")
             q, rt, rb = (line(k, b[:, [0, i]], 0.01) for i, k in ((1, "box_q"), (2, "r_top"), (3, "r_bot")))
             self._box = lambda x: (np.clip(q(x), 0.0, 1.0), np.maximum(rt(x), 1e-4), np.maximum(rb(x), 1e-4))
-        for x in np.linspace(self.x0, self.x1, 200)[1:-1]:
-            if not self.z_bot(x) < self.z_mw(x) < self.z_top(x):
-                raise ValueError(f"Body: at station {x:.3f} the widest line z = {float(self.z_mw(x)):.3f} is not between keel {float(self.z_bot(x)):.3f} and crown {float(self.z_top(x)):.3f}")
+        for x in np.linspace(self.x0, self.x1, 200)[4:-4]:
+            if not self.z_bot(x) < mid_(x) < self.z_top(x):
+                raise ValueError(f"Body: at station {x:.3f} the widest line z = {float(mid_(x)):.3f} is not between keel {float(self.z_bot(x)):.3f} and crown {float(self.z_top(x)):.3f}")
         self.creases = np.array(sorted({float(c) for v in cr.values() for c in v if self.x0 + 1e-6 < c < self.x1 - 1e-6}))
         self.surf = self._surf((self.x0, self.x1))
         xm = 0.5 * (self.x0 + self.x1)
@@ -519,7 +619,7 @@ class Body:
             if len(u) < 2:
                 continue
             # both sides of a crease are refined and cut with the same surface, so they meet vertex for vertex; only the normals are one-sided
-            m = refine(self.surf, full_grid(self.surf, u, ts), fields, levels=6 if k == 1.0 else 5, sag=sag * k * k, sag_levels=2)
+            m = refine(self.surf, full_grid(self.surf, u, ts), fields, levels=6 if k == 1.0 else 5, sag=sag * k * k, sag_levels=2, poles=[q[0] for q in self.surf.poles])
             for g in imprints:
                 m = imprint(self.surf, m, g)
             for o in ops:

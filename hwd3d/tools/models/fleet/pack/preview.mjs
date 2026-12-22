@@ -7,7 +7,7 @@
 //
 // What is changed: livery_side and livery_plan take the `upper` paint, or, with a layout, are cut along its bands (straight cuts through each triangle: the shader's edges without its
 // filtering); slot_* take their paint; the names become paint_*, which the renderer treats as skin.  Rivet strips go (they look like the skin until the shader raises the domes).
-// Levels 3 and 4 are left out, because the loader knows three; --level draws one of them as the near level.  Rotor blades hang by their droop; `rotor` and `spoiler` pivots become doors
+// L2 and L3 are left out, because the loader knows three lists; --level draws one of them as the near level.  Rotor blades hang by their droop; `rotor` and `spoiler` pivots become doors
 // (dev/model.html doors=rotor_main:0.2,spoiler_R:1), the kinds the kinematics of today does not know.
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -16,7 +16,7 @@ const PAINT = { KHR_materials_clearcoat: { clearcoatFactor: 1, clearcoatRoughnes
 
 export function partsOf(g) {
   const N = g.json.nodes, up = new Int32Array(N.length).fill(-1); N.forEach((n, i) => (n.children || []).forEach(c => { up[c] = i; })); const at = (i) => { const t = [0, 0, 0]; for (let q = i; q >= 0; q = up[q]) if (N[q].translation) N[q].translation.forEach((v, k) => { t[k] += v; }); return t; };
-  const out = [], id = new Map(); N.forEach((n, i) => { if (n.extras && n.extras.part) { id.set(i, out.length); out.push({ id: n.extras.part, extras: n.extras, node: i, at: at(i), levels: [[], [], [], [], []] }); } });
+  const out = [], id = new Map(); N.forEach((n, i) => { if (n.extras && n.extras.part) { id.set(i, out.length); out.push({ id: n.extras.part, extras: n.extras, node: i, at: at(i), levels: Array.from({ length: 6 }, () => []) }); } });
   out.forEach(p => { let q = up[p.node]; while (q >= 0 && !id.has(q)) q = up[q]; p.parent = q >= 0 ? id.get(q) : -1; const n = N[p.node]; if (n.mesh == null) return;
     for (const pr of g.json.meshes[n.mesh].primitives) { const e = pr.extensions[GLB.PACK], v = e.v0, k = e.i0, P = g.packed; p.levels[e.lod || 0].push({ mat: pr.material, name: g.json.materials[pr.material].name, pos: Float64Array.from(P.pos.subarray(v * 3, (v + e.nv) * 3)), nrm: P.nrm.slice(v * 3, (v + e.nv) * 3), ao: P.ao.slice(v * 2, (v + e.nv) * 2), idx: P.idx.slice(k, k + e.ni) }); } });
   return out;

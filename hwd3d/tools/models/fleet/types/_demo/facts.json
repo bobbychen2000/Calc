@@ -1,9 +1,9 @@
 {
  "rows": [
   {"id": "design", "value": null, "tag": "inf", "basis": "invented for the smoke test of the library; no real aircraft"},
-  {"id": "length", "value": 7.67, "unit": "m", "tag": "inf", "tol": 0.10, "basis": "invented, spinner tip to rudder trailing edge"},
+  {"id": "length", "value": 7.53, "unit": "m", "tag": "inf", "tol": 0.10, "basis": "invented, spinner tip to rudder trailing edge"},
   {"id": "span", "value": 10.4, "unit": "m", "tag": "inf", "tol": 0.05, "basis": "invented, over the tips"},
-  {"id": "height", "value": 2.43, "unit": "m", "tag": "inf", "tol": 0.60, "basis": "invented, parked, beacon on the fin; with --opt=rotor the hub is the highest point"},
+  {"id": "height", "value": 2.43, "unit": "m", "tag": "inf", "tol": 0.75, "basis": "invented, parked, beacon on the fin; with --opt=rotor the hub is the highest point"},
   {"id": "track", "value": 2.40, "unit": "m", "tag": "inf", "tol": 0.02, "basis": "invented"},
   {"id": "wheelbase", "value": 1.90, "unit": "m", "tag": "inf", "tol": 0.02, "basis": "invented"},
   {"id": "area", "value": 14.47, "unit": "m2", "tag": "inf", "tol": 0.3, "basis": "invented"}

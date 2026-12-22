@@ -5,7 +5,8 @@
 // the frame is the HWD grid (js/world/grid.js: s along 10 -> 28, t across), the inputs are data/hwd_airport.json, and the
 // map is 2 channels (RG8): R = paved coverage of taxiways / taxilanes / aprons / helipads / closed ways, G = closed
 // (abandoned / disused) pavement. The runways are not in the map: js/shaders/ground.js draws the NASR rectangles
-// analytically. Dropped: stands, wear, landside categories, green paint, end zones (all SFO).
+// analytically. Round 7: plus the asphalt between two pieces of mapped
+// pavement that the map leaves out (js/live/paving.js). Dropped: stands, wear, landside categories, green paint, end zones (all SFO).
 //
 // paintAirportMap(airport, site, {res}) -> {data, w, h, rect: {s0, t0, w, h}, res}
 // naipTexture(level) -> Promise<{tex, meta, U, V}>   U, V: affine world (x, z, 1) -> texture (u, v)
@@ -13,6 +14,7 @@ import { gl, texture } from '../gl.js';
 import { gridRectOf, GRID } from '../world/grid.js';
 import { wayWidth, HELI_APRON_NAIP } from '../world/site.js';
 import { worldToUtm10 } from '../geo.js';
+import { GAP_POLYS } from './paving.js';
 
 export function airportGridRect(airport, margin = 60) {
   const pts = [];
@@ -39,6 +41,8 @@ export function paintAirportMap(airport, site, { res = 0.5, maxTex = 4096 } = {}
     for (const h of airport.helipads) { cx.beginPath(); ring(h.ring); cx.fill(); }
     // site.js HELI_APRON_NAIP: the NAIP-segmented helicopter pad complex (obs imagery; fix round 1)
     cx.beginPath(); ring(HELI_APRON_NAIP.ring); cx.fill();
+    // (round 7, Q8) asphalt NAIP 2024 shows between an apron and the taxilane beside it, where the map has a gap: it was drawn as dry grass
+    for (const g of GAP_POLYS) { cx.beginPath(); for (const r of g) ring(r); cx.fill('evenodd'); }
     for (const k of ['taxiways', 'taxilanes']) for (const w of airport[k]) line(w.pts, wayWidth(w).m);
   });
   const clos = layer(() => { for (const k of ['taxiways', 'taxilanes']) for (const w of airport[k]) if (closed(w)) line(w.pts, wayWidth(w).m); });

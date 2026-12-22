@@ -48,8 +48,8 @@ function width(T, F, x0, y0, x1, y1, tol) {
   for (let i = 0; i < T.length; i += 9) { let l = Infinity, r = -Infinity, d = Infinity, e = -Infinity; for (let c = i; c < i + 9; c += 3) { const a = T[c] * u[0] + T[c + 1] * u[1] + T[c + 2] * u[2], b = T[c] * v[0] + T[c + 1] * v[1] + T[c + 2] * v[2]; if (a < l) l = a; if (a > r) r = a; if (b < d) d = b; if (b > e) e = b; } if (r > W.a0 && l < a1 && e > W.b0 && d < b1) for (let c = i; c < i + 9; c++) near.push(T[c]); }
   const { zF, zB } = render(near, W); let n = 0; for (let o = 0; o < zF.length; o++) if (zB[o] < zF[o] - tol) n++; return n * h / Math.max(1, (Math.hypot(x1 - x0 + 1, y1 - y0 + 1) * k));
 }
-/** tol: a back face counts only when it lies this much in front of the first front face (two sheets closer than that are one wall); wide: a row of rays no broader than this
- *  (measured 16 times finer) is the edge of a thin sheet whose other side ends that much earlier, not a hole: the level's error; boxes: the listed openings (local frame), a back face seen through one is allowed. */
+/** tol: a back face counts only when it lies this much in front of the first front face (two sheets closer than that are one wall); wide: a cluster no broader than this
+ *  (its area over its length; a row of single rays is measured 16 times finer; a speck of up to 2 x 2 rays by its diagonal) does not count: the edge of a thin sheet whose other side ends that much earlier; boxes: the listed openings (local frame), a back face seen through one is allowed. */
 export function closed(T, dirs, h, { tol = 0.001, wide = 0, boxes = [] } = {}) {
   const out = { hits: 0, back: 0, allowed: 0, thin: 0, clusters: [] };
   for (const d of dirs) { const F = frameOf([T], d, h), { zF, zB, iB } = render(T, F), bad = new Uint8Array(F.w * F.n); let nb = 0;
@@ -57,7 +57,8 @@ export function closed(T, dirs, h, { tol = 0.001, wide = 0, boxes = [] } = {}) {
     out.back += nb; if (!nb) continue; const st = [];
     for (let o = 0; o < bad.length; o++) { if (bad[o] !== 1) continue; let n = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; st.push(o); bad[o] = 2; const tris = new Map();
       while (st.length) { const c = st.pop(), x = c % F.w, y = (c - x) / F.w; n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); tris.set(iB[c], (tris.get(iB[c]) || 0) + 1); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const e = c + i + j * F.w; if (bad[e] === 1) { bad[e] = 2; st.push(e); } } }
-      if (x1 - x0 > 1 || y1 - y0 > 1) { if (n <= 3 * Math.max(x1 - x0 + 1, y1 - y0 + 1) && width(T, F, x0, y0, x1, y1, tol) <= wide) { out.thin += n; continue; } const m = Math.round((x0 + x1) / 2) + Math.round((y0 + y1) / 2) * F.w, z = isFinite(zB[m]) ? zB[m] : zB[o]; out.clusters.push({ n, w: x1 - x0 + 1, h: y1 - y0 + 1, d, at: at(F, isFinite(zB[m]) ? m : o, z), tri: [...tris].sort((a, b) => b[1] - a[1])[0][0] }); } } }
+      if (x1 - x0 < 2 && y1 - y0 < 2 && Math.hypot(x1 - x0 + 1, y1 - y0 + 1) * h <= wide) { out.thin += n; continue; }
+      if (x1 - x0 > 1 || y1 - y0 > 1) { const est = n * h / Math.hypot(x1 - x0 + 1, y1 - y0 + 1); if (wide && (est <= wide || (est <= 2 * h && width(T, F, x0, y0, x1, y1, tol) <= wide))) { out.thin += n; continue; } const m = Math.round((x0 + x1) / 2) + Math.round((y0 + y1) / 2) * F.w, z = isFinite(zB[m]) ? zB[m] : zB[o]; out.clusters.push({ n, w: x1 - x0 + 1, h: y1 - y0 + 1, d, at: at(F, isFinite(zB[m]) ? m : o, z), tri: [...tris].sort((a, b) => b[1] - a[1])[0][0] }); } } }
   out.share = (out.back - out.thin) / Math.max(1, out.hits); out.clusters.sort((a, b) => b.n - a.n); return out;
 }
 // distance (in the picture) of a ray to the nearest projected triangle of a BVH, at most `best`
@@ -69,14 +70,14 @@ function lineDist(B, a, b, F, best) {
       for (let k = 0; k < 3; k++) { const p = P[k], q = P[(k + 1) % 3], x = q[0] - p[0], y = q[1] - p[1], l = x * x + y * y, t = l > 0 ? Math.max(0, Math.min(1, -(p[0] * x + p[1] * y) / l)) : 0; best = Math.min(best, Math.hypot(p[0] + x * t, p[1] + y * t)); s += Math.sign(p[0] * q[1] - p[1] * q[0]); } if (Math.abs(s) === 3) return 0; } }
   return best;
 }
-/** A = the reference (L0), B = the level.  Every ray inside one outline and outside the other is measured, at most `most` per direction (evenly picked). */
-export function compare(TA, TB, dirs, h, { cap = 0.3, most = 1500 } = {}) {
-  const out = { area: 0, gap: 0, area_dir: null, gap_dir: null, at: null, side: null }, BA = bvhBuild(Float32Array.from(TA)), BB = bvhBuild(Float32Array.from(TB));
-  for (const d of dirs) { const F = frameOf([TA, TB], d, h), A = render(TA, F, true), B = render(TB, F, true); let na = 0, nb = 0; const onlyA = [], onlyB = []; for (let o = 0; o < A.length; o++) { na += A[o]; nb += B[o]; if (A[o] !== B[o]) (A[o] ? onlyA : onlyB).push(o); }
-    const e = Math.abs(nb - na) / Math.max(1, na); if (e > out.area) { out.area = e; out.area_dir = d; }
+/** A = the reference (L0), B = the level; whole: the reference with the pieces the level may or may not have (what A lacks of it is not missed, what B has of it is not extra).  Every ray inside one outline and outside the other is measured, at most `most` per direction (evenly picked). */
+export function compare(TA, TB, dirs, h, { cap = 0.3, most = 1500, whole = null } = {}) {
+  const out = { area: 0, gap: 0, area_dir: null, gap_dir: null, at: null, side: null }, BA = bvhBuild(Float32Array.from(whole || TA)), BB = bvhBuild(Float32Array.from(TB)), BM = whole ? bvhBuild(Float32Array.from(TA)) : BA;
+  for (const d of dirs) { const F = frameOf([whole || TA, TB], d, h), A = render(TA, F, true), B = render(TB, F, true), W = whole ? render(whole, F, true) : A; let na = 0, nb = 0, nw = 0; const onlyA = [], onlyB = []; for (let o = 0; o < A.length; o++) { na += A[o]; nb += B[o]; nw += W[o]; if (A[o] && !B[o]) onlyA.push(o); else if (B[o] && !W[o]) onlyB.push(o); }
+    const e = Math.max(na - nb, nb - nw, 0) / Math.max(1, na); if (e > out.area) { out.area = e; out.area_dir = d; }
     for (const [L, tree, side] of [[onlyA, BB, 'missing'], [onlyB, BA, 'extra']]) { const step = Math.max(1, Math.floor(L.length / most)); for (let i = 0; i < L.length; i += step) { const o = L[i], g = lineDist(tree, F.a0 + (o % F.w + 0.5) * h, F.b0 + (Math.floor(o / F.w) + 0.5) * h, F, cap); if (g > out.gap) { out.gap = g; out.gap_dir = d; out.at = at(F, o, 0); out.side = side; } } } }
   // the place: where that ray meets the surface that is there in one level only
-  if (out.gap) { const o = out.at.map((v, k) => v - out.gap_dir[k] * 60), t = bvhFirst(out.side === 'missing' ? BA : BB, ...o, ...out.gap_dir, 0, 120); if (t >= 0) { out.at = o.map((v, k) => v + out.gap_dir[k] * t); out.tri = BVH_HIT[0]; } }
+  if (out.gap) { const o = out.at.map((v, k) => v - out.gap_dir[k] * 60), t = bvhFirst(out.side === 'missing' ? BM : BB, ...o, ...out.gap_dir, 0, 120); if (t >= 0) { out.at = o.map((v, k) => v + out.gap_dir[k] * t); out.tri = BVH_HIT[0]; } }
   return out;
 }
 /** size: longest side in pixels; at + half: only the surroundings (metres) of a point. */

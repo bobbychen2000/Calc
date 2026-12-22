@@ -22,10 +22,11 @@ import builtins
 import numpy as np
 
 from .kernel import Bag, Mesh, Opening, Section, bezier, cos_pts, cylinder, disk, fast, grid_count, grid_step, grid_surface, naca00, planar_cap, rotation_about, soap_film
-from .body import refine, wall
-from .surf import BIG, Fillet, Surf, cut, rounded_and, unit
+from .body import cut, refine, wall
+from .surf import BIG, Fillet, Surf, rounded_and, unit
 
 A = np.array
+SPOILER_PAN = 0.009             # depth of the recess under a spoiler panel (m)
 LAMP_COLOUR = {"red": "light_red", "green": "light_green", "white": "light_white"}
 
 
@@ -352,18 +353,27 @@ def _slot_nose(af, x_lo, x_up, dx, n=22):
     return np.vstack([a, b[1:]])
 
 
-def _slot_cove(af, x_lo, x_lip, sheet, n=18):
-    """Fixed side of a flap slot: from the lower skin edge x_lo up and aft, then along the underside of the shroud, a thin `sheet` over its last part, to the lip -> (n + 3, 2)."""
-    zl, zu = float(af.lower(x_lo)), float(af.upper(x_lip))
-    H, L = zu - zl, x_lip - x_lo
-    xt = x_lip - min(0.22 * L, 0.020)
-    zt = float(af.upper(xt)) - sheet
-    mt = float(af.upper(xt) - af.upper(xt - 1e-3)) * 1e3
-    l2 = 0.45 * (xt - x_lo)
-    c = bezier([x_lo, zl], [x_lo - 0.04 * L, zl + 0.62 * H], [xt - l2, zt - l2 * (mt + 0.10)], [xt, zt], n=n)
-    c[:, 1] = np.minimum(c[:, 1], af.upper(np.clip(c[:, 0], 0, 1)) - sheet)
-    xm = 0.5 * (xt + x_lip)
-    return np.vstack([c, [[xm, float(af.upper(xm)) - sheet], [x_lip, zu - sheet], [x_lip, zu]]])
+def _slot_cove(af, x_lo, x_lip, nose, gap, sheet, deeper=None, over=None):
+    """Fixed side of a flap slot, from the lower skin edge x_lo to the shroud lip x_lip: the flap's own nose curve (_slot_nose) moved out by `gap`, kept `sheet` below the upper skin (deeper(x) more
+    where something else lies in the skin); over(x) = height of a vane above the lower skin that the slot runs over.  All in chord units.  -> (n, 2), lower end first"""
+    t = np.gradient(nose, axis=0)
+    n = np.stack([-t[:, 1], t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]                  # the curve runs from the upper edge forward and down: outward is to its right
+    k = int(np.argmin(nose[:, 0]))
+    if n[k, 0] > 0:
+        n = -n
+    c = nose + gap * n
+    if over is None:
+        c[k:, 0] = c[k, 0]
+        c[k:, 1] = np.linspace(c[k, 1], float(af.lower(x_lo)), len(c) - k)
+    else:
+        q = np.linspace(0, 1, len(c) - k)
+        c[k:, 0] = c[k, 0] + (x_lo - c[k, 0]) * q
+        c[k:, 1] = np.maximum(c[k, 1] * (1 - q) + (float(af.lower(x_lo)) + gap) * q, af.lower(c[k:, 0]) + over(c[k:, 0]) + gap)
+    c[:, 0] = np.clip(c[:, 0], x_lo, x_lip)
+    roof = af.upper(c[:, 0]) - sheet - (0.0 if deeper is None else deeper(c[:, 0]))
+    c[:, 1] = np.minimum(c[:, 1], roof)
+    lip = [[x_lip, float(af.upper(x_lip)) - sheet], [x_lip, float(af.upper(x_lip))]]
+    return np.vstack([[[x_lo, float(af.lower(x_lo))]], c[::-1], lip])
 
 
 def corrugate(surface, pitch, depth, x0, x1, along="s"):
@@ -554,7 +564,7 @@ class Wing:
 
     def fowler_flap(self, y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name="flap", tracks=()):
         """Fowler flap: as slotted_flap, with travel = (dx, dz) metres at max (required) and the rotation about its own nose (hinge None) or a given point;
-        vane = (x0, x1) chord shares of a fixed fore vane (double slotted) or None.  -> Part flap_R"""
+        vane = (x0, x1) chord shares of a fixed fore vane (double slotted) or None: x0 = x_lo, the flap's own lower skin begins at x1.  -> Part flap_R"""
         if hinge is None:
             lo = law(x_lo, y0, y1)
             q = self._section(0.5 * (y0 + y1))
@@ -726,7 +736,7 @@ class Wing:
             far, near = 1 - np.sqrt(np.maximum(1 - a ** q1, 0.0)), 0.78 * a ** 2.4
             near = near + 0.22 * far
             if kind == "square":
-                z = np.where(w >= 0, np.maximum(zu - off, cam * c), np.minimum(zl + off, cam * c))
+                z = np.where(w >= 0, zu - np.minimum(off, 0.8 * th * c), zl + np.minimum(off, 0.8 * th * c))
             elif kind == "round":
                 z = cam * c + np.where(w >= 0, th, -th) * c * cr
             else:
@@ -774,7 +784,7 @@ class Wing:
             w = np.linspace(-1, 1, 61)
             ring = T.P(np.stack([np.full(61, np.pi / 2), w], 1))
             b.add(planar_cap(ring[:-1] if np.linalg.norm(ring[0] - ring[-1]) < 1e-6 else ring, self.e_span), mat)
-        elif float(af._t(A(1.0))) * c1 > 5e-5:                                  # blunt trailing edge
+        else:                                                                     # its trailing edge may be open: a blunt section, or the edge that turns down
             b.add(self._te_strip(T, us), mat)
         self._tip = b
         return b
@@ -832,7 +842,7 @@ class Wing:
         if S.N(A([[0.5 * D, 0.6]]))[0] @ et < 0:
             S.sign = -1.0
         p = new_part("strut_R")
-        w = np.linspace(-1, 1, grid_count(49, 25))
+        w = np.linspace(-1, 1, grid_count(37, 21))
         ends = []                                                          # (field, span outside, span inside)
         if self.body is not None:
             ends.append(("body", self.body.implicit, 0.45 * D, -0.25))
@@ -953,6 +963,11 @@ class Wing:
                 out[mat] = p if mat not in out else Mesh.merge([out[mat], p])
         out["skin"] = m
         out["cove"], out["ribs"] = self._walls(reg)
+        if pf.axis == "z" or pf.s0 > 0.02:                                              # a root end that may stand out of the body behind it
+            w = np.linspace(-1, 1, grid_count(41, 21))
+            ring = S.P(np.stack([np.full(len(w), pf.s0), w], 1))
+            end = planar_cap(ring[:-1] if np.linalg.norm(ring[0] - ring[-1]) < 1e-6 else ring, -self.e_span)
+            out["ribs"] = Mesh.merge([out["ribs"], end])
         te = self._te_strip(S, s)
         if te is not None:
             keep = np.ones(len(te.F), bool)
@@ -1017,15 +1032,29 @@ class Wing:
 
     def _cove_curve(self, m):
         """fn(section) -> the fixed side's cove curve (lower end first)."""
-        def slot(sec, s=None):
-            s = self._s_of(sec)
-            return _slot_cove(sec.airfoil, float(m["lo"](s)), float(m["up"](s)), 0.0008 / sec.chord)
+        def slot(sec):
+            s, c = self._s_of(sec), sec.chord
+            lids = [q for q in self._moving if q["type"] == "spoiler" and q["y0"] - 0.03 < s < q["y1"] + 0.03]
+            deep = None if not lids else lambda x: np.max([np.where((x > float(q["xa"](s)) - 0.01 / c) & (x < float(q["xb"](s)) + 0.006 / c), 1.15 * SPOILER_PAN / c, 0.0) for q in lids], 0)
+            over = None if not m["vane"] else (lambda x: self._vane_height(m, sec, x))
+            return _slot_cove(sec.airfoil, float(m["lo"](s)), float(m["up"](s)), self._slot_nose(m, sec), 0.008 / c, 0.0008 / c, deep, over)
 
         def plain(sec):
             s = self._s_of(sec)
             h = _Hinge(sec.airfoil, float(m["xh"](s)))
             return h.cove(m["slot"] / sec.chord, float(m["up"](s)), float(m["lo"](s)), 0.0015 / sec.chord)[::-1]
         return slot if m["type"] == "slot" else plain
+
+    @staticmethod
+    def _slot_edges(m, s, c):
+        """Chord shares where a slotted flap's own skins begin: (upper, lower)."""
+        lo = float(m["vane"][1]) if m["vane"] else float(m["lo"](s))
+        return float(m["up"](s)) + 0.0060 / c, lo + 0.010 / c + 0.012
+
+    def _slot_nose(self, m, sec):
+        """Nose curve of a slotted flap at a section, upper end first."""
+        xu, xl = self._slot_edges(m, self._s_of(sec), sec.chord)
+        return _slot_nose(sec.airfoil, xl, xu, 0.012, grid_count(26, 14))
 
     def _s_of(self, sec):
         return float(sec.le[1 if self.pf.axis == "y" else 2])
@@ -1036,7 +1065,7 @@ class Wing:
         for m in self._moving:
             if m["type"] == "spoiler":
                 s = self._spans(m["y0"], m["y1"])
-                cove += [self.patch(s, m["xa"], m["xb"], True, n=5, lift=-0.014), wall(self.patch(s, m["xa"], m["xb"], True, n=5), 0.014, hole=True)]
+                cove += [self.patch(s, m["xa"], m["xb"], True, n=5, lift=-SPOILER_PAN), wall(self.patch(s, m["xa"], m["xb"], True, n=5), SPOILER_PAN, hole=True)]
                 continue
             y0, y1 = m["y0"], m["y1"]
             horn = m["horn"]
@@ -1090,17 +1119,17 @@ class Wing:
         if m["type"] == "spoiler":
             s = self._spans(y0 + g, y1 - g)
             top = self.patch(s, lambda q: m["xa"](q) + 0.002, lambda q: m["xb"](q) - 0.003, True, n=7)
-            under = Mesh(top.V - 0.006 * top.N, top.F, top.N).flipped()
-            p.add(top, mat).add(under, mat).add(wall(top, 0.006), mat)
+            under = Mesh(top.V - 0.005 * top.N, top.F, top.N).flipped()
+            p.add(top, mat).add(under, mat).add(wall(top, 0.005), mat)
             return
         tip = bool(m.get("tip")) and self._tipsurf is not None
         s0_, s1_ = m.get("slip", (0.0, 0.0))
         ya, yb = y0 + g + s0_, y1 if tip else y1 - g - s1_
         chord = self.pf.chord
         if m["type"] == "slot":
-            fu, fl = (lambda s: m["up"](s) + 0.0060 / chord(s)), (lambda s: m["lo"](s) + 0.010 / chord(s))
-            nose = lambda sec: _slot_nose(sec.airfoil, float(fl(self._s_of(sec))) + 0.012, float(fu(self._s_of(sec))), 0.012, grid_count(24, 12))[::-1]
-            fl_ = lambda s: fl(s) + 0.012
+            pick = lambda k: (lambda s: np.array([self._slot_edges(m, v, float(chord(v)))[k] for v in np.ravel(s)]).reshape(np.shape(s)))
+            fu, fl_ = pick(0), pick(1)
+            nose = lambda sec: self._slot_nose(m, sec)[::-1]
         else:
             fu, fl_ = m["mu"], m["ml"]
             nose = lambda sec: _Hinge(sec.airfoil, float(m["xh"](self._s_of(sec)))).nose(grid_count(17, 9))[::-1]
@@ -1190,23 +1219,28 @@ class Wing:
         for y, sg in ((ya, -1.0), (yb, 1.0)):
             p.add(self._rib(y, nose(self._section(y)), float(fx(y)), float(fx(y)), sg), mat)
 
+    @staticmethod
+    def _vane_height(m, sec, x):
+        """Height of the vane above the lower skin at chord shares x (chord units)."""
+        x0, x1 = float(m["vane"][0]) + 0.006 / sec.chord, float(m["vane"][1])
+        u = np.clip((np.asarray(x, float) - x0) / (x1 - x0), 0, 1)
+        return 0.30 * float(sec.airfoil.thickness(0.5 * (x0 + x1))) * np.sqrt(u) * (1 - u) ** 0.8 * 1.75
+
     def _vane(self, m):
-        """Fixed fore vane of a double-slotted flap: a small wing section in the cove."""
-        x0, x1 = m["vane"]
-        s = self._spans(m["y0"] + 0.01, m["y1"] - 0.01)
-        th = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+        """Fixed fore vane of a double-slotted flap: it closes the lower skin between chord shares x0 and x1, the slot runs over it."""
+        x0, x1 = (float(v) for v in m["vane"])
+        u = 0.5 * (1 - np.cos(np.linspace(0, np.pi, 15)))
         rows = []
-        for q in s:
+        for q in self._spans(m["y0"] + 0.008, m["y1"] - 0.008):
             sec = self._section(q)
-            z = float(sec.airfoil.lower(x0)) + 0.35 * float(sec.airfoil.thickness(x0))
-            c = x1 - x0
-            u = 0.5 * (1 - np.cos(th))
-            t = 0.16 * np.sqrt(u) * (1 - u) * np.sign(np.sin(th))
-            rows.append(sec.point(x0 + c * u, z + c * (t + 0.10 * np.sin(np.pi * u))))
-        g = grid_surface(A(rows), close_v=True)
-        cen = A(rows).mean(1)[:, None]
-        g = g if np.sum((A(rows) - cen).reshape(-1, 3) * g.N) > 0 else g.flipped()
-        return Bag([(g, self.material)])
+            x = x0 + 0.006 / sec.chord + (x1 - x0 - 0.006 / sec.chord) * u
+            lo = sec.airfoil.lower(x)
+            up = lo + self._vane_height(m, sec, x)
+            rows.append(sec.point(np.r_[x, x[::-1][1:-1]], np.r_[lo, up[::-1][1:-1]]))
+        R = A(rows)
+        g = grid_surface(R, close_v=True)
+        g = g if np.sum((R - R.mean(1)[:, None]).reshape(-1, 3) * g.N) > 0 else g.flipped()
+        return Bag([(g, self.material), (planar_cap(R[0], -self.e_span), self.material), (planar_cap(R[-1], self.e_span), self.material)])
 
     def build(self, step=0.26, around=97):
         """Everything registered -> [Part <name>_R (skins, coves, ribs, tip, root fairing, bands), then the moving parts, tabs after their surface]."""
@@ -1401,7 +1435,7 @@ def winglet(planform, height, cant, sweep, blend, tip_chord=None, toe=0.0, airfo
         c0 = np.interp(l_, q, C)
         le = np.interp(l_, q, X) + 0.30 * ct * (1 - np.sqrt(np.maximum(1 - np.clip((l_ - (L - 0.28 * ct)) / (0.28 * ct), 0, 1) ** 2.4, 0.0)))
         c = c0 - (le - np.interp(l_, q, X))
-        ph = np.interp(l_, q, phi)
+        ph = np.interp(l_, q, phi) - f0 * (1 - st(np.clip(l_ / max(La, 0.05), 0, 1)))          # the wing's last section stands upright, whatever the dihedral
         b = np.clip(l_ / L, 0, 1)
         cam, th = (1 - b) * af._c(x) + b * af1._c(x), ((1 - b) * af._t(x) + b * af1._t(x)) * (1 - 0.12 * b)
         z = (cam + np.where(w >= 0, 1.0, -1.0) * th * k) * c
@@ -1440,7 +1474,7 @@ def canoe(wing, y, x0, x1, depth, half, split=None):
     S = Surf(fn, du=5e-4, dv=1e-3, ulim=(0, 1))
     if S.N(A([[0.6, 0.0]]))[0] @ wing.e_up > 0:
         S.sign = -1.0
-    m = S.grid(0.5 * (1 - np.cos(np.linspace(0, np.pi, grid_count(41, 17)))), np.linspace(0, 1, grid_count(29, 13)))
+    m = S.grid(np.linspace(0, 1, grid_count(29, 13)) ** 1.5, np.linspace(0, 1, grid_count(29, 13)))                # dense at the blunt nose
     if split is None:
         return Bag([(m, wing.material)]), Bag()
     ts = (split - x0) / (x1 - x0)
