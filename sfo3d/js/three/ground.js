@@ -457,12 +457,13 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     // bare patches from 9 m clumps down to 5 cm, a few green shoots after the first rain; pavement: aggregate and dirt
     const dd = texture(noiseTex, wp.xz.mul(0.9)).a.mul(0.6).add(texture(noiseTex, wp.xz.mul(3.7)).r.mul(0.4));
     const gm = smoothstep(0.20, 0.40, float(1).sub(albedo.b.div(max(max(albedo.r, albedo.g), 0.01)))).mul(step(R.flag, 0.5)).mul(float(1).sub(cov.w.x.mul(float(1).sub(aptA.a)))).mul(smoothstep(0.5, 0.7, albedo.r.div(max(albedo.g, 0.01)))).toVar();   // (red / green: not the green no-taxi paint)
-    // (channel b: six octaves of value noise. Four turned, incommensurate scales: 12 m patches, 1 m and 0.7 m clumps, 0.1 m tufts; each fades before it aliases)
-    const nb = (q, k, c, d, lo, hi) => texture(noiseTex, vec2(q.x.mul(c).add(q.y.mul(d)), q.y.mul(c).sub(q.x.mul(d))).mul(k)).b.sub(0.5).mul(float(1).sub(smoothstep(lo, hi, fw)));
-    const g1 = nb(wp.xz, 0.021, 0.8, 0.6, 2.5, 8.0).toVar(), g2 = nb(wp.xz, 0.23, 0.96, 0.28, 0.25, 1.0).toVar(), g3 = nb(wp.xz, 0.37, 0.6, -0.8, 0.2, 0.7), g4 = nb(wp.xz, 2.1, 0.28, 0.96, 0.03, 0.12);
-    const gd = g1.mul(0.7).add(g2.mul(0.7)).add(g3.mul(0.7)).add(g4.mul(1.2)).toVar();
-    albedo.assign(mix(albedo, mix(albedo.mul(vec3(0.80, 0.77, 0.72)), albedo.mul(vec3(1.10, 1.10, 1.06)), smoothstep(-0.22, 0.20, gd)).mul(gd.mul(0.7).add(1)), gm));
-    albedo.assign(mix(albedo, albedo.mul(vec3(0.80, 1.03, 0.70)), gm.mul(smoothstep(0.06, 0.20, g1.add(g2.mul(0.4)))).mul(0.45)));   // green shoots after the first rain (inferred)
+    // near structure only (the patches of tens of metres come from the image): five turned noise layers with periods of 76, 47, 25, 22 and 8 m, features 1 m .. 0.07 m;
+    // each fades out by its own pixel footprint (geometric mean across and along the view) before its period can be seen from above
+    const fg = sqrt(fw.mul(dist).mul(0.0008)).toVar(), nl = (k, c, d, ch, lo, hi) => texture(noiseTex, vec2(wp.x.mul(c).add(wp.z.mul(d)), wp.z.mul(c).sub(wp.x.mul(d))).mul(k))[ch].sub(0.5).mul(float(1).sub(smoothstep(lo, hi, fg)));
+    const g1 = nl(0.0131, 0.8, 0.6, 'b', 0.05, 0.25).toVar(), g2 = nl(0.0407, 0.28, 0.96, 'b', 0.08, 0.4).toVar();
+    const gd = g1.mul(0.8).add(g2.mul(0.9)).add(nl(0.0213, 0.7, -0.714, 'g', 0.3, 0.9).mul(0.28)).add(nl(0.0463, 0.6, -0.8, 'a', 0.12, 0.35).mul(0.35)).add(nl(0.119, 0.96, 0.28, 'a', 0.05, 0.14).mul(0.35)).toVar();
+    albedo.assign(mix(albedo, mix(albedo.mul(vec3(0.80, 0.77, 0.72)), albedo.mul(vec3(1.10, 1.10, 1.06)), smoothstep(-0.30, 0.26, gd)).mul(gd.mul(0.6).add(1)), gm));
+    albedo.assign(mix(albedo, albedo.mul(vec3(0.80, 1.03, 0.70)), gm.mul(smoothstep(0.05, 0.22, g1.add(g2.mul(0.4)))).mul(0.4)));   // green shoots after the first rain (inferred)
     albedo.mulAssign(mix(float(1.0), dd.mul(0.3).add(0.85), float(1.0).sub(smoothstep(100.0, 400.0, dist)).mul(float(1).sub(gm))));
     // wet surfaces (environment step 4; spec §4.7 / §7.6, Lagarde 2013: albedo x lerp(1, lerp(1, 0.2, porosity), wet);
     // js/env/atmo/weather_fx.js wetMaterial is the mirror the A-WET gate checks). sky.u.wetPore darkens every ground
