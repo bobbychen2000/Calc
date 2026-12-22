@@ -32,9 +32,10 @@ export function gearSequence(gear) {
 }
 
 /** Truck angle and leg extension while the gear travels: from what the legs carried or hung at when it left "down" (carry = { tilt: { p,
- *  s }, oleo: { p, s, n } }) to the pose in which each leg stows: the truck turned to its `stow` angle before the leg moves (obs on
- *  the 787: United Boeing 787-9 N26967, 20 Nov 2016, doors just open, leg still down, truck already square to it), the leg back to the
- *  length for which its well is built (+ `stowExt`) while it swings (inf). */
+ *  s }, oleo: { p, s, n } }) to the pose in which each leg stows: the truck turned to its `stow` angle before the leg moves (777:
+ *  front wheels 5 deg low, obs: UAE final report AIFN/0008/2016, p. 20, "down 5 degrees for gear retraction", a 777-300; 787: square to the
+ *  leg, obs: N26967, 20 Nov 2016, doors just open, leg still down), the leg back to the length for which its well is built (+ `stowExt`)
+ *  while it swings (inf). */
 export const TRIM_T = 0.18, SHRINK = [0.10, 0.55];
 export function travelPose(rig, q, carry = null) {
   const t = smooth(q.s / TRIM_T), e = 1 - smooth((q.s - SHRINK[0]) / (SHRINK[1] - SHRINK[0])), tilt = {}, oleo = {};
@@ -141,15 +142,16 @@ export function stretchT(A0, B0, A, B) {
 
 // ---------------------------------------------------------------- hanging legs and the runway
 // How far a leg gets longer (m along the strut) and its truck tilts (rear wheels low) once nothing presses on it.
-//   777   tilt obs 10.5 +- 1.5 deg, hub 0.40-0.74 m lower than on the ground, measured with a fitted camera on 777-300ER A7-BEP, N2737U
-//         (30 Apr 2025), G-STBO, F-GSQM (12 Sep 2025) on short final; 0.50 m taken. Nose leg 0.30 m: inf (the torque links of the model reach
+//   777   tilt 13 deg, obs: UAE final report AIFN/0008/2016 (A6-EMW, 777-300), p. 20: "tilts the truck up 13 degrees in preparation for
+//         landing". Measured with a fitted camera on 777-300ER A7-BEP, N2737U (30 Apr 2025), G-STBO, F-GSQM (12 Sep 2025) on short
+//         final: 10.5 +- 1.5 deg, hub 0.40-0.74 m lower than on the ground; 0.50 m taken. Nose leg 0.30 m: inf (the torque links of the model reach
 //         0.32). 777-200ER / LR, 777-9: the same gear, inf.
 //   787   tilt obs 13.5 +- 2.3 deg (PH-BHI, 19 Mar 2018), hub 0.74 +- 0.10 m lower; 0.50 m taken, which is what torque links of the
 //         measured size reach: inf. Nose leg 0.25 m: inf (torque links reach 0.29).
 // Photographs, authors' titles and licences: docs/ATTRIBUTION.md. Not here (rigid legs, as before): every other type.
 // c = truck pivot, u = strut downwards, half = half the distance between the outer axles, dy = axles below the pivot, z = leg from the
 // centre line; all in the frame of the aircraft on level ground, m (tools/models/test_gear_motion.mjs compares them with the drawn gear)
-const deg = Math.PI / 180, L777 = { ext: 0.50, tilt: 10.5 * deg, nose: 0.30, u: [-0.006, -1], half: 1.481, dy: 0 }, L787 = { ext: 0.50, tilt: 13 * deg, nose: 0.25, u: [-0.1628, -0.9867], dy: -0.05, c: [0, 0.736], half: 0.755, z: 4.90 };
+const deg = Math.PI / 180, L777 = { ext: 0.50, tilt: 13 * deg, nose: 0.30, u: [-0.006, -1], half: 1.481, dy: 0 }, L787 = { ext: 0.50, tilt: 13 * deg, nose: 0.25, u: [-0.1628, -0.9867], dy: -0.05, c: [0, 0.736], half: 0.755, z: 4.90 };
 export const LEGS = {
   b77w: { ...L777, c: [0.372, 0.649], z: 5.578 }, b77l: { ...L777, c: [0.373, 0.649], z: 5.578 }, b779: { ...L777, c: [0.372, 0.649], z: 5.578 }, b772: { ...L777, c: [0.363, 0.646], half: 1.475, z: 5.556 }, b773: { ...L777, c: [0.362, 0.646], half: 1.475, z: 5.556 },
   b789: L787, b78x: L787, b788: { ...L787, c: [0, 0.685], half: 0.73 },

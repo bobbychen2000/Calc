@@ -82,9 +82,9 @@ for (const t of arg) {
   const truck = (q) => last.list.filter(p => p.kind === 'truck' && p.name[0] === q || (p.part && p.part.wheel && (p.part.bone || '')[0] === q)).map(p => box(p.tri)), zs = (q) => truck(q).reduce((b, x) => [Math.min(b[0], x[2]), Math.max(b[1], x[5])], [1e9, -1e9]);
   if (truck('p').length) { const p = zs('p'), s = zs('s'); ok(s[0] - p[1] >= 0.05 / m, `${id} folded trucks are ${((s[0] - p[1]) * m).toFixed(2)} m apart (>= 0.05)`); }
   if (own) {
-    const M = S.M, [, , yM, zM, aN, aM] = M.G; let e = 0, down = 0;
-    for (const L of S.rig.main) for (const w of L.wheels) { const c = w.d.map((v, k) => v + L.C[k]), a = at(last.M[L.q + 'Truck'], c), b = at(rotAbout([0, yM, zM * L.sg0 || L.P[2]], [1, 0, 0], aM * Math.sign(L.P[2])), c); e = Math.max(e, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * m); }
-    ok(e <= 0.01, `${id} folded main wheels: ${(e * 1000).toFixed(1)} mm from where they were before the parts moved on their own (<= 10)`);
+    const M = S.M, [, , yM, zM, aN, aM] = M.G; let e = 0, down = 0;   // (with the truck level: its `stow` angle turns it about its pivot after that)
+    for (const L of S.rig.main) for (const w of L.wheels) { const c = w.d.map((v, k) => v + L.C[k]), a = at(last.M[L.q + 'Slide'], c), b = at(rotAbout([0, yM, zM * L.sg0 || L.P[2]], [1, 0, 0], aM * Math.sign(L.P[2])), c); e = Math.max(e, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * m); }
+    ok(e <= 0.01, `${id} folded main wheels: ${(e * 1000).toFixed(1)} mm from where they were before the parts moved on their own (<= 10)${S.rig.main[0].stow ? `, then the truck ${(S.rig.main[0].stow * 57.2958).toFixed(0)} deg about its pivot` : ''}`);
     const isW = (i) => { const b = M.bones.names[Math.floor((M.extra[i * 4] - M.zone[i]) * 2000 + 0.5) % 100]; return /Truck$/.test(b); }; for (let i = 0; i < M.nv0; i++) if (M.zone[i] === 3 && isW(i)) down = Math.max(down, Math.hypot(M.pos[i * 3] - M.built[i * 3], M.pos[i * 3 + 1] - M.built[i * 3 + 1], M.pos[i * 3 + 2] - M.built[i * 3 + 2]) * m);
     ok(down === 0, `${id} gear down: wheels, axles and beams where the model has them (${down.toFixed(4)} m)`);
     // every wheel on the part that turns with its truck (737: legs without trucks)

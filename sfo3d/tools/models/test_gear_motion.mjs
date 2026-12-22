@@ -8,7 +8,8 @@
 //   runway    no tyre more than 5 mm in the runway or, while its bogie stands on it, above it (relative to the gear as built, level)
 //   body      its vertical speed never changes by more than 0.3 m/s in 0.1 s; the height curve is printed, before and after
 //   travel    the gear starts and ends its travel at the film times; the pose is continuous where the legs leave "down" and arrive there
-// usage: node tools/models/test_gear_motion.mjs [--replay] [--curve]   (exit 1 on failure, 5 s; --replay needs @napi-rs/canvas, 110 s)
+// usage: node tools/models/test_gear_motion.mjs [--replay | --record] [--curve]   (exit 1 on failure, 5 s; --replay and --record (write the
+// fixture anew after a wanted change) need @napi-rs/canvas, 110 s)
 import fs from 'fs';
 import { gearScene, pose } from './gearcheck.mjs';
 import { LEGS, rideStep, hangLift, legPose, IDENT } from '../../js/aircraft/gearmotion.js';
@@ -89,8 +90,11 @@ const TOUCH = 0.006;
     for (const [u, v] of [[1, 0.9999], [0.0012, 0.0011]]) { const a = at(u), b = at(v); a.forEach((q, i) => { for (let j = 0; j < q.tri.length; j += 9) e = Math.max(e, Math.hypot(q.tri[j] - b[i].tri[j], q.tri[j + 1] - b[i].tri[j + 1], q.tri[j + 2] - b[i].tri[j + 2])); }); }
     ok(e < 0.01, `${t} no jump where the legs leave "down" and arrive "up": ${(e * 1000).toFixed(1)} mm`); }
 }
-if (process.argv.includes('--replay')) {
+if (process.argv.includes('--replay') || process.argv.includes('--record')) {
   const { filmReplay } = await import('./gear_replay.mjs'); const R = await filmReplay({ wins: [{ hex: 'a9825a', a: 790.4, b: 798.6 }, { hex: 'a9825a', a: 984, b: 989.2 }, { hex: 'a28dc8', a: 1839.4, b: 1848.7 }, { hex: 'a28dc8', a: 1849.4, b: 1857.4 }], until: 1857.5 }); let e = 0, n = 0;
-  for (const h in F.rows) for (const r of F.rows[h]) { const q = R[h].find(x => Math.abs(x[0] - r[0]) < 0.001); if (!q) { e = 9; continue; } n++; for (const k of ['y', 'pitch', 'roll', 'gear', 'lift']) e = Math.max(e, Math.abs(q[1][k] - r[C[k]])); } ok(e < 1e-4 && n > 200, `fixture = a fresh replay of the traffic pack (${n} states, largest difference ${e.toExponential(1)})`);
+  if (process.argv.includes('--record')) {
+    const K = ['y', 'pitch', 'roll', 'gear', 'vs'], q = (v, k) => +v.toFixed(k); for (const h in F.rows) F.rows[h] = R[h].map(([T, d, m]) => [T, ...K.map(k => q(d[k], 5)), d.ground ? 1 : 0, m.lo, q(d.lift || 0, 4)]);
+    fs.writeFileSync(new URL('./fixtures/gear_trace.json', import.meta.url), JSON.stringify(F).replace(/\],\[/g, '],\n[')); console.log('fixture written; run again without --record');
+  } else { for (const h in F.rows) for (const r of F.rows[h]) { const x = R[h].find(v => Math.abs(v[0] - r[0]) < 0.001); if (!x) { e = 9; continue; } n++; for (const k of ['y', 'pitch', 'roll', 'gear', 'lift']) e = Math.max(e, Math.abs(x[1][k] - r[C[k]])); } ok(e < 1e-4 && n > 200, `fixture = a fresh replay of the traffic pack (${n} states, largest difference ${e.toExponential(1)})`); }
 }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

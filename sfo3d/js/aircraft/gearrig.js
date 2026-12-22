@@ -63,9 +63,11 @@ const nose777 = (r) => (r.wheel || r.n > 2000 || r.y1 < 0.17 || (r.n === 32 && r
 // difference of the two lengths), the lock links reach too, and every part of the brace stays inside the wing. inf: checked by
 // tools/models/test_gear_rig.mjs; the lower end, on the leg, is the model's own. (Model units, 0.993 m.)
 export const BRACE777 = { up: 0.31, in: 0.40, f: 0.655, sag: 0.02, lockSag: 0.05 };
-export const FS777 = 1.36; const FS_CUT = -0.45;                               // hose scissors: knee this much further from the line between their ends; hoses bend this far above it
+export const FS777 = 1.5; const FS_CUT = -0.55;                               // hose scissors: knee this much further from the line between their ends; hoses bend this far above it
 // nose3: deg the nose leg folds further than gearPivots finds (98 % of the tyres above the belly): clear of the shut doors, which are 2 cm thick
-const TABLE = { b77w: { main: part777, nose: nose777, brace: BRACE777, nose3: 3 }, b772: { main: part777, nose: nose777, brace: BRACE777, nose3: 3 }, b738: { main: part738, nose: () => '' } };
+// stow: angle at which a truck folds (js/aircraft/gearmotion.js travelPose: 5 deg front wheels low)
+const T777 = { main: part777, nose: nose777, brace: BRACE777, nose3: 3, stow: -5 * DEG };
+const TABLE = { b77w: T777, b772: T777, b738: { main: part738, nose: () => '' } };
 
 /** Bones and joints of model `key` on the vertices as drawn (after the stretch). G = gearPivots(...) or null for a model without
  *  its own gear. Writes role and bone of every gear / door vertex into extra.x; lengthens the pistons inside their cylinders
@@ -93,7 +95,7 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
       if (!sfx.startsWith('hose')) put(c, /^(Br|Lk)/.test(sfx) ? L.role + 3 : L.role, L.q + sfx);
     }
     for (const L of legs) {
-      const Q = by[L.q], q = L.q, main = q !== 'n', leg = { q, P: main ? [0, yM, zM * L.sg] : [xN, yN, 0], h: main ? [1, 0, 0] : [0, 0, 1], ang: main ? aM * L.sg : aN + (T.nose3 || 0) * DEG, u: [0, -1, 0], C: L.C, links: [], bars: [], wheels: L.w.map(w => ({ d: w.c.map((v, k) => v - L.C[k]), r: w.r, w: w.w })) };
+      const Q = by[L.q], q = L.q, main = q !== 'n', leg = { q, P: main ? [0, yM, zM * L.sg] : [xN, yN, 0], h: main ? [1, 0, 0] : [0, 0, 1], ang: main ? aM * L.sg : aN + (T.nose3 || 0) * DEG, u: [0, -1, 0], C: L.C, stow: (main && T.stow) || 0, links: [], bars: [], wheels: L.w.map(w => ({ d: w.c.map((v, k) => v - L.C[k]), r: w.r, w: w.w })) };
       const pair = (a, b, on, h, joint) => { if (!Q[a] || !Q[b]) return; const E1 = Q[a].filter(joint || (() => true)).map(c => ends(pos, c)), E2 = Q[b].filter(joint || (() => true)).map(c => ends(pos, c)); const near = (e, p) => { const d = e.map(x => Math.hypot(x[1] - p[1], x[2] - p[2], x[0] - p[0])); return d[0] < d[1] ? [e[0], e[1]] : [e[1], e[0]]; };
         const m2 = mid(...E2.flat()), m1 = mid(...E1.flat()), A = mid(...E1.map(e => near(e, m2)[1])), k1 = mid(...E1.map(e => near(e, m2)[0])), B = mid(...E2.map(e => near(e, m1)[1])), k2 = mid(...E2.map(e => near(e, m1)[0])), K = mid(k1, k2);
         const l = { bones: [q + a, q + b], A, K, B, h, on }; leg.links.push(l); return l; };
@@ -112,7 +114,7 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
       for (const c of Q.hoseAft || []) { const y = (i) => pos[i * 3] - L.C[0]; put(c, L.role, q + 'Truck'); put(c, L.role, q + 'Hs', i => y(i) > -1.62); }
       if (Q.hoseAft) { const z = L.C[2]; leg.bars.push({ bone: q + 'Hs', A: [L.C[0] - 0.17, L.C[1] + 2.235, z], B: [L.C[0] - 1.72, L.C[1] + 0.725, z], on: [q, q + 'Truck'] }); }
       for (const c of Q.hoseMid || []) { put(c, L.role, q); if (tq) { put(c, L.role, q + 'Tq2', i => pos[i * 3 + 1] <= tq.K[1]); put(c, L.role, q + 'Tq1', i => pos[i * 3 + 1] > tq.K[1] && pos[i * 3 + 1] < L.C[1] + 1.70); } }
-      // hose scissors ahead of the leg: 1.74 long, they would not reach a leg that is 0.50 longer: their knee stands 0.17 further forward (inf)
+      // hose scissors ahead of the leg: 1.74 long, they would not reach a leg that is 0.50 longer: their knee stands 0.24 further forward (inf)
       if (fs) {
         const K = fs.K.map((v, k) => v + (FS777 - 1) * (v - (fs.A[k] + fs.B[k]) / 2) * (k === 2 ? 0 : 1)), M1 = stretchT(fs.A, fs.K, fs.A, K), M2 = stretchT(fs.K, fs.B, K, fs.B), y0 = fs.K[1] + FS_CUT, mv = (i, M) => { const p = at(M, [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]); for (let k = 0; k < 3; k++) pos[i * 3 + k] = p[k]; };
         for (const c of Q.hoseFwd || []) { put(c, L.role, q + 'Fs1'); put(c, L.role, q + 'Fs2', i => pos[i * 3 + 1] < y0); for (const i of c.v) mv(i, pos[i * 3 + 1] < y0 ? M2 : M1); }
