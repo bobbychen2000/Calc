@@ -1,5 +1,6 @@
 // The fuselage plugs of a stretched or shortened type (js/aircraft/fit.js, js/aircraft/stretch.js) must not deform the wing.
 // For every type made from another type's model: (1) every wing edge outboard of the fuselage is as long as without the aft plug
+// (looked at from the body's radius outward; until 22 Dec 2026 from 0.4 outside it, which missed 18 triangles at the 777-300's root)
 // (and the tip is where the wing box is: moved by the forward plug alone), (2) the tailplane moves by both plugs, (3) the
 // largest change is printed. The forward plug may still press the wing root's leading edge where a section is taken out right
 // at the wing (777-200LR); that is reported, not judged.  Run: node tools/models/test_wing_stretch.mjs [--old]  (--old: without
@@ -22,13 +23,15 @@ for (const t of Object.keys(TYPE_MODEL)) {
   fitType(t, k); const f = TYPES[t].fit; if (!f || !f.stretch || f.stretch.cut1 == null || !f.stretch.d2) continue;
   const M = load(k), st = { ...f.stretch }, { cut1, cut2, d1, d2, bl2, wingAft, ...rest } = st; if (OLD) delete st.wingAft;
   const run = (s) => { const p = M.pos.slice(); applyStretch(p, M.zone, M.nv, s, { ...M.dims }); return p; };
-  const A = run(st), N = run({ ...rest, cut1, cut2, d1, d2: 0 }), R = M.dims.R + 0.4, X = -0.8 * M.dims.L;
+  const A = run(st), N = run({ ...rest, cut1, cut2, d1, d2: 0 }), R = M.dims.R, X = -0.8 * M.dims.L;
   const out = (i) => Math.abs(M.pos[i * 3 + 2]) > R && ![2, 3, 7].includes(M.zone[i]), wing = (i) => out(i) && M.pos[i * 3] >= X, len = (p, a, b) => Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]);
   let edge = 0, move = 0, root = 0, tail = 0, nw = 0, nt = 0;
   for (let i = 0; i < M.nv; i++) { const e = A[i * 3] - N[i * 3]; if (wing(i)) { nw++; move = Math.max(move, Math.abs(e)); } else if (out(i)) { nt++; tail = Math.max(tail, Math.abs(e + d2)); } }
   for (let j = 0; j < M.idx.length; j += 3) for (let e = 0; e < 3; e++) { const a = M.idx[j + e], b = M.idx[j + (e + 1) % 3], wa = wing(a), wb = wing(b); if (!wa && !wb) continue; const c = Math.abs(len(A, a, b) - len(N, a, b)); if (wa && wb) edge = Math.max(edge, c); else root = Math.max(root, c); }
-  const ok = nw > 100 && nt > 20 && edge < 1e-3 && move < 1e-3 && tail < 1e-3 && root < 1e-3; seen++; if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${t.padEnd(5)} on ${k}: aft plug ${(d2 * f.s).toFixed(2)} m, wing moved by it ${(move * f.s).toFixed(2)} m, wing edges changed ${(edge * f.s).toFixed(2)} m, at the wing root ${(root * f.s).toFixed(2)} m, tail off by ${(tail * f.s).toFixed(3)} m`);
+  // (5) a plug that is put in stretches its own 2 cm band and nothing else: no other triangle has corners that move by different amounts
+  let pulled = 0; if (d2 > 0) for (let j = 0; j < M.idx.length; j += 3) { const v = [0, 1, 2].map(e => M.idx[j + e]), e = v.map(i => A[i * 3] - N[i * 3]), x = v.map(i => M.pos[i * 3]); if (Math.max(...e) - Math.min(...e) > 1e-3 && Math.max(...x) - Math.min(...x) > 0.05) pulled++; }
+  const ok = nw > 100 && nt > 20 && edge < 1e-3 && move < 1e-3 && tail < 1e-3 && root < 1e-3 && !pulled; seen++; if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${t.padEnd(5)} on ${k}: aft plug ${(d2 * f.s).toFixed(2)} m, wing moved by it ${(move * f.s).toFixed(2)} m, wing edges changed ${(edge * f.s).toFixed(2)} m, at the wing root ${(root * f.s).toFixed(2)} m, tail off by ${(tail * f.s).toFixed(3)} m, triangles pulled outside the plug's band ${pulled}`);
 }
 // (4) the moving parts cut out of the wing (js/aircraft/highlift.js: flaps, slats, spoilers and the coves behind them; cut before the
 // stretch, as js/live/models.js does) keep their shape and place on the wing: the aft plug moves no corner of a device
