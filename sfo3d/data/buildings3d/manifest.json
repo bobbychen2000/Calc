@@ -14355,9 +14355,9 @@
  },
  "landside": {
   "asset": "data/buildings3d/landside.glb",
-  "bytes": 25593540,
-  "built": "2026-12-22T06:06:55+00:00",
-  "git": "f1bd6df4+dirty",
+  "bytes": 25596132,
+  "built": "2026-12-22T07:04:17+00:00",
+  "git": "27dc8f0a",
   "generator": "tools/blender/build_landside.py (bpy 5.0.1, Cycles CPU AO bake); geometry landside_geom.py / landside_airtrain.py / landside_cars.py; textures landside_tex.py",
   "reference": "2-D sheets BL-01..03 (docs/drawings/buildings/README.md), drawn by tools/buildings/draw_landside.py, imported by landside_geom.py",
   "spec": "tools/buildings/spec_landside.json (+ landside_naip_measurements.json)",
@@ -14377,24 +14377,24 @@
   "lods": {
    "0": {
     "switch_m": 0.0,
-    "tris": 190109,
+    "tris": 190250,
     "instanced_car_tris": 146608,
-    "verts": 446169,
-    "draw_calls": 577
+    "verts": 446444,
+    "draw_calls": 578
    },
    "1": {
     "switch_m": 450.0,
-    "tris": 115655,
+    "tris": 115646,
     "instanced_car_tris": 62384,
-    "verts": 282131,
-    "draw_calls": 540
+    "verts": 282106,
+    "draw_calls": 541
    },
    "2": {
     "switch_m": 1500.0,
-    "tris": 35021,
+    "tris": 34990,
     "instanced_car_tris": 0,
-    "verts": 80981,
-    "draw_calls": 239
+    "verts": 80912,
+    "draw_calls": 240
    }
   },
   "files": [
@@ -14403,14 +14403,14 @@
   ],
   "lod2_glb": {
    "path": "data/buildings3d/landside_lod2.glb",
-   "bytes": 4258576
+   "bytes": 4252964
   },
   "textures": [
    {
     "name": "landside_ao_B",
     "px": 2048,
     "mime": "image/jpeg",
-    "bytes": 1258868,
+    "bytes": 1254578,
     "kind": "AO (occlusionTexture, TEXCOORD_1)"
    },
    {
@@ -14438,7 +14438,7 @@
     "name": "landside_ao_C",
     "px": 1024,
     "mime": "image/jpeg",
-    "bytes": 349991,
+    "bytes": 346420,
     "kind": "AO (occlusionTexture, TEXCOORD_1)"
    },
    {
@@ -15708,7 +15708,7 @@
   "ao": {
    "A": {
     "res": 2048,
-    "bake_s": 90.5,
+    "bake_s": 91.4,
     "mean": 0.408,
     "p2": 0.0,
     "samples": 40,
@@ -15719,8 +15719,8 @@
    },
    "B": {
     "res": 2048,
-    "bake_s": 115.7,
-    "mean": 0.597,
+    "bake_s": 127.2,
+    "mean": 0.599,
     "p2": 0.0,
     "samples": 40,
     "distance_m": 8.0,
@@ -15730,8 +15730,8 @@
    },
    "C": {
     "res": 1024,
-    "bake_s": 36.5,
-    "mean": 0.639,
+    "bake_s": 43.6,
+    "mean": 0.64,
     "p2": 0.0,
     "samples": 40,
     "distance_m": 8.0,
@@ -20756,7 +20756,7 @@
       "source": "OpenStreetMap, ODbL"
      },
      "roof": {
-      "v": "13 roof sections, 2.9-14.4 m above grade",
+      "v": "13 roof sections, 1.1-14.7 m above grade",
       "tag": "obs",
       "source": "3DEP lidar, median |residual| 0.20 m"
      },
@@ -20781,7 +20781,7 @@
       {
        "way": "156006993",
        "area": 17840.5,
-       "h": 14.4
+       "h": 14.66
       }
      ],
      "doors": [],
@@ -20804,7 +20804,7 @@
         "source": "OpenStreetMap, ODbL"
        },
        "roof": {
-        "v": "13 roof sections, 2.9-14.4 m above grade",
+        "v": "13 roof sections, 1.1-14.7 m above grade",
         "tag": "obs",
         "source": "3DEP lidar, median |residual| 0.20 m"
        },
@@ -20828,19 +20828,19 @@
     ],
     "tris": {
      "0": {
-      "tris": 588,
+      "tris": 729,
       "instanced_tris": 0,
-      "draws": 7
+      "draws": 8
      },
      "1": {
-      "tris": 488,
+      "tris": 479,
       "instanced_tris": 0,
-      "draws": 7
+      "draws": 8
      },
      "2": {
-      "tris": 254,
+      "tris": 223,
       "instanced_tris": 0,
-      "draws": 5
+      "draws": 6
      }
     },
     "cars": null
@@ -21874,7 +21874,7 @@
   "verification": {
    "tool": "tools/blender/verify_landside.py",
    "report": "out/buildings3d/landside_verify.json (local)",
-   "n_checks": 367,
+   "n_checks": 370,
    "n_fail": 0,
    "failed": [],
    "tolerance": "0.5 m or 2 % unless stated",
@@ -23123,8 +23123,8 @@
     },
     {
      "check": "LOD2 nf_cargo_e: top within 4 m of the LOD0 top (roof plant left out)",
-     "model": 14.4,
-     "drawing": 14.63,
+     "model": 14.66,
+     "drawing": 14.86,
      "tol": 4.0,
      "ok": true,
      "src": "landside_checks.py checks the roof",
@@ -23915,7 +23915,7 @@
     },
     {
      "check": "lidar roof grid present",
-     "model": 21,
+     "model": 22,
      "drawing": 15,
      "tol": null,
      "ok": true,
@@ -24321,6 +24321,33 @@
     {
      "check": "nf_cargo LOD2: roof = 3DEP lidar within 0.8 m (share of 535 grid points)",
      "model": 0.976,
+     "drawing": 0.9,
+     "tol": null,
+     "ok": true,
+     "src": "landside_lidar_grid.json (4-m grid; parked cars on decks allowed)",
+     "unit": ""
+    },
+    {
+     "check": "nf_cargo_e LOD0: roof = 3DEP lidar within 0.8 m (share of 922 grid points)",
+     "model": 0.996,
+     "drawing": 0.9,
+     "tol": null,
+     "ok": true,
+     "src": "landside_lidar_grid.json (4-m grid; parked cars on decks allowed)",
+     "unit": ""
+    },
+    {
+     "check": "nf_cargo_e LOD1: roof = 3DEP lidar within 0.8 m (share of 922 grid points)",
+     "model": 0.997,
+     "drawing": 0.9,
+     "tol": null,
+     "ok": true,
+     "src": "landside_lidar_grid.json (4-m grid; parked cars on decks allowed)",
+     "unit": ""
+    },
+    {
+     "check": "nf_cargo_e LOD2: roof = 3DEP lidar within 0.8 m (share of 922 grid points)",
+     "model": 0.999,
      "drawing": 0.9,
      "tol": null,
      "ok": true,
@@ -25381,12 +25408,11 @@
      "uscg": 160.0
     },
     "lod2_backface": {
-     "total": 242,
+     "total": 221,
      "per_node": {
       "L2_ual_b15": 60,
       "L2_rental_car_center": 34,
       "L2_bart_station": 28,
-      "L2_nf_cargo_e": 21,
       "L2_ual_test_cells": 21,
       "L2_united_moc": 15,
       "L2_garage_a": 14,
@@ -25787,6 +25813,26 @@
         "share": 0.976,
         "median_diff": -0.08,
         "n": 535,
+        "hole": 0
+       }
+      },
+      "nf_cargo_e": {
+       "lod0": {
+        "share": 0.996,
+        "median_diff": -0.18,
+        "n": 922,
+        "hole": 0
+       },
+       "lod1": {
+        "share": 0.997,
+        "median_diff": -0.18,
+        "n": 922,
+        "hole": 0
+       },
+       "lod2": {
+        "share": 0.999,
+        "median_diff": -0.18,
+        "n": 922,
         "hole": 0
        }
       },
@@ -27632,7 +27678,8 @@
   "requests": [
    "bridges: the per-building footprints with height bands are now in data/buildings3d/integration.js (B3D_INTEGRATION.footprints.units[group][unit].tiers: body = grade to top, over = underside to top; close-out round 3, integration-5): gates.js can test drums / tunnels against them instead of the SFO Museum proxy and the own-strip rule (bridges-6, buildings R3.3: a drum under a roof overhang is clear when its top is below the over tier's underside)",
    "owner / domestic: the anchored domestic departures loop (deck top 4.73 m at the curb placeholder [unk], soffit 3.53 m with the generic 1.2-m deck) is below 4.6 m over 26 at-grade roads (min 3.53 m; conflict \"vertical clearance over an at-grade road\"); kept as built: the curb level is the published T3 L1 -> L2 16 ft [pub at T3], so the real stacked arrivals level is below 4.6 m by design. A posted-clearance photo of the domestic arrivals level would settle it (buildings R3.2)",
-   "owner / buildings (ITB group): roads under roads below 4.6 m: {\"min_m\": 3.88, \"at\": [-1307.8, 483.4], \"deck_m\": 6.27, \"unit\": \"itb_departures\", \"below_m2\": 160.3}. At the ITB loop this is a three-level stack: the at-grade roads (data/sfo_landside.json, e.g. OSM 256787736 / 93671776 beside the conflict point), the lower (arrivals) roadway 41015123 over them (held at LOWER_H 5.80 m on the straight; past it the level solve keeps it >= 4.6 m + the 1.2-m deck above the at-grade roads under it [inf]: deck 6.27 m at the conflict point), and its departures legs (OSM 38853121 / 38853045), which leave the L3 plate at 11.35 m (spec_itb level3.floor 11.5 [inf] - kerb) and need 5.8 m deck to deck above it. Photo i1 reads the L3-to-lower-level step ~6.7 m (L3 ~1 m higher than modelled); please review level3.floor against i1 (buildings R3.2) - the roadways follow the ITB curb on the next build_roadways.py run (L3 +0.8 m lifts the conflict)"
+   "owner / buildings (ITB group): roads under roads below 4.6 m: {\"min_m\": 3.88, \"at\": [-1307.8, 483.4], \"deck_m\": 6.27, \"unit\": \"itb_departures\", \"below_m2\": 160.3}. At the ITB loop this is a three-level stack: the at-grade roads (data/sfo_landside.json, e.g. OSM 256787736 / 93671776 beside the conflict point), the lower (arrivals) roadway 41015123 over them (held at LOWER_H 5.80 m on the straight; past it the level solve keeps it >= 4.6 m + the 1.2-m deck above the at-grade roads under it [inf]: deck 6.27 m at the conflict point), and its departures legs (OSM 38853121 / 38853045), which leave the L3 plate at 11.35 m (spec_itb level3.floor 11.5 [inf] - kerb) and need 5.8 m deck to deck above it. Photo i1 reads the L3-to-lower-level step ~6.7 m (L3 ~1 m higher than modelled); please review level3.floor against i1 (buildings R3.2) - the roadways follow the ITB curb on the next build_roadways.py run (L3 +0.8 m lifts the conflict)",
+   "LOD2 vs LOD0 (tools/blender/b3d_lod2_check.py, 2026-12-22T06:25:02Z): landside/at_facility: top_m; landside/ual_b15: top_m; landside/ual_shops_n: top_m; landside/uscg: top_m"
   ],
   "glow": {
    "kinds": {
@@ -27711,7 +27758,7 @@
   },
   "footprints_js": {
    "units": 14,
-   "bytes_js": 348177,
+   "bytes_js": 350243,
    "note": "B3D_INTEGRATION.footprints (close-out round 3, integration-5)",
    "tier_tol_m": 0.1,
    "tier_min_m2": 0.02,
@@ -27745,7 +27792,7 @@
    "domestic: BA_C LOD2 top +9.08 m (review r1) - a checker artefact: the joined LOD2 mesh was split by plan distance and C3C triangles went to BA_C; split by LOD0-footprint containment (+1 m) since review r2: top 0.0 m (lod2_check.json)",
    "landside: rental car center LOD2 roof median 4.58 m (review r1) - a checker artefact: the roof cells sampled the open deck beyond the roof edge; one roof-cell definition for both LODs since review r2 (1-m cells inside the LOD0 footprint - 0.5 m): 0.00 m"
   ],
-  "generated": "2026-12-22T06:20:39Z",
+  "generated": "2026-12-22T07:19:58Z",
   "tool": "tools/blender/b3d_integrate.py",
   "doc": "docs/research/buildings3d.md (integration section)"
  },
