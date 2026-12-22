@@ -1,29 +1,13 @@
 {
- "schema": "sfo-film-cards/1 (texts and times only; no renderer for it on this branch)",
- "note": "Film time in seconds at 24 fps, shot times as in shotlist.json. Labels that belong to a shot (speeds, events) are in shotlist.json 'labels'. Times are local (PST, UTC-8).",
- "cards": [
-  { "id": "title", "from": 1.0, "to": 6.5, "over": "open", "lines": ["UNITED 900", "London Heathrow - San Francisco", "8 November 2026"] },
-  { "id": "aircraft", "from": 8.6, "to": 12.4, "over": "fin", "lines": ["Boeing 787-9  N71112"] },
-  { "id": "gate", "from": 144.8, "to": 151.4, "over": "dock", "lines": ["Gate G7", "Parked 1:14 pm"] },
-  { "id": "end", "from": 157.0, "to": 164.6, "over": "last", "lines": ["SFO Live 3D", "Every aircraft where its ADS-B recording puts it", "Aircraft data: contains information from ADSB.lol, ODbL 1.0", "Map data: (c) OpenStreetMap contributors, ODbL", "Imagery and terrain: USDA NAIP, USGS. Weather: NOAA"] }
- ],
+ "schema": "sfo-film-cards/2 (facts behind the texts; nothing here is drawn)",
+ "note": "The texts and their times are 'labels' in shotlist.json, the closing notes are the labels of kind 'note' plus 'finish', the score is 'music': the format of music.py and assemble.py on the branch wf/takeoff-v2 (a27dad5), tried there with 640x360 drafts. This file only says where each fact in the texts comes from.",
  "facts": {
   "route": "UAL900 LHR-SFO, UAL901 SFO-LHR, UAL857 SFO-PVG, UAL8172 SFO-BOS: Virtual Radar Server standing data in pack/routes_20261108.json (CC0)",
   "touchdown": "simulation T 985.492 = 21:02:24 UTC = 13:02:24 PST",
   "parked": "simulation T 1721.113 = 21:14:40 UTC = 13:14:40 PST",
   "bridges": "the docking of the jet bridges at G7 is the model's own motion after the aircraft has stopped; no recording of the real bridge exists",
-  "weather": "METAR KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010"
- },
- "music": {
-  "phrase_s": 8,
-  "acts": [
-   { "from": 0, "to": 40, "what": "Bay: open, fin, gear, glitter, wing, bridge" },
-   { "from": 40, "to": 72, "what": "final, rising" },
-   { "at": 72, "what": "touchdown, strongest beat" },
-   { "from": 72, "to": 96, "what": "landing roll" },
-   { "from": 96, "to": 144, "what": "taxi, lighter, time-lapse" },
-   { "from": 144, "to": 152, "what": "docking, falling" },
-   { "from": 152, "to": 165, "what": "last wide shot, ends" }
-  ]
+  "weather": "METAR KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010",
+  "speeds_and_heights": "the numbers on screen are read from the smoothed motion between ADS-B reports, not from single reports",
+  "gear": "the moments the landing gear leaves and locks are the model's; ADS-B does not carry them"
  }
 }
