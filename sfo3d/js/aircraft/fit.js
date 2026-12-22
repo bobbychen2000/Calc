@@ -33,19 +33,14 @@
 // js/live/aircraft.js and the procedural airframe read.
 import { TYPES, SPEC, ICAO_TYPES } from './types.js';
 import { MODEL_DIMS, MODEL_FEATURES } from '../../data/models/manifest.js';
+import { plugShift, wingAft } from './stretch.js';
 // x shift of a vertex at model x (forward positive, aft negative) by the fuselage plug at station c (model x) of length
 // d: a plug (d > 0) moves everything aft of c aft by d; a negative plug (shorter type) removes the section [c + d, c):
 // with bl = 0 its vertices collapse onto c, with a blend bl > 0 the section plus bl is compressed linearly onto bl (no
 // step where the removed section reaches into a taper); everything aft of it moves forward by |d|. Used by
 // js/live/models.js applyStretch; Python port: tools/liveries/common.py apply_stretch.
-export function plugShift(x, c, d, bl = 0) {
-  if (d >= 0) return x < c ? -d : 0;
-  const D = -d;
-  if (x >= c) return 0;
-  if (x <= c - D - bl) return D;
-  const t = (c - x) / (D + bl);
-  return (c - t * bl) - x;
-}
+// (moved to js/aircraft/stretch.js on 22 Dec 2026, which has no imports; still exported here)
+export { plugShift } from './stretch.js';
 
 // TYPES key -> model key (null: procedural airframe). 777 family: FlightGear 777-200ER (b772) and 777-300ER (b77w) models
 // (FGMEMBERS/777, GPL-2.0; tools/convert_models.py): the plain-tip wing types on the -200ER, the raked-tip ones on the -300ER
@@ -101,14 +96,6 @@ const PLUG_REM = { b738: { at: [10.7, 22.2], next: 26.1 } };
 const PLUG_BY_GEAR = new Set(['b772', 'b77w']);
 // models whose own gear is modelled with extended oleos (FG 777: fuselage 0.3-0.56 m too high on its wheels)
 const OLEO = new Set(['b772', 'b77w']);
-// what is wing and not tail, for the aft plug (stretch.wingAft): vertices farther out than the fuselage radius + 0.4 (model m)
-// and ahead of x * length. Measured on the nine models with plugs (22 Dec 2026): the wing ends at 0.60-0.70 of the length, the
-// tailplane starts at 0.86-0.97. Until then the aft plug moved every vertex behind its station: the 787-9 tip was pulled
-// 3.05 m aft (787-10 5.49, A350-1000 2.55, 777-300 4.79, 777-9 1.76) and drawn as three pieces with kinks, and the outer wing
-// and winglets of the 737-700 / -600 / MAX 7 were pressed together by up to 2.59 / 2.47 / 1.53 m (777-200LR 4.80)
-// (b772: its wing root's trailing edge ends 0.3 m behind the plug station; there the fuselage skin ends at the radius - 0.10 and
-// the root starts at the radius, so the border lies between the two)
-const WING_AFT = { gap: { b772: -0.05 }, x: 0.8 };
 const SPAN_TOL = 0.005, TIP = 0.8; // span fit threshold (fraction); rigidly translated wing-tip length (model m)
 // wing-tip devices the source model lacks, drawn as procedural geometry at the model's own wing tip (js/live/aircraft.js,
 // js/aircraft/model.js tipDeviceData; review round 1): A320neo family sharklets on the fence-tip FAM A319/A320/A321
@@ -419,8 +406,8 @@ export function fitType(t, m) {
   const stretch = {};
   if (pl) Object.assign(stretch, { cut1: -pl.at1 / s0, cut2: -pl.at2 / s0, d1: pl.d1 / s0, d2: pl.d2 / s0, bl2: pl.bl2 / s0 });
   // the aft plug is a piece of FUSELAGE behind the wing; a swept wing reaches past its station with its outer part (787-8
-  // tip 39.9 m, plug 38.0 m), which must stay with the wing: WING_AFT below
-  if (pl && pl.d2) stretch.wingAft = { z0: +(d.R + (WING_AFT.gap[m] ?? 0.4)).toFixed(3), xMin: +(-WING_AFT.x * d.L).toFixed(3) };
+  // tip 39.9 m, plug 38.0 m), which must stay with the wing: WING_AFT in js/aircraft/stretch.js
+  if (pl && pl.d2) stretch.wingAft = wingAft(m, d);
   const plugM = pl ? (pl.d1 + pl.d2) / s0 : 0;
   const s = T.L / (d.L + plugM);                          // = s0 when the plugs account for the whole length change
   // rendered station (m from the nose) of a model station xm (model units, positive aft)

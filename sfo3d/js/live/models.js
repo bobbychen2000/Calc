@@ -3,7 +3,7 @@
 // Texture 0 of an atlased model (head.atlas, tools/liveries/atlas.py) is the livery atlas: its draw carries uAtlas = 1 and
 // can wear a brand livery texture (getLiveryTexture, js/aircraft/liveries.js); its alpha marks cabin-window glass.
 import { gl, Mesh } from '../gl.js';
-import { applyStretch } from '../aircraft/stretch.js';
+import { applyStretch, fansOf } from '../aircraft/stretch.js';
 import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
 import { buildGearRig } from '../aircraft/gearrig.js';
 import { addWells, hasWell } from '../aircraft/gearwell.js';
@@ -119,10 +119,11 @@ export async function decodeModel(buf, stretch = null) {
     const key = m.tex >= 0 ? m.tex : m.tex === -2 ? -2 : -1;
     if (!groups.has(key)) groups.set(key, []); groups.get(key).push(d);
   }
+  const fans = fansOf(head, stretch), unworn = (head.fans || []).filter(f => !fans.includes(f)), out = (v) => unworn.some(f => v >= f.first && v < f.first + f.count);
   const idx = new Uint32Array(idxAll.length); let w = 0; const draws = [];
   for (const [tex, list] of groups) {
     const first = w;
-    for (const d of list) for (let i = d.first; i < d.first + d.count; i++) idx[w++] = idxAll[i];
+    for (const d of list) for (let i = d.first; i < d.first + d.count; i += 3) { if (unworn.length && out(idxAll[i])) continue; idx[w++] = idxAll[i]; idx[w++] = idxAll[i + 1]; idx[w++] = idxAll[i + 2]; }
     draws.push({ tex, first, count: w - first });
   }
   const nIdx = w;
@@ -145,7 +146,7 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, gearBones, flapRig, deck };
+  return { key: head.key, name: head.name, head, fans, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, gearBones, flapRig, deck };
 }
 
 // The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two

@@ -80,10 +80,10 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
         const nx = n.x, ny = n.y; n.assign(vec3(c.mul(nx).sub(s.mul(ny)), s.mul(nx).add(c.mul(ny)), n.z));
       });
     }
-    if (fans) {   // (?fanspin=1 only: js/anim/wheelspin.js; fan = axis y, z, 1 port / 2 starboard; revolutions)
+    if (fans) {   // (?fanspin=1 only: js/anim/wheelspin.js; fan = axis y, z, 1 port / 2 starboard, + 2 = anti-clockwise seen from behind; revolutions)
       const FN = attribute('fan', 'vec3'), uP = ou('fanP', 0), uS = ou('fanS', 0);
       If(FN.z.greaterThan(0.5), () => {
-        const a = select(FN.z.greaterThan(1.5), uS, uP).mul(6.2831853), c = TSL.cos(a), s = TSL.sin(a); const dy = p.y.sub(FN.x), dz = p.z.sub(FN.y);
+        const a = select(mod(FN.z.add(0.5), 2.0).lessThan(1.0), uS, uP).mul(select(FN.z.greaterThan(2.5), float(-6.2831853), float(6.2831853))), c = TSL.cos(a), s = TSL.sin(a); const dy = p.y.sub(FN.x), dz = p.z.sub(FN.y);
         p.y.assign(c.mul(dy).sub(s.mul(dz)).add(FN.x)); p.z.assign(s.mul(dy).add(c.mul(dz)).add(FN.y));
         const ny = n.y, nz = n.z; n.assign(vec3(n.x, c.mul(ny).sub(s.mul(nz)), s.mul(ny).add(c.mul(nz))));
       });
@@ -568,7 +568,7 @@ export class AircraftRenderer {
     let g = this.realGeo.get(model); if (g) return g;
     g = geometryOf(model.mesh).clone(); g.clearGroups(); model.draws.forEach((d, i) => g.addGroup(d.first, d.count, i));
     if (this.wheels && model.dims.hasGear && g.index) { const w = this.wheels(g.attributes.position.array, g.attributes.extra.array, g.index.array, g.attributes.position.count); if (w) g.setAttribute('wheel', new THREE.BufferAttribute(w.attr, 3)); }
-    if (this.fans && g.index) { const w = this.fans(g.attributes.position.array, g.attributes.extra.array, g.index.array, g.attributes.position.count); if (w) g.setAttribute('fan', new THREE.BufferAttribute(w.attr, 3)); }
+    if (this.fans && g.index) { const w = this.fans(g.attributes.position.array, g.attributes.extra.array, g.index.array, g.attributes.position.count, model.fans); if (w) g.setAttribute('fan', new THREE.BufferAttribute(w.attr, 3)); }
     g.computeBoundingSphere(); this.realGeo.set(model, g); return g;
   }
   // procedural wing-tip device at the model's own wing tip (js/live/aircraft.js items(): tipDeviceData, cached per model)

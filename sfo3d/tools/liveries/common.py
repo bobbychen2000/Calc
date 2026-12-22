@@ -249,6 +249,8 @@ def apply_stretch(P, Z, st):
         rig = np.isin(np.asarray(Z), (2, 7)) if Z is not None else None
         # the wing outboard of the fuselage does not take part in the aft plug (js/aircraft/stretch.js wingAft)
         A = st.get('wingAft'); wing = (x >= A['xMin']) & (np.abs(P[:, 2]) > A['z0']) if A else np.zeros(len(x), bool)
+        if A and A.get('root'):                               # the wing's inner end inside z0 (js/aircraft/stretch.js WING_AFT.root)
+            r = A['root']; wing |= (x >= r['xMin']) & (np.abs(P[:, 2]) > r['z0']) & (P[:, 1] > r['y0']) & (P[:, 1] < r['y1'])
         if rig is not None: wing &= ~rig
         for c, d, bl in ((st['cut1'], st['d1'], 0.0), (st['cut2'], st['d2'], st.get('bl2') or 0.0)):
             before = dx.copy()
