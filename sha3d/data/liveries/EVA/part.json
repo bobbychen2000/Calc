@@ -1,0 +1,109 @@
+{
+ "brand": "EVA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "EVA Air",
+  "livery": "white, dark green belly with an orange line, green tail with the globe",
+  "since": 2015,
+  "airlines": [
+   "EVA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F8",
+    "approx"
+   ],
+   "green": [
+    "#1E8A44",
+    "measured on photo"
+   ],
+   "dark": [
+    "#12382B",
+    "approx: the belly lies in the shade on both photos and looks almost black there"
+   ],
+   "orange": [
+    "#D9531E",
+    "measured on photo"
+   ],
+   "cowl": [
+    "#EEF0F1",
+    "approx"
+   ],
+   "grey": [
+    "#7C868E",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F8",
+   "belly": "#12382B",
+   "tail": "#1E8A44",
+   "tail2": "#F6F7F8",
+   "eng": "#EEF0F1",
+   "tip": "#1E8A44",
+   "bellyLine": -0.45
+  },
+  "refs": [
+   {
+    "curid": 203975336,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, port side"
+   },
+   {
+    "curid": 204366843,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "EVA AIR, globe and star are our own outlines after the photo",
+  "unknown": [
+   "the exact tone of the dark green belly"
+  ],
+  "note": "aircraft with cartoon figures also fly; they are special schemes and not painted",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "EVA/a333-hi.webp",
+    "mid": "EVA/a333-mid.webp",
+    "lo": "EVA/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 97170,
+    "mid": 48558,
+    "lo": 24884
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "8f33b8be17b2dace",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

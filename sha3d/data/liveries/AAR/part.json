@@ -1,0 +1,125 @@
+{
+ "brand": "AAR",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Asiana Airlines",
+  "livery": "white and beige, aft body and fin in coloured bands",
+  "since": 2006,
+  "airlines": [
+   "AAR"
+  ],
+  "colors": {
+   "white": [
+    "#F4F3F5",
+    "approx"
+   ],
+   "beige": [
+    "#C5B6AF",
+    "measured on photo"
+   ],
+   "red": [
+    "#DA4A5C",
+    "measured on photo"
+   ],
+   "orange": [
+    "#EC5D48",
+    "measured on photo"
+   ],
+   "violet": [
+    "#61409A",
+    "measured on photo"
+   ],
+   "blue": [
+    "#362E84",
+    "measured on photo"
+   ],
+   "yellow": [
+    "#F4D252",
+    "measured on photo"
+   ],
+   "ink": [
+    "#55565A",
+    "measured on photo"
+   ]
+  },
+  "runtime": {
+   "top": "#F4F3F5",
+   "belly": "#C5B6AF",
+   "tail": "#DA4A5C",
+   "tail2": "#F4D252",
+   "eng": "#F4F3F5",
+   "tip": "#DA4A5C",
+   "bellyLine": -0.85
+  },
+  "refs": [
+   {
+    "curid": 193360492,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side"
+   },
+   {
+    "curid": 193336795,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side"
+   },
+   {
+    "curid": 193364773,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side from ahead"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo",
+   "pages": "the port side was looked at on Commons page 173690530 (CC BY-SA 4.0, 2025); its photographer stands there: the user name has the form of an aircraft registration"
+  },
+  "lettering": "title: Barlow semi bold (OFL), nearest free face; bands, flag and star are our own shapes",
+  "unknown": [
+   "the port side in detail: seen on one photo from below, title and bands lie as on the starboard side"
+  ],
+  "note": "the sharklets are banded like the fin on the aircraft; here they are red (one colour per type). The dark surround of the cockpit windows and the small mark of a children's charity are left out",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "AAR/a321@a21n-hi.webp",
+    "mid": "AAR/a321@a21n-mid.webp",
+    "lo": "AAR/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 70140,
+    "mid": 35622,
+    "lo": 18328
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "167421b34c3fe2f5",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

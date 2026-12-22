@@ -411,6 +411,7 @@ export function fitType(t, m) {
   const pl = base !== t && !T.uniform ? plugsFor(t, base) : null;   // T.uniform: generic airframe, scaled uniformly
   const stretch = {};
   if (pl) Object.assign(stretch, { cut1: -pl.at1 / s0, cut2: -pl.at2 / s0, d1: pl.d1 / s0, d2: pl.d2 / s0, bl2: pl.bl2 / s0 });
+  if (pl && pl.d2 < 0 && m === 'b738') stretch.wingOut = 8.0;      // (the aft removal, 22.2-25.0 m, also cut into the swept outer wing and the winglet, 23.3-25.1 m)
   const plugM = pl ? (pl.d1 + pl.d2) / s0 : 0;
   const s = T.L / (d.L + plugM);                          // = s0 when the plugs account for the whole length change
   // rendered station (m from the nose) of a model station xm (model units, positive aft)

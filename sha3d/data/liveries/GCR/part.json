@@ -1,0 +1,109 @@
+{
+ "brand": "GCR",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Tianjin Airlines",
+  "livery": "white, red aft body and fin with the yellow bird",
+  "airlines": [
+   "GCR"
+  ],
+  "colors": {
+   "white": [
+    "#F6F5F4",
+    "approx"
+   ],
+   "red": [
+    "#E32636",
+    "measured on photo, overexposure taken out by eye"
+   ],
+   "yellow": [
+    "#FBDD2F",
+    "measured on photo"
+   ],
+   "orange": [
+    "#F29A1F",
+    "approx"
+   ],
+   "ink": [
+    "#C4203C",
+    "measured on photo, overexposure taken out by eye"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F5F4",
+   "belly": "#F6F5F4",
+   "tail": "#E32636",
+   "tail2": "#FBDD2F",
+   "eng": "#F6F5F4",
+   "tip": "#E32636"
+  },
+  "refs": [
+   {
+    "curid": 143149523,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2023,
+    "shows": "A321, starboard side"
+   },
+   {
+    "curid": 143149522,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2023,
+    "shows": "A321, port side"
+   },
+   {
+    "curid": 187602140,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A320, starboard side, with an advertisement"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Zhi Mang Xing (OFL), a running hand near the lettering on the aircraft; English title: Courgette (OFL), nearest free face; the bird is our own outline",
+  "unknown": [
+   "an A321 without extra pictures: the one seen carries drawings of the city and an anniversary mark, the A320 of 2026 an advertisement; what both have in common is painted"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321",
+   "model": "a321",
+   "painted_as": "a321",
+   "types": [
+    "a321"
+   ],
+   "icao": [
+    "A321"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "GCR/a321-hi.webp",
+    "mid": "GCR/a321-mid.webp",
+    "lo": "GCR/a321-lo.webp"
+   },
+   "bytes": {
+    "hi": 75712,
+    "mid": 36978,
+    "lo": 18450
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.594,
+    "winH": 0.322,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "3aeb713f0133498d",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

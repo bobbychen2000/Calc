@@ -1,0 +1,104 @@
+{
+ "brand": "CUA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "China United Airlines",
+  "livery": "dark blue tail with a red ring (2024)",
+  "since": 2024,
+  "airlines": [
+   "CUA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F8",
+    "approx"
+   ],
+   "navy": [
+    "#17245C",
+    "measured on photo 189441362, haze and reflections taken out by eye"
+   ],
+   "red": [
+    "#C4124E",
+    "measured on photo 189441362"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F8",
+   "belly": "#F6F7F8",
+   "tail": "#17245C",
+   "tail2": "#C4124E",
+   "eng": "#EAECEE",
+   "tip": "#C4124E"
+  },
+  "refs": [
+   {
+    "curid": 189441362,
+    "by": "4084470 0.smil",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "737-700, starboard side"
+   },
+   {
+    "curid": 196523393,
+    "by": "4084470 0.smil",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "737-800, port side"
+   },
+   {
+    "curid": 202504454,
+    "by": "TNLHK",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "737-800 with a special body, port side: titles and fin mark"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Noto Sans SC semi-bold (OFL); English title: Red Hat Display bold (OFL), both nearest free faces; the ring is drawn as our own shape",
+  "unknown": [
+   "what the small red mark aft of the English title shows (drawn as two red ovals)",
+   "the finest lines of the ring (simplified)",
+   "the underside"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CUA/b738-hi.webp",
+    "mid": "CUA/b738-mid.webp",
+    "lo": "CUA/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 71326,
+    "mid": 35142,
+    "lo": 17526
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "c90dedc93e29ccee",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

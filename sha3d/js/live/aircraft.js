@@ -6,9 +6,9 @@ import { Mesh } from '../gl.js';
 import { tipDeviceData } from '../aircraft/model.js';
 import { Aircraft, linearLivery } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
-import { getModel, getLiveryTexture, registrationTexture } from './models.js';
+import { getModel, getLiveryTexture, sharpLivery, SHARP, registrationTexture } from './models.js';
 import { resolveLivery, isFreighter } from './lookup.js';
-import { liveryTextureFor, neutralTextureFor, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
+import { liveryTextureFor, neutralTextureFor, liverySteps, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
 import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN } from '../aircraft/fit.js';
 
 // The ICAO designator -> (airframe, model) mapping and the fit of each model to the published dimensions of its type
@@ -17,6 +17,7 @@ import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao,
 export { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN };
 
 const I4 = m4.ident();
+const OPEN_PIT = new Set(['b738', 'b788']);   // models whose cockpit windows are openings without panes (js/shaders/aircraft_real.js uOpenPit)
 const CAP_FRAC = 0.74;   // js/live/models.js registrationTexture: cap height / row height
 // ICAO designator of a TYPES key (reverse of ICAO_TYPES for the brand series lookup, first match)
 const TYPE_ICAO = {};
@@ -42,17 +43,19 @@ export class LiveAircraft extends Aircraft {
       this.stretch = stretchFor(typeKey, modelKey);
       this.ready = getModel(modelKey, this.stretch).then(m => { this.model = m; this._items = null; }).catch(e => { console.log('model load failed', modelKey, e.message); });
     } else this.ready = Promise.resolve();
-    this.livTex = null; this._livTexKey = null;
+    this.livTex = null; this._livTexKey = null; this._livNear = null; this._livSharp = null; this._livWait = false;
   }
   // brand livery texture for the loaded model (fetched once per brand x model x type group, shared)
   updateLiveryTexture() {
     const M = this.model; if (!M || !M.draws.some(d => d.atlas)) return;
-    const L = this.liv;
+    const L = this.liv, R = liverySteps();
     // the brand's bake for this type, else the neutral skin of this type (its own cabin windows; brand colours by zone)
-    const f = (L && L.brand ? liveryTextureFor(L.brand, this.modelKey, this.type) : null) || neutralTextureFor(this.modelKey, this.type);
+    const find = (res) => (L && L.brand ? liveryTextureFor(L.brand, this.modelKey, this.type, res) : null) || neutralTextureFor(this.modelKey, this.type, res);
+    const f = find(R.far);
     const key = f ? f.url : null;
     if (key === this._livTexKey) return;
-    this._livTexKey = key; this.livTex = null; this._livNeutral = !!(f && f.neutral); this._items = null; this._livFailed = false;
+    this._livTexKey = key; this.livTex = null; this._livNeutral = !!(f && f.neutral); this._items = null; this._livFailed = false; this._livSharp = null; this._livWait = false;
+    { const n = f && R.near ? find(R.near) : null; this._livNear = n && n.url !== key ? n.url : null; this._livPxm = f ? f.pxm / 4 : 7; }   // the sharp one; texels per metre of the small one
     // the model's own atlas carries the cabin windows of the model's own type: on a type with other fuselage plugs or
     // another window row (737-700 / -900 / MAX on the 737-800 model, 787-9 / -10, A321neo, ...) it would show that row
     // squeezed or stretched by the plugs, so such an aircraft is drawn as the procedural airframe until its texture is in
@@ -62,7 +65,15 @@ export class LiveAircraft extends Aircraft {
     getLiveryTexture(f.url).then(t => { if (this._livTexKey === key) { this.livTex = t; this._items = null; } })
       .catch(() => { if (this._livTexKey === key) { this._livFailed = true; this._items = null; } });
   }
+  // the sharp texture while the small one is coarser than the picture (or the aircraft is selected); asked for before every draw, because it may
+  // have been given up for a nearer aircraft (js/live/models.js sharpLivery)
+  sharpenLivery(d) {
+    if (!this._livNear) return;
+    const want = this.selected || SHARP.pxm > d * this._livPxm * (this._livSharp ? 0.7 : 0.9), t = want ? sharpLivery(this._livNear, this.selected ? 0 : Math.max(1, d)) : null;
+    this._livWait = t === undefined; if ((t || null) !== this._livSharp) { this._livSharp = t || null; this._items = null; }
+  }
   // true while the brand / neutral texture of a type whose own atlas is wrong for it is still loading
+  liverySharpPending() { return this._livWait; }
   liveryPending() { return !!(this._livTexKey && !this.livTex && !this._livFailed && this._ownAtlasWrong); }
   // the loaded texture is a type's neutral skin (no brand): shaders keep the zone recolouring (uLivTex 0). Public alias of
   // _livNeutral for js/three/aircraft.js (engine_exports.md §3, close-out round 3 aircraft-10)
@@ -77,7 +88,7 @@ export class LiveAircraft extends Aircraft {
     const d = camPos ? Math.hypot(camPos[0] - this.pos[0], camPos[1] - this.pos[1], camPos[2] - this.pos[2]) : 0;
     const shadow = d < this.shadowDist, M = this.model;
     if (!this.visible || d > this.farDist) return { d, draw: 'none', shadow, tip: false, gear: false };
-    if (M && d <= this.lodDist) this.updateLiveryTexture();
+    if (M && d <= this.lodDist) { this.updateLiveryTexture(); this.sharpenLivery(d); } else if (this._livSharp) { this._livSharp = null; this._livWait = false; this._items = null; }
     let draw;
     if (M && d <= this.lodDist && this.liveryPending()) draw = 'proc';
     else if (!M || d > this.lodDist) draw = (!M && d < this.lodDist && !this.modelKey) ? 'proc' : 'body';
@@ -107,7 +118,7 @@ export class LiveAircraft extends Aircraft {
     this.regUniforms(U, L);
     U.uFus = [d.R, d.Rz, d.tailX, d.L];
     const cockX = Math.max(2.5, (T.win && T.win[0] ? T.win[0].x0 - 0.45 : 0.12 * T.L)) / s;
-    U.uFusB = [d.crown, d.belly, cockX, this.cabin];
+    U.uFusB = [d.crown, d.belly, cockX, this.cabin]; U.uOpenPit = OPEN_PIT.has(this.model.key) ? 1 : 0;
     U.uLights = (this.lightsOn.landing || this.lightsOn.taxi) ? 1 : 0; U.uGearUp = this.gear <= 0.001 ? 1 : 0; U.uSel = this.selected;
     // own-gear retraction (js/live/models.js gearRig): progress 0 (down) .. 1 (up), eased like a hydraulic actuator's
     // start / stop; the pivots of the legs in model units
@@ -188,7 +199,7 @@ export class LiveAircraft extends Aircraft {
     if (!this._items) {
       this._U = {};
       this._items = M.draws.map(dr => ({ mesh: dr.sub, prog: 'acr', noCull: true,
-        uniforms: Object.assign(Object.create(this._U), dr.U, dr.atlas && this.livTex ? { uAlbedo: this.livTex, uLivTex: this._livNeutral ? 0 : 1 } : null) }));
+        uniforms: Object.assign(Object.create(this._U), dr.U, dr.atlas && (this._livSharp || this.livTex) ? { uAlbedo: this._livSharp || this.livTex, uLivTex: this._livNeutral ? 0 : 1 } : null) }));
     }
     this.realUniforms(this._U);
     const out = [];
@@ -196,9 +207,10 @@ export class LiveAircraft extends Aircraft {
     // procedural wing-tip device (A320neo sharklets, 737 MAX split tips) at the model's own wing tip
     const tk = this.T.fit && this.T.fit.tipAdd;
     if (S.tip) {
-      if (!M._tipMesh || M._tipKind !== tk) { M._tipMesh = new Mesh(tipDeviceData(tk, M.tip, this.T.wing.tipH || 2.4, 1 / (this.T.L / M.dims.L))); M._tipKind = tk; }
+      const tc = linearLivery(this.liv).tip, k = tk + (tc ? tc.join() : ''), tips = M._tips || (M._tips = new Map());   // (one mesh per device and colour; without a colour of its own it takes the fin's)
+      if (!tips.has(k)) tips.set(k, new Mesh(tipDeviceData(tk, M.tip, this.T.wing.tipH || 2.4, 1 / (this.T.L / M.dims.L), true, tc)));
       const prevT = this.prev.tip || model; this.nextPrev.tip = model;
-      out.push({ mesh: M._tipMesh, prog: 'aircraft', model, prevModel: prevT, uniforms: this.procUniforms(), bbox, castShadow: shadow, noCull: true });
+      out.push({ mesh: tips.get(k), prog: 'aircraft', model, prevModel: prevT, uniforms: this.procUniforms(), bbox, castShadow: shadow, noCull: true });
     }
     // procedural landing gear under the gear-less airframes
     if (S.gear) {

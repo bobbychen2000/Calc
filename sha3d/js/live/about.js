@@ -9,6 +9,7 @@
 // Phase 3 (P3-D): while the simulated traffic runs, js/live/traffic.js calls trafficAbout(el, info): the lead statement and the
 // mode line then say what is on the screen, and a "Simulated traffic" section (design s.6.1, s.8) is added. Without traffic
 // (?traffic=0) the panel is the Phase 2 one.
+import { SHA_LIVERY_COVER as LC } from '../../data/liveries/brands.js';
 const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const CCBY = A('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0');
 const ODBL = A('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0');
@@ -53,8 +54,9 @@ close to their runway still use the old direction.</li>
 links, a closed stand, the first rapid exits.</li>
 <li><b>Night:</b> nothing is scheduled between 01:00 and 06:00; parked aircraft are dark, without ground equipment, their bridges docked ${inf}.</li>
 <li><b>Overflow:</b> when a terminal side is full, aircraft park on the other side's remote stands; their card says so ${inf}.</li>
-<li><b>Pictures:</b> C919 and C909 are drawn with an Airbus A320 and a Bombardier CRJ900 until their own models exist. Few liveries of
-Chinese airlines are drawn; the others wear approximate airline colours without titles ${inf}. The push-back tractor and all ground equipment are ${inf}.
+<li><b>Pictures:</b> C919 and C909 are drawn with an Airbus A320 and a Bombardier CRJ900 until their own models exist. The airlines
+of ${Math.floor(100 * LC.movements / LC.of)} % of the recorded movements wear their liveries, drawn again from photographs (colours measured there or approximate, lettering in the nearest free
+font or our own strokes; no registrations); the rest wear approximate airline colours without titles or plain white ${inf}. The push-back tractor and all ground equipment are ${inf}.
 Flaps and spoilers do not move on the detailed models.</li>
 <li>Two devices that show the same plan code, commit code and count (last line of the note above the list) show the same traffic. This is tested in Chromium and in
 Node; agreement with Safari's JavaScript engine (JavaScriptCore) is untested.</li>

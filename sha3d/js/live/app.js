@@ -24,7 +24,8 @@ import { setRunwayHeadings } from '../env/state.js';
 import { aircraftLightStates, setLightViewer, setLightFrame, setLightEnv } from '../env/aircraft_lights.js';
 import { DAY_GAIN } from '../env/lighting/display.js';
 import { LiveAircraft, TYPE_MODELS } from './aircraft.js';
-import { MODEL_SOURCES } from './models.js';
+import { MODEL_SOURCES, SHARP } from './models.js';
+import { setLiveryNear } from '../aircraft/liveries.js';
 import { liveryForAirline } from './lookup.js';
 import { buildLiveWorld } from './world.js';
 import { extensions } from './ext.js';
@@ -63,6 +64,8 @@ export async function startApp(cfg) {
   const root = document.getElementById('app');
   const canvas = document.createElement('canvas'); canvas.id = 'gl'; root.prepend(canvas);
   const qPref = store.get('quality', 'auto'); const Q = pickQuality(qPref);
+  // the sharp livery textures (js/live/models.js SHARP): their size and the graphics memory they may take, by quality tier
+  setLiveryNear({ low: 'mid', medium: 'mid', ultra: 'hi' }[Q.name] || 'auto'); SHARP.budget = ({ low: 72, medium: 144, ultra: 640 }[Q.name] || 288) * 1e6;
   let lightMode = store.get('light', 'real'), showOthers = store.get('others', true);
   let followMode = null;
   const ui = new UI(root, { onSelect: (id, fly) => { if (hooks.select) hooks.select(id, fly); }, onView: (v) => view(v), onFollow: (m) => { if (hooks.follow) hooks.follow(m); }, onSetting: (k, v) => setting(k, v), showOthers: () => showOthers });
@@ -279,6 +282,7 @@ export async function startApp(cfg) {
       rig.update(dt); if (hooks.camera) hooks.camera(dt);
       if (!hooks.frame && (tEnv += wall) > 30) { tEnv = 0; applyEnv(now, false); }
       const cam = rig.camera(); camPos = cam.pos; setLightViewer(camPos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H || canvas.height || 720)); setLightFrame(simT);
+      SHARP.pxm = (R.H || canvas.height || 720) / (2 * Math.tan((cam.fov || 0.8) / 2));
       if (hooks.view) hooks.view(cam);                  // (Phase 3: what this frame can see)
       const fr = scene.frame(simT, cam.pos); floodUniforms(fr.items);
       post.exposure = exposure;

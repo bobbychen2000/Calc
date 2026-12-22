@@ -1,0 +1,104 @@
+{
+ "brand": "KAL",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Korean Air",
+  "livery": "light blue, large KOREAN, dark blue line taegeuk (since March 2025)",
+  "since": 2025,
+  "airlines": [
+   "KAL"
+  ],
+  "colors": {
+   "blue": [
+    "#4FB0E3",
+    "approx: between two photos; the paint is metallic, from sky blue in the shade to turquoise in low sun"
+   ],
+   "navy": [
+    "#1F3479",
+    "measured on photo: mean of two aircraft"
+   ],
+   "white": [
+    "#F3F4F4",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#4FB0E3",
+   "belly": "#F3F4F4",
+   "tail": "#4FB0E3",
+   "tail2": "#1F3479",
+   "eng": "#F3F4F4",
+   "tip": "#F3F4F4",
+   "bellyLine": -0.45
+  },
+  "refs": [
+   {
+    "curid": 193719724,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side"
+   },
+   {
+    "curid": 191408047,
+    "by": "HawkeyeUK",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A321neo, port side"
+   },
+   {
+    "curid": 192804138,
+    "by": "LMP 2001",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side, in the older scheme"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "KOREAN and the taegeuk are our own outlines after the photos",
+  "unknown": [
+   "how many of the aircraft that come to Hongqiao still wear the older scheme"
+  ],
+  "note": "the inboard side of the sharklets is light blue with the taegeuk on the aircraft; here the sharklets are white on both sides (one colour per type)",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "KAL/a321@a21n-hi.webp",
+    "mid": "KAL/a321@a21n-mid.webp",
+    "lo": "KAL/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 74764,
+    "mid": 36834,
+    "lo": 18530
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "d29d07cde13a9329",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

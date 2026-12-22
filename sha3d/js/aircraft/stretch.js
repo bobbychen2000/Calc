@@ -127,6 +127,7 @@ export function applyStretch(pos, zone, nv, st, dims) {
     for (let i = 0; i < nv; i++) {
       const x = pos[i * 3];
       if (zone && (zone[i] === 2 || zone[i] === 7)) { pos[i * 3] = x + rigidShift(x, cut1, d1) + rigidShift(x, cut2, d2); continue; }
+      if (st.wingOut && Math.abs(pos[i * 3 + 2]) > st.wingOut) { pos[i * 3] = x + plugShift(x, cut1, d1); continue; }      // outer wing: moves with the wing, the aft section is not cut out of it
       pos[i * 3] = x + plugShift(x, cut1, d1) + plugShift(x, cut2, d2, bl2);
     }
     dims.L += d1 + d2; dims.tailX -= d1 + d2;

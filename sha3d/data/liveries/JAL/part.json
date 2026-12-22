@@ -1,0 +1,100 @@
+{
+ "brand": "JAL",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Japan Airlines",
+  "livery": "white, red crane on the fin",
+  "since": 2011,
+  "airlines": [
+   "JAL"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F8",
+    "approx"
+   ],
+   "red": [
+    "#E2332F",
+    "measured on photo"
+   ],
+   "ink": [
+    "#2A2950",
+    "measured on photo"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F8",
+   "belly": "#F6F7F8",
+   "tail": "#F6F7F8",
+   "tail2": "#E2332F",
+   "eng": "#F6F7F8",
+   "tip": "#F6F7F8"
+  },
+  "refs": [
+   {
+    "curid": 204095139,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "787-9, starboard side from ahead"
+   },
+   {
+    "curid": 193720478,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "787-9, port side"
+   },
+   {
+    "curid": 193720459,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "787-9, starboard side, with the large titles of its alliance: for the fin only"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "title: Montserrat extra bold italic (OFL), slanted further, nearest free face; crane and its letters: our own outlines after the photo",
+  "note": "the small mark of a children's charity and the words Boeing 787 on the aft body are left out",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "b788@b789",
+   "model": "b788",
+   "painted_as": "b789",
+   "types": [
+    "b789"
+   ],
+   "icao": [
+    "B789"
+   ],
+   "pxm": 24.5,
+   "files": {
+    "hi": "JAL/b788@b789-hi.webp",
+    "mid": "JAL/b788@b789-mid.webp",
+    "lo": "JAL/b788@b789-lo.webp"
+   },
+   "bytes": {
+    "hi": 57566,
+    "mid": 30202,
+    "lo": 16488
+   },
+   "frame": {
+    "L": 62.771,
+    "H": 5.817,
+    "winY": 0.72,
+    "winH": 0.475,
+    "ycM": -0.024
+   },
+   "art": {
+    "brand": "9a476cf8b286f765",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

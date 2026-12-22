@@ -1,0 +1,110 @@
+{
+ "brand": "ANA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "All Nippon Airways",
+  "livery": "\"Triton Blue\": white body, dark and light blue band, dark blue fin",
+  "since": 1982,
+  "airlines": [
+   "ANA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "dark": [
+    "#173A96",
+    "measured on photo 153319214, agrees with 193586895"
+   ],
+   "light": [
+    "#25A3E0",
+    "measured on photo 153319214, agrees with 193586895"
+   ],
+   "grey": [
+    "#B7BCC0",
+    "measured on photo 153319214, agrees with 193586895"
+   ],
+   "sun": [
+    "#D43A35",
+    "measured on photo 153319214, agrees with 193586895"
+   ],
+   "ink": [
+    "#2A3050",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#B7BCC0",
+   "tail": "#173A96",
+   "tail2": "#25A3E0",
+   "eng": "#F6F7F7",
+   "tip": "#F6F7F7",
+   "stripe": "#173A96",
+   "bellyLine": -0.5
+  },
+  "refs": [
+   {
+    "curid": 153319214,
+    "by": "BWard 1997",
+    "licence": "CC BY 4.0",
+    "year": 2024,
+    "shows": "787-10, starboard side"
+   },
+   {
+    "curid": 193586895,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "787-10, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "ANA on the body and on the fin: our own paths; \"Inspiration of JAPAN\": PT Sans Italic (OFL), nearest free face",
+  "unknown": [
+   "the port side was not seen: taken as the same places, with all letters reading from left to right",
+   "the small marks under the aft windows are left out"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "b788@b78x",
+   "model": "b788",
+   "painted_as": "b78x",
+   "types": [
+    "b78x"
+   ],
+   "icao": [
+    "B78X"
+   ],
+   "pxm": 24.5,
+   "files": {
+    "hi": "ANA/b788@b78x-hi.webp",
+    "mid": "ANA/b788@b78x-mid.webp",
+    "lo": "ANA/b788@b78x-lo.webp"
+   },
+   "bytes": {
+    "hi": 89076,
+    "mid": 44032,
+    "lo": 21702
+   },
+   "frame": {
+    "L": 68.257,
+    "H": 5.934,
+    "winY": 0.675,
+    "winH": 0.487,
+    "ycM": -0.082
+   },
+   "art": {
+    "brand": "ae38580b8f91d7db",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

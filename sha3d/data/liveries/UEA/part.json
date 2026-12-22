@@ -1,0 +1,104 @@
+{
+ "brand": "UEA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Chengdu Airlines",
+  "livery": "white with red and gold bands, red fin with the golden sun",
+  "airlines": [
+   "UEA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F6F5",
+    "approx"
+   ],
+   "red": [
+    "#DE1B20",
+    "measured on photo"
+   ],
+   "gold": [
+    "#E08F1E",
+    "measured on photo"
+   ],
+   "sun": [
+    "#F5A21F",
+    "measured on photo"
+   ],
+   "ink": [
+    "#A2162C",
+    "measured on photo"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F6F5",
+   "belly": "#F6F6F5",
+   "tail": "#DE1B20",
+   "tail2": "#F5A21F",
+   "eng": "#F6F6F5",
+   "tip": "#DE1B20"
+  },
+  "refs": [
+   {
+    "curid": 202207867,
+    "by": "4084470 0.smil",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side"
+   },
+   {
+    "curid": 179315958,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2025,
+    "shows": "A320neo, port side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Zhi Mang Xing (OFL), a running hand near the lettering on the aircraft; English title: Montserrat semi bold italic (OFL), nearest free face; sun and birds are our own drawing",
+  "unknown": [
+   "the port side of the A321neo (painted after the A320neo)",
+   "the lower side of the body under the wing"
+  ],
+  "note": "the English title has an A without its bar on the aircraft; that cannot be seen at this size and is not drawn",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "UEA/a321@a21n-hi.webp",
+    "mid": "UEA/a321@a21n-mid.webp",
+    "lo": "UEA/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 92318,
+    "mid": 42754,
+    "lo": 20506
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "592688fcdec2989a",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

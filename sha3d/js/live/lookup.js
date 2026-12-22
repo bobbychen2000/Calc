@@ -10,6 +10,9 @@
 // families per airline (FAM below).
 import { AIRLINES, TYPE_NAMES } from '../../data/lookup.js';
 import { BRAND_INFO, CALLSIGN_BRAND, REGIONAL_OPS, REG_BRAND, REG_SERIES, OP_MAJORITY, REG_OVERRIDE } from '../../data/brands.js';
+// the airlines painted for this airport (tools/liveries/brands/, docs/phase4/liveries.md): they win over the inherited tables above
+import { SHA_BRANDS, SHA_CALLSIGN_BRAND } from '../../data/liveries/brands.js';
+const infoOf = (code) => (code && (SHA_BRANDS[code] || BRAND_INFO[code])) || null;
 
 // ICAO type designators whose standing-data model name is a military or licence variant; use the common civil name
 const TYPE_FIX = {
@@ -136,6 +139,7 @@ const ADSB_BTS = { E75L: 'E175', E75S: 'E175', E170: 'E170', CRJ2: 'CRJ2', CRJ7:
 // -> { brand, src: 'obs' | 'inf', why, reg, special? } or null (no brand known: neutral livery)
 //   airline: ICAO designator of the callsign; reg: registration from the feed; hex: ICAO address; icaoType: ADS-B type
 export function brandFor({ airline = null, reg = null, hex = null, icaoType = null } = {}) {
+  if (airline && SHA_CALLSIGN_BRAND[airline]) return { brand: SHA_CALLSIGN_BRAND[airline], src: 'obs', why: 'callsign ' + airline + ' (the airline\'s own flights)', reg: reg ? String(reg).toUpperCase().replace(/-/g, '') : null };
   let R = reg ? String(reg).toUpperCase().replace(/-/g, '') : null, regSrc = 'feed';
   if (!R && hex) { R = nNumberFromHex(hex); regSrc = 'hex'; }
   if (R && REG_OVERRIDE[R]) { const o = REG_OVERRIDE[R]; return { brand: o.brand, src: 'obs', why: 'registration ' + R + ': ' + o.special, reg: R, special: o }; }
@@ -153,17 +157,19 @@ export function brandFor({ airline = null, reg = null, hex = null, icaoType = nu
   if (airline && CALLSIGN_BRAND[airline]) return { brand: CALLSIGN_BRAND[airline], src: 'obs', why: 'callsign ' + airline + ' (the airline\'s own flights)', reg: R };
   return null;
 }
-export function brandName(code) { return (code && BRAND_INFO[code] && BRAND_INFO[code].name) || null; }
+export function brandName(code) { const I = infoOf(code); return (I && I.name) || null; }
 
 // ------------------------------------------------------------------ liveries (colour family objects)
 const HEX = (h) => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
 function familyOf(code) {
-  const I = code && BRAND_INFO[code];
+  const I = infoOf(code);
   if (I && I.colors) {
     const c = I.colors; const s = c.stripe ? [...HEX(c.stripe), 1] : [0, 0, 0, 0];
     // bellyLine in data/brands.js: belly boundary as a fraction of the fuselage half height (cabin eta, painter convention);
     // the colour families use metres on a 1.98 m radius fuselage (scaled per type in js/aircraft/fleet.js / aircraft.js)
-    return L(HEX(c.top), HEX(c.belly), HEX(c.tail), HEX(c.tail2 || c.tail), HEX(c.eng), c.bellyLine != null ? c.bellyLine * 1.98 : -5, s);
+    const F = L(HEX(c.top), HEX(c.belly), HEX(c.tail), HEX(c.tail2 || c.tail), HEX(c.eng), c.bellyLine != null ? c.bellyLine * 1.98 : -5, s);
+    if (c.tip) F.tip = HEX(c.tip);          // (colour of the sharklets / split tips that js/live/aircraft.js adds to the A320neo family and the 737 MAX)
+    return F;
   }
   return famOf(code);
 }

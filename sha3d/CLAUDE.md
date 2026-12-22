@@ -11,7 +11,8 @@ Read first: `docs/PLAN.md` (§4 architecture, **§6a owner decisions OD0-OD4, bi
 **Status (2026-12-22): Phase 3 built** - simulated traffic, every aircraft labelled inferred: a day plan (`js/sim/plan.js`), a deterministic scheduler, movement on
 the real taxi graph, bridges and ground equipment that follow, a time bar (live / replay / snapshot), and a version for Claude. Read `docs/phase3/`: `design.md` (binding
 interfaces §7.1), `app.md`, `schedule.md`, `movement.md`, `plan.md`, `faststart.md`, `gates_time.md`, `day_suite.md` (what passes and what does not), `artifact.md`. Open:
-the end-to-end review of Phase 3. Next: Phase 4 (C919 / C909 models, airline liveries).
+the end-to-end review of Phase 3. **Phase 4 begun:** airline liveries are painted (`docs/phase4/liveries.md`: 25 airlines, 62 textures, 99.5 % of the recorded
+movements; `tools/liveries/`, `data/liveries/`, `jobs/liveries.mjs`). Next in Phase 4: C919 / C909 models.
 
 **Phase 3 in short**
 - After ANY change (a comment counts) to a `js/sim` module of `CODE_FILES` (`js/sim/daypack.js`), `js/aircraft/{fit,types}.js`, `js/env/wx/metar*.js`, `js/geo.js` or the data the
@@ -23,6 +24,7 @@ the end-to-end review of Phase 3. Next: Phase 4 (C919 / C909 models, airline liv
 - For Claude: `node tools/live/build_artifact.mjs` (`--check`), `SOFTGL=1 [DEVICE='iPhone 15'] node jobs/artifact.mjs`. A new `fetch` / `Worker` / image address in `js/` must be added to
   `LOADS` in the builder. It has no flight identities and no option for them.
 - Before every commit: `python3 tools/sim/audit_identity.py --staged` (exit 0; packed day files are looked at once and passed with `--reviewed`).
+  `data/liveries/manifest.js` and `js/live/lookup.js` hold 22 hits inherited from sfo3d (photo captions, comments; public since the fork): when one of them changes, audit the new text alone.
 
 **Phase 2 (2026-11-20)** - a static, sun-lit, weather-aware ZSSS scene: airfield pavement with CAAC
 MH 5001-2021 markings and signs, 164 stands with 56 jet bridges, VDGS and stand signs, parametric T1 / T2 / tower /

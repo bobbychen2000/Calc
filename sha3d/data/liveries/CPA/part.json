@@ -1,0 +1,110 @@
+{
+ "brand": "CPA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Cathay Pacific",
+  "livery": "white and light grey, green fin with the white brushwing",
+  "since": 2015,
+  "airlines": [
+   "CPA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "green": [
+    "#00585C",
+    "approx (between #234258 in dull light and #16779A in the sun on photos 204417991, 187465829)"
+   ],
+   "grey": [
+    "#96A5AE",
+    "measured on photo 204417991 (#B1C3C8 against the white), set darker because the renderer lightens it"
+   ],
+   "title": [
+    "#00474C",
+    "approx"
+   ],
+   "eng": [
+    "#B4BEC4",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#96A5AE",
+   "tail": "#00585C",
+   "tail2": "#FFFFFF",
+   "eng": "#B4BEC4",
+   "tip": "#00585C",
+   "bellyLine": 0.2
+  },
+  "refs": [
+   {
+    "curid": 204417991,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, starboard side from below"
+   },
+   {
+    "curid": 187465829,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, starboard side from below"
+   },
+   {
+    "url": "https://news.cathaypacific.com/new-era-begins-for-cathay-pacific-as-airline-unveils-changes-to-aircraft-livery-141164",
+    "title": "Cathay Pacific news of 1 November 2015 (green, grey and white); cited after the inherited A350 livery, not opened again",
+    "year": 2015
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "CATHAY PACIFIC: Cinzel (OFL), nearest free face; the brushwing: own shape",
+  "unknown": [
+   "the port side of the A330 (no photo looked at; mirrored places)",
+   "a Chinese title: none is seen on the photos"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CPA/a333-hi.webp",
+    "mid": "CPA/a333-mid.webp",
+    "lo": "CPA/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 75544,
+    "mid": 37958,
+    "lo": 19956
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "41d9cd150103bca2",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

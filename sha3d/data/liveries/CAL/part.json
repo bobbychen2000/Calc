@@ -1,0 +1,134 @@
+{
+ "brand": "CAL",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "China Airlines",
+  "livery": "white, blue wave at the nose, plum blossom on the fin",
+  "airlines": [
+   "CAL"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F8",
+    "approx"
+   ],
+   "light": [
+    "#6478BE",
+    "measured on photo, haze taken out by eye"
+   ],
+   "dark": [
+    "#1F2C6B",
+    "measured on photo, haze taken out by eye"
+   ],
+   "lilac": [
+    "#A9A4D2",
+    "measured on photo"
+   ],
+   "belly": [
+    "#C6C3D8",
+    "approx: in the shade on every photo"
+   ],
+   "ink": [
+    "#2B3574",
+    "measured on photo"
+   ],
+   "pink": [
+    "#D5596C",
+    "measured on photo, haze taken out by eye"
+   ],
+   "pale": [
+    "#F6DCDD",
+    "approx"
+   ],
+   "seal": [
+    "#B3303A",
+    "measured on photo"
+   ],
+   "cowl": [
+    "#E6E8EC",
+    "approx"
+   ],
+   "mark": [
+    "#8B93A8",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F8",
+   "belly": "#C6C3D8",
+   "tail": "#A9A4D2",
+   "tail2": "#D5596C",
+   "eng": "#E6E8EC",
+   "tip": "#F6F7F8",
+   "bellyLine": -0.7
+  },
+  "refs": [
+   {
+    "curid": 203974994,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, port side"
+   },
+   {
+    "curid": 203975477,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, port side"
+   },
+   {
+    "curid": 202583277,
+    "by": "Benlisquare",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A330-300, port side from behind"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "title: Alegreya Sans SC bold (OFL), nearest free face; blossom, wave and the lettering in the seal are our own drawing, the seal much simplified",
+  "unknown": [
+   "the starboard side: painted with the same places; whether its title is the English one was not seen"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CAL/a333-hi.webp",
+    "mid": "CAL/a333-mid.webp",
+    "lo": "CAL/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 78474,
+    "mid": 39658,
+    "lo": 20706
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "5d97cbb270925fc8",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

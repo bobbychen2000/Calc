@@ -8,9 +8,12 @@
 // Types rendered with fuselage plugs (737-900 on the 737-800 model, 787-9/-10 on the 787-8 model, ...) or with a different
 // cabin-window row than the model's own type (737 MAX 8 vs 737-800, A321neo vs A321, ...) have their own bake
 // ("variants"), painted on the stretched airframe with that type's windows; the pseudo-brand `_N` holds their neutral skin.
-// Resolutions: hi 2048 (stills, ?quality=ultra), mid 1024, lo 512 (small devices / snapshot artifact). Default 'auto':
+// Resolutions: hi 2048, mid 1024, lo 512. In the app every aircraft wears lo, and one near the camera a sharp one (liverySteps()). 'auto' =
 // mid, or hi for the models whose atlas is coarse at mid (manifest `pxm` / 2 < 11 px per metre: A330, A350, A380, 747,
 // MD-11), so a widebody's titles are as sharp as a narrowbody's; set window.SHA_LIVERY_RES to force one size.
+// Two homes (Phase 4, docs/phase4/liveries.md): a bake painted for this airport carries home: 'sha' in the manifest and lies in data/liveries/, an inherited one
+// lies in ../sfo3d/data/liveries/. The manifest (tools/liveries/merge.py) never lists the same file name in both, so a copy of the app may put every
+// texture it uses into one folder and name that folder in window.SHA_LIVERY_BASE (it then holds for both homes).
 import { LIVERY_MANIFEST } from '../../data/liveries/manifest.js';
 import { TYPES } from './types.js';
 import './fit.js';        // TYPES[t].fit (plugs) is filled in by fit.js at import
@@ -24,8 +27,15 @@ export function liveryRes() {
   const q = new URLSearchParams(window.location ? window.location.search : '').get('quality');
   return q === 'ultra' ? 'hi' : 'auto';
 }
+/** the two sizes of one aircraft's texture: `far` is always loaded, `near` only while it is close (js/live/aircraft.js, js/live/models.js sharpLivery).
+ *  One forced size (SHA_LIVERY_RES) has no second step. near: window.SHA_LIVERY_NEAR, else the quality tier's (setLiveryNear) */
+let nearRes = 'auto';
+export function setLiveryNear(res) { nearRes = res; }
+export function liverySteps() { const w = typeof window !== 'undefined' ? window : {}; return w.SHA_LIVERY_RES ? { far: w.SHA_LIVERY_RES, near: null } : { far: 'lo', near: w.SHA_LIVERY_NEAR || nearRes }; }
 const AUTO_MIN_PXM = 11;     // px per metre wanted at the default resolution (narrowbodies: 16-28 at mid)
-export function liveryBase() { return (typeof window !== 'undefined' && window.SHA_LIVERY_BASE) || '../sfo3d/data/liveries/'; }
+const HOMES = { sha: 'data/liveries/', sfo: '../sfo3d/data/liveries/' };
+/** the folder of a bake's files; home: 'sha' (painted here) or 'sfo' (inherited, the default) */
+export function liveryBase(home = 'sfo') { return (typeof window !== 'undefined' && window.SHA_LIVERY_BASE) || HOMES[home] || HOMES.sfo; }
 
 // airframe of a type on its model: the fuselage plugs (js/aircraft/fit.js); a bake painted for another airframe of the
 // same model would smear its titles over a plug
@@ -38,7 +48,7 @@ function fileOf(e, f, res) {
   if (res === 'auto') res = e.pxm && e.pxm / 2 < AUTO_MIN_PXM ? 'hi' : 'mid';
   return (f.files && (f.files[res] || f.files.mid || f.files.hi)) || f.file || null;
 }
-// -> { url, brand, model, types, key, neutral } or null when no baked livery exists for this brand on this model.
+// -> { url, brand, model, types, key, home, neutral, pxm (texels per metre of the hi size) } or null when no baked livery exists for this brand on this model.
 // The bake painted for this type (its fuselage plugs and its cabin-window row, tools/liveries/windows.py) when there is
 // one; else a bake of the brand for the same airframe; else null (the caller falls back to neutralTextureFor).
 export function liveryTextureFor(brand, modelKey, typeKey, res = liveryRes()) {
@@ -48,7 +58,7 @@ export function liveryTextureFor(brand, modelKey, typeKey, res = liveryRes()) {
   if (!f) for (const v of [e, ...(e.variants || [])]) if (v.painted_as && plugSig(v.painted_as) === plugSig(typeKey)) { f = v; break; }
   if (!f) return null;
   const file = fileOf(e, f, res); if (!file) return null;
-  return { url: liveryBase() + file, brand, model: modelKey, types: f.types || e.types, key: file, neutral: false };
+  return { url: liveryBase(f.home) + file, brand, model: modelKey, types: f.types || e.types, key: file, home: f.home || 'sfo', neutral: false, pxm: e.pxm || 28 };
 }
 // the neutral (white, titles-free) skin baked for a type whose airframe or cabin windows differ from its model's own type
 // (pseudo-brand `_N`), or null: the model's own atlas is right for it. Worn with the brand's runtime colours
@@ -57,7 +67,7 @@ export function neutralTextureFor(modelKey, typeKey, res = liveryRes()) {
   const e = byKey.get('_N:' + modelKey); if (!e) return null;
   const f = pick(e, typeKey); if (!f) return null;
   const file = fileOf(e, f, res); if (!file) return null;
-  return { url: liveryBase() + file, brand: null, model: modelKey, types: f.types, key: file, neutral: true };
+  return { url: liveryBase(f.home) + file, brand: null, model: modelKey, types: f.types, key: file, home: f.home || 'sfo', neutral: true, pxm: e.pxm || 28 };
 }
 export const LIVERY_BRANDS = LIVERY_MANIFEST.brands || {};
 // freighter brands: no cabin windows (js/shaders/aircraft_real.js uNoCabin)

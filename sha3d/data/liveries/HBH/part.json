@@ -1,0 +1,107 @@
+{
+ "brand": "HBH",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Hebei Airlines",
+  "livery": "white, blue band into the tail, light blue fin with the wing on a disc",
+  "airlines": [
+   "HBH"
+  ],
+  "colors": {
+   "white": [
+    "#F5F6F8",
+    "approx"
+   ],
+   "sky": [
+    "#3C9FDD",
+    "measured on photo: between the two aircraft, haze taken out by eye"
+   ],
+   "blue": [
+    "#1B56B5",
+    "measured on photo: between the two aircraft"
+   ],
+   "red": [
+    "#D4141C",
+    "measured on photo, shade taken out by eye"
+   ],
+   "navy": [
+    "#103F9A",
+    "measured on photo"
+   ],
+   "ink": [
+    "#202127",
+    "measured on photo"
+   ]
+  },
+  "runtime": {
+   "top": "#F5F6F8",
+   "belly": "#F5F6F8",
+   "tail": "#3C9FDD",
+   "tail2": "#D4141C",
+   "eng": "#F5F6F8",
+   "tip": "#F5F6F8"
+  },
+  "refs": [
+   {
+    "curid": 162557608,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2025,
+    "shows": "737-800, starboard side from below"
+   },
+   {
+    "curid": 196736697,
+    "by": "4084470 0.smil",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "737-800, port side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Zhi Mang Xing, thickened (OFL), a running hand near the lettering on the aircraft; English title: Montserrat bold, widely spaced (OFL), nearest free face; disc and wing are our own drawing",
+  "unknown": [
+   "which of the two English words stands where is seen on one side each; their place on the other side follows from it"
+  ],
+  "note": "the slogan of the province that one aircraft carries below the title is left out",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "HBH/b738-hi.webp",
+    "mid": "HBH/b738-mid.webp",
+    "lo": "HBH/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 75354,
+    "mid": 37992,
+    "lo": 19208
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "2fcf6c6e17c168ab",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

@@ -154,13 +154,13 @@ function drawnType(a, m) {
 }
 
 // ---------------------------------------------------------------- liveries
-// The model pipeline has baked liveries for a few airline x type pairs of this airport (data/liveries: long-haul types seen at
-// SFO) and colour families for some more. For the domestic airlines without either: a colour family only - tail, engines, belly -
-// in the approximate colours of the airline, no titles or logos [inf: from memory, not checked against a source].
+// Every airline with seven or more recorded movements of a type wears a livery painted for this airport (data/liveries,
+// docs/phase4/liveries.md; js/live/lookup.js finds it). The table below is only the fallback for an airline of this list whose
+// livery is missing: tail, engines, belly in its approximate colours, no titles or logos [inf: from memory, not checked against a source].
 const W1 = [0.93, 0.94, 0.95], fam = (tail, tail2, eng = W1, belly = W1, bellyLine = -5) => ({ top: W1, belly, tail, tail2, eng, stripe: [0, 0, 0, 0], bellyLine, tailStyle: 1 });
 const FAMILY = {
   CSH: fam([0.76, 0.09, 0.13], W1), CQH: fam([0.16, 0.55, 0.24], [0.45, 0.75, 0.3], [0.16, 0.55, 0.24]), DKH: fam([0.5, 0.06, 0.15], [0.8, 0.62, 0.3]), CXA: fam([0.1, 0.33, 0.66], [0.5, 0.72, 0.88], W1, [0.62, 0.78, 0.9], -0.6),
-  CHH: fam([0.78, 0.08, 0.1], [0.94, 0.74, 0.15]), CSZ: fam([0.7, 0.08, 0.13], [0.82, 0.64, 0.32]), CDG: fam([0.12, 0.28, 0.62], [0.9, 0.35, 0.12]), CUA: fam([0.9, 0.42, 0.08], [0.08, 0.18, 0.4]),
+  CHH: fam([0.78, 0.08, 0.1], [0.94, 0.74, 0.15]), CSZ: fam([0.7, 0.08, 0.13], [0.82, 0.64, 0.32]), CDG: fam([0.12, 0.28, 0.62], [0.9, 0.35, 0.12]), CUA: fam([0.09, 0.14, 0.36], [0.77, 0.07, 0.31]),
   GCR: fam([0.74, 0.1, 0.13], [0.9, 0.7, 0.3]), UEA: fam([0.88, 0.42, 0.1], [0.95, 0.75, 0.3]), CRK: fam([0.74, 0.07, 0.12], [0.45, 0.12, 0.35]), AMU: fam([0.1, 0.24, 0.52], [0.8, 0.1, 0.14]),
 };
 const famCache = new Map();
@@ -555,7 +555,7 @@ function createTraffic(app, B) {
       return { occupant: occ ? occ.row : null, id: occ ? occ.id : null, state: s ? s.state : 'empty', service: occ ? s.service : null, next: nx ? `${nx.m.role === 'dep' ? 'departure' : 'arrival'} of ${host.label(nx.m.id).row}, about ${hm(nx.at)}${nx.times.committed ? '' : ' (planned)'}` : null };
     },
     /** drawn and settled: nothing to prepare, to create or to load for the view */
-    settled: () => !V.force && !away() && !V.preparing && !V.stage && !V.envDue && !V.queue.length && ![...V.ac.values()].some(r => r.ac && (r.ac.pending() || (r.ac.wantReal && r.ac.model && r.ac.liveryPending && r.ac.liveryPending()))),
+    settled: () => !V.force && !away() && !V.preparing && !V.stage && !V.envDue && !V.queue.length && ![...V.ac.values()].some(r => r.ac && (r.ac.pending() || (r.ac.wantReal && r.ac.model && r.ac.liveryPending && (r.ac.liveryPending() || r.ac.liverySharpPending())))),
     pitchOf, state: () => V.state, aircraft: () => V.ac, attach: () => V.attach, frameMs: () => { const m = V.ms; const o = { mean: m.n ? m.sync / m.n : null, max: m.max, n: m.n }; V.ms = { sync: 0, n: 0, max: 0 }; return o; },
     info: () => ({ on: true, day: V.day, t: clock.now(), mode: clock.mode, speed: clock.speed, aircraft: V.ac.size, queue: V.queue.length, real: V.nReal || 0, cap, jumps: V.jumps, preparing: !!V.preparing, error: V.err, firstDrawMs: V.firstDraw, firstAllMs: V.firstAll, host: host.info(), gate: { attached: gs.info().attached, counts: gs.info().counts, check: V.attach && V.attach.check }, identity: api.identity }),
   };

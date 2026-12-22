@@ -1,0 +1,122 @@
+{
+ "brand": "CXA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Xiamen Airlines",
+  "livery": "white, blue fin with the white egret, three blues along the belly",
+  "airlines": [
+   "CXA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "blue": [
+    "#015B98",
+    "measured on photo 178715519 (median of the fin #01659F, against the white of the body #016DAA), 176985182 (#165898) and 143669018 (#025E9E); set a little darker because the renderer lightens it"
+   ],
+   "deep": [
+    "#0462A0",
+    "measured on photo 143669018 (#0573AE to #0267A6 against the white above it) and 178715519 (#0F69A2 aft, #225A88 to #24609B forward)"
+   ],
+   "light": [
+    "#62B4E0",
+    "measured on photo 178715519 (#59A5C9 to #67C0EB against the white above it)"
+   ],
+   "navy": [
+    "#17295C",
+    "approx (seen in shade)"
+   ],
+   "title": [
+    "#232A5C",
+    "measured on photo 178715519"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#0462A0",
+   "tail": "#015B98",
+   "tail2": "#FFFFFF",
+   "eng": "#F6F7F7",
+   "tip": "#F6F7F7",
+   "bellyLine": -0.35
+  },
+  "refs": [
+   {
+    "curid": 178715519,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2025,
+    "shows": "737-800, starboard side"
+   },
+   {
+    "curid": 176985182,
+    "by": "Bahnfrend",
+    "licence": "CC BY-SA 4.0",
+    "year": 2025,
+    "shows": "737-800, starboard side"
+   },
+   {
+    "curid": 143669018,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "737-800, port side"
+   },
+   {
+    "curid": 143669021,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "737-800, port side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "XIAMEN / AIR: Montserrat (OFL), width fitted; Chinese title: Noto Sans SC (OFL), nearest free face, with the thin lines between the characters; the egret: own outline",
+  "unknown": [
+   "the inboard side of the engines and winglets",
+   "the belly from below"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CXA/b738-hi.webp",
+    "mid": "CXA/b738-mid.webp",
+    "lo": "CXA/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 94618,
+    "mid": 46482,
+    "lo": 22724
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "79a3374ced9c0a73",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

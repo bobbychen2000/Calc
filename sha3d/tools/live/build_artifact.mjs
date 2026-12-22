@@ -12,7 +12,7 @@
 //                files are only accepted by the program text they were made with (js/sim/daypack.js)
 //   data/**      the scripts live.html loads, the files the modules load by URL, the day files
 //   models/      the aircraft models of every type in the plans of those days, *.sfom published as *.wasm (the host refuses unknown file types)
-//   liveries/    the 512-pixel textures (-lo) those types and airlines ask for
+//   liveries/    the textures those types and airlines ask for: 512 pixels (-lo), and 1024 (-mid) for an aircraft close to the camera
 // Fails (exit 1, the old output stays) when a file is missing or comes from refs/, a data script differs from its .json, the page's own client would not
 // take a day from its file (stale, damaged, other data), a module loads something in a way not listed here (LOADS: a check of the program text, see
 // artifact.md), index.html names an outside address, or a limit of the host is broken.
@@ -28,7 +28,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), APP = path.resolve(HE
 const argv = process.argv.slice(2), opt = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; }, has = (k) => argv.includes(k);
 const CODE = opt('--from') ? path.resolve(opt('--from')) : APP, CHECK = has('--check');
 const OUT = path.resolve(opt('--out') || path.join(APP, 'out', 'artifact'));
-const SRC = { models: path.join(REPO, 'sfo3d/data/models'), liveries: path.join(REPO, 'sfo3d/data/liveries') };
+const SRC = { models: path.join(REPO, 'sfo3d/data/models'), liveries: { sha: path.join(APP, 'data/liveries'), sfo: path.join(REPO, 'sfo3d/data/liveries') } };   // liveries: painted here, inherited (js/aircraft/liveries.js `home`)
 // the host's limits (docs/phase3/artifact.md) and the file types it serves, as far as this page needs them
 const MB = 1024 * 1024, LIMIT = { file: 32 * MB, publishFiles: 255, publishBytes: 64 * MB, files: 511, bytes: 256 * MB };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.wasm': 'application/wasm' };
@@ -52,7 +52,7 @@ function read(f) {
   for (const p of [f, real]) {
     if (/(^|\/)refs(\/|$)/i.test(path.relative(REPO, p)) || /(^|\/)refs\/cache(\/|$)/i.test(p)) stop('refused, it lies under refs/: ' + path.relative(REPO, p));
     if (/observed/i.test(path.basename(p))) stop('refused, the name says observed flights: ' + path.basename(p));
-    if (![CODE, path.join(APP, 'data'), SRC.models, SRC.liveries].some(d => isIn(fs.realpathSync(d), fs.realpathSync(p)))) stop('refused, outside the app and its models: ' + p);
+    if (![CODE, path.join(APP, 'data'), SRC.models, SRC.liveries.sfo].some(d => isIn(fs.realpathSync(d), fs.realpathSync(p)))) stop('refused, outside the app and its models: ' + p);
   }
   return fs.readFileSync(real);
 }
@@ -142,7 +142,7 @@ ${ROW ? `:root { --safe-t: calc(env(safe-area-inset-top, 0px) + ${ROW}px); }   /
 // what this version of the app is: the recorded snapshot and its days, no relay, no network (js/live/entry.js, js/live/relay.js read these)
 window.SHA_ARTIFACT = true;   // (js/live/sim_host.js: this copy has no flight identities)
 window.SHA_MODE = 'snapshot'; window.SHA_RELAY = false;
-window.SHA_MODEL_BASE = 'models/'; window.SHA_MODEL_EXT = '.wasm'; window.SHA_LIVERY_BASE = 'liveries/'; window.SHA_LIVERY_RES = 'lo';
+window.SHA_MODEL_BASE = 'models/'; window.SHA_MODEL_EXT = '.wasm'; window.SHA_LIVERY_BASE = 'liveries/'; window.SHA_LIVERY_NEAR = 'mid';
 (function () {   // the cover: how many of the files are here, and which one failed
   var boot = document.getElementById('boot'), app = document.getElementById('app'), bar = boot.querySelector('i'), msg = boot.querySelector('.msg'), total = ${scripts.length + modules.length}, failed = false, lost = '';
   function gone() { if (failed) return; clearInterval(timer); if (boot.parentNode) boot.parentNode.removeChild(boot); }
@@ -202,15 +202,19 @@ async function traffic(days, W) {
       const p = pairs.get(k) || { airline: m.airline, icao: m.icao, as: m.model !== m.icao ? m.model : null, t, model: M.m || null, n: 0, af: m.af }; if (rule === 'tailwind') p.n++; pairs.set(k, p);
     }
   }
-  const models = new Set(), files = new Set(), none = [];
+  const models = new Set(), files = new Map(), none = [];   // files: texture -> which of the two folders it comes from
   for (const p of pairs.values()) {
     if (!p.model) { p.paint = 'one-mesh body'; continue; } models.add(p.model);
     const L = LOOK.resolveLivery(LOOK.liveryForAirline(p.airline || null, null, null, p.icao), p.af, TYPE_ICAO[p.t] || null);
-    const b = L.brand ? LIV.liveryTextureFor(L.brand, p.model, p.t, 'lo') : null, neutral = LIV.neutralTextureFor(p.model, p.t, 'lo');
-    if (b) { files.add(b.key); p.paint = b.key; } else { if (neutral) files.add(neutral.key); p.paint = neutral ? 'neutral skin ' + neutral.key : 'the model\'s own white skin'; none.push(p); }
-    for (const f of [b, neutral]) if (f && !/-lo\.webp$/.test(f.key)) stop('no -lo texture for ' + f.key);
+    for (const res of ['lo', 'mid']) {      // (both steps of js/aircraft/liveries.js liverySteps)
+    const b = L.brand ? LIV.liveryTextureFor(L.brand, p.model, p.t, res) : null, neutral = LIV.neutralTextureFor(p.model, p.t, res);
+    const add = (f) => { if (files.has(f.key) && files.get(f.key) !== f.home) stop('two textures are called ' + f.key); files.set(f.key, f.home); };
+    const own = () => { p.paint = neutral ? 'neutral skin ' + neutral.key : 'the model\'s own white skin'; if (res === 'lo') none.push(p); };
+    if (b) { add(b); p.paint = b.key; } else { if (neutral) add(neutral); own(); }
+    for (const f of [b, neutral]) if (f && !f.key.endsWith(`-${res}.webp`)) stop(`no -${res} texture for ` + f.key);
+    }
   }
-  return { pairs: [...pairs.values()], models: [...models].sort(), liveries: [...files].sort(), none, n };
+  return { pairs: [...pairs.values()], models: [...models].sort(), liveries: [...files].sort((a, b) => (a[0] < b[0] ? -1 : 1)), none, n };
 }
 
 // ---------------------------------------------------------------- build
@@ -231,7 +235,7 @@ async function build(outDir) {
   for (const d of days) { const f = path.join(APP, 'data/sha_sim_days', d + '.json'); put(`data/sha_sim_days/${d}.json`, read(f), f, d === day0 ? 'first day' : 'day'); }
   const T = await traffic(days, W);
   for (const k of T.models) { const f = path.join(SRC.models, k + '.sfom'); put(`models/${k}.wasm`, read(f), f, 'model'); }
-  for (const k of T.liveries) { const f = path.join(SRC.liveries, k); put(`liveries/${k}`, read(f), f, 'livery'); }
+  for (const [k, home] of T.liveries) { const f = path.join(SRC.liveries[home], k); put(`liveries/${k}`, read(f), f, 'livery'); }
   const index = page({ scripts, modules: G.modules });
   for (const m of index.replace(/<style>[\s\S]*?<\/style>/, '').matchAll(/(?:src|href)="([^"]+)"/g)) if (!site.has(m[1])) stop('index.html names a file that is not in the page: ' + m[1]);
   for (const m of index.matchAll(/from '\.\/(js\/[^']+)'/g)) if (!site.has(m[1])) stop('index.html imports a file that is not in the page: ' + m[1]);
@@ -283,7 +287,7 @@ try {
   fs.mkdirSync(OUT, { recursive: true }); for (const n of ['site', 'manifest.json', 'publish.json']) { fs.rmSync(path.join(OUT, n), { recursive: true, force: true }); fs.renameSync(path.join(work, n), path.join(OUT, n)); } fs.rmSync(work, { recursive: true, force: true });
   const row = (name, g) => console.log(`  ${name.padEnd(46)}${String(num(g)).padStart(4)}  ${kB(sum(g)).padStart(9)}  gzip ${kB(sum(g, 'gzip')).padStart(9)}`);
   console.log(`${path.relative(process.cwd(), path.join(OUT, 'site')) || '.'}: ${L.length} files, ${M.bytes} bytes (${kB(M.bytes)}; gzip ${kB(M.gzip)}), ${batches.length === 1 ? 'one publish' : batches.length + ' publishes: ' + batches.map(b => b.length + ' files').join(', ')}`);
-  row('index.html (with live.css)', ['page']); row('data scripts of live.html', ['data script']); row('modules', ['module']); row('data files', ['data file']); row('the day it opens with', ['first day']); row('the worker (other runway rule)', ['worker']); row('the other days', ['day']); row('aircraft models (*.sfom as *.wasm)', ['model']); row('liveries (-lo)', ['livery']);
+  row('index.html (with live.css)', ['page']); row('data scripts of live.html', ['data script']); row('modules', ['module']); row('data files', ['data file']); row('the day it opens with', ['first day']); row('the worker (other runway rule)', ['worker']); row('the other days', ['day']); row('aircraft models (*.sfom as *.wasm)', ['model']); row('liveries (512 and 1024 px)', ['livery']);
   console.log(`before the first picture: ${first.files} files, ${first.bytes} bytes (${kB(first.bytes)}; gzip ${kB(first.gzip)}); aircraft in it: also the day, the models and the liveries in view`);
   console.log(`days ${M.days.join(', ')}; ${T.n} movements, ${T.pairs.length} pairs of airline and type`);
   const by = (k) => { const m = new Map(); for (const p of T.pairs) { const v = p[k]; if (v) m.set(v, (m.get(v) || 0) + p.n); } return [...m].sort((a, b) => b[1] - a[1]).map(([a, b]) => `${a} ${b}`).join(', '); };

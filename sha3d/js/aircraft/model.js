@@ -328,9 +328,10 @@ export function buildAircraft(typeName, lod = 1) {
 // units (x forward, y up, z starboard) at its wing tip (js/live/models.js wingTip), both sides. The shapes are the
 // procedural airframe's (A320neo sharklet: height = TYPES wing.tipH, 2.4 m; 737 MAX AT split tip: upper element tipH, lower
 // ventral element 0.9 m); u = model units per metre. Coloured as the fin (the tail colour of the livery).
-export function tipDeviceData(kind, tip, h, u, hi = true) {
+// colour (linear rgb; sha3d Phase 4): the airline's own colour of the device instead of the fin's (data/liveries/brands.js colors.tip)
+export function tipDeviceData(kind, tip, h, u, hi = true, colour = null) {
   const g = new Geo(); const nAf = hi ? 14 : 8;
-  const col = [0.9, 0.9, 0.92, 1], ext = E(PART.fin, 0.3, 0);
+  const col = colour ? [...colour, 1] : [0.9, 0.9, 0.92, 1], ext = E(colour ? PART.generic : PART.fin, 0.3, 0);
   for (const sg of [1, -1]) {
     const lo = (fn, n, tc) => { const ws = []; for (let i = 0; i <= n; i++) { const t = i / n; const q = fn(t); ws.push({ x: q.x, y: q.y, z: q.z * sg, c: -q.c, tc }); } loftSurface(g, ws, nAf, col, ext, { flip: sg < 0 }); };
     const c = tip.c, x = tip.x, y = tip.y, z = tip.z - 0.05 * u;

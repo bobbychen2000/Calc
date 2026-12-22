@@ -38,3 +38,14 @@ session decides on each.
   product, service, or automated system". Terms 3(i) require aircraft identifiers to be anonymised in publications.
 
 Details and quotes are in sha3d `docs/phase0/adsb.md` §2.
+
+## R4. Three faults of the aircraft models and liveries (medium; found in Phase 4, 2026-12-22)
+
+sha3d repairs all three on its own side; sfo3d still shows them.
+
+- **A330 cockpit panes are white.** In `data/models/a333.sfom` the panes are material 20 (kind `paint`, texture 11), and that texture was bleached by the
+  conversion. It should be kind `glass`. sha3d sets it while loading (`js/live/models.js`, one line).
+- **737 and 787 cockpit windows are openings.** One looks at the inside of the body, which carries the outside paint: airlines with a coloured aft body show
+  coloured patches in the windscreen. sha3d shades the inside dark (`js/shaders/aircraft_real.js`, `uOpenPit`).
+- **Stripes and belly colours run onto the inner wing**, because the atlas counts it as fuselage. Seen from above, for example, on the inherited Alaska E175
+  (6.9 of 13 m2). sha3d's painter keeps the inner wing plain (`tools/liveries/paint.py`, `Canvas.wing_root`).

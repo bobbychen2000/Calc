@@ -81,7 +81,8 @@ export async function decodeModel(buf, stretch = null) {
   const mats = head.mats;
   const groups = new Map(); // tex index (-1 = none) -> [draws]
   for (const d of head.draws) {
-    const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;
+    // the A330's cockpit panes (texture 11) came out of the model conversion as white paint with dark blotches: they are glass (docs/requests_to_sfo3d.md R4)
+    const m = mats[d.mat]; const kind = head.key === 'a333' && m.tex === 11 ? KIND.glass : KIND[m.kind] ?? 0;
     for (let i = d.first; i < d.first + d.count; i++) {
       const v = idxIn[i];
       col[v * 4] = m.color[0]; col[v * 4 + 1] = m.color[1]; col[v * 4 + 2] = m.color[2]; col[v * 4 + 3] = m.white ?? 0.9;
@@ -359,20 +360,47 @@ export function getModel(key, stretch) {
 }
 
 // brand livery textures (data/liveries/<brand>/<model>[@type]-<res>.webp): fetched on demand, shared by every aircraft
-// wearing them, kept for the session (a few MB each at the default resolution)
+// wearing them, kept for the session. In the app these are the small ones (512 px, 1.4 MB of graphics memory; liverySteps());
+// the sharp ones of the aircraft near the camera come from sharpLivery() below, within a budget
 const livCache = new Map();
+async function loadLivery(url, wanted = () => true) {
+  const r = await fetch(url); if (!r.ok) throw new Error('livery fetch ' + r.status + ' ' + url);
+  const im = await decodeImage(new Uint8Array(await r.arrayBuffer()), MIME[url.split('.').pop()] || 'image/webp');
+  const t = wanted() ? srgbTexture(im.img) : null; im.close(); return t;
+}
 export function getLiveryTexture(url) {
   if (!livCache.has(url)) {
-    const p = (async () => {
-      const r = await fetch(url); if (!r.ok) throw new Error('livery fetch ' + r.status + ' ' + url);
-      const im = await decodeImage(new Uint8Array(await r.arrayBuffer()), MIME[url.split('.').pop()] || 'image/webp');
-      const t = srgbTexture(im.img); im.close(); return t;
-    })();
+    const p = loadLivery(url);
     p.catch(e => console.log('livery load failed', url, e.message));
     livCache.set(url, p);
   }
   return livCache.get(url);
 }
+
+// The sharp textures (1024 px = 5.6 MB, 2048 px = 22 MB of graphics memory). 62 liveries at that size would take some 750 MB, too much for a phone,
+// so they are kept within `budget` bytes: when there is no room, one that nobody has asked for lately goes first, then that of the aircraft farthest away,
+// if it is clearly farther than the one that asks. Whoever loses its texture shows its small one again (it asks anew before every draw).
+export const SHARP = { budget: 256e6, pxm: 1000 };      // set by js/live/app.js: the budget by quality tier, pxm (pixels per radian of view) before every frame
+const sharp = new Map(); let sClock = 0, sLast = 0, sBusy = 0, sBytes = 0, sNoRoom = -1;
+const sizeOf = (url) => (/-hi\./.test(url) ? 2048 : /-lo\./.test(url) ? 512 : 1024) ** 2 * 16 / 3;
+function drop(url, e) { sharp.delete(url); sBytes -= e.bytes; e.gone = true; if (e.tex) gl.deleteTexture(e.tex.tex); }
+/** the sharp texture of `url` for an aircraft d metres away (0: it must have it) -> the texture; undefined: it is coming; null: not now (no room, or it failed) */
+export function sharpLivery(url, d) {
+  const now = performance.now(); sClock += Math.min(50, now - sLast); sLast = now;             // (a clock that stands still while the page does)
+  let e = sharp.get(url);
+  if (e) { if (d <= e.d || sClock - e.dAt > 300) { e.d = d; e.dAt = sClock; } e.last = sClock; return e.tex || (e.failed ? null : undefined); }
+  if (sBusy >= 2) return undefined;
+  const need = sizeOf(url); if (d > 0 && sClock < sNoRoom) return null;
+  while (sBytes + need > SHARP.budget) {
+    let worst = null, wd = 0; for (const [u, x] of sharp) { const xd = sClock - x.last > 1500 ? 1e9 - x.last : x.tex ? x.d : 0; if (xd > wd) { wd = xd; worst = u; } }
+    if (!worst || !(wd > d * 1.5 && wd > 0)) { if (d > 0) { sNoRoom = sClock + 400; return null; } break; }
+    drop(worst, sharp.get(worst));
+  }
+  e = { tex: null, bytes: need, d, dAt: sClock, last: sClock, failed: false, gone: false }; sharp.set(url, e); sBytes += need; sBusy++;
+  loadLivery(url, () => !e.gone).then(t => { e.tex = t; }).catch(err => { e.failed = true; if (!e.gone) { sBytes -= e.bytes; e.bytes = 0; } console.log('livery load failed', url, err.message); }).finally(() => { sBusy--; });
+  return undefined;
+}
+export function sharpInfo() { let n = 0; for (const e of sharp.values()) if (e.tex) n++; return { n, bytes: sBytes, budget: SHARP.budget, busy: sBusy, small: livCache.size }; }
 
 // Registration decal (the aircraft's own tail number, painted per aircraft at run time: js/live/aircraft.js places it on
 // the aft fuselage as measured on the brand's photographs, tools/liveries/liveries.py REG). Two rows of one texture: the

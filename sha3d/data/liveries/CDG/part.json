@@ -1,0 +1,106 @@
+{
+ "brand": "CDG",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Shandong Airlines",
+  "livery": "white body, SDA over a red ribbon, dark blue fin with the disc of flying geese",
+  "airlines": [
+   "CDG"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "fin": [
+    "#273A5E",
+    "measured on photo 143669017 and 167612166, haze and shine taken out by eye"
+   ],
+   "ink": [
+    "#1E2742",
+    "measured on photo 143669017 and 167612166, haze taken out by eye"
+   ],
+   "red": [
+    "#E8452F",
+    "measured on photo 143669017 and 167612166, mean of the two"
+   ],
+   "metal": [
+    "#C4C9CE",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#273A5E",
+   "tail2": "#F6F7F7",
+   "eng": "#F6F7F7",
+   "tip": "#273A5E",
+   "stripe": "#E8452F",
+   "bellyLine": -1.0
+  },
+  "refs": [
+   {
+    "curid": 143669017,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "737-800, port side"
+   },
+   {
+    "curid": 167612166,
+    "by": "JULIANISME",
+    "licence": "CC BY-SA 4.0",
+    "year": 2025,
+    "shows": "737-800, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo",
+   "starboard_order": "seen on photo 167612166: Chinese characters from the nose aft"
+  },
+  "lettering": "SDA: Vollkorn SC (OFL), nearest free face; Chinese title: BIZ UDGothic Bold (OFL), nearest free face; English title: Belleza (OFL), near to the Optima of the original",
+  "unknown": [
+   "the underside of the wings and the inboard side of the engines"
+  ],
+  "note": "aircraft type written under the aft windows, and the small marks on the doors, are left out",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CDG/b738-hi.webp",
+    "mid": "CDG/b738-mid.webp",
+    "lo": "CDG/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 69474,
+    "mid": 34678,
+    "lo": 17168
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "0ae54754509df987",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

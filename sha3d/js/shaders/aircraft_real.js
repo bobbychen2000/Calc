@@ -55,6 +55,7 @@ uniform vec3 uLivTop; uniform vec3 uLivBelly; uniform vec3 uLivTail; uniform vec
 uniform float uBellyLine; uniform float uTailStyle; uniform float uDirt; uniform float uAtlas; uniform float uLivTex; uniform float uNoCabin;
 uniform vec4 uFus;   // R, Rz, tailX, length (model units)
 uniform float uLights; // 1 = landing/taxi lights on (lens glow)
+uniform mat4 uModel; uniform float uOpenPit; // 1 = the cockpit windows of this model are openings (js/live/aircraft.js OPEN_PIT)
 uniform float uSel;    // selection highlight
 uniform sampler2D uRegTex; uniform vec4 uReg; uniform float uRegOn; // registration decal (see header)
 vec3 glassRefl(vec3 Ng, vec3 V, float sh, float F0, out float F){
@@ -73,6 +74,14 @@ void main(){
   int zone = int(vMat2.x + 0.5); float kc = vMat2.y; bool alphaTest = kc > 7.5; int kind = int(mod(kc, 8.0) + 0.5);
   vec4 tx = uHasTex > 0.5 ? texture(uAlbedo, vUV) : vec4(1.0);
   if (alphaTest && tx.a < 0.5) discard;
+  // sha3d Phase 4: through the cockpit openings of the 737 and 787 models one sees the inside of the body: a dark cockpit, not the outside paint that shares
+  // its texels. Inside = the back of a body triangle whose line of sight leaves the body (a cylinder) in the first tenth of its length. (Not every back: one half
+  // of the 737's tailplane is turned inside out, and the small round opening in its door 1 looks like glass as it is.)
+  bool inner = false;
+  if (uOpenPit > 0.5 && uAtlas > 0.5 && zone == 0 && kind == 0 && !gl_FrontFacing) {
+    vec3 e = transpose(mat3(uModel)) * V; vec2 a = vLP.yz / (uFus.xy * 1.04), b = e.yz / (uFus.xy * 1.04); float A = dot(b, b), B = dot(a, b), C = dot(a, a) - 1.0;
+    inner = C < 0.0 && vLP.x + e.x * (sqrt(max(B * B - A * C, 0.0)) - B) / max(A, 1e-6) > uFus.z * 0.1;       // (uFus.z = -length)
+  }
   vec3 mcol = vMat.rgb; float texWhite = vMat.a;
   vec3 albedo = mcol * tx.rgb; float rough = vMat2.z, metal = vMat2.w;
   vec3 emis = vec3(0.0);
@@ -122,6 +131,7 @@ void main(){
     albedo *= 1.0 - uDirt * 0.18 * smoothstep(-0.3, -0.9, vLP.y / max(uFus.x, 0.5));
   } else if (kind == 2) { rough = 0.28; metal = 0.9; albedo = max(albedo, vec3(0.55)); }
   if (uNoCabin > 0.5 && winA0 > 0.01) albedo = mix(albedo, uLivTop, winA0);   // freighter: window texels in the body colour
+  if (inner) { albedo = vec3(0.012, 0.013, 0.015); rough = 0.9; metal = 0.0; winA = 0.0; }
   if (uRegOn > 0.5 && kind == 0 && zone == 0 && !plug && winA < 0.5 && abs(vLN.z) > 0.45) {
     float st = -vLP.x; bool stb = vLP.z > 0.0;
     float u = (st - uReg.x) / uReg.y; if (stb) u = 1.0 - u;
@@ -152,7 +162,8 @@ void main(){
     vec3 gl = col * 0.35 * (1.0 - Fg) + refl + cab * (1.0 - Fg);
     col = mix(col, gl, winA);
   }
-  if (kind == 0 && winA < 0.99) {
+  if (inner) col += vec3(0.02, 0.03, 0.05) * uFusB.w;             // faint instrument glow, as behind the other models' cockpit glass
+  else if (kind == 0 && winA < 0.99) {
     // clear-coat on paint
     vec3 R2 = reflect(-V, N); float F = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
     vec3 env = skyEnv(R2.y < 0.0 ? vec3(R2.x, -R2.y * 0.3, R2.z) : R2, 1.5);

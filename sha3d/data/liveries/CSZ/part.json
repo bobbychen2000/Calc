@@ -1,0 +1,210 @@
+{
+ "brand": "CSZ",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Shenzhen Airlines",
+  "livery": "white body, red tail behind two curved gold stripes, gold bird on the fin",
+  "airlines": [
+   "CSZ"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "red": [
+    "#BC0F2C",
+    "measured on photo 168360426 and 199939483 (photographer: see the Commons page), 193048041 and 194436890, mean of lit and shaded parts"
+   ],
+   "gold": [
+    "#CFA568",
+    "measured on photo 168360426 and 199939483 (photographer: see the Commons page) and 193048041"
+   ],
+   "maroon": [
+    "#6E0A1C",
+    "measured on photo 168360426 and 199939483 (photographer: see the Commons page) and 193048041"
+   ],
+   "ink": [
+    "#262B3F",
+    "measured on photo 168360426 and 199939483 (photographer: see the Commons page) and 193048041"
+   ],
+   "metal": [
+    "#C4C9CE",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#BC0F2C",
+   "tail2": "#CFA568",
+   "eng": "#F6F7F7",
+   "tip": "#BC0F2C",
+   "bellyLine": -1.0
+  },
+  "refs": [
+   {
+    "curid": 194436890,
+    "by": "Bahnfrend",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A321neo, port side"
+   },
+   {
+    "curid": 193048041,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A320, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo: A321neo 168360426 and 194436890, A320 193048041, A350 199939483",
+   "titles": "measured on photo",
+   "tail": "measured on photo",
+   "pages": "https://commons.wikimedia.org/?curid=168360426 (A321neo, starboard side, 2025) and https://commons.wikimedia.org/?curid=199939483 (A350-900, starboard side, 2026), both CC BY-SA 4.0; photographer: see the Commons page"
+  },
+  "lettering": "Chinese title: LXGW WenKai TC Bold (OFL), widened, nearest free face; English title: PT Sans Caption Bold (OFL), nearest free face; the bird is our own path",
+  "unknown": [
+   "the course of the stripes over the wing of the A350 (hidden by the wing and the engine in the photo): drawn on as on the A321neo",
+   "the A320neo: places taken from the A321neo",
+   "the port side of the A320 and the A350: same places as on the starboard side, titles reading from left to right as on the A321neo"
+  ],
+  "note": "the photographer of the two pages under evidence.pages is not named here: the user name has the form of an aircraft registration, and none is written in these files",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a320",
+   "model": "a320",
+   "painted_as": "a320",
+   "types": [
+    "a320"
+   ],
+   "icao": [
+    "A320"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CSZ/a320-hi.webp",
+    "mid": "CSZ/a320-mid.webp",
+    "lo": "CSZ/a320-lo.webp"
+   },
+   "bytes": {
+    "hi": 78644,
+    "mid": 37780,
+    "lo": 19144
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.675,
+    "winH": 0.346,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "f406268f4d411664",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a320@a20n",
+   "model": "a320",
+   "painted_as": "a20n",
+   "types": [
+    "a20n"
+   ],
+   "icao": [
+    "A20N"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CSZ/a320@a20n-hi.webp",
+    "mid": "CSZ/a320@a20n-mid.webp",
+    "lo": "CSZ/a320@a20n-lo.webp"
+   },
+   "bytes": {
+    "hi": 77880,
+    "mid": 37440,
+    "lo": 19190
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.677,
+    "winH": 0.341,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "f406268f4d411664",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "CSZ/a321@a21n-hi.webp",
+    "mid": "CSZ/a321@a21n-mid.webp",
+    "lo": "CSZ/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 77850,
+    "mid": 37382,
+    "lo": 18762
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "f406268f4d411664",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a359",
+   "model": "a359",
+   "painted_as": "a359",
+   "types": [
+    "a359"
+   ],
+   "icao": [
+    "A359"
+   ],
+   "pxm": 19.8,
+   "files": {
+    "hi": "CSZ/a359-hi.webp",
+    "mid": "CSZ/a359-mid.webp",
+    "lo": "CSZ/a359-lo.webp"
+   },
+   "bytes": {
+    "hi": 118538,
+    "mid": 54806,
+    "lo": 24894
+   },
+   "frame": {
+    "L": 67.022,
+    "H": 6.506,
+    "winY": 0.628,
+    "winH": 0.529,
+    "ycM": -0.246
+   },
+   "art": {
+    "brand": "f406268f4d411664",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

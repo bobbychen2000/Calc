@@ -1,0 +1,195 @@
+{
+ "brand": "CHH",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Hainan Airlines",
+  "livery": "white body, red and yellow wave, red fin with yellow curls",
+  "airlines": [
+   "CHH"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "red": [
+    "#AC0A1E",
+    "measured on photo 189114566 and 184418091, mean of the two"
+   ],
+   "yellow": [
+    "#E6C21E",
+    "measured on photo 189114566 and 184418091, mean of the two"
+   ],
+   "shade": [
+    "#7C0A16",
+    "approx"
+   ],
+   "title": [
+    "#B3142B",
+    "measured on photo 189114566"
+   ],
+   "metal": [
+    "#A9AFB6",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#AC0A1E",
+   "tail2": "#E6C21E",
+   "eng": "#F6F7F7",
+   "tip": "#F6F7F7",
+   "stripe": "#AC0A1E",
+   "bellyLine": -1.0
+  },
+  "refs": [
+   {
+    "curid": 184418091,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2025,
+    "shows": "787-9, port side"
+   },
+   {
+    "curid": 189114566,
+    "by": "André Gerwing",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "787-9, starboard side"
+   },
+   {
+    "curid": 193051841,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, starboard side"
+   },
+   {
+    "curid": 146169498,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "737-800, port side"
+   },
+   {
+    "url": "https://www.hnair.com/dachenghaihang/hhjd/jdxx/",
+    "title": "fleet page of the airline, picture of the 787",
+    "year": null
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo",
+   "starboard_order": "seen on photos 189114566 and 193051841: emblem and Chinese characters from the nose aft"
+  },
+  "lettering": "Chinese title: Noto Sans SC ExtraBold (OFL), nearest free face; English title: Archivo Bold (OFL), nearest free face; emblem and curls are our own paths",
+  "unknown": [
+   "the starboard side of the 737-800: order of the characters taken from the 787 and A330"
+  ],
+  "note": "the words Dreamliner and Boeing 787-9 on the tail and the frames of the doors are left out",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CHH/a333-hi.webp",
+    "mid": "CHH/a333-mid.webp",
+    "lo": "CHH/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 96744,
+    "mid": 46618,
+    "lo": 23146
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "53569816f364ac33",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CHH/b738-hi.webp",
+    "mid": "CHH/b738-mid.webp",
+    "lo": "CHH/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 106802,
+    "mid": 49212,
+    "lo": 23242
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "53569816f364ac33",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b788@b789",
+   "model": "b788",
+   "painted_as": "b789",
+   "types": [
+    "b789"
+   ],
+   "icao": [
+    "B789"
+   ],
+   "pxm": 24.5,
+   "files": {
+    "hi": "CHH/b788@b789-hi.webp",
+    "mid": "CHH/b788@b789-mid.webp",
+    "lo": "CHH/b788@b789-lo.webp"
+   },
+   "bytes": {
+    "hi": 95416,
+    "mid": 45000,
+    "lo": 22152
+   },
+   "frame": {
+    "L": 62.771,
+    "H": 5.817,
+    "winY": 0.72,
+    "winH": 0.475,
+    "ycM": -0.024
+   },
+   "art": {
+    "brand": "53569816f364ac33",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "brand": "YZR",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Suparna Airlines",
+  "livery": "white body, red and yellow wave, red fin with yellow curls",
+  "airlines": [
+   "YZR"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "red": [
+    "#AC0A1E",
+    "approx: the red of Hainan Airlines; the photos look a little brighter"
+   ],
+   "yellow": [
+    "#E6C21E",
+    "approx: the yellow of Hainan Airlines"
+   ],
+   "title": [
+    "#B3142B",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#AC0A1E",
+   "tail2": "#E6C21E",
+   "eng": "#F6F7F7",
+   "tip": "#AC0A1E",
+   "stripe": "#AC0A1E",
+   "bellyLine": -1.0
+  },
+  "refs": [
+   {
+    "curid": 201287996,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "737-800, port side"
+   },
+   {
+    "curid": 187602528,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "737-800, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo (737-800)",
+   "titles": "measured on photo (737-800)",
+   "tail": "as Hainan Airlines, compared with both photos"
+  },
+  "lettering": "Chinese title: Noto Sans SC ExtraBold (OFL); English title: Archivo Bold (OFL); both nearest free faces; the bird is our own drawing",
+  "unknown": [
+   "the A320neo itself: scheme and places are taken from the 737-800"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a320@a20n",
+   "model": "a320",
+   "painted_as": "a20n",
+   "types": [
+    "a20n"
+   ],
+   "icao": [
+    "A20N"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "YZR/a320@a20n-hi.webp",
+    "mid": "YZR/a320@a20n-mid.webp",
+    "lo": "YZR/a320@a20n-lo.webp"
+   },
+   "bytes": {
+    "hi": 95032,
+    "mid": 44516,
+    "lo": 22280
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.677,
+    "winH": 0.341,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "9b27bcabadc5d7e2",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

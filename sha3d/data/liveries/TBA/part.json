@@ -1,0 +1,124 @@
+{
+ "brand": "TBA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Tibet Airlines",
+  "livery": "white body, ribbon in red, yellow, green and blue",
+  "airlines": [
+   "TBA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "red": [
+    "#CC333F",
+    "measured on photo 186353807 and 202591513, mean of the two"
+   ],
+   "yellow": [
+    "#EBB41C",
+    "measured on photo 186353807 and 202591513, mean of the two"
+   ],
+   "green": [
+    "#529E46",
+    "measured on photo 186353807 and 202591513, mean of the two"
+   ],
+   "blue": [
+    "#165AAB",
+    "measured on photo 186353807 and 202591513, mean of the two"
+   ],
+   "ink": [
+    "#1B1D26",
+    "measured on photo 186353807 and 202591513, mean of the two"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#F6F7F7",
+   "tail2": "#CC333F",
+   "eng": "#F6F7F7",
+   "tip": "#CC333F",
+   "stripe": "#CC333F",
+   "bellyLine": -1.0
+  },
+  "refs": [
+   {
+    "curid": 186353807,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2025,
+    "shows": "A330-200, port side"
+   },
+   {
+    "curid": 202591513,
+    "by": "Benlisquare",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A330-200, port side"
+   },
+   {
+    "curid": 69305865,
+    "by": "MNXANL",
+    "licence": "CC BY-SA 4.0",
+    "year": 2018,
+    "shows": "A330-200, port side, from far away"
+   },
+   {
+    "curid": 73497289,
+    "by": "emperornie",
+    "licence": "CC BY-SA 2.0",
+    "year": 2018,
+    "shows": "A330-200, port side, three-quarter front: the whole Tibetan title"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: LXGW WenKai TC Bold (OFL), slanted, nearest free face; English title: Asul Bold (OFL), slanted, nearest free face; Tibetan title: Jomolhari (OFL)",
+  "unknown": [
+   "the starboard side: same places, titles reading from left to right",
+   "the ribbon behind the wing, drawn on smoothly"
+  ],
+  "note": "in May 2026 the aircraft still read TIBET AIRLINES, not XIZANG AIRLINES",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a333@a332",
+   "model": "a333",
+   "painted_as": "a332",
+   "types": [
+    "a332"
+   ],
+   "icao": [
+    "A332"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "TBA/a333@a332-hi.webp",
+    "mid": "TBA/a333@a332-mid.webp",
+    "lo": "TBA/a333@a332-lo.webp"
+   },
+   "bytes": {
+    "hi": 100840,
+    "mid": 47396,
+    "lo": 23428
+   },
+   "frame": {
+    "L": 58.247,
+    "H": 5.638,
+    "winY": 1.069,
+    "winH": 0.46,
+    "ycM": 0.27
+   },
+   "art": {
+    "brand": "f1969e696c530029",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

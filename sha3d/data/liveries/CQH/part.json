@@ -1,0 +1,176 @@
+{
+ "brand": "CQH",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Spring Airlines",
+  "livery": "white, green fin with the yellow triple-S mark, large script Ch.com and small brush characters",
+  "airlines": [
+   "CQH"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "green": [
+    "#04754F",
+    "measured on photo 187602152 (#027246), 143663526 (#01715E)"
+   ],
+   "yellow": [
+    "#FADB2C",
+    "measured on photo 187602152 (#F6DA08), 143663526 (#FCD438)"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#04754F",
+   "tail2": "#FADB2C",
+   "eng": "#F6F7F7",
+   "tip": "#04754F"
+  },
+  "refs": [
+   {
+    "curid": 143663526,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "A321neo, port side"
+   },
+   {
+    "curid": 192826926,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side"
+   },
+   {
+    "curid": 187602152,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A320neo, starboard side"
+   },
+   {
+    "curid": 177250548,
+    "by": "LN9267",
+    "licence": "CC BY-SA 4.0",
+    "year": 2025,
+    "shows": "A320 with sharklets, port side from below"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Ch.com: own outlines (measured on the photos); Chinese title: Ma Shan Zheng (OFL), a brush face close to the original, slanted and a little bolder",
+  "unknown": [
+   "the small characters on the port side of the A320 (hidden on the photo)",
+   "the inboard side of the engines",
+   "the belly"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a320",
+   "model": "a320",
+   "painted_as": "a320",
+   "types": [
+    "a320"
+   ],
+   "icao": [
+    "A320"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CQH/a320-hi.webp",
+    "mid": "CQH/a320-mid.webp",
+    "lo": "CQH/a320-lo.webp"
+   },
+   "bytes": {
+    "hi": 60330,
+    "mid": 31106,
+    "lo": 16656
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.675,
+    "winH": 0.346,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "bf54a3c84da64d57",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a320@a20n",
+   "model": "a320",
+   "painted_as": "a20n",
+   "types": [
+    "a20n"
+   ],
+   "icao": [
+    "A20N"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CQH/a320@a20n-hi.webp",
+    "mid": "CQH/a320@a20n-mid.webp",
+    "lo": "CQH/a320@a20n-lo.webp"
+   },
+   "bytes": {
+    "hi": 60138,
+    "mid": 30950,
+    "lo": 16724
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.677,
+    "winH": 0.341,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "bf54a3c84da64d57",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "CQH/a321@a21n-hi.webp",
+    "mid": "CQH/a321@a21n-mid.webp",
+    "lo": "CQH/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 59184,
+    "mid": 30442,
+    "lo": 16014
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "bf54a3c84da64d57",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

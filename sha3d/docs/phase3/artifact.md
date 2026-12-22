@@ -35,18 +35,18 @@ description and `capabilities` are in the same file. For an update, pass the pag
 |---|---|---|---|
 | `index.html`: `live.html` without skeleton and web fonts, `live.css`, a loading cover, the switches (`SHA_MODE`, `SHA_MODEL_BASE`, ...) | 1 | 52 kB | 12 kB |
 | Data scripts of `live.html` | 10 | 4.69 MB | 1.48 MB |
-| Modules reached from `js/live/entry.js`, byte for byte (the day files accept only the program text they were made with) | 90 | 2.75 MB | 0.90 MB |
+| Modules reached from `js/live/entry.js`, byte for byte (the day files accept only the program text they were made with) | 91 | 2.80 MB | 0.92 MB |
 | `sha_masts.json` | 1 | 12 kB | 3 kB |
 | Day files (one is read at the start) | 5 | 0.38 MB | 0.22 MB |
 | The simulator's worker (used for the other runway rule) | 1 | 7 kB | 3 kB |
 | Aircraft models, `.sfom` published as `.wasm` because the host refuses types it does not know | 9 | 5.07 MB | 4.86 MB |
-| Liveries, 512 px | 10 | 0.13 MB | 0.13 MB |
-| **All** | **127** | **13.08 MB** | 7.6 MB |
+| Liveries, 512 px, and 1024 px for an aircraft close to the camera | 126 | 3.55 MB | 3.51 MB |
+| **All** | **244** | **16.56 MB** | 11.0 MB |
 
-**Before the first picture: 102 files, 7.50 MB** (2.39 MB if the host compresses; the emulator does not), and 73 kB for the day with its aircraft. Models and liveries come when an aircraft is near.
+**Before the first picture: 103 files, 7.56 MB** (2.41 MB if the host compresses; the emulator does not), and 73 kB for the day with its aircraft. Models and liveries come when an aircraft is near.
 
-- **Which models and liveries** follows from the day plans: 4,005 movements, 68 pairs of airline and type, both runway rules. A baked airline scheme exists for 3 pairs, 68 movements: the
-  Boeing 777-300ER of China Eastern and Air China, the 787-9 of Japan Airlines.
+- **Which models and liveries** follows from the day plans: 4,005 movements, 68 pairs of airline and type, both runway rules. A baked airline scheme exists for 63 pairs, 3,983 movements
+  (`docs/phase4/liveries.md`); the other 22 movements are an EVA Air 787-10 and business jets.
 - **Where one is absent:** the neutral skin of the type, or the model's own white one, in approximate airline colours; plain white where none are known. The card says which. C919 is drawn as
   an A320. A model that does not load leaves the simple body.
 - **Limits of the host:** 255 files and 64 MB per publish, 32 MB per file, 511 files and 256 MB in all.
@@ -88,6 +88,9 @@ The first row and a last look in the emulator are from the merged code, the rest
 | Build refuses: one digit changed in each of six data scripts, or in script and `.json` alike; one character changed in a day file; a day file that is missing; a comment added to the simulator; `fetch` with a fixed or a variable address, under another name, or once more in a module that may do it once; an image address, `<img`, `XMLHttpRequest`; a missing module, a link out of the app, a file over 32 MB, an outside script | yes, each tried |
 | Identity audit over all 127 files | **64 exact hits in 6 files, exit 1**; see below |
 
+**With the painted liveries (22 December 2026, 244 files):** iPhone 15 48 of 48, 960 x 540 with the picture comparison 7 of 7 (0 of 472,320 pixels differ in the T2 view). The table above and the times below
+are from the build before.
+
 **Identity audit.** No hit in the day files, plan inputs, routes, snapshot or page. The 64 are the same in files that have been public since the fork: 50 are registrations and flight numbers in the
 captions of reference photos (`refs` in `data/brands.js` and `data/liveries/manifest.js`, which the program does not use), 5 stand elsewhere in the livery list, 7 are type names in `data/lookup.js` and comments in `js/live/lookup.js`, 2 are chance
 matches in the binary data of two models (their text headers: none). They say nothing about a flight at Hongqiao. Flagged for a look by eye because the tool cannot
@@ -110,7 +113,7 @@ machine: at load 17-23 the emulator took 33 / 37 / 96 s to the first picture, an
 
 - **Never opened in the real host or on a real phone.** Safari (JavaScriptCore) is untested; `DEVICE='iPhone 15'` is Chromium with that screen and touch. The times say nothing about real graphics hardware.
 - System fonts instead of Barlow and IBM Plex Mono: labels are a little wider.
-- Liveries of 512 px are softer than in the app (1024 or 2048 px) close to the camera.
+- Close to the camera the wide-bodies' liveries (1024 px) are softer than in the app on a laptop (2048 px).
 - With `--row 48` in a frame only 205 px high, the list tabs and the legend button overlap.
 - "Flight numbers seen on other days" is hidden in Settings, because it needs local tables.
 - The page does not update itself: a new build has to be published.

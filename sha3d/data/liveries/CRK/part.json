@@ -1,0 +1,107 @@
+{
+ "brand": "CRK",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Hong Kong Airlines",
+  "livery": "white front, red aft fuselage and fin, yellow ribbons and swirls",
+  "airlines": [
+   "CRK"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "red": [
+    "#B8181B",
+    "measured on photo 193360361 (#BB3224, hazy) and 143660552"
+   ],
+   "yellow": [
+    "#F0B928",
+    "measured on photo 143660552"
+   ],
+   "title": [
+    "#B01A20",
+    "measured on photo 193360361"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#B8181B",
+   "tail2": "#F0B928",
+   "eng": "#F6F7F7",
+   "tip": "#B8181B"
+  },
+  "refs": [
+   {
+    "curid": 193360361,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A320, starboard side"
+   },
+   {
+    "curid": 143660552,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "A320 with sharklets, port side"
+   },
+   {
+    "curid": 203968332,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A320 with sharklets, port side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Noto Sans TC (OFL), slanted, nearest free face; HONGKONG AIRLINES: Marcellus (OFL) made bolder and slanted; flower and swirls: own shapes",
+  "unknown": [
+   "the belly from below",
+   "the inboard side of the engines"
+  ],
+  "note": "The small \"Brand Hong Kong\" picture below the windows is left out.",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a320",
+   "model": "a320",
+   "painted_as": "a320",
+   "types": [
+    "a320"
+   ],
+   "icao": [
+    "A320"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CRK/a320-hi.webp",
+    "mid": "CRK/a320-mid.webp",
+    "lo": "CRK/a320-lo.webp"
+   },
+   "bytes": {
+    "hi": 94552,
+    "mid": 44238,
+    "lo": 21702
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.675,
+    "winH": 0.346,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "8567ee5d0ecac943",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

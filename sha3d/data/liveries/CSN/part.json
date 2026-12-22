@@ -1,0 +1,400 @@
+{
+ "brand": "CSN",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "China Southern Airlines",
+  "livery": "white, blue fin with the red kapok flower, three-part blue stripe below the windows",
+  "airlines": [
+   "CSN"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "fin": [
+    "#0570C6",
+    "measured on photo 147929499 (#016CC5) and 188658675 (#0996E5), between the two"
+   ],
+   "stripe": [
+    "#2276C0",
+    "measured on photo 147929499, 188658675"
+   ],
+   "navy": [
+    "#10255C",
+    "measured on photo 147929499, 188658675"
+   ],
+   "low": [
+    "#1F72B8",
+    "measured on photo 147929499, 188658675"
+   ],
+   "red": [
+    "#C0141A",
+    "measured on photo 147929499, 188658675"
+   ],
+   "title": [
+    "#0B0D12",
+    "approx (almost black on the photos)"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#0570C6",
+   "tail2": "#C0141A",
+   "eng": "#F6F7F7",
+   "tip": "#0570C6"
+  },
+  "refs": [
+   {
+    "curid": 147929499,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "737-800, starboard side"
+   },
+   {
+    "curid": 188658675,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, port side"
+   },
+   {
+    "curid": 193051877,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, starboard side"
+   },
+   {
+    "curid": 164059077,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2025,
+    "shows": "A330-300, starboard side"
+   },
+   {
+    "curid": 151153936,
+    "by": "Alec Wilson",
+    "licence": "CC BY-SA 2.0",
+    "year": 2024,
+    "shows": "737 MAX 8, starboard side"
+   },
+   {
+    "curid": 174411077,
+    "by": "Inahohara313",
+    "licence": "CC BY-SA 4.0",
+    "year": 2025,
+    "shows": "777-300ER, starboard side"
+   },
+   {
+    "curid": 196056644,
+    "by": "Tim Wu",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A321neo, starboard side"
+   },
+   {
+    "curid": 192911487,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321, starboard side"
+   },
+   {
+    "curid": 192761874,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A350-900, starboard side"
+   },
+   {
+    "curid": 204422103,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A320, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Noto Sans SC (OFL), nearest free face; CHINA SOUTHERN: Marcellus (OFL), a little bolder; the flower: own outlines",
+  "unknown": [
+   "the port side of all types but the A330",
+   "the winglets of the 737-800 (the aircraft on the photo has none)",
+   "the inboard side of the engines",
+   "the belly from below"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a320",
+   "model": "a320",
+   "painted_as": "a320",
+   "types": [
+    "a320"
+   ],
+   "icao": [
+    "A320"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CSN/a320-hi.webp",
+    "mid": "CSN/a320-mid.webp",
+    "lo": "CSN/a320-lo.webp"
+   },
+   "bytes": {
+    "hi": 75116,
+    "mid": 36522,
+    "lo": 18966
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.675,
+    "winH": 0.346,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a321",
+   "model": "a321",
+   "painted_as": "a321",
+   "types": [
+    "a321"
+   ],
+   "icao": [
+    "A321"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "CSN/a321-hi.webp",
+    "mid": "CSN/a321-mid.webp",
+    "lo": "CSN/a321-lo.webp"
+   },
+   "bytes": {
+    "hi": 74612,
+    "mid": 36470,
+    "lo": 18170
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.594,
+    "winH": 0.322,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "CSN/a321@a21n-hi.webp",
+    "mid": "CSN/a321@a21n-mid.webp",
+    "lo": "CSN/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 74236,
+    "mid": 36316,
+    "lo": 18328
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CSN/a333-hi.webp",
+    "mid": "CSN/a333-mid.webp",
+    "lo": "CSN/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 79986,
+    "mid": 40184,
+    "lo": 20690
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a359",
+   "model": "a359",
+   "painted_as": "a359",
+   "types": [
+    "a359"
+   ],
+   "icao": [
+    "A359"
+   ],
+   "pxm": 19.8,
+   "files": {
+    "hi": "CSN/a359-hi.webp",
+    "mid": "CSN/a359-mid.webp",
+    "lo": "CSN/a359-lo.webp"
+   },
+   "bytes": {
+    "hi": 110442,
+    "mid": 52854,
+    "lo": 25178
+   },
+   "frame": {
+    "L": 67.022,
+    "H": 6.506,
+    "winY": 0.628,
+    "winH": 0.529,
+    "ycM": -0.246
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CSN/b738-hi.webp",
+    "mid": "CSN/b738-mid.webp",
+    "lo": "CSN/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 73112,
+    "mid": 36094,
+    "lo": 18140
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b738@b38m",
+   "model": "b738",
+   "painted_as": "b38m",
+   "types": [
+    "b38m"
+   ],
+   "icao": [
+    "B38M"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CSN/b738@b38m-hi.webp",
+    "mid": "CSN/b738@b38m-mid.webp",
+    "lo": "CSN/b738@b38m-lo.webp"
+   },
+   "bytes": {
+    "hi": 72512,
+    "mid": 35414,
+    "lo": 17920
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.485,
+    "winH": 0.362,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b77w",
+   "model": "b77w",
+   "painted_as": "b77w",
+   "types": [
+    "b77w"
+   ],
+   "icao": [
+    "B77W"
+   ],
+   "pxm": 22.1,
+   "files": {
+    "hi": "CSN/b77w-hi.webp",
+    "mid": "CSN/b77w-mid.webp",
+    "lo": "CSN/b77w-lo.webp"
+   },
+   "bytes": {
+    "hi": 76628,
+    "mid": 38246,
+    "lo": 19440
+   },
+   "frame": {
+    "L": 74.369,
+    "H": 6.417,
+    "winY": 0.434,
+    "winH": 0.415,
+    "ycM": -0.099
+   },
+   "art": {
+    "brand": "ab2a564dab750aa7",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

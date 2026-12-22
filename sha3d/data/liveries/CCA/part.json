@@ -1,0 +1,342 @@
+{
+ "brand": "CCA",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Air China",
+  "livery": "white body with two blue lines, red phoenix on a white fin",
+  "airlines": [
+   "CCA"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "blue": [
+    "#0F3F8C",
+    "measured on photo 188757638"
+   ],
+   "belly": [
+    "#BCC0C4",
+    "measured on photo 193051794 and 189689256"
+   ],
+   "red": [
+    "#D2200F",
+    "measured on photo 188757638"
+   ],
+   "ink": [
+    "#15161A",
+    "measured on photo 188757638"
+   ],
+   "metal": [
+    "#B4B9BF",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#BCC0C4",
+   "tail": "#F6F7F7",
+   "tail2": "#D2200F",
+   "eng": "#F6F7F7",
+   "tip": "#F6F7F7",
+   "stripe": "#0F3F8C",
+   "bellyLine": -0.35
+  },
+  "refs": [
+   {
+    "curid": 188757638,
+    "by": "Mitchul Hope",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A350-900, starboard side"
+   },
+   {
+    "curid": 151782793,
+    "by": "Bahnfrend",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "A350-900, starboard side"
+   },
+   {
+    "curid": 193047066,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "737-800, starboard side"
+   },
+   {
+    "curid": 193051794,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A330-300, starboard side"
+   },
+   {
+    "curid": 189689256,
+    "by": "Sg1959",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "777-300ER, starboard side"
+   },
+   {
+    "curid": 202587391,
+    "by": "Benlisquare",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "A321neo, port side"
+   },
+   {
+    "curid": 196276158,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "C919, starboard side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "AIR CHINA and the phoenix are our own paths. Chinese title (the handwritten one, with the traditional forms of the second to fourth character): Liu Jian Mao Cao, Zhi Mang Xing and Long Cang (all OFL), per character the nearest free face",
+  "unknown": [
+   "the A330-200: places taken from the A330-300"
+  ],
+  "note": "the name on the underside of the wings and the aircraft type on the tail are left out",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a320",
+   "model": "a320",
+   "painted_as": "a320",
+   "types": [
+    "a320"
+   ],
+   "icao": [
+    "C919"
+   ],
+   "pxm": 35.9,
+   "files": {
+    "hi": "CCA/a320-hi.webp",
+    "mid": "CCA/a320-mid.webp",
+    "lo": "CCA/a320-lo.webp"
+   },
+   "bytes": {
+    "hi": 64398,
+    "mid": 32638,
+    "lo": 17392
+   },
+   "frame": {
+    "L": 38.271,
+    "H": 4.141,
+    "winY": 0.675,
+    "winH": 0.346,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "CCA/a321@a21n-hi.webp",
+    "mid": "CCA/a321@a21n-mid.webp",
+    "lo": "CCA/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 64196,
+    "mid": 32448,
+    "lo": 17036
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CCA/a333-hi.webp",
+    "mid": "CCA/a333-mid.webp",
+    "lo": "CCA/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 71904,
+    "mid": 36846,
+    "lo": 19446
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a333@a332",
+   "model": "a333",
+   "painted_as": "a332",
+   "types": [
+    "a332"
+   ],
+   "icao": [
+    "A332"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CCA/a333@a332-hi.webp",
+    "mid": "CCA/a333@a332-mid.webp",
+    "lo": "CCA/a333@a332-lo.webp"
+   },
+   "bytes": {
+    "hi": 70844,
+    "mid": 36084,
+    "lo": 19540
+   },
+   "frame": {
+    "L": 58.247,
+    "H": 5.638,
+    "winY": 1.069,
+    "winH": 0.46,
+    "ycM": 0.27
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a359",
+   "model": "a359",
+   "painted_as": "a359",
+   "types": [
+    "a359"
+   ],
+   "icao": [
+    "A359"
+   ],
+   "pxm": 19.8,
+   "files": {
+    "hi": "CCA/a359-hi.webp",
+    "mid": "CCA/a359-mid.webp",
+    "lo": "CCA/a359-lo.webp"
+   },
+   "bytes": {
+    "hi": 98806,
+    "mid": 47776,
+    "lo": 23382
+   },
+   "frame": {
+    "L": 67.022,
+    "H": 6.506,
+    "winY": 0.628,
+    "winH": 0.529,
+    "ycM": -0.246
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CCA/b738-hi.webp",
+    "mid": "CCA/b738-mid.webp",
+    "lo": "CCA/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 68148,
+    "mid": 34134,
+    "lo": 17514
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b77w",
+   "model": "b77w",
+   "painted_as": "b77w",
+   "types": [
+    "b77w"
+   ],
+   "icao": [
+    "B77W"
+   ],
+   "pxm": 22.1,
+   "files": {
+    "hi": "CCA/b77w-hi.webp",
+    "mid": "CCA/b77w-mid.webp",
+    "lo": "CCA/b77w-lo.webp"
+   },
+   "bytes": {
+    "hi": 66510,
+    "mid": 34344,
+    "lo": 17842
+   },
+   "frame": {
+    "L": 74.369,
+    "H": 6.417,
+    "winY": 0.434,
+    "winH": 0.415,
+    "ycM": -0.099
+   },
+   "art": {
+    "brand": "0d7b067e7bf5dd48",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

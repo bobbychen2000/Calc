@@ -45,7 +45,7 @@ const s2l = (v) => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
 export function linearLivery(L) {
   if (L._lin) return L._lin;
   const c = (a) => a.map(s2l);
-  L._lin = { top: c(L.top), belly: c(L.belly), tail: c(L.tail), tail2: c(L.tail2), eng: c(L.eng), stripe: [s2l(L.stripe[0]), s2l(L.stripe[1]), s2l(L.stripe[2]), L.stripe[3]] };
+  L._lin = { top: c(L.top), belly: c(L.belly), tail: c(L.tail), tail2: c(L.tail2), eng: c(L.eng), tip: L.tip ? c(L.tip) : null, stripe: [s2l(L.stripe[0]), s2l(L.stripe[1]), s2l(L.stripe[2]), L.stripe[3]] };
   Object.defineProperty(L, '_lin', { enumerable: false });
   return L._lin;
 }

@@ -1,0 +1,212 @@
+{
+ "brand": "DKH",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Juneyao Air",
+  "livery": "white, dark red fin and engines with the round gold phoenix emblem",
+  "since": 2018,
+  "airlines": [
+   "DKH"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "red": [
+    "#760F2C",
+    "measured on photo 192850715 (#A3344F, in haze), set darker because the renderer lightens it"
+   ],
+   "gold": [
+    "#D6AB72",
+    "measured on photo 192850715"
+   ],
+   "title": [
+    "#84102F",
+    "measured on photo 192850715, set darker as the fin"
+   ],
+   "ribbon": [
+    "#C49A66",
+    "approx (metallic gold: from brown in the shade to #D2B38E in the sun on photo 147587668)"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#760F2C",
+   "tail2": "#D6AB72",
+   "eng": "#760F2C",
+   "tip": "#760F2C"
+  },
+  "refs": [
+   {
+    "curid": 192850715,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "A321, starboard side"
+   },
+   {
+    "curid": 143661471,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "A321, port side"
+   },
+   {
+    "curid": 164028137,
+    "by": "kitmasterbloke",
+    "licence": "CC BY 2.0",
+    "year": 2025,
+    "shows": "A321neo, port side"
+   },
+   {
+    "curid": 147587668,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "787-9 with the ribbon, port side"
+   },
+   {
+    "curid": 147587669,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "787-9 with the ribbon, starboard side"
+   },
+   {
+    "curid": 202582615,
+    "by": "Benlisquare",
+    "licence": "CC BY-SA 4.0",
+    "year": 2026,
+    "shows": "787-9 with the ribbon, port side"
+   },
+   {
+    "curid": 193048471,
+    "by": "4300streetcar",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "787-9 with another design aft, starboard side"
+   },
+   {
+    "curid": 143670184,
+    "by": "Windmemories",
+    "licence": "CC BY-SA 4.0",
+    "year": 2024,
+    "shows": "787-9 with a third design aft, port side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: ZCOOL XiaoWei (OFL) made bolder and wider, nearest free face; JUNEYAO AIR: Marcellus (OFL) made bolder; the emblem: own shapes, simplified",
+  "unknown": [
+   "the belly from below"
+  ],
+  "note": "The 787-9s wear different pictures on the aft fuselage (ribbon, flowers and others); the ribbon is drawn for all of them.",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321",
+   "model": "a321",
+   "painted_as": "a321",
+   "types": [
+    "a321"
+   ],
+   "icao": [
+    "A321"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "DKH/a321-hi.webp",
+    "mid": "DKH/a321-mid.webp",
+    "lo": "DKH/a321-lo.webp"
+   },
+   "bytes": {
+    "hi": 68610,
+    "mid": 34350,
+    "lo": 17210
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.594,
+    "winH": 0.322,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "10aeb5a20c7d94c2",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a321@a21n",
+   "model": "a321",
+   "painted_as": "a21n",
+   "types": [
+    "a21n"
+   ],
+   "icao": [
+    "A21N"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "DKH/a321@a21n-hi.webp",
+    "mid": "DKH/a321@a21n-mid.webp",
+    "lo": "DKH/a321@a21n-lo.webp"
+   },
+   "bytes": {
+    "hi": 68304,
+    "mid": 34098,
+    "lo": 17434
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.596,
+    "winH": 0.318,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "10aeb5a20c7d94c2",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b788@b789",
+   "model": "b788",
+   "painted_as": "b789",
+   "types": [
+    "b789"
+   ],
+   "icao": [
+    "B789"
+   ],
+   "pxm": 24.5,
+   "files": {
+    "hi": "DKH/b788@b789-hi.webp",
+    "mid": "DKH/b788@b789-mid.webp",
+    "lo": "DKH/b788@b789-lo.webp"
+   },
+   "bytes": {
+    "hi": 105866,
+    "mid": 50784,
+    "lo": 25416
+   },
+   "frame": {
+    "L": 62.771,
+    "H": 5.817,
+    "winY": 0.72,
+    "winH": 0.475,
+    "ycM": -0.024
+   },
+   "art": {
+    "brand": "10aeb5a20c7d94c2",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

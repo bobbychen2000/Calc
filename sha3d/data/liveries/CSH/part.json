@@ -1,0 +1,261 @@
+{
+ "brand": "CSH",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Shanghai Airlines",
+  "livery": "red sweep and tail, white crane",
+  "airlines": [
+   "CSH"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F8",
+    "approx"
+   ],
+   "red": [
+    "#D0342B",
+    "measured on photo: mean of four aircraft"
+   ],
+   "line": [
+    "#4A1512",
+    "measured on photo"
+   ],
+   "black": [
+    "#1B1A1C",
+    "measured on photo"
+   ],
+   "grey": [
+    "#BEC3C8",
+    "approx: the belly is light grey, its exact tone lies in the shade on every photo"
+   ],
+   "cowl": [
+    "#E3E6E8",
+    "approx"
+   ],
+   "mark": [
+    "#7F8790",
+    "approx"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F8",
+   "belly": "#BEC3C8",
+   "tail": "#D0342B",
+   "tail2": "#F6F7F8",
+   "eng": "#E3E6E8",
+   "tip": "#D0342B",
+   "stripe": "#D0342B",
+   "bellyLine": -0.3
+  },
+  "refs": [
+   {
+    "curid": 204090548,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "737-800, starboard side"
+   },
+   {
+    "curid": 204090549,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "737-800, port side"
+   },
+   {
+    "curid": 180545143,
+    "by": "S5A-0043",
+    "licence": "CC BY 4.0",
+    "year": 2025,
+    "shows": "787-9, port side"
+   },
+   {
+    "curid": 193852818,
+    "by": "BWard 1997",
+    "licence": "CC BY 4.0",
+    "year": 2026,
+    "shows": "787-9, port side from ahead"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: our own brush strokes after the lettering on the aircraft; English title: our own square capitals after the lettering on the aircraft, about a tenth taller than there because the texture blurs them; the crane is our own drawing",
+  "unknown": [
+   "the starboard side of the 787",
+   "how the red band runs under the wing",
+   "the titles of the 737 MAX (placed as on the 737-800; seen on a small picture only)"
+  ],
+  "note": "the A321 and A330 of the airline are painted in the colours of China Eastern, after three aircraft photographed from 2024 to 2026 (Commons pages 143663904, 191959255 and 202588228). The photos name China Eastern or no airline; that these aircraft belong to Shanghai Airlines comes from the Commons categories Airbus A330-300, Airbus A330-200 and Airbus A321 of Shanghai Airlines, which hold them (Commons lists them as current China Eastern aircraft as well)",
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321",
+   "model": "a321",
+   "painted_as": "a321",
+   "types": [
+    "a321"
+   ],
+   "icao": [
+    "A321"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "CSH/a321-hi.webp",
+    "mid": "CSH/a321-mid.webp",
+    "lo": "CSH/a321-lo.webp"
+   },
+   "bytes": {
+    "hi": 53714,
+    "mid": 27542,
+    "lo": 14192
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.594,
+    "winH": 0.322,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "9a1ff78391e08e3f",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "CSH/a333-hi.webp",
+    "mid": "CSH/a333-mid.webp",
+    "lo": "CSH/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 60914,
+    "mid": 31600,
+    "lo": 17010
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "9a1ff78391e08e3f",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b738",
+   "model": "b738",
+   "painted_as": "b738",
+   "types": [
+    "b738"
+   ],
+   "icao": [
+    "B738"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CSH/b738-hi.webp",
+    "mid": "CSH/b738-mid.webp",
+    "lo": "CSH/b738-lo.webp"
+   },
+   "bytes": {
+    "hi": 104348,
+    "mid": 50570,
+    "lo": 24340
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.457,
+    "winH": 0.35,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "9a1ff78391e08e3f",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b738@b38m",
+   "model": "b738",
+   "painted_as": "b38m",
+   "types": [
+    "b38m"
+   ],
+   "icao": [
+    "B38M"
+   ],
+   "pxm": 36.1,
+   "files": {
+    "hi": "CSH/b738@b38m-hi.webp",
+    "mid": "CSH/b738@b38m-mid.webp",
+    "lo": "CSH/b738@b38m-lo.webp"
+   },
+   "bytes": {
+    "hi": 103624,
+    "mid": 49506,
+    "lo": 24110
+   },
+   "frame": {
+    "L": 39.421,
+    "H": 3.955,
+    "winY": 0.485,
+    "winH": 0.362,
+    "ycM": 0.0
+   },
+   "art": {
+    "brand": "9a1ff78391e08e3f",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "b788@b789",
+   "model": "b788",
+   "painted_as": "b789",
+   "types": [
+    "b789"
+   ],
+   "icao": [
+    "B789"
+   ],
+   "pxm": 24.5,
+   "files": {
+    "hi": "CSH/b788@b789-hi.webp",
+    "mid": "CSH/b788@b789-mid.webp",
+    "lo": "CSH/b788@b789-lo.webp"
+   },
+   "bytes": {
+    "hi": 93926,
+    "mid": 46006,
+    "lo": 23318
+   },
+   "frame": {
+    "L": 62.771,
+    "H": 5.817,
+    "winY": 0.72,
+    "winH": 0.475,
+    "ycM": -0.024
+   },
+   "art": {
+    "brand": "9a1ff78391e08e3f",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}

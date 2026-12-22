@@ -1,0 +1,142 @@
+{
+ "brand": "AMU",
+ "generator": "tools/liveries/bake.py",
+ "facts": {
+  "name": "Air Macau",
+  "livery": "white, dark purple fin with the white dove and red petals, purple engines",
+  "airlines": [
+   "AMU"
+  ],
+  "colors": {
+   "white": [
+    "#F6F7F7",
+    "approx"
+   ],
+   "purple": [
+    "#30245C",
+    "approx (between #211B3C on photo 81422420 in dull light and #5F4B5F on photo 84785817 in the sun, through a pane)"
+   ],
+   "red": [
+    "#C62636",
+    "approx (between #9A2E37 on photo 81422420 in dull light and #EC593D on photo 84785817 in the sun, through a pane)"
+   ],
+   "title": [
+    "#2A2150",
+    "measured on photo 81422420"
+   ]
+  },
+  "runtime": {
+   "top": "#F6F7F7",
+   "belly": "#F6F7F7",
+   "tail": "#30245C",
+   "tail2": "#C62636",
+   "eng": "#30245C",
+   "tip": "#30245C"
+  },
+  "refs": [
+   {
+    "curid": 81422420,
+    "by": "Melv_L - MACASR",
+    "licence": "CC BY-SA 2.0",
+    "year": 2019,
+    "shows": "A321 with sharklets, starboard side"
+   },
+   {
+    "curid": 146205965,
+    "by": "Bahnfrend",
+    "licence": "CC BY-SA 4.0",
+    "year": 2023,
+    "shows": "A321 with sharklets, starboard side, at night"
+   },
+   {
+    "curid": 84785817,
+    "by": "LN9267",
+    "licence": "CC BY-SA 4.0",
+    "year": 2019,
+    "shows": "A321 with sharklets, port side"
+   }
+  ],
+  "evidence": {
+   "layout": "measured on photo",
+   "titles": "measured on photo",
+   "tail": "measured on photo"
+  },
+  "lettering": "Chinese title: Noto Serif TC (OFL), slanted, nearest free face; AIR MACAU: Marcellus (OFL) made bolder and slanted; airmacau.com.mo: Open Sans Italic (OFL); the dove: own shape",
+  "unknown": [
+   "an A330 of this airline (no photo found; the A321 scheme is used)",
+   "whether airmacau.com.mo is also on the port side",
+   "whether the scheme changed after 2023",
+   "the belly from below",
+   "the inboard side of the engines"
+  ],
+  "cargo": false
+ },
+ "bakes": [
+  {
+   "bake": "a321",
+   "model": "a321",
+   "painted_as": "a321",
+   "types": [
+    "a321"
+   ],
+   "icao": [
+    "A321"
+   ],
+   "pxm": 32.7,
+   "files": {
+    "hi": "AMU/a321-hi.webp",
+    "mid": "AMU/a321-mid.webp",
+    "lo": "AMU/a321-lo.webp"
+   },
+   "bytes": {
+    "hi": 65580,
+    "mid": 32960,
+    "lo": 16636
+   },
+   "frame": {
+    "L": 44.517,
+    "H": 4.141,
+    "winY": 0.594,
+    "winH": 0.322,
+    "ycM": -0.0
+   },
+   "art": {
+    "brand": "5f38853ea747d1b0",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
+   "bake": "a333",
+   "model": "a333",
+   "painted_as": "a333",
+   "types": [
+    "a333"
+   ],
+   "icao": [
+    "A333"
+   ],
+   "pxm": 20.1,
+   "files": {
+    "hi": "AMU/a333-hi.webp",
+    "mid": "AMU/a333-mid.webp",
+    "lo": "AMU/a333-lo.webp"
+   },
+   "bytes": {
+    "hi": 68244,
+    "mid": 35244,
+    "lo": 18842
+   },
+   "frame": {
+    "L": 63.05,
+    "H": 5.667,
+    "winY": 1.101,
+    "winH": 0.446,
+    "ycM": 0.256
+   },
+   "art": {
+    "brand": "5f38853ea747d1b0",
+    "shared": "8d33866dcac26098"
+   }
+  }
+ ]
+}
