@@ -6,7 +6,8 @@
   edge      taxiway edge lines (double yellow), followed on NAIP 2024 from their strongest points on; the SFO Museum taxiway outline only tells
             edge lines from other lines
   leadin    stand lead-in lines by stand name (data/sfo_stands.json), on the paint where aircraft and shadows leave it visible
-  stripes   the yellow bars across the paved shoulders outside the edge lines (centre, direction, length, width), one by one from NAIP 2024
+  bars      the yellow bars across the paved shoulders outside the edge lines (centre, direction, length, width), one by one from NAIP 2024
+  holds     runway hold lines seen on NAIP 2024 that data/sfo_details.json does not have
 Per line: pts (world x, z; metres; at most 1.5 cm from the fitted curve), inf = [from, to] stretches (metres along) where NAIP shows no paint:
 short gaps (patches, dirt, parked aircraft, hold bars) and everything built after May 2024. All else is observed.
 Measured with tools/markings/measure_lines.py. Needs refs/cache/naip and refs/cache/osm (tools/imagery, tools/xcheck).
@@ -21,7 +22,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint import Paint, ROOT, Walker, arc, fit, resample, ridge_points, tangents, thin, _len, X0, Z0, RES
-import net as N, corners as K, finish as F
+import net as N, corners as K, finish as F, last
 
 DATA = os.path.join(ROOT, 'data'); load = lambda n: json.load(open(os.path.join(DATA, n)))
 # NAIP 2024 (20 May 2024) shows taxiways A / B torn up here; OSM has the finished lines (drawn on the 2025 San Francisco orthoimagery): they count as mapped
@@ -222,7 +223,7 @@ def edge_lines(P, C, L, tw, ap, outline, log):
 
 def main():
     t0 = time.time(); log = lambda *a: print('%5.1f' % (time.time() - t0), *a, flush=True);
-    if '--write' in sys.argv: D = pickle.load(open(sys.argv[sys.argv.index('--write') + 1], 'rb')); return write(D['C'], D['E'], D['S'], D['bars'], log)      # the files again from a --debug file
+    if '--write' in sys.argv: D = pickle.load(open(sys.argv[sys.argv.index('--write') + 1], 'rb')); return write(D['C'], D['E'], D['S'], D['bars'], D['holds'], log)      # the files again from a --debug file
     P = Paint(); tw, rw, ap, gone, D = shapes(); outline = tw.boundary; from shapely.prepared import prep; pg = prep(gone)
     holds = [LineString([h['a'], h['b']]) for h in D['holds']]; HT = STRtree(holds)
     K.HOLDS[:] = [(np.array(h['a'], float), np.array(h['b'], float)) for h in D['holds']]
@@ -250,7 +251,7 @@ def main():
     if '--finish' in sys.argv: C, S, E, O = pickle.load(open(stage, 'rb'))
     else: K.take(P, [r['c'] for r in C + S]); E, O = edge_lines(P, C, L, tw, ap, outline, log); pickle.dump((C, S, E, O), open(stage, 'wb'))
     EJ = JOIN; K.take(P, [r['c'] for r in C + S])
-    A, O = F.edge_after_all(P, O, C, outline, stripes); E += A; N.join(E, log, corners=True, Lc=0, **EJ); E = F.run(P, E, log, C + S, unary_union([Polygon(r['ring']).buffer(3) for r in D['pavementRetired'] + D['pavementRetiredParts'] if r.get('ring')] + [LineString(r['trace']).buffer(18) for r in D['centerlineRetired'] if r.get('trace')]))
+    A, O = F.edge_after_all(P, O, C, outline, stripes); E += A; N.join(E, log, corners=True, Lc=0, **EJ); zone = unary_union([Polygon(r['ring']).buffer(3) for r in D['pavementRetired'] + D['pavementRetiredParts'] if r.get('ring')] + [LineString(r['trace']).buffer(18) for r in D['centerlineRetired'] if r.get('trace')]); E = F.run(P, E, log, C + S, zone)
     # what is left and runs into a centre line is a line to taxi on: lead-on and lead-off lines, crossings, lead-in lines without a stand in the data
     keep = []; O = [r for r in O if len(r['c']) >= 15 and not r.get('closed')]
     for _ in range(3):
@@ -270,12 +271,12 @@ def main():
         if not new: break
     left = reroute(S, keep + O, log); O = [r for r in O if any(r is x for x in left)]; keep = [r for r in keep if any(r is x for x in left)]; C += keep; N.drop_doubles(C); N.join(C, log, others=S, near=5.0); onward(P, S, C, E, O, log); N.join(S, log, others=C, near=5.0); unkink(S); trim(P, C)
     C = [r for r in C if len(r['c']) >= 14 or r['ends'][0] is not None and r['ends'][1] is not None]
-    F.lead_on_ends(P, C, log)
+    F.lead_on_ends(P, C, log); found = last.run(P, C, S, E, zone, [(np.array(h['a'], float), np.array(h['b'], float)) for h in D['holds']], yellow, log); log('hold lines that are not in the hold data: %s' % [h['p'] for h in found])
     log('centre lines %d, %.1f km (%d found on the picture only, %.1f km)' % (len(C), sum(len(r['c']) for r in C) / 1000, len(keep), sum(len(r['c']) for r in keep) / 1000))
     log('edge lines %d, %.1f km; other lines %d, %.1f km' % (len(E), sum(len(r['c']) for r in E) / 1000, len(O), sum(len(r['c']) for r in O) / 1000))
-    bars = stripes(P, E); log('bars across the shoulders: %d' % len(bars))
-    if '--debug' in sys.argv: pickle.dump({'C': C, 'S': S, 'E': E, 'O': O, 'bars': bars}, open(sys.argv[sys.argv.index('--debug') + 1], 'wb'))
-    write(C, E, S, bars, log)
+    last.settle(P, E, stripes(P, E), log); bars = stripes(P, E); log('bars across the shoulders: %d' % len(bars))
+    if '--debug' in sys.argv: pickle.dump({'C': C, 'S': S, 'E': E, 'O': O, 'bars': bars, 'holds': found}, open(sys.argv[sys.argv.index('--debug') + 1], 'wb'))
+    write(C, E, S, bars, found, log)
 
 
 def onward(P, S, C, E, O, log=print):
@@ -354,7 +355,7 @@ def stripes(P, E):
     return out
 
 
-def write(C, E, S, bars, log):
+def write(C, E, S, bars, holds, log):
     def line(r, tol=0.005):
         c = np.vstack([r['c'], r['c'][:1]]) if r.get('closed') else r['c']; keep = np.r_[True, np.hypot(*np.diff(c, axis=0).T) > 0.05]; keep[-1] = True; c = c[keep]
         if len(c) > 2 and np.hypot(*(c[-1] - c[-2])) < 0.05: c = np.delete(c, -2, 0)
@@ -379,8 +380,8 @@ def write(C, E, S, bars, log):
     cl, ed = [line(r) for r in sorted(C, key=lambda r: tuple(r['c'][0]))], [line(r) for r in sorted(E, key=lambda r: tuple(r['c'][0]))]; km = lambda L: round(sum(len(r['c']) for r in L) / 1000, 1)
     J = {'frame': 'world x east, z south, metres (js/geo.js)', 'built_by': 'tools/markings/build_markings.py',
          'sources': 'position of the lines: USDA NAIP 2024 (public domain, 20 May 2024, 0.6 m, resampled to 0.5 m); which lines exist and what they join: OpenStreetMap contributors (ODbL), SFO Museum taxiway outlines (CDLA-Permissive-1.0)',
-         'note': "obs = share of the line NAIP 2024 shows; inf = [from, to] stretches in metres along the line that are inferred. Widths and spacing are drawn by js/live/markings.js (FAA AC 150/5340-1M). bars = yellow bars across the paved shoulders [x, z at the edge line, direction x, z, length]",
-         'km': {'centre': km(C), 'edge': km(E), 'leadin': km(S)}, 'centre': cl, 'edge': ed, 'leadin': {r['stand']: line(r)['pts'] for r in S}, 'leadinObs': {r['stand']: line(r)['obs'] for r in S}, 'bars': bars}
+         'note': "obs = share of the line NAIP 2024 shows; inf = [from, to] stretches in metres along the line that are inferred. Widths and spacing are drawn by js/live/markings.js (FAA AC 150/5340-1M). bars = yellow bars across the paved shoulders [x, z at the edge line, direction x, z, length]; holds = runway hold lines that data/sfo_details.json does not have",
+         'km': {'centre': km(C), 'edge': km(E), 'leadin': km(S)}, 'centre': cl, 'edge': ed, 'leadin': {r['stand']: line(r)['pts'] for r in S}, 'leadinObs': {r['stand']: line(r)['obs'] for r in S}, 'bars': bars, 'holds': holds}
     t = json.dumps(J, separators=(',', ':')); open(os.path.join(DATA, 'sfo_markings.json'), 'w').write(t); open(os.path.join(DATA, 'sfo_markings.js'), 'w').write('// generated by tools/markings/build_markings.py - ODbL 1.0: contains information from OpenStreetMap (c) OpenStreetMap contributors; lines measured on USDA NAIP 2024 (public domain); see docs/ATTRIBUTION.md\nexport const SFO_MARKINGS = ' + t + ';\n')
     log('data/sfo_markings: centre %d lines, edge %d, lead-in %d, bars %d; %d points, %d kB' % (len(cl), len(ed), len(S), len(bars), sum(len(l['pts']) for l in cl + ed), len(t) // 1024))
 

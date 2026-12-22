@@ -37,7 +37,7 @@ def load(old):
         C = [np.array(c) for c, m in zip(D['centerlines'], D['centerlineMeta']) if m.get('drawn', True)]; return C, [np.array(e) for e in D['edges']], [np.array(s['leadin']) for s in S['stands'] if s.get('leadin') and len(s['leadin']) > 1], D['holds']
     M = json.load(open(os.path.join(ROOT, 'data', 'sfo_markings.json'))); D = json.load(open(os.path.join(ROOT, 'data', 'sfo_details.json')))
     cl = lambda l: np.array(l['pts'] + l['pts'][:1] if l.get('closed') else l['pts'])
-    return [cl(l) for l in M['centre']], [cl(l) for l in M['edge']], [np.array(l) for l in M['leadin'].values()], M.get('holds') or D['holds']
+    return [cl(l) for l in M['centre']], [cl(l) for l in M['edge']], [np.array(l) for l in M['leadin'].values()], D['holds'] + M.get('holds', [])
 
 
 def corners(c):

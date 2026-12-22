@@ -303,7 +303,7 @@ def straight_gaps(P, E, C, log):
 
 
 def shortcuts(P, E, log):
-    """a detour over a bar where the paint also goes straight"""
+    """a detour over a bar where the paint also goes straight on (without a corner: a bar inside an island also leads from one side to the other)"""
     n = 0
     for r in E:
         i = 0
@@ -311,7 +311,7 @@ def shortcuts(P, E, log):
             c = r['c']; s = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; hit = False
             for j in range(min(len(c) - 1, i + 30), i + 5, -1):
                 h = float(np.hypot(*(c[j] - c[i])))
-                if 3.5 < h < 17 and s[j] - s[i] > 1.25 * h + 1.0 and painted(P, c[i], c[j]) > 0.75 and np.median(N.contrast(P, resample(np.array([c[i], c[j]]), 0.5), along=0.6)) > 0.4 * np.median(N.contrast(P, c[i:j + 1], along=0.6)):
+                if 3.5 < h < 17 and s[j] - s[i] > 1.25 * h + 1.0 and painted(P, c[i], c[j]) > 0.75 and np.median(N.contrast(P, resample(np.array([c[i], c[j]]), 0.5), along=0.6)) > 0.4 * np.median(N.contrast(P, c[i:j + 1], along=0.6)) and max(turn(c[i] - c[max(0, i - 4)], c[j] - c[i]), turn(c[j] - c[i], c[min(len(c) - 1, j + 4)] - c[j])) < 45:
                     w = resample(np.array([c[i], c[j]]), 1.0)[1:-1]; m = len(w); r['c'] = np.vstack([c[:i + 1], w, c[j:]]); r['w'] = np.r_[np.asarray(r['w'])[:i + 1], np.full(m, 0.6), np.asarray(r['w'])[j:]]; r['obs'] = np.r_[np.asarray(r['obs'], bool)[:i + 1], np.ones(m, bool), np.asarray(r['obs'], bool)[j:]]; n += 1; hit = True; break
             i += 1
     log('detours over bars taken out: %d' % n)

@@ -134,7 +134,7 @@ export function buildMarkings(details, M = SFO_MARKINGS) {
   const meta = M ? [] : details.centerlineMeta || [];
   for (let i = 0; i < cl.length; i++) if (!meta[i] || meta[i].drawn !== false) R.line(cl[i], 3 * IN, YEL, 1);
   // runway holding positions + enhanced centerline + painted holding position signs
-  for (const h of details.holds || []) {
+  for (const h of [...details.holds || [], ...M && M.holds || []]) {
     const u = h.dir, n = [-u[1], u[0]]; // u points toward the runway
     const a = h.a, b = h.b; const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
