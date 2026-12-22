@@ -43,8 +43,9 @@ export class Scraps {
             const d = clamp(s.r.add(nz.mul(float(1.0).sub(s.r.mul(0.65))).mul(1.5)), 0.0, 1.0).mul(smoothstep(0.0, 0.12, s.r)).toVar(); const e = d.mul(sg).toVar(), st = exp(e.mul(dt).negate()).toVar();
             // optical depths of this cloud towards the Sun (s.g = exp(-SUN_K x that of the unit volume)) and towards the zenith (s.b, UP_K); up = height in the cloud
             const ts = log(max(s.g, 0.004)).div(-SUN_K).mul(half).mul(sg).toVar(), tu = log(max(s.b, 0.004)).div(-UP_K).mul(half).mul(sg).toVar(), up = q.y;
-            // Sun: forward peak, light scattered a few times, many times. Sky: from above through the cloud over the point, a little from the sides. Ground: at the base
-            const J = sunL.mul(p1.mul(exp(ts.negate())).add(p2.mul(exp(ts.mul(-0.5)))).add(exp(ts.mul(-0.3)).mul(0.03))).add(U.skyUp.mul(exp(tu.mul(-0.9)).mul(up.mul(0.35).add(0.4)).add(0.05))).add(U.ground.mul(float(1.0).sub(up).mul(0.2).add(0.08)).add(U.skyFloor.mul(0.5))).add(U.flashCol.mul(U.flash.w).mul(0.4));
+            // Sun: forward peak, light scattered a few times, many times (diffuse: falls off as 1 / (1 + a tau), not as an exponential). Sky: from above through
+            // the cloud over the point, direct and diffuse. Ground: at the base
+            const J = sunL.mul(p1.mul(exp(ts.negate())).add(p2.mul(exp(ts.mul(-0.5)))).add(float(0.036).div(ts.mul(0.26).add(1.0)))).add(U.skyUp.mul(exp(tu.mul(-0.9)).mul(up.mul(0.45).add(0.24)).add(float(0.17).div(tu.mul(0.11).add(1.0))))).add(U.ground.mul(float(1.0).sub(up).mul(0.12).add(0.08)).add(U.skyFloor.mul(0.5))).add(U.flashCol.mul(U.flash.w).mul(0.4));
             col.addAssign(J.mul(Tv).mul(float(1.0).sub(st))); Tv.mulAssign(st); If(Tv.lessThan(0.004), () => { Break(); });
           });
         });

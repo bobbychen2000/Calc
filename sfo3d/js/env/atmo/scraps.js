@@ -18,9 +18,9 @@ import { DIR_S, DIR_T } from '../../geo.js';
 export const SCRAP_MAX = 2;                                  // layers drawn this way at once (map channels)
 export const VOL = { K: 5, NX: 72, NY: 32, NZ: 72 };         // shapes and voxels of one (x, up, z)
 export const MAP_N = 2048, KEEP_N = 256, KEEP_W = 44000;     // cover map of a tile, keep-out map (texels, width m)
-// extinction per metre at full density: 1.5 LWC / (rho r): cumulus fractus 0.12 g/m3 and 6 um drops -> 0.030 (I), denser cells of a SCT layer 0.2 g/m3 and 8 um -> 0.0375
+// extinction per metre at full density: 1.5 LWC / (rho r): cumulus fractus 0.15 g/m3 and 6 um drops -> 0.0375, thinned a little: 0.036 (I), denser cells of a SCT layer 0.2 g/m3 and 8 um -> 0.0375
 const KIND = {
-  FEW: { tile: 36000, sigma: 0.030, w: [130, 440], ratio: [0.26, 0.42], hMax: 150, keep: true, groups: 8, per: [3, 5], spread: 750 },
+  FEW: { tile: 36000, sigma: 0.036, w: [130, 440], ratio: [0.26, 0.42], hMax: 150, keep: true, groups: 8, per: [3, 5], spread: 750 },
   SCT: { tile: 20000, sigma: 0.034, w: [420, 1100], ratio: [0.24, 0.38], hMax: 320, keep: false, cell: 950 },
 };
 // ------------------------------------------------------------------------------------------------ keep-out

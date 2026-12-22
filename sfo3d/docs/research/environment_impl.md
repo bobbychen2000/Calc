@@ -1370,9 +1370,10 @@ Satellite and airport do not agree everywhere; the airport's observation is draw
   where a cloud meets a hill or an aircraft). The same columns, as a map, give the shadow, the reflection in the water and the light probe.
 - Steps per ray: 14 for a cloud far away, up to 36 close by and inside (14 m apart, or 1 % of the distance); the noise is blurred to match the step within 1.5-4 km.
   With a fixed 14 the slices of the noise showed as combs and smears.
-- Shading: the Sun dies away with the depth towards it, the sky's light with the depth towards the zenith, the ground lights the base a little. Extinction of
-  FEW 0.030 / m (I: 0.12 g/m3 in droplets of 6 µm, cumulus fractus). Undersides are ragged, not one level.
-  sRGB levels, sunlit top -> base (M): seen from the side 217 -> 201-189 (first version 216 -> 210), from below 213 -> 188 (209 -> 207).
+- Shading: the Sun dies away with the depth towards it, the sky's light with the depth towards the zenith; the diffuse part of both falls off as 1 / (1 + a τ), as in
+  a layer that scatters without absorbing, not as an exponential (which made the bases of SCT008 almost black). The ground lights the base a little. Extinction of
+  FEW 0.036 / m (I: 0.15 g/m3 in droplets of 6 µm, cumulus fractus). Undersides are ragged, not one level.
+  sRGB levels, sunlit top -> base (M): FEW from the side 220 -> 203 (first version 216 -> 210), from below 218 -> 194 (209 -> 207); SCT008 191 -> 123-131 (185 -> 160).
 - CB and TCU are not fair-weather scraps: they keep the sheet of 10.1 (gate A-SCR, `SCT030CB`, `FEW035TCU`).
 - FEW: 33 scraps of 140-440 m in eight groups per 36 km. 24-26 are drawn at a time; together they cover under 0.1 % of the sky from the
   airport: the least that "FEW" allows (FMH-1: more than none, up to 2/8), because the satellite shows nothing larger. SCT: 441 clouds per
