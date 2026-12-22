@@ -19,7 +19,7 @@ const s = { ease: 'smooth' }, ss = { ease: 'smoother' }, x = { ease: 'expo' }, l
 const slow = { px: 7, shutter: 0.45, max: 24, fan: 5 }, fast = { px: 10, shutter: 0.38, max: 12, fan: 5 }, streak = { px: 13, shutter: 0.35, max: 8, fan: 5 };
 // ================================================================ I. gate G13, 0-14.5 (the bridges are away, the last vehicles gone)
 shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [1, [-26.4, 2.8, 9.7], s], [4.5, [-20.5, 4.6, 5], ss]), fov: K([0, 20], [1, 21, s], [4.5, 48, ss]) });
-shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58.3, 7.2, 2.6]], [1.75, [-58.3, 7.2, 2.6]], [2.5, [-68.5, 12.5, 0], x]), fov: K([0, 8.4], [1.75, 7.6], [2.5, 21, x], [3.5, 22]) });
+shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58.3, 7.2, 2.6]], [1.75, [-58.3, 7.2, 2.6]], [2.5, [-64, 12, 0], x]), fov: K([0, 8.4], [1.75, 7.6], [2.5, 22, x], [3.5, 23]) });
 shot('g3_title', 6.5, { blur: slow, platform: 'drone', eye: yawK([0, [16, 6, 40]], [6.5, [40, 22, 84], s]), aim: yawK([0, [-20, 6, 0]], [6.5, [-22, 2, -14], s]), fov: 42 });
 // ================================================================ II. push-back, engine start, taxi, hold, line-up, 14.5-56
 marks.push = 16;
