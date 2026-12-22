@@ -19,8 +19,9 @@ GLOBAL_INFERRED = [
 ]
 GLOBAL_UNKNOWN = [
     'Garage A / G roof decks (drawn at the drum ring), the central garage / RCC "81 ft" / "66 ft" definitions, the Hyatt height, '
-    'the LTP 1 level count, the CAC parapet, the Superbay tips / folds / doors, the MOC section heights and barrel hangar heights',
-    'AirTrain level along the guideway (see airtrain.levels: placeholders, interpolated between stations)',
+    'hangar door head heights and leaf division (no elevation photo with a scale; the openings follow the roof edges and NAIP 2024)',
+    'the United base and north-field elevations: window bands, dock doors and wall tones are schematic; plans, roof sections and heights are measured',
+    'the inside of the LTP garages below the roof deck (level count from the measured deck height / 3.2 m)',
     'facade modules of every building (schematic)',
 ]
 
@@ -220,6 +221,27 @@ CLOSEOUT_R3 = [
 ]
 
 
+V6 = dict(
+    what=['AirTrain west of the terminals rebuilt on the OSM tracks with lidar levels: Long-Term Parking terminus (station, platforms, pads, columns, closed '
+          'track ends), yard spur to every OSM track end, maintenance facility with its track portals, West Field stations',
+          'Superbay, MOC and the two vault hangars from lidar roof surfaces, multi-leaf doors under a track beam on the apron faces, in every LOD',
+          'United buildings 84, 15, 68, technical operations, test cells, shops, two cargo buildings and the Coast Guard hangar as measured roof sections',
+          'long-term parking garages with measured decks, helices, light well, PV canopy rows and the connecting bridge; Rental Car Center and CAC on lidar heights'],
+    sources=dict(heights='USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain)', plans='OpenStreetMap (ODbL 1.0), SFO Museum outlines (CDLA-Permissive-1.0) '
+                 'moved by the measured offset (1.25, 0.5) m', tones='NAIP 2024 (public domain) x 0.57'),
+    checks='tools/blender/landside_checks.py: lidar roof grid (4 m), OSM / SFO Museum outlines, nothing floats, closed and carried track ends, doors per face and LOD, albedo',
+    tags=dict(obs='plan, roof heights, track levels, PV rows, roof tones', inf='door heads and leaves, wall details, column spacing, deck structure, roof plant shapes'),
+    known=['the domestic garage is 23.6 m high here (81 ft published) but its roof deck is 9.5 m above grade in the lidar: not changed in this round (the guideway, the '
+           'roadways and the terminal bridges are fitted to it)', 'Garages A / G: roof decks 1.8 / 3.7 m below the lidar'])
+
+
+def not_modelled():
+    import json
+    import os
+    done = {int(p['way']) for v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'landside_sections.json')))['buildings'].values() for p in v['parts']}
+    return [b for b in G.R1.get('osm', {}).get('not_modelled', []) if b['osm_way'] not in done]
+
+
 def entry(build, ver, bldgs, tiles, mats):
     st = build['glb']
     comps = {}
@@ -279,8 +301,8 @@ def entry(build, ver, bldgs, tiles, mats):
         airtrain=dict(tiles=tiles_tris, levels=at.get('anchors'), max_grade=at.get('max_grade'), piers=at.get('piers'), stations=at.get('stations'),
                       clipped_m2=at.get('clip_area_m2'), rcc_tower=at.get('rcc_tower'),
                       building_keepout=at.get('keepout'),   # close-out r5: building faces cut by landside_geom.airtrain_keepout, per part@lod
-                      level_method='deck top = harmonic (Laplace) interpolation on the 1-m cells of the guideway polygon between the station '
-                                   'platforms fixed at their levels: linear between stations, continuous through junctions',
+                      level_method='west of the terminals: running surface measured every 5 m along the OSM tracks in USGS 3DEP lidar (obs); between '
+                                   'the terminal stations: harmonic interpolation between the station platforms (inf)',
                       clip='not built inside the ITB outline (itb.glb core block holds it, ITB L4 placeholder 16.5 m keeps it inside) and '
                            'inside the Garage A body (portals at both faces)',
                       deviations=['Garage A / G stations at the network level %.2f m, not the BL-03 Level-7 placeholders 29.7 / 28.2 m (grade to '
@@ -310,8 +332,9 @@ def entry(build, ver, bldgs, tiles, mats):
                                              'and platform 8.84 m', 'BART band / colonnade (a2)']),
         closeout_r3=CLOSEOUT_R3,
         closeout_r3_fix2=CLOSEOUT_R3_FIX2,
+        v6=V6,
         scene_not_modelled=dict(note='large airport buildings outside every asset (OpenStreetMap, ODbL 1.0, (c) OpenStreetMap contributors; '
-                                     'refs/cache/osm): no spec / sheet yet - for a later spec round', buildings=G.R1.get('osm', {}).get('not_modelled', [])),
+                                     'refs/cache/osm): no spec / sheet yet - for a later spec round', buildings=not_modelled()),
     )
 
 

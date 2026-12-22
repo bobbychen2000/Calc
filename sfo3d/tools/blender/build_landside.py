@@ -42,6 +42,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import landside_geom as G  # noqa: E402
+import landside_united as LU  # noqa: E402
 import landside_cars as C  # noqa: E402
 import landside_tex  # noqa: E402
 
@@ -57,6 +58,13 @@ T0 = time.time()
 
 # PBR materials: sRGB base colour, metallic, roughness (+ base-colour tile, normal tile, IOR). Colours are our reading of the
 # reference photos (l1-l5, a2: reference only) and NAIP 2024 for decks / roofs (factors per building, naip_colours()).
+def _alb(r, g, b, k=0.57):
+    """NAIP tone (sRGB numbers) -> sRGB of the albedo: linear x the NAIP-to-albedo factor (docs/research/buildings3d.md, integration note)."""
+    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    h = lambda c: c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return tuple(int(round(255 * h(k * f(c / 255.0)))) for c in (r, g, b))
+
+
 MATS = {
     'precast':        dict(rgb=(214, 210, 198), m=0.0, r=0.80, nrm=('ls_n_precast', 0.6), src='obs photo l1 (light architectural precast, square grid); colour inf'),
     'precast_band':   dict(rgb=(214, 210, 198), m=0.0, r=0.80, nrm=('ls_n_band', 0.6), src='obs photos l1 / a2 (banded core cylinder)'),
@@ -95,18 +103,29 @@ MATS = {
     'glass_band':     dict(rgb=(255, 255, 255), m=0.0, r=0.08, ior=1.9, tex='ls_c_glassband', src='obs photo l4 (banded curved end bay)'),
     'metal_dark':     dict(rgb=(66, 69, 74), m=0.55, r=0.45, src='obs photo l4 (dark metal podium / penthouse)'),
     'cac_wall':       dict(rgb=(255, 255, 255), m=0.0, r=0.60, tex='ls_c_cac', src='inf (panels + window bands; reduced window-to-wall ratio [pub])'),
-    'louvre':         dict(rgb=(255, 255, 255), m=0.45, r=0.50, tex='ls_c_louvre', nrm=('ls_n_louvre', 0.6), double=True, src='obs photo l5 (green-grey canted louvre screen)'),
-    'louvre_blade':   dict(rgb=(128, 146, 140), m=0.45, r=0.45, double=True, src='obs photo l5 (green-grey blades)'),
+    'cac_panel':      dict(rgb=(214, 213, 207), m=0.0, r=0.65, src='inf (light panels, albedo 0.65)'),
+    'glass_cac':      dict(rgb=(46, 58, 66), m=0.0, r=0.12, ior=1.9, src='inf (window bands)'),
+    'louvre':         dict(rgb=(255, 255, 255), m=0.0, r=0.50, tex='ls_c_louvre', nrm=('ls_n_louvre', 0.6), double=True, src='obs photo l5 (green-grey canted louvre screen)'),
+    'louvre_blade':   dict(rgb=(128, 146, 140), m=0.0, r=0.45, double=True, src='obs photo l5 (green-grey blades)'),
     'ribbon':         dict(rgb=(255, 255, 255), m=0.0, r=0.12, ior=1.9, glazing=True, tex='ls_c_ribbon', src='obs photo l5 (ribbon windows)'),
-    'hangar_wall':    dict(rgb=(216, 212, 198), m=0.25, r=0.60, nrm=('ls_n_corrugated', 0.5), src='obs photo l3 (light hangar walls); cladding inf'),
-    'hangar_door':    dict(rgb=(255, 255, 255), m=0.35, r=0.50, tex='ls_c_door', nrm=('ls_n_door', 0.6), src='obs photo l3 (grey door leaves); leaves inf'),
-    'hangar_roof':    dict(rgb=(176, 172, 160), m=0.25, r=0.60, nrm=('ls_n_roof', 0.5), naip='superbay', src='obs NAIP 2024 roof colour'),
-    'spine_roof':     dict(rgb=(214, 214, 208), m=0.20, r=0.60, nrm=('ls_n_roof', 0.5), naip='superbay_spine', src='obs NAIP 2024 (bright spine)'),
+    'hangar_wall':    dict(rgb=(214, 210, 198), m=0.0, r=0.65, nrm=('ls_n_corrugated', 0.5), src='obs photo l3 (light painted hangar walls), albedo 0.63 [inf]; cladding inf'),
+    'hangar_door':    dict(rgb=(255, 255, 255), m=0.0, r=0.55, tex='ls_c_door', nrm=('ls_n_door', 0.6), src='obs photo l3 (grey door leaves); leaf division inf'),
+    'door_track':     dict(rgb=(92, 96, 100), m=0.0, r=0.60, src='inf (door track beam and frames, dark painted steel)'),
+    'dock_door':      dict(rgb=(124, 128, 130), m=0.0, r=0.60, src='inf (truck dock doors)'),
+    'hangar_roof':    dict(rgb=_alb(242, 243, 236), m=0.0, r=0.70, nrm=('ls_n_roof', 0.5), src='obs NAIP 2024 roof tone x 0.57'),
+    'sb_panel':       dict(rgb=_alb(163, 173, 177), m=0.0, r=0.45, nrm=('ls_n_roof', 0.5), src='obs NAIP 2024: grey-blue panels of the outer 16.5 m of the Superbay roof x 0.57'),
+    'spine_roof':     dict(rgb=_alb(250, 250, 248), m=0.0, r=0.70, nrm=('ls_n_roof', 0.5), src='obs NAIP 2024 (bright spine) x 0.57'),
     'spine_wall':     dict(rgb=(255, 255, 255), m=0.0, r=0.60, tex='ls_c_spine', src='inf (office floors in the spine [pub 6 levels])'),
-    'fascia':         dict(rgb=(198, 196, 188), m=0.30, r=0.50, src='obs photo l3 (light roof edge)'),
-    'moc_wall':       dict(rgb=(200, 202, 200), m=0.35, r=0.55, nrm=('ls_n_corrugated', 0.5), src='inf (no MOC photo)'),
-    'moc_roof':       dict(rgb=(200, 200, 196), m=0.10, r=0.75, nrm=('ls_n_roof', 0.4), naip='moc', src='obs NAIP 2024 roof colour'),
-    'barrel_roof':    dict(rgb=(160, 146, 120), m=0.30, r=0.55, nrm=('ls_n_roof', 0.4), naip='moc_barrel', src='obs NAIP 2024 roof colour'),
+    'fascia':         dict(rgb=(202, 200, 192), m=0.0, r=0.60, src='obs photo l3 (light roof edge)'),
+    'moc_wall':       dict(rgb=(210, 211, 206), m=0.0, r=0.62, nrm=('ls_n_corrugated', 0.5), src='inf (no elevation photo): light painted cladding, albedo 0.64'),
+    'moc_beam':       dict(rgb=(196, 200, 200), m=0.0, r=0.60, src='obs NAIP 2024 (light door track beam)'),
+    'moc_roof':       dict(rgb=_alb(223, 227, 224), m=0.0, r=0.80, nrm=('ls_n_roof', 0.4), src='obs NAIP 2024 roof tone x 0.57'),
+    'barrel_roof':    dict(rgb=_alb(215, 200, 182), m=0.0, r=0.75, nrm=('ls_n_roof', 0.4), src='obs NAIP 2024 roof tone x 0.57 (north vault, both slopes)'),
+    'barrel_roof_b':  dict(rgb=_alb(225, 215, 198), m=0.0, r=0.75, nrm=('ls_n_roof', 0.4), src='obs NAIP 2024 roof tone x 0.57 (south vault, both slopes)'),
+    'plant':          dict(rgb=(176, 178, 176), m=0.0, r=0.65, src='inf (painted roof plant)'),
+    'shop_wall':      dict(rgb=(255, 255, 255), m=0.0, r=0.70, tex='ls_c_shop', src='inf (light cladding over a concrete base, one window strip per 6-m storey)'),
+    'office_wall':    dict(rgb=(255, 255, 255), m=0.0, r=0.60, tex='ls_c_spine', src='inf (window floors)'),
+    'glass_north':    dict(rgb=(74, 88, 94), m=0.0, r=0.25, src='obs NAIP 2024 / lidar (dark steep north lights of the sawtooth roof)'),
     'roof_membrane':  dict(rgb=(214, 214, 210), m=0.0, r=0.85, naip='roof', src='obs NAIP 2024 roof colour'),
     'steel':          dict(rgb=(150, 154, 158), m=0.80, r=0.40, src='inf (galvanised / painted steel)'),
     'mullion':        dict(rgb=(176, 184, 188), m=0.70, r=0.35, src='inf (aluminium frame)'),
@@ -124,6 +143,8 @@ MATS = {
                                'first r2 render at m 0.50 / r 0.55 read as glass)'),
     'car':            dict(rgb=(255, 255, 255), m=0.40, r=0.35, vcol=True, src='inf (fleet colours, landside_cars.COLOURS) - vertex colours'),
 }
+for _i, _c in enumerate(LU.SEC.get('tones', [])):
+    MATS['roof_t%d' % _i] = dict(rgb=tuple(_c), m=0.0, r=0.85, nrm=('ls_n_roof', 0.25), src='obs NAIP 2024 roof tone x 0.57 (landside_sections.json tones)')
 TEX_SCALE = {}   # none
 
 
@@ -140,8 +161,8 @@ def srgb2lin(rgb):
 def naip_colours(bldgs):
     """median NAIP 2024 sRGB of each deck / roof at its IMAGED position (true polygon + the relief shift of its height):
     parking decks with the shift the car detector used (landside_naip_measurements roof_cars.roof_shift_used), the
-    Superbay with its fitted roof shift (sb_roof_shift), the North Field (CAC) with the 0.315 m/m east lean, the Hyatt with the
-    ITB k(x) model, the MOC at its imaged corners. The deck median includes few cars (median), deck_far the mean."""
+    North Field (CAC) with the 0.315 m/m east lean, the Hyatt with the ITB k(x) model. The deck median includes few cars (median),
+    deck_far the mean. The hangars and shops carry the tones of their roof sections (landside_sections.py)."""
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'buildings'))
     import draw_lib as DLb
     import draw_data as DD
@@ -192,17 +213,8 @@ def naip_colours(bldgs):
         Pv = shapely.Point(*vc_).buffer(24.0).intersection(shapely.box(vc_[0] - 30, vc_[1] - 30, vc_[0] + 30, vc_[1] - 4))
         s_ = sample(Pv, step=1.0)
         if s_ is not None and len(s_) > 20: out['void_floor.central_garage'] = dict(rgb=np.median(s_, 0).round().astype(int).tolist(), n=len(s_), shift=[0.0, 0.0])
-    if 'superbay' in by:
-        b = by['superbay']; sh = (-7.0, -7.5)
-        a0, s0_, s1_, a1 = b.anchors['a']; T_ = b.anchors['t'][1]
-        sl, tl = G.hdg_vec(117.83), G.hdg_vec(27.83); c = np.array([b.F.ox, b.F.oz])
-        W_ = lambda a, t: tuple(c + sl * a + tl * t)
-        for nm, (aa, ab) in (('superbay', (a0 + 4, s0_ - 4)), ('superbay_spine', (s0_ + 3, s1_ - 3))):
-            P = Polygon([W_(aa, -T_ + 6), W_(ab, -T_ + 6), W_(ab, T_ - 6), W_(aa, T_ - 6)])
-            s = sample(affinity.translate(P, *sh))
-            if s is not None: out[nm + '.superbay'] = dict(rgb=np.median(s, 0).round().astype(int).tolist(), n=len(s), shift=sh)
     if 'cac' in by:
-        b = by['cac']; P = b.footprint_w.buffer(-3.0); sh = (G.MOC_LEAN * b.top, 0.0)
+        b = by['cac']; P = b.footprint_w.buffer(-3.0); sh = (0.315 * b.top, 0.0)
         s = sample(affinity.translate(P, *sh))
         if s is not None: out['roof.cac'] = dict(rgb=np.median(s, 0).round().astype(int).tolist(), n=len(s), shift=sh)
     if 'grand_hyatt' in by:
@@ -210,13 +222,6 @@ def naip_colours(bldgs):
         sh = (float(DD.k_x_model(P.centroid.x)) * h, 0.0)
         s = sample(affinity.translate(P, *sh))
         if s is not None: out['roof.grand_hyatt'] = dict(rgb=np.median(s, 0).round().astype(int).tolist(), n=len(s), shift=sh)
-    if 'united_moc' in by:
-        P = Polygon(G.MOC['moc_large_hangar']['corners_imaged']).buffer(-6.0)
-        s = sample(P)
-        if s is not None: out['moc.united_moc'] = dict(rgb=np.median(s, 0).round().astype(int).tolist(), n=len(s), shift='imaged corners')
-        P = Polygon(G.MOC['moc_barrel_hangars']['corners_imaged']).buffer(-8.0)
-        s = sample(P)
-        if s is not None: out['moc_barrel.united_moc'] = dict(rgb=np.median(s, 0).round().astype(int).tolist(), n=len(s), shift='imaged corners')
     return out
 
 
@@ -256,7 +261,7 @@ def make_material(name, atlas, tex_imgs, ao_img):
     if spec.get('naip') and bkey:
         nk = spec['naip'] + '.' + bkey
         if nk in NAIP_C:
-            rgb = tuple(NAIP_C[nk]['rgb'])
+            rgb = _alb(*NAIP_C[nk]['rgb'])   # image tone -> albedo (the same factor as the airfield and the hangar roofs)
             if spec.get('tex'):              # texture base 0.80 grey: factor = colour / 0.80
                 rgb = tuple(min(255, int(round(c / 0.80))) for c in rgb)
     b.inputs['Base Color'].default_value = (*srgb2lin(rgb), 1.0)
@@ -732,6 +737,7 @@ def main():
                  glb=st, ao=ao_info, naip_colours=nc, parts_tris=stats_parts, cars=car_info, cars_total=len(cars_all),
                  airtrain=at_info, lod2_glb=dict(path=os.path.relpath(lod2_path, ROOT), bytes=os.path.getsize(lod2_path)),
                  buildings={B.key: jsonable(B.extras()) for B in bldgs}, seconds=round(time.time() - T0, 1), out=os.path.relpath(args.out, ROOT))
+    os.makedirs(os.path.join(OUT, 'wip'), exist_ok=True)
     bj = os.path.join(OUT, 'landside_build.json' if os.path.abspath(args.out) == os.path.abspath(os.path.join(DATA, 'landside.glb')) else 'wip/landside_build_wip.json')
     json.dump(build, open(bj, 'w'), indent=1, default=str)
     ver = None
