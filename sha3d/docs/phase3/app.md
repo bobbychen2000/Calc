@@ -1,6 +1,6 @@
 # Phase 3, package D: the app and its UI
 
-State 2026-12-22, after the corrections of one review: the simulated traffic is on the screen, end to end: aircraft land, taxi, dock, are pushed back and take off, the
+State 2026-12-22, after the corrections of one review and merged with the second round of the simulator and the sliced gate engine: the simulated traffic is on the screen, end to end: aircraft land, taxi, dock, are pushed back and take off, the
 jet bridges, stairs and ground equipment follow them, and the page plays live, a replayed day or the snapshot. Everything drawn is
 **inferred** (`src: 'inf'`) and labelled so; no flight identity is in this file or in its renders.
 
@@ -34,8 +34,9 @@ traffic off. The harness has it off unless `TRAFFIC=1`.
   or from time slices between the frames where neither works; all three give the same traffic. Until it is there the time bar shows
   "Preparing the day... n %" and the list "Preparing the simulated traffic of ...". In live mode only one minute ahead is decided: a
   METAR counts 12 min after its receipt, so a report still to come cannot change that minute.
-- **Each frame.** Time -> gate events -> aircraft poses -> scene. A jump (backward, or more than 120 s forward) is spread over four frames: reset of
-  the gate engine, its new meshes, the aircraft, the environment.
+- **Each frame.** Time -> gate events -> aircraft poses -> scene. On a jump (backward, or more than 120 s forward) the
+  clock waits while the gate engine prepares the stands of the new instant a few ms per frame and the picture stays; then stands and
+  aircraft change in one frame, the environment in the next. An instant asked for meanwhile gets a jump of its own after that (gates_time.md).
 - **End of a day.** The clock stops at 04:00 and says so; Play starts the day again.
 - **Environment.** Sun direction, sun colour and exposure follow every 10 s of sim time. The light of the sky is drawn and read back only when the sun
   has moved 1 deg (0.25 deg in the twilight) or the weather changes, because reading it back stalls a frame. A replayed day uses its own
@@ -48,8 +49,8 @@ traffic off. The harness has it off unless `TRAFFIC=1`.
   pixels long, the others a one-mesh body with its gear. C919 is drawn as an A320; the card says so. Baked liveries exist for few airline and type pairs here; the others wear approximate
   colours without titles [inf, from memory], and the card says that too. China Eastern's body and fin are plain white in this scheme.
 - **Draw calls.** An aircraft whose body and shadow are both outside the picture is not drawn; a far aircraft is one mesh; every aircraft casts its
-  shadow in one draw, only into the shadow maps where it can be seen; equal uniforms are not set again. Moving bridges are rebuilt 30 times a second
-  near the camera, 5 times elsewhere. The pictures are the same as without all this, but for details smaller than a pixel.
+  shadow in one draw, only into the shadow maps where it can be seen; equal uniforms are not set again. Moving bridges are written anew every
+  frame near the camera, 5 times a second elsewhere. The pictures are the same as without all this, but for details smaller than a pixel.
 - **Labels.** At most 30: the selected one, then moving aircraft, then parked ones within 420 m. An aircraft without an identity is in italics
   and dimmer. Overlapping labels are hidden; stand labels give way to aircraft labels.
 - **Camera.** Follow keeps the direction, Chase stays behind. Selection: tap the aircraft, its label or its row. When a followed aircraft leaves the
@@ -106,29 +107,30 @@ CPUs. Draw calls and read-backs are switched off while measuring: the software d
 
 An earlier version of this page blamed the graphics driver for its overrun. That was wrong: without the driver the old code still added 4.4 / 9.0 / 8.5 ms
 on the low tier and 6 to 26 ms on the high tier (1,544 draw calls at T2). What is left: the simulator's state 0.3-0.9 ms, the scene list 0.5 ms, setting uniforms and
-drawing 1-2 ms. A bridge that moves near the camera costs another 2.5 ms every second frame, because the gate engine builds its mesh anew.
+drawing 1-2 ms. A bridge that moves near the camera costs another 0.1 ms or so per frame (gates_time.md).
 
 **Long tasks** (over 50 ms on the page's thread, nothing drawn, `SCENES=jumps`). "Sky" is the read-back of the sky's light, nearly all of it waiting for the software
 driver.
 
 | | Before | Now | What the longest are |
 |---|---|---|---|
-| Start: all aircraft there after the page is ready | 9.0 s | 1.6 s (file), 3.5 s (worker), 11 s (time slices) | |
-| ... longest tasks | 540 / 430 / 170 ms | 525 / 452 / 450 ms | first reset of the gate engine, its first build |
-| Jump to another hour | 603-1,065 ms | 377-755 / 235 / 183 ms | sky; reset 100-250; first build 140-260 |
-| Day change | 2.4 s until there | 1.6 s | |
-| x10 for 12 s | 9 tasks, 659-674 ms every 3 s | none | |
-| x60 for 12 s | 20 tasks, up to 810 ms every second | 3 tasks, 644-805 ms | sky, every 4 s |
+| Start: all aircraft there after the page is ready | 9.0 s | 1.8 s (file), 3.5 s (worker), 11 s (time slices) | |
+| ... longest tasks | 540 / 430 / 170 ms | 844 / 742 / 98 ms | the sky's light and the renderer; the gate engine at most about 70 ms |
+| Jump to another hour | 603-1,065 ms | 369-700 / 76 / 56 ms | sky |
+| Day change | 2.4 s until there | 1.0 s; 647 / 54 ms | sky |
+| x10 for 12 s | 9 tasks, 659-674 ms every 3 s | 6 tasks, at most 94 ms | |
+| x60 for 12 s | 20 tasks, up to 810 ms every second | 4 tasks, 590-660 ms | sky, every 4 s |
 | 4x slower CPU: start | 24.5 s after the page is ready [review] | 9.1 s | |
+
+"Now" is one run on the merged code (gate engine in slices, `gates_time.md`); single runs differ by up to a factor of two with the load of the machine.
 
 **Start.** From page load, with the software renderer drawing: page ready after 13-15 s, all 66 aircraft in their places after 19-22 s, with their detailed models after
 22-24 s. Without drawing 13.7 s (low), 2.4 s after the page is ready. The simulator's own work on this thread is 0.2-0.5 s for a recorded day; it
 was 4.5 s.
 
-**Camera.** Chase through a runway exit: the aircraft stays centred within 0.1 %, the camera's turn rate changes by at most 0.7 deg/s per 1/30 s. The
-aircraft itself turns abruptly in the numbers: its turn rate (at most 13.5 deg/s) steps by up to 3.5 deg/s in 99 % of the samples and 22 deg/s in the
-worst S-bend, since the taxi path has no transition curves. The heading itself has no jump, so expect a firm turn-in rather than a snap; this is read from
-the numbers and single frames, because the software renderer shows about one frame a second.
+**Camera.** Chase through a runway exit: the aircraft stays centred within 0.1 %, the camera's turn rate changes by at most 0.7 deg/s per 1/30 s. The aircraft steers
+smoothly: its turn rate changes by at most 1.1 deg/s within 0.1 s on all recorded days (day_suite.md); before, it jumped by up to 23 deg/s. Read from the numbers and
+single frames, because the software renderer shows about one frame a second.
 
 ## Limits
 
@@ -137,7 +139,8 @@ the numbers and single frames, because the software renderer shows about one fra
 - **Flaps and spoilers** move only on the procedural body; the detailed models have none that move.
 - **No warm start.** Each day is planned alone, so at 04:00 the parked aircraft change at once. The hashes stay those of the day suite.
 - **The commit code grows** while the rest of the day is decided; it can be compared between two devices only with the same count beside it.
-- **A jump is not free.** The gate engine's reset and first build are single calls of 0.1-0.5 s here (package E); a phone was not measured.
+- **A jump is not free.** The gate engine works in slices now (gates_time.md); what is left of the long tasks is the sky's light. A phone was
+  not measured.
 - **Live days** and days without a file need seconds of work in a worker before the first aircraft appear. The files of the recorded days must be rebuilt after
   each change of `js/sim` (faststart.md §2); until then the page decides those days itself, with the same result.
 - The switch "Flight numbers seen on other days" and the days with identities work only with the local tables (tried locally, counts only).

@@ -8,11 +8,27 @@ Read first: `docs/PLAN.md` (§4 architecture, **§6a owner decisions OD0-OD4, bi
 `docs/phase0/arch.md` (reuse map, what must not leak from sfo3d), and the phase reports in `docs/phase1/` and
 `docs/phase2/` (`core.md`, `markings.md`, `gates.md`, `buildings.md`, `relay_ui.md`, `integration.md`).
 
-**Status (2026-11-20): Phase 2 done** - a static, sun-lit, weather-aware ZSSS scene: airfield pavement with CAAC
+**Status (2026-12-22): Phase 3 built** - simulated traffic, every aircraft labelled inferred: a day plan (`js/sim/plan.js`), a deterministic scheduler, movement on
+the real taxi graph, bridges and ground equipment that follow, a time bar (live / replay / snapshot), and a version for Claude. Read `docs/phase3/`: `design.md` (binding
+interfaces §7.1), `app.md`, `schedule.md`, `movement.md`, `plan.md`, `faststart.md`, `gates_time.md`, `day_suite.md` (what passes and what does not), `artifact.md`. Open:
+the end-to-end review of Phase 3. Next: Phase 4 (C919 / C909 models, airline liveries).
+
+**Phase 3 in short**
+- After ANY change (a comment counts) to a `js/sim` module of `CODE_FILES` (`js/sim/daypack.js`), `js/aircraft/{fit,types}.js`, `js/env/wx/metar*.js`, `js/geo.js` or the data the
+  simulator reads: `node tools/sim/build_days.mjs`; before a commit `--check`. A new route table also needs `python3 -I tools/sim/build_sim_inputs.py --refresh-routes`; a change of the
+  gate engine `node tools/sim/build_gate_times.mjs` first.
+- Tests: `node tools/sim/{test_plan,test_router,test_traj,test_sched,test_gate_sync,test_days,test_day}.mjs` (test_day = ten whole days, 4 min; its known failures are in `day_suite.md`);
+  page: `SOFTGL=1 TRAFFIC=1 SCENES=checks|days,gone,tail|ui|perf|jumps W=640 H=400 node livetest.mjs jobs/traffic.mjs`. The harness has the traffic off without `TRAFFIC=1`.
+- URL options: `traffic=0`, `day=YYYY-MM-DD`, `sim=<ISO>`, `speed=0|1|10|60`, `identity=0`. In the page: `SHA.traffic`, `SHA.sim`.
+- For Claude: `node tools/live/build_artifact.mjs` (`--check`), `SOFTGL=1 [DEVICE='iPhone 15'] node jobs/artifact.mjs`. A new `fetch` / `Worker` / image address in `js/` must be added to
+  `LOADS` in the builder. It has no flight identities and no option for them.
+- Before every commit: `python3 tools/sim/audit_identity.py --staged` (exit 0; packed day files are looked at once and passed with `--reviewed`).
+
+**Phase 2 (2026-11-20)** - a static, sun-lit, weather-aware ZSSS scene: airfield pavement with CAAC
 MH 5001-2021 markings and signs, 164 stands with 56 jet bridges, VDGS and stand signs, parametric T1 / T2 / tower /
 hangars, the surroundings of the 23.5 km² extent plus a low-detail far ground, the relay (ZSSS METAR / TAF), snapshot and
-live modes, the phone / laptop UI with the Observed / Inferred legend and the About panel. **There is no traffic yet**
-(Phase 3: a schedule-driven simulator, every aircraft labelled inferred - open ADS-B sees nothing at Hongqiao, PLAN §3).
+live modes, the phone / laptop UI with the Observed / Inferred legend and the About panel. Traffic came with
+Phase 3 (above): open ADS-B sees nothing at Hongqiao (PLAN §3), so it is simulated.
 
 **Phase 2 fix round 1 (2026-11-21)** answered `docs/phase2/review_visual.md` (each package report has a "Fix round 1"
 section; `integration.md` the integration). **Fix round 2 (2026-11-21)** answered `docs/phase2/review_visual_fix1.md`:
@@ -179,8 +195,8 @@ Core: `js/live/world.js` (ground + placeholders + extensions), `js/world/ground.
 Sentinel-2 hint, `pavedAt`), `js/shaders/ground.js` (paint and far-ground hooks), `js/world/placeholders.js`,
 `js/live/ui.js` (phone bottom sheet / laptop side panel; `setNote` + keyed `setNoteLine`, legend lines, stand labels),
 `js/live/about.js`, `js/live/relay.js` (client), `js/env/*` (sun / moon, METAR / TAF, `wx/metar_zsss.js` decoder in report
-units + runway rule), `js/aircraft/*` + `js/live/models.js` (sfo3d's model pipeline), `js/live/traffic_api.js` (Phase 3
-stub; the traffic engine removes `body.no-traffic`). Relay: `sha_live_server.py` (`/api/ping`, `/api/metar`, `/api/taf`,
+units + runway rule), `js/aircraft/*` + `js/live/models.js` (sfo3d's model pipeline), `js/live/traffic_api.js` (the hooks the traffic extension fills;
+it removes `body.no-traffic`). Relay: `sha_live_server.py` (`/api/ping`, `/api/metar`, `/api/taf`,
 `/api/adsb`, `/api/status`; static allow-list: `sha3d/live.html`, `live.css`, `js/**`, `data/**`, sfo3d models and
 liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
 
@@ -282,7 +298,7 @@ liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
 | `sha_buildings3d.js/.json` | `SHA_BUILDINGS3D` | building parts, towers, hangars, claims, `airside_fill` (asphalt band + `apron_polys`), `stand_head_fill` (inf) | `tools/buildings/build_buildings3d.py` (also reads `js/live/caac_markings.js`) |
 | `sha_landcover_far.js` | `SHA_LANDCOVER_FAR` | ESA WorldCover 2021 at 50 m beyond the extent (CC BY 4.0) | `tools/terrain/worldcover_far.py` |
 | `sha_masts.js/.json` | `SHA_MASTS` (the page fetches the `.json`) | the stored apron floodlight mast placement (inf): `inputs` hash, `hash`, `masts`, `uncovered`, `stats` | `jobs/gates.mjs SET=masts` (the page's own live pass) |
-| `sha_snapshot.js/.json` | `SHA_SNAPSHOT` | snapshot instant 2026-11-20 04:15Z, 11 METARs + TAF, empty traffic set | `tools/live/build_snapshot.py` |
+| `sha_snapshot.js/.json` | `SHA_SNAPSHOT` | snapshot instant 2026-11-20 04:15Z, METARs + TAF, `days[]` = the five recorded days with their METARs (no observed aircraft) | `tools/live/build_snapshot.py` |
 | `meas/*.json` | - | measurements (runway ends, taxiway refit, SAR / S2 stand evidence, building heights) | `tools/airport/*`, B3 |
 | `models/manifest.js`, `dock_foot.js`, `liveries/manifest.js`, `lookup.js`, `brands.js` | - | copied sfo3d metadata (`.sfom` and textures stay in sfo3d) | sfo3d |
 

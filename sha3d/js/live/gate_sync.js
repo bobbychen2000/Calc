@@ -2,7 +2,7 @@
 // Design: docs/phase3/design.md §1.5 (gate engine coupling), §4.3 (bridges, stairs, bus, service windows), §6.4 (gate
 // rebuilds), §7.1 (frozen interface); report: docs/phase3/gates_time.md.
 //
-//   createGateSync(gateSys, gates, opts) -> { apply(events, tB), resetTo(t, standStates), info(),
+//   createGateSync(gateSys, gates, opts) -> { apply(events, tB), resetTo(t, standStates), resetStart(t, standStates), info(),
 //                                              attach(nowFn), detach(), check(n), standPose(name, typeKey), engineGate(name) }
 //
 // The sim (js/sim/sim.js, C1) is the authority on what happens at a stand and when; this adapter turns that into the gate
@@ -32,10 +32,11 @@
 // prev ({typeKey, icao, pose, freighter, tDock, tUndock, tPush}: the occupant that left last, whose departure hold may
 // still keep the neighbours' bridges parked) make it exact; without them they come from `since` and the gate-timing
 // table (tDock = since - dock_s for 'docked', tUndock = since - max(150 s, undock_s + 15 s) for 'pushing').
+// resetStart() does the same in slices of a few ms, with the old picture on the screen until commit() (gates_time.md).
 //
 // While attached (attach(nowFn), or opts.now): the engine's clock is the sim clock (gateSys.now(), read by js/scene.js),
 // its timers are retired at their own due times (advance) and its static set is built per stand with caches
-// (buildChunked: a change rebuilds the stand and its neighbours only); the GSE keep-out is every aircraft the engine
+// (buildChunked: a change writes only what it concerns); the GSE keep-out is every aircraft the engine
 // knows at the stands (occupantFootprints). DEBUG ?park= aircraft and traffic exclude each other (design §6.3): attach()
 // refuses while any is parked, and SHA.qa.park refuses while traffic runs. detach() restores Date.now() and Phase 2's build.
 import { TYPES, ICAO_TYPES } from '../aircraft/types.js';
@@ -78,7 +79,7 @@ export function createGateSync(gateSys, gates, opts = {}) {
 
   // ---- events (forward play)
   function apply(events, tB = null) {
-    const p0 = performance.now();
+    const p0 = performance.now(); if (sys._jump) sys._jump.commit();
     const list = [];
     for (const ev of events || []) {
       if (!ev || !Number.isFinite(ev.t)) continue; C.byKind[ev.kind] = (C.byKind[ev.kind] || 0) + 1;
@@ -143,25 +144,35 @@ export function createGateSync(gateSys, gates, opts = {}) {
     if (st !== 'empty' && !cur) C.missing++;
     return { name: g.name, g, eg, occ: { gate: eg, state: cur ? st : 'empty', ...(cur || {}), service: s && s.service, prev }, sim: s };
   }
-  function resetTo(t, standStates, ropts = {}) {
-    t = Math.floor(t);
+  function occupants(standStates) {
     const used = new Map(); const score = (o) => o.occ.state !== 'empty' ? 2 : o.occ.prev ? 1 : 0;
+    // (two stands on one bridge set, 238 / 238A and 259 / 259A: the occupied one, else the one with a departed occupant; between two of
+    // a kind the later call counts, as in forward play, and at the same ms the stand name decides, never the order of the entries)
+    const later = (a, b, ta, tb) => (ta ?? -Infinity) > (tb ?? -Infinity) || ((ta ?? null) === (tb ?? null) && a.name > b.name);
     for (const [name, s] of entries(standStates)) {
       const o = occupantOf(name, s); if (!o) continue;
-      const k = o.eg.id; const prior = used.get(k);
-      if (!prior) { used.set(k, o); continue; }
-      // (238 and 238A on one bridge set: the later occupant wins; the sim's exclusive pairs should prevent it)
-      if (score(o) === 2 && score(prior) === 2) { C.conflicts++; if ((o.occ.tDock ?? -Infinity) >= (prior.occ.tDock ?? -Infinity)) used.set(k, o); continue; }
-      // (both empty with a departed occupant: the later push counts, as in forward play, whatever the entry order)
-      if (score(o) > score(prior) || (score(o) === 1 && score(prior) === 1 && (o.occ.prev.tPush ?? -Infinity) > (prior.occ.prev.tPush ?? -Infinity))) used.set(k, o);
+      const k = o.eg.id; const prior = used.get(k); if (!prior) { used.set(k, o); continue; }
+      const a = score(o), b = score(prior); if (a === 2 && b === 2) C.conflicts++;   // (the sim's exclusive pairs should prevent it)
+      if (a > b || (a === b && (a === 2 ? later(o, prior, o.occ.tDock, prior.occ.tDock) : a === 1 && later(o, prior, o.occ.prev.tPush, prior.occ.prev.tPush)))) used.set(k, o);
     }
-    const L = [...used.values()];
-    const r = sys.resetTo(t, L.map(o => o.occ), ropts);
+    return [...used.values()];
+  }
+  function mirrorFrom(L, t) {
     mirror.clear();
     for (const o of L) { const c = o.occ; if (c.state === 'empty' && !c.prev) continue;
       mirror.set(o.name, { state: c.state, since: o.sim && Number.isFinite(o.sim.since) ? Math.floor(o.sim.since) : t, typeKey: c.typeKey, icao: c.icao, freighter: c.freighter, pose: c.pose,
         tDock: c.tDock, tUndock: c.tUndock, tPush: c.tPush, service: c.service === 'cold' ? 'cold' : 'turn', mv: o.sim && o.sim.mv || null, af: o.sim && o.sim.af || null, prev: c.prev }); }
-    C.resets++; return r;
+    C.resets++;
+  }
+  function resetTo(t, standStates, ropts = {}) {
+    t = Math.floor(t); const L = occupants(standStates); const r = sys.resetTo(t, L.map(o => o.occ), ropts); mirrorFrom(L, t); return r;
+  }
+  // the same reset, and the build of the new picture, in slices: {step(budgetMs) -> ready, commit() -> as resetTo, done, ms, slices,
+  // maxMs, commitMs} (gate_system.js jump). Until commit() the engine shows the stands as they were. A new resetTo() / resetStart()
+  // or detach() drops it; events that come before the commit finish it first.
+  function resetStart(t, standStates, ropts = {}) {
+    t = Math.floor(t); const L = occupants(standStates); const J = sys.jump(t, L.map(o => o.occ), ropts), commit = J.commit;
+    J.commit = () => { if (sys._jump === J) mirrorFrom(L, t); return commit(); }; return J;
   }
 
   // ---- the engine's clock and build while traffic runs
@@ -171,7 +182,7 @@ export function createGateSync(gateSys, gates, opts = {}) {
     if (nDbg > 0) return { ok: false, why: `DEBUG ?park= has ${nDbg} static aircraft: traffic and the DEBUG park exclude each other (design §6.3)` };
     if (opts.check !== false && !checkRes && table) checkRes = check(opts.check || 5);
     sys.setTimeSource(typeof nowFn === 'function' ? nowFn : () => Date.now());
-    sys.setChunked(opts.chunked !== false);
+    sys.setChunked(opts.chunked !== false); if (opts.firstBuildMs) sys.firstBuildMs = opts.firstBuildMs;
     prevFoot = sys.aircraftFootprints; sys.aircraftFootprints = () => sys.occupantFootprints();
     attached = true; sys.dirty = true; return { ok: true, check: checkRes };
   }
@@ -207,7 +218,7 @@ export function createGateSync(gateSys, gates, opts = {}) {
       table: table ? { inputs_sha256_16: table.inputs_sha256_16 || null, stands: Object.keys(table.stands || {}).length, entries: Object.values(table.stands || {}).reduce((n, o) => n + Object.keys(o).length, 0) } : null,
       horizonS: RESET_HORIZON_S, advanceStuck: sys._advanceStuck || 0 };
   }
-  const api = { apply, resetTo, info, attach, detach, check, standPose, flushGse: () => sys.flushGse(), engineGate: (n) => engineGate(n), mirror: () => new Map(mirror), setTable: (T) => { table = T; checkRes = null; }, row };
+  const api = { apply, resetTo, resetStart, info, attach, detach, check, standPose, flushGse: () => sys.flushGse(), engineGate: (n) => engineGate(n), mirror: () => new Map(mirror), setTable: (T) => { table = T; checkRes = null; }, row };
   if (typeof opts.now === 'function') api.attachResult = attach(opts.now);
   return api;
 }

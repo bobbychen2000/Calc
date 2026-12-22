@@ -66,7 +66,7 @@ export async function startApp(cfg) {
   let lightMode = store.get('light', 'real'), showOthers = store.get('others', true);
   let followMode = null;
   const ui = new UI(root, { onSelect: (id, fly) => { if (hooks.select) hooks.select(id, fly); }, onView: (v) => view(v), onFollow: (m) => { if (hooks.follow) hooks.follow(m); }, onSetting: (k, v) => setting(k, v), showOthers: () => showOthers });
-  ui.root.querySelector('[data-set="light"]').value = lightMode; ui.root.querySelector('[data-set="quality"]').value = qPref; ui.root.querySelector('[data-set="others"]').checked = showOthers;
+  ui.root.querySelector('[data-set="light"]').value = lightMode; { const u = new URLSearchParams(location.search).get('quality'); ui.root.querySelector('[data-set="quality"]').value = ['high', 'medium', 'low'].includes(u) ? u : qPref; } ui.root.querySelector('[data-set="others"]').checked = showOthers;
   ui.setAbout(cfg.about || ''); ui.setAttrib(cfg.attrib || '');
   try {
     ui.progress(0.05, 'Starting graphics…'); await nextFrame();
@@ -211,11 +211,19 @@ export async function startApp(cfg) {
     }
     ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   }
+  // Settings that need a new start of the page. The address no longer overrides them; where storage is closed (a private window, a
+  // frame without it) the address carries the setting instead. A host that ignores the reload gets a note.
+  const reload = { now: () => location.reload() };
+  function restart(k, v) {
+    const u = new URL(location.href); u.searchParams.delete(k); store.set(k, v);
+    const kept = store.get(k, null) === v; if (!kept) u.searchParams.set(k, k === 'traffic' ? (v ? '1' : '0') : v);
+    try { if (u.href !== location.href) history.replaceState(null, '', u.href); reload.now(); } catch (e) { }
+    setTimeout(() => ui.toast(kept ? 'Saved. This applies when the page is opened again.' : 'This page cannot start again here, so the setting has no effect.'), 2500);
+  }
   function setting(k, v) {
     if (k === 'light') { lightMode = v; store.set('light', v); envCore.setLightMode(v); applyEnv(Date.now(), true); }
-    else if (k === 'quality') { store.set('quality', v); location.reload(); }
+    else if (k === 'quality' || k === 'traffic') restart(k, v);
     else if (k === 'others') { showOthers = v; store.set('others', v); }
-    else if (k === 'traffic') { store.set('traffic', v); const u = new URL(location.href); u.searchParams.delete('traffic'); location.href = u.href; if (u.href === location.href) location.reload(); }
     else if (k === 'repflights') { store.set('repflights', v); if (app.traffic) app.traffic.setDay(app.traffic.day(), app.traffic.t()); }
   }
   // ---------------------------------------------------------------- data (Phase 2: METAR through the relay only)
@@ -323,7 +331,7 @@ export async function startApp(cfg) {
     info: () => ({ world: world.info, anchors: world.anchors, quality: Q.name, extensions: extensions().map(e => e.name), runways: GEO.RUNWAYS.map(r => ({ id: r.id, hdg: r.hdg, len: +r.len.toFixed(1), width: r.width })) }),
   };
   const app = { R, scene, rig, ui, world, view, lastView: () => lastView, applyEnv, flood: floodOn, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
-    cfg, mode: cfg.mode, hooks, quality: Q };
+    cfg, mode: cfg.mode, hooks, quality: Q, reload };
   window.SHA = app;
   // extensions: start hooks (live systems), per-frame items and lights
   for (const e of extensions()) {

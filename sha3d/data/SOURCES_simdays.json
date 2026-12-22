@@ -23,7 +23,7 @@
   },
   "sha_gate_times": {
    "file": "data/sha_gate_times.json",
-   "sha256_16": "6768cc437213a4b5"
+   "sha256_16": "e7f941afbd267c31"
   },
   "sha_snapshot": {
    "file": "data/sha_snapshot.json",

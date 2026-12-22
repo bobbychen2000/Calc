@@ -1,0 +1,116 @@
+# Phase 3, package ART: the app as a page inside Claude
+
+State 2026-12-22: `tools/live/build_artifact.mjs` writes the page (127 files, 13.1 MB, one publish), `jobs/artifact.mjs` checks it. Everything
+below was tested in an emulator of the viewer and in a test host of our own, both Chromium with software graphics. Every aircraft is simulated and labelled **inferred** (`src: 'inf'`).
+
+The page is the app of app.md in snapshot mode: it opens at the recorded instant (20 Nov 2026, 12:15), plays, jumps and replays the five recorded days. No relay, no live mode, no
+request to another address, no observed flight.
+
+## Build, check, publish
+
+```bash
+node tools/live/build_artifact.mjs                    # -> out/artifact/site/ (the page), manifest.json, publish.json; 7 s
+node tools/live/build_artifact.mjs --check            # is out/artifact/ what this checkout gives? exit 1 when not
+SOFTGL=1 node jobs/artifact.mjs                       # 1280 x 720, every scene; also DEVICE='iPhone 15', DEVICE='iPhone 15 landscape', SCENES=load,days,...
+python3 -I tools/sim/audit_identity.py --files $(find out/artifact/site -type f)      # only where the local tables are
+```
+
+Build again after every change of `js/`, `data/`, `live.html` or `live.css`. The build stops when
+- a file is missing or lies under `refs/`, the page names an outside address, or a limit of the host is broken;
+- a data script of the page (`data/*.js`) says something else than the `.json` beside it, from which the day files are made;
+- the page would not take one of the five days from its file. The tool opens each with the page's own client, scripts and files, so a stale day, a damaged one and one made for other
+  data all count. `node tools/sim/build_days.mjs` makes them new;
+- a module starts a request or sets an address (`fetch`, `Worker`, `.src =`, `<img` ...) that is not in the tool's list `LOADS`. This is a check of the program text, not a proof: it finds the
+  usual ways, also through a variable. That no file is missing in use is shown by `jobs/artifact.mjs`, which counts every refused request.
+
+**Publish** (the lead, with the Artifact tool): `file_path` = `out/artifact/site/index.html`, `root` = `out/artifact/site`, `files` = `batches[0].files` of `publish.json`; title, icon,
+description and `capabilities` are in the same file. For an update, pass the page's `url` as well. Keep it private: airline names and colours are there for personal use only (OD4).
+
+`capabilities: {ui: {claims: "all"}}` asks the host not to draw its own Share / Comment row over the page. If the row is there all the same, build with `--row 48`: the page then starts
+48 px lower.
+
+## What is in it
+
+| Part | Files | Bytes | gzip |
+|---|---|---|---|
+| `index.html`: `live.html` without skeleton and web fonts, `live.css`, a loading cover, the switches (`SHA_MODE`, `SHA_MODEL_BASE`, ...) | 1 | 52 kB | 12 kB |
+| Data scripts of `live.html` | 10 | 4.69 MB | 1.48 MB |
+| Modules reached from `js/live/entry.js`, byte for byte (the day files accept only the program text they were made with) | 90 | 2.75 MB | 0.90 MB |
+| `sha_masts.json` | 1 | 12 kB | 3 kB |
+| Day files (one is read at the start) | 5 | 0.38 MB | 0.22 MB |
+| The simulator's worker (used for the other runway rule) | 1 | 7 kB | 3 kB |
+| Aircraft models, `.sfom` published as `.wasm` because the host refuses types it does not know | 9 | 5.07 MB | 4.86 MB |
+| Liveries, 512 px | 10 | 0.13 MB | 0.13 MB |
+| **All** | **127** | **13.08 MB** | 7.6 MB |
+
+**Before the first picture: 102 files, 7.50 MB** (2.39 MB if the host compresses; the emulator does not), and 73 kB for the day with its aircraft. Models and liveries come when an aircraft is near.
+
+- **Which models and liveries** follows from the day plans: 4,005 movements, 68 pairs of airline and type, both runway rules. A baked airline scheme exists for 3 pairs, 68 movements: the
+  Boeing 777-300ER of China Eastern and Air China, the 787-9 of Japan Airlines.
+- **Where one is absent:** the neutral skin of the type, or the model's own white one, in approximate airline colours; plain white where none are known. The card says which. C919 is drawn as
+  an A320. A model that does not load leaves the simple body.
+- **Limits of the host:** 255 files and 64 MB per publish, 32 MB per file, 511 files and 256 MB in all.
+
+## In the frame
+
+| Question | Answer |
+|---|---|
+| Empty `location.search` | Fine: `index.html` sets the switches |
+| Settings that start the page again (quality, traffic) | `location.reload()` works in the emulator for the owner, a viewer and a public link. With closed storage the address carries the choice; when a frame ignores the reload the page says so |
+| `localStorage` throws | Everything else works; settings are not remembered |
+| Visible height | The page fills its frame, tried from 205 to 852 px |
+| Share / Comment row | In the emulator it is a bar above the frame (393 to 1200 px wide), so it covers nothing. `claude.use('ui')` answers `null` there, so the effect of the claim **could not be tried**. A mock of the row in the corner covers the clock and part of the status on an upright phone, and the view buttons on its side; with `--row 48` nothing |
+| The host stops serving the files while the page is open (mock: every request refused after the start) | Another day and the other runway rule still work: the page decides them itself, in 11-28 s here |
+| A program file or data script does not arrive at the start | The loading cover names it, asks to open the page again, and stays (tried with a module and two data scripts) |
+| Another file does not arrive | The page goes on: without a day file the day is decided on the spot, without a model its aircraft keep the simple body, without `sha_masts.json` the page places the light masts itself |
+| Slow phone | The page waits up to 60 s for a day file. Time in which the page is blocked by building its scene does not count (`js/sim/worker_client.js`). A refused request still falls back at once |
+| Links in About | Open a new tab |
+| No doctype | The emulator serves the page without a skeleton, the publish adds one: both work |
+
+![The page in the emulator's viewer](artifact_viewer.png)
+![On a phone (test host)](artifact_phone.png)
+
+Both pictures: simulated traffic, fixed resolution (it would otherwise fall with the slow software graphics).
+
+## Tested (2026-12-22, 4 CPUs shared with other work, load 6-14)
+
+The first row and a last look in the emulator are from the merged code, the rest from the build before the merge.
+
+| Check | Result |
+|---|---|
+| `jobs/artifact.mjs`, every scene (start, play, jumps, five days, card, follow, layout, settings with and without storage, a reload that is ignored, files that do not arrive, a page blocked while the day file comes, the same picture as `live.html`), merged code | 1280 x 720: 53 of 53 in two runs, iPhone 15: 49 of 49, iPhone 15 on its side (without the picture comparison): 48 of 48 |
+| Slow phone, iPhone 15 profile, day from its file | CPU 4x slower, 150 ms a request: 2 of 2; CPU 6x slower, 250 ms: 1 of 1. The build before the longer wait: 0 of 1 (the day was decided in the worker, 78 s until everything was there instead of 43 and 56 s) |
+| Console, refused requests, requests to other addresses | none, in every scene; in the emulator only messages about the headers of the emulator itself |
+| Each of the five days | from its file (`host.source` 'file'), list = simulator; every model and texture its plan asks for is in the page |
+| Emulator, this build: start, Play, five days from their files | works |
+| Emulator, the build before (it differs in `index.html` only): traffic off and on, x10, other runway rule (worker, 16 s), a link in About | works |
+| The same scene in `live.html`, T2 and T1, 960 x 540, high | 0 of 518,400 pixels differ in both views (T1 with the build before; texture size 512 px in both; some ground equipment appears up to 6 s after the aircraft, in either of them) |
+| Build refuses: one digit changed in each of six data scripts, or in script and `.json` alike; one character changed in a day file; a day file that is missing; a comment added to the simulator; `fetch` with a fixed or a variable address, under another name, or once more in a module that may do it once; an image address, `<img`, `XMLHttpRequest`; a missing module, a link out of the app, a file over 32 MB, an outside script | yes, each tried |
+| Identity audit over all 127 files | **64 exact hits in 6 files, exit 1**; see below |
+
+**Identity audit.** No hit in the day files, plan inputs, routes, snapshot or page. The 64 are the same in files that have been public since the fork: 50 are registrations and flight numbers in the
+captions of reference photos (`refs` in `data/brands.js` and `data/liveries/manifest.js`, which the program does not use), 5 stand elsewhere in the livery list, 7 are type names in `data/lookup.js` and comments in `js/live/lookup.js`, 2 are chance
+matches in the binary data of two models (their text headers: none). They say nothing about a flight at Hongqiao. Flagged for a look by eye because the tool cannot
+read them: the 9 models and 3 day files. 20 published flight numbers of Hong Kong and Taipei are allowed on their own dates.
+
+**Time from open** (seconds, load 6-12). Loading the files takes 1-5 s of it; the rest is the scene being built and drawn by the software renderer, so the times follow the load of the
+machine: at load 17-23 the emulator took 33 / 37 / 96 s to the first picture, and in another earlier series the iPhone 15 profile with a CPU 4x slower took 91 s.
+
+| | Program running | First picture | All aircraft in it | Moving after Play |
+|---|---|---|---|---|
+| Emulator, 1200 x 609, high | 2.6 | 30 | 41 | 0.1 |
+| Emulator, low | 2.3 | 14 | 17 | 0.1 |
+| Emulator, low, CPU 4x slower | 8.6 | 41 | 55 | 0.1 |
+| Test host, 1280 x 672, low (2 runs) | 1.4-1.5 | 22-23 | 29-31 | 0.1 |
+| Test host, iPhone 15, low (2 runs) | 1.2-1.3 | 22-23 | 29-31 | 0.1 |
+| Test host, iPhone 15, CPU 4x slower, 150 ms a request (2 runs) | 3.4-3.6 | 36-41 | 42-56 | 0.1-0.3 |
+| Test host, iPhone 15, CPU 6x slower, 250 ms a request | 5.1 | 51 | 63 | 0.2 |
+
+## Limits
+
+- **Never opened in the real host or on a real phone.** Safari (JavaScriptCore) is untested; `DEVICE='iPhone 15'` is Chromium with that screen and touch. The times say nothing about real graphics hardware.
+- System fonts instead of Barlow and IBM Plex Mono: labels are a little wider.
+- Liveries of 512 px are softer than in the app (1024 or 2048 px) close to the camera.
+- With `--row 48` in a frame only 205 px high, the list tabs and the legend button overlap.
+- "Flight numbers seen on other days" is hidden in Settings, because it needs local tables.
+- The page does not update itself: a new build has to be published.

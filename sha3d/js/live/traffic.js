@@ -9,8 +9,9 @@
 //   gate engine: gs.apply(host.events(tPrev, t), t)                                          js/live/gate_sync.js (package E)
 //   aircraft: host.stateAt(t).aircraft -> one TrafficAircraft per airframe, placed by its nose-gear contact and heading
 //   environment: app.applyEnv every 10 s of sim time (it refreshes the sky itself only when the sun has moved enough)
-// On a jump (backward, or > 120 s forward) the work is spread over four frames: gs.resetTo(t, stands), the stands' meshes,
-// aircraft, environment.
+// On a jump (backward, or > 120 s forward) the gate engine prepares the stands of the new instant a few ms per frame
+// (gs.resetStart); the clock is held and the picture stays as it was until all is ready, then stands and aircraft change in one
+// frame, the environment in the next. An instant asked for meanwhile gets its own jump after that.
 // Camera: app.hooks.camera (after rig.update) keeps a followed aircraft exactly centred. UI: tracks for the list / labels /
 // card (js/live/labels.js), the time bar (js/live/time_bar.js), the facts the shell asks for (app.traffic).
 //
@@ -29,7 +30,7 @@ import { hdgVec, GROUND_Y, llToWorld } from '../geo.js';
 import { m4 } from '../math.js';
 import { Geo } from '../geom.js';
 import { Mesh } from '../gl.js';
-import { noseGearX } from './gate_system.js';
+import { noseGearX, sliceMs } from './gate_system.js';
 import { createGateSync } from './gate_sync.js';
 import { SimClock, JUMP_FORWARD_MS } from './sim_clock.js';
 import { createSimHost, checkOverlay, repCandidates } from './sim_host.js';
@@ -46,10 +47,11 @@ const store = { get(k, d) { try { const v = localStorage.getItem('shalive.' + k)
 // gearM. liveAheadMs: how far beyond the clock the live mode decides (a report counts 12 min after its receipt, so one minute
 // ahead can never be changed by a report that is still to come). envMs: sim time between two updates of sun and weather, but
 // at most one per envWallMs of wall time. spawnMs: new aircraft per frame; eventsMs: gate events looked up at a time.
-// bridge*: how often the moving bridges are rebuilt (gateItems below). signM, gearShadowM: sizes of a stand sign and of the shadow
+// gateMs, gseMs: the gate engine's share of a frame while it prepares a jump, and for placing ground equipment. bridgeNearM,
+// bridgeFarMs: how often moving bridges are drawn anew (gateItems below). signM, gearShadowM: sizes of a stand sign and of the shadow
 // of a bridge or vehicle; what would be smaller than a pixel is left out (trim). tailDeg: clearance kept between the rear fuselage
 // and the runway at the rotation (tailCap below)
-export const VIEW = { realCap: { low: 12, medium: 24, high: 40, ultra: 80, lite: 8 }, realPx: 34, gearM: 1500, tailDeg: 1, liveAheadMs: MIN, envMs: 10000, envWallMs: 250, spawnMs: 8, eventsMs: 500, bridgeNearM: 600, bridgeMs: 30, bridgeFarMs: 200, signM: 4, gearShadowM: 5, labelMs: 100, uiMs: 500, lodMs: 250, obsMaxAgeS: 300, src: 'inf', basis: 'design s.1.4, s.6.4' };
+export const VIEW = { realCap: { low: 12, medium: 24, high: 40, ultra: 80, lite: 8 }, realPx: 34, gearM: 1500, tailDeg: 1, liveAheadMs: MIN, envMs: 10000, envWallMs: 250, spawnMs: 8, eventsMs: 500, gateMs: 6, gseMs: 4, bridgeNearM: 600, bridgeFarMs: 200, signM: 4, gearShadowM: 5, labelMs: 100, uiMs: 500, lodMs: 250, obsMaxAgeS: 300, src: 'inf', basis: 'design s.1.4, s.6.4' };
 
 // ---------------------------------------------------------------- one aircraft
 // What the camera of the coming frame sees (setView, once per frame): an aircraft whose body and shadow are both outside is not
@@ -256,7 +258,7 @@ registerExtension({
 
 function createTraffic(app, B) {
   const { ui, rig, scene, R } = app, { host, data, snapDays, isSnap, t00, d00, today, recorded } = B, sys = scene.gateSys, tier = app.quality.lite ? 'lite' : app.quality.name; const cap = VIEW.realCap[tier] ?? 24;
-  const gs = createGateSync(sys, null, { gateTimes: data.gateTimes, check: tier === 'low' || tier === 'lite' ? 1 : 5 }); B.pose = gs.standPose; const [w0, w1] = host.dayWindow(d00);
+  const gs = createGateSync(sys, null, { gateTimes: data.gateTimes, firstBuildMs: VIEW.gateMs, check: tier === 'low' || tier === 'lite' ? 1 : 5 }); B.pose = gs.standPose; const [w0, w1] = host.dayWindow(d00);
   const clock = new SimClock({ mode: isSnap ? 'snapshot' : 'live', t0: w0, t1: w1, now: t00 });
   const V = { ac: new Map(), tracks: new Map(), queue: [], tPrev: null, state: null, force: true, stage: null, day: null, sel: null, follow: null, tLod: 0, tLab: 0, tUi: 0, tEnv: null, envDue: false, frame: 0, err: null, live: null, obs: new Map(), hud: null, firstDraw: null, firstAll: null, jumps: 0, evQ: [], evTo: 0, ms: { sim: 0, gate: 0, sync: 0, ui: 0, n: 0, max: 0 }, token: 0, lift: 0 };
   const standRow = new Map((data.stands.stands || []).map(s => [String(s.name), s]));
@@ -288,8 +290,8 @@ function createTraffic(app, B) {
   // ---------------------------------------------------------------- aircraft
   function clear() {
     if (V.sel && !String(V.sel).startsWith('obs:')) lost(V.sel, 'is not part of the day shown now');
-    for (const r of V.ac.values()) drop(r); V.ac.clear(); V.tracks.clear(); V.queue = []; V.state = null; V.shown = false; V.tPrev = null; V.force = true; V.stage = null; V.lab = new Map();
-    if (gs.info().attached && V.jumps) V.emptyAt = performance.now() + 700;   // (the stands are emptied only if the new day takes longer than that: a reset costs 0.1-0.3 s)
+    for (const r of V.ac.values()) drop(r); V.ac.clear(); V.tracks.clear(); V.queue = []; V.state = null; V.shown = false; V.tPrev = null; V.force = true; V.stage = V.next = V.sweep = null; V.lab = new Map();
+    if (gs.info().attached && V.jumps) V.emptyAt = performance.now() + 700;   // (the stands are emptied only if the new day takes longer than that)
   }
   function drop(r) { if (r.ac) { const i = scene.aircraft.indexOf(r.ac); if (i >= 0) scene.aircraft.splice(i, 1); } }
   const timesOf = host.timesOf;
@@ -347,16 +349,15 @@ function createTraffic(app, B) {
   }
 
   // ---------------------------------------------------------------- the picture of the gate engine
-  // Its bridges, vehicles and signs are asked for once per frame (js/scene.js), and while any bridge of the airport moves the engine
-  // rebuilds the moving meshes each time (1.5-2.5 ms). A bridge near the camera is rebuilt 30 times a second (it moves a centimetre
-  // or two between), others 5 times; anything that changes a stand asks at once. The items are kept in between. After a jump the
-  // engine's reset and its first build (0.1-0.3 s each here) get a frame each (GI.hold), and while it then sets out the ground
-  // equipment stand by stand it gets at most every other moment.
-  const gateItems0 = sys.items.bind(sys), GI = { list: null, at: 0, every: 0, hold: false, ask: true }, standOf = new Map(); for (const g of sys.gates) { const r = standRow.get(String(g.name)); if (r) { standOf.set(g.id, r.nose); for (const b of g.bridges || []) standOf.set(b, r.nose); } }
+  // Its bridges, vehicles and signs are asked for once per frame (js/scene.js). While a bridge near the camera moves the engine is
+  // asked in every frame (it writes the moving parts of all moving bridges, 0.05-0.15 ms each here); while only far ones do, 5 times a
+  // second; anything that changes a stand asks at once, and so does ground equipment that waits for its place. In between the items
+  // are kept.
+  const gateItems0 = sys.items.bind(sys), GI = { list: null, at: 0, every: 0, ask: true }, standOf = new Map(); for (const g of sys.gates) { const r = standRow.get(String(g.name)); if (r) { standOf.set(g.id, r.nose); for (const b of g.bridges || []) standOf.set(b, r.nose); } }
   function gateItems(now) {
-    const p = performance.now(); if (GI.list && (GI.hold || (!GI.ask && p - GI.at < (sys.dirty ? GI.rest : GI.every)))) { GI.hold = false; return trim(GI.list); }
-    GI.list = gateItems0(now); GI.at = performance.now(); GI.rest = Math.min(120, GI.at - p > 10 ? GI.at - p : 0); GI.ask = false; const c = CAM.pos; let near = false; for (const M of [sys.anims, sys.settles, sys.parks]) if (M) for (const k of M.keys()) { const q = standOf.get(k); if (!q || Math.hypot(q[0] - c[0], q[1] - c[2], c[1]) < VIEW.bridgeNearM) near = true; }
-    GI.every = near ? VIEW.bridgeMs : VIEW.bridgeFarMs; return trim(GI.list);
+    const p = performance.now(); if (GI.list && !GI.ask && p - GI.at < GI.every) return trim(GI.list);
+    sys.gseBudgetMs = sliceMs(VIEW.gseMs, shortest()); GI.list = gateItems0(now); GI.at = p; GI.ask = false; const c = CAM.pos; let near = !sys._shown || !!(sys._gsePending && sys._gsePending.size); for (const M of [sys.anims, sys.settles, sys.parks]) if (M && !near) for (const k of M.keys()) { const q = standOf.get(k); if (!q || Math.hypot(q[0] - c[0], q[1] - c[2], c[1]) < VIEW.bridgeNearM) near = true; }
+    GI.every = near ? 0 : VIEW.bridgeFarMs; return trim(GI.list);
   }
   sys.items = gateItems; FLOOD.on = app.flood || null; FLOOD.tex = app.flood ? { uAptMap: app.flood.uAptMap, uObjLight: app.flood.uObjLight } : null;
   /** what this frame needs of the engine's items: only the shadow maps in which a shadow can be seen, no shadows and no stand signs that would be smaller than a pixel */
@@ -395,7 +396,7 @@ function createTraffic(app, B) {
       const a = r.a; if (!r.ac || (a.phase !== 'pushback' && a.phase !== 'holding' && !PARKED.has(a.phase)) || r.d > 2500) continue;
       const m = host.movement(a.mv); if (!m || m.role !== 'dep') continue; const T = timesOf(a.mv); if (!T || !T.committed || t < T.off - TUG.before || t > T.pushEnd + TUG.stay + TUG.leave) continue;
       const u = Math.max(0, Math.min(1, (t - T.pushEnd - TUG.stay) / TUG.leave)); if (u >= 1) continue; const e = u * u * (3 - 2 * u);
-      const h = hdgVec(a.hdg + (a.phase === 'pushback' ? Math.max(-70, Math.min(70, a.steerDeg || 0)) : 0)), side = [h[1], -h[0]];   // (leaves to the aircraft's left)
+      const h = hdgVec(a.hdg + (a.phase === 'pushback' ? Math.max(-70, Math.min(70, a.steer || 0)) : 0)), side = [h[1], -h[0]];   // (leaves to the aircraft's left)
       const d = 0.2 + 9 * Math.min(1, e * 3), l = 34 * Math.max(0, e - 0.2) / 0.8; const x = a.x + h[0] * d + side[0] * l, z = a.z + h[1] * d + side[1] * l;
       const w = u > 0 ? Math.min(1, u * 2.5) : 0, f = [h[0] * (1 - w) + side[0] * w, h[1] * (1 - w) + side[1] * w], n = Math.hypot(f[0], f[1]) || 1;
       if (!tug) tug = tugMesh(); const M = m4.basis([f[0] / n, 0, f[1] / n], [0, 1, 0], [x, GROUND_Y, z]);
@@ -407,19 +408,20 @@ function createTraffic(app, B) {
   // ---------------------------------------------------------------- the frame
   function env() { V.envDue = false; V.tEnv = clock.now(); V.wEnv = performance.now(); try { app.applyEnv(Date.now(), false); } catch (e) { console.warn('[traffic] env', e); } }
   function frame() {
-    const p0 = performance.now(), wall = Date.now(); V.frame++; if (V.p0) { V.gap = Math.min(2000, p0 - V.p0); host.pace(V.gap); } V.p0 = p0;
+    const p0 = performance.now(), wall = Date.now(); V.frame++; if (V.p0) { V.gap = Math.min(2000, p0 - V.p0); V.gaps = [...(V.gaps || [0]).slice(-2), V.gap]; host.pace(V.gap); } V.p0 = p0;
     // live mode: the operating day changes at 04:00
     if (clock.mode === 'live' && V.day && host.dayOf(wall) !== V.day) { setDay(host.dayOf(wall), wall, { home: true }); return; }
     const t = clock.now(wall); let busy = false;   // (busy: this frame has done its share of a jump; the environment waits for the next)
+    // (a jump that has begun is finished also when the clock has been set elsewhere meanwhile, and the next one follows it: a key held on the
+    // time slider asks for a new instant every 33 ms, and if each of them dropped the last jump none would ever be shown)
     if (V.day && host.day === V.day && !host.error) {
-      if (V.stage === 'stands') { V.stage = 'aircraft'; busy = true; }   // (js/scene.js asks for the stands' new meshes in this frame)
-      else if (V.stage === 'aircraft') { V.stage = 'environment'; busy = true; guard(showAll); }
-      else if (V.stage) { V.stage = null; V.envDue = true; }
-      else if (!host.ready(t)) { if (V.emptyAt && p0 > V.emptyAt) { V.emptyAt = null; guard(() => { gs.resetTo(t, []); GI.hold = GI.ask = true; }); } V.preparing = true; clock.hold(true, wall); host.want(t, untilOf(t)); }
+      if (V.stage === 'stands' && !V.force) { busy = true; host.want(t, untilOf(t)); guard(land); }
+      else if (V.stage === 'environment') { V.stage = null; V.envDue = true; }
+      else if (!host.ready(t)) { if (V.emptyAt && p0 > V.emptyAt) { V.emptyAt = null; V.sweep = gs.resetStart(t, []); } if (V.sweep) guard(() => { if (V.sweep.step(share())) { V.tGate = V.sweep.t; V.sweep.commit(); V.sweep = null; GI.ask = true; } }); V.preparing = true; clock.hold(true, wall); host.want(t, untilOf(t)); }
       else {
         if (V.preparing) { V.preparing = false; clock.hold(document.hidden, wall); }
         host.want(t, untilOf(t));
-        if (V.force || V.tPrev == null || t < V.tPrev || t - V.tPrev > JUMP_FORWARD_MS) { busy = true; guard(() => jump(t)); } else if (t !== V.tPrev) guard(() => step(t));
+        if (V.force || away(t)) { busy = true; guard(() => jump(t)); } else { clock.hold(document.hidden, wall); if (t !== V.tPrev) guard(() => step(t)); }   // (hold: land() leaves the clock standing when another jump is due)
       }
     }
     if (!busy && (V.envDue || V.tEnv == null || (!V.preparing && Math.abs(t - V.tEnv) >= VIEW.envMs && p0 - (V.wEnv || 0) >= VIEW.envWallMs))) env();
@@ -428,15 +430,20 @@ function createTraffic(app, B) {
     if (p0 - V.tUi > VIEW.uiMs) { V.tUi = p0; uiTick(t); }
     else if (bar && p0 - (V.tBar || 0) > 200) { V.tBar = p0; barTick(t); }
   }
-  function guard(f) { try { f(); } catch (e) { V.err = 'The simulation stopped: ' + String(e && e.message || e).slice(0, 120); console.error('[traffic]', e); clock.setSpeed(0); V.tPrev = clock.now(); V.force = false; V.stage = null; } }
-  /** a jump is spread over four frames: the gate engine's reset here, then its meshes, the aircraft, the environment (all at once where a frame takes long anyway) */
-  function jump(t) { const st = host.stateAt(t); gs.resetTo(t, st.stands); GI.hold = GI.ask = true; V.evQ = []; V.evTo = t; V.jumps++; V.emptyAt = null; V.force = false; V.tPrev = t; V.state = st; V.stage = 'stands';
-    if (V.gap > 150) { GI.hold = false; showAll(); V.stage = 'environment'; } }
+  function guard(f) { try { f(); } catch (e) { V.err = 'The simulation stopped: ' + String(e && e.message || e).slice(0, 120); console.error('[traffic]', e); clock.setSpeed(0); V.tPrev = clock.now(); V.force = false; V.stage = V.next = V.sweep = null; sys.endJump(); clock.hold(document.hidden); } }
+  /** the gate engine's share of this frame (ms), by the shortest of the last three (one slow frame is no reason for a long slice) */
+  const shortest = () => (V.gaps ? Math.min(...V.gaps) : 0), share = () => sliceMs(VIEW.gateMs, shortest());
+  /** the clock is somewhere the stands and aircraft on the screen cannot be played on to: a jump is due */
+  const away = (t = clock.now()) => V.tPrev == null || t < V.tPrev || t - V.tPrev > JUMP_FORWARD_MS;
+  /** a jump: the gate engine prepares the stands of the new instant over some frames (gate_sync.js resetStart); until it is ready the clock waits and everything stays as it was */
+  function jump(t) { clock.hold(true); const st = host.stateAt(t); V.next = { t, st, gate: gs.resetStart(t, st.stands) }; V.evQ = []; V.jumps++; V.emptyAt = V.sweep = null; V.force = false; V.stage = 'stands'; land(); }
+  /** ... then the stands and the aircraft change in one frame, the environment in the next */
+  function land() { const N = V.next; if (!N.gate.done) { N.gate.step(share()); return; } N.gate.commit(); GI.ask = true; V.next = null; V.evTo = V.tPrev = V.tGate = N.t; V.state = N.st; V.stage = 'environment'; if (!V.shown) V.tUi = 0; showAll(); clock.hold(document.hidden || away()); }   // (tUi 0: the list and the time bar say in this frame that the day is there)
   function showAll() { sync(V.state, true); V.shown = true; if (V.firstDraw == null) V.firstDraw = performance.now(); }
   function step(t) {
     // the gate events: looked up for the next half second (wall) at a time, applied in the frame in which they fall due
     if (t > V.evTo) { let to = t + VIEW.eventsMs * Math.max(1, clock.speed); if (to >= clock.t1 || !host.ready(to)) to = t; V.evQ.push(...host.events(V.evTo, to)); V.evTo = to; }
-    let n = 0; while (n < V.evQ.length && V.evQ[n].t <= t) n++; gs.apply(n ? V.evQ.splice(0, n) : [], t); if (n) GI.ask = true;
+    let n = 0; while (n < V.evQ.length && V.evQ[n].t <= t) n++; gs.apply(n ? V.evQ.splice(0, n) : [], t); V.tGate = t; if (n) GI.ask = true;
     V.state = host.stateAt(t); V.tPrev = t; sync(V.state, false);
   }
 
@@ -548,7 +555,7 @@ function createTraffic(app, B) {
       return { occupant: occ ? occ.row : null, id: occ ? occ.id : null, state: s ? s.state : 'empty', service: occ ? s.service : null, next: nx ? `${nx.m.role === 'dep' ? 'departure' : 'arrival'} of ${host.label(nx.m.id).row}, about ${hm(nx.at)}${nx.times.committed ? '' : ' (planned)'}` : null };
     },
     /** drawn and settled: nothing to prepare, to create or to load for the view */
-    settled: () => V.tPrev != null && !V.preparing && !V.stage && !V.envDue && !V.queue.length && ![...V.ac.values()].some(r => r.ac && (r.ac.pending() || (r.ac.wantReal && r.ac.model && r.ac.liveryPending && r.ac.liveryPending()))),
+    settled: () => !V.force && !away() && !V.preparing && !V.stage && !V.envDue && !V.queue.length && ![...V.ac.values()].some(r => r.ac && (r.ac.pending() || (r.ac.wantReal && r.ac.model && r.ac.liveryPending && r.ac.liveryPending()))),
     pitchOf, state: () => V.state, aircraft: () => V.ac, attach: () => V.attach, frameMs: () => { const m = V.ms; const o = { mean: m.n ? m.sync / m.n : null, max: m.max, n: m.n }; V.ms = { sync: 0, n: 0, max: 0 }; return o; },
     info: () => ({ on: true, day: V.day, t: clock.now(), mode: clock.mode, speed: clock.speed, aircraft: V.ac.size, queue: V.queue.length, real: V.nReal || 0, cap, jumps: V.jumps, preparing: !!V.preparing, error: V.err, firstDrawMs: V.firstDraw, firstAllMs: V.firstAll, host: host.info(), gate: { attached: gs.info().attached, counts: gs.info().counts, check: V.attach && V.attach.check }, identity: api.identity }),
   };
@@ -560,12 +567,13 @@ function createTraffic(app, B) {
     app.hooks.frame = frame; app.hooks.camera = camera; app.hooks.view = look; app.hooks.select = select; app.hooks.follow = follow; app.hooks.reports = onReports;
     app.hooks.tap = (x, y) => { const id = pick(x, y, matchMedia('(pointer: coarse)').matches); if (id) select(id); else if (V.sel && !V.follow) select(null); };
     Object.defineProperty(window.SHA, 'sim', { get: () => host.sim, configurable: true });
-    V.attach = gs.attach(() => clock.now()); if (!V.attach.ok) { V.err = 'Traffic could not start: ' + V.attach.why; console.warn('[traffic]', V.attach.why); return; }
+    V.attach = gs.attach(() => V.tGate ?? clock.now());   // (the instant the stands were last set to, not the clock: after a seek the clock is ahead of them until the jump is done)
+    if (!V.attach.ok) { V.err = 'Traffic could not start: ' + V.attach.why; console.warn('[traffic]', V.attach.why); return; }
     V.lab = new Map(); ui.now = () => clock.now(); ui.rowNote = rowNote; ui.setTabs({ ground: 'At stand' });
     bar = createTimeBar({ root: ui.root, clock, days: dayList(), day: d00, homeLabel: isSnap ? 'Snapshot' : 'Live', homeTitle: isSnap ? 'Back to the recorded instant (L)' : 'Back to the wall clock (L)', onSeek: seek, onDay: (d) => (d === V.day ? null : setDay(d, null)), onHome: home });
     trafficAbout(ui.el.about, { inputs: data.inputs, mode: B.cfg.mode }); const F = B.first; if (F.note) ui.setNoteLine('start', F.note, { first: true });
     api.bar = bar; clock.onChange((e) => { V.tUi = 0; if (e.kind === 'end') ui.toast(`End of ${dayLong(V.day)} (04:00). Play starts the day again.`); });
-    document.addEventListener('visibilitychange', () => { if (!V.preparing) clock.hold(document.hidden); });
+    document.addEventListener('visibilitychange', () => { if (!V.preparing && !V.next && !away()) clock.hold(document.hidden); });
     const go = async () => { await setDay(F.day, F.t, { home: F.home }); const k = B.q.get('speed'); if (k != null && [0, 1, 10, 60].includes(+k)) clock.setSpeed(+k); };
     // live: the first METAR list decides the runway direction since 04:00, so wait for it (prepareTraffic has asked), at most 5 s
     if (B.metar && F.day === d00) Promise.race([B.ready, new Promise(r => setTimeout(r, 5000))]).then(go); else go();

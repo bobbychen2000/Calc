@@ -14,13 +14,18 @@
 //     every bridge joint state, park and settle, the GSE instances; a third engine plays at irregular frames (frame-rate
 //     independence); after every backward jump no animation, park or hold was started after t
 //  T4 cold service: GSE at a contact stand, stairs + bus at a remote stand; 'cold' removes all of them, the bridge stays docked
-//  T5 full rebuild at 130 occupied stands: per single-stand event (dock, docked, undock, push, service), measured on the
-//     wall clock, the best of up to six runs (parallel work on the machine adds to every number)
+//  T5 the rebuild at 130 occupied stands: per single-stand event (dock, docked, undock, push, service), the best of up to six
+//     runs (parallel work on the machine adds to every number)
+//  T7 the kept geometry (GeoBuf, bellows) = js/geom.js Geo and js/aircraft/dock.js bellowsGeo, vertex by vertex
+//  T8 the sliced reset (resetStart) = the single call at 200 random instants on a full apron (N8=<n>: fewer), in random slices, also
+//     after jumps dropped part of the way: state, equipment, and the contents of the graphics buffers; nothing changes meanwhile
+//  T9 what the engine takes from a frame: slices of jumps and of the first build, moving bridges
+//  T10 what it keeps in graphics memory: about what it shows, however many jumps there were
 //  T6 the clock: now() = Date.now() without traffic, the sim time (integer ms) with it; items() uses it; the DEBUG park keeps
 //     Date.now() and is refused while traffic runs; attach() is refused while a DEBUG aircraft is parked
 import fs from 'node:fs';
 import path from 'node:path';
-import { bootGateEngine, SHA3D } from './gl_stub.mjs';
+import { bootGateEngine, SHA3D, glRecord, glStats } from './gl_stub.mjs';
 import { buildTable, inputsHash, standIns } from './build_gate_times.mjs';
 import v8 from 'node:v8'; import vm from 'node:vm';
 // a full garbage collection before the timing test (T5): the engines of T3 are garbage by then and a major GC inside a
@@ -33,6 +38,9 @@ const QUICK = !!process.env.QUICK;
 const T = await import('../../js/aircraft/types.js');
 const GSY = await import('../../js/live/gate_sync.js');
 const GTJ = JSON.parse(fs.readFileSync(path.join(SHA3D, 'data/sha_gate_times.json'), 'utf8'));
+// how long f() kept this thread: the smaller of the wall time and of the process's CPU time (both are at least that: the wall time also
+// holds the pauses in which another process had the CPU, the CPU time also the work of the collector's helper threads)
+const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; }; const took = (f) => { const p = performance.now(), c = cpuMs(); f(); return Math.min(performance.now() - p, cpuMs() - c); };
 const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * (s.length - 1)))]; };
 
 // ------------------------------------------------------------------ T1 the table
@@ -98,9 +106,9 @@ const row = (n, k) => GTJ.stands[n] && GTJ.stands[n][k];
 // ------------------------------------------------------------------ T3 forward play vs resetTo
 // a scripted apron day: deterministic pseudo-random turnarounds on 40 stands, the sim's rules of design §1.5 / §4.3
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function scenario(seed = 7) {
+function scenario(seed = 7, only = null) {
   const R = rng(seed);
-  const want = ['221', '222', '223', '224', '225', '226', '227', '228', '229', '230', '231', '232', '233', '234', '236', '237', '238', '238A', '239', '240',
+  const want = only || ['221', '222', '223', '224', '225', '226', '227', '228', '229', '230', '231', '232', '233', '234', '236', '237', '238', '238A', '239', '240',
     '212', '213', '214', '215', '216', '217', '276', '277', '278', '279', '113', '114', '115', '120', '257', '258', '259', '259A', '260', '261'];
   const H6 = 6 * 3600e3; const turns = [];
   for (const s of want) {
@@ -158,8 +166,8 @@ function scenario(seed = 7) {
 }
 // the GSE placements a build deferred past its budget (gseBudgetMs) are made by the next builds: flush them before a comparison
 const flush = (S) => { for (let i = 0; i < 500 && S._gsePending && S._gsePending.size; i++) { S.dirty = true; S.items(S.now()); } };
-function engineState(S, t) {
-  flush(S);
+function engineState(S, t, all = true) {   // (all false: without the equipment that is not placed yet)
+  if (all) flush(S);
   const st = {}; const J = (x) => x == null ? null : JSON.parse(JSON.stringify(x));
   for (const g of S.gates) {
     const a = S.anims.get(g.id);
@@ -311,7 +319,14 @@ function diff(A, B, pre = '', out = []) {
   // both stands of a shared bridge set empty, both with a departed occupant: the later push decides the hold, in either entry order
   { const tN = T0 + 8 * 3600e3; simT = tN; const prv = { '238A': { typeKey: tk, tDock: tN - 5400e3, tUndock: tN - 1350e3, tPush: tN - 1200e3 }, 238: { typeKey: tk, tDock: tN - 1000e3, tUndock: tN - 170e3, tPush: tN - 20e3 } };
     const hold = [['238A', '238'], ['238', '238A']].map(order => { gs.resetTo(tN, new Map(order.map(n => [n, { state: 'empty', since: tN, prev: prv[n] }]))); const h = gs.engineGate('238')._parkHold; return h && h.until > tN ? (h.until - tN) / 1000 : 0; });
-    ok('T4 resetTo with 238 and 238A both departed: the departure hold follows the later push in either entry order', hold[0] === hold[1] && hold[0] > 0, `hold ${hold.join(' / ')} s`); }
+    ok('T4 resetTo with 238 and 238A both departed: the departure hold follows the later push in either entry order', hold[0] === hold[1] && hold[0] > 0, `hold ${hold.join(' / ')} s`);
+    // both pairs, every combination of departed / occupied, pushes and docks at different ms and at the same ms: the entry order never decides
+    let same = 0, all = 0, late = 0, nLate = 0; const J = (o) => JSON.stringify(o);
+    for (const [a, b] of [['238', '238A'], ['259', '259A']]) for (const kind of ['departed', 'occupied']) for (const d of [-60e3, 0, 60e3]) {
+      const mk = (n, k, dt) => { const life = { typeKey: k, tDock: tN - 5000e3 + dt, tUndock: tN - 300e3 + dt, tPush: tN - 100e3 + dt }; return [n, kind === 'departed' ? { state: 'empty', since: tN, prev: life } : { state: 'docked', since: tN - 4000e3 + dt, typeKey: k, tDock: life.tDock }]; };
+      const A = mk(a, 'a320', 0), B = mk(b, 'a321', d), eg = gs.engineGate(a); const r = [[A, B], [B, A]].map(L => { gs.resetTo(tN, new Map(L)); return J([eg.acType, eg.dock, eg._parkHold]); }); all++; if (r[0] === r[1]) same++;
+      if (d) { nLate++; const o = JSON.parse(r[0]); if ((kind === 'departed' ? o[2].type : o[0]) === (d > 0 ? 'a321' : 'a320')) late++; } }
+    ok('T4 shared bridge sets (238 / 238A, 259 / 259A): the later call counts, and at the same ms the entry order does not decide', same === all && late === nLate, `${same}/${all} cases equal in both orders, the later one in ${late}/${nLate}`); }
   gs.detach();
 }
 
@@ -328,14 +343,13 @@ function diff(A, B, pre = '', out = []) {
     const occ = new Map(); const FREE = ['233', '229', '404', '413'];
     for (const g of gates) { const tk = REF[g.cls]; if (occ.size >= 130 || g.sharesBridgesOf || FREE.includes(g.name) || (g.bridge && !row(g.name, tk))) continue;
       occ.set(g.name, { state: 'docked', since: T0 - 3600e3, tDock: null, typeKey: tk, service: 'turn' }); }
-    const r0 = performance.now(); gs.resetTo(T0, occ); resetMs = Math.min(resetMs, performance.now() - r0);
-    const c0 = performance.now(); sys.items(sys.now()); coldMs = Math.min(coldMs, performance.now() - c0);
-    let t = T0 + 1000; const F = []; while (sys._gsePending && sys._gsePending.size && F.length < 1000) { t += 16; simT = t; const b0 = performance.now(); sys.items(sys.now()); F.push(performance.now() - b0); }
+    resetMs = Math.min(resetMs, took(() => gs.resetTo(T0, occ))); coldMs = Math.min(coldMs, took(() => sys.items(sys.now())));
+    let t = T0 + 1000; const F = []; while (sys._gsePending && sys._gsePending.size && F.length < 1000) { t += 16; simT = t; F.push(took(() => sys.items(sys.now()))); }
     if (!fill || Math.max(...F) < fill.max) fill = { n: F.length, p50: at(F, 0.5), max: +Math.max(...F).toFixed(1) };
     const ms = []; const kinds = {}; const rec = (k, v) => { ms.push(v); (kinds[k] || (kinds[k] = [])).push(v); };
     // every frame at 1 s sim; a build is timed whenever an event or an engine timer made the engine dirty
     // (the GSE cache is emptied before every event: a returning type would find its placement ready, a new one does not)
-    const run = (kind, evs, secs) => { if (evs.length) sys._gse.clear(); gs.apply(evs, t); for (let i = 0; i <= secs; i++) { if (i) { t += 1000; gs.apply([], t); } const d = !!sys.dirty; simT = t; const b0 = performance.now(); sys.items(sys.now()); if (d) rec(i ? kind + ' (timer)' : kind, performance.now() - b0); } };
+    const run = (kind, evs, secs) => { if (evs.length) sys._gse.clear(); gs.apply(evs, t); for (let i = 0; i <= secs; i++) { if (i) { t += 1000; gs.apply([], t); } const d = !!sys.dirty; simT = t; const ms = took(() => sys.items(sys.now())); if (d) rec(i ? kind + ' (timer)' : kind, ms); } };
     // dockings at four free stands, then full turnarounds (undock, push, the hold's end, a new arrival) at 16 occupied
     // contact and remote stands with their neighbours occupied, then 30 stands turned cold
     for (const s of FREE) { const g = byName.get(s); const tk = REF[g.cls]; const r = g.bridge ? row(s, tk) : [0, 0, 0, 0];
@@ -353,6 +367,71 @@ function diff(A, B, pre = '', out = []) {
   ok('T5 full rebuild <= 30 ms at 130 occupied stands, the best of up to six identical runs (node, this sandbox)', best.max <= 30,
     `runs ${runs.map(r => `${r.n} builds p50 ${r.p50} p90 ${r.p90} max ${r.max} ms (${r.over} over 30)`).join(' | ')}; load average ${os.loadavg()[0].toFixed(1)} on ${os.cpus().length} CPUs; best run by event ${JSON.stringify(best.kinds)}`);
   console.log(`     (reported, no target: a jump to 130 occupied stands: resetTo ${resetMs.toFixed(0)} ms, first build ${coldMs.toFixed(0)} ms, then ${fill.n} builds that place the deferred GSE, p50 ${fill.p50} max ${fill.max} ms; best run)`);
+}
+
+// ------------------------------------------------------------------ T7 the kept geometry
+// GeoBuf (typed arrays that are kept) against js/geom.js Geo for every bridge from rest to the door, and the closure against js/aircraft/dock.js
+{
+  const { Geo } = await import('../../js/geom.js'); const D = await import('../../js/aircraft/dock.js'); const { m4 } = await import('../../js/math.js');
+  let meshes = 0, verts = 0, bad = 0, dp = 0, dn = 0; const cmp = (a, b) => { const A = a.data(), B = b.data(); meshes++; verts += A.pos.length / 3; if (A.pos.length !== B.pos.length || A.idx.length !== B.idx.length) { bad++; return; }
+    let m = 0; for (let i = 0; i < A.pos.length; i++) { dp = Math.max(dp, Math.abs(A.pos[i] - B.pos[i])); dn = Math.max(dn, Math.abs(A.nrm[i] - B.nrm[i])); } for (const k of ['uv', 'col', 'extra']) for (let i = 0; i < A[k].length; i++) if (Math.abs(A[k][i] - B[k][i]) > 1e-5) m++; for (let i = 0; i < A.idx.length; i++) if (A.idx[i] !== B.idx[i]) m++; if (m) bad++; };
+  const S = () => ({ pos: [], nrm: [], uv: [], ext: [], idx: [] }); sys.setTimeSource(() => T0); const buf = new GS.GeoBuf(8, 8);
+  for (const g of gates) { const a = new Geo(); buf.reset(); if (!g.bridge) { sys.remoteGeo(g, a, S()); sys.remoteGeo(g, buf, S()); cmp(a, buf); continue; } sys.standGeo(g, a, S()); sys.standGeo(g, buf, S()); cmp(a, buf);
+    for (const k of ['a320', 'a333', 'b748', 'crj9']) { sys.resetTo(T0, []); const tip = GS.standTip(g, T.TYPES[k]); sys.dockAt(g, k, T0, { nose: [tip[0], tip[2]], dir: g.dir }, null, {}, false); for (const x of [0, 0.2, 0.4, 0.6, 0.75, 0.9]) for (const b of sys.bridgesOf(g)) { if (sys.pose(g, b, x).kk > 0) continue; const a = new Geo();   // (with the closure deployed: below)
+      buf.reset(); sys.sprites = []; sys.bridgeGeo(g, b, x, a, S()); sys.bridgeGeo(g, b, x, buf, S()); cmp(a, buf); } } }
+  const nb = meshes; let types = 0; const M = m4.basis([0.6, 0, 0.8], [0, 1, 0], [700, 4, -900]);
+  for (const [k, Ty] of Object.entries(T.TYPES)) for (const door of [1, 2, 3]) for (const kk of [0.07, 0.5, 1]) { const s1 = Ty && Ty.doors ? D.bellowsShape(Ty, door, kk) : null; if (!s1) continue; types++; const a = new Geo(); buf.reset(); D.bellowsGeo(a, M, 1.8, 0.45 + 0.15 * kk, s1, [0.1, 0.1, 0.1, 1], [0.8, 0, 0, 0]); GS.bellows(buf, M, 1.8, 0.45 + 0.15 * kk, GS.bellowsOf(Ty, door, kk), kk, [0.1, 0.1, 0.1, 1], [0.8, 0, 0, 0]); cmp(a, buf); }
+  sys.resetTo(T0, []); sys.setTimeSource(null); sys.dirty = true;
+  ok('T7 the kept geometry = js/geom.js and js/aircraft/dock.js, vertex by vertex', bad === 0 && dp < 1e-3 && dn < 1e-3 && types > 0, `${nb} stands and bridge poses, ${types} closures (type x door x deployment), ${verts} vertices; largest difference ${dp.toExponential(1)} m, normals ${dn.toExponential(1)}; ${bad} meshes with other counts, colours or indices`);
+}
+
+// ------------------------------------------------------------------ T8 the sliced reset
+// a full apron (every stand): at 200 random instants engine A resets in one call and engine B in slices of random size, a third of the
+// jumps dropped part of the way for another instant first. The state, the equipment and what the graphics card holds must be the same;
+// while B works items() must give the list of before and nothing may be sent to the card
+{
+  const all = gates.filter(g => !g.sharesBridgesOf).map(g => g.name).concat(['238A', '259A']); const SC = scenario(21, all); const R = rng(5);
+  glRecord(true); const mk = async () => { const E = await bootGateEngine({ fresh: true }), gs = GSY.createGateSync(E.sys, E.gates, { gateTimes: GTJ, check: false }), o = { sys: E.sys, gs, t: T0 }; gs.attach(() => o.t); E.sys.items(E.sys.now()); return o; };
+  const A = await mk(), B = await mk(); let same = 0, pic = 0, held = 0, slices = 0, dropped = 0, occ = 0, moving = 0; const bad = [], N = process.env.N8 ? +process.env.N8 : 200; const when = () => T0 + Math.floor(R() * 6 * 3600e3);
+  // what the card holds of an engine's picture: the used part of every buffer (texture coordinates apart: only the layout's first are sent)
+  const card = (S) => { const L = S._groups.map(G => [G.live, G.sign]).concat([[{ mesh: S.dynMesh }, null]]), H = []; for (const [l, sign] of L) for (const m of [l.mesh, sign]) { if (!m || !m.count) { H.push(0); continue; } const idx = m.bufs[m.bufs.length - 1].d.subarray(0, m.count); let nv = 0; for (const i of idx) if (i >= nv) nv = i + 1; let h = 2166136261; const mix = (a, n) => { const u = new Uint32Array(a.buffer, a.byteOffset, n); for (let i = 0; i < n; i++) h = Math.imul(h ^ u[i], 16777619); }; mix(idx, m.count);
+    const k = m === sign ? [3, 3, 2, 4] : [3, 3, 0, 4, 4]; k.forEach((c, i) => { if (c) mix(m.bufs[i].d, nv * c); }); H.push(h >>> 0); } for (const k in S.vehicleMeshes) { const m = S.vehicleMeshes[k]; H.push(k + (m.nInst || 0)); if (m.nInst) { let h = 0; for (const v of m.ibuf.d.subarray(0, 16 * m.nInst)) h = Math.imul(h ^ Math.round(v * 1000), 16777619); H.push(h); } } return H; };
+  const run = (t, stop) => { B.t = t; const J = B.gs.resetStart(t, SC.statesAt(t)); let n = 0, ok = true; const list = B.sys.items(B.sys.now()), spr = B.sys.sprites, bufs = list.flatMap(it => it.mesh.bufs.concat(it.mesh.ibuf || [])), writes = () => bufs.reduce((n, b) => n + (b.w || 0), 0), w0 = writes();
+    while (!J.done) { const k = R(); if (k < 0.05) J.step(R() * 6); else for (let i = Math.floor(R() * 40); i >= 0; i--) J.step(0); n++; if (B.sys.items(B.sys.now()) !== list || B.sys.sprites !== spr || writes() !== w0) ok = false; if (stop && n > stop) return [J, n, ok, true]; } return [J, n, ok, false]; };
+  for (let i = 0; i < N; i++) {
+    const t = when(), gse = i % 5 === 0; for (const S of [A.sys, B.sys]) S.gseBudgetMs = gse ? Infinity : 0;   // (0: the equipment waits)
+    if (i % 3 === 1) { const [, n, ok, d] = run(when(), 1 + Math.floor(R() * 12)); held += ok ? 1 : 0; if (d) dropped++; else B.gs.apply([], B.t); slices += n; } else held++;   // (a jump that is ready is shown by the next call, and the next jump may start before a frame has asked for the items)
+    A.t = t; A.gs.resetTo(t, SC.statesAt(t)); A.sys.items(A.sys.now()); const [J, n, ok] = run(t, 0); slices += n; if (!ok) held--; J.commit(); B.sys.items(B.sys.now()); const sa = engineState(A.sys, t, gse), sb = engineState(B.sys, t, gse); if (!gse) for (const x of [sa, sb]) for (const n in x) delete x[n].gse; const D = diff(sa, sb); if (!D.length) same++; else if (bad.length < 3) bad.push({ i, n: D.length, first: D.slice(0, 2) });
+    const ca = card(A.sys), cb = card(B.sys); if (!gse) { ca.length = cb.length = 2 * A.sys._groups.length + 2; } if (JSON.stringify(ca) === JSON.stringify(cb)) pic++; else if (bad.length < 3) bad.push({ i, card: ca.map((x, j) => x === cb[j] ? null : j).filter(x => x != null).slice(0, 5) });
+    occ += A.sys.gates.filter(g => g.acType).length; moving += A.sys.anims.size + A.sys.settles.size; }
+  // the card against a picture written from nothing, after all those partial updates
+  let fresh = 0; { const S = B.sys, C = await mk(); S.gseBudgetMs = Infinity; C.t = B.t; C.gs.resetTo(B.t, SC.statesAt(B.t)); C.sys.items(C.sys.now()); flush(C.sys); flush(S); const a = card(S), b = card(C.sys); fresh = a.filter((x, i) => x !== b[i]).length; C.gs.detach(); }
+  glRecord(false); A.gs.detach(); B.gs.detach();
+  ok('T8 the sliced reset = the single call: state, ground equipment and buffers at random instants, in random slices', same === N && pic === N && fresh === 0, `${same}/${N} states and ${pic}/${N} pictures equal (ground equipment at every fifth), ${(slices / N).toFixed(0)} slices a jump, ${dropped} jumps dropped part of the way; on average ${(occ / N).toFixed(0)} aircraft at the stands and ${(moving / N).toFixed(1)} moving bridges; buffers that differ from a fresh engine's: ${fresh}${bad.length ? '; ' + JSON.stringify(bad).slice(0, 700) : ''}`);
+  ok('T8 while a jump is prepared the items, the sprites and every graphics buffer of the picture stay as they were', held === N, `${held}/${N} jumps`);
+}
+
+// ------------------------------------------------------------------ T9 what the engine takes from a frame
+// 130 occupied stands; the best of up to five identical runs, because other processes only add time. Budget 4 ms a slice
+{
+  const os = await import('node:os'); const SC = scenario(33, gates.filter(g => !g.sharesBridgesOf).map(g => g.name)); const runs = [], first = []; const at = (v, p) => +q(v, p).toFixed(1);
+  for (let rep = 0; rep < 5 && !(runs.length && runs[runs.length - 1].max <= 30); rep++) { gc(); const E = await bootGateEngine({ fresh: true }), S = E.sys, gs = GSY.createGateSync(S, E.gates, { gateTimes: GTJ, check: false, firstBuildMs: 4 }); let t = T0; gs.attach(() => t); const ms = [], R = rng(9); const timed = (f) => { let r; ms.push(took(() => { r = f(); })); return r; };
+    let k = 0; do { timed(() => S.items(S.now())); k++; } while (!S._shown); first.push(k); let units = 0; for (let i = 0; i < 12; i++) { t = T0 + 3600e3 + Math.floor(R() * 4 * 3600e3); const st = SC.statesAt(t); const J = timed(() => gs.resetStart(t, st)); while (!J.done) { timed(() => J.step(4)); units++; } timed(() => { J.commit(); S.items(S.now()); }); for (let j = 0; S._gsePending.size && j < 500; j++) { t += 16; timed(() => { gs.apply([], t); S.items(S.now()); }); } }
+    runs.push({ n: ms.length, p50: at(ms, 0.5), p90: at(ms, 0.9), p99: at(ms, 0.99), max: at(ms, 1), over: ms.filter(v => v > 30).length, slices: units / 12 }); gs.detach(); }
+  const best = runs.reduce((a, b) => b.max < a.max ? b : a);
+  ok('T9 no task of the engine over 30 ms: the first build, 12 jumps and the ground equipment after them, the best run', best.max <= 30, `${runs.map(r => `${r.n} tasks p50 ${r.p50} p90 ${r.p90} p99 ${r.p99} max ${r.max} ms (${r.over} over 30)`).join(' | ')}; the first build in ${first[0]} slices, a jump in ${best.slices.toFixed(0)}; load average ${os.loadavg()[0].toFixed(1)} on ${os.cpus().length} CPUs`);
+  // moving bridges: whole frames (events, step, geometry) with 1, 3 and 10 docking, against the same frame at rest
+  const gs = GSY.createGateSync(sys, gates, { gateTimes: GTJ, check: false }); let t = T0; gs.attach(() => t); const L = gates.filter(g => g.bridge && (row(g.name, REF[g.cls]) || [0])[0] > 40), cost = {};
+  for (const [n, key, from] of [[0, '0 moving', 12.1], [1, '1 driving', 12.1], [1, '1 closing on the door', 0], [3, '3 driving', 12.1], [10, '10 driving', 12.1]]) { let b = Infinity; for (let rep = 0; rep < 4; rep++) { t = T0; gs.resetTo(T0, []); sys.items(sys.now()); gs.apply(L.slice(0, n).map(g => ({ t: T0 + 1, kind: 'dock', stand: g.name, data: { typeKey: REF[g.cls] } })), T0 + 1); t = T0 + Math.round(1000 * (from || row(L[0].name, REF[L[0].cls])[0] - 8.5)); sys.items(sys.now()); const ms = []; for (let i = 0; i < (from ? 600 : 240); i++) { t += 33; const p = performance.now(); gs.apply([], t); sys.items(sys.now()); ms.push(performance.now() - p); } b = Math.min(b, q(ms, 0.5)); } cost[key] = b; }
+  gs.detach(); ok('T9 a moving bridge costs less than 0.5 ms a frame (median frame, best of four runs)', cost['1 driving'] < 0.5 && cost['1 closing on the door'] < 0.5 && cost['10 driving'] / 10 < 0.5, Object.entries(cost).map(([n, v]) => `${n}: ${v.toFixed(3)} ms`).join(', '));
+}
+
+// ------------------------------------------------------------------ T10 graphics memory
+{
+  const SC = scenario(21, gates.filter(g => !g.sharesBridgesOf).map(g => g.name)), R = rng(3), E = await bootGateEngine({ fresh: true }), S = E.sys, gs = GSY.createGateSync(S, E.gates, { gateTimes: GTJ, check: false }); let t = T0; const boot = glStats(); gs.attach(() => t);
+  const live = () => glStats().live - boot.live, used = () => S._groups.reduce((n, G) => n + (G.B ? 64 * G.B.nv + 4 * G.B.ni : 0), 0), kept = () => S._groups.reduce((n, G) => n + (G.B ? 64 * G.B.capV + 4 * G.B.capI : 0), 0) + (S._dynB ? 64 * S._dynB.capV + 4 * S._dynB.capI : 0), go = (x) => { t = x; const J = gs.resetStart(x, SC.statesAt(x)); J.step(Infinity); most = Math.max(most, live()); J.commit(); S.items(S.now()); gs.flushGse(); };
+  let most = 0; const L = [], times = Array.from({ length: 6 }, () => T0 + Math.floor((0.5 + 5 * R()) * 3600e3)); for (let round = 0; round < 6; round++) for (const x of times) { const J = gs.resetStart(x + 60e3, SC.statesAt(x + 60e3)); for (let i = Math.floor(R() * 300); i > 0; i--) J.step(0); go(x); if (x === times[5]) L.push([live(), used(), glStats().buffers - boot.buffers]); }
+  const a = L[1], b = L[5], mb = (x) => (x / 1e6).toFixed(1), k = kept(), det = (gs.detach(), glStats().live - boot.live); ok('T10 the graphics buffers hold what is shown and an eighth of room, however many jumps there were', b[0] < 1.3 * b[1] && a[0] === b[0] && a[2] === b[2], `${mb(b[0])} MB for ${mb(b[1])} MB of stands after 12 and after 36 jumps, as many dropped ones between them (${a[2]} and ${b[2]} buffers); at most ${mb(most)} MB when a jump is ready to be shown; arrays kept in main memory ${mb(k)} MB; after detach ${mb(det)} MB`);
 }
 
 // ------------------------------------------------------------------ T6 the clock and the DEBUG park

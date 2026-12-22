@@ -23,7 +23,8 @@ export const CLIENT = {
   firstMs: 16, firstShare: 1,   // reading a day and building the aircraft of the wanted instant is 0.2-0.4 s of work in all: up to one frame's time per frame, so that a slow screen does not stretch it to many seconds
   aheadMs: 5 * 60000,       // movements that start within the next 5 min are built in idle time
   jumpMs: 120000,           // a change of the asked instant by more than this is a jump: everything on the move is built before ready(t) says true
-  fileMs: 8000, helloMs: 10000, silenceMs: 20000,   // give up on the file / the worker's first message / a worker with work to do that says nothing
+  fileMs: 8000,             // give up on the day file after waiting this long without anything new; time in which the page was blocked does not count (a slow phone building the scene)
+  helloMs: 10000, silenceMs: 20000,   // give up on the worker's first message / a worker with work to do that says nothing
   wantMs: 20000,            // `until` of a running clock is passed on to the worker in steps of 20 s
 };
 const now = () => performance.now();
@@ -44,7 +45,7 @@ export function createSimClient({ data, standPose = null, onChange = null, log =
   const makeSim = (imported) => createSim({ plan, router, perf: perfOf, gateTimes, wx: { reports: spec.reports || [] }, notams: inputs.notams, params: P, stands, routeTable: routes, taxigraph, standPose, imported });
 
   // the text of the modules that run here, for the keys: read when the page starts, from the HTTP cache that has just served the modules themselves
-  let code = null; const ownCode = () => { if (code && !code.err) return code; const c = code = { ok: false, err: null, done: null }; c.done = readCode((u) => getText(u, { cache: 'force-cache' })).then(() => { c.ok = true; }, (e) => { c.err = 'the page could not read its own program text: ' + String((e && e.message) || e); }).then(wake); return c; };
+  let code = null, idle = 0; const ownCode = () => { if (code && !code.err) return code; const c = code = { ok: false, err: null, done: null }; c.done = readCode((u) => getText(u, { cache: 'force-cache' }).then(t => { idle = 0; return t; })).then(() => { c.ok = true; }, (e) => { c.err = 'the page could not read its own program text: ' + String((e && e.message) || e); }).then(wake); return c; };
 
   // ---------------------------------------------------------------------------------------------- the worker
   let W = null, bad = null;   // W: {w, ok (it has answered), prints, inbox, sent, tMsg, timer}
@@ -77,10 +78,11 @@ export function createSimClient({ data, standPose = null, onChange = null, log =
     yield* onMain(o);
   }
   function* fromFile(o) {
-    phase = 'file'; const F = { text: null, ok: false, err: null }; const ac = typeof AbortController !== 'undefined' ? new AbortController() : null; const my = run, own = ownCode(); const timer = setTimeout(() => { F.err = F.err || 'it did not arrive in time'; if (ac) ac.abort(); wake(); }, CLIENT.fileMs);
-    Promise.resolve().then(() => getText(dayUrl(o.day), ac ? { signal: ac.signal } : undefined)).then(t => { F.text = t; return own.done; }).then(() => { F.err = F.err || own.err; F.ok = !F.err; }, (e) => { F.err = F.err || String((e && e.message) || e); }).then(() => { clearTimeout(timer); if (my === run) wake(); });
+    phase = 'file'; const F = { text: null, ok: false, err: null }; const ac = typeof AbortController !== 'undefined' ? new AbortController() : null; const my = run, own = ownCode(); let tick = now(); idle = 0;
+    const timer = setInterval(() => { const q = now(); idle += Math.min(q - tick, 500); tick = q; if (my === run && idle < CLIENT.fileMs) return; clearInterval(timer); F.err = F.err || 'it did not arrive in time'; if (ac) ac.abort(); if (my === run) wake(); }, 250);   // (a day that is no longer wanted ends its request)
+    Promise.resolve().then(() => getText(dayUrl(o.day), ac ? { signal: ac.signal } : undefined)).then(t => { F.text = t; idle = 0; return own.done; }).then(() => { F.err = F.err || own.err; F.ok = !F.err; }, (e) => { F.err = F.err || String((e && e.message) || e); }).then(() => { clearInterval(timer); if (my === run) wake(); });
     fingerprint(inputs); fingerprint(gateTimes); yield; fingerprint(stands); yield; fingerprint(routes); yield; graphPrint(taxigraph); yield;
-    while (!F.ok && !F.err) yield WAIT; clearTimeout(timer); if (!F.ok) { note('day file not used: ' + F.err); return false; }
+    while (!F.ok && !F.err) yield WAIT; clearInterval(timer); if (!F.ok) { note('day file not used: ' + F.err); return false; }
     const want = { day: o.day, inputs, stands, gateTimes, rule: o.rule, planOpts: o.planOpts }; planKey(want); const f = openDay(F.text, want); F.text = null; if (!f.ok) { note('day file not used: ' + f.reason); return false; } yield;
     plan = f.plan; const s = makeSim(true); yield; const r = s.importDay(f.batch, f.key); if (!r.ok) { plan = null; note('day file not used: ' + r.reason); return false; }
     sim = s; source = 'file'; T.source = now(); closeWorker(); day0(); return true;

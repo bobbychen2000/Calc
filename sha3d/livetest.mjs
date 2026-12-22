@@ -19,7 +19,8 @@
 //    through RELAY= (the request never reaches the real relay), and /api/ping's features.identity is emptied likewise.
 //    IDENTITY=1 is refused (exit 2) unless OUT is under sha3d/out/ or sha3d/refs/cache/, and always when OUT is under a docs/
 //    directory: identities observed elsewhere are shown only locally and never written into a file that could be committed.
-//    Static paths under any refs/ directory are never served (as the relay's allow-list: the page never reads refs/).
+//    Static paths under any refs/ directory are never served (as the relay's allow-list: the page never reads refs/). Both rules
+//    look at the request's path decoded once and normalised, and only plain names (/api/ping) are handed on to RELAY=.
 //  - MOCK_OVERLAY=1 (with MOCK_RELAY=1): a SYNTHETIC overlay for OVERLAY_DAY (default 2026-11-12) - fabricated records with
 //    obviously fake tokens (callsigns SYNTHnn, flight numbers XX00nn, registrations TEST-nn, operator 'SYNTHETIC TEST
 //    RECORD'), never a real record; refused (exit 2) for output under docs/. Served without IDENTITY=1 (it holds no identity).
@@ -98,8 +99,13 @@ function proxyPing(req, res, p) {
   r2.on('error', (e) => { res.statusCode = 502; res.end(String(e)); }); req.pipe(r2); res.on('close', () => r2.destroy());
 }
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x');
-  const api = url.pathname.startsWith(APP + 'api/') ? url.pathname.slice(APP.length - 1) : null;   // '/api/...'
+  // every rule below looks at the path decoded once and normalised, never at the text of the request: '%72efs/' is refs/ and
+  // '/api/observed_els%65where' is the identity table, for this server as for a relay behind it
+  const url = new URL(req.url, 'http://x'); let p; try { p = path.posix.normalize(decodeURIComponent(url.pathname)); } catch (e) { p = null; }
+  if (p == null || p.includes('\0')) { res.statusCode = 400; return res.end(); }
+  const api = p.startsWith(APP + 'api/') ? p.slice(APP.length - 1) : null;   // '/api/...'
+  // (an endpoint is a plain name: a decoded '?', '#' or ';' in it would be cut off by the relay after the gate has let it pass)
+  if (api && !/^\/api\/[a-z_]+$/.test(api)) { res.statusCode = 404; return res.end(); }
   // (P3-E identity gate: never forwarded to RELAY= without IDENTITY=1; the synthetic overlay only from the mock relay)
   if (api === '/api/observed_elsewhere' && !IDENTITY && !(MOCK && MOCK_OVERLAY && !RELAY)) { res.setHeader('Content-Type', 'application/json'); return res.end(NO_IDENTITY); }
   if (api === '/api/ping' && RELAY && !IDENTITY) return proxyPing(req, res, api + url.search);
@@ -115,8 +121,7 @@ const server = http.createServer((req, res) => {
     res.statusCode = 404; return res.end('[]');
   }
   if (api) { res.statusCode = 404; return res.end(); }
-  let p; try { p = path.posix.normalize(decodeURIComponent(url.pathname)); } catch (e) { res.statusCode = 400; return res.end(); }
-  if (/(^|\/)refs(\/|$)/i.test(p)) { res.statusCode = 403; return res.end(); }   // (P3-E: never refs/, as the relay; tested on the decoded path)
+  if (/(^|\/)refs(\/|$)/i.test(p)) { res.statusCode = 403; return res.end(); }   // (P3-E: never refs/, as the relay)
   const f = path.join(ROOT, p === '/' ? APP + 'live.html' : p);
   if (!f.startsWith(ROOT)) { res.statusCode = 403; return res.end(); }
   fs.readFile(f, (e, d) => { if (e) { res.statusCode = 404; return res.end(); } res.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream'); res.setHeader('Cache-Control', 'no-store'); res.end(d); });

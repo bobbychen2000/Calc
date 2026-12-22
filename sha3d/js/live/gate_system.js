@@ -107,13 +107,13 @@
 // Inferred (no source; stated where used): the bridge level of BA-A / BA-B / BA-C (DEPARTURE_LEVELS: per pier, BA-G and
 // BA-D measured on photos, T3 published), tunnel overlaps (1.0 m) and retracted stagger (0.3 m), drive-column
 // position on the outer tunnel, final approach speed, section cross-sections (inside the AC's minimum interior sizes).
-import { Mesh } from '../gl.js';
-import { Geo } from '../geom.js';
+import { gl, Mesh } from '../gl.js';
+import { earcut } from '../geom.js';
 import { rng, m4, v3 } from '../math.js';
 import { GROUND_Y } from '../geo.js';
 import { TYPES, ICAO_TYPES } from '../aircraft/types.js';
 import '../aircraft/fit.js'; // fits the imported models to the published dimensions: T.dockX1/2, T.dockSill/2, T.dockHW
-import { bellowsShape, bellowsGeo } from '../aircraft/dock.js'; // the bellows closure fitted to the drawn fuselage skin
+import { BELLOWS, bellowsShape } from '../aircraft/dock.js'; // the bellows closure fitted to the drawn fuselage skin
 import { inst, buildVehicleMeshes, beltShape, beltFamily, beltDoor, beltEndY, BELT_RAIL_GAP, cateringFloor, cateringBoxes, stairShape, stairHull, stairDoors, BUS_HULL } from '../world/gates.js';
 import { makeGateAtlas } from './gate_signs.js';
 import { MODEL_DIMS, MODEL_FEATURES } from '../../data/models/manifest.js'; // (sfo3d model metadata: nose-gear contact)
@@ -604,22 +604,134 @@ const C = {
   glassE: [0.1, 0, 1, 0],
 };
 
+// ---------------------------------------------------------------- geometry in typed arrays that are kept
+// GeoBuf takes the calls of js/geom.js Geo that this file makes and gives the same vertices in the same order (test_gate_sync.mjs
+// T7 compares them), but writes them straight into typed arrays that stay from one build to the next: no array per vertex, so a
+// moving bridge takes about a tenth of the time. `lay` is a hash of the sequence of shapes: two contents with equal nv, ni and lay
+// differ in positions and normals only, so a mesh that shows the one needs only those two buffers to show the other.
+const BOX_F = [];   // the six faces of Geo.box: [name, axis, sign, corner bits (x, y, z) of p0..p3]
+for (const [k, ax, sg, c] of [['px', 0, 1, '101 100 110 111'], ['nx', 0, -1, '000 001 011 010'], ['py', 1, 1, '011 111 110 010'], ['ny', 1, -1, '000 100 101 001'], ['pz', 2, 1, '001 101 111 011'], ['nz', 2, -1, '100 000 010 110']])
+  BOX_F.push([k, ax, sg, c.split(' ').map(q => parseInt(q, 2))]);
+const CIRC = new Map();   // cos / sin of i / seg of a turn
+const circle = (seg) => { let c = CIRC.get(seg); if (!c) { c = new Float64Array(2 * (seg + 1)); for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; c[2 * i] = Math.cos(a); c[2 * i + 1] = Math.sin(a); } CIRC.set(seg, c); } return c; };
+const CORNER = new Float64Array(24);
+export class GeoBuf {
+  constructor(nv = 1024, ni = 2048) { this.capV = this.capI = 0; this.nv = this.ni = 0; this.lay = 0; this.grow(nv, ni); }
+  grow(nv, ni) {
+    const F = (k, n) => { const a = new Float32Array(nv * n); if (this[k]) a.set(this[k].subarray(0, this.nv * n)); this[k] = a; };
+    if (nv > this.capV) { this.capV = nv; F('pos', 3); F('nrm', 3); F('uv', 2); F('col', 4); F('extra', 4); }
+    if (ni > this.capI) { this.capI = ni; const a = new Uint32Array(ni); if (this.idx) a.set(this.idx.subarray(0, this.ni)); this.idx = a; }
+  }
+  need(v, i) { if (this.nv + v > this.capV || this.ni + i > this.capI) this.grow(this.nv + v > this.capV ? Math.max(Math.ceil(this.capV * 1.25), this.nv + v) : this.capV, this.ni + i > this.capI ? Math.max(Math.ceil(this.capI * 1.25), this.ni + i) : this.capI); }
+  /** forget what was written after `m` (a mark(); default: everything) */
+  reset(m = null) { this.nv = m ? m.nv : 0; this.ni = m ? m.ni : 0; this.lay = m ? m.lay : 0; return this; }
+  mark() { return { nv: this.nv, ni: this.ni, lay: this.lay }; }
+  shape(kind, c, e) { this.lay = (Math.imul(this.lay ^ kind, 0x01000193) + ((c[0] * 255) | 0) * 65537 + ((c[2] * 255) | 0) * 257 + ((e[0] * 100) | 0) * 31 + (e[2] | 0)) | 0; }
+  put(x, y, z, nx, ny, nz, c, e, u, v) {   // (the caller has asked for the room: need())
+    const n = this.nv++, a = 3 * n, b = 4 * n, P = this.pos, N = this.nrm, K = this.col, E = this.extra;
+    P[a] = x; P[a + 1] = y; P[a + 2] = z; N[a] = nx; N[a + 1] = ny; N[a + 2] = nz; K[b] = c[0]; K[b + 1] = c[1]; K[b + 2] = c[2]; K[b + 3] = c[3] ?? 1;
+    E[b] = e[0] ?? 0.8; E[b + 1] = e[1] ?? 0; E[b + 2] = e[2] ?? 0; E[b + 3] = e[3] ?? 0; this.uv[2 * n] = u; this.uv[2 * n + 1] = v; return n;
+  }
+  vert(p, n, c, e, uv) { this.need(1, 0); this.shape(1, c, e); return this.put(p[0], p[1], p[2], n[0], n[1], n[2], c, e, uv ? uv[0] : 0, uv ? uv[1] : 0); }
+  tri(a, b, c) { this.need(0, 3); const I = this.idx; let i = this.ni; I[i++] = a; I[i++] = b; I[i++] = c; this.ni = i; this.lay = Math.imul(this.lay ^ (2 + ((b - a) & 7) * 8 + ((c - a) & 7) * 64), 0x01000193); }
+  quad(p0, p1, p2, p3, c, e) {   // (Geo.quad without uvs)
+    this.need(4, 6); this.shape(3, c, e);
+    const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
+    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.sqrt(x * x + y * y + z * z) || 1; x /= l; y /= l; z /= l;
+    const a = this.put(p0[0], p0[1], p0[2], x, y, z, c, e, 0, 0); this.put(p1[0], p1[1], p1[2], x, y, z, c, e, 0, 0); this.put(p2[0], p2[1], p2[2], x, y, z, c, e, 0, 0); this.put(p3[0], p3[1], p3[2], x, y, z, c, e, 0, 0);
+    this.face(a);
+  }
+  face(a) { const I = this.idx; let i = this.ni; I[i++] = a; I[i++] = a + 1; I[i++] = a + 2; I[i++] = a; I[i++] = a + 2; I[i++] = a + 3; this.ni = i; }
+  // (M: a rotation and a translation, so the normal of a face is a column of M)
+  box(min, max, c, e, M, faces = 'all') {
+    this.need(24, 36); const Q = CORNER;
+    for (let k = 0; k < 8; k++) { const x = k & 4 ? max[0] : min[0], y = k & 2 ? max[1] : min[1], z = k & 1 ? max[2] : min[2];
+      Q[3 * k] = M[0] * x + M[4] * y + M[8] * z + M[12]; Q[3 * k + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; Q[3 * k + 2] = M[2] * x + M[6] * y + M[10] * z + M[14]; }
+    for (let i = 0; i < 6; i++) { const F = BOX_F[i]; if (faces !== 'all' && !faces.includes(F[0])) continue;
+      this.shape(4 + i, c, e); const a = 4 * F[1], g = F[2], nx = M[a] * g, ny = M[a + 1] * g, nz = M[a + 2] * g, K = F[3], n = this.nv;
+      for (let j = 0; j < 4; j++) { const q = 3 * K[j]; this.put(Q[q], Q[q + 1], Q[q + 2], nx, ny, nz, c, e, 0, 0); } this.face(n); }
+  }
+  cylinder(r, h, seg, c, e, M, cap = true) {   // Geo.cylinder: the wall and, with cap, the top
+    this.need(3 * seg + 4, 9 * seg); this.shape(16 + 2 * seg + (cap ? 1 : 0), c, e); const S = circle(seg), base = this.nv, I = this.idx;
+    for (let j = 0; j < 2; j++) { const y = j * h; for (let i = 0; i <= seg; i++) { const ca = S[2 * i], sa = S[2 * i + 1], x = r * ca, z = r * sa;
+      this.put(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], M[0] * ca + M[8] * sa, M[1] * ca + M[9] * sa, M[2] * ca + M[10] * sa, c, e, i / seg, j); } }
+    let k = this.ni; for (let i = 0; i < seg; i++) { const a = base + i, b = a + 1, cc = a + seg + 1, d = cc + 1; I[k++] = a; I[k++] = cc; I[k++] = b; I[k++] = b; I[k++] = cc; I[k++] = d; }
+    if (cap) { const ox = M[4] * h + M[12], oy = M[5] * h + M[13], oz = M[6] * h + M[14], o = this.put(ox, oy, oz, M[4], M[5], M[6], c, e, 0, 0);
+      for (let i = 0; i <= seg; i++) { const x = r * S[2 * i], z = r * S[2 * i + 1]; this.put(ox + M[0] * x + M[8] * z, oy + M[1] * x + M[9] * z, oz + M[2] * x + M[10] * z, M[4], M[5], M[6], c, e, 0, 0); }
+      for (let i = 0; i < seg; i++) { I[k++] = o; I[k++] = o + 2 + i; I[k++] = o + 1 + i; } }
+    this.ni = k;
+  }
+  extrude(poly, y0, y1, wallC, wallE, roofC, roofE) {
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; this.quad([a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], [b[0], y0, b[1]], wallC, wallE); }
+    if (roofC) this.cap(poly, y1, roofC, roofE, true);
+  }
+  cap(poly, y, c, e, up = true) { const idx = earcut(poly), base = this.nv, n = [0, up ? 1 : -1, 0]; for (const p of poly) this.vert([p[0], y, p[1]], n, c, e); for (let i = 0; i < idx.length; i += 3) this.tri(base + idx[i], base + idx[i + (up ? 2 : 1)], base + idx[i + (up ? 1 : 2)]); }
+  bbox(v0 = 0, v1 = this.nv) { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], P = this.pos; for (let i = 3 * v0; i < 3 * v1; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < b[k]) b[k] = v; if (v > b[k + 3]) b[k + 3] = v; } return b; }
+  data() { const n = this.nv; return { pos: this.pos.subarray(0, 3 * n), nrm: this.nrm.subarray(0, 3 * n), uv: this.uv.subarray(0, 2 * n), col: this.col.subarray(0, 4 * n), extra: this.extra.subarray(0, 4 * n), idx: this.idx.subarray(0, this.ni), bbox: this.bbox() }; }
+}
+// a GL mesh that follows a GeoBuf: its buffers are kept, with room for an eighth more than they hold, and upload() sends only the part
+// behind `m` (a mark(): what lies before it is what the mesh already has), positions and normals alone where the layout is the same.
+// send() is the same in steps of one buffer
+const MESH_ROOM = 1.125, MESH0 = { pos: new Float32Array(3), nrm: new Float32Array(3), uv: new Float32Array(2), col: new Float32Array(4), extra: new Float32Array(4), idx: new Uint32Array(1) };
+class LiveMesh {
+  constructor() { this.mesh = null; this.capV = this.capI = 0; this.lay = null; this.ni = -1; this.sigs = null; }
+  upload(B, m = null) { for (const _ of this.send(B, m)); }
+  *send(B, m = null) {
+    if (!B.ni) { if (this.mesh) this.mesh.count = 0; this.lay = null; this.ni = 0; return; }
+    if (!this.mesh) this.mesh = new Mesh(MESH0); const grow = B.nv > this.capV || B.ni > this.capI, b = this.mesh.bufs, all = grow || this.lay !== B.lay || this.ni !== B.ni, v0 = m && !grow ? m.nv : 0, i0 = m && !grow ? m.ni : 0;   // (Mesh.bufs: pos, nrm, uv, col, extra, idx)
+    const cv = grow ? Math.min(B.capV, Math.ceil(B.nv * MESH_ROOM)) : this.capV, ci = grow ? Math.min(B.capI, Math.ceil(B.ni * MESH_ROOM)) : this.capI; this.lay = null; if (grow) this.capV = this.capI = 0;   // (0 until all of them have the new size)
+    for (const [i, a, n] of [[0, B.pos, 3], [1, B.nrm, 3], [2, B.uv, 2], [3, B.col, 4], [4, B.extra, 4]]) if (B.nv > v0 && (i < 2 || all)) { gl.bindBuffer(gl.ARRAY_BUFFER, b[i]); if (grow) gl.bufferData(gl.ARRAY_BUFFER, a.subarray(0, n * cv), gl.STATIC_DRAW); else gl.bufferSubData(gl.ARRAY_BUFFER, 4 * n * v0, a, n * v0, n * (B.nv - v0)); yield; }
+    if (all && B.ni > i0) { gl.bindVertexArray(this.mesh.vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b[5]); if (grow) gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, B.idx.subarray(0, ci), gl.STATIC_DRAW); else gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 4 * i0, B.idx, i0, B.ni - i0); gl.bindVertexArray(null); }
+    this.capV = cv; this.capI = ci; this.lay = B.lay; this.ni = this.mesh.count = B.ni;
+  }
+  dispose() { if (this.mesh) this.mesh.dispose(); this.mesh = this.sigs = this.lay = null; this.capV = this.capI = 0; }
+}
+// js/aircraft/dock.js bellowsGeo into a GeoBuf: the same faces, each point of the closure's grid worked out once (a point is shared
+// by up to eight faces), and the skin's shape - the same for every deployment kk - kept per fitted type and door
+const SHAPES = new WeakMap(); let BG = new Float64Array(3 * 12 * 16 * 6);
+export function bellowsOf(T, which, kk) {
+  if (!(kk > 0) || !T) return null; const key = T.fit || T; let M = SHAPES.get(key); if (!M) SHAPES.set(key, M = {});
+  if (M[which] === undefined || M[which + 'x'] !== T.dockX1) { M[which] = bellowsShape(T, which, 1); M[which + 'x'] = T.dockX1; } return M[which];
+}
+export function bellows(geo, M, fr, bell, S, kk, col, ext) {
+  const B = BELLOWS, nT = B.folds + 1, K = Math.max(2, Math.ceil((B.y1 + (S.top - B.y1) * kk - B.y0) / S.dz));
+  const inner = S.cols.filter(z => Math.abs(z) < B.w - 1e-6), W = B.w + B.ridge, Z = [-W, -B.w, ...inner, B.w, W], nZ = Z.length;   // (Z[1] .. Z[nZ - 2]: the narrow folds)
+  if (BG.length < 3 * nZ * (K + 1) * nT) BG = new Float64Array(3 * nZ * (K + 1) * nT); const G3 = BG;
+  let o = 0; for (let i = 0; i < nZ; i++) { const z = Z[i], yT = B.y1 + (S.topAt(z) - B.y1) * kk;
+    for (let k = 0; k <= K; k++) { const y = B.y0 + (yT - B.y0) * k / K, yB = B.y0 + (B.y1 - B.y0) * k / K, d = bell + kk * S.ext(z, y);
+      for (let j = 0; j < nT; j++) { const t = j / B.folds, X = fr + t * d, Y = yB + (y - yB) * t; G3[o++] = M[0] * X + M[4] * Y + M[8] * z + M[12]; G3[o++] = M[1] * X + M[5] * Y + M[9] * z + M[13]; G3[o++] = M[2] * X + M[6] * Y + M[10] * z + M[14]; } } }
+  const at = (i, k, j) => 3 * ((i * (K + 1) + k) * nT + j);
+  // (written straight into the arrays: the closure has some 1,700 vertices; the room is asked for once, colour and material once per face)
+  const nQ = B.folds * 2 * (K + nZ) + (B.folds >> 1) * 4 * K + K * nZ; geo.need(4 * nQ, 6 * nQ); const P = geo.pos, N = geo.nrm, U = geo.uv, KC = geo.col, KE = geo.extra;
+  const q = (a, b, c, d) => {
+    geo.shape(3, col, ext); const ax = G3[a], ay = G3[a + 1], az = G3[a + 2], bx = G3[b], by = G3[b + 1], bz = G3[b + 2], dx = G3[d], dy = G3[d + 1], dz = G3[d + 2];
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = dx - ax, vy = dy - ay, vz = dz - az; let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.sqrt(x * x + y * y + z * z) || 1; x /= l; y /= l; z /= l;
+    const n = geo.nv, o = 3 * n; P[o] = ax; P[o + 1] = ay; P[o + 2] = az; P[o + 3] = bx; P[o + 4] = by; P[o + 5] = bz; P[o + 6] = G3[c]; P[o + 7] = G3[c + 1]; P[o + 8] = G3[c + 2]; P[o + 9] = dx; P[o + 10] = dy; P[o + 11] = dz;
+    for (let i = o; i < o + 12; i += 3) { N[i] = x; N[i + 1] = y; N[i + 2] = z; } for (let i = 4 * n; i < 4 * n + 16; i += 4) { KC[i] = col[0]; KC[i + 1] = col[1]; KC[i + 2] = col[2]; KC[i + 3] = col[3]; KE[i] = ext[0]; KE[i + 1] = ext[1]; KE[i + 2] = ext[2]; KE[i + 3] = ext[3]; } for (let i = 2 * n; i < 2 * n + 8; i++) U[i] = 0;
+    geo.nv = n + 4; geo.face(n); };
+  for (let i = 0; i < B.folds; i++) {
+    const wide = i % 2, l = wide ? 0 : 1, r = wide ? nZ - 1 : nZ - 2, a = i, b = i + 1, zs = [l]; for (let c = 2; c < nZ - 2; c++) zs.push(c); zs.push(r);   // (columns of this fold)
+    for (let k = 0; k < K; k++) { q(at(r, k, a), at(r, k, b), at(r, k + 1, b), at(r, k + 1, a)); q(at(l, k, a), at(l, k + 1, a), at(l, k + 1, b), at(l, k, b)); }   // side curtains
+    for (let c = 0; c + 1 < zs.length; c++) { const m = zs[c], n = zs[c + 1]; q(at(m, K, a), at(n, K, a), at(n, K, b), at(m, K, b)); q(at(m, 0, a), at(m, 0, b), at(n, 0, b), at(n, 0, a)); }   // top and bottom
+    if (wide) for (const [m, n] of [[0, 1], [nZ - 2, nZ - 1]]) for (let k = 0; k < K; k++) { q(at(m, k, b), at(m, k + 1, b), at(n, k + 1, b), at(n, k, b)); q(at(m, k, a), at(n, k, a), at(n, k + 1, a), at(m, k + 1, a)); }   // ridges
+    if (i === B.folds - 1) for (let c = 0; c + 1 < zs.length; c++) for (let k = 0; k < K; k++) q(at(zs[c], k, b), at(zs[c], k + 1, b), at(zs[c + 1], k + 1, b), at(zs[c + 1], k, b));   // the front on the skin
+  }
+}
+
 // rectangular tube along a->b (floor on the a->b line), with window-strip UVs (mat 9: u = metres along, v = 0..1)
 function tube(g, a, b, w, h, col, ext) {
   const d = v3.sub(b, a); const L = v3.len(d); if (L < 0.1) return null; const f = v3.mul(d, 1 / L);
   const r = v3.norm(v3.cross(f, [0, 1, 0])); const u = v3.cross(r, f);
-  const P = (s, x, y) => v3.add(v3.add(v3.add(a, v3.mul(f, s)), v3.mul(r, x)), v3.mul(u, y));
+  const P = (s, x, y) => [a[0] + f[0] * s + r[0] * x + u[0] * y, a[1] + f[1] * s + r[1] * x + u[1] * y, a[2] + f[2] * s + r[2] * x + u[2] * y];
   const hw = w / 2;
-  const side = (x0, y0, x1, y1, n) => {
-    const base = g.nv;
-    const pts = [P(0, x0, y0), P(L, x0, y0), P(L, x1, y1), P(0, x1, y1)];
-    const uvs = [[0, 0], [L, 0], [L, 1], [0, 1]];
-    for (let i = 0; i < 4; i++) g.vert(pts[i], n, col, ext, uvs[i]);
+  const face = (pts, n, col, ext, uvs) => {
+    const base = g.nv; for (let i = 0; i < 4; i++) g.vert(pts[i], n, col, ext, uvs && uvs[i]);
     const gn = v3.cross(v3.sub(pts[1], pts[0]), v3.sub(pts[3], pts[0]));
-    if (v3.dot(gn, n) > 0) g.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else g.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    if (v3.dot(gn, n) > 0) { g.tri(base, base + 1, base + 2); g.tri(base, base + 2, base + 3); } else { g.tri(base, base + 2, base + 1); g.tri(base, base + 3, base + 2); }
   };
-  side(hw, 0, hw, h, r); side(-hw, 0, -hw, h, v3.mul(r, -1));
-  const flat = (y, n, col2, ext2) => { const base = g.nv; const pts = [P(0, -hw, y), P(0, hw, y), P(L, hw, y), P(L, -hw, y)]; for (const p of pts) g.vert(p, n, col2, ext2, [0, 0]); const gn = v3.cross(v3.sub(pts[1], pts[0]), v3.sub(pts[3], pts[0])); if (v3.dot(gn, n) > 0) g.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else g.idx.push(base, base + 2, base + 1, base, base + 3, base + 2); };
+  const side = (x, n) => face([P(0, x, 0), P(L, x, 0), P(L, x, h), P(0, x, h)], n, col, ext, [[0, 0], [L, 0], [L, 1], [0, 1]]);
+  side(hw, r); side(-hw, v3.mul(r, -1));
+  const flat = (y, n, col, ext) => face([P(0, -hw, y), P(0, hw, y), P(L, hw, y), P(L, -hw, y)], n, col, ext, null);
   flat(h, u, col, [ext[0], ext[1], 0, 0]); flat(0, v3.mul(u, -1), C.steel, C.steelE);
   for (const s of [0.05, L - 0.05]) g.box([-0.08, -0.05, -hw - 0.06], [0.08, h + 0.06, hw + 0.06], C.steel, C.steelE, m4.basis(f, [0, 1, 0], P(s, 0, 0)));
   return { f, r, u, P, L };
@@ -720,6 +832,13 @@ function fusSkinHit(T, x, y, lo, hi, mg) {
   for (let i = 0; i <= n; i++) { const w = T.fit.skinHW(x, y0 + (y1 - y0) * i / n); if (w != null && ay < w + mg) return true; }
   return false;
 }
+// tangents of the type tested last (wing sweep, dihedral, tailplane sweep): a path test asks thousands of times for one type
+const TAN = { a: NaN, b: NaN, c: NaN, ta: 0, tb: 0, tc: 0 };
+function tangents(T) {
+  const w = T.wing, a = (w && w.sweep) || 25, b = (w && w.dihedral) || 5, c = (T.hstab && T.hstab.sweep) || 30;
+  if (a !== TAN.a) { TAN.a = a; TAN.ta = Math.tan(a * DEG); } if (b !== TAN.b) { TAN.b = b; TAN.tb = Math.tan(b * DEG); } if (c !== TAN.c) { TAN.c = c; TAN.tc = Math.tan(c * DEG); }
+  return TAN;
+}
 function acHit(T, x, y, lo, hi, mg, ell = false, noFus = false) { // (noFus: wing / engines / tailplane only - the parts
   // the ICAO stand clearance is measured to, tools/stands/check_stands.py GM.wings; parkFor())
   const R = T.R, L = T.L, Hc = T.Hc;
@@ -731,11 +850,11 @@ function acHit(T, x, y, lo, hi, mg, ell = false, noFus = false) { // (noFus: win
     if (ell && (!skin || ell === 'both')) { const a = Math.max(0.5, crown - Hc) + mg, W = hw + mg; if (Math.abs(y) < W) { const v = a * Math.sqrt(1 - (y / W) ** 2); if (lo < Hc + v && hi > Hc - v) return 'fus'; } }
     else if (!ell && Math.abs(y) < hw + mg && lo < crown + mg && hi > Hc - R - mg) return 'fus';
   }
-  const w = T.wing, ay = Math.abs(y);
+  const w = T.wing, ay = Math.abs(y), K = tangents(T);
   if (w) {
-    const tn = Math.tan((w.sweep || 25) * DEG); const le = w.rootLE + ay * tn;
+    const tn = K.ta; const le = w.rootLE + ay * tn;
     const chord = w.rootC - (w.rootC - w.tipC) * Math.min(1, ay / (w.span / 2));
-    const hw = Hc - (w.y || 0.6) * R + ay * Math.tan((w.dihedral || 5) * DEG);
+    const hw = Hc - (w.y || 0.6) * R + ay * K.tb;
     if (ay < w.span / 2 + mg && x > le - mg && x < le + chord + mg && lo < hw + 0.8 + mg && hi > hw - 1.0) return 'wing';
     for (const e of T.eng || []) {
       const ex = w.rootLE + Math.abs(e.z) * tn - (e.fwd || 3);
@@ -750,18 +869,37 @@ function acHit(T, x, y, lo, hi, mg, ell = false, noFus = false) { // (noFus: win
     // the whole rectangle from the root LE station to the tail, which kept every catering truck off a narrow body's
     // door 2). (The T-tail keeps hs.x, 0.5 m ahead of model.js's fin-top root: conservative.)
     const hs = T.hstab; const z0 = hs.tTail ? 0.2 : 0.35 * R, ex = Math.max(0, ay - z0);
-    const ple = hs.x + ex * Math.tan((hs.sweep || 30) * DEG), pch = hs.rootC - (hs.rootC - hs.tipC) * Math.min(1, ex / Math.max(0.5, hs.span / 2 - z0));
+    const ple = hs.x + ex * K.tc, pch = hs.rootC - (hs.rootC - hs.tipC) * Math.min(1, ex / Math.max(0.5, hs.span / 2 - z0));
     const top = hs.tTail ? (T.fit && T.fit.renderedH) || T.H || Hc + 8 : Hc + R + 1;
     if ((ay <= R + mg || (x > ple - mg && x < ple + pch + mg)) && lo < top + mg && hi > Hc - R) return 'tail';
   }
   return null;
 }
+// false when no point of a box can be in acHit(T, ..., ell false): the box spans x0..x1 metres behind the nose (aft = the
+// aircraft swept that much further back) and ay0..ay1 metres to the side. Each part's test in acHit, with the box's extremes in
+// the place of the point, so that it never says false where a sample would hit (1e-6: rounding)
+function acMayHit(T, x0, x1, ay0, ay1, lo, hi, mg, noFus) {
+  const e = 1e-6, R = T.R, L = T.L, Hc = T.Hc; x0 -= e; x1 += e; ay0 -= e; ay1 += e; lo -= e; hi += e;
+  if (!noFus && x1 > -mg && x0 < L + mg && ay0 < R + mg && lo < ((T.fit && T.fit.renderedCrown) || Hc + R) + mg && hi > Hc - R - mg) return true;
+  const w = T.wing;
+  if (w) {
+    const K = tangents(T), tn = K.ta, hs = w.span / 2; if (tn < 0 || K.tb < 0) return true;
+    const m = Math.min(ay1, hs + mg), h0 = Hc - (w.y || 0.6) * R;
+    if (ay0 < hs + mg && x1 > w.rootLE + Math.max(0, ay0) * tn - mg && x0 < w.rootLE + m * tn + Math.max(w.rootC, w.tipC) + mg && lo < h0 + m * K.tb + 0.8 + mg && hi > h0 + Math.max(0, ay0) * K.tb - 1.0) return true;
+    if (lo < Hc && hi > 0) for (const g of T.eng || []) { const ex = w.rootLE + Math.abs(g.z) * tn - (g.fwd || 3); if (ay0 < g.z + g.r + mg && ay1 > g.z - g.r - mg && x1 > ex - mg && x0 < ex + g.len * 1.12 + mg) return true; }
+  }
+  if (T.rear && x1 > T.rear.x - mg && x0 < T.rear.x + T.rear.len + mg && ay0 < T.rear.z + T.rear.r + mg && lo < Hc + R + 1) return true;
+  const s = T.hstab; return !!(s && x1 > s.x - mg && x0 < L + mg && ay0 < s.span / 2 + mg && hi > Hc - R && lo < (s.tTail ? (T.fit && T.fit.renderedH) || T.H || Hc + 8 : Hc + R + 1) + mg);
+}
 // any sample point of an oriented box {c:[x,z], u, hl, hw, lo, hi} inside the aircraft (nose [x,z], f [x,z] forward)
 function boxHitsAc(bx, T, nose, f, mg, noFus = false) {
   const reach = T.L + (T.wing ? T.wing.span / 2 : T.R) + bx.hl + bx.hw + mg; // cheap reject: out of reach of the airframe
   if (Math.abs(bx.c[0] - nose[0]) > reach || Math.abs(bx.c[1] - nose[1]) > reach) return null;
-  const r = [-f[1], f[0]]; const nx = Math.max(1, Math.ceil(bx.hl / 0.7)), ny = Math.max(1, Math.ceil(bx.hw / 0.7));
-  const v = [-bx.u[1], bx.u[0]];
+  const r = [-f[1], f[0]], v = [-bx.u[1], bx.u[0]];
+  { const cx = bx.c[0] - nose[0], cz = bx.c[1] - nose[1], x = -(cx * f[0] + cz * f[1]), y = Math.abs(cx * r[0] + cz * r[1]);   // (the box in the aircraft's axes)
+    const uf = Math.abs(bx.u[0] * f[0] + bx.u[1] * f[1]), vf = Math.abs(v[0] * f[0] + v[1] * f[1]), hx = bx.hl * uf + bx.hw * vf, hy = bx.hl * vf + bx.hw * uf;
+    if (!acMayHit(T, x - hx, x + hx, Math.max(0, y - hy), y + hy, bx.lo - G, bx.hi - G, mg, noFus)) return null; }
+  const nx = Math.max(1, Math.ceil(bx.hl / 0.7)), ny = Math.max(1, Math.ceil(bx.hw / 0.7));
   for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) {
     const px = bx.c[0] + bx.u[0] * bx.hl * i / nx + v[0] * bx.hw * j / ny, pz = bx.c[1] + bx.u[1] * bx.hl * i / nx + v[1] * bx.hw * j / ny;
     const dx = px - nose[0], dz = pz - nose[1];
@@ -775,14 +913,18 @@ function boxHitsAc(bx, T, nose, f, mg, noFus = false) {
 function boxHitsSwept(bx, T, nose, f, mg, D) {
   const reach = T.L + D + (T.wing ? T.wing.span / 2 : T.R) + bx.hl + bx.hw + mg;
   if (Math.abs(bx.c[0] - nose[0]) > reach || Math.abs(bx.c[1] - nose[1]) > reach) return null;
-  const r = [-f[1], f[0]]; const nx = Math.max(1, Math.ceil(bx.hl / 0.7)), ny = Math.max(1, Math.ceil(bx.hw / 0.7));
-  const v = [-bx.u[1], bx.u[0]];
+  const r = [-f[1], f[0]], v = [-bx.u[1], bx.u[0]], lo = bx.lo - G, hi = bx.hi - G;
+  { const cx = bx.c[0] - nose[0], cz = bx.c[1] - nose[1], x = -(cx * f[0] + cz * f[1]), y = Math.abs(cx * r[0] + cz * r[1]);
+    const uf = Math.abs(bx.u[0] * f[0] + bx.u[1] * f[1]), vf = Math.abs(v[0] * f[0] + v[1] * f[1]), hx = bx.hl * uf + bx.hw * vf, hy = bx.hl * vf + bx.hw * uf;
+    if (!acMayHit(T, Math.max(-mg - 0.5, x - hx - D), x + hx, Math.max(0, y - hy), y + hy, lo, hi, mg, false)) return null; }
+  const nx = Math.max(1, Math.ceil(bx.hl / 0.7)), ny = Math.max(1, Math.ceil(bx.hw / 0.7));
   for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) {
     const px = bx.c[0] + bx.u[0] * bx.hl * i / nx + v[0] * bx.hw * j / ny, pz = bx.c[1] + bx.u[1] * bx.hl * i / nx + v[1] * bx.hw * j / ny;
     const dx = px - nose[0], dz = pz - nose[1];
     const x = -(dx * f[0] + dz * f[1]), y = dx * r[0] + dz * r[1];
     const x0 = Math.max(x - D, -mg - 0.5);
-    for (let xx = x; xx >= x0 - 1e-9; xx -= 0.35) { const k = acHit(T, xx, y, bx.lo - G, bx.hi - G, mg); if (k) return k; }
+    if (!acMayHit(T, x0, x, Math.abs(y), Math.abs(y), lo, hi, mg, false)) continue;
+    for (let xx = x; xx >= x0 - 1e-9; xx -= 0.35) { const k = acHit(T, xx, y, lo, hi, mg); if (k) return k; }
   }
   return null;
 }
@@ -791,6 +933,9 @@ function samePose(p, q) {
   if (!p || !q) return !p && !q;
   return Math.hypot(p.nose[0] - q.nose[0], p.nose[1] - q.nose[1]) < 0.05 && Math.abs(wrap(Math.atan2(p.dir[1], p.dir[0]) - Math.atan2(q.dir[1], q.dir[0]))) < 0.1 * DEG; // (wrapped: 13 stands point within 2 deg of the branch cut)
 }
+
+// placeGen: whether a vehicle at a place beside the aircraft touches that aircraft, {type as fitted: {place: '' or the part met}}
+const OWN_AC = new WeakMap();
 
 export class LiveGateSystem {
   constructor(gates, { atlasExtra = [] } = {}) {
@@ -1248,7 +1393,14 @@ export class LiveGateSystem {
     const key = this.planKey(g, b); let P = b._plans.get(key); if (P) return P;
     P = this.makePlan(g, b); if (b._plans.size > 24) b._plans.clear(); b._plans.set(key, P); return P;
   }
-  makePlan(g, b, opts = {}) {
+  makePlan(g, b, opts = {}) { const G = this.planGen(g, b, opts); let r = G.next(); while (!r.done) r = G.next(); return r.value; }
+  // the plan of a docking that is about to be asked for, worked out in slices and put where planFor() finds it (resetGen)
+  *warmPlans(g, typeKey, pose, icao) {
+    const gp = { ...g, acType: typeKey, _lastType: typeKey, dockType: icao || null, dock: pose || null };
+    for (const b of this.bridgesOf(g)) { if (!b.m || this.settles.has(b)) continue; const key = this.planKey(gp, b); if (b._plans.has(key)) continue;   // (a settling bridge: its rest height is about to change)
+      const P = yield* this.planGen(gp, b); if (b._plans.size > 24) b._plans.clear(); b._plans.set(key, P); }
+  }
+  *planGen(g, b, opts = {}) {
     const tk = g.acType || g._lastType; const T = tk ? TYPES[tk] : null; const icao = g.dockType || (tk && ICAO_OF[tk]) || null;
     const q0 = { a: b.a0, e: b.e0, t: 0, h: b.hRest ?? b.h0 };
     const no = (why) => ({ ok: false, why, T, q0, path: [q0], dur: [], total: 0 });
@@ -1285,7 +1437,7 @@ export class LiveGateSystem {
     let fixedOnly = true;
     for (const pts of cands) {
       const { dur } = mk(pts);
-      const h = this.pathHits(b, pts, T, nose2, f2);
+      const h = yield* this.pathGen(b, pts, T, nose2, f2);
       if (!h) { const total = dur.reduce((x, y) => x + y, 0); return { ok: true, T, q0, q1, qs, path: pts, dur, total, slope, door: q1.door }; }
       if (h === 'aircraft') fixedOnly = false;
     }
@@ -1324,7 +1476,8 @@ export class LiveGateSystem {
   // false: a way back to rest, every part tested on every segment. count: go on and return {fixed, n, n0} - n = sampled
   // poses with a part within the clearance of the aircraft, n0 = in it (no clearance), fixed = a fixed walkway / drum /
   // building was met)
-  pathHits(b, pts, T, nose, f, toDoor = true, count = false) {
+  pathHits(b, pts, T, nose, f, toDoor = true, count = false) { const G = this.pathGen(b, pts, T, nose, f, toDoor, count); let r = G.next(); while (!r.done) r = G.next(); return r.value; }
+  *pathGen(b, pts, T, nose, f, toDoor = true, count = false) {
     let n0 = 0, nIn = 0, fx = false;
     for (let i = 1; i < pts.length; i++) {
       const last = i === pts.length - 1; const n = last ? 4 : 16; const door = toDoor && last;
@@ -1336,6 +1489,7 @@ export class LiveGateSystem {
           if (door && (bx.part === 'cab' || bx.part === 'bellows')) continue; // the closure meets the door by design
           if (boxHitsAc(bx, T, nose, f, bx.part === 'cab' ? 0.3 : 0.5)) { if (!count) return 'aircraft'; n0++; if (this.solidsQ(b, q, door && k > 0 ? 1 : 0).some(c => !(door && (c.part === 'cab' || c.part === 'bellows')) && boxHitsAc(c, T, nose, f, 0))) nIn++; break; }
         }
+        if ((k & 3) === 3) yield;
       }
     }
     return count ? { fixed: fx, n: n0, n0: nIn } : false;
@@ -1549,11 +1703,11 @@ export class LiveGateSystem {
     return out;
   }
   // ------------------------------------------------------------ geometry
-  bridgeGeo(g, b, k, geo, sgn) {
-    const P = this.pose(g, b, k); const q = P.q; const m = b.m; const rot = b.rot; const u = P.dir;
-    const side = v3.norm(v3.cross(u, [0, 1, 0])); // right of the tunnel direction
-    const at = (s, y) => [rot[0] + u[0] * s, y, rot[2] + u[2] * s];
-    const fl = (s) => G + this.floorAt(b, q, s);
+  // a bridge in two parts: what never moves (bridgeFixed: written once per stand) and what follows the joint state (bridgePose:
+  // rotunda corridor, tunnels, drive column, cab with its closure, stair; its beacon and floodlight go to this.sprites)
+  bridgeGeo(g, b, k, geo, sgn) { this.bridgeFixed(g, b, geo, sgn); return this.bridgePose(g, b, k, geo); }
+  bridgeFixed(g, b, geo, sgn) {
+    if (!this._fin) this.finishPrep(); if (!b.m) this.prepBridge(g, b); const rot = b.rot;
     // fixed walkway along the mapped polyline, sloping from the terminal level to the rotunda floor; first segment as a
     // tube (it enters the building at the attach point), the others as slabs; columns every ~14 m outside the building:
     // not in, or within 0.6 m of, a terminal outline or a sky bridge - where an SFO Museum ring is the walkway's own roof
@@ -1570,6 +1724,34 @@ export class LiveGateSystem {
     // rotunda on its pedestal (drum radius limited by the neighbouring rotundas, data rotundaMaxR)
     cyl(geo, [rot[0], G, rot[2]], 0.6, b.Hr - 0.3, C.steel, C.steelE, 12);
     cyl(geo, [rot[0], G + b.Hr - 0.3, rot[2]], b.rotR, 3.6, C.panel, [0.45, 0.25, 0, 0], 24);
+    // stand-number sign, bridge-mounted (sha3d; replaces sfo3d's gate numbers on both tunnel sides): a triangular prism on
+    // a short mast on the rotunda roof - CAAC MH 5001-2021 8.5: stand number signs yellow with black characters,
+    // internally lit, numerals >= 600 mm, bridge-mounted ones triangular prisms (docs/phase1/standards_refs.md 1.5). The
+    // mounting point is inferred: photo 09 (T2, 2013) shows "256" on a yellow board above the bridge head, photo 14 (T2,
+    // 2023) "247" - "249" above the fixed links. Face 1.2 m tall (the atlas numerals fill ~0.55 of it: ~0.66 m), one face
+    // towards the arriving aircraft, the others at +-120 deg.
+    if (sgn && !b.upper && !b.twinOf) {
+      const r = this.atlas.map['stand:' + g.name];
+      if (r) {
+        const Fh = 1.2, w = Fh * r.aspect, ap = w / (2 * Math.sqrt(3)); const y0 = G + b.Hr + 3.3 + 0.55;
+        const n0 = stD([-g.dir[0], -g.dir[1]]); const rotY = (v, a) => [v[0] * Math.cos(a) - v[2] * Math.sin(a), 0, v[0] * Math.sin(a) + v[2] * Math.cos(a)];
+        const cc = [rot[0], y0, rot[2]];
+        cyl(geo, [rot[0], G + b.Hr + 3.3, rot[2]], 0.12, 0.6, C.steel, C.steelE, 8);
+        const tri = []; for (let k2 = 0; k2 < 3; k2++) { const n = rotY(n0, k2 * 2 * Math.PI / 3); const rt = v3.cross(v3.mul(n, -1), [0, 1, 0]);
+          const c = v3.add(cc, v3.mul(n, ap)); tri.push([c[0] + rt[0] * w / 2, c[2] + rt[2] * w / 2]);
+          const cf = v3.add(c, v3.mul(n, 0.012)); const u0 = v3.add(cf, v3.mul(rt, -w / 2)), u1 = v3.add(cf, v3.mul(rt, w / 2));
+          signQuad(sgn, [u0, u1, v3.add(u1, [0, Fh, 0]), v3.add(u0, [0, Fh, 0])], n, r, true); }
+        // housing: the prism itself (dark frame), bottom and top caps; tri is clockwise seen from above here -> reversed
+        const poly = tri.slice().reverse(); let A2 = 0; for (let i2 = 0; i2 < 3; i2++) { const p = poly[i2], q2 = poly[(i2 + 1) % 3]; A2 += p[0] * q2[1] - q2[0] * p[1]; } if (A2 < 0) poly.reverse();
+        geo.extrude(poly, y0 - 0.06, y0 + Fh + 0.06, C.dark, C.darkE, C.steel, C.steelE); geo.cap(poly, y0 - 0.06, C.steel, C.steelE, false);
+      }
+    }
+  }
+  bridgePose(g, b, k, geo) {
+    const P = this.pose(g, b, k); const q = P.q; const m = b.m; const rot = b.rot; const u = P.dir;
+    const side = v3.norm(v3.cross(u, [0, 1, 0])); // right of the tunnel direction
+    const at = (s, y) => [rot[0] + u[0] * s, y, rot[2] + u[2] * s];
+    const fl = (s) => G + this.floorAt(b, q, s);
     // rotunda corridor (turns with the tunnel) from the drum - or from where it leaves the bridge's own fixed walkway
     // (neckStart) - to tunnel A
     // (where that start moved out: the outline between the drum and the walkway, neckShape - drawn as prisms, the tested
@@ -1613,8 +1795,8 @@ export class LiveGateSystem {
     geo.box([-CAB_BACK - 0.1, 3.2, -CAB_W / 2 - 0.15], [fr + 0.15, 3.4, CAB_W / 2 + 0.15], C.steel, C.steelE, cabM);
     const bell = 0.45 + 0.15 * P.kk;
     // closure: fitted to the drawn fuselage skin while it deploys (js/aircraft/dock.js; aircraft track), else flat
-    const shp = P.kk > 0 && P.plan && P.plan.ok ? bellowsShape(P.T, b.upper ? 3 : (b.door || 1), P.kk) : null;
-    if (shp) bellowsGeo(geo, cabM, fr, bell, shp, C.dark, C.darkE);
+    const shp = P.kk > 0 && P.plan && P.plan.ok ? bellowsOf(P.T, b.upper ? 3 : (b.door || 1), P.kk) : null;
+    if (shp) bellows(geo, cabM, fr, bell, shp, P.kk, C.dark, C.darkE);
     else for (let i = 0; i < 5; i++) geo.box([fr + i * bell / 5, 0.05, -1.55 - (i % 2) * 0.05], [fr + (i + 1) * bell / 5, 3.0, 1.55 + (i % 2) * 0.05], C.dark, C.darkE, cabM);
     // floodlight on the cab roof, amber beacon
     geo.box([fr - 0.6, 3.4, -0.35], [fr - 0.2, 3.65, 0.35], C.dark, C.darkE, cabM);
@@ -1635,28 +1817,6 @@ export class LiveGateSystem {
       for (const zz of [-0.5, 0.5]) geo.box([0, -0.28, zz - 0.05], [sl, 0.0, zz + 0.05], C.steel, C.steelE, sM);
       geo.box([0, -0.14, -0.5], [sl, -0.06, 0.5], C.steel, C.steelE, sM);
       for (const zz of [-0.5, 0.5]) geo.box([0, 0.86, zz - 0.025], [sl, 0.92, zz + 0.025], C.yellow, C.yellowE, sM);
-    }
-    // stand-number sign, bridge-mounted (sha3d; replaces sfo3d's gate numbers on both tunnel sides): a triangular prism on
-    // a short mast on the rotunda roof - CAAC MH 5001-2021 8.5: stand number signs yellow with black characters,
-    // internally lit, numerals >= 600 mm, bridge-mounted ones triangular prisms (docs/phase1/standards_refs.md 1.5). The
-    // mounting point is inferred: photo 09 (T2, 2013) shows "256" on a yellow board above the bridge head, photo 14 (T2,
-    // 2023) "247" - "249" above the fixed links. Face 1.2 m tall (the atlas numerals fill ~0.55 of it: ~0.66 m), one face
-    // towards the arriving aircraft, the others at +-120 deg.
-    if (sgn && !b.upper && !b.twinOf) {
-      const r = this.atlas.map['stand:' + g.name];
-      if (r) {
-        const Fh = 1.2, w = Fh * r.aspect, ap = w / (2 * Math.sqrt(3)); const y0 = G + b.Hr + 3.3 + 0.55;
-        const n0 = stD([-g.dir[0], -g.dir[1]]); const rotY = (v, a) => [v[0] * Math.cos(a) - v[2] * Math.sin(a), 0, v[0] * Math.sin(a) + v[2] * Math.cos(a)];
-        const cc = [rot[0], y0, rot[2]];
-        cyl(geo, [rot[0], G + b.Hr + 3.3, rot[2]], 0.12, 0.6, C.steel, C.steelE, 8);
-        const tri = []; for (let k2 = 0; k2 < 3; k2++) { const n = rotY(n0, k2 * 2 * Math.PI / 3); const rt = v3.cross(v3.mul(n, -1), [0, 1, 0]);
-          const c = v3.add(cc, v3.mul(n, ap)); tri.push([c[0] + rt[0] * w / 2, c[2] + rt[2] * w / 2]);
-          const cf = v3.add(c, v3.mul(n, 0.012)); const u0 = v3.add(cf, v3.mul(rt, -w / 2)), u1 = v3.add(cf, v3.mul(rt, w / 2));
-          signQuad(sgn, [u0, u1, v3.add(u1, [0, Fh, 0]), v3.add(u0, [0, Fh, 0])], n, r, true); }
-        // housing: the prism itself (dark frame), bottom and top caps; tri is clockwise seen from above here -> reversed
-        const poly = tri.slice().reverse(); let A2 = 0; for (let i2 = 0; i2 < 3; i2++) { const p = poly[i2], q2 = poly[(i2 + 1) % 3]; A2 += p[0] * q2[1] - q2[0] * p[1]; } if (A2 < 0) poly.reverse();
-        geo.extrude(poly, y0 - 0.06, y0 + Fh + 0.06, C.dark, C.darkE, C.steel, C.steelE); geo.cap(poly, y0 - 0.06, C.steel, C.steelE, false);
-      }
     }
     return P;
   }
@@ -1757,7 +1917,8 @@ export class LiveGateSystem {
     }
     return (b[key] = out);
   }
-  standGeo(g, geo, sgn) {
+  // (geo, sgn: what never changes; vd: the display, which shows the type of the parked aircraft; either may be null)
+  standGeo(g, geo, sgn, vd = sgn) {
     const nose = this.frontOf(g), f = stD(g.dir); // (vdgsSpot's t is measured from the same point)
     const V = this.vdgsSpot(g); const post = V.post, t = V.t;
     const c = v3.add(nose, v3.mul(f, t));
@@ -1765,25 +1926,27 @@ export class LiveGateSystem {
     const face = v3.add(c, v3.mul(outW, 0.35));
     const tW = v3.norm(v3.cross(outW, [0, 1, 0]));
     const H0 = V.H0 || (post ? 5.2 : 7.2);
-    if (post) { geo.box([-0.18, 0, -0.18], [0.18, H0, 0.18], C.steel, C.steelE, m4.basis(tW, [0, 1, 0], [c[0], G, c[2]])); geo.box([-0.5, 0, -0.5], [0.5, 0.25, 0.5], [0.55, 0.55, 0.55, 1], [0.5, 0.3, 0, 0], m4.basis(tW, [0, 1, 0], [c[0], G, c[2]])); }
+    if (geo && post) { geo.box([-0.18, 0, -0.18], [0.18, H0, 0.18], C.steel, C.steelE, m4.basis(tW, [0, 1, 0], [c[0], G, c[2]])); geo.box([-0.5, 0, -0.5], [0.5, 0.25, 0.5], [0.55, 0.55, 0.55, 1], [0.5, 0.3, 0, 0], m4.basis(tW, [0, 1, 0], [c[0], G, c[2]])); }
     const M = m4.basis(v3.mul(tW, -1), [0, 1, 0], [face[0], G + H0, face[2]]);
-    geo.box([-0.75, 0, -0.35], [0.75, 2.4, 0.25], [0.2, 0.21, 0.22, 1], [0.5, 0.4, 0, 0], M);
+    if (geo) geo.box([-0.75, 0, -0.35], [0.75, 2.4, 0.25], [0.2, 0.21, 0.22, 1], [0.5, 0.4, 0, 0], M);
     // wall bracket of a facade unit: four arms from its back into the drawn wall (vdgsSpot; inside a 3-D asset's wall)
-    if (!post && V.bracket > 0.02) for (const x of [-0.55, 0.4]) for (const y of [0.25, 2.0]) geo.box([x, y, -0.35 - V.bracket], [x + 0.15, y + 0.15, -0.35], C.steel, C.steelE, M);
-    geo.box([-0.8, -0.35, -0.3], [0.8, 0, 0.2], C.yellow, C.yellowE, M);
+    if (geo && !post && V.bracket > 0.02) for (const x of [-0.55, 0.4]) for (const y of [0.25, 2.0]) geo.box([x, y, -0.35 - V.bracket], [x + 0.15, y + 0.15, -0.35], C.steel, C.steelE, M);
+    if (geo) geo.box([-0.8, -0.35, -0.3], [0.8, 0, 0.2], C.yellow, C.yellowE, M);
     const gname = g.name; // (sha3d: the stand number; the OSM boarding-gate ref g.gate is not what the stand signs show)
-    const vr = (g.acType && g.dockType && this.atlas.map['vdgs:' + g.dockType]) || this.atlas.map['vdgs:' + gname];
+    const vr = this.atlas.map[this.vdgsFace(g)];
     const dh = 0.8, dw = Math.min(1.35, dh * vr.aspect);
     const d0 = v3.add([face[0], G + H0 + 1.35, face[2]], v3.mul(outW, 0.27));
-    signQuad(sgn, [v3.add(d0, v3.add(v3.mul(tW, dw / 2), [0, -dh / 2, 0])), v3.add(d0, v3.add(v3.mul(tW, -dw / 2), [0, -dh / 2, 0])), v3.add(d0, v3.add(v3.mul(tW, -dw / 2), [0, dh / 2, 0])), v3.add(d0, v3.add(v3.mul(tW, dw / 2), [0, dh / 2, 0]))], outW, vr, true);
+    if (vd) signQuad(vd, [v3.add(d0, v3.add(v3.mul(tW, dw / 2), [0, -dh / 2, 0])), v3.add(d0, v3.add(v3.mul(tW, -dw / 2), [0, -dh / 2, 0])), v3.add(d0, v3.add(v3.mul(tW, -dw / 2), [0, dh / 2, 0])), v3.add(d0, v3.add(v3.mul(tW, dw / 2), [0, dh / 2, 0]))], outW, vr, true);
+    if (!sgn) return;
     // stand number above the display (sha3d: CAAC MH 5001-2021 8.5 stand-number sign face from the atlas - yellow, black
     // numerals, lit; 1.4 m face: numerals ~0.77 m >= 600 mm)
     const gr = this.atlas.map['stand:' + gname]; const gh = 1.4, gw = gh * gr.aspect;
     const g0 = v3.add([face[0], G + H0 + 3.1, face[2]], v3.mul(outW, 0.1));
     // (sha3d: the housing behind the face - the basis' local z is outW, so z <= -0.02; sfo3d's [-0.12, 0.02] hid the face)
-    if (post) geo.box([-gw / 2 - 0.1, -gh / 2 - 0.1, -0.16], [gw / 2 + 0.1, gh / 2 + 0.1, -0.02], [0.2, 0.21, 0.22, 1], [0.5, 0.4, 0, 0], m4.basis(v3.mul(tW, -1), [0, 1, 0], g0));
+    if (geo && post) geo.box([-gw / 2 - 0.1, -gh / 2 - 0.1, -0.16], [gw / 2 + 0.1, gh / 2 + 0.1, -0.02], [0.2, 0.21, 0.22, 1], [0.5, 0.4, 0, 0], m4.basis(v3.mul(tW, -1), [0, 1, 0], g0));
     signQuad(sgn, [v3.add(g0, v3.add(v3.mul(tW, gw / 2), [0, -gh / 2, 0])), v3.add(g0, v3.add(v3.mul(tW, -gw / 2), [0, -gh / 2, 0])), v3.add(g0, v3.add(v3.mul(tW, -gw / 2), [0, gh / 2, 0])), v3.add(g0, v3.add(v3.mul(tW, gw / 2), [0, gh / 2, 0]))], outW, gr, true);
   }
+  vdgsFace(g) { const k = g.acType && g.dockType ? 'vdgs:' + g.dockType : ''; return k && this.atlas.map[k] ? k : 'vdgs:' + g.name; }
   // ------------------------------------------------------------ stands without a bridge of their own (sha3d)
   // Remote stands and the alternative positions sharing a base stand's bridge: a post-mounted stand-number sign
   // (MH 5001-2021 8.5.1 / 8.5.3: on the extension of the stand centreline ahead of the stop, else offset to the left of
@@ -1824,7 +1987,6 @@ export class LiveGateSystem {
       const d0 = c;
       signQuad(sgn, [v3.add(d0, v3.mul(tW, w / 2)), v3.add(d0, v3.mul(tW, -w / 2)), v3.add(v3.add(d0, v3.mul(tW, -w / 2)), [0, Fh, 0]), v3.add(v3.add(d0, v3.mul(tW, w / 2)), [0, Fh, 0])], outW, r, true);
     }
-    if (g.acType && g.dock) { this.placeVehicles(g, []); return; }
     // (fix round 1, review L4: the idle stair units are no longer parked at every empty remote stand head; they are staged
     // once for the whole apron, at most one per IDLE_PER remote stands - stageIdleStairs / idleGeo)
   }
@@ -2108,7 +2270,8 @@ export class LiveGateSystem {
     for (const b of this.bridgesOf(B)) { if (!b.rot && !b.m) this.prepBridge(B, b); if (b.rot) subj.push({ p: [+b.rot[0].toFixed(2), +b.rot[2].toFixed(2)], y: H.rotunda }); if (b.cabW) subj.push({ p: b.cabW.slice(0, 2), y: H.cab }); }
     return subj;
   }
-  mastGeo(geo) {
+  mastGeo(geo) { for (const _ of this.mastGen(geo, this.staticSprites)); }
+  *mastGen(geo, sprites) {
     for (const M of this.masts || []) {
       const p = M.p, H = M.h, f3 = [M.face[0], 0, M.face[1]];
       geo.box([-0.8, 0, -0.8], [0.8, 0.45, 0.8], C.concrete, C.concreteE, m4.basis(f3, [0, 1, 0], [p[0], G, p[1]]));
@@ -2123,10 +2286,11 @@ export class LiveGateSystem {
         const o = m4.xform(Mh, [0.35, y, z]); const L = m4.basis(fd, up, o);
         geo.box([0, -0.38, -0.5], [0.42, 0.38, 0.5], C.dark, C.darkE, L);
         geo.box([0.42, -0.32, -0.44], [0.46, 0.32, 0.44], C.lamp, C.lampE, L);
-        this.staticSprites.push({ p: m4.xform(L, [0.75, 0, 0]), c: [1.0, 0.74, 0.45], i: 650, s: 0.5, dir: fd, k: 1.2, night: true, mast: true }); // (warm white, high-pressure-sodium-like; inf)
+        sprites.push({ p: m4.xform(L, [0.75, 0, 0]), c: [1.0, 0.74, 0.45], i: 650, s: 0.5, dir: fd, k: 1.2, night: true, mast: true }); // (warm white, high-pressure-sodium-like; inf)
       }
       // a faint all-round glow of the head (seen from behind and the side, where the aimed lamps are not visible)
-      this.staticSprites.push({ p: m4.xform(Mh, [0.4, -0.6, 0]), c: [1.0, 0.74, 0.45], i: 45, s: 1.6, night: true, mast: true });
+      sprites.push({ p: m4.xform(Mh, [0.4, -0.6, 0]), c: [1.0, 0.74, 0.45], i: 45, s: 1.6, night: true, mast: true });
+      yield;
     }
   }
   // ------------------------------------------------------------ occupancy and animation
@@ -2499,33 +2663,40 @@ export class LiveGateSystem {
     }
     return -1;
   }
-  // full: rebuild the static set (bridges at rest, stand equipment, vehicles); always rebuild moving bridges
-  build(now, full) {
-    if (full) {
-      this.staticSprites = [];
-      const geo = new Geo(), sgn = newSignGeo();
-      this.vehicleBuckets = {}; for (const k in this.vehicleMeshes) this.vehicleBuckets[k] = [];
-      this.keepOut = this.aircraftFootprints ? this.aircraftFootprints() : []; this._idleBoxes = [];
-      this.sprites = this.staticSprites;
-      for (const g of this.gates) {
-        // (sha3d: stands without a bridge of their own - remote stands and the alternative positions sharing a base
-        // stand's bridge - get a post-mounted stand-number sign; remote ones the stairs / bus equipment, remoteGeo)
-        if (!g.bridge) { this.remoteGeo(g, geo, sgn); continue; }
-        if (!this.anims.has(g.id) && !this.settling(g)) { const Ps = this.bridgesOf(g).map(b => this.bridgeGeo(g, b, g.acType && this.docks(g, b) ? 1 : 0, geo, sgn)); if (g.acType) this.placeVehicles(g, Ps); }
-        this.standGeo(g, geo, sgn);
-      }
-      this.idleGeo(); this.mastGeo(geo); // (fix round 1: staged idle stairs L4, floodlight masts M2)
-      if (this.staticMesh) this.staticMesh.dispose(); if (this.signMesh) this.signMesh.dispose();
-      this.staticMesh = meshOf(geo); this.signMesh = meshOfSign(sgn);
-      for (const k in this.vehicleBuckets) { const list = this.vehicleBuckets[k]; this.vehicleMeshes[k].setInstances(new Float32Array(list.flat()), list.length); }
+  // the static set in one mesh (Phase 2: without the gate adapter): fixed parts, bridges at rest or docked, stand equipment, vehicles
+  buildFull() {
+    const geo = new GeoBuf(1 << 16, 1 << 17), sgn = newSignGeo(); this.staticSprites = []; this.sprites = this.staticSprites;
+    this.vehicleBuckets = {}; for (const k in this.vehicleMeshes) this.vehicleBuckets[k] = [];
+    this.keepOut = this.aircraftFootprints ? this.aircraftFootprints() : []; this._idleBoxes = [];
+    for (const g of this.gates) {
+      // (sha3d: stands without a bridge of their own - remote stands and the alternative positions sharing a base
+      // stand's bridge - get a post-mounted stand-number sign; remote ones the stairs / bus equipment)
+      if (!g.bridge) { this.remoteGeo(g, geo, sgn); if (g.acType && g.dock) this.placeVehicles(g); continue; }
+      const still = !this.moving(g);
+      for (const b of this.bridgesOf(g)) { this.bridgeFixed(g, b, geo, sgn); if (still) this.bridgePose(g, b, g.acType && this.docks(g, b) ? 1 : 0, geo); }
+      if (still && g.acType) this.placeVehicles(g);
+      this.standGeo(g, geo, sgn);
     }
-    if (this.dynMesh) { this.dynMesh.dispose(); this.dynMesh = null; } if (this.dynSign) { this.dynSign.dispose(); this.dynSign = null; }
-    this.dynSprites = []; this.sprites = this.dynSprites;
-    if (this.anims.size || (this.settles && this.settles.size) || (this.parks && this.parks.size)) {
-      const dyn = new Geo(), dsgn = newSignGeo();
-      for (const g of this.gates) { if (!g.bridge) continue; const a = this.anims.get(g.id); if (a) { for (const b of this.bridgesOf(g)) this.bridgeGeo(g, b, a.plans && a.plans.has(b) ? a.k : 0, dyn, dsgn); } else if (this.settling(g)) for (const b of this.bridgesOf(g)) this.bridgeGeo(g, b, 0, dyn, dsgn); }
-      this.dynMesh = dyn.nv ? meshOf(dyn) : null; this.dynSign = dsgn.pos.length ? meshOfSign(dsgn) : null;
-    }
+    this.idleGeo(); this.mastGeo(geo); // (fix round 1: staged idle stairs L4, floodlight masts M2)
+    if (this.staticMesh) this.staticMesh.dispose(); if (this.signMesh) this.signMesh.dispose();
+    this.staticMesh = meshOf(geo); this.signMesh = meshOfSign(sgn); this.instances();
+  }
+  // the vehicles' instance buffers from this.vehicleBuckets; a mesh whose list is the same as before is left alone
+  instances() {
+    const O = this._inst || (this._inst = {});
+    for (const k in this.vehicleBuckets) { const L = this.vehicleBuckets[k], n = 16 * L.length; let o = O[k], same = !!o && o.n === n; if (!o || o.a.length < n) o = O[k] = { a: new Float32Array(Math.max(n, 256)), n: -1 };
+      const A = o.a; for (let i = 0, j = 0; i < L.length; i++) { const v = L[i]; for (let q = 0; q < 16; q++, j++) { const x = Math.fround(v[q]); if (A[j] !== x) { A[j] = x; same = false; } } }
+      if (!same) { o.n = n; this.vehicleMeshes[k].setInstances(A.subarray(0, n), L.length); } }
+  }
+  // is a bridge of stand g on its way (docking, retracting, settling, to or from a parked pose): it is then drawn by dyn()
+  moving(g) { return this.anims.has(g.id) || this.settling(g); }
+  // the moving bridges, written anew into one mesh (their moving parts only: 0.05-0.15 ms each here). Three meshes take turns, so that
+  // none is written while the graphics card may still be drawing it
+  dyn() {
+    const B = this._dynB || (this._dynB = new GeoBuf(4096, 8192)), D = this._dynL || (this._dynL = [new LiveMesh(), new LiveMesh(), new LiveMesh()]); B.reset(); this.dynSprites = []; this.sprites = this.dynSprites;
+    if (this.anims.size || (this.settles && this.settles.size) || (this.parks && this.parks.size)) for (const g of this.gates) { if (!g.bridge) continue; const a = this.anims.get(g.id);
+      if (a) for (const b of this.bridgesOf(g)) this.bridgePose(g, b, a.plans && a.plans.has(b) ? a.k : 0, B); else if (this.settling(g)) for (const b of this.bridgesOf(g)) this.bridgePose(g, b, 0, B); }
+    if (B.nv) { const L = D[this._dynI = ((this._dynI || 0) + 1) % 3]; L.upload(B); this.dynMesh = L.mesh; this.dynBox = B.bbox(); } else this.dynMesh = null;
     this.sprites = (this.staticSprites || []).concat(this.dynSprites);
   }
   settling(g) { return !!((this.settles && this.settles.size && this.bridgesOf(g).some(b => this.settles.has(b))) || (this.parks && this.parks.size && this.bridgesOf(g).some(b => this.parks.has(b)))); }
@@ -2558,49 +2729,49 @@ export class LiveGateSystem {
     return moving;
   }
   items(now = Date.now()) {
+    if (this._jump) return this._list || this.listItems();   // (a jump is being prepared: the picture before it stays, jump())
     // (Phase 3 P3-E, additive: with the gate adapter attached - this._exact - the engine's own timers are retired at their
     // own due times first (advance) and times are integer ms, so a forward play and a resetTo() give the same state; the
     // static set is built per stand with caches (buildChunked). Both are off unless js/live/gate_sync.js turns them on.)
     if (this._exact) { now = Math.floor(now); this.advance(now); }
-    const moving = this.step(now);
-    if (this._chunked) {
-      if (this.dirty || !this._chunkSet) { this.dirty = false; this.buildChunked(now, true); }
-      else if (moving || this._hadDyn) this.build(now, false);
-    } else
-    if (this.dirty || !this.staticMesh) { this.dirty = false; this.build(now, true); }
-    else if (moving || this._hadDyn) this.build(now, false);
-    this._hadDyn = moving;
+    const moving = this.step(now), P = this._gsePending; let built = false;
+    if (this._chunked) { if (this.dirty || !this._shown) { if (!this.buildChunked(now)) return this.listItems(); built = true; } else if (P && P.size) this.gseRun(); }
+    else if (this.dirty || !this.staticMesh) { this.dirty = false; this.buildFull(); built = true; }
+    if (built || moving || this._hadDyn) this.dyn();
+    this._hadDyn = moving; return this.listItems();
+  }
+  // the renderer items of what is on the screen now
+  listItems() {
+    if (this._chunked ? !this._shown : !this.staticMesh) return (this._list = []);
     const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     const out = [];
     // (sha3d: objProg / objUniforms - the gates extension draws the bridges with its own instance of the object program so
     // that it can dim the glazed sides' night glow without touching the other buildings' uniforms)
     const OP = this.objProg || 'obj', OU = this.objUniforms || { uEmissiveBoost: 1 };
     if (this.staticMesh) out.push({ mesh: this.staticMesh, prog: OP, model: I4, bbox: this.bbox, castShadow: true, uniforms: OU });
-    if (this._chunked && this._chunkSet) for (const G of this._chunkSet.groups) { // (P3-E chunked build: one mesh per stand group)
-      if (G.mesh) out.push({ mesh: G.mesh, prog: OP, model: I4, bbox: G.bbox, castShadow: true, uniforms: OU });
+    if (this._chunked && this._groups) for (const G of this._groups) { // (P3-E chunked build: one mesh per stand group)
+      if (G.live.mesh && G.live.ni > 0) out.push({ mesh: G.live.mesh, prog: OP, model: I4, bbox: G.bbox, castShadow: true, uniforms: OU });
       if (G.sign) out.push({ mesh: G.sign, prog: 'gsign', bbox: G.bbox, castShadow: false, noCull: true, nearOnly: true, uniforms: { uAtlas: this.atlas.tex } }); }
-    if (this.dynMesh) out.push({ mesh: this.dynMesh, prog: OP, model: I4, bbox: this.bbox, castShadow: true, uniforms: OU });
+    if (this.dynMesh) out.push({ mesh: this.dynMesh, prog: OP, model: I4, bbox: this.dynBox, castShadow: true, uniforms: OU });
     if (this.signMesh) out.push({ mesh: this.signMesh, prog: 'gsign', bbox: this.bbox, castShadow: false, noCull: true, nearOnly: true, uniforms: { uAtlas: this.atlas.tex } });
-    if (this.dynSign) out.push({ mesh: this.dynSign, prog: 'gsign', bbox: this.bbox, castShadow: false, noCull: true, nearOnly: true, uniforms: { uAtlas: this.atlas.tex } });
     for (const k in this.vehicleMeshes) out.push({ mesh: this.vehicleMeshes[k], prog: 'objI', bbox: this.bbox, castShadow: true, uniforms: { uEmissiveBoost: 1 }, shadowMaxCascade: 2 });
-    return out;
+    return (this._list = out);
   }
   // ground service vehicles around the parked aircraft (actual pose), with collision rejection: each vehicle's hull
   // (the extents of its mesh, js/world/gates.js buildVehicleMeshes) is sampled every 0.3 m with its heights against the
   // parked aircraft (fuselage cross-section, wings, engines, tail), the other parked aircraft, the bridges' solids, the
   // terminal outline and the vehicles already placed (review 2026-11-04: belt loaders were never placed - their test
   // box reached into the height-blind fuselage band - and the fuel truck's mesh overhung its test box)
-  placeVehicles(g, Ps) {
-    // (Phase 3 P3-E, additive: a cold stand - setService(g, 'cold') - has no GSE, stairs or bus; the chunked build of
-    // the gate adapter takes the stand's placement from its cache. Neither is ever set by Phase 2 code.)
-    if (g._service === 'cold') return;
-    if (this._gseHit && this._gseHit(g, Ps)) return;
-    // (sha3d: also at stands without a bridge - Ps empty: the type comes from the occupant; stairs + bus first)
-    const T = Ps.length ? Ps[0].T : TYPES[g.acType]; if (!g.dock || !T || !T.wing) return;
+  placeVehicles(g) { for (const _ of this.placeGen(g, this.vehicleBuckets, this.keepOut)); }
+  // B: {vehicle mesh: [instances]} to add to, keep: the other aircraft's footprints. A generator: it yields after every vehicle tried
+  // and inside the long tests, so that the per-stand build can spread the placements over frames (gseRun)
+  *placeGen(g, B, keep) {
+    if (g._service === 'cold') return;   // (Phase 3 P3-E: setService(g, 'cold'); never set by Phase 2 code)
+    // (sha3d: also at stands without a bridge: stairs + bus first)
+    const T = TYPES[g.acType]; if (!g.dock || !T || !T.wing) return;
     const R = rng(hash(g.id));
     const f = stD(g.dock.dir); const r = v3.norm(v3.cross(f, [0, 1, 0])); const nose = stW(g.dock.nose, G);
     const n2 = [nose[0], nose[2]], f2 = [f[0], f[2]], r2 = [-f2[1], f2[0]];
-    const self = footprint(nose, f, T, g);
     const at = (along, sideOff, yaw = 0) => { const p = v3.add(v3.sub(nose, v3.mul(f, along)), v3.mul(r, sideOff)); const c = Math.cos(yaw), s = Math.sin(yaw); const d = v3.norm(v3.add(v3.mul(f, c), v3.mul(r, s))); return { M: m4.basis(d, [0, 1, 0], [p[0], G, p[2]]), p, d }; };
     // the bridges' real solids (docked or at rest), 0.5 m clearance
     const solids = []; for (const b of this.bridgesOf(g)) for (const s of this.solids(g, b, this.docks(g, b) ? 1 : 0)) solids.push(s);
@@ -2609,35 +2780,44 @@ export class LiveGateSystem {
     // {x0, y0, len, th, w, h, xe} whose last 1.0 m (the end and its bumper on the cargo-door sill) may touch the fuselage
     // and whose rest keeps 0.1 m under the lower lobe (the chassis and the other vehicles 0.3 m)
     let label = ''; const no = (why) => { if (this.gseWhy) this.gseWhy.push(label + ': ' + why); return false; }; // (gseWhy: checkers' diagnostics)
-    const ok = (v, boxes, belt = null, lab = '') => { label = lab;
+    const own = OWN_AC.get(T.fit || T) || new Map(); OWN_AC.set(T.fit || T, own); const r6 = (x) => Math.round(x * 1e6) / 1e6 + 0;
+    const ok = function* (v, boxes, belt, lab) { label = lab;
       const rt = [-v.d[2], v.d[0]]; const W = (x, z) => [v.p[0] + v.d[0] * x + rt[0] * z, v.p[2] + v.d[2] * x + rt[1] * z];
-      const smp = []; // [x, z (world), lo, hi (above the apron), margin, closure]
-      for (const [x0, x1, z0, z1, y0, y1, cls] of boxes) { const nx = Math.max(1, Math.ceil((x1 - x0) / 0.3)), nz = Math.max(1, Math.ceil((z1 - z0) / 0.3));
-        for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) smp.push([...W(x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz), y0, y1, cls ? 0 : 0.3, !!cls, false]); }
-      if (belt) { const n = Math.ceil(belt.len / 0.3); for (let i = 0; i <= n; i++) { const s = belt.len * i / n; const x = belt.x0 + s * Math.cos(belt.th), y = belt.y0 + s * Math.sin(belt.th);
-        for (const z of [-belt.w / 2, 0, belt.w / 2]) smp.push([...W(x, z), y, y + (x > belt.xe - belt.railGap ? belt.thick : belt.h), 0.1, x > belt.xe - 1.0, true]); } } // (no rails on the end section)
-      for (const [x, z, lo, hi, mg, closure, isBelt] of smp) {
-        const dx = x - n2[0], dz = z - n2[1]; const ax = -(dx * f2[0] + dz * f2[1]), ay = dx * r2[0] + dz * r2[1];
-        // (the conveyor against the rendered, pitched skin; everything else also against the ellipse: acHit ell)
-        const h = acHit(T, ax, ay, lo, hi, closure ? 0 : mg, isBelt ? 'skin' : 'both'); if (h && !(closure && h === 'fus')) return no('own ' + h);
-        for (const o of this.keepOut) if (o.gate !== g && hitsAircraft(o, [x, z], hi)) return no('other aircraft');
-        if (inBuilding(x, z)) return no('building');
-      }
-      // the conveyor's end face (its last 1.0 m may touch the fuselage above: the sill) must itself stay outside the
-      // rendered skin - corners and between, bottom to top edge (close-out round 5, c4 F3: none of it was tested)
-      if (belt && belt.end) { const xb = belt.x0 + belt.len * Math.cos(belt.th), yb = belt.y0 + belt.len * Math.sin(belt.th);
-        for (const t of [0, 0.5, 1]) { const ex = xb - t * belt.thick * Math.sin(belt.th), ey = yb + t * belt.thick * Math.cos(belt.th);
-          for (const z of [-0.5, -0.25, 0, 0.25, 0.5]) { const [x, zz] = W(ex, z * belt.w); const dx = x - n2[0], dz = zz - n2[1];
-            if (acHit(T, -(dx * f2[0] + dz * f2[1]), dx * r2[0] + dz * r2[1], ey, ey, 0, 'skin') === 'fus') return no('own fus (conveyor end)'); } } }
+      // the hull's boxes in plan against the bridges' solids and the vehicles already placed
       const hb = boxes.map(([x0, x1, z0, z1, y0, y1]) => { const c = W((x0 + x1) / 2, (z0 + z1) / 2); return { c, u: [v.d[0], v.d[2]], hl: (x1 - x0) / 2, hw: (z1 - z0) / 2, lo: G + y0, hi: G + y1 }; });
       if (belt) { const xm = belt.x0 + belt.len * Math.cos(belt.th) / 2; hb.push({ c: W(xm, 0), u: [v.d[0], v.d[2]], hl: belt.len * Math.cos(belt.th) / 2, hw: belt.w / 2, lo: G + belt.y0, hi: G + belt.y0 + belt.len * Math.sin(belt.th) + belt.h }); }
       for (const vb of hb) { for (const s of solids) if (s.lo < vb.hi + 0.3 && s.hi > vb.lo && solidOverlap(vb, s, 0.5)) return no('bridge ' + s.part); for (const o of placed) if (solidOverlap(vb, o, 0.3)) return no('vehicle'); }
+      // the own aircraft: the vehicle in the aircraft's axes (x behind the nose, y to the right). The answer is the same at every
+      // stand, so it is worked out once per type (as fitted) and place, on the place rounded to 1e-6 m
+      let smp = null; const samples = () => { if (smp) return smp; smp = []; // [x forward, z right (of the vehicle), lo, hi (above the apron), margin, closure, belt]
+      for (const [x0, x1, z0, z1, y0, y1, cls] of boxes) { const nx = Math.max(1, Math.ceil((x1 - x0) / 0.3)), nz = Math.max(1, Math.ceil((z1 - z0) / 0.3));
+        for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) smp.push([x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz, y0, y1, cls ? 0 : 0.3, !!cls, false]); }
+      if (belt) { const n = Math.ceil(belt.len / 0.3); for (let i = 0; i <= n; i++) { const s = belt.len * i / n; const x = belt.x0 + s * Math.cos(belt.th), y = belt.y0 + s * Math.sin(belt.th);
+        for (const z of [-belt.w / 2, 0, belt.w / 2]) smp.push([x, z, y, y + (x > belt.xe - belt.railGap ? belt.thick : belt.h), 0.1, x > belt.xe - 1.0, true]); } } // (no rails on the end section)
+      return smp; };
+      const ex = v.p[0] - n2[0], ez = v.p[2] - n2[1], px = r6(-(ex * f2[0] + ez * f2[1])), py = r6(ex * r2[0] + ez * r2[1]), dc = r6(v.d[0] * f2[0] + v.d[2] * f2[1]), ds = r6(v.d[0] * r2[0] + v.d[2] * r2[1]);
+      const key = [lab, T.Hc, T.R, px, py, dc, ds].join(); let hit = own.get(key);
+      if (hit === undefined) { hit = ''; const L = (x, z) => [px - dc * x + ds * z, py + ds * x + dc * z]; let n = 0;
+        for (const [x, z, lo, hi, mg, closure, isBelt] of samples()) { const [ax, ay] = L(x, z);
+          // (the conveyor against the rendered, pitched skin; everything else also against the ellipse: acHit ell)
+          const h = acHit(T, ax, ay, lo, hi, closure ? 0 : mg, isBelt ? 'skin' : 'both'); if (h && !(closure && h === 'fus')) { hit = h; break; } if (!(++n & 3)) yield; }
+        // the conveyor's end face (its last 1.0 m may touch the fuselage above: the sill) must itself stay outside the
+        // rendered skin - corners and between, bottom to top edge (close-out round 5, c4 F3: none of it was tested)
+        if (!hit && belt && belt.end) { const xb = belt.x0 + belt.len * Math.cos(belt.th), yb = belt.y0 + belt.len * Math.sin(belt.th);
+          for (const t of [0, 0.5, 1]) { const x = xb - t * belt.thick * Math.sin(belt.th), y = yb + t * belt.thick * Math.cos(belt.th);
+            for (const z of [-0.5, -0.25, 0, 0.25, 0.5]) { const [ax, ay] = L(x, z * belt.w); if (acHit(T, ax, ay, y, y, 0, 'skin') === 'fus') hit = 'fus (conveyor end)'; } } }
+        own.set(key, hit); }
+      if (hit) return no('own ' + hit);
+      // the other aircraft and the buildings, where their boxes meet the vehicle's
+      const bb = [1e9, 1e9, -1e9, -1e9]; for (const b of hb) { const hx = Math.abs(b.u[0]) * b.hl + Math.abs(b.u[1]) * b.hw + 0.01, hz = Math.abs(b.u[1]) * b.hl + Math.abs(b.u[0]) * b.hw + 0.01; bb[0] = Math.min(bb[0], b.c[0] - hx); bb[1] = Math.min(bb[1], b.c[1] - hz); bb[2] = Math.max(bb[2], b.c[0] + hx); bb[3] = Math.max(bb[3], b.c[1] + hz); }
+      const near = keep.filter(o => { if (o.gate === g) return false; const B = o._box || (o._box = fpBox(o)); return B[0] <= bb[2] && B[2] >= bb[0] && B[1] <= bb[3] && B[3] >= bb[1]; });
+      let bld = false; for (let i = 0; i < NCL && !bld; i++) { const B = BLD_BB[i]; bld = B[0] <= bb[2] && B[2] >= bb[0] && B[1] <= bb[3] && B[3] >= bb[1]; }
+      if (near.length || bld) for (const [x, z, , hi] of samples()) { const q = W(x, z); for (const o of near) if (hitsAircraft(o, q, hi)) return no('other aircraft'); if (bld && inBuilding(q[0], q[1])) return no('building'); }
       for (const vb of hb) placed.push(vb); return true;
-    };
+    }.bind(this);
     const tint = () => { const cs = [[0.95, 0.95, 0.95], [0.9, 0.75, 0.1], [0.15, 0.3, 0.6], [0.85, 0.3, 0.1], [0.4, 0.42, 0.45]]; return [...cs[Math.floor(R() * cs.length)], 1]; };
-    const B = this.vehicleBuckets;
     const HULL = { tug: [[-1.4, 1.4, -0.92, 0.92, 0, 2.1]], cart: [[-1.5, 1.5, -0.85, 0.85, 0, 1.6]], fuel: [[-3.8, 4.55, -1.3, 1.3, 0, 3.2]], gpu: [[-1.2, 1.2, -0.7, 0.7, 0, 1.5]], cone: [[-0.22, 0.22, -0.22, 0.22, 0, 0.75]], bus: BUS_HULL };
-    const put = (bucket, v, color, hull = HULL[bucket]) => { if (ok(v, hull, null, bucket)) { B[bucket].push(inst(v.M, color || tint())); return true; } return false; };
+    const put = function* (bucket, v, color, hull = HULL[bucket]) { const y = yield* ok(v, hull, null, bucket); yield; if (y) B[bucket].push(inst(v.M, color || tint())); return y; };
     // the mesh of a lift setting (js/world/gates.js vehicleSettings: one per conveyor top / catering box floor, built for
     // the fitted types at start-up); a type re-seated later (fit.js seatType) takes the nearest one: [key, value]
     const setting = (pre, val) => { let best = null, bd = 1e9; for (const k in B) if (k.startsWith(pre) && /^\d+$/.test(k.slice(pre.length))) { const x = +k.slice(pre.length) / 100, d = Math.abs(x - val); if (d < bd) { bd = d; best = [k, x]; } } return best; };
@@ -2658,20 +2838,20 @@ export class LiveGateSystem {
     // widest skin over the door opening (T.dockHW, as the bridge cab) + 0.15 m - door 1L and the last left door (narrow
     // bodies, front + rear boarding) or door 2L (wide bodies) - and an apron bus beside the forward fuselage ahead of the
     // wing, parallel to it. Positions, the two-stair practice and the vehicles are inferred (no ZSSS ground-handling source).
-    if (!Ps.length && g.remote && g.service !== 'business') {
+    if (!g.bridge && g.remote && g.service !== 'business') {
       const left = v3.mul(r, -1), d = r; // (the stair faces the fuselage from the left side: forward = towards the aircraft)
       for (const D of stairDoors(T)) {
         const st = setting('stairs', D.S); if (!st) continue; const [sk, S2] = st; const sh = stairShape(S2);
         const front = v3.add(v3.sub(nose, v3.mul(f, D.x)), v3.mul(left, D.hw + 0.15)); const p = v3.sub(front, v3.mul(d, sh.xFront));
         const v = { M: m4.basis(d, [0, 1, 0], [p[0], G, p[2]]), p, d };
-        if (ok(v, stairHull(S2), null, sk)) B[sk].push(inst(v.M, [0.9, 0.9, 0.9, 1]));
+        if (yield* ok(v, stairHull(S2), null, sk)) B[sk].push(inst(v.M, [0.9, 0.9, 0.9, 1]));
       }
       // apron bus (doors on its right side, towards the aircraft): beside the forward fuselage, ahead of the wing root,
       // parallel to it (one for a narrow body, two for a wide body; inf)
       const wide = T.R > 2.6; const x1 = T.dockX1 ?? T.doors[0];
       const busAt = (along, lat) => { const p = v3.add(v3.sub(nose, v3.mul(f, along)), v3.mul(left, lat)); return { M: m4.basis(f, [0, 1, 0], [p[0], G, p[2]]), p, d: f }; };
       let nb = 0; const nbus = wide ? 2 : 1;
-      for (const lat of [T.R + 9, T.R + 11.5, T.R + 14, T.R + 17]) { for (const along of [x1 + 8, x1 + 5, x1 + 11, x1 + 2, x1 + 15, x1 + 20]) { if (nb >= nbus) break; if (put('bus', busAt(along, lat), [0.92, 0.93, 0.94, 1])) nb++; } if (nb >= nbus) break; }
+      for (const lat of [T.R + 9, T.R + 11.5, T.R + 14, T.R + 17]) { for (const along of [x1 + 8, x1 + 5, x1 + 11, x1 + 2, x1 + 15, x1 + 20]) { if (nb >= nbus) break; if (yield* put('bus', busAt(along, lat), [0.92, 0.93, 0.94, 1])) nb++; } if (nb >= nbus) break; }
     }
     const tk = this.typeKeyOf(T); const fam = beltFamily(tk);
     if (fam) {
@@ -2686,18 +2866,18 @@ export class LiveGateSystem {
           // 0.04-0.12 m into the closed cargo door where the keel rises aft)
           const rl = v3.norm(v3.cross(d, [0, 1, 0])); const yEnd = beltEndY(T, X, S, [-v3.dot(rl, f) * sh.w / 2, v3.dot(rl, r) * sh.w / 2]);
           const e = v3.add(v3.sub(nose, v3.mul(f, X)), v3.mul(r, yEnd)); const p = v3.sub(e, v3.mul(d, sh.xe));
-          const v = { M: m4.basis(d, [0, 1, 0], [p[0], G, p[2]]), p, d }; if (ok(v, boxes, belt, bk)) { B[bk].push(inst(v.M, tint())); break; } } } }
+          const v = { M: m4.basis(d, [0, 1, 0], [p[0], G, p[2]]), p, d }; const y = yield* ok(v, boxes, belt, bk); yield; if (y) { B[bk].push(inst(v.M, tint())); break; } } } }
     // baggage train alongside the aft fuselage behind the wing, tug facing forward, carts trailing
     // (beside the aft belt loader's low end, or further out where that is in the way)
     if (R() < 0.75) { const tc = tugCol(), cc = [cartCol(), cartCol(), cartCol()]; const a0 = aftCargo + 2.5;
-      for (const y of [fuse + 6.8, fuse + 10.5]) if (put('tug', at(a0, y, 0), tc)) { for (let i = 0; i < 3; i++) put('cart', at(a0 + 3.4 + i * 3.4, y, 0), cc[i]); break; } }
+      for (const y of [fuse + 6.8, fuse + 10.5]) if (yield* put('tug', at(a0, y, 0), tc)) { for (let i = 0; i < 3; i++) yield* put('cart', at(a0 + 3.4 + i * 3.4, y, 0), cc[i]); break; } }
     // (catering truck square to the door, its front 0.7 m off the fuselage side: the mesh reaches 4.55 m ahead of its origin)
     // (its box lifted to the door's floor: cateringFloor; the hull is the chassis, cab, column and the lifted box)
-    if (R() < 0.45 && T.doors[1] != null) { const F = cateringFloor(T); const st = F != null && setting('catering', F); if (st) put(st[0], at(T.doors[1] + 1, fuse + 4.85, -Math.PI / 2), [0.95, 0.95, 0.95, 1], cateringBoxes(st[1])); }
-    if (R() < 0.35 && T.eng.length) put('fuel', at(T.xMain - 5, T.eng[T.eng.length - 1].z + 7.5, 0), [0.85, 0.85, 0.85, 1]);
-    if (R() < 0.6) put('gpu', at(3.5, fuse + 3.4, 0.3));
+    if (R() < 0.45 && T.doors[1] != null) { const F = cateringFloor(T); const st = F != null && setting('catering', F); if (st) yield* put(st[0], at(T.doors[1] + 1, fuse + 4.85, -Math.PI / 2), [0.95, 0.95, 0.95, 1], cateringBoxes(st[1])); }
+    if (R() < 0.35 && T.eng.length) yield* put('fuel', at(T.xMain - 5, T.eng[T.eng.length - 1].z + 7.5, 0), [0.85, 0.85, 0.85, 1]);
+    if (R() < 0.6) yield* put('gpu', at(3.5, fuse + 3.4, 0.3));
     const span = T.wing ? T.wing.span / 2 : 18;
-    for (const [a, s] of [[-2.5, 0], [T.wing ? T.wing.rootLE + (span) * Math.tan((T.wing.sweep || 25) * Math.PI / 180) + 1 : T.L * 0.5, span + 1.2], [T.wing ? T.wing.rootLE + span * Math.tan((T.wing.sweep || 25) * Math.PI / 180) + 1 : T.L * 0.5, -(span + 1.2)], [T.L + 2, 0]]) { const v = at(a, s); if (ok(v, HULL.cone)) B.cone.push(inst(v.M)); }
+    for (const [a, s] of [[-2.5, 0], [T.wing ? T.wing.rootLE + (span) * Math.tan((T.wing.sweep || 25) * Math.PI / 180) + 1 : T.L * 0.5, span + 1.2], [T.wing ? T.wing.rootLE + span * Math.tan((T.wing.sweep || 25) * Math.PI / 180) + 1 : T.L * 0.5, -(span + 1.2)], [T.L + 2, 0]]) { const v = at(a, s); if (yield* ok(v, HULL.cone, null, 'cone')) B.cone.push(inst(v.M)); }
   }
   // ============================================================ Phase 3 package E: gate and time adapter (additive)
   // docs/phase3/design.md §1.5 / §4.3 / §6.4 / §7.1, docs/phase3/gates_time.md. Nothing below runs unless the gate adapter
@@ -2714,9 +2894,9 @@ export class LiveGateSystem {
   //  - resetTo(t, occupants): clears every runtime state and replays the occupants' engine calls: calls older than
   //    t - RESET_HORIZON_S snapped (their animations and timers are long over), the rest animated at their own sim times
   //    with advance() between them - the state of a forward play at t (docking, docked, early, pushing, empty).
-  //  - buildChunked(now, full) (with setChunked(true)): the static set per stand, cached by a signature of everything the
-  //    stand's geometry and GSE depend on, the GSE also in a small per-stand LRU, the stands' chunks merged in groups of
-  //    CHUNK_GROUP stands (one mesh per group): a change rebuilds only that stand and its neighbours (review M7).
+  //  - jump(t, occupants): the same reset and the build of its picture in slices, for the app between two frames.
+  //  - buildChunked() (with setChunked(true)): the static set per stand in one kept mesh per CHUNK_GROUP stands, the ground equipment
+  //    from a small per-stand LRU: a change writes only what it concerns (review M7).
   now() { const f = this._timeSrc; if (f) { const t = f(); if (Number.isFinite(t)) return Math.floor(t); } return Date.now(); }
   setTimeSource(fn) { this._timeSrc = typeof fn === 'function' ? fn : null; this._exact = !!this._timeSrc; return this._exact; }
   trafficRunning() { return !!this._timeSrc; }
@@ -2766,7 +2946,21 @@ export class LiveGateSystem {
   // occupants: [{gate (object or id), typeKey, icao, pose {nose: [x, z], dir}, freighter, service, state: 'empty' | 'docking'
   //   | 'docked' | 'early' | 'pushing', tDock, tUndock, tPush (ms, sim; null: before the day / not known), prev: {typeKey,
   //   icao, pose, freighter, tDock, tUndock, tPush} - the departed occupant whose holds may still run}]
-  resetTo(t, occupants = [], opts = {}) {
+  resetTo(t, occupants = [], opts = {}) { this.endJump(); const G = this.resetGen(t, occupants, opts); let r = G.next(); while (!r.done) r = G.next(); return r.value; }
+  // The same reset and the build after it in slices (gate_sync.js resetStart, for the app): {step(budgetMs) -> done, commit()}.
+  // step() goes on with the work for about budgetMs (0: to the next stopping place) and says whether all is ready; until commit() is
+  // called items() and the sprites stay those of before, whatever the engine's state has become meanwhile, and commit() shows the new
+  // stands at once, so a caller that moves its aircraft in the same frame never shows an aircraft with another instant's bridges.
+  // commit() before the end does the rest in one go. A resetTo() or another jump() drops a jump that is not finished.
+  jump(t, occupants = [], opts = {}) {
+    this.endJump(); const self = this, now = () => performance.now(); const J = { t: Math.floor(t), done: false, reset: null, ms: 0, slices: 0, maxMs: 0 };
+    J.gen = (function* () { J.reset = yield* self.resetGen(t, occupants, opts); if (self._chunked) yield* self.buildGen(true); })();
+    J.step = (budget = 4) => { if (J.done || self._jump !== J) return true; const p0 = now(); let d; do { J.done = !!J.gen.next().done; d = now() - p0; } while (!J.done && d < budget); J.ms += d; J.slices++; if (d > J.maxMs) J.maxMs = d; return J.done; };
+    J.commit = () => { if (self._jump !== J) return J.reset; while (!J.done) J.step(Infinity); const p0 = now(); self._jump = null; self.dirty = !self._chunked; if (self._chunked) self.show(); J.commitMs = now() - p0; return J.reset; };
+    this._jump = J; this._first = null; return J;
+  }
+  endJump() { const J = this._jump; if (!J) return; this._jump = null; J.gen.return(); this.dirty = true; }
+  *resetGen(t, occupants, opts) {
     const p0 = (typeof performance !== 'undefined' ? performance : Date).now();
     t = Math.floor(t); const H = (opts.horizonS ?? RESET_HORIZON_S) * 1000, tH = t - H, tLong = t - 48 * 3600e3;
     // 1. every runtime state the forward play builds up (design §1.5, review H1)
@@ -2798,19 +2992,20 @@ export class LiveGateSystem {
     // collected and done once, for the final occupants, before the first animated call; with 130 occupied stands that is
     // most of the cost of a jump)
     const near = new Set(); let collect = true; this.parkNear = (g) => { near.delete(g); near.add(g); };
-    const parkAll = () => { if (!collect) return; collect = false; delete this.parkNear; const B = new Set(); for (const g of near) { B.add(g); for (const o of this.nearStands(g)) B.add(o); }
-      for (const g of B) if (g.bridge) this.parkUpdate(g, this._now, true); };
+    const parkAll = function* () { if (!collect) return; collect = false; delete this.parkNear; const B = new Set(); for (const g of near) { B.add(g); for (const o of this.nearStands(g)) B.add(o); }
+      for (const g of B) if (g.bridge) { this.parkUpdate(g, this._now, true); yield; } }.bind(this);
     try {
     for (const c of calls) {
       if (c.t > t) continue;
-      const anim = c.t >= tH; if (anim) parkAll();
+      const anim = c.t >= tH; if (anim) yield* parkAll();
       this.advance(c.t); this.step(Math.max(c.t, this._now ?? c.t));
+      if (c.kind === 'dock' && c.g.bridge) yield* this.warmPlans(c.g, c.o.typeKey, c.o.pose, c.o.icao);
       if (c.kind === 'dock') this.dockAt(c.g, c.o.typeKey, c.t, c.o.pose || null, c.o.icao || null, { freighter: c.o.freighter }, anim);
       else if (c.kind === 'undock') this.undockAt(c.g, c.t, anim);
       else this.pushAt(c.g, c.t, anim);
-      if (anim) animated++; else snapped++;
+      if (anim) animated++; else snapped++; yield;
     }
-    parkAll();
+    yield* parkAll();
     } finally { delete this.parkNear; }
     this.advance(t); this.step(Math.max(t, this._now ?? t));
     // 3. the service of every occupied stand (a field: GSE only, no timer)
@@ -2826,28 +3021,34 @@ export class LiveGateSystem {
       if (!T || !pose) continue; out.push(footprint([pose.nose[0], G, pose.nose[1]], [pose.dir[0], 0, pose.dir[1]], T, g)); }
     return out;
   }
-  // ------------------------------------------------------------ chunked static build (P3-E, review M7)
+  // ------------------------------------------------------------ the static set per stand (P3-E, review M7)
+  // Groups of CHUNK_GROUP stands, one mesh each that is kept: first what never changes (walkways, drums, posts: written once), then
+  // the bridges that stand still, stand by stand, in their present pose. A change writes and sends the group again from the first
+  // stand that differs; the signs are a small mesh per group, built again when a display changes. The ground equipment comes from
+  // a per-stand LRU or is placed within a time budget per frame (gseRun): a stand's geometry is current at once, its vehicles
+  // follow. buildGen() prepares, show() puts it on the screen; between the two the old picture is untouched. A jump() changes nearly
+  // every group, so it makes new meshes (`apart`) in its slices, and show() puts them in the place of the old ones, which are freed.
   setChunked(on) {
-    on = !!on; if (on === !!this._chunked) return on;
-    this._chunked = on; this._gseHit = null;
+    on = !!on; if (on === !!this._chunked) return on; this.endJump();
+    this._chunked = on; this._list = null;
     if (on) { if (this.staticMesh) { this.staticMesh.dispose(); this.staticMesh = null; } if (this.signMesh) { this.signMesh.dispose(); this.signMesh = null; } }
-    else if (this._chunkSet) { for (const G of this._chunkSet.groups) { if (G.mesh) G.mesh.dispose(); if (G.sign) G.sign.dispose(); } this._chunkSet = null; this._chunks = null; this._gse = null; }
+    else if (this._groups) { for (const G of this._groups) { this.dropNext(G); G.live.dispose(); if (G.sign) G.sign.dispose(); } this._groups = this._chunks = this._gse = null; this._shown = false; if (this._gsePending) this._gsePending.clear(); this._gseNow = null; }
     this.dirty = true; return on;
   }
   // place every deferred GSE now (a render job's screenshot; never needed for correctness)
-  flushGse(now = this.now()) { const b = this.gseBudgetMs; this.gseBudgetMs = Infinity; try { if (this._gsePending && this._gsePending.size) { this.dirty = true; this.items(now); } } finally { this.gseBudgetMs = b; } return this._gsePending ? this._gsePending.size : 0; }
-  // everything stand g's static chunk depends on (geometry: its bridges' static poses, the VDGS face; GSE: the occupant,
-  // its pose and service, the own bridges' solids, the other aircraft near it), exact (full float text)
-  standSig(g) {
-    let s = (g.acType || '') + '|' + (g._lastType || '') + '|' + (g.dockType || '') + '|' + (g.dockCargo ? 1 : 0) + '|' + (g._service || '') + '|';
-    if (g.dock) s += g.dock.nose[0] + ',' + g.dock.nose[1] + ',' + g.dock.dir[0] + ',' + g.dock.dir[1];
-    if (g.bridge) { s += this.anims.has(g.id) || this.settling(g) ? '|A' : '|S';
-      for (const b of this.bridgesOf(g)) { const q = b._parkQ; s += '|' + (b.hRest ?? b.h0) + (q ? ':' + q.a + ',' + q.e + ',' + q.t + ',' + q.h : ''); } }
-    if (g.acType) s += '|K' + this.keepSig(g);
+  flushGse(now = this.now()) { if (this._chunked && !this._jump) { if (this.dirty) this.items(now); this.gseRun(Infinity); } return this._gsePending ? this._gsePending.size : 0; }
+  // what the pose of stand g's bridges depends on while they stand still ('' without a bridge, 'A' while they move)
+  poseSig(g) {
+    if (!g.bridge) return ''; if (this.moving(g)) return 'A';
+    let s = ''; if (g.acType) { s = g.acType + '|' + (g.dockType || '') + '|' + (g.dockCargo ? 1 : 0); if (g.dock) s += '|' + g.dock.nose[0] + ',' + g.dock.nose[1] + ',' + g.dock.dir[0] + ',' + g.dock.dir[1]; }
+    for (const b of this.bridgesOf(g)) { const q = b._parkQ; s += '|' + (b.hRest ?? b.h0) + (q ? ':' + q.a + ',' + q.e + ',' + q.t + ',' + q.h : ''); }
     return s;
   }
-  keepSig(g) {
-    let s = '';
+  // what stand g's ground equipment depends on (the occupant, its pose, the own bridges, the other aircraft near it), exact (full
+  // float text); null: nothing to place
+  gseSig(g, pose) {
+    if (!g.acType || !g.dock || g._service === 'cold' || pose === 'A') return null;
+    let s = g.id + '#' + g.acType + '|' + g.dock.nose[0] + ',' + g.dock.nose[1] + ',' + g.dock.dir[0] + ',' + g.dock.dir[1] + '|' + pose + '|K';
     for (const o of this.keepNear(g)) s += o.nose[0] + ',' + o.nose[1] + ',' + o.f[0] + ',' + o.f[1] + ',' + this.typeKeyOf(o.T) + ';';
     return s;
   }
@@ -2861,81 +3062,78 @@ export class LiveGateSystem {
     const A = rectBox(pose.nose, pose.dir, -12, T.L + 12, Math.max(span, T.R + 18) + 8);
     return this.keepOut.filter(o => { if (o.gate === g) return false; const B = o._box || (o._box = fpBox(o)); return B[0] <= A[2] && B[2] >= A[0] && B[1] <= A[3] && B[3] >= A[1]; });
   }
-  standChunk(g) {
-    const geo = new Geo(), sgn = newSignGeo(); const VB = {}; for (const k in this.vehicleMeshes) VB[k] = [];
-    const keepV = this.vehicleBuckets, keepS = this.sprites; this.vehicleBuckets = VB; this.sprites = [];
-    // (the keep-out list cut to the aircraft within 200 m: hitsAircraft cannot hit beyond an aircraft's own extent, < 90 m
-    // from its nose, and every vehicle stays within ~90 m of this stand's nose - the same placement, about 10x faster)
-    const keepK = this.keepOut; this.keepOut = this.keepNear(g);
-    let spr;
-    try {
-      if (!g.bridge) this.remoteGeo(g, geo, sgn);
-      else { if (!this.anims.has(g.id) && !this.settling(g)) { const Ps = this.bridgesOf(g).map(b => this.bridgeGeo(g, b, g.acType && this.docks(g, b) ? 1 : 0, geo, sgn)); if (g.acType) this.placeVehicles(g, Ps); }
-        this.standGeo(g, geo, sgn); }
-    } finally { spr = this.sprites; this.vehicleBuckets = keepV; this.sprites = keepS; this.keepOut = keepK; }
-    const S = sgn.pos.length ? { pos: new Float32Array(sgn.pos), nrm: new Float32Array(sgn.nrm), uv: new Float32Array(sgn.uv), extra: new Float32Array(sgn.ext), idx: new Uint32Array(sgn.idx) } : null;
-    return { geo: geo.nv ? geo.data() : null, sgn: S, veh: VB, spr };
+  // the groups (area, then stand order; the masts are the last one), still empty
+  groups() {
+    const by = (a, b) => (a < b ? -1 : a > b ? 1 : 0), order = this.gates.slice().sort((a, b) => by(a.area || '', b.area || '') || (parseInt(a.name, 10) - parseInt(b.name, 10)) || by(a.name, b.name)), L = [],   // (not localeCompare: its first call takes 10 ms)
+      G = (gates) => ({ gates, B: null, marks: null, wrote: [], sprs: [], sgn: null, nSign: 0, live: new LiveMesh(), sign: null, face: null, mast: null, next: null, spr: [], bbox: this.bbox });
+    for (let i = 0; i < order.length; i += CHUNK_GROUP) L.push(G(order.slice(i, i + CHUNK_GROUP))); L.push(G([])); return L;
   }
-  buildChunked(now, full) {
-    if (!full) return this.build(now, false);
-    const p0 = (typeof performance !== 'undefined' ? performance : Date).now();
-    this.keepOut = this.aircraftFootprints ? this.aircraftFootprints() : []; this._idleBoxes = [];
-    const C = this._chunks || (this._chunks = new Map()); const LRU = this._gse || (this._gse = new Map());
-    if (!this._chunkSet) {   // stand groups: area, then stand order; CHUNK_GROUP stands per mesh
-      const order = this.gates.slice().sort((a, b) => (a.area || '').localeCompare(b.area || '') || (parseInt(a.name, 10) - parseInt(b.name, 10)) || a.name.localeCompare(b.name));
-      const groups = []; for (let i = 0; i < order.length; i += CHUNK_GROUP) groups.push({ gates: order.slice(i, i + CHUNK_GROUP), ver: '', mesh: null, sign: null, bbox: this.bbox });
-      this._chunkSet = { groups, mast: null, mastKey: null };
+  *fixedParts(G) {
+    const n = G.gates.reduce((n, g) => n + this.bridgesOf(g).length, 0), B = new GeoBuf(640 + 2970 * n, 960 + 4460 * n), S = newSignGeo();
+    for (const g of G.gates) { if (g.bridge) { for (const b of this.bridgesOf(g)) this.bridgeFixed(g, b, B, S); yield; this.standGeo(g, B, S, null); } else this.remoteGeo(g, B, S); yield; }
+    G.B = B; G.marks = [B.mark()]; G.wrote = []; G.sgn = S; G.nSign = S.pos.length / 3;
+  }
+  *buildGen(apart = false) {
+    const p0 = performance.now(), st = { ms: 0, rebuilt: 0, gseHits: 0, gsePlaced: 0, deferred: 0, groups: 0 };
+    this.keepOut = this.aircraftFootprints ? this.aircraftFootprints() : [];
+    if (!this._groups) this._groups = this.groups();
+    const C = this._chunks || (this._chunks = new Map()), LRU = this._gse || (this._gse = new Map()), P = this._gsePending || (this._gsePending = new Set()); st.groups = this._groups.length;
+    for (const G of this._groups) {
+      if (!G.gates.length) continue; if (!G.marks) yield* this.fixedParts(G); this.dropNext(G); const B = G.B, n = G.gates.length, sig = G.gates.map(g => this.poseSig(g)), face = G.gates.map(g => g.bridge ? this.vdgsFace(g) : '').join('/'), N = G.next = {}, first = (S) => { let i = 0; while (S && i < n && S[i] === sig[i]) i++; return S ? i : 0; };
+      if (!G.live.sigs || first(G.live.sigs) < n) { let i = first(G.wrote), keep = this.sprites; G.wrote.length = i; st.rebuilt++;   // (G.wrote: what the arrays hold, stand by stand)
+        if (i < n) for (B.reset(G.marks[i]); i < n; i++) { const g = G.gates[i]; G.sprs[i] = [];
+          if (g.bridge && sig[i] !== 'A') { this.sprites = G.sprs[i]; try { for (const b of this.bridgesOf(g)) this.bridgePose(g, b, g.acType && this.docks(g, b) ? 1 : 0, B); } finally { this.sprites = keep; } } G.wrote[i] = sig[i]; G.marks[i + 1] = B.mark(); if (g.bridge) yield; }
+        N.sig = sig; N.spr = G.sprs.flat(); N.bbox = B.bbox(); if (apart) { const L = N.mesh = new LiveMesh(); yield* L.send(B); L.sigs = sig; } }
+      if (face !== G.face) { const S = G.sgn, n = G.nSign; S.pos.length = S.nrm.length = 3 * n; S.uv.length = 2 * n; S.ext.length = 4 * n; S.idx.length = n / 4 * 6; for (const g of G.gates) if (g.bridge) this.standGeo(g, null, null, S); N.face = face; N.sign = S.pos.length ? meshOfSign(S) : null; }
+      for (let i = 0; i < G.gates.length; i++) { const g = G.gates[i], key = this.gseSig(g, sig[i]); let c = C.get(g.id); if (!c) C.set(g.id, c = { key: null, own: null, veh: {} }); if (key === c.key) continue;
+        // (the equipment of an aircraft that stays is kept until its new places are found; another aircraft starts without)
+        const own = key && g.acType + '|' + g.dock.nose + '|' + g.dock.dir, hit = key && LRU.get(key); c.key = key; P.delete(g.id);
+        if (hit) { c.veh = hit; st.gseHits++; } else { if (own !== c.own) c.veh = {}; if (key) { P.add(g.id); st.deferred++; } } c.own = own; }
+      yield;
     }
-    let rebuilt = 0, gseHits = 0, gsePlaced = 0, deferred = 0; const P0 = (typeof performance !== 'undefined' ? performance : Date);
-    // the GSE of a stand from its LRU (key: the occupant, pose, service, the own bridges' state, the aircraft around); past
-    // the build's GSE budget (gseBudgetMs) a placement is deferred to the next build: the stand's geometry is current at
-    // once, its vehicles follow a frame later (a cold cache - the first build, a long jump - fills over several frames)
-    let curKey = null, skip = false; const budget = this.gseBudgetMs ?? GSE_BUDGET_MS; let spent = 0;
-    const pend = this._gsePending || (this._gsePending = new Set()); pend.clear();
-    this._gseHit = (g) => { const hit = curKey && LRU.get(curKey); if (hit) { for (const k in hit) for (const v of hit[k]) this.vehicleBuckets[k].push(v); gseHits++; return true; } return skip; };
-    for (const G of this._chunkSet.groups) {
-      if (G === this._chunkSet.mastG) continue;
-      let ver = '';
-      for (const g of G.gates) {
-        const sig = this.standSig(g); let c = C.get(g.id);
-        if (c && c.sig === sig + '#gse-pending' && !LRU.has(g.id + '#' + sig) && (spent >= budget || (spent > 0 && spent + ((this._gseCost && this._gseCost.get(g.id)) ?? 6) > budget))) { pend.add(g.id); deferred++; }   // (still deferred: keep its chunk)
-        else if (!c || c.sig !== sig) {
-          curKey = g.acType ? g.id + '#' + sig : null;
-          // (over budget: no GSE this build; a placement whose last measured cost would overrun the budget waits unless it is
-          // the build's first one)
-          const est = (this._gseCost && this._gseCost.get(g.id)) ?? 6;
-          skip = !!curKey && !LRU.has(curKey) && g._service !== 'cold' && (spent >= budget || (spent > 0 && spent + est > budget));
-          const t1 = P0.now();
-          c = this.standChunk(g); c.ver = (this._chunkVer = (this._chunkVer || 0) + 1); C.set(g.id, c); rebuilt++;
-          if (skip) { c.sig = sig + '#gse-pending'; pend.add(g.id); deferred++; }
-          else { c.sig = sig;
-            if (curKey && !LRU.has(curKey)) { const dt = P0.now() - t1; spent += dt; (this._gseCost || (this._gseCost = new Map())).set(g.id, dt); LRU.set(curKey, c.veh); gsePlaced++;
-              const mine = [...LRU.keys()].filter(k => k.startsWith(g.id + '#')); if (mine.length > GSE_LRU) LRU.delete(mine[0]); } }
-          curKey = null; skip = false;
-        }
-        ver += c.ver + ',';
-      }
-      if (ver !== G.ver) { G.ver = ver; if (G.mesh) G.mesh.dispose(); if (G.sign) G.sign.dispose(); const cs = G.gates.map(g => C.get(g.id));
-        const M = concatGeo(cs.map(c => c.geo)); G.mesh = M ? new Mesh(M) : null; G.bbox = M ? M.bbox : this.bbox;
-        const S = concatGeo(cs.map(c => c.sgn)); G.sign = S ? new Mesh(S) : null; }
+    const M = this._groups[this._groups.length - 1], mk = (this.mastStats && this.mastStats.hash) + ':' + (this.masts || []).length;   // the floodlight masts (fixed once placed)
+    if (M.mast !== mk) { const B = new GeoBuf(1 << 13, 1 << 14), spr = []; yield* this.mastGen(B, spr); M.next = { mast: mk, B, bbox: B.nv ? B.bbox() : this.bbox, spr }; }
+    st.ms = +(performance.now() - p0).toFixed(1); this.lastBuild = st;
+  }
+  // what was prepared for a group and never shown (a jump that was dropped)
+  dropNext(G) { const N = G.next; G.next = null; if (N) for (const m of [N.mesh, N.sign]) if (m) m.dispose(); }
+  // what buildGen() has prepared, on the screen: buffers, signs, sprites, vehicles
+  show() {
+    let spr = false; this._shown = true; this._list = null;
+    for (const G of this._groups) { const N = G.next; if (!N) continue; G.next = null;
+      if (N.sig) { if (N.mesh) { G.live.dispose(); G.live = N.mesh; } else { const L = G.live, S = L.sigs; let i = 0; if (S) while (S[i] === N.sig[i]) i++; L.upload(G.B, S && G.marks[i]); L.sigs = N.sig; } G.spr = N.spr; G.bbox = N.bbox; spr = true; }
+      if (N.face != null) { if (G.sign) G.sign.dispose(); G.sign = N.sign; G.face = N.face; }
+      if (N.mast != null) { G.live.upload(N.B); G.mast = N.mast; G.spr = N.spr; G.bbox = N.bbox; spr = true; } }
+    if (spr || !this.staticSprites) this.sprites = this.staticSprites = this._groups.flatMap(G => G.spr);
+    this.vehicles();
+  }
+  // the vehicles of every stand (c.veh) and the staged idle stairs
+  vehicles() {
+    const B = this.vehicleBuckets = {}; for (const k in this.vehicleMeshes) B[k] = []; this._idleBoxes = [];
+    for (const c of this._chunks.values()) for (const k in c.veh) for (const v of c.veh[k]) B[k].push(v);
+    this.idleGeo(); this.instances();
+  }
+  // the build of a change, at once. The very first one (every fixed part, the places of the signs) may take several frames of
+  // firstBuildMs each (default: no limit); until it is there the stands are not drawn, and it says false
+  buildChunked() {
+    const p0 = performance.now(), gap = p0 - (this._firstAt ?? p0), g = Math.min(gap, this._firstGap ?? 0), ms = sliceMs(this.firstBuildMs ?? Infinity, g); this._firstAt = p0; this._firstGap = gap;   // (the shorter of two frames)
+    if (!this._shown && ms < Infinity) { if (this.dirty || !this._first) { this.dirty = false; this._first = this.buildGen(true); } let r; do r = this._first.next(); while (!r.done && performance.now() - p0 < ms); if (!r.done) return false; }
+    else { this.dirty = false; for (const _ of this.buildGen()); }
+    this._first = null; this.show(); const left = (this.gseBudgetMs ?? GSE_BUDGET_MS) - (performance.now() - p0); if (left > 0) this.gseRun(left); this.lastBuild.ms = +(performance.now() - p0).toFixed(1); return true;
+  }
+  // place the ground equipment of the stands that wait for it, for about `budget` ms (a placement may go on in the next call); stands
+  // whose places are all found show their vehicles
+  gseRun(budget = this.gseBudgetMs ?? GSE_BUDGET_MS) {
+    const P = this._gsePending; if (!P || !P.size) return; const p0 = performance.now(); let shown = false;
+    while (P.size && performance.now() - p0 < budget) {
+      let J = this._gseNow; const c0 = J && this._chunks.get(J.g.id); if (J && (!P.has(J.g.id) || c0.key !== J.key)) J = null;   // (what it was for has changed)
+      if (!J) { const id = P.values().next().value, g = (this._byId || (this._byId = new Map(this.gates.map(g => [g.id, g])))).get(id), veh = {}; for (const k in this.vehicleMeshes) veh[k] = []; J = this._gseNow = { g, key: this._chunks.get(id).key, veh, gen: this.placeGen(g, veh, this.keepNear(g)) }; }
+      let r; do r = J.gen.next(); while (!r.done && performance.now() - p0 < budget); if (!r.done) break;
+      this._gseNow = null; for (const k in J.veh) if (!J.veh[k].length) delete J.veh[k];
+      const L = this._gse, pre = J.g.id + '#', mine = [...L.keys()].filter(k => k.startsWith(pre)); if (mine.length >= GSE_LRU) L.delete(mine[0]); L.set(J.key, J.veh);
+      this._chunks.get(J.g.id).veh = J.veh; P.delete(J.g.id); shown = true; if (this.lastBuild) { this.lastBuild.gsePlaced++; this.lastBuild.deferred = P.size; }
     }
-    this._gseHit = null;
-    // the floodlight masts (fixed once placed) and the staged idle stairs (cheap; they depend on every stand's occupancy)
-    const mk = (this.mastStats && this.mastStats.hash) + ':' + (this.masts || []).length;
-    if (this._chunkSet.mastKey !== mk) { const geo = new Geo(); const keep = this.staticSprites; this.staticSprites = []; this.mastGeo(geo); const spr = this.staticSprites; this.staticSprites = keep;
-      if (this._chunkSet.mast && this._chunkSet.mast.mesh) this._chunkSet.mast.mesh.dispose(); const D = geo.nv ? geo.data() : null;
-      this._chunkSet.mast = { mesh: D ? new Mesh(D) : null, bbox: D ? D.bbox : this.bbox, spr }; this._chunkSet.mastKey = mk;
-      if (!this._chunkSet.groups.includes(this._chunkSet.mastG)) { this._chunkSet.mastG = { gates: [], ver: 'masts', mesh: null, sign: null, bbox: this.bbox }; this._chunkSet.groups.push(this._chunkSet.mastG); }
-      this._chunkSet.mastG.mesh = this._chunkSet.mast.mesh; this._chunkSet.mastG.bbox = this._chunkSet.mast.bbox; }
-    this.vehicleBuckets = {}; for (const k in this.vehicleMeshes) this.vehicleBuckets[k] = [];
-    const spr = [];
-    for (const g of this.gates) { const c = C.get(g.id); if (!c) continue; for (const k in c.veh) for (const v of c.veh[k]) this.vehicleBuckets[k].push(v); for (const s of c.spr) spr.push(s); }
-    this.staticSprites = spr.concat(this._chunkSet.mast ? this._chunkSet.mast.spr : []); this.sprites = this.staticSprites;
-    this.idleGeo();
-    for (const k in this.vehicleBuckets) { const list = this.vehicleBuckets[k]; this.vehicleMeshes[k].setInstances(new Float32Array(list.flat()), list.length); }
-    if (pend.size) this.dirty = true;   // (the deferred placements: next build)
-    this.lastBuild = { ms: +((typeof performance !== 'undefined' ? performance : Date).now() - p0).toFixed(1), rebuilt, gseHits, gsePlaced, deferred, groups: this._chunkSet.groups.length };
-    return this.build(now, false);
+    if (shown) this.vehicles();
   }
   typeKeyOf(T) { if (!this._tk || !this._tk.has(T)) { // (P3-E: business-jet types are registered late, fit.js typeForIcao)
     this._tk = new Map(); for (const [k, t] of Object.entries(TYPES)) if (t) this._tk.set(t, k); } return this._tk.get(T) || ''; }
@@ -2943,11 +3141,14 @@ export class LiveGateSystem {
 // (Phase 3 P3-E) resetTo(): calls older than this are snapped (their animations, settles, parks and holds are over: the
 // longest chain - an undock, its rest-height settle, the 180 s departure hold and the rest-pose return after it - is about
 // 5 min; inf); the order of engine calls at one sim ms (gate_sync.js applies events in the same order); the stands per
-// mesh of the chunked build; the GSE placements kept per stand (a scrub back and forth re-uses them); the GSE placement
-// time one build may spend before it defers the rest to the next frames (one placement is 2-12 ms here). All inf.
+// mesh of the per-stand build; the GSE placements kept per stand (a scrub back and forth re-uses them); the time per frame for
+// placing them (gseRun). All inf.
 export const RESET_HORIZON_S = 1200;
 export const EV_ORDER = { dock: 0, undock: 1, push: 2, service: 3 };
-const CHUNK_GROUP = 8, GSE_LRU = 3, GSE_BUDGET_MS = 12;
+const CHUNK_GROUP = 8, GSE_LRU = 3, GSE_BUDGET_MS = 4;
+/** the engine's share (ms) of a frame while it prepares a jump, its first build or the equipment: `base`, or 30 % of a frame of `gap` ms, but at
+ * most 24 (50 where a frame takes more than 150): the gap may be the loading of the page, and it contains the slice itself */
+export const sliceMs = (base, gap) => Math.max(base, Math.min(gap > 150 ? 50 : 24, 0.3 * gap));
 // world [x0, z0, x1, z1] of the rectangle x in [a, b] metres behind a nose at n (heading d), |y| <= w to either side
 function rectBox(n, d, a, b, w) {
   const r = [-d[1], d[0]]; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
@@ -2964,23 +3165,6 @@ function fpBox(fp) {
   let a = -1; for (const e of T.eng || []) a = Math.min(a, (T.wing ? T.wing.rootLE + Math.abs(e.z) * Math.tan((T.wing.sweep || 25) * Math.PI / 180) : T.L * 0.4) - (e.fwd || 3) - 1.5);
   return rectBox(fp.nose, fp.f, a - 0.5, b + 0.5, w + 0.5);
 }
-// merge per-stand geometry ({pos, nrm, uv, extra, idx[, col, bbox]} typed arrays, or null) into one mesh data object
-function concatGeo(list) {
-  let nv = 0, ni = 0, col = false; for (const d of list) if (d && d.pos.length) { nv += d.pos.length / 3; ni += d.idx.length; if (d.col) col = true; }
-  if (!nv) return null;
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4), idx = new Uint32Array(ni), C = col ? new Float32Array(nv * 4) : null;
-  const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; let ov = 0, oi = 0;
-  for (const d of list) {
-    if (!d || !d.pos.length) continue; const n = d.pos.length / 3;
-    pos.set(d.pos, ov * 3); nrm.set(d.nrm, ov * 3); uv.set(d.uv, ov * 2); extra.set(d.extra, ov * 4); if (C) { if (d.col) C.set(d.col, ov * 4); else C.fill(1, ov * 4, (ov + n) * 4); }
-    for (let i = 0; i < d.idx.length; i++) idx[oi + i] = d.idx[i] + ov;
-    const b = d.bbox; if (b) for (let k = 0; k < 3; k++) { bb[k] = Math.min(bb[k], b[k]); bb[k + 3] = Math.max(bb[k + 3], b[k + 3]); }
-    else for (let i = 0; i < d.pos.length; i += 3) for (let k = 0; k < 3; k++) { bb[k] = Math.min(bb[k], d.pos[i + k]); bb[k + 3] = Math.max(bb[k + 3], d.pos[i + k]); }
-    ov += n; oi += d.idx.length;
-  }
-  const out = { pos, nrm, uv, extra, idx, bbox: bb }; if (C) out.col = C; return out;
-}
-
 // exact plan intersection area of two oriented boxes ({c, u, hl, hw}): A clipped by B's four half-planes (Sutherland-Hodgman)
 function obbArea(A, B) {
   const corners = (S) => { const v = [-S.u[1], S.u[0]]; return [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([i, j]) => [S.c[0] + S.u[0] * S.hl * i + v[0] * S.hw * j, S.c[1] + S.u[1] * S.hl * i + v[1] * S.hw * j]); };

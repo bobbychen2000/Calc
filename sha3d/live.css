@@ -46,7 +46,7 @@ a { color: var(--arr); }
 #views button.icon svg { width: 19px; height: 19px; fill: currentColor; }
 
 /* ---------- flight panel */
-#panel { position: absolute; left: 12px; top: calc(60px + var(--safe-t)); bottom: 36px; width: 372px; display: flex; flex-direction: column; z-index: 4;
+#panel { position: absolute; left: 12px; top: calc(60px + var(--safe-t)); bottom: calc(var(--attrib-h, 20px) + 17px); width: 372px; display: flex; flex-direction: column; z-index: 4;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); overflow: hidden; }
 #grab { display: none; }
 .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px; border-bottom: 1px solid var(--line); }
@@ -124,7 +124,7 @@ a { color: var(--arr); }
 .pop code { font-family: var(--mono); font-size: 12.5px; background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 4px; }
 .pop label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; font-weight: 600; }
 .pop label.chk { justify-content: flex-start; }
-.pop select { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 8px; }
+.pop select { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 8px; min-width: 0; text-overflow: ellipsis; }
 .pop select option { background: #121821; }
 .pop .ghost { width: 100%; margin-top: 8px; background: none; border: 1px solid var(--line-2); border-radius: 8px; padding: 8px; cursor: pointer; color: var(--dim); }
 
@@ -431,7 +431,7 @@ body.qa #timebar { display: none; }
   #clock { font-size: 13px; padding: 0 9px; } #clock .dim { font-size: 10px; margin-left: 1px; }
   #views { top: calc(6px + var(--safe-t)); left: calc(372px + var(--safe-l)); right: calc(8px + var(--safe-r)); justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 0; }
   #views::-webkit-scrollbar { display: none; } #views button { height: 32px; font-size: 13px; padding: 0 10px; flex: none; } #views button.icon { width: 32px; }
-  #attrib { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(2px + var(--safe-b)); max-width: none; width: max-content; font-size: 9.5px; line-height: 14px; padding: 0 6px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; } #attrib::-webkit-scrollbar { display: none; }
+  #attrib { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); top: auto; bottom: calc(2px + var(--safe-b)); max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r)); width: max-content; font-size: 9px; letter-spacing: -0.2px; line-height: 14px; padding: 0 6px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; } #attrib::-webkit-scrollbar { display: none; }
   #timebar, body.traffic.has-card #timebar { left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: var(--foot); height: 40px; padding: 0 6px 0 4px; gap: 6px; }
   #timebar .tb-row { flex: none; gap: 2px; } #timebar button { height: 34px; min-width: 32px; padding: 0 6px; font-size: 13.5px; } #timebar .tb-live { height: 30px; } #timebar .tb-now { margin-left: 0; }
   #timebar .tb-sim { display: inline; width: auto; font-size: 11px; white-space: nowrap; } #timebar .tb-sim .srcchip { display: inline; } #timebar .tb-sim::after { content: none; }
