@@ -268,7 +268,7 @@ def main():
             if good or (on.mean() > 0.4 and len(r['c']) > 60): new.append(r)
         O = [r for r in O if not any(r is x for x in new)]; keep += new
         if not new: break
-    left = reroute(S, keep + O, log); O = [r for r in O if any(r is x for x in left)]; keep = [r for r in keep if any(r is x for x in left)]; C += keep; N.drop_doubles(C); N.join(C, log, others=S, near=5.0); N.join(S, log, others=C, near=5.0); trim(P, C)
+    left = reroute(S, keep + O, log); O = [r for r in O if any(r is x for x in left)]; keep = [r for r in keep if any(r is x for x in left)]; C += keep; N.drop_doubles(C); N.join(C, log, others=S, near=5.0); onward(P, S, C, E, O, log); N.join(S, log, others=C, near=5.0); unkink(S); trim(P, C)
     C = [r for r in C if len(r['c']) >= 14 or r['ends'][0] is not None and r['ends'][1] is not None]
     F.lead_on_ends(P, C, log)
     log('centre lines %d, %.1f km (%d found on the picture only, %.1f km)' % (len(C), sum(len(r['c']) for r in C) / 1000, len(keep), sum(len(r['c']) for r in keep) / 1000))
@@ -276,6 +276,50 @@ def main():
     bars = stripes(P, E); log('bars across the shoulders: %d' % len(bars))
     if '--debug' in sys.argv: pickle.dump({'C': C, 'S': S, 'E': E, 'O': O, 'bars': bars}, open(sys.argv[sys.argv.index('--debug') + 1], 'wb'))
     write(C, E, S, bars, log)
+
+
+def onward(P, S, C, E, O, log=print):
+    """a stand's line whose beginning lies free: back over the paint to the line it leaves, up to 100 m, where the paint can be followed all the way"""
+    taken, holds = K.TAKEN[0], K.HOLDS[:]; K.TAKEN[0] = None; n = 0
+    for r in E + [r for r in O if len(r['c']) > 100]: q = r['c'][::14]; K.HOLDS += [(a, b) for a, b in zip(q[:-1], q[1:]) if np.hypot(*(b - a)) > 5]        # crossed, never followed (O: the boundary of the ramps, solid and dashed yellow)
+    for r in S:
+        G = [q['c'] for q in C] + [q['c'] for q in S if q is not r]; T = STRtree([LineString(g) for g in G])
+        def met(p, t, d0):
+            """the line that p lies on, running the same way there (or ending there)"""
+            best = (d0, None)
+            for j in T.query(Point(*p).buffer(d0)):
+                d, s, _ = N.nearest(p, G[j]); k = int(min(max(s, 2), len(G[j]) - 3)); u = G[j][k + 2] - G[j][k - 2]
+                if d < best[0] and (abs(u @ t) > math.cos(math.radians(50)) * np.hypot(*u) or s < 3 or s > len(G[j]) - 4): best = (d, j)
+            return best[1]
+        c = r['c'][::-1]
+        if len(c) < 20 or met(c[-1], N.direction(c, 1), 0.9) is not None: continue
+        q = c[:-2]; m = len(q); end = None
+        while end is None and len(q) - m < 100:
+            w = K.walk(P, q, 20.0, 1.8)
+            if w is None or len(w) < 4: break
+            back = np.nonzero(np.hypot(*(w[:, None] - q[None, :-12]).transpose(2, 0, 1)).min(1) < 1.5)[0] if len(q) > 12 else []
+            if len(back): w = w[:back[0]]        # (not back along itself)
+            for i in range(1, len(w)):
+                t = w[i] - w[max(0, i - 3)]
+                if len(q) - m + i > 3 and met(w[i], t / max(1e-9, np.hypot(*t)), 1.2) is not None: end = i; break
+            q = np.vstack([q, w[1:] if end is None else w[1:end + 1]])
+            if len(back) and end is None: break
+        if end is None: continue
+        o = N.contrast(P, q[m - 1:], along=1.0); ob = np.convolve(np.pad(o, 4, mode='edge'), np.ones(9) / 9, 'valid') > 1.5
+        if (o > 1.5).mean() < 0.7 or np.median(o) < 3: continue
+        g = np.vstack([q, q[-1:]])[:-1][::-1]; a = len(q) - m; w = np.r_[np.where(ob[1:], 1.0, 0.05)[::-1], r['w'][2:]]; r['obs'] = np.r_[ob[1:][::-1], r['obs'][2:]]; w[:3] = 1.0; r['c'] = fit(g, g, np.maximum(w, 0.02), 8.0); r['w'] = w; n += 1
+    K.TAKEN[0] = taken; K.HOLDS[:] = holds; log('stand lines led back over the paint to the line they leave: %d' % n)
+
+
+def unkink(S, most=30.0):
+    """the first metres of a stand's line after it was joined: points where it folds back are taken out, the rest is smoothed over 4 m"""
+    for r in S:
+        n = len(r['c'])
+        for _ in range(20):
+            d = np.diff(r['c'][:20], axis=0); a = np.arctan2(d[:, 1], d[:, 0]); t = np.abs((np.diff(a) + np.pi) % (2 * np.pi) - np.pi); i = int(t.argmax())
+            if t[i] < math.radians(most): break
+            keep = np.arange(len(r['c'])) != i + 1; r['c'], r['w'], r['obs'] = r['c'][keep], r['w'][keep], r['obs'][keep]
+        if len(r['c']) < n: w = np.full(len(r['c']), 0.3); w[20:] = 5.0; r["c"] = fit(r["c"], r["c"], w, 4.0, ends=(50.0, 50.0))
 
 
 def stripes(P, E):

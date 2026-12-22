@@ -45,7 +45,9 @@ function pathToneTexture() {
     r.pts.forEach((p, i) => { const q = tx(p[0], p[1]); if (i) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); if (i) km += Math.hypot(p[0] - r.pts[i - 1][0], p[1] - r.pts[i - 1][1]) / 1000; });
     cx.stroke();
   }
-  const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+  // tone times coverage, so that tone = r / a holds between the texels too (the canvas hands out the plain tone beside empty texels: whitish seams along the paths)
+  const im = cx.getImageData(0, 0, W, H), D = im.data, px = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) if (D[i + 3]) { px[i] = px[i + 1] = px[i + 2] = Math.round(D[i] * D[i + 3] / 255); px[i + 3] = D[i + 3]; }
+  const t = new THREE.DataTexture(px, W, H, THREE.RGBAFormat); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   t.userData.stats = { paths: P.length, km: +km.toFixed(2) };
   return t;
 }
@@ -187,14 +189,15 @@ export class GroundBakes {
       conc.mulAssign(float(1.0).sub(smoothstep(0.6, 0.9, vnoise(st.mul(0.15))).mul(vnoise(st.mul(1.3))).mul(0.18)));
       if (surf) {
         // aged asphalt of the shoulders: lighter than the lanes, warm grey, blotchy, without slab joints; asphalt paths in their own tone
+        // (the shoulders are 203 in the grey of the pictures as well: the same scale, 0.298 / 203)
         const aged = vec3(0.305, 0.298, 0.280).mul(n1.mul(0.22).add(0.87)).mul(n2.mul(0.10).add(0.95)).mul(fbm2(st.mul(0.021).add(3.0), 4).mul(0.26).add(0.87)).toVar();
-        if (pathTex) { const pt = texture(pathTex, vu); aged.assign(mix(aged, vec3(pt.r.div(max(pt.a, 0.01)).mul(0.5)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), step(0.5, pt.a))); }
+        if (pathTex) { const pt = texture(pathTex, vu); aged.assign(mix(aged, vec3(1.02, 1.0, 0.94).mul(pt.r.div(max(pt.a, 0.01)).mul(0.5 * 0.298 / PATH_CONC_ALB)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), step(0.5, pt.a))); }
         const green = vec3(0.075, 0.2, 0.105).mul(n1.mul(0.2).add(0.9)).mul(n2.mul(0.1).add(0.95));
         const pv = select(isK(KIND.concrete), conc, select(isK(KIND.light), aged, asph)).toVar(); pv.mulAssign(float(1.0).sub(apt.b.mul(vnoise(st.mul(0.3)).mul(0.3).add(0.5))));
         pv.assign(select(isK(KIND.green), mix(aged, green, 0.95), pv));
         return vec4(select(isK(KIND.imaged), g, pv), max(step(0.5, kind), smoothstep(-1.0, 1.0, sdf)));
       }
-      if (pathTex) { const pt = texture(pathTex, vu); asph.assign(mix(asph, vec3(pt.r.mul(0.5)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), pt.a.mul(float(1.0).sub(step(0.5, apt.g))))); }   // light aged asphalt as imaged (env-11)
+      if (pathTex) { const pt = texture(pathTex, vu); asph.assign(mix(asph, vec3(pt.r.div(max(pt.a, 0.01)).mul(0.5)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), pt.a.mul(float(1.0).sub(step(0.5, apt.g))))); }   // light aged asphalt as imaged (env-11)
       const pav = mix(asph, conc, apt.g).toVar();
       pav.mulAssign(float(1.0).sub(apt.b.mul(vnoise(st.mul(0.3)).mul(0.3).add(0.5))));
       if (land) If(apt.a.greaterThan(0.4), () => { pav.assign(g); });   // landside roads and car parks as imaged

@@ -3,7 +3,7 @@ A corner that is painted as a corner stays one (islands): both lines are led on 
 import math
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from paint import fit, resample
+from paint import fit, resample, tangents
 from shapely.strtree import STRtree
 import net as N, corners as K
 
@@ -144,6 +144,9 @@ def walk_on(P, E, log):
         for e in (0, 1) * 4:
             if not free(r, e) or len(r['c']) < 24 or N.rwd(out(r, e)[-1:])[0] < 31.5: continue
             o = N.contrast(P, out(r, e)[-10:], along=1.0) > 1.5; z = 2 + (int(np.argmax(o[::-1])) if o.any() else 0); q = out(r, e)[:-z]; w = K.walk(P, q, 20.0)      # (from the last painted metre)
+            if (w is None or len(w) < 5) and N.rwd(q[-1:])[0] < 75:        # faint paint on the last metres to a runway: without a corner, and only towards it
+                w = K.walk(P, q, 20.0, 1.8)
+                if w is not None and (len(w) < 8 or N.rwd(w[-1:])[0] > N.rwd(q[-1:])[0] - 4 or (lambda t: (t[4:] * t[:-4]).sum(1).min())(tangents(np.vstack([q[-6:-1], w]))) < math.cos(math.radians(50))): w = None
             if w is None or len(w) < 5: continue
             o = N.contrast(P, w, along=1.0) > 1.5; z = len(w)
             while z > 1 and not o[z - 1]: z -= 1

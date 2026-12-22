@@ -69,12 +69,12 @@ def join_way(P, p, q, half=16.0, reach=34.0):
     x = to_xz(trace(pr, b[1]), p[-1], g, n); x[0], x[-1] = p[-1], q[-1]; return smooth(P, x, Lc=5.0) if len(x) > 4 else x
 
 
-def walk(P, p, half):
-    """on from the end of p over the paint: the way that gains most (its length less 3.5 times its cost), or None"""
+def walk(P, p, half, price=3.5):
+    """on from the end of p over the paint: the way that gains most (its length less `price` times its cost), or None"""
     g, F, D, pr, n = ways(P, p[-1], (lambda v: v / np.hypot(*v))(p[-1] - p[-5]), half, 16.0); s = np.where(np.isfinite(D))[0]; to = np.arange(len(D)); ok = pr >= 0; to[ok] = pr[ok]; k = np.arange(len(D))
     ln = np.where(ok, np.hypot((k % n - to % n) * CELL, ((k // n) % n - (to // n) % n) * CELL), 0.0)
     for _ in range(8): ln, to = ln + ln[to], to[to]
-    sc = ln[s] - 3.5 * D[s]
+    sc = ln[s] - price * D[s]
     if not len(s) or sc.max() < 3: return None
     x = to_xz(trace(pr, s[sc.argmax()]), p[-1], g, n); return smooth(P, np.vstack([p[-6:-1], x]), Lc=6.0, ends=(50.0, 0.0))[5:] if len(x) > 5 else None
 
