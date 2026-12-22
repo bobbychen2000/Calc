@@ -1210,7 +1210,7 @@ Eight wavelength bins (380–720 nm), Rayleigh (Bodhaine et al. 1999), ozone and
 Bruneton 2017 code (BSD-3-Clause, `docs/licences/`, `data/sky_spectral.js`), aerosol with Ångström exponent 0.99 (AERONET),
 single scattering along the view ray + isotropic multiple scattering after Hillaire 2020 (table on the CPU, 32 × 12). The same
 functions run on the CPU for the sunlight and the ambient terms. Against a 35-bin evaluation: mean error 1 %, worst 5.7 % (Sun on
-the horizon) (M). The level stays calibrated to USNO Circular 171 (factor 0.71–0.85 for Sun 5–20°; 0.87 kept below −9.7°).
+the horizon) (M). The level stays calibrated to USNO Circular 171 (factor 0.71–0.85 for Sun 5–20°, 0.6 at the end of civil twilight; 2.7 below −9.7°).
 Under CLR nothing is drawn in the sky; reported high layers (SCT200 …) still are.
 
 ### 9.3 Clear-day haze (I on M): `js/env/atmo/clear_day.js`, `state.js`
@@ -1285,8 +1285,33 @@ above 0.3 (the livery's white globe lines count against it). The clean fin area 
 | 777 fin mirroring the sky 8° beside the Sun | 36 / 0.05 / 0.98 | 30 / 0.03 / 0.94 | **still white**: glint |
 
 The last row is the aircraft still turning onto the runway (heading 260°): from 3° off the tail the aft half of the fin mirrors
-the sky 8° beside the Sun, 15 times brighter than sunlit concrete. Real gloss paint glares there too (its reflectance at that angle is
+the sky about 8° beside the Sun: 33,000 cd/m² in the model, 25 times the sunlit concrete. Real gloss paint glares there too (its reflectance at that angle is
 above 0.3, ours is limited to 0.10); not changed.
 
 Sky more than 40° from the Sun, share of pixels with hue 190–230: 93.9 / 94.1 / 90.2 / 72.3 % (away from the Sun / 90° / Sun side / tower)
 → **100 %** in all four; 2–5° above the horizon hue 63–153 → 203–208, saturation 0.10–0.14 (whitish), 20–40° up saturation 0.40.
+
+Exposure (M): EV100 before → after at the same cameras: 777 from behind 13.2 → 13.55, tower 13.1 → 13.5, into the Sun 13.57 → 13.74;
+marine layer, night, dusk and predawn fog unchanged within 0.05 EV; dawn 3.47 → 3.23, noon 15.75 → 15.63 (apron views).
+
+Presets (`p_*` views, before / after sheets looked at): marine layer, clear night and predawn fog look the same as before (at night everything outside the
+lights is black in both); noon: khaki horizon gone; dawn and dusk: the mauve cast on concrete, grass and hills is now the blue of
+skylight (white paint hue 223, saturation 0.27), the glow over the Sun's azimuth stays orange; the sky toward the Sun clips to white
+at dusk as before (the meter leaves the sky out). Low tier (`QUALITY=low`): same colours, same exposure.
+
+Look at the haze targets: 5 km (San Bruno hills) clear, 20 km (East Bay hills) pale blue-grey but separate from the sky, 50 km (Mount
+Diablo) only just visible (1 % contrast): the air passes 10 % there and the present pale hills are nearly as bright as the sky behind them.
+Before it was a tent paler than the sky.
+
+Cost (M): per frame no extra pass; the white balance is one 3 × 3 matrix, the blue step a few operations at output resolution, the haze three
+exponentials instead of one. Once per scene: terrain horizon table 139 ms; per simulated day: multiple-scattering table 110–220 ms.
+The haze and flood integrals became shader loops: largest material program 320 → 210 kB of GLSL.
+
+### 9.10 Open
+
+- The airfield bake is 2.3 × brighter than the Landsat reflectance; with correct ground the meter will open up and the daytime sky will look
+  brighter against it (terrain track). Nothing here was tuned to the old terrain.
+- The white-balance degree (0.4), the blue step (0.4) and PAINT_F_MAX (0.10) are look decisions, not measurements.
+- A median day stands for every "10SM" day; a report of the day's real visual range above 10 miles does not exist in the METAR.
+- `live.html` (the old renderer) keeps its RGB sky.
+- Lit windows in dark glass now stand out at dawn and dusk (the panes mirror dark ground instead of the bright horizon).

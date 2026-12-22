@@ -28,7 +28,7 @@ const FILM = 'METAR KSFO 082356Z 30010KT 10SM CLR 17/08 A3010', T_FILM = Date.pa
 const state = (t, metar = FILM) => buildEnvState(t, { mode: 'snapshot', overridden: true, reports: [metar], live: true, groundY: 3 });
 // the scene's light as renderer3 sets it up (clear sky): calibrated model, white balance, exposure of an 18 % card at the display's 18 %
 function scene(t) {
-  const st = state(t), air = clearDayAir(t), cal = SM.sunCalibration(st, air.mie), I = 20 * (cal.k ?? 0.87), L = SM.modelLight(st.sun.dir, air.mie, I);
+  const st = state(t), air = clearDayAir(t), cal = SM.sunCalibration(st, air.mie), I = 20 * (cal.k ?? 2.7), L = SM.modelLight(st.sun.dir, air.mie, I);
   const sy = Math.max(0, st.sun.dir[1]), E = L.sunColor.map((v, k) => v * sy + Math.PI * L.skyUp[k]); const wb = whiteBalance(L.sunColor, st.sun.el, 1), ex = 1.0 * Math.PI / lum(E);
   const show = (c) => hsv(display(applyWB(wb.M, c).map(v => v * ex))); const sky = (az, el) => skyRadiance(directionWorld(az, el), st.sun.dir, { mie: air.mie }).map(v => v * I);
   return { st, air, I, L, E, wb, ex, show, sky };

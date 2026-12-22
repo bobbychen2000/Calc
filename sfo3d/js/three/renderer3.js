@@ -93,12 +93,12 @@ const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 // halls (EN 12464-1 airports table, recalled, not re-checked here). Not SFO measurements.
 const HALL_DF = 0.05, HALL_LUX = 200;
 // Environment step 3 constants (I unless noted). K_TWILIGHT: the C171 calibration factor where C171's Sun term falls
-// below 0.05 lx (Sun ~ -9.7 deg; sky_model.js CAL_MIN_LUX), kept below that (M: 0.85-0.90 there with the spectral sky model of
+// below 0.05 lx (Sun ~ -9.7 deg; sky_model.js CAL_MIN_LUX), used below that (M: 2.66-2.93 at the limit with the spectral sky model of
 // environment_impl.md §9, tools/env/test_sky.mjs; 0.167 with the RGB model before).
 // MOON_COL: moonlight a little warmer than sunlight (~4,100 K, I). FLASH_COL / flash illuminance: lightning brightness is
 // NV (spec §4.6): 3 lx at 3 km, inverse square, 0.05-20 lx (I, QA-tuned). Rain: a 1-px streak covers 0.25 of its pixel
 // with the drop radiance, "over" the scene colour (I, display weight; js/three/rain.js, review look2-7).
-const K_TWILIGHT = 0.87, MOON_COL = [1.0, 0.95, 0.86], FLASH_COL = [0.86, 0.9, 1.0], RAIN_K = 0.25, FLASH_GLOW_CDM2 = 50;
+const K_TWILIGHT = 2.7, MOON_COL = [1.0, 0.95, 0.86], FLASH_COL = [0.86, 0.9, 1.0], RAIN_K = 0.25, FLASH_GLOW_CDM2 = 50;
 const MAST_LOBE_FLOOR = 0.25;   // floodlight lamps seen from the side / behind: fraction of the on-axis intensity (I / NV, Q7; attachWorld)
 const AUR_LOW_MAX_N = 64, AUR_LOW_MAX_DEG = 2.5;   // phone-tier aureole caps (I; look2-10)
 const REFL_MAX_M = 600, REFL_K = 0.7;   // lamp reflections on wet pavement: range, share of the Fresnel energy in the image (I)
@@ -250,7 +250,7 @@ export class Renderer3 {
       // aerosol of the clear air: the clear-day climatology of the date (inferred; clear_day.js), the same as the haze of the objects
       this.air = this.aodOverride != null ? clearAirFromAOD(this.aodOverride) : airOf(st);
       const cal = sunCalibration(st, this.air.mie, sunDirSky); this.cal = cal;
-      if (cal.k != null) this.sunK = cal.k; else if (this.sunK == null) this.sunK = K_TWILIGHT;
+      this.sunK = cal.k ?? K_TWILIGHT;
       const envP = { ...env, mie: this.air.mie, sunDir: sunDirSky, sunI: (env.sunI || 20) * this.sunK, physical: true }; this.envEff = envP;
       // the direct beam through the fog / mist / VV obscuration (fogBeamT; review truth1-5), the loss moved to the diffuse
       const L = cloudAdjust(Sky.lightFor(envP), st, fogBeamT(renderSlabs(st), st.sun.el));
