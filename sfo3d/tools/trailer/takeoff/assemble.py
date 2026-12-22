@@ -18,7 +18,7 @@ W, H = map(int, a.size.split('x')); K = H / 1080; FPS = a.fps; L = json.load(ope
 P = subprocess.run(['node', '--no-warnings', f'{HERE}/strip.mjs', '--shots', a.shots, '--out', a.out, '--fps', str(FPS)], capture_output=True, text=True, check=True).stdout.splitlines(); META = json.loads(P[0])['meta']; ROW = [json.loads(q) for q in P[1:]]; NF = len(ROW); FIN = L.get('finish', {}); NOTES = int(round(FIN.get('notes', 0) * FPS)); TOTAL = NF + NOTES
 # ---------------------------------------------------------------- text
 FD = os.environ.get('INTER_DIR', '/usr/share/fonts/opentype/inter'); font = lambda n, s: ImageFont.truetype(f'{FD}/{n}.otf', max(6, int(round(s * K))))
-F = dict(title=('InterDisplay-Bold', 104), line=('Inter-Medium', 38), cap=('InterDisplay-SemiBold', 46), sub=('Inter-Medium', 31), badge=('Inter-SemiBold', 31), num=('InterDisplay-SemiBold', 62), unit=('Inter-Medium', 30), head=('InterDisplay-Bold', 58), body=('Inter-Regular', 41)); C_ = {}
+F = dict(title=('InterDisplay-Bold', 124), line=('Inter-Medium', 47), cap=('InterDisplay-SemiBold', 58), sub=('Inter-Medium', 42), badge=('Inter-SemiBold', 42), num=('InterDisplay-SemiBold', 72), unit=('Inter-Medium', 38), head=('InterDisplay-Bold', 66), body=('Inter-Regular', 48)); C_ = {}   # sizes for 1080 lines; read on a phone held upright they are a fifth of that in points
 def fnt(k): C_[k] = C_.get(k) or font(*F[k]); return C_[k]
 def plate(draw_fn, box, pad=120, dark=0.0):                                                           # text, soft shadow, if asked for on a feathered dark ground: premultiplied RGBA float32 of the box
     x0, y0, x1, y1 = [int(round(v)) for v in box]; p = int(pad * K); w, h = x1 - x0 + 2 * p, y1 - y0 + 2 * p; t = Image.new('L', (w, h), 0); draw_fn(ImageDraw.Draw(t), p, p); ink = np.asarray(t, np.float32) / 255
@@ -65,14 +65,14 @@ def plates(q, t, row):
         elif k == 'badge': CACHE[key] = block([('badge', q['text'], 0)], M_, M_, bottom=False, dark=0.4)
         elif k == 'title': CACHE[key] = block([('title', q['text'], 6)] + [('line', s, 4) for s in q.get('lines', [])], M_, H - M_)
         elif k == 'note':
-            f = fnt('body'); ww = min(W - 2 * int(200 * K), int(1520 * K)); it = [('head', q['head'], 26)]
+            f = fnt('body'); ww = min(W - 2 * int(150 * K), int(1620 * K)); it = [('head', q['head'], 26)]
             for s in q['body']:
                 cur = ''
                 for w in s.split(' '):
                     if f.getbbox(cur + ' ' + w)[2] > ww and cur: it.append(('body', cur, 0)); cur = w
                     else: cur = (cur + ' ' + w).strip()
                 it.append(('body', cur, 18))
-            hh = sum(size(k2, s)[1] + int(sp * K) for k2, s, sp in it); CACHE[key] = block(it, int(200 * K), (H - hh) // 2, bottom=False, dark=0.0)
+            hh = sum(size(k2, s)[1] + int(sp * K) for k2, s, sp in it); CACHE[key] = block(it, int(150 * K), (H - hh) // 2, bottom=False, dark=0.0)
     return CACHE[key]
 # ---------------------------------------------------------------- pictures
 by = {}; key = {}

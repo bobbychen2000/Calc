@@ -45,7 +45,7 @@
    "peak": 104,
    "calm": 132,
    "out": 144,
-   "end": 165
+   "end": 170
   },
   "hits": [
    {
@@ -71,7 +71,7 @@
   ]
  },
  "finish": {
-  "notes": 21,
+  "notes": 26,
   "chapters": [
    [
     "Gate and taxi",
@@ -2361,31 +2361,31 @@
   {
    "kind": "note",
    "at": 144.6,
-   "to": 151,
+   "to": 151.6,
    "head": "Recorded",
    "body": [
-    "Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:50 to 13:17 PST, collected by adsb.lol.",
-    "Weather: the airport's own report. Few clouds at 800 ft, broken at 20,000 ft, visibility 10 miles."
+    "Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.",
+    "Weather: the airport's own report, few clouds at 800 ft and broken cloud at 20,000 ft."
    ],
    "shot": "c4_bay",
    "s": 2.5
   },
   {
    "kind": "note",
-   "at": 151,
-   "to": 158.2,
+   "at": 151.6,
+   "to": 160.6,
    "head": "Modelled",
    "body": [
-    "Aircraft move smoothly between the reports, up to 51 m behind them on the take-off roll and 28 m off in the push-back; speed and height are read from that motion.",
-    "Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound."
+    "Aircraft move smoothly between the reports: up to 51 m behind on the take-off roll and 28 m off in the push-back.",
+    "Engine start, tug, jet bridges, flaps and the timing of the landing gear are not broadcast. The cameras are virtual."
    ],
    "shot": "c4_bay",
    "s": 2.5
   },
   {
    "kind": "note",
-   "at": 158.2,
-   "to": 164.6,
+   "at": 160.6,
+   "to": 169.6,
    "head": "Sources",
    "body": [
     "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.",

@@ -15,7 +15,7 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `check_cameras.mjs`, `hull.mjs` | the camera gate |
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
 | `estimate.mjs` | hours and disk from measured costs, shot by shot: from the shot's own chunks at that size, scaled from its animatic, or from the other shots (it says which) |
-| `make_ual857.mjs` -> `shotlist.json` | the take-off film: 33 shots in 144 s, 21 s of closing notes, every cut on the beat of the score; the generator holds the reasons for the cameras. Change the generator, not the JSON |
+| `make_ual857.mjs` -> `shotlist.json` | the take-off film: 33 shots in 144 s, 26 s of closing notes, every cut on the beat of the score; the generator holds the reasons for the cameras. Change the generator, not the JSON |
 | `previs/previs.py` (`cams.mjs`, `raster.c`) | a shot list in seconds instead of hours: the film's own cameras and poses, the aircraft meshes with their liveries, aerial photograph, grey buildings. For framing and rhythm only: no light, no bridges, no tug |
 | `music.py` | the score, synthesised (nothing sampled, no third-party sound), from `music` in the shot list: tempo, cue times, hits, loudness |
 | `assemble.py`, `strip.mjs` | rendered chunks + titles, labels, data strip, closing notes + score -> MP4 (H.264, yuv420p, BT.709, +faststart), chapters below a given size, contact sheets. All texts come from the shot list |
@@ -97,7 +97,7 @@ without a finished shader program, a file still loading after five minutes, or a
     "marks": [ { "s": 2.4, "event": "liftoff", "what": "downbeat" } ] } ],
   "labels": [ { "shot": "roll", "s": 1.5, "dur": 3, "text": "160 KT", "value": { "kt": 160 }, "event": "rotate" } ],   // checked by verify.mjs
                                                               // drawn by assemble.py: "kind" title | caption | badge | data | note, "at" and "to" in seconds of the film (its header)
-  "music": { "bpm": 120, "seed": 7, "lufs": -15, "cues": { "start": 0, "pulse": 16, "drop": 64, "peak": 104, "end": 165 }, "hits": [ { "at": 8, "g": 0.5 } ] },   // music.py
+  "music": { "bpm": 120, "seed": 7, "lufs": -15, "cues": { "start": 0, "pulse": 16, "drop": 64, "peak": 104, "end": 170 }, "hits": [ { "at": 8, "g": 0.5 } ] },   // music.py
   "finish": { "notes": 21, "chapters": [["Gate and taxi", 0], ["Take-off", 56]] } }
 ```
 
