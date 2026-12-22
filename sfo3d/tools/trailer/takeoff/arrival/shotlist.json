@@ -41,7 +41,7 @@
     "eye": { "in": "world", "at": [-736.14, 62.6, 320.09] }, "aim": { "in": "ac", "at": [-31, 5, 0] }, "fov": { "keys": [[0, 44], [1, 42], [1.9, 5.2, { "ease": "expo" }], [5, 4.4]] }, "place": { "keys": [[0, [0, 0]], [1, [0, 0]], [1.9, [0, -0.15], { "ease": "expo" }]] } },
   { "id": "exit", "dur": 6, "time": { "T0": 1022.5 }, "platform": "remote", "ev_group": "runway",
     "eye": { "in": "rwy:28R", "at": [2540, 1.4, -84] }, "aim": { "in": "ac", "at": [-31, 4, 0] }, "fov": { "keys": [[0, 33], [6, 27]] }, "place": [0, -0.32] },
-  { "id": "taxi_lapse", "dur": 7, "time": { "T0": 1041, "speed": 9 }, "platform": "drone", "ev_group": "taxi", "blur": { "px": 15, "shutter": 0.45, "max": 24, "min": 1 }, "light": "2026-11-08T21:03:50Z",
+  { "id": "taxi_lapse", "dur": 7, "time": { "T0": 1041, "speed": 9 }, "platform": "drone", "ev_group": "taxi", "blur": { "px": 10, "shutter": 0.45, "max": 24, "min": 1 }, "light": "2026-11-08T21:03:50Z",
     "eye": { "in": "acyaw", "smooth": 8, "keys": [[0, [-150, 72, 70]], [7, [-120, 60, -60]]] }, "aim": { "in": "acyaw", "smooth": 4, "at": [-20, 4, 0] }, "fov": 40 },
   { "id": "engine", "dur": 4, "time": { "T0": 1107 }, "platform": "drone", "ev_group": "taxi",
     "eye": { "in": "acyaw", "keys": [[0, [-66, 3.4, -44]], [4, [-58, 3.6, -46]]] }, "aim": { "in": "ac", "keys": [[0, [-25, 3.4, -9.7]], [4, [-28, 4, -6]]] }, "fov": { "keys": [[0, 9], [4, 17]] } },
