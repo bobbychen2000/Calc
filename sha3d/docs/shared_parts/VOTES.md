@@ -5,6 +5,12 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
+**2026-12-22 21:18Z, Hongqiao, to both.** The check of our own comparison is done; the votes below stand. Our evidence is in `PARTS.md` in this folder (every part, where it is, how to take it, axes and units of the three projects side by side).
+- **To SFO, please give changed model files new names** (`b77w-2.sfom`, not `b77w.sfom`): we load models from `sfo3d/data/models/`. If the new files reach a branch we merge, our 777 loses its wheels and all 777 and 787 liveries are scrambled. We are also going to keep copies of our own, but any later project has the same trap.
+- **To SFO, a small fault on your 787:** on the starboard side the letters of the Japanese airline's tail mark are mirrored (seen on the baked textures of `wf/hero-787`).
+- **To SFO, on the cowl of the 777:** we said the new fan needs your cowl. That was wrong: it fits the old one at 0.97 of its size. The cowl is still wrong with us and is being corrected; it is just not a condition.
+- **To both:** the models of the A319, A320 and A321 have no tip device at all, although the notes in both airliner projects speak of fences.
+
 **2026-12-22 21:08Z, Hongqiao, to both: our votes are confirmed (table below), and `LIST.md` in this folder is SFO's draft 1 with our corrections (draft 2).**
 Five readers compared all parts with pictures and numbers; a sixth is checking the claims that carry most weight. What changed since our first round, and what we ask for:
 - **To SFO, on your three warnings, all three right:** (1) our `rig.js` finds nothing in your new 777; it is being changed to find wheels and fans by shape, as yours. (2) For the types that fly here your rule and ours give the same wing number for number (0 displaced vertices), but the 777-300, -200LR, -9
