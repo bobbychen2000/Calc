@@ -39,11 +39,11 @@ shot('r1_fan', 3, { blur: slow, platform: 'remote', eye: rwy(330, 1.4, -78), aim
 marks.roll = 64;
 shot('r2_brakes', 4.5, { blur: fast, platform: 'remote', eye: rwy(-39, 1.2, -80), aim: acK([0, [-37, 1.9, -5.6]], [2.6, [-37, 1.9, -5.6]], [3.35, [-35, 8.5, 0], x]), fov: { frame_m: K([0, 9], [2.6, 7.6], [3.35, 44, x], [4.5, 47]) } });
 shot('r3_pace', 4.5, { platform: 'drone', eye: rwyK([0, [-52, 70, 0.4]], [4.5, [8, 62, 0.4], { ease: 'in' }]), aim: rwyK([0, [34, 0, 0.2]], [4.5, [84, 0, 0.2], { ease: 'in' }]), fov: 46 });
-shot('r4_nosegear', 3, { platform: 'onboard', eye: ac([-14, 1.15, 0.9]), aim: ac([30, 2.2, -0.6]), fov: 60, blur: streak });
+shot('r4_nosegear', 3, { platform: 'onboard', eye: ac([-14, 1.15, 0.9]), aim: ac([30, 2.2, -0.6]), fov: 60, blur: { ...streak, max: 6 } });
 shot('r5_heli', 3.5, { blur: fast, platform: 'helicopter', eye: rwyK([0, [130, 80, -150]], [3.5, [330, 72, -150], lin]), aim: yawK([0, [-14, 4, 0]], [3.5, [-52, 4, 0], lin]), fov: 30 });
 shot('r6_wheels', 2.5, { platform: 'remote', eye: rwy(320, 1.0, -84), aim: ac([-33, 3.4, -5.6]), fov: { frame_m: 15 }, blur: streak });
-shot('r7_north', 4, { blur: fast, platform: 'tripod', eye: rwy(430, 2.0, 215), aim: ac([-34, 10, 0]), fov: 16 });
-shot('r8_tower', 4, { blur: fast, platform: 'tower', eye: TOWER(82.5), aim: ac([-34, 8, 0]), fov: { frame_m: K([0, 420], [0.75, 400], [1.5, 74, x], [4, 60]) } });
+shot('r7_north', 4, { blur: fast, platform: 'tripod', eye: rwy(430, 2.0, 215), aim: ac([-34, 15, 0]), fov: 14 });
+shot('r8_tower', 4, { blur: fast, platform: 'tower', eye: TOWER(82.5), aim: ac([-34, 8, 0]), fov: { frame_m: K([0, 420], [0.75, 400], [1.5, 56, x], [4, 46]) } });
 shot('r9_fin', 3.5, { blur: streak, platform: 'onboard', eye: ac([-73.5, 19.6, 0]), aim: ac([0, 4, 0]), fov: 50 });
 shot('r10_front', 4.5, { blur: slow, platform: 'remote', eye: rwy(1980, 1.3, -82), aim: ac([-10, 12.5, 0]), fov: 5.5 });
 // ================================================================ IV. rotation, lift-off (slowed), gear, climb
@@ -53,7 +53,7 @@ shot('u1_rotate', 4, { blur: fast, speed: [[0, 1], [2.5, 1], [3.5, 0.5], [4, 0.5
 shot('u3_heli', 2, { blur: fast, platform: 'helicopter', eye: rwyK([0, [2260, 62, -150]], [2, [2410, 64, -150], lin]), aim: yaw([-34, 0, 4]), fov: 32 });
 marks.gear = +(film + GEAR - T).toFixed(3); marks.gear_up = +(film + GEAR + 6.93 - T).toFixed(3);
 shot('k1_gear', 4, { blur: fast, platform: 'remote', eye: rwy(2990, 1.2, -120), aim: ac([-29, 2.4, 0]), place: [0, -0.1], fov: K([0, 4.4], [4, 5.4]) });
-shot('k2_belly', 4, { blur: streak, platform: 'onboard', eye: ac([-15, 1.3, 0.2]), aim: ac([-40, 1.4, 0]), fov: 58 });
+shot('k2_belly', 4, { blur: { ...streak, max: 6 }, platform: 'onboard', eye: ac([-15, 1.3, 0.2]), aim: ac([-40, 1.4, 0]), fov: 58 });
 shot('c0_over', 4.5, { blur: fast, platform: 'tripod', eye: rwy(3819, 1.8, -202), aim: ac([-34, 4, 0]), fov: 12 });
 shot('c1_climb', 4, { blur: fast, platform: 'camera_plane', eye: along(3, [0, [90, 62, -90]], [4, [30, 70, -110], lin]), aim: yaw([-36, 6, 0]), fov: 34 });
 shot('c2_air', 7, { blur: { ...streak, max: 6 }, platform: 'camera_plane', eye: along(3, [0, [20, 12, -150]], [7, [-60, 26, -170], s]), aim: acK([0, [-1.2, 5.3, 0]], [2, [-1.2, 5.3, 0]], [5.5, [-34, 6, 0], ss]), fov: K([0, 3.2], [2, 3.1], [5.5, 24, ss], [7, 26]) });
