@@ -12,6 +12,7 @@ The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Ple
 | Lane | Branch | Owns | State |
 |---|---|---|---|
 | Airplanes joined | `wf/app-fixes` | wing cut for flaps, wing tips, registrations, beacons, test page | last pictures from the film cameras |
+| Wing tips | `wf/scene-effects` (rule for stretched types, 737-700 height: ade2cdf4), `wf/app-fixes` (787 and 777 tips, bare metal), Hongqiao (A320 family sharklets, 737 MAX split tips with thickness) | see left | first two finished and tested on 18 types; Hongqiao's are taken over when pushed, not built here |
 | Engines | `wf/engines` | engines of 777 and 787, the 777's fin, fairings under the wing, wing root's front | 777 and 787 pushed; pictures; **no rebuild of N2639U's textures, that is step 3 above** |
 | Landing gear | `wf/gear` | legs, trucks, doors, wells, belly; **also the flap angles from the NASA report** (done, 51e61c5b) | pictures |
 | Cockpits | `wf/cockpit` | noses, glass, flight decks of 787, 777; open windows of the 737-800 | checks |

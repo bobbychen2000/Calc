@@ -26,7 +26,7 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 
 ## After the merge
 - **United textures again**, on the final models: `python3 tools/liveries/build.py UAL UAL-X UAL-G` (b788 was not rebuilt on wf/ua-globe). Then look at N2639U and N71112 from both sides, at the tail, at the engines and at the registration.
-- **Fin of the 777** moved 0.5-0.7 m aft and 0.5 m up on wf/engines; the globe on it was fitted on photographs before that: compare again with the measured points in `tools/liveries/united_globe.py`.
+- **Fin of the 777** (seen on `wf/engines` with the old texture: the lines of the globe bend in waves at the foot of the fin, the lowest metre; they must be straight arcs after the rebuild) moved 0.5-0.7 m aft and 0.5 m up on wf/engines; the globe on it was fitted on photographs before that: compare again with the measured points in `tools/liveries/united_globe.py`.
 - **`g2_reg`** (take-off film): aim at ac -57.2, 5.1, 2.8 (fleet number at -60.8, 7.9). Check `g2` title and `r9_fin` as well, because of the moved fin.
 - **N794UA** (777-200, arrival film, 1176 px in `last`): flight trackers name it a Star Alliance aircraft; a photograph uploaded in March 2020 shows it so; no dated picture of 2026 could be read. `inf`: still in that paint. Optional: if nothing else is open, draw it (white, the alliance's title, black fin with the star) as a per-registration paint like N2639U's; otherwise it stays blue and goes on the list of flaws.
 - **N2639U** in the Globe paint on 8 Nov 2026: photograph of 24 May 2026, plus a forum post of February 2026 that the 777-300ERs are not due for repainting. Stays `inf`.
