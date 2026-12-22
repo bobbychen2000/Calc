@@ -2084,7 +2084,7 @@
   {
    "kind": "caption",
    "at": 16,
-   "to": 24,
+   "to": 18.5,
    "text": "Push-back",
    "sub": "12:50 PST",
    "shot": "p1_tug",
@@ -2092,10 +2092,11 @@
    "event": "push"
   },
   {
-   "kind": "badge",
+   "kind": "caption",
    "at": 18.5,
    "to": 24,
-   "text": "Time-lapse, 12x",
+   "text": "Push-back",
+   "sub": "12:50 PST, time-lapse 12x",
    "shot": "p2_push",
    "s": 0
   },
@@ -2113,15 +2114,7 @@
    "at": 27.5,
    "to": 31.5,
    "text": "Taxi to runway 28R",
-   "sub": "seen from the control tower",
-   "shot": "t1_tower",
-   "s": 0
-  },
-  {
-   "kind": "badge",
-   "at": 27.5,
-   "to": 31.5,
-   "text": "Time-lapse, 8x",
+   "sub": "from the control tower, time-lapse 8x",
    "shot": "t1_tower",
    "s": 0
   },
@@ -2144,12 +2137,13 @@
    "s": 0.4
   },
   {
-   "kind": "badge",
-   "at": 48.5,
+   "kind": "caption",
+   "at": 48.7,
    "to": 56,
-   "text": "Time-lapse, 8x",
+   "text": "Line-up",
+   "sub": "runway 28R, time-lapse 8x",
    "shot": "l1_lineup",
-   "s": 0
+   "s": 0.2
   },
   {
    "kind": "caption",
@@ -2167,7 +2161,7 @@
    "show": [
     "kt"
    ],
-   "text": "Drawn speed",
+   "text": "Ground speed",
    "shot": "r2_brakes",
    "s": 2
   },
@@ -2179,36 +2173,47 @@
     "kt",
     "ft"
    ],
-   "text": "Drawn speed, height",
+   "text": "Ground speed, height",
    "shot": "u3_heli",
    "s": 0
   },
   {
    "kind": "caption",
    "at": 96.155,
-   "to": 100.5,
+   "to": 99,
    "text": "Rotation",
+   "sub": "13:16 PST",
    "shot": "u1_rotate",
    "s": 0.155,
    "event": "rotate"
   },
   {
-   "kind": "badge",
-   "at": 100.9,
-   "to": 106.1,
-   "text": "Slow motion, down to 1/4",
-   "shot": "u2_liftoff",
-   "s": 0.9
+   "kind": "caption",
+   "at": 99,
+   "to": 104,
+   "text": "Rotation",
+   "sub": "13:16 PST, slow motion down to 1/4 speed",
+   "shot": "u1_rotate",
+   "s": 3
   },
   {
    "kind": "caption",
    "at": 104,
-   "to": 106.9,
+   "to": 106,
    "text": "Lift-off",
-   "sub": "13:16 PST",
+   "sub": "13:16 PST, slow motion down to 1/4 speed",
    "shot": "u2_liftoff",
    "s": 4,
    "event": "liftoff"
+  },
+  {
+   "kind": "caption",
+   "at": 106,
+   "to": 108.3,
+   "text": "Lift-off",
+   "sub": "13:16 PST",
+   "shot": "u2_liftoff",
+   "s": 6
   },
   {
    "kind": "caption",
@@ -2246,7 +2251,7 @@
    "to": 158.2,
    "head": "Modelled",
    "body": [
-    "Aircraft are drawn smoothly between the reports: up to 51 m behind them on the take-off roll and 28 m off them in the push-back.",
+    "Aircraft move smoothly between the reports, up to 51 m behind them on the take-off roll and 28 m off in the push-back; speed and height are read from that motion.",
     "Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound."
    ],
    "shot": "c4_bay",

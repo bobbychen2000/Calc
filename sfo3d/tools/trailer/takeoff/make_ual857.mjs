@@ -63,25 +63,25 @@ shot('c2_air', 7, { blur: { ...streak, max: 6 }, platform: 'camera_plane', eye: 
 const EV = { g1_fan: 15.25, g2_reg: 15.2, g3_title: 15.1, p1_tug: 15.2, p2_push: 15.05, e1_start: 15.1, t1_tower: 14.95, j1_cross: 14.9, t2_taxi: 14.95, h1_hold: 15.15, h2_landing: 15, l1_lineup: 14.85, r0_head: 14.85, r1_fan: 15, r2_brakes: 14.85, r3_pace: 14.85, r4_nosegear: 14.5, r5_heli: 14.85, r6_wheels: 15.1, r7_north: 15, r8_tower: 14.8, r9_fin: 14.85, r10_front: 14.8, u1_rotate: 15.1, u2_liftoff: 15.2, u3_heli: 14.95, k1_gear: 15, k2_belly: 14.7, c0_over: 14.85, c1_climb: 14.95, c2_air: 15.2, c3_back: 14.85, c4_bay: 14.85 };
 for (const q of S) { if (!EV[q.id]) throw new Error('no exposure: ' + q.id); q.ev = EV[q.id]; }
 // ================================================================ what is written on the picture (assemble.py); times of day: F0 + T, Pacific Standard Time
-const st = (id) => { let t = 0; for (const q of S) { if (q.id === id) return t; t += q.dur; } throw new Error('no shot ' + id); }, en = (id) => st(id) + S.find(q => q.id === id).dur; const cap = (at, to, text, sub) => lab.push({ kind: 'caption', at: +at.toFixed(3), to: +to.toFixed(3), text, ...(sub ? { sub } : {}) }), badge = (id, text, a = 0, b = 0) => lab.push({ kind: 'badge', at: +(st(id) + a).toFixed(3), to: +(en(id) - b).toFixed(3), text });
+const st = (id) => { let t = 0; for (const q of S) { if (q.id === id) return t; t += q.dur; } throw new Error('no shot ' + id); }, en = (id) => st(id) + S.find(q => q.id === id).dur; const cap = (at, to, text, sub) => lab.push({ kind: 'caption', at: +at.toFixed(3), to: +to.toFixed(3), text, ...(sub ? { sub } : {}) });
 cap(st('g2_reg') + 0.3, en('g2_reg'), 'Boeing 777-300ER', 'N2639U at gate G13');
 lab.push({ kind: 'title', at: st('g3_title') + 0.5, to: en('g3_title') - 0.2, text: 'United 857', lines: ['San Francisco to Shanghai Pudong', '8 November 2026, from recorded ADS-B positions'] });
-cap(marks.push, en('p2_push'), 'Push-back', '12:50 PST'); badge('p2_push', 'Time-lapse, 12x');
+cap(marks.push, en('p1_tug'), 'Push-back', '12:50 PST'); cap(st('p2_push'), en('p2_push'), 'Push-back', '12:50 PST, time-lapse 12x');
 cap(st('e1_start') + 0.2, en('e1_start'), 'Engine start', 'modelled, the time is not recorded');
-cap(st('t1_tower'), en('t1_tower'), 'Taxi to runway 28R', 'seen from the control tower'); badge('t1_tower', 'Time-lapse, 8x');
+cap(st('t1_tower'), en('t1_tower'), 'Taxi to runway 28R', 'from the control tower, time-lapse 8x');
 cap(st('j1_cross'), en('j1_cross'), 'Japan Airlines 1 departs ahead', 'runway 1R, 13:09 PST');
 cap(st('h2_landing') + 0.4, en('h2_landing'), 'American 3035 lands', 'United 857 holds short of runway 28R');
-badge('l1_lineup', 'Time-lapse, 8x'); cap(st('r0_head'), marks.roll, 'Lined up, runway 28R', '13:16 PST');
-lab.push({ kind: 'data', at: marks.roll, to: st('u3_heli'), show: ['kt'], text: 'Drawn speed' }, { kind: 'data', at: st('u3_heli'), to: st('c3_back') + 8, show: ['kt', 'ft'], text: 'Drawn speed, height' });
-{ const rot = st('u1_rotate') + 1840.776 - S.find(q => q.id === 'u1_rotate').time.T0; cap(rot, en('u1_rotate') + 0.5, 'Rotation'); }
-badge('u2_liftoff', 'Slow motion, down to 1/4', 0.9, 0.4); cap(marks.liftoff, en('u2_liftoff') + 0.4, 'Lift-off', '13:16 PST');
+cap(st('l1_lineup') + 0.2, en('l1_lineup'), 'Line-up', 'runway 28R, time-lapse 8x'); cap(st('r0_head'), marks.roll, 'Lined up, runway 28R', '13:16 PST');
+lab.push({ kind: 'data', at: marks.roll, to: st('u3_heli'), show: ['kt'], text: 'Ground speed' }, { kind: 'data', at: st('u3_heli'), to: st('c3_back') + 8, show: ['kt', 'ft'], text: 'Ground speed, height' });
+{ const rot = st('u1_rotate') + 1840.776 - S.find(q => q.id === 'u1_rotate').time.T0; cap(rot, st('u1_rotate') + 3, 'Rotation', '13:16 PST'); cap(st('u1_rotate') + 3, marks.liftoff, 'Rotation', '13:16 PST, slow motion down to 1/4 speed'); }
+cap(marks.liftoff, en('u2_liftoff') - 0.5, 'Lift-off', '13:16 PST, slow motion down to 1/4 speed'); cap(en('u2_liftoff') - 0.5, en('u3_heli') - 0.2, 'Lift-off', '13:16 PST');
 cap(marks.gear, marks.gear_up, 'Gear retracting'); cap(marks.gear_up, marks.gear_up + 2.6, 'Gear up');
 lab.push({ kind: 'note', at: film + 0.6, to: film + 7, head: 'Recorded', body: ['Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:50 to 13:17 PST, collected by adsb.lol.', 'Weather: the airport\'s own report. Few clouds at 800 ft, broken at 20,000 ft, visibility 10 miles.'] },
-  { kind: 'note', at: film + 7, to: film + 14.2, head: 'Modelled', body: ['Aircraft are drawn smoothly between the reports: up to 51 m behind them on the take-off roll and 28 m off them in the push-back.', 'Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound.'] },
+  { kind: 'note', at: film + 7, to: film + 14.2, head: 'Modelled', body: ['Aircraft move smoothly between the reports, up to 51 m behind them on the take-off roll and 28 m off in the push-back; speed and height are read from that motion.', 'Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound.'] },
   { kind: 'note', at: film + 14.2, to: film + NOTES - 0.4, head: 'Sources', body: ['Flight data adsb.lol (ODbL 1.0). Map \u00a9 OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.', 'Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, \u00a9 ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.', 'Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines.'] });
 // for verify.mjs: the shot and second of every label, and the event it (or the cut) names
 { const EVENT = { 'Push-back': 'push', Rotation: 'rotate', 'Lift-off': 'liftoff', 'Gear retracting': 'gear_move', 'Gear up': 'gear_up' }; const where = (t) => { let f0 = 0; for (const q of S) { if (t < f0 + q.dur - 1e-9) return [q, +(t - f0).toFixed(3)]; f0 += q.dur; } return [S[S.length - 1], S[S.length - 1].dur]; };
-  for (const m of lab) { const [q, s] = where(m.at); m.shot = q.id; m.s = s; if (m.kind === 'caption' && EVENT[m.text]) m.event = EVENT[m.text]; }
+  for (const m of lab) { const [q, s] = where(m.at); m.shot = q.id; m.s = s; if (m.kind === 'caption' && EVENT[m.text]) { m.event = EVENT[m.text]; delete EVENT[m.text]; } }   // (the first label that names it)
   for (const [k, e] of [['push', 'push'], ['roll', 'roll'], ['liftoff', 'liftoff'], ['gear', 'gear_move'], ['gear_up', 'gear_up']]) { const [q, s] = where(marks[k]); (q.marks ||= []).push({ s, event: e, what: 'beat or label' }); } }
 const finish = { notes: NOTES, chapters: [['Gate and taxi', 0], ['Take-off', st('r0_head')], ['Lift-off and climb', st('u2_liftoff')]] };
 console.log('film', film, 'T', T.toFixed(2)); fs.mkdirSync('/tmp', { recursive: true });

@@ -6,6 +6,7 @@ Reads decoded frames shot by shot in the order of the list, overlapping chunks o
 --allow-missing: then the last picture is held under a red "MISSING" mark. H.264 High, yuv420p, BT.709, +faststart; AAC 256 kbit/s.
 Everything written on the picture comes from the shot list ("labels", seconds of the film; sizes below are for 1080 lines, scaled):
   {kind: "title", at, to, text, lines: []}      {kind: "caption", at, to, text, sub}   lower left     {kind: "badge", at, to, text}   upper left
+  (behind title, captions and data the lower third of the picture darkens softly over its whole width: no boxes, and nothing dark on a white fuselage)
   {kind: "data", at, to, show: ["kt", "ft"]}    lower right: drawn ground speed / height, always with "~"      {kind: "note", at, to, head, body: []}   after the last shot
 "finish" in the list: {notes: s, chapters: [[name, from], ...]}. Between touching items of a kind only what changes fades."""
 import argparse, glob, json, os, re, subprocess, sys
@@ -18,12 +19,12 @@ P = subprocess.run(['node', '--no-warnings', f'{HERE}/strip.mjs', '--shots', a.s
 FD = os.environ.get('INTER_DIR', '/usr/share/fonts/opentype/inter'); font = lambda n, s: ImageFont.truetype(f'{FD}/{n}.otf', max(6, int(round(s * K))))
 F = dict(title=('InterDisplay-Bold', 104), line=('Inter-Medium', 38), cap=('InterDisplay-SemiBold', 46), sub=('Inter-Medium', 31), badge=('Inter-SemiBold', 31), num=('InterDisplay-SemiBold', 62), unit=('Inter-Medium', 30), head=('InterDisplay-Bold', 58), body=('Inter-Regular', 41)); C_ = {}
 def fnt(k): C_[k] = C_.get(k) or font(*F[k]); return C_[k]
-def plate(draw_fn, box, pad=120, dark=0.62):                                                           # text with a feathered dark ground: premultiplied RGBA float32 of the box
+def plate(draw_fn, box, pad=120, dark=0.0):                                                           # text, soft shadow, if asked for on a feathered dark ground: premultiplied RGBA float32 of the box
     x0, y0, x1, y1 = [int(round(v)) for v in box]; p = int(pad * K); w, h = x1 - x0 + 2 * p, y1 - y0 + 2 * p; t = Image.new('L', (w, h), 0); draw_fn(ImageDraw.Draw(t), p, p); ink = np.asarray(t, np.float32) / 255
-    g = Image.new('L', (w, h), 0); ImageDraw.Draw(g).rounded_rectangle([p * .80, p * .80, w - p * .80, h - p * .80], int(30 * K), 255); bg = np.asarray(g.filter(ImageFilter.GaussianBlur(p * .33)), np.float32) / 255 * dark; sh = np.asarray(t.filter(ImageFilter.GaussianBlur(max(1, 5 * K))), np.float32) / 255 * 0.55
+    g = Image.new('L', (w, h), 0); ImageDraw.Draw(g).rounded_rectangle([p * .80, p * .80, w - p * .80, h - p * .80], int(30 * K), 255); bg = np.asarray(g.filter(ImageFilter.GaussianBlur(p * .33)), np.float32) / 255 * dark; sh = np.asarray(t.filter(ImageFilter.GaussianBlur(max(1, 6 * K))), np.float32) / 255 * 0.6
     al = 1 - (1 - bg) * (1 - np.clip(sh, 0, 1)); out = np.empty((h, w, 4), np.float32); out[..., 3] = al + ink * (1 - al); out[..., :3] = ink[..., None] * 0.97 * 255; return x0 - p, y0 - p, out
 def size(k, s): b = fnt(k).getbbox(s); asc, desc = fnt(k).getmetrics(); return b[2], asc + desc
-def block(items, x, y, right=False, bottom=True, dark=0.62):                                             # lines of (font key, text, space after) as one plate; (x, y) = the outer corner
+def block(items, x, y, right=False, bottom=True, dark=0.0):                                             # lines of (font key, text, space after) as one plate; (x, y) = the outer corner
     q = [(k, s, *size(k, s), int(sp * K)) for k, s, sp in items]; w = max(v[2] for v in q); h = sum(v[3] + v[4] for v in q) - q[-1][4]; X = x - w if right else x; Y = y - h if bottom else y
     def d(dr, ox, oy):
         yy = oy
@@ -39,6 +40,11 @@ def ease(t, q, fin=0.35, fout=0.3): u = min(1, max(0, (t - q['at']) / fin)) if q
 for i, q in enumerate(LAB):                                                                              # touching items of a kind: no dip in between
     for r in LAB:
         if r is not q and r['kind'] == q['kind'] and abs(r['at'] - q['to']) < 1e-6 and r.get('text') == q.get('text'): q['fade_out'] = 0; r['fade_in'] = 0
+BAND = np.zeros(TOTAL + 1, np.float32)                                                                    # how dark the lower third is, frame by frame: joined over gaps below a second
+for q in LAB:
+    if q['kind'] in ('title', 'caption', 'data'): i0, i1 = int(q['at'] * FPS), min(TOTAL, int(np.ceil(q['to'] * FPS))); BAND[i0:i1] = np.maximum(BAND[i0:i1], 1.35 if q['kind'] == 'title' else 1)
+_n = max(1, int(0.5 * FPS)); _w = lambda v, fn: np.array([fn(v[max(0, i - _n):i + _n + 1]) for i in range(len(v))], np.float32); BAND = _w(_w(BAND, np.max), np.min); BAND = np.convolve(np.pad(BAND, _n // 2 + 1, 'edge'), np.ones(_n) / _n, 'same')[_n // 2 + 1:][:TOTAL + 1]
+_y = np.clip((np.arange(H) / H - 0.60) / 0.40, 0, 1); RAMP = (0.52 * _y * _y * (3 - 2 * _y)).astype(np.float32)[:, None, None]
 def plates(q, t, row):
     k = q['kind']; key = q['i']
     if k == 'data':
@@ -46,17 +52,17 @@ def plates(q, t, row):
         if st[0] != upd: st[0] = upd; st[1] = [(f"~{row['kt']:.0f}" if s == 'kt' else f"~{round(row['ft'] / (10 if row['ft'] < 1000 else 50)) * (10 if row['ft'] < 1000 else 50):,.0f}", 'kt' if s == 'kt' else 'ft') for s in q['show']]
         ks = ('data', key, tuple(st[1]))
         if ks not in CACHE:
-            nw, nh = size('num', '~888' if q['show'] == ['kt'] else '~8,888'); uw = max(size('unit', u)[0] for u in ('kt', 'ft')); hh = int(nh * 0.94); n = len(st[1]); hd = q.get('text', 'As drawn'); tw, th = size('unit', hd); w = max(nw + int(12 * K) + uw, tw); h = th + int(4 * K) + hh * n
+            nw, nh = size('num', '~888' if q['show'] == ['kt'] else '~8,888'); uw = max(size('unit', u)[0] for u in ('kt', 'ft')); hh = int(nh * 0.94); n = len(st[1]); hd = q.get('text', 'Ground speed'); tw, th = size('unit', hd); w = max(nw + int(12 * K) + uw, tw); h = th + int(4 * K) + hh * n
             def d(dr, ox, oy):
                 dr.text((ox + w - tw, oy), hd, font=fnt('unit'), fill=225)
                 for j, (s, u) in enumerate(st[1]): y = oy + th + int(4 * K) + j * hh; dr.text((ox + w - uw - int(12 * K) - size('num', s)[0], y), s, font=fnt('num'), fill=255); dr.text((ox + w - uw, y + fnt('num').getmetrics()[0] - fnt('unit').getmetrics()[0]), u, font=fnt('unit'), fill=255)
-            for z in [z for z in CACHE if z[0] == 'data' and z[1] == key]: del CACHE[z]
+            for z in [z for z in CACHE if isinstance(z, tuple) and z[:2] == ('data', key)]: del CACHE[z]
             CACHE[ks] = plate(d, (W - M_ - w, H - M_ - h, W - M_, H - M_))
         return CACHE[ks]
     if key not in CACHE:
         if k == 'caption': CACHE[key] = block([('cap', q['text'], 2)] + ([('sub', q['sub'], 0)] if q.get('sub') else []), M_, H - M_)
-        elif k == 'badge': CACHE[key] = block([('badge', q['text'], 0)], M_, M_, bottom=False)
-        elif k == 'title': CACHE[key] = block([('title', q['text'], 6)] + [('line', s, 4) for s in q.get('lines', [])], M_, H - M_, dark=0.5)
+        elif k == 'badge': CACHE[key] = block([('badge', q['text'], 0)], M_, M_, bottom=False, dark=0.4)
+        elif k == 'title': CACHE[key] = block([('title', q['text'], 6)] + [('line', s, 4) for s in q.get('lines', [])], M_, H - M_)
         elif k == 'note':
             f = fnt('body'); ww = min(W - 2 * int(200 * K), int(1520 * K)); it = [('head', q['head'], 26)]
             for s in q['body']:
@@ -92,7 +98,8 @@ def out(i, im):
     enc.stdin.write(np.clip(im + 0.5, 0, 255).astype(np.uint8).tobytes())
 def dress(im, i, row):
     if a.no_text: return im
-    t = (i + 0.5) / FPS
+    t = (i + 0.5) / FPS; b = float(BAND[i])
+    if b > 0.003: y0 = int(H * 0.60); im[y0:] *= 1 - RAMP[y0:] * b
     for q in LAB:
         if q['at'] <= t < q['to']: over(im, plates(q, t, row), ease(t, q))
     return im
