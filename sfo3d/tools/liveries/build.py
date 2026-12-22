@@ -179,10 +179,13 @@ def write_manifest():
     brands[NEUTRAL] = dict(name='(no brand)', livery='neutral skin: white, no titles; this type\'s cabin windows', since=None, refs=[],
                            colors={}, status='generic fallback for unknown operators and for brands without a bake of this type', types=[], cargo=False,
                            reg=liveries.REG_DEFAULT)
+    # frames: those of the manifest, replaced by the ones recorded here (tools/liveries/out/ is a scratch folder: in a fresh checkout it
+    # holds only the models just baked, and a type without a frame is drawn without its registration)
+    mp = os.path.join(common.LIV, 'manifest.json'); kept = json.load(open(mp)).get('frames', {}) if os.path.exists(mp) else {}
     out = dict(version=1, generator='tools/liveries/build.py', sizes=SIZES,
                note='Airline names, logos and liveries are trademarks of their owners; re-drawn for a non-commercial depiction.',
                entries=sorted(ent.values(), key=lambda e: (e['brand'], e['model'])), brands=brands,
-               frames=json.load(open(FRAMES)) if os.path.exists(FRAMES) else {})
+               frames={**kept, **(json.load(open(FRAMES)) if os.path.exists(FRAMES) else {})})
     os.makedirs(common.LIV, exist_ok=True)
     json.dump(out, open(os.path.join(common.LIV, 'manifest.json'), 'w'), indent=1, ensure_ascii=False)
     with open(os.path.join(common.LIV, 'manifest.js'), 'w') as f:

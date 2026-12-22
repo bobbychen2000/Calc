@@ -518,7 +518,7 @@ export async function startApp(cfg) {
       traffic.update(now, dt); physics.resolve(traffic, dt); syncViews(now); rig.update(dt);
       if ((tEnv += wall) > 30) { tEnv = 0; applyEnv(now, false); }
       const cam = rig.camera(); camPos = cam.pos; setLightViewer(camPos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H || canvas.height || 720)); setLightFrame(simT);   // aircraft light sectors / flashes (+ the pixel angle: position-light lens by day, env-6)
-      const fr = scene.frame(simT, cam.pos);
+      R.viewCam = cam; const fr = scene.frame(simT, cam.pos);
       post.exposure = exposure;
       const C = R.render(fr, cam, simT, post); scene.commit(); R.present(canvas.width, canvas.height);
       labels(C, now);

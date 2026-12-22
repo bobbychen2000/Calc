@@ -543,7 +543,9 @@ export class Renderer3 {
       this.bridges.update(Date.now()); sc.gateSys.sprites = this.bridges.sprites;
     }
     this.city.update(camPos);
-    this.acr.sync(sc.aircraft, camPos);
+    // the camera of this frame (js/live/app.js sets viewCam just before): ranks the aircraft for the registration atlas
+    const vc = this.viewCam && this.viewCam.pos === camPos ? this._camInfo(this.viewCam) : null;
+    this.acr.sync(sc.aircraft, camPos, vc && { dir: vc.dir, fov: vc.fov, asp: this.W / Math.max(1, this.H), H: this.H });
     if (this.b3d) this.b3d.update(camPos);
   }
   // ------------------------------------------------------------ render (fr = compat Scene.frame result)

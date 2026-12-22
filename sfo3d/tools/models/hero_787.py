@@ -828,7 +828,7 @@ def build_model(out=None):
     for t in used: tt = dict(h['textures'][t]); tt['data'] = m['raw'][m['B'] + tt['offset']:m['B'] + tt['offset'] + tt['length']]; tex_out.append(tt)
     eng = [dict(yc=YC, zc=z, r=R_MAX, x0=round(XL - A_TIP, 3), x1=round(XL - 0.55, 3)) for z in (-ZC, ZC)]; dec = windows.decision(KEY, A)
     s_, t_, b_ = fuselage_line(P, idx[:len(old)][old], h['dims']['L'])
-    np.savez(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'refs', 'cache', 'hero_787_line.npz'), s=s_, top=t_, bot=b_)
+    np.savez(LINE_NPZ, s=s_, top=t_, bot=b_)
     meta = dict(v=2, size=S, pad=PAD, kpm=round(kpm, 3), white=atlas.WHITE, parts=atlas.PARTS, dirs=atlas.DIRS, eng=eng, winPainted=info['win'],
                 windows=dict(mode=dec['mode'], why=dec['why'], ref=dec.get('ref'), removed=m['wedit'], painted=info['nwin']), bands=[dict(b, eps=atlas.BAND_EPS) for b in bands],
                 charts=[dict(p=c['part'], s=int(c['sub']), d=int(c['dir']), l=int(c['layer']), x=int(c['x']), y=int(c['y']), w=int(c['w']), h=int(c['h']), k=round(float(c['k']), 4),
@@ -840,7 +840,7 @@ def build_model(out=None):
 
 
 # ------------------------------------------------------------------------------------------------ liveries
-LINE_NPZ = os.path.join(ROOT, 'refs', 'cache', 'hero_787_line.npz')
+LINE_NPZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hero_787_line.npz')      # crown and keel line of the body (16 KB, committed: --liveries works without --model)
 HI_4096 = ('UAL',)             # brands whose hi texture keeps the full 4096 px (the film's aircraft); all others 2048
 # doors (obs D6-58333 Rev Q 2.7.1 stations and 2.7.2 widths, heights scaled from the side view of 2.7.1 +-0.1 m): centre station,
 # width, sill and top above the fuselage centre line of the model, side (0 both, +1 starboard, -1 port)

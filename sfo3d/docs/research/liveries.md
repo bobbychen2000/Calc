@@ -175,6 +175,9 @@ Cross-checks:
   Keep a per-registration override table.
 - Types at SFO: B38M, B39M, B738, B739, B772, B77W, B789, B78X, A319, A320, A21N, B752, B753.
 - Winglet / sharklet paint follows "wingtips … United Blue" (O). The engine-cowl lip colour is not specified.
+- **The raked tips of the 787 are not painted** (corrected 22 Dec 2026; until then they were drawn blue). Observed in dated photographs of 787-9s: `N22995 @ KSFO, 2026-10-24` (Wikimedia Commons) and three more
+  (N29978 and one with an unread registration in the 2019 livery, N24988 in a special scheme) show wing-grey tips. "Wingtips" in the 2019 release means the winglets. The painter does this with `bare_tips` for the United 787s only.
+  The 777-300ER's raked tips of the 2019 livery are still drawn blue: open.
 
 **2. United Express** (SkyWest E175 / CRJ200 / CRJ550 / CRJ700) (O / K).
 

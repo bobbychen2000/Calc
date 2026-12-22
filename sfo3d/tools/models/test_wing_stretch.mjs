@@ -30,4 +30,17 @@ for (const t of Object.keys(TYPE_MODEL)) {
   const ok = nw > 100 && nt > 20 && edge < 1e-3 && move < 1e-3 && tail < 1e-3 && root < 1e-3; seen++; if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${t.padEnd(5)} on ${k}: aft plug ${(d2 * f.s).toFixed(2)} m, wing moved by it ${(move * f.s).toFixed(2)} m, wing edges changed ${(edge * f.s).toFixed(2)} m, at the wing root ${(root * f.s).toFixed(2)} m, tail off by ${(tail * f.s).toFixed(3)} m`);
 }
+// (4) the moving parts cut out of the wing (js/aircraft/highlift.js: flaps, slats, spoilers and the coves behind them; cut before the
+// stretch, as js/live/models.js does) keep their shape and place on the wing: the aft plug moves no corner of a device
+{
+  const { cutHighLift, hlSurf } = await import('../../js/aircraft/highlift.js'), { load: whole } = await import('./sfom_node.mjs'); const cuts = new Map(); let n = 0, off = 0;
+  for (const t of Object.keys(TYPE_MODEL)) {
+    const k = TYPE_MODEL[t], f = k && TYPES[t] && TYPES[t].fit; if (!f || !f.stretch || f.stretch.cut1 == null) continue;
+    if (!cuts.has(k)) cuts.set(k, cutHighLift(k, whole(k))); const C = cuts.get(k); if (!C) continue; const st = { ...f.stretch }; if (OLD) delete st.wingAft;
+    const { cut1, cut2, d1, d2, bl2, wingAft, ...rest } = st, run = (s) => { const p = C.pos.slice(); applyStretch(p, C.zone, C.nv, s, { ...load(k).dims }); return p; }, A = run(st), N = run({ ...rest, cut1, cut2, d1, d2: 0 }), O = run(rest);
+    let worst = 0, dev = 0, fwd = 0; for (let i = 0; i < C.nv; i++) if (hlSurf(C.zone[i] + C.code[i])) { dev++; worst = Math.max(worst, Math.abs(A[i * 3] - N[i * 3])); fwd = Math.max(fwd, Math.abs(N[i * 3] - O[i * 3] + d1)); }
+    n++; if (worst > 1e-3) off++; console.log(`${worst > 1e-3 ? 'FAIL' : 'ok  '} ${t.padEnd(5)} on ${k}: ${dev} corners on flaps, slats and spoilers, off their place on the wing by ${(worst * f.s).toFixed(3)} m${fwd > 1e-3 ? `; pressed by the forward plug up to ${(fwd * f.s).toFixed(2)} m (reported, not judged)` : ''}`);
+  }
+  if (off || n < 10) bad++;
+}
 console.log(bad || seen < 15 ? `FAIL: ${bad} of ${seen} types` : `PASS: the wing keeps its shape on all ${seen} stretched and shortened types`); process.exitCode = bad || seen < 15 ? 1 : 0;

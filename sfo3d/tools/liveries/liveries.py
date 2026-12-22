@@ -100,7 +100,11 @@ def _united(c, express=False):
         c.gradient([(0.0, UA['united']), (0.3, UA['united']), (0.5, '#002A86'), (0.75, '#0048B2'), (1.0, '#0872C6')], c.fv, where=fin)
         c.fin_decal(art.united_globe(1024, bg=UA['united'], tile=UA['sky']), 0.59, 0.10, 0.96, where=fin)
     c.engines(UA['united'])
-    c.tips(UA['united'])
+    # "engines and wingtips ... United Blue" (release of 24 Apr 2019) are the winglets: the 787's raked tips are left in the wing's
+    # own colour (photographs of three 787-9s seen by the arrival session: two in this livery, N29978 and one unread, and N24988 in a
+    # special scheme; N22995 at SFO, 24 Oct 2026, Commons)
+    if c.key == 'b788': c.bare_tips()
+    else: c.tips(UA['united'])
     c.hstab('#DADCDE')
     c.pylons('#E4E6E8')
 
