@@ -247,7 +247,10 @@ def apply_stretch(P, Z, st):
         # engines / pylons (zones 2, 7) inside a removed section move rigidly with the wing
         # (js/aircraft/stretch.js rigidShift; close-out round 3 fix round 2: the 737-600's forward removal crushed the nacelles)
         rig = np.isin(np.asarray(Z), (2, 7)) if Z is not None else None
-        for c, d, bl in ((st['cut1'], st['d1'], 0.0), (st['cut2'], st['d2'], st.get('bl2') or 0.0)):
+        # the wing outboard of the body keeps its shape: the aft plug does not move it (js/aircraft/stretch.js wingZ, wingX)
+        wing = (x > st['wingX']) & (np.abs(P[:, 2]) > st['wingZ']) & ~np.isin(np.asarray(Z), (1, 3)) if st.get('wingZ') is not None else None
+        for i, (c, d, bl) in enumerate(((st['cut1'], st['d1'], 0.0), (st['cut2'], st['d2'], st.get('bl2') or 0.0))):
+            before = dx.copy()
             if d >= 0: dx[x < c] -= d                         # plug: everything aft of the station moves aft
             else:                                             # negative plug: [c + d - bl, c) compressed onto [c - bl, c)
                 D = -d
@@ -256,6 +259,9 @@ def apply_stretch(P, Z, st):
                 if rig is not None: dx[q & rig] += D; q = q & ~rig
                 t = (c - x[q]) / (D + bl)
                 dx[q] += (c - t * bl) - x[q]
+            if i == 1 and wing is not None:
+                w = wing if rig is None else wing & ~rig
+                dx[w] = before[w]
         P[:, 0] = x + dx
     return P
 

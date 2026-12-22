@@ -382,6 +382,10 @@ class Canvas:
     def tips(self, color):
         self.paint((self.part == 'tip').astype(float), color)
 
+    def bare_tips(self):
+        """unpainted wing tips: the colour of the untextured wing skin next to them (no edge where the tip part begins)"""
+        q = self.part == 'tip'; self.col[q] = WING_SKIN_LIN
+
     def hstab(self, color):
         self.paint((self.part == 'hstab').astype(float), color)
 

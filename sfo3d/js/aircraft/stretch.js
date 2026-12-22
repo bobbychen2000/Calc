@@ -10,6 +10,8 @@ import { plugShift } from './fit.js';
 //                        (zones 2, 7) inside a removed section move rigidly with the wing they hang on (the full shift): the
 //                        737-600's 4.37 m forward removal reaches 1.3 m into the nacelles (close-out round 3, fix round 2: the
 //                        nacelle rendered 2.35 m long instead of 3.57 m)
+//   wingZ, wingX         the wing (outboard of wingZ, ahead of wingX, not fin / gear) is not moved by the aft plug: swept tips
+//                        reach aft of cut2 (787-9 / -10, A350-1000, 777, short 737s) and were dragged along with the tail
 //   wing {z0, z1, dz, xMin}  span fit: outboard of z0 the wing is stretched spanwise, linearly up to z1, and everything
 //                        outboard of z1 (the tip device) moves rigidly by dz (only vertices ahead of xMin: not the tailplane)
 //   tipCut {z0, y0, zTo, yTo}  vertices outboard of z0 and above y0 (the model's winglet) folded to (zTo, yTo)
@@ -122,11 +124,12 @@ export function applyStretch(pos, zone, nv, st, dims) {
     dims.low = dims.low != null ? dims.low + st.gearUp : low;
   }
   if (st.cut1 != null) {
-    const { cut1, cut2, d1, d2 } = st; const bl2 = st.bl2 || 0;
+    const { cut1, cut2, d1, d2, wingZ, wingX } = st; const bl2 = st.bl2 || 0;
     for (let i = 0; i < nv; i++) {
       const x = pos[i * 3];
       if (zone && (zone[i] === 2 || zone[i] === 7)) { pos[i * 3] = x + rigidShift(x, cut1, d1) + rigidShift(x, cut2, d2); continue; }
-      pos[i * 3] = x + plugShift(x, cut1, d1) + plugShift(x, cut2, d2, bl2);
+      const wing = wingZ != null && x > wingX && Math.abs(pos[i * 3 + 2]) > wingZ && !(zone && (zone[i] === 1 || zone[i] === 3));
+      pos[i * 3] = x + plugShift(x, cut1, d1) + (wing ? 0 : plugShift(x, cut2, d2, bl2));
     }
     dims.L += d1 + d2; dims.tailX -= d1 + d2;
   }

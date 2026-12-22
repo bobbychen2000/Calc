@@ -402,6 +402,7 @@ function doorMesh(m) {
   return null;
 }
 
+const WING_KEEP = 1.25;   // x the body radius: the wing outboard of this line keeps its shape under the aft plug
 // fit of TYPES[t] to model m; writes the result onto TYPES[t]
 export function fitType(t, m) {
   const T = TYPES[t], S = SPEC[t], d = MODEL_DIMS[m], F = MODEL_FEATURES[m] || null; if (!T || !S || !d) return null;
@@ -410,6 +411,10 @@ export function fitType(t, m) {
   const pl = base !== t && !T.uniform ? plugsFor(t, base) : null;   // T.uniform: generic airframe, scaled uniformly
   const stretch = {};
   if (pl) Object.assign(stretch, { cut1: -pl.at1 / s0, cut2: -pl.at2 / s0, d1: pl.d1 / s0, d2: pl.d2 / s0, bl2: pl.bl2 / s0 });
+  // the wing is one rigid part between the two plugs: outboard of the body (wingZ) and ahead of the tailplane (wingX) the aft
+  // plug does not move it. A swept wing reaches aft of the aft station: the 787-9's raked tips were dragged 3.05 m aft with
+  // the tail (a kinked blade), the 787-10's 5.49 m, a part of the 777-300's outer wing 4.84 m, the 737-700's 2.59 m forward
+  if (pl) Object.assign(stretch, { wingZ: +(WING_KEEP * T.R / s0).toFixed(3), wingX: +(-0.8 * d.L).toFixed(3) });
   const plugM = pl ? (pl.d1 + pl.d2) / s0 : 0;
   const s = T.L / (d.L + plugM);                          // = s0 when the plugs account for the whole length change
   // rendered station (m from the nose) of a model station xm (model units, positive aft)
