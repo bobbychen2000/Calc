@@ -153,7 +153,7 @@ def dist_to(P, line):
 
 # ---------------------------------------------------------------- painted runs, joins
 import cv2
-from paint import NDIR, RES, X0, Z0, Walker, ridge_points, thin
+from paint import RES, X0, Z0
 PAINTED = 2.5      # contrast of the line against both its sides 1.4 m away (counts of 255): bare pavement stays below 1.9 at 99 %, the lines above 8 at 90 %
 
 

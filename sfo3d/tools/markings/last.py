@@ -7,7 +7,7 @@ from shapely import STRtree
 from shapely.geometry import LineString, Point
 from paint import arc, fit, resample, tangents
 import net as N
-from finish import add, out, painted, part, tie, turn
+from finish import add, free, out, painted, part, tie, turn
 
 ON = lambda P, c, along=1.0: N.contrast(P, c, along=along)
 

@@ -16,7 +16,7 @@ import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paint import Paint, ROOT, resample, arc, tangents
+from paint import Paint, ROOT, resample, tangents
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import geo_frame as GF
 

@@ -21,7 +21,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paint import Paint, ROOT, Walker, arc, fit, resample, ridge_points, tangents, thin, _len, X0, Z0, RES
+from paint import Paint, ROOT, Walker, arc, fit, resample, ridge_points, tangents, thin, X0, Z0, RES
 import net as N, corners as K, finish as F, last
 
 DATA = os.path.join(ROOT, 'data'); load = lambda n: json.load(open(os.path.join(DATA, n)))

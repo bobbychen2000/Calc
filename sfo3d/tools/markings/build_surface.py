@@ -14,7 +14,7 @@ and lights keep the pavement mask of js/live/airport.js.
 
   python3 tools/markings/build_surface.py [--look DIR]
 """
-import json, math, os, subprocess, sys, time
+import json, os, subprocess, sys, time
 import cv2, numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
