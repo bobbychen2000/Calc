@@ -441,7 +441,9 @@ def section_unit(key):
             for mb, lod in ((sh, 0), (cm, 2)):
                 n = A.V * -1.0; m = door_row(mb, A(x0, db), A(x1, db), n, head, lw, (0.9, 0.45), recessed=False, flat=False); band(mb, A(x0 - .5, db), A(x1 + .5, db), n, head, head + 1.3, 1.25, 'door_track')
             anchors['doors'].append(dict(face=[[round(q, 2) for q in A.world(x, db)] for x in (x0, x1)], head=head, leaves=m))
-        if spec.get('portals'): anchors['portals'] = facility_portals(F, sh, cm)
+        if spec.get('portals'):      # parts of their own, named _portal: the keep-out clip of the guideway leaves them (it cuts the wall behind them open)
+            p0, p2 = MB(key + '_portal'), MB(key + '_portal_L2'); anchors['portals'] = facility_portals(F, p0, p2); note = 'track portals: dark panels in frames [inf]'
+            B.shells.append(LG.Part(key + '_portal', p0, 'shell', 'obs', note, B.spec)); B.coarse.append(LG.Part(key + '_portal_L2', p2, 'coarse', 'obs', note, B.spec))
         if spec.get('docks'): anchors['docks'] = anchors.get('docks', 0) + dock_doors(F, PC, full, sh)
         anchors['parts'].append(dict(way=part['way'], area=part['area'], h=max(s['h'] for s in part['sections'])))
         B.footprint_w = Polygon(LG.AT.OSM[part['way']]['pts']).buffer(0) if B.footprint_w is None else unary_union([B.footprint_w, Polygon(LG.AT.OSM[part['way']]['pts']).buffer(0)])

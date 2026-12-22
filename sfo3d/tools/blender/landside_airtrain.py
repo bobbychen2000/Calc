@@ -1025,7 +1025,7 @@ def ltp_station(mb, det, F, lev, lod=0):
     u = q[1] - q[0]; L = float(np.hypot(*u)); u = u / L; c0 = 0.5 * (q[0] + q[3]); n = np.array([-u[1], u[0]]); hw = 0.5 * abs(float((q[3] - q[0]) @ n))
     B = Polygon(OSM['663272148']['pts']); hall = _rect(c0, u, -60, L + 5, -hw - 1.5, hw + 1.5).intersection(B); link = B.difference(_rect(c0, u, -80, L + 5, -hw - 0.05, hw + 0.05))
     import landside_geom as LG
-    link = link.difference(LG.sfom_union('Long-Term Parking Garage 2').buffer(0.04, join_style=2))      # the link ends at the garage facade
+    link = link.difference(LG.sfom_union('Long-Term Parking Garage 2').buffer(0.20, join_style=2))      # the link ends at the garage facade (expansion joint)
     link = max(polys(link), key=lambda p: p.area); ss = (np.array(hall.exterior.coords) - c0) @ u; sN = float(ss.min())           # north end of the lobby (negative)
     deck = O['deck']; zp = O['platform']; zl = O['link_floor']; roof = O['roof']; eav = O['eaves']; R = lambda a, b, c, d: _rect(c0, u, a, b, c, d)
     g = 'guideway'
