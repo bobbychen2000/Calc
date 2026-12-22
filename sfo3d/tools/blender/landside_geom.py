@@ -26,6 +26,7 @@ import sys
 
 import numpy as np
 import shapely
+from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import unary_union
 
@@ -79,6 +80,7 @@ GH_PODIUM_D = 17.0         # Grand Hyatt: podium depth in front of the slab alon
 # tools/blender/landside_r1_measure.py -> landside_r1_obs.json (NAIP 2024 plan positions / colours, numbers read off the
 # reference photos; tags in that file's header). Not on the sheets yet: listed per building as 'r1_observations' and raised
 # with the drawings group (docs/research/buildings3d.md).
+import landside_united as LU  # noqa: E402
 import json as _json  # noqa: E402
 R1 = _json.load(open(os.path.join(HERE, 'landside_r1_obs.json')))
 _L1 = R1['photos']['l1_station_block']; _I2 = R1['photos']['i2_drums']
@@ -177,7 +179,11 @@ class Bldg:
 
 # ------------------------------------------------------------------------------------------------ geometry helpers
 def sfom_union(name):
-    return unary_union([Polygon(p[0], p[1:]).buffer(0) for p in D.sfom(name, 'structures')])
+    """SFO Museum outline; west of the terminals (x < -1900) moved by the WGS84 / NAD83 datum shift onto the lidar position, as the
+    guideway beside it (landside_airtrain.SFOM_SHIFT; registration in landside_lidar_measure.py) - the outlines around the terminals
+    stay where the terminal assets and the apron data have them."""
+    g = unary_union([Polygon(p[0], p[1:]).buffer(0) for p in D.sfom(name, 'structures')])
+    return affinity.translate(g, *AT.SFOM_SHIFT) if g.centroid.x < -1900 else g
 
 
 RAIL = AT.RAIL
@@ -567,6 +573,9 @@ def car_layout(P_local, car_axis, origin_local, lanes=False):
 
 
 # ================================================================================================ Central garage
+CG_TROUGH = 0.9       # garage edge walls beside the guideway trough, above the deck [obs photos l1 / l5, low]
+
+
 def central_garage():
     """Central Parking Garage (BL-02 A, BL-03 row 1): SFO Museum outline with the 58.9-m void, 81 ft [pub] as the parapet
     top (what the 81 ft measures is not stated [unk]), five levels as equal fifths (BL-03 placeholder [unk]); the AirTrain
@@ -610,7 +619,7 @@ def central_garage():
         mid = Point(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
         wm = Point(*F.W(mid.x, mid.y))
         if cut_b.distance(wm) < 0.6:
-            return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z0=h5 + AT.WALL_H)
+            return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z0=h5 + CG_TROUGH)
         rr = math.hypot(mid.x - vc[0], mid.y - vc[1])
         if rr < 35.0:
             # the void: the helix ramp coils round it [obs NAIP: ramp levels visible inside the void]: the level lines rise one
@@ -689,10 +698,10 @@ def central_garage():
         def st_s(a, b):
             mid = Point(*F.W(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])))
             if outline_b.distance(mid) < 0.6:
-                return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z1=h5 + AT.WALL_H)
-            return dict(kind='solid', solid='concrete', z0=zt, z1=h5 + AT.WALL_H)
+                return dict(kind='open', pier_dx=PIER_DX['cg'], solid='concrete', z1=h5 + CG_TROUGH)
+            return dict(kind='solid', solid='concrete', z0=zt, z1=h5 + CG_TROUGH)
         garage_facade(pl, Q, level_bands(slabs, top, deck=deck), st_s, TILES)
-        cap(pl, Q, h5 + AT.WALL_H, 'coping', 3.0)
+        cap(pl, Q, h5 + CG_TROUGH, 'coping', 3.0)
         # close-out r3 fix 2 (back-face rays, pre-existing: 827 hits on cg_plinth in the 15-18 m band, east side): the sliver's
         # inner (guideway-side) wall is single-sided and its outer edge is an open parking level, so rays through the open level met
         # its back. A lining 0.05 m inside it, facing into the sliver (dark interior), over the same band
@@ -701,7 +710,7 @@ def central_garage():
             if outline_b.distance(mid) < 0.6: continue
             n_, L_ = edge_normal(a_, b_)
             if L_ < 0.05: continue
-            pl.quad_wall(tuple(np.array(b_) - n_ * 0.05), tuple(np.array(a_) - n_ * 0.05), zt, h5 + AT.WALL_H, zt, h5 + AT.WALL_H,
+            pl.quad_wall(tuple(np.array(b_) - n_ * 0.05), tuple(np.array(a_) - n_ * 0.05), zt, h5 + CG_TROUGH, zt, h5 + CG_TROUGH,
                          'interior', 0.0, (4.0, 4.0))
     B.shells.append(Part('cg_plinth', pl, 'shell', 'inf', 'garage structure under / beside the AirTrain ring (to the guideway deck)',
                          ['cg_airtrain_level']))
@@ -772,7 +781,7 @@ def central_garage():
             if hp_.area > 1000.0 and hp_.distance(Point(*vc)) < 1.0:
                 cap(cm2, orient_all(hp_.buffer(0.3).simplify(0.5)), 0.03, 'void_floor', 12.0)
     for q in slivers_w:
-        stack_coarse(cm2, F.poly(q).simplify(0.5), h5 + AT.WALL_H, 'concrete', 'coping')
+        stack_coarse(cm2, F.poly(q).simplify(0.5), h5 + CG_TROUGH, 'concrete', 'coping')
     for p_ in poles.values():
         c_ = F.L(*p_['world'])
         boxm(cm2, c_, (1, 0), 0.45, 0.45, (deck, p_['top']), 'steel', (1.0, 1.0))
@@ -1432,7 +1441,7 @@ def bart(gG, lev, fp_w):
                            'BART tracks, platforms and the concourse inside', 'station entrances / skybridge to the ITB departures level'])
     F = B.F
     P = F.poly(fp_w)
-    top_at = lambda X, Y: float(np.clip(lev.h(*F.W(X, Y)) - AT.DECK_T - 0.02, 10.0, 19.0))
+    top_at = lambda X, Y: float(np.clip(min(lev.h(*F.W(X, Y)), AT.NET_LEVEL) - AT.DECK_T - 0.02, 10.0, 19.0))      # (the Garage G station deck is level at NET_LEVEL)
     ob = R1.get('osm', {}).get('bart', {}).get('tags', {})
     zc = BART_COLONNADE      # r2: open ground storey top 5.9 m (a2 solved camera, 5.4-6.1) [obs a2]; OSM min_height 4 [osm, unverified]
     inside_other = unary_union([gG.body_w, AT.ITB_OUTLINE]).buffer(0.6)
@@ -1502,216 +1511,11 @@ def bart(gG, lev, fp_w):
 
 
 # ================================================================================================ LTP garages
-def ltp1():
-    """Long-Term Parking Garage 1 (BL-02 C, BL-03 row 3): outline (with its corner helix lobes), parapet 16.5 m [obs NAIP
-    shadow], >= 5 levels [inf] drawn as L1 at grade and L5 = the roof deck (equal quarters) [unk]; the two DOF tops 86 / 91 ft
-    [pub] as stair / elevator towers [inf identity, 7 x 7 m inf]."""
-    k = 'ltp_garage_1'
-    full = clean(sfom_union('Long-Term Parking Garage 1'), 0.05)
-    top = float(LV['ltp1_parapet_obs']['value']); deck = top - PARAPET_H
-    slabs = [deck * i / 4 for i in (1, 2, 3)]
-    mr = LB[k]['footprint']['min_rect']
-    B = Bldg(k, 'Long-Term Parking Garage 1 (Bldg 795)', mr['centre'][0], mr['centre'][1], 'obs',
-             ['ltp1_identity', 'ltp1_parapet_obs', 'ltp1_dof', 'ltp1_levels', 'ltp1_footprint', 'ltp1_roof_cars', 'ltp1_team'],
-             dict(footprint=dim('SFO Museum outline', 'obs', 'BL-02 C'), parapet_top=dim(top, 'obs', 'north-end parapet, NAIP shadow (15.9-16.8)'),
-                  deck=dim(round(deck, 2), 'inf', 'parapet - 1.07 m'),
-                  levels=dim([round(z, 2) for z in slabs], 'unk', '>= 5 levels [inf]; L5 = the deck, equal quarters (placeholder)'),
-                  towers=dim({d['oas']: d['agl_m'] for d in LB[k]['dof']}, 'pub', 'FAA DOF 1A tops; tower identity / size inf')),
-             inferred=['deck = parapet - 1.07 m', 'DOF tops = stair / elevator towers 7 x 7 m', 'precast spandrels (architectural precast by Willis [pub])'],
-             unknown=['number of levels', 'level heights'],
-             not_modelled=['helix ramp interiors', 'Level-5 links to LTP 2 and the AirTrain bridge (positions not measured)'])
-    F = B.F
-    P = F.poly(full)
-    style = lambda a, b: dict(kind='open', pier_dx=PIER_DX['ltp1'], solid='precast')
-    axis = float(LB[k]['roof_cars']['car_row_axis_heading_deg'])
-    inner, bands = parking_structure(B, P, top, deck, slabs, style, axis, tuple(mr['centre']), name='ltp1_body',
-                                     feature='garage body: precast spandrels, open levels, deck + parapet', spec=['ltp1_footprint'], dims=B.dims)
-    tw = MB('ltp1_towers'); excl = []; tws = {}
-    for d in LB[k]['dof']:
-        p = dof_tower(tw, F, P, d['world'], d['agl_m'])
-        excl.append(Point(*p).buffer(TOWER_SIDE / 2 + 1.5).envelope.buffer(1.0))
-        tws[d['oas']] = dict(top=d['agl_m'], centre_local=[round(float(p[0]), 2), round(float(p[1]), 2)], world=d['world'])
-    B.shells.append(Part('ltp1_towers', tw, 'shell', 'pub', 'stair / elevator towers to the DOF tops 86 / 91 ft (identity / size inf)', ['ltp1_dof']))
-    rc = LB[k]['roof_cars']
-    B.decks.append(dict(poly=inner, z=deck, axis=axis, origin=tuple(mr['centre']), key=k, density=rc['cars_per_1000m2'],
-                        count_src='ltp1_roof_cars: %d detected, %.1f per 1,000 m2 [obs, low]' % (rc['cars_detected'], rc['cars_per_1000m2']),
-                        axis_src='car long axis %.0f deg [obs NAIP; "cars at about 70 deg"]' % axis, exclude=excl))
-    cm2 = MB('ltp1_L2'); stack_coarse(cm2, P.simplify(0.8), top, 'precast', 'deck_far', deck=deck)
-    for d in tws.values():
-        boxm(cm2, d['centre_local'], (1, 0), TOWER_SIDE, TOWER_SIDE, (top - 0.1, d['top']), 'precast', top_mat='coping')
-    B.coarse.append(Part('ltp1_L2', cm2, 'coarse', 'obs', 'LTP 1 (coarse)', ['ltp1_footprint']))
-    B.footprint_w = full; B.top = max(d['agl_m'] for d in LB[k]['dof'])
-    B.anchors = dict(parapet_top=top, deck=round(deck, 3), levels=[round(z, 3) for z in slabs], towers=tws)
-    return B
-
-
-def ltp2():
-    """Long-Term Parking Garage 2 (BL-02 C, BL-03 row 3): 6 levels x 12 ft [pub], deck 60 ft [inf] (level 1 at grade [inf]),
-    exposed concrete frame with deep spandrels and open bays [obs photo l2], PV canopies above the deck [pub; height unk,
-    BL-03 dotted at the deck + 3.5 m; layout inf]."""
-    k = 'ltp_garage_2'
-    full = clean(sfom_union('Long-Term Parking Garage 2'), 0.05)
-    deck = 60 * FT; top = deck + PARAPET_H
-    slabs = [12 * FT * i for i in (1, 2, 3, 4)]
-    mr = LB[k]['footprint']['min_rect']
-    pv_h = 3.5
-    B = Bldg(k, 'Long-Term Parking Garage 2 (Bldg 794)', mr['centre'][0], mr['centre'][1], 'pub',
-             ['ltp2_identity', 'ltp2_levels', 'ltp2_floor_height', 'ltp2_roof_deck_h', 'ltp2_roof_pv', 'ltp2_facade', 'ltp2_footprint', 'ltp2_roof_cars', 'ltp2_structure'],
-             dict(footprint=dim('SFO Museum outline', 'obs', 'BL-02 C'), deck=dim(round(deck, 3), 'inf', '5 x 12 ft [pub pitch, L1 at grade inf]'),
-                  levels=dim([round(z, 3) for z in slabs], 'pub', '12 ft floor-to-floor [pub]'), parapet_top=dim(round(top, 3), 'inf', 'deck + 1.07 m'),
-                  pv_canopy=dim(round(deck + pv_h, 2), 'unk', 'BL-03 dotted at the deck + 3.5 m')),
-             inferred=['exposed frame: columns every 9.1 m, spandrels %.2f / 1.10 m' % SPANDREL_DN, 'PV canopy rows over the stall rows (layout inf)'],
-             unknown=['PV canopy height and layout'],
-             not_modelled=['central lightwell [pub, position not measured]', 'elevator tower with the Morse-code glass, louvred corner towers [pub, positions not measured]',
-                           'Level-5 links (positions not measured)'])
-    F = B.F
-    P = F.poly(full)
-    style = lambda a, b: dict(kind='open', pier_dx=PIER_DX['ltp2'], solid='concrete_lt')
-    axis = float(LB[k]['roof_cars']['car_row_axis_heading_deg'])
-    bands = level_bands(slabs, top, deck=deck, up=1.10)
-    inner, _ = parking_structure(B, P, top, deck, slabs, style, axis, tuple(mr['centre']), name='ltp2_body', bands=bands,
-                                 feature='exposed concrete frame, deep spandrels, open bays, deck + parapet', spec=['ltp2_facade', 'ltp2_footprint'], dims=B.dims)
-    # PV canopies: one per parking module over its two stall rows + aisle, 4 m inside the parapet, columns every 7.8 m [inf]
-    ax = loc_dir(axis); row = loc_dir(axis + 90.0)
-    o = np.array(F.L(*mr['centre']))
-    pv0, pv1 = MB('ltp2_pv0'), MB('ltp2_pv1')
-    area = inner.buffer(-4.0)
-    pts = np.array(area.exterior.coords) if not area.is_empty else np.zeros((1, 2))
-    dv = (pts - o) @ ax
-    n_pv = 0
-    pv_polys = []
-    for kk in range(int(math.floor(dv.min() / MODULE)) - 1, int(math.ceil(dv.max() / MODULE)) + 1):
-        v0, v1 = MODULE * kk + 0.6, MODULE * (kk + 1) - 0.6
-        strip = Polygon([o + ax * v0 - row * 400, o + ax * v0 + row * 400, o + ax * v1 + row * 400, o + ax * v1 - row * 400])
-        for q in polys(area.intersection(strip)):
-            if q.area < 40: continue
-            q = orient_all(q)
-            pv_polys.append(q)
-            zf = lambda x, y, v0=v0: deck + pv_h - 0.6 + 0.6 * ((np.array([x, y]) - o) @ ax - v0) / (v1 - v0)    # tilted ~2 deg
-            for mbq in (pv0, pv1):
-                cap(mbq, q, 0, 'pv', 4.0, zf=zf)
-                cap(mbq, q, 0, 'steel', 4.0, down=True, zf=lambda x, y, zf=zf: zf(x, y) - 0.12)
-            # columns along the module centre line
-            cl = LineString([o + ax * (v0 + v1) / 2 - row * 400, o + ax * (v0 + v1) / 2 + row * 400]).intersection(q.buffer(-1.0))
-            for seg in getattr(cl, 'geoms', [cl]):
-                if seg.is_empty or seg.length < 1: continue
-                for t in np.arange(0.0, seg.length + 0.01, 7.8):
-                    pp = seg.interpolate(t)
-                    for mbq, sides in ((pv0, 8), (pv1, 4)):
-                        tube(mbq, [(pp.x, pp.y, deck), (pp.x, pp.y, float(zf(pp.x, pp.y)) - 0.1)], 0.15, sides, 'steel')
-            n_pv += 1
-    B.details[0].append(Part('ltp2_pv', pv0, 'detail', 'pub', 'PV canopies on the roof [pub]; height / layout inf-unk', ['ltp2_roof_pv']))
-    B.details[1].append(Part('ltp2_pv', pv1, 'detail', 'pub', 'PV canopies (LOD1)', ['ltp2_roof_pv']))
-    rc = LB[k]['roof_cars']
-    B.decks.append(dict(poly=inner, z=deck, axis=axis, origin=tuple(mr['centre']), key=k, density=rc['cars_per_1000m2'],
-                        count_src='ltp2_roof_cars: %d detected, %.1f per 1,000 m2 [obs, low; PV hides cars]' % (rc['cars_detected'], rc['cars_per_1000m2']),
-                        axis_src='car long axis %.0f deg [obs NAIP]' % axis, exclude=[]))
-    cm2 = MB('ltp2_L2'); stack_coarse(cm2, P.simplify(0.8), top, 'concrete_lt', 'deck_far', deck=deck)
-    for q in pv_polys:
-        cap(cm2, q.simplify(0.5), deck + pv_h, 'pv', 6.0)
-    B.coarse.append(Part('ltp2_L2', cm2, 'coarse', 'pub', 'LTP 2 (coarse) + PV', ['ltp2_footprint']))
-    B.footprint_w = full; B.top = deck + pv_h
-    B.anchors = dict(deck=round(deck, 3), parapet_top=round(top, 3), levels=[round(z, 3) for z in slabs], pv_top=round(deck + pv_h, 2), pv_rows=n_pv)
-    return B
+from landside_ltp import ltp1, ltp2  # noqa: E402
 
 
 # ================================================================================================ Rental Car Center
-def rcc():
-    """Rental Car Center (BL-02 E, BL-03 row 3): roof outline 54 ft [pub DOF, three points], 59-ft DOF point on the west face
-    (a raised element: stair / elevator tower [inf]), 5 levels as equal quarters of 54 ft (L5 = the deck) [unk]; the west
-    (AirTrain) wall from photo l5 / BL-03 wall key: board-formed concrete, ribbon windows at the platform level, a concrete
-    band and a canted louvre screen above; nose-to-tail rental lanes on the deck [obs]."""
-    k = 'rental_car_center'
-    full = clean(sfom_union('Rental Car Center'), 0.05)
-    top = 54 * FT; deck = top - PARAPET_H
-    slabs = [top * i / 4 for i in (1, 2, 3)]
-    mr = LB[k]['footprint']['min_rect']
-    hp = AT.RCC_PLATFORM
-    zw0, zw1 = hp - 0.4, hp + 2.6             # ribbon windows [obs l5; heights inf]
-    zb1 = hp + 4.4                           # concrete band top [inf]
-    lean = 1.2                               # louvre screen leans out by 1.2 m at its top [obs l5 "canted"; amount inf]
-    LOUVRE_PITCH = 0.20                      # blade pitch [obs l5: ~40 px apart ~6 m from the camera (f 1442 px) -> ~0.17-0.2 m]
-    B = Bldg(k, 'Rental Car Center (Bldg 780)', mr['centre'][0], mr['centre'][1], 'pub',
-             ['rcc_identity', 'rcc_levels', 'rcc_height', 'rcc_dof', 'rcc_facade', 'rcc_footprint', 'rcc_roof_cars', 'rcc_height_check'],
-             dict(footprint=dim('SFO Museum outline', 'obs', 'BL-02 E'), parapet_top=dim(round(top, 3), 'pub', 'DOF roof-outline points 54 ft (x3)'),
-                  deck=dim(round(deck, 3), 'inf', '54 ft - 1.07 m'), levels=dim([round(z, 2) for z in slabs], 'unk', 'equal quarters (BL-03)'),
-                  west_wall=dim(dict(ribbon=[round(zw0, 2), round(zw1, 2)], band_top=round(zb1, 2), louvre_lean=lean), 'inf',
-                                'photo l5 order (BL-03 wall key); heights inf'),
-                  tower_59ft=dim(59 * FT, 'pub', 'DOF 06-035204 (raised element; tower form inf)')),
-             inferred=['west-wall band heights', 'canted louvre screen lean 1.2 m', 'other faces: open parking levels (not photographed)',
-                       'rental lanes 3.0 m / cars every 5.6 m'],
-             unknown=['what "66 ft" measures', 'level heights', 'facades other than the west wall'],
-             conflicts=['DOF 06-035328 BLDG 34 ft (10.4 m) inside the east part of the outline: not modelled as a lower part (outline drawn at 54 ft)',
-                        'RCC station platform: BL-03 placeholder 12.35 m vs photo l5 (~5-6 m: see landside_airtrain.RCC_PLATFORM)'],
-             not_modelled=['the "66-foot-tall" element (definition disputed)', 'QTA building 782'],
-             deviations=['west wall / station platform at %.1f m (photo l5, camera solved: landside_r1_obs.json photos.l5_camera) instead of '
-                         'the BL-03 L4 placeholder 12.35 m [unk]' % hp])
-    F = B.F
-    P = F.poly(full)
-    # the west (AirTrain) wall: the outline between its N-most corner RCC_N and its SW corner RCC_S (BL-03 projects it on that
-    # chord; the outline bulges 20 m west of the chord at z -1140)
-    ring_w = [tuple(q) for q in np.array(full.exterior.coords)[:-1]]
-    iN = int(np.argmin([math.dist(q, DL.RCC_N) for q in ring_w])); iS = int(np.argmin([math.dist(q, DL.RCC_S) for q in ring_w]))
-    seq = [ring_w[(iN + i) % len(ring_w)] for i in range(((iS - iN) % len(ring_w)) + 1)]
-    seq2 = [ring_w[(iS + i) % len(ring_w)] for i in range(((iN - iS) % len(ring_w)) + 1)]
-    wline_w = LineString(seq if min(q[0] for q in seq) < min(q[0] for q in seq2) else seq2)
-    west = LineString([F.L(*q) for q in wline_w.coords])
-
-    def is_west(a, b):
-        return west.distance(Point(*a)) < 0.3 and west.distance(Point(*b)) < 0.3 and LineString([a, b]).length > 1.0
-
-    def style(a, b):
-        if is_west(a, b):
-            return dict(kind='none')
-        return dict(kind='open', pier_dx=PIER_DX['rcc'], solid='concrete')
-    axis = float(LB[k]['roof_cars']['car_row_axis_heading_deg'])
-    inner, bands = parking_structure(B, P, top, deck, slabs, style, axis, tuple(mr['centre']), name='rcc_body', lanes=True,
-                                     feature='garage body: concrete spandrels, open levels, deck + parapet (rental lanes)', spec=['rcc_footprint'], dims=B.dims)
-    sh = B.shells[-1].mb
-    lv = MB('rcc_louvres')
-    for a, b, s0 in ring_edges(P):
-        if not is_west(a, b): continue
-        n, L = edge_normal(a, b)
-        sh.quad_wall(a, b, 0.0, zw0, 0.0, zw0, 'concrete_board', s0, TILES['concrete_board'])
-        sh.quad_wall(a, b, zw0, zw1, zw0, zw1, 'ribbon', s0, TILES['ribbon'], v0=zw0)
-        sh.quad_wall(a, b, zw1, zb1, zw1, zb1, 'concrete_board', s0, TILES['concrete_board'])
-        # canted louvre screen: from the band top (at the wall plane) leaning out to `lean` at the parapet top
-        A2 = np.array(a) + n * lean; B2 = np.array(b) + n * lean
-        sh.face([(a[0], a[1], zb1), (b[0], b[1], zb1), (B2[0], B2[1], top), (A2[0], A2[1], top)], 'louvre',
-                [(s0 / 3.0, 0), ((s0 + L) / 3.0, 0), ((s0 + L) / 3.0, (top - zb1) / 1.0), (s0 / 3.0, (top - zb1) / 1.0)])
-        sh.face([(A2[0], A2[1], top), (B2[0], B2[1], top), (b[0], b[1], top), (a[0], a[1], top)], 'coping', [(0, 0), (1, 0), (1, 0.1), (0, 0.1)])
-        # louvre blades (LOD0): fine horizontal blades every LOUVRE_PITCH, 0.12 m deep, following the cant (photo l5: many thin
-        # blades; r1: were 0.6-m slats that read as 5-6 giant boards near the camera)
-        for z in np.arange(zb1 + 0.15, top - 0.05, LOUVRE_PITCH):
-            t = (z - zb1) / (top - zb1)
-            off = n * (lean * t + 0.02)
-            p0 = np.array(a) + off; p1 = np.array(b) + off
-            q0 = p0 + n * 0.12; q1 = p1 + n * 0.12
-            uvb = [(0, 0), (L / 3, 0), (L / 3, 0.1), (0, 0.1)]
-            lv.face_dir([(p0[0], p0[1], z), (p1[0], p1[1], z), (q1[0], q1[1], z - 0.05), (q0[0], q0[1], z - 0.05)], 'louvre_blade', uvb,
-                        (n[0] * 0.05, n[1] * 0.05, 0.12))
-        # board-formed concrete pilasters between the ribbon windows every 9 m (LOD0)
-        for s in np.arange(4.5, L - 1.0, 9.0):
-            d = (np.array(b) - np.array(a)) / L; cc = np.array(a) + d * s + n * 0.15
-            boxm(lv, cc, d, 0.6, 0.3, (zw0, zw1), 'concrete_board', TILES['concrete_board'], top=False)
-    B.details[0].append(Part('rcc_louvres', lv, 'detail', 'obs', 'louvre blades and pilasters of the west wall (photo l5; module inf)', ['rcc_facade']))
-    tw = MB('rcc_tower59')
-    d59 = next(d for d in LB[k]['dof'] if d['oas'] == '06-035204')
-    p59 = dof_tower(tw, F, P, d59['world'], d59['agl_m'], mat='concrete')
-    B.shells.append(Part('rcc_tower59', tw, 'shell', 'pub', 'raised element at the 59-ft DOF point (stair / elevator tower, form inf)', ['rcc_dof']))
-    rc = LB[k]['roof_cars']
-    B.decks.append(dict(poly=inner, z=deck, axis=axis, origin=tuple(mr['centre']), key=k, density=rc['cars_per_1000m2'], lanes=True,
-                        count_src='rcc_roof_cars: %d detected, %.1f per 1,000 m2 (densest roof) [obs, low]' % (rc['cars_detected'], rc['cars_per_1000m2']),
-                        axis_src='nose-to-tail lanes at %.0f deg [obs NAIP; "115-125 deg"]' % axis,
-                        exclude=[Point(*p59).buffer(TOWER_SIDE / 2 + 1.5).envelope]))
-    cm2 = MB('rcc_L2'); stack_coarse(cm2, P.simplify(0.8), top, 'concrete', 'deck_far', deck=deck)
-    boxm(cm2, p59, (1, 0), TOWER_SIDE, TOWER_SIDE, (top - 0.1, d59['agl_m']), 'concrete')
-    B.coarse.append(Part('rcc_L2', cm2, 'coarse', 'pub', 'RCC (coarse)', ['rcc_footprint']))
-    B.footprint_w = full; B.top = d59['agl_m']
-    B.anchors = dict(parapet_top=round(top, 3), deck=round(deck, 3), levels=[round(z, 3) for z in slabs], platform=hp, ribbon=[zw0, zw1],
-                     band_top=zb1, tower59=dict(top=d59['agl_m'], centre_local=[round(float(p59[0]), 2), round(float(p59[1]), 2)]),
-                     west_chord=[list(DL.RCC_N), list(DL.RCC_S)])
-    return B
+from landside_west import cac, rcc  # noqa: E402
 
 
 # ================================================================================================ Grand Hyatt
@@ -1721,7 +1525,7 @@ _LEV = []
 def _at_levels():
     """the AirTrain deck-top level field, built as landside_airtrain.build builds it (same region -> the same field), cached"""
     if not _LEV:
-        _LEV.append(AT.Levels(unary_union([AT.RAIL] + [AT.ST_POLY[k] for k in AT.STATIONS])))
+        _LEV.append(AT.Levels(unary_union([AT.RAIL] + [AT.ST_POLY[k] for k in AT.STATIONS if k not in AT.WEST_ST])))
     return _LEV[0]
 
 
@@ -1914,7 +1718,7 @@ def hyatt():
         on_roof = roof_in.buffer(1e-6).contains(Point(*q)) and all(roof_e.contains(Point(*(q + s_ * 0.9 * ax))) for s_ in (-1.0, 1.0))
         if not roof_bar.is_empty and not on_roof:
             q_ = shapely.ops.nearest_points(roof_bar, Point(*q))[0]; q = np.array([q_.x, q_.y])
-        tube(det, [(q[0], q[1], H), (q[0], q[1], H + 0.8 * p)], 0.09, 6, 'steel', cap_ends=True)
+        tube(det, [(q[0], q[1], H - 1.02), (q[0], q[1], H + 0.8 * p)], 0.09, 6, 'steel', cap_ends=True)      # from the roof (1.0 m below the parapet top)
         boxm(det, q, ax, 1.8, 0.12, (H + 0.8 * p - 0.1, H + 0.8 * p), 'steel', (1, 1))
     # framed bay 0.615-0.842 up to H - p: a 0.35-m frame 0.25 m proud of the glass
     for f in (0.615, 0.842):
@@ -1995,454 +1799,6 @@ def hyatt():
 
 
 # ================================================================================================ CAC
-def cac():
-    """Consolidated Administration Campus (BL-02 F, BL-03 row 2): bent bar round a court [pub]; 4 stories x 15 ft [pub],
-    roof 60 ft / parapet ~64 ft [inf]; reduced window-to-wall ratio [pub] (window bands per floor, proportion inf); exterior
-    louvres on the south and west faces [pub] (vertical fins, module inf)."""
-    k = 'cac'
-    full = clean(sfom_union('Consolidated Administration Campus'), 0.05)
-    mr = LB[k]['footprint']['min_rect']
-    roof, par = 60 * FT, 64 * FT
-    B = Bldg(k, 'Consolidated Administration Campus', mr['centre'][0], mr['centre'][1], 'inf',
-             ['cac_identity', 'cac_stories', 'cac_floor_height', 'cac_height', 'cac_form', 'cac_footprint'],
-             dict(footprint=dim('SFO Museum outline', 'obs', 'BL-02 F'), roof=dim(round(roof, 3), 'inf', '4 x 15 ft'),
-                  parapet_top=dim(round(par, 3), 'inf', '~64 ft (NAIP shadow 17.4-19.2 [obs])'), floors=dim(round(15 * FT, 3), 'pub', '15 ft')),
-             inferred=['parapet 64 ft', 'window band 1.8 m per floor (reduced window-to-wall ratio [pub])', 'louvre fins every 1.5 m, 0.6 m deep (S / W faces)',
-                       'light panel cladding (colour inf)'],
-             unknown=['cladding material / colour', 'window layout'],
-             not_modelled=['interior stair tower / light well', 'Phase II buildings (build status unverified)'])
-    F = B.F
-    P = F.poly(full)
-    sh, det, d1 = MB('cac_body'), MB('cac_louvres'), MB('cac_louvres1')
-    for a, b, s0 in ring_edges(P):
-        n, L = edge_normal(a, b)
-        sh.quad_wall(a, b, 0.0, par, 0.0, par, 'cac_wall', s0, TILES['cac_wall'])
-        hdg = (math.degrees(math.atan2(n[0], n[1]))) % 360          # local n (x east, y north) -> true heading
-        if 155 <= hdg <= 295 and L > 3.0:                             # south / west faces: louvre fins [pub]
-            d = (np.array(b) - np.array(a)) / L
-            for s in np.arange(0.75, L - 0.5, 1.5):
-                c = np.array(a) + d * s + n * 0.32
-                boxm(det, c, n, 0.6, 0.08, (3.0, roof), 'louvre_blade', (1, 1))
-            for s in np.arange(1.5, L - 1.0, 4.5):
-                c = np.array(a) + d * s + n * 0.32
-                boxm(d1, c, n, 0.6, 0.15, (3.0, roof), 'louvre_blade', (1, 1))
-    ring, innerP = ring_band(P, 0.3)
-    cap(sh, ring, par, 'coping', 1.0)
-    for q in polys(innerP):
-        for r in rings_of(q):
-            for i in range(len(r)):
-                sh.quad_wall(r[(i + 1) % len(r)], r[i], roof, par, roof, par, 'coping', 0, (3, 3))
-        cap(sh, q, roof, 'roof_membrane', 8.0)
-    B.shells.append(Part('cac_body', sh, 'shell', 'inf', 'four-storey bar, window bands, parapet, membrane roof', ['cac_form', 'cac_footprint'], B.dims))
-    B.details[0].append(Part('cac_louvres', det, 'detail', 'pub', 'exterior louvres S / W (module inf)', ['cac_form']))
-    B.details[1].append(Part('cac_louvres', d1, 'detail', 'pub', 'exterior louvres (LOD1, every 3rd fin)', ['cac_form']))
-    cm2 = MB('cac_L2'); stack_coarse(cm2, P.simplify(0.6), par, 'cac_wall', 'roof_membrane', deck=roof)
-    B.coarse.append(Part('cac_L2', cm2, 'coarse', 'inf', 'CAC (coarse)', ['cac_footprint']))
-    B.footprint_w = full; B.top = par
-    B.anchors = dict(roof=round(roof, 3), parapet_top=round(par, 3), floors=[round(15 * FT * i, 3) for i in (1, 2, 3)])
-    return B
-
-
-# ================================================================================================ Superbay
-def superbay():
-    """Superbay hangar (BL-02 G, BL-03 row 4): central spine 32 m (a -14..+18 from the outline centre, along the 27.8-deg grid)
-    to the DOF 135 ft [pub]; cantilever roofs WNW / ESE from the spine (root 41.15 - 1.5) to ~27 m tips [inf] at a = -80.5 /
-    +84.5 (165 m overall), 8 folded bays of 17.25 m per side (138 m along the spine [obs]), fold 1.5 m at the tip [unk]
-    tapering to 0 at the root [inf]; spine-end hip facets (NNE 10.3 / SSW 6.0 m, ridge a -2.5..6.3 [obs NAIP]); hangar walls on
-    the SFO Museum outline (clipped 1 m inside the roof tips); two ~67-m door bays per long face [inf], door head 3 m below the
-    tip [unk]; office windows in the spine end faces (6 levels [pub], window bands inf); red light at the DOF point."""
-    k = 'superbay'
-    full = clean(sfom_union('Super Bay Hangar Building'), 0.05)
-    mr = LB[k]['footprint']['min_rect']
-    c = np.array(mr['centre'], float)
-    sv, tv = hdg_vec(117.83), hdg_vec(27.83)
-    hs = 135 * FT; root = hs - 1.5; ht = DL.SB_TIP; fold = DL.SB_FOLD
-    a0, a1, s0_, s1_ = -80.5, 84.5, -14.0, 18.0
-    T = 69.0
-    hip = DL.SB_HIP
-    door_h = ht - DL.SB_DOOR_GAP
-    B = Bldg(k, 'Superbay hangar (Bldg 1060)', c[0], c[1], 'pub',
-             ['sb_identity', 'sb_height_dof', 'sb_height_pub', 'sb_interior_h', 'sb_cantilever', 'sb_layout', 'sb_roof_bays_obs', 'sb_footprint', 'sb_bays'],
-             dict(spine_top=dim(round(hs, 3), 'pub', 'DOF 06-001451 135 ft, red light'), spine=dim([s0_, s1_], 'obs', 'a from the outline centre (NAIP)'),
-                  roof_a=dim([a0, a1], 'obs', 'roof 165 m overall (BL-02 G)'), roof_t=dim([-T, T], 'obs', '8 x 17.25 m (138 m) vs outline 134.5 m'),
-                  root=dim(round(root, 3), 'inf', 'spine top - 1.5 m (BL-03)'), tip=dim(ht, 'inf', 'photo l3 ratio, 22-32 [low]'),
-                  fold=dim(fold, 'unk', 'BL-03 drawn 1.5 m at the tip'), hips=dim(hip, 'obs', 'NAIP, approx'),
-                  door_head=dim(door_h, 'unk', 'tip - 3 m (BL-03)'), door_bays=dim(67.0, 'inf', 'two per face (four 747 bays [pub])'),
-                  l3_identification=dim('photo l3 = the Superbay from the NW: the NNE end face (165 m: plain walls, the darker spine end at its '
-                                        'centre under the hipped spine roof) on the left, the WNW door face (138 m, the folded-plate eave '
-                                        'sawtooth, grey door leaves over its whole length) on the right', 'obs', 'review r1 (photo l3, ~2008)'),
-                  roof_colour=dim('one light roof colour on both cantilevers: NAIP 2024 medians (238, 238, 229) WNW / (242, 242, 234) ESE '
-                                  'at noon; the grey-green vs tan of l3 (~2008, afternoon sun from the W / SW) is the lighting of the '
-                                  'two 11-deg roof planes (and an older roof finish)', 'obs', 'NAIP 2024 vs photo l3')),
-             inferred=['tip height 27 m', 'fold tapers to 0 at the root', 'roof thickness 1.2 m at the eaves', 'door bays 67 m, 8 leaves',
-                       'spine-end facets fall to the cantilever-root level (no step at the roof corners)', 'spine end-face office windows (6 bands)',
-                       'hangar walls clipped 1 m inside the roof tips (outline 2.4 m beyond the WNW tip, BL-02)'],
-             unknown=['fold amplitude', 'door head / leaf division', 'interior height 120 ft position'],
-             conflicts=['roof 138 m along the spine vs outline 134.5 m (1.75 m overhang per end [inf] or outline error [unk])',
-                        '17.3 m roof bays [obs] vs 50 ft structural bays [pub]', '"140-ft roof" [pub] vs DOF 135 ft'],
-             not_modelled=['roof ribs / skylights', 'apron-side annexes', 'the lattice radar tower and low sheds in front (photo l3)'],
-             deviations=['spine-end facets: BL-03 V4 draws the spine line falling to the tip level (+28.5) at the roof ends [inf]; the model '
-                         'falls to the cantilever-root level %.2f so the spine roof meets the cantilever roofs without an 11-m step (plan = BL-02)' % root])
-    F = B.F
-    P = F.poly(full)
-    sl, tl = loc_dir(117.83), loc_dir(27.83)
-    W = lambda a, t: tuple(sl * a + tl * t)                  # local XY of (a, t)
-
-    def zroof(a, t):
-        """cantilever roof top at (a, t)."""
-        if s0_ < a < s1_: return hs
-        if a <= s0_: f = (s0_ - a) / (s0_ - a0)
-        else: f = (a - s1_) / (a1 - s1_)
-        base = root + (ht - root) * f
-        ph = ((t + T) / 17.25) % 1.0                         # 0 at bay lines (valleys), 0.5 at bay centres (ridges)
-        tri = 1 - abs(ph - 0.5) * 2
-        return base + fold * f * tri
-    sh = MB('sb_roof')
-    # folded cantilever roofs: per side, per half-bay facet, sampled along a every ~8.3 m
-    tt = np.linspace(-T, T, 17)
-    for side in (-1, 1):
-        aa = np.linspace(s0_, a0, 9) if side < 0 else np.linspace(s1_, a1, 9)
-        for i in range(16):
-            for j in range(8):
-                ta, tb = tt[i], tt[i + 1]
-                pa, pb = aa[j], aa[j + 1]
-                q = [(pa, ta), (pb, ta), (pb, tb), (pa, tb)]
-                pts = [(*W(a, t), zroof(a, t)) for a, t in q]
-                uv = [(a / 6.0, t / 6.0) for a, t in q]
-                # orientation: face up
-                n = np.cross(np.array(pts[1]) - np.array(pts[0]), np.array(pts[2]) - np.array(pts[0]))
-                if n[2] < 0: pts, uv = pts[::-1], uv[::-1]
-                sh.face(pts[:3], 'hangar_roof', uv[:3]); sh.face([pts[0], pts[2], pts[3]], 'hangar_roof', [uv[0], uv[2], uv[3]])
-        # eave fascia (1.2 m) along the tip and the roof end edges, soffit beyond the walls
-        at = a0 if side < 0 else a1
-        for i in range(16):
-            ta, tb = tt[i], tt[i + 1]
-            p1 = (*W(at, ta), zroof(at, ta)); p2 = (*W(at, tb), zroof(at, tb))
-            f = [(p1[0], p1[1], p1[2] - 1.2), (p2[0], p2[1], p2[2] - 1.2), p2, p1]
-            n = np.cross(np.array(f[1]) - np.array(f[0]), np.array(f[3]) - np.array(f[0]))
-            out = np.array(sl) * side
-            if n[:2] @ out < 0: f = f[::-1]
-            sh.face(f, 'fascia', [(0, 0), (1, 0), (1, 0.1), (0, 0.1)])
-        for t_end in (-T, T):
-            for j in range(8):
-                pa, pb = aa[j], aa[j + 1]
-                p1 = (*W(pa, t_end), zroof(pa, t_end)); p2 = (*W(pb, t_end), zroof(pb, t_end))
-                f = [(p1[0], p1[1], p1[2] - 1.2), (p2[0], p2[1], p2[2] - 1.2), p2, p1]
-                n = np.cross(np.array(f[1]) - np.array(f[0]), np.array(f[3]) - np.array(f[0]))
-                if n[:2] @ (np.array(tl) * np.sign(t_end)) < 0: f = f[::-1]
-                sh.face(f, 'fascia', [(0, 0), (1, 0), (1, 0.1), (0, 0.1)])
-        # soffit: the folded roof 1.2 m lower, facing down (visible beyond the walls at the tips and roof ends)
-        for i in range(16):
-            for j in range(8):
-                ta, tb = tt[i], tt[i + 1]; pa, pb = aa[j], aa[j + 1]
-                q = [(pa, ta), (pb, ta), (pb, tb), (pa, tb)]
-                pts = [(*W(a, t), zroof(a, t) - 1.2) for a, t in q]
-                uv = [(a / 6.0, t / 6.0) for a, t in q]
-                sh.face_dir(pts[:3], 'soffit', uv[:3], (0, 0, -1)); sh.face_dir([pts[0], pts[2], pts[3]], 'soffit', [uv[0], uv[2], uv[3]], (0, 0, -1))
-    # spine roof with hipped ends: ridge a -2.5..6.3 at hs, corners (s0 / s1, +-T) at the root level
-    ra, rb = hip['ridge_a']
-    tn, ts_ = T - hip['nne'], -(T - hip['ssw'])          # +t = NNE
-    spine_top = [((s0_, ts_), (s1_, ts_), (s1_, tn), (s0_, tn))]
-    corners = {'n': ((s0_, T), (s1_, T), (rb, tn), (ra, tn)), 's': ((s1_, -T), (s0_, -T), (ra, ts_), (rb, ts_))}
-
-    def zsp(a, t):
-        return hs if ts_ <= t <= tn else root
-    # flat spine top between the hip ridge lines (between ts_ and tn)
-    q = [(s0_, ts_), (s1_, ts_), (s1_, tn), (s0_, tn)]
-    pts = [(*W(a, t), hs) for a, t in q]
-    if np.cross(np.array(pts[1]) - np.array(pts[0]), np.array(pts[2]) - np.array(pts[0]))[2] < 0: pts = pts[::-1]
-    sh.face(pts, 'spine_roof', [(p[0] / 6, p[1] / 6) for p in pts])
-    for end, tr in (('n', tn), ('s', ts_)):
-        te = T if end == 'n' else -T
-        # end facet (trapezoid) + two side facets (triangles) from the ridge segment to the end edge / sides
-        facets = [[(s0_, te, root), (s1_, te, root), (rb, tr, hs), (ra, tr, hs)],
-                  [(s1_, te, root), (s1_, tr, hs), (rb, tr, hs)],
-                  [(s0_, te, root), (ra, tr, hs), (s0_, tr, hs)]]
-        for fct in facets:
-            pts = [(*W(a, t), z) for a, t, z in fct]
-            n = np.cross(np.array(pts[1]) - np.array(pts[0]), np.array(pts[2]) - np.array(pts[0]))
-            if n[2] < 0: pts = pts[::-1]
-            sh.face(pts, 'spine_roof', [(p[0] / 6, p[1] / 6) for p in pts])
-    # spine side walls above the cantilever roots (root -> hs) between the hips, + their triangular ends
-    for a_, sg in ((s0_, -1), (s1_, 1)):
-        q = [(*W(a_, ts_), root), (*W(a_, tn), root), (*W(a_, tn), hs), (*W(a_, ts_), hs)]
-        n = np.cross(np.array(q[1]) - np.array(q[0]), np.array(q[3]) - np.array(q[0]))
-        if n[:2] @ (np.array(sl) * sg) < 0: q = q[::-1]
-        sh.face(q, 'spine_wall', [(0, 0), (1, 0), (1, 0.5), (0, 0.5)])
-        # close-out r3 fix 2: the triangular ends under the hip planes (the hips fall from hs at tn / ts_ to the root at the roof
-        # ends; without these the spine was open there and rays met the backs of the spine walls / hip facets: 118 back-face hits)
-        for t_r, t_e in ((tn, T), (ts_, -T)):
-            tri = [(*W(a_, t_r), root), (*W(a_, t_e), root), (*W(a_, t_r), hs)]
-            sh.face_dir(tri, 'spine_wall', [(0, 0), (1, 0), (0, 0.5)], (*(np.array(sl) * sg), 0.0))
-    # close-out r3 fix 2 (verifier v2, pre-existing at LOD0 / LOD1: 878 back-face hits on sb_roof): the spine stretch of the 1.2-m
-    # roof sandwich was open at both roof ends (no fascia between the root-level soffit edge and the hip facets, rays ran inside
-    # it to the backs of the roof faces) and had no underside: a spine soffit at the cantilever-root soffit level and two end
-    # fascias close it
-    qs = [(s0_, -T), (s1_, -T), (s1_, T), (s0_, T)]
-    sh.face_dir([(*W(a, t), root - 1.2) for a, t in qs], 'soffit', [(a / 6.0, t / 6.0) for a, t in qs], (0, 0, -1))
-    for t_end in (-T, T):
-        pa, pb = W(s0_, t_end), W(s1_, t_end)
-        sh.face_dir([(*pa, root - 1.2), (*pb, root - 1.2), (*pb, root), (*pa, root)], 'fascia', [(0, 0), (1, 0), (1, 0.1), (0, 0.1)],
-                    (*(np.array(tl) * np.sign(t_end)), 0.0))
-    # hangar walls: outline clipped 1 m inside the roof tips and the roof ends; top follows the roof (minus 1.2 m)
-    roof_rect = Polygon([W(a0 + 1.0, -T + 1.0), W(a1 - 1.0, -T + 1.0), W(a1 - 1.0, T - 1.0), W(a0 + 1.0, T - 1.0)])
-    WP = orient_all(P.intersection(roof_rect).buffer(0))
-    WP = largest(WP)
-    inv = lambda X, Y: (float(np.array([X, Y]) @ sl), float(np.array([X, Y]) @ tl))
-    wl, dl = MB('sb_walls'), MB('sb_doors')
-    doors = []
-    for a, b, s0 in ring_edges(WP):
-        n, L = edge_normal(a, b)
-        ua, ta_ = inv(*a); ub, tb_ = inv(*b)
-        za = zroof(ua, ta_) - 1.2; zb = zroof(ub, tb_) - 1.2
-        longface = abs(float(n @ sl)) > 0.8
-        if longface and L > 100:
-            # door face: two door bays of 67 m centred on the face, head at door_h [inf / unk]
-            d = (np.array(b) - np.array(a)) / L
-            tm = 0.5 * (ta_ + tb_)
-            s_mid = L / 2 + (0.0 - tm) * (1 if (tb_ - ta_) > 0 else -1)      # face centre at t = 0
-            s_mid = L / 2
-            holes = []
-            for kk in (-1, 0):
-                sA = s_mid + kk * 67.0 + 0.5; sB = sA + 66.0
-                holes.append((sA, sB, 0.0, door_h))
-                doors.append((sA, sB))
-                # door leaves recessed 0.4 m, 8 leaves (joints in the texture: tile 8.375 m)
-                pA = np.array(a) + d * sA - n * 0.4; pB = np.array(a) + d * sB - n * 0.4
-                dl.quad_wall(tuple(pA), tuple(pB), 0.0, door_h, 0.0, door_h, 'hangar_door', 0.0, (66.0 / 8, door_h))
-                dl.face([(*(np.array(a) + d * sA), door_h), (*(np.array(a) + d * sB), door_h), (*pB, door_h), (*pA, door_h)][::-1], 'soffit', [(0, 0), (1, 0), (1, 1), (0, 1)])
-                dl.quad_wall(tuple(np.array(a) + d * sA), tuple(pA), 0.0, door_h, 0.0, door_h, 'hangar_wall', 0, (2, 2))
-                dl.quad_wall(tuple(pB), tuple(np.array(a) + d * sB), 0.0, door_h, 0.0, door_h, 'hangar_wall', 0, (2, 2))
-            # wall with the door holes, top following the roof: split into the part below door_h and a sloped top quad
-            holed_wall(wl, a, b, 0.0, door_h, holes, 'hangar_wall', s0, TILES['hangar_wall'])
-            # wall above the doors up to the folded soffit: one quad per quarter bay (the top follows the folds)
-            m_ = max(1, int(math.ceil(L / (17.25 / 4))))
-            for i in range(m_):
-                p0 = np.array(a) + (np.array(b) - np.array(a)) * i / m_; p1 = np.array(a) + (np.array(b) - np.array(a)) * (i + 1) / m_
-                u0, t0 = inv(*p0); u1, t1 = inv(*p1)
-                z0, z1 = zroof(u0, t0) - 1.2, zroof(u1, t1) - 1.2
-                sa_, sb_ = s0 + L * i / m_, s0 + L * (i + 1) / m_
-                wl.face([(p0[0], p0[1], door_h), (p1[0], p1[1], door_h), (p1[0], p1[1], z1), (p0[0], p0[1], z0)], 'hangar_wall',
-                        [(sa_ / 2, door_h / 2), (sb_ / 2, door_h / 2), (sb_ / 2, z1 / 2), (sa_ / 2, z0 / 2)])
-        else:
-            # end walls (NNE / SSW): sample the roof line every ~8 m
-            m_ = max(1, int(L / 8.0))
-            for i in range(m_):
-                p0 = np.array(a) + (np.array(b) - np.array(a)) * i / m_; p1 = np.array(a) + (np.array(b) - np.array(a)) * (i + 1) / m_
-                u0, t0 = inv(*p0); u1, t1 = inv(*p1)
-                z0, z1 = zroof(u0, t0) - 1.2, zroof(u1, t1) - 1.2
-                if s0_ - 0.5 <= u0 <= s1_ + 0.5 and s0_ - 0.5 <= u1 <= s1_ + 0.5:
-                    z0 = z1 = root - 1.2
-                wl.face([(p0[0], p0[1], 0.0), (p1[0], p1[1], 0.0), (p1[0], p1[1], z1), (p0[0], p0[1], z0)],
-                        'spine_wall' if (s0_ <= 0.5 * (u0 + u1) <= s1_) else 'hangar_wall',
-                        [(0, 0), (1, 0), (1, z1 / 3.6), (0, z0 / 3.6)] if (s0_ <= 0.5 * (u0 + u1) <= s1_) else
-                        [(s0 / 2 + i * L / m_ / 2, 0), (s0 / 2 + (i + 1) * L / m_ / 2, 0), (s0 / 2 + (i + 1) * L / m_ / 2, z1 / 2), (s0 / 2 + i * L / m_ / 2, z0 / 2)])
-    # red obstruction light at the DOF point
-    d0 = LB[k]['dof'][0]
-    rl = np.array(F.L(*d0['world']))
-    ua, tb_ = inv(*rl)
-    ua = min(max(ua, s0_ + 0.5), s1_ - 0.5)
-    rlp = np.array(W(ua, tb_))
-    boxm(dl, rlp, (1, 0), 0.4, 0.4, (hs, hs + 0.5), 'red_light', (1, 1))      # own material: extras.obstruction_light (DOF lighting R)
-    B.shells.append(Part('sb_roof', sh, 'shell', 'pub', 'folded cantilever roofs, spine roof with hipped ends', ['sb_layout', 'sb_roof_bays_obs', 'sb_height_dof']))
-    B.shells.append(Part('sb_walls', wl, 'shell', 'obs', 'hangar walls on the outline, door openings', ['sb_footprint', 'sb_bays']))
-    B.details[0].append(Part('sb_doors', dl, 'detail', 'inf', 'door leaves (8 per bay), red light', ['sb_bays']))
-    B.details[1].append(Part('sb_doors', dl, 'detail', 'inf', 'door leaves, red light', ['sb_bays']))
-    # LOD2 (close-out r3 fix 2, verifier v2: the round-1 LOD2 stopped its walls at the tip eave ht - 1.2 under a roof rising to the
-    # root and a spine roof floating at hs - open gables, a 1.2-m eave slit and a 1.5-m spine slit, see-through from every side):
-    # a closed coarse solid as LOD0 - plane cantilever roofs with a 1.2-m fascia and a soffit, the flat spine roof with its side and
-    # end walls from the soffit up, and the outline walls up to the soffit (top sampled along every edge, split at the spine lines)
-    cm2 = MB('sb_L2')
-    RT = 1.2                                                  # roof depth (fascia / soffit), as LOD0
-
-    def z2(a, t):
-        """LOD2 roof top: the cantilever planes (no folds) root -> tip, the flat spine at hs."""
-        if s0_ <= a <= s1_: return hs
-        f = (s0_ - a) / (s0_ - a0) if a < s0_ else (a - s1_) / (a1 - s1_)
-        return root + (ht - root) * min(1.0, max(0.0, f))
-
-    def soff2(a, t):
-        """LOD2 underside: the cantilever soffits, the spine underside at root - RT."""
-        return root - RT if s0_ <= a <= s1_ else z2(a, t) - RT
-    for side in (-1, 1):
-        aa = (s0_, a0) if side < 0 else (s1_, a1)
-        q = [(aa[0], -T), (aa[1], -T), (aa[1], T), (aa[0], T)]
-        top = [(*W(a, t), root if a == aa[0] else ht) for a, t in q]
-        cm2.face_dir(top, 'hangar_roof', [(0, 0), (1, 0), (1, 1), (0, 1)], (0, 0, 1))
-        cm2.face_dir([(x, y, z - RT) for x, y, z in top], 'soffit', [(0, 0), (1, 0), (1, 1), (0, 1)], (0, 0, -1))
-        # fascia: tip edge and the two roof-end edges (outward)
-        out_tip = np.array([*(np.array(sl) * side), 0.0])
-        e = [(*W(aa[1], -T), ht), (*W(aa[1], T), ht)]
-        cm2.face_dir([(e[0][0], e[0][1], ht - RT), (e[1][0], e[1][1], ht - RT), e[1], e[0]], 'fascia', [(0, 0), (1, 0), (1, 0.1), (0, 0.1)], out_tip)
-        for t_end in (-T, T):
-            p1 = (*W(aa[0], t_end), root); p2 = (*W(aa[1], t_end), ht)
-            cm2.face_dir([(p1[0], p1[1], root - RT), (p2[0], p2[1], ht - RT), p2, p1], 'fascia', [(0, 0), (1, 0), (1, 0.1), (0, 0.1)],
-                         np.array([*(np.array(tl) * np.sign(t_end)), 0.0]))
-    q = [(*W(s0_, -T), hs), (*W(s1_, -T), hs), (*W(s1_, T), hs), (*W(s0_, T), hs)]
-    cm2.face_dir(q, 'spine_roof', [(0, 0), (1, 0), (1, 1), (0, 1)], (0, 0, 1))
-    cm2.face_dir([(x, y, root - RT) for x, y, _ in q], 'soffit', [(0, 0), (1, 0), (1, 1), (0, 1)], (0, 0, -1))
-    # spine side walls (root -> hs, the step above the cantilever roots) and spine end walls (spine underside -> hs)
-    for a_, sg in ((s0_, -1), (s1_, 1)):
-        pa, pb = W(a_, -T), W(a_, T)
-        cm2.face_dir([(*pa, root), (*pb, root), (*pb, hs), (*pa, hs)], 'spine_wall', [(0, 0), (1, 0), (1, 0.5), (0, 0.5)],
-                     np.array([*(np.array(sl) * sg), 0.0]))
-    for t_end in (-T, T):
-        pa, pb = W(s0_, t_end), W(s1_, t_end)
-        cm2.face_dir([(*pa, root - RT), (*pb, root - RT), (*pb, hs), (*pa, hs)], 'spine_wall', [(0, 0), (1, 0), (1, 0.5), (0, 0.5)],
-                     np.array([*(np.array(tl) * np.sign(t_end)), 0.0]))
-    # outline walls up to the underside, sampled every ~8 m and split where an edge crosses a spine line
-    for a, b, s0 in ring_edges(orient_all(WP.simplify(0.8))):
-        ua, ta_ = inv(*a); ub, tb_ = inv(*b)
-        L = math.hypot(b[0] - a[0], b[1] - a[1])
-        cuts = {0.0, 1.0} | {i / max(1, int(L / 8.0)) for i in range(1, max(1, int(L / 8.0)))}
-        for asp in (s0_, s1_):
-            if (ua - asp) * (ub - asp) < 0: cuts.add((asp - ua) / (ub - ua))
-        cuts = sorted(cuts)
-        for f0, f1 in zip(cuts[:-1], cuts[1:]):
-            if f1 - f0 < 1e-6: continue
-            p0 = np.array(a) + (np.array(b) - np.array(a)) * f0; p1 = np.array(a) + (np.array(b) - np.array(a)) * f1
-            um = ua + (ub - ua) * 0.5 * (f0 + f1)          # (the piece lies on one side of a spine line: its side decides)
-            def zz(f, um=um):
-                u_, t_ = ua + (ub - ua) * f, ta_ + (tb_ - ta_) * f
-                if s0_ <= um <= s1_: return root - RT
-                return z2(min(u_, s0_) if um < s0_ else max(u_, s1_), t_) - RT
-            cm2.quad_wall(tuple(p0), tuple(p1), 0.0, zz(f0), 0.0, zz(f1), 'hangar_wall', s0 + L * f0, (2, 2))
-    boxm(cm2, rlp, (1, 0), 0.4, 0.4, (hs, hs + 0.5), 'red_light', (1, 1))     # the DOF red light in every LOD (review r1)
-    B.coarse.append(Part('sb_L2', cm2, 'coarse', 'pub', 'Superbay (coarse)', ['sb_layout']))
-    B.footprint_w = F.wpoly(Polygon([W(a0, -T), W(a1, -T), W(a1, T), W(a0, T)])); B.top = hs + 0.5
-    B.anchors = dict(spine_top=round(hs, 3), root=round(root, 3), tip=ht, fold=fold, a=[a0, s0_, s1_, a1], t=[-T, T], hips=hip, door_head=door_h,
-                     doors_s=[[round(x, 2) for x in d] for d in doors], red_light_local=[round(float(rlp[0]), 2), round(float(rlp[1]), 2)],
-                     walls_area=round(WP.area, 1))
-    return B
-
-
-# ================================================================================================ United MOC
-MOC_LEAN = 0.315        # North-Field NAIP relief lean, m east per m of height (0.30-0.33 from shadows at the CAC / LTP 1,
-#                         docs/drawings/buildings/README.md 'north' model) [inf]: the imaged roofs are shifted back by it
-BARREL_EAVE, BARREL_RISE = 14.0, 10.0    # barrel-vault hangars: no height source (no DOF) -> placeholders [unk]
-
-
-def moc():
-    """United MOC (BL-02 D, BL-03 row 4): the large hangar block from its IMAGED roof corners (relief NOT removed on the
-    sheets) shifted back west by the North-Field lean x its height [inf]; three parts along the block (steps at z -1945 /
-    -1885 [obs]) at the DOF heights inside them [pub points, extents inf]; the two barrel-vault hangars south of it (imaged
-    156 x 90 m [obs]) at placeholder heights [unk]."""
-    k = 'united_moc'
-    L = MOC['moc_large_hangar']; Bh = MOC['moc_barrel_hangars']
-    mr = L['min_rect']; W_ = mr['length_m']
-    hs = {d['oas']: d for d in L['dof']}
-    hmean = float(np.mean([d['agl_m'] for d in L['dof']]))
-    shift = np.array([-MOC_LEAN * hmean, 0.0])
-    corners = np.array(L['corners_imaged'], float) + shift
-    c = np.array(mr['centre'], float) + shift
-    B = Bldg(k, 'United Airlines MOC: large hangar block + barrel-vault hangars', c[0], c[1], 'obs',
-             ['moc_identity', 'moc_large_hangar', 'moc_large_hangar_h', 'moc_barrel_hangars', 'moc_other_dof'],
-             dict(large_plan=dim('imaged roof corners shifted %.1f m west (lean %.3f x %.1f m)' % (-shift[0], MOC_LEAN, hmean), 'inf', 'BL-02 D (imaged, +-3 m)'),
-                  parts=dim({o: d['agl_m'] for o, d in hs.items()}, 'pub', 'DOF 1A points; part extents inf'),
-                  barrel=dim(dict(eave=BARREL_EAVE, crown=BARREL_EAVE + BARREL_RISE), 'unk', 'no DOF / no source: placeholders')),
-             inferred=['footprint = imaged roof - North-Field lean x mean DOF height (%.1f m)' % hmean, 'part extents between the imaged roof steps',
-                       'corrugated metal walls, flat roofs, 1-m parapet', 'barrel hangars: two vaults spanning N-S (shading), axes E-W'],
-             unknown=['section heights between the DOF points', 'barrel hangar heights (placeholders %.0f / %.0f m)' % (BARREL_EAVE, BARREL_EAVE + BARREL_RISE),
-                      'hangar doors (positions / sizes)'],
-             not_modelled=['hangar doors (not verified)', 'other MOC buildings (DOF 107 / 92 / 79 / 75 / 74 / 70 ft, not identified)'])
-    F = B.F
-    ax = hdg_vec(mr['long_side_heading_deg'])
-    u_of = lambda p: float((np.asarray(p, float) - c) @ ax) + W_ / 2
-    big = Polygon(corners)
-    ua = u_of((c[0], -1945.0)); ub = u_of((c[0], -1885.0))
-    parts = [(0.0, ua, hs['06-035290']), (ua, ub, hs['06-035289']), (ub, W_ + 5, hs['06-035288'])]
-    sh = MB('moc_large')
-    out_parts = []
-    bn = np.array([ax[1], -ax[0]])
-    for u0, u1, d in parts:
-        strip = Polygon([c + ax * (u0 - W_ / 2 - (5 if u0 == 0 else 0)) - bn * 200, c + ax * (u1 - W_ / 2) - bn * 200,
-                         c + ax * (u1 - W_ / 2) + bn * 200, c + ax * (u0 - W_ / 2 - (5 if u0 == 0 else 0)) + bn * 200])
-        q = orient_all(big.intersection(strip))
-        if q.is_empty: continue
-        Q = F.poly(q)
-        h = d['agl_m']
-        walls(sh, Q, 0.0, h, 'moc_wall', TILES['moc_wall'])
-        ring, inner = ring_band(Q, 0.4)
-        cap(sh, ring, h, 'coping', 1.0)
-        for qq in polys(inner):
-            for r in rings_of(qq):
-                for i in range(len(r)):
-                    sh.quad_wall(r[(i + 1) % len(r)], r[i], h - 1.0, h, h - 1.0, h, 'coping', 0, (3, 3))
-            cap(sh, qq, h - 1.0, 'moc_roof', 8.0)
-        out_parts.append(dict(oas=d['oas'], top=d['agl_m'], u=[round(u0, 1), round(min(u1, W_), 1)], area=round(q.area, 1)))
-    B.shells.append(Part('moc_large', sh, 'shell', 'pub', 'large hangar block: three parts at the DOF heights', ['moc_large_hangar', 'moc_large_hangar_h']))
-    # barrel-vault hangars: split the imaged rectangle into a north and a south bay (vault axis E-W, arch spanning N-S)
-    hb = BARREL_EAVE + BARREL_RISE
-    bc = np.array(Bh['corners_imaged'], float) + np.array([-MOC_LEAN * (BARREL_EAVE + 0.6 * BARREL_RISE), 0.0])
-    bb = Polygon(bc)
-    zc = bb.centroid.y
-    br = MB('moc_barrel')
-    vaults = []; vault_geo = []
-    for zA, zB in ((bb.bounds[1], zc), (zc, bb.bounds[3])):
-        q = orient_all(bb.intersection(shapely.box(bb.bounds[0] - 5, zA, bb.bounds[2] + 5, zB)))
-        Q = F.poly(q)
-        mrq = np.array(Q.minimum_rotated_rectangle.exterior.coords)[:4]
-        e0, e1 = mrq[1] - mrq[0], mrq[2] - mrq[1]
-        if abs(e0[0]) < abs(e1[0]): mrq = np.roll(mrq, -1, axis=0); e0, e1 = mrq[1] - mrq[0], mrq[2] - mrq[1]
-        Lx, Wy = float(np.hypot(*e0)), float(np.hypot(*e1)); ux, uy = e0 / Lx, e1 / Wy
-        o0 = mrq[0]
-        nseg = 12
-        prof = [(Wy * i / nseg, BARREL_EAVE + BARREL_RISE * math.sin(math.pi * i / nseg)) for i in range(nseg + 1)]
-        for i in range(nseg):
-            (y0, z0), (y1, z1) = prof[i], prof[i + 1]
-            qd = [(*(o0 + uy * y0), z0), (*(o0 + ux * Lx + uy * y0), z0), (*(o0 + ux * Lx + uy * y1), z1), (*(o0 + uy * y1), z1)]
-            n = np.cross(np.array(qd[1]) - np.array(qd[0]), np.array(qd[2]) - np.array(qd[0]))
-            if n[2] < 0: qd = qd[::-1]
-            br.face(qd, 'barrel_roof', [(0, y0 / 4), (Lx / 4, y0 / 4), (Lx / 4, y1 / 4), (0, y1 / 4)], smooth=True, grp='barrel%d' % len(vaults))
-        # long walls (N / S) to the eave, gable walls (E / W) up to the arch
-        for (pa, pb) in ((o0, o0 + ux * Lx), (o0 + ux * Lx + uy * Wy, o0 + uy * Wy)):
-            n_, _ = edge_normal(pa, pb)
-            if Q.contains(Point(*(0.5 * (pa + pb) + n_ * 1.0))): pa, pb = pb, pa
-            br.quad_wall(tuple(pa), tuple(pb), 0.0, BARREL_EAVE, 0.0, BARREL_EAVE, 'moc_wall', 0, TILES['moc_wall'])
-        for xg in (0.0, Lx):
-            pts = [(*(o0 + ux * xg + uy * y), z) for y, z in prof] + [(*(o0 + ux * xg + uy * Wy), 0.0), (*(o0 + ux * xg), 0.0)]
-            ring2 = [(p[0], p[1]) for p in pts]
-            # fan the gable from the bottom centre
-            cb = (*(o0 + ux * xg + uy * Wy / 2), 0.0)
-            for i in range(nseg):
-                tri = [cb, pts[i], pts[i + 1]]
-                n = np.cross(np.array(tri[1]) - np.array(tri[0]), np.array(tri[2]) - np.array(tri[0]))
-                outd = -ux if xg == 0.0 else ux
-                if n[:2] @ outd < 0: tri = tri[::-1]
-                br.face(tri, 'moc_wall', [(0, 0), (1, 0), (1, 1)])
-            for tri in ([cb, pts[0], (*(o0 + ux * xg), 0.0)], [cb, (*(o0 + ux * xg + uy * Wy), 0.0), pts[nseg]]):
-                n = np.cross(np.array(tri[1]) - np.array(tri[0]), np.array(tri[2]) - np.array(tri[0]))
-                outd = -ux if xg == 0.0 else ux
-                if n[:2] @ outd < 0: tri = tri[::-1]
-                br.face(tri, 'moc_wall', [(0, 0), (1, 0), (1, 1)])
-        vaults.append(dict(L=round(Lx, 1), span=round(Wy, 1), eave=BARREL_EAVE, crown=hb))
-        vault_geo.append((o0, ux, uy, Lx, Wy))
-    B.shells.append(Part('moc_barrel', br, 'shell', 'obs', 'two barrel-vault hangars (plan obs imaged; heights unk placeholders)', ['moc_barrel_hangars']))
-    cm2 = MB('moc_L2')
-    for u0, u1, d in parts:
-        strip = Polygon([c + ax * (u0 - W_ / 2 - (5 if u0 == 0 else 0)) - bn * 200, c + ax * (u1 - W_ / 2) - bn * 200,
-                         c + ax * (u1 - W_ / 2) + bn * 200, c + ax * (u0 - W_ / 2 - (5 if u0 == 0 else 0)) + bn * 200])
-        q = orient_all(big.intersection(strip))
-        if not q.is_empty: stack_coarse(cm2, F.poly(q), d['agl_m'], 'moc_wall', 'moc_roof', deck=d['agl_m'] - 1.0, thk=0.4)
-    for o0, ux, uy, Lx, Wy in vault_geo:                     # coarse barrels (6 facets) to the crown (review r1: LOD2 kept the eave + 0.7 rise)
-        prof = [(Wy * i / 6, BARREL_EAVE + BARREL_RISE * math.sin(math.pi * i / 6)) for i in range(7)]
-        for i in range(6):
-            (y0, z0), (y1, z1) = prof[i], prof[i + 1]
-            cm2.face_dir([(*(o0 + uy * y0), z0), (*(o0 + ux * Lx + uy * y0), z0), (*(o0 + ux * Lx + uy * y1), z1), (*(o0 + uy * y1), z1)],
-                         'barrel_roof', [(0, 0), (1, 0), (1, 1), (0, 1)], (*(uy * (Wy / 2 - 0.5 * (y0 + y1)) * 0.0 + 0.0 * ux), 1.0))
-        for (pa, pb) in ((o0, o0 + ux * Lx), (o0 + ux * Lx + uy * Wy, o0 + uy * Wy)):
-            cen = o0 + ux * Lx / 2 + uy * Wy / 2; mid = 0.5 * (pa + pb)
-            cm2.face_dir([(*pa, 0.0), (*pb, 0.0), (*pb, BARREL_EAVE), (*pa, BARREL_EAVE)], 'moc_wall', [(0, 0), (1, 0), (1, 1), (0, 1)], (*(mid - cen), 0.0))
-        for xg, sg in ((0.0, -1), (Lx, 1)):
-            pts = [(*(o0 + ux * xg + uy * y), z) for y, z in prof] + [(*(o0 + ux * xg + uy * Wy), 0.0), (*(o0 + ux * xg), 0.0)]
-            cm2.face_dir(pts, 'moc_wall', [(0, 0)] * len(pts), (*(ux * sg), 0.0))
-    B.coarse.append(Part('moc_L2', cm2, 'coarse', 'obs', 'MOC (coarse)', ['moc_large_hangar']))
-    B.footprint_w = unary_union([big, bb]); B.top = max(d['agl_m'] for d in L['dof'])
-    B.anchors = dict(shift_large=[round(float(shift[0]), 2), 0.0], parts=out_parts, barrel_shift=round(-MOC_LEAN * (BARREL_EAVE + 0.6 * BARREL_RISE), 2),
-                     vaults=vaults, imaged_corners=L['corners_imaged'])
-    return B
-
-
 # ================================================================================================ assembly
 TAIL_WALK_W = 1.6   # emergency walkway beside each single-track trough east of the Garage A station: ~1.5-2 m wide with a galvanised
 #                     cable rail on its open edge [obs l1 (the camera's track); the other track by symmetry inf] (review r2, finding 1)
@@ -2495,7 +1851,7 @@ def build_all(only=None):
     """-> (buildings, airtrain tiles, airtrain info, level field)."""
     fns = [('central_garage', central_garage), ('garage_a', lambda: garage_ag('garage_a')), ('garage_g', lambda: garage_ag('garage_g')),
            ('ltp_garage_1', ltp1), ('ltp_garage_2', ltp2), ('rental_car_center', rcc), ('grand_hyatt', hyatt), ('cac', cac),
-           ('superbay', superbay), ('united_moc', moc)]
+           ] + LU.builders()
     out = []
     for k, f in fns:
         if only and k not in only and 'airtrain' not in only: continue
@@ -2505,6 +1861,7 @@ def build_all(only=None):
     gA = by.get('garage_a') or garage_ag('garage_a')
     gG = by.get('garage_g') or garage_ag('garage_g')
     clip = [AT.ITB_OUTLINE, gA.body_w.difference(gA.blk_w) if not gA.blk_w.is_empty else gA.body_w]   # r1: the guideway runs through the station-block hall
+    clip.append(LU.facility_clip())
     bart_fp = bart_footprint(gG)
     outlines = [b.footprint_w for b in out if b.footprint_w is not None] + [gA.body_w, gG.body_w, AT.ITB_OUTLINE, bart_fp] + \
                [Polygon(r).buffer(0) for r in D.complex_rings()] + [sfom_union('Central Parking Garage'), sfom_union('Rental Car Center')]

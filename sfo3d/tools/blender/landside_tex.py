@@ -224,6 +224,13 @@ def make_all(out):
     mull = (_dist(u, 1.5) < 0.04).astype(float) * win
     col = mix((206, 204, 196), (44, 52, 58), win) * (1 - 0.5 * mull[..., None])
     T['ls_c_spine'] = _rgb_png(col, P('ls_c_spine'))
+    # --- shop walls of the maintenance base (12 x 6 m): light cladding with 1.2-m sheets, concrete base 0.9 m, one window strip per storey [inf]
+    u, v = _grid(512, 256, 12.0, 6.0)
+    win = ((v > 3.3) & (v < 4.7) & (_dist(u, 12.0, 0.0) > 0.7)).astype(float)
+    mull = (_dist(u, 1.5) < 0.05).astype(float) * win; base = (v < 0.9).astype(float); joint = (_dist(u, 1.2) < 0.03).astype(float) * (1 - win) * (1 - base)
+    col = mix((206, 203, 192), (54, 64, 70), win); col = mix(col, (150, 147, 139), base) if np.ndim(col) == 1 else col * (1 - base[..., None]) + np.array([150, 147, 139.0])[None, None, :] * base[..., None]
+    col = col * (1 - joint[..., None] * 0.18) * (1 - mull[..., None]) + np.array([190, 190, 184.0])[None, None, :] * mull[..., None]
+    T['ls_c_shop'] = _rgb_png(col + 3 * _noise(512, 256, 12, 13)[..., None], P('ls_c_shop'))
     return T
 
 

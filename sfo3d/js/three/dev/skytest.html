@@ -60,7 +60,7 @@ try {
   const N = 16, pos = [], idx = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) pos.push(i / N * 2 - 1, 0, j / N * 2 - 1);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); pg.setIndex(idx);
-  layers.forEach((l, k) => { if (!l.slab) return; for (const top of [false, true]) { const m = new THREE.Mesh(pg, sky.cloudSlabMaterial(k, top, centre)); m.frustumCulled = false; m.renderOrder = 5; S.add(m); planes++; } });
+  sky.sheets.forEach((l, k) => { if (!l.slab) return; for (const top of [false, true]) { const m = new THREE.Mesh(pg, sky.cloudSlabMaterial(k, top, centre)); m.frustumCulled = false; m.renderOrder = 5; S.add(m); planes++; } });
   const rain = new Rain(20000, { depthNode: E.depthNode, colorNode: E.sceneColorNode || null }); E.fxScene.add(rain.mesh);
   // light sprites with the per-sprite occlusion test and depth-fraction aureoles (lights.js, review round 2)
   const spr = new Sprites(64, { depthNode: E.depthNode, expo: E.expo, night: TSL.uniform(1), slopeTaps: q.get('tier') === 'low' ? 2 : 4 }); E.fxScene.add(spr.mesh);

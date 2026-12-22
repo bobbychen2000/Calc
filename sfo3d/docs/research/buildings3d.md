@@ -286,7 +286,10 @@ patched. tower3d_verify **110 / 110** (F2 and F1), glTF-Validator 0 errors, geom
 <!-- tower:end -->
 
 <!-- landside:begin (tools/blender/build_landside.py; numbers from out/buildings3d/landside_verify.json) -->
-## Landside: garages, AirTrain, Grand Hyatt, RCC, CAC, Superbay, United MOC (key `landside`, 5 Nov 2026)
+## Landside: garages, AirTrain, Grand Hyatt, RCC, CAC, Superbay, United MOC (key `landside`, 5 Nov 2026; west side measured again 22 Dec 2026)
+
+**The AirTrain west of the terminals, the Long-Term Parking garages, the Rental Car Center, the CAC, the hangars and the United maintenance base were rebuilt from lidar
+on 22 Dec 2026: see "Measured rebuild of the west side" at the end of this section. Numbers for these buildings in the text between are history.**
 
 ```bash
 flock out/.heavy.lock python3 tools/blender/build_landside.py     # ~2 min: geometry, textures, NAIP colours, 3 AO bakes, export, verify, manifest
@@ -513,6 +516,61 @@ faces.
 | v5 | landside drawing requests and the AirTrain wye not on BL-01..03 | partly (recorded, not drawn) | BL-03 states each not-drawn item as a NOT DRAWN note, with its 3-D source and tag (`draw_landside.fix2_notes`, 9 notes), and labels the old drum-ring line SUPERSEDED. The items: station block, BART station plan / levels, RCC rake / platform 8.84, drum towers, CG rims / lobes, NE rotunda / penthouse, walkways east of the station, BART band / colonnade, the AirTrain wye west of x -1592. The records are in `closeout_r3_fix2.v5.sheet_requests`. buildings-10 stays **partly**. |
 | v8 | landside glass carried the baked AO as glTF occlusion (7 of 8) | fixed | One glass AO rule for all four assets: `build_landside` links no glTF occlusion on a glass material. station_glass@B/C, glass_bart@B/C, glass_hyatt@B/C and glass_band@B: 7 -> **0** (landside_lod2 0 of 3). |
 | v9 | pier-cap test on every third vertex | fixed | verify_landside measures pier caps / bents on the pier FACES over the roadways.glb deck faces (35 overlaps): min **12.40 m**; column feet on carriageways / decks 0. The independent ray test is now a verify gate (above). |
+
+### Measured rebuild of the west side (22 Dec 2026; `manifest.json#landside.v6`)
+
+This section replaces what the text above says about the AirTrain west of the terminals, the long-term parking garages, the Rental Car Center and CAC
+heights, the Superbay, the MOC and the vault hangars. The rows on the Central Garage, Garages A / G, the Grand Hyatt and the BART station still hold.
+
+**Why.** In the v5 films the AirTrain ended in mid-air beside the Long-Term Parking garages and again at the maintenance yard, the hangars had no
+doors, the vault gables showed a triangle fan, and the United maintenance base was a set of plain boxes.
+
+**Sources.**
+
+| Quantity | Source | Tag |
+|---|---|---|
+| heights, roof shapes, track levels, station roofs | USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain), fetched by `landside_lidar_fetch.py`, measured by `landside_lidar_measure.py` and `landside_sections.py` | obs |
+| building outlines, AirTrain tracks | OpenStreetMap (ODbL), `landside_osm.json` (queries, date and SHA-256 inside); SFO Museum outlines moved by the measured offset (1.25, 0.5) m | obs |
+| roof tones, PV rows, door leaves of the MOC, rib and lead-in lines | NAIP 2024 (public domain), albedo = NAIP x 0.57 | obs |
+| door head heights, leaf widths at the Superbay and Building 15, wall cladding, window bands, column spacing, deck structure, shape of roof plant | our reading; no elevation photo with a scale | inf |
+
+**What is modelled.**
+
+| Part | Geometry |
+|---|---|
+| AirTrain, x < -1745 | deck, pads and guide rail on the 27 OSM track ways at the lidar level (7.6-22.0 m above grade); a bent every 27 m of track, off every road; closed end faces and underside |
+| Long-Term Parking terminus | station on its own columns: track deck 13.5 m, platform 15.1 m, eaves 18.1 m, roof 19.5 m, skylight, link bridge to the garage; both tracks end 0.25 m from the OSM track end |
+| Maintenance yard | the spur fans out to every OSM track end; five tracks run into the maintenance facility (OSM 155878480, 13.4 and 16.0 m) through portals |
+| Superbay | eight folded plates per side (ridges 28.2 m at the tip to 37.5 m at the root, valleys almost level at 27 m), spine trough with plant pits, 2 x 66-m door bays per long face, 8 leaves each on two tracks, track beam above; the red light at the DOF height of 135 ft |
+| MOC | two ridged bays (36.0 / 35.1 m), core 38.8 m, 11.5-m leaves on three tracks under a 250-m beam on the WSW face |
+| Vault hangars | circular arcs (radius 42 m, crown 15.45 m), gables as vertical strips, doors with a raised tail slot in both ends |
+| United buildings 84, 15, 68, technical operations, test cells, shops; two cargo buildings; Coast Guard hangar | 170 roof sections from a regression tree on the lidar surface inside the OSM outlines, parapets, 468 roof plant boxes; Building 15 with four door rows and its sawtooth roof |
+| Long-Term Parking garages | deck heights, two helices, the light well, six PV canopy rows with their measured tilt, the bridge between the garages |
+
+**Checks** (`landside_checks.py`, run by `verify_landside.py`; it reads the exported GLB only, never the builder):
+roof = lidar on a 4-m grid within 0.8 m at LOD0, LOD1 and LOD2 (Long-Term Parking 97-98 %, Rental Car Center 96 %, CAC 98 %, Superbay 93 %, MOC and vaults 92-93 %, facility 99-100 %, United buildings 97-100 %, western shops 90 %, cargo and Coast Guard 98-100 % of the grid points); plans against the OSM outlines; every connected part of the whole asset reaches the ground;
+track ends reached, closed and carried by a column within 12 m; door area per face and LOD; metalness 0 and albedo 0.55-0.70 for painted cladding.
+370 checks, 0 failed (22 Dec 2026). LOD2 leaves out roof plant below 90 m2, so four LOD2 tops are 2.4-3.6 m below LOD0 (`b3d_lod2_check.py`: at_facility, ual_b15, ual_shops_n, uscg).
+
+**Cost** (full tier): per LOD summed over all landside units, asset before -> after
+
+| LOD | building triangles | parked-car triangles | draws |
+|---|---|---|---|
+| 0 | 170,484 -> 190,250 | 166,010 -> 146,608 | 402 -> 578 |
+| 1 | 96,440 -> 115,646 | 70,642 -> 62,384 | 362 -> 541 |
+| 2 | 24,762 -> 34,990 | 0 | 127 -> 240 |
+
+24 -> 35 units, `landside.glb` 22.5 -> 25.6 MB, unit files 24 MB in total (loaded per unit within 1,400 m). The same frame with and without the landside group, 960 x 540 on software GL
+(4 threads, median of 4 frames, machine shared with other jobs, so differences below 0.2 s say nothing): Long-Term Parking view 2.54 s before (1.99 s without landside),
+2.43 s after (2.14 s without); Superbay view 2.68 s before (2.62 s), 2.82 s after (2.79 s); after only: United base from the air 2.63 s (2.83 s), MOC apron 1.06 s (1.08 s),
+vault hangars 2.05 s (1.91 s). The rebuild does not make the frame slower within that noise.
+
+
+**Known differences from the lidar, not changed here.** The Central Garage roof deck is 14 m too high: 23.6 m in the model (from "81 ft" [pub], definition
+unknown), 9.5 m above grade in the lidar. The AirTrain ring, the roadways and the terminal bridges are fitted to the high version, so correcting it is a
+separate step. The roof decks of Garages A and G are 1.8 and 3.7 m below the lidar.
+
+**Not modelled.** The West Field cargo and office buildings (`scene_not_modelled`), the ground tracks of the hangar doors, the interiors of the garages.
 
 <!-- landside:end -->
 

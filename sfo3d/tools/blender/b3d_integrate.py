@@ -199,7 +199,8 @@ LANE_SERVE_M = 45.0
 # walkway roof); the facade crossing allowed: the first WALK_ENTRY_M of the walkway from its start (tools/stands/geom.py walk)
 WALK_BAND = (4.2, 8.6); DRUM_BAND = (0.3, 8.6); WALK_ENTRY_M = 2.5
 # landside nodes that are hangars (aircraft may stand inside: js/live/ground.js buildingGrid skips kind 'hangar')
-HANGARS = {'superbay', 'united_moc'}  # the MOC node holds the large hangar block + barrel-vault hangars (manifest)
+HANGARS = {'superbay', 'united_moc', 'ual_b15', 'uscg'}  # the MOC node holds the large hangar block + barrel-vault hangars (manifest); Building 15: aircraft stand with
+# the nose inside its east doors (NAIP 2024); uscg: the Coast Guard main hangar
 CT = {5126: ('f', 4), 5125: ('I', 4), 5123: ('H', 2), 5121: ('B', 1), 5122: ('h', 2), 5120: ('b', 1)}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
@@ -787,6 +788,8 @@ def plausibility(F, TR, rep, log):
     try:
         import landside_r1_measure as LRM
         obs_ref[('landside', 'bart_station')] = (LineString(LRM.BART_NORTH), 'NAIP 2024 north wall line (landside_r1_measure.BART_NORTH, +-2 m)')
+        LW = json.load(open(os.path.join(HERE, 'landside_osm.json')))['ways']
+        obs_ref[('landside', 'uscg')] = (Polygon(LW['155793242']['pts']), 'OSM way 155793242, confirmed by the 3DEP lidar roof edge')
     except Exception as ex: log('  taxilane: observed BART wall line unavailable (%s)' % ex)
     for (g, u), v in dmin.items():
         if v['margin_m'] < 0:

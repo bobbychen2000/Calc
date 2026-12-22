@@ -134,8 +134,11 @@ def city_checks(check):
     hd = SC['head'].reshape(-1, 5); ch = SC['chunks'].reshape(-1, 5); xz = SC['xz'].reshape(-1, 2) / 10.; h = v = 0; P = []
     for c in ch:
         for _ in range(c[2]): f = hd[h]; q = xz[v:v + f[2]].mean(0); P.append((HC['x0'] + c[0] * HC['chunk'] + q[0], HC['z0'] + c[1] * HC['chunk'] + q[1], f[0] >> 15, f[0] & 15)); h += f[0] >> 5 & 1023; v += f[2]
-    P = np.array(P); inside = contains_xy(airport_land().buffer(-15), P[:, 0], P[:, 1]); own = shapely.STRtree([g for n, g in airport_buildings()]); q = shapely.points(P[inside & (P[:, 3] != 5), :2]); dup = len(own.query(q, 'intersects')[0])
-    check('buildings inside the airport: all flagged, none on a building with its own model (roof units: js/three/city.js skips them there)', P[inside, 2].all() and dup == 0, f'{int(inside.sum())} solids inside, {len(P)} in all, sections read to the end: {h == len(hd) and v == len(xz)}')
+    P = np.array(P); inside = contains_xy(airport_land().buffer(-15), P[:, 0], P[:, 1]); own = shapely.STRtree([g for n, g in airport_buildings()]); q = P[inside & (P[:, 3] != 5), :2]; hit = np.unique(own.query(shapely.points(q), 'intersects')[0])
+    # city.js leaves out, when it loads, every solid whose middle lies on a building with its own model (modelled(): asset rings, boxes of the landside units); what it would still draw twice is a fault
+    I = js_data('data/buildings3d/integration.js', 'B3D_INTEGRATION'); skipped = shapely.union_all([Polygon(r[0]).buffer(0) for r in I['physics']['rings']] + [box(u['box'][0], u['box'][2], u['box'][3], u['box'][5]) for u in I['units']['landside'] if not u['unit'].startswith('airtrain')])
+    twice = hit[~contains_xy(skipped, q[hit, 0], q[hit, 1])] if len(hit) else hit; dup = len(twice)
+    check('buildings inside the airport: all flagged, none drawn on a building with its own model (js/three/city.js skips those)', P[inside, 2].all() and dup == 0, f'{int(inside.sum())} solids inside, {len(hit)} on own models and skipped by the page, {dup} drawn twice, {len(P)} in all, sections read to the end: {h == len(hd) and v == len(xz)}')
     L = json.load(open(os.path.join(OUT, 'land.json'))); cem = [(t.get('name'), g) for t, g, i in polys('landuse') if t.get('landuse') == 'cemetery' or t.get('amenity') == 'grave_yard'] if osm('landuse') else []
     im = {}; out = []
     def look(x, z):
