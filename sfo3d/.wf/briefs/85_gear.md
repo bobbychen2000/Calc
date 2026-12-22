@@ -37,3 +37,10 @@ Finish: `sfo3d/gear_review/result.md` with pictures (JPEG, under 300 kB each), w
 - **787:** the braces swing as stiff bars and end up to 1.28 m above the wing; the nose leg crosses its own doors (they must wait for the leg). Split the braces off the leg.
 - Hongqiao's `rig.js` finds parts by the triangle count of their pieces; on the new `b77w.sfom` it finds 0 wheels and 0 fans. Take its motion, not its search; ours is `findWheels` / `findFans` in `js/anim/wheelspin.js`.
 - The measuring scripts of the comparison were throwaway ones; write the crossing count and the open-area count into `tools/models/test_gear_rig.mjs`.
+
+## Added 21:49Z: Hayward's vote (`git show origin/claude/hwd-live-3d:hwd3d/docs/shared_parts/VOTES.md`, 21:44Z) has sources for three open points; read the documents yourself before you mark them obs
+- **Truck of the 777-300:** UAE final report AIFN/0008/2016 (skybrary.aero bookshelf 3632.pdf), page 20: for landing the rear wheels hang 13 degrees low; **for the retraction the truck tilts 5 degrees the other way.** So: 13 degrees after lift-off, then to 5 degrees nose down before the legs swing (if the model's well does not take it, level, and say so).
+- **Belly doors:** hinge at the inboard edge, confirmed by a photograph of a 777-200 (FlightAware photo page 223323: both doors hang beside the keel). Your e0da7508 was counted again by Hayward: 0 crossings, belly of the 787 shut. Well done; nothing to change there.
+- **Speedbrake lever** on landing: 1.5 s to fully up (same page of the report); ours is 1.2 s.
+- **Flap angles:** NASA CR-4746, printed page 59: 777 main 43 inboard and 38 outboard, aft flap 67 total; slats 35 inboard, 31.6 outboard; "very little Fowler motion at typical takeoff flap angles of 5 to 15 degrees": our 75 % of the travel at flaps 15 is too much. The table for six more types (747-400, 757, 767, A320, A321, A330) is at the end of
+  `docs/shared_parts/LIST.md` (draft 3). Hayward put the angles into a copy of our table: 10 of 10 checks passed. A321 doubtful (36 or 25): leave ours and mark it open.
