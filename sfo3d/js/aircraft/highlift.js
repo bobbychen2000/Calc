@@ -202,7 +202,11 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const Q = b.in, up = upper(Q), R = split(Q, p => (up ? xU : xL)(p[2]) - p[0]); keep(a.out); keep(b.out);
         // what lies behind the cut moves if it is outer skin; what lies ahead stays; faces inside go, as far as the new cove reaches
         let n = 0; sift(R.in, up, true, (q, under) => { if (!under) n++; keep(q, S); });
-        sift(R.out, up, false, keep, (q) => { const A = split(q, p => p[0] - deep(p[2])); keep(A.in); const B = hinge && A.out && split(A.out, p => p[0] - wall(p[2])); if (B && B.in) keep(split(B.in, p => floorY(p) - 0.03 - p[1]).in); });
+        // the parts of a face under the floor of the bay and those above it (halved first: the floor is not one plane)
+        const f = (p) => floorY(p) - 0.03 - p[1], floor = (q, low, high) => { let id = 1; for (const [R, v] of pick(q, (R, big) => (R.every(p => f(p) > 0.15) ? 0 : big < 0.25 ? id++ : null))) { if (!v) { low(R); continue; } const B = split(R, f); low(B.in); if (high && B.out) high(B.out); } };
+        // (the roof of a wheel well counts as lower skin where the wing is open below it: under the floor of the bay it passes a little lower)
+        const roof = (q) => { if (up || !hinge) return keep(q); const A = split(q, p => p[0] - deep(p[2])); keep(A.in); floor(A.out, keep, (R) => keep(R.map(p => { const v = p.slice(); v[1] = Math.min(p[1], floorY(p) - 0.03); return v; }))); };
+        sift(R.out, up, false, roof, (q) => { const A = split(q, p => p[0] - deep(p[2])); keep(A.in); const B = hinge && A.out && split(A.out, p => p[0] - wall(p[2])); if (B && B.in) floor(B.in, keep); });
         if (R.cut && n) (up ? edU : edL).push({ a: R.cut[0], b: R.cut[1], m: w.m });
       }
       work = next;
@@ -333,10 +337,14 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
     for (const F of fair.values()) {
       const B = F.box, zc = Math.abs(B[2] + B[5]) / 2; const e = el.find(q => (q.k === 'flap' || q.k === 'drop') && zc > q.z[0] - 0.25 && zc < q.z[1] + 0.25); if (!e) continue; const z = clamp(zc, e.z[0] + 0.01, e.z[1] - 0.01), xf = line(e, e.lo)(z), y = skin.bot(xf, z);
       if (y === null || B[0] > xf - 0.35 || B[1] > y) continue;                               // ends ahead of the flap: stays as it is
-      if (B[3] < xf + 0.25) { for (const T of F.tris) { gone[T.t] = 1; made.push({ P: [T[0], T[1], T[2]], m: triMat[T.t], s: e.id }); } continue; }
-      const loop = []; for (const T of F.tris) { const r = split(T, p => xf - p[0]); if (!(r.in && area(r.in) > 1e-8)) continue; gone[T.t] = 1; made.push({ P: r.in, m: triMat[T.t], s: e.id }); if (r.out && area(r.out) > 1e-8) made.push({ P: r.out, m: triMat[T.t], s: 0 }); if (r.cut) loop.push({ c: r.cut, m: triMat[T.t] }); }
-      if (!loop.length) continue; let y0 = 1e9, y1 = -1e9; for (const { c } of loop) for (const p of c) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } const c = [xf, lerp(y0, y1, 0.6), zc], len = Math.min(0.26, (B[3] - xf) * 0.3), S = e.id;
-      const at = (p, f, x) => [xf + x, c[1] + (p[1] - c[1]) * f, c[2] + (p[2] - c[2]) * f, p[3], p[4], p[5], p[6], p[7]], face = (p, n) => [p[0], p[1], p[2], n, 0, 0, 0, 0];
+      // what it has inside the wing goes: with the flap out it would stand up in front of the flap's nose (further aft the wing is thin: there it may show above, and stays)
+      const below = (T) => { const a = split([T[0], T[1], T[2]], p => p[0] - xf + 0.6); put(a.out, e.id, T.t); return a.in && split(a.in, p => (skin.hit(p[0], p[2], false) ?? p[1]) + 0.01 - p[1]).in; }, put = (P, s, t) => { if (P && area(P) > 1e-8) made.push({ P, m: triMat[t], s }); };
+      if (B[3] < xf + 0.25) { for (const T of F.tris) { gone[T.t] = 1; put(below(T), e.id, T.t); } continue; }
+      const loop = []; for (const T of F.tris) { if (Math.min(T[0][0], T[1][0], T[2][0]) > xf + 0.6) continue; gone[T.t] = 1; const Q = below(T); if (!Q) continue; const r = split(Q, p => xf - p[0]); put(r.in, e.id, T.t); put(r.out, 0, T.t); if (r.cut) loop.push({ c: r.cut, m: triMat[T.t] }); }
+      if (!loop.length) continue; let y0 = 1e9, y1 = -1e9; for (const { c } of loop) for (const p of c) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      { let l = null, h = null; for (const { c } of loop) for (const p of c) if (p[1] > y1 - 0.12) { if (!l || p[2] < l[2]) l = p; if (!h || p[2] > h[2]) h = p; } if (l !== h && h[2] - l[2] > 0.03) loop.push({ c: [l, h], m: loop[0].m }); }   // (the open top)
+      const c = [xf, lerp(y0, y1, 0.6), zc], len = Math.min(0.26, (B[3] - xf) * 0.3), S = e.id;
+      const at = (p, f, x) => [xf + x, Math.min(c[1] + (p[1] - c[1]) * f, y1 - (1 - f) * 1.5 * (y1 - y0)), c[2] + (p[2] - c[2]) * f, p[3], p[4], p[5], p[6], p[7]], face = (p, n) => [p[0], p[1], p[2], n, 0, 0, 0, 0];
       for (const { c: [a, b], m } of loop) { const a1 = at(a, 0.96, 0.02), b1 = at(b, 0.96, 0.02), a2 = at(a, 0.7, len), b2 = at(b, 0.7, len); add([a, b, b1], m, S); add([a, b1, a1], m, S); add([a1, b1, b2], m, S); add([a1, b2, a2], m, S); add([face(at(c, 1, len), 1), face(a2, 1), face(b2, 1)], m, S); add([face(c, -1), face(a, -1), face(b, -1)], inner, 0); }
     }
     { const whole = new Set(); for (const w of work) if (w.whole && !w.s) whole.add(w.t); for (const T of own) if (!whole.has(T.t)) gone[T.t] = 1; }   // (cut, or dropped)
