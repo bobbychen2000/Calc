@@ -14,6 +14,7 @@ Groups
   hangars    Superbay, MOC, barrel vaults: roof profiles
   terminal   central garage, garages A / G, RCC, CAC, hotel: roof levels (check of the published figures)"""
 import argparse, json, math, os, sys
+import cv2
 import numpy as np
 import shapely
 from shapely.geometry import LineString, Point, Polygon
@@ -165,13 +166,52 @@ def facility(C):
                 deck_fan=round(float(np.nanmedian(C.h[C.inside(Polygon([(-2160, -556), (-2140, -562), (-2150, -590), (-2168, -588)]))])) - g, 2))
 
 
+def plane_fit(C, poly, g):
+    """height above grade of the surface inside `poly`: plane z = c + a (x - xc) + b (z - zc), robust to cars / edges."""
+    q = poly.buffer(-0.8); i = C.inside(q); x, z, h = C.x[i], C.z[i], C.h[i] - g; xc, zc = poly.centroid.x, poly.centroid.y; k = np.abs(h - np.median(h)) < 2.5
+    for _ in range(4):
+        A = np.c_[x[k] - xc, z[k] - zc, np.ones(k.sum())]; co = np.linalg.lstsq(A, h[k], rcond=None)[0]; r = h - (co[0] * (x - xc) + co[1] * (z - zc) + co[2]); k = np.abs(r) < max(.1, 2.5 * np.median(np.abs(r[k])))
+    return dict(c=[round(float(xc), 2), round(float(zc), 2)], h=round(float(co[2]), 2), grad=[round(float(co[0]), 4), round(float(co[1]), 4)], res=round(float(np.median(np.abs(r[k]))), 2))
+
+
+def in_axis(C, P, u, lo, hi, amin, res=0.5, open_=2, inside=0.0):
+    """rectangles in the axis frame (u, v = u turned +90 deg towards +z) where the surface height above grade lies in lo..hi."""
+    u = np.asarray(u, float) / np.hypot(*u); v = np.array([-u[1], u[0]]); o = np.array(P.centroid.coords[0]); g = C.ground(o[0], o[1], 220); i = C.inside(P.buffer(-inside if inside else 0.5))
+    a = (C.x[i] - o[0]) * u[0] + (C.z[i] - o[1]) * u[1]; b = (C.x[i] - o[0]) * v[0] + (C.z[i] - o[1]) * v[1]; h = C.h[i] - g
+    a0, b0 = np.floor(a.min()) - 2, np.floor(b.min()) - 2; W, H = int((a.max() - a0) / res) + 4, int((b.max() - b0) / res) + 4; T = np.full((H, W), -9.)
+    np.maximum.at(T, (((b - b0) / res).astype(int), ((a - a0) / res).astype(int)), h); T = np.where(T < -8, cv2.dilate(T.astype(np.float32), np.ones((3, 3))), T)
+    m = ((T > lo) & (T < hi)).astype(np.uint8); m = cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3))), cv2.MORPH_OPEN, np.ones((open_ * 2 + 1,) * 2)); n, L, st, ce = cv2.connectedComponentsWithStats(m); out = []
+    w = lambda p, q: [round(float(t), 2) for t in o + u * p + v * q]
+    for k in range(1, n):
+        ar = st[k, 4] * res * res
+        if ar < amin: continue
+        jj, ii = np.where(L == k); p0, p1 = a0 + np.percentile(ii, .5) * res, a0 + (np.percentile(ii, 99.5) + 1) * res; q0, q1 = b0 + np.percentile(jj, 1) * res, b0 + (np.percentile(jj, 99) + 1) * res
+        R = Polygon([w(p0, q0), w(p1, q0), w(p1, q1), w(p0, q1)]); out.append(dict(rect=[w(p0, q0), w(p1, q0), w(p1, q1), w(p0, q1)], size=[round(float(p1 - p0), 1), round(float(q1 - q0), 1)], fill=round(float(ar / ((p1 - p0) * (q1 - q0))), 2), h=round(float(np.median(T[L == k])), 2),
+                                 **({'plane': plane_fit(C, R, g)} if lo > 0 else {})))
+    return round(float(g), 2), sorted(out, key=lambda d: -d['size'][0] * d['size'][1])
+
+
+def ltp(C):
+    """Long-Term Parking Garages: deck levels, PV canopies, light well, helices, towers and the link bridges."""
+    import landside_geom as LG
+    out = {}
+    P2 = LG.sfom_union('Long-Term Parking Garage 2'); P1 = LG.sfom_union('Long-Term Parking Garage 1')
+    def axis(P):
+        r = np.array(P.minimum_rotated_rectangle.exterior.coords); e = max((r[i + 1] - r[i] for i in range(4)), key=lambda q: np.hypot(*q)); return e / np.hypot(*e)
+    u2 = axis(P2); u2 = np.array([.4226, .9063]) if abs(u2[0] * .4226 + u2[1] * .9063) < .9 and abs(-u2[1] * .4226 + u2[0] * .9063) < .9 else u2
+    g, pv = in_axis(C, P2, u2, 20.4, 25.5, 60); out['ltp2'] = dict(axis=[round(float(q), 5) for q in u2], ground=g, high=pv, well=in_axis(C, P2, u2, -5, 6.0, 60, inside=6.0)[1], deck=in_axis(C, P2, u2, 17.6, 19.4, 3000, open_=1)[1][:1])
+    u1 = axis(P1); g, hi = in_axis(C, P1, u1, 22.5, 40, 6, open_=1); out['ltp1'] = dict(axis=[round(float(q), 5) for q in u1], ground=g, high=hi, voids=in_axis(C, P1, u1, -5, 8, 30, inside=2.0)[1], deck=in_axis(C, P1, u1, 19.0, 21.0, 3000, open_=1)[1][:1])
+    i = C.inside(P1.buffer(-1)); h = C.h[i] - g; H, e = np.histogram(h[(h > 10) & (h < 26)], np.arange(10, 26.2, .2)); out['ltp1']['hist'] = [[round(float(e[k]), 1), int(H[k])] for k in np.argsort(-H)[:8]]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--only'); a = ap.parse_args()
     O = json.load(open(OUT)) if os.path.exists(OUT) else {}
     O['about'] = 'heights above local grade measured in USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain; work unit survey 2023) by tools/blender/landside_lidar_measure.py; world frame ltp-nad83-2011'
     O['source'] = json.load(open(os.path.join(CACHE, 'SOURCES.json')))
     groups = dict(guideway=lambda: guideway(Cloud(['north_field', 'west', 'terminals'])),
-                  stations=lambda: stations(Cloud(['north_field', 'west'])), facility=lambda: facility(Cloud(['west'])))
+                  stations=lambda: stations(Cloud(['north_field', 'west'])), facility=lambda: facility(Cloud(['west'])), ltp=lambda: ltp(Cloud(['north_field', 'west'])))
     for k in (a.only.split(',') if a.only else groups):
         O[k] = groups[k](); print(k, 'done')
     json.dump(O, open(OUT, 'w'), separators=(',', ':')); print(os.path.getsize(OUT) // 1024, 'kB')
