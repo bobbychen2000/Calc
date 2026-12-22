@@ -8,7 +8,7 @@ sources, licences and SHA-256 are in `docs/ATTRIBUTION.md`.
 
 | Key | What | Date | Source |
 |---|---|---|---|
-| U23 | United 777-300ER, side view in flight, San Francisco Fleet Week (registration not legible) | 8 Oct 2023 | DVIDS 231007-N-PA221-2001, public domain |
+| U23 | United 777-300ER N2749U, side view in flight with the flaps partly out, San Francisco Fleet Week | 8 Oct 2023 | DVIDS 231007-N-PA221-2001, public domain |
 | J24 | Japanese government 777-300ER, side view, Joint Base Andrews | 8 Apr 2024 | DVIDS image 8575990, public domain |
 | N1 / N2 / N3 | NASA's 777-200ER N577NA, two air-to-air side views and one on the ground. Same fin; its GE90-94B nacelle is **not** the -115B's [inf from type and size] | Jul / Aug 2026 | NASA image library, public domain |
 | B1 | Boeing's gallery, 777-300ER side view (may be retouched) | undated | boeing.com/commercial/777 |
@@ -26,7 +26,9 @@ sources, licences and SHA-256 are in `docs/ATTRIBUTION.md`.
 alone after the refusal. So there is no photograph of N71112 or N2639U themselves in this table, and several close-ups are undated press pictures. That is the
 weak point of the evidence.
 
-**How it was measured.** Fin: a plane fitted through leading edge, trailing edge, tip and crown of the model (rms 5 cm), the outline traced in that plane.
+**How it was measured.** Fillet: a plane fitted through leading edge, trailing edge, tip and crown of the model (rms 5 cm), the outline traced in that plane. That
+plane hangs on our own fin, so it gives the shape of the fillet only, not the fin's place or size. Fin and flap-track fairings: a camera fitted to the five doors, the nose and
+the fuselage's outline of U23 (rms 0.6 px, 1 px = 7.6 cm), the fin left free; the butt lines of the fairings from Boeing's plan view.
 Cowls: a pinhole camera fitted to the cowl's silhouette, nozzle and rings with the ring stations as unknowns. Spinners: camera and spinner shape fitted to
 the rim, the tip and the silhouettes (residual about 1 % of the radius), then the surface unrolled.
 
@@ -35,7 +37,13 @@ the rim, the tip and the silhouettes (residual about 1 % of the radius), then th
 | What | Measured [obs] | Ours | Shanghai project | Decision |
 |---|---|---|---|---|
 | Fin fillet: length ahead of the extended leading edge, height above the local crown | reach at the crown 0.37 (U23), 0.59 (J24), 0.39, 0.47, 0.33 m (N1-N3); joins the straight edge 0.32-0.38 m above the crown; along the body about 0.9 +- 0.2 m long, 0.4 +- 0.1 m high | 4.3 x 1.5 m | 1.4 x 0.8 m | measured curve (below). The large fillet came from the planning drawing's outline and is on no photograph |
-| Straight part of the leading edge, planform | within 5 cm on all five | - | - | kept |
+| Fin, leading edge at 4 / 12 m above the axis, metres aft of the nose | 62.23 / 70.10 (Boeing D6-58329-2 Rev G section 2.2.2, side view); 62.5 / 70.4 +- 0.25 (U23); 62.13 / 69.82 (N2639U, 24 May 2026, camera of the paint lane, `tools/liveries/united_globe.py`) | 61.76 / 69.42 | - | **62.30 / 70.10**, mean of the three, +- 0.15 |
+| Fin, trailing edge at 4 / 12 m | 69.89 / 72.99 (2.2.2); 69.9 / 73.2 +- 0.3 (U23); 69.19 / 72.48 (N2639U) | 69.30 / 72.41 | - | **69.70 / 72.85**, +- 0.3: the photographs disagree by 0.7 m |
+| Fin, height of the tip above the axis | 12.83 (2.2.2), 12.9 (from the clearances in 2.3.2), 12.7 (U23), 12.72 (N2639U) | 12.28 | - | **12.80 m**, +- 0.1 |
+| Flap-track fairings: butt line, front end, tip (flaps up) | butt lines 8.32 / 13.73 / 19.14, tips at 40.70 / 42.00 / 43.77 (2.2.2). U23, flaps partly out: 36.9 to 40.7, 37.6 to 42.4, 40.4 to 44.3; the front ends fade into the wing, the inner one can be followed to 36.2 | 34.7-37.7, 36.1-38.6, 39.1-41.3: they ended 1.8 to 2.8 m ahead of the trailing edge | - | **36.30-40.75, 37.30-42.00, 39.90-43.80**, +- 0.3; 4.45, 4.7 and 3.9 m long |
+| Flap-track fairings: depth below the wing, width | depth 0.59-0.64 (middle), 0.42-0.56 (outer) on U23; a joint at 40-45 % of the length; width 0.46 in Boeing's front view | 0.8-0.9 deep, 0.42-0.54 wide | - | depth 0.66 [inf] / 0.62 / 0.55, width 0.54 / 0.52 / 0.48 [inf] |
+| Ram-air inlet | a flush rectangle in the skin's colour, 2.0-2.1 m long against the windows' pitch, about 0.40 +- 0.1 wide, its floor sinking aft; only the rear third is a dark mouth, with a bright lip (N577NA landing and on the ground; J24 shows the bright lip) | a black wedge 0.7 m long, pointed forward | - | drawn like that; place +- 0.3 m |
+| Wing's leading edge at the root | round nose, a separate slat end, an oval landing light behind glass just inboard of it (N577NA) | five flat facets | - | round, with the lens |
 | Joint fan cowl / reverser cowl | 2.94 +- 0.10 (B1), 3.15 +- 0.15 (G1); U23 only a faint step at 3.2-3.6; the -94B on N577NA: 58.5 and 58.9 % of the cowl | 2.60 | 3.26 (63 %) | **3.08 m = 60 %, +- 0.12** |
 | Joint inlet / fan cowl | 1.08 +- 0.05 (B1), 1.10 +- 0.06 (G1) | none | - | **1.10 m** |
 | Pylon's front | a ridge leaves the fan cowl at about 1.85 and stands 0.29 above the cowl's crown at 2.9-3.0 (B1, G1, N577NA) | starts at 2.46, 0.13 high at 2.95 | - | moved forward |
@@ -57,7 +65,7 @@ Fillet, distance of the outline ahead of the extended straight leading edge, mea
 
 | What | Measured [obs] | Ours | Decision |
 |---|---|---|---|
-| Direction of rotation | **counter-clockwise seen from behind**: EASA type certificate data sheet IM.E.102 issue 12 (fan and low-pressure compressor "driven counterclockwise (Aft Looking Forward)"); X3, X4, X5 show the leading edges on the matching side. The GE90 turns the other way (G1, G2: blades and spiral opposite) | like the GE90 | blades of the other hand, and the film's fan turns the other way |
+| Direction of rotation | **counter-clockwise seen from behind**: EASA type certificate data sheet IM.E.102 issue 12 (fan and low-pressure compressor "driven counterclockwise (Aft Looking Forward)"); X3, X4, X5 show the leading edges on the matching side. The GE90 turns the other way (G1, G2: blades and spiral opposite) | like the GE90 (clockwise seen from behind: NTSB ENG13IA033, as cited by the Hayward project) | blades of the other hand, and the film's fan turns the other way |
 | Joint fan cowl / reverser | 3.35 +- 0.15 (X2), 2.80 +- 0.10 (X1): the two pictures disagree by more than their formal errors (cowl shape between them [inf]) | none | **3.08 m, +- 0.3** |
 | Joint inlet / fan cowl | 1.20 +- 0.10 (X2) | none | **1.20 m** |
 | Rear edge of the bare metal lip | 0.77 +- 0.08 (X2) | 0.55 | **0.75 m** |
