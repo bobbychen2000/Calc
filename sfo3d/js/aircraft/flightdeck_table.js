@@ -17,6 +17,7 @@
 //   metal   obs: the 777 has a matt light-grey metal frame, 5.3 cm round pane 1 and 4-5.5 cm round panes 2 and 3; the 787 has none, its paint runs up to a gasket.
 //   skin    our own smooth surface: least squares through the model's skin (below the windows, behind and ahead of them), the crown line of the three-view and the
 //           pane surfaces, with the least change of curvature between them. Moves the 787's skin in by up to 14 cm at the windows and the 777's crown up by up to 17.
+//   screws  777: obs (2.4 cm from the seal, 4 cm apart); 787: rows seen on photographs, distances inf. mat = number in flightdeck_inside.js DECK_MATS.
 //   wiper, probes   places obs, +-2 to 3 cm / +-10 cm (photographs of 777-300ER, 777-200ER, 787-8, 787-9); shapes inf.
 //   cut     where the model's own skin ends and ours begins (metres aft, height): chosen where its triangles meet without steps, and out of the windows' way.
 //   eye     obs: Boeing D6-58329-2 and D6-58333 section 4.4 (x, z), y from their sight angles. floor, rear: inf.
@@ -25,6 +26,7 @@ export const FLIGHTDECK = {
     scale: 1.00063, eye: [-2.77, .835, .53], floor: -.42, rear: -4.70, cut: { x0: .95, x1: 5.4, y: -1 },
     names: ['windshield', 'side'], depth: .006, reveal: .035, metal: null,
     seal: [[.024, .026, .032, .023], [.018, .018, .018, .018, .018]], bevel: .007,
+    screws: { off: .028, step: .055, r: .0035, mat: 9, panes: [0, 1] },
     // [x aft, y, z, height over the skin]; the blade stands beside the centre post, the arm is cranked
     wiper: { blade: [[1.53, .44, .072], [2.11, .93, .072]], arm: [[1.23, .16, .20, .03], [1.28, .23, .03, .035], [1.39, .335, .055, .045], [1.84, .715, .066, .04]], clip: [1.84, .715, .068] },
     probes: [{ k: 'vane', x: 3.90, y: -.59 }, { k: 'pitot', x: 3.97, y: -1.35, len: .22, mast: .07, pale: 1 }],
@@ -70,6 +72,7 @@ export const FLIGHTDECK = {
     scale: .99316, eye: [-2.26, .855, .53], floor: -.45, rear: -4.60, cut: { x0: .95, x1: 5.4, y: -.95 },
     names: ['windshield', 'side 2', 'side 3'], depth: .007, reveal: .035,
     seal: [[.019, .025, .028, .019], [.025, .025, .025, .025], [.02, .02, .02, .02]], bevel: 0,
+    screws: { off: .024, step: .04, r: .0028, mat: 10, panes: [0] },
     // plate of the windshield: width, corner radii; then the common plate of panes 2 and 3: width per edge; split = where the hairline between those two runs, ahead of pane 3; joint = its width
     metal: { w: .053, r: [.03, .09, .11, .12], side: [[.05, .055, .055, .05], [.047, .047, .05, .042]], split: .020, joint: .004 },
     wiper: { blade: [[1.38, .56, .33], [1.72, .52, .93]], arm: [[1.18, .46, .19, .03], [1.28, .535, .23, .035], [1.40, .545, .41, .045], [1.54, .54, .61, .04]], clip: [1.54, .54, .62] },
