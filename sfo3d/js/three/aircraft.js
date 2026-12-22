@@ -32,6 +32,7 @@ import { HL_ROW, HL_STEPS } from '../aircraft/highlift.js';
 import { geometryOf, geometryFromData, textureOf } from './convert.js';
 import { hash12, hash13, facingNormalView, lampK } from './tsl/common.js';
 import { groundBounce } from './tsl/ground_bounce.js';   // local ground albedo for the light from below (env-10)
+import { FlightDecks } from './deck.js';                 // clear flight-deck glass and the inside, near the camera
 const { Fn, uniform, attribute, vec2, vec3, vec4, float, texture, dot, abs, max, min, mix, smoothstep, step, clamp, normalize, length, floor, fract, mod, select, If, Discard, fwidth, positionWorld, cameraPosition, normalWorld, pow, sign, sqrt, atan, Loop } = TSL;
 
 const V3 = () => new THREE.Vector3(), V4 = () => new THREE.Vector4();
@@ -502,20 +503,23 @@ export class AircraftRenderer {
     this.entries = new Map(); this.realMats = new Map(); this.realGeo = new Map(); this.tipGeo = new Map();
     this.procDetailed = procMaterial(noiseTex, true); this.procSimple = procMaterial(noiseTex, false);
     this.livCache = new LiveryCache(this.Q.livMB, this.Q.maxTex, (tex) => this.dropMaterials(tex));
+    this.decks = new FlightDecks(this.group, { on: this.Q.name !== 'low' });
     this.t0 = performance.now();
   }
   // one material per draw of a model (x livery texture); the livery replaces texture 0 of atlas draws. A neutral skin
   // (js/aircraft/liveries.js neutralTextureFor: the type's own window row, no titles) is drawn like the model's atlas,
   // with the brand's colours by zone (ACR_FS uLivTex = 0); a brand bake is the paint itself (uLivTex = 1).
-  materialsFor(model, livTex, neutral = false) {
+  // clear: the same list without the dark flight-deck panes (draw tex -2), while js/three/deck.js draws the clear ones.
+  materialsFor(model, livTex, neutral = false, clear = false) {
     const key = model.key + (model.flapRig ? '#' + model.flapRig.id : '') + (livTex ? ':' + livTex.uuid + (neutral ? ':n' : '') : '');
-    let mats = this.realMats.get(key); if (mats) return mats;
+    let mats = this.realMats.get(key); if (mats) return clear ? mats.clear : mats;
     mats = model.draws.map(d => {
       const t = d.tex >= 0 && d.U.uAlbedo ? textureOf(d.U.uAlbedo, { anisotropy: 8, colorSpace: THREE.SRGBColorSpace }) : null; if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
       const useLiv = !!(livTex && d.atlas);
       return realMaterial(useLiv ? livTex : t, useLiv && !neutral, !!d.atlas, !!(this.wheels && this.geometryFor(model).attributes.wheel), !!(this.fans && this.geometryFor(model).attributes.fan), model.flapRig || null);
     });
-    mats.livTex = livTex; this.realMats.set(key, mats); return mats;
+    mats.clear = mats.map((m, i) => (model.draws[i].tex === -2 ? FlightDecks.hidden : m));
+    mats.livTex = livTex; this.realMats.set(key, mats); return clear ? mats.clear : mats;
   }
   // a livery texture was evicted: its materials go (rebuilt from the program cache when the texture is back)
   dropMaterials(tex) {
@@ -573,7 +577,7 @@ export class AircraftRenderer {
         if (e.real) e.group.remove(e.real);
         e.real = new THREE.Mesh(this.geometryFor(M), this.materialsFor(M, liv, neutral)); e.real.matrixAutoUpdate = false; e.real.userData.acU = e.U; e.group.add(e.real); e.realModel = M;
       }
-      e.real.material = this.materialsFor(M, liv, neutral); e.realLiv = liv; // cached: a map lookup per frame
+      e.real.material = this.materialsFor(M, liv, neutral, this.decks.update(e, ac, M, d, shadow)); e.realLiv = liv; // cached: a map lookup per frame
       e.real.matrix.fromArray(ac.placement()); e.real.visible = true; e.real.castShadow = shadow; e.real.receiveShadow = true;
       realU(ac, e.U, e.LU); if (this.wheels) e.U.wheelS = (ac.wheelS || 0) * M.dims.L / ac.T.L; if (this.fans) { e.U.fanP = (ac.fanP || 0) % 1; e.U.fanS = (ac.fanS || 0) % 1; } regU(ac, e.U, d < REG_DIST, this.now);
       // wing-tip device (procedural material, the livery's tail colour; placed with the model)
@@ -582,7 +586,7 @@ export class AircraftRenderer {
         if (!e.tip || e.tip.geometry !== tg) { if (e.tip) e.group.remove(e.tip); e.tip = new THREE.Mesh(tg, this.procSimple); e.tip.matrixAutoUpdate = false; e.tip.userData.acU = e.U; e.group.add(e.tip); }
         e.tip.matrix.fromArray(ac.placement()); e.tip.visible = true; e.tip.castShadow = shadow; e.tip.receiveShadow = true;
       } else if (e.tip) e.tip.visible = false;
-    } else { if (e.real) e.real.visible = false; if (e.tip) e.tip.visible = false; }
+    } else { if (e.real) e.real.visible = false; if (e.tip) e.tip.visible = false; this.decks.hide(e); }
     e.proc.visible = !useReal; e.proc.castShadow = shadow;
     if (!useReal) { procU(ac, e.U); e.proc.material = fullProc ? this.procDetailed : this.procSimple; }
     // procedural gear under gear-less imported models, and all moving parts of full procedural airframes
