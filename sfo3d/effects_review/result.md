@@ -26,7 +26,8 @@ aft section.
 - Files: `js/aircraft/fit.js` (`WING_AFT`), `js/aircraft/stretch.js` (`wingAft`), the Python port in `tools/liveries/common.py`. Pictures: `wingtips.jpg`.
 - **`wf/hero-787` is merged here** (up to e542166, asked for by the owner): its rebuilt 787 has a clean paint edge between white wing and blue tip; engines, pylons, fairings, livery and landing gear
   are its work too. One conflict, the source table in `docs/ATTRIBUTION.md`: rows of both sides kept. `data/models/dock_foot.js` (where the jet bridges meet the fuselage) was made again from the new
-  model: only the 787s change, by up to 0.17 m. The `after_*` stills and `wingtips.jpg` were made just before this merge and are being rendered again.
+  model: only the 787s change, by up to 0.17 m. The `after_*` stills show the merged state, so they differ from `before_*` in the aircraft as well.
+- Seen on the merged 787, not touched here (its livery belongs to the 787 lane): a small white notch in the dark fuselage line where it passes the fairing of the tailplane (`after_touch_0114.jpg`, `after_open_0150.jpg`).
 
 ## Measured
 | | |
