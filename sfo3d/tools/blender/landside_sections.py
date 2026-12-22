@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from landside_lidar_measure import OSM, Cloud  # noqa: E402
 
-OUT = os.path.join(HERE, 'landside_sections.json'); RES = 0.5
+ROOT = os.path.dirname(os.path.dirname(HERE)); OUT = os.path.join(HERE, 'landside_sections.json'); RES = 0.5
 # key: (OSM ways, axis way or None, smallest leaf m, smallest step m, name)
 BLD = {
     'at_facility': (['155878480'], 6.0, 1.0, 'AirTrain maintenance facility'),
@@ -127,8 +127,37 @@ def measure(C, P, leaf, step):
                 sections=sorted(secs, key=lambda q_: -q_['area']), plant=plant), (G, Z, lab)
 
 
+# relief lean of the NAIP 2024 image per unit: roof points are imaged at (x + kx h, z + kz h); fitted by moving the lidar roof edges
+# over the image gradient (units without a clear optimum take the trend of their neighbours)
+LEAN = dict(at_facility=(0.10, -0.12), ual_b84=(0.30, -0.02), ual_b15=(0.31, -0.03), ual_b68=(0.18, 0.0), ual_techops=(0.34, -0.03), ual_test_cells=(0.34, 0.0),
+            ual_shops_n=(0.35, -0.03), ual_shops_w=(0.20, 0.0), nf_cargo=(0.43, -0.02), nf_cargo_e=(0.45, 0.0), uscg=(0.40, 0.06))
+NAIP_K = 0.57       # NAIP digital number (as sRGB) -> albedo (docs/research/buildings3d.md: apron concrete 0.56 in the image, 0.32 in the airfield bake)
+
+
+def tones(O, n=8):
+    """median NAIP tone of every roof section at its imaged position, quantised to n tones (k-means over the section areas)."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'buildings')); import draw_lib as DLb
+    A, T = DLb._naip(); lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); inv = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
+    S = []
+    for k, b in O['buildings'].items():
+        for p in b['parts']:
+            for s in p['sections']:
+                P = Polygon(s['poly'], s['holes']).buffer(0); Q = P.buffer(-1.5); Q = Q if Q.area > 8 else P; kx, kz = LEAN[k]
+                x0, z0, x1, z1 = Q.bounds; X, Z = np.meshgrid(np.arange(x0, x1, .7), np.arange(z0, z1, .7)); ok = shapely.contains_xy(Q, X, Z)
+                if ok.sum() < 4: S.append((s, None)); continue
+                c = np.round((X[ok] + kx * s['h'] - T['x0']) / T['res'] - .5).astype(int); r = np.round((Z[ok] + kz * s['h'] - T['z0']) / T['res'] - .5).astype(int); m = (c >= 0) & (r >= 0) & (c < A.shape[1]) & (r < A.shape[0])
+                S.append((s, lin(np.median(np.asarray(A[r[m], c[m]], float), 0)[::-1] / 255) * NAIP_K if m.sum() > 3 else None))
+    V = np.array([v for s, v in S if v is not None]); W = np.array([s['area'] for s, v in S if v is not None]); C = V[np.argsort(V.mean(1))[np.linspace(0, len(V) - 1, n).astype(int)]]
+    for _ in range(60):
+        L = np.argmin(((V[:, None] - C[None]) ** 2).sum(2), 1); C = np.array([np.average(V[L == i], 0, W[L == i]) if (L == i).any() else C[i] for i in range(n)])
+    for s, v in S: s['tone'] = int(np.argmin(((v - C) ** 2).sum(1))) if v is not None else int(np.argmax(np.bincount(L)))
+    O['tones'] = [[int(round(q * 255)) for q in inv(c)] for c in C]; print('tones (sRGB of the albedo)', O['tones'], np.bincount(L, W).round())
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--pics'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--pics'); ap.add_argument('--tones', action='store_true', help='only renew the roof tones'); a = ap.parse_args()
+    if a.tones:
+        O = json.load(open(OUT)); tones(O); json.dump(O, open(OUT, 'w'), separators=(',', ':')); return
     O = json.load(open(OUT)) if os.path.exists(OUT) else {}
     O['about'] = 'roof sections above local grade measured in USGS 3DEP lidar CA_CaliforniaGaps_3_B23 (public domain) inside OpenStreetMap footprints (ODbL 1.0) by tools/blender/landside_sections.py; world frame ltp-nad83-2011'
     C = Cloud(['north_field', 'west']); O.setdefault('buildings', {})
@@ -142,7 +171,7 @@ def main():
                 t = lambda A: (cm.turbo(np.clip(np.nan_to_num(A) / max(8, np.nanpercentile(G, 99)), 0, 1))[:, :, 2::-1] * 255).astype(np.uint8)
                 cv2.imwrite(os.path.join(a.pics, 'sec_%s_%s.png' % (k, w)), cv2.resize(np.concatenate([t(G), t(np.where(lab >= 0, Z, np.nan))], 1), None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST))
         O['buildings'][k] = dict(name=name, parts=parts)
-    json.dump(O, open(OUT, 'w'), separators=(',', ':')); print(os.path.getsize(OUT) // 1024, 'kB')
+    tones(O); json.dump(O, open(OUT, 'w'), separators=(',', ':')); print(os.path.getsize(OUT) // 1024, 'kB')
 
 
 if __name__ == '__main__':
