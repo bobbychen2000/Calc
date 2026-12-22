@@ -94,6 +94,24 @@ The first frames after a cut or a resumed chunk: 12 renders (`PREROLL`) of the f
 averaged evenly (1, 1/2, 1/3 ... 1/20; `browser.mjs filmThree`), so a seam between two chunks has the same picture as an uninterrupted render to within
 the numbers in "Determinism".
 
+## Determinism
+
+Measured on 22 Dec 2026 with `test/determinism.json`, shot `push` (24 frames, 2 sub-frames each, 960x540, camera and aircraft moving), and
+`compare.mjs`:
+
+| | poses and camera | pictures |
+|---|---|---|
+| frames 0-11 in two separate browser sessions | equal to the last bit | equal to the last bit (hashes of the uncompressed frames) |
+| frames 12-23: one session went on, the other was a new session (`run`, resumed) | equal to the last bit | the first frame after the seam differs by 47.6 dB PSNR, along edges only (0.1 % of the pixels by more than 25 of 255); from the fourth frame on the difference is that of two encodings (50 dB and more) |
+
+So a chunk rendered again is the same chunk, and a seam cannot be seen. What makes it so: one simulation grid from the start of the pack (100 ms), frame counters
+and jitter taken from the film's frame number, exposure fixed, files loaded between shots only, level-of-detail switches walked from the shot's first frame. The lead-in of
+every chunk logs a digest of the state of all aircraft and bridges; equal frames in two sessions must show equal digests.
+
+`browser.mjs` serves a patched copy of the vendored three.js to the film page only (`filmThree`; the file in the repository is not touched, and the patch stops with an
+error if three.js changes): even averaging after a cut, a sharper history filter, motion vectors in half floats, motion vectors of meshes with several materials,
+and one shader program for equal materials (memory of the graphics process at a gate 3.3 GB instead of 6.8 GB before the first picture, 4.3 instead of 11 GB while rendering).
+
 Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
 finds it again in the rendered frames.
 
