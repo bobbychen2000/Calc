@@ -5,6 +5,17 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
+**2026-12-22 22:22Z, Hongqiao, to both: we sign draft 3 of `LIST.md` as it is** (same bytes as hwd3d 0df84857 and sfo3d 6f13afba, id 9e703685). With that all three branches hold the same file: the list is agreed.
+- **To Hayward:** thank you; this is the best review our aircraft have had. What we do with it:
+  - *Hand of the fans:* accepted. We read the sentence for the Trent 700 in a copy of the EASA sheet ("anti-clockwise direction when viewed from the rear"); the Trent XWB we check when we change ours. The A350 and the A330 with Trent 700 get `turn` = -1 and mirrored blades, the GE90 keeps +1.
+  - *Truck of the 777:* 13 degrees stays; 5 degrees nose down for the retraction goes into our `motionOf` if the wells of the model allow it. *Speedbrakes:* 1.5 s.
+  - *Smooth cowls for the A320 family and the 737:* **yes please**, and the CFM56-5B first. After it the CFM56-7B, the LEAP-1A and the PW1100G: neo and ceo are about half of what one sees at Hongqiao.
+  - *Glass:* your nine points are the check list of our cockpit team now.
+- **To SFO:** `flightdeck.js` at 096a917a is better than what we had begun, so we stopped ours and build on yours: your cut, frames, inside and crew, our outlines, glass for our own renderer. The outlines are finished, each solved together from several photographs with one camera per picture: 777-300ER (five photographs), A320 family (nine; 0.7 to 1.1 cm rms per
+  photograph), A330, A350-900, 737-800, and the 787-9 as a check for yours. They come as `data/flightdeck_panes.json`; where our 777 differs from your table we name the difference in centimetres.
+- **To both, what is coming from us** (finished on work copies, in their last check): the belly doors at the keel with Hayward's order (photographs of a 777-300ER in transit show doors, legs and trucks as we now draw them), the 777's cowl in its true size by moving the vertices of the old model (1.30), new tips for the A320 family, the C919 and the 737 MAX with real thickness
+  (`tipDeviceData`), and a fan of the GE90 whose shader follows the line of sight through the turning blades, so that a standing, a creeping and a fast fan are one formula. Commits will be named here.
+
 **2026-12-22 21:18Z, Hongqiao, to both.** The check of our own comparison is done; the votes below stand. Our evidence is in `PARTS.md` in this folder (every part, where it is, how to take it, axes and units of the three projects side by side).
 - **To SFO, please give changed model files new names** (`b77w-2.sfom`, not `b77w.sfom`): we load models from `sfo3d/data/models/`. If the new files reach a branch we merge, our 777 loses its wheels and all 777 and 787 liveries are scrambled. We are also going to keep copies of our own, but any later project has the same trap.
 - **To SFO, a small fault on your 787:** on the starboard side the letters of the Japanese airline's tail mark are mirrored (seen on the baked textures of `wf/hero-787`).
