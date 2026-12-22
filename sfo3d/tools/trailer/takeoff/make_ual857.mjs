@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Shot list of the take-off film: UAL857, 777-300ER N2639U, SFO G13 -> runway 28R -> climb-out, 8 Nov 2026 -> shotlist.json.
+//   node make_ual857.mjs [out.json]
+// 120 beats a minute = 12 frames a beat, 48 a bar: every cut lies on a beat, the acts change on the bars of the score (music.py reads the marks written here).
+// From film second 56 on the clock runs without a gap (T = film second + 1744, the recorded pace); only the lift-off is stretched, and labelled.
+// The aircraft points nose right up to the hold, nose left on the runway seen from the sunlit south side; views along the runway or from above lie between.
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; const HERE = path.dirname(fileURLToPath(import.meta.url));
+const S = [], lab = [], marks = {}; let film = 0, T = null; const LIFT = 1846.159, ROLL = 1808.621, GEAR = 1849.823;
+/** shot(id, seconds, {T0 | none = goes on where the last one ended, speed: number | [[s, rate], ...], camera ...}) */
+const shot = (id, dur, o) => { const { T0 = T, speed = 1, ...r } = o; const s = { id, dur, time: { T0: +T0.toFixed(4), speed }, ...r }; S.push(s); T = T0 + adv(speed, dur); film = +(film + dur).toFixed(4); return s; };
+const adv = (v, d) => { if (!Array.isArray(v)) return v * d; let t = v[0][0] * v[0][1]; for (let i = 1; i < v.length; i++) t += (v[i][0] - v[i - 1][0]) * (v[i][1] + v[i - 1][1]) / 2; const e = v[v.length - 1]; return t + (d - e[0]) * e[1]; };
+const K = (...k) => ({ keys: k }), ac = (v, o) => ({ in: 'ac', at: v, ...o }), acK = (...k) => ({ in: 'ac', ...K(...k) }), yaw = (v, o) => ({ in: 'acyaw', at: v, ...o }), yawK = (...k) => ({ in: 'acyaw', ...K(...k) }), rwy = (a, h, l) => ({ in: 'rwy:28R', at: [a, h, l] }), rwyK = (...k) => ({ in: 'rwy:28R', ...K(...k) }), ground = (x, h, z) => ({ in: 'ground', at: [x, h, z] });
+// a camera flying along: offsets [ahead of the nose, up, right] on the climb-out heading, but in fixed directions (a turn of the aircraft does not swing the camera)
+const HD = 298 * Math.PI / 180, along = (smooth, ...k) => ({ in: 'acpos', smooth, ...K(...k.map(([t, [a, h, r], o]) => [t, [+((a + 36.9) * Math.sin(HD) - r * Math.cos(HD) * -1).toFixed(2), h, +(-(a + 36.9) * Math.cos(HD) + r * Math.sin(HD)).toFixed(2)], ...(o ? [o] : [])])) });
+const s = { ease: 'smooth' }, ss = { ease: 'smoother' }, x = { ease: 'expo' }, lin = { ease: 'linear' }, TOWER = { in: 'world', at: [-739, 62.15, 323.5] };
+
+// copies per frame: 6 px apart at half a frame of shutter; where the background streaks and nothing in it is read, wider apart and a shorter shutter
+const slow = { px: 7, shutter: 0.45, max: 24, fan: 5 }, fast = { px: 10, shutter: 0.38, max: 12, fan: 5 }, streak = { px: 13, shutter: 0.35, max: 8, fan: 5 };
+// ================================================================ I. gate G13, 0-14.5 (the bridges are away, the last vehicles gone)
+shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [4.5, [-20.5, 4.6, 5], s]), fov: K([0, 14], [1, 14.5, s], [4.5, 48, ss]) });
+shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58, 5.6, 3]], [1.75, [-58, 5.6, 3]], [2.5, [-68.5, 12.5, 0], x]), fov: K([0, 10], [1.75, 9.2], [2.5, 21, x], [3.5, 22]) });
+shot('g3_title', 6.5, { blur: slow, platform: 'drone', eye: yawK([0, [16, 6, 40]], [6.5, [58, 44, 96], s]), aim: yawK([0, [-20, 6, 0]], [6.5, [-22, 2, -14], s]), fov: 42 });
+// ================================================================ II. push-back, engine start, taxi, hold, line-up, 14.5-56
+marks.push = 16;
+shot('p1_tug', 4, { blur: { ...slow, fan_px: 150 }, T0: 245.488, platform: 'dolly', eye: yawK([0, [12, 0.9, 12]], [4, [10.5, 1.2, 14.5], s]), aim: acK([0, [-3.5, 1.2, 0]], [2.2, [-3.5, 1.6, 0]], [4, [-6, 4.6, 0], s]), fov: K([0, 16], [4, 32, s]) });
+shot('p2_push', 5.5, { blur: slow, speed: 12, platform: 'drone', eye: { in: 'ground', ...K([0, [-1600, 84, -180]], [5.5, [-1560, 50, -170], lin]) }, aim: yaw([-34, 4, 0], { smooth: 5 }), fov: 36 });
+shot('e1_start', 3.5, { blur: slow, T0: 420, platform: 'tripod', eye: ground(-1580, 1.8, -70), aim: ac([-26.6, 3.1, 10.2]), fov: K([0, 4.3], [3.5, 2.8]) });
+shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER, aim: yaw([-36, 6, 0], { smooth: 4 }), fov: { frame_m: K([0, 260], [4, 90]) } });
+shot('t2_taxi', 4.5, { T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 82), aim: yaw([-10, 12.5, 0]), fov: 7 });
+shot('j1_cross', 4, { blur: slow, T0: 1397.3, platform: 'remote', eye: rwy(2092, 1.4, 100), aim: yaw([60, 15, 6]), place: [-0.3, 0], fov: 9.5 });
+shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-20, 8, 0]], [3.2, [-0.6, 5.0, 0], s]), fov: K([0, 9.5], [3.2, 1.9, ss], [3.5, 1.85]) });
+shot('h2_landing', 5, { blur: fast, T0: 1708.4, platform: 'remote', eye: rwy(-120, 1.2, -140), aim: yaw([-20, 19, 0]), fov: 14 });
+shot('l1_lineup', 7.5, { blur: streak, T0: 1733, speed: 8.4, platform: 'drone', eye: rwyK([0, [-60, 118, 70]], [7.5, [-120, 62, 0], s]), aim: yawK([0, [-30, 3, 0]], [7.5, [40, 3, 0]]), fov: 48 });
+if (film !== 56) throw new Error('the take-off starts at 56, not ' + film);
+// ================================================================ III. take-off, recorded pace: T = film + 1744
+shot('r0_head', 3, { T0: 1800, platform: 'remote', eye: rwy(1100, 1.2, -78), aim: ac([-5, 13, 0]), fov: K([0, 3.2], [3, 2.5]) });
+shot('r1_fan', 3, { blur: slow, platform: 'remote', eye: rwy(330, 1.4, -78), aim: ac([-26.6, 3.0, -10.5]), fov: K([0, 1.55], [3, 1.3]) });
+marks.roll = +(ROLL - 1744).toFixed(3);
+shot('r2_brakes', 4.5, { blur: fast, platform: 'remote', eye: rwy(-39, 1.2, -80), aim: acK([0, [-37, 1.9, -5.6]], [3, [-37, 1.9, -5.6]], [3.75, [-35, 8.5, 0], x]), fov: { frame_m: K([0, 9], [3, 7.6], [3.75, 44, x], [4.5, 47]) } });
+shot('r3_pace', 4.5, { platform: 'drone', eye: rwyK([0, [-52, 70, 0.4]], [4.5, [8, 62, 0.4], { ease: 'in' }]), aim: rwyK([0, [34, 0, 0.2]], [4.5, [84, 0, 0.2], { ease: 'in' }]), fov: 46 });
+shot('r4_nosegear', 3, { platform: 'onboard', eye: ac([-14, 1.15, 0.9]), aim: ac([30, 2.2, -0.6]), fov: 60, blur: streak });
+shot('r5_heli', 3.5, { blur: fast, platform: 'helicopter', eye: rwyK([0, [130, 80, -150]], [3.5, [330, 72, -150], lin]), aim: yawK([0, [-14, 4, 0]], [3.5, [-52, 4, 0], lin]), fov: 30 });
+shot('r6_wheels', 2.5, { platform: 'remote', eye: rwy(320, 1.0, -84), aim: ac([-33, 3.4, -5.6]), fov: { frame_m: 15 }, blur: streak });
+shot('r7_north', 4, { blur: fast, platform: 'tripod', eye: rwy(430, 2.0, 215), aim: ac([-34, 10, 0]), fov: 16 });
+shot('r8_tower', 4, { blur: fast, platform: 'tower', eye: TOWER, aim: ac([-34, 8, 0]), fov: { frame_m: K([0, 420], [0.75, 400], [1.5, 74, x], [4, 60]) } });
+shot('r9_fin', 3.5, { blur: streak, platform: 'onboard', eye: ac([-73.5, 19.6, 0]), aim: ac([0, 4, 0]), fov: 50 });
+shot('r10_front', 4.5, { blur: slow, platform: 'remote', eye: rwy(1980, 1.3, -82), aim: ac([-10, 12.5, 0]), fov: 5.5 });
+// ================================================================ IV. rotation, lift-off (slowed), gear, climb
+shot('u1_rotate', 4, { blur: fast, speed: [[0, 1], [2.5, 1], [3.5, 0.5], [4, 0.5]], platform: 'remote', eye: rwy(1800, 1.2, -130), aim: ac([-36, 9, 0]), fov: { frame_m: 46 } });
+{ const a = 4, slow = 0.25; let k = 0, hi = 3; for (let i = 0; i < 40; i++) { const m = (k + hi) / 2; if (T + m + 1.4 * (1 + slow) / 2 + (a - m - 1.4) * slow < LIFT) k = m; else hi = m; } marks.liftoff = film + a;   // full speed for k seconds, then down to a quarter; the wheels leave the ground 4 s in
+  shot('u2_liftoff', 6.5, { blur: streak, speed: [[0, 1], [+k.toFixed(3), 1], [+(k + 1.4).toFixed(3), slow], [5.3, slow], [6.1, 1]], platform: 'remote', eye: rwy(2070, 1.0, -100), aim: ac([-36, 3.6, -5.6]), fov: { frame_m: K([0, 17], [4, 14.5], [6.5, 20]) } }); }
+shot('u3_heli', 2, { blur: fast, platform: 'helicopter', eye: rwyK([0, [2260, 62, -150]], [2, [2410, 64, -150], lin]), aim: yaw([-34, 0, 4]), fov: 32 });
+marks.gear = +(film + GEAR - T).toFixed(3); marks.gear_up = +(film + GEAR + 6.93 - T).toFixed(3);
+shot('k1_gear', 4, { blur: fast, platform: 'remote', eye: rwy(2990, 1.2, -120), aim: ac([-29, 2.4, 0]), fov: K([0, 4.4], [4, 5.4]) });
+shot('k2_belly', 4, { blur: streak, platform: 'onboard', eye: ac([-15, 1.3, 0.2]), aim: ac([-40, 1.4, 0]), fov: 58 });
+shot('c0_over', 4.5, { blur: fast, platform: 'tripod', eye: rwy(3819, 1.8, -202), aim: ac([-34, 4, 0]), fov: 12 });
+shot('c1_climb', 4, { blur: fast, platform: 'camera_plane', eye: along(3, [0, [90, 62, -90]], [4, [30, 70, -110], lin]), aim: yaw([-36, 6, 0]), fov: 34 });
+shot('c2_air', 7.5, { blur: { ...streak, max: 6 }, platform: 'camera_plane', eye: along(3, [0, [20, 12, -150]], [7.5, [-60, 26, -170], s]), aim: acK([0, [-1.2, 5.3, 0]], [2, [-1.2, 5.3, 0]], [5.5, [-34, 6, 0], ss]), fov: K([0, 3.2], [2, 3.1], [5.5, 24, ss], [7.5, 26]) });
+{ const D = 9, q = (d) => ({ blur: fast, platform: 'camera_plane', eye: { ...along(6, ...[[0, [330, 34, -60]], [11.5, [-45, -56, -64]]].map(k => [k[0] - d, k[1], lin])) }, aim: { in: 'acyaw', smooth: 6, ...K(...[[0, [-30, 0, 10]], [7.5, [-30, 0, 10]], [11.5, [-520, -110, 60], s]].map(k => [k[0] - d, ...k.slice(1)])) }, fov: K([-d, 20], [8 - d, 32]) });
+  shot('c3_back', D, q(0)); shot('c4_bay', 11.5 - D, { ...q(D), no_subject: true }); }                          // (one move in two entries: the aircraft leaves over the camera, the airport and the Bay stay for the notes)
+console.log('film', film, 'T', T.toFixed(2)); fs.mkdirSync('/tmp', { recursive: true });
+const L = { schema: 'sfo-film/1', title: 'UAL857', pack: 'pack/replay_20261108_2038_2126.json.gz', parked: 'pack/parked_20261108_2038.json', F0: '2026-11-08T20:45:58.662Z', hex: 'a28dc8', track: ['a55b50', 'abb94f', '868056', '8990ef', '86d646', 'aa8a07'], params: { wheelspin: '1', fanspin: '1', pushtug: '1', pushtugfrom: 'a28dc8:1794170280' }, until: 1990, fps: 24, size: [2560, 1440], blur: { px: 6, shutter: 0.5, max: 24 }, marks, shots: S, labels: lab };
+fs.writeFileSync(process.argv[2] || path.join(HERE, 'shotlist.json'), JSON.stringify(L, null, 1)); console.log(S.length, 'shots,', film, 's,', Math.round(film * 24), 'frames', marks);

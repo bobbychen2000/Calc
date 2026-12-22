@@ -66,7 +66,9 @@ def draw(c, meta, SC, HEX):
     d = np.array(c['dir']); r = np.array([-d[2], 0, d[0]]); r /= np.linalg.norm(r); u = np.cross(r, d); cam = Cam((F * 3)(*c['pos']), (F * 3)(*d), (F * 3)(*r), (F * 3)(*u), H / 2 / np.tan(np.radians(c['fov']) / 2), W, H, (F * 3)(*SUN)); im = np.zeros((H, W, 3), np.uint8); z = np.zeros((H, W), np.float32)
     LIB.clear(ctypes.byref(cam), ptr(im, ctypes.c_uint8), ptr(z, F), ptr(MAP, ctypes.c_uint8), MAP.shape[1], MAP.shape[0], F(MW[0]), F(MW[1]), F(MW[2]), F(3.0))
     def T(t, col=None, uv=None, tex=None): t = np.ascontiguousarray(t, np.float32); LIB.tris(ctypes.byref(cam), ptr(im, ctypes.c_uint8), ptr(z, F), ptr(t, F), len(t), ptr(np.ascontiguousarray(col, np.uint8), ctypes.c_uint8) if col is not None else None, ptr(np.ascontiguousarray(uv, np.float32), F) if uv is not None else None, ptr(tex, ctypes.c_uint8) if tex is not None else None, tex.shape[1] if tex is not None else 0, tex.shape[0] if tex is not None else 0)
-    for t, col in SC: T(t, col)
+    for t, col in SC:
+        if c['pos'][1] > 50 and t is SC[0][0]: k = np.hypot(t[:, 0] - c['pos'][0], t[:, 2] - c['pos'][2]) > 40; t, col = t[k], col[k]                    # (the building the camera stands on: the tower)
+        T(t, col)
     b = [q for v in c['br'] for q in box(*v)]
     if b: T(np.array(b), np.full((len(b), 3), 205, np.uint8))
     for v in (q for q in c['veh'] if len(q) > 5):
