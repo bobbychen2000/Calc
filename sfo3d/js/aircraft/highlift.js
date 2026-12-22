@@ -125,7 +125,9 @@ export function measureRow(row, M, W = partsOf(M.pos, M.zone, M.idx, M.nv)) {
   el.push({ k: 'flap', z: [za, zk - g], up: [ti(za) + cu * ck * w, ti(zk) + cu * ck * w], lo: [ti(za) + cl * ck * w, ti(zk) + cl * ck * w], ang: A, fow: F }, { k: 'flap', z: [zk + g, zo], up: [to(zk) + cu * ck, to(zo) + cu * co], lo: [to(zk) + cl * ck, to(zo) + cl * co], ang: A, fow: F });
   for (const [s0, s1] of q.spl || []) { const inb = (s0 + s1) / 2 * b < zk, z = [Math.max(s0 * b, inb ? za + 0.05 : zk + 0.15), Math.min(s1 * b, inb ? zk - 0.15 : zo)], h = (x) => (inb ? ti(x) + ch * ck * w : to(x) + ch * lerp(ck, co, (x - zk) / (zo - zk))); el.push({ k: 'spoiler', z, hinge: [h(z[0]), h(z[1])], max: 50 }); }
   for (const [s0, s1, m] of q.slat || []) { const z = [s0 * b, s1 * b], e0 = E(z[0] + 0.3), e1 = E(z[1] - 0.3), em = E((z[0] + z[1]) / 2); if (!e0 || !e1 || !em || Math.abs((e0.le + e1.le) / 2 - em.le) > 0.12) { if (em) (row.notes || (row.notes = [])).push(`slat ${z[0].toFixed(1)}: the leading edge is not straight there`); continue; } const s = (e1.le - e0.le) / (z[1] - z[0] - 0.6), le = (x) => e0.le + s * (x - z[0] - 0.3), c = (x) => lerp(e0.c, e1.c, (x - z[0] - 0.3) / (z[1] - z[0] - 0.6)) * (m || 1); const sl = q.sl || [18, 22, 27]; el.push({ k: 'slat', z, up: z.map(x => le(x) - 0.135 * c(x)), lo: z.map(x => le(x) - 0.085 * c(x)), ang: [[0, 0], [0.12, sl[0]], [0.35, sl[0]], [0.66, sl[1]], [1, sl[2]]] }); }
-  return { ...row, x: [xa - 0.1, xb + 0.1], z0, el };
+  // the box ends behind the wing's own trailing edge (with room for the fairings' aft cones), ahead of the tailplane
+  let aft = 1e9; for (let z = za + 0.1; z < Math.max(...el.map(e => e.z[1])); z += 0.4) { const e = E(z); if (e) aft = Math.min(aft, e.te); }
+  return { ...row, x: [Math.max(xa - 0.1, aft - 2.6), xb + 0.1], z0, el };
 }
 
 // ---------------------------------------------------------------- the cut
@@ -149,10 +151,14 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const B = W.box.get(r), dz = B[5] - B[2], dx = B[3] - B[0]; const tri = [a, b, c].map(i => { const v = V(i); v[2] *= sg; v[5] *= sg; return v; }); tri.t = t;
       if (zone[a] === 3) { if (dz > 1.3 && B[4] - B[1] < 0.4 * dz) plates.push(tri); continue; }   // (spoiler panels of the 777 models: boxes that lie on the wing, filed under landing gear)
       if (dz < 1.3 && dx > 1.2 * dz && dx > 0.8) { let F = fair.get(r); if (!F) fair.set(r, F = { box: B, tris: [] }); F.tris.push(tri); continue; }
+      { const dy = B[4] - B[1], w = Math.max(dx, dz); if (dy > 0.45 && dy > 0.5 * w && w < 2) continue; }   // (hanging sheets: leg doors of the 737 and 767 filed under the wing)
       if (zone[a] !== 0) continue; own.push(tri);
     }
     if (!own.length) { notes.push('no wing on side ' + sg); continue; }
-    const skin = new Skin(own);
+    let skin = new Skin(own);
+    { // small separate pieces that hang well below the skin around them (a sliver of the 767's gear door) are not the wing's lower side
+      const off = new Set(), seen = new Set(); for (const T of own) { const r = W.part[T.t]; if (seen.has(r)) continue; seen.add(r); const B = W.box.get(r); if (Math.max(B[3] - B[0], B[5] - B[2]) > 1) continue; const x = (B[0] + B[3]) / 2, z = Math.abs(B[2] + B[5]) / 2, v = [[0.5, 0], [-0.5, 0], [0, 0.6], [0, -0.6], [0.4, 0.5], [-0.4, -0.5]].map(([a, b]) => skin.bot(x + a, z + b)).filter(y => y !== null).sort((a, b) => a - b); if (v.length > 2 && v[v.length >> 1] - B[4] > 0.5) off.add(r); }
+      if (off.size) { const on = own.filter(T => !off.has(W.part[T.t])); own.length = 0; for (const T of on) own.push(T); skin = new Skin(own); } }
     // working list: polygons { P, m, s } of the triangles any device touches; the others stay in the index
     // is a face on the topmost / lowest surface (most of its middle and of points towards its corners)?
     const probe = (R) => { const c = mid(R), o = [c]; for (const p of R) o.push([lerp(c[0], p[0], 0.6), lerp(c[1], p[1], 0.6), lerp(c[2], p[2], 0.6)]); return o; };
@@ -343,7 +349,8 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
     // --- flap-track fairings: the part aft of the lower lip rides with the flap (as if bolted to it), the part ahead stays.
     // One that is a single piece is cut there and gets a sleeve that reaches into the front part, so that no gap opens
     for (const F of fair.values()) {
-      const B = F.box, zc = Math.abs(B[2] + B[5]) / 2; const e = el.find(q => (q.k === 'flap' || q.k === 'drop') && zc > q.z[0] - 0.25 && zc < q.z[1] + 0.25); if (!e) continue; const z = clamp(zc, e.z[0] + 0.01, e.z[1] - 0.01), xf = line(e, e.lo)(z), y = skin.bot(xf, z);
+      const B = F.box, zc = Math.abs(B[2] + B[5]) / 2; const e = el.find(q => (q.k === 'flap' || q.k === 'drop') && zc > q.z[0] - 0.25 && zc < q.z[1] + 0.25); if (!e) continue; if (B[5] - B[2] < 0.1 && (zc < e.z[0] || zc > e.z[1])) continue;   // (a blade beside the device, the 787's fuel jettison mast: part of the wing)
+      const z = clamp(zc, e.z[0] + 0.01, e.z[1] - 0.01), xf = line(e, e.lo)(z), y = skin.bot(xf, z);
       if (y === null || B[0] > xf - 0.35 || B[1] > y) continue;                               // ends ahead of the flap: stays as it is
       // what it has inside the wing goes: with the flap out it would stand up in front of the flap's nose (further aft the wing is thin: there it may show above, and stays)
       const below = (T) => { const a = split([T[0], T[1], T[2]], p => p[0] - xf + 0.6); put(a.out, e.id, T.t); return a.in && split(a.in, p => (skin.hit(p[0], p[2], false) ?? p[1]) + 0.01 - p[1]).in; }, put = (P, s, t) => { if (P && area(P) > 1e-8) made.push({ P, m: triMat[t], s }); };

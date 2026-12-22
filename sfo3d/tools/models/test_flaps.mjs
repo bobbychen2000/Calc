@@ -4,7 +4,7 @@
 //            none (outline: nothing may be lost; what is gained are see-through slits and open fairing ends of the model that the cut
 //            closes), and that differ by more than 1 cm (relief); the same four times obliquely, 25 degrees from the horizontal: what
 //            one looks at must not lie more than 3 cm (40 cm: seen through) deeper than in the model (openings under a lip are hidden
-//            from straight above); no piece of an engine or pylon rides on a slat
+//            from straight above); no piece of the tail, a gear door, an engine or a pylon rides on a device
 //   out      no triangle joins two surfaces (so none is stretched: no spikes); turn and shift per 1/16 of the travel bounded; the
 //            fixed wing ahead of the flaps has no hole seen from above or below; no part of a flap stands above the skin ahead of its lip
 //   config   the lever / spoiler state does not depend on the frame step; the two film flights over the recorded traffic (needs
@@ -50,9 +50,11 @@ for (const key of only) {
       for (let i = 0; i < a.D.length; i++) if (a.D[i] > -1e8 && a.D[i] - b.D[i] > 0.03) { k++; if (a.D[i] - b.D[i] > 0.4) through++; if (process.env.WHERE) { const v = B[2] + (Math.floor(i / a.W) + 0.5) * R, z = B[0] + (i % a.W + 0.5) * R, c = (v * V.v[0] + a.D[i] * V.d[0]).toFixed(1) + ',' + z.toFixed(1); at.set(c, (at.get(c) || 0) + 1); } }
       sum += k; each.push(`${name} ${(k * R * R * 1e4).toFixed(0)}`); if (process.env.WHERE && k) console.log('  ', key, name, 'deeper', k, [...at].sort((x, y) => y[1] - x[1]).slice(0, 10).map(e => e.join(':')).join('  ')); }
     ok(sum * R * R < 0.25 && through * R * R < 0.06, `${key} up, seen obliquely: ${(sum * R * R * 1e4).toFixed(0)} cm2 more than 3 cm deeper than in the model (${each.join(', ')}), ${(through * R * R * 1e4).toFixed(0)} cm2 more than 40 cm deeper`); }
-  // what a device takes along belongs to it: nothing far below the wing or far ahead of a slat (pieces of engines and pylons filed under the wing)
-  { let stray = 0; for (let i = 0; i < C.nv; i++) { const q = s[i] && C.surfaces[s[i] - 1]; if (!q) continue; const e = q.el, z = Math.abs(C.pos[i * 3 + 2]), u = Math.min(1, Math.max(0, (z - e.z[0]) / (e.z[1] - e.z[0]))), y = q.ref.N0[1] + (q.ref.N1[1] - q.ref.N0[1]) * u; if ((q.cls === 'slat' && (C.pos[i * 3] > e.up[0] + (e.up[1] - e.up[0]) * u + 1.5 || C.pos[i * 3 + 1] < y - 0.9))) stray++; }
-    ok(!stray, `${key}: ${stray} corners on the slats that are no part of the wing`); }
+  // what a device takes along belongs to it: nothing far from its own cut line in height or in chord (tailplane, gear doors, pieces of engines and pylons filed under the wing), on either side
+  { let stray = 0; const by = {}; for (let i = 0; i < C.nv; i++) { const q = s[i] && C.surfaces[s[i] - 1]; if (!q || q.ref.N0 === undefined) continue; const e = q.el, l = e.up || e.hinge, zz = (j) => Math.abs(C.pos[j * 3 + 2]), z = zz(i), u = Math.min(1, Math.max(0, (z - e.z[0]) / (e.z[1] - e.z[0]))), a = q.ref.N0, b = q.ref.N1, w = Math.min(1, Math.max(0, (z - zz(a)) / (zz(b) - zz(a))));
+      const x = C.pos[i * 3] - l[0] - (l[1] - l[0]) * u, y = C.pos[i * 3 + 1] - C.pos[a * 3 + 1] - (C.pos[b * 3 + 1] - C.pos[a * 3 + 1]) * w, [aft, fore, low, high] = q.cls === 'slat' ? [0.2, 1.5, 0.9, 0.1] : q.cls === 'spoiler' ? [1.8, 1, 0.5, 0.25] : [0.6 + 0.1 * zm, 1.4, 0.5 + 0.032 * zm, 0.55];
+      if (!(x > -aft && x < fore && y > -low && y < high && z > e.z[0] - 0.2 && z < e.z[1] + 0.2)) { stray++; const k = q.cls + (q.side < 0 ? ' left' : ' right'); by[k] = (by[k] || 0) + 1; } }
+    ok(!stray, `${key}: ${stray} corners on the devices that are no part of them${stray ? ' ' + JSON.stringify(by) : ''}`); }
   // out
   let mix = 0; for (let t = 0; t < C.idx.length; t += 3) if (s[C.idx[t]] !== s[C.idx[t + 1]] || s[C.idx[t]] !== s[C.idx[t + 2]]) mix++; let turn = 0, shift = 0; for (const K of G.samples) for (let k = 1; k < K.length; k++) { turn = Math.max(turn, Math.abs(K[k][0] - K[k - 1][0]) * 180 / Math.PI); shift = Math.max(shift, Math.hypot(K[k][1] - K[k - 1][1], K[k][2] - K[k - 1][2])); }
   ok(!mix && turn < 14 && shift < 0.3, `${key} out: ${mix} triangles across two surfaces; at most ${turn.toFixed(1)} deg and ${shift.toFixed(2)} m per 1/${HL_STEPS} of the travel`);
