@@ -62,5 +62,17 @@
   { "id": "last", "dur": 13, "time": { "T0": 1841.5 }, "platform": "drone", "ev_group": "gate",
     "eye": { "in": "ground", "keys": [[0, [-1770, 62, 470]], [13, [-1800, 118, 510]]] }, "aim": { "in": "ground", "keys": [[0, [-1506, 8, 118]], [5, [-1500, 14, 110]], [13, [-1440, 40, 60]]] }, "fov": { "keys": [[0, 8], [3.5, 8.5], [9, 24], [13, 31]] } }
  ],
- "labels": []
+ "labels": [
+  { "shot": "gear", "s": 7.753, "dur": 2.5, "text": "GEAR DOWN  2,810 FT", "event": "gear_down", "value": { "ft": 2813 }, "note": "runs over the cut into the next shot; height above the airfield as drawn" },
+  { "shot": "touch", "s": 1.0, "dur": 4, "text": "SLOW MOTION 1/2 SPEED" },
+  { "shot": "touch", "s": 4.0, "dur": 2, "text": "TOUCHDOWN  1:02 PM  150 KT", "event": "touchdown", "value": { "kt": 150 } },
+  { "shot": "taxi_lapse", "s": 0.2, "dur": 6.8, "text": "TIME-LAPSE 9x" },
+  { "shot": "sister", "s": 0.2, "dur": 2.5, "text": "2.5x SPEED" },
+  { "shot": "sister", "s": 2.8, "dur": 5, "text": "UAL901, LEAVING FOR LONDON" },
+  { "shot": "round_g", "s": 0.2, "dur": 6.8, "text": "TIME-LAPSE 9x" },
+  { "shot": "roof", "s": 0.2, "dur": 4.8, "text": "2x SPEED" },
+  { "shot": "turnin", "s": 0.2, "dur": 6.8, "text": "TIME-LAPSE 8x" },
+  { "shot": "cockpit", "s": 0.2, "dur": 4.8, "text": "2x SPEED" },
+  { "shot": "dock", "s": 0.2, "dur": 7.8, "text": "TIME-LAPSE 12x" }
+ ]
 }
