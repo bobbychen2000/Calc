@@ -56,7 +56,7 @@ def main():
         # season: herbaceous = bright for a plant, or in a grass class; not watered
         herb = hill * smooth(.06, .115, Y) * (1 - watered); herb = np.maximum(herb, f('urban_grass', 'turf', 'airfield') * smooth(.02, .14, nd) * smooth(.08, .13, Y) * (1 - watered) * .75)
         soil = smooth(.02, -.12, nd)                       # bare ground, trails and rock keep their own colour
-        dry = Y * (1.65 - .60 * smooth(.12, .3, Y)) ; t = (herb * (1 - .7 * soil))[..., None]; A = A * (1 - t) + (dry[..., None] * TAN) * t
+        dry = Y * (1.65 - .60 * smooth(.12, .3, Y)); dry = np.where(dry > .15, .15 + (dry - .15) * .55, dry); t = (herb * (1 - .7 * soil))[..., None]; A = A * (1 - t) + (dry[..., None] * TAN) * t
         t = (np.maximum(hill, .6 * town * woody) * (1 - herb) * woody)[..., None]; Yv = (A @ LUM)[..., None]; A = A * (1 - t) + (A * .72 + Yv * np.array([.30, .27, .17], np.float32)) * .93 * t
         t = (watered * smooth(.04, .22, nd))[..., None]; A *= 1 - t * np.array([.10, -.04, .14], np.float32)      # watered lawn: the haze of the flight took part of its green (inferred)
         A[..., :] = np.clip(A, .006, .62)

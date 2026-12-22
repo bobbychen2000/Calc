@@ -47,8 +47,8 @@ export class City {
     for (let c = 0; c < C.length; c += 3) {
       const n = C[c + 2], ox = F.head.x0 + C[c] * CH, oz = F.head.z0 + C[c + 1] * CH; const im = new THREE.InstancedMesh(lods[0], mat, n); let top = -1e9, lo = 1e9;
       for (let i = 0; i < n; i++, o++) { const x = P[o * 2] / 10, z = P[o * 2 + 1] / 10, h = Z[o * 2] / 5, r = Z[o * 2 + 1] / 20, y = T.meshY(ox + x, oz + z); q.setFromAxisAngle(up, hash(o) * 6.283); M.compose(p.set(x, y, z), q, s.set(r * 1.12, h, r * 1.12)); im.setMatrixAt(i, M); if (y + h > top) top = y + h; if (y < lo) lo = y;
-        // the crown colour as imaged from above (sunlit side), held inside the range of living foliage
-        let a = (K[o * 3] / 255) ** 2, b = (K[o * 3 + 1] / 255) ** 2, d = (K[o * 3 + 2] / 255) ** 2; const Y = Math.max(.02, .3 * a + .6 * b + .1 * d), g = Math.min(.105, Math.max(.05, Y * 1.1)) / Y; a *= g; b *= g; d *= g; const m = Math.max(a, b * .72); im.setColorAt(i, col.setRGB(Math.min(m, b * 1.12), Math.max(b, .045), Math.min(d, b * .68))); }
+        // the crown colour as imaged from above (sunlit side), held inside the range of living foliage (red at most 0.84 - 1.04 of green: a 1 m pixel mixes in soil and shade)
+        let a = (K[o * 3] / 255) ** 2, b = (K[o * 3 + 1] / 255) ** 2, d = (K[o * 3 + 2] / 255) ** 2; const Y = Math.max(.02, .3 * a + .6 * b + .1 * d), g = Math.min(.105, Math.max(.05, Y * 1.1)) / Y; a *= g; b *= g; d *= g; const m = Math.max(a, b * .72); im.setColorAt(i, col.setRGB(Math.min(m, b * (.84 + .20 * hash(o + 5e5))), Math.max(b, .045), Math.min(d, b * .60))); }
       const box = new THREE.Box3(new THREE.Vector3(-8, lo, -8), new THREE.Vector3(CH + 8, top, CH + 8)); im.boundingBox = box; im.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       const L = lods.map((g, k) => { if (!k) return im; const m = new THREE.InstancedMesh(g, mat, n); m.instanceMatrix = im.instanceMatrix; m.instanceColor = im.instanceColor; m.boundingBox = box; m.boundingSphere = im.boundingSphere; return m; });
       for (const m of L) { m.position.set(ox, 0, oz); m.updateMatrix(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = m !== L[2]; m.name = 'city-trees'; m.visible = false; this.group.add(m); }
@@ -110,7 +110,8 @@ function buildingMaterial(world, { noiseTex, night, Q }) {
     const wR = bar(uu, 3.4, .9, 2.4, fu).mul(bar(h, 2.9, .95, 2.2, fh)), wO = bar(h, 3.8, 1.0, 2.9, fh).mul(bar(uu, 1.6, .08, 1.52, fu).mul(.9)), wW = bar(uu, 9.0, 2.0, 5.6, fu).mul(clamp(float(4.2).sub(h).div(fh).add(.5), 0, 1)).mul(step(.35, fract(floor(uu.div(9)).mul(.618).add(seed.mul(7)))));
     const above = clamp(H.y.sub(.35).sub(h).div(fh).add(.5), 0, 1); const glass = wR.mul(res).add(wO.mul(office)).mul(above).mul(step(.2, h)).toVar(); const door = wW.mul(works).mul(above);
     const grime = texture(noiseTex, vec2(u.mul(.06), wp.y.mul(.03))).r.mul(.22).add(.86); const joint = bar(uu, 7.3, 0, .06, fu).mul(works).mul(.35); col.mulAssign(grime.mul(float(1).sub(joint)).mul(smoothstep(-.5, .8, h).mul(.25).add(.75)));
-    col.assign(mix(col, vec3(.30, .30, .29), door.mul(.75))); col.assign(mix(col, vec3(.022, .026, .030), glass));
+    col.assign(mix(col, vec3(.30, .30, .29), door.mul(.75))); const pane = fract(sin(floor(uu.div(3.4)).mul(12.9898).add(floor(h.div(2.9)).mul(78.233)).add(seed.mul(431))).mul(43758.5453)); const blind = mix(float(.45), step(.55, pane).mul(pane), float(1).sub(smoothstep(.5, 2.5, fu)));   // drawn blinds and curtains behind some panes
+    col.assign(mix(col, mix(vec3(.035, .040, .045), vec3(.22, .21, .19), blind.mul(.8)), glass));
     const c = mix(select(kind.greaterThan(4.5), W.xyz.mul(W.xyz), col), roofC, isRoof); return vec4(c, mix(mix(float(.9), float(.16), glass.mul(float(1).sub(isRoof))), float(.93), isRoof));
   }).once();
   const lit = Fn(() => { const wp = positionWorld, isRoof = smoothstep(.25, .35, abs(N.y)); const tx = normalize(vec2(N.z.negate(), N.x).add(vec2(1e-5, 0))); const u = wp.x.mul(tx.x).add(wp.z.mul(tx.y)), h = wp.y.sub(H.x); const c = core(); const r = fract(sin(floor(u.div(3.4)).mul(12.9898).add(floor(h.div(2.9)).mul(78.233)).add(W.w.mul(431))).mul(43758.5453));

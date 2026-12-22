@@ -167,6 +167,7 @@ def main():
         if h > 200 or h < 1.5: continue
         kd = t.get('building', 'yes'); A = P.area
         kind = 4 if kd in ('school', 'church', 'hospital', 'university', 'civic', 'public', 'government') else 3 if h > 13 and (kd in ('office', 'commercial', 'hotel') or cl in ('commercial', 'paved')) else 2 if kd in ('industrial', 'warehouse', 'commercial', 'retail', 'hangar', 'supermarket') or cl in ('commercial', 'paved') and A > 150 or A > 2500 else 1 if kd in ('apartments', 'dormitory', 'hotel') or A > 420 or h > 11 else 0
+        if apt and kind < 2: kind = 2
         r = mesh(P, best, fr)
         if r is None: r = mesh(P.buffer(0).simplify(.6), (0, 0, best[2] if best[0] in (0,) else best[2] - (best[3] * fr[3] * .5 if best[0] == 1 else 0), 0.0), fr)
         if r is None or not len(r[4]) or len(r[1]) > 1500: cnt['failed'] += 1; continue
