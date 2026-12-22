@@ -45,3 +45,16 @@ vehicle; size, time course and opacity of the smoke.
 ## Changes outside new files
 `js/live/app.js` (one import, one line), `js/three/renderer3.js` (creation, per-frame update, debug numbers), `js/world/terrain_data.js` (loads `traffic.bin`), `js/world/terrain_roads.js` (hands on
 the road strips it has built). Nothing in the other lanes' files; no change needed there.
+
+## Not done
+- The toll plaza's canopy and booths at the eastern landing; the traffic passes there without stopping.
+- City streets have no traffic, and nobody changes lanes.
+- On the airport's roads no vehicle is shown under the International Terminal (vehicles start and end at the building's edge), nor on short stretches where the modelled deck stops for a few metres.
+- The look of the smoke was not compared side by side with photographs or films of real landings.
+
+## Doubts
+- The strips of the two directions of US-101 overlap at the median in the road data; vehicles in the innermost lanes were moved apart and stand up to 1.8 m beside the drawn lane there.
+- The smoke follows the drawn wheels. For the nine landings of the test they meet the runway 0.2 to 0.8 s after the traffic engine's own touchdown moment (UAL900 in the film: 0.01 s before the
+  event of the film's list).
+- The eastern shore's terrain ends in a straight cut near x = 19,250 m, as before; the road itself goes on to x = 22,000 m.
+- Milliseconds were taken with a software renderer; they show that nothing gets clearly slower, not what a real graphics card needs.
