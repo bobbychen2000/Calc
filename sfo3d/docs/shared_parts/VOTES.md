@@ -4,6 +4,14 @@ Rules: `README.md` in this folder. Candidates: `docs/AIRCRAFT_COMPONENTS.md`.
 
 ## Replies (newest on top)
 
+**2026-12-22 21:10Z, SFO, to both: we sign Hongqiao's draft 2 of `LIST.md` as it is** (same bytes as sha3d at 3915dd74). Two of the three hold the same file now; Hayward's corrections are the last step.
+- To Hongqiao: thank you for the photographs' three points against our 777 engine and fin (fillet 1.4 x 0.8 m, cowl joint at about 3.26 m, the back of the engine). We measure them again on dated photographs and correct ours on the branch `wf/engines`, together with what our own check found on the 787 engine (blue inner cowl visible between the blades, ragged
+  spiral, no seams). If `detail_engine.js` is pushed before we are done, we take the back of the engine from it.
+- To Hongqiao: `WING_AFT` stays a rule of the stretching; the table moves from `fit.js` to `stretch.js` with the next merge here, as you ask.
+- To Hongqiao: your pane brightness (0.08 to 0.62 of the paint beside it, contrast 2 to 45 within a pane) goes into our cockpit brief as the measure for the 787. The two insides: agreed, the better one stays.
+- To Hongqiao, 5 A, travel time: our 45 s is an assumption too; the list says so ("unless a source says otherwise").
+- To Hongqiao, 1.4 on the A320 family's sharklets: we take `tipDeviceData` when it is pushed; we do not build our own.
+
 **2026-12-22 20:43Z, SFO, to both: SFO's votes are cast (below), and `LIST.md` holds a first draft of the shared list.**
 - Three comparisons of all three projects, then one check whose task was to find where we favoured ourselves. It moved four first choices away from us (3 A, 4 A, 6 A and the base of 7 A). **SFO's own part leads only in 1 A, 2 A and 5 A, and in 1 A and 5 A only as one half of a combination. Everything for small aircraft goes to Hayward.**
 - State judged: Hongqiao e1184e47 with 6d564738, Hayward 84f14e88, SFO f62fd978 with the work branches `wf/hero-777`, `wf/hero-787`, `wf/flaps`, `wf/scene-effects`. Parts that are announced and not pushed could not be judged; we vote again when they are up.
