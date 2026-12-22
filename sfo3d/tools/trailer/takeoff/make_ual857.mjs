@@ -13,20 +13,20 @@ const adv = (v, d) => { if (!Array.isArray(v)) return v * d; let t = v[0][0] * v
 const K = (...k) => ({ keys: k }), ac = (v, o) => ({ in: 'ac', at: v, ...o }), acK = (...k) => ({ in: 'ac', ...K(...k) }), yaw = (v, o) => ({ in: 'acyaw', at: v, ...o }), yawK = (...k) => ({ in: 'acyaw', ...K(...k) }), rwy = (a, h, l) => ({ in: 'rwy:28R', at: [a, h, l] }), rwyK = (...k) => ({ in: 'rwy:28R', ...K(...k) }), ground = (x, h, z) => ({ in: 'ground', at: [x, h, z] });
 // a camera flying along: offsets [ahead of the nose, up, right] on the climb-out heading, but in fixed directions (a turn of the aircraft does not swing the camera)
 const HD = 298 * Math.PI / 180, along = (smooth, ...k) => ({ in: 'acpos', smooth, ...K(...k.map(([t, [a, h, r], o]) => [t, [+((a + 36.9) * Math.sin(HD) - r * Math.cos(HD) * -1).toFixed(2), h, +(-(a + 36.9) * Math.cos(HD) + r * Math.sin(HD)).toFixed(2)], ...(o ? [o] : [])])) });
-const s = { ease: 'smooth' }, ss = { ease: 'smoother' }, x = { ease: 'expo' }, lin = { ease: 'linear' }, TOWER = { in: 'world', at: [-739, 62.15, 323.5] };
+const s = { ease: 'smooth' }, ss = { ease: 'smoother' }, x = { ease: 'expo' }, lin = { ease: 'linear' }, TOWER = (az) => ({ in: 'world', at: [+(-739 + 4.4 * Math.sin(az * Math.PI / 180)).toFixed(2), 62.15, +(323.5 - 4.4 * Math.cos(az * Math.PI / 180)).toFixed(2)] });   // in the cab, a metre behind the glass, between two joints of the panes (they stand every 15 degrees from north: az = 7.5 + 15 n)
 
 // copies per frame: 6 px apart at half a frame of shutter; where the background streaks and nothing in it is read, wider apart and a shorter shutter
 const slow = { px: 7, shutter: 0.45, max: 24, fan: 5 }, fast = { px: 10, shutter: 0.38, max: 12, fan: 5 }, streak = { px: 13, shutter: 0.35, max: 8, fan: 5 };
 // ================================================================ I. gate G13, 0-14.5 (the bridges are away, the last vehicles gone)
-shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [1, [-26.4, 2.8, 9.7], s], [4.5, [-20.5, 4.6, 5], ss]), fov: K([0, 14], [1, 14.5, s], [4.5, 48, ss]) });
-shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58, 5.6, 3]], [1.75, [-58, 5.6, 3]], [2.5, [-68.5, 12.5, 0], x]), fov: K([0, 10], [1.75, 9.2], [2.5, 21, x], [3.5, 22]) });
+shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [1, [-26.4, 2.8, 9.7], s], [4.5, [-20.5, 4.6, 5], ss]), fov: K([0, 20], [1, 21, s], [4.5, 48, ss]) });
+shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58.3, 7.2, 2.6]], [1.75, [-58.3, 7.2, 2.6]], [2.5, [-68.5, 12.5, 0], x]), fov: K([0, 8.4], [1.75, 7.6], [2.5, 21, x], [3.5, 22]) });
 shot('g3_title', 6.5, { blur: slow, platform: 'drone', eye: yawK([0, [16, 6, 40]], [6.5, [58, 44, 96], s]), aim: yawK([0, [-20, 6, 0]], [6.5, [-22, 2, -14], s]), fov: 42 });
 // ================================================================ II. push-back, engine start, taxi, hold, line-up, 14.5-56
 marks.push = 16;
 shot('p1_tug', 4, { blur: { ...slow, fan_px: 150 }, T0: 245.488, platform: 'dolly', eye: yawK([0, [12, 0.9, 12]], [4, [10.5, 1.2, 14.5], s]), aim: acK([0, [-3.5, 1.2, 0]], [2.2, [-3.5, 1.6, 0]], [4, [-6, 4.6, 0], s]), fov: K([0, 16], [4, 32, s]) });
-shot('p2_push', 5.5, { blur: slow, speed: 12, platform: 'drone', eye: { in: 'ground', ...K([0, [-1600, 84, -180]], [5.5, [-1560, 50, -170], lin]) }, aim: yaw([-34, 4, 0], { smooth: 5 }), fov: 36 });
+shot('p2_push', 5.5, { blur: slow, speed: 12, platform: 'drone', eye: { in: 'ground', ...K([0, [-1815, 17, -60]], [5.5, [-1826, 13, -50], lin]) }, aim: { in: 'ground', ...K([0, [-1634, 12, -22]], [2.75, [-1668, 13, -58], lin], [5.5, [-1708, 14, -88], lin]) }, fov: 34 });
 shot('e1_start', 3.5, { blur: slow, T0: 420, platform: 'tripod', eye: ground(-1580, 1.8, -70), aim: ac([-26.6, 3.1, 10.2]), fov: K([0, 4.3], [3.5, 2.8]) });
-shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER, aim: yaw([-36, 6, 0], { smooth: 4 }), fov: { frame_m: K([0, 260], [4, 90]) } });
+shot('t1_tower', 4, { blur: slow, T0: 1104, speed: 8, platform: 'tower', eye: TOWER(337.5), aim: yaw([-36, 6, 0], { smooth: 4 }), fov: { frame_m: K([0, 260], [4, 90]) } });
 shot('j1_cross', 4, { blur: slow, T0: 1397.3, platform: 'remote', eye: rwy(2092, 1.4, 100), aim: yaw([60, 15, 6]), place: [-0.3, 0], fov: 9.5 });
 shot('t2_taxi', 4.5, { T0: 1487, platform: 'remote', eye: rwy(560, 1.2, 82), aim: yaw([-10, 12.5, 0]), fov: 7 });
 shot('h1_hold', 3.5, { blur: fast, T0: 1702, platform: 'remote', eye: rwy(90, 1.3, -95), aim: acK([0, [-20, 8, 0]], [3.2, [-0.6, 5.0, 0], s]), fov: K([0, 9.5], [3.2, 1.9, ss], [3.5, 1.85]) });
@@ -43,7 +43,7 @@ shot('r4_nosegear', 3, { platform: 'onboard', eye: ac([-14, 1.15, 0.9]), aim: ac
 shot('r5_heli', 3.5, { blur: fast, platform: 'helicopter', eye: rwyK([0, [130, 80, -150]], [3.5, [330, 72, -150], lin]), aim: yawK([0, [-14, 4, 0]], [3.5, [-52, 4, 0], lin]), fov: 30 });
 shot('r6_wheels', 2.5, { platform: 'remote', eye: rwy(320, 1.0, -84), aim: ac([-33, 3.4, -5.6]), fov: { frame_m: 15 }, blur: streak });
 shot('r7_north', 4, { blur: fast, platform: 'tripod', eye: rwy(430, 2.0, 215), aim: ac([-34, 10, 0]), fov: 16 });
-shot('r8_tower', 4, { blur: fast, platform: 'tower', eye: TOWER, aim: ac([-34, 8, 0]), fov: { frame_m: K([0, 420], [0.75, 400], [1.5, 74, x], [4, 60]) } });
+shot('r8_tower', 4, { blur: fast, platform: 'tower', eye: TOWER(82.5), aim: ac([-34, 8, 0]), fov: { frame_m: K([0, 420], [0.75, 400], [1.5, 74, x], [4, 60]) } });
 shot('r9_fin', 3.5, { blur: streak, platform: 'onboard', eye: ac([-73.5, 19.6, 0]), aim: ac([0, 4, 0]), fov: 50 });
 shot('r10_front', 4.5, { blur: slow, platform: 'remote', eye: rwy(1980, 1.3, -82), aim: ac([-10, 12.5, 0]), fov: 5.5 });
 // ================================================================ IV. rotation, lift-off (slowed), gear, climb
@@ -59,6 +59,9 @@ shot('c1_climb', 4, { blur: fast, platform: 'camera_plane', eye: along(3, [0, [9
 shot('c2_air', 7, { blur: { ...streak, max: 6 }, platform: 'camera_plane', eye: along(3, [0, [20, 12, -150]], [7, [-60, 26, -170], s]), aim: acK([0, [-1.2, 5.3, 0]], [2, [-1.2, 5.3, 0]], [5.5, [-34, 6, 0], ss]), fov: K([0, 3.2], [2, 3.1], [5.5, 24, ss], [7, 26]) });
 { const D = 9.5, q = (d) => ({ blur: fast, platform: 'camera_plane', eye: { ...along(6, ...[[0, [330, 34, -60]], [12, [-60, -58, -64]]].map(k => [k[0] - d, k[1], lin])) }, aim: { in: 'acyaw', smooth: 6, ...K(...[[0, [-30, 0, 10]], [8.4, [-30, 0, 10]], [12, [-520, -110, 60], s]].map(k => [k[0] - d, ...k.slice(1)])) }, fov: K([-d, 20], [8 - d, 32]) });
   shot('c3_back', D, q(0)); shot('c4_bay', 12 - D, { ...q(D), no_subject: true }); }                          // (one move in two entries: the aircraft leaves over the camera, the airport and the Bay stay for the notes)
+// exposure (EV at ISO 100) by hand: one sun, one white aircraft, so nearly one exposure; the meter (film.mjs meter) read 14.0 to 15.8 and would make the fuselage jump at every cut
+const EV = { g1_fan: 15.25, g2_reg: 15.2, g3_title: 15.1, p1_tug: 15.2, p2_push: 15.05, e1_start: 15.1, t1_tower: 14.95, j1_cross: 14.9, t2_taxi: 14.95, h1_hold: 15.15, h2_landing: 15, l1_lineup: 14.85, r0_head: 14.85, r1_fan: 15, r2_brakes: 14.85, r3_pace: 14.85, r4_nosegear: 14.5, r5_heli: 14.85, r6_wheels: 15.1, r7_north: 15, r8_tower: 14.8, r9_fin: 14.85, r10_front: 14.8, u1_rotate: 15.1, u2_liftoff: 15.2, u3_heli: 14.95, k1_gear: 15, k2_belly: 14.7, c0_over: 14.85, c1_climb: 14.95, c2_air: 15.2, c3_back: 14.85, c4_bay: 14.85 };
+for (const q of S) { if (!EV[q.id]) throw new Error('no exposure: ' + q.id); q.ev = EV[q.id]; }
 // ================================================================ what is written on the picture (assemble.py); times of day: F0 + T, Pacific Standard Time
 const st = (id) => { let t = 0; for (const q of S) { if (q.id === id) return t; t += q.dur; } throw new Error('no shot ' + id); }, en = (id) => st(id) + S.find(q => q.id === id).dur; const cap = (at, to, text, sub) => lab.push({ kind: 'caption', at: +at.toFixed(3), to: +to.toFixed(3), text, ...(sub ? { sub } : {}) }), badge = (id, text, a = 0, b = 0) => lab.push({ kind: 'badge', at: +(st(id) + a).toFixed(3), to: +(en(id) - b).toFixed(3), text });
 cap(st('g2_reg') + 0.3, en('g2_reg'), 'Boeing 777-300ER', 'N2639U at gate G13');
@@ -77,8 +80,8 @@ lab.push({ kind: 'note', at: film + 0.6, to: film + 7, head: 'Recorded', body: [
   { kind: 'note', at: film + 7, to: film + 14.2, head: 'Modelled', body: ['Aircraft are drawn smoothly between the reports: up to 51 m behind them on the take-off roll and 28 m off them in the push-back.', 'Engine start, tug, jet bridges, flaps and the moments the landing gear moves are not broadcast. Cameras are virtual; there is no recorded sound.'] },
   { kind: 'note', at: film + 14.2, to: film + NOTES - 0.4, head: 'Sources', body: ['Flight data adsb.lol (ODbL 1.0). Map \u00a9 OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.', 'Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, \u00a9 ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.', 'Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines.'] });
 // for verify.mjs: the shot and second of every label, and the event it (or the cut) names
-{ const EV = { 'Push-back': 'push', Rotation: 'rotate', 'Lift-off': 'liftoff', 'Gear retracting': 'gear_move', 'Gear up': 'gear_up' }; const where = (t) => { let f0 = 0; for (const q of S) { if (t < f0 + q.dur - 1e-9) return [q, +(t - f0).toFixed(3)]; f0 += q.dur; } return [S[S.length - 1], S[S.length - 1].dur]; };
-  for (const m of lab) { const [q, s] = where(m.at); m.shot = q.id; m.s = s; if (m.kind === 'caption' && EV[m.text]) m.event = EV[m.text]; }
+{ const EVENT = { 'Push-back': 'push', Rotation: 'rotate', 'Lift-off': 'liftoff', 'Gear retracting': 'gear_move', 'Gear up': 'gear_up' }; const where = (t) => { let f0 = 0; for (const q of S) { if (t < f0 + q.dur - 1e-9) return [q, +(t - f0).toFixed(3)]; f0 += q.dur; } return [S[S.length - 1], S[S.length - 1].dur]; };
+  for (const m of lab) { const [q, s] = where(m.at); m.shot = q.id; m.s = s; if (m.kind === 'caption' && EVENT[m.text]) m.event = EVENT[m.text]; }
   for (const [k, e] of [['push', 'push'], ['roll', 'roll'], ['liftoff', 'liftoff'], ['gear', 'gear_move'], ['gear_up', 'gear_up']]) { const [q, s] = where(marks[k]); (q.marks ||= []).push({ s, event: e, what: 'beat or label' }); } }
 const finish = { notes: NOTES, chapters: [['Gate and taxi', 0], ['Take-off', st('r0_head')], ['Lift-off and climb', st('u2_liftoff')]] };
 console.log('film', film, 'T', T.toFixed(2)); fs.mkdirSync('/tmp', { recursive: true });
