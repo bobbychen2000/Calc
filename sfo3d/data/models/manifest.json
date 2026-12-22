@@ -456,9 +456,9 @@
    "hasGear": true
   },
   "nv": 108918,
-  "ni": 464916,
+  "ni": 464868,
   "file": "b77w.sfom",
-  "size": 1407186,
+  "size": 1407064,
   "atlas": true
  },
  "b772": {
@@ -477,9 +477,9 @@
    "hasGear": true
   },
   "nv": 69591,
-  "ni": 72651,
+  "ni": 72603,
   "file": "b772.sfom",
-  "size": 650278,
+  "size": 650210,
   "atlas": true
  }
 }

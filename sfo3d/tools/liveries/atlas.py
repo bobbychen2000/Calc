@@ -47,7 +47,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.append(os.path.join(sys.path[0], '..', 'models'))
 import common, sfom, windows
 from raster import raster, dilate_fill, sample_bilinear, occlusion
 
@@ -851,6 +851,7 @@ def part_is_fus_side(tid, T, charts, tri_atlas, S):
 
 
 def write_sfom(key, h, P, N, UV, Z, tri, mats, draws, tex_out, atlas_meta, outdir=None):
+    from light_fans import drop; tri, draws = drop(P, np.asarray(tri), draws)              # tools/models/light_fans.py
     plo, phi = P.min(0), P.max(0)
     # keep the source quantisation grid where possible (positions identical to the unatlased model)
     q0 = h['quant']

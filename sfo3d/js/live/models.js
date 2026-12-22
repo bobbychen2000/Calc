@@ -112,7 +112,7 @@ export async function decodeModel(buf, stretch = null) {
   const cut = gear ? splitGearRoles(extra, idx, nIdx, nv) : [];
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < nv0; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
-  const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2);
+  const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2, { zone: zq, idx: idxAll, lamp: (v) => (extra[v * 4 + 1] & 7) === KIND.light });
   const tip = wingTip(pos, zq, nv0, mn, mx);
   const more = (A, m, x) => { if (!cut.length) return A; const B = new Float32Array(A.length + cut.length * m); B.set(A); cut.forEach(([i, e], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; if (x) B[A.length + k * m] = e; }); return B; };
   const mesh = new Mesh({ pos: more(pos, 3), nrm: more(nrm, 3), uv: more(uv, 2), col: more(col, 4), extra: more(extra, 4, true), idx: idx.slice(0, nIdx) });
@@ -327,8 +327,10 @@ function wingTip(pos, zone, nv, mn, mx) {
 
 // exterior light positions from the model's own geometry (model units: x forward (nose 0), y up, z to the right):
 // navigation lights at the wing-tip leading edges, tail light at the tail cone, anti-collision beacons on the crown
-// and belly above/below the wing box
-function lightAnchors(pos, nv, mn, mx, R0) {
+// and belly above/below the wing box: in the middle of the model's own lamp, else BEACON_H off the skin on the centre line
+// (not off the lowest corner there: that was the tip of an antenna on the 777, 0.41 m under the belly)
+const BEACON_H = 0.12;
+export function lightAnchors(pos, nv, mn, mx, R0, mesh = null) {
   const zR = mx[2], zL = mn[2];
   let r = null, l = null, tail = null, top = null, bot = null;
   const L = mx[0] - mn[0], xw0 = mx[0] - 0.55 * L, xw1 = mx[0] - 0.3 * L;
@@ -341,7 +343,24 @@ function lightAnchors(pos, nv, mn, mx, R0) {
       if (x > xw0 && x < xw1) { if (!top || y > top[1]) top = [x, y, 0]; if (!bot || y < bot[1]) bot = [x, y, 0]; }
     }
   }
-  return r && l ? { navR: r, navL: l, tail, beaconTop: top, beaconBot: bot } : null;
+  return r && l ? { navR: r, navL: l, tail, beaconTop: seat(top, 1), beaconBot: seat(bot, -1) } : null;
+  function seat(a, up) {
+    if (!mesh) return a && [a[0], a[1] + up * BEACON_H, 0];
+    const { zone, idx, lamp } = mesh; let lo = 1e9, hi = -1e9, lx = 0, ln = 0;
+    for (let i = 0; i < nv; i++) if (lamp(i) && Math.abs(pos[i * 3 + 2]) < 0.25 && pos[i * 3 + 1] * up > 0.6 * R0 && pos[i * 3] > xw0 && pos[i * 3] < xw1) { const y = pos[i * 3 + 1]; lo = Math.min(lo, y); hi = Math.max(hi, y); lx += pos[i * 3]; ln++; }
+    const lamps = ln ? (lo + hi) / 2 : 0, x = ln ? lx / ln : a && a[1] * up > 0 ? a[0] : mx[0] - 0.42 * L; let best = null;    // (no corner of the crown or belly in the range: its middle)
+    for (const z of [0.001, 0.06, -0.06]) {
+      for (let i = 0; i < idx.length; i += 3) {
+        const A = idx[i] * 3, B = idx[i + 1] * 3, C = idx[i + 2] * 3; const x0 = Math.min(pos[A], pos[B], pos[C]), x1 = Math.max(pos[A], pos[B], pos[C]); if (x0 > x || x1 < x) continue;
+        const q = zone[idx[i]]; if ((q > 2.5 && q < 4.5) || (x1 - x0 < 0.25 && Math.max(Math.abs(pos[A + 2]), Math.abs(pos[B + 2]), Math.abs(pos[C + 2])) < 0.15)) continue;   // gear and its doors; antennas
+        const D = (pos[B + 2] - pos[C + 2]) * (pos[A] - pos[C]) + (pos[C] - pos[B]) * (pos[A + 2] - pos[C + 2]); if (Math.abs(D) < 1e-9) continue;
+        const u = ((pos[B + 2] - pos[C + 2]) * (x - pos[C]) + (pos[C] - pos[B]) * (z - pos[C + 2])) / D, v = ((pos[C + 2] - pos[A + 2]) * (x - pos[C]) + (pos[A] - pos[C]) * (z - pos[C + 2])) / D; if (u < -1e-3 || v < -1e-3 || u + v > 1.001) continue;
+        const y = u * pos[A + 1] + v * pos[B + 1] + (1 - u - v) * pos[C + 1]; if (y * up > 0 && (best == null || (y - best) * up > 0)) best = y;
+      }
+      if (best != null) return [x, ln && (lamps - best) * up > 0 ? lamps : best + up * BEACON_H, 0];   // (a lamp inside the body is none)
+    }
+    return a && [a[0], a[1] + up * BEACON_H, 0];
+  }
 }
 async function sourceBytes(src) {
   if (typeof src === 'function') src = await src();

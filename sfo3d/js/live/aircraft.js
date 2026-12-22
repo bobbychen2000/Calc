@@ -155,7 +155,7 @@ export class LiveAircraft extends Aircraft {
       const P = this.placement(); const X = (p, dx = 0, dy = 0, dz = 0) => p ? m4.xform(P, [p[0] + dx, p[1] + dy, p[2] + dz]) : null;
       const base = this.M.A.lights; const s = this.T.L / this.model.dims.L;
       this._lt = { ...base, navL: X(A.navL, -0.15 / s, 0, -0.1 / s), navR: X(A.navR, -0.15 / s, 0, 0.1 / s), strobeL: X(A.navL, -0.6 / s, 0, 0), strobeR: X(A.navR, -0.6 / s, 0, 0),
-        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop, 0, 0.12 / s) || base.beaconTop, beaconBot: X(A.beaconBot, 0, -0.12 / s) || base.beaconBot };
+        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop) || base.beaconTop, beaconBot: X(A.beaconBot) || base.beaconBot };
       this._ltModel = this.model;
     }
     const saved = this.M.A.lights; this.M.A.lights = this._lt;
