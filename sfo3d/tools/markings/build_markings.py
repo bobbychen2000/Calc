@@ -11,16 +11,17 @@ Per line: pts (world x, z; metres; at most 1.5 cm from the fitted curve), inf = 
 short gaps (patches, dirt, parked aircraft, hold bars) and everything built after May 2024. All else is observed.
 Measured with tools/markings/measure_lines.py. Needs refs/cache/naip and refs/cache/osm (tools/imagery, tools/xcheck).
 
-  python3 tools/markings/build_markings.py [--debug FILE.pkl]
+  python3 tools/markings/build_markings.py [--resume] [--debug FILE.pkl] | --write FILE.pkl
 """
 import json, math, os, pickle, sys, time
 import cv2, numpy as np
+from scipy.interpolate import CubicSpline
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paint import Paint, ROOT, Walker, arc, fit, resample, ridge_points, tangents, thin, _len, X0, Z0, RES
-import net as N
+import net as N, corners as K, finish as F
 
 DATA = os.path.join(ROOT, 'data'); load = lambda n: json.load(open(os.path.join(DATA, n)))
 # NAIP 2024 (20 May 2024) shows taxiways A / B torn up here; OSM has the finished lines (drawn on the 2025 San Francisco orthoimagery): they count as mapped
@@ -146,16 +147,20 @@ def lines_on(E, O):
     return E, O
 
 
-def crossed(r, C):
-    """centre lines run through it: the boundary of the movement area or a holding line, no edge"""
-    g = LineString(r['c'])
+def uncrossed(r, C):
+    """no edge line crosses a centre line. A line with several crossings is the boundary of the movement area or a holding line; a long one that
+    crosses once has been led on too far: the pieces on both sides of the crossing are kept"""
+    g = LineString(r['c']); at = []
     for q in C:
         lo, hi = q['c'].min(0), q['c'].max(0)
         if (lo > r['c'].max(0)).any() or (hi < r['c'].min(0)).any(): continue
         h = LineString(q['c']); x = g.intersection(h)
         for p in getattr(x, 'geoms', [x]):
-            if not p.is_empty and min(g.project(p.centroid), g.length - g.project(p.centroid)) > 5 and min(h.project(p.centroid), h.length - h.project(p.centroid)) > 8: return True
-    return False
+            if not p.is_empty and min(g.project(p.centroid), g.length - g.project(p.centroid)) > 5 and min(h.project(p.centroid), h.length - h.project(p.centroid)) > 8: at.append(g.project(p.centroid))
+    if not at: return [r]
+    at = sorted(at); at = [a for i, a in enumerate(at) if i == 0 or a - at[i - 1] > 12]
+    if g.length < 120 or len(at) > 1 and g.length / len(at) < 250: return []
+    s = arc(r['c']); cut = [-1e9] + at + [1e9]; return [F.part(r, i, j) for a, b in zip(cut[:-1], cut[1:]) for i, j in [(int(np.searchsorted(s, a + 8)), int(np.searchsorted(s, b - 8)))] if j - i > 26]
 
 
 def across(r, C):
@@ -196,8 +201,11 @@ def raster(g, grow=4.0):
 
 
 def main():
-    t0 = time.time(); log = lambda *a: print('%5.1f' % (time.time() - t0), *a, flush=True); P = Paint(); tw, rw, ap, gone, D = shapes(); outline = tw.boundary; from shapely.prepared import prep; pg = prep(gone)
+    t0 = time.time(); log = lambda *a: print('%5.1f' % (time.time() - t0), *a, flush=True);
+    if '--write' in sys.argv: D = pickle.load(open(sys.argv[sys.argv.index('--write') + 1], 'rb')); return write(D['C'], D['E'], D['S'], D['bars'], log)      # the files again from a --debug file
+    P = Paint(); tw, rw, ap, gone, D = shapes(); outline = tw.boundary; from shapely.prepared import prep; pg = prep(gone)
     holds = [LineString([h['a'], h['b']]) for h in D['holds']]; HT = STRtree(holds)
+    K.HOLDS[:] = [(np.array(h['a'], float), np.array(h['b'], float)) for h in D['holds']]
     def bar(r):          # a hold bar
         g = LineString(r['c'][[0, -1]]); 
         if len(r['c']) > 80: return False
@@ -205,26 +213,32 @@ def main():
             h = holds[j]; a, b = np.diff(np.array(h.coords), axis=0)[0], r['c'][-1] - r['c'][0]
             if abs(a @ b) > 0.95 * np.hypot(*a) * np.hypot(*b) and h.distance(g.centroid) < 3: return True
         return False
-    U = N.Used(P.R.shape); C = centre_lines(P, log); N.drop_doubles(C)
-    for r in C: U.mark(r['c'])
-    extend(P, C, U, log); S = lead_ins(P, log)
-    for r in S: U.mark(r['c'][r['obs']] if r['obs'].sum() > 5 else r['c'])
-    extend(P, S, U, log)
-    for h in holds: q = np.array(h.coords); U.mark(q, 5.0)
-    L = rest(P, U, raster(unary_union([tw, rw, ap])), log); L = [r for r in L if not any(pg.contains(Point(*r['c'][k])) for k in (0, len(r['c']) // 2, -1)) and not bar(r)]
-    L += [r for r in rest(P, U, raster(outline, 5.0), log, thr=4.5) if not pg.contains(Point(*r['c'][len(r['c']) // 2])) and not bar(r)]
+    cache = os.path.join(ROOT, 'refs', 'cache', 'markings', 'found.pkl')
+    if '--resume' in sys.argv: C, S, L = pickle.load(open(cache, 'rb'))        # (work on the later steps only)
+    else:
+        U = N.Used(P.R.shape); C = centre_lines(P, log); N.drop_doubles(C)
+        for r in C: U.mark(r['c'])
+        extend(P, C, U, log); S = lead_ins(P, log)
+        for r in S: U.mark(r['c'][r['obs']] if r['obs'].sum() > 5 else r['c'])
+        extend(P, S, U, log)
+        for h in holds: q = np.array(h.coords); U.mark(q, 5.0)
+        L = rest(P, U, raster(unary_union([tw, rw, ap])), log); L = [r for r in L if not any(pg.contains(Point(*r['c'][k])) for k in (0, len(r['c']) // 2, -1)) and not bar(r)]
+        L += [r for r in rest(P, U, raster(outline, 5.0), log, thr=4.5) if not pg.contains(Point(*r['c'][len(r['c']) // 2])) and not bar(r)]
+        pickle.dump((C, S, L), open(cache, 'wb'))
     # edge lines lie on the outline of the taxiways and run along it
     E, O = [], []
     for r in L:
         c = r['c'][::4]; d = np.median([outline.distance(Point(*p)) for p in c]); t = np.median([along(outline, p, u) for p, u in zip(c, tangents(r['c'])[::4])]); off = ap.disjoint(Point(*r['c'][len(r['c']) // 2])); (E if t < 25 and (d < 4.5 or (off and d < 13 and len(r['c']) >= 14 and np.median(N.rwd(r['c'])) > 32)) else O).append(r)
     works = lambda r: WORKS.contains(Point(*r['c'][len(r['c']) // 2]))
     E = [r for r in E if not works(r)]; O = [r for r in O if not works(r)]
-    E, O = lines_on(E, O)
-    B = [r for r in E if crossed(r, C)]; E = [r for r in E if not any(r is x for x in B)]
-    E = [r for r in E if not across(r, C)]; EJ = dict(face=22.0, corners=True, near=6.0, merge_deg=20.0, bend=(35.0, 0.5, 0.3)); N.join(E, log, **EJ); UE = N.Used(P.R.shape)
+    A = [r for r in O if len(r['c']) >= 12 and N.dist_all(r['c'], outline) < 16 and len(stripes(P, [r])) > len(r['c']) / 45]; E += A; O = [r for r in O if not any(r is x for x in A)]        # bars stand on it: an edge line
+    E, O = lines_on(E, O); keep = lambda E: [q for r in K.bars_out(E) if not across(r, C) for q in uncrossed(r, C)]; E = keep(E)
+    EJ = dict(face=22.0, near=6.0, merge_deg=20.0, bend=(35.0, 0.5, 0.3)); N.join(E, log, **EJ); UE = N.Used(P.R.shape)
     for r in E: UE.mark(r['c'])
-    extend(P, E, UE, log, thr=3.0, gap=14.0); E, O = lines_on([r for r in E if not crossed(r, C)], O); N.drop_doubles(E); N.join(E, log, **EJ)
-    E = [r for r in E if len(r['c']) >= 9 and not across(r, C) and not crossed(r, C) and not (len(r['c']) < 18 and not r.get('closed') and (r['ends'][0] is None) != (r['ends'][1] is None))]
+    extend(P, E, UE, log, thr=3.0, gap=14.0); E, O = lines_on(keep(E), O); N.drop_doubles(E); N.join(E, log, **EJ)
+    for _ in range(2): E = K.close(P, keep(E), log); N.drop_doubles(E)
+    N.join(E, log, corners=True, Lc=0, **EJ); E = [r for r in keep(E) if len(r['c']) >= 26 or r.get('closed') or (len(r['c']) >= 9 and all(x is not None for x in r['ends']))]
+    A, O = F.edge_after_all(P, O, C, outline, stripes); E += A; N.join(E, log, corners=True, Lc=0, **EJ); E = F.run(P, E, log)
     # what is left and runs into a centre line is a line to taxi on: lead-on and lead-off lines, crossings, lead-in lines without a stand in the data
     keep = []; O = [r for r in O if len(r['c']) >= 15 and not r.get('closed')]
     for _ in range(3):
@@ -242,21 +256,22 @@ def main():
             if good or (on.mean() > 0.4 and len(r['c']) > 60): new.append(r)
         O = [r for r in O if not any(r is x for x in new)]; keep += new
         if not new: break
-    left = reroute(S, keep + O, log); O = [r for r in O if any(r is x for x in left)]; keep = [r for r in keep if any(r is x for x in left)]; C += keep; N.drop_doubles(C); N.join(C, log, others=S, near=5.0); N.join(S, log, others=C, near=5.0); trim(P, C); trim(P, E)
+    left = reroute(S, keep + O, log); O = [r for r in O if any(r is x for x in left)]; keep = [r for r in keep if any(r is x for x in left)]; C += keep; N.drop_doubles(C); N.join(C, log, others=S, near=5.0); N.join(S, log, others=C, near=5.0); trim(P, C)
     C = [r for r in C if len(r['c']) >= 14 or r['ends'][0] is not None and r['ends'][1] is not None]
+    F.lead_on_ends(P, C, log)
     log('centre lines %d, %.1f km (%d found on the picture only, %.1f km)' % (len(C), sum(len(r['c']) for r in C) / 1000, len(keep), sum(len(r['c']) for r in keep) / 1000))
     log('edge lines %d, %.1f km; other lines %d, %.1f km' % (len(E), sum(len(r['c']) for r in E) / 1000, len(O), sum(len(r['c']) for r in O) / 1000))
-    bars = stripes(P, E, tw); log('bars across the shoulders: %d' % len(bars))
-    if '--debug' in sys.argv: pickle.dump({'C': C, 'S': S, 'E': E, 'O': O, 'B': B, 'bars': bars}, open(sys.argv[sys.argv.index('--debug') + 1], 'wb'))
+    bars = stripes(P, E); log('bars across the shoulders: %d' % len(bars))
+    if '--debug' in sys.argv: pickle.dump({'C': C, 'S': S, 'E': E, 'O': O, 'bars': bars}, open(sys.argv[sys.argv.index('--debug') + 1], 'wb'))
     write(C, E, S, bars, log)
 
 
-def stripes(P, E, tw):
+def stripes(P, E):
     """the yellow bars on the shoulder outside an edge line: [x, z of the inner end, direction x, z, length]. Along the edge line every bar is a peak
     of the yellowness averaged over 1.5-6 m from the line; direction and place are then fitted, the length read along the bar"""
     out = []; ctr = np.zeros((0, 2)); st = 0.25
     for r in E:
-        c = resample(np.vstack([r['c'], r['c'][:1]]) if r.get('closed') else r['c'], st); t = tangents(c); n = np.stack([-t[:, 1], t[:, 0]], 1)
+        new = []; c = resample(np.vstack([r['c'], r['c'][:1]]) if r.get('closed') else r['c'], st); t = tangents(c); n = np.stack([-t[:, 1], t[:, 0]], 1)
         for sd in (-1, 1):
             o = np.arange(1.5, 6.01, 0.5) * sd; X = c[:, 0:1] + n[:, 0:1] * o[None]; Z = c[:, 1:2] + n[:, 1:2] * o[None]; m = P.at(P.Y, X, Z).mean(1); k = int(1.6 / st); q = np.pad(m, k, mode='edge'); v = m - np.maximum(q[:-2 * k], q[2 * k:])
             for i in np.argsort(-v):
@@ -273,17 +288,25 @@ def stripes(P, E, tw):
                 if h[2:8].mean() < 0.8: continue
                 while j < len(L) and h[j:j + 3].any(): j += 1
                 ln = float(L[min(j, len(L) - 1)])
-                if not 3.0 <= ln <= 12.0 or tw.contains(Point(*(b + d * min(ln, 5.0)))) and tw.boundary.distance(Point(*(b + d * 4))) > 5: continue
+                if not 3.0 <= ln <= 12.0: continue
                 q = b + d * ln / 2
                 if len(ctr) and np.hypot(*(ctr - q).T).min() < 2.0: continue
-                ctr = np.vstack([ctr, q]); out.append([round(float(x), 3) for x in (*b, *d, ln)])
+                ctr = np.vstack([ctr, q]); new.append((i, sd, [round(float(x), 3) for x in (*b, *d, ln)]))
+        # they stand on the outer side only: the side with more of them within 60 m
+        for i, sd, x in new:
+            if sum(b for a, b, _ in new if abs(a - i) * st < 60) * sd >= 0: out.append(x)
     return out
 
 
 def write(C, E, S, bars, log):
-    def line(r, tol=0.006):
+    def line(r, tol=0.005):
         c = np.vstack([r['c'], r['c'][:1]]) if r.get('closed') else r['c']; keep = np.r_[True, np.hypot(*np.diff(c, axis=0).T) > 0.05]; keep[-1] = True; c = c[keep]
         if len(c) > 2 and np.hypot(*(c[-1] - c[-2])) < 0.05: c = np.delete(c, -2, 0)
+        if len(c) > 3:                              # the curve between the points (1 m apart), from corner to corner: no kinks in the tight bends
+            d = np.diff(c, axis=0); t = np.degrees(np.abs(np.arctan2(d[:-1, 0] * d[1:, 1] - d[:-1, 1] * d[1:, 0], (d[:-1] * d[1:]).sum(1)))); K0 = [0] + [i + 1 for i in np.flatnonzero(t > 32)] + [len(c) - 1]; out = [c[:1]]
+            for i, j in zip(K0[:-1], K0[1:]):
+                q = c[i:j + 1]; v = arc(q); out.append(CubicSpline(v, q, bc_type='periodic' if r.get('closed') and len(K0) == 2 else 'natural')(np.linspace(0, v[-1], int(v[-1] / 0.25) + 2)[1:-1]) if len(q) > 3 else q[1:-1]); out.append(c[j:j + 1])
+            c = np.vstack(out)
         s = arc(r['c']); ob = np.asarray(r['obs'], bool); inf = []; i = 0
         while i < len(ob):
             if ob[i]: i += 1; continue

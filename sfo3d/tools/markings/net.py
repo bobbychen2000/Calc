@@ -157,6 +157,11 @@ from paint import NDIR, RES, X0, Z0, Walker, ridge_points, thin
 PAINTED = 2.5      # contrast of the line against both its sides 1.4 m away (counts of 255): bare pavement stays below 1.9 at 99 %, the lines above 8 at 90 %
 
 
+def dist_all(c, g):
+    from shapely.geometry import Point
+    return max(g.distance(Point(*p)) for p in c[::6])
+
+
 def contrast(P, c, along=4.0):
     o = np.array([-1.6, -1.4, -1.2, -1.0, -0.2, 0, 0.2, 1.0, 1.2, 1.4, 1.6]); I, _, _ = P.straight(c, o, along=along); return I[:, 4:7].mean(1) - np.maximum(I[:, :4].mean(1), I[:, 7:].mean(1))
 
@@ -206,7 +211,7 @@ def direction(c, e, reach=3.0):
     q = c[::-1] if e == 0 else c; k = min(len(q) - 1, 4); v = q[-1] - q[-1 - k]; return v / max(1e-9, np.hypot(*v))
 
 
-def join(R, log=print, near=3.0, merge_deg=50.0, face=9.0, corners=False, others=(), bend=(18.0, 0.35, 0.12)):
+def join(R, log=print, near=3.0, merge_deg=50.0, face=9.0, corners=False, others=(), bend=(18.0, 0.35, 0.12), Lc=14.0):
     """R: runs {'c', 'w', 'obs', ...}: ends that lie on or near another run are joined to it, in place. face: two ends that face each other over
     less than this become one line; bend: how far two such ends may be out of line (degrees, metres, metres per metre between them); corners: ends of two lines that meet at an angle get their common corner; others: lines that may be joined to but stay as they are"""
     from shapely.geometry import LineString, Point
@@ -238,7 +243,8 @@ def join(R, log=print, near=3.0, merge_deg=50.0, face=9.0, corners=False, others
             ra['ways'] = ra['ways'] + [w for w in rb['ways'] if w not in ra['ways']]; ra['ref'] = ra['ref'] or rb['ref']; R[B[0]] = None
         if not did: break
     R[:] = [r for r in R if r is not None]; own_n = len(R); R += list(others)
-    for r in R[:own_n]: r['c'] = fit(r['c'], r['c'], np.maximum(r['w'], 0.02), 14.0, closed=r.get('closed', False))
+    if Lc:
+        for r in R[:own_n]: r['c'] = fit(r['c'], r['c'], np.maximum(r['w'], 0.02), Lc, closed=r.get('closed', False))
     # 2. ends on other lines
     ends = []
     G = [LineString(np.vstack([r['c'], r['c'][:1]]) if r.get('closed') else r['c']) for r in R]; T = STRtree(G)

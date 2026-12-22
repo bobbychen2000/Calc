@@ -99,7 +99,21 @@ def main():
         t = resample(t, 1.0); d = np.array([min([cg[j].distance(Point(*q)) for j in ct.query(Point(*q).buffer(12))] or [99.0]) for q in t]); m = (rwd(t) > 31) & (d < 99)
         r = out[n + ': nose wheel off the line'] = {'m': int(m.sum()), 'median': round(float(np.median(d[m])), 2), 'p95': round(float(np.percentile(d[m], 95)), 2), 'worst': round(float(d[m].max()), 2)}
         print('%-52s %6d m of track off the runways: nearest line median %.2f  95 %% %.2f  worst %.2f m' % (n + ': nose wheel', r['m'], r['median'], r['p95'], r['worst']))
+    # hold lines: where the centre line crosses the bar, at what angle, and how much line there is behind it for the enhanced centre line (45.7 m)
+    H = []
+    for h in holds:
+        bar = LineString([h['a'], h['b']]); a, b = np.array(h['a']), np.array(h['b']); mid = (a + b) / 2; best = None
+        for j, (k, c) in enumerate(lines):
+            if k != 'centre' or not G[j].intersects(bar): continue
+            x = G[j].intersection(bar); x = np.array((x if x.geom_type == 'Point' else list(getattr(x, 'geoms', [x.centroid]))[0]).coords[0]); s = G[j].project(Point(*x)); u = np.array(G[j].interpolate(min(G[j].length, s + 1.5)).coords[0]) - np.array(G[j].interpolate(max(0, s - 1.5)).coords[0]); v = np.array(h['dir']); q = float(np.hypot(*(x - np.array(h['p']))))
+            ang = float(np.degrees(np.arccos(min(1.0, abs(u @ v) / np.hypot(*u))))); back = G[j].length - s if u @ v < 0 else s
+            if best is None or q < best[0]: best = (q, ang, back)
+        H.append((h, best))
+    on = [b for _, b in H if b]; q, g, bk = (np.array([b[i] for b in on]) for i in range(3))
+    print('hold lines: %d, crossed by a centre line %d; crossing to the surveyed point median %.2f  95 %% %.2f  worst %.2f m; angle off square median %.2f  95 %% %.1f  worst %.1f deg; %d with less than 45.7 m of line behind' % (len(H), len(on), np.median(q), np.percentile(q, 95), q.max(), np.median(g), np.percentile(g, 95), g.max(), (bk < 45.7).sum()))
+    out['holds'] = [{'p': h['p'], 'twy': h.get('twy'), 'rwy': h['rwy'], 'src': h['src'], 'secondary': bool(h.get('secondary')), 'off': b and round(b[0], 2), 'angle': b and round(b[1], 1), 'back': b and round(b[2], 1)} for h, b in H]
     if o.list:
+        for r in sorted(out['holds'], key=lambda r: -(r['angle'] if r['angle'] is not None else 99))[:12]: print('  hold', r)
         W = []
         for k, i, r, off, pk in rows:
             a = np.where(np.isnan(off), 0, np.abs(off))
