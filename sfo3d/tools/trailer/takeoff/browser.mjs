@@ -19,10 +19,17 @@ export function filmThree() {
   // becomes programs of its own: 352 instead of 122 at a gate, some 20 MB and a quarter of a second each in the software driver, 11 GB in all (the process was
   // killed for lack of memory). Here the cascades have a fixed name and instance matrices are vertex attributes. Same picture.
   const i1 = once('[\\w$]+\\*16\\*4<=[\\w$]+\\.getUniformBufferLimit\\(\\)(?=\\)[\\w$]+=[\\w$]+\\([\\w$]+\\.array,"mat4")', 'the instancing block'), i2 = once('Math\\.max\\([\\w$]+\\.count,1\\)\\*16\\*4>[\\w$]+\\.getUniformBufferLimit\\(\\)&&', 'the instancing update');
+  // js/three/engine.js sets the pre-pass colour target to 8 bits before the motion vector target is made as its copy: motion then has steps of 1/255 of
+  // the picture's half width (5 px at 2560) and nothing to the left or up, and a moving picture smears. The target gets its half floats back.
+  const vt = once('=this\\.renderTarget\\.texture\\.clone\\(\\),([\\w$]+)\\.name=([\\w$]+),', 'the pass textures');
+  // a mesh with several materials is drawn in several parts, and three.js forgets where the mesh was in the last frame after the first part: the rest gets no motion
+  // of its own (an airliner in a tracking shot: wrong by the whole speed). Here the last place is kept per frame.
+  const pm = once('update\\(\\{frameId:([\\w$]+),camera:[\\w$]+,object:([\\w$]+)\\}\\)\\{let ([\\w$]+)=([\\w$]+)\\(\\2\\);', 'the motion vectors');
   const b1 = once('`buffer\\$\\{([\\w$]+)\\.id\\}`', 'the block array name'), b2 = once('`NodeBuffer_\\$\\{([\\w$]+)\\.id\\}`', 'the block name');
-  const head = `globalThis.SFO_CATMULL=${catmullRom.toString()};\nglobalThis.SFO_BLOCK=(n)=>n.bufferType==='vec4'&&n.bufferCount===3?'cascades':n.id;\n`;
-  return head + src.replace(i1[0], () => '!1').replace(i2[0], () => '').replace(b1[0], () => '`buffer${globalThis.SFO_BLOCK(' + b1[1] + ')}`').replace(b2[0], () => '`NodeBuffer_${globalThis.SFO_BLOCK(' + b2[1] + ')}`').replace(w[0], () => `=(globalThis.SFO_TRAA_WEIGHT=new ${U[1]}(.05,"float")).toVar()`).replace(h[0], () => h[0].replace(`=${h[1]}.sample(${h[2]})`, () => cr));
+  const head = `globalThis.SFO_CATMULL=${catmullRom.toString()};\nglobalThis.SFO_BLOCK=(n)=>n.bufferType==='vec4'&&n.bufferCount===3?'cascades':n.id;\nglobalThis.SFO_LAST=(${lastPlace.toString()})();\n`;
+  return head + src.replace(pm[0], () => pm[0].replace(`=${pm[4]}(${pm[2]});`, `=globalThis.SFO_LAST(${pm[2]},${pm[1]});`)).replace(vt[0], () => vt[0] + `${vt[2]}==="velocity"&&(${vt[1]}.type=1016),`).replace(i1[0], () => '!1').replace(i2[0], () => '').replace(b1[0], () => '`buffer${globalThis.SFO_BLOCK(' + b1[1] + ')}`').replace(b2[0], () => '`NodeBuffer_${globalThis.SFO_BLOCK(' + b2[1] + ')}`').replace(w[0], () => `=(globalThis.SFO_TRAA_WEIGHT=new ${U[1]}(.05,"float")).toVar()`).replace(h[0], () => h[0].replace(`=${h[1]}.sample(${h[2]})`, () => cr));
 }
+function lastPlace() { const M = new WeakMap(); return (o, f) => { let d = M.get(o); if (!d) M.set(o, d = { f, was: o.matrixWorld.clone(), is: o.matrixWorld.clone() }); else if (d.f !== f) { d.f = f; d.was.copy(d.is); d.is.copy(o.matrixWorld); } return d.was; }; }
 // history read with a Catmull-Rom filter (five bilinear taps, no corners) instead of a bilinear one: with a moving camera the
 // history is resampled at every draw, and twenty bilinear steps are a blur of some two pixels (seen on cabin windows and fences)
 function catmullRom(tex, uv, size, vec2) {
@@ -78,5 +85,8 @@ export async function open({ pack, F0, parked = null, params = {}, size = [640, 
 // re-run this script under Xvfb and the shared render lock (one Chromium job at a time on this machine)
 export function underLock(script, args, { lock = process.env.RENDER_LOCK || '/tmp/claude-0/s/335132543821/scratchpad/render.lock', log, screen = '2560x1440x24' } = {}) {
   const cmd = ['xvfb-run', '-a', '-s', `-screen 0 ${screen}`, process.execPath, script, ...args]; const full = lock && lock !== 'none' ? ['flock', '-o', lock, ...cmd] : cmd;
-  return new Promise((res) => { const fd = log ? fs.openSync(log, 'a') : null; const p = spawn(full[0], full.slice(1), { stdio: ['ignore', fd ?? 'inherit', fd ?? 'inherit'], env: { ...process.env, CHROMIUM_KEEP_GL_SWITCHES: '1', LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } }); p.on('exit', (c, s) => { if (fd != null) fs.closeSync(fd); res(c ?? (s ? 128 : 1)); }); });
+  return new Promise((res) => { const fd = log ? fs.openSync(log, 'a') : null; const p = spawn(full[0], full.slice(1), { detached: true, stdio: ['ignore', fd ?? 'inherit', fd ?? 'inherit'], env: { ...process.env, CHROMIUM_KEEP_GL_SWITCHES: '1', LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } }); 
+    // (its own process group: stopping this process stops the session, its browser and its X server too)
+    const stop = () => { try { process.kill(-p.pid, 'SIGTERM'); } catch { /* gone */ } }, bye = () => { stop(); process.exit(143); }; process.once('SIGTERM', bye); process.once('SIGINT', bye); process.once('SIGHUP', bye);
+    p.on('exit', (c, s) => { process.removeListener('SIGTERM', bye); process.removeListener('SIGINT', bye); process.removeListener('SIGHUP', bye); if (fd != null) fs.closeSync(fd); res(c ?? (s ? 128 : 1)); }); });
 }
