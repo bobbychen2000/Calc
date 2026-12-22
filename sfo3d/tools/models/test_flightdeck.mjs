@@ -8,6 +8,7 @@
 //   under     nothing that belongs to the inside comes nearer than 3 cm to the skin; nothing but wipers and probes stands more than 5 mm outside of it (the flat plates of the 777 meet at an angle)
 //   paint     the livery stays where it is: uv of the new skin against the old skin at the same station and angle, no triangle smeared across the atlas
 //   types     all of that again for every type drawn with the model, after its stretch (js/aircraft/fit.js, stretch.js)
+//   closed    models without such a nose (js/aircraft/flightdeck_close.js, the 737): the holes in the nose are gone: from outside no ray meets a back face first
 // usage: [MODELS=<folder with the .sfom files>] node tools/models/test_flightdeck.mjs [types,comma,separated]      (exit 1 on failure)
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), imp = (p) => import(path.join(ROOT, p));
@@ -21,7 +22,7 @@ function load(key) {
   for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q.pmin[k] + pq[i * 3 + k] * q.pscale[k]; nrm[i * 3 + k] = nq[i * 4 + k] / 127; } uv[i * 2] = q.umin[0] + uq[i * 2] * q.uscale[0]; uv[i * 2 + 1] = q.umin[1] + uq[i * 2 + 1] * q.uscale[1]; }
   const M = { pos, nrm, uv, zone, idx: h.idxType === 'u16' ? new Uint16Array(ab, B + o.idx, h.ni).slice() : new Uint32Array(ab, B + o.idx, h.ni).slice(), nv, draws: h.draws, mats: h.mats }; if (hasHighLift(key)) { const C = cutHighLift(key, M); if (C) return { dims: h.dims, M: C, atlas: h.atlas }; } return { dims: h.dims, M, atlas: h.atlas };
 }
-const only = process.argv[2] ? process.argv[2].split(',') : Object.keys(FLIGHTDECK);
+const only = process.argv[2] ? process.argv[2].split(',').filter(k => k !== 'b738') : Object.keys(FLIGHTDECK);
 ok(!hasFlightdeck('a320') && cutFlightdeck('a320', {}) === null, 'a model without a table row is left alone');
 for (const key of only) {
   const { M, dims } = load(key), S = specOf(key), s = S.scale, t0 = performance.now(), C = cutFlightdeck(key, M, room), ms = performance.now() - t0; if (!C) { ok(false, `${key}: nothing cut`); continue; } const D = C.deck, G = D.glass, t1 = performance.now(), I = D.inside, ms1 = performance.now() - t1;
@@ -74,5 +75,12 @@ for (const key of only) {
   // paint
   { let long = 0, k = 0, jump = 0; const r = []; for (const [t, m] of shell) if (m === 'skin') { k++; for (let j = 0; j < 3; j++) { const a = t[j], b = t[(j + 1) % 3], L = Math.hypot(...sub(V(C.pos, a), V(C.pos, b))); const q = Math.hypot(C.uv[a * 2] - C.uv[b * 2], C.uv[a * 2 + 1] - C.uv[b * 2 + 1]); r.push(q / Math.max(L, 0.02)); jump = Math.max(jump, q); } } const o = []; for (const [t, m] of oldN) if (m === 'cut' || (m.kind === 'paint' && m.tex === 0)) for (let j = 0; j < 3; j++) { const a = t[j], b = t[(j + 1) % 3], L = Math.hypot(...sub(V(C.pos, a), V(C.pos, b))); if (L > 0.05) o.push(Math.hypot(C.uv[a * 2] - C.uv[b * 2], C.uv[a * 2 + 1] - C.uv[b * 2 + 1]) / L); } o.sort((a, b) => a - b); const top = o[Math.floor(o.length * 0.99)]; for (const v of r) if (v > top * 1.7) long++; if (long && process.env.WHERE) { let q = 0; for (const [t, m] of shell) if (m === 'skin') for (let j = 0; j < 3; j++) if (r[q++] > top * 1.7) console.log('     fast at', V(C.pos, t[j]).map(v => v.toFixed(2)).join(), 'uv', [t[0], t[1], t[2]].map(i => C.uv[i * 2].toFixed(3) + ' ' + C.uv[i * 2 + 1].toFixed(3)).join(' | ')); }
     ok(k > 1500 && long < 20 && jump < 0.02, `${key}: no edge of the new skin runs further than ${jump.toFixed(4)} over the paint; ${long} of ${r.length} run faster than 1.7 times the old skin's 99 % (${top.toFixed(4)} per metre; on the 787 those are on the post between the panes, where the model has no skin)`); }
+}
+// the 737: bare holes in the file, flat dark panes afterwards. Rays from ahead, above and both sides through a 5 cm raster over the windows
+if (!process.argv[2] || process.argv[2].split(',').includes('b738')) {
+  const { closeWindows } = await imp('js/aircraft/flightdeck_close.js'); const { M } = load('b738'), C = closeWindows('b738', M), add = C ? (C.idx.length - M.idx.length) / 3 : 0;
+  const back = (Q) => { const T = []; for (const d of Q.draws) for (let i = d.first; i < d.first + d.count; i += 3) { const p = [0, 1, 2].map(k => { const v = Q.idx[i + k] * 3; return [Q.pos[v], Q.pos[v + 1], Q.pos[v + 2]]; }); if (Math.min(p[0][0], p[1][0], p[2][0]) > -5) T.push([p[0], sub(p[1], p[0]), sub(p[2], p[0])]); }
+    let rays = 0, b = 0; for (const from of [[8, 2, 5], [8, 2, -5], [0, 4, 9], [0, 4, -9], [9, 1.5, .1]]) for (let x = -3.1; x < -1.6; x += .05) for (let y = .36; y < .76; y += .05) { const z = Math.sign(from[2]) * Math.min(1.1, Math.max(.1, .1 + 1.1 * (-1.75 - x))), o = from, dir = sub([x, y, z], from); let t0 = 1e9, f = 0; for (const [a, e, h] of T) { const q = cross(dir, h), D = dot(e, q); if (Math.abs(D) < 1e-9) continue; const s = sub(o, a), u = dot(s, q) / D; if (u < 0 || u > 1) continue; const r = cross(s, e), v = dot(dir, r) / D; if (v < 0 || u + v > 1) continue; const t = dot(h, r) / D; if (t > 0 && t < t0) { t0 = t; f = D; } } if (t0 < 1e9) { rays++; if (f < 0) b++; } } return [b, rays]; };
+  const a = back(M), c = C ? back(C) : [9, 9]; ok(C && add === 56 && a[0] > 100 && c[0] === 0 && [...M.pos].every((v, i) => v === C.pos[i]), `b738: six holes closed with ${add} triangles; rays that meet the inside of the skin first: ${a[0]} of ${a[1]} before, ${c[0]} of ${c[1]} after; all corners of the file keep their places`);
 }
 console.log(`${n - bad} of ${n} checks pass`); process.exit(bad ? 1 : 0);

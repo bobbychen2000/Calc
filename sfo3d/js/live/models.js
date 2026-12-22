@@ -7,6 +7,7 @@ import { applyStretch } from '../aircraft/stretch.js';
 import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
 import { cutFlightdeck, hasFlightdeck } from '../aircraft/flightdeck.js';
 import * as flightdeckRoom from '../aircraft/flightdeck_inside.js';
+import { closeWindows, hasOpenWindows } from '../aircraft/flightdeck_close.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -95,6 +96,9 @@ export async function decodeModel(buf, stretch = null) {
       const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; deck = f.deck; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i];
       if (stretch) { deck.place = (p) => applyStretch(p, new Uint8Array(p.length / 3), p.length / 3, stretch, { ...dims0 }); deck.place(deck.glass.pos); }
     }
+  } else if (hasOpenWindows(head.key)) {                    // the 737: holes instead of windows (js/aircraft/flightdeck_close.js)
+    const f = closeWindows(head.key, { pos, nrm, uv, zone: zq, idx: idxAll, nv, draws: drawsIn, mats });
+    if (f) { const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i]; }
   }
   const col = new Float32Array(nv * 4);
   if (stretch) applyStretch(pos, zq, nv, stretch, dims);
