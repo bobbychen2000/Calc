@@ -61,9 +61,10 @@ A picture counts only when everything in it is there. `page.js F.detail` takes t
 unit that is in the picture at any time gets its detailed file, at any distance, and is never drawn as its far box; a file that does not load after three tries stops
 the render. The level of detail (LOD0 or LOD1) is one per part and shot, chosen by the smallest distance during the shot, and a distance through a long lens
 counts as the one at which the app's 50-degree lens shows the thing as large: nothing switches while the camera moves, and a resumed chunk has the levels of an
-uninterrupted one. The ranges of aircraft models, liveries, registrations, their their shadows, houses and trees are stretched by the longest lens of the shot. Aircraft that are small in the picture are drawn with their vertices merged
-on a grid of at most 0.4 px (`thin` in `page.js`; the choice depends on pose and camera only): a wide picture of the airport holds seventy of them. Before every
-render the frame is put together once without the graphics processor; aircraft that need a model or a livery hold it up until they have it. An object
+uninterrupted one. The ranges of aircraft models, liveries, registrations, their shadows, houses and trees are stretched by the longest lens of the shot.
+Aircraft that are small in the picture are drawn with their vertices merged on a grid of at most 0.4 px (`thin` in `page.js`; the choice depends on pose and
+camera only): a wide picture of the airport holds seventy of them. Before every output frame the frame is put together once without the graphics processor, at
+its last sub-frame; aircraft that need a model or a livery hold it up until they have it. An object
 without a finished shader program, a file still loading after five minutes, or a building gone at the end of a chunk is an error, not a log line.
 
 ## Shot list (`sfo-film/1`)
@@ -100,7 +101,13 @@ more than `blur.px` apart; `plan` prints the count and flags a shot that runs in
 exact sub-frame time (no millisecond clock).
 
 Exposure is fixed per shot or `ev_group` (cuts between shots of one group do not jump). `light` fixes the sun and sky of a shot to one
-instant (time-lapse shots without flicker); without it they follow the recorded clock.
+instant (time-lapse shots without flicker). Without it sun, sky and weather are those of the shot's first second, in a shot that covers more than a minute those
+of each of its minutes: the app itself takes them anew every thirty draws, and the light would depend on what the session had drawn before. Strobes and beacons
+are averaged over the time since the sub-frame before.
+
+Reading a picture back does not hold up the page: it goes on with the next sub-frame while the picture is on its way, so a frame is written one turn after it was
+drawn. `ms` in the log: `wall` (the frame's share of the clock), per sub-frame `prepare` (dry run), `draw`, `read` (waiting for the picture before), and triangles
+and draw calls of the last one.
 
 Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 9), whatever the camera does.
 

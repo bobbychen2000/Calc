@@ -84,10 +84,10 @@
     const SL = S.scene.staticLights; if (SL) for (let i = 0; i < SL.length; i++) { const f = SL[i]; if (typeof f === 'function') SL[i] = (...a) => { const L = f(...a); return L && L.some && L.some(q => q.marker) ? L.filter(q => !q.marker) : L; }; }
     if (F.noGpu === undefined) F.noGpu = false;
     for (const e of iv.values()) e.due = B.epoch + e.ms;
-    F.X = await import('/js/env/atmo/exposure.js');
+    F.X = await import('/js/env/atmo/exposure.js'); F.L = await import('/js/env/aircraft_lights.js'); F.G = await import('/js/live/stats.js');
     if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
     const b = S.R.b3d; if (b && b._nearUpdate) { b._nearUpdate = () => { }; b._setLod = () => { }; }   // (which files are in and which level is drawn is settled once per shot: F.detail)
-    const ac = S.R.acr; if (ac) { const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); }; }
+    const ac = S.R.acr; if (ac) { const gf = ac.geometryFor.bind(ac); ac.geometryFor = (M) => mend(gf(M)); const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); }; }
     // three.js leaves out, without a word, whatever has no finished shader program yet: every draw counts them
     const PL = S.R.engine.renderer._pipelines, ir = PL.isReady.bind(PL); PL.isReady = (o) => { const r = ir(o); if (!r) F.left++; return r; };
     return { delay: D / 1000, T0: tOf(0), scene_s: +((w1 - w0) / 1000).toFixed(1), buildings_s: +((Real.perf() - w1) / 1000).toFixed(1), not_ready: [...n1, ...n2] };
@@ -128,6 +128,9 @@
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
     if (!F.noGpu) F.left = 0;
+    // (strobes and beacons are averaged over the time since the picture before, js/env/aircraft_lights.js: that is the sub-frame before, not the
+    // dry run; at a cut, one sub-frame of a 24-frame film. What another shot left behind must not count.)
+    if (!F.noGpu) { const d = T - (F.lastT ?? -1e9); F.L.setLightFrame((d > 1e-6 && d < 0.25 ? F.lastT : T - 1 / 48) + 1000); if (d !== 0) F.lastT = T; }
     const W = window.SFO_TRAA_WEIGHT; if (W && !F.noGpu) W.value = Math.max(0.05, 1 / ++F.history);   // (F.history: frames in the temporal AA's memory, see browser.mjs filmThree)
     // three.js does its once-a-frame work (temporal AA, motion vectors) when its frame counter has moved on: exactly one step per
     // draw, not whenever its own animation loop comes round
@@ -137,41 +140,51 @@
     unpose(); vnow = B.epoch + k * TICK;
     return out;
   };
+  F.cost = () => { const I = S.R.engine.renderer.info.render; return [I.triangles, I.drawCalls ?? I.calls]; };
   // temporal anti-aliasing starts anew: no trace of what was drawn before
   F.history = 0; F.newHistory = () => { const t = S.R.engine.traaNode; if (t && t._historyRenderTarget) t._historyRenderTarget.setSize(8, 8); F.history = 0; };
-  // the frame just drawn, bottom-up RGBA (same task as the draw: the drawing buffer is still there)
-  // (two buffers in turn: one is still being sent while the next picture is drawn)
-  const pxs = [null, null]; let pxi = 0;
+  // The frame just drawn, bottom-up RGBA (asked for in the same task as the draw: the drawing buffer is still there). The graphics process
+  // copies it to a buffer when it gets there, and the page prepares the next picture meanwhile; F.fetch waits for it. Two in turn.
+  const packs = [null, null]; let packi = 0;
+  const packed = (gl, b, f) => { const old = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); f(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, old); };
   F.read = () => {
     const r = S.R.engine.renderer, gl = r.backend.gl; if (!gl) throw new Error('not the WebGL 2 backend');
     if (gl.isContextLost()) throw new Error('WebGL context lost');
-    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; pxi ^= 1; if (!pxs[pxi] || pxs[pxi].length !== w * h * 4) pxs[pxi] = new Uint8Array(w * h * 4); const px = pxs[pxi];
-    const fb = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), pb = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); if (pb) gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); if (pb) gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pb);
-    return { w, h, px };
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, n = w * h * 4; packi ^= 1; let p = packs[packi]; if (p && p.busy) throw new Error('two pictures already on their way'); if (!p) p = packs[packi] = { b: gl.createBuffer(), n: 0 };
+    const fb = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    packed(gl, p.b, () => { if (p.n !== n) { gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_READ); p.n = n; p.px = new Uint8Array(n); } gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); });
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb); p.busy = true; p.w = w; p.h = h; p.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return p;
+  };
+  F.fetch = async (p) => {
+    const gl = S.R.engine.renderer.backend.gl; for (;;) { if (gl.isContextLost()) throw new Error('WebGL context lost'); const q = gl.clientWaitSync(p.sync, 0, 0); if (q === gl.ALREADY_SIGNALED || q === gl.CONDITION_SATISFIED) break; if (q === gl.WAIT_FAILED) throw new Error('the picture did not come'); await sleep(4); }
+    gl.deleteSync(p.sync); p.sync = null; packed(gl, p.b, () => gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, p.px)); return p.px;
   };
   // As a Blob: a plain body goes through the debugging protocol as text (0.7 s for a 1440p picture instead of 0.05). The browser keeps a Blob until the
   // garbage collector finds it, so that is called after every 400 MB.
   let blobs = 0; F.send = (url, px) => { blobs += px.length; if (blobs > 4e8) { blobs = 0; F.gc(); } return Real.fetch(url, { method: 'POST', body: new Blob([px]) }); };
   // The canvas is hidden meanwhile: the browser would put every picture on its own (virtual) screen, a copy nobody looks at.
-  // Aircraft come and go during a shot: before every draw the frame is put together without the graphics processor, and if
-  // that asked for a model, a livery or a texture, the draw waits for it (once: what is loaded stays).
+  // Aircraft come and go during a shot: before an output frame it is put together without the graphics processor, and if that asked for a
+  // model, a livery or a texture, the draw waits for it (once: what is loaded stays). This dry run is made for the frame's last sub-frame,
+  // as far as the grid interval reaches: what comes into range during the exposure is there from its first sub-frame on. It is repeated
+  // after a step of the grid, and when a draw itself asked for something.
   F.ready = async (s) => {
     let waited = 0; for (;;) { F.noGpu = true; try { F.draw(s.T, s.cam, s.ctr); } finally { F.noGpu = false; } const w = F.busy(); if (!w.length) return waited; if (waited > 180000) throw new Error('not loaded at T ' + s.T.toFixed(2) + ': ' + w.join(', ')); const t0 = Real.perf(); await sleep(50); waited += Real.perf() - t0; }
   };
-  F.shoot = async (list, hexes, url) => {                     // the sub-frames of one output frame
-    const out = [], cv = S.R.engine.renderer.domElement; let sent = null; const done = async () => { if (!sent) return; const a = await sent; sent = null; if (!a.ok) throw new Error('frame upload ' + a.status); };
-    cv.style.visibility = 'hidden';
+  // The sub-frames of one output frame. With `url` their pictures are sent there in order, each with the address of the frame (&f=): the last
+  // one is still on its way when this returns, and arrives during the next call or F.flush().
+  let late = null; const deliver = async (p, url) => { const px = await F.fetch(p); const a = await F.send(url + '&w=' + p.w + '&h=' + p.h, px); p.busy = false; if (!a.ok) throw new Error('frame upload ' + a.status + ' ' + await a.text()); };
+  F.drain = async () => { const gl = S.R.engine.renderer.backend.gl, q = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.clientWaitSync(q, 0, 0) === gl.TIMEOUT_EXPIRED && !gl.isContextLost()) await sleep(4); gl.deleteSync(q); };
+  F.flush = async () => { const q = late; late = null; if (q) await deliver(...q); };
+  F.shoot = async (list, hexes, url) => {
+    const out = [], end = list[list.length - 1]; S.R.engine.renderer.domElement.style.visibility = 'hidden';
     for (const s of list) {
-      const t0 = Real.perf(); await F.simTo(s.T); const wait = Math.round(await F.ready(s)), t1 = Real.perf();
-      const p = F.draw(s.T, s.cam, s.ctr, hexes); const t2 = Real.perf(); let t3 = t2, t4 = t2, w = 0, h = 0;
-      if (url && !s.skip) { const r = F.read(); w = r.w; h = r.h; t3 = Real.perf(); await done(); sent = F.send(url + '&w=' + w + '&h=' + h, r.px); t4 = Real.perf(); }   // (one at a time: they arrive in order)
+      const t0 = Real.perf(), g = await F.simTo(s.T); let wait = 0; if (s === list[0] || g.n || F.busy().length) wait = Math.round(await F.ready({ ...end, T: Math.min(end.T, g.T) })); const t1 = Real.perf();
+      const p = F.draw(s.T, s.cam, s.ctr, hexes), t2 = Real.perf(); let t3 = t2;
+      if (url && !s.skip) { const r = F.read(); await F.flush(); late = [r, url]; t3 = Real.perf(); }
       if (url && !s.skip && F.left) throw new Error(F.left + ' objects without a finished shader program at T ' + s.T.toFixed(2));
-      out.push({ T: s.T, pose: p, left: F.left, wait, ms: [t1 - t0, t2 - t1, t3 - t2, t4 - t3].map(v => Math.round(v)), w, h });
+      out.push({ T: s.T, pose: p, left: F.left, wait, cost: F.cost(), ms: [t1 - t0, t2 - t1, t3 - t2].map(v => Math.round(v)) });
     }
-    await done(); return out;
+    return out;
   };
   // ---------------------------------------------------------------- loading, light, exposure
   F.busy = () => {
@@ -217,6 +230,20 @@
       for (const u of Q.units) { const e = look(u.box, cams).eff, w = e > (Q.sw[1] ?? Infinity) ? 1 : 0; u.cur = w; seen.lod[w]++; for (const k of [0, 1]) for (const n of u.nodes[k]) n.visible = k === w; if (u.fade && !w) for (const f of u.fade) f.node.visible = look(f.box, cams).eff <= f.d; } }
     b._swapOld(); shotNo = id; seen.ms = Math.round(Real.perf() - t0); return seen;
   };
+  // Landing gear: js/three/aircraft.js turns the legs and takes away braces and legs vertex by vertex, by the role in the fraction of extra.x (1 to 3
+  // legs, 4 fixed, 5 and 6 braces, 7 and 8 belly doors). A few triangles of the 737-800 and the 777s join corners of two roles; when the gear goes up
+  // they become spikes as long as the aircraft (seen from the wing root to the nose, 22 Dec). Here such a triangle gets corners of its own, all of one role:
+  // the brace, else the door, else the leg.
+  const mended = new WeakMap();
+  function mend(G) {
+    if (mended.has(G)) return mended.get(G) || G; mended.set(G, null); const X = G.attributes.extra; if (!X || !G.index) return G; const ix = G.index.array.slice ? Array.from(G.index.array) : null, n = X.count, add = [];
+    const role = (i) => { const x = X.getX(i), z = Math.floor(x + 0.5); return z === 3 || z === 4 ? Math.floor((x - z) * 20 + 0.5) : 0; }, rank = (r) => (r === 5 || r === 6 ? 4 : r === 7 || r === 8 ? 3 : r && r !== 4 ? 2 : r ? 1 : 0); let mixed = 0;
+    for (let t = 0; t < ix.length; t += 3) { const c = [ix[t], ix[t + 1], ix[t + 2]], r = c.map(role); if (r[0] === r[1] && r[1] === r[2]) continue; mixed++; const b = c.reduce((p, q) => (rank(role(q)) > rank(role(p)) ? q : p)), x = X.getX(b);
+      for (let j = 0; j < 3; j++) if (r[j] !== role(b)) { ix[t + j] = n + add.length; add.push([c[j], x]); } }
+    if (!mixed) return G; const g = G.clone(); for (const [k, A] of Object.entries(G.attributes)) { const m = A.itemSize, a = new A.array.constructor((n + add.length) * m); a.set(A.array.subarray ? A.array.subarray(0, n * m) : A.array); add.forEach(([i, x], q) => { for (let j = 0; j < m; j++) a[(n + q) * m + j] = k === 'extra' && j === 0 ? x : A.array[i * m + j]; }); g.setAttribute(k, new A.constructor(a, m, A.normalized)); }
+    const N = n + add.length; g.setIndex(new g.attributes.position.constructor(N > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1)); g.boundingSphere = G.boundingSphere; g.boundingBox = G.boundingBox; mended.set(G, g); mended.set(g, null); F.mended.push(mixed); return g;
+  }
+  F.mended = [];
   // Seventy airliners of some 50,000 triangles each are in a wide picture of the airport, 50 pixels long: half of what it costs. A model
   // whose vertices are merged on a grid of at most 0.4 px looks the same: grids of 8 cm, 16 cm ... 1.3 m, chosen by the size of a pixel at
   // the aircraft's nearest point, so by pose and camera only. Corners that lie on one place and face the same way stay on one place (no
@@ -242,9 +269,12 @@
   F.coarse = () => { const b = S.R.b3d; if (!b || b.mode !== 'near' || !seen) return []; return [...seen.groups.filter(g => b.kind[g] !== 'full'), ...seen.units.filter(n => !b.units[n] || !b.lsBox.visible)]; };
   // decoded images live in the graphics process until the garbage collector finds their owners: some 4 GB while the building files load
   F.gc = () => { if (window.gc) window.gc(); };
-  F.light = async (iso, ev, force) => {
-    const c = S.envCore.clock; const ms = iso ? Real.Date.parse(iso) : null; const same = F._light === iso; F._light = iso; c.overrideT = ms;
-    if (!same || force) S.applyEnv(vnow, true);
+  // Sun, sky, weather and the runways in use are those of film time Tenv until the next call: the app takes them again every thirty draws, so
+  // the light of a picture would depend on what else the session had drawn. (film.mjs: the start of the shot, in a long one of its minute.)
+  F.light = async (iso, ev, Tenv = null) => {
+    const E = S.envCore; if (!F._env) { const up = E.update.bind(E); F._env = {}; E.update = (now, flow) => (F._env.now ? up(F._env.now, F._env.flow) : up(now, flow)); }
+    const now = Tenv == null ? vnow : (Tenv + B.F0) * 1000 + D; F._env = { now, flow: S.traffic.events ? F.G.runwayConfig(S.traffic.events, S.traffic.displayTime(now)) : null };
+    E.clock.overrideT = iso ? Real.Date.parse(iso) : null; S.applyEnv(now, true);
     const R = S.R; R.fixedEV = ev == null ? null : ev; R.pinPre = ev == null ? null : F.X.preExposure(0, F.X.exposureForEV(ev) * (R.exposureScale || 1));
   };
   F.info = () => { const R = S.R, st = S.env(); const L = {}; for (const u of Object.keys(R.b3d ? R.b3d.units : {})) L[u] = 1;

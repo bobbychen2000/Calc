@@ -55,6 +55,8 @@ export function timeAt(shot, s) {
   for (let i = 1; i < v.length; i++) { const [a, va] = v[i - 1], [b, vb] = v[i]; if (s <= b) { const u = s - a; return T + va * u + (vb - va) * u * u / (2 * (b - a)); } T += (va + vb) / 2 * (b - a); }
   const e = v[v.length - 1]; return T + (s - e[0]) * e[1];
 }
+/** Film time whose sun and weather light second s of a shot: the shot's start; when it covers more than a minute (time lapse), of each minute. */
+export function envTime(shot, s) { const a = timeAt(shot, 0); return a + 60 * Math.max(0, Math.floor((timeAt(shot, s) - a) / 60)); }
 const slope = (K, i) => K.length < 2 ? 0 : (K[i + 1][1] - K[i][1]) / (K[i + 1][0] - K[i][0]);
 export const speedAt = (shot, s) => (timeAt(shot, s + 1e-3) - timeAt(shot, s - 1e-3)) / 2e-3;
 
