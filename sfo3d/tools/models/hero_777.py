@@ -546,8 +546,13 @@ def process(out=None, size=2048, keep=None):
     # wing's own skin (white level 2 = not recoloured by the livery, js/three/aircraft.js; 0.9 = what it draws the wing with)
     wr = (tm == 1) & np.isin(lab, (27, 28)) & (np.abs(C[:, 2]) < 6.5) & (np.abs(P[T][..., 2]).max(1) < 8.6) & ~drop; uw = UV.copy()
     un = wr & (C[:, 2] > 3.3) & (N[T].sum(1)[:, 1] < 0) & (C[:, 0] < -35); uvw = UV[T[un]].reshape(-1, 2).mean(0)
+    wr |= (tm == 1) & np.isin(lab, (27, 28)) & (np.abs(P[T][..., 2]).min(1) < 3.6) & ~drop          # (long ones that only start at the root)
     uw[T[slab].ravel()] = uvw; wr |= slab                                  # (a small plate at the front of the leg slot, painted like the belly)
-    f = P[T[wr]]; B.add(f.reshape(-1, 3), N[T[wr]].reshape(-1, 3), np.arange(3 * wr.sum()).reshape(-1, 3), M['wroot'], BASE, uw[T[wr]].reshape(-1, 2)); drop |= wr
+    # (the small faces on top of the root's leading edge get their own flat normals: seen along the wing, the source's rounded
+    # ones pointed away from the camera there and the shader, which turns such normals round, drew the faces dark)
+    f = P[T[wr]]; nf = N[T[wr]].copy(); g = np.cross(f[:, 1] - f[:, 0], f[:, 2] - f[:, 0]); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-12
+    q = (np.abs(f[..., 2]).max(1) < 4.1) & (f[..., 0].max(1) > -29) & (g[:, 1] > .7); nf[q] = g[q][:, None]
+    B.add(f.reshape(-1, 3), nf.reshape(-1, 3), np.arange(3 * wr.sum()).reshape(-1, 3), M['wroot'], BASE, uw[T[wr]].reshape(-1, 2)); drop |= wr
     for side in (1, -1): nacelle(B, M, side); fan(B, M, side); pylon(B, M, side); fairings(B, M, side); wells(B, M, side, uvw)
     for w in wh: o = [v[2] - w[2] for v in wh if abs(v[0] - w[0]) < .1 and abs(v[2] - w[2]) > .1]; wheel(B, M, *w, inner=int(np.sign(min(o, key=abs))))
     tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95; v = np.unique(T[m['tri_mat'] == 17]); P[v] += 0.02 * N[v]      # walls of the wheel wells: dark, not painted with the livery; the cockpit's lining further inside (it stuck out at a window corner)
