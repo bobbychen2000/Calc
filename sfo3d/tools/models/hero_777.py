@@ -167,10 +167,10 @@ THICK = np.array([.050, .044, .036, .029, .023, .018, .014, .012])
 LE_W = np.array([.035, .038, .042, .046, .050, .055, .062, .066])           # width of the metal leading edge
 
 
-def fan(B, M, side, blades=22, ns=15):
+def fan(B, M, side, blades=22, ns=20):
     from scipy.interpolate import PchipInterpolator as P_
     f = {k: P_(R_, v) for k, v in dict(c=CHORD, st=STAG, ca=CAMB, sw=SWEEP, th=THICK, le=LE_W).items()}
-    r = np.linspace(R_[0], R_[-1], ns); rows = []; nle = 2; nc = 6
+    r = R_[0] + (R_[-1] - R_[0]) * (1 - (1 - np.linspace(0, 1, ns)) ** 1.6); rows = []; nle = 2; nc = 6
     for ri in r:
         c, st, ca, sw, th, le = (float(f[k](ri)) for k in ('c', 'st', 'ca', 'sw', 'th', 'le'))
         u = np.concatenate([[0, 0.22 * le / c, le / c], le / c + (1 - le / c) * (0.5 - 0.5 * np.cos(np.linspace(0.35, math.pi, nc) - 0.35 * np.linspace(1, 0, nc)))[1:]])
@@ -192,7 +192,7 @@ def fan(B, M, side, blades=22, ns=15):
     G0 = place(A, 0); N0 = grid_normals(G0, False)
     # outward: away from the middle of the section
     if (N0 * (G0 - G0.mean(1, keepdims=True))).sum() < 0: N0 = -N0
-    v = np.broadcast_to(0.55 + 0.4 * np.linspace(0, 1, ns)[:, None], A.shape[:2]); uvw = np.stack([0.55 + 0.4 * np.linspace(0, 1, A.shape[1])[None].repeat(ns, 0), v], -1)
+    v = np.broadcast_to(0.55 + 0.4 * ((r - r[0]) / (r[-1] - r[0]))[:, None], A.shape[:2]); uvw = np.stack([0.55 + 0.4 * np.linspace(0, 1, A.shape[1])[None].repeat(ns, 0), v], -1)
     for k in range(blades):
         a = 2 * math.pi * k / blades; c, s = math.cos(a), math.sin(a)
         G = place(A, a); N = np.stack([N0[..., 0], c * N0[..., 1] - s * N0[..., 2], s * N0[..., 1] + c * N0[..., 2]], -1)
@@ -274,20 +274,24 @@ def wells(B, M, side, uv):
 
 
 # ---------------------------------------------------------------- wheels
-def wheel(B, M, x, y, z, R, W, seg=40):
-    """tyre and rims about the axle (x, y); W = half width"""
+def wheel(B, M, x, y, z, R, W, inner=0, seg=40):
+    """tyre and rims about the axle (x, y); W = half width; inner = side (+1 / -1 in z) of the other wheel on the axle: there the
+    dark brake fills the rim"""
     c, s = ring(seg); k = R / 0.654; w = W / 0.264
     def turn(prof, mat, uv):
         p = np.asarray(prof, float); G = np.stack([x + p[:, :1] * k * c, y + p[:, :1] * k * s, np.broadcast_to(z + p[:, 1:2] * w, (len(p), seg))], -1)
         N = grid_normals(G, True); t = np.gradient(p, axis=0); want = np.stack([-t[:, 1:2] * c, -t[:, 1:2] * s, np.broadcast_to(t[:, :1], (len(p), seg))], -1)
         if (N * want).sum() < 0: N = -N
         if uv == 'hub': UV = np.stack([0.75 + 0.235 * p[:, :1] / 0.325 * c, 0.25 - 0.235 * p[:, :1] / 0.325 * s], -1)
+        elif uv == 'brake': UV = np.broadcast_to([0.75, 0.75], G.shape[:2] + (2,)).copy()          # (the dark blade composite)
         else: UV = np.stack([np.broadcast_to(0.02 + 0.10 * (p[:, :1] - 0.3) / 0.36, (len(p), seg)), np.broadcast_to(0.60 + 0.3 * (p[:, 1:2] + 0.27) / 0.54, (len(p), seg))], -1)
         B.grid(G, mat, GEAR, True, UV, N=N)
     h = [(.318, .185), (.335, .222), (.40, .258), (.48, .264), (.56, .250), (.615, .218), (.642, .165), (.654, .100)]
     turn(h + [(a, -b) for a, b in h[::-1]], M['tyre'], 'tyre')
-    for q in (1, -1):                                                        # flange, dish, hub cap (the same rim on both sides)
-        turn([(.318, .185 * q), (.312, .205 * q), (.298, .207 * q), (.288, .190 * q), (.268, .135 * q), (.150, .118 * q), (.120, .150 * q), (.055, .165 * q), (.0, .167 * q)][:: q], M['hub'], 'hub')
+    for q in (1, -1):                                                        # flange, dish, hub cap; brake on the inner side
+        rim = [(.318, .185), (.312, .205), (.298, .207), (.288, .190), (.268, .135)]
+        if q == inner: turn([(a, b * q) for a, b in rim][:: q], M['hub'], 'hub'); turn([(a, b * q) for a, b in ((.268, .135), (.246, .138), (.243, .205), (.236, .212), (.165, .216), (.158, .250), (.0, .252))][:: q], M['hub'], 'brake')
+        else: turn([(a, b * q) for a, b in rim + [(.150, .118), (.120, .150), (.055, .165), (.0, .167)]][:: q], M['hub'], 'hub')
 
 
 def wheels_of(m, lab):
@@ -545,7 +549,7 @@ def process(out=None, size=2048, keep=None):
     uw[T[slab].ravel()] = uvw; wr |= slab                                  # (a small plate at the front of the leg slot, painted like the belly)
     f = P[T[wr]]; B.add(f.reshape(-1, 3), N[T[wr]].reshape(-1, 3), np.arange(3 * wr.sum()).reshape(-1, 3), M['wroot'], BASE, uw[T[wr]].reshape(-1, 2)); drop |= wr
     for side in (1, -1): nacelle(B, M, side); fan(B, M, side); pylon(B, M, side); fairings(B, M, side); wells(B, M, side, uvw)
-    for w in wh: wheel(B, M, *w)
+    for w in wh: o = [v[2] - w[2] for v in wh if abs(v[0] - w[0]) < .1 and abs(v[2] - w[2]) > .1]; wheel(B, M, *w, inner=int(np.sign(min(o, key=abs))))
     tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95; v = np.unique(T[m['tri_mat'] == 17]); P[v] += 0.02 * N[v]      # walls of the wheel wells: dark, not painted with the livery; the cockpit's lining further inside (it stuck out at a window corner)
     keep_t = ~drop; used = np.unique(T[keep_t]); rm = np.full(len(P), -1); rm[used] = np.arange(len(used))
     bp, bn, bu, bz, bt, bm = B.arrays()
