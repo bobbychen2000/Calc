@@ -19,10 +19,10 @@ export function roadMaterial({ noiseTex, reversed, land = null }) {   // land: t
     const inside = step(0, a).mul(step(a, W)); const n1 = texture(noiseTex, vec2(wp.x.mul(0.8).add(wp.z.mul(0.6)), wp.z.mul(0.8).sub(wp.x.mul(0.6))).mul(0.0087)).b, n2 = texture(noiseTex, wp.xz.mul(0.31)).r, n3 = texture(noiseTex, vec2(u.mul(0.11), s.mul(0.0035))).r;
     // aged concrete / asphalt; shoulders of motorways are asphalt
     const pcc = vec3(0.272, 0.263, 0.243), ac = vec3(0.128, 0.128, 0.128); const base = mix(ac, pcc, conc.mul(max(inside, E.z))).toVar(); const gore = step(15.5, code);
-    if (land) { const t = landTone(land, wp.xz, 5); const Y = dot(t.rgb, vec3(.21, .72, .07)); base.assign(mix(base, mix(vec3(Y).mul(vec3(1.01, 1.0, .97)), t.rgb, .4).clamp(.055, .36), t.a)); conc.assign(mix(conc, smoothstep(.17, .24, Y), t.a)); }
+    if (land) { const t = landTone(land, wp.xz, 5); const Y = dot(t.rgb, vec3(.21, .72, .07)); base.assign(mix(base, mix(vec3(Y).mul(vec3(1.01, 1.0, .97)), t.rgb, .4).clamp(.055, .31), t.a)); conc.assign(mix(conc, smoothstep(.17, .24, Y), t.a)); }
     const c = base.mul(n1.mul(0.22).add(n2.mul(0.16)).add(n3.mul(0.12)).add(0.75)).toVar();
     // lane centres darkened by oil, wheel paths a little lighter on asphalt; sawn joints every 4.6 m on concrete, only close up
-    const q = mod(a, lw).div(lw).sub(0.5); const wear = exp(q.mul(q).mul(-26)).mul(inside).mul(smoothstep(2.5, 0.8, f)); c.mulAssign(float(1).sub(wear.mul(mix(float(0.08), float(0.20), conc)).mul(float(1).sub(gore))));
+    const q = mod(a, lw).div(lw).sub(0.5); const wear = exp(q.mul(q).mul(-26)).mul(inside).mul(smoothstep(2.5, 0.8, f)); c.mulAssign(float(1).sub(wear.mul(mix(float(0.10), float(0.27), conc)).mul(float(1).sub(gore))));
     const j = mod(s, 4.57).sub(2.285); c.mulAssign(float(1).sub(line(j, 0.012, fs).mul(0.5).mul(conc).mul(inside).mul(smoothstep(0.35, 0.05, fs))));
     // lane lines
     const k = floor(a.div(lw).add(0.5)), dl = a.sub(k.mul(lw)), P = 48 * FT, D = 12 * FT; const isLane = step(0.5, k).mul(step(k, n.sub(0.5))).mul(float(1).sub(two.mul(step(abs(k.sub(n.mul(0.5))), 0.25))));

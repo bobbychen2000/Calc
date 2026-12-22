@@ -79,20 +79,22 @@ export function landTexture(world, aniso = 8) {
   const t = new THREE.DataArrayTexture(L.data, L.n, L.n, L.layers); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
   t.userData.windows = L.windows; t.userData.n = L.n; L.data = null; t.onUpdate = () => { t.image = { data: null, width: L.n, height: L.n, depth: L.layers }; t.onUpdate = null; }; landCache.set(T, t); return t;   // (the CPU copy goes once it is on the GPU)
 }
+// chroma + 22 %: the haze between the camera aircraft and the ground took part of it (inferred; the brightness stays)
+const vivid = (c) => TSL.max(TSL.mix(TSL.vec3(TSL.dot(c, TSL.vec3(.2126, .7152, .0722))), c, 1.22), 0);
 export function landAt(tex, xz, jitter = null) {
   const W = tex.userData.windows, N = W.length, n = tex.userData.n; const { select, vec2, float, dFdx, dFdy, int, min, smoothstep } = TSL;
   const edge = (r) => min(min(xz.x.sub(r[0]), float(r[2]).sub(xz.x)), min(xz.y.sub(r[1]), float(r[3]).sub(xz.y)));
   const inW = W.slice(0, N - 1).map(r => edge(r).greaterThan(jitter ? jitter.mul(0.03 * (r[2] - r[0])).add(2) : 2).toVar()); const pick = (f) => { let v = f(W[N - 1], N - 1); for (let i = N - 2; i >= 0; i--) v = select(inW[i], f(W[i], i), v); return v; };
   const org = pick(r => vec2(r[0], r[1])).toVar(), inv = pick(r => vec2(1 / (r[2] - r[0]), 1 / (r[3] - r[1]))).toVar(), layer = pick((r, i) => int(i)).toVar();
   const u = xz.sub(org).mul(inv).toVar(), c = TSL.texture(tex, u).depth(layer).grad(dFdx(xz).mul(inv), dFdy(xz).mul(inv)).toVar();
-  return { rgb: c.rgb.mul(c.rgb), a: smoothstep(0, 900, edge(W[N - 1])), texel: pick(r => float((r[2] - r[0]) / n)) };
+  return { rgb: vivid(c.rgb.mul(c.rgb)), a: smoothstep(0, 900, edge(W[N - 1])), texel: pick(r => float((r[2] - r[0]) / n)) };
 }
 // the same images averaged over at least `m` metres (isotropic): tone of a surface without what stands on it
 export function landTone(tex, xz, m) {
   const W = tex.userData.windows, N = W.length, n = tex.userData.n; const { select, vec2, float, int, min, max, smoothstep, log2, length, fwidth } = TSL; const edge = (r) => min(min(xz.x.sub(r[0]), float(r[2]).sub(xz.x)), min(xz.y.sub(r[1]), float(r[3]).sub(xz.y)));
   const inW = W.slice(0, N - 1).map(r => edge(r).greaterThan(m * 2).toVar()); const pick = (f) => { let v = f(W[N - 1], N - 1); for (let i = N - 2; i >= 0; i--) v = select(inW[i], f(W[i], i), v); return v; };
   const org = pick(r => vec2(r[0], r[1])), inv = pick(r => vec2(1 / (r[2] - r[0]), 1 / (r[3] - r[1]))).toVar(), layer = pick((r, i) => int(i)).toVar(); const lv = log2(max(length(fwidth(xz)).mul(.7), float(m)).mul(inv.x).mul(n)).max(0);
-  const c = TSL.texture(tex, xz.sub(org).mul(inv)).depth(layer).level(lv).toVar(); return { rgb: c.rgb.mul(c.rgb), a: smoothstep(0, 900, edge(W[N - 1])) };
+  const c = TSL.texture(tex, xz.sub(org).mul(inv)).depth(layer).level(lv).toVar(); return { rgb: vivid(c.rgb.mul(c.rgb)), a: smoothstep(0, 900, edge(W[N - 1])) };
 }
 
 const { Fn, uniform, uniformArray, vec2, vec3, vec4, float, uv, texture, dot, exp, pow, sqrt, max, min, mix, smoothstep, step, clamp, normalize, length, abs, floor, fract, mod, select, If, fwidth, dFdx, dFdy, positionWorld, cameraPosition, normalWorld, cameraViewMatrix, sin, cos, atan, reflect } = TSL;
