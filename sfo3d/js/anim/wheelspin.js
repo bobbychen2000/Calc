@@ -40,10 +40,18 @@ export function stepWheels(traffic, dt) {
 // The fan with its spinner is one part of the engine (zone 2): round about the engine axis, thin, with vertices down to the
 // axis (777), or a spinner with a ring of equal blades (787). It turns with a low-pressure speed that follows what the drawn aircraft does [all levels, times and the order of the
 // engine starts are inferred, not recorded: ground idle 22 %, take-off 95 % of 2,355 rpm, the 100 % N1 of the GE90-115B; the
-// second engine is started 45 s after the first, both during the push-back]. Counter-clockwise seen from the front.
+// second engine is started 45 s after the first, both during the push-back]. Counter-clockwise seen from the front
+// (GE and CFM; the Rolls-Royce fans of head.fans turn the other way).
 const RPM = 2355 / 60;
-/** Per-vertex (axis y, axis z, 1 = port / 2 = starboard; 0 = no fan) in model units, or null. */
-export function findFans(pos, extra, idx, nv) {
+/** Per-vertex (axis y, axis z, 1 = port / 2 = starboard, + 2 for a fan that turns anti-clockwise seen from behind; 0 = no fan) in model units, or null.
+ *  table: the fans the file itself names (stretch.js fansOf: first, count = its run of corners, row = how many of them are blades, turn): the axis is the
+ *  middle of the drawn blades (equal blades all round, so the mean of their corners). */
+export function findFans(pos, extra, idx, nv, table) {
+  if (table && table.length) {
+    const out = new Float32Array(nv * 3), at = []; for (const f of table) { let y = 0, z = 0, x = -1e9, R = 0; const e = f.first + f.row; for (let i = f.first; i < e; i++) { y += pos[i * 3 + 1]; z += pos[i * 3 + 2]; x = Math.max(x, pos[i * 3]); } y /= f.row; z /= f.row;
+      for (let i = f.first; i < e; i++) R = Math.max(R, Math.hypot(pos[i * 3 + 1] - y, pos[i * 3 + 2] - z)); const k = (z < 0 ? 1 : 2) + (f.turn < 0 ? 2 : 0); for (let i = f.first; i < f.first + f.count; i++) { out[i * 3] = y; out[i * 3 + 1] = z; out[i * 3 + 2] = k; } at.push({ x, y, z, R }); }
+    return { attr: out, fans: at.length, at };
+  }
   const P = new Int32Array(nv); for (let i = 0; i < nv; i++) P[i] = i; const f = (i) => { while (P[i] !== i) { P[i] = P[P[i]]; i = P[i]; } return i; }; const eng = (i) => Math.floor(extra[i * 4] + 0.5) === 2; const at = new Map();
   for (let i = 0; i < nv; i++) if (eng(i)) { const k = Math.round(pos[i * 3] * 2000) + ',' + Math.round(pos[i * 3 + 1] * 2000) + ',' + Math.round(pos[i * 3 + 2] * 2000); const j = at.get(k); if (j === undefined) at.set(k, i); else P[f(i)] = f(j); }
   for (let t = 0; t + 2 < idx.length; t += 3) { if (!eng(idx[t])) continue; const a = f(idx[t]); P[f(idx[t + 1])] = a; P[f(idx[t + 2])] = f(a); }

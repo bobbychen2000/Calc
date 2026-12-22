@@ -18,7 +18,7 @@ FANS. The flat pictures and paper blades are taken out and a rotor of closed, tw
   The blade follows the generator of the Hayward project (hwd3d/tools/models/fleet/parts/fan.py on claude/hwd-live-3d, commit in HAYWARD), reduced
   to a coarse blade. Blades, diameter, spinner and direction of rotation per engine with their sources: ENGINES below, table in neighbour_review/result.md.
   Each fan is a run of corners of its own; head['fans'] names it (first, count, blades, turn), which is what js/anim/wheelspin.js findFans takes."""
-import argparse, gzip, hashlib, json, os, struct, sys
+import argparse, fcntl, gzip, hashlib, json, os, struct, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); MD = os.path.normpath(os.path.join(HERE, '../../data/models'))
@@ -28,8 +28,35 @@ CREASE = 50.0        # deg: a sharper turn of the profile stays an edge
 STEEP = 0.45         # an edge that climbs more than this (along x or r, per metre round the axis) is not part of a ring
 WIDE = 50.0          # deg: a longer edge round the axis is a chord of a flat closing face, not a side of a ring: stays straight
 
-# per model: what is known of its engines. Filled in below (FANS); a model without an entry is not touched.
-ENGINES = {'b772': dict(lips=(-21.72,)), 'a321': {}, 'b752': {}, 'b738': {}, 'a320': {}, 'a319': {}, 'a359': dict(inner=0.012), 'a333': {}, 'e75l': dict(box=(-13.7, -9.5, -1.70, 4.02, 0.95)), 'e170': {}, 'e190': {}, 'crj7': {}, 'crj9': {}, 'crj2': {}}
+HAYWARD = '2fa8df7a02fcf55562112053d682aca8be1abde9'   # hwd3d/tools/models/fleet/parts/fan.py at this commit: blade laws and section, spinner curves, painted comma
+
+# The engines. Stations x and radii r in model units (1 unit = 0.98 .. 1.03 m), measured on the unrounded meshes; sources of n, dia and turn:
+# neighbour_review/result.md. n = blades; dia = fan diameter of the real engine (m); turn: +1 clockwise, -1 anti-clockwise seen from behind; R = tip radius drawn (what
+# the model's inlet has room for); x = middle of the blades; x0 = about where the new inlet barrel begins, on the inside of the lip or duct;
+# win = how far fore and aft of x0 the end of the lip is looked for; wall = the
+# dark wall behind the fan; drop = old fan, spinner, discs, duct: (material or None, x0, x1, r0, r1), triangles that lie in it whole (skin with the livery only where
+# its material is named). Stations are those of the starboard engine (the A320's port engine sits 0.14 m further aft: moved by its own cowl); line = old duct that
+# gets the grey of the barrel; nose = shape and length (in R) of the spinner [inf]; hub = hub / tip radius [inf]; blade: 'ti' titanium, 'cf' carbon with a metal edge.
+A320F = lambda d, **k: dict(dict(eng='V2527-A5', n=22, dia=1.613, turn=1, R=0.820, x=-12.60 + d, x0=-11.80 + d, wall=-12.88 + d, nose=('coniptical', 0.62), hub=0.31, blade='ti', drop=[(None, -13.45 + d, -11.98 + d, 0, 0.965), (4, -13.45 + d, -11.30 + d, 0, 0.965), (5, -13.45 + d, -11.30 + d, 0, 0.965), (None, -12.7 + d, -11.3 + d, 0, 0.5)]), **k)
+CRJ7F = lambda d: dict(eng='CF34-8C5', n=28, dia=1.173, turn=1, R=0.590, x=-22.50 + d, x0=-22.05 + d, win=0.14, wall=-22.68 + d, nose=('coniptical', 0.60), hub=0.33, blade='ti', drop=[(None, -22.62 + d, -22.10 + d, 0, 0.62)], line=[(-22.6 + d, -21.955 + d, 0.55, 0.62)])
+EJET = lambda d, **k: dict(dict(eng='CF34-8E5', n=28, dia=1.173, turn=1, R=0.592, x=-10.22 + d, x0=-9.74 + d, win=0.14, wall=-10.42 + d, nose=('coniptical', 0.60), hub=0.33, blade='ti', drop=[(None, -10.70 + d, -9.76 + d, 0, 0.72)]), **k)
+ENGINES = {
+    'b772': dict(lips=(-21.72,), fans=[dict(eng='PW4077', ns=7, n=22, dia=2.845, turn=1, R=1.460, x=-22.62, x0=-21.45, wall=-22.98, nose=('coniptical', 0.56), hub=0.31, blade='ti', drop=[(13, -22.4, -21.8, 0, 1.6), (10, -22.4, -21.28, 0, 1.6)])]),
+    'a321': dict(fans=[dict(eng='PW1133G-JM', n=20, dia=2.057, turn=1, R=0.868, x=-17.42, x0=-16.45, wall=-17.74, nose=('ellipse', 0.52), hub=0.30, blade='ti', drop=[(None, -18.80, -17.02, 0, 0.965)])]),
+    'b752': dict(fans=[dict(eng='RB211-535E4B', n=22, dia=1.882, turn=-1, R=0.920, x=-17.35, x0=-16.55, wall=-17.68, nose=('cone', 0.66), hub=0.31, blade='ti', drop=[(7, -18.2, -16.3, 0, 1.0), (14, -18.2, -16.6, 0, 1.0), (10, -17.6, -16.6, 0, 0.4), (22, -18.2, -16.44, 0, 0.93), (4, -17.7, -17.4, 0, 1.3)])]),
+    'b738': dict(fans=[dict(eng='CFM56-7B', ns=7, n=24, dia=1.549, turn=1, R=0.773, x=-14.52, x0=-13.82, win=0.14, wall=-14.76, nose=('coniptical', 0.60), hub=0.32, blade='ti', max=False, drop=[(None, -14.80, -13.86, 0, 0.80), (70, -14.80, -13.86, 0, 0.84), (15, -14.80, -13.86, 0, 0.84), (37, -14.80, -13.86, 0, 0.84), (44, -14.8, -14.5, 0, 0.95), (23, -14.8, -14.5, 0, 0.95)]),
+                       dict(eng='LEAP-1B', ns=7, n=18, dia=1.763, turn=1, R=0.773, x=-14.52, nose=('coniptical', 0.56), hub=0.30, blade='cf', max=True)]),
+    'a320': dict(fans=[A320F(0)]), 'a319': dict(fans=[A320F(1.259, R=0.808)]),
+    'a359': dict(fans=[dict(eng='Trent XWB-84', ns=7, n=22, dia=2.997, turn=-1, R=1.476, x=-23.28, x0=-22.20, win=0.14, wall=-23.62, nose=('cone', 0.62), hub=0.29, blade='ti', drop=[(2, -23.8, -22.3, 0, 1.6), (None, -26.5, -23.62, 0, 1.45), (8, -23.63, -22.2, 1.40, 1.52)], line=[(-23.9, -22.24, 1.40, 1.50)])]),
+    'a333': dict(fans=[dict(eng='Trent 772B', gap=0.009, n=26, dia=2.474, turn=-1, R=1.244, x=-23.14, x0=-22.45, win=0.14, wall=-23.36, nose=('cone', 0.62), hub=0.32, blade='ti', drop=[(7, -23.6, -22.7, 0, 1.4), (14, -24.3, -22.36, 1.0, 1.30), (24, -24.3, -22.36, 1.0, 1.30), (12, -24.3, -22.36, 1.0, 1.30), (21, -24.2, -23.1, 0, 1.40)])]),
+    'e75l': dict(box=(-13.7, -9.5, -1.70, 4.02, 0.95), fans=[EJET(0)]), 'e170': dict(fans=[EJET(0)]),
+    'e190': dict(fans=[EJET(-1.79, eng='CF34-10E', n=24, dia=1.346, R=0.650)]),
+    'crj7': dict(fans=[CRJ7F(0)]), 'crj9': dict(fans=[CRJ7F(-4.007)]),
+    'crj2': dict(fans=[dict(eng='CF34-3B1', n=28, dia=1.118, turn=1, R=0.522, duct=-16.95, x=-17.35, x0=-17.05, win=0.05, wall=-17.55, nose=('coniptical', 0.60), hub=0.33, blade='ti', drop=[(3, -17.65, -17.15, 0, 0.62)], line=[(3, -17.65, -16.69, 0.44, 0.64), (20, -17.65, -16.69, 0.44, 0.64)])]),
+}
+# colours of the new parts; 'dark' = drawn with the colour, gloss and metal given here, never with the airline's engine colour
+MATS = {'ti': ((0.25, 0.255, 0.27), 0.40, 0.6), 'cf': ((0.045, 0.047, 0.052), 0.45, 0.0), 'edge': ((0.52, 0.52, 0.51), 0.36, 0.85), 'nose': ((0.10, 0.102, 0.108), 0.45, 0.0), 'mark': ((0.80, 0.80, 0.78), 0.5, 0.0),
+        'liner': ((0.42, 0.425, 0.43), 0.55, 0.0), 'case': ((0.13, 0.13, 0.135), 0.7, 0.0), 'wall': ((0.012, 0.012, 0.013), 0.9, 0.0)}
 
 
 # ---------------------------------------------------------------- file
@@ -123,7 +150,7 @@ def fit_axis(P, vs, E):
 class Part:
     """one round part: polar coordinates of its corners, the direction in which each ring runs through a corner, and the points on its edges"""
     def __init__(self, P, W, ax):
-        self.P, self.ax = P, ax; self.R, self.T = ax.polar(P); self.X = P[:, 0]
+        self.P, self.ax = P, ax; self.R, self.T = ax.polar(P); self.X = P[:, 0]; self.hid = None
         E = np.unique(np.sort(np.r_[W[:, [0, 1]], W[:, [1, 2]], W[:, [2, 0]]], 1), axis=0); vs = self.vs = np.unique(W); self.rmax = float(self.R[vs].max())
         self.rmin = max(0.03, 0.06 * self.rmax)
         s, dt = ring_edges(E, self.X, self.R, self.T); ok = (s < STEEP) & (np.abs(dt) > 1e-3) & (np.abs(dt) < np.radians(WIDE)) & (self.R[E].min(1) > self.rmin)
@@ -157,6 +184,7 @@ class Part:
     def cut(self, a, b):
         """number of equal steps round the axis into which the edge (a, b) is split"""
         if min(self.R[a], self.R[b]) < self.rmin or (min(a, b), max(a, b)) in self.inner: return 1
+        if self.hid and max(self.X[a], self.X[b]) > self.hid[0] and all(self.hid[0] - 0.35 < self.X[v] < self.hid[1] and self.Rh[v] < self.hid[2] for v in (a, b)): return 1
         d = abs(wrap(self.T[b] - self.T[a])); r = max(self.R[a], self.R[b]); return 1 if d >= np.radians(WIDE) else max(1, int(np.ceil(0.5 * d / np.arccos(1 - self.sag(r) / max(r, 0.05)) - 0.02)))
 
     def points(self, a, b, n):
@@ -212,10 +240,10 @@ def inbox(P, T, box):
     x0, x1, y, z, r = box; q = P[T]; return ((q[..., 0] > x0) & (q[..., 0] < x1) & (np.hypot(q[..., 1] - y, np.abs(q[..., 2]) - z) < r)).all(1)
 
 
-def coaxial(P, W, zt, eng, ok, log):
-    """mask of the triangles of round parts on an engine's axis that the file keeps in another zone (the 777-200's polished lip is in zone 0)"""
-    vs = np.unique(W[eng]); out = np.zeros(len(W), bool); box = []
-    for s in (-1, 1):                            # port, starboard: the widest round part gives the axis
+def mains(P, W, eng):
+    """[(radius, axis, first station, last station)] of the widest round part of each side (port, starboard)"""
+    box = []
+    for s in (-1, 1):
         t = W[eng & (np.sign(P[W[:, 0], 2]) == s)]
         if not len(t): continue
         lab = label(t, len(P)); l = lab[t[:, 0]]; best = (0, None)
@@ -225,6 +253,12 @@ def coaxial(P, W, zt, eng, ok, log):
             ax, share = fit_axis(P, v, np.unique(np.sort(np.r_[w[:, [0, 1]], w[:, [1, 2]], w[:, [2, 0]]], 1), axis=0))
             if share > 0.7: best = (np.ptp(P[v, 1]), (ax, P[v, 0].min(), P[v, 0].max()))
         if best[1]: box.append((best[0] / 2, *best[1]))
+    return box
+
+
+def coaxial(P, W, zt, eng, ok, log):
+    """mask of the triangles of round parts on an engine's axis that the file keeps in another zone (the 777-200's polished lip is in zone 0)"""
+    out = np.zeros(len(W), bool); box = mains(P, W, eng)
     cand = np.flatnonzero(ok & ~eng & np.isin(zt, (0, 7))); keep = np.zeros(len(cand), bool)
     for R, ax, x0, x1 in box:
         r = ax.polar(P[W[cand]])[0].max(1); x = P[W[cand], 0]; keep |= (r < R + 0.05) & (x.max(1) < x1 + 1.0) & (x.min(1) > x0 - 3.0)
@@ -240,9 +274,10 @@ def coaxial(P, W, zt, eng, ok, log):
     return out
 
 
-def round_cowls(m, drop=None, log=print, lips=(), box=None, inner=SAG):
+def round_cowls(m, drop=None, log=print, lips=(), box=None, wall=None):
     """splits the engine's triangles; m is changed. drop = mask of triangles left out (the old fan); lips = first stations of the lips to be fitted as
-    Lip; box = (x0, x1, y, |z|, r) of the engines where the file does not mark them (zone 2); inner = SAG for what lies inside 0.8 of the cowl. -> parts"""
+    Lip; box = (x0, x1, y, |z|, r) of the engines where the file does not mark them (zone 2); wall = station of the dark wall behind the fan:
+    what lies inside the cowl between it and 0.35 ahead of the cowl's rear end cannot be seen and keeps its flat sides. -> parts"""
     P0 = m['pmin'] + m['pq'] * m['pscale']; T, Z, M = m['idx'], m['zone'], m['mat']; eng = (Z[T] == 2).all(1) if box is None else inbox(P0, T, box) & (Z[T] == 0).all(1); drop = np.zeros(len(T), bool) if drop is None else drop
     # corners by place: the quantised place is the identity (parts that touch have the same numbers)
     uq, inv = np.unique(m['pq'], axis=0, return_inverse=True); inv = inv.reshape(-1); W = inv[T]; P = m['pmin'] + uq * m['pscale']; n = len(P)
@@ -254,16 +289,17 @@ def round_cowls(m, drop=None, log=print, lips=(), box=None, inner=SAG):
         if len(t) < 24: continue
         vs = np.unique(t); E = np.unique(np.sort(np.r_[t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]], 1), axis=0); ax, share = fit_axis(P, vs, E)
         if share < 0.7: continue
-        parts[l] = (Lip if any(abs(P[vs, 0].min() - x) < 0.03 for x in lips) else Part)(P, t, ax); report.append(dict(tris=len(t), share=share, r=parts[l].rmax, x=(float(P[vs, 0].min()), float(P[vs, 0].max())), centre=ax.at(P[vs, 0].mean()).round(3).tolist()))
+        parts[l] = (Lip if any(abs(P[vs, 0].min() - x) < 0.03 for x in lips) else Part)(P, t, ax); report.append(dict(l=int(l), tris=len(t), share=share, r=parts[l].rmax, x=(float(P[vs, 0].min()), float(P[vs, 0].max())), centre=ax.at(P[vs, 0].mean()).round(3).tolist()))
     # what is not on the axis of the engine is none of it (a lamp at the nose, the tail cone)
     for s in (-1, 1):
         q = {l: p for l, p in parts.items() if (p.ax.p[1, 0] > 0) == (s > 0)}
         if not q: continue
-        w = max((p for p in q.values() if abs(p.ax.p[1, 0]) > 1), key=lambda p: p.rmax); Rw = w.rmax
+        w = max((p for p in q.values() if abs(p.ax.p[1, 0]) > 1), key=lambda p: p.rmax); Rw = w.rmax; cowl = [p for p in q.values() if p.rmax > 0.93 * Rw and np.hypot(*(p.ax.at(w.X[w.vs].mean()) - w.ax.at(w.X[w.vs].mean()))) < 0.3 * Rw]; hid = wall and (min(p.X[p.vs].min() for p in cowl) + 0.35, wall - 0.02, 0.90 * Rw)
+        c0 = w.ax.at(0.5 * (w.X[w.vs].min() + w.X[w.vs].max()))
         for l, p in q.items():
             x = p.X[p.vs].mean()
             if np.hypot(*(p.ax.at(x) - w.ax.at(x))) > 0.3 * Rw or p.X[p.vs].min() > w.X[w.vs].max() + Rw or p.X[p.vs].max() < w.X[w.vs].min() - 2 * Rw: del parts[l]
-            else: p.sag = lambda r, lim=0.8 * Rw: inner if r < lim else SAG
+            else: p.sag = lambda r: SAG; p.hid = hid; p.Rh = np.hypot(P[:, 1] - c0[0], P[:, 2] - c0[1])      # (one axis for all parts, the header's)
     # open edges of the round parts and the corners that lie on them (T-joints)
     from scipy.spatial import cKDTree
     key = lambda a, b: (a, b) if a < b else (b, a); owner = {}; count = {}
@@ -344,10 +380,128 @@ def round_cowls(m, drop=None, log=print, lips=(), box=None, inner=SAG):
     if addP: m['pq'] = np.r_[m['pq'], np.array(addP, np.int64)]; m['nq'] = np.r_[nq, np.array(addN, np.int8)]; m['uq'] = np.r_[m['uq'], np.array(addU, np.int64)]; m['zone'] = np.r_[Z, np.array(addZ, np.uint8)]
     else: m['nq'] = nq
     log(f"  {len(parts)} round parts, {int(rnd.sum())} triangles -> {int(round_.sum())}; {passive} neighbours split along; {sum(len(v[0]) for v in on.values())} T-joints; {len(addP)} new corners")
-    for r in sorted(report, key=lambda r: -r['tris'])[:12]: log(f"    r {r['r']:.3f} m, x {r['x'][0]:.2f} .. {r['x'][1]:.2f}, centre y {r['centre'][0]} z {r['centre'][1]}, {r['tris']} triangles, {r['share']:.0%} of a turn")
+    for r in sorted(report, key=lambda r: -r['tris'])[:12]: log(f"    r {r['r']:.3f} m, x {r['x'][0]:.2f} .. {r['x'][1]:.2f}, centre y {r['centre'][0]} z {r['centre'][1]}, {r['tris']} -> {int((rnd[src] & (tl[src] == r['l'])).sum())} triangles, {r['share']:.0%} of a turn")
     for p in parts.values():
         if isinstance(p, Lip): log(f"    lip on one section of {p.rings} rings: old corners within {1e3 * p.err:.1f} mm of it")
     return parts, tl
+
+
+# ---------------------------------------------------------------- fans
+def laws(n, rt, rh, solidity=1.22, stagger=61.0, camber=44.0, belly=0.08, sweep=0.20, lean=4.0, t_hub=0.095, t_tip=0.020):
+    """the blade laws of the Hayward generator over q = 0 (hub) .. 1 (tip) [all inferred, own choices there]: chord, stagger, camber, sweep, lean, thickness"""
+    from scipy.interpolate import PchipInterpolator
+    ct = solidity * 2 * np.pi * rt / n; g = PchipInterpolator([0.0, 0.40, 0.78, 1.0], [0.72, 0.90, 1.06, 0.99])
+    return lambda q: (ct * g(q), np.degrees(np.arctan((rh + (rt - rh) * q) / rt * np.tan(np.radians(stagger)))), 5 + (camber - 5) * (1 - q) ** 1.4, ct * (sweep * q ** 4 - belly * np.sin(np.pi * q) ** 1.3), lean * np.sin(np.pi * q), t_tip + (t_hub - t_tip) * (1 - q) ** 1.3)
+
+
+def section(c, st, ca, tc, u):
+    """one section in the unrolled cylinder, (aft, with the rotation): the two faces at the shares u of the chord, leading edge first, closed at both ends"""
+    w = np.linspace(0, 1, 241); be = np.radians(st + ca * (0.5 - w)); cum = lambda f: np.r_[0, np.cumsum(0.5 * (f[1:] + f[:-1]) * np.diff(w))]
+    x, y = cum(np.cos(be)) * c, -cum(np.sin(be)) * c; x, y = x - np.interp(0.5, w, x), y - np.interp(0.5, w, y); um = 0.46; v = np.clip((u - um) / (1 - um), 0, 1)
+    h = 0.5 * tc * c * np.where(u < um, np.sqrt(np.clip(1 - ((um - u) / um) ** 2, 0, 1)), 1 - v ** 1.8); b = np.interp(u, w, be); n = np.stack([np.sin(b), np.cos(b)], 1); m = np.stack([np.interp(u, w, x), np.interp(u, w, y)], 1)
+    return m + h[:, None] * n, m - h[:, None] * n
+
+
+unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def grid_faces(r, c, closed=False):
+    i, j = np.meshgrid(np.arange(r - 1), np.arange(c if closed else c - 1), indexing='ij'); i, j = i.ravel(), j.ravel(); k = (j + 1) % c; return np.r_[np.c_[i * c + j, i * c + k, (i + 1) * c + k], np.c_[i * c + j, (i + 1) * c + k, (i + 1) * c + j]]
+
+
+def grid_normals(P):
+    a = np.zeros_like(P); b = np.zeros_like(P); a[1:-1] = P[2:] - P[:-2]; a[0] = P[1] - P[0]; a[-1] = P[-1] - P[-2]; b[:, 1:-1] = P[:, 2:] - P[:, :-2]; b[:, 0] = P[:, 1] - P[:, 0]; b[:, -1] = P[:, -1] - P[:, -2]; return unit(np.cross(a, b))
+
+
+NOSES = {'cone': (1.0, 1.06), 'coniptical': (1.45, 1.35), 'ellipse': (2.0, 2.0)}
+
+
+def rotor(f, sides=32):
+    """[(material, corners (n, 3), normals, triangles)] of the blades (first), the spinner with its platform and the painted comma. Frame: x forward, y up,
+    z starboard, about (0, 0, 0) = the axis at the middle of the blades. A blade is a skin of 6 x (ns - 1) fields round the section, open only at the root (inside the hub) and
+    at the tip (3 mm from the casing)"""
+    ns = f.get('ns', 8); R, n, rh = f['R'] * 0.996, f['n'], f['R'] * f['hub']; q = np.linspace(0, 1, ns) ** 0.92; q = np.r_[-0.07 * rh / (R - rh), q[1:]]; r = rh + (R - rh) * q; ch, st, ca, sw, ln, tk = (np.asarray(v, float) for v in laws(n, R, rh)(np.clip(q, 0, 1))); cf = f['blade'] == 'cf'
+    S = []
+    for i in range(ns):
+        ue = float(np.clip((0.045 * R if cf else 0.10 * ch[i]) / ch[i], 0.03, 0.2)); a, b = section(ch[i], st[i], ca[i], tk[i], np.array([0, ue, 0.5, 1.0])); t = np.radians(st[i]); S.append(np.r_[a[::-1], b[1:]] + sw[i] * np.array([np.cos(t), -np.sin(t)]))
+    S = np.array(S); th = S[..., 1] / r[:, None] + np.radians(ln)[:, None]; mid = 3; out = {}
+    polar = lambda x, rr, t: np.stack([x, rr * np.cos(f['turn'] * t), rr * np.sin(f['turn'] * t)], -1)     # + t = with the rotation; clockwise seen from behind = from up to starboard
+    def add(mat, P, N, F):
+        P, N, F = P.reshape(-1, 3), unit(N.reshape(-1, 3)), np.asarray(F).reshape(-1, 3); g = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); w = (g * N[F].sum(1)).sum(1) < 0; F = np.where(w[:, None], F[:, ::-1], F); out.setdefault(mat, []).append((P, N, F))
+    for k in range(n):
+        P = polar(-S[..., 0], np.repeat(r[:, None], S.shape[1], 1), th + 2 * np.pi * k / n); N = grid_normals(P); N = N if (N * (P - P.mean(1, keepdims=True))).sum() > 0 else -N; N[:, mid] = unit(P[:, mid] - 0.5 * (P[:, mid - 1] + P[:, mid + 1]))
+        for a, b, mat in ((0, mid - 1, 'cf'), (mid - 1, mid + 1, 'edge'), (mid + 1, 6, 'cf')) if cf else ((0, 6, 'ti'),): add(mat, P[:, a:b + 1], N[:, a:b + 1], grid_faces(ns, b - a + 1))
+    ax0 = 0.5 * ch[0] * np.cos(np.radians(st[0])) + 0.02 * R; kind, ln_ = f['nose']; L = ln_ * R; a, b = NOSES[kind]; law = lambda x: rh * (1 - (1 - np.clip(x / L, 0, 1)) ** a) ** (1 / b)
+    u = np.array([0.012, 0.06, 0.16, 0.32, 0.54, 0.78, 1.0]) * L; rr = np.r_[law(u), 1.08 * rh]; x = np.r_[ax0 + L - u, -ax0 - 0.03 * R]; t = np.linspace(0, 2 * np.pi, sides, endpoint=False); P = polar(np.repeat(x[:, None], sides, 1), np.repeat(rr[:, None], sides, 1), np.tile(t, (len(x), 1)))
+    d = np.gradient(rr, -x); N = np.stack([np.repeat(d[:, None], sides, 1), np.cos(f['turn'] * t) + 0 * P[..., 0], np.sin(f['turn'] * t) + 0 * P[..., 0]], -1); add('nose', P, N, grid_faces(len(x), sides, True))
+    add('nose', np.r_[[[ax0 + L, 0, 0]], P[0]], np.r_[[[1, 0, 0]], N[0] + [1, 0, 0]], [(0, 1 + i, 1 + (i + 1) % sides) for i in range(sides)])
+    w = np.linspace(0, 1, 26); m = L * (0.05 + 0.66 * w ** 1.15); g = -2 * np.pi * 0.70 * w ** 0.9; hw = 0.10 * rh * np.sin(np.pi * np.clip(0.03 + 0.97 * w, 0, 1) ** 0.8); c = np.stack([m - hw, m + hw]); P = polar(ax0 + L - c + 0.002, law(c) + 0.005, np.stack([g, g])); s_ = (law(c + 1e-3) - law(c - 1e-3)) / 2e-3
+    add('mark', P, np.stack([s_, np.cos(f['turn'] * g) + 0 * s_, np.sin(f['turn'] * g) + 0 * s_], -1), grid_faces(2, 26))
+    row = [f['blade']] + (['edge'] if cf else []); res = []
+    for mat in row + ['nose', 'mark']:
+        l = out[mat]; o = np.cumsum([0] + [len(x[0]) for x in l]); res.append((mat, np.concatenate([x[0] for x in l]), np.concatenate([x[1] for x in l]), np.concatenate([x[2] + k for x, k in zip(l, o)])))
+    return res, sum(len(x[1]) for x in res[:len(row)])
+
+
+def inlet(P, F, ax, f, log):
+    """barrel from the inside of the lip (or duct) to the casing of the fan, and the dark wall behind it. Its first ring follows the lip: rays from the axis find its
+    inner skin (the nearer of two hits; behind the lip there is only the outer one) at stations about x0; the ring lies 2 mm inside it, just ahead of its rear edge. -> as rotor(), in the model's frame"""
+    R, xw, xc = f['R'], f['wall'], f['x']; n = int(4 * np.ceil(np.pi / np.arccos(1 - 0.0016 / R) / 4)); t = 2 * np.pi * np.arange(n) / n; d = np.stack([0 * t, np.cos(t), np.sin(t)], 1); win = f.get('win', 0.30); xs = np.arange(f['x0'] + win, f['x0'] - win, -0.01)
+    A, B, C = (P[F[:, k]] for k in range(3)); s = (np.minimum(np.minimum(A[:, 0], B[:, 0]), C[:, 0]) <= xs[0]) & (np.maximum(np.maximum(A[:, 0], B[:, 0]), C[:, 0]) >= xs[-1]); A, u, v = A[s], (B - A)[s], (C - A)[s]; H = np.full((n, len(xs)), np.nan)
+    for i in range(n):                           # Moeller and Trumbore
+        h = np.cross(d[i], v); a = (u * h).sum(1); a = np.where(np.abs(a) < 1e-12, np.nan, a)
+        for j, x in enumerate(xs):
+            q = ax.point(x, 0.0, 0.0) - A; b = (q * h).sum(1) / a; w = np.cross(q, u); c = (w @ d[i]) / a; r = (v * w).sum(1) / a; ok = (b > -1e-3) & (c > -1e-3) & (b + c < 1.001) & (r > 0.75 * R) & (r < 1.5 * R)
+            if ok.any() and np.ptp(r[ok]) > 0.015 and r[ok].min() < 1.13 * R: H[i, j] = r[ok].min()
+    g = np.isfinite(H); assert g.any(1).mean() > 0.7, (f['eng'], 'no skin at x0', g.any(1).mean()); last = np.array([xs[np.flatnonzero(k)[-1]] if k.any() else np.nan for k in g]); have = np.isfinite(last)
+    turn = np.arange(n); full = lambda y, ok: np.interp(turn, turn[ok], y[ok], period=n); roll = lambda y, w: np.stack([np.roll(y, k) for k in range(-w, w + 1)])
+    last = full(last, have); x0 = np.maximum(roll(roll(last, 2).max(0), 2).mean(0), last) + 0.012      # the first ring: a little ahead of the lip's (ragged) rear edge, and inside its skin there
+    r = np.array([min(np.interp(-x, -xs[k], h[k]), h[k & (xs <= x)].min(initial=9)) if k.any() else np.nan for x, h, k in zip(x0, H, g)]); r = full(r, have); r0 = np.minimum(r, roll(r, 1).mean(0)) - f.get('gap', 0.005)
+    log(f"    {f['eng']}: inlet begins at x {x0.max():.2f} .. {x0.min():.2f}, r {r0.min():.3f} .. {r0.max():.3f} ({have.mean():.0%} of the rays; within {1e3 * np.max(r - r0):.0f} mm of the lip), barrel to r {R:.3f}, {n} sides")
+    xf = min(xc + 0.24 * R, x0.min() - 0.05); w = np.linspace(0, 1, 4); sm = (w * w * (3 - 2 * w))[:, None]; X = x0 + (xf - x0) * w[:, None]; rr = r0 + sm * (R - r0); X, rr, sm = np.r_[x0[None] + 0.004, X], np.r_[r0[None] + 0.018, rr], np.r_[sm[:1], sm]      # (ring 0: a collar inside the hollow lip, so that no line of sight passes between the two)
+    # (the barrel ends on the fan's own axis, the line along x through the axis at the middle of the blades)
+    ce = ax.at(X) * (1 - sm[..., None]) + ax.at(xc) * sm[..., None]; L = np.stack([X, ce[..., 0] + rr * np.cos(t), ce[..., 1] + rr * np.sin(t)], -1); c = ax.at(xc); ring = lambda x: np.stack([np.full(n, x), c[0] + R * np.cos(t), c[1] + R * np.sin(t)], -1); e = -d; sl = np.gradient(rr.mean(1), X.mean(1)); N = np.stack([e + [k, 0, 0] for k in sl])
+    out = [('liner', L.reshape(-1, 3), unit(N.reshape(-1, 3)), grid_faces(5, n, True)), ('case', np.r_[ring(xf), ring(xw)], np.tile(e, (2, 1)), grid_faces(2, n, True)), ('wall', ring(xw), np.tile([1.0, 0, 0], (n, 1)), np.array([(0, i, i + 1) for i in range(1, n - 1)]))]; res = []
+    for mat, V, N, F in out: q = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); b = (q * N[F].sum(1)).sum(1) < 0; res.append((mat, V, N, np.where(b[:, None], F[:, ::-1], F)))
+    return res
+
+
+def polar_box(P, T, axes, q):
+    """mask of the triangles that lie whole in the box q = (.., x0, x1, r0, r1) about either engine's axis"""
+    x0, x1, r0, r1 = q[-4:]; V = P[T]; out = np.zeros(len(T), bool)
+    for (_, ax, *_), dx in zip(axes, shifts(axes)): r = ax.polar(V)[0]; out |= ((V[..., 0] > x0 + dx) & (V[..., 0] < x1 + dx) & (r >= r0) & (r <= r1)).all(1)
+    return out
+
+
+def shifts(axes):
+    """how far each side's cowl stands ahead of the starboard one"""
+    return [a[3] - next(b for b in axes if b[1].p[1, 0] > 0)[3] for a in axes]
+
+
+def fans(m, F, axes, log):
+    """puts the rotors, barrels and walls into m -> (head['fans'], the runs of the other new corners)"""
+    h = m['h']; mats = h['mats']; num = {}; table = []; runs = []; P0 = m['pmin'] + m['pq'] * m['pscale']; I0 = m['idx']; near = lambda ax: ax.polar(P0[I0[:, 0]])[0] < 3
+    def put(mesh, at):
+        first = len(m['pq'])
+        for mat, V, N, T in mesh:
+            if mat not in num: c, ro, me = MATS[mat]; num[mat] = len(mats); mats.append(dict(kind='dark', zone=2, tex=-1, white=0.05, color=list(c), rough=ro, metal=me, alphaTest=False))
+            V = V + at; k = len(m['pq']); m['pq'] = np.r_[m['pq'], np.round((V - m['pmin']) / m['pscale']).astype(np.int64)]; m['nq'] = np.r_[m['nq'], np.round(N * 127).astype(np.int8)]; m['uq'] = np.r_[m['uq'], np.zeros((len(V), 2), np.int64)]; m['zone'] = np.r_[m['zone'], np.full(len(V), 2, np.uint8)]
+            T = T + k; g = m['pq'][T]; ok = ~((g[:, 0] == g[:, 1]).all(1) | (g[:, 1] == g[:, 2]).all(1) | (g[:, 2] == g[:, 0]).all(1)); m['idx'] = np.r_[m['idx'], T[ok]]; m['mat'] = np.r_[m['mat'], np.full(ok.sum(), num[mat], np.int32)]
+        return [first, len(m['pq']) - first]
+    if F[0].get('duct'):                         # the old duct stays as the inlet and has an axis of its own, 2 cm above the cowl's (CRJ200). duct = the station its triangles all reach, the short ones of the cowl's nose do not
+        q = F[0]['line'][0]; V = P0[np.unique(I0[polar_box(P0, I0, axes, q) & (P0[I0, 0].min(1) < F[0]['duct'])])]; own = []
+        for a, dx in zip(axes, shifts(axes)): w = V[np.sign(V[:, 2]) == np.sign(a[1].p[1, 0])]; c = circle(w[:, 1:])[0]; own.append(Axis(float(c[0]), float(c[1]))); log(f"    axis of the old duct {np.round(c, 3)}, the cowl's {np.round(a[1].at(F[0]['x']), 3)}")
+        dxs, axes = shifts(axes), [(None, a) for a in own]
+    else: dxs = shifts(axes)
+    for (_, ax, *_), dx in zip(axes, dxs): runs.append(put(inlet(P0, I0[near(ax)], ax, dict(F[0], **{k: F[0][k] + dx for k in ('x', 'x0', 'wall')}), log), 0.0))
+    for f in F:
+        mesh, row = rotor(f)
+        for (_, ax, *_), dx in zip(axes, dxs):
+            c = ax.at(f['x'] + dx); a, n = put(mesh, np.array([f['x'] + dx, *c])); q = dict(eng=f['eng'], first=a, count=n, row=row, blades=f['n'], turn=f['turn'], z=round(float(c[1]), 3))
+            if 'max' in f: q['max'] = f['max']
+            table.append(q)
+        log(f"    {f['eng']}: {f['n']} blades, {'clockwise' if f['turn'] > 0 else 'anti-clockwise'} seen from behind, radius {f['R']:.3f} (the engine's: {f['dia'] / 2:.3f} m), {sum(len(x[3]) for x in mesh)} triangles")
+    return table, runs
 
 
 def engine_box(parts):
@@ -404,17 +558,30 @@ def _corner(P, tri, k):
 def patch(path, src=None, log=print):
     m = read(src or path); key = m['h']['key']
     if key not in ENGINES: return False
-    E = ENGINES[key]
+    E = ENGINES[key]; F = E.get('fans', [])
     if m['h'].get('engines', {}).get('v'): log(f'{key}: engines done already'); return False
     n0, v0 = len(m['idx']), len(m['pq']); log(f'{key}: {n0} triangles, {v0} corners'); sha = lambda a, ty: hashlib.sha256(a.astype(ty).tobytes()).hexdigest()[:16]
-    parts, tl = round_cowls(m, None, log, E.get('lips', ()), E.get('box'), E.get('inner', SAG)); m['h']['engines'] = {}; m['h']['engines'].update(box=engine_box(parts), fans=False)
+    P, T, Z = m['pmin'] + m['pq'] * m['pscale'], m['idx'], m['zone']; u, inv = np.unique(m['pq'], axis=0, return_inverse=True); W = inv.reshape(-1)[T]; box = E.get('box'); eng = ((Z[T] == 2).all(1) if box is None else inbox(P, T, box) & (Z[T] == 0).all(1)) & (W[:, 0] != W[:, 1]) & (W[:, 1] != W[:, 2]) & (W[:, 2] != W[:, 0])
+    axes = mains(m['pmin'] + u * m['pscale'], W, eng); drop = np.zeros(n0, bool); assert len(axes) == 2, key
+    for q in [q for f in F for q in f.get('drop', [])]: k = polar_box(P, T, axes, q) & ((m['mat'] == q[0]) if q[0] is not None else ~np.isin(m['mat'], [i for i, t in enumerate(m['h']['mats']) if t.get('atlas')])); drop |= k; log(f"    out: {int(k.sum())} triangles of the old fan and duct in {q}")
+    parts, tl = round_cowls(m, drop, log, E.get('lips', ()), box, F[0]['wall'] if F else None); m['h']['engines'] = dict(box=engine_box(parts), fans=bool(F)); P, h = m['pmin'] + m['pq'] * m['pscale'], m['h']
+    hid = [p.hid for p in parts.values() if p.hid]
+    if hid: m['h']['engines']['hid'] = [round(float(f(h[k] for h in hid)), 3) for k, f in enumerate((min, max, max))]
+    if F:
+        q = np.zeros(len(m['idx']), bool)
+        for b in F[0].get('line', []): q |= polar_box(P, m['idx'], axes, b) & (P[m['idx'], 0].min(1) < F[0].get('duct', 0)) & (True if len(b) == 4 else m['mat'] == b[0])
+        if q.any():                              # the old duct gets the colour of the new barrel; corners it shares with another material are doubled. The lip keeps the paint of the livery
+            c, ro, me = MATS['liner']; h['mats'].append(dict(kind='dark', zone=2, tex=-1, white=0.05, color=list(c), rough=ro, metal=me, alphaTest=False)); both = np.intersect1d(m['idx'][q], m['idx'][~q]); to = np.arange(len(m['pq'])); to[both] = len(to) + np.arange(len(both)); m['idx'][q] = to[m['idx'][q]]; m['mat'][q] = h['engines']['duct'] = len(h['mats']) - 1; log(f"    {int(q.sum())} triangles of the old duct in the colour of the new one")
+            for k in ('pq', 'nq', 'uq', 'zone'): m[k] = np.r_[m[k], m[k][both]]
+        m['h']['fans'], m['h']['engines']['added'] = fans(m, F, axes, log)
     # what the test compares: the old corners are the first of the new file, with their places, texture coordinates and zones
     m['h']['engines'].update(v=VERSION, nv0=v0, pos=sha(m['pq'][:v0], np.uint16), uv=sha(m['uq'][:v0], np.uint16), zone=sha(m['zone'][:v0], np.uint8), grid=bool(m.get('grown')))
     h, size = write(path, m); log(f"  -> {len(m['idx'])} triangles (+{len(m['idx']) - n0}), {len(m['pq'])} corners, {size / 1e3:.0f} kB")
     mp = os.path.join(os.path.dirname(path), 'manifest.json')
     if os.path.exists(mp):
-        man = json.load(open(mp))
-        if key in man: man[key].update(nv=h['nv'], ni=h['ni'], size=size); json.dump(man, open(mp, 'w'), indent=1)
+        with open(mp, 'r+') as f:                # (several models may be built at the same time)
+            fcntl.flock(f, fcntl.LOCK_EX); man = json.load(f)
+            if key in man: man[key].update(nv=h['nv'], ni=h['ni'], size=size); f.seek(0); f.truncate(); json.dump(man, f, indent=1)
     return True
 
 

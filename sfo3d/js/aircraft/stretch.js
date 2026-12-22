@@ -166,3 +166,7 @@ export function applyStretch(pos, zone, nv, st, dims) {
     dims.L += d1 + d2; dims.tailX -= d1 + d2;
   }
 }
+
+/** The fans of a model file (head.fans, tools/models/round_engines.py) that this variant wears: one file serves the 737NG (CFM56-7B) and, with the
+ *  larger nacelle of stretch.engScale, the 737 MAX (LEAP-1B); it holds both fans, marked max: false / true. Entries without the mark are always worn. */
+export const fansOf = (head, stretch) => (head.fans || []).filter(f => f.max === undefined || f.max === !!(stretch && stretch.engScale));
