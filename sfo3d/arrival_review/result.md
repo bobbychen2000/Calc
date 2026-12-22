@@ -58,10 +58,11 @@ node tools/trailer/takeoff/film.mjs run --shots tools/trailer/takeoff/arrival/sh
 
 - Every shot was rendered at least once at 2560x1440 and looked at as a whole picture. One line per picture is in the next table.
 - The whole film was rendered at 640x360, 6 fps, one copy per frame, and watched as contact sheets, in the version of the list committed
-  here. `verify.mjs` on these clips: 8 marks and labels, 0 failures; gear out, gear down and touchdown are drawn within one frame of the probe's times.
+  here, before the wingtips were mended. `verify.mjs` on these clips: 8 marks and labels, 0 failures; gear out, gear down and touchdown are drawn within one frame of the probe's times.
   The clips themselves are not committed.
 - Texts: a trial of `assemble.py` from `wf/takeoff-v2` on the 640x360 clips put title, captions, speed strip and closing notes where they
   belong. A trial of `music.py` gave 180 s of score at -15.6 LUFS, peak -1.0 dBFS. Neither the clip nor the sound is committed.
+- Exposures (`ev.json`): metered with the present shot list and aircraft, three readings per shot, 78 in all; one value per group of shots (median).
 - Facts in the texts and where each comes from: `arrival/cards.json`.
 - Touchdown 13:02:24 PST and parking 13:14:40 PST are the times of the smoothed track.
 
@@ -98,42 +99,44 @@ The number in front is the shot, the number behind is the frame. All are 2560x14
 | `25_dock_0176` | Both bridges at the doors, none touches wing or engine; sign G7 with "B789". |
 | `26_last_0200` | Whole airport, UAL900 at G7, United 857 lifting off behind. |
 
-## Problems in the scene and the tools (nothing changed there)
+## Problems in the scene and the tools (only no. 8 was changed there)
 
 1. **Registration disappears with long lenses.** `js/three/aircraft.js` has 32 slots for registrations, given to whoever asks first
    (`RegAtlas`, lines 366-381; the comment promises the nearest). The film tool divides the distance by the zoom (`page.js:90`), so a long lens
    near the terminals makes 50-80 aircraft ask. Six shots were rebuilt with shorter lenses. More than 32 still ask in `crossing`, `touch`,
    `tower`, `engine` and `last`; it was seen missing in `touch` and `tower`. Giving the slots to the nearest aircraft, or more slots, would mend it.
-2. **787-9 model:** plain square main-gear doors, open wheel bays without doors when the gear is up, lower beacon not touching the belly, wrong
-   wingtips (no. 8), stepped logo edges very near, thin seams through some windows. Flaps, spoilers and reversers do not move,
+2. **787-9 model:** plain square main-gear doors, open wheel bays without doors when the gear is up, lower beacon not touching the belly,
+   stepped logo edges very near, thin seams through some windows. Flaps, spoilers and reversers do not move,
    wheels do not turn, no tyre smoke. The closing notes say so for flaps, spoilers and reversers.
 3. **San Mateo-Hayward Bridge** ends in the air at its landing (`tools/terrain/build_roads.py`), seen in `crossing`. It carries no cars.
 4. **Taxiway lines:** kinks in the edge lines near taxiway E and coarse curves at Boarding Areas F and G; soft patches on the apron.
 5. **`check_cameras.mjs` does not know the city buildings and trees.** Two cameras stood in or behind a building and passed. `city_check.mjs`
    covers this for the present list.
-6. **`film.mjs meter` keeps all shots in one session** and ran out of memory after 14 shots. The rest came from a second run, merged into `ev.json`.
+6. **`film.mjs meter` keeps all shots in one session** and ran out of memory after 14 shots. Four runs of 5 to 8 shots, merged into
+   `ev.json`, went through.
 7. **The copy planner overstates movement** in shots flown beside the aircraft (points in empty air). These shots have a larger blur step by hand.
-8. **Wingtips of the 787-9: wrong shape and wrong colour** (seen by the owner). A tested fix is ready, not applied: `fix_wingtips.patch`, pictures in
-   `wingtips_before_after.jpg`. All stills in this folder still show the old tips.
-   - Shape: the 787-9 is the 787-8 model made longer. `js/aircraft/stretch.js` moves everything behind a cut 38 m from the nose 3.05 m back. The swept
-     tips reach behind that cut and were pulled along: a blade with two kinks. Tip end 45.98 m from the nose; Boeing (D6-58333 Rev Q, p. 2-6): 43.36 m;
-     with the fix 42.93 m. The fix leaves the wing outside the body alone.
-   - The same fault bends the outer wings of the 787-10, A350-1000, 777-300, 777-200LR, 777-9, 737-600, 737-700 and 737 MAX 7. The fix mends these outer
-     wings too. Left over: the wing roots of the 777-300 and 777-200LR, where the cuts themselves lie in the wing.
+8. **Wingtips of the 787-9: wrong shape and wrong colour** (seen by the owner). **Mended on this branch**, in the shared aircraft files, with the owner's
+   leave: `js/aircraft/fit.js`, `js/aircraft/stretch.js`, `tools/liveries/` and United's textures. Before and after: `wingtips_before_after.jpg`.
+   Stills 01 to 08 in this folder show the new tips; the others are being made again.
+   - Shape: the 787-9 is the 787-8 model made longer. `js/aircraft/stretch.js` moved everything behind a cut 38 m from the nose 3.05 m back. The swept
+     tips reach behind that cut and were pulled along: a blade with two kinks. Tip end was 45.98 m from the nose, is 42.93 m now; Boeing
+     (D6-58333 Rev Q, p. 2-6): 43.36 m. The wing outside the body is now left alone.
+   - The same fault bent the outer wings of the 787-10, A350-1000, 777-300, 777-200LR, 777-9, 737-600, 737-700 and 737 MAX 7; these are mended too.
+     Left over: the wing roots of the 777-300 and 777-200LR, where the cuts themselves lie in the wing.
    - Colour: United's release says "engines and wingtips" in United Blue, and the project painted it on every type. Photographs of three 787-9s (two in
-     this livery, one in a special scheme) show unpainted tips. The patch changes United's 787s only. Raked tips of its 777-300ER and 767-400 are not checked.
+     this livery, one in a special scheme) and two 777-300ERs show unpainted tips. The blue now stays on types with winglets. The 787s, 777s and the
+     767-400 have plain tips; for the 777-200 and 767-400 this is inferred, no photograph in this livery was found.
    - Checks, old against new: `check_dims.py` 35 flagged rows, all explained, both times (only the 737-700 winglet heights differ, now closer);
-     `test_gear_rig`, `dock_check`, `skin_check`, `qa_stance` same results; JavaScript and Python give the same shape for 43 types.
-   - After applying it: run `probe` again (the film tool demands it when `js/` or `data/` change) and make the stills with the aircraft again.
+     `test_gear_rig`, `dock_check`, `skin_check`, `qa_stance` same results; JavaScript and Python give the same shape for 43 types. In the textures
+     only the tips changed. A new `probe` gave the same flight, byte for byte.
+   - Other branches and films get the fix only when this branch is merged. Their own `probe` and `meter` must then be run again: the film tool
+     refuses recordings and exposures from another version of `js/` or `data/`.
 
 ## Not done
 
 - No film rendered, no 1440p moving clip. Stills cannot show flicker or stutter at full size.
-- Exposures were metered before the last changes to the shots and not again. `taxi` and `gate` rest on four readings each (`taxi`: 13.72 to 14.99,
-  the median is used), without `engine` and `lineup`. The stills made since then look right.
 - Music heard only as numbers and level, not by ear.
 - Tools of `wf/takeoff-v2` not merged; they were only run from a copy outside the repository.
-- `19_hold_0030` and `_0104` were made before the blur step of `hold` was made finer; camera and time are the present ones.
 
 ## Doubts
 
