@@ -17,7 +17,7 @@ New parts (dimensions in metres of the real aircraft; the model is s = 1 / 0.993
   wheels    12 main and 2 nose wheels, 40 segments, same axles, diameters and widths
   fin       fin and rudder as one aerofoil section, outline and small fillet measured; the texture layout keeps the old outline (Build.grid ref)
   fairings  flap-track fairings as long canoes that run out behind the trailing edge, places and sizes measured
-  root      round leading edge between fuselage and slat with the landing light, ram-air inlet
+  root      round leading edge between fuselage and slat with the landing light, inner slat round as well, ram-air inlet
   wells     dark walls and roofs in the wheel wells; the slot of the main leg in the wing gets a flush cover (its door goes
             with the leg, which the app hides once the gear is up)
   skin      the ram-air scoops' loose slivers are closed; the fuselage is subdivided along its own normals
@@ -319,22 +319,34 @@ def glove(B, M, side, uv):
     R = np.array([[(-28.39, -.724, 3.03), (-27.832, -.828, 3.03), (-27.141, -1.066, 3.03), (-26.846, -1.294, 3.03), (-26.665, -1.532, 3.03), (-26.846, -1.833, 3.03), (-27.141, -1.999, 3.03), (-28.034, -2.108, 3.03)],
                   [(-28.49, -.802, 3.27), (-27.92, -.905, 3.27), (-27.252, -1.119, 3.27), (-26.99, -1.315, 3.27), (-26.785, -1.552, 3.27), (-26.95, -1.80, 3.27), (-27.252, -1.984, 3.27), (-28.122, -2.067, 3.27)],
                   [(-28.85, -.785, 4.02), (-28.36, -.865, 4.02), (-27.775, -1.046, 4.03), (-27.625, -1.235, 4.15), (-27.505, -1.441, 4.262), (-27.60, -1.68, 4.15), (-27.775, -1.871, 4.03), (-28.54, -1.955, 4.02)]])
-    v = np.linspace(0, 1, 9); rows = []
+    v = np.linspace(0, 1, 9); rows, fs = [], []
     for r in R:
-        d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(r, axis=0), axis=1) ** .7)]; f = make_interp_spline(d / d[-1], r, k=3); rows.append(f(np.linspace(0, 1, 41)))
+        d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(r, axis=0), axis=1) ** .7)]; f = make_interp_spline(d / d[-1], r, k=3); rows.append(f(np.linspace(0, 1, 41))); fs.append((f, d / d[-1]))
     G = np.array([rows[0] + (rows[1] - rows[0]) * t for t in (0, .5)] + [rows[1] + (rows[2] - rows[1]) * t for t in v]); G[..., 2] *= side
-    N = grid_normals(G, False); N = -N if N[4, 20, 0] < 0 else N; G = G + N * .008; B.grid(G, M['wroot'], BASE, N=N, UV=np.broadcast_to(uv, G.shape[:2] + (2,)))
-    # lens: an oval 0.34 x 0.17 m just above the nose, with its lamp
+    N = grid_normals(G, False); N = -N if N[4, 20, 0] < 0 else N; G = G + N * np.r_[np.full(8, .008), .006, .004, .002][:, None, None]; B.grid(G, M['wroot'], BASE, N=N, UV=np.broadcast_to(uv, G.shape[:2] + (2,)))
+    # lens: a dark oval 0.34 x 0.17 m just above the nose, with a small glint
     c, n = G[8, 17], N[8, 17]; s = G[9, 17] - G[7, 17]; s /= np.linalg.norm(s); q = np.cross(n, s); a = np.arange(20) * math.pi / 10
-    for k, (rx, ry, mat) in enumerate(((.17, .085, 'inlet'), (.055, .055, 'lamp'))):
+    for k, (rx, ry, mat) in enumerate(((.17, .085, 'lens'), (.045, .035, 'lamp'))):
         P = np.array([c] + [c + s * rx * math.cos(i) + q * ry * math.sin(i) for i in a]); g = G.reshape(-1, 3); gn = N.reshape(-1, 3)
         for p_ in P: j = np.argsort(((g - p_) ** 2).sum(1))[:4]; w = 1 / (((g[j] - p_) ** 2).sum(1) + 1e-6); m = (gn[j] * w[:, None]).sum(0) / w.sum(); p_ += m * (((g[j] - p_) @ m * w).sum() / w.sum() + .010 + .004 * k)
         F = np.array([(0, i + 1, (i + 1) % 20 + 1) for i in range(20)]); F = F if np.cross(P[1] - P[0], P[2] - P[0]) @ n > 0 else F[:, ::-1]; B.add(P, np.broadcast_to(n, P.shape), F, M[mat], BASE)
+    q = np.linspace(fs[2][1][2], fs[2][1][6], 25); a, b = fs[1][0](q), fs[2][0](q); return np.array([a + (b - a) * t for t in (.90, .95, 1.0)])     # what the slat lies on
+
+
+def inner_slat(B, side, mat, root):
+    """the slat between root and engine: the source's plate of flat facets with the same outer corners, round, its inner end laid over the root's leading edge and closed. It stays a part of its
+    own in zone 3, as js/aircraft/highlift.js looks for it"""
+    from scipy.interpolate import make_interp_spline
+    r = np.array([(-30.847, -.705, 8.452), (-30.622, -.817, 8.452), (-30.533, -.908, 8.452), (-30.513, -.976, 8.452), (-30.634, -1.088, 8.452), (-30.847, -1.2, 8.452)])
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(r, axis=0), axis=1) ** .7)]; out = make_interp_spline(d / d[-1], r, k=3)(np.linspace(0, 1, 25)); out[:, 2] = 8.452
+    n = grid_normals(root, False); n = -n if n[1, 12, 0] < 0 else n; s = root + n * (.015 + .017 * np.sin(np.linspace(0, math.pi, 25)))[:, None]      # 15 to 32 mm over the root's end
+    G = np.array([s[1], s[2]] + [s[2] + (out - s[2]) * q for q in np.linspace(0, 1, 7)[1:]]); G[..., 2] *= side; N = grid_normals(G, False); N = -N if N[3, 12, 0] < 0 else N; uv = np.full(G.shape[:2] + (2,), .5); B.grid(G, mat, GEAR, N=N, UV=uv)
+    R = np.stack([G[0], G[0] - N[0] * .045]); B.grid(R, mat, GEAR, N=np.broadcast_to([.3, 0, -.95 * side], R.shape).copy(), UV=np.full(R.shape[:2] + (2,), .5))
 
 
 def ram_inlet(B, M, side, P, F):
-    """ram-air inlet at the front lower corner of the belly fairing: a flush ramp 2.0 x 0.40 m in the skin's colour (only its edge and the shadow under it are drawn) and the dark mouth in
-    the rear third [obs: N577NA on the ground and landing: 1.96 and 2.1 m long against the windows' pitch, mouth 35 %; width +- 0.1 m, place +- 0.3 m]. Laid on the skin P, F"""
+    """ram-air inlet at the front lower corner of the belly fairing: a flush ramp 2.0 x 0.40 m in the skin's colour (drawn: the shadow under its upper edge, the lit lower wall) and a rounded dark mouth
+    at its rear end [obs: N577NA on the ground and landing: 1.96 and 2.1 m long against the windows' pitch, mouth 20-35 %; width +- 0.1 m, place +- 0.3 m]. Laid on the skin P, F"""
     c = P[F]; F = F[(np.abs(c.mean(1) - [-27.3, -3.05, side * 2.6]) < [2.2, .7, .9]).all(1)]; A = P[F[:, 0]]; e1, e2 = P[F[:, 1]] - A, P[F[:, 2]] - A; fn = np.cross(e1, e2)
     fc = fn / np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9); fc *= np.where(fc[:, 2:3] * side < 0, -1, 1); w = np.linalg.norm(fn, axis=1) * (np.linalg.norm(c[(np.abs(c.mean(1) - [-27.3, -3.05, side * 2.6]) < [2.2, .7, .9]).all(1)].mean(1) - [-27.3, -3.06, side * 2.65], axis=1) < .8); n = (fc * w[:, None]).sum(0); n /= np.linalg.norm(n)
     t = np.array([-math.cos(math.radians(6)), -math.sin(math.radians(6)), 0]); t -= n * (t @ n); t /= np.linalg.norm(t); b = np.cross(n, t); b = -b if b[1] > 0 else b; o = np.array([-26.38, -2.86, side * 2.66])   # t aft, b down
@@ -342,9 +354,11 @@ def ram_inlet(B, M, side, P, F):
         de = fn @ n; ok = np.abs(de) > 1e-9; s = np.where(ok, ((A - g) * fn).sum(1) / np.where(ok, de, 1), 9); x = g + s[:, None] * n - A; d11, d12, d22 = (e1 * e1).sum(1), (e1 * e2).sum(1), (e2 * e2).sum(1); q1, q2 = (x * e1).sum(1), (x * e2).sum(1); D = np.maximum(d11 * d22 - d12 ** 2, 1e-15)
         u, v = (d22 * q1 - d12 * q2) / D, (d11 * q2 - d12 * q1) / D; k = ok & (u > -1e-4) & (v > -1e-4) & (u + v < 1.0001) & (np.abs(s) < .5); return g + n * ((s[k].max() if k.any() else 0) + h), k.any()
     miss = 0
-    for mat, h, pu, v0, v1 in (('inlet', .012, (0, 1.30, 1.64, 2.0), (0, 0, 0, 0), (.004, .075, .40, .40)), ('inlet', .012, (0, 1.64), (.392, .392), (.40, .40)), ('inlet', .012, (0, .008), (.004, .004), (.392, .392)), ('edge', .014, (1.55, 2.03), (.40, .40), (.408, .43)), ('edge', .014, (2.0, 2.03), (0, 0), (.40, .40))):
-        us = np.unique(np.r_[np.linspace(pu[0], pu[-1], max(2, int((pu[-1] - pu[0]) / .08))), pu]); lo, hi = np.interp(us, pu, v0), np.interp(us, pu, v1); r = np.linspace(0, 1, 5 if max(v1) - min(v0) > .1 else 2)
-        G = np.array([[(lambda g: g[0])(lay(o + (t * u_ + b * (l + (h_ - l) * q)) * K, h)) for q in r] for u_, l, h_ in zip(us, lo, hi)]); miss += sum(not lay(o + (t * u_ + b * l) * K, h)[1] for u_, l in zip(us, lo)); B.grid(G, M[mat], BASE, N=np.broadcast_to(n, G.shape).copy())
+    # (material, lift, stations aft, upper and lower bound across the ramp) all in metres: soft shadow under the upper edge, lit lower wall, front edge, rounded mouth
+    e = np.array([0, .012, .04, .08]); q_ = .08 - np.sqrt(np.maximum(.08 ** 2 - (.08 - e) ** 2, 0)); mu = np.r_[1.58 + e, 1.98 - e[::-1]]; mr = np.r_[q_, q_[::-1]]
+    for mat, h, pu, v0, v1 in (('shade', .014, (.02, .9, 1.62), (0, 0, 0), (.006, .035, .075)), ('wall', .014, (.25, .8, 1.62), (.392, .375, .36), (.40, .40, .40)), ('shade', .014, (0, .012), (0, 0), (.40, .40)), ('inlet', .017, mu, mr, .40 - mr)):
+        us = np.unique(np.r_[np.linspace(pu[0], pu[-1], max(2, int((pu[-1] - pu[0]) / .08))), pu]); lo, hi = np.interp(us, pu, v0), np.interp(us, pu, v1); r = np.linspace(0, 1, 7 if max(v1) - min(v0) > .1 else 2)
+        G = np.array([[lay(o + (t * u_ + b * (l + (h_ - l) * q)) * K, h)[0] for q in r] for u_, l, h_ in zip(us, lo, hi)]); miss += sum(not lay(o + (t * u_ + b * l) * K, h)[1] for u_, l in zip(us, lo)); B.grid(G, M[mat], BASE, N=np.broadcast_to(n, G.shape).copy())
     print('  ram-air inlet', side, 'points beside the skin', miss)
 
 
@@ -697,7 +711,7 @@ def process(out=None, size=2048, keep=None):
     M = dict(lip=mat('metal', ENG, (.80, .81, .82)), cowl=mat('paint', ENG, (.8, .8, .8), .35), joint=mat('dark', ENG, (.02, .02, .022)), liner=mat('dark', ENG, (.42, .43, .44)), black=mat('dark', ENG, (.006, .006, .007)),
              edge=mat('dark', ENG, (.30, .30, .30), metal=.6), duct=mat('dark', ENG, (.030, .030, .032)), core=mat('dark', ENG, (.44, .425, .39), metal=.7), ring=mat('dark', ENG, (.34, .32, .29), metal=.7), plug=mat('dark', ENG, (.085, .08, .075), metal=.4), shield=mat('dark', ENG, (.075, .075, .078), metal=.3), case=mat('dark', ENG, (.018, .018, .019)), bolt=mat('dark', ENG, (.20, .20, .20), metal=.5), strip=mat('dark', ENG, (.075, .068, .06)), latch=mat('dark', ENG, (.22, .22, .225), metal=.3), hotin=mat('dark', ENG, (.022, .020, .018)),
              blade=mat('paint', ENG, (1, 1, 1), .42, tex=TX), bladele=mat('metal', ENG, (.62, .63, .65)), spinner=mat('dark', ENG, (1, 1, 1), tex=TX), pylon=mat('paint', PYLON, (.8, .8, .8), .35), fairing=mat('paint', BASE, (.8, .8, .8), .35),
-             tyre=mat('dark', GEAR, (1, 1, 1), tex=TX), hub=mat('dark', GEAR, (1, 1, 1), metal=.35, tex=TX), skin=mat('paint', BASE, (.8, .8, .8), .35), inlet=mat('dark', BASE, (.012, .012, .013)), lamp=mat('light', BASE, (.9, .9, .88)), wroot=mat('paint', BASE, (.9, .9, .9), .35, tex=0), fin=mat('paint', FIN, (.8, .8, .8), .35), well=mat('dark', BASE, (.032, .032, .032)), wellz=mat('dark', INT, (.030, .030, .030)))
+             tyre=mat('dark', GEAR, (1, 1, 1), tex=TX), hub=mat('dark', GEAR, (1, 1, 1), metal=.35, tex=TX), skin=mat('paint', BASE, (.8, .8, .8), .35), inlet=mat('dark', BASE, (.012, .012, .013)), lamp=mat('dark', BASE, (.55, .55, .54), metal=.5), lens=mat('dark', BASE, (.03, .03, .032)), shade=mat('dark', BASE, (.15, .15, .15)), wall=mat('dark', BASE, (.62, .62, .61)), wroot=mat('paint', BASE, (.9, .9, .9), .35, tex=0), fin=mat('paint', FIN, (.8, .8, .8), .35), well=mat('dark', BASE, (.032, .032, .032)), wellz=mat('dark', INT, (.030, .030, .030)))
     mats[M['wroot']]['white'] = 2.0
     B = Build()
     def add(what, G, nn, F): B.add(G, nn, F, M['skin'], BASE)
@@ -720,7 +734,8 @@ def process(out=None, size=2048, keep=None):
     q = (np.abs(f[..., 2]).max(1) < 4.1) & (f[..., 0].max(1) > -29) & (g[:, 1] > .7); nf[q] = g[q][:, None]
     B.add(f.reshape(-1, 3), nf.reshape(-1, 3), np.arange(3 * wr.sum()).reshape(-1, 3), M['wroot'], BASE, uw[T[wr]].reshape(-1, 2)); drop |= wr; wr_ = wr
     gl = wr_ & (C[:, 0] > -28.5) & (np.abs(C[:, 2]) < 4.2); uvg = np.median(UV[T[gl]].reshape(-1, 2), 0)
-    for side in (1, -1): glove(B, M, side, uvg); ram_inlet(B, M, side, LP, LF); nacelle(B, M, side); fan(B, M, side); pylon(B, M, side); fairings(B, M, side); wells(B, M, side, uvw)
+    V = P[T]; sl = (tm == 12) & (np.abs(V[..., 2]).min(1) > 3.9) & (np.abs(V[..., 2]).max(1) < 8.6) & (V[..., 0].max(1) < -27) & (V[..., 0].min(1) > -31.2) & (V[..., 1].min(1) > -2); print('  inner slats:', sl.sum(), 'triangles redrawn'); drop |= sl
+    for side in (1, -1): inner_slat(B, side, 12, glove(B, M, side, uvg)); ram_inlet(B, M, side, LP, LF); nacelle(B, M, side); fan(B, M, side); pylon(B, M, side); fairings(B, M, side); wells(B, M, side, uvw)
     for w in wh: o = [v[2] - w[2] for v in wh if abs(v[0] - w[0]) < .1 and abs(v[2] - w[2]) > .1]; wheel(B, M, *w, inner=int(np.sign(min(o, key=abs))))
     tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95; v = np.unique(T[m['tri_mat'] == 17]); P[v] += 0.02 * N[v]      # walls of the wheel wells: dark, not painted with the livery; the cockpit's lining further inside (it stuck out at a window corner)
     keep_t = ~drop; used = np.unique(T[keep_t]); rm = np.full(len(P), -1); rm[used] = np.arange(len(used))
