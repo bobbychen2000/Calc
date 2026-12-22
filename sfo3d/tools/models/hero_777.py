@@ -26,7 +26,7 @@ station 25.76 m, engine butt line 9.61 m, nacelle diameter 13 ft 0 in, outline o
 drawing), 2.7.1 and 2.7.5 (doors, fin outline; heights measured on the drawing); 22 blades and 128 in fan diameter: public GE Aerospace data. [inf] everything else: blade shape, inlet contour,
 spinner, colours, wells.
 """
-import argparse, io, math, os, sys, tempfile
+import argparse, io, json, math, os, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -385,6 +385,58 @@ def close_scoops(P, N, T, lab, drop, add):
 
 
 # ---------------------------------------------------------------- atlas: what goes in, and at which density
+LAYOUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hero_777_layout.json'); NEW_LAYOUT = False
+
+
+def frozen(charts, P, idx, S, Pb, dens):
+    """the rectangles of LAYOUT for these charts: same part, side, direction and band, the one whose rectangle holds the chart and whose
+    corner lies nearest to its own; charts the old packing had cut are cut at the same stations"""
+    L = json.load(open(LAYOUT)); f = S / L['size']; pad = atlas.PAD; old = [dict(c, used=False) for c in L['charts']]; out = []; loose = []
+    q = lambda c: atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir'])
+    rng = lambda o: (np.array([o['a0'], o['b0']]), np.array([o['a0'] + (o['w'] - 2 * L['pad']) / o['k'], o['b0'] + (o['h'] - 2 * L['pad']) / o['k']]))
+    def put(c, o): c['lo'] = np.array([o['a0'], o['b0']]); c['k'] = o['k'] * f; c['x'], c['y'], c['w'], c['h'] = (int(o[k] * f) for k in 'xywh'); o['used'] = True; out.append(c)
+    for c in sorted(charts, key=lambda c: -len(c['tris'])):
+        Q = q(c); lo, hi = Q.reshape(-1, 2).min(0), Q.reshape(-1, 2).max(0); band = int(c.get('band', -1)); eps = 0.02
+        C = [o for o in old if not o['used'] and (o['p'], o['s'], o['d'], o['band']) == (c['part'], int(c['sub']), int(c['dir']), band)]
+        G = [o for o in C if (rng(o)[0] <= lo + eps).all() and (rng(o)[1] >= hi - eps).all()]
+        if G: put(c, min(G, key=lambda o: np.abs(rng(o)[0] - lo).sum() + np.abs(rng(o)[1] - hi).sum() + 0.5 * (o['l'] != c['layer']))); continue
+        same = sorted((o for o in C if o['l'] == c['layer']), key=lambda o: o['a0']); left = np.ones(len(c['tris']), bool)
+        if len(same) > 1:                                                    # cut pieces: each triangle to the first piece that holds it
+            for j, o in enumerate(same):
+                a, b = rng(o); k = left & (Q >= a - eps).all((1, 2)) & (Q <= b + eps).all((1, 2))
+                if k.any(): put(dict(c, tris=c['tris'][k], piece=j), o); left &= ~k
+        if left.any(): loose.append(dict(c, tris=c['tris'][left]))
+    occ = np.zeros((S, S), bool)
+    for o in old: a = [int(o[k] * f) for k in 'xywh']; occ[a[1]:a[1] + a[3], a[0]:a[0] + a[2]] = True
+    for c in loose:
+        Q = q(c).reshape(-1, 2); c['lo'] = Q.min(0); k = L['kpm'] * f * dens(c)
+        while True:
+            w, h = (np.ptp(Q, 0) * k).astype(int) + 1 + 2 * pad; I = np.pad(occ.cumsum(0).cumsum(1), ((1, 0), (1, 0))); fr = I[h:, w:] - I[:-h, w:] - I[h:, :-w] + I[:-h, :-w] == 0
+            if fr.any(): break
+            k *= 0.85
+        y, x = np.argwhere(fr)[0]; c.update(k=k, x=int(x), y=int(y), w=int(w), h=int(h)); occ[y:y + h, x:x + w] = True; out.append(c)
+        print(f"  layout: new chart {c['part']} direction {c['dir']} layer {c['layer']}, {len(c['tris'])} triangles, {w} x {h} px at {x}, {y}, {k:.1f} px/m")
+    print(f"  layout frozen: {len(out) - len(loose)} charts in their old places, {len(loose)} new, {sum(not o['used'] for o in old)} old places empty")
+    return out, L['kpm'] * f
+
+
+def packed(charts, P, idx, S, Pb, dens):
+    ext = [atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir']).reshape(-1, 2).ptp(0) for c in charts]
+    kpm = math.sqrt(S * S * 0.92 / sum(e[0] * e[1] * dens(c) ** 2 for c, e in zip(charts, ext)))
+    while True:
+        cs = []
+        for c in charts:                                                 # cut what is wider than the picture
+            Q = atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir']); w = np.ptp(Q[..., 0]) * kpm * dens(c); mx = S - 2 * atlas.PAD - 2
+            if w <= mx: cs.append(c); continue
+            n = int(math.ceil(w / (mx * 0.94))); a = Q[..., 0].mean(1); cut = np.minimum(((a - Q[..., 0].min()) / np.ptp(Q[..., 0]) * n).astype(int), n - 1)
+            cs += [dict(c, tris=c['tris'][cut == j], piece=j) for j in range(n) if (cut == j).any()]
+        for c in cs:
+            Q = atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir']).reshape(-1, 2); c['lo'] = Q.min(0); c['k'] = kpm * dens(c); w, h = np.ptp(Q, 0) * c['k']
+            c['w'], c['h'] = int(math.ceil(w)) + 2 * atlas.PAD, int(math.ceil(h)) + 2 * atlas.PAD
+        if skyline(cs, S): return cs, kpm
+        kpm *= 0.985
+
+
 def patch_atlas():
     """b77w-specific: the wing root stays out, and the charts seen edge-on or hidden take less room, so the fuselage sides,
     the titles and the fin get the texels (22 -> about 37 px/m at 2048)"""
@@ -397,20 +449,10 @@ def patch_atlas():
     dens0 = dict(fus=1.0, fin=1.0, hstab=0.35, eng=0.55, pylon=0.35, tip=0.45, gdoor=0.45)
     def dens(c): return dens0[c['part']] * (1 if c['part'] != 'fus' else 0.3 if c['layer'] else 0.62 if c['dir'] < 4 else 1)
     def pack(charts, P, idx, S, Pb=None):
-        ext = [atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir']).reshape(-1, 2).ptp(0) for c in charts]
-        kpm = math.sqrt(S * S * 0.92 / sum(e[0] * e[1] * dens(c) ** 2 for c, e in zip(charts, ext)))
-        while True:
-            cs = []
-            for c in charts:                                                 # cut what is wider than the picture
-                Q = atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir']); w = np.ptp(Q[..., 0]) * kpm * dens(c); mx = S - 2 * atlas.PAD - 2
-                if w <= mx: cs.append(c); continue
-                n = int(math.ceil(w / (mx * 0.94))); a = Q[..., 0].mean(1); cut = np.minimum(((a - Q[..., 0].min()) / np.ptp(Q[..., 0]) * n).astype(int), n - 1)
-                cs += [dict(c, tris=c['tris'][cut == j], piece=j) for j in range(n) if (cut == j).any()]
-            for c in cs:
-                Q = atlas.proj(atlas.cpos(c, P, Pb)[idx[c['tris']]], c['dir']).reshape(-1, 2); c['lo'] = Q.min(0); c['k'] = kpm * dens(c); w, h = np.ptp(Q, 0) * c['k']
-                c['w'], c['h'] = int(math.ceil(w)) + 2 * atlas.PAD, int(math.ceil(h)) + 2 * atlas.PAD
-            if skyline(cs, S): return cs, kpm
-            kpm *= 0.985
+        """the texture layout is frozen (hero_777_layout.json, 22 Dec 2026): the liveries are painted on it, so every chart goes back to
+        its own rectangle, scale and origin; a chart that is new gets a free place. `--new-layout` packs anew (kpm as large as it fits)"""
+        if os.path.exists(LAYOUT) and not NEW_LAYOUT: return frozen(charts, P, idx, S, Pb, dens)
+        return packed(charts, P, idx, S, Pb, dens)
     bp = atlas.band_positions; atlas.band_positions = lambda P, idx, bo, bands: bp(P, idx, bo, [dict(b, dmax=min(b['dmax'], 0.15)) for b in bands])
     # (the 2 cm plug bands have charts as wide as the longest plug: on the unstretched aircraft the texture shrinks 50 times
     # across them and the livery's line breaks there; the price: two windows of the 777-9 on each side are blurred)
@@ -619,4 +661,5 @@ def livery(size=4096):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=None); ap.add_argument('--size', type=int, default=2048); ap.add_argument('--keep', default=None, help='also save the model before the atlas here')
     ap.add_argument('--livery', type=int, nargs='?', const=4096, help='only bake the United livery on the present model, at this size')
-    a = ap.parse_args(); livery(a.livery) if a.livery else process(a.out, a.size, a.keep)
+    ap.add_argument('--new-layout', action='store_true', help='pack the charts anew instead of keeping them where the committed liveries expect them')
+    a = ap.parse_args(); NEW_LAYOUT = a.new_layout; livery(a.livery) if a.livery else process(a.out, a.size, a.keep)
