@@ -347,3 +347,34 @@ export function turnFlight(p0, d0, s0, p1, d1, s1, D, r, opt = {}) {
   const atS = (s) => polyAtSmooth(R, s);
   return { at, atRaw, atS, len: R.len, k, dubins: true, noRev: !!one };
 }
+
+// the smooth height track through a run of reports (round 6 iteration 2, K3 / K4): nodes N = [{ t (s), y, sy, v, sv }] - heights y (m) with
+// their standard error sy, vertical speeds v (m/s; null: none) with sv - and the values (yS, vS) at every node that minimise
+//   sum w_i ((yS - y) / sy)^2 + sum ((vS - v) / sv)^2 + (1 / q) x integral of y''^2 dt
+// over the piecewise cubics (Hermite) between the nodes: a cubic smoothing spline that also reads the reported vertical speeds. The integral
+// term keeps the vertical acceleration small (q: m2/s3 - the larger, the closer to the reports). Outliers of both are down-weighted
+// (w = 1 / (1 + (r / 2.5 s)^2), 4 rounds), unless both say the same. Banded Cholesky (half-bandwidth 3), O(n). -> { y: [], v: [] }
+export function smoothHeights(N, q) {
+  const n = N.length, m = 2 * n, w = new Array(n).fill(1), wr = new Array(n).fill(1), keep = new Uint8Array(n); let X = null;
+  for (let it = 0; it < 4; it++) {
+    const A = Array.from({ length: m }, () => [0, 0, 0, 0]), B = new Array(m).fill(0);     // A[i][k] = element (i, i - k), k = 0..3
+    const add = (i, j, x) => { if (i >= j) A[i][i - j] += x; };
+    for (let i = 0; i < n; i++) { const a = N[i], wy = w[i] / (a.sy * a.sy); A[2 * i][0] += wy; B[2 * i] += wy * a.y;
+      if (a.v != null) { const wv = wr[i] / (a.sv * a.sv); A[2 * i + 1][0] += wv; B[2 * i + 1] += wv * a.v; } }
+    for (let i = 0; i + 1 < n; i++) { const h = Math.max(0.05, N[i + 1].t - N[i].t), c = 1 / (q * h * h * h), K = [[12, 6 * h, -12, 6 * h], [6 * h, 4 * h * h, -6 * h, 2 * h * h], [-12, -6 * h, 12, -6 * h], [6 * h, 2 * h * h, -6 * h, 4 * h * h]];
+      for (let r = 0; r < 4; r++) for (let k = 0; k <= r; k++) add(2 * i + r, 2 * i + k, c * K[r][k]); }
+    for (let i = 0; i < m; i++) A[i][0] += 1e-9;
+    // Cholesky L (same band) and the two solves
+    for (let i = 0; i < m; i++) for (let k = Math.min(3, i); k >= 0; k--) { const j = i - k; let x = A[i][k]; for (let l = Math.max(0, i - 3, j - 3); l < j; l++) x -= A[i][i - l] * A[j][j - l]; A[i][k] = k === 0 ? Math.sqrt(Math.max(1e-12, x)) : x / A[j][0]; }
+    X = B; for (let i = 0; i < m; i++) { for (let k = 1; k <= Math.min(3, i); k++) X[i] -= A[i][k] * X[i - k]; X[i] /= A[i][0]; }
+    for (let i = m - 1; i >= 0; i--) { for (let k = 1; k <= 3 && i + k < m; k++) X[i] -= A[i + k][k] * X[i + k]; X[i] /= A[i][0]; }
+    for (let i = 0; i < n; i++) { const r = (X[2 * i] - N[i].y) / (2.5 * N[i].sy); w[i] = 1 / (1 + r * r); if (N[i].v != null) { const d = (X[2 * i + 1] - N[i].v) / (2.5 * N[i].sv); wr[i] = 1 / (1 + d * d); } }
+    // (a report whose height AND vertical speed both lie off the fit on the same side is no outlier: it keeps its full weight from then on, with the reports beside it whose
+    // vertical speeds lie off that way too - a climb that turned into a descent was drawn climbing on, 130 ft above its last two reports)
+    const dv = (i) => N[i].v == null ? 0 : (N[i].v - X[2 * i + 1]) / N[i].sv;
+    for (let i = 0; i < n; i++) { const d = dv(i), h = (N[i].y - X[2 * i]) / N[i].sy; if (!(d * h > 0 && Math.abs(d) > 2 && Math.abs(h) > 1)) continue;
+      for (const s of [-1, 1]) for (let j = i; j >= 0 && j < n && dv(j) * d > 0 && Math.abs(dv(j)) > 1; j += s) keep[j] = 1; }
+    for (let i = 0; i < n; i++) if (keep[i]) w[i] = wr[i] = 1;
+  }
+  return { y: N.map((_, i) => X[2 * i]), v: N.map((_, i) => X[2 * i + 1]) };
+}

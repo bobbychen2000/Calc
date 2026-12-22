@@ -350,6 +350,8 @@ export async function startApp(cfg) {
     const tp = performance.now(); const wall = (tp - last) / 1000; last = tp;
     let ft = 16;
     try { ft = frame(wall); } catch (e) { console.error(e); }
+    // (docs/phase2_run.md 16.9, K8) the traffic engine builds the next take-off plans ahead, up to 6 ms per frame; not in the video pipeline (a virtual clock)
+    if (mode !== 'snapshot' && !window.__vclock) { try { traffic.prebuild(6); } catch (e) { console.error(e); } }
     ftEMA += (ft - ftEMA) * 0.05; nFrames++;
     if (!FIXED_RES && (tScale += wall) > 2.5) { tScale = 0; const ns = ftEMA > 36 ? scale * 0.88 : ftEMA < 20 ? Math.min(Q.scaleMax, scale * 1.08) : scale; if (Math.abs(ns - scale) > 0.02) { scale = clamp(ns, 0.4, Q.scaleMax); onResize(); } }
     requestAnimationFrame(tick);

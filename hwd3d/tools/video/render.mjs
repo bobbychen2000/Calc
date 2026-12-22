@@ -232,6 +232,22 @@ function bankReversals(trace) {
   }
   return out;
 }
+// (round 6 iteration 2, K3 / K4) the hero's vertical motion in a scout trace (vs m/s): [reversals] the vertical speed through zero from >= 300 ft/min one
+// way to >= 300 ft/min the other, >= 1,300 ft/min in total, within 6 s of data time; [sinks] a touchdown sinking faster than 360 ft/min (the strict
+// harness's vs_reversal_episodes and touchdown_sink_episodes)
+function verticalFaults(trace) {
+  const rev = [], sink = []; let W = []; const FM = 60 / 0.3048;
+  for (const q of trace) {
+    if (!q || !q.found || q.vs == null || q.t == null) { W = []; continue; }
+    if (W.length && (q.t < W[W.length - 1].t || q.t - W[W.length - 1].t > 1000)) W = [];
+    if (q.ground) { if (W.length) { const mn = Math.min(...W.filter(r => r.t >= q.t - 450).map(r => r.vs * FM)); if (mn < -360) sink.push({ f: q.f, fpm: Math.round(mn) }); } W = []; continue; }
+    if (W.length && q.t === W[W.length - 1].t) continue;
+    W.push(q); while (W.length && W[0].t < q.t - 6000) W.shift();
+    const v = q.vs * FM; if (Math.abs(v) < 300) continue; const p = W.find(r => r.vs * q.vs < 0 && Math.abs(r.vs * FM) >= 300 && Math.abs(r.vs * FM - v) >= 1300);
+    if (p) { rev.push({ f: q.f, from: Math.round(p.vs * FM), to: Math.round(v), dt: +((q.t - p.t) / 1000).toFixed(1) }); W = [q]; }
+  }
+  return { rev, sink };
+}
 async function plan() {
   const { M, m } = await snap(); const TL = timeline(m.buildTimeline);
   const raw = fs.readFileSync(P('trace.json')); const { trace, events, scoutKey: sk } = JSON.parse(raw);
@@ -270,6 +286,10 @@ async function plan() {
   { const rev = bankReversals(trace), revLim = (job.gates && job.gates.bankRev && job.gates.bankRev.max) ?? 0;
     log(`bank reversals (>= 15 deg through level within 4 s of data time): ${rev.length}${rev.length ? ' - ' + rev.map(r => `frame ${r.f}: ${r.from} -> ${r.to} deg in ${r.dt} s`).join('; ') : ''}`);
     if (rev.length > revLim) fails.push(`hero bank reversal x${rev.length} (first at frame ${rev[0].f}: ${rev[0].from} -> ${rev[0].to} deg in ${rev[0].dt} s)`); }
+  // (round 6 iteration 2, K3 / K4) and its vertical motion: no porpoising, no touchdown without a flare; limit 0, job.gates.vertical = { max, why } overrides
+  { const V = verticalFaults(trace), lim = (job.gates && job.gates.vertical && job.gates.vertical.max) ?? 0;
+    log(`vertical: speed reversals (>= 1,300 ft/min through zero within 6 s) ${V.rev.length}, touchdowns over 360 ft/min ${V.sink.length}${V.rev.length + V.sink.length ? ' - ' + JSON.stringify(V) : ''}`);
+    if (V.rev.length + V.sink.length > lim) fails.push(`hero vertical motion: ${V.rev.length} reversal(s), ${V.sink.length} hard touchdown(s) ${JSON.stringify(V)}`); }
   // the caption of every frame (pill + phase line, held >= 0.5 s of video), deduplicated
   const cap = m.captionTrack(trace, { fps: FPS, ...(job.caption || {}), cuts: shots.map(s => s.f0).filter(f => f > 0) }); const tab = [], ix = new Map(), capIdx = cap.map(c => { const k = JSON.stringify([c.phase, c.cls, c.text, c.sub]); if (!ix.has(k)) { ix.set(k, tab.length); tab.push({ phase: c.phase, cls: c.cls, text: c.text, sub: c.sub }); } return ix.get(k); });
   const held = cap.filter(c => c.held).length;

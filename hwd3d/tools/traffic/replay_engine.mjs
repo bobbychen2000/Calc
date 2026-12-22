@@ -122,7 +122,9 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 5 iteration 3: see r5i3Frame
   label_roll_backward: 0, route_runway_stop_frames: 0, r5i3Log: [],
   // round 6: see r6Frame
-  ground_pos_step_frames: 0, heli_ground_decel_frames: 0, bank_reversal_episodes: 0, landing_roll_rise_any: 0, landing_roll_rise_reported: 0, r6Log: [] };
+  ground_pos_step_frames: 0, heli_ground_decel_frames: 0, bank_reversal_episodes: 0, landing_roll_rise_any: 0, landing_roll_rise_reported: 0, r6Log: [],
+  // round 6 iteration 2: see r6i2Frame
+  vs_reversal_episodes: 0, touchdown_sink_episodes: 0, r6i2_touchdowns: 0, handover_vs_episodes: 0, r6i2_handovers: 0, liftoff_bank_episodes: 0, r6i2_liftoffs: 0, r6i2Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -331,6 +333,7 @@ function extraFrame(now) {
     if (fw) r5i2Frame(tr, D, td, t, s1, agl, kt, lab);
     if (fw) r5i3Frame(tr, D, td, t, s1, agl, kt, lab);
     r6Frame(tr, D, td, t, s1, agl, kt, lab, fw);
+    if (fw) r6i2Frame(tr, D, td, t, agl, lab);
   }
   for (let i = 0; i < air.length; i++) for (let j = i + 1; j < air.length; j++) {
     const A = air[i].disp, B = air[j].disp, d = Math.hypot(A.x - B.x, A.y - B.y, A.z - B.z); if (d >= 30) continue;
@@ -823,6 +826,35 @@ function r6Frame(tr, D, td, t, s1, agl, kt, lab, fw) {
     if (Rp && vR > P.ep.vmin + 2 && vR >= D.gs - 1) PL.landing_roll_rise_reported++;
     else if (D.gs > P.ep.vmin + 2) { P.ep.n++; P.ep.vmax = Math.max(P.ep.vmax || 0, D.gs); if (tr.phase === 'landing_roll') P.ep.nLab++; } }
 }
+// ---- round 6 iteration 2 (docs/phase2_run.md 16.9; the recheck's findings K3-K5), fixed-wing, drawn (alpha > 0.99), within 4.5 km, 10-Hz frames:
+//   vs_reversal_episodes    K4: airborne, the drawn vertical speed going through zero from >= 300 ft/min one way to >= 300 ft/min the other, >= 1,300 ft/min
+//                           in total, within 6 s - an aircraft that porpoises behind stepped altitude reports; one episode, then the window restarts
+//   touchdown_sink_episodes K4: a drawn touchdown (airborne the frame before) whose greatest sink rate in the last 0.4 s was over 360 ft/min (6 ft/s) -
+//                           a landing without a flare
+//   handover_vs_episodes    K3: from 2 s before to 12 s after a take-off plan hands over to the fixes in the air, the drawn vertical speed spanning
+//                           >= 1,000 ft/min - the climb-out's surplus climb rate carried on, then a dive back to the reports
+//   liftoff_bank_episodes   K5: a drawn lift-off with more than 5 deg (+ 0.5) of bank below 60 ft within 30 s
+// The limits are design values [inf].
+const R6I2 = new Map();
+const r6i2Log = (...a) => { if (PL.r6i2Log.length < 900) PL.r6i2Log.push(a); };
+function r6i2Frame(tr, D, td, t, agl, lab) {
+  const P = R6I2.get(tr.key) || { h: [], pg: null, ho: null, lo: null }; R6I2.set(tr.key, P); const FM = 60 / 0.3048;
+  const ok = D.alpha > 0.99 && Math.hypot(D.x, D.z) < 4500, mode = tr._tgtMode || '', H = P.h;
+  if (H.length && (!ok || td - H[H.length - 1][0] > 250)) { H.length = 0; P.pg = null; P.ho = null; P.lo = null; }
+  if (!ok) { P.pg = null; return; }
+  const vs = (D.vs || 0) * FM;
+  if (P.pg === false && D.ground) { PL.r6i2_touchdowns++; let mn = 0; for (const q of H) if (q[0] >= td - 450) mn = Math.min(mn, q[1]); if (mn < -360) { PL.touchdown_sink_episodes++; r6i2Log('touchdown_sink', t, lab, Math.round(mn), +((D.pitch || 0) * 180 / Math.PI).toFixed(1), mode); } }
+  if (P.pg === true && !D.ground) { P.lo = { t: td, max: 0, at: 0 }; PL.r6i2_liftoffs++; }
+  if (P.lo && (D.ground || agl >= 60 || td - P.lo.t > 30000)) { if (P.lo.max > 5.5) { PL.liftoff_bank_episodes++; r6i2Log('liftoff_bank', t, lab, +P.lo.max.toFixed(1), Math.round(P.lo.at), mode); } P.lo = null; }
+  if (P.lo) { const b = Math.abs((D.roll || 0) * 180 / Math.PI); if (b > P.lo.max) { P.lo.max = b; P.lo.at = agl; } }
+  if (D.ground) { H.length = 0; P.ho = null; }
+  else {
+    if (H.length && /^x?plan:takeoff[^:]*:air/.test(P.m || '') && !/^x?plan:/.test(mode)) { PL.r6i2_handovers++; let lo = vs, hi = vs; for (const q of H) if (q[0] >= td - 2000) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); } P.ho = { t: td, lo, hi, n: 0 }; }
+    H.push([td, vs]); while (H.length && H[0][0] < td - 6000) H.shift();
+    if (P.ho) { P.ho.lo = Math.min(P.ho.lo, vs); P.ho.hi = Math.max(P.ho.hi, vs); if (P.ho.hi - P.ho.lo >= 1000 && !P.ho.n++) { PL.handover_vs_episodes++; r6i2Log('handover_vs', t, lab, Math.round(P.ho.lo), Math.round(P.ho.hi), Math.round(agl), mode); } if (td - P.ho.t > 12000) P.ho = null; }
+    if (Math.abs(vs) >= 300) for (const q of H) if (q[1] * vs < 0 && Math.abs(q[1]) >= 300 && Math.abs(q[1] - vs) >= 1300) { PL.vs_reversal_episodes++; r6i2Log('vs_reversal', t, lab, Math.round(q[1]), Math.round(vs), +((td - q[0]) / 1000).toFixed(1), Math.round(agl), mode); H.length = 0; H.push([td, vs]); break; } }
+  P.pg = D.ground; P.m = mode;
+}
 const R43 = new Map();
 const r43Log = (...a) => { if (PL.r4i3Log.length < 900) PL.r4i3Log.push(a); };
 function r4i3Frame(tr, D, td, t, s1, agl, kt, lab) {
@@ -976,7 +1008,9 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   // round 5 iteration 3 (r5i3Frame)
   label_roll_backward: [PL.label_roll_backward, 0], route_runway_stop_frames: [PL.route_runway_stop_frames, 0],
   // round 6 (r6Frame; landing_roll_speed_rise above also takes landing_roll_rise_any, H4)
-  ground_pos_step_frames: [PL.ground_pos_step_frames, 0], heli_ground_decel_frames: [PL.heli_ground_decel_frames, 0], bank_reversal_episodes: [PL.bank_reversal_episodes, 0] };
+  ground_pos_step_frames: [PL.ground_pos_step_frames, 0], heli_ground_decel_frames: [PL.heli_ground_decel_frames, 0], bank_reversal_episodes: [PL.bank_reversal_episodes, 0],
+  // round 6 iteration 2 (r6i2Frame)
+  vs_reversal_episodes: [PL.vs_reversal_episodes, 0], touchdown_sink_episodes: [PL.touchdown_sink_episodes, 0], handover_vs_episodes: [PL.handover_vs_episodes, 0], liftoff_bank_episodes: [PL.liftoff_bank_episodes, 0] };
 // (iteration 2, F4) planted cases: each gate below must FIRE on its planted input and must NOT fire on its planted
 // exception - a gate that cannot fire is dead code (ground_air_reappear read a field that was never stored)
 { const last = { t: 0, x: 0, y: 12, z: 0, gs: 0, ground: true, cls: 'single_hw' }, Dp = { x: -800, y: 45, z: -400, gs: 36, ground: false };
@@ -1100,7 +1134,7 @@ console.log('pavement', JSON.stringify(out.pavement)); console.log('overlaps', J
 console.log('motion', JSON.stringify(out.motion)); console.log('parking', JSON.stringify(park)); console.log('scope', JSON.stringify(scope)); console.log('d1', JSON.stringify(d1));
 console.log('counters', JSON.stringify(traffic.counters), 'net', JSON.stringify(out.run.net), 'flow', JSON.stringify(out.run.flow));
 console.log('visible phases', JSON.stringify(M.phaseFrames));
-console.log('plausibility', JSON.stringify({ ...PL, r4Log: undefined, r4i3Log: undefined, r5Log: undefined, r5i2Log: undefined, r5i3Log: undefined, r6Log: undefined, teleLog: undefined, ghostLog: undefined, liftLog: undefined, hopLog: undefined, alignLog: undefined, newLog: undefined, m3Log: undefined, xLog: undefined }));
+console.log('plausibility', JSON.stringify({ ...PL, r4Log: undefined, r4i3Log: undefined, r5Log: undefined, r5i2Log: undefined, r5i3Log: undefined, r6Log: undefined, r6i2Log: undefined, teleLog: undefined, ghostLog: undefined, liftLog: undefined, hopLog: undefined, alignLog: undefined, newLog: undefined, m3Log: undefined, xLog: undefined }));
 if (PL.m3Log.length) console.log('m3 hidden take-offs [t s, type, m from the last drawn ground pose, absent s, ft AGL at the fix, why]', JSON.stringify(PL.m3Log));
 if (PL.teleLog.length) console.log('teleports [t s, type, scope, phase, m, absent s, why, engine|signal, longest fix gap s]', JSON.stringify(PL.teleLog));
 if (PL.alignLog.length) console.log('misaligned [t s, type, kind, deg off the runway]', JSON.stringify(PL.alignLog));
@@ -1113,6 +1147,7 @@ if (PL.r5Log.length && args.includes('--log')) for (const r of PL.r5Log) console
 if (PL.r5i2Log.length && args.includes('--log')) for (const r of PL.r5i2Log) console.log('r5i2log', JSON.stringify(r));
 if (PL.r5i3Log.length && args.includes('--log')) for (const r of PL.r5i3Log) console.log('r5i3log', JSON.stringify(r));
 if (PL.r6Log.length && args.includes('--log')) for (const r of PL.r6Log) console.log('r6log', JSON.stringify(r));
+if (PL.r6i2Log.length && args.includes('--log')) for (const r of PL.r6i2Log) console.log('r6i2log', JSON.stringify(r));
 console.log('INFO', JSON.stringify(INFO));
 console.log('CHECKS', Object.entries(CHECKS).map(([k, [v, lim]]) => `${k} ${v} (<= ${lim}) ${v > lim ? 'FAIL' : 'ok'}`).join(' | '));
 console.log(FAILED.length ? 'RESULT: FAILED ' + FAILED.join(', ') : 'RESULT: ALL PLAUSIBILITY CHECKS PASSED');

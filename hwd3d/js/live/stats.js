@@ -12,7 +12,7 @@
 // Identity: an event carries no identity (P3 contract); the sheet names an aircraft by its CURRENT ident.label (type
 // only when masked, D1) through `nameOf`, and rows carry an opaque per-page id (`idOf`), never the track key.
 // Dropped: runway occupancy / taxi times / rejected take-offs / configuration from airliner events, SFO's 4 runways.
-import { PHASES, towerStatus } from './classifier.js';
+import { PHASES, towerStatus } from './classifier.js'; import { listed } from './traffic.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const median = (a) => { if (!a.length) return null; const s = a.slice().sort((p, q) => p - q); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -35,7 +35,7 @@ export function phaseCounts(tracks) {
   const c = Object.fromEntries(GROUPS.map(g => [g.id, 0])); let n = 0, other = 0;
   for (const tr of tracks) {
     if (tr.vehicle || tr.removed) continue;
-    if (!(tr.disp && tr.disp.valid && tr.inView) && !(tr.stale && tr.park)) continue;
+    if (!listed(tr)) continue;
     n++; const g = GROUPS.find(G => G.test(tr)); if (g) c[g.id]++; else other++;
   }
   return { counts: c, total: n, other };

@@ -160,7 +160,7 @@ export class PhaseClassifier {
       const d = this.baroDelta.filter(q => Math.abs(q[0] - f.t) < 3 * 3600e3).map(q => q[1]);
       h = d.length >= 5 ? f.altB - median(d) - R.GEOM_OFF - surf : f.altB - R.BARO_GLOBAL - surf; src = 'baro';
     }
-    f.hRaw = h; f.h = h; f.hSrc = src;
+    f.hRaw = h; f.h = h; f.hSrc = src; f.gOff = src === 'geom' ? K.perAc ?? R.GEOM_OFF : null;   // (gOff: the geometric offset used - traffic.js vertFit)
     const heli = this.isHeli(tr);
     const gkH = K.q === 25 ? R.GK_H : R.GK_H_COARSE;
     f.gk = !!f.g || (!heli && h != null && h <= gkH && f.gs != null && f.gs < R.GK_GS);

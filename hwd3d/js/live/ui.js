@@ -20,7 +20,7 @@
 //  - the ATC sheet is the D2 link-out (atc.js); there is no audio-delay slider and no per-feed highlight.
 // Dropped: SFO's gate / stand rows vs SFO's flight plan, routes, airline headlines and lessor rules, flysfo / FlightAware
 // deep links (they would turn a track into a lookup of a private aircraft), the hex in the card.
-import { phaseLabel, category } from './traffic.js';
+import { phaseLabel, category, listed } from './traffic.js';
 import { atcHtml, towerAt } from './atc.js';
 import { statusLine } from './stats.js';
 import { RULES } from './classifier.js';
@@ -161,7 +161,7 @@ export class UI {
   }
 
   // ------------------------------------------------------------ lists
-  shown(tr) { return (tr.disp.valid && tr.inView) || (tr.stale && tr.park); }
+  shown(tr) { return listed(tr); }
   rowsFor(tracks) {
     const q = this.q, out = [];
     for (const tr of tracks) {
@@ -277,7 +277,7 @@ export const isInf = (tr) => !!((tr.phaseInfo && tr.phaseInfo.src === 'inf') || 
 // difference at HWD is not modelled]). At a fix the drawn height is that fix's report as the engine reads it: alt_geom minus the
 // Phase 1 calibration GEOM_OFF (-108.09 ft, n 797, against the NASR runway surfaces; hwd_events.json `calibration`,
 // classifier.js RULES) [obs calibration], or alt_baro mapped on to that calibration by the unit's own baro-geom offset when
-// the GNSS height is missing or off (classifier.js prep; f.hSrc) [inf]; between fixes, and in a take-off / landing
+// the GNSS height is missing or off (classifier.js prep; f.hSrc) [inf], smoothed through the reports around it (vertFit); between fixes, and in a take-off / landing
 // reconstructed across a recorder hole, it is the drawn path [inf] (the card says which).
 // Fix round 3 showed alt_baro corrected with the KHWD altimeter setting instead (what a cockpit altimeter would read) and
 // shifted it on to the drawn path between fixes. The review (iteration 2, F5) measured the label and the drawn height more than
@@ -312,7 +312,10 @@ export function altitudeOf(tr, A) {
   let gFt = A && A.groundFt && ok(D.x) && ok(D.z) ? A.groundFt(D.x, D.z) : 0; if (!ok(gFt)) gFt = 0;
   const msl = Math.max(yFt, gFt), mslR = r10(msl), fieldFt = A && A.fieldFt != null ? A.fieldFt : FIELD_ELEV_FT;
   const overRwy = !!(A && A.surface && ok(D.x) && ok(D.z) && A.surface(D.x, D.z) === 'runway');
-  const method = near && !recon && (near.hSrc === 'geom' || near.hSrc === 'baro') ? near.hSrc : 'drawn';
+  // (round 6 iteration 2: the engine draws a smooth height through the reports, traffic.js vertFit; the number is 'the report' only where it is within one
+  // 25-ft step of it, else it is the drawn height)
+  const offRep = near && near.yRaw != null ? Math.abs(yFt - near.yRaw / FT) : 0;
+  const method = near && !recon && offRep <= 25 && (near.hSrc === 'geom' || near.hSrc === 'baro') ? near.hSrc : 'drawn';
   const ref = near || a || b;
   const baroMsl = A && A.qnh && ref && ref.altB != null ? ref.altB - hStdFt(A.qnh.inHg * INHG_HPA) : null;
   return { msl, mslR, above: r10(mslR - fieldFt), agl: r10(msl - gFt), overRwy, fieldFt, method, interp: method === 'drawn', recon, clamped: false, src: method === 'drawn' ? 'inf' : 'obs', baroMsl, qnh: baroMsl != null ? A.qnh : null };
@@ -337,9 +340,9 @@ export function altMethod(r, A) {
   const m = r ? r.method : 'geom';
   const fe = `field elevation ${fmtInt(r ? r.fieldFt : (A && A.fieldFt) ?? FIELD_ELEV_FT)} ft (FAA NASR)`;
   const base = !r ? `the drawn height: GNSS height + ${fmtInt(-RULES.GEOM_OFF)} ft (HWD calibration) at the fixes`
-    : m === 'geom' ? `reported GNSS height + ${fmtInt(-RULES.GEOM_OFF)} ft (HWD calibration), as drawn`
-    : m === 'baro' ? `reported pressure altitude mapped on to the HWD GNSS calibration, as drawn`
-    : r.recon ? 'drawn height of a take-off / landing reconstructed between fixes' : 'drawn height between two fixes';
+    : m === 'geom' ? `reported GNSS height + ${fmtInt(-RULES.GEOM_OFF)} ft (HWD calibration), smoothed as drawn`
+    : m === 'baro' ? `reported pressure altitude mapped on to the HWD GNSS calibration, smoothed as drawn`
+    : r.recon ? 'drawn height of a take-off / landing reconstructed between fixes' : 'drawn height, smoothed through the reports';
   const why = m === 'drawn' ? 'the traffic engine\'s drawn height (NAVD 88), reconstructed between the reports [inf]'
     : `alt_geom - (${RULES.GEOM_OFF.toFixed(2)} ft): the Phase 1 calibration of the GNSS height against the NASR runway surfaces (n 797); the 3-D aircraft is drawn at this height`;
   const q = r ? r.qnh : null;
