@@ -596,7 +596,7 @@ def livery(size=4096):
     c = Canvas(os.path.join(common.MD, KEY + '.sfom'), KEY, size); build.save_frame(KEY, c)
     f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g]); c.keep[:] = 0; c.reset(); united(c)
     for x, a, b, w, r in MAIN:                                                # the doors' small windows
-        q = np.flatnonzero(f & (np.abs(c.s - (x - 0.27) * K) < .2) & (np.abs(c.y - c.winY) < .4) & (np.abs(c.z) > .5)); dx = np.abs(c.s[q] - x * K) - 0.02; dy = np.abs(c.y[q] - c.winY) - 0.14
+        q = np.flatnonzero(f & (np.abs(c.s - x * K) < .2) & (np.abs(c.y - c.winY) < .4) & (np.abs(c.z) > .5)); dx = np.abs(c.s[q] - x * K) - 0.02; dy = np.abs(c.y[q] - c.winY) - 0.08
         c.win[q] = np.maximum(c.win[q], np.clip(0.5 - (np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - 0.05) / c.tex[q], 0, 1))
     img = c.finish(); base = os.path.join(common.LIV, 'UAL', KEY)
     for res, n, ql in (('hi', size, 90), ('mid', 1024, 86), ('lo', 512, 80)): (img if n == size else img.resize((n, n), Image.BOX)).save(f'{base}-{res}.webp', 'WEBP', quality=ql, method=6, alpha_quality=80)
