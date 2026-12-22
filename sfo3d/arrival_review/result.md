@@ -1,9 +1,34 @@
 # UAL900 arrival film: result
 
 United 900, Boeing 787-9 N71112 (hex a9825a), London Heathrow to San Francisco, 8 November 2026. Branch `wf/arrival`, folder
-`sfo3d/tools/trailer/takeoff/arrival/`. The shot list is ready to render; the film itself is not rendered.
+`sfo3d/tools/trailer/takeoff/arrival/`. The film is not rendered: it **waits for the rebuilt 787** (next section).
+
+## Waiting for the rebuilt aircraft
+
+The owner decided on 22 December 2026 to wait. A render on this branch was started and stopped within minutes; no clip of it is kept.
+
+State of the work that belongs in this film, on that day at 22:20 UTC:
+
+| Branch | What | In `wf/app-fixes`? |
+|---|---|---|
+| `wf/hero-787`, `wf/hero-777`, `wf/flaps` | rebuilt aircraft, moving flaps, slats and spoilers | yes |
+| `wf/gear`, `wf/engines`, `wf/cockpit` | landing gear in motion, fans and cowls, flight-deck windows and glass | no |
+| `wf/ground-fixes`, `wf/scene-effects` | taxiway lines; bridge landings, cars, tyre smoke | no |
+| `wf/neighbours`, `wf/ua-globe` | parked types, United's globe livery | no |
+
+When these are merged:
+
+1. Bring the merged scene to this branch. For the wing rule take **theirs** (`WING_AFT`, first in 3d354523 on `wf/app-fixes`), not no. 8 below: it also keeps the 777-300 whole.
+2. Take the renderer of `wf/takeoff-v2` (0880b98e or later). Without it a lost graphics context can leave black clips that count as done.
+3. `probe`, `check_cameras.mjs`, `arrival/city_check.mjs`, `meter`, `plan`, in this order. Only the shot list, texts and music carry over; `ev.json` does not.
+4. Texts: the note "Modelled" says that flaps, spoilers and reversers are not shown. This will be wrong for flaps and spoilers.
+5. Look again at the shots that were built around faults of the old model: `gear`, `engine`, `hold`, `lineup`, `touch`, `tower`. The waived wheel rule in `gear` too.
+6. Stills of every shot, then the render. It needs a place for its clips, 3 to 4 GB; this machine is temporary.
 
 ## Numbers
+
+These are for the scene as it is on this branch now.
+
 
 - Film: 162 s of picture (26 shots, 3,888 frames at 24 fps, 2560x1440) and 18 s of closing notes: 180 s with the notes.
 - Camera check (`check_cameras.mjs`): 26 shots, 0 broken rules, 1 waived. The waived rule is the wheel hubs in `gear`: the wheels stand still in the air before landing.
