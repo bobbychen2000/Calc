@@ -38,10 +38,10 @@ shot('r0_head', 3, { blur: slow, T0: ROLL - 8, platform: 'remote', eye: rwy(1100
 shot('r1_fan', 3, { blur: { ...slow, fan: 4 }, platform: 'remote', eye: rwy(330, 1.4, -78), aim: ac([-26.6, 2.3, -10.3]), fov: K([0, 1.5], [3, 1.28]) });
 marks.roll = 64;
 shot('r2_brakes', 4.5, { blur: fast, platform: 'remote', eye: rwy(-31, 1.2, -80), aim: acK([0, [-37, 1.9, -5.6]], [2.6, [-37, 1.9, -5.6]], [3.35, [-35, 8.5, 0], x]), fov: { frame_m: K([0, 9], [2.6, 7.6], [3.35, 44, x], [4.5, 47]) } });
-shot('r3_pace', 4.5, { platform: 'drone', eye: rwyK([0, [-52, 70, 0.4]], [4.5, [8, 62, 0.4], { ease: 'in' }]), aim: rwyK([0, [34, 0, 0.2]], [4.5, [84, 0, 0.2], { ease: 'in' }]), fov: 46 });
+shot('r3_pace', 4.5, { platform: 'drone', eye: rwyK([0, [-52, 70, 0.4]], [4.5, [8, 62, 0.4], { ease: 'in' }]), aim: rwyK([0, [17, 0, 0.2]], [4.5, [78, 0, 0.2], { ease: 'in' }]), fov: 46 });   // the whole aircraft from the first frame on
 shot('r4_nosegear', 3, { platform: 'onboard', eye: ac([-14, 1.15, 0.9]), aim: ac([30, 2.2, -0.6]), fov: 60, blur: { ...streak, max: 6 } });
 shot('r5_heli', 3.5, { blur: fast, platform: 'helicopter', eye: rwyK([0, [130, 80, -150]], [3.5, [330, 72, -150], lin]), aim: yawK([0, [-14, 4, 0]], [3.5, [-52, 4, 0], lin]), fov: 30 });
-shot('r6_wheels', 2.5, { platform: 'remote', eye: rwy(320, 1.0, -84), aim: ac([-33, 3.4, -5.6]), fov: { frame_m: 15 }, blur: streak });
+shot('r6_wheels', 2.5, { platform: 'remote', eye: rwy(320, 1.0, -84), aim: acK([0, [-29.3, 3.8, -5.6]], [1.4, [-32.4, 3.5, -5.6], s], [2.5, [-33, 3.4, -5.6]]), fov: { frame_m: K([0, 19.5], [1.4, 15.6, s], [2.5, 15]) }, blur: streak });   // in from the whole name to the wheels
 shot('r7_north', 4, { blur: fast, platform: 'tripod', eye: rwy(430, 2.0, 215), aim: ac([-34, 15, 0]), fov: 14 });
 shot('r8_tower', 4, { blur: fast, platform: 'tower', eye: TOWER(82.5), aim: ac([-34, 8, 0]), fov: { frame_m: K([0, 420], [0.75, 400], [1.5, 56, x], [4, 46]) } });
 shot('r9_fin', 3.5, { blur: streak, platform: 'onboard', eye: ac([-73.5, 19.6, 0]), aim: ac([0, 4, 0]), fov: 50 });
@@ -49,7 +49,7 @@ shot('r10_front', 4.5, { blur: slow, platform: 'remote', eye: rwy(1820, 1.3, -78
 // ================================================================ IV. rotation, lift-off (slowed), gear, climb
 shot('u1_rotate', 4, { blur: { ...fast, fan_px: 110 }, speed: [[0, 1], [2.5, 1], [3.5, 0.5], [4, 0.5]], platform: 'remote', eye: rwy(1800, 1.2, -130), aim: ac([-36, 9, 0]), fov: { frame_m: 46 } });
 { const a = 4, slow = 0.25; let k = 0, hi = 3; for (let i = 0; i < 40; i++) { const m = (k + hi) / 2; if (T + m + 1.4 * (1 + slow) / 2 + (a - m - 1.4) * slow < LIFT) k = m; else hi = m; } marks.liftoff = film + a;   // full speed for k seconds, then down to a quarter; the wheels leave the ground 4 s in
-  shot('u2_liftoff', 6.5, { blur: { ...streak, px: 14, max: 8 }, speed: [[0, 1], [+k.toFixed(3), 1], [+(k + 1.4).toFixed(3), slow], [5.3, slow], [6.1, 1]], platform: 'remote', eye: rwy(2070, 1.0, -100), aim: acK([0, [-39.6, 3.6, -5.6]], [4, [-38.2, 3.6, -5.6]], [5.2, [-38.2, 3.4, -5.6]], [6, [-37, 8.5, 0], x]), fov: { frame_m: K([0, 12.5], [4, 14.3, s], [5.2, 14], [6, 50, x], [6.5, 53]) } }); }
+  shot('u2_liftoff', 6.5, { blur: { ...streak, px: 14, max: 8 }, speed: [[0, 1], [+k.toFixed(3), 1], [+(k + 1.4).toFixed(3), slow], [5.3, slow], [6.1, 1]], platform: 'remote', eye: rwy(2070, 1.0, -100), aim: acK([0, [-45, 3.6, -5.6]], [2.4, [-39, 3.6, -5.6], s], [4, [-38.2, 3.6, -5.6]], [5.2, [-38.2, 3.4, -5.6]], [6, [-37, 8.5, 0], x]), fov: { frame_m: K([0, 12.5], [4, 14.3, s], [5.2, 14], [6, 50, x], [6.5, 53]) } }); }
 shot('u3_heli', 2, { blur: fast, platform: 'helicopter', eye: rwyK([0, [2260, 62, -150]], [2, [2410, 64, -150], lin]), aim: yaw([-34, 0, 4]), fov: 32 });
 marks.gear = +(film + GEAR - T).toFixed(3); marks.gear_up = +(film + GEAR + 6.93 - T).toFixed(3);
 shot('k1_gear', 5.5, { blur: { ...streak, max: 5, fan_px: 150 }, platform: 'remote', eye: rwy(2990, 1.2, -120), aim: acK([0, [-29, 2.4, 0]], [0.6, [-29, 2.4, 0]], [1.3, [-36, 2.4, 0], x]), fov: { frame_m: K([0, 38], [0.6, 37], [1.3, 13, x], [5.5, 14]) } });   // the doors open, the trucks tilt, the legs fold: all of it close, then the rest from under the belly
