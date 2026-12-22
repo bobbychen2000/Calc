@@ -188,7 +188,9 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const wall = (z) => Math.max(nx(z), xL(z)) + 0.1 + 0.12 * hAt(z);
       const hinge = sp.length ? (z) => { const q = sp.find(q => z >= q.z[0] - 1e-6 && z <= q.z[1] + 1e-6) || sp.reduce((a, b) => (Math.min(Math.abs(a.z[0] - z), Math.abs(a.z[1] - z)) < Math.min(Math.abs(b.z[0] - z), Math.abs(b.z[1] - z)) ? a : b)); return line(q, q.hinge)(z); } : null;
       const deep = (z) => (hinge ? Math.max(hinge(z) + 0.05, wall(z)) : wall(z));
-      const ends = memo((z) => { const xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = skin.bot(xw, z) ?? 0; return [xh, xw, t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b)]; });
+      // lower skin over the bay; where a wheel well opens it, its roof is not taken for the skin: the level of the skin beside it counts
+      const low = (x, z) => { let b = skin.bot(x, z); if (b !== null) for (const d of [0.4, -0.4, 0.8]) { const c = skin.bot(x, z + d); if (c !== null && z + d > za && z + d < zb && b - c > 0.08 + 0.25 * Math.abs(d)) b = c - 0.15 * d; } return b; };
+      const ends = memo((z) => { const xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = low(xw, z) ?? 0; return [xh, xw, t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b)]; });
       const floorY = (p) => { const [xh, xw, y0, y1] = ends(p[2]); return lerp(y0, y1, clamp((xh - p[0]) / (xh - xw), 0, 1)); };
       const edU = [], edL = [];
       const next = [];
@@ -202,11 +204,11 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const Q = b.in, up = upper(Q), R = split(Q, p => (up ? xU : xL)(p[2]) - p[0]); keep(a.out); keep(b.out);
         // what lies behind the cut moves if it is outer skin; what lies ahead stays; faces inside go, as far as the new cove reaches
         let n = 0; sift(R.in, up, true, (q, under) => { if (!under) n++; keep(q, S); });
-        // the parts of a face under the floor of the bay and those above it (halved first: the floor is not one plane)
-        const f = (p) => floorY(p) - 0.03 - p[1], floor = (q, low, high) => { let id = 1; for (const [R, v] of pick(q, (R, big) => (R.every(p => f(p) > 0.15) ? 0 : big < 0.25 ? id++ : null))) { if (!v) { low(R); continue; } const B = split(R, f); low(B.in); if (high && B.out) high(B.out); } };
-        // (the roof of a wheel well counts as lower skin where the wing is open below it: under the floor of the bay it passes a little lower)
-        const roof = (q) => { if (up || !hinge) return keep(q); const A = split(q, p => p[0] - deep(p[2])); keep(A.in); floor(A.out, keep, (R) => keep(R.map(p => { const v = p.slice(); v[1] = Math.min(p[1], floorY(p) - 0.03); return v; }))); };
-        sift(R.out, up, false, roof, (q) => { const A = split(q, p => p[0] - deep(p[2])); keep(A.in); const B = hinge && A.out && split(A.out, p => p[0] - wall(p[2])); if (B && B.in) floor(B.in, keep); });
+        // of a face only what lies under the floor of the bay stays (halved first: the floor is not one plane)
+        const f = (p) => floorY(p) - 0.03 - p[1], floor = (q) => { let id = 1; for (const [R, v] of pick(q, (R, big) => (R.every(p => f(p) > 0.15) ? 0 : big < 0.25 ? id++ : null))) keep(v ? split(R, f).in : R); };
+        // (the roof of a wheel well counts as lower skin where the wing is open below it: the floor of the bay takes its place)
+        const roof = (q) => { if (up || !hinge) return keep(q); const A = split(q, p => p[0] - deep(p[2])); keep(A.in); floor(A.out); };
+        sift(R.out, up, false, roof, (q) => { const A = split(q, p => p[0] - deep(p[2])); keep(A.in); const B = hinge && A.out && split(A.out, p => p[0] - wall(p[2])); if (B && B.in) floor(B.in); });
         if (R.cut && n) (up ? edU : edL).push({ a: R.cut[0], b: R.cut[1], m: w.m });
       }
       work = next;
@@ -227,7 +229,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         for (let i = 0; i <= NU; i++) up.push(bez(u, A, B, N, i / NU)); for (let i = 0; i <= NL; i++) lo.push(bez(N, C, D, l, i / NL)); return { up, lo, N }; };
       const nrmOf = (row) => row.map((p, i) => { const a = row[Math.max(0, i - 1)], b = row[Math.min(row.length - 1, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });   // left of the walk: up / fore / down along U -> N -> L
       // cove of the part in front (fixed wing or parent flap): from the lip (or the spoilers' hinge line) round to the lower lip
-      const cove = (z, yU, yL) => { const xw = wall(z), P = []; const T = (x) => skin.top(x, z) ?? yU, Bt = (x) => skin.bot(x, z) ?? yL; const h = T(xw) - Bt(xw), rt = e.k === 'vane' ? 0.55 : 0.12;
+      const cove = (z, yU, yL) => { const xw = wall(z), P = []; const T = (x) => skin.top(x, z) ?? yU, Bt = (x) => low(x, z) ?? yL; const h = T(xw) - Bt(xw), rt = e.k === 'vane' ? 0.55 : 0.12;
         if (e.k === 'vane') { P.push([xU(z), yU]); const m = 6; for (let i = 1; i <= m; i++) { const x = lerp(xU(z), xw, i / m); P.push([x, T(x) - rt * h * Math.pow(i / m, 0.8)]); } }
         else if (hinge) { const xh = Math.max(hinge(z), xU(z) + 0.1); P.push([xh, T(xh)]); const x1 = Math.max(xh, xw); P.push([lerp(xh, x1, 0.5) + 0.01, T(xh) - 0.10 * h - 0.02]); P.push([x1 + 0.02, T(x1) - 0.3 * h]); }
         else { P.push([xU(z), yU]); for (const f of [0.12, 0.4, 0.75]) { const x = lerp(xU(z), xw, f); P.push([x, T(x) - 0.012 - rt * h * f]); } P.push([xw - 0.01, T(xw) - 0.24 * h]); P.push([xw, T(xw) - 0.4 * h]); }
