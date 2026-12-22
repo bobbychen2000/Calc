@@ -35,6 +35,12 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 - 787, leading edge at the wing root: a black polygon with corners (seen from the front quarter, before and after wf/engines). Landing light behind glass? Compare with a photograph and draw it so.
 - 737-800: open cockpit windows closed? (wf/cockpit)
 
+## From the engine lane (finished, `engine_review/result.md`, 23:31Z)
+- Texture layout unchanged. Build with `python3 tools/models/hero_777.py` and `python3 tools/models/hero_787.py --model`; the second also rewrites `tools/models/hero_787_line.npz`: keep the committed file.
+- `r9_fin`: the fin's tip is 0.52 m higher, raise this camera by about 0.5 m.
+- 777: 4 kB below 1.5 MB before cockpit and gear come in: the limit in `test_engines.mjs` has to follow (2.2 MB is fine for the hero aircraft), not the geometry.
+- Fans in the film: inside the blur band of a blade one still sees fine parallel lines (`r1_fan`, `e1_start` at 100 %). `cam.mjs` spreads 9 copies over a blade pitch; try an odd number that spreads the last copies evenly (11, 13) or a small random angle per copy, on one still each, and take the cheapest that is smooth.
+
 ## Checks (run in parallel where they do not need the render lock; all must pass or be listed with a reason)
 gates (`tools/env/run_gates.sh`), `test_gear_rig`, `test_flaps`, `test_flightdeck`, `test_flightdeck_inside`, `test_engines`, `test_wing_stretch`, traffic, smoke, `check_dims`, `skin_check --baseline`, `qa_stance`, `dock_check`, `build.mjs --app`, the full app loads without errors, `check_cameras.mjs` for both shot lists, and the list of item 1 in `99_done.md` on pictures from the films' cameras.
 Known and allowed: `qa_stance` fails for a615d0 (737-700) and aa7ec2 (737-9), nose tyre up, as before this work.
