@@ -5,7 +5,7 @@ Government work, public domain) and the Oakland radiosonde (72493) from the Iowa
 
   python3 tools/env/fetch_cirrus_obs.py            needs numpy, h5py (pip install h5py); about 450 MB of downloads
 """
-import glob, hashlib, json, os, pathlib, re, urllib.request
+import hashlib, json, os, pathlib, re, urllib.request
 import numpy as np, h5py
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / 'refs' / 'cache' / 'goes18'; ROOT.mkdir(parents=True, exist_ok=True)
@@ -13,6 +13,7 @@ B, UA = 'https://noaa-goes18.s3.amazonaws.com/', {'User-Agent': 'python-urllib (
 RAOB = 'https://mesonet.agron.iastate.edu/json/raob.py?ts=%s&station=KOAK'
 LAT, LON, HT = 37.6189, -122.375, 10000.0      # samples at the height of the ice cloud (parallax)
 get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180).read()
+USED = set()
 ls = lambda p: re.findall(r'<Key>([^<]+)</Key>', get(B + '?list-type=2&max-keys=1000&prefix=' + p).decode())
 
 
@@ -26,6 +27,7 @@ def fetch(product, day, hour, minutes):
                 if f'_s2026{day}{hour}{mi}' in k: (ROOT / os.path.basename(k)).write_bytes(get(B + k))
             have = sorted(ROOT.glob(f'OR_ABI-L2-{product}*_s2026{day}{hour}{mi}*.nc'))
         out += have
+    USED.update(out)
     return out
 
 
@@ -72,5 +74,5 @@ for ts in ('202611081200', '202611090000'):
     u = np.mean([-l['sknt'] * np.sin(np.radians(l['drct'])) for l in w]); v = np.mean([-l['sknt'] * np.cos(np.radians(l['drct'])) for l in w])
     print('%s  near ice saturation %.0f-%.0f m, %.0f..%.0f C, wind from %.0f deg, %.1f m/s' % (ts, ice[0]['hght'], ice[-1]['hght'], ice[0]['tmpc'], ice[-1]['tmpc'], (np.degrees(np.arctan2(-u, -v)) + 360) % 360, np.hypot(u, v) * .514444))
 h = hashlib.sha256()
-for f in sorted(glob.glob(str(ROOT / '*.nc'))): s = hashlib.sha256(open(f, 'rb').read()).hexdigest(); h.update((os.path.basename(f) + ' ' + s + '\n').encode()); print(s, os.path.basename(f))
-print('list', h.hexdigest())
+for f in sorted(USED, key=lambda q: q.name): s = hashlib.sha256(f.read_bytes()).hexdigest(); h.update((f.name + ' ' + s + '\n').encode()); print(s, f.name)
+print('list of the %d files used' % len(USED), h.hexdigest())
