@@ -1378,11 +1378,28 @@ Only the scene clock enters (`Sky.u.time`); every random number is seeded. The s
 
 ### 10.5 Results
 
-RESULTS
+Film METAR, 21:16Z, the airport scene at `climb500`, `climb1500`, `thr28r`, `bay`, `towersw`, towards the Sun and 80 deg up. Before (old cloud
+code in the same tree, `bay` and `towersw`): dark flat sheets with outlined edges under a grey veil, dark blots on the bay. After: fibrous white cloud
+that thins out into the haze, soft reflections of the same streaks in the bay, a few small scraps over the San Bruno ridge.
+
+Cost (M), CPU seconds per 2560 x 1440 frame of the test page (one llvmpipe thread; old code / new code): climb500 2.96 / 3.13, climb1500
+2.88 / 3.25, runway 28R 3.05 / 3.23, bay 3.14 / 3.52, straight up 2.74 / 2.29. COSTFULL
+Once per start: cirrus texture 1.8 s, shapes of the low clouds 1.2 s, only when a FEW / SCT below 5,000 ft is reported.
+
+Unchanged (M): the same view with the old and the new code at SCT080 BKN150 and BKN002 OVC004: identical pixels; FEW003 OVC005 and
++RA FEW006 BKN015 OVC048 differ by at most 3 / 255 (their FEW layer changed); the night presets are black
+on that page, so they say nothing. Two fresh sessions: identical pixels; scene time 600 s drawn after other times
+against drawn first, after 128 frames of temporal antialiasing: at most 2 / 255 (what is left of its history).
+
+Side effect of the measured light: the direct Sun behind this cirrus is 0.76 of the clear beam instead of 0.25. `towersw`, same tree, old -> new
+clouds (sRGB): shadow on the ramp 125 / 123 / 124 -> 60 / 62 / 70, sunlit apron 177 / 170 / 166 -> 180 / 172 / 165, white roof 192 / 187 / 185 -> 193 / 187 / 183:
+shadows as on a clear day, sunlit grey very slightly warmer. The white balance still receives the old share (`sunVisibleP` 0.25, degree 0.10); the
+share of the cloud model would make the degree 0.30. One argument of the `whiteBalance(...)` call in `renderer3.js`; left to the owner of the white balance.
 
 ### 10.6 Open
 
 - One ice layer for all high groups; no contrails, no halo, no cirrostratus veil texture of its own.
 - Where the streaks are seen along their length they look grainy (tufts end-on).
 - The scraps are lit without shadows of the higher cloud on them, and do not darken each other.
+- The light baked into the scraps follows the Sun in steps of 2 deg (about every 8 minutes): one small step in brightness, not a drift.
 - On days without a stored sounding the cirrus moves with a mean westerly (260°, 20 m/s, I).
