@@ -1,0 +1,77 @@
+{
+ "what": "sources of data/sha_sim_days/<day>.json (P3-C3): the replay days, already scheduled (docs/phase3/faststart.md)",
+ "generator": "tools/sim/build_days.mjs",
+ "licence": "ODbL 1.0: contains information from OpenStreetMap (c) OpenStreetMap contributors (taxi graph, stands) and, through the aggregates of data/sha_sim_inputs.json, from ADSB.lol; weather: NOAA/NWS Aviation Weather Center data (only the runway directions drawn from it are here)",
+ "src": "inf",
+ "identity": "none: public plans only. The published flight numbers of tier 3 are not in these files (the page takes them from data/sha_sim_inputs.js)",
+ "inputs": {
+  "sha_sim_inputs": {
+   "file": "data/sha_sim_inputs.json",
+   "sha256_16": "d7385e6a23f004db"
+  },
+  "sha_stands": {
+   "file": "data/sha_stands.json",
+   "sha256_16": "4e202d17b31febce"
+  },
+  "sha_taxigraph": {
+   "file": "data/sha_taxigraph.json",
+   "sha256_16": "c92ddba6c36d940c"
+  },
+  "sha_routes": {
+   "file": "data/sha_routes.json",
+   "sha256_16": "f3273304bb313e04"
+  },
+  "sha_gate_times": {
+   "file": "data/sha_gate_times.json",
+   "sha256_16": "6768cc437213a4b5"
+  },
+  "sha_snapshot": {
+   "file": "data/sha_snapshot.json",
+   "sha256_16": "5e447b7c10035fa4"
+  }
+ },
+ "code": "js/sim/sim.js and every module it imports (the fingerprint `code` in each key; js/sim/daypack.js CODE_FILES)",
+ "output": {
+  "2026-11-10": {
+   "file": "data/sha_sim_days/2026-11-10.json",
+   "bytes": 73061,
+   "sha256_16": "1a2576d927a2f8bd",
+   "movements": 802,
+   "plan": "cc9e3987d51d4986",
+   "commit": "527d4a09"
+  },
+  "2026-11-12": {
+   "file": "data/sha_sim_days/2026-11-12.json",
+   "bytes": 75837,
+   "sha256_16": "451fa6c32218d5e5",
+   "movements": 801,
+   "plan": "d1e70edef050deb9",
+   "commit": "2c009a83"
+  },
+  "2026-11-13": {
+   "file": "data/sha_sim_days/2026-11-13.json",
+   "bytes": 76674,
+   "sha256_16": "b87730a2c014fe70",
+   "movements": 801,
+   "plan": "c651deb4dc08858f",
+   "commit": "e7373cd4"
+  },
+  "2026-11-14": {
+   "file": "data/sha_sim_days/2026-11-14.json",
+   "bytes": 77596,
+   "sha256_16": "8c7d3d03f17077cf",
+   "movements": 801,
+   "plan": "d955196d97c39ed4",
+   "commit": "bdb7f787"
+  },
+  "2026-11-20": {
+   "file": "data/sha_sim_days/2026-11-20.json",
+   "bytes": 72507,
+   "sha256_16": "7bcf2d04a1ed40be",
+   "movements": 800,
+   "plan": "0644830d1b6199b4",
+   "commit": "f001d46a"
+  }
+ },
+ "deterministic": "no clock or randomness; two builds give the same bytes (tools/sim/test_days.mjs)"
+}
