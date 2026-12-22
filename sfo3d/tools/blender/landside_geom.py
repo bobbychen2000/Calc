@@ -26,6 +26,7 @@ import sys
 
 import numpy as np
 import shapely
+from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.ops import unary_union
 
@@ -177,7 +178,11 @@ class Bldg:
 
 # ------------------------------------------------------------------------------------------------ geometry helpers
 def sfom_union(name):
-    return unary_union([Polygon(p[0], p[1:]).buffer(0) for p in D.sfom(name, 'structures')])
+    """SFO Museum outline; west of the terminals (x < -1900) moved by the WGS84 / NAD83 datum shift onto the lidar position, as the
+    guideway beside it (landside_airtrain.SFOM_SHIFT; registration in landside_lidar_measure.py) - the outlines around the terminals
+    stay where the terminal assets and the apron data have them."""
+    g = unary_union([Polygon(p[0], p[1:]).buffer(0) for p in D.sfom(name, 'structures')])
+    return affinity.translate(g, *AT.SFOM_SHIFT) if g.centroid.x < -1900 else g
 
 
 RAIL = AT.RAIL
@@ -1721,7 +1726,7 @@ _LEV = []
 def _at_levels():
     """the AirTrain deck-top level field, built as landside_airtrain.build builds it (same region -> the same field), cached"""
     if not _LEV:
-        _LEV.append(AT.Levels(unary_union([AT.RAIL] + [AT.ST_POLY[k] for k in AT.STATIONS])))
+        _LEV.append(AT.Levels(unary_union([AT.RAIL] + [AT.ST_POLY[k] for k in AT.STATIONS if k not in AT.WEST_ST])))
     return _LEV[0]
 
 

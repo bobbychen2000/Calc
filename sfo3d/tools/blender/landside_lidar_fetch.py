@@ -40,6 +40,7 @@ R = 6378137.0
 BOXES = {
     'north_field': (-2420.0, -2230.0, -1080.0, -1240.0),   # LTP garages + station, United maintenance base, CAC
     'west': (-2420.0, -1240.0, -1900.0, -100.0),           # RCC, AirTrain yard + maintenance facility, West Field Road
+    'terminals': (-2100.0, -160.0, -720.0, 760.0),          # AirTrain guideway through the terminal area, garages, hotel, BART
     'superbay': (-300.0, -960.0, 90.0, -640.0),
 }
 

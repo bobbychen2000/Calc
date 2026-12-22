@@ -19,6 +19,7 @@ placeholders are listed there and in the manifest).
 
 Frames: world x east, z south, metres from the ARP (js/geo.js); every node has its own origin (landside_mesh.Frame).
 """
+import json as _json
 import math
 import os
 import sys
@@ -39,12 +40,13 @@ from draw_lib import FT  # noqa: E402
 from landside_mesh import MB, Frame, boxm, cap, orient_all, polys, rings_of, tube  # noqa: E402
 
 DECK_T = 1.6          # guideway deck depth (the app's 9.0-10.6 m slab, js/live/airport.js) [inf]
-WALL_H = 0.9          # trough side wall above the running surface (= deck top): level with the walkway (photos l1 / l5) [obs, low];
-#                       r1: was 1.1 m ("tall thick white trough walls")
+WALL_H = 1.1          # trough side wall above the deck top [obs: 3DEP lidar at the LTP station, wall top 14.55 over deck 13.48 m above grade;
+#                       landside_lidar_obs.json stations.LTP]; level with the walkway (photos l1 / l5)
 WALL_T = 0.25         # side wall thickness [inf]
-WALKWAY_H = 0.9       # emergency walkway between the two tracks of twin sections, above the running surface [obs l1]; handrails
+WALKWAY_H = 1.1       # emergency walkway between the two tracks of twin sections, above the running surface [obs l1]; handrails
 #                       1.07 m above it (posts every 3 m, top + mid rail, galvanised) [obs l1 / l5; spacing inf]
-PAD_W, PAD_H, PAD_OFF = 0.60, 0.12, 0.95   # concrete running pads under the rubber tyres: 0.6 m wide, 0.12 m high, +-0.95 m from the
+PAD_W, PAD_H, PAD_OFF = 0.60, 0.35, 0.95   # concrete running pads under the rubber tyres: 0.6 m wide, 0.35 m high (train roof 17.32 and platform
+#                                            15.06 m over the 13.48 m deck, lidar) , +-0.95 m from the
 #                                            track centre [obs l1 / l5 two pads + a centre guide rail; sizes inf]
 PORTAL_H = 4.2        # clear height of the AirTrain portal into Garage A above the deck: CX-100 car ~3.4 m + headroom; photo l1
 #                       shows a low opening at the track level [obs shape; height inf]
@@ -67,6 +69,7 @@ CAP_ROAD_CLEAR = 4.6   # cap underside over a road deck (Caltrans HDM 309.2, 15 
 ENCL_H = 4.5          # platform enclosure height above the platform (BL-03 central garage: drawn 4.5 m) [unk]
 TILE = 420.0          # guideway node tiles (m): one glTF node + LODs per tile [our choice]
 RES = 1.0             # level raster resolution (m)
+OBS_X = -1650.0       # west of it the deck level is observed (lidar); east of it interpolated between the station placeholders below
 SMOOTH_SIG = 6.0      # lateral blending of the level field (m) [our choice]
 
 # Network level placeholders (deck top = platform level), m above grade. CG L5 from BL-03 (4/5 of the published 81 ft,
@@ -99,12 +102,11 @@ STATIONS = {
     'GAR_A': (1729791949, NET_LEVEL, 'inf', 'Garage A Level 7 [pub]; network level (BL-03 placeholder 29.7 m deviates: grade)', None),
     'GAR_G': (1729791947, NET_LEVEL, 'inf', 'Garage G Level 7 [pub]; network level (BL-03 placeholder 28.2 m deviates: grade)', 'vault'),
     'HYATT': (1729791967, NET_LEVEL, 'inf', 'hotel 4th floor via an enclosed bridge [pub]; network level (40 m from Garage A station)', 'dom'),
-    'WFR_IN': (1729791953, None, 'unk', 'West Field Road: no level source (interpolated)', 'canopy'),
-    'WFR_OUT': (1729791951, None, 'unk', 'West Field Road: no level source (interpolated)', 'canopy'),
-    'RCC': (1729791943, RCC_PLATFORM, 'inf', 'photo l5 (see RCC_PLATFORM); BL-03 placeholder 12.35 m [unk]', 'canopy'),
-    'LTP': (1730051431, LTP_LEVEL, 'pub', '"50 feet above a public roadway" (extension) [pub]; LTP Level 5 bridge [pub]', 'canopy'),
+    'WFR_IN': (1729791953, None, 'obs', 'deck level from the 3DEP lidar (landside_lidar_obs.json guideway)', 'canopy'),
+    'WFR_OUT': (1729791951, None, 'obs', 'deck level from the 3DEP lidar (landside_lidar_obs.json guideway)', 'canopy'),
+    'RCC': (1729791943, None, 'obs', 'deck level from the 3DEP lidar: 7.65 m + platform 1.45 m = 9.1 m (photo l5 gave 8.84 m)', 'canopy'),
+    'LTP': (1730051431, None, 'obs', 'deck level from the 3DEP lidar: 13.5 m, platform 15.06 m, trough-wall top 14.55 m ("50 feet above a public roadway" [pub])', 'ltp'),
 }
-import json as _json  # noqa: E402
 _L5R = _json.load(open(os.path.join(HERE, 'landside_r2_obs.json')))['l5_rake']
 RCC_TOWER = dict(D=4.7, top=None, centre=(-2280.5, -1073.7), rake=float(_L5R['rake']), high_bearing=float(_L5R['high_bearing']))
 #   review r2 (finding 5): rake 2.55 m, highest toward bearing 353 (toward the l5 camera, north) - fitted to the photo-l5 top
@@ -120,8 +122,53 @@ def struct_poly(sid):
     return unary_union([Polygon(p[0], p[1:]).buffer(0) for p in f['polys']])
 
 
-RAIL = struct_poly(1779914099)
+RAIL_SFOM = struct_poly(1779914099)
+
+# ---- guideway west of the terminals (v2, Dec 2026): OSM track centre lines + 3DEP lidar -------------------------------------------
+# The SFO Museum polygon is drawn in WGS84 but read as NAD83 (the app's frame): it lies 1.25 / 0.5 m west / north of the lidar deck. The
+# terminals and garages around the eastern part carry the same offset, so that part stays as drawn; between x -1745 and -1800 the
+# polygon is eased onto the lidar position, and west of it the deck is the union of the eased polygon and the OSM tracks +- TRACK_HW
+# (score against the lidar deck, tools/blender/landside_lidar_measure.py: 0.90-0.96 intersection over union, was 0.68-0.78); on the
+# Long-Term Parking branch the tracks alone (the polygon there bridges the gap between the two decks) [obs OSM + lidar].
+OSM = _json.load(open(os.path.join(HERE, 'landside_osm.json')))['ways']
+OBS = _json.load(open(os.path.join(HERE, 'landside_lidar_obs.json')))
+TRACK_HW = 2.7        # deck half-width about a track centre [obs lidar: best fit 2.7 m]
+WEST_X, WEST_X1 = -1745.0, -1800.0
+SFOM_SHIFT = (1.25, 0.5)     # datum shift of SFO Museum outlines onto the lidar / OSM position (applied to the assets west of x -1900)
+LTP_Z = -1545.0              # north of it: Long-Term Parking branch
+PLAT_DH = 1.45               # platform floor above the deck [obs lidar LTP 15.06 / 13.48 through the skylights; photo l5 RCC: 1.2]
+
+
+def _warp(xy):
+    s_ = np.clip((WEST_X - xy[:, 0]) / (WEST_X - WEST_X1), 0, 1)
+    return xy + np.c_[s_ * SFOM_SHIFT[0], s_ * SFOM_SHIFT[1]]
+
+
+def track_lines(yard=True):
+    """OSM AirTrain track centre lines west of the terminals (world LineStrings; passages inside the maintenance facility left out)."""
+    return {i: LineString(w['pts']) for i, w in OSM.items() if w['tags'].get('railway') == 'monorail' and 'tunnel' not in w['tags']
+            and (yard or w['tags'].get('service') != 'yard')}
+
+
+def _west_deck():
+    from shapely.ops import linemerge
+    ln = linemerge([l.intersection(shapely.box(-2600, -2600, WEST_X1 - 5, 600)) for l in track_lines().values()])
+    trk = unary_union([l.buffer(TRACK_HW, cap_style=2, join_style=2, mitre_limit=2) for l in getattr(ln, 'geoms', [ln])] +
+                      [Point(p).buffer(TRACK_HW) for l in track_lines().values() for p in l.coords[1:-1:4] if p[0] < WEST_X1 - 8])
+    west = shapely.box(-2600, -2600, WEST_X1, 600); ltp = shapely.box(-2600, -2600, -1900, LTP_Z)
+    pol = shapely.transform(RAIL_SFOM, _warp)
+    a = trk.buffer(0.7, join_style=2).buffer(-0.7, join_style=2).intersection(ltp)
+    b = unary_union([trk, pol.intersection(west)]).intersection(west.difference(ltp))
+    b = b.buffer(0.35, join_style=2).buffer(-0.7, join_style=2).buffer(0.35, join_style=2)
+    g = unary_union([a, b, pol.difference(west)]).buffer(0.02, join_style=2).buffer(-0.02, join_style=2)
+    g = max(polys(g), key=lambda q: q.area) if len(polys(g)) > 1 and max(q.area for q in polys(g)) > 0.98 * g.area else g
+    # slits narrower than 0.4 m and holes under 2 m2 are digitising noise
+    return unary_union([Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 2.0 and not Polygon(h).buffer(-0.2).is_empty]) for p in polys(g)]).simplify(0.06)
+
+
+RAIL = _west_deck()
 ST_POLY = {k: struct_poly(v[0]) for k, v in STATIONS.items()}
+WEST_ST = ('WFR_IN', 'WFR_OUT', 'RCC', 'LTP')      # stations measured in the lidar: west_station / ltp_station, not the SFO Museum polygons
 ITB_OUTLINE = unary_union([Polygon(p[0], p[1:]).buffer(0) for t in D.AIR['terminals'] if t['name'] == 'International Terminal'
                            for p in t['polys']])
 _tk = next(d for d in D.LANDM['buildings']['rental_car_center']['dof'] if d['type'] == 'TANK')
@@ -180,6 +227,14 @@ class Levels:
             d = np.c_[px - cc[0], pz - cc[1]]
             sel = (np.abs(d @ ua) <= La / 2) & (np.abs(d @ ub) <= Wa / 2 + 12.0)
             fixed |= sel; hfix[sel] = h
+        # v2: west of the terminals the deck level is OBSERVED every 5 m along the tracks (3DEP lidar): every cell within 3 m of a
+        # track takes the mean of the nearest samples; the harmonic fill only bridges the rest (yard fan, gaps between the decks)
+        from scipy.spatial import cKDTree
+        smp = np.array([q for t in OBS['guideway']['tracks'].values() for q in t if q[0] < OBS_X])
+        d, j = cKDTree(smp[:, :2]).query(np.c_[px, pz], k=4)
+        sel = d[:, 0] < 3.0
+        w_ = 1.0 / np.maximum(d, 0.5) ** 2
+        hfix[sel] = ((smp[j, 2] * w_).sum(1) / w_.sum(1))[sel]; fixed |= sel
         Wc = coo_matrix((np.r_[1 / ww, 1 / ww], (np.r_[r, c], np.r_[c, r])), shape=(n, n)).tocsr()
         Lap = (diags(np.asarray(Wc.sum(1)).ravel()) - Wc).tocsr()
         u = ~fixed
@@ -336,6 +391,8 @@ def vehicle_envelope(rail_w, lev, seg=4.0):
     from landside_mesh import tri_poly
     e0 = BEAM_IN - ENV_HW
     env = rail_w.buffer(-e0, join_style=2).difference(rail_w.buffer(-(2 * BEAM_IN - e0), join_style=2))
+    west = shapely.box(-2600, -2600, WEST_X1, 600)          # v2: west of the terminals the track lines are known (OSM)
+    env = unary_union([env.difference(west), unary_union(list(track_lines().values())).buffer(ENV_HW, cap_style=2).intersection(rail_w).intersection(west)])
     env = orient_all(shapely.segmentize(env.buffer(0), seg))
     T = []
     H = lambda x, z: float(lev.h(x, z))
@@ -360,13 +417,30 @@ def guide_beams(mb, F, poly_w, lev, seg=4.0, lod=0, rails=None):
     """track furniture (LOD0 / LOD1): centre guide rail (LOD0) + two running pads per track on the track centre lines (the deck
     boundary offset BEAM_IN inwards: single and twin sections alike); on twin sections the walkway between the tracks (the deck
     offset 3.7 m inwards, raised WALKWAY_H) with handrails on both edges (LOD0, into `rails`)."""
+    west = shapely.box(-2600, -2600, WEST_X1, 600)
+    pw = poly_w.intersection(west)
+    if pw.area > 1.0:
+        # v2: west of the terminals the track centre lines are the OSM tracks themselves (they run on through switches and onto the
+        # yard fan); two pads and the guide rail each, side faces included on LOD0 (0.35-m plinths)
+        tl = unary_union(list(track_lines().values())).intersection(pw.buffer(0.1))
+        off = lambda r: tl.buffer(r, cap_style=2, join_style=2, mitre_limit=2)
+        rail_z = orient_all(off(BEAM_W / 2).intersection(pw.buffer(-0.3)).buffer(0))
+        pads_w = orient_all(off(PAD_OFF + PAD_W / 2).difference(off(PAD_OFF - PAD_W / 2)).intersection(pw.buffer(-0.3)).buffer(0))
+        if lod == 0: _strip(mb, F, lev, rail_z, 0.0, PAD_H + BEAM_H, 'guide_rail', seg=max(seg, 6.0))
+        _strip(mb, F, lev, pads_w, 0.0, PAD_H, 'running_pad', seg=max(seg, 8.0), sides=lod == 0)
+        # emergency walkway between twin tracks: the strip of deck farther than 2.75 m from every track, as wide as the gap
+        wk_ = orient_all(pw.buffer(-1.0).difference(off(TRACK_HW - 0.15)).buffer(-0.12).buffer(0.12, join_style=2).buffer(0))
+        wk_ = unary_union([q for q in polys(wk_) if q.area > 3.0 and q.area < 160.0]) if not wk_.is_empty else wk_
+        if not wk_.is_empty: _strip(mb, F, lev, wk_, 0.0, WALKWAY_H, 'walkway', top_mat='walkway', seg=seg)
+        poly_w = poly_w.difference(west)
+        if poly_w.area < 1.0: return
     inner = poly_w.buffer(-BEAM_IN, join_style=2)
     if inner.is_empty: return
     lines = inner.boundary
     clipz = poly_w.buffer(-1.2)
     if lod == 0:
         strip = orient_all(lines.buffer(BEAM_W / 2, cap_style=2, join_style=2).intersection(clipz).buffer(0))
-        _strip(mb, F, lev, strip, 0.0, BEAM_H, 'guide_rail', seg=max(seg, 6.0))
+        _strip(mb, F, lev, strip, 0.0, PAD_H + BEAM_H, 'guide_rail', seg=max(seg, 6.0))
     outer = lines.buffer(PAD_OFF + PAD_W / 2, cap_style=2, join_style=2).difference(lines.buffer(PAD_OFF - PAD_W / 2, cap_style=2, join_style=2))
     pads = orient_all(outer.intersection(poly_w.buffer(-0.35)).buffer(0))
     _strip(mb, F, lev, pads, 0.0, PAD_H, 'running_pad', seg=max(seg, 8.0), sides=False)     # 0.12-m pads: top faces only
@@ -558,6 +632,71 @@ def pier(mb, F, site, lev, sides=10, cap_box=True):
         boxm(mb, c, n, max(D_ + 0.6, w - 0.8), 2.0, (zc, h - 0.02), 'guideway', (4.0, 4.0), top=False, bottom=True)
 
 
+WEST_DX = 27.0        # pier spacing along the tracks west of the terminals [inf; NAIP / lidar show single bents only at the two places below]
+WEST_SEEN = [(-2180.3, -1747.5), (-2156.7, -1712.9)]     # bents seen in the lidar (cap beams between the separated decks) [obs]
+
+
+def west_piers(rail_b, lev, obs, blocked):
+    """pier sites west of the terminals (v2): one bent every WEST_DX m of TRACK (measured along the guideway, not straight-line slots:
+    the old rule left spans up to 151 m), at both ends of every deck, at the observed bents; each is the chord of the deck across the
+    track, so twin decks share one bent. A site on a road moves along the track (+-12 m) before it becomes a straddle bent."""
+    west = shapely.box(-2600, -2600, WEST_X1, 600)
+    deck = orient_all(rail_b.intersection(west).buffer(0)); sites, notes = [], dict(moved=0, straddle=0, skipped=0)
+    from shapely.ops import linemerge
+    lines = linemerge([l.intersection(deck.buffer(0.5)) for l in track_lines().values() if not l.intersection(deck.buffer(0.5)).is_empty])
+    lines = sorted([l for l in getattr(lines, 'geoms', [lines]) if l.length > 1.0], key=lambda l: -l.length)
+
+    def chord(ln, s_):
+        p = np.array(ln.interpolate(s_).coords[0]); a, b = np.array(ln.interpolate(max(0, s_ - 1.5)).coords[0]), np.array(ln.interpolate(min(ln.length, s_ + 1.5)).coords[0])
+        d = (b - a) / (np.hypot(*(b - a)) + 1e-9); n = np.array([-d[1], d[0]])
+        c = LineString([p - n * 7.2, p + n * 7.2]).intersection(deck.buffer(0.9).buffer(-0.9))
+        parts = [q for q in getattr(c, 'geoms', [c]) if q.geom_type == 'LineString' and q.distance(Point(p)) < 0.3]
+        if not parts: return None
+        q = np.array(parts[0].coords); return dict(x=float(q[:, 0].mean()), z=float(q[:, 1].mean()), w=float(np.hypot(*(q[-1] - q[0]))), dir=(float(d[0]), float(d[1])), ends=[tuple(q[0]), tuple(q[-1])])
+
+    def place(ln, s_, tag):
+        for o in sorted(np.arange(-14, 14.1, 2.0), key=abs):
+            if not 0.0 <= s_ + o <= ln.length: continue
+            c = chord(ln, s_ + o)
+            if c is None: continue
+            h = float(lev.h(c['x'], c['z'])) - DECK_T
+            if blocked.contains(Point(c['x'], c['z'])): return False
+            p = Point(ln.interpolate(s_ + o))
+            # an existing bent serves this place if its cap reaches under this track within 11 m along it
+            if any(LineString(q['ends']).distance(p) < 11.0 and LineString([np.array(q['ends'][0]) + np.array(c['dir']) * k for k in (-11, 11)]).distance(p) < 1.2 + 0.5 * q['w'] and
+                   deck.buffer(-0.5).intersection(LineString([(q['x'], q['z']), (p.x, p.y)])).length > 0.9 * Point(q['x'], q['z']).distance(p) for q in sites): return True
+            if pier_conflict(c['x'], c['z'], c['w'], c['dir'], h, obs) is None:
+                c['tag'] = tag; sites.append(c); notes['moved'] += bool(abs(o) > .5); return True
+        c = chord(ln, s_)
+        if c is None: return False
+        cols = straddle_cols(c['x'], c['z'], c['w'], c['dir'], float(lev.h(c['x'], c['z'])) - DECK_T, obs)
+        if cols is None: notes['skipped'] += 1; return False
+        c['cols'] = cols; c['tag'] = tag; sites.append(c); notes['straddle'] += 1; return True
+    for x, z in WEST_SEEN:
+        near = [l for l in lines if l.distance(Point(x, z)) < 9.0]
+        for l in near: place(l, l.project(Point(x, z)), 'obs')
+    for l in lines:
+        for e in (0.0, l.length):            # end bents: free ends of the deck
+            p = l.interpolate(e)
+            if deck.exterior.distance(p) < 0.6 if deck.geom_type == 'Polygon' else any(q.exterior.distance(p) < 0.6 for q in polys(deck)):
+                place(l, min(max(e, 2.0), l.length - 2.0) if l.length > 4 else e, 'inf')
+        n = max(1, int(math.ceil(l.length / WEST_DX)))
+        for k in range(1, n): place(l, l.length * k / n, 'inf')
+        if l.length < WEST_DX * 1.5: place(l, l.length / 2, 'inf')
+    # the terminus carries its own portal bents (ltp_station)
+    q_ = np.array(OSM['1086578540']['pts']); st = Polygon(q_).buffer(9.0, join_style=2)
+    sites = [q for q in sites if not st.contains(Point(q['x'], q['z']))]; own = [tuple(p_) for p_ in ((q_[:2] * (1 - k) + np.array([q_[3], q_[2]]) * k)[0] * (1 - j) + (q_[:2] * (1 - k) + np.array([q_[3], q_[2]]) * k)[1] * j for k in (-.3, 1.3) for j in np.linspace(.05, .95, 5))]
+    # largest distance along the tracks from any deck point to a bent under it
+    span = 0.0
+    P = np.array([[q['x'], q['z']] for q in sites] + own); half = np.array([max(q['w'], 5.0) / 2 + 1.0 for q in sites] + [5.0] * len(own))
+    for l in lines:
+        ss = np.arange(0, l.length, 2.0); X = np.array([l.interpolate(v).coords[0] for v in ss])
+        D_ = np.array([(np.hypot(*(P - x).T) < half + 1.5).any() for x in X]); at = np.r_[[0.0] if X[0][0] < WEST_X1 - 12 else [], ss[D_], [l.length] if X[-1][0] < WEST_X1 - 12 else []]
+        span = max(span, float(np.diff(at).max()) if len(at) > 1 else 0.0)
+    notes['max_span_m'] = round(span, 1); notes['n'] = len(sites)
+    return sites, notes
+
+
 VAULT_REACH = 0.6 + 0.05      # vault eaves 0.6 m beyond its rectangle (posts at 0.3 + 0.15 half width inside that) [model]
 
 
@@ -574,6 +713,8 @@ def station(mb, det, F, key, lev, lod=0, exclude=None):
     """station enclosure / canopy on its SFO Museum polygon: platform = polygon minus the guideway polygon (minus the part
     inside a host building body, `exclude`), at the level."""
     sid, _, tag, note, kind = STATIONS[key]
+    if key == 'LTP': return ltp_station(mb, det, F, lev, lod)
+    if key in WEST_ST: return west_station(mb, det, F, key, lev, lod)
     P = ST_POLY[key]
     if exclude is not None and not exclude.is_empty:
         rest = [q for q in polys(P.difference(exclude.buffer(0.3, join_style=2))) if q.area > 30.0]
@@ -766,24 +907,193 @@ def station(mb, det, F, key, lev, lod=0, exclude=None):
     return dict(key=key, sid=sid, level=round(hz, 2), tag=tag, note=note, kind=kind, roof=round(zr0, 2), L=round(Lr, 1), W=round(Wr, 1))
 
 
+# ------------------------------------------------------------------------------------------------ stations west of the terminals (v2)
+def _slab(mb, F, poly_w, z0, z1, side, top, bottom, tile=(4.0, 4.0)):
+    """closed prism on a world polygon."""
+    from landside_mesh import prism
+    for q in polys(F.poly(orient_all(poly_w))): prism(mb, q, z0, z1, side, top, bottom, tile, 6.0)
+
+
+def _rect(c, u, s0, s1, v0, v1):
+    """world rectangle in the axis frame (c origin, u along, n = left normal in (x, z))."""
+    c, u = np.asarray(c, float), np.asarray(u, float); n = np.array([-u[1], u[0]])
+    return Polygon([tuple(c + u * a + n * b) for a, b in ((s0, v0), (s1, v0), (s1, v1), (s0, v1))])
+
+
+def _glass_run(mb, det, F, a, b, z0, z1, lod, post=6.0, mat='station_glass'):
+    """glazed wall from world a to b (seen from both sides) with steel posts, sill and head rail."""
+    a, b = np.asarray(a, float), np.asarray(b, float); L = float(np.hypot(*(b - a)))
+    if L < 0.3: return
+    A, B = F.L(*a), F.L(*b)
+    for P, Q in ((A, B), (B, A)):
+        mb.face([(P[0], P[1], z0), (Q[0], Q[1], z0), (Q[0], Q[1], z1), (P[0], P[1], z1)], mat, [(0, 0), (L / 3, 0), (L / 3, (z1 - z0) / 3), (0, (z1 - z0) / 3)])
+    if det is None: return
+    d = (b - a) / L; dl = (d[0], -d[1])
+    for s_ in np.arange(0.0, L + 0.01, L / max(1, round(L / post))):
+        boxm(det, F.L(*(a + d * s_)), dl, 0.22, 0.22, (z0, z1), 'steel', (2.0, 2.0))
+    if lod == 0:
+        m = F.L(*(0.5 * (a + b)))
+        for z in (z0 + 0.02, z0 + 1.05, z1 - 0.18): boxm(det, m, dl, L, 0.12, (z, z + 0.16), 'steel', (2.0, 2.0), bottom=True)
+
+
+def _roof_curve(mb, F, c, u, L, W, eaves, crown, th=0.3, nseg=6):
+    """closed curved canopy roof (sine section across, constant along u): c = start of the axis, height of the TOP surface."""
+    c, u = np.asarray(c, float), np.asarray(u, float); n = np.array([-u[1], u[0]])
+    vv = np.linspace(-W / 2, W / 2, nseg + 1); z = lambda v: eaves + (crown - eaves) * math.cos(math.pi * v / W)
+    pt = lambda s_, v, dz: (*F.L(*(c + u * s_ + n * v)), z(v) + dz)
+    for i in range(nseg):
+        a, b = vv[i], vv[i + 1]
+        mb.face_dir([pt(0, a, 0), pt(L, a, 0), pt(L, b, 0), pt(0, b, 0)], 'vault_roof', [(0, a / 3), (L / 6, a / 3), (L / 6, b / 3), (0, b / 3)], (0, 0, 1), smooth=True, grp=('wroof', float(c[0])))
+        mb.face_dir([pt(0, a, -th), pt(L, a, -th), pt(L, b, -th), pt(0, b, -th)], 'station_soffit', [(0, a / 3), (L / 6, a / 3), (L / 6, b / 3), (0, b / 3)], (0, 0, -1))
+        for s_, sg in ((0.0, -1), (L, 1)):
+            mb.face_dir([pt(s_, a, -th), pt(s_, b, -th), pt(s_, b, 0), pt(s_, a, 0)], 'station_roof', [(0, 0), (1, 0), (1, .1), (0, .1)], (sg * u[0], -sg * u[1], 0))
+    for v, sg in ((vv[0], -1), (vv[-1], 1)):
+        mb.face_dir([pt(0, v, -th), pt(L, v, -th), pt(L, v, 0), pt(0, v, 0)], 'station_roof', [(0, 0), (L / 6, 0), (L / 6, .1), (0, .1)], (sg * n[0], -sg * n[1], 0))
+
+
+def flight(mb, F, a, b, za, zb, w, th=0.35, wall=1.05):
+    """straight stair / ramp slab from world a (height za) to b (zb), width w, solid side parapets [obs lidar run; section inf]."""
+    a, b = np.asarray(a, float), np.asarray(b, float); u = (b - a) / np.hypot(*(b - a)); n = np.array([-u[1], u[0]])
+    def bar(v0, v1, lo, hi, mat):
+        q = [(*F.L(*(p + n * v)), z + dz) for dz in (lo, hi) for p, z in ((a, za), (b, zb)) for v in (v0, v1)]      # lo: a0 a1 b0 b1, hi: ...
+        uv = [(0, 0), (1, 0), (1, 1), (0, 1)]; un, nn = (u[0], -u[1], 0), (n[0], -n[1], 0)
+        for idx, w_ in (((0, 1, 3, 2), (0, 0, -1)), ((4, 5, 7, 6), (0, 0, 1)), ((0, 2, 6, 4), tuple(-np.array(nn))), ((1, 3, 7, 5), nn), ((0, 1, 5, 4), tuple(-np.array(un))), ((2, 3, 7, 6), un)):
+            mb.face_dir([q[i] for i in idx], mat, uv, w_)
+    bar(-w / 2, w / 2, -th, 0.0, 'guideway'); bar(-w / 2 - 0.12, -w / 2, -th, wall, 'guideway'); bar(w / 2, w / 2 + 0.12, -th, wall, 'guideway')
+
+
+OSM_PLAT = {'RCC': '700618559', 'WFR_IN': '700740486', 'WFR_OUT': '700740487', 'LTP': '1086578540'}
+# stair runs seen in the lidar beside the West Field Road platforms: (from, to, height above grade at both ends, width) [obs plan, heights +-0.5 m]
+WFR_STAIR = {'WFR_IN': ((-2123.6, -286.6), (-2118.6, -263.0), 9.55, 0.4, 2.4), 'WFR_OUT': ((-2116.6, -337.9), (-2096.6, -343.2), 9.55, 0.4, 2.4)}
+
+
+EDGE = 1.5            # platform edge from the track centre (car half width ~1.4 m) [inf]
+
+
+def plat_poly(key):
+    """platform slab west of the terminals: the OSM platform taken to EDGE from the tracks beside it (the slab stands in the trough)."""
+    trk = unary_union(list(track_lines().values()))
+    P = Polygon(OSM[OSM_PLAT[key]]['pts']).buffer(1.2, join_style=2).difference(trk.buffer(EDGE)).buffer(0)
+    P = max(polys(P), key=lambda q: q.area)
+    out = Polygon(OSM[OSM_PLAT[key]]['pts']).buffer(1.2, join_style=2).difference(trk.buffer(EDGE + 1.6))      # sides without a track: as mapped
+    return P.difference(out.difference(Polygon(OSM[OSM_PLAT[key]]['pts']).buffer(0.02))).buffer(-0.2).buffer(0.2, join_style=2)
+
+
+def west_station(mb, det, F, key, lev, lod=0):
+    """RCC / West Field Road stations: platform on the OSM platform outline, curved canopy and round stair tower measured in the
+    lidar (landside_lidar_obs.json stations), glazed platform walls [obs l5 for the RCC; WFR inf]."""
+    O = OBS['stations'][key]; r = np.array(O['rect']); u = r[1] - r[0]; L = float(np.hypot(*u)); u = u / L; n = np.array([-u[1], u[0]]); W = float(np.hypot(*(r[3] - r[0])))
+    c0 = 0.5 * (r[0] + r[3]); ctr = r.mean(0)
+    P = max(polys(plat_poly(key)), key=lambda q: q.area)
+    hd = float(lev.h(*ctr)); hz = hd + PLAT_DH
+    _slab(mb, F, P, hd - DECK_T, hz, 'guideway', 'platform', 'guideway')
+    # canopy, its posts and the glazed walls on both long sides of the platform
+    _roof_curve(mb, F, c0, u, L, W, O['eaves'], O['crown'], nseg=6 if lod < 2 else 4)
+    pr = np.array(P.minimum_rotated_rectangle.exterior.coords)[:4]; v = (pr - c0) @ n; s_ = (pr - c0) @ u
+    v0, v1 = max(v.min() + 0.25, -W / 2 + .3), min(v.max() - 0.25, W / 2 - .3); s0, s1 = max(s_.min() + 0.3, 0.3), min(s_.max() - 0.3, L - 0.3)
+    zh = min(O['eaves'] - 0.3, hz + 3.1)
+    for v_ in (v0, v1): _glass_run(mb, det, F, c0 + u * s0 + n * v_, c0 + u * s1 + n * v_, hz, zh, lod)
+    if det is not None:
+        for a in np.arange(s0 + 3.0, s1 - 2.0, 7.5):
+            for v_ in ((v0 + v1) / 2,):
+                boxm(det, F.L(*(c0 + u * a + n * v_)), (u[0], -u[1]), 0.3, 0.3, (hz, O['crown'] - 0.25), 'steel', (2.0, 2.0))
+    # columns under the platform [inf: 15 m]
+    for a in np.arange(s0 + 4.0, s1 - 2.0, 15.0):
+        q = F.L(*(c0 + u * a + n * (v0 + v1) / 2))
+        tube(mb, [(q[0], q[1], 0.0), (q[0], q[1], hd - DECK_T + 0.05)], 0.6, 10 if lod == 0 else 6, 'guideway', tile=3.0)
+    tw = [t for t in O['towers'] if P.distance(Point(t['centre'])) < 9.0]
+    info = dict(key=key, sid=STATIONS[key][0], level=round(hz, 2), deck=round(hd, 2), tag='obs', note=STATIONS[key][3], kind='canopy', roof=round(O['eaves'], 2), crown=O['crown'], L=round(L, 1), W=round(W, 1))
+    if key == 'RCC': return info
+    for t in tw[:1]:
+        T = dict(D=4.6, top=t['h'][4], rake=2.0, high_bearing=353.0, world=list(t['centre']))
+        rcc_tower(mb, F, lod, T); info['tower'] = [round(v, 2) for v in t['centre']] + [t['h'][4]]
+        # landing between platform end and tower
+        from shapely.ops import nearest_points
+        a = np.array(nearest_points(P, Point(t['centre']))[0].coords[0]); b = np.array(t['centre']); d = b - a; Ld = float(np.hypot(*d)); d /= Ld + 1e-9
+        if Ld > 2.4: _slab(mb, F, _rect(a, d, -0.2, Ld - 2.2, -1.3, 1.3).difference(RAIL.buffer(0.05)), hz - 0.4, hz, 'guideway', 'platform', 'guideway')
+    a, b, za, zb, w_ = WFR_STAIR[key]; flight(mb, F, a, b, hz, zb, w_)
+    return info
+
+
+def ltp_station(mb, det, F, lev, lod=0):
+    """Long-Term Parking terminus (v2): every level from the lidar cross-section (landside_lidar_obs.json stations.LTP), the plan from
+    OSM 663272148 (building), 1086578540 (platform) and the four corner columns 1443984242..245. Island platform between the two
+    track decks, glazed walls with platform doors, flat main roof with a clerestory and a row of skylights, low eaves over the
+    trains, lobby north of the platform and the glazed link to Garage 2; portal bents under tracks and platform [inf]."""
+    O = OBS['stations']['LTP']; q = np.array(OSM['1086578540']['pts'])[:4]        # NW, SW(outh), SE, NE corners
+    u = q[1] - q[0]; L = float(np.hypot(*u)); u = u / L; c0 = 0.5 * (q[0] + q[3]); n = np.array([-u[1], u[0]]); hw = 0.5 * abs(float((q[3] - q[0]) @ n))
+    B = Polygon(OSM['663272148']['pts']); hall = _rect(c0, u, -60, L + 5, -hw - 1.5, hw + 1.5).intersection(B); link = B.difference(_rect(c0, u, -80, L + 5, -hw - 0.05, hw + 0.05))
+    link = max(polys(link), key=lambda p: p.area); ss = (np.array(hall.exterior.coords) - c0) @ u; sN = float(ss.min())           # north end of the lobby (negative)
+    deck = O['deck']; zp = O['platform']; zl = O['link_floor']; roof = O['roof']; eav = O['eaves']; R = lambda a, b, c, d: _rect(c0, u, a, b, c, d)
+    g = 'guideway'
+    # platform and lobby floor slabs (between the decks), closed below
+    trk = unary_union(list(track_lines().values()))
+    ve = min(LineString([c0 + u * 5 + n * sg * hw, c0 + u * (L - 5) + n * sg * hw]).distance(trk) for sg in (-1, 1)) - EDGE       # platform edge beyond the roof line
+    ve = float(np.clip(ve, 0.0, 1.4)); hp = hw + ve
+    _slab(mb, F, R(0.0, L, -hp, hp).difference(trk.buffer(EDGE - 0.02)), deck - DECK_T, zp, g, 'platform', g)
+    _slab(mb, F, R(sN, 0.0, -hw, hw), zl - 0.9, zl, g, 'platform', g)
+    # main roof: slab with a raised edge; clerestory; low eaves over the platform edges
+    zr0 = roof - 0.55
+    _slab(mb, F, R(sN - 0.3, L + 0.3, -hw - 0.1, hw + 0.1), zr0, roof, 'station_roof', 'vault_roof', 'station_soffit')
+    for a, b, c, d in ((sN - 0.3, L + 0.3, -hw - 0.1, -hw + 0.25), (sN - 0.3, L + 0.3, hw - 0.25, hw + 0.1), (sN - 0.3, sN + 0.05, -hw + .25, hw - .25), (L - 0.05, L + 0.3, -hw + .25, hw - .25)):
+        _slab(mb, F, R(a, b, c, d), roof - 0.02, O['roof_edge'], 'station_roof', 'station_roof', None)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.3), sg * (hw + 2.1)))
+        _slab(mb, F, R(0.0, L, a, b), eav - 0.28, eav, 'station_roof', 'vault_roof', 'station_soffit')
+        p0, p1 = c0 + n * sg * (hw - 0.35), c0 + u * L + n * sg * (hw - 0.35)
+        _glass_run(mb, None, F, p0, p1, eav, zr0, lod)                         # clerestory
+        w0, w1 = c0 + n * sg * (hp - 0.3), c0 + u * L + n * sg * (hp - 0.3)
+        _glass_run(mb, det, F, w0, w1, zp, eav - 0.28, lod)                    # platform wall with the doors
+        l0 = c0 + u * (sN + .3) + n * sg * (hw - 0.35)
+        _glass_run(mb, det, F, l0, p0, zl, zr0, lod)
+        if det is not None and lod == 0:
+            for a in np.arange(5.0, L - 3.0, 6.5):                               # platform-door frames
+                boxm(det, F.L(*(c0 + u * a + n * sg * (hp - 0.3))), (u[0], -u[1]), 2.4, 0.28, (zp, zp + 2.35), 'metal_dark', (2.0, 2.0))
+    for a, z in ((sN + 0.3, zl), (L - 0.3, zp)): _glass_run(mb, det, F, c0 + u * a - n * (hw - 0.35), c0 + u * a + n * (hw - 0.35), z, zr0, lod, post=3.0)
+    # skylight boxes along the centre line (12 in the lidar, 5.45 m apart)
+    for a in np.linspace(3.2, L - 2.2, 12): _slab(mb, F, R(a - 1.1, a + 1.1, -1.15, 1.15), roof - 0.02, O['skylight'], 'station_roof', 'station_glass', None)
+    # link to Garage 2: floor, roof, glazed sides
+    k = np.array(link.minimum_rotated_rectangle.exterior.coords)[:4]; e = k[1] - k[0], k[2] - k[1]
+    if np.hypot(*e[0]) < np.hypot(*e[1]): k = np.roll(k, -1, axis=0)
+    _slab(mb, F, link, zl - 0.7, zl, g, 'platform', g); _slab(mb, F, link.buffer(0.15, join_style=2), O['link_roof'] - 0.3, O['link_roof'], 'station_roof', 'vault_roof', 'station_soffit')
+    ce = np.array(link.centroid.coords[0])
+    for a, b in ((k[0], k[1]), (k[3], k[2])):
+        o = 0.5 * (a + b) - ce; o = o / np.hypot(*o) * 0.2; _glass_run(mb, det, F, a - o, b - o, zl, O['link_roof'] - 0.3, lod, post=3.0)
+    q_ = F.L(*(ce + (k[0] - k[1]) / np.hypot(*(k[0] - k[1])) * 1.0)); tube(mb, [(q_[0], q_[1], 0.0), (q_[0], q_[1], zl - 0.65)], 0.6, 10 if lod == 0 else 6, g, tile=3.0)
+    # the four corner columns (OSM, 1.1 m square) from the ground to the roof [obs plan, height = roof soffit]
+    for i in range(1443984242, 1443984246): _slab(mb, F, Polygon(OSM[str(i)]['pts']), 0.0, zr0, g, None, None)
+    # portal bents under tracks + platform [inf: about 16 m apart; two round columns D 1.5 m under the deck edges]
+    zc = deck - DECK_T; nb = 5; bents = []
+    for a in np.linspace(3.0, L - 3.0, nb):
+        _slab(mb, F, R(a - 0.9, a + 0.9, -hw - 4.6, hw + 4.6), zc - CAP_D, zc + 0.02, g, None, g)
+        for v in (-hw - 0.5, hw + 0.5):
+            p = F.L(*(c0 + u * a + n * v)); tube(mb, [(p[0], p[1], 0.0), (p[0], p[1], zc - CAP_D + 0.05)], 0.75, 12 if lod == 0 else 6, g, tile=3.0); bents.append([round(float(w), 2) for w in c0 + u * a + n * v])
+    # end of track: buffer stops at both deck ends
+    for i, end in (('1086806518', 0), ('1090178809', 1)):
+        t = np.array(OSM[i]['pts']); e_, f_ = (t[0], t[1]) if end == 0 else (t[-1], t[-2]); d = (f_ - e_) / np.hypot(*(f_ - e_)); m = e_ + d * 1.4
+        zt = float(lev.h(*m)); boxm(mb, F.L(*m), (d[0], -d[1]), 0.5, 2.4, (zt, zt + 1.35), 'steel', (2.0, 2.0)); boxm(mb, F.L(*(m + d * 0.9)), (d[0], -d[1]), 1.4, 0.5, (zt, zt + 0.95), 'metal_dark', (2.0, 2.0))
+    return dict(key='LTP', sid=1730051431, level=zp, deck=deck, tag='obs', note=STATIONS['LTP'][3], kind='ltp', roof=roof, crown=O['skylight'], L=round(L - sN, 1), W=round(2 * hw, 1), bents=bents)
+
+
 def _v_of(F, p_local, c0, ub):
     w = np.array(F.W(*p_local)) - c0
     return float(np.dot(w, ub))
 
 
-def rcc_tower(mb, F, lod=0):
+def rcc_tower(mb, F, lod=0, T=None):
     """RCC station stair / elevator tower: free-standing cylinder of perforated metal (D 4.7 [obs SFO Museum polygon lobe]) to the
     DOF TANK 60 ft [pub; identity inf], its top cut by a raked plane (RCC_TOWER rake / high_bearing, fitted to photo l5), a
     see-through doubleSided expanded-mesh skin (alpha-blended 'perf_tower', review r2), frame rings and posts, and inside a dark
     stair core with switch-back flights and landings every 3 m [obs l5: the stair seen through the mesh; layout inf] -
     BL-02 E / BL-03 row 3."""
-    c = F.L(*RCC_TOWER['world'])
+    T = T or RCC_TOWER
+    c = F.L(*T['world'])
     n = 28 if lod == 0 else (14 if lod == 1 else 10)
-    r, top, rake = RCC_TOWER['D'] / 2, RCC_TOWER['top'], RCC_TOWER['rake']
-    th_hi = math.radians(90.0 - RCC_TOWER['high_bearing'])          # bearing -> local XY angle (X east, Y north)
+    r, top, rake = T['D'] / 2, T['top'], T['rake']
+    th_hi = math.radians(90.0 - T['high_bearing'])          # bearing -> local XY angle (X east, Y north)
     ztop = lambda t: top - rake * (1 - math.cos(t - th_hi)) / 2
     ang = np.linspace(0, 2 * math.pi, n + 1)
-    g = ('rcc_tower', lod)
+    g = ('rcc_tower', lod, round(float(c[0]), 1))
     for i in range(n):
         t0, t1 = ang[i], ang[i + 1]
         a = (c[0] + r * math.cos(t0), c[1] + r * math.sin(t0)); b = (c[0] + r * math.cos(t1), c[1] + r * math.sin(t1))
@@ -825,7 +1135,7 @@ def build(clip_world, building_outlines, Bldg, Part, dim, station_exclude=None, 
     """-> (list of Bldg tiles, info). clip_world: polygons where the guideway is NOT built (held by another asset / inside a
     building body); building_outlines: polygons where no pier is placed (the guideway is carried by the building);
     walks_world: walkway decks between the tracks (inter_walk, round 1)."""
-    region = unary_union([RAIL] + [ST_POLY[k] for k in STATIONS])
+    region = unary_union([RAIL] + [ST_POLY[k] for k in STATIONS if k not in WEST_ST])
     lev = Levels(region)
     clip = unary_union(clip_world) if clip_world else Polygon()
     rail_b = orient_all(RAIL.difference(clip).buffer(0))
@@ -875,12 +1185,17 @@ def build(clip_world, building_outlines, Bldg, Part, dim, station_exclude=None, 
             if why: rejected[why] += 1; continue
         taken.setdefault((gx, gz), []).append((px[i], pz[i]))
         sites.append(dict(x=float(px[i]), z=float(pz[i]), w=w, dir=(float(d[0]), float(d[1]))))
+    # v2: the western sites are placed along the tracks
+    sites = [q for q in sites if q['x'] >= WEST_X1]
+    wsites, wnotes = west_piers(rail_b, lev, obs, blocked)
+    sites += wsites
     # tiles
     x0, z0, x1, z1 = region.bounds
     tiles = []
     info = dict(max_grade=round(lev.max_grade(), 4), piers=0, stations=[], tiles=0, clip_area_m2=round(RAIL.intersection(clip).area, 1),
                 pier_road_test=dict(source=rsrc, rejected_candidates=rejected, column_clear_m=PIER_ROAD_CLEAR, cap_clear_m=CAP_ROAD_CLEAR,
                                     sites=[[round(s_['x'], 2), round(s_['z'], 2)] + ([round(v, 2) for v in s_['cols']] if s_.get('cols') else []) for s_ in sites]),
+                west_piers=wnotes,
                 anchors={k: dict(level=(round(v[1], 2) if v[1] is not None else None), tag=v[2], note=v[3]) for k, v in STATIONS.items()})
     st_keys = [k for k, v in STATIONS.items() if v[4]]
     st_done = set()
