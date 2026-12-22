@@ -20,6 +20,7 @@ import { typeForIcao } from './aircraft.js';
 import { TYPES } from '../aircraft/types.js';
 import { STANDS } from '../../data/sfo_stands.js';   // (antenna_ref.families: ANT_REF)
 import { stepConfig } from '../anim/config.js';
+import { LEGS, rideStep } from '../aircraft/gearmotion.js';
 import { bodyOf, overlaps } from './ground.js';   // (planform overlap of a silent docking's drive; ground.js imports antOf from here: only inside functions)
 
 const { runwayByEnd, RUNWAYS, GROUND_Y, stToWorld } = GEO;
@@ -3155,7 +3156,7 @@ export class Traffic {
     // configuration
     const agl = c.y - GROUND_Y;
     let gearT = 0, gearFt = null; const M = tr.m; const since = (e) => e ? (t - e.t) / 1000 : 1e9;
-    if (c.ground) gearT = 1;
+    if (c.ground || ph === 'rollout' || ph === 'takeoff') gearT = 1;   // (rollout / takeoff: the track can still be, or already be, a few cm up)
     else if (ph === 'final' || ph === 'flare' || ph === 'approach') { const g = ph !== 'approach' ? 900 : 600; gearT = agl < g ? 1 : 0; gearFt = g / 0.3048; }
     else if (ph === 'climb' || ph === 'departure' || ph === 'goaround') gearT = since(M.lo && ph !== 'goaround' ? M.lo : { t: M.gaT || 0 }) < 4 && agl < 150 ? 1 : 0;
     D.gear += clamp(gearT - D.gear, -dt / 7, dt / 7);
@@ -3164,6 +3165,8 @@ export class Traffic {
     const H = tr.phaseAt(t), moved = tr.pushed || !!tr.offBlock;
     tr.cfg = stepConfig(D.valid ? tr.cfg || null : null, { t, ph, phT: H && H[1] === ph ? H[0] : null, ground: c.ground, kt: gs / KT, agl, dep: tr.dirSFO === 'dep' || moved, offT: tr.offBlock ? tr.offBlock.t : null, arrived: !moved && !!M.td && since(M.td) < 3600, tdT: M.td ? M.td.t : null, gear: gearT > 0, gearFt, icao: tr.info.icao || (T && T.key) });
     D.flaps = tr.cfg.flaps; D.spoilers = tr.cfg.spoilers;
+    // how much higher than its track point the body rides on legs that are not pressed together (js/aircraft/gearmotion.js); drawing only
+    if (T && LEGS[T.key]) D.lift = rideStep(tr.ride || (tr.ride = {}), { type: T.key, t: t / 1000, dt, h: agl, vs: c.vy, roll: D.roll, pitch: D.pitch, ground: c.ground, valid: D.valid, lo: M.lo ? M.lo.t / 1000 : null });
   }
   routeDirection(tr) {
     const r = tr.route; if (!r || !r.codes || !r.plausible || tr.dirFromRoute) return;

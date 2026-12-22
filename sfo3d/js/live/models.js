@@ -5,6 +5,8 @@
 import { gl, Mesh } from '../gl.js';
 import { applyStretch } from '../aircraft/stretch.js';
 import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
+import { buildGearRig } from '../aircraft/gearrig.js';
+import { addWells, hasWell } from '../aircraft/gearwell.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -84,11 +86,12 @@ export async function decodeModel(buf, stretch = null) {
     lift = cutHighLift(head.key, { pos, nrm: N, uv, zone: zq, idx: idxIn, nv, draws: head.draws, mats: head.mats });
     if (lift) { const e = extra; pos = lift.pos; nrm = lift.nrm; uv = lift.uv; zq = lift.zone; nv = lift.nv; idxAll = lift.idx; drawsIn = lift.draws; mats = lift.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = nv0; i < nv; i++) extra[i * 4] = zq[i] + lift.code[i]; }
   }
-  const col = new Float32Array(nv * 4);
   if (stretch) applyStretch(pos, zq, nv, stretch, dims);
-  const gear = legs ? gearPivots(pos, zq0, extra, nv0, legs, idxIn) : null;
+  const gear = legs ? gearPivots(pos, zq0, extra, nv0, legs, idxIn) : null, gearBones = buildGearRig(head.key, gear, pos, zq0, extra, nv0, idxIn);   // (moving parts: js/aircraft/gearrig.js)
   const flapRig = lift ? rigHighLift(lift, pos, head.key) : null; if (flapRig) flapRig.id = ++rigs;
+  if (hasWell(head.key)) { if (!lift) repairNormals(pos, nrm, idxAll, nv); ({ pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats } = addWells(head.key, { pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats }, gearBones)); }
   // bake material properties into vertices; regroup triangles by texture
+  const col = new Float32Array(nv * 4);
   const groups = new Map(); // tex index (-1 = none) -> [draws]
   for (const d of drawsIn) {
     const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;
@@ -109,7 +112,7 @@ export async function decodeModel(buf, stretch = null) {
   const nIdx = w;
   if (!lift) repairNormals(pos, nrm, idx.subarray(0, nIdx), nv);
   // (a triangle that joins two roles of the gear gets corners of its own: cut below, the arrays grow by its new corners)
-  const cut = gear ? splitGearRoles(extra, idx, nIdx, nv) : [];
+  const cut = gearBones ? splitGearRoles(extra, idx, nIdx, nv) : [];
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < nv0; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
   const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2, { zone: zq, idx: idxAll, lamp: (v) => (extra[v * 4 + 1] & 7) === KIND.light });
@@ -126,7 +129,7 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, flapRig };
+  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, gearBones, flapRig };
 }
 
 // The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two
@@ -151,10 +154,10 @@ export function splitGearRoles(extra, idx, nIdx, nv) {
 // part, floor(x + 0.5), everywhere else): 1 nose leg, 2 / 3 port / starboard main leg (rigid), 4 static (zone-3 parts that
 // are not legs: the 777 flap-track fairing tips at 11-20 m span, the 737 nose wheel-well box), 5 / 6 port / starboard
 // brace (side braces and actuators: a rigid swing about the trunnion lifts them through the wing, verifier 13 Nov: up to
-// 1.6 m above the 777 wing; they fold away during the swing), 7 / 8 port / starboard belly door (the 777's inboard main
-// gear doors, closed on the ground: open about their outboard hinge while the trucks pass, then close; drawn closed with
-// the gear up), 0 other doors (collapse once the gear is up, as before). Shaders: js/three/aircraft.js realMaterial,
-// js/shaders/aircraft_real.js ACR_VS.
+// 1.6 m above the 777 wing), 7 / 8 port / starboard belly door (the main gear doors, closed on the ground and with the gear
+// up), 0 other doors. These roles only sort the parts; what moves how is js/aircraft/gearrig.js, which since 22 Dec 2026 gives
+// every connected piece a moving part of its own (braces fold, trucks tilt, doors hang from their INBOARD edge beside the
+// keel: seen on dated photographs, sources there; until then they turned about the outboard edge and the trucks went through them).
 const GEAR_STEP = 0.05;
 // Stage 1 (unstretched mesh; 0.5-unit cells, 26-neighbourhood): the strut clusters are the zone-3 clusters reaching the
 // ground (lowest vertex within 0.5 of the lowest gear vertex; nose ahead of 0.3 L, mains by side). Split-off pieces whose

@@ -323,7 +323,7 @@ export function buildAircraft(typeName, lod = 1) {
     landL: [leX(R * 1.5) - 0.5, wingY(R * 1.5) - 0.2, -R * 1.5], landR: [leX(R * 1.5) - 0.5, wingY(R * 1.5) - 0.2, R * 1.5],
     taxi: [X(T.gear.nose.x), T.gear.nose.r + 1.4, 0],
   };
-  return { type: typeName, T, body: body.data(), flaps: parts.flaps.map(f => ({ ...f, data: f.g.data() })), spoilers: parts.spoilers.map(s => ({ ...s, data: s.g.data() })), gear: parts.gear.map(gg => ({ ...gg, data: gg.g.data() })), engines, lights, dims: { L, R, Hc, xMain, span: W.span } };
+  return { type: typeName, T, body: body.data(), flaps: parts.flaps.map(f => ({ ...f, data: f.g.data() })), spoilers: parts.spoilers.map(s => ({ ...s, data: s.g.data() })), gear: parts.gear.map(gg => ({ ...gg, data: gg.g.data() })), gearRig: parts.gear.rig || null, engines, lights, dims: { L, R, Hc, xMain, span: W.span } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -338,6 +338,12 @@ const GEAR_787 = {
   b789: { r: 0.686, w: 0.533, axle: 1.51, lat: 1.52, rim: 0.305, nr: 0.508, nw: 0.406, nlat: 0.72, nrim: 0.214 },
   b78x: { r: 0.686, w: 0.533, axle: 1.51, lat: 1.52, rim: 0.305, nr: 0.508, nw: 0.406, nlat: 0.72, nrim: 0.214 },
 };
+const LEAN = 0.165;                                                          // lean of the leg (obs 9.5 deg)
+// What the drawings do not show (inf; found by a search with tools/models/gearcheck.mjs, checked by tools/models/test_gear_rig.mjs):
+// swing / nose = angle a main / the nose leg folds through: the tyres rest above the shut belly doors, the leg inside the wing root; ext = extension kept in
+// the well (m); F / A = the side brace ahead of / behind the leg: up = how far it runs on into the wing beyond the point where the
+// front view loses it (share of its length), f = place of its knee, to = side to which the knee moves (x forward, y up, z outboard)
+export const GEAR_787_FOLD = { swing: 88, ext: 0.08, nose: 92, F: { up: 0.15, f: 0.40, to: [0, 0.3, 1] }, A: { up: 0.15, f: 0.60, to: [1.5, -0.15, 1] } };
 function gear787(D, T, X, hi) {
   const steel = [0.70, 0.71, 0.72, 1], dull = [0.50, 0.51, 0.52, 1], chrome = [0.86, 0.87, 0.88, 1], black = [0.035, 0.035, 0.04, 1], tyre = [0.055, 0.055, 0.058, 1], inner = [0.74, 0.75, 0.73, 1];
   const eS = E(PART.gear, 0.42, 0.35), eC = E(PART.gear, 0.12, 1.0), eD = E(PART.gear, 0.6, 0.2), eT = E(PART.tire, 0.88, 0), eR = E(PART.hub, 0.38, 0.55), eI = E(PART.generic, 0.5, 0), eP = E(PART.generic, 0.32, 0), skin = [0.80, 0.805, 0.80, 1];
@@ -381,66 +387,95 @@ function gear787(D, T, X, hi) {
     bar(gs, [cx, cy, cz - out * 0.33 * h], [cx, cy, cz - out * 0.94 * h], 0.78 * rb, 0.74 * rb, black, eD, hi ? 32 : 14);             // brake pack
     if (hi) for (let k = 0; k < 7; k++) { const t = k / 7 * 2 * Math.PI; bar(gs, [cx + 0.55 * rb * Math.cos(t), cy + 0.55 * rb * Math.sin(t), cz - out * 0.92 * h], [cx + 0.55 * rb * Math.cos(t), cy + 0.55 * rb * Math.sin(t), cz - out * 1.02 * h], 0.032, 0.028, dull, eS, 10); }
   };
-  const gears = [];
+  // The gear is built twice: as one mesh per leg, drawn while nothing on it moves (`rest`), and as one mesh per moving part
+  // (`bone`: js/aircraft/gearmotion.js legPose), drawn while it does. gears.rig = the joints. Until 22 Dec 2026 a leg was one stiff
+  // piece: its braces swung with it, up to 1.3 m out of the wing, and the nose leg went through its own doors.
+  const gears = [], rig = gears.rig = { nose: null, main: [], doors: [] }, lerp3 = (a, b, t) => [0, 1, 2].map(k => a[k] + t * (b[k] - a[k]));
+  const emit = (q, B, rest) => {
+    const all = new Geo(); for (const b in B) { const o = all.nv; for (const k of ['pos', 'nrm', 'col', 'ext', 'uv']) for (const v of B[b][k]) all[k].push(v); for (const i of B[b].idx) all.idx.push(o + i); }
+    gears.push({ ...rest, g: all, rest: true }); for (const b in B) gears.push({ ...rest, g: B[b], bone: q + b });
+  };
   for (const unit of T.gear.main) for (const sd of [1, -1]) {
-    const g = new Geo(), xg = X(unit.x), zg = sd * unit.z, R = D.r, axles = [];
+    const B = {}, part = (b) => (B[b] ||= new Geo()), xg = X(unit.x), zg = sd * unit.z, R = D.r, axles = [], q = sd > 0 ? 's' : 'p', g = part(''), truck = part('Truck');
     const top = T.fit && T.fit.gearTop != null && T.fit.gearTop < T.Hc ? T.fit.gearTop + 0.15 : Math.min(3.4, T.Hc - T.R * 0.2);
     const at = (dx, y, dz) => [xg + dx, y, zg + sd * dz];                   // dz + = outboard
-    const leg = (y) => 0.165 * (y - R);                                     // the leg leans: its upper end is ahead of the bogie (obs 9.5 deg)
+    const leg = (y) => LEAN * (y - R);                                      // the leg leans: its upper end is ahead of the bogie (obs 9.5 deg)
+    // the axis the leg swings about: through its top, square to it, so that it folds straight inboard; as it leans, the truck comes to
+    // rest 0.45 m further forward than it stood, in the middle of the opening the imported model has for it (inf)
+    const h = v3.norm([1, -LEAN, 0]), u = v3.norm([-LEAN, -1, 0]), L = { q, P: at(leg(top), top, 0), h, ang: sd * GEAR_787_FOLD.swing * Math.PI / 180, u, C: at(0, R + 0.05, 0), stow: -Math.atan(LEAN), stowExt: GEAR_787_FOLD.ext, links: [], bars: [], wheels: [] };
     for (const a of [1, -1]) {
-      const w = new Geo(); for (const b of [1, -1]) wheel(w, g, xg + a * D.axle / 2, R, zg + b * D.lat / 2, R, D.w, D.rim, b); axles.push({ g: w, wheel: { c: [xg + a * D.axle / 2, R, zg], r: R } });
-      bar(g, at(a * D.axle / 2, R, -D.lat / 2), at(a * D.axle / 2, R, D.lat / 2), 0.075, 0.075, steel, eS);                                  // axle
-      bar(g, at(a * D.axle / 2, R, -0.17), at(a * D.axle / 2, R, 0.17), 0.150, 0.150, steel, eS);                                           // axle housing
-      bar(g, at(a * D.axle / 2, R + 0.02, 0), at(a * 0.14, R + 0.06, 0), 0.125, 0.165, steel, eS);                                          // bogie beam
+      const w = new Geo(); for (const b of [1, -1]) { wheel(w, truck, xg + a * D.axle / 2, R, zg + b * D.lat / 2, R, D.w, D.rim, b); L.wheels.push({ d: [a * D.axle / 2, -0.05, b * D.lat / 2], r: R, w: D.w }); } axles.push({ g: w, wheel: { c: [xg + a * D.axle / 2, R, zg], r: R } });
+      bar(truck, at(a * D.axle / 2, R, -D.lat / 2), at(a * D.axle / 2, R, D.lat / 2), 0.075, 0.075, steel, eS);                              // axle
+      bar(truck, at(a * D.axle / 2, R, -0.17), at(a * D.axle / 2, R, 0.17), 0.150, 0.150, steel, eS);                                       // axle housing
+      bar(truck, at(a * D.axle / 2, R + 0.02, 0), at(a * 0.14, R + 0.06, 0), 0.125, 0.165, steel, eS);                                      // bogie beam
     }
-    bar(g, at(0, R + 0.05, -0.23), at(0, R + 0.05, 0.23), 0.165, 0.165, steel, eS);                                                         // bogie pivot
-    const y1 = R + 0.62, y2 = 1.62, yk = 1.57;
-    bar(g, at(leg(R + 0.08), R + 0.08, 0), at(leg(R + 0.26), R + 0.26, 0), 0.165, 0.150, steel, eS);
-    bar(g, at(leg(R + 0.2), R + 0.2, 0), at(leg(y1 + 0.1), y1 + 0.1, 0), 0.118, 0.118, chrome, eC);                                        // oleo piston
+    bar(truck, at(0, R + 0.05, -0.23), at(0, R + 0.05, 0.23), 0.165, 0.165, steel, eS);                                                     // bogie pivot
+    const y1 = R + 0.62, y2 = 1.62, yk = 1.57, slide = part('Slide');
+    bar(slide, at(leg(R + 0.08), R + 0.08, 0), at(leg(R + 0.26), R + 0.26, 0), 0.165, 0.150, steel, eS);
+    bar(slide, at(leg(R + 0.2), R + 0.2, 0), at(leg(y1 + 0.75), y1 + 0.75, 0), 0.118, 0.118, chrome, eC);                                  // oleo piston (reaches 0.75 m up into the cylinder: the leg extends in the air)
     bar(g, at(leg(y1), y1, 0), at(leg(top), top, 0), 0.180, 0.195, steel, eS);                                                             // outer cylinder
     for (const [ya, yb, r] of [[y1 - 0.02, y1 + 0.10, 0.205], [y2 - 0.12, y2 + 0.10, 0.225], [2.62, 2.80, 0.222]]) bar(g, at(leg(ya), ya, 0), at(leg(yb), yb, 0), r, r, steel, eS);
-    // torque links behind the leg
-    const kn = at(-0.52, R + 0.50, 0);
+    // torque links behind the leg; the knee 0.57 m behind it (obs 0.52 +- 0.05): long enough for 0.50 m of extension
+    const kn = at(-0.57, R + 0.50, 0), t1 = part('Tq1'), t2 = part('Tq2');
     for (const s of [-1, 1]) {
-      bar(g, at(leg(y1) - 0.17, y1 + 0.06, s * 0.13), [kn[0], kn[1], kn[2] + sd * s * 0.035], 0.040, 0.030, steel, eS); bar(g, at(-0.14, R + 0.14, s * 0.13), [kn[0], kn[1], kn[2] + sd * s * 0.035], 0.040, 0.030, steel, eS);
+      bar(t1, at(leg(y1) - 0.17, y1 + 0.06, s * 0.13), [kn[0], kn[1], kn[2] + sd * s * 0.035], 0.040, 0.030, steel, eS); bar(t2, at(-0.14, R + 0.14, s * 0.13), [kn[0], kn[1], kn[2] + sd * s * 0.035], 0.040, 0.030, steel, eS);
     }
-    bar(g, [kn[0], kn[1], kn[2] - 0.08], [kn[0], kn[1], kn[2] + 0.08], 0.045, 0.045, dull, eS);
-    bar(g, at(leg(1.18) + 0.16, 1.24, 0), at(0.50, R + 0.13, 0), 0.042, 0.030, steel, eS);                                                  // bogie trim actuator
-    // side braces: from the leg at 1.57 m to 2.94 m, 1.45 m inboard (obs front view), one ahead and one behind; lock link at 2.8 m
+    bar(t1, [kn[0], kn[1], kn[2] - 0.08], [kn[0], kn[1], kn[2] + 0.08], 0.045, 0.045, dull, eS);
+    L.links.push({ bones: [q + 'Tq1', q + 'Tq2'], A: at(leg(y1) - 0.17, y1 + 0.06, 0), K: kn, B: at(-0.14, R + 0.14, 0), h: [0, 0, 1], on: [q, q + 'Slide'] });
+    const ta = at(leg(1.18) + 0.16, 1.24, 0), tb = at(0.50, R + 0.13, 0); bar(part('Trim'), ta, tb, 0.042, 0.030, steel, eS); L.bars.push({ bone: q + 'Trim', A: ta, B: tb, on: [q, q + 'Truck'] });   // bogie trim actuator
+    // side braces: from the leg at 1.57 m to 2.94 m, 1.45 m inboard (obs front view), one ahead and one behind; each folds at a knee,
+    // lock links from the leg at 2.7 m hold the knee (obs: two-part struts with lock links on KLM Boeing 787-9 PH-BHI, sources in
+    // docs/ATTRIBUTION.md; where the knee sits: inf, chosen so that the folded strut stays inside the wing root)
     for (const s of [1, -1]) {
-      const a = at(leg(yk) + s * 0.13, yk, -0.18), b = at(leg(yk) + (s > 0 ? 0.95 : -0.80), Math.min(2.94, top - 0.1), -1.45), m = [0, 1, 2].map(k => a[k] + 0.52 * (b[k] - a[k]));
-      bar(g, a, m, 0.062, 0.070, steel, eS); bar(g, m, b, 0.070, 0.062, steel, eS); bar(g, [m[0] - 0.09, m[1], m[2]], [m[0] + 0.09, m[1], m[2]], 0.078, 0.078, dull, eS);
-      bar(g, at(leg(2.7) + s * 0.10, 2.70, -0.15), [m[0], m[1] + 0.03, m[2]], 0.032, 0.032, steel, eS);
+      const n = s > 0 ? 'F' : 'A', W = GEAR_787_FOLD[n], side = (d, p, r, k) => { const v = v3.norm([d[0], d[1], sd * d[2]]), e = v3.norm(v3.sub(r, p)), c = v3.dot(v, e), w = v3.norm([0, 1, 2].map(i => v[i] - c * e[i])); return { toward: v, off: w.map(x => x * k) }; };
+      const a = at(leg(yk) + s * 0.13, yk, -0.18), b0 = at(leg(yk) + (s > 0 ? 0.95 : -0.80), Math.min(2.94, top - 0.1), -1.45), b = lerp3(b0, a, -W.up), sb = side(W.to, b, a, 0.02), m = v3.add(lerp3(b, a, W.f), sb.off);
+      const b1 = part('Br1' + n), b2 = part('Br2' + n); bar(b1, b, m, 0.062, 0.070, steel, eS); bar(b2, m, a, 0.070, 0.062, steel, eS); bar(b1, [m[0] - 0.09, m[1], m[2]], [m[0] + 0.09, m[1], m[2]], 0.078, 0.078, dull, eS);
+      const i = L.links.push({ bones: [q + 'Br1' + n, q + 'Br2' + n], A: b, K: m, B: a, toward: sb.toward, on: ['', q] }) - 1;
+      const c = at(leg(2.7) + s * 0.10, 2.70, -0.15), e = [m[0], m[1] + 0.03, m[2]], sj = side([1, 0.1, 0], c, e, 0.09), j = v3.add(lerp3(c, e, 0.5), sj.off);
+      bar(part('Lk1' + n), c, j, 0.032, 0.032, steel, eS); bar(part('Lk2' + n), j, e, 0.032, 0.032, steel, eS); bar(part('Lk1' + n), [j[0] - 0.05, j[1], j[2]], [j[0] + 0.05, j[1], j[2]], 0.045, 0.045, dull, eS, 10);
+      L.links.push({ bones: [q + 'Lk1' + n, q + 'Lk2' + n], A: c, K: j, B: e, toward: sj.toward, on: [q, 'knee:' + i] });
     }
-    // hydraulic lines on the front of the leg
-    if (hi) for (const s of [-0.07, 0.07]) { bar(g, at(leg(top) + 0.20, top - 0.05, s), at(leg(y1) + 0.21, y1 + 0.02, s), 0.012, 0.012, black, eD, 8); bar(g, at(leg(y1) + 0.21, y1 + 0.02, s), at(0.26, R + 0.12, s * 1.6), 0.012, 0.012, black, eD, 8); }
+    // hydraulic lines on the front of the leg, and the hoses from there to the truck
+    if (hi) {
+      for (const s of [-0.07, 0.07]) { bar(g, at(leg(top) + 0.20, top - 0.05, s), at(leg(y1) + 0.21, y1 + 0.02, s), 0.012, 0.012, black, eD, 8); bar(part('Hose'), at(leg(y1) + 0.21, y1 + 0.02, s), at(0.26, R + 0.12, s * 1.6), 0.012, 0.012, black, eD, 8); }
+      L.bars.push({ bone: q + 'Hose', A: at(leg(y1) + 0.21, y1 + 0.02, 0), B: at(0.26, R + 0.12, 0), on: [q, q + 'Truck'] });
+    }
     // leg door (obs outline, metres ahead of the bogie centre / above the ground on the 787-9; its top follows this type's wing)
     const up = (y) => y <= 1.65 ? y : 1.65 + (y - 1.65) * (top - 0.10 - 1.65) / (3.29 - 1.65);
     const O = round([[1.44, 3.26], [0.52, 1.65], [-1.16, 2.05], [-0.70, 2.32], [-0.30, 3.29]].map(([x, y]) => [xg + x, up(y)]), 0.12);
     plate(g, O, zg + sd * 0.40, 0.045, sd);
     const cxy = [xg + 0.10, 2.45], I = O.map(p => [cxy[0] + (p[0] - cxy[0]) * 0.86, cxy[1] + (p[1] - cxy[1]) * 0.86]); plate(g, I, zg + sd * 0.362, 0.03, sd);   // inner stiffener
     for (const y of [1.95, 2.80]) for (const s of [-0.16, 0.16]) bar(g, at(leg(y) + s, y, 0.10), at(leg(y) + s, y, 0.36), 0.022, 0.022, dull, eS, 10);
-    for (const q of [{ g }, ...axles]) gears.push({ ...q, pivot: [xg, top, zg], axis: [1, 0, 0], angle: sd * Math.PI / 2 * 0.98, kind: 'main' });
+    sd > 0 ? rig.main.push(L) : rig.main.unshift(L);
+    const rest = { pivot: L.P, axis: h, angle: L.ang, kind: 'main' }; emit(q, B, rest); for (const w of axles) gears.push({ ...rest, ...w, bone: q + 'Truck' });
   }
   {
-    const g = new Geo(), w = new Geo(), xg = X(T.gear.nose.x), R = D.nr, top = T.Hc - T.R * 0.7;
-    for (const s of [1, -1]) wheel(w, g, xg, R, s * D.nlat / 2, R, D.nw, D.nrim, s);
-    bar(g, [xg, R, -D.nlat / 2], [xg, R, D.nlat / 2], 0.058, 0.058, steel, eS); bar(g, [xg, R - 0.02, 0], [xg, R + 0.16, 0], 0.105, 0.085, steel, eS);
-    bar(g, [xg, R + 0.1, 0], [xg, 1.12, 0], 0.075, 0.075, chrome, eC); bar(g, [xg, 1.02, 0], [xg, top, 0], 0.118, 0.125, steel, eS);
+    const B = {}, part = (b) => (B[b] ||= new Geo()), g = part(''), slide = part('Slide'), w = new Geo(), xg = X(T.gear.nose.x), R = D.nr, top = T.Hc - T.R * 0.7;
+    for (const s of [1, -1]) wheel(w, slide, xg, R, s * D.nlat / 2, R, D.nw, D.nrim, s);
+    bar(slide, [xg, R, -D.nlat / 2], [xg, R, D.nlat / 2], 0.058, 0.058, steel, eS); bar(slide, [xg, R - 0.02, 0], [xg, R + 0.16, 0], 0.105, 0.085, steel, eS);
+    bar(slide, [xg, R + 0.1, 0], [xg, 1.50, 0], 0.075, 0.075, chrome, eC); bar(g, [xg, 1.02, 0], [xg, top, 0], 0.118, 0.125, steel, eS);
     for (const [a, b, r] of [[1.00, 1.09, 0.140], [1.20, 1.34, 0.165], [1.62, 1.70, 0.150]]) bar(g, [xg, a, 0], [xg, b, 0], r, r, steel, eS);
+    const k = [xg - 0.40, 0.86, 0], la = [xg + 0.08, 1.45, 0], lb = [xg + 1.00, Math.min(2.45, top), 0], lk = lerp3(lb, la, 0.5); lk[0] += 0.02; lk[1] += 0.02;
     for (const s of [-1, 1]) {
-      const k = [xg - 0.40, 0.86, s * 0.03]; bar(g, [xg - 0.11, 1.10, s * 0.09], k, 0.028, 0.022, steel, eS); bar(g, [xg - 0.08, R + 0.12, s * 0.08], k, 0.028, 0.022, steel, eS);           // torque links
+      const z = (p, v) => [p[0], p[1], v];
+      bar(part('Tq1'), [xg - 0.11, 1.10, s * 0.09], z(k, s * 0.03), 0.028, 0.022, steel, eS); bar(part('Tq2'), [xg - 0.08, R + 0.12, s * 0.08], z(k, s * 0.03), 0.028, 0.022, steel, eS);     // torque links
       bar(g, [xg + 0.03, 1.27, s * 0.15], [xg - 0.28, 1.27, s * 0.17], 0.050, 0.050, dull, eS);                                                                                      // steering actuators
-      bar(g, [xg + 0.08, 1.45, s * 0.10], [xg + 1.00, Math.min(2.45, top), s * 0.34], 0.045, 0.045, steel, eS);                                                                       // drag brace
+      bar(part('Br1'), z(lb, s * 0.34), z(lk, s * 0.22), 0.045, 0.045, steel, eS); bar(part('Br2'), z(lk, s * 0.22), z(la, s * 0.10), 0.045, 0.045, steel, eS);                                 // drag brace, folding at its middle (inf)
       bar(g, [xg + 0.10, 1.52, s * 0.20], [xg + 0.19, 1.51, s * 0.20], 0.060, 0.085, dull, eS); bar(g, [xg + 0.19, 1.51, s * 0.20], [xg + 0.197, 1.509, s * 0.20], 0.078, 0.078, [0.80, 0.82, 0.84, 1], E(PART.hub, 0.08, 1.0));   // lamps
     }
-    bar(g, [xg + 0.05, 1.52, -0.22], [xg + 0.05, 1.52, 0.22], 0.03, 0.03, steel, eS); bar(g, [xg - 0.45, 0.86, 0], [xg - 0.36, 0.86, 0], 0.03, 0.03, dull, eS);
-    for (const q of [{ g }, { g: w, wheel: { c: [xg, R, 0], r: R } }]) gears.push({ ...q, pivot: [xg, top, 0], axis: [0, 0, 1], angle: Math.PI / 2 * 0.95, kind: 'nose' });
-    // the two doors ahead of the leg (obs: 1.22 m ahead to 0.12 m behind the axle, lower edge 1.37 .. 1.31 m, 0.62 m from the centre line)
+    bar(part('Br1'), [lk[0], lk[1], -0.27], [lk[0], lk[1], 0.27], 0.032, 0.032, dull, eS, 10);
+    bar(g, [xg + 0.05, 1.52, -0.22], [xg + 0.05, 1.52, 0.22], 0.03, 0.03, steel, eS); bar(part('Tq1'), [xg - 0.45, 0.86, 0], [xg - 0.36, 0.86, 0], 0.03, 0.03, dull, eS);
+    const L = rig.nose = { q: 'n', P: [xg, top, 0], h: [0, 0, 1], ang: GEAR_787_FOLD.nose * Math.PI / 180, u: [0, -1, 0], C: [xg, R, 0], bars: [], wheels: [1, -1].map(s => ({ d: [0, 0, s * D.nlat / 2], r: R, w: D.nw })), links: [
+      { bones: ['nTq1', 'nTq2'], A: [xg - 0.11, 1.10, 0], K: k, B: [xg - 0.08, R + 0.12, 0], h: [0, 0, 1], on: ['n', 'nSlide'] }, { bones: ['nBr1', 'nBr2'], A: lb, K: lk, B: la, h: [0, 0, 1], on: ['', 'n'] }] };
+    const rest = { pivot: L.P, axis: L.h, angle: L.ang, kind: 'nose' }; emit('n', B, rest); gears.push({ ...rest, g: w, wheel: { c: [xg, R, 0], r: R }, bone: 'nSlide' });
+    // the two doors ahead of the leg (obs: 1.22 m ahead to 0.12 m behind the axle, lower edge 1.37 .. 1.31 m, 0.62 m from the centre
+    // line); hinged where the belly of the imported model is, 2.87 m below its axis at 0.62 m from the centre line (measured on the
+    // mesh); shut, they lie in the belly: 9 deg down towards the keel
+    const yh = T.Hc - 2.87;
     for (const s of [1, -1]) {
-      const d = new Geo(), O = round([[xg + 1.20, 2.34], [xg + 1.20, 1.37], [xg - 0.12, 1.31], [xg - 0.12, 2.26]], 0.05);
-      plate(d, O, s * 0.62, 0.035, s); bar(d, [xg + 0.85, 1.95, s * 0.60], [xg + 0.85, 1.55, s * 0.60], 0.02, 0.02, dull, eS, 8); bar(d, [xg + 0.25, 1.95, s * 0.60], [xg + 0.25, 1.55, s * 0.60], 0.02, 0.02, dull, eS, 8);
-      gears.push({ g: d, pivot: [xg, 2.08, s * 0.62], axis: [1, 0, 0], angle: s * Math.PI / 2, kind: 'nosedoor' });
+      const d = new Geo(), O = round([[xg + 1.20, yh], [xg + 1.20, 1.37], [xg - 0.12, 1.31], [xg - 0.12, yh]], 0.05);
+      plate(d, O, s * 0.62, 0.035, s); for (const x of [0.85, 0.25]) bar(d, [xg + x, yh - 0.02, s * 0.59], [xg + x, 1.50, s * 0.59], 0.02, 0.02, dull, eS, 8);
+      gears.push({ g: d, pivot: [xg, yh, s * 0.62], axis: [1, 0, 0], angle: s * 81 * Math.PI / 180, kind: 'nosedoor' });
     }
   }
   return gears;

@@ -1,84 +1,103 @@
-// Landing-gear retraction of the models with their own gear (js/live/models.js gearLegs / gearPivots), on what the app
-// draws: every type whose fit uses a gear-carrying model, its stretch applied as in decodeModel (legs on the unstretched
-// mesh, pivots on the stretched one). Kinematic checks with the shader formulas (js/three/aircraft.js realMaterial,
-// js/shaders/aircraft_real.js ACR_VS), after the 13 Nov 2026 verifier findings:
-//   nose   98 % of the folded tyre vertices above the belly skin (lowest non-gear skin surface at the vertex's cell)
-//   mains  port and starboard rigid legs >= 0.05 apart at full fold; the lowest leg point never more than 0.10 below its
-//          static level during the swing; no rigid leg vertex above the top skin (vertical ray-cast, +0.05) at 25-100 %
-//   roles  zone integer kept (floor(x + 0.5)); every type gets the same role counts as its model's unstretched mesh
-//   seams  no triangle joins two roles (splitGearRoles); so no edge grows by more than 0.3 while the gear moves (spikes from the wing root
-//          to the nose before 22 Dec 2026)
-// usage: node tools/models/test_gear_rig.mjs   (exit 1 on failure)
-import fs from 'fs'; import zlib from 'zlib';
-import { gearLegs, gearPivots, skinMap, splitGearRoles } from '../../js/live/models.js';
-import { applyStretch } from '../../js/aircraft/stretch.js';
-import { TYPES } from '../../js/aircraft/types.js';
-import { stretchFor } from '../../js/aircraft/fit.js';
+// The travel of the landing gear, on what the app draws: every type whose model carries its own gear (777, 737), the 787s with
+// their procedural gear (js/aircraft/model.js gear787) and every other model that has belly doors. The triangles are posed with the
+// app's own functions (tools/models/gearcheck.mjs) at 21 moments of the travel, 0 = down .. 20 = up;
+// 777 and 787 leave "down" with hanging trucks and long struts, as in flight (js/aircraft/gearmotion.js LEGS). Per type:
+//   order     the legs stand still until the doors are open, the doors stand still until the legs are up; both ends of the travel as before
+//   doors     no triangle of a leg, truck or brace cuts a belly door or a nose-gear door (7,520 pairs on the 777-300ER before 22 Dec 2026)
+//   opening   no open area under the belly doors with the gear down and with the gear up (34.8 m2 on the 787 before)
+//   skin      pairs (gear, skin): the count at each step is printed; the ceiling below is what the model forces, see SKIN
+//   wing      no point of a leg or brace higher above the wing's upper skin than when the gear is down, or than 0.05 m (as before)
+//   braces    every link of a folding strut keeps its length to 1 cm and its joints stay closed to 1 cm
+//   tearing   no triangle that spans two moving parts grows by more than 0.3 m
+//   dip       the lowest main wheel does not sink by more than 0.10 m while the legs swing (787 0.30: its trucks are turned square to the leg)
+//   ends      gear down: every gear vertex where the model has it; gear up: the main wheels where the old rotation put them (own-gear
+//             models), port and starboard apart, no tyre of a main gear below the belly doors' plane, the nose tyres inside the belly
+//   roles     whole zone numbers in extra.x (the shaders read them), the same parts on port and starboard
+// usage: node tools/models/test_gear_rig.mjs [type,type]   (exit 1 on failure; about 12 s for all, on 4 processes)
+import { spawn } from 'child_process'; import { fileURLToPath } from 'url';
+import { TYPES, gearScene, stateAt, pose, gridOf, crossings, rays, openArea, outside, loadModel, hanging } from './gearcheck.mjs';
+import { TYPE_MODEL } from '../../js/aircraft/fit.js';
+import { gearSequence, at, rotAbout, IDENT } from '../../js/aircraft/gearmotion.js';
+const OWN = new Set(['b738', 'b772', 'b77w']), hasDoors = (key) => { const M = loadModel(key); return M.zone.includes(4); };
+const modelOf = (t) => TYPE_MODEL[t] || (TYPES[t].fit && TYPES[t].fit.model), all = Object.keys(TYPES).filter(t => TYPE_MODEL[t] && (OWN.has(TYPE_MODEL[t]) || hasDoors(TYPE_MODEL[t])));
+// Pairs (gear, door) at the last step only: the procedural wheels of these types, folded, touch the shut door of a model whose bay is
+// flatter than the wheels are wide. Not hidden, not made worse: the count must not grow. (Those legs are not drawn once the gear is up.)
+const SHUT = { a333: 200, a332: 200, a339: 200, a338: 200, a320: 45, a20n: 45, a319: 45, a19n: 45, a321: 75, a21n: 75 };
+// Pairs (main gear, skin) summed over the 21 steps, as measured on 22 Dec 2026 (+ 5 % allowed). Where it comes from:
+// 777: the legs stand in the wing (as built) and the trucks reach the ceiling of the model's bay, which is 0.2-0.4 m too low for them, in
+// the last 30 % of the swing. 787: the rear tyres pass the rear edge of the opening by up to 0.18 m half way (the real trucks shift forward by a
+// drag-link geometry that no source gives), the struts stand in the wing. The rest: legs drawn into models without wells.
+const SKIN = { a19n: 3630, a20n: 3809, a21n: 3518, a319: 3630, a320: 3809, a321: 3521, a332: 12171, a333: 12259, a338: 11704, a339: 11484, b37m: 9689, b38m: 9204, b39m: 9502, b3xm: 9220, b736: 9948, b737: 9898, b738: 9682, b739: 9442, b744: 7145, b762: 6482, b763: 5992, b764: 5980, b772: 12848, b773: 12848, b779: 16249, b77l: 16321, b77w: 15651, b788: 11006, b789: 15641, b78x: 10161, bcs1: 9092, crj2: 8559, crj7: 5610, crj9: 4939, e170: 5728, e190: 6736, e195: 6754 };
 let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log(c ? 'ok  ' : 'FAIL', m); return c; };
-const STEP = 0.05, raw = {};
-function load(key) {
-  if (raw[key]) return raw[key];
-  let b = fs.readFileSync(`data/models/${key}.sfom`); if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b);
-  const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), dv = new DataView(ab);
-  const hl = dv.getUint32(8, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 12, hl)));
-  const B = 12 + hl, nv = head.nv, q = head.quant, o = head.offsets;
-  const pq = new Uint16Array(ab, B + o.pos, nv * 3), zone = new Uint8Array(ab, B + o.zone, nv).slice(), pos = new Float32Array(nv * 3);
-  for (let i = 0; i < nv * 3; i++) pos[i] = q.pmin[i % 3] + pq[i] * q.pscale[i % 3];
-  const idx = head.idxType === 'u16' ? new Uint16Array(ab, B + o.idx, head.ni).slice() : new Uint32Array(ab, B + o.idx, head.ni).slice();
-  return (raw[key] = { head, nv, zone, pos, idx });
+
+const arg = process.argv[2] && process.argv[2] !== '--quick' ? process.argv[2].split(',') : null;
+if (!arg) {
+  // order of doors and legs, on the function that every renderer uses
+  let bad = 0; for (let i = 0; i <= 1000; i++) { const q = gearSequence(1 - i / 1000); if (q.leg > 0 && q.leg < 1 && q.door < 0.9999) bad++; if (q.leg > 0 && q.leg < 1 && q.doorDown < 0.9999) bad++; }
+  ok(bad === 0, `the legs move only while the doors stand fully open (${bad} of 1001 moments with both moving)`);
+  const a = gearSequence(1), b = gearSequence(0); ok(a.leg === 0 && a.door === 0 && a.doorDown === 1 && b.leg === 1 && b.door === 0 && b.doorDown === 0, 'ends of the travel: down = legs down, belly doors shut, rear nose doors open; up = legs up, all doors shut');
+  ok(gearSequence(0.999).door > 0 && gearSequence(0.001).door > 0, 'the travel uses the whole time from first to last movement (the film times of the gear stay)');
+  // the types on four processes, one line of work each; output in the order of the types
+  const jobs = [[], [], [], []]; all.forEach((t, i) => jobs[i % 4].push(t));
+  const out = await Promise.all(jobs.map(j => new Promise(res => { const p = spawn(process.execPath, ['--no-warnings', fileURLToPath(import.meta.url), j.join(',')]); let s = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { s += d; }); p.on('close', code => res({ s, code })); })));
+  for (const o of out) { console.log(o.s.trimEnd()); if (o.code) fail++; }
+  console.log(fail ? 'FAILED' : `all passed (${all.length} types)`); process.exit(fail ? 1 : 0);
 }
-const models = new Set(['b738', 'b772', 'b77w']);
-const types = Object.keys(TYPES).filter(t => { const f = TYPES[t].fit; return f && models.has(f.model); });
-ok(types.length >= 3, `types on gear-carrying models: ${types.join(' ')}`);
-for (const t of types) {
-  const key = TYPES[t].fit.model, R0 = load(key), nv = R0.nv, zone = R0.zone, pos = R0.pos.slice(), extra = new Float32Array(nv * 4);
-  for (let i = 0; i < nv; i++) extra[i * 4] = zone[i];
-  const legs = gearLegs(pos, zone, extra, nv); const dims = { ...R0.head.dims }; const st = stretchFor(t, key);
-  if (st) applyStretch(pos, zone, nv, st, dims);
-  const t0 = Date.now(); const G = legs && gearPivots(pos, zone, extra, nv, legs, R0.idx); const ms = Date.now() - t0;
-  if (!ok(!!G, `${t} (${key}) rig ${G && G.map(v => v.toFixed(2)).join(', ')} (${ms} ms)`)) continue;
-  const [xN, yN, yM, zM, aN, aM] = G;
-  const code = i => Math.round((extra[i * 4] - zone[i]) / STEP); let bad = 0; const cnt = {};
-  for (let i = 0; i < nv; i++) { if (zone[i] !== 3 && zone[i] !== 4) continue; if (Math.floor(extra[i * 4] + 0.5) !== zone[i]) bad++; const k = zone[i] + ':' + code(i); cnt[k] = (cnt[k] || 0) + 1; }
-  ok(bad === 0, `${t} zone kept; roles ${JSON.stringify(cnt)}`);
-  // nose
-  const SK = skinMap(pos, zone, R0.idx);   // belly = lowest non-gear skin at the vertex's (x, z) cell (as the solver)
-  let ny0 = 1e9, ny1 = -1e9; for (let i = 0; i < nv; i++) if (zone[i] === 3 && code(i) === 1 && legs.strut[i]) { ny0 = Math.min(ny0, pos[i * 3 + 1]); ny1 = Math.max(ny1, pos[i * 3 + 1]); }
-  let nT = 0, nIn = 0; const c = Math.cos(aN), s = Math.sin(aN);
-  for (let i = 0; i < nv; i++) { if (zone[i] !== 3 || code(i) !== 1 || pos[i * 3 + 1] > ny0 + 0.35 * (ny1 - ny0)) continue; nT++;
-    const dx = pos[i * 3] - xN, dy = pos[i * 3 + 1] - yN, x = c * dx - s * dy + xN, y = s * dx + c * dy + yN, b = SK.bot(x, pos[i * 3 + 2]); if (b === undefined || y > b + 0.02) nIn++; }
-  ok(nT > 0 && nIn / nT >= 0.98, `${t} nose folds ${(aN * 180 / Math.PI).toFixed(0)} deg: ${(100 * nIn / nT).toFixed(1)} % of ${nT} tyre vertices inside the belly`);
-  // mains: rigid legs (codes 2 / 3)
-  const rot = (i, u) => { const sg = code(i) === 3 ? 1 : -1, a = u * aM * sg, cc = Math.cos(a), ss = Math.sin(a), zp = zM * sg, dy = pos[i * 3 + 1] - yM, dz = pos[i * 3 + 2] - zp; return [cc * dy - ss * dz + yM, ss * dy + cc * dz + zp]; };
-  let low0 = 1e9; for (let i = 0; i < nv; i++) if (zone[i] === 3 && (code(i) === 2 || code(i) === 3)) low0 = Math.min(low0, pos[i * 3 + 1]);
-  let dip = 0; for (let u = 0.05; u <= 1.0001; u += 0.05) { let lo = 1e9; for (let i = 0; i < nv; i++) if (zone[i] === 3 && (code(i) === 2 || code(i) === 3)) lo = Math.min(lo, rot(i, u)[0]); dip = Math.max(dip, low0 - lo); }
-  ok(dip <= 0.10, `${t} main gear: lowest point dips ${dip.toFixed(3)} below its static level during the swing (<= 0.10)`);
-  let pMax = -1e9, sMin = 1e9; for (let i = 0; i < nv; i++) { if (zone[i] !== 3) continue; const cd = code(i); if (cd !== 2 && cd !== 3) continue; const z = rot(i, 1)[1]; if (cd === 2) pMax = Math.max(pMax, z); else sMin = Math.min(sMin, z); }
-  ok(sMin - pMax >= 0.05, `${t} folded mains: port max z ${pMax.toFixed(2)}, starboard min z ${sMin.toFixed(2)} (gap ${(sMin - pMax).toFixed(2)} >= 0.05)`);
-  // nothing rigid above the skin: vertical ray at the folded vertex's (x, z) against the zone-0 skin triangles; fail when the
-  // vertex lies above the topmost hit (sticking out above the wing / body); 0.5-unit (x, z) grid of triangle boxes
-  const T = R0.idx, grid = new Map(), C = 0.5;
-  for (let t3 = 0; t3 < T.length; t3 += 3) {
-    const a = T[t3], b2 = T[t3 + 1], c2 = T[t3 + 2]; const sk = v => zone[v] !== 3 && zone[v] !== 4 && zone[v] !== 8; if (!sk(a) || !sk(b2) || !sk(c2)) continue;
-    const xs = [pos[a * 3], pos[b2 * 3], pos[c2 * 3]], zs = [pos[a * 3 + 2], pos[b2 * 3 + 2], pos[c2 * 3 + 2]];
-    for (let gx = Math.floor(Math.min(...xs) / C); gx <= Math.floor(Math.max(...xs) / C); gx++) for (let gz = Math.floor(Math.min(...zs) / C); gz <= Math.floor(Math.max(...zs) / C); gz++) { const k = gx + ',' + gz; let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(t3); }
+for (const t of arg) {
+  const S = gearScene(t), own = S.own && OWN.has(S.key), doors = S.parts.filter(p => p.kind === 'door'), id = `${t} (${S.key})`, m = S.unit, gears = (P) => P.list.filter(p => p.kind === 'leg' || p.kind === 'truck' || p.kind === 'brace');
+  const skin = gridOf(S.skin), top = rays(S.skin), above = (T) => { let w = -9; for (let j = 0; j < T.length; j += 3) { const h = top(T[j], T[j + 2]); if (h) w = Math.max(w, T[j + 1] - h[1]); } return w * m; };
+  const carry = hanging(S), D = [], N = [], K = [], out = [], rear = []; let low0 = 0, dip = 0, short = 0, gap = 0, len = 0, tear = 0, up = -9, upN = '', base = null, last = null; const open = [0, 0];
+  for (let i = 0; i <= 20; i++) {
+    const st = stateAt(S, 1 - i / 20, carry), P = pose(S, st), G = gears(P), by = {}; for (const p of G) by[p.name] = above(p.tri);
+    const of = (kind) => { const T = P.list.filter(p => p.kind === kind).map(p => p.tri), L = T.reduce((n, x) => n + x.length, 0), o = new Float32Array(L); let k = 0; for (const x of T) { o.set(x, k); k += x.length; } return o; };
+    const d = of('door'), n = of('nosedoor'), gd = gridOf(d), gn = gridOf(n);
+    D.push(G.reduce((s, p) => s + crossings(p.tri, gd), 0)); N.push(G.reduce((s, p) => s + crossings(p.tri, gn), 0)); K.push(G.filter(p => p.name[0] !== 'n').reduce((s, p) => s + crossings(p.tri, skin), 0));
+    if (!i) base = by; else for (const k in by) { const e = by[k] - Math.max(0, base[k]); if (e > up) { up = e; upN = `${k} at ${i}`; } }
+    if (i === 0 || i === 20) { const o = outside(S, P.list, i ? /^n(Front|Well)/ : /^n(Front|WellF)/), r = i ? outside(S, P.list, /^nRear/) : null; if (o !== null) out.push(o); if (r !== null) rear.push(r); }
+    if (i === 0 || i === 20) open[i / 20] = openArea(S, P.list, p => p.kind !== 'leg');
+    if (S.rig && P.M) {
+      short = Math.max(short, P.short * m);
+      for (const L of [...(S.rig.nose ? [S.rig.nose] : []), ...S.rig.main]) { const knees = []; for (const l of L.links || []) {
+        const [a, b] = l.bones.map(x => P.M[x]), A = at(a, l.A), k1 = at(a, l.K), k2 = at(b, l.K), B = at(b, l.B), dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), on = (o, p) => (o === '' ? p : o.startsWith('knee:') ? knees[+o.slice(5)] : at(P.M[o], p));
+        len = Math.max(len, Math.abs(dist(A, k1) - dist(l.A, l.K)) * m, Math.abs(dist(k2, B) - dist(l.K, l.B)) * m); gap = Math.max(gap, dist(k1, k2) * m, dist(A, on(l.on[0], l.A)) * m, dist(B, on(l.on[1], l.B)) * m); knees.push(k1); } }
+    }
+    const f0 = S.parts.find(p => p.name === 'flex'), f1 = P.list.find(p => p.name === 'flex'); if (f0) for (let j = 0; j < f0.tri.length; j += 9) for (let e = 0; e < 3; e++) { const x = j + e * 3, y = j + ((e + 1) % 3) * 3, l = (T) => Math.hypot(T[x] - T[y], T[x + 1] - T[y + 1], T[x + 2] - T[y + 2]); tear = Math.max(tear, (l(f1.tri) - l(f0.tri)) * m); }
+    { let y = 1e9; for (const p of G) if (p.name[0] !== 'n') for (let j = 1; j < p.tri.length; j += 3) y = Math.min(y, p.tri[j]); if (!i) low0 = y; dip = Math.max(dip, (low0 - y) * m || 0); }
+    if (i === 20) last = P;
   }
-  const topHit = (x, z) => { const L = grid.get(Math.floor(x / C) + ',' + Math.floor(z / C)); if (!L) return null; let best = null;
-    for (const t3 of L) { const P = [T[t3], T[t3 + 1], T[t3 + 2]].map(v => [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]]);
-      const d = (P[1][2] - P[2][2]) * (P[0][0] - P[2][0]) + (P[2][0] - P[1][0]) * (P[0][2] - P[2][2]); if (Math.abs(d) < 1e-12) continue;
-      const w0 = ((P[1][2] - P[2][2]) * (x - P[2][0]) + (P[2][0] - P[1][0]) * (z - P[2][2])) / d, w1 = ((P[2][2] - P[0][2]) * (x - P[2][0]) + (P[0][0] - P[2][0]) * (z - P[2][2])) / d, w2 = 1 - w0 - w1;
-      if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue; const y = w0 * P[0][1] + w1 * P[1][1] + w2 * P[2][1]; if (best === null || y > best) best = y; }
-    return best; };
-  let above = 0, worst = 0, W = null;
-  for (const u of [0.25, 0.5, 0.75, 1]) for (let i = 0; i < nv; i++) { if (zone[i] !== 3) continue; const cd = code(i); if (cd !== 2 && cd !== 3) continue; const [y, z] = rot(i, u); const tp = topHit(pos[i * 3], z); if (tp !== null && y > tp + 0.05) { above++; if (y - tp > worst) { worst = y - tp; W = [u, pos[i * 3].toFixed(2), pos[i * 3 + 1].toFixed(2), pos[i * 3 + 2].toFixed(2), '->', y.toFixed(2), z.toFixed(2), 'top', tp.toFixed(2)]; } } }
-  ok(above === 0, `${t} rigid main-leg vertices above the top skin (ray-cast) at 25-100 % travel: ${above} (worst ${worst.toFixed(2)}${W ? ' at ' + W.join(' ') : ''})`);
-  // seams: longest growth of a gear triangle's edge during the swing, as loaded and with the corners split
-  const seams = (I, E, src) => { const cd = v => { const x = E[v * 4], z = Math.floor(x + 0.5); return z === 3 || z === 4 ? Math.round((x - z) / STEP) : 0; }, P = v => { const j = src(v); return [pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]]; };
-    const at = (v, u) => { const k = cd(v), q = P(v); if (k === 1) { const a = u * aN, c = Math.cos(a), s = Math.sin(a), dx = q[0] - xN, dy = q[1] - yN; return [c * dx - s * dy + xN, s * dx + c * dy + yN, q[2]]; } if (k === 2 || k === 3) { const sg = k === 3 ? 1 : -1, a = u * aM * sg, c = Math.cos(a), s = Math.sin(a), dy = q[1] - yM, dz = q[2] - zM * sg; return [q[0], c * dy - s * dz + yM, s * dy + c * dz + zM * sg]; } return k === 5 || k === 6 ? [0, 0, 0] : q; };
-    let mixed = 0, grow = 0; for (let t3 = 0; t3 < I.length; t3 += 3) { const v = [I[t3], I[t3 + 1], I[t3 + 2]], k = v.map(cd); if (k.some(x => x === 7 || x === 8) && k[0] === k[1] && k[1] === k[2]) continue; if (!(k[0] === k[1] && k[1] === k[2])) mixed++; else if (!k[0]) continue;
-      for (const u of [0.25, 0.5, 1]) for (let j = 0; j < 3; j++) { const a = v[j], b = v[(j + 1) % 3]; grow = Math.max(grow, Math.hypot(...at(a, u).map((x, q) => x - at(b, u)[q])) - Math.hypot(...P(a).map((x, q) => x - P(b)[q]))); } } return { mixed, grow }; };
-  const was = seams(R0.idx, extra, v => v), I2 = Uint32Array.from(R0.idx), add = splitGearRoles(extra, I2, I2.length, nv), E2 = new Float32Array((nv + add.length) * 4); E2.set(extra); add.forEach(([, x], k) => { E2[(nv + k) * 4] = x; }); const now = seams(I2, E2, v => v < nv ? v : add[v - nv][0]);
-  let moved = 0; for (let k = 0; k < I2.length; k++) { const j = I2[k] < nv ? I2[k] : add[I2[k] - nv][0]; if (j !== R0.idx[k]) moved++; }
-  ok(now.mixed === 0 && now.grow <= 0.3 && moved === 0, `${t} triangles joining two roles ${was.mixed} -> ${now.mixed}, longest growth of an edge ${was.grow.toFixed(1)} -> ${now.grow.toFixed(2)} (${add.length} new corners, none moved)`);
+  const sum = (a) => a.reduce((x, y) => x + y, 0), lim = SHUT[t] || 0;
+  ok(sum(D.slice(0, 20)) === 0 && D[20] <= lim, `${id} gear x belly doors: ${sum(D)} pairs over 21 steps${sum(D) ? ` (${D.join(' ')}; only at the end, <= ${lim})` : ''}`);
+  if (S.parts.some(p => p.kind === 'nosedoor')) ok(sum(N) === 0, `${id} gear x nose-gear doors: ${sum(N)} pairs${sum(N) ? ' ' + N.join(' ') : ''}`);
+  if (doors.length || S.parts.some(p => p.name === 'doorsShut')) ok(open[0] <= 0.05 && open[1] <= 0.05, `${id} open belly area: ${open[0].toFixed(2)} m2 gear down, ${open[1].toFixed(2)} m2 gear up (<= 0.05)`);
+  if (out.length) ok(Math.max(...out) <= -0.004 && Math.max(0, ...rear) <= 0.016, `${id} hidden: bay sheets and shut front nose doors ${(-Math.max(...out) * 1000).toFixed(0)} mm inside the skin at least (>= 4)${rear.length ? `, shut rear nose doors ${(rear[0] * 1000).toFixed(0)} mm proud of it (12 meant, <= 16)` : ''}`);
+  ok(!SKIN[t] || sum(K) <= 1.05 * SKIN[t], `${id} main gear x skin: ${sum(K)} pairs${SKIN[t] ? ' (<= ' + Math.round(1.05 * SKIN[t]) + ', what the model forces)' : ''}: ${K.join(' ')}`);
+  const maxDip = own ? 0.10 : S.rig && S.rig.main.length ? 0.30 : 0.35;   // 787: the truck is first turned square to its leaning leg
+  ok(dip <= maxDip, `${id} lowest wheel dips ${dip.toFixed(3)} m below its level on the ground while it swings (<= ${maxDip.toFixed(2)})`);
+  if (!S.rig || !S.rig.main.length) continue;
+  ok(up <= 0.05, `${id} highest point of a leg or brace above the wing's upper skin, beyond the built position: ${up.toFixed(3)} m (${upN}) <= 0.05`);
+  ok(short <= 0.01 && len <= 0.01 && gap <= 0.01, `${id} folding struts: links change length by ${(len * 1000).toFixed(1)} mm, joints open by ${(gap * 1000).toFixed(1)} mm, ends out of reach by ${(short * 1000).toFixed(1)} mm (<= 10)`);
+  ok(tear <= 0.3, `${id} hoses over two parts stretch by ${tear.toFixed(2)} m at most (<= 0.3)`);
+  // ends of the travel
+  const box = (T) => { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let j = 0; j < T.length; j += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], T[j + k]); b[k + 3] = Math.max(b[k + 3], T[j + k]); } return b; };
+  const truck = (q) => last.list.filter(p => p.kind === 'truck' && p.name[0] === q || (p.part && p.part.wheel && (p.part.bone || '')[0] === q)).map(p => box(p.tri)), zs = (q) => truck(q).reduce((b, x) => [Math.min(b[0], x[2]), Math.max(b[1], x[5])], [1e9, -1e9]);
+  if (truck('p').length) { const p = zs('p'), s = zs('s'); ok(s[0] - p[1] >= 0.05 / m, `${id} folded trucks are ${((s[0] - p[1]) * m).toFixed(2)} m apart (>= 0.05)`); }
+  if (own) {
+    const M = S.M, [, , yM, zM, aN, aM] = M.G; let e = 0, down = 0;   // (with the truck level: its `stow` angle turns it about its pivot after that)
+    for (const L of S.rig.main) for (const w of L.wheels) { const c = w.d.map((v, k) => v + L.C[k]), a = at(last.M[L.q + 'Slide'], c), b = at(rotAbout([0, yM, zM * L.sg0 || L.P[2]], [1, 0, 0], aM * Math.sign(L.P[2])), c); e = Math.max(e, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * m); }
+    ok(e <= 0.01, `${id} folded main wheels: ${(e * 1000).toFixed(1)} mm from where they were before the parts moved on their own (<= 10)${S.rig.main[0].stow ? `, then the truck ${(S.rig.main[0].stow * 57.2958).toFixed(0)} deg about its pivot` : ''}`);
+    const isW = (i) => { const b = M.bones.names[Math.floor((M.extra[i * 4] - M.zone[i]) * 2000 + 0.5) % 100]; return /Truck$/.test(b); }; for (let i = 0; i < M.nv0; i++) if (M.zone[i] === 3 && isW(i)) down = Math.max(down, Math.hypot(M.pos[i * 3] - M.built[i * 3], M.pos[i * 3 + 1] - M.built[i * 3 + 1], M.pos[i * 3 + 2] - M.built[i * 3 + 2]) * m);
+    ok(down === 0, `${id} gear down: wheels, axles and beams where the model has them (${down.toFixed(4)} m)`);
+    // every wheel on the part that turns with its truck (737: legs without trucks)
+    if (S.key !== 'b738') { let n = 0; const tot = [S.rig.nose, ...S.rig.main].reduce((k, L) => k + L.wheels.length, 0); for (const L of [S.rig.nose, ...S.rig.main]) { const T = S.parts.find(p => p.name === L.q + (L.q === 'n' ? 'Slide' : 'Truck')).tri; for (const w of L.wheels) { let y = 1e9; for (let j = 0; j < T.length; j += 3) if (Math.abs(T[j] - L.C[0] - w.d[0]) < 0.1 && Math.abs(T[j + 2] - L.C[2] - w.d[2]) < w.w / 2 + 0.02) y = Math.min(y, T[j + 1]); if (Math.abs(y - (L.C[1] + w.d[1] - w.r)) < 0.01) n++; } } ok(n === tot && tot === 14, `${id} wheels that move with their truck or slide: ${n} of ${tot}`); }
+    // roles: whole zone numbers, port = starboard
+    const cnt = {}; let bad = 0; for (let i = 0; i < M.nv0; i++) { if (M.zone[i] !== 3 && M.zone[i] !== 4) continue; if (Math.floor(M.extra[i * 4] + 0.5) !== M.zone[i]) bad++; const r = Math.floor((M.extra[i * 4] - M.zone[i]) * 20 + 0.01); cnt[r] = (cnt[r] || 0) + 1; }
+    ok(bad === 0 && cnt[1] > 0 && cnt[2] > 0 && Math.abs(cnt[2] - cnt[3]) <= 0.05 * cnt[2] && (cnt[5] || 0) === (cnt[6] || 0), `${id} zones whole, vertices per role ${JSON.stringify(cnt)}`);
+  }
+  // nose tyres against the belly: share of their folded vertices above the lowest skin
+  // (the 737's nose leg is one piece: the lower 35 % of it as built)
+  let nose = last.list.filter(p => p.name[0] === 'n' && (p.kind === 'truck' || (p.part && p.part.wheel))).map(p => p.tri);
+  if (!nose.length) { const a = S.parts.find(p => p.name === 'n'), b = last.list.find(p => p.name === 'n'), y = box(a.tri), o = []; for (let j = 0; j < a.tri.length; j += 3) if (a.tri[j + 1] < y[1] + 0.35 * (y[4] - y[1])) o.push(b.tri[j], b.tri[j + 1], b.tri[j + 2]); nose = [Float32Array.from(o)]; }
+  let n = 0, inB = 0; for (const T of nose) { const lo = Math.min(...Array.from(T).filter((_, j) => j % 3 === 1)); for (let j = 0; j < T.length; j += 3) { const h = top(T[j], T[j + 2]); n++; if (!h || T[j + 1] > h[0] - 0.02 / m) inB++; } }
+  if (n) ok(inB / n >= 0.98, `${id} nose gear folded: ${(100 * inB / n).toFixed(1)} % of ${n} points of slide and tyres inside the belly (>= 98)`);
 }
 process.exit(fail ? 1 : 0);

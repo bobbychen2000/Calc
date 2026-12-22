@@ -380,7 +380,7 @@ export async function startApp(cfg) {
       if (v === 'marker') continue;
       const D = tr.disp; v.visible = !(D.alpha < 0.5);   // re-placements fade out / in (traffic.js CUT_S)
       const h = hdgVec(D.hdg); const back = v.T.xMain - antOf(v.T); // model origin = main gear; reported point = antenna
-      v.pos = [D.x - h[0] * back, D.y, D.z - h[1] * back]; v.fwd = [h[0], 0, h[1]];
+      v.pos = [D.x - h[0] * back, D.y + (D.lift || 0), D.z - h[1] * back]; v.fwd = [h[0], 0, h[1]]; v.groundY = GROUND_Y;   // (lift: the body on its legs, js/aircraft/gearmotion.js)
       v.pitch = D.pitch; v.roll = D.roll; v.gear = D.gear; v.flaps = D.flaps; v.spoilers = D.spoilers; if (D.wheelS !== undefined) v.wheelS = D.wheelS; if (D.fanP !== undefined) { v.fanP = D.fanP; v.fanS = D.fanS; }
       if (v.liv !== tr.livery) { v.liv = tr.livery; v._pu = null; }
       const moving = !D.ground || D.gs > 0.5, air = !D.ground, ph = tr.phase;
