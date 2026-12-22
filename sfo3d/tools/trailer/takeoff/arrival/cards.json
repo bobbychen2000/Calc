@@ -8,6 +8,8 @@
   "bridges": "the docking of the jet bridges at G7 is the model's own motion after the aircraft has stopped; no recording of the real bridge exists",
   "weather": "METAR KSFO 082055Z 06004KT 10SM FEW008 BKN200 18/13 A3010",
   "speeds_and_heights": "the numbers on screen are read from the smoothed motion between ADS-B reports, not from single reports",
-  "gear": "the moments the landing gear leaves and locks are the model's; ADS-B does not carry them"
+  "gear": "the moments the landing gear leaves and locks are the model's; ADS-B does not carry them",
+  "bridge": "position at film time 34.75 s: 37.5797 N 122.2498 W, over CA-92; the bridge in the scene is tools/terrain/build_roads.py (San Mateo-Hayward Bridge)",
+  "departures": "UAL8172 lifts off runway 1R at about T 958, UAL857 (777-300ER) lifts off runway 28R at about T 1847; both positions from the same recording"
  }
 }

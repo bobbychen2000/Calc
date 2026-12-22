@@ -67,6 +67,7 @@
   {"kind": "caption", "at": 8.4, "to": 12.6, "text": "Boeing 787-9", "sub": "N71112", "shot": "fin", "s": 0.4},
   {"kind": "caption", "at": 13.123, "to": 20.053, "text": "Landing gear coming down", "shot": "gear", "s": 0.123, "event": "gear_out"},
   {"kind": "caption", "at": 20.053, "to": 23.2, "text": "Gear down", "sub": "2,810 ft", "shot": "gear", "s": 7.053, "event": "gear_down", "value": {"ft": 2813}},
+  {"kind": "caption", "at": 31.4, "to": 37.4, "text": "San Mateo-Hayward Bridge", "shot": "bridge", "s": 0.4},
   {"kind": "data", "at": 38, "to": 74, "show": ["kt", "ft"], "text": "Ground speed, height", "shot": "shore", "s": 0},
   {"kind": "data", "at": 74, "to": 95.7, "show": ["kt"], "text": "Ground speed", "shot": "terminals", "s": 0},
   {"kind": "caption", "at": 44.4, "to": 51.7, "text": "Final approach, runway 28R", "shot": "pilots", "s": 0.4},
