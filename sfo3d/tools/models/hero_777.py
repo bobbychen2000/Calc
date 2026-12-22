@@ -580,7 +580,10 @@ def united(c):
     U = LV.UA; c.paint(1.0, U['white']); fus = c.fuselage(); q = np.array(SWOOP)
     g = np.arange(q[0, 0], q[-1, 0], 0.05); v = gaussian_filter1d(PchipInterpolator(q[:, 0], q[:, 1])(g), 18, mode='nearest'); dv = np.gradient(v, g)
     s = np.clip(c.s, g[0], g[-1]); f = c.y - np.interp(s, g, v); gx = np.interp(s, g, dv); n = c.nrm      # f(x, y) = y - v(-x)
-    gn = gx * n[:, 0] + n[:, 1]; gt = np.sqrt(np.maximum(gx ** 2 + 1 - gn ** 2, 0.02)); d = f / gt                       # distance along the skin
+    gn = gx * n[:, 0] + n[:, 1]; gt = np.sqrt(np.maximum(gx ** 2 + 1 - gn ** 2, 0.02))
+    # behind the nose one slope per station: the belly fairing and the fuselage inside it share texels, their own slopes made the line step
+    q = fus & (np.abs(f) < .12); b = np.clip(((s - g[0]) / 0.05).astype(int), 0, len(g) - 1); ct = np.bincount(b[q], minlength=len(g)); mean = np.bincount(b[q], gt[q], len(g)) / np.maximum(ct, 1)
+    gs = gaussian_filter1d(np.interp(g, g[ct > 0], mean[ct > 0]), 24, mode='nearest'); w = np.clip((s - 10) / 3, 0, 1); d = f / (gt * (1 - w) + np.interp(s, g, gs) * w)   # distance along the skin
     c.paint(c.aa(d), U['gray'], where=fus); c.paint(c.aa(np.abs(d) - 0.05 * c.H / 3.9), U['rhapsody'], where=fus)
     k = c.H / 3.9; img = LV.text_image('UNITED', LV.font('Montserrat', 800), 800, U['united'], spacing=0.16, stretch=1.08)
     LV.title_box(c, img, 0.335 * c.H, c.doors[0] + 1.7 * k, c.winY + 0.2 * k); fin = c.fin_proper()
