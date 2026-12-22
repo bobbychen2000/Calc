@@ -4,6 +4,8 @@ Status: design, 2026-12-22. Nothing here is built yet. Audience: the agents who 
 types. Goal: detailed **exterior** models of the aircraft common at Hayward at the level of the newest PC-12 and the rebuilt SF50,
 wearing generic liveries, many of them on the ramp at once, in a page that can still be published.
 
+Current files of the two hero models this page compares with: `sf50.glb` `24512936`, `pc12.glb` `d24f25d2` (`docs/phase3_models.md` section 16).
+
 **How to read the references.** Paths are relative to `hwd3d/`. `wtP:` means `out/fleet/wtP/hwd3d/` (the renderer update that will be
 merged; where it differs from the main tree, this design builds on `wtP:`). `wtS:` means `out/fleet/wtS/hwd3d/`. Statements about
 existing code carry `file:line`. Values are marked **obs** (read in a source opened for this document) or **inf** (inferred, method given).
