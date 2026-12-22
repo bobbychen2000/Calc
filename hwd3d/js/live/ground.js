@@ -89,11 +89,11 @@ export class GroundPhysics {
   }
   gearOk(B) { const S = B.S || (B.S = samples(B.T, B.x, B.z, B.hdg)); return S.gear.every(g => this.paved(g[0], g[1])); }
   inBuilding(B) { const S = B.S || (B.S = samples(B.T, B.x, B.z, B.hdg)); return S.fus.some(p => this.building(p[0], p[1])) || S.outline.some(p => this.building(p[0], p[1])); }
-  valid(B, others, gapOf) {
+  valid(B, others, gapOf, gear = true) {
     const S = B.S || (B.S = samples(B.T, B.x, B.z, B.hdg));
     // helicopters may stand on unpaved ground (skids; Phase 1 not_placed: an unmapped paved helicopter area with four pads
     // south of 10R/28L): only fixed-wing gear must be on pavement
-    if (B.T.cls !== 'heli') for (const g of S.gear) if (!this.paved(g[0], g[1])) return false;
+    if (gear && B.T.cls !== 'heli') for (const g of S.gear) if (!this.paved(g[0], g[1])) return false;
     // (a door spot of data/hwd_airport.json: "its nose may enter that hangar" - the building test is waived there)
     const door = B.tr && B.tr.park && B.tr.park.spotId && this.parking && (this.parking.byId.get(B.tr.park.spotId) || {}).door;
     if (!door) {
@@ -156,7 +156,10 @@ export class GroundPhysics {
         // REST LOCK had stopped every push (wings over T-hangar rows, a parked pair overlapping) [inf: 6 m, forward only]
         if (!L.chk) { L.chk = true; const B0 = bodyOf(tr.dims, L.x, L.z, tr.disp.hdg); B0.tr = tr;
           if (!this.valid(B0, placed, gapOf)) { const f = hv(tr.disp.hdg); let off = null;
-            for (let d = 0.5; d <= PHYS_RULES.PUSH_M && !off; d += 0.5) { const Bq = bodyOf(tr.dims, L.x + f[0] * d, L.z + f[1] * d, tr.disp.hdg); Bq.tr = tr; if (this.valid(Bq, placed, gapOf)) off = [ox + f[0] * d, oz + f[1] * d]; }
+            // (round 6, H7: only a wheel over the pavement edge - nothing overlapped - is worth 1.5 m, not 6 m: the aircraft stands where it was heard,
+            // often at a hold line)
+            const dMax = this.valid(B0, placed, gapOf, false) ? 1.5 : PHYS_RULES.PUSH_M;
+            for (let d = 0.5; d <= dMax && !off; d += 0.5) { const Bq = bodyOf(tr.dims, L.x + f[0] * d, L.z + f[1] * d, tr.disp.hdg); Bq.tr = tr; if (this.valid(Bq, placed, gapOf)) off = [ox + f[0] * d, oz + f[1] * d]; }
             if (off) { const c = tr.ctl; c.lock = null; c.trail = { x: [c.x], z: [c.z], s: [0] }; c.s = 0; c.hw = 0; c.po = [0, 0]; c.push = true;
               const key = Math.round(P.x * 4) + ',' + Math.round(P.z * 4) + ',' + Math.round(P.hdg) + '|' + placed.map(b => b.tr.key).join(',');
               tr.phys = { key, off, ok: true }; tr.physOff = off; this.pushed = (this.pushed || 0) + 1;
@@ -170,7 +173,13 @@ export class GroundPhysics {
         // (round 4, E6) the offset found before is kept while it is still valid - a new seek only when it no longer is
         const prevOff = tr.phys && tr.phys.ok && tr.phys.key !== 'lock' ? tr.phys.off : null, Bp = prevOff ? bodyOf(base.T, base.x + prevOff[0], base.z + prevOff[1], base.hdg) : null;
         if (Bp) Bp.tr = tr;
-        let o = Bp && this.valid(Bp, placed, gapOf) ? prevOff : this.seek(base, placed, gapOf, PHYS_RULES.SCATTER_M);
+        // (round 6, H7) an aircraft that ARRIVES (a heard, drawn body within ARRIVE_M of its rest pose) is not re-placed sideways or backwards because a
+        // main wheel of the reported pose is over the pavement edge: it stops where it was heard. A business jet at its hold got a seek offset
+        // 4.5 m behind it, turned round on the spot to drive there, turned back at the end, and was re-placed again: two full turns in 40 s
+        // [inf: 8 m]. An overlap (a building, another aircraft) still moves it as before
+        const D = tr.disp, arr = !tr.stale && tr.restPose && D.alpha > 0.5 && tr.ctl && tr.ctl.ground && Math.hypot(D.x - P.x, D.z - P.z) < 8 && tr.dims.cls !== 'heli' && this.valid(base, placed, gapOf, false);
+        let o = Bp && this.valid(Bp, placed, gapOf) && !(arr && Math.hypot(prevOff[0], prevOff[1]) > 1) ? prevOff : arr ? [0, 0] : this.seek(base, placed, gapOf, PHYS_RULES.SCATTER_M);
+        if (arr) this.arrived = (this.arrived || 0) + 1;
         if (!o) o = this.seek(base, placed, gapOf, PHYS_RULES.SEEK_MAX_M);
         tr.phys = { key, off: o || [0, 0], ok: !!o };
       }

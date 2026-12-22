@@ -122,7 +122,7 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 5 iteration 3: see r5i3Frame
   label_roll_backward: 0, route_runway_stop_frames: 0, r5i3Log: [],
   // round 6: see r6Frame
-  ground_pos_step_frames: 0, heli_ground_decel_frames: 0, bank_reversal_episodes: 0, landing_roll_rise_any: 0, r6Log: [] };
+  ground_pos_step_frames: 0, heli_ground_decel_frames: 0, bank_reversal_episodes: 0, landing_roll_rise_any: 0, landing_roll_rise_reported: 0, r6Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -817,7 +817,11 @@ function r6Frame(tr, D, td, t, s1, agl, kt, lab, fw) {
   if (D.ground && pv && !pv.ground) P.ep = { vmin: D.gs, n: 0, nLab: 0, t, mode: tr._tgtMode || '' };
   if (P.ep && !D.ground) P.ep = null;   // airborne again: a touch-and-go, the rise was its take-off roll
   if (P.ep && D.gs < 7.7) { if (P.ep.n > P.ep.nLab) { PL.landing_roll_rise_any += P.ep.n - P.ep.nLab; r6Log('landing_roll_rise', P.ep.t, lab, +(P.ep.vmin / 0.514444).toFixed(1), +(P.ep.vmax / 0.514444).toFixed(1), P.ep.n, P.ep.mode); } P.ep = null; }
-  if (P.ep) { P.ep.vmin = Math.min(P.ep.vmin, D.gs); if (D.gs > P.ep.vmin + 2) { P.ep.n++; P.ep.vmax = Math.max(P.ep.vmax || 0, D.gs); if (tr.phase === 'landing_roll') P.ep.nLab++; } }
+  // (a rise the reports make themselves - one of the two fixes around the frame reports more than 2 m/s over the lowest and at least the drawn speed
+  // - 1 m/s: a landed aircraft reported at 18 kt and 7 s later at 32-35 kt along the runway - is INFO landing_roll_rise_reported)
+  if (P.ep) { P.ep.vmin = Math.min(P.ep.vmin, D.gs); const Rp = D.gs > P.ep.vmin + 2 ? repAt(tr, td) : null, vR = Rp ? Math.max((Rp.a && Rp.a.ground ? Rp.a.gs : 0) || 0, (Rp.b && Rp.b.ground ? Rp.b.gs : 0) || 0) * 0.514444 : 0;
+    if (Rp && vR > P.ep.vmin + 2 && vR >= D.gs - 1) PL.landing_roll_rise_reported++;
+    else if (D.gs > P.ep.vmin + 2) { P.ep.n++; P.ep.vmax = Math.max(P.ep.vmax || 0, D.gs); if (tr.phase === 'landing_roll') P.ep.nLab++; } }
 }
 const R43 = new Map();
 const r43Log = (...a) => { if (PL.r4i3Log.length < 900) PL.r4i3Log.push(a); };

@@ -178,7 +178,7 @@ export class AircraftViews {
   modelNote(tr) {
     const T = this.dimsOf(tr);
     if (T && hasModel(T.type)) { const v = this.map.get(tr.key);
-      return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, propeller and lights follow the drawn motion by rule [inferred]${v && v.error ? ' - model failed to load, placeholder shown' : ''}`; }
+      return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, propeller and lights follow the drawn motion by rule [inferred]${v && v.error ? ' - model failed to load, placeholder shown' : v && v.loaded === false ? ' - model still loading, placeholder shown' : ''}`; }
     return dimsNote(T);
   }
   dispose() { for (const v of this.map.values()) { this.scene.remove(v); v.dispose(); } this.map.clear(); this.drv.clear(); }
