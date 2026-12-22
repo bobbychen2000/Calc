@@ -5,6 +5,7 @@ test_fleet.mjs repeats the ones that matter on the packed file.  parts are in PA
 A type calls the ones that need its Body and Wing at the end of its build() and hands the rows to ctx.checks (build.py runs dimensions, ground_contact and clearances by itself):
 
     ctx.checks += verify.movers_clear(parts, P) + verify.surface_travel(parts, P, body=B, att=ctx.att) + verify.gear_sweep(parts, P, B, wing=W, att=ctx.att) + verify.interior_inside(parts, B, ctx.att) + verify.planform_area(W, P)
+                  + verify.pane_bulges(B, windshield)                                    (the Opening of a windshield that lies in the body's skin)
 """
 from __future__ import annotations
 
@@ -364,6 +365,45 @@ def interior_inside(parts, body, att, margin=0.0) -> list:
         r["ok"], r["rule"] = bool(d <= -margin + 1e-4), "<="
         out.append(r)
     return out
+
+
+def pane_bulges(body, opening, limit=0.0005, step=0.025, n=1400) -> list:
+    """A windshield is blown or bent outward everywhere: at every height (steps of `step`) the water-line section of the body is laid against its convex hull over the pane; its largest hollow must stay
+    under `limit` (m).  A hollow of a few millimetres breaks the sun's highlight in two."""
+    x = np.linspace(body.x0, body.x1, n)
+    t = np.linspace(0.0, 0.25, 160)
+    X, T = np.meshgrid(x, t, indexing="ij")
+    uv = np.stack([X.ravel(), T.ravel()], 1)
+    P = body.surf.P(uv)
+    on = opening.g(P, uv) < 0
+    if not on.any():
+        raise ValueError(f"pane_bulges: {opening.name} has no glass")
+    lo, hi, x0, x1 = P[on, 2].min(), P[on, 2].max(), P[on, 0].min(), P[on, 0].max()
+    x = np.linspace(x0, x1, n // 2)
+    worst, at = 0.0, (x0, 0.0, lo)
+    for z in np.arange(lo + 0.5 * step, hi, step):
+        y = np.asarray(body.side_y(x, np.full(len(x), z)), float)
+        k = body.z_top(x) > z + 1e-5
+        q = np.stack([x[k], y[k], np.full(int(k.sum()), z)], 1)
+        if len(q) < 8:
+            continue
+        g = opening.g(q, np.stack([q[:, 0], body.t_of(q[:, 0], q[:, 2])], 1)) < 0             # the glass of this height, and only the hull over the glass
+        q = q[g]
+        if len(q) < 8:
+            continue
+        h = []
+        for a, b in q[:, :2]:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (b - h[-2][1]) - (h[-1][1] - h[-2][1]) * (a - h[-2][0]) >= 0:
+                h.pop()
+            h.append((a, b))
+        h = np.array(h)
+        i = np.clip(np.searchsorted(h[:, 0], q[:, 0], side="right") - 1, 0, len(h) - 2)
+        sl = (h[i + 1, 1] - h[i, 1]) / np.maximum(h[i + 1, 0] - h[i, 0], 1e-12)
+        d = (h[i, 1] + sl * (q[:, 0] - h[i, 0]) - q[:, 1]) / np.sqrt(1 + sl * sl)
+        if d.max() > worst:
+            worst, at = float(d.max()), tuple(q[int(d.argmax())])
+    r = row(f"{opening.name} bulges outward everywhere (deepest hollow)", 0.0, worst, limit, source="" if worst <= limit else f"at x {at[0]:.3f}, y {at[1]:.3f}, z {at[2]:.3f}")
+    return [r]
 
 
 def planform_area(wing, P) -> list:

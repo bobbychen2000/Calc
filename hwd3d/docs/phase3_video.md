@@ -1136,3 +1136,32 @@ pixel), read from the engine at 10 Hz with section 22's cameras. Its snapshot, s
 and stops between the hangars; in the two bends it cuts the painted corner by 1-2 m.
 
 **Not done**: no clip and no full video.
+
+## 24. Fix round 7, iteration 3 (recheck findings Q4, Q5): the turn-off's corner, the last metres before the stop (2026-12-22)
+
+Causes and changes: `docs/phase2_run.md` 17.7.
+
+**New plan gate** (`tools/video/render.mjs`, `stopSurges`): over the last 10 m the hero drives before it stands still on the ground, its shown speed may not rise by >= 1 kt from its lowest value there, once that is
+below 6 kt (a cut starts anew). Limit 0; `gates.stopSurge = { max, why }` in the job overrides it. On the trace of section 23: P **1** (+1.3 kt from 3.3), S 0. Now: **P 0, S 0** (S on its trace of section 22, whose hero does not change).
+
+**Snapshot now** (`snapshot --refresh`, the whole tree): P tree **2ea0f02f801e** (engine files of 17.7; `sf50.glb` 49242e41, `pc12.glb` 87731cce; job and pack unchanged). The upgraded aircraft models (OD5) are not in it: the final
+render needs a new snapshot, scout and plan once they are in.
+
+**Plan P**: **all gates pass, no override**. Hero not drawn: 0 frames; 0 page errors. Up to frame 2274 every position, heading and label of the hero equals section 23's (engine at 10 Hz, limits 1 cm and 0.1°); in the bend after the crossing (2275-2335) it differs by up to 0.33 m and 1.8°,
+from frame 2690 on by up to 1.03 m.
+
+- **The last creep** (Q5): 10.2 kt in the row, 3.2 kt at frame 2690, then down to 0 at frame 2765 without the surge; what is left of it is a wobble of 0.4 kt below 1 kt in the last 0.2 m (was 3.3 → 4.6 → 0 kt). The caption changes to 'Stopped' at frame 2791, 0.9 s of video (at 2 x) after the stop; it was about 1.5 s.
+- **The turn-off** (Q4): the dark wedge on the inside of the turn off 28L is gone: the whole throat of taxiway E is painted, out to the edge line.
+- Of the 24 other aircraft of the pack 23 equal section 23's from before the video's first frame on; a single turboprop on the ground is up to 0.23 m and 12.8° off it while the hero is still far out on the final.
+
+**Case S**: the hero and every other aircraft of its pack equal section 23's from before the video's first frame on, sample for sample (positions within 5 mm, headings within 0.05°, the same labels; 10 Hz). Its ground gains the same pavement (the 28L throats and
+the pad at the 28L end). Its snapshot, scout and plan were not run again.
+
+**Determinism** (shutter 0.5): P frames 2690-2695 (the start of the last creep): 6 / 6 PNGs identical between two fresh browser runs and 6 / 6 after rendering earlier frames first.
+
+**Spot stills** (`render --pick`, 93 frames, hero vs scout 0.00000 m, 0 page errors; all looked at; 89 were made on the tree before the last label changes of 17.7, whose scout trace is
+the same number for number, and the 20 of them made again are the same byte for byte; local, not committed: they show the scene clock): the final and the touchdown, the roll-out, every fifth frame of 2005-2080 (turn-off), the hold,
+every fifth frame of 2140-2250 (crossing), the bends and the corner (2260-2450), the ramp taxi-in and the stop (2500-3000). The wedge is gone; the nose wheel holds the yellow line
+from the turn-off to the bar and across 28R; in the two bends it cuts the painted corner by 1-2 m; the stop in the hangar row is quiet.
+
+**Not done**: no clip and no full video.

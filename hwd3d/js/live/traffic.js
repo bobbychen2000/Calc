@@ -174,7 +174,7 @@ const bankLimAt = (hFt) => LOW_BANK_DEG + (BANK_HI_DEG - LOW_BANK_DEG) * clamp((
 // of travel. Bodies stood turning 90-174 deg with 0.00 m of movement [inf: 0.5 m/s, 6 m]
 const PIVOT_V = 0.5, PO_FADE_M = 6;
 const STOP_LABEL_S = 3;        // (round 4, E7) s still before 'Taxiing' reads 'Stopped' / 'Parked' (was 10 s) [inf]
-const STOP_SURE_S = 1;         // (round 7 iteration 3, Q5) s: and at once where the reports show that it stands there for at least 6 s more (staysPut) [inf]
+const STOP_SURE_S = 1;         // (round 7 iteration 3, Q5) s: and at once where the reports show that it stands there for at least 5 s more (staysPut) [inf]
 const ROT_S = 2.5;            // s: the take-off rotation ends at the lift-off [inf: ~3 deg/s pitch rate]
 const CLIMB_LEVELS_FT = [100, 50];   // (round 6, H5; iteration 2, K5: 100 ft first) ft: a reconstructed climb-out keeps the runway heading at least this high above its lift-off, where a path that does fits [inf]
 // (K5) the most bank drawn after a lift-off: 3 deg at the wheels, 5 deg at 60 ft, 15 deg at LIFT_BANK_FT, then free [inf]
@@ -229,7 +229,7 @@ const EVEN_M = 7, EVEN_CORNER_M = 14, ARR_S = 600;   // (round 7 iteration 2, Q7
 // smallest turn that is planned so; a resting target closer than STAY_M that is not ahead of the nose (STAY_DEG) is no reason to turn round [inf: all]
 const TUG_W = 5, TUG_ACC = 3, TUG_LEAD = 7, TUG_MIN = 12, STAY_M = 8, STAY_DEG = 50;
 const GF_ZIG = 30, GF_STEP = 0.4, GF_LEN = 15, GF_SCAT = 12, GF_Q = 0.2, GF_SLOW_V = 3.1, GF_SLOW_Z = 25, GF_SLOW_S = 1.2, GF_SLOW_Q = 0.02;   // (round 7 iteration 2, groundFit) deg; -; m; m; m2/s3; m/s; deg; m; m2/s3 [inf]
-const FWD_DEG = 60, FWD_M = 40, FWD_V = 1.5, FWD_CH = 200, FAST_RT = 6.7, APRON_V = 7.7;   // (round 7 iteration 3, Q1: routeFwd, crossApron) deg, m, m/s, m; m/s; m/s (15 kt): the most on an apron or a taxi lane where the time allows [inf]
+const FWD_DEG = 60, FWD_M = 40, FWD_V = 1.5, FWD_CH = 200, FAST_RT = 6.7, APRON_V = 7.7, TD_CLEAR = 3;   // (round 7 iteration 3, Q1: routeFwd, crossApron) deg, m, m/s, m; m/s; m/s (15 kt): the most on an apron or a taxi lane where the time allows; m beside a tie-down [inf]
 const LK_D = 2.5, LK_DM = 4.2, LK_OWN = 2, LK_DH = 12, LK_NEED = 6;   // (round 7 iteration 3, Q2: lineLock) m, m, m, deg, deg [inf]
 const HOP_MIN_M = 5;   // m: two standing reports closer than this are one place (Q2) [inf]
 const CREEP_M = 2.5;   // (round 7, creepOf) m
@@ -2389,11 +2389,13 @@ export class Traffic {
     C.sort((p, q) => p.cost - q.cost); for (const c of C) { if (c.cost > 3 * ch + 60) break; const P = [[A0[0], A0[1]], ...(c.d > 0.1 ? [[c.A[0], c.A[1]]] : []), ...dubinsCSC(c.A, u, B0, hvR(c.g), c.rr).pts.slice(1)]; if (this.pathOk(tr, P, B0)) { P.drv = true; return { pts: P, cost: c.cost }; } }
     return null;
   }
-  // every point of polyline P drivable: the wheels on drawn pavement, the wings clear of buildings, off the runways and clear of the aircraft standing there (its first and last 3 m: the centre only)
+  // every point of polyline P drivable: the wheels on drawn pavement, the wings clear of buildings, off the runways and clear of the aircraft standing there (its first and last 3 m: the centre only), and not
+  // through a tie-down row: half its span + TD_CLEAR m from every tie-down place, occupied or not, that is not beside its start or end [inf]
   pathOk(tr, P, B0) {
-    const T = tr.dims, hw = T.track / 2 + 0.3, hs = T.span / 2 + 0.5, wb = T.gearKind === 'tail' || T.gearKind === 'skid' ? 0 : Math.max(0, (T.xMain || 0) - (T.xNose || 0)), obs = this.standing(tr), bld = (x, z) => this.site && this.site.building(x, z), pv = (x, z) => this.paved(x, z); let s = 0;
+    const T = tr.dims, hw = T.track / 2 + 0.3, hs = T.span / 2 + 0.5, wb = T.gearKind === 'tail' || T.gearKind === 'skid' ? 0 : Math.max(0, (T.xMain || 0) - (T.xNose || 0)), obs = this.standing(tr), bld = (x, z) => this.site && this.site.building(x, z), pv = (x, z) => this.paved(x, z), rT = T.span / 2 + TD_CLEAR; let s = 0;
+    const td = ((this.parking && this.parking.spots) || []).filter(q => q.kind === 'tiedown' && Math.hypot(q.x - B0[0], q.z - B0[1]) > rT + 3 && Math.hypot(q.x - P[0][0], q.z - P[0][1]) > rT + 3);
     for (let k = 1; k < P.length; k++) { const l = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); if (l < 1e-6) continue; const tx = (P[k][0] - P[k - 1][0]) / l, tz = (P[k][1] - P[k - 1][1]) / l, n = Math.max(1, Math.ceil(l));
-      for (let i = 1; i <= n; i++) { const x = P[k - 1][0] + tx * l * i / n, z = P[k - 1][1] + tz * l * i / n; s += l / n; const near = s < 3 || Math.hypot(x - B0[0], z - B0[1]) < 3; if (!pv(x, z) || bld(x, z) || this.onRunway(x, z, 0)) return false;
+      for (let i = 1; i <= n; i++) { const x = P[k - 1][0] + tx * l * i / n, z = P[k - 1][1] + tz * l * i / n; s += l / n; const near = s < 3 || Math.hypot(x - B0[0], z - B0[1]) < 3; if (!pv(x, z) || bld(x, z) || this.onRunway(x, z, 0) || td.some(q => Math.abs(q.x - x) < rT && Math.abs(q.z - z) < rT && Math.hypot(q.x - x, q.z - z) < rT)) return false;
         if (!near && !(pv(x - tz * hw, z + tx * hw) && pv(x + tz * hw, z - tx * hw) && (wb < 0.5 || pv(x + tx * wb, z + tz * wb)) && !bld(x - tz * hs, z + tx * hs) && !bld(x + tz * hs, z - tx * hs) && !this.drawnGrass(x, z) && this.offStanding(tr, obs, x, z, tx, tz))) return false; } }
     return true;
   }
@@ -2674,10 +2676,11 @@ export class Traffic {
   }
   // (iteration 3) the direction (rad) in which the path across the hole before ground fix f arrives there, where that path is planned already | null
   arrDir(tr, f) { const F = tr.fx, i = F.findIndex(q => q.t === f.t); if (i < 1) return null; for (const k of ['g', 'h']) { const G = tr.routeCache.get(k + F[i - 1].t); if (!G || !G.R || !(G.R.len > 4)) continue; const e = G.R.pts[G.R.pts.length - 1], p = polyAt(G.R, G.R.len - 2); return Math.hypot(e[0] - f.px, e[1] - f.pz) < 3 ? bearR(e[0] - p.x, e[1] - p.z) : null; } return null; }
-  // (round 7 iteration 3, Q5) do the reports already received keep the body where it stands (<= 4 m, < 1.2 m/s) from t until one at least 6 s later? (looked at once a second) [inf]
+  // (round 7 iteration 3, Q5) do the reports already received keep the body where it stands (<= 4 m, < 1.2 m/s) from t until one at least 5 s later? (looked at once a second; not where one
+  // of them has a label of its own for a standing aircraft - 'Stopped' was up for 0.1 s before 'Holding short') [inf]
   staysPut(tr, t) {
     const c = tr.ctl, F = tr.fx, M = tr._sp; if (M && t >= M.t && t - M.t < 1000) return M.r; let r = false;
-    for (let k = 0; k < F.length; k++) { const f = F[k]; if (f.t < t) continue; if (!f.ground || !((f.gsm || 0) < 1.2) || Math.hypot(f.px - c.x, f.pz - c.z) > 4) break; if (f.t - t >= 6000) { r = true; break; } }
+    for (let k = 0; k < F.length; k++) { const f = F[k]; if (f.t < t) continue; if (!f.ground || !((f.gsm || 0) < 1.2) || Math.hypot(f.px - c.x, f.pz - c.z) > 4 || (f.ph && f.ph !== 'taxi' && f.ph !== 'runway_taxi')) break; if (f.t - t >= 5000) { r = true; break; } }
     tr._sp = { t, r }; return r;
   }
   // s since the newest airborne fix before ground fix (or plan point) f; Infinity: none in the buffer
@@ -4688,16 +4691,17 @@ export class Traffic {
       const RP = tr.restPose, parkP = ph === 'taxi' && RP && (RP.isPark || RP.spot) && !this.runwayStrict(c0.x, c0.z, 0);
       tr.phaseInfo.label = parkP ? 'Parked' : ph === 'taxi' ? 'Stopped' : 'Stopped on the runway'; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: standing still' + (tr._movedT == null ? ' (has not moved)' : ' for ' + Math.round((t - tr._stillSince) / 1000) + ' s') + (parkP ? ' at a parking position' : ''); tr.phaseInfo.provisional = true; }
     // (round 7 iteration 2, Q1) a label that says the aircraft stands does not stay on a body that turns: more than 10 deg off the heading it stood at, and still turning, it is 'Taxiing'
+    // (iteration 3: 'Taxiing on the runway' where its label is one of a runway: it read 'Taxiing 28R' between 'Taxiing on the runway 28R' and 'Lined up 28R')
     if (c0 && c0.ground && tr.dims && tr.dims.cls !== 'heli' && !tr.vehicle) { const wA = Math.abs(c0.w || 0) / D2R;
       // (the heading counts from where the label began, or where it last stood still; the label holds for TURN_HOLD_S after the turn, so it does not flicker)
       const stL = /^(Parked|Stopped|Holding short|Engine run-up|Lined up)/.test(tr.phaseInfo.label), held = tr._stT != null && t >= tr._stT && t - tr._stT < TURN_HOLD_S * 1000;
       if (stL && !tr._stL) tr._stH = c0.psi; tr._stL = stL;
       if (wA < 0.5 && vS < 0.3 && !held) { tr._stH = c0.psi; tr._stT = null; }
       else { if (wA > 1 && tr._stH != null && Math.abs(wrapPi(c0.psi - tr._stH)) > 10 * D2R) tr._stT = t;
-        if (tr._stT != null && t - tr._stT < TURN_HOLD_S * 1000 && t >= tr._stT && stL) { tr.phaseInfo.label = 'Taxiing'; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turning'; tr.phaseInfo.provisional = true; } } }
+        if (tr._stT != null && t - tr._stT < TURN_HOLD_S * 1000 && t >= tr._stT && stL) { tr.phaseInfo.label = PHASES[RWY_LABELS.includes(ph) ? 'runway_taxi' : 'taxi'].label; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turning'; tr.phaseInfo.provisional = true; } } }
     // (round 7 iteration 2, Q1) a body being turned at rest: 'Being repositioned' at a parking place, else 'Taxiing'
     if (c0 && c0.ground && tr._tugT != null && t - tr._tugT >= 0 && t - tr._tugT < TURN_HOLD_S * 1000) { const pkL = ph === 'parked' || /^Parked/.test(tr.phaseInfo.label); if (pkL || /^(Stopped|Holding|Engine run-up|Taxiing)/.test(tr.phaseInfo.label)) {
-      tr.phaseInfo.label = pkL && Math.abs(c0.v) < 0.5 ? 'Being repositioned' : 'Taxiing'; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turned at rest toward ' + (tr.restPose && tr.restPose.hdgReal ? 'its reported heading' : 'its way out'); tr.phaseInfo.provisional = true; } }
+      tr.phaseInfo.label = pkL && Math.abs(c0.v) < 0.5 ? 'Being repositioned' : PHASES[RWY_LABELS.includes(ph) ? 'runway_taxi' : 'taxi'].label; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turned at rest toward ' + (tr.restPose && tr.restPose.hdgReal ? 'its reported heading' : 'its way out'); tr.phaseInfo.provisional = true; } }
     // (round 4 iteration 2, F7) a body standing still whose signal ends keeps what it was doing, with the signal state: 'Stopped · no signal'
     // (the PC-12 of the case P pack alternated 'Stopped (provisional)' <-> 'No signal · last position' at its parking position as its
     // signal came and went)
@@ -4817,7 +4821,8 @@ export class Traffic {
       // once, it used to take a 3-s history)
       const e = endOfBody(), back = e && pi.rwy && /^\d+[LRC]?$/.test(pi.rwy) && /^\d+[LRC]?$/.test(e) && e !== pi.rwy;
       // (round 7 iteration 2: nor a body that still turns onto the axis below 20 kt - 'Take-off roll' at 4 to 15 kt and up to 20 deg off the runway, following its reports)
-      const hRt = U && tr.phase !== 'takeoff_roll' && v < 10 ? bearR(U.r.dir[0], U.r.dir[1]) : null, off = hRt != null && Math.min(Math.abs(wrapPi(c.psi - hRt)), Math.abs(wrapPi(c.psi - hRt - Math.PI))) > 2 * D2R;
+      // (iteration 3: and above 20 kt one that is more than 8 deg off it: 'Take-off roll 10L/28R' for 0.5 s on a single taxiing across 28R at 20 kt)
+      const hRt = U && tr.phase !== 'takeoff_roll' ? bearR(U.r.dir[0], U.r.dir[1]) : null, off = hRt != null && Math.min(Math.abs(wrapPi(c.psi - hRt)), Math.abs(wrapPi(c.psi - hRt - Math.PI))) > (v < 10 ? 2 : 8) * D2R;
       if (off && !back) r = mk(this.runwayStrict(c.x, c.z, 0) ? 'runway_taxi' : 'taxi', 'turning onto the runway');
       else if (back || (v1 != null && acc1 < 0.3) || (v1 == null && !(tr._planPh === 'takeoff_roll'))) r = mk(this.runwayStrict(c.x, c.z) ? 'runway_taxi' : 'taxi', back ? 'moving against the runway direction' : 'rolling slowly, not accelerating');
     }
@@ -4850,11 +4855,17 @@ export class Traffic {
   // replaced by the phase the body shows, marked provisional and inferred - the fix label catches up when the classifier
   // decides the episode
   drawnPhase(tr, ph, pi) {
-    const r = this.drawnPhase0(tr, ph, pi), c = tr.ctl;
+    let r = this.drawnPhase0(tr, ph, pi); const c = tr.ctl;
     // (review round 3) a landing roll does not speed up: a body shown as 'landing_roll' that rolls more than 1 m/s faster than
     // the slowest it has been in this roll is re-accelerating (a touch-and-go, or a fast taxi along the runway) - neither the
     // label of the fix before it (shown until the next fix) nor a landing plan's roll-out describes that
     let out = r ? r[0] : ph;
+    // (round 7 iteration 3) nor does a roll-out become a take-off roll before the body speeds up again: a single that braked from 39 to 27 kt and turned off read 'Take-off roll' for 31 s,
+    // the classifier's label of its reports. It stays 'Landing roll' until it is 1 m/s over its slowest [inf]
+    if (c && c.ground && !(tr.dims && tr.dims.cls === 'heli') && Math.abs(c.v) >= 0.3) { const v = Math.abs(c.v);
+      if (tr.phase === 'landing_roll' || tr._ldV != null) tr._ldV = Math.min(tr._ldV ?? 1e9, v);
+      if (out === 'takeoff_roll' && tr._ldV != null && v < tr._ldV + 1.0) { out = 'landing_roll'; r = [out, { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: a roll-out that has not sped up again', provisional: true }]; }
+    } else tr._ldV = null;
     // (iteration 2 of review round 3, F6) the label follows the drawn motion: a fixed-wing body holding short / running up / in a
     // hangar that moves faster than 3 kt is taxiing; 'lined up' faster than 15 kt is running along the runway; 'runway taxi' off
     // the runway pavement is taxiing [inf: 3 / 15 kt]

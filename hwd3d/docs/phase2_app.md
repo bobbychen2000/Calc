@@ -545,3 +545,14 @@ line, a real phone, live mode.
 **Checked** (`livetest.mjs`, a local job, snapshot mode, RELAY=none; the camera on the aircraft): 16 instants on the desktop (1280 x 720) - the weekend business jet parked, being repositioned and taxiing;
 weekend, pat and weekday light singles parked, at a run-up, turning at a hold, leaving a runway and after a touch-and-go; the homebuilt and the low-wing single; a heli-window single - and two on the phone layout
 (390 x 844). All 18 images looked at; console clean; snapshots frozen; the card's columns are apart in every one. Local only. **Not checked:** a real phone, live mode.
+
+## 19. Fix round 7, iteration 3 (2026-12-22): ground motion and labels in the app (findings Q1, Q2, Q6, Q7)
+
+- **Ground motion** (`docs/phase2_run.md` 17.7): an aircraft that is moving when its reports stop no longer turns back on the taxiway; it crosses the open apron or takes the next branch. Reports along a taxi line are drawn on it.
+- **Labels**: 'Stopped' appears 1 s after a stop where the reports show that the aircraft stays (it took 3 s); a landing roll reads 'Landing roll' until the aircraft speeds up again; an aircraft that crosses a runway no longer reads
+  'Take-off roll'; one that turns on a runway reads 'Taxiing on the runway'.
+- **The ground**: the throats of the wide turn-offs, both blast pads and the small pale patches on the west apron are painted as pavement (`js/live/pave_gaps.js`).
+
+**Checked** (`livetest.mjs`, a local job, snapshot mode, RELAY=none; the camera on the aircraft, which stood within 5 m of where the engine's 10-Hz recording has it): 22 instants on the desktop (1280 x 720) - the weekend singles of Q1 and Q2 (taxiing on, turning in, on the taxiway, at the ramp's edge, lining up), the pat low-wing single and the
+night single of Q7, a business jet, a turboprop and light singles after landings, turns and stops of the earlier findings N2 and N3 - and two on the
+phone layout (390 x 844). All 24 images looked at; console clean; snapshots frozen. Local only. **Snapshot mode** cannot show the end of a pack (it needs the reports after the instant): one more still, asked for there, showed an earlier one. **Seen:** the edge of the painted gaps is wavy by up to a metre where it follows the photograph (a light single's still beside a taxiway throat). **Not checked:** a real phone, live mode.

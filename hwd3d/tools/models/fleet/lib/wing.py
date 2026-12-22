@@ -216,8 +216,9 @@ def _smooth(d, n, closed=False):
 
 
 def _tucked(m, nu, nv, lift, flip):
-    """A fairing grid of nu x nv points (Surf.grid; flip: its triangles were turned) raised by `lift`, its two long edges turned down into the skins they lie on, half a lift deep.  The turned-down
-    row keeps the normal of the edge, so it does not show as a line."""
+    """A fairing grid of nu x nv points (Surf.grid; flip: its triangles were turned) raised by `lift`, its two long edges turned down into the skins they lie on: a gentle slope outward, 5 lifts
+    wide, that ends 2 lifts under the skin.  The turned-down row keeps the normal of the edge, so it does not show as a line.  (An upright wall does: once the packer has moved its points by a quarter of a
+    millimetre it overhangs here and there, is seen from behind and lit from the wrong side: a dotted light hairline on dark paint.)"""
     if not lift:
         return m
     V, N, F, uv, n = [m.V + lift * m.N], [m.N], [m.F], [m.UV], m.nv
@@ -229,7 +230,9 @@ def _tucked(m, nu, nv, lift, flip):
         p_, q_ = (k[1:], k[:-1]) if col == 0 else (k[:-1], k[1:])
         T = np.vstack([np.stack([p, q, q_], 1), np.stack([p, q_, p_], 1)])
         F.append(T[:, ::-1] if flip else T)
-        V.append(m.V[e] - 0.5 * lift * m.N[e])
+        o = m.V[e] - m.V[e + (1 if col == 0 else -1)]
+        o = unit(o - np.sum(o * m.N[e], 1)[:, None] * m.N[e])
+        V.append(m.V[e] + 5.0 * lift * o - 2.0 * lift * m.N[e])
         N.append(m.N[e])
         uv.append(m.UV[e])
         n += nu
@@ -243,7 +246,7 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
     The foot is a line of constant distance on the surface, the top one on the body (walked along its skin), between them a Bezier surface tangent to both.  Where only a part of the contour meets the
     body (a wing whose upper skin is the cabin roof) the fairing covers that part and runs out at its ends.
       cut_off       w stops short of the trailing edge, at the lips of a cove: there the fairing keeps its size and ends in a flat wall
-      lift          (m) both edges stand this much over the skins and are turned down into them: between two points of the edge a rounder skin bulges past the straight line and would show as nicks
+      lift          (m) both edges stand this much over the skins and are turned down into them (_tucked): between two points of the edge a rounder skin bulges past the straight line and would show as nicks
     -> (Mesh, dict(w=, s=, foot_s=, closed=, surf=)) or (None, ...)"""
     w = np.linspace(-1, 1, grid_count(177, 81)) if w is None else np.asarray(w, float)
     ss, hit = pierce(surf, w, implicit, s_out, s_in)
@@ -713,12 +716,12 @@ class Wing:
         for k in np.arange(n):
             a, b = (self.on_chord(s, fa(s))[0] for s in (q[k], q[k + 1]))
             p = new_part(self._id(name) + (f"_{k + 1}" if n > 1 else ""), pivot("spoiler", a, a - b, open=float(open)))
-            self._moving.append(dict(type="spoiler", part=p, y0=float(q[k]), y1=float(q[k + 1]), xa=fa, xb=fb, gap=0.003, tabs=[], corr=None, tracks=(), horn=None))
+            self._moving.append(dict(type="spoiler", part=p, y0=float(q[k]), y1=float(q[k + 1]), xa=fa, xb=fb, gap=0.004, tabs=[], corr=None, tracks=(), horn=None))
             self.parts.append(p)
             out.append(p)
         g = lambda P, uv: np.where(uv[:, 1] > 0, np.maximum(np.maximum(y0 - uv[:, 0], uv[:, 0] - y1), np.maximum(fa(uv[:, 0]) - uv[:, 1] ** 2, uv[:, 1] ** 2 - fb(uv[:, 0]))
                                                             * self.pf.chord(uv[:, 0])), BIG)
-        self._holes.append((Opening(name, g, 0.05), "", 0.0))
+        self._holes.append((Opening(name, g, 0.012), "", 0.0))
         return out
 
     # ---------------------------------------------------------------- the fixed wing
@@ -1271,7 +1274,7 @@ class Wing:
         y0, y1 = m["y0"], m["y1"]
         if m["type"] == "spoiler":
             s = self._spans(y0 + g, y1 - g)
-            top = self.patch(s, lambda q: m["xa"](q) + 0.002, lambda q: m["xb"](q) - 0.003, True, n=7)
+            top = self.patch(s, lambda q: m["xa"](q) + 0.003, lambda q: m["xb"](q) - 0.003, True, n=7)
             under = Mesh(top.V - 0.005 * top.N, top.F, top.N).flipped()
             p.add(top, mat).add(under, mat).add(wall(top, 0.005), mat)
             return
