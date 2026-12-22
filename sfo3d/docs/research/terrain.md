@@ -40,6 +40,7 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
   profile between (the measured western grade ends in a parabola of about 1 km that meets the published clearance; the trestle keeps the level of its eastern end), girder depth.
 - Behind the landings the roads go on (`build_approaches.py`): CA-92 through Foster City, US-101 to z = 11.5 km, the 92 / 101 interchange and the street bridges
   over them; in the east CA-92 past the toll plaza to x = 22.0 km (the toll plaza's canopy and booths are not built).
+  The streets of these bridges are only painted and the drawn terrain is coarser than their embankments: each open end of a street bridge gets a 10 m slope into the ground [inferred].
 
 ## Look of the land (from 2026-12-21; three.js renderer only, the WebGL2 page keeps its painted city)
 - Ground albedo: USDA NAIP 2024 (public domain, flown 2024-05-20) in six nested 4096 x 4096 windows, 0.8 m per texel at San Bruno, 1.2 m at the airport, 1.6 m

@@ -1,10 +1,11 @@
 # Lane "effects": bridge landings, road traffic, tyre smoke (22 Dec 2026)
 
-Branch `wf/scene-effects`. Pictures: `before_*.jpg` = the state this branch started from (4a84109), `after_*.jpg` = this branch; the arrival film's own cameras, 2560 x 1440, real film tool.
+Branch `wf/scene-effects`. The arrival view `last` contains no road of the road data (checked by projection): there both pictures are equal. Pictures: `before_*.jpg` = the state this branch started from (4a84109), `after_*.jpg` = this branch; the arrival film's own cameras, 2560 x 1440, real film tool.
 
 ## Done
 **San Mateo-Hayward Bridge.** Both landings reach the ground and the roads go on behind them: CA-92 through Foster City with US-101 and the 92 / 101 interchange in the west, CA-92 past the
-toll plaza in the east. No deck ends in the air. Deck heights at the landings and behind them are measured (lidar), the profile between the landings is the published clearance and grade.
+toll plaza in the east. No deck ends in the air, the street bridges over the new roads and the Foster City lagoon included (36 open ends closed
+with a 10 m slope into the ground, inferred). Deck heights at the landings and behind them are measured (lidar), the profile between the landings is the published clearance and grade.
 
 **Road traffic.** Moving vehicles on the bridge, US-101, I-380, I-280, CA-92, their ramps and the airport's own roads.
 - Right-hand traffic in the lanes of the road data. A repeating timetable (1,024 s) gives every vehicle a slot no other vehicle uses, so the picture depends on the time only.
@@ -21,7 +22,7 @@ toll plaza in the east. No deck ends in the air. Deck heights at the landings an
 | | |
 |---|---|
 | Vehicles | 21,100 in the timetable, about 7,000 on the roads at once; 437 in view from 160 m above the airport towards US-101 |
-| Cost of the vehicles | 4 draw calls, 28,000 triangles in that view (of 2,365 and 7.9 million); 0.30 ms of processor time per frame |
+| Cost of the vehicles | 160 m above the airport: 4 draw calls, 28,000 triangles (of 2,365 and 7.9 million), 0.30 ms of processor time per frame. 14 m above US-101, 33 of 567 vehicles in full detail: 14 draw calls, 50,000 triangles (of 2,057 and 6.3 million), 0.51 ms |
 | Cost of the smoke | 3 draw calls while a puff is in the air, none otherwise; 0.004 ms of processor time per frame |
 | Whole frame, on against off | no difference above the spread of the runs (1280 x 720, software renderer: 2.46-2.70 s with, 2.54-2.63 s without vehicles; 1.53-1.65 s with, 1.63-1.69 s without smoke). A real graphics card was not available here |
 | Start of the app | 291 kB more to load, the timetable is unpacked in about 0.13 s |
@@ -53,6 +54,8 @@ the road strips it has built). Nothing in the other lanes' files; no change need
 - The look of the smoke was not compared side by side with photographs or films of real landings.
 
 ## Doubts
+- Two freeway ramps end 1.7 and 1.8 m above the coarse terrain near Holly Street, about 10 km from the airport (seen from behind only). Around the terminals 21 ends of older strips (car park and
+  terminal decks among them) end 1.2 m or more above the terrain mesh, as before this branch; whether a building meets each of them was not checked.
 - The strips of the two directions of US-101 overlap at the median in the road data; vehicles in the innermost lanes were moved apart and stand up to 1.8 m beside the drawn lane there.
 - The smoke follows the drawn wheels. For the nine landings of the test they meet the runway 0.2 to 0.8 s after the traffic engine's own touchdown moment (UAL900 in the film: 0.01 s before the
   event of the film's list).

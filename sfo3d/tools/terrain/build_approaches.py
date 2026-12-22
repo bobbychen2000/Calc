@@ -85,6 +85,22 @@ def lidar():
     for e in (FL.EPT_COAST, FL.EPT_EAST): FL.area([19150, -60, 19560, 330], e)
 
 
+def close_ends(S, W, A, log, first):
+    """The street bridges are drawn without the streets behind them, and the drawn terrain out here is coarser than their embankments: an end that meets
+    no other road stood up to 4.8 m above it. Such an end gets 10 m of slope down into the ground (1 : 1.6, inferred)."""
+    X = np.vstack([np.column_stack([A['x'], A['z'], A['y']]) * 0.01, *[np.column_stack([s['xz'], s['y']]) for s in S]]); K = np.concatenate([np.full(len(A['x']), -1), *[np.full(len(s['id']), k) for k, s in enumerate(S)]]); T = cKDTree(X[:, :2]); out = []; toes = 0
+    for k, s in enumerate(S):
+        if k >= first or not W[s['way']]['street']: out.append(s); continue
+        s = {**s}
+        for e in (0, -1):
+            p = s['xz'][e]; j = np.array(T.query_ball_point(p, 18)); j = j[K[j] != k]
+            if len(j) and (np.abs(X[j, 2] - s['y'][e]) < 0.8).any(): continue
+            t = p - s['xz'][1 if e == 0 else -2]; t = t / np.hypot(*t); d = np.array([0.3, 3.2, 6.4, 9.9]); toes += 1; j = lambda a, b: np.concatenate([b[::-1], a]) if e == 0 else np.concatenate([a, b])
+            s.update(xz=j(s['xz'], p + d[:, None] * t), y=j(s['y'], s['y'][e] - (d - 0.3) / 1.6 - 0.02), **{q: j(s[q], np.repeat(s[q][e:e + 1] if e == 0 else s[q][-1:], 4)) for q in ('tilt', 'wl', 'wr', 'dep')}, fl=j(s['fl'], np.full(4, F_STREET, s['fl'].dtype)), id=j(s['id'], np.repeat(s['id'][:1], 4)))
+        out.append(s)
+    log(toes, 'open ends of street bridges closed with a slope'); return out
+
+
 def run(log=print):
     H, A, W0, P0 = shipped(); names = list(H['names']); log(len(W0), 'strips of the NEAR window kept,', len(A['x']), 'stations')
     ends = {i: way_xz(next(e for e in osm('motorways') if e['id'] == i)) for i in SMB_IDS}; pw, pe = [], []
@@ -94,6 +110,7 @@ def run(log=print):
     W = Ww + We; S = Sw + [{**s, 'way': s['way'] + len(Ww)} for s in Se]
     for s in S: s['dep'] = np.full(len(s['id']), 0.9 if W[s['way']]['street'] else 1.7 if s['w'] > 10 else 1.4)
     nw = len(Sw); Q, P = smb(W); S += Q; edges(S, W, log); P += piers(S[:nw], W, log, Gw) + piers(S[nw:], W, log, Ge)
+    S = close_ends(S, W, A, log, nw + len(Se))
     # joined to the shipped strips
     x = np.concatenate([A['x'], *[np.round(s['xz'][:, 0] * 100).astype(np.int64) for s in S]]); z = np.concatenate([A['z'], *[np.round(s['xz'][:, 1] * 100).astype(np.int64) for s in S]]); y = np.concatenate([A['y'], *[np.round(s['y'] * 100).astype(np.int64) for s in S]])
     tl = np.concatenate([A['tilt'], *[np.round(s['tilt'] * 1e4).astype(np.int16) for s in S]]); sb = np.vstack([A['sb'], *[np.column_stack([np.round(np.clip(s['wl'], 0, 25) * 10), np.round(np.clip(s['wr'], 0, 25) * 10), s['fl'], np.round(s['dep'] * 10)]).astype(np.uint8) for s in S]]); R = []; o = len(A['x'])
