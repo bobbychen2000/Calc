@@ -185,8 +185,9 @@ def nacelle(B, M, side):
         rb = np.interp(sb, [.955, 1.15], [r[-1] + .008, 1.632]) - .004; ab = a[:, None] + o[None, :, 1] / rb + (sb > 1.05) * math.pi / n; ss = np.broadcast_to(sb + o[None, :, 0], ab.shape); P = np.stack([X0 - K * cant(ss, rb * np.cos(ab)), YC + K * rb * np.cos(ab), side * ZC + K * rb * np.sin(ab)], -1)
         i = np.arange(n)[:, None] * 4; B.add(P, -np.stack([0 * ab, np.cos(ab), np.sin(ab)], -1), np.concatenate([i + [0, 1, 2], i + [0, 2, 3]]), M['bolt'], ENG)
     revolve(B, [(1.15, 1.632), (1.34, 1.634), (1.56, 1.634)], M['strip'], side, outward=False)
-    revolve(B, [(1.56, 1.634), (1.72, 1.62), (2.05, 1.60)], M['duct'], side, outward=False, seg=64)
+    revolve(B, [(1.546, 1.645), (1.552, 1.629), (1.72, 1.62), (2.05, 1.60)], M['duct'], side, outward=False, seg=64)
     revolve(B, [(2.05, 1.602), (2.06, 1.1), (2.07, 0.45)], M['black'], side, outward=False, seg=64)
+    revolve(B, [(2.09, 0.48), (2.10, 0.02)], M['black'], side, outward=False, seg=48)      # (its middle, a part of its own: a full disc would be taken for the fan, js/anim/wheelspin.js)
     # fan nozzle: a plain round lip, duct wall, dark end of the duct
     revolve(B, [(5.15, 1.64), (5.153, 1.629), (5.15, 1.618)], M['edge'], side)
     revolve(B, [(5.15, 1.618), (4.80, 1.645), (4.40, 1.672), (3.90, 1.695), (3.40, 1.70), (3.0, 1.70)], M['duct'], side, outward=False)

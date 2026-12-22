@@ -171,7 +171,7 @@ def behind_fan(G, zc):
     out = lambda P: np.stack([np.zeros(P.shape[:-1]), P[..., 1] - YC, P[..., 2] - zc], -1); inn = lambda P: -out(P); fwd = lambda P: np.broadcast_to([1.0, 0, 0], P.shape)
     C = np.stack([np.full(len(th), XL - 2.034), YC + .88 * np.cos(th), zc + .88 * np.sin(th)], -1); G.grid(ring(zc, a, r, th, False), lambda P: P - C[None], 'splitter', 2)
     G.grid(ring(zc, np.array([2.03, 2.95]), np.array([.894, .92]), th, False), out, 'dark', 2); G.grid(ring(zc, np.array([2.03, 2.40]), np.array([.866, .85]), th, False), inn, 'dark', 2); G.grid(ring(zc, np.array([1.90, 2.40]), np.array([.62, .655]), th, False), out, 'dark', 2)
-    G.grid(ring(zc, np.full(2, 2.95), np.array([1.50, .90]), th, False), fwd, 'dark', 2); G.grid(ring(zc, np.full(2, 2.40), np.array([.87, .44]), th, False), fwd, 'dark', 2); G.grid(ring(zc, np.array([1.94, 2.4, 2.96]), np.array([1.43, 1.455, 1.495]), th, False), inn, 'dark', 2)
+    G.grid(ring(zc, np.full(2, 2.95), np.array([1.50, .90]), th, False), fwd, 'dark', 2); G.grid(ring(zc, np.full(2, 2.40), np.array([.87, .02]), th, False), fwd, 'dark', 2); G.grid(ring(zc, np.array([1.94, 2.4, 2.96]), np.array([1.43, 1.455, 1.495]), th, False), inn, 'dark', 2)
     n = 64; k = np.arange(n) * 2 * np.pi / n
     for a_ in k:                                                            # stator vanes: thin plates turned 35 deg, the leading edge against the fan's turn
         P = np.array([[[XL - 2.09 - .10 * v, YC + rr * math.cos(a_ - .07 * v * .77 / rr), zc + rr * math.sin(a_ - .07 * v * .77 / rr)] for v in (0, 1)] for rr in (.64, .87)]); G.grid(P, lambda q_: np.broadcast_to([1.0, -.6 * math.sin(a_), .6 * math.cos(a_)], q_.shape), 'vane', 2)
