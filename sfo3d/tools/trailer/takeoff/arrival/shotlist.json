@@ -59,7 +59,7 @@
     "eye": { "in": "ac", "keys": [[0, [-50, 9, 19.5]], [0.9, [-50.6, 9, 19.8]], [5, [-66, 15, 50]]] }, "aim": { "in": "ac", "keys": [[0, [-49.5, 7.2, 2.5]], [0.9, [-49.5, 7.2, 2.5]], [5, [-31, 5, 0]]] }, "fov": { "keys": [[0, 28], [0.9, 28], [5, 50]] } },
   { "id": "dock", "dur": 8, "time": { "T0": 1737, "speed": 12 }, "platform": "drone", "ev_group": "gate", "light": "2026-11-08T21:15:40Z",
     "eye": { "in": "ground", "keys": [[0, [-1568, 27, 140]], [8, [-1562, 21, 122]]] }, "aim": { "in": "ground", "keys": [[0, [-1507, 5, 124]], [8, [-1507, 5, 117]]] }, "fov": { "keys": [[0, 52], [8, 43]] } },
-  { "id": "last", "dur": 10, "time": { "T0": 1841.5 }, "platform": "drone", "ev_group": "gate",
+  { "id": "last", "dur": 10, "time": { "T0": 1844 }, "platform": "drone", "ev_group": "gate",
     "eye": { "in": "ground", "keys": [[0, [-1770, 62, 470]], [10, [-1796, 112, 504]]] }, "aim": { "in": "ground", "keys": [[0, [-1506, 8, 118]], [4, [-1500, 14, 110]], [10, [-1440, 40, 60]]] }, "fov": { "keys": [[0, 8], [2.6, 8.4], [7.5, 24], [10, 30]] } }
  ],
  "labels": [
@@ -83,6 +83,7 @@
   {"kind": "caption", "at": 132, "to": 139, "text": "Into gate G7", "sub": "time-lapse 8x", "shot": "turnin", "s": 0},
   {"kind": "caption", "at": 139, "to": 144, "text": "Into gate G7", "sub": "shown at 2x speed", "shot": "tail", "s": 0},
   {"kind": "caption", "at": 144.2, "to": 152, "text": "Parked at gate G7", "sub": "13:14 PST, time-lapse 12x", "shot": "dock", "s": 0.2},
+  { "kind": "caption", "at": 157.6, "to": 162, "text": "United 857 takes off for Shanghai", "sub": "runway 28R, a Boeing 777-300ER", "shot": "last", "s": 5.6 },
   {"kind": "note", "at": 162.6, "to": 168.4, "head": "Recorded", "body": ["Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:58 to 13:17 PST, collected by adsb.lol.", "Weather: the airport's own report. Few clouds at 800 ft, broken at 20,000 ft, visibility 10 miles."], "shot": "last", "s": 9.9},
   {"kind": "note", "at": 168.4, "to": 174.2, "head": "Modelled", "body": ["Aircraft move smoothly between the reports; speed and height are read from that motion.", "The moments the landing gear moves, jet bridges and service vehicles are not broadcast. Flaps, spoilers and reversers are not shown. Cameras are virtual; there is no recorded sound."], "shot": "last", "s": 9.9},
   {"kind": "note", "at": 174.2, "to": 179.8, "head": "Sources", "body": ["Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.", "Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.", "Score made for this film. Not affiliated with United Airlines."], "shot": "last", "s": 9.9}
