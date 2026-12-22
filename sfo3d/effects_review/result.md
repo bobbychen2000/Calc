@@ -24,8 +24,9 @@ the aft one moved everything behind station 38.0 m, the last 1.9 m of the swept 
 aft section.
 - Same fault, same cure: 787-10 (5.49 m), 777-300 (4.79), A350-1000 (2.55), 777-9 (1.76); pressed together instead of pulled: 777-200LR (4.80), 737-700 (2.59: its winglets were slivers), 737-600 (2.47), 737 MAX 7 (1.53).
 - Files: `js/aircraft/fit.js` (`WING_AFT`), `js/aircraft/stretch.js` (`wingAft`), the Python port in `tools/liveries/common.py`. Pictures: `wingtips.jpg`.
-- **Still needed from `wf/hero-787`:** the ragged edge between white wing and blue tip belongs to the 787 model file, which that branch has rebuilt. The bottom row of `wingtips.jpg` is both together
-  (merged in a scratch copy, not here; the only conflict is in the table of `docs/ATTRIBUTION.md`). That branch alone still shows the kinks.
+- **`wf/hero-787` is merged here** (up to e542166, asked for by the owner): its rebuilt 787 has a clean paint edge between white wing and blue tip; engines, pylons, fairings, livery and landing gear
+  are its work too. One conflict, the source table in `docs/ATTRIBUTION.md`: rows of both sides kept. `data/models/dock_foot.js` (where the jet bridges meet the fuselage) was made again from the new
+  model: only the 787s change, by up to 0.17 m. The `after_*` stills and `wingtips.jpg` were made just before this merge and are being rendered again.
 
 ## Measured
 | | |
