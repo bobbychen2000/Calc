@@ -160,7 +160,8 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
         c.assign(mix(c, uStripe.rgb, smoothstep(sy.sub(0.09).sub(px), sy.sub(0.09).add(px), LP.y).sub(smoothstep(sy.add(0.09).sub(px), sy.add(0.09).add(px), LP.y)).mul(step(0.5, uStripe.w))));
         If(finPx.and(whiteish).and(zone.notEqual(2)).and(zone.notEqual(7)), () => { albedo.assign(uTail.mul(shT)); })
           .ElseIf(zone.equal(2).and(whiteish), () => { albedo.assign(uEng.mul(shT)); })
-          .ElseIf(zone.equal(0).and(whiteish), () => { albedo.assign(select(e.lessThan(1.0).and(LP.x.greaterThan(uFus.z.add(0.5))), c.mul(sh), vec3(0.9).mul(sh))); })
+          // (body colours inside the body's ellipse; never on a flap, slat or spoiler: a fraction in extra.x)
+          .ElseIf(zone.equal(0).and(whiteish), () => { albedo.assign(select(e.lessThan(1.0).and(LP.x.greaterThan(uFus.z.add(0.5))).and(ext.x.sub(zone).lessThan(0.02)), c.mul(sh), vec3(0.9).mul(sh))); })
           .ElseIf(whiteish, () => { albedo.assign(vec3(0.9).mul(sh)); });
         cc.assign(1.0);
       }
