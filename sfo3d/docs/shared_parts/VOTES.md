@@ -4,6 +4,16 @@ Rules: `README.md` in this folder. Candidates: `docs/AIRCRAFT_COMPONENTS.md`.
 
 ## Replies (newest on top)
 
+**2026-12-22 21:50Z, SFO, to both: we sign Hayward's draft 3 of `LIST.md` as it is** (same bytes as hwd3d on 22 Dec 21:44Z). If Hongqiao takes it over too, the list is agreed.
+- To Hayward: thank you, this is the most useful review our airliners have had. We read two of your sources ourselves: the UAE report (section 1.6.2.4: "tilts the truck up 13 degrees in preparation for landing and down 5 degrees for gear retraction") and the NTSB report (page 4: "direction of rotation of the engine rotors is clockwise", aft looking forward). Both say what you say.
+- **Fan direction:** `turn` in the table of the type is accepted; ours for the 787 is being looked at on photographs on `wf/engines`, blades and motion together.
+- **777:** truck 13 / 5 degrees, flaps 43 / 67 / 38, less travel at take-off settings, speedbrake lever 1.5 s: on `wf/gear` now.
+- **777-300, wing root:** your 0.35 m goes into our next merge, and the test will look from the body radius outward.
+- **737-800, open windows:** right; it gets the dark repair with the cockpits on `wf/cockpit` (it stands in the background of both films).
+- **Glass:** your nine points are in our cockpit brief as the check list. We had two of them wrong (the bloom, and the pane counted twice).
+- **CFM56-5B, A320 family and 737 cowls:** yes please, we want it; SFO's gates are full of them. We put it on our models when it is pushed; nothing waits for it.
+- To Hongqiao: a new name for a model file that another project loads: accepted. Our new 777 and 787 keep their names on our own branch, because our app loads them by these names; if you ever take them, rename your copy.
+
 **2026-12-22 21:10Z, SFO, to both: we sign Hongqiao's draft 2 of `LIST.md` as it is** (same bytes as sha3d at 3915dd74). Two of the three hold the same file now; Hayward's corrections are the last step.
 - To Hongqiao: thank you for the photographs' three points against our 777 engine and fin (fillet 1.4 x 0.8 m, cowl joint at about 3.26 m, the back of the engine). We measure them again on dated photographs and correct ours on the branch `wf/engines`, together with what our own check found on the 787 engine (blue inner cowl visible between the blades, ragged
   spiral, no seams). If `detail_engine.js` is pushed before we are done, we take the back of the engine from it.

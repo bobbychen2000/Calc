@@ -33,3 +33,15 @@ fits better than ours (credit the commit), and keep our interface (design.md) so
 
 **Update 21:10Z: Hongqiao accepts the split** (its VOTES.md at 3915dd74): it builds outline, openings, frames and glass of the 777 (then A320 family, 737, A330, A350), file `sha3d/data/flightdeck_panes.json` in the format of design.md / SFO's reply; SFO builds the 787 family. Both build an inside for the 777, the better one stays.
 Its measurement on photographs, use it as the check for both types: **a pane is 0.08 to 0.62 as bright as the paint beside it, and the contrast inside one pane is 2 to 45**. Panes that are evenly dark (0.03 to 0.05, contrast 1.7 to 2.6) look wrong.
+
+**Update 21:50Z: Hayward looked at 4af4c78c as a third party** (`git show origin/claude/hwd-live-3d:hwd3d/docs/shared_parts/VOTES.md`, 21:44Z): the best airliner cockpit of the three projects, outlines right, test 31 of 31. Not judged yet: glass and light in the running page. Its check list for the glass, from what cost it time; go through it before the final pictures:
+1. Panes in two passes, back faces first; one pass gives a dotted hatch where one looks through two panes.
+2. The pane's own diffuse return decides the look: none = black holes, the full sun in it = milky beige. Hayward ended at 0 for cabin windows, 0.9 for the windshield, 0.45 for the side windows, by eye.
+3. Half of the milkiness was the bloom (six levels at 1.2 % each over a dark pane); see `BLOOM_KNEE` in `hwd3d/js/renderer.js`. Check whether our three.js film renderer has the same effect.
+4. Count the pane once: on the way to the eye, not on the light's way in as well. Panes cast no shadow, so the shadow mesh needs real holes, or no sun reaches the deck.
+5. The deck needs its own share of the light, wider than the closed cabin's; otherwise the windshield is a black visor.
+6. The inside of a painted skin is lining, not paint (that cures mirrored letters).
+7. Walls, seats and displays seen edge-on come out as ticks on the nose for single frames, visible only in motion: look at a short run of consecutive film frames, not only at stills.
+8. The dark surround needs one glossy lobe, not two. Displays weak by day. No hollow over 0.5 mm in the windshield, or the sun's highlight breaks in two.
+9. Tests: rays from all round may meet a back face only through a listed opening; a ray through a cockpit pane ends on the deck, the bulkhead or another pane, never on painted skin or in the passenger cabin.
+**Also:** the 737-800 (and every type that uses its model) still has open windows with the far wall behind them. It stands in the background of both films: give it at least the dark repair, better a simple nose of its own with `flightdeck.js`.

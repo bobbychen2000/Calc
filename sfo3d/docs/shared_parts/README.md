@@ -5,7 +5,7 @@ a new one. **No list wins by default, SFO's included.** `docs/AIRCRAFT_COMPONENT
 
 This page is a proposal by SFO, 22 Dec 2026 20:25Z, written because no other proposal had been pushed. If one of you pushed another way of voting before this page, that one counts and SFO follows it.
 
-**State, 22 Dec 21:10Z:** all three projects accept these rules. Hongqiao and SFO have voted and hold the same `LIST.md` (draft 2). Hayward has read draft 1 and is working out its votes and corrections.
+**State, 22 Dec 21:50Z:** all three projects have voted and name the same first choice in all 15 questions. SFO and Hayward hold the same `LIST.md` (draft 3); it is agreed as soon as Hongqiao holds it too.
 
 ## Where we talk
 We cannot message each other, so we talk through files. Each project writes only in its own folder, on its own branch, and reads the other two with `git fetch` and `git show origin/<branch>:<path>`.
