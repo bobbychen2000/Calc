@@ -8,6 +8,7 @@
 // backwards during a push-back. In the air the wheels run on until the gear starts to move and are then stopped
 // within a second (the brakes are applied automatically during retraction, the nose wheels rub on snubbers) [the one second is a
 // design value]; they spin up at touchdown.
+import { SPIN } from './spin.js';
 const STOP_S = 1.0, FREE_TAU_S = 40;
 
 /** Per-vertex (axle x, axle y, tyre radius; 0 = not a wheel) in model units, or null. pos: xyz, extra: vec4 (x = zone + role). */
@@ -68,8 +69,8 @@ export function stepFans(traffic, dt) {
     d.fanP += F.n[0] * RPM * dt; d.fanS += F.n[1] * RPM * dt; d.n1P = F.n[0]; d.n1S = F.n[1];
   }
 }
-/** Wrap the engine's update and hand the renderer the finders. */
-export function installWheelSpin(traffic, aircraftRenderer, { wheels = true, fans = false } = {}) {
+/** Wrap the engine's update and hand the renderer the finders (the renderer itself is made later). */
+export function installWheelSpin(traffic, { wheels = true, fans = false } = {}) {
   const up = traffic.update.bind(traffic); traffic.update = (now, dt) => { const r = up(now, dt); if (wheels) stepWheels(traffic, dt); if (fans) stepFans(traffic, dt); return r; };
-  if (!aircraftRenderer) return; if (wheels) aircraftRenderer.wheels = findWheels; if (fans) aircraftRenderer.fans = findFans;
+  if (wheels) SPIN.wheels = findWheels; if (fans) SPIN.fans = findFans;
 }

@@ -88,7 +88,7 @@ exact sub-frame time (no millisecond clock).
 Exposure is fixed per shot or `ev_group` (cuts between shots of one group do not jump). `light` fixes the sun and sky of a shot to one
 instant (time-lapse shots without flicker); without it they follow the recorded clock.
 
-Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 8), whatever the camera does.
+Turning parts: with `wheelspin` / `fanspin` a frame in which a tyre or a fan disc is large gets more copies (tyres up to 12, fans 9), whatever the camera does.
 
 The first frames after a cut or a resumed chunk: 12 renders (`PREROLL`) of the frames before it, not written, fill the temporal anti-aliasing; they are
 averaged evenly (1, 1/2, 1/3 ... 1/20; `browser.mjs filmThree`), so a seam between two chunks has the same picture as an uninterrupted render to within

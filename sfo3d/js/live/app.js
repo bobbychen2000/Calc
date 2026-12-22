@@ -331,7 +331,7 @@ export async function startApp(cfg) {
   const restBridges = (() => { try { return restBridgeField(world.gates, gateSys, GROUND_Y); } catch (e) { console.warn('bridge solids', e); return null; } })();
   const physics = new GroundPhysics({ paved: pavedMask, building: buildingAt, net: traffic.net, bridges: restBridges });
   if (new URLSearchParams(location.search).has('pushtug')) (await import('../anim/pushtug.js')).installPushTug(traffic, gateSys, new URLSearchParams(location.search).get('pushtugfrom'));   // off by default (film renderer)
-  { const q = new URLSearchParams(location.search), wheels = q.has('wheelspin'), fans = q.has('fanspin'); if (wheels || fans) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, R.acr, { wheels, fans }); }   // off by default (film renderer)
+  { const q = new URLSearchParams(location.search), wheels = q.has('wheelspin'), fans = q.has('fanspin'); if (wheels || fans) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, { wheels, fans }); }   // off by default (film renderer)
   traffic.restBridgeAt = restBridges;   // (traffic.js fusInRestBridge: no rest pose accepted past a stop inside a bridge)
   // (close-out round 3 fix round 2, verifier v4: the docked / moving bridges' CURRENT solids, for traffic.js ctlGround's bridge
   // veto -- a moving body never enters another stand's docked tunnel; ground.js liveBridges, the harness sets the same)
