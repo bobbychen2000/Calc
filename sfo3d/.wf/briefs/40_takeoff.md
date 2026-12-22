@@ -49,3 +49,8 @@ Known flaw to fix for it: the registration painted on the 787 livery is N61115, 
 - FOUND in the pilot's `roll` frames and in `detA/roll` (22 Dec): the push-back tug stood at the nose at 156 kt. Cause: after the drive-off `tr._tug` was deleted and `?pushtugfrom`
   coupled a new one. Fixed on the session branch (`js/anim/pushtug.js`, test `node tools/trailer/takeoff/test/tug.mjs`); it reaches you with the merge. Lesson for every still and
   animatic frame: look at the whole picture for things that cannot be (tug, stairs, bridges, vehicles on the runway, other aircraft through each other), not only at the hero.
+- 22 Dec, 10:55Z: the clouds are merged too (7902b0b2 on `claude/sfo-live-3d-handoff-er667m`), with the white balance and the exposure target following the light that is drawn. The scene is now
+  complete: merge that branch into yours first (it merges clean), then probe and meter anew; stills and exposures from before that commit do not count. The day now has thin high cloud,
+  deep shadows and a warm-neutral white; the Sun stands at about 32 deg in the south (azimuth about 200). Large dense cirrus patches can look like an even white: prefer framings with streaks or blue in them.
+- `tools/trailer/takeoff/farm.mjs` (on the session branch) spreads the final render over several machines. You do not run it: finish shot list, cards, music, animatic and exposures (`ev.json`), and say in
+  your report which commit, shot list and `--budget` the final render has to use.
