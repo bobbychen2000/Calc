@@ -32,6 +32,7 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 - **N2639U** in the Globe paint on 8 Nov 2026: photograph of 24 May 2026, plus a forum post of February 2026 that the 777-300ERs are not due for repainting. Stays `inf`.
 - Arrival film, closing notes: the sentence about flaps and spoilers.
 - `docs/AIRCRAFT_COMPONENTS.md`: state line, "(lane)" marks. `docs/shared_parts/README.md`: state.
+- 787, leading edge at the wing root: a black polygon with corners (seen from the front quarter, before and after wf/engines). Landing light behind glass? Compare with a photograph and draw it so.
 - 737-800: open cockpit windows closed? (wf/cockpit)
 
 ## Checks (run in parallel where they do not need the render lock; all must pass or be listed with a reason)
