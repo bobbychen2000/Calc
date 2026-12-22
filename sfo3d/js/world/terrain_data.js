@@ -48,7 +48,7 @@ export async function loadTerrain(opts = {}) {
   const read = opts.read || (async (name) => { const r = await fetch(base + name + ext); if (!r.ok) throw new Error(name + ': HTTP ' + r.status); return await r.arrayBuffer(); });
   const get = async (name, optional) => { try { return await parseTerrainFile(await read(name)); } catch (e) { if (!optional) throw e; console.warn('terrain:', e.message || e); return null; } };
   try {
-    const [height, lod, cover, roads, land, city] = await Promise.all([get('height_' + set), get('lod'), get('cover_' + set, true), get('roads', true), opts.land && typeof createImageBitmap !== 'undefined' ? loadLand(base, opts.tier || 'high') : null, opts.land && set === 'hi' ? get('city', true) : null]);
-    return { tier: opts.tier || 'high', height, lod, cover, roads, land, city };
+    const [height, lod, cover, roads, land, city, traffic] = await Promise.all([get('height_' + set), get('lod'), get('cover_' + set, true), get('roads', true), opts.land && typeof createImageBitmap !== 'undefined' ? loadLand(base, opts.tier || 'high') : null, opts.land && set === 'hi' ? get('city', true) : null, opts.land && set === 'hi' ? get('traffic', true) : null]);
+    return { tier: opts.tier || 'high', height, lod, cover, roads, land, city, traffic };   // (traffic: vehicles on the freeways, js/three/roadtraffic.js)
   } catch (e) { console.error('terrain data not loaded, flat coast instead:', e); return null; }
 }

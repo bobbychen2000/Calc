@@ -108,6 +108,6 @@ export function buildRoads(file, terrain, opts = {}) {
 // js/three/roads.js (prog 'road'), the WebGL2 renderer with the object program (no lane lines)
 export function roadItems(terrain, Mesh, three) {
   if (!terrain.data || !terrain.data.roads) return [];
-  const B = buildRoads(terrain.data.roads, terrain, { legacy: !three }); terrain.decks = { at: B.at }; terrain.roadStats = B.stats; const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const B = buildRoads(terrain.data.roads, terrain, { legacy: !three }); terrain.decks = { at: B.at }; terrain.roadStats = B.stats; terrain.roadRaw = B.raw; const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   return [...B.ribbons.map(d => ({ mesh: new Mesh(d), prog: three ? 'road' : 'obj', model: I4, bbox: d.bbox, castShadow: false, polyOffset: [-1, -2], uniforms: { uEmissiveBoost: 1 }, road: 1 })), ...B.structures.map(d => ({ mesh: new Mesh(d), prog: 'obj', model: I4, bbox: d.bbox, castShadow: true, uniforms: { uEmissiveBoost: 1 }, road: 2 }))];
 }
