@@ -66,7 +66,7 @@ if (run('A-EXP')) {
     const k = cal.k;
     let row = { id: p.id, sunEl: +st.sun.el.toFixed(2), c171ClearLux: +cal.c171Lux.toPrecision(4), modelLux: +cal.modelLux.toPrecision(4), k: k == null ? null : +k.toFixed(3) };
     if (k != null) {
-      const L = SM.modelLight(st.sun.dir, 21e-6, 20 * k); const C = SM.cloudAdjust(L, st);
+      const L = SM.modelLight(st.sun.dir, cal.mie, 20 * k); const C = SM.cloudAdjust(L, st);
       row.renderedGhiLux = +(C.ghi * SM.LUX_PER_UNIT).toPrecision(4); row.c171Lux = +st.natural.E.toPrecision(4);
       row.err = +(row.renderedGhiLux / (st.natural.E - st.natural.moon - 0.0005 / st.natural.D) - 1).toFixed(4);
     }

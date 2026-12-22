@@ -24,7 +24,7 @@ inp += ['-loop', '1', '-t', f'{END}', '-framerate', '24', '-i', f'{TR}/end.png',
         '-loop', '1', '-framerate', '24', '-t', f'{total:.3f}', '-i', f'{TR}/credit.png']
 iE, iT, iC = n, n + 1, n + 2; cards = [c for c in range(1, 8) if c in chs]
 for c in cards: inp += ['-loop', '1', '-framerate', '24', '-t', f'{total:.3f}', '-i', f'{L}/cards/ch{c}.png']
-for i in range(n): fc.append(f'[{i}:v]settb=AVTB,fps=24,format=yuv420p,setsar=1,eq=contrast=1.05:saturation=1.08[v{i}]')
+for i in range(n): fc.append(f'[{i}:v]settb=AVTB,fps=24,format=yuv420p,setsar=1,eq=contrast=1.05[v{i}]')
 fc.append(f'[{iE}:v]scale=1920:1080,format=yuv420p,setsar=1,settb=AVTB,fps=24[vE]')
 cur, acc = 'v0', ds[0]
 for i in range(1, n):

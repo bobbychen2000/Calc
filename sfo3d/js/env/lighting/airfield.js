@@ -38,9 +38,10 @@ import { beamOf, beamFactor, papiWhite, papiCd, visibilityFactor, flashGain, lam
 // one σ field for the scene fog and the lights (spec §4.10; review truth1-3 / look1-2): the renderer's slabs (BKN at its
 // mean transmittance, the VV obscuration, the lowest slab's horizontal structure) and the same optical depth
 import { renderSlabs, slabTau } from '../atmo/sky_model.js';
+import { DEFAULT_AIR } from '../atmo/clear_day.js';
 
 const DEG = Math.PI / 180, FT = 0.3048;
-export const SIGMA_CLEAR_AIR = 3.3e-5;          // = js/env/state.js SIGMA_CLEAR (clear air of the sky model, spec §4.10, M)
+export const SIGMA_CLEAR_AIR = DEFAULT_AIR.sigma; // = js/env/state.js SIGMA_CLEAR (median clear day, js/env/atmo/clear_day.js; fallback without slabs)
 export const DAY_GAIN = 30;                     // I (header)
 export const K_CD = 1.0;                        // I (46F §3.3: average up to 3× the minimum)
 export const ALS_PROVISIONAL_CD = { W: 10000, R: 2000, G: 3200 };   // I on NV (header)

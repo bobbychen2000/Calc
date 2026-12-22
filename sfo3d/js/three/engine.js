@@ -1,7 +1,7 @@
 // Renderer core for live3.html: three.js r186 WebGPURenderer (WebGPU where the browser has it, automatic WebGL 2
 // fallback), camera, sun with cascaded shadow maps, apron floodlight field (js/three/flood.js), and the TSL post chain:
 //   high/medium: depth+normal+velocity pre-pass -> GTAO (fed into the ambient term via builtinAOContext) -> lit pass
-//                -> TRAA (MSAA off) -> + light sprites (own pass, after TRAA) -> exposure -> bloom -> AgX + look -> grade
+//                -> TRAA (MSAA off) -> + light sprites (own pass, after TRAA) -> exposure + white balance -> bloom -> AgX + look -> grade
 //   low (phones): one pass with MRT (colour, normal, velocity) -> half-resolution GTAO applied to the colour -> TRAA
 //                -> the same sprite / bloom / AgX / grade chain (bloom at a lower resolution)
 // Decisions and their sources: docs/research/engine.md (verified), docs/research/engine_impl.md (this port).
@@ -116,7 +116,8 @@ class AODenoiseNode extends THREE.TempNode {
 // so channel ratios are kept (per channel, contrast 1.8 raised every ratio to the power 1.8: open shade with scene B/R
 // 1.9 came out at display B/R 4.6, navy; sunlit paint was pushed onto the shoulder and went pastel). The look saturation
 // is sat.lo up to grey and rises to sat.hi on the shoulder (AgX's path to white desaturates bright colours: sunlit
-// Federal Yellow and the red equipment boxes). tools/build3/grade_hdr.py applies the identical transform offline.
+// Federal Yellow and the red equipment boxes). tools/build3/grade_hdr.py applies the same transform offline, without the
+// blue-hue step of environment_impl.md §9.4; tools/env/display.mjs is the JS mirror with it.
 const SRGB_TO_2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
 const REC2020_TO_SRGB = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
 const AGX_IN = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
@@ -125,7 +126,7 @@ const AGX_MIN = -12.47393, AGX_MAX = 4.026069, AGX_GREY = (Math.log2(0.18) - AGX
 const agxContrast = (x) => { const x2 = x.mul(x), x4 = x2.mul(x2); return x4.mul(x2).mul(15.5).sub(x4.mul(x).mul(40.14)).add(x4.mul(31.96)).sub(x2.mul(x).mul(6.868)).add(x2.mul(0.4298)).add(x.mul(0.1191)).sub(0.00232); };
 export function agxLook(color, look) {
   return Fn(() => {
-    const c2 = SRGB_TO_2020.mul(color);
+    const src = vec3(color).toVar(), c2 = SRGB_TO_2020.mul(src);
     const c = max(AGX_IN.mul(c2), vec3(1e-10));
     const lg = log2(c).sub(AGX_MIN).div(AGX_MAX - AGX_MIN);
     const lY = log2(max(dot(c2, vec3(0.2627, 0.6780, 0.0593)), 1e-10)).sub(AGX_MIN).div(AGX_MAX - AGX_MIN);
@@ -135,7 +136,17 @@ export function agxLook(color, look) {
     const s = agxContrast(x).toVar();
     const l = dot(s, vec3(0.2126, 0.7152, 0.0722)); s.assign(max(mix(vec3(l), s, k), vec3(0.0)));
     const o = pow(max(AGX_OUT.mul(s), vec3(0.0)), vec3(2.2));
-    return clamp(REC2020_TO_SRGB.mul(o), 0.0, 1.0);
+    const d = clamp(REC2020_TO_SRGB.mul(o), 0.0, 1.0).toVar();
+    if (look.hue == null) return d;
+    // blues keep part of their hue: a per-channel curve compresses the largest channel most, so blue drifts to cyan as it gets
+    // brighter (sunlit United blue, hue 207, displayed at 200; the sky aloft at 208-211). For colours with B > G > R the green
+    // channel moves the fraction look.hue toward its place between R and B in the scene colour, half of the luminance change made
+    // up; the step fades out toward cyan, magenta and grey, so no contour appears in a sky gradient. Warm colours are untouched
+    // (their drift toward yellow is the look of a low Sun)
+    const bg = src.b.sub(src.g).div(max(src.b, 1e-6)), gr = src.g.sub(src.r).div(max(src.b, 1e-6));
+    const w = smoothstep(0.0, 0.15, bg).mul(smoothstep(0.0, 0.15, gr)).mul(look.hue);
+    const e = vec3(d.r, mix(d.g, mix(d.r, d.b, gr.div(max(bg.add(gr), 1e-6))), w), d.b);
+    return clamp(e.mul(mix(float(1.0), luminance(d).div(max(luminance(e), 1e-6)), 0.5)), 0.0, 1.0);
   })();
 }
 
@@ -330,7 +341,10 @@ export class Engine {
       // detail span 0.05-0.5. No sharpening below a 0.01 range, full above 0.03.
       const gate = smoothstep(0.01, 0.03, mx.sub(mn));
       const wgt = amp.mul(gate).mul(float(-1.0).div(mix(8.0, 5.0, this.casAmount)));
-      hdr = vec4(max(cC.rgb.add(cN.rgb.add(cS.rgb).add(cE.rgb).add(cW.rgb).mul(wgt)).div(wgt.mul(4.0).add(1.0)), vec3(0.0)), 1.0);
+      // clamped to the range of the five taps: next to the Sun's disc (1e5 x its surroundings) the negative lobe left a dark
+      // ring (environment_impl.md §9); ordinary edges move by less than the taps' range and keep their sharpening
+      const lo = min(cC.rgb, min(min(cN.rgb, cS.rgb), min(cE.rgb, cW.rgb))), hi = max(cC.rgb, max(max(cN.rgb, cS.rgb), max(cE.rgb, cW.rgb)));
+      hdr = vec4(clamp(cC.rgb.add(cN.rgb.add(cS.rgb).add(cE.rgb).add(cW.rgb).mul(wgt)).div(wgt.mul(4.0).add(1.0)), lo, hi), 1.0);
     }
     // light sprites after TRAA (review round 1: a 1-frame strobe flash kept ~3-5 % of its energy through TRAA's history
     // weighting, and sprites on moving aircraft took the velocity of the background behind them)
@@ -346,9 +360,12 @@ export class Engine {
     this.meter = TSL.rtt(vec4(luminance(hdr), TSL.select(vzM.lessThan(this.meterFar.mul(-0.9)), float(1.0), float(0.0)), 0.0, 1.0), 64, 36, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false });
     this.meter.name = 'meter';
     // exposure (was renderer.toneMappingExposure inside the output transform)
-    const exposed = hdr.mul(this.expo);
+    // white balance (js/env/white_balance.js; renderer3 sets it per frame): rows of a linear-sRGB matrix, after the metering;
+    // negative values of saturated colours are cut
+    const wb = this.wb = uniform(new THREE.Matrix3()); const ex0 = hdr.mul(this.expo);
+    const exposed = max(TSL.mul(wb, ex0), vec3(0.0)).toVar();
     let final = exposed;
-    this.grade = { sat: uniform(1.0), contrast: uniform(1.6), lookSatLo: uniform(1.0), lookSat: uniform(1.8), // tools/build3/grade_hdr.py, engine_impl.md §4.4
+    this.grade = { sat: uniform(1.0), contrast: uniform(1.6), lookSatLo: uniform(1.0), lookSat: uniform(1.8), lookHue: uniform(0.4), // tools/build3/grade_hdr.py, engine_impl.md §4.4
       vignette: uniform(0.18), grain: uniform(0.0), time: uniform(0) };
     if (Q.bloom) {
       // bloom in exposed (display-referred) units, so the threshold means the same by day and by night (review round
@@ -366,7 +383,7 @@ export class Engine {
     // ordered dither (+/- 0.5/255) and optional grain (old FINAL_FS), so gradients in sky and fog do not band
     pipe.outputColorTransform = false;
     const G = this.grade;
-    const tm = agxLook(final, { contrast: G.contrast, sat: G.lookSat, satLo: G.lookSatLo });
+    const tm = agxLook(final, { contrast: G.contrast, sat: G.lookSat, satLo: G.lookSatLo, hue: G.lookHue });
     const graded = clamp(saturation(tm, G.sat), 0.0, 1.0);
     const d = screenUV.sub(0.5); const r2 = dot(d, d);
     const vig = graded.mul(float(1.0).sub(G.vignette.mul(smoothstep(0.15, 0.85, r2.mul(1.6)))));

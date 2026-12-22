@@ -26,4 +26,6 @@ run "review round 2 regressions" node --no-warnings tools/env/test_review2.mjs
 # close-out round 3 (env): FAA 8400.9 runway-use limits, day incident exposure bound, position-light lens, NAIP shoreline foam,
 # retired pavement in the lighting spec
 run "close-out round 3 regressions" node --no-warnings tools/env/test_c3.mjs
+# light and colour pass (environment_impl.md 9): sky hue, white balance, clear-day visual range, haze, probe, paint, licences
+run "light and colour (A-SKY, A-WB, A-VIS, A-PLUME, A-MOONV, A-PROBE, A-PAINT, A-LIC)" node --no-warnings tools/env/test_light.mjs
 exit $rc
