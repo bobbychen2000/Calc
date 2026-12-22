@@ -48,6 +48,12 @@ function split(P, f) {
   }
   return { in: A.length > 2 ? A : null, out: B.length > 2 ? B : null, cut: C.length === 2 ? C : null };
 }
+// halve a polygon until `test` (piece, plan size, depth) says what each piece is: [[piece, value]]; halves of one value stay one piece
+function pick(R, test, depth = 0) {
+  if (!R || area(R) < 1e-7) return []; const [x0, x1, z0, z1] = plan(R), v = test(R, Math.max(x1 - x0, z1 - z0), depth); if (v !== null) return [[R, v]];
+  const h = z1 - z0 > 2 * (x1 - x0) ? split(R, p => p[2] - (z0 + z1) / 2) : split(R, p => p[0] - (x0 + x1) / 2), A = pick(h.in, test, depth + 1), B = pick(h.out, test, depth + 1), a = A.concat(B);
+  return A.length < 2 && B.length < 2 && (a.length < 2 || a[0][1] === a[1][1]) && a.length ? [[R, a[0][1]]] : a;
+}
 const area = (P) => { let x = 0, y = 0, z = 0; for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1]; const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; x += u[1] * v[2] - u[2] * v[1]; y += u[2] * v[0] - u[0] * v[2]; z += u[0] * v[1] - u[1] * v[0]; } return Math.hypot(x, y, z) / 2; };
 const mid = (P) => { const m = [0, 0, 0, 0, 0, 0]; for (const p of P) for (let k = 0; k < 6; k++) m[k] += p[k] / P.length; return m; };
 
@@ -152,13 +158,11 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
     const probe = (R) => { const c = mid(R), o = [c]; for (const p of R) o.push([lerp(c[0], p[0], 0.6), lerp(c[1], p[1], 0.6), lerp(c[2], p[2], 0.6)]); return o; };
     const onSkin = (R, up) => { const q = probe(R); let k = 0; for (const p of q) { const v = up ? skin.top(p[0], p[2]) : skin.bot(p[0], p[2]); if (v !== null && Math.abs(v - p[1]) < 0.003) k++; } return k > q.length / 2; };
     // the pieces of R that are outer skin (`either`: on the upper or the lower side) to `yes`, the others to `no`; a face that is partly covered is halved until it is one or the other
-    const sift = (R, up, either, yes, no = null, depth = 0) => {
-      if (!R || area(R) < 1e-7) return; const q = probe(R); let k = 0, near = 0; for (const p of q) { const a = skin.top(p[0], p[2]), b = skin.bot(p[0], p[2]); if (up && a !== null && a - p[1] < 0.06 && (b === null || p[1] - b > a - p[1])) near++; if (either && a !== null && b !== null && a - b < 0.07) k++; else if ((either || up) && a !== null && Math.abs(a - p[1]) < 0.003) k++; else if ((either || !up) && b !== null && Math.abs(b - p[1]) < 0.003) k++; }
-      if (k === q.length) return yes(R); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of R) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }
-      const big = Math.max(x1 - x0, z1 - z0); if (!k && either && near === q.length) return yes(R, true);   // (a sheet close under the skin shows in the joints between the panels: it rides along)
-      if (!k && (big < 0.4 || depth > 12)) return no && no(R);
-      if (depth > 12 || big < 0.05) return k ? yes(R) : no && no(R);
-      const h = z1 - z0 > 2 * (x1 - x0) ? split(R, p => p[2] - (z0 + z1) / 2) : split(R, p => p[0] - (x0 + x1) / 2); sift(h.in, up, either, yes, no, depth + 1); sift(h.out, up, either, yes, no, depth + 1); };
+    const sift = (R, up, either, yes, no = null) => {
+      for (const [Q, v] of pick(R, (R, big, depth) => {
+        const q = probe(R); let k = 0, near = 0; for (const p of q) { const a = skin.top(p[0], p[2]), b = skin.bot(p[0], p[2]); if (up && a !== null && a - p[1] < 0.06 && (b === null || p[1] - b > a - p[1])) near++; if (either && a !== null && b !== null && a - b < 0.07) k++; else if ((either || up) && a !== null && Math.abs(a - p[1]) < 0.003) k++; else if ((either || !up) && b !== null && Math.abs(b - p[1]) < 0.003) k++; }
+        if (k === q.length) return 1; if (!k && either && near === q.length) return 2;   // (a sheet close under the skin shows in the joints between the panels: it rides along)
+        return !k && (big < 0.4 || depth > 12) ? 0 : depth > 12 || big < 0.05 ? (k ? 1 : 0) : null; })) if (v) yes(Q, v === 2); else if (no) no(Q); };
     const upper = (R) => { let s = 0; const n = mid(R)[4]; for (const p of probe(R)) { const a = skin.top(p[0], p[2]), b = skin.bot(p[0], p[2]); if (a !== null && b !== null) s += (p[1] - b) - (a - p[1]); } return Math.abs(s) < 0.004 * R.length ? n >= 0 : s > 0; };
     let work = own.map(T => ({ P: [T[0], T[1], T[2]], m: triMat[T.t], s: 0, t: T.t, whole: true }));
     const made = [];                                                    // new faces { P, m, s, z }: never cut again
@@ -259,7 +263,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const S = e.id = surf({ el: e, cls: 'spoiler' }); const next = [], edH = [], n = e.n || 1;
       // panels that the model has as slabs of their own, laid on the skin: they move with the skin under them (which goes where the two are one plane, at the hinge)
       const mine = (T) => { const B = W.box.get(W.part[T.t]), x = (B[0] + B[3]) / 2, z = Math.abs(B[2] + B[5]) / 2; return z >= za && z <= zb && x <= xH(z) + 0.4 && x >= xU(z) - 0.8; }; const slab = plates.filter(T => !gone[T.t] && mine(T)), over = slab.length ? new Skin(slab) : null;
-      const bare = (R, yes, depth = 0) => { if (!R || area(R) < 1e-7) return; if (!over) return yes(R); const q = probe(R); let k = 0; for (const p of q) { const y = over.hit(p[0], p[2], true); if (y !== null && y - p[1] < 0.005) k++; } if (!k) return yes(R); if (k === q.length) return; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of R) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); } if (depth > 7 || Math.max(x1 - x0, z1 - z0) < 0.03) return k * 2 < q.length && yes(R); const h = z1 - z0 > 2 * (x1 - x0) ? split(R, p => p[2] - (z0 + z1) / 2) : split(R, p => p[0] - (x0 + x1) / 2); bare(h.in, yes, depth + 1); bare(h.out, yes, depth + 1); };
+      const bare = (R, yes) => { if (!over) return yes(R); for (const [Q, v] of pick(R, (R, big, depth) => { const q = probe(R); let k = 0; for (const p of q) { const y = over.hit(p[0], p[2], true); if (y !== null && y - p[1] < 0.005) k++; } return !k ? 1 : k === q.length && big < 0.15 ? 0 : depth > 14 || big < 0.03 ? (k * 2 < q.length ? 1 : 0) : null; })) if (v) yes(Q); };
       for (const w of work) {
         if (w.s) { next.push(w); continue; } const P = w.P; let z0 = 1e9, z1 = -1e9, x0 = 1e9, x1 = -1e9; for (const p of P) { z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
         if (z1 <= za || z0 >= zb || x0 > Math.max(xH(za), xH(zb)) || x1 < Math.min(xU(za), xU(zb))) { next.push(w); continue; }
@@ -268,7 +272,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const h = split(b.in, p => xH(p[2]) - p[0]); if (!h.in || area(h.in) < 1e-7) { next.push(w); continue; }
         const c = mid(h.in), t = skin.top(c[0], c[2]), bo = skin.bot(c[0], c[2]); if (t === null || (bo !== null && c[1] - bo < t - c[1])) { next.push(w); continue; }   // the lower half: not here
         keep(a.out); keep(b.out); keep(h.out); const lim = c[4] > 0.3 ? 0.06 : 0.012; let n = 0;      // (faces inside: gone)
-        const outer = (R, depth = 0) => { if (!R || area(R) < 1e-7) return; const c = mid(R), t = skin.top(c[0], c[2]); if (t === null || t - c[1] <= lim) { n++; return bare(R, Q => keep(Q, S)); } const [x0, x1, z0, z1] = plan(R); if (depth > 9 || Math.max(x1 - x0, z1 - z0) < 0.3) return; const q = z1 - z0 > 2 * (x1 - x0) ? split(R, p => p[2] - (z0 + z1) / 2) : split(R, p => p[0] - (x0 + x1) / 2); outer(q.in, depth + 1); outer(q.out, depth + 1); };
+        const outer = (R) => { for (const [Q, v] of pick(R, (R, big, depth) => { const c = mid(R), t = skin.top(c[0], c[2]); return t === null || t - c[1] <= lim ? 1 : depth > 12 || big < 0.08 ? 0 : null; })) if (v) { n++; bare(Q, P => keep(P, S)); } };
         if (t - c[1] <= lim) { n++; bare(h.in, R => keep(R, S)); } else outer(h.in); if (h.cut && n) edH.push({ a: h.cut[0], b: h.cut[1], m: w.m });
       }
       work = next;
