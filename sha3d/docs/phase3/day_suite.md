@@ -1,48 +1,50 @@
 # Phase 3 P3-C2: the day suite
 
-Package P3-C2 of `docs/phase3/design.md` (§5, §7.2). It judges the whole simulator: it runs days, looks at what `stateAt`, `events`,
-`runway` and the trajectories really show, and applies the rules of §5 with its own geometry. All results are inferred traffic
-(`src: 'inf'`); nothing here names a flight.
+Package P3-C2 of `docs/phase3/design.md` (§5, §7.2). It runs whole days, looks at what `stateAt`, `events`, `runway` and the
+trajectories really show, and applies the rules of §5 with its own geometry. All traffic is inferred (`src: 'inf'`); nothing here names a flight.
 
-| File (sha3d/) | What |
-|---|---|
-| `tools/sim/test_day.mjs` | the checks and the driver |
-| `tools/sim/fixture_sim.mjs` | the days, the test weather, the planted faults |
-| `tools/sim/pave.mjs` | the drawn pavement as a point test, and its comparison with the page |
-| `tools/sim/day_report.mjs` | tables, findings and the two plots from the results |
+`tools/sim/`: `test_day.mjs` (checks, planted faults, driver), `fixture_sim.mjs` (days, test weather, hand-made movements), `pave.mjs` (the drawn pavement as a
+point test, its known gaps), `day_report.mjs` (tables, findings, plots).
 
 ```bash
-node tools/sim/test_day.mjs                      # all days, two workers: 2 min 40 s to 4 min here, by the load
-node tools/sim/test_day.mjs 2026-11-20           # one day: 30-45 s;  quick 2026-11-20: 20 s;  planted | cost: that part only
+node tools/sim/test_day.mjs                      # all days, two workers
+node tools/sim/test_day.mjs 2026-11-20           # planted faults and one day;  quick <day>: without second run and 0.1 s part;  planted;  cost
+node tools/sim/test_day.mjs [...] --root=/path/to/other/checkout    # judges that checkout's js, data and models (or SIM_ROOT=...)
 node tools/sim/test_day.mjs 2026-11-13:intowind  # a snapshot day with the other runway rule (7 switches)
-node tools/sim/day_report.mjs [findings | plots] # tables; every example of a failed row; the plots
+node tools/sim/day_report.mjs [findings | plots] # every row by day, changed targets, night list; every example of a failed row; the plots
 SOFTGL=1 node livetest.mjs tools/sim/pave.mjs    # pave.mjs against SHA.qa.pavedVec in the page (8 s, no render)
 ```
 
----
-
 ## 0. Current state
 
-Final run 2026-12-21 22:56-22:59Z, after `js/sim` had not changed for 21 min, 159 s: **362 pass, 58 fail, 12 known fail** on ten days
-(41-45 rows a day). Tested `js/sim` (sha256): alloc 87547f8880c2, bodies 24339ddf43b1, notam 9fad74eebc38, path 8ce5db486129, perf
-9e60f52cd0bc, plan 8b95f5261019, resv 16bf8dee50d4, router 166b34e05ca5, runway 0eaf1aa2e304, sched 81ff25eb0956, sim 54614bc9ccc1,
-traj bc86842abecb.
+Run of 2026-12-22 on the merged simulator (scheduler and movement fixes of the second round, `schedule.md` §8, `movement.md` round 6): **535 pass, 39 fail,
+22 known fail, 51 info** on ten days (53-56 rows a day), 91 planted-fault and control rows and three cost rows. Before the merge (827a9e0) the same suite gave
+479 / 95 / 22 / 51. `night`, `crossing`, `follow`, `lowvis`, `yawStep`, `steerRate`, `noseLeap` and `bodySwing` failed then and pass on every day now.
 
-The 58 fails are eight rows, most of them on every day:
+Time: 244 s with two workers on the shared machine (463 s of CPU, load about 8); target 4 min.
+
+The failures are five rows:
 
 | Row | Days | What | For |
 |---|---|---|---|
-| `crossing` | 3 of 10, one case each | a departure enters 18L/36R at H4 1.6-2 s before the tail of a landing that leaves at A2 has passed it | C1 (§3.1) |
-| `follow` | 8 of 10 | 1-3 pairs a day follow closer than 60 m (smallest 42.5 m, at 4-8 m/s, for 1-6 s) | C1 or the target (§3.2) |
-| `lowvis` | fog test day | 8 finals begin after the fog report has arrived; all were decided before it | C1 (§3.3) |
-| `wing` | all | 5-22 passes a day closer than 4.5 / 7.5 m to a parked aircraft outside the 25 stand pairs built closer; smallest 2.75 m at 224 beside 225 | stands / B (§3.4) |
-| `pavement` | all | 0.02-0.05 % of the wheel samples off the drawn pavement, at three places of the east apron | pavement data (§3.5) |
-| `rot`, `rotNarrow` | all; 8 of 10 | 71-87 % of the narrow-bodies clear 18L/36R within 50 s when most landings are on 36R (99 % on 18L) | B (§3.6) |
-| `hours` | 8 of 8 | 5-12 of 48 hourly counts outside ±10 % | the target cannot be met (§3.7) |
+| `taxisep` | the local 12 Nov, one case | an aircraft has just stopped on 235 when the one on 236 begins its push: 5.16 m, the distance of the two stands as they are built. 0 on the nine public days | stand data |
+| `wing` | all | 6-18 passes a day closer than 4.5 / 7.5 m to a parked aircraft outside the 25 stand pairs built closer (§3.3) | stand data |
+| `pavement` | all | 20-43 wheel samples a day off the pavement at seven places outside the known gaps, at most 1.91 m (§3.4) | pavement data, movement |
+| `rot`, `rotNarrow` | all; 8 | 55-81 % of all landings, 71-87 % of the narrow-bodies clear 18L/36R within 50 s when most land on 36R (92-99 % with south flow); longest 66 s, 77 s in `closure` and `fog` | movement |
 
-Everything else of §5 passes on every day, among it: **no contact between two aircraft down to 0.1 s, no two moving aircraft closer
-than 10 m**, no runway incursion, no opposite take-offs or corridor conflicts at a switch, no jump at any phase change, 0 double
-occupied stands, same hashes on a second run.
+The scheduler asks for 11.2 m between the outlines of two moving aircraft where the rule is 10 m, because the drawn models stand out of the outlines of `types.js` by up to
+1.2 m (sharklets, wing position).
+
+Known and accepted: commit time and memory (schedule.md §5), night-stoppers per side (plan.md D2), the three gaps in the pavement data (§3.4).
+Every other judged row passes on every day.
+
+**Three targets are not those of the design** (lead decisions 2026-12-21); test and report say "changed from the design" with each:
+
+| Row | Design §5 / §4.6 | Used |
+|---|---|---|
+| `standGap` | 10 min between two aircraft at a stand, holds included | 10 min in the plan; as flown never both, and at least 2 min; gaps under 10 min are counted |
+| `hours95` | flown movements per hour within max(2, 10 %) of the profile with its delays | 95 % of 400 draws of the plan's own delays (the median draw has 13 of 48 hours outside), for the hours outside and the largest difference; information on the fog day |
+| `wakeHeavy` | 120 s behind any heavy | information (7-15 a day under 120 s, from 75 s, never closer than 8.1 km once both fly); lighter aircraft keep 120 s. CCAR-93TM-R5 art. 248 has no time minimum for the pair, art. 254 asks for 7.4 km by radar (read by the scheduler package, `schedule.md` §9; not here) |
 
 ## 1. Days
 
@@ -51,131 +53,105 @@ occupied stands, same hashes on a second run.
 | `2026-11-10`, `-12`, `-13`, `-14`, `-20` | public plans, weather observed (`data/sha_snapshot.js` `days[]`) |
 | `south` | plan of 15 Jul 2026, south flow all day, **test weather** |
 | `switch` | plan of 18 Nov 2026, switches at 09:48 and 20:48, **test weather** |
-| `closure` | plan of 17 Nov 2026 with 40-odd departures moved into 04:00-06:00 and 01:00-03:30 and late arrivals moved to 00:20-01:20: 52 movements start inside the F4551 / F4552 window; **test weather** |
+| `closure` | plan of 17 Nov 2026 with departures and late arrivals moved into the F4551 / F4552 window, **test weather** |
 | `fog` | plan of 16 Nov 2026, RVR 300-450 m in 07:00-08:59 and 13:00-13:29, **test weather** |
-| `oe:2026-11-12` | 12 Nov with the local overlay: counts only, nothing per flight is printed or stored; skipped with a line without the local tables |
+| `oe:2026-11-12` | 12 Nov with the local overlay: counts only, nothing per flight is printed or stored; skipped without the local tables |
 
-**Test weather is scripted, not observed** (reports end in `RMK TEST`): the Iowa archive the design names is not reachable from this
-sandbox, so its real summer day and real switch day could not be used. Not in the suite, run once: 13 Nov with the other runway
-rule (7 switches), the same rows pass and fail as on 13 Nov.
+Test weather is scripted (`RMK TEST`): the archive the design names is not reachable from this sandbox.
 
 ## 2. How it measures
 
-- **Aircraft** are the outlines of the drawn models: cuts through the `.sfom` meshes (fuselage, wing, tailplane, engines), not the
-  planform of `js/sim/bodies.js`. That table has the A330 wing tip 4.6 m, the A350 3.4 m and the A320 1.6 m too far aft (§4).
-- **Contacts**: a 1 s grid with a margin that cannot miss a pair (path of the outermost point of both), then 0.1 s, then 10 ms. Checked
-  against a plain search of `stateAt` at 0.25 s over two hours: 43 pairs under 10 m, none missed.
-- **The state**: about 19,000 `stateAt` calls a day against the trajectories (0 differences), 5,200-5,350 phase changes found to 1 ms.
-- **Runways**: axes, thresholds and the 90 m holding lines from `sha_airport.json`; times from the poses (nose tip, tail), not from the
-  scheduler. Tolerance 0.5 s where nose tip and nose gear differ.
-- **The checks are tested**: 18 planted faults (wing tips that touch for 0.2 s, jumps of 0.4-0.6 m and 2°, a roll 25 s after another,
-  a landing against a climb-out, ...) must each be found, and a clean morning must give none. Tried once by hand with altered inputs:
-  the stand, bridge, state, night and closure rows also fire (23 movements on closed lanes when the NOTAM is withheld).
-- **Not covered**: node against Chromium (package D, `jobs/traffic.mjs`); JavaScriptCore is untested. No planted fault exists for the
-  block, neighbour-stand and speed rows. The winglets and the fuselage taper are approximate (about 0.2 m).
+- **Aircraft** are the outlines of the drawn models: cuts through the `.sfom` meshes plus the sharklets and split tips the page adds. Row `outline`: span
+  within 0.1 m of what the page draws (every vertex; measured 0.00 m), and that within 0.1 m of `types.js` or the 0.5 % that the page's own fit
+  leaves (A332 / A333 +0.20 m, A359 −0.22 m, A321 −0.13 m). Not in the outline: parts up to 1 m behind the trailing edge in the middle of the wing.
+- **Contacts**: a 1 s grid with a margin that cannot miss a pair, then 0.1 s, then 10 ms; plan view only.
+- **What is drawn**: `stateAt` every 1.9 s of the whole day: who, as which type, at the pose of the trajectory or the stand. A fault of 2 s is seen.
+- **Motion** (0.1 s; pushes and standing aircraft 0.5 s): second difference of the reference point and main gear (`leap`, limit 0.2 m; a jump of J m
+  shows as J) and of the drawn nose gear (`noseLeap`); change of the yaw rate; steering rate of the nose wheel.
+- **`bodySwing`**: between two turning points of the heading the path has to turn the same way by as much (limit: 2° less), in the same order, within 3 wheelbases
+  + 10 m; one turn of the path explains one turn of the body. Only a turn that begins or ends with the push needs half of it, because there the
+  body stands off the path by the steering angle. Where the path itself wiggles, a swing shows less by that amount.
+- **Limits of the motion rows are inferred**: steering 30°/s (no published rate found; full lock in 2.5 s), yaw rate step 2°/s per 0.1 s (what 30°/s gives
+  an A320 at 7 m/s), swing 2° (about 1 m at the tail of an A321). An aircraft steered at 6°/s through two turns gives 0.24°/s, 6°/s and 0°.
+- **Night** (01:00-05:59): each movement must have been scheduled earlier; the plan's delay must be one of the inputs' bands; more than 5 min on top needs a cause.
+- **Lost landings**: `drawn` = diverted by the simulator: 0, but in `closure` and `fog`, where the suite must see the closed runway or the low visibility
+  itself. `leftOut` = by the plan: found by building the same day without the runway closures; each must be a landing delayed into the closure of 18L/36R
+  (design §2.5), and the plan's counts and the day total must agree.
+- **Neighbours**: the 136 pairs within 80 m that either stand names in the stand data. **Bridges**: every on-block at a bridge stand must be docked 20 s later.
+- **Pavement**: three places where the OSM polygons stop short even of the taxi centreline are counted apart (`paveGaps`); anywhere else the target is 0.
+- Every result file holds the hashes of all modules, data files and models it depends on; a change during a run is reported.
+- **Not covered**: node against Chromium (`jobs/traffic.mjs`); JavaScriptCore is untested.
 
-## 3. Results
+### Planted faults
 
-All rows: `node tools/sim/day_report.mjs`. **Target** as in design §5.
+Every judged row has a fault that it must find (76 faults), and 14 controls without a fault must pass; `planted:every` checks that no row is left out. Only the
+four timing rows have none (`stateCost`, `costPlan`, `costCommit`, `heap`). For the gaps the reviews found:
 
-| Check | Target | Measured (ten days) | |
-|---|---|---|---|
-| Every plan movement drawn | dropped 0, unplaced 0 | 0; diverted 0, but 12 in `closure` and 4 in `fog` | pass |
-| Scheduled counts | max(2, 10 %) an hour, ±2 % a day | 0 of 48 outside; 783-803 a day | pass |
-| Simulated counts | same, delays convolved | 5-12 of 48 outside, by up to 6.9 | **fail** §3.7 |
-| Night | only delayed movements; no landing under F4551 | 0-2 a night, all delayed; 0 landings | pass |
-| Stands | 0 double, exclusive, closed, misfit | 0; the plan keeps its 10 min buffer, as flown 76-107 gaps a day are shorter (smallest 136 s) | pass |
-| Night-stoppers ≤ 0.85 × usable | T1 41, T2 73 | T1 44-48, T2 80-86 | known: plan.md D2 |
-| Neighbouring stands, bridges | 0 together; undock lead kept | 0; 0 | pass |
-| Contacts | 0 | 0 moving / moving, 0 moving / parked | pass |
-| Pairs under 3 m; under 10 m | report | 0 moving / moving; 0-3 and 383-432 moving / parked | - |
-| Two moving aircraft | ≥ 10 m | none closer | pass |
-| Following gap above 2 m/s | ≥ 60 m | 0-3 of 6-14 pairs closer, smallest 42.5 m | **fail** §3.2 |
-| Blocks, boxes, lanes; two-way lanes | 0 shared | 0 of about 108,000 windows a day | pass |
-| Moving against parked | 4.5 / 7.5 m but 25 pairs | 5-22 closer elsewhere, smallest 2.75 m | **fail** §3.4 |
-| Runway strip | 0 incursions | 0 in 7,975 movements and 1,790 crossings | pass |
-| Crossing times | 10 s before, passed after | 3 cases | **fail** §3.1 |
-| Roll against the parallel landing | −40 / +10 s | 0 | pass |
-| Threshold spacing, wake; in trail | 5 km / 4-5 NM; 2.5 NM | 100 %; smallest 4,983 m (30 m tolerance), 4,631 m | pass |
-| Take-off spacing | 60 s; 120 s behind a heavy | smallest 62 s; lighter behind heavy always ≥ 120 s; **heavy behind heavy 7-15 a day under 120 s (from 75 s)** | pass (§3.8) |
-| Opposite take-offs, corridors | 0 | 0; at 7 switches the second enters the strip 107-191 s after the first has passed over it; corridor gap ≥ 120 s | pass |
-| End-around | rule of schedule.md §3 | 0 of about 220 passes a day | pass |
-| ROT | ≤ 50 s for 90 %, ≤ 70 s for all | 55-81 % within 50 s; longest 66 s, 77 s in `closure` and `fog` (B77W to the far end) | **fail** §3.6 |
-| Crossing wait | p90 ≤ 5 min | p90 0-93 s, longest 339 s | pass |
-| Runway ends follow R(t) | up to 20 min after a switch | 0 others; largest tail wind 4 m/s, in `switch` 6.9 m/s (15 movements on the old end above 10 kt while the scripted wind turns) | pass |
-| F4551 / F4552 window | 0 on closed lanes or runway | 0 of 52 movements; crossings only at H4 / H7 | pass |
-| Pavement, wheels | 0 off | 208-605 of 1.17-1.21 million samples a day | **fail** §3.5 |
-| Pavement, option A pushes | whole outline on | 0 of 37-50 pushes a day (5 cm tolerance) | pass |
-| Kinematics | speed, acceleration, radius, steps | 0 over; phase changes ≤ 0.01 m and 0.02° | pass |
-| Yaw | ≤ 20°/s | largest 13.5°/s; 370-430 movements a day above 12°/s | pass |
-| Determinism | same hashes, 50 states | second run in three jumps, then backwards: equal (12, 20 Nov, south, switch) | pass |
-| `stateAt`; plan build | 2 ms; 200 ms | 0.2-0.5 ms; 56 ms | pass |
-| Commit; memory | 300 ms; 40 MB | 5.1 s in a new process; 55 MB | known: schedule.md §5 |
+| | Gap | Now fires |
+|---|---|---|
+| V1 | a night movement before its schedule, or without a cause | departure of 06:09 rolling at 05:57; one of 00:30 flying at 02:00; one scheduled at 02:00 |
+| V2 | jumps sideways or backwards | 0.3 m sideways, 0.3 and 3 m backwards at 10 m/s; 0.3 m while standing and on a push |
+| V3 | lost landings | a landing diverted on a clear day; on the fog day in clear weather; 5 landings missing in the plan; 60 "diverted" by the plan's count |
+| V4 | outlines too narrow | without the added tips (1.0 m); every type 0.15 m too narrow (16 of 16) |
+| V5 | pavement row with counts only | a wheel 4.5 m off in mid-taxiway: instant, movement and place printed |
+| V6 | softer targets, not shown | gap of 90 s at a stand; stand entered 30 s too early; three hours of traffic an hour late |
+| V7 | jerky turns, swings | line and arc without transition (8.8°/s step, 228°/s steering); nose gear off its path at 3 m/s; body 4° the wrong way before a turn; 8° either way between two opposite turns, on a hand-made path and on 8 real ones |
+| V8 | wrong for seconds only | for 2 s: a taxiing aircraft hidden, a parked one hidden at 04:18, one drawn 200 m off, one drawn as another type |
+| V9 | capacity row allowed one aircraft too many | 50 aircraft on the 49 stands of T1 |
+| - | 5 of 136 neighbour pairs unchecked; a bridge that never docks | two pushes 20 s apart at each of the 136 pairs; one dock event missing, and all |
 
-### 3.1 Crossing at H4 behind a landing (C1)
-10 Nov 10:56:07 m:0159 behind m:0158; `closure` 17:14:04 m:0487 behind m:0477; `fog` 09:56:44 m:0106 behind m:0081. The landing leaves
-36R at A2 (route start 1,801 m); H4 lies at 1,804 m. For a station beyond the route start `passRel` in `sched.js` `itinArr` returns the
-start of the taxi-in instead of the time the tail is there, so the crossing is released 2 s (with the 30 m margin about 3.5 s) early.
+## 3. What fails
 
-### 3.2 Following gap (C1, or lead decision)
-The rule by blocks (free 5 s after the tail is 20 m past the end) allows 40-60 m at 5-8 m/s. Closest: 20 Nov 19:18:40, m:0589 behind
-m:0582, 42.5 m. With the other runway rule on 13 Nov the arrival for stand 262 closes to 16.7 m behind the departure that has just left
-it (08:29:02, m:0040 behind m:0045), both moving. The distance between outlines stays above 10 m.
+Every case with instant, movement and place: `day_report.mjs findings`. Ids are those of the public plans.
 
-### 3.3 Fog (C1)
-A landing is decided 20 min ahead and never again. When a report below 550 m arrives, the landings already decided still begin their
-finals: 8, up to 18 min after it. No November day has such a report.
+### 3.1 Fixed in the second round
+A departure entered 18L/36R at H4 1.6-2 s before the tail of a landing that leaves at A2 had passed; 8 finals began after a fog report; three departures planned after
+06:00 rolled before it; pairs followed each other at 42.5 m (16.7 m on `2026-11-13:intowind`); one aircraft stood 1,008 s on the taxiways; the body turned in steps
+(up to 23°/s within 0.1 s, nose wheel 922°/s) and swung 12-16° after pushes from 313 and 606. Causes and fixes: `schedule.md` §8, `movement.md` round 6. Now: 0 cases; largest
+change of the yaw rate 1.1°/s per 0.1 s, nose wheel 25°/s, swing 1.2°, no departure stops longer than 360 s on its way.
 
-### 3.4 Wing tips against parked aircraft (stand data, or B's lead-ins)
-87 passes outside the 25 pairs of stands.md §3 on the nine public days: **224 beside 225** (34, from 2.75 m: the lead-in of 224 passes the
-wing of 225, although the two stand 6-14 m apart), 268 / 267 (40, wide-bodies, from 5.3 m), 227 / 228 (6, from 4.26 m), 235 / 236 (4, 4.46 m, as
-close as they stand), 280 / 281 (2, 4.45 m), and one push from 607 that ends 2.83 m from an A332 on 606 (20 Nov 20:16, m:0635).
+### 3.2 Landings that do not come
+Diverted by the simulator: 2 landings in fog and the 2 departures of their aircraft; in `closure` 12 landings planned
+for 01:00-01:19. The plan leaves out 1 landing on 12, 13 and 14 Nov and `fog`, 2 on 20 Nov and `closure`, 3 on `switch`: scheduled 23:20-00:53, delayed
+to 01:00-02:07. The suite sees a cause for all 27.
 
-### 3.5 Pavement (Phase 1 data)
-Three places hold 94 % of the samples: near (280, −400) up to 7.8 m, (240, −800) up to 2.1 m, (240, −1000) up to 16.8 m: the junctions that
-movement.md §7 names (nodes 662, 473, 603, 464, 544), where the OSM polygons stop short. `pave.mjs` = the page's `pavedVec` on 10,000
-points (6,000 of them within 3 m of an edge): 0 differences.
+### 3.3 Stands: wing tips and neighbours
+108 passes on the nine public days: 268 / 267 (40, wide-bodies, from 5.3 m), **224 beside 225** (34, from 2.69 m: the lead-in of 224 passes the wing of 225),
+227 / 228 (20, from 4.25 m), 235 / 236 (10, from 4.36 m, mostly as close as they stand), 280 beside 281 (4, 4.45 m). All five are pairs of neighbours whose
+positions and headings come from OpenStreetMap; no other route or push can widen them (`movement.md` §7).
 
-### 3.6 Runway occupancy (B)
-movement.md gives 95 % within 50 s for narrow-bodies over all stands. In the days the exits 36R:B2 / A1 and the ±60 m touchdown spread weigh
-more: p50 45, p90 51-52, longest 58 s on 36R. The days with south flow pass (92-99 %). Wide-bodies: p50 58-61, p90 63-64 s.
+**Nine corner pairs are missing in the neighbour lists** of the stand data, with 26-54 m between their stop nodes: 111/112, 112/113, 218/219, 231/232,
+235/236, 236/237, 261/262, 265/266, 285/286. So the scheduler lets two aircraft move there at once, 1-8 times a day (37 on the nine public days). Row
+`adjacent` counts these and does not judge them (lead decision: the AIP rule is about adjacent stands, and these meet only at a corner).
 
-### 3.7 Hourly counts (design target)
-The band is narrower than the scatter of the plan's own random delays. Drawing the delays again 400 times without any runway or taxiway
-leaves 10 hours outside in the median day (95 %: 15). The simulated days have 5-12, so the scheduler adds nothing visible
-(row `hours95` passes). Suggested target: that 95 % value.
+### 3.4 Pavement
+| At a known gap (centreline off the polygons too) | samples a day | farthest | Elsewhere | passes in nine days | farthest |
+|---|---|---|---|---|---|
+| (277, −391), nodes 662 / 473 | 0-466 | 7.8 m | (−290, −2263) | 85 | 0.18 m |
+| (245, −794), nodes 603 / 464 | 94-185 | 2.3 m | (−554, 2053) | 89 | 0.33 m |
+| (241, −981), node 544 | 16-32 | 16.7 m | (−408, 2251) | 53 | 0.23 m |
+| | | | (−579, 1624), stands 605-608 | 26 | 1.91 m |
+| | | | (−278, −2009); (174, −1492); (365, 1146) | 2; 6; 1 | 0.01; 0.04; 0.00 m |
+
+`pave.mjs` = the page's `pavedVec` on 10,000 points (6,000 of them within 3 m of an edge): 0 differences (run of 2026-12-21, test unchanged).
+
+### 3.5 Main gear on pushes
+Information without a target (`mainSlip`): 86-127 movements a day have a main gear that moves more than 5°, up to 20°, sideways against the body axis, nearly all
+near the stand (235, 232, 264), where `movement.md` §1.2 blends it from the painted lead-in onto its track.
+
+### 3.6 Night movements and waits
+On the public days one: `south` m:0782, landing scheduled 00:12:41, planned and flown 01:38:39 (the plan's own delay, 86 min). In `closure` 46
+movements fly at night because the test plan puts them there; none lands while F4551 is in force.
+
+Waits (table by day: `day_report.mjs`): at the stand beyond the plan p50 34-77 s, p90 428-824 s, longest 1,730 s (`closure`); landings later than planned p50
+30-58 s, p90 161-388 s, longest 605 s (2,849 s in fog); stops on the way out p90 130-177 s, longest 360 s (the scheduler's cap); on the way in p90 9-28 s,
+longest 487 s (`switch`, m:0398 at the hold of 18R/36L). Most of the delay of departures is the queue for 18R/36L (the separation rules applied again at every 5 s of a wait).
 
 ![Movements per hour](day_suite_hours.svg)
-
-### 3.8 Heavy behind heavy (lead)
-Design §4.6 says 120 s behind a heavy. The scheduler applies it to lighter aircraft only, as ICAO Doc 4444 does (from memory, unverified).
-
-### 3.9 Waits and their causes
-
-p50 / p90 / longest, seconds:
-
-| | 10 Nov | 12 Nov | 13 Nov | 14 Nov | 20 Nov | south | switch | closure | fog |
-|---|---|---|---|---|---|---|---|---|---|
-| At the stand beyond the plan | 44 / 455 / 1458 | 54 / 557 / 1516 | 64 / 561 / 1267 | 46 / 480 / 1618 | 35 / 555 / 1160 | 45 / 419 / 907 | 56 / 496 / 1236 | 68 / 808 / 1844 | 76 / 575 / 2164 |
-| Landing later than the plan | 39 / 211 / 402 | 38 / 235 / 639 | 38 / 195 / 410 | 40 / 215 / 522 | 35 / 186 / 490 | 29 / 174 / 534 | 40 / 257 / 603 | 35 / 161 / 465 | 55 / 300 / 3611 |
-| All stops, taxi-out | 0 / 139 / 339 | 0 / 160 / 356 | 0 / 151 / 442 | 0 / 167 / 346 | 0 / 150 / 312 | 0 / 151 / 341 | 0 / 157 / 356 | 0 / 188 / 1008 | 0 / 144 / 316 |
-| All stops, taxi-in | 0 / 14 / 289 | 0 / 28 / 241 | 0 / 7 / 209 | 0 / 22 / 237 | 0 / 8 / 220 | 0 / 26 / 281 | 0 / 27 / 487 | 0 / 11 / 157 | 0 / 16 / 254 |
-
 ![Delay of departures by cause](day_suite_waits.svg)
-
-The causes come from applying the separation rules again at every 5 s of a wait. 78-87 % of the delay of departures is the queue for
-18R/36L (other take-offs), 7-10 % the ground, 4-8 % landings on the parallel. 18-33 departures a day (65 in `closure`) leave the stand more than
-10 min late; on the November days the runway queue is the first cause of every one (one runway for up to 35 take-offs an hour). The longest: 14 Nov 16:22 m:0447 stand 269, 1,618 s (take-offs 75 %,
-parallel landings 12 %, ground 11 %). Two to look at in C1: `closure` 05:45 m:0058 stands 1,008 s on the taxiways, far over the scheduler's own
-6 min cap; 13 Nov 16:16 m:0442 442 s.
-
-### 3.10 Pushes
-3-13 pushes a day turn more than 150° in all: from 262 (156-171°, back and forth, net about 60°), from 101 (164-171°, net 1°) and one from 607
-(180°). Smallest main-gear radius 12.9 m, longest push 213 m, 68-76 a day over 150 m. No speed or radius limit is broken.
 
 ## 4. Requests to other packages
 
-- **C1**: §3.1; §3.3 (decide open finals again when a report below the minimum arrives); the 6 min taxi cap in §3.9; §3.2 if the lead keeps 60 m.
-- **B**: `bodies.js` measures the wing's leading edge from the aircraft's axis, `types.js` gives `rootLE` at the fuselage side. Tests with it
-  see the A330 wing tip 4.6 m, the A350 3.4 m, the B787-9 2.0 m and the A320 1.6 m behind the drawn one.
-- **Stand data / B**: §3.4. **Pavement data**: §3.5. **Lead**: §3.2, §3.7, §3.8.
+- **Stand data**: §3.3, positions and headings of the five pairs from a better source than OSM; the nine missing neighbour pairs.
+- **Pavement data**: the three gaps of §3.4; when they are filled, `pave.mjs` says so and the entries in `KNOWN_GAPS` must go. Then the outer wheels at (−579, 1624).
+- **Types table** (`js/aircraft/types.js`): wing roots that differ from the models by up to 2.9 m (`movement.md` §7).

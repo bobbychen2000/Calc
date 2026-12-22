@@ -565,10 +565,12 @@ make deterministic).
 ### 4.6 Runway operations
 
 - **Arrivals on the east runway.** Threshold spacing ≥ max(5 km, wake minimum) and the previous arrival vacated
-  (AIP (mirror) AD 2.22 4.1: 5 km within 10 NM if the leader vacates within 50 s on a dry runway). Wake minima from
-  ICAO Doc 4444 from memory (unverified): Heavy → Medium 5 NM, Heavy → Heavy 4 NM; categories in `perf.js`. Peak demand
+  (AIP (mirror) AD 2.22 4.1: 5 km within 10 NM if the leader vacates within 50 s on a dry runway). Wake minima:
+  CCAR-93TM-R5 (Ministry of Transport order 2017 no. 30) art. 254, read: Heavy → Medium 5 NM, Heavy → Heavy 4 NM; categories in
+  `perf.js`. Peak demand
   33.7 arrivals/h = 107 s mean spacing against 69 s at 5 km and 140 kt.
-- **Departures on 18R/36L.** ≥ 60 s between departures, 120 s behind a Heavy [inf, Doc 4444 from memory]. No roll start
+- **Departures on 18R/36L.** ≥ 60 s between departures, 120 s for a Medium or Light behind a Heavy (CCAR-93TM-R5 art. 248, read; it
+  gives no time minimum between two Heavies). No roll start
   within [touchdown − 40 s, touchdown + 10 s] of an arrival on the 365 m parallel [inf].
 - **Crossings of 18L/36R** (rev. 2, review M4). The original "no arrival within 2 NM and runway clear" rule with
   arrivals committed first gives long waits (review `crossing_mc.py`: 21:00 median 253 s, P90 929 s). Revised rule [inf;
@@ -604,7 +606,7 @@ only; counts only).
 | Counts per hour (rev. 2, review L11) | **scheduled** take-offs and landings vs the profile; **simulated** (delayed) ones vs the profile convolved with the delay distribution | \|n_h − target_h\| ≤ max(2, 0.1 target_h) per hour; day total ±2 % |
 | Night | movements 01:00-05:59 | only delayed ones; no arrival 01:00-06:00 while F4551 is in force |
 | Stands (rev. 2, review M6) | occupancy intervals incl. 10 min buffer **and holds**, excl pairs, closures, span / length fit; per side × class maxima vs capacity | 0 violations; 0 double occupancy; unplaced 0 on days 1-4 |
-| Taxi separation | min planform distance between two moving aircraft (forked `overlaps` with margin); block exclusivity | ≥ 10 m [inf]; following gap ≥ 60 m while v > 2 m/s |
+| Taxi separation | min planform distance between two moving aircraft (forked `overlaps` with margin); block exclusivity | ≥ 10 m [inf]; following gap ≥ 60 m while v > 2 m/s (CCAR-93TM-R5 art. 299 (3), read: at least 50 m; 60 m is our stricter value) |
 | Queues (review M3) | stopped aircraft at a hold or block boundary | 0 planform overlaps between stopped aircraft |
 | Wingtip vs parked | taxiing planform vs parked planforms | reported against MH 5001-2021 table 4.9.5 (`caac_markings.js` `separation`); ≥ 4.5 m (C) / 7.5 m (D-F) except the 25 stand pairs already tighter (stands.md §3) |
 | Runway | never two aircraft inside one runway strip except an arrival rolling out behind a crossing that has cleared, and a departure behind a vacated arrival | 0 incursions |
@@ -659,7 +661,8 @@ only; counts only).
   observed elsewhere (open ADS-B outside the Shanghai coverage gap): `obs elsewhere`, time at Hongqiao inferred. No
   registration is invented."
 - **Day line** in the note: "Identities: N flights observed elsewhere on this day (local data)" or "No real identities
-  for this day: flights observed elsewhere exist for 10 and 12 Nov 2026 only." Plus a small "plan · commit" hash pair
+  for this day: flights observed elsewhere exist for 10 and 12 Nov 2026 only.", or on 10 / 12 Nov without the local table "Identities of
+  flights observed elsewhere on this day are not in this copy (local data only)." Plus a small "plan · commit" hash pair
   (first 6 hex of each) so two devices can be compared.
 - **Runway line** (rev. 2, review M11): while traffic runs, the shell's runway line reads `SHA.sim.runway(t)` (latency,
   start anchor, NOTAM closures) instead of its own `runwayMode(E.reports, {rule, tMs})` (`shell.js:85`); without traffic

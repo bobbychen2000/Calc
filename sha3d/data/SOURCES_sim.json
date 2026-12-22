@@ -124,7 +124,7 @@
   {
    "path": "data/sha_routes.json",
    "local_only": false,
-   "sha256": "f3273304bb313e04c02ac5048196f8bd0d57a5bd1e378342dcfae8e70ac6070a",
+   "sha256": "51c8b6a3afa71bdab03143215eb47fdad02403b6a3d5dbe1847d8d19dae55e58",
    "url": null,
    "licence": "ODbL 1.0 (derived from OpenStreetMap)",
    "used_for": "taxi length medians per side (P3-B route table)"

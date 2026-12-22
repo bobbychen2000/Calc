@@ -10,12 +10,16 @@
 // B's own speed profile. A search over (station, free interval) finds the cheapest way through the gaps the earlier
 // movements leave: start on time, wait where waiting is natural (at the runway hold, at the stand), never inside a no-stop
 // zone, never in a block somebody else needs meanwhile. Blocks do not know wing tips and tails, so the solution is then checked with the
-// outlines of the aircraft (resv.js OUTLINE) against every decided movement; a clash becomes a forbidden box (stretch of the route x time) and
-// the search runs again. Parked aircraft in the way are such boxes from the start.
-import { Resv, RunwayOps, RWY, FAR, runwayOf, oppositeEnd, OUTLINE, Way, Track, firstClash, clashBoxes, parkedStretches, standsNear, standCells } from './resv.js';
+// outlines of the aircraft (resv.js OUTLINE) against every decided movement, and for the 60 m behind the one ahead; a clash becomes a forbidden box
+// (stretch of the route x time) and the search runs again. Parked aircraft in the way are such boxes from the start.
+//
+// Two events decide movements again: a direction switch (commitSwitch) and a report below the landing minimum (commitLowVis). Every function* yields between
+// steps of a few ms, so that run() can pause; nothing a reader sees before the decision's own time changes meanwhile (`was`).
+import { Resv, RunwayOps, RWY, FAR, runwayOf, oppositeEnd, OUTLINE, Way, Track, firstClash, clashBoxes, trailBoxes, clashKind, clashLimit, parkedStretches, standsNear, standCells } from './resv.js';
 import { draw, drawInt, fnv1a32 } from './rng.js';
 import { pointAtDet } from './path.js';
 import * as TJ from './traj.js';
+import { PERF } from './perf.js';
 import { hdgVec } from '../geo.js';
 
 const S = 1000, MIN = 60000;
@@ -29,11 +33,15 @@ export const SCHED = {
   leadinMs: 5000,           // the stop before the lead-in, AIP (mirror) AD 2.20 3.2.2.2 (5 s inf; router.js leadinStopMs)
   stayMs: 1000, quickMs: 40 * S,   // a wait <= 40 s at the stand / in the air that clears the whole run is taken without looking for stops [inf]
   minTurnNarrowMs: 35 * MIN, minTurnWideMs: 60 * MIN,   // inputs.turnaround minima [inf]; the caller overrides them with the plan inputs
-  taxiCapMs: 6 * MIN, taxiCapTargetMs: 4 * MIN,          // a departure that would wait longer than 6 min on the taxiways waits at its stand until 4 min are left [inf]
-  lowVisStepMs: 30 * MIN, lowVisHolds: 2,   // visibility below 550 m: an arrival waits for the next report, twice at most, then goes elsewhere (design s.4.6) [inf]
+  taxiCapMs: 6 * MIN, taxiCapTargetMs: 4 * MIN, taxiCapLossMs: 3 * MIN, taxiCapStepMs: 30 * S, taxiCapTries: 6,   // a departure that would wait longer than 6 min on the taxiways waits at its stand until 4 min are left [inf]
+  dayStartMs: 2 * 3600 * S, dayHoldMs: 60 * S, dayHoldTargetMs: 20 * S,   // a departure scheduled at or after 06:00 local (2 h after the operating day begins) does not start its roll before 06:00 (lead decision; the
+                            // night window: plan.md); it leaves its stand later instead of standing at the hold for more than 1 min [inf]
+  lowVisStepMs: 30 * MIN, lowVisHolds: 2,   // visibility below 550 m: an arrival waits for the next report, twice at most in the whole day, then goes elsewhere (design s.4.6); one already decided does so
+                            // too when its drawn final has not begun (commitLowVis) [inf]
   routeKeep: 120,           // routes with their gear followers kept per router (70-100 kB each); more are dropped and built again when needed
   altRefs: ['C', 'D'], altTry: 1, altMs: 2 * MIN, altGainMs: 40 * S,   // the parallel taxiways C / D west of 18R/36L carry both directions: a movement
-                            // that the ground holds > 2 min tries the route that avoids the one it follows longest and takes it when it arrives >= 40 s earlier [inf]
+                            // that the ground holds > 2 min tries the route that avoids the one it follows longest and takes it when it arrives >= 40 s earlier; held longer still by a
+                            // parked aircraft whose departure is decided, it passes that one at gapStandCm on the same terms [inf]
   rearrangeMs: [0, 4 * MIN, 8 * MIN, 12 * MIN],   // direction switch: how much later a departure is tried whose stand is promised to an arrival [inf]
   switchKeepMs: 8 * MIN,    // direction switch: a departure lined up (an arrival landing) within 8 min keeps the old end (design s.1.4)
   reallocMs: 5 * MIN,       // an arrival whose stand is free only > 5 min after its planned on-block takes another stand (design s.4.5) [inf]
@@ -46,7 +54,7 @@ export const SCHED = {
   gapParkedCm: 450, gapParkedWideCm: 750, wideSpanCm: 3650,   // clearance of a taxiing aircraft to a parked one: MH 5001-2021 table 4.9.5 (design s.5), code C / D-F
   gapStandCm: 100, leadinNearCm: 8000,   // on the push, at start-up and over the last 80 m to the stand the stand layout decides (stands.md s.3: 25 pairs are closer): only a contact counts [inf]
   jumps: 12,                // later starts looked at from one station before the rest is settled as it comes [inf]
-  outlineTries: 12,         // searches with new boxes before the next smaller gap (OUTLINE.gapMoveCm) [inf]
+  outlineTries: 12,         // searches with new boxes before the next smaller gap (OUTLINE.levels) [inf]
   pullMs: 60 * MIN,         // an aircraft in the way whose departure is planned within 60 min: that departure is decided first [inf]
   ebHalfWidthCm: 7500,      // the end-around counts as "behind the runway" within 75 m of the extended centreline [inf]
   minFinalMs: 260 * S,      // an arrival is committed at least this long before touchdown (the drawn final takes 165-190 s)
@@ -56,6 +64,11 @@ export const SCHED = {
 };
 const PUR = { EXIT: 0x2001, TDOFF: 0x2002, ENTRY: 0x2003 };
 const byS0 = (a, b) => (a.s0 - b.s0) || (a.a - b.a);
+// passRel of a landing (when its nose gear is at runway station s) stays with its record for the day. These functions stand here, not inside the class, so that they hold nothing but what they
+// name (a route with its gear follower would be 0.1 MB each)
+const passOnOf = (app, land, tdN) => { const M = new Map(); return (s) => { let r = M.get(s); if (r === undefined) { r = TJ.timeAtS(s <= tdN ? app : land, s); M.set(s, r); } return r; }; };
+const passOf = (on, exitS, late, vac) => (s) => (s <= exitS ? on(s) : late.get(s) ?? vac);
+const lateOf = (marks, t, base, vac) => { const M = new Map(); for (const [s, e] of marks) M.set(s, t[e] < 0 ? vac : base + t[e]); return M; };
 const HOLD = { lineup: 1, rwyhold: 1, endbox: 1, queue: 1 };   // 'queue': a block station in the last queueCm before a runway hold
 
 export class Scheduler {
@@ -65,8 +78,8 @@ export class Scheduler {
     this.resv = new Resv(); this.ops = new RunwayOps(o.notamIx);
     this.mv = new Map(); this.recs = new Map(); this.ix = new Map();
     this.itins = new Map(); this.tracks = new Map(); this.pulled = new Map(); this.fixed = new Map(); this.fixedOf = new Map(); this.lowVis = new Map(); this.hash = 0x811c9dc5; this.nCommits = 0;
-    this.stats = { dropped: 0, droppedIds: [], diverted: 0, divertedIds: [], lowVisHeld: 0, realloc: 0, solves: 0, expansions: 0, legs: 0, itins: 0, retries: 0, parkedScreened: 0, parkedKept: 0, parkedTight: 0, pulled: 0, clashes: 0, boxes: 0, gap: {}, outlineKept: 0, msOutline: 0, capped: 0, altTried: 0, altTaken: 0, replanned: 0, keptOldEnd: 0, rearranged: 0, keptMoving: 0, msRoute: 0, msItin: 0, msTraj: 0, msSearch: 0 };
-    this.log = [];
+    this.stats = { dropped: 0, droppedIds: [], diverted: 0, divertedIds: [], lowVisHeld: 0, realloc: 0, solves: 0, expansions: 0, legs: 0, itins: 0, retries: 0, parkedScreened: 0, parkedKept: 0, parkedTight: 0, pulled: 0, clashes: 0, boxes: 0, gap: {}, outlineKept: 0, msOutline: 0, capped: 0, overCap: 0, trail: 0, lowVisRedone: 0, altTried: 0, altTaken: 0, replanned: 0, keptOldEnd: 0, rearranged: 0, keptMoving: 0, msRoute: 0, msItin: 0, msTraj: 0, msSearch: 0 };
+    this.log = []; this.was = null;
     this.setup();
   }
 
@@ -109,9 +122,11 @@ export class Scheduler {
     for (const m of plan.movements) tc.set(m.id, m.role === 'arr' ? m.tRwy - P.commitLeadArrMs : m.tBlock - P.commitLeadDepMs);
     this.tc = tc; this.relaxOrder(plan.movements.map(m => m.id), -FAR);
     this.queue = plan.movements.map(m => ({ t: tc.get(m.id), id: m.id })).sort((a, b) => (a.t - b.t) || (a.id < b.id ? -1 : 1));
-    for (const s of this.o.timeline.switches) this.queue.push({ t: s.t, id: 'switch:' + s.t, sw: s });
+    for (const e of this.eventsAfter(-FAR)) this.queue.push(e);
     this.sortQueue(0); this.qi = 0; this.gen = null;
   }
+  /** queue entries of the runway timeline after t: direction switches and reports below the landing minimum (sw: not a movement) */
+  eventsAfter(t) { const L = this.o.timeline; return [...L.switches.map(s => ({ t: s.t, id: 'switch:' + s.t, sw: s })), ...L.lows.map(s => ({ t: s.t, id: 'lowvis:' + s.t, sw: { ...s, low: true } }))].filter(e => e.t > t); }
   push(v) { this.visits.get(v.stand).push(v); if (!this.afVisits.has(v.af)) this.afVisits.set(v.af, []); this.afVisits.get(v.af).push(v); }
   sortQueue(from) { const Q = this.queue; const tail = Q.splice(from).sort((a, b) => (a.t - b.t) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); for (const x of tail) Q.push(x); }
   /** visits that share a stand (its exclusive partner included), by planned start */
@@ -136,8 +151,10 @@ export class Scheduler {
     }
   }
   /** commit a movement again dt later (an arrival that holds outside), and everything that depends on it after it */
-  postpone(id, dt) {
-    const tc = this.tc; tc.set(id, this.tNow + dt); this.queue.push({ t: this.tNow + dt, id }); const rest = this.queue.slice(this.qi + 1).filter(q => !q.sw), E = this.edgesOf(rest.map(q => q.id));
+  postpone(id, dt) { this.tc.set(id, this.tNow + dt); this.queue.push({ t: this.tNow + dt, id }); this.reorder(); }
+  /** the open decisions in the order of their dependencies: the later one is moved back */
+  reorder() {
+    const tc = this.tc, rest = this.queue.slice(this.qi + 1).filter(q => !q.sw), E = this.edgesOf(rest.map(q => q.id));
     for (let pass = 0; pass < 200; pass++) { let ch = false; for (const [a, b] of E) if (!this.recs.has(a) && a !== b && tc.get(b) <= tc.get(a) && !this.recs.has(b)) { tc.set(b, tc.get(a) + 1); ch = true; } if (!ch) break; }
     for (const q of rest) q.t = tc.get(q.id); this.sortQueue(this.qi + 1);
   }
@@ -149,7 +166,7 @@ export class Scheduler {
   // ------------------------------------------------------------------------------------------ itineraries
   perfOf(m) { return this.o.perf(m.icao); }
   /** everything the search needs about one route for one type (cached) */
-  itin(route, perf, key, extra) {
+  itin(route, perf, key, extra, marks = null) {
     let it = this.itins.get(key); if (it) return it; const p0 = this.now();
     const P = this.P; const tail = perf.lenCm - perf.noseGearCm, rel = tail + P.tailGapCm; const len = route.lenCm, dep = route.kind === 'dep';
     const R = []; const add = (w, c, s0, s1, sp = null) => R.push({ w, c, s0, s1, sp });
@@ -174,11 +191,11 @@ export class Scheduler {
     R.sort((a, b) => (a.s0 - b.s0) || (a.s1 - b.s1) || (a.w - b.w));
     // stations
     const Sx = this.stations(route, perf); const n = Sx.length - 1;
-    const X = new Float64Array(2 * R.length + 1); let nx = 0; const put = (s) => { if (s >= 0 && s <= len) X[nx++] = s; }; for (const r of R) { put(r.s0); put(r.s1); } put(dep ? sHold : route.vacate.sCm + tail);
+    const M = marks ? marks(tail) : []; const X = new Float64Array(2 * R.length + 1 + M.length); let nx = 0; const put = (s) => { if (s >= 0 && s <= len) X[nx++] = s; }; for (const r of R) { put(r.s0); put(r.s1); } put(dep ? sHold : route.vacate.sCm + tail); for (const m of M) put(m.q);
     const Y = X.subarray(0, nx).sort(); let ne = 0; for (let i = 0; i < nx; i++) if (!i || Y[i] !== Y[i - 1]) Y[ne++] = Y[i]; const E = Y.slice(0, ne);   // the stations whose passing times are needed
     const eOf = (s) => { let lo = 0, hi = ne - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (E[m] < s) lo = m + 1; else hi = m; } return lo; };
     const e0 = new Int32Array(R.length), e1 = new Int32Array(R.length); for (let i = 0; i < R.length; i++) { e0[i] = eOf(R[i].s0); e1[i] = R[i].s1 <= len ? eOf(R[i].s1) : -1; }
-    it = { key, route, perf, icao: perf.icao, tail, len, dep, R, n: R.length, S: Sx.map(x => x.s), type: Sx.map(x => x.type), last: n, mand: Sx.findIndex(x => x.type === 'leadin'), E, e0, e1, legs: new Map(), box: [], near: null, way: null, lp: 0, latest: FAR, ...extra };
+    it = { key, route, perf, icao: perf.icao, tail, len, dep, R, n: R.length, S: Sx.map(x => x.s), type: Sx.map(x => x.type), last: n, mand: Sx.findIndex(x => x.type === 'leadin'), E, e0, e1, legs: new Map(), box: [], near: null, way: null, lp: 0, latest: FAR, marks: new Map(M.map(m => [m.s, eOf(m.q)])), ...extra };
     if (dep) {
       const push = TJ.pushTraj(route, perf, 0); it.push = push; it.lp = route.push.lenCm; it.pushEndRel = push.marks.pushEndMs; it.base = push.t1;
       it.pushIdx = route.push.resources.map(id => this.resv.idx(id)); it.adjIdx = st.adjIdx;
@@ -199,10 +216,13 @@ export class Scheduler {
     for (const r of sol.runs) { const a = r.i < 0 ? r.at + it.base : r.at; if (r.i >= 0 && a > r.from) L.push({ a: r.from, b: a, tr: null, k: 0, s: it.S[r.i] }); t = a + r.leg.dur; if (t > a) L.push({ a, b: t, tr: r.leg.tr, k: 1, s: 0 }); }
     if (hold > t) L.push({ a: t, b: hold, tr: null, k: 0, s: it.len, hold: true }); return new Track(o, this.wayOf(it), L);
   }
+  /** the distance a taxiing aircraft keeps from a parked one; standGap: at station s of a decided movement (track x), the push, the start-up and the lead-in included */
+  parkedGap(perf) { return perf.spanCm > this.P.wideSpanCm ? this.P.gapParkedWideCm : this.P.gapParkedCm; }
+  standGap(x, s) { return s <= 0 || s >= x.way.len - this.P.leadinNearCm ? this.P.gapStandCm : this.parkedGap(this.perfOf(this.plan.movements[x.o])); }
   /** the aircraft that stand where a route passes too close to them, as boxes [on-block, off-block); FAR while their departure is not decided */
   parkedBoxes(it, t, tight = false) { const p0 = this.now(), L = this.parkedBoxes0(it, t, tight); this.stats.msOutline += this.now() - p0; return L; }
   parkedBoxes0(it, t, tight) {
-    const own = this.stand.get(it.route.stand), P = this.P, W = this.wayOf(it), out = []; const far = it.perf.spanCm > P.wideSpanCm ? P.gapParkedWideCm : P.gapParkedCm;
+    const own = this.stand.get(it.route.stand), P = this.P, W = this.wayOf(it), out = [], far = this.parkedGap(it.perf);
     if (!it.near) it.near = standsNear(W, this.cells).filter(e => e.s !== own && !own.excl.includes(e.s.name)).map(e => ({ ...e, by: new Map() }));
     for (const e of it.near) {
       const s = e.s;
@@ -226,7 +246,7 @@ export class Scheduler {
       for (const x of cur.box) { if (x.b < FAR || x.a > t + 30 * MIN) continue; if (x.s0 < 0 || x.s1 >= cur.len) return null; for (const p of cur.route.pieces) if (p.linkId != null && p.s0Cm < x.s1 && p.s0Cm + p.lenCm > x.s0 - xw) avoid.add(p.linkId); }
       if (avoid.size === n) return null; const v2 = variant + (variant.includes('-') ? '.' : '-') + [...avoid].sort((x, y) => x - y).map(l => 'x' + l).join('.'); const R0 = it.route;
       const fk = [R0.kind, R0.stand, R0.end, R0.exitId, R0.entry, R0.cls, R0.geom, v2].join('|'); let r2 = this.fixed.get(fk);
-      if (r2 === undefined) { const R = this.router(v2); yield; r2 = q.make(R) || null; this.fixed.set(fk, r2); yield; }
+      if (r2 === undefined) { const R = this.router(v2); yield; r2 = (yield* this.makeRoute(q, R)) || null; this.fixed.set(fk, r2); yield; }
       if (!r2 || (it.dep && (r2.push.lenCm !== R0.push.lenCm || r2.push.swing !== R0.push.swing))) return null;
       const i2 = q.itin(r2, v2); i2.box = this.parkedBoxes(i2, t); yield; if (!this.blocked(i2, t)) return { it: i2, variant: v2 }; cur = i2;
     }
@@ -244,24 +264,38 @@ export class Scheduler {
    */
   *choose(q) {
     const P = this.P; let { it, variant } = q, sol = null; it.box = this.parkedBoxes(it, q.t); const itin = q.itin; q.itin = (r, v) => { const x = itin(r, v); x.latest = q.latest ?? FAR; return x; }; it.latest = q.latest ?? FAR; const first = it; let own = true;
-    if (!this.blocked(it, q.t)) { sol = q.place(it); yield; }
+    if (!this.blocked(it, q.t)) { sol = yield* q.place(it); yield; }
     if (!sol && it.box.some(x => x.b >= FAR)) {   // an aircraft stands in the way and its departure is not decided: another way, else decide that departure first
       const c = yield* this.clearRoute(it, variant, q.t, q);
-      if (c) { it = c.it; variant = c.variant; own = false; sol = q.place(it); yield; }
+      if (c) { it = c.it; variant = c.variant; own = false; sol = yield* q.place(it); yield; }
       if (!sol && q.pull) { const L = [...new Set(first.box.filter(x => x.b >= FAR && x.v.dep && !this.recs.has(x.v.dep) && x.v.to < q.t + P.pullMs).map(x => x.v.dep))]; if (L.length) return { pull: L }; }
     }
     // the way is jammed (usually one aircraft in the other direction on C or D): the parallel taxiway instead
     if (own && (!sol || sol.goal - q.best(it) > P.altMs)) for (const ref of this.altsOf(first.route)) {
-      const v2 = variant + '-' + ref, R2 = this.router(v2); yield; const p2 = this.tick(); const r2 = q.make(R2); if (!r2) { this.tock(p2); yield; continue; } const i2 = q.itin(r2, v2); this.tock(p2); yield;
+      const v2 = variant + '-' + ref, R2 = this.router(v2); yield; const r2 = yield* this.makeRoute(q, R2), p2 = this.tick(); if (!r2) { yield; continue; } const i2 = q.itin(r2, v2); this.tock(p2); yield;
       i2.box = this.parkedBoxes(i2, q.t); if (this.blocked(i2, q.t)) continue;
-      const s2 = q.place(i2); this.stats.altTried++; if (s2 && (!sol || s2.goal < sol.goal - P.altGainMs)) { sol = s2; it = i2; variant = v2; this.stats.altTaken++; } yield;
+      const s2 = yield* q.place(i2); this.stats.altTried++; if (s2 && (!sol || s2.goal < sol.goal - P.altGainMs)) { sol = s2; it = i2; variant = v2; this.stats.altTaken++; } yield;
+    }
+    // it waits for a parked aircraft that leaves later (its departure is decided, perhaps for this movement: pullFirst): past it at the smaller distance, as past one that stays (below)
+    if (sol && sol.goal - q.best(it) > P.altMs) {
+      const B = this.parkedBoxes(first, q.t).filter(x => x.b < FAR && x.a < sol.goal), near = B.length ? this.parkedBoxes(first, q.t, true) : null;
+      if (near && !near.some(x => this.hard(first, x, q.t))) {
+        const b0 = first.box; first.box = near; yield; const s2 = yield* q.place(first);
+        if (s2 && s2.goal < sol.goal - P.altGainMs) { const S = new Set(B.filter(x => s2.runs.some(r => this.boxShift(first, r.i, r.j, r.leg, r.at, r.from, x))).map(x => x.o)); sol = s2; it = first; variant = q.variant; if (S.size) { this.stats.parkedTight++; this.log.push({ t: this.tNow, id: q.id, kind: 'parkedTight', stands: [...S] }); } } else first.box = b0;
+        yield;
+      }
     }
     if (!sol && first.box.some(x => x.b >= FAR)) {   // no way keeps the clearance: this way, if it does not touch anybody; else past the aircraft in the way (counted, target 0)
-      const was = [...new Set(first.box.filter(x => x.b >= FAR).map(x => x.o))]; it = first; variant = q.variant; it.box = this.parkedBoxes(it, q.t, true); const tight = !this.blocked(it, q.t); if (tight) sol = q.place(it);
-      if (!sol) { it.box = it.box.filter(x => x.b < FAR); sol = q.place(it); if (sol) this.stats.parkedKept++; } else this.stats.parkedTight++;
+      const was = [...new Set(first.box.filter(x => x.b >= FAR).map(x => x.o))]; it = first; variant = q.variant; it.box = this.parkedBoxes(it, q.t, true); const tight = !this.blocked(it, q.t); if (tight) sol = yield* q.place(it);
+      if (!sol) { it.box = it.box.filter(x => x.b < FAR); sol = yield* q.place(it); if (sol) this.stats.parkedKept++; } else this.stats.parkedTight++;
       if (sol) this.log.push({ t: this.tNow, id: q.id, kind: tight ? 'parkedTight' : 'parkedKept', stands: was }); yield;
     }
     return { it, sol, variant };
+  }
+  /** q.make(R), the search and the assembly of a route that is not in the table in steps of their own (router.js keeps what they find) */
+  *makeRoute(q, R) {
+    let p; if (R._search && R.info().variant === 'live') for (const f of q.steps(R)) { p = this.tick(); f(); this.tock(p); yield; }
+    p = this.tick(); const r = q.make(R); this.tock(p); return r;
   }
   /** decide these departures first and this movement right after them */
   pullFirst(ids, id) {
@@ -269,7 +303,11 @@ export class Scheduler {
     this.tc.set(id, this.tNow + 1); this.queue.push({ t: this.tNow + 1, id }); this.sortQueue(this.qi + 1);
   }
   /** the route of a commit record that came from a one-off router (clearRoute), or undefined */
-  fixedRoute(r) { return this.fixedOf.get(r.id); }
+  fixedRoute(r) { const w = this.was && this.was.get(r.id); return w && w.r === r ? w.route : this.fixedOf.get(r.id); }
+  // While an event (direction switch, low visibility) decides movements again, `was` holds the records it has taken back. Whatever they show lies after the event, so an instant
+  // before it is read from them (recOf, records) although the event is still open
+  recOf(id) { const w = this.was && this.was.get(id); return w ? w.r : this.recs.get(id); }
+  records() { if (!this.was || !this.was.size) return this.recs.values(); const L = []; for (const r of this.recs.values()) if (!this.was.has(r.id)) L.push(r); for (const w of this.was.values()) L.push(w.r); return L; }
   /** the part of an end-around inside +- ebHalfWidth of the extended runway centreline, [s0, s1] (cm) */
   ebStretch(route, b) {
     const R = this.o.runwayEnds[b.end]; const q = {}; let s0 = null, s1 = null;
@@ -342,7 +380,7 @@ export class Scheduler {
           for (const k of it.pushIdx) { const e = resv.conflictEnd(k, t2, t2 + it.base + P.clearMs); if (e) t2 = Math.max(t2, e); }
           for (const k of it.adjIdx) { const e = resv.conflictEnd(k, t2, t2 + it.pushEndRel); if (e) t2 = Math.max(t2, e); }
           T = t2;
-        } else { it.cand.vacRel = it.base + leg.t[it.eVac]; T = ops.nextArr(it.cand, T); if (T >= FAR) return mode ? FAR : { s: -FAR, T2: FAR }; }
+        } else { it.cand.vacRel = it.base + leg.t[it.eVac]; it.cand.leg = leg; T = ops.nextArr(it.cand, T); if (T >= FAR) return mode ? FAR : { s: -FAR, T2: FAR }; }
         if (T !== from && mode === 0) return { s: -FAR, T2: T };
         if (T - T00 > P.dropMs) return mode ? FAR : { s: -FAR, T2: FAR };
       }
@@ -378,11 +416,12 @@ export class Scheduler {
     }
     return mode ? FAR : { s: -FAR, T2: FAR };
   }
-  /** how much later than T (ms) the run i -> j must start to keep out of a box {s0, s1, a, b} (see probe); 0 when it does, FAR when it cannot */
+  /** how much later than T (ms) the run i -> j must start to keep out of a box {s0, s1, a, b} (see probe); 0 when it does, FAR when it cannot. x.mv: a box only for a moving aircraft (resv.js trailBoxes): it may stand there */
   boxShift(it, i, j, leg, T, held, x) {
-    const Sj = it.S[j], Si = i < 0 ? 0 : it.S[i]; if (x.s0 >= Sj || (i >= 0 && x.s1 <= Si)) return 0; const base = i < 0 ? T + it.base : T; if (x.b <= (i < 0 ? T : held)) return 0;
-    const end = j === it.last; if (x.a >= base + leg.dur + this.P.stayMs && !(end && !it.dep)) return 0; const inHeld = i >= 0 && x.s0 < Si;
+    const Sj = it.S[j], Si = i < 0 ? 0 : it.S[i]; if (x.s0 >= Sj || (i >= 0 && x.s1 <= Si)) return 0; const base = i < 0 ? T + it.base : T; if (x.b <= (i < 0 || x.mv ? T : held)) return 0;
+    const end = j === it.last; if (x.a >= base + leg.dur + (x.mv ? 0 : this.P.stayMs) && !(end && !it.dep && !x.mv)) return 0; const inHeld = i >= 0 && x.s0 < Si;
     const at = (q) => (i < 0 && it.dep && q <= 0 ? T + (q <= -it.lp ? 0 : q === 0 ? it.pushEndRel : TJ.timeAtS(it.push, it.lp + q)) : base + TJ.timeAtS(leg.tr, q));
+    if (x.mv) { const a = inHeld ? T : x.s0 <= 0 ? base : at(x.s0); if (a >= x.b) return 0; const b = x.s1 <= Sj ? at(x.s1) : base + leg.dur; return b <= x.a ? 0 : x.b - a; }
     const a = inHeld ? held : i < 0 && it.dep && x.s0 === 0 ? base : at(x.s0); if (a >= x.b) return 0;
     const b = x.s1 <= Sj ? at(x.s1) : end ? (it.dep ? base + leg.dur : FAR) : base + leg.dur + this.P.stayMs; if (b <= x.a) return 0;
     return inHeld || x.b >= FAR ? FAR : x.b - a;
@@ -390,7 +429,7 @@ export class Scheduler {
   rollMs(it, d) { return d > 0 ? Math.round(1000 * Math.sqrt(2 * d / it.a)) : 0; }
 
   /** cheapest feasible run from the origin at or after tMin: {T (off-block / touchdown), runs: [{i, j, at, leg}], goal, cost} or null */
-  solve(it, tMin) {
+  *solve(it, tMin) {
     this.stats.solves++; const C = this.P.cost, P = this.P; const n = it.last; const free = this.leg(it, -1, it.mand >= 0 ? it.mand : n);
     // remaining free time from each station (the non-stop run), an estimate for the search order
     const tail2 = it.mand >= 0 ? P.leadinMs + this.leg(it, it.mand, n).dur : 0; const segT = this.freeAt(it, free, tail2);
@@ -423,14 +462,14 @@ export class Scheduler {
     edges(null);
     while (open.length && exp < 160) {
       let b = 0; for (let k = 1; k < open.length; k++) if (open[k].f < open[b].f || (open[k].f === open[b].f && open[k].i > open[b].i)) b = k;
-      const x = open.splice(b, 1)[0]; if (x.i === n) { best = x; break; }
+      const x = open.splice(b, 1)[0]; if (x.i === n) { best = x; break; } yield;
       if (!x.leg) {   // the exact leg and start; back into the queue when it became worse
         const L = this.leg(it, x.pi, x.i); const T2 = this.probe(it, x.pi, x.i, L, x.at, x.held, 1); if (T2 >= FAR) continue;
         const d = T2 - x.at; x.cost += d / 1000 * x.w; if (x.from) x.wait += d; x.at = T2; x.leg = L; x.t = (x.pi < 0 ? T2 + it.base : T2) + L.dur; put(x); continue;
       }
       // one label per station and free interval of what it holds there
       let U = FAR; const Sj = it.S[x.i]; for (const r of it.R) { if (r.s0 >= Sj) break; if (r.s1 > Sj && r.c >= 0) { const u = this.resv.nextStart(r.c, x.t); if (u < U) U = u; } }
-      for (const q of it.box) { if (q.s0 >= Sj) break; if (q.s1 > Sj && q.a >= x.t && q.a < U) U = q.a; }
+      for (const q of it.box) { if (q.s0 >= Sj) break; if (!q.mv && q.s1 > Sj && q.a >= x.t && q.a < U) U = q.a; }
       const ck = x.i + '|' + U; if (closed.has(ck)) continue; closed.add(ck);
       exp++; edges(x);
     }
@@ -471,7 +510,7 @@ export class Scheduler {
     if (v.on == null) { const a = this.recs.get(v.arr); if (a && a.gone === 'diverted') this.divert(m, 'its aircraft was diverted'); else this.drop(m, 'its arrival was not drawn'); return; }
     const minTurn = v.parked0 ? 0 : perf.wake === 'H' || perf.wake === 'J' ? P.minTurnWideMs : P.minTurnNarrowMs;
     const want = Math.max(m.tBlock, v.on + minTurn, opt.notBefore || 0, plan.t0); const dir = opt.dir || this.o.timeline.dirAt(this.tNow);
-    let variant = null, sol = null, it = null, end = null, rv = null;
+    const T6 = plan.t0 + P.dayStartMs, nb = m.tSched >= T6 ? T6 : 0; let variant = null, sol = null, it = null, end = null, rv = null;
     for (let tries = 0; tries < 3; tries++) {
       const est = sol ? sol.T : want; const vr = this.o.notamIx.variantAt(est, sol ? sol.goal : est + 10 * MIN);
       const ends = this.o.timeline.ends(dir, est + 10 * MIN).dep; const e = ends[0]; if (sol && vr === variant && e === end) break;
@@ -482,9 +521,9 @@ export class Scheduler {
       if (!route && inter) route = this.router(variant).departure(v.stand, e, { entry: 'full', spanCm: perf.spanCm });
       this.tock(p0); yield;
       if (!route) break;
-      const p1 = this.tick(); const mk = (r, v2) => { const x = this.itin(r, perf, ['D', v.stand, e, r.entry, perf.icao, v2].join('|'), {}); this.candDep(x, perf, e); this.leg(x, -1, x.last); return x; };
+      const p1 = this.tick(); const mk = (r, v2) => { const x = this.itin(r, perf, ['D', v.stand, e, r.entry, perf.icao, v2].join('|'), {}); this.candDep(x, perf, e, nb); this.leg(x, -1, x.last); return x; };
       it = mk(route, vr); this.tock(p1); yield;
-      const c = yield* this.choose({ id: m.id, it, variant: vr, t: want, make: (R) => R.departure(v.stand, e, { entry: route.entry, spanCm: perf.spanCm }), itin: mk, best: (x) => this.bestRoll(x, want), place: (x) => this.placeDep(x, want), latest: opt.leaveBy == null ? FAR : opt.leaveBy - it.pushEndRel - P.standGapMs, pull: !opt.dir && (this.pulled.get(m.id) || 0) < 3 });
+      const c = yield* this.choose({ id: m.id, it, variant: vr, t: want, make: (R) => R.departure(v.stand, e, { entry: route.entry, spanCm: perf.spanCm }), steps: (R) => [() => R.optionA(v.stand), () => R._search.depSeq(v.stand, e, route.entry)], itin: mk, best: (x) => this.bestRoll(x, want), place: (x) => this.placeDep(x, want), latest: opt.leaveBy == null ? FAR : opt.leaveBy - it.pushEndRel - P.standGapMs, pull: !opt.dir && (this.pulled.get(m.id) || 0) < 3 });
       if (c.pull) { this.pullFirst(c.pull, m.id); return; } ({ it, sol } = c); rv = c.variant;
     }
     if (sol && opt.leaveBy != null && sol.T + it.pushEndRel + P.standGapMs > opt.leaveBy) return false;   // (a re-plan: the next aircraft for this stand is already on its way)
@@ -499,17 +538,24 @@ export class Scheduler {
     this.recs.set(m.id, rec); this.mix(m.id, v.stand, end, rec.entry, variant, off, roll, rec.t1, ...rec.stops.flatMap(s => [s.sCm, s.a, s.b])); this.nCommits++;
     return true;
   }
-  candDep(it, perf, end) { it.cand = { rw: it.rw, end, lofRel: it.lofRel, farRel: it.farRel, fadeRel: it.fadeRel, wake: perf.wake, s0: it.s0, lofS: it.lofS, a: it.a, vlof: it.vlof, tail: it.tail, stripRel: 0 }; }
-  /** place a departure; one that would wait too long on the taxiways waits at the stand instead */
-  placeDep(it, want) {
-    const P = this.P; let sol = this.place(it, want);
-    if (sol && sol.wait > P.taxiCapMs) { const s2 = this.place(it, sol.T + sol.wait - P.taxiCapTargetMs); if (s2 && s2.goal <= sol.goal + 3 * MIN) { sol = s2; this.stats.capped++; } }
-    return sol;
+  candDep(it, perf, end, nb = 0) { it.cand = { rw: it.rw, end, nb, lofRel: it.lofRel, farRel: it.farRel, fadeRel: it.fadeRel, wake: perf.wake, s0: it.s0, lofS: it.lofS, a: it.a, vlof: it.vlof, tail: it.tail, stripRel: 0 }; }
+  /**
+   * Place a departure; one that would wait too long on the taxiways waits at the stand instead: until `target` is left, or as long as it must when that costs the take-off slot (the way may be
+   * free for a short time only). One that may not roll before 06:00 (cand.nb) leaves so that it is at the runway then.
+   */
+  *placeDep(it, want) {
+    const P = this.P; const t6 = it.cand.nb - it.base - this.leg(it, -1, it.last).dur, early = t6 > want, cap = early ? P.dayHoldMs : P.taxiCapMs, target = early ? P.dayHoldTargetMs : P.taxiCapTargetMs;
+    const s0 = yield* this.place(it, early ? t6 : want); if (!s0 || s0.wait <= cap) return s0; this.stats.capped++; const near = s0.goal + P.taxiCapLossMs; let best = null, least = s0;
+    const look = (s) => { if (!s) return false; if (s.wait < least.wait) least = s; if (s.wait <= cap && (!best || s.goal < best.goal)) best = s; return !!best && best.goal <= near; };
+    let s = yield* this.place(it, s0.T + s0.wait - target); if (look(s)) return best;
+    for (let d = s0.wait - cap; d < s0.wait - target; d += P.taxiCapStepMs) if (look(yield* this.place(it, s0.T + d))) return best;
+    for (let n = 0; n < P.taxiCapTries && !best && s; n++) look(s = yield* this.place(it, s.T + Math.max(s.wait - target, P.taxiCapStepMs)));
+    if (!best) this.stats.overCap++; return best || least;
   }
   /** the roll start (on-block time) the runway alone would allow: what a free way on the ground could reach */
   bestRoll(it, want) { const L = this.leg(it, -1, it.last); it.cand.stripRel = L.t[it.eHold] - L.dur; return this.ops.nextDep(it.cand, want + it.base + L.dur); }
-  bestOn(it, t) { const L = this.leg(it, -1, it.mand); it.cand.vacRel = it.base + L.t[it.eVac]; return this.ops.nextArr(it.cand, t) + it.base + L.dur + this.P.leadinMs + this.leg(it, it.mand, it.last).dur; }
-  keepTrack(it, sol, o) { const tr = sol.track || this.trackOf(it, sol, o); tr.o = o; this.tracks.set(o, tr.close()); const g = sol.gap / 100; this.stats.gap[g] = (this.stats.gap[g] || 0) + 1; if (!sol.gap) { this.stats.outlineKept++; this.log.push({ t: this.tNow, id: this.plan.movements[o].id, kind: 'outlineKept' }); } }
+  bestOn(it, t) { const L = this.leg(it, -1, it.mand); it.cand.vacRel = it.base + L.t[it.eVac]; it.cand.leg = L; return this.ops.nextArr(it.cand, t) + it.base + L.dur + this.P.leadinMs + this.leg(it, it.mand, it.last).dur; }
+  keepTrack(it, sol, o) { const tr = sol.track || this.trackOf(it, sol, o); tr.o = o; this.tracks.set(o, tr.close()); const g = sol.gap / 100 + (sol.trail ? ' + ' + sol.trail / 100 : ''); this.stats.gap[g] = (this.stats.gap[g] || 0) + 1; if (!sol.gap) { this.stats.outlineKept++; this.log.push({ t: this.tNow, id: this.plan.movements[o].id, kind: 'outlineKept' }); } }
   /** the taxiways of altRefs a route follows, the longest stretch first, at most altTry of them */
   altsOf(route) {
     const L = this.o.router.graph.L, len = this.o.router.graph.lenCm, m = new Map(); for (const [id] of route.links) { const r = L[id].ref; if (r && this.P.altRefs.includes(r)) m.set(r, (m.get(r) || 0) + len[id]); }
@@ -521,20 +567,26 @@ export class Scheduler {
   /** the stops of a solution: [{sCm, a (stopped), b (leaves), kind}] */
   stopsOf(it, sol) { const out = []; for (let k = 1; k < sol.runs.length; k++) { const r = sol.runs[k]; out.push({ sCm: it.S[r.i], a: sol.runs[k - 1].t, b: r.at, kind: it.type[r.i] }); } return out; }
   /** solve; when nothing fits, start later (1 min steps, then 5) up to 2 h */
-  place0(it, tMin) {
-    const p0 = this.now(), j0 = this.stats.msTraj; let sol = null;
-    for (let d = 0, st = MIN; d <= this.P.dropMs && tMin + d <= it.latest; d += st) { sol = this.solve(it, tMin + d); if (sol || this.blocked(it, tMin + d)) break; this.stats.retries++; if (d >= 15 * MIN) st = 5 * MIN; }
-    this.stats.msSearch += this.now() - p0 - (this.stats.msTraj - j0); return sol;
+  *place0(it, tMin) {
+    let sol = null;
+    for (let d = 0, st = MIN; d <= this.P.dropMs && tMin + d <= it.latest; d += st) {
+      if (d) yield; const G = this.solve(it, tMin + d); for (;;) { const p0 = this.now(), j0 = this.stats.msTraj, r = G.next(); this.stats.msSearch += this.now() - p0 - (this.stats.msTraj - j0); if (r.done) { sol = r.value; break; } yield; } if (sol || this.blocked(it, tMin + d)) break; this.stats.retries++; if (d >= 15 * MIN) st = 5 * MIN; }
+    return sol;
   }
-  /** a place in time that keeps clear of the outlines of every decided movement: search, look for clashes, forbid them, search again */
-  place(it, tMin) {
-    const P = this.P, box0 = it.box.filter(x => !x.g); let sol = null, end = 0; if (!it.dep) for (const x of this.tracks.values()) if (x.t1 > end) end = x.t1;
-    for (const gap of OUTLINE.gapMoveCm) {
-      it.box = [...box0, ...it.box.filter(x => x.g === gap)].sort(byS0);
+  /** a place in time that keeps clear of the outlines of every decided movement: search, look for clashes, forbid them, search again. OUTLINE.levels: what is asked for, then what is
+   *  asked for when no way keeps it */
+  *place(it, tMin) {
+    const P = this.P, box0 = it.box.filter(x => !x.g), L = OUTLINE.levels; let sol = null, end = 0; if (!it.dep) for (const x of this.tracks.values()) if (x.t1 > end) end = x.t1;
+    const parked = it.dep ? null : (x, s) => this.standGap(x, s);   // (an arrival at its stand is a parked aircraft, also for a push decided before it)
+    for (let g = 1; g <= L.length; g++) {
+      const { gapCm: gap, trailCm: trail } = L[g - 1]; it.box = box0.slice().sort(byS0);
       for (let n = 0; n < P.outlineTries; n++) {
-        sol = this.place0(it, tMin); if (!sol) break; const p0 = this.now(); const tr = this.trackOf(it, sol, -1, end); let hit = 0;
-        for (const x of this.tracks.values()) { const t = firstClash(tr, x, gap); if (t == null) continue; hit++; this.stats.clashes++; for (const b of clashBoxes(tr, x, t, gap)) { b.o = x.o; b.g = gap; it.box.push(b); this.stats.boxes++; } }
-        this.stats.msOutline += this.now() - p0; if (!hit) { sol.gap = gap; sol.track = tr; return sol; } it.box.sort(byS0);
+        sol = yield* this.place0(it, tMin); if (!sol) break; yield; let p0 = this.now(), k = 0, hit = 0; const tr = this.trackOf(it, sol, -1, end);
+        for (const x of this.tracks.values()) {
+          const t = firstClash(tr, x, gap, trail, parked); if (++k % 32 === 0) { this.stats.msOutline += this.now() - p0; yield; p0 = this.now(); } if (t == null) continue;
+          hit++; this.stats.clashes++; if (clashKind() === 'trail') this.stats.trail++; for (const b of clashKind() === 'trail' ? trailBoxes(tr, x, t, trail) : clashBoxes(tr, x, t, clashLimit())) { b.o = x.o; b.g = g; it.box.push(b); this.stats.boxes++; }
+        }
+        this.stats.msOutline += this.now() - p0; if (!hit) { sol.gap = gap; sol.trail = trail; sol.track = tr; return sol; } it.box.sort(byS0);
       }
     }
     if (sol) { sol.gap = 0; } return sol;
@@ -545,19 +597,22 @@ export class Scheduler {
     const P = this.P, plan = this.plan; const v = this.afVisits.get(m.af).find(x => x.arr === m.id); const perf = this.perfOf(m); const o = this.ix.get(m.id);
     const dir = opt.dir || this.o.timeline.dirAt(this.tNow); const want = opt.latest ?? Math.max(m.tRwy, this.tNow + P.minFinalMs, opt.notBefore || 0);   // (latest: a landing time that is already fixed)
     if (!opt.dir && this.o.timeline.lowVisAt(this.tNow)) {   // below the CAT I minimum: hold one report cycle at a time, then divert
-      const n = this.lowVis.get(m.id) || 0; this.lowVis.set(m.id, n + 1); if (n < P.lowVisHolds) { this.stats.lowVisHeld += n ? 0 : 1; this.postpone(m.id, P.lowVisStepMs); return; }
-      this.divert(m, 'visibility below the CAT I minimum'); return;
+      if (this.holdLowVis(m)) this.postpone(m.id, P.lowVisStepMs); return;
     }
     const moved = opt.latest != null && !opt.mayMove ? null : this.reallocate(m, v, want); if (moved) { yield; }   // (an aircraft on its final keeps the stand it was given)
     const u = drawInt(plan.seed, m.slot, PUR.EXIT, 1000) / 1000; const off = (drawInt(plan.seed, m.slot, PUR.TDOFF, 2 * P.tdOffsetN + 1) - P.tdOffsetN) * P.tdOffsetStepCm;
     let ends = this.o.timeline.ends(dir, want).arr; let t = want;
     if (!ends.length) { t = this.nextLanding(want); if (t == null || t - want > 30 * MIN) { this.divert(m, 'no landing runway (closure / night rule)'); return; } ends = this.o.timeline.ends(dir, t).arr; }
     const end = ends[0]; const variant = this.o.notamIx.variantAt(t, t + 1);
+    {   // the routes to the two exits that chooseExit looks at, one at a time
+      const R = this.router(variant), rw = runwayOf[end], side = R.standSide(v.stand, rw), need = TJ.touchdownSCm(end, perf, { tdOffsetCm: off }) + perf.wheelbaseCm + Math.round((perf.vappCms * perf.vappCms - PERF.vExitCms * PERF.vExitCms) / (2 * perf.aDecCms2));
+      for (const x of R.exits(end, true)) if (x.side === side && x.rank <= 2 && x.startCm >= need) { const p = this.tick(); R.arrival(x.id, v.stand, { spanCm: perf.spanCm }); this.tock(p); yield; }
+    }
     const p0 = this.tick(); let ch = TJ.chooseExit(this.router(variant), end, v.stand, perf, u, { tdOffsetCm: off }); if ((!ch || !ch.route) && variant !== 'base') ch = TJ.chooseExit(this.router('base'), end, v.stand, perf, u, { tdOffsetCm: off });
     this.tock(p0); yield;
     if (!ch || !ch.route) { this.drop(m, 'no arrival route'); return; }
     const vr = ch.route.variant === 'base' || variant === 'base' ? 'base' : variant; const mk = (r, v2) => { const x = this.itinArr(r, perf, off, end, v2); this.leg(x, -1, x.mand); return x; }; const p1 = this.tick(); let it = mk(ch.route, vr); this.tock(p1); yield;
-    const c = yield* this.choose({ id: m.id, it, variant: vr, t, make: (R) => R.arrival(ch.route.exitId, v.stand, { spanCm: perf.spanCm }), itin: mk, best: (x) => this.bestOn(x, t), place: (x) => this.place(x, t), latest: opt.latest ?? FAR, pull: !opt.dir && (this.pulled.get(m.id) || 0) < 3 });
+    const c = yield* this.choose({ id: m.id, it, variant: vr, t, make: (R) => R.arrival(ch.route.exitId, v.stand, { spanCm: perf.spanCm }), steps: (R) => [() => R._search.arrSeqs(ch.route.exitId, R.clsOf(perf.spanCm))], itin: mk, best: (x) => this.bestOn(x, t), place: (x) => this.place(x, t), latest: opt.latest ?? FAR, pull: !opt.dir && (this.pulled.get(m.id) || 0) < 3 });
     if (c.pull) { this.pullFirst(c.pull, m.id); return; } it = c.it; const sol = c.sol;
     const route = it.route;
 
@@ -566,7 +621,7 @@ export class Scheduler {
     if (sol.T - want > 60 * MIN) { this.divert(m, 'the next landing slot is more than 60 min away'); return; }
     const w0 = this.now(); this.write(it, sol, o); this.stats.msSearch += this.now() - w0; this.keepTrack(it, sol, o); const td = sol.T, on = sol.goal; const r0 = sol.runs[0]; const vac = td + it.base + r0.leg.t[it.eVac];
     v.on = on; { const r = sol.runs.find(x => x.i === it.mand); this.occupy(v, r ? r.at : on); }
-    this.ops.addArr({ o, rw: it.cand.rw, end, thr: td + it.cand.thrRel, td, vac, start: td + it.cand.startRel, v: it.cand.v, wake: it.cand.wake, exitCm: it.cand.exitCm, tail: it.tail, passRel: it.cand.passRel, vacRel: vac - td, thrRel: it.cand.thrRel, finalCm: it.cand.finalCm });
+    this.ops.addArr({ o, rw: it.cand.rw, end, thr: td + it.cand.thrRel, td, vac, start: td + it.cand.startRel, v: it.cand.v, wake: it.cand.wake, exitCm: it.cand.exitCm, tail: it.tail, passRel: passOf(it.passOn, it.exitS, lateOf(it.marks, r0.leg.t, it.base, vac - td), vac - td), vacRel: vac - td, thrRel: it.cand.thrRel, finalCm: it.cand.finalCm });
     const rec = { id: m.id, role: 'arr', m, v, stand: v.stand, end, exitId: route.exitId, variant: c.variant, dir, want, td, tdOffsetCm: off, taxi0: td + it.base, vExit: it.vExit, stops: this.stopsOf(it, sol), vac, rot: vac - td, on, t0: td + it.cand.startRel, t1: on, free: this.leg(it, -1, it.mand).dur + P.leadinMs + this.leg(it, it.mand, it.last).dur, why: ch.why, realloc: moved, tc: this.tNow, u: Math.round(u * 1000) };
     if (/x\d/.test(rec.variant)) this.fixedOf.set(m.id, it.route); else this.fixedOf.delete(m.id);
     this.recs.set(m.id, rec); this.mix(m.id, v.stand, end, rec.exitId, variant, td, on, ...rec.stops.flatMap(s => [s.sCm, s.a, s.b])); this.nCommits++;
@@ -574,15 +629,26 @@ export class Scheduler {
   }
   /** the itinerary of an arrival with its approach and landing roll (relative to touchdown) */
   itinArr(route, perf, off, end, variant) {
-    const it = this.itin(route, perf, ['A', route.stand, route.exitId, perf.icao, off, variant].join('|'), { variant });
+    const it = this.itin(route, perf, ['A', route.stand, route.exitId, perf.icao, off, variant].join('|'), { variant }, (tail) => this.exitMarks(route, end, tail));
     if (!it.app) {
       const app = TJ.approachTraj(end, perf, 0, { tdOffsetCm: off }), l0 = TJ.landingTraj(end, perf, 0, { route, tdSCm: app.marks.tdSCm }), land = { segs: l0.segs }; it.app = app; it.base = l0.t1; it.vExit = l0.marks.vExitCms;
-      // (passRel stays with the arrival's record for the day: it must not hold the route)
-      const pass = new Map(), base = it.base; const tdN = app.marks.tdNoseSCm, exitS = route.exit.startRwySCm;
+      it.exitS = route.exit.startRwySCm; it.passOn = passOnOf(app, land, app.marks.tdNoseSCm);
       it.cand = { rw: runwayOf[end], end, thrRel: it.app.marks.thresholdMs, vacRel: 0, startRel: it.app.t0, v: perf.vappCms, wake: perf.wake, finalCm: TJ.TRAJ.approachCm, exitCm: route.exit.rwySCm, tail: it.tail,
-        passRel: (s) => { let r = pass.get(s); if (r === undefined) { r = s <= tdN ? TJ.timeAtS(app, s) : s <= exitS ? TJ.timeAtS(land, s) : base; pass.set(s, r); } return r; } };
+        leg: null, passRel: (s) => { if (s <= it.exitS) return it.passOn(s); const e = it.marks.get(s), t = e === undefined ? -1 : it.cand.leg.t[e]; return t < 0 ? it.cand.vacRel : it.base + t; } };   // (beyond the start of the taxi-in: on the run that is looked at)
     }
     return it;
+  }
+  /** the runway nodes that a landing passes while it is already turning off: [{s: the nose station that RunwayOps.passArr asks for (tail passPadCm past the node), q: where
+   *  its nose gear is on the taxi route when its tail is that far along the runway, or has left the strip}] (the tail runs on the path: it cuts the corner by less than 2 m) */
+  exitMarks(route, end, tail) {
+    const G = this.o.router.graph, x0 = route.exit.startRwySCm, sV = route.vacate.sCm, out = [], c = {}; let L = (this._rn || (this._rn = new Map())).get(end);
+    if (!L) this._rn.set(end, L = [...new Set(G.N.filter(n => n.kind === 'rwy' && n.runway === runwayOf[end]).map(n => Math.round(G.alongEnd(end, n.x * 100, n.z * 100))))]);
+    for (const along of L) {
+      const a = along + RWY.passPadCm, s = a + tail; if (s <= x0 || along > route.exit.rwySCm) continue; let p = a - x0;
+      if (p > 0) for (p = 0; p < sV; p += 100) { pointAtDet(route.path, p, c); if (G.alongEnd(end, c.x, c.z) >= a) break; }
+      out.push({ s, q: Math.min(p, sV) + tail });
+    }
+    return out;
   }
   /** next instant with a landing runway after t (15 min steps are enough: closures start on the hour), or null */
   nextLanding(t) { for (let k = 1; k <= 96; k++) { const q = t + k * 5 * MIN; const e = this.o.timeline.ends(this.o.timeline.dirAt(this.tNow), q).arr; if (e.length) return q - (q % (5 * MIN)); } return null; }
@@ -616,7 +682,7 @@ export class Scheduler {
 
   // ------------------------------------------------------------------------------------------ direction switch
   *commitSwitch(q) {
-    const P = this.P, ts = q.sw.t, dir = q.sw.to; const redo = [];
+    const P = this.P, ts = q.sw.t, dir = q.sw.to; const redo = []; this.was = new Map();
     this.log.push({ t: ts, id: q.id, kind: 'switch', to: dir }); this.mix(q.id, dir); this.nCommits++;
     for (const r of this.recs.values()) {
       if (r.gone || r.dir === dir) continue;
@@ -631,9 +697,10 @@ export class Scheduler {
     this.stats.replanned += redo.length;
     // Decided again in the order of the first commit, so every dependency still holds. A departure whose stand is promised to an arrival that the new
     // end cannot have free in time keeps its old plan as it was (K); the others are then decided again around it, so that it takes off before them
-    const K = new Set(), plan0 = new Map(redo.map(r => [r.id, this.snapshot(r)])), arr0 = new Map(); const out = (id) => { if (this.recs.has(id)) this.uncommit(this.recs.get(id)); };
+    const K = new Set(), plan0 = new Map(), arr0 = new Map(); for (const r of redo) { plan0.set(r.id, this.snapshot(r)); yield; } const out = (id) => { if (this.recs.has(id)) this.uncommit(this.recs.get(id)); };
     for (let again = true; again;) {
-      again = false; for (const r of redo) out(r.id); for (const [id, x] of arr0) { out(id); this.restore(x); } for (const id of K) this.restore(plan0.get(id)); arr0.clear(); let moved = 0; yield;
+      again = false; for (const r of redo.slice().reverse()) { out(r.id); yield; }   // (a departure before the arrival of its aircraft)
+      for (const [id, x] of arr0) { out(id); this.restore(x); } for (const id of K) this.restore(plan0.get(id)); arr0.clear(); let moved = 0; yield;
       for (const r of redo) {
         if (K.has(r.id)) continue;
         if (r.role === 'arr') { yield* this.commitArr(r.m, { dir, notBefore: Math.max(ts + P.minFinalMs, r.want) }); continue; }
@@ -656,7 +723,18 @@ export class Scheduler {
       }
       if (!again) this.stats.rearranged += moved;
     }
-    for (const id of K) this.mix(id, 'keeps', this.recs.get(id).roll); this.stats.keptOldEnd += K.size;
+    for (const id of K) this.mix(id, 'keeps', this.recs.get(id).roll); this.stats.keptOldEnd += K.size; this.was = null;
+  }
+  /** below the landing minimum: true when the arrival waits for the next report, false when it has waited lowVisHolds times (in the whole day) and is diverted */
+  holdLowVis(m) { const n = this.lowVis.get(m.id) || 0; if (n >= this.P.lowVisHolds) { this.divert(m, 'visibility below the CAT I minimum'); return false; } this.lowVis.set(m.id, n + 1); this.stats.lowVisHeld += n ? 0 : 1; return true; }
+  /** a report below the landing minimum: the arrivals whose drawn final has not begun are taken back and wait for the next report like the ones decided now (commitArr); so are the
+   *  decided departures of these aircraft, if any */
+  *commitLowVis(q) {
+    const P = this.P, ts = q.sw.t, L = [], dep = []; this.was = new Map(); this.log.push({ t: ts, id: q.id, kind: 'lowvis' }); this.mix(q.id); this.nCommits++;
+    for (const r of this.recs.values()) if (!r.gone && r.role === 'arr' && r.t0 > ts) { L.push(r); const d = r.v.dep && this.recs.get(r.v.dep); if (d && !d.gone) dep.push(d); }
+    yield; for (const d of dep) { this.uncommit(d); this.tc.set(d.id, Math.max(this.tc.get(d.id), ts + 1)); yield; }
+    const wait = []; for (const r of L) { this.uncommit(r); this.stats.lowVisRedone++; if (this.holdLowVis(r.m)) { this.tc.set(r.id, ts + P.lowVisStepMs); wait.push(r); } yield; }
+    for (const r of [...dep, ...wait]) this.queue.push({ t: this.tc.get(r.id), id: r.id }); this.reorder(); this.was = null;
   }
   /** everything a decided movement holds, and putting it back as it was */
   snapshot(r) { const o = this.ix.get(r.id); return { r, o, resv: this.resv.ofOwner(o), ops: this.ops.ofOwner(o), track: this.tracks.get(o), route: this.fixedOf.get(r.id), stand: r.stand }; }
@@ -666,21 +744,21 @@ export class Scheduler {
     if (r.role === 'dep') { v.off = r.off; this.release(v, r.pushEnd); } else { v.on = r.on; const e = r.stops.find(q => q.kind === 'leadin'); this.occupy(v, e ? e.b : r.on); }
   }
   uncommit(r) {
-    const o = this.ix.get(r.id); this.tracks.delete(o); this.resv.removeOwner(o); this.ops.remove(o); this.recs.delete(r.id);
+    const o = this.ix.get(r.id); if (this.was && !this.was.has(r.id)) this.was.set(r.id, { r, route: this.fixedOf.get(r.id) }); this.tracks.delete(o); this.resv.removeOwner(o); this.ops.remove(o); this.recs.delete(r.id);
     if (r.role === 'dep') { r.v.off = null; this.release(r.v, FAR); }
-    else { r.v.on = null; for (const k of this.stand.get(r.stand).stIdx) { const A = this.resv.A[k], B = this.resv.B[k], O = this.resv.O[k]; for (let i = O.length - 1; i >= 0; i--) if (O[i] === this.owner(r.m.af) && B[i] >= FAR) { A.splice(i, 1); B.splice(i, 1); O.splice(i, 1); } } }
+    else { r.v.on = null; const e = r.stops.find(q => q.kind === 'leadin'), a0 = e ? e.b : r.on; for (const k of this.stand.get(r.stand).stIdx) { const A = this.resv.A[k], B = this.resv.B[k], O = this.resv.O[k]; for (let i = O.length - 1; i >= 0; i--) if (O[i] === this.owner(r.m.af) && A[i] === a0) { A.splice(i, 1); B.splice(i, 1); O.splice(i, 1); } } }
   }
 
   // ------------------------------------------------------------------------------------------ driver
-  /** commit everything with a commit time <= t; returns true when done. deadline: a function that says when to pause */
+  /** commit everything with a commit time <= t; returns true when done (a later decision that is half made stays open). over: a function that says when to pause */
   run(t, over = null) {
     for (;;) {
-      if (this.gen) { for (;;) { if (this.gen.next().done) break; if (over && over()) return false; } this.gen = null; this.qi++; }
       const q = this.queue[this.qi]; if (!q || q.t > t) return true;
+      if (this.gen) { for (;;) { if (this.gen.next().done) break; if (over && over()) return false; } this.gen = null; this.qi++; continue; }
       if (over && over()) return false;
       if (this.nCommits % 40 === 0) for (const [o, x] of this.tracks) if (x.t1 < q.t) this.tracks.delete(o);
       if (this.nCommits % 40 === 0) for (const r of this.o.routers ? this.o.routers() : []) if (r.info().cached > this.P.routeKeep) r.clearCache();
-      this.tNow = q.t; const m = q.sw ? null : this.mv.get(q.id); this.gen = q.sw ? this.commitSwitch(q) : m.role === 'dep' ? this.commitDep(m) : this.commitArr(m);
+      this.tNow = q.t; const m = q.sw ? null : this.mv.get(q.id); this.gen = q.sw ? (q.sw.low ? this.commitLowVis(q) : this.commitSwitch(q)) : m.role === 'dep' ? this.commitDep(m) : this.commitArr(m);
     }
   }
   pendingAt(t) { let n = 0; for (let i = this.qi; i < this.queue.length && this.queue[i].t <= t; i++) n++; return n; }

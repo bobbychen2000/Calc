@@ -2018,9 +2018,9 @@
    },
    "BIZ": {
     "inS": 309,
-    "outS": 724,
+    "outS": 728,
     "medArrM": 1745,
-    "medDepM": 2339
+    "medDepM": 2368
    }
   },
   "taxiBasis": {
@@ -2098,7 +2098,7 @@
   "data/lookup.js": "91b6d65831376ef7",
   "data/sha_stands.json": "4e202d17b31febce",
   "refs/cache/notam/zsss_notams_2026-11.json (local)": "8b36e589221f72ee",
-  "data/sha_routes.json": "f3273304bb313e04",
+  "data/sha_routes.json": "51c8b6a3afa71bda",
   "refs/cache/observed_elsewhere/sha_observed_2026-11-10.json (local)": "local, hash withheld (OD4: no fingerprint of an observed-elsewhere table in a committable file)",
   "refs/cache/observed_elsewhere/sha_observed_2026-11-12.json (local)": "local, hash withheld (OD4: no fingerprint of an observed-elsewhere table in a committable file)",
   "refs/cache/schedules_open/hkia/hkia_2026-11-13_arrival-false.json": "c4b6ecef8604bcdc",

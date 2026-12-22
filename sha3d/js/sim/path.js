@@ -97,24 +97,22 @@ function desired(g, rNom, cutTol) {
   const dTol = secm1 > 0 ? cutTol * g.t / secm1 : Infinity;
   return dTol > dNom ? dTol : dNom;
 }
-// max-min fair share of each segment between its two end fillets; a fillet uses min(left share, right share)
-function allocate(P, G, D) {
-  const n = P.length; const T = new Array(n).fill(0);
-  let want = D.slice();
+// max-min fair share of each segment between its two end fillets; a fillet uses min(left share, right share). D: the wanted tangent lengths
+let sL = new Float64Array(256), sW = new Float64Array(256), sA = new Float64Array(256), sB = new Float64Array(256), sT = new Float64Array(256);   // scratch: segment lengths, wants, shares, the result (valid until the next call)
+function allocate(P, D) {
+  const n = P.length; if (sL.length < n) { sL = new Float64Array(2 * n); sW = new Float64Array(2 * n); sA = new Float64Array(2 * n); sB = new Float64Array(2 * n); sT = new Float64Array(2 * n); }
+  for (let j = 0; j < n - 1; j++) sL[j] = segLen(P, j); for (let i = 0; i < n; i++) sW[i] = D[i]; sT[0] = sT[n - 1] = 0; sA[0] = 0; sB[n - 1] = 0;
   for (let it = 0; it < 4; it++) {
-    const left = new Array(n).fill(0), right = new Array(n).fill(0);
-    for (let j = 0; j < n - 1; j++) {         // segment j: vertex j -> j + 1, length G[j + 1].lu (or computed)
-      const lj = segLen(P, j);
-      const wa = j === 0 ? 0 : want[j], wb = j + 1 === n - 1 ? 0 : want[j + 1];
-      let ga, gb;
+    for (let j = 0; j < n - 1; j++) {         // segment j: vertex j -> j + 1
+      const lj = sL[j], wa = j === 0 ? 0 : sW[j], wb = j + 1 === n - 1 ? 0 : sW[j + 1]; let ga, gb;
       if (wa + wb <= lj) { ga = wa; gb = wb; }
       else { const h = lj / 2; ga = Math.min(wa, h); gb = Math.min(wb, h); const rest = lj - ga - gb; if (wa > ga) ga += Math.min(rest, wa - ga); else if (wb > gb) gb += Math.min(rest, wb - gb); }
-      right[j] = ga; left[j + 1] = gb;
+      sB[j] = ga; sA[j + 1] = gb;
     }
-    for (let i = 1; i < n - 1; i++) T[i] = Math.min(D[i], left[i], right[i]);
-    want = T.slice();
+    for (let i = 1; i < n - 1; i++) sT[i] = Math.min(D[i], sA[i], sB[i]);
+    for (let i = 0; i < n; i++) sW[i] = sT[i];
   }
-  return T;
+  return sT;
 }
 /** squared distance from (x, z) to the segment (ax, az)-(bx, bz) (+ - * / only) */
 function segD2(ax, az, bx, bz, x, z) { const ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez; let t = l2 > 0 ? ((x - ax) * ex + (z - az) * ez) / l2 : 0; if (t < 0) t = 0; else if (t > 1) t = 1; const dx = ax + ex * t - x, dz = az + ez * t - z; return dx * dx + dz * dz; }
@@ -139,12 +137,11 @@ export function buildPath(verts, opt = {}) {
   }
   if (P.length < 2) return { lenCm: 0, pieces: [], vS: verts.map(() => 0), warn: ['degenerate path'] };
   // 2. fillets with corner merging
-  let G, D, T;
-  const recompute = () => { G = P.map((_, i) => (i > 0 && i < P.length - 1 ? vgeom(P, i) : null)); D = G.map(g => (g ? desired(g, rNom, cutTol) : 0)); T = allocate(P, G, D); };
-  recompute();
+  const G = [], D = []; let T; const geom = (i) => { const g = i > 0 && i < P.length - 1 ? vgeom(P, i) : null; G[i] = g; D[i] = g ? desired(g, rNom, cutTol) : 0; };
+  for (let i = 0; i < P.length; i++) geom(i); T = allocate(P, D);
   if (opt.merge !== false) {
     for (let guard = 0; guard < 4 * P.length; guard++) {
-      let merged = false;
+      let merged = false, at = 0;
       for (let i = 1; i < P.length - 1 && !merged; i++) {
         const g = G[i]; if (!(g.t > 0.02) || !isFinite(g.t)) continue;   // only real corners (> ~2.3 deg)
         const R = T[i] / g.t; if (R >= rFloor || T[i] >= D[i] * 0.999) continue;
@@ -170,11 +167,11 @@ export function buildPath(verts, opt = {}) {
           const dev2 = PATH.mergeDevCm * PATH.mergeDevCm;
           if (orig.some(k => Math.min(segD2(p0.x, p0.z, nx, nz, verts[k].x, verts[k].z), segD2(nx, nz, p3.x, p3.z, verts[k].x, verts[k].z)) > dev2)) continue;   // the corner would leave the links
           const nv = { x: nx, z: nz, tag: pb.tag, orig, merged: true };
-          P.splice(a, 2, nv); merged = true; break;
+          P.splice(a, 2, nv); merged = true; at = a; break;
         }
       }
       if (!merged) break;
-      recompute();
+      G.splice(at, 1); D.splice(at, 1); geom(at - 1); geom(at); if (at + 1 < P.length) geom(at + 1); T = allocate(P, D);   // (only the corners at the new vertex change)
     }
   }
   // 3. pieces
@@ -296,15 +293,14 @@ export function turnProfile(path, windowCm = 4000) {
     if (p.kind === 'arc' && Math.abs(d) > maxArc) { maxArc = Math.abs(d); aS0 = p.s0Cm; aS1 = p.s0Cm + p.lenCm; }
   }
   const total = n ? P[n - 1].s0Cm + P[n - 1].lenCm : 0;
-  const hAt = (s) => {   // cumulative heading change (rad) at s
-    if (s <= 0 || !n) return 0; if (s >= total) return H[n];
-    let lo = 0, hi = n - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P[m].s0Cm <= s) lo = m; else hi = m - 1; }
-    const p = P[lo]; return H[lo] + (H[lo + 1] - H[lo]) * (s - p.s0Cm) / p.lenCm;
+  const hAt = (s, k) => {   // cumulative heading change (rad) at s; k: a piece at or before it
+    if (s <= 0 || !n) return 0; if (s >= total) return H[n]; const p = P[k]; return H[k] + (H[k + 1] - H[k]) * (s - p.s0Cm) / p.lenCm;
   };
-  let maxWin = 0, w0 = 0;
+  let maxWin = 0, w0 = 0, kf = 0, kb = 0;   // kf, kb: the pieces at the front end of the window that starts, and the rear end of the one that ends, at b
   for (let i = 0; i <= n; i++) {
-    const b = i < n ? P[i].s0Cm : total;
-    for (const a of [b, b - windowCm]) { if (a < 0 || a + windowCm > total + windowCm) continue; const f = Math.abs(hAt(Math.min(total, a + windowCm)) - hAt(a)); if (f > maxWin) { maxWin = f; w0 = a; } }
+    const b = i < n ? P[i].s0Cm : total, k = Math.min(i, n - 1), e = Math.min(total, b + windowCm), a = b - windowCm;
+    while (kf < n - 1 && P[kf + 1].s0Cm <= e) kf++; { const f = Math.abs(hAt(e, kf) - hAt(b, k)); if (f > maxWin) { maxWin = f; w0 = b; } }
+    if (a >= 0) { while (kb < n - 1 && P[kb + 1].s0Cm <= a) kb++; const f = Math.abs(hAt(Math.min(total, b), k) - hAt(a, kb)); if (f > maxWin) { maxWin = f; w0 = a; } }
   }
   const R2D = 180 / PI;
   return { maxArcDeg: maxArc * R2D, arcS0Cm: aS0, arcS1Cm: aS1, maxWinDeg: maxWin * R2D, winS0Cm: w0, winS1Cm: Math.min(total, w0 + windowCm) };
@@ -372,29 +368,6 @@ export function pointAtDet(path, sCm, out = {}) {
   out.x = g.cx + rx * c - rz * sn; out.z = g.cz + rx * sn + rz * c;
   out.hx = g.hx * c - g.hz * sn; out.hz = g.hx * sn + g.hz * c;
   return out;
-}
-/**
- * pointAtDet for a sweep along a path (fix round 4): the pieces in one flat array and the piece of the last station remembered.
- * at(s) sets x, z (cm) and hx, hz (unit tangent); the values are those of pointAtDet. from: a cursor on the same path to share
- * the array with.
- */
-export class PathCursor {
-  constructor(path, from = null) {
-    const P = path.pieces, n = P.length; this.n = n; this.i = 0; this.x = 0; this.z = 0; this.hx = 0; this.hz = -1; this.end = path; if (from) { this.K = from.K; return; }
-    const K = this.K = new Float64Array(11 * n);   // s0, lenCm, line length | signed arc angle, x0, z0, hx, hz, cx, cz, x0 - cx, z0 - cz (cx = NaN: a line)
-    for (let i = 0, o = 0; i < n; i++, o += 11) { const p = P[i], g = p.g, arc = p.kind === 'arc'; K[o] = p.s0Cm; K[o + 1] = p.lenCm; K[o + 2] = arc ? p.turn * g.th : g.len; K[o + 3] = g.x0; K[o + 4] = g.z0; K[o + 5] = g.hx; K[o + 6] = g.hz;
-      if (arc) { K[o + 7] = g.cx; K[o + 8] = g.cz; K[o + 9] = g.x0 - g.cx; K[o + 10] = g.z0 - g.cz; } else K[o + 7] = NaN; }
-  }
-  at(s) {
-    const K = this.K, last = this.n - 1; if (last < 0) return this;
-    let i = this.i; while (i < last && K[11 * i + 11] <= s) i++; while (i > 0 && K[11 * i] > s) i--; this.i = i;
-    const o = 11 * i; let u = (s - K[o]) / K[o + 1]; const hx = K[o + 5], hz = K[o + 6];
-    if (s <= 0) { this.x = K[o + 3] + hx * s; this.z = K[o + 4] + hz * s; this.hx = hx; this.hz = hz; return this; }
-    if (u > 1) { if (i === last) { const p = this.end.pieces[last]; endOfDet(p, this); const ex = s - p.s0Cm - p.lenCm; this.x += this.hx * ex; this.z += this.hz * ex; return this; } u = 1; }
-    const cx = K[o + 7]; if (cx !== cx) { const d = u * K[o + 2]; this.x = K[o + 3] + hx * d; this.z = K[o + 4] + hz * d; this.hx = hx; this.hz = hz; return this; }
-    sinCosDet(u * K[o + 2], _sc); const c = _sc[1], sn = _sc[0], rx = K[o + 9], rz = K[o + 10];
-    this.x = cx + rx * c - rz * sn; this.z = K[o + 8] + rx * sn + rz * c; this.hx = hx * c - hz * sn; this.hz = hx * sn + hz * c; return this;
-  }
 }
 function endOfDet(p, out) {
   const g = p.g;

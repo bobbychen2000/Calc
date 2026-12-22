@@ -94,9 +94,9 @@ function segCheck(tr, aAcc, aDec, caps) {
 const dh = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const vhd = (dx, dz) => ((Math.atan2(dx, -dz) * 180 / Math.PI) + 360) % 360;
 const K = { yaw: [], yawOver: 0, slipOut: [], slipIn: [], slipInV: 0, steer: [], segV1: 0, segV1Max: 0, segA: 0, segAMax: 0, segs: 0, routeMissing: 0 };
-const J = { pushTaxi: [], taxiTo: [], apLd: [], ldTaxi: [], bad: 0, worst: [], attBad: 0, attWorst: [], yMax: 0, pitchMax: 0, cfgMax: 0 };
+const J = { pushTaxi: [], taxiTo: [], apLd: [], ldTaxi: [], bad: 0, worst: [], attBad: 0, attWorst: [], yMax: 0, pitchMax: 0, cfgMax: 0, stBad: 0, stMax: 0, stWorst: [] };
 const GY = { n: 0, bad: 0, max: 0 };   // round 5: the wheels on the drawn ground while pose.ground
-const SP = { push: [], arr: [], chordPush: [], chordArr: [], gap: [], cfg: [] };
+const SP = { steer: [], end: [], push: [], arr: [], chordPush: [], chordArr: [], gap: [], cfg: [] };
 const tan = {};
 // fix round 3 (V3-2): every published pose point against its own published speed, on a 0.1 s grid: the reference point ref
 // (the nose-gear station on the centreline) at gs, the displayed nose gear x / z at noseGs, the displayed main gear at mainGs.
@@ -107,6 +107,20 @@ const tan = {};
 const KN = { win1: 0, win05: 0, over1: { ref: 0, main: 0, nose: 0 }, over05: { ref: 0, main: 0, nose: 0 }, low: { ref: 0, main: 0, nose: 0 }, ratio: { main: 0, nose: 0 },
   endStep: 0, latN: 0, latOver: 0, latOver100: 0, latMax: 0, latRel: 0, latEx: '', yawMax: 0, yawEx: '', yawOver: 0, ex: [] };
 const D2R_ = Math.PI / 180;
+// round 6: smooth steering on the 0.1 s grid of push and taxi: how much the yaw rate changes from one 0.1 s step to the next, and how fast the nose wheel turns (its angle:
+// the way of the displayed nose gear against the mean body axis of the step, signed); the displayed main gear against the same law without the average ('raw')
+const SM = { n: 0, yawStepMax: 0, yawStepEx: '', yawOver: 0, stN: 0, stOver: 0, stRateMax: 0, stEx: '', hist: new Array(41).fill(0), devN: 0, devMax: 0, devEx: '', devOver: 0,
+  puN: 0, puMax: 0, puEx: '', puOver: 0, laN: 0, laMax: 0, laEx: '', laOver: 0 };   // pu: the rate of the published angle (pose.steer), the start-up hold included; la: pose.steer against the way of the drawn nose gear, sign included
+const sgn = (a, b) => { let d = (a - b) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
+function smoothCheck(Gp, dir, key) {
+  let y0 = null, s0 = null; for (let k = 1; k < Gp.length; k++) {
+    const A = Gp[k - 1], B = Gp[k], dt = (B.t - A.t) / 1000; if (dt < 0.099) break; const y = sgn(B.hdg, A.hdg) / dt; SM.n++;
+    const pu = Math.abs(sgn(B.steer, A.steer)) / dt; SM.puN++; if (pu > 25) SM.puOver++; if (pu > SM.puMax) { SM.puMax = pu; SM.puEx = key + ' t=' + B.t; } if (Math.abs(Math.abs(B.steer) - B.steerDeg) > 1e-9) SM.laOver++;
+    if (y0 != null) { const d = Math.abs(y - y0); if (d > SM.yawStepMax) { SM.yawStepMax = d; SM.yawStepEx = key + ' t=' + B.t; } if (d > 1.5) SM.yawOver++; } y0 = y;
+    const dx = (B.x - A.x) * dir, dz = (B.z - A.z) * dir; let st = null; if (Math.hypot(dx, dz) > 0.02) { st = sgn(vhd(dx, dz), A.hdg + sgn(B.hdg, A.hdg) / 2); const la = Math.abs(sgn(st, (A.steer + B.steer) / 2)); SM.laN++; if (la > 3) SM.laOver++; if (la > SM.laMax) { SM.laMax = la; SM.laEx = key + ' t=' + B.t; } if (s0 != null) { const r = Math.abs(st - s0) / dt; SM.stN++; SM.hist[Math.min(40, Math.floor(r))]++; if (r > 20) SM.stOver++; if (r > SM.stRateMax) { SM.stRateMax = r; SM.stEx = key + ' t=' + B.t; } } } s0 = st;
+  }
+}
+function rawCheck(route, P, key) { const f = TJ.gearFollower(route, P.wheelbaseCm), g = TJ.gearFollower(route, P.wheelbaseCm, { model: 'raw' }), a = [0, 0], b = [0, 0], e = route.lenCm - f.alignCm; for (let s = 0; s < e; s += 200) { TJ.followAt(f, s, a); TJ.followAt(g, s, b); const d = Math.hypot(a[0] - b[0], a[1] - b[1]); SM.devN++; if (d > 0.5) SM.devOver++; if (d > SM.devMax) { SM.devMax = d; SM.devEx = key + ' s=' + s; } } }
 // fix round 4: x, z = nose; main one wheelbase behind on hdg; tip the nose-gear station ahead: one rigid body to 1 cm
 function rigid(p, P, kind, key) {
   const wb = P.wheelbaseCm / 100, ng = P.noseGearCm / 100, fx = Math.sin(p.hdg * D2R_), fz = -Math.cos(p.hdg * D2R_);
@@ -120,6 +134,7 @@ function aLatUnderMain(tr, s, wb) {   // m/s^2: the a_lat of the piece under the
 }
 function poseCheck(tr, path, wb, dtMs, zone, key = '') {   // published-speed steps, a_lat, yaw rate, main-gear slip outside / inside the stand alignment zone
   const Gp = []; for (let t = tr.t0; ; t += 100) { const tt = Math.min(t, tr.t1); const p = TJ.evalTraj(tr, tt, {}); p.s = TJ.sAt(tr, tt); Gp.push(p); rigid(p, tr.perf, tr.kind, key); if (tt >= tr.t1) break; }
+  smoothCheck(Gp, tr.kind === 'push' ? -1 : 1, key + ' ' + tr.kind);
   // gs peaks between grid samples: the segment boundary speeds
   const segV = (ta, tb) => { let v = 0; for (const g of tr.segs) { if (g.t1 < ta) continue; if (g.t0 > tb) break; v = Math.max(v, g.v0Cms / 100, g.v1Cms / 100); } return v; };
   const pt = (p, w) => (w === 'ref' ? p.ref : w === 'main' ? p.main : [p.x, p.z]);
@@ -176,7 +191,8 @@ function segCons(tr) {   // V7: the segment quadratic ends at v1Cms (<= 1 cm/s) 
 }
 const join = (arr, a, b, who) => { const dp = Math.max(Math.hypot(a.x - b.x, a.z - b.z), Math.hypot(a.ref[0] - b.ref[0], a.ref[1] - b.ref[1])), dm = Math.hypot(a.main[0] - b.main[0], a.main[1] - b.main[1]), dhh = dh(a.hdg, b.hdg); arr.push(Math.max(dp, dm)); if (dp > 0.1 || dm > 0.1 || dhh > 1) { J.bad++; if (J.worst.length < 5) J.worst.push(who + ' ' + dp.toFixed(2) + ' m / main ' + dm.toFixed(2) + ' m / ' + dhh.toFixed(2) + ' deg'); }
   const dy = Math.abs(a.y - b.y), dpi = Math.max(Math.abs(a.pitch - b.pitch), Math.abs(a.roll - b.roll)), dc = Math.max(Math.abs(a.gear - b.gear), Math.abs(a.flaps - b.flaps), Math.abs(a.spoilers - b.spoilers)); J.yMax = Math.max(J.yMax, dy); J.pitchMax = Math.max(J.pitchMax, dpi); J.cfgMax = Math.max(J.cfgMax, dc);
-  if (!(dy <= 0.02 && dpi <= 0.1 && dc <= 0.01)) { J.attBad++; if (J.attWorst.length < 5) J.attWorst.push(who + ' y ' + dy.toFixed(2) + ' m, pitch ' + dpi.toFixed(2) + ' deg, configuration ' + dc.toFixed(2)); } };
+  if (!(dy <= 0.02 && dpi <= 0.1 && dc <= 0.01)) { J.attBad++; if (J.attWorst.length < 5) J.attWorst.push(who + ' y ' + dy.toFixed(2) + ' m, pitch ' + dpi.toFixed(2) + ' deg, configuration ' + dc.toFixed(2)); }
+  const ds = Math.abs(sgn(a.steer, b.steer)); J.stMax = Math.max(J.stMax, ds); if (ds > 1) { J.stBad++; if (J.stWorst.length < 5) J.stWorst.push(who + ' ' + a.steer.toFixed(1) + ' > ' + b.steer.toFixed(1)); } };
 /** round 5 (BV-3): the largest distance of nose, main gear and tail from the parked pose (nose gear on the stop node, stand heading; sim.js parkedPose, gate engine) */
 function parkedGap(p, st, P) { const d = hdgVec(st.hdg), f = hdgVec(p.hdg), wb = P.wheelbaseCm / 100, tl = (P.lenCm - P.noseGearCm) / 100;
   return Math.max(Math.hypot(p.x - st.nose[0], p.z - st.nose[1]), Math.hypot(p.main[0] - st.nose[0] + d[0] * wb, p.main[1] - st.nose[1] + d[1] * wb), Math.hypot(p.x - f[0] * tl - st.nose[0] + d[0] * tl, p.z - f[1] * tl - st.nose[1] + d[1] * tl)); }
@@ -195,10 +211,10 @@ if (!isMainThread) for (const [iS, s] of stands.entries()) {
     for (const p of d.pieces) { const lim = capLimit(p, wide); if (lim != null && p.vmaxCms > lim) V.kindCap++; if (p.kind === 'arc') { if (p.rCm < P.rMinCm) V.radius++; else if (p.rCm < P.rFilletMinCm) V.radiusSoft++; } }
     const pf = TJ.pushFollower(d, P.wheelbaseCm);
     poseCheck(pt, d.push.path, P.wheelbaseCm, 250, (x) => x <= pf.alignCm + 100, s + '>' + e + ' push'); poseCheck(gt, d.path, P.wheelbaseCm, 500, null, s + '>' + e + '/' + P.icao);
-    airCheck(to, s + '>' + e);
-    join(J.pushTaxi, TJ.evalTraj(pt, pt.t1, {}), TJ.evalTraj(gt, gt.t0, {}), s + '>' + e + ' push>taxi');
+    airCheck(to, s + '>' + e); rawCheck(d, P, s + '>' + e + '/' + P.icao);
+    join(J.pushTaxi, TJ.evalTraj(pt, pt.t1, {}), TJ.evalTraj(gt, gt.t0, {}), s + '>' + e + ' push>taxi'); SP.end.push(TJ.evalTraj(pt, pt.t1, {}).steerDeg);
     join(J.taxiTo, TJ.evalTraj(gt, gt.t1, {}), TJ.evalTraj(to, to.t0, {}), s + '>' + e + ' taxi>take-off');
-    const p0 = TJ.evalTraj(pt, pt.t0, {}); SP.push.push(dh(p0.hdg, stI.get(s).hdg)); SP.chordPush.push(dh(vhd(p0.ref[0] - p0.mainChord[0], p0.ref[1] - p0.mainChord[1]), stI.get(s).hdg)); SP.gap.push(parkedGap(p0, stI.get(s), P)); SP.cfg.push(Math.max(Math.abs(p0.pitch), p0.flaps, p0.spoilers, 1 - p0.gear));
+    const p0 = TJ.evalTraj(pt, pt.t0, {}); SP.steer.push(p0.steerDeg); SP.push.push(dh(p0.hdg, stI.get(s).hdg)); SP.chordPush.push(dh(vhd(p0.ref[0] - p0.mainChord[0], p0.ref[1] - p0.mainChord[1]), stI.get(s).hdg)); SP.gap.push(parkedGap(p0, stI.get(s), P)); SP.cfg.push(Math.max(Math.abs(p0.pitch), p0.flaps, p0.spoilers, 1 - p0.gear));
     const tl = gt.t1 - gt.marks.lineupHoldMs; lineupS.push(tl / 1000); if (tl > 60000) V.lineup60++;
     taxiS.dep.push((gt.t1 - gt.t0) / 1000);
   }
@@ -211,18 +227,18 @@ if (!isMainThread) for (const [iS, s] of stands.entries()) {
     for (const p of a.pieces) { const lim = capLimit(p, wide); if (lim != null && p.vmaxCms > lim) V.kindCap++; if (p.kind === 'arc') { if (p.rCm < P.rMinCm) V.radius++; else if (p.rCm < P.rFilletMinCm) V.radiusSoft++; } }
     const gf = TJ.gearFollower(a, P.wheelbaseCm);
     poseCheck(ga, a.path, P.wheelbaseCm, 500, (x) => x >= a.lenCm - gf.alignCm - 100, e + ':' + ce.exit.id + '>' + s + '/' + P.icao);
-    airCheck(ap, e + '>' + s); airCheck(ld, e + '>' + s);
+    airCheck(ap, e + '>' + s); airCheck(ld, e + '>' + s); rawCheck(a, P, e + ':' + ce.exit.id + '>' + s + '/' + P.icao);
     join(J.apLd, TJ.evalTraj(ap, ap.t1, {}), TJ.evalTraj(ld, ld.t0, {}), s + '<' + ce.exit.id + ' approach>landing');
     join(J.ldTaxi, TJ.evalTraj(ld, ld.t1, {}), TJ.evalTraj(ga, ga.t0, {}), s + '<' + ce.exit.id + ' landing>taxi');
-    const pe = TJ.evalTraj(ga, ga.t1, {}); SP.arr.push(dh(pe.hdg, stI.get(s).hdg)); SP.gap.push(parkedGap(pe, stI.get(s), P)); SP.cfg.push(Math.max(Math.abs(pe.pitch), pe.flaps, pe.spoilers, 1 - pe.gear)); SP.chordArr.push(dh(vhd(pe.ref[0] - pe.mainChord[0], pe.ref[1] - pe.mainChord[1]), stI.get(s).hdg));
+    const pe = TJ.evalTraj(ga, ga.t1, {}); SP.steer.push(pe.steerDeg); SP.arr.push(dh(pe.hdg, stI.get(s).hdg)); SP.gap.push(parkedGap(pe, stI.get(s), P)); SP.cfg.push(Math.max(Math.abs(pe.pitch), pe.flaps, pe.spoilers, 1 - pe.gear)); SP.chordArr.push(dh(vhd(pe.ref[0] - pe.mainChord[0], pe.ref[1] - pe.mainChord[1]), stI.get(s).hdg));
     if (e === '18L' || e === '36R') taxiS.arr.push((ga.t1 - ga.t0) / 1000);
   }
 }
 // the workers' accumulators: arrays joined, counts added, maxima (keys named *max*, latRel, ratio) taken with their example
-const ACC = { V, steer, lineupS, taxiS, buildMs, RB, K, J, SP, KN, GY };
+const ACC = { V, steer, lineupS, taxiS, buildMs, RB, K, J, SP, KN, GY, SM };
 function merge(a, b, isMax = false) {
-  const ex = { latRel: 'latEx', yawMax: 'yawEx' }; for (const [k, x] of Object.entries(ex)) if (k in a && b[k] > a[k]) a[x] = b[x];
-  for (const k in b) { const v = b[k], mxK = isMax || /max|latRel|slipInV/i.test(k); if (Array.isArray(v)) { if (!a[k]) a[k] = []; for (const x of v) a[k].push(x); } else if (v && typeof v === 'object') merge(a[k] || (a[k] = {}), v, k === 'ratio'); else if (typeof v === 'number') a[k] = mxK ? Math.max(a[k] || 0, v) : (a[k] || 0) + v; }
+  const ex = { latRel: 'latEx', yawMax: 'yawEx', yawStepMax: 'yawStepEx', stRateMax: 'stEx', devMax: 'devEx', puMax: 'puEx', laMax: 'laEx' }; for (const [k, x] of Object.entries(ex)) if (k in a && b[k] > a[k]) a[x] = b[x];
+  for (const k in b) { const v = b[k], mxK = isMax || /max|latRel|slipInV/i.test(k); if (k === 'hist') { for (let i = 0; i < v.length; i++) a[k][i] += v[i]; } else if (Array.isArray(v)) { if (!a[k]) a[k] = []; for (const x of v) a[k].push(x); } else if (v && typeof v === 'object') merge(a[k] || (a[k] = {}), v, k === 'ratio'); else if (typeof v === 'number') a[k] = mxK ? Math.max(a[k] || 0, v) : (a[k] || 0) + v; }
 }
 if (!isMainThread) { parentPort.postMessage(ACC); process.exit(0); }
 for (const m of await Promise.all(kinJobs)) for (const k in ACC) { if (Array.isArray(ACC[k])) { for (const x of m[k]) ACC[k].push(x); } else merge(ACC[k], m[k]); }
@@ -243,6 +259,12 @@ check('V2: joins push -> taxi -> take-off and approach -> landing -> taxi-in (<=
 check('V5: main-gear slip <= 10 deg outside the stand alignment zones (displayed no-slip model; 0.5 s chords)', mx(K.slipOut) <= 10, 'p50 ' + q(K.slipOut, 0.5).toFixed(2) + ', p99 ' + q(K.slipOut, 0.99).toFixed(2) + ', max ' + mx(K.slipOut).toFixed(2) + ' deg over ' + K.slipOut.length + ' samples');
 info('V5: slip inside the stand alignment zones (main gear blended onto the stand heading over 2.5 wheelbases + 10 m)', 'p50 ' + q(K.slipIn, 0.5).toFixed(1) + ', p99 ' + q(K.slipIn, 0.99).toFixed(1) + ', max ' + mx(K.slipIn).toFixed(1) + ' deg; ' + K.slipIn.filter(x => x > 10).length + ' of ' + K.slipIn.length + ' samples > 10 deg, speed <= ' + K.slipInV.toFixed(1) + ' m/s');
 check('V5: nose-wheel angle <= 75 deg (the steering limit behind R_min = 0.27 wheelbase)', mx(K.steer) <= 75, 'p50 ' + q(K.steer, 0.5).toFixed(1) + ', p99 ' + q(K.steer, 0.99).toFixed(1) + ', max ' + mx(K.steer).toFixed(1) + ' deg');
+{ const at = (p) => { let c = 0; const n = SM.hist.reduce((x, y) => x + y, 0); for (let i = 0; i < 41; i++) { c += SM.hist[i]; if (c >= p * n) return i + 1; } return 41; };
+  check('round 6: the yaw rate has no steps: it changes by <= 1.5 deg/s from one 0.1 s to the next, push and taxi, every stand x end', SM.yawOver === 0 && SM.n > 0, SM.yawOver + ' of ' + SM.n + ' over; max ' + SM.yawStepMax.toFixed(2) + ' deg/s (' + SM.yawStepEx + ')');
+  check('round 6: the nose wheel turns at <= 25 deg/s, and at <= 20 deg/s in 99.99 % of the 0.1 s steps (the speed cap is 18 deg/s, averaged over 0.5-2 m)', SM.stRateMax <= 25 && SM.stOver <= SM.stN * 1e-4, SM.stOver + ' of ' + SM.stN + ' over 20; max ' + SM.stRateMax.toFixed(1) + ' deg/s (' + SM.stEx + '); p99 <= ' + at(0.99) + ', p99.9 <= ' + at(0.999));
+  check('round 6: the averaged main-gear track within 0.5 m of the same law without the average (outside the stand zone; 1 of 100,000 samples may reach 0.75 m)', SM.devOver <= SM.devN * 1e-5 && SM.devMax <= 0.75, SM.devOver + ' of ' + SM.devN + ' over; max ' + SM.devMax.toFixed(2) + ' m (' + SM.devEx + ')'); }
+check('round 6 (V5): the published nose-wheel angle (steer, steerDeg): straight at the push end (<= 1 deg), continuous at every join of push, taxi, take-off, landing and taxi-in (<= 1 deg), <= 25 deg/s from one 0.1 s to the next with the start-up hold, and within 3 deg of the way of the drawn nose gear, sign included', mx(SP.end) <= 1 && J.stBad === 0 && SM.puOver === 0 && SM.laOver === 0 && SM.puN > 0, 'push end max ' + mx(SP.end).toFixed(2) + ' deg; ' + J.stBad + ' joins over (max ' + J.stMax.toFixed(2) + ' deg' + (J.stWorst.length ? '; ' + J.stWorst.join('; ') : '') + '); ' + SM.puOver + ' of ' + SM.puN + ' steps over, max ' + SM.puMax.toFixed(1) + ' deg/s (' + SM.puEx + '); ' + SM.laOver + ' of ' + SM.laN + ' off the way, max ' + SM.laMax.toFixed(2) + ' deg (' + SM.laEx + ')');
+info('nose-wheel angle at the stand (first push pose, last arrival pose; the parked pose has 0)', 'max ' + mx(SP.steer).toFixed(2) + ' deg, ' + SP.steer.filter(x => x > 1).length + ' of ' + SP.steer.length + ' poses over 1 deg');
 info('round-0 chord-model nose-wheel angle (path tangent vs heading), for comparison', 'p50 ' + q(steer, 0.5).toFixed(1) + ', p99 ' + q(steer, 0.99).toFixed(1) + ', max ' + mx(steer).toFixed(1) + ' deg');
 check('round 5: the first push pose and the last arrival pose are the parked pose (nose gear on the stop node, stand heading): nose, main gear and tail within 1 cm; level, flaps and spoilers in, gear down; every stand x end', mx(SP.gap) <= 0.01 && SP.gap.length > 0 && mx(SP.cfg) === 0, 'max ' + (mx(SP.gap) * 1000).toFixed(2) + ' mm, heading ' + Math.max(mx(SP.push), mx(SP.arr)).toFixed(4) + ' deg over ' + SP.gap.length + ' poses; the lead-in data itself differs from the stand heading by up to ' + mx(SP.chordArr).toFixed(2) + ' deg (arrival), ' + mx(SP.chordPush).toFixed(2) + ' deg (push)');
 check('round 5: joins push -> taxi -> take-off and approach -> landing -> taxi-in also in height (<= 0.02 m), pitch / roll (<= 0.1 deg) and gear / flaps / spoilers (<= 0.01); every stand x end', J.attBad === 0, J.attBad + ' over; max height ' + J.yMax.toFixed(3) + ' m, pitch ' + J.pitchMax.toFixed(2) + ' deg, configuration ' + J.cfgMax.toFixed(3) + (J.attWorst.length ? '; ' + J.attWorst.join('; ') : ''));

@@ -26,8 +26,7 @@ node livetest.mjs tools/sim/test_days.mjs        # the Chromium part; THROTTLE=4
 
 ## 0. Current state
 
-Done and tested; **the app does not use it yet**: `js/live/sim_host.js` (package D) has to call `createSimClient` (§4). A copy of the
-host with that change was tried in the unfinished app of 21 Dec: same hashes, traffic 10 s earlier (§5).
+Done and tested; the app uses it: `js/live/sim_host.js` calls `createSimClient` (§4; `app.md`). The times below were taken before the app was joined to it.
 
 The commit result is unchanged: `sched.js` was not touched, the five commit hashes are those of schedule.md, `test_sched.mjs` (scripted, same, one switch day; run again 22 Dec) passes.
 

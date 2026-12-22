@@ -42,6 +42,7 @@ function landingVis(x, dir) {
 
 /**
  * runwayTimeline({reports, rule, notamIx, t0, t1}) -> {dirAt(t), at(t) -> RunwayState, switches: [{t, from, to, reason, report}],
+ *   lows: [{t, visM, report}] (the reports that bring the visibility below the landing minimum), past(to) (what decisions up to `to` can have read, as a text),
  *   anchor, rule, n}
  * RunwayState (design s.7.1) = {dir, flow, arr, dep, closed, rule, report, switchedAt, tag: 'inf', + reason, notes, anchor, visM, lowVis}
  */
@@ -64,17 +65,21 @@ export function runwayTimeline({ reports, rule = 'tailwind', notamIx = null, t0,
   const T = [t0, ...new Set(L.map(x => x.avail).filter(a => a > t0 && a <= t1))].sort((a, b) => a - b);
   for (const t of T) pts.push(step(t));
   const switches = []; for (let i = 1; i < pts.length; i++) if (pts[i].dir !== pts[i - 1].dir) switches.push({ t: pts[i].t, from: pts[i - 1].dir, to: pts[i].dir, reason: pts[i].reason, report: pts[i].report });
+  const low = (p) => p.visM != null && p.visM < RUNWAY.lowVisM;
+  const lows = []; for (let i = 1; i < pts.length; i++) if (low(pts[i]) && !low(pts[i - 1])) lows.push({ t: pts[i].t, visM: pts[i].visM, report: pts[i].report });
   const ix = (t) => { let lo = 0, hi = pts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (pts[m].t <= t) lo = m; else hi = m - 1; } return lo; };
   const switchedAt = (t) => { let s = null; for (const x of switches) if (x.t <= t) s = x.t; return s; };
   return {
-    rule: R, n: L.length, switches, points: pts, anchor: pts[0].anchor,
+    rule: R, n: L.length, switches, lows, points: pts, anchor: pts[0].anchor,
     dirAt: (t) => pts[ix(t)].dir,
     /** the latest available report at t is below the landing minimum */
-    lowVisAt: (t) => { const v = pts[ix(t)].visM; return v != null && v < RUNWAY.lowVisM; },
+    lowVisAt: (t) => low(pts[ix(t)]),
+    /** all that a decision can read of the timeline up to `to`, as a text: every change of direction or landing minimum with its time (the end of a fog too) */
+    past(to) { let s = '', q = ''; for (const p of pts) { if (p.t > to && p.t > t0) break; const k = p.dir + (low(p) ? 'L' : ''); if (k !== q) s += p.t + ':' + k + ';'; q = k; } return s; },
     at(t) {
       const p = pts[ix(t)]; const closed = notamIx ? notamIx.closedRunways(t) : []; const A = assignRunways(p.dir, t, closed);
       return { dir: p.dir, flow: p.dir === '36' ? 'north' : 'south', arr: A.arr, dep: A.dep, closed, rule: R, report: p.report, switchedAt: switchedAt(t), tag: 'inf',
-        reason: p.reason, notes: A.notes, anchor: p.anchor, visM: p.visM, lowVis: p.visM != null && p.visM < RUNWAY.lowVisM };
+        reason: p.reason, notes: A.notes, anchor: p.anchor, visM: p.visM, lowVis: low(p) };
     },
     /** landing and take-off ends for a direction at t (closures and the night rule at t) */
     ends: (dir, t) => { const A = assignRunways(dir, t, notamIx ? notamIx.closedRunways(t) : []); return { arr: A.arr, dep: A.dep }; },

@@ -358,6 +358,7 @@ for (const day of ['2026-11-12', '2026-11-20']) { const a = build(day), b = buil
   const L = labelFor({ tier: 'oe', ident: 'u4', icao: 'B738', model: 'B738', airline: 'XXX', side: 'T2', role: 'dep' }, o, { inputs: I });
   check('tier-2 card text as design s.6.1 (synthetic)', L.lines[0] === 'Identity observed elsewhere: open ADS-B saw this flight outside the Shanghai coverage gap on 12 Nov 2026. Its time at Hongqiao is inferred (±1 min, 1σ). Stand, taxi route, runway and position are simulated.' && L.chips.join() === 'obs elsewhere,inf', L.title);
   check('day line without identities', dayLine(plans['2026-11-20'], null, I) === 'No real identities for this day: flights observed elsewhere exist for 10 and 12 Nov 2026 only.', dayLine(plans['2026-11-20'], null, I));
+  if (plans['2026-11-12']) check('day line of an observed day without the local table', dayLine(plans['2026-11-12'], null, I) === 'Identities of flights observed elsewhere on this day are not in this copy (local data only).', dayLine(plans['2026-11-12'], null, I));
   check('repeat-flight switch (Q1) off by default: tiers.rep 0 on every public plan', DAYS_PUBLIC.every(d => !plans[d].tiers.rep), 'rep 0');
 }
 

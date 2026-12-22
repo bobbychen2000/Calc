@@ -10,6 +10,8 @@
 //                      pavement(api) hook: airside fill, its apron part, stand-head fill); even-odd per polygon with its holes
 //   pv.load(x, z)      load-bearing pavement: the same without shoulders and blast pads
 //   pv.dist(x, z)      distance (m) from a point to the nearest drawn pavement edge (0 on pavement)
+//   gapOf(x, z, d)     the KNOWN_GAPS entry that a point d m off the pavement belongs to, or null
+//   openGaps(pv, taxigraph)   the entries that are still true: a taxi centreline leaves the pavement there
 // The test itself is written here from scratch (cells of 8 m: inside, outside, or edge -> exact test over the edges of the cell's
 // band), so that a defect of the page's code would show as a disagreement.
 import fs from 'node:fs';
@@ -72,6 +74,18 @@ export function makePave({ airport, buildings3d } = {}) {
   return { paved: (x, z) => all.test(x, z), load: (x, z) => load.test(x, z), dist, fills: F, info: { fills: F.length, bySrc: F.reduce((o, f) => { o[f.src] = (o[f.src] || 0) + 1; return o; }, {}) } };
 }
 
+/** where the OSM pavement polygons stop short of a junction, so that even the taxi centreline runs over grass (nodes: docs/phase3/movement.md s.7).
+ *  r: around the node(s); max: how far off a wheel gets there today. Anything farther, or anywhere else, is not explained by them. For the owner of sha_airport.json */
+export const KNOWN_GAPS = [
+  { name: 'east apron (277, -391), nodes 662 and 473', x: 277, z: -391, r: 18, max: 8 },
+  { name: 'east apron (245, -794), nodes 603 and 464', x: 245, z: -794, r: 12, max: 2.5 },
+  { name: 'east apron (241, -981), node 544', x: 241, z: -981, r: 20, max: 17 },
+];
+export const gapOf = (x, z, d = 0) => KNOWN_GAPS.find(g => Math.hypot(x - g.x, z - g.z) <= g.r && d <= g.max) || null;
+export function openGaps(pv, taxigraph) {
+  return KNOWN_GAPS.filter(g => taxigraph.links.some(l => l.status === 'open' && l.pts.some((b, i) => { if (!i) return false; const a = l.pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); if (Math.min(a[0], b[0]) > g.x + g.r || Math.max(a[0], b[0]) < g.x - g.r) return false; for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; if (Math.hypot(x - g.x, z - g.z) <= g.r && !pv.paved(x, z)) return true; } return false; })));
+}
+
 /** 10,000 repeatable points: 40 % over the field, 60 % within 3 m of a polygon edge, where a wrong polygon or rule shows */
 export function testPoints(pv, n = 10000) {
   let s = 0x5a17; const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -103,6 +117,7 @@ function main() {
   const G = J('sha_taxigraph.json'), S = J('sha_stands.json'); const N = S.stands.filter(s => !pv.paved(s.nose[0], s.nose[1])); ok('stand stop nodes on pavement', N.length === 0, `${N.length} of ${S.stands.length} off`);
   let n = 0, off = 0; const L = new Map(); for (const l of G.links) { if (l.status !== 'open') continue; for (let i = 1; i < l.pts.length; i++) { const a = l.pts[i - 1], b = l.pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(d / 5)); for (let j = 0; j < k; j++) { const x = a[0] + (b[0] - a[0]) * j / k, z = a[1] + (b[1] - a[1]) * j / k; n++; if (!pv.paved(x, z)) { off++; L.set(l.id, Math.max(L.get(l.id) || 0, pv.dist(x, z))); } } } }
   console.log(`INFO baseline: ${off} of ${n} centreline samples (5 m) of the open links off the drawn pavement, on ${L.size} links, farthest ${Math.max(0, ...L.values()).toFixed(1)} m from it`);
+  const O = openGaps(pv, G); ok('the known gaps are still there (else take them out of KNOWN_GAPS)', O.length === KNOWN_GAPS.length, `${O.length} of ${KNOWN_GAPS.length}: a taxi centreline leaves the pavement`);
   const q = performance.now(); let c = 0; for (let k = 0; k < 100; k++) for (const p of P) if (pv.paved(p[0], p[1])) c++; console.log(`INFO ${(1000 * (performance.now() - q) / (100 * P.length)).toFixed(2)} us per point (points near edges)`);
   process.exitCode = fail ? 1 : 0;
 }

@@ -5,6 +5,7 @@
 //   node tools/sim/test_sched.mjs same:2026-11-20    determinism: slices, two runs, scrubbing (about 40 s)
 //   node tools/sim/test_sched.mjs switch:1            a direction switch on another day (1-4; about 15 s): old end, opposite take-offs, past unchanged
 //   node tools/sim/test_sched.mjs cost               commit cost from 04:00 to 21:00 and for the day, memory
+//   node tools/sim/test_sched.mjs wide               18 more days without the distances (about 3 min; wide:1 to wide:3 = a third each); not part of 'everything'
 //   node tools/sim/test_sched.mjs gates:2026-11-20   the events and stand states played on the real gate engine (GL stub)
 // Only aggregates are printed; public plans only (no overlay is read). Exit code 1 on any FAIL.
 import fs from 'node:fs';
@@ -40,10 +41,10 @@ const loc = (t) => new Date(t + 8 * H).toISOString().slice(11, 19);
 const daySnap = (d) => snapshot.days.find(x => x.day === d);
 let router = null; const base = () => router || (router = makeRouter(taxigraph, { table: routes, stands, slim: true }));
 /** a sim over a public day (shared router: only the first run pays for the routes) or over a given plan */
-function mk({ day, plan = null, reports, fresh = false, sched = {}, rule }) {
+function mk({ day, plan = null, reports, fresh = false, sched = {}, rule, imported = false }) {
   const pl = plan || buildDayPlan({ day, inputs, stands, notams: inputs.notams, gateTimes, opts: rule ? { rule } : {} });
   return createSim({ plan: pl, router: fresh ? makeRouter(taxigraph, { table: routes, stands, slim: true }) : base(), perf: perfOf, gateTimes, wx: { reports: reports || (daySnap(day) ? daySnap(day).metars : []) }, notams: inputs.notams,
-    params: { sched: { minTurnNarrowMs: inputs.turnaround.minNarrowS * 1000, minTurnWideMs: inputs.turnaround.minWideS * 1000, ...sched } }, stands, routeTable: routes, taxigraph });
+    params: { sched: { minTurnNarrowMs: inputs.turnaround.minNarrowS * 1000, minTurnWideMs: inputs.turnaround.minWideS * 1000, ...sched } }, stands, routeTable: routes, taxigraph, imported });
 }
 const drawn = (icao) => TYPES[(typeForIcao(icao) || {}).t] || TYPES[perfOf(icao).typeKey];
 const isParked = (a) => a.phase === 'gate' || a.phase === 'parked';
@@ -57,7 +58,7 @@ function runwayUse(sim) {
     if (r.gone) continue; const [a, b, c] = sim.trajs(r.id); const p = perfOf(r.m.icao), tail = p.lenCm - p.noseGearCm; const g = r.role === 'dep' ? b : c, rt = g.route; const at = (s) => TJ.timeAtS(g, Math.min(s, rt.lenCm)), tip = (s) => Math.max(0, s - p.noseGearCm);   // a strip is entered by the nose tip
     const leave = (s) => { for (const q of g.segs) if (q.s0Cm === s && q.s1Cm === s) return q.t1; return at(s); };   // a stop at the holding position ends when it moves off
     for (const x of rt.crossings) cross.push({ id: r.id, rw: x.runway, ref: x.ref, along: x.alongCm, a: leave(tip(x.sInCm)), b: at(x.sOutCm + tail) });
-    if (r.role === 'arr') arr.push({ id: r.id, rw: runwayOf[r.end], end: r.end, thr: a.marks.thresholdMs, start: a.t0, td: a.t1, vac: g.marks.vacateTailMs, v: p.vappCms, wake: p.wake, exit: rt.exit.rwySCm, tail, a, b, narrow: !p.wide });
+    if (r.role === 'arr') arr.push({ id: r.id, rw: runwayOf[r.end], end: r.end, thr: a.marks.thresholdMs, start: a.t0, td: a.t1, vac: g.marks.vacateTailMs, v: p.vappCms, wake: p.wake, exit: rt.exit.rwySCm, tail, a, b, g, narrow: !p.wide });
     else dep.push({ id: r.id, rw: runwayOf[r.end], end: r.end, strip: leave(tip(rt.lineup.holdSCm)), roll: c.t0, lof: c.marks.liftoffMs, far: c.marks.farEndMs, fade: c.marks.fadeMs, wake: p.wake, c });
     for (const k of rt.blocks) if (k.kind === 'endbox') {   // the station where the end-around crosses the extended centreline
       const R = routes.runwayEnds[k.end]; let best = null; for (let s = k.s0Cm; s <= k.s1Cm; s += 500) { const q = TJ.evalTraj({ ...g, segs: [{ t0: 0, t1: 1, s0Cm: s, s1Cm: s, v0Cms: 0, v1Cms: 0, aCms2: 0 }], t0: 0, t1: 1, phases: [] }, 0, {}); const lat = Math.abs((q.x * 100 - R.pCm[0]) * R.h[1] - (q.z * 100 - R.pCm[1]) * R.h[0]); if (!best || lat < best.lat) best = { lat, s }; }
@@ -67,7 +68,9 @@ function runwayUse(sim) {
   return { arr, dep, cross, eb };
 }
 function checkRunways(tag, sim) {
-  const U = runwayUse(sim); const { arr, dep, cross, eb } = U; const A = arr.sort((a, b) => a.thr - b.thr), D = dep.sort((a, b) => a.roll - b.roll); const bad = { spacing: 0, vacated: 0, inTrail: 0, dep: 0, depStrip: 0, crossArr: 0, crossDep: 0, mixed: 0, parallel: 0, box: 0, corridor: 0, opposite: 0 }; let opp = 1e15; const gap = [], roll = [], cr = [];
+  const U = runwayUse(sim); const { arr, dep, cross, eb } = U; const A = arr.sort((a, b) => a.thr - b.thr), D = dep.sort((a, b) => a.roll - b.roll); const bad = { spacing: 0, vacated: 0, inTrail: 0, dep: 0, depStrip: 0, crossArr: 0, crossDep: 0, mixed: 0, parallel: 0, box: 0, corridor: 0, opposite: 0 }; let opp = 1e15, late = 0; const gap = [], roll = [], cr = [];
+  // metres of a landing's tail from its runway end at t, on the runway or already turning off
+  const tailAt = (a, t) => { const tr = t < a.a.t1 ? a.a : t < a.b.t1 ? a.b : a.g, q = TJ.evalTraj(tr, t, {}), h = q.hdg * Math.PI / 180, L = (a.tail + 0) / 100, R = routes.runwayEnds[a.end]; const x = q.x - Math.sin(h) * L, z = q.z + Math.cos(h) * L; return (x - R.pCm[0] / 100) * R.h[0] + (z - R.pCm[1] / 100) * R.h[1]; };
   for (let i = 1; i < A.length; i++) for (let j = i - 1; j >= 0 && A[i].thr - A[j].thr < 10 * MIN; j--) {
     const p = A[j], q = A[i]; if (p.end !== q.end) continue; const D0 = Math.max(500000, Math.round((WAKE.arrNM[p.wake + '>' + q.wake] || 0) * NM_CM)); const d = q.v * (q.thr - p.thr) / 1000; if (j === i - 1) gap.push(q.thr - p.thr);
     if (d < D0 - 2 * q.v / 1000) bad.spacing++; if (q.thr < p.vac) bad.vacated++;
@@ -75,7 +78,7 @@ function checkRunways(tag, sim) {
   }
   for (let i = 1; i < D.length; i++) { const p = D[i - 1], q = D[i]; if (p.rw !== q.rw) continue; roll.push(q.roll - p.roll); const w = 1000 * (WAKE.depS[p.wake + '>' + q.wake] ?? WAKE.depS[p.wake + '>*'] ?? WAKE.depS.default); if (q.roll - p.roll < w) bad.dep++; if (q.strip < p.lof) bad.depStrip++; if (q.end !== p.end) { opp = Math.min(opp, q.strip - p.lof); if (q.strip < Math.min(p.fade, p.lof + 120000)) bad.opposite++; } }
   for (const c of cross) {
-    for (const a of A) { if (a.rw !== c.rw || Math.abs(a.thr - c.a) > 10 * MIN) continue; const al = c.along[a.end]; if (c.b <= a.thr - 10000 + 5) continue; if (c.b > a.thr && c.a < a.vac && al < a.exit) { const s = al + a.tail; const tp = s <= TJ.sAt(a.a, a.td) ? TJ.timeAtS(a.a, s) : TJ.timeAtS(a.b, s); if (c.a < tp) bad.crossArr++; } else if (c.a < a.thr + 12000 && c.b > a.thr - 10000) bad.crossArr++; if (c.a >= a.thr) cr.push(c.a - a.thr); }
+    for (const a of A) { if (a.rw !== c.rw || Math.abs(a.thr - c.a) > 10 * MIN) continue; const al = c.along[a.end] / 100; if (c.b <= a.thr - 10000 + 5) continue; if (c.b > a.thr && c.a < a.vac && c.a >= a.thr && al < a.exit / 100) { if (tailAt(a, c.a) < al + 10) bad.crossArr++; if (al > a.b.segs[a.b.segs.length - 1].s1Cm / 100 - a.tail / 100) late++; } else if (c.a < a.thr + 12000 && c.b > a.thr - 10000) bad.crossArr++; if (c.a >= a.thr) cr.push(c.a - a.thr); }
     for (const d of D) if (d.rw === c.rw && c.b > d.strip && c.a < Math.max(d.lof, d.roll + 40000)) bad.crossDep++;
   }
   for (const a of A) for (const d of D) { if (Math.abs(a.td - d.roll) > 10 * MIN) continue; if (a.rw === d.rw) { if (d.strip < a.vac && d.far > a.thr) bad.mixed++; } else if (d.roll > a.td - 40000 && d.roll < a.td + 10000) bad.parallel++; }
@@ -83,7 +86,7 @@ function checkRunways(tag, sim) {
   const C = { N: [], S: [] }; for (const a of A) C[corrOf(a.end, 'arr')].push(['in', a.start, a.thr]); for (const d of D) C[corrOf(d.end, 'dep')].push(['out', d.roll, d.fade]);
   for (const k in C) for (const x of C[k]) for (const y of C[k]) if (x[0] === 'in' && y[0] === 'out' && x[1] < y[2] + RWY.corridorGapMs && x[2] > y[1] - RWY.corridorGapMs) bad.corridor++;
   ok(`${tag} runways: spacing, wake, strip, crossing, parallel, end-around, corridor and opposite take-off rules on the trajectories`, Object.values(bad).every(n => n === 0), JSON.stringify(bad));
-  info(`${tag} runway use`, `${A.length} landings, ${D.length} take-offs, ${cross.length} crossings, ${eb.length} end-around passes; threshold gap ${F(gap)}; roll-start gap ${F(roll.filter(x => x < 30 * MIN))}${opp < 1e15 ? `; take-offs from opposite ends: the second enters the strip ${Math.round(opp / 1000)} s after the liftoff or later` : ''}`);
+  info(`${tag} runway use`, `${A.length} landings, ${D.length} take-offs, ${cross.length} crossings (${late} behind a landing that is turning off there), ${eb.length} end-around passes; threshold gap ${F(gap)}; roll-start gap ${F(roll.filter(x => x < 30 * MIN))}${opp < 1e15 ? `; take-offs from opposite ends: the second enters the strip ${Math.round(opp / 1000)} s after the liftoff or later` : ''}`);
   return U;
 }
 /** planform overlaps between any two aircraft on the ground at 5 s, and ground aircraft on a strip when an arrival crosses its threshold */
@@ -109,8 +112,8 @@ function checkOverlaps(tag, sim, a, b, step = 5000) {
 // Planforms as polygons (own code: neither bodies.js, which tests points, nor the scheduler's separation test): the exact distance of two outlines
 const polyOf = (T) => {
   const L = T.L, R = T.R, P = [[[0, -0.3 * R], [0, 0.3 * R], [1.2 * R, 0.8 * R], [2.5 * R, R], [L - 3 * R, R], [L, 0.2 * R], [L, -0.2 * R], [L - 3 * R, -R], [2.5 * R, -R], [1.2 * R, -0.8 * R]]];
-  const half = (le, span, rc, tc, sw) => { const h = span / 2, x = le + h * Math.tan(sw * Math.PI / 180); for (const k of [1, -1]) P.push([[le, 0], [x, k * h], [x + tc, k * h], [le + rc, 0]]); };
-  half(T.wing.rootLE, T.wing.span, T.wing.rootC, T.wing.tipC, T.wing.sweep || 27); if (T.hstab) half(T.hstab.x, T.hstab.span, T.hstab.rootC || 3, T.hstab.tipC || 1.5, T.hstab.sweep || 30); return P;
+  const half = (le, span, rc, tc, sw, y0) => { const h = span / 2, x = le + (h - y0) * Math.tan(sw * Math.PI / 180); for (const k of [1, -1]) P.push([[le, k * y0], [x, k * h], [x + tc, k * h], [le + rc, k * y0]]); };
+  half(T.wing.rootLE, T.wing.span, T.wing.rootC, T.wing.tipC, T.wing.sweep || 27, 0.88 * R); if (T.hstab) half(T.hstab.x, T.hstab.span, T.hstab.rootC || 3, T.hstab.tipC || 1.5, T.hstab.sweep || 30, 0); return P;   // (the wing from the fuselage side, as js/aircraft/model.js)
 };
 const polyCache = new Map();
 /** the outline of an aircraft at a pose: {P: polygons in world metres, x, z, r: a circle around them} */
@@ -127,6 +130,11 @@ function distOf(A, B, lim) {   // metres, 0 on contact; >= lim is returned as it
     if (inPoly(p, q[0]) || inPoly(q, p[0])) return 0;
     for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; for (let j = 0; j < q.length; j++) { const c = q[j], d = q[(j + 1) % q.length]; if (crossing(a, b, c, d)) return 0; m = Math.min(m, segD(a, b, c), segD(c, d, a)); } }
   } return m;
+}
+/** the smallest distance (m) of movement r on the ground to the aircraft of movement d while that one stands at its stand (every 0.5 s) */
+function parkedGap(sim, r, d) {
+  let m = 1e9; const [a, b] = r.role === 'arr' ? [r.taxi0, r.on] : [r.off, r.roll], A = d.role === 'arr' ? [d.on, d.v.dep && sim.record(d.v.dep) ? sim.record(d.v.dep).off : 9e15] : [d.v.arr ? sim.record(d.v.arr).on : -1, d.off];
+  for (let t = Math.ceil(Math.max(a, A[0])); t < Math.min(b, A[1]); t += 500) { const L = sim.stateAt(t).aircraft, x = L.find(q => q.mv === r.id), y = L.find(q => q.id === d.m.af); if (x && y && x !== y) m = Math.min(m, distOf(outline(x.icao, x.tip, x.hdg), outline(y.icao, y.tip, y.hdg), m)); } return m;
 }
 /**
  * The smallest distance of every pair of moving aircraft, and of moving to parked ones, over the whole day: 1 s samples, refined to 0.1 s
@@ -145,7 +153,7 @@ function checkClearance(tag, sim, a = sim.plan.t0, b = sim.plan.t1) {
         const B = act[k]; if (Math.hypot(A.o.x - B.o.x, A.o.z - B.o.z) - A.o.r - B.o.r > 32) continue; const key = A.r.id + '|' + B.r.id; const d = distOf(A.o, B.o, 1e9); low(mm, key, d, t, [A, B]); if (d >= 32) continue;
         for (let u = -450; u < 550; u += 100) if (u && t + u > Math.max(A.t0, B.t0) && t + u < Math.min(A.t1, B.t1)) low(mm, key, distOf(at(A, t + u), at(B, t + u), 1e9), t + u, [A, B]);
       }
-      for (const p of parked) { if (p.stand === own || p.a > t || p.b <= t) continue; const dx = p.o.x - A.o.x, dz = p.o.z - A.o.z, c = A.o.r + p.o.r; if (dx * dx + dz * dz > c * c) continue; low(mp, A.r.id + '|' + p.stand, distOf(A.o, p.o, 1e9), t, [A, p]); }
+      for (const p of parked) { if (p.stand === own || p.a > t || p.b <= t) continue; const dx = p.o.x - A.o.x, dz = p.o.z - A.o.z, c = A.o.r + p.o.r + 8; if (dx * dx + dz * dz > c * c) continue; low(mp, A.r.id + '|' + p.stand, distOf(A.o, p.o, 1e9), t, [A, p]); }
     }
   }
   const D = [...mm.values()].sort((x, y) => x.d - y.d), Dp = [...mp.values()].sort((x, y) => x.d - y.d); const say = (e) => `${e.d.toFixed(1)} m at ${loc(e.t)} (${e.x.map(q => (q.r ? q.r.m.icao + ' ' + q.r.stand : 'parked ' + q.stand)).join(' / ')})`;
@@ -153,6 +161,21 @@ function checkClearance(tag, sim, a = sim.plan.t0, b = sim.plan.t1) {
   const nearStand = (e) => { const [A] = e.x, g = A.q.find(q => q.kind === 'ground'); return A.r.role === 'dep' ? e.t <= A.r.taxi0 + 3000 : TJ.sAt(g, e.t) >= g.route.lenCm - 8000; }; const tight = Dp.filter(e => !nearStand(e) && e.d < (perfOf(e.x[0].r.m.icao).spanCm > 3650 ? 7.3 : 4.3));
   ok(`${tag} outlines of two moving aircraft (0.1 s): 10 m or more apart`, !D.length || D[0].d >= 9.8, `${D.filter(e => e.d < 9.8).length} pairs closer, 0 m: ${D.filter(e => e.d === 0).length}; smallest ${D.slice(0, 2).map(say).join(', ')}; ${n} poses`);
   ok(`${tag} outlines of moving and parked aircraft (1 s): no contact`, !Dp.length || Dp[0].d > 0.9, `smallest ${Dp.slice(0, 2).map(say).join(', ')}; away from their own stand closer than 4.5 / 7.5 m: ${tight.length}${tight.length ? ' (' + tight.slice(0, 3).map(say).join(', ') + ')' : ''}`);
+}
+/** taxiing in trail (design s.5; CCAR-93TM-R5 art. 299 (3) asks for 50 m): from the nose of one aircraft to the tail of the one ahead in line with it, both faster than 2 m/s, every 0.5 s */
+function checkTrail(tag, sim, a = sim.plan.t0, b = sim.plan.t1) {
+  const M = sim.records().filter(r => !r.gone).map(r => ({ r, T: drawn(r.m.icao), q: sim.trajs(r.id).filter(t => t.kind !== 'approach'), t0: r.role === 'dep' ? r.taxi0 : r.td, t1: r.role === 'dep' ? r.lof : r.on })).filter(m => m.t1 > a && m.t0 < b).sort((x, y) => x.t0 - y.t0); let act = [], i = 0; const o = {}, P = new Map();
+  for (let t = a; t < b; t += 500) {
+    while (i < M.length && M[i].t0 <= t) act.push(M[i++]); act = act.filter(m => m.t1 > t); const B = []; for (const m of act) { TJ.evalTraj(m.q.find(g => t < g.t1) || m.q[m.q.length - 1], t, o); if (o.gs <= 2) continue; const h = o.hdg * Math.PI / 180, f = [Math.sin(h), -Math.cos(h)], n = m.T.xNose, l = n - m.T.L; B.push({ m, f, tip: [o.x + f[0] * n, o.z + f[1] * n], tail: [o.x + f[0] * l, o.z + f[1] * l] }); }
+    for (const x of B) for (const y of B) { if (x === y || x.f[0] * y.f[0] + x.f[1] * y.f[1] < 0.86) continue; const dx = y.tail[0] - x.tip[0], dz = y.tail[1] - x.tip[1], d = dx * x.f[0] + dz * x.f[1]; if (d < 0 || d > 150 || Math.abs(dz * x.f[0] - dx * x.f[1]) > 8) continue; const k = x.m.r.id + '|' + y.m.r.id, e = P.get(k); if (!e || d < e.d) P.set(k, { d, t }); }
+  }
+  const L = [...P].sort((x, y) => x[1].d - y[1].d); ok(`${tag} taxiing in trail: 60 m or more from nose to tail`, !L.length || L[0][1].d >= 59.5, `${L.length} pairs within 150 m, ${L.filter(e => e[1].d < 60).length} closer than 60 m; smallest ${L.slice(0, 2).map(([k, e]) => `${e.d.toFixed(1)} m at ${loc(e.t)} (${k})`).join(', ')}`);
+}
+/** stops on the taxiways within the cap, no departure of the day before it begins */
+function checkStart(tag, sim, D) {
+  const P = sim.info().params.SCHED, T6 = sim.plan.t0 + 2 * H, cap = D.filter(r => waitOf(r) > P.taxiCapMs), E = D.filter(r => r.m.tSched >= T6 && r.roll < T6 + 5 * MIN); const early = D.filter(r => r.m.tSched >= T6 && r.roll < T6);
+  ok(`${tag} no departure stands on the taxiways for more than 6 min in all (it waits at its stand)`, cap.length === 0, `${cap.length} over, longest ${Math.round(Math.max(...D.map(r => waitOf(r))) / 1000)} s; ${sim._sched().stats.capped} held at the stand for it`);
+  ok(`${tag} departures scheduled from 06:00 on do not roll before 06:00 nor stand at the runway for it`, early.length === 0 && E.every(r => waitOf(r) <= 2 * MIN), `${early.length} before 06:00; rolls 06:00-06:05: ${E.map(r => `${loc(r.roll)}, off-block ${loc(r.off)} (planned ${loc(r.m.tBlock)}), stops ${Math.round(waitOf(r) / 1000)} s`).join('; ') || 'none'}`);
 }
 /** every phase change, 1 ms before and after: position, height, heading and pitch must not jump (package B's trajectories, the parked pose, the liftoff).
  *  Limit 5 cm: the taxi route of an arrival starts up to 6 cm beside the runway axis (package B), 28 mm more way than the speed gives in 2 ms */
@@ -214,7 +237,7 @@ function dayTest(day, rule) {
   let worst = 0; for (let h = 0; h < 24; h++) worst = Math.max(worst, Math.abs(n.ps[h] - n.ss[h]), Math.abs(n.pd[h] - n.sd[h]));
   info(`${tag} landings per hour 04-03, plan / schedule`, [...Array(24)].map((_, i) => (i + 4) % 24).map(h => `${n.ps[h]}/${n.ss[h]}`).join(' ')); info(`${tag} take-offs per hour 04-03, plan / schedule`, [...Array(24)].map((_, i) => (i + 4) % 24).map(h => `${n.pd[h]}/${n.sd[h]}`).join(' '));
   ok(`${tag} every movement of the plan is drawn; hourly counts within 7 of the plan`, R.length + st.diverted === sim.plan.movements.length && worst <= 7, `${R.length} of ${sim.plan.movements.length}, largest hourly difference ${worst}; runway time against the plan: take-off ${F(D.map(r => r.roll - r.m.tRwy))}, landing ${F(A.map(r => r.td - r.m.tRwy))}`);
-  const p1 = performance.now(); checkClearance(tag, sim); checkJoints(tag, sim); checkOverlaps(tag, sim, sim.plan.t0, sim.plan.t1); info(`${tag} time`, `${((performance.now() - T0) / 1000).toFixed(0)} s, state sampling ${((performance.now() - p1) / 1000).toFixed(0)} s`);
+  const p1 = performance.now(); checkClearance(tag, sim); checkTrail(tag, sim); checkStart(tag, sim, D); checkJoints(tag, sim); checkOverlaps(tag, sim, sim.plan.t0, sim.plan.t1); info(`${tag} time`, `${((performance.now() - T0) / 1000).toFixed(0)} s, state sampling ${((performance.now() - p1) / 1000).toFixed(0)} s`);
 }
 
 // ------------------------------------------------------------------ determinism and scrubbing
@@ -224,12 +247,33 @@ function sameTest(day) {
   // sliced: 0.3 ms budgets, uneven steps, states read on the way (only the commits up to t are done then)
   const c = mk({ day }); let slices = 0, early = 0, t = t0, k = 0; while (t < t1) { t = Math.min(t1, t + (7 + (k++ * 13) % 41) * MIN); let r; do { r = c.commitUntil(t, 0.3); slices++; } while (!r.done); while (early < T.length && T[early] <= t) { if (stateHash(c, T[early]) !== sa[early]) c.bad = (c.bad || 0) + 1; early++; } }
   ok(`${tag} sliced = unsliced (commit hash, 50 states read while the later commits are still open)`, JSON.stringify(c.hashes()) === ha && !c.bad && early === 50, `${slices} slices, ${c.bad || 0} of ${early} states differ`);
+  openTest(tag, a, () => mk({ day }));
   let bad = 0; for (let i = 0; i < 50; i++) { const j = (i * 37 + 11) % 50; if (stateHash(a, T[j]) !== sa[j]) bad++; } ok(`${tag} scrubbing in any order gives the same states`, bad === 0, `${bad} of 50 differ`);
   // live: reports arrive one by one (each is given to the sim when it becomes available)
-  const L = daySnap(day).metars.slice().sort((x, y) => reportAvailMs(x) - reportAvailMs(y)); const d = mk({ day, reports: L.filter(r => reportAvailMs(r) <= t0) }); let resets = 0; for (let i = 0; i < L.length; i++) { const av = reportAvailMs(L[i]); if (av <= t0 || av > t1) continue; d.commitUntil(av - 1); if (d.setReports(L.slice(0, i + 1)).reset) resets++; } d.commitUntil(t1);
-  ok(`${tag} reports fed one by one = the whole list at once`, JSON.stringify(d.hashes()) === ha && resets === 0, `${resets} restarts, ${d.info().switches.length} direction switches`);
+  feedTest(tag, a, daySnap(day).metars, (reports) => mk({ day, reports }));
   // events: one call = many calls; ordered; the stand states follow them
   const e1 = a.events(t0 - 1, t1), e2 = []; for (let q = t0 - 1; q < t1; q += 97001) e2.push(...a.events(q, Math.min(t1, q + 97001))); ok(`${tag} events: one window = many windows`, JSON.stringify(e1.map(e => [e.t, e.kind, e.mv, e.stand])) === JSON.stringify(e2.map(e => [e.t, e.kind, e.mv, e.stand])), `${e1.length} events ${JSON.stringify(e1.reduce((o, e) => { o[e.kind] = (o[e.kind] || 0) + 1; return o; }, {}))}`);
+}
+
+/** live mode: every report is given to the sim when it becomes available */
+function feedTest(tag, a, reports, make) {
+  const t0 = a.plan.t0, t1 = a.plan.t1, L = reports.slice().sort((x, y) => reportAvailMs(x) - reportAvailMs(y)), d = make(L.filter(r => reportAvailMs(r) <= t0)); let resets = 0; for (let i = 0; i < L.length; i++) { const av = reportAvailMs(L[i]); if (av <= t0 || av > t1) continue; d.commitUntil(av - 1, i % 2 ? 0.3 : Infinity); d.commitUntil(av - 1); if (d.setReports(L.slice(0, i + 1)).reset) resets++; } d.commitUntil(t1);
+  ok(`${tag} reports fed one by one = the whole list at once`, JSON.stringify(d.hashes()) === JSON.stringify(a.hashes()) && resets === 0, `${resets} restarts, ${d.info().switches.length} direction switches`);
+}
+/** a later decision that is half made stays open while states, events and pendingAt are asked for; what they say equals the finished day `a`. ev: only decisions of events (switch, low visibility) */
+function openTest(tag, a, make, ev = false) {
+  const b = make(), S = b._sched(), t0 = a.plan.t0; let k = 0, asked = 0, closed = 0, bad = 0, pend = 0, mx = 0, last = ''; const key = (E) => JSON.stringify(E.map(e => [e.t, e.kind, e.mv, e.stand, e.data && e.data.af]));
+  S.run(a.plan.t1, () => { if (!S.gen) return false; const q = S.queue[S.qi]; k++; if (q.t <= t0 || (ev ? !q.sw || (k % 23 && q.id === last) : k % 211)) return false; last = q.id; return ask(q); });
+  function ask(q) { for (const t of ev ? [q.t - 1, q.t - 150000 - (k * 7919) % 200000] : [q.t - 1]) { if (t < t0) continue; asked++; const p = performance.now(); const h = stateHash(b, t), e = b.events(t - 2 * MIN, t); mx = Math.max(mx, performance.now() - p); if (h !== stateHash(a, t) || key(e) !== key(a.events(t - 2 * MIN, t))) bad++; if (b.pendingAt(t) !== 0 || !b.ready(t) || b.pendingAt(q.t) < 1 || b.ready(q.t)) pend++; if (S.queue[S.qi] !== q || !S.gen) closed++; } return false; }
+  ok(`${tag} states and events before a decision that is half made: the finished day's, and the decision stays open`, asked > (ev ? 1 : 5) && bad + closed + pend === 0 && JSON.stringify(b.hashes()) === JSON.stringify(a.hashes()), `${asked} instants asked in ${k} open steps, ${bad} differ, ${closed} finished the decision, ${pend} wrong answers of pendingAt / ready; at most ${mx.toFixed(1)} ms`);
+}
+
+/** the imported Sim (daypack.js DayStore) filled while the day is committed: the same calls and answers, also across a low visibility event */
+function importTest(tag, a, make) {
+  const b = make(), i = make({ imported: true }), ex = b.exporter(); let n = 0, bad = 0, pend = 0, ref = 0, why = '';
+  for (let t = a.plan.t0; ; t += 7 * MIN) { const last = t >= a.plan.t1; b.commitUntil(last ? a.plan.t1 : t); const x = ex.take(); if (x) { const r = i.importDay(JSON.parse(JSON.stringify(x))); if (!r.ok) { why = r.reason; break; } n++; } const to = Math.min(i.covered().to, a.plan.t1) - 1;
+    for (const q of [to, to - 90000, to + 20 * MIN]) { if (q < a.plan.t0) continue; if (i.pendingAt(q) !== b.pendingAt(q) || i.ready(q) !== b.ready(q)) pend++; if (q <= to) { if (stateHash(i, q) !== stateHash(a, q)) bad++; } else if (q >= i.covered().to) { let e = null; try { i.stateAt(q); } catch (x) { e = x; } if (!(e instanceof RangeError)) ref++; } } if (last) break; }
+  ok(`${tag} an imported Sim gives the same states, pendingAt and ready, and refuses what is not covered`, !why && n > 1 && bad + pend + ref === 0 && i.hashes().commit === a.hashes().commit, why || `${n} batches, ${bad} states differ, ${pend} wrong pendingAt / ready, ${ref} not refused`);
 }
 
 // ------------------------------------------------------------------ direction switches on other days
@@ -240,8 +284,17 @@ function switchTest(which) {
     const tag = `${day.slice(5)} with the weather of ${wx.slice(5)}${rule ? ' ' + rule : ''}:`, reports = shifted(wx, day), a = mk({ day, reports, rule }); a.commitUntil(a.plan.t1); const S = a.info().switches, st = a.stats(), late = lateOldEnd(a);
     ok(`${tag} no take-off from the old end once the new one is in use, dropped 0`, S.length > 0 && late.length === 0 && st.dropped === 0, `${S.length} switches, ${st.replanned} re-planned, ${st.rearranged} arrivals re-planned for a departure, ${st.keptOldEnd} kept the old end, ${late.length} late`); checkRunways(tag, a); checkResv(tag, a); checkStands(tag, a);
     const b = mk({ day, reports, rule }); let bad = 0, n = 0; for (const s of S) for (let t = s.t - 6 * MIN; t < s.t + 20 * MIN; t += 60000) { if (t < a.plan.t0 || t > a.plan.t1) continue; n++; if (stateHash(b, t) !== stateHash(a, t)) bad++; }
-    ok(`${tag} states around the switches do not change with later decisions`, bad === 0, `${bad} of ${n}`); const c = S.filter(s => s.t < a.plan.t1 - H); for (const s of c.slice(0, 2)) checkClearance(`${tag} ${loc(s.t)}`, a, s.t - 5 * MIN, s.t + 40 * MIN);
+    ok(`${tag} states around the switches do not change with later decisions`, bad === 0, `${bad} of ${n}`); openTest(tag, a, () => mk({ day, reports, rule }), true); const c = S.filter(s => s.t < a.plan.t1 - H); for (const s of c.slice(0, 2)) checkClearance(`${tag} ${loc(s.t)}`, a, s.t - 5 * MIN, s.t + 40 * MIN);
   }
+}
+
+/** 18 more days (3 Nov to 24 Dec, every third) with the weather of the five snapshot days in turn and both runway rules: the rules on the trajectories, without the distances. part 1-3: a third of them */
+function wideTest(part) {
+  const R = { n: 0, dropped: 0, diverted: 0, parkedKept: 0, parkedTight: 0, over: 0, kept: 0, late: 0, lvl: {} }; let bad = 0; for (let i = 0; i < 18; i++) {
+    if (part && i % 3 !== part - 1) continue; const day = new Date(Date.parse('2026-11-03T00:00Z') + i * 3 * 24 * H).toISOString().slice(0, 10), wx = snapshot.days[i % 5].day, rule = i % 2 ? 'intowind' : undefined; const a = mk({ day, reports: shifted(wx, day), rule }); a.commitUntil(a.plan.t1); const st = a.stats(), s = a._sched().stats, f0 = fail, tag = `${day}${rule ? ' ' + rule : ''}, weather of ${wx.slice(5)}:`;
+    checkRunways(tag, a); checkResv(tag, a); checkStands(tag, a); checkTimes(tag, a); checkStart(tag, a, a.records().filter(r => !r.gone && r.role === 'dep')); R.n += st.movements; for (const k of ['dropped', 'diverted', 'parkedKept', 'parkedTight']) R[k] += st[k]; R.over += s.overCap; R.kept += st.keptOldEnd; R.late += lateOldEnd(a).length; for (const k in s.gap) R.lvl[k] = (R.lvl[k] || 0) + s.gap[k]; if (fail > f0) bad++;
+  }
+  ok('wide: dropped 0, no take-off from the old end after the first one from the new', R.dropped + R.late === 0 && !bad, `${JSON.stringify(R)} (lvl: distance between outlines + in trail, m)`); known('wide: no route touches a parked aircraft', R.parkedKept === 0, `${R.parkedKept}`, 'schedule.md s.5');
 }
 
 // ------------------------------------------------------------------ scripted cases (design s.7.2)
@@ -297,9 +350,36 @@ function scripted() {
     const s = mk({ day: p.day, plan: p, reports: wind(p, [['09:00', '34002MPS'], ['10:00', '34001MPS 0300 R36R/0400N FG'], ['10:30', '34001MPS 0300 R36R/0450N FG'], ['11:00', '34002MPS 1500 BR']]).map((r, i) => (i && i < 3 ? { ...r, rawOb: r.rawOb.replace(' CAVOK', '') } : r)) }); s.commitUntil(p.t1); const A = s.records().filter(r => r.role === 'arr' && !r.gone), D = s.records().filter(r => r.role === 'dep' && !r.gone);
     ok('case fog: arrivals decided in the fog wait for the next report, the departure follows its aircraft', s.runway(p.at('10:30')).lowVis && !s.runway(p.at('11:30')).lowVis && A.length === 3 && s.stats().diverted === 0 && s._sched().stats.lowVisHeld >= 1 && D.every(d => d.off >= d.v.on + 35 * MIN) && s.stats().dropped === 0, `${s._sched().stats.lowVisHeld} held, landings ${A.map(r => loc(r.td)).join(', ')}, take-off ${D.map(r => loc(r.roll)).join()}, ${s.stats().diverted} diverted`); checkResv('case fog', s);
   }
+  { // 7b. fog that arrives after the landings were decided (a report counts 18 min after its time here: 10:03): the one on its final lands, the others wait for the next report
+    const p = script('2026-11-20', [{ role: 'arr', stand: '404', icao: 'A320', t: '10:05' }, { role: 'arr', stand: '233', icao: 'A320', t: '10:10', af: 'a' }, { role: 'dep', stand: '233', icao: 'A320', t: '10:55', af: 'a' }, { role: 'arr', stand: '405', icao: 'A320', t: '10:18' }, { role: 'arr', stand: '233', icao: 'A320', t: '11:06' }, { role: 'dep', stand: '408', icao: 'A320', t: '10:06' }]);
+    const reports = wind(p, [['09:00', '34002MPS'], ['09:45', '34001MPS 0300 R36R/0400N FG'], ['10:15', '34002MPS 1500 BR']]).map((r, i) => (i ? { ...r, rawOb: r.rawOb.replace(' CAVOK', '') } : r)), make = (o) => mk({ day: p.day, plan: p, reports, ...o }), s = make(); s.commitUntil(p.t1); const lo = [p.at('10:03'), p.at('10:33')], R = s.records().filter(r => !r.gone), A = R.filter(r => r.role === 'arr').sort((a, b) => a.td - b.td), D = R.filter(r => r.role === 'dep');
+    ok('case fog after the decision: no final begins in the fog, the landings that had not begun theirs are decided again', s._sched().stats.lowVisRedone === 2 && A.length === 4 && A[0].t0 < lo[0] && A[0].td > lo[0] && A.slice(1).every(r => r.t0 >= lo[1]) && D.every(d => !d.v.on || d.off >= d.v.on + 35 * MIN || d.v.parked0) && s.stats().dropped + s.stats().diverted === 0, `landings ${A.map(r => loc(r.td)).join(', ')}, take-offs ${D.map(r => loc(r.roll)).join(', ')}; ${s._sched().stats.lowVisRedone} decided again`); checkResv('case fog after the decision', s); checkStands('case fog after the decision', s); openTest('case fog after the decision:', s, make, true); importTest('case fog after the decision:', s, make); feedTest('case fog after the decision:', s, reports, (r) => make({ reports: r }));
+  }
+  { // 7c. fog that comes back twice (below the minimum from 09:50, 10:23 and 10:56 on), each time just after the arrivals that waited were decided: an arrival waits twice in the whole day, then it goes elsewhere (its
+    // departure with it), and it is counted once
+    const mv = [...Array(9)].map((_, i) => ({ role: 'arr', stand: ['404', '405', '407', '408', '409', '410', '411', '233', '235'][i], icao: 'A320', t: `10:0${i}`, af: 'a' + i })); mv.push({ role: 'dep', stand: '233', icao: 'A320', t: '10:55', af: 'a7' }, { role: 'dep', stand: '235', icao: 'A320', t: '10:57', af: 'a8' }, { role: 'arr', stand: '412', icao: 'A320', t: '11:58' }); const p = script('2026-11-20', mv);
+    const FG = '34001MPS 0300 R36R/0400N FG', BR = '34002MPS 1500 BR', reports = wind(p, [['09:00', '34002MPS'], ['09:32', FG], ['09:52', BR], ['10:05', FG], ['10:22', BR], ['10:38', FG], ['11:00', BR]]).map((r, i) => (i ? { ...r, rawOb: r.rawOb.replace(' CAVOK', '') } : r)), make = (o) => mk({ day: p.day, plan: p, reports, ...o }), s = make(), S = s._sched();
+    s.commitUntil(p.t1); const R = s.records(), A = R.filter(r => r.role === 'arr'), D = R.filter(r => r.role === 'dep'), tl = S.o.timeline, G = A.filter(r => r.gone), L = A.filter(r => !r.gone), late = Math.max(...L.map(r => r.td - r.m.tRwy)); const once = S.log.filter(l => l.kind === 'diverted').length;
+    ok('case fog that comes back: two waits a day at most, then diverted; no final begins in the fog', tl.lows.length === 3 && G.length >= 1 && G.every(r => r.gone === 'diverted' && S.lowVis.get(r.id) === 2) && L.length >= 3 && L.every(r => !tl.lowVisAt(r.t0)) && Math.max(...S.lowVis.values()) === 2 && late < 75 * MIN && D.every(d => (d.gone === 'diverted') === G.some(g => g.m.af === d.m.af)) && S.stats.lowVisHeld === S.lowVis.size && once === s.stats().diverted && new Set(S.stats.divertedIds).size === once && s.stats().dropped === 0,
+      `${S.lowVis.size} arrivals waited (counted ${S.stats.lowVisHeld}), ${[1, 2, 3].map(k => [...S.lowVis.values()].filter(x => x === k).length).join(' / ')} of them 1 / 2 / 3 times, ${G.length} of ${A.length} diverted, landings ${L.map(r => loc(r.td)).sort().join(', ')}`); checkResv('case fog that comes back', s); checkStands('case fog that comes back', s); openTest('case fog that comes back:', s, make, true); importTest('case fog that comes back:', s, make); feedTest('case fog that comes back:', s, reports, (r) => make({ reports: r }));
+  }
+  { // 7d. new reports about the past (a correction, or one that comes late): another start or end of the fog commits the day again, everything else does not; the day is then the one of the new list
+    const mv = [...Array(14)].map((_, i) => ({ role: 'arr', stand: ['404', '405', '407', '408', '409', '410', '411', '412', '413', '233', '235', '240', '262', '270'][i], icao: 'A320', t: `10:${String(3 + 4 * i).padStart(2, '0')}` })), p = script('2026-11-20', mv), FG = '34001MPS 0300 R36R/0400N FG', FG2 = '34001MPS 0250 R36R/0300N FG', BR = '34002MPS 1500 BR', FW = '34002MPS';
+    const list = (...L) => wind(p, [['09:00', FW], ...L]).map(r => (/ (FG|BR) CAVOK/.test(r.rawOb) ? { ...r, rawOb: r.rawOb.replace(' CAVOK', '') } : r)); const L0 = list(['09:45', FG], ['10:15', FG], ['10:45', BR]), at = p.at('11:30'); const out = [], res = [];
+    for (const [name, L, want] of [['ends 30 min earlier', list(['09:45', FG], ['10:15', BR], ['10:45', BR]), true], ['ends 20 min later', list(['09:45', FG], ['10:15', FG], ['10:45', FG], ['11:05', BR]), true], ['begins 30 min later', list(['09:45', BR], ['10:15', FG], ['10:45', BR]), true], ['the same, other values', list(['09:45', FG2], ['10:15', FG2], ['10:45', BR]), false], ['a later fog', [...L0, ...list(['11:45', FG], ['12:15', BR]).slice(1)], false]]) {
+      const s = mk({ day: p.day, plan: p, reports: L0 }), q = mk({ day: p.day, plan: p, reports: L }), i = mk({ day: p.day, plan: p, reports: L0, imported: true }); s.commitUntil(at); i.importDay(JSON.parse(JSON.stringify(s.exporter().take()))); const r = s.setReports(L).reset, r2 = i.setReports(L).reset; s.commitUntil(p.t1); q.commitUntil(p.t1); const ref = mk({ day: p.day, plan: p, reports: L0 }); ref.commitUntil(p.t1); const same = s.hashes().commit === q.hashes().commit; out.push(`${name}: ${r ? 'again' : 'kept'}`); res.push(same && r === want && r2 === want && (!want || q.hashes().commit !== ref.hashes().commit)); }
+    ok('case reports about the past: an earlier or later end of the fog commits the day again, the result is that of the new list (also said by an imported Sim)', res.every(Boolean), `${out.join('; ')} (${res.map(x => (x ? 'ok' : 'WRONG')).join()})`);
+  }
+  { // 7e. parked aircraft whose departure is decided: past a B77W on 109 to 102 (the way is 4.5-7.5 m wide) at once when it leaves in 40 min, behind it when it leaves soon; into a stand beside one that is pushed back later
+    const s1 = (t) => { const p = script('2026-11-20', [{ role: 'dep', stand: '109', icao: 'B77W', t }, { role: 'arr', stand: '102', icao: 'A332', t: '10:20' }, { role: 'arr', stand: '101', icao: 'B77W', t: '10:26' }]), s = mk({ day: p.day, plan: p, reports: north(p) }); s.commitUntil(p.t1); return s; };
+    const w = (s) => s.records().filter(r => r.role === 'arr').map(r => waitOf(r) - 5000), a = s1('10:55'), b = s1('10:24'), la = a.info().log.filter(l => l.kind === 'parkedTight'), D = a.records().find(r => r.role === 'dep'), gap = Math.min(...a.records().filter(r => r.role === 'arr').map(r => parkedGap(a, r, D)));
+    ok('case parked aircraft in the way: passed at 1 m or more when it leaves much later, waited for when it leaves soon', a.records().every(r => !r.gone) && Math.max(...w(a)) < 60000 && la.length >= 1 && la.every(l => l.stands.join() === 'p109') && gap >= 1 && Math.max(...w(b)) <= 6 * MIN && b.info().log.every(l => l.kind !== 'parkedKept'), `leaves ${loc(D.off)}: waits ${w(a).map(x => Math.round(x / 1000)).join(', ')} s, passed at ${gap.toFixed(1)} m; leaves 10:24: waits ${w(b).map(x => Math.round(x / 1000)).join(', ')} s, ${b.info().log.filter(l => l.kind === 'parkedTight').length} passed closer`); checkResv('case parked aircraft in the way', a); checkClearance('case parked aircraft in the way', a);
+    const p = script('2026-11-20', [{ role: 'arr', stand: '236', icao: 'B738', t: '09:52', af: 'a' }, { role: 'dep', stand: '236', icao: 'B738', t: '10:05', af: 'a' }, { role: 'arr', stand: '236', icao: 'B738', t: '10:18' }, { role: 'arr', stand: '235', icao: 'C919', t: '10:18:30' }]), s = mk({ day: p.day, plan: p, reports: north(p) }); s.commitUntil(p.t1); const x = s.records().find(r => r.stand === '235'), d = s.records().find(r => r.role === 'dep');
+    ok('case lead-in: an arrival does not wait for a push from the next stand that was decided before it but starts after it has parked', d.tc < x.tc && d.off > x.on && x.stops.find(q => q.kind === 'leadin').b - x.stops.find(q => q.kind === 'leadin').a <= 6000, `on block ${loc(x.on)}, push from ${d.stand} ${loc(d.off)} (decided ${loc(d.tc)} / ${loc(x.tc)}), stop before the lead-in ${Math.round(x.stops.filter(q => q.kind === 'leadin').reduce((n, q) => n + q.b - q.a, 0) / 1000)} s, closest ${parkedGap(s, d, x).toFixed(1)} m`); checkResv('case lead-in', s); checkStands('case lead-in', s); checkClearance('case lead-in', s);
+  }
   { // 8. the interface of design s.7.1: names and shapes
     const p = script('2026-11-20', [{ role: 'arr', stand: '233', icao: 'A320', t: '10:10', af: 'a' }, { role: 'dep', stand: '233', icao: 'A320', t: '11:10', af: 'a' }, { role: 'dep', stand: '404', icao: 'C919', t: '10:15' }]); const s = mk({ day: p.day, plan: p, reports: north(p) });
-    const miss = []; const need = (o, ks, n) => { for (const k of ks) if (!(k in o)) miss.push(n + '.' + k); }; need(s, ['commitUntil', 'stateAt', 'runway', 'events', 'hashes', 'stats'], 'Sim'); need(s.commitUntil(p.at('10:00')), ['done', 'committed', 'pending'], 'commitUntil'); need(s.hashes(), ['plan', 'commit'], 'hashes'); need(s.runway(p.at('10:00')), ['dir', 'flow', 'arr', 'dep', 'closed', 'rule', 'report', 'switchedAt', 'tag'], 'RunwayState');
+    const miss = []; const need = (o, ks, n) => { for (const k of ks) if (!(k in o)) miss.push(n + '.' + k); }; need(s, ['commitUntil', 'stateAt', 'runway', 'events', 'hashes', 'stats', 'pendingAt'], 'Sim'); need(s.commitUntil(p.at('10:00')), ['done', 'committed', 'pending'], 'commitUntil'); need(s.hashes(), ['plan', 'commit'], 'hashes'); need(s.runway(p.at('10:00')), ['dir', 'flow', 'arr', 'dep', 'closed', 'rule', 'report', 'switchedAt', 'tag'], 'RunwayState');
     const seen = new Set(), kinds = new Set(), ph = new Set(); for (let t = p.at('10:00'); t < p.at('11:40'); t += 5000) { const q = s.stateAt(t); need(q, ['t', 'aircraft', 'stands', 'runway'], 'stateAt'); for (const a of q.aircraft) { need(a, ['id', 'mv', 'airline', 'icao', 'model', 'tier', 'phase', 'stand', 'runway', 'src', 'x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'vs', 'ground', 'gear', 'flaps', 'spoilers'], 'AcState(' + a.phase + ')'); ph.add(a.phase); } for (const v of q.stands.values()) { need(v, ['af', 'typeKey', 'icao', 'freighter', 'pose', 'state', 'since', 'service'], 'StandState'); seen.add(v.state); } }
     for (const e of s.events(p.at('10:00'), p.at('11:40'))) { need(e, ['t', 'kind', 'mv', 'stand', 'data'], 'event'); kinds.add(e.kind); }
     ok('case interface: every name of design s.7.1 is there', miss.length === 0 && ['docking', 'docked', 'early', 'pushing', 'empty'].every(k => seen.has(k)) && ['onblock', 'dock', 'docked', 'undock', 'pushstart', 'pushend', 'offblock', 'takeoff', 'touchdown'].every(k => kinds.has(k)), `missing ${[...new Set(miss)].join() || 'none'}; stand states ${[...seen].join()}; phases ${[...ph].join()}`);
@@ -341,5 +421,5 @@ if (!args.length) {
   const cost = jobs.pop(); await Promise.all([0, 1].map(async () => { while (jobs.length) await run(jobs.shift()); })); await run(cost);   // the cost case runs alone
   const n = res.map(r => r[1]).join('\n'); console.log(`\n${(n.match(/^PASS /gm) || []).length} pass, ${(n.match(/^FAIL (?!\(known)/gm) || []).length} fail, ${(n.match(/^FAIL \(known/gm) || []).length} known fail`); process.exit(bad ? 1 : 0);
 }
-for (const a of args) { const [k, d, r] = a.split(':'); if (k === 'scripted') scripted(); else if (k === 'day') dayTest(d, r); else if (k === 'same') sameTest(d); else if (k === 'switch') switchTest(+d || 0); else if (k === 'cost') costTest(); else if (k === 'gates') await gatesTest(d); else { console.error('unknown case ' + a); process.exit(2); } }
+for (const a of args) { const [k, d, r] = a.split(':'); if (k === 'scripted') scripted(); else if (k === 'day') dayTest(d, r); else if (k === 'same') sameTest(d); else if (k === 'switch') switchTest(+d || 0); else if (k === 'cost') costTest(); else if (k === 'wide') wideTest(+d || 0); else if (k === 'gates') await gatesTest(d); else { console.error('unknown case ' + a); process.exit(2); } }
 console.log(`${pass} pass, ${fail} fail${knownFails ? `, ${knownFails} known fail` : ''}`); process.exit(fail ? 1 : 0);

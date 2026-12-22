@@ -85,7 +85,7 @@ export const RWY = {
   endBoxFarMs: [0, 30000],       // ... beyond the far end: free outside [liftoff, liftoff + 30 s] (design s.4.5)
   oppDepMs: 120000,         // take-offs from opposite ends of one runway: the second enters the strip >= 120 s after the first one's liftoff, or when it has left the drawn climb-out [inf]
   corridorGapMs: 120000,    // opposite tags in one flow corridor >= 120 s apart (design s.4.5)
-  src: 'inf', basis: 'design.md s.4.5, s.4.6; AIP (mirror) AD 2.20 2.1, 2.2, AD 2.22 4.1; ICAO Doc 4444 from memory (unverified)',
+  src: 'inf', basis: 'design.md s.4.5, s.4.6; AIP (mirror) AD 2.20 2.1, 2.2, AD 2.22 4.1; wake: CCAR-93TM-R5 art. 248, 254 (docs/phase3/schedule.md s.9)',
 };
 const oppositeEnd = { '18L': '36R', '36R': '18L', '18R': '36L', '36L': '18R' };
 const runwayOf = { '18L': '18L/36R', '36R': '18L/36R', '18R': '18R/36L', '36L': '18R/36L' };
@@ -162,11 +162,11 @@ export class RunwayOps {
     for (let i = T.lower(a - W); i < T.L.length && T.L[i].a < b + W; i++) { const o = T.L[i]; if (o.tag !== tag && a + s < o.b + G && b + s > o.a - G) s = o.b + G - a; }
     return s;
   }
-  /** earliest roll start >= roll for a candidate departure c = {rw, end, stripRel (<= 0), lofRel, farRel, fadeRel, wake, s0, lofS, a, vlof, tail} */
+  /** earliest roll start >= roll for a candidate departure c = {rw, end, nb (not before, or 0), stripRel (<= 0), lofRel, farRel, fadeRel, wake, s0, lofS, a, vlof, tail} */
   nextDep(c, roll) {
     const oth = c.rw === '18L/36R' ? '18R/36L' : '18L/36R'; const opp = oppositeEnd[c.end];
     for (let guard = 0; guard < 400; guard++) {
-      const from = roll;
+      const from = roll; if (c.nb > roll) roll = c.nb;
       for (const w of this.nx ? this.nx.closedWindows(c.rw) : []) if (roll + c.stripRel < w[1] && roll + c.lofRel > w[0]) roll = w[1] - c.stripRel;
       { const T = this.dep[c.rw]; for (let i = T.lower(roll - W); i < T.L.length && T.L[i].roll < roll + W; i++) { const o = T.L[i];
         // the strip holds one departure: the next enters it after the leader's liftoff; wake / 60 s between roll starts
@@ -223,8 +223,8 @@ export class RunwayOps {
 export function bodyShape(T, o = {}) {
   const c = (m) => Math.round(m * 100), ng = o.noseGearCm ?? c(T.xNose ?? 3), L = Math.max(c(T.L), o.lenCm || 0), R = c(T.R || 2); const P = [];
   P.push([[0, -0.3 * R], [0, 0.3 * R], [2.5 * R, R], [L - 3 * R, R], [L, 0.2 * R], [L, -0.2 * R], [L - 3 * R, -R], [2.5 * R, -R]]);
-  const half = (le, span, rc, tc, sw) => { const h = span / 2, x = le + Math.round(h * Math.tan(sw * Math.PI / 180)); for (const k of [1, -1]) P.push([[le, 0], [x, k * h], [x + tc, k * h], [le + rc, 0]]); };
-  const w = T.wing, h = T.hstab; if (w) half(c(w.rootLE), Math.max(c(w.span), o.spanCm || 0), c(w.rootC), c(w.tipC), w.sweep || 27); if (h) half(c(h.x), c(h.span), c(h.rootC || 3), c(h.tipC || 1.5), h.sweep || 30);
+  const half = (le, span, rc, tc, sw, y0) => { const h = span / 2, x = le + Math.round((h - y0) * Math.tan(sw * Math.PI / 180)); for (const k of [1, -1]) P.push([[le, k * y0], [x, k * h], [x + tc, k * h], [le + rc, k * y0]]); };   // y0: where the leading edge starts (the fuselage part covers what is inside)
+  const w = T.wing, h = T.hstab; if (w) half(c(w.rootLE), Math.max(c(w.span), o.spanCm || 0), c(w.rootC), c(w.tipC), w.sweep || 27, 0.88 * R); if (h) half(c(h.x), c(h.span), c(h.rootC || 3), c(h.tipC || 1.5), h.sweep || 30, 0);   // wing from 0.88 R, as js/aircraft/model.js draws it and js/sim/bodies.js has it
   const poly = (q) => {   // vertices and outward edge normals (n) with their offsets (h)
     const n = q.length; let A = 0; for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; A += a[0] * b[1] - a[1] * b[0]; } if (A < 0) q.reverse();
     const p = { n, U: Float64Array.from(q, a => a[0]), V: Float64Array.from(q, a => a[1]), nu: new Float64Array(n), nv: new Float64Array(n), h: new Float64Array(n) };
@@ -254,11 +254,15 @@ export function bodySep(A, a, B, b, lim) {
 /** Outline rule. All ms / cm. */
 export const OUTLINE = {
   gridCm: 300,              // poses every 3 m of a route, linear in between [inf]
-  gapMoveCm: [1000, 500, 200],   // two moving aircraft >= 10 m apart (design s.5); when no way keeps that, 5 m, then 2 m [inf]
+  // two moving aircraft >= 10 m apart (design s.5), and one that taxis behind another >= 60 m from its nose to the other's tail (design s.5; the rule itself says 50 m: CCAR-93TM-R5,
+  // Ministry of Transport order 2017 no. 30, art. 299 (3)); when no way keeps that: 50 m, no distance in trail, then 5 m and 2 m [inf]
+  // (1.2 m more in the first: the drawn models stand out of the outlines of types.js by up to that much, docs/phase3/day_suite.md)
+  levels: [{ gapCm: 1120, trailCm: 6000 }, { gapCm: 1000, trailCm: 6000 }, { gapCm: 1000, trailCm: 5000 }, { gapCm: 1000, trailCm: 0 }, { gapCm: 500, trailCm: 0 }, { gapCm: 200, trailCm: 0 }],
+  trail: { v: 180, cos: 0.85, latCm: 1000, padCm: 100, stepMs: 500 },   // behind: both faster than 1.8 m/s, headings within 32 deg, the tail within 10 m of the follower's axis; looked at every 0.5 s with 1 m to spare [inf]
   slotMs: 8000, coarseCm: 1000,   // coarse positions of every movement on a common clock (on the path, within 10 m); only close pairs are looked at in detail
   swing: 1.8,               // a wing tip moves at most 1.8 x as fast as the nose gear in a turn [inf]
   pieceMs: 1500, pieces: 24, back: 4,   // the other aircraft's way through a clash, in boxes of 1.5 s [inf]
-  src: 'inf', basis: 'design.md s.5 (taxi separation, wingtip vs parked)',
+  src: 'inf', basis: 'design.md s.5 (taxi separation, following gap, wingtip vs parked); CCAR-93TM-R5 art. 299 (3): 50 m in trail',
 };
 /** poses of a route for one type, computed when they are asked for. Stations: the ground route's s (cm); the push is -lenCm (stand) .. 0 (push end) */
 export class Way {
@@ -300,24 +304,35 @@ export class Track {
   state(t, o) { const P = this.P; let i = o.i || 0; if (i >= P.length || P[i].a > t) i = 0; while (i < P.length - 1 && P[i].b <= t) i++; o.i = i; const g = P[i]; if (!g.tr) { o.s = g.s; o.v = 0; o.until = g.b; } else { o.s = g.s + g.k * TJ.sAt(g.tr, t - g.a); o.v = (Math.abs(TJ.vAt(g.tr, t - g.a)) + 150) / 1000; o.until = t; } return o; }
 }
 const _pa = {}, _pb = {}, _sa = {}, _sb = {};
-/** first time at which tracks m and o are closer than gap (cm), or null */
-export function firstClash(m, o, gap) {
+/** is the nose of A (pose a) less than lim cm behind the tail of B (pose b), in line with it? */
+function inTrail(A, a, B, b, lim) {
+  const c = a.fx * b.fx + a.fz * b.fz, Q = OUTLINE.trail; if (c < Q.cos) return false; const dx = b.x - a.x, dz = b.z - a.z, f = dx * a.fx + dz * a.fz - c * B.tail - A.nose; if (f < 0 || f >= lim) return false;
+  const l = dz * a.fx - dx * a.fz - (a.fx * b.fz - a.fz * b.fx) * B.tail; return l < Q.latCm && l > -Q.latCm;
+}
+let _kind = null, _lim = 0;
+/** what the last firstClash found: 'gap' (outlines too close) or 'trail' (one too close behind the other); the distance that was asked for (cm) */
+export const clashKind = () => _kind, clashLimit = () => _lim;
+/** first time at which tracks m and o are closer than gap (cm), or taxi in trail closer than trail (cm, nose to tail; 0: not asked), or null. parked(o, s): the distance o has to keep at its
+ *  station s from an aircraft that is parked, asked for once m stands at its stand (the last part of an arrival's track) */
+export function firstClash(m, o, gap, trail = 0, parked = null) {
   const S = OUTLINE.slotMs, K = OUTLINE.swing, A = m.way.shape, B = o.way.shape; const t0 = Math.max(m.t0, o.t0), t1 = Math.min(m.t1, o.t1); if (t1 <= t0) return null;
-  const n0 = Math.max(m.n0, o.n0), n1 = Math.min(m.n0 + m.X.length, o.n0 + o.X.length) - 1, reach = A.r + B.r + gap + 2 * OUTLINE.coarseCm; let done = t0; _sa.i = _sb.i = 0;
+  const n0 = Math.max(m.n0, o.n0), n1 = Math.min(m.n0 + m.X.length, o.n0 + o.X.length) - 1, Q = OUTLINE.trail, lim = trail ? trail + Q.padCm : 0, vT = (Q.v + 150) / 1000, reach = A.r + B.r + gap + 2 * OUTLINE.coarseCm, more = Math.max(0, lim - gap); let done = t0; _sa.i = _sb.i = 0;
   const scan = (a, b) => {
     let t = Math.max(a, done); done = Math.max(done, b);
     while (t <= b) {
       m.state(t, _sa); o.state(t, _sb); m.way.pose(_sa.s, _pa); o.way.pose(_sb.s, _pb); const dx = _pa.x + _pa.fx * A.cu - _pb.x - _pb.fx * B.cu, dz = _pa.z + _pa.fz * A.cu - _pb.z - _pb.fz * B.cu; let g = Math.sqrt(dx * dx + dz * dz) - A.r - B.r;
-      if (g < gap) { const e = bodySep(A, _pa, B, _pb, gap); if (e < gap) return t; if (e > g) g = e; }
+      if (g < gap) { const e = bodySep(A, _pa, B, _pb, gap), l = parked && m.P[_sa.i].hold ? Math.min(gap, parked(o, _sb.s)) : gap; if (e < l) { _kind = 'gap'; _lim = l; return t; } if (e > g) g = e; }
+      const near = lim && g < lim; if (near && _sa.v > vT && _sb.v > vT && (inTrail(A, _pa, B, _pb, lim) || inTrail(B, _pb, A, _pa, lim))) { _kind = 'trail'; return t; }
       if (_sa.v === 0 && _sb.v === 0) { t = Math.max(t + 1, Math.min(_sa.until, _sb.until)); continue; }
-      const d = Math.floor((g - gap) / (K * (_sa.v + _sb.v))); t += d < 120 ? 120 : d > 1000 ? 1000 : d;
+      const d = Math.floor((g - gap) / (K * (_sa.v + _sb.v))); t += d < 120 ? 120 : near && d > Q.stepMs ? Q.stepMs : d > 1000 ? 1000 : d;
     }
     return null;
   };
   if (n1 < n0) return scan(t0, t1);
   if (n0 * S > t0) { const r = scan(t0, n0 * S); if (r != null) return r; }
   for (let n = n0; n <= n1; n++) {
-    const i = n - m.n0, j = n - o.n0, dx = m.X[i] - o.X[j], dz = m.Z[i] - o.Z[j], q = reach + 1.3 * (m.R[i] + o.R[j]); if (dx * dx + dz * dz >= q * q) continue;
+    const i = n - m.n0, j = n - o.n0, dx = m.X[i] - o.X[j], dz = m.Z[i] - o.Z[j], a = m.R[i], b = o.R[j], q = reach + 1.3 * (a + b) + (a > 0 && b > 0 ? more : 0);   // (nobody is in trail of an aircraft that stands)
+    if (dx * dx + dz * dz >= q * q) continue;
     const r = scan(Math.max(t0, n * S - S / 2), Math.min(t1, n * S + S / 2)); if (r != null) return r;
   }
   if (n1 * S < t1) return scan(Math.max(n1 * S, t0), t1); return null;
@@ -337,6 +352,18 @@ export function clashBoxes(m, o, t, gap) {
   let r = null; for (let i = 0, a = t; i < G.pieces && a < o.t1; i++) { const b = Math.min(o.t1, cut(a, 1)); r = piece(a, b, r); if (!r) break; box(a, b, r); a = b; }
   r = out.length ? [Math.round(out[0].s0 / G.gridCm) + 1, out[0].s1 >= FAR ? W.k1 : Math.round(out[0].s1 / G.gridCm) - 1] : null; for (let i = 0, b = t; i < G.back && b > o.t0; i++) { const a = Math.max(o.t0, cut(b - 1, -1)); r = piece(a, b, r); if (!r) break; box(a, b, r); b = a; }
   if (!out.length) out.push({ s0: W.station(Math.max(W.k0, k - 1)), s1: k >= W.k1 ? FAR : W.station(k + 1), a: t - 200, b: t + 200 });
+  return out;
+}
+/** forbidden boxes for m, for as long as it taxis less than lim behind o or ahead of it (from t on): [{s0, s1, a, b, mv: true}]; mv: only while m moves (it may stand in a queue) */
+export function trailBoxes(m, o, t, lim) {
+  const G = OUTLINE, W = m.way, A = W.shape, B = o.way.shape, out = [], l2 = lim + 2 * G.trail.padCm, v2 = G.trail.v / 2, k0 = Math.max(0, W.k0); m.state(t, _sa); const k = Math.max(k0, Math.min(W.k1, Math.round(_sa.s / G.gridCm)));
+  const hit = (q) => { W.at(q, _pa); return inTrail(A, _pa, B, _pb, l2) || inTrail(B, _pb, A, _pa, l2); };
+  const around = (r) => { let lo = r ? r[0] : k, hi = r ? r[1] : k; while (lo <= hi && !hit(lo)) lo++; if (lo > hi) return null; while (hi > lo && !hit(hi)) hi--; while (lo > k0 && hit(lo - 1)) lo--; while (hi < W.k1 && hit(hi + 1)) hi++; return [lo, hi]; };
+  const piece = (a, b, r0) => { let r = null; for (const q of [a, (a + b) / 2, b]) { o.state(q, _sb); if (_sb.v * 1000 - 150 < v2) continue; o.way.pose(_sb.s, _pb); const e = around(r || r0); if (e) r = r ? [Math.min(r[0], e[0]), Math.max(r[1], e[1])] : e; } return r; };
+  const box = (a, b, r) => out.push({ s0: W.station(Math.max(k0, r[0] - 1)), s1: W.station(Math.min(W.k1, r[1] + 1)), a, b, mv: true });
+  let r = null; for (let i = 0, a = t; i < G.pieces && a < o.t1; i++) { const b = Math.min(o.t1, a + G.pieceMs); r = piece(a, b, r); if (!r) break; box(a, b, r); a = b; }
+  const first = out.length ? [Math.round(out[0].s0 / G.gridCm), Math.round(out[0].s1 / G.gridCm)] : null; r = first; for (let i = 0, b = t; i < G.back && b > o.t0; i++) { const a = Math.max(o.t0, b - G.pieceMs); r = piece(a, b, r); if (!r) break; box(a, b, r); b = a; }
+  if (!out.length) out.push({ s0: W.station(Math.max(k0, k - 1)), s1: W.station(Math.min(W.k1, k + 1)), a: t - 500, b: t + 500, mv: true });
   return out;
 }
 /**
@@ -375,7 +402,7 @@ export function parkedStretches(way, B, b, gap, kA = way.k0, kB = way.k1) {
 /** straight runs on which the main gear is on the centreline: the body only moves along its own axis */
 Way.prototype.lines = function () {
   if (this._l) return this._l; this._l = []; this.li = new Uint8Array(this.k1 + 1); const G = OUTLINE.gridCm, f = TJ.gearFollower(this.route, this.wb), out = [], q = {}; const P = this.route.path.pieces;
-  for (const p of P) { if (p.kind === 'arc' || p.lenCm < this.wb + 2 * G) continue; const a = Math.ceil((p.s0Cm + this.wb) / G), b = Math.floor((p.s0Cm + p.lenCm) / G); if (b - a < 2 || b > this.k1) continue;
+  for (const p of P) { if (p.kind === 'arc' || p.lenCm < this.wb + 2 * G) continue; const a = Math.ceil((p.s0Cm + this.wb + (f.padCm || 0)) / G), b = Math.floor((p.s0Cm + p.lenCm) / G); if (b - a < 2 || b > this.k1) continue;
     let ok = true; for (let i = Math.floor(a * G / TJ.FOLLOW.sampleCm) + 1, n = Math.floor(b * G / TJ.FOLLOW.sampleCm); i <= n; i++) if (!f.AI[i]) { ok = false; break; } if (!ok || out.length > 250) continue; this.at(a, q); out.push([a, b, q.x, q.z, q.fx, q.fz]); }
   out.forEach((l, n) => { for (let k = l[0]; k <= l[1]; k++) this.li[k] = n + 1; }); return (this._l = out);
 };

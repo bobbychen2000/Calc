@@ -4,14 +4,15 @@
 //     commitUntil(t, budgetMs = Infinity) -> {done, committed, pending}
 //     stateAt(t) -> {t, aircraft: [AcState], stands: Map<name, StandState>, runway: RunwayState}
 //     runway(t), events(tA, tB), hashes(), stats()
-//   added: setReports(reports), warm(), movement(id), trajs(id), ready(t), info()
+//   added: setReports(reports), warm(), movement(id), trajs(id), ready(t), pendingAt(t) (decisions missing for the state at t; 0 = ready), info()
 //   P3-C3 (js/sim/daypack.js, docs/phase3/faststart.md): createSim({..., imported: true}) commits nothing; importDay(batch, key) fills it with
 //   what another Sim has committed. covered() -> {to, done}, exporter(), key(), prepare(t, aheadMs, budgetMs), unprepared(t)
 //   buildSim({day, inputs, stands, taxigraph, routes, gateTimes, reports, overlay, rule, prevEnd, params, planOpts}) builds the
 //   plan, the routers and the sim from the data files.
 //
 // commitUntil decides (integers, sched.js); stateAt only evaluates committed movements at t, so it is a pure function of t for
-// every t whose commits are done: scrub it in any order. Display evaluation (package B's evalTraj) uses floats.
+// every t whose commits are done: scrub it in any order. Display evaluation (package B's evalTraj) uses floats. A later decision that is
+// half made (commitUntil with a budget) stays open: stateAt(t) and events(a, t) finish only what they need.
 import { Scheduler, SCHED } from './sched.js';
 import { notamIndex } from './notam.js';
 import { runwayTimeline } from './runway.js';
@@ -68,15 +69,17 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
   }
   /** builds the next second router that the day will want (without C, without D: 40-60 ms each, not divisible); returns how many are left. For idle time before the first commit */
   function warm() { if (imported) return 0; const L = ['base-C', 'base-D'].filter(v => !variants.has(v)); if (L.length) routerFor(L[0]); return Math.max(0, L.length - 1); }
-  /** new METARs (live mode). The past stays when R(t) up to the last commit is unchanged; else the day is committed again */
+  /** new METARs (live mode). The past stays when R(t) and the low visibility up to the last commit are unchanged, the end of a fog included; else the day is committed again */
   function setReports(list) {
-    const old = timeline; reports = list || []; timeline = mkTimeline();
-    const key = (tl, to) => tl.dirAt(plan.t0) + tl.switches.filter(s => s.t <= to).map(s => s.t + s.to).join(); const to = sch.tNow ?? -Infinity;
-    if (key(old, to) !== key(timeline, to)) { sch = newScheduler(); committedTo = -Infinity; trajs.clear(); return { reset: true }; }
-    if (imported) { sch.retime(timeline); return { reset: false }; }
-    sch.o.timeline = timeline; sch.queue = sch.queue.filter((q, i) => i < sch.qi || !q.sw); for (const s of timeline.switches) if (s.t > to) sch.queue.push({ t: s.t, id: 'switch:' + s.t, sw: s });
-    sch.sortQueue(sch.qi + (sch.gen ? 1 : 0)); return { reset: false };
+    const old = timeline; reports = list || []; timeline = mkTimeline(); const to = sch.tNow ?? -Infinity;
+    if (old.past(to) !== timeline.past(to)) { sch = newScheduler(); committedTo = -Infinity; trajs.clear(); return { reset: true }; }
+    if (imported) { sch.retime(timeline); const f = timeline.lows.find(s => s.t > to); if (f && f.t < sch.next) sch.next = f.t; return { reset: false }; }   // (a new fog report ends the coverage like a new switch)
+    const open = sch.gen ? 1 : 0; sch.o.timeline = timeline; sch.queue = sch.queue.filter((q, i) => i < sch.qi + open || !q.sw); for (const e of sch.eventsAfter(to)) sch.queue.push(e);
+    sch.sortQueue(sch.qi + open); return { reset: false };
   }
+
+  /** the records as they are shown (sched.js records(): while an event is open, the ones it has taken back) */
+  const recOf = (id) => (sch.was ? sch.recOf(id) : sch.recs.get(id)), allRecs = () => (sch.was ? sch.records() : sch.recs.values());
 
   // ---- trajectories of a committed movement (display; rebuilt from the commit record, LRU)
   const trajs = new Map();
@@ -134,7 +137,7 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
   }
   /** times of a stand visit (ms, sim; null = not known yet): {tOn, tDock, tDocked, tUndock, tPush, tPushEnd, service} */
   function visitTimes(v) {
-    const A = v.arr ? sch.recs.get(v.arr) : null, D = v.dep ? sch.recs.get(v.dep) : null; if (v._t && v._t.A === A && v._t.D === D && v._t.stand === v.stand) return v._t; const st = sch.stand.get(v.stand); const m = sch.mv.get(v.arr || v.dep);
+    const A = v.arr ? recOf(v.arr) : null, D = v.dep ? recOf(v.dep) : null; if (v._t && v._t.A === A && v._t.D === D && v._t.stand === v.stand) return v._t; const st = sch.stand.get(v.stand); const m = sch.mv.get(v.arr || v.dep);
     const on = v.parked0 ? null : A && !A.gone ? A.on : undefined; const dep = D && !D.gone ? D : null;
     const contact = st.contact && !!sch.gateRow(m, v.stand); const tDock = on == null ? on : contact ? on + SIM.dockAfterMs : on;
     const o = { A, D, stand: v.stand, on, contact, tDock, tDocked: tDock == null ? tDock : tDock + (contact ? dockMs(m, v.stand) : 0), tUndock: dep && contact ? dep.undock : null, tPush: dep ? dep.off : null, tPushEnd: dep ? dep.pushEnd : null, m };
@@ -173,7 +176,7 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
       const m = v.dep && (x.tUndock != null && x.tUndock <= t || v.parked0) ? sch.mv.get(v.dep) : x.m; const p = perf(m.icao); const phase = sch.stand.get(v.stand).contact ? 'gate' : 'parked';
       aircraft.push(ac(m, { stand: v.stand, runway: null }, parkedPose(v.stand, p, t, phase)));
     }
-    for (const r of sch.recs.values()) {
+    for (const r of allRecs()) {
       if (r.gone || t < r.t0 || t > r.t1 || (r.role === 'arr' && t >= r.on)) continue;
       aircraft.push(ac(r.m, { stand: r.stand, runway: r.end }, TJ.evalTraj(partAt(r, trajsOf(r), t), t, {})));
     }
@@ -192,7 +195,7 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
       if (x.cold) { if (x.on != null || x.cold[0] > plan.t0) put(x.cold[0], 'service', m.id, v.stand, { ...data, mode: 'cold' }); if (x.tPush == null || x.cold[1] < x.tPush) put(x.cold[1], 'service', dm, v.stand, { ...data, mode: 'turn' }); }
       put(x.tUndock, 'undock', dm, v.stand, data); put(x.tPush, 'pushstart', dm, v.stand, data); put(x.tPush, 'offblock', dm, v.stand, data); put(x.tPushEnd, 'pushend', dm, v.stand, data);
     }
-    for (const r of sch.recs.values()) { if (r.gone) continue; if (r.role === 'dep') put(r.roll, 'takeoff', r.id, r.stand, { af: r.m.af, runway: r.end, liftoff: r.lof }); else put(r.td, 'touchdown', r.id, r.stand, { af: r.m.af, runway: r.end, exit: r.exitId }); }
+    for (const r of allRecs()) { if (r.gone) continue; if (r.role === 'dep') put(r.roll, 'takeoff', r.id, r.stand, { af: r.m.af, runway: r.end, liftoff: r.lof }); else put(r.td, 'touchdown', r.id, r.stand, { af: r.m.af, runway: r.end, exit: r.exitId }); }
     for (const s of timeline.switches) if (s.t <= (sch.tNow ?? -Infinity)) put(s.t, 'switch', null, null, { from: s.from, to: s.to, reason: s.reason });
     const O = { onblock: 0, dock: 1, docked: 2, undock: 3, pushstart: 4, offblock: 5, pushend: 6, service: 7 };
     E.sort((a, b) => (a.t - b.t) || ((O[a.kind] ?? 9) - (O[b.kind] ?? 9)) || (String(a.stand) < String(b.stand) ? -1 : String(a.stand) > String(b.stand) ? 1 : 0) || (String(a.mv) < String(b.mv) ? -1 : 1));
@@ -225,8 +228,8 @@ export function createSim({ plan, router, perf = perfOf, gateTimes = null, wx = 
   }
   return {
     plan, commitUntil, stateAt, runway, events, hashes: () => ({ plan: plan.hash, commit: hex(sch.hash), n: sch.nCommits }), stats,
-    setReports, warm, ready: (t) => sch.pendingAt(t) === 0 && !sch.gen, movement: (id) => sch.mv.get(id) || null, record: (id) => sch.recs.get(id) || null, records: () => [...sch.recs.values()],
-    trajs: (id) => { const r = sch.recs.get(id); return r && !r.gone ? trajsOf(r) : null; }, covered, exporter, key, importDay, prepare, unprepared, imported,
+    setReports, warm, ready: (t) => sch.pendingAt(t) === 0, pendingAt: (t) => sch.pendingAt(t), movement: (id) => sch.mv.get(id) || null, record: (id) => recOf(id) || null, records: () => [...allRecs()],
+    trajs: (id) => { const r = recOf(id); return r && !r.gone ? trajsOf(r) : null; }, covered, exporter, key, importDay, prepare, unprepared, imported,
     info: () => ({ committedTo, params: { SCHED: sch.P, SIM }, switches: timeline.switches, log: sch.log.slice() }), _sched: () => sch,
   };
 }

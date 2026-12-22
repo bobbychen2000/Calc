@@ -50,6 +50,7 @@ export const F4552 = {
   src: 'obs', notice: 'derived NOTAM effect record (targets only), eAIP NOTAM Summary in force 2026-11-02 07:06Z; later NOTAMs not known',
 };
 
+const SECOND = ['C', 'D'];
 function main() {
   const t0 = Date.now();
   const R = makeRouter(G, { stands: S, live: true });
@@ -86,7 +87,7 @@ function main() {
 
   // ---------------------------------------------------------------------------------------- tries
   const groups = {};
-  const counts = { dep: 0, arr: 0, depNull: 0, arrNull: 0, variantRoutes: 0, variantNull: 0 };
+  const counts = { dep: 0, arr: 0, depNull: 0, arrNull: 0, variantRoutes: 0, variantNull: 0, second: 0 };
   function trieOf(seqs, rev) {   // seqs: [stand index -> array of link ids | null | undefined]
     const t = [], idx = new Map(); const leaf = new Array(stands.length).fill(-1);
     for (let i = 0; i < stands.length; i++) {
@@ -152,6 +153,22 @@ function main() {
       }
     }
   }
+  // second ways (round 6): the routes without taxiway C and without taxiway D, which the scheduler asks for when the way is jammed (js/sim/sched.js altRefs).
+  // Exact: a leaf is the route that live routing finds without these links, -1 where it is the base route, -3 not stored (live). Departures and the
+  // arrivals of the exit model's two exits per side, span classes n and w
+  const second = {};
+  for (const ref of SECOND) {
+    const ids = G.links.filter(l => l.ref === ref).map(l => l.id), RS = makeRouter(G, { stands: S, live: true, closedLinks: ids }), out = second[ref] = { closedLinks: ids, exact: true, note: 'without taxiway ' + ref + ': a second way for the scheduler; a leaf of -1 is the base route', optionA: {} };
+    const same = (a, b) => !!a && !!b && a.length === b.length && a.every(([id], k) => id === b[k][0]); const put = (gk, rev, pick) => { const seqs = [], recs = []; let any = false; for (const s of stands) { const q = pick(s); seqs.push(q.seq); recs.push(q.rec || null); if (q.seq !== undefined) any = true; if (q.seq) counts.second++; } const tr = trieOf(seqs, rev); seqs.forEach((q, i) => { if (q === undefined && recs[i] === null) tr.leaf[i] = -3; }); groups[gk + '|' + ref] = { rev, t: tr.t, leaf: tr.leaf }; return seqs; };
+    for (const s of stands) { const a = RS.optionA(s), b = optionA[s] || null; if (JSON.stringify(a) !== JSON.stringify(b)) out.optionA[s] = a; }
+    for (const [end, entry] of depEntries) {
+      const pn = [], sw = [], td = []; put('dep|' + end + '|' + entry, true, (s) => { const b = R._search.depSeq(s, end, entry), q = RS._search.depSeq(s, end, entry), eq = !!b && !!q && same(q.seq, b.seq) && q.nPush === b.nPush && q.swing === b.swing && q.turnDeg === b.turnDeg && !q.fallback === !b.fallback; const st = !eq && q; if (q && q.fallback) throw new Error('second way: push fallback at ' + s);
+        pn.push(st ? q.nPush : 0); sw.push(st ? q.swing : 0); td.push(st ? q.turnDeg : 0); return eq ? { seq: undefined, rec: q } : { seq: q ? q.seq.map(([id]) => id) : null }; }); Object.assign(groups['dep|' + end + '|' + entry + '|' + ref], { pn, sw, td });
+    }
+    for (const end of END_IDS) for (const e of R.exits(end)) for (const cls of ['n', 'w']) {
+      const rw = R.graph.ENDS[end].rw, spanCm = cls === 'n' ? 0 : ROUTER.spanNarrowCm; put('arr|' + e.id + '|' + cls, false, (s) => { const st = info.get(s), maxSpan = st && st.span_max ? Math.round(st.span_max * 100) : 9e9; if (R.standSide(s, rw) !== e.side || (cls !== 'n' && maxSpan < spanCm)) return { seq: undefined }; const b = R._search.arrSeq(e.id, s, cls), q = RS._search.arrSeq(e.id, s, cls); return same(q, b) ? { seq: undefined, rec: q } : { seq: q ? q.map(([id]) => id) : null }; });
+    }
+  }
   const nNodes = Object.values(groups).reduce((a, g) => a + g.t.length / 2, 0);
   log('routes: departures', counts.dep, '(none', counts.depNull + ')', 'arrivals', counts.arr, '(none', counts.arrNull + ')', 'F4552 variant', counts.variantRoutes, '(none', counts.variantNull + ')', 'groups', Object.keys(groups).length, 'trie nodes', nNodes);
 
@@ -166,7 +183,7 @@ function main() {
     graph_fp: graphFingerprint(G),
     params: { router: ROUTER, path: PATH, perf: { vExitCms: PERF.vExitCms } },
     stands, exits: exitsOut, optionA, runwayEnds,
-    variants: { F4552: { id: F4552.id, window: F4552.window, closedLinks: closed.ids, crossOnly: F4552.crossOnly, ends: ['18R', '36L'], note: 'routes of the 18R / 36L ends that use a closed link; 18L/36R is closed by F4551 in the same window', targets: F4552.targets, src: F4552.src, notice: F4552.notice } },
+    variants: { F4552: { id: F4552.id, window: F4552.window, closedLinks: closed.ids, crossOnly: F4552.crossOnly, ends: ['18R', '36L'], note: 'routes of the 18R / 36L ends that use a closed link; 18L/36R is closed by F4551 in the same window', targets: F4552.targets, src: F4552.src, notice: F4552.notice }, ...second },
     groups,
     counts: { ...counts, groups: Object.keys(groups).length, trieNodes: nNodes, turnRule: { base: R.info().turnRule, F4552: RV.info().turnRule } },
     format: 'groups[key = dep|<end>|<entry>|<variant> or arr|<end>:<exit>|<n|w|x>|<variant>] = {rev, t: [linkId, parent, ...], leaf: [per stand: trie node | -1 not stored (use base / class n) | -2 no route], lenN / lenW: route length cm (narrow / wide geometry) | -1; dep only: pn = pushed links (push link + tail-first run), sw = swing link, td = push-turn deg}; a route = the links from leaf to root (reversed when !rev); fromNode of the first link = the stand node (dep) or the exit node (arr)',

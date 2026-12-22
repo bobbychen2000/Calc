@@ -8,20 +8,28 @@
 //   polygon pavement tests in node);
 // - new: gear points of a pose from the nose gear (gearOf), the clearance between two bodies (clearance), and a
 //   planform-sample generator for swept-path tests (sweptSamples).
+// - the wing's leading edge and chord run from the fuselage side, as js/aircraft/model.js draws them from types.js (rootLE, rootC at 0.88 R, kink
+//   chord at kinkZ); the fork measured both from the axis, which put the wing tip R x tan(sweep) = 0.8-1.8 m too far aft (corrected 2026-12-22).
 // Pure module: T is a js/aircraft/types.js TYPES entry (passed in); nothing is imported at module scope except geo.js.
 import { hdgVec } from '../geo.js';
 
 const D2R = Math.PI / 180;
+/** leading edge (m aft of the nose tip) and chord of a wing at y from the axis (js/aircraft/model.js leX, chordAt) */
+function wingAt(T, y, out) {
+  const w = T.wing, z0 = 0.88 * (T.R || 2), h = w.span / 2, zk = w.kinkZ ?? h, ck = w.kinkC ?? w.tipC, z = Math.max(z0, Math.min(h, y));
+  out.le = w.rootLE + (z - z0) * Math.tan((w.sweep || 27) * D2R); out.c = z < zk ? w.rootC + (ck - w.rootC) * (z - z0) / (zk - z0) : ck + (w.tipC - ck) * (z - zk) / Math.max(1e-6, h - zk); return out;
+}
+const _w = { le: 0, c: 0 };
 
 /** planform samples of an aircraft (nose tip at `nose`, heading hdg in degrees): gear points, outline points, fuselage */
 export function samples(T, nose, hdg) {
   const f = hdgVec(hdg), r = [-f[1], f[0]];
   const P = (along, side) => [nose[0] - f[0] * along + r[0] * side, nose[1] - f[1] * along + r[1] * side];
-  const w = T.wing, span = w ? w.span / 2 : 16, le = w ? w.rootLE : T.L * 0.4, sw = Math.tan(((w && w.sweep) || 27) * D2R);
-  const tipLE = le + span * sw, tipC = w ? w.tipC : 1.5;
+  const w = T.wing, span = w ? w.span / 2 : 16, le = w ? w.rootLE : T.L * 0.4, sw = Math.tan(27 * D2R);
+  const tip = w ? wingAt(T, span, _w).le + w.tipC / 2 : le + span * sw + 0.75, mid = w ? wingAt(T, span * 0.5, _w).le : le + span * 0.5 * sw;
   const gear = [P(T.xNose ?? 3, 0), P(T.xMain, (T.track || 6) / 2), P(T.xMain, -(T.track || 6) / 2)];
   const hs = T.hstab ? T.hstab.span / 2 : 6, hx = T.hstab ? T.hstab.x + (T.hstab.rootC || 3) : T.L - 2;
-  const outline = [P(0, 0), P(T.L, 0), P(tipLE + tipC / 2, span), P(tipLE + tipC / 2, -span), P(le + span * 0.5 * sw, span * 0.5), P(le + span * 0.5 * sw, -span * 0.5),
+  const outline = [P(0, 0), P(T.L, 0), P(tip, span), P(tip, -span), P(mid, span * 0.5), P(mid, -span * 0.5),
     P(hx, hs), P(hx, -hs), P(T.L * 0.25, 0), P(T.L * 0.5, 0), P(T.L * 0.75, 0), P(le, T.R), P(le, -T.R)];
   const fus = []; const n = Math.max(4, Math.ceil(T.L / 3)), R = (T.R || 2) * 0.9;
   for (let i = 0; i <= n; i++) { const a = 1 + (T.L - 2) * i / n; fus.push(P(a, R), P(a, -R), P(a, 0)); }
@@ -35,9 +43,7 @@ export function inside(A, q, m) {
   if (x > -m && x < T.L + m && Math.abs(y) < T.R + m) return true;
   const w = T.wing;
   if (w) {
-    const ay = Math.abs(y), le = w.rootLE + ay * Math.tan((w.sweep || 27) * D2R);
-    const ch = w.rootC - (w.rootC - w.tipC) * Math.min(1, ay / (w.span / 2));
-    if (ay < w.span / 2 + m && x > le - m && x < le + ch + m) return true;
+    const ay = Math.abs(y); if (ay < w.span / 2 + m) { const { le, c } = wingAt(T, ay, _w); if (x > le - m && x < le + c + m) return true; }
   }
   if (T.hstab && x > T.hstab.x - m && x < T.L + m && Math.abs(y) < T.hstab.span / 2 + m) return true;
   return false;

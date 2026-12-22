@@ -101,7 +101,7 @@ export function perfOf(icao) {
 /** wake-category pair separations on final (NM) and between departures (s), ICAO Doc 4444 from memory (unverified) [inf] */
 export const WAKE = {
   arrNM: { 'J>H': 6, 'J>M': 7, 'J>L': 8, 'H>H': 4, 'H>M': 5, 'H>L': 6, 'M>L': 5 },   // radar minima; others: the 5 km AIP minimum (AD 2.22 4.1)
-  depS: { 'J>*': 180, 'H>M': 120, 'H>L': 120, 'M>L': 120, default: 60 },
-  src: 'inf', basis: 'ICAO Doc 4444 from memory (unverified); design §4.6',
+  depS: { 'J>H': 120, 'J>*': 180, 'H>M': 120, 'H>L': 120, 'M>L': 120, default: 60 },
+  src: 'inf', basis: 'CCAR-93TM-R5 (Ministry of Transport order 2017 no. 30) art. 248 (departures on one runway) and art. 254 (radar minima on final); docs/phase3/schedule.md section 9',
 };
 export const NM_CM = 185200;

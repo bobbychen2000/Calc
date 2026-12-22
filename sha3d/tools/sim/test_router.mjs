@@ -108,6 +108,31 @@ check('arrivals: 164 stands x 4 landing ends (an exit on the stand side)', arrOk
 check('table link sequences == live routing (base)', mism === 0, mism + ' mismatches');
 check('table link sequences == live routing (F4552 variant)', mismV === 0, mismV + ' mismatches');
 
+// round 6: the second ways (without taxiway C, without D) against live routing with these links closed: every departure, and the arrivals of the exit model's
+// two exits per side in the span classes the stand takes; whole routes (links, pieces, blocks, holds, push) for every eighth stand
+if (MAIN) for (const ref of ['C', 'D']) {
+  const o = { stands: S, slim: true, runwayEnds: T.runwayEnds, closedLinks: T.variants[ref].closedLinks }, A = makeRouter(G, { ...o, table: T }), B = makeRouter(G, { ...o, live: true }); let n = 0, bad = 0, whole = 0, badW = 0, uses = 0; const shut = new Set(T.variants[ref].closedLinks); const J = (r) => (r ? JSON.stringify({ ...r, variant: 0 }) : 'null');
+  for (const [i, s] of stands.entries()) {
+    const see = (a, b, f) => { n++; if (!sameSeq(a, b)) bad++; if ((a && (a.seq || a) || []).some(([id]) => shut.has(id))) uses++; if (i % 8 === 0) { whole++; if (J(f(A)) !== J(f(B))) badW++; } };
+    for (const e of END_IDS) for (const en of ['full'].concat(ROUTER.intersection[e] ? [ROUTER.intersection[e]] : [])) see(A._search.depSeq(s, e, en), B._search.depSeq(s, e, en), (R) => R.departure(s, e, { entry: en, spanCm: span.get(s) > 4000 ? 6000 : 3500 }));
+    for (const e of END_IDS) for (const x of A.exits(e)) for (const cls of ['n', 'w']) if (x.side === A.standSide(s, A.graph.ENDS[e].rw) && (cls === 'n' || span.get(s) >= 3600)) see(A._search.arrSeq(x.id, s, cls), B._search.arrSeq(x.id, s, cls), (R) => R.arrival(x.id, s, { spanCm: cls === 'n' ? 3500 : 6000 }));
+    A.clearCache(); B.clearCache();
+  }
+  check('round 6: second ways without taxiway ' + ref + ' from the table = live routing without its links', A.info().variant === ref && bad === 0 && badW === 0 && uses === 0, bad + ' of ' + n + ' link sequences differ, ' + badW + ' of ' + whole + ' whole routes; ' + uses + ' use a closed link');
+}
+// round 6: no push ends with the start-up fuselage behind an aircraft parked on another stand (both as their stand's class reference): the axes on 1 m samples, and the
+// drawn outlines (test_day.mjs shapeOf, Body, gap) against its class limit (4.5 m, wide-bodies 7.5 m)
+if (MAIN) {
+  const C = S.class_ref, st = new Map(S.stands.map(x => [x.name, x])); const axis = (x, z, hd, c) => { const n = Math.ceil(c.length_m), o = []; for (let k = 0; k <= n; k++) { const d = c.nose_gear_m - c.length_m * k / n; o.push([x + hd[0] * d, z + hd[1] * d]); } return o; }; const hv = (h) => [Math.sin(h * Math.PI / 180), -Math.cos(h * Math.PI / 180)];
+  const P = S.stands.map(x => ({ name: x.name, excl: x.excl || [], pts: axis(x.nose[0], x.nose[1], hv(x.hdg), C[x.cls] || C.C) })); let n = 0, bad = 0, least = 1e9, who = '';
+  const { shapeOf, Body, gap, RULE } = await import('./test_day.mjs'), body = (x, a, b, hd) => new Body(shapeOf((C[x.cls] || C.C).type)).set(a, b, hd), PB = S.stands.map(x => body(x, x.nose[0], x.nose[1], x.hdg)), under = new Map(); let lg = 1e9, lw = '';
+  for (const s of stands) for (const e of END_IDS) { const x = st.get(s), c = C[x.cls] || C.C, r = RT.departure(s, e, { spanCm: c.span_m * 100 }), a = {}, b = {}; pathAt(r.push.path, r.push.lenCm, a); pathAt(r.push.path, r.push.lenCm - 10, b); const d = Math.hypot(a.x - b.x, a.z - b.z) || 1, h = [(b.x - a.x) / d, (b.z - a.z) / d], A = axis(a.x / 100, a.z / 100, h, c); n++; let m = 1e9;
+    for (const q of P) { if (q.name === s || q.excl.includes(s) || Math.hypot(q.pts[0][0] - A[0][0], q.pts[0][1] - A[0][1]) > 200) continue; for (const u of A) for (const v of q.pts) { const g = Math.hypot(u[0] - v[0], u[1] - v[1]); if (g < m) { m = g; if (g < least) { least = g; who = s + ' > ' + e + ' beside ' + q.name; } } } } if (m < ROUTER.pushClearCm / 100 - 0.1) bad++;
+    const lim = c.span_m >= 36 ? RULE.wingM.D : RULE.wingM.C, pt = pushTraj(r, perfOf(c.type), 0), pe = evalTraj(pt, pt.t1, {}), M = body(x, pe.x, pe.z, pe.hdg), own = PB[S.stands.indexOf(x)]; S.stands.forEach((y, i) => { if (y.name === s || (y.excl || []).includes(s) || Math.hypot(M.cx - PB[i].cx, M.cz - PB[i].cz) > 100) return; const g = gap(M, PB[i], lim + 5); if (g >= lim) { if (g < lg) { lg = g; lw = s + ' > ' + e + ' beside ' + y.name; } return; } if (gap(own, PB[i], lim) >= lim) under.set(s + ' > ' + e + ' beside ' + y.name, g); }); }
+  check('round 6: start-up pose clear of aircraft parked on other stands (fuselage axes >= ' + ROUTER.pushClearCm / 100 + ' m apart, class reference aircraft, every stand x end)', bad === 0, bad + ' of ' + n + '; smallest ' + least.toFixed(1) + ' m (' + who + ')');
+  check('round 6: start-up pose: drawn outlines >= 4.5 m, wide-bodies 7.5 m, from class reference aircraft on other stands (stands built closer excepted)', under.size === 0, under.size + ' of ' + n + ' closer; smallest of the others ' + lg.toFixed(1) + ' m (' + lw + ')' + [...under].slice(0, 6).map(([k, g]) => '; ' + k + ' ' + g.toFixed(1)).join(''));
+}
+
 // ------------------------------------------------------------------------------------------- 4. option A by rule
 const REF_OPTA = {   // optA_push.mjs (design scratch, rev. 2) result: stand -> [run links, swing link]
   218: [[1016], 823], 219: [[1016], 823], 225: [[1003], 827], 226: [[1003], 827], 227: [[991], 829], '238A': [[1149, 1148], 839], 239: [[1006], 836],
@@ -221,7 +246,7 @@ for (const [R, r, vr] of allRoutes) {
 }
 // table lengths
 for (const [k, g] of Object.entries(T.groups)) {
-  const [kind, a, b, vr] = k.split('|'); const R = vr === 'base' ? RT : RVT;
+  const [kind, a, b, vr] = k.split('|'); if (!g.lenN) continue; const R = vr === 'base' ? RT : RVT;   // (the second ways carry no lengths: compared with live routing in section 3)
   for (let i = 0; i < T.stands.length; i++) { if (g.leaf[i] < 0 || !isMine.has(T.stands[i])) continue; const s = T.stands[i];
     if (kind === 'dep') { if (g.lenN[i] !== R.departure(s, a, { entry: b, geom: 'narrow' }).lenCm || g.lenW[i] !== R.departure(s, a, { entry: b, geom: 'wide' }).lenCm) lenTab++; }
     else { const sp = b === 'n' ? 0 : b === 'w' ? 3600 : 6500; const r = R.arrival(a, s, { spanCm: sp, geom: 'narrow' }); if (!r) { lenTab++; continue; } if (g.lenN[i] !== r.lenCm) lenTab++; if (g.lenW[i] !== R.arrival(a, s, { spanCm: sp, geom: 'wide' }).lenCm) lenTab++; } }

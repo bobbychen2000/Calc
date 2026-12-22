@@ -7,8 +7,8 @@
 // Commit path (design §1.4): building a trajectory (groundTraj, pushTraj, approachTraj, landingTraj, takeoffTraj),
 // timeAtS and sAt use integers, + - * /, Math.round / floor and Math.sqrt only. No Math.sin / cos / atan2 / hypot / exp /
 // pow (tools/sim/test_traj.mjs wraps them and counts calls). evalTraj is DISPLAY evaluation and may use trigonometry.
-// groundTraj also caps the speed where the displayed main gear would exceed a_lat / the yaw guard (mainGearZones), so the gear
-// follower is on the commit path and deterministic; every speed maximum of a taxi profile is held about 1 s (holdPeaks).
+// groundTraj also caps the speed where the displayed main gear would exceed a_lat / the yaw guard or the nose wheel would turn too fast (mainGearZones), so
+// the gear follower is on the commit path and deterministic; every speed maximum of a taxi profile is held about 1 s (holdPeaks).
 //
 // Pose (docs/phase3/movement.md §1.1): evalTraj's x, z, hdg are one rigid body, the displayed nose-gear contact and body axis; ref is
 // the centreline reference point of the commit path, which moves at gs; noseGs / mainGs are the displayed gears' own speeds.
@@ -18,7 +18,7 @@
 // nose-wheel stop, CLAUDE.md "Conventions"). The displayed gears are those of the main-gear model below. Air and runway trajectories use the runway axis: s = distance from the physical runway end of
 // that landing / take-off direction (negative on the approach).
 
-import { pointAt, pieceAt, pointAtDet, PathCursor, angleDet, RAD2DEG } from './path.js';
+import { pointAt, pointAtDet, sinCosDet } from './path.js';
 import { PERF } from './perf.js';
 import { hdgVec, vecHdg, groundY } from '../geo.js';
 
@@ -300,10 +300,10 @@ function baseTurnZones(route, perf) {
   for (const p of route.path.pieces) if (p.kind === 'arc' && p.vmaxCms < 1e6) z.push({ s0Cm: p.s0Cm, s1Cm: p.s0Cm + p.lenCm + wb, vmaxCms: p.vmaxCms, why: 'turn (main gear)' });
   return z;
 }
-export function turnZones(route, perf, sMax = Infinity) {
+export function turnZones(route, perf) {
   const z = baseTurnZones(route, perf); if (!(perf.wheelbaseCm > 0) || !route.path) return z;
   // fix round 3 (V3-2): plus the main-gear zones of the displayed gear model (mainGearZones)
-  const G = mainGearZones(route, perf, z, sMax); return G.length ? z.concat(G) : z;
+  const G = mainGearZones(route, perf, z); return G.length ? z.concat(G) : z;
 }
 /**
  * Highest speed (cm/s) at s = 0 of an arrival route from which the caps ahead can be met with taxi braking (backward pass).
@@ -311,11 +311,12 @@ export function turnZones(route, perf, sMax = Infinity) {
  * 1.44 x that distance is looked at (the same value; the exit model asks this for routes it then does not use).
  */
 export function arrivalEntryCms(route, perf, vMax = PERF.vExitCms) {
-  const aDec = perf.taxiDecCms2 ?? PERF.taxiDecCms2; const sEnd = Math.min(route.lenCm, Math.ceil(1.44 * vMax * vMax / (2 * aDec)));
-  const caps = capsOf(route, route.path, turnZones(route, perf, sEnd), 0, sEnd);
+  const aDec = perf.taxiDecCms2 ?? PERF.taxiDecCms2, m = cacheOf(route.path), key = 'entry|' + perf.wheelbaseCm + '|' + aDec + '|' + vMax; const known = m.get(key); if (known !== undefined) return known;
+  const sEnd = Math.min(route.lenCm, Math.ceil(1.44 * vMax * vMax / (2 * aDec)));
+  const caps = capsOf(route, route.path, turnZones(route, perf), 0, sEnd);   // (the zones of the whole way: the taxi-in needs them too)
   let v = sEnd < route.lenCm ? 1e6 : 0;   // 0: the stop at the stand
   for (let i = caps.length - 1; i >= 0; i--) { const c = caps[i]; v = Math.min(c.c, isqrt(v * v + 2 * aDec * (c.b - c.a))); if (i > 0) v = Math.min(v, caps[i - 1].c); }
-  return Math.min(vMax, v);
+  v = Math.min(vMax, v); m.set(key, v); return v;
 }
 /**
  * Ground trajectory along route.path (taxi) from s = sStart at time t0.
@@ -506,14 +507,16 @@ export function chooseExit(router, end, stand, perf, u, opts = {}) {
   const rotMax = opts.rotMaxMs ?? TRAJ.rotMaxMs;
   const span = opts.spanCm ?? perf.spanCm;
   // reachable: braking at a_dec from touchdown reaches the turn-off speed this exit's path allows before the route start
-  const reach = (e) => { if (e.startCm < need) return false; const rt = router.arrival(e.id, stand, { spanCm: span }); if (!rt) return false; const v = arrivalEntryCms(rt, perf); return e.startCm >= sTdN + (perf.vappCms * perf.vappCms - v * v) / (2 * perf.aDecCms2); };
-  const rot = (e) => { const rt = router.arrival(e.id, stand, { spanCm: span }); if (!rt) return { ms: null, rt: null }; const ld = landingTraj(end, perf, 0, { tdSCm: sTd, route: rt, rwy: opts.rwy }); if (!ld) return { ms: null, rt }; const g = groundTraj(rt, perf, ld.t1, { vStart: ld.marks.vExitCms, leadinStop: false }); return { ms: rotMs(ld, g), rt }; };
+  const reach = (e) => { if (e.startCm < need) return false; const rt = (router.arrivalWay || router.arrival)(e.id, stand, { spanCm: span }); if (!rt) return false; const v = arrivalEntryCms(rt, perf); return e.startCm >= sTdN + (perf.vappCms * perf.vappCms - v * v) / (2 * perf.aDecCms2); };
+  const rot = (e) => { const rt = router.arrival(e.id, stand, { spanCm: span }); if (!rt) return { ms: null, rt: null }; const ld = landingTraj(end, perf, 0, { tdSCm: sTd, route: rt, rwy: opts.rwy }); if (!ld) return { ms: null, rt }; // (up to 400 m past the point the tail has to reach: no cap further on can bind before it)
+    const g = groundTraj(rt, perf, ld.t1, { vStart: ld.marks.vExitCms, leadinStop: false, ...(rt.vacate && rt.vacate.sCm + 50000 < rt.lenCm ? { sEnd: rt.vacate.sCm + 50000, vEnd: PERF.vExitCms } : {}) }); return { ms: rotMs(ld, g), rt }; };
   const r1 = same.find(e => e.rank === 1), r2 = same.find(e => e.rank === 2);
   let pick = null, why = '', q = null;
-  if (r1 && reach(r1) && r2 && reach(r2)) {
-    if (u < 0.7) { pick = r1; why = 'both reachable: first (70 %)'; }
-    else { const q2 = rot(r2); if (q2.ms != null && q2.ms > rotMax) { const q1 = rot(r1); if (q1.ms != null && q1.ms <= rotMax) { pick = r1; q = q1; why = 'both reachable: second drawn, ROT > 50 s there: first'; } } if (!pick) { pick = r2; q = q2; why = 'both reachable: second (30 %)'; } }
-  } else if (r1 && reach(r1)) { pick = r1; why = 'first'; }
+  const ok1 = !!r1 && reach(r1);   // (with u < 0.7 the second exit's way is not needed: round 6)
+  if (ok1 && u < 0.7) { pick = r1; why = 'first (drawn, 70 %)'; }
+  else if (ok1 && r2 && reach(r2)) {
+    const q2 = rot(r2); if (q2.ms != null && q2.ms > rotMax) { const q1 = rot(r1); if (q1.ms != null && q1.ms <= rotMax) { pick = r1; q = q1; why = 'both reachable: second drawn, ROT > 50 s there: first'; } } if (!pick) { pick = r2; q = q2; why = 'both reachable: second (30 %)'; }
+  } else if (ok1) { pick = r1; why = 'first'; }
   else if (r2 && reach(r2)) { pick = r2; why = 'second (first not reachable)'; }
   else { pick = same.find(reach) || all.find(reach) || same[same.length - 1] || null; why = pick && pick.kind === 'end' ? 'far-end connector (no rapid exit of the side reachable)' : 'fallback (a later rapid exit)'; }
   if (pick && !q) q = rot(pick);
@@ -524,7 +527,7 @@ export function rotMs(landing, ground) { return ground && ground.marks && ground
 
 // ------------------------------------------------------------------------------------------ DISPLAY evaluation
 const D2R = Math.PI / 180, KT = 0.514444;
-const _a = {}, _b = {}, _c = {}, _e = {}, _f = {}, _g = {}, _h = {};
+const _a = {}, _b = {}, _c = {}, _h = {};
 /** the drawn ground (js/geo.js groundY; flat unless setGroundModel) under the main gear at runway station s (cm); off the runway the height at its end */
 function rwyGroundY(R, s) { const c = Math.max(0, Math.min(R.lenCm, s)); return groundY((R.pCm[0] + R.h[0] * c) / 100, (R.pCm[1] + R.h[1] * c) / 100); }
 /** vertical path of an air / runway trajectory at NOSE-GEAR station s (cm): out.h = height (m) of the main gear above the runway, out.k = its slope
@@ -569,79 +572,40 @@ function cfgOf(tr) {
 /** approach / landing flaps by speed (sfo3d attitude :3150) */
 const appFlaps = (P) => clamp01((235 - P.vappCms / 100 / KT) / 80);
 
-// ---- main-gear model (display, and the main-gear speed caps of the commit path)
-// The main gear cannot slip sideways: it always moves along the aircraft's axis. Forward taxi: the nose gear follows the
-// path (s) and the main-gear centre is its TRACTRIX (pursuit curve at the wheelbase), integrated once per route and
-// wheelbase from the route start and shared by every trajectory on that route; it starts where the push left it (a
-// departure) or on the runway centreline (an arrival). Push-back: the same constraint holds in reverse, so the push is
-// the time reverse of a forward taxi: the nose gear (the tug) follows the push path and the main gear is the tractrix of
-// that path traversed BACKWARDS from the push end, where both gears are aligned on a straight (router pushAlignCm), so
-// the first taxi pose equals the last push pose. Take-off roll: the tractrix continues from the line-up pose until it
-// is on the centreline. The forward follower is deterministic (+ - * / sqrt only): its main-gear kinematics cap the commit-path
-// speed (mainGearZones).
+// ---- main-gear model (display, outlines and speed caps of the commit path; deterministic: + - * / sqrt)
+// The main gear cannot slip sideways: it always moves along the aircraft's axis.
+// - Push-back: the tug (nose gear) is on the push path; the main gear is the TRACTRIX (pursuit curve at the wheelbase) of that path traversed BACKWARDS
+//   from the push end, where both gears are aligned (router pushAlignCm). So the push is a forward taxi in reverse, and the first taxi pose is the last
+//   push pose.
+// - Taxi: JUDGEMENTAL OVERSTEERING. With the nose gear on the centreline P the main gear would cut every corner by up to R - sqrt(R^2 - wb^2) (9.7 m for a
+//   B77W on a 55 m fillet), onto the shoulders. So the nose gear is steered outward such that the main gear follows the centreline - since round 6 its AVERAGE
+//   over a few metres (section 'smooth steering' below), because lines and arcs without transition curves would turn the nose wheel in jumps.
+//   The nose stays within oversteer.maxOffCm (10 m) of the centreline [inf]: inside the 23 m main taxiway (AIP (mirror) AD 2.8, taxigraph halfWidth 11.5 m)
+//   and, at a junction, over its outer corner (measured over all routes, test_router M1: a 6 m cap left the wide-bodies' main gear 3.5 x as often off the
+//   load-bearing pavement as 10 m, 15 m put 4 x more noses off). Where that limits it, on tight fillets (R <= r0Cm 10 m; partly up to r1Cm 20 m), over a
+//   departure's first wheelbase (the main gear is where the push left it) and in the stand zone the weight w of the oversteering is below 1 and the main gear
+//   is the tractrix of the displayed nose.
+// - Stand (the end of an arrival, the start of a push): over alignCm the main gear is blended onto the lead-in turned onto the stand heading
+//   (route.standDir), so that the pose at the stop node is the gate engine's parked pose (round 5, BV-3): the OSM lead-ins are often too short for the
+//   tractrix to align (up to 14 deg off) and end up to 5.3 deg off the stand heading. The blend is the pilot's / tug's alignment (slip at low speed).
+// - Take-off roll: the tractrix goes on from the line-up pose until it is on the centreline.
+// s keeps its meaning on the commit path: the station along the centreline (= the nose gear on straights); in corners the displayed nose gear is up to 10 m
+// outside it and moves at v / cos(steering angle). groundTraj lowers the speed wherever the displayed main gear would turn harder than the piece's a_lat
+// (1.0 m/s^2, 1.25 on rapid exits and the runway lead, design §4.4 / D8), the body yaw faster than yawMaxDegS or the nose wheel turn faster than
+// steerRateDegS (mainGearZones, part of turnZones). The scheduler's outlines (resv.js Way) use the same poses.
 // pose.main is this model; pose.mainChord is the round-0 chord model (both gears on the path), kept for comparison (C2).
-// At the stand (the end of an arrival, the start of a push) the main gear is blended over alignCm onto the lead-in, turned onto
-// the stand heading (route.standDir), so that the pose at the stop node is the gate engine's parked pose (round 5, BV-3): the OSM
-// lead-ins are often too short for the tractrix to align (up to 14 deg off) and end up to 5.3 deg off the stand heading; the blend
-// is the pilot's / tug's alignment (slip at low speed).
-// Fix round 2 (M1): forward taxi uses JUDGEMENTAL OVERSTEERING. With the nose gear on the centreline the no-slip main gear
-// cuts every corner by up to R - sqrt(R^2 - wb^2) (9.7 m for a B77W on a 55 m fillet), onto the shoulders. The displayed nose
-// gear is therefore steered outward: O(s) = P(s - wb) + wb t(s - wb) puts the main gear exactly on the centreline (P = the
-// route path, t its tangent; the tractrix of O is P(s - wb)); the displayed nose is N(s) = P(s) + w(s) (O(s) - P(s)) with
-// w = 1 unless that moves the nose more than oversteer.maxOffCm from P (then w = maxOff / max |O - P| over the arc's
-// influence [arc start, arc end + wb], ramped), so the nose gear stays within 10 m of the centreline [inf]: inside the 23 m
-// main taxiway (AIP (mirror) AD 2.8, taxigraph halfWidth 11.5 m) and, at a junction, over its outer corner; measured over all
-// routes (tools/sim/test_router.mjs M1) the oversteered nose is off the load-bearing pavement LESS often than a nose on the
-// centreline (a 6 m cap left the wide-bodies' main gear 3.5 x as often off it as 10 m; 15 m put 4 x more noses off). The main gear is the tractrix of
-// the DISPLAYED nose (no slip anywhere). Pushes keep the tug-steered nose on the push path (w = 0). At the stand (the last
-// 2.5 wheelbases + 10 m of an arrival) w fades to 0 and the main gear is blended onto the stand heading (D11). Tight
-// fillets (R <= r0Cm 10 m; partly up to r1Cm 20 m) and a departure's first wheelbase (the main gear is where the push left it,
-// not on the path's backward extension) keep the nose on the path. The speed cap of a turn holds until the main gear has
-// left it (groundTraj turn zones), so the main gear's yaw rate stays within sqrt(a_lat / R).
-// s keeps its meaning on the commit path: the station along the centreline (= the nose gear on straights); in corners the
-// displayed nose gear is up to maxOff outside it and moves at v / cos(steering angle).
-// groundTraj caps the nose-station speed wherever the displayed main gear would turn harder than the piece's a_lat (1.0 m/s^2,
-// 1.25 on rapid exits and the runway lead, design §4.4 / D8) or yaw faster than FOLLOW.yawMaxDegS (mainGearZones, part of turnZones).
-export const FOLLOW = { stepCm: 10, sampleCm: 100, alignWb: 2.5, alignAddCm: 1000, oversteer: { maxOffCm: 1000, rampCm: 1000, rampK: 5, r0Cm: 1000, r1Cm: 2000 },
-  // fix round 3 (V3-2): main-gear speed caps from the follower: a_lat of the piece under the main gear (station s - wb), the
-  // yaw guard 20 deg/s (the test bound since fix round 1, V2), each 1 m interval's demand at its peak 25 cm sub-step (the
-  // displayed body axis), zones merged while their caps stay within 5 % [inf]
-  yawMaxDegS: 20, capJoin: 1.05,
-  snapCm: 0.05,   // fix round 3: a main gear within 0.5 mm of the centreline point P(s - wb) where the oversteer weight is 1 stays on it exactly [inf]
+export const FOLLOW = { stepCm: 10, sampleCm: 100, alignWb: 2.5, alignAddCm: 1000, oversteer: { maxOffCm: 1000, rampCm: 1000, rampK: 5, r0Cm: 1000, r1Cm: 2000, gridCm: 500 },
+  // speed caps from the follower: the yaw guard 20 deg/s (the test bound since fix round 1, V2) and the nose-wheel rate: 18 deg/s, below the 20 deg/s that a
+  // paper on an electric nose-wheel steering takes as its design index (Trans. NUAA 35(1) 2018, s.1.2, read); no airline type's figure is known to us [inf].
+  // kinRCm: arcs of a larger radius cannot need a cap and are not looked at. Zones are merged while their caps stay within 5 % [inf]
+  yawMaxDegS: 20, steerRateDegS: 18, kinRCm: 25000, capJoin: 1.05,
+  snapCm: 0.05,   // a main gear within 0.5 mm of the averaged centreline where the oversteer weight is 1 stays on it exactly [inf]
+  // smooth steering (round 6): the average runs over +-L, L = wbK x wheelbase (5.5-15.6 m), less where it would lie more than devCm from the centreline;
+  // L changes by at most `slope` per metre (control values every gridCm) [inf]
+  smooth: { wbK: 0.5, devCm: 40, slope: 0.15, gridCm: 1000 },
   src: 'inf',
-  basis: 'non-holonomic main gear (no lateral slip): tractrix of the displayed nose-gear path (forward taxi: oversteered, main gear on the centreline; push: the tug on the push path, backwards from the push end); aligned onto the lead-in over 2.5 wheelbases + 10 m at the stand; main-gear lateral acceleration <= a_lat of the piece (design §4.4, D8) and yaw <= 20 deg/s by speed caps (fix round 3)' };
-/** oversteer weights per sampleCm of nose station (forward routes), with the arrival's stand fade; exact up to station sMax */
-function oversteerW(route, wbCm, n, alignL, sMax = Infinity) {
-  const W = new Float32Array(n).fill(1); const path = route.path; const OS = FOLLOW.oversteer, sc = FOLLOW.sampleCm; const A = new PathCursor(path), B = new PathCursor(path, A);
-  const P = path.pieces; const reach = OS.rampK * 2 * wbCm + OS.rampCm;   // the longest ramp (|O - P| <= 2 wheelbases)
-  let jLo = 0;
-  for (let k = 0; k < P.length; k++) {
-    const p = P[k]; if (p.kind !== 'arc') continue; const s0 = p.s0Cm, s1 = p.s0Cm + p.lenCm + wbCm; if (s0 - reach > sMax) break;
-    const wR = p.rCm <= OS.r0Cm ? 0 : p.rCm >= OS.r1Cm ? 1 : (p.rCm - OS.r0Cm) / (OS.r1Cm - OS.r0Cm);
-    // fix round 4: |O - P| <= wb x (the largest heading change within one wheelbase), so most arcs need no search for D
-    while (jLo < k && P[jLo].s0Cm + P[jLo].lenCm < s0 - wbCm) jLo++;
-    let dh = 0; for (let j = jLo; j < P.length && P[j].s0Cm < s1; j++) if (P[j].kind === 'arc') dh += Math.min(P[j].g.th, wbCm / P[j].g.R);
-    let D = 0; if (wbCm * dh > OS.maxOffCm || wR < 1) for (let s = s0; s <= s1; s += sc) { A.at(s); B.at(s - wbCm); const ox = B.x + B.hx * wbCm - A.x, oz = B.z + B.hz * wbCm - A.z, d = Math.sqrt(ox * ox + oz * oz); if (d > D) D = d; }
-    const w = Math.min(wR, D > OS.maxOffCm ? OS.maxOffCm / D : 1); if (w >= 1) continue;
-    // the ramp is long enough that the nose's sideways shift (1 - w) D changes by at most 1 / rampK per metre of travel
-    const ramp = Math.max(OS.rampCm, OS.rampK * (1 - w) * D);
-    const i0 = Math.max(0, Math.floor((s0 - ramp) / sc)), i1 = Math.min(n - 1, Math.ceil((s1 + ramp) / sc));
-    for (let i = i0; i <= i1; i++) { const s = i * sc; const d = s < s0 ? s0 - s : s > s1 ? s - s1 : 0; const v = d >= ramp ? 1 : w + (1 - w) * d / ramp; if (v < W[i]) W[i] = v; }
-  }
-  if (alignL > 0) { const sA = route.lenCm - alignL; for (let i = Math.max(0, Math.floor(sA / sc)); i < n; i++) { const s = i * sc; if (s <= sA) continue; const u = Math.min(1, (s - sA) / alignL); W[i] *= 1 - u * u * (3 - 2 * u); } }
-  if (route.kind === 'dep') { const r = OS.rampK * OS.maxOffCm; for (let i = 0; i < n; i++) { const s = i * sc; if (s >= wbCm + r) break; W[i] *= s <= wbCm ? 0 : (s - wbCm) / r; } }
-  return W;
-}
-/** the displayed (oversteered) nose gear [x, z] (cm, out.x / out.z) of a forward-taxi follower at station s (cm), FOLLOW; deterministic */
-export function noseAt(f, path, s, out = {}) {
-  pointAtDet(path, s, out); if (!f || !f.W) return out;
-  const u = s / FOLLOW.sampleCm; let i = Math.floor(u); let w;
-  if (i < 0) w = f.W[0]; else if (i >= f.n - 1) w = f.W[f.n - 1]; else w = f.W[i] + (f.W[i + 1] - f.W[i]) * (u - i);
-  if (!(w > 0)) return out;
-  const b = pointAtDet(path, s - f.wbCm, _d); const ox = b.x + b.hx * f.wbCm, oz = b.z + b.hz * f.wbCm;
-  out.x += w * (ox - out.x); out.z += w * (oz - out.z); return out;
-}
-const _d = {}, _g2 = {};
+  basis: 'non-holonomic main gear (no lateral slip): forward taxi: on the averaged centreline (oversteered nose), else the tractrix of the displayed nose gear; push: the tug on the push path, backwards from the push end; aligned onto the stand heading over 2.5 wheelbases + 10 m at the stand; speed caps: main-gear lateral acceleration <= a_lat of the piece (design §4.4, D8), yaw <= 20 deg/s, nose wheel <= 18 deg/s' };
+const _g2 = {};
 /** length (cm) of the stand alignment zone: 2.5 wheelbases + 10 m */
 const alignLen = (lenCm, wbCm) => Math.min(lenCm, Math.round(FOLLOW.alignWb * wbCm + FOLLOW.alignAddCm));
 /** the turn [cos, sin] from the lead-in's direction at the stop node (n: the stop node, q: one wheelbase behind it on the lead-in, cm) to the stand
@@ -657,108 +621,223 @@ function toStand(mx, mz, q, nx, nz, w, wbCm, tn, out) {
 }
 const followCache = new WeakMap();
 const cacheOf = (path) => { let m = followCache.get(path); if (!m) followCache.set(path, m = new Map()); return m; };
-let SB = new Float64Array(0);   // scratch: the published main gear (cm) at every node of the stretch being solved
-/** angle (rad) between two unit vectors a quarter metre of travel apart: asin series below 0.2 rad, + - * / sqrt */
-function smallAngle(ax, az, bx, bz) {
-  const x = Math.abs(ax * bz - az * bx); if (x > 0.2 || !(ax * bx + az * bz > 0)) return angleDet(ax, az, bx, bz);
-  const x2 = x * x; return x * (1 + x2 * (1 / 6 + x2 * (0.075 + x2 * (15 / 336 + x2 * (105 / 3456)))));
+let SB = new Float64Array(0);   // scratch: the main gear (cm) at every node of the stretch being solved
+/**
+ * Smooth steering (round 6). The centreline is lines and arcs: its curvature steps at every arc end, and with it the yaw rate and the nose-wheel angle of a
+ * main gear that follows it exactly. The main gear is therefore steered along the AVERAGE of the centreline over u - L .. u + L (u = s - wb, the main gear's
+ * station): A = (1 / 2L) (I(u + L) - I(u - L)), I the centreline's integral (exact for lines and arcs). A's direction t is that of the chord P(u + L) - P(u - L)
+ * (plus the terms of a changing L); a curvature step becomes a ramp over 2L of travel, and in a curve of radius R the gear runs L^2 / 6R inside.
+ * The oversteered nose gear is O = A + wb t; the displayed one N = P(s) + w (O - P(s)) with the oversteer weight w. L and w are cubic B-splines, so N has no
+ * corner anywhere and the main gear's yaw rate no step. Where w = 1 the main gear is on A and the body axis is t: no slip, a pure function of s. Elsewhere the
+ * main gear is the tractrix of N.
+ */
+const _e = new Float64Array(6), _e2 = new Float64Array(6), _sc = [0, 0];   // a point x, z; the unit tangent there; the point's integral
+const PW = 14;   // per piece: s0, x0, z0, the derivative vx, vz at its start, the angle per cm (0: a line), cx, cz, x0 - cx, z0 - cz, the integral Ix, Iz (cm^2) from s = 0, the end station, 1 / the derivative's length (the length over its whole cm: 10 % off 1 on a piece of 4 cm)
+/** the centreline as a flat array for lineAt, one per path */
+function flatPath(path) {
+  const m = cacheOf(path); let K = m.get('flat'); if (K) return K; const P = path.pieces, n = P.length; K = new Float64Array(PW * n); const f = { FP: K, np: n, hint: [0, 0, 0] }, o = new Float64Array(6); let ix = 0, iz = 0;
+  for (let i = 0, k = 0; i < n; i++, k += PW) { const p = P[i], g = p.g, q = g.len / p.lenCm, arc = p.kind === 'arc' && g.th >= 1e-5; K[k] = p.s0Cm; K[k + 1] = g.x0; K[k + 2] = g.z0; K[k + 3] = g.hx * q; K[k + 4] = g.hz * q; K[k + 12] = p.s0Cm + p.lenCm; K[k + 13] = 1 / (q || 1);
+    if (arc) { K[k + 5] = p.turn * g.th / p.lenCm; K[k + 6] = g.cx; K[k + 7] = g.cz; K[k + 8] = g.x0 - g.cx; K[k + 9] = g.z0 - g.cz; } K[k + 10] = ix; K[k + 11] = iz; f.np = i + 1; f.hint[0] = i; lineAt(f, K[k + 12], o, 0); ix = o[4]; iz = o[5]; }
+  m.set('flat', K); return K;
 }
+/** the centreline at station u (before 0 and beyond the end: straight on): point, unit tangent, integral from 0. h: which of the follower's piece hints to use (the stations asked for move on slowly; no effect on the result) */
+function lineAt(f, u, o, h) {
+  const K = f.FP, last = f.np - 1; let i = f.hint[h]; while (i < last && K[PW * i + PW] <= u) i++; while (i > 0 && K[PW * i] > u) i--; f.hint[h] = i;
+  const k = PW * i, a = K[k + 5]; let d = u - K[k], e = 0; if (u > K[k + 12]) { e = u - K[k + 12]; d = K[k + 12] - K[k]; }   // (only beyond the last piece)
+  if (a === 0 || d <= 0) { const vx = K[k + 3], vz = K[k + 4], q = K[k + 13]; o[0] = K[k + 1] + vx * d; o[1] = K[k + 2] + vz * d; o[2] = vx * q; o[3] = vz * q; o[4] = K[k + 10] + d * (K[k + 1] + vx * d / 2); o[5] = K[k + 11] + d * (K[k + 2] + vz * d / 2); }
+  else {
+    const ph = a * d; sinCosDet(ph, _sc); const sn = _sc[0], c = _sc[1], y = ph * ph, v = y < 1e-4 ? y / 2 * (1 - y / 12) : 1 - c, vx = K[k + 3], vz = K[k + 4], rx = K[k + 8], rz = K[k + 9], q = K[k + 13];   // v = 1 - cos
+    o[0] = K[k + 6] + rx * c - rz * sn; o[1] = K[k + 7] + rx * sn + rz * c; o[2] = (vx * c - vz * sn) * q; o[3] = (vx * sn + vz * c) * q; o[4] = K[k + 10] + K[k + 6] * d + (rx * sn - rz * v) / a; o[5] = K[k + 11] + K[k + 7] * d + (rx * v + rz * sn) / a;
+  }
+  if (e > 0) { const hx = o[2], hz = o[3]; o[4] += e * (o[0] + hx * e / 2); o[5] += e * (o[1] + hz * e / 2); o[0] += hx * e; o[1] += hz * e; }
+}
+/** cubic B-spline with control values c[i] at (i - 1) g: value, first and second derivative at s into o.v, o.d, o.e; exact where the four values are equal */
+function splineAt(c, g, s, o) {
+  const x = s / g, k = Math.min(c.length - 4, Math.floor(x)), a = c[k], b = c[k + 1], d = c[k + 2], e = c[k + 3]; if (a === b && b === d && d === e) { o.v = b; o.d = 0; o.e = 0; return; }
+  const t = x - k, t2 = t * t, u = 1 - t; o.v = (u * u * u * a + (3 * t2 * t - 6 * t2 + 4) * b + (3 * t + 3 * t2 - 3 * t2 * t + 1) * d + t2 * t * e) / 6;
+  o.d = (-u * u * a + (3 * t2 - 4 * t) * b + (1 + 2 * t - 3 * t2) * d + t2 * e) / (2 * g); o.e = (u * a + (3 * t - 2) * b + (1 - 3 * t) * d + t * e) / (g * g);
+}
+const _l = { v: 0, d: 0, e: 0 }, _w = { v: 0, d: 0, e: 0 };
+const newState = () => ({ x: 0, z: 0, fx: 0, fz: 0, r: 1, k: 0, nx: 0, nz: 0, vx: 0, vz: 0, w: 1, rn: 1 });
+/**
+ * The averaged centreline and the steered nose gear at nose station s: o.x, z, fx, fz: A and its direction; r = |dA / ds|; k = wb x A's curvature (tan of the
+ * nose-wheel angle where w = 1); nx, nz, vx, vz: N and dN / ds; w. All in cm, + - * / sqrt.
+ */
+function steered(f, s, o) {
+  const wb = f.wbCm, u = s - wb; let x, z, vx, vz, ax, az; if (f.L) splineAt(f.L, FOLLOW.smooth.gridCm, s, _l); else _l.v = 0; const L = _l.v, l = _l.d;
+  if (L < 1) { lineAt(f, u, _e, 0); const c = u > 0 ? f.FP[PW * f.hint[0] + 5] : 0; x = _e[0]; z = _e[1]; vx = _e[2]; vz = _e[3]; ax = -vz * c; az = vx * c; }   // no average (the comparison models)
+  else {
+    lineAt(f, u - L, _e, 0); lineAt(f, u + L, _e2, 1); const q = 1 / (2 * L), a = 1 + l, b = 1 - l; x = (_e2[4] - _e[4]) * q; z = (_e2[5] - _e[5]) * q;
+    vx = (a * _e2[0] - b * _e[0] - 2 * l * x) * q; vz = (a * _e2[1] - b * _e[1] - 2 * l * z) * q;
+    ax = (a * a * _e2[2] - b * b * _e[2] - 4 * l * vx + _l.e * (_e2[0] + _e[0] - 2 * x)) * q; az = (a * a * _e2[3] - b * b * _e[3] - 4 * l * vz + _l.e * (_e2[1] + _e[1] - 2 * z)) * q;
+  }
+  const r = Math.sqrt(vx * vx + vz * vz) || 1, fx = vx / r, fz = vz / r, k = wb * (vx * az - vz * ax) / (r * r * r); o.x = x; o.z = z; o.fx = fx; o.fz = fz; o.r = r; o.k = k;
+  o.nx = x + fx * wb; o.nz = z + fz * wb; o.vx = r * (fx - k * fz); o.vz = r * (fz + k * fx); if (f.W) splineAt(f.W, FOLLOW.oversteer.gridCm, s, _w); else _w.v = f.w0; const w = o.w = _w.v;
+  if (w < 1) { lineAt(f, s, _e, 2); const dx = o.nx - _e[0], dz = o.nz - _e[1]; o.nx = _e[0] + w * dx; o.nz = _e[1] + w * dz; o.vx = _e[2] + w * (o.vx - _e[2]) + _w.d * dx; o.vz = _e[3] + w * (o.vz - _e[3]) + _w.d * dz; } return o;
+}
+/**
+ * The control values of the averaging length L(s), every smooth.gridCm: L0, but
+ * - where the average would lie more than devCm from the middle of an arc, the length at which it lies that far;
+ * - at a departure's line-up point at most the straight behind the last arc, so that the body is aligned there as before;
+ * - changing by at most smooth.slope. (An arrival starts on the runway's straight; at a departure's start w = 0; in the stand zone bodyAt blends.)
+ */
+function smoothing(f, route, L0) {
+  const g = FOLLOW.smooth.gridCm, P = f.path.pieces, wb = f.wbCm, dev = FOLLOW.smooth.devCm; const n = Math.floor(f.lenCm / g) + 4, c = new Float32Array(n).fill(L0); let low = false;
+  const cap = (a, b, v) => { low = true; for (let i = Math.max(0, Math.floor(a / g)), e = Math.min(n - 1, Math.ceil(b / g) + 2); i <= e; i++) if (v < c[i]) c[i] = v; };
+  const at = (u, L) => { lineAt(f, u - L, _e, 0); lineAt(f, u + L, _e2, 1); const x = (_e2[4] - _e[4]) / (2 * L), z = (_e2[5] - _e[5]) / (2 * L); lineAt(f, u, _e, 2); const dx = x - _e[0], dz = z - _e[1]; return Math.sqrt(dx * dx + dz * dz); };
+  const rMin = L0 * L0 / (6 * dev);   // (an arc of a larger radius cannot do that)
+  for (const p of P) if (p.kind === 'arc' && p.g.R < rMin) { const u = p.s0Cm + p.lenCm / 2; let L = L0; for (let k = 0; k < 6; k++) { const d = at(u, L); if (d <= 1.01 * dev) break; L *= Math.max(0.5, Math.sqrt(dev / d)); } if (L < L0) cap(p.s0Cm + wb, p.s0Cm + p.lenCm + wb, Math.floor(L)); }
+  if (route.kind === 'dep') { let i = P.length - 1; while (i > 0 && P[i].kind !== 'arc') i--; const d = f.lenCm - wb - (P[i].kind === 'arc' ? P[i].s0Cm + P[i].lenCm : 0); if (d < L0) cap(f.lenCm - g, f.lenCm, Math.max(0, d)); }
+  if (low) { const dl = Math.round(FOLLOW.smooth.slope * g); for (let i = 1; i < n; i++) if (c[i] > c[i - 1] + dl) c[i] = c[i - 1] + dl; for (let i = n - 2; i >= 0; i--) if (c[i] > c[i + 1] + dl) c[i] = c[i + 1] + dl; }
+  f.L = c; f.padCm = L0;
+}
+/**
+ * The control values of the oversteer weight w(s), every oversteer.gridCm (null: 1 everywhere): below 1 around tight fillets and where O would be more than
+ * maxOffCm from the centreline, 0 over a departure's first wheelbase (then rising), falling to 0 in the arrival's stand zone.
+ */
+function weights(f, route, alignL) {
+  const OS = FOLLOW.oversteer, g = OS.gridCm, wb = f.wbCm, P = f.path.pieces; let c = null; const n = Math.floor(f.lenCm / g) + 4; const all = () => c || (c = new Float32Array(n).fill(1));
+  const reach = OS.rampK * 2 * wb + OS.rampCm + 2 * g; let jLo = 0;   // reach: the longest ramp (|O - P| <= 2 wheelbases)
+  for (let k = 0; k < P.length; k++) {
+    const p = P[k]; if (p.kind !== 'arc') continue; const s0 = p.s0Cm, s1 = p.s0Cm + p.lenCm + wb;
+    const wR = p.rCm <= OS.r0Cm ? 0 : p.rCm >= OS.r1Cm ? 1 : (p.rCm - OS.r0Cm) / (OS.r1Cm - OS.r0Cm);
+    // |O - P| <= wb x (the largest heading change within one wheelbase), so most arcs need no search for D
+    while (jLo < k && P[jLo].s0Cm + P[jLo].lenCm < s0 - wb) jLo++;
+    let dh = 0; for (let j = jLo; j < P.length && P[j].s0Cm < s1; j++) if (P[j].kind === 'arc') dh += Math.min(P[j].g.th, wb / P[j].g.R);
+    let D = 0; if (wb * dh > OS.maxOffCm || wR < 1) for (let s = s0; s <= s1; s += 2 * FOLLOW.sampleCm) { lineAt(f, s, _e, 2); lineAt(f, s - wb, _e2, 0); const dx = _e2[0] + _e2[2] * wb - _e[0], dz = _e2[1] + _e2[3] * wb - _e[1], d = Math.sqrt(dx * dx + dz * dz); if (d > D) D = d; }   // (O of the centreline itself)
+    const w = Math.min(wR, D > OS.maxOffCm ? OS.maxOffCm / D : 1); if (w >= 1) continue; all();
+    const ramp = Math.max(OS.rampCm, OS.rampK * (1 - w) * D);   // the nose's sideways shift (1 - w) D changes by at most 1 / rampK per metre of travel
+    for (let i = Math.max(0, Math.floor((s0 - ramp) / g)), e = Math.min(n - 1, Math.ceil((s1 + ramp) / g) + 2); i <= e; i++) { const s = (i - 1) * g, d = s < s0 ? s0 - s : s > s1 ? s - s1 : 0, v = d >= ramp ? 1 : w + (1 - w) * d / ramp; if (v < c[i]) c[i] = v; }
+  }
+  if (alignL > 0) { all(); const sA = f.lenCm - alignL; for (let i = Math.max(0, Math.floor(sA / g)); i < n; i++) { const s = (i - 1) * g; if (s <= sA) continue; const u = Math.min(1, (s - sA) / alignL); c[i] *= 1 - u * u * (3 - 2 * u); } }
+  if (route.kind === 'dep') { all(); const r = OS.rampK * OS.maxOffCm; for (let i = 0; i < n; i++) { const s = (i - 1) * g; if (s >= wb + r) break; c[i] *= s <= wb ? 0 : (s - wb) / r; } }
+  return c;
+}
+/** angle (rad) of a small turn, 0 <= t = its tangent < 0.5 (+ - * /, error below 1 %) */
+const smallTurn = (t) => t / (1 + 0.28 * t * t);
 /**
  * The main-gear follower of a route for a wheelbase (deterministic: groundTraj's main-gear caps use it since fix round 3): the
- * main gear of the displayed aircraft along the route; opts.model 'over' (default, the displayed model: oversteered nose, FOLLOW)
- * or 'tractrix' (round 1: nose gear on the path, for comparison).
+ * main gear of the displayed aircraft along the route. opts.model: 'over' (default, the displayed model: oversteered nose, FOLLOW), 'raw' (the same law without
+ * the average) or 'tractrix' (round 1: nose gear on the path); the last two for comparison only.
  *
- * Fix round 4 (cost). Where the oversteer weight is 1 and the main gear is on the centreline it stays there, M = P(s - wb), so
- * those stretches (about 90 % of a narrow-body's route, 63 % of a wide-body's) are skipped. The others are solved node by node,
- * SUB = 4 per sampleCm: over a node step the nose moves along a chord of length d and the angle a between body axis and chord
- * follows the exact tractrix of a straight line, tan(a' / 2) = tan(a / 2) exp(-d / wb) (exp as a Pade fraction; error of the
- * chord step below 0.5 mm; round 3's 10 cm pursuit steps drifted as much). A main gear within snapCm of the centreline at the end
- * of an interval with weight 1 is on it from there.
+ * Where the oversteer weight is 1 and the main gear is on the averaged centreline A it stays there: those stretches (about 90 % of a narrow-body's route)
+ * need no solution. The others are solved node by node, SUB = 2 per sampleCm: over a node step the nose moves along a chord of length d and the angle a between
+ * body axis and chord follows the exact tractrix of a straight line, tan(a' / 2) = tan(a / 2) exp(-d / wb) (exp as a Pade fraction). A main gear within snapCm
+ * of A at the end of an interval with weight 1 is on it from there.
  *
- * f = {n (samples of f.W, one per sampleCm), wbCm, W: oversteer weights, AI[i] = 1: interval i (sample i - 1 -> i) on the
- * centreline, S: [{j0, x0, z0, M}] the solved stretches (x0 + M[0], z0 + M[1], ...: the main gear in m at nodes j0, j0 + 1, ...),
- * kin: the peak yaw and yaw x main-gear speed ratio of every solved interval (mainGearZones reads and drops it), alignCm: the
- * stand zone}.
- * opts.sMax: solve only up to that station (not cached; for the exit model).
+ * f = {n (samples, one per sampleCm), wbCm, lenCm, FP: the centreline (flatPath), L, W: control values of the averaging length and the
+ * weight, padCm: the largest averaging length, S: [the solved stretches {sa, sb (stations), x0, z0, M: the main gear at nodes HN apart from sa - HN to sb + HN,
+ * cm from x0, z0}], AI[i] = 1: over interval i (sample i - 1 -> i) the displayed body only moves along its own axis on the centreline, alignCm: the stand zone,
+ * tn: the turn onto the stand heading, caps[i]: the speed (cm/s) that interval i allows (capAt; mainGearZones reads and drops them)}.
  */
-const SUB = 4;
+const SUB = 2, HN = 50, STR = SUB / 2;   // stored nodes: every STR-th one
+let ACT = new Uint8Array(0); const SA = newState(), SQ = newState();   // scratch
 export function gearFollower(route, wbCm, opts = {}) {
-  const model = opts.model || 'over'; const path = route.path, sMax = opts.sMax ?? Infinity; const m = cacheOf(path);
+  const model = opts.model || 'over'; const path = route.path; const m = cacheOf(path);
   const key = wbCm + '|' + route.kind + '|' + model; let f = m.get(key); if (f) return f;
-  const sc = FOLLOW.sampleCm, h = sc / SUB; const n = Math.floor(route.lenCm / sc) + 2;
+  const sc = FOLLOW.sampleCm, h = sc / SUB, L0 = model === 'over' ? Math.round(FOLLOW.smooth.wbK * wbCm) : 0; const n = Math.floor(route.lenCm / sc) + 2;
   const alignL = route.kind === 'arr' ? alignLen(route.lenCm, wbCm) : 0, sStand = alignL ? route.lenCm - alignL : Infinity;
-  const nS = sMax < route.lenCm - alignL - sc ? Math.min(n, Math.ceil(sMax / sc) + 1) : n;   // samples covered
-  const W = model === 'over' ? oversteerW(route, wbCm, n, alignL, nS * sc) : null;
-  const A = new PathCursor(path), B = new PathCursor(path, A);   // the centreline at the nose station and one wheelbase behind
-  let tn = null; if (alignL && route.standDir) { A.at(route.lenCm); B.at(route.lenCm - wbCm); tn = standTurn(route.standDir, A.x, A.z, B.x, B.z); }
-  if (SB.length < 2 * SUB * n + 2) SB = new Float64Array(2 * SUB * n + 1024);
-  const AI = new Uint8Array(n), S = [], kI = [], kY = [], kQ = [], mo = [0, 0]; const snap2 = FOLLOW.snapCm * FOLLOW.snapCm;
-  // state at the last node: the nose (nx, nz), the unit body axis (bx, bz) of the no-slip main gear, the published main gear (px, pz)
-  // and axis (ox, oz) (the same outside the stand zone)
-  let nx = 0, nz = 0, bx = 0, bz = 0, px = 0, pz = 0, ox = 0, oz = 0, onLine = false, nb = 0, j0 = 0;
-  const nose = (s, w) => { B.at(s - wbCm); const x = B.x + B.hx * wbCm, z = B.z + B.hz * wbCm; if (w >= 1) { nx = x; nz = z; } else { A.at(s); nx = A.x + w * (x - A.x); nz = A.z + w * (z - A.z); } };
-  const wAt = (i, k) => (W ? W[i - 1] + (W[i] - W[i - 1]) * k / SUB : 0);
-  if (route.kind === 'dep' && route.push && route.push.path) { const g = pushEndMain(route, wbCm); px = g[0]; pz = g[1]; } else { B.at(-wbCm); px = B.x; pz = B.z; }   // where the push left it | on the centreline
-  nose(0, wAt(1, 0)); { const dx = nx - px, dz = nz - pz, d = Math.sqrt(dx * dx + dz * dz) || 1; bx = ox = dx / d; bz = oz = dz / d; px = nx - bx * wbCm; pz = nz - bz * wbCm; }
-  const near = () => { const ex = (B.hx - bx) * wbCm, ez = (B.hz - bz) * wbCm; return ex * ex + ez * ez <= snap2; };   // (B at s - wb, the nose at O)
-  onLine = !!W && W[0] >= 1 && near();
-  const store = () => { const x0 = SB[0] / 100, z0 = SB[1] / 100, M = new Float32Array(nb); for (let k = 0; k < nb; k += 2) { M[k] = SB[k] / 100 - x0; M[k + 1] = SB[k + 1] / 100 - z0; } S.push({ j0, x0, z0, M }); nb = 0; };
-  for (let i = 1; i < nS; i++) {
-    const one = !!W && W[i - 1] >= 1 && W[i] >= 1;
-    if (onLine && one && i * sc <= sStand) { AI[i] = 1; if (nb) store(); continue; }
-    if (!nb) { j0 = (i - 1) * SUB; if (onLine) { nose((i - 1) * sc, 1); bx = ox = B.hx; bz = oz = B.hz; px = B.x; pz = B.z; } SB[nb++] = px; SB[nb++] = pz; }
-    let yp = 0, qp = 0;
+  f = { n, wbCm, lenCm: route.lenCm, model, path, FP: flatPath(path), np: path.pieces.length, hint: [0, 0, 0], L: null, W: null, w0: model === 'tractrix' ? 0 : 1, padCm: 0, S: [], AI: null, kin: null, alignCm: alignL, tn: null };
+  if (alignL && route.standDir) { const a = pointAtDet(path, route.lenCm, {}), b = pointAtDet(path, route.lenCm - wbCm, {}); f.tn = standTurn(route.standDir, a.x, a.z, b.x, b.z); }
+  if (L0) smoothing(f, route, L0); if (model !== 'tractrix') f.W = weights(f, route, alignL);
+  // AI: no arc within the average's reach of the main gear (and, below, no solved stretch); act: an arc under kinRCm there: only those bend the way enough for a cap
+  const AI = f.AI = new Uint8Array(n).fill(1), P = path.pieces; if (ACT.length < n) ACT = new Uint8Array(n + 1000); const act = ACT.fill(0, 0, n); if (SB.length < 2 * SUB * n + 2) SB = new Float64Array(2 * SUB * n + 1024);
+  for (const p of P) if (p.kind === 'arc') { const t = p.g.R < FOLLOW.kinRCm; for (let i = Math.max(1, Math.floor((p.s0Cm + wbCm - L0) / sc) + 1), e = Math.min(n - 1, Math.ceil((p.s0Cm + p.lenCm + wbCm + L0) / sc)); i <= e; i++) { AI[i] = 0; if (t) act[i] = 1; } }
+  const caps = new Uint16Array(n).fill(65535), snap2 = FOLLOW.snapCm * FOLLOW.snapCm, o = SA, q = SQ, pc = { i: 0 };
+  // state at the last node: the nose (nx, nz) and the unit body axis (bx, bz)
+  let nx = 0, nz = 0, bx = 0, bz = 0, px, pz, onLine = false, nb = 0, sa = 0, zx = 0, zz = 0, zfx = 0, zfz = 0; if (route.kind === 'dep' && route.push && route.push.path) { const g = pushEndMain(route, wbCm); px = g[0]; pz = g[1]; } else { const q = pointAtDet(path, -wbCm, {}); px = q.x; pz = q.z; }   // where the push left it | on the centreline
+  steered(f, 0, o); nx = o.nx; nz = o.nz; { const dx = nx - px, dz = nz - pz, d = Math.sqrt(dx * dx + dz * dz) || 1; bx = dx / d; bz = dz / d; }
+  const near = () => { const ex = (o.fx - bx) * wbCm, ez = (o.fz - bz) * wbCm; return o.w >= 1 && ex * ex + ez * ez <= snap2; };   // (o at the last node)
+  onLine = near(); const ax0 = bx, az0 = bz, on0 = onLine;
+  const store = (last) => {   // the solved stretch: every second node, and one more on either side (on A, or continued beyond the ends of the route)
+    const c = (nb / 2 - 1) / STR + 1, sb = sa + (c - 1) * HN, x0 = SB[0], z0 = SB[1], M = new Float32Array(2 * c + 4); for (let k = 0; k < c; k++) { M[2 * k + 2] = SB[2 * STR * k] - x0; M[2 * k + 3] = SB[2 * STR * k + 1] - z0; }
+    if (!sa && !on0) { const d = 2 * (M[4] * ax0 + M[5] * az0); M[0] = M[4] - d * ax0; M[1] = M[5] - d * az0; }   // (mirrored at the axis: the turn of a taxi that starts with the nose wheel over)
+    else { steered(f, sa - HN, q); M[0] = q.x - x0; M[1] = q.z - z0; }
+    if (last) { M[2 * c + 2] = 2 * M[2 * c] - M[2 * c - 2]; M[2 * c + 3] = 2 * M[2 * c + 1] - M[2 * c - 1]; } else { steered(f, sb + HN, q); M[2 * c + 2] = q.x - x0; M[2 * c + 3] = q.z - z0; }
+    f.S.push({ sa, sb, x0, z0, M }); nb = 0; };
+  let at = 0, k0 = 0, r0 = 1; const turn = () => { const c = bx * o.vx + bz * o.vz; r0 = c; k0 = c > 0 ? (bx * o.vz - bz * o.vx) / c : 0; }; turn();   // o belongs to sample at; k0, r0: tan of the nose-wheel angle and main-gear speed ratio there
+  for (let i = 1; i < n; i++) {
+    if (onLine) {
+      if (!f.W || wOne(f.W, (i - 1) * sc, i * sc)) {   // on A: its curvature only matters for the caps, looked at every 2 m
+        if (!act[i]) { if (!act[i - 1]) k0 = 0; continue; }
+        if (at !== i - 1) { steered(f, (i - 1) * sc, o); k0 = o.k; r0 = o.r; } const e = i + 1 < n && act[i + 1] && (!f.W || wOne(f.W, i * sc, (i + 1) * sc)) ? i + 1 : i;
+        steered(f, e * sc, o); at = e; const c = capAt(f, pc, (i - 1) * sc, e * sc, k0, r0, o.k, o.r); caps[i] = caps[e] = c; k0 = o.k; r0 = o.r; i = e; continue;
+      }
+      if (at !== i - 1) { steered(f, (i - 1) * sc, o); at = i - 1; k0 = o.k; r0 = o.r; }
+      sa = (i - 1) * sc; nx = o.nx; nz = o.nz; bx = o.fx; bz = o.fz; SB[nb++] = o.x; SB[nb++] = o.z;
+    } else if (!nb) { SB[nb++] = nx - bx * wbCm; SB[nb++] = nz - bz * wbCm; }
+    AI[i] = 0;
     for (let k = 1; k <= SUB; k++) {
-      const s = (i - 1) * sc + k * h, x0 = nx, z0 = nz; nose(s, wAt(i, k));
-      let ex = nx - x0, ez = nz - z0; const d2 = ex * ex + ez * ez;
+      const x0 = nx, z0 = nz; steered(f, (i - 1) * sc + k * h, o); nx = o.nx; nz = o.nz; let ex = nx - x0, ez = nz - z0; const d2 = ex * ex + ez * ez;
       if (d2 > 0) { const d = Math.sqrt(d2), x = d / wbCm; ex /= d; ez /= d; const t = (bx * ez - bz * ex) / (1 + bx * ex + bz * ez) * (12 - 6 * x + x * x) / (12 + 6 * x + x * x), q = 1 + t * t, co = (1 - t * t) / q, si = 2 * t / q; bx = co * ex + si * ez; bz = co * ez - si * ex; }
-      let mx = nx - bx * wbCm, mz = nz - bz * wbCm, ax = bx, az = bz;
-      if (s > sStand) { const u = Math.min(1, (s - sStand) / alignL); toStand(mx, mz, B, nx, nz, u * u * (3 - 2 * u), wbCm, tn, mo); mx = mo[0]; mz = mo[1]; ax = (nx - mx) / wbCm; az = (nz - mz) / wbCm; }
-      const dx = mx - px, dz = mz - pz, y = smallAngle(ox, oz, ax, az), q = y * Math.sqrt(dx * dx + dz * dz); if (y > yp) yp = y; if (q > qp) qp = q;
-      px = mx; pz = mz; ox = ax; oz = az; SB[nb++] = mx; SB[nb++] = mz;
+      SB[nb++] = nx - bx * wbCm; SB[nb++] = nz - bz * wbCm; const k1 = k0, r1 = r0, s = (i - 1) * sc + k * h; turn(); caps[i] = Math.min(caps[i], capAt(f, pc, s - h, s, k1, r1, k0, r0));
+      if (s > sStand) {   // the blend onto the stand turns the body too: its yaw and main-gear way over this step
+        q.x = nx - bx * wbCm; q.z = nz - bz * wbCm; q.nx = nx; q.nz = nz; standBody(f, s, q); if (s - h >= sStand) { const dx = q.x - zx, dz = q.z - zz, r = Math.sqrt(dx * dx + dz * dz) / h, y = Math.abs(zfx * q.fz - zfz * q.fx) / h; if (r > 0.01) caps[i] = Math.min(caps[i], capAt(f, pc, s - h, s, y * wbCm / r, r, y * wbCm / r, r)); }
+        zx = q.x; zz = q.z; zfx = q.fx; zfz = q.fz;
+      }
     }
-    kI.push(i); kY.push(yp * SUB); kQ.push(qp * SUB * SUB / sc);
-    onLine = one && near();
+    at = i; onLine = near(); if (onLine) store(false);
   }
-  if (nb) store();
-  f = { n, wbCm, W, model, AI, path, S, kin: { I: kI, Y: kY, Q: kQ }, alignCm: alignL };
-  if (nS === n) m.set(key, f); return f;
+  if (nb) store(true); f.caps = caps; m.set(key, f); return f;
 }
-const _fa = {}, _fn = {};
-/** node before s and its fraction: the solved stretch T with the offset o of node j in T.M, or T = null on the centreline */
-function nodeOf(f, s, out) {
-  const last = (f.n - 1) * SUB, u = Math.max(0, Math.min(last, s * SUB / FOLLOW.sampleCm)), j = Math.min(last - 1, Math.floor(u)); out.k = u - j; out.s = u * FOLLOW.sampleCm / SUB; out.T = null;
-  if (f.AI[Math.floor(j / SUB) + 1]) return out;
-  const S = f.S; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m].j0 <= j) lo = m; else hi = m - 1; }
-  out.T = S[lo]; out.o = 2 * (j - S[lo].j0); return out;
-}
-const _nd = { T: null, o: 0, k: 0, s: 0 };
 /**
- * Main-gear centre [x, z] (m) of a follower at nose-gear station s (cm): on the centreline P(s - wb); else between the solved nodes,
- * put one wheelbase from the displayed nose (the shift is below 1 mm on a curve, a few cm where the nose path has a corner).
+ * The speed (cm/s, at most 65535) that the stretch [a, b] allows, from tan of the nose-wheel angle k and the main-gear speed ratio r at both ends: with v the
+ * station's speed, y = r |k| / wb is the yaw per cm and v^2 r y the main gear's lateral acceleration (<= a_lat of the piece under it); v y <= the yaw guard; the
+ * change of the nose-wheel angle per cm x v <= the steering rate (FOLLOW.yawMaxDegS, steerRateDegS).
  */
-export function followAt(f, s, out = [0, 0]) {
-  const N = nodeOf(f, s, _nd); if (!N.T) { const q = pointAtDet(f.path, N.s - f.wbCm, _fa); out[0] = q.x / 100; out[1] = q.z / 100; return out; }
-  const { T, o, k } = N, x = T.x0 + T.M[o] + (T.M[o + 2] - T.M[o]) * k, z = T.z0 + T.M[o + 1] + (T.M[o + 3] - T.M[o + 1]) * k;
-  noseAt(f, f.path, N.s, _fn); const nx = _fn.x / 100, nz = _fn.z / 100, dx = nx - x, dz = nz - z, d = Math.sqrt(dx * dx + dz * dz) || 1; out[0] = nx - dx * f.wbCm / 100 / d; out[1] = nz - dz * f.wbCm / 100 / d; return out;
+function capAt(f, pc, a, b, k0, r0, k1, r1) {
+  const P = f.path.pieces, y0 = Math.abs(k0) * r0, y1 = Math.abs(k1) * r1, y = Math.max(y0, y1), q = Math.max(y0 * r0, y1 * r1), t = Math.abs((k1 - k0) / (1 + k0 * k1)); let c = 65535;
+  if (q > 1e-6) { while (pc.i < P.length - 1 && P[pc.i + 1].s0Cm <= a - f.wbCm) pc.i++; let al = P[pc.i].aLatCms2 || PERF_ALAT; if (pc.i < P.length - 1 && P[pc.i + 1].s0Cm < b - f.wbCm) al = Math.min(al, P[pc.i + 1].aLatCms2 || PERF_ALAT); c = Math.min(c, Math.sqrt(al * f.wbCm / q), YAW_MAX * f.wbCm / y); }
+  if (t > 1e-6) c = Math.min(c, STEER_MAX * (b - a) / smallTurn(t)); return Math.floor(c);
 }
-/** main-gear speed / nose-station speed at s: the main gear's way between the two nodes around s (1 on the centreline) */
-export function followRatio(f, s) {
-  if (!f) return 1; const { T, o } = nodeOf(f, s, _nd); if (!T) return 1;
-  const dx = T.M[o + 2] - T.M[o], dz = T.M[o + 3] - T.M[o + 1]; return Math.sqrt(dx * dx + dz * dz) * 100 * SUB / FOLLOW.sampleCm;
+const YAW_MAX = FOLLOW.yawMaxDegS * Math.PI / 180, STEER_MAX = FOLLOW.steerRateDegS * Math.PI / 180;
+/** is the weight 1 over [a, b] */
+function wOne(c, a, b) { const g = FOLLOW.oversteer.gridCm; for (let i = Math.floor(a / g), e = Math.min(c.length - 1, Math.floor(b / g) + 3); i <= e; i++) if (c[i] < 1) return false; return true; }
+/** the body without the stand's blend at s: main gear x, z (cm), axis fx, fz, nose nx, nz, speeds r (main gear) and rn (nose) by the station's, k = tan of the nose-wheel angle (signed) */
+function meanBody(f, s, o) {
+  steered(f, s, o); const S = f.S; let lo = 0, hi = S.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (S[m].sa <= s) lo = m; else hi = m - 1; }
+  const T = S[lo]; if (!T || s < T.sa || s >= T.sb) { o.rn = o.r * Math.sqrt(1 + o.k * o.k); return o; }
+  // in a solved stretch: the quadratic B-spline through its nodes (no corner), put one wheelbase from the nose
+  const y = (s - T.sa) / HN, j = Math.floor(y + 0.5), x = y - j, a = 0.5 - x, b = 0.5 + x, c = 0.75 - x * x, M = T.M, i = 2 * j, wb = f.wbCm;
+  const dx = o.nx - T.x0 - M[i + 2] * c - (M[i] * a * a + M[i + 4] * b * b) / 2, dz = o.nz - T.z0 - M[i + 3] * c - (M[i + 1] * a * a + M[i + 5] * b * b) / 2, d = Math.sqrt(dx * dx + dz * dz) || 1, fx = o.fx = dx / d, fz = o.fz = dz / d;
+  o.x = o.nx - fx * wb; o.z = o.nz - fz * wb; const v = o.r = fx * o.vx + fz * o.vz; o.k = v > 0 ? (fx * o.vz - fz * o.vx) / v : 0; o.rn = Math.sqrt(o.vx * o.vx + o.vz * o.vz); return o;
 }
-/** the main gear (cm) at the push end = at the taxi start: both gears on the push path's straight there (router pushAlignCm) */
-function pushEndMain(route, wbCm) {
-  const P = route.push; const q0 = pointAtDet(P.path, P.lenCm + wbCm, {}), q = pointAtDet(P.path, P.lenCm, {});
-  const dx = q.x - q0.x, dz = q.z - q0.z, d = Math.sqrt(dx * dx + dz * dz) || 1; return [q.x - dx * wbCm / d, q.z - dz * wbCm / d];
+const BO = newState(), BS = newState(); let bF = null, bS = 0;
+/**
+ * The displayed body of a taxiing aircraft at nose-gear station s (cm): {x, z: main-gear centre (cm); fx, fz: body axis; nx, nz: nose gear; r: main-gear
+ * speed / speed of s; rn: the nose gear's; k: tan of the nose-wheel angle}. Deterministic. Over the last alignCm of an arrival the nose gear is blended onto the lead-in
+ * and the main gear onto the stand heading (slip, D11): the parked pose at the stop node. The object is reused: read it before the next call.
+ */
+export function bodyAt(f, s) {
+  s = s < 0 ? 0 : s > f.lenCm ? f.lenCm : s; if (bF === f && bS === s) return BO; const o = BO; bF = f; bS = s; meanBody(f, s, o); const sA = f.lenCm - f.alignCm;
+  if (f.alignCm && s > sA) {
+    standBody(f, s, o); const a = Math.max(sA, s - 25), b = Math.min(f.lenCm, s + 25), d = b - a || 1; standBody(f, a, meanBody(f, a, BS)); const mx = BS.x, mz = BS.z, nx = BS.nx, nz = BS.nz; standBody(f, b, meanBody(f, b, BS));
+    const ex = BS.nx - nx, ez = BS.nz - nz, dx = BS.x - mx, dz = BS.z - mz, c = o.fx * ex + o.fz * ez; o.r = Math.sqrt(dx * dx + dz * dz) / d; o.rn = Math.sqrt(ex * ex + ez * ez) / d; o.k = c > 0 ? (o.fx * ez - o.fz * ex) / c : 0;
+  }
+  return o;
 }
+const _q0 = { x: 0, z: 0 }, _ms = [0, 0];
+/** blends a body in the stand zone: the nose gear onto the path, the main gear onto the lead-in turned onto the stand heading (toStand) */
+function standBody(f, s, o) {
+  const u = Math.max(0, Math.min(1, (s - f.lenCm + f.alignCm) / f.alignCm)), w = u * u * (3 - 2 * u), wb = f.wbCm; lineAt(f, s, _e, 2); o.nx += w * (_e[0] - o.nx); o.nz += w * (_e[1] - o.nz); lineAt(f, s - wb, _e, 0); _q0.x = _e[0]; _q0.z = _e[1];
+  toStand(o.x, o.z, _q0, o.nx, o.nz, w, wb, f.tn, _ms); o.x = _ms[0]; o.z = _ms[1]; o.fx = (o.nx - o.x) / wb; o.fz = (o.nz - o.z) / wb; return o;
+}
+/** main-gear centre [x, z] (m) of the displayed body at nose-gear station s (cm) */
+export function followAt(f, s, out = [0, 0]) { const o = bodyAt(f, s); out[0] = o.x / 100; out[1] = o.z / 100; return out; }
+/** the displayed nose gear [x, z] (cm, out.x / out.z) of a forward-taxi follower at station s (cm); the point of the path without a follower. Deterministic */
+export function noseAt(f, path, s, out = {}) { if (!f) return pointAtDet(path, s, out); const o = bodyAt(f, s); out.x = o.nx; out.z = o.nz; return out; }
+/** main-gear speed / nose-station speed at s (1 on a straight) */
+export function followRatio(f, s) { return f ? bodyAt(f, s).r : 1; }
+/** the main gear (cm) at the push end = at the taxi start: straight behind the nose gear in the push path's direction there, the start-up pose the router checks
+ *  (its resources, clear of parked aircraft) and the direction the taxi begins in; until round 6 it was on the push path one wheelbase further, turned by up to 50 deg where the lane bends */
+function pushEndMain(route, wbCm) { const P = route.push, q = pointAtDet(P.path, P.lenCm, {}); return [q.x + q.hx * wbCm, q.z + q.hz * wbCm]; }
 const _mo = [0, 0];
 /** the push's main-gear follower: tractrix of the push path from the push end back to the stand (samples by nose station) */
 export function pushFollower(route, wbCm) {
   const P = route.push; const path = P.path; let m = followCache.get(path); if (!m) { m = new Map(); followCache.set(path, m); }
   const key = wbCm + '|push|' + P.lenCm; let f = m.get(key); if (f) return f;
   const n = Math.floor(P.lenCm / FOLLOW.sampleCm) + 2; const X = new Float64Array(n), Z = new Float64Array(n);
-  const q0 = pointAtDet(path, P.lenCm + wbCm, _c); let mx = q0.x, mz = q0.z;
+  let [mx, mz] = pushEndMain(route, wbCm);
   const pull = (s) => { const q = pointAtDet(path, s, _c); const dx = q.x - mx, dz = q.z - mz, d = Math.sqrt(dx * dx + dz * dz) || 1; mx = q.x - dx * wbCm / d; mz = q.z - dz * wbCm / d; };
   // from the push end (s = lenCm) down to 0; sample i holds s = i * sampleCm (the last sample: the push end itself)
   pull(P.lenCm); const last = n - 1; X[last] = mx / 100; Z[last] = mz / 100;   // index n - 1 stands for s = lenCm
@@ -781,48 +860,26 @@ function pushFollowAt(f, s, out = [0, 0]) {   // samples at i * sampleCm for i <
 function pushFollowRatio(f, s) { const iLast = f.n - 1; let j = s >= f.lenCm ? iLast : Math.floor(s / FOLLOW.sampleCm) + 1; if (j > iLast) j = iLast; if (j < 1) j = 1;
   const ds = ((j === iLast ? f.lenCm : j * FOLLOW.sampleCm) - (j - 1) * FOLLOW.sampleCm) / 100, dx = f.X[j] - f.X[j - 1], dz = f.Z[j] - f.Z[j - 1]; return ds > 0 ? Math.sqrt(dx * dx + dz * dz) / ds : 1; }
 /**
- * Main-gear speed caps of a forward route for a type (fix round 3, V3-2), integers: zones [{s0Cm, s1Cm, vmaxCms, why}] where
- * the displayed main gear (the follower: tractrix of the oversteered nose) would exceed a_lat of the piece under it
- * (v^2 x yaw x speed ratio / sampleCm <= a_lat) or the yaw guard (v x yaw / sampleCm <= yawMax) at the caps it already
- * has (pieces, turn zones, route zones). Commit path: deterministic. Fix round 4: only the solved intervals and those across a
- * piece boundary are evaluated (on the centreline inside an arc the demand is the arc's); sMax: only up to that station (not
- * cached).
+ * Speed caps of a forward route for a type (fix round 3, V3-2; round 6), integers: zones [{s0Cm, s1Cm, vmaxCms, why}] where the follower's caps (capAt: a_lat of
+ * the main gear, the yaw guard, the steering rate) are below those the route already has (pieces, turn zones, route zones). Commit path: deterministic.
  */
-export function mainGearZones(route, perf, baseZones = null, sMax = Infinity) {
+export function mainGearZones(route, perf, baseZones = null) {
   const wb = perf.wheelbaseCm || 0; if (!wb || !route.path || !route.path.pieces.length || route.kind === 'push') return [];
   const path = route.path, P = path.pieces; const m = cacheOf(path);
   const key = 'zones|' + wb + '|' + route.kind; let Zs = m.get(key); if (Zs) return Zs;
-  const sEnd = Math.min(route.lenCm, sMax); const f = gearFollower(route, wb, { sMax: sEnd }); const sc = FOLLOW.sampleCm, n = Math.min(f.n, Math.ceil(sEnd / sc) + 1);
-  const base = capsOf(route, path, baseZones || baseTurnZones(route, perf), 0, Math.min(route.lenCm, n * sc));
-  const yawMax = FOLLOW.yawMaxDegS * Math.PI / 180;
-  // demand per interval: the solved ones (f.kin), those on the centreline across a piece boundary (cross), else the arc's own
-  const cross = new Uint8Array(n + 1); for (const p of P) { const x = p.s0Cm + wb, i = Math.ceil(x / sc); if (i > 0 && i < n && x < i * sc && f.AI[i]) cross[i] = 1; }
-  const C = new PathCursor(path), K = f.kin, kn = [0, 0]; Zs = []; let cur = null; let j = 0, pc = 0, ik = 0, pa = -1, own = false;
+  const f = gearFollower(route, wb), V = f.caps, sc = FOLLOW.sampleCm, n = Math.min(V.length, Math.ceil(route.lenCm / sc) + 1);
+  const base = capsOf(route, path, baseZones || baseTurnZones(route, perf), 0, Math.min(route.lenCm, n * sc)); Zs = []; let cur = null, j = 0;
   for (let i = 1; i < n; i++) {
-    const a = (i - 1) * sc, b = Math.min(route.lenCm, i * sc); if (b <= a) break;
-    const sp = Math.max(0, Math.round((a + b) / 2) - wb); while (pc < P.length - 1 && P[pc + 1].s0Cm <= sp) pc++; const p = P[pc];
-    let yy = 0, qq = 0;   // the interval's peak demand: yaw (rad per sampleCm), yaw x main-gear speed ratio
-    if (!f.AI[i]) { yy = K.Y[ik]; qq = K.Q[ik]; ik++; } else if (cross[i]) { lineKin(C, a - wb, kn); yy = kn[0]; qq = kn[1]; }
-    else if (p.kind === 'arc') { yy = p.g.th * sc / p.lenCm; qq = yy * p.g.len / p.lenCm;
-      if (pc !== pa) { pa = pc; own = Math.min(Math.floor(Math.sqrt((p.aLatCms2 || PERF_ALAT) * sc / qq)), Math.floor(yawMax * sc / yy)) >= p.vmaxCms; } if (own) qq = 0; }   // within the arc's own cap (its turn zone)
-    if (!(qq > 1e-9)) { if (cur) { Zs.push(cur); cur = null; } continue; }
-    const al = p.aLatCms2 || PERF_ALAT;
-    let c = Math.floor(Math.sqrt(al * sc / qq)); if (yy > 1e-9) c = Math.min(c, Math.floor(yawMax * sc / yy));
-    while (j < base.length - 1 && base[j].b <= a) j++;
-    let bc = 1e9; for (let k = j; k < base.length && base[k].a < b; k++) bc = Math.min(bc, base[k].c);
-    if (c >= bc) { if (cur) { Zs.push(cur); cur = null; } continue; }
+    const c = V[i]; if (c >= CAP_FREE) { if (cur) { Zs.push(cur); cur = null; } continue; } const a = (i - 1) * sc, b = Math.min(route.lenCm, i * sc); if (b <= a) break;
+    while (j < base.length - 1 && base[j].b <= a) j++; let bc = 1e9; for (let e = j; e < base.length && base[e].a < b; e++) bc = Math.min(bc, base[e].c);
+    if (c * 1.001 >= bc) { if (cur) { Zs.push(cur); cur = null; } continue; }
     if (cur && cur.s1Cm === a && c <= cur.vmaxCms * FOLLOW.capJoin && cur.vmaxCms <= c * FOLLOW.capJoin) { cur.s1Cm = b; cur.vmaxCms = Math.min(cur.vmaxCms, c); }
     else { if (cur) Zs.push(cur); cur = { s0Cm: a, s1Cm: b, vmaxCms: c, why: 'main gear' }; }
   }
   if (cur) Zs.push(cur);
-  if (sEnd >= route.lenCm) { m.set(key, Zs); f.kin = null; } return Zs;
+  m.set(key, Zs); f.caps = null; return Zs;
 }
-/** peak yaw and yaw x speed ratio (per sampleCm) of a main gear on the centreline over [s0, s0 + sampleCm] */
-function lineKin(C, s0, out) {
-  const h = FOLLOW.sampleCm / SUB; C.at(s0); let x = C.x, z = C.z, hx = C.hx, hz = C.hz, yp = 0, qp = 0;
-  for (let k = 1; k <= SUB; k++) { C.at(s0 + k * h); const dx = C.x - x, dz = C.z - z, y = smallAngle(hx, hz, C.hx, C.hz), q = y * Math.sqrt(dx * dx + dz * dz); if (y > yp) yp = y; if (q > qp) qp = q; x = C.x; z = C.z; hx = C.hx; hz = C.hz; }
-  out[0] = yp * SUB; out[1] = qp * SUB * SUB / FOLLOW.sampleCm; return out;
-}
+const CAP_FREE = 2600;   // above every speed on the ground route (25 m/s turn-off)
 const PERF_ALAT = 100;
 const toCache = new WeakMap();
 /** take-off roll follower: from the line-up pose (the route's follower at its end) along the runway axis until aligned */
@@ -844,7 +901,8 @@ function takeoffFollower(tr) {
   }
   toCache.set(tr, f); return f;
 }
-const angDiff = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+/** the turn (degrees, -180 .. 180, + to the right) from heading a to heading b */
+const turnTo = (a, b) => { const d = (b - a) % 360; return d > 180 ? d - 360 : d <= -180 ? d + 360 : d; };
 /** one rigid body from the displayed nose gear n and the followed main gear m ([x, z] m): x, z, nose, hdg, main, tip of the pose */
 function setBody(out, nx, nz, mx, mz, wb, ng) {
   const dx = nx - mx, dz = nz - mz, d = Math.sqrt(dx * dx + dz * dz) || 1, fx = dx / d, fz = dz / d;
@@ -859,7 +917,8 @@ function setBody(out, nx, nz, mx, mz, wb, ng) {
  * - gs: speed of ref (the label speed); noseGs, mainGs: speeds of the displayed nose and main gear; vs: vertical speed (m/s).
  * - y: height of the main-gear contact (world y; on the ground js/geo.js groundY); pitch, roll: degrees, about the main gear (the body
  *   above is the level one). pitch, gear, flaps, spoilers: sfo3d's attitude rule with its rates, as ramps of t (cfgOf).
- * - steerDeg: nose-wheel angle; mainChord: the chord model's main gear (on the path, wheelbase behind; comparison only).
+ * - steer: nose-wheel angle against the body axis, + to the right; steerDeg: its size (0 at the push end and where the taxi begins, V5).
+ * - mainChord: the chord model's main gear (on the path, wheelbase behind; comparison only).
  */
 export function evalTraj(tr, t, out = {}) {
   const tt = Math.max(tr.t0, Math.min(tr.t1, t));
@@ -871,23 +930,17 @@ export function evalTraj(tr, t, out = {}) {
     const PF = tr.route && tr.route.push && tr.route.push.path === tr.path ? pushFollower(tr.route, wb) : null;
     const M = PF ? pushFollowAt(PF, s) : out.mainChord;
     setBody(out, n.x / 100, n.z / 100, M[0], M[1], wb, ng); out.ref = [out.x, out.z]; out.y = groundY(out.main[0], out.main[1]);
-    out.steerDeg = angDiff(out.hdg, vecHdg(-n.hx, -n.hz));
-    out.gs = Math.abs(v); out.noseGs = out.gs; out.mainGs = out.gs * (PF ? pushFollowRatio(PF, s) : 1);
+    out.steer = turnTo(out.hdg, vecHdg(-n.hx, -n.hz));
+    out.steerDeg = Math.abs(out.steer); out.gs = Math.abs(v); out.noseGs = out.gs; out.mainGs = out.gs * (PF ? pushFollowRatio(PF, s) : 1);
     out.vs = 0; out.ground = true; out.gear = 1; out.pitch = 0; out.roll = 0; out.flaps = 0; out.spoilers = 0;
     return out;
   }
   if (tr.kind === 'ground') {
     const route = tr.route; const F = route && route.path === tr.path && wb > 0 ? gearFollower(route, wb) : null;
-    const pc = pointAt(tr.path, s, _e); out.ref = [pc.x / 100, pc.z / 100];
-    const n = F ? noseAt(F, tr.path, s, _a) : pc;   // the displayed (oversteered) nose gear, FOLLOW
-    const mc = pointAt(tr.path, s - wb, _b); out.mainChord = [mc.x / 100, mc.z / 100];
-    const M = F ? followAt(F, s) : out.mainChord;
-    setBody(out, n.x / 100, n.z / 100, M[0], M[1], wb, ng); out.y = groundY(out.main[0], out.main[1]);
-    // nose-wheel angle: the displayed nose gear's direction of motion vs the body axis; its speed from the same 0.5 m chord
-    let hx = pc.hx, hz = pc.hz, rn = 1;
-    if (F && F.W) { const a = noseAt(F, tr.path, s + 25, _f), b = noseAt(F, tr.path, s - 25, _g); hx = a.x - b.x; hz = a.z - b.z; rn = Math.sqrt(hx * hx + hz * hz) / 50; }
-    out.steerDeg = angDiff(out.hdg, vecHdg(hx, hz));
-    out.gs = Math.abs(v); out.noseGs = out.gs * rn; out.mainGs = out.gs * (F ? followRatio(F, s) : 1);
+    const pc = pointAt(tr.path, s, _a); out.ref = [pc.x / 100, pc.z / 100]; const mc = pointAt(tr.path, s - wb, _b); out.mainChord = [mc.x / 100, mc.z / 100]; out.gs = Math.abs(v);
+    if (F) { const o = bodyAt(F, s); setBody(out, o.nx / 100, o.nz / 100, o.x / 100, o.z / 100, wb, ng); out.steer = Math.atan(o.k) / D2R; out.noseGs = out.gs * o.rn; out.mainGs = out.gs * o.r; }
+    else { setBody(out, pc.x / 100, pc.z / 100, mc.x / 100, mc.z / 100, wb, ng); out.steer = turnTo(out.hdg, vecHdg(pc.hx, pc.hz)); out.noseGs = out.mainGs = out.gs; }
+    out.steerDeg = Math.abs(out.steer); out.y = groundY(out.main[0], out.main[1]);
     out.vs = 0; out.ground = true; out.gear = 1; out.pitch = 0; out.roll = 0;
     if (tr.role === 'dep') { out.flaps = tr.segs[0].s0Cm > 0 ? 0.35 : Math.min(0.35, (tt - tr.t0) / TRAJ.flapsMs); out.spoilers = 0; }   // out from the taxi start
     else { const c = cfgOf(tr); out.flaps = clamp01(1 - (tt - c.flaps) / TRAJ.flapsMs); out.spoilers = clamp01(1 - (tt - c.spoilers) / TRAJ.spoilersMs); }
@@ -903,7 +956,7 @@ export function evalTraj(tr, t, out = {}) {
     const tf = takeoffFollower(tr); const k = tf ? (s - tf.s0) / FOLLOW.sampleCm : 0;
     if (tf && k >= 0 && k < tf.n - 1) { const i = Math.floor(k), u = k - i; mx = tf.X[i] + (tf.X[i + 1] - tf.X[i]) * u; mz = tf.Z[i] + (tf.Z[i + 1] - tf.Z[i]) * u; rm = tf.RM[i + 1]; }
   }
-  setBody(out, x, z, mx, mz, wb, ng); out.steerDeg = angDiff(out.hdg, vecHdg(h[0], h[1]));
+  setBody(out, x, z, mx, mz, wb, ng); out.steer = turnTo(out.hdg, vecHdg(h[0], h[1])); out.steerDeg = Math.abs(out.steer);
   out.gs = v; out.noseGs = v; out.mainGs = v * rm; out.ground = agl <= 0.001; out.roll = 0; out.spoilers = 0;
   out.vs = slope * v; const gam = Math.atan(slope) / D2R; const c = cfgOf(tr);
   // round 5 (BV-2): sfo3d's attitude rule with its rates (pitch <= 3 deg/s, gear 7 s, flaps 12 s, spoilers 1.5 s) as closed-form ramps of t

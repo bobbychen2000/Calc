@@ -143,7 +143,9 @@ export function labelFor(m, overlay, opts = {}) {
 export function dayLine(plan, overlay, inputs) {
   const n = plan && plan.tiers ? plan.tiers.oe : 0;
   if (overlay && n > 0) return `Identities: ${n} flights observed elsewhere on this day (local data)`;
-  const days = ((inputs && inputs.params && inputs.params.observedDays) || ['2026-11-10', '2026-11-12']).map(fmtDay);
+  const obs = (inputs && inputs.params && inputs.params.observedDays) || ['2026-11-10', '2026-11-12'];
+  if (plan && obs.includes(plan.day)) return 'Identities of flights observed elsewhere on this day are not in this copy (local data only).';
+  const days = obs.map(fmtDay);
   const list = days.length === 2 ? `${days[0].split(' ')[0]} and ${days[1]}` : days.join(', ');
   return `No real identities for this day: flights observed elsewhere exist for ${list} only.`;
 }
