@@ -60,8 +60,9 @@ def clusters(y, gap=1.2):
     y = np.sort(y); c = np.split(y, np.nonzero(np.diff(y) > gap)[0] + 1); return [(float(np.median(q)), len(q)) for q in c]
 
 
-def solve(game, raw, water, flat, log=print):
-    t0 = time.time(); W = network(NEAR); X0, Z0, X1, Z1 = NEAR; G = Grid(game); lift = np.where(water, 0, np.clip(game - raw, 0, 3)); lift = cv2.blur(lift.astype(np.float32), (25, 25)); LF = Grid(lift)
+def solve(game, raw, water, flat, log=print, win=NEAR, srcs=('motorways', 'streets'), skip=(), pins=()):
+    """win, srcs, skip (OSM ids), pins [(x, z, y)] (heights that are known at a station): build_approaches.py solves other windows with the same rows"""
+    t0 = time.time(); W = [w for w in network(win, srcs=srcs) if w['id'] not in skip]; X0, Z0, X1, Z1 = win; G = Grid(game, win); lift = np.where(water, 0, np.clip(game - raw, 0, 3)); lift = cv2.blur(lift.astype(np.float32), (25, 25)); LF = Grid(lift, win)
     # ends -> ways that continue there
     E = defaultdict(list)
     for k, w in enumerate(W): E[key(w['xz'][0])].append((k, 0)); E[key(w['xz'][-1])].append((k, 1))
@@ -127,6 +128,11 @@ def solve(game, raw, water, flat, log=print):
                 if j.sum() < 6: continue
                 cl = [(m + lf[i], k) for m, k in clusters(y[j]) if k >= max(5, 0.08 * j.sum())]
                 if cl: b_i.append(s['id'][i]); b_c.append((s, i, cl, src, lat[j], y[j] + lf[i]))
+    if len(pins):
+        T = cKDTree(np.array([p[:2] for p in pins]))
+        for s in S:
+            d, j = T.query(s['xz'])
+            for i in np.nonzero(d < 0.05)[0]: c_i += [s['id'][i]] * 3; c_y += [float(pins[j[i]][2])] * 3
     # curvature rows
     R = []; GR = []; inc = defaultdict(list)
     for s in S:
@@ -171,7 +177,7 @@ def solve(game, raw, water, flat, log=print):
         t = np.where(s['br'], s['lt'], np.where(s['nb'] < 10, np.nan, s['gt'])); ok = ~np.isnan(t) & (np.abs(t) < 0.13); s['y'] = Y[s['id']]
         if W[s['way']]['street'] or not ok.any(): s['tilt'] = np.zeros(len(t)); continue
         v, wg = np.where(ok, t, 0), ok.astype(float); sg = 3.0; s['tilt'] = np.clip(ndi.gaussian_filter1d(v, sg, mode='nearest') / np.maximum(1e-3, ndi.gaussian_filter1d(wg, sg, mode='nearest')), -0.1, 0.1)
-    R_ = Y[gi] - gy; br_r = np.array([by[q] - Y[b_c[q][0]['id'][b_c[q][1]]] for q in range(len(b_c)) if bw[q] > 0])
+    R_ = Y[gi] - gy; br_r = np.array([by[q] - Y[b_c[q][0]['id'][b_c[q][1]]] for q in range(len(b_c)) if bw[q] > 0] or [0.0])
     log(f'at grade: rms to the ground {np.sqrt(np.mean(R_ ** 2)):.3f} m, p95 {np.percentile(np.abs(R_), 95):.3f} | decks: {len(br_r)} stations with lidar, rms {np.sqrt(np.mean(br_r ** 2)):.3f} m, p95 {np.percentile(np.abs(br_r), 95):.3f} | {time.time() - t0:.0f} s')
     return W, S
 
@@ -198,19 +204,37 @@ def couple(S, W, Y):
     return out
 
 
+# deck of the San Mateo-Hayward Bridge at its two landings, measured by build_approaches.py --measure: median of the lidar returns within 6 m of the
+# axis, (distance from the western / before the eastern end of the OSM way, y). West: CA_CaliforniaGaps_3_B23 (2023), class 17; both carriageways
+# equal within 2 cm. East: ARRA-CA_SanFranCoast_2010 (the only survey with returns on the deck), eastbound and westbound; the pavement behind the
+# abutment agrees with CA_AlamedaCo_2_2021 within 0.1 m
+SMB_W = ((0, 5.70), (20, 6.32), (40, 6.97), (60, 7.63), (80, 8.23), (100, 8.89), (120, 9.51), (140, 10.14), (160, 10.77), (180, 11.40), (200, 11.96))
+SMB_E = {42248740: ((0, 4.21), (20, 4.22), (40, 4.25), (60, 4.26), (100, 4.26), (140, 4.27), (200, 4.26)), 156047241: ((0, 4.17), (20, 4.19), (40, 4.23), (80, 4.23), (120, 4.24), (140, 4.19), (160, 4.15), (200, 4.13))}
+SMB_IDS = (42248740, 156047241)
+
+
+def smb_profile(way, s, sc, length, top, HI=3058.0, sag=120.0):
+    """deck height at the distances s from the western end; sc: middle of the channel span. (y, observed)"""
+    ws, wy = np.array(SMB_W, float).T; e = np.array(SMB_E[way], float); end = length - s; g = (wy[-1] - wy[0]) / (ws[-1] - ws[0]); H = sc - ws[-1]; low = float(np.median(e[:, 1]))
+    L = 4 * (H - (top - wy[-1]) / g)      # the measured grade runs on into a parabola that meets the published clearance in mid channel: its length follows
+    u = np.abs(s - sc); drop = lambda gr: np.where(u > L / 2, gr * (u - L / 4), gr * u * u / L); y = top - drop(g); ge = (top - low) / (HI - sc - L / 4); ye = top - drop(ge)
+    v = np.clip(HI + sag - s, 0, None); ye = np.where(s > HI + sag, low, np.where(s > HI - sag, low + ge * v * v / (4 * sag), ye))      # sag curve at the foot of the eastern grade
+    y = np.where(s < sc, y, ye); y = np.where(s <= ws[-1], np.interp(s, ws, wy), y); m = end <= e[-1, 0]; t = np.clip((end - e[-1, 0]) / 200, 0, 1); y = np.where(m, np.interp(end, e[:, 0], e[:, 1]), np.where(end < e[-1, 0] + 200, e[-1, 1] * (1 - t) + low * t, y)); return y, (s <= ws[-1]) | m
+
+
 def smb(W):
-    """San Mateo-Hayward Bridge (CA-92), outside the lidar tiles. Published: 41.1 m vertical and 201.1 m horizontal clearance (NOAA ENC, US harbour
-    band, VERCLR / HORCLR; Coast Pilot 7: 135 ft), the racon at the middle of the channel span, spans 750 / 375 / 292 ft, 9 x 208 ft west and 10 of
-    186-208 ft east of them, high-rise 1.9 mi, trestle 871 spans in 5.1 mi (MTC fact sheet, Wikipedia). MHW y = MSL (0.99 NAVD88) + 0.907 (NOAA 9414458) = 0.90.
-    Everything else is inferred (src inf): girder depths, grades, the trestle's deck height"""
-    MHW, CLR, DEEP, LOW, HI = 0.90, 41.1, 4.6, 6.4, 3058.0; S, P = [], []; rx, rz = (float(v[0]) for v in ll2w([37.5836963], [-122.2516258]))
+    """San Mateo-Hayward Bridge (CA-92). Measured (lidar): the deck of its first 200 m at both landings, SMB_W, SMB_E. Published: 41.1 m vertical and 201.1 m
+    horizontal clearance (NOAA ENC, US harbour band, VERCLR / HORCLR; Coast Pilot 7: 135 ft), the racon at the middle of the channel span, spans 750 / 375 /
+    292 ft, 9 x 208 ft west and 10 of 186-208 ft east of them, high-rise 1.9 mi, trestle 871 spans in 5.1 mi (MTC fact sheet, Wikipedia). MHW y = MSL (0.99
+    NAVD88) + 0.907 (NOAA 9414458) = 0.90. Inferred (src inf): girder depths, the profile between the landings (measured western grade, clearance in mid
+    channel, the trestle level at the height of its measured eastern end)"""
+    MHW, CLR, DEEP, HI = 0.90, 41.1, 4.6, 3058.0; S, P = [], []; rx, rz = (float(v[0]) for v in ll2w([37.5836963], [-122.2516258]))
     for e in osm('motorways'):
-        if e['id'] not in (42248740, 156047241): continue
+        if e['id'] not in SMB_IDS: continue
         t = e['tags']; a = way_xz(e); w, n, l, r = width(t); W.append({'id': e['id'], 'tags': t, 'xz': a, 'bridge': True, 'w': w, 'lanes': n, 'ls': l, 'rs': r, 'rank': 0, 'street': False, 'oneway': True})
         q, kn = smooth_line(a, None, None); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); west = q[0, 0] < q[-1, 0]; s = d if west else d[-1] - d      # distance from the west end
-        sc = float(s[np.argmin(np.hypot(q[:, 0] - rx, q[:, 1] - rz))]); top = MHW + CLR + DEEP; y0 = 7.0; L = 760.0; f = lambda u, rise: rise * np.where(u > L / 2, 1 - (u - L / 4) / (H - L / 4), 1 - u * u / (L * (H - L / 4)))
-        H = sc; yw = y0 + np.maximum(0, f(np.abs(s - sc), top - y0)); H = HI - sc; ye = LOW + np.maximum(0, f(np.abs(s - sc), top - LOW)); y = np.where(s < sc, yw, ye); end = d[-1] - (d if west else d[-1] - d); y = np.where(end < 160, np.minimum(y, 3.6 + (LOW - 3.6) * end / 160), y)
-        tt = tangents(q); u = np.abs(s - sc); dep = np.where(u < 318, DEEP, np.where(s < HI, 2.8, 0.9)); m = len(q); S.append({'way': len(W) - 1, 'xz': q, 'id': np.arange(m), 'br': np.ones(m, bool), 'w': w, 't': tt, 'n': np.column_stack([-tt[:, 1], tt[:, 0]]), 'd': d, 'obs': np.zeros(m, bool), 'tilt': np.zeros(m), 'y': y, 'dep': dep, 'smb': True})
+        sc = float(s[np.argmin(np.hypot(q[:, 0] - rx, q[:, 1] - rz))]); y, ob = smb_profile(e['id'], s, sc, float(d[-1]), MHW + CLR + DEEP)
+        tt = tangents(q); u = np.abs(s - sc); dep = np.where(u < 318, DEEP, np.where(s < HI, 2.8, 0.9)); m = len(q); S.append({'way': len(W) - 1, 'xz': q, 'id': np.arange(m), 'br': np.ones(m, bool), 'w': w, 't': tt, 'n': np.column_stack([-tt[:, 1], tt[:, 0]]), 'd': d, 'obs': ob, 'tilt': np.zeros(m), 'y': y, 'dep': dep, 'smb': True})
         FT = 0.3048; at = [-HI]; k = [sc + o * FT for o in (-375 - 375 - 292 - 208 * 9 + 208 * i for i in range(10))] + [sc + o * FT for o in (-375 - 375, -375, 375, 375 + 375, 375 + 375 + 292)] + [sc + (1042 + 200 * i) * FT for i in range(1, 11)]
         lo_, hi_ = k[0], max(k); k += list(np.arange(lo_ - 36, 20, -36)) + list(np.arange(hi_ + 36, HI, 36)); big = [(v, 1) for v in k] + [(v, 0) for v in np.arange(HI + 5, d[-1] - 20, 5.1 * 1609.34 / 871)]
         o = np.argsort(s)
@@ -220,10 +244,10 @@ def smb(W):
     return S, P
 
 
-def piers(S, W, log=print):
+def piers(S, W, log=print, g=None):
     """columns under the decks (inferred: the plans are not public data): spans of about 30 m, up to 75 m and thicker columns under high decks, never on
     another carriageway"""
-    X = np.vstack([s['xz'] for s in S]); sid = np.concatenate([np.full(len(s['id']), k) for k, s in enumerate(S)]); loc = np.concatenate([np.arange(len(s['id'])) for s in S]); T = cKDTree(X); g = Grid(np.load(os.path.join(WORK, 'near_game.npy'))); P = []
+    X = np.vstack([s['xz'] for s in S]); sid = np.concatenate([np.full(len(s['id']), k) for k, s in enumerate(S)]); loc = np.concatenate([np.arange(len(s['id'])) for s in S]); T = cKDTree(X); g = g or Grid(np.load(os.path.join(WORK, 'near_game.npy'))); P = []
     def free(k, p, r, y):
         for j in T.query_ball_point(p, 26):
             q = sid[j]

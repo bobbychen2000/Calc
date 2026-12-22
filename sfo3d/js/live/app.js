@@ -28,6 +28,7 @@ import { buildLiveWorld, releaseAirportMap } from './world.js';
 import { LiveGateSystem } from './gates.js';
 import { buildLiveLights, buildPierGeometry, alsPlacement, buildMountGeometry } from './lights.js';
 import { Traffic, category, hdgVec, RWY, phaseLabel, antOf, DELAY_MS } from './traffic.js';
+import { installTyreSmoke } from '../anim/tyresmoke.js';
 import { GroundPhysics, buildingGrid, bridgeGrid, liveBridges, restBridgeField } from './ground.js';
 import { B3D_INTEGRATION } from '../../data/buildings3d/integration.js'; // 3-D building footprints for the ground physics (buildingGrid)
 import { Feed, StreamFeed, Routes, fetchMetar, fetchTaf, fetchGates, parsePayload, SOURCES } from './feed.js';
@@ -329,6 +330,7 @@ export async function startApp(cfg) {
   // (close-out round 7 verifier R7.4.2: rebuilt when a bridge's rest per occupant changes -- ground.js restBridgeField)
   const restBridges = (() => { try { return restBridgeField(world.gates, gateSys, GROUND_Y); } catch (e) { console.warn('bridge solids', e); return null; } })();
   const physics = new GroundPhysics({ paved: pavedMask, building: buildingAt, net: traffic.net, bridges: restBridges });
+  if (typeof R.frameScene === 'function' && new URLSearchParams(location.search).get('tyresmoke') !== '0') { scene.tyreSmoke = installTyreSmoke(traffic); scene.displayTime = () => traffic.displayTime(); }   // smoke of the main wheels at touchdown (js/three/tyresmoke.js; ?tyresmoke=0: none)
   if (new URLSearchParams(location.search).has('pushtug')) (await import('../anim/pushtug.js')).installPushTug(traffic, gateSys, new URLSearchParams(location.search).get('pushtugfrom'));   // off by default (film renderer)
   { const q = new URLSearchParams(location.search), wheels = q.has('wheelspin'), fans = q.has('fanspin'); if (wheels || fans) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, { wheels, fans }); }   // off by default (film renderer)
   traffic.restBridgeAt = restBridges;   // (traffic.js fusInRestBridge: no rest pose accepted past a stop inside a bridge)

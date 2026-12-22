@@ -9,6 +9,8 @@ cover, floors), `js/world/terrain_roads.js` (roads and bridges), `js/three/city.
 | downloads (resumable, hashes in `refs/cache/*/SOURCES.json`) | `fetch_sources.py`, `fetch_lidar.py` | `refs/cache/{dem,landcover,osm_terrain,lidar}` |
 | DEM tiles -> world grids 2.5 / 10 / 30 m | `build_grids.py` | `refs/cache/terrain_work/{near,mid,far}.npy` |
 | height field: airfield plane, shores, lakes, seats under the roads; calls `build_roads.py` | `build_height.py` | `height.npz`, `roads.bin` |
+| the freeways behind both landings of the San Mateo-Hayward Bridge, the bridge itself (replaces and appends strips, NEAR stays as it is) | `fetch_sources.py motorways approach_bridges dem1m_approaches`, `build_approaches.py --lidar`, `build_approaches.py` | `roads.bin` |
+| vehicles on the freeways, the bridge and the airport roads (after every change of `roads.bin`) | `python3 tools/terrain/build_traffic.py` (about 35 s, files of the repository only), then `node --no-warnings tools/terrain/test_traffic.mjs` | `data/terrain/traffic.bin` |
 | shipped height files, mesh quadtrees per tier | `build_lod.py [tier]` | `height_*.bin`, `lod.bin` |
 | land-cover classes | `build_cover.py` | `cover_*.bin` |
 | NAIP 2024 tiles (1.2 m, 0.6 m near San Bruno), lidar returns above ground | `fetch_naip.py`, `fetch_lidar_dsm.py` | `refs/cache/{naip12,naip06}`, `refs/cache/terrain_work/hag` |
@@ -33,7 +35,12 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
 - Overlaps: an edge inside another carriageway of the same level has no barrier, no edge line. Carriageways less than 9 m apart share a paved median and one barrier.
 - `data/buildings3d/roadways.glb` (the SFO interchange and terminal viaducts) is not built twice: its OSM ways are cut out and the ribbons meet its deck height.
 - San Mateo-Hayward Bridge: 41.1 m vertical clearance above MHW at the charted racon (NOAA ENC); span lengths from the MTC
-  fact page and Wikipedia (secondary sources: 750 / 375 / 292 / 208 ft, 871 trestle spans); girder depth, grades and the trestle height are inferred.
+  fact page and Wikipedia (secondary sources: 750 / 375 / 292 / 208 ft, 871 trestle spans). Measured (lidar): the first 200 m of its deck at both landings: west y 5.70 at the abutment, rising 3.13 %
+  (CA_CaliforniaGaps_3_B23, 2023); east y 4.2 and level (ARRA-CA_SanFranCoast_2010; pavement behind the abutment the same in CA_AlamedaCo_2_2021). Inferred: the
+  profile between (the measured western grade ends in a parabola of about 1 km that meets the published clearance; the trestle keeps the level of its eastern end), girder depth.
+- Behind the landings the roads go on (`build_approaches.py`): CA-92 through Foster City, US-101 to z = 11.5 km, the 92 / 101 interchange and the street bridges
+  over them; in the east CA-92 past the toll plaza to x = 22.0 km (the toll plaza's canopy and booths are not built).
+  The streets of these bridges are only painted and the drawn terrain is coarser than their embankments: each open end of a street bridge gets a 10 m slope into the ground [inferred].
 
 ## Look of the land (from 2026-12-21; three.js renderer only, the WebGL2 page keeps its painted city)
 - Ground albedo: USDA NAIP 2024 (public domain, flown 2024-05-20) in six nested 4096 x 4096 windows, 0.8 m per texel at San Bruno, 1.2 m at the airport, 1.6 m
@@ -78,11 +85,20 @@ With the look of the land (seconds per frame, median, one browser session per ro
 At 2560 x 1440 the browser holds 7.6 GB (largest process 5.6 GB, 1.84 GB of textures); at 960 x 540 it reached 8.6 GB (6.6 GB). The first frame of a session takes 40 - 97 s (29 s before),
 the second about 10 s; the cause was not profiled.
 
+## Road traffic (22 Dec 2026)
+- `build_traffic.py` makes lanes from the road strips, routes over the ramps and a timetable of slots 2 s apart that repeats after 1,024 s; `js/anim/roadtraffic.js` turns a time into
+  the vehicles in view (no state: any moment can be asked for, in any order), `js/three/roadtraffic.js` draws them from one instance buffer. `?roadtraffic=0` switches it off. High tiers only.
+- 20,900 vehicles in the timetable, about 7,000 on the road at once. The header of `traffic.bin` carries check values of `roads.bin`: if they do not match, the app draws no vehicles and says so.
+- Flows: Caltrans AADT 2023 x 6 % for one Sunday early-afternoon hour, both ways [inferred share]; the through lanes of the model carry 12 % less than that on average. Per vehicle type, speed, colour, exit: inferred.
+- On the airport's modelled decks the lanes move inwards where a car would stand in a parapet: free pavement measured in `roadways.glb` at and between the nodes (`inside` in `build_traffic.py`; at most 4.3 m).
+- Limits: no lane changes; streets carry no vehicles; airport roads carry none below the International Terminal (the passages are closed in the model) and none where the modelled deck stops for
+  some metres; where the two carriageways of US-101 overlap in the road strips the vehicles of the inner lanes keep up to 1.8 m away from the drawn lane.
+
 ## Known limits
 - `roadways.glb` has inferred deck levels. Highest model surface against the nearest lidar deck cluster at 1,071 stations: median -0.7 m, p05 -4.5, p95 +4.9 m
   (lidar minus model); example: OSM way 186398850 at (-1959, 524), lidar 18.05 m, model 13.46 m. The extremes (-8.3 / +11.5 m) are not checked one by one and may pair
   different structures of the interchange.
 - The 120 m ring rounds far summits: Mount Tamalpais is 18 m low at its summit coordinate, 2 m low for the highest point within 150 m.
-- Roads outside the near window (17.6 x 21.1 km) are only painted (class `paved`); no rail bridges; columns are
+- Roads outside the near window (17.6 x 21.1 km) and the approaches of the San Mateo-Hayward Bridge are only painted (class `paved`); no rail bridges; columns are
   inferred (spans 26 m under low decks, up to 75 m under high ones: the I-280 bridge over San Mateo Creek is not to its plans).
 - Outside the images (27 x 27 km) the ground keeps the painted land-cover classes.
