@@ -57,3 +57,10 @@ Use Blender (`tools/liveries/render_blender.py`, `/opt/sfo-venv/bin/python`, bpy
 under `flock -o /tmp/claude-0/s/335132543821/scratchpad/light.lock`, at most 2 threads and 3 GB, and only while `MemAvailable` > 3500 MB. The film preview renders on this machine at the same time and has priority.
 Full-scene renders only through `/tmp/claude-0/s/335132543821/scratchpad/wf/clouds/memlock.sh`, few of them, at the end (film stills: `tools/trailer/takeoff/film.mjs still`; the take-off list is in /home/user/wt/takeoff, the arrival list on branch wf/arrival).
 Before / after at the same camera, looked at full size. Existing checks stay green: tools/models/test_gear_rig.mjs, qa_stance, skin_check (no row worse), tools/env/run_gates.sh, `node tools/build3/build.mjs --app`.
+
+## Extra items for the merge-and-check agent (from the arrival film's report, 22 Dec 2026 16:58Z)
+1. `RegAtlas` in js/three/aircraft.js has 32 registration slots given to whoever asks first: with a long lens 50-80 aircraft ask and the star aircraft's own registration goes missing (seen in the arrival shots `touch` and `tower`).
+   Give the slots to the aircraft that are largest on the screen (selected / followed aircraft always), stable from frame to frame (no flicker), and more slots if memory allows. Prove it on `touch` 96 and `tower` 70.
+2. The lower beacon of the 787 hangs just clear of the belly: seat it on the skin (check the 777, 737, A320 too).
+3. The 787's wheels do not turn (js/anim/wheelspin.js only knows models with their own gear): make the drawn gear's wheels roll with the ground speed and spin up at touchdown, as the 777's do.
+4. Seams through two cabin windows of the 787; stepped edge of the "U" of UNITED at close range (if the 787 lane has not solved them).
