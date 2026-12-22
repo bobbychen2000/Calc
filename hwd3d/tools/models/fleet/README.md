@@ -34,7 +34,7 @@ single with one call per part. There must never be a `types/__init__.py`: a pack
   schema is in the header of `lib/params.py`. A row with `value: null` and a `basis` line carries a fitted table or a modelling choice.
 - **Never committed:** readings digitised from manufacturer drawings (they stay in `out/` or `refs/cache/local/models/`). A committed table is our own fitted line, tagged inf.
 - **`ctx`:** `.att` (Attitude), `.fast`, `.out`, `.options`, `.use(call, stand_in)`: runs the stand-in while a library function is a stub and lists it; `.checks`: append rows of `lib/verify.py` that need the type's Body and
-  Wing (`movers_clear`, `surface_travel`, `gear_sweep`, `interior_inside`, `planform_area`); `.body`, `.root`: set them and the layouts are checked against the fuselage and the wing root.
+  Wing (`movers_clear`, `surface_travel`, `gear_sweep`, `interior_inside`, `planform_area`, `pane_bulges`); `.body`, `.root`: set them and the layouts are checked against the fuselage and the wing root.
 - **Result:** all parts in *parked* axes.
 
 ## Shapes: what to know before drawing one
@@ -162,6 +162,16 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `coarse.py` | `far_wing` cuts the same notch between chamfered elevators |
 | `pack/preview.mjs` | the paint cut halves an edge in both triangles beside it or in none: the specks of light on dark hulls were cracks of the preview, not rivet strips (those are left out of it) |
 
+**T1 again, after the second review, 2026-12-22**
+
+| file | change |
+|---|---|
+| `params.py` | **drafting helpers**: `sides(...)`, `bends(...)`, `ramp(...)`, `meet(...)`: outlines drawn from a few design numbers (a side = a place and a slope) instead of corner tables; `wing_from_print(mac, taper, ...)`: chords of a wing from printed figures |
+| `gear.py` | `fairing_lines(outline, radii, half, tail_r)`: `lines=` of `pant()` from a side view of straight sides; `pant`: a chamfered tail is flat and ends in one round edge (a strip 10 mm high stood out like a thorn). `tyre`: the tread rolls off the ground over 15-20 mm, spokes on both sides of the ends of the patch (kinks and a trapezoid before) |
+| `tail.py` | the foot of a rudder: its rear edge may start on the rudder's trailing edge higher up (`foot` outline carried up to where the two meet); a thin wedge follows it (a step of 28 mm before). The foot has the rudder's own section where they join |
+| `wing.py` `junction` | the edges of every fairing slope gently under the skin (2.5 mm out, 1 mm deep) instead of an upright wall of 0.7 mm, which overhung after packing and was lit from the wrong side: the dotted light hairline on dark paint |
+| `verify.py` | `pane_bulges(body, windshield)`: every water-line section of a windshield that lies in the body's skin must be convex (hollow under 0.5 mm) |
+
 What the pilot found, for the next types:
 
 - **Give `pant()` the free tyre** (`tyre_size=(free diameter, width)`), not twice the parked axle height: otherwise the crown of the tyre stands out of the top.
@@ -174,8 +184,13 @@ What the pilot found, for the next types:
 - `sheet.mjs <type> --src=<dir> --packed=<dir>` draws a type from its owner's own directories, without a second pack; a changed viewer or packer in out/fleet/wtP needs `--refresh` once.
 - Lay the outlines of the level model over the levelled drawings first (side, plan) and correct there; look at perspective pictures afterwards.
 - Let `flap` y1 and `aileron` y0 be the same number; the `gap` keywords make the slot.
-- **Outlines are readings too.** Digitised corner points turned into metres are still the maker's drawing (they sit on the grid they were read on). Commit straight sides, corner radii and round metric values that lie on the
-  picture, and say so in the basis line. Test: how many numbers fall on the reading grid? It must be chance.
+- **Outlines are readings too, and rounding them does not change that.** A corner table read from a drawing and moved to a 5 mm lattice is still the drawing (the second review compared it vertex by vertex: 1 to 5 mm).
+  Draw the outline instead, with the helpers of `lib/params.py`: printed sizes on printed stations where there are any (both doors of the C172 are the printed openings hung on the printed frames; its wing follows from the
+  printed mean chord, its leading edge and the taper), else straight sides with a slope in half degrees, radii, one arc. Then lay it on the picture and state how far it stays off. Aeroplanes are drawn this way themselves: five
+  to seven numbers met every outline of the C172 within 1 to 10 mm. Say in the basis line what was really done, with the method that was really used.
+- **Tyres**: the flattening follows from the printed pressure and the empty weight (`facts.json` `axle_main` of c172), not from half the rated load; about 12 mm on a light single, not 20.
+- **Windshields**: section exponents that dip and rise again under the pane make it hollow. Search for them with the water-line sections in view (`pane_bulges`); the drawn lower edge can be kept.
+- `glass_far` is set per type in `materials=` of `params.py`: render L1 and L2 at the switch and match the panes (c172: section 9 of its `FACTS.md`).
 - Paint fittings with the zone they sit on (`livery_side`, `livery_plan`), not `slot_upper`: that is a white blob on a dark hull.
 - After the last source change build, pack and test once more: the meta file names the hash of every source.
 
@@ -187,6 +202,16 @@ A1: `build.py`, `lib/{kernel,surf,params,body,glazing,wing,tail,coarse,livery,as
 ## Function list
 
 Docstrings hold the full specification. `kernel` (sections, outlines, `Bag`, `Part`, `Opening`, `soap_film`, `raised`), `params` and `assemble` are not repeated here. Arguments after those of the design are additions with defaults.
+
+**`lib/params.py`** (drafting only)
+
+```
+meet(a, b)
+sides(*lines)
+bends(*lines, start, end)
+ramp(line, into, r, start, n=9)
+wing_from_print(mac, taper, y_break, y_tip, tip=0.0)
+```
 
 **`lib/body.py`**
 
@@ -316,6 +341,7 @@ torque_links(p0, p1, reach, direction=(1.0, 0.0, 0.0), half=0.026, material='gea
 oleo_main(p_top, p_axle, r_cyl, r_piston, stroke_shown, links='aft', fairing=None, inset=0.1, material='gear_leg')
 oleo_nose(p_top, p_axle, fork='two', r_cyl=0.03, r_piston=0.021, stroke_shown=0.1, tyre_d=0.0, tyre_w=0.0, rim_d=0.0, twin=0.0, links='aft', pedal_deg=10.0, max_deg=None, damper=True, lamp=None, bar=None, trail=0.0, arm_side=-1, material='gear_leg', style=None, n=64, crown=0.03, link_lift=0.0, tuck=0.0, **wheel_kw)
 castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_deg=10.0, material='slot_upper', bow=0.0, max_deg=None, n=64, **wheel_kw)
+fairing_lines(outline, radii, half, tail_r=0.013)
 pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail='pointed', top=0.55, leg=None, split_z=None, material='livery_side', tyre_size=None, max_x=0.4, tail_w=None, gap=0.012, n_top=2.05, lines=None)
 main_leg(kind, trunnion, p_axle, tyre_d, tyre_w, rim_d, twin=0.0, knee=None, r=0.032, lamp=None, inset=None, stroke_shown=0.1, links='aft', r_piston=None, style='slotted', span=0.1, material='gear_leg', **kw)
 retract_leg(name, trunnion, axis, angle, leg, doors=(), braces=())
@@ -469,6 +495,7 @@ crossings(X, Y, cell=0.06)
 movers_clear(parts, P, depth=0.001)
 gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.004)
 interior_inside(parts, body, att, margin=0.0)
+pane_bulges(body, opening, limit=0.0005, step=0.025, n=1400)
 planform_area(wing, P)
 report(rows)
 failed(rows, allowed=None)

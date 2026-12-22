@@ -159,6 +159,22 @@ class Topology(unittest.TestCase):
                 if l['way'] == cw:
                     self.assertFalse(G['nodes'][l['a']]['kind'] == 'runway' or G['nodes'][l['b']]['kind'] == 'runway')
 
+    def test_lane_ends(self):
+        """round 7 iteration 3: a taxilane's dead end beside another taxi line is prolonged straight to it (conn:lane links): the tie-down lanes of the Green Ramp open onto the taxiway past their
+        west ends"""
+        lw = next(i for i, w in enumerate(G['ways']) if w['id'] == 'conn:lane'); J = G['checks']['lane_ends_joined']; W = {w['id']: i for i, w in enumerate(G['ways'])}
+        L = [l for l in G['links'] if l['way'] == lw]
+        self.assertEqual(len(L), len(J)); self.assertEqual(len(J), 6)
+        self.assertEqual(sum(1 for r in J if r['to_way'] == 'osm:way/490634605'), 4)
+        for l in L:
+            self.assertEqual(len(l['pts']), 2); self.assertLessEqual(l['len'], 45.0); self.assertIsNone(l['runway'])
+            ends = [n for n in (l['a'], l['b']) if any(k['way'] in (W[r['way']] for r in J) for k in G['links'] if n in (k['a'], k['b']) and k is not l)]
+            self.assertTrue(ends)
+            lane = next(k for k in G['links'] if k is not l and ends[0] in (k['a'], k['b']) and k['way'] in [W[r['way']] for r in J])
+            q = lane['pts'] if lane['b'] == ends[0] else lane['pts'][::-1]; p = l['pts'] if l['a'] == ends[0] else l['pts'][::-1]
+            a, b = (q[-1][0] - q[-2][0], q[-1][1] - q[-2][1]), (p[1][0] - p[0][0], p[1][1] - p[0][1])
+            self.assertGreater((a[0] * b[0] + a[1] * b[1]) / (math.hypot(*a) * math.hypot(*b)), 0.99)      # straight on
+
     def test_no_identity_strings(self):
         """D1: the graph is built from aggregated parking spots; no ICAO hex, registration or callsign may appear."""
         txt = json.dumps(G)

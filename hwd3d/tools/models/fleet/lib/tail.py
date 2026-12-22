@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 
 from .body import Body, cut, refine
-from .kernel import Bag, Part, grid_count, naca00, planar_cap
+from .kernel import Bag, Part, grid_count, grid_normals, grid_surface, naca00, planar_cap
 from .surf import Surf
 from .wing import Planform, Wing, junction, law                                     # noqa: F401  (Planform: re-exported)
 
@@ -36,7 +36,8 @@ def fin(pf, body=None, tip="round", tip_kw=None, fairing=None):
 
 def rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006):
     """Rudder of a fin between heights z0 and z1, hinge at chord share xh (one number or (at z0, at z1)); range = (-port, +starboard) deg; horn = dict(s, x) mass-balance
-    horn above s; foot = [(x, z)] outline of a foot that runs down behind the tail cone (its top edge on z0, listed any way round), or None.  Registered in the fin.
+    horn above s; foot = [(x, z)] outline of a foot that runs down behind the tail cone (listed any way round), or None: what of it lies above z0 matters only
+    for the rear edge, which may start on the trailing edge of the rudder higher up; carry it to where the two meet.  Registered in the fin.
     With a foot the fixed fin ends at the hinge line down to its first station: nothing of it is left inside the foot.
     -> Part 'rudder' (tab: fin.tab(rudder, ...))"""
     p = fin_.plain(z0, z1, xh, kind="rudder", range=range, horn=horn, corrugated=corrugated, gap=gap, root_open=foot is not None)
@@ -66,8 +67,12 @@ def _edges(outline, lo, hi, n=160):
     return z, 0.5 * (xf + xr) - 0.5 * w, 0.5 * (xf + xr) + 0.5 * w
 
 
+WEDGE = 0.060                     # what of the rudder's own trailing edge a foot that reaches further aft takes over (m)
+
+
 def _foot(fin_, z0, xh, outline, gap):
-    """Foot of a rudder below z0: the section of its lower end carried down inside the outline, rounded at the bottom."""
+    """Foot of a rudder below z0: the section of its lower end carried down inside the outline, rounded at the bottom.  Where the outline's rear edge goes on above z0 (it starts on the trailing edge
+    of the rudder and leaves it gradually) a thin wedge behind the trailing edge follows it up to the point where the two meet."""
     P = np.asarray(outline, float)
     zl = float(P[:, 1].min())
     z, xf, xr = _edges(P, zl + 1e-4, z0)
@@ -76,9 +81,17 @@ def _foot(fin_, z0, xh, outline, gap):
     H = 0.5 * float(af.thickness(x0)) * c                                    # half thickness at the hinge
     k = grid_count(33, 15)
     q = np.linspace(0, 1, 200)
-    # half thickness over the share u from the front edge to the rear one: a round nose, then the skin of the rudder
-    xs = x0 + (1 - x0) * q
-    prof = np.asarray(af._t(xs)) / float(af._t(np.array(x0)))
+    # half thickness over the share u from the front edge to the rear one, as it is at z0: a round nose, the skin of the rudder, straight on to the rear edge
+    le = lambda v: np.asarray(fin_.pf.point(v, 0.0, 0.0), float)[..., 0]
+    te = lambda v: np.asarray(fin_.pf.point(v, 1.0, 0.0), float)[..., 0]
+    skin = lambda v, x: np.asarray(fin_.pf.airfoil(v)._t(np.clip((x - le(v)) / float(fin_.pf.chord(v)), 0, 1))) * float(fin_.pf.chord(v))       # half thickness of the rudder at (x, height v)
+    x_ = xf[-1] + q * (xr[-1] - xf[-1])
+    xa = te(z0) - WEDGE
+    further = xr[-1] > te(z0) + 1e-3
+    prof = np.asarray(af._t(np.clip((x_ - le(z0)) / c, x0, 1))) / float(af._t(np.array(x0)))
+    if further:
+        ta = float(skin(z0, xa)) / float(af._t(np.array(x0))) / c
+        prof = np.where(x_ < xa, prof, ta * np.clip((xr[-1] - x_) / (xr[-1] - xa), 0, 1))
     r = min(0.5 * H / max((1 - x0) * c, 1e-3) * 2.0, 0.25)
     nose = np.sqrt(np.clip(1 - (1 - np.clip(q / r, 0, 1)) ** 2, 0, 1))
     prof = prof * nose
@@ -96,8 +109,39 @@ def _foot(fin_, z0, xh, outline, gap):
     if S.N(A([[0.5 * (zl + z0), 0.6]]))[0, 1] < 0:
         S.sign = -1.0
     zs = np.unique(np.r_[zl + R * (1 - np.cos(np.linspace(0, np.pi / 2, 9))), np.linspace(zl + R, z0 + gap, max(4, int((z0 - zl) / 0.05)))])
+    zs = np.unique(np.r_[zs, z[np.r_[False, np.abs(np.diff(xr, 2)) > 2e-4, False]][::3]])                   # rows where the rear edge turns
+    zs = zs[np.r_[True, np.diff(zs) > 4e-4]]
     ring = S.P(np.stack([np.full(2 * k - 1, zs[-1]), np.linspace(-1, 1, 2 * k - 1)], 1))                 # closed on top: a foot may reach further aft than the rudder above it
-    return Bag([(S.grid(zs, np.linspace(-1, 1, 2 * k - 1)), "livery_side"), (planar_cap(ring[:-1] if np.linalg.norm(ring[0] - ring[-1]) < 1e-6 else ring, (0, 0, 1.0)), "livery_side")])
+    out = Bag([(S.grid(zs, np.linspace(-1, 1, 2 * k - 1)), "livery_side"), (planar_cap(ring[:-1] if np.linalg.norm(ring[0] - ring[-1]) < 1e-6 else ring, (0, 0, 1.0)), "livery_side")])
+    if further and P[:, 1].max() > z0 + 0.02:
+        out.take(_wedge(fin_, P, z0, gap, te, skin, sx))
+    return out
+
+
+def _wedge(fin_, P, z0, gap, te, skin, sx):
+    """The part of a foot above z0: from WEDGE ahead of the rudder's trailing edge, on its skin, to the outline's rear edge; it sinks into the rudder where the two edges meet.  -> Bag"""
+    z, _, xr = _edges(P, z0 - 0.012, float(P[:, 1].max()) - 1e-4, 300)
+    d = xr - te(z)
+    k = np.nonzero(d <= 0)[0]
+    if not len(k):
+        raise ValueError(f"rudder: the rear edge of the foot stays {1000 * d.min():.0f} mm behind the trailing edge at the outline's top; carry the outline up to where the two meet")
+    z1 = float(np.interp(0.0, -d[k[0] - 1:k[0] + 1], z[k[0] - 1:k[0] + 1]))
+    u = np.r_[0.0, 0.02, np.linspace(0.04, 1.0, 9)]                                      # from the front edge to the rear one
+    rows = []
+    for v in np.linspace(z0 + gap - 0.012, z1, grid_count(9, 5)):
+        xa, xb = float(te(v)) - WEDGE, max(float(np.interp(v, z, xr)), float(te(v)))
+        out_ = np.clip((xb - float(te(v))) / 0.006, 0, 1)                                 # 0 at the meeting point: there all of it lies inside the skin
+        lift = np.where(u < 0.01, -0.0008, 0.0003 * out_ - 0.0003 * (1 - out_))
+        t = np.maximum(float(skin(v, xa)) * (1 - u) + 0.0006 * out_ * u + lift, 0.0)
+        rows.append(np.stack([np.stack([xa + u * (xb - xa), sx + s * t, np.full(len(u), v)], 1) for s in (1.0, -1.0)]))
+    V = np.array(rows)                                                                     # (heights, side, u, 3)
+    b = Bag()
+    for i in (0, 1):
+        N = grid_normals(V[:, i, 1:], False, False)                                        # the tucked-in front row takes the normals of the row behind it
+        m = grid_surface(V[:, i], N=np.concatenate([N[:, 1:2], N[:, 1:2], N[:, 1:]], 1))
+        b.add(m if (m.N[:, 1].mean() > 0) == (i == 0) else m.flipped(), "livery_side")
+    m = grid_surface(np.stack([V[:, 0, -1], V[:, 1, -1]], 1))                               # the rear edge, 1.2 mm thick
+    return b.add(m if m.N[:, 0].mean() > 0 else m.flipped(), "livery_side")
 
 
 # ------------------------------------------------------------------------------------------------ stabiliser, elevators

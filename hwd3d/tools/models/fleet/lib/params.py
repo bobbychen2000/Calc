@@ -282,6 +282,60 @@ def load_facts(path) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------------ drafting: outlines drawn from a few design numbers
+# A committed outline is a construction (sides with a place and a slope, radii, printed sizes), never a list of points read from somebody's drawing.  A line is (x, z, deg): a point on it and its
+# slope, 0 = along + x, 90 = along + z.  All return plain tuples; wrap them in Tab(..., 'inf', fact).
+def meet(a, b):
+    """Where two lines (x, z, deg) cross -> (x, z)."""
+    (x0, z0, p), (x1, z1, q) = ([float(v) for v in l_] for l_ in (a, b))
+    p, q = math.radians(p), math.radians(q)
+    d = math.sin(q - p)
+    if abs(d) < 1e-6:
+        raise ValueError(f"meet: {a} and {b} are parallel")
+    t = ((x1 - x0) * math.sin(q) - (z1 - z0) * math.cos(q)) / d
+    return (x0 + t * math.cos(p), z0 + t * math.sin(p))
+
+
+def sides(*lines):
+    """Corners of a closed outline from its straight sides, given in order round it: corner i lies where side i meets the next one.  -> ((x, z), ...); round them with Outline.poly(corners, radii)."""
+    return tuple(meet(lines[i], lines[(i + 1) % len(lines)]) for i in range(len(lines)))
+
+
+def bends(*lines, start, end):
+    """Open line through straight pieces (x, z, deg): from `start` on the first one to `end` on the last one; start, end = a value of x, or ('z', value).  -> ((x, z), ...)"""
+    def on(l_, v):
+        x, z, d = (float(q) for q in l_)
+        c, s = math.cos(math.radians(d)), math.sin(math.radians(d))
+        t = (float(v[1]) - z) / s if isinstance(v, tuple) else (float(v) - x) / c
+        return (x + t * c, z + t * s)
+    return (on(lines[0], start), *(meet(a, b) for a, b in zip(lines[:-1], lines[1:])), on(lines[-1], end))
+
+
+def ramp(line, into, r, start, n=9):
+    """A straight ramp that runs on an arc of radius r into another line (a dorsal fin into the fin's leading edge): line, into = (x, z, deg); start = its first x; n points on the arc.
+    -> ((x, z), ...) from the start to the point of contact on `into`"""
+    c = meet(line, into)
+    p, q = math.radians(float(line[2])), math.radians(float(into[2]))
+    t = float(r) * math.tan(0.5 * abs(q - p))
+    a, s = (c[0] - t * math.cos(p), c[1] - t * math.sin(p)), 1.0 if q > p else -1.0
+    m = (a[0] - s * float(r) * math.sin(p), a[1] + s * float(r) * math.cos(p))                # centre
+    arc = [p + (q - p) * i / (n - 1) for i in range(n)]
+    x0 = float(start)
+    return ((x0, float(line[1]) + (x0 - float(line[0])) * math.tan(p)), (0.5 * (x0 + a[0]), 0.5 * (float(line[1]) + (x0 - float(line[0])) * math.tan(p) + a[1])),
+            *((m[0] + s * float(r) * math.sin(w), m[1] - s * float(r) * math.cos(w)) for w in arc))
+
+
+def wing_from_print(mac, taper, y_break, y_tip, tip=0.0):
+    """Root chord of a wing with a constant centre part out to y_break and a straight taper to y_tip (both sides alike) whose mean aerodynamic chord is `mac`: taper = tip chord / root chord; tip = extra
+    span of the moulded tip at the tip chord.  -> (root chord, tip chord, area of both sides)"""
+    mac, taper, a, b = float(mac), float(taper), float(y_break), float(y_tip)
+    k = taper
+    A = a + 0.5 * (1 + k) * (b - a) + tip * k                                             # area and its moment of one side, in root chords
+    M = a + (b - a) * (1 + k + k * k) / 3 + tip * k * k
+    c = mac * A / M
+    return c, k * c, 2 * c * A
+
+
 # ------------------------------------------------------------------------------------------------ the types' own files
 def type_module(type_: str, module: str):
     """The Python file types/<type_>/<module>.py as a module (loaded once).  This is how one type uses another's functions:

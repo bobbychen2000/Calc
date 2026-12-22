@@ -52,6 +52,12 @@ def tyre(c, R, W, r_rim, axis=Y, grooves=(-0.29, 0.0, 0.29), squat=SQUAT, ground
     # deformation: along the spoke direction the ground lies at rg
     e1, e2 = ring_axes(a, (0, 0, -1.0))
     th = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    end = np.arccos(np.clip((c[2] - ground) / Rf, -1, 1)) if e1[2] < -0.99 else 0.0          # where the tread leaves the ground: spokes on both sides of the two ends of the patch
+    if end > 0.05:
+        extra = np.r_[end * A([0.72, 0.86, 0.95, 1.04, 1.14, 1.28, 1.46]), -end * A([0.72, 0.86, 0.95, 1.04, 1.14, 1.28, 1.46])] % (2 * np.pi)
+        th = th[np.min(np.abs((th[:, None] - extra[None] + np.pi) % (2 * np.pi) - np.pi), 1) > 0.07 * end]
+        th = np.sort(np.r_[th, extra])
+        n = len(th)
     er = np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2
     down = -er[:, 2]
     rg = np.where(down > 0.15, (c[2] - ground) / np.maximum(down, 0.15), 9.9)
@@ -63,7 +69,7 @@ def tyre(c, R, W, r_rim, axis=Y, grooves=(-0.29, 0.0, 0.29), squat=SQUAT, ground
         x = np.clip((Q - r_rim) / np.maximum(H, 1e-3), 0, 1) * 0.90
         S2 = S * (1 + 0.50 * dl / h0 * np.sin(np.pi * x) ** 1.5)
         q = r_rim + (Q - r_rim) * (1 - 0.35 * dl / h0 * np.clip((Rf - Q) / h0, 0, 1))    # the wall settles a little
-        kb = np.clip(0.30 * dl, 1e-5, 0.012)
+        kb = np.where(rg < 9.0, np.clip(0.30 * squat, 1e-5, 0.012), 1e-5)                 # the tread rolls off the ground over 15-20 mm, no kink at the ends of the patch
         h = np.maximum(kb - np.abs(q - rg), 0) / kb
         q = np.minimum(q, rg) - h * h * kb * 0.25 - depth
         P = c + S2[..., None] * a + q[..., None] * er[None]
@@ -512,6 +518,33 @@ def castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_d
 
 
 # ------------------------------------------------------------------------------------------------ wheel fairing
+def fairing_lines(outline, radii, half, tail_r=0.013):
+    """lines= of pant() for a wheel fairing drawn as a side view of straight sides: outline = its corners in metres from the axle, front to rear over the top and back below (params.sides()), radii = one per
+    corner: a large one makes a fair curve, a small one (under 3 cm) a crease; the front corner needs one; the rearmost corner is the apex of the tail, closed with the radius tail_r.
+    half = [(share of the length, half width)].  -> dict(crown, keel, half, corners, apex)"""
+    C, R = A(outline), A(radii)
+    i, j = int(C[:, 0].argmin()), int(C[:, 0].argmax())
+    sharp = (R < 0.03) & (np.arange(len(C)) != i)
+    ring = Outline.poly(C, np.where(sharp, 0.0, R), 24).pts
+    ring = np.roll(ring, -int(ring[:, 0].argmin()), 0)
+    ring = np.vstack([ring, ring[:1]])
+    k = int(ring[:, 0].argmax())
+    two = sorted((ring[:k + 1], ring[k:][::-1]), key=lambda q: -q[:, 1].mean())            # crown, keel: from the nose to the apex
+    x0, apex = float(ring[0, 0]), C[j]
+    a = [np.arctan2(*(np.abs(C[(j + d) % len(C)] - apex))[::-1]) for d in (-1, 1)]         # steepness of the two chamfers
+    x1 = float(apex[0]) - tail_r * np.tan(0.5 * (np.pi - a[0] - a[1])) * 0.5 * (np.cos(a[0]) + np.cos(a[1]))
+    out = {}
+    corners = {}
+    for name, q in zip(("crown", "keel"), two):
+        on = [float(c[0]) for c, s_ in zip(C, sharp) if s_ and c[0] < x1 - 1e-6 and np.min(np.hypot(*(q - c).T)) < 1e-6]
+        x = np.unique(np.r_[x0 + (x1 - x0) * (1 - np.cos(np.linspace(0, np.pi / 2, 20))), on])
+        x = x[np.r_[True, np.diff(x) > 1e-3]]
+        out[name], corners[name] = np.stack([x, np.interp(x, *q.T)], 1), tuple(sorted(on))
+    h = A(half)
+    x = x0 + h[:, 0] * (x1 - x0)
+    return dict(out, half=np.stack([x, h[:, 1]], 1), corners=corners, apex=tuple(apex))
+
+
 def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.55, leg=None, split_z=None, material="livery_side", tyre_size=None, max_x=0.40, tail_w=None, gap=0.012, n_top=2.05, lines=None):
     """Wheel fairing round a wheel as a Body, so that it carries the livery: length L, width W, height H (m); lower edge cut_z above the ground, open over the tyre with an inner
     reveal; nose_x = share of L ahead of the axle; tail 'pointed' | 'blunt'; top = share of H above the axle; leg = (r_fore, r_side) hole for the leg on top or None; split_z = height of the
@@ -520,7 +553,8 @@ def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.5
       n_top      exponent of the upper half's section (2 = ellipse, 2.5 = squarer);  max_x = share of L where it is thickest;  tail_w = share of the thickness left at the tail (None: 0.45 blunt, 0.03 pointed)
       lines      dict(crown=[(dx, dz)], keel=[(dx, dz)], half=[(dx, w)], corners=dict(crown=(dx, ...), keel=(dx, ...))): the fairing's own side view and half widths in metres from the axle, front to rear,
                  in place of L, W, H, nose_x, top, tail and max_x (a chamfered tail, a straight ramp in front); corners = where a line bends sharply.  Crown and keel meet at the front; behind, what is left
-                 between them is closed by a flat end.  cut_z = height of the keel over the ground at the axle
+                 between them is closed by a flat end, or, with apex = (dx, dz) where the two would meet, by a round edge tangent to both.  fairing_lines() makes the dict from a drawing of straight sides.
+                 cut_z = height of the keel over the ground at the axle
     A tyre that would stand out of the fairing raises ValueError with the missing millimetres.
     -> (Bag, Body in parked axes built about y = 0: a main wheel's fairing lies at y + p_axle[1])"""
     from .body import Body
@@ -552,7 +586,15 @@ def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.5
         up, lo = np.interp(x, *q_["crown"].T), np.interp(x, *q_["keel"].T)
         cr = {n_: tuple(X[0] + float(v) for v in w_) for n_, w_ in dict(lines.get("corners", {})).items()}
         deep = np.clip((up - lo) / float((up - lo).max()), 0, 1)
-        B = Body(crown=q_["crown"], keel=q_["keel"], half=q_["half"], zmw=list(zip(x, 0.52 * up + 0.48 * lo)), n_top=n_top, n_bot=list(zip(x, 2.4 + 6.0 * deep ** 2)), creases=dict(cr, zmw=tuple(sorted({v for w_ in cr.values() for v in w_}))), ends=("tip", "open"))
+        cr["zmw"] = tuple(sorted({v for w_ in cr.values() for v in w_}))
+        nt, nb = [(x0, n_top), (x1, n_top)], list(zip(x, 2.4 + 6.0 * deep ** 2))
+        if lines.get("apex") is not None and all(cr.get(n_) for n_ in ("crown", "keel")):    # a chamfer cuts the body off in a plane: its sections keep the full width, their corners grow sharp towards the edge
+            a, b_ = cr["crown"][-1], cr["keel"][-1]
+            nt = [(x0, n_top), (a, n_top), (0.5 * (a + x1), 2.6 * n_top), (x1, 16.0)]
+            at = float(np.interp(b_, *A(nb).T))
+            nb = [v for v in nb if v[0] < b_ - 1e-6] + [(b_, at), (0.5 * (b_ + x1), 0.5 * (at + 16.0)), (x1, 16.0)]
+            cr["n_top"], cr["n_bot"] = (a,), (b_,)
+        B = Body(crown=q_["crown"], keel=q_["keel"], half=q_["half"], zmw=list(zip(x, 0.52 * up + 0.48 * lo)), n_top=nt, n_bot=nb, creases=cr, ends=("tip", "open"))
     B = B if lines else Body(crown=list(zip(x, crown)), keel=list(zip(x, keel)), half=list(zip(x, 0.5 * W * shape)), zmw=list(zip(x, np.maximum(zc, keel + 0.25 * (crown - keel)))), n_top=n_top,
              n_bot=list(zip(x, 2.1 + 1.6 * flat)), ends=("tip", "open" if blunt else "tip"))
     td, twd = tyre_size or (2.05 * X[2], 0.62 * W)
@@ -593,9 +635,16 @@ def pant(p_axle, L, W, H, cut_z, step=0.02, nose_x=0.42, tail="pointed", top=0.5
         r = B.section(np.full(48, x1), np.arange(48) / 48)
         c = r.mean(0)
         rr = [c + (r - c) * f + [dx, 0, 0] for f, dx in ((1.0, 0.0), (0.985, 0.0035), (0.95, 0.005), (0.5, 0.006))]                    # softly rounded edge
+        if lines and lines.get("apex") is not None:                                          # two chamfers that meet: one round edge, a parabola tangent to both (a flat strip stood out like a thorn)
+            az, up, lo = X[2] + float(lines["apex"][1]), float(B.z_top(x1)), float(B.z_bot(x1))
+            dx, c = X[0] + float(lines["apex"][0]) - x1, A([x1, 0.0, 0.25 * (up + lo) + 0.5 * az])
+            rr = []
+            for s_ in np.linspace(0, 0.42, 5):                                                # s_ = 0.5: the edge itself, dx / 2 behind the last section; closed flat just before it
+                f = lambda e: ((1 - s_) ** 2 * e + 2 * s_ * (1 - s_) * az + s_ * s_ * (lo if e == up else up) - c[2]) / (e - c[2])
+                rr.append(np.stack([np.full(len(r), x1 + 2 * s_ * (1 - s_) * dx), r[:, 1] * (1 - 0.02 * s_), c[2] + (r[:, 2] - c[2]) * np.where(r[:, 2] > c[2], f(up), f(lo))], 1))
         b.add(surface(A(rr), True, (1, 0, 0)), material).add(fan(rr[-1], (1, 0, 0)), material)
     if split_z is not None:
-        xs = np.linspace(x0, x1 if not lines else min([x1, *(v for w_ in cr.values() for v in w_ if v > X[0])]), 4000)          # not round a chamfered tail
+        xs = np.linspace(x0, x1 if not lines else min([x1, *(v for n_ in ('crown', 'keel') for v in cr.get(n_, ()) if v > X[0])]), 4000)          # not round a chamfered tail
         on = xs[B.side_y(xs, np.full(4000, split_z)) > 1e-4]
         xs = on[0] + 2e-4 + (on[-1] - on[0] - 4e-4) * np.linspace(0, 1, 160) ** 2 if len(on) else on
         for sg in (-1, 1) if len(on) else ():

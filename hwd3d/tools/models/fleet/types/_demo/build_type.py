@@ -80,11 +80,11 @@ def make_tail(P, ctx, b):
     tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder)), corrugated=bead, foot=q.foot)
     H = tail.stabiliser(wing.Planform(q.stab, [(0, naca4c(0, 0, float(q.t_stab)))]), body=b, fairing=dict(foot=q.root[0], height=q.root[1]))
     y0, y1, xt = q.elevator_tab
-    el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), corrugated=bead, tab=dict(y0=y0, y1=y1, xt=xt, gearing=0.0, range=q.tab_range))
+    el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), corrugated=bead, tab=dict(y0=y0, y1=y1, xt=xt, gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
     parts = F.build() + H.build()[:1] + el + [tail.dorsal(b, F, q.dorsal)]
     by = {p.id: p for p in parts}
     top = F.pf.point(F.pf.s1, 0.30, 0.0)
-    by["fin"].take(details.beacon(top + [0, 0, 0.028], (0, 0, 1), "beaconTop", src=SRC))
+    by["fin"].take(details.beacon(top + [-0.02, 0, 0.028], (0, 0, 1), "beaconTop", src=SRC))
     by["rudder"].take(details.nav_lamp(F.pf.point(1.72, 1.0, 0.0), (1, 0, 0), "tail", src=SRC))
     for k in (0.55, 0.8):                                                                              # on the surface that moves, not on the airframe
         w = details.wick(H.pf.point(1.60 * k, 1.0, 0.0))
@@ -103,7 +103,7 @@ def make_nose(P, ctx, b):
         y, z, hy, hz, r = q.inlets[0]
         x, ye, ze, re, L = q.exhaust
         return prop.cowling(b, inlets=[Outline.rrect(s * y, z, hy, hz, r) for s in (-1, 1)], exhaust=[dict(p=(x, ye, ze), d=(0.35, 0.0, -1.0), r=re, L=L)], louvres=[dict(x=1.35, z=1.0, side=s, n=6, size=(0.08, 0.006),
-                            pitch=0.02) for s in (-1, 1)], spinner_r=float(q.spinner[0]) + 0.01, spinner_x=float(hub[0] + q.spinner[2]) + 0.006, split_z=float(q.split_z), x_back=float(q.cowl_end), step=0.06, around=120)
+                            pitch=0.02) for s in (-1, 1)], spinner_r=float(q.spinner[0]) + 0.01, spinner_x=float(hub[0] + q.spinner[2]) + 0.006, spinner_z=float(hub[2]), split_z=float(q.split_z), x_back=float(q.cowl_end), step=0.06, around=120)
 
     def flat_front():
         return [new_part("cowling").add(b.cap(0), "livery_side").add(b.skin(x1=q.cowl_end, around=120)["skin"], "livery_side")]
@@ -214,7 +214,7 @@ def build(P, ctx):
     fit.take(details.antenna_blade(*b.on_belly(3.6, 0.0), h=0.12, chord=0.09))
     parts += [fit] + make_far(P, ctx, b, W, F, H, panes, dorsal, rotor_on)
     out = ctx.att.pose(parts) + legs + doors                          # the airframe is posed, the gear is built where it stands
-    ctx.checks += verify.surface_travel(out, P, b, ctx.att) + verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, bay)]) + verify.interior_inside(out, b, ctx.att) + verify.planform_area(W, P)
+    ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, bay)]) + verify.interior_inside(out, b, ctx.att) + verify.planform_area(W, P)
     return out
 
 
