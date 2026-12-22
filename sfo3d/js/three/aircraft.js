@@ -28,6 +28,7 @@ import { m4 } from '../math.js';
 import { linearLivery, rotAxisAbout } from '../aircraft/fleet.js';
 import { brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
 import { tipDeviceData } from '../aircraft/model.js';
+import { HL_ROW, HL_STEPS } from '../aircraft/highlift.js';
 import { geometryOf, geometryFromData, textureOf } from './convert.js';
 import { hash12, hash13, facingNormalView, lampK } from './tsl/common.js';
 import { groundBounce } from './tsl/ground_bounce.js';   // local ground albedo for the light from below (env-10)
@@ -53,7 +54,7 @@ const topCoat = (cc, glass) => {
 };
 
 // ---------------------------------------------------------------- imported models (ACR_FS)
-function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = false) {
+function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = false, flapRig = null) {
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide, clearcoat: 1 });
   const uTop = ou('top', V3()), uBelly = ou('belly', V3()), uTail = ou('tail', V3()), uEng = ou('eng', V3()), uStripe = ou('stripe', V4());
   const uBellyLine = ou('bellyLine', 0), uDirt = ou('dirt', 0.3), uFus = ou('fus', V4()), uFusB = ou('fusB', V4()), uLights = ou('lights', 0), uGearUp = ou('gearUp', 0), uSel = ou('sel', 0), uNoCabin = ou('noCabin', 0);
@@ -110,6 +111,18 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
         const ny = n.y, nz = n.z; n.assign(vec3(n.x, c.mul(ny).sub(s.mul(nz)), s.mul(ny).add(c.mul(nz))));
       });
     });
+    // flaps, slats, spoilers (js/aircraft/highlift.js: surface number in the fraction of extra.x, table of HL_ROW vec4 per
+    // surface: hinge point + spoiler angle, axis, then angle and shift at each of 17 settings; hlMove is the same arithmetic)
+    if (flapRig) {
+      const F = ext.x.sub(zone), sid = mod(floor(F.mul(2000.0).add(0.5)), 100.0), uF = ou('flaps', 0), uS = ou('spoil', 0);
+      const HL = TSL.uniformArray(Array.from({ length: flapRig.n * HL_ROW }, (_, i) => new THREE.Vector4().fromArray(flapRig.data, i * 4)), 'vec4');
+      If(gearZ.not().and(F.greaterThan(0.02)).and(sid.greaterThan(0.5)).and(uF.greaterThan(0.0005).or(uS.greaterThan(0.0005))), () => {
+        const o = TSL.int(sid).sub(1).mul(HL_ROW).toVar(), f = clamp(uF, 0.0, 1.0).mul(HL_STEPS), k = min(floor(f), HL_STEPS - 1);
+        const H = HL.element(o), A = HL.element(o.add(1)).xyz, r = o.add(TSL.int(k)).toVar(); const q = mix(HL.element(r.add(2)), HL.element(r.add(3)), f.sub(k)).toVar();
+        const a = q.x.add(H.w.mul(uS)), c = TSL.cos(a), s = TSL.sin(a); const turn = (v) => v.mul(c).add(TSL.cross(A, v).mul(s)).add(A.mul(dot(A, v).mul(float(1.0).sub(c))));
+        const d = p.sub(H.xyz).toVar(); p.assign(turn(d).add(H.xyz).add(vec3(q.y, q.z, 0.0))); const m0 = n.toVar(); n.assign(turn(m0));
+      });
+    }
     If(uGearUp.greaterThan(0.5).and(gearZ).and(leg.notEqual(4)).and(leg.notEqual(7)).and(leg.notEqual(8)), () => { p.assign(vec3(0)); });
     TSL.normalLocal.assign(n);
     // motion vectors: the deformation counts as static (else every gear pixel reports its whole swing offset as velocity
@@ -325,7 +338,7 @@ function realU(ac, U, LU) {
   v3('top', LU.uLivTop); v3('belly', LU.uLivBelly); v3('tail', LU.uLivTail); v3('tail2', LU.uLivTail2); v3('eng', LU.uLivEngine); v4('stripe', LU.uLivStripe);
   U.bellyLine = LU.uBellyLine; U.tailStyle = LU.uTailStyle; U.dirt = LU.uDirt; U.noCabin = LU.uNoCabin ? 1 : 0;
   v4('fus', LU.uFus); v4('fusB', LU.uFusB); U.lights = LU.uLights; U.gearUp = LU.uGearUp; U.sel = LU.uSel || 0;
-  U.gearT = LU.uGearT || 0; v4('gearRig', LU.uGearRig || [0, 0, 0, 0]); v4('gearB', LU.uGearB || [0, 0, 0, 0]);
+  U.flaps = LU.uFlaps || 0; U.spoil = LU.uSpoil || 0; U.gearT = LU.uGearT || 0; v4('gearRig', LU.uGearRig || [0, 0, 0, 0]); v4('gearB', LU.uGearB || [0, 0, 0, 0]);
 }
 // (an older LiveAircraft without realUniforms: the round-1 copy)
 function realUFallback(ac, U) {
@@ -494,12 +507,12 @@ export class AircraftRenderer {
   // (js/aircraft/liveries.js neutralTextureFor: the type's own window row, no titles) is drawn like the model's atlas,
   // with the brand's colours by zone (ACR_FS uLivTex = 0); a brand bake is the paint itself (uLivTex = 1).
   materialsFor(model, livTex, neutral = false) {
-    const key = model.key + (livTex ? ':' + livTex.uuid + (neutral ? ':n' : '') : '');
+    const key = model.key + (model.flapRig ? '#' + model.flapRig.id : '') + (livTex ? ':' + livTex.uuid + (neutral ? ':n' : '') : '');
     let mats = this.realMats.get(key); if (mats) return mats;
     mats = model.draws.map(d => {
       const t = d.tex >= 0 && d.U.uAlbedo ? textureOf(d.U.uAlbedo, { anisotropy: 8, colorSpace: THREE.SRGBColorSpace }) : null; if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
       const useLiv = !!(livTex && d.atlas);
-      return realMaterial(useLiv ? livTex : t, useLiv && !neutral, !!d.atlas, !!(this.wheels && this.geometryFor(model).attributes.wheel), !!(this.fans && this.geometryFor(model).attributes.fan));
+      return realMaterial(useLiv ? livTex : t, useLiv && !neutral, !!d.atlas, !!(this.wheels && this.geometryFor(model).attributes.wheel), !!(this.fans && this.geometryFor(model).attributes.fan), model.flapRig || null);
     });
     mats.livTex = livTex; this.realMats.set(key, mats); return mats;
   }

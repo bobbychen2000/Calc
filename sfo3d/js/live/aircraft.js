@@ -112,6 +112,8 @@ export class LiveAircraft extends Aircraft {
     // start / stop; the pivots of the legs in model units
     const gr = this.model.gearRig, gt = gr ? Math.min(1, Math.max(0, 1 - this.gear)) : 0;
     U.uGearT = gt * gt * (3 - 2 * gt); U.uGearRig = gr ? gr.slice(0, 4) : [0, 0, 0, 0]; U.uGearB = gr ? gr.slice(4, 8) : [0, 0, 0, 0];
+    // high-lift devices and ground spoilers of the model's own wing (js/aircraft/highlift.js): 0 = clean, 1 = full travel
+    U.uFlaps = this.model.flapRig ? Math.min(1, Math.max(0, this.flaps || 0)) : 0; U.uSpoil = this.model.flapRig ? Math.min(1, Math.max(0, this.spoilers || 0)) : 0;
     return U;
   }
   // freighter (lookup.js isFreighter): cargo brand, all-cargo operator, cargo-only type of the operator, or the database
