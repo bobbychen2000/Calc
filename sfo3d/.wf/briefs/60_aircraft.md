@@ -74,3 +74,5 @@ Before / after at the same camera, looked at full size. Existing checks stay gre
    `check_dims.py`, `test_gear_rig`, `dock_check`, `skin_check`, `qa_stance` before and after; a picture from above of the 787-9, -10, 777-300ER and 737-700.
 6. **Colour of the 787's tips.** Item 3 of the 787 list above ("one clean blue / white paint edge") was wrong. The arrival session saw three photographs of United 787-9s with tips in the wing's own colour. Paint them unpainted
    (`bare_tips` in `tools/liveries/{paint,liveries}.py` of the same patch), United's 787s only, and correct the note in `docs/research/liveries.md` (line 166-177). 777-300ER: see the note below, if there is one; without one, leave it as it is.
+7. **N2639U wears the older Globe livery** (photograph of 24 May 2026; `75_globe_livery.md`). A separate session paints it on branch `wf/ua-globe` (based on `wf/hero-777`). Do not do it yourself and do not merge that branch: the main session merges it after you.
+   So leave the 777-300ER's blue tips of the 2019 livery as they are; for the film's aircraft the question is settled (light grey tips).
