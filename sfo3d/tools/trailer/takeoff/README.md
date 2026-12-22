@@ -14,7 +14,7 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `events.mjs` | definitions of roll start, rotation, lift-off, gear up, touchdown ... |
 | `check_cameras.mjs`, `hull.mjs` | the camera gate |
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
-| `estimate.mjs` | hours and disk from measured costs |
+| `estimate.mjs` | hours and disk from measured costs, shot by shot: from the shot's own chunks at that size, scaled from its animatic, or from the other shots (it says which) |
 | `compare.mjs` | two renders of the same frames: poses and pixels |
 | `test/` | `determinism.json` (three legal test shots), `arrival.json` (the other film's aircraft: the tools must not assume the take-off), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
 
@@ -102,7 +102,8 @@ exact sub-frame time (no millisecond clock).
 
 Exposure is fixed per shot or `ev_group` (cuts between shots of one group do not jump). `light` fixes the sun and sky of a shot to one
 instant (time-lapse shots without flicker). Without it sun, sky and weather are those of the shot's first second, in a shot that covers more than a minute those
-of each of its minutes: the app itself takes them anew every thirty draws, and the light would depend on what the session had drawn before. Strobes and beacons
+of each of its minutes, and so are the clouds in the light from the sky: the app takes them anew every thirty draws and with the clouds of the draw before, and the
+ground of a still was up to 7 % brighter or darker depending on what the session had drawn before it. Strobes and beacons
 are averaged over the time since the sub-frame before.
 
 Reading a picture back does not hold up the page: it goes on with the next sub-frame while the picture is on its way, so a frame is written one turn after it was

@@ -128,6 +128,9 @@
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
     if (!F.noGpu) F.left = 0;
+    // (shadow cascades: js/three/engine.js setCamera sizes them anew when their distances change, not when the lens does: in a zoom they keep the lens
+    // of the first frame of the session. Here every draw sizes them.)
+    if (E) E._splitKey = null;
     // (strobes and beacons are averaged over the time since the picture before, js/env/aircraft_lights.js: that is the sub-frame before, not the
     // dry run; at a cut, one sub-frame of a 24-frame film. What another shot left behind must not count.)
     if (!F.noGpu) { const d = T - (F.lastT ?? -1e9); F.L.setLightFrame((d > 1e-6 && d < 0.25 ? F.lastT : T - 1 / 48) + 1000); if (d !== 0) F.lastT = T; }
@@ -271,9 +274,11 @@
   F.gc = () => { if (window.gc) window.gc(); };
   // Sun, sky, weather and the runways in use are those of film time Tenv until the next call: the app takes them again every thirty draws, so
   // the light of a picture would depend on what else the session had drawn. (film.mjs: the start of the shot, in a long one of its minute.)
+  // The light from the sky (image-based) is made from the sky with its clouds, where they were at the draw before: 42 dB between one still alone and
+  // after another shot. Here the clouds are those of Tenv.
   F.light = async (iso, ev, Tenv = null) => {
-    const E = S.envCore; if (!F._env) { const up = E.update.bind(E); F._env = {}; E.update = (now, flow) => (F._env.now ? up(F._env.now, F._env.flow) : up(now, flow)); }
-    const now = Tenv == null ? vnow : (Tenv + B.F0) * 1000 + D; F._env = { now, flow: S.traffic.events ? F.G.runwayConfig(S.traffic.events, S.traffic.displayTime(now)) : null };
+    const E = S.envCore; if (!F._env) { const up = E.update.bind(E); F._env = {}; const k = S.R.sky, rs = k && k.renderSky.bind(k); if (k) k.renderSky = (r) => { S.R.time.value = F._env.sim; return rs(r); }; E.update = (now, flow) => (F._env.now ? up(F._env.now, F._env.flow) : up(now, flow)); }
+    const now = Tenv == null ? vnow : (Tenv + B.F0) * 1000 + D; F._env = { now, sim: (now - D) / 1000 - B.F0 + 1000, flow: S.traffic.events ? F.G.runwayConfig(S.traffic.events, S.traffic.displayTime(now)) : null };
     E.clock.overrideT = iso ? Real.Date.parse(iso) : null; S.applyEnv(now, true);
     const R = S.R; R.fixedEV = ev == null ? null : ev; R.pinPre = ev == null ? null : F.X.preExposure(0, F.X.exposureForEV(ev) * (R.exposureScale || 1));
   };
