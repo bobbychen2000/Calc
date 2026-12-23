@@ -154,6 +154,7 @@ every chunk logs a digest of the state of all aircraft and bridges; equal frames
 `browser.mjs` serves a patched copy of the vendored three.js to the film page only (`filmThree`; the file in the repository is not touched, and the patch stops with an
 error if three.js changes): even averaging after a cut, a sharper history filter, motion vectors in half floats, motion vectors of meshes with several materials,
 and one shader program for equal materials (memory of the graphics process at a gate 3.3 GB instead of 6.8 GB before the first picture, 4.3 instead of 11 GB while rendering).
+Two leaks ended the sessions of wide shots until 23 Dec: thinned aircraft were stored by the model's name, so variants of one model (737-700, -800, MAX) replaced each other in every draw, 40 MB a draw; and the browser keeps every uploaded picture until the worker that sent it ends, 14 MB a sub-frame at 1440p. Now a session of the widest shot stays at 11.9 GB at 2560x1440.
 
 Events (`events.mjs`; T in `probe.json`): `push roll rotate liftoff gear_move gear_up gear_out gear_down touchdown park`. A `marks` or `labels` entry names one; `verify.mjs`
 finds it again in the rendered frames.
