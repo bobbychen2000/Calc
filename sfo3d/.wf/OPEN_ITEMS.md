@@ -27,7 +27,7 @@ and promises is being put together and replaces the short state notes here. The 
 | A321 flaps 33 deg, sources say 36 and 25 | left out | waits for a second source; in no close shot |
 | No aft flap on 747, 757, 767 | left out | parked aircraft with flaps up |
 | Flap-track fairings do not tip down with the flaps | fix round | decide there: visible on the 777 in `u2_liftoff`, `u3_heli`, on the 787 in `wing`, `touch` |
-| Main gear bays without pipes or structure, belly doors like thin bent sheets | left out | owner, 23 Dec 03:45Z: "No need to flesh out the pipes under the gear bay when it's open. Good enough." The corrected motion (`wf/gear`) is in the scene and stays as it is |
+| Main gear bays without pipes or structure, belly doors like thin bent sheets | left out | owner, 23 Dec 03:43Z: "No need to flesh out the pipes under the gear bay when it's open. Good enough." The corrected motion (`wf/gear`) is in the scene and stays as it is |
 | Rigid legs in the air on all other types | left out | no other airplane is close while in the air; closing list |
 | Standing 777's front tyres 8.8 mm deep in the ground | left out | below what a picture shows |
 
