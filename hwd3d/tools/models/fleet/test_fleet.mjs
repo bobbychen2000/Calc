@@ -3,7 +3,7 @@
 //   no type          every type installed in js/aircraft/models/fleet/      `_demo`, `c172`, ...: the packed pair in --dir
 //   --dir=<dir>      where the packed files are (default: out/fleet/pack, then js/aircraft/models/fleet)
 //   (controls: also every mover against every other part, triangle by triangle: moversCheck)
-//   --only=<a,b>     sections: facts, frame, controls, ground, gear, closed, gaps, levels, budget, lamps, provenance, privacy, app
+//   --only=<a,b>     sections: facts, frame, controls, ground, gear, closed, gaps, levels, budget, lamps, paint, provenance, privacy, app
 //   --grid=0.005     metres between two rays of the closed and outline tests (default 5 mm, coarser when a picture would pass 9 million rays; L3 20 mm)
 //   --quick          closed surfaces and outlines at rest only, 10 mm           --deep     every level closed in every drawn pose; packs the builder's file again and compares the bytes
 //   --selftest       damages the model on purpose (a hole, a flipped patch, a nose wheel merged into the body, a sunk tyre ...) and fails unless every fault is found
@@ -156,19 +156,24 @@ function gear(t) {
 
 /** The walls inside the gaps between a surface that moves and what it is hinged to (a wall: 0.8 to 15 mm along its normal stands another part, everything at rest) must be dark in L0 and L1: the baked ambient
  *  light of nine tenths of their area at most 0.45, and never as bright as the skin around; and all but the upper side of a flap's nose are shaded facing down, so that the sun, whose shadow map is far too coarse for such a
- *  gap, does not light them (pack/levels.mjs gapWalls; seen from below they were white lines beside a grey skin). */
+ *  gap, does not light them (pack/levels.mjs gapWalls; seen from below they were white lines beside a grey skin).
+ *  turned: share of the walls (the bay of a flap and the fixed side of the others too) that are shaded more than 60 degrees away from the way they face, those that face up left out: they come into the open when
+ *  the flap goes down, and are black where the shading normal looks away from the eye. */
 export function gapLight(m) {
-  const SURF = new Set(['flap', 'aileron', 'elevator', 'rudder', 'tab', 'spoiler', 'trim']), hinged = (p) => p && !p.extras.detail && chainHas(m, p, x => SURF.has(kindOf(x))), ok = (mt) => !isStrip(mt.name) && !/^(light_|lens)/.test(mt.name);
+  const SURF = new Set(['flap', 'aileron', 'elevator', 'rudder', 'tab', 'spoiler', 'trim']), hinged = (p) => p && !p.extras.detail && chainHas(m, p, x => SURF.has(kindOf(x))), ok = (mt) => !isStrip(mt.name) && !/^(light_|lens)/.test(mt.name); let faces = 0, away = 0;
   const all = posedTriangles(m, {}, { sel: solid(p => !p || p.group !== 'Interior') }), tree = bvhBuild(Float32Array.from(all.T)), owner = all.grp, W = [], S = [];
-  for (const g of m.groups) { const p = g.part >= 0 ? m.parts[g.part] : null, d = g.opaque; if (!d || !hinged(p) || g.show === 'air') continue; const gi = m.groups.indexOf(g);
+  for (const g of m.groups) { const p = g.part >= 0 ? m.parts[g.part] : null, d = g.opaque, own = hinged(p); if (!d || g.show === 'air' || (!own && (g.mover >= 0 || (p && p.group === 'Interior')))) continue; const gi = m.groups.indexOf(g);
     for (let t = 0; t < d.idx.length; t += 3) { const V = [0, 1, 2].map(c => d.idx[t + c]); if (!ok(m.materials[d.mat[V[0]]])) continue; const [a, b, c] = V.map(v => [d.pos[v * 3], d.pos[v * 3 + 1], d.pos[v * 3 + 2]]), u = b.map((q, k) => q - a[k]), w = c.map((q, k) => q - a[k]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n); if (l < 1e-9) continue;
-      const q = n.map(v => v / l), o = a.map((v, k) => (v + b[k] + c[k]) / 3 + q[k] * 2e-4), h = bvhFirst(tree, ...o, ...q, 6e-4, 0.015), ao = V.reduce((s, v) => s + d.ao[v * 2], 0) / 765; if (h >= 0 && owner[BVH_HIT[0]] !== gi) W.push([l / 2, ao, p.id, /^flap/.test(p.id) && Math.abs(q[2]) < 0.7 && q[1] > 0.1 ? null : V.reduce((s, v) => s + d.nrm[v * 3 + 1], 0) / 3]); else if (h < 0) S.push([l / 2, ao]); } }
+      const q = n.map(v => v / l), o = a.map((v, k) => (v + b[k] + c[k]) / 3 + q[k] * 2e-4), h = bvhFirst(tree, ...o, ...q, 6e-4, 0.015), ao = V.reduce((s, v) => s + d.ao[v * 2], 0) / 765, wall = h >= 0 && owner[BVH_HIT[0]] !== gi;
+      if (wall && q[1] < 0.3 && ao < 0.6) { faces += l / 2; const N = [0, 1, 2].map(k => V.reduce((s, v) => s + d.nrm[v * 3 + k], 0)), L = Math.hypot(...N) || 1; if ((N[0] * q[0] + N[1] * q[1] + N[2] * q[2]) / L < 0.5) away += l / 2; } if (!own) continue;
+      if (wall) W.push([l / 2, ao, p.id, /^flap/.test(p.id) && Math.abs(q[2]) < 0.7 && q[1] > 0.1 ? null : V.reduce((s, v) => s + d.nrm[v * 3 + 1], 0) / 3]); else if (h < 0) S.push([l / 2, ao]); } }
   const sum = (L) => L.reduce((s, x) => s + x[0], 0), share = (L, f) => { const Q = L.slice().sort((x, y) => x[1] - y[1]), T = f * sum(Q); let s = 0; for (const x of Q) { s += x[0]; if (s >= T) return x[1]; } return Q.length ? Q[Q.length - 1][1] : 0; };
-  const bad = {}; for (const [a, v, id] of W) if (v > 0.45) bad[id] = (bad[id] || 0) + a; const E = W.filter(x => x[3] !== null); return { walls: W.length, area: sum(W), sunny: E.length ? sum(E.filter(x => x[3] > -0.5)) / sum(E) : 0, p90: share(W, 0.9), skin: share(S, 0.5), bad: Object.fromEntries(Object.entries(bad).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, v]) => [k, +(1e4 * v).toFixed(1) + ' cm2'])) };
+  const bad = {}; for (const [a, v, id] of W) if (v > 0.45) bad[id] = (bad[id] || 0) + a; const E = W.filter(x => x[3] !== null); return { walls: W.length, area: sum(W), turned: faces ? away / faces : 0, faces, sunny: E.length ? sum(E.filter(x => x[3] > -0.5)) / sum(E) : 0, p90: share(W, 0.9), skin: share(S, 0.5), bad: Object.fromEntries(Object.entries(bad).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, v]) => [k, +(1e4 * v).toFixed(1) + ' cm2'])) };
 }
 function gaps(t) {
   for (const k of ['L0', 'L1']) { const m = t.m[k]; if (!m) continue; const r = gapLight(m); if (!r.walls) { t.skip(`${k}: walls inside the gaps are dark`, 'no surface that moves'); continue; }
-    t.check(`${k}: walls inside the gaps are dark`, r.p90 <= 0.45 && r.p90 < 0.7 * r.skin && r.sunny <= 0.1, { sun_reaches_pct: pct(r.sunny), walls: r.walls, area_cm2: +(1e4 * r.area).toFixed(0), nine_tenths_under: r3(r.p90), open_skin: r3(r.skin), limit: 0.45, ...(r.p90 > 0.45 ? { bright: r.bad } : {}) }, r3(r.p90)); }
+    t.check(`${k}: walls inside the gaps are dark`, r.p90 <= 0.45 && r.p90 < 0.7 * r.skin && r.sunny <= 0.1, { sun_reaches_pct: pct(r.sunny), walls: r.walls, area_cm2: +(1e4 * r.area).toFixed(0), nine_tenths_under: r3(r.p90), open_skin: r3(r.skin), limit: 0.45, ...(r.p90 > 0.45 ? { bright: r.bad } : {}), ...(t.meta.packed.quality !== 'full' ? { note: 'a fast pack: no baked light at all' } : {}) }, r3(r.p90));
+    t.check(`${k}: walls that a lowered flap shows are shaded the way they face (at most 5 % of them over 60 deg off)`, r.turned <= 0.05, { turned_pct: pct(r.turned), of_cm2: +(1e4 * r.faces).toFixed(0), ...(r.turned > 0.05 ? { cure: 'pack again with this tree' } : {}) }, r3(r.turned)); }
 }
 // attitudes the app draws (js/live/traffic.js ATT: flare; rot = at the lift-off), degrees
 const ATTITUDE = { single: { flare: 6, rot: 8 }, jet: { flare: 5, rot: 10 } };
@@ -234,6 +239,12 @@ async function provenance(t) {
   if (t.shipped) { const f = path.join(SHIPPED, 'SOURCES.json'), J = fs.existsSync(f) ? readJson(f) : {}, s = stem(t.name); t.check('SOURCES.json lists both files with their hashes', [s + '.glb', s + '_meta.json'].every(n => J[n] && J[n].sha256 === sha(path.join(SHIPPED, n))), Object.keys(J).filter(k => k.startsWith(s))); }
   if (DEEP) { const src = path.join(opt('src') ? path.resolve(HWD, opt('src')) : BUILD, stem(t.name) + '.glb'); if (!fs.existsSync(src) || sha(src) !== pv.builder_glb_sha256) t.skip('packing again gives the same bytes', `${rel(src)} is not the file this was packed from`); else { const { S, E } = await meshopt(), { buf } = await pack(fs.readFileSync(src), t.meta, { S, E, threads: +opt('threads', 1) }); t.check('packing again gives the same bytes', sha(buf) === sha(t.buf), { bytes: buf.length }); } }
 }
+/** Two bands of colour that only touch (one ends on the line on which the other begins) leave a quarter of what lies under them in the pixels on that line: a hairline of the base colour.  The later layer has to lap over the earlier one. */
+function paint(t) {
+  const bad = []; for (const [name, y] of Object.entries(t.meta.layouts || {})) for (const zone of ['side', 'plan']) { const L = (y[zone] || {}).layers || [], E = L.map(q => [[q.i, q.lo, q.hi], ...(q.j != null ? [[q.j, q.lo2, q.hi2]] : [])]), at = (a, b) => Math.abs(a) < 900 && Math.abs(a - b) < 5e-4;
+    for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) if (E[a].some(([i, lo, hi]) => E[b].some(([j, l2, h2]) => i === j && (at(hi, l2) || at(lo, h2))))) bad.push(`${name}, ${zone}: ${L[a].slot} and ${L[b].slot}`); }
+  t.check('no two bands of paint only touch (hairline of the base colour)', !bad.length, bad.length ? { bad, cure: 'let the later layer lap over the earlier one in layouts.py, then build.py and pack/repaint.mjs' } : { layouts: Object.keys(t.meta.layouts || {}).length }, bad.length);
+}
 function privacy(t) { const hit = []; const scan = (s, where) => { const m = reg.exec(s); if (m) hit.push(`${where}: ${m[0]}`); }; scan(JSON.stringify({ ...t.raw.json, extensions: null }).replace(/"[0-9a-f]{64}"/g, '""'), 'model file'); scan(JSON.stringify(t.meta), 'meta file'); for (const f of ['FACTS.md', 'facts.json', 'layouts.py', 'params.py', 'build_type.py', 'checks.json']) if (fs.existsSync(path.join(t.types, f))) scan(fs.readFileSync(path.join(t.types, f), 'utf8'), f); t.check('no text matches a registration or an aircraft address', !hit.length, hit.length ? hit : 'model, meta and type files scanned'); }
 async function app(t) {   // the page's own side: the generated index, the liveries (files of other packages: skipped until they exist)
   const F = path.join(HWD, 'js/aircraft/fleet_index.js'), L = path.join(HWD, 'js/aircraft/liveries.js'); if (!fs.existsSync(F)) t.skip('registry frame', 'js/aircraft/fleet_index.js is not there yet'); else { const { FLEET: X } = await import(F), e = X && X[t.meta.icao]; if (!e) t.skip('registry frame', `${t.meta.icao} is not in the index`); else { const f = e.frame, off = Math.max(Math.abs(f.L - t.meta.frame.L), Math.abs(f.span - t.meta.frame.span), Math.abs(f.H - t.meta.frame.H)); t.check('fleet_index.js has the frame and the hash of the file', off <= 0.005 && e.sha256 === t.meta._provenance.glb_sha256, { off_mm: mm(off) }); } }
@@ -272,7 +283,7 @@ function selftest(t) {
 }
 
 // ---------------------------------------------------------------- run
-const SECTIONS = { facts, frame, controls, ground: (t) => { groundCheck(t); tail(t); }, gear, closed: closedAll, gaps, levels, budget, lamps, provenance, privacy, app };
+const SECTIONS = { facts, frame, controls, ground: (t) => { groundCheck(t); tail(t); }, gear, closed: closedAll, gaps, levels, budget, lamps, paint, provenance, privacy, app };
 const list = words().length ? words() : fs.existsSync(SHIPPED) ? fs.readdirSync(SHIPPED).filter(f => f.endsWith('.glb')).map(f => f.slice(0, -4)).sort() : [];
 if (!list.length) { console.log('nothing to test: no type named and none installed in ' + rel(SHIPPED)); process.exit(0); }
 if (!SELF && (!ONLY || ONLY.has('app'))) await tables();

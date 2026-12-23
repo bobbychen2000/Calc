@@ -91,7 +91,7 @@ P = TypeParams(
         
         # moulded tip: the leading edge curves aft by 0.82 m between the two spans, 1 - (1 - q^3)^0.8 of it at the share q; the trailing edge runs aft by 0.07 m; the whole turns up by 0.075 m
         tip=Q((5.420, 0.800, 3.0, 0.80, 5.435, 0.068, 1.5, 5.200, 0.075, 2.0)), tip_t=Q(((5.74, 0.130), (Y_END, 0.130)), "wing_section"),
-        tip_lens=Q((5.110, 5.745, 0.050, 0.055, 0.026, 0.028)), tip_lamps=Q((5.200, 5.270, 5.340, 5.410, 5.480, 5.590, 5.665)), root=Q(((0.0, 0.080, 0.080), (0.20, 0.090, 0.060), (0.70, 0.090, 0.050), (1.0, 0.110, 0.060))), root_height=Q(((0.0, 0.130, 0.120), (0.20, 0.120, 0.060), (0.70, 0.110, 0.050), (1.0, 0.110, 0.060))),
+        tip_lens=Q((5.110, 5.745, 0.050, 0.055, 0.026, 0.028)), tip_lamps=Q((5.195, 5.232, 5.269, 5.306, 5.343, 5.380, 5.417, 5.454, 5.575, 5.655)), tip_r=Q((0.0105, 0.0100, 0.0085)), root=Q(((0.0, 0.080, 0.080), (0.20, 0.090, 0.060), (0.70, 0.090, 0.050), (1.0, 0.110, 0.090))), root_height=Q(((0.0, 0.130, 0.120), (0.20, 0.120, 0.060), (0.70, 0.110, 0.050), (1.0, 0.110, 0.060))),
         root_tail=P_(0.240), ice_in=Q((0.840, Y_CUFF - 0.010, 0.030, 0.070)), ice_out=Q((Y_CUFF + 0.012, Y_JOINT - 0.040, 0.030, 0.070)), stall=Q((1.780, 0.090)), joint=P_(Y_JOINT)),
     tail=dict(
         stab=D((STAB_ROOT, STAB_RIB)), t_stab=P_(0.120), stab_tip=Q((0.108, 0.42)), y_elevator=Q((0.112, 1.855)), elevator_inner=Q((0.150, 0.060)), xh_elevator=Q(((STAB_HINGE - 7.398) / 0.832, (STAB_HINGE - 7.595) / 0.550)),
@@ -101,7 +101,7 @@ P = TypeParams(
         hinge=Q(HINGE, "drawn"), dorsal=D(ramp((6.985, 3.005, 0.0), FIN_LE, 0.860, start=6.20)), dorsal_half=Q(((6.05, 0.030), (7.00, 0.034), (7.95, 0.040))), dorsal_foot=P_(0.120), ice_fin=Q((3.300, 4.020, 0.026, 0.026)), tab_rudder=Q((2.920, 3.150, 0.028)), tab_elevator=Q((0.200, 0.320, 0.028))),
     gear=dict(
         main=Q((X_MAIN, 1.387), "gear_place"), tyre_main=P_(0.378, "tyre_main"), width_main=V(0.1524, "obs", "tyre_main_w"), axle_main=P_(0.179, "axle_main"), rim_main=V(0.1524, "obs", "rim_main"),
-        main_root=Q((3.980, 0.900, 2.075)), main_foot=Q((3.985, 1.330, 0.285)), main_bend=P_(0.030), leg_chord=Q((0.245, 0.205)), leg_t=Q((0.20, 0.19)), leg_wing=Q(((0.0, 0.070, 0.070), (0.5, 0.055, 0.055), (1.0, 0.070, 0.070))), leg_pad=Q(((0.0, 0.075, 0.075), (0.3, 0.040, 0.040), (0.7, 0.045, 0.045), (1.0, 0.080, 0.080))), leg_pant=Q((0.070, 0.075)),
+        main_root=Q((3.980, 0.900, 2.075)), main_foot=Q((3.985, 1.330, 0.285)), main_bend=P_(0.030), leg_chord=Q((0.245, 0.205)), leg_t=Q((0.20, 0.19)), leg_wing=Q(((0.0, 0.120, 0.120), (1.0, 0.120, 0.120))), leg_pad=Q(((0.0, 0.115, 0.115), (0.3, 0.090, 0.090), (0.7, 0.090, 0.090), (1.0, 0.115, 0.115))), leg_pant=Q((0.070, 0.075)),
         nose=P_(X_NOSE, "gear_place"), tyre_nose=P_(0.354, "tyre_nose"), width_nose=V(0.1257, "obs", "tyre_nose_w"), axle_nose=P_(0.165, "axle_nose"), rim_nose=V(0.127, "obs", "rim_nose"), trail=P_(12.0, "steer"), pant_door=Q((0.055, 0.235, 0.036, 0.050)), pant_joint=P_(-0.150),
         nose_root=Q((2.110, 0.0, 2.160)), nose_foot=Q((-0.212, 0.250)), nose_chord=Q((0.110, 0.118)), nose_t=Q((0.52, 0.50)), nose_gap=P_(0.009),
         main_crown=D(MAIN_SIDE[0]), main_keel=D(MAIN_SIDE[1]), main_half=Q(((0.0, 0.0), (0.012, 0.042), (0.04, 0.074), (0.10, 0.104), (0.20, 0.124), (0.32, 0.130), (0.44, 0.128), (0.60, 0.108), (0.80, 0.070), (1.0, 0.040))), pant_n=Q((3.4, 3.0)),

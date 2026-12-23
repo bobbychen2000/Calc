@@ -36,11 +36,15 @@ def swept(bag, h=6e-4):
     return bag
 
 
-def glazed(body, o, piece):
-    """glazing.glaze(), but the pane goes on under its frame and dividers to the edge of the skin (1.5 mm down, above their inner faces): a level without the rubber has no slits round its windows.  -> Bag"""
+def glazed(body, o, piece, inner=None):
+    """glazing.glaze(), but the pane goes on under its frame and dividers to the edge of the skin (1.5 mm down, above their inner faces): a level without the rubber has no slits round its windows.
+    inner = material of the frame's inner face (None: lining); the frame's own keeps both faces in one part.  -> Bag"""
     bag = glazing.glaze(body, o, piece)
     near = welded(next(m for m, mt in bag.meshes if mt == o.info["glass"]))
     tree, out = cKDTree(near.V), []
+    if inner:
+        k = next(i for i, (_, mt) in enumerate(bag.meshes) if mt == "lining")                # (glaze() adds the inner face before the walls)
+        bag.meshes[k] = (bag.meshes[k][0], inner)
     for m, mt in bag.meshes:
         if mt == o.info["glass"]:
             m = body.surf.finish(piece, -0.0015)
@@ -216,15 +220,20 @@ class Swelling:
         return out
 
     def raise_lines(self, part):
-        """Seams and rivet rows of a part that run over a swelling are lifted from the body's skin onto it."""
+        """Seams and rivet rows of a part that run over a swelling go from the body's skin onto it, with its normals."""
+        b = self.b
+        S = Surf(lambda uv: b.surf.P(uv) + np.maximum(self.h(uv[:, 0], uv[:, 1]) - 0.0012, 0.0)[:, None] * b.surf.N(uv), sign=b.surf.sign, du=2e-3, dv=1e-3)
         for m, mt in part.meshes:
             if mt == "seam" or mt.startswith("rivet_row"):
                 x, y, z = m.V.T
-                near = np.logical_or.reduce([(x > xp - a) & (x < xp + b_) for xp, a, b_, *_ in self.rows])
-                if near.any():
-                    uv = np.stack([x[near], self.b.t_of(x[near], z[near], 1)], 1)
-                    uv[:, 1] = np.where(y[near] < 0, 1 - uv[:, 1], uv[:, 1])
-                    m.V[near] += np.maximum(self.h(uv[:, 0], uv[:, 1]) - 0.0012, 0.0)[:, None] * self.b.surf.N(uv)
+                near = np.nonzero(np.logical_or.reduce([(x > xp - a) & (x < xp + b_) for xp, a, b_, *_ in self.rows]))[0]
+                if len(near):
+                    t = b.t_of(x[near], z[near], 1)
+                    uv = np.stack([x[near], np.where(y[near] < 0, 1 - t, t)], 1)
+                    on = self.h(uv[:, 0], uv[:, 1]) > 0.0012
+                    near, uv = near[on], uv[on]
+                    n = S.N(uv)
+                    m.V[near], m.N[near] = S.P(uv) + (0.0009 if mt == "seam" else 0.0006) * n, n
 
     def skins(self, nu=None, nv=None, cut_out=None):
         b, out = self.b, []
@@ -238,13 +247,15 @@ class Swelling:
                 S = Surf(fn, sign=b.surf.sign, du=2e-3, dv=1e-3)
                 tv = np.linspace(tp - dt, tp + dt, nv or grid_count(23, 13))
                 m = S.grid(np.linspace(xp - a, xp + b_, nu or grid_count(37, 19)), tv if sd > 0 else (1 - tv)[::-1])
-                if nu is None:                                                               # it ends where it leaves the skin: points buried under the skin would carry their dark light into it
-                    k0 = 0.52 * h / a
-                    rim_ = lambda R, uv, xp=xp, a=a, b_=b_, tp=tp, dt=dt, h=h: (h * self._bump(np.where(uv[:, 0] < xp, (uv[:, 0] - xp) / a, (uv[:, 0] - xp) / b_)) * self._bump(((uv[:, 1] if sd > 0 else 1 - uv[:, 1]) - tp) / dt) - 0.0011) / k0
-                    m = cut(S, refine(S, m, [(rim_, 0.02)], levels=3), rim_)[1]
                 if cut_out is not None:
                     g = S.metric(cut_out)
                     m = cut(S, refine(S, m, [(g, 0.01)], levels=3), lambda R, uv, g=g: -g(R, uv))[0]
+                if nu is None:                                                               # it ends just under the skin, with a row of points where it comes out: points farther down would carry their dark light out of the skin
+                    def up(R, uv, k0, xp=xp, a=a, b_=b_, tp=tp, dt=dt, h=h):
+                        x, tt = uv[:, 0], (uv[:, 1] if sd > 0 else 1 - uv[:, 1])
+                        return (h * self._bump(np.where(x < xp, (x - xp) / a, (x - xp) / b_)) * self._bump((tt - tp) / dt) - k0) * a / (0.52 * h)
+                    m = cut(S, refine(S, m, [(lambda R, uv: up(R, uv, 0.0012), 0.02)], levels=3), lambda R, uv: up(R, uv, 0.0003))[1]
+                    m = Mesh.merge([q for q in cut(S, m, lambda R, uv: up(R, uv, 0.0013)) if q is not None])
                 out.append(m)
         return out
 
@@ -331,7 +342,7 @@ def louvre_bank(P, b, o, piece, s):
         zc = z0 + (z1 - z0) * (k + 0.15) / n
         x = np.linspace(q.lo[0], q.hi[0], 60)
         zz = zc - 0.17 * (x - q.lo[0])                                                       # the slats fall aft with the lower edge
-        ok = q.sdf(x, zz) < 0.004
+        ok = q.sdf(x, zz) < -0.003                                                             # inside the opening, ends and lower edge
         if ok.sum() < 4:
             continue
         x, zz = x[ok][::max(1, ok.sum() // 9)], zz[ok][::max(1, ok.sum() // 9)]
@@ -339,7 +350,7 @@ def louvre_bank(P, b, o, piece, s):
         up, n1 = b.on_side(x, zz + 0.034, s)
         if np.abs(up[:, 1]).min() < 0.06:                                                    # it would lie under the boom
             continue
-        r0 = lo + 0.002 * n0                                                                 # lower edge flush, upper edge set in: rain runs off
+        r0 = lo - 0.003 * n0                                                                 # lower edge flush, upper edge set in: rain runs off
         r1 = up - 0.030 * n1
         nn = unit(np.cross(r1 - r0, np.gradient(r0, axis=0)))
         nn = nn * np.where(np.sum(nn * n0, 1) < 0, -1, 1)[:, None]
@@ -481,7 +492,7 @@ def skin_lines(P, b, B, ws, win, more):
     m, _ = cut(b.surf, refine(b.surf, m, [(g, 0.02)], levels=3), g)
     out.add(b.finish(m, 0.0008), "gloss_black")
     plate_ = Outline.poly([(0.045, 0.925), (0.135, 0.815), (0.088, 0.715), (-0.088, 0.715), (-0.135, 0.815), (-0.045, 0.925)], 0.012)
-    out.take(details.outline_seam(b, plate_, "front"))
+    out.take(details.outline_seam(b, plate_, "front", lift=0.0019))                          # (its upper corners lie on the retainers)
     uv = details.drop(b, A([(y, z) for y, z in 0.90 * (plate_.pts - plate_.mid) + plate_.mid][::6]), "front", -1)
     uv = uv[uv[:, 0] > b.x0 + 0.006]                                                         # none on the very tip, where the skin has no direction round it
     out.take(details.screws(b.surf.P(uv), b.surf.N(uv), 0.0033))
@@ -854,7 +865,7 @@ def make_cabin(P, ctx, b, panes):
     x0, x1, hw = F(q.console)
     ck.add(rbox([0.5 * (x0 + x1), 0, z + 0.16], (x1 - x0, 2 * hw, 0.34), 0.05, None, 2), "panel_dark")
     x, y, zp, wp, hp = F(q.pod)
-    n, m = 13, 33
+    n, m = grid_count(19, 13), grid_count(72, 40)
     f = np.linspace(0, 1, n)
     a = np.linspace(0, 2 * np.pi, m, endpoint=False)
     c, si = np.cos(a), np.sin(a)

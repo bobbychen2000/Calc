@@ -186,10 +186,10 @@ class Roof:
                 gx, gy = 0.5 * abs(b - a) / (m - 1), 0.5 * abs(Y[i, 0] - Y[i, -1]) / (n - 1)
                 for j, y in enumerate(Y[i]):
                     need = Q[np.abs(Q[:, 1] - y) < gy + 0.03, 2].max(initial=-9.0)
-                    v = [(x_, min(y_, self.rim(x_))) for x_ in np.clip(u + 2 * gx * np.linspace(-1, 1, 5), min(a, b), max(a, b)) for y_ in y + 2 * gy * np.linspace(-1, 1, 7)]
+                    v = [(x_, -self.y_r + min(max(t[j] + f / (n - 1), 0.0), 1.0) * (self.rim(x_) + self.y_r)) for x_ in np.clip(u + 2 * gx * np.linspace(-1, 1, 7), min(a, b), max(a, b)) for f in np.linspace(-1, 1, 7)]
                     ground = float(self.S.z(*np.transpose(v)).max())                                            # of the skin in the opening as far as the next points: its steep side must not be cut
                     z = max(ground + edge, need + clear)
-                    Z[i, j] = max(min(z, float(upper(u, y)) - 0.006), need + 0.004, float(self.S.z(u, y)) + 0.004) if upper else z
+                    Z[i, j] = max(min(z, float(upper(u, y)) - 0.006), need + 0.004, float(self.S.z(u, y)) + 0.012) if upper else z
             self.beside[s] = xx, t, Z
         return self
 

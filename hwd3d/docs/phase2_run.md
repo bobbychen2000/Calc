@@ -3298,3 +3298,4 @@ above (before, the nose still points along the runway while the aircraft moves o
 - A path that no earlier path leads to still starts with the heading the body has when it is first asked for.
 - A line-up reads 'Taxiing' for some seconds while the aircraft is on the runway 90° off its axis (the rule for crossings).
 - **Not run**: live mode, a real phone, the full videos (the video snapshot does not hold this engine).
+- **What the privacy scan does not see**: it runs here without the local Mictronics lookup (not in this container), so an aircraft whose record names no type is not matched to one: 8 flagged ones in the hours scanned.

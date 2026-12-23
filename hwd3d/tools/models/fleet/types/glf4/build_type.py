@@ -70,9 +70,9 @@ def skin_lines(P, b):
     out.take(details.outline_seam(b, shape(d.baggage, d.baggage_r), "side", -1, w=0.006))
     hx, hz, r = (float(v) for v in d.exit_size)
     for s in (1, -1):
-        out.take(details.seam(b, J.skin_path(b, f, s)[0], w=0.005))
-        for o, gap in ((f, 0.024), (shape(g.crew, g.crew_r), -0.026), (shape(g.shield, g.shield_r), -0.026)):
-            out.take(J.skin_dots(b, o, s, gap, 0.060, r=0.0050))
+        out.take(details.seam(b, J.to_crown(b, J.skin_path(b, f, s)[0], float(g.frame_front)), w=0.005))
+        for o, gap, front in ((f, 0.024, float(g.frame_front)), (shape(g.crew, g.crew_r), -0.026, None), (shape(g.shield, g.shield_r), -0.026, None)):
+            out.take(J.skin_dots(b, o, s, gap, 0.060, r=0.0050, front=front))
         for x in d.exits:                                                                       # over-wing exits: the frame round two of the windows
             out.take(details.outline_seam(b, Outline.rrect(float(x), float(g.cabin_z), hx, hz, r), "side", s, w=0.005))
     return out
@@ -86,7 +86,7 @@ def make_wing(P, ctx, b):
     ail = W.plain(*q.y_aileron, float(q.xh_aileron), "aileron", q.aileron_range, gap=float(q.gap))
     y0, y1, xt = q.aileron_tab
     W.tab(ail, y0, y1, xt, gearing=0.0, range=q.aileron_tab_range)
-    W.spoiler(*q.spoiler, open=q.spoiler_open, n=3)
+    lid, = W.spoiler(*q.spoiler, open=q.spoiler_open)
     nose, wheel, trough = bays(P)
     W.opening("trough", trough, upper=False, depth=0.02)
     W._tip = J.winglet(W.pf, *(float(v) for v in q.winglet), q.winglet_rows)
@@ -113,8 +113,10 @@ def make_wing(P, ctx, b):
     ctx.root = [(9.7, 0.35), (14.6, 0.30)]
     ride = J.track_fairings(W, q.tracks, lambda y: np.interp(y, q.flap, q.flap_lo), ahead=0.025, behind=0.060, under=0.009)
     parts = W.build()
+    J.spoiler_panels(W, lid, q.spoiler, 3)
     W.flap.take(ride)
-    return W, both(J.fixed_tab(J.one_spoiler(parts), "aileron_tab_R", "aileron_R"))
+    parts = J.fixed_tab(parts, "aileron_tab_R", "aileron_R")
+    return W, both([q for p in parts for q in (J.fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
 
 
 # ------------------------------------------------------------------------------------------------ tail
@@ -126,7 +128,7 @@ def make_tail(P, ctx, b):
     ring = F.surf.P(np.stack([np.full(k, F.pf.s1), np.linspace(-1, 1, k)], 1))
     F.take(Bag([(planar_cap(ring, (0, 0, 1.0)), "livery_side")]))                            # the fin is as wide as the bullet that sits on it: closed on top
     B = J.bullet_body(q)
-    H = tail.stabiliser(wing.Planform(q.stab, [(y, naca4c(0, 0, float(t))) for y, t in zip((0.0, 4.45), q.t_stab)]), body=B, tip_kw=dict(zip(("length", "rake", "te"), (float(v) for v in q.stab_tip))), fairing=dict(foot=0.040, height=0.040))
+    H = tail.stabiliser(wing.Planform(q.stab, [(y, naca4c(0, 0, float(t))) for y, t in zip((0.0, 4.45), q.t_stab)]), body=B, tip_kw=dict(zip(("length", "rake", "te"), (float(v) for v in q.stab_tip))), fairing=dict(foot=0.040, height=0.040, steps=9))
     y0, y1, xt = q.elevator_tab
     el = tail.elevator(H, *q.y_elevator, tuple(q.xh_elevator), q.elevator_range, horn=dict(zip(("s", "x"), q.horn)), tab=dict(y0=y0, y1=y1, xt=xt, gearing=0.0, range=q.elevator_tab_range), tab_side="both", gap=float(q.gap))
     y0, y1, up, low = q.edge
@@ -193,7 +195,7 @@ def make_gear(P, ctx, b, W):
         doors.append(gear.gear_door(name, b, o, [A([*b.on_belly(v, h - 0.004)[0]]) for v in (a + 0.05, c - 0.05)], float(q.nose_door_open), seq=seq, t=0.012))
     o = Outline(wheel.mid + (wheel.pts - wheel.mid) * [0.990, 0.990])                             # inner main door: hinged beside the centre line, shut while the leg is down
     doors.append(gear.gear_door("main_R", W.belly, o, [W.belly.P(A([[v, 0.060]]))[0] for v in (13.62, 14.30)], -float(q.door_open), seq="transit", t=0.018))
-    parts = gear.turning(main + nose)
+    parts = J.fine_gear(gear.turning(main + nose))
     return both(parts), both(att.pose(doors)), dict(ax=ax, na=na, T=T, top=top, doors=doors, leg_door=door)
 
 
@@ -252,7 +254,7 @@ def make_details(P, ctx, b, W, F, H, B, n, parts):
     # ---- lamps
     big.take(details.nav_lamp(A([x + 0.02, 0.0, z + 0.055]), (1.0, 0, 0.25), "tail", r=0.024, h=0.026, src="[obs] in the tail cone; [inf] place"), details.strobe(A([x + 0.02, 0.0, z - 0.055]), (1.0, 0, -0.25), "strobeTail", r=0.024, h=0.028, src="[obs] in the tail cone; [inf] place"))
     x = float(la.beacon[0])
-    by["stabilizer"].take(details.beacon(A([x, 0.0, float(B.z_top(x)) - 0.004]), (0, 0, 1.0), "beaconTop", r=0.045, h=0.060, src="[inf] on the bullet"))
+    big.take(details.beacon(A([x, 0.0, float(B.z_top(x)) - 0.004]), (0, 0, 1.0), "beaconTop", r=0.045, h=0.060, src="[inf] on the bullet"))
     big.take(details.beacon(*b.on_belly(float(la.belly[0])), "beaconBot", r=0.050, h=0.065, src="[obs] under the belly by the wheel doors; [inf] place"))
     p, nn = b.on_side(*fl(la.inspection), -1)
     fit.add(details.rev([(-0.003, 0.050), (0.0015, 0.050), (0.0025, 0.043)], p, nn, 28), "metal").add(details.rev([(0.0025, 0.043), (0.0045, 0.022), (0.0050, 0.0)], p, nn, 28), "lens")
@@ -269,11 +271,13 @@ def make_details(P, ctx, b, W, F, H, B, n, parts):
 # ------------------------------------------------------------------------------------------------ far shape, level axes
 def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
-    body.take(J.far_hull(b, 13, 16), glazing.far_panes(b, panes, step=0.9), coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
-              coarse.far_wing(F, ns=1, nw=5), coarse.far_wing(H, ns=1, nw=5), coarse.far_body(B, 5, 6), J.far_engines(P, n, 5, 9), *J.far_pylons(P, b))
+    w, h = (0.5 * float(v) for v in P.glazing.window)
+    windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
+    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
+              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), coarse.far_body(B, 5, 6), J.far_engines(P, n, 5, 10), *J.far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
-    pair = lambda p, d, wd, n: Bag().take(*(coarse.far_wheel(p + [0, sg * 0.5 * float(d), 0], p[2], float(wd), n=n) for sg in (-1, 1)))
+    pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))
     main = lev(Bag().take(pair(ax, q.twin, q.width_main, 8), coarse.far_tube(T, ax, float(q.leg_r), 4, "gear_leg"), J.far_plate(info["leg_door"].moved(at.M))))
     nose = lev(Bag().take(pair(na, q.nose_twin, q.width_nose, 6), coarse.far_tube(top, na, 0.065, 4, "gear_leg")))
     flap = coarse.far_flap(W, W.flap, ns=1, nw=7)

@@ -41,6 +41,7 @@ class CowlBody(Body):
 
     def __init__(self, cheek, deck, bubble, crease, **kw):
         self.cheek, self.deck = [float(v) for v in cheek], [float(v) for v in deck]
+        self.dome = getattr(self, "dome", None)
         T = A(bubble, float)
         self.bubble, self.crease = PchipInterpolator(T[:, 0], T[:, 1]), float(crease)
         super().__init__(**kw)
@@ -55,14 +56,27 @@ class CowlBody(Body):
             nd = n0 + (nd - n0) * smooth01((x - self.crease) / 0.15)
             zd = zc + (zd - zc) * (1 - np.exp(-np.maximum(x - self.crease, 0.0) * slope / max(zd - zc, 1e-4)))
             hd = np.maximum((zd - self.z_mw(x)) * (1 - 0.5 * smooth01((x - xa) / (xb - xa))) / h, 1e-3)
-            deck = (s ** nd + (c / np.minimum(hd, 1.0)) ** nd) ** (-1.0 / nd)
+            cd = c / np.minimum(hd, 1.0)
+            deck = self._domed(x, s, cd, (s ** nd + cd ** nd) ** (-1.0 / nd))
         k = np.maximum(k * smooth01((x - self.crease) / 0.15), 1e-5)
         q = np.maximum(k - np.abs(cabin - deck), 0.0) / k
         out = np.maximum(cabin, deck) + 0.25 * k * q * q * smooth01((np.degrees(np.arctan2(s, c)) - 4.0) / 12.0) * smooth01((86 - np.degrees(np.arctan2(s, c))) / 10.0)
         return np.where(up & (x > self.crease), out, r)
 
+    def _domed(self, x, s, c, r):
+        """The radius r of a section turned into that of a flat arch over upright sides: dome = (half axis of the arch in half breadths, sharpness of its joint with the sides, stations between which it takes
+        over); None = as it is."""
+        if self.dome is None:
+            return r
+        a, m, xa, xb = self.dome
+        k = smooth01((x - xa) / (xb - xa))
+        with np.errstate(divide="ignore", under="ignore"):
+            return (1 - k) * r + k * (((s / a) ** 2 + c * c) ** (0.5 * m) + (1 - a ** -m) * s ** m) ** (-1.0 / m)
+
     def _rho(self, x, s, c, up, w, h):
         r = super()._rho(x, s, c, up, w, h)
+        if self.dome is not None:
+            r = np.where(up & (x <= self.crease), self._domed(x, s, c, r), r)
         if np.any(x > self.crease):
             r = self._hull(x, s, c, up, h, r)
         hi, a0, aw, lo, v0, vw, xa, xb = self.cheek
@@ -97,12 +111,12 @@ def with_uv(b, m):
 
 def windshield(P, b):
     q = P.glazing
-    return glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_side([(2.5, q.ws_sill), (3.6, q.ws_sill)], "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan(q.ws_top, "fwd")], radii=q.ws_r, frame=q.ws_frame, reveal=0.018)
+    return glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_side([(2.5, q.ws_sill), (3.6, q.ws_sill)], "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan(q.ws_top, "fwd")], radii=q.ws_r, frame=q.ws_frame, reveal=0.025)
 
 
 def cabin_panes(P, b):
     q = P.glazing
-    return [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, frame=q.frame, reveal=0.018, frame_material="gloss_black"), *glazing.side_window(b, "rear", q.rear, 0, r=q.rear_r, frame=q.frame, reveal=0.018, frame_material="gloss_black")]
+    return [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, frame=q.frame, reveal=0.025, frame_material="gloss_black"), *glazing.side_window(b, "rear", q.rear, 0, r=q.rear_r, frame=q.frame, reveal=0.025, frame_material="gloss_black")]
 
 
 def hinge_x(P, z):
@@ -152,8 +166,9 @@ def door_loop(P, b):
     uv = A([(x, np.interp(g, girth(x), tt)) for x, g in p])
     z = b.surf.P(uv)[:, 2]                                                                       # the sill is level: a straight line in the unrolled skin is not, quite
     low = min(float(v[1]) for v in (*d.side_front, *d.side_rear))
-    k = z < low + 0.020
-    uv[k, 1] = b.t_of(uv[k, 0], low + 0.0 * uv[k, 0], 1)
+    k = z < low + 0.018                                                                          # it is drawn level; the round corners run into it without a kink
+    u = np.maximum(z[k] - low, 0.0)
+    uv[k, 1] = b.t_of(uv[k, 0], low + u * smooth01(u / 0.018), 1)
     return uv
 
 
@@ -168,6 +183,9 @@ def skin_lines(P, b):
             p, n = b.on_side(x, z, side)
             out.take(details.hinge_cover(p, n, size=(0.105, 0.034, 0.013)))
         out.take(details.handle(*b.on_side(*d.handle, side), size=(0.170, 0.046), kind="flush", material="black"))
+        for dx, r in ((-0.062, 0.0070), (0.060, 0.0095)):                                       # the lock and the release button at the ends of the paddle
+            p, n = b.on_side(d.handle[0] + dx, d.handle[1], side)
+            out.add(details.rev([(0.0030, r), (0.0048, r), (0.0054, 0.85 * r), (0.0054, 0.35 * r), (0.0042, 0.30 * r), (0.0042, 0.0)], p, n, 20), "steel")
     out.take(details.outline_seam(b, Outline.poly(d.baggage, d.baggage_r), "side", -1, w=0.0042), details.handle(*b.on_side(*d.baggage_latch, -1), size=(0.045, 0.022), kind="ring"))
     out.take(*(details.hinge(*b.on_side(float(d.baggage[0][0]) + 0.004, z, -1), along=(0, 0, 1), size=(0.05, 0.010), material="livery_side") for z in (2.32, 2.58)))
     out.take(details.outline_seam(b, Outline.poly(d.chute, d.chute_r), "plan", 1, w=0.0042))
@@ -221,6 +239,11 @@ def brackets(W, parts, spans, hinge_x, hinge_z):
     return [fixed, flap]
 
 
+def two_sided(bay, t=6e-4):
+    """The back wall of a lamp bay that runs round a swept tip is seen from behind in places: it gets a second face."""
+    return bay.take(Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), mt) for m, mt in bay.meshes if mt == "gloss_black"]))
+
+
 def step_walls(W, parts, a, b, y):
     """End walls of the fixed skin at the span y where the flap a gives way to the aileron b and neither cut-out holds the other (the flap reaches further forward below, the aileron above): the section of
     the wing ahead of each one's cove, seen through the other's."""
@@ -234,29 +257,66 @@ def step_walls(W, parts, a, b, y):
         own.add(planar_cap(W._pt(y, P), sg * W.e_span), "livery_plan")
 
 
-def unpinched(parts, tol=1.6e-4):
-    """Takes out pairs of triangles that lie back to back within `tol` (m): the outermost ring of a rounded tip, where upper and lower skin have come together.  -> parts"""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
+def _merged(m, tol):
+    """Vertex -> representative: the first vertex within `tol` (m) that stands for itself, as the packer's weld joins them."""
     from scipy.spatial import cKDTree
+    q = cKDTree(m.V).query_pairs(tol, output_type="ndarray")
+    k = np.arange(m.nv)
+    for i, j in q[np.lexsort((q[:, 0], q[:, 1]))]:                                                      # q[:, 0] < q[:, 1]
+        if k[j] == j and k[i] == i:
+            k[j] = i
+    return k
+
+
+def _folds(T):
+    """T = corners of the triangles after the weld -> (triangles beside an edge that two of them run through in the same direction, those that the weld has left without area)."""
+    flat = (T[:, 0] == T[:, 1]) | (T[:, 1] == T[:, 2]) | (T[:, 2] == T[:, 0])
+    f = np.nonzero(~flat)[0]
+    E = np.concatenate([T[f][:, [i, (i + 1) % 3]] for i in range(3)])
+    _, g, n = np.unique(E, axis=0, return_inverse=True, return_counts=True)
+    return np.unique(np.tile(f, 3)[n[g.ravel()] > 1]), np.nonzero(flat)[0]
+
+
+def unpinched(parts, tol=3.2e-4, weld=1.2e-4, thin=6e-4):
+    """The outermost ring of a rounded tip and the thin end of a gap that runs into it: where two skins have come together within `tol` (m) they are joined, triangles that then lie back to back are taken
+    out, and slivers (lower than `thin`) that the packer's weld would leave folded as well.  -> parts"""
     for p in parts:
-        if p.lod == "L3":
+        if p.lod == "L3" or p.group == "Interior":
             continue
-        for i, (m, mt) in enumerate(p.meshes):
-            if m.nf < 60 or mt in ("seam", "lining", "leather") or mt.startswith("rivet"):
+        for mt in sorted({mt for _, mt in p.meshes}):
+            if mt == "seam" or mt.startswith("rivet"):
                 continue
-            q = cKDTree(m.V).query_pairs(tol, output_type="ndarray")
-            _, k = connected_components(coo_matrix((np.ones(len(q)), (q[:, 0], q[:, 1])), shape=(m.nv, m.nv)), directed=False)
-            T = k[m.F]
+            i = next(i for i, q in enumerate(p.meshes) if q[1] == mt)                                   # all of a part's skins in one material: the packer welds them as one, too
+            m = Mesh.merge([Mesh(q.V, q.F, q.N) for q, a in p.meshes if a == mt])
+            if not any(map(len, _folds(_merged(m, weld)[m.F]))):
+                continue
+            p.meshes[:] = [q for n, q in enumerate(p.meshes) if q[1] != mt or n == i]
+            k, V, F = _merged(m, tol), m.V.copy(), m.F
+            away = np.zeros(m.nv, bool)                                                                 # joined with a vertex of the other skin: its normal points the other way
+            j = np.nonzero(k != np.arange(m.nv))[0]
+            away[j] = np.sum(m.N[j] * m.N[k[j]], axis=1) < -0.2
+            away[k[j[away[j]]]] = True
+            on = away | away[k]
+            V[on] = V[k[on]]
+            T = np.where(on, k, np.arange(m.nv))[F]
             ok = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0])
             r = np.argmin(T, 1)
-            T = np.stack([T[np.arange(len(T)), (r + j) % 3] for j in range(3)], 1)                      # smallest corner first, the turn kept
+            T = np.stack([T[np.arange(len(T)), (r + c) % 3] for c in range(3)], 1)                      # smallest corner first, the turn kept
             turn = T[:, 1] < T[:, 2]
             _, g = np.unique(np.stack([T[:, 0], T[:, 1:].min(1), T[:, 1:].max(1)], 1), axis=0, return_inverse=True)
             g = g.ravel()
-            both_ = (np.bincount(g, turn & ok) > 0) & (np.bincount(g, ~turn & ok) > 0)
-            if both_.any():
-                p.meshes[i] = (Mesh(m.V, m.F[~(both_[g] & ok)], m.N, m.UV), mt)
+            pair = (np.bincount(g, turn & ok) > 0) & (np.bincount(g, ~turn & ok) > 0)
+            F = F[ok & ~pair[g]]
+            for _ in range(12):
+                bad, flat = _folds(_merged(Mesh(V, F, m.N), weld)[F])
+                e = V[F[bad]]
+                side = np.stack([np.linalg.norm(e[:, (c + 1) % 3] - e[:, c], axis=1) for c in range(3)], 1).max(1)
+                low = np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1) / np.maximum(side, 1e-12)
+                bad = np.union1d(bad[low < thin], flat)
+                if not len(bad):
+                    break
+                F = np.delete(F, bad, axis=0)
+            p.meshes[i] = (Mesh(V, F, m.N), mt)
     return parts
 
 
@@ -280,9 +340,9 @@ def make_wing(P, ctx, b):
     W.flap = W.slotted_flap(*q.y_flap, x_lo=q.flap_lo, x_lip=q.flap_lip, max=q.flap_max, settings=q.flap_settings, hinge=q.flap_hinge, gap=float(q.gap[0]))
     W.aileron = W.plain(*q.y_aileron, q.xh_aileron, "aileron", q.aileron_range, gap=float(q.gap[1]))
     W.tip("round", length=0.009)
-    y0, y1, u0, l0, u1, l1 = (float(v) for v in q.tip_lens)                                    # one long clear lens round the leading edge of the tip: white lamps inboard, the position lamp and the strobe outboard
-    la = [float(v) for v in q.tip_lamps]
-    W.take(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(y, "landR" if i == 2 else None, "white", 0.015, "fwd") for i, y in enumerate(la[:-2])] + [(la[-2], "navR", "green", 0.012, "fwd"), (la[-1], "strobeR", "white", 0.010, "fwd")], r=0.018))
+    y0, y1, u0, l0, u1, l1 = (float(v) for v in q.tip_lens)                                    # one long clear lens round the leading edge of the tip: a row of white lamps inboard, the position lamp and the strobe outboard
+    la, (rw, rn, rs) = [float(v) for v in q.tip_lamps], (float(v) for v in q.tip_r)
+    W.take(two_sided(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(y, "landR" if i == 2 else None, "white", rw, "fwd") for i, y in enumerate(la[:-2])] + [(la[-2], "navR", "green", rn, "fwd"), (la[-1], "strobeR", "white", rs, "fwd")], r=0.018)))
     W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
     for y0, y1, u, l_ in (q.ice_in, q.ice_out):
         W.boots(y0, y1, u, l_, material="titanium", r=0.012)
@@ -380,6 +440,22 @@ def cowl_joints(P, b, inlet):
     return out.take(details.screws(np.vstack([*P_, b.surf.P(uv)]), np.vstack([*N_, b.surf.N(uv)]), 0.0042))
 
 
+def blade_wells(n, R, L, back, nose, blade_r, deep=0.40):
+    """Dark tubes under the cut-outs of prop.spinner(R, L, n, back=, nose=, blade_r=), from 8 mm under its skin down to the hub: nobody looks past the blade into the hollow spinner.  -> Bag"""
+    a, b, out = 1.0 + nose ** 0.6, 1.0 + nose ** 0.75, Bag()
+    v = np.linspace(0, 2 * np.pi, 37)
+    r = blade_r + 0.0006
+    x, y = r * np.cos(v), r * np.sin(v)
+    skin = R * (1 - (1 - np.clip((L - back - x) / L, 0, 1)) ** a) ** (1 / b)
+    ring = np.stack([x, y, np.sqrt(skin ** 2 - y ** 2) - 0.008], 1)
+    tube = details.surface(A([ring, np.stack([x, y, np.full(37, deep * R)], 1)]))
+    tube = tube if np.sum(tube.N[:, :2] * tube.V[:, :2]) < 0 else tube.flipped()
+    for q in 2 * np.pi * np.arange(n) / n:
+        c, s_ = np.cos(q), np.sin(q)
+        out.add(tube.transformed(A([[1, 0, 0, 0], [0, c, -s_, 0], [0, s_, c, 0], [0, 0, 0, 1.0]])), "black")
+    return out
+
+
 def make_nose(P, ctx, b):
     q = P.power
     hub, n, R = A(q.hub, float), int(q.blades), 0.5 * float(q.dia)
@@ -421,7 +497,7 @@ def make_nose(P, ctx, b):
     c.take(details.outline_seam(b, Outline.poly([(x, -y) for x, y in d.oil], d.oil_r), "plan", 1), details.outline_seam(b, Outline.poly(d.power, 0.012), "side", -1))
     fit = new_part("details_engine", detail=True)
     split_small(c, fit, ("steel_dark", "vent_dark"))
-    sp = prop.spinner(Rs, Ls, n, back=back, nose=0.12, blade_r=0.048)
+    sp = prop.spinner(Rs, Ls, n, back=back, nose=0.12, blade_r=0.048).take(blade_wells(n, Rs, Ls, back, 0.12, 0.048))
     bl = prop.blade(R, q.chord, q.twist, section="naca16", tip="q", sweep=q.sweep, bands=[(0.950, 1.0, "blade_white"), (0.870, 0.910, "blade_white")], r0=0.105)
     return cowl + [ex, fit] + prop.propeller(n, hub, spinner=sp, blade=bl, pitch="fixed", rpm=float(q.rpm_run))
 

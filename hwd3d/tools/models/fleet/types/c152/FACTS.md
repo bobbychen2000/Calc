@@ -105,7 +105,8 @@ Lengthwise the two views and the printed figures differ a little as well: with t
 (wheels, doors, propeller) and the printed length are both kept: the tail group stands 60 mm further forward than on the views [inf].
 
 The shape was then compared with five photographs of 152s (local, not reproduced), one of them square from the side in flight: tail group, dorsal strip, rear window, roof and belly lie within about 3 cm of it, with the scale
-taken from the tyres and the overall length. The photographs also gave the slope of the cowl's joint, the one wide outlet lip ahead of the nose strut and the place of the tailpipe [inf].
+taken from the tyres and the overall length. The photographs also gave the slope of the cowl's joint, the one wide outlet lip ahead of the nose
+strut, the place of the tailpipe, how far the cooling inlets reach round the corner of the nose bowl, the size of the rudder's horn balance and the place of the V antenna on the fin cap [inf].
 
 ## 9. Privacy
 

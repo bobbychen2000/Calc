@@ -21,9 +21,9 @@ SRC = "[inf] smoke test"
 def make_body(P, ctx):
     q, d = P.glazing, P.doors
     b = Body(**P.body)
-    ws = glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan(q.ws_top, "fwd")], radii=q.ws_r, frame=q.frame, frame_out=q.strip)
-    cabin = [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, bars=[(*q.door_bar, 0.008)]), *glazing.side_window(b, "rear", q.rear, 0, r=q.r),
-             glazing.rear_window(b, [glazing.limit_lean(*q.back_front, "aft"), glazing.limit_side(q.back_sill, "above"), glazing.limit_plan(q.back_aft, "fwd")], radii=0.05)]
+    ws = glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan(q.ws_top, "fwd")], radii=q.ws_r, frame=q.frame, frame_out=q.strip, reveal=0.023)
+    cabin = [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, bars=[(*q.door_bar, 0.008)], reveal=0.023), *glazing.side_window(b, "rear", q.rear, 0, r=q.r, reveal=0.023),
+             glazing.rear_window(b, [glazing.limit_lean(*q.back_front, "aft"), glazing.limit_side(q.back_sill, "above"), glazing.limit_plan(q.back_aft, "fwd")], radii=0.05, reveal=0.023)]
     x0, x1, h = P.gear.bay
     bay = Outline.rrect(0.5 * (x0 + x1), 0.0, 0.5 * (x1 - x0), float(h), 0.03)
     well = b.opening("bay", bay, "plan", -1)
@@ -127,7 +127,7 @@ def make_interior(P, ctx, b, panes):
                                                                                                                             (box([x + 0.02, -0.22, 1.36], (0.01, 0.28, 0.19)), "screen")])))
     ck.take(ctx.use(lambda: interior.glareshield(b, 1.76, x, z1), lambda: Bag([(box([1.88, 0, z1], (0.26, 0.86, 0.03)), "leather_glareshield")])))
     ck.take(*(ctx.use(lambda: interior.yoke((x + 0.16, s * 0.27, 1.27)), lambda: Bag([(cylinder((x, s * 0.27, 1.27), (x + 0.16, s * 0.27, 1.27), 0.012, n=10), "black")])) for s in (-1, 1)))
-    lin.take(ctx.use(lambda: interior.cabin_lining(b, 1.80, 4.50, z, openings=panes), lambda: Bag([(planar_cap([(1.8, -0.4, z), (4.3, -0.3, z), (4.3, 0.3, z), (1.8, 0.4, z)], (0, 0, 1)), "carpet")])))
+    lin.take(ctx.use(lambda: interior.cabin_lining(b, 1.80, 4.50, z, offset=0.02, openings=panes, grow=-0.003), lambda: Bag([(planar_cap([(1.8, -0.4, z), (4.3, -0.3, z), (4.3, 0.3, z), (1.8, 0.4, z)], (0, 0, 1)), "carpet")])))
     return [p for p in (ck, st, lin) if p.meshes]
 
 

@@ -291,8 +291,8 @@ def gear_main(kind="oleo", height=2.30, d=1.10, w=0.40, rim=0.51, twin=0.72, axl
         y_b = inside(S) if y1 else y_b
     i_ = np.arange(0.3 * y_b, y_b, 0.01)
     y_w = y_b                                                                                                  # where the first wheel comes in
-    steep = i_[1:][(np.diff(S.z(*np.meshgrid(np.linspace(-3 * r, 3 * r, 13), -i_)), axis=0) < -0.012).any(1)]      # where the side of the belly fairing begins: that belongs to the wide opening, the slot ends before it
-    y_b = min(y_b, float(steep[0]) - 0.06) if len(steep) else y_b
+    steep = i_[1:][(np.diff(S.z(*np.meshgrid(np.linspace(-3 * r, 3 * r, 13), -i_)), axis=0) < (-0.006 if skin_file else -0.012)).any(1)]      # where the side of the belly fairing begins: that belongs to the wide opening, the slot ends before it
+    y_b = min(y_b, float(steep[0]) - 0.08) if len(steep) else y_b
     near = up[up[:, 1] > -y_b]
     low = float((near[:, 2] - S.z(near[:, 0], near[:, 1])).min())                                              # room between the folded leg and its door
     gap_ = height - float(S.z(np.linspace(-1.5 * r, 1.5 * r, 7), 0.0).min())
@@ -327,12 +327,12 @@ def gear_main(kind="oleo", height=2.30, d=1.10, w=0.40, rim=0.51, twin=0.72, axl
     in_wing = wheels[wheels[..., 2] > S.z(wheels[..., 0], wheels[..., 1]) - 0.02]
     y_f = y_a = y_b
     if y_w > y_b + 0.02:                                                                                       # the slot ends before the first wheel: beside it the opening goes only as far outboard as the wheels need there
-        y_f, y_a = (-float(in_wing[k, 1].max(initial=-y_w - 0.3)) - 0.045 for k in (in_wing[:, 0] < x0, in_wing[:, 0] > x1))
+        y_f, y_a = (-float(in_wing[k, 1].max(initial=-y_w - 0.3)) - 0.028 for k in (in_wing[:, 0] < x0, in_wing[:, 0] > x1))
         x0, x1 = min(x0, P[P[:, 1] > -y_f - 0.004, 0].min() - 0.022), max(x1, P[P[:, 1] > -y_a - 0.004, 0].max() + 0.022)
     b0, b1 = min(in_wing[:, 0].min() - 0.06, in_bay.min() - 0.03, x0 - 0.05), max(in_wing[:, 0].max() + 0.06, in_bay.max() + 0.03, x1 + 0.05)
     y_in = float(wheels[..., 1].min()) - 0.05
     r_o, y_t = 0.030, -0.02 * d
-    m, (l0, l1) = 0.003, (x0, x1)
+    m, (l0, l1) = 0.005 if skin_file else 0.003, (x0, x1)                                                     # gap round the doors: 3 mm, 5 on a skin of flat triangles
     edge = np.zeros((0, 3))
     if doors:                                                                                                  # the door on the leg on its way back down: outboard of the bearing it passes above the skin
         u, v = np.meshgrid([x0 + m, x1 - m], np.linspace(max(-y_b, -3 * gap_), y_t - m, 40))
@@ -353,10 +353,11 @@ def gear_main(kind="oleo", height=2.30, d=1.10, w=0.40, rim=0.51, twin=0.72, axl
         dz = np.abs(np.diff(S.z(u, v), axis=1))
         j, i = np.unravel_index(dz.argmax(), dz.shape)
         if dz[j, i] > 0.05:
-            raise ValueError(f"your lower skin has a step at {-u[j, i]:.2f} m ahead of the bearing, {-v[j, i]:.2f} m inboard of it; the leg needs a smooth skin from {-l1:.2f} to {-l0:.2f} m ahead: move the bearing "
-                             "(with trail= the axle may stay where it is), or a thinner leg")
+            x, y = u[j, i], v[j, i]
+            raise ValueError(f"your lower skin has a step {abs(x):.2f} m {'behind' if x > 0 else 'ahead of'} the bearing and {abs(y):.2f} m {'outboard' if y > 0 else 'inboard'} of it; the leg needs an even skin from {-l0:.2f} m ahead "
+                             f"to {l1:.2f} m behind: move the bearing (with trail= the axle may stay where it is) or take a thinner leg")
 
-    # ---- doors, 3 mm smaller than the opening all round
+    # ---- doors, smaller than the opening by the gap m all round
     dl, on = [], lambda x, y: (x, y, float(S.z(x, y)))
     if doors:
         x_ = x1 - m - 0.018 * ax[2]                                                                            # a leaning leg moves its door aft while the thickness of the door leaves the opening

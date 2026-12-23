@@ -100,10 +100,10 @@ def openings(P, b, S, C):
     mid = lambda R: float(q.chin_mid) - np.abs(R[:, 1])
     chin = glazing.windshield(b, [mid, glazing.limit_side(q.chin_top, "below"), glazing.limit_lean(*q.chin_rear, "fwd")], radii=F(q.chin_r), frame=q.frame, frame_out=0.012, reveal=float(P.interior.roof) + 0.003, name="chin")
     ro = Outline.poly(q.roof, float(q.roof_r))
-    roof = glazing.windshield(b, [lambda R: np.maximum(ro.sdf(R[:, 0], np.abs(R[:, 1])), 1.2 - R[:, 2])], radii=(), frame=q.frame, frame_out=0.014, reveal=float(P.interior.roof) + 0.008, name="roof", glass="glass_cabin", frame_material="seal_cabin")
+    roof = glazing.windshield(b, [lambda R: np.maximum(ro.sdf(R[:, 0], np.abs(R[:, 1])), 1.2 - R[:, 2])], radii=(), frame=q.frame, reveal=float(P.interior.roof) + 0.008, name="roof", glass="glass_cabin", frame_material="seal_cabin")
     w, z1, z2 = float(q.bar), float(q.front_bar), float(q.rear_bar)
-    win = [*glazing.side_window(b, "front", q.front, 0, r=F(q.front_r), frame=q.frame, frame_out=0.014, reveal=float(P.interior.roof) + 0.008, bars=[((1.3, z1 + 0.03), (2.1, z1 - 0.03), w)]),
-           *glazing.side_window(b, "rear", q.rear, 0, r=float(q.rear_r), frame=q.frame, frame_out=0.014, reveal=float(P.interior.roof) + 0.008, bars=[((2.0, z2 + 0.035), (3.0, z2 - 0.035), w)])]
+    win = [*glazing.side_window(b, "front", q.front, 0, r=F(q.front_r), frame=q.frame, reveal=float(P.interior.roof) + 0.008, bars=[((1.3, z1 + 0.03), (2.1, z1 - 0.03), w)]),
+           *glazing.side_window(b, "rear", q.rear, 0, r=float(q.rear_r), frame=q.frame, reveal=float(P.interior.roof) + 0.008, bars=[((2.0, z2 + 0.035), (3.0, z2 - 0.035), w)])]
     y, z, a, c = F(P.lamps.landing)
     th = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     lamp = b.opening("lamp", Outline(np.stack([y + a * np.cos(th), z + c * np.sin(th)], 1)), "front", -1, h=0.010)
@@ -120,14 +120,14 @@ def make_body(P, ctx, b, S, C):
     fus = new_part("fuselage", info={"width": "1.32 m [obs]"})
     rims, own = R44.window_rims(wall(c["skin"], 0.008), [c[o.name] for o in ops])
     fus.add(c["skin"], "livery_side").add(own, "livery_side")
-    shield = new_part("windshield").take(R44.swept(R44.glazed(b, ws, c["windshield"])), R44.swept(R44.glazed(b, more[0], c["chin"])))
-    panes = new_part("cabin_windows").take(*(R44.glazed(b, o, c[o.name]) for o in (more[1], *win)))
+    shield = new_part("windshield").take(*(R44.swept(R44.glazed(b, o, c[o.name], "gloss_black")) for o in (ws, more[0])))
+    panes = new_part("cabin_windows").take(*(R44.glazed(b, o, c[o.name], "seal_cabin") for o in (more[1], *win)))
     small = new_part("details_doors", detail=True)
     # the two landing lamps side by side behind one oval cover in the panel between the chin windows
     y, z, aa, cc = F(P.lamps.landing)
     piece = c["lamp"]
     small.add(b.reveal(piece, 0.050), "metal_dark").add(b.surf.finish(piece, -0.050), "metal_dark")
-    fus.add(b.surf.finish(piece, -0.002), "lens")
+    fus.add(b.surf.finish(piece, -0.0006), "lens")
     p, n = b._at(*(float(v) for v in details.drop(b, A([[0.0, z]]), "front", -1)[0]))
     out = u1(0.75 * n + 0.25 * A([-1.0, 0, 0]))
     for k, kind in ((1, "landR"), (-1, "landL")):
@@ -289,7 +289,7 @@ def make_cowl(P, ctx, b, S, C):
     O, I_ = path[:, None] + r[:, None, None] * er, path[3:, None] + (r[3:, None, None] - 0.004) * er[3:]
     E = Bag([(details._grid(O, er), "exhaust"), (details._grid(I_[::-1], -er[3:][::-1]), "exhaust_soot"),
              (details._grid(A([O[-1], 0.5 * (O[-1] + I_[-1]) + 0.002 * T[-1], I_[-1]]), np.broadcast_to(T[-1], (3, 32, 3))), "exhaust")])        # pipe, its inside, its rim
-    i = 4                                                                                    # closed inside, below the skin of the cowl
+    i = 7                                                                                    # closed inside, clear of the skin of the cowl
     d = u1(path[i + 1] - path[i - 1])
     E.add(fan(path[i] + (r[i] - 0.003) * circle(d, 28), d), "exhaust_soot")
     ex.take(E, E.mirrored())
@@ -337,7 +337,7 @@ def grille(body, o, lift, pitch=0.020, wire=0.0011):
 def make_boom(P, ctx, b, C, B, K, G):
     q = P.tail
     out, small = new_part("boom"), new_part("details_boom", detail=True)
-    m = B.skin(step=0.20, around=64)["skin"]
+    m = B.skin(step=0.20, around=64, x0=b.x1 - 0.012)["skin"]                                 # it starts just inside the end of the pod: farther in it would stand through the pod's skin
     out.add(m, "livery_side").add(B.cap(1), "livery_side")
     k = K.metric(lambda R: np.minimum(np.minimum(B.implicit(R), C.implicit(R)), b.implicit(R)))
     m = K.skin(step=0.20, around=40)["skin"]
@@ -519,7 +519,7 @@ def make_skids(P, ctx, b):
             u = u1(A([x, s * ya, z]) - foot)
             small.add(fan(foot - 0.03 * u + 1.45 * cr * circle(u, 28), -u), "livery_side").add(rev([(0.0752, 1.03 * cr), (0.0752, 0.96 * cr)], foot - 0.03 * u, u), "livery_side")
     # fairings where the cross tubes leave the belly
-    sw = R44.Swelling(b, [(float(x), 0.16, 0.34, 0.425, 0.055, float(P.details.strut_fairing)) for x in q.cross])
+    sw = ctx.swell = R44.Swelling(b, [(float(x), 0.16, 0.34, 0.420, 0.070, float(P.details.strut_fairing)) for x in q.cross])
     for m in sw.skins():
         out.add(m, "livery_side")
     return [out, small]
@@ -628,6 +628,7 @@ def build(P, ctx):
     panes, parts = make_body(P, ctx, b, S, C)
     cowl, I = make_cowl(P, ctx, b, S, C)
     parts += cowl + make_boom(P, ctx, b, C, B, K, G) + make_rotor(P, ctx) + make_skids(P, ctx, b) + make_cabin(P, ctx, b, panes)
+    ctx.swell.raise_lines(parts[0])
     parts += make_details(P, ctx, b, S, parts)
     parts += make_far(P, ctx, bs, I, panes)
     seals = next(p for p in parts if p.id == "details_seals")                                # (their frames are part of what the lining meets)

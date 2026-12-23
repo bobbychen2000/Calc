@@ -30,10 +30,10 @@ def bead(q):
 
 # ------------------------------------------------------------------------------------------------ fuselage and glazing, level axes
 class Hull(S22.CowlBody):
-    """CowlBody whose upper sections turn, behind the windshield, into slab sides under a flat arched roof."""
+    """CowlBody whose upper sections turn, behind the windshield, into slab sides under a flat arched roof; the deck ahead of the windshield is such an arch as well (dome)."""
 
-    def __init__(self, arch, arch_from, *a, **kw):
-        self.arch, self.arch_from = A(arch, float), [float(v) for v in arch_from]
+    def __init__(self, arch, arch_from, dome, *a, **kw):
+        self.arch, self.arch_from, self.dome = A(arch, float), [float(v) for v in arch_from], [float(v) for v in dome]
         super().__init__(*a, **kw)
 
     def _rho(self, x, s, c, up, w, h):
@@ -51,19 +51,19 @@ class Hull(S22.CowlBody):
 def windshield(P, b):
     q = P.glazing
     return glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_side([(1.0, q.ws_sill), (2.5, q.ws_sill)], "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan(q.ws_top, "fwd")],
-                              radii=q.ws_r, post=q.ws_center, frame=q.ws_frame, reveal=0.016)
+                              radii=q.ws_r, post=q.ws_center, frame=q.ws_frame, reveal=0.023)
 
 
 def cabin_panes(P, b):
     q, out = P.glazing, []
     for n in ("w1", "w2", "w3"):
-        out += glazing.side_window(b, n, q[n], 0, r=q[f"{n}_r"], frame=q.frame, reveal=0.016)
+        out += glazing.side_window(b, n, q[n], 0, r=q[f"{n}_r"], frame=q.frame, reveal=0.023)
     return out
 
 
 def make_body(P, ctx):
     w = P.power
-    b = Hull(w.arch, w.arch_from, w.cheek, w.deck, w.bubble, P.body.creases["crown"][0], **P.body)
+    b = Hull(w.arch, w.arch_from, w.dome, w.cheek, w.deck, w.bubble, P.body.creases["crown"][0], **P.body)
     ctx.body = b
     ws, win = windshield(P, b), cabin_panes(P, b)
     cut_ = b.skin([ws, *win], x0=w.cowl_end, around=AROUND)
@@ -143,7 +143,7 @@ def make_wing(P, ctx, b):
     W.tip("round", length=0.012)
     y0, y1, u0, l0, u1, l1 = (float(v) for v in q.tip_lens)
     a, c, r = (float(v) for v in q.tip_lamps)
-    W.take(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(a, "landR", "white", r, "fwd"), (c, None, "white", r, "fwd")], r=0.022))
+    W.take(S22.two_sided(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(a, "landR", "white", r, "fwd"), (c, None, "white", r, "fwd")], r=0.022)))
     W.root_fairing([tuple(v) for v in q.root], [tuple(v) for v in q.root_height], tail=float(q.root_tail))
     W.boots(*(float(v) for v in P.details.air), material="vent_dark", r=0.006)                     # cabin air inlet
     laps = tuple(float(v) for v in q.laps)
@@ -186,10 +186,11 @@ def make_tail(P, ctx, b):
     m, z1 = F._record(F.parts[-1]), float(q.z_rudder[1])                                           # in the rounded cap the fixed skin ends a little further forward: the nose of the turned rudder needs it there
     for k in ("up", "lo"):
         m[k] = lambda s, f=m[k]: f(s) - float(q.cap_room) / F.pf.chord(s) * np.clip((np.asarray(s, float) - z1 + 0.030) / 0.030, 0, 1)
+    m["tip_room"] = float(q.cap_room)
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.004,), spars=()), F.seams(ribs=(1.72, 2.12, 2.50), spars=(0.28,), rivets="only"))
-    z0, z1, step, xa, room = (float(v) for v in q.fin_beads)
+    z0, z_end, step, xa, room = (float(v) for v in q.fin_beads)
     n = 5 if fast() else 9
-    for z in np.arange(z0, z1, step):
+    for z in np.arange(z0, z_end, step):
         xb = float(np.interp(z, A(q.z_rudder, float), A(q.xh_rudder, float))) - room / float(F.pf.chord(z))      # they end ahead of the rudder's gap
         for sg in (1, -1):
             F.take(Bag([(ridge(F.surf, np.stack([np.full(n, z), sg * np.sqrt(np.linspace(xa, xb, n))], 1), float(q.bead[2]), float(q.bead[1])), "livery_side")]))
@@ -217,7 +218,14 @@ def make_tail(P, ctx, b):
     extra.take(H.seams(ribs=(1.392, 1.796), spars=()), H.seams(ribs=(0.42, 0.90, 1.38), spars=(0.27,), rivets="only"))
     main.take(extra, extra.mirrored())
     dors = tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))
-    return F.build() + [main, tab, dors], F, H
+    fixed = F.build()
+    lip, lift = float(F.pf.x_le(z1) + m["up"](z1) * F.pf.chord(z1)), float(q.cap_lift)            # the hinge line leans: the top of the turned rudder's nose rises, so the fixed cap ends a little higher behind the lip
+    for p in fixed:
+        if p.id == "fin":
+            for me, _ in p.meshes:
+                k = (me.V[:, 0] > lip + 1e-4) & (me.V[:, 2] > z1 - 1e-4) & (me.V[:, 2] < z1 + lift)
+                me.V[k, 2] = z1 + lift
+    return fixed + [main, tab, dors], F, H
 
 
 # ------------------------------------------------------------------------------------------------ cowl, propeller
@@ -251,11 +259,13 @@ def make_nose(P, ctx, b):
     x_a, x_b = o.lo[0], o.hi[0]
     sink = lambda V: 0.055 * np.clip((V[:, 0] - x_a) / (x_b - x_a), 0, 1)
     floor = Mesh(piece.V - sink(piece.V)[:, None] * piece.N, piece.F, piece.N)
-    c.add(floor, "livery_side").add(wall(piece, 0.060, hole=True), "inlet_dark")
+    side = wall(piece, 0.060, hole=True)                                                             # painted cheeks; only the mouth at the rear edge is dark
+    back = side.V[side.F][:, :, 0].min(1) > x_b - 0.012
+    c.add(floor, "livery_side").add(Mesh(side.V, side.F[~back], side.N), "livery_side").add(Mesh(side.V, side.F[back], side.N), "inlet_dark")
     c.take(details.outline_seam(b, Outline.poly(d.oil, d.oil_r), "plan", 1))
     fit = new_part("details_engine", detail=True)
     split_small(c, fit, ("steel_dark", "vent_dark"))
-    sp = prop.spinner(Rs, Ls, n, back=back, nose=0.10, blade_r=0.048, material="chrome")
+    sp = prop.spinner(Rs, Ls, n, back=back, nose=0.10, blade_r=0.048, material="chrome").take(S22.blade_wells(n, Rs, Ls, back, 0.10, 0.048))
     bl = prop.blade(R, q.chord, q.twist, section="clark", tip="q", bands=[(0.970, 1.0, "blade_white"), (0.930, 0.950, "blade_white")], r0=0.105)
     return cowl + [fit] + prop.propeller(n, hub, spinner=sp, blade=bl, pitch="fixed", rpm=float(q.rpm_run))
 

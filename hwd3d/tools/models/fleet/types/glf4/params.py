@@ -55,9 +55,9 @@ P = TypeParams(
         nozzle=Q((5.38, 5.60, 0.36, 0.505, 0.20, 0.55), "nacelle"), joints=Q((0.70, 3.55, 4.75), "nacelle"), step=P_(0.060, "nacelle"), scoop=Q((3.30, 200.0, 0.30, 0.16, 0.055)), drain=Q((2.10, 180.0, 0.09, 0.016, 0.110)),
         pylon=Q((15.050, 5.450, 4.700, 0.330, 1.560, 1.640, -5.0, 0.070))),
     glazing=dict(
-        # two windshield panes and one side window on each side; level base and top lines, the posts between them lean 41 deg
-        frame=D(sides((2.60, 1.615, 0.0), (3.330, 1.90, 83.0), (2.90, 2.190, -2.0), (2.40, 2.205, 0.0), (1.50, 1.90, 90.0))), frame_r=D((0.050, 0.060, 0.40, 0.0, 0.0)),
-        shield=D(sides((2.30, 1.665, 0.0), (2.655, 1.900, 41.0), (2.50, 2.150, 0.0), (1.50, 1.90, 90.0))), shield_r=D((0.050, 0.060, 0.0, 0.0)), post=P_(0.055), post_r=P_(0.045),
+        # two windshield panes and one side window on each side; level top lines, base lines that fall 1.5 to 2.5 deg aft, the posts between them lean 41 deg
+        frame=D(sides((2.60, 1.618, -1.5), (3.330, 1.90, 83.0), (2.90, 2.190, -2.0), (2.40, 2.205, 0.0), (1.50, 1.90, 90.0))), frame_r=D((0.050, 0.060, 0.40, 0.0, 0.0)), frame_front=P_(1.772, "drawn"),
+        shield=D(sides((2.30, 1.680, -2.5), (2.655, 1.900, 41.0), (2.50, 2.150, 0.0), (1.50, 1.90, 90.0))), shield_r=D((0.050, 0.060, 0.0, 0.0)), post=P_(0.055), post_r=P_(0.045),
         crew=D(sides((2.90, 1.665, 0.0), (3.262, 1.90, 83.0), (3.10, 2.145, -2.0), (2.785, 1.900, 41.0))), crew_r=D((0.050, 0.060, 0.090, 0.050)), seal=P_(0.024),
         cabin_x=Q((6.180, 7.435, 8.690, 9.945, 11.200, 12.460)), cabin_z=P_(1.325), window=WIN, ring=P_(0.022)),
     doors=dict(size=DOOR, outline=D(((DOOR_X, DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z + DOOR[1]), (DOOR_X, DOOR_Z + DOOR[1]))), r=D((0.09, 0.09, 0.09, 0.09)), handle=Q([(4.05, 1.300, 0.24)]),
@@ -76,7 +76,7 @@ P = TypeParams(
     tail=dict(
         fin=D([fin_row(1.60), fin_row(2.90), fin_row(5.060)]), t_fin=Q(((1.60, 0.110), (5.06, 0.100)), "section"), gap=P_(0.016), rudder_gap=P_(0.034), z_rudder=Q((1.820, 4.836)), rudder_foot=D(((22.980, 1.870), (23.020, 1.820), (24.093, 1.665), (24.200, 1.910))), xh_rudder=Q((0.755, 0.722)), rudder_range=Tab((-22.0, 22.0), "obs", "rudder_range"), root=Q((0.090, 0.100)),
         dorsal=D(fair((15.30, 2.360, 3.0), (17.00, 2.520, 5.0), (19.40, 2.735, 5.5), (20.20, 2.870, 17.0), (20.62, 3.107, 48.5), step=0.25)), dorsal_half=Q([(15.30, 0.012), (18.00, 0.050), (20.62, 0.150)]),
-        stab=D([(0.0, 22.750, 2.720, 5.190, -2.0), (4.450, 25.776, 1.100, 5.190, -2.0)]), t_stab=Q((0.100, 0.090), "section"), stab_tip=Q((0.427, 0.55, 0.0)), y_elevator=Q((0.180, 4.450)), xh_elevator=Q((0.690, 0.700)), horn=Q((4.200, 0.500)),
+        stab=D([(0.0, 22.750, 2.720, 5.190, -2.0), (4.450, 25.776, 1.100, 5.190, -2.0)]), t_stab=Q((0.100, 0.090), "section"), stab_tip=Q((0.427, 0.55, 0.0)), y_elevator=Q((0.192, 4.450)), xh_elevator=Q((0.690, 0.700)), horn=Q((4.200, 0.500)),
         elevator_range=Tab((-24.0, 13.0), "obs", "elevator_range"), elevator_tab=Q((1.050, 3.900, 0.930)), elevator_tab_range=Tab((-8.0, 22.0), "obs", "elevator_tab"), edge=Q((0.250, 4.300, 0.110, 0.090)),
         bullet_crown=D(conic((22.300, 5.020), (22.85, 5.390, 12.0), 1.6, 8)[:-1] + fair((22.85, 5.390, 12.0), (23.70, 5.462, 0.0), (24.60, 5.430, -4.0), (25.60, 5.310, -8.5), step=0.15) + tuple(reversed(conic((26.050, 5.190), (25.60, 5.310, -8.5), 1.0, 8)))[1:]),
         bullet_keel=D(conic((22.300, 5.020), (22.75, 4.930, -5.0), 1.0, 8)[:-1] + fair((22.75, 4.930, -5.0), (23.60, 4.900, 0.0), (24.90, 4.920, 1.5), (25.60, 5.010, 13.0), step=0.15) + tuple(reversed(conic((26.050, 5.190), (25.60, 5.010, 13.0), 1.0, 8)))[1:]),

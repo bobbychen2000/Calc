@@ -22,6 +22,7 @@ TIPS = plan((0, 193), (100, 187), (150, 110), (196, 60.5), (250, 57))
 RAKE = plan((14, 170), (96, 200), (150, 110), (196, 52), (250, 63))
 CAPS = plan((0, 199), (100, 199), (150, 120), (190, 62), (250, 62))
 
+# Where two colours meet, the later layer laps over the earlier one: two bands that only touch let the base colour through in the pixels on the edge, a pale hairline.
 LAYOUTS = {
     "cheatline": Layout(
         note="three level lines of falling width under the windows, cut at a slant behind the nose bowl, turning up the fin parallel to its leading edge; two-tone wheel fairings",
@@ -34,11 +35,11 @@ LAYOUTS = {
         note="colour below a line that leaves the cowl low, runs level along the sill and climbs into the fin; the ribbon on it widens aft",
         side=Zone([side((-60, 28), (-36, 30), (0, 33), (45, 36.2), (95, 39.8), (140, 44.0), (175, 48.6), (196, 54), (211, 63), (224, 76.5), (238, 94), (252, 112), (258, 120)),
                    side((-60, 28.8), (-36, 31.6), (0, 35.8), (45, 39.8), (95, 44.0), (140, 48.8), (172, 54.0), (191, 60.4), (205, 70), (217, 83), (230, 99), (243, 115), (249, 122.5))],
-                  [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=0, j=1, hi2=0), Layer("pin", 0, lo=-.040, hi=-.027)]),
-        plan=Zone([RAKE], [Layer("tip", 0, lo=0), Layer("ribbon", 0, lo=-.07, hi=0), Layer("pin", 0, lo=-.105, hi=-.093)])),
+                  [Layer("ribbon", 1, hi=0), Layer("lower", 0, hi=0), Layer("pin", 0, lo=-.040, hi=-.027)]),
+        plan=Zone([RAKE], [Layer("ribbon", 0, lo=-.07), Layer("tip", 0, lo=0), Layer("pin", 0, lo=-.105, hi=-.093)])),
     "split": Layout(
         note="straight two-tone from the spinner to the stabiliser root with one ribbon and one pin; fin cap",
         side=Zone([side((-60, 37.4), (260, 55.8), smooth=False), side((120, 150), (206, 87), (270, 97), smooth=False)],
-                  [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=0, hi=.065), Layer("pin", 0, lo=-.040, hi=-.027), Layer("tip", 1, lo=0), Layer("ribbon", 1, lo=-.075, hi=-.025)]),
+                  [Layer("ribbon", 0, hi=.065), Layer("lower", 0, hi=0), Layer("pin", 0, lo=-.040, hi=-.027), Layer("tip", 1, lo=0), Layer("ribbon", 1, lo=-.075, hi=-.025)]),
         plan=Zone([CAPS], [Layer("tip", 0, lo=0)])),
 }

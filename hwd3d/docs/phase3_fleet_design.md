@@ -1,5 +1,8 @@
 # Fleet models: the shared build design (OD5)
 
+> **Before you integrate, fix or review (2026-12-23):** what is handed to you in a prompt may be cut. The full reports of all packages are written by `python3 -I out/fleet/reports/make.py` to `out/fleet/reports/*.json` (local): run it and read those of your subject to the end.
+> The one written list of open items is `docs/OPEN_ITEMS.md` (areas A, R, S and the checks W, T that your change touches): go through it, take what is yours, and name in your report the number of every item you closed (with its confirmation), left, or found new. Nothing may be dropped.
+
 Status: design, 2026-12-22. Nothing here is built yet. Audience: the agents who will write the library, the renderer part and the
 types. Goal: detailed **exterior** models of the aircraft common at Hayward at the level of the newest PC-12 and the rebuilt SF50,
 wearing generic liveries, many of them on the ramp at once, in a page that can still be published.

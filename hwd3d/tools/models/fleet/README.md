@@ -1,5 +1,8 @@
 # Fleet models: the library and its frozen API
 
+> **Before you integrate, fix or review (2026-12-23):** what is handed to you in a prompt may be cut. The full reports of all packages are written by `python3 -I out/fleet/reports/make.py` to `out/fleet/reports/*.json` (local): run it and read those of your subject to the end.
+> The one written list of open items is `docs/OPEN_ITEMS.md` (areas A, R, S and the checks W, T that your change touches): go through it, take what is yours, and name in your report the number of every item you closed (with its confirmation), left, or found new. Nothing may be dropped.
+
 Builds detailed exterior models of the aircraft types common at Hayward (owner decision OD5). The design is `docs/phase3_fleet_design.md`; this file is what
 the packages code against. **The signatures, ids, pivot senses, materials and file formats below are frozen (package A1, 2026-12-22): later changes are
 additions.** Wishes go to `out/fleet/design/requests/<package>.md`, answered by the owner of the file.
@@ -182,7 +185,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | **Flap that runs aft first** (`wing.py`, `flap_path.py`) | `fowler_flap(..., travel=(aft, 0.0), aft_first=2.0)`, also `slotted_flap`: the pivot gets a `path` [[deg, x, y, z], ...]; the height follows from the open slot (`slot=` metres, else 3 % of the flap's chord). `posed`, `movers_clear`, the packer and the tests follow it |
 | **Track fairings that do not gape** | `tracks=[dict(y=, x0=, x1=, depth=, half=, split=, droop=deg)]`: the tail of the canoe is a part `fairing_R_1` that droops with the flap (pivot field `lever`); its fixed half stays out of the flap's nose. Give `droop` as a `V` in `params.py`: the test looks for every angle there |
 | **Engine with a lofted fan** (`nacelle.engine`) | arguments of `Nacelle`, `fan=dict(dia=, n=, hub=hub / tip radius, ...)` (all words: docstring; blades and spinner: `parts/fan.py`). `detail=1` 141, `detail=2` 435 triangles a blade. New materials `fan_dark`, `fan_metal`, `spinner_grey`, `liner_grey` |
-| `verify.lining_closed(parts, ctx.att)` | new check: no hole between two pieces of cabin lining or beside a window. Call it in every type with a `cabin_lining`. A floor that steps is **one** call now: `cabin_lining(b, x0, x1, [(x0, z0), (x_step, z1)], ...)`; two calls end to end left a triangular hole in the ceiling of the C172. Make the windows' `reveal` 3 mm deeper than the lining's `offset` and let the lining lap over it (`grow=-0.003`): with a shallower one light came through the slit in single pixels |
+| `verify.lining_closed(parts, ctx.att)` | new check: no hole between two pieces of cabin lining or beside a window. Call it in every type with a `cabin_lining`. A floor that steps is **one** call now: `cabin_lining(b, x0, x1, [(x0, z0), (x_step, z1)], ...)`; two calls end to end left a triangular hole in the ceiling of the C172. Make the windows' `reveal` 3 mm deeper than the lining's `offset` and let the lining lap over it (`grow=-0.003`): with a shallower one light came through the slit in single pixels. `types/_demo` does it so (`reveal=0.023`, `offset=0.02`, `grow=-0.003`); with 20 mm reveals and a lining 30 mm inside the hull it had a gap of 19 mm beside the windshield |
 | `verify.gear_sweep` | also: the folded legs of both sides stay 5 cm apart |
 | `details.outline_seam` | goes through the outline's own points: round corners are round, sharp ones sharp (before, one point every 2 cm: polygons). `Outline.poly` divides wide fillets finer (a chord lies at most 0.12 mm inside its arc) |
 | `body.cut` | a sharp corner of an opening is cut out whole (a tongue of skin was left over the corners of spoilers); spoiler openings have exact corners |
@@ -191,11 +194,15 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `params.fair` (by T1b) | a crown or keel line from a few nodes with slopes |
 | `Wing.plain(gap=(inner, outer))` | different clearances at the two ends of an aileron or elevator |
 | `body.tidy(m)` (by T4) | collapses the crumbs a cut skin has round the tip of a nose (edges under 0.9 mm); no open edge moves by more than 0.3 mm |
+| plain surfaces: the nose meets its own skins | the round nose of an aileron, elevator or rudder ends on the front edges of the skins behind it. The two were computed apart and missed each other by up to 1 mm along the chord, a dotted hairline beside the hinge at 2 m; on beaded surfaces the nose also gets sections where a break of the planform is rounded off (`smooth`). Nothing to call: it comes with the next build (C172: 290,815 triangles built, 289,969 before) |
 | `details.louvre(hood=)` | the hoods are lined with the slot's material (they were open from behind) |
 | `verify`: main rotor above the airframe | fittings that hang on `rotor_main` and turn with it no longer count as airframe |
 | packer | the walls inside the gaps of flaps, ailerons, elevators, rudder, tabs and spoilers are baked with everything at rest and come out dark (they were white lines from below). Only walls with another body within 8 cm in front of them are touched, never the open skin. `packed.frame.tail` {d, h}: what touches first when the nose comes up |
 | materials `tire*` | on tyres only: the packer mirrors every `tire*` mesh of a leg about the hub for the round tyre of the air. The tread of the step on `gear.spring_leg` was painted so and hung free under the leg in flight (found by T1B); it is `black` now, and `test_fleet.mjs` (ground) looks for it |
 | known limits (found by T3) | a plate whose two faces share one rim (`details.antenna_fin` and blades under 0.10 m, the lid of `canoe(lid=True)`) can be folded by the packer's weld ("opposed neighbouring triangles"): give small blades a section with thickness. The petals of `parts/fan.py Engine(mixer)` are one sheet: put them into a part with a two-sided material. A control's `slot=` has to be given when the control is made; changed after `Fin.plain()` the lips of the fixed part keep the old size |
+| known limits (found by T2) | in the last ring of a rounded tip, and where a gap runs out into it, two skins come closer than the packer's weld and fold: call `unpinched(parts)` of `types/sr22/build_type.py` last, on all posed parts (`type_module("sr22", "build_type")`). Beside a blade one can look past the rim of the cut-out into `prop.spinner`: `blade_wells(...)` there lines each cut-out. `Wing.root_fairing`: rows of `foot` at chord share 1 of about equal width above and below, else the fan behind the trailing edge folds |
+| **bands of paint must overlap** (found by T4) | two layers that only touch (`lower` up to 0, `ribbon` from 0) show the base colour as a pale hairline: in the pixel on the edge each covers half of what is there, a quarter stays. Paint the ribbon first and let the next colour lap over it: `types/c172/layouts.py`. `test_fleet.mjs` section `paint` finds the others |
+| **`pack/repaint.mjs`** | new layouts, facts or notes without a new pack: `build.py <type>`, then `node tools/models/fleet/pack/repaint.mjs <type> --src= --out=` puts the builder's new meta file round the levels that are there (the packed `.glb` holds no paint). It refuses when the mesh, frame, limits or parts differ |
 | private helpers in use | `rotor._blade`, `rotor._frame`, `rotor._tilt`, `interior._strap`, `details._grid`, `details._transport`, `gear._collar` are called by types: their signatures stay |
 
 **T1B, 2026-12-22** (all optional: without them a type is built as before)
@@ -211,6 +218,12 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | file | change |
 |---|---|
 | `assemble.py` `measure_frame` | on skids only tyres give a nose contact: the middle of an arched cross tube was taken for a nose wheel (B06: `xNose` 3.19 m, `wheelbase` -0.80 m, and `sheet.mjs` found no origin). Types with tyres: unchanged |
+
+**T2, 2026-12-23** (optional: without it a type is built as before)
+
+| file | change |
+|---|---|
+| `wing.py` `_add_tip` | `W._record(part)["tip_room"] = metres`: the fixed half of a tip ends so much further forward than the nose of the surface that takes the other half with it: a rudder that turns 28 deg cut the fixed fin cap by 7 mm (P28A) |
 
 What the pilot found, for the next types:
 

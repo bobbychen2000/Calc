@@ -1338,7 +1338,13 @@ class Wing:
             nose = lambda sec: self._slot_nose(m, sec)[::-1]
         else:
             fu, fl_ = m["mu"], m["ml"]
-            nose = lambda sec: _Hinge(sec.airfoil, float(m["xh"](self._s_of(sec)))).nose(grid_count(17, 9))[::-1]
+
+            def nose(sec):                                                              # it ends on the front edges of the skins themselves: the tangent points are found on a raster (0.7 mm on a chord of 1.5 m), theirs are fair lines
+                s, af = self._s_of(sec), sec.airfoil
+                P = _Hinge(af, float(m["xh"](s))).nose(grid_count(17, 9))[::-1]
+                xl, xu = float(fl_(s)), float(fu(s))
+                P[0], P[-1] = (xl, float(af.lower(xl))), (xu, float(af.upper(xu)))
+                return P
         horn = m["horn"]
         yh = float(horn["s"]) + g if horn else yb
         m["ends"], chamfer = (ya, yh), self._chamfer(m, ya)
@@ -1557,7 +1563,7 @@ class Wing:
         T, s1 = self._tipsurf[0], self.pf.s1
         xn = float(m["horn"]["x"]) if m["horn"] else 0.5 * (float(m["mu"](s1)) + float(m["ml"](s1)))
         P0 = self._section(s1).point(A(xn), A(0.0))[0]
-        g = m["gap"]
+        g, room = m["gap"], m.get("tip_room", 0.0)                                      # room (m): the fixed half of the tip ends so much further forward, for a surface that turns far (set on _record())
         b = Bag()
         b.anchors = dict(self._tip.anchors)
         for me, mat in self._tip.meshes:
@@ -1567,11 +1573,13 @@ class Wing:
             f = T.metric(lambda P: P[:, 0] - P0)
             q = refine(T, me, [(f, 0.012), (lambda P, uv: f(P, uv) - g, 0.012)], levels=4)
             fore, aft = cut(T, q, f)
+            if room:
+                fore, _ = cut(T, refine(T, fore, [(lambda P, uv: f(P, uv) + room, 0.012)], levels=4), lambda P, uv: f(P, uv) + room)
             b.add(fore, mat)
             if aft is not None:
                 _, aft = cut(T, aft, lambda P, uv: f(P, uv) - g)
             behind = Bag([(aft, mat)])
-            for piece, x, sg, dst in ((fore, P0, 1.0, b), (aft, P0 + g, -1.0, behind)):
+            for piece, x, sg, dst in ((fore, P0 - room, 1.0, b), (aft, P0 + g, -1.0, behind)):
                 if piece is None:
                     continue
                 v = piece.V[np.abs(piece.V[:, 0] - x) < 1.5e-4]

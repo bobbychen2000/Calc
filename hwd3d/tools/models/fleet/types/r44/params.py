@@ -107,8 +107,8 @@ P = TypeParams(
         floor=P_(0.560), front=Q((0.735, 0.300)), rear=Q((1.560, 0.285)), seat=Q((0.490, 0.520, 0.250)), console=Q((0.330, 0.740, 0.150)), pod=Q((0.545, -0.030, 1.165, 0.400, 0.330)), cyclic=Q((0.700, 0.520)), wall=P_(2.200), roof=P_(0.022)),
     details=dict(
         rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0030, "rivets"), rows=Q((2.225, 3.300)),
-        # straight rivet rows on both sides, (x, z) to (x, z): from the lamp plate back to the frame under the front door, two frames in double rows, along the lower edges of the doors, sill, roof edge, lower cowl
-        side_rows=Q(((0.120, 0.745, 0.625, 0.660), (0.640, 0.650, 0.655, 0.510), (0.695, 0.640, 0.710, 0.505), (0.835, 0.650, 1.420, 0.825), (1.600, 0.655, 2.020, 0.785), (1.530, 0.630, 1.540, 0.500), (1.590, 0.630, 1.600, 0.500), (1.880, 0.690, 2.205, 0.690), (1.080, 1.722, 2.190, 1.708), (3.320, 0.960, 3.650, 0.925))),
+        # straight rivet rows on both sides, (x, z) to (x, z): from the lamp plate back to the frame under the front door, that frame in a double row, along the lower edges of the doors, sill, roof edge, lower cowl
+        side_rows=Q(((0.120, 0.745, 0.625, 0.660), (0.640, 0.650, 0.655, 0.510), (0.695, 0.640, 0.710, 0.505), (0.835, 0.650, 1.420, 0.825), (1.600, 0.655, 2.020, 0.785), (1.880, 0.690, 2.205, 0.690), (1.080, 1.722, 2.190, 1.708), (3.320, 0.960, 3.650, 0.925))),
         whips=Q((3.660, 5.000)), whip=Q((0.560, 0.062, 0.28, 36.0)), pitot=Q((2.030, 1.895, 0.085)), caps=Q((2.555, 0.230, 0.040)), belly=Q((1.420, 2.300)), nav_loop=Q((6.500, 6.900)),
         fairing_foot=D(((2.024, 1.816), (2.784, 1.735))), fairing_top=D(((2.205, 2.893), (2.593, 2.905))), fairing_t=Q((0.275, 0.375)), slots=Q((5, 0.022, 0.055)), mast=Q((0.036, 0.050))),
     livery=dict(exclude=[]),
