@@ -7,7 +7,7 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 - How the tables of `params.py` that are tagged inf came about:
   - *control lines of the body* (`lines`): fair curves through a few design nodes, each a station, a value and a slope in half degrees (`lib/params.py`, `fair`), chosen so that the curves lie on the views of P10 and P11, which
     are kept in local files.
-  - *outlines* (`drawn`: door, windows, cowl joint, fin, rudder foot, tailplane, dorsal strip, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs. The door is the printed
+  - *outlines* (`drawn`: door, windows, cowl joint, fin, rudder foot, tailplane (each edge a place at 0.70 m span and a sweep in half degrees, the hinge line at 61 % of the chord there), dorsal strip, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs. The door is the printed
     opening on the printed station of the door post. No corner of an outline is a point read from a picture.
   - *wing planform* (`wing_plan`): the root chord follows from the printed area.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and rounded.
@@ -55,7 +55,8 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 | Elevator tab, starboard only | "Elevator tab Up 10° ±1° Down 20° ±1°", T3 p. 12 | obs |
 | Rudder | "Rudder Right 23° +0°, -2° Left 23° +0°, -2°" perpendicular to the hinge line, T3 p. 12 | obs |
 | Tail sections | root "NACA 0009", tip NACA 0006, N1 Table I, for the 172 | inf for the 152 |
-| Corrugated skins | ailerons and flaps of "V" type corrugated aluminum skin, P10 section 7 | obs; elevators too [inf]; spacing and height inf |
+| Corrugated skins | ailerons and flaps of "V" type corrugated aluminum skin, P10 section 7 | obs; spacing and height inf |
+| Elevator skins | "left and right wrap-around skin panels, and a formed trailing edge skin", P10 section 7 | obs: smooth; the rivet rows along the ribs inf |
 | Frame stations | "Stations +94.63 and +132.94 on left side of tailcone", T3 p. 11 (levelling screws) | obs; the other rivet rows inf |
 | Structure | semimonocoque of formed sheet metal bulkhead, stringer, and skin, P10 section 7 | obs: hence the rivet rows; their pitch is inf |
 
@@ -63,7 +64,8 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 
 | fact | printed figure, source | mark |
 |---|---|---|
-| Propeller | "Propeller Diameter, Maximum: 69 inches", "Propeller Type: Fixed pitch", P10 p. 1-3; McCauley 1A103/TCM at -36.5 in, T3 p. 11 | obs; two blades by the views |
+| Propeller | "Propeller Diameter, Maximum: 69 inches", "Propeller Type: Fixed pitch", "Number of Blades: 2", P10 p. 1-3; McCauley 1A103/TCM at -36.5 in, T3 p. 11 | obs |
+| Propeller pitch | designation "1A103/TCM6958", P10 p. 1-3: 69 in of diameter and 58 in of pitch | the designation obs, the reading of its digits inf |
 | Engine speed | 2,350 rpm in cruise, 800 rpm idling (limit 2,550 rpm, T3) | inf, usual settings |
 | Tyres | main "6.00X6 MAIN", arm "47.1" in, P10 equipment list; nose "5.00-5", P11 section 8 | obs; the nose tyre for the 150M |
 | 6.00-6 | outside diameter 17.5 / 16.8 in (largest / smallest), 6.3 in wide, G1 | obs |
@@ -78,7 +80,8 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 Position lamps "on the wing tips and top of the rudder", "a single or dual landing/taxi light mounted in the cowling nose cap, a flashing beacon located on top of the vertical fin, and a strobe light installed on each wing tip"
 (P10 p. 7-25) [obs]; two nose lamps side by side under the spinner with the black air filter below them, as the front view of the 150M shows; a photograph of a 152 has a lamp and a dark opening in the same places [inf for the 152]. "Two additional fixed windows may be installed in the cabin top"
 (P10 p. 7-15), and both plan views show them [obs]. Recessed door handles near the rear edge of each door. Heated pitot tube under the port wing, static port on the lower port side of the forward fuselage (P10 p. 7-27)
-[obs]. Two VHF whips on the roof (arm 55.9 in), a short whip of the locator transmitter behind the rear window (arm 101.3 in), V antenna at the fin top, tank vent behind the port strut, refuelling steps and handles (arm 9.9 in). Shapes and all places without a printed arm: inf.
+[obs]. Two VHF whips on the roof (arm 55.9 in), a short whip of the locator transmitter behind the rear window (arm 101.3 in), V antenna at the fin top, tank vent behind the port strut, refuelling steps and handles (arm 9.9 in). The wing tips are closed and painted; the position lamp and the strobe stand one behind the other on their outer edge, at about a quarter and a third of the chord (photographs) [inf]. The leading edge of the tip runs level into that edge, which then sinks
+to the lower skin [inf]. Shapes and all places without a printed arm: inf. Not drawn: the small ground-adjustable tab at the foot of the rudder.
 
 ## 6. What makes it a 152 and not a 172
 
