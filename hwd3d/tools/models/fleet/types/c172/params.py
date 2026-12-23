@@ -2,7 +2,7 @@
 firewall, lies at x = 1.313), y + starboard, z = height above the main-tyre contact with the airframe level.  Evidence: facts.json / FACTS.md.
 
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
-  lines   the body's control lines are fair curves laid through readings of the three-view and sampled again at round stations
+  lines   the body's control lines are drawn from a few design nodes with slopes (lib/params.py: fair), chosen so that the body looks like the three-view; no table of readings
   drawn   every outline is a construction: straight sides (x, z, slope in half degrees), corner radii, an arc, a power law, cubics between a few nodes, printed door sizes on printed frame stations.  Its few numbers were chosen so
           that it lies on the side view (lib/params.py: sides, bends, ramp, fair); no corner is a point read from the picture
   place   fittings: printed equipment arms where there are any, otherwise estimated from the views and rounded to 5 mm
@@ -35,11 +35,16 @@ Y_ROOT, Y_BREAK, Y_RIB, TIP = 23.62 * IN, 100.5 * IN, 208.0 * IN, 0.167
 MAC, MAC_LE, TAPER, DIHEDRAL = V(58.8 * IN, "obs", "mac"), V(25.9 * IN, "obs", "mac_le"), V(6.85 / 9.85, "obs", "taper"), V(1.7, "obs", "dihedral")
 C_ROOT, C_TIP, _ = wing_from_print(MAC, TAPER, Y_BREAK, Y_RIB, 0.95 * TIP)
 X_QUARTER = FIREWALL + MAC_LE + 0.25 * MAC
-rise = lambda y: 1.771 + (y - Y_ROOT) * 0.02968                        # 1.7 deg; 1.771 m at the root rib: chosen between two views (FACTS.md section 7)
+UPPER = 0.0788                                                         # height of the upper side of a NACA 2412 over its chord line at a quarter of the chord, in chords
+rise = lambda y, c=C_ROOT: 1.771 + (y - Y_ROOT) * 0.02968 + UPPER * (C_ROOT - c)      # the UPPER side rises 1.7 deg (printed "along top surface"), the chord line more where the chord shrinks; 1.771 m at the root rib: chosen between two views (FACTS.md section 7)
 station = lambda y, c, z, twist: (y, X_QUARTER - 0.25 * c, c, z, twist)
 
 # ---- tail: straight edges of the fin, one straight hinge line of the tailplane
 FIN_LE, FIN_TE, HINGE = (6.790, 2.200, 49.5), (7.795, 2.100, 74.0), 7.040
+STAB_TIP = 0.112                                                       # moulded tip; the last rib follows from the printed tail span
+STAB_RIB = round(0.5 * 3.454 - STAB_TIP, 3)
+STAB = ((0.0, 0.735, 0.555), (STAB_RIB, 0.430, 0.330))                 # (butt line, chord ahead of the hinge, chord behind it): our own lattice of 5 mm
+stab_row = lambda y, a, c: (y, HINGE - a, a + c, 1.345, -3.5)
 fin_row = lambda z: (z, meet(FIN_LE, (0, z, 0))[0], meet(FIN_TE, (0, z, 0))[0] - meet(FIN_LE, (0, z, 0))[0], 0.0, 0.0)
 
 P = TypeParams(
@@ -48,19 +53,16 @@ P = TypeParams(
               wing_area=V(16.165, "obs", "wing_area"), prop_clearance=V(0.286, "obs", "prop_clearance"), tail_span=V(3.454, "obs", "tail_span")),
     attitude=dict(pitch=V(5.5, "inf", "pitch"), x0=P_(2.791, "main_x"), z0=P_(0.0, "axes"), sink=V(0.050, "inf", "sink")),
     body=dict(
-        crown=L([(0.384, 1.200), (0.45, 1.220), (0.50, 1.235), (0.55, 1.249), (0.60, 1.263), (0.70, 1.288), (0.80, 1.310), (0.90, 1.331), (1.00, 1.348), (1.10, 1.363), (1.20, 1.376),
-                (1.30, 1.386), (1.465, 1.399), (1.50, 1.443), (1.55, 1.501), (1.60, 1.554), (1.70, 1.645), (1.80, 1.718), (1.90, 1.775), (2.00, 1.819), (2.10, 1.853), (2.20, 1.877),
-                (2.30, 1.892), (2.40, 1.899), (2.50, 1.899), (2.60, 1.894), (2.80, 1.874), (3.00, 1.848), (3.20, 1.817), (3.40, 1.776), (3.50, 1.750), (3.60, 1.719), (3.70, 1.684),
-                (3.80, 1.647), (3.90, 1.608), (4.00, 1.568), (4.10, 1.527), (4.145, 1.509), (4.60, 1.511), (5.20, 1.512), (5.80, 1.509), (6.20, 1.504), (6.60, 1.493), (6.90, 1.482),
-                (7.080, 1.474)]),
-        keel=L([(0.384, 0.915), (0.45, 0.830), (0.50, 0.757), (0.55, 0.685), (0.60, 0.622), (0.65, 0.572), (0.70, 0.536), (0.80, 0.490), (0.90, 0.460), (1.00, 0.443), (1.10, 0.435),
-                (1.20, 0.431), (1.40, 0.427), (1.60, 0.425), (1.80, 0.424), (2.00, 0.427), (2.20, 0.440), (2.50, 0.472), (2.80, 0.502), (3.10, 0.536), (3.40, 0.582), (3.80, 0.646),
-                (4.40, 0.738), (5.00, 0.831), (5.60, 0.924), (6.20, 1.016), (6.80, 1.108), (7.080, 1.153)]),
-        half=L([(0.384, 0.398), (0.45, 0.411), (0.50, 0.420), (0.55, 0.429), (0.60, 0.437), (0.70, 0.453), (0.80, 0.468), (0.90, 0.481), (1.00, 0.493), (1.10, 0.503), (1.20, 0.513),
-                (1.40, 0.528), (1.60, 0.540), (1.80, 0.548), (2.00, 0.554), (2.20, 0.557), (2.50, 0.557), (2.80, 0.551), (3.10, 0.539), (3.40, 0.519), (3.60, 0.502), (3.80, 0.482),
-                (4.00, 0.460), (4.20, 0.436), (4.50, 0.399), (4.80, 0.361), (5.40, 0.289), (6.00, 0.217), (6.60, 0.141), (7.080, 0.074)]),
-        zmw=L([(0.384, 1.050), (0.60, 1.018), (0.90, 0.982), (1.20, 0.991), (1.50, 1.030), (1.80, 1.150), (2.10, 1.264), (2.80, 1.271), (3.30, 1.259), (3.70, 1.221), (4.10, 1.207),
-                (4.90, 1.194), (5.90, 1.233), (7.080, 1.308)]),
+        # a few design nodes (x, value, slope in half degrees) a line, cubics between them; the crown has its two creases at the windshield's base and behind the rear window
+        crown=L([*fair((0.384, 1.200, 17.5), (0.700, 1.287, 13.5), (1.100, 1.363, 8.0), (1.465, 1.399, 3.0))[:-1],
+                 *fair((1.465, 1.399, 50.5), (1.700, 1.639, 39.5), (2.000, 1.821, 21.5), (2.300, 1.892, 5.5), (2.600, 1.894, -3.5), (3.100, 1.834, -9.5), (3.600, 1.717, -17.5), (4.145, 1.509, -23.5))[:-1],
+                 *fair((4.145, 1.509, 0.5), (5.800, 1.509, -1.0), (7.080, 1.474, -2.0))]),
+        keel=L(fair((0.384, 0.915, -53.0), (0.550, 0.687, -52.5), (0.700, 0.537, -31.5), (1.000, 0.444, -6.0), (1.600, 0.425, -1.0), (2.000, 0.427, 1.5), (2.500, 0.472, 6.0), (3.100, 0.537, 8.0),
+                    (3.800, 0.644, 9.0), (7.080, 1.153, 8.5))),
+        half=L(fair((0.384, 0.398, 10.0), (0.700, 0.449, 8.5), (1.200, 0.509, 5.5), (2.000, 0.557, 1.5), (2.500, 0.558, -1.0), (3.100, 0.535, -3.5), (3.800, 0.479, -5.5), (4.500, 0.403, -7.0),
+                    (6.000, 0.215, -7.5), (7.080, 0.074, -7.5))),
+        zmw=L(fair((0.384, 1.050, -8.5), (0.900, 0.985, -2.0), (1.350, 1.003, 6.5), (1.800, 1.151, 25.5), (2.100, 1.258, 6.5), (2.800, 1.269, 1.0), (3.400, 1.250, -5.0), (3.900, 1.212, -1.5),
+                   (4.900, 1.194, 0.0), (5.900, 1.233, 3.0), (7.080, 1.308, 4.5))),
         box=L([(0.384, 1.0, 0.175, 0.300, 1.0), (0.70, 1.0, 0.180, 0.290, 1.0), (1.00, 1.0, 0.185, 0.280, 1.0), (1.160, 1.0, 0.190, 0.265, 1.0), (1.350, 0.0, 0.195, 0.260, 1.0), (1.515, 0.0, 0.195, 0.250, 1.0), (1.695, 0.165, 0.175, 0.250, 1.0),
                (1.795, 0.45, 0.280, 0.250, 1.0), (1.885, 0.675, 0.235, 0.250, 1.0), (1.975, 0.815, 0.225, 0.250, 1.0), (2.100, 1.0, 0.130, 0.250, 1.0), (2.250, 1.0, 0.085, 0.250, 1.0), (2.455, 1.0, 0.050, 0.240, 1.0), (3.220, 1.0, 0.060, 0.215, 1.0), (3.540, 1.0, 0.110, 0.190, 1.0),
                (3.725, 1.0, 0.260, 0.170, 1.0), (3.980, 1.0, 0.300, 0.140, 1.0), (4.145, 1.0, 0.290, 0.120, 1.0), (4.920, 1.0, 0.250, 0.080, 1.0), (5.885, 1.0, 0.190, 0.055, 1.0), (7.080, 1.0, 0.070, 0.030, 1.0)], "section"),
@@ -69,10 +71,10 @@ P = TypeParams(
         p_top=L([(0.384, 5.9), (1.365, 5.9), (1.465, 4.7), (1.515, 2.80), (1.565, 2.65), (1.620, 2.65), (1.670, 2.80), (1.720, 2.85), (1.770, 2.90), (1.820, 3.10), (1.870, 3.45), (1.950, 3.90), (7.080, 3.90)], "section"), n_bot=V(4.6, "inf", "section"),
         creases={"n_top": L((1.465, 1.950)), "p_top": L((1.465, 1.950)), "crown": L((1.465, 4.145))}, ends=("open", "open")),
     glazing=dict(
-        # lower edge of the windshield: on the deck in plan (y, x) = a parabola with a fifth-power turn at the sides, then a straight run; from there down to the door post in side view (x, z)
-        ws_front=D([*((y, 1.476 + 0.2 * y ** 2 + 5.0 * y ** 5) for y in (0.0, 0.07, 0.14, 0.21, 0.27, 0.32, 0.36)), *((0.36 + d, 1.532 + 0.5 * d) for d in (0.05, 0.12, 0.25))]),
-        ws_sill=D(fair((1.450, 1.375, 40.0), (1.525, 1.427, 0.0), (1.600, 1.376, -40.0), (1.700, 1.319, -19.5), (1.950, 1.287, -2.0), step=0.025)),
-        ws_post=D(bends((2.045, 1.500, 80.0), start=("z", 1.27), end=("z", 1.725))), ws_top=P_(2.090), ws_corner=D((1.910, 0.470, 1.670)), ws_r=D((0.004, 0.07, 0.03)),
+        # lower edge of the windshield: on the deck in plan (y, x) = a level line with a fifth-power turn at the sides (the edge falls from the middle outward), then a straight run; from there down to the door post in side view (x, z)
+        ws_front=D([*((y, 1.476 + 3.0 * y ** 5) for y in (0.0, 0.07, 0.14, 0.21, 0.27, 0.32, 0.36)), *((0.36 + d, 1.494 + 0.5 * d) for d in (0.05, 0.12, 0.25))]),
+        ws_sill=D(fair((1.450, 1.375, 40.0), (1.505, 1.398, 0.0), (1.600, 1.353, -28.0), (1.700, 1.319, -14.0), (1.950, 1.287, -2.0), step=0.025)),
+        ws_post=D(bends((2.045, 1.500, 80.0), start=("z", 1.27), end=("z", 1.725))), ws_top=P_(2.090), ws_corner=D((1.910, 0.470, 1.665)), ws_r=D((0.004, 0.07, 0.03)),
         door=D(sides((2.150, 1.450, 78.0), (2.500, 1.630, 0.0), (2.935, 1.450, 90.0), (2.500, 1.265, 0.0))), door_r=D((0.050, 0.060, 0.050, 0.040)),
         rear=D(sides((3.020, 1.450, 90.0), (3.200, 1.610, 0.0), (3.670, 1.500, 130.5), (3.720, 1.385, 64.0), (3.550, 1.330, 10.0), (3.200, 1.290, 2.0))), rear_r=D((0.055, 0.290, 0.045, 0.050, 0.300, 0.055)),
         back_front=D(bends((3.755, 1.555, 130.0), start=("z", 1.70), end=("z", 1.41))), back_sill=D(bends((3.900, 1.425, 14.5), start=3.80, end=4.12)), back_aft=D([(y, 4.105 - 1.4 * y ** 3) for y in (0.0, 0.10, 0.18, 0.25, 0.31, 0.37, 0.43)]), back_r=D((0.05, 0.05)), back_post=P_(0.032),
@@ -84,7 +86,7 @@ P = TypeParams(
         mac=MAC, mac_le=MAC_LE, taper=TAPER, dihedral=DIHEDRAL,
         # inboard of the root rib the planform dives into the cabin, whose roof is the wing's own upper side
         stations=Tab([station(0.0, C_ROOT, 1.665, 1.5), station(0.495, C_ROOT, 1.665, 1.5), station(0.545, C_ROOT, 1.770, 1.5), station(Y_ROOT, C_ROOT, rise(Y_ROOT), 1.5),
-                      station(Y_BREAK, C_ROOT, rise(Y_BREAK), 1.5), station(Y_RIB, C_TIP, rise(Y_RIB), -1.5)], "inf", "wing_plan"), smooth=P_(0.03),
+                      station(Y_BREAK, C_ROOT, rise(Y_BREAK), 1.5), station(Y_RIB, C_TIP, rise(Y_RIB, C_TIP), -1.5)], "inf", "wing_plan"), smooth=P_(0.03),
         section=V(2412, "obs", "airfoil"),
         y_flap=Q((0.595, 2.545)), flap_lo=P_(0.715), flap_lip=P_(0.790), flap_hinge=Q((0.770, -0.075)), flap_tracks=Q((0.950, 2.150)), travel=Q((0.045, -0.012)), flap_max=V(30.0, "obs", "flap_range"), flap_settings=Tab((0, 10, 20, 30), "obs", "flap_stops"),
         gap=Q((0.0005, 0.0030, 0.0035)), y_aileron=Q((2.545, 5.272)), xh_aileron=Q((0.835, 0.760)), aileron_range=Tab((-20.0, 15.0), "obs", "aileron_range"), bead_flap=Q((0.0747, 0.0048, 0.026)), bead_aileron=Q((0.0770, 0.0045, 0.024)),
@@ -92,7 +94,7 @@ P = TypeParams(
         lamp_bay=Q((2.615, 2.960, 0.085, 0.045)), lamps=Q((2.710, 2.855, 0.030)), strut=Q([(1.965, 0.530, 0.585), (2.150, 2.465, 1.755)]), strut_chord=Q((0.125, 0.120)), strut_t=P_(0.44),
         cuff_body=Q((0.036, 0.040)), cuff_wing=Q((0.045, 0.028)), ribs=Tab((0.9906, 1.4508, 1.8128, 2.1811, 2.5527, 2.9972, 3.4544, 3.9116, 4.3688, 4.8260), "obs", "ribs"), spars=Q((0.14, 0.635))),
     tail=dict(
-        stab=D([(0.0, HINGE - 0.568 * 1.290, 1.290, 1.345, -3.5), (1.615, HINGE - 0.565 * 0.760, 0.760, 1.345, -3.5)]), t_stab=Tab((0.09, 0.06), "obs", "tail_section"), stab_tip=P_(0.112), y_elevator=Q((0.085, 1.615)), elevator_inner=Q((0.230, 0.095)), xh_elevator=Q((0.568, 0.565)),
+        stab=D([stab_row(*r) for r in STAB], "stab_plan"), t_stab=Tab((0.09, 0.06), "obs", "tail_section"), stab_tip=P_(STAB_TIP), y_elevator=Q((0.085, STAB_RIB)), elevator_inner=Q((0.230, 0.095)), xh_elevator=Q(tuple(a / (a + c) for _, a, c in STAB), "stab_plan"),
         horn_elevator=Q((1.520, 0.33)), elevator_range=Tab((-28.0, 23.0), "obs", "elevator_range"), elevator_tab=Q((0.355, 1.320, 0.870, 0.885)), tab_range=Tab((-22.0, 19.0), "obs", "tab_range"), bead=Q((0.0770, 0.0040, 0.022)), root=Q((0.022, 0.020)),
         fin=D([fin_row(1.445), fin_row(2.740)]), fin_tip=Q((0.112, 0.10)), z_rudder=Q((1.475, 2.740)), xh_rudder=Q((0.645, 0.655)), horn_rudder=Q((2.680, 0.42)), rudder_range=Tab((-17.733, 17.733), "obs", "rudder_range"),
         # the foot below the cone: front edge behind the last frame, lower edge rising aft, rear edge that starts on the trailing edge of the rudder; the dorsal fin: a 9 deg ramp and an arc of 0.6 m into the fin
