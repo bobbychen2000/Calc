@@ -100,7 +100,7 @@ def make_body(P, ctx):
     b = Hull(w.arch, w.arch_from, w.dome, w.cheek, w.deck, w.bubble, P.body.creases["crown"][0], **P.body)
     ctx.body = b
     ws, win = windshield(P, b), cabin_panes(P, b)
-    cut_ = b.skin([ws, *win], x0=w.cowl_end, around=AROUND)
+    cut_ = b.skin([ws, *win], step=0.06, x0=w.cowl_end, around=196)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands [inf]"})
     fus.add(cut_["skin"], "livery_side")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut_["windshield"]))
@@ -365,6 +365,12 @@ def make_tail(P, ctx, b):
                 c_, u = float(F.pf.chord(z)), float(m["up"](z))
                 rim.append((float(F.pf.x_le(z)) + u * c_ - 0.0004, float(F._section(z).airfoil.upper(u - 0.0004 / c_)) * c_ - 1e-4, z))
             p.add(planar_cap(A([[x, sg * y, z] for (x, y, z), sg in ((rim[0], -1), (rim[0], 1), (rim[1], 1), (rim[1], -1))]), (1.0, 0, 0)), "livery_side")
+            V = np.vstack([v.V for v, mt in p.meshes if mt == "livery_side"])                        # the small fillet at the foot of the fin ends at the cove: a wall behind that end too
+            V = V[(V[:, 0] > rim[0][0] + 0.005) & (V[:, 0] < rim[0][0] + 0.013) & (V[:, 1] > rim[0][1] - 0.0004) & (V[:, 1] < rim[0][1] + 0.012) & (V[:, 2] < rim[0][2] - 0.002) & (V[:, 2] > rim[0][2] - 0.020)]
+            V = V[np.argsort(-V[:, 2])] - [0.0002, 0, 0]
+            for sg in (-1, 1):
+                a, c_ = V * [1, sg, 1], np.column_stack([V[:, 0], np.full(len(V), sg * (rim[0][1] - 0.004)), V[:, 2] - 0.004 * np.linspace(0, 1, len(V))])
+                p.add(planar_cap(np.vstack([a, c_[::-1]]), (1.0, 0, 0)), "livery_side")
     return fixed + [main, tab, dors], F, H
 
 
