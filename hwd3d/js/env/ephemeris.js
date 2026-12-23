@@ -1,3 +1,23 @@
+// The Moon tables 47.A / 47.B below are taken from the package astronomia 4.2.0 (src/moonposition.js), under the MIT License:
+// Copyright (c) 2013 Sonia Keys
+// Copyright (c) 2016 Commenthol
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of
+// this software and associated documentation files (the "Software"), to deal in
+// the Software without restriction, including without limitation the rights to
+// use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+// the Software, and to permit persons to whom the Software is furnished to do so,
+// subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+// FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+// COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+// IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+// CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 // Forked from sfo3d/js/env/ephemeris.js @ a967f9b. Kept: Sun / Moon ephemeris (Meeus), rise / set / twilight, natural illuminance, sky state. Changed: the default observer is the HWD ARP (js/geo.js ARP, FAA NASR) at the field elevation 52.1 ft (OBSERVER; the export SFO is gone). Dropped: nothing.
 // js/env/ephemeris.js (moved here from tools/env/ephemeris.mjs on 2026-11-05; that file now re-exports this one, so
 // the tests and tools keep their import path)
