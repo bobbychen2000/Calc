@@ -307,8 +307,8 @@ def make_tail(P, ctx, b):
     H = wing.Wing(pf, body=near, name="stabilizer")
     xl, c = float(pf.x_le(0.0)), float(pf.chord(0.0))
     d = np.diff(curve, axis=0)
-    t = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]                         # outward: 1 mm under the edge of the skins, whose chords bow into the notch
-    e = curve + 0.0010 * np.vstack([t, t[-1:]])
+    t = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]                         # outward: 0.3 mm under the edge of the skins, whose chords bow into the notch
+    e = curve + 0.0003 * np.vstack([t, t[-1:]])
     lx = np.linspace(0, 0.05, 14)[1:] ** 2 / 0.05 + xl
     e = np.vstack([[[xl, np.interp(xl, *e.T)]], np.stack([lx, np.interp(lx, *e[:20].T)], 1), e[e[:, 0] > lx[-1] + 0.004]])
     e[-1, 1] = 0.0
@@ -356,8 +356,8 @@ def make_tail(P, ctx, b):
             for sg in (1, -1):
                 p.add(planar_cap(A([[lip - 0.001, sg * a, z1 + c] for a, c in ((y_ - 0.003, -2e-4), (y_, -2e-4), (y_, lift + 0.002), (y_ - 0.003, lift + 0.002))][::sg]), (1.0, 0, 0)), "livery_side")
             xs = lip + A([-0.020, 0.0105])                                                            # the corner under the rear wall of the cap
-            w_ = A([float(sec.airfoil.upper((x - float(F.pf.x_le(z1))) / float(F.pf.chord(z1)))) * float(F.pf.chord(z1)) - 5e-4 for x in xs])
-            p.add(planar_cap(A([[xs[0], -w_[0], z1 + lift + 5e-4], [xs[1], -w_[1], z1 + lift + 5e-4], [xs[1], w_[1], z1 + lift + 5e-4], [xs[0], w_[0], z1 + lift + 5e-4]]), (0, 0, -1.0)), "livery_side")
+            w_ = A([float(sec.airfoil.upper((x - float(F.pf.x_le(z1))) / float(F.pf.chord(z1)))) * float(F.pf.chord(z1)) - 1e-4 for x in xs])
+            p.add(planar_cap(A([[xs[0], -w_[0], z1 + lift + 1e-4], [xs[1], -w_[1], z1 + lift + 1e-4], [xs[1], w_[1], z1 + lift + 1e-4], [xs[0], w_[0], z1 + lift + 1e-4]]), (0, 0, -1.0)), "livery_side")
             zf = lambda x: float(q.foot[0][1]) + (x - float(q.foot[0][0])) * np.tan(np.radians(float(q.foot[0][2])))
             rim = []                                                                                 # below the foot of the rudder the cove of the fin is closed by a wall between its lips
             zt = zf(float(F.pf.x_le(1.40) + m["up"](1.40) * F.pf.chord(1.40))) - 0.0070
