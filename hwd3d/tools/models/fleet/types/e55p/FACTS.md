@@ -87,7 +87,9 @@ Measured in gitignored overlays against the three views of P4 (studio pictures w
 | Wing and tail from above | the edges lie on the drawn ones within the width of the picture's line, about 20 mm |
 | Wheelbase | P5 prints 20.5 ft, 6.25 m; the side view shows about 6.1 m. The printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
-| Length, span, height of the built model | -6 mm, +3 mm, within the tolerance of `params.py` |
+| Length, span, height of the built model | -6 mm, +3 mm, +3 mm (without antennas, beacon and static wicks) |
+| Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows |
+| Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 
 ## 8. Privacy
 

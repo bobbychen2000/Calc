@@ -91,7 +91,9 @@ Measured in gitignored overlays against N1 and N2, shifted by the lengthenings o
 | Main gear | legs lean inward by about 7 deg from the trunnion (1.90 m from the centre line [inf]) to the printed track |
 | Spoilers | the three panels of a side move as one part |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
-| Length, span, height of the built model | -44 mm (tolerance 46), +27 mm, +31 mm with the beacon on the bullet |
+| Length, span, height of the built model | -44 mm (tolerance 46), +27 mm, -27 mm (without antennas, beacon and static wicks) |
+| Tyres | two grooves each: inf; the count on the real tyre was not looked up |
+| Triangles | the four coarser levels are above the limits a 15 m jet keeps (`checks.json`): ten wheels, two engines of 5.6 m and a hull of 27 m at the same error in millimetres |
 
 ## 8. Privacy
 
