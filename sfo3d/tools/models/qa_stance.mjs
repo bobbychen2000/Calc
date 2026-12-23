@@ -14,9 +14,10 @@ export default async ({ page, shot, base }) => {
   const rep = await page.evaluate(async () => {
     const { modelPositions } = await import('./js/live/models.js');
     const { m4 } = await import('./js/math.js');
-    const out = [];
+    const out = [], flying = [];
     for (const ac of SFO.scene.aircraft) {
       if (!ac.model || !ac.model.dims.hasGear) continue;
+      if (Math.abs(ac.pitch) > 0.002) { flying.push(ac.id); continue; }   // in the air or in the flare: the nose is up, nothing to check (until 23 Dec 2026 they were counted as faults)
       const M = await modelPositions(ac.modelKey, ac.stretch);
       const P = m4.mul(ac.matrix(), ac.placement()); const g = ac.pos[1], xs = -0.3 * M.dims.L;
       let nose = null, main = null, nosePos = null;
@@ -32,11 +33,11 @@ export default async ({ page, shot, base }) => {
     }
     const gs = SFO.gateSys; const docked = [];
     for (const gg of gs.gates) if (gg.acType) for (const b of gs.bridgesOf(gg)) if (gs.docks(gg, b)) { const T = SFO.scene.aircraft.find(a => a.type === gg.acType); docked.push({ gate: gg.name, type: gg.acType, door: b.door || 1, sill: (b.door === 2 ? T && T.T.dockSill2 : T && T.T.dockSill), hw: (b.door === 2 ? T && T.T.dockHW2 : T && T.T.dockHW) }); }
-    return { out, docked };
+    return { out, docked, flying };
   });
   console.log('STANCE', JSON.stringify(rep.out));
   const bad = rep.out.filter(r => r.noseTyre == null || r.mainTyre == null || Math.abs(r.noseTyre) > 0.02 || Math.abs(r.mainTyre) > 0.02);
-  console.log('STANCE_CHECK', bad.length ? 'FAIL ' + JSON.stringify(bad.map(r => [r.id, r.type, r.noseTyre, r.mainTyre])) : 'ok: ' + rep.out.length + ' aircraft on their own gear, both tyres within 0.02 m of the apron');
+  console.log('STANCE_CHECK', bad.length ? 'FAIL ' + JSON.stringify(bad.map(r => [r.id, r.type, r.noseTyre, r.mainTyre])) : 'ok: ' + rep.out.length + ' aircraft on their own gear, both tyres within 0.02 m of the apron; ' + rep.flying.length + ' in the air left out');
   console.log('DOCKED', JSON.stringify(rep.docked));
   const a = rep.out.find(r => /^b73|^b38|^b39/.test(r.type)) || rep.out[0];
   if (a && a.nosePos) {
