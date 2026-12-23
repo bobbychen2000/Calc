@@ -68,8 +68,8 @@
   {"kind": "caption", "at": 13.123, "to": 20.053, "text": "Landing gear coming down", "shot": "gear", "s": 0.123, "event": "gear_out"},
   {"kind": "caption", "at": 20.053, "to": 23.2, "text": "Gear down", "sub": "2,810 ft", "shot": "gear", "s": 7.053, "event": "gear_down", "value": {"ft": 2813}},
   {"kind": "caption", "at": 31.4, "to": 37.4, "text": "San Mateo-Hayward Bridge", "shot": "bridge", "s": 0.4},
-  {"kind": "data", "at": 38, "to": 74, "show": ["kt", "ft"], "text": "Ground speed, height", "shot": "shore", "s": 0},
-  {"kind": "data", "at": 74, "to": 95.7, "show": ["kt"], "text": "Ground speed", "shot": "terminals", "s": 0},
+  {"kind": "data", "at": 38, "to": 68, "show": ["kt", "ft"], "text": "Ground speed, height", "shot": "shore", "s": 0},
+  {"kind": "data", "at": 68, "to": 95.7, "show": ["kt"], "text": "Ground speed", "shot": "touch", "s": 0},
   {"kind": "caption", "at": 44.4, "to": 51.7, "text": "Final approach, runway 28R", "shot": "pilots", "s": 0.4},
   {"kind": "caption", "at": 52.4, "to": 57.7, "text": "United 8172 takes off ahead", "sub": "runway 1R, a Boeing 757", "shot": "crossing", "s": 0.4},
   {"kind": "caption", "at": 69.0, "to": 72, "text": "Runway 28R", "sub": "slow motion, 1/2 speed", "shot": "touch", "s": 1.0},
@@ -85,10 +85,10 @@
   {"kind": "caption", "at": 139, "to": 144, "text": "Into gate G7", "sub": "shown at 2x speed", "shot": "tail", "s": 0},
   {"kind": "caption", "at": 144.2, "to": 152, "text": "Parked at gate G7", "sub": "13:14 PST, time-lapse 12x", "shot": "dock", "s": 0.2},
   { "kind": "caption", "at": 157.6, "to": 162, "text": "United 857 takes off for Shanghai", "sub": "runway 28R, a Boeing 777-300ER", "shot": "last", "s": 5.6 },
-  {"kind": "note", "at": 162.6, "to": 168.4, "head": "Recorded", "body": ["Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, 12:58 to 13:17 PST, collected by adsb.lol.", "Weather: the airport's own report. Few clouds at 800 ft, broken at 20,000 ft, visibility 10 miles."], "shot": "last", "s": 9.9},
-  {"kind": "note", "at": 168.4, "to": 174.2, "head": "Modelled", "body": ["Aircraft move smoothly between the reports; speed and height are read from that motion.", "The moments the landing gear moves, jet bridges and service vehicles are not broadcast. Flaps, spoilers and reversers are not shown. Cameras are virtual; there is no recorded sound."], "shot": "last", "s": 9.9},
-  {"kind": "note", "at": 174.2, "to": 179.8, "head": "Sources", "body": ["Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.", "Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.", "Score made for this film. Not affiliated with United Airlines."], "shot": "last", "s": 9.9}
+  {"kind": "note", "at": 162.6, "to": 170.6, "head": "Recorded", "body": ["Position, speed and time of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.", "Weather: the airport's own report, few clouds at 800 ft and broken cloud at 20,000 ft."], "shot": "last", "s": 9.9},
+  {"kind": "note", "at": 170.6, "to": 180.2, "head": "Modelled", "body": ["Aircraft move smoothly between the reports; speed and height on screen are read from that motion.", "Landing gear timing, flaps, spoilers, jet bridges, service vehicles and road traffic are estimates. Thrust reversers are not shown. The cameras are virtual."], "shot": "last", "s": 9.9},
+  {"kind": "note", "at": 180.2, "to": 191.8, "head": "Sources", "body": ["Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA. Road traffic after Caltrans counts.", "Imagery USDA NAIP, USGS Landsat. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.", "Aircraft models FlightGear (GPL 2). Score made for this film. Not affiliated with United Airlines."], "shot": "last", "s": 9.9}
  ],
- "music": {"bpm": 120, "seed": 9, "lufs": -15, "cues": {"start": 0, "pulse": 8, "hold": 38, "tension": 44, "drop": 52, "build": 64, "still": 68, "peak": 72, "calm": 96, "out": 152, "end": 180}, "hits": [{"at": 26, "g": 0.35}, {"at": 112, "g": 0.3}, {"at": 129.5, "g": 0.35}, {"at": 141.5, "g": 0.35}]},
- "finish": { "notes": 18, "chapters": [["Over the bay", 0], ["Final and landing", 44], ["Taxi and gate", 96]] }
+ "music": {"bpm": 120, "seed": 9, "lufs": -15, "cues": {"start": 0, "pulse": 8, "hold": 38, "tension": 44, "drop": 52, "build": 64, "still": 68, "peak": 72, "calm": 96, "out": 152, "end": 192}, "hits": [{"at": 26, "g": 0.35}, {"at": 112, "g": 0.3}, {"at": 129.5, "g": 0.35}, {"at": 141.5, "g": 0.35}]},
+ "finish": { "notes": 30, "chapters": [["Over the bay", 0], ["Final and landing", 44], ["Taxi and gate", 96]] }
 }

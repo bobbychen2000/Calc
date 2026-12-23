@@ -5,7 +5,7 @@
 // From film second 56 on the clock runs without a gap (the recorded pace); only the lift-off is stretched, and labelled.
 // The aircraft points nose right up to the hold, nose left on the runway seen from the sunlit south side; views along the runway or from above lie between.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; const HERE = path.dirname(fileURLToPath(import.meta.url));
-const NOTES = 26;                                                                                    // seconds of closing notes after the last picture
+const NOTES = 30;                                                                                    // seconds of closing notes after the last picture
 const S = [], lab = [], marks = {}; let film = 0, T = null; const LIFT = 1846.159, ROLL = 1808.621, GEAR = 1849.823;
 /** shot(id, seconds, {T0 | none = goes on where the last one ended, speed: number | [[s, rate], ...], camera ...}) */
 const shot = (id, dur, o) => { const { T0 = T, speed = 1, ...r } = o; const s = { id, dur, time: { T0: +T0.toFixed(4), speed }, ...r }; S.push(s); T = T0 + adv(speed, dur); film = +(film + dur).toFixed(4); return s; };
@@ -19,7 +19,7 @@ const s = { ease: 'smooth' }, ss = { ease: 'smoother' }, x = { ease: 'expo' }, l
 const slow = { px: 8, shutter: 0.45, max: 24, fan: 5 }, fast = { px: 10, shutter: 0.38, max: 20, fan: 5 }, streak = { px: 13, shutter: 0.35, max: 8, fan: 5 };
 // ================================================================ I. gate G13, 0-14.5 (the bridges are away, the last vehicles gone)
 shot('g1_fan', 4.5, { blur: slow, T0: 229.6, platform: 'dolly', eye: yawK([0, [-18.4, 2.1, 16.6]], [4.5, [-15, 1.9, 21.3], s]), aim: acK([0, [-26.6, 2.75, 9.9]], [1, [-26.4, 2.8, 9.7], s], [4.5, [-20.5, 4.6, 5], ss]), fov: K([0, 20], [1, 21, s], [4.5, 48, ss]) });
-shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-58.3, 7.2, 2.6]], [1.75, [-58.3, 7.2, 2.6]], [2.5, [-64, 12, 0], x]), fov: K([0, 8.4], [1.75, 7.6], [2.5, 22, x], [3.5, 23]) });
+shot('g2_reg', 3.5, { blur: fast, platform: 'tripod', eye: ground(-1688, 2.0, -32), aim: acK([0, [-57.2, 5.1, 2.8]], [1.75, [-57.2, 5.1, 2.8]], [2.5, [-64, 12, 0], x]), fov: K([0, 8.4], [1.75, 7.6], [2.5, 22, x], [3.5, 23]) });
 shot('g3_title', 6.5, { blur: slow, platform: 'drone', eye: yawK([0, [16, 6, 40]], [6.5, [40, 22, 84], s]), aim: yawK([0, [-20, 6, 0]], [6.5, [-22, 2, -14], s]), fov: 42 });
 // ================================================================ II. push-back, engine start, taxi, hold, line-up, 14.5-56
 marks.push = 16;
@@ -76,9 +76,10 @@ lab.push({ kind: 'data', at: marks.roll, to: st('u3_heli'), show: ['kt'], text: 
 { const rot = st('u1_rotate') + 1840.776 - S.find(q => q.id === 'u1_rotate').time.T0; cap(rot, st('u1_rotate') + 3, 'Rotation', '13:16 PST'); cap(st('u1_rotate') + 3, marks.liftoff, 'Rotation', '13:16 PST, slow motion down to 1/4 speed'); }
 cap(marks.liftoff, en('u2_liftoff') - 0.5, 'Lift-off', '13:16 PST, slow motion down to 1/4 speed'); cap(en('u2_liftoff') - 0.5, en('u3_heli') - 0.2, 'Lift-off', '13:16 PST');
 cap(marks.gear, marks.gear_up, 'Gear retracting'); cap(marks.gear_up, marks.gear_up + 2.6, 'Gear up');
-lab.push({ kind: 'note', at: film + 0.6, to: film + 7.6, head: 'Recorded', body: ['Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.', 'Weather: the airport\'s own report, few clouds at 800 ft and broken cloud at 20,000 ft.'] },
-  { kind: 'note', at: film + 7.6, to: film + 16.6, head: 'Modelled', body: ['Aircraft move smoothly between the reports: up to 51 m behind on the take-off roll and 28 m off in the push-back.', 'Engine start, tug, jet bridges, flaps and the timing of the landing gear are not broadcast. The cameras are virtual.'] },
-  { kind: 'note', at: film + 16.6, to: film + NOTES - 0.4, head: 'Sources', body: ['Flight data adsb.lol (ODbL 1.0). Map \u00a9 OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.', 'Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, \u00a9 ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.', 'Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines.'] });
+// (closing notes: about four words a second)
+lab.push({ kind: 'note', at: film + 0.6, to: film + 8.6, head: 'Recorded', body: ['Position, speed and time of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.', 'Weather: the airport\'s own report, few clouds at 800 ft and broken cloud at 20,000 ft.'] },
+  { kind: 'note', at: film + 8.6, to: film + 18.2, head: 'Modelled', body: ['Aircraft move smoothly between the reports: up to 51 m behind on the take-off roll and 28 m off in the push-back.', 'Engine start, tug, jet bridges, flaps, landing gear timing and road traffic are estimates. The cameras are virtual.'] },
+  { kind: 'note', at: film + 18.2, to: film + NOTES - 0.2, head: 'Sources', body: ['Flight data adsb.lol (ODbL 1.0). Map \u00a9 OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA. Road traffic after Caltrans counts.', 'Imagery USDA NAIP, USGS Landsat. Terrain USGS 3DEP. Land cover NLCD, \u00a9 ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.', 'Aircraft models FlightGear (GPL 2). Score made for this film. Not affiliated with United Airlines.'] });
 // for verify.mjs: the shot and second of every label, and the event it (or the cut) names
 { const EVENT = { 'Push-back': 'push', Rotation: 'rotate', 'Lift-off': 'liftoff', 'Gear retracting': 'gear_move', 'Gear up': 'gear_up' }; const where = (t) => { let f0 = 0; for (const q of S) { if (t < f0 + q.dur - 1e-9) return [q, +(t - f0).toFixed(3)]; f0 += q.dur; } return [S[S.length - 1], S[S.length - 1].dur]; };
   for (const m of lab) { const [q, s] = where(m.at); m.shot = q.id; m.s = s; if (m.kind === 'caption' && EVENT[m.text]) { m.event = EVENT[m.text]; delete EVENT[m.text]; } }   // (the first label that names it)

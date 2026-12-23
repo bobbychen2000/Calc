@@ -46,7 +46,7 @@
    "peak": 104,
    "calm": 132,
    "out": 144,
-   "end": 170
+   "end": 174
   },
   "hits": [
    {
@@ -72,7 +72,7 @@
   ]
  },
  "finish": {
-  "notes": 26,
+  "notes": 30,
   "chapters": [
    [
     "Gate and taxi",
@@ -221,17 +221,17 @@
      [
       0,
       [
-       -58.3,
-       7.2,
-       2.6
+       -57.2,
+       5.1,
+       2.8
       ]
      ],
      [
       1.75,
       [
-       -58.3,
-       7.2,
-       2.6
+       -57.2,
+       5.1,
+       2.8
       ]
      ],
      [
@@ -2448,10 +2448,10 @@
   {
    "kind": "note",
    "at": 144.6,
-   "to": 151.6,
+   "to": 152.6,
    "head": "Recorded",
    "body": [
-    "Positions, speeds and times of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.",
+    "Position, speed and time of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.",
     "Weather: the airport's own report, few clouds at 800 ft and broken cloud at 20,000 ft."
    ],
    "shot": "c4_bay",
@@ -2459,25 +2459,25 @@
   },
   {
    "kind": "note",
-   "at": 151.6,
-   "to": 160.6,
+   "at": 152.6,
+   "to": 162.2,
    "head": "Modelled",
    "body": [
     "Aircraft move smoothly between the reports: up to 51 m behind on the take-off roll and 28 m off in the push-back.",
-    "Engine start, tug, jet bridges, flaps and the timing of the landing gear are not broadcast. The cameras are virtual."
+    "Engine start, tug, jet bridges, flaps, landing gear timing and road traffic are estimates. The cameras are virtual."
    ],
    "shot": "c4_bay",
    "s": 2.5
   },
   {
    "kind": "note",
-   "at": 160.6,
-   "to": 169.6,
+   "at": 162.2,
+   "to": 173.8,
    "head": "Sources",
    "body": [
-    "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA.",
-    "Imagery USDA NAIP. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.",
-    "Aircraft model FlightGear 777 (GPL 2). Score made for this film. Not affiliated with United Airlines."
+    "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA. Road traffic after Caltrans counts.",
+    "Imagery USDA NAIP, USGS Landsat. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.",
+    "Aircraft models FlightGear (GPL 2). Score made for this film. Not affiliated with United Airlines."
    ],
    "shot": "c4_bay",
    "s": 2.5
