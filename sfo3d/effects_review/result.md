@@ -4,7 +4,7 @@
 | Item | Seen in | Owner, as far as known here |
 |---|---|---|
 | Small white notch in the dark fuselage line of the 787, at the fairing of the tailplane | arrival film, `touch` and `open` (`after_touch_0114.jpg`, `after_open_0150.jpg`); seen before the merge on `wf/scene`, not looked at again since | 787 livery; look at it after the repaint |
-| `roads.bin` and `traffic.bin` belong together: the app draws no vehicle at all when they do not match, and says so in one line only, no page breaks. If `wf/small-terrain` changes `roads.bin`, both files must come from the same build (`build_traffic.py`, then `test_traffic.mjs`), also after the merge | all pictures with roads | `wf/small-terrain`, then the merge |
+| `traffic.bin` belongs to the road points of `roads.bin`. Heights and flags alone may change: the vehicles take their height from the drawn road. Points added or removed: the app draws **no vehicle at all** (one line in the console, no page breaks). Points shifted sideways with the same number and the same last point: not noticed by the app. After any change of `roads.bin`: `build_traffic.py`, then `test_traffic.mjs`; in a merge take both files from the same build | all pictures with roads | `wf/small-terrain`, then the merge |
 | Look of the tyre smoke never compared side by side with photographs or films of real landings | arrival film, `touch` | open; for the review |
 | The other points under "Not done" and "Doubts" below | see there | closing list |
 
