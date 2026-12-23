@@ -25,7 +25,7 @@
 {"id": "elevator_tab", "value": [-2.7, 9.3], "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Compensador de profundor: Para cima 2,7 +1/-1, Para baixo 9,3 +1/-1"},
 {"id": "rudder_range", "value": [-34, 34], "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Leme: Direita 34 +1/-1, Esquerda 34 +1/-1"},
 {"id": "rudder_tab", "value": [-17, 17], "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Compensador de Leme: Direita 17 +2/-1"},
-{"id": "ventral_rudder", "value": 30, "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Leme Ventral: Direita 30 +1/-1", "doc": true, "note": "drawn as a part of its own, left still: no source says what drives it"},
+{"id": "ventral_rudder", "value": 30, "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Leme Ventral: Direita 30 +1/-1", "doc": true, "note": "drawn as a part of its own, left still: it works as a yaw damper (FACTS.md P10), so it stands in line whenever the aircraft does not yaw"},
 {"id": "stab_trim", "value": [-2, 13], "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Estabilizador Horizontal: Para cima 2, Para baixo 13", "doc": true, "note": "drawn at one setting with the gap in front of it"},
 {"id": "flap_out", "value": 26, "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Decolagem/Pouso 26° +1°/-1°"},
 {"id": "flap_out_set", "value": [0, 8, 26], "unit": "deg", "tag": "obs", "source": "ANAC EA-2009T12-04, sheet 4", "quoted": "Deflexão Externa de Flape: Decolagem 8° +1°/-1°"},

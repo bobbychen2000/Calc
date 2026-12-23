@@ -204,7 +204,7 @@ def make_wing(P, ctx, b):
     parts = both(own + S22.brackets(W, own, q.flap_tracks, at(q.flap_hinge[0]), q.flap_hinge[1]))
     # the walkway on the starboard root: dark non-skid paint from the root fairing out to y1, back to the lip of the shroud and on over the inner end of the flap
     foot, y1, xa = (float(v) for v in q.walk)
-    x = np.sqrt(np.linspace(xa, float(at(q.x_lip)(0.5 * (float(q.y_flap[0]) + y1))) - 0.003, 25))
+    x = np.sqrt(np.linspace(xa, float(at(q.x_lip)(0.5 * (float(q.y_flap[0]) + y1))) - 0.006, 25))
     s0, _ = wing.pierce(W.surf, x, b.implicit, 1.0, 0.30)
     k = np.linspace(0, 1, 9)
     s = (s0 + foot)[None] * (1 - k[:, None]) + y1 * k[:, None]
@@ -307,8 +307,8 @@ def make_tail(P, ctx, b):
     H = wing.Wing(pf, body=near, name="stabilizer")
     xl, c = float(pf.x_le(0.0)), float(pf.chord(0.0))
     d = np.diff(curve, axis=0)
-    t = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]                         # outward: 0.3 mm under the edge of the skins, whose chords bow into the notch
-    e = curve + 0.0003 * np.vstack([t, t[-1:]])
+    t = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]                         # outward: 1 mm under the edge of the skins, whose chords bow into the notch
+    e = curve + 0.0010 * np.vstack([t, t[-1:]])
     lx = np.linspace(0, 0.05, 14)[1:] ** 2 / 0.05 + xl
     e = np.vstack([[[xl, np.interp(xl, *e.T)]], np.stack([lx, np.interp(lx, *e[:20].T)], 1), e[e[:, 0] > lx[-1] + 0.004]])
     e[-1, 1] = 0.0
@@ -355,6 +355,16 @@ def make_tail(P, ctx, b):
             y_ = float(sec.airfoil.upper(share_)) * float(F.pf.chord(z1)) - 4e-4                  # the step at the lip is closed
             for sg in (1, -1):
                 p.add(planar_cap(A([[lip - 0.001, sg * a, z1 + c] for a, c in ((y_ - 0.003, -2e-4), (y_, -2e-4), (y_, lift + 0.002), (y_ - 0.003, lift + 0.002))][::sg]), (1.0, 0, 0)), "livery_side")
+            xs = lip + A([-0.020, 0.0105])                                                            # the corner under the rear wall of the cap
+            w_ = A([float(sec.airfoil.upper((x - float(F.pf.x_le(z1))) / float(F.pf.chord(z1)))) * float(F.pf.chord(z1)) - 5e-4 for x in xs])
+            p.add(planar_cap(A([[xs[0], -w_[0], z1 + lift + 5e-4], [xs[1], -w_[1], z1 + lift + 5e-4], [xs[1], w_[1], z1 + lift + 5e-4], [xs[0], w_[0], z1 + lift + 5e-4]]), (0, 0, -1.0)), "livery_side")
+            zf = lambda x: float(q.foot[0][1]) + (x - float(q.foot[0][0])) * np.tan(np.radians(float(q.foot[0][2])))
+            rim = []                                                                                 # below the foot of the rudder the cove of the fin is closed by a wall between its lips
+            zt = zf(float(F.pf.x_le(1.40) + m["up"](1.40) * F.pf.chord(1.40))) - 0.0070
+            for z in (zt, zt - 0.050):
+                c_, u = float(F.pf.chord(z)), float(m["up"](z))
+                rim.append((float(F.pf.x_le(z)) + u * c_ - 0.0004, float(F._section(z).airfoil.upper(u - 0.0004 / c_)) * c_ - 1e-4, z))
+            p.add(planar_cap(A([[x, sg * y, z] for (x, y, z), sg in ((rim[0], -1), (rim[0], 1), (rim[1], 1), (rim[1], -1))]), (1.0, 0, 0)), "livery_side")
     return fixed + [main, tab, dors], F, H
 
 
@@ -484,6 +494,10 @@ def make_details(P, ctx, b, W, F, H, parts):
     fit.take(details.stall_tab(p[0], n[0], w=0.03).mirrored())
     p, n = W.on_skin(*q.pitot, upper=False)
     fit.take(details.pitot(p - 0.008 * n, n, kind="blade", size=(0.158, 0.09), material="livery_plan").mirrored())
+    a, l, k = details.axes_of(n)                                                                    # the lower end of the mast is closed behind its thin end plate
+    lp = details.aero_loop(20, 0.16)
+    ring = p - 0.008 * n + 0.158 * k + ((lp[:, 0] - 0.5) * 0.076 + 0.048)[:, None] * a + (lp[:, 1] * 0.076)[:, None] * l
+    fit.take(Bag([(planar_cap(ring, k), "livery_plan")]).mirrored())
     y, xc = (float(v) for v in w.nav)
     p, n = W.on_chord(y, xc)
     nav = Bag().take(details.nav_lamp(p, n, "navR", r=0.014, h=0.016, teardrop=0.050, src="[obs] on the tip; [inf] place"))

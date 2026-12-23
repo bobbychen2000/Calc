@@ -35,7 +35,7 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
 | fact | printed figure, source | mark |
 |---|---|---|
 | Span over the strobe lights | "10.9728 m (36.00 ft.)", T5 p. 4; 36 ft 0 in, P7 Fig. 1-1 | obs |
-| Length | "29'-0"", P7 Fig. 1-1 (the figure is drawn level); "8.84225 m (29.01 ft.)", T5 p. 4 | obs. Turned into the parked attitude the same shape is 8.95 m long [inf] |
+| Length | "29'-0"", P7 Fig. 1-1 (the figure is drawn level); "8.84225 m (29.01 ft.)", T5 p. 4 | obs. Turned into the parked attitude the same shape is 8.98 m long [inf] |
 | Height, parked | "2.54356 m (8.35 ft.)", T5 p. 13, for the T182T, the same airframe (the sheet prints only "Height") | figure obs; that it is the parked height of the 182T too is inf |
 | Height, maximum | "2.8321 m (9.29 ft.)", T5 p. 4; 9 ft 4 in, P7 | obs; nose strut compressed. Not the height of a parked aircraft, and not used |
 | Doors, openings (in) | "Cabin doors 32.00 36.50 41.00 38.50", "Baggage door 15.75 15.75 22.00 20.50" (width at the top, at the bottom, height in front, behind), P8 Fig. 6-6 | obs; the panels lap over them by 25 and 20 mm [inf]; rear door post at station 65.30, same figure |
@@ -52,7 +52,7 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
 | fact | printed figure, source | mark |
 |---|---|---|
 | Wing section | "NACA 2412", U1 (Cessna 182 1972-later) | obs |
-| Wing chords | "58.8 inches; Leading edge of MAC 25.98 inches aft of datum", T2 p. 34; the 172's figures are 58.8 and 25.9 in | obs. The wing is taken to be the 172's [inf: same mean chord, area, break and tip rib], so its taper serves: "Root chord 25.02 (9.85), Tip chord 17.39 (6.85)" cm (in.) of a scale model, N1 Table I. Root 1.612 m, tip 1.121 m, 172.3 sq ft against the printed 174 |
+| Wing chords | "58.8 inches; Leading edge of MAC 25.98 inches aft of datum", T2 p. 34; the 172's figures are 58.8 and 25.9 in | obs. The wing is taken to be the 172's [inf: same mean chord, area, break and tip rib], so its taper serves: "Root chord 25.02 (9.85), Tip chord 17.39 (6.85)" cm (in.) of a scale model, N1 Table I. Root 1.612 m, tip 1.121 m, 172.4 sq ft against the printed 174 |
 | Incidence and twist | +1.5 deg from the root to the strut station, washout to -1.5 deg at the tip rib | inf, as the 172 |
 | Dihedral | "Dihedral at 0.25 c along top surface, deg 1.7", N1 Table I | obs, for the model of the 172's wing. It is the slope of the upper side: the wing gets thinner outboard, so the quarter-chord line itself rises 1.7 deg to the strut station and 2.5 deg beyond it [inf] |
 | Tail sections | root "NACA 0009", tip NACA 0006, N1 Table I, for the 172 | inf for the 182 |
@@ -94,7 +94,7 @@ rudder [number obs, split inf]. Static ports on both sides of the fuselage. Shap
 
 ## 6. What makes it a 182 and not a 172
 
-Three blades instead of two; the cowl 0.37 m longer, with a low rib along its top, two cowl flaps and two tailpipes; a cabin 7 cm wider and 6 cm deeper; a teardrop rear side window; a rear window that lies in the deck
+Three blades instead of two; the nose, spinner tip to firewall, 0.37 m longer, its cowl with a low rib along its top, two cowl flaps and two tailpipes; a cabin about 7 cm wider and a hull deeper at the firewall; a teardrop rear side window; a rear window that lies in the deck
 instead of wrapping round the cabin; a tail cone that runs past the rudder's hinge to a tapered end, with the tailplane on its sides and the rudder above it; a long dorsal fin, a taller swept fin with a cap that reaches aft;
 wheel fairings that taper to a square-cut tail.
 
