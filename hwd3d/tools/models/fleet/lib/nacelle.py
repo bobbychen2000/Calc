@@ -156,6 +156,7 @@ class Nacelle:
             out.add(surface(X, False, n), "livery_side")
             In = X[0] + (X[0].mean(0) - X[0]) * 0.12 + 0.0 * a
             out.add(_grid(A([X[0], In]), np.broadcast_to(-a, (2, 11, 3)), False), "livery_side").add(fan(In + 0.012 * a, -a), "inlet_dark")
+            out.add(_grid(A([In, In + 0.012 * a]), np.broadcast_to(unit(In.mean(0) - In), (2, 11, 3)), False), "inlet_dark")               # the walls between its mouth and the dark end (one saw the back of the cover there)
         for q in seams:
             uv = np.stack([np.full(len(ts), float(q)), ts], 1) if np.ndim(q) == 0 else np.stack([np.linspace(q[0], q[1], 40), np.full(40, q[2] / 360.0)], 1)
             out.add(strip_on(S, uv, 0.0034, 0.0006), "seam")

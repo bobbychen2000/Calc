@@ -288,10 +288,10 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   The bar for films and page, in the owner's words: "make sure lighting and details are sick as hell". So the open rows on light, shadows, lamps, materials and airport details are part of that work
   wherever a viewer would notice them. **A full-size still of every shot is looked at first; no full render starts before light and details in those stills are really impressive.** The order of
   OD11, two aircraft types at a time and the stop at 90 % of the weekly limit stay.
-- **OD14 (2026-12-23, films in 4K, limits of the page):** both new films are rendered in **real 4K, 3840 x 2160**, not in 1080p and not scaled up from a smaller picture. Light, textures, shadows and small
-  details have to hold at that size, so the full-size stills are judged in 4K too. **Before the full render one short piece is tested in 4K, and the result says how much time and memory the
-  whole render would take.** The page is made for perfect rendering, not as a light version. Two of its limits are confirmed and stay: at most 3.2 million drawn pixels (Q-015) and the smaller
-  picture when it runs slowly (Q-014). The memory limit on phones and tablets (Q-013) was not named and keeps its default.
+- **OD14 (2026-12-23, size of the films, limits of the page; corrected by the owner the same day):** both new films are rendered at **2560 x 1440**, the same size as the films of SFO and Shanghai Hongqiao,
+  and the full-size stills are judged at that size too. (4K had been asked for first and is off, and so is its test piece.) The high bar for light and details stands. The page is made for perfect
+  rendering, not as a light version. Two of its limits are confirmed and stay: at most 3.2 million drawn pixels (Q-015) and the smaller picture when it runs slowly (Q-014). The memory limit on
+  phones and tablets (Q-013) was not named and keeps its default.
 - **OD15 (2026-12-23, head start for the two business jets):** the largest and the light business jet of the first wave matter most and get real care. They go in the first round together with the Cessna 172
   and 182, so this round has **four types in work at once**. The jets may start while the page is being finished, as long as that holds up neither the page nor the memory of the machine; the first version
   of the page goes out as planned. After this round it is two types at a time again. Each finished aircraft is named in the result. The stop at 90 % and the rule on no extra features stay.

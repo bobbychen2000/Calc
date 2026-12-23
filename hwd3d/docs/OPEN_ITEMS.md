@@ -19,18 +19,18 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 60 | 0 | 2 | 62 |
-| Traffic (T) | 125 | 7 | 44 | 176 |
+| Traffic (T) | 126 | 7 | 44 | 177 |
 | Web page (W) | 28 | 2 | 8 | 38 |
 | Aircraft (A) | 454 | 34 | 83 | 571 |
 | Picture and light (R) | 87 | 9 | 2 | 98 |
 | Airport (F) | 75 | 7 | 6 | 88 |
-| App (U) | 21 | 4 | 9 | 34 |
+| App (U) | 23 | 4 | 9 | 36 |
 | Relay and data (D) | 22 | 1 | 5 | 28 |
 | Privacy (P) | 11 | 0 | 14 | 25 |
 | Shared parts (S) | 63 | 13 | 57 | 133 |
 | Films (V) | 32 | 16 | 19 | 67 |
-| Process and documents (X) | 50 | 7 | 24 | 81 |
-| All | 1028 | 100 | 273 | 1401 |
+| Process and documents (X) | 51 | 7 | 24 | 82 |
+| All | 1032 | 100 | 273 | 1405 |
 <!-- counts:end -->
 
 ## Where everything stands (state at the pause of 2026-12-23; in work again since 17:28 UTC that day)
@@ -67,8 +67,7 @@ it when the work starts again. Everything needed to go on is in this branch.
 4. Phase 4, the airport details.
 5. The picture round (R-098): every open row on light, shadows, lamps and materials that a viewer would notice, judged on full-size stills.
 6. The page once more, built from that state with everything in it (`docs/PLAN.md` OD13, W-038). It is not published again after each aircraft type.
-7. Both films in real 4K (3840 x 2160), rendered from the same state (OD12 to OD14, V-067). A full-size 4K still of every shot first; no full render before light and details in them are really
-   impressive. Then one short piece as a test, with the time and memory the whole render would take.
+7. Both films at 2560 x 1440, rendered from the same state (OD12 to OD14, V-067). A full-size still of every shot first; no full render before light and details in them are really impressive.
 8. The rest of phases 5 and 6. The questions of area Q can be answered at any time.
 
 **Only on the machine that is paused** (under `out/`, not in git): the packed new models (they can be made again from the committed sources; the sums are in
@@ -282,6 +281,7 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-174 | **Major.** An aircraft on final for one runway swings over to the parallel runway's centreline at low height and back, with 24 degrees of bank each way. The reports on both ends lie on the first runway's line. Older than round 8; the low-bank gate reads planned landings only. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 2; js/live/motion.js turnFlight; js/live/traffic.js path aa:geo; case W-2 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. When both reports lie on one runway's line and the way is below about 500 ft, join the centreline at once and fly it at the lower speed, as long as the stall margin holds. Let the low-bank gate cover aa:geo paths too. |
 | T-175 | Labels away from the runway line can still contradict the flight. 'Arriving' on aircraft that climb after take-off, 'Base' on aircraft that fly away from the runway, 'Arriving' or 'Departing' on two that stand on the ground. The rule is only: closer than the last report means arriving. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 4; js/live/classifier.js 322; js/live/traffic.js lineLabel; cases W-4 to W-6 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. A climb above about 500 ft/min or a take-off just before reads 'Departing'; 'Base' ends when the body moves away from the runway line; no airborne label on a body on the ground at any speed. |
 | T-176 | A helicopter's stop still depends on the frame rate. At 10 frames a second it slides past its place and turns round, at 30 it stands. The document's figure of 0 samples counts fixed wing only and does not say so. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 5; docs/phase2_run.md 18.3; case D-1 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. Say 'fixed wing' in 18.3 and give the helicopter's stop the rule of the wheeled body: a target whose place stands still stands. |
+| T-177 | The strict harness does not know the classes that stand for flagged types in the page's pack. It has to be started with --import ./js/live/replay_classes.js, or import that file itself. | workflow wf_3b2030f5-a79, repair:page, later; tools/traffic/replay_engine.mjs | Hayward later round | being worked on | queued: traffic round 9. |
 
 ## Web page (W)
 
@@ -912,7 +912,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-095 | Detailed aircraft and stand-ins take the evening light differently: at a sun 12 degrees down white paint on a detailed aircraft is clearly darker than on a stand-in beside it. The detailed one looks more plausible. | workflow wf_3b2030f5-a79, repair:light, later; js/aircraft/detailed.js acSky; js/shaders/common.js shadePBR | Hayward later round | being worked on | queued: Hayward later round, with the picture work. Give both the same share of light from the ground. |
 | R-096 | Approach-slope lights shine at their day level until it is dark, so at a sun 3 degrees down they look larger than at night. | workflow wf_3b2030f5-a79, repair:light, later; js/live/lights.js day gain 8 | Hayward later round | being worked on | queued: Hayward later round, with the lamps of R-008. |
 | R-097 | At night the town below the overview has no street lights, and the apron has no lamps because no source gives their places. | workflow wf_3b2030f5-a79, repair:light, later | Hayward later round | being worked on | queued: airport phase (phase 4), with the houses and streets. |
-| R-098 | **Major.** The picture round before the last page and the films. Your bar: "make sure lighting and details are sick as hell". Every open row on light, shadows, lamps, materials and airport details that a viewer would notice is part of it. | relayed message of the owner, 2026-12-23 19:28 UTC; docs/PLAN.md OD13 | main session | being worked on | queued: the airport details (phase 4). First the rows with the largest effect: one model of the air with sky, sun, shade and haze (R-093 with R-006, R-023, R-038, R-040, R-042), ground under aircraft (R-092), lamps and their light on the ground (S-119, R-008, R-009, R-015, R-016, R-058, R-096), shadows (R-011, R-062, V-012, V-021), sun, Moon, clouds and rain (R-034, R-035, R-037, R-060, R-061, R-077, R-078), ground photograph and painted lines (R-005, R-007), night (R-033, R-043, R-095, R-097), life of the aircraft (A-013, A-109, A-111, A-112, A-142). Then the rest of area R and all of area F, each judged on full-size stills, for the films in 4K (OD14): textures, shadow maps and thin lines must hold at 3840 x 2160. |
+| R-098 | **Major.** The picture round before the last page and the films. Your bar: "make sure lighting and details are sick as hell". Every open row on light, shadows, lamps, materials and airport details that a viewer would notice is part of it. | relayed message of the owner, 2026-12-23 19:28 UTC; docs/PLAN.md OD13 | main session | being worked on | queued: the airport details (phase 4). First the rows with the largest effect: one model of the air with sky, sun, shade and haze (R-093 with R-006, R-023, R-038, R-040, R-042), ground under aircraft (R-092), lamps and their light on the ground (S-119, R-008, R-009, R-015, R-016, R-058, R-096), shadows (R-011, R-062, V-012, V-021), sun, Moon, clouds and rain (R-034, R-035, R-037, R-060, R-061, R-077, R-078), ground photograph and painted lines (R-005, R-007), night (R-033, R-043, R-095, R-097), life of the aircraft (A-013, A-109, A-111, A-112, A-142). Then the rest of area R and all of area F, each judged on full-size stills, for the films at 2560 x 1440 (OD14). |
 
 ## Airport (F)
 
@@ -1030,6 +1030,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | U-023 | Shown height has no temperature correction. The altimeter-equivalent value in the tooltip is indicated altitude. On cold days the true altitude is lower. | docs/phase2_app.md 9 "Not done" | Hayward later round | left out | The value is an indicated altitude, as a pilot reads it. The limit is stated. |
 | U-024 | No weather presets for tests. The ?wx= test switch has an empty list for Hayward. | js/env/presets.js | Hayward later round | left out | It is a test switch only. The time and weather of any report can be set another way. |
 | U-025 | Shown height moves in steps of about 30 ft in a fast climb. The number is refreshed once a second. | docs/phase2_app.md 9 "Not done" | Hayward later round | left out | The number changes once a second so that it can be read. In a fast climb that is 30 ft. |
+| U-035 | Three small places in the program after the page's repair. js/live/aircraft.js modelNote throws for a library type without a drawable (the app is guarded); js/aircraft/ga_dims.js marks class values as observed in its record although they are inferred (the screen says inferred); js/video/overlay.js replaces words that no longer occur. | workflow wf_3b2030f5-a79, repair:page, later | integration I | being worked on | queued: the installation of the first four aircraft, which owns two of the three files; the third with the next film. |
+| U-036 | Labels can lie under other things: the selected aircraft's label under the credit line on a phone, labels under the list on wide screens. On a phone held sideways a long phase is cut before the runway letter. | workflow wf_3b2030f5-a79, repair:page, later | Hayward later round | being worked on | queued: the picture round (R-098). |
 
 ## Relay and data (D)
 
@@ -1207,7 +1209,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-045 | The films have no sound. Neither job asks for any; synthetic radio is ruled out. | wf_5435dd26-eb5 watch:P not checked; wf_b65901c7-3dc watch:S not checked | main session | left out | The project rules allow only real radio sound. Made-up radio is ruled out. |
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | being worked on | queued: the next render of a film. |
-| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the last version of the page (W-038); the films are rendered from the same state. Both in real 4K (3840 x 2160), not scaled up. Before the render: a full-size 4K still of every shot, light and details in them really impressive; then one short piece in 4K, with the time and memory the whole render would take. Rows to go through: V-001, A-012, A-013, R-005, R-006, and in the two film windows T-004, T-173, T-174; then T-101, T-102, T-105, T-106, T-107, T-123, R-012, S-123, V-002, V-003, V-012 to V-016, V-020, V-021, V-024, V-026, V-030, V-066, A-440; and your answers to Q-008, Q-034, Q-035 if there are any by then. |
+| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the last version of the page (W-038); the films are rendered from the same state. Both at 2560 x 1440, the size of the films of SFO and Hongqiao. Before the render: a full-size still of every shot, light and details in them really impressive. Rows to go through: V-001, A-012, A-013, R-005, R-006, and in the two film windows T-004, T-173, T-174; then T-101, T-102, T-105, T-106, T-107, T-123, R-012, S-123, V-002, V-003, V-012 to V-016, V-020, V-021, V-024, V-026, V-030, V-066, A-440; and your answers to Q-008, Q-034, Q-035 if there are any by then. |
 
 ## Process and documents (X)
 
@@ -1270,6 +1272,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | X-060 | One still for a case at a hold bar shows an earlier instant. Asked for past the end of what snapshot mode can show; the case was checked in the recording. | wf_926ac2fc-ef3 fix:r7-3 open 5 | traffic (round 8 workflow) | left out | The case itself was checked in the recording. The still was only an extra picture. |
 | X-061 | Agents broke small working rules. A kill by name pattern was tried twice and blocked or without effect; batches held a slot for an hour before the queue rule changed. | wf_926ac2fc-ef3 fix:r7-3 open; wf_738893b9-8b3 F working note 22:07; out/fleet/build/slot.sh | main session | left out | The queue now takes one step per call. The main session keeps the rules in its briefs. |
 | X-081 | **Major.** Reports are cut to a fixed length when one agent hands over to the next. In the running aircraft workflow the integration gets at most 14,000 characters for the findings and summaries of all eight types together, 3,000 for the library and 5,000 for the renderer; the renderer's report is already 5,482 long, and one review alone had up to 11,000. What stands at the end is lost without a word. The page and engine workflow cuts at 9,000 and 12,000. | workflow scripts of wf_738893b9-8b3 (lines 34, 65-69, 94, 102, 107) and wf_732ae7c5-4cc (lines 22, 50, 55, 63, 68); lengths measured in the journals | main session | being worked on | to confirm: the full reports now lie in out/fleet/reports (make.py writes them), and the first lines of the fleet README and the fleet design, which every later step reads first, point to them and to this list. Confirm when the integration names them in its report. |
+| X-082 | Three guides are behind the page's repair. CLAUDE.md gives the former size of the page and not the new test runs; docs/phase2_app.md describes the former About text and tower lens; comments in three program files name the notes file of the PC-12. | workflow wf_3b2030f5-a79, repair:page, later | main session | being worked on | queued: when the page is published. Then bring the texts up to date. |
 
 ## Done and confirmed
 
