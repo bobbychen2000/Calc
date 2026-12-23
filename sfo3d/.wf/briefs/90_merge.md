@@ -25,6 +25,11 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 - `wf/hero-787` is already inside `wf/app-fixes`; its second merge into `wf/scene-effects` (58501842) brings nothing new.
 
 ## After the merge
+- **FIRST, before any bake: the next bake would paint the 777-300ER's wing tips blue again** (found by the arrival lane, 498e341b; checked by the main session at 01:16Z: a bake of 4bbc2d22 gives 100 % blue tips, the shipped texture has plain ones; a photograph of N2749U in this paint shows plain tips). The rule from `wf/arrival` 0566fd01 never reached the merged code. In `_united`, `tools/liveries/liveries.py`:
+
+      if b787 or c.key in ('b772', 'b77w') or c.type == 'b764': c.bare_tips()
+
+  Take the comment above it from 0566fd01 too (787-9 and 777-300ER seen on photographs; 777-200 and 767-400ER `inf`). Tried in a copy: right on all nine textures. The 777-200 and 767-400ER are blue on `wf/scene` today, the bake with this line corrects them. After every bake: `python3 tools/liveries/test_tips.py` (new, comes with this branch) must say "all right"; add it to the list of checks in `tools/models/BUILD.md`.
 - **United textures again**, on the final models: `python3 tools/liveries/build.py UAL UAL-X UAL-G` (b788 was not rebuilt on wf/ua-globe). Then look at N2639U and N71112 from both sides, at the tail, at the engines and at the registration.
 - **Fin of the 777** (seen on `wf/engines` with the old texture: the lines of the globe bend in waves at the foot of the fin, the lowest metre; they must be straight arcs after the rebuild) moved 0.5-0.7 m aft and 0.5 m up on wf/engines; the globe on it was fitted on photographs before that: compare again with the measured points in `tools/liveries/united_globe.py`.
 - **`g2_reg`** (take-off film): aim at ac -57.2, 5.1, 2.8 (fleet number at -60.8, 7.9). Check `g2` title and `r9_fin` as well, because of the moved fin.
