@@ -20,6 +20,7 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `previs/previs.py` (`cams.mjs`, `raster.c`) | a shot list in seconds instead of hours: the film's own cameras and poses, the aircraft meshes with their liveries, aerial photograph, grey buildings. For framing and rhythm only: no light, no bridges, no tug |
 | `music.py` | the score, synthesised (nothing sampled, no third-party sound), from `music` in the shot list: tempo, cue times, hits, loudness |
 | `assemble.py`, `strip.mjs` | rendered chunks + titles, labels, data strip, closing notes + score -> MP4 (H.264, yuv420p, BT.709, +faststart), chapters below a given size, contact sheets. All texts come from the shot list; `"speed": "reports"` in it makes the counter show the reported ground speed (smoothed over a second, never above the drawn one) |
+| `seams.py`, `small.sh` | after the render: jumps at the borders between pieces of different machines; a version of the finished film below a given size (two-pass H.264, picture size kept) for playing in a chat |
 | `compare.mjs` | two renders of the same frames: poses and pixels |
 | `test/` | `determinism.json` (three legal test shots), `arrival.json` (the other film's aircraft: the tools must not assume the take-off), `adversarial.json` (22 cameras that must fail), `looks.json` (close looks at tug, wheels, fans, registration, gear), `selftest.mjs [probe dir]` |
 
