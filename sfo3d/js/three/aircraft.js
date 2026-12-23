@@ -56,6 +56,22 @@ const topCoat = (cc, glass) => {
   return { cc: cc.mul(mix(min(float(PAINT_F_MAX).div(F), 1.0), float(1.0), glass)), base: float(1.0).sub(cc.mul(float(1.0).sub(glass))) };
 };
 
+// The paint at a pixel. Where the skin is seen at a glancing angle a pixel covers a strip of the texture many times longer than wide, and the driver's own filter for
+// that frayed thin lines (the dark line under the rear body of the 787-9, in the section put in at station 38 m, whose part of the texture is stretched 1.8 times
+// lengthwise; the software driver that draws the films). There: eight samples along the long axis of the true footprint, at the mip level of its short axis.
+const STRIP_N = 8, TEXELS = 4096;
+function paintTexel(tex) {
+  const u = TSL.uv(), a = TSL.dFdx(u).mul(TEXELS).toVar(), b = TSL.dFdy(u).mul(TEXELS).toVar(), out = texture(tex, u).toVar();
+  const t = TSL.atan(dot(a, b).mul(2.0), dot(a, a).sub(dot(b, b)).add(1e-6)).mul(0.5).toVar(), c = TSL.cos(t).toVar(), s = TSL.sin(t).toVar();
+  const long = a.mul(c).add(b.mul(s)).toVar(), l = TSL.length(long).toVar(), w = TSL.length(b.mul(c).sub(a.mul(s))).toVar();
+  If(l.greaterThan(2.0).and(l.greaterThan(w.mul(2.0))), () => {
+    const size = Math.max(1, (tex.image && tex.image.width) || TEXELS) / TEXELS, lod = TSL.log2(max(max(w, l.div(STRIP_N)).mul(size), 1.0)).toVar(); let o = vec4(0);
+    for (let i = 0; i < STRIP_N; i++) o = o.add(texture(tex, u.add(long.mul(((i + 0.5) / STRIP_N - 0.5) / TEXELS))).level(lod));
+    out.assign(o.div(STRIP_N));
+  });
+  return out;
+}
+
 // ---------------------------------------------------------------- imported models (ACR_FS)
 function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = false, flapRig = null) {
   const m = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide, clearcoat: 1 });
@@ -115,7 +131,7 @@ function realMaterial(tex, liveryTex, atlas = false, wheels = false, fans = fals
   let R = null;
   const core = () => {
     const kc = ext.y; const alphaTest = kc.greaterThan(7.5); const kind = floor(mod(kc, 8.0).add(0.5)).toVar();
-    const tx = tex ? texture(tex, TSL.uv()) : vec4(1); if (tex) If(alphaTest.and(tx.a.lessThan(0.5)), () => { Discard(); });
+    const tx = tex ? (liveryTex ? paintTexel(tex) : texture(tex, TSL.uv())) : vec4(1); if (tex) If(alphaTest.and(tx.a.lessThan(0.5)), () => { Discard(); });
     const mcol = col.rgb, texWhite = col.a;
     const albedo = mcol.mul(tx.rgb).toVar(); const rough = ext.z.toVar(), metal = ext.w.toVar(); const emis = vec3(0).toVar(); const cc = float(0).toVar(); const ccr = float(0.09).toVar(); const gl = float(0).toVar();
     // freighter (ACR_FS uNoCabin): cabin glass aft of the flight deck is a painted-over window plug in the top colour
