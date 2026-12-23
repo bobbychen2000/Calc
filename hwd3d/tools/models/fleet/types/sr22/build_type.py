@@ -468,7 +468,8 @@ def dorsal_grown(b, F, line, thin, foot, into):
         q = smooth01((x - xa) / (xb - xa))
         r = np.minimum((1 - q) * float(foot[0]) + q * float(foot[1]), 0.55 * H + 0.002)
         t0 = np.minimum(thin * (1 - smooth01((x - xb + 0.30) / 0.22)), 0.5 * H) + 1e-6                # the blade is gone before the edge meets the fin's own nose
-        zw = np.minimum(zc + r, zt - 0.40 * H)
+        high = smooth01((x - xa) / (0.45 * (xb - xa)))
+        zw = np.minimum(zc + (1 + 1.2 * high) * r, zt - 0.40 * H)                                               # the flare is higher than wide: the narrow hull falls away steeply beside it
         cap = lambda z: t0 * np.sqrt(np.clip(1 - np.clip(1 - (zt - z) / np.minimum(0.030, 0.4 * H), 0, 1) ** 2, 0, 1))
         half = lambda z: (cap(z) ** 4 + side(x, z)[0] ** 4) ** 0.25
         t, e = half(zw), 2e-3
@@ -478,10 +479,12 @@ def dorsal_grown(b, F, line, thin, foot, into):
         zf = b.top_z(x, yf)
         u = np.clip((1 - a) / 0.45, 0, 1)
         sl = (b.top_z(x, yf + e) - b.top_z(x, np.maximum(yf - e, 0))) / (2 * e)
-        l0, l1 = 0.60 * (yf - t), 0.60 * np.maximum(zw - zf, 0)
+        l0, l1 = 0.45 * (yf - t), (0.60 - 0.38 * high) * np.maximum(zw - zf, 0)
         w = 1 - u
         y1 = w ** 3 * yf + 3 * w * w * u * (yf - l0) + 3 * w * u * u * (t - l1 * dt) + u ** 3 * t
         z1 = w ** 3 * zf + 3 * w * w * u * (zf - l0 * sl) + 3 * w * u * u * (zw - l1) + u ** 3 * zw
+        hull, soft = b.top_z(x, np.clip(y1, 0, 0.985 * b.half_w(x))), 0.030 * smooth01(u / 0.5) * smooth01((1 - u) / 0.4)       # on the narrow end of the hull the flare would cut through its shoulder: it stays outside
+        z1 = np.where(u > 0, 0.5 * (z1 + hull + np.sqrt((z1 - hull) ** 2 + soft ** 2)), z1)
         g = np.clip(a / 0.55, 0, 1)
         z2 = zt - (zt - zw) * g ** 2
         y2 = half(z2)
@@ -534,8 +537,9 @@ def slimmed(bag, half, hinge):
 
 def make_tail(P, ctx, b):
     q = P.tail
+    slim = [(c, r, r) for c, r in ((0.0, 0.012), (0.10, 0.020), (0.22, 0.035), (0.40, 0.060), (1.0, 0.060))]                                  # in front the fillet of the fin stays inside that of the dorsal fin
     F = tail.fin(wing.Planform(q.fin, [(float(q.fin[0][0]), naca4c(0, 0, float(q.t_fin[0]))), (float(q.fin[-1][0]), naca4c(0, 0, float(q.t_fin[1])))], axis="z"), body=b,
-                 tip_kw=dict(length=float(q.fin_tip[0]), rake=float(q.fin_tip[1]), te=float(q.fin_tip[2])), fairing=dict(foot=0.06, height=0.06))
+                 tip_kw=dict(length=float(q.fin_tip[0]), rake=float(q.fin_tip[1]), te=float(q.fin_tip[2])), fairing=dict(foot=slim, height=slim))
     F.plain(*q.z_rudder, q.xh_rudder, "rudder", q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder)), with_tip=False, root_open=True)
     rud = F.parts[-1]
     F._late.append(lambda: rud.take(slimmed(tail._foot(F, float(q.z_rudder[0]), F._straight(tuple(q.xh_rudder), *q.z_rudder), Outline.poly(q.foot, q.foot_r).pts, 0.006), lambda z: cone_half(P, b, z - 0.008) - 0.002, lambda z: hinge_x(P, z))))
@@ -586,7 +590,7 @@ def blister(P, b, side):
     return out.add(back if back.N[:, 0].mean() > 0 else back.flipped(), "inlet_dark")
 
 
-def cowl_joints(P, b, inlet):
+def cowl_joints(P, b, inlet, belly=False):
     """Joint of the two halves of the cowl from the inlets to the firewall, the firewall joint, stepped aft along the belly, and their fasteners.  -> Bag"""
     q, out = P.power, Bag()
     hub, zs = A(q.hub, float), float(q.split_z)
@@ -610,8 +614,9 @@ def cowl_joints(P, b, inlet):
         for a, n in (b.on_side(xf, np.full(len(xf), zs + 0.017), sg),):
             P_.append(a)
             N_.append(n)
-    t2 = float(b.t_of(x1, z1, 1))                                                                  # and across the belly, behind the outlet, from side to side
-    out.take(details.seam(b, np.stack([np.full(40, x1), np.linspace(t2, 1 - t2, 40)], 1)))
+    if belly:                                                                                      # and across the belly, behind the outlet, from side to side
+        t2 = float(b.t_of(x1, z1, 1))
+        out.take(details.seam(b, np.stack([np.full(40, x1), np.linspace(t2, 1 - t2, 40)], 1)))
     t1 = float(b.t_of(x0, z0, 1))
     t = np.linspace(-t1, t1, 160)
     out.take(details.seam(b, np.stack([np.full(160, x0), np.mod(t, 1.0)], 1)[80:]), details.seam(b, np.stack([np.full(80, x0), 1 - np.linspace(0, t1, 80)], 1)))
@@ -646,7 +651,7 @@ def make_nose(P, ctx, b):
     cowl = prop.cowling(b, inlets=inlet, bowl=float(q.bowl), spinner_r=Rs + 0.007, spinner_x=float(hub[0]) + back + 0.012, spinner_z=float(hub[2]), split_z=float(q.split_z), x_back=float(q.cowl_end), step=0.05, around=AROUND, fasteners=False, lip=0.020)
     c = cowl[0]
     c.meshes[:] = [(m, mt) for m, mt in c.meshes if mt != "seam"]                               # the library's joint of a nose bowl: this cowl is split along the propeller axis only
-    c.take(cowl_joints(P, b, inlet[1]))
+    c.take(cowl_joints(P, b, inlet[1], belly=True))
     # ---- landing light behind a clear cover in the chin
     o = Outline.poly(q.lens, q.lens_r)
     g = b.surf.metric(lambda R_: np.where(R_[:, 0] < 2.3, o.sdf(R_[:, 1], R_[:, 2]), 1.0))
@@ -688,19 +693,40 @@ def make_nose(P, ctx, b):
 
 
 # ------------------------------------------------------------------------------------------------ cabin
+def panel_fittings(x, displays, keys=12, knobs=3):
+    """What makes a panel readable from outside: a thin pale frame round every display (y, z, width, height), a row of keys under it and knobs down its outer side; nothing is written on them.
+    x = station of the panel's face, which stands upright.  -> Bag"""
+    out = Bag()
+    for y, z, w, h in displays:
+        W, H, t = w + 0.034, h + 0.034, 0.004
+        for s in (-1, 1):
+            out.add(details.rbox((x + 0.007, y, z + s * H / 2), (0.016, W + t, t), 0.0015, None, 1), "metal_dark")
+            out.add(details.rbox((x + 0.007, y + s * W / 2, z), (0.016, t, H + t), 0.0015, None, 1), "metal_dark")
+        for v in (np.arange(keys) - 0.5 * (keys - 1)) * w / keys:
+            out.add(details.rbox((x + 0.006, y + v, z - H / 2 - 0.018), (0.012, 0.6 * w / keys, 0.010), 0.002, None, 1), "strip_grey")
+        for v in (np.arange(knobs) - 0.5 * (knobs - 1)) * h / knobs:
+            out.add(details.rev([(0.0, 0.0095), (0.014, 0.0085), (0.016, 0.0070), (0.016, 0.0)], (x, y + (1 if y >= 0 else -1) * (W / 2 + 0.018), z + v), (1.0, 0, 0), 12), "metal_dark")
+    return out
+
+
 def make_interior(P, ctx, b, panes):
     q = P.interior
     z = float(q.floor)
     ck, st, lin = new_part("cockpit_interior"), new_part("cabin_seats", qty=3), new_part("cabin_lining")
     for s in (-1, 1):
-        ck.take(interior.seat((q.front[0], s * q.front[1], z), w=0.48, back_h=0.62, recline=14.0, base=0.23))
-    st.take(interior.bench((q.rear[0], 0.0, z), w=float(q.rear[1]), back_h=0.54, places=2, recline=16.0, base=0.20))
+        ck.take(interior.seat((q.front[0], s * q.front[1], z), w=0.48, back_h=0.62, recline=14.0, base=0.23, headrest="round"))
+    st.take(interior.bench((q.rear[0], 0.0, z), w=float(q.rear[1]), back_h=0.54, places=2, recline=16.0, base=0.20, headrests="round"))
     x, z0, z1 = (float(v) for v in q.panel)
-    ck.take(interior.panel(b, x, z0, z1, displays=[(-0.225, z1 - 0.135, 0.30, 0.19), (0.150, z1 - 0.135, 0.30, 0.19)]), interior.glareshield(b, q.shield[0], q.shield[1], z1 + 0.012))
-    ck.take(interior.panel(b, x + 0.02, z0 - 0.20, z0 + 0.06, displays=[(-0.03, z0 - 0.03, 0.16, 0.10)], width=0.34))
+    screens, small = [(-0.225, z1 - 0.135, 0.30, 0.19), (0.150, z1 - 0.135, 0.30, 0.19)], [(-0.03, z0 - 0.03, 0.16, 0.10)]
+    ck.take(interior.panel(b, x, z0, z1, displays=screens, material="lining_flightdeck"), panel_fittings(x, screens), interior.glareshield(b, q.shield[0], q.shield[1], z1 + 0.012))
+    ck.take(interior.panel(b, x + 0.02, z0 - 0.20, z0 + 0.06, displays=small, width=0.34, material="lining_flightdeck"), panel_fittings(x + 0.02, small, keys=6, knobs=2))
     for s in (-1, 1):
-        ck.take(interior.stick((x + 0.045, s * 0.50, z1 - 0.29), h=0.20, side=0.0))
+        ck.take(interior.stick((x + 0.045, s * 0.50, z1 - 0.29), h=0.20, side=0.0, material="lining_flightdeck"))
     lin.take(interior.cabin_lining(b, 2.73, q.back, z, offset=float(q.roof), openings=panes, step=0.05, around=72, bulkheads=(float(q.back) - 0.01,), grow=-0.003))
+    ring = b.section(np.full(72, 2.76), np.arange(72) / 72)                                              # the wall between cabin and engine, behind which one would look out through the cowl
+    ring[:, 2] = np.minimum(ring[:, 2], z1 - 0.03)
+    m = 0.5 * (ring.max(0) + ring.min(0))
+    lin.add(planar_cap(m + (ring - m) * 0.90, (1.0, 0.0, 0.0)), "lining_flightdeck")
     return [ck, st, lin]
 
 
