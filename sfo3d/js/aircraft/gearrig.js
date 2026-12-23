@@ -67,7 +67,11 @@ export const FS777 = 1.5; const FS_CUT = -0.55;                               //
 // nose3: deg the nose leg folds further than gearPivots finds (98 % of the tyres above the belly): clear of the shut doors, which are 2 cm thick
 // stow: angle at which a truck folds (js/aircraft/gearmotion.js travelPose: 5 deg front wheels low)
 const T777 = { main: part777, nose: nose777, brace: BRACE777, nose3: 3, stow: -5 * DEG };
-const TABLE = { b77w: T777, b772: T777, b738: { main: part738, nose: () => '' } };
+// The 737's leg stands up to 0.13 m higher under the wing than in the model's file (stretch.js gearUp), and with it the end of the side brace came 8 to 12 cm up
+// through the skin of the wing root, the head of the leg into the slot ahead of the flap: nothing of a main leg stands higher than this, the brace 2 cm under the
+// skin (forked from Hongqiao@f2bb14d0 sha3d/js/aircraft/stretch.js LEGS_737; here after the joints are found, which stay where they are)
+export const TOP738 = { leg: -1.264, brace: -1.15, z: 2.6 };
+const TABLE = { b77w: T777, b772: T777, b738: { main: part738, nose: () => '', top: TOP738 } };
 
 /** Bones and joints of model `key` on the vertices as drawn (after the stretch). G = gearPivots(...) or null for a model without
  *  its own gear. Writes role and bone of every gear / door vertex into extra.x; lengthens the pistons inside their cylinders
@@ -109,6 +113,7 @@ export function buildGearRig(key, G, pos, zone, extra, nv, idx) {
       }
       const long = (c) => c.tri === 12 && c.b[3] - c.b[0] > 0.2 && c.b[4] - c.b[1] > 0.3;
       pair('Tq1', 'Tq2', [q, q + 'Slide'], lateral, long); const fs = pair('Fs1', 'Fs2', [q, q + 'Truck'], lateral, long), tq = leg.links.find(l => l.bones[0] === q + 'Tq1');
+      if (main && T.top) for (const c of Object.values(Q).flat()) if (c.zone === 3) for (const i of c.v) { const j = i * 3 + 1; pos[j] = Math.min(pos[j], Math.abs(pos[j + 1]) > T.top.z ? T.top.leg : T.top.brace); }
       if (main) (L.sg > 0 ? rig.main.push(leg) : rig.main.unshift(leg)); else rig.nose = leg;
       // hoses: those over the frame at the rear axle are stretched from the leg to the frame; the others follow the links they run along
       for (const c of Q.hoseAft || []) { const y = (i) => pos[i * 3] - L.C[0]; put(c, L.role, q + 'Truck'); put(c, L.role, q + 'Hs', i => y(i) > -1.62); }

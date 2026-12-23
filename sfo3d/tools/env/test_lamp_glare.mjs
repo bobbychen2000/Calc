@@ -1,0 +1,21 @@
+// Landing and taxi lamps in the picture (js/env/lighting/lamp_glare.js, js/env/aircraft_lights.js): node tools/env/test_lamp_glare.mjs
+import { lampLook, beamPart, eyeAt } from '../../js/env/lighting/lamp_glare.js';
+import { aircraftSprites, setLightViewer, setLightEnv, setLightFrame, LANDING_CD, LANDING_BEAM } from '../../js/env/aircraft_lights.js';
+import { exposureForEV } from '../../js/env/atmo/exposure.js';
+let bad = 0; const check = (n, ok, d = '') => { console.log(ok ? 'ok  ' : 'BAD ', n, d); if (!ok) bad++; };
+const H = 1440, px = 2 * Math.tan(4 * Math.PI / 180) / H, pic = { ex: exposureForEV(14.8), H, px }, lens = 0.095, at = (d, off = 0, eye = 0, p = pic) => lampLook({ E: LANDING_CD * beamPart(off, LANDING_BEAM[1]) / (d * d), d, T: 1, lens, eye }, p);
+const near = at(200), far = at(1500);
+check('the core is the lens, or at least a pixel', near.Rc < 1.2 * Math.hypot(lens / (200 * px), 1.66) && far.Rc < 3, `${near.Rc.toFixed(1)} px at 200 m, ${far.Rc.toFixed(1)} px at 1,500 m`);
+const L = (o, r) => o.g / (r * r + o.Rc * o.Rc);
+check('the glare falls with the square of the angle', Math.abs(L(near, 200) / L(near, 100) - 0.25) < 0.02, `${L(near, 100).toFixed(4)} at 100 px, ${L(near, 200).toFixed(4)} at 200 px`);
+check('beside its axis a lamp has less glare', [0, 6, 12, 25].every((a, i, l) => !i || !at(400, a) || at(400, a).g < at(400, l[i - 1]).g));
+check('the beam is smooth and ends', beamPart(0, 6) === 1.0003 && beamPart(18, 6) < 0.02 && beamPart(91, 6) < 1e-3);
+check('same instant, same picture', JSON.stringify(at(730, 5)) === JSON.stringify(at(730, 5)));
+check('at night the ceiling and the spot follow the eye', eyeAt(10) === 0 && eyeAt(-10) === 1 && at(1500, 0, 1).w <= 11 && far.w <= 40);
+setLightEnv({ photocell: { asosNightW: 0 }, sun: { el: 30 } }, 30); setLightViewer([300, 0, 0], px); setLightFrame(1);
+const pts = { navL: [0, 0, -30], navR: [0, 0, 30], tail: [-40, 0, 0], landL: [0, 0, -4], landR: [0, 0, 4], landL2: [0, 0, -3.6], landR2: [0, 0, 3.6] }, ax = { fwd: [1, 0, 0], right: [0, 0, 1], up: [0, 1, 0], landDir: [1, 0, 0], taxiDir: [1, 0, 0] };
+const R = aircraftSprites(pts, ax, { landing: true, nav: true }, 0, 1, 1), B = R.filter(r => r.beam), one = aircraftSprites({ ...pts, landL2: null, landR2: null }, ax, { landing: true }, 0, 1, 1).filter(r => r.beam);
+const sum = (l) => l.reduce((a, r) => a + r.lamp.E, 0); check('two lamps of a pair share the light of one', B.length === 4 && one.length === 2 && Math.abs(sum(B) / sum(one) - 1) < 0.01, `${sum(B).toFixed(2)} lx, ${sum(one).toFixed(2)} lx`);
+setLightEnv({ photocell: { asosNightW: 1 }, sun: { el: -20 } }, 30); setLightViewer([300, 0, 120], px); const N = aircraftSprites(pts, ax, { nav: true, strobe: true }, 0, 1, 1);
+check('position lights stay sprites', N.length > 0 && N.every(r => !r.lamp), `${N.length}`);
+console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

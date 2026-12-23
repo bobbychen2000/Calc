@@ -4,7 +4,9 @@
      daytime env as js/live/app.js applyEnv builds it; spheres (matte, clear-coat paint, chrome, glass), an object-
      material building, a procedural and an imported aircraft. ?el=sun elevation deg, ?tier=, ?n=frames.
      ?night=1: sun at -15 deg, three floodlight masts (js/three/flood.js) around the scene, lamps on, night exposure;
-     ?sprites=1: a row of light sprites (post-TRAA light pass). -->
+     ?sprites=1: a row of light sprites (post-TRAA light pass).
+     ?lamps=b77w: this aircraft alone (UAL, standing at the origin, nose to +x) with its lights on, seen from ?eye=x,y,z towards ?tgt=x,y,z (m, y above the ground;
+     ?mu=1: in the units and axes of the model, from the nose) at ?fov= (deg) and ?ev= (EV100, as the films give it). -->
 <script type="importmap">
 { "imports": { "../../gl.js": "../compat/gl.js" } }
 </script>
@@ -26,6 +28,12 @@ import { Sprites } from '../lights.js';
 import { NIGHT_EXPOSURE, LAMP_M } from '../renderer3.js';
 import { lampK } from '../tsl/common.js';
 import { liveryForAirline } from '../../live/lookup.js';
+import { TYPE_MODEL } from '../../aircraft/fit.js';
+import { LIVERY_BRANDS } from '../../aircraft/liveries.js';
+import { exposureForEV } from '../../env/atmo/exposure.js';
+import { setLightViewer, setLightEnv, setLightFrame } from '../../env/aircraft_lights.js';
+import { DAY_GAIN } from '../../env/lighting/airfield.js';
+import { m4 } from '../../math.js';
 const q = new URLSearchParams(location.search); const out = {}; window.SFO_LIVERY_BASE = '../../../data/liveries/';
 try {
   const c = document.createElement('canvas'); document.body.appendChild(c);
@@ -43,25 +51,31 @@ try {
   sky.renderSky(E.renderer); if (q.get('env') !== '0') sky.updateEnvironment(E.renderer, S); else S.environment = null;
   if (night) { L.skyUp = L.skyUp.map((v, i) => v + LAMP_M * Math.max(0, [0.010, 0.012, 0.018][i] - v)); L.ground = L.ground.map((v, i) => v + LAMP_M * Math.max(0, 0.006 - v)); sky.applyLight(L); if (q.get('env') !== '0') sky.updateEnvironment(E.renderer, S); }
   E.setSun(L.sunDir, L.sunColor); E.expo.value = night ? NIGHT_EXPOSURE : 0.45 * 1.15;
-  if (q.get('sprites') === '1') { const sp = new Sprites(64, { debugDepth: !!q.get('dbgdepth'), depthNode: q.get('nodepth') ? null : E.depthNode, expo: E.expo, night: TSL.uniform(night ? 1 : 0) }); E.fxScene.add(sp.mesh); E._sp = sp; }
+  const lamps = q.get('lamps'); if (lamps && q.get('ev')) E.expo.value = exposureForEV(+q.get('ev')); if (lamps) window.SFO_LIVERY_RES = 'hi';
+  if (q.get('sprites') === '1' || lamps) { const sp = new Sprites(64, { debugDepth: !!q.get('dbgdepth'), depthNode: q.get('nodepth') ? null : E.depthNode, expo: E.expo, night: TSL.uniform(night ? 1 : 0) }); E.fxScene.add(sp.mesh); E._sp = sp; }
   out.L = { sun: L.sunColor.map(v => +v.toFixed(2)), up: L.skyUp.map(v => +v.toFixed(3)) };
   const g = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardNodeMaterial({ color: 0x8a8a88, roughness: 0.9 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g);
-  const mk = (p, x) => { const m = new THREE.Mesh(new THREE.SphereGeometry(4, 48, 24), new THREE.MeshPhysicalNodeMaterial(p)); m.position.set(x, 4, 30); m.castShadow = m.receiveShadow = true; S.add(m); };
+  const mk = (p, x) => { if (lamps) return; const m = new THREE.Mesh(new THREE.SphereGeometry(4, 48, 24), new THREE.MeshPhysicalNodeMaterial(p)); m.position.set(x, 4, 30); m.castShadow = m.receiveShadow = true; S.add(m); };
   mk({ color: 0xf0f0f0, roughness: 0.6 }, -30); mk({ color: 0xf0f0f0, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.08 }, -20);
   mk({ color: 0xcccccc, roughness: 0.15, metalness: 1 }, -10); mk({ color: 0x040405, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 }, 0);
   const { Geo } = await import('../../geom.js');
   const gb = new Geo(); gb.box([20, 0, 10], [50, 14, 40], [0.8, 0.8, 0.78, 1], [0.9, 0, 1, 0]); gb.box([55, 0, 10], [70, 25, 30], [0.8, 0.8, 0.78, 1], [0.9, 0, 2, 0]);
   const d = gb.data(); const bg = new THREE.BufferGeometry(); for (const [k, n, s] of [['position', 'pos', 3], ['normal', 'nrm', 3], ['uv', 'uv', 2], ['color', 'col', 4], ['extra', 'extra', 4]]) bg.setAttribute(k, new THREE.BufferAttribute(new Float32Array(d[n]), s)); bg.setIndex(Array.from(d.idx));
-  const bm = new THREE.Mesh(bg, objectMaterial({ noiseTex: noise, night: TSL.uniform(0), time: TSL.uniform(0) })); bm.castShadow = bm.receiveShadow = true; S.add(bm);
+  const bm = new THREE.Mesh(bg, objectMaterial({ noiseTex: noise, night: TSL.uniform(0), time: TSL.uniform(0) })); bm.castShadow = bm.receiveShadow = true; if (!lamps) S.add(bm);
   for (const k of ['b738', 'b752', 'a320']) MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom';
   const AR = new AircraftRenderer(S, { noiseTex: noise });
   const list = [['b772', 'UAL', [-10, 0, -20]], ['b738', 'UAL', [40, 0, -40]], ['b752', 'FDX', [-60, 0, 25]], ['a320', q.get('nb') || 'XXX', [-120, 0, -30]]].map(([t, l, p], i) => { let Lv = liveryForAirline(l, null, null, t.toUpperCase()); const ac = new LiveAircraft(t, MODEL_SOURCES[t] ? t : null, Lv || LIVERIES[0], { id: 'T' + i, lodDist: 5000 }); ac.pos = p; ac.fwd = [1, 0, 0]; return ac; });
+  if (lamps) { const k = TYPE_MODEL[lamps] || lamps; MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom'; const L = AIRLINE_LIVERY.UAL, ac = new LiveAircraft(lamps, k, { ...(typeof L === 'string' ? AIRLINE_LIVERY[L] : L || LIVERIES[0]), brand: LIVERY_BRANDS.UAL ? 'UAL' : null, reg: q.get('reg') }, { id: 'T0', lodDist: 5000 }); ac.pos = [0, 0, 0]; ac.fwd = [1, 0, 0]; ac.gear = 1; list.splice(0, list.length, ac); }
   await Promise.all(list.map(a => a.ready));
   const cam = { pos: [+(q.get('cx') || -20), +(q.get('cy') || 18), +(q.get('cz') || 95)], target: [10, 5, 0], fov: 50 * Math.PI / 180, near: 0.5, far: 50000, shadowSplits: [80, 300, 1200] };
-  for (let k = 0; k < 40 && !list[1].livTex; k++) { AR.sync(list, cam.pos); await new Promise(r => setTimeout(r, 100)); } out.liv = list.map(a => [a.type, a.liv && a.liv.brand, !!a.livTex, !!a._livNeutral]);
+  const v3q = (k) => q.get(k).split(',').map(Number); if (lamps) { const M = m4.mul(list[0].matrix(), list[0].placement()), at = (p) => q.get('mu') === '1' ? m4.xform(M, p) : p; cam.pos = at(v3q('eye')); cam.target = at(v3q('tgt')); cam.fov = +(q.get('fov') || 20) * Math.PI / 180;
+    list[0].lightsOn = { nav: true, landing: true }; setLightEnv({ photocell: { asosNightW: night ? 1 : 0 }, sun: { el: night ? -15 : +(q.get('el') || 45) } }, DAY_GAIN); setLightFrame(1); }
+  for (let k = 0; k < 40 && !(list[1] || list[0]).livTex; k++) { AR.sync(list, cam.pos); await new Promise(r => setTimeout(r, 100)); } out.liv = list.map(a => [a.type, a.liv && a.liv.brand, !!a.livTex, !!a._livNeutral]);
   for (let i = 0; i < +(q.get('n') || 10); i++) {
     AR.sync(list, cam.pos); E.setCamera(cam, innerWidth, innerHeight);
-    if (E._sp) { const sp = E._sp; sp.begin(); for (let k = 0; k < 8; k++) sp.put({ p: [-60 + k * 15, 3, -75], c: k % 2 ? [1, 0.1, 0.05] : [0.1, 1, 0.3], i: 40, s: 0.25 }); sp.put({ p: [-5, 2, -95], c: [0.5, 0.9, 0.6], i: 120, s: 1.4 });
+    if (lamps) { const sp = E._sp, px = 2 * Math.tan(cam.fov / 2) / innerHeight; setLightViewer(cam.pos, px); sp.fixedK = LAMP_M / (night ? 1 : 0.5); sp.look = { ex: E.expo.value, H: innerHeight, px }; sp.begin(); const SL = list[0].lightSprites(1); for (const s of SL) sp.put(s, s.phys === true, 1, s.aur || 0, s.aurR || 0); sp.end(E.camera, innerHeight);
+      out.lamps = SL.filter(s => s.beam).map(s => ({ p: s.p.map(v => +v.toFixed(2)), s: +s.s.toFixed(2), i: +s.i.toFixed(1), E: s.lamp && +s.lamp.E.toFixed(2) })); }
+    else if (E._sp) { const sp = E._sp; sp.begin(); for (let k = 0; k < 8; k++) sp.put({ p: [-60 + k * 15, 3, -75], c: k % 2 ? [1, 0.1, 0.05] : [0.1, 1, 0.3], i: 40, s: 0.25 }); sp.put({ p: [-5, 2, -95], c: [0.5, 0.9, 0.6], i: 120, s: 1.4 });
       // ?aur=<i>: two landing-light records with fog aureoles (lights.js two-part aureole, close-out round 3 env-3) 40 m in
       // front of the camera, pointing at it (aur = i, aurR 2 deg), and a record without aureole beside them
       if (q.get('aur')) { const I = +q.get('aur'), cp = cam.pos, tg = [cp[0] * 0.55 + 10 * 0.45, cp[1] * 0.55 + 5 * 0.45, cp[2] * 0.55]; const dv = [cp[0] - tg[0], cp[1] - tg[1], cp[2] - tg[2]]; const dl = Math.hypot(...dv); const dir = dv.map(v => v / dl);
@@ -70,7 +84,7 @@ try {
     E.render(); await new Promise(r => setTimeout(r, 20));
   }
   out.info = { drawCalls: E.renderer.info.render.drawCalls, tris: E.renderer.info.render.triangles, backend: E.backend, reversed: E.reversed };
-  if (E._sp) { const rt = E.lightPass.renderTarget; const px = await E.renderer.readRenderTargetPixelsAsync(rt, 0, 0, rt.width, rt.height); let mx = 0, nz = 0; const smp = []; const h2f = TSL && THREE.DataUtils.fromHalfFloat; for (let i = 0; i < px.length; i += 4) { const v = px[i] + px[i + 1] + px[i + 2]; if (((px[i] | px[i + 1] | px[i + 2]) & 0x7C00) === 0x7C00 || (px[i] & 0x7C00) === 0x7C00 || (px[i + 1] & 0x7C00) === 0x7C00 || (px[i + 2] & 0x7C00) === 0x7C00) out.nonFinite = (out.nonFinite || 0) + 1; if (v > 0) { nz++; if (smp.length < 6 && nz % 5 === 1) smp.push([h2f(px[i]), h2f(px[i + 1]), h2f(px[i + 2])].map(x => +x.toFixed(4))); } if (v > mx) mx = v; } out.samples = smp; out.lightPass = { w: rt.width, h: rt.height, max: mx, nonzero: nz, type: px.constructor.name, n: E._sp.n, inst: E._sp.mesh.geometry.instanceCount }; }
+  if (E._sp && !lamps) { const rt = E.lightPass.renderTarget; const px = await E.renderer.readRenderTargetPixelsAsync(rt, 0, 0, rt.width, rt.height); let mx = 0, nz = 0; const smp = []; const h2f = TSL && THREE.DataUtils.fromHalfFloat; for (let i = 0; i < px.length; i += 4) { const v = px[i] + px[i + 1] + px[i + 2]; if (((px[i] | px[i + 1] | px[i + 2]) & 0x7C00) === 0x7C00 || (px[i] & 0x7C00) === 0x7C00 || (px[i + 1] & 0x7C00) === 0x7C00 || (px[i + 2] & 0x7C00) === 0x7C00) out.nonFinite = (out.nonFinite || 0) + 1; if (v > 0) { nz++; if (smp.length < 6 && nz % 5 === 1) smp.push([h2f(px[i]), h2f(px[i + 1]), h2f(px[i + 2])].map(x => +x.toFixed(4))); } if (v > mx) mx = v; } out.samples = smp; out.lightPass = { w: rt.width, h: rt.height, max: mx, nonzero: nz, type: px.constructor.name, n: E._sp.n, inst: E._sp.mesh.geometry.instanceCount }; }
   out.ok = true;
 } catch (e) { out.err = String(e && e.stack || e); }
 window.__probe = out;

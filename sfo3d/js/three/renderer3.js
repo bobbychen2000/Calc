@@ -699,6 +699,7 @@ export class Renderer3 {
     // fog / mist (σ > 1e-4). Any aureole whose peak would display below ~1/1000 of white is dropped (fill rate, I).
     const fogAur = fogS && fogS[0].sigma > 1e-4, expD = expoTotal / pre; let nAur = 0;
     const aurVisible = (au, ar, ss, p) => { const d2 = (p[0] - cp[0]) ** 2 + (p[1] - cp[1]) ** 2 + (p[2] - cp[2]) ** 2; return au * LAMP_M * pre * 0.408 * ss * ss / Math.max(d2, 1) / (Math.PI * ar * ar) * expD > 1e-3; };
+    sp.look = { ex: expoTotal, H: this.H, px: 2 * Math.tan(cam.fov / 2) / Math.max(1, this.H), low: this.tier === 'low' };   // landing and taxi lamps (js/env/lighting/lamp_glare.js)
     sp.begin(); const SL = fr && fr.sprites || [], nAc = fr && fr.nAc || 0;
     for (let k = 0; k < SL.length; k++) {
       const s = SL[k]; const phys = s.phys === true || (k < nAc && Sprites.isPositionLight(s));

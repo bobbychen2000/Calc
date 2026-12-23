@@ -2,7 +2,7 @@
 // falling back to the procedural airframe while the model loads or when far away.
 import { m4 } from '../math.js';
 import { Mesh } from '../gl.js';
-import { tipDeviceData } from '../aircraft/model.js';
+import { tipDeviceData, TIP_WING } from '../aircraft/model.js';
 import { Aircraft, linearLivery, gearPartMatrix, gearPartShown } from '../aircraft/fleet.js';
 import { BONES, bonePalette } from '../aircraft/gearrig.js';
 import { TYPES } from '../aircraft/types.js';
@@ -163,7 +163,8 @@ export class LiveAircraft extends Aircraft {
       const P = this.placement(); const X = (p, dx = 0, dy = 0, dz = 0) => p ? m4.xform(P, [p[0] + dx, p[1] + dy, p[2] + dz]) : null;
       const base = this.M.A.lights; const s = this.T.L / this.model.dims.L;
       this._lt = { ...base, navL: X(A.navL, -0.15 / s, 0, -0.1 / s), navR: X(A.navR, -0.15 / s, 0, 0.1 / s), strobeL: X(A.navL, -0.6 / s, 0, 0), strobeR: X(A.navR, -0.6 / s, 0, 0),
-        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop) || base.beaconTop, beaconBot: X(A.beaconBot) || base.beaconBot };
+        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop) || base.beaconTop, beaconBot: X(A.beaconBot) || base.beaconBot,
+        landL: X(A.landL) || base.landL, landR: X(A.landR) || base.landR, landL2: X(A.landL2), landR2: X(A.landR2) };
       this._ltModel = this.model;
     }
     const saved = this.M.A.lights; this.M.A.lights = this._lt;
@@ -205,7 +206,7 @@ export class LiveAircraft extends Aircraft {
     // procedural wing-tip device (A320neo sharklets, 737 MAX split tips) at the model's own wing tip
     const tk = this.T.fit && this.T.fit.tipAdd;
     if (S.tip) {
-      if (!M._tipMesh || M._tipKind !== tk) { M._tipMesh = new Mesh(tipDeviceData(tk, M.tip, this.T.wing.tipH || 2.4, 1 / (this.T.L / M.dims.L))); M._tipKind = tk; }
+      if (!M._tipMesh || M._tipKind !== tk) { M._tipMesh = new Mesh(tipDeviceData(tk, M.tip, this.T.wing.tipH || 2.4, 1 / (this.T.L / M.dims.L), true, TIP_WING[M.key] || TIP_WING.a)); M._tipKind = tk; }
       const prevT = this.prev.tip || model; this.nextPrev.tip = model;
       out.push({ mesh: M._tipMesh, prog: 'aircraft', model, prevModel: prevT, uniforms: this.procUniforms(), bbox, castShadow: shadow, noCull: true });
     }

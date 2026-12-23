@@ -874,7 +874,7 @@ def build_model(out=None):
                 charts=[dict(p=c['part'], s=int(c['sub']), d=int(c['dir']), l=int(c['layer']), x=int(c['x']), y=int(c['y']), w=int(c['w']), h=int(c['h']), k=round(float(c['k']), 4),
                              a0=round(float(c['lo'][0]), 4), b0=round(float(c['lo'][1]), 4), band=int(c['band'])) for c in charts],
                 source=os.path.relpath(os.path.join(common.ORIG, KEY + '.sfom'), common.ROOT))
-    h = dict(h); h['hero'] = rec; d0 = dict(h['dims']); head = atlas.write_sfom(KEY, h, P2, N2, UV2, Z2, ts, nm, draws, tex_out, meta, out)
+    h = dict(h); h['hero'] = rec; d0 = dict(h['dims']); head = atlas.write_sfom(KEY, h, P2, N2, UV2, Z2, ts, nm, draws, tex_out, meta, out); import fairing_front; fairing_front.patch(os.path.join(out or common.MD, KEY + '.sfom'))      # the fairing's front and its join with the wing
     chk = dict(L=float(-P2[:, 0].min()), span=float(np.ptp(P2[:, 2])), low=float(P2[:, 1].min()), top=float(P2[:, 1].max())); print('  dims', {k_: round(v, 4) for k_, v in chk.items()}, 'head', {k_: round(d0[k_], 4) for k_ in ('L', 'span', 'low', 'H')})
     return head
 
