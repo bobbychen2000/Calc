@@ -1,4 +1,4 @@
-# Who does what (kept by the main session; newest state 23 Dec 2026 03:09Z)
+# Who does what (kept by the main session; newest state 23 Dec 2026 03:24Z)
 
 The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Please keep an eye on them on a regular basis and make sure they coordinate, talk to each other, and do not do wasted work." and "Do durable work and final rendering once all fixes are in".
 
@@ -20,7 +20,7 @@ The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure 
 | Cockpits | `wf/cockpit` | noses, glass, flight decks of 787, 777; open windows of the 737-800 | checks |
 | Neighbours' engines | `wf/neighbours` | cowls and fans of all other airliners; 777-300 wing root (done) | finished (`neighbour_review/result.md`) |
 | Ground markings | `wf/ground-fixes` | taxiway lines, pavement edges, stand lines | finished and checked, in `wf/scene`; leftovers in `95_fix_round.md` |
-| Take-off film | `wf/takeoff-v2` | renderer, shot list, music, titles | last piece of the preview, then waits |
+| Take-off film | `wf/takeoff-v2` | renderer, shot list, music, titles | finished (596215c5): 33 shots, 170 s, music, titles, preview; merged into the scene next |
 | United paint | `wf/ua-globe` | Globe livery of N2639U, tail globe, small marks | finished |
 | Bridge, traffic, smoke | `wf/scene-effects` | those three | finished; the 787 merged there is already in `wf/app-fixes` |
 | Arrival film | `wf/arrival` | shot list, music, titles | finished, waits; its render is started by the main session |

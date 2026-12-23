@@ -45,3 +45,20 @@ and promises is being put together and replaces the short state notes here. The 
 | Slogan below the star, white outlines round the windows in the title, a small mark aft of door 1 | left out | smaller than a texel or not readable |
 | Gold line and grey of the Globe paint +-6 of 255 | left out | one photograph in one light |
 | Light streaks on the 737-9 winglet in the second renderer | left out | not used for the films |
+
+## From the take-off film (`wf/takeoff-v2` 596215c5, finished 23 Dec 03:17Z)
+| Item | State | Who, where, why |
+|---|---|---|
+| Merge the branch into the scene (known conflict: `js/anim/pushtug.js`; `wf/small-visual` already holds it up to dc6c5be5, the last commit 596215c5 is still missing there) | next | main session, as soon as the paint job has let go of `wf/scene` |
+| Both renderer repairs must reach the arrival film too: 0880b98e (no black pictures when memory runs out), 596215c5 (a drawn frame no longer moves the jet bridges the simulation reads) | next | arrival merge: take the tool from `wf/takeoff-v2`, only shot list, music and titles from `wf/arrival` |
+| Arrival time-lapses (`taxi_lapse`, `round_g`, `turnin`, `lineup`, `tail`): compare the drawn with the recorded heading; if the nose swings, `pathfit=a9825a` (needs `pushtug=1`) | next | arrival film on the merged scene, before its probe |
+| Repeat the probe, camera gate, plan and exposure on the merged scene | next | both films, before the review pictures |
+| 1440p stills again: `k1_gear` 60 and 110, `p1_tug` 88, and all shots whose framing hangs on new geometry: `t1_tower`, `r8_tower` (glass joints of the tower cab), low infield cameras `j1 t2 h1 h2 r0 r2 r6 r7 r10 u1 u2`, aircraft cameras `r4_nosegear k2_belly r9_fin`, `k1_gear` with the new door order and its labels at 108.939 s and 115.869 s, `g1_fan e1_start r1_fan g2_reg h1_hold c2_air`, `g3_title p2_push` | next | stills of every shot on the merged scene, before the review |
+| Kinks in the 777's cheat line near the aft doors and under the wing | running | paint job on `wf/scene` paints it new; to be seen on its pictures, else fix round |
+| Brown smudge of the aerial picture on the G apron at world (-1682, 5), about 20 x 12 m (`g3_title`, `p2_push`) | next | the ground was built again since (`wf/ground-fixes`): look at it in the new stills, else fix round |
+| Landing lights drawn as flat white discs | fix round | decide there: `h2_landing`, `r10_front`, `u1_rotate`, `k2_belly`, arrival `gear`, `flyby` |
+| Far-side wheels slightly sunk into the runway at lift-off | done | landing gear lane: wheels within 5 mm at every moment (`test_gear_motion`); to be seen again in the new stills |
+| Shadow repair in a zoom never shown in a picture (before / after) | next | `u3_heli`, `r3_pace` in the new stills |
+| 10,452 copies, 5 % above the guide | left out | kept on purpose: crash zooms, details and the gear shot stay |
+| The live page still steers push-back and line-up with a swinging tail (the cure works in the film only) | fix round | decide there whether it goes into `js/live/traffic.js` |
+| Closing notes of the film name the aircraft's largest distances from the recording (51 m, 28 m) | next | measure again after the new probe, correct the text |
