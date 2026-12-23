@@ -27,9 +27,11 @@ and promises is being put together and replaces the short state notes here. The 
 | A321 flaps 33 deg, sources say 36 and 25 | left out | waits for a second source; in no close shot |
 | No aft flap on 747, 757, 767 | left out | parked aircraft with flaps up |
 | Flap-track fairings do not tip down with the flaps | fix round | decide there: visible on the 777 in `u2_liftoff`, `u3_heli`, on the 787 in `wing`, `touch` |
-| Main gear bays without pipes or structure | fix round | decide there: `k1_gear`, `k2_belly`, `gear` |
+| Main gear bays without pipes or structure, belly doors like thin bent sheets | running | **raised by the owner 23 Dec 03:40Z ("they look terribly wrong")**: own job, brief `97_gear_bays.md`, branch `wf/gear-bays`; must be in the scene before the preview is made again |
 | Rigid legs in the air on all other types | left out | no other airplane is close while in the air; closing list |
 | Standing 777's front tyres 8.8 mm deep in the ground | left out | below what a picture shows |
+
+**Paint, owner 23 Dec 03:41Z: "ok as long as there's not huge issues".** Paint items below that are not done when the running bake ends count as left out, unless a fault jumps out in a film picture at normal size.
 
 ## From the United paint (`wf/ua-globe` 759ba15e, `globe_review/result.md`)
 | Item | State | Who, where, why |

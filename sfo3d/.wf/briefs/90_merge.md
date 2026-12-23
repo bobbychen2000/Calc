@@ -69,3 +69,7 @@ Known and allowed: `qa_stance` fails for a615d0 (737-700) and aa7ec2 (737-9), no
 - When any line or ground kind is built again, keep the order `tools/markings/build_markings.py`, `mend.py`, `build_surface.py`, `tools/live/build_taxigraph.py`. Another order loses the 41 hand-checked corrections.
 - The taxi graph changed: aircraft stand up to 17.5 m (UAL857) and 5.7 m (UAL900) elsewhere at a few moments. Both films must be probed again before any still or render (the film tool wants poses within 1 mm).
 - What is left for the fix round is in `95_fix_round.md`.
+
+## Newest word of the owner on paint (23 Dec 2026, 03:41Z)
+"I am ok you don't spend too much time on paint. These things are ok as long as there's not huge issues." So: finish the bake that is running, commit it, take the pictures that are already set up, and stop. No further polishing of paint, no further measuring of positions. Only a fault that jumps out in a film picture at normal size is still
+worth a repair; everything smaller is written into the result as it is.

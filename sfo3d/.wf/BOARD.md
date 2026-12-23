@@ -1,4 +1,4 @@
-# Who does what (kept by the main session; newest state 23 Dec 2026 03:24Z)
+# Who does what (kept by the main session; newest state 23 Dec 2026 03:41Z)
 
 The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Please keep an eye on them on a regular basis and make sure they coordinate, talk to each other, and do not do wasted work." and "Do durable work and final rendering once all fixes are in".
 
@@ -26,6 +26,7 @@ The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure 
 | Arrival film | `wf/arrival` | shot list, music, titles | finished, waits; its render is started by the main session |
 | Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z, joined and checked for lost work, now paint and pictures; later small commits of the lanes are added at the end |
 | Small visible fixes | `wf/small-visual` | red boxes at the hold lines, slab joints, service road, push-back tug (`96_small_fixes.md`, lane A) | running in the cloud since 23 Dec 02:57Z |
+| **Gear bays and belly doors** | `wf/gear-bays` | inside of the bays, doors with thickness and frame, 777 first, then 787 (`97_gear_bays.md`); `js/aircraft/gearwell.js`, the bay and door parts of the 777 and 787 models | asked for by the owner 23 Dec 03:40Z; running in the cloud since 03:41Z |
 | Far roads | `wf/small-terrain` | the two failing terrain checks (`96_small_fixes.md`, lane B) | running since 23 Dec 02:57Z |
 | Review, renders | session branch | everything after the merge | waits |
 
