@@ -15,7 +15,7 @@ New parts (dimensions in metres of the real aircraft; the model is s = 1 / 0.993
   fan       22 blades with twist, camber, sweep and thickness, metal leading edge; spinner with the white spiral
   pylon     a smooth body from the top of the nacelle to the wing (zone 7)
   wheels    12 main and 2 nose wheels, 40 segments, same axles, diameters and widths
-  fin       fin and rudder as one aerofoil section, outline and small fillet measured; the texture layout keeps the old outline (Build.grid ref)
+  fin       fin and rudder as one aerofoil section, outline and small fillet measured; the texture layout has the same shape at 95 % (FIN_LAY)
   fairings  flap-track fairings as long canoes that run out behind the trailing edge, places and sizes measured
   root      round leading edge between fuselage and slat with the landing light, inner slat round as well, ram-air inlet
   wells     dark walls and roofs in the wheel wells; the slot of the main leg in the wing gets a flush cover (its door goes
@@ -385,15 +385,16 @@ def source_fin():
     return P_([2.0, 3.05, 3.28, 3.42, 3.62, 3.86, 4.22, 4.82, 5.6, 8.0, 11.99, 12.20, 12.31, 12.36], [-58.0, -58.2, -59.9, -60.68, -61.28, -61.86, -62.35, -62.94, -63.69, -65.99, -69.81, -70.06, -70.32, -70.75]), lambda y: -69.11 - (y - 2.3) * 0.3887, 3.0, (FIN_TIP - 3.0) / (12.36 / K - 3.0)
 
 
-def on_finished_fin(x, y):
-    """where a point of the source's fin lies on the finished one: the same share of the chord (model units)"""
-    le, te, y0, f = source_fin(); h = np.where(y / K > y0, y0 + (y / K - y0) * f, y / K); e = np.array([fin_edges(v) for v in np.arange(1.5, 13.5, .02)]); g = np.arange(1.5, 13.5, .02); a, b = np.interp(h, g, e[:, 0]), np.interp(h, g, e[:, 1])
-    return (a + (b - a) * (x - le(np.maximum(y, 2.0))) / (te(y) - le(np.maximum(y, 2.0)))) * K, h * K
+FIN_LAY = (0.95, np.array([-2.55, 0.115, 0.0]))      # the fin in the texture layout: its real shape, only reduced evenly and shifted (scale, shift in model units), so that it fits
+#                                                     the place the frozen layout has for it. Until 23 Dec 2026 the layout kept the source's outline: at the foot, where the two differ by
+#                                                     0.6 m, one direction had only 21 texels a metre (at 4096 px) and every edge of a livery came out in steps
+def lay_fin(P): return P * FIN_LAY[0] + FIN_LAY[1]
+def real_fin(P): return (P - FIN_LAY[1]) / FIN_LAY[0]
 
 
 def fin(B, mat):
-    """fin and rudder: a symmetrical aerofoil section. The texture layout and the liveries know the old outline (too far forward, too low, with the
-    long fillet of the drawing in section 2.7.5, which is on no photograph): the same rows and shares of the chord go to the real outline"""
+    """fin and rudder: a symmetrical aerofoil section. The source's outline (too far forward, too low, with the long fillet of the drawing in
+    section 2.7.5, which is on no photograph) gives the rows and shares of the chord, fin_edges the real outline"""
     from scipy.interpolate import PchipInterpolator as P_
     le, te, y0, f = source_fin()
     th = P_([2.0, 4.0, 12.0, 12.20, 12.31, 12.36], [.47, .455, .185, .155, .095, .012])
@@ -404,14 +405,14 @@ def fin(B, mat):
     # the tip's rounding: how far the old leading edge falls behind its straight line there
     back = lambda y: np.minimum(0, le(y) - (-69.81 - (y - 11.99) * 0.958)) * (y > 11.99)
     def real(i): a, b = fin_edges(y1[i]); a += back(ys[i]) / K; return (a + (b - a) * u) * K, t * th(ys[i]), y1[i] * K
-    G, N = shape(real); B.grid(G, mat, FIN, N=N, ref=shape(lambda i: (le(ys[i]) + (te(ys[i]) - le(ys[i])) * u, t * th(ys[i]), ys[i])))
+    G, N = shape(real); B.grid(G, mat, FIN, N=N, ref=(lay_fin(G), N))
     def follow(P, N):
         """a small part of the source that sits on the fin (static wicks, fairings of the rudder tab's hinges) goes along with the outline, unbent:
-        on the same share of the chord, behind the trailing edge at the same distance from it"""
+        on the same share of the chord, behind the trailing edge at the same distance from it; returns the way it goes and its place in the texture layout"""
         c = P.mean(0); a = P[P[:, 0].argmax()]; q = lambda y: y0 + (y / K - y0) * f; r = lambda x, y: (x - le(y)) / (te(y) - le(y))
         if r(*c[:2]) < 1: (a0, b0), x, y = fin_edges(q(c[1])), c[0], c[1]; d = [(a0 + (b0 - a0) * r(x, y)) * K - x, q(y) * K - y, 0]
         else: d = [fin_edges(q(a[1]))[1] * K - te(a[1]), q(a[1]) * K - a[1], 0]
-        B.swap.append((FIN, P, N, P + d, N)); return d
+        B.swap.append((FIN, lay_fin(P + d), N, P + d, N)); return d, lay_fin(P + d)
     return follow
 
 
@@ -644,7 +645,7 @@ def neutral_doors(m, key, S, charts, tri_new, tri_atlas, P2, SUV, UV2, env, A, b
     T = np.where(tri_atlas)[0]; tid, bary = atlas.raster(UV2[tri_new[T]] * S, S, S); ci = np.full(len(tri_new), -1); k = np.array([c['k'] for c in charts])
     for i, c in enumerate(charts): ci[c['tris']] = i if c['part'] in ('fus', 'fin') and c['band'] < 0 else -1
     ok = tid >= 0; tt = T[tid[ok]]; f = ci[tt] >= 0; ix = np.flatnonzero(ok.reshape(-1))[f]; pos = (P2[tri_new[tt[f]]] * bary[ok][f][..., None]).sum(1)
-    L = door_lines(-pos[:, 0], pos[:, 1], pos[:, 2], 1 / k[ci[tt[f]]]); fi = np.array([c['part'] == 'fin' for c in charts])[ci[tt[f]]]; L[fi] = rudder_line(*on_finished_fin(*pos[fi, :2].T), pos[fi, 2], 1 / k[ci[tt[f]]][fi]); t = tex.reshape(-1, 3); t[ix] *= (1 - DOOR_DARK * L * (alpha.reshape(-1)[ix] > .9))[:, None]
+    L = door_lines(-pos[:, 0], pos[:, 1], pos[:, 2], 1 / k[ci[tt[f]]]); fi = np.array([c['part'] == 'fin' for c in charts])[ci[tt[f]]]; L[fi] = rudder_line(*real_fin(pos[fi]).T, 1 / k[ci[tt[f]]][fi]); t = tex.reshape(-1, 3); t[ix] *= (1 - DOOR_DARK * L * (alpha.reshape(-1)[ix] > .9))[:, None]
     return t.reshape(tex.shape), alpha, info
 
 
@@ -737,7 +738,7 @@ def process(out=None, size=2048, keep=None):
     B = Build()
     def add(what, G, nn, F): B.add(G, nn, F, M['skin'], BASE)
     lids = close_scoops(P, N, T, lab, drop, add); follow = fin(B, M['fin']); on_fin = [np.unique(T[lab == l]) for l, (lo, hi) in box.items() if hi[0] < -68 and lo[1] > 3.4 and hi[1] < 12.3 and max(-lo[2], hi[2]) < .2 and hi[0] - lo[0] < .6]
-    print('  on the fin:', '; '.join('%.2f aft, %.2f up' % (-d[0], d[1]) for d in (follow(P[v], N[v]) for v in on_fin)), 'model units'); sk = np.isin(lab, (17, 49)) & (tm == 1) & (Z[T[:, 0]] == BASE) & ~drop; Va = np.abs(P[T]); slab = (lab == 49) & (tm == 1) & (Va[..., 2].min(1) > 3.05) & (Va[..., 2].max(1) < 4.1) & (Va[..., 0].min(1) > 36.1) & (Va[..., 0].max(1) < 36.9) & (Va[..., 1].min(1) > 1.95); sk &= ~slab
+    followed = [follow(P[v], N[v]) for v in on_fin]; print('  on the fin:', '; '.join('%.2f aft, %.2f up' % (-d[0], d[1]) for d, _ in followed), 'model units'); sk = np.isin(lab, (17, 49)) & (tm == 1) & (Z[T[:, 0]] == BASE) & ~drop; Va = np.abs(P[T]); slab = (lab == 49) & (tm == 1) & (Va[..., 2].min(1) > 3.05) & (Va[..., 2].max(1) < 4.1) & (Va[..., 0].min(1) > 36.1) & (Va[..., 0].max(1) < 36.9) & (Va[..., 1].min(1) > 1.95); sk &= ~slab
     # (not beside windows, doors and wells: their straight edges stay where they are)
     from scipy.spatial import cKDTree
     near = cKDTree(P[np.unique(T[~sk & ~drop & np.isin(tm, [i for i, q in enumerate(h['mats']) if q['kind'] == 'glass' or q['zone'] in (GDOOR, INT)] + [17, 18, 19, 21, 25, M['well']])])])
@@ -759,7 +760,7 @@ def process(out=None, size=2048, keep=None):
     V = P[T]; sl = (tm == 12) & (np.abs(V[..., 2]).min(1) > 3.9) & (np.abs(V[..., 2]).max(1) < 8.6) & (V[..., 0].max(1) < -27) & (V[..., 0].min(1) > -31.2) & (V[..., 1].min(1) > -2); print('  inner slats:', sl.sum(), 'triangles redrawn'); drop |= sl
     for side in (1, -1): inner_slat(B, side, 12, glove(B, M, side, uvg)); ram_inlet(B, M, side, LP, LF); nacelle(B, M, side); fan(B, M, side); pylon(B, M, side); fairings(B, M, side); wells(B, M, side, uvw)
     for w in wh: o = [v[2] - w[2] for v in wh if abs(v[0] - w[0]) < .1 and abs(v[2] - w[2]) > .1]; wheel(B, M, *w, inner=int(np.sign(min(o, key=abs))))
-    tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95; v = np.unique(T[m['tri_mat'] == 17]); P[v] += 0.02 * N[v]      # walls of the wheel wells: dark, not painted with the livery; the cockpit's lining further inside (it stuck out at a window corner)
+    tm[tm == 18] = M['well']; tm[tm == 21] = M['well']; P = P.copy(); [P.__setitem__(v, q) for v, (_, q) in zip(on_fin, followed)]; v = np.unique(T[m['tri_mat'] == 21]); P[v, 1] += 0.06; P[v, 2] *= 0.95; v = np.unique(T[m['tri_mat'] == 17]); P[v] += 0.02 * N[v]      # walls of the wheel wells: dark, not painted with the livery; the cockpit's lining further inside (it stuck out at a window corner)
     keep_t = ~drop; used = np.unique(T[keep_t]); rm = np.full(len(P), -1); rm[used] = np.arange(len(used))
     bp, bn, bu, bz, bt, bm = B.arrays()
     P2 = np.concatenate([P[used], bp]); N2 = np.concatenate([N[used], bn]); U2 = np.concatenate([UV[used], bu]); Z2 = np.concatenate([Z[used], bz]); T2 = np.concatenate([rm[T[keep_t]], bt + len(used)]); M2 = np.concatenate([tm[keep_t], bm])

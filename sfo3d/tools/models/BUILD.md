@@ -24,8 +24,9 @@ right fin of the 777 a second time (0.55 m too high, found by `check_dims.py`).
 Not in this list, because nothing is written for them: flight decks (`js/aircraft/flightdeck*.js`), landing gear and wheel wells (`js/aircraft/gear*.js`), flaps,
 slats and spoilers (`js/aircraft/highlift.js`) are cut and built when the model is loaded.
 
-**Liveries** are painted on the finished models, after step 7: `python3 tools/liveries/build.py UAL UAL-X UAL-G`, then `python3 tools/models/hero_777.py --livery` (the
-777-300ER at 4096 px), then `python3 tools/liveries/test_tips.py` (blue wing tips only on winglets; must say "all right"). Never `atlas.py b77w`, `atlas.py b788` or `build.py --models b788` alone: they write the coarse versions back.
+**Liveries** are painted on the finished models, after step 7: `python3 tools/liveries/build.py UAL UAL-X UAL-G`, then `python3 tools/liveries/test_tips.py` (blue wing tips only on winglets; must say "all right").
+The film's aircraft have painters of their own, 4096 px with door outlines drawn from the figures: `hero_787.py --liveries [BRAND ...]` for every 787, `hero_777.py --livery` for United's 777-300ER. `build.py` leaves these
+textures out and starts the two painters at the end (`OWN`). Never `atlas.py b77w` or `atlas.py b788`: they write the coarse neutral skins back.
 
 **The other models** (`python3 tools/liveries/atlas.py KEY`, 10 to 40 s each) need no new build. Tried on 22 Dec 2026: shape and texture layout come out as
 committed; up to 0.7 % of the texels of the neutral skin differ, because detail pictures of some sources are not in `refs/cache/src`, and `b772` stops for the same reason

@@ -314,6 +314,10 @@ class Canvas:
         if key == 'win': return self.winY + v * self.H
         return v
 
+    def line(self, f):
+        """a line given as a function y(s) at the texels (the close-up 787's canvas also keeps its slope: tools/models/hero_787.py)"""
+        return f(self.s)
+
     def along_skin(self, ycurve):
         """distance (m, < 0 below) of the body's texels from a line y(s), measured along the skin: near the nose and under the belly the skin runs nearly level, where a height
         of 5 cm is half a metre of skin (black blotch on the nose of United's 777-200). Behind the nose one slope per station: the belly fairing and the fuselage inside it

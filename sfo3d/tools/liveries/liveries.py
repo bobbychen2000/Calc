@@ -121,7 +121,7 @@ def _united_line(c, own):
     """distance of the body's texels from the line of the swoop, along the skin (m, < 0 on the grey belly)"""
     if own:      # (station from the nose; behind the wing from the last door)
         m = 1 / common.app()['types'][c.type]['fit']['s']; d4 = c.doors[-1] / m - own['aft']; P = np.array(own['swoop']); P[:, 0] += d4 * np.interp(P[:, 0], [.35 * own['aft'], .72 * own['aft']], [0, 1])
-        sw = PchipInterpolator(P[:, 0] * m, P[:, 1] * m)(np.clip(c.s, 0, P[-1, 0] * m)) + (0 if own is B787 else c.winY)
+        f = PchipInterpolator(P[:, 0] * m, P[:, 1] * m); sw = c.line(lambda s: f(np.clip(s, 0, P[-1, 0] * m)) + (0 if own is B787 else c.winY))
     else:        # (a share of the local section, whose keel jumps at the belly fairing: evened out over a few metres behind the nose)
         sw = c.curve(UA_SWOOP); g = np.arange(0, c.L + .1, .05); f = c.fuselage(); b = np.clip(np.round(c.s / .05).astype(int), 0, len(g) - 1); n = np.bincount(b[f], minlength=len(g)); v = np.interp(g, g[n > 0], (np.bincount(b[f], sw[f], len(g)) / np.maximum(n, 1))[n > 0])
         w = np.clip((c.s / c.L - .13) / .05, 0, 1); sw = sw * (1 - w) + np.interp(c.s, g, gaussian_filter1d(v, .032 * c.L / .05, mode='nearest')) * w

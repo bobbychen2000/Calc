@@ -893,6 +893,11 @@ class Curve(np.ndarray):
     def __array_finalize__(self, o): self.slope = getattr(o, 'slope', None); self.keel = getattr(o, 'keel', None)
 
 
+class Dist(np.ndarray):
+    """distance from a line (m) that remembers the texel size across it (for the antialiasing)"""
+    def __array_finalize__(self, o): self.across = getattr(o, 'across', None)
+
+
 class HeroCanvas(Canvas):
     """the livery painter's canvas for the close-up 787: part of the charts at a time (memory), its own fuselage centre line, and
     coverage from the real gradient of the painted function per texel (sharp and smooth on every chart)"""
@@ -943,7 +948,19 @@ class HeroCanvas(Canvas):
         elif key == 'cabin': y = self.ycM + v * self.hhM
         elif key == 'win': y = self.winY + v * self.H
         else: y = v
-        out = np.interp(self.s, S, y).view(Curve); out.slope = np.interp(self.s, S, np.gradient(y, S)); out.keel = B.keel(S, y, v) if key == 'sn' and v[0] < -0.93 else None; return out
+        return self._curve(S, y, v if key == 'sn' else None)
+
+    def _curve(self, S, y, v):
+        """y(S) at the texels with its slope; v: the same as a share of the local section, for the crossing of the keel"""
+        out = np.interp(self.s, S, y).view(Curve); out.slope = np.interp(self.s, S, np.gradient(y, S)); out.keel = self.base.keel(S, y, v) if v is not None and v[0] < -0.93 else None; return out
+
+    def line(self, f):
+        B = self.base; S = np.linspace(0, self.L, 6001); y = f(S); return self._curve(S, y, (y - (B.lt + B.lb) / 2) / np.maximum((B.lt - B.lb) / 2, 0.02))
+
+    def along_skin(self, ycurve): d, t = self._dist(ycurve); d = np.asarray(d, float).view(Dist); d.across = t; return d
+
+    def aa(self, d, q=None):
+        t = getattr(d, 'across', None); return Canvas.aa(self, d, q) if t is None else np.clip(0.5 - np.asarray(d) / (t if q is None else t[q]), 0, 1)
 
     def _dist(self, ycurve):
         """distance on the skin from the curve (m, + above) and the texel size across it (m): F = y - f(s), its gradient within the
