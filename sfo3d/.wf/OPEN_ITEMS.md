@@ -121,3 +121,8 @@ From the one independent review (first half: take-off film, second half: arrival
 | 787: closed main gear door paler than the belly (`shore`) | left out | paint; needs a new bake of the 787 textures |
 | A vehicle road ends on open pavement (`taxi_lapse`, 2.5 s in a time-lapse) | left out | 50-60 m of the real road are not traced; would change the ground of every shot |
 | Height on short final about 30 ft lower than reported | left out | marked "~" and explained in the closing note; a change would move flare and touchdown |
+
+## After the films
+| Item | State | Who, where, why |
+|---|---|---|
+| Read the last paragraph of `sha3d/docs/shared_parts/VOTES.md` (Shanghai project, written 22 Dec 22:39 US Eastern: the 777's fan and the hinge of its belly doors) and answer what it asks | next, as soon as both films are delivered | main session; kept as an own item since 23 Dec 13:18Z. The locked scene and both final renders stay as they are, nothing is paused or redone for it |
