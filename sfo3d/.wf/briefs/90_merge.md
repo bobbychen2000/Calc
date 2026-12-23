@@ -47,6 +47,14 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 - Film cameras: the drawn body sits up to 0.98 m above the track height from lift-off to 130 m. `k2_belly` is fixed to the aircraft and has to add `D.lift`; it also keeps the horizon level while the aircraft banks from 4 deg right to 2 deg left: let that camera bank with the aircraft. Other shots near lift-off and touchdown aim up to 1 m low: look at each framing again. (Film lanes, after the merge.)
 - Known remaining flaws for the closing list: flap-track fairings do not tip down with the flaps; main gear bays without pipes; other types keep rigid legs in the air; no aft flap on 747, 757, 767; A321 flap angle has two sources (36 and 25 deg), ours is 33.
 
+## From the neighbour lane (finished, `neighbour_review/result.md`, f34322ed)
+- After the last merge of engines and gear: `python3 tools/models/round_engines.py`, then `test_round_engines.mjs`.
+- **Paint to put right BEFORE the United textures are baked (one bake only):**
+  1. 777-200 (N799UA): a large black blotch on the nose, where the black cheat line spreads over the tip. Seen in the take-off film's `p1_tug` after 3.5 s, right of the bridge column. Must be gone.
+  2. 737 and 777-200: core cowl and nozzle are in the engine's blue; bare metal is right (arrival film, `last`, from behind). Check with a dated photograph of a United aircraft in this paint, then change it for every airline that has the same rule.
+  3. 757, 737, A320 family: the inside edge of the inlet lip is blue (a ring round the inlet in `last`); it belongs to the bare metal lip.
+- Known remaining flaws for the closing list: the A321neo still has the smaller nacelle of the older A321; one engine type per model file (N79011 has the PW4077's fan instead of the GE90's); all fans turn at the same speed; fan of the CRJ200 7 % too small; several fan directions inferred.
+
 ## Checks (run in parallel where they do not need the render lock; all must pass or be listed with a reason)
 gates (`tools/env/run_gates.sh`), `test_gear_rig`, `test_flaps`, `test_flightdeck`, `test_flightdeck_inside`, `test_engines`, `test_wing_stretch`, traffic, smoke, `check_dims`, `skin_check --baseline`, `qa_stance`, `dock_check`, `build.mjs --app`, the full app loads without errors, `check_cameras.mjs` for both shot lists, and the list of item 1 in `99_done.md` on pictures from the films' cameras.
 Known and allowed: `qa_stance` fails for a615d0 (737-700) and aa7ec2 (737-9), nose tyre up, as before this work.
