@@ -3,4 +3,4 @@ stills wf/film-t1 5ac9041cfe05b32d0dfb01de58bc424f47602470 tools/trailer/takeoff
 run wf/film-t1p 5ac9041cfe05b32d0dfb01de58bc424f47602470 tools/trailer/takeoff/shotlist.json 10 --size 960x540 --fps 12
 stills wf/film-t1f 5ac9041cfe05b32d0dfb01de58bc424f47602470 tools/trailer/takeoff/shotlist.json 10
 stills wf/film-a1 d5c22ad2bae4f819b80941c662b5094149b843d5 tools/trailer/takeoff/arrival/shotlist.json 10
-run wf/film-a1p d5c22ad2bae4f819b80941c662b5094149b843d5 tools/trailer/takeoff/arrival/shotlist.json 10 --size 960x540 --fps 12
+pause
