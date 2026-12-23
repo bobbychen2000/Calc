@@ -1257,7 +1257,7 @@ index a2b7a868..7565194c 100644
  
  | Airline | Textures |
 diff --git a/sha3d/docs/phase4/moving_parts.md b/sha3d/docs/phase4/moving_parts.md
-index 8e0da425..8c48e9d3 100644
+index 8e0da425..a70bb90b 100644
 --- a/sha3d/docs/phase4/moving_parts.md
 +++ b/sha3d/docs/phase4/moving_parts.md
 @@ -9,9 +9,12 @@ instants (film, replay, two separate runs). Everything here is **inferred** (`in
@@ -1446,8 +1446,8 @@ index 8e0da425..8c48e9d3 100644
 +- **Joints** (`seam` in `detail_kit.js`: a dark ribbon 7 to 16 mm wide, 2.5 mm above the surface): on the fairings and on the pylon. Rings, the row of screws under the wing, the door with four latches and two small covers of the
 +  pylon after a photograph of a 777-300ER's engine from the side (flickr photo 6824513377); two rings of the pylon and the lines on the outer fairings inf.
 +- **Air inlets below the wing root** (`ramInlet`): flush recesses 2.05 m long and 0.4 m wide whose floor sinks 0.25 m; the wall beside the keel looks up and is bright, only the last 0.4 m are dark, with a rounded metal lip. Form from San Francisco
-+  (9097c670, photographs of NASA's 777); it begins 25.8 m behind the nose, between San Francisco's place (26.4) and the one measured on the airline's aircraft for the skin (25.7), which had a dark patch painted there. The model's black
-+  wedges are gone. What of the skin's painted frame lies outside the recess is still seen, a thin line 3 cm round it.
++  (9097c670, photographs of NASA's 777); it begins 25.8 m behind the nose, between San Francisco's place (26.4) and the one measured on the airline's aircraft for the skin (25.7), which had a dark patch painted there (taken out). The model's black
++  wedges are gone.
 +- **Front of the belly fairing** (`bow`): the model's meets the body in a chain of corners up to 1 m apart. Its height over the body is read off the triangles, smoothed over 0.26 m and 4 deg, led into the body and drawn in rows that follow the edge;
 +  at most 4 cm from the model's, back to 27.3 m, where the model's own triangles go on.
 +- **Outlet of the auxiliary power unit** (`apu`): was a round hole. On photographs of the port side (Commons 80062622, 79581020) the port half of the tail's last 1.2 m is cut away behind the pipe: a scoop with a round front, 0.65 m high there
@@ -1455,8 +1455,8 @@ index 8e0da425..8c48e9d3 100644
 +- **Light fans.** The 777 files carry a rosette of eight triangles, 1.1 to 1.4 m wide, before each tip light: white discs from afar and on phones. `dropLightFans` in `js/live/models.js` shrinks them to a point when a file is read (b77w, b772; none in the other 21).
 +- **Logo lights** (`LOGO` in `js/env/aircraft_lights.js`, `logoLamps` in `js/live/models.js`, `logoLight` in `js/shaders/aircraft_real.js`): on the 777 they sit in the tailplane
 +  (https://50skyshades.com/news/maintenance-trainings/smart-damage-prevention-lufthansa-technik-develops-logo-light-protector); the place on it is inf: upper side, two fifths of the half span. On with the engines from 3.2 to 2.4 deg of sun, about a quarter of an
-+  hour before sunset, for every type with a low tailplane; 60 to 340 lx on the fin of a 777, by day nothing. While the sky is lit their light is set against a table of real skylight (lx by elevation of the sun), so that it is as strong beside the
-+  app's sky as beside the real one; at night two fifths of it, in the units of the app's bright night [inf]. High and ultra tiers only: the shader of the others is the one from before.
++  hour before sunset, for every type with a low tailplane; 85 to 480 lx on the fin of a 777 (30,000 cd a lamp), by day nothing. In `c04_chase`, with the sun at 0.7 deg and behind the fin, the mark is about half as bright again, warmer towards the foot. While the sky is lit their light is set against a table of real skylight (lx by elevation of the sun), so that it is as strong beside the
++  app's sky as beside the real one; at night two fifths of it, in the units of the app's bright night, where an eye would have got used to it [inf]. High and ultra tiers only: the shader of the others is the one from before.
 +
 +## Dirt on the gear
 +
@@ -2463,7 +2463,7 @@ index a43a9c59..90d317a9 100644
   * The leading edge of the fin: the model's is a flat strip 0.4 m wide that meets the crown in a sharp corner. A round nose is laid on it, and at its foot it runs out on the crown in a small
   * fillet, 1.4 m long and 0.6 m high [read off three photographs from the side: Commons 193608724, 83940975, 193049365]. Its paint is that of the fin right behind it: texture place, colour and
 diff --git a/sha3d/js/aircraft/detail_wing.js b/sha3d/js/aircraft/detail_wing.js
-index bb99a670..c1683c3e 100644
+index bb99a670..93de8936 100644
 --- a/sha3d/js/aircraft/detail_wing.js
 +++ b/sha3d/js/aircraft/detail_wing.js
 @@ -1,7 +1,8 @@
@@ -2507,7 +2507,7 @@ index bb99a670..c1683c3e 100644
 +      const uj = 0.5 + rnd(-0.03, 0.03); K.use(MAT.steel, 0); K.cyl(at(uj, 0.10, -0.12), at(uj, 0.55, -0.10), 0.036, 0.034, 10); K.use(MAT.dull, 0); K.box(at(uj, 0.07, -0.12), [0.055, 0.045, 0.06]); K.cyl(at(uj, 0.30, -0.115), at(uj, 0.36, -0.112), 0.046, 0.046, 10);
 +      for (const [m, r, v0] of [[MAT.hose, 0.012, rnd(0.15, 0.24)], [MAT.pipe, 0.009, rnd(0.26, 0.38)], [MAT.hose, 0.016, rnd(0.45, 0.72)]]) { const L = []; for (let i = 0; i <= 6; i++) L.push(at(0.004 + 0.992 * i / 6, v0 + rnd(-0.035, 0.035), -0.128 + rnd(-0.018, 0.010))); K.use(m, 0); K.tube(L, r, 5, { round: 2, cap: false }); }
 +      if (rnd() < 0.6) { const u = uj + (rnd() < 0.5 ? -1 : 1) * rnd(0.16, 0.30); K.use(rnd() < 0.5 ? MAT.cove : MAT.alu, 0); K.box(at(u, rnd(0.35, 0.6), -0.135), [rnd(0.05, 0.10), 0.03, rnd(0.05, 0.11)]); }
-+      if (flatter < 1) { let u = 0.5, v = 0.5; const x = -37.845, z = 5.595, ch = V.len(V.sub(e, a)); for (let i = 0; i < 12; i++) { const p = at(u, v, 0); u += (z - p[2]) / S; v += (p[0] - x) / ch; } if (u > 0 && u < 1 && v > 0 && v < 1) { K.use(MAT.cove, 0); K.box(V.add(at(u, v, 0), [0, -0.062, 0]), [0.20, 0.050, 0.21], undefined, 0.03); } }   // (a cover over the head of the main leg's cylinder, which ends 1.5 cm under the skin)
++      if (flatter < 1) { let u = 0.5, v = 0.5; const x = -37.845, z = 5.595, ch = V.len(V.sub(e, a)); for (let i = 0; i < 12; i++) { const p = at(u, v, 0); u += (z - p[2]) / S; v += (p[0] - x) / ch; } if (u > 0 && u < 1 && v > 0 && v < 1) { K.use(MAT.dull, 0); K.box(V.add(at(u, v, 0), [0, -0.062, 0]), [0.20, 0.050, 0.21], undefined, 0.03); } }   // (a cover over the head of the main leg's cylinder, which ends 1.5 cm under the skin)
 +      K.use(MAT.alu, 0); K.grid([0, 1].map(u => [at(u, 0.965, -0.011), at(u, 0.999, -0.009)])); }   // (the sill on which the rear edge rests)
 +    const c = PART * part, n = [0, 1, 0], th = 0.055, at = (p, h) => [p[0], p[1] + h, p[2]], g = 0.012, inset = (p, o, k) => V.add(p, V.unit(V.sub(o, p)), k), A = inset(a, b, g), B = inset(b, a, g), Dd = inset(d, e, g), E = inset(e, d, g), on = (u, v, h) => at(V.mix(V.mix(A, B, u), V.mix(E, Dd, u), v), h);
 +    K.use(MAT.wing, c); K.grid(flat(6).map(u => [0, 0.5, 1].map(v => on(u, v, 0.004))), { crease: 60 });   // (its corners do not lie in one plane)
@@ -3017,7 +3017,7 @@ index 32f0a083..aa6c2bf6 100644
  export function bladePoint(B, u, c, side) { const key = u * 1e3 + c * 10 + (side || 0) * 1e5; let p = B.seen.get(key); if (p) return p; const r = mix(HUB - 0.015, 1, u), q = bladeAt(r * FAN.tipR, c, side || 0, B.k), n = bladeAt(r * FAN.tipR, Math.max(c, 0.06), side || 0, B.k).n; B.seen.set(key, p = { r, x: (HUB_S - q.s) / FAN.tipR, th: q.a, n: [-n[0], n[1], n[2]] }); return p; }   // (every blade is the same: worked out once; the round nose is too small for so few triangles)
  /** one blade spacing seen from the front, for the fan that turns too fast for single blades (fan_ge90.js fanMap) */
 diff --git a/sha3d/js/env/aircraft_lights.js b/sha3d/js/env/aircraft_lights.js
-index 1e0d2876..fa96f7a9 100644
+index 1e0d2876..cea8d962 100644
 --- a/sha3d/js/env/aircraft_lights.js
 +++ b/sha3d/js/env/aircraft_lights.js
 @@ -24,13 +24,13 @@
@@ -3043,10 +3043,10 @@ index 1e0d2876..fa96f7a9 100644
 +/**
 + * Logo lights: two lamps on the tailplane that light the fin from both sides (on the 777 they sit in the tailplane: https://50skyshades.com/news/maintenance-trainings/smart-damage-prevention-lufthansa-technik-develops-logo-light-protector).
 + * The rules say nothing about them; AIM 4-3-24 has them on before taxi. Here: with the engines on (as the position lights), from shortly before sunset till after sunrise. cd: the axis of the lamp, on: sun's elevation (deg)
-+ * between which they come on, 300 lx at the brightest place of a 777's fin; night: part of it in the app's bright night, where an eye would have got used to it [all inf]. Which place on a fin gets how much: js/shaders/
++ * between which they come on, 480 lx at the brightest place of a 777's fin, 200 to 400 on the airline's mark; night: part of it in the app's bright night, where an eye would have got used to it [all inf]. Which place on a fin gets how much: js/shaders/
 + * aircraft_real.js logoLight; where the lamps are: js/live/models.js logoLamps. High and ultra tiers only (the shader of the others does not have it).
 + */
-+export const LOGO = { cd: 21000, on: [3.2, 2.4], night: 0.4, src: 'inf' };
++export const LOGO = { cd: 30000, on: [3.2, 2.4], night: 0.4, src: 'inf' };
 +// light of the clear sky without the sun on level ground, lx, by elevation of the sun (deg) [rounded, after the table of the Explanatory Supplement to the Astronomical Almanac, 1992, for sun and sky together; the part of the sky inf]
 +const SKY_LX = [[-7, 1.2], [-6, 3.4], [-5, 8.5], [-4, 24], [-3, 65], [-2, 160], [-1, 330], [0, 580], [1, 830], [2, 1100], [3, 1450], [5, 2400]];
 +/** strength of the logo lights: colour (luminance 1), k: [what a candela at one metre adds against the light of the sky as the app draws it, the same in its own units at night]; el: sun (deg) */
@@ -3066,11 +3066,24 @@ index 1e0d2876..fa96f7a9 100644
      strobe: !stale && operating && (air || onRunwayPhase),   // line-up until the runway is vacated (rollout ends off the CL)
      landing: !stale && operating && ((air && altAgl < ALT_LANDING_M) || ph === 'takeoff' || (ph === 'rollout' && gs > 30)),
      taxi: !stale && operating && ground && gs >= 1 && ph !== 'pushback' && ph !== 'takeoff' && !(ph === 'rollout' && gs > 30),
-@@ -147,6 +163,7 @@ let frameT = { prev: null, t: null };
+@@ -139,7 +155,11 @@ export function aircraftLightStates({ phase, ground, gs = 0, altAgl = 0, stale =
+ let viewer = null, pxAngle = 0, pic = null;
+ /** The camera position for the direction-dependent intensities (set once per frame by js/live/app.js); px = the angle
+  *  of one screen pixel at distance 1 (2 tan(fov / 2) / height px; 0 = unknown: plain records, see aircraftSprites). */
+-export function setLightViewer(p, px = 0) { viewer = p; pxAngle = px > 0 ? px : 0; pic = pxAngle ? pictureNow() : null; }
++export function setLightViewer(p, px = 0) {
++  viewer = p; pxAngle = px > 0 ? px : 0; pic = pxAngle ? pictureNow() : null;
++  const C = logoNow && globalThis.SHA && globalThis.SHA.R && globalThis.SHA.R.extraCommon; if (C && C.uLogoC !== logoNow.c) { C.uLogoC = logoNow.c; C.uLogoK = logoNow.k; }   // (every frame: the first environment is there before the page's SHA, and each new one makes the object anew)
++}
++let logoNow = null;
+ export const lightViewer = () => viewer;
+ let frameT = { prev: null, t: null };
+ // Viewing conditions (spec §4.10, as for the airfield lights): the slabs of the haze (renderSlabs + slabTau), the eye's threshold E_T, how far the
+@@ -147,6 +167,7 @@ let frameT = { prev: null, t: null };
  let viewEnv = null;
  /** Set from the EnvState once per environment update (js/live/app.js applyEnv): {slabs, ET, eye}. */
  export function setLightEnv(env) {
-+  const C = globalThis.SHA && globalThis.SHA.R && globalThis.SHA.R.extraCommon; if (C) { const g = env && env.sun ? logoLight(env.sun.elTrue ?? env.sun.el) : { c: [0, 0, 0], k: [0, 0] }; C.uLogoC = g.c; C.uLogoK = g.k; }
++  logoNow = env && env.sun ? logoLight(env.sun.elTrue ?? env.sun.el) : null;
    viewEnv = env ? { slabs: env.atm ? renderSlabs(env) : null, ET: env.lightVis ? env.lightVis.ET : 6.99e-7, eye: env.sun ? eyeAt(env.sun.elTrue ?? env.sun.el) : 1 } : null;
  }
  /** Frame clock for the flash scheduler (seconds; set once per frame by js/live/app.js). */
@@ -6871,7 +6884,7 @@ index 3d2aa4bd..7328fe4a 100644
  export function pieces(M, tol = 0.004, pos = M.pos, by = null) {
 diff --git a/sha3d/tools/aircraft/test_body.mjs b/sha3d/tools/aircraft/test_body.mjs
 new file mode 100644
-index 00000000..e2180efb
+index 00000000..b23e417a
 --- /dev/null
 +++ b/sha3d/tools/aircraft/test_body.mjs
 @@ -0,0 +1,34 @@
@@ -6906,7 +6919,7 @@ index 00000000..e2180efb
 +  ok(o.every(([k, n, c]) => (k.startsWith('b77') ? n === 2 && c === 16 : !n && !c)), `light fans at the wing tips: ${o.filter(q => q[1]).map(q => `${q[0]} ${q[1]} (${q[2]} triangles)`).join(', ')}, the other ${o.filter(q => !q[1]).length} models none`);
 +  const T = lamps.filter(l => !l[1]).map(l => l[0]); ok(T.every(k => /^crj/.test(k)) && lamps.every(([, g, mx]) => !g || (g.aim[1] > g.p[1] + 2 && g.aim[1] < mx[1] && g.p[2] > 1.8)), `logo lights: a place on every model with a low tailplane; none on ${T.join(', ')}`);
 +  const day = logoLight(20), dusk = logoLight(0.7), night = logoLight(-12), lx = (L, s) => { const g = lamps.find(l => l[0] === 'b77w')[1], q = [-69, s, 0.1]; const d = [g.p[0] - q[0], g.p[1] - q[1], g.p[2] - q[2]], r = Math.hypot(...d), a = [g.p[0] - g.aim[0], g.p[1] - g.aim[1], g.p[2]], c = (d[0] * a[0] + d[1] * a[1] + d[2] * a[2]) / r / Math.hypot(...a); return LOGO.cd * d[2] / r * c ** 5 / r / r; }, E = [4, 5, 6, 7, 8, 9, 10, 11, 12].map(y => lx(dusk, y)), peak = Math.max(...E);
-+  ok(day.k[0] === 0 && day.k[1] === 0 && dusk.k[0] > 10 && night.k[1] > 1 && night.k[0] === 0 && peak > 150 && peak < 400 && E.indexOf(peak) > 0 && E.indexOf(peak) < 6 && E[8] > 0.12 * peak, `logo lights: off by day, on at dusk and at night; on the fin of the 777 at 4 .. 12 m ${E.map(v => v.toFixed(0)).join(' ')} lx`);
++  ok(day.k[0] === 0 && day.k[1] === 0 && dusk.k[0] > 10 && night.k[1] > 1 && night.k[0] === 0 && peak > 200 && peak < 600 && E.indexOf(peak) > 0 && E.indexOf(peak) < 6 && E[8] > 0.12 * peak, `logo lights: off by day, on at dusk and at night; on the fin of the 777 at 4 .. 12 m ${E.map(v => v.toFixed(0)).join(' ')} lx`);
 +  ok(!aircraftLightStates({ phase: 'parked', ground: true }).logo && aircraftLightStates({ phase: 'pushback', ground: true, gs: 2 }).logo && aircraftLightStates({ phase: 'departure', ground: false, gs: 160, altAgl: 100 }).logo, 'logo lights: off at the stand, on from push-back'); }
 +console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
 diff --git a/sha3d/tools/aircraft/test_flaps.mjs b/sha3d/tools/aircraft/test_flaps.mjs

@@ -1,0 +1,154 @@
+{
+ "summary": "All eight items are done and seen in stills of b02, b03, b04, b05, b06, c03 and c05, plus close-ups at 6 to 10 m. I looked at single pictures only, never at a moving clip.\n\n- People: they now have faces under the cap's peak, hands with fingers, folds, vests and radios. Drivers sit on their vehicles as separate figures with both hands on the wheel. The dark lower front of the push-back tractor is gone.\n- Containers and vehicles: ten different container loads with dents, scrapes, numbers and papers. Dollies, bag carts, tractors and the service car carry marks of use.\n- Jet bridge at stand 267: the long board shows a city picture with a welcome line, on jointed and streaked sheets.\n- Dark foot: every tyre of aircraft, vehicles and bridge bogies has one. It fades as the wheel lifts off.\n- End of b04: 11 people stand at the aircraft in the last pictures, and the lowered loaders are drawn back.\n- Warning light: it runs on simulated time and now sits on its lamp; before it floated half a metre beside it.\n- Container trains: a whole simulated day (82 turnarounds, 5,572 instants) shows no contact with vehicles or aircraft of their own or the neighbour stands. The same test found the train driving into the stand's own catering truck at six stands; that is repaired. A neighbour's bridge is kept clear by the choice of the way, not tested in every pose.\n\nOpen points for the lead:\n- In b04 everyone changes place after at most 290 simulated seconds (about five film frames). Please watch that once in motion.\n- Wikimedia and Openverse refused my photo searches, so the looks were judged only against the repository's own contact sheet of Hongqiao photographs.\n- A near person has up to 14,900 triangles (high and ultra tiers only). The frame cost on a real graphics chip was not measured.\n- Phones load one small extra module (js/world/gse_flash.js, 2 KB) and nothing else.\n- js/live/gates.js is an input of the stored gate-time table, so I rebuilt that table. Only its hash changed, the day files are the same bytes, and data/SOURCES_simdays.json follows. If another team changes an input of that table, run build_gate_times and build_days again when joining.",
+ "items": [
+  {
+   "id": "film:146",
+   "outcome": "done",
+   "evidence": "Driver with face, headset and both hands on the wheel, walker with face, hand and folds, lit cab front with grille and number P 12: out/film/apron/cl/n5_driver_0014.png (about 6 m), out/film/apron/cl2/n6_walker_0014.png, r3/b05_push_0010.png, before/after in cmp_b05.png and cmp_walk.png."
+  },
+  {
+   "id": "docs:66",
+   "outcome": "done",
+   "evidence": "js/world/gse_crew.js rewritten with a near form (up to 14,900 triangles) and a far form (about 2,300), chosen by height on the screen. Pictures from 6 to 8 m: cl/n1_nose_0014.png, cl/n2_pair_0014.png, cl/n5_driver_0014.png, cl2/n6_walker_0014.png; in the film r1/b03_bridge_0072.png and r3/b05_push_0010.png. A few dark pixels remain on the vest's flank where the arm lies against it. Test: tools/gates/test_apron.mjs (height, feet on the ground, triangles)."
+  },
+  {
+   "id": "film:69",
+   "outcome": "done",
+   "evidence": "Soft dark patch under every tyre and under each leg, from the wheel positions of the aircraft model, without touching occlusion.js: cmp_c05.png (before above, after below), r2/c05_belly_0014.png, r2/c03_fan_0010.png, r2/a06_touch_0058.png, r2/c13_liftoff_0048.png. The strength was raised a little after these pictures; the later state is in r3/b06_engine_0067.png."
+  },
+  {
+   "id": "film:152",
+   "outcome": "done",
+   "evidence": "Ten loads with dents, scrapes, numbers, weights and papers, two dollies, three bag carts, three numbered tractors, a service car with doors and marks, a wear seed per vehicle: out/film/apron/cl3/n3_uld_0007.png, cl2/n4_loader_0007.png, in the film r2/b04_hours_0077.png and r2/b03_bridge_0029.png. Tests: no two containers alike, no number twice at one aircraft."
+  },
+  {
+   "id": "film:151",
+   "outcome": "done",
+   "evidence": "The board of stand 267 shows a skyline with a welcome in Chinese and English, on sheets of 1.2 m with joints, frame and dirt streaks; three other kinds for the other stands: r1/b03_bridge_0072.png, r2/b03_bridge_0029.png."
+  },
+  {
+   "id": "film:156",
+   "outcome": "done",
+   "evidence": "r3/b04_hours_0119.png and b04_end.png: crew at the nose, the engine and the loaders, both loaders lowered and drawn back. Test: 11 people in each of the last pictures (9 to 7 minutes before off-block), never fewer than 11 through the whole shot. Not watched in motion."
+  },
+  {
+   "id": "docs:130",
+   "outcome": "done",
+   "evidence": "js/world/gse_flash.js, used by js/live/gates.js and js/world/gse_shader.js: 69 flashes per simulated minute, the mean over the exposure in a time-lapse, long flashes in slow motion, still when the clock stops, an even glow above 3 flashes a second on a screen. Tests in tools/gates/test_apron.mjs; the glow sits on the lamp in r2/b03_bridge_0029.png. Proved by test, not watched in motion."
+  },
+  {
+   "id": "docs:67",
+   "outcome": "done",
+   "evidence": "js/world/gse_train.js picks a way with 0.7 m to spare against the neighbour's largest aircraft, bridge, equipment areas and the terminal. Whole-day test on the gate engine: 82 turnarounds of 2026-11-10, 5,572 instants, no contact with vehicles or aircraft. Bridges are covered by the choice of the way, not in every pose. Stand 121 and the forward door of 126 have no free way: the train stands there and is not seen coming."
+  }
+ ],
+ "new_items": [
+  "b04_hours in motion: people change place after at most 290 simulated seconds (about five film frames). Watch once as a clip whether it looks lively or restless; the number is TURN.spot in js/world/gse_turn.js.",
+  "The high-lift catering truck is large and plain white in b04 and from near (cl3/n3_uld_0007.png): no marks of use, no number.",
+  "The hydrant dispenser, ground power unit, belt loader, stairs and apron bus have no numbers or scrapes yet (only the wear seed).",
+  "There are only two dollies, so the numbers D 118 and D 246 repeat within a train when seen from near.",
+  "In real time a container loader jumps from the door to its drawn-back place 12 and 9 minutes before off-block instead of driving there.",
+  "The big wheels of the push-back tractor have a dark, ball-like hub that looks odd from 6 m (cl2/n6_walker_0014.png).",
+  "The frame time of the close apron on a real graphics chip is still not measured; near people add up to 14,900 triangles each on high and ultra."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/js/world/gse_crew.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_uld.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_train.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_flash.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_glyphs.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_kit.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_mats.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_shader.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_near.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_apron.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_turn.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_tug.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_vehicles.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_bridge.js",
+  "/home/user/calc-fix/sha3d/js/world/gse_bridge_fit.js",
+  "/home/user/calc-fix/sha3d/js/live/gates.js",
+  "/home/user/calc-fix/sha3d/tools/gates/test_apron.mjs",
+  "/home/user/calc-fix/sha3d/tools/gates/build_glyphs.py",
+  "/home/user/calc-fix/sha3d/docs/phase2/gates.md"
+ ],
+ "edits_in_files_of_others": [
+  "/home/user/calc-fix/sha3d/data/sha_gate_times.json and data/sha_gate_times.js: rebuilt with tools/sim/build_gate_times.mjs because js/live/gates.js is one of its inputs; only the inputs hash differs, all times are equal",
+  "/home/user/calc-fix/sha3d/data/SOURCES_simdays.json: rewritten by tools/sim/build_days.mjs for the new hash of the table; the day files are the same bytes",
+  "/home/user/calc-fix/sha3d/CLAUDE.md: the line \"The apron from close by\" names the document and the test",
+  "/home/user/calc-fix/sha3d/docs/phase3/gates_time.md: the limit about the beacon on frame time removed",
+  "/home/user/calc-fix/sha3d/tools/film/README.md: half a sentence about people in fast clocks"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cl/n5_driver_0014.png",
+   "shows": "Driver in the push-back tractor from about 6 m: face under the cap, headset, hands on the wheel; cab front with grille and number"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cl2/n6_walker_0014.png",
+   "shows": "The man walking beside the push, from about 7 m, and the dark feet of tractor and main gear"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cl/n2_pair_0014.png",
+   "shows": "Two of the crew from the front, the lowered loader drawn back behind them"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cl/n1_nose_0014.png",
+   "shows": "Headset man at the nose gear, seen from behind"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cl3/n3_uld_0007.png",
+   "shows": "Container train at the forward loader, every load different, in the final state"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r1/b03_bridge_0072.png",
+   "shows": "End of b03: the bridge board with city picture and welcome, the glow on the lamp, crew at the nose"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r2/b03_bridge_0029.png",
+   "shows": "b03 at 1.2 s: moving bridge, warning light on its lamp, three different bag carts"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r2/b04_hours_0077.png",
+   "shows": "b04 at 3.2 s: trains at both loaders, people at work"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r3/b04_hours_0119.png",
+   "shows": "Last picture of b04: crew at the aircraft, loaders lowered and clear of everything"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/b04_end.png",
+   "shows": "The lower right of b04 in four pictures of its last 0.6 s"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r3/b05_push_0010.png",
+   "shows": "b05 at 0.4 s: driver, walker, tractor front"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cmp_b05.png",
+   "shows": "Tractor cab before (above) and after (below)"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/cmp_c05.png",
+   "shows": "Main wheels in c05 before (above) and with the dark foot (below)"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r2/a06_touch_0058.png",
+   "shows": "Touchdown: dark feet under the wheels that stand, fading under those still in the air"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/apron/r2/c13_liftoff_0048.png",
+   "shows": "Lift-off: the dark foot has nearly gone under the rising wheels"
+  }
+ ],
+ "checks": [
+  "node tools/gates/test_apron.mjs (new): all passed, including the whole day of 2026-11-10 (82 turnarounds, 5,572 instants) and 15 compiled apron shaders",
+  "node tools/sim/test_gate_sync.mjs: 34 passed, 0 failed (run before the last small changes to crew and container sets)",
+  "node tools/aircraft/check_glsl.mjs: no failure",
+  "node tools/film/test_film.mjs: all passed",
+  "node tools/sim/build_gate_times.mjs --check: up to date",
+  "node tools/sim/build_days.mjs --check: every day file is current; js/sim, fit.js, types.js, geo.js, js/env/wx and data/sha_sim_days are unchanged",
+  "Recorder runs r1, r2, r3, cl, cl2 and cl3: 35 stills without page errors, GL error 0"
+ ],
+ "for_others": "San Francisco and Hayward can take these. All are plain modules and need only js/math.js and js/geom.js of the same family.\n\n- js/world/gse_crew.js with gse_kit.js, gse_mats.js and gse_glyphs.js: ground crew with face, hands and folds, near and far form, 13 figures, 20 phases of a step, drivers with hands on the wheel. Vest and overall colours are materials. Skin and cloth need the ids 24 and 32 of gse_shader.js.\n- js/world/gse_near.js (foot) and the function tyres() in gse_apron.js, with the foot branch of gse_shader.js: a dark foot under every tyre from the wheel list of rig.js, one draw call, fades when the wheel leaves the ground. The simplest gain for shots at the runway.\n- js/world/gse_flash.js: warning lights on simulated time for time-lapse, slow motion and a stopped clock, without flicker on a screen; pure, 2 KB.\n- js/world/gse_uld.js: containers with dents and labels, for wide-body stands. The labels use general type codes and invented numbers.\n- js/world/gse_train.js: a way for a container train clear of neighbour stands; it wants gates with nose, dir, span, len and bridges.\n- tools/gates/build_glyphs.py: labels as triangles from an OFL font, no texture; change the LATIN and HAN strings at its top.\n- tools/gates/test_apron.mjs: the pattern for testing ground equipment through a whole simulated day in node.\n\nThe board pictures in js/world/gse_bridge.js are for Shanghai only and should not be copied."
+}
