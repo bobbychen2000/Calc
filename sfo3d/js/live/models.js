@@ -108,12 +108,18 @@ export async function decodeModel(buf, stretch = null) {
   if (hasWell(head.key)) { if (!lift) repairNormals(pos, nrm, idxAll, nv); ({ pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats } = addWells(head.key, { pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats }, gearBones)); }
   // bake material properties into vertices; regroup triangles by texture
   const col = new Float32Array(nv * 4);
+  // The airlines' textures hold the engines' cowls. White painted parts of an engine outside the texture are the inlet's lip, the duct, the core cowl
+  // and the nozzle: bare metal at every airline (tools/liveries/paint.py CORE). A textured one (duct, fan, spinner of the models without a fan of their
+  // own) keeps the source's own colours, darker: it lies in the shade of the inlet. As paint they took the airline's engine colour: a blue lip and
+  // nozzle on United's 737, 757 and A320s. (The close-up 777 and 787 have materials of their own; the 747-8's cowl is not in its texture.)
+  const cowls = (head.atlas?.charts || []).some(c => c.p === 'eng') && !['b77w', 'b788', 'b748'].includes(head.key);
   const groups = new Map(); // tex index (-1 = none, -2 = the dark cockpit glass of js/aircraft/flightdeck.js) -> [draws]
   for (const d of drawsIn) {
-    const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;
+    const m = mats[d.mat], bare = cowls && m.kind === 'paint' && m.zone === 2 && !m.atlas, inner = bare && m.tex >= 0, f = inner ? 0.45 : 1;
+    const kind = bare ? (inner ? KIND.dark : KIND.metal) : KIND[m.kind] ?? 0;
     for (let i = d.first; i < d.first + d.count; i++) {
       const v = idxAll[i];
-      col[v * 4] = m.color[0]; col[v * 4 + 1] = m.color[1]; col[v * 4 + 2] = m.color[2]; col[v * 4 + 3] = m.white ?? 0.9;
+      col[v * 4] = m.color[0] * f; col[v * 4 + 1] = m.color[1] * f; col[v * 4 + 2] = m.color[2] * f; col[v * 4 + 3] = m.white ?? 0.9;
       extra[v * 4 + 1] = kind + (m.alphaTest ? 8 : 0); extra[v * 4 + 2] = m.rough; extra[v * 4 + 3] = m.metal;
     }
     const key = m.tex >= 0 ? m.tex : m.tex === -2 ? -2 : -1;

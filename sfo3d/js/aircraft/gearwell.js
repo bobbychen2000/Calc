@@ -5,21 +5,22 @@
 //   nose gear bay   the noses of the 777 and 787 models are closed skin, and the nose legs of the models stand and swing through it. A dark
 //                   copy of the skin, 12 mm outside it, marks the opening: a wheel that passes it is gone, as in a dark bay. The rear part
 //                   shows as long as the leg is out, the front part only while the front doors are open.
-//   nose gear doors front pair (both types, open only while the leg moves) and the 777's rear pair (open while the leg is down), cut from
-//                   the model's own skin so that they carry its paint. The 787's rear pair is in js/aircraft/model.js gear787.
+//   nose gear doors front pair (open only while the leg moves) and rear pair (open while the leg is down) of both types, cut from
+//                   the model's own skin so that they carry its paint.
 //
 // obs: 777-300ER A7-BEP (30 Apr 2025), G-STBO (12 Sep 2025), N2737U (30 Apr 2025), all with the gear down (titles, licences:
 // docs/ATTRIBUTION.md): one door each side beside the nose leg, open, from about 1.55 m ahead to 0.3 m behind the axle, 0.75-0.8 m
-// deep, nothing open further forward. inf: that a second pair ahead of it shuts again once the leg is down, its length (long
-// enough for the wheels when they are up), and what the bays look like inside.
+// deep, nothing open further forward. 787: from 1.22 m ahead to 0.12 m behind the axle, 0.62 m from the centre line, lower edge 1.31-1.37 m
+// above the ground (js/aircraft/model.js gear787, the photographs measured there). inf: that a second pair ahead of it shuts again once the
+// leg is down, its length (long enough for the wheels when they are up), and what the bays look like inside.
 import { rotAbout, at } from './gearmotion.js';
 const SUNK = 0.07;                                                            // the front doors and the bay above them are built this far inside the skin: shut, nothing of them may show, and the noses have hollows
 const OFF = 0.012;                                                            // patches and shut doors: distance from the skin (model units, about 1 m)
-// nose: x of the axle (null = from the rig), half = half width of the opening, rear / front = its two parts, metres ahead of the axle
+// nose: x of the axle (null = from the rig), half = half width of the opening, rear / front = its two parts, metres ahead of the axle; door = the rear doors' length
 const WELLS = {
-  b77w: { nose: { half: 0.74, rear: [-0.45, 1.55], front: [1.57, 3.95], doors: true } },
-  b772: { nose: { half: 0.74, rear: [-0.45, 1.55], front: [1.57, 3.95], doors: true } },
-  b788: { nose: { axle: -5.41, half: 0.62, rear: [-0.40, 1.20], front: [1.22, 3.10], doors: false }, main: true },
+  b77w: { nose: { half: 0.74, rear: [-0.45, 1.55], front: [1.57, 3.95], door: [-0.30, 1.55] } },
+  b772: { nose: { half: 0.74, rear: [-0.45, 1.55], front: [1.57, 3.95], door: [-0.30, 1.55] } },
+  b788: { nose: { axle: -5.41, half: 0.62, rear: [-0.40, 1.20], front: [1.22, 3.10], door: [-0.12, 1.20] }, main: true },
 };
 export const hasWell = (key) => !!WELLS[key];
 
@@ -53,7 +54,7 @@ export function addWells(key, S, R) {
         R.rig.doors.push({ bone, P: hinge, h: ax, ang: open ? -turn * open : turn * 95 * Math.PI / 180, seq, nose: true, sunk: open ? 0 : SUNK });
       };
       plate(xa + w.front[0], xa + w.front[1], 'nFront' + s, 0, 'door');
-      if (w.doors) plate(xa - 0.30, xa + w.rear[1], 'nRear' + s, 99 * Math.PI / 180, 'shut');   // 99 = hangs straight down: the skin falls 9 deg towards the keel there
+      plate(xa + w.door[0], xa + w.door[1], 'nRear' + s, 99 * Math.PI / 180, 'shut');   // 99 = hangs straight down: the skin falls 9 deg towards the keel there
     }
   }
   if (W.main) {

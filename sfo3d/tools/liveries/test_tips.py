@@ -2,7 +2,7 @@
 """United's wing tips in the baked textures: blue where the aircraft has a winglet, the wing's own colour where it has none.
 
 United's release of 24 Apr 2019 says "engines and wingtips" in United Blue; those are the winglets. Plain tips seen on photographs of
-787-9s (N29978, N22995) and 777-300ERs (N2749U), inferred for the 777-200 and 767-400ER (no winglet, no photograph found).
+787-9s (N29978, N22995), a 777-300ER (N2749U) and a 777-200 (N778UA), inferred for the 767-400ER (no winglet, no photograph found).
 Run after every bake of UAL or UAL-G:  python3 tools/liveries/test_tips.py"""
 import os, sys
 import numpy as np

@@ -14,6 +14,7 @@ centres (TYPES doors of the rendered type), c.fin (fu 0 LE .. 1 TE, fv 0 root ..
 import numpy as np
 from PIL import Image
 from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 import art, common
 import united_globe as united_globe_art
 from fonts import font
@@ -74,7 +75,7 @@ UA_REFS = [
     'https://united.mediaroom.com/2019-04-24-Out-with-the-Gold-in-with-the-Blue-United-Airlines-Unveils-its-Next-Fleet-Paint-Design',
     'https://mma.prnewswire.com/media/876537/United_Livery_Graphic_pdf.jpg?p=original (United livery graphic, PDF: colour swatches, 737-800 side view)',
 ]
-UA_SWOOP = [(0.0, -1.0), (0.046, -0.97), (0.079, -0.60), (0.111, -0.47), (0.162, -0.38), (0.195, -0.35), (0.279, -0.31), (0.40, -0.42),
+UA_SWOOP = [(0.0, -2.2), (0.03, -1.35), (0.048, -1.0), (0.062, -0.79), (0.079, -0.60), (0.111, -0.47), (0.162, -0.38), (0.195, -0.35), (0.279, -0.31), (0.40, -0.42),
             (0.532, -0.57), (0.616, -0.58), (0.699, -0.46), (0.783, -0.36), (0.823, -0.25), (0.866, 0.0), (0.905, 0.55), (0.93, 1.05), (1.0, 1.5)]
 
 
@@ -95,6 +96,16 @@ U737 = dict(types=('b736', 'b737', 'b738', 'b739', 'b37m', 'b38m', 'b39m', 'b3xm
                    (24.9, -1.57), (26.3, -1.58), (27.8, -1.51), (29.3, -1.39), (30.8, -1.22), (32.2, -1.02), (33.7, -0.75), (34.5, -0.60), (35.8, -0.33), (38.0, 0.18), (42.1, 1.2)],      # (hidden from 14 to 25 m and aft of 36 m [inf])
             title=dict(U=(15.83, 17.16), N=(13.82, 15.17), I=(12.76, 13.11), T=(10.97, 12.20), E=(9.15, 10.35), D=(7.16, 8.56)), head=0.71, foot=-0.38, star=(4.22, 0.0, 0.46), le=0.135)
 
+# The 777s, on the 777-200 N776UA (port side, nearly square to it; camera fitted on the doors at 6.75, 17.07, 36.33 and 49.54 m, residuals at most 0.4 px, 1 px = 6 cm; photograph of 20 Jan 2024
+# [obs]); heights over the window centre line. The line comes out under the chin at the nose gear, the nose ahead of it is white all round (N211UA, 12 Oct 2024). The 777-300ER
+# has the same title at the same place (N2749U, October 2023); its line behind the wing is the 777-200's, counted from the last door [inf]. Starboard as port, read from the front [inf]
+B777 = dict(types=('b772', 'b77l', 'b77w', 'b773'), aft=49.54, line=0.14, le=0.22,
+            swoop=[(0.0, -4.6), (2.0, -3.6), (3.0, -3.07), (3.5, -2.91), (4.14, -2.73), (4.62, -2.63), (5.1, -2.54), (5.58, -2.47), (6.07, -2.40), (7.03, -2.27), (8.0, -2.14), (8.96, -2.02), (9.93, -1.91), (10.9, -1.81), (12.36, -1.69), (13.33, -1.61),
+                   (14.31, -1.55), (15.28, -1.50), (16.26, -1.45), (17.23, -1.425), (18.21, -1.41), (19.68, -1.41), (20.7, -1.43), (24.0, -1.59), (28.0, -1.98), (32.0, -2.42), (34.5, -2.64), (37.0, -2.73), (39.0, -2.65), (41.0, -2.57), (43.1, -2.50),
+                   (45.1, -2.41), (46.1, -2.34), (47.1, -2.23), (48.1, -2.09), (49.1, -1.94), (50.15, -1.79), (51.2, -1.63), (52.2, -1.46), (53.2, -1.28), (54.2, -1.08), (55.3, -0.86), (57.0, -0.47), (58.5, -0.08), (60.0, 0.36), (62.0, 1.0), (64.0, 1.7)],      # (hidden from 21 to 37 m and aft of 55 m [inf])
+            title=dict(U=(22.22, 24.20), N=(19.30, 21.28), I=(17.79, 18.30), T=(15.17, 16.99), E=(12.66, 14.36), D=(9.86, 11.80)), head=1.21, foot=-0.43, star=(4.55, 0.25, 0.54))
+OWN = (B787, U737, B777)
+
 
 def _united_marks(c, q):
     """UNITED across the window line, letter by letter, and the marks as measured (metres of the real aircraft)"""
@@ -106,14 +117,22 @@ def _united_marks(c, q):
     s, y, w = q['star']; c.decal(art.star_alliance(), s * m, c.winY + y * m, w * m, mode='mirror', where=fus, s_anchor='center')
 
 
+def _united_line(c, own):
+    """distance of the body's texels from the line of the swoop, along the skin (m, < 0 on the grey belly)"""
+    if own:      # (station from the nose; behind the wing from the last door)
+        m = 1 / common.app()['types'][c.type]['fit']['s']; d4 = c.doors[-1] / m - own['aft']; P = np.array(own['swoop']); P[:, 0] += d4 * np.interp(P[:, 0], [.35 * own['aft'], .72 * own['aft']], [0, 1])
+        sw = PchipInterpolator(P[:, 0] * m, P[:, 1] * m)(np.clip(c.s, 0, P[-1, 0] * m)) + (0 if own is B787 else c.winY)
+    else:        # (a share of the local section, whose keel jumps at the belly fairing: evened out over a few metres behind the nose)
+        sw = c.curve(UA_SWOOP); g = np.arange(0, c.L + .1, .05); f = c.fuselage(); b = np.clip(np.round(c.s / .05).astype(int), 0, len(g) - 1); n = np.bincount(b[f], minlength=len(g)); v = np.interp(g, g[n > 0], (np.bincount(b[f], sw[f], len(g)) / np.maximum(n, 1))[n > 0])
+        w = np.clip((c.s / c.L - .13) / .05, 0, 1); sw = sw * (1 - w) + np.interp(c.s, g, gaussian_filter1d(v, .032 * c.L / .05, mode='nearest')) * w
+    return c.along_skin(sw)
+
+
 def _united(c, express=False):
     c.paint(1.0, UA['white'])
-    fus = c.fuselage(); b787 = c.type in B787['types']; own = None if express else B787 if b787 else U737 if c.type in U737['types'] else None
-    if own:      # (station from the nose; behind the wing from the last door)
-        m = 1 / common.app()['types'][c.type]['fit']['s']; d4 = c.doors[-1] / m - own['aft']; P = np.array(own['swoop']); P[:, 0] += d4 * np.interp(P[:, 0], [.35 * own['aft'], .72 * own['aft']], [0, 1]); sw = PchipInterpolator(P[:, 0] * m, P[:, 1] * m)(np.clip(c.s, 0, P[-1, 0] * m)) + (0 if b787 else c.winY)
-    else: sw = c.curve(UA_SWOOP)
-    c.below(sw, UA['gray'], where=fus)
-    c.band(sw + 0.0, own['line'] * m if own else 0.10 * c.H / 3.9, UA['rhapsody'], where=fus)
+    fus = c.fuselage(); b787 = c.type in B787['types']; own = None if express else next((q for q in OWN if c.type in q['types']), None)
+    d = _united_line(c, own); w = own['line'] / common.app()['types'][c.type]['fit']['s'] if own else 0.10 * c.H / 3.9
+    c.paint(c.aa(d), UA['gray'], where=fus); c.paint(c.aa(np.abs(d) - w / 2), UA['rhapsody'], where=fus)
     # wordmark: United Blue, 0.335 x cabin height, centred 0.2 m (737) above the window line, starting 1.7 m (737) aft of door 1
     k = c.H / 3.9
     f = font('Montserrat', 800)
@@ -128,7 +147,7 @@ def _united(c, express=False):
         gap = 0.33 * k
         asp = (img.size[0] + img2.size[0]) / img.size[1]
         h = min(0.25 * c.H, (0.34 * c.L - gap) / asp)
-        yc = c.winY + c.winH / 2 + 0.03 * c.H + h / 2
+        foot = c.winY + c.winH / 2 + 0.03 * c.H; h = min(h, c.env.mainTop - 0.05 * c.H - foot); yc = foot + h / 2     # (the windows of the CRJ sit high: the letters stay below the crown [inf])
         lockup(c, [(img, h, yc, 0.0, 0.0), (img2, h * img2.size[1] / img.size[1], yc, None, gap)], 0.21 * c.L)
     elif own: _united_marks(c, own)
     else:
@@ -139,7 +158,7 @@ def _united(c, express=False):
     c.engines(UA['united'])
     # "engines and wingtips ... United Blue" (release of 24 Apr 2019) are the winglets: a wing without one is left in its own
     # colour to the tip. Photographs in this livery: 787-9 (N22995 at SFO, 24 Oct 2026, Commons; N29978 and one unread; N24988 in a
-    # special scheme), 777-300ER (N2749U and one unread). Inferred, no photograph: 777-200, 767-400ER. Test: test_tips.py
+    # special scheme), 777-300ER (N2749U and one unread), 777-200 (N778UA, 17 Jan 2025). Inferred, no photograph: 767-400ER. Test: test_tips.py
     if b787 or c.key in ('b772', 'b77w') or c.type == 'b764': c.bare_tips()
     else: c.tips(UA['united'])
     c.hstab('#DADCDE')

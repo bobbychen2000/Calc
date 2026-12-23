@@ -549,7 +549,9 @@ def build_mesh():
         if set(Z[t]) <= {6}: continue                                        # lights stay
         if az0 > 7.7 and az1 < 11.8 and hi[0] < -17.4 and (lo[0] > -25.4 or 7 in Z[t]): drop[t] = True      # nacelle, fan, core, plug, strake, pylon
         elif az0 > 8.4 and az1 - az0 < 0.7 and hi[0] < -26 and lo[0] > -35.4 and set(tm[t]) == {10}: drop[t] = True    # flap-track fairings, the fuel jettison mast at |z| 21 (mast())
-    m['idx'], m['tri_mat'] = idx[~drop], tm[~drop]; print(f'  {int(drop.sum())} source triangles out (engines, pylons, fairings)')
+    # the clear covers of the two landing lights in each wing root: drawn as opaque dark glass they hid the lamps behind them, a black polygon on the leading edge (on G-ZBKR, 27 Dec 2022, one sees the lamps [obs])
+    V = P[idx]; az = np.abs(V[:, :, 2]); q = np.isin(tm, [i for i, k in enumerate(mats) if k['kind'] == 'glass']) & (az.min(1) > 2.7) & (az.max(1) < 3.8) & (V[:, :, 0].min(1) > -19.5) & (V[:, :, 0].max(1) < -18.3); drop |= q
+    m['idx'], m['tri_mat'] = idx[~drop], tm[~drop]; print(f'  {int(drop.sum())} source triangles out (engines, pylons, fairings), {int(q.sum())} landing-light covers')
     split_z(m, Z_ROOT, lambda P, I: (m['tri_mat'] == 10) & (P[I][:, :, 0].min(1) > -44))
     # wing tip: cut at |z| = Z_CUT, the part outboard goes (its skin is kept aside for the texture coordinates)
     winglike = lambda P, I: (np.abs(P[I][:, :, 2]).max(1) > Z_CUT) & (P[I][:, :, 0].min(1) > -40.5)

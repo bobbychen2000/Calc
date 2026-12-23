@@ -379,15 +379,27 @@ def fin_edges(y):
 FIN_TIP = 12.80                                    # m above the axis [obs: 12.83 in section 2.2.2, 12.9 in the clearances of 2.3.2, 12.7 on the photograph]
 
 
+def source_fin():
+    """leading and trailing edge of the source model's fin (x at a height, model units); heights above y0 (metres) grow by f on the finished one"""
+    from scipy.interpolate import PchipInterpolator as P_
+    return P_([2.0, 3.05, 3.28, 3.42, 3.62, 3.86, 4.22, 4.82, 5.6, 8.0, 11.99, 12.20, 12.31, 12.36], [-58.0, -58.2, -59.9, -60.68, -61.28, -61.86, -62.35, -62.94, -63.69, -65.99, -69.81, -70.06, -70.32, -70.75]), lambda y: -69.11 - (y - 2.3) * 0.3887, 3.0, (FIN_TIP - 3.0) / (12.36 / K - 3.0)
+
+
+def on_finished_fin(x, y):
+    """where a point of the source's fin lies on the finished one: the same share of the chord (model units)"""
+    le, te, y0, f = source_fin(); h = np.where(y / K > y0, y0 + (y / K - y0) * f, y / K); e = np.array([fin_edges(v) for v in np.arange(1.5, 13.5, .02)]); g = np.arange(1.5, 13.5, .02); a, b = np.interp(h, g, e[:, 0]), np.interp(h, g, e[:, 1])
+    return (a + (b - a) * (x - le(np.maximum(y, 2.0))) / (te(y) - le(np.maximum(y, 2.0)))) * K, h * K
+
+
 def fin(B, mat):
     """fin and rudder: a symmetrical aerofoil section. The texture layout and the liveries know the old outline (too far forward, too low, with the
     long fillet of the drawing in section 2.7.5, which is on no photograph): the same rows and shares of the chord go to the real outline"""
     from scipy.interpolate import PchipInterpolator as P_
-    le = P_([2.0, 3.05, 3.28, 3.42, 3.62, 3.86, 4.22, 4.82, 5.6, 8.0, 11.99, 12.20, 12.31, 12.36], [-58.0, -58.2, -59.9, -60.68, -61.28, -61.86, -62.35, -62.94, -63.69, -65.99, -69.81, -70.06, -70.32, -70.75])
-    te = lambda y: -69.11 - (y - 2.3) * 0.3887; th = P_([2.0, 4.0, 12.0, 12.20, 12.31, 12.36], [.47, .455, .185, .155, .095, .012])
+    le, te, y0, f = source_fin()
+    th = P_([2.0, 4.0, 12.0, 12.20, 12.31, 12.36], [.47, .455, .185, .155, .095, .012])
     u = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, 19)); t = 5 * (0.2969 * np.sqrt(u) - 0.126 * u - 0.3516 * u ** 2 + 0.2843 * u ** 3 - 0.1036 * u ** 4)
     ys = np.array([2.2, 2.9, 3.05, 3.12, 3.18, 3.24, 3.3, 3.36, 3.42, 3.5, 3.58, 3.66, 3.75, 3.85, 3.97, 4.1, 4.25, 4.45, 4.7, 5.0, 5.6, 6.8, 8.0, 9.4, 10.8, 11.99, 12.12, 12.22, 12.29, 12.335, 12.36])
-    y0 = 3.0; f = (FIN_TIP - y0) / (12.36 / K - y0); y1 = np.where(ys / K > y0, y0 + (ys / K - y0) * f, ys / K)               # real heights, m
+    y1 = np.where(ys / K > y0, y0 + (ys / K - y0) * f, ys / K)               # real heights, m
     def shape(row): G = np.array([(lambda x, z, y: np.stack([np.r_[x[::-1], x[1:]], np.full(2 * len(u) - 1, y), np.r_[z[::-1], -z[1:]]], -1))(*row(i)) for i in range(len(ys))]); N = grid_normals(G, False); return G, -N if N[5, 5, 2] < 0 else N
     # the tip's rounding: how far the old leading edge falls behind its straight line there
     back = lambda y: np.minimum(0, le(y) - (-69.81 - (y - 11.99) * 0.958)) * (y > 11.99)
@@ -403,11 +415,10 @@ def fin(B, mat):
     return follow
 
 
-RUDDER = ((2.56, -66.50), (11.99, -71.77))                                    # hinge line (height, x) of the source model: the neutral skin is painted on the old outline
-RUDDER_REAL = ((4.06, -67.89), (12.50, -72.71))                               # on the finished fin: 69 % of the chord, as on the photograph of N2639U (united_globe.py GLOBE); the liveries are painted there
+RUDDER_REAL = ((4.06, -67.89), (12.50, -72.71))                               # hinge line (height, x) on the finished fin: 69 % of the chord, as on the photograph of N2639U (united_globe.py GLOBE)
 
 
-def rudder_line(x, y, z, tex, at=RUDDER, top=12.1):
+def rudder_line(x, y, z, tex, at=RUDDER_REAL, top=12.6):
     a, b = at; d = np.abs(x - (a[1] + (y - a[0]) * (b[1] - a[1]) / (b[0] - a[0]))) * 0.87; hw = 0.013 * K
     return np.clip((hw - d) / tex + 0.5, 0, 1) * np.minimum(1, 2 * hw / tex + .25) * (y > 2.4) * (y < top)
 
@@ -633,7 +644,7 @@ def neutral_doors(m, key, S, charts, tri_new, tri_atlas, P2, SUV, UV2, env, A, b
     T = np.where(tri_atlas)[0]; tid, bary = atlas.raster(UV2[tri_new[T]] * S, S, S); ci = np.full(len(tri_new), -1); k = np.array([c['k'] for c in charts])
     for i, c in enumerate(charts): ci[c['tris']] = i if c['part'] in ('fus', 'fin') and c['band'] < 0 else -1
     ok = tid >= 0; tt = T[tid[ok]]; f = ci[tt] >= 0; ix = np.flatnonzero(ok.reshape(-1))[f]; pos = (P2[tri_new[tt[f]]] * bary[ok][f][..., None]).sum(1)
-    L = door_lines(-pos[:, 0], pos[:, 1], pos[:, 2], 1 / k[ci[tt[f]]]); fi = np.array([c['part'] == 'fin' for c in charts])[ci[tt[f]]]; L[fi] = rudder_line(*pos[fi].T, 1 / k[ci[tt[f]]][fi]); t = tex.reshape(-1, 3); t[ix] *= (1 - DOOR_DARK * L * (alpha.reshape(-1)[ix] > .9))[:, None]
+    L = door_lines(-pos[:, 0], pos[:, 1], pos[:, 2], 1 / k[ci[tt[f]]]); fi = np.array([c['part'] == 'fin' for c in charts])[ci[tt[f]]]; L[fi] = rudder_line(*on_finished_fin(*pos[fi, :2].T), pos[fi, 2], 1 / k[ci[tt[f]]][fi]); t = tex.reshape(-1, 3); t[ix] *= (1 - DOOR_DARK * L * (alpha.reshape(-1)[ix] > .9))[:, None]
     return t.reshape(tex.shape), alpha, info
 
 
@@ -768,27 +779,12 @@ def process(out=None, size=2048, keep=None):
 
 
 # ---------------------------------------------------------------- United livery at 4096 px
-SWOOP = [(2.4, -3.25), (3.3, -2.52), (4.4, -2.12), (5.9, -1.80), (8.25, -1.46), (12.0, -1.18), (14.5, -1.085), (20.7, -0.96), (29.7, -1.30), (39.6, -1.77),
-         (45.8, -1.80), (52.0, -1.43), (58.2, -0.74), (61.2, -0.13), (64.4, 0.75), (67.3, 1.77), (69.2, 2.55), (74.6, 4.6)]
-# (station, height) in model units: the official graphic's curve (liveries.py UA_SWOOP, fractions of the local section) on the
-# 777's own crown and keel lines without the antennas and the fin, which made the line step
-
-
 def united(c):
-    """liveries.py _united() with a smooth swoop of constant width along the skin, that closes under the chin"""
+    """liveries.py _united() for the 777s (table B777: line and title measured on photographs), without its size of 2048 px"""
     import liveries as LV
-    from scipy.interpolate import PchipInterpolator
-    from scipy.ndimage import gaussian_filter1d
-    U = LV.UA; c.paint(1.0, U['white']); fus = c.fuselage(); q = np.array(SWOOP)
-    g = np.arange(q[0, 0], q[-1, 0], 0.05); v = gaussian_filter1d(PchipInterpolator(q[:, 0], q[:, 1])(g), 18, mode='nearest'); dv = np.gradient(v, g)
-    s = np.clip(c.s, g[0], g[-1]); f = c.y - np.interp(s, g, v); gx = np.interp(s, g, dv); n = c.nrm      # f(x, y) = y - v(-x)
-    gn = gx * n[:, 0] + n[:, 1]; gt = np.sqrt(np.maximum(gx ** 2 + 1 - gn ** 2, 0.02))
-    # behind the nose one slope per station: the belly fairing and the fuselage inside it share texels, their own slopes made the line step
-    q = fus & (np.abs(f) < .12); b = np.clip(((s - g[0]) / 0.05).astype(int), 0, len(g) - 1); ct = np.bincount(b[q], minlength=len(g)); mean = np.bincount(b[q], gt[q], len(g)) / np.maximum(ct, 1)
-    gs = gaussian_filter1d(np.interp(g, g[ct > 0], mean[ct > 0]), 24, mode='nearest'); w = np.clip((s - 10) / 3, 0, 1); d = f / (gt * (1 - w) + np.interp(s, g, gs) * w)   # distance along the skin
-    c.paint(c.aa(d), U['gray'], where=fus); c.paint(c.aa(np.abs(d) - 0.05 * c.H / 3.9), U['rhapsody'], where=fus)
-    k = c.H / 3.9; img = LV.text_image('UNITED', LV.font('Montserrat', 800), 800, U['united'], spacing=0.16, stretch=1.08)
-    LV.title_box(c, img, 0.335 * c.H, c.doors[0] + 1.7 * k, c.winY + 0.2 * k); LV.united_globe_art.blue_tail(c, U)
+    U = LV.UA; q = LV.B777; c.paint(1.0, U['white']); fus = c.fuselage(); d = LV._united_line(c, q)
+    c.paint(c.aa(d), U['gray'], where=fus); c.paint(c.aa(np.abs(d) - q['line'] * K / 2), U['rhapsody'], where=fus)
+    LV._united_marks(c, q); LV.united_globe_art.blue_tail(c, U, le=q['le'])
     c.engines(U['united']); c.tips('#F3F3F3');             # (raked tips: wing colour [inf])
     c.hstab('#DADCDE'); c.pylons('#E4E6E8'); c.gear_doors(U['gray'])   # (belly doors: colour of the belly)
 
@@ -824,7 +820,7 @@ def livery(size=4096, brands=('UAL', 'UAL-G')):
     ld = sfom.load; sfom.load = lambda *a, **k: (lambda m: dict(m, nrm=m['nrm'].astype(np.float32), pos=m['pos'].astype(np.float32)))(ld(*a, **k))
     rs = paint.raster; paint.raster = lambda *a: (lambda t, b: (t, b.astype(np.float32)))(*rs(*a))
     c = Canvas(os.path.join(common.MD, KEY + '.sfom'), KEY, size); build.save_frame(KEY, c)
-    f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g], RUDDER_REAL, 12.6); c.keep[:] = 0
+    f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g]); c.keep[:] = 0
     for x, a, b, w, r in MAIN:                                                # the doors' small windows
         q = np.flatnonzero(f & (np.abs(c.s - x * K) < .2) & (np.abs(c.y - c.winY) < .4) & (np.abs(c.z) > .5)); dx = np.abs(c.s[q] - x * K) - 0.02; dy = np.abs(c.y[q] - c.winY) - 0.08
         c.win[q] = np.maximum(c.win[q], np.clip(0.5 - (np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - 0.05) / c.tex[q], 0, 1))

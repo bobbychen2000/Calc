@@ -188,8 +188,8 @@ Cross-checks:
     (777-300ER), N17104, N13138, N12109 (757-200), N57863, N77865 (757-300), N17317 (737 MAX 8). Not in the list at all: N61115, N71112 (787-9), N54561
     (A321neo), N67481 (737 MAX 9). Not underlined, thus probably Globe in December 2025, state on 8 Nov 2026 unknown: N77539 (737-800), N67134 (757-200); both are
     drawn blue and at most 204 px long at 2560 px picture width.
-  - N794UA has an unexplained asterisk in that list, and the title of its Flightradar24 page calls it "Star Alliance Livery" (undated, read in a search index only).
-    It is drawn in the 2019 livery; a dated photograph is needed to change that.
+  - N794UA has an unexplained asterisk in that list, and the title of its Flightradar24 page calls it "Star Alliance Livery" (undated, read in a search index only);
+    a photograph uploaded in March 2020 shows it so (below). A photograph of 2026 is needed to decide.
 - **Globe livery as measured on that photograph** (starboard side; camera fitted on 14 door corners and the fin tip with 1.1 px; 1 px = 3.4 cm;
   heights from the fuselage centre line; the port side is taken as read from the front, `inf`):
   - white above, light grey below a level line (centre 0.73 m below, 0.12 m wide, browner than the globe's gold); UNITED 11.95 m long above
@@ -217,10 +217,20 @@ Cross-checks:
   0.3 m; fleet number aft of the last door (0995 on N22995, 7440 on N37440; the rule for the other tails is `inf`); 787: DREAMLINER with a crescent below the last
   windows, wing tips not painted (737: United Blue). The slogan below the star is about 6 cm tall and left out: a texel is 2 to 3 cm.
 - Types at SFO: B38M, B39M, B738, B739, B772, B77W, B789, B78X, A319, A320, A21N, B752, B753.
-- Winglet / sharklet paint follows "wingtips … United Blue" (O). The engine-cowl lip colour is not specified.
-- **The raked tips of the 787 are not painted** (corrected 22 Dec 2026; until then they were drawn blue). Observed in dated photographs of 787-9s: `N22995 @ KSFO, 2026-10-24` (Wikimedia Commons) and three more
-  (N29978 and one with an unread registration in the 2019 livery, N24988 in a special scheme) show wing-grey tips. "Wingtips" in the 2019 release means the winglets. The painter does this with `bare_tips` for the United 787s only.
-  The 777-300ER's raked tips are drawn light grey as well (tools/models/hero_777.py), without a dated photograph for the 2019 livery: open.
+- **777 in the 2019 livery** (23 Dec 2026; table `B777` in `tools/liveries/liveries.py`), measured on N776UA (777-200, AeroXplorer 40765, MCO, 20 Jan 2024, port side; camera fitted on the
+  four doors, residuals at most 0.4 px, 1 px = 6 cm): line of the swoop, UNITED through the window line, star. On N2749U (777-300ER, DVIDS 8061992, Oct 2023) the title sits in the same place.
+  The line comes out **under the chin at the nose gear, the nose ahead of it is white all round** (N211UA, AeroXplorer 47594, EWR, 12 Oct 2024). Until then the line was drawn at a height taken
+  across the section, which turned into a black blotch on the tip of the nose; it is now measured along the skin (`along_skin`). The nose of the other types follows the 777-200 (`inf`).
+- **Engines in the 2019 livery: only the fan cowl is United Blue.** Lip, inside of the inlet, core cowl and nozzle are bare metal: United's livery graphic of 24 Apr 2019 (737-800) and N37293
+  (737-800, AeroXplorer 1469, May 2020), both `obs`. The painter does this for every airline (`CORE`, `engine_metal` in `tools/liveries/paint.py`: where the fan nozzle ends, per model); the metal's
+  tone and the grey of the fan duct are `inf`. Parts of an engine outside the texture get the same treatment when the model is loaded (`js/live/models.js`). The textures of the other airlines
+  still have the core cowl in the engine colour until their next bake.
+- **Wing tips.** "Wingtips" in the 2019 release means the winglets: "Winglets painted solid United Blue" (livery graphic, `obs`). A wing without one keeps its own colour to the tip: `obs` on 787-9s
+  (N22995, 24 Oct 2026; N29978 and one unread in this livery, N24988 in a special scheme), 777-300ER (N2749U) and 777-200 (N778UA, AeroXplorer 49569, IAD, 17 Jan 2025); `inf` for the 767-400ER.
+  After every bake: `python3 tools/liveries/test_tips.py`.
+- **N794UA and N218UA** (777-200) are Star Alliance aircraft on photographs: N794UA at SFO, uploaded 22 Mar 2020 (AeroXplorer 531), N218UA at AKL, 23 Jan 2025 (49815). No newer picture of N794UA was
+  found; it is still drawn in the 2019 livery, a known fault of the arrival film if it was not repainted.
+- **United Express on the CRJ-550/700:** the letters are 0.20 instead of 0.25 of the fuselage's height, because the windows sit higher and the taller letters ran over the crown (`inf`).
 
 **2. United Express** (SkyWest E175 / CRJ200 / CRJ550 / CRJ700) (O / K).
 

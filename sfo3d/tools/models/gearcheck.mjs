@@ -12,7 +12,7 @@ import { stretchFor, seatType, TYPE_MODEL } from '../../js/aircraft/fit.js';
 import { buildGearRig } from '../../js/aircraft/gearrig.js';
 import { addWells, hasWell } from '../../js/aircraft/gearwell.js'; import { repairNormals } from '../../js/live/models.js';
 import { buildAircraft } from '../../js/aircraft/model.js';
-import { legPose, gearSequence, travelPose, partTurn, rotAbout, at, IDENT, LEGS, contact } from '../../js/aircraft/gearmotion.js';
+import { legPose, gearSequence, travelPose, rotAbout, at, IDENT, LEGS, contact } from '../../js/aircraft/gearmotion.js';
 const raw = {};
 export function loadModel(key) {
   if (raw[key]) return raw[key];
@@ -74,7 +74,7 @@ export function pose(S, st) {
   const { M, short } = S.rig ? legPose(S.rig, st) : { M: {}, short: 0 };
   const list = S.parts.map(p => {
     if (!p.move) return p; if (p.move === 'bone') return { ...p, tri: apply(M[p.name] || IDENT, p.tri) };
-    if (p.move === 'part') return { ...p, tri: apply(rotAbout(p.part.pivot, p.part.axis, p.part.angle * partTurn(p.part, st)), p.tri) };
+    if (p.move === 'part') return { ...p, tri: apply(rotAbout(p.part.pivot, p.part.axis, p.part.angle * st.leg), p.tri) };
     const o = p.tri.slice(); S.mix.forEach((b, k) => { for (let j = 0; j < 3; j++) { const q = at(M[b[j]] || IDENT, [p.tri[k * 9 + j * 3], p.tri[k * 9 + j * 3 + 1], p.tri[k * 9 + j * 3 + 2]]); o.set(q, k * 9 + j * 3); } }); return { ...p, tri: o };
   });
   return { list, M, short };

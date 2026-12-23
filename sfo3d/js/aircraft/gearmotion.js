@@ -43,9 +43,6 @@ export function travelPose(rig, q, carry = null) {
   if (rig.nose) oleo.n = carry ? carry.oleo.n * e : 0;
   return { ...q, tilt, oleo };
 }
-/** share of its turn a stiff part of the procedural gear (js/aircraft/model.js: { kind }) has made: a nose-gear door stands open while
- *  the leg is out and shuts behind it, everything else swings with its leg */
-export const partTurn = (part, q) => (part.kind === 'nosedoor' ? 1 - q.doorDown : q.leg);
 
 // ---------------------------------------------------------------- vectors and rigid transforms
 // a transform is 12 numbers, three rows [r0 r1 r2 t]: p' = [dot(row0, (p, 1)), dot(row1, (p, 1)), dot(row2, (p, 1))]

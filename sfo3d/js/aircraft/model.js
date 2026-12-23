@@ -468,15 +468,8 @@ function gear787(D, T, X, hi) {
     const L = rig.nose = { q: 'n', P: [xg, top, 0], h: [0, 0, 1], ang: GEAR_787_FOLD.nose * Math.PI / 180, u: [0, -1, 0], C: [xg, R, 0], bars: [], wheels: [1, -1].map(s => ({ d: [0, 0, s * D.nlat / 2], r: R, w: D.nw })), links: [
       { bones: ['nTq1', 'nTq2'], A: [xg - 0.11, 1.10, 0], K: k, B: [xg - 0.08, R + 0.12, 0], h: [0, 0, 1], on: ['n', 'nSlide'] }, { bones: ['nBr1', 'nBr2'], A: lb, K: lk, B: la, h: [0, 0, 1], on: ['', 'n'] }] };
     const rest = { pivot: L.P, axis: L.h, angle: L.ang, kind: 'nose' }; emit('n', B, rest); gears.push({ ...rest, g: w, wheel: { c: [xg, R, 0], r: R }, bone: 'nSlide' });
-    // the two doors ahead of the leg (obs: 1.22 m ahead to 0.12 m behind the axle, lower edge 1.37 .. 1.31 m, 0.62 m from the centre
-    // line); hinged where the belly of the imported model is, 2.87 m below its axis at 0.62 m from the centre line (measured on the
-    // mesh); shut, they lie in the belly: 9 deg down towards the keel
-    const yh = T.Hc - 2.87;
-    for (const s of [1, -1]) {
-      const d = new Geo(), O = round([[xg + 1.20, yh], [xg + 1.20, 1.37], [xg - 0.12, 1.31], [xg - 0.12, yh]], 0.05);
-      plate(d, O, s * 0.62, 0.035, s); for (const x of [0.85, 0.25]) bar(d, [xg + x, yh - 0.02, s * 0.59], [xg + x, 1.50, s * 0.59], 0.02, 0.02, dull, eS, 8);
-      gears.push({ g: d, pivot: [xg, yh, s * 0.62], axis: [1, 0, 0], angle: s * 81 * Math.PI / 180, kind: 'nosedoor' });
-    }
+    // the two doors ahead of the leg (obs: 1.22 m ahead to 0.12 m behind the axle, lower edge 1.37 .. 1.31 m, 0.62 m from the centre line) are cut
+    // from the skin of the imported model: js/aircraft/gearwell.js
   }
   return gears;
 }

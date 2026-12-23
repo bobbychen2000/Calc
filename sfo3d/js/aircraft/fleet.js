@@ -3,7 +3,7 @@ import { Mesh } from '../gl.js';
 import { m4, v3 } from '../math.js';
 import { buildAircraft, TYPES } from './model.js';
 import { cockpitPanes } from './cockpit.js';
-import { gearSequence, travelPose, contact, LEGS, partTurn, legPose, toMat4 } from './gearmotion.js';
+import { gearSequence, travelPose, contact, LEGS, legPose, toMat4 } from './gearmotion.js';
 import { aircraftSprites, lightViewer, lampUnits, NAV_H, NAV_REAR_CD, MINIMA_FACTOR, AV_RED, AV_GREEN, AV_WHITE } from '../env/aircraft_lights.js';
 // position lights of pages without a light viewer (the offline renderer, js/main.js): one source with the live app,
 // js/env/aircraft_lights.js (close-out round 3, aircraft-9: these records were i 40 / s 0.22 and i 25 / s 0.2, 26 / 13 cd at
@@ -71,7 +71,7 @@ export function rotAxisAbout(axis, angle, pivot) {
 }
 
 /** matrix of one part of the procedural gear (js/aircraft/model.js) in the aircraft's frame, in the order doors - legs - doors */
-export const gearPartMatrix = (part, ac) => (part.bone ? ac.gearBone(part.bone) : rotAxisAbout(part.axis, part.angle * partTurn(part, ac.gearState()), part.pivot));
+export const gearPartMatrix = (part, ac) => (part.bone ? ac.gearBone(part.bone) : rotAxisAbout(part.axis, part.angle * ac.gearState().leg, part.pivot));
 /** the 787's legs exist twice: in one piece (`rest`) and in moving parts; which of the two is drawn now (a wheel pair is always) */
 export const gearPartShown = (part, ac) => (part.wheel || !(part.rest || part.bone) ? true : ac.gearState().moving ? !part.rest : !!part.rest);
 
