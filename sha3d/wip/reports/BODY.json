@@ -1,0 +1,147 @@
+{
+ "summary": "All 11 items are done, each with a picture I looked at, a test, or both. For film:82 (sawtooth shadows) I changed no code, because no teeth showed in any still.\n\nWhat changed on the 777-300ER:\n- **Belly fairing:** it now has a smooth round front and the air inlets are real recesses.\n- **Flap fairings:** three per side, with true places and lengths, joints, and a rear part that follows the flap.\n- **Spoilers:** bays with ribs, jack and pipes show when the panels are up.\n- **Tail end:** it has the scoop outlet of the tail engine.\n- **Pylons:** joints, a latched door and covers.\n- **Fin:** logo lights shine on it. Their place and brightness are assumed (marked inf).\n- **Wing-tip light:** the stray light discs are gone from the model (b77w and b772).\n- **Film shot d01:** the strobes now have some flare (0.5).\n\nThe logo lights and close-up pieces run only on the high and ultra tiers, so the medium and low shaders are unchanged. None of the forbidden files changed.\n\nThree things need the lead:\n- The CES b77w skin picture must be regenerated after merging with the fin team's version.\n- The wing-root landing-lamp piece still has flat facets.\n- The new inlet's lower lip looks slightly wavy in the close shot c03.",
+ "items": [
+  {
+   "id": "sfo:7",
+   "outcome": "done",
+   "evidence": "Flap track fairings: 3 per side at 8.32 / 13.73 / 19.14 m from the centre line, 4.5 / 4.7 / 3.8 m long, pointed front and tail. Lengths agree with an approach photograph that was only looked at. The rear part moves with the flap, and the far version is stretched to the same places (rig.js canoes). Picture before_after_a07_d02_a03.png; tools/aircraft/test_body.mjs checks place, length and that no tail pokes through the flap (worst 0.1 cm)."
+  },
+  {
+   "id": "sfo:8",
+   "outcome": "done",
+   "evidence": "New detail_belly.js: smooth round front of the belly fairing and air inlets as real recesses. The dark patch and ring painted for the old inlet were taken out of the skin. Pictures belly_fairing_inlet_c03_b06_before_after.png and before_after_c04_b06_c03.png. The lower lip of the inlet looks slightly wavy in c03, see new_items."
+  },
+  {
+   "id": "sfo:13",
+   "outcome": "done",
+   "evidence": "Stray light discs in the model at the wing tips are dropped when the model is read (models.js dropLightFans). test_body.mjs: 2 found on b77w, 2 on b772, none on the other 21 models. Picture light_fans_before_after.png (rendered in node, not in the browser)."
+  },
+  {
+   "id": "film:81",
+   "outcome": "done",
+   "evidence": "Facets and corners at the front of the belly fairing are gone, new surface at most 3.9 cm from the model. Picture belly_fairing_inlet_c03_b06_before_after.png, left before and right after, shots c03 and b06."
+  },
+  {
+   "id": "film:82",
+   "outcome": "done",
+   "evidence": "No code change. I could not find the sawtooth shadow edge: shadow edges on the body are smooth in the before stills of b06_engine and c03_fan and in every later still. Picture belly_fairing_inlet_c03_b06_before_after.png. Only these stills were checked, not every frame of the film. occlusion.js was not touched."
+  },
+  {
+   "id": "film:84",
+   "outcome": "done",
+   "evidence": "Strobes and tail light are visible in the film frame of d01. Picture d01_gold_strobes_tail.png."
+  },
+  {
+   "id": "film:86",
+   "outcome": "done",
+   "evidence": "Under raised spoilers there is now a bay 0.17 m deep with ribs, jack and pipes; the inboard one is shallower, with a cover over the head of the gear leg. The wing skin is cut open there (detail_wing.js spoilers, detail_77w.js carve). Pictures spoiler_bay_node.png and before_after_a07_d02_a03.png; bay checks in test_body.mjs."
+  },
+  {
+   "id": "film:87",
+   "outcome": "done",
+   "evidence": "Flap track fairings seen from below have the right shape, joints between fixed and moving part, and follow the flap. Picture before_after_a07_d02_a03.png; test_body.mjs."
+  },
+  {
+   "id": "docs:55",
+   "outcome": "done",
+   "evidence": "Pylons and fairings have joints, a door with latches and covers (detail_engine.js pylon, detail_kit.js seam). Picture pylon_joints_node.png (node render). The known-limit line in docs/phase4/skin.md and the table in docs/phase4/moving_parts.md are updated."
+  },
+  {
+   "id": "docs:303",
+   "outcome": "done",
+   "evidence": "Logo lights shine on the fin from lamps on the tailplane. In c04_chase, with the sun at 0.67 degrees, the fin is 1.21 to 1.63 times brighter in green and the body unchanged (1.01). At night on a stand the lit fin shows in the normal app. Pictures logo_lights_c04_before_after.png and logo_night.png. High and ultra tiers only; lamp place, 30000 cd and switching times are assumed (inf)."
+  },
+  {
+   "id": "film:129",
+   "outcome": "done",
+   "evidence": "tools/film/shots.json: d01_gold lens.flare 0 to 0.5, so the strobes and lights have a glow. Picture d01_gold_strobes_tail.png; tools/film/test_film.mjs all passed."
+  }
+ ],
+ "new_items": [
+  "The fixed leading edge with the landing lamps at the wing root of the 777 still shows flat facets and sharp corners in b06_engine and c03_fan (detail_wing.js, fixed leading edge and rootLamps). Not fixed.",
+  "The lower lip of the new belly air inlet looks slightly wavy and light in the close shot c03_fan (detail_belly.js ramInlet). Not fixed.",
+  "The real 777 has a small extra support fairing under the middle of the inboard flap (seen on a photograph); ours has none.",
+  "The outboard flap at landing looks about 27 degrees on one approach photograph, ours is 38 degrees. Weak evidence: the flap setting in the photograph is unknown.",
+  "The starboard side of the tail end keeps the model's own shallow false recess, about 1 cm deep.",
+  "The airline name and characters painted under the wing on a reference photograph are missing in our CES b77w skin.",
+  "Medium and low tiers have no logo lights; left so on purpose to keep phones as fast as before.",
+  "Merge: data/liveries/CES/b77w-skin.webp must be regenerated (skin.py CES b77w) after joining tools/liveries/skins/CES_b77w.py with the fin team's version.",
+  "Merge: detail_small.js, detail_77w.js, rig.js, aircraft_real.js and the skin files are also changed in the fin team's tree, so expect overlaps.",
+  "The softer shadow version from calc-next is not joined here; look at film:82 again after it is."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_wing.js",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_belly.js",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_77w.js",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_small.js",
+  "/home/user/calc-fix/sha3d/js/env/aircraft_lights.js",
+  "/home/user/calc-fix/sha3d/js/live/models.js",
+  "/home/user/calc-fix/sha3d/tools/aircraft/test_body.mjs",
+  "/home/user/calc-fix/sha3d/docs/phase4/moving_parts.md",
+  "/home/user/calc-fix/sha3d/docs/phase4/skin.md",
+  "/home/user/calc-fix/sha3d/CLAUDE.md"
+ ],
+ "edits_in_files_of_others": [
+  "/home/user/calc-fix/sha3d/js/aircraft/rig.js: angles of the fairing tails (FAIRS), far fairings stretched to their true places (CANOES, canoes()), one call at the end of buildRig",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_kit.js: seam(), a thin joint ribbon",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_mats.js: MAT.seam",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_engine.js: joints, latched door and covers at the end of pylon()",
+  "/home/user/calc-fix/sha3d/js/live/aircraft.js: uniforms uLogo and uLogoA in realUniforms",
+  "/home/user/calc-fix/sha3d/js/live/traffic.js: logo state added to the uniform refresh key",
+  "/home/user/calc-fix/sha3d/js/shaders/aircraft_real.js: logo uniforms and logoLight(), skin variant only",
+  "/home/user/calc-fix/sha3d/tools/film/shots.json: d01_gold lens.flare 0 to 0.5",
+  "/home/user/calc-fix/sha3d/tools/liveries/skins/CES_b77w.py: painted patch and ring of the old belly inlet removed",
+  "/home/user/calc-fix/sha3d/data/liveries/CES/b77w-skin.webp: regenerated with skin.py"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/belly_fairing_inlet_c03_b06_before_after.png",
+   "shows": "Left before, right after. Top c03_fan: round belly fairing, recessed inlet, access panels. Bottom b06_engine: smooth front of the fairing, smooth shadow edges in both. The faceted wing-root lamp piece is still visible."
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/before_after_c04_b06_c03.png",
+   "shows": "Left before, right after for shots c04, b06 and c03: belly fairing, inlets, fin"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/before_after_a07_d02_a03.png",
+   "shows": "Before and after for a07, d02 and a03: spoiler bays, flap track fairings from below"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/spoiler_bay_node.png",
+   "shows": "Close-up of a spoiler bay with ribs, jack and pipes (node render)"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/pylon_joints_node.png",
+   "shows": "Pylon joints, latched door and covers (node render)"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/light_fans_before_after.png",
+   "shows": "Wing tip before and after: the stray light disc is gone (node render)"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/d01_gold_strobes_tail.png",
+   "shows": "Film frame of d01: strobes with flare, tail light, scoop outlet of the tail engine"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/logo_lights_c04_before_after.png",
+   "shows": "Fin in c04_chase, left before and right with logo lights: fin and logo brighter, body unchanged"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/body/pics/logo_night.png",
+   "shows": "777 on a stand at night in the normal app with the fin lit"
+  }
+ ],
+ "checks": [
+  "Run again at the end: tools/aircraft/test_body.mjs (new) all passed",
+  "Run again at the end: tools/aircraft/test_rig.mjs all passed",
+  "Run again at the end: tools/aircraft/check_glsl.mjs, no line that is not ok",
+  "Run again at the end: tools/aircraft/test_tips.mjs all passed; test_flaps.mjs 178/178; test_skin_shape.mjs all passed",
+  "Run again at the end: tools/film/test_film.mjs all passed; tools/liveries/test_skin.mjs no failure",
+  "Run again at the end: node tools/sim/build_days.mjs --check, every day file is current",
+  "git diff is empty for js/sim, js/geo.js, js/aircraft/fit.js, js/aircraft/types.js, js/env/wx, js/renderer.js, js/gl.js, js/shaders/common.js and js/shaders/occlusion.js",
+  "Film stills through gl.sh: GL error 0",
+  "Near mesh of the 777-300ER is about 212000 to 220000 triangles including other teams' work (limit in test_rig 240000, raised by another team); the far version keeps its triangle count",
+  "Not measured: frame time on a real phone. The low and medium shaders are unchanged."
+ ],
+ "for_others": "San Francisco:\n- Smooth belly fairing front and inlets as real recesses: js/aircraft/detail_belly.js (bow, ramInlet).\n- Spoiler bays: js/aircraft/detail_wing.js (spoilers, bayOutlines) with carve() in js/aircraft/detail_77w.js, which cuts the wing skin open.\n- Fairing joints and hinge places checked against an approach photograph: FAIR table in detail_wing.js, FAIRS and canoes() in js/aircraft/rig.js. Its own fairing table was confirmed by the photograph.\n- Scoop outlet of the tail engine in the port half of the tail end: apu() in js/aircraft/detail_small.js.\n- Pylon joints and latched door: pylon() in js/aircraft/detail_engine.js, seam() in js/aircraft/detail_kit.js.\n- Logo lights: LOGO and logoLight() in js/env/aircraft_lights.js, logoLamps() in js/live/models.js, logoLight() in js/shaders/aircraft_real.js. Write the uniforms every frame in setLightViewer: set only at the first setLightEnv they showed in the film but not in the normal app.\n\nHayward: the same pieces if it shows a 777 close up. dropLightFans() in js/live/models.js removes the stray light discs of the b77w and b772 models. The logo lights work for any type with a skin.\n\nBoth: tools/aircraft/test_body.mjs can be copied as the test for all of this."
+}
