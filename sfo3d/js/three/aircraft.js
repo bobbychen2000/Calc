@@ -28,7 +28,7 @@ import { m4 } from '../math.js';
 import { linearLivery, rotAxisAbout, gearPartMatrix, gearPartShown } from '../aircraft/fleet.js';
 import { GearPose } from './gearpose.js';
 import { brandIsCargo, liveryFrame, regPlace, fleetNumber } from '../aircraft/liveries.js';
-import { tipDeviceData } from '../aircraft/model.js';
+import { tipDeviceData, TIP_WING } from '../aircraft/model.js';
 import { HL_ROW, HL_STEPS } from '../aircraft/highlift.js';
 import { geometryOf, geometryFromData, textureOf } from './convert.js';
 import { hash12, hash13, facingNormalView, lampK } from './tsl/common.js';
@@ -591,7 +591,7 @@ export class AircraftRenderer {
   tipFor(ac, M) {
     const tk = ac.T.fit && ac.T.fit.tipAdd; if (!tk || !M.tip) return null;
     const h = ac.T.wing && ac.T.wing.tipH || 2.4, u = 1 / (ac.T.L / M.dims.L); const key = M.key + ':' + tk + ':' + h.toFixed(2) + ':' + u.toFixed(4);
-    let g = this.tipGeo.get(key); if (!g) { g = geometryFromData(tipDeviceData(tk, M.tip, h, u)); this.tipGeo.set(key, g); }
+    let g = this.tipGeo.get(key); if (!g) { g = geometryFromData(tipDeviceData(tk, M.tip, h, u, true, TIP_WING[M.key] || TIP_WING.a)); this.tipGeo.set(key, g); }
     return g;
   }
   entry(ac) {

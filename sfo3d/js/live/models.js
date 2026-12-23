@@ -139,7 +139,7 @@ export async function decodeModel(buf, stretch = null) {
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < nv0; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
   const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2, { zone: zq, idx: idxAll, lamp: (v) => (extra[v * 4 + 1] & 7) === KIND.light });
-  const tip = wingTip(pos, zq, nv0, mn, mx);
+  const tip = wingTip(pos, zq, nv0, mn, mx, idx.subarray(0, nIdx)); if (stretch && (stretch.tipCut || stretch.tipStub)) foldStub(pos, zq, nv, tip, mx[0] - 0.75 * (mx[0] - mn[0]));
   const more = (A, m, x) => { if (!cut.length) return A; const B = new Float32Array(A.length + cut.length * m); B.set(A); cut.forEach(([i, e], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; if (x) B[A.length + k * m] = e; }); return B; };
   const mesh = new Mesh({ pos: more(pos, 3), nrm: more(nrm, 3), uv: more(uv, 2), col: more(col, 4), extra: more(extra, 4, true), idx: idx.slice(0, nIdx) });
   const textures = [];
@@ -339,8 +339,10 @@ export function repairNormals(pos, nrm, idx, nv) {
 }
 
 // the wing tip (model units, starboard; the port tip mirrors it): leading / trailing edge x and the lower surface y of the
-// outermost 0.35 of the wing (not the tailplane), for the procedural tip devices (js/aircraft/fit.js TIP_ADD)
-function wingTip(pos, zone, nv, mn, mx) {
+// outermost 0.35 of the wing (not the tailplane), for the procedural tip devices (js/aircraft/fit.js TIP_ADD; forked from Hongqiao@f2bb14d0 sha3d/js/live/models.js wingTip, foldStub);
+// root: the section 1.0 inside the tip and how it runs from there: leading edge x, chord c, middle y, per unit of |z| outward: sweep (aft), dy (up), taper (chord lost); tc: thickness / chord;
+// sec: that section itself, upper and lower skin against y in parts of the chord, at 15 stations from the leading edge (spaced as a cosine)
+export function wingTip(pos, zone, nv, mn, mx, idx = null) {
   const L = mx[0] - mn[0]; let zmax = 0;
   for (let i = 0; i < nv; i++) if (zone[i] === 0 && pos[i * 3] > mx[0] - 0.75 * L) zmax = Math.max(zmax, Math.abs(pos[i * 3 + 2]));
   let x0 = -1e9, x1 = 1e9, ys = 0, n = 0;
@@ -348,8 +350,20 @@ function wingTip(pos, zone, nv, mn, mx) {
     if (zone[i] !== 0 || pos[i * 3] <= mx[0] - 0.75 * L || Math.abs(pos[i * 3 + 2]) < zmax - 0.35) continue;
     x0 = Math.max(x0, pos[i * 3]); x1 = Math.min(x1, pos[i * 3]); ys += pos[i * 3 + 1]; n++;
   }
-  return n ? { z: zmax, x: x0, c: x0 - x1, y: ys / n } : null;
+  if (!n) return null; const tip = { z: zmax, x: x0, c: x0 - x1, y: ys / n }; if (!idx) return tip;
+  const cut = (z) => { const o = [-1e9, 1e9, 1e9, -1e9], G = []; for (let t = 0; t < idx.length; t += 3) { if (zone[idx[t]] !== 0 || pos[idx[t] * 3] <= mx[0] - 0.75 * L) continue; const g = []; for (let j = 0; j < 3; j++) { const p = idx[t + j] * 3, q = idx[t + (j + 1) % 3] * 3, u = pos[p + 2] - z, v = pos[q + 2] - z; if (u < 0 === v < 0) continue; const k = u / (u - v), X = pos[p] + (pos[q] - pos[p]) * k, Y = pos[p + 1] + (pos[q + 1] - pos[p + 1]) * k; o[0] = Math.max(o[0], X); o[1] = Math.min(o[1], X); o[2] = Math.min(o[2], Y); o[3] = Math.max(o[3], Y); g.push(X, Y); } if (g.length === 4) G.push(g); } return { x: o[0], c: o[0] - o[1], y: (o[2] + o[3]) / 2, t: o[3] - o[2], G }; };
+  const A = cut(zmax - 1), B = cut(zmax - 2); if (!(A.c > 0 && B.c > 0)) return tip;
+  const sec = [[], []]; for (let i = 0; i < 15; i++) { const X = A.x - A.c * Math.min(0.995, Math.max(0.005, (1 - Math.cos(i / 14 * Math.PI)) / 2)); let hi = -1e9, lo = 1e9; for (const [a, b, c, d] of A.G) { if ((a - X) * (c - X) > 0) continue; const y = Math.abs(c - a) < 1e-9 ? b : b + (d - b) * (X - a) / (c - a); hi = Math.max(hi, y); lo = Math.min(lo, y); } sec[0].push(hi > -1e8 ? (hi - A.y) / A.c : 0); sec[1].push(lo < 1e8 ? (lo - A.y) / A.c : 0); }
+  tip.root = { z: zmax - 1, x: A.x, c: A.c, y: A.y, sweep: B.x - A.x, dy: A.y - B.y, taper: B.c - A.c, tc: A.t / A.c, sec }; return tip;
 }
+
+/** what the fit has left of a winglet it folded away (js/aircraft/fit.js TIP_CUT, 737 MAX: a ridge 0.1 high on the last 0.2 of the wing), and the last 0.2 of the
+ *  A320neo family's wing (stretch.tipStub), go flat into the wing, where the sleeve of the device covers them: they showed as a white sliver under its bend */
+export function foldStub(pos, zone, nv, tip, xMin) {
+  const r = tip && tip.root; if (!r) return; const zf = tip.z - 0.2, d = zf - r.z, x0 = r.x - r.sweep * d - 0.02, x1 = x0 + 0.09 - r.c + r.taper * d, ym = r.y + r.dy * d, h = 0.3 * r.tc * r.c;
+  for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) <= zf || zone[i] !== 0 || pos[i * 3] <= xMin) continue; const x = (pos[i * 3] = Math.min(x0, Math.max(x1, pos[i * 3]))), f = (x0 - x) / (x0 - x1), k = h * Math.min(1, 0.1 + 4 * f * (1 - f)); pos[i * 3 + 1] = Math.min(ym + k, Math.max(ym - k, pos[i * 3 + 1])); pos[i * 3 + 2] = Math.sign(z) * zf; }
+}
+
 
 // exterior light positions from the model's own geometry (model units: x forward (nose 0), y up, z to the right):
 // navigation lights at the wing-tip leading edges, tail light at the tail cone, anti-collision beacons on the crown

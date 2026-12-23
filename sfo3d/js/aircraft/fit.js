@@ -420,6 +420,7 @@ export function fitType(t, m) {
   const fold = TIP_PLAIN.has(t) && TIP_FOLD[m];
   const cut = fold || (TIP_ADD[t] && TIP_CUT[m]);
   if (fold) stretch.tipFold = fold; else if (cut) stretch.tipCut = cut;
+  else if (TIP_ADD[t]) stretch.tipStub = true;                       // (the last 0.2 of the wing goes flat under the device's sleeve: js/live/models.js foldStub)
   if (ENG_SCALE[t] && TIP_CUT[m]) stretch.engScale = { k: ENG_SCALE[t], keep: 'top' };
   const WL = !cut && WINGLET[m] && S.spanPlain ? WINGLET[m] : null;  // (the span fit then ends at the winglet root)
   const semi = cut ? cut.zTo : WL ? WL.zr : F ? F.wing.semi : d.span / 2;

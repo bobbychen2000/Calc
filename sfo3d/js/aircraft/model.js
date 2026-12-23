@@ -474,21 +474,46 @@ function gear787(D, T, X, hi) {
   return gears;
 }
 
-// Procedural wing-tip device for an imported model that lacks it (js/aircraft/fit.js TIP_ADD): built in the model's own
-// units (x forward, y up, z starboard) at its wing tip (js/live/models.js wingTip), both sides. The shapes are the
-// procedural airframe's (A320neo sharklet: height = TYPES wing.tipH, 2.4 m; 737 MAX AT split tip: upper element tipH, lower
-// ventral element 0.9 m); u = model units per metre. Coloured as the fin (the tail colour of the livery).
-export function tipDeviceData(kind, tip, h, u, hi = true) {
-  const g = new Geo(); const nAf = hi ? 14 : 8;
-  const col = [0.9, 0.9, 0.92, 1], ext = E(PART.fin, 0.3, 0);
+// Wing-tip devices for the imported models that lack them (js/aircraft/fit.js TIP_ADD): the A320neo family's sharklet and the split tip of the 737 MAX, both sides,
+// in the model's own units (x forward, y up, z starboard), u = model units per metre. They grow out of the wing's own section: a sleeve round the last metre of the
+// wing, a bend from its dihedral up to the blade, a blade with a section, a rounded tip. The section turns with the path, so nothing is thinned in the bend.
+// forked from Hongqiao@f2bb14d0 sha3d/js/aircraft/model.js tipDeviceData (without its marks, the older A320s' fences and the C919); path law there from
+// hwd3d@91a88509 tools/models/fleet/lib/wing.py winglet(). Shapes measured there on photographs [inf]; published are the spans. Test: tools/aircraft/test_tips.mjs
+//   semi: half the published span (m); R: radius of the bend; cant: degrees the blade leans out from the vertical; sweep: metres aft per metre up along the leading edge; tip: chord there; paint: from which part of the way out the airline's colour begins
+export const TIP_SHAPES = { src: 'inf',
+  sharklet: { semi: 17.90, R: 0.60, cant: 5, sweep: 0.62, tip: 0.52, paint: 0.24 },
+  split: { semi: 17.96, R: 0.42, cant: 12, sweep: 0.28, tip: 0.31, paint: 0.10, low: { h: 0.9, R: 0.10, cant: 40, sweep: 0.32, tip: 0.33, chord: 0.86, x: 0.13 } } };
+export const TIP_WING = { b738: [0.533, 0.533, 0.533], a: [0.206, 0.21, 0.216] };      // linear rgb of the wings they grow out of
+const smooth3 = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+/** kind: a key of TIP_SHAPES; tip { x, c, y, z, root }: js/live/models.js wingTip (root: the section one metre inside the tip; without it, it is guessed); h: height of the
+ *  device (m); hi false: few triangles; wing: colour of the wing. The painted part takes the fin's colour of the livery */
+export function tipDeviceData(kind, tip, h, u, hi = true, wing = TIP_WING.a) {
+  const S = TIP_SHAPES[kind], g = new Geo(), D = Math.PI / 180; if (!S) return g.data();
+  const r = tip.root || { z: tip.z - u, x: tip.x + 0.5 * u, c: tip.c + 0.17 * u, y: tip.y, sweep: 0.5, dy: 0.09, taper: 0.2, tc: 0.11 };
+  const vert = (p, n, painted) => g.vert(p, n, [...(painted ? [0.9, 0.9, 0.92] : wing), 1], E(painted ? PART.fin : PART.generic, 0.35, 0));
+  const NS = hi ? 14 : 5, sec = Array.from({ length: NS + 1 }, (_, i) => (1 - Math.cos(i / NS * Math.PI)) / 2), thick = (x, t) => 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4), Q = hi ? { sleeve: 4, bend: 10, blade: 6, end: [0.3, 0.6, 0.85, 0.97, 1] } : { sleeve: 1, bend: 3, blade: 1, end: [0.7, 1] };
+  const at15 = (T, s) => { const x = Math.acos(1 - 2 * s) / Math.PI * 14, i = Math.min(13, Math.floor(x)); return T[i] + (T[i + 1] - T[i]) * (x - i); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = v3.sub;
+  // one blade: B { z, x, c, y: where it starts, f0: slope there, sleeve: how far it follows the wing, h, down }, all in model units; W: its shape in metres
+  const blade = (sg, B, W) => {
+    const f1 = (90 - W.cant) * D, k = B.down ? -1 : 1, R = W.R * u, arc = R * (f1 - B.f0), rise = B.sleeve * Math.sin(B.f0) + R * (Math.cos(B.f0) - Math.cos(f1)), Ls = Math.max(0.05 * u, (B.h - rise) / Math.sin(f1)), L = B.sleeve + arc + Ls, ct = W.tip * u, N = 400, P = [], rings = []; let x = B.x, y = B.y, z = B.z;
+    for (let i = 0; i <= N; i++) { const q = i * L / N, f = q < B.sleeve ? B.f0 : Math.min(f1, B.f0 + (q - B.sleeve) / R), w = smooth3((q - B.sleeve) / (arc + 0.25 * Ls)); P.push([x, y, z, f]); x -= (B.sweep + (W.sweep - B.sweep) * w) * L / N; y += k * Math.sin(f) * L / N; z += Math.cos(f) * L / N; }
+    const at = []; for (let i = 0; i <= Q.sleeve; i++) at.push(B.sleeve * i / Q.sleeve); for (let i = 1; i <= Q.bend; i++) at.push(B.sleeve + arc * i / Q.bend); for (let i = 1; i <= Q.blade; i++) at.push(B.sleeve + arc + Math.max(0, Ls - 0.25 * ct) * i / Q.blade); for (const a of Q.end) at.push(L - 0.25 * ct * (1 - a));
+    const skin = (q) => {   // the section at q along the path: (s chordwise from the leading edge, side m, how far off the skin) -> place
+      const p = P[Math.min(N, Math.round(q / L * N))], b = Math.max(0, q - B.sleeve) / (L - B.sleeve), e = Math.min(1, Math.max(0, (q - L) / (0.25 * ct) + 1)), round = 1 - Math.sqrt(1 - Math.min(0.999, e) ** 2.2), c1 = B.c - B.taper * Math.min(q, B.sleeve + arc * 0.5), le = 0.42 * ct * round, c = c1 + (ct - c1) * Math.pow(smooth3(b), 0.8) - le, tc = B.tc * (1 - 0.35 * b) * (1 - 0.75 * round), own = r.sec && !B.down ? 1 - smooth3(2.5 * b) : 0;
+      return { p, c, le, painted: b > W.paint, on: (s, m, off = 0) => { const t = (m * thick(s, tc) * (1 - own) + (own && m ? at15(r.sec[m > 0 ? 0 : 1], s) * 1.02 * own : 0)) * c + m * (0.002 + 0.008 * own + off) * u; return [p[0] - le - s * c, p[1] + k * Math.cos(p[3]) * t, (p[2] - Math.sin(p[3]) * t) * sg]; } };
+    };
+    for (const q of at) { const S = skin(q), ring = []; for (let i = NS; i > -NS - 1; i--) ring.push(S.on(sec[Math.abs(i)], Math.sign(i))); rings.push({ ring, painted: S.painted }); }
+    const M = 2 * NS + 1, flip = sg * k;
+    rings.forEach(({ ring, painted }, j) => ring.forEach((p, i) => { const n = v3.norm(cross(sub(ring[Math.min(M - 1, i + 1)], ring[Math.max(0, i - 1)]), sub(rings[Math.min(rings.length - 1, j + 1)].ring[i], rings[Math.max(0, j - 1)].ring[i]))); ring[i].v = vert(p, n.map(a => -flip * a), painted); }));
+    // (where the colour changes the ring stands twice, so that the border is sharp)
+    for (let j = 0; j + 1 < rings.length; j++) { const A = rings[j], C = rings[j + 1]; let a = A.ring.map(p => p.v); if (A.painted !== C.painted) a = a.map((q, i) => vert(A.ring[i], g.nrm.slice(q * 3, q * 3 + 3), C.painted)); for (let i = 0; i + 1 < M; i++) { const b = C.ring[i].v, d = C.ring[i + 1].v; g.idx.push(...(flip > 0 ? [a[i], b, a[i + 1], a[i + 1], b, d] : [a[i], a[i + 1], b, a[i + 1], d, b])); } }
+  };
   for (const sg of [1, -1]) {
-    const lo = (fn, n, tc) => { const ws = []; for (let i = 0; i <= n; i++) { const t = i / n; const q = fn(t); ws.push({ x: q.x, y: q.y, z: q.z * sg, c: -q.c, tc }); } loftSurface(g, ws, nAf, col, ext, { flip: sg < 0 }); };
-    const c = tip.c, x = tip.x, y = tip.y, z = tip.z - 0.05 * u;
-    if (kind === 'sharklet') lo(t => { const a = Math.min(1, t * 1.6); return { x: x - (t * t * 1.2 + 0.25 * c / u * a) * u, y: y + (h * Math.pow(t, 0.9) + 0.25 * a) * u, z: z + 0.55 * u * Math.sin(a * 1.57), c: c * (1 - 0.6 * t) }; }, 7, 0.09);
-    else if (kind === 'split') {
-      lo(t => ({ x: x - (t * 1.3 + 0.2 * c / u) * u, y: y + h * Math.pow(t, 1.1) * u, z: z + 0.5 * u * Math.min(1, t * 2), c: c * (1 - 0.6 * t) }), 6, 0.09);
-      lo(t => ({ x: x - (0.25 * c / u + t * 0.9) * u, y: y - 0.9 * t * u, z: z + 0.35 * t * u, c: c * 0.7 * (1 - 0.6 * t) }), 3, 0.09);
-    }
+    const f0 = Math.atan(r.dy);
+    const f1 = (90 - S.cant) * D, H = h * u, R = S.R * u, side = R * (Math.sin(f1) - Math.sin(f0)) + Math.max(0, H - R * (Math.cos(f0) - Math.cos(f1))) / Math.tan(f1);   // (how far out bend and blade reach: the sleeve ends where the published span is met)
+    const sleeve = Math.max(0.1 * u, S.semi * u - r.z - side), B = { z: r.z, x: r.x + 0.012 * u, c: r.c + 0.02 * u, y: r.y, f0, sleeve, h: H, sweep: r.sweep, taper: r.taper, tc: r.tc * 1.06 }; blade(sg, B, S);
+    if (S.low) { const W = S.low, d = sleeve - 0.02 * u; blade(sg, { z: r.z + d, x: B.x - r.sweep * d - W.x * u, c: W.chord * u, y: r.y + r.dy * d, f0, sleeve: 0.02 * u, h: W.h * u, sweep: r.sweep, taper: 0, tc: 0.09, down: true }, { paint: 0, ...W }); }
   }
   return g.data();
 }
