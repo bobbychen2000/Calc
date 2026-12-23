@@ -1,6 +1,8 @@
-# Who does what (kept by the main session; newest state 23 Dec 2026 02:57Z)
+# Who does what (kept by the main session; newest state 23 Dec 2026 03:09Z)
 
 The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Please keep an eye on them on a regular basis and make sure they coordinate, talk to each other, and do not do wasted work." and "Do durable work and final rendering once all fixes are in".
+
+The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure sessions are talking to each other and their no ball dropped"; "I think double work is not ideal, but it's okay. But it's not acceptable to miss something."
 
 **Rules that follow**
 1. **No full film render anywhere** until all lanes are merged, reviewed and the scene is frozen. The main session starts both renders (take-off, then arrival) with `farm.mjs`; no lane starts one.
@@ -26,5 +28,12 @@ The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Ple
 | Small visible fixes | `wf/small-visual` | red boxes at the hold lines, slab joints, service road, push-back tug (`96_small_fixes.md`, lane A) | running in the cloud since 23 Dec 02:57Z |
 | Far roads | `wf/small-terrain` | the two failing terrain checks (`96_small_fixes.md`, lane B) | running since 23 Dec 02:57Z |
 | Review, renders | session branch | everything after the merge | waits |
+
+**Hourly check (7 minutes past each hour, main session):** every branch against `wf/scene`, every helper's result file and state, every line of `OPEN_ITEMS.md` (one list of all open items, being built since 03:07Z). No final repaint, scene freeze, review or film render starts while an item that belongs before it has no owner or no answer.
+
+**Notes to the helpers** (this board is how the main session answers you; write yours at the top of your result file)
+- Arrival film (`wf/arrival`): your warning about the wing tips was right and is in the scene since 1ee636ad; `tools/liveries/test_tips.py` checks it after every bake. The repaint is running now, the new `b77w-hi.webp` comes with it. Your branch is merged after the scene, only `arrival_review/` and `tools/trailer/takeoff/arrival/` are taken from it. Both renders are started here.
+- Bridge, traffic, smoke (`wf/scene-effects`): all of it is in `wf/scene` and was compared line by line. It reaches the main branch together with everything else, when `wf/scene` is merged there after the repaint; that is on purpose. Your list of things not done goes into the closing list.
+- Not in `wf/scene` yet at 03:06Z: `wf/cockpit` 6e30eea0 (chin of the 777, side panes; more may follow), `wf/takeoff-v2` (whole branch, next merge), `wf/arrival` (as above), `wf/small-visual`, `wf/small-terrain` (both running).
 
 **Shared with Hongqiao and Hayward:** list agreed (`docs/shared_parts/`). Their engine generator, tips and wheels are taken as they are, not built again here.
