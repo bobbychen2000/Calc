@@ -21,16 +21,16 @@ How to use it:
 | Decisions (Q) | 62 | 0 | 0 | 62 |
 | Traffic (T) | 125 | 7 | 44 | 176 |
 | Web page (W) | 27 | 2 | 8 | 37 |
-| Aircraft (A) | 453 | 35 | 83 | 571 |
+| Aircraft (A) | 454 | 34 | 83 | 571 |
 | Picture and light (R) | 86 | 9 | 2 | 97 |
 | Airport (F) | 75 | 7 | 6 | 88 |
 | App (U) | 21 | 4 | 9 | 34 |
 | Relay and data (D) | 22 | 1 | 5 | 28 |
 | Privacy (P) | 11 | 0 | 14 | 25 |
 | Shared parts (S) | 63 | 13 | 57 | 133 |
-| Films (V) | 31 | 16 | 19 | 66 |
+| Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 50 | 7 | 24 | 81 |
-| All | 1026 | 101 | 271 | 1398 |
+| All | 1028 | 100 | 271 | 1399 |
 <!-- counts:end -->
 
 ## Where everything stands (state at the pause of 2026-12-23; in work again since 17:28 UTC that day)
@@ -64,7 +64,8 @@ it when the work starts again. Everything needed to go on is in this branch.
    (T-006) and the final look at the ramp (A-017 to A-019). Prompts: `docs/plans/fleet_wave1.workflow.txt`; reports and notes of the builders: `docs/plans/fleet_wave1_reports.md`
    and `docs/plans/fleet_wave1_notes.md`.
 3. Traffic round 9, starting with the table in `docs/phase2_run.md` 18.6.
-4. Phase 4, then the rest of phases 5 and 6. The questions of area Q can be answered at any time.
+4. Both films once more (`docs/PLAN.md` OD12, V-067): only when all nine aircraft are in the app, both business jets included, and the Major repairs that would show in them are in.
+5. Phase 4, then the rest of phases 5 and 6. The questions of area Q can be answered at any time.
 
 **Only on the machine that is paused** (under `out/`, not in git): the packed new models (they can be made again from the committed sources; the sums are in
 `docs/plans/fleet_wave1_reports.md`), masters of the films (V-011), evidence pictures of the checks and the local recordings. If the machine is lost, no model source, program or finding
@@ -753,7 +754,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | A-437 | C172: control lines of the body are our own construction laid on a drawing. fitted: control lines of the body, laid as fair curves through readings of the levelled side view and the plan view of P1 and sampled again at round stations; the readings stay in local files; the aircraft itself is met to about 25 mm | tools/models/fleet/types/c172/facts.json row lines; wf_5c627f71-f69 T1:fix-2 open 2, Q:c172-2 finding 0 | aircraft library F | left out | Drawings may not be copied. The file keeps only our own fitted numbers, by the rule of Q-051. The reviews search for readings in disguise (P-001). |
 | A-438 | Q5: are freely licensed flight-simulator models acceptable? No longer needed: the owner chose own models at the PC-12 level (OD4, OD5) and none is used. | docs/PLAN.md:176; docs/PLAN.md:196 | main session | left out | You chose own models at the level of the PC-12. No flight-simulator model is used. |
 | A-439 | The planned module js/live/models.js was not written. The fork map allowed to skip this module and nothing needs it. | docs/phase2_traffic.md 1 | Hayward later round | left out | The plan allowed to skip this file. Nothing needs it. |
-| A-440 | Most other aircraft in the films are plain stand-ins. Only the two film types had detailed models when the films were made; a business jet beside the taxi lane is a generic shape. The aircraft library that replaces them is in work elsewhere and does not change the films. | docs/phase3_video.md 10 and 11 | Hayward later round | left out | The films were made when only two detailed types existed, and you have them. The new types appear in the app. |
+| A-440 | Most other aircraft in the films are plain stand-ins. Only the two film types had detailed models when the films were made; a business jet beside the taxi lane is a generic shape. The aircraft library that replaces them is in work elsewhere and does not change the films. | docs/phase3_video.md 10 and 11 | Hayward later round | being worked on | queued: the new render of both films (V-067). All nine new types are in the app by then and stand in the background. |
 | A-441 | The pc12 project's flight deck for a camera inside. Second choice of row 6 G for all three projects; our app has no camera inside an aircraft. | docs/shared_parts/LIST.md row 6 G; sfo3d/docs/shared_parts/VOTES.md (SFO main branch) Votes 6 G | Hayward later round | left out | Our app has no camera inside an aircraft, and none is planned. |
 | A-442 | C172: outlines are our own construction laid on a drawing. constructed, no corner read from a picture: straight sides with a place on a 5 mm lattice and a slope in half degrees, corner radii, one arc, power laws, cubics between a few nodes with slopes, printed door sizes on printed frame stations; these few ... | tools/models/fleet/types/c172/facts.json row drawn | aircraft library F | left out | Drawings may not be copied. The file keeps only our own fitted numbers, by the rule of Q-051. The reviews search for readings in disguise (P-001). |
 | A-443 | C182: control lines of the body are our own construction laid on a drawing. constructed: control lines of the body as fair curves through a few design nodes (station, value on a 5 mm step, slope in half degrees), chosen so that they lie on the side, plan and front views of P7 and on pictures of the type; largest distance from them about 10 mm; the aircraft itself is met to about 30 mm | tools/models/fleet/types/c182/facts.json row lines | builders T1-T4 | left out | Drawings may not be copied. The file keeps only our own fitted numbers, by the rule of Q-051. The reviews search for readings in disguise (P-001). |
@@ -1202,6 +1203,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-045 | The films have no sound. Neither job asks for any; synthetic radio is ruled out. | wf_5435dd26-eb5 watch:P not checked; wf_b65901c7-3dc watch:S not checked | main session | left out | The project rules allow only real radio sound. Made-up radio is ruled out. |
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | being worked on | queued: the next render of a film. |
+| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, and the critical repairs are in. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the nine aircraft (A-011, A-018), then the Major rows that would show in the films. To look at first: V-001, A-012, A-013, R-005, R-006, and in the two film windows T-004, T-173, T-174. Then the rows that wait for a render: T-101, T-102, T-105, T-106, T-107, T-123, R-012, S-123, V-002, V-003, V-012 to V-016, V-020, V-021, V-024, V-026, V-030, V-066, A-440; and your answers to Q-008, Q-034, Q-035 if there are any by then. |
 
 ## Process and documents (X)
 

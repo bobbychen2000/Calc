@@ -199,7 +199,7 @@ maps 201, ground 120, multisampled targets 134, other targets 73, meshes 18) and
 table gives it); as the key of a table it passes, as intended. A build with the comments left in fails for three files.
 
 **What the classes change in the motion** (`tools/traffic/replay_engine.mjs`, the page's hour with types and with classes, everything else equal) [obs]: only the aircraft shown by
-class move differently, all others are the same to the sample. They are off by about 1 m on average, by up to some 70 m for a few seconds of a landing or a taxi run that was
+class move differently; every other aircraft stays within half a metre at every second and keeps its phase. They are off by about 1 m on average, by up to some 70 m for a few seconds of a landing or a taxi run that was
 rebuilt in a gap of the recording. 21 instead of 24 of the 112 strict gates fail. Start the engine with `node --import ./js/live/replay_classes.js`, else it does not know the classes.
 
 The first version failed the tap check: on slow frames the time between finger down and up was measured when the frame got round to it, not when it happened. It now uses the
