@@ -1,6 +1,6 @@
 # The one fix round after the review: things already seen by the main session
 
-The independent review adds to this list. Nothing here starts before the review is in; one round, one owner per part.
+The independent review adds to this list. The rows on the tug, the red boxes, the slab joints and the service road are being cured now (`96_small_fixes.md`); the fix round only looks at them again. Nothing here starts before the review is in; one round, one owner per part.
 
 | Seen in | What | Where to look |
 |---|---|---|

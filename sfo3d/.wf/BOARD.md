@@ -23,6 +23,8 @@ The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Ple
 | Bridge, traffic, smoke | `wf/scene-effects` | those three | finished; the 787 merged there is already in `wf/app-fixes` |
 | Arrival film | `wf/arrival` | shot list, music, titles | finished, waits; its render is started by the main session |
 | Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z, joined and checked for lost work, now paint and pictures; later small commits of the lanes are added at the end |
+| Small visible fixes | `wf/small-visual` | red boxes at the hold lines, slab joints, service road, push-back tug (`96_small_fixes.md`, lane A) | running in the cloud since 23 Dec 03:05Z |
+| Far roads | `wf/small-terrain` | the two failing terrain checks (`96_small_fixes.md`, lane B) | running since 23 Dec 03:05Z |
 | Review, renders | session branch | everything after the merge | waits |
 
 **Shared with Hongqiao and Hayward:** list agreed (`docs/shared_parts/`). Their engine generator, tips and wheels are taken as they are, not built again here.
