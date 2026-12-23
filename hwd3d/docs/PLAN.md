@@ -269,8 +269,8 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   - Go through it **at least once an hour while work runs, again before the web page is published, and again before phase 6 is called finished**.
   - A repair in a shared part that the other two projects also need is written down for them in `docs/shared_parts/`; their repairs are looked for there too.
   - A question that needs the owner's decision stands at the top of the next result.
-- **OD9 (2026-12-23, the web page stays the one full-quality version):** nothing has to be lighter for the iPhone. This confirms OD1 and OD2 for the page. *Three
-  things in the app touch it and wait for the owner's answer: the limit on graphics memory on phones and tablets (Q-013, W-011), the render scale that falls when
+- **OD9 (2026-12-23, the web page stays the one full-quality version):** nothing has to be lighter for the iPhone. This confirms OD1 and OD2 for the page. *(Two of the three points that follow were answered by OD14.) Three
+  things in the app touch it and waited for the owner's answer: the limit on graphics memory on phones and tablets (Q-013, W-011), the render scale that falls when
   the app runs slowly (Q-014), and the limit of 3.2 million drawn pixels on every device (Q-015).*
 - **OD10 (2026-12-23, pause):** only the SFO project works tonight, to save the shared weekly usage limit. Here, work that was running may finish. **No new task starts**, neither
   aircraft models nor airport details nor points of the list that nobody has started. Everything is committed and pushed, unfinished work included; `docs/OPEN_ITEMS.md` says what is
@@ -288,6 +288,10 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   The bar for films and page, in the owner's words: "make sure lighting and details are sick as hell". So the open rows on light, shadows, lamps, materials and airport details are part of that work
   wherever a viewer would notice them. **A full-size still of every shot is looked at first; no full render starts before light and details in those stills are really impressive.** The order of
   OD11, two aircraft types at a time and the stop at 90 % of the weekly limit stay.
+- **OD14 (2026-12-23, films in 4K, limits of the page):** both new films are rendered in **real 4K, 3840 x 2160**, not in 1080p and not scaled up from a smaller picture. Light, textures, shadows and small
+  details have to hold at that size, so the full-size stills are judged in 4K too. **Before the full render one short piece is tested in 4K, and the result says how much time and memory the
+  whole render would take.** The page is made for perfect rendering, not as a light version. Two of its limits are confirmed and stay: at most 3.2 million drawn pixels (Q-015) and the smaller
+  picture when it runs slowly (Q-014). The memory limit on phones and tablets (Q-013) was not named and keeps its default.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.

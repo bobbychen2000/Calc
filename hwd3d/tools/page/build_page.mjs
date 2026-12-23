@@ -3,7 +3,7 @@
 //   node tools/page/build_page.mjs [--out=out/page] [--pack=<hwd-pack/1 .json[.gz]>] [--window=weekend] [--all-models] [--keep-comments]
 //
 // What the host allows (docs/phase6_page.md section 1) decides the form: index.html is one complete document; js, css, json and images are
-// served, .glb / .bin / .gz are not; no other server may be asked; 32 MiB a file, 256 files a publish, 64 MiB in all.
+// served, .glb / .bin / .gz are not; no other server may be asked; 32 MiB a file; 256 files and 64 MiB in one publish.
 //  1. pack: tools/live/build_replay.py --pack <window> --flagged-types class (type-only) unless --pack names one; refused unless EVERY record is type-only, the types that
 //     only privacy-flagged aircraft flew are given as classes, and the lookahead is 120 s. The page's copy says "a Sunday in November 2026", carries no build date, no
 //     count of flagged aircraft and no pointer to the recording it was made from.
@@ -31,7 +31,7 @@ const opt = (k, d = null) => { const a = process.argv.find(x => x.startsWith('--
 const OUT = path.resolve(HWD, opt('out', 'out/page')), WORK = path.join(HWD, 'out/page_work'), REL = (f) => path.relative(HWD, f).split(path.sep).join('/');
 if (!REL(OUT).startsWith('out/')) throw new Error('--out must be under hwd3d/out/ (gitignored)');
 const PLAN = path.join(WORK, path.basename(OUT) === 'page' ? 'publish.json' : `publish_${path.basename(OUT)}.json`);
-const MIB = 1024 * 1024, LIMIT = { file: 32 * MIB, publishFiles: 256, publishBytes: 64 * MIB, total: 64 * MIB, dataUris: 100 }, PART = 3 * 768 * 1024;   // a part: 2.36 MB of data = 3.1 MB of text (a multiple of 3 bytes)
+const MIB = 1024 * 1024, LIMIT = { file: 32 * MIB, publishFiles: 256, publishBytes: 64 * MIB, dataUris: 100 }, PART = 3 * 768 * 1024;   // a part: 2.36 MB of data = 3.1 MB of text (a multiple of 3 bytes)
 const WHEN = { weekend: 'a Sunday from noon to 1 pm in November 2026', weekday: 'a Monday from 1 to 2 pm in November 2026' };
 const say = (...a) => console.log('[page]', ...a), mb = (b) => (b / 1e6).toFixed(2) + ' MB', files = new Map();   // published path -> { bytes, group }
 const put = (rel, data, group) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); files.set(rel, { bytes: fs.statSync(f).size, group }); };
@@ -142,7 +142,6 @@ async function main() {
     let text = s; if (bin) { if (bin[2] !== '1') continue; const b = Buffer.from(/'([^']*)'/.exec(s)[1], 'base64'); text = b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'); }   // (of a model: the readable part at its start)
     if (f === 'index.html') text = text.replace(`<meta name="${HOST_TAG}" `, '<meta '); const w = WORDS.exec(text); if (w) bad.push(`${f}: a working word of the project: "${text.slice(Math.max(0, w.index - 30), w.index + 40).replace(/\s+/g, ' ')}"`);
   }
-  if (total > LIMIT.total) bad.push(`${mb(total)} in all > ${mb(LIMIT.total)}`);
   const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8'), css = fs.readFileSync(path.join(OUT, 'live.css'), 'utf8'), n = (re) => (html.match(re) || []).length, vp = (/<meta name="viewport" content="([^"]*)"/.exec(html) || [])[1] || '', words = TITLE.split(/\s+/).length, sent = (SEARCH.match(/[.!?](\s|$)/g) || []).length;
   if (!html.startsWith('<!DOCTYPE html>') || n(/<html[ >]/g) !== 1 || n(/<head>/g) !== 1 || n(/<body>/g) !== 1 || !/<\/html>\s*$/.test(html)) bad.push('index.html must be one complete document that begins with <!DOCTYPE html>');
   if (words < 2 || words > 4 || !html.includes(`<title>${TITLE}</title>\n<meta name="${HOST_TAG}" content="`)) bad.push('index.html: a title of two to four words and the search text right after it'); if (SEARCH.length >= 600 || sent < 2 || sent > 4) bad.push(`the search text: ${SEARCH.length} characters, ${sent} sentences (under 600, two to four)`); if (n(new RegExp(`name="${HOST_TAG.split(':')[0]}:`, 'g')) !== 1) bad.push('index.html: only one tag for the host');
@@ -157,5 +156,6 @@ async function main() {
   const order = [...files.keys()].filter(f => f !== 'index.html').sort((a, b) => (files.get(a).group === 'aircraft models') - (files.get(b).group === 'aircraft models')), pub = []; let cur = null;
   for (const f of order) { const n = files.get(f).bytes; if (!cur || cur.files.length + 1 >= LIMIT.publishFiles || cur.bytes + n > LIMIT.publishBytes) pub.push(cur = { files: [], bytes: files.get('index.html').bytes }); cur.files.push(f); cur.bytes += n; }
   fs.writeFileSync(PLAN, JSON.stringify({ title: TITLE, root: OUT, page: 'index.html', total, publishes: pub, sizes: G }, null, 1)); say(`publish plan: ${pub.map((p, i) => `${i + 1}) index.html + ${p.files.length} files, ${mb(p.bytes)}`).join('  ')} -> ${REL(PLAN)}`);
+  if (pub.length > 1) say(`NOTE: ${pub.length} publishes, one after the other to the same address (never tried so far, docs/phase6_page.md section 7)`);
 }
 await main();

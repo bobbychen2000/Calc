@@ -220,7 +220,7 @@ renders a job from a frozen copy of the app (snapshot → scout → plan → ren
 layer alone, `tools/video/relayer.py` exchanges it on the finished frames and joins parts of several renders. Both films show the engine of round 7.
 
 **Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. 86 files, 30.6 MB; it opens after 0.9 MB. On
-phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (all three are questions for the owner); nothing else is reduced. Before publishing: the recheck, a build from the merged tree, a pass through the list. No real iPhone has opened it.
+phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (the last two confirmed by the owner, OD14; the first is still a question); nothing else is reduced. Before publishing: the recheck, a build from the merged tree, a pass through the list. No real iPhone has opened it.
 
 **Shared parts.** SFO (`sfo3d/`, `claude/sfo-live-3d-handoff-er667m`), Shanghai Hongqiao (`sha3d/`, `claude/sha-live-3d`) and Hayward share aircraft parts. No project's list wins by default: the three vote,
 and `docs/shared_parts/LIST.md` is the agreed list, the same file on all three branches. Each project works on its own branch and answers in its own `VOTES.md`. When you repair something the others also

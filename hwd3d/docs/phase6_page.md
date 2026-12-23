@@ -20,7 +20,7 @@ RELAY=none OUT=out/page_test/lowsun W=960 H=540 node livetest.mjs jobs/lowsun.mj
 | a `width=device-width` viewport, `viewport-fit=cover` only with `env(safe-area-inset-*)` padding | so; `live.css` keeps every bar inside the four safe areas |
 | js, css, json, csv, images, woff2 are served; `.glb`, `.bin`, `.gz` are not | every binary file is base64 in js modules (`export default '…'`), in parts of 2.4 MB (3.1 MB of text) |
 | no other server except script libraries | no library is used, no request leaves the page (counted in every test) |
-| 32 MiB a file, 256 files a publish, 64 MiB in all | checked; `out/page_work/publish.json` splits the publishes at 256 files |
+| 32 MiB a file; 256 files and 64 MiB in one publish | checked; `out/page_work/publish.json` splits what is more into several publishes |
 | every file is reviewed before outsiders can open the page: no file with several hundred `data:` addresses, no embedded archive or PDF | checked in every build |
 | each viewer has an own origin; `localStorage` may throw | every access is in try / catch; without a store the page only forgets its settings |
 | only a `#name` survives in the address | `#snapshot` and `#replay` choose the mode; the Settings sheet sets them, and goes to another quarter of the hour |
@@ -208,7 +208,8 @@ events' own times.
 ## 7. Publishing
 
 `out/page_work/publish.json` lists the publishes. With the present models one is enough: `index.html` as the page, `root: out/page`, every other file under its own path. The host
-takes 64 MiB in all, so the build fails above that; with more than 256 files the rest goes into further publishes to the same address, the models last (never tried, W-010).
+takes 256 files and 64 MiB in one publish. What is more goes into further publishes to the same address, the models last; until they are there those types are shown as
+stand-ins. The builder writes such a plan and says so, but publishing in parts has never been tried (W-010).
 
 ## 8. Not done, left open
 
