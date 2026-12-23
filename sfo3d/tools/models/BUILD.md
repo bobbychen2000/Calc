@@ -1,5 +1,7 @@
 # Building the aircraft models
 
+Needs numpy, scipy, Pillow and, for the paint, `pip install cairosvg`; the fonts (all SIL Open Font License) are fetched by `tools/liveries/fonts.py` into `refs/cache/fonts` at the first use.
+
 The files in `data/models` are built, not edited and not merged. When two branches change the Python, merge the Python and run
 
 ```bash

@@ -13274,8 +13274,110 @@
   "rec/adsbfi_20261222_12.jsonl.gz": {
    "class": "local",
    "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
-   "bytes": 588910,
-   "sha256": "cc291fdf8c955edc0e57dbe7057de83ab2af2efca53b75556d30182f239a5d0f"
+   "bytes": 759083,
+   "sha256": "3d49a00ff04ea3a3dca805344bef270b217fc615f11f696eb2070bef7887f59f"
+  },
+  "rec/adsbfi_20261222_13.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 1676601,
+   "sha256": "a0ee5c0cc0b9876ad565ead4c2726469e436ee5bd1625f618645f8f59525d4eb"
+  },
+  "rec/adsbfi_20261222_14.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 2663894,
+   "sha256": "ac628e8b9de94a76de03958d098e7dfe749cf56960e9cd21c9d42eb4adc86999"
+  },
+  "rec/adsbfi_20261222_15.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 5366383,
+   "sha256": "1eebe3a6e97ff9bbb546c5513e8ebecfea743b71221e2b143d015292936d8362"
+  },
+  "rec/adsbfi_20261222_16.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 9166052,
+   "sha256": "3193a2972268c1a3885228914ee625a1240f419c7763ca7e401ae1333ee7c460"
+  },
+  "rec/adsbfi_20261222_17.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 16008219,
+   "sha256": "2f3536ae61e98b21909a5c9df4691628c29bc099e6901350dc2e60b11aab4edf"
+  },
+  "rec/adsbfi_20261222_18.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 20075242,
+   "sha256": "d4b9eb70917e241c80fcb3d52fdc9cade32e7536377b7f15c9da44e89d7802f2"
+  },
+  "rec/adsbfi_20261222_19.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 20803490,
+   "sha256": "52dca01e78e7cbe86dae210de072ab6ac6802eed740ed43f3462018e72a48df0"
+  },
+  "rec/adsbfi_20261222_20.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 21680971,
+   "sha256": "e5c3ea73797f0bd8f65232f337bd786d14fa6ab8a6292282f511be0eeb13cd40"
+  },
+  "rec/adsbfi_20261222_21.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 19922474,
+   "sha256": "1f59c6525fd737e98abe131df4ce8c1e0202f8e612c7d163d988a15ab68c6ac5"
+  },
+  "rec/adsbfi_20261222_22.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 21183604,
+   "sha256": "31c261c8bc01d8460679d07d83f244a755f7e62423505cd94cb7cddf1b84f65a"
+  },
+  "rec/adsbfi_20261222_23.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 21778745,
+   "sha256": "423e2e41e2da43c53dde5c9519075059b5b35b0e1f3b5172d2c326568b8a92b2"
+  },
+  "rec/adsbfi_20261223_00.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 19195839,
+   "sha256": "5edc82c9477b5ee98e30cd7c02795efa736ea3db852763463d3368103109aba3"
+  },
+  "rec/adsbfi_20261223_01.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 15461045,
+   "sha256": "5886e89d2710595a5c6605b95c9c3c01818188ae42bd3593329a846a609c4932"
+  },
+  "rec/adsbfi_20261223_02.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 11812290,
+   "sha256": "a38770bbfe1706533f1977474f51d0b221439f4b7c86229c737dd320adae74f9"
+  },
+  "rec/adsbfi_20261223_03.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 9930924,
+   "sha256": "f330aac6f67b7ef33904bfc117d718282d23511b1a20dbd447d5272a89168aaa"
+  },
+  "rec/adsbfi_20261223_04.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 6822653,
+   "sha256": "4d71a747f3b60fd5e0ad67caa8b0cf65d68f268d85c3b1c1d3c41c115678af62"
+  },
+  "rec/adsbfi_20261223_05.jsonl.gz": {
+   "class": "local",
+   "why": "adsb.fi terms: personal non-commercial use, not to be licensed on",
+   "bytes": 7547563,
+   "sha256": "12a8cc863ea3a72034e7f9a3c61e242adec99522bd593a387e762627b8002ba9"
   },
   "rec/adsblol_20261104_17.jsonl.gz": {
    "class": "pack",
@@ -14330,8 +14432,110 @@
   "rec/adsblol_20261222_12.jsonl.gz": {
    "class": "pack",
    "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
-   "bytes": 84748,
-   "sha256": "9c7e60843174fffa6dcf61d250d9e3f224466aa93e0a9127e507ee1cda6800ea"
+   "bytes": 144508,
+   "sha256": "748ceae12a85aa2ae196af7e164367f8cd359513a1fad27eb9f3d11a7578d376"
+  },
+  "rec/adsblol_20261222_13.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 62892,
+   "sha256": "5cba4c43b24341c185ce47cdbdfcfd71cdf230a266d540d4789a1d7413b47abc"
+  },
+  "rec/adsblol_20261222_14.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 238259,
+   "sha256": "a3ab45da47d5c2a39cec6336925cd38bf363ba1220d10d03595c11267411e99c"
+  },
+  "rec/adsblol_20261222_15.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 7289,
+   "sha256": "4de007fca0469a06d8a6e3487cab585289bd81ff4ab7f9d58903e08b3d3d369a"
+  },
+  "rec/adsblol_20261222_16.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 2080511,
+   "sha256": "534882719dcda08d2b2dd82fa5c78b19e5a223393dda4ca4e1b8426451f142a7"
+  },
+  "rec/adsblol_20261222_17.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 2060717,
+   "sha256": "51dc7eda8f29876356156a0ba5d7ae1044cd9e6719c23c861e7185afb4e7d88d"
+  },
+  "rec/adsblol_20261222_18.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 2534,
+   "sha256": "ca947b35fd09b61c936a5e17b0a3c40f2e8d333b00fff3aa9cc9d009df61fb1e"
+  },
+  "rec/adsblol_20261222_19.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 14192,
+   "sha256": "3aac4c2a3702dfbb973f74cfdde16ef3ca4f0e16e49f48d090556d66b5eec9ac"
+  },
+  "rec/adsblol_20261222_20.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 14483,
+   "sha256": "8e05169acbb5b3f57dd4b8a4c7973983447cb14fa182c7ed3b8c0fb345ea810a"
+  },
+  "rec/adsblol_20261222_21.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 13053,
+   "sha256": "2c5eab0a67424ef11b0cae2b1ab7d09b6155d5d46fa8faba6dec6ddc4d06d08e"
+  },
+  "rec/adsblol_20261222_22.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 2540,
+   "sha256": "3e97a76f7d484dca69f682ab88c86d8dc5286824fa043b00a3415d34da6335a5"
+  },
+  "rec/adsblol_20261222_23.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 13802,
+   "sha256": "7ecf61c6cfe5662d7a35a87a9d65581f2ac0c43e52a0c923c6cbf388a15f9942"
+  },
+  "rec/adsblol_20261223_00.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 4393431,
+   "sha256": "9ee333c36a57ac58f8131a8d4e346ac083d115797ff75b7a39b26bc6c21db514"
+  },
+  "rec/adsblol_20261223_01.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 3602114,
+   "sha256": "ae993dd25c887f41b6739cd949f231aeefd3e197f2c0d277f72a19da96a94078"
+  },
+  "rec/adsblol_20261223_02.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 3336490,
+   "sha256": "09df18a2f305fa4305c933a07bc23483084cadbd2236c8e4ab2d9d8555dee633"
+  },
+  "rec/adsblol_20261223_03.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 1571304,
+   "sha256": "6c3aa1c6294fc9873fdba01285498026a188a1408dd48a8bce28f657a225177a"
+  },
+  "rec/adsblol_20261223_04.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 588474,
+   "sha256": "c3d66f12e8e991fe705bd98159c3aed43565f77f224c61e59d41b0ea8a7b2c00"
+  },
+  "rec/adsblol_20261223_05.jsonl.gz": {
+   "class": "pack",
+   "why": "ODbL (adsb.lol); trimmed copy in rec_pack/",
+   "bytes": 358597,
+   "sha256": "07e364fbf19a30a0b72a33018d2a12a787946f435afde1ca53f6b578c9c65874"
   },
   "rec/recorder.log": {
    "class": "local",
@@ -14363,8 +14567,8 @@
   "rec/relay_record.pid": {
    "class": "local",
    "why": "recorder state",
-   "bytes": 3,
-   "sha256": "677fe64a8ea7e98a420d129f1cf3d4d23a9f107e9fbe8d83efe95f093001cd54"
+   "bytes": 4,
+   "sha256": "8fe1d670096b67002f15c2a7d5d7879906687dbf1aec6f48f3539dac2f62826e"
   },
   "replay/reports.pkl": {
    "class": "local",

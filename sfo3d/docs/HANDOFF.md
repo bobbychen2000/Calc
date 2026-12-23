@@ -209,3 +209,15 @@ Reference repositories: `adsblol/api` (3c969c8), `adsbfi/opendata` (9fe1c9a), `w
 - The Cowork sandbox had no general internet: only `git clone` from github.com, plus WebSearch/WebFetch. On your machine you can reach the data sources directly.
 - The Linux sandbox rendered with Mesa llvmpipe, so use `SOFTGL=1` there. A laptop with a GPU renders far faster.
 - `tools/sat` reads the screenshots from `tools/sat/screens/` or `$SFO_SCREENS`, and writes to `tools/sat/work/` or `$SFO_SATWORK`. The re-encoded JPEG screenshots reproduce `data/sfo_stands.json` byte for byte (verified).
+
+### After every restart of the machine (cloud container)
+
+Nothing of this starts by itself; anything gitignored is gone when the container was replaced.
+
+1. Recorder of the live flight data (`refs/cache/rec/`, one file per hour), from `sfo3d/`:
+   `setsid nohup python3 sfo_live_server.py --record refs/cache/rec --quiet > rec.log 2>&1 < /dev/null &`
+2. Watchdog that ends a frozen render (`DIR` holds `render.lock`, see `RENDER_LOCK` in `tools/trailer/takeoff/browser.mjs`):
+   `setsid nohup python3 tools/trailer/watchdog.py DIR > /dev/null 2>&1 < /dev/null &`
+3. Back the recordings up now and then: `touch refs/cache/rec_pack/*.xz; python3 tools/cache/sync.py`, then commit `refs/cache/rec_pack` and `refs/MANIFEST.json`.
+   The script also stages copies of workflow logs (`.wf/journals`): read them before committing, they can hold names that do not belong in a public repository.
+4. The paint of the airplanes (`tools/liveries/`, `tools/models/hero_787.py`) needs `pip install cairosvg`; the fonts are fetched from Google Fonts by `tools/liveries/fonts.py` at the first use.
