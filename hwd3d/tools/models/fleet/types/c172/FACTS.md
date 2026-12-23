@@ -5,11 +5,14 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - How the tables of `params.py` that are tagged inf came about:
-  - *control lines of the body* (`lines`): readings of the levelled side view and the plan view of P1 in local files; fair curves through them; the curves sampled again at round stations.
+  - *control lines of the body* (`lines`): constructions: each line is a cubic between a few design nodes with a value and a slope in half degrees (14 nodes for the crown with its two creases, 10 or 11 for keel, half breadth and widest line). The nodes were chosen so that the body looks
+    like the views of P1; no table of readings stands behind them in this repository.
   - *outlines* (`drawn`: doors, side and rear windows, the windshield's lower edge, cowl joints, dorsal fin, rudder foot, fin, wheel fairings, inlets): constructions with few numbers, written out in `params.py`: straight sides (a place on a 5 mm lattice, a
     slope in half degrees), corner radii, an arc, power laws, cubics between a few nodes with slopes. Both doors are the printed openings hung on the printed frames. The numbers were chosen, partly by a search, so that the construction lies on the side view of P1.
     Measured there (over the 4 mm width of the drawn line): doors, side and rear windows and cowl joints within 5 mm, fin and dorsal fin within 2 mm, rudder foot and wheel fairings within 10 mm, the windshield's edge at the door
     post within 13 mm; its lower edge is farther off, section 7. No corner of an outline is a point read from the picture.
+  - *tailplane* (`stab_plan`): the last rib follows from the printed tail span less a moulded tip of 112 mm, the sections are printed (N1). No source prints its chords or the place of the hinge: hinge line and chords
+    (735 + 555 mm at the centre, 430 + 330 mm at the last rib, ahead of + behind the hinge) are our own straight taper on a 5 mm lattice, chosen to look like the side view of P1.
   - *wing planform* (`wing_plan`): chords, breaks and place computed from printed figures (section 3); the moulded tip fills the rest of the printed span.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and pictures of P1 and rounded to 5 mm.
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)). Fitted to a picture, the tables carry its errors: section 7.
@@ -54,7 +57,7 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
 | Wing section | "NACA 2412", N1 Table I; U1 | obs |
 | Wing chords | "MAC 58.8 inches; Leading edge of MAC 25.9 inches aft of datum", T1 p. 30; "Root chord 25.02 (9.85), Tip chord 17.39 (6.85)" cm (in.) of the scale model, N1 Table I | obs. The model's planform is computed from them [inf]: constant chord out to rib 100.50, straight taper to rib 208.00, quarter-chord line straight: root 1.612 m, tip 1.121 m, area 172.7 sq ft against the printed 174 |
 | Incidence and twist | +1.5 deg from the root to the strut station, washout to -1.5 deg at the tip rib: "Root 1.5, Tip -1.5", N1; "Wings have no twist from the root to the lift strut station", S1 p. 18-2 | obs (N1 for the model, S1 for 1977-86); 1996-on aeroplanes print 3 deg 37' washout |
-| Dihedral | "1.7 deg along the quarter chord", N1 Table I ("Dihedral at 0.25 c along top surface") | obs, for the model |
+| Dihedral | "1.7 deg along the quarter chord", N1 Table I ("Dihedral at 0.25 c along top surface") | obs, for the scale model. Drawn as worded: the upper side rises 1.7 deg; where the chord shrinks the chord line rises more, 39 mm over the outer panel |
 | Tail sections | root "NACA 0009", tip "NACA 0006", stabiliser and fin, N1 Table I | obs |
 | Tailplane incidence | -3.5 deg, no twist, N1; S1 p. 18-2 | obs |
 | Wing rib stations (in) | "39.00, 57.12, 71.37, 85.87, 100.50, 118.00, 136.00, 154.00, 172.00, 190.00", also 23.62 and 208.00, S1 Fig. 1-2 | obs |
@@ -112,7 +115,8 @@ The card of the app says that the 172S is drawn.
 | Height 2.72 / 2.357 m | parked height; section 2 |
 | Tailplane, fore and aft: in the side view of P1 the model's leading and trailing edges lie on the drawn ones within 1 in; in its plan view both lie about 43 mm further aft than drawn, while the hinge line fits | the side view is followed. Foreshortening of the plan view explains about half of it [inf]: the two views contradict each other by the rest |
 | Cowl joint behind the nose bowl | a straight line leaning back downward (9 deg from the vertical), as in the side view |
-| Hull beside the windshield: a section of the model has one arch, the aeroplane a flat deck beside an arched pane, so the hull's shoulder and with it the lower edge of the glass stand too high there | a compromise [inf]: 16-29 mm above the drawn edge between x 1.51 and 1.60 m (27-54 mm before), 10 mm at 1.65, 3 mm from 1.70 aft. A search found shapes within 10 mm, but only with a dip of 7 cm in the deck ahead of the glass, which is worse to look at |
+| Hull beside the windshield: a section of the model has one arch, the aeroplane a flat deck beside an arched pane, so the hull's shoulder stands too high there | a compromise [inf]: the shoulder stays; the lower edge of the glass is laid lower over it, so that it falls from the middle outward as on the aeroplane (23 mm lower than before at x 1.60 m) |
+| Wing, fore and aft: with the spinner tips of model and plan view of P1 laid together, the built leading edge lies 22-30 mm and the trailing edge 34-42 mm aft of the drawn ones | the printed figures are followed (leading edge and length of the mean chord, T1); the drawing contradicts them by the rest |
 | Height of the wing root over the cabin: two views of the type differ by 40 mm | the middle: the wing's upper side 1.89 m above the main-tyre contact at the root (level), dihedral as printed [inf] |
 
 ## 8. Privacy
