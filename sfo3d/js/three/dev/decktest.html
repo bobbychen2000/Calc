@@ -51,7 +51,16 @@ try {
     setLightViewer(crec.pos, 2 * Math.tan(crec.fov / 2) / innerHeight);      // the lens, as the app tells it: how far the clear glass reaches
     const t0 = performance.now(); let i = 0; for (; i < (o.frames || 40); i++) {
       const tr = E.traaNode; if (i < 4 && tr && tr._historyRenderTarget) tr._historyRenderTarget.setSize(8, 8);      // a new picture: nothing of the last one in the anti-aliasing's memory (it is filled from the picture before)
-      AR.sync([ac], [c.x, c.y, c.z]); E.setCamera(crec, innerWidth, innerHeight); E.render(); await new Promise(q => setTimeout(q, 20)); if (i > 9 && !(ac.liveryPending && ac.liveryPending()) && performance.now() - t0 > (o.wait ?? 300)) break; }
+      AR.sync([ac], [c.x, c.y, c.z]); E.setCamera(crec, innerWidth, innerHeight); r._nodes.nodeFrame.update();   // (three counts frames with the browser's animation frames only: a picture between two of them would never reach the anti-aliasing)
+      E.render(); await new Promise(q => setTimeout(q, 20)); if (i > 9 && !(ac.liveryPending && ac.liveryPending()) && performance.now() - t0 > (o.wait ?? 300)) break; }
+    // copies: n: the mean of n pictures, each with its own part of a pixel shifted and nothing of the one before (as the film averages its copies): n times the work of one frame,
+    // where the anti-aliasing's memory needs some 60 frames
+    let A = window.hlMean; if (A) A.style.display = 'none';
+    if (o.copies) {
+      const cv = r.domElement, tr = E.traaNode; if (!A) { A = window.hlMean = document.createElement('canvas'); A.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9'; document.body.append(A); } A.width = cv.width; A.height = cv.height; const g2 = A.getContext('2d'); if (tr) tr._jitterIndex = 0;
+      for (let k = 0; k < o.copies; k++) { if (tr) tr._historyRenderTarget.setSize(8, 8); AR.sync([ac], [c.x, c.y, c.z]); E.setCamera(crec, innerWidth, innerHeight); r._nodes.nodeFrame.update(); E.render(); g2.globalAlpha = 1 / (k + 1); g2.drawImage(cv, 0, 0); await new Promise(q => setTimeout(q, 5)); }
+      A.style.display = 'block';
+    }
     const e = AR.entries.get(ac); return { real: !!(e.real && e.real.visible), deck: !!(e.deck && e.deck.glass.visible), count: ac.model.deck && ac.model.deck.count, notes: ac.model.deck && ac.model.deck.notes, dims: ac.model.dims.L, scale: ac.T.L / ac.model.dims.L, frames: i, panes: outline(ac.model.deck, M, crec) };
   } };
   out.ok = true;
