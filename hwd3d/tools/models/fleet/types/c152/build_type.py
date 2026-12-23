@@ -233,6 +233,11 @@ def rung_wall(rudder):
         if np.median(w[:, 2]) > 0:
             F = F[:, ::-1]
         rudder.meshes[i] = (Mesh(P, F, np.vstack([N, N])), mat)
+        for g, q in ((1, side[0]), (-1, side[1])):                                           # a lip 4 mm up inside each skin, against a slit between the two in the coarser levels
+            U = np.vstack([q - [0, 0.0002 * g, 0.0005], q + [0, -0.0006 * g, 0.004]])
+            L = np.vstack([np.stack([k, k + 1, n + k], 1), np.stack([k + 1, n + k + 1, n + k], 1)])
+            w = np.cross(U[L[:, 1]] - U[L[:, 0]], U[L[:, 2]] - U[L[:, 0]])
+            rudder.add(Mesh(U, L if np.median(w[:, 1]) * g > 0 else L[:, ::-1], np.tile([0.0, g, 0.0], (2 * n, 1))), mat)
         done += 1
     if done != 1:
         raise ValueError(f"rung_wall: {done} walls found, 1 expected")
