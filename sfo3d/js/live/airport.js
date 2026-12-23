@@ -391,9 +391,10 @@ export function paintAirportMapReal(data, gates, res = APT_RECT.res, details = n
     airsidePaths(true);
   });
   const wear = layer(() => {
-    // tyre and oil wear on the surveyed stands: nose-gear track along the lead-in line, stains under the main gear
+    // tyre and oil wear on the surveyed stands: nose-gear track along the lead-in line, stains under the main gear (the track ends just behind them: the
+    // painted line is straight to there; drawn on over the whole stand and 25 m more it lay on the open ramp like the shadow of a mast)
     gates.filter(g => g.bridge).forEach(g => {
-      cx.globalAlpha = 0.35; lineST([g.nose, [g.nose[0] - g.dir[0] * (g.len + 25), g.nose[1] - g.dir[1] * (g.len + 25)]], 2.5);
+      cx.globalAlpha = 0.35; lineST([g.nose, [g.nose[0] - g.dir[0] * g.len * 0.5, g.nose[1] - g.dir[1] * g.len * 0.5]], 2.5);
       const n = [-g.dir[1], g.dir[0]]; const ex = g.wide ? 5.5 : 3.8; const c = [g.nose[0] - g.dir[0] * g.len * 0.42, g.nose[1] - g.dir[1] * g.len * 0.42];
       cx.globalAlpha = 0.5;
       for (const sg of [-1, 1]) { const q = P(c[0] + n[0] * ex * sg, c[1] + n[1] * ex * sg); cx.beginPath(); cx.ellipse(q[0], q[1], 2.2 / res, 2.2 / res, 0, 0, 7); cx.fill(); }

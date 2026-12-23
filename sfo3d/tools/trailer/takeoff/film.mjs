@@ -153,10 +153,10 @@ async function session(L, chunks, still) {
     let last = null; for (const c of chunks) {
       // (the buildings of the shots before stay loaded: with little memory left the next shot gets its own session)
       if (last && last !== c.shot && memMB() < MEM_SHOT_MB) { log(`${Math.round(memMB())} MB free, ${ownMB()} MB used here: ${c.shot} is left to a new session`); code = 4; break; } last = c.shot;
-      const s = L.shots.find(q => q.id === c.shot), F = s.F, tc = Date.now(); const ev = evOf(L, s); const subs = (i) => F[i].S.map((sec, j) => ({ sec, ctr: F[i].c + j }));
+      const s = L.shots.find(q => q.id === c.shot), F = s.F, tc = Date.now(); const ev = evOf(L, s); const subs = (i) => F[i].S.map((sec, j, l) => ({ sec, ctr: F[i].c + j, sub: l.length < 2 ? null : [j, l.length, (CAM.timeAt(s, l[l.length - 1]) - CAM.timeAt(s, l[0])) * l.length / (l.length - 1), i] }));
       // the renders before the first output frame: the real previous ones, or the first frame standing still at a cut
       let pre = []; for (let i = c.a - 1; i >= 0 && pre.length < PREROLL; i--) pre = subs(i).concat(pre); pre = pre.slice(-PREROLL); if (!pre.length) pre = Array.from({ length: PREROLL }, (_, j) => ({ sec: F[0].S[0], ctr: F[0].c - PREROLL + j }));
-      const spec = (q, skip) => { const k = cam(s, q.sec); return { T: k.T, cam: k.rec, ctr: q.ctr, skip }; }; const first = spec(pre[0], true);
+      const spec = (q, skip) => { const k = cam(s, q.sec); return { T: k.T, cam: k.rec, ctr: q.ctr, skip, sub: q.sub || null }; }; const first = spec(pre[0], true);
       // the detailed models of every building the shot shows (they load while the traffic is simulated)
       let nearE = null; const nearP = pg.evaluate(([id, l]) => SFOFilm.detail(id, l), [s.id, shotCams(P, L, s, W / H)]).catch(e => { nearE = e; }); const r0 = await pg.evaluate(T => SFOFilm.simTo(T), first.T); const tn = Date.now(), dt = await nearP; if (nearE) throw nearE; log(`simulated to T ${first.T.toFixed(1)} in ${(r0.ms / 1000).toFixed(0)} s, building models ${((Date.now() - tn) / 1000).toFixed(0)} s more, mem ${Math.round(memMB())} MB; in the picture`, JSON.stringify(dt)); let envT = null; const light = async (i) => { const t = CAM.envTime(s, i / L.fps); if (t !== envT) await pg.evaluate(([l, e, t]) => SFOFilm.light(l, e, t), [s.light || null, ev, envT = t]); }; await light(c.a);
       if (!big) { await pg.evaluate((q) => { SFOFilm.draw(q.T, q.cam, q.ctr); }, first); }

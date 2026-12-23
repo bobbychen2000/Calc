@@ -87,7 +87,7 @@
     F.X = await import('/js/env/atmo/exposure.js'); F.L = await import('/js/env/aircraft_lights.js'); F.G = await import('/js/live/stats.js');
     if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
     const b = S.R.b3d; if (b && b._nearUpdate) { b._nearUpdate = () => { }; b._setLod = () => { }; }   // (which files are in and which level is drawn is settled once per shot: F.detail)
-    const ac = S.R.acr; if (ac) { const gf = ac.geometryFor.bind(ac); ac.geometryFor = (M) => mend(gf(M)); const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); }; }
+    const ac = S.R.acr; if (ac) { const gf = ac.geometryFor.bind(ac); ac.geometryFor = (M) => mend(gf(M)); const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); fanBlur(ac, a); }; }
     // three.js leaves out, without a word, whatever has no finished shader program yet: every draw counts them
     const PL = S.R.engine.renderer._pipelines, ir = PL.isReady.bind(PL); PL.isReady = (o) => { const r = ir(o); if (!r) F.left++; return r; };
     return { delay: D / 1000, T0: tOf(0), scene_s: +((w1 - w0) / 1000).toFixed(1), buildings_s: +((Real.perf() - w1) / 1000).toFixed(1), not_ready: [...n1, ...n2] };
@@ -124,11 +124,21 @@
   // before the first frame, four chunks of black pictures were written as done).
   F.alive = () => { const r = S.R.engine.renderer, gl = r.backend.gl; if (r._isDeviceLost || !gl || gl.isContextLost()) throw new Error('WebGL context lost'); };
   // one draw at film time T with camera c = {pos, target, fov (rad), near, far, shadowSplits, up}; ctr = global frame number
-  F.draw = (T, c, ctr, hexes) => {
+  // Fans in the exposure of a picture (sub = [which, of how many sub-frames, seconds of the exposure, picture]): at take-off power 15 blades pass a point while
+  // the shutter is open, and the few sub-frames fell on nearly the same place between two blades: a fan of standing blades with fine lines in them. Where at
+  // least one whole blade passes, the sub-frames share the gap between two blades evenly, the next picture's in the middle of this one's. Whole blades (the
+  // spiral on the spinner) stay as turned. A slower fan is left alone.
+  const BLADES = { b77w: 22, b772: 22, b788: 18, a359: 22 }, REV = 2355 / 60;   // (GE90, GEnx-1B, Trent XWB; the round engines bring theirs; REV as in js/anim/wheelspin.js)
+  function fanBlur(acr, a) {
+    const q = F.sub, e = acr.entries.get(a); if (!q || q[1] < 2 || !e || !e.real || !e.real.visible || a.fanP === undefined) return; const tr = S.traffic.tracks.get(a.id), M = a.model; if (!tr || !M) return;
+    const Z = (M.fans && M.fans[0] && M.fans[0].blades) || BLADES[M.key]; if (!Z) return;
+    for (const [u, n1] of [['fanP', tr.disp.n1P], ['fanS', tr.disp.n1S]]) if (n1 * REV * q[2] * Z > 1) e.U[u] = ((Math.round(a[u] * Z) + (q[0] + 0.5 + (q[3] & 1) * 0.5) / q[1]) / Z) % 1;
+  }
+  F.draw = (T, c, ctr, hexes, sub) => {
     const E = S.R.engine; if (E) F.alive(); if (tOf(k) < T || tOf(k - 1) > T + 1e-6) throw new Error('draw outside the grid interval: ' + T);
     // (every draw is one second of wall clock to the renderer: its lamp ramp and its registration uploads, at most two a
     // second, are then done on the first frame that needs them, in every session)
-    vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
+    vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c; F.sub = sub || null;
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
     if (!F.noGpu) F.left = 0;
@@ -167,9 +177,12 @@
     const gl = S.R.engine.renderer.backend.gl; for (;;) { F.alive(); const q = gl.clientWaitSync(p.sync, 0, 0); if (q === gl.ALREADY_SIGNALED || q === gl.CONDITION_SATISFIED) break; if (q === gl.WAIT_FAILED) throw new Error('the picture did not come'); await sleep(4); }
     gl.deleteSync(p.sync); p.sync = null; packed(gl, p.b, () => gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, p.px)); return p.px;
   };
-  // As a Blob: a plain body goes through the debugging protocol as text (0.7 s for a 1440p picture instead of 0.05). The browser keeps a Blob until the
-  // garbage collector finds it, so that is called after every 400 MB.
-  let blobs = 0; F.send = (url, px) => { blobs += px.length; if (blobs > 4e8) { blobs = 0; F.gc(); } return Real.fetch(url, { method: 'POST', body: new Blob([px]) }); };
+  // As a Blob: a plain body goes through the debugging protocol as text (0.7 s for a 1440p picture instead of 0.05). The browser never lets go of a Blob
+  // this page has sent, whatever the garbage collector does (14 MB a sub-frame at 1440p: 1.2 GB after twenty pictures, measured 23 Dec), but it does when the
+  // worker that sent it ends: so a worker sends them, a new one after every eight. The pixels travel to it and back without a copy.
+  const POST = URL.createObjectURL(new Blob([`onmessage = async (e) => { const { url, px } = e.data; let r; try { const a = await fetch(url, { method: 'POST', body: new Blob([px]) }); r = { ok: a.ok, status: a.status, text: await a.text() }; } catch (x) { r = { ok: false, status: 0, text: String(x) }; } postMessage({ ...r, px }, [px.buffer]); }`], { type: 'text/javascript' }));
+  let post = null, posted = 0; F.send = (url, px) => { if (!post || posted >= 8) { if (post) post.terminate(); post = new Worker(POST); posted = 0; } posted++; const w = post;
+    return new Promise((ok, no) => { w.onmessage = (e) => ok(e.data); w.onerror = (e) => no(new Error('frame upload: ' + (e.message || 'the worker failed'))); w.postMessage({ url: new URL(url, location.href).href, px }, [px.buffer]); }); };
   // The canvas is hidden meanwhile: the browser would put every picture on its own (virtual) screen, a copy nobody looks at.
   // Aircraft come and go during a shot: before an output frame it is put together without the graphics processor, and if that asked for a
   // model, a livery or a texture, the draw waits for it (once: what is loaded stays). This dry run is made for the frame's last sub-frame,
@@ -180,14 +193,14 @@
   };
   // The sub-frames of one output frame. With `url` their pictures are sent there in order, each with the address of the frame (&f=): the last
   // one is still on its way when this returns, and arrives during the next call or F.flush().
-  let late = null; const deliver = async (p, url) => { const px = await F.fetch(p); const a = await F.send(url + '&w=' + p.w + '&h=' + p.h, px); p.busy = false; if (!a.ok) throw new Error('frame upload ' + a.status + ' ' + await a.text()); };
+  let late = null; const deliver = async (p, url) => { const px = await F.fetch(p); const a = await F.send(url + '&w=' + p.w + '&h=' + p.h, px); p.px = a.px; p.busy = false; if (!a.ok) throw new Error('frame upload ' + a.status + ' ' + a.text); };
   F.drain = async () => { const gl = S.R.engine.renderer.backend.gl, q = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.clientWaitSync(q, 0, 0) === gl.TIMEOUT_EXPIRED && !gl.isContextLost()) await sleep(4); gl.deleteSync(q); };
   F.flush = async () => { const q = late; late = null; if (q) await deliver(...q); };
   F.shoot = async (list, hexes, url) => {
     const out = [], end = list[list.length - 1]; S.R.engine.renderer.domElement.style.visibility = 'hidden';
     for (const s of list) {
       const t0 = Real.perf(), g = await F.simTo(s.T); let wait = 0; if (s === list[0] || g.n || F.busy().length) wait = Math.round(await F.ready({ ...end, T: Math.min(end.T, g.T) })); const t1 = Real.perf();
-      const p = F.draw(s.T, s.cam, s.ctr, hexes), t2 = Real.perf(); let t3 = t2;
+      const p = F.draw(s.T, s.cam, s.ctr, hexes, s.sub), t2 = Real.perf(); let t3 = t2;
       if (url && !s.skip) { const r = F.read(); await F.flush(); late = [r, url]; t3 = Real.perf(); }
       if (url && !s.skip && F.left) throw new Error(F.left + ' objects without a finished shader program at T ' + s.T.toFixed(2));
       out.push({ T: s.T, pose: p, left: F.left, wait, cost: F.cost(), ms: [t1 - t0, t2 - t1, t3 - t2].map(v => Math.round(v)) });
@@ -256,11 +269,13 @@
   // whose vertices are merged on a grid of at most 0.4 px looks the same: grids of 8 cm, 16 cm ... 1.3 m, chosen by the size of a pixel at
   // the aircraft's nearest point, so by pose and camera only. Corners that lie on one place and face the same way stay on one place (no
   // cracks between materials or along texture seams); texture, normal and zone come from a real corner of the same neighbourhood.
+  // (kept by shape, not by the model's name: the 737-700, -800, -900 and MAX are all 'b738' with bodies of their own, and by name they pushed each other out in
+  // every draw: 40 MB of new shapes a draw, never freed, and the render machines ran out of memory after one to twenty pictures)
   const thinned = new Map(), CELL = 0.08;
   function thin(acr, a, cam) {
     const e = acr.entries.get(a), c = F.cam; if (!e || !e.real || !e.real.visible || !c) return; const M = a.model, full = acr.geometryFor(M), k = a.T.L / M.dims.L;
     const d = Math.max(1, Math.hypot(cam[0] - a.pos[0], cam[1] - a.pos[1], cam[2] - a.pos[2]) - a.T.L * 0.6), px = S.R.H / 2 / Math.tan(c.fov / 2) / d; const L = F.fullModels ? -1 : Math.min(4, Math.floor(Math.log2(0.4 / px / CELL)));
-    if (L < 0) { e.real.geometry = full; return; } const key = M.key + ':' + L; let g = thinned.get(key); if (!g || g.from !== full) { g = { from: full, geo: merge(full, CELL * 2 ** L / k) }; thinned.set(key, g); } e.real.geometry = g.geo;
+    if (L < 0) { e.real.geometry = full; return; } const key = full.uuid + ':' + L + ':' + k.toFixed(4); let g = thinned.get(key); if (!g) { g = { name: M.key + ':' + L, from: full, geo: merge(full, CELL * 2 ** L / k) }; thinned.set(key, g); } e.real.geometry = g.geo;
   }
   function merge(G, cell) {
     const P = G.attributes.position.array, N = G.attributes.normal, X = G.attributes.extra, U = G.attributes.uv, ix = G.index.array, n = P.length / 3; const at = new Map(), pid = new Int32Array(n), Q = new Float32Array(P.length); const n3 = (i) => (Math.round(N.getX(i)) + 1) * 9 + (Math.round(N.getY(i)) + 1) * 3 + Math.round(N.getZ(i)) + 1;
@@ -272,7 +287,7 @@
       for (let t = r.start; t < r.start + r.count; t += 3) { const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]]; if (pid[a] === pid[b] || pid[b] === pid[c] || pid[a] === pid[c]) continue; out.push(of(a), of(b), of(c)); } g.addGroup(first, out.length - first, r.materialIndex); }
     g.setIndex(new A(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1)); g.boundingSphere = G.boundingSphere; g.boundingBox = G.boundingBox; return g;
   }
-  F.thinned = () => Object.fromEntries([...thinned].map(([k, g]) => [k, [g.geo.index.count / 3, g.from.index.count / 3]]));
+  F.thinned = () => Object.fromEntries([...thinned].map(([k, g]) => [g.name + ' ' + k.slice(0, 4), [g.geo.index.count / 3, g.from.index.count / 3]]));
   // every building in the picture still there in detail? (asked at the end of every chunk)
   F.coarse = () => { const b = S.R.b3d; if (!b || b.mode !== 'near' || !seen) return []; return [...seen.groups.filter(g => b.kind[g] !== 'full'), ...seen.units.filter(n => !b.units[n] || !b.lsBox.visible)]; };
   // decoded images live in the graphics process until the garbage collector finds their owners: some 4 GB while the building files load
