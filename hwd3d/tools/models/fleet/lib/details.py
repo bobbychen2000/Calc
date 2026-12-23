@@ -805,7 +805,7 @@ def strobe(p, n, kind, r=0.018, h=0.02, src=""):
 
 
 def nav_lamp(p, n, kind, r=0.020, h=0.022, teardrop=0.0, src="", aft=(1.0, 0.0, 0.0)):
-    """Position lamp: 'navR' green, 'navL' red, 'tail' white (the colour follows the kind); teardrop = length of a streamlined housing (m) or 0.  -> Bag with the anchor"""
+    """Position lamp: 'navR' green, 'navL' red, 'tail' (or 'tailR' and 'tailL', one at each wing tip) white (the colour follows the kind); teardrop = length of a streamlined housing (m) or 0.  -> Bag with the anchor"""
     a, l, k = axes_of(n, aft)
     p = A(p)
     colour = {"navR": "green", "navL": "red"}.get(kind, "white")
