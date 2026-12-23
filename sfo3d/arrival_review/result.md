@@ -3,6 +3,18 @@
 United 900, Boeing 787-9 N71112 (hex a9825a), London Heathrow to San Francisco, 8 November 2026. Branch `wf/arrival`, folder
 `sfo3d/tools/trailer/takeoff/arrival/`. The film is not rendered: it **waits for the rebuilt 787** (next section).
 
+## Preview `film-a1p` is nearly standing still: memory (23 December 2026, 09:55 UTC)
+
+Read from the pushed parts with `farm.mjs list` and `status` (d5c22ad2); nothing was started or changed.
+
+- 1615 of 1944 frames are there. Machines 2, 3, 4, 5, 6, 8 and 9 have finished their share. Missing: machine 1 177 frames (`pilots` 37-79, `taxi_lapse` 46-83, `dock`),
+  machine 10 139 (`terminals` 63-71, `hold` 0-45, `turnin`), machine 7 13 (`round_g` 28-40).
+- **Cause:** in `pilots`, `terminals`, `round_g` and `sister` nearly every session ends with `"stop": "memory ..."`, e.g. `pilots_0035_0035.json`: 3186 MB, floor `MEM_FLOOR_MB` 3200,
+  own processes 13128 MB. It then has one to a few frames, and a new session costs about 6 minutes.
+- Pace of the last seven pushes: machine 1 6.6 frames an hour, machine 7 12, machine 10 33. At that pace machine 1 needs about a day; the plan said 0.6 h for the whole share.
+- The idle machines could take the rest of machines 1 and 10. **The final render meets the same limit in the same shots**, at 2560x1440, so the memory these shots need is worth
+  bringing down before it starts. Only lowering the floor looks risky: the containers allow about 13.7 GB.
+
 ## For the merge, before the United textures are baked (23 December 2026, 00:40 UTC)
 
 **The next bake on `wf/scene` turns the 777-300ER's wing tips blue again.** Tried at 6b03eea5 in a copy: `build.py UAL --models b77w` gives blue tips (0, 50, 161);
