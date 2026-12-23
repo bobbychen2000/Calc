@@ -7,6 +7,10 @@ and promises is being put together and replaces the short state notes here. The 
 
 **Gate:** no final film before `python3 tools/trailer/check_merged.py` says "ready to film" on the frozen scene (built into `farm.mjs pack`). At 23 Dec 05:32Z: 24 of 24, `wf/join` 5cbb9038.
 
+
+**The one list to start from after the limit resets (25 Dec 2026, 11:00Z): `docs/KNOWN_FLAWS.md`.** It holds every flaw, untested
+point and open licence point of the closing result; the tables below keep the reasons. Nothing is being repaired now.
+
 ## From the neighbours' engines (`wf/neighbours` f34322ed, `neighbour_review/result.md`)
 | Item | State | Who, where, why |
 |---|---|---|

@@ -29,7 +29,7 @@ class Parts(io.RawIOBase):
     def next(self):
         if self.cur is not None: self.info[-1]['sha256'] = self.h.hexdigest(); self.cur = None
         if not self.urls: return False
-        u = self.urls.pop(0); self.cur = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'sfo-live-3d-tools/1.0'}), timeout=120)
+        u = self.urls.pop(0); self.cur = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'flight-map-tools/1.0'}), timeout=120)
         self.h = hashlib.sha256(); self.info.append({'url': u, 'bytes': 0, 'length': int(self.cur.headers.get('Content-Length') or 0)}); return True
     def readable(self): return True
     def readinto(self, b):

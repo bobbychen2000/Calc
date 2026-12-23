@@ -852,6 +852,7 @@ dispositions: `docs/requests/realtime_closeout.md`, "Round 3". Every change carr
     `jobs/extract2d.mjs` (threshold bar, `solids()`, upper-deck bridges, per-bridge fields, retired pavement),
     `tools/live/gatecheck.py` (business-jet spans from fit.js `BIZ`). Realtime-17 (snapshot licence) is the owner's:
     `tools/live/build_snapshot.py` writes an adsb.lol-only candidate to `out/live/` and leaves `data/snapshot.js` alone.
+    (Since 23 Dec 2026 `data/snapshot.js` itself is adsb.lol-only: `--globe`, docs/ATTRIBUTION.md.)
 13. **Static requests R4.1** (`docs/requests/static_closeout.md`): `typesOkHas` refuses the stand's `typesOkUnsafe` members
     (F20: A319 / A19N / A20N / B736 / B737 / B37M) before the family-dominance rule (R4.1.2); the family ADS-B references
     (`antenna_ref.families`, n ≥ 5, airport.js `antennaRef` rule) estimate the NOSE of a parked aircraft from its reports

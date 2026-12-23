@@ -614,6 +614,8 @@ snapshot to `out/live/snapshot_adsblol.js`, with ODbL, the provider on every rec
 that time. For example, `--at 2026-11-04T19:30:00Z` gives 115 aircraft within 60 km and 3 METARs. **Question:** keep the
 file, replace it with an adsb.lol-only candidate (which hour?), or remove it from the public repository?
 **Owner decision (2026-11-08): keep as is.** data/snapshot.js stays unchanged; the candidate builder stays available.
+**Replaced 23 Dec 2026** (owner: "I'll defer to your judgement"): rebuilt for the same moment from adsb.lol's public
+archive only (`build_snapshot.py --globe`); the old file stays in the git history.
 
 ### C3.7 Lead
 

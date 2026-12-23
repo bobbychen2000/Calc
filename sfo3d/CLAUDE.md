@@ -3,6 +3,7 @@
 A real-time, interactive 3D simulation of San Francisco International Airport (KSFO) driven by live ADS-B traffic.
 Plain ES modules + a custom WebGL2 renderer (no framework, no bundler yet), plus offline Python data tools.
 Detailed history, decisions, verification status and the task list are in `docs/HANDOFF.md`. Read it before working.
+What is known to be wrong, untested or open: `docs/KNOWN_FLAWS.md` (state 23 Dec 2026; repairs wait for the owner's word).
 
 ## Final-state objective (the user's definition of done)
 
@@ -103,7 +104,7 @@ In the page, `window.SFO` exposes these debug hooks:
 | `sfo_paint.js` | Green no-taxi paint | `tools/sat/paint_export.py` |
 | `sfo_pavement.js` | Extra paved areas | `tools/sat/pave_export.py` |
 | `models/*.sfom` | Aircraft models | `tools/convert_models.py` |
-| `snapshot.js` | Recorded ADS-B snapshot, 23 Sep 2026 10:51 PDT | — |
+| `snapshot.js` | Recorded ADS-B snapshot, 23 Sep 2026 10:51 PDT, adsb.lol only (ODbL) | `tools/live/build_snapshot.py --globe` |
 
 The satellite pipeline lives in `tools/sat/`. The screenshots go in `tools/sat/screens/` (shipped separately as `sfo3d-satellite-screens.zip`); registrations are in `tools/sat/work/reg.json`.
 
