@@ -332,6 +332,7 @@ export async function startApp(cfg) {
   const physics = new GroundPhysics({ paved: pavedMask, building: buildingAt, net: traffic.net, bridges: restBridges });
   if (typeof R.frameScene === 'function' && new URLSearchParams(location.search).get('tyresmoke') !== '0') { scene.tyreSmoke = installTyreSmoke(traffic); scene.displayTime = () => traffic.displayTime(); }   // smoke of the main wheels at touchdown (js/three/tyresmoke.js; ?tyresmoke=0: none)
   if (new URLSearchParams(location.search).has('pushtug')) (await import('../anim/pushtug.js')).installPushTug(traffic, gateSys, new URLSearchParams(location.search).get('pushtugfrom'));   // off by default (film renderer)
+  { const q = new URLSearchParams(location.search).get('rollsmooth'); if (q) traffic.rollTau = new Map(q.split(',').map(s => { const [h, t] = s.split(':'); return [h, +t || 4]; })); }   // off by default (film renderer)
   { const q = new URLSearchParams(location.search), wheels = q.has('wheelspin'), fans = q.has('fanspin'); if (wheels || fans) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, { wheels, fans }); }   // off by default (film renderer)
   traffic.restBridgeAt = restBridges;   // (traffic.js fusInRestBridge: no rest pose accepted past a stop inside a bridge)
   // (close-out round 3 fix round 2, verifier v4: the docked / moving bridges' CURRENT solids, for traffic.js ctlGround's bridge

@@ -3146,10 +3146,14 @@ export class Traffic {
       if ((ph === 'final' || ph === 'flare') && c.y - GROUND_Y < 12) pitchT = Math.max(pitchT, 4.5 * DEG); // flare
       if (ph === 'climb' || ph === 'goaround') pitchT = Math.max(pitchT, clamp(gam + 5 * DEG, 8 * DEG, 17 * DEG));
       rollT = Math.atan(gs * gs * c.k / GRAV); rollT = clamp(rollT, -30 * DEG, 30 * DEG);
+      // (?rollsmooth=a9825a:4, hex:seconds, film renderer only: the scatter of the reported positions rocks the wings of an airplane that flies straight,
+      // UAL900 by 21 degrees on the approach while its reported track stayed within 0.2 degrees. Only the drawn roll changes, not path or time.)
+      const tau = this.rollTau && this.rollTau.get(tr.hex); if (tau) { const w = D.valid && tr._rollLp !== undefined ? tr._rollLp : rollT; rollT = tr._rollLp = w + (rollT - w) * (1 - Math.exp(-dt / tau)); }
     } else if (ph === 'takeoff') { // rotation from ~8 kt before the liftoff speed of the type
       const vlo = (LIFTOFF_KT[tr.info.icao] || (T && T.L < 30 ? 125 : T && T.L < 42 ? 150 : 168)) * KT;
       pitchT = sstep(vlo - 10 * KT, vlo, gs) * 8 * DEG;
     }
+    if (c.ground && this.rollTau) tr._rollLp = 0;
     D.pitch += clamp(pitchT - D.pitch, -3 * DEG * dt, 3 * DEG * dt);
     D.roll += clamp(rollT - D.roll, -6 * DEG * dt, 6 * DEG * dt);
     D.hdg = wrapPi(c.psi + c.crab);

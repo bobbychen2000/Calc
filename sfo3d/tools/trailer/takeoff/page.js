@@ -87,7 +87,7 @@
     F.X = await import('/js/env/atmo/exposure.js'); F.L = await import('/js/env/aircraft_lights.js'); F.G = await import('/js/live/stats.js');
     if (S.R.acr && S.R.acr.livCache) S.R.acr.livCache.evict = () => { };                       // (an evicted livery would come back some frames later)
     const b = S.R.b3d; if (b && b._nearUpdate) { b._nearUpdate = () => { }; b._setLod = () => { }; }   // (which files are in and which level is drawn is settled once per shot: F.detail)
-    const ac = S.R.acr; if (ac) { const gf = ac.geometryFor.bind(ac); ac.geometryFor = (M) => mend(gf(M)); const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); }; }
+    const ac = S.R.acr; if (ac) { const gf = ac.geometryFor.bind(ac); ac.geometryFor = (M) => mend(gf(M)); const up = ac.update.bind(ac); ac.update = (a, c) => { up(a, F.tele === 1 ? c : [0, 1, 2].map(i => a.pos[i] + (c[i] - a.pos[i]) / F.tele)); thin(ac, a, c); fanBlur(ac, a); }; }
     // three.js leaves out, without a word, whatever has no finished shader program yet: every draw counts them
     const PL = S.R.engine.renderer._pipelines, ir = PL.isReady.bind(PL); PL.isReady = (o) => { const r = ir(o); if (!r) F.left++; return r; };
     return { delay: D / 1000, T0: tOf(0), scene_s: +((w1 - w0) / 1000).toFixed(1), buildings_s: +((Real.perf() - w1) / 1000).toFixed(1), not_ready: [...n1, ...n2] };
@@ -124,11 +124,21 @@
   // before the first frame, four chunks of black pictures were written as done).
   F.alive = () => { const r = S.R.engine.renderer, gl = r.backend.gl; if (r._isDeviceLost || !gl || gl.isContextLost()) throw new Error('WebGL context lost'); };
   // one draw at film time T with camera c = {pos, target, fov (rad), near, far, shadowSplits, up}; ctr = global frame number
-  F.draw = (T, c, ctr, hexes) => {
+  // Fans in the exposure of a picture (sub = [which, of how many sub-frames, seconds of the exposure, picture]): at take-off power 15 blades pass a point while
+  // the shutter is open, and the few sub-frames fell on nearly the same place between two blades: a fan of standing blades with fine lines in them. Where at
+  // least one whole blade passes, the sub-frames share the gap between two blades evenly, the next picture's in the middle of this one's. Whole blades (the
+  // spiral on the spinner) stay as turned. A slower fan is left alone.
+  const BLADES = { b77w: 22, b772: 22, b788: 18, a359: 22 }, REV = 2355 / 60;   // (GE90, GEnx-1B, Trent XWB; the round engines bring theirs; REV as in js/anim/wheelspin.js)
+  function fanBlur(acr, a) {
+    const q = F.sub, e = acr.entries.get(a); if (!q || q[1] < 2 || !e || !e.real || !e.real.visible || a.fanP === undefined) return; const tr = S.traffic.tracks.get(a.id), M = a.model; if (!tr || !M) return;
+    const Z = (M.fans && M.fans[0] && M.fans[0].blades) || BLADES[M.key]; if (!Z) return;
+    for (const [u, n1] of [['fanP', tr.disp.n1P], ['fanS', tr.disp.n1S]]) if (n1 * REV * q[2] * Z > 1) e.U[u] = ((Math.round(a[u] * Z) + (q[0] + 0.5 + (q[3] & 1) * 0.5) / q[1]) / Z) % 1;
+  }
+  F.draw = (T, c, ctr, hexes, sub) => {
     const E = S.R.engine; if (E) F.alive(); if (tOf(k) < T || tOf(k - 1) > T + 1e-6) throw new Error('draw outside the grid interval: ' + T);
     // (every draw is one second of wall clock to the renderer: its lamp ramp and its registration uploads, at most two a
     // second, are then done on the first frame that needs them, in every session)
-    vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c;
+    vperf += 1000; pose(T); vnow = (T + B.F0) * 1000 + D; hook.simT = T + 1000; F.cam = c; F.sub = sub || null;
     // every per-frame counter is the film's own frame number: temporal AA jitter, AO rotation, shadow filter rotation
     if (ctr != null && E) { E.frameNo = ctr + 8; S.R.frames = ctr + 8; if (E.traaNode) E.traaNode._jitterIndex = ctr % 32; if (E.shadowFrame) E.shadowFrame.value = ctr % 64; if (S.R.b3d) S.R.b3d.frame = ctr; }
     if (!F.noGpu) F.left = 0;
@@ -190,7 +200,7 @@
     const out = [], end = list[list.length - 1]; S.R.engine.renderer.domElement.style.visibility = 'hidden';
     for (const s of list) {
       const t0 = Real.perf(), g = await F.simTo(s.T); let wait = 0; if (s === list[0] || g.n || F.busy().length) wait = Math.round(await F.ready({ ...end, T: Math.min(end.T, g.T) })); const t1 = Real.perf();
-      const p = F.draw(s.T, s.cam, s.ctr, hexes), t2 = Real.perf(); let t3 = t2;
+      const p = F.draw(s.T, s.cam, s.ctr, hexes, s.sub), t2 = Real.perf(); let t3 = t2;
       if (url && !s.skip) { const r = F.read(); await F.flush(); late = [r, url]; t3 = Real.perf(); }
       if (url && !s.skip && F.left) throw new Error(F.left + ' objects without a finished shader program at T ' + s.T.toFixed(2));
       out.push({ T: s.T, pose: p, left: F.left, wait, cost: F.cost(), ms: [t1 - t0, t2 - t1, t3 - t2].map(v => Math.round(v)) });
