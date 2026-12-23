@@ -4,7 +4,7 @@ Kept by the lead: every review finding, promise, check and unmerged piece stands
 
 ## Where the work stands (paused by the owner on 23 Dec 2026, 04:05 UTC)
 
-**Finished and in the published state:** the close-up aircraft and airport of the five film teams, the 777's tail on its true outline, the flap slit of the 787, the ripples and speckles of the evening shadows, the shot list with the first judge's corrections. All tests and the 24 page checks pass.
+**Finished and in the published state:** the close-up aircraft and airport of the five film teams, the 777's tail on its true outline, the flap slit of the 787, the ripples and speckles of the evening shadows, the shot list with the first judge's corrections. All tests pass; of the 24 page checks one fails now and then because the check itself is too quick (P114).
 
 **Half done, saved in `wip/`, not joined into the app yet** (how to go on: `wip/README.md`; what each team did: `wip/reports/`):
 - Eight repair teams are finished: thrust reversers, lift-off without a hop, push-back without sliding wheels, true fairings and air inlets, logo lights, whole rear door, rivets, used concrete and worn lines, Terminal 1 in its true shape, red lamps on high buildings, crew with faces, dark foot under every tyre, round engines and a new 787 for the neighbours. Marked "not joined yet" in the tables.
@@ -13,7 +13,7 @@ Kept by the lead: every review finding, promise, check and unmerged piece stands
 
 **Left:** join the saved pieces and run every test; draw all 35 shots again, a director and two critics; one repair round; watch clips in motion; the final render with music; the next version of the page; then the rows under "Later".
 
-State of 23 Dec 2026, 06:20 UTC: 12 for the owner, 219 open before the film (75 of them are repaired and wait only for the join), 112 with the next page, 184 later. Joined from 1127 notes of six readers, gone through once more by a second look ("hunt" in the last column), then the outcomes and 54 new findings of the eight teams were added.
+State of 23 Dec 2026, 06:55 UTC: 12 for the owner, 219 open before the film (75 of them are repaired and wait only for the join), 113 with the next page, 184 later. Joined from 1127 notes of six readers, gone through once more by a second look ("hunt" in the last column), then the outcomes and 54 new findings of the eight teams were added.
 
 "Being worked on" means: not finished and not forgotten. If it has to wait, the next step says for what. The work teams named in the next steps (gear, engine, wing and belly, paint, ground, terminals and city, apron, neighbour aircraft, film tools) belong to the lead.
 Names such as a01 or b06_engine are shots of the film. In the last column the words name the report, the numbers in brackets the reader and the note (film 2 = second note of the film reader).
@@ -54,7 +54,7 @@ Only the owner can try these:
 | F06 | Final render of 2,400 pictures, titles, music and assembly | lead | being worked on | Waits for the reviews. Several hours; nothing may change the scene meanwhile | talk with the owner; film build job; merge recipe; film guide (talk 1, film 20, talk 163) |
 | F07 | Cockpit of the 777 seen from outside: windows, glass, flight deck, two pilots | cockpit team | being worked on | Last repair round ended on 23 Dec 03:55; its result is saved in wip. Merge it with the replacements of F13, then use Hayward's nine points on cockpit glass as a check list | cockpit job; merge recipe; judge's notes; talk with the owner (film 200, talk 26, docs 54, hayward 91, hayward 33) |
 | F08 | Moved tail of the 777 is not published and not seen in the film | tail team | done | Joined on 23 Dec 04:30: fin, rudder, tailplane and fillet on the true outline (within 0.07 m), mark on the fin in its measured place, flaps at take-off after the NASA report; seen in b08_fin. Left: aim of b08_fin 0.7 m further aft (F163 to F171 have the rest) | merge recipe; stretch.js (sfo 12, docs 304) |
-| F09 | Evening shadows: last repair of ripples and saw teeth on the aircraft | ripples team | being worked on | Second repair joined on 23 Dec 04:30 (speckles on the tractor); its team still draws its last check pictures. After the pause: draw c03, b05, b08 and d02 | light.md; talk with the owner; merge recipe; ripples job (docs 1, talk 27, film 224, hayward 24) |
+| F09 | Evening shadows: last repair of ripples and saw teeth on the aircraft | ripples team | being worked on | The final version (third round) is joined since 23 Dec 06:55; its team only runs its closing check. After the pause: draw c03, b05, b08 and d02 | light.md; talk with the owner; merge recipe; ripples job (docs 1, talk 27, film 224, hayward 24) |
 | F10 | Drop or reframe a shot that still looks computer-made | review | being worked on | Decide on the new pictures. First candidates: a02_airport and c02_brakes | talk with the owner; judge's notes (talk 4) |
 | F11 | 777 nose: chin 5 to 8 cm too deep and too wide against the maker's outline | cockpit team | being worked on | Take San Francisco's nose outline on top of ours, then run its outline test | San Francisco; flightdeck_shape.js (sfo 1) |
 | F12 | Later cockpit repairs of San Francisco are not compared with ours | cockpit team | being worked on | Go through them one by one before the merge. Four commits are named in the votes of 23 Dec | San Francisco; first list (sfo 3, lead 3) |
@@ -395,6 +395,7 @@ All of these wait until the film is rendered, unless the next step names somethi
 | P111 | Tell San Francisco: 737 main wheels vanish with the gear up | lead | being worked on | Write it in the votes. The other faults of this note were told on 23 Dec | airframe job (film 232) |
 | P112 | Real cockpits for the A320 family, 737, A330 and A350 | cockpit team | being worked on | Begun on 23 Dec at 03:56, stopped by the pause ten minutes later. Outlines and tools are saved in wip/cockpit_study. Each type needs its own numbers for the far windows; our A330 nose is up to 26 cm too wide at the side windows | talk with the owner; shared list; cockpit job; shared votes (talk 55, film 216, hayward 93) |
 | P113 | Limit for sharp paint was never reached in a test | lead | being worked on | Many airlines close together on a phone: look whether sharp pictures come and go or flash | end-to-end review (hunt 6) |
+| P114 | Page check reads the page before its text and aircraft have refreshed | lead | being worked on | On a free machine one of 24 checks fails now and then (wind line, or the number of drawn aircraft of the moment before). The published state without the last shadow code does the same. Let the check wait for the refresh, and see whether a viewer notices the delay | own check, 23 Dec 06:55 (jobs/traffic.mjs, setT) |
 
 ## Later
 

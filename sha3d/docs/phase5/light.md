@@ -69,13 +69,15 @@ sets its strength to 0. By night the haze is lit by the city instead (`uCityAir`
 
 **Shadows** (`softShadow` in `js/shaders/common.js`). The sun is half a degree wide: the edge of a shadow is 0.0093 x the distance of what throws it.
 - The three maps are the layers of one texture that two units see (`ShadowMaps`): one asks "nearer than z?", the other reads the depth itself. That takes one texture unit less than before.
-- First question: is anything between this place and the sun, near enough to the line to matter at its distance (three times the width of the sun there), and how far away? Near things: five samples on rings from 1 cm to
+- First question: is anything between this place and the sun, near enough to the line to matter at its distance (three times the width of the sun there), and how far away? Things in the same map: five samples on rings from 1 cm to
   half a metre (eight when fewer than four sub-frames add up, as in the app). Buildings: six more samples further out, as far as the edge of a 12 m building's shadow is wide at this height of the sun. None found: lit, nothing more to do.
-- Else samples over the disc of the sun: 6, or 12 when the edge is wider than ten texels, 24 for the wide edge of a building in a film, 12 with two or three sub-frames, 16 in the app. Each sample is one point of the sun. It is asked twice, at the width
-  that belongs to the near things and at the one that belongs to the far ones, and counts if neither hides it. All samples are always asked: giving up after a few dark ones turned the edge of a building into speckles.
+- Else samples over the disc of the sun: 6, or 12 when the edge is wider than ten texels, 24 for the wide edge of a building in a film, 12 with two or three sub-frames, 16 in the app. Each sample is one point of the sun. It is asked once for near things, once for
+  things more than 40 m away (`SH_FAR`) and once for buildings, each time at the width that belongs to their distance, and counts if none of them hides it. All samples are always asked: giving up after a few dark ones turned the edge of a building into speckles.
+- Near and far overlap by a quarter (near up to 50 m, far from 32 m). Without that, a wing that crosses the border lets a little light through: each group takes the place for the other's. More borders (12 and 32 m) came nearer to the truth on the pylon in d02_gear but
+  drew threads of light into full shadow (b03_bridge, b04_hours).
 - **Two maps in a film.** A map knows only the thing nearest to the sun. With the sun 2 deg up that is the roof of the terminal, and engine, ladder and mirror behind it are not in the map: along the edge of the terminal's shadow every pixel guessed. So
   map 0, round the subject, ends towards the sun at a plane 40 m away (the higher sun of the day) to 100 m (sun below 2 deg), and at least 10 m beyond its own radius; what lies beyond is asked in map 1 (`uShadowCut`; `computeCascades` and `farThings` in `js/renderer.js`).
-  Where map 1 is too coarse or does not cover map 0, and in the app, one map holds everything and "far" means more than 40 m away.
+  Where map 1 is too coarse or does not cover map 0, and in the app, one map holds everything and buildings belong to the far things.
 - The further a sample is from the middle of the sun, the further away a far thing must be to count. Else the ground below the line to a low sun would hide part of the disc.
 - In a film the samples of all sub-frames of a frame make one spiral (golden angle; `R.film.frame` {i, n}), turned from pixel to pixel with a little chance in it. Each sub-frame alone is coarse, the sum has 24 to 96 samples.
 - Near samples are compared with the plane of the surface, not with one depth. So the constant distance that keeps a surface from shading itself is 3 cm + one texel (before: 0.6 to 1.35 m) and shadows hold on
@@ -98,6 +100,8 @@ The waviness of the coat and the shadow mirrored in it had no part in it. The la
 
 What the first repair left: coarse speckles on the tow tractor and a dotted smudge on the nose in b05_push, both at the edge of the terminal's shadow. Two reasons, found by leaving out one part after the other: the loops gave up after four dark samples, and the terminal
 hid the near things from the only map. Without the first the dots were fewer, with the second repaired as well they are gone, and the tractor shows the shadows of its own ladder and mirror, which nobody had seen before.
+Checked against a reference: a copy of the shader that follows 64 rays per pixel to points of the sun's disc through both maps, a hundred steps each. Mean distance (r.m.s., grey levels of the finished picture, before -> after):
+tractor 9.0 -> 1.6, nose 4.6 -> 2.8, wing root in b06_engine 3.2 -> 1.5, fuselage in b05_push 1.6 -> 1.8, apron in b04_hours 1.0 -> 1.0, pylon in d02_gear 0.8 -> 1.2 (a faint strip of light there is weaker than it should be).
 
 ## 6. Exposure
 
@@ -179,8 +183,8 @@ Download: `js/atmosphere.js`, 16 kB (6 kB packed); no picture, no request.
 - The haze of a given day is an estimate from humidity, wind and "10 km or more". Haze layers, high cloud and shimmer are made up.
 - Every surface sees the whole sky, except for the occlusion of section 5; terminals do not shade the apron from the sky.
 - The occlusion under aircraft takes the wing as flat and level.
-- A shadow map only knows the thing nearest to the sun; what hides behind it in this view has no edge of its own. Films keep near things and buildings in two maps (section 5), the app does not: there the edge of a terminal's shadow that crosses an aircraft in the
-  evening can still be grainy. Near things that shade the same place share one mean width.
+- A shadow map only knows the thing nearest to the sun; what hides behind it in this view has no edge of its own. Films keep near things and buildings in two maps (section 5), the app does not, so there a thing
+  that hides behind a terminal in the sun's view is still missing. Near things that shade the same place share one mean width.
 - A thing thinner than a texel (5 mm to 3 cm round the hero of a film, 6 cm or more in the app) throws a broken shadow or none.
 - Heat shimmer is in films only.
 - `js/env/atmo/sky_model.js` still holds the old sky as a copy; only its slab functions are used.
