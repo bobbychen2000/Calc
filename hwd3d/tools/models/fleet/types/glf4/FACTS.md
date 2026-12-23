@@ -112,13 +112,13 @@ The finished model was projected through the two solved cameras of P1 and its ed
 | Quarter chord sweep | 26.6 deg against the printed 27 |
 | Length, span, height of the built model | -38 mm (tolerance 46), -1 mm, +29 mm (without antennas, beacon and static wicks) |
 | Exits over the wing | two windows a side as printed for the type (A1: "Two emergency windows are located on each side over wings"), windows 4 and 5 counted from the front [inf] |
-| Main gear | the leg folds about an axis tilted 13 deg in plan; its door hangs 32 deg off the vertical as on P1 and P2 |
-| Nose gear | leg leans forward by 17 deg, two struts behind it ride on the leg and end where they enter the bay: how the real ones fold was not found |
+| Main gear | the leg folds about an axis tilted 13 deg in plan; its door hangs 32 deg off the vertical as on P1 and P2, the outer edge of that door lies 35 mm farther out than on P1 so that it clears the leg. Lengths, bearings and the place of the side brace (0.1 m ahead of the leg): inf, chosen so that it folds without touching leg or skin |
+| Nose gear | the leg leans forward by 17 deg and folds by 83 deg, two struts behind it ride on the leg and end where they enter the bay: how the real ones fold was not found |
 | Spoilers | the three panels of a side move as one part |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Tyres | four grooves on the main wheels, two on the nose wheels: inf; photographs show about that many |
 | Mixer in the nozzle | twelve lobes: inf, not seen on any picture |
-| Triangles | @@TRI@@ |
+| Triangles | built to the limits for jets (L0 330,000 with 20,000 of them in the cabin, L1 110,000, shadow 24,000, L2 14,000, L3 1,400); the counts stand in the meta file of the pack |
 
 ## 8. Privacy
 
