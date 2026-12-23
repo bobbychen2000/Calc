@@ -28,6 +28,8 @@ export async function serve(onPicture) {
 }
 /** what this process has started (the browser with its graphics process): resident memory (MB), processor time so far (s, all cores) */
 const tree = () => { const T = spawnSync('ps', ['-eo', 'pid=,ppid=,rss=,cputimes='], { encoding: 'utf8' }).stdout.trim().split('\n').map(l => l.trim().split(/\s+/).map(Number)), S = new Set([process.pid]); let mb = 0, cpu = 0; for (let k = 0; k < 6; k++) for (const [p, q] of T) if (S.has(q)) S.add(p); for (const [p, , r, c] of T) if (S.has(p) && p !== process.pid) { mb += r / 1024; cpu += c; } return { mb: Math.round(mb), cpu }; };
+/** a picture without any light and dark in it is no picture: a browser that has lost its graphics context goes on with black ones and says nothing */
+export const empty = (b) => { let lo = 255, hi = 0; for (let i = 0; i < b.length; i += 4 * 997) { const v = Math.max(b[i], b[i + 1], b[i + 2]); if (v < lo) lo = v; if (v > hi) hi = v; } return hi - lo < 3 ? `an empty picture (${lo} to ${hi})` : ''; };
 function ffmpeg(a, file) { const p = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...a, file], { stdio: ['pipe', 'inherit', 'inherit'] }); const done = new Promise((ok, no) => { p.on('error', no); p.on('close', c => (c ? no(new Error('ffmpeg ended with ' + c + ' for ' + file)) : ok())); }); done.catch(() => {}); p.stdin.on('error', () => {}); return { put: (b) => new Promise(r => (p.stdin.write(b) ? r() : p.stdin.once('drain', r))), end: () => { p.stdin.end(); return done; }, kill: () => p.kill() }; }
 
 export async function record(list, o) {
@@ -41,7 +43,7 @@ export async function record(list, o) {
   const name = (j) => `${j.id}.${String(j.a).padStart(4, '0')}-${String(j.b).padStart(4, '0')}`, order = F.map(f => f.id); if (!o.keep) jobs = jobs.filter(j => !(fs.existsSync(path.join(out, name(j) + '.mp4')) && fs.existsSync(path.join(out, name(j) + '.jsonl')))); stills.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id) || x.k - y.k);
   if (!jobs.length && !stills.length) { say('nothing to do'); return { frames: 0 }; }
   // ---- the browser
-  let chromium; const rq = createRequire(import.meta.url); ({ chromium } = rq(process.env.PLAYWRIGHT_MODULE || 'playwright')); let picture = null; const srv = await serve(async (b) => { if (b.length !== W * H * 4) throw new Error(`a picture of ${b.length} bytes`); await picture(b); });
+  let chromium; const rq = createRequire(import.meta.url); ({ chromium } = rq(process.env.PLAYWRIGHT_MODULE || 'playwright')); let picture = null; const srv = await serve(async (b) => { if (b.length !== W * H * 4) throw new Error(`a picture of ${b.length} bytes`); const why = empty(b); if (why) { errors.push(why); throw new Error(why); } await picture(b); });
   const gpu = process.env.SOFTGL ? ['--use-gl=angle', '--use-angle=gl-egl'] : [], env = process.env.SOFTGL ? { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: 'llvmpipe', LP_NUM_THREADS: process.env.LP_NUM_THREADS || '4' } : process.env, tB = Date.now();
   const browser = await chromium.launch({ args: [...gpu, '--ignore-gpu-blocklist', '--js-flags=--max-old-space-size=4000', '--disable-gpu-watchdog', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-gpu-process-crash-limit'], env }), errors = []; const stat = { frames: 0, ms: 0 };
   try {
