@@ -41,6 +41,12 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 - 777: 4 kB below 1.5 MB before cockpit and gear come in: the limit in `test_engines.mjs` has to follow (2.2 MB is fine for the hero aircraft), not the geometry.
 - Fans in the film: inside the blur band of a blade one still sees fine parallel lines (`r1_fan`, `e1_start` at 100 %). `cam.mjs` spreads 9 copies over a blade pitch; try an odd number that spreads the last copies evenly (11, 13) or a small random angle per copy, on one still each, and take the cheapest that is smooth.
 
+## From the gear lane (finished, `gear_review/result.md`, 91ddf676)
+- 787, rear nose doors: still two flat plates of the old procedural gear, hanging 5-10 cm below the belly and narrower than the opening (pictures with `hltest.html`, `"model":"b788"`, gear 0.25 and 1). Cut them from the skin like the 777's. Seen in the arrival film's `gear` shot. Small job, do it after the merge.
+- 777, outboard end of the inboard flap: ragged pale edge with flaps down (`u2_liftoff`, picture `film_takeoff.jpg`, row 2). It sits in the flap cut (wing lane). Find the triangles, make the end clean.
+- Film cameras: the drawn body sits up to 0.98 m above the track height from lift-off to 130 m. `k2_belly` is fixed to the aircraft and has to add `D.lift`; it also keeps the horizon level while the aircraft banks from 4 deg right to 2 deg left: let that camera bank with the aircraft. Other shots near lift-off and touchdown aim up to 1 m low: look at each framing again. (Film lanes, after the merge.)
+- Known remaining flaws for the closing list: flap-track fairings do not tip down with the flaps; main gear bays without pipes; other types keep rigid legs in the air; no aft flap on 747, 757, 767; A321 flap angle has two sources (36 and 25 deg), ours is 33.
+
 ## Checks (run in parallel where they do not need the render lock; all must pass or be listed with a reason)
 gates (`tools/env/run_gates.sh`), `test_gear_rig`, `test_flaps`, `test_flightdeck`, `test_flightdeck_inside`, `test_engines`, `test_wing_stretch`, traffic, smoke, `check_dims`, `skin_check --baseline`, `qa_stance`, `dock_check`, `build.mjs --app`, the full app loads without errors, `check_cameras.mjs` for both shot lists, and the list of item 1 in `99_done.md` on pictures from the films' cameras.
 Known and allowed: `qa_stance` fails for a615d0 (737-700) and aa7ec2 (737-9), nose tyre up, as before this work.

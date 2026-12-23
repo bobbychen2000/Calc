@@ -2,7 +2,7 @@
 // the measured table docs/research/engines_777_787.md. Lengths in metres of the real aircraft; s = metres aft of the inlet face.
 //   fan      both fans found by js/anim/wheelspin.js and nothing else; number of blades, radius, gap to the case, spinner; the leading edge leads in the
 //            direction the fan is turned; share of the ring the blades cover (the GEnx's overlap only beyond 86 % of the radius [obs])
-//   cowl     panel joints at the measured stations; nothing to look through along the axis, from the front and from behind
+//   cowl     panel joints at the measured stations; nothing to look through from the front (0 to 45 degrees off the axis) and from behind; no painted skin or pylon to be seen between the blades
 //   777      fin: edges, tip, fillet, not stretched by the fit; flap-track fairings: ends
 //   size     triangles and file size within the budget (+15 % on the models before this work, 1.5 MB)
 // usage: [MODELS=<folder with the .sfom files>] node tools/models/test_engines.mjs      (exit 1 on failure)
