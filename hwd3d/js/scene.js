@@ -25,6 +25,8 @@
 // OD4 iteration 7 (recheck M1 / M2, docs/phase3_models.md 15.13): every table of a lamp (its flap settings, the gear in
 // transit) comes as one run s.occ.run = { tables, stride } and the atlas is a texture ARRAY, one layer per table: 82 tables with
 // both types drawn, where WebGL2 guarantees 256 layers (the stacked bands had passed the guaranteed 2,048 rows).
+// Fleet models (docs/phase3_fleet_design.md 4.4): the program of the batches is in the draw order (before the ground, as every occluder; 'acobj' stays where it was, so the PC-12 and SF50 pictures stay the same to the last pixel), the items of extraItemFns are sorted with the rest, and R.sceneFrame counts
+// the frames, so that the batch of a type (js/aircraft/fleet.js) knows a new one when its first aircraft registers.
 // Dropped: parkAtGates (video era), the GateSystem / jet bridges, the procedural airliner programs ('aircraft', 'acr':
 // P3 registers its own programs), stDir (SFO airport grid).
 import { Mesh, gl } from './gl.js';
@@ -71,7 +73,7 @@ function tableArray(w, h, n) {
   return { tex: t, w, h, layers: n };
 }
 // draw order (early-z): drawables' own programs and objects first, then decals / paint, then the ground last
-const PRI = { acr: 0, aircraft: 0, ga: 0, obj: 1, objI: 1, sign: 1, decal: 2, mark: 2, paint: 2, water: 3, ground: 4 };
+const PRI = { acr: 0, aircraft: 0, ga: 0, acinst: 0, obj: 1, objI: 1, sign: 1, decal: 2, mark: 2, paint: 2, water: 3, ground: 4 };
 
 export class Scene {
   constructor(R, world) {
@@ -90,14 +92,14 @@ export class Scene {
   add(d) { if (d && !this.drawables.includes(d)) this.drawables.push(d); return d; }
   remove(d) { const i = this.drawables.indexOf(d); if (i >= 0) this.drawables.splice(i, 1); return d; }
   frame(t, camPos) {
-    const R = this.R;
+    const R = this.R; R.sceneFrame = (R.sceneFrame || 0) + 1;
     const items = this.world.items.slice();
     for (const d of this.drawables) {
       if (d.visible === false) continue;
       const it = d.items(camPos); for (let i = 0; i < it.length; i++) items.push(it[i]);
     }
-    items.sort((a, b) => (PRI[a.prog] ?? 5) - (PRI[b.prog] ?? 5));
     for (const fn of this.extraItemFns) items.push(...fn(t));
+    items.sort((a, b) => (PRI[a.prog] ?? 5) - (PRI[b.prog] ?? 5));
     // light sprites
     let n = 0, nPull = 0; const B = this.spriteBuf;
     const put = (s) => {

@@ -21,10 +21,16 @@
 //   MODEL_LOAD_OPTS(type, { palette = true }) -> the convertGLB options of a registered type (the app, the tests and the
 //        import tool use the same ones); palette false = the glb's colour factors as written (dev comparisons, see
 //        paletteLook below)
+// FLEET (docs/phase3_fleet_design.md; js/aircraft/fleet_index.js, generated): the common Hayward types, own models with generic liveries, drawn by js/aircraft/fleet.js. All of the functions above take them too:
+//   fleetKey(type) -> the designator of the drawn model (an alias gives the model it borrows: C150 -> C152) | null ;  fleetEntry(type) -> its entry in the index | null
+//   Their files are read from js/aircraft/models/fleet/ (globalThis.HWD_FLEET_DIR: another directory, for tests)
 // Node: loadModel needs a fetchFn (e.g. (u) => fs.readFile(fileURLToPath(u))) - tools/models/test_models.mjs reads the
 // files directly with convertGLB instead.
-import { convertGLB, unpackGLB, lampTables } from './glb.js';
+import { convertGLB, unpackGLB, lampTables, applyLamps } from './glb.js';
 import { DetailedAircraft } from './detailed.js';
+import { FleetAircraft } from './fleet.js';
+import { FLEET, ALIASES } from './fleet_index.js';
+import { liveryData, tileJobs } from './liveries.js';
 import { GaAircraft } from './placeholder.js';
 import { gaDims } from './ga_dims.js';
 
@@ -134,7 +140,24 @@ export const MODELS = {
       basis: 'measured from js/aircraft/models/sf50.glb by js/aircraft/glb.js; L / span / H / track from FAA ACD + AFM Fig 1-1 (tools/models/sf50/SF50_FACTS.md), wheelbase read off AFM Fig 1-1 [inf]' },
   },
 };
-export const hasModel = (type) => !!MODELS[type];
+// ---------------------------------------------------------------- fleet models
+export const fleetKey = (type) => (!type || MODELS[type] ? null : FLEET[type] ? type : ALIASES[type] && FLEET[ALIASES[type]] ? ALIASES[type] : null);
+export const fleetEntry = (type) => { const k = fleetKey(type); return k ? FLEET[k] : null; };
+/** More types, or others: another generated index (the dev viewer's index=, tests of types that are not in js/ yet). */
+export const useFleet = (I) => { Object.assign(FLEET, I.FLEET); Object.assign(ALIASES, I.ALIASES || {}); };
+const fleetDir = () => globalThis.HWD_FLEET_DIR || here('./models/fleet/');
+// Material ids of the livery shader (js/aircraft/detailed.js, AC_LIVERY): 30 livery_plan, 31 slot_*, 32 rivet strips on a skin seen from the side, 36 on one seen from above, 33 / 37 panel lines likewise, 34 livery_side, 35
+// livery_side on a part that encloses the cabin, whose back is lining. (The design's 3.4 gave the last one id 29, which has been the wall of a wheel well since the review of the PC-12.) Which zone a rivet strip or a panel
+// line wears follows from its part: wings, tailplane, struts and what moves on them are painted from above (livery_plan)
+const FLEET_MAT = (info) => (info.name === 'livery_side' ? 34 : info.name === 'livery_plan' ? 30 : /^slot_/.test(info.name) ? 31 : /^rivet_row_/.test(info.name) ? 32 : info.name === 'seam' ? 33 : AC_MAT(info));
+export const FLEET_PLAN_PART = /^(wing|flap|aileron|spoiler|winglet|strut|stabilizer|stabilator|elevator)_?/;
+const FLEET_PART_MAT = (id, part, mat) => (id === 34 ? (part && AC_PART_CABIN.test(part) ? 35 : 34) : id === 32 || id === 33 ? (part && FLEET_PLAN_PART.test(part) ? id + 4 : id) : id === 30 || id === 31 ? id : AC_PART_MAT(id, part, mat));
+/** What loadModel makes of a fleet file: convertGLB options from its entry. Tyres are built flattened on the ground, so the ground is the file's own plane; skids have no tyres to find the origin from. */
+export const fleetLoadOpts = (e) => ({ name: e.name, exclude: [], groundGl: 0, matId: FLEET_MAT, partMatId: FLEET_PART_MAT, look: paletteLook({ look: { ...LOOK, ...(e.look || {}) } }), seamLines: 'seam', ...(e.originGl ? { originGl: e.originGl } : {}) });
+// share of the down travel by which free elevators hang on a parked light aircraft; js/aircraft/fleet.js gives every aircraft its own part of it [inf: the PC-12's value; jets have theirs held]
+const FLEET_DROOP = { single: 0.54 };
+
+export const hasModel = (type) => !!MODELS[type] || !!fleetKey(type);
 // A registry entry's `look` (OD5): material name -> the fields of js/aircraft/glb.js AircraftModel.materials it replaces when the model is loaded (the glb
 // bytes are not changed; MODEL_LOAD_OPTS palette false and the dev viewer's palette=glb draw the file's factors). (OD4's PAINT_FIT, a fitted navy
 // for the retired PC-12 model's cheatline, went with that model.)
@@ -142,16 +165,17 @@ export function paletteLook(e) {
   const L = e && e.look; if (!L || !Object.keys(L).length) return undefined;
   return (info) => { const o = L[info.name]; if (!o) return null; return { ...o, ...(o.base ? { base: [...o.base.slice(0, 3), info.base[3]], baseGlb: info.base.slice(), palette: 'look' } : {}) }; };
 }
-export const MODEL_LOAD_OPTS = (type, { palette = true } = {}) => { const e = MODELS[type]; return e ? { name: type, exclude: e.exclude, groundGl: e.groundGl, lightAnchors: e.lightAnchors, matId: AC_MAT, partMatId: AC_PART_MAT, look: palette ? paletteLook(e) : undefined } : null; };
+export const MODEL_LOAD_OPTS = (type, { palette = true } = {}) => { const e = MODELS[type]; return e ? { name: type, exclude: e.exclude, groundGl: e.groundGl, originGl: e.originGl, lightAnchors: e.lightAnchors, matId: AC_MAT, partMatId: AC_PART_MAT, look: palette ? paletteLook(e) : undefined } : null; };
 
 // dims record -> the same record with the detailed model's measured layout (see the header). The antenna offset T.ant
 // (GNSS antenna behind the nose, class rule) is kept as a distance from the nose; with xMain from the model, the antenna ->
 // main-gear offset xMain - ant becomes the model's. The original record stays reachable as T'.dimsBase.
 const FRAMED = new WeakMap();
 export function withModelFrame(T) {
-  const e = T && T.type && MODELS[T.type]; if (!e || !e.frame) return T;
+  const fk = T && fleetKey(T.type), e = T && T.type && (MODELS[T.type] || FLEET[fk]); if (!e || !e.frame) return T;
   if (FRAMED.has(T)) return FRAMED.get(T);
-  const f = e.frame;
+  // a helicopter at rest is as wide as its skids: the span (its rotor) and what the file does not measure stay
+  const f = fk ? { ...e.frame, ...(T.cls === 'heli' ? { span: T.span, xNose: T.xNose } : {}), basis: `measured on js/aircraft/models/fleet/${e.file} (js/aircraft/fleet_index.js)${fk !== T.type ? ', the model of the ' + fk : ''}` } : e.frame; for (const k of ['xNose', 'track']) if (f[k] == null) f[k] = T[k];
   const out = Object.freeze({ ...T, L: f.L, span: f.span, H: f.H, xMain: f.xMain, xNose: f.xNose, track: f.track,
     dimsBase: T, frameSrc: 'model', frameBasis: f.basis,
     dimSrc: Object.assign({}, T.dimSrc || {}, { proportions: 'model (measured from the detailed model)' }),
@@ -167,7 +191,20 @@ export function modelDims(type, category) { return withModelFrame(gaDims(type, c
 
 const CACHE = new Map();
 const defaultFetch = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.arrayBuffer(); };
+const LOADED = new Map();
+/** A model that is there already (no wait of a frame for the next aircraft of its type), or null. */
+export const loadedModel = (type) => LOADED.get(fleetKey(type)) || null;
+function loadFleet(k, { fetchFn = defaultFetch, keepCpu = false } = {}) {
+  if (!CACHE.has('fleet ' + k)) CACHE.set('fleet ' + k, (async () => {
+    const e = FLEET[k], buf = await fetchFn(fleetDir() + e.file), m = convertGLB(await unpackGLB(buf), fleetLoadOpts(e)); m.type = k; m.meta = null; m.fleet = e; m.keepCpu = !!keepCpu; m.deck = e.deck || null; m.elevatorDroop = FLEET_DROOP[e.livery] || 0;
+    m.lampVis = m.lamps ? applyLamps(m, m.lamps) : await lampTables(m, { yieldMs: 25, flaps: false, transit: false }); m.lamps = null;
+    const L = liveryData(e, { tiles: false }), turn = () => new Promise(r => setTimeout(r, 0)); L.tiles = new Uint16Array(L.layers * L.W * L.H * 4); for (const job of tileJobs(e, L.tiles)) { job(); await turn(); } m.livery = L;   // (some 20 ms each, 0.3 s a type)
+    LOADED.set(k, m); return m;
+  })().catch((err) => { setTimeout(() => CACHE.delete('fleet ' + k), 60000); throw err; }));   // (a file that is not there is asked for once a minute, not once an aircraft)
+  return CACHE.get('fleet ' + k);
+}
 export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palette = true } = {}) {
+  const fk = fleetKey(type); if (fk) return loadFleet(fk, { fetchFn, keepCpu });
   const e = MODELS[type]; if (!e) return Promise.reject(new Error('no detailed model for ' + type));
   const key = palette ? type : type + ':glb-palette';   // palette false: the glb's colour factors as written (dev viewer palette=glb)
   if (!CACHE.has(key)) CACHE.set(key, (async () => {
@@ -178,7 +215,7 @@ export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palet
     // OD4 iteration 6 (recheck R1 / R2, docs/phase3_models.md 15.10): every lamp's self-visibility table (js/aircraft/glb.js
     // lampTables: ray casting the CPU geometry, which js/aircraft/detailed.js drops after the GPU upload) before the model is
     // handed out, so every frame of a still or a video sees the same lens test; time-sliced (the page keeps running)
-    m.lampVis = await lampTables(m, { yieldMs: 25 });
+    m.lampVis = m.lamps ? applyLamps(m, m.lamps) : await lampTables(m, { yieldMs: 25 }); m.lamps = null;   // (a file may bring them)
     return m;
   })());
   const p = CACHE.get(key); p.catch(() => CACHE.delete(key)); return p;
@@ -186,5 +223,6 @@ export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palet
 export function createAircraft(T, opts = {}) {
   const type = T && T.type;
   if (type && MODELS[type]) return new DetailedAircraft(T, { ...opts, model: loadModel(type, opts) });
+  if (fleetKey(type)) return new FleetAircraft(T, { ...opts, entry: fleetEntry(type), now: loadedModel(type), model: loadModel(type, opts) });
   return new GaAircraft(T, opts);
 }

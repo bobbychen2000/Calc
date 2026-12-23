@@ -5,13 +5,14 @@ test_fleet.mjs repeats the ones that matter on the packed file.  parts are in PA
 A type calls the ones that need its Body and Wing at the end of its build() and hands the rows to ctx.checks (build.py runs dimensions, ground_contact and clearances by itself):
 
     ctx.checks += verify.movers_clear(parts, P) + verify.surface_travel(parts, P, body=B, att=ctx.att) + verify.gear_sweep(parts, P, B, wing=W, att=ctx.att) + verify.interior_inside(parts, B, ctx.att) + verify.planform_area(W, P)
+                  + verify.lining_closed(parts, ctx.att)
                   + verify.pane_bulges(B, windshield)                                    (the Opening of a windshield that lies in the body's skin)
 """
 from __future__ import annotations
 
 import numpy as np
 
-from .assemble import _turned, measure_frame, posed
+from .assemble import _side, _turned, levered, measure_frame, posed
 from .params import V
 
 GROUND_TOL, SIDE_TOL, SHOE_SHARE, ROTOR_CLEAR = 0.001, 0.010, 0.60, 0.15        # design 5.2; the last one [inf]
@@ -156,7 +157,8 @@ def clearances(parts, P) -> list:
         low = np.full(61, np.inf)
         np.minimum.at(low, k, B[:, 2])
         low = np.where(np.isinf(low), np.interp(np.arange(61), np.nonzero(np.isfinite(low))[0], low[np.isfinite(low)]), low)
-        A = [_verts(p) for p in parts if p.lod != "L3" and p.step not in ("rotor", "interior") and p.id not in ("mast", "mast_fairing") and p.meshes]
+        head = _family(parts, "rotor_main")                                                    # fittings that turn with it are no airframe
+        A = [_verts(p) for p in parts if p.lod != "L3" and p.step not in ("rotor", "interior") and p.id not in ("mast", "mast_fairing") and p.id not in head and p.meshes]
         A = np.vstack(A)
         ra = np.hypot(A[:, 0] - hub[0], A[:, 1] - hub[1])
         s = (ra > 0.4) & (ra < rad.max())
@@ -271,7 +273,8 @@ def crossings(X, Y, cell=0.06):
 def movers_clear(parts, P, depth=0.001) -> list:
     """Every moving surface, the steered nose wheel and the propeller against EVERY other part, triangle against triangle: at rest, at both limits (a flap at every setting), an elevator also as it
     hangs when parked, and the pairs that meet with both of them deflected (elevators and rudder, flap and aileron).  One row per mover: the deepest crossing (m); a skin may touch another by `depth`.
-      A fitting that the mover runs over or in (a flap's track plate) names it in its info: {"carries": "flap_R"}; that pair is left out.  Gear that folds: gear_sweep().
+      A fitting that the mover runs over or in (a flap's track plate, the tail of a track fairing) names it in its info: {"carries": "flap_R"}; that pair is left out.  The front edge of such a tail turns into the
+    fixed half of its fairing on the wing, by design.  Gear that folds: gear_sweep().
     A row that fails says which part, in which pose and where (parked axes)."""
     det = [p for p in parts if p.lod != "L3" and p.show != "air" and p.meshes]
     by = {p.id: p for p in det}
@@ -289,24 +292,26 @@ def movers_clear(parts, P, depth=0.001) -> list:
     for p in movers:
         pv, k = p.pivot, p.pivot["kind"]
         fam = _family(det, p.id)
-        poses = {"flap": lambda: [float(v) for v in pv["settings"] if v], "spoiler": lambda: [float(pv["open"])], "steer": lambda: [-float(pv["pedal_deg"]), float(pv["pedal_deg"])],
+        lead = next((q.id for q in det if pv.get("lever") and q.id != p.id and q.pivot and q.pivot["kind"] == "flap" and not q.pivot.get("lever") and _side(q.id) == _side(p.id)), None)          # the tail of a track fairing goes with its flap
+        poses = {"flap": lambda: [float(v) for v in (by[lead].pivot if lead else pv)["settings"] if v], "spoiler": lambda: [float(pv["open"])], "steer": lambda: [-float(pv["pedal_deg"]), float(pv["pedal_deg"])],
                  "spin": lambda: [30.0, 60.0, 90.0, 120.0, 150.0], "elevator": lambda: limits(p) + [DROOP * limits(p)[1]]}.get(k, lambda: limits(p))()
         worst = (0.0, "")
 
         def look(ids, angles):
             nonlocal worst
             q = turned(angles) if angles else by
+            full = levered(det, angles)
             A = np.concatenate([soup(q[i]) for i in fam if i in q])
             for i in ids:
-                if by[i].info.get("carries") == p.id or (k == "steer" and i == p.parent) or not len(solid[i]):         # (a strut turns in its own cylinder)
+                if by[i].info.get("carries") == p.id or p.info.get("carries") == i or (lead and not by[i].pivot and by[i].step == "wing") or (k == "steer" and i == p.parent) or not len(solid[i]):         # (a strut turns in its own cylinder)
                     continue
-                pt, d = crossings(A, soup(q[i]) if i in angles or by[i].parent in angles else solid[i])
+                pt, d = crossings(A, soup(q[i]) if i in full or by[i].parent in full else solid[i])
                 if len(d) and d.max() > worst[0]:
                     x = pt[int(np.argmax(d))]
                     worst = (float(d.max()), f"{i}, " + (" ".join(f"{a} {v:+.4g}" for a, v in angles.items()) or "at rest") + f", at ({x[0]:.3f}, {x[1]:.3f}, {x[2]:.3f})")
         others = [i for i in by if i not in fam]
         for v in [0.0, *poses]:
-            look(others, {p.id: v} if v else {})
+            look(others, {lead or p.id: v} if v else {})
         partner = {"rudder": ["elevator_R", "elevator_L", "stabilator"], "aileron": [f"flap_{p.id[-1]}"]}.get(k, [])
         for i in (i for i in partner if i in by):
             for v in limits(p):
@@ -319,7 +324,7 @@ def movers_clear(parts, P, depth=0.001) -> list:
 def gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.004) -> list:
     """Gear from down to up: no vertex through a skin except the listed wells; stowed wheels under the upper skin.
       wells   [(solid, Outline in plan view (x, |y|) level axes)]: openings a leg may pass, solid = the Body or Wing they are cut in; the legs' own doors and braces are left out
-    One row per leg and solid: the deepest vertex (m) that passes a skin outside its wells."""
+    One row per leg and solid: the deepest vertex (m) that passes a skin outside its wells.  And the distance between the folded main legs of both sides (5 cm at least)."""
     out = []
     by = {p.id: p for p in parts if p.lod != "L3"}
     lev = att.level if att is not None else (lambda Q: Q)
@@ -327,7 +332,7 @@ def gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.
     for p in by.values():
         if not p.pivot or p.pivot["kind"] != "gear":
             continue
-        A = np.vstack([_verts(by[k]) for k in _family(parts, p.id) if k in by and by[k].pivot and by[k].pivot["kind"] in ("gear", "steer")])
+        A = np.vstack([_verts(by[k]) for k in _family(parts, p.id) if k in by and by[k].pivot and by[k].pivot["kind"] in ("gear", "steer", "wheel")])
         for name, solid in solids:
             mine = [o for s, o in wells if s is solid]
             f = _field(solid, None)
@@ -351,6 +356,8 @@ def gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.
                 inb = up[(up[:, 0] > solid.x0) & (up[:, 0] < solid.x1)]
                 top = inb[:, 2] - solid.z_top(inb[:, 0])
                 out.append(least(f"{p.id} stowed under the upper skin", 0.01, float(-top.max()) if len(top) else 0.0))
+        if p.id == "gear_main_R":                                                       # its twin is its mirror image: the two come nearest where one of them comes nearest to the middle
+            out.append(least("folded main legs stay apart", 0.05, 2 * float(_turned(A, p.pivot, p.pivot["retract"])[:, 1].min()), source="[inf] own limit"))
     return out
 
 
@@ -365,6 +372,79 @@ def interior_inside(parts, body, att, margin=0.0) -> list:
         r["ok"], r["rule"] = bool(d <= -margin + 1e-4), "<="
         out.append(r)
     return out
+
+
+def _beside(Q, T, reach=0.1):
+    """Distance (m) of points (n, 3) to the nearest of the triangles T (m, 3, 3); farther than `reach`: reach."""
+    out, lo, hi = np.full(len(Q), float(reach)), T.min(1), T.max(1)
+    if not len(Q):
+        return out
+    key = np.floor(Q / reach).astype(int)
+    order = np.lexsort(key.T)
+    for g in np.split(order, np.nonzero((np.diff(key[order], axis=0) != 0).any(1))[0] + 1):
+        q = Q[g]
+        t = T[((hi > q.min(0) - reach) & (lo < q.max(0) + reach)).all(1)]
+        if not len(t):
+            continue
+        a, u, v = t[:, 0], t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+        uu, uv, vv = np.sum(u * u, 1), np.sum(u * v, 1), np.sum(v * v, 1)
+        det = np.maximum(uu * vv - uv * uv, 1e-18)
+        w = q[:, None] - a[None]
+        wu, wv = np.sum(w * u, -1), np.sum(w * v, -1)
+        s, r = (wu * vv - wv * uv) / det, (wv * uu - wu * uv) / det
+        d = np.where((s >= 0) & (r >= 0) & (s + r <= 1), np.linalg.norm(w - s[..., None] * u - r[..., None] * v, axis=-1), np.inf)
+        for p, e in ((a, u), (a, v), (a + u, v - u)):                                       # the three edges
+            c = q[:, None] - p[None]
+            k = np.clip(np.sum(c * e, -1) / np.maximum(np.sum(e * e, 1), 1e-18), 0, 1)
+            d = np.minimum(d, np.linalg.norm(c - k[..., None] * e, axis=-1))
+        out[g] = np.minimum(d.min(1), reach)
+    return out
+
+
+def open_edges(m, tol=2e-5):
+    """Edges (n, 2, 3) of a mesh that only one triangle has, points nearer than tol taken as one."""
+    _, first, inv = np.unique(np.round(m.V / tol).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    F = inv.ravel()[m.F]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0])]
+    e, n = np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0, return_counts=True)
+    return m.V[first][e[n == 1]]
+
+
+def lining_closed(parts, att=None, limit=0.012, window=0.024, ends=0.03, step=0.006) -> list:
+    """The cabin's lining has no hole: every point (steps of `step`) of an open edge of `cabin_lining` meets something else of the cabin within `limit` (m), a bulkhead or the next piece of lining, or a
+    window (its reveal, its post: the lining hangs some 20 mm inside the skin) within `window`.  Not looked at: what lies at the foot of the walls (within 40 mm of the floor or below it) and the edge
+    across the foremost and the last station (`ends`, m along x: give `att` when the parts are parked already, these edges stand upright in level axes).  Got = the widest gap."""
+    from .kernel import Mesh
+    lev = (lambda V: att.level(V)) if att is not None else (lambda V: V)
+    by = {p.id: p for p in parts if p.lod != "L3"}
+    if "cabin_lining" not in by:
+        return []
+    own = [(Mesh(lev(m.V), m.F, m.N), mat) for m, mat in by["cabin_lining"].meshes if m.nf]
+    walls = [m for m, mat in own if mat != "carpet"]
+    floor = [m.V[m.F] for m, mat in own if mat == "carpet"]
+    soups = lambda ids: [lev(m.V)[m.F] for k in ids if k in by for m, _ in by[k].meshes if m.nf]
+    glass, rest = soups(("windshield", "cabin_windows")), soups(("cockpit_interior", "cabin_seats"))
+    x = np.concatenate([m.V[:, 0] for m in walls])
+    worst, at = 0.0, None
+    for i, m in enumerate(walls):
+        E = open_edges(m)
+        if not len(E):
+            continue
+        n = np.maximum(1, np.ceil(np.linalg.norm(E[:, 1] - E[:, 0], axis=1) / step)).astype(int)
+        Q = np.concatenate([e[0] + (np.arange(k) + 0.5)[:, None] / k * (e[1] - e[0]) for e, k in zip(E, n)])
+        Q = Q[(Q[:, 0] > x.min() + ends) & (Q[:, 0] < x.max() - ends)]
+        if len(Q) and floor:
+            f = np.concatenate(floor)
+            up = f.reshape(-1, 3)[np.argsort(np.abs(Q[:, None, 0] - f.reshape(-1, 3)[None, :, 0]), 1)[:, :6], 2].max(1)
+            Q = Q[(Q[:, 2] > up + 0.005)]
+            Q = Q[_beside(Q, f) > 0.04]
+        d = np.full(len(Q), np.inf)
+        for S, free in (([o.V[o.F] for j, o in enumerate(walls) if j != i] + rest, 0.0), (glass, window - limit)):
+            if S and len(Q):
+                d = np.minimum(d, np.maximum(_beside(Q, np.concatenate(S)) - free, 0.0))
+        if len(Q) and np.isfinite(d).all() and d.max() > worst:
+            worst, at = float(d.max()), Q[d.argmax()]
+    return [row("the cabin's lining has no hole" + (f" (widest gap at x {at[0]:.3f}, y {at[1]:.3f}, z {at[2]:.3f})" if worst > limit else ""), 0.0, worst, limit)]
 
 
 def pane_bulges(body, opening, limit=0.0005, step=0.025, n=1400) -> list:

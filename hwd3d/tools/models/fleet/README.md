@@ -78,7 +78,8 @@ x = station, metres aft; y = butt line, + starboard; z = height, ground 0. Metre
 
 | kind | + means | axis | fields |
 |---|---|---|---|
-| `flap` `aileron` `elevator` `tab` `trim` | trailing edge **down** | about + y, both sides | flap: `max, settings, travel?`; aileron: `range (-up, +down), sign`; elevator, trim: `range`; tab: `gearing, range?` (< 0 servo, > 0 anti-servo, 0 trim) |
+| `wheel` | rolls **forward** | to port (- y) | `r, strobe?` |
+| `flap` `aileron` `elevator` `tab` `trim` | trailing edge **down** | about + y, both sides | flap: `max, settings, travel?, path?, lever?`; aileron: `range (-up, +down), sign`; elevator, trim: `range`; tab: `gearing, range?` (< 0 servo, > 0 anti-servo, 0 trim) |
 | `rudder`, its tab | trailing edge to **starboard** | about + z | `range (-port, +starboard)` |
 | `spoiler` | trailing edge **up** | about - y | `open` |
 | `spin` | clockwise **seen from behind** | forward (- x) | `rpm?, blades?` |
@@ -173,6 +174,44 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `prop.py` | the lips of inlets and chin opening lap 10 mm under the skin (4 before: L1 got slits) |
 | `verify.py` | `pane_bulges(body, windshield)`: every water-line section of a windshield that lies in the body's skin must be convex (hollow under 0.5 mm) |
 
+**F, owner of the library from here on, 2026-12-22** (new things are optional: without them a type is built as before; working example of all of them: `types/_demo/kits_jet.py`)
+
+| what | how to use it |
+|---|---|
+| **Wheels that turn** (`gear.py`, pivot kind `wheel`) | last line of the type's gear function, in parked axes, before `both()`: `parts = gear.turning(parts)`. Rim, hub, bolts and brake disc of `wheel_set`, `main_leg`, `oleo_nose`, `castor_nose` go to `wheel_main_R` / `wheel_nose`; the tyres stay on the leg (they are flat on the ground). + = rolls forward. Three movers more; leave it out where fairings hide the wheels |
+| **Flap that runs aft first** (`wing.py`, `flap_path.py`) | `fowler_flap(..., travel=(aft, 0.0), aft_first=2.0)`, also `slotted_flap`: the pivot gets a `path` [[deg, x, y, z], ...]; the height follows from the open slot (`slot=` metres, else 3 % of the flap's chord). `posed`, `movers_clear`, the packer and the tests follow it |
+| **Track fairings that do not gape** | `tracks=[dict(y=, x0=, x1=, depth=, half=, split=, droop=deg)]`: the tail of the canoe is a part `fairing_R_1` that droops with the flap (pivot field `lever`); its fixed half stays out of the flap's nose. Give `droop` as a `V` in `params.py`: the test looks for every angle there |
+| **Engine with a lofted fan** (`nacelle.engine`) | arguments of `Nacelle`, `fan=dict(dia=, n=, hub=hub / tip radius, ...)` (all words: docstring; blades and spinner: `parts/fan.py`). `detail=1` 141, `detail=2` 435 triangles a blade. New materials `fan_dark`, `fan_metal`, `spinner_grey`, `liner_grey` |
+| `verify.lining_closed(parts, ctx.att)` | new check: no hole between two pieces of cabin lining or beside a window. Call it in every type with a `cabin_lining`. A floor that steps is **one** call now: `cabin_lining(b, x0, x1, [(x0, z0), (x_step, z1)], ...)`; two calls end to end left a triangular hole in the ceiling of the C172. Make the windows' `reveal` 3 mm deeper than the lining's `offset` and let the lining lap over it (`grow=-0.003`): with a shallower one light came through the slit in single pixels |
+| `verify.gear_sweep` | also: the folded legs of both sides stay 5 cm apart |
+| `details.outline_seam` | goes through the outline's own points: round corners are round, sharp ones sharp (before, one point every 2 cm: polygons). `Outline.poly` divides wide fillets finer (a chord lies at most 0.12 mm inside its arc) |
+| `body.cut` | a sharp corner of an opening is cut out whole (a tongue of skin was left over the corners of spoilers); spoiler openings have exact corners |
+| `slotted_flap`, `fowler_flap` | a hinge line with dihedral or sweep carries the flap sideways: half of that is taken back by the travel, so the end gaps are narrower and equal on both sides |
+| **`Body(p_top=)`** | an exponent of its own for y in the upper half: \|y / half\|^p_top + \|z\|^n_top = 1. Two exponents let the hull's shoulder beside a windshield lie as low as drawn while every water-line section of the pane stays convex, which one exponent does not (C172: the lower edge of the glass up to 54 mm too high before, 29 mm now; the rest needs a deck that dips: types/c172/FACTS.md section 7) |
+| `params.fair` (by T1b) | a crown or keel line from a few nodes with slopes |
+| `Wing.plain(gap=(inner, outer))` | different clearances at the two ends of an aileron or elevator |
+| `body.tidy(m)` (by T4) | collapses the crumbs a cut skin has round the tip of a nose (edges under 0.9 mm); no open edge moves by more than 0.3 mm |
+| `details.louvre(hood=)` | the hoods are lined with the slot's material (they were open from behind) |
+| `verify`: main rotor above the airframe | fittings that hang on `rotor_main` and turn with it no longer count as airframe |
+| packer | the walls inside the gaps of flaps, ailerons, elevators, rudder, tabs and spoilers are baked with everything at rest and come out dark (they were white lines from below). Only walls with another body within 8 cm in front of them are touched, never the open skin. `packed.frame.tail` {d, h}: what touches first when the nose comes up |
+| materials `tire*` | on tyres only: the packer mirrors every `tire*` mesh of a leg about the hub for the round tyre of the air. The tread of the step on `gear.spring_leg` was painted so and hung free under the leg in flight (found by T1B); it is `black` now, and `test_fleet.mjs` (ground) looks for it |
+| known limits (found by T3) | a plate whose two faces share one rim (`details.antenna_fin` and blades under 0.10 m, the lid of `canoe(lid=True)`) can be folded by the packer's weld ("opposed neighbouring triangles"): give small blades a section with thickness. The petals of `parts/fan.py Engine(mixer)` are one sheet: put them into a part with a two-sided material. A control's `slot=` has to be given when the control is made; changed after `Fin.plain()` the lips of the fixed part keep the old size |
+| private helpers in use | `rotor._blade`, `rotor._frame`, `rotor._tilt`, `interior._strap`, `details._grid`, `details._transport`, `gear._collar` are called by types: their signatures stay |
+
+**T1B, 2026-12-22** (all optional: without them a type is built as before)
+
+| file | change |
+|---|---|
+| `prop.py` | `cowling(screens=[Outline (y, z)])`: screened air openings in the skin behind the nose bowl (the induction inlet low in a raked chin; `chin=` cuts the bowl only) |
+| `prop.py` | `cowling(split_z=[(x, z), ...])`: a joint between upper and lower cowl that slopes; a number as before |
+| `wing.py` | `Wing.tip(..., fall=)`: share of the tip's length that is lost from mid chord to the trailing edge: a fin cap whose top sinks aft; with `te=` it also reaches aft of the rudder |
+
+**T4, 2026-12-23**
+
+| file | change |
+|---|---|
+| `assemble.py` `measure_frame` | on skids only tyres give a nose contact: the middle of an arched cross tube was taken for a nose wheel (B06: `xNose` 3.19 m, `wheelbase` -0.80 m, and `sheet.mjs` found no origin). Types with tyres: unchanged |
+
 What the pilot found, for the next types:
 
 - **Give `pant()` the free tyre** (`tyre_size=(free diameter, width)`), not twice the parked axle height: otherwise the crown of the tyre stands out of the top.
@@ -197,8 +236,8 @@ What the pilot found, for the next types:
 
 ## Owners
 
-A1: `build.py`, `lib/{kernel,surf,params,body,glazing,wing,tail,coarse,livery,assemble,verify,raster}.py`, `types/_demo/` except `kits.py`. A2: `lib/{prop,gear,nacelle,rotor,skids,interior,details}.py`,
-`types/_demo/kits.py`. B: `pack/`, `test_fleet.mjs`. T1–T4: their `types/<type>/`. `lib/surf.py` is `sf50_surf.py` with one import line changed, the first part of `lib/raster.py` is `sf50/raster.py` unchanged: keep them so.
+Since the pilot: **F** owns `build.py`, `lib/`, `pack/`, `test_fleet.mjs`, this file, `types/_demo/`, `types/c172/`; T1b, T2, T3, T4 their `types/<type>/`. Wishes and faults: `out/fleet/design/requests/<package>.md`; F reads them after
+every step and answers there. `parts/` (parts for other projects, `parts/export.py`, `docs/shared_aircraft_parts.md`) has its own owner. `lib/surf.py` is `sf50_surf.py` with one import line changed, the first part of `lib/raster.py` is `sf50/raster.py` unchanged: keep them so.
 
 ## Function list
 
@@ -220,6 +259,7 @@ wing_from_print(mac, taper, y_break, y_tip, tip=0.0)
 class SmoothLine(table, x0, x1, ends=('tip', 'tip'), creases=(), knots=None, tol=None)
 refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=0.00035, poles=())
 cut(surf, m, g)
+pin(surf, m, corners)
 full_grid(surf, us, vs)
 sound(m)
 welded(m, tol=1e-06)
@@ -280,8 +320,8 @@ class Wing(planform, body=None, name='wing', material='livery_plan')
     .on_chord(s, xc, upper=True)
     .implicit(P)
     .patch(s, xa, xb, upper=True, n=9, lift=0.0, surf=None, xs=None)
-    .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=(), vane=None)
-    .fowler_flap(y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name='flap', tracks=())
+    .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=(), vane=None, aft_first=None, slot=None)
+    .fowler_flap(y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name='flap', tracks=(), aft_first=None, slot=None)
     .plain(y0, y1, xh, kind='aileron', range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None, inner=None, root_open=False)
     .tab(parent, y0, y1, xt, gearing, range=None, gap=0.004, name=None)
     .spoiler(y0, y1, x0, x1, open, n=1, name='spoiler')
@@ -297,7 +337,7 @@ class Wing(planform, body=None, name='wing', material='livery_plan')
     .free_runs(s, w, margin=0.012, least=0.05)
     .seams(ribs=(), spars=(), rivets=False, upper=True, lower=True)
 winglet(planform, height, cant, sweep, blend, tip_chord=None, toe=0.0, airfoil=None, cap=0.03)
-canoe(wing, y, x0, x1, depth, half, split=None)
+canoe(wing, y, x0, x1, depth, half, split=None, lid=None)
 hinge_bracket(wing, y, x0, x1, depth, t=0.004, xm=None, bolt=True)
 ```
 
@@ -335,6 +375,7 @@ flange_h(r_rim)
 tyre(c, R, W, r_rim, axis=(0.0, 1.0, 0.0), grooves=(-0.29, 0.0, 0.29), squat=0.006, ground=0.0, n=88, square=2.9)
 wheel(c, r_rim, W, axis=(0.0, 1.0, 0.0), side=1, style='split', holes=8, hub_r=0.03, bolts=8, cap=None, material='wheel')
 brake(c, r_disc, side=-1, at=90.0, axis=(0.0, 1.0, 0.0), kind='single', line=None, offset=0.065)
+turning(parts)
 wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style='split', squat=0.006, axle_r=0.017, n=72, axle_in=0.1, brake_at=60.0, disc_r=None, square=2.9, axis=(0.0, 1.0, 0.0), **wheel_kw)
 leg_path(p0, p1, bow=0.0, n=14)
 spring_leg(p_body, p_axle, sections, bow=0.0, fairing=None, step=None, brake_line=True, material='slot_upper', inset=0.1)
@@ -361,6 +402,7 @@ class Nacelle(axis_p, axis_d, stations, lip, duct, fan, nozzle, squash=None, sco
     .on_skin(s, angle, side='R')
     .implicit(P, side='R')
     .build(side='R', openings=(), seams=(), step=0.035, around=96)
+engine(axis_p, axis_d, stations, lip, duct, fan, nozzle, squash=None, scoop=(), **kw)
 pylon(nacelle, body, chord, t, x0, z=None, sweep=0.0, side='R', fairing=0.04, z_nacelle=None, n=52, material='livery_side')
 ```
 
@@ -496,6 +538,7 @@ crossings(X, Y, cell=0.06)
 movers_clear(parts, P, depth=0.001)
 gear_sweep(parts, P, body, wing=None, att=None, steps=24, wells=(), slack=0.004)
 interior_inside(parts, body, att, margin=0.0)
+lining_closed(parts, att=None, limit=0.012, window=0.024, ends=0.03, step=0.006)
 pane_bulges(body, opening, limit=0.0005, step=0.025, n=1400)
 planform_area(wing, P)
 report(rows)

@@ -7,7 +7,7 @@
 //
 // What is changed: livery_side and livery_plan take the `upper` paint, or, with a layout, are cut along its bands (straight cuts through each triangle: the shader's edges without its
 // filtering); slot_* take their paint; the names become paint_*, which the renderer treats as skin.  Rivet strips go (they look like the skin until the shader raises the domes).
-// L2 and L3 are left out, because the loader knows three lists; --level draws one of them as the near level.  Rotor blades hang by their droop; `rotor` and `spoiler` pivots become doors
+// L2 and L3 are left out, because the loader knows three lists; --level draws one of them as the near level.  Rotor blades are built hanging by their droop and stay so; `rotor` and `spoiler` pivots become doors
 // (dev/model.html doors=rotor_main:0.2,spoiler_R:1), the kinds the kinematics of today does not know.
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -55,11 +55,8 @@ export function preview(g, meta, { E, level = 'L0', palette = 'Harbor', layout =
   const J = { ...g.json, materials: g.json.materials.slice() }, matOf = {}, slotMat = (s) => { if (matOf[s] === undefined) { matOf[s] = J.materials.length; J.materials.push({ name: 'paint_' + s, doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [...pal[s].base, 1], metallicFactor: pal[s].metal, roughnessFactor: pal[s].rough }, extensions: PAINT }); } return matOf[s]; };
   const o = meta.frame.originGl, side = (p) => [o[2] - p[2], p[1] - o[1]], plan = (p) => [o[2] - p[2], Math.abs(p[0] - o[0])], parts = partsOf(g), near = LEVELS[level].lod;
   const paint = (L) => L.flatMap(x => { if (/^rivet_row/.test(x.name)) return []; const m = /^slot_(\w+)$/.exec(x.name); if (m) return [{ ...x, mat: slotMat(m[1]) }]; if (!/^livery_/.test(x.name)) return [x]; if (!Z) return [{ ...x, mat: slotMat('upper') }]; return Object.entries(cutZone(x, x.name === 'livery_plan' ? Z.plan : Z.side, x.name === 'livery_plan' ? plan : side)).map(([s, y]) => ({ ...y, mat: slotMat(s) })); });
-  // the droop of a rotor blade at rest goes into its geometry (and that of what hangs on it)
-  const droop = parts.map((_, i) => { for (let q = i; q >= 0; q = parts[q].parent) { const pv = parts[q].extras.pivot; if (pv && pv.kind === 'blade_flap') return KIN.rotAbout(pv.origin, pv.axis, (pv.droop || 0) * Math.PI / 180); } return null; });
-  const turn = (M, L) => (M ? L.map(x => { const pos = new Float64Array(x.pos.length), nrm = new Float32Array(x.nrm.length); for (let i = 0; i < pos.length; i += 3) { pos.set(KIN.xform(M, [x.pos[i], x.pos[i + 1], x.pos[i + 2]]), i); nrm.set(KIN.xdir(M, [x.nrm[i], x.nrm[i + 1], x.nrm[i + 2]]), i); } return { ...x, pos, nrm }; }) : L);
   const pivot = (pv) => (!pv || pv.kind === 'blade_flap' ? null : pv.kind === 'rotor' ? { ...pv, kind: 'door', open: 2 * Math.PI } : pv.kind === 'spoiler' ? { ...pv, kind: 'door', open: pv.open * Math.PI / 180 } : pv);
-  return G.writePacked(J, parts.map((p, i) => { const { pivot: pv, ...ex } = p.extras, q = pivot(pv); return { id: p.id, parent: p.parent, at: p.at, extras: { ...ex, ...(q ? { pivot: q } : {}) }, levels: [paint(turn(droop[i], p.levels[near])), level === 'L0' ? paint(turn(droop[i], p.levels[LEVELS.L1.lod])) : [], turn(droop[i], p.levels[LEVELS.S0.lod])] }; }),
+  return G.writePacked(J, parts.map((p, i) => { const { pivot: pv, ...ex } = p.extras, q = pivot(pv); return { id: p.id, parent: p.parent, at: p.at, extras: { ...ex, ...(q ? { pivot: q } : {}) }, levels: [paint(p.levels[near]), level === 'L0' ? paint(p.levels[LEVELS.L1.lod]) : [], p.levels[LEVELS.S0.lod]] }; }),
     { E, step: 1e-4, nbits: 13, asset: { generator: 'hwd3d fleet preview (not for the app)' }, note: `${meta.icao} ${level} ${layout || 'plain'}:${palette}` }).buf;
 }
 void path; void moves;

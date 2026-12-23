@@ -9,6 +9,7 @@
 // fleet_index.js exports
 //   FLEET     { <ICAO>: { file, sha256, bytes, name, cls, livery, frame, originGl | null, power, rotor, rivets, look, deck, layouts, exclude, lamps, tris, pivots } }
 //               file       name in js/aircraft/models/fleet/                frame    { L, span, H, xMain, xNose, track, wheelbase } as js/aircraft/models.js MODELS[..].frame
+//                                                                                    + tail { d, h }: metres behind and above the main contact, what touches first when the nose comes up (fixed wing)
 //               cls        single_hw | single_lw | jet | heli              livery   the class of the palette weights: single | jet | heli
 //               originGl   only for types without tyres (skids): convertGLB cannot measure their origin; null = measured from the tyres
 //               layouts    { name: { note, side, plan } }, the zones of lib/livery.py export_layouts: rest frame of the app, a = metres forward; a line has d > 0 on the RIGHT of its
@@ -26,8 +27,8 @@ const r4 = (v) => (Array.isArray(v) ? v.map(r4) : typeof v === 'number' ? Math.r
 const zone = (z) => z && { ...z, curves: (z.curves || []).map(c => ({ ...c, pts: thin(c.kind === 'area' ? [...c.pts, c.pts[0]] : c.pts).slice(0, c.kind === 'area' ? -1 : undefined) })) };
 
 export function entry(meta) {
-  const f = meta.frame, kinds = {}; for (const p of meta.pivots) kinds[p.kind] = (kinds[p.kind] || 0) + 1; const tyres = meta.parts.some(p => (p.materials || []).some(m => /^tire/.test(m)));
-  return r4({ file: null, sha256: meta._provenance.glb_sha256, bytes: meta.packed.bytes.file, name: meta.name, cls: meta.cls, livery: meta.livery_class, frame: Object.fromEntries(['L', 'span', 'H', 'xMain', 'xNose', 'track', 'wheelbase'].map(k => [k, f[k] ?? null])), originGl: tyres ? null : f.originGl,
+  const f = meta.frame, tail = (meta.packed.frame || {}).tail, kinds = {}; for (const p of meta.pivots) kinds[p.kind] = (kinds[p.kind] || 0) + 1; const tyres = meta.parts.some(p => (p.materials || []).some(m => /^tire/.test(m)));
+  return r4({ file: null, sha256: meta._provenance.glb_sha256, bytes: meta.packed.bytes.file, name: meta.name, cls: meta.cls, livery: meta.livery_class, frame: Object.fromEntries([...['L', 'span', 'H', 'xMain', 'xNose', 'track', 'wheelbase'].map(k => [k, f[k] ?? null]), ...(tail ? [['tail', { d: tail.d, h: tail.h }]] : [])]), originGl: tyres ? null : f.originGl,
     power: meta.power, rotor: meta.livery_class === 'heli' ? meta.rotor : null, rivets: meta.rivets, look: meta.look, deck: Object.keys(meta.deck || {}).length ? meta.deck : null, layouts: meta.layouts && Object.fromEntries(Object.entries(meta.layouts).map(([k, l]) => [k, { ...l, side: zone(l.side), plan: zone(l.plan) }])), exclude: (meta.livery || {}).exclude || [], lamps: meta.packed.lamps ? meta.packed.lamps.n : 0, tris: Object.fromEntries(['L0', 'L1', 'L2', 'L3', 'S0'].map(k => [k, meta.packed.triangles[k]])), pivots: kinds });
 }
 export function indexText(metas) {   // metas: [{ stem, meta }]

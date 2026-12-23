@@ -214,7 +214,7 @@ def build(P, ctx):
     fit.take(details.antenna_blade(*b.on_belly(3.6, 0.0), h=0.12, chord=0.09))
     parts += [fit] + make_far(P, ctx, b, W, F, H, panes, dorsal, rotor_on)
     out = ctx.att.pose(parts) + legs + doors                          # the airframe is posed, the gear is built where it stands
-    ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, bay)]) + verify.interior_inside(out, b, ctx.att) + verify.planform_area(W, P)
+    ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, bay)]) + verify.interior_inside(out, b, ctx.att) + verify.lining_closed(out, ctx.att) + verify.planform_area(W, P)
     return out
 
 

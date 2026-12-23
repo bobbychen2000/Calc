@@ -35,6 +35,8 @@ import { GroundPhysics, samples, bodyOf, overlaps, pavedWith } from '../../js/li
 import { PHASES } from '../../js/live/classifier.js';
 import { identity } from '../../js/live/lookup.js';
 import { flapRuleOf } from '../../js/live/aircraft.js';
+// (round 8: the registry of the detailed models - which types have one, and the tail point where a model gives it)
+const REG = await import('../../js/aircraft/models.js').catch(() => null);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const args = process.argv.slice(2); const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
@@ -131,7 +133,9 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 7 iteration 2: see r7i2Frame
   spot_turn_episodes: 0, spot_turn_slow: 0, standing_turn_episodes: 0, heli_hover_label_frames: 0,
   // round 7 iteration 3: see r7i3Frame
-  doubleback_episodes: 0, doubleback_reported: 0, stop_surge_episodes: 0, r7Log: [] };
+  doubleback_episodes: 0, doubleback_reported: 0, stop_surge_episodes: 0, r7Log: [],
+  // round 8: see r8Frame
+  label_wrong_end_episodes: 0, label_downwind_final_episodes: 0, label_leg_direction_episodes: 0, label_parallel_episodes: 0, side_slip_episodes: 0, tail_low_frames: 0, model_frame_missing: 0, r8Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -341,7 +345,7 @@ function extraFrame(now) {
     if (fw) r5i3Frame(tr, D, td, t, s1, agl, kt, lab);
     r6Frame(tr, D, td, t, s1, agl, kt, lab, fw);
     if (fw) r6i2Frame(tr, D, td, t, agl, lab);
-    if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); r7i3Frame(tr, D, td, t, lab); }
+    if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); r7i3Frame(tr, D, td, t, lab); r8Frame(tr, D, td, t, agl, lab); }
     // (round 7 iteration 2, Q9) a helicopter above 100 ft and 40 kt labelled hovering or hover-taxiing
     else if (T.cls === 'heli' && !D.ground && agl > 100 && kt > 40 && /^Hover/.test((tr.phaseInfo && tr.phaseInfo.label) || '')) PL.heli_hover_label_frames++;
   }
@@ -939,6 +943,46 @@ function r7i3Frame(tr, D, td, t, lab) {
     if (up >= KN && L[L.length - 1].s - L[0].s > 1) { PL.stop_surge_episodes++; r7Log('stop_surge', t, lab, +(up / KN).toFixed(1), +(lo / KN).toFixed(1), tr._tgtMode || ''); } }
   if (still) { P.still = true; L.length = 0; } else if (D.gs > 0.3) P.still = false;
 }
+// ---- round 8 (docs/phase2_run.md section 18), fixed-wing, drawn (alpha > 0.5), 10-Hz frames. dir = the direction the body moves (from its positions, +-0.1 s; the nose where it is slower than 2 kt):
+//   label_wrong_end_episodes        airborne within 6 km of the ARP, a label of the runway line that names one runway end (final, climbing out, upwind, low pass, go-around, touch-and-go, a roll) while the
+//                                   body moves more than 90 deg away from that end's direction, for >= 1 s ('Final 10L' on a landing on 28R; 'Low pass 28L' through its crosswind leg)
+//   label_downwind_final_episodes   'Downwind' flown within 30 deg of the landing direction of the end it names, or below 300 ft on a runway's line (15 deg, 100 m beside, 4 km before it), for >= 1 s
+//   label_leg_direction_episodes    the other contradictions between a pattern label and the way flown, for >= 1 s: downwind 30-60 deg off the landing direction, crosswind within 25 deg of it or of its reverse,
+//                                   base more than 155 deg off it, a label of the runway line 60-90 deg off its end
+//   label_parallel_episodes         below 500 ft within 40 m of one runway's extended centreline (15 deg, 3 km before it or over it) and more than 100 m from the one the label names, for >= 1 s
+//   side_slip_episodes              on the ground within 2.5 km: the body moves (over 0.3 s, >= 2 kt) >= 25 deg off its nose for >= 0.5 s - a body on wheels moves along its nose
+//   tail_low_frames                 the drawn pitch above the angle at which the model's tail touches the ground at that height (dims.tail / the registry's frame.tail; types without one are not checked)
+//   model_frame_missing             (end) drawn types that have a detailed model but whose track carries the class rule's gear (js/aircraft/models.js modelDims)
+const R8 = new Map(), r8Log = (...a) => { if (PL.r8Log.length < 900) PL.r8Log.push(a); };
+const LINE_RE = /^(Final|Climbing out|Upwind|Low pass|Low approach|Touch-and-go|Stop-and-go|Landing roll|Take-off roll)/;
+// (pure, so that the planted cases below can test it) label text, runway end, deg between dir and the end's direction, ft AGL, on a runway's line -> 'end' | 'downwind' | 'leg' | null
+function labelFault(label, off, agl, onLine) {
+  if (LINE_RE.test(label)) return off > 90 ? 'end' : off > 60 ? 'leg' : null;
+  if (/^Downwind/.test(label)) return off < 30 || (onLine && agl < 300) ? 'downwind' : off < 60 ? 'leg' : null;
+  if (/^Crosswind/.test(label)) return off < 25 || off > 155 ? 'leg' : null;
+  if (/^Base/.test(label)) return off > 155 ? 'leg' : null;
+  return null;
+}
+const onLine4 = (x, z, dir) => (site.runways || []).some(r => [1, -1].some(sg => { const [al, ac] = axOf(r, x, z), before = ((sg > 0 ? 0 : r.length) - al) * sg; return before < 4000 && before > -r.length && Math.abs(ac) <= 100 && angDiff(dir, hdgOf(r, sg)) <= 15; }));
+const parallelOf = (x, z, dir, E) => Math.abs(axOf(E.r, x, z)[1]) > 100 && (site.runways || []).some(r => r !== E.r && [1, -1].some(sg => { const [al, ac] = axOf(r, x, z), before = ((sg > 0 ? 0 : r.length) - al) * sg; return before < 3000 && before > -r.length && Math.abs(ac) <= 40 && angDiff(dir, hdgOf(r, sg)) <= 15; }));
+const slipOf = (dx, dz, hdg) => angDiff(Math.atan2(dx, -dz) * 180 / Math.PI, hdg);
+const TAIL_OF = (T) => { const e = T && T.type && REG && ((REG.MODELS && REG.MODELS[T.type]) || (REG.fleetEntry && REG.fleetEntry(T.type))); return (T && T.tail) || (e && e.frame && e.frame.tail) || null; };
+function r8Frame(tr, D, td, t, agl, lab) {
+  const P = R8.get(tr.key) || { H: [], L: null, s: null }; R8.set(tr.key, P); const H = P.H;
+  if (H.length && td - H[H.length - 1].t > 250) { H.length = 0; P.L = P.s = null; }
+  H.push({ t: td, x: D.x, z: D.z, hdg: D.hdg, g: !!D.ground, a: D.alpha }); while (H.length > 4) H.shift();
+  const I = tr.phaseInfo || {}, text = phaseLabel(tr, td), E = I.rwy && !String(I.rwy).includes('/') ? rwyEnd(I.rwy) : null; let f = null;
+  if (!D.ground && D.alpha > 0.5 && E && Math.hypot(D.x, D.z) < 6000 && H.length > 2) { const a = H[H.length - 3], v = Math.hypot(D.x - a.x, D.z - a.z) / 0.2, dir = v > 1 ? (Math.atan2(D.x - a.x, -(D.z - a.z)) * 180 / Math.PI + 360) % 360 : D.hdg;
+    f = labelFault(text, angDiff(dir, hdgOf(E.r, E.sgn)), agl, onLine4(D.x, D.z, dir)) || (LINE_RE.test(text) && agl < 500 && parallelOf(D.x, D.z, dir, E) ? 'parallel' : null); }
+  if (!f) P.L = null; else { if (!P.L || P.L.f !== f || P.L.text !== text) P.L = { f, text, t0: td, n: false };
+    if (!P.L.n && td - P.L.t0 >= 1000) { P.L.n = true; PL[f === 'end' ? 'label_wrong_end_episodes' : f === 'downwind' ? 'label_downwind_final_episodes' : f === 'parallel' ? 'label_parallel_episodes' : 'label_leg_direction_episodes']++; r8Log('label_' + f, t, lab, text, Math.round(D.hdg), Math.round(agl)); } }
+  // side slip: the displacement of three frames against the nose in the middle
+  let slip = 0, kn = 0; if (H.length === 4 && H.every(q => q.g && q.a > 0.5) && Math.hypot(D.x, D.z) < 2500) { const a = H[0], b = H[3], dt = (b.t - a.t) / 1000; kn = Math.hypot(b.x - a.x, b.z - a.z) / Math.max(0.1, dt) / KN; if (kn >= 2) slip = slipOf(b.x - a.x, b.z - a.z, H[1].hdg); }
+  if (!(slip >= 25)) P.s = null; else { if (!P.s) P.s = { t0: td, n: false, mx: 0, kn: 0 }; P.s.mx = Math.max(P.s.mx, slip); P.s.kn = Math.max(P.s.kn, kn);
+    if (!P.s.n && td - P.s.t0 >= 399) { P.s.n = true; PL.side_slip_episodes++; r8Log('side_slip', t, lab, Math.round(P.s.mx), +P.s.kn.toFixed(1), tr._tgtMode || ''); } }
+  const W = TAIL_OF(tr.dims); if (W) { const lim = Math.atan2(W.h + Math.max(0, D.y - site.groundY(D.x, D.z)), W.d); PL.tail_checked = (PL.tail_checked || 0) + 1; if ((D.pitch || 0) > lim + 1e-6) { PL.tail_low_frames++; if (!P.tl || td - P.tl > 1000) { P.tl = td; r8Log('tail_low', t, lab, +((D.pitch || 0) * 180 / Math.PI).toFixed(1), +(lim * 180 / Math.PI).toFixed(1)); } } }
+}
+function r8End() { const seen = new Set(); for (const tr of EVER.values()) { const T = tr.dims; if (!T || !REG || !REG.hasModel || !REG.hasModel(T.type) || seen.has(T.type)) continue; seen.add(T.type); if (T.frameSrc !== 'model') { PL.model_frame_missing++; r8Log('model_frame_missing', 0, T.type); } } PL.model_types = seen.size; }
 const R43 = new Map();
 const r43Log = (...a) => { if (PL.r4i3Log.length < 900) PL.r4i3Log.push(a); };
 function r4i3Frame(tr, D, td, t, s1, agl, kt, lab) {
@@ -1029,7 +1073,7 @@ for (let t = tStart; t <= tEnd; t += DT) {
   M.updMs.push(performance.now() - a);
   sampleFrame(t * 1000); extraFrame(t * 1000); r4i3All(t * 1000);
 }
-iter3End();
+iter3End(); r8End();
 r4End(lastNowMs);
 // plausibility from the 1-Hz series of the drawn fixed-wing bodies
 for (const S of SER.values()) {
@@ -1100,7 +1144,18 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   // round 7 iteration 2 (r7i2Frame)
   spot_turn_episodes: [PL.spot_turn_episodes, 0], standing_turn_episodes: [PL.standing_turn_episodes, 0], heli_hover_label_frames: [PL.heli_hover_label_frames, 0],
   // round 7 iteration 3 (r7i3Frame)
-  doubleback_episodes: [PL.doubleback_episodes, 0], stop_surge_episodes: [PL.stop_surge_episodes, 0] };
+  doubleback_episodes: [PL.doubleback_episodes, 0], stop_surge_episodes: [PL.stop_surge_episodes, 0],
+  // round 8 (r8Frame)
+  label_wrong_end_episodes: [PL.label_wrong_end_episodes, 0], label_downwind_final_episodes: [PL.label_downwind_final_episodes, 0], label_leg_direction_episodes: [PL.label_leg_direction_episodes, 0], label_parallel_episodes: [PL.label_parallel_episodes, 0],
+  side_slip_episodes: [PL.side_slip_episodes, 0], tail_low_frames: [PL.tail_low_frames, 0], model_frame_missing: [PL.model_frame_missing, 0] };
+// (round 8) planted: the label rule fires on 'Downwind 28R' flown at 271 deg on a final, on 'Final 10L' and 'Low pass 28L' the wrong way, below 300 ft on the line; not on the same labels flown rightly
+{ const F = labelFault, ok = F('Downwind 28R', 29, 900, false) === 'downwind' && F('Downwind 28R', 45, 200, true) === 'downwind' && F('Final 10L (provisional)', 180, 40, true) === 'end' && F('Low pass (touch-and-go or low approach) 28L', 92, 600, false) === 'end'
+    && F('Downwind 28R', 175, 800, false) === null && F('Final 28R', 3, 40, true) === null && F('Base 28R', 90, 500, false) === null && F('Crosswind 28L', 88, 500, false) === null && F('Taxiing', 180, 0, true) === null
+    && slipOf(0, -1, 30) > 25 && slipOf(1, 0, 88) < 25
+    && (() => { const Rn = rwyEnd('28R'), Rs = rwyEnd('28L'), at = (R, b) => { const q = R.sgn > 0 ? -b : R.r.length + b; return [R.r.origin[0] + R.r.dir[0] * q, R.r.origin[1] + R.r.dir[1] * q, hdgOf(R.r, R.sgn)]; }; return parallelOf(...at(Rs, 800), Rn) && !parallelOf(...at(Rs, 800), Rs) && !parallelOf(...at(Rn, 800), Rn); })();
+  // and the tail limit: a tail 4.34 m behind the wheels and 0.63 m up allows 7.76 deg on the ground, more with the wheels up, and nothing is limited where no tail point is known
+  const TL = TRAFFIC.tailLimit, okT = !TL || (Math.abs(TL({ tail: { d: 4.34, h: 0.63 } }) * 180 / Math.PI - 7.76) < 0.02 && TL({ tail: { d: 4.34, h: 0.63 } }, 1) > TL({ tail: { d: 4.34, h: 0.63 } }) && TL({ type: 'ZZZZ' }) === null);
+  CHECKS.planted_round8 = [ok && okT ? 0 : 1, 0]; }
 // (iteration 2, F4) planted cases: each gate below must FIRE on its planted input and must NOT fire on its planted
 // exception - a gate that cannot fire is dead code (ground_air_reappear read a field that was never stored)
 { const last = { t: 0, x: 0, y: 12, z: 0, gs: 0, ground: true, cls: 'single_hw' }, Dp = { x: -800, y: 45, z: -400, gs: 36, ground: false };
@@ -1224,7 +1279,7 @@ console.log('pavement', JSON.stringify(out.pavement)); console.log('overlaps', J
 console.log('motion', JSON.stringify(out.motion)); console.log('parking', JSON.stringify(park)); console.log('scope', JSON.stringify(scope)); console.log('d1', JSON.stringify(d1));
 console.log('counters', JSON.stringify(traffic.counters), 'net', JSON.stringify(out.run.net), 'flow', JSON.stringify(out.run.flow));
 console.log('visible phases', JSON.stringify(M.phaseFrames));
-console.log('plausibility', JSON.stringify({ ...PL, r4Log: undefined, r4i3Log: undefined, r5Log: undefined, r5i2Log: undefined, r5i3Log: undefined, r6Log: undefined, r6i2Log: undefined, r7Log: undefined, teleLog: undefined, ghostLog: undefined, liftLog: undefined, hopLog: undefined, alignLog: undefined, newLog: undefined, m3Log: undefined, xLog: undefined }));
+console.log('plausibility', JSON.stringify({ ...PL, r4Log: undefined, r4i3Log: undefined, r5Log: undefined, r5i2Log: undefined, r5i3Log: undefined, r6Log: undefined, r6i2Log: undefined, r7Log: undefined, r8Log: undefined, teleLog: undefined, ghostLog: undefined, liftLog: undefined, hopLog: undefined, alignLog: undefined, newLog: undefined, m3Log: undefined, xLog: undefined }));
 if (PL.m3Log.length) console.log('m3 hidden take-offs [t s, type, m from the last drawn ground pose, absent s, ft AGL at the fix, why]', JSON.stringify(PL.m3Log));
 if (PL.teleLog.length) console.log('teleports [t s, type, scope, phase, m, absent s, why, engine|signal, longest fix gap s]', JSON.stringify(PL.teleLog));
 if (PL.alignLog.length) console.log('misaligned [t s, type, kind, deg off the runway]', JSON.stringify(PL.alignLog));
@@ -1239,6 +1294,7 @@ if (PL.r5i3Log.length && args.includes('--log')) for (const r of PL.r5i3Log) con
 if (PL.r6Log.length && args.includes('--log')) for (const r of PL.r6Log) console.log('r6log', JSON.stringify(r));
 if (PL.r6i2Log.length && args.includes('--log')) for (const r of PL.r6i2Log) console.log('r6i2log', JSON.stringify(r));
 if (PL.r7Log.length && args.includes('--log')) for (const r of PL.r7Log) console.log('r7log', JSON.stringify(r));
+if (PL.r8Log.length && args.includes('--log')) for (const r of PL.r8Log) console.log('r8log', JSON.stringify(r));
 console.log('INFO', JSON.stringify(INFO));
 console.log('CHECKS', Object.entries(CHECKS).map(([k, [v, lim]]) => `${k} ${v} (<= ${lim}) ${v > lim ? 'FAIL' : 'ok'}`).join(' | '));
 console.log(FAILED.length ? 'RESULT: FAILED ' + FAILED.join(', ') : 'RESULT: ALL PLAUSIBILITY CHECKS PASSED');

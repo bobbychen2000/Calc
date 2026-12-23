@@ -100,8 +100,9 @@ def squircle(px, py, cx, cy, a, b, p):
     return (r - 1.0) * min(a, b)
 
 
-def rounded_polygon_pts(corners, radii, n=10):
-    """Closed outline (m, 2) through `corners` with circular fillets of the given radii (one number or one per corner); CCW or CW."""
+def rounded_polygon_pts(corners, radii, n=None):
+    """Closed outline (m, 2) through `corners` with circular fillets of the given radii (one number or one per corner); CCW or CW.  n: chords per fillet; None: at least 10, more on a wide
+    one, so that no chord lies more than 0.12 mm inside its arc."""
     C = np.asarray(corners, float)
     m = len(C)
     out = []
@@ -120,8 +121,9 @@ def rounded_polygon_pts(corners, radii, n=10):
         c = p1 + bis * (r / np.sin(ang / 2))
         a0, a1 = np.arctan2(*(t0 - c)[::-1]), np.arctan2(*(t1 - c)[::-1])
         da = (a1 - a0 + np.pi) % (2 * np.pi) - np.pi
-        for k in range(n + 1):
-            th = a0 + da * k / n
+        ch = n or max(10, int(np.ceil(abs(da) / np.sqrt(8 * 1.2e-4 / r))))
+        for k in range(ch + 1):
+            th = a0 + da * k / ch
             out.append(c + r * np.array([np.cos(th), np.sin(th)]))
     return np.array(out)
 
@@ -153,7 +155,7 @@ class Outline:
         self.mid = 0.5 * (self.lo + self.hi)
 
     @classmethod
-    def poly(cls, corners, radii=0.0, n=10):
+    def poly(cls, corners, radii=0.0, n=None):
         return cls(rounded_polygon_pts(corners, radii, n))
 
     @classmethod
@@ -312,6 +314,10 @@ MATERIALS = {
     "inlet_dark":    ((0.018, 0.018, 0.022), 0.0, 0.85, dict(specular=0.6)),
     "vent_dark":     ((0.060, 0.062, 0.068), 0.0, 0.60, dict(specular=0.6)),
     "fan":           ((0.42, 0.43, 0.45), 0.90, 0.30),
+    "fan_dark":      ((0.045, 0.047, 0.052), 0.15, 0.34),               # composite fan blade; the four of parts/fan.py, its values
+    "fan_metal":     ((0.42, 0.43, 0.45), 0.90, 0.30),
+    "spinner_grey":  ((0.10, 0.105, 0.115), 0.0, 0.32),
+    "liner_grey":    ((0.34, 0.35, 0.36), 0.05, 0.55),
     "prop_blade":    ((0.015, 0.015, 0.017), 0.0, 0.45, dict(specular=0.5)),
     "prop_tip":      ((0.80, 0.80, 0.78), 0.0, 0.36),
     "erosion":       ((0.45, 0.45, 0.44), 1.0, 0.40),

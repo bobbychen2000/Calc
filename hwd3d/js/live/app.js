@@ -32,6 +32,9 @@
 //    (the model's frame); hooks for the video pipeline (docs/phase3_video.md section 8): HWD.stepEngine(now, dt),
 //    frame(wall, {engineDt, render, cut}) with a separate engine dt, a no-draw frame and a camera cut, HWD.qa.frame(opts),
 //    HWD.setPost({shutter, ...}), HWD.setCamera(fn | null).
+//  - Phase 6 (docs/phase6_page.md): the published page - the render scale is also capped by the GPU memory of the render targets (fitScale below: a phone at
+//    device pixel ratio 3), sizes follow the canvas itself and wait until an address bar has stopped moving, a lost graphics context restarts the page at
+//    the same place with a smaller budget, the followed aircraft is aimed at the part of the screen no sheet covers, one line says what still loads.
 // Dropped (SFO only): jet bridges and the gate system, airfield-lighting fixtures, ALS structures, reservoirs and the shore
 // field, flysfo gates, routes, LiveATC feed tuning and the audio delay (D2: a link-out only), airliner models and markers.
 import { initGL, gl } from '../gl.js';
@@ -62,8 +65,20 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // One quality level (owner decision OD1, 2026-11-13, CLAUDE.md / docs/PLAN.md 6b): the full-feature, highest-resolution
 // tier everywhere - no phone 'lite' tier and no ?quality=low (fix round 1 removed the low tier that was still selectable)
 const QUALITY = {
-  high: { name: 'high', world: 'high', msaa: 4, shadow: 4096, scaleMax: 1.0, dprMax: 2, maxPx: 3.2e6, aniso: 8 },
+  high: { name: 'high', world: 'high', msaa: 4, shadow: 4096, scaleMax: 1.0, dprMax: 3, maxPx: 3.2e6, aniso: 8 },
 };
+// GPU memory of what the renderer allocates per rendered pixel (js/renderer.js, counted 2026-12-22 with tools/page/gpu_meter.js): two RGBA16F colours and a D32F
+// depth with MSAA (20 bytes a sample), three RGBA16F and the bloom chain (24 + 5.3), final + overlay + depth copy (12); the canvas itself (4, three buffers);
+// and what does not depend on the size: three D32F shadow maps, the ground photographs and the pavement map with mip levels, the meshes.
+const bytesPerPx = (msaa) => 20 * msaa + 24 + 16 / 3 + 12, CANVAS_BPP = 12;
+const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + 125e6 + 90e6;
+// A phone's browser is stopped by the system when a page holds too much graphics memory (iOS gives no figure and no warning): on touch devices the sum stays
+// below this, whatever the pixel ratio; laptops keep maxPx only. After a context lost while the page was in view the rendered pixels go down by a third.
+// [inf: chosen by judgement, well below what a phone with 6 GB can hold; not measured on a device]
+const GPU_BYTES = { phone: 640e6, tablet: 1000e6 };
+const touchKind = () => { const u = navigator.userAgent; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) || (/Android/i.test(u) && !/Mobile/i.test(u)) ? 'tablet' : /iPhone|iPod|Android/i.test(u) ? 'phone' : null; };
+// what a restart of this page keeps (session only; the page works without it)
+const session = { get(k) { try { return JSON.parse(sessionStorage.getItem('hwdlive.' + k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem('hwdlive.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 const store = { get(k, d) { try { const v = localStorage.getItem('hwdlive.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hwdlive.' + k, JSON.stringify(v)); } catch (e) { } } };
 function pickQuality() { return QUALITY.high; }
 const nextFrame = () => new Promise(r => setTimeout(r, 0));
@@ -86,8 +101,10 @@ export async function startApp(cfg) {
     onSelect: (id, fly) => select(id == null ? null : keyById.get(id), fly), onView: (v) => view(v), onFollow: (m) => followCmd(m),
     onSetting: (k, v) => setting(k, v), showOthers: () => showOthers, idOf, altCtx: () => altCtx(),
     onStatsOpen: () => statsSheet(), onAtcOpen: () => ui.setAtc(sceneTime(), mode),
+    typeOnly: cfg.typeOnly, modes: cfg.modes || null, jump: cfg.jump || null, remembers: mode === 'live',
   });
   ui.root.querySelector('[data-set="light"]').value = lightMode; ui.root.querySelector('[data-set="others"]').checked = showOthers;
+  for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no zoom of the page itself (Safari ignores the viewport's user-scalable=no)
   ui.setAbout(cfg.about || ''); ui.setAttrib(cfg.attrib || '');
   try {
     ui.progress(0.05, 'Starting graphics…'); await nextFrame();
@@ -97,12 +114,26 @@ export async function startApp(cfg) {
     window.ANISO = Math.min(ext ? gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1, Q.aniso);
   } catch (e) { ui.fail('Sorry — this browser can\'t run the 3D view (WebGL 2 required).<br><small>' + String(e.message || e) + '</small>'); throw e; }
   let running = true;
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ui.fail('The graphics context was lost (the device ran low on GPU memory). <a href="#" onclick="location.reload()">Reload</a>, or close other tabs and apps.'); running = false; });
+  // A lost context (iOS takes it from a page in the background, or when graphics memory runs out): everything on the GPU is gone, so the page starts again,
+  // at the same view and place in the recording and with a smaller memory budget. By itself at most twice in five minutes, then on a tap.
+  const past = session.get('lost'), lostN = past && Date.now() - past.at < 300e3 ? past.n : 0, lostM = (past && past.m) || 0, bySelf = session.set('lost', past || { n: 0, at: 0 }) && lostN < 2;   // (without a store the restarts cannot be counted: on a tap only)
+  let lost = false, seen = false; const gone = () => lost || gl.isContextLost(), restart = () => {
+    session.set('lost', { n: lostN + 1, m: Math.min(3, lostM + (seen ? 1 : 0)), at: Date.now() });
+    try { const from = cfg.replayInfo && cfg.replayInfo.from; session.set('resume', { at: Date.now(), view: currentView, startS: from ? Math.max(0, Math.round((sceneTime() - from) / 1000)) : 0 }); } catch (e) { }   // (lost while still starting: from the beginning)
+    location.reload();
+  };
+  const lostText = 'The device took the graphics memory away from this page.' + (bySelf ? ' It starts again by itself in a moment.' : '') + '<br><button id="again">Start again</button>';
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; seen = document.visibilityState === 'visible'; running = false; ui.fail(lostText); const b = document.getElementById('again'); if (b) b.onclick = restart; if (bySelf && document.visibilityState === 'visible') setTimeout(restart, 1500); });
+  document.addEventListener('visibilitychange', () => { if (lost && bySelf && document.visibilityState === 'visible') setTimeout(restart, 500); });
   // ---------------------------------------------------------------- sizes
+  const touch = touchKind(), phone = !!touch;
+  const memPx = phone ? Math.max(0.35e6, (GPU_BYTES[touch] - fixedBytes(Q)) / (bytesPerPx(Q.msaa) + CANVAS_BPP) * Math.pow(2 / 3, lostM)) : Infinity;   // pixels the budget pays for
   let scale = Q.scaleMax; const size = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, Q.dprMax);
+    // a phone: its own pixel ratio, both the canvas and the render targets inside the memory budget; elsewhere as before (ratio <= 2, render targets <= maxPx)
+    let dpr = Math.min(window.devicePixelRatio || 1, phone ? Q.dprMax : 2), s = scale;
+    if (phone) dpr *= Math.min(1, Math.sqrt(Math.min(memPx, Q.maxPx) / (canvas.clientWidth * canvas.clientHeight * dpr * dpr)));
     const cw = Math.max(1, Math.round(canvas.clientWidth * dpr)), ch = Math.max(1, Math.round(canvas.clientHeight * dpr));
-    let s = scale; if (cw * ch * s * s > Q.maxPx) s = Math.sqrt(Q.maxPx / (cw * ch));
+    if (cw * ch * s * s > Q.maxPx) s = Math.sqrt(Q.maxPx / (cw * ch));
     return { cw, ch, rw: Math.max(2, Math.round(cw * s)), rh: Math.max(2, Math.round(ch * s)) };
   };
   let S = size(); canvas.width = S.cw; canvas.height = S.ch;
@@ -121,6 +152,7 @@ export async function startApp(cfg) {
   if (snap) envCore.setReports((snap.pack.metar || []).filter(m => m.obsTime <= snap.at && m.obsTime >= snap.at - 3 * 3600).sort((a, b) => b.obsTime - a.obsTime));
   let exposure = 0.45, nightF = 0, metar = null;
   function applyEnv(now, force) {
+    if (gone()) return envCore.state;
     const E = envCore.update(now, null);
     const r = applyEnvToRenderer(R, world, E, { quality: Q.world, force });
     exposure = r.exposure; nightF = r.nightF; metar = envCore.summary();
@@ -152,7 +184,7 @@ export async function startApp(cfg) {
     tower: { eye: tw ? [tw.x, tw.eyeY, tw.z] : [38.5, 23.6, -409.6], yaw: 165, pitch: -7, fov: 62 },
     green: { target: P(-50, -335), yaw: 30, pitch: 38, dist: 230, fov: 50 },
     west: { target: P(-235, -615), yaw: 335, pitch: 32, dist: 430, fov: 50 },
-    final28l: { target: [T28[0] - A28.dir[0] * fin, finY, T28[2] - A28.dir[1] * fin], yaw: A28.hdg - 12, pitch: 7, dist: 1300, fov: 40 },
+    final28l: { target: [T28[0] - A28.dir[0] * fin, finY, T28[2] - A28.dir[1] * fin], yaw: A28.hdg - 12, pitch: 7, dist: 1300, pdist: 600, pyaw: A28.hdg - 5, fov: 40 },
   };
   const markView = (name) => ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
   function view(name, instant = false) {
@@ -189,10 +221,11 @@ export async function startApp(cfg) {
     if (!selected) return;
     if (m === 'free') { rig.stopFollow(); followMode = null; }
     else { rig.leaveTower(); rig.setFollow(followFn(selected), { chase: m === 'chase', pitch: m === 'chase' ? 9 * DEG : undefined }); followMode = m; markView(null); }
-    const tr = traffic.tracks.get(selected); if (tr) ui.renderCard(tr, cardExtra(tr));
+    const tr = traffic.tracks.get(selected); if (tr) ui.renderCard(tr, cardExtra(tr), true);
   }
   let screenPts = new Map();
   function tap(x, y) {
+    const L = ui.labelAt(x, y); if (L != null && keyById.has(L)) { select(keyById.get(L), true); return; }
     let best = null, bd = 1e9;
     for (const [key, p] of screenPts) { const d = Math.hypot(p.x - x, p.y - y); if (d < Math.max(28, p.r) && d < bd) { bd = d; best = key; } }
     if (best) select(best, true); else if (selected) select(null);
@@ -201,6 +234,8 @@ export async function startApp(cfg) {
     if (k === 'light') { lightMode = v; store.set('light', v); envCore.setLightMode(v); applyEnv(Date.now(), true); }
     else if (k === 'others') { showOthers = v; store.set('others', v); ui.renderList(true, [...traffic.tracks.values()]); }
     else if (k === 'clearParked') traffic.clearParked();
+    else if (k === 'mode' && cfg.modes) cfg.modes.go(v);
+    else if (k === 'jump' && cfg.jump && v !== '') cfg.jump.go(v);
   }
   // ---------------------------------------------------------------- clocks
   // engine clock: wall time, except in snapshot mode (frozen at S + lookahead_s once the pre-roll has run)
@@ -298,16 +333,39 @@ export async function startApp(cfg) {
     const wx = async () => { const L = await fetchMetar('KHWD'); if (L) { envCore.setReports(L); applyEnv(Date.now(), false); } };
     if (!replay) setInterval(async () => { try { const r = await fetch('api/ping', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); relayPoll = j && j.poll; } } catch (e) { } }, 60000);
     wx(); setInterval(wx, 60000);
-    window.addEventListener('pagehide', () => feed.stop());
+    window.addEventListener('pagehide', () => feed.stop()); window.addEventListener('pageshow', (e) => { if (e.persisted) feed.start(); });   // (back from the browser's page cache)
   } else feedState = { state: 'err', text: 'No data', err: cfg.note || 'no relay' };
   // ---------------------------------------------------------------- loop
-  const v0 = Q_.get('view'); view(VIEWS[v0] ? v0 : 'overview', true); rig.update(0);
-  ui.progress(0.92, 'Loading imagery…');
-  await Promise.race([world.ready, new Promise(r => setTimeout(r, 20000))]);
-  let last = performance.now(), simT = 0, tList = 1, tCard = 0, tEnv = 0, ftEMA = 16, tScale = 0, nFrames = 0;
+  const v0 = Q_.get('view') || (cfg.resume && cfg.resume.view); view(VIEWS[v0] ? v0 : 'overview', true); rig.update(0);
+  // the airport is shown at once: at most cfg.imageWaitS for its photograph (drawn grass until it is there)
+  ui.progress(0.92, 'Loading the ground photograph…'); let imagery = 'wait'; world.ready.then(() => { const w = world.stats; imagery = (w.naip && w.naip.error) || (w.region && w.region.error) ? 'failed' : 'ready'; notes(); });
+  await Promise.race([world.ready, new Promise(r => setTimeout(r, (cfg.imageWaitS ?? 20) * 1000))]);
+  let last = performance.now(), simT = 0, tList = 1, tCard = 0, tEnv = 0, tInset = 1, ftEMA = 16, tScale = 0, nFrames = 0;
   const post = { exposure: 0.45, ev: 0, shutter: 0, bloom: 0.012, vignette: 0.18, grain: 0.0, sat: 1.05 };
-  function onResize() { S = size(); if (canvas.width !== S.cw || canvas.height !== S.ch) { canvas.width = S.cw; canvas.height = S.ch; } R.resize(S.rw, S.rh); rig.resize(canvas.clientWidth, canvas.clientHeight); }
-  window.addEventListener('resize', onResize); onResize();
+  function onResize() {
+    if (gone() || !canvas.clientWidth || !canvas.clientHeight) return;
+    S = size(); const fresh = canvas.width !== S.cw || canvas.height !== S.ch; if (fresh) { canvas.width = S.cw; canvas.height = S.ch; }
+    if ((R.W !== S.rw || R.H !== S.rh) && R.overlayTex) gl.deleteTexture(R.overlayTex.tex);   // (R.resize makes a new one and leaves the old to the garbage collector)
+    R.resize(S.rw, S.rh); rig.resize(canvas.clientWidth, canvas.clientHeight);
+    if (fresh && nFrames && !qaPaused) try { frame(1 / 240); } catch (e) { console.error(e); }   // a canvas that gets a new size is empty: draw before it is shown
+  }
+  // the canvas is followed, not the window (an address bar that slides away, a rotated phone, a host page that resizes its frame). The render targets are a few
+  // hundred MB: they are made again once, when the size has been still for a moment; until then the picture is stretched over the new size
+  let sizeT = null; const sizeSoon = () => { clearTimeout(sizeT); sizeT = setTimeout(onResize, 180); };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sizeSoon).observe(canvas); window.addEventListener('resize', sizeSoon); onResize();
+  // one line of the UI: what is still on its way, and what did not come (the page goes on without it). Which detailed models are wanted, ready or failed is
+  // read from the drawables; the published page's file loader (window.HWD_ASSETS, tools/page/boot.js) adds how much of them has arrived
+  function notes() {
+    const A = window.HWD_ASSETS ? window.HWD_ASSETS.state() : null, bad = [], mb = (b) => (b / 1e6).toFixed(1), typesOf = (f) => new Set([...views.map.values()].filter(f).map(v => v.T && v.T.type)).size;
+    const wait = typesOf(v => v.loaded === false && !v.error), miss = typesOf(v => v.error), N = (n) => n === 1 ? '1 detailed aircraft' : n + ' detailed aircraft';
+    if (cfg.page && cfg.note) bad.push(cfg.note);
+    if (imagery === 'failed') bad.push('the ground photograph did not load, drawn grass is shown');
+    if (miss) bad.push(`${N(miss)} did not load, ${miss === 1 ? 'a plain stand-in is' : 'plain stand-ins are'} shown`);
+    if (imagery === 'wait') ui.setNote('Loading the ground photograph');
+    else if (wait) ui.setNote(A && A.bytes ? `Loading ${N(wait)}: ${mb(A.got)} of ${mb(A.bytes)} MB` : A ? `Preparing ${N(wait)}` : `Loading ${N(wait)}`);
+    else ui.setNote(bad.length ? bad.join(' · ').replace(/^./, c => c.toUpperCase()) : null, 'warn');
+  }
+  if (window.HWD_ASSETS) window.HWD_ASSETS.onchange = notes; notes();
   let lastC = null, qaPaused = false, camOverride = null;
   // the engine part of a frame (Phase 3b, docs/phase3_video.md section 8 item 2): the video director's sub-steps and its
   // pre-roll call this, so a system added to the engine step is never missed
@@ -340,12 +398,14 @@ export async function startApp(cfg) {
     // the list tick refreshes the one altitude per track BEFORE the labels, so labels, list and card share it (m7)
     const listTick = (tList += wall) > 1; if (listTick) { tList = 0; ui.altTick(); }
     labels(C);
+    if ((tInset += wall) > 0.2) { tInset = 0; const c = ui.covered(); rig.setInset(c.top, c.bottom); }
     if (listTick) { ui.renderList(false, [...traffic.tracks.values()]); status(); }
     if (selected && (tCard += wall) > 0.5) { tCard = 0; const tr = traffic.tracks.get(selected); if (tr && !tr.removed) ui.renderCard(tr, cardExtra(tr)); else select(null); }
     return performance.now() - tp;
   }
   function tick() {
     if (!running) return;
+    if (gone()) { last = performance.now(); requestAnimationFrame(tick); return; }   // (the browser says so a moment before its event)
     if (qaPaused) { requestAnimationFrame(tick); return; }   // QA stills: the harness drives frames via HWD.qa.shot/frameNow
     const tp = performance.now(); const wall = (tp - last) / 1000; last = tp;
     let ft = 16;
@@ -361,7 +421,7 @@ export async function startApp(cfg) {
     // the relay's current adsb.lol poll period (fix round 1: the budget thins the polls out over a day of watching - the pill
     // says so once it is slower than 20 s, from /api/ping, refreshed every minute)
     const pp = relayPoll && relayPoll.adsblol_s, slow = pp != null && pp > 20 ? ` · polls ${pp >= 120 ? Math.round(pp / 60) + ' min' : Math.round(pp) + ' s'}` : '';
-    const txt = s.state === 'live' ? `Live · ${lag.toFixed(0)} s${slow}` : s.state === 'replay' ? `Replay · ${lag.toFixed(0)} s behind` : s.state === 'snap' ? 'Recorded instant' : s.text;
+    const txt = s.state === 'live' ? `Live · ${lag.toFixed(0)} s${slow}` : s.state === 'replay' ? (cfg.page ? 'Recorded hour' : `Replay · ${lag.toFixed(0)} s behind`) : s.state === 'snap' ? 'Recorded instant' : s.text;
     const provs = s.src ? String(s.src).split('+').join(' + ') : '';
     ui.setStatus({ state: s.state, text: txt, sub: s.state === 'snap' ? '' : provs,
       title: s.err ? 'Last error: ' + s.err : s.state === 'live' ? `scene ${lag.toFixed(0)} s behind real time so motion is interpolated between real reports · positions from ${provs || 'the relay'}`
@@ -374,7 +434,7 @@ export async function startApp(cfg) {
     ui.setPhaseLine(phaseCounts(tracks));
     const tD = traffic.displayTime(engineNow());
     ui.setStats(statsLine(hwdStats(traffic.events, tD, 3600e3, towerOf)));
-    statsSheet(); ui.setAtc(tS, mode);
+    statsSheet(); ui.setAtc(tS, mode); notes();
   }
   const nameOf = (key) => { const tr = key != null && traffic.tracks.get(key); return tr && tr.ident ? tr.ident.label : null; };
   function statsSheet() {
@@ -435,7 +495,7 @@ export async function startApp(cfg) {
         spotsOccupied: parking.occ ? parking.occ.size : null, events: traffic.events.length, physics: physics.stats, counters: traffic.counters, delayS: traffic.delay / 1000,
         frames: nFrames, frameMs: +ftEMA.toFixed(1), scale: +scale.toFixed(2), render: [R.W, R.H] }; },
     screen: (id) => { const k = keyById.get(+id); return k != null ? screenPts.get(k) || null : null; },
-    tap: (x, y) => tap(x, y),
+    tap: (x, y) => tap(x, y), selected: () => selected == null ? null : idOf(selected),
     sceneTime, frozen: () => frozenNow,
     // altitude as the UI shows it (m7): {msl, mslR, above, method, interp, clamped, short, card, method text} | null (ground)
     alt: (id) => { const tr = trackById(id); if (!tr) return undefined; const A = altCtx(), r = ui.altFor(tr); return r ? { ...r, short: altShort(r), card: altCard(r), how: altMethod(r, A).text } : null; },

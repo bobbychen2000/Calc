@@ -19,7 +19,7 @@ sys.path[0] = str(Path(__file__).resolve().parents[1])
 
 import numpy as np                                                         # noqa: E402
 from lib import verify                                                     # noqa: E402
-from lib.kernel import Bag, Mesh, rotation_about                           # noqa: E402
+from lib.kernel import Bag, Mesh, Outline, rotation_about                          # noqa: E402
 from parts import builders as B, export, fan as F, gear_fit, gltf          # noqa: E402
 
 BAD = []
@@ -112,6 +112,15 @@ GEARS = {
     "gear_nose": ("gear_nose", {}), "gear_nose twin=0": ("gear_nose", dict(twin=0.0, d=0.45, w=0.14, rim=0.2, height=1.05, r=0.04)),
     "gear_nose, large": ("gear_nose", dict(twin=0.6, d=1.05, w=0.4, rim=0.5, height=2.9, r=0.11, rake=3.0, retract=95.0))}
 
+BIG = dict(twin=0.95, d=1.25, w=0.46, rim=0.55)
+THIN = {                                                                      # an airliner's wing, 0.33 to 0.40 m thick at the leg; dihedral, steep side of the belly fairing
+    "one axle, wing 0.33 m": dict(wing_gap=0.165, wing_top=(0.165, 1.5)),
+    "one axle, wing 0.36 m, belly 1 m down": dict(d=1.17, w=0.43, rim=0.51, twin=0.93, height=2.9, r=0.11, wing_gap=0.18, belly_gap=1.0, wing_top=(0.18, 1.5)),
+    "one axle, dihedral 6, raked": dict(height=3.0, wing_gap=0.19, wing_top=(0.18, 1.5), dihedral=6.0, retract=84.0, ramp=(1.85, 2.05), belly_gap=1.45, trail=0.60, r=0.105),
+    "two axles, wing 0.39 m": dict(**BIG, axles=2, height=2.9, r=0.13, wing_gap=0.20, wing_top=(0.19, 1.5)),
+    "three axles, wing 0.40 m": dict(**BIG, axles=3, height=3.1, r=0.135, wing_gap=0.205, wing_top=(0.195, 1.5)),
+    "trailing arm, wing 0.38 m": dict(kind="trailing", twin=0.72, height=2.3, r=0.10, trail=0.45, wing_gap=0.18, wing_top=(0.20, 1.5))}
+
 TOO_LOW = ("gear_main retract=84",)                                         # wheels that hang lower want a deeper belly, 1.4 m over the ground, and a door of 1.6 m
 
 
@@ -202,6 +211,83 @@ def gear_checks():
     say(step > 0.15, "noticed: a brace whose knee changes sides", f"{1000 * step:.0f} mm in one step")
 
 
+def height_over(parts, P):
+    """How far points lie above the upper skin the caller gave (m)."""
+    return P[:, 2] - parts[0].info["upper"](P[:, 0], P[:, 1])
+
+
+def off_line(Q, S):
+    """Largest distance in height of the straight lines between the points of a closed line from the skin."""
+    P = np.concatenate([p + (q - p) * np.linspace(0, 1, 9)[:, None] for p, q in zip(Q, np.roll(Q, -1, 0))])
+    return float(np.abs(P[:, 2] - S.z(P[:, 0], P[:, 1])).max())
+
+
+def thin_wing_checks():
+    for label, kw in THIN.items():
+        parts = B.PARTS["gear_main"](skin=True, n=36, holes=0, **kw)
+        w, fit = B.warnings("gear_main", parts, 13), parts[0].info["fit"]
+        say(not w, f"{label}: no warning in 13 positions", "; ".join(w))
+        say(any(p.id.startswith("brace") for p in parts), f"{label}: it has its folding brace")
+        top = {g: max(float(height_over(parts, verts(p)).max()) for p in gltf.posed(parts, {"gear": float(g)}) if p.id != "well") for g in np.linspace(1, 0, 41)}
+        say(max(top.values()) < -0.004, f"{label}: leg, wheels, brace and doors under the upper skin in 41 positions", f"{-1000 * max(top.values()):.0f} mm at the least")
+        lining = np.vstack([m.V for p in parts if p.id == "well" for m, mat in p.meshes if mat != "livery_side"])
+        say(height_over(parts, lining).max() < -0.004, f"{label}: the well too", f"{-1000 * height_over(parts, lining).max():.0f} mm")
+        k = knees(parts, 121)
+        slot = kw["wing_top"][0] + parts[0].pivot["origin"][2] + np.tan(np.radians(kw.get("dihedral", 0.0))) * k[:, 1]
+        say((k[:, 2] < slot).all(), f"{label}: the brace folds inside the wing", f"knee up to {k[:, 2].max() - parts[0].pivot['origin'][2]:.2f} m over the bearing; bay {fit['bay_needs']:.2f}, slot {fit['slot_needs']:.2f} m")
+        S, _, roof = parts[0].info["plan"]
+        say(roof.high > roof.slot(0) + 0.2 and fit["bay_from"] >= roof.y_b, f"{label}: two roofs", f"{roof.slot(0) - fit['bearing_up']:.2f} m over the leg, {roof.high - fit['bearing_up']:.2f} m from {fit['bay_from']:.2f} m inboard")
+        off = off_line(parts[0].info["opening"], S)
+        say(off < 0.003, f"{label}: the points of the opening follow the skin", f"{len(parts[0].info['opening'])} points, straight lines between them at most {1000 * off:.1f} mm off")
+        if kw.get("trail") and kw.get("kind") != "trailing":
+            q = np.mean([verts(p).mean(0) for p in gltf.posed(parts, {"gear": 0.0}) if p.id == "wheel"], 0)
+            say(abs(q[0]) < 0.10, f"{label}: folds straight inboard", f"wheels {q[0]:.2f} m behind the bearing when up, {kw['trail']:.2f} when down")
+    left = B.warnings("gear_main", export.make("gear_main", "L", n=36, holes=0, **THIN["one axle, dihedral 6, raked"]))
+    say(not left, "the same, port twin: no warning", "; ".join(left))
+
+    kw = dict(THIN["one axle, wing 0.33 m"], n=36, holes=0)
+    for text, change, find in (("a wing too thin for the leg", dict(wing_top=(0.10, 1.5)), ("the leg goes through your upper skin", "the well goes through your upper skin")),
+                               ("a skin too near under the leg", dict(wing_gap=0.13), ("the folded leg has",)), ("a belly without room for the wheels", dict(wing_top=(0.165, 0.40)), ("a wheel goes through your upper skin",)),
+                               ("a brace held where it cannot fold", dict(brace_at=1.44), ("no folding brace",))):
+        w = B.warnings("gear_main", B.PARTS["gear_main"](**{**kw, **change}), 7)
+        say(all(any(f in q for q in w) for f in find), f"noticed: {text}", "; ".join(w))
+    parts = B.PARTS["gear_main"](**kw)
+    S, ring, roof = parts[0].info["plan"]
+    well = next(p for p in parts if p.id == "well")
+    well.meshes = gear_fit.well(S, Outline(ring), roof.high).meshes
+    w = [q for q, _ in gear_fit.faults(parts, 3)]
+    say(any("the well goes through your upper skin" in q for q in w), "noticed: a flat roof over the whole well", "; ".join(w))
+
+
+def own_skin_checks(tmp):
+    """A made-up aeroplane as triangles: wing with dihedral, slope along the chord and a twist, belly fairing with a round side."""
+    y, x = np.meshgrid(np.r_[np.linspace(-4.0, -1.85, 24), np.linspace(-1.80, 3.4, 27)], np.linspace(-2.6, 2.6, 27))
+    wing = 2.80 + 0.10 * y - 0.03 * x - 0.01 * x * y
+    k = gear_fit.ramp((-y - 1.90) / 0.5)
+    low, high = (1 - k) * wing + k * (1.50 + 0.02 * x * x), np.where(y > -1.95, wing + 0.40 - 0.02 * x, 5.0)
+    T = []
+    for z in (low, high):
+        P = np.stack([-x, z, y], -1)                                                                           # x forward, y up, z starboard
+        T += [t for i in range(26) for j in range(P.shape[1] - 1) for t in (P[[i, i + 1, i + 1], [j, j, j + 1]], P[[i, i + 1, i], [j, j + 1, j + 1]])]
+    f = Path(tmp) / "skin.json"
+    f.write_text(json.dumps({"axes": "xfwd", "triangles": np.round(T, 5).ravel().tolist()}))
+    kw = dict(skin_file=str(f), height=3.0, retract=84.5, r=0.105, trail=0.4)
+    for side in "RL":
+        glb, note, parts = export.export("gear_main", tmp, f"own_{side}", "xfwd", side, n=36, holes=0, **kw)
+        say(not note["warnings"] and note["params"]["skin_file"] == "skin.json", f"own skin, {side}: no warning, only the file's name in the note", "; ".join(note["warnings"]))
+    parts = B.PARTS["gear_main"](n=36, holes=0, **kw)
+    S = parts[0].info["plan"][0]
+    q = np.linspace(-1, 1, 41)
+    u, v = np.meshgrid(q, 1.45 * q - 1.0)
+    from scipy.interpolate import RegularGridInterpolator
+    true = RegularGridInterpolator((x[:, 0], y[0]), low)(np.stack([u.ravel(), v.ravel()], 1))
+    say(np.abs(S.z(u, v).ravel() - true).max() < 0.012, "own skin: read as given", f"{1000 * np.abs(S.z(u, v).ravel() - true).max():.1f} mm at most from it (flat triangles against a smooth patch)")
+    up = gltf.posed(parts, {"gear": 0.0})
+    P = np.vstack([m.V for p in up if p.id.startswith(("gear_door", "gear_main_R")) for m, mat in p.meshes if mat == "livery_side"])
+    d = P[:, 2] - S.z(P[:, 0], P[:, 1])
+    say(np.quantile(np.abs(d), 0.5) < 0.0005 and d.max() < 0.016 and d.min() > -0.0015, "own skin: the shut doors lie in it", f"{1000 * d.min():.1f} .. {1000 * d.max():.1f} mm (their edges reach in)")
+
+
 def main():
     poses = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--poses=")), None)
     if poses:
@@ -225,9 +311,11 @@ def main():
         g = {p.id: p for p in export.make("gear_main", "L")}
         up = min(verts(p)[:, 2].min() for i, p in {p.id: p for p in gltf.posed(list(g.values()), {"gear": 0})}.items() if i.startswith("wheel"))
         say(up > 1.0, "the port gear folds up too", f"{up:.2f} m")
+        own_skin_checks(tmp)
     fan_checks()
     flap_checks()
     gear_checks()
+    thin_wing_checks()
     print(f"{len(BAD)} faults" if BAD else "all pass")
     return 1 if BAD else 0
 

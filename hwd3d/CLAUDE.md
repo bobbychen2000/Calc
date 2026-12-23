@@ -167,6 +167,9 @@ aircraft), follow / chase / free camera, and About / statistics / ATC bottom she
   Iteration 3 (17.7): a route that starts at a moving report no longer begins by turning back where another way exists - the aircraft crosses the open apron (`crossApron`) or takes the next branch ahead (`TaxiNet.routeFwd`); reports of one straight
   taxi line are drawn on it, the stop at a hold bar included (`lineLock`); a path planned early is planned again when later reports show the way on (`staleEnd`); a creep to a stop has one falling speed;
   the taxi graph joins the lanes that end short of a taxiway (`conn:lane`). Swings 95 -> 59, turning back 9 -> 0 episodes. Gates `doubleback_episodes`, `stop_surge_episodes` (104) and the video plan's `stopSurges`; every window still fails.
+  Round 8 (`docs/phase2_run.md` 18): every airborne label is checked last against the drawn body (`traffic.js lineLabel`: the runway end it flies toward, no 'Downwind' on the aligned final); the target rounds the corners of its way before the body gets there
+  (`cornerScan`, `cornerCut`), so an aircraft on wheels moves along its nose; the engine uses the drawn model's own gear (`modelDims`; `tailLimit` waits for a model that gives `frame.tail`), so a new model in the registry changes the engine: run the harness again;
+  a stand no longer depends on the frame rate. Label faults 59 -> 0, side slips 11 -> 0 over the seven windows. Gates `label_{wrong_end,downwind_final,leg_direction,parallel}_episodes`, `side_slip_episodes`, `tail_low_frames`, `model_frame_missing` (112); every window still fails.
   **D1 also covers comments and docs that name no window**: a type that identifies a flagged aircraft in any
   named window may not stand for one aircraft and what it did (hard check, `--d1-windows`).
 

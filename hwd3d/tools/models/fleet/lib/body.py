@@ -251,7 +251,11 @@ def cut(surf, m, g):
     V, N, UV = np.vstack([V, surf.P(q)]), np.vstack([N, surf.N(q)]), np.vstack([UV, q])
     M, S = idx[eid].reshape(-1, 3), s[F]
     neg, pos = (S < 0).sum(1), (S > 0).sum(1)
-    A, B = [F[(pos == 0) & (neg > 0)]], [F[(neg == 0)]]                            # a face with all three corners on the line goes to the positive side
+    flat = np.nonzero((pos == 0) & (neg == 0))[0]                                  # all three corners on the line: across a sharp corner of the line the face itself says where it lies
+    if len(flat):
+        q = UV[F[flat]].mean(1)
+        neg[flat[g(surf.P(q), q) < -1e-4]] = 3
+    A, B = [F[(pos == 0) & (neg > 0)]], [F[(neg == 0)]]
     for r in range(3):
         a, b, c, sa, sb, sc = F[:, r], F[:, (r + 1) % 3], F[:, (r + 2) % 3], S[:, r], S[:, (r + 1) % 3], S[:, (r + 2) % 3]
         mab, mbc, mca = M[:, r], M[:, (r + 1) % 3], M[:, (r + 2) % 3]
@@ -278,6 +282,70 @@ def cut(surf, m, g):
         G = np.vstack(fs)
         return Mesh(V, G, N, UV).compact() if len(G) else None
     return piece(A), piece(B)
+
+
+def tidy(m, h=9e-4, passes=6):
+    """m without its crumbs: edges shorter than h (the cut skin round the tip of a nose is full of them) are collapsed onto one end; an open edge moves by 0.3 mm at most and nothing folds.  -> Mesh"""
+    if m is None or m.nf == 0:
+        return m
+    V, F_ = m.V, m.F.copy()
+    for _ in range(passes):
+        E = np.sort(np.concatenate([F_[:, [0, 1]], F_[:, [1, 2]], F_[:, [2, 0]]]), 1)
+        E, n = np.unique(E, axis=0, return_counts=True)
+        rim = np.zeros(len(V), bool)
+        rim[E[n == 1]] = True
+        L = np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1)
+        short = np.where((L < h) & (n == 2) & ~(rim[E[:, 0]] & rim[E[:, 1]]) | (L < 3e-4) & (n == 1))[0]
+        if not len(short):
+            break
+        want = np.zeros(len(V), bool)
+        want[E[short]] = True
+        ring = {}
+        for i in np.where(want[F_].any(1))[0]:
+            for v in F_[i]:
+                ring.setdefault(int(v), []).append(int(i))
+        to, busy = np.arange(len(V)), np.zeros(len(V), bool)
+        for i in short[np.argsort(L[short])]:
+            a, b_ = (int(v) for v in E[i])
+            if rim[a]:
+                a, b_ = b_, a                                                                # a goes, b_ stays
+            around, there = set(F_[ring[a]].ravel()) - {a}, set(F_[ring[b_]].ravel()) - {b_}
+            if busy[list(around | {a})].any() or len(around & there) != n[i]:
+                continue
+            T = F_[[k for k in ring[a] if b_ not in F_[k]]]
+            Q = np.where(T == a, b_, T)
+            n0, n1 = (np.cross(V[q[:, 1]] - V[q[:, 0]], V[q[:, 2]] - V[q[:, 0]]) for q in (T, Q))
+            if len(T) and (np.sum(n0 * n1, 1) < 0.5 * np.linalg.norm(n0, axis=1) * np.linalg.norm(n1, axis=1)).any():
+                continue
+            to[a] = b_
+            busy[list(around | {a})] = True
+        F_ = to[F_]
+        F_ = F_[(F_[:, 0] != F_[:, 1]) & (F_[:, 1] != F_[:, 2]) & (F_[:, 0] != F_[:, 2])]
+    u, inv = np.unique(F_, return_inverse=True)
+    return Mesh(V[u], inv.reshape(-1, 3), m.N[u], None if m.UV is None else m.UV[u])
+
+
+def pin(surf, m, corners):
+    """m with the vertex next to each of these points (u, v) moved onto it: the sharp corners of a cut line, which cut() alone would chop off by up to an edge's length.  -> Mesh"""
+    UV, F = m.UV.copy(), m.F
+    ea, eb, eid = _edges(F)
+    n = np.bincount(eid, minlength=len(ea))
+    held = np.zeros(len(UV), bool)
+    held[ea[n == 1]] = held[eb[n == 1]] = True
+    area = lambda W, f: (W[f[:, 1], 0] - W[f[:, 0], 0]) * (W[f[:, 2], 1] - W[f[:, 0], 1]) - (W[f[:, 2], 0] - W[f[:, 0], 0]) * (W[f[:, 1], 1] - W[f[:, 0], 1])
+    P = surf.P(UV)
+    for c in np.atleast_2d(np.asarray(corners, float)):
+        d = np.linalg.norm(P - surf.P(c[None]), axis=1)
+        for v in np.argsort(d)[:8]:
+            f = F[(F == v).any(1)]
+            old, a0 = UV[v].copy(), area(UV, f)
+            UV[v] = c
+            a1 = area(UV, f)
+            if not held[v] and (a1 * a0 > 0.03 * a0 * a0).all():
+                P[v], held[v] = surf.P(c[None])[0], True
+                break
+            UV[v] = old
+    return Mesh(P, F, surf.N(UV), UV)
 
 
 def full_grid(surf, us, vs):
@@ -372,20 +440,22 @@ class _Skin(Surf):
 
 
 class Body:
-    """Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=('tip', 'tip'), knots=None)
+    """Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=('tip', 'tip'), knots=None, p_top=None)
       crown, keel   [(x, z)] highest and lowest line            half    [(x, y)] half breadth, >= 0
       zmw           [(x, z)] height of the widest line          n_top, n_bot   [(x, exponent)] or one number (2 = ellipse, > 2 = squarer)
       box           [(x, q, r_top, r_bot[, q_bot])] or None: rounded-box share and corner radii (header); q_bot = the share of the lower half where it differs (an arched windshield over a slab-sided hull)
       creases       stations where every line may bend, or {'crown': [x], ...} for single lines
       ends          at the first / last station: 'tip' = closed to a point, 'open' = cut off there (a cowl's front, a boom's root; close it with cowling() or cap())
       knots         {'crown': [x], ...} spline knots where the automatic ones do not follow the table
+      p_top         [(x, exponent)] or None: an exponent of its own for y in the upper half, |y / half|^p_top + |(z - zmw) / (crown - zmw)|^n_top = 1.  p_top > n_top: flat in the middle, falling steeply at the
+                    shoulders (a hull beside a windshield)
 
     Attributes: .x0 .x1; the smooth lines .z_top(x) .z_bot(x) .half_w(x) .z_mw(x) .n_top(x) .n_bot(x); .residuals {line: m}; .surf = Surf over (x, t) with outward
     normals.  Every method is vectorised; `side` is +1 starboard, -1 port."""
 
-    LINES = ("crown", "keel", "half", "zmw", "n_top", "n_bot", "box_q", "r_top", "r_bot")
+    LINES = ("crown", "keel", "half", "zmw", "n_top", "n_bot", "box_q", "r_top", "r_bot", "p_top")
 
-    def __init__(self, crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=("tip", "tip"), knots=None):
+    def __init__(self, crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=("tip", "tip"), knots=None, p_top=None):
         self.x0, self.x1 = float(crown[0][0]), float(crown[-1][0])
         self.ends = tuple(ends)
         knots = dict(knots or {})
@@ -407,6 +477,7 @@ class Body:
         half_ = line("half", half)
         self.half_w = lambda x: np.maximum(half_(x), 0.0)
         self.n_top, self.n_bot = line("n_top", n_top, FIT_LAW), line("n_bot", n_bot, FIT_LAW)
+        self.p_top = None if p_top is None else line("p_top", p_top, FIT_LAW)
         self.residuals = {"crown": self.z_top.max_residual, "keel": self.z_bot.max_residual, "half": half_.max_residual, "zmw": mid_.max_residual}
         self._box = None
         if box is not None and len(box):
@@ -438,6 +509,17 @@ class Body:
         n = np.where(up, self.n_top(x), self.n_bot(x))
         with np.errstate(divide="ignore", under="ignore"):
             rho = (s ** n + c ** n) ** (-1.0 / n)
+        if self.p_top is not None:
+            p = np.where(up, self.p_top(x), n)
+            two = np.abs(p - n) > 1e-6
+            if np.any(two):                                      # two exponents: (r s)^p + (r c)^n = 1, a rising convex function of r: Newton from above
+                a, b, p, n_ = (np.broadcast_to(v, np.shape(rho))[two] for v in np.broadcast_arrays(s, c, p, n))
+                r = np.minimum(1.0 / np.maximum(a, 1e-9), 1.0 / np.maximum(b, 1e-9))
+                for _ in range(12):
+                    u, v = (r * a) ** p, (r * b) ** n_
+                    r = r - (u + v - 1.0) * r / (p * u + n_ * v)
+                rho = np.array(rho)
+                rho[two] = r
         if self._box is None:
             return rho
         q, qb, rt, rb = self._box(x)
@@ -465,7 +547,7 @@ class Body:
         zm = self.z_mw(x)
         h = np.maximum(np.where(up, self.z_top(x) - zm, zm - self.z_bot(x)), 1e-9)
         target = np.clip(target, 0.0, 1.0)
-        if self._box is None:                                    # closed form of the super-ellipse
+        if self._box is None and self.p_top is None:             # closed form of the super-ellipse
             n = np.where(up, self.n_top(x), self.n_bot(x))
             o = (1.0 - target ** n) ** (1.0 / n)
             return np.arctan2(target, o) if along == "s" else np.arctan2(o, target)

@@ -27,6 +27,7 @@ import numpy as np
 
 from .kernel import (Bag, GLBBuilder, GLASS_MATERIALS, KERNEL, LAMP_KINDS, LIVERY_MATERIALS, MATERIALS, Mesh, Part, fast,
                      rotation_about, to_gl)
+from . import flap_path
 from .params import FLEET, HWD, TYPES, TypeParams, V
 
 # ------------------------------------------------------------------------------------------------ part table (design 2.2)
@@ -45,6 +46,7 @@ RULES = [
     (r"winglet_[LR]",            "{side}winglet",           "wing",       "Wing",            None,           ("",)),
     (r"strut_[LR]",              "{side}wing strut",        "wing",       "Wing",            None,           ("",)),
     (r"flap_[LR](_in|_out)?",    "{side}flap",              "controls",   "Flight controls", None,           ("flap",)),
+    (r"fairing_[LR](_\d)?",      "{side}flap-track fairing", "controls", "Wing",            None,           ("flap",)),            # the tail that droops with the flap (pivot field `lever`)
     (r"aileron_[LR]",            "{side}aileron",           "controls",   "Flight controls", None,           ("aileron",)),
     (r"aileron_tab_[LR]",        "{side}aileron tab",       "controls",   "Flight controls", "aileron_{s}",  ("tab",)),
     (r"spoiler_[LR](_\d)?",      "{side}spoiler",           "controls",   "Flight controls", None,           ("spoiler",)),
@@ -74,6 +76,8 @@ RULES = [
     (r"gear_main_[LR]",          "{side}main gear",         "gear",       "Landing gear",    None,           ("", "gear")),       # static = fixed gear
     (r"gear_nose",               "Nose gear",               "gear",       "Landing gear",    None,           ("", "gear")),
     (r"nose_steer",              "Nose wheel and fork",     "gear",       "Landing gear",    "gear_nose",    ("steer",)),
+    (r"wheel_main_[LR]",         "{side}wheel",             "gear",       "Landing gear",    "gear_main_{s}", ("wheel",)),
+    (r"wheel_nose",              "Nose wheel",              "gear",       "Landing gear",    "nose_steer",   ("wheel",)),
     (r"pant_main_[LR]",          "{side}wheel fairing",     "gear",       "Landing gear",    None,           ("",)),
     (r"pant_nose",               "Nose-wheel fairing",      "gear",       "Landing gear",    "nose_steer",   ("",)),
     (r"gear_door_\w+",           "Gear door",               "gear",       "Landing gear",    None,           ("gear_door",)),
@@ -92,17 +96,20 @@ RULES = [
 #   rotor                            main: axis up = counter-clockwise from above; tail: axis along +y or -y (design 2.3)
 #   blade_flap                       + = blade tip DOWN               axis = z x r (r = outward along the blade)
 #   steer                            + = nose wheel to the RIGHT      axis = strut axis pointing DOWN
+#   wheel                            + = rolls FORWARD                axis to port (0, -1, 0)
 #   gear gear_door                   `retract` / `open` carry the sign
 PIVOTS = {
     "spin": ((), ("rpm", "blades")),
     "pitch": (("feather", "reverse"), ()),                       # deg; both 0 = fixed-pitch blade
-    "flap": (("max", "settings"), ("travel",)),                  # deg, [deg], [dx, dy, dz] m at max (Fowler)
+    "flap": (("max", "settings"), ("travel", "path", "lever")),  # deg, [deg], [dx, dy, dz] m at max (Fowler); path [[deg, dx, dy, dz], ...] in its place (lib/flap_path.py); lever = the
+                                                                 # flap lever's angle at which this part reaches its own `max` (a track fairing's tail)
     "aileron": (("range", "sign"), ()),                          # [-up, +down] deg; sign +1 starboard, -1 port
     "elevator": (("range",), ()),                                # [-up, +down]
     "tab": (("gearing",), ("range",)),                           # gearing x the parent's deflection: < 0 servo / balance, > 0 anti-servo
     "rudder": (("range",), ("role",)),                           # [-port, +starboard]
     "trim": (("range",), ()),
     "steer": (("pedal_deg",), ("max_deg", "note")),
+    "wheel": (("r",), ("strobe",)),                              # rolling radius (m); number of equal openings of the rim (what the eye sees stand still)
     "gear": (("retract",), ()),                                  # deg, signed
     "gear_door": (("open",), ("seq", "rest")),                   # deg, signed; seq 'transit' | 'down'; rest 0..1 = share of the opening it is built at
     "brace": (("role", "gear"), ("A", "B0", "K0", "L1", "L2", "bend")),   # upper link: all; lower link: role, gear
@@ -111,6 +118,12 @@ PIVOTS = {
     "spoiler": (("open",), ()),                                  # deg
 }
 _POINTS, _DIRS = ("origin", "A", "B0", "K0"), ("travel", "bend")
+
+
+def _path(pv, fn):
+    """A pivot's `path` with its shifts turned by fn (3 numbers -> 3 numbers); nothing happens without one."""
+    if pv.get("path") is not None:
+        pv["path"] = [[float(r[0]), *(float(v) for v in fn(np.asarray(r[1:4], float)))] for r in pv["path"]]
 
 
 def pivot(kind, origin, axis, **fields) -> dict:
@@ -174,6 +187,7 @@ def mirrored(p: Part) -> Part:
         for k in _POINTS + _DIRS:
             if pv.get(k) is not None:
                 pv[k] = (np.asarray(pv[k], float) * [1, -1, 1]).tolist()
+        _path(pv, lambda v: v * [1, -1, 1])
         pv["axis"] = (np.asarray(pv["axis"], float) * [-1, 1, -1]).tolist()          # a rotation axis is a pseudo-vector
         if "sign" in pv:
             pv["sign"] = -pv["sign"]
@@ -241,25 +255,40 @@ class Attitude:
                 for k in _DIRS + ("axis",):
                     if pv.get(k) is not None:
                         pv[k] = self.dir(pv[k]).tolist()
+                _path(pv, self.dir)
                 q.pivot = pv
             out.append(q.take(b))
         return out
 
 
+def levered(parts, angles) -> dict:
+    """angles + the parts whose pivot has a `lever` (tails of track fairings), carried along by the flap of their side."""
+    out = dict(angles)
+    for p in parts:
+        if p.pivot and p.pivot.get("lever") and p.id not in out:
+            a = max((float(v) for k, v in angles.items() if re.match(rf"flap_{_side(p.id)}(_|$)", k)), default=0.0)
+            if a:
+                out[p.id] = min(a / float(p.pivot["lever"]), 1.0) * float(p.pivot["max"])
+    return out
+
+
 def posed(parts, angles) -> list:
     """The parts with movers turned, for pictures and checks: angles = {part id: degrees} about each pivot in its positive sense ('gear_nose': its `retract`; a flap takes its share of `travel`
-    along); children follow their parents.  Meshes only: pivots and lamps stay where they were."""
+    along, or its place on the `path`); children follow their parents, the tails of track fairings (`lever`) the flap of their side.  Meshes only: pivots and lamps stay where they were."""
     by = {p.id: p for p in parts}
     unknown = [k for k in angles if k not in by or not by[k].pivot]
     if unknown:
         raise ValueError(f"posed: {unknown} have no pivot; movers: {[p.id for p in parts if p.pivot and p.lod != 'L3']}")
+    angles = levered(parts, angles)
 
     def matrix(p):
         M = matrix(by[p.parent]) if p.parent in by else np.eye(4)
         if angles.get(p.id):
             pv, a = p.pivot, float(angles[p.id])
             R = rotation_about(pv["axis"], np.radians(a), pv["origin"])
-            if pv["kind"] == "flap" and pv.get("travel") is not None:
+            if pv["kind"] == "flap" and pv.get("path") is not None:
+                R[:3, 3] += flap_path.at(pv["path"], a)
+            elif pv["kind"] == "flap" and pv.get("travel") is not None:
                 R[:3, 3] += np.asarray(pv["travel"], float) * a / float(pv["max"])
             M = M @ R
         return M
@@ -309,6 +338,8 @@ def _sense(p, parts):
                 "tail rotor axis must lie across the aircraft" if pv["role"] == "tail" and abs(a[1]) < 0.7 else None)
     if k == "steer":
         return None if pv["axis"][2] < -0.7 else "steer axis must point down the strut (+ = nose wheel right)"
+    if k == "wheel":
+        return None if pv["axis"][1] < -0.7 else "wheel axis must point to port (+ = rolls forward)"
     if k == "spin":
         ax = pv["axis"][0]
         return (None if ax < -0.7 or (p.id != "propeller" and ax > 0.7) else "spin axis must lie along the thrust line, a propeller's forward (+ = clockwise from behind)")
@@ -407,12 +438,13 @@ def measure_frame(parts, P: TypeParams) -> dict:
     hi[2] = max([hi[2]] + [float(m.V[:, 2].max()) for p in ext if p.id == "rotor_main" for m, _ in p.meshes])
     out = {"L": hi[0] - lo[0], "span": hi[1] - lo[1], "H": hi[2], "nose_x": lo[0], "contacts": {}}
     T = [m.V for p in parts if p.lod != "L3" and p.show != "air" for m, mat in p.meshes if mat.startswith("tire")]
+    tyres = bool(T)
     if not T:
         T = [m.V for p in parts if p.id == "skids" for m, _ in p.meshes]
     if T:
         T = np.vstack(T)
         mid = np.abs(T[:, 1]) < 0.3
-        for k, s in (("main_R", ~mid & (T[:, 1] > 0)), ("main_L", ~mid & (T[:, 1] < 0)), ("nose", mid)):
+        for k, s in (("main_R", ~mid & (T[:, 1] > 0)), ("main_L", ~mid & (T[:, 1] < 0)), ("nose", mid & tyres)):        # (the middle of a cross tube is no nose wheel)
             if s.any():
                 out["contacts"][k] = _contact(T[s])
         c = out["contacts"]
@@ -543,7 +575,7 @@ def source_state(P: TypeParams) -> dict:
     if P.dir:
         files |= {f for f in P.dir.iterdir() if f.suffix in (".py", ".json", ".md")}
     for k, m in list(sys.modules.items()):
-        if k.startswith("fleet_types.") and getattr(m, "__file__", None):
+        if k.startswith(("fleet_types.", "parts.")) and getattr(m, "__file__", None):
             files.add(Path(m.__file__))
     out, tree = {}, hashlib.sha256()
     for f in sorted(files, key=lambda f: str(f.relative_to(HWD))):

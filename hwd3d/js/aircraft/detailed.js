@@ -29,10 +29,15 @@
 // aircraft's own shadow on it, and filters its own shadow smoothly; vertices are 20 bytes with a material table (AC_VS, AcMesh); a model
 // file's far and shadow levels are drawn where they cannot be told from the near one (FAR_*); parts of one state only (tyres, blade cuffs:
 // items() `shown`); the disc's colour and density per radius come from the blades (program 'acdisc').
+// Fleet models (docs/phase3_fleet_design.md): js/aircraft/fleet.js FleetAircraft extends this class; the shader sources here carry its parts behind #ifdef - AC_INST (many aircraft in one draw: poses from the
+// texture uPose, what is a uniform for one aircraft is a varying), AC_LIVERY (paint from the layout's distance tiles, material ids 30-36), AC_FADE (glass of a level that fades by screen-door), AC_ROTOR (a
+// helicopter's rotor disc). Without these words the text the compiler sees is what it was, so the PC-12 and the SF50 keep their pixels.
+// Wheels (part pivots of kind 'wheel') roll with the way the drawn aircraft makes; `spoiler` 0..1, `flapRate` (deg/s) and `rolled` are set from outside or left alone.
 import { gl, Mesh, Program, defineChunk, texture } from '../gl.js';
 import { m4 } from '../math.js';
 import { GaAircraft } from './placeholder.js';
 import { Kinematics, DEFAULT_STATE, xform, xdir, gearSequence } from './kinematics.js';
+import { wheelStep, wheelAngle } from './parts_kin.js';
 import { aircraftSprites } from '../env/aircraft_lights.js';
 import { lampFlapX, octEncode } from './glb.js';
 import '../shaders/common.js';   // shader chunks 'common', 'shadow' (side effect: defineChunk)
@@ -60,7 +65,12 @@ uniform float uEnvLod0;     // minimum env-map blur (dev/studio.js: three's PMRE
 // OD5 (docs/phase3_models.md 16.3): near the ground (uGroundRef = its height) the share of it that is in the aircraft's own shadow is looked up in the
 // shadow map: where a reflected ray meets the ground (acEnv: a glossy side mirrors the shaded pavement under it and the sunlit pavement beyond), and
 // for the diffuse light at five points around the foot of the surface point (acSky). It was a constant 0.8.
+#ifdef AC_INST
+flat in vec4 vInst;   // (js/aircraft/fleet.js) alpha, level fade, ground height, ambient opening of a gear door
+#define uGroundRef vInst.z
+#else
 uniform float uGroundRef;   // ground height under the aircraft (render item field groundRef, set by the renderer per draw); -1e4 = far away / unknown
+#endif
 const vec3 AC_PAVE = vec3(0.295, 0.285, 0.258);
 // cascade i at a point: shadow-map coordinates, w = 0 outside it
 vec4 acCasc(int i, vec3 p){ vec3 c = ((i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2) * vec4(p, 1.0)).xyz * 0.5 + 0.5;
@@ -143,12 +153,32 @@ export const AC_VS = `
 layout(location=0) in vec3 aPos; layout(location=1) in vec2 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in uint aCol;   // position, octahedral normal, ambient (visibility, window light), material row
 uniform mat4 uModel; uniform mat4 uPrevModel;
 out vec3 vWP; centroid out vec3 vN; centroid out vec2 vAO; flat out int vMat;   // centroid: at the edge of a thin triangle the pixel centre lies outside it, and an extrapolated normal sparkles
+#ifdef AC_INST
+// one draw for all aircraft of a type at one level (js/aircraft/fleet.js FleetBatch): aCol = material row + 256 x group; iInst = (row of uPose, fade of the level). uPose, a row an aircraft: texel 0 alpha, ground
+// height, first row of the livery's layout and palette in uMat; then 7 texels a group: 3 rows of its matrix, 3 of the last frame's, (ambient opening, alpha of the group, 0, 0). A hidden group has zeros: no area
+layout(location=4) in vec2 iInst; uniform sampler2D uPose; uniform sampler2D uMat; uniform float uDepthStep;   // uDepthStep: 3 steps of the depth buffer at distance 1 (x distance squared)
+flat out vec4 vInst; flat out ivec2 vLiv; out vec4 vLP;
+void main(){
+  int row = int(iInst.x + 0.5), at = 1 + 7 * int(aCol >> 8u), mr = int(aCol & 255u);
+  vec4 h = texelFetch(uPose, ivec2(0, row), 0), g = texelFetch(uPose, ivec2(at + 6, row), 0), p = vec4(aPos, 1.0), r0 = texelFetch(uPose, ivec2(at, row), 0), r1 = texelFetch(uPose, ivec2(at + 1, row), 0), r2 = texelFetch(uPose, ivec2(at + 2, row), 0);
+  vec3 wp = vec3(dot(r0, p), dot(r1, p), dot(r2, p)), pp = vec3(dot(texelFetch(uPose, ivec2(at + 3, row), 0), p), dot(texelFetch(uPose, ivec2(at + 4, row), 0), p), dot(texelFetch(uPose, ivec2(at + 5, row), 0), p));
+  vec3 n = vec3(aNrm, 1.0 - abs(aNrm.x) - abs(aNrm.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+#ifndef SHADOW_PASS
+  // rivet strips lie 0.3 mm over the skin, less than the depth buffer can tell from some 30 m on: they come toward the camera by what it can
+  int id = int(texelFetch(uMat, ivec2(1, mr), 0).z + 0.5); if (id == 32 || id == 36) { vec3 v = uCamPos - wp; float d = max(length(v), 0.05), q = max(0.0003, uDepthStep * d * d); v *= q / d; wp += v; pp += v; }
+#endif
+  vWP = wp; vN = normalize(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)) + vec3(0.0, 1e-20, 0.0)); vAO = aUV; vMat = mr; vLP = vec4(aPos, aUV.y); vInst = vec4(h.x * g.y, iInst.y, h.y, g.x); vLiv = ivec2(h.zw + 0.5);
+  emitClip(wp, pp);
+}
+#else
 void main(){
   vec4 wp = uModel * vec4(aPos, 1.0);
   vec3 n = vec3(aNrm, 1.0 - abs(aNrm.x) - abs(aNrm.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
   vWP = wp.xyz; vN = normalize(mat3(uModel) * n); vAO = aUV; vMat = int(aCol);
   emitClip(wp.xyz, (uPrevModel * vec4(aPos, 1.0)).xyz);
-}`;
+}
+#endif
+`;
 // Panel lines, pin-stripes and door seals ('acline'; round 1 of the OD5 review, docs/phase3_models.md 16.9). A 3.4 mm line is a third of a pixel from 24 m: as part of the skin it hit a
 // sample here and there and broke into dots that ran along it from frame to frame. The packers take these strips out of the skin (glbpack.mjs lines; glb.js lineData) and the
 // program draws each one on it as what a pixel sees of it: the line's profile averaged over LINE_PX pixels. The vertex shader widens the strip by that much, along the
@@ -161,7 +191,13 @@ export const AC_LINE_VS = `
 layout(location=0) in vec3 aPos; layout(location=1) in vec2 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in uint aCol; layout(location=4) in vec3 aAcross; layout(location=5) in float aWidth;
 uniform mat4 uModel; uniform mat4 uPrevModel; uniform float uPxScale;   // uPxScale: size of a pixel at distance 1
 out vec3 vWP; centroid out vec3 vN; centroid out vec2 vAO; flat out int vMat; out vec4 vLine;   // vLine: distance from the centre line, half the filter, half the width (m), fade
+#ifdef AC_LIVERY
+out vec4 vLP;
+#endif
 void main(){
+#ifdef AC_LIVERY
+  vLP = vec4(aPos, 0.0);
+#endif
   vec4 wp = uModel * vec4(aPos, 1.0);
   vec3 n = vec3(aNrm, 1.0 - abs(aNrm.x) - abs(aNrm.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
   vN = normalize(mat3(uModel) * n); vAO = aUV; vMat = int(aCol);
@@ -187,8 +223,15 @@ uniform float uVeilSun;   // glazing (mat 24): share of the direct sun in the pa
 uniform float uVeilSunWs;   // flight-deck windshield (mat 27; OD4 iteration 4, review G3; iteration 6, R4): the same share (GLASS_VEIL_SUN_WS)
 uniform float uVeilSunSide; // flight-deck crew side windows (mat 28; OD4 iteration 6, recheck R4): the same share (GLASS_VEIL_SUN_SIDE)
 uniform float uPxSize;   // size of a pixel at distance 1
+#ifdef AC_FADE
+uniform float uLevFade;   // the fade of this level (js/aircraft/fleet.js): the panes and the skin around them change over in the same pixels
+float acBayer4(vec2 p){ ivec2 q = ivec2(mod(p, 4.0)); int i = q.x + q.y * 4; int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5); return (float(m[i]) + 0.5) / 16.0; }
+#endif
 void main(){
   float gRough = acGeomRough(normalize(vN)); vec3 Ng = cross(dFdx(vWP), dFdy(vWP));   // three.js r160 geometric roughness (below), before the discard
+#ifdef AC_FADE
+  { float b = acBayer4(gl_FragCoord.xy); if (uLevFade < 0.0 ? b <= -uLevFade : b > uLevFade) discard; }
+#endif
   if (vClip.w < uRange.x || vClip.w > uRange.y) discard;
   vec3 V = uCamPos - vWP; float dist = length(V); V /= dist;
   // a clear pane inside the cabin or a lamp cover seen edge-on: the rule of ACOBJ_FS (the pane in the PC-12's flight-deck divider was a pale tick on the skin). Not the windows (24, 27, 28): their rounded edges are the outline
@@ -321,7 +364,11 @@ in vec3 vWP; centroid in vec3 vN; centroid in vec2 vAO; flat in int vMat;
 in vec4 vLine; uniform vec2 uRange;   // AC_LINE_VS; the view-depth range of this pass (a blended item is drawn in both)
 #endif
 uniform sampler2D uMat;   // the model's material table (AC_VS note)
+#ifdef AC_INST
+#define uAoOpen vInst.w
+#else
 uniform float uAoOpen;    // a gear door's (a leg's) way from its open (down) pose, in which its ambient visibility was baked, to shut and flush with the skin (1: nothing hides it)
+#endif
 uniform float uBakedAO;   // 1: the model carries baked ambient visibility and window light (_AO: the newest PC-12), 0: none (vAO = 1)
 uniform float uNight;
 uniform float uPxSize;   // size of a pixel at distance 1
@@ -329,21 +376,64 @@ uniform float uCabinAmb; // share of the sky that reaches this group's interior 
 uniform float uCabinSun; // share of the direct sun that reaches them: the glazing transmission tau of the type (closed cabin), 1 = rule off
 uniform float uDeckAmb;  // flight deck (id 26, displays 22; OD4 iteration 4, review G3): share of the sky (DECK_SKY_SHARE closed, 1 = rule off)
 uniform float uDeckSun;  // flight deck: share of the direct sun through the windshield / side windows (DECK_SUN_T closed, 1 = rule off)
+#ifdef AC_INST
+uniform float uDeckX;    // the same region along the aircraft's own axis (rest position)
+#else
 uniform vec4 uDeckPlane; // flight-deck region (OD4 iteration 5, review F4): dot(xyz, world pos) + w = metres forward of the deck's aft boundary
+#endif
 // metres aft of that boundary over which the cabin-rule surfaces go from the deck's shares to the cabin's, per type
 // (js/aircraft/models.js deck.ramp; OD4 iteration 6, recheck R5: iteration 5's fixed 1 m reached the SF50's second row, whose
 // front edge took ~65 % of the deck's shares - the SF50's ramp now ends before it; the PC-12 keeps 1 m, deck.rampNote) [inf]
 uniform float uDeckRamp;
 // uAlpha: screen-door fade of one item, the obj shader's rule (js/shaders/objects.js, fix round 1): a 4x4 ordered-dither
 // threshold discards a growing share of fragments, so a re-placement fades instead of blinking (render item field 'alpha')
+#ifdef AC_INST
+#define uAlpha vInst.x
+#else
 uniform float uAlpha;
+#endif
 float acBayer4(vec2 p){ ivec2 q = ivec2(mod(p, 4.0)); int i = q.x + q.y * 4; int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5); return (float(m[i]) + 0.5) / 16.0; }
 #include <acbrdf>
+#ifdef AC_LIVERY
+// The paint of a fleet aircraft (docs/phase3_fleet_design.md 3.1; rows and tiles: js/aircraft/liveries.js liveryData). The four signed distances of the zone at the rest position, then up to six bands over the
+// base slot, each blended by the share of the pixel it covers: a stripe has a clean edge near by, and a pin line thinner than a pixel is a faint, whole, still line. h: half the footprint of the distance itself,
+// from two more lookups one pixel to the right and up (no derivative inside a branch).
+// Ids: 30 livery_plan, 34 livery_side, 35 livery_side on the shell of the cabin (its back is lining), 32 / 36 rivet strips on a side / plan skin, 31 a whole piece in one slot (m0.r), 33 panel lines
+uniform sampler2DArray uLivF; in vec4 vLP;   // vLP: rest position, .w: across a rivet strip
+#ifdef AC_INST
+flat in ivec2 vLiv;
+#else
+uniform vec2 uLiv;
+#define vLiv ivec2(uLiv + 0.5)
+#endif
+float livBand(vec4 d, vec4 h, int i, vec2 e){ float x = i == 0 ? d.x : i == 1 ? d.y : i == 2 ? d.z : d.w, w = i == 0 ? h.x : i == 1 ? h.y : i == 2 ? h.z : h.w; return clamp((min(x + w, e.y) - max(x - w, e.x)) / (2.0 * w), 0.0, 1.0); }
+void livery(int zone, vec2 p, vec2 dx, vec2 dy, inout vec3 base, inout float rough, inout float metal){
+  int r = vLiv.x + zone * 7; vec4 z = texelFetch(uMat, ivec2(0, r), 0), b = texelFetch(uMat, ivec2(1, r), 0);
+  vec4 d = textureLod(uLivF, vec3((p - b.xy) * b.zw, z.z), 0.0), e = textureLod(uLivF, vec3((p + dx - b.xy) * b.zw, z.z), 0.0) - d, f = textureLod(uLivF, vec3((p + dy - b.xy) * b.zw, z.z), 0.0) - d, h = max(0.55 * sqrt(e * e + f * f), vec4(1e-4));
+  int s = vLiv.y + int(z.x + 0.5); vec4 c = texelFetch(uMat, ivec2(0, s), 0), q = texelFetch(uMat, ivec2(1, s), 0); base = c.rgb; rough = q.x; metal = q.y;
+  int n = int(z.y + 0.5); for (int k = 1; k <= n; k++) { vec4 u = texelFetch(uMat, ivec2(0, r + k), 0), v = texelFetch(uMat, ivec2(1, r + k), 0); float a = livBand(d, h, int(u.y + 0.5), u.zw); if (v.x > -0.5) a *= livBand(d, h, int(v.x + 0.5), v.yz); if (a <= 0.0) continue;
+    s = vLiv.y + int(u.x + 0.5); c = texelFetch(uMat, ivec2(0, s), 0); q = texelFetch(uMat, ivec2(1, s), 0); base = mix(base, c.rgb, a); rough = mix(rough, q.x, a); metal = mix(metal, q.y, a); } }
+#endif
+#ifdef AC_INST
+uniform vec2 uRivet;   // pitch of the rows and radius of the heads (m)
+// The heads of a rivet strip: a round dome (0.7 mm high at 3.2 mm radius) every pitch along the row (s: the rest position on the row's axis), in the middle of its 8 mm (t: 0 .. 1 across). Between the heads, and where
+// a pitch is under three pixels, the strip is the skin itself. dS, dT: the screen derivatives of s and t (m); the normal from them as Mikkelsen 2010 ("Bump mapping unparametrized surfaces on the GPU")
+vec3 rivet(vec3 N, float s, float t, vec2 dS, vec2 dT, vec3 px, vec3 py, float pixel){
+  float k = smoothstep(3.0, 5.0, uRivet.x / pixel); vec2 q = vec2((fract(s / uRivet.x) - 0.5) * uRivet.x, (t - 0.5) * 0.008) / uRivet.y; float r2 = dot(q, q); if (k <= 0.0 || r2 >= 1.0) return N;
+  vec2 g = -0.9 * k * (1.0 - r2) * q, dh = g.x * dS + g.y * dT; vec3 R1 = cross(py, N), R2 = cross(N, px); float det = dot(px, R1); return normalize(abs(det) * N - sign(det) * (dh.x * R1 + dh.y * R2)); }
+#endif
 // OD5: what the panes let in, on top of the opacity they are drawn with: from outside by day a cabin reads dark behind its windows - tinted double
 // panes, dust, the frames' shade - and the model's own viewer lights a closed cabin at 5 % of the studio (materials.js CABIN.outside) [inf: appearance]
 const float AC_PANE = 0.45;
 void main(){
   float gRough = acGeomRough(normalize(vN)); vec3 Ng = cross(dFdx(vWP), dFdy(vWP));   // before the discard (derivatives in uniform control flow)
+#ifdef AC_LIVERY
+  vec4 lpx = dFdx(vLP), lpy = dFdy(vLP);
+#endif
+#ifdef AC_INST
+  vec3 wpx = dFdx(vWP), wpy = dFdy(vWP);
+  { float b = acBayer4(gl_FragCoord.xy); if (vInst.y < 0.0 ? b <= -vInst.y : b > vInst.y) discard; if (vInst.x < 0.0 && b <= 1.0 + vInst.x) discard; }   // the fade between two levels; alpha < 0: over a stand-in that fades out in the other pixels
+#endif
 #ifdef AC_LINE
   // the box filter of 2 vLine.y over a line of 2 vLine.z: a trapezoid, its top at width / filter
   float cover = min(clamp((vLine.z + vLine.y - abs(vLine.x)) / (2.0 * vLine.y), 0.0, 1.0), vLine.z / vLine.y) * vLine.w * clamp(uAlpha, 0.0, 1.0);
@@ -368,9 +458,25 @@ void main(){
   if ((mat == 22 || mat == 23 || mat == 26 || mat == 29) && abs(dot(Ng, V)) < min(uPxSize * dist / 0.16, 0.12) * length(Ng)) discard;
 #endif
   float rough0 = m1.x, metal = m1.y, specF = m1.w, coat = m2.x;
+#ifdef AC_LIVERY
+  { bool rv = mat == 32 || mat == 36; int zone = mat == 30 || mat == 36 ? 1 : 0;
+    if (mat == 31) { int s = vLiv.y + int(m0.r + 0.5); vec4 q = texelFetch(uMat, ivec2(1, s), 0); albedo = texelFetch(uMat, ivec2(0, s), 0).rgb; rough0 = q.x; metal = q.y; }
+    else if (mat == 30 || mat >= 32) { vec2 p = zone == 1 ? vec2(vLP.x, abs(vLP.z)) : vLP.xy, dx = zone == 1 ? vec2(lpx.x, lpx.z * sign(vLP.z)) : lpx.xy, dy = zone == 1 ? vec2(lpy.x, lpy.z * sign(vLP.z)) : lpy.xy;
+#ifdef AC_LINE
+      // a panel gap is darker than the paint beside it, whatever the paint; its zone is that of the skin it lies on (m0.a: 1 plan)
+      vec3 pb = vec3(0.0); float pr, pm; if (m0.a > 0.5) { p = vec2(vLP.x, abs(vLP.z)); dx = vec2(lpx.x, lpx.z * sign(vLP.z)); dy = vec2(lpy.x, lpy.z * sign(vLP.z)); zone = 1; } livery(zone, p, dx, dy, pb, pr, pm); albedo = min(albedo, pb * 0.45);
+#else
+      livery(zone, p, dx, dy, albedo, rough0, metal);
+#endif
+    } }
+#endif
+#ifdef AC_INST
+  if ((mat == 32 || mat == 36) && !back) { int ax = int(m0.a + 0.5);   // m0.a: the axis the row runs along, 0 station, 1 butt line, 2 height
+    N = rivet(N, ax == 0 ? vLP.x : ax == 1 ? vLP.z : vLP.y, vLP.w, ax == 0 ? vec2(lpx.x, lpy.x) : ax == 1 ? vec2(lpx.z, lpy.z) : vec2(lpx.y, lpy.y), vec2(lpx.w, lpy.w) * 0.008, wpx, wpy, uPxSize * dist); }
+#endif
   acMirror = metal > 0.9 && rough0 < 0.25;
   // the inside of a painted skin is bare lining, not paint (OD5: pc12 viewer LINING: 0.2 grey, roughness 0.72)
-  if (back && mat == 25) { albedo = vec3(0.2, 0.2, 0.195); rough0 = 0.72; metal = 0.0; coat = 0.0; }
+  if (back && (mat == 25 || mat == 35)) { albedo = vec3(0.2, 0.2, 0.195); rough0 = 0.72; metal = 0.0; coat = 0.0; }
   float rough = min(max(rough0, 0.0525) + gRough, 1.0);
   vec3 emis = vec3(0.0);   // only the displays emit (id 22, below); the light lamps are sprites
   // light that reaches a cabin surface (header): the sun through the openings (shadow map) x the glazing transmission, the sky
@@ -388,16 +494,20 @@ void main(){
   // cabin, lit by the same glazing - so the deck's shares fade into the cabin's over uDeckRamp aft of xAft (iteration 5: 1 m
   // for both; iteration 6: per type - SF50 0.3 m, ending before its second row (front edge x 1.06); PC-12 1 m, its first
   // passenger row partly deck-lit, js/aircraft/models.js deck.rampNote)
-  bool cabin = mat == 23 || (back && mat == 25), deck = mat == 26 || mat == 22;
+  bool cabin = mat == 23 || (back && (mat == 25 || mat == 35)), deck = mat == 26 || mat == 22;
   float sunT = cabin ? clamp(uCabinSun, 0.0, 1.0) : 1.0, ambT = cabin ? clamp(uCabinAmb, 0.0, 1.0) : 1.0;
+#ifdef AC_INST
+  if (cabin) { float fd = smoothstep(-max(uDeckRamp, 1e-3), 0.0, vLP.x - uDeckX);
+#else
   if (cabin) { float fd = smoothstep(-max(uDeckRamp, 1e-3), 0.0, dot(uDeckPlane.xyz, vWP) + uDeckPlane.w);
+#endif
     sunT = mix(sunT, clamp(uDeckSun, 0.0, 1.0), fd); ambT = mix(ambT, clamp(uDeckAmb, 0.0, 1.0), fd); }
   if (deck) { sunT = clamp(uDeckSun, 0.0, 1.0); ambT = clamp(uDeckAmb, 0.0, 1.0); }
   // OD5: the baked window light of the cabin (glb.js _AO channel 1: the share of a surface's hemisphere that sees out through the
   // glazing, with one bounce) replaces the constant shares: what reaches a seat is the daylight of its own windows. The windows see the
   // horizon and the ground more than the zenith [inf: half ground, half low sky]
   // (either face of a cabin surface: the linings are single sheets seen from both sides; the inside of a skin, id 25, has no baked light)
-  bool inside = cabin || deck, baked = inside && uBakedAO > 0.5 && mat != 25; float win = 1.0;
+  bool inside = cabin || deck, baked = inside && uBakedAO > 0.5 && mat != 25 && mat != 35; float win = 1.0;
   if (baked) { win = uCabinAmb > 0.99 ? mix(vAO.y, 1.0, 0.4) : vAO.y * AC_PANE; ambT = 1.0; if (uCabinAmb < 0.99) sunT *= AC_PANE; }
   float ao = inside ? 1.0 : mix(vAO.x, 1.0, uAoOpen);     // the exterior's ambient visibility (OD5: baked; wells, coves, under the wing, behind the wheels)
   // glTF metallic-roughness + KHR_materials_specular: dielectric F0 0.04 and F90 scaled by the specular factor; diffuse = base x (1 - metallic)
@@ -523,19 +633,24 @@ export const EDGE_ON = [0.5, 0];   // items(): slope-scaled depth offset of the 
 export const LINE_FAR = 220;   // m
 export const FAR_ERR = 0.0015, FAR_PX = 0.06, FAR_HYST = 1.12;
 const RES = new WeakMap();
-function resources(model) {
+export function resources(model) {
   let r = RES.get(model); if (r) return r;
-  const kin = new Kinematics(model); const P = model.parts;
+  const kin = new Kinematics(model); const spin = kin.movers.find(i => model.parts[i].pivot.kind === 'spin'), prop = spin != null ? turningDisc(model, kin, spin) : null;
+  // the rotor mover of any kind of rotor (propeller with blade movers, or a fan without them: SF50) - motion vectors use it
+  r = { kin, prop, spin: spin != null ? spin : -1, gpu: null, glassProg: false };
+  RES.set(model, r); return r;
+}
+/** The disc of one 'spin' (or a helicopter's 'rotor') mover, or null: { spin, blades, R, hub, centre, axis, n, fan, rings, rpm, disc }. own: the blades as geometry, where they are one part with their hub (tail rotor). */
+export function turningDisc(model, kin, spin, own = null) {
+  const P = model.parts; let prop = null;
   // propeller: a 'spin' mover with 'pitch' blade movers below it -> a disc (blade tip radius, hub radius, plane); a fan: a 'spin' mover whose blades are a group
   // of their own (`show` slow, the SF50's packer) -> the same disc without blade sectors: at 400 turns a second nothing of the 20 blades is left in a frame
-  let prop = null;
-  const spin = kin.movers.find(i => P[i].pivot.kind === 'spin');
-  if (spin != null) {
-    const blades = kin.movers.filter(i => P[i].pivot.kind === 'pitch' && kin.up[i] === spin), fan = !blades.length && model.groups.some(g => g.mover === spin && g.show === 'slow');
-    if (blades.length || fan) {
+  {
+    const blades = kin.movers.filter(i => (P[i].pivot.kind === 'pitch' || P[i].pivot.kind === 'blade_flap') && kin.up[i] === spin), fan = !blades.length && (own ? P[spin].pivot.kind === 'spin' && (P[spin].pivot.blades || 20) > 8 : model.groups.some(g => g.mover === spin && g.show === 'slow'));
+    if (blades.length || fan || own) {
       const o = P[spin].pivot.origin, a = P[spin].pivot.axis; let R = 0, along = 0, n = 0;
       const polar = (p, i) => { const d = [p[i] - o[0], p[i + 1] - o[1], p[i + 2] - o[2]], t = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; return [Math.hypot(d[0] - a[0] * t, d[1] - a[1] * t, d[2] - a[2] * t), t]; };
-      const bg = model.groups.filter(g => (fan ? g.mover === spin && g.show === 'slow' : blades.includes(g.mover)) && g.opaque); for (const g of bg) { const p = g.opaque.pos; for (let i = 0; i < p.length; i += 3) { const [r, t] = polar(p, i); if (r > R) R = r; along += t; n++; } }
+      const bg = own ? own.map(opaque => ({ opaque })) : model.groups.filter(g => (fan ? g.mover === spin && g.show === 'slow' : blades.includes(g.mover)) && g.opaque); for (const g of bg) { const p = g.opaque.pos; for (let i = 0; i < p.length; i += 3) { const [r, t] = polar(p, i); if (r > R) R = r; along += t; n++; } }
       // OD5: what the turning blades cover at each radius (their area seen along the axis / the ring's area) and their colour there: the disc's rings
       const NB = DISC_RINGS, area = new Float64Array(NB), cr = new Float64Array(NB * 3);
       for (const g of bg) { const d = g.opaque, p = d.pos; for (let t = 0; t < d.idx.length; t += 3) { const [i, j, k] = [d.idx[t] * 3, d.idx[t + 1] * 3, d.idx[t + 2] * 3], u = [p[j] - p[i], p[j + 1] - p[i + 1], p[j + 2] - p[i + 2]], v = [p[k] - p[i], p[k + 1] - p[i + 1], p[k + 2] - p[i + 2]];
@@ -543,15 +658,13 @@ function resources(model) {
         const q = Math.min(NB - 1, Math.floor((polar(p, i)[0] + polar(p, j)[0] + polar(p, k)[0]) / 3 / R * NB)), c = model.materials[d.mat[d.idx[t]]].base, ao = fan && d.ao ? (d.ao[d.idx[t] * 2] + d.ao[d.idx[t + 1] * 2] + d.ao[d.idx[t + 2] * 2]) / 765 : 1; area[q] += A; for (let e = 0; e < 3; e++) cr[q * 3 + e] += c[e] * ao * A; } }   // (the fan stands in its duct: what little light its blades get)
       for (let k = 0; k < 4; k++) { const A0 = area.slice(), C0 = cr.slice(); for (let q = 1; q < NB - 3; q++) { area[q] = (A0[q - 1] + 2 * A0[q] + A0[q + 1]) / 4; for (let e = 0; e < 3; e++) cr[q * 3 + e] = (C0[(q - 1) * 3 + e] + 2 * C0[q * 3 + e] + C0[(q + 1) * 3 + e]) / 4; } }   // (the bins are as coarse as the triangles)
       const rings = Array.from({ length: NB }, (_, q) => ({ cover: Math.min(1, area[q] / (Math.PI * R * R * ((q + 1) ** 2 - q * q) / (NB * NB))), col: [0, 1, 2].map(e => (area[q] ? cr[q * 3 + e] / area[q] : 0)) }));
-      let hub = 0; const sg = model.groups.find(g => g.mover === spin && !g.show);
+      let hub = 0; const sg = own ? null : model.groups.find(g => g.mover === spin && !g.show);
       if (sg && sg.opaque) { const p = sg.opaque.pos; for (let i = 0; i < p.length; i += 3) { const d = [p[i] - o[0], p[i + 1] - o[1], p[i + 2] - o[2]]; const t = d[0] * a[0] + d[1] * a[1] + d[2] * a[2]; hub = Math.max(hub, Math.hypot(d[0] - a[0] * t, d[1] - a[1] * t, d[2] - a[2] * t)); } }
-      prop = { spin, blades, R, hub: Math.min(0.6, hub / R), centre: [o[0] + a[0] * along / n, o[1] + a[1] * along / n, o[2] + a[2] * along / n], axis: a, n: blades.length, fan, rings, rpm: P[spin].pivot.rpm || null };
+      prop = { spin, blades, R, hub: Math.min(0.6, hub / R), centre: [o[0] + a[0] * along / n, o[1] + a[1] * along / n, o[2] + a[2] * along / n], axis: a, n: own ? P[spin].pivot.blades || 2 : blades.length, fan, rings, rpm: P[spin].pivot.rpm || null };
       prop.disc = discGeo(prop);
     }
   }
-  // the rotor mover of any kind of rotor (propeller with blade movers, or a fan without them: SF50) - motion vectors use it
-  r = { kin, prop, spin: spin != null ? spin : -1, gpu: null, glassProg: false };
-  RES.set(model, r); return r;
+  return prop;
 }
 const DISC_RINGS = 40;
 function discGeo(pr) {   // flat annulus in the prop plane; uv = (cos, sin) x r / R in the disc's own basis
@@ -569,7 +682,7 @@ function discGeo(pr) {   // flat annulus in the prop plane; uv = (cos, sin) x r 
   const P = new Float32Array(pos); const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { bb[k] = Math.min(bb[k], P[i + k]); bb[k + 3] = Math.max(bb[k + 3], P[i + k]); }
   return { pos: P, nrm: new Float32Array(nrm), col: new Float32Array(col), extra: new Float32Array(ext), uv: new Float32Array(uv), idx: new Uint32Array(idx), bbox: bb };
 }
-function gpu(res, model, ac) {   // ac: the aircraft programs are installed (AcMesh + material table); else plain meshes of the near level for the obj program
+export function gpu(res, model, ac) {   // ac: the aircraft programs are installed (AcMesh + material table); else plain meshes of the near level for the obj program
   if (res.gpu) return res.gpu;
   const mk = (d) => (!d ? null : ac ? new AcMesh(d) : new Mesh({ pos: d.pos, nrm: d.nrm, uv: d.uv, col: d.col, extra: d.extra, idx: d.idx, bbox: d.bbox }));
   res.gpu = { groups: model.groups.map(g => ({ key: g.key, mover: g.mover, show: g.show || null, opaque: mk(g.opaque), glass: mk(g.glass),
@@ -592,13 +705,15 @@ function gpu(res, model, ac) {   // ac: the aircraft programs are installed (AcM
 export const LAMPVIS_BS_MARGIN = 0.5;
 // OD4 iteration 6 (recheck R5): the deck-light ramp of a type whose registry entry gives no deck.ramp (iteration 5's value)
 export const DECK_RAMP_DEFAULT = 1.0;
-export const SYNC_KEYS = ['pos', 'fwd', 'pitch', 'roll', 'gear', 'rotor', 'lightsOn', 'selected', 'visible', 'alpha', 'groundRef'];
+// (fleet: + rotorOff, engines, spoiler, flapRate; the placeholder ignores them too)
+export const SYNC_KEYS = ['pos', 'fwd', 'pitch', 'roll', 'gear', 'rotor', 'lightsOn', 'selected', 'visible', 'alpha', 'groundRef', 'rotorOff', 'engines', 'spoiler', 'flapRate'];
 export class DetailedAircraft {
   constructor(T, { model = null, R = null, id = null, colour = null, lodDist = 8000, shadowDist = 2500, propBlur = true } = {}) {
     this.T = T; this.id = id; this.colour = colour; this.lodDist = lodDist; this.shadowDist = shadowDist; this.R = R; this.propBlur = propBlur;
     this.pos = [0, 0, 0]; this.fwd = [0, 0, -1]; this.pitch = 0; this.roll = 0; this.gear = 1; this.rotor = 0; this.rotorAng = 0; this.discAng = 0;
     this.visible = true; this.alpha = 1; this.selected = false; this.lightsOn = { nav: false, beacon: false, strobe: false, landing: false, taxi: false };
     this.seed = Math.random() * 10; this._v = 0; this._at = null; this.model = m4.ident(); this.prevModel = null;
+    this.spoiler = 0; this.flapRate = FLAP_RATE; this.whl = {}; this.wheels = null;   // ground spoilers 0..1 (js/live/aircraft.js); flap speed of the type (deg/s); wheels: way rolled, angles per wheel part (step)
     this.flaps = 0; this.flapsTarget = 0; this.groundRef = null;   // groundRef: ground y under the aircraft (contact AO; null = off)
     this.ctl = { roll: 0, pitch: 0, yaw: 0, stabTrim: 0, ailTrim: 0, rudTrim: 0, bladePitch: 0 }; this.ctlTarget = { ...this.ctl }; this.doors = {};
     this.placeholder = T ? new GaAircraft(T, { id, colour, lodDist, shadowDist }) : null;
@@ -623,19 +738,28 @@ export class DetailedAircraft {
     // models.js); gone at 30 m/s and in the air [inf: the speeds]
     const dr = this.m && this.m.elevatorDroop, low = this.groundRef == null || this.pos[1] - this.groundRef < 0.03, sp = Math.min(1, Math.max(0, (this._v - 12) / 18));
     const droop = dr && low ? dr * (1 - sp * sp * (3 - 2 * sp)) * (1 - Math.min(1, Math.abs(this.ctl.pitch))) : 0;
-    return { ...DEFAULT_STATE, gear: this.gear, flaps: this.flaps, rotorAng: fanApparent ? this.discAng : this.rotorAng, ...this.ctl, pitch: this.ctl.pitch - droop, doors: this.doors };
+    return { ...DEFAULT_STATE, gear: this.gear, flaps: this.flaps, rotorAng: fanApparent ? this.discAng : this.rotorAng, ...this.ctl, pitch: this.ctl.pitch - droop, doors: this.doors, spoiler: this.spoiler, wheels: this.wheels };
   }
   step(dt) {
     // ground speed (for the elevators' droop), from the drawn position; a re-placement (over 100 m/s) is not a speed
+    if (dt > 0 && this.loaded) this.rollWheels(dt);
     if (dt > 0) { const q = this._at, v = q ? Math.hypot(this.pos[0] - q[0], this.pos[2] - q[2]) / dt : 0; if (v < 100) this._v += (v - this._v) * Math.min(1, dt * 4); this._at = [this.pos[0], this.pos[1], this.pos[2]]; }
     this.rotorAng = (this.rotorAng + this.rotor * dt) % (Math.PI * 2);
     // apparent disc-sector rate: a slow drift (stroboscopic look of a video camera) [inf]
     this.discAng = (this.discAng + Math.sign(this.rotor) * Math.min(Math.abs(this.rotor), 2.5) * dt) % (Math.PI * 2);
-    const d = this.flapsTarget - this.flaps, st = FLAP_RATE * dt; this.flaps = Math.abs(d) <= st ? this.flapsTarget : this.flaps + Math.sign(d) * st;
+    const d = this.flapsTarget - this.flaps, st = this.flapRate * dt; this.flaps = Math.abs(d) <= st ? this.flapsTarget : this.flaps + Math.sign(d) * st;
     const k = 1 - Math.exp(-CONTROL_LAG * dt);
     for (const key of ['roll', 'pitch', 'yaw']) this.ctl[key] += (this.ctlTarget[key] - this.ctl[key]) * k;
     for (const key of ['stabTrim', 'ailTrim', 'rudTrim', 'bladePitch']) { const e = this.ctlTarget[key] - this.ctl[key], s = (key === 'bladePitch' ? 35 : key === 'stabTrim' ? 1.2 : 6) * dt; this.ctl[key] = Math.abs(e) <= s ? this.ctlTarget[key] : this.ctl[key] + Math.sign(e) * s; }
     if (this.placeholder) this.placeholder.step(dt);
+  }
+  // Wheels (parts with a pivot of kind 'wheel'): on the ground they turn by the way the drawn aircraft makes along its own axis (no slip), in the air they run on (js/aircraft/parts_kin.js wheelStep); a jump of over 12 m
+  // in one step is a re-placement, not a way. The angle drawn is the true one while a picture can show it, above that a slow apparent one (wheelAngle) [inf: times and the picture rule]
+  rollWheels(dt) {
+    const W = this.res.wheels || (this.res.wheels = this.res.kin.movers.filter(i => this.m.parts[i].pivot.kind === 'wheel').map(i => this.m.parts[i])); if (!W.length) return;
+    const q = this._at, dx = q ? this.pos[0] - q[0] : 0, dz = q ? this.pos[2] - q[2] : 0, ds = dx * this.fwd[0] + dz * this.fwd[2], ground = this.groundRef == null || this.pos[1] - this.groundRef < 0.03;
+    wheelStep(this.whl, { ds: Math.hypot(dx, dz) > 12 ? 0 : ds, ground, gear: this.gear }, dt); const A = {}; this._wa = this._wa || {};
+    for (const p of W) { const w = this._wa[p.id] || (this._wa[p.id] = {}); w.s = this.whl.s; w.v = this.whl.v; A[p.id] = wheelAngle(w, p.pivot.r || 0.2, dt, p.pivot.strobe || 8); } this.wheels = A;
   }
   basis() {
     const f = this.fwd, r = [-f[2], 0, f[0]];
@@ -665,7 +789,8 @@ export class DetailedAircraft {
     // fix round 2: keyed on the 'spin' mover itself, not on the propeller disc - the SF50 fan has no blade movers (no disc,
     // prop null), so its groups kept the true previous-frame rotation (0.31-0.42 m of false motion 0.25 m off the axis at
     // 40-59 rad/s, review probe); above PROP_BLUR[1] the fan shows the slow apparent angle (state()), which is left out too
-    const spinning = (mv) => { if (res.spin < 0 || w < PROP_BLUR[0]) return false; for (let q = mv; q >= 0; q = res.kin.up[q]) if (q === res.spin) return true; return false; };
+    const wheel = (mv) => { for (let q = mv; q >= 0; q = res.kin.up[q]) if (m.parts[q].pivot.kind === 'wheel') return true; return false; };
+    const spinning = (mv) => { if (this.wheels && wheel(mv)) return true; if (res.spin < 0 || w < PROP_BLUR[0]) return false; for (let q = mv; q >= 0; q = res.kin.up[q]) if (q === res.spin) return true; return false; };
     this._cur.clear();
     const R = this.R, glassOK = this.glassProg && R;
     // OD5: the far level where its error is far below a pixel (FAR_* above); the picture height and lens are those of the last frame drawn
@@ -776,8 +901,8 @@ export class DetailedAircraft {
     const landDir = m4.xdir(this.model, [Math.cos(0.05), -Math.sin(0.05), 0]), taxiDir = m4.xdir(this.model, [Math.cos(0.1), -Math.sin(0.1), 0]);
     const axes = { fwd, right, up, landDir, taxiDir };
     try {
-      // (OD5: landing lights on the legs - the newest PC-12 - are gone while the gear travels; aircraftSprites expects both or the light off)
-      const S = aircraftSprites(W, axes, W.landL && W.landR ? on : { ...on, landing: false }, this.seed, t, this.gear);
+      // (OD5: landing lights on the legs - the newest PC-12 - are gone while the gear travels. A light aircraft may have one landing light only)
+      const S = aircraftSprites(W, axes, W.landL || W.landR ? on : { ...on, landing: false }, this.seed, t, this.gear);
       // a tail strobe (SF50: AFM anti-collision lights 3 = 2 tips + tail): js/env/aircraft_lights.js draws strobeL / strobeR
       // only, so the third one goes through the same function as a 'strobeL' with the same seed -> the same flash phase
       if (on.strobe && W.strobeTail) for (const sp of aircraftSprites({ strobeL: W.strobeTail }, axes, { strobe: true }, this.seed, t, this.gear)) S.push(sp);

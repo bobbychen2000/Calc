@@ -4,6 +4,8 @@ come in through Attitude.point().  RIGHT side; assemble.both() makes the left.  
 
 Fixed gear:         part gear_main_R (no pivot) = spring_leg + wheel_set;  gear_nose (no pivot) > nose_steer from oleo_nose()
 Retractable gear:   retract_leg() -> gear_main_R (kind 'gear') with its wheels, gear_door_*, brace_*;  nose the same with nose_steer below it
+Wheels that turn:   parts = turning(parts) at the end of the type's gear function, before both(): rims, hubs, bolts and brake discs go to wheel_main_R / wheel_nose (kind 'wheel'); the tyres stay
+                    on the leg, because they are flattened on the ground
 Materials: 'tire', 'tire_tread', 'tire_groove', 'wheel', 'wheel_main', 'brake_disc', 'brake_housing', 'gear_leg', 'chrome', 'steel', 'steel_dark', 'cadmium', 'black'
 
 Triangles (full build): tyre 5,900 (n = 72), wheel 2,300 a face, brake 650, spring leg 1,500, nose strut with fork 4,500, pant 7,000.  Inside a pant n = 56, holes = 0 and bolts = 0 save half.
@@ -251,6 +253,33 @@ def brake(c, r_disc, side=-1, at=90.0, axis=Y, kind="single", line=None, offset=
     return b
 
 
+def _turns(b, c, tyre_d, holes):
+    """Marks a Bag's meshes as turning about the axle through c, for turning(): .turn = (centre, rolling radius, equal openings).  The rolling radius of a loaded tyre is its free radius less a third of
+    the flattening [inf]."""
+    for m, _ in b.meshes:
+        m.turn = (tuple(float(v) for v in c), float(tyre_d / 2 - max(tyre_d / 2 - float(c[2]), 0.0) / 3), int(holes))
+    return b
+
+
+def turning(parts) -> list:
+    """The same parts with the wheels as movers of their own: what wheel_set(), main_leg(), oleo_nose() and castor_nose() built to turn (rim, hub, bolts, brake disc; both wheels of a twin axle) leaves
+    gear_main_R / nose_steer for a child part wheel_main_R / wheel_nose, pivot kind 'wheel' (+ = rolls forward).  Call it in parked axes, before both() and before any mesh of the leg is moved.  Legs whose
+    wheels nobody sees (inside fairings) can go without: three movers less.  -> new list"""
+    out = []
+    for p in parts:
+        out.append(p)
+        pid = {"nose_steer": "wheel_nose"}.get(p.id, p.id.replace("gear_main_", "wheel_main_"))
+        mine = [(m, mat) for m, mat in p.meshes if getattr(m, "turn", None) is not None]
+        if pid == p.id or not mine:
+            continue
+        c, r, n = mine[0][0].turn
+        p.meshes[:] = [(m, mat) for m, mat in p.meshes if getattr(m, "turn", None) is None]
+        out.append(new_part(pid, pivot("wheel", c, (0.0, -1.0, 0.0), r=round(r, 4), **({"strobe": n} if n > 1 else {})), parent=p.id).take(Bag(mine)))
+    if len(out) == len(parts):
+        raise ValueError("turning: no wheel found on gear_main_R / _L or nose_steer (a leg that was moved after it was built has lost the marks)")
+    return out
+
+
 def wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style="split", squat=SQUAT, axle_r=0.017, n=72, axle_in=0.10, brake_at=60.0, disc_r=None, square=2.9, axis=Y, **wheel_kw):
     """Tyre(s), wheel(s), brake(s) and axle at p_axle (its height is set to tyre_d / 2 - squat above the ground when z is None; a given height sets the squat).  twin = distance between two
     tyre centres (0 = one wheel); brake_side 0 = no brake.  axle_in = length of the axle inboard of the wheel's middle (m); brake_at = place of the caliper (deg, 0 aft, 90 up); n = tyre
@@ -269,13 +298,16 @@ def wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style="spl
     for off in ((0.0,) if not twin else (-twin / 2, twin / 2)):
         q = p + off * a
         side = 1 if off >= 0 else -1
-        b.take(tyre(q, R, tyre_w, rr, a, squat=sq, n=n, square=square), wheel(q, rr, tyre_w, a, 0 if not brake_side and not twin else side, style, **wheel_kw))
+        holes = wheel_kw.get("holes", 8)
+        b.take(tyre(q, R, tyre_w, rr, a, squat=sq, n=n, square=square), _turns(wheel(q, rr, tyre_w, a, 0 if not brake_side and not twin else side, style, **wheel_kw), p, tyre_d, holes))
         if brake_side:
             bs = brake_side if not twin else -side
             if jet:
-                b.take(brake(q, 0.80 * rr, bs, brake_at, a, "pack", offset=0.36 * tyre_w))
+                k = brake(q, 0.80 * rr, bs, brake_at, a, "pack", offset=0.36 * tyre_w)
             else:
-                b.take(brake(q, disc_r or rr + 1.45 * flange_h(rr), bs, brake_at, a, "single", offset=0.425 * tyre_w + 0.010))
+                k = brake(q, disc_r or rr + 1.45 * flange_h(rr), bs, brake_at, a, "single", offset=0.425 * tyre_w + 0.010)
+            _turns(Bag((m, mat) for m, mat in k.meshes if mat == "brake_disc"), p, tyre_d, holes)
+            b.take(k)
     ends = (-axle_in, 0.20 * tyre_w) if not twin else (-twin / 2, twin / 2)
     if brake_side or twin or axle_in > 0.10:
         b.add(rod(p + ends[0] * a, p + ends[1] * a, axle_r), "steel")
@@ -340,7 +372,7 @@ def spring_leg(p_body, p_axle, sections, bow=0.0, fairing=None, step=None, brake
         lx, ly = step["size"]
         top = np.interp(step["at"], q, ht) + 0.012
         c2 = c + [0, 0, top + 0.012]
-        b.add(rbox(c2, (lx, ly, 0.010), 0.004, None, 1), "black").add(rod(c, c2, 0.010), "black").add(plate([(-lx * .45, -ly * .43), (lx * .45, -ly * .43), (lx * .45, ly * .43), (-lx * .45, ly * .43)], c2 + [0, 0, 0.0055], (1, 0, 0), Y, 0.0012), "tire_groove")
+        b.add(rbox(c2, (lx, ly, 0.010), 0.004, None, 1), "black").add(rod(c, c2, 0.010), "black").add(plate([(-lx * .45, -ly * .43), (lx * .45, -ly * .43), (lx * .45, ly * .43), (-lx * .45, ly * .43)], c2 + [0, 0, 0.0055], (1, 0, 0), Y, 0.0012), "black")
     if brake_line and not (fairing and fairing["length"] > 0.8 * L[-1]):
         k = np.linspace(0.02, 0.96, 8)
         P = A([np.interp(k, q, path[:, i]) for i in range(3)]).T + np.stack([np.interp(k, q, hf) + 0.003, 0 * k, 0 * k], 1)
@@ -476,10 +508,10 @@ def oleo_nose(p_top, p_axle, fork="two", r_cyl=0.030, r_piston=0.021, stroke_sho
     if twin:
         for sg in (-1, 1):
             q = X + [0, sg * twin / 2, 0]
-            st.take(tyre(q, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), wheel(q, rim_d / 2, tyre_w, side=sg, style=sty, **wheel_kw))
+            st.take(tyre(q, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), _turns(wheel(q, rim_d / 2, tyre_w, side=sg, style=sty, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
         st.add(rod(X - [0, twin / 2, 0], X + [0, twin / 2, 0], 0.75 * r_piston), "steel")
     else:
-        st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), wheel(X, rim_d / 2, tyre_w, side=0, style=sty, **wheel_kw))
+        st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), _turns(wheel(X, rim_d / 2, tyre_w, side=0, style=sty, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
     ex = {} if max_deg is None else {"max_deg": max_deg}
     return [new_part("gear_nose").take(fix), new_part("nose_steer", pivot("steer", T, d, pedal_deg=pedal_deg, **ex)).take(st)]
 
@@ -512,7 +544,7 @@ def castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_d
     wheel_kw.setdefault("bolts", 6)
     wheel_kw.setdefault("holes", 6)
     wheel_kw.setdefault("hub_r", 0.024)
-    st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), wheel(X, rim_d / 2, tyre_w, side=0, **wheel_kw))
+    st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), _turns(wheel(X, rim_d / 2, tyre_w, side=0, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
     ex = {} if max_deg is None else {"max_deg": max_deg}
     return [new_part("gear_nose").take(fix), new_part("nose_steer", pivot("steer", Q, (0, 0, -1), pedal_deg=trail_deg, note="castering", **ex)).take(st)]
 

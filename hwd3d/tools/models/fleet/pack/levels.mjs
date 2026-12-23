@@ -7,7 +7,8 @@
 //   tyres    built flattened on the ground; a round copy for the air (part extras `show`), in L0 and L1 only: 6 mm of squat is a tenth of a pixel in L2
 //   edges    every mover group: shared borders welded (0.12 mm), T-junctions closed, long triangles split so that the baked light resolves
 //   light    channel 0 of the ambient bytes: ambient visibility of the outside; channel 1: window light of the cabin. In a rivet strip channel 1 is the position across the
-//            strip and stays as built (README "Where this sharpens the design" 1)
+//            strip and stays as built (README "Where this sharpens the design" 1).  What moves is baked against itself alone, so the walls of its gaps are baked once more with
+//            everything at rest and take the darker value (gapWalls)
 //   L0       skin within 0.25 mm; seams and rivet strips simplified on their own and laid back on the simplified skin at the height they had over the original one: a strip
 //            0.3 mm up would sink into a skin that may move 0.25 mm. Triangles no ray reaches from outside are left out
 //            Panes are simplified together with their frames: they share the border
@@ -22,6 +23,7 @@ import { fit, join, sift, soup as soupOfMesh } from './simplify.mjs';
 import { compare, directions13 } from './sil.mjs';
 const { rotAbout, xform, xdir } = KIN;
 
+const SURFACE = new Set(['flap', 'aileron', 'elevator', 'rudder', 'tab', 'spoiler', 'trim']);   // what is hinged in the wing or the tail
 const STRIP = /^(seam|rivet_row)/, LAMP = /^light_|^lens$/, LINING = /^(lining|leather|carpet)/, TYRE = /^(tire|tyre)/;
 // L2: a border between two materials costs triangles; at 80 mm a pixel these pairs read alike
 const FOLD = { tire_tread: 'tire', tire_groove: 'tire', seal: 'black', seal_cabin: 'glass_far', gloss_black: 'glass_far', trim_black: 'black', steel_dark: 'metal_dark', brake_disc: 'metal_dark', brake_housing: 'metal_dark', cadmium: 'metal_dark', chrome: 'metal', steel: 'metal', titanium: 'metal',
@@ -68,6 +70,38 @@ function calm(prims, { reach = 0.35, range = 0.07, passes = 8 } = {}) {
   for (let k = 0; k < passes; k++) { const B = Float64Array.from(A), W = new Float64Array(A.length).fill(1); prims.forEach((p, j) => { const v = vid[j]; for (let t = 0; t < p.idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = v[p.idx[t + e]], b = v[p.idx[t + (e + 1) % 3]]; if (a === b) continue; const d = (X[a * 3] - X[b * 3]) ** 2 + (X[a * 3 + 1] - X[b * 3 + 1]) ** 2 + (X[a * 3 + 2] - X[b * 3 + 2]) ** 2, w = 0.5 * Math.exp(-d * r2 - (A[a] - A[b]) ** 2 * g2); B[a] += w * A[b]; W[a] += w; B[b] += w * A[a]; W[b] += w; } }); for (let i = 0; i < A.length; i++) A[i] = B[i] / W[i]; }
   prims.forEach((p, j) => { const v = vid[j]; for (let i = 0; i < v.length; i++) p.ao[i * 2] = Math.round(A[v[i]]); });
 }
+/** Walls inside the gaps between flaps, ailerons, elevators, rudder, tabs, spoilers and what they are hinged to.  A surface that moves is baked against itself alone (its place in the cove must not stay on it
+ *  as a shade), so the walls that face the cove or the neighbour across a few millimetres came out as bright as an open skin: a white outline round the flap seen from below.  Here every vertex near such a
+ *  surface is baked again with the whole aircraft at rest, at a point a little way into its triangles (the vertices of a flat end wall all lie on its rim, where half of the sky is open).  Where less than
+ *  30 % of the sky is left the vertex takes a dark value of its own, 0.20-0.30 (0.30-0.37 on the nose of a flap, which comes into the open when it is lowered); up to 60 % it is blended in, so that no
+ *  triangle stands out.  A gap has two sides: only where another body (the airframe, another mover) stands within 8 cm in front of the wall, or straight across within 15 mm, is anything changed; the beads of
+ *  a corrugated flap and a sharp trailing edge see little of the sky as well.  The sun has to stay out too: a shadow map of 3 cm a texel does not see a gap of 5 mm, and the end wall of a flap stood in full sunlight.  So these walls (all but the upper side of a
+ *  flap's nose) are shaded as if they faced the ground: no sun, a quarter of the light from below.  The same holds for the mouth of a gap, where more light comes in but no ray from 10 degrees above the
+ *  horizon and higher: seen from ahead the lower edge of the flap's nose was a white line.  bodyOf: number of the triangle's body in `occluder`.  -> vertices darkened */
+async function gapWalls(kept, { top, lead, lit, occluder, bodyOf, rays, threads }) {
+  const box = (L, g) => { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const x of L) for (let i = 0; i < x.pos.length; i++) { const k = i % 3; if (x.pos[i] < b[k]) b[k] = x.pos[i]; if (x.pos[i] > b[k + 3]) b[k + 3] = x.pos[i]; } return b.map((v, k) => v + (k < 3 ? -g : g)); };
+  const movers = kept.filter(p => SURFACE.has(top(p))), B = movers.map(p => box(p.prims, 0.06)), near = (a) => B.some(b => a[0] > b[0] && a[1] > b[1] && a[2] > b[2] && a[0] < b[3] && a[1] < b[4] && a[2] < b[5]), J = []; if (!movers.length) return 0;
+  for (const p of kept) { const t = top(p); if (t && !SURFACE.has(t)) continue; for (const x of p.prims) { if (!lit(x) || x.inside || STRIP.test(x.name) || !x.ao) continue; const n = x.pos.length / 3, S = new Float64Array(n * 4), own = [], pos = [], nrm = [];
+      for (let i = 0; i < x.idx.length; i += 3) { const V = [x.idx[i], x.idx[i + 1], x.idx[i + 2]]; for (const v of V) { for (let k = 0; k < 3; k++) S[v * 4 + k] += 0.6 * x.pos[v * 3 + k] + 0.4 / 3 * (x.pos[V[0] * 3 + k] + x.pos[V[1] * 3 + k] + x.pos[V[2] * 3 + k]); S[v * 4 + 3]++; } }
+      for (let v = 0; v < n; v++) { const w = S[v * 4 + 3]; if (!w) continue; const a = [S[v * 4] / w, S[v * 4 + 1] / w, S[v * 4 + 2] / w]; if (!t && !near(a)) continue; own.push(v); pos.push(...a); nrm.push(x.nrm[v * 3], x.nrm[v * 3 + 1], x.nrm[v * 3 + 2]); }
+      if (own.length) J.push({ x, body: lead(p), flap: t === 'flap', own, occ: 0, prims: [{ pos: Float64Array.from(pos), nrm: Float32Array.from(nrm) }] }); } }
+  await G.bakeAmbient(J, [occluder], { rays, threads, eps: 0.0012 }); let dark = 0; const tree = GLB.bvhBuild(occluder), SUNS = [10, 25, 45, 65].flatMap(e => Array.from({ length: 16 }, (_, i) => { const a = (i + 0.5 * (e % 2)) * Math.PI / 8, c = Math.cos(e * Math.PI / 180); return [c * Math.cos(a), Math.sin(e * Math.PI / 180), c * Math.sin(a)]; }));
+  const shade = (p, N) => { const o = p.map((v, k) => v + 0.0012 * N[k]), L = SUNS.filter(d => d[0] * N[0] + d[1] * N[1] + d[2] * N[2] > 0.08), most = 0.15 * L.length; let free = 0; if (!L.length) return 0; for (const d of L) if (!GLB.bvhAny(tree, ...o, ...d, 0, 40) && ++free > most) return 0; const u = 1 - free / most; return u * u * (3 - 2 * u); };   // 1: the sun never gets here
+  // share of the half space in front of a wall that another body fills within 8 cm; 1 where it stands straight across within 15 mm (an end wall near a thin trailing edge has little in front of it)
+  const FAN = [[0, 1], ...[[25, 6], [45, 8], [65, 8]].flatMap(([a, n]) => Array.from({ length: n }, (_, i) => [a, i / n]))].map(([a, f]) => { const s = Math.sin(a * Math.PI / 180); return [Math.cos(a * Math.PI / 180), s * Math.cos(2 * Math.PI * f), s * Math.sin(2 * Math.PI * f)]; });
+  const across = (p, N, body) => { const e = Math.abs(N[0]) < 0.6 ? [1, 0, 0] : [0, 1, 0], c = N[0] * e[0] + N[1] * e[1], a = e.map((v, k) => v - c * N[k]), l = Math.hypot(...a), A = a.map(v => v / l), B = [N[1] * A[2] - N[2] * A[1], N[2] * A[0] - N[0] * A[2], N[0] * A[1] - N[1] * A[0]]; let hits = 0;
+    const o = p.map((v, k) => v + 0.0012 * N[k]), ray = (u, far) => { const d = [0, 1, 2].map(k => u[0] * N[k] + u[1] * A[k] + u[2] * B[k]); return GLB.bvhFirst(tree, ...o, ...d, 0, far) > 0 && bodyOf[GLB.BVH_HIT[0]] !== body; };
+    if ([[1, 0, 0], [0.97, 0.243, 0], [0.97, -0.243, 0], [0.97, 0, 0.243], [0.97, 0, -0.243]].filter(u => ray(u, 0.015)).length > (Math.abs(N[0]) > 0.7 ? 0 : 1)) return 2; for (const u of FAN) if (ray(u, 0.08)) hits++; const v = Math.min(1, Math.max(0, (hits / FAN.length - 0.03) / 0.06)); return v * v * (3 - 2 * v); };
+  const axes = movers.map((p, i) => ({ b: B[i], a: (p.extras.pivot || {}).axis })).filter(m => m.a), axisAt = (P) => { const m = axes.find(({ b }) => P[0] > b[0] && P[1] > b[1] && P[2] > b[2] && P[0] < b[3] && P[1] < b[4] && P[2] < b[5]); return m ? m.a : [1, 0, 0]; };
+  for (const { x, body, flap, own, prims: [q] } of J) { x.nrm = x.nrm.slice(); const n = own.length, V = new Float64Array(n * 3), at = (A, k) => [A[k * 3], A[k * 3 + 1], A[k * 3 + 2]];   // V: light, weight of the dark value, weight of the normal
+    for (let k = 0; k < n; k++) { const r = q.ao[k * 2] / 255, N = at(q.nrm, k), P = at(q.pos, k), near2 = r < 0.97 ? across(P, N, body) : 0, u = Math.min(1, Math.max(0, (0.6 - r) / 0.3)), w = near2 === 2 ? 1 : near2 * u * u * (3 - 2 * u); V[k * 3] = r; V[k * 3 + 1] = w; V[k * 3 + 2] = near2 && r < 0.9 ? Math.max(w, near2 * shade(P, N)) : w; }
+    // averaged along the hinge line, 6 cm to either side in the same place of the section: the beads of a flap change the light from vertex to vertex, and the edge of the dark came out scalloped
+    const rows = new Map(), H = Array.from({ length: n }, (_, k) => { const P = at(x.pos, own[k]), a = axisAt(P), l = Math.hypot(...a), t = (P[0] * a[0] + P[1] * a[1] + P[2] * a[2]) / l, C = P.map((v, i) => v - t * a[i] / l), c = C.map(v => Math.round(v / 0.005)), key = c.join(); if (!rows.has(key)) rows.set(key, []); rows.get(key).push(k); return { t, C, c }; });
+    const M = new Float64Array(n * 3); for (let k = 0; k < n; k++) { const { t, C, c } = H[k], N = at(q.nrm, k); let sum = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let d = -1; d < 2; d++) for (const o of rows.get([c[0] + a, c[1] + b, c[2] + d].join()) || []) { const h = H[o], g = 1 - Math.abs(h.t - t) / 0.06, e = 1 - Math.hypot(h.C[0] - C[0], h.C[1] - C[1], h.C[2] - C[2]) / 0.005; if (g <= 0 || e <= 0 || q.nrm[o * 3] * N[0] + q.nrm[o * 3 + 1] * N[1] + q.nrm[o * 3 + 2] * N[2] < 0.85) continue; sum += g * e; for (let i = 0; i < 3; i++) M[k * 3 + i] += g * e * V[o * 3 + i]; } for (let i = 0; i < 3; i++) M[k * 3 + i] = sum ? M[k * 3 + i] / sum : V[k * 3 + i]; }
+    for (let k = 0; k < n; k++) { const v = own[k], N = at(q.nrm, k), [r, w, s] = at(M, k), was = x.ao[v * 2] / 255, nose = flap && Math.abs(N[0]) < 0.7, to = Math.min(was, nose ? 0.30 + 0.23 * r : 0.20 + 0.34 * r);   // (glTF x = starboard: |x| near 1 is an end wall)
+      if (w > 0.004) { dark++; x.ao[v * 2] = Math.round(255 * (was + (to - was) * w)); } if (s < 0.004 || (nose && N[1] > 0.3)) continue; const D = [N[0] * (1 - s), N[1] * (1 - s) - s, N[2] * (1 - s)], l = Math.hypot(...D); x.nrm.set(l > 0.2 ? D.map(a => a / l) : [0, -1, 0], v * 3); } }
+  return dark;
+}
 export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false, exact = false, tune = {}, limits = {} }) {
   const { json } = src, kept = src.parts.slice(), M = json.materials, byNode = new Map(kept.map(p => [p.node, p]));
   const matId = (name) => { let i = M.findIndex(m => m.name === name); if (i < 0) { if (name !== 'glass_far') return -1; i = M.push(GLASS_FAR) - 1; } return i; };
@@ -97,7 +131,7 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   stat.opposed = {}; for (const p of src.parts) for (const x of p.prims) { if (STRIP.test(x.name)) continue; const id = new Map(), v = new Uint32Array(x.pos.length / 3), E = new Set(); let n = 0; for (let i = 0; i < v.length; i++) { const k = x.pos[i * 3] + ',' + x.pos[i * 3 + 1] + ',' + x.pos[i * 3 + 2]; let q = id.get(k); if (q === undefined) id.set(k, q = id.size); v[i] = q; }
     for (let t = 0; t < x.idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = v[x.idx[t + e]], b = v[x.idx[t + (e + 1) % 3]], k = a * 4194304 + b; if (a !== b && E.has(k)) n++; E.add(k); } if (n) stat.opposed[p.id + ' ' + x.name] = n; }
   const lit = (x) => !LAMP.test(x.name) && opaque(x);
-  if (!fast) for (const p of kept) { stat.split += G.refine(p.prims.filter(x => lit(x) && !x.inside && !STRIP.test(x.name)), chain(p).some(q => /^(gear|brace)$/.test(kindOf(q))) || /^gear_|^nose_steer|^skids/.test(p.id) ? 0.05 : 0.25); G.refine(p.prims.filter(x => x.inside), 0.08); }
+  if (!fast) for (const p of kept) { stat.split += G.refine(p.prims.filter(x => lit(x) && !x.inside && !STRIP.test(x.name)), chain(p).some(q => /^(gear|brace)$/.test(kindOf(q))) || /^gear_|^nose_steer|^skids|^wheel_/.test(p.id) ? 0.05 : 0.25); G.refine(p.prims.filter(x => x.inside), 0.08); }
   say(`read ${stat.source} triangles in ${src.parts.length} parts; on a shared edge ${stat.welded}, on open edges ${stat.stitched}, split ${stat.split}`);
 
   // the open edges as built (simplify.mjs opts.rims): those that come up where hidden triangles are taken out need no care
@@ -118,7 +152,7 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
     // doors that stand open whenever the gear is down (seq 'down', built shut) are baked open, in the pose they are seen in
     const posed = new Map(); for (const p of kept) { const pv = p.extras.pivot; if (kindOf(p) !== 'gear_door' || (pv.seq || 'transit') !== 'down' || pv.rest) continue; const R = rotAbout(pv.origin, pv.axis, (pv.open || 0) * Math.PI / 180);
       for (const x of p.prims) { const pos = new Float64Array(x.pos.length), nrm = new Float32Array(x.nrm.length); for (let i = 0; i < pos.length; i += 3) { pos.set(xform(R, [x.pos[i], x.pos[i + 1], x.pos[i + 2]]), i); nrm.set(xdir(R, [x.nrm[i], x.nrm[i + 1], x.nrm[i + 2]]), i); } posed.set(x, { pos, nrm }); } }
-    const soup = (sel) => soupOf(kept.filter(sel).flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name))), x => (posed.get(x) || x).pos), GEAR = new Set(['gear', 'gear_door', 'brace', 'steer']), air = (p) => p.extras.show === 'air';
+    const soup = (sel) => soupOf(kept.filter(sel).flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name))), x => (posed.get(x) || x).pos), GEAR = new Set(['gear', 'gear_door', 'brace', 'steer', 'wheel']), air = (p) => p.extras.show === 'air';
     // occluders: 0 the airframe alone (what moves must not leave its shade on it), 1 with the gear down, 2 with what spins, 3 with the round tyres; other movers only against themselves
     const occ = [soup(p => still(p) && !air(p)), soup(p => (still(p) || GEAR.has(top(p))) && !air(p)), soup(p => (still(p) || top(p) === 'spin') && !air(p)), soup(p => (still(p) || GEAR.has(top(p))) && p.extras.show !== 'ground')], jobs = [], own = new Map();
     for (const p of kept) { const L = p.prims.filter(x => !x.inside && lit(x)); if (!L.length) continue; const t = top(p); let o = air(p) ? 3 : still(p) ? 0 : GEAR.has(t) ? 1 : t === 'spin' ? 2 : -1;
@@ -133,7 +167,9 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
     // (glbpack.mjs hiddenFaces casts from points on the faces too: a large face whose corners alone are buried stays)
     const flat = jobs.flatMap(j => j.prims), gone = new Map(); if (G.hiddenFaces) (await G.hiddenFaces(jobs, occ, { rays, threads })).forEach((h, i) => gone.set(flat[i].src || flat[i], h));
     for (const p of kept) if (still(p)) for (const x of p.prims) { if (!x.hidden || STRIP.test(x.name)) continue; const H = gone.get(x), I = []; for (let t = 0; t < x.idx.length; t += 3) if (H ? H[t / 3] : x.hidden[x.idx[t]] && x.hidden[x.idx[t + 1]] && x.hidden[x.idx[t + 2]]) stat.hidden++; else I.push(x.idx[t], x.idx[t + 1], x.idx[t + 2]); x.idx = Uint32Array.from(I); }
-    for (const p of kept) p.prims = p.prims.filter(x => x.idx.length); say('light baked;', stat.hidden, 'hidden triangles left out');
+    for (const p of kept) p.prims = p.prims.filter(x => x.idx.length); const G2 = kept.filter(p => (still(p) || SURFACE.has(top(p))) && !air(p)), names = new Map(), lead = (p) => { const n = (chain(p)[0] || { id: '' }).id; if (!names.has(n)) names.set(n, names.size); return names.get(n); }, S2 = G2.map(p => soup(q => q === p));
+    stat.gap_walls = await gapWalls(kept, { top, lead, lit, occluder: soup(p => G2.includes(p)), bodyOf: Uint16Array.from(G2.flatMap((p, i) => Array(S2[i].length / 9).fill(lead(p)))), rays: Math.max(48, rays >> 1), threads });
+    say('light baked;', stat.hidden, 'hidden triangles left out,', stat.gap_walls, 'vertices of gap walls darkened');
   }
 
   // ---- L0 and L1: one simplification per mover group over its parts and materials
@@ -160,11 +196,12 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   const swings = new Set(kept.filter(p => kindOf(p) && !LEVELS.L2.keep.has(kindOf(p)) && swing(p) > 0.04).map(p => p.id)); if (swings.size) stat.L2_also_moves = [...swings];
   const at = new Map(kept.map((p, i) => [p.node, i])), host = (p, keep) => { for (let q = p; q; q = byNode.get(q.parent)) if (kindOf(q) && (keep.has(kindOf(q)) || (keep === LEVELS.L2.keep && swings.has(q.id)))) return at.get(q.node); return -1; }, bodyLevels = empty(), l2 = LEVELS.L2.lod, l3 = LEVELS.L3.lod, s0 = LEVELS.S0.lod;
   const slotOf = (h) => (h < 0 ? bodyLevels : levels[h]), sets = { L2: new Map(), S0: new Map() };
+  // fan blades end with L1: farther away the dark disc behind them is what one sees of them, and they cast no shadow of their own out of the duct
   // a surface that is no mover here stands in its slot at rest: a tab overlaps the slot by 8 mm (the sun drew the slot of a tab as a row of dots in the shadow)
   const widen = (p) => { const L = p.prims, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const x of L) for (let k = 0; k < x.pos.length; k++) { lo[k % 3] = Math.min(lo[k % 3], x.pos[k]); hi[k % 3] = Math.max(hi[k % 3], x.pos[k]); }
     return L.map(x => { const pos = Float64Array.from(x.pos); for (let k = 0; k < pos.length; k++) { const c = k % 3; if (hi[c] - lo[c] < 0.05) continue; const m = (lo[c] + hi[c]) / 2; pos[k] = m + (pos[k] - m) * (1 + 0.016 / (hi[c] - lo[c])); } return { ...x, pos }; }); };
   for (const p of kept) { if (p.extras.detail || p.extras.show === 'air') continue; const prims = kindOf(p) === 'tab' ? widen(p) : p.prims;
-    for (const x of prims) { if (STRIP.test(x.name)) continue; const h2 = host(p, LEVELS.L2.keep), push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
+    for (const x of prims) { if (STRIP.test(x.name) || (/^fan_[LR]/.test(p.id) && /^(fan|titanium)/.test(x.name))) continue; const h2 = host(p, LEVELS.L2.keep), push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
       if (opaque(x)) push('S0', h2, x); if (x.inside) continue; let mat = x.mat; const f = FOLD[M[mat].name]; if (f) { const i = matId(f); if (i >= 0 && M[i].alphaMode !== 'BLEND') mat = i; } if (M[mat].alphaMode === 'BLEND') mat = matId('glass_far'); push('L2', h2, { ...x, mat }); } }
   // within its budget and never coarser than the level's error.  The simplifier's results scatter: of the settings that fit, finest first, up to four are held against the
   // surfaces they came from (sil.mjs compare: area over all, gap for every mover on its own, so that a cove counts whose flap covers it at rest) and the best is kept

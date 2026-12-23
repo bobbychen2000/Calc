@@ -13,7 +13,7 @@
 //                       opts.even: metres; afterwards every place of the result moves along its normal by up to this much, opts.gain (0.4) of the way to where the original lies as far outside the result as inside:
 //                       chords across a round body lie inside it, and a level cut from chords alone is thinner than the aircraft (smoke test at 8 mm, outline from the side 0.6 % small; the whole way would make the wing from the front 1 % thick, since
 //                       its outline there runs through the corners)
-//   join(m, deg)        vertices of a merged mesh with the same place, the same material and normals within `deg` of each other become one (mean normal and light).  Pieces cut
+//   join(m, deg)        vertices of a merged mesh with the same place, the same material and normals within `deg` of each other become one (mean normal and light; not where their light differs by a quarter and more: the dark wall of a gap beside a skin; deg 180 takes the brightest).  Pieces cut
 //                       apart and split edges leave several vertices in one place, which the simplifier treats as a crease
 //   distances(P, T)     distance of every point (x, y, z, ...) to the nearest triangle of a soup (9 floats a triangle), capped
 import { GLB } from './common.mjs';
@@ -36,10 +36,10 @@ export function distances(P, T, cap = 0.2, tri = null, tree = GLB.bvhBuild(T)) {
 }
 export function join(m, deg = 12) {
   const n = m.mid.length, id = new Map(), re = new Uint32Array(n), C = Math.cos(deg * Math.PI / 180), S = new Float64Array(n * 5), used = new Uint8Array(n); for (const v of m.idx) used[v] = 1;
-  for (let i = 0; i < n; i++) { re[i] = i; if (!used[i]) continue; const k = m.mid[i] + ',' + m.pos[i * 3] + ',' + m.pos[i * 3 + 1] + ',' + m.pos[i * 3 + 2]; let L = id.get(k); if (!L) id.set(k, L = []); let hit = -1; for (const q of L) if (m.nrm[q * 3] * m.nrm[i * 3] + m.nrm[q * 3 + 1] * m.nrm[i * 3 + 1] + m.nrm[q * 3 + 2] * m.nrm[i * 3 + 2] > C) { hit = q; break; } if (hit < 0) { L.push(i); hit = i; } re[i] = hit;
+  for (let i = 0; i < n; i++) { re[i] = i; if (!used[i]) continue; const k = m.mid[i] + ',' + m.pos[i * 3] + ',' + m.pos[i * 3 + 1] + ',' + m.pos[i * 3 + 2]; let L = id.get(k); if (!L) id.set(k, L = []); let hit = -1; for (const q of L) if ((deg >= 180 || Math.abs(m.ao[q * 2] - m.ao[i * 2]) < 64) && m.nrm[q * 3] * m.nrm[i * 3] + m.nrm[q * 3 + 1] * m.nrm[i * 3 + 1] + m.nrm[q * 3 + 2] * m.nrm[i * 3 + 2] > C) { hit = q; break; } if (hit < 0) { L.push(i); hit = i; } re[i] = hit;
     for (let c = 0; c < 3; c++) S[hit * 5 + c] += m.nrm[i * 3 + c]; }
-  const nrm = m.nrm.slice(), ao = m.ao.slice(), A = new Float64Array(n * 3); for (let i = 0; i < n; i++) if (used[i]) { A[re[i] * 3] += m.ao[i * 2]; A[re[i] * 3 + 1] += m.ao[i * 2 + 1]; A[re[i] * 3 + 2]++; }
-  for (let i = 0; i < n; i++) if (used[i] && re[i] === i) { const l = Math.hypot(S[i * 5], S[i * 5 + 1], S[i * 5 + 2]) || 1; for (let c = 0; c < 3; c++) nrm[i * 3 + c] = S[i * 5 + c] / l; for (let c = 0; c < 2; c++) ao[i * 2 + c] = Math.round(A[i * 3 + c] / A[i * 3 + 2]); }
+  const nrm = m.nrm.slice(), ao = m.ao.slice(), A = new Float64Array(n * 3), hi = new Uint8Array(n); for (let i = 0; i < n; i++) if (used[i]) { hi[re[i]] = Math.max(hi[re[i]], m.ao[i * 2]); A[re[i] * 3] += m.ao[i * 2]; A[re[i] * 3 + 1] += m.ao[i * 2 + 1]; A[re[i] * 3 + 2]++; }
+  for (let i = 0; i < n; i++) if (used[i] && re[i] === i) { const l = Math.hypot(S[i * 5], S[i * 5 + 1], S[i * 5 + 2]) || 1; for (let c = 0; c < 3; c++) nrm[i * 3 + c] = S[i * 5 + c] / l; for (let c = 0; c < 2; c++) ao[i * 2 + c] = Math.round(A[i * 3 + c] / A[i * 3 + 2]); if (deg >= 180) ao[i * 2] = hi[i]; }
   const idx = []; for (let t = 0; t < m.idx.length; t += 3) { const a = re[m.idx[t]], b = re[m.idx[t + 1]], c = re[m.idx[t + 2]]; if (a !== b && b !== c && c !== a) idx.push(a, b, c); } return { ...m, nrm, ao, idx: Uint32Array.from(idx) };
 }
 export const soup = (m) => { const T = new Float32Array(m.idx.length * 3); for (let i = 0; i < m.idx.length; i++) { const v = m.idx[i] * 3; T[i * 3] = m.pos[v]; T[i * 3 + 1] = m.pos[v + 1]; T[i * 3 + 2] = m.pos[v + 2]; } return T; };

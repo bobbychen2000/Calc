@@ -17,9 +17,10 @@ Elsewhere on disk: `FLEET_DIR=<folder with lib/>`; the kernel must stay at `lib/
 - `export.py --list`, `export.py <part> --help`: parts and parameters. `key=value` sets one. `--side=L` port twin, `--fast` half the grid, `--name=`.
 - The `.glb` is core glTF 2.0: one node a part, float32 positions and normals, plain materials, no extension, no texture (Khronos validator: no error, no warning on all twelve).
 - `--axes=xfwd`: x forward, y up, z starboard, the aircraft frame of all three simulators. Default: glTF axes, X starboard, Y up, Z aft.
-- The `.json` holds size, axes, origin, triangles, pivots, materials, parameters, licence. For a leg also `fit`: the outline of the opening to cut into your skin and how high that skin must lie.
-- It holds `warnings` when your numbers give a flap that cuts the wing, or a leg, wheel, brace or door that goes through the skin, the walls or roof of the well, or each other. Nine positions of the travel are
-  looked at, with the skin going on 1.3 m outboard of the opening. No text there = nothing was found.
+- The `.json` holds size, axes, origin, triangles, pivots, materials, parameters, licence. For a leg also `fit`: the outline of the opening on your lower skin, with a point every
+  8 cm where that skin is not level; how high the skin must lie; what the well needs above the bearing, over the leg (`slot_needs`) and over the wheels (`bay_needs`, from `bay_from` inboard of the leg).
+- It holds `warnings` when your numbers give a flap that cuts the wing, or a leg, wheel, brace or door that goes through the lower skin, the walls or roof of the well, or each other. Nine positions of the travel are
+  looked at, with the skin going on 1.3 m outboard of the opening. No text there = nothing was found. The upper skin is looked at when you say where it is (`wing_top` or `skin_file`); `fit.upper_skin` says whether it was.
 - Defaults are a generic part. No number stands for a named aircraft or engine: put in your own and note their source.
 
 | Part | What you get | Triangles, default (`--fast`, fewer details) | Nodes that move |
@@ -29,7 +30,7 @@ Elsewhere on disk: `FLEET_DIR=<folder with lib/>`; the kernel must stay at `lib/
 | `propeller` | spinner, blades with twist and thickness law, tip bands | 13,300 | `spin`, `pitch` |
 | `rotor`, `tail_rotor` | teetering, articulated or bearingless head, links, mast; open or shrouded tail rotor | 9,900 / 2,200 | `rotor`, `blade_flap` |
 | `wheel`, `nose_wheel` | tyre flattened where it stands, real holes, brake; single or twin; `rolling=1` round tyre | 15,100 / 21,100 (4,900) | `wheel` |
-| `gear_main` | oleo or trailing arm, `axles=1..3` (bogie), folding side brace, three doors (on the leg with its rods, hinged at the outer edge, under the wheels), well; `wing_gap=`, `belly_gap=`: your lower skin (the upper skin is not checked yet, see section 4) | 44,200; bogie 76,900 (`--fast`: 25,900) | `gear`, `gear_door`, `brace`, `wheel` |
+| `gear_main` | oleo or trailing arm, `axles=1..3` (bogie), side brace that folds flat beside the leg, three doors (on the leg with its rods, hinged at the outer edge, under the wheels), a well with a low roof over the leg and a high one over the wheels; your skins as numbers (`wing_gap=`, `belly_gap=`, `wing_top=`, `dihedral=`, `ramp=`) or as triangles (`skin_file=`), see section 4 | 44,200; bogie 76,900 (`--fast`: 25,900) | `gear`, `gear_door`, `brace`, `wheel` |
 | `gear_nose` | steered twin or single wheel, clamshell doors, folding brace, lamps, well | 33,100 | the same, `steer` |
 | `flap` | wing piece with cove, `fowler`, `slotted` or `double`; track fairings that droop, spoilers | 10,200 (3,500) | `flap` with a path, `spoiler` |
 | `winglet` | blended, upright or raked, on a wing piece | 6,500 | - |

@@ -130,6 +130,8 @@ let viewer = null, pxAngle = 0;
  *  of one screen pixel at distance 1 (2 tan(fov / 2) / height px; 0 = unknown: no lens footprint, see NAV_LENS_S). */
 export function setLightViewer(p, px = 0) { viewer = p; pxAngle = px > 0 ? px : 0; }
 export const lightViewer = () => viewer;
+/** Angle of a pixel of the frame that is being put together, for a camera at p (0: the viewer was set for another place): js/aircraft/fleet.js picks its levels with the lens of this frame, not of the last one. */
+export const lightPx = (p) => (viewer && p && viewer[0] === p[0] && viewer[1] === p[1] && viewer[2] === p[2] ? pxAngle : 0);
 let frameT = { prev: null, t: null };
 // Viewing conditions (spec §4.10, as for the airfield lights): the renderer's slabs (renderSlabs + slabTau), E_T and the day display
 // gain (js/env/lighting/airfield.js DAY_GAIN, I); null = no attenuation (tests).

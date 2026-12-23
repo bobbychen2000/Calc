@@ -3,7 +3,7 @@
 // exposure logic. Kept from sfo3d (verbatim rules): the main cloud deck (lowest BKN/OVC <= 5,000 ft at its METAR base,
 // else the lowest reported layer, layers < 100 ft are fog, not cloud), visibility 10SM / P6SM as lower bounds, the fog
 // density from the EnvState surface extinction and the fog / sub-cloud top, the de-summed own cloud cover, the cloud
-// drift = METAR surface wind, the night ambient floors, the night factor and the keyed exposure ramp, the 3-plane low
+// drift = METAR surface wind, the night ambient floors, the night factor and the keyed exposure ramp (below), the 3-plane low
 // cloud slab under a BKN/OVC deck below 5,000 ft. Changed: ground y = the HWD field (world.site / geo.js FIELD_ELEV_Y,
 // not SFO's 3 m); no ground re-bake (the HWD ground shader has no sun-dependent bake); no water uniforms (no Bay water
 // modelled); the windsock is turned by the METAR wind (world.setWind). Dropped: the SFO aircraft-light environment hook
@@ -19,6 +19,13 @@ import { towerOpenAt } from '../live/lights.js';
 const DEG = Math.PI / 180;
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const COVER = { FEW: 0.14, SCT: 0.4, BKN: 0.68, OVC: 0.95 };
+
+// Exposure at a low sun (Phase 6; docs/phase6_page.md section 5): what is added to the 0.45 of a clear day. sfo3d's exposure is one constant from noon down to a
+// sun 8 deg high and opens by 0.25 between 8 and 2 deg, so early-morning and late scenes came out about half as bright as noon and nearly black at sunset. It now
+// opens evenly between a sun 25 and 6 deg high, by 0.33 (0.45 -> 0.78, +0.8 stops), and goes on through sunset (the second term) into the night ramp: +0.6 to
+// +0.8 stops against sfo3d's from 12 to 0 deg, never darker as the sun goes down, unchanged above 25 deg and below -6 deg. A camera or an eye opens up as
+// well; how far is a choice of appearance [inf].
+export const lowSunBoost = (el) => sstep(25, 6, el) * (0.33 - 0.08 * sstep(2, -2, el)) + 0.45 * sstep(7, 0, el) * sstep(-6, -1, el);
 
 export function applyEnvToRenderer(R, world, E, { quality = 'high', force = false } = {}) {
   const st = world._env || (world._env = { key: '', cloudItems: [], exposure: 0.45, nightF: 0 });
@@ -54,7 +61,7 @@ export function applyEnvToRenderer(R, world, E, { quality = 'high', force = fals
   R.light.ground = R.light.ground.map((v, i) => Math.max(v, floorHz[i] * 0.5));
   const nightF = sstep(6, -4, elN);
   const dark = sstep(2, -10, elN);
-  const exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + sstep(8, 2, elN) * (1 - dark) * 0.25;
+  const exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + lowSunBoost(elN) * (1 - dark);
   R.extraCommon = Object.assign(R.extraCommon || {}, { uNight: nightF });
   setClouds(R, world, st, lowSlab ? { H: env.cloud[1], cov: env.cloud[0] } : null);
   if (world.setWind) world.setWind(E.wind && E.wind.fromTrue != null ? E.wind.fromTrue : null, E.wind ? E.wind.speed : 0, E.wind ? E.wind.sockExt : null);

@@ -39,6 +39,8 @@
 //             slower / faster than js/aircraft/detailed.js PROP_BLUR), part (with groupBy 'part'), opaque: GeoData | null, glass: GeoData | null, bbox,
 //             far: { opaque, glass } | null, shadow: { opaque } | null }]   (OD5: the model file's own coarser levels, HWD_mesh_pack; null in
 //             a plain .glb: js/aircraft/detailed.js then draws the one level at every distance and in the shadow maps),
+//             l2, l3: { opaque } | null (levels 4 and 5 of a packed fleet file: L2 and L3 of docs/phase3_fleet_design.md 4.1; js/aircraft/fleet.js), far = L1, shadow = S0. A group may have
+//             these alone (opaque and glass null: the merged body of the coarse levels),
 //             lines: LineData | null (level 3 of a packed file: panel lines, pin-stripes and door seals under 10 mm wide, as strips of their own lying on the
 //             surfaces; { pos, nrm, mat, ao, idx as GeoData, across (Float32 x 3: unit direction across the strip, outward at its sides), wid (Float32: its width, m; negative on its centre line) })
 //        GeoData = { pos (Float32 x 3), nrm (Float32 x 3), mat (Uint16: row of `materials`), ao (Uint8 x 2: ambient visibility, window sky;
@@ -66,7 +68,9 @@
 //   positions        3 planes x 3 N   zigzag of the difference to the previous vertex, in steps of `step` metres from `min` (scene axes)
 //   normals          2 planes x 2 N   zigzag of the difference of the octahedral coordinates, `nbits` bits each
 //   ambient          1 plane  x 2 N   difference to the previous vertex (mod 256)
-// A primitive carries extensions.HWD_mesh_pack { nv, ni, lod: 0 near | 1 far | 2 shadow | 3 lines (+ width: metres) }; positions are in glTF SCENE coordinates at rest
+// A file may bring its lamps' self-visibility tables in a second zlib stream (extensions.HWD_mesh_pack.lamps; format: tools/models/fleet/pack/lamps.mjs, its writer): unpackGLB reads them,
+// convertGLB hands them on as model.lamps and applyLamps() puts them on the lights in place of lampTables().
+// A primitive carries extensions.HWD_mesh_pack { nv, ni, lod: 0 near | 1 far | 2 shadow | 3 lines (+ width: metres) | 4 L2 | 5 L3 (fleet files) }; positions are in glTF SCENE coordinates at rest
 // (the node matrices are already in them: nodes keep only the hierarchy, the part extras and the pivots).
 
 import { Kinematics, DEFAULT_STATE, gearAtLeg, ANIMATED } from './kinematics.js';
@@ -112,7 +116,21 @@ export async function unpackGLB(buf) {
   for (let v = 0; v < N; v++) { const k = v * 2; a += unz(raw[oN + k] | raw[oN + N2 + k] << 8); b += unz(raw[oN + k + 1] | raw[oN + N2 + k + 1] << 8);
     octDecode(a * s, b * s, nrm, v * 3); }
   let c0 = 0, c1 = 0; for (let v = 0; v < N; v++) { const k = v * 2; ao[k] = c0 = (c0 + raw[oA + k]) & 255; ao[k + 1] = c1 = (c1 + raw[oA + k + 1]) & 255; }
-  return { json: g.json, bin: null, packed: { pos, nrm, ao, idx } };
+  return { json: g.json, bin: null, packed: { pos, nrm, ao, idx }, lamps: X.lamps ? await readLamps(g.bin, X.lamps) : null };
+}
+// The lamps block (tools/models/fleet/pack/lamps.mjs): per table four planes of NA x NE bytes, every cell as the difference to the one above; plane 1 (gear up) as the difference to plane 0, but as it is in the
+// tables of the gear in transit (stride 3: the second and third of three)
+async function readLamps(bin, B) {
+  if (B.v !== 1) throw new Error('lamps block version ' + B.v); const raw = await inflate(bin.subarray(B.off, B.off + B.bytes)); if (raw.length !== B.raw) throw new Error('lamps block: length');
+  const { NA, NE } = B, n = NA * NE; let o = 0;
+  return B.list.map(r => ({ kind: r.kind, stride: r.stride, set: r.set, shape: r.shape, tables: Array.from({ length: r.tables }, (_, i) => { const data = new Uint8Array(n * 4), own = r.stride === 3 && i % 3 > 0;
+    for (let c = 0; c < 4; c++, o += n) for (let q = 0; q < n; q++) { const v = raw[o + q] = (raw[o + q] + (q >= NA ? raw[o + q - NA] : 0)) & 255; data[q * 4 + c] = (v + (c === 1 && !own ? data[q * 4] : 0)) & 255; } return { NA, NE, data }; }) }));
+}
+/** What lampTables() sets on the lights (occ.vis, visF, visG, visRun), from the tables of the file, with the lamp's shape they were cast in (a round lamp has no axis of its own: fitted again it could come out turned). */
+export function applyLamps(model, records) {
+  let lamps = 0, tables = 0; for (const r of records || []) { const L = model.lights[r.kind]; if (!L) continue; const o = L.occ = { ...(L.occ || {}), ...r.shape }, per = r.stride, base = r.tables.filter((_, i) => i % per === 0); lamps++; tables += r.tables.length;
+    o.vis = base[0]; o.visF = base.length > 1 ? { set: r.set, tables: base.slice(1), dmax: null } : null; o.visG = per === 3 ? { n: LAMPVIS.GEARN, tables: base.map((_, f) => [r.tables[f * 3 + 1], r.tables[f * 3 + 2]]), dmax: null } : null; o.visRun = { stride: per, tables: r.tables }; }
+  return { ms: 0, rays: 0, lamps, tables, fromFile: true };
 }
 /** Octahedral normals (Cigolle et al. 2014): unit vector <-> two numbers in [-1, 1]; also the GPU form (js/aircraft/detailed.js AcMesh). */
 export function octEncode(x, y, z) { const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; let u = x / l, v = y / l;
@@ -192,6 +210,7 @@ function convertPivot(pv, toLocalPt, nodeOriginGl) {
   const fromModel = pv.axes !== 'gl';
   for (const k of MODEL_AXIS_POINTS) if (Array.isArray(pv[k])) o[k] = toLocalPt(fromModel ? modelToGl(pv[k]) : pv[k]);
   for (const k of MODEL_AXIS_DIRS) if (Array.isArray(pv[k])) o[k] = glToLocalDir(fromModel ? modelToGl(pv[k]) : pv[k]);
+  if (Array.isArray(pv.path)) o.path = pv.path.map(([deg, ...t]) => [deg, ...glToLocalDir(fromModel ? modelToGl(t) : t)]);
   if (nodeOriginGl && pv.origin) o.originMismatch = Math.hypot(pv.origin[0] - nodeOriginGl[0], pv.origin[1] - nodeOriginGl[1], pv.origin[2] - nodeOriginGl[2]);
   return o;
 }
@@ -260,12 +279,26 @@ function lineData(list, rows, toLocalPt) {
   return { pos: Float32Array.from(pos), nrm: Float32Array.from(nrm), ao: Uint8Array.from(ao), mat: Uint16Array.from(mat), across: Float32Array.from(across), wid: Float32Array.from(wid), idx: Uint32Array.from(idx) };
 }
 
+// The ribbons of one primitive of level 0 (fleet models: panel lines of lib/details.py seam) as strips for lineData, one per connected piece, each with its own width: from the area A and the border length P of
+// a long strip, w = P / 4 - sqrt(P^2 / 16 - A)
+function strips(pr) {
+  const key = new Map(), at = new Uint32Array(pr.nv); let n = 0; for (let i = 0; i < pr.nv; i++) { const k = [0, 1, 2].map(c => Math.round(pr.pos[i * 3 + c] * 2e4)).join(); let v = key.get(k); if (v === undefined) key.set(k, v = n++); at[i] = v; }
+  const up = Uint32Array.from({ length: n }, (_, i) => i), top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, nt = pr.idx.length / 3; for (let t = 0; t < nt; t++) { const a = top(at[pr.idx[t * 3]]); for (const e of [1, 2]) { const b = top(at[pr.idx[t * 3 + e]]); if (a !== b) up[b] = a; } }
+  const by = new Map(); for (let t = 0; t < nt; t++) { const r = top(at[pr.idx[t * 3]]); let l = by.get(r); if (!l) by.set(r, l = []); l.push(t); }
+  const P = (i) => [pr.pos[i * 3], pr.pos[i * 3 + 1], pr.pos[i * 3 + 2]], byWidth = new Map();
+  for (const T of by.values()) { let A = 0; const E = new Map(); for (const t of T) { const I = [0, 1, 2].map(e => pr.idx[t * 3 + e]), [a, b, c] = I.map(P), u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]); A += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+      for (let e = 0; e < 3; e++) { const x = at[I[e]], y = at[I[(e + 1) % 3]], k = Math.min(x, y) * n + Math.max(x, y), q = E.get(k); if (q) q[1]++; else E.set(k, [Math.hypot(...P(I[e]).map((v, i) => v - P(I[(e + 1) % 3])[i])), 1]); } }
+    let L = 0; for (const [l, c] of E.values()) if (c === 1) L += l; const w = Math.min(0.012, Math.max(0.001, L / 4 - Math.sqrt(Math.max(L * L / 16 - A, 0)))), k = Math.round(w * 1e4); let g = byWidth.get(k); if (!g) byWidth.set(k, g = []); g.push(...T); }
+  return [...byWidth].map(([k, T]) => { const re = new Map(), idx = Uint32Array.from(T.flatMap(t => [0, 1, 2].map(e => pr.idx[t * 3 + e])), v => { let q = re.get(v); if (q === undefined) re.set(v, q = re.size); return q; }), K = [...re.keys()], take = (A, w, C) => { const o = new C(K.length * w); K.forEach((v, i) => { for (let c = 0; c < w; c++) o[i * w + c] = A[v * w + c]; }); return o; };
+    return { ...pr, pos: take(pr.pos, 3, Float64Array), nrm: take(pr.nrm, 3, Float32Array), ao: pr.ao ? take(pr.ao, 2, Uint8Array) : null, idx, nv: K.length, width: k / 1e4 }; });
+}
+
 /**
  * convertGLB(buf, { name, exclude: [part ids], matId(info) -> id, look(info) -> overrides, originGl: [X, Y, Z] (override:
- * skip the wheel-contact measurement), glassToOpaque: false, groupBy: 'mover' | 'part' })
+ * skip the wheel-contact measurement), glassToOpaque: false, groupBy: 'mover' | 'part', seamLines: material name of ribbons in level 0 that are drawn as lines (level 3) })
  */
 export function convertGLB(buf, opts = {}) {
-  const { json, bin, packed } = parseGLB(buf);
+  const { json, bin, packed, lamps = null } = parseGLB(buf);
   if (json.extensions && json.extensions[PACK] && !packed) throw new Error('packed glb: await unpackGLB(buf) first');
   if ((json.extensionsRequired || []).some(e => e !== 'KHR_mesh_quantization' && e !== PACK)) throw new Error('unsupported required extension ' + json.extensionsRequired.join(','));
   const nodes = json.nodes || [], exclude = new Set(opts.exclude || []);
@@ -293,7 +326,7 @@ export function convertGLB(buf, opts = {}) {
   for (const p of parts) { let q = parts.indexOf(p); p.mover = -1; while (q >= 0) { if (parts[q].pivotRaw && ANIMATED.has(parts[q].pivotRaw.kind)) { p.mover = q; break; } q = parts[q].parent; } }
 
   // ---- read every mesh primitive once, in glTF world coordinates (rest pose)
-  const prims = [], levels = [prims, [], [], []];   // near (the full model), far, shadow, lines (HWD_mesh_pack lod 0 / 1 / 2 / 3)
+  const prims = [], levels = [prims, [], [], [], [], []];   // near (the full model), far, shadow, lines, L2, L3 (HWD_mesh_pack lod 0 .. 5)
   nodes.forEach((n, ni) => {
     if (n.mesh == null || !world[ni]) return;
     const pi = partOfNode[ni]; if (pi >= 0 && parts[pi].excluded) return;
@@ -344,10 +377,11 @@ export function convertGLB(buf, opts = {}) {
   }
   if (!contactsGl) {   // fixed gear / no gear pivots: lowest tyre vertices on each side
     const all = new Set(parts.map((_, i) => i)); all.add(-1);
-    const side = (s) => { let minY = Infinity, pts = []; for (const pr of prims) { if (pr.mat.cls !== 'tyre') continue; for (let i = 0; i < pr.nv; i++) { const x = pr.pos[i * 3]; if (s * x > 0.3 && pr.pos[i * 3 + 1] < minY) minY = pr.pos[i * 3 + 1]; } }
-      for (const pr of prims) { if (pr.mat.cls !== 'tyre') continue; for (let i = 0; i < pr.nv; i++) { const x = pr.pos[i * 3]; if (s * x > 0.3 && pr.pos[i * 3 + 1] < minY + 0.004) pts.push([x, pr.pos[i * 3 + 1], pr.pos[i * 3 + 2]]); } }
+    const skip = (pr) => pr.mat.cls !== 'tyre' || (pr.part >= 0 && parts[pr.part].extras.show === 'air'), at = (s, x) => (s ? s * x > 0.3 : Math.abs(x) < 0.3);   // (not the round tyres of the flying aircraft; s = 0: the nose or tail wheel)
+    const side = (s) => { let minY = Infinity, pts = []; for (const pr of prims) { if (skip(pr)) continue; for (let i = 0; i < pr.nv; i++) { const x = pr.pos[i * 3]; if (at(s, x) && pr.pos[i * 3 + 1] < minY) minY = pr.pos[i * 3 + 1]; } }
+      for (const pr of prims) { if (skip(pr)) continue; for (let i = 0; i < pr.nv; i++) { const x = pr.pos[i * 3]; if (at(s, x) && pr.pos[i * 3 + 1] < minY + 0.004) pts.push([x, pr.pos[i * 3 + 1], pr.pos[i * 3 + 2]]); } }
       if (!pts.length) return null; const c = [0, 0, 0]; for (const p of pts) for (let k = 0; k < 3; k++) c[k] += p[k] / pts.length; c[1] = minY; return c; };
-    const l = side(-1), r = side(1); if (l && r) contactsGl = { mainL: l, mainR: r, nose: null, ids: {} };
+    const l = side(-1), r = side(1); if (l && r) contactsGl = { mainL: l, mainR: r, nose: side(0), ids: {} };
   }
   const originGl = opts.originGl || (contactsGl ? [(contactsGl.mainL[0] + contactsGl.mainR[0]) / 2, (contactsGl.mainL[1] + contactsGl.mainR[1]) / 2, (contactsGl.mainL[2] + contactsGl.mainR[2]) / 2] : null);
   if (!originGl) throw new Error('no main-gear wheels found to set the origin (pass opts.originGl)');
@@ -360,7 +394,8 @@ export function convertGLB(buf, opts = {}) {
   // ---- bake into groups (one per mover + 'static'), opaque and glass separately, per level
   // groupBy 'mover' (default, the runtime: one group per moving part + 'static') or 'part' (tests: one group per part)
   const groups = new Map(); const byPart = opts.groupBy === 'part'; const materials = [...mats, defMat].map((m, i) => ({ ...m, src: i })), rowOf = new Map(), rows = new Map();
-  const getG = (mv, pi) => { const show = (pi >= 0 && parts[pi].extras.show) || null, k = byPart ? (pi >= 0 ? parts[pi].id : 'root') : (mv < 0 ? 'static' : parts[mv].id) + (show ? '#' + show : ''); if (!groups.has(k)) groups.set(k, { key: k, mover: mv, show, part: byPart ? pi : -1, lv: [0, 1, 2, 3].map(() => ({ opaque: [], glass: [] })) }); return groups.get(k); };
+  const getG = (mv, pi) => { const show = (pi >= 0 && parts[pi].extras.show) || null, k = byPart ? (pi >= 0 ? parts[pi].id : 'root') : (mv < 0 ? 'static' : parts[mv].id) + (show ? '#' + show : ''); if (!groups.has(k)) groups.set(k, { key: k, mover: mv, show, part: byPart ? pi : -1, lv: levels.map(() => ({ opaque: [], glass: [] })) }); return groups.get(k); };
+  if (opts.seamLines) { const keep = []; for (const pr of prims) if (pr.mat.name === opts.seamLines) levels[3].push(...strips(pr)); else keep.push(pr); levels[0] = keep; }
   let tris = 0, verts = 0, glzW = 0, glzT = 0;
   levels.forEach((list, lod) => { for (const pr of list) {
     const mv = pr.part >= 0 ? parts[pr.part].mover : -1; const m = pr.mat; const toGlass = m.blend && !opts.glassToOpaque;
@@ -374,13 +409,15 @@ export function convertGLB(buf, opts = {}) {
     if (lod === 0) { if (m.cls === 'glass') { glzW += pr.nv; glzT += pr.nv * (1 - m.base[3]); } tris += pr.idx.length / 3; verts += pr.nv; }
   } });
   if (opts.glassToOpaque) for (const m of materials) m.base = [m.base[0], m.base[1], m.base[2], 1];
-  const lodTris = { near: tris, far: 0, shadow: 0, lines: 0 };
+  const lodTris = { near: tris, far: 0, shadow: 0, lines: 0 }, coarse = levels[4].length || levels[5].length; if (coarse) lodTris.l2 = lodTris.l3 = 0;
   const bake = (list) => (list.length ? new GeoData(list, rows, toLocalPt).attach(materials) : null), nTri = (d) => (d ? d.idx.length / 3 : 0);
-  const outGroups = [...groups.values()].filter(g => g.lv[0].opaque.length || g.lv[0].glass.length).map(g => { const o = bake(g.lv[0].opaque), gl = bake(g.lv[0].glass);
+  const outGroups = [...groups.values()].filter(g => g.lv[0].opaque.length || g.lv[0].glass.length || (coarse && g.lv.some(l => l.opaque.length))).map(g => { const o = bake(g.lv[0].opaque), gl = bake(g.lv[0].glass);
     const bb = [o, gl].filter(Boolean).reduce((a, d) => [Math.min(a[0], d.bbox[0]), Math.min(a[1], d.bbox[1]), Math.min(a[2], d.bbox[2]), Math.max(a[3], d.bbox[3]), Math.max(a[4], d.bbox[4]), Math.max(a[5], d.bbox[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
     const far = levels[1].length ? { opaque: bake(g.lv[1].opaque), glass: bake(g.lv[1].glass) } : null, shadow = levels[2].length ? { opaque: bake(g.lv[2].opaque) } : null;
     if (far) lodTris.far += nTri(far.opaque) + nTri(far.glass); if (shadow) lodTris.shadow += nTri(shadow.opaque); const lines = g.lv[3].opaque.length ? lineData(g.lv[3].opaque, rows, toLocalPt) : null; lodTris.lines += nTri(lines);
-    return { key: g.key, mover: g.mover, show: g.show, part: g.part, opaque: o, glass: gl, bbox: bb, far, shadow, lines }; });
+    const G = { key: g.key, mover: g.mover, show: g.show, part: g.part, opaque: o, glass: gl, bbox: bb, far, shadow, lines };
+    if (coarse) { G.l2 = { opaque: bake(g.lv[4].opaque) }; G.l3 = { opaque: bake(g.lv[5].opaque) }; lodTris.l2 += nTri(G.l2.opaque); lodTris.l3 += nTri(G.l3.opaque); }
+    return G; });
   const bbox = outGroups.filter(g => g.show !== 'air' && g.show !== 'fast').reduce((a, g) => [Math.min(a[0], g.bbox[0]), Math.min(a[1], g.bbox[1]), Math.min(a[2], g.bbox[2]), Math.max(a[3], g.bbox[3]), Math.max(a[4], g.bbox[4]), Math.max(a[5], g.bbox[5])], [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
 
   // ---- light anchors
@@ -399,7 +436,7 @@ export function convertGLB(buf, opts = {}) {
     name: opts.name || (json.asset && json.asset.generator) || 'glb', asset: json.asset || {}, originGl, contacts,
     wheelbase: contacts && contacts.nose ? contacts.nose[0] : null, track: contacts ? contacts.mainR[2] - contacts.mainL[2] : null,
     bbox, parts: parts.map(({ pivotRaw, excluded, ...p }) => ({ ...p, excluded })), partIndex, groups: outGroups, lights, regPanels,
-    materials,
+    materials, lamps,
     stats: { tris, verts, lodTris, baked: prims.some(p => p.ao && INSIDE_AO.test(p.part >= 0 ? parts[p.part].group || '' : '')), parts: parts.length, groups: outGroups.length, excluded: parts.filter(p => p.excluded).map(p => p.id), textured: mats.filter(m => m.textured).map(m => m.name),
       glazingT: glzW ? glzT / glzW : null },
   };

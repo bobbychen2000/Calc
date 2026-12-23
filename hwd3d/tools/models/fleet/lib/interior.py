@@ -263,26 +263,41 @@ def headset_hook(p, headset=True, material="black"):
 # ------------------------------------------------------------------------------------------------ walls
 def cabin_lining(body, x0, x1, z_floor, offset=0.03, openings=(), bulkheads=(), step=0.10, around=52, material="lining", grow=0.004):
     """Inner skin `offset` metres inside the body from x0 to x1 with the window holes left open (openings = the Openings cut into the outer skin, `grow` metres wider), floor at z_floor, flat
-    bulkheads at these stations.  -> Bag ('lining', 'carpet')"""
+    bulkheads at these stations.  z_floor: a height, or rows [(x, z), ...]: from x on the floor lies at z, with a riser where it steps.  Use the rows instead of two calls end to end: two pieces
+    with their own points round the section do not meet in a tight corner of the roof (verify.lining_closed).  Make the reveals of the windows some 3 mm deeper than `offset` and let the lining lap
+    over them (grow=-0.003): it then runs into their walls and no light comes through between.  -> Bag ('lining', 'carpet')"""
     s = body.surf
+    rows = [(x0, float(z_floor))] if np.ndim(z_floor) == 0 else [(max(float(x), x0), float(z)) for x, z in z_floor]
+    ends = [x for x, _ in rows[1:]] + [x1]
     k = grid_count(max(4, int((x1 - x0) / step)), 4)
-    m = s.grid(np.linspace(x0, x1, k + 1), np.linspace(0, 1, grid_count(around, 24) + 1))
+    us = np.linspace(x0, x1, k + 1)
+    if len(rows) > 1:                                                                      # a ring of points at every step of the floor
+        us = np.unique(np.r_[us[[np.abs(np.array(ends[:-1]) - u).min() > 0.3 * step for u in us]], ends[:-1], x0, x1])
+    m = s.grid(us, np.linspace(0, 1, grid_count(around, 24) + 1))
     gs = [(lambda P, uv, g=o.g: g(P, uv) - grow) for o in openings]
-    fl = lambda P, uv: z_floor - 0.02 - P[:, 2]                                            # < 0 above the floor
     m = refine(s, m, [(g, 0.045 * (2 if fast() else 1)) for g in gs], levels=3)
     for g in gs:
         _, m = cut(s, m, g)
-    m = cut(s, m, fl)[0]
     b = Bag()
-    if m is not None:
-        q = s.finish(m, -offset).flipped()
-        b.add(Mesh(q.V, q.F, q.N), material)
-    xs = np.linspace(x0, x1, max(3, k // 2 + 1))
-    hw = _edge(body, xs, np.full(len(xs), z_floor), offset)
-    P = np.stack([np.stack([xs, y * hw, np.full(len(xs), z_floor)], 1) for y in (-1, 0, 1)], 0)
-    b.add(_grid(P, np.broadcast_to(A(0, 0, 1.0), P.shape), False), "carpet")
+    whole, xm = m, None if len(rows) == 1 else m.V[m.F, 0].mean(1)
+    for (a, z), e in zip(rows, ends):
+        m = whole if xm is None else Mesh(whole.V, whole.F[(xm > a) & (xm < e)], whole.N, whole.UV)
+        m = cut(s, m, lambda P, uv, z=z: z - 0.02 - P[:, 2])[0]                            # < 0 above the floor
+        if m is not None:
+            q = s.finish(m, -offset).flipped()
+            b.add(Mesh(q.V, q.F, q.N), material)
+        xs = np.linspace(a, e, max(3, k // 2 + 1) if len(rows) == 1 else max(3, int(np.ceil((e - a) / (2 * step))) + 1))
+        hw = _edge(body, xs, np.full(len(xs), z), offset)
+        P = np.stack([np.stack([xs, y * hw, np.full(len(xs), z)], 1) for y in (-1, 0, 1)], 0)
+        b.add(_grid(P, np.broadcast_to(A(0, 0, 1.0), P.shape), False), "carpet")
+    for (_, za), (x, zb) in zip(rows, rows[1:]):                                           # risers
+        zs = np.linspace(za, zb, 5)
+        hw = _edge(body, np.full(5, x), zs, offset)
+        P = np.stack([np.stack([np.full(5, x), y * hw, zs], 1) for y in (-1, 0, 1)], 0)
+        n = A(-1.0 if zb > za else 1.0, 0, 0)
+        b.add(_grid(P, np.broadcast_to(n, P.shape), False), "carpet")
     for x in bulkheads:
-        b.take(bulkhead(body, x, z_floor, material=material))
+        b.take(bulkhead(body, x, next(z for a, z in reversed(rows) if x >= a - 1e-9), material=material))
     return b
 
 

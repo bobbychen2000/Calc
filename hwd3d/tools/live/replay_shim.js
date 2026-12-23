@@ -22,7 +22,8 @@
 
 let installed = null;
 
-export async function installReplay({ url = 'out/replay/pack.json.gz', loop = true } = {}) {
+// startS (Phase 6): seconds into the window at which the display begins (default 0: its start), for a page that starts again where it stopped
+export async function installReplay({ url = 'out/replay/pack.json.gz', loop = true, startS = 0 } = {}) {
   if (installed) return installed;
   const realFetch = window.fetch.bind(window);
   const res = await realFetch(url);
@@ -40,8 +41,8 @@ export async function installReplay({ url = 'out/replay/pack.json.gz', loop = tr
   let off = 0, idx = 0, st = {}, latest = null, seqBase = 0, lastSeq = 0, done = false;
   const sources = [], history = [];      // history: [{w: shifted now (s), data: JSON string}]
 
-  function start() {   // the replay clock starts L s into the window: the first L s are delivered at once
-    off = Date.now() / 1000 - (pack.from + L);
+  function start(s0 = 0) {   // the replay clock starts L s into the window: the first L s are delivered at once
+    off = Date.now() / 1000 - (pack.from + L + Math.min(Math.max(0, +s0 || 0), Math.max(0, pack.until - pack.from - 2 * L)));
     idx = 0; st = {}; done = false;
   }
   function expand(p) {
@@ -81,7 +82,7 @@ export async function installReplay({ url = 'out/replay/pack.json.gz', loop = tr
       }
     }
   }
-  start();
+  start(startS);
   tick();
   setInterval(tick, 200);
 

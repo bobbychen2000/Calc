@@ -52,6 +52,10 @@ from parts import builders, gltf                                                
 LICENCE = ("Own work, written in this repository (hwd3d, tools/models/fleet): no third-party geometry, no manufacturer drawing, no logo or airline scheme behind it. The repository has no licence file at its top, "
            "so outside of it ask the owner.")
 
+FIT = ("where your aeroplane's skin must be cut and how it must lie. Metres. *_up: over the ground; wing_gap, belly_gap: the lower skin below the bearing, at the leg and at its lowest; slot_needs, bay_needs: what the well "
+       "takes above the bearing, over the leg (it rises outboard with the folded leg) and over the wheels; bay_from: the high part starts this far inboard of the leg; opening: closed line on the lower skin in the axes of "
+       "the file, a point every 8 cm where the skin is not level: lay your skin through these points and cut along them")
+
 
 def parse(name, words):
     """['blades=18', ...] -> keywords of the part, in the type of the default."""
@@ -95,7 +99,7 @@ def port(p):
     """The port twin of one part.  lib.assemble.mirrored wants an id with a side; parts of this package have none."""
     from lib.kernel import Bag, Part
     if "skin" in p.info:                                                                       # the skin round a leg's opening, for gear_fit.faults()
-        p = p.__class__(**{**{k: getattr(p, k) for k in p.__dataclass_fields__}, "info": {**p.info, "skin": p.info["skin"] * [1, -1, 1], "opening": p.info["opening"] * [1, -1, 1]}})
+        p = p.__class__(**{**{k: getattr(p, k) for k in p.__dataclass_fields__}, "info": {**p.info, "skin": p.info["skin"] * [1, -1, 1], "opening": p.info["opening"] * [1, -1, 1], "upper": (up := p.info.get("upper")) and (lambda x, y: up(x, -y))}})
     if any(p.id.endswith(s) or s + "_" in p.id for s in ("_R", "_L")):
         q = mirrored(p)
         if p.pivot and p.pivot.get("path"):
@@ -134,12 +138,13 @@ def export(name, out=".", stem=None, axes="gltf", side="R", **kw):
     mats = gltf.table()
     cut = next((p.info for p in parts if "opening" in p.info), None)
     full = {k: kw.get(k, d) for k, d in builders.signature(name)}
+    if full.get("skin_file"):
+        full["skin_file"] = Path(full["skin_file"]).name
     note = {
         "part": name, "file": glb.name, "bytes": st["bytes"], "sha256": hashlib.sha256(glb.read_bytes()).hexdigest(),
         "axes": gltf.AXES_NOTE[axes], "origin": builders.NOTES[name]["where"], "size": st["size"], "triangles": st["triangles"], "vertices": st["vertices"],
         "nodes": st["nodes"],
-        **({"fit": {"what": "where your aeroplane's skin must be cut and how it must lie: heights in metres (bearing and roof of the well over the ground, the skin below the bearing at the leg and under the folded wheels), "
-                            "outline of the opening in the axes of the file", **gltf._num(cut["fit"], 3), "opening": gltf._num(cut["opening"] @ gltf.AXES[axes].T, 3)}} if cut else {}),
+        **({"fit": {"what": FIT, **gltf._num(cut["fit"], 3), "opening": gltf._num(cut["opening"] @ gltf.AXES[axes].T, 4)}} if cut else {}),
         "materials": {k: {"rgba_linear": list(mats[k][0]), "metallic": mats[k][1], "roughness": mats[k][2]} for k in st["materials"]},
         "params": gltf._num(full), "quality": "fast" if fast() else "full",
         "shape": builders.NOTES[name]["shape"], "evidence": "inf: every number is an invented design value of a generic part, no aeroplane or engine is meant" + ("" if not kw else "; the parameters given on the command line are the caller's"),
@@ -175,12 +180,18 @@ def main():
     axes, side = opt("axes", "gltf"), opt("side", "R")
     if axes not in gltf.AXES or side not in ("R", "L"):
         raise SystemExit("--axes=gltf | xfwd    --side=R | L")
-    glb, note, parts = export(name, opt("out", "."), opt("name"), axes, side, **parse(name, words[1:]))
+    try:
+        glb, note, parts = export(name, opt("out", "."), opt("name"), axes, side, **parse(name, words[1:]))
+    except ValueError as e:
+        raise SystemExit(f"{name}: {e}") from None
     e = note["size"]["extent"]
     print(f"{glb}  {note['bytes']:,} bytes, {note['triangles']:,} triangles, {e[0]:.2f} x {e[1]:.2f} x {e[2]:.2f} m, {len(note['nodes'])} nodes")
     for n in note["nodes"]:
         pv = n.get("pivot")
         print(f"  {n['node']:18s} {n['tris']:7,}  " + (f"{pv['kind']}: " + ", ".join(f"{k} {v}" for k, v in pv.items() if k in ("max", "retract", "open", "seq", "r", "blades", "max_deg", "rpm")) if pv else ""))
+    if "slot_needs" in note.get("fit", {}):
+        f = note["fit"]
+        print(f"  well: {f['slot_needs']:.2f} m over the bearing in the wing, {f['bay_needs']:.2f} m over the wheels from {f['bay_from']:.2f} m inboard; your upper skin: {f['upper_skin']}")
     for f in note["faults"]:
         print("  FAULT", f)
     for f in note["warnings"]:

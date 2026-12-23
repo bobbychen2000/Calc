@@ -35,9 +35,9 @@ def openings(P, b):
     # the windshield wraps round to the door posts; its upper corners stop at the wing roots: there neither above z0 nor outboard of y0
     corner = lambda R: smin(np.minimum(np.abs(R[:, 1]) - y0, R[:, 2] - z0), R[:, 0] - x0, 0.05)
     ws = glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_side(q.ws_sill, "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan([(0.0, q.ws_top), (0.6, q.ws_top)], "fwd"), corner],
-                            radii=[*q.ws_r, 0.03], frame=q.frame, reveal=0.018)
-    win = [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, frame=q.frame, reveal=0.018), *glazing.side_window(b, "rear", q.rear, 0, r=q.rear_r, frame=q.frame, reveal=0.018)]
-    win.append(glazing.rear_window(b, [glazing.limit_lean(*q.back_front, "aft"), glazing.limit_side(q.back_sill, "above"), glazing.limit_plan(q.back_aft, "fwd")], radii=q.back_r, post=q.back_post, frame=q.frame, reveal=0.018))
+                            radii=[*q.ws_r, 0.03], frame=q.frame, reveal=0.023)
+    win = [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, frame=q.frame, reveal=0.023), *glazing.side_window(b, "rear", q.rear, 0, r=q.rear_r, frame=q.frame, reveal=0.023)]
+    win.append(glazing.rear_window(b, [glazing.limit_lean(*q.back_front, "aft"), glazing.limit_side(q.back_sill, "above"), glazing.limit_plan(q.back_aft, "fwd")], radii=q.back_r, post=q.back_post, frame=q.frame, reveal=0.023))
     return ws, win
 
 
@@ -115,9 +115,10 @@ def make_wing(P, ctx, b):
     m, p, t = int(q.section) // 1000, int(q.section) // 100 % 10, int(q.section) % 100
     pf = wing.Planform(q.stations, [(0, naca4c(m / 100, p / 10, t / 100))], smooth=float(q.smooth))
     W = wing.Wing(pf, body=b)
-    W.flap = W.slotted_flap(*q.y_flap, x_lo=q.flap_lo, x_lip=q.flap_lip, max=q.flap_max, settings=q.flap_settings, hinge=q.flap_hinge, travel=q.travel, gap=float(q.gap), corrugated=bead(q.bead_flap),
+    gap = tuple(float(v) for v in q.gap) if np.ndim(q.gap) else (float(q.gap),) * 3             # end clearance of the flap (beside the room its sideways way needs), of the aileron inboard, outboard
+    W.flap = W.slotted_flap(*q.y_flap, x_lo=q.flap_lo, x_lip=q.flap_lip, max=q.flap_max, settings=q.flap_settings, hinge=q.flap_hinge, travel=q.travel, gap=gap[0], corrugated=bead(q.bead_flap),
                             tracks=[dict(y=float(y)) for y in q.flap_tracks])
-    W.plain(*q.y_aileron, q.xh_aileron, "aileron", q.aileron_range, gap=float(q.gap), corrugated=bead(q.bead_aileron))
+    W.plain(*q.y_aileron, q.xh_aileron, "aileron", q.aileron_range, gap=gap[1:], corrugated=bead(q.bead_aileron))
     length, droop, rake = (float(v) for v in q.tip)
     x0, x1, up, lo = (float(v) for v in q.tip_lens)
     W.tip("drooped", length=length, droop=droop, rake=rake, lens=dict(x=(x0, x1), up=up, lo=lo, lamps=[(0.05, "navR", "green", 0.012, "out")]))
@@ -181,8 +182,7 @@ def make_interior(P, ctx, b, panes):
     for s in (-1, 1):
         ck.take(interior.yoke((x + 0.20, s * q.front[1], z1 - 0.215), w=0.29))
     x1, z1 = (float(v) for v in q.shelf)                                                  # behind the rear seat the floor steps up over the rising belly
-    lin.take(interior.cabin_lining(b, float(P.glazing.ws_front[0][1]) + 0.12, x1, z, offset=float(q.roof), openings=panes, step=0.05, around=72, grow=-0.003),                 # laps 3 mm over the reveals: nothing of the hull skin shows between
-             interior.cabin_lining(b, x1, 4.05, z1, offset=float(q.roof), openings=panes, bulkheads=(4.04,), grow=-0.003))
+    lin.take(interior.cabin_lining(b, float(P.glazing.ws_front[0][1]) + 0.12, 4.05, [(0.0, z), (x1, z1)], offset=float(q.roof), openings=panes, bulkheads=(4.04,), step=0.05, around=72, grow=-0.003))      # laps 3 mm over the reveals: nothing of the hull skin shows between
     return [ck, st, lin]
 
 
@@ -220,7 +220,7 @@ def faired_leg(b, att, p0, p1, chord, t, cuff, material="livery_side", step=0.78
     flat = np.stack([[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]], 1)
     out.add(details.rbox(top + [0, 0, 0.018], (lx, ly, 0.010), 0.004, flat, 1), "black").add(details.rod(c, top + [0, 0, 0.016], 0.011, cap=False), "black")
     for k in range(6):
-        out.add(details.rbox(top + [lx * (k / 5 - 0.5) * 0.84, 0, 0.0238], (0.006, 0.90 * ly, 0.003), 0.001, flat, 1), "tire_groove")
+        out.add(details.rbox(top + [lx * (k / 5 - 0.5) * 0.84, 0, 0.0238], (0.006, 0.90 * ly, 0.003), 0.001, flat, 1), "black")
     return out
 
 
@@ -390,5 +390,5 @@ def build(P, ctx):
     parts += make_details(P, ctx, b, W, F, H, parts)
     parts += make_far(P, ctx, b, W, F, H, panes, next(p for p in tails if p.id == "dorsal"), info)
     out = ctx.att.pose(parts) + legs
-    ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att) + verify.pane_bulges(b, panes[0]) + glass_and_root(b, W, panes[0]) + [verify.row("wing area", P.dims.wing_area, wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "172S POH, p. 1-3")]
+    ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att) + verify.lining_closed(out, ctx.att) + verify.pane_bulges(b, panes[0]) + glass_and_root(b, W, panes[0]) + [verify.row("wing area", P.dims.wing_area, wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "172S POH, p. 1-3")]
     return out

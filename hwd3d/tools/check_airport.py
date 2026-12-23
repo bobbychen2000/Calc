@@ -661,8 +661,14 @@ D1E_DID = re.compile(r"\b(?:roll(?:s|ed|ing)?|roll-?outs?|flew|flown|flies|flyin
                      r"lift(?:s|ed)?[- ]?offs?|departed|departs|arriv(?:es|ed|al)|approach(?:es|ed)?|climb(?:s|ed|ing)?|descend(?:s|ed|ing)?|braked|brakes|crossed|crosses|overflew|entered|left)\b"
                      r"|\d\s?(?:kt|ft|m/s2?|m/s²|ft/min|km|m|s|deg|°)(?![A-Za-z0-9])", re.I)
 
+# (round 8) the type data of the aircraft models (tools/models/fleet/types/<type>/, taken from type certificates and manuals) describe the TYPE: 'the X is 0.3 m longer than the Y'. There a bare length, angle or
+# time is a dimension, not something one aircraft did; the event words and the speeds stay hits
+D1E_TYPE_DATA = 'tools/models/fleet/types/'
+D1E_DID_T = re.compile(D1E_DID.pattern.replace(r"(?:kt|ft|m/s2?|m/s²|ft/min|km|m|s|deg|°)", r"(?:kt|m/s2?|m/s²|ft/min)"), re.I)
+assert D1E_DID_T.pattern != D1E_DID.pattern
 
-def _d1e_hits(lines, rx):
+
+def _d1e_hits(lines, rx, did=D1E_DID):
     """(line number, column, matched text) of every place in a unit where a type of rx (compiled) stands for one aircraft and the
     sentence says what it did"""
     txt = ''; at = []
@@ -675,7 +681,7 @@ def _d1e_hits(lines, rx):
         i = max(k for k, e in enumerate(ends) if e <= m.start()); sent = txt[ends[i]:ends[i + 1]] if i + 1 < len(ends) else txt[ends[i]:]
         pre = re.sub(r'\s+', ' ', txt[max(ends[i], m.start() - 90):m.start()])
         one = bool(D1E_ONE.search(pre)) or bool(re.match(r"['’]s\s", txt[m.end():]))
-        if not one or not D1E_DID.search(sent.replace(m.group(0), ' ')): continue
+        if not one or not did.search(re.sub(r'\bRolls[- ]Royce\b', ' ', sent.replace(m.group(0), ' '))): continue
         ln = next(l for o, l in reversed(at) if o <= m.start()); o0 = next(o for o, l in reversed(at) if o <= m.start())
         out.append((ln, m.start() - o0 + 1, m.group(0)))
     return out
@@ -829,7 +835,9 @@ def d1_dated_windows():
     rx_ev = [(rx, ts) for rx, ts in pats.items() if ts & set(ids_all)]
     skip_ev = ('refs/cache/', 'data/')   # generated tables (no prose about one aircraft; the D1 identity scan reads them)
     def scan_ev(rel_, txt):
-        return [(rel_, ln, c, ' / '.join(sorted({cls(x) for x in ts}))) for lines, _, _ in _d1w_units(rel_, txt, names) for rx, ts in rx_ev for ln, c, _ in _d1e_hits(lines, rx)]
+        # (a facts file of the model types holds one record a line: each is read by itself)
+        per = rel_.startswith(D1E_TYPE_DATA) and rel_.endswith('.json')
+        return [(rel_, ln, c, ' / '.join(sorted({cls(x) for x in ts}))) for unit, _, _ in _d1w_units(rel_, txt, names) for lines in ([[l] for l in unit] if per else [unit]) for rx, ts in rx_ev for ln, c, _ in _d1e_hits(lines, rx, D1E_DID_T if rel_.startswith(D1E_TYPE_DATA) else D1E_DID)]
     plant_e = []
     if ids_all:
         t = ids_all[0]; t2 = ids_all[-1]
@@ -842,7 +850,11 @@ def d1_dated_windows():
                    (False, 'p.md', '| Types | C172 42, %s 4, C182 7 |\n' % t),
                    (False, 'p.md', '- jets: E55P 5, %s 4, C510 3 (stays >= 2 min)\n' % t2),
                    (False, 'p.md', 'The type table gives the %s a class. A single rolled 300 m.\n' % t),
-                   (False, 'p.js', 'const T = { %s: [1, 2] };   // table\n' % t)]
+                   (False, 'p.js', 'const T = { %s: [1, 2] };   // table\n' % t),
+                   (False, D1E_TYPE_DATA + 'p/FACTS.md', 'The designator also covers the %s (0.3 m longer, another nose).\n' % t),
+                   (True, 'p.md', 'The designator also covers the %s (0.3 m longer, another nose).\n' % t),
+                   (True, D1E_TYPE_DATA + 'p/FACTS.md', 'Seen here: the %s rolled 300 m and turned round.\n' % t),
+                   (True, D1E_TYPE_DATA + 'p/facts.json', json.dumps([{'id': 'taxi', 'note': 'the %s in the recording does 23 kt'  % t2}]))]
     bad_e = [i for i, (want, f, txt) in enumerate(plant_e) if bool(scan_ev(f, txt)) != want]
     hits_e = sorted({h for rel_, txt in texts.items() if not rel_.startswith(skip_ev) for h in scan_ev(rel_, txt)})
     say('   D1(d) types that identify a flagged aircraft in at least one named window: %d; committed places that use one for a single aircraft and what it did, with or without the window: %d; planted cases %d, wrongly classified %d %s - hard' % (
@@ -969,7 +981,7 @@ def _d1_job_review_ok(v):
 D1T_TIME = re.compile(r'(?<![\d:])(?:(\d{4}-\d\d-\d\d)T)?([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d+)?)?(\s?Z|\s(?:UTC|PST|PDT))?(?![A-Za-z0-9:])')
 D1T_EVENT = re.compile(r'\b(taxi(?:s|es|ed|ing)|took off|takes off|take-?offs?|land(?:ed|s)|landing rolls?|touch(?:ed|es)?[- ]?downs?|lift(?:ed|s)?[- ]?offs?|(?:rolls|turns) (?:out|off)|'
                        r'touch-and-gos?|stop-and-gos?|low pass(?:es)?|go-arounds?|depart(?:ed|ures?|ing)|arriv(?:al|als|ed|ing)|parked|'
-                       r'held short|holding short|lined up|rolled|crossed|first (?:seen|heard)|was (?:seen|heard)|heard again|'
+                       r'held short|holding short|lined up|rolled|crossed|first (?:seen|heard)|was (?:seen|heard)|heard again|departs|vacat(?:es|ed|ing)|(?:turns|turned|swings|swung) (?:back|round|its nose)|taxis|'
                        r'signal (?:ended|lost|came back)|vanish\w*|re-?appear\w*|teleport\w*|climbing out|on final|hovered|hover-taxi\w*)\b', re.I)
 # the state of an individual aircraft at an instant (scene minutes and offsets only)
 D1T_STATE = re.compile(r'\b(climbing|descending|airborne|overflights?|rolling(?: out)?|roll-?outs?|on (?:the )?(?:runway|final|downwind|base|ground|ramp|taxiway|apron)|'
@@ -985,11 +997,19 @@ D1T_OFFSET = re.compile(
     r"|\b(?:window|run|recording|hour|pack|replay|snapshot)\s+(?:at|after)\s+(?:minute\s+)?\d+(?:\.\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?)?\b(?!\s*(?:kt|ft|m\b|%|Hz|fps))"
     r"|\b(?:at|in)\s+minute\s+\d+|\bminute\s+\d+(?:\.\d+)?\s+(?:of|into)\s+(?:the\s+)?(?:[\w-]+\s+)?(?:window|run|recording|hour|pack|replay)\b"
     r"|[?&]at=\d+(?:\.\d+)?\b|_m\d+(?:_\d+)?_(?:desktop|phone)\b", re.I)
-# (round 7, N5) a bare 'at N s' / 'at N min' ('at 12-15 s', 'at t = 300 s', 'at 1,234 s', '@ N s') in a unit that names a window and an aircraft's event or state: seconds or minutes from
+# (round 7, N5) a bare 'at N s' / 'at N min' ('at N-M s', 'at t = N s', '@ N s') in a unit that names a window and an aircraft's event or state: seconds or minutes from
 # that window's start. Not: a time counted from something else ('at 5 s after', 'at 3 s before'), a rate or cadence ('at 10 s per', 'at 2-s steps'), 60 and 120 s (the
 # strict harness's two lookaheads, named with every window), less than 10 s (time steps and waits)
 D1T_AT = re.compile(r"(?:\bat\s+(?:about\s+|around\s+|~\s*|≈\s*|t\s*=\s*|second\s+)?|@\s*)(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:-|–|—|to|\.\.|/|and)\s*\d[\d,]*(?:\.\d+)?)?\s*(?:s|secs?|seconds?|min|mins|minutes?)\b"
                     r"(?!\s*(?:after|before|of\b|past|behind|ahead|later|earlier|from|per\b|each|steps?|intervals?|lookahead|deep))(?![-/²])", re.I)
+# (round 8, item 5) the same without any verb: beside a window's name an instant is an instant, whatever the sentence says happened then ('departs', 'vacates', 'stops', 'swings its nose at N s'). Counted without
+# an event word: 'at N s' (D1T_AT; but for _d1t_num_ok's durations, limits and lookaheads, and the listed uses D1T_AT_OK) and 'N s after / before the window opens / begins / starts / closes / ends', also with a runway or a word between, and
+# 'N s from the window's start'
+D1T_OPEN = re.compile(r"(?<![\w.,/])(?P<n>\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:-|–|—|to|and)\s*\d[\d,]*(?:\.\d+)?)?[\s-]?(?:s|secs?|seconds?|min|mins|minutes?)\s+(?:after|before|from|past|into|since)\s+(?:the\s+|its\s+|that\s+|this\s+)?"
+                      r"(?:(?:[\w-]+\s+){0,2}(?:window|run|recording|hour|pack|replay|snapshot)(?:'s)?\s+(?:has\s+|had\s+)?(?:open(?:s|ed|ing)?|beg[iau]n(?:s|ning)?|start(?:s|ed)?|clos(?:es|ed|ing)|end(?:s|ed)?)\b|(?:start|beginning|opening|end|close)\s+of\s+(?:the\s+)?(?:[\w-]+\s+){0,2}(?:window|run|recording|hour|pack|replay|snapshot)\b)", re.I)
+D1T_ORD = re.compile(r"\b(?:in|during|by|from|until)\s+the\s+(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth|(?:twenty|thirty|forty|fifty)(?:-\w+)?|\w+tieth|\d+(?:st|nd|rd|th))\s+minute\b", re.I)
+# (not an instant of a window: a sampling or frame rate, a lookahead, the harness's two display delays, a CPU / wall time)
+D1T_AT_OK = re.compile(r"(?:\blookaheads?|\bdelays?|\bcadence|\bpoll(?:s|ed|ing)?|\bsampl\w+|\bstep(?:s|ped)?|\btimeouts?|\bcapped|\blimit(?:s|ed)?|\bbudgets?|\bCPU|\bwall(?: time)?)\s*$", re.I)
 D1T_WINDOW = re.compile(r"\b(?:weekend|weekday|pat|pattern|heli|night|od3[sp]?|default (?:replay )?pack|named windows?|(?:this|that|the) (?:window|hour|pack|recording))\b", re.I)
 # (round 7 iteration 2, Q5) the other ways to write the same offset: ANY number of >= 100 s or >= 3 min in a unit that names a window and an aircraft's event or state, also
 # 't = N' / 'second N' without a unit, '+N s', 'N s in', '(N s)', 'N-M s:', 'after N s', 'N min M s' and 'frame N of the ... recording'. Not (D1T_NUM_OK): the two lookaheads
@@ -1048,6 +1068,9 @@ def _d1t_hits(txt_unit, bare_ok=False):
             if m.group(1) in ('60', '120') or (float(m.group(1).replace(',', '')) < 10 and 'm' not in m.group(0).lower().split(m.group(1))[-1]): continue
             if ev_any is None: ev_any = any_ev()
             if ev_any: out.append((m.start(), m.group(0), 'seconds / minutes of a named window + ' + ev_any))
+            elif not D1T_AT_OK.search(txt_unit[max(0, m.start() - 40):m.start()]): out.append((m.start(), m.group(0), 'seconds / minutes of a named window'))   # (round 8, item 5: no verb needed)
+        for m in D1T_ORD.finditer(txt_unit): out.append((m.start(), m.group(0), 'a minute of a named window'))
+        for m in D1T_OPEN.finditer(txt_unit): out.append((m.start(), m.group(0), 'an offset from the opening or the end of a named window'))
         seen = {o for o, _, _ in out}                                               # (iteration 2, Q5) and in any other wording
         for m in D1T_NUM.finditer(txt_unit):
             v = float(m.group('n').replace(',', '')); u = m.group('u').lower()
@@ -1165,8 +1188,8 @@ def _d1t_scan(rel_, txt):
             else: h0 = None
     # markdown paragraphs / list items are checked with their parent items (an offset in a parent, the events in a sub-item)
     units = [(lines, ctx if md else None) for lines, ctx, _ in _d1w_units(rel_, txt, {})]
-    if ext in D1T_CODE_EXT and (D1T_TIME.search(txt) or D1T_OFFSET.search(txt) or D1T_AT.search(txt)):   # string literals (only files with a candidate)
-        units += [(u, None) for u in _d1t_code_strings(ext, txt) if any(D1T_TIME.search(s) or D1T_OFFSET.search(s) or D1T_AT.search(s) for _, s in u)]
+    if ext in D1T_CODE_EXT and (D1T_TIME.search(txt) or D1T_OFFSET.search(txt) or D1T_AT.search(txt) or D1T_OPEN.search(txt)):   # string literals (only files with a candidate)
+        units += [(u, None) for u in _d1t_code_strings(ext, txt) if any(D1T_TIME.search(s) or D1T_OFFSET.search(s) or D1T_AT.search(s) or D1T_OPEN.search(s) for _, s in u)]
     done = set()   # markdown table rows already checked (one unit per cell)
     for lines, ctx in units:
         nu += 1
@@ -1246,6 +1269,13 @@ def d1_event_times():
              ('clean', 'p.md', 'Weekend, a twin takes off; the plan is sampled at %d s steps.' % (o2 + 10)),
              ('clean', 'p.md', 'Weekend, a twin takes off; a wait fitted at %d.5 s.' % min(o1, 8)),
              ('clean', 'p.md', '| Scene (Z) | Phases |\n|---|---|\n| total | taxi 3 · parked 2 |\n| %s | pattern 1 |\n' % hms),   # rows apart
+             # (round 8, item 5) without a verb of the list, or with none at all; an offset from the opening or the end of the window; an ordinal minute; and the durations and lookaheads that stay allowed
+             ('hit', 'p.md', 'A twin lifts off 10R %d seconds after the window opens (weekend).' % n1), ('hit', 'p.md', 'The twin is on 10R %d s after the window opened.' % n1), ('hit', 'p.md', 'weekend: a twin departs 10R at %d s' % n1),
+             ('hit', 'p.md', 'weekend: the twin vacates 10R at %d s' % n1), ('hit', 'p.md', 'pat: the twin stops at %d s' % n1), ('hit', 'p.md', 'heli: the twin turns back at %d s' % n1), ('hit', 'p.md', 'night: look at the twin at %d s' % n1),
+             ('hit', 'p.md', 'weekday: the twin, worst place at %d min' % o2), ('hit', 'p.md', 'The twin is gone %d s before the weekend window closes.' % n1), ('hit', 'p.md', 'od3s: the twin %d s from the start of the pack' % n1),
+             ('hit', 'p.md', 'weekend: the twin and its shadow in the %dth minute' % o2), ('hit', 'p.js', '// (pat: see the twin at %d s)\nx = 1;\n' % n1),
+             ('clean', 'p.md', 'The weekend window, run with a lookahead at %d s, then at 60 s.' % n1), ('clean', 'p.md', 'pat and heli: display delay at %d s.' % n1), ('clean', 'p.md', 'Weekend: a still run of %d s, a hole of %d s, a wait for %d s.' % (n1, n1, n1)),
+             ('clean', 'p.md', 'The weekend window opens; the harness needs %d s of CPU for it.' % n1), ('clean', 'p.md', 'Weekend, night: what is drawn in the first minute.'),
              ('hit', 'p.py', "PLANT = ('hit', 'At %sZ a twin took off from 10R')\n" % hms),
              ('hit', 'p.js', "const s = 'a twin ' +\n  'took off from 10R at %sZ';\n" % hms),
              ('hit', 'p.mjs', "const s = `a twin ${x}\n  took off from 10R at %sZ`;\nconst r = /'/;\n" % hms),

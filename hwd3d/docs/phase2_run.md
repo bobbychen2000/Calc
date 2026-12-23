@@ -3205,3 +3205,96 @@ stop, no wheel off the drawn pavement. All 1,456 cells of the strict harness equ
 | (minor) the event-time scan misses plain wordings (verbs that are not on its list, a time "after the window opens") | open |
 | (minor) labels: 36 stretches of 2 s or more name the wrong end of a runway, or 'Downwind' on the aligned final (not new) | open |
 | (minor) 11 side slips of >= 25° at a runway exit (17 before), two of them in the default pack, both at 3.2 kt or less | open |
+
+## 18. Round 8 - labels, side slips, the model's own frame, the frame rate, the privacy scan (2026-12-23)
+
+Five leftovers of round 7 (17.7 and 17.8). Changed: `js/live/{traffic,classifier}.js`, `tools/traffic/{replay_engine,shoot}.mjs`, `tools/traffic/view.js`, `tools/check_airport.py` and docs; `motion.js`, `ground.js`, `parking.js`,
+`paving.js` and the taxi graph are those of 17.7. Working copies and probes: `out/r8/` (local).
+
+**Method.** Frozen engines under ONE harness (`replay_engine.mjs` 0376aac8f1bd, 112 gates): 17.7's (`traffic.js` f6cbb7cf4b02, `classifier.js` 556bd0e96d3b) and this one (`traffic.js` e1e8073a816a, `classifier.js` 6d3b52cdf48a). Before anything was changed the probes gave the
+counts of 17.8's recheck again: 36 stretches of a wrong label, 11 side slips; and every old gate gave 17.7's value.
+
+### 18.1 Items
+
+| # | Reproduced | Cause and change | After |
+|---|---|---|---|
+| 1 labels | 36 stretches of 2 s or more. On a landing on 28R a light single reads 'Downwind 28R' down to 35 ft on the aligned final, then 'Low pass 10L' and 'Final 10L' | (a) The classifier took the runway end of a landing from the last airborne report before it when that was "aligned" with the runway: on the downwind leg it is, the other way round. Only a report within 300 m of the runway's line counts now, else the direction of the roll (`classifier.js`). (b) A report's label stands until the next report, 46 s on. The drawn body was given its own leg only on some legs, and never 'final'. `traffic.js lineLabel` now runs last, on every airborne label: on a runway's line (15°, 100 m, 4 km before to 1.5 km past it) the end is the one the body flies toward and the label one of that line; off it, a label whose direction the body has left is the leg flown (`classifier.legOf`); within 40 m of one centreline and more than 100 m from the other the runway is the one it is on | label gates 59 → 0 (120 s), 0 at 60 s |
+| 2 side slips | 11 cases of 25° or more for 0.5 s at 2 kt or more; worst 64° at 11 kt | The target's way has a corner of 47-74° where a landing plan ends at the first report of the turn-off and the way to the next report begins (three cases), or where two reports lie beside a taxi line. The nose turns at 10-25 deg/s, the body slid. The target itself now takes such a corner as an aircraft does: its place is the mean of its way over ± W s (`cornerScan`, `cornerCut`), so the turn begins before the corner and ends as far behind it, at the reported speed. W is what the turn needs at 1.8 m/s² lateral and 20 deg/s; where that would pass more than 3 m inside the corner, or put a wheel off the pavement, a tighter turn (at most 3.0 m/s², 29 deg/s for the nose) [inf]. Below 5 kt a body whose next metre of way leads more than 40° off its nose turns first (`cornerFirst`) | 11 → 0 (120 s), 0 at 60 s |
+| 3 frame | The engine placed the gear of the PC-12, the SF50 and the C172 by its class rule: main gear 0.47, 0.70 and 0.45 m off the drawn models' (the C172's model landed during this work) | `modelDims` at both places. `tailLimit`: the pitch stays 0.5° below the angle at which the model's tail touches the ground, wheels up or down; it reads `frame.tail` of the model or of the fleet index. No model gives that point yet, so nothing is limited today | `model_frame_missing` 5 → 0 |
+| 4 run-up stand | A weekday single stands two minutes at 239° at 10 fps and at 261° at 30 fps | Not the fit of its reports: that is made when a report arrives and is the same at both rates. The PATH to the stand is planned when it is first asked for, 2.3 s sooner at 30 fps, and its end was the stand's rest pose, the median of the reports known by then. The pose moved 0.73 m from the one plan's end and 0.4 m from the other's; the limit for planning again is 0.7 m. The path now ends where the stand's first report puts it (`arrPt`), which no later report moves; a planned path starts with the heading of the path before it wherever that is known (it took the body's own heading within 15 m, another race). The place where it stopped before had the same fault in the body: against a target whose speed field says it moves while its place stands, the body stopped at 10 fps and ran on past the end of its trail at 30 | the same place (within 0.1 m) and heading at both rates, at both stands |
+| 5 privacy scan | Sentences such as 'departs / vacates / stops / turns back at N s' beside a window's name passed | In a unit that names a window, 'at N s' and 'N s after / before the window opens / closes' (also 'from the start of the pack', 'in the <n>th minute') are hits without any verb. Exempt: the listed durations, limits, holes and lookaheads. 17 more planted cases (68), their numbers longer than any one-hour window | 0 hits in the committed text; 0 of 68 planted cases wrong |
+
+Also: a planned stop no longer depends on whether the body's speed falls below a threshold within one frame (`stopT`: a target whose place stands still stands, whatever its speed field reads); a taxi path that clips a runway's edge for a second stays 'Taxiing'
+(`offRwySoon`).
+
+### 18.2 New gates (limit 0; 112 in all)
+
+| Gate | Counts |
+|---|---|
+| `label_wrong_end_episodes` | airborne within 6 km, a label of the runway line names an end the body moves more than 90° away from, for 1 s or more |
+| `label_downwind_final_episodes` | 'Downwind' within 30° of the landing direction it names, or below 300 ft on a runway's line, for 1 s or more |
+| `label_leg_direction_episodes` | the other contradictions between a pattern label and the way flown |
+| `label_parallel_episodes` | below 500 ft on one runway's line (within 40 m), the label names the other (more than 100 m off). Added last, not run on 17.7's engine; a probe counted 9 stretches there |
+| `side_slip_episodes` | on the ground, 2 kt or more, moving 25° or more off the nose for 0.5 s or more (fixed wing) |
+| `tail_low_frames` | the pitch above the angle at which the model's tail touches the ground, where the model gives the point |
+| `model_frame_missing` | a detailed model exists but the engine carries the class rule's gear |
+| `planted_round8` | each rule fires on a planted fault and stays quiet on a sound case |
+
+### 18.3 Results
+
+17.7 → now at 120 s of lookahead, in brackets at 60 s ("-": not run). Only the gates that changed and the new ones:
+
+| Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
+|---|---|---|---|---|---|---|---|
+| `fw_in_building_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 9 → **7** (9 → 9) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `grass_route_frames` | 0 → 0 (0 → 0) | 0 → **6** (0 → 6) | 0 → 0 (0 → 0) | 4 → **2** (4 → 3) | 39 → **38** (40 → 39) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_decel_frames` | 3 → 0 (3 → 0) | 13 → 0 (13 → 0) | 2 → 0 (2 → 0) | 0 → 0 (0 → 0) | 0 → 0 (2 → 2) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `ground_pos_step_frames` | 2 → **3** (2 → 3) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) | 0 → 0 (0 → 0) | 3 → **3** (3 → 3) |
+| `ground_wag_episodes` | 13 → **12** (11 → 11) | 18 → **17** (20 → 21) | 1 → **1** (1 → 1) | 5 → **7** (8 → 8) | 11 → **10** (14 → 16) | 1 → **3** (1 → 2) | 1 → **1** (2 → 2) |
+| `handover_rate_frames` | 10 → **9** (6 → 6) | 5 → **5** (7 → 7) | 0 → 0 (0 → 0) | 16 → **16** (16 → 16) | 22 → **22** (40 → 40) | 0 → 0 (0 → 0) | 6 → **6** (6 → 6) |
+| `label_downwind_final_episodes` | 1 → 0 (- → 0) | 13 → 0 (- → 0) | 3 → 0 (- → 0) | 4 → 0 (- → 0) | 11 → 0 (- → 0) | 0 → 0 (- → 0) | 0 → 0 (- → 0) |
+| `label_flicker` | 5 → **5** (4 → 4) | 3 → **3** (5 → 5) | 1 → 0 (1 → 0) | 5 → **5** (5 → 5) | 14 → **10** (18 → 15) | 0 → **1** (1 → 2) | 5 → **5** (6 → 6) |
+| `label_leg_direction_episodes` | 2 → 0 (- → 0) | 6 → 0 (- → 0) | 0 → 0 (- → 0) | 0 → 0 (- → 0) | 6 → 0 (- → 0) | 2 → 0 (- → 0) | 2 → 0 (- → 0) |
+| `label_wrong_end_episodes` | 0 → 0 (- → 0) | 3 → 0 (- → 0) | 0 → 0 (- → 0) | 0 → 0 (- → 0) | 6 → 0 (- → 0) | 0 → 0 (- → 0) | 0 → 0 (- → 0) |
+| `model_frame_missing` | 1 → 0 (- → 0) | 0 → 0 (- → 0) | 0 → 0 (- → 0) | 1 → 0 (- → 0) | 1 → 0 (- → 0) | 1 → 0 (- → 0) | 1 → 0 (- → 0) |
+| `off_pavement_moving_frames` | 16 → **16** (20 → 20) | 0 → **6** (0 → 6) | 0 → 0 (0 → 0) | 4 → **2** (4 → 3) | 39 → **38** (40 → 39) | 0 → 0 (0 → 0) | 15 → **16** (15 → 16) |
+| `pirouette_episodes` | 0 → 0 (0 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `pitch_phase_samples` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 1 → **1** (2 → 1) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `roll_start_yaw_frames` | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 5 → **4** (5 → 4) | 0 → 0 (0 → 0) | 20 → **18** (18 → 18) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+| `side_slip_episodes` | 3 → 0 (- → 0) | 4 → 0 (- → 0) | 1 → 0 (- → 0) | 1 → 0 (- → 0) | 2 → 0 (- → 0) | 0 → 0 (- → 0) | 0 → 0 (- → 0) |
+| `spot_turn_episodes` | 3 → **4** (3 → 4) | 2 → **3** (3 → 3) | 0 → 0 (0 → 0) | 5 → **5** (5 → 6) | 2 → **3** (5 → 6) | 0 → 0 (0 → 0) | 0 → 0 (1 → 1) |
+| `stop_surge_episodes` | 2 → **4** (2 → 3) | 8 → **7** (7 → 6) | 2 → **2** (2 → 2) | 6 → **8** (7 → 9) | 13 → **11** (12 → 13) | 0 → **1** (0 → 0) | 1 → **1** (1 → 1) |
+| `taxi_speed_mismatch_frames` | 0 → 0 (0 → 0) | 3 → 0 (3 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) | 0 → 0 (0 → 0) |
+
+Unchanged in every window and at both lookaheads, still not zero in one or more windows (values: 17.7): `air_accel_samples`, `air_climb_samples`, `air_float_runway_frames`, `air_overspeed_samples`, `air_substall_samples`, `bank_reversal_episodes`, `bank_rock_episodes`, `forced_low_bank_frames`, `ground_fast_roll_frames`, `ground_slow_fast_roll`, `handover_vs_episodes`, `label_landing_roll_rotating`, `label_overflight_hwd`, `label_roll_backward`, `label_takeoff_slow`, `liftoff_plateau_frames`, `low_air_off_runway_frames`, `low_bank_landing_frames`, `m3_hidden_runway_consistent`, `rest_pose_change_frames`, `roll_turn_samples`, `roll_yaw_rate_frames`, `route_runway_stop_frames`, `tg_no_contact`.
+
+Failed gates per window (heli / pat / night / weekday / weekend / od3s / od3p), 17.7 → now: 120 s, all 112 gates 20 / 20 / 14 / 21 / 29 / 5 / 12 → 15 / 16 / 10 / 18 / 24 / 5 / 10. On the 104 gates of 17.7: 120 s 16 / 16 / 12 / 18 / 24 / 3 / 10 → 15 / 16 / 10 / 18 / 24 / 5 / 10; 60 s 17 / 16 / 12 / 19 / 26 / 4 / 12 → 17 / 16 / 10 / 19 / 26 / 4 / 12.
+The window od3s has two more failing gates than before, one case each (below). **Every window still fails.** The new gates were first run at 120 s on 17.7's engine; at 60 s they were run only after.
+
+**Rises** (every one, 120 s unless noted)
+
+- `grass_route_frames` and `off_pavement_moving_frames` pat 0 → 6 (60 s the same): the drawn model's gear. One main wheel of a light single is beside the pavement for 0.6 s on a straight way along the apron's edge; the class rule put the wheels 0.45 m further aft. The same
+  engine with the class rule's figures counts 0 on the same way. `off_pavement_moving_frames` od3p 15 → 16 (60 s the same): one frame more of a crossing that was there before.
+- `ground_pos_step_frames` heli 2 → 3 (60 s the same): the same three frames of one helicopter's turn at its lift-off; another package's new helicopter figures (2 cm) bring the third over the limit.
+- `ground_wag_episodes` weekday 5 → 7, od3s 1 → 3 (60 s: pat 20 → 21, weekend 14 → 16, od3s 1 → 2): a turn now begins earlier and ends later, so two turns of one taxi lie inside the gate's 8 s; one is the S before the stand of item 4, which 17.7 drew at 30 fps only.
+- `label_flicker` od3s 0 → 1 (60 s: 1 → 2): 'Taxiing on the runway' for 0.8 s in a planned line-up whose nose passes 90° off the axis.
+- `spot_turn_episodes` heli 3 → 4, pat 2 → 3, weekend 2 → 3 (60 s: heli 3 → 4, weekday 5 → 6, weekend 5 → 6): bodies that slid sideways turn first now; two are the same turn of 60-100° into a parking place as before, now just inside the gate's 5 m.
+- `stop_surge_episodes` heli 2 → 4, weekday 6 → 8, od3s 0 → 1 (60 s: heli 2 → 3, weekday 7 → 9, weekend 12 → 13): the pause of a body that turns first and then drives its last metres at 1-3 kt.
+- `pirouette_episodes` heli 0 → 1 at 60 s only: a U-turn between two reports. The inferred way is planned earlier now, goes round by the taxi line and turns through 211° instead of 188°.
+
+**Frame rate**, the weekday window at 10 against 30 fps, within 2.5 km: of ~199,500 ground samples the heading is apart by more than 10° in 0 (17.7: 1,247), at most 8° (36°); the place by more than 1 m in 1,544 (17,275), at most 8 m, as before: a planned roll-through at 26 kt, 0.6 s apart. The other six windows were not compared.
+
+### 18.4 Looked at in the app
+
+`tools/traffic/shoot.mjs --cases FILE [--root DIR] [--out DIR]` draws the instants of a local file with a frozen engine and prints label, speed and heading. Looked at, before and after: three turn-offs of light singles and a jet's bend between two taxiways from
+above (before, the nose still points along the runway while the aircraft moves off it; after, it turns with the way, and the speed no longer falls to walking pace in the turn), the final of 1 at about 290, 100 and 14 ft (all three read 'Final 28R'), and the parking place of 4 (it rolls in along its nose, stops once and stands). No picture is committed: every one shows an instant of a recording.
+
+### 18.5 Left open
+
+- **Every window still fails** the harness; the new gates are clean at 120 and 60 s, the old ones are not (table, and the unchanged ones of 17.7).
+- **The registry's models change the engine now.** Each new model with its own gear moves wheels by up to half a metre: run the harness again when one lands. In this run the C172, the PC-12 and the SF50 have one.
+- **No model gives `frame.tail`**, so the tail limit does nothing yet. The request to the model team is made; a type without the point is not limited and not checked.
+- A rounded corner passes up to 3 m inside the corner of the reports; the place shown there is inferred.
+- A path that no earlier path leads to still starts with the heading the body has when it is first asked for.
+- A line-up reads 'Taxiing' for some seconds while the aircraft is on the runway 90° off its axis (the rule for crossings).
+- **Not run**: live mode, a real phone, the full videos (the video snapshot does not hold this engine).

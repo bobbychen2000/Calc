@@ -1,0 +1,18 @@
+{
+ "c172.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py c172 (sources tree sha256 efd98327a02f8dfb0e5b4ffd212aa02c47e0b1f600ed298bf38292aa82564d4d), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c172_meta.json _provenance",
+  "sha256": "437d5559908147348616806ae2943724e7efe317fc5b5c55885aa0b8985ba1a0",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/c172/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py c172 && node tools/models/fleet/pack/fleet_pack.mjs c172",
+  "note": "Cessna 172S: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/c172/FACTS.md"
+ },
+ "c172_meta.json": {
+  "url": null,
+  "source": "written with c172.glb",
+  "sha256": "1f7b1ad92a5ae31a78fae451d8ce677a8b0307b680d42c3577b7514797a31081",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ }
+}

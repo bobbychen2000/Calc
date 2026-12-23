@@ -9,7 +9,8 @@
 // occlusion of aircraft light sprites (OD4 iteration 4, review G1, docs/phase3_models.md 15.8) and render-item field `cullFront` (draw
 // only back faces; G4: two-pass double-sided glass, as three.js draws transparent double-sided materials): when a frame's items ask for it
 // (render-item field `needsDepth`), the near pass's MSAA depth is resolved into a single-sample texture (R.sceneDepth) after
-// the opaque near draws, before the blended ones; frames without such items do no copy. Dropped: nothing.
+// the opaque near draws, before the blended ones; frames without such items do no copy. For js/aircraft/fleet.js (many aircraft in one item): R.pass = { kind: 'shadow' | 'far' | 'near', cascade }
+// says which pass is being drawn, R.cascades holds the cascades of the frame, R.frameNo counts the frames drawn. Dropped: nothing.
 import { gl, Program, FBO, texture, fullscreen } from './gl.js';
 // bloom knee (post.bloomKnee; OD4 iteration 3, docs/phase3_models.md section 15.7): display-referred luminance at which a pixel
 // gives half its bloom; 0 = no knee (sfo3d: every pixel blooms)
@@ -246,7 +247,7 @@ export class Renderer {
   _sync(label) { if (!this.profile) return; const px = new Uint8Array(4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.final.fb); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const n = performance.now(); this.prof[label] = (this.prof[label] || 0) + n - this._pt; this._pt = n; }
   render(scene, camIn, t, post) {
     if (this.profile) { this._pt = performance.now(); this._sync('pre'); this._pt = performance.now(); }
-    const C = this.computeCamera(camIn); this.curCam = C;
+    const C = this.computeCamera(camIn); this.curCam = C; this.frameNo = (this.frameNo || 0) + 1;
     this._frameId = (this._frameId || 0) + 1; this._cur = this._cur || new Map();
     this.env.time = t;
     const prev = this.prev || C;
@@ -254,7 +255,7 @@ export class Renderer {
     // default cascade ends (view distance, m): sfo3d [120, 700, 3500] were airliner scale; HWD aircraft are 8-15 m and the
     // field ~2 km [inf, fork map 2.5 starting point]. Callers pass cam.shadowSplits to override.
     const splits = camIn.shadowSplits || SHADOW_SPLITS;
-    const cas = this.computeCascades(C, splits);
+    const cas = this.cascades = this.computeCascades(C, splits);
     this.frameUniforms.common = Object.assign({ uPrevCamPos: prev.pos, uTime: t }, this.extraCommon || {});
     this.frameUniforms.shadow = {
       uShadow0: this.shadowFBO[0].depth, uShadow1: this.shadowFBO[1].depth, uShadow2: this.shadowFBO[2].depth,
@@ -267,7 +268,7 @@ export class Renderer {
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2.0);
       this.frameUniforms.common.uPrevViewProj = cas[i].vp;
       const planes = this.frustumPlanes(cas[i].vp);
-      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.CULL_FACE); this.pass = { kind: 'shadow', cascade: i };
       this.drawItems(scene.items, 'shadow', cas[i].vp, [0, 0, 0], planes, it => it.castShadow && (!it.shadowMaxCascade || i < it.shadowMaxCascade));
       gl.enable(gl.CULL_FACE);
       gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -282,7 +283,7 @@ export class Renderer {
     this.frameUniforms.common.uPrevViewProj = prevVP;
     // far range
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    const planesFar = this.frustumPlanes(C.vpFar);
+    const planesFar = this.frustumPlanes(C.vpFar); this.pass = { kind: 'far', cascade: -1 };
     // range of the bbox in VIEW DEPTH (along C.dir): the near / far projections clip by view depth, not by Euclidean
     // distance. (Close-out round 3, env-14: with the Euclidean distance an off-axis item whose nearest point lies beyond
     // split x 1.08 but at a view depth below it was skipped by the near pass - at the overview camera 17 terrain chunks,
@@ -305,7 +306,7 @@ export class Renderer {
     // near range
     gl.clear(gl.DEPTH_BUFFER_BIT);
     this._frameId++;
-    const planesNear = this.frustumPlanes(C.vpNear);
+    const planesNear = this.frustumPlanes(C.vpNear); this.pass = { kind: 'near', cascade: -1 };
     this.drawItems(scene.items, 'main', C.vpNear, C.pos, planesNear, it => !it.blend && distMin(it.bbox) < C.split * 1.08);
     this.curRange = [0, C.split];
     // OD4 iteration 4 (G1): the opaque near pass is complete - copy its depth for items that test against it (the lens occlusion

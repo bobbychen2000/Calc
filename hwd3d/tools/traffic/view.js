@@ -65,16 +65,18 @@ async function loadPack(url) {
   return JSON.parse(txt);
 }
 // run the engine headless in the page up to `min` minutes into the replay window (display time = window start + min)
+// (round 8: called again with the same pack and a later instant it runs on from where it stands)
+let RUN = null;
 async function runTo(pack, min) {
-  const st = {}; const expand = (p) => ({ now: p.now, dataNow: p.dataNow, ac: p.d.map(r => { const a = st[r[0]] || (st[r[0]] = { hex: r[0] }); for (const k in r[1]) a[k] = r[1][k]; if (r[2]) for (const k of r[2]) delete a[k]; return { ...a }; }) });
-  const L = pack.lookahead_s; traffic.setLookahead(L);
-  const t0 = pack.from + L, t1 = t0 + min * 60; let ei = 0;
-  for (let t = t0; t <= t1; t += 0.1) {
-    while (ei < pack.events.length && pack.events[ei].T <= t) { const rr = t === t0 ? t0 * 1000 : pack.events[ei].T * 1000; traffic.ingest(parsePayload(expand(pack.events[ei].p), rr), rr); ei++; }
-    traffic.update(t * 1000, 0.1); physics.resolve(traffic, 0.1);
-  }
-  views.sync(traffic, t1 * 1000, { dt: 0.1 });
-  return t1;
+  const L = pack.lookahead_s, t0 = pack.from + L, t1 = t0 + min * 60;
+  if (!RUN || RUN.pack !== pack || RUN.t > t1) { if (RUN) throw new Error('one page runs one pack, forward'); RUN = { pack, t: t0, k: 0, ei: 0, st: {} }; traffic.setLookahead(L); }
+  const st = RUN.st, expand = (p) => ({ now: p.now, dataNow: p.dataNow, ac: p.d.map(r => { const a = st[r[0]] || (st[r[0]] = { hex: r[0] }); for (const k in r[1]) a[k] = r[1][k]; if (r[2]) for (const k of r[2]) delete a[k]; return { ...a }; }) });
+  for (; t0 + RUN.k * 0.1 <= t1 + 1e-6; RUN.k++) { const t = t0 + RUN.k * 0.1;
+    // (the opening burst at each payload's own send time, as js/live/app.js and the strict harness take it)
+    while (RUN.ei < pack.events.length && pack.events[RUN.ei].T <= t) { const e = pack.events[RUN.ei++], p = expand(e.p), rr = RUN.k === 0 ? (p.now != null && p.now < t0 * 1000 - 3000 ? p.now : t0 * 1000) : e.T * 1000; traffic.ingest(parsePayload(p, rr), rr); }
+    traffic.update(t * 1000, 0.1); physics.resolve(traffic, 0.1); RUN.t = t; }
+  views.sync(traffic, RUN.t * 1000, { dt: 0.1 });
+  return RUN.t;
 }
 function tracks() { return [...traffic.tracks.values()].filter(tr => tr.disp.valid && tr.inView && !tr.hidden && tr.disp.alpha > 0.5).map(tr => ({ type: tr.info.icao, cls: tr.dims && tr.dims.cls, phase: tr.phase, label: phaseLabel(tr), x: +tr.disp.x.toFixed(1), y: +tr.disp.y.toFixed(1), z: +tr.disp.z.toFixed(1), hdg: +tr.disp.hdg.toFixed(0), ground: tr.disp.ground, gs: +tr.disp.gs.toFixed(1), spot: tr.park && tr.park.spotId })); }
 const env = new AppEnv({ mode: 'live', search: '?t=2026-11-08T20:30:00Z', station: 'KHWD' });
