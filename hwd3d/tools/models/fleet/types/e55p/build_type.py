@@ -12,7 +12,7 @@ from scipy.interpolate import CubicSpline, RectBivariateSpline
 from lib import coarse, details, gear, glazing, interior, nacelle, tail, verify, wing
 from lib.assemble import both, new_part
 from lib.body import Body, cut, refine, tidy, unpinched, wall
-from lib.kernel import Bag, Mesh, Opening, Outline, boundary_loops, grid_count, naca4c, planar_cap, res
+from lib.kernel import Bag, Mesh, Opening, Outline, boundary_loops, grid_count, naca4c, planar_cap, res, smin
 from lib.surf import Surf, rounded_and, unit
 
 A = np.array
@@ -144,7 +144,7 @@ def to_crown(b, p, front=None):
     return np.vstack([b.on_top(float(p[0, 0]))[0], p, b.on_top(float(p[-1, 0]))[0]])
 
 
-def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None):
+def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004):
     """Screw heads along skin_path(), `pitch` metres apart: flat discs that fade like the panel lines; front: as in to_crown(), of the outline itself.  -> Bag"""
     p, n = skin_path(b, o, side, gap)
     if front is not None:
@@ -157,19 +157,22 @@ def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None):
     for c, m in zip(p[k], n[k]):
         a, l_, m = details.axes_of(m)
         t = 2 * np.pi * np.arange(8) / 8
-        out.append(details.fan(c + 0.0004 * m + r * (np.cos(t)[:, None] * a + np.sin(t)[:, None] * l_), m))
+        out.append(details.fan(c + lift * m + r * (np.cos(t)[:, None] * a + np.sin(t)[:, None] * l_), m))
     return Bag([(Mesh.merge(out), "seam")] if out else [])
 
 
 def union(outlines, mid, n=400):
-    """Outline round several outlines that overlap; every ray from the point `mid` leaves the union once."""
+    """Outline round several outlines that overlap, the corners between them rounded; every ray from the point `mid` leaves the union once."""
     t = 2 * np.pi * np.arange(n) / n
     d = np.stack([np.cos(t), np.sin(t)], 1)
     lo, hi = np.zeros(n), np.full(n, 3.0)
     for _ in range(34):
         m = 0.5 * (lo + hi)
         q = A(mid) + m[:, None] * d
-        i = np.min([o.sdf(*q.T) for o in outlines], 0) < 0
+        g = outlines[0].sdf(*q.T)
+        for o in outlines[1:]:
+            g = smin(g, o.sdf(*q.T), 0.06)
+        i = g < 0
         lo, hi = np.where(i, m, lo), np.where(i, hi, m)
     return Outline(A(mid) + lo[:, None] * d)
 
@@ -332,7 +335,7 @@ def make_body(P, ctx):
     holes += [b.opening(f"lens_{t}", Outline(lens.pts * [s, 1.0]), "front", -1) for t, s in (("R", 1), ("L", -1))]
     pc = b.skin([*deck, *cabin, band, *holes])
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the bullet and the tailplane [obs]"})
-    fus.add(tidy(pc["skin"], 0.005), "livery_side").add(pc["frame"], "frame_metal").add(b.reveal(pc["nose_bay"], 0.02), "gear_bay").add(rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf), "gear_bay")
+    fus.add(tidy(pc["skin"], 0.005), "livery_side").add(pc["frame"], "frame_metal").add(b.reveal(pc["nose_bay"], 0.02), "gear_bay").add(rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf, 0.965), "gear_bay")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
     lamps = [lamp_window(b, pc[f"lens_{t}"], s) for t, s in (("R", 1), ("L", -1))]
@@ -420,10 +423,11 @@ def ease(flap, deg=1.0, low=0.006):
     flap.pivot["path"] = sorted([*p, [float(deg), at[0], at[1], at[2] - low]], key=lambda r: r[0])
 
 
-def rim_only(m, sdf):
+def rim_only(m, sdf, wide=99.0):
     """The inward wall along the edge of a cut-out, kept only where that edge runs on the outline the doors close (sdf(x, |y|) = 0): the skins of hull and wing also end inside a bay that lies across the
-    wing's root, and a wall along those ends would hang in the open bay.  -> Mesh"""
-    return trimmed(m, lambda q: sdf(q.V[:, 0], np.abs(q.V[:, 1])) + 0.006)
+    wing's root, and a wall along those ends would hang in the open bay.  wide: nothing farther than this from the centre line (where the hull's edge meets the wing's one shared point would make one
+    piece of hull and wings, and the packer simplifies pieces one by one: 20 % more triangles).  -> Mesh"""
+    return trimmed(m, lambda q: np.minimum(sdf(q.V[:, 0], np.abs(q.V[:, 1])) + 0.006, wide - np.abs(q.V[:, 1])))
 
 
 def bay_rims(W, wing_part, sdf):

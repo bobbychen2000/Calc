@@ -212,6 +212,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `prop.py` | `cowling(screens=[Outline (y, z)])`: screened air openings in the skin behind the nose bowl (the induction inlet low in a raked chin; `chin=` cuts the bowl only) |
 | `prop.py` | `cowling(split_z=[(x, z), ...])`: a joint between upper and lower cowl that slopes; a number as before |
 | `wing.py` | `Wing.tip(..., fall=)`: share of the tip's length that is lost from mid chord to the trailing edge: a fin cap whose top sinks aft; with `te=` it also reaches aft of the rudder |
+| known limit (2026-12-23) | the front face of the slot ahead of a rudder's horn balance goes 4 mm past the joint of the fin cap; on a fin swept by 50 deg or so it then stands 3 mm aft of the cap's end wall and shows its back from above (one row of 5 test rays on the 152). `horn_ledge(F, x)` in `types/c182/build_type.py` makes a closed ledge of it: `F.take(C182.horn_ledge(F, share of the horn's nose))` before `F.build()`. The horn's slot may be narrower than the one at the rudder's foot: `gap=(foot, horn)` |
 
 **T4, 2026-12-23**
 
@@ -224,6 +225,12 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | file | change |
 |---|---|
 | `wing.py` `_add_tip` | `W._record(part)["tip_room"] = metres`: the fixed half of a tip ends so much further forward than the nose of the surface that takes the other half with it: a rudder that turns 28 deg cut the fixed fin cap by 7 mm (P28A) |
+
+**T3, 2026-12-23** (types with spoilers only: E55P, GLF4; every other type packs as before)
+
+| file | change |
+|---|---|
+| `pack/levels.mjs` `gapWalls` | the underside of a raised spoiler and the floor of its recess were baked at rest, face to face, and came out black. They now get at most 112 / 255 and 140 / 255 of the light and keep their normals; the edges round the lid stay dark as in any gap |
 
 What the pilot found, for the next types:
 

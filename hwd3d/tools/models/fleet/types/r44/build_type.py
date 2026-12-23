@@ -43,6 +43,7 @@ def glazed(body, o, piece, inner=None):
     near = welded(next(m for m, mt in bag.meshes if mt == o.info["glass"]))
     tree, out = cKDTree(near.V), []
     if inner:
+        bag.add(wall(near, 0.0025, hole=True), inner)                                        # the frame's inner edge, down past the pane
         k = next(i for i, (_, mt) in enumerate(bag.meshes) if mt == "lining")                # (glaze() adds the inner face before the walls)
         bag.meshes[k] = (bag.meshes[k][0], inner)
     for m, mt in bag.meshes:
@@ -490,7 +491,8 @@ def skin_lines(P, b, B, ws, win, more):
     m = b.surf.grid(np.linspace(o.lo[0] - 0.01, o.hi[0] + 0.01, 9), 1 - np.linspace(0.03, 0.14, 9)[::-1])
     g = b.metric(lambda R: o.sdf(R[:, 0], R[:, 1]) + 0.004)
     m, _ = cut(b.surf, refine(b.surf, m, [(g, 0.02)], levels=3), g)
-    out.add(b.finish(m, 0.0008), "gloss_black")
+    m = b.finish(m, 0.0008)
+    out.add(m, "gloss_black").add(wall(m, 0.0035), "gloss_black")                            # (a thin sheet needs an edge: its back shows at a grazing angle)
     plate_ = Outline.poly([(0.045, 0.925), (0.135, 0.815), (0.088, 0.715), (-0.088, 0.715), (-0.135, 0.815), (-0.045, 0.925)], 0.012)
     out.take(details.outline_seam(b, plate_, "front", lift=0.0019))                          # (its upper corners lie on the retainers)
     uv = details.drop(b, A([(y, z) for y, z in 0.90 * (plate_.pts - plate_.mid) + plate_.mid][::6]), "front", -1)
@@ -914,7 +916,8 @@ def make_details(P, ctx, b, parts):
     m = b.surf.grid(np.linspace(0.0015, 0.10, 30), np.linspace(0, 1, 121))
     g = b.metric(lambda R: np.maximum(notch.sdf(R[:, 1], R[:, 2]), R[:, 0] - 0.2))
     m = refine(b.surf, m, [(g, 0.008)], levels=4)
-    fit.add(b.finish(cut(b.surf, m, g)[0], 0.0016), "vent_dark")
+    m = b.finish(cut(b.surf, m, g)[0], 0.0016)
+    fit.add(m, "vent_dark").add(wall(m, 0.0040), "vent_dark")
     fit.add(tube([p + 0.004 * n, p + 0.006 * n + [0.010, 0.004, 0.045], p + 0.007 * n + [0.030, 0.010, 0.095]], 0.0013, 6, None), "blade_red")
     for s in (1, -1):
         p, n = b.on_side(2.36, 1.300, s)                                                     # static port

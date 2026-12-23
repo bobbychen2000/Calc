@@ -136,23 +136,9 @@ def make_tail(P, ctx, b):
     el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), corrugated=bead(q.bead), tab=dict(y0=y0, y1=y1, xt=(x0, x1), gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.004,), spars=()), F.seams(ribs=q.fin_ribs, spars=(0.30, 0.58), rivets="only"))
     H.take(H.seams(ribs=q.stab_ribs, spars=(0.16, 0.50), rivets="only"), H.seams(ribs=(float(q.stab[-1][0]) - 0.004,), spars=(0.16,)))
-    F.take(horn_ledge(F, float(q.horn_rudder[1])))
+    F.take(C182.horn_ledge(F, float(q.horn_rudder[1])))
     parts = F.build() + H.build()[:1] + el + [tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))]
     return parts, F, H
-
-
-def horn_ledge(F, xn, up=0.004):
-    """The front face of the slot ahead of the horn balance goes `up` metres past the joint of the fin cap and, being swept, stands 3 mm aft of the cap's end wall there: seen from above its back would show.
-    A lid and two cheeks make a small solid ledge of it.  xn = chord share of the horn's nose.  -> Bag"""
-    z0 = F.pf.s1
-    z1, af = z0 + up, F.pf.airfoil(z0)
-    x0, x1 = (float(F.pf.point(z, xn, 0.0)[0]) for z in (z0, z1))
-    t = float(af.upper(xn) - af.lower(xn)) * 0.5 * float(F.pf.chord(z0)) - 0.0004
-    b = Bag([(Mesh(A([[x0 - 0.001, -t, z1], [x1, -t, z1], [x1, t, z1], [x0 - 0.001, t, z1]]), A([[0, 1, 2], [0, 2, 3]]), np.tile([0.0, 0, 1], (4, 1))), "livery_side")])
-    for s in (1, -1):
-        V = A([[x0 - 0.001, s * t, z0], [x1, s * t, z1], [x0 - 0.001, s * t, z1]])
-        b.add(Mesh(V, A([[0, 2, 1]] if s > 0 else [[0, 1, 2]]), np.tile([0.0, s, 0], (3, 1))), "livery_side")
-    return b
 
 
 # ------------------------------------------------------------------------------------------------ cowl, propeller

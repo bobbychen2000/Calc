@@ -126,5 +126,5 @@ P = TypeParams(
                  cap=Q((2.700, 1.180)), air_inlet=Q((0.685, 0.740, 0.016, 0.018)), stall=Q((2.320, 2.350, 0.010, 0.014)),
                  tie=Q((2.590, 2.300)), tail_ring=P_(7.480), vent=Q((2.610, 2.260)), foot_step=Q((2.050, 0.625)), grab=Q((1.700, 1.405)), wicks=Q((3.810, 4.980, 1.000, 1.520)), wick_length=P_(0.28)),
     livery=dict(exclude=["sweep:Copperline", "split:Copperline"]),
-    materials=dict(glass_far=((0.088, 0.089, 0.090), 0.0, 0.08)),
+    materials=dict(glass_far=((0.088, 0.089, 0.090), 0.0, 0.08)),       # opaque panes of L2 and L3: as light as L1's clear ones at the switch (FACTS.md section 10)
 )

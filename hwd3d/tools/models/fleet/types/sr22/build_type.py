@@ -242,7 +242,7 @@ def brackets(W, parts, spans, hinge_x, hinge_z):
 def two_sided(bay, t=6e-4):
     """The back wall of a lamp bay that runs round a swept tip is seen from behind in places: it gets a second face, and a dark collar goes in from the edge of the lens, so that no slit is left beside it."""
     bay.take(Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), mt) for m, mt in bay.meshes if mt == "gloss_black"]))
-    collars = [wall(m, 0.006, hole=True) for m, mt in bay.meshes if mt == "lens"]
+    collars = [wall(m, 0.014, hole=True) for m, mt in bay.meshes if mt == "lens"]
     return bay.take(Bag([(m, "gloss_black") for m in collars if m is not None]))
 
 
@@ -722,8 +722,9 @@ def make_details(P, ctx, b, W, F, H, parts):
 def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     """Level L3: the same surfaces sampled coarsely."""
     q, at, body = P.gear, ctx.att, Bag([])
-    rec = W._record(W.flap)                                                                       # wing and flap part at the lip of the shroud here: cut half way to the cove, a slit would open above the lowered flap
-    keep, rec["lo"] = rec["lo"], rec["up"]
+    rec = W._record(W.flap)                                                                       # wing and flap part nearer to the lip of the shroud here: cut half way to the cove, the slit above the lowered flap would be too wide
+    keep, k = rec["lo"], float(P.wing.far_split)
+    rec["lo"] = lambda y: (1 - k) * keep(y) + k * rec["up"](y)
     body.take(coarse.far_body(b, 13, 14, x0=b.x0 + 0.06), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.45, 0.80, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
               coarse.far_plate(P.tail.foot[:4], 0.06), coarse.far_wing(F, ns=1, nw=7), coarse.far_wing(H, ns=1, nw=7))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
@@ -738,6 +739,8 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     body.take(lev(Bag().take(coarse.far_wheel(info["na"], info["na"][2], float(q.width_nose), n=6), coarse.far_body(info["nose"], 5, 6), coarse.far_tube(r0, r1, 0.042, 4, "livery_side"))))
     flap = coarse.far_flap(sparse(W), W.flap, ns=1, nw=7)
     rec["lo"] = keep
+    c = A([float(W.pf.point(0.5 * sum(float(v) for v in P.wing.y_flap), 1.0, 0.0)[0]), 0.0, 0.0])     # its front edge reaches a little under the wing
+    flap = Bag([(Mesh(c + (m.V - c) * [1.06, 1.0, 1.0], m.F, m.N), mt) for m, mt in flap.meshes])
     return coarse.far_parts([body], [("flap_R", flap), ("flap_L", flap.mirrored())])
 
 

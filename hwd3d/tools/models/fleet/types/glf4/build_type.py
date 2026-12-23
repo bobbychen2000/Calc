@@ -50,7 +50,7 @@ def make_body(P, ctx):
     lower = lambda R: R[:, 2] - b._fz(R[:, 0])                                          # below the fairing's middle: the hull above it lies over the same plan
     holes = [b.opening("nose_bay", nose, "plan", -1),
              Opening("main_bay", b.metric(lambda R: np.maximum(np.minimum(wheel.sdf(R[:, 0], np.abs(R[:, 1])), trough.sdf(R[:, 0], np.abs(R[:, 1]))), lower(R))), 0.02)]
-    pc = b.skin([*deck, *cabin, *holes], step=0.26, sag=0.0024)
+    pc = b.skin([*deck, *cabin, *holes], step=0.26, sag=0.0016)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the tailplane [obs]"})
     fus.add(tidy(pc["skin"], 0.005), "livery_side").add(b.reveal(pc["nose_bay"], 0.025), "gear_bay").add(J.rim_only(b.reveal(pc["main_bay"], 0.025), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y))), "gear_bay")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
@@ -70,9 +70,9 @@ def skin_lines(P, b):
     out.take(details.outline_seam(b, shape(d.baggage, d.baggage_r), "side", -1, w=0.006))
     hx, hz, r = (float(v) for v in d.exit_size)
     for s in (1, -1):
-        out.take(details.seam(b, J.to_crown(b, J.skin_path(b, f, s)[0], float(g.frame_front)), w=0.005))
+        out.take(details.seam(b, J.to_crown(b, J.skin_path(b, f, s)[0], float(g.frame_front)), w=0.005, lift=0.0022))                  # (over the facets of the skin, which lie up to 1.6 mm over the hollow ahead of the windshield)
         for o, gap, front in ((f, 0.024, float(g.frame_front)), (shape(g.crew, g.crew_r), -0.026, None), (shape(g.shield, g.shield_r), -0.026, None)):
-            out.take(J.skin_dots(b, o, s, gap, 0.060, r=0.0050, front=front))
+            out.take(J.skin_dots(b, o, s, gap, 0.060, r=0.0050, front=front, lift=0.0018))
         for x in d.exits:                                                                       # over-wing exits: the frame round two of the windows
             out.take(details.outline_seam(b, Outline.rrect(float(x), float(g.cabin_z), hx, hz, r), "side", s, w=0.005))
     return out
@@ -288,7 +288,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
-    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), J.far_dorsal(dorsal, 5),
+    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), J.far_dorsal(dorsal, 4),
               coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), J.far_engines(P, n, 5, 10), *J.far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]

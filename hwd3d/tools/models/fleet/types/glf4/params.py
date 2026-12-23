@@ -32,6 +32,7 @@ x_le = lambda y: LE0 + y * math.tan(math.radians(SWEEP))
 x_te = lambda y: TE0 + y * math.tan(math.radians(TE_SWEEP))
 rise = lambda y: -0.105 + y * math.tan(math.radians(2.4))
 station = lambda y: (y, x_le(y), x_te(y) - x_le(y), rise(y), 2.0 - 3.5 * y / Y_TIP)
+CENTRE = (0.0, 9.10, x_te(0.0) - 9.10, rise(0.0) + 0.30, 2.0)          # inboard of the body's side the wing climbs into the fairing: straight on, its nose would stand out under the belly
 
 # ---- tail: fin leading edge, trailing edge straight (x, z, deg)
 FIN_LE, FIN_TE = (21.50, 4.100, 48.5), (24.80, 3.290, 66.5)
@@ -47,7 +48,7 @@ P = TypeParams(
     dims=dict(length=V(88 * FT + 4 * IN, "obs", "length"), span=V(77 * FT + 10 * IN, "obs", "span"), height=V(24 * FT + 5.125 * IN, "obs", "height"), track=V(13 * FT + 8 * IN, "obs", "track"), wheelbase=V(38 * FT + 1.25 * IN, "obs", "wheelbase"), tail_span=V(32 * FT, "obs", "tail_span")),
     attitude=dict(pitch=V(-1.56, "inf", "pitch"), x0=P_(13.970, "gear_place"), z0=P_(-1.689, "pitch"), sink=V(0.0, "inf", "pitch")),
     body=dict(crown=L(CROWN), keel=L(KEEL), half=L(BREADTH), zmw=L(((0.0, TIP), (0.25, 0.800), (0.50, 0.815), (1.0, 0.850), (1.82, 0.925), (2.60, 1.120), (3.40, R), (16.4, R), (18.6, 1.200), (20.2, 1.240), (21.6, 1.330), (23.0, 1.440), (END, 1.490))),
-              n_top=V(2.0, "inf", "section"), n_bot=V(2.0, "inf", "section"), creases={"crown": L((WS,))}, ends=("tip", "tip")),
+              n_top=V(2.0, "inf", "section"), n_bot=V(2.0, "inf", "section"), ends=("tip", "tip")),
     nacelle=dict(
         lip_p=Q((14.300, 2.200, 1.735)), exit_p=Q((19.900, 2.160, 1.690)), stations=L([(0.170, 0.665), (0.55, 0.740), (1.15, 0.788), (1.90, 0.798), (2.80, 0.768), (3.70, 0.700), (4.60, 0.612), (5.20, 0.555), (5.60, 0.530)], "nacelle"),
         squash=L([(0.170, 1.0, 1.0, 1.0, 2.0), (1.15, 1.0, 1.0, 1.05, 2.05), (2.80, 1.0, 1.0, 1.05, 2.05), (4.60, 1.0, 1.0, 1.0, 2.0), (5.60, 1.0, 1.0, 1.0, 2.0)], "nacelle"),
@@ -63,7 +64,7 @@ P = TypeParams(
     doors=dict(size=DOOR, outline=D(((DOOR_X, DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z + DOOR[1]), (DOOR_X, DOOR_Z + DOOR[1]))), r=D((0.09, 0.09, 0.09, 0.09)), handle=Q([(4.05, 1.300, 0.24)]),
                baggage=D(sides((15.70, 0.600, 0.0), (16.05, 1.00, 90.0), (15.70, 1.420, 0.0), (15.33, 1.00, 90.0))), baggage_r=P_(0.08), exits=Q((9.945, 11.200)), exit_size=Q((0.44, 0.36, 0.20)), radome=Q((0.620, 6.0))),
     wing=dict(
-        stations=Tab([station(y) for y in (0.0, 3.0, 6.0, 9.0, Y_TIP)], "inf", "wing_plan"), sections=L([(0.0, 0.012, 0.118), (4.0, 0.016, 0.105), (Y_TIP, 0.018, 0.095)], "section"),
+        stations=Tab([CENTRE, *(station(y) for y in (1.15, 3.0, 6.0, 9.0, Y_TIP))], "inf", "wing_plan"), sections=L([(0.0, 0.012, 0.118), (4.0, 0.016, 0.105), (Y_TIP, 0.018, 0.095)], "section"),
         fairing_keel=L(fair((8.20, 0.420, -42.0), (8.90, -0.010, -31.0), (9.55, -0.310, -17.0), (10.30, -0.450, -5.5), (11.10, -0.487, 0.0), (12.90, -0.478, 0.6), (14.90, -0.372, 5.6), (17.40, -0.120, 6.0), (19.40, 0.170, 11.0), (21.40, 0.700, 16.0), step=0.15)),
         fairing_half=L(fair((8.20, 0.100, 50.0), (8.95, 0.720, 30.0), (9.80, 1.120, 18.0), (11.00, 1.350, 4.0), (12.50, 1.430, 3.0), (14.00, 1.490, 0.0), (15.50, 1.260, -14.0), (17.00, 0.920, -12.0), (19.00, 0.520, -10.0), (21.40, 0.120, -9.0), step=0.15)), fairing_mid=L(((8.20, 0.640), (8.95, 0.340), (9.80, 0.120), (11.2, 0.050), (14.4, 0.080), (16.4, 0.300), (19.0, 0.760), (21.4, 1.340))), fairing_top=P_(0.570, "lines"), fairing_belly=P_(2.80, "lines"), fairing_blend=P_(0.200, "lines"),
         flap=Q((1.640, 7.935)), flap_lo=Q((0.850, 0.775)), flap_lip=Q((0.890, 0.868)), travel=P_(0.240), flap_max=V(39.0, "obs", "flap_range"), flap_set=Tab((0, 10, 20, 39), "obs", "flap_stops"), tracks=Q([(3.05, 0.64, 0.985, 0.120, 0.060), (5.20, 0.62, 0.985, 0.110, 0.056), (7.35, 0.60, 0.985, 0.100, 0.052)]),

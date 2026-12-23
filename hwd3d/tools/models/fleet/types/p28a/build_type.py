@@ -158,7 +158,13 @@ def make_wing(P, ctx, b):
     parts = both(own + S22.brackets(W, own, q.flap_tracks, at(q.flap_hinge[0]), q.flap_hinge[1]))
     y0, y1, xa, xb = (float(v) for v in q.walk)                                                    # the walkway on the starboard root: dark non-skid paint
     walk = W.patch(np.linspace(y0, y1, 9), xa, xb, upper=True, n=25, lift=0.0007)
-    next(p for p in parts if p.id == "wing_R").add(walk, "black")
+    right = next(p for p in parts if p.id == "wing_R")
+    for i, (m, mt) in enumerate(right.meshes):                                                     # no rivet strips in the wing's paint across it
+        if mt.startswith("rivet"):
+            C, N = m.V[m.F].mean(1), m.N[m.F].mean(1)
+            k = (C[:, 1] > y0 - 0.012) & (C[:, 1] < y1 + 0.012) & (N[:, 2] > 0)
+            right.meshes[i] = (Mesh(m.V, m.F[~k], m.N, m.UV), mt)
+    right.add(walk, "black")
     return W, parts
 
 
@@ -403,7 +409,7 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     full._tip, full._tipsurf = None, None
     full.tip("round", length=float(P.tail.stab_tip[0]), rake=float(P.tail.stab_tip[1]), te=float(P.tail.stab_tip[2]))
     fat = lambda far, k, c: Bag([(Mesh((m.V - c) * k + c, m.F, m.N), mt) for m, mt in far.meshes])         # few corners lie inside the round shape: grown by what they lose in area
-    body.take(coarse.far_body(b, 10, 18, x0=b.x0 + 0.05), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
+    body.take(fat(coarse.far_body(b, 11, 18, x0=b.x0 + 0.05), A([1.0, 1.008, 1.008]), A([0.0, 0.0, 1.15])), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
               coarse.far_wing(F, ns=1, nw=7), fat(coarse.far_wing(full, ns=1, nw=7), A([1.0, 1.0, 1.06]), H.pf.point(0.0, 0.3, 0.0)))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
     hub = A(P.power.hub, float)

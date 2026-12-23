@@ -71,7 +71,7 @@ P = TypeParams(
     dims=dict(length=V(15.64, "obs", "length"), span=V(15.91, "obs", "span"), height=V(5.10, "obs", "height"), track=V(2.85, "inf", "track"), wheelbase=V(20.5 * 0.3048, "obs", "wheelbase"), tail_span=V(5.97, "obs", "tail_span")),
     attitude=dict(pitch=V(-2.0, "inf", "pitch"), x0=P_(8.06, "gear_place"), z0=P_(-0.34, "pitch"), sink=V(0.0, "inf", "pitch")),
     body=dict(crown=L(CROWN), keel=L(KEEL), half=L(BREADTH), zmw=L(((0.0, TIP), (0.25, 1.110), (0.55, 1.160), (1.2, 1.290), (2.0, 1.450), (2.8, 1.545), (3.4, MID), (9.4, MID), (11.2, 1.700), (12.6, 1.780), (13.9, 1.930), (END, 2.030))),
-              n_top=V(2.0, "inf", "section"), n_bot=V(2.05, "inf", "section"), creases={"crown": L((WS,))}, ends=("tip", "tip")),
+              n_top=V(2.0, "inf", "section"), n_bot=V(2.05, "inf", "section"), ends=("tip", "tip")),
     # wing-to-body fairing: its own keel, half breadth and the heights of its section ellipse (middle, reach upward); blend = radius with which it runs into the hull
     nacelle=dict(  # of the right engine: lip and nozzle centre, outer radius and shares of width, upper, lower height, exponent
         lip_p=Q((9.030, 1.500, 2.235)), exit_p=Q((11.750, 1.455, 2.060)), stations=L([(0.165, 0.388), (0.45, 0.432), (0.80, 0.445), (1.20, 0.432), (1.60, 0.392), (2.00, 0.326), (2.40, 0.258), (2.72, 0.212)], "nacelle"),

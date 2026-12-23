@@ -102,5 +102,5 @@ P = TypeParams(
                  com=Q((2.629, 0.400, 0.42, 45.0)), vee=Q((6.675, 2.595, 0.50, 45.0)), transponder=P_(2.920), elt=Q((3.782, -0.060, 0.34, 22.0)), pitot=Q((1.830, 1.500)), cap=Q((2.050, 0.860)), air_inlet=Q((0.585, 0.640, 0.016, 0.018)), stall=Q((1.950, 1.980, 0.010, 0.014)),
                  tie=Q((2.080, 1.960)), tail_ring=P_(6.240), vent=Q((2.100, 1.900)), foot_step=Q((1.420, 0.640)), grab=Q((1.460, 1.200)), wicks=Q((3.500, 4.550, 0.800, 1.260)), wick_length=P_(0.17)),
     livery=dict(exclude=[]),
-    materials=dict(glass_far=((0.088, 0.089, 0.090), 0.0, 0.08)),
+    materials=dict(glass_far=((0.110, 0.110, 0.110), 0.0, 0.08)),       # opaque panes of L2 and L3: as light as L1's clear ones at the switch (FACTS.md section 10)
 )
