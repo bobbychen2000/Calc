@@ -289,9 +289,9 @@
      "file": "ACA/b77w@b77l-mid.webp",
      "painted_as": "b77l",
      "bytes": {
-      "hi": 78524,
-      "mid": 40954,
-      "lo": 22406
+      "hi": 77370,
+      "mid": 40984,
+      "lo": 22346
      }
     }
    ],
@@ -306,9 +306,9 @@
    "file": "ACA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 81606,
-    "mid": 42832,
-    "lo": 23242
+    "hi": 80780,
+    "mid": 42806,
+    "lo": 23246
    }
   },
   {
@@ -432,9 +432,9 @@
    "file": "AFR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 99620,
-    "mid": 48594,
-    "lo": 24550
+    "hi": 102154,
+    "mid": 49406,
+    "lo": 24676
    }
   },
   {
@@ -474,9 +474,9 @@
    "file": "AIC/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 72910,
-    "mid": 38676,
-    "lo": 20714
+    "hi": 72500,
+    "mid": 38742,
+    "lo": 20674
    }
   },
   {
@@ -572,9 +572,9 @@
    "file": "ANA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 112942,
-    "mid": 54788,
-    "lo": 27294
+    "hi": 111568,
+    "mid": 54330,
+    "lo": 27154
    }
   },
   {
@@ -850,9 +850,9 @@
    "file": "BAW/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 100818,
-    "mid": 51278,
-    "lo": 26066
+    "hi": 101020,
+    "mid": 51298,
+    "lo": 26462
    }
   },
   {
@@ -892,9 +892,9 @@
    "file": "CCA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 53920,
-    "mid": 29934,
-    "lo": 16608
+    "hi": 54196,
+    "mid": 29964,
+    "lo": 16628
    }
   },
   {
@@ -913,9 +913,9 @@
    "file": "CES/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 53920,
-    "mid": 29934,
-    "lo": 16608
+    "hi": 54196,
+    "mid": 29964,
+    "lo": 16628
    }
   },
   {
@@ -997,9 +997,9 @@
    "file": "CPA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 96298,
-    "mid": 46120,
-    "lo": 23458
+    "hi": 95012,
+    "mid": 46388,
+    "lo": 23496
    }
   },
   {
@@ -1480,9 +1480,9 @@
    "file": "EVA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 103408,
-    "mid": 50398,
-    "lo": 26272
+    "hi": 102344,
+    "mid": 50916,
+    "lo": 26444
    }
   },
   {
@@ -1891,9 +1891,9 @@
    "file": "JAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 81944,
-    "mid": 41794,
-    "lo": 21408
+    "hi": 81228,
+    "mid": 41768,
+    "lo": 21566
    }
   },
   {
@@ -2032,9 +2032,9 @@
    "file": "KAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 106268,
-    "mid": 52980,
-    "lo": 26906
+    "hi": 105566,
+    "mid": 52928,
+    "lo": 26904
    }
   },
   {
@@ -2212,9 +2212,9 @@
    "file": "PAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 79258,
-    "mid": 40482,
-    "lo": 21422
+    "hi": 78746,
+    "mid": 40718,
+    "lo": 21536
    }
   },
   {
@@ -2436,9 +2436,9 @@
    "file": "SWR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 77968,
-    "mid": 41110,
-    "lo": 21910
+    "hi": 78280,
+    "mid": 41358,
+    "lo": 22104
    }
   },
   {
@@ -2562,9 +2562,9 @@
    "file": "UAL/a319-mid.webp",
    "painted_as": "a319",
    "bytes": {
-    "hi": 102348,
-    "mid": 49368,
-    "lo": 24052
+    "hi": 99604,
+    "mid": 47836,
+    "lo": 23296
    }
   },
   {
@@ -2583,9 +2583,9 @@
    "file": "UAL/a320-mid.webp",
    "painted_as": "a320",
    "bytes": {
-    "hi": 103754,
-    "mid": 50002,
-    "lo": 24366
+    "hi": 102754,
+    "mid": 48910,
+    "lo": 23802
    }
   },
   {
@@ -2604,9 +2604,9 @@
    "file": "UAL/a321@a21n-mid.webp",
    "painted_as": "a21n",
    "bytes": {
-    "hi": 100456,
-    "mid": 47524,
-    "lo": 23014
+    "hi": 98710,
+    "mid": 46316,
+    "lo": 22126
    }
   },
   {
@@ -2626,9 +2626,9 @@
      "file": "UAL/b738@b38m-mid.webp",
      "painted_as": "b38m",
      "bytes": {
-      "hi": 104044,
-      "mid": 48826,
-      "lo": 23230
+      "hi": 95616,
+      "mid": 45460,
+      "lo": 21886
      }
     },
     {
@@ -2644,9 +2644,9 @@
      "file": "UAL/b738@b39m-mid.webp",
      "painted_as": "b39m",
      "bytes": {
-      "hi": 105892,
-      "mid": 50146,
-      "lo": 23784
+      "hi": 97636,
+      "mid": 47060,
+      "lo": 22480
      }
     }
    ],
@@ -2661,9 +2661,9 @@
    "file": "UAL/b738-mid.webp",
    "painted_as": "b738",
    "bytes": {
-    "hi": 104342,
-    "mid": 49454,
-    "lo": 23278
+    "hi": 96636,
+    "mid": 46756,
+    "lo": 22268
    }
   },
   {
@@ -2683,9 +2683,9 @@
      "file": "UAL/b752@b753-mid.webp",
      "painted_as": "b753",
      "bytes": {
-      "hi": 102532,
-      "mid": 48850,
-      "lo": 23752
+      "hi": 90148,
+      "mid": 43554,
+      "lo": 22012
      }
     }
    ],
@@ -2700,9 +2700,9 @@
    "file": "UAL/b752-mid.webp",
    "painted_as": "b752",
    "bytes": {
-    "hi": 100042,
-    "mid": 47392,
-    "lo": 23052
+    "hi": 86828,
+    "mid": 41738,
+    "lo": 21030
    }
   },
   {
@@ -2722,9 +2722,9 @@
      "file": "UAL/b763@b764-mid.webp",
      "painted_as": "b764",
      "bytes": {
-      "hi": 112842,
-      "mid": 52990,
-      "lo": 25238
+      "hi": 95986,
+      "mid": 45550,
+      "lo": 22422
      }
     }
    ],
@@ -2739,9 +2739,9 @@
    "file": "UAL/b763-mid.webp",
    "painted_as": "b763",
    "bytes": {
-    "hi": 111434,
-    "mid": 52362,
-    "lo": 24770
+    "hi": 93752,
+    "mid": 44884,
+    "lo": 22120
    }
   },
   {
@@ -2760,9 +2760,9 @@
    "file": "UAL/b772-mid.webp",
    "painted_as": "b772",
    "bytes": {
-    "hi": 92074,
-    "mid": 45228,
-    "lo": 22440
+    "hi": 84970,
+    "mid": 41640,
+    "lo": 20808
    }
   },
   {
@@ -2781,9 +2781,9 @@
    "file": "UAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 389530,
-    "mid": 68700,
-    "lo": 31312
+    "hi": 402876,
+    "mid": 70088,
+    "lo": 31792
    }
   },
   {
@@ -2803,9 +2803,9 @@
      "file": "UAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 235326,
-      "mid": 45776,
-      "lo": 20420
+      "hi": 130270,
+      "mid": 57336,
+      "lo": 27702
      }
     },
     {
@@ -2820,9 +2820,9 @@
      "file": "UAL/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 239978,
-      "mid": 47430,
-      "lo": 20986
+      "hi": 129918,
+      "mid": 58076,
+      "lo": 27380
      }
     }
    ],
@@ -2837,9 +2837,9 @@
    "file": "UAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 225160,
-    "mid": 43518,
-    "lo": 19018
+    "hi": 121506,
+    "mid": 53800,
+    "lo": 25856
    }
   },
   {
@@ -2858,9 +2858,9 @@
    "file": "UAL-G/a319-mid.webp",
    "painted_as": "a319",
    "bytes": {
-    "hi": 104460,
-    "mid": 47618,
-    "lo": 22524
+    "hi": 74728,
+    "mid": 37468,
+    "lo": 19124
    }
   },
   {
@@ -2879,9 +2879,9 @@
    "file": "UAL-G/a320-mid.webp",
    "painted_as": "a320",
    "bytes": {
-    "hi": 98410,
-    "mid": 45170,
-    "lo": 21568
+    "hi": 75180,
+    "mid": 36990,
+    "lo": 18890
    }
   },
   {
@@ -2902,9 +2902,9 @@
      "file": "UAL-G/b738@b39m-mid.webp",
      "painted_as": "b39m",
      "bytes": {
-      "hi": 75072,
-      "mid": 36210,
-      "lo": 17988
+      "hi": 79030,
+      "mid": 38188,
+      "lo": 19180
      }
     }
    ],
@@ -2919,9 +2919,9 @@
    "file": "UAL-G/b738-mid.webp",
    "painted_as": "b738",
    "bytes": {
-    "hi": 73712,
-    "mid": 35648,
-    "lo": 17542
+    "hi": 78102,
+    "mid": 37826,
+    "lo": 18668
    }
   },
   {
@@ -2940,9 +2940,9 @@
    "file": "UAL-G/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 234900,
-    "mid": 55926,
-    "lo": 27476
+    "hi": 246376,
+    "mid": 57908,
+    "lo": 28246
    }
   },
   {
@@ -2961,9 +2961,9 @@
    "file": "UAL-X/crj2-mid.webp",
    "painted_as": "crj2",
    "bytes": {
-    "hi": 99896,
-    "mid": 46464,
-    "lo": 22586
+    "hi": 91416,
+    "mid": 43394,
+    "lo": 21470
    }
   },
   {
@@ -2982,9 +2982,9 @@
    "file": "UAL-X/crj7-mid.webp",
    "painted_as": "crj7",
    "bytes": {
-    "hi": 108110,
-    "mid": 51994,
-    "lo": 24900
+    "hi": 98190,
+    "mid": 45952,
+    "lo": 21770
    }
   },
   {
@@ -3003,9 +3003,9 @@
    "file": "UAL-X/e170-mid.webp",
    "painted_as": "e170",
    "bytes": {
-    "hi": 113290,
-    "mid": 54296,
-    "lo": 25772
+    "hi": 102426,
+    "mid": 49674,
+    "lo": 23922
    }
   },
   {
@@ -3024,9 +3024,9 @@
    "file": "UAL-X/e75l-mid.webp",
    "painted_as": "e75l",
    "bytes": {
-    "hi": 110710,
-    "mid": 53282,
-    "lo": 26054
+    "hi": 106882,
+    "mid": 51634,
+    "lo": 25502
    }
   },
   {
@@ -3659,9 +3659,9 @@
      "file": "_N/b77w@b779-mid.webp",
      "painted_as": "b779",
      "bytes": {
-      "hi": 47202,
-      "mid": 25666,
-      "lo": 15306
+      "hi": 47382,
+      "mid": 25746,
+      "lo": 15264
      }
     }
    ],
@@ -3676,9 +3676,9 @@
    "file": "_N/b77w@b77l-mid.webp",
    "painted_as": "b77l",
    "bytes": {
-    "hi": 48844,
-    "mid": 27008,
-    "lo": 15492
+    "hi": 48906,
+    "mid": 27172,
+    "lo": 15458
    }
   },
   {
