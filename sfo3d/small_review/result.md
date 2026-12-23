@@ -22,7 +22,7 @@ Pairs: [l1_lineup](l1_lineup.jpg) (before, a box ran over the edge line onto the
 - Hold lines known only from `data/sfo_markings.json`, the one at (-859, -372) included, have their boxes. No box where the photograph shows none: holds 0, 1, 12, 50 and 71.
 
 ## 2. Joints between the concrete slabs
-Pairs: [tower](tower.jpg), [sister](sister.jpg)
+Pairs: [turnin](turnin.jpg) (joints at the gates, none on the asphalt), [tower](tower.jpg), [sister](sister.jpg)
 
 - **What:** `tools/markings/apron_slabs.py` holds the outlines of 24 slab areas, read on the photograph and fitted to it (sides moved by 0.6 m in the median, 90 % by less than 1.5 m).
   `tools/markings/build_surface.py` draws concrete with joints inside them and aged asphalt without joints on the rest of the aprons.
