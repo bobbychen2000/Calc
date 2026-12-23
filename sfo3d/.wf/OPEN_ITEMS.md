@@ -67,7 +67,7 @@ and promises is being put together and replaces the short state notes here. The 
 | Shadow repair in a zoom never shown in a picture (before / after) | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: shadows whole in `u3_heli` and `r3_pace` |
 | 10,452 copies, 5 % above the guide | left out | kept on purpose: crash zooms, details and the gear shot stay |
 | The live page still steers push-back and line-up with a swinging tail (the cure works in the film only) | fix round | decide there whether it goes into `js/live/traffic.js` |
-| Closing notes of the film name the aircraft's largest distances from the recording (51 m, 28 m) | done | measured again: 39 m on the roll, 41 m at the start of the push-back; text corrected |
+| Closing notes of the film name the aircraft's largest distances from the recording (51 m, 28 m) | done | the 39 and 41 m of 22 Dec were wrong (`test/dist.mjs` misread the pack, which stores only what changed); script repaired, now 51 m on the roll and 31 m at the start of the push-back, checked by two separate scripts; both notes corrected |
 
 ## Taken over from the two jobs stopped on 23 Dec 03:59Z (flap pictures, cockpit pictures)
 | Item | State | Who, where, why |
@@ -91,3 +91,17 @@ and promises is being put together and replaces the short state notes here. The 
 | 787 paint done twice (`wf/last-models` 85b4e358 and the end of the `wf/scene` job) | done | files of `wf/last-models` kept |
 | Note in the film that a camera rule is waived | left out | the rule is about wheels that stand still in the air, which is right in reality too |
 
+## The one review, first half: take-off film (23 Dec 07:22Z; four reviewers and a sceptic, 33 stills and the whole preview)
+Nothing in the pictures has to be repaired. Event order, runways, flight numbers, local times, weather, gear order, tail colour (hue 211-221, saturation 0.65 and more), hills and sky are right.
+| Item | State | Proof or next step |
+|---|---|---|
+| Speed counter stands still at 106 kt and falls back in mid-roll (`r7_north`, film second 80-82) | done | 89a4579c: the counter follows the reports, smoothed over a second; no fall between second 64 and 106 |
+| Counter up to 19 kt above the reports on the roll | done | same repair |
+| Closing note: 39 m and 41 m instead of 51 m and 31 m | done | 89a4579c |
+| Closing notes break "8 November 2026" and "Not affiliated" over two lines | done | 89a4579c, both films; look at one frame of each note after assembling |
+| China Airlines 777 freighter plain white, 150-500 m from ours (`t1_tower`, `l1_lineup`, `r2_brakes`, `r10_front`) | left out | reads as a white freighter; owner: paint is good enough |
+| Fin of the Japan Airlines 777 has nearly the tone of the sky for 1.5 s (`j1_cross`) | left out | shaded white before bright haze; a change would touch every shot |
+| End wall of the United hangar block without joints (`t1_tower`) | left out | no photograph of that wall |
+| Ragged light strip beside the runway (`l1_lineup`), dark patches on a ramp (`c1_climb`) | left out | small; only if `surface.webp` is opened for something else |
+| Fire boathouse stands in the lagoon without its pier (`c1_climb`, `c3_back`) | left out | the building is real and in its right place, the pier is not in the map data |
+| The 777 rocks its wings by 5-7 degrees in the climb (`c3_back`) | left out | from the swings of the smoothed path; reads as gusts |
