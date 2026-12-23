@@ -55,8 +55,10 @@ ENGINES = {
     'crj2': dict(fans=[dict(eng='CF34-3B1', n=28, dia=1.118, turn=1, R=0.522, duct=-16.95, x=-17.35, x0=-17.05, win=0.05, wall=-17.55, nose=('coniptical', 0.60), hub=0.33, blade='ti', drop=[(3, -17.65, -17.15, 0, 0.62)], line=[(3, -17.65, -16.69, 0.44, 0.64), (20, -17.65, -16.69, 0.44, 0.64)])]),
 }
 # colours of the new parts; 'dark' = drawn with the colour, gloss and metal given here, never with the airline's engine colour
-MATS = {'ti': ((0.25, 0.255, 0.27), 0.40, 0.6), 'cf': ((0.045, 0.047, 0.052), 0.45, 0.0), 'edge': ((0.52, 0.52, 0.51), 0.36, 0.85), 'nose': ((0.10, 0.102, 0.108), 0.45, 0.0), 'mark': ((0.80, 0.80, 0.78), 0.5, 0.0),
-        'liner': ((0.42, 0.425, 0.43), 0.55, 0.0), 'case': ((0.13, 0.13, 0.135), 0.7, 0.0), 'wall': ((0.012, 0.012, 0.013), 0.9, 0.0)}
+# They carry part of the duct's own shade: aircraft further off have no shadow inside the inlet, and with the plain colours of titanium and liner
+# (0.25, 0.42) the inlets of the arrival film's far aircraft looked white [set by eye on the shots p1_tug and last]
+MATS = {'ti': ((0.135, 0.138, 0.147), 0.40, 0.6), 'cf': ((0.045, 0.047, 0.052), 0.45, 0.0), 'edge': ((0.36, 0.36, 0.355), 0.36, 0.85), 'nose': ((0.055, 0.056, 0.060), 0.45, 0.0), 'mark': ((0.62, 0.62, 0.60), 0.5, 0.0),
+        'liner': ((0.17, 0.172, 0.178), 0.6, 0.0), 'case': ((0.07, 0.07, 0.073), 0.7, 0.0), 'wall': ((0.012, 0.012, 0.013), 0.9, 0.0)}
 
 
 # ---------------------------------------------------------------- file
