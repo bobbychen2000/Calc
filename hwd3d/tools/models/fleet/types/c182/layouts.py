@@ -1,8 +1,8 @@
-"""Livery layouts of the C182 (182T): package L's draft for types/c182/layouts.py, pure data in the form of lib/livery.py.
-Own designs of this project [inf: design values, drawn and judged on stand-in outlines]; no factory scheme, operator livery, lettering or number.
+"""Livery layouts of the C182 (182T): pure data in the form of lib/livery.py.
+Own designs of this project [inf: design values]; no factory scheme, operator livery, lettering or number.
 Points are inches in LEVEL axes, FS 0 = lower front face of the firewall, positive aft; WL 0 = main-tyre contact with the airframe level;
 X0, Z0 (m) shift them to the builder's own datum.  Meant for: fuselage, fin, wheel fairings and the fairings of the main legs in livery_side, wings, tailplane and struts in livery_plan, spinner in slot_accent.
-Check again on the real model: gap between the top line and the window sill, the fin's leading edge, and the pants line of "cheatline" (it follows the parked ground, seen in level axes)."""
+Checked on the packed model with the app's paint (3 layouts, 15 palettes): no line cuts a window sill, the lines run cleanly into the fin, the pants line of "cheatline" is level on the parked aircraft (it follows the parked ground, seen in level axes)."""
 # each band is painted over the one before it: two bands that only touch would leave a hairline of the base colour between them
 from lib.livery import Curve, Layer, Layout, Zone
 

@@ -40,8 +40,8 @@ LAYOUTS = {
                   [Layer("ribbon", 1, hi=0, j=0, lo2=-.008), Layer("lower", 0, hi=0, j=2, lo2=0), Layer("pin", 0, lo=-.040, hi=-.027, j=2, lo2=0)]),
         plan=Zone([RAKE], [Layer("ribbon", 0, lo=-.07), Layer("tip", 0, lo=0), Layer("pin", 0, lo=-.105, hi=-.093)])),
     "split": Layout(
-        note="straight two-tone from the spinner to the tail with one ribbon and one pin; fin cap; the wing root ahead of and over the glove in the lower colour up to a pin line",
+        note="straight two-tone from the spinner to the tail with one ribbon and one pin; fin cap; the wing root ahead of and over the glove in the lower colour",
         side=Zone([side((-25, 41.6), (290, 50.4), smooth=False), side((160, 140), (238, 84), (290, 88), smooth=False)],
                   [Layer("ribbon", 0, hi=.055), Layer("lower", 0, hi=0), Layer("pin", 0, lo=-.038, hi=-.026), Layer("tip", 1, lo=0), Layer("ribbon", 1, lo=-.080, hi=-.028)]),
-        plan=Zone([ROOT, CAPS], [Layer("upper", 0, lo=0), Layer("pin", 0, lo=-.038, hi=-.026), Layer("tip", 1, lo=0)], base="lower")),
+        plan=Zone([ROOT, CAPS], [Layer("upper", 0, lo=0), Layer("tip", 1, lo=0)], base="lower")),
 }

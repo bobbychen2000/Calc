@@ -338,9 +338,12 @@ def make_boom(P, ctx, b, C, B, K, G):
     out.add(m, "livery_side").add(B.cap(1), "livery_side")
     t = np.arange(96) / 96                                                                   # the pod's end is closed round the boom: no slit to look into; the plate stands 1 mm out over the edge of the skin
     uv = np.stack([np.full(96, b.x1 - 1e-4), t], 1)
-    out.add(planar_cap((b.surf.P(uv) + 0.001 * b.surf.N(uv)) * [0, 1, 1] + [b.x1 + 0.0003, 0, 0], (1.0, 0, 0)), "livery_side")
-    k = K.metric(lambda R: np.minimum(np.minimum(B.implicit(R), C.implicit(R)), b.implicit(R)))
-    m = K.skin(step=0.20, around=40)["skin"]
+    rim = (b.surf.P(uv) + 0.001 * b.surf.N(uv)) * [0, 1, 1] + [b.x1 + 0.0003, 0, 0]
+    under = b.surf.P(uv - [0.006, 0]) - 0.0015 * b.surf.N(uv - [0.006, 0])                    # its edge is bevelled forward, down under the skin
+    ring = np.stack([np.vstack([under, under[:1]]), np.vstack([rim, rim[:1]])])
+    out.add(planar_cap(rim, (1.0, 0, 0)), "livery_side").add(surface(ring, False, ("from", A([b.x1, 0, 1.40]))), "livery_side")
+    k = K.metric(lambda R: np.minimum(np.minimum(B.implicit(R), C.implicit(R + [0.10, 0, 0])), b.implicit(R)))
+    m = K.skin(step=0.20, around=40)["skin"]                                                 # (it runs on 10 cm under the end of the cowl: cut off at the end itself it left a slit)
     m = cut(K.surf, refine(K.surf, m, [(k, 0.02)], levels=3), lambda R, uv: -(k(R, uv) + 0.004))[0]
     out.add(Mesh(m.V, m.F, m.N), "livery_side")
     m = G.skin(step=0.05, around=56)["skin"]
