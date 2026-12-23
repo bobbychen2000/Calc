@@ -1,0 +1,138 @@
+{
+ "summary": "All eleven items have an outcome: ten are done or confirmed by a picture. The eleventh, film:55, is done without the 8 sub-frames it proposed, because the cause is removed.\n\nThe 777's thrust reversers now open and shut:\n- Two sleeves per engine slide 0.78 m aft and uncover a green ring, dark cast vanes, bright actuators and blocker doors.\n- Size and layout were measured on five photographs of 777s with open sleeves.\n- They open from 1.0 to 2.8 s after touchdown and shut between 60 and 53 kt [inf]. So they slide open in a07_spoilers and stand open in a08_brakes. In a09_tower they are already shut, because the hero leaves the runway at 48 kt.\n\nOn the fan:\n- The gaps between the blades have about twice the light they had.\n- The spinner has its soft sheen, and the bright line round its edge is dimmed.\n- The blades melt into the disc over 0.3 s instead of 0.17 s.\n- The yellow blocks and dotted rims against the sun in b07_sunwheels are gone, apart from a faint line on top of the pylon.\n\nb06_engine and c03_fan were drawn again with true 8 sub-frames at 1920x1080. Blades, lip, seams, inlet ring and bolts are clean at three times enlargement.\n\nLimits:\n- The reversers move only on a 777-300ER near enough to show its close-up detail (high and ultra tiers). On phones and far away they stay shut.\n- I made the green primer slightly less saturated after the last film picture, so that shade is not yet seen in a film frame.\n- I did not run the phone tier in the browser. Its only change is two more part matrices per aircraft.",
+ "items": [
+  {
+   "id": "docs:39",
+   "outcome": "done",
+   "evidence": "New file js/aircraft/detail_reverser.js, state rev 0..1 in js/aircraft/rig.js (REV, reverse()). Measured on Commons 187463572 and 187375613 and three FlightAware photographs: gap 0.74 to 0.81 m, green ring, three actuators per half. Seen in the film: out/film/engine/rev1/a07_spoilers_0036.png (opening), out/film/engine/v4/a07_spoilers_0053.png and v4/a08_brakes_0053.png (open), overview docs/phase4/reverser.jpg. Shut in a09_tower (speed below 53 kt by then), so no cheap far version was built. test_rig.mjs has two new checks (travel, everything inside the cowl when shut, timing). Timing is inf."
+  },
+  {
+   "id": "docs:41",
+   "outcome": "done",
+   "evidence": "Light between the blades raised in fan_ge90_glsl.js. In b06_engine picture 7 the gaps now have 7 to 9 % of the light of the metal strips (12 % near the tips) against 3 to 5 % before (out/film/engine/v4/b06_engine_0007.png against base/). Photographs measured the same way: Commons 44652869 14 to 33 %, 57762173 8 to 68 %, one airliner photo 0 to 34 %, one high-contrast photo 0 to 2 %. I stayed at the lower end so that the gaps do not look foggy."
+  },
+  {
+   "id": "film:52",
+   "outcome": "done",
+   "evidence": "Looked at as 25 consecutive film pictures with 8 sub-frames: out/film/engine/clip/b06_engine.0018-0042.mp4 and out/film/engine/melt_film.png. The old melt took four pictures and looked like a switch. fanShutter() in rig.js now starts earlier, so it runs from picture 26 to 33 (0.3 s). The pattern moves forward until it is gone. Old and new side by side: out/film/engine/melt_before_after.png."
+  },
+  {
+   "id": "film:53",
+   "outcome": "done",
+   "evidence": "With the new cowl and true 8 sub-frames the lower lip is a clean band in c03_fan 0.8 and 1.6 s and in b06_engine 1.7 and 3.0 s (out/film/engine/base and v4, enlarged in out/film/engine/zoom3x.png). At b05_push 2.0 s one or two very faint specks were left before the change. The sun's gloss on the lip now fades where a pixel reaches round its edge. b05_push was not drawn again after that."
+  },
+  {
+   "id": "film:54",
+   "outcome": "done",
+   "evidence": "acRim() in js/shaders/aircraft_real.js: the sun's highlight goes out where a pixel reaches round an edge against the sun. Another team built on it in the same file. Before and after: out/film/engine/base/b07_sunwheels_0030.png against v4/b07_sunwheels_0030.png. The dots on nozzle, belly and lower cowl are gone. A faint broken line is left on top of the pylon. c06_edge at 0.8 and 1.3 s shows no dotted rim (out/film/engine/v2)."
+  },
+  {
+   "id": "film:55",
+   "outcome": "done",
+   "evidence": "Cause: the lip mirrored the glare round the sun although the body hides the sun from it. Fixed in fgLip (fan_ge90_glsl.js). Gone with 4 sub-frames at 1920x1080 (v4/b07_sunwheels_0030.png) and with 8 at 1280x720 (b07n8/b07_sunwheels_0030.png). So b07 does not need 8 sub-frames and shots.json is unchanged. No dashes on the gear door (v2/d02_gear_0036.png) or on the engine (v2/c08_under_0014.png)."
+  },
+  {
+   "id": "film:57",
+   "outcome": "done",
+   "evidence": "The spinner is satin black with a broad soft sheen: about twice as light at 0.6 of its radius as at 0.9, as on three photographs (1.6 to 2 times), and lighter on the side of the sky. out/film/engine/v4/b06_engine_0007.png against base/b06_engine_0007.png."
+  },
+  {
+   "id": "film:58",
+   "outcome": "done",
+   "evidence": "Three times enlargement of the 1920x1080 pictures with 8 sub-frames: out/film/engine/zoom3x.png. No stairs on cowl, wing or lip against the sky. The hatching came from the bright front edge of the ring behind the spinner, which none of the photographs shows; it is dimmed and only a trace is left in the shade."
+  },
+  {
+   "id": "film:121",
+   "outcome": "done",
+   "evidence": "Seen from ahead and below on both sides: out/film/engine/port_inlet_and_starboard.png (drawn in node). No loose box; port and starboard are mirror images. The inlets themselves are being rebuilt by another team (detail_belly.js)."
+  },
+  {
+   "id": "talk:162",
+   "outcome": "done",
+   "evidence": "Judged in b06_engine and c03_fan at 1920x1080 against Commons 44652869 and 57762173: satin lip with its two riveted seams, lining, dark ring with screws, and the spinner bolts in groups of three all look right and are clean (out/film/engine/v4). The only fault found was the bright line round the spinner, now dimmed. This is my own look, not that of an independent critic."
+  },
+  {
+   "id": "film:2",
+   "outcome": "done",
+   "evidence": "Both shots drawn again with true 8 sub-frames: 60 to 91 s per picture instead of 12 to 14 s, 1280x720 in out/film/engine/base and v2, 1920x1080 in v4. Blades, lip and outline are clean. The setting n = 8 stays."
+  }
+ ],
+ "new_items": [
+  "c03_fan, 1.6 s: a thin dotted line runs along the lower edge of the outboard slats (js/aircraft/detail_wing.js); also in the picture from before today's changes.",
+  "c03_fan, 1.6 s: small ragged bump with a grey-green patch where the pylon meets the wing, on its outline against the sky (pylon() and UNDER in js/aircraft/detail_engine.js, or the wing).",
+  "All five photographs from the side show a thin dark slot low on the front of the cowl, about 0.8 m long and 0.1 m high, 0.5 to 1.25 m behind the inlet, about 29 deg from the bottom. Ours has none; it would show in c03_fan and b06_engine.",
+  "The inlet may be turned slightly inward: measured from the side, the lip seems about 0.2 m farther aft on its outboard side than on its inboard side. Five photographs, my reading, not checked.",
+  "The strake on the inboard side of the cowl looks about 1.25 m long on two photographs, ours is 1.02 m.",
+  "d02_gear at 1.5 s: the open belly doors have visible flat facets along their free edge.",
+  "Commons and its picture server refuse requests often from this machine; ask one picture at a time and use the thumb.wikimedia.org address without its query string."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_reverser.js",
+  "/home/user/calc-fix/sha3d/js/aircraft/detail_engine.js",
+  "/home/user/calc-fix/sha3d/js/aircraft/fan_ge90_glsl.js",
+  "/home/user/calc-fix/sha3d/docs/phase4/moving_parts.md",
+  "/home/user/calc-fix/sha3d/docs/phase4/reverser.jpg"
+ ],
+ "edits_in_files_of_others": [
+  "js/aircraft/rig.js: part names 'sleeve' and 'cascade' at the end of NAMES; REV and reverse(); rev in STILL, motionOf and rigPose; fanShutter() melts from a step of 0.16 instead of 0.30",
+  "js/live/aircraft.js: rev added to the number in rigStep that tells whether anything has moved",
+  "js/shaders/aircraft_real.js: acRim() and its use in shadeSkin and in the main path; another team has since limited it to the high and ultra tiers and built on it",
+  "tools/aircraft/test_rig.mjs: two new checks for the thrust reversers; the joint check accepts part numbers; the film fan check follows the new melt"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/docs/phase4/reverser.jpg",
+   "shows": "Sleeves shut and open in node, then open in a07_spoilers and a08_brakes"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/v4/a08_brakes_0053.png",
+   "shows": "a08_brakes at 2.2 s, 1920x1080: dark gap of the open sleeves on both engines"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/v4/a07_spoilers_0053.png",
+   "shows": "a07_spoilers at 2.2 s, 1920x1080: green ring in the gap on both engines, spoilers up"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/v4/b06_engine_0007.png",
+   "shows": "b06_engine at 0.3 s, 1920x1080, 8 sub-frames: lighter gaps, sheen of the spinner, clean lip and bolts"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/v4/c03_fan_0038.png",
+   "shows": "c03_fan at 1.6 s, 1920x1080, 8 sub-frames: lip and disc at take-off thrust"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/v4/b07_sunwheels_0030.png",
+   "shows": "b07_sunwheels at 1.25 s, 1920x1080, 4 sub-frames: no yellow blocks, no dotted lower rim"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/base/b07_sunwheels_0030.png",
+   "shows": "The same instant before, with the dots"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/melt_film.png",
+   "shows": "Pictures 24 to 39 of b06_engine one after the other: the blades melt into the disc"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/melt_before_after.png",
+   "shows": "The melt before (A) and now (B), pictures 24 to 35, from the shader run on the processor"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/zoom3x.png",
+   "shows": "Three times enlargement of spinner edge, blades, cowl against the sky and lower lip"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/engine/port_inlet_and_starboard.png",
+   "shows": "Port and starboard air inlet of the belly fairing, no loose box"
+  }
+ ],
+ "checks": [
+  "node tools/aircraft/test_rig.mjs: all passed, after the last change",
+  "node tools/aircraft/check_glsl.mjs: all shaders ok, after the last change",
+  "node tools/film/test_film.mjs: all passed",
+  "node tools/sim/build_days.mjs --check: every day file is current; js/sim, fit.js, types.js, geo.js and js/env/wx untouched",
+  "node tools/aircraft/test_flaps, test_tips, test_wing_stretch, test_skin_shape: no failures (run before the last small changes to the fan and the primer colour)",
+  "36 film stills in five runs and one clip of 25 pictures, no page errors, GL error 0",
+  "Not run: the phone tier in the browser, a picture of the last primer colour in the film, build_artifact (no built artifact in out/artifact to check)"
+ ],
+ "for_others": "San Francisco and Hayward use the same 777 model. They can take:\n- js/aircraft/detail_reverser.js, the open reverser. It needs detail_kit.js, detail_mats.js and ENG_77W / cowlR from stretch.js, plus the small changes in detail_engine.js that give the rear cowl, nozzle lip and duct wall the part number 'sleeve'.\n- From js/aircraft/rig.js: REV, reverse(), the two part names and the line in rigPose. Any touchdown time and ground speed can drive it.\n- js/aircraft/fan_ge90_glsl.js: lighter gaps, spinner sheen, and a lip without glare against the sun.\n- acRim() in js/shaders/aircraft_real.js, against dotted rims when the sun stands behind the aircraft.\nThe measurements and photo numbers are in docs/phase4/moving_parts.md, section \"Thrust reversers\"."
+}

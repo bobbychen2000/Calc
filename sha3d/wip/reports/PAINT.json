@@ -1,0 +1,172 @@
+{
+ "summary": "All 14 items have an outcome: 13 are done. One, film:92 (sunlit side too evenly lit), is left out after comparing it with a photograph.\n\n**What changed on the 777**\n- The rear door is whole and the stepped patches on the tail cone are gone.\n- The belly has plates, small doors, dirt and screws.\n- The hatches under the wing are faint and no two are alike.\n- Rivet rows and a slight bulge of the sheet show within a few metres.\n- The clear coat lies on paint only, and the fin keeps its colours against the light.\n- The dots of light along the belly at sunset are down to a trace that shows only when enlarged.\n- The far picture has the same window groups as the close one.\n- Joints and window edges do not flicker.\n\n**How it was checked.** The browser queue took about 1 h 25 min to reach my run, so I judged most changes off screen. That tool replays captured film stills with the real shader in about 3 seconds. The nine final app stills look the same as those replays. One constant changed after them (the slit in the fin, `aft > 63.1` instead of `63.6`); I checked that one off screen only.\n\n**For the join with the fin repair**\n- My six files merged with the `merge_fin` tree (as of 04:24) without a conflict, and `test_skin` passed there. `test_skin_shape` passed there too, on a slightly earlier version of my files.\n- The skin picture has to be the one made from both layouts. It is ready in `out/film/paint/merged_with_fin` (`b77w-skin.webp` and `.js`). To make it again: `python3 tools/liveries/skin.py CES b77w`, about 3 minutes.\n- I have not seen a picture of the merged fin.\n\n**Two teams in one file.** The gear, lamp and engine-rim teams also edited `js/shaders/aircraft_real.js` during this work. One of those edits plus my own reordering broke the phone version of the shader for a few minutes. I repaired it, and `check_glsl` now compiles that version as well.",
+ "items": [
+  {
+   "id": "film:66",
+   "outcome": "done",
+   "evidence": "It was not in the paint. js/live/skin.js gave some triangles of the body to the tailplane or to no part at all, so the coarse livery picture showed through. The rule is now by the leading edge of the tailplane and the measured width of the tail cone. Pictures: a1/b08_fin_0010.png (app), proof/b08_door_tailcone.png (before over after). A new check in test_skin.mjs goes triangle by triangle: the old code fails it with 31 of 188, the new one has 0."
+  },
+  {
+   "id": "film:89",
+   "outcome": "done",
+   "evidence": "The shader draws two rows of rivets beside each joint, one along every frame and stringer, and screws on the fairing under the wing. The sheet is pulled in along the rivets and bulges between them. Picture: proof/close_rivets_before_after.png, from about 5 m. At the distance of b05_push and c11_face single rivets are smaller than a pixel, as on photograph 41141816."
+  },
+  {
+   "id": "film:90",
+   "outcome": "done",
+   "evidence": "The black circles in even rows are now faint flush ovals with irregular spacing, some left out, each with its own smudge, after photographs of 777s from below. Pictures: a1/d02_gear_0053.png (app), proof/d02_hatches.png (before over after)."
+  },
+  {
+   "id": "film:92",
+   "outcome": "left_out",
+   "evidence": "Not changed on purpose. I compared the brightness from crown to belly in b05_push with photograph 41141816 (another 777-300ER in low sun). Ours falls off later because the film's sun stands about 2 degrees up, so the brightest place is the vertical side. Adding shade would be invented. The lower mirror share of the coat does give the crown a little more gradient. Noted in skin.md under known limits."
+  },
+  {
+   "id": "film:94",
+   "outcome": "done",
+   "evidence": "Three film frames in a row with 4 sub-frames were compared with 20 sub-frames for b08_fin, b05_push, c11_face, a08_brakes and c03_fan. Inside the paint (measured on b08, b05 and c11) 99 of 100 pixels are within 3 levels of 255 and 999 of 1000 within about 8. In the error pictures I looked at (b08, b05, c03) larger errors lie nearly all on outlines of the model. The one real fault was the slit ahead of the rudder, a row of light dots across the swallow; it is gone (proof/d01_fin_slit.png). a01, b03 and b07 were not measured."
+  },
+  {
+   "id": "film:95",
+   "outcome": "done",
+   "evidence": "The far livery now has the airline's own window groups (tools/liveries/bake.py own_windows reads them from the skin file), and the close skin stays on down to 2.5 pixels per metre instead of 5. When it comes off, the white of the livery is darkened to match, so the brightness should not jump; I did not look at a clip of the change-over. Picture: proof/far_windows_old_new_skin.png (old livery, new livery, skin)."
+  },
+  {
+   "id": "film:107",
+   "outcome": "done",
+   "evidence": "Still there in c12_rotate at the start of today. Two causes, both on a strip narrower than a pixel: the rough highlight of the paint seen towards the sun, and the horizon mirrored in the clear coat. Off screen the bright dots fell from 868 to 356; in the app still a faint trace is left, seen only when enlarged. Pictures: proof/c12_glints.png, a1/c12_rotate_0082.png. d01 showed no such line; d03 was looked at off screen only."
+  },
+  {
+   "id": "film:246",
+   "outcome": "done",
+   "evidence": "Judged again: it was too smooth. New are irregular plates, each a little brighter or darker, small doors, groups of holes, a brown trail behind the air-conditioning outlet, dirt drawn out from the joints, and screws. Pictures: a1/c05_belly_0012.png (app), proof/c05_belly.png (before over after)."
+  },
+  {
+   "id": "talk:29",
+   "outcome": "done",
+   "evidence": "Bare metal has no clear coat in the general branch either, on every tier. The sun highlight fades with smoothstep(0.02, 0.12, NoV) on the high and ultra tiers. Tried on b05, b08, c11, c12 and d01; test_skin.mjs checks that both are there."
+  },
+  {
+   "id": "talk:30",
+   "outcome": "done",
+   "evidence": "Decided for 4.6. The farthest plate of the fairing lies 4.29 from the middle of the body, so 4.6 and 4.9 give the same picture. A check in test_skin.mjs holds this; the belly was looked at in d02_gear (app) and c08_under (off screen)."
+  },
+  {
+   "id": "docs:46",
+   "outcome": "done",
+   "evidence": "Same fault and repair as film:107. The line in docs/phase4/moving_parts.md is updated. Phones keep the old look on purpose, so that their shader does not get slower."
+  },
+  {
+   "id": "docs:53",
+   "outcome": "done",
+   "evidence": "Same work as film:89. The limit in docs/phase4/skin.md now says only that rivets have no height, which matters closer than about 1 m."
+  },
+  {
+   "id": "docs:57",
+   "outcome": "done",
+   "evidence": "Same work as film:95. The three sizes of the China Eastern 777 livery are baked again with the right window groups, so phones get them too; manifest.js is brought up to date."
+  },
+  {
+   "id": "sfo:43",
+   "outcome": "done",
+   "evidence": "No fin burns out in b08_fin, d01_gold or c12_rotate. In a harder test, looking along the fin 9 and 16 degrees off the sun, the whole fin took the colour of the sky and the swallow vanished. The mirror share is now limited to about 40 percent and the swallow stays visible: proof/fin_grazing.png. The idea is from sfo3d@45fdb97c and is named in the code."
+  }
+ ],
+ "new_items": [
+  "The white of the 777's close skin (0.745) is about a fifth darker than the white of the other airliners' liveries (about 0.92), so white neighbours at the gate look brighter than the hero. Decide on one value.",
+  "The livery of the China Eastern 777 has no door frames and no grey wing. When the skin comes off below 2.5 pixels per metre, both vanish.",
+  "The fillet at the foot of the fin's leading edge shows a bright, torn triangle in b08_fin (geometry, tail team).",
+  "After joining the fin repair, look at b08_fin and d01_gold once with the merged skin picture; nobody has seen that combination yet."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/js/live/skin.js",
+  "/home/user/calc-fix/sha3d/js/shaders/aircraft_real.js",
+  "/home/user/calc-fix/sha3d/tools/liveries/skin.py",
+  "/home/user/calc-fix/sha3d/tools/liveries/skins/CES_b77w.py",
+  "/home/user/calc-fix/sha3d/tools/liveries/test_skin.mjs",
+  "/home/user/calc-fix/sha3d/data/liveries/CES/b77w-skin.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/CES/b77w-hi.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/CES/b77w-mid.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/CES/b77w-lo.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/CES/part.json",
+  "/home/user/calc-fix/sha3d/docs/phase4/skin.md"
+ ],
+ "edits_in_files_of_others": [
+  "tools/liveries/bake.py: paint_one() calls the new own_windows(), which takes the window rows from the file of the skin (another team edits this file too)",
+  "data/liveries/manifest.js: written again with tools/liveries/merge.py; for my part only the three file sizes of the China Eastern 777 changed",
+  "tools/aircraft/check_glsl.mjs: also compiles the aircraft shader of the phone tiers ('acr_low')",
+  "docs/phase4/moving_parts.md: the sentence about the line of glints",
+  "docs/phase4/liveries.md: one sentence about own_windows"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/a1/b08_fin_0010.png",
+   "shows": "App still: whole rear door, clean tail cone, no dotted line across the swallow"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/a1/c05_belly_0012.png",
+   "shows": "App still: belly between the main wheels with plates, doors, dirt and screws"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/a1/d02_gear_0053.png",
+   "shows": "App still: faint, irregular hatches under the wing and a belly with plates"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/a1/b05_push_0029.png",
+   "shows": "App still: nose in the last sun"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/a1/c11_face_0007.png",
+   "shows": "App still: face of the aircraft, no bright dots round the nose"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/a1/c12_rotate_0082.png",
+   "shows": "App still: against the sun, the line of glints along the belly nearly gone"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/b08_door_tailcone.png",
+   "shows": "Off screen, before over after: rear door and tail cone"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/c05_belly.png",
+   "shows": "Off screen, before over after: belly at 1920 wide"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/d02_hatches.png",
+   "shows": "Off screen, before over after: hatches under the wing"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/close_rivets_before_after.png",
+   "shows": "Off screen, before over after: the side of the body from about 5 m, rivets and bulging sheet"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/c12_glints.png",
+   "shows": "Off screen on black, before over after: bright dots along belly and cowl"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/fin_grazing.png",
+   "shows": "Off screen, before over after: fin seen almost along its face towards the sun"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/d01_fin_slit.png",
+   "shows": "Off screen, before over after: the slit ahead of the rudder in d01_gold"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/paint/proof/far_windows_old_new_skin.png",
+   "shows": "5 pixels per metre: old livery, new livery, close skin, one above the other"
+  }
+ ],
+ "checks": [
+  "node tools/liveries/test_skin.mjs: all ok, with five new checks (rear body and door, limit of the belly, gloss, windows far away and rivets at the doors, worn / far / none)",
+  "node tools/aircraft/test_skin_shape.mjs: all passed",
+  "node tools/aircraft/check_glsl.mjs: all ok, phone version of the aircraft shader included",
+  "node tools/film/test_film.mjs: all passed",
+  "node tools/sim/build_days.mjs --check: every day file is current; git shows no change in js/sim, js/geo.js, js/aircraft/fit.js, js/aircraft/types.js or js/env/wx",
+  "node tools/liveries/test_liveries.mjs: ok; python3 tools/liveries/check.py CES: ok",
+  "python3 tools/liveries/skin.py CES b77w --check: the same bytes",
+  "Nine app stills from a frozen copy: no page error, no GL error",
+  "Merged with merge_fin (state of 04:24): no conflict in six files, test_skin and check_glsl ok on the merged tree; test_skin_shape passed there on a slightly earlier version of my files",
+  "Processor time, aircraft alone, software graphics: phone tiers the same within the noise; high tiers 3 to 6 percent more for the aircraft's own pixels where it fills a third of the picture"
+ ],
+ "for_others": "**San Francisco and Hayward** can take these pieces, all in sha3d:\n- `js/shaders/aircraft_real.js`, `lobeView()` and `sliver()`: they stop the rows of bright dots along belly and cowls when the sun stands behind an aircraft. The same file limits the mirror share of the coat, with your own `PAINT_F_MAX` idea at a milder value.\n- `js/shaders/aircraft_real.js`, `skRow()` and `skRivets()`: rivet rows from the distance picture alone; `skPillow()`: the bulge of the sheet between frames.\n- `tools/liveries/bake.py`, `own_windows()`: the same window groups near and far.\n- `tools/liveries/skins/CES_b77w.py`, `belly()`: plates and dirt of a 777 underside.\n\n**Every team here:** `out/film/paint/redraw.py` with `rd.sh` and `go.sh` draws the hero aircraft of a captured film still again with the shader of the working tree in about 3 seconds, without a browser. `cap.mjs` (in `out/film/paint/f0/sha3d/tools/film`) makes the captures; 17 stills are in `out/film/paint/b0`. It draws the aircraft and the sky only, not the ground or the wheels and fans."
+}

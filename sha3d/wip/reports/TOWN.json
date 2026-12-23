@@ -1,0 +1,177 @@
+{
+ "summary": "All 11 items are done, but one only in part: the teeth on the cars in a02 are smaller, not gone. Terminal 1 is rebuilt after photo 02, with a flat hall, sloping white ends, a white fascia and red letters. The roofs, canopies, hangars and houses have real variety, and the red obstruction lamps burn from 4 deg of the sun downwards. Near trees have volume, cars no longer double in fast time, and terminals and piers take sky light from the ground beside them.\n\nWhat the lead should know:\n- a02 now has 8 sub-frames in shots.json, about 38 s a frame instead of 24. That is roughly 21 minutes more for the shot.\n- The motion filter in js/film/post.js now smears ways of 2 to 8 pixels over up to one pixel more. This touches every shot with slow motion; the 777 in a05 is still sharp.\n- The sky shade works, but in b03 it changes nothing (1 of 255 at most), because that stand is about 35 m from the wall. It shows at the foot of the walls.\n- The near trees are in no film shot: no tree comes closer than 249 m to a camera there. They matter in the app.\n- In c07 the sunset outshines the red lamps, and in a09 it is afternoon and they are off.\n- The low tier has fewer triangles than before (32,327, was 32,757).\n\nI changed nothing in the files that must stay the same, and committed nothing.",
+ "items": [
+  {
+   "id": "docs:213",
+   "outcome": "done",
+   "evidence": "The dome is gone. Read off photo 02 with a camera model (tools/buildings/photo02.py; check: tower top 44.7 m against 44.5 m in the AIP): glass front z 200-284, white fascia to 25.5 m, flat top, two sloping white ends, red letters in Chinese and English over the fascia. Stills out/film/town/a1/d03_airport_0072.png and a1/b01_turns_0029.png; the hall has its own check in tools/buildings/test_buildings3d.mjs. All sizes are marked inf."
+  },
+  {
+   "id": "docs:215",
+   "outcome": "done",
+   "evidence": "T1 has sloping ends, seven roof buildings, 13 bridge heads, vehicles under its open front and struts under its canopies. T2 has louvre boxes, rows of roof lights and two rows of winged entrance canopies; its car parks are 10 m high (were 18, although the departure road runs over them). The main hall of T2 keeps its flat roof with a deep edge: photos 08 and 11 show a straight edge and no open photo shows the ends well enough. Seen in a1/a09_tower_0000.png, a3/a09_tower_0000.png and bench pictures t1near.png, t2a.png, t2land.png."
+  },
+  {
+   "id": "docs:264",
+   "outcome": "done",
+   "evidence": "New js/live/obstruction_lights.js: 83 lamps at the airport (4 on the control tower), 22 in the town near it, 12,736 beyond, flashing ones from 45 m up. On from 4 deg of the sun downwards or below 5 km visibility, quality medium and up. Red points on the tower head and the blocks behind it in a1/d03_airport_0072.png. Not visible in c07 (the sunset sky outshines them) or a09 (afternoon, lamps off). Strength and most places are inf."
+  },
+  {
+   "id": "docs:14",
+   "outcome": "done",
+   "evidence": "Trees close to the camera (within 60 m on high, 75 m on ultra) are drawn with volume: treeN in js/world/surroundings.js and js/shaders/surroundings.js. Seen in the bench picture n.png and checked in tools/terrain/test_surroundings.mjs. It does not show in the film, where no tree is closer than 249 m to a camera."
+  },
+  {
+   "id": "docs:3",
+   "outcome": "done",
+   "evidence": "A net on the ground within 44 m of terminals, piers and hangars takes away the sky light they hide (skyLoss in js/world/buildings3d.js, drawn by js/live/terminals.js, high and ultra); the test compares it with the formula for a long wall. Still pairs with and without it at the T2 pier, out/film/town/a4_1.0 and a4_0.30: in evening shade the affected strip along the wall is about 14 % darker (median), by day about 4 %. It covers under 0.5 % of those pictures. In b03 the difference is 1 of 255 at most. Vehicles, aircraft and walls still see the whole sky."
+  },
+  {
+   "id": "film:139",
+   "outcome": "done",
+   "evidence": "In fast time a car is drawn only if it moves little enough during the exposure (steady() in js/world/surroundings.js; the exposure comes from js/live/surroundings.js). Test: cars at 22 m/s in a picture every 8 s are gone, b01 keeps its cars. a1/b04_hours_0110.png shows no doubles."
+  },
+  {
+   "id": "film:140",
+   "outcome": "done",
+   "evidence": "Improved, not gone. 8 sub-frames alone changed almost nothing (a1n4 against a1n8, a02 at 0.4 s, 1920x1080). Part of the cause was the motion filter, which took each sub-frame's offset back along the motion and lost the pixel's own width. I corrected that in js/film/post.js and gave a02 8 sub-frames. The pixel-to-pixel saw, as a share of all gradients around the cars, went from 0.452 (4) over 0.433 (8) to 0.403 (8 with the correction), a3/a02_airport_0010.png. On synthetic moving bars and boxes the error falls by 7 % with 4 sub-frames and 19 % with 8. What is left at the cars' ends is at least partly real shape: a car there is 12 pixels long and its dark windscreen 1 to 2 pixels wide."
+  },
+  {
+   "id": "film:153",
+   "outcome": "done",
+   "evidence": "T1 now has depth, an upper storey and strips of glass; the houses behind have several facade kinds. The hangars were still smooth walls and got panels, door leaves with windows, rain marks and a strip of daylight panes today. a1/b01_turns_0029.png, a1/b03_bridge_0036.png, a1/b04_hours_0110.png, a1/a05_flare_0036.png; the hangars are only on bench pictures han1.png and han2.png."
+  },
+  {
+   "id": "film:154",
+   "outcome": "done",
+   "evidence": "a3/a09_tower_0000.png: the pier roof has sheets, joints, gutters, plant boxes, pipes, hatches and an upper storey; the rings and speckled shadow edges of my first version are gone. The concrete carries slab tones, stains, markings, stand signs and vehicles from other teams' work. The far remote stands on the right are still mostly empty."
+  },
+  {
+   "id": "film:167",
+   "outcome": "done",
+   "evidence": "New kinds of buildings (round towers, building sites, courtyard blocks), 11 cranes near the airport, roof signs, tanks, solar heaters, blue sheds, patched roofs, stains, blinds and more spread in height and colour, all below the obstacle surfaces (tested). a3/a02_airport_0010.png (crane, blue roofs, courtyard blocks), a1/a09_tower_0043.png (signs, round tower), a1/c07_tower_0053.png (crane against the sunset). On the way I found that 119 of 134 raised outlines from the map had no roof; that is fixed."
+  },
+  {
+   "id": "film:168",
+   "outcome": "done",
+   "evidence": "a1/d04_window_0012.png: the houses by the river have facades with balconies, stair strips, roof clutter and different tones; detail holds out further when the lens is long. The water beside them is still pale and blotchy (see new items)."
+  }
+ ],
+ "new_items": [
+  "a02: small teeth remain on the 12-pixel cars. 4 or 8 samples per pixel are the limit; the next step would be 4x MSAA for that shot (the recorder switches it off when a shot has more than 2 sub-frames), at a cost I have not measured.",
+  "d04: the river shows pale blotchy water beside the houses (ground and water, not my part).",
+  "The belly and rear fuselage of the 777 look speckled in low sun at the stand (out/film/town/a4_0.30/sky1_0005.png, 16:41). Probably noise of the soft shadows; look again after the shadow work of the other tree is joined.",
+  "The apron east of T1 in a09 still has few aircraft and vehicles on its far remote stands.",
+  "The real T1 concourse and annex reach about 65 m further south than the map outline we build from (photo 02). Not changed.",
+  "The map's departure viaduct (drawn at 11 m) runs through the outline of the T1 land-side block, and ground roads run under the dark glass building osm:way/590426959.",
+  "The sky shade acts on the ground only; vehicles, aircraft and walls beside a pier still get the light of the whole sky.",
+  "Hangars carry no airline name or emblem; no open photograph was read for it."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/js/world/buildings3d.js",
+  "/home/user/calc-fix/sha3d/js/live/terminals.js",
+  "/home/user/calc-fix/sha3d/js/live/obstruction_lights.js",
+  "/home/user/calc-fix/sha3d/js/live/surroundings.js",
+  "/home/user/calc-fix/sha3d/js/world/surroundings.js",
+  "/home/user/calc-fix/sha3d/js/world/surroundings_plan.js",
+  "/home/user/calc-fix/sha3d/js/world/surroundings_build.js",
+  "/home/user/calc-fix/sha3d/js/world/surroundings_poly.js",
+  "/home/user/calc-fix/sha3d/js/shaders/surroundings.js",
+  "/home/user/calc-fix/sha3d/tools/buildings/build_buildings3d.py",
+  "/home/user/calc-fix/sha3d/tools/buildings/photo02.py",
+  "/home/user/calc-fix/sha3d/tools/buildings/test_buildings3d.mjs",
+  "/home/user/calc-fix/sha3d/data/sha_buildings3d.json",
+  "/home/user/calc-fix/sha3d/data/sha_buildings3d.js",
+  "/home/user/calc-fix/sha3d/tools/terrain/test_surroundings.mjs",
+  "/home/user/calc-fix/sha3d/tools/common/glsl.mjs",
+  "/home/user/calc-fix/sha3d/docs/phase2/buildings.md",
+  "/home/user/calc-fix/sha3d/docs/phase5/surroundings.md"
+ ],
+ "edits_in_files_of_others": [
+  "js/shaders/objects.js: under SHA_FACADE (high and ultra) thin lines count by their share of the pixel, flat roofs (5) get sheets, joints and stains, cladding (4) and hangar doors (13) get panels and windows; new materials 18, 19, 20",
+  "js/film/post.js: one formula in VEL_FS (extra smear from 2 pixels of way, fully from 4; was 3 and 8) and its comment",
+  "tools/film/shots.json: a02_airport has \"render\":{\"n\":8}",
+  "tools/film/test_film.mjs: one check for that formula",
+  "js/live/entry.js: one import line for obstruction_lights.js",
+  "js/env/state.js: one comment at OBSTRUCTION_ON_FC",
+  "docs/phase5/light.md: a paragraph on the motion blur in section 7, a line on the sky shade in section 11",
+  "docs/phase5/lights.md: one line on the obstruction lamps",
+  "CLAUDE.md of sha3d: one line in \"Phase 3 in short\"",
+  "data/sha_buildings3d.json also carries a new input hash of js/live/caac_markings.js, which another team changed"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a3/a02_airport_0010.png",
+   "shows": "a02 at 0.4 s, 1920x1080, 8 sub-frames and corrected motion filter: town, crane, cars"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a3/a09_tower_0000.png",
+   "shows": "a09, first frame, 1920x1080: final pier roof of T1 and the apron"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a3/a05_flare_0036.png",
+   "shows": "a05 at 1920x1080 with the corrected filter: the 777 stays sharp, houses streak behind it"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/d03_airport_0072.png",
+   "shows": "d03: T1 with flat hall and sloping ends, red lamps on the tower and the blocks behind"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/b01_turns_0029.png",
+   "shows": "b01: T1 across the field"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/b03_bridge_0036.png",
+   "shows": "b03: buildings behind the apron"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/b04_hours_0110.png",
+   "shows": "b04 at sunset: varied houses, no doubled cars"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/a09_tower_0043.png",
+   "shows": "a09 zoomed: signs and a round tower"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/c07_tower_0053.png",
+   "shows": "c07: crane and skyline against the sunset"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a1/d04_window_0012.png",
+   "shows": "d04: houses near the river; the water is still blotchy"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a4_1.0/sky1_0005.png",
+   "shows": "T2 pier in evening shade without the sky shade"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/town/a4_0.30/sky1_0005.png",
+   "shows": "the same with the sky shade: darker strip at the foot of the wall"
+  },
+  {
+   "path": "/tmp/claude-0/-home-user-Calc/cb074753-b403-5e5e-9177-97bfce1ffb76/scratchpad/town/z4.png",
+   "shows": "cars in a02 four times enlarged, 8 sub-frames: old filter left, corrected right; small difference"
+  },
+  {
+   "path": "/tmp/claude-0/-home-user-Calc/cb074753-b403-5e5e-9177-97bfce1ffb76/scratchpad/town/han2.png",
+   "shows": "bench picture (no browser, no shadows): the two east hangars with doors, windows and panels"
+  },
+  {
+   "path": "/tmp/claude-0/-home-user-Calc/cb074753-b403-5e5e-9177-97bfce1ffb76/scratchpad/town/n.png",
+   "shows": "bench picture: near trees with volume"
+  }
+ ],
+ "checks": [
+  "node tools/buildings/test_buildings3d.mjs: all checks passed",
+  "node tools/terrain/test_surroundings.mjs: all passed (32)",
+  "node tools/aircraft/check_glsl.mjs: every shader ok",
+  "node tools/film/test_film.mjs: all passed, with the new check of the motion filter",
+  "node tools/film/check.mjs tools/film/shots.json: no faults",
+  "node tools/sim/build_days.mjs --check: every day file is current",
+  "git status of js/sim, js/aircraft/fit.js, js/aircraft/types.js, js/geo.js, js/env/wx: nothing changed",
+  "Film stills at 04:46-04:53, 05:13-05:17 and up to 05:22 UTC: no page warnings seen, GL error 0 in every run",
+  "node tools/live/build_artifact.mjs built without a fault earlier in the work; not run again after the last edits to objects.js and post.js",
+  "Not tested on a phone; the low tier was checked by triangle count only (32,327, was 32,757)"
+ ],
+ "for_others": "- js/live/obstruction_lights.js: red lamps on towers, masts, cranes and high buildings, with day/night and visibility rules.\n- js/film/post.js, VEL_FS: the corrected smear, if they use the same film recorder; one formula.\n- js/world/surroundings_poly.js, cap(): roofs of raised map outlines were missing because earcut got nested arrays. Check this first if the file was taken over.\n- js/world/surroundings.js, steady(): no doubled cars in fast time.\n- js/world/surroundings.js nearTree() with TREEN_VS/TREEN_FS in js/shaders/surroundings.js: trees with volume close by.\n- js/world/buildings3d.js skyLoss() with the program skyloss in js/live/terminals.js: ground beside terminals gets less sky light.\n- js/world/surroundings_plan.js vary() and the kits round, site and block, and glyph() signs in js/shaders/surroundings.js: a less uniform town. The Chinese signs and house styles need local ones.\n- js/shaders/objects.js, gridAA under SHA_FACADE: distant window bands stay dark instead of turning grey; also the hangar walls and doors (materials 4 and 13).\n- tools/common/glsl.mjs: compiles shaders in node tests with glslangValidator."
+}

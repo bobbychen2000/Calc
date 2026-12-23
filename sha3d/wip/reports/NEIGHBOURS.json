@@ -1,0 +1,131 @@
+{
+ "summary": "All four items are done. The seven airliner models that stand beside the 777 in the film now come from newer files of our own (data/models/*-2.sfom): round cowls on the A320 family, 737, A330 and A350, and a new 787. The old files stay as a fall-back. Each engine gets its own number of blades, and Rolls-Royce and GEnx fans are mirrored. The red beacons sit on the skin. The 787 liveries of five airlines (Shanghai, Hainan, Juneyao, Japan Airlines, All Nippon) are painted again for the new texture layout. The new test passes 62 of 62.\n\nOnly the high and ultra tiers load the new files. Phones, the medium tier and the version for Claude keep the old ones, so nothing gets heavier there. That also means that on a phone the fans still show the old blade numbers. The build for Claude is 18.6 MB.\n\nLimits:\n- The nacelle of the A320neo, A321neo and C919 is still that of the older A320. The blade number is right, but the fan is too small.\n- Several engine choices by airline, and several directions of rotation, are assumed. They are marked inf in docs/phase4/neighbours.md.\n- In the b02_stop still I looked at, the C919 is hidden behind the ground equipment.\n\nOnce I stopped my own livery run with a pkill on the pattern 'tools/liveries/bake.py'. Another team's livery bake running at that moment would have been stopped too. I saw no other bake running and no foreign changes in data/liveries just afterwards.",
+ "items": [
+  {
+   "id": "sfo:16",
+   "outcome": "done",
+   "evidence": "The new 787 (copy of sfo3d@96c73c63) is in as data/models/b788-2.sfom: 20 clean chevrons, cowl joints, hatches, bare-metal lip, core and plug. The cowl's flat sides are 0.2 mm off the round (9.7 before). All five liveries were baked again in the new layout and came out clean, at 49.5 pixels per metre instead of 24.5. The plain white 787-9 and -10 skins are copies from San Francisco. The flap file was cut anew. Pictures: out/film/neighbours/after/b04_hours_0060.png against before/b04_hours_0060.png, eng/CSH_B789_side.png, eng/CSH_B789_quarter.png. On this 787 the fan turns, which it did not before."
+  },
+  {
+   "id": "sfo:15",
+   "outcome": "done",
+   "evidence": "Six files a319-2, a320-2, a321-2, a333-2, a359-2 and b738-2 (copies of sfo3d@86be2a36), with a SOURCES entry. Flat sides off the round, before / now: A320 family 5.0 / 1.1 mm, A330 8.9 / 0.9, A350 7.1 / 0.7, 737 7.5 / 1.6. The old corners and texture coordinates are unchanged, so every livery fits (checked in test_neighbours). rig.js reads the fans from the file header. The flap files were cut anew and test_flaps passes 178 of 178. Pictures: out/film/neighbours/eng2/*_front.png, *_fq.png."
+  },
+  {
+   "id": "sfo:21",
+   "outcome": "done",
+   "evidence": "js/aircraft/rig.js ENGINES / ENGINE_OF / engineOf(type, airline). LEAP-1A, -1B and -1C 18 blades, PW1100G 20 (Shenzhen, Korean Air, Juneyao, Air China), CFM56-5B 36, CFM56-7B 24, V2500 22, Trent 700 26, Trent XWB 22, GEnx 18. Rolls-Royce fans and the GEnx are mirrored and turn anti-clockwise seen from behind. The test covers every type of the recorded days. Picture docs/phase4/neighbours.jpg: A320 with 36 blades, A320neo with 18, A330 with 26 mirrored, 787 with 18 mirrored. Not changed on phones, so that nothing is added there."
+  },
+  {
+   "id": "sfo:14",
+   "outcome": "done",
+   "evidence": "lightAnchors / seat() forked from sfo3d@f8ec36ed. test_neighbours measures the distance to the skin on 15 types: 0.00 to 0.12 m, the upper beacon above and the lower one below the body. On the 737-800 and MAX the upper one was at -1.86 (inside the belly) and is now at +2.10, over a crown of 1.98. On the A330-200 the lower one was at +2.97 and is now at -2.78. Proved by the test only: I made no picture of a neighbour with its beacon lit."
+  }
+ ],
+ "new_items": [
+  "The nacelle of the A320neo, A321neo and C919 is that of the older A320: the real LEAP-1A fan is 1.98 m wide, ours 1.6 m. It needs a new nacelle and a new texture layout.",
+  "The A330 has a dark, pixelated soot patch of about 0.7 m on the pylon behind the nozzle. It is in the texture of the source model and shows with every livery I looked at (old and new file). It should be painted out in tools/liveries.",
+  "The inlet lips of the 737 and A330 look painted white or light grey; real ones are bare metal. San Francisco also paints the core cowl and nozzle as bare metal (CORE table and engine_metal in their paint.py); ours takes the cowl colour.",
+  "The 787's landing gear is the simple procedural one: flat white wheel discs and a square white plate as gear door, visible behind the engine. San Francisco has a detailed one (js/aircraft/model.js gear787, table GEAR_787).",
+  "Seen from close behind, the inside of the A320 fan nozzle still has flat sides; round_engines.py leaves that wall as it is.",
+  "The version for Claude now has 299 files, so it needs two publishes (the limit is 255 files each). My items add no file to it.",
+  "js/live/about.js line 62 still says that flaps and spoilers do not move on the detailed models; on the high and ultra tiers they do."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/data/models/a319-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/a320-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/a321-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/a333-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/a359-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/b738-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/b788-2.sfom",
+  "/home/user/calc-fix/sha3d/data/models/SOURCES.json",
+  "/home/user/calc-fix/sha3d/data/highlift/{a319,a320,a321,a333,a359,b738,b788}-2.bin",
+  "/home/user/calc-fix/sha3d/data/liveries/{CSH,CHH,DKH,JAL}/b788-2@b789-{hi,mid,lo}.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/ANA/b788-2@b78x-{hi,mid,lo}.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/_N/b788-2@{b789,b78x}-{hi,mid,lo}.webp",
+  "/home/user/calc-fix/sha3d/data/liveries/{CSH,CHH,DKH,JAL,ANA}/part.json",
+  "/home/user/calc-fix/sha3d/data/liveries/manifest.js",
+  "/home/user/calc-fix/sha3d/data/SOURCES_liveries.json",
+  "/home/user/calc-fix/sha3d/js/live/models.js",
+  "/home/user/calc-fix/sha3d/js/live/aircraft.js",
+  "/home/user/calc-fix/sha3d/js/live/entry.js",
+  "/home/user/calc-fix/sha3d/tools/live/build_artifact.mjs",
+  "/home/user/calc-fix/sha3d/tools/liveries/bake.py",
+  "/home/user/calc-fix/sha3d/tools/liveries/merge.py",
+  "/home/user/calc-fix/sha3d/tools/liveries/far.py",
+  "/home/user/calc-fix/sha3d/tools/liveries/sfom.py",
+  "/home/user/calc-fix/sha3d/tools/aircraft/test_neighbours.mjs",
+  "/home/user/calc-fix/sha3d/docs/phase4/neighbours.md",
+  "/home/user/calc-fix/sha3d/docs/phase4/neighbours.jpg"
+ ],
+ "edits_in_files_of_others": [
+  "js/aircraft/rig.js: SPECS.b788, hasRig, ENGINES / ENGINE_OF / engineOf, findParts and buildRig (fans from the file header), rotorMesh and rigPose (blades and direction by engine), bladeDepth",
+  "js/aircraft/detail_rotor.js: mirrored fans (extra z), blades of bare titanium",
+  "tools/aircraft/sfom.mjs: reads '<key>-2' files, newest(), keyOf()",
+  "tools/aircraft/pose.mjs, lifted.mjs, build_highlift.mjs: the newer files, mirrored fans",
+  "tools/aircraft/test_flaps.mjs, test_tips.mjs, test_wing_stretch.mjs (--newer): run on the newer files",
+  "data/SOURCES_scene.json: one half-sentence that names data/models/SOURCES.json",
+  "CLAUDE.md: a paragraph on the other airliners, the rule on aircraft models, one table row",
+  "docs/phase4/wings.md, liveries.md, moving_parts.md: the lines that changed"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/docs/phase4/neighbours.jpg",
+   "shows": "Fans in the app: A320 with 36 blades, A320neo with 18, A330 with 26 mirrored, 787-9 with 18 mirrored; below them the 787-9 beside the hero in b04_hours"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/before/b04_hours_0060.png",
+   "shows": "b04_hours before: the old 787 beside the hero"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/after/b04_hours_0060.png",
+   "shows": "The same instant with the new 787 and its new livery"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/after/b04_hours_0110.png",
+   "shows": "b04_hours in the evening: round metal lip and clean cowl of the 787"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/eng/CSH_B789_side.png",
+   "shows": "787-9 of Shanghai Airlines from the side: chevrons, joints, hatches, bare lip"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/eng2/CES_A320_front.png",
+   "shows": "A320 with 36 grey titanium blades in a round inlet"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/eng2/CES_A20N_front.png",
+   "shows": "A320neo with 18 dark blades with metal edges"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/eng2/CES_A333_front.png",
+   "shows": "A330 with 26 mirrored blades"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/eng2/CSH_B738_front.png",
+   "shows": "737-800 with 24 blades and its flattened round cowl"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/neighbours/tiers/tier_high.png",
+   "shows": "A330-200, A320neo and 787-9 on the high tier with take-off flaps"
+  }
+ ],
+ "checks": [
+  "node tools/aircraft/test_neighbours.mjs: 62/62 (new test)",
+  "node tools/aircraft/test_flaps.mjs: 178/178, the newer files included",
+  "node tools/aircraft/build_highlift.mjs --check: all 14 flap files as stored",
+  "node tools/aircraft/test_tips.mjs: all passed on the newer files",
+  "node tools/aircraft/test_wing_stretch.mjs, with and without --newer: PASS",
+  "node tools/aircraft/test_rig.mjs: no failure in the last run (two failures on the 777 detail earlier, in files other teams were editing)",
+  "node tools/aircraft/check_glsl.mjs: every shader ok",
+  "node tools/liveries/test_skin.mjs: no failure in the lines I looked at",
+  "node tools/film/test_film.mjs: all passed",
+  "node tools/sim/build_days.mjs --check: every day file is current",
+  "python3 tools/liveries/merge.py --check: up to date; tools/liveries/check.py ok for the five airlines; node tools/liveries/test_liveries.mjs ok",
+  "node tools/live/build_artifact.mjs: builds, 299 files, 18.58 MB, two publishes",
+  "In the browser: 9 film stills at 1280x720 without a GL error. The low tier loads b788, a320 and a333; the high tier loads b788-2, a320-2 and a333-2",
+  "js/sim, js/aircraft/fit.js, js/aircraft/types.js, js/geo.js and js/env/wx: no difference to the last commit"
+ ],
+ "for_others": "San Francisco: (1) js/aircraft/rig.js ENGINES / ENGINE_OF / engineOf gives the fan by type and airline, with rotorMesh and js/aircraft/detail_rotor.js for mirrored fans and bare titanium blades. It replaces one engine per file (all your A319 and A320 have the V2500). (2) tools/models/round_engines.py leaves the inner wall of the fan nozzle flat; from close behind an A320 this shows. (3) The A330 atlas has a dark soot patch on the pylon. (4) tools/aircraft/test_neighbours.mjs has a measure of cowl roundness (flat()) that works on any .sfom file. Hayward: the same engine table with its sources in docs/phase4/neighbours.md, and the tier rule that keeps phones on the old files (NEWER in js/live/models.js)."
+}

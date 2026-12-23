@@ -1,0 +1,201 @@
+{
+ "summary": "All 18 items have an outcome: 17 are done and docs:27 is left out. Two sub-parts of docs:230 are not drawn, because one photograph contradicts them and no source supports the other. The city blocks in film:166 I did not touch.\n\n- **Used pavement.** Every slab has its own tone and joints, with mortar patches, oil, tyre lanes, tug arcs and stains under parked engines. Measured mean of the slab with joints and patches: 0.220, 0.200, 0.166, which is 1.09 times the satellite value (the satellite sees 0.204, 0.183, 0.146).\n- **Painted lines.** They share grain, joints and light with the concrete, and they are worn. The sister's line rule made our lines vanish, because ours run up to 570 m between two corners. I replaced it with exact pixel coverage. In a view from 1.5 m up the taxiway centre line shows in 100 % of the columns, against 0 % with the sister's rule.\n- **Lawns.** They now carry the airport's real service roads (24 km) and drains (7.5 km) from OpenStreetMap; a 2026 aerial photograph shows the same lines.\n- **Turf at dusk.** Part of the blackness was a bug: the line that gives each grass blade its direction to the sun stood behind a comment sign. The level at dusk went from 34-40 to 48-55 of 255.\n- **Also done.** Service road along both terminals after photograph 09, the lesser apron markings, greener water with wind patches, the dark strip at the horizon, a steel frame that carries two lamp rows across the trunk road, and the visual screens beyond 18R/36L.\n\n**One thing for you to look at:** the red and white visual screen now fills the background of c02_brakes. It is real (AIP mirror and the aerial photograph), but it makes the head-on shot busier. `SHA.lights.screens = false` hides it.\n\n**Cost.** Film frames take 11 to 16 % more processor time, which includes the other teams' changes of the day. The phone tier keeps its line mesh (372 corners fewer).\n\n**Not seen in a picture.** After the last stills I raised the tyre arcs from 8 to 14 pieces, because one looked angular in b02_stop. That passes the node test but was not drawn again. The b04, c04, c09 to c11 and d01 to d03 stills predate the final line rule.",
+ "items": [
+  {
+   "id": "film:147",
+   "outcome": "done",
+   "evidence": "Slab tones, bitumen joints, mortar patches, oil spots and streaks in js/shaders/ground_close.js gdPave; tyre tracks, stains and tug arcs in js/live/caac_apron.js apronWear. Seen in out/film/ground/b01_turns_0029.png, b03_bridge_0036.png, b05_push_0048.png and b02_stop_0038.png (tyre arcs left and right of the wheel); old state in out/film/ground/before. The runway of d01_gold is a shade darker along its middle with the same slabs (d01_gold_0053.png)."
+  },
+  {
+   "id": "film:148",
+   "outcome": "done",
+   "evidence": "The decal shader now reads the pavement's own grain, joints and light (DECAL_FS with SHA_GD, gdWear). Seen in b02_stop_0038.png: chipped, grained stop line. A decal program with 9 pictures compiles (test_ground.mjs)."
+  },
+  {
+   "id": "film:166",
+   "outcome": "done",
+   "evidence": "Lawns: 71 service road pieces and 42 drains of OpenStreetMap drawn in, the same lines as in the aerial photograph of 2026 (docs/phase1/photos_credits.md no. 22). Seen in a02_airport_0082.png, south_0024.png, d03_airport_0077.png. The repeated city blocks are in js/world/surroundings*.js, which another team was editing today; I did not touch them."
+  },
+  {
+   "id": "film:169",
+   "outcome": "done",
+   "evidence": "The strip was the dark mean colour of the plain beyond the generic city (10 to 80 km). js/live/terminals.js shaGroundFar gives it the tone of a town when seen at a slant. Contrast against the sky above it fell from 25 to 11 levels of 255 in a02_airport (a02_airport_0010.png against before/a02_airport_0010.png)."
+  },
+  {
+   "id": "film:170",
+   "outcome": "done",
+   "evidence": "Two causes: the blade's side vector was commented out by mistake, and the satellite colour is too dark for a sward without a high sun (TURF_EVE). Level of the turf at dusk 48-55 of 255 instead of 34-40 in a test view 1.8 m up. Seen in c04_chase_0007.png, d02_gear_0108.png, d03_airport_0077.png against before/."
+  },
+  {
+   "id": "film:178",
+   "outcome": "done",
+   "evidence": "tools/airport/build_lights.py now cuts rows against the streets; the rows 780 and 810 m before 36R stand on a 50 m lattice frame across Huqingping Highway, feet 2.5 m beside the road, underside 6.0 m up. Picture lamp_frame_over_the_road.png; test_ground.mjs checks that every row on a street is carried and the feet are clear."
+  },
+  {
+   "id": "film:181",
+   "outcome": "done",
+   "evidence": "RESP.day in js/live/airfield_lights.js is [1.6, 0.8] instead of [1.0, 0.95]. In a02_airport_0082.png the light of the rows above the grass is 1.4 to 2.1 times the old one; near lamps hardly change (a04_over_0053.png). They stay small dots from the air."
+  },
+  {
+   "id": "film:189",
+   "outcome": "done",
+   "evidence": "c04_chase_0007.png against before/c04_chase_0007.png: slabs of different tone, tyre streaks, a more neutral grey (warmer concrete albedo), turf no longer black. The grade and the shot list were not changed; the runway still lies in shade, as it should with the sun at 1 degree."
+  },
+  {
+   "id": "docs:24",
+   "outcome": "done",
+   "evidence": "Same as film:178: lamp_frame_over_the_road.png, docs/phase5/lights.md s.8, test_ground.mjs."
+  },
+  {
+   "id": "docs:27",
+   "outcome": "left_out",
+   "evidence": "Worked out instead: a nose wheel 12 m before a runway centreline lamp gets 33 lx, a belly 4 m up 0.07 lx, an engine 21 m beside an edge lamp 0.5 lx, against 1,440 to 1,660 lx of sky at the film's take-off, so at most 2 %. It cannot be seen in any shot and needs changes in the aircraft shaders that other teams are editing. Numbers in docs/phase5/lights.md s.7."
+  },
+  {
+   "id": "docs:32",
+   "outcome": "done",
+   "evidence": "Same change as film:148; b02_stop_0038.png, stand267_view.png, b05_push_0048.png."
+  },
+  {
+   "id": "docs:36",
+   "outcome": "done",
+   "evidence": "jobs/ground_used.mjs runs the shader's own gdPave over the stands and averages: 0.220, 0.200, 0.166 = 1.09 x the satellite median 0.204, 0.183, 0.146 (before: 0.258, 0.246, 0.222), and that is without the tyre tracks and stains on top."
+  },
+  {
+   "id": "docs:37",
+   "outcome": "done",
+   "evidence": "A blade thinner than a pixel now loses contrast by the same factor. Two frames, camera 4 cm on, the known ground motion taken out: at 10-20 m 7.4 before, 4.5 now, at 35-60 m 5.1 before, 3.8 now (the film's grain alone gives 1.7). Table in docs/phase5/ground_close.md. No moving clip was rendered: in a05, b07 and c06 the camera stands still or the turf is out of focus, judged from stills and the shot list."
+  },
+  {
+   "id": "docs:167",
+   "outcome": "done",
+   "evidence": "Screens 388 m beyond 36L and 18R (AIP mirror), 220 m long, slanting red and white stripes, measured on the aerial photograph no. 22 through 14 map points (362 and 376-404 m, 213 and 247 m long). Height 6 m is an estimate (inf). Seen in c02_brakes_0024.png, a02_airport_0010.png, south_0024.png. Approach rows of 36L and 18R climb over them."
+  },
+  {
+   "id": "docs:220",
+   "outcome": "done",
+   "evidence": "Water is greener and lighter, with wind patches, and mirrors its banks along the edges (js/shaders/ground.js). Seen in water_0024.png, a02_airport_0010.png and, on the phone tier, low_runways.png."
+  },
+  {
+   "id": "docs:229",
+   "outcome": "done",
+   "evidence": "Service road along Terminal 1 and 2 (3.2 km) after photograph 09: white edges, pairs of yellow dashes, the words for two-way overtaking, arrows, a 40 in a red ring, zebra crossings at the fixed links (service_road.png). Service roads of the map across aprons get white edge lines, staggered across taxiways (MH 5001 6.2.23)."
+  },
+  {
+   "id": "docs:230",
+   "outcome": "done",
+   "evidence": "Drawn: 222 pits with red rings, 164 chock boxes, slanting stalls in the equipment areas, 192 type-coded strips at the stop lines, 1,041 taxiway shoulder bars (stand267_view.png, b04_hours_0048.png, c04_chase_0007.png). Not drawn: wing-tip clearance lines, because photograph 17 shows the apron behind gates 21-25 without them, and push-back lines, for which there is no source."
+  },
+  {
+   "id": "sfo:17",
+   "outcome": "done",
+   "evidence": "The sister's rule was tried first and failed here: lines up to 570 m between two corners vanished (line_by_the_sisters_rule.png). DECAL_VS and DECAL_FS now give each pixel the share the line covers. Centre line seen from 1.5 m: 0 % of the columns with the sister's rule, 100 % now (line_after.png). test_ground.mjs: 480 cameras and directions, light right to 0.5 %. All tiers."
+  }
+ ],
+ "new_items": [
+  "For the lead to decide: the visual screen of 36L now fills the background of c02_brakes in red and white. It is real, but it competes with the head-on aircraft. SHA.lights.screens = false hides it; its height of 6 m is only an estimate.",
+  "The road inside the fence that data/sha_surroundings.json draws was guessed from the 10 m picture, while OpenStreetMap has the real one. build_airfield_roads.py leaves out 13.7 km of it to avoid two roads side by side; the surroundings team could take the mapped lines instead.",
+  "The photograph of 2026 shows Huqingping Highway as a viaduct with green sound barriers along the whole south side of the airport. The scene draws it at ground level with a short bridge over the canal (js/world/surroundings.js, seen in a02_airport).",
+  "A dotted, broken shadow band lies across the apron beside stand 256 in the test view service_road.png. It looks like the shadow of a thin roof edge falling between the texels of the shadow map; not looked into.",
+  "The Shanghai Airlines tail in b04_hours showed plain red in one still of this morning's tree and with its livery in a later one. Probably the liveries team's work in between; worth one look."
+ ],
+ "files": [
+  "/home/user/calc-fix/sha3d/js/live/caac_apron.js",
+  "/home/user/calc-fix/sha3d/js/live/caac_decals.js",
+  "/home/user/calc-fix/sha3d/js/live/caac_markings.js",
+  "/home/user/calc-fix/sha3d/js/live/markings.js",
+  "/home/user/calc-fix/sha3d/js/live/airfield_lights.js",
+  "/home/user/calc-fix/sha3d/js/shaders/ground.js",
+  "/home/user/calc-fix/sha3d/js/shaders/ground_close.js",
+  "/home/user/calc-fix/sha3d/js/world/ground.js",
+  "/home/user/calc-fix/sha3d/tools/airport/build_airfield_roads.py",
+  "/home/user/calc-fix/sha3d/tools/airport/build_lights.py",
+  "/home/user/calc-fix/sha3d/tools/airport/test_ground.mjs",
+  "/home/user/calc-fix/sha3d/jobs/ground_used.mjs",
+  "/home/user/calc-fix/sha3d/data/sha_airfield_roads.js",
+  "/home/user/calc-fix/sha3d/data/sha_airfield_roads.json",
+  "/home/user/calc-fix/sha3d/data/sha_airfield_lights.js",
+  "/home/user/calc-fix/sha3d/data/sha_airfield_lights.json",
+  "/home/user/calc-fix/sha3d/docs/phase5/ground_close.md",
+  "/home/user/calc-fix/sha3d/docs/phase5/ground_used.jpg",
+  "/home/user/calc-fix/sha3d/docs/phase5/lights.md",
+  "/home/user/calc-fix/sha3d/docs/phase2/markings.md"
+ ],
+ "edits_in_files_of_others": [
+  "/home/user/calc-fix/sha3d/js/live/terminals.js: shaGroundFar, the branch for the painted far map (uFarHi): three lines that give the plain beyond the city the tone of a town at a slant (film:169)",
+  "/home/user/calc-fix/sha3d/live.html: one script tag for data/sha_airfield_roads.js",
+  "/home/user/calc-fix/sha3d/CLAUDE.md: one row in the data table (sha_airfield_roads) and one line in the test list (test_ground.mjs)"
+ ],
+ "pictures": [
+  {
+   "path": "/home/user/calc-fix/sha3d/docs/phase5/ground_used.jpg",
+   "shows": "Before (left) and now (right): b01_turns, b03_bridge, b04_hours, a02_airport, c04_chase"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/b03_bridge_0036.png",
+   "shows": "Used concrete at stand 267: tyre arcs, oil, type strips, chock box, worn red lines clear of the stop line"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/b02_stop_0038.png",
+   "shows": "Worn stop line and tyre marks from 40 cm above the ground (arcs still with 8 pieces)"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/a02_airport_0082.png",
+   "shows": "Lawns with real service roads and drains, approach lamps, no dark strip at the horizon"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/a02_airport_0010.png",
+   "shows": "Water, the visual screen south of 36L, the lamp frame across the highway"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/c04_chase_0007.png",
+   "shows": "Runway and turf at dusk"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/c02_brakes_0024.png",
+   "shows": "The red and white visual screen behind the aircraft in the head-on shot"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/line_after.png",
+   "shows": "Taxiway lines whole from 1.5 m up"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/line_by_the_sisters_rule.png",
+   "shows": "The same view with the sister's rule: the lines are gone"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/service_road.png",
+   "shows": "Service road along Terminal 2, close to photograph 09"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/lamp_frame_over_the_road.png",
+   "shows": "Steel frame that carries two approach rows across Huqingping Highway"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/south_0024.png",
+   "shows": "South end from the air: loop road, drains, shoulder bars, screen, ponds"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/stand267_view.png",
+   "shows": "Stand 267 from above: stalls, pits, type strips, slab tones"
+  },
+  {
+   "path": "/home/user/calc-fix/sha3d/out/film/ground/low_stand_267.png",
+   "shows": "The phone tier: no wear or lesser markings, lines whole"
+  }
+ ],
+ "checks": [
+  "node tools/airport/test_ground.mjs (new): all checks passed; shaders ground, groundD, grass, decal, decalD compile, at most 15 of 16 pictures, low tier 53,424 corners against 53,796 before",
+  "node tools/aircraft/check_glsl.mjs: exit 0",
+  "node tools/film/test_film.mjs: all passed",
+  "node tools/sim/build_days.mjs --check: every day file is current",
+  "node tools/buildings/test_buildings3d.mjs: all checks passed",
+  "node tools/terrain/test_surroundings.mjs: all passed",
+  "python3 -I tools/airport/build_lights.py --check and build_airfield_roads.py --check: up to date",
+  "jobs/ground_used.mjs in the page: apron 1.09 x the satellite picture, no GL error; the stored mast placement still fits the page",
+  "No byte changed in js/sim, js/aircraft/fit.js, js/aircraft/types.js, js/geo.js, js/env/wx",
+  "Film recorder, 960x540, two sub-frames, processor time per frame, old and new in turns: b04_hours 7.7 and 8.2 s before, 9.2 and 9.3 s now; c04_chase 7.2 and 7.5 s before, 8.0 and 8.3 s now",
+  "Not run: the packaged version for Claude (build_artifact.mjs --check only said there is no output to check), a graphics chip, a real phone"
+ ],
+ "for_others": "San Francisco and Hayward: (1) Painted lines: the rule of sfo3d wf/ground-fixes@0f41439b (sfo3d/js/three/markings.js) works out the width at each corner of the ribbon, so a line with corners hundreds of metres apart can still vanish near a low camera. Hayward still has the older rule (hwd3d/js/live/markings.js line 41, dist x uPxScale x 0.75). sha3d/js/live/caac_decals.js DECAL_VS / DECAL_FS has an exact one that needs two corners only, and tools/airport/test_ground.mjs section 3 tests it. (2) Corners of lines: the Ribbons / Layer.line code taken from sfo3d averages the raw neighbour points, so a line gets up to twice as wide beside a sharp corner between sides of unequal length; the fix is in Layer.line of sha3d/js/live/caac_decals.js. (3) Used concrete and apron dirt: gdPave, gdWear, gdDirt in sha3d/js/shaders/ground_close.js and apronWear in sha3d/js/live/caac_apron.js; the marking sizes there are Chinese (MH 5001), so take only the wear, not the markings. (4) Service roads and drains of an airfield are often in OpenStreetMap as highway=service and waterway=ditch: tools/airport/build_airfield_roads.py shows how to take them."
+}
