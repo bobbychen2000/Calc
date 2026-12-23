@@ -2,6 +2,8 @@
 
 915 raw points read, joined to 574 items, each checked against the code by one reader and once more by a second. State at 03:46Z. The hourly check goes through `OPEN_ITEMS.md` (the short list); this file is the long one behind it.
 
+**Closed 23 Dec 18:05Z:** both films are delivered. The states below are those of 03:46Z, before the join, the repairs and the renders; how each open group ended stands in `OPEN_ITEMS.md` and `BOARD.md`.
+
 Count: left out 226, done 155, next 141, running 45, fix round 7. No item is without an owner.
 
 ## aircraft: running
@@ -508,7 +510,7 @@ Count: left out 226, done 155, next 141, running 45, fix round 7. No item is wit
 | Arrival touch says '~0 ft' for 2.6 s before the wheels touch | main session: film lists after the merge, with the new probe and stills | 787_touch_after.jpg shows wheels just above the runway; track is within 0.6 m (2 ft), so '~0' is true to 10 ft rounding, but looks early |
 | Music of both films was judged only by numbers, never by ear | main session: render and delivery (`99_done.md`) | arrival 180 s, -15.6 LUFS, -1.0 dBFS; take-off lane reports numbers only. Nobody here can hear it, so tell the owner or send it with the rough preview |
 | How strongly the picture is white-balanced (0.4 of the way to daylight) is a look decision without a source; put it to the owner or into the shot list | main session decides on the stills of the merged scene, once, before the freeze | written down as a choice (I) in js/env/white_balance.js:9-16 and environment_impl.md 9.4; not in a shot list, not told to the owner |
-| One independent review of the merged scene and the film previews, then one round of fixes | main session (99_done.md item 2) | not started; 95_fix_round.md holds the first rows |
+| One independent review of the merged scene and the film previews, then one round of fixes | main session (99_done.md item 2) | done 23 Dec: review 07:22Z, one round of repairs, probes again before the final renders |
 | Take-off film UAL857: 2560x1440, about 2:45, music only, gear shot, checked, watched in full, sent inline in parts under 30 MB | main session (99_done.md item 3) | 33 shots, 144 s + 26 s notes = 170 s; assemble.py makes MP4 yuv420p faststart and chapters under 29 MB |
 | Arrival film UAL900: rendered on the same scene with the same tool, music only, watched in full, sent inline | main session (99_done.md item 4) | 26 shots, 3,888 frames, 162 s + 18 s notes; nothing rendered yet |
 | Rough previews of both films were promised to the owner on 22 Dec; only stills were sent | main session: render and delivery (`99_done.md`) | CORRECTION: the take-off preview went to the owner at 03:19Z. The arrival preview was never sent and its clips are not in the repository |
@@ -518,7 +520,7 @@ Count: left out 226, done 155, next 141, running 45, fix round 7. No item is wit
 | Publish the new scene to the full SFO Live 3D page, if it is a plain re-publish | main session (99_done.md item 5) | not done |
 | The page package must carry the new terrain files (land_0..5.webp, land.json, city.bin, also surface.webp and traffic.bin) | main session: render and delivery (`99_done.md`) | files are in data/terrain; no packaging script in tools/build3 names them |
 | Short closing list of known remaining flaws for the owner, with the effects lane's 'Not done' list in it | main session (99_done.md item 5, BOARD.md note) | OPEN_ITEMS.md marks such rows 'closing list' |
-| Repository clean and pushed, all work branches joined | main session (99_done.md item 5) | open: wf/scene, takeoff-v2, arrival, cockpit, small lanes |
+| Repository clean and pushed, all work branches joined | main session (99_done.md item 5) | done 23 Dec 18:05Z: 24 of 24 branches in the scene (`check_merged.py origin/wf/join`), everything pushed |
 | Delete the hourly check once both films are delivered and the list is closed | main session: housekeeping | not in 99_done.md |
 | Delete wf/render-pilot and the branches with film pieces, archive finished helper sessions; keep wf/neighbours, wf/gear, wf/ua-globe (their reports) | main session: housekeeping | origin/wf/render-pilot 04a552d9 still there; its result.md is not in the scene |
 | Aerial-picture pixels (USDA NAIP, public domain) are now in the public repository, earlier notes said none are: tell the owner | main session: after the films, told to the owner in the closing list | data/terrain/land_0..5.webp in the scene; not in any brief or list |
