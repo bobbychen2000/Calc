@@ -1,0 +1,36 @@
+{
+ "what": "sources of data/sha_surroundings.json (generic buildings, trees and service road inside the detailed extent; shares of trees, open land, buildings and water beyond it)",
+ "generator": "tools/terrain/build_surroundings.py (python3 -I, about 3 minutes; --check compares with the stored file, --picture draws the plan)",
+ "src": "inf: nothing in the file is surveyed. Where the 10 m picture shows rows, bright roofs or green, a generic object of a size chosen by rule and seed is put there",
+ "inputs": {
+  "airport": {
+   "file": "data/sha_airport.json",
+   "what": "extent, aerodrome boundary, runways (obstacle surfaces), roads, rail, water, building outlines: what the generic objects keep clear of",
+   "licence": "ODbL 1.0, (c) OpenStreetMap contributors"
+  },
+  "buildings3d": {
+   "file": "data/sha_buildings3d.json",
+   "what": "outlines of the terminals and hangars, to keep clear of",
+   "licence": "ODbL 1.0"
+  },
+  "s2": {
+   "file": "data/sha_ground_s2.js",
+   "what": "colour of the ground at 10 m: where rows of houses, bright or blue roofs and green show, their direction, the tone of the roofs, the bright line of the service road",
+   "licence": "Copernicus Sentinel data legal notice (free, full and open)",
+   "attribution": "Contains modified Copernicus Sentinel data 2026"
+  },
+  "landcover": {
+   "file": "data/sha_landcover_far.js",
+   "what": "class colours and shares at 50 m, turned back into shares of tree cover and of cropland and grass, joined to 100 m cells of 16 levels",
+   "licence": "CC BY 4.0",
+   "attribution": "(c) ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"
+  },
+  "obstacle_surfaces": {
+   "what": "approach 2 % from 60 m before the threshold (150 m half width, opening 15 %), transitional 1:7, inner horizontal 45 m to 4 km, conical 5 %: ICAO Annex 14 / MH 5001 values for code 4 instrument runways, as numbers",
+   "redistributed": false
+  }
+ },
+ "licence_of_the_file": "ODbL 1.0 (derived from OpenStreetMap by keeping clear of its features); attribution of Sentinel-2 and ESA WorldCover as above",
+ "photographs": "looked at for proportions, colours and density only, never used as texture or geometry, not in the repository: list in docs/phase5/surroundings.md",
+ "sensitive": "military, armed police, police and prison features are filtered out of data/sha_airport.json before this tool reads it; areas without mapped buildings are filled like any other, so the file marks none of them"
+}

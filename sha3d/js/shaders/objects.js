@@ -128,6 +128,22 @@ void main(){
   float u = dot(vLP.xz, wt), v = vLP.y;
   float ao = 1.0; float specOcc = 1.0;
   vec3 extraEmis = vec3(0);
+#ifdef SHA_FACADE
+  if (mat == 1) { // glass curtain wall with rooms behind it (quality high and ultra): per pixel the ray goes on through the pane and meets floor, ceiling, seats or
+    // the back of the hall (3.9 m storeys, 13 m deep); every pane stands a little differently, which breaks up what it mirrors [all inf]
+    float isWall = 1.0 - abs(LN.y), st = floor(v / 3.9), h = v - st * 3.9, fd = smoothstep(150.0, 600.0, dist);
+    vec3 T = vec3(wt.x, 0.0, wt.y), rd = -V; if (dot(cross(T, vec3(0.0, 1.0, 0.0)), LN) == 0.0) T = vec3(1.0, 0.0, 0.0); float ru = dot(rd, T), rz = max(-dot(rd, LN), 0.02), Z = 13.0;
+    float mull = max(max(gridAA(u, 1.8, 0.03), gridAA(v, 1.3, 0.016)), gridAA(v, 3.9, 0.085)); vec2 pane = vec2(floor(u / 1.8), floor(v / 1.3));
+    float tz = Z / rz, tv = rd.y > 0.0 ? (3.3 - h) / max(rd.y, 1e-3) : h / max(-rd.y, 1e-3), t = min(tz, max(tv, 0.0)), z = rz * t, uh = u + ru * t, vh = h + rd.y * t; float bay = hash12(vec2(floor(uh / 10.8), st) + 3.0), lampK = (bay < 0.12 ? 0.35 : 1.0) * (0.016 + 0.24 * uNight);
+    vec3 amb = mix(uSkyHorizon, uSkyUp, 0.35) * exp(-z / 5.0) * 0.45 + max(uSunColor * max(dot(uSunDir, LN), 0.0), 0.0) * 0.05 * exp(-z / 3.0), warm = vec3(1.0, 0.84, 0.64) * lampK, room;
+    if (tv < tz) { if (rd.y > 0.0) { float s = smoothstep(0.20, 0.12, abs(fract(z / 2.6 + 0.5) - 0.5) * 2.6) * step(0.2, fract(uh / 3.6)); room = vec3(0.55) * (amb + warm * 0.7) + vec3(1.0, 0.9, 0.74) * s * lampK * 6.0; } else room = vec3(0.26, 0.255, 0.24) * (amb + warm * 1.2); }
+    else { float shop = hash12(vec2(floor(uh / 5.4), st)); room = mix(vec3(0.24, 0.225, 0.20), vec3(0.36, 0.34, 0.30), shop) * (amb + warm * 1.1) + (st > 0.5 && st < 1.5 ? vec3(1.0, 0.80, 0.55) * smoothstep(0.55, 1.0, shop) : vec3(0.0)) * smoothstep(0.5, 0.8, vh) * smoothstep(2.7, 2.3, vh) * smoothstep(0.03, 0.10, abs(fract(uh / 5.4) - 0.5) * -1.0 + 0.5) * lampK * 1.3; }
+    { float ts = 2.6 / rz, hs = h + rd.y * ts, us = u + ru * ts; if (ts < t && hs < 0.92 && hs > 0.0 && fract(us / 7.2) > 0.25) room = vec3(0.035, 0.038, 0.045) * (0.6 + 0.4 * step(0.08, fract(us / 0.62))) * (amb * 2.0 + warm * 2.0); }   // (rows of seats by the window)
+    { float tc = 4.2 / rz, uc = u + ru * tc; if (tc < t && abs(fract(uc / 10.8) - 0.5) < 0.036) room = vec3(0.5) * (amb * 1.3 + warm); }   // (columns)
+    room = mix(room, vec3(0.16, 0.155, 0.145) * (amb + warm * 1.3) + vec3(1.0, 0.86, 0.66) * lampK * 0.22, fd * 0.75);
+    float slab = smoothstep(3.32, 3.36, h); albedo = mix(vec3(0.012, 0.015, 0.016), vec3(0.30, 0.31, 0.32), mull); albedo = mix(albedo, vec3(0.05, 0.053, 0.056), slab * (1.0 - mull)); rough = mix(0.045, 0.42, mull); metal = mix(0.0, 0.55, mull);
+    extraEmis += room * vec3(0.52, 0.56, 0.54) * (1.0 - mull) * (1.0 - slab) * isWall; N = normalize(N + (T * (hash12(pane) - 0.5) + vec3(0.0, hash12(pane + 41.0) - 0.5, 0.0)) * 0.022 * (1.0 - mull) * (1.0 - smoothstep(150.0, 450.0, dist)));
+#else
   if (mat == 1) { // glass curtain wall
     float isWall = 1.0 - abs(LN.y);
     float mull = max(gridLine(u, 1.8, 0.035), gridLine(v, 3.9, 0.06)) * (1.0 - smoothstep(150.0, 600.0, dist) * 0.7);
@@ -145,6 +161,7 @@ void main(){
     float bayK = bay < 0.06 ? 0.08 : bay < 0.28 ? 0.35 : 1.0;
     float mullN = max(gridAA(u, 1.8, 0.06), gridAA(v, 3.9, 0.08));
     extraEmis += vec3(1.0, 0.74, 0.46) * uNight * (0.10 + 0.22 * room) * bayK * (1.0 - mullN) * (1.0 - spandrel) * isWall;
+#endif
   } else if (mat == 2) { // concrete panels
     float seam = max(gridLine(u, 3.0, 0.02), gridLine(v, 1.5, 0.02));
     albedo *= (0.9 + 0.2 * texture(uNoise, vec2(u, v) * 0.05).b) * (1.0 - 0.25 * seam);

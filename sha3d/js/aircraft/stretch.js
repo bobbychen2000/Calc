@@ -11,6 +11,10 @@ import { plugShift } from './fit.js';
 //                        (zones 2, 7) inside a removed section move rigidly with the wing they hang on (the full shift): the
 //                        737-600's 4.37 m forward removal reaches 1.3 m into the nacelles (close-out round 3, fix round 2: the
 //                        nacelle rendered 2.35 m long instead of 3.57 m)
+//   wingOut              the wing outboard of this |z| does not take part in the AFT plug: it hangs on the wing box ahead of that plug, however far
+//                        aft its swept tip reaches. Set by fit.js for the 737 and 787 families; every other type with plugs gets the border from its
+//                        own fuselage: 1.25 radii out, ahead of 0.8 of the length (wing roots 1.0 - 1.2 R, wings end at 0.60 - 0.70 L, tailplanes
+//                        start at 0.86 - 0.97 L). Idea and test: forked from sfo3d@956bbe31 js/aircraft/fit.js WING_AFT, tools/models/test_wing_stretch.mjs
 //   wing {z0, z1, dz, xMin}  span fit: outboard of z0 the wing is stretched spanwise, linearly up to z1, and everything
 //                        outboard of z1 (the tip device) moves rigidly by dz (only vertices ahead of xMin: not the tailplane)
 //   tipCut {z0, y0, zTo, yTo}  vertices outboard of z0 and above y0 (the model's winglet) folded to (zTo, yTo)
@@ -30,7 +34,7 @@ import { plugShift } from './fit.js';
 //   squash {y0, k}       everything below y0 compressed vertically by k (engine ground clearance fit)
 //   fairing {y0, k, zMax}  after squash: body vertices (not engines, pylons, gear: zones 2, 3, 7) below the keel line y0
 //                        within |z| <= zMax compressed towards it by k (the wing-body fairing; js/aircraft/fit.js belly fit)
-//   gearUp               model units the model's own gear (zone 3) is moved up (oleo compression); dims.low (the main
+//   gearUp               model units the model's own gear (zone 3; not what LEGS_737 and onWing777 name) is moved up (oleo compression); dims.low (the main
 //                        tyres, where placement() seats the model) rises by the same amount
 //   noseExt {xMin, yTop, yBot, e}  nose-leg length change (737 family stance, js/aircraft/fit.js NOSE_LEG / STANCE_FIT): gear
 //                        vertices (zone 3) ahead of xMin and below yTop move down by e (y - yTop) / (yBot - yTop), clamped
@@ -45,8 +49,59 @@ const ZONE_NOFIN = new Set([2, 3, 7]); // engine, gear, pylon (tools/convert_mod
 // plug shift of an engine / pylon vertex: like plugShift, but inside a removed section (d < 0) the full shift, as for the
 // wing aft of it (the nacelle keeps its length)
 function rigidShift(x, c, d) { return d >= 0 ? (x < c ? -d : 0) : (x >= c ? 0 : -d); }
+// ---- the engine of the 777-300ER (GE90-115B; also -200LR and F, which use the same model), moved to its true size and place: the nacelle of the imported model is 7 % too thin, 10 % too
+// long and sits 0.6 m too far aft. Numbers forked from sfo3d@ba5fef28 tools/models/hero_777.py (X0, YC, ZC, cowl_r, lip_profile: the maker's airport-planning drawing); the joints, the lean of
+// the inlet, core, nozzle and pylon measured on photographs of the type square from the side (Commons 193608724, 83940975, others only looked at) [inf, about +- 3 cm].
+// Metres of the real engine: s aft of the inlet plane on the axis, r from the axis, y up from it. Model units = metres x k; what hangs on it: detail_engine.js, js/live/skin.js, skCowl in
+// js/shaders/aircraft_real.js, SPECS.b77w.fan in rig.js. x, y, z in model units: the middle of the inlet plane (z: starboard; mirrored to port).
+export const ENG_77W = { L: 74.3687, k: 1.00689, x: -25.9375, y: -2.8092, z: 9.6762, lean: 0.06, lip: 0.40, joint: 3.23, len: 5.15, hilite: 1.735, throat: [0.42, 1.548], fan: 1.6256 };   // L: the model is known by its length; lip, joint, len: end of the polished lip, joint of the two cowls, end of the fan nozzle; fan: radius of the blade tips
+/** outer radius of the cowl at s: an ellipse to the greatest diameter (3.96 m), then a cubic to the nozzle (3.28 m) */
+export function cowlR(s) { const u = Math.min(1, Math.max(0, (s - 1.9) / 3.25)); return s < 1.9 ? 1.735 + 0.245 * Math.sqrt(Math.max(0, 1 - (1 - Math.max(0, s) / 1.9) ** 2)) : (2 * u ** 3 - 3 * u * u + 1) * 1.98 + (3 * u * u - 2 * u ** 3) * 1.64 - (u ** 3 - u * u) * 0.5525; }
+/** the inlet plane leans, its top is ahead: by lean x this x height above the axis; gone where the fan case begins (the same course as in the fan of detail_fan.js) */
+export const leanAt = (s) => { const u = Math.min(1, Math.max(0, (s - 0.1) / 0.78)); return ENG_77W.lean * (1 - u * u * (3 - 2 * u)); };
+/** a point of the engine in the model: s, r in metres, angle a from the top towards +z, side +1 or -1 */
+export function engPoint(s, r, a, side = 1) { const E = ENG_77W, y = Math.cos(a) * r; return [E.x - E.k * (s - leanAt(s) * y), E.y + E.k * y, side * (E.z + E.k * Math.sin(a) * r)]; }
+/** how many metres behind the nose the inlet plane of a 777 with this engine lies (js/aircraft/types.js puts it 1.5 m too far aft, and may not change: it is part of the key of the stored days); null: another type */
+export const inlet77w = (T) => (T.fit && T.fit.model === 'b77w' ? 25.76 + (T.fit.stretch && T.fit.stretch.cut1 != null ? T.fit.stretch.d1 * T.fit.s : 0) : null);
+/** pylon: s, height of its top and of its lower edge above the axis, half width; ahead of 5.4 it stands free over the cowl, behind that its top is inside the wing */
+export const PYLON = [[2.20, 1.955, 1.90, 0.05], [2.28, 1.985, 1.86, 0.15], [2.42, 2.008, 1.80, 0.235], [2.70, 2.03, 1.70, 0.315], [3.10, 2.045, 1.60, 0.36], [3.60, 2.05, 1.40, 0.385], [4.20, 2.05, 1.15, 0.385], [5.15, 2.04, 1.0, 0.385], [5.60, 2.02, 0.92, 0.385], [6.10, 2.05, 0.80, 0.385], [6.50, 2.08, 0.775, 0.385], [6.58, 2.09, 0.66, 0.385], [6.76, 2.10, 0.50, 0.384], [7.10, 2.10, 0.41, 0.38], [7.80, 2.10, 0.37, 0.37], [8.45, 2.10, 0.41, 0.345], [9.10, 2.10, 0.66, 0.305], [9.90, 2.10, 1.03, 0.235], [10.60, 2.10, 1.34, 0.155], [11.30, 2.10, 1.66, 0.06]];
+const at1 = (T, x, c = 1) => { let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; const a = T[i], b = T[i + 1]; return a[c] + (b[c] - a[c]) * Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))); };
+// rings of the model's own mesh: [x, radius] there -> [s, r] here (r 0: on the cowl). Its nacelle consists of nothing else
+const RINGS_77W = [[-27.0, 1.763, 0.64, 0], [-27.28, 1.803, 0.95, 0], [-27.687, 1.843, 1.42, 0], [-28.298, 1.871, 2.05, 0], [-29.178, 1.869, 2.75, 0], [-29.53, 1.624, 3.0, 1.70], [-29.854, 1.827, 3.23, 0], [-29.86, 1.738, 3.23, 1.80],
+  [-29.804, 1.697, 3.23, 1.80], [-29.842, 1.815, 3.23, 0], [-30.105, 1.845, 3.50, 0], [-30.568, 1.812, 3.92, 0], [-31.203, 1.747, 4.42, 0], [-31.843, 1.657, 4.86, 0], [-32.257, 1.483, 5.05, 1.60], [-32.317, 1.554, 5.15, 0],
+  [-27.18, 1.467, 0.92, 1.628], [-27.48, 1.467, 1.62, 1.6316], [-27.541, 0.385, 1.66, 0.52], [-27.194, 0, 0.62, 0.001],   // inlet duct and what is behind the spinner
+  [-27.099, 0, 0.357, 0.001], [-27.133, 0.108, 0.47, 0.105], [-27.139, 0.124, 0.49, 0.121], [-27.170, 0.189, 0.62, 0.231], [-27.220, 0.260, 0.78, 0.345], [-27.288, 0.327, 0.94, 0.45], [-27.337, 1.458, 1.24, 1.6256], [-27.371, 0.381, 1.06, 0.485], [-27.400, 0.944, 1.28, 1.05], [-27.423, 0.546, 1.22, 0.62],   // the fan
+  [-30.729, 1.535, 3.3, 1.52], [-31.988, 1.093, 5.0, 1.19], [-29.271, 1.655, 3.05, 1.68], [-30.678, 1.655, 4.3, 1.66], [-31.084, 1.182, 4.4, 1.17], [-32.085, 0.788, 5.4, 0.98],   // fan duct
+  [-32.488, 0.680, 6.21, 0.86], [-33.245, 0.650, 6.55, 0.80], [-33.498, 0.505, 6.55, 0.56], [-33.716, 0.450, 6.80, 0.49], [-34.968, 0, 7.80, 0.001]];   // core, nozzle, plug
+/** moves the vertices of the model's nacelles (zone 2, and the lip, which is in zone 0) and pylons; first of all in applyStretch. -> number of vertices it did not know (none) */
+export function nacelle77w(pos, zone, nv) {
+  const E = ENG_77W, yo = -2.988, zo = 9.894; let odd = 0;
+  for (let i = 0; i < nv; i++) {
+    const q = zone[i]; if (q !== 2 && q !== 0) continue; const x = pos[i * 3], y = pos[i * 3 + 1], az = Math.abs(pos[i * 3 + 2]), sg = pos[i * 3 + 2] < 0 ? -1 : 1; if (az < 7.9 || az > 11.9 || x > -26.3 || x < -38.12) continue;
+    const dy = y - yo, dz = az - zo, r = Math.hypot(dy, dz), a = Math.atan2(dz, dy); let s = null, R = 0;
+    if (x > -26.97 && r > 1.46 && r < 1.735) {   // the lip and the edges that meet it: outside, round the front, inside to the throat
+      if (r >= 1.595) { R = E.hilite + (cowlR(E.lip) - E.hilite) * Math.min(1, (r - 1.595) / 0.128); s = 1.9 * (1 - Math.sqrt(Math.max(0, 1 - ((R - 1.735) / 0.245) ** 2))); } else { const u = Math.min(1, (1.595 - r) / 0.128); R = E.hilite - (E.hilite - E.throat[1]) * u; s = E.throat[0] * (1 - Math.sqrt(1 - u * u)); }
+    } else if (q === 2 && dz < 0 && dy > 0.9 && x < -27.695 && x > -28.48 && Math.abs(x + 28.298) > 0.01) { s = 2.10 + (-27.703 - x) / 0.764 * 1.02; R = cowlR(s) + (r - 1.8) * 0.9; }   // the strake
+    else if (q === 2) { let d = 0.13; for (const g of RINGS_77W) { const e = Math.abs(x - g[0]) * (x > -27.35 && r > 1.4 ? 0.3 : 1) + Math.abs(r - g[1]) * 1.2; if (e < d) { d = e; s = g[2]; R = g[3] || cowlR(s); } } if (s === null) { odd++; continue; } }
+    else if (Math.abs(az - 9.9) < 0.22 && x < -28.02 && y > -2.45 && y < -0.76) {   // the pylon: its top edge and its lower edge
+      const s1 = (E.x - x) / E.k, w = at1(PYLON, s1, 3) / 0.21, h = dy > 1.72 ? at1(PYLON, s1) - Math.max(0, 2.22 - dy) * 0.6 : at1(PYLON, s1, 2) + (dy < 1.4 && Math.abs(az - 9.899) > 0.12 ? 0.12 : 0); pos[i * 3 + 1] = E.y + E.k * h; pos[i * 3 + 2] = sg * (E.z + (az - 9.899) * w); continue;
+    } else continue;
+    const p = engPoint(s, R, a, sg); pos[i * 3] = p[0]; pos[i * 3 + 1] = p[1]; pos[i * 3 + 2] = p[2];
+  }
+  return odd;
+}
+
+// the 777-200 model (known here by its length): the trailing edge of its wing root ends 0.3 m behind the aft plug, where the skin of the fuselage reaches to R - 0.10
+const ROOT_AFT = { L: 64.4303 };
+// The main legs of the 737-800 model (known by its length L) go up with the oleos (gearUp), which pushed the end of the side brace through the skin of the wing root and the head of the leg into the
+// slot ahead of the flap. Nothing of them comes higher than this: 2.4 cm under the skin; in the thin rear end of the wing, between its lower side and the floor of the slot [heights of the model]
+const LEGS_737 = { L: 39.420654, leg: -1.264, brace: -1.15 };
+// The files of the 777-300ER and the 777-200 count pieces of the wing as gear: the inboard slat, and the spoiler panels. Lifted with the oleos they stood 0.18 to 0.27 m above the wing. (The panels of the -300ER are put
+// back by rig.js buildRig, which needs them where gearUp puts them.) Raw coordinates, z from the centreline
+const onWing777 = (L, x, y, z) => (Math.abs(L - 74.3687) < 0.01 ? z > 3.9 && x > -32 : Math.abs(L - 64.4303) < 0.01 && (z > 3.9 && x > -27 || z > 6.5 || z > 3.2 && y > -1.3 && x < -32));
 export function applyStretch(pos, zone, nv, st, dims) {
-  const W = st.wing, Fn = st.fin;
+  if (zone && Math.abs(dims.L - ENG_77W.L) < 0.01) nacelle77w(pos, zone, nv);
+  const W = st.wing, Fn = st.fin, legs737 = Math.abs(dims.L - LEGS_737.L) < 0.01, L0 = dims.L;
   if (st.tipCut) {                    // fold the model's own tip device onto the wing tip (a procedural one replaces it)
     const { z0, y0, zTo, yTo } = st.tipCut;
     for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) > z0 && pos[i * 3 + 1] > y0) { pos[i * 3 + 1] = yTo; pos[i * 3 + 2] = Math.sign(z) * Math.min(Math.abs(z), zTo); } }
@@ -119,15 +174,16 @@ export function applyStretch(pos, zone, nv, st, dims) {
     // (dims.low follows the main tyres: before close-out round 3 it was re-measured as the lowest vertex, which with a nose
     // leg extended below the main tyres in the unpitched frame - 737 MAX - would have seated the model on its nose tyre)
     let low = 1e9;
-    for (let i = 0; i < nv; i++) { if (zone && zone[i] === 3) pos[i * 3 + 1] += st.gearUp; if (pos[i * 3 + 1] < low) low = pos[i * 3 + 1]; }
+    for (let i = 0; i < nv; i++) { const z = Math.abs(pos[i * 3 + 2]); if (zone && zone[i] === 3 && !onWing777(L0, pos[i * 3], pos[i * 3 + 1], z)) { let y = pos[i * 3 + 1] + st.gearUp; if (legs737 && z > 1.5) y = Math.min(y, z > 2.6 ? LEGS_737.leg : LEGS_737.brace); pos[i * 3 + 1] = y; } if (pos[i * 3 + 1] < low) low = pos[i * 3 + 1]; }
     dims.low = dims.low != null ? dims.low + st.gearUp : low;
   }
   if (st.cut1 != null) {
     const { cut1, cut2, d1, d2 } = st; const bl2 = st.bl2 || 0;
+    const zw = st.wingOut || (Math.abs(dims.L - ROOT_AFT.L) < 0.01 ? dims.R - 0.05 : 1.25 * (dims.R || 1e9)), xw = st.wingOut ? -1e9 : -0.8 * dims.L;
     for (let i = 0; i < nv; i++) {
       const x = pos[i * 3];
       if (zone && (zone[i] === 2 || zone[i] === 7)) { pos[i * 3] = x + rigidShift(x, cut1, d1) + rigidShift(x, cut2, d2); continue; }
-      if (st.wingOut && Math.abs(pos[i * 3 + 2]) > st.wingOut) { pos[i * 3] = x + plugShift(x, cut1, d1); continue; }      // outer wing: moves with the wing, the aft section is not cut out of it
+      if (Math.abs(pos[i * 3 + 2]) > zw && x > xw) { pos[i * 3] = x + plugShift(x, cut1, d1); continue; }      // outer wing: moves with the wing, the aft section is not cut out of it
       pos[i * 3] = x + plugShift(x, cut1, d1) + plugShift(x, cut2, d2, bl2);
     }
     dims.L += d1 + d2; dims.tailX -= d1 + d2;

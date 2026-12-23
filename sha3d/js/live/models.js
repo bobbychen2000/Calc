@@ -5,7 +5,9 @@
 // can wear a brand livery texture (getLiveryTexture, js/aircraft/liveries.js); its alpha marks cabin-window glass.
 import { gl, Mesh, texture } from '../gl.js';
 import { applyStretch } from '../aircraft/stretch.js';
-import { hasRig, findParts, buildRig, rotorMesh, fanMap } from '../aircraft/rig.js';
+import { RIG, PART, hasRig, legDoors, findParts, buildRig, rotorMesh, fanMap, DETAIL, hasDetail, LIFT, hasLift, bareRig } from '../aircraft/rig.js';
+import { SKIN, SKINS, attachSkin, dataTexture, skinUniforms } from './skin.js';
+import { skinShader } from '../shaders/aircraft_real.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -93,9 +95,9 @@ export async function decodeModel(buf, stretch = null) {
   if (magic !== 'SFOM') throw new Error('bad model file');
   const hl = dv.getUint32(8, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 12, hl)));
-  const B = 12 + hl; const nv = head.nv, q = head.quant, o = head.offsets;
-  const pq = new Uint16Array(raw, B + o.pos, nv * 3), nq = new Int8Array(raw, B + o.nrm, nv * 4), uq = new Uint16Array(raw, B + o.uv, nv * 2), zq = new Uint8Array(raw, B + o.zone, nv);
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4), col = new Float32Array(nv * 4);
+  const B = 12 + hl, q = head.quant, o = head.offsets; let nv = head.nv;
+  const pq = new Uint16Array(raw, B + o.pos, nv * 3), nq = new Int8Array(raw, B + o.nrm, nv * 4), uq = new Uint16Array(raw, B + o.uv, nv * 2);
+  let pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4), zq = new Uint8Array(raw, B + o.zone, nv);
   for (let i = 0; i < nv; i++) {
     for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q.pmin[k] + pq[i * 3 + k] * q.pscale[k]; nrm[i * 3 + k] = nq[i * 4 + k] / 127; }
     uv[i * 2] = q.umin[0] + uq[i * 2] * q.uscale[0]; uv[i * 2 + 1] = q.umin[1] + uq[i * 2 + 1] * q.uscale[1];
@@ -105,11 +107,14 @@ export async function decodeModel(buf, stretch = null) {
   // retraction legs of the model's own gear (737 / 777): legs on the unstretched mesh (the same assignment for every
   // variant), pivots / fold angles on the stretched one (what is drawn)
   const legs = dims.hasGear ? gearLegs(pos, zq, extra, nv) : null;
-  const idxIn = head.idxType === 'u16' ? new Uint16Array(raw, B + o.idx, head.ni) : new Uint32Array(raw, B + o.idx, head.ni);
+  const idxIn = new Uint32Array(head.idxType === 'u16' ? new Uint16Array(raw, B + o.idx, head.ni) : new Uint32Array(raw, B + o.idx, head.ni));   // (a copy: every variant of the model reads the same file, and splitGearRoles changes it)
+  if (legs) legDoors(head.key, { pos, extra, idx: idxIn });
   // moving parts (js/aircraft/rig.js): found on the unstretched mesh like the legs, hinges and axles on the drawn one; the part number goes into extra.x
   const found = hasRig(head.key) ? findParts(head.key, { pos, zone: zq, extra, nv, idx: idxIn, low: head.dims.low }) : null;
   if (stretch) applyStretch(pos, zq, nv, stretch, dims);
   const gear = legs ? gearPivots(pos, zq, extra, nv, legs, idxIn) : null, rig = buildRig(found, { pos, extra, nv, idx: idxIn, uv, stretch });
+  if (gear) ({ pos, nrm, uv, extra, zone: zq, nv } = ownCorners({ pos, nrm, uv, extra, zone: zq, idx: idxIn, nv }));
+  const col = new Float32Array(nv * 4);
   // bake material properties into vertices; regroup triangles by texture
   const mats = head.mats;
   const groups = new Map(); // tex index (-1 = none) -> [draws]
@@ -124,10 +129,10 @@ export async function decodeModel(buf, stretch = null) {
     const key = m.tex >= 0 ? m.tex : -1;
     if (!groups.has(key)) groups.set(key, []); groups.get(key).push(d);
   }
-  const idx = new Uint32Array(head.ni); let w = 0; const draws = [];
+  const idx = new Uint32Array(head.ni); let w = 0; const draws = [], texOf = new Int16Array(head.ni / 3);
   for (const [tex, list] of groups) {
     const first = w;
-    for (const d of list) for (let i = d.first; i < d.first + d.count; i++) idx[w++] = idxIn[i];
+    for (const d of list) for (let i = d.first; i < d.first + d.count; i++) { if (i % 3 === 0) texOf[i / 3] = tex; idx[w++] = idxIn[i]; }
     draws.push({ tex, first, count: w - first });
   }
   const nIdx = w;
@@ -135,22 +140,64 @@ export async function decodeModel(buf, stretch = null) {
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
   const anchors = lightAnchors(pos, nv, mn, mx, dims.R || 2);
-  const tip = wingTip(pos, zq, nv, mn, mx);
-  const mesh = new Mesh({ pos, nrm, uv, col, extra, idx: idx.slice(0, nIdx) });
+  const tip = wingTip(pos, zq, nv, mn, mx, idxIn); if ((stretch && stretch.tipCut) || (SHARP.budget >= 100e6 && /^a3(19|2[01])$/.test(head.key))) foldStub(pos, zq, nv, tip, mx[0] - 0.75 * (mx[0] - mn[0]));
+  // close-up detail made in code (js/aircraft/detail_77w.js), joined to this mesh: every draw has a second range of triangles for an aircraft near the camera
+  const liftable = hasLift(head.key) && SHARP.budget >= LIFT.minBudget; let near = false; const data = { pos, nrm, uv, col, extra, idx: idx.slice(0, nIdx) };
+  if (rig && DETAIL.on && SHARP.budget >= DETAIL.minBudget && hasDetail(head.key, dims)) try {
+    const { buildDetail, join } = await import('../aircraft/detail_77w.js'), M = { pos, nrm, uv, col, extra, idx: idxIn, nv, zone: zq, find: found, rig, gear, tex: texOf, dims }, J = join(M, buildDetail(M)); for (const k in data) data[k] = J[k]; draws.length = 0; draws.push(...J.draws); near = true;
+  } catch (e) { console.warn('[detail] ' + head.key + ' stays as modelled', e); }
+  const mesh = new Mesh(data); if (SHARP.budget >= SKIN.minBudget) attachSkin(mesh, { key: head.key, ...data, nv: data.pos.length / 3 });
   const textures = [];
   for (let i = 0; i < head.textures.length; i++) textures.push(await modelTexture(head, raw, B, i));
   const white = { tex: null };
   const atlas = !!head.atlas;
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
-    sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
-  const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv, tris: nIdx / 3, anchors, tip, gearRig: gear, rig };
+    sub: { draw: () => mesh.drawRange(d.first, d.count) }, near: near ? { draw: () => mesh.drawRange(d.near[0], d.near[1]) } : null }));
+  // (all: every triangle in one call, for the shadow maps; with detail the ranges of the textures follow each other with a gap, one call each)
+  const far = near ? { draw: () => { for (const d of draws) if (d.count) mesh.drawRange(d.first, d.count); } } : { draw: () => mesh.drawRange(0, nIdx) }, close = near ? { draw: () => { for (const d of draws) if (d.near[1]) mesh.drawRange(...d.near); } } : null;
+  return { detail: !!near, allFar: far, allNear: close, key: head.key, name: head.name, head, dims, mesh, draws: drawList, all: far, bbox: [mn, mx], verts: nv, tris: nIdx / 3, anchors, tip, gearRig: gear, rig: rig || (liftable ? bareRig(head.key) : null),
+    lifted: null, liftSrc: liftable ? { data, stretch, textures } : null };
+}
+/**
+ * The same model with its wing cut into flaps, slats, spoilers and fairings (LIFT in js/aircraft/rig.js), a second mesh: made when the first aircraft of the type near the camera has them out -> { mesh, draws, all } as those
+ * of the model, or null while it is on its way (liftWait) or cannot be had; then the wing stays clean, as on the lower tiers
+ */
+const liftFile = new Map();
+export function liftOf(M) {
+  if (M.lifted || !M.liftSrc || !LIFT.on || M.liftWait || (M.liftRetry && !M.liftRetry())) return M.lifted; const { data, stretch, textures } = M.liftSrc, k = M.key, dir = LIFT.dir ?? (typeof window !== 'undefined' ? window.SHA_HIGHLIFT : null) ?? 'data/highlift/'; if (!dir) { M.liftSrc = null; return null; } M.liftWait = true;
+  (async () => {
+    if (!liftFile.has(k)) { const p = sourceBytes(dir + k + '.bin').then(gunzip); liftFile.set(k, p); p.catch(() => liftFile.delete(k)); }
+    const [buf, F, { readLift, joinLift }] = await Promise.all([liftFile.get(k), modelPositions(k), import('../aircraft/highlift_pack.js')]), J = joinLift(readLift(buf), F, data, stretch, M.gearRig ? splitGearRoles : null), mesh = new Mesh({ pos: J.pos, nrm: J.nrm, uv: J.uv, col: J.col, extra: J.extra, idx: J.idx });
+    const plain = { uAlbedo: textures[0] || { tex: null }, uHasTex: 0, uAtlas: 0, uLivTex: 0 }, draws = J.draws.map(d => { const o = M.draws.find(x => x.tex === d.tex); return { ...d, atlas: !!(o && o.atlas), U: o ? o.U : plain, sub: { draw: () => mesh.drawRange(d.first, d.count) }, near: null }; });
+    M.rig.lift = J.hl; M.lifted = { mesh, draws, all: { draw: () => mesh.drawRange(0, J.idx.length) }, tris: J.idx.length / 3, verts: J.nv }; M.liftSrc = null;
+  })().catch(e => { if (/fetch 4\d\d$/.test(e.message)) M.liftSrc = null; else M.liftRetry = retryLater(); console.warn('[flaps] ' + k + ' keeps its clean wing', e); }).finally(() => { M.liftWait = false; });
+  return null;
 }
 /** the wheels and fans of a model drawn anew (js/aircraft/rig.js rotorMesh, program 'rotor'): made when the first one comes near -> { mesh, map: the picture of one fan-blade spacing } or null */
 export function rotorOf(model) {
   if (model._rotor !== undefined || !model.rig) return model._rotor || null; const R = model.rig, map = R.fans.length ? fanMap(R.fans[0]) : { w: 1, h: 1, data: new Uint8Array([128, 0, 0, 255]) };
   const tex = texture(map.w, map.h, { data: map.data, repeat: true }); gl.bindTexture(gl.TEXTURE_2D, tex.tex || tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  return (model._rotor = { mesh: new Mesh(rotorMesh(R)), map: tex });
+  const M = rotorMesh(R), mesh = new Mesh(M), o = (model._rotor = { mesh, map: tex });
+  if (model.detail && RIG.fan) { const F = RIG.fan(R), T = F.form; o.fan = new Mesh(F); o.form = texture(T.w, T.h, { internal: gl.RGBA16F, type: gl.FLOAT, data: T.data }); o.wheels = { draw: () => mesh.drawRange(0, M.fansFrom) }; }   // (close by: js/aircraft/detail_fan.js draws the fans, this mesh only the wheels)
+  return o;
+}
+
+// The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two roles (60 to 130 per model): with one corner
+// swung away or collapsed they were spikes from the wing root along the body while the gear moved. Such a triangle gets corners of its own, all of one role: the brace, else the
+// belly door, else the leg. Changes idx in place; returns the new corners [[copied vertex, extra.x], ...], numbered from nv on. Forked from sfo3d@c65b9ac0 js/live/models.js
+// splitGearRoles; here extra.x also carries the number of the moving part (js/aircraft/rig.js PART)
+export function splitGearRoles(extra, idx, nv) {
+  const role = new Uint8Array(nv); for (let i = 0; i < nv; i++) { let x = extra[i * 4]; x -= PART * Math.floor(x / PART + 0.0005); const z = Math.floor(x + 0.5); if (z === 3 || z === 4) role[i] = Math.floor((x - z) * 20 + 0.5); }
+  const rank = (r) => (r === 5 || r === 6 ? 4 : r === 7 || r === 8 ? 3 : r && r !== 4 ? 2 : r ? 1 : 0), add = [];
+  for (let t = 0; t < idx.length; t += 3) { if (role[idx[t]] === role[idx[t + 1]] && role[idx[t]] === role[idx[t + 2]]) continue; const c = [idx[t], idx[t + 1], idx[t + 2]], r = c.map(i => role[i]);
+    const b = r.reduce((p, q, j) => (rank(q) > rank(r[p]) ? j : p), 0); for (let j = 0; j < 3; j++) if (r[j] !== r[b]) { idx[t + j] = nv + add.length; add.push([c[j], extra[c[b] * 4]]); } }
+  return add;
+}
+/** the arrays of a model grown by those corners (idx is changed in place): M { pos, nrm, uv, extra, zone, idx, nv, .. } -> the same with the new arrays; also raw, if given */
+export function ownCorners(M) {
+  const add = splitGearRoles(M.extra, M.idx, M.nv), o = { ...M }; if (!add.length) return o;
+  for (const [n, m] of [['pos', 3], ['nrm', 3], ['uv', 2], ['extra', 4], ['zone', 1], ['raw', 3]]) { const A = M[n]; if (!A) continue; const B = (o[n] = new A.constructor(A.length + add.length * m)); B.set(A); add.forEach(([i], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; }); }
+  add.forEach(([, x], k) => { o.extra[(M.nv + k) * 4] = x; o.zone[M.nv + k] = Math.floor(x - PART * Math.floor(x / PART + 0.0005) + 0.5); }); o.nv = M.nv + add.length; return o;
 }
 
 // Retraction of a model that carries its own landing gear (dims.hasGear: the 737 / 777 families; zone 3 = gear, 4 = gear
@@ -164,9 +211,9 @@ export function rotorOf(model) {
 // are not legs: the 777 flap-track fairing tips at 11-20 m span, the 737 nose wheel-well box), 5 / 6 port / starboard
 // brace (side braces and actuators: a rigid swing about the trunnion lifts them through the wing, verifier 13 Nov: up to
 // 1.6 m above the 777 wing; they fold away during the swing), 7 / 8 port / starboard belly door (the 777's inboard main
-// gear doors, closed on the ground: open about their outboard hinge while the trucks pass, then close; drawn closed with
-// the gear up), 0 other doors (collapse once the gear is up, as before). Shaders: js/three/aircraft.js realMaterial,
-// js/shaders/aircraft_real.js ACR_VS.
+// gear doors, closed on the ground: open about their inboard hinge beside the keel before the legs move, close after them,
+// js/aircraft/rig.js gearCycle; drawn closed with the gear up), 0 other doors (collapse once the gear is up, as before).
+// Shader: js/shaders/aircraft_real.js ACR_VS; the same in node: tools/aircraft/pose.mjs.
 const GEAR_STEP = 0.05;
 // Stage 1 (unstretched mesh; 0.5-unit cells, 26-neighbourhood): the strut clusters are the zone-3 clusters reaching the
 // ground (lowest vertex within 0.5 of the lowest gear vertex; nose ahead of 0.3 L, mains by side). Split-off pieces whose
@@ -234,7 +281,8 @@ export function gearLegs(pos, zone, extra, nv) {
 // vertices (lowest 35 % of the leg) above the belly (the 777 nose needs ~100-105 deg, the 737 ~100); the main angle the
 // largest in 80..88 deg (88 = the procedural gear's 0.98 x 90) that leaves no rigid leg vertex above the top skin (the
 // models have no well cavity: at 88-90 deg the 777's inboard tyres rose up to 0.35 above the wing-body fairing). Belly-door
-// hinge = the doors' outboard top edge.
+// hinge = the doors' lower edge beside the keel (until 22 Dec 2026 their outboard edge: the legs passed through the open
+// doors; the source of the model and photographs of the type show the inboard one, see gearCycle).
 export function skinMap(pos, zone, idx, C = 0.5) {
   const top = new Map(), bot = new Map();
   for (let t = 0; t + 2 < idx.length; t += 3) {
@@ -288,8 +336,8 @@ export function gearPivots(pos, zone, extra, nv, legs, idx) {
     }
     aM = a0; if (!above) break;
   }
-  let zH = 0, yH = 0; for (let i = 0; i < nv; i++) { const cd = code(i); if (zone[i] === 4 && (cd === 7 || cd === 8)) zH = Math.max(zH, Math.abs(pos[i * 3 + 2])); }
-  if (zH > 0) { yH = -1e9; for (let i = 0; i < nv; i++) { const cd = code(i); if (zone[i] === 4 && (cd === 7 || cd === 8) && Math.abs(pos[i * 3 + 2]) > zH - 0.1) yH = Math.max(yH, pos[i * 3 + 1]); } }
+  const belly = (i) => zone[i] === 4 && (code(i) === 7 || code(i) === 8); let zH = 1e9, yH = 1e9; for (let i = 0; i < nv; i++) if (belly(i)) zH = Math.min(zH, Math.abs(pos[i * 3 + 2]));
+  if (zH > 1e8) zH = yH = 0; else for (let i = 0; i < nv; i++) if (belly(i) && Math.abs(pos[i * 3 + 2]) < zH + 0.1) yH = Math.min(yH, pos[i * 3 + 1]);
   return [xN, yN, yM, zM, aN, aM, yH, zH];
 }
 // one call on one position set (tests / tools)
@@ -325,8 +373,10 @@ export function repairNormals(pos, nrm, idx, nv) {
 }
 
 // the wing tip (model units, starboard; the port tip mirrors it): leading / trailing edge x and the lower surface y of the
-// outermost 0.35 of the wing (not the tailplane), for the procedural tip devices (js/aircraft/fit.js TIP_ADD)
-function wingTip(pos, zone, nv, mn, mx) {
+// outermost 0.35 of the wing (not the tailplane), for the procedural tip devices (js/aircraft/fit.js TIP_ADD, js/live/aircraft.js TIP_KIND);
+// root: the section 1.0 inside the tip and how it runs from there: leading edge x, chord c, middle y, per unit of |z| outward: sweep (aft), dy (up), taper (chord lost); tc: thickness / chord;
+// sec: that section itself, upper and lower skin against y in parts of the chord, at 15 stations from the leading edge (spaced as a cosine)
+export function wingTip(pos, zone, nv, mn, mx, idx = null) {
   const L = mx[0] - mn[0]; let zmax = 0;
   for (let i = 0; i < nv; i++) if (zone[i] === 0 && pos[i * 3] > mx[0] - 0.75 * L) zmax = Math.max(zmax, Math.abs(pos[i * 3 + 2]));
   let x0 = -1e9, x1 = 1e9, ys = 0, n = 0;
@@ -334,7 +384,18 @@ function wingTip(pos, zone, nv, mn, mx) {
     if (zone[i] !== 0 || pos[i * 3] <= mx[0] - 0.75 * L || Math.abs(pos[i * 3 + 2]) < zmax - 0.35) continue;
     x0 = Math.max(x0, pos[i * 3]); x1 = Math.min(x1, pos[i * 3]); ys += pos[i * 3 + 1]; n++;
   }
-  return n ? { z: zmax, x: x0, c: x0 - x1, y: ys / n } : null;
+  if (!n) return null; const tip = { z: zmax, x: x0, c: x0 - x1, y: ys / n }; if (!idx) return tip;
+  const cut = (z) => { const o = [-1e9, 1e9, 1e9, -1e9], G = []; for (let t = 0; t < idx.length; t += 3) { if (zone[idx[t]] !== 0 || pos[idx[t] * 3] <= mx[0] - 0.75 * L) continue; const g = []; for (let j = 0; j < 3; j++) { const p = idx[t + j] * 3, q = idx[t + (j + 1) % 3] * 3, u = pos[p + 2] - z, v = pos[q + 2] - z; if (u < 0 === v < 0) continue; const k = u / (u - v), X = pos[p] + (pos[q] - pos[p]) * k, Y = pos[p + 1] + (pos[q + 1] - pos[p + 1]) * k; o[0] = Math.max(o[0], X); o[1] = Math.min(o[1], X); o[2] = Math.min(o[2], Y); o[3] = Math.max(o[3], Y); g.push(X, Y); } if (g.length === 4) G.push(g); } return { x: o[0], c: o[0] - o[1], y: (o[2] + o[3]) / 2, t: o[3] - o[2], G }; };
+  const A = cut(zmax - 1), B = cut(zmax - 2); if (!(A.c > 0 && B.c > 0)) return tip;
+  const sec = [[], []]; for (let i = 0; i < 15; i++) { const X = A.x - A.c * Math.min(0.995, Math.max(0.005, (1 - Math.cos(i / 14 * Math.PI)) / 2)); let hi = -1e9, lo = 1e9; for (const [a, b, c, d] of A.G) { if ((a - X) * (c - X) > 0) continue; const y = Math.abs(c - a) < 1e-9 ? b : b + (d - b) * (X - a) / (c - a); hi = Math.max(hi, y); lo = Math.min(lo, y); } sec[0].push(hi > -1e8 ? (hi - A.y) / A.c : 0); sec[1].push(lo < 1e8 ? (lo - A.y) / A.c : 0); }
+  tip.root = { z: zmax - 1, x: A.x, c: A.c, y: A.y, sweep: B.x - A.x, dy: A.y - B.y, taper: B.c - A.c, tc: A.t / A.c, sec }; return tip;
+}
+
+/** what the fit has left of a winglet it folded away (js/aircraft/fit.js TIP_CUT, 737 MAX: a ridge 0.1 high on the last 0.2 of the wing) goes flat into the wing, where the sleeve of the split tip covers it. Also the last 0.2 of the A320 family's wing, where every aircraft gets a device
+ *  (js/live/aircraft.js tipKind: not on the low tier): it showed as a white sliver under the bend of the sharklet */
+export function foldStub(pos, zone, nv, tip, xMin) {
+  const r = tip && tip.root; if (!r) return; const zf = tip.z - 0.2, d = zf - r.z, x0 = r.x - r.sweep * d - 0.02, x1 = x0 + 0.09 - r.c + r.taper * d, ym = r.y + r.dy * d, h = 0.3 * r.tc * r.c;
+  for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) <= zf || zone[i] !== 0 || pos[i * 3] <= xMin) continue; const x = (pos[i * 3] = Math.min(x0, Math.max(x1, pos[i * 3]))), f = (x0 - x) / (x0 - x1), k = h * Math.min(1, 0.1 + 4 * f * (1 - f)); pos[i * 3 + 1] = Math.min(ym + k, Math.max(ym - k, pos[i * 3 + 1])); pos[i * 3 + 2] = Math.sign(z) * zf; }
 }
 
 // exterior light positions from the model's own geometry (model units: x forward (nose 0), y up, z to the right):
@@ -381,7 +442,7 @@ export async function modelPositions(key, stretch = null) {
   const pq = new Uint16Array(raw, B + o.pos, nv * 3), zone = new Uint8Array(raw, B + o.zone, nv).slice(), pos = new Float32Array(nv * 3);
   for (let i = 0; i < nv * 3; i++) pos[i] = q.pmin[i % 3] + pq[i] * q.pscale[i % 3];
   const dims = { ...head.dims }; if (stretch) applyStretch(pos, zone, nv, stretch, dims);
-  return { pos, zone, nv, dims };
+  return { pos, zone, nv, dims, head, idx: new Uint32Array(head.idxType === 'u16' ? new Uint16Array(raw, B + o.idx, head.ni) : new Uint32Array(raw, B + o.idx, head.ni)) };
 }
 export function getModel(key, stretch) {
   const ck = key + (stretch ? ':' + JSON.stringify(stretch) : '');
@@ -399,10 +460,10 @@ export function getModel(key, stretch) {
 // wearing them, kept for the session. In the app these are the small ones (512 px, 1.4 MB of graphics memory; liverySteps());
 // the sharp ones of the aircraft near the camera come from sharpLivery() below, within a budget
 const livCache = new Map();
-async function loadLivery(url, wanted = () => true) {
+async function loadLivery(url, wanted = () => true, make = srgbTexture) {
   const r = await net(fetch(url)); if (!r.ok) throw new Error('livery fetch ' + r.status + ' ' + url);
   const im = await decodeImage(new Uint8Array(await net(r.arrayBuffer())), MIME[url.split('.').pop()] || 'image/webp');
-  const t = wanted() ? srgbTexture(im.img) : null; im.close(); return t;
+  const t = wanted() ? make(im.img) : null; im.close(); return t;
 }
 export function getLiveryTexture(url) {
   if (!livCache.has(url)) {
@@ -415,9 +476,9 @@ export function getLiveryTexture(url) {
 // The sharp textures (1024 px = 5.6 MB, 2048 px = 22 MB of graphics memory). 62 liveries at that size would take some 750 MB, too much for a phone,
 // so they are kept within `budget` bytes: when there is no room, one that nobody has asked for lately goes first, then that of the aircraft farthest away,
 // if it is clearly farther than the one that asks. Whoever loses its texture shows its small one again (it asks anew before every draw).
-export const SHARP = { budget: 256e6, pxm: 1000 };      // set by js/live/app.js: the budget by quality tier, pxm (pixels per radian of view) before every frame
+export const SHARP = { _budget: 256e6, get budget() { return this._budget; }, set budget(v) { this._budget = v; skinShader(SKIN.on && v >= SKIN.minBudget); }, pxm: 1000 };      // set by js/live/app.js: the budget by quality tier, pxm (pixels per radian of view) before every frame
 const sharp = new Map(); let sClock = 0, sLast = 0, sBusy = 0, sBytes = 0, sNoRoom = -1;
-const sizeOf = (url) => (/-hi\./.test(url) ? 2048 : /-lo\./.test(url) ? 512 : 1024) ** 2 * 16 / 3;
+const isSkin = (url) => /-skin\./.test(url), sizeOf = (url) => isSkin(url) ? SKIN.bytes : (/-hi\./.test(url) ? 2048 : /-lo\./.test(url) ? 512 : 1024) ** 2 * 16 / 3;
 function drop(url, e) { sharp.delete(url); sBytes -= e.bytes; e.gone = true; if (e.tex) gl.deleteTexture(e.tex.tex); }
 /** the sharp texture of `url` for an aircraft d metres away (0: it must have it) -> the texture; undefined: it is coming; null: not now (no room, or it failed) */
 export function sharpLivery(url, d) {
@@ -432,9 +493,16 @@ export function sharpLivery(url, d) {
     drop(worst, sharp.get(worst));
   }
   e = { tex: null, bytes: need, d, dAt: sClock, last: sClock, failed: false, gone: false }; sharp.set(url, e); sBytes += need; sBusy++;
-  loadLivery(url, () => !e.gone).then(t => { e.tex = t; }).catch(err => { e.failed = true; e.retry = retryLater(); if (!e.gone) { sBytes -= e.bytes; e.bytes = 0; } console.log('livery load failed', url, err.message); }).finally(() => { sBusy--; });
+  loadLivery(url, () => !e.gone, isSkin(url) ? dataTexture : srgbTexture).then(t => { e.tex = t; }).catch(err => { e.failed = true; e.retry = retryLater(); if (!e.gone) { sBytes -= e.bytes; e.bytes = 0; } console.log('livery load failed', url, err.message); }).finally(() => { sBusy--; });
   return undefined;
 }
+/** the close-range skin of an aircraft d metres away (js/live/skin.js): asked for before every draw like the sharp livery, from the same budget -> ac._skin (its picture or null), ac._skinWait */
+export function skinOf(ac, d) {
+  const L = ac.liv, sk = ac._skinDef = (SKIN.on && SHARP.budget >= SKIN.minBudget && ac._livNear && L && L.brand && SKINS[L.brand + ':' + ac.modelKey]) || null; let t = null;
+  if (sk && sk.types.includes(ac.type) && (typeof window === 'undefined' || !window.SHA_LIVERY_BASE) && (ac.selected || SHARP.pxm > d * SKIN.px * (ac._skin ? 0.8 : 1))) t = sharpLivery(ac._livNear.replace(/-(hi|mid|lo)\.webp$/, '-skin.webp'), ac.selected ? 0 : Math.max(1, d));
+  ac._skinWait = t === undefined; if ((t || null) !== (ac._skin || null)) { ac._skin = t || null; ac._items = null; }
+}
+export function skinOn(ac, U) { skinUniforms(U, ac._skin || null, ac._skinDef); }
 export function sharpInfo() { let n = 0; for (const e of sharp.values()) if (e.tex) n++; return { n, bytes: sBytes, budget: SHARP.budget, busy: sBusy, small: livCache.size }; }
 
 // Registration decal (the aircraft's own tail number, painted per aircraft at run time: js/live/aircraft.js places it on

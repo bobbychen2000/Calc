@@ -15,8 +15,9 @@ import { registerExtension } from './ext.js';
 import { gl, Mesh, texture } from '../gl.js';
 import { m4 } from '../math.js';
 import { Geo } from '../geom.js';
-import { buildPart, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement } from '../world/buildings3d.js';
-import { OBJ_NIGHT } from '../shaders/objects.js';
+import { buildPart, facadeDetail, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement } from '../world/buildings3d.js';
+import { OBJ_NIGHT, OBJ_VS, OBJ_FS } from '../shaders/objects.js';
+import { surroundingsOn } from './surroundings.js';   // medium, high, ultra: generic city, trees and streets, and the painted ground (docs/phase5/surroundings.md)
 import * as GROUND_SHADER from '../shaders/ground.js';   // URBAN_NIGHT (core, when the fix round 3 hand-off lands: see FAR_NIGHT)
 
 const Q = (typeof location !== 'undefined') ? new URLSearchParams(location.search) : new URLSearchParams('');
@@ -63,6 +64,7 @@ const FAR_GLSL = `
 // from the environment's surface extinction (fix round 1; rendering law [inf]).
 uniform sampler2D uFarCol; uniform sampler2D uFarAttr; uniform vec4 uFarRect; uniform float uHasFar; uniform vec3 uFarMean;
 uniform vec4 uFarHaze; uniform sampler2D uFarSky; uniform float uHasFarSky; uniform vec2 uFarDist; uniform vec4 uFarHazeSig;
+uniform float uFarHi;   // 1: uFarCol is the painted ground of js/world/surroundings_map.js (streets, blocks, fields; alpha = 1 - water)
 uniform vec2 uFarHazeH; uniform vec4 uFarNight; uniform vec3 uFarNightAir;   // fix round 3: haze-layer depth clamp (m); night glow (level, ramp0, ramp1, edge); night airlight
 vec3 shaFarLin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 shaGroundFar(vec3 wp, float dist, vec3 neutral, inout float water, inout float glow){
@@ -70,8 +72,12 @@ vec3 shaGroundFar(vec3 wp, float dist, vec3 neutral, inout float water, inout fl
   vec2 uv = (wp.xz - uFarRect.xy) / uFarRect.zw;
   vec2 e2 = min(uv, 1.0 - uv) * uFarRect.zw; float inMap = smoothstep(0.0, 1800.0, min(e2.x, e2.y));
   vec2 cuv = clamp(uv, 0.0, 1.0);
-  vec3 rho = shaFarLin(texture(uFarCol, cuv).rgb) * 0.5;
+  vec4 ft = texture(uFarCol, cuv); vec3 rho = shaFarLin(ft.rgb) * 0.5;
   vec4 at = texture(uFarAttr, cuv);
+  if (uFarHi > 0.5) {   // the painted map: nothing to make up, only grain near the camera
+    float nm = texture(uNoise, wp.xz / 37.0).r, nr = 1.0 - smoothstep(500.0, 2500.0, dist); vec3 t = rho * (0.88 + 0.24 * nm); if (nr > 0.0) { vec4 nD = texture(uNoise, wp.xz / 9.0); t *= mix(1.0, 0.62 + 0.5 * nD.g + 0.26 * nD.a, nr * 0.8); }
+    water = smoothstep(0.35, 0.65, 1.0 - ft.a) * inMap; float gs = mix(uFarDist.x, uFarDist.y, at.b); glow = uFarNight.x * mix(uFarNight.w, 1.0, smoothstep(uFarNight.y, uFarNight.z, gs)) * (at.g * inMap + 0.5 * (1.0 - inMap)) * (0.3 + 0.7 * nm) * mix(1.0, 0.25, inMap); return mix(uFarMean, t, inMap);   // (the lamps stand along the streets: js/shaders/surroundings.js; the ground between the houses stays dark)
+  }
   vec4 nA = texture(uNoise, wp.xz / 2300.0), nB = texture(uNoise, wp.xz / 260.0), nC = texture(uNoise, wp.xz / 37.0);
   vec2 q = (wp.xz + (nA.gb - 0.5) * 140.0) / 60.0; vec2 cell = floor(q); float h1 = hash12(cell), h2 = hash12(cell + 17.3);
   float fade = 1.0 - smoothstep(3500.0, 15000.0, dist);
@@ -228,13 +234,14 @@ registerExtension({
     const one = texture(1, 1, { data: new Uint8Array([128, 128, 128, 255]) });
     const F = FAR();
     const dr = F && F.attr_b_range_m ? F.attr_b_range_m : [0, 6000];   // old data: B = distance outside only
-    return { uFarCol: one, uFarAttr: one, uFarSky: one, uHasFarSky: 0, uFarRect: [0, 0, 1, 1], uHasFar: 0, uFarMean: F ? F.mean_reflectance_rgb.map(v => v * 0.92) : [0.085, 0.082, 0.068], uFarHaze: FAR_HAZE,
+    return { uFarCol: one, uFarAttr: one, uFarSky: one, uHasFarSky: 0, uFarRect: [0, 0, 1, 1], uHasFar: 0, uFarHi: 0, uFarMean: F ? F.mean_reflectance_rgb.map(v => v * 0.92) : [0.085, 0.082, 0.068], uFarHaze: FAR_HAZE,
       uFarDist: dr, uFarHazeSig: [...FAR_HAZE_SIGMA, dr[0] < 0 ? EDGE_HAZE_IN : 0], uFarHazeH: FAR_HAZE_H,
       uFarNight: [FAR_NIGHT.level, ...FAR_NIGHT.ramp, GROUND_SHADER.URBAN_NIGHT ? 1 : FAR_NIGHT.edge], uFarNightAir: FAR_NIGHT.air };
   },
   async buildWorld(ctx) {
     const G = ctx.groundY; const items = []; const anchors = {}; const info = { src: 'inf (heights B3 / rules; forms from photos)', parts: 0, airsideFill: fillInfo };
-    const t0 = performance.now();
+    const t0 = performance.now(), rich = !!ctx.quality && (ctx.quality.name === 'high' || ctx.quality.name === 'ultra');   // rich: terminal fronts with depth (js/world/buildings3d.js facadeDetail, js/shaders/objects.js SHA_FACADE)
+    if (rich) ctx.R.addProgram('obj', OBJ_VS, OBJ_FS, { SHA_FACADE: 1 });
     // far ground textures
     const F = FAR();
     if (FAR_ON && F) {
@@ -255,8 +262,9 @@ registerExtension({
     const groups = new Map(); const grp = (k) => { if (!groups.has(k)) groups.set(k, new Geo()); return groups.get(k); };
     if (D) {
       for (const p of D.parts) {
+        if (p.style === 'generic' && p.polys && p.polys.length && surroundingsOn(ctx.quality)) continue;   // (small outlines without a form of their own: js/world/surroundings_poly.js gives them one)
         const k = /^t2_/.test(p.id) ? 'T2' : /^t1_/.test(p.id) ? 'T1' : p.context ? 'hub' : 'airport';
-        buildPart(grp(k), p); info.parts++;
+        buildPart(grp(k), p); info.parts++; if (rich) facadeDetail(grp(k), p);
       }
       for (const h of D.hangars) buildHangar(grp('hangars'), h);
       for (const t of D.towers) {
@@ -279,9 +287,10 @@ registerExtension({
     const skip = new Set(D ? D.claims : []); const ctxB = (ctx.airport.context && ctx.airport.context.buildings) || [];
     const quad = (b) => { const r = b.ring; let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } x /= r.length; z /= r.length; return 'ctx' + (x < -200 ? 'W' : 'E') + (z < 150 ? 'N' : 'S'); };
     const byQ = new Map(); for (const b of ctxB) { const k = quad(b); if (!byQ.has(k)) byQ.set(k, []); byQ.get(k).push(b); }
-    info.context = 0; for (const [k, list] of byQ) info.context += buildContextBlocks(grp(k), list, skip);
+    const sur = surroundingsOn(ctx.quality);   // (they draw the outlines of the map themselves, and banks instead of kerbs)
+    info.context = 0; if (!sur) for (const [k, list] of byQ) info.context += buildContextBlocks(grp(k), list, skip);
     // canal / river bank kerbs (the water surface itself is the core ground shader's)
-    if (ctx.airport.context) { const gw = new Geo(); info.bankKerbM = buildWaterEdges(gw, ctx.airport.context, airsidePavement(ctx.airport)); const it = item(gw, G, { what: 'banks', castShadow: false, nightAmb: null }); if (it) items.push(it); }
+    if (ctx.airport.context && !sur) { const gw = new Geo(); info.bankKerbM = buildWaterEdges(gw, ctx.airport.context, airsidePavement(ctx.airport)); const it = item(gw, G, { what: 'banks', castShadow: false, nightAmb: null }); if (it) items.push(it); }
     for (const [k, g] of groups) { const it = item(g, G, { what: k, placeholder: null, nightAmb: /^ctx/.test(k) ? OBJ_NIGHT.context : OBJ_NIGHT.building }); if (it) items.push(it); }
     info.items = items.length; info.tris = items.reduce((s, it) => s + (it.tris || it.mesh.count / 3 || 0), 0);
     info.ms = Math.round(performance.now() - t0);
@@ -311,7 +320,7 @@ export function buildingsCredits() {
 <p>Building outlines from OpenStreetMap (observed). Terminal T1 / T2 volumes, piers, heights, facades and roof forms, the
 control-tower form, hangar doors and roofs, and the context blocks are <b>inferred</b>: heights from our measurements
 (Copernicus DEM, Umbra SAR layover, photo ratios) or rules; forms from open-licence Wikimedia Commons photos (proportions
-only).${far ? ` Beyond the detailed area the ground shows land-cover classes only (no buildings, no roads): © ESA WorldCover
+only).${far ? ` Beyond the detailed area the ground follows land-cover classes only (nothing is mapped there): © ESA WorldCover
 project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium,
 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resampled to 50 m.` : ''}</p>`,
   };

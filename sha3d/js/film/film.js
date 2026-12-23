@@ -3,7 +3,7 @@
 //   window.FILM = await start(list, opts)
 //     .shots()  [{id, frame0, frames}]     .enter(id)  jump to a shot and let everything settle     .frame(k)  draw frame k of that shot -> its row
 //     .skip(k)  play frame k without drawing     .send(url)  post the picture (RGBA, bottom row first)     .info()     .costs(k)  time per draw program
-// opts: {W, H, scale (what is drawn, per side, against W x H), n (sub-frames; a shot may ask for its own number: "render": {"n": 8}), msaa, shutter (0.5 = 180 degrees), post (options of js/film/post.js), profile}
+// opts: {W, H, scale (what is drawn, per side, against W x H), n (sub-frames; a shot may ask for its own number and its own options of post: "render": {"n": 8, "post": {"taps": 27}}), msaa, shutter (0.5 = 180 degrees), post (options of js/film/post.js), profile}
 //
 // Time. js/film/shim.js holds the page's clocks. In every step the simulation clock is set to the shot's simulated instant (no jump: the simulator plays the
 // gate events in between, as in the app), scene time (clouds, beacons, effects) = simulated seconds since the start of the operating day, and performance.now()
@@ -13,15 +13,19 @@
 // window.SHA_FILM = {on, fps, n, i, shutter, rate, exposure} tells parts and effects how to smear: shutter = seconds of film this sub-frame is exposed for,
 // rate = simulated seconds per film second, exposure = shutter x rate = simulated seconds this sub-frame sees.
 import { gl } from '../gl.js';
-import { sunTransmittance } from '../renderer.js';
+import { sunTransmittance, sunLight } from '../renderer.js';
 import * as GEO from '../geo.js';
 import { TYPES } from '../aircraft/types.js';
+import { inlet77w } from '../aircraft/stretch.js';
 import * as FIT from '../aircraft/fit.js';
 import { noseGearX } from '../live/gate_system.js';
 import { FilmPost } from './post.js';
 import { openFilm, heroOf, runwayPoint, poser, seedOf } from '../../tools/film/cam.mjs';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const METER = { day: 0.47, light: 2.6, follow: 0.68 };   // [inf] exposure on the afternoon of the film (sun 27.7 deg up), the light meter's reading then, how far the exposure follows it
+/** how many stops the camera closes against the light: a little when it looks towards a low sun, more the larger the sun is in the picture; f = the sun in the camera's axes (ahead, up, right) */
+const against = (f, fov, asp, el) => { const low = sstep(25, 6, el), deg = Math.acos(clamp(f[0], -1, 1)) / DEG, h = fov / DEG / 2, x = f[0] > 0.02 ? Math.hypot(f[2] / f[0] / Math.tan(fov / 2) / asp, f[1] / f[0] / Math.tan(fov / 2)) : 9; return low * (0.8 * sstep(55 + h, 10, deg) + 1.5 * sstep(0.02, 0.16, 0.53 / (2 * h)) * sstep(1.5, 0.9, x)); };
 const PRE_MS = 1500, SKY_MS = [30000, 4000];   // a shot is entered this long (simulated) before its first frame; the sky is drawn anew this often (sun above / below 12 degrees)
 
 export async function start(list, opts = {}) {
@@ -55,8 +59,9 @@ export async function start(list, opts = {}) {
   function sky(t, fresh) {
     let Ev = S.envCore.update(X.wall, null); const q = SKY_MS[Ev.sun.elTrue > 12 ? 0 : 1], at = Math.floor(t / q) * q;
     if (at !== skyAt && (fresh || skyAt === null)) { /* one sky for all sub-frames of a frame */ setT(at); applyEnv(X.wall, true); skyAt = at; setT(t); Ev = S.envCore.update(X.wall, null); }
-    const e = R.env, d = Ev.sun.dir; e.sunDir = d; R.light.sunDir = d; R.light.sunColor = sunTransmittance(d, e.mie, 30).map(v => v * e.sunI * (1 - 0.55 * e.cloud[0]));
-    const el = Ev.sun.elTrue, dark = sstep(2, -10, el); return { el, dir: d, exposure: (0.45 + 0.25 * (e.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + sstep(8, 2, el) * (1 - dark) * 0.25 };   // (js/live/app.js expose(), without its steps of 0.1 degree)
+    const e = R.env, d = Ev.sun.dir, Y = (v) => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; e.sunDir = d; const L = sunLight(e, sunTransmittance(d, e.air, 30)); R.light.sunDir = d; R.light.sunColor = L.sunColor; R.light.sunTop = L.sunTop; R.sunLook(e);
+    // the exposure of a camera that measures the light falling on the scene and follows it with 0.7 of a stop per stop (an evening stays an evening); no steps
+    const m = 0.5 * Y(L.sunColor) / Math.PI + Y(R.light.skyUp); return { el: Ev.sun.elTrue, dir: d, exposure: METER.day * (METER.light / m) ** METER.follow };
   }
 
   // ---------------------------------------------------------------- motion vectors of what the app never blurs
@@ -74,9 +79,9 @@ export async function start(list, opts = {}) {
 
   // ---------------------------------------------------------------- playing
   const jitter = (i) => (O.n === 1 ? null : [((0.5 + (i + 1) * 0.7548776662466927) % 1) - 0.5, ((0.5 + (i + 1) * 0.5698402909980532) % 1) - 0.5]), sub = (i) => O.shutter * (i + 0.5) / O.n, n0 = O.n;
-  const camOf = (C, j, keep = false) => ({ keepShadows: keep, pos: C.pos, dir: C.dir, up: C.up, fov: C.fov, near: C.near, split: C.split, far: C.far, shadowFocus: C.shadowFocus, jitter: j });
+  const camOf = (C, j, keep = false) => ({ keepShadows: keep, pos: C.pos, dir: C.dir, up: C.up, fov: C.fov, near: C.near, split: C.split, far: C.far, shadowFocus: C.shadowFocus, jitter: j, seed: j ? (j[0] + 0.5) : 0, few: O.n >= 4 });   // (few: half the samples of shadows and occlusion, the sub-frames add up)
   async function enter(sid) {
-    now = film.find(f => f.shot.id === sid); if (!now) throw new Error('no shot ' + sid); O.n = (now.shot.render && now.shot.render.n && n0 > 1) || n0; const t = Math.max(day0, now.S.sim(-1 / fps) - PRE_MS), cam = camOf(now.S.camera(0), null); skyAt = null;
+    now = film.find(f => f.shot.id === sid); if (!now) throw new Error('no shot ' + sid); O.n = (now.shot.render && now.shot.render.n && n0 > 1) || n0; F.opts = { ...(F.opts0 ||= F.opts), ...((now.shot.render || {}).post || {}), ...(O.post || {}) }; const t = Math.max(day0, now.S.sim(-1 / fps) - PRE_MS), cam = camOf(now.S.camera(0), null); skyAt = null;
     if (clock.tA <= t && t - clock.tA <= 130000) { setT(Math.min(day1 - 5000, t + 600000)); await settle(cam); }   // (always a jump, never "played on from the last shot")
     setT(t); const p0 = real.now(), n = await settle(cam); F.frame = null; R.prev = null; return { id: sid, t, steps: n, ms: Math.round(real.now() - p0), aircraft: TR.aircraft().size };
   }
@@ -87,8 +92,16 @@ export async function start(list, opts = {}) {
     const u = (k + sub(i)) / fps, t = now.S.sim(u), C = now.S.camera(u), cam = camOf(C, jitter(i)), rate = now.S.rate(u), sh = O.shutter / O.n; row = { C, t, rate };
     window.SHA_FILM = { on: true, fps, n: O.n, i, shutter: sh / fps, rate, exposure: sh / fps * rate }; if (S.moving) { S.moving.shutter = sh / fps; S.moving.rate = rate; } const j0 = real.now(); await go(t, cam); const j1 = real.now(); { const q = ctx.pose(t), h = q ? q.o : [0, 0, 0]; cam.keepShadows = i > 0 && !!shadowAt && Math.hypot(h[0] - shadowAt[0], h[1] - shadowAt[1], h[2] - shadowAt[2]) < 0.03; if (!cam.keepShadows) shadowAt = h; } const L = sky(t, i === 0 || only), shot = now.shot, lens = shot.lens || {}; row.L = L;
     const f = [C.dir, C.up, [C.dir[1] * C.up[2] - C.dir[2] * C.up[1], C.dir[2] * C.up[0] - C.dir[0] * C.up[2], C.dir[0] * C.up[1] - C.dir[1] * C.up[0]]].map(a => a[0] * L.dir[0] + a[1] * L.dir[1] + a[2] * L.dir[2]), ty = Math.tan(C.fov / 2), sr = Math.tan(0.266 * DEG) / (2 * ty);
-    F.frame = { i: only ? 0 : i, n: only ? 1 : O.n, shutter: O.n === 1 ? O.shutter : i ? 1 : sh / (1 - O.shutter + sh), blur: C.blur, focus: C.focus, exposure: L.exposure * 2 ** ((+shot.ev || 0) + (C.ev || 0)), flare: +lens.flare || 0, grade: shot.grade || 'day', seed: seedOf(now.shot.id) + k, jitter: cam.jitter, sun: { on: f[0] > 0.02 ? 1 : 0, uv: [0.5 + f[2] / f[0] / (2 * ty * ctx.aspect), 0.5 + f[1] / f[0] / (2 * ty)], r: [sr / ctx.aspect, sr] } };
+    F.frame = { i: only ? 0 : i, n: only ? 1 : O.n, shutter: O.n === 1 ? O.shutter : i ? 1 : sh / (1 - O.shutter + sh), blur: C.blur, focus: C.focus, exposure: L.exposure * 2 ** ((+shot.ev || 0) + (C.ev || 0) - against(f, C.fov, ctx.aspect, L.el)), flare: +lens.flare || 0, grade: shot.grade || 'day', seed: seedOf(now.shot.id) + k, jitter: cam.jitter, sun: { on: f[0] > 0.02 ? 1 : 0, uv: [0.5 + f[2] / f[0] / (2 * ty * ctx.aspect), 0.5 + f[1] / f[0] / (2 * ty)], r: [sr / ctx.aspect, sr], tall: 2 * ty } };
+    F.frame.heat = heat(t, C, L, k / fps);
     if (!R.prev) F.frame.shutter = 0; rig.camera = () => cam; const j2 = real.now(); if (O.profile) R._rt = j2; X.frames(); if (O.profile) { const P = R.prof, a = (k, v) => { P[k] = (P[k] || 0) + v; }; a('js: step', j1 - j0); a('js: sun and sky', j2 - j1); a('all of the app frame', real.now() - j2); a('sub-frames', 1); }   // (the app's own frame: it draws and hands the picture to FilmPost)
+  }
+  /** the bent light of warm air for js/film/post.js HEAT_FS: over the ground by the sun's height, behind the hero's engines by what they are doing [inf] */
+  const jets = new Float32Array(32), JET = { gate: 0, parked: 0, pushback: 0.12, taxi: 0.35, holding: 0.3, lineup: 0.35, takeoff: 1, departure: 0.9, final: 0.45, approach: 0.45, landing: 0.6 };
+  function heat(t, C, L, film) {
+    const q = ctx.pose(t), a = stateRow(t), T = a && PO.typeOf(a).T; let n = 0; if (q) { const h = GEO.hdgVec(q.hdg), c = Math.cos(q.pitch), s = Math.sin(q.pitch); q.f = [h[0] * c, s, h[1] * c]; q.u = [-h[0] * s, c, -h[1] * s]; q.r = [-h[1], 0, h[0]]; } const P = q, k = a ? (JET[a.phase] ?? 0.35) : 0;
+    if (P && k > 0 && T.eng) for (const E of T.eng) for (const sg of [-1, 1]) { const W = T.wing, at = inlet77w(T), x = T.xMain - (at !== null ? at + 6.7 : W.rootLE + Math.tan(W.sweep * DEG) * (E.z - T.R * 0.8) - E.fwd + E.len + 0.8), y = at !== null ? 2.70 : T.Hc - (W.y + 0) * T.R - 0.55 * E.r, z = E.z * sg; if (n >= 4) break; for (let i = 0; i < 3; i++) { jets[8 * n + i] = P.o[i] + P.f[i] * x + P.u[i] * y + P.r[i] * z; jets[8 * n + 4 + i] = -P.f[i]; } jets[8 * n + 3] = 0.62 * E.r; jets[8 * n + 7] = k; n++; }
+    const g = 14e-6 + 26e-6 * sstep(0, 35, L.el); if (n && k < 0.2) n = 0; return n || g * 1.5 / Math.tan(C.fov / 2) * O.H / 2 > 0.25 ? { ground: [g, 0.7 / clamp(C.focus || 500, 60, 1500), 0, 0], groundY: GEO.GROUND_Y, t: film, jets, n } : null;   // (nothing to see through a short lens)
   }
   let at = null, shadowAt = null;   // (shadowAt: where the hero was when the shadow maps were drawn; while it stands or creeps the sub-frames of a frame share them)
   /** frame k of the shot; the first one after enter() / skip() is preceded by the last sub-frame of the one before, for the motion vectors */

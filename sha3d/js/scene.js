@@ -33,6 +33,9 @@ export class Scene {
     const pri = { acr: 0, aircraft: 0, obj: 1, objI: 1, decal: 2, water: 3, ground: 4 };
     items.sort((a, b) => (pri[a.prog] ?? 5) - (pri[b.prog] ?? 5));
     for (const fn of this.extraItemFns) items.push(...fn(t));
+    // then the ground behind everything solid that can hide it (streets, bridges, signs, the city): its programs cost most per pixel. See-through things keep their order
+    const late = { acr: 0, aircraft: 0, decal: 2, water: 3, road: 3, ground: 4, groundS: 5, groundD: 5 }, rank = (it) => (it.blend ? 9 : late[it.prog] ?? 1);
+    items.sort((a, b) => rank(a) - rank(b));
     // sprites
     let n = 0; const B = this.spriteBuf;
     const put = (s) => { if (n >= 20000) return; const o = n * 16; B[o] = s.p[0]; B[o + 1] = s.p[1]; B[o + 2] = s.p[2]; B[o + 3] = s.s; B[o + 4] = s.c[0]; B[o + 5] = s.c[1]; B[o + 6] = s.c[2]; B[o + 7] = s.i; const d = s.dir || [0, 1, 0]; B[o + 8] = d[0]; B[o + 9] = d[1]; B[o + 10] = d[2]; B[o + 11] = s.dir ? (s.k || 4) : 0; B[o + 12] = s.lens ? 1 : 0; n++; };

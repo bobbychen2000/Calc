@@ -5,8 +5,9 @@
 // How it is drawn. All lamps are one static instance buffer and one draw call (two on a frame with a far range). The vertex shader does the work per lamp: the beam (azimuth,
 // elevation), the colour of the side the camera is on, the PAPI colour from the camera's elevation angle, the flash sequence, the extinction of the air, the size on the screen.
 // JavaScript only fills one level per group (uGrp) and one stage per kind each frame. Small bodies (lamps, boxes) exist near the camera only.
-//   brightness: illuminance I T / d2 of the lamp, spread over the drawn spot (never smaller than MIN_PX; a spot that is enlarged keeps its energy), x exposure, then the eye's
-//   response for point lights (Stevens' power law, exponent RESP.g) and a soft ceiling per colour; what the ceiling cuts makes the spot a little larger, at most RESP.grow x [inf].
+//   brightness: illuminance I T / d2 of the lamp, spread over the drawn spot (never smaller than MIN_PX; a spot that is enlarged keeps its energy), x exposure. By day and at
+//   sunset a camera sees no more than that: approach and runway lamps along their beam, of the taxiway lamps next to nothing. At night the eye's response for point lights takes
+//   over (Stevens' power law, exponent RESP.night[1]), then a soft ceiling per colour; what the ceiling cuts makes the spot a little larger, at most RESP.grow x [inf].
 //   depth: the lower half of a spot lies under the ground plane as seen from a low camera, so a corner below the horizon line takes the depth of the ground it covers.
 // When (inf): on when the sun is below ON_EL deg or the visibility is under ON_VIS m; the approach lights and the PAPI of the landing runway also by day. The runway in use
 // (app.traffic.runway(), else app.runwayMode()) decides which ends are lit. Stop bars open for an aircraft that is moving at them; the runway status lights follow the
@@ -19,7 +20,7 @@ import { m4 } from '../math.js';
 
 const ON_EL = 6, ON_VIS = 5000;                      // [inf] rule of the task: sun below 6 deg or visibility under 5 km
 const MIN_PX = 2.2, REF_H = 860;                     // smallest half width of a spot (px) up to REF_H lines; above it grows with the picture, so a larger picture shows the same lights
-const RESP = { g: 0.4, day: 2.3, night: 6.0, grow: 2.3 };   // [inf] v = gain (physical display value)^g: a lamp at 3 km stays a point, one at 100 m does not become a disc
+const RESP = { day: [1.0, 0.95], night: [6.0, 0.4], from: [0.5, -5.5], grow: 2.3 };   // [inf] v = gain (physical display value)^exponent: `day` until the sun is at from[0] deg, `night` below from[1]; at night a lamp at 3 km stays a point, one at 100 m does not become a disc
 const MAX = 128;                                     // groups
 const CAP = [0, 11, 5.5, 2.5, 3.2, 2.8];             // soft ceiling per colour (display units before the tone curve): coloured lamps stay coloured
 const RGB = [[0, 0, 0], [1, 0.90, 0.74], [1, 0.60, 0.07], [1, 0.030, 0.014], [0.035, 1, 0.24], [0.07, 0.20, 1]];   // [inf] linear colours inside the usual chromaticity areas
@@ -59,9 +60,9 @@ void main(){
   vec3 rgb = RGBS[col]; float fcd = col == 2 || col == 4 ? 0.4 : col == 3 ? 0.15 : 1.0, cap = CAPS[col];
   ${tint}
   float I = (A.x * fcd * beam + B.y * min(1.0, 0.25 + fcd)) * B.z * on * lampFlash(B.w, iM0.w, iM2.w);
-  float fa = uFog.x * exp(-uFog.y * uCamPos.y), ry = -v.y / d, T = exp(-(abs(ry) > 1e-4 ? fa * (1.0 - exp(-uFog.y * ry * d)) / (uFog.y * ry) : fa * d));   // (as applyFog)
+  float T = exp(-uAirB.g * airPath(uCamPos.y, p.y, d));
   float px = uPx * d, sm = uMinPx * (B.w > 0.5 && B.w < 1.5 ? 2.3 : 1.6) * px, sl = A.w * 1.7, S = max(sm, sl);
-  float x = I * T / (0.143 * S * S) / 6665.0 * uExpo; float u = uResp.x * pow(max(x, 0.0), ${F(RESP.g)}); if (u < 0.012) return;      // (6665 cd/m2 = one unit of scene radiance)
+  float x = I * T / (0.143 * S * S) / 6665.0 * uExpo; float u = uResp.x * pow(max(x, 0.0), uResp.y); if (u < 0.012) return;      // (6665 cd/m2 = one unit of scene radiance)
   float w = cap * (1.0 - exp(-u / cap)); S *= min(pow(max(u / w, 1.0), 0.45), ${F(RESP.grow)});
   vCol = rgb * w / uExpo; vShape = vec2(smoothstep(1.3, 3.0, sl / sm), 0.05 + 0.05 * (1.0 - T) + 0.03 * smoothstep(cap, 4.0 * cap, u));
   vec3 r = -v + (uCamRight * aPos.x + uCamUp * aPos.y) * S; vec4 cp = uViewProj * vec4(r, 1.0);
@@ -203,7 +204,7 @@ function trafficState(app, use, lv) {
 function update(app) {
   const E = app.env(), el = E ? E.sun.elTrue : 45, vis = E && E.atm && E.atm.visM != null ? E.atm.visM : 9999; const G = S.grp; G.fill(0);
   const low = vis < ON_VIS ? 1 : 0, all = S.force === 'on' ? 1 : S.force === 'off' ? 0 : Math.max(low, ss(ON_EL + 0.5, ON_EL - 0.5, el)), dayOn = S.force === 'off' ? 0 : 1, nt = ss(6, -6, el);   // nt: how far the eye and the lamps are at their night setting
-  S.nt = nt; S.kd.forEach((k, i) => { S.KB[4 * i + 2] = Math.pow(k.step, nt); });
+  S.nt = nt; S.eye = ss(RESP.from[0], RESP.from[1], el); S.kd.forEach((k, i) => { S.KB[4 * i + 2] = Math.pow(k.step, nt); });
   const use = runwayUse(app), set = (g, v) => { const i = S.gid[g]; if (i != null) G[i] = Math.max(G[i], v); }; S.use = use;
   for (const e of use.arr) { set('als:' + e, dayOn); set('sfl:' + e, dayOn); set('papi:' + e, dayOn); set('alsin:' + e, dayOn); set('end:' + e, all); }
   for (const e of use.dep) { set('end:' + e, all); set('alsin:' + e, all); }
@@ -238,8 +239,8 @@ function drawItems(app) {
   const R = app.R, basis = () => { const C = R.curCam, d = C.dir, u = C.up; let r = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]; const l = Math.hypot(...r); r = r.map(v => v / l); return [r, [r[1] * d[2] - r[2] * d[1], r[2] * d[0] - r[0] * d[2], r[0] * d[1] - r[1] * d[0]]]; };
   const expo = () => (app.post ? app.post.exposure : 0.45), common = () => ({ uGrp: S.grp, uKA: S.KA, uKB: S.KB, uExpo: expo(), uCamDir: R.curCam.dir });
   S.lightItem = { mesh: S.mesh, prog: 'aflight', blend: 'add', bothPasses: true, bbox: null, castShadow: false, noCull: true, sortKey: () => -1e8, src: 'inf', uniforms: () => {
-    const [r, u] = basis(); return { ...common(), uRange: R.curRange || [0, 1e9], uCamRight: r, uCamUp: u, uPx: 2 * Math.tan(R.curCam.fov / 2) / R.H, uMinPx: MIN_PX * Math.max(1, R.H / REF_H), uResp: [S.gain * Math.exp(Math.log(RESP.day) * (1 - S.nt) + Math.log(RESP.night) * S.nt), 0] }; } };
-  if (S.tier.pool) { const m = new Mesh(S.quad()); m.setInstances(S.I, S.n); S.poolItem = { mesh: m, prog: 'aflpool', blend: 'add', bbox: null, castShadow: false, noCull: true, polyOffset: [-2, -6], sortKey: () => 1e9, src: 'inf', uniforms: () => ({ ...common(), uRange: [0, 1e9], uKP: S.KP, uPool: [S.tier.pool, S.gain * ss(0.1, 0.9, S.nt) * 1.4 / expo()] }) }; }
+    const [r, u] = basis(); return { ...common(), uRange: R.curRange || [0, 1e9], uCamRight: r, uCamUp: u, uPx: 2 * Math.tan(R.curCam.fov / 2) / R.H, uMinPx: MIN_PX * Math.max(1, R.H / REF_H), uResp: [S.gain * Math.exp(Math.log(RESP.day[0]) * (1 - S.eye) + Math.log(RESP.night[0]) * S.eye), RESP.day[1] + (RESP.night[1] - RESP.day[1]) * S.eye] }; } };
+  if (S.tier.pool) { const m = new Mesh(S.quad()); m.setInstances(S.I, S.n); S.poolItem = { mesh: m, prog: 'aflpool', blend: 'add', bbox: null, castShadow: false, noCull: true, polyOffset: [-2, -6], sortKey: () => 1e9, src: 'inf', uniforms: () => ({ ...common(), uRange: [0, 1e9], uKP: S.KP, uPool: [S.tier.pool, S.gain * S.eye * 1.4 / expo()] }) }; }
 }
 
 registerExtension({
@@ -256,6 +257,6 @@ registerExtension({
   },
   frame: (t, app) => {
     if (!S.on || !S.lightItem) return []; const all = update(app); if (S.force === 'off') return [];
-    const cam = app.rig.camera(), out = bodies(app, cam); S.mesh.nInst = all > 0 ? S.n : S.nDay; if (S.poolItem && all > 0 && S.nt > 0.1) out.push(S.poolItem); out.push(S.lightItem); return out;
+    const cam = app.rig.camera(), out = bodies(app, cam); S.mesh.nInst = all > 0 ? S.n : S.nDay; if (S.poolItem && all > 0 && S.eye > 0.02) out.push(S.poolItem); out.push(S.lightItem); return out;
   },
 });

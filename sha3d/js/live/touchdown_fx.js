@@ -5,10 +5,10 @@
 // Every landing near the camera gets it (SMOKE.near, at most SMOKE.cap at once, fewer puffs on the small tiers). Sizes, times and densities are
 // estimates after videos of landings [inf]; the light is the scene's sun and sky (js/shaders/sprites.js SMOKE_FS).
 //
-// window.SHA.moving = RIG (js/aircraft/rig.js): on, shutter, rate, override. window.SHA.smoke = SMOKE.
+// window.SHA.moving = RIG (js/aircraft/rig.js): on, shutter, rate, override, detail (js/aircraft/detail_77w.js: on, px). window.SHA.smoke = SMOKE.
 import { registerExtension } from './ext.js';
-import { RIG } from '../aircraft/rig.js';
-import { ROTOR_VS, ROTOR_FS } from '../shaders/aircraft_real.js';
+import { RIG, DETAIL } from '../aircraft/rig.js'; import { SHARP } from './models.js';
+import { ROTOR_VS, ROTOR_FS } from '../aircraft/detail_rotor.js';
 import { GROUND_Y } from '../geo.js';
 
 export const SMOKE = { on: true, near: 2200, cap: 3, puffs: { lite: 12, low: 16, medium: 20, high: 26, ultra: 34 }, slideS: 0.32, lifeS: 4.6, density: 1, src: 'inf' };
@@ -35,7 +35,7 @@ export function puffs(L, dt, w = [0, 0], n = 26, seed = 1) {
 
 registerExtension({
   name: 'touchdown_fx', order: 62,
-  buildWorld: async (ctx) => { try { ctx.R.addProgram('rotor', ROTOR_VS, ROTOR_FS); RIG.rotor = true; } catch (e) { console.warn('[moving parts] wheels and fans stay as modelled', e); } return { items: [] }; },
+  buildWorld: async (ctx) => { try { ctx.R.addProgram('rotor', ROTOR_VS, ROTOR_FS); RIG.rotor = true; if (SHARP.budget >= DETAIL.minBudget) { const F = await import('../aircraft/detail_fan.js'); ctx.R.addProgram('fan', F.FAN_VS, F.FAN_FS); RIG.fan = F.fineFan; } } catch (e) { console.warn('[moving parts] wheels and fans stay as modelled', e); } return { items: [] }; },
   start: (app) => {
     app.moving = RIG; app.smoke = SMOKE; RIG.flood = app.flood || null; const n = SMOKE.puffs[app.quality.lite ? 'lite' : app.quality.name] || 18; app.smokes = [];   // (smokes: extra touchdowns for tests, { L, t0: page clock s, seed })
     app.scene.smokeFns.push(() => {

@@ -138,7 +138,7 @@ ${ROW ? `:root { --safe-t: calc(env(safe-area-inset-top, 0px) + ${ROW}px); }   /
 // what this version of the app is: the recorded snapshot and its days, no relay, no network (js/live/entry.js, js/live/relay.js read these)
 window.SHA_ARTIFACT = true;   // (js/live/sim_host.js: this copy has no flight identities)
 window.SHA_MODE = 'snapshot'; window.SHA_RELAY = false;
-window.SHA_MODEL_BASE = 'models/'; window.SHA_MODEL_EXT = '.wasm'; window.SHA_LIVERY_BASE = 'liveries/'; window.SHA_LIVERY_NEAR = 'mid';
+window.SHA_MODEL_BASE = 'models/'; window.SHA_MODEL_EXT = '.wasm'; window.SHA_LIVERY_BASE = 'liveries/'; window.SHA_LIVERY_NEAR = 'mid'; window.SHA_HIGHLIFT = '';   // (the wings with cut-out flaps, data/highlift/, are not in this copy: nothing asks for them, js/live/models.js liftOf)
 (function () {   // the cover: how many of the files are here, and which one failed
   var boot = document.getElementById('boot'), app = document.getElementById('app'), bar = boot.querySelector('i'), msg = boot.querySelector('.msg'), total = ${scripts.length + modules.length}, failed = false, lost = '';
   function gone() { if (failed) return; clearInterval(timer); if (boot.parentNode) boot.parentNode.removeChild(boot); }

@@ -18,6 +18,7 @@ import { startApp } from './app.js';
 import './markings.js';
 import './gates.js';
 import './terminals.js';
+import './surroundings.js';     // Phase 5: generic city, trees, streets and cars round the airport (medium, high, ultra; off: ?sur=0)
 import './airfield_lights.js';  // Phase 5: runway, approach and taxiway lights (off: ?lights=0)
 import { prepareTraffic } from './traffic.js';   // Phase 3 (P3-D): simulated traffic (off: ?traffic=0, window.SHA_TRAFFIC_DEFAULT = false, ?park=)
 import './touchdown_fx.js';     // turning wheels and fans (program 'rotor'), tyre smoke at touchdown

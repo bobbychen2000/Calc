@@ -12,9 +12,14 @@ import { CLOSE } from '../world/ground_close.js';
 import { GROUND_Y } from '../geo.js';
 
 const f = (v, n = 4) => { const s = (+v).toFixed(n); return s; };
+// -1..1: which way the grass lies. Lanes of about 5.2 m that wander by a metre or two; where they are fresh is a matter of patches some 200 m wide
+const MOWN = `
+#define TURF_UP 1.16   // what a slanting view sees against the straight look down of the satellite: more lit blade tips, less ground between them [inf]
+float shaMown(vec2 p, float across){ vec4 a = textureLod(uNoise, p * (1.0 / 610.0) + 0.31, 3.0), b = textureLod(uNoise, p * (1.0 / 1300.0) + 0.62, 2.0); float fresh = smoothstep(0.50, 0.68, a.b * 0.7 + b.g * 0.3); return fresh * clamp(1.7 * sin((across + 5.0 * (a.r - 0.5) + 3.0 * (a.g - 0.5)) * ${f(Math.PI / 5.2)}), -1.0, 1.0); }`;
 
 defineChunk('sha_ground_close', `
 #ifdef SHA_GD
+${MOWN}
 uniform sampler2DArray uGdTex;                 // 0 asphalt, 1 concrete: RG slope, B tone, A height; 2 turf: R green, G clumps, B tone, A height; 3 rubber
 uniform vec4 uGdRwA[2]; uniform vec4 uGdRwB[2]; uniform int uGdNRw;   // A = pavement end (x, z) + direction, B = (length, half width, displaced thresholds of both ends)
 uniform vec4 uGdK;                             // strengths: x detail, y rubber, z grazing light, w pavement sheen (1 = default)
@@ -54,14 +59,14 @@ float gdEdge(float r, vec4 nzC, float dist){
 // tint of the turf at a point: the S2 colour's brightness, its hue between straw (S2 median 0.108 0.092 0.065) and olive
 vec3 gdTurfTint(vec3 alb, float gr, float keep){ float l = dot(alb, GDLUM); return mix(l * mix(vec3(1.16, 0.985, 0.67), vec3(0.90, 1.055, 0.60), gr), alb, keep); }
 float gdGreen(vec4 nzB, vec4 nzC){ return smoothstep(0.36, 0.80, 0.55 * nzB.b + 0.30 * nzC.r + 0.15 * nzC.b); }
-// mown lanes along the runways, 5.6 m wide; the grass lies one way in one lane and the other way in the next, so the light and dark lanes
+// mown lanes along the runways, about 5 m wide, wandering, fresh in some places and grown over in most (js/shaders/ground_close.js MOWN); the grass lies one way in one lane and the other way in the next, so the light and dark lanes
 // change places when you look back [inf]
-float gdMown(float across, float foot, vec3 V){ float m = sin(across * ${f(Math.PI / 5.6)}); return clamp(m * 2.2, -1.0, 1.0) * (1.0 - smoothstep(1.2, 3.4, foot)) * dot(V.xz, uGridDir); }
+float gdMown(vec2 p, float across, float foot, vec3 V){ return shaMown(p, across) * (1.0 - smoothstep(1.2, 3.4, foot)) * dot(V.xz, uGridDir); }
 void gdTurf(vec3 wp, float dist, vec3 V, vec2 g, vec4 gj, float aptR, float aero, vec4 nzB, vec4 nzC, inout vec3 alb, inout GdS s){
   s.grass = aero; if (aero < 0.01) return;
-  vec3 c = gdTurfTint(alb, gdGreen(nzB, nzC), 0.5);
+  vec3 c = gdTurfTint(alb, gdGreen(nzB, nzC), 0.5) * TURF_UP;
   c *= 0.90 + 0.20 * nzC.b;
-  c *= 1.0 + 0.085 * gdMown(g.x, abs(gj.x) + abs(gj.z), V);
+  c *= 1.0 + 0.10 * gdMown(wp.xz, g.x, abs(gj.x) + abs(gj.z), V);
   float k = (1.0 - smoothstep(110.0, 230.0, dist)) * uGdK.x;
   if (k > 0.0) {
     vec4 T = s.T, U = s.U;
@@ -148,6 +153,7 @@ float gdRubber(GdS s, vec4 gj, float dist){
 vec3 gdLight(vec3 alb, vec3 V, float dist, float sh, float rough, float pave, float conc, GdS s){
   float mu0 = max(uSunDir.y, 0.0), muV = max(V.y, 0.002); vec2 lh = normalize(uSunDir.xz + 1e-5), vh = normalize(V.xz + 1e-5);
   float cosP = dot(lh, vh) * (1.0 - muV), g = s.grass * (1.0 - pave);        // +1: the sun behind the camera
+  alb *= 1.0 + 0.40 * g * (1.0 - muV) * (1.0 - muV);                          // grass from the side: lit blades instead of the dark ground between them, as in every reflectance model of meadows; the satellite looked straight down [inf]
   float ls = 1.74 * mu0 / (mu0 + muV + 1e-4), kg = mix(mix(0.055, 0.03, conc) * pave, mix(0.20, 0.10, smoothstep(0.05, 0.40, mu0)), g) * uGdK.z;
   float E = mix(mu0, ls, kg) * (1.0 + cosP * mix(0.06 * pave, 0.26, g));
   float rel = clamp(1.0 - dot(s.n, uSunDir.xz) / max(uSunDir.y, 0.17), 0.05, 3.2);
@@ -180,6 +186,7 @@ uniform sampler2D uAptMap; uniform vec4 uAptRect; uniform sampler2D uCtxMap; uni
 uniform vec4 uGbA;   // cell size, blade width, height, vertices per blade
 uniform vec4 uGbB;   // inner radius, outer radius, world size of a pixel at 1 m, camera height / the height where the blades end
 out vec3 vWP; out vec3 vAlb; out vec4 vK; out vec2 vN;   // vK = (height along the blade, brightness, greenness, how much of a blade it is: 0 = just the turf's colour)
+${MOWN}
 vec3 s2l(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 void main(){
   int nv = int(uGbA.w + 0.5), b = gl_VertexID / nv, k = gl_VertexID - b * nv; ivec2 ci = ivec2(floor(aPos / uGbA.x + 0.5));
@@ -206,8 +213,8 @@ void main(){
   vec3 alb = mix(vec3(0.115, 0.125, 0.060), vec3(0.150, 0.140, 0.080), 0.5);
   if (uHasS2 > 0.5) { vec4 s = textureLod(uS2, (p - uS2Rect.xy) / uS2Rect.zw, 0.0); alb = mix(alb, min(s2l(s.rgb) * 0.5, vec3(0.16)), uS2Mix * s.a); }
   float gr = smoothstep(0.36, 0.80, 0.55 * nzB.b + 0.30 * nzC.r + 0.15 * nzC.b), l = dot(alb, vec3(0.2126, 0.7152, 0.0722));
-  alb = mix(l * mix(vec3(1.16, 0.985, 0.67), vec3(0.90, 1.055, 0.60), gr), alb, 0.5) * (0.90 + 0.20 * nzC.b);
-  vec2 V2 = normalize(uCamPos.xz - p); float across = dot(p, vec2(-uGridDir.y, uGridDir.x)); alb *= 1.0 + 0.085 * clamp(2.2 * sin(across * ${f(Math.PI / 5.6)}), -1.0, 1.0) * dot(V2, uGridDir);
+  alb = mix(l * mix(vec3(1.16, 0.985, 0.67), vec3(0.90, 1.055, 0.60), gr), alb, 0.5) * TURF_UP * (0.90 + 0.20 * nzC.b);
+  vec2 V2 = normalize(uCamPos.xz - p); float across = dot(p, vec2(-uGridDir.y, uGridDir.x)); alb *= 1.0 + 0.10 * shaMown(p, across) * dot(V2, uGridDir);
   vWP = wp; vAlb = alb; vK = vec4(t, 0.62 + 0.76 * q.x, step(0.62, r.z * 0.6 + q.y * 0.4), fade * mix(1.0, 0.34, smoothstep(9.0, 36.0, d)));   // (the contrast between blades goes down with distance: pixel-sized blades would crawl) vN = vec2(-side.y, side.x);
   emitClip(wp, wp);
 }`;

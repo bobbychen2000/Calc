@@ -124,8 +124,8 @@ class TrafficAircraft extends LiveAircraft {
         if (S.gear && down && n) { L.length -= n; const m = L[0]; L.push({ mesh: joinedMesh(this.M, 'gear'), prog: 'aircraft', model: W, prevModel: W, bbox: m.bbox, castShadow: cast, noCull: true }); }
         for (const it of L) if (it.prog === 'acr') { if (a && this._own !== this._items) { it.uniforms = { ...it.uniforms }; it.ownFlood = true; } a = a || it; it.castShadow = false; }   // (the parts of one airframe follow each other: after the first only their own texture and flags differ)
         this._own = this._items;
-        if (cast && a) { const U = this._U; L.push({ ...SHADOW, mesh: this.model.all, prog: 'acr', model: a.model, bbox: a.bbox, castShadow: true, shadowMaxCascade: nMaps, uniforms: { uGearUp: U.uGearUp, uGearT: U.uGearT, uGearRig: U.uGearRig, uGearB: U.uGearB, uRigOn: U.uRigOn, ...(U.uRigOn ? { uPart: U.uPart, uFlex: U.uFlex } : null) } }); }   // (what the vertex shader reads)
-        for (const it of L) if (it.prog === 'rotor') it.shadowMaxCascade = Math.min(2, nMaps);
+        if (cast && a) { const U = this._U; L.push({ ...SHADOW, mesh: this.model.all, prog: 'acr', model: a.model, bbox: a.bbox, castShadow: true, shadowMaxCascade: nMaps, uniforms: { uGearUp: U.uGearUp, uGearT: U.uGearT, uGearDoor: U.uGearDoor, uGearRig: U.uGearRig, uGearB: U.uGearB, uRigOn: U.uRigOn, ...(U.uRigOn ? { uPart: U.uPart, uFlex: U.uFlex } : null) } }); }   // (what the vertex shader reads)
+        for (const it of L) if (it.prog === 'rotor' || it.prog === 'fan') it.shadowMaxCascade = Math.min(2, nMaps);
       }
     }
     for (let i = L.length - 1; i >= 0; i--) { const it = L[i]; if (it.prog !== 'aircraft' || it.shadowOnly) continue; it.uniforms = this.paint(); it.ownFlood = true; if (it.castShadow) { it.castShadow = false; L.push({ ...SHADOW, mesh: it.mesh, prog: 'aircraft', model: it.model, bbox: it.bbox, castShadow: true, shadowMaxCascade: nMaps }); } }
@@ -317,7 +317,7 @@ function createTraffic(app, B) {
   }
   function spawn(r) {
     const a = r.a, m = host.movement(a.mv), D = drawnType(a, m); r.type = D.t;
-    r.ac = new TrafficAircraft(D.t, D.mk, liveryOf(a.airline, a.icao), { id: a.id, lod: 1, lodDist: app.quality.lod, shadowDist: app.quality.shadowDist });
+    r.ac = new TrafficAircraft(D.t, D.mk, liveryOf(a.airline, a.icao), { id: a.id, icao: a.icao, lod: 1, lodDist: app.quality.lod, shadowDist: app.quality.shadowDist });
     r.ac.dirt = 0.35; r.ng = noseGearX(r.ac.T, D.mk); r.phase = null; r.ac.allowReal(false); r.ac.selected = V.sel === a.id ? 1 : 0; place(r, a); scene.add(r.ac);
     const seed = parseInt(a.id.slice(3), 10) % 97 / 97; r.ac.motion = (g) => { const b = r.a, sim = host.sim, rec = sim && b.mv ? sim.record(b.mv) : null, t = V.tPrev; return motionOf(rec && !rec.gone ? rec : null, rec && !PARKED.has(b.phase) ? sim.trajs(b.mv) : null, b, t, g, seed); };   // (wheels, fans, flaps: js/aircraft/rig.js)
   }

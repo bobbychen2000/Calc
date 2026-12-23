@@ -13,7 +13,7 @@ export function initGL(canvas) {
 const chunks = {};
 // Texture units: samplers bound once per frame (shared by every program) get fixed low units; all other samplers are
 // allocated per program above them and rebound with each draw's uniforms. Keeps every program within 16 units (iOS limit).
-const FRAME_SAMPLERS = ['uShadow0', 'uShadow1', 'uShadow2', 'uSkyTex', 'uNoise', 'uCloudTex'];
+const FRAME_SAMPLERS = ['uShadowMap', 'uShadowZ', 'uSkyTex', 'uNoise', 'uCloudTex'];
 function unitFor(name, prog) {
   const f = FRAME_SAMPLERS.indexOf(name); if (f >= 0) return f;
   if (!prog._units) prog._units = {}; if (name in prog._units) return prog._units[name];
@@ -25,7 +25,7 @@ function preprocess(src, defines) {
   const seen = new Set();
   for (let pass = 0; pass < 6 && /#include </.test(src); pass++)
     src = src.replace(/#include <(\w+)>/g, (m, n) => { if (!(n in chunks)) throw new Error('missing chunk ' + n); if (seen.has(n)) return ''; seen.add(n); return chunks[n]; });
-  let head = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\nprecision highp sampler2DArray;\n';
+  let head = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\nprecision highp sampler2DArray;\nprecision highp sampler2DArrayShadow;\n';
   for (const k in (defines || {})) head += `#define ${k} ${defines[k]}\n`;
   return head + src;
 }
@@ -54,7 +54,7 @@ export class Program {
     for (let i = 0; i < n; i++) {
       const info = gl.getActiveUniform(this.p, i); const name = info.name.replace(/\[0\]$/, '');
       this.u[name] = { loc: gl.getUniformLocation(this.p, info.name), type: info.type, size: info.size };
-      if ([gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_2D_ARRAY, gl.SAMPLER_CUBE, gl.SAMPLER_3D].includes(info.type)) {
+      if ([gl.SAMPLER_2D, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_2D_ARRAY, gl.SAMPLER_2D_ARRAY_SHADOW, gl.SAMPLER_CUBE, gl.SAMPLER_3D].includes(info.type)) {
         this.texUnit[name] = unitFor(name, this);
       }
     }
@@ -74,9 +74,9 @@ export class Program {
       case gl.FLOAT_MAT4: gl.uniformMatrix4fv(l, false, v); break;
       case gl.FLOAT_MAT3: gl.uniformMatrix3fv(l, false, v); break;
       default:
-        if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW || u.type === gl.SAMPLER_2D_ARRAY || u.type === gl.SAMPLER_3D) {
+        if (u.type === gl.SAMPLER_2D || u.type === gl.SAMPLER_2D_SHADOW || u.type === gl.SAMPLER_2D_ARRAY || u.type === gl.SAMPLER_2D_ARRAY_SHADOW || u.type === gl.SAMPLER_3D) {
           const unit = this.texUnit[name]; gl.activeTexture(gl.TEXTURE0 + unit);
-          const target = u.type === gl.SAMPLER_2D_ARRAY ? gl.TEXTURE_2D_ARRAY : u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D;
+          const target = u.type === gl.SAMPLER_2D_ARRAY || u.type === gl.SAMPLER_2D_ARRAY_SHADOW ? gl.TEXTURE_2D_ARRAY : u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D;
           gl.bindTexture(target, v && v.tex ? v.tex : v);
         }
     }
@@ -198,6 +198,21 @@ export class FBO {
     if (this.depthRB) gl.deleteRenderbuffer(this.depthRB); if (this.depth) gl.deleteTexture(this.depth.tex);
     gl.deleteFramebuffer(this.fb);
   }
+}
+
+/** n square shadow maps as the layers of one texture. Two units see it: uShadowMap asks "nearer than z?" (smoothed over four texels), uShadowZ reads the depth itself (js/shaders/common.js) */
+export class ShadowMaps {
+  constructor(res, n) {
+    this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT32F, res, res, n);
+    const sampler = (unit, P) => { const s = gl.createSampler(); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], ...P]) gl.samplerParameteri(s, k, v); gl.bindSampler(unit, s); };   // (these units belong to the maps for good: FRAME_SAMPLERS)
+    sampler(FRAME_SAMPLERS.indexOf('uShadowMap'), [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]);
+    sampler(FRAME_SAMPLERS.indexOf('uShadowZ'), [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]);
+    this.fb = Array.from({ length: n }, (_, i) => {
+      const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, this.tex, 0, i); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+      const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (st !== gl.FRAMEBUFFER_COMPLETE) throw new Error('shadow map incomplete ' + st.toString(16)); return f;
+    }); this.res = res; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  bind(i) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb[i]); gl.viewport(0, 0, this.res, this.res); }
 }
 
 let fsTri = null;

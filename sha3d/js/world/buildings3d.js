@@ -20,6 +20,7 @@ export const M = {
   // T2 (photos 09, 11, 14-17): grey-framed glass curtain walls, light-grey metal fascia and roofs, grey apron level
   glass: mat([0.1, 0.1, 0.1], 0.1, 0, 1),
   fascia: mat([0.74, 0.75, 0.76], 0.35, 0.4, 0),
+  fasciaT2: mat([0.47, 0.468, 0.455], 0.7, 0.05, 2),   // grey panels above the glass of T2 (photographs 09, 15)
   fasciaDark: mat([0.36, 0.37, 0.39], 0.4, 0.5, 0),
   // roofs (fix round 1, review L5 "snow city"): terminal / hangar roofs ~0.45 grey metal (was 0.52-0.58, read as white
   // from above); aerials 21 / 22 / 24 show mid-grey metal roofs [inf]
@@ -154,8 +155,8 @@ function louvreLayers(y0, y1) {   // stacked horizontal louvre bands (T1 landsid
 }
 export function layersFor(style, h) {
   switch (style) {
-    case 't2_pier': return [[0, 4.5, M.service], [4.5, h - 1.6, M.glass], [h - 1.6, h, M.fascia]];
-    case 't2_concourse': return [[0, 4.5, M.service], [4.5, h - 2.0, M.glass], [h - 2.0, h, M.fascia]];
+    case 't2_pier': return [[0, 4.5, M.service], [4.5, h - 1.6, M.glass], [h - 1.6, h, M.fasciaT2]];
+    case 't2_concourse': return [[0, 4.5, M.service], [4.5, h - 2.0, M.glass], [h - 2.0, h, M.fasciaT2]];
     case 't2_hall': return [[0, 0.6, M.fasciaDark], [0.6, h - 2.2, M.glass], [h - 2.2, h, M.fascia]];
     case 't1_concourse': return [[0, 4.2, M.recess], [4.2, 5.2, M.white], [5.2, 7.6, M.glass], [7.6, h, M.white]];
     case 't1_concourse_rear': return [[0, 9.0, M.white], [9.0, 11.6, M.glass], [11.6, h, M.white]];
@@ -187,12 +188,23 @@ export function buildPart(g, p) {
     slab(g, p.roof_polys, h, h + 1.3, roof, M.fascia, M.ceiling);
   } else {
     capPolys(g, p.polys, h, roof, true);
-    parapet(g, p.polys, h, p.style === 'parking' ? 1.1 : 0.6, p.style === 'parking' ? M.panelLight : (/^t1/.test(p.style) ? M.white : M.fascia));
+    parapet(g, p.polys, h, p.style === 'parking' ? 1.1 : 0.6, p.style === 'parking' ? M.panelLight : (/^t1/.test(p.style) ? M.white : /^t2/.test(p.style) ? M.fasciaT2 : M.fascia));
   }
   const top = h + (p.roof_polys ? 1.3 : 0);
   if (/^t2_pier|t2_concourse/.test(p.style)) { skylights(g, p, top); rooftop(g, p, top, 1600); }
   else if (/t2_hall|t1_hall|t1_louvre|station/.test(p.style)) rooftop(g, p, top, 1100, 8);
   else if (/t1_core|office|hotel|glass_pavilion|generic/.test(p.style) && p.area > 1500) rooftop(g, p, top, 1400);
+}
+// what gives a terminal front depth near the camera (quality high and ultra): floor edges and fins in front of the glass, a ledge over the service level, a coping that
+// stands out over the wall and throws a line of shadow; photographs 09 and 15 show such a front at T2 [kind obs, every size and spacing inf]
+export function facadeDetail(g, p) {
+  const h = +p.h, t2 = /^t2_(pier|concourse|hall)$/.test(p.style), t1 = /^t1_(concourse|core|annex|concourse_rear)$/.test(p.style); if (!t2 && !t1) return; const top = h + (p.roof_polys ? 1.3 : 0.6), y0 = t2 ? (p.style === 't2_hall' ? 0.6 : 4.5) : 4.2, y1 = h - (p.style === 't2_pier' ? 1.6 : 2.0);
+  for (const pl of p.polys) { const r = pl[0], pos = ringArea(r) > 0;
+    for (let i = 0; i < r.length; i++) { let a = r[i], b = r[(i + 1) % r.length]; if (pos) [a, b] = [b, a]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2.5) continue; const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], Mx = m4.basis([d[0], 0, d[1]], [0, 1, 0], [a[0], 0, a[1]]);   // (local z: outwards)
+      const bar = (x0, x1, q0, q1, z1, m, faces) => g.box([x0, q0, -0.02], [x1, q1, z1], m.c, m.e, Mx, faces || ['pz', 'py', 'ny', 'px', 'nx']);
+      bar(0, L, top - 0.16, top + 0.04, 0.24, t2 ? M.fascia : M.white); if (t2) { bar(0, L, y1 - 0.10, y1 + 0.02, 0.18, M.fasciaDark); if (y0 > 4) { bar(0, L, 4.28, 4.56, 0.55, M.fascia); bar(0, L, 4.18, 4.30, 0.40, M.fasciaDark); }
+        for (let y = Math.ceil((y0 + 0.5) / 3.9) * 3.9; y < y1 - 0.4; y += 3.9) bar(0, L, y - 0.07, y + 0.07, 0.13, M.fasciaDark); const n = Math.max(1, Math.round(L / 9)); for (let k = 1; k < n; k++) bar(L * k / n - 0.06, L * k / n + 0.06, y0, y1, 0.17, M.fasciaDark, ['pz', 'px', 'nx']); }
+      else { bar(0, L, 4.10, 4.32, 0.35, M.white); } } }
 }
 // ---- arch roof (fix round 1, review L2: the T1 central hall's raised roof volume, photo 02) ----------------------------
 // data roof_form {kind 'arch', rise, exp, dir}: the crest stays at h + 1.3 (the B3 height + the slab, as the flat roof

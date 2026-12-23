@@ -154,7 +154,7 @@ function pushOverlay(gates, G) {
 }
 
 // ---------------------------------------------------------------- the extension
-const state = { sys: null, gates: [], parked: new Map(), overlay: null, info: null, G: 0, airport: null, mastCache: null };
+const state = { sys: null, gates: [], parked: new Map(), overlay: null, info: null, G: 0, airport: null, mastCache: null, apronMod: null, apron: null };
 
 registerExtension({
   name: 'gates', order: 30,
@@ -164,7 +164,6 @@ registerExtension({
     R.addProgram('gsign', GSIGN_VS, GSIGN_FS);
     // the bridges' own object program: the glazed tunnels' night glow (the curtain-wall material's interior light) at 0.4
     // of a terminal facade's (photo 18, a T2 bridge at night, shows a lit but not facade-bright tunnel; inf)
-    R.addProgram('objG', OBJ_VS, OBJ_FS);
     const gates = shaGates(stands, geo.hdgVec); state.gates = gates;
     // (fix round 4, F7) the stored mast placement, fetched now so that start() finds it resolved (an await there would yield
     // to the render loop: one more frame before the app is ready, 1-3 s on llvmpipe); ?masts=live skips it
@@ -172,6 +171,8 @@ registerExtension({
     state.mastCache = qm ? Promise.resolve(null) : (typeof window !== 'undefined' && window.SHA_MASTS) ? Promise.resolve(window.SHA_MASTS)
       : fetch(new URL('../../data/sha_masts.json', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
     setGateWorld(gateWorld(airport, taxigraph, ctx.ground && ctx.ground.pavedAt));
+    // the close-range layer (detailed equipment, bridges and people near the camera, js/world/gse_apron.js): quality high and ultra only; low and medium never load it
+    const Q = ctx.quality && ctx.quality.name; if ((Q === 'high' || Q === 'ultra') && new URLSearchParams(location.search).get('gse') !== '0') state.apronMod = import('../world/gse_apron.js').catch(e => { console.warn('[gates] close range', e); return null; });
     const t0 = performance.now();
     const sys = new LiveGateSystem(gates, { atlasExtra: Object.keys(ICAO_TYPES) }); state.sys = sys;
     sys.objProg = 'objG'; sys.objUniforms = () => ({ uEmissiveBoost: 1, uNight: ((R.extraCommon && R.extraCommon.uNight) || 0) * 0.4 });
@@ -181,12 +182,13 @@ registerExtension({
     if (dbg.includes('push') || dbg.includes('gates')) { const O = pushOverlay(gates, groundY); state.overlay = O.n;
       items.push({ mesh: new Mesh(O.geo.data()), prog: 'obj', model: I4(), bbox: O.geo.bbox(), castShadow: false, noCull: true, polyOffset: [-2, -4], uniforms: { uEmissiveBoost: 1 }, debug: 'push' }); }
     state.info = gateStats(sys, gates, ms);
-    ctx.log('gates ' + JSON.stringify(state.info.summary));
+    ctx.log('gates ' + JSON.stringify(state.info.summary)); state.apronMod = await state.apronMod; if (!state.apronMod) R.addProgram('objG', OBJ_VS, OBJ_FS);
     return { gates, items, info: state.info.summary };
   },
   start: async (app) => {
     const sys = state.sys; if (!sys) return;
     app.scene.gateSys = sys;
+    if (state.apronMod) { sys.noseGearX = noseGearX; state.apron = state.apronMod.attachApron({ app, sys, G: state.G }); app.qa.apron = () => state.apron.stats(); }
     sys.aircraftFootprints = () => [...state.parked.values()].map(P => footprint(P.nose3, P.f3, P.T, P.gate));
     const q = new URLSearchParams(location.search);
     const QN = { high: [1800, 1600], medium: [1300, 1100], ultra: [4000, 2500], low: [1000, 700] }[(app.qa.info().quality) || 'high'] || [1800, 1600];

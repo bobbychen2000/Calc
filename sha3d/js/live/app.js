@@ -15,10 +15,12 @@ import { initGL, gl, Mesh } from '../gl.js';
 import '../shaders/common.js';
 import '../shaders/ground.js';
 import { LAMP, LAMP_VS, LAMP_FS } from '../shaders/objects.js';
-import { Renderer, sunTransmittance, sunLight, CLOUD_SUN } from '../renderer.js';
+import { Renderer, sunTransmittance, sunLight, twilight, CLOUD_SUN } from '../renderer.js';
+import { airOf, HAZE } from '../atmosphere.js';
 import * as GEO from '../geo.js';
 import { Scene } from '../scene.js';
 import { TYPES } from '../aircraft/types.js';
+import { inlet77w } from '../aircraft/stretch.js';
 import { CLOUD_VS, CLOUD_FS } from '../shaders/env.js';
 import { AppEnv } from '../env/app_env.js';
 import { setRunwayHeadings } from '../env/state.js';
@@ -41,9 +43,9 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // quality tiers (sfo3d's, plus the ground-map resolutions: mapRes = airfield map m/px, ctxRes = context map m/px)
 const QUALITY = {
-  high: { name: 'high', msaa: 4, shadow: 3072, scaleMax: 1.0, dprMax: 2, maxPx: 3.2e6, mapRes: 1.0, ctxRes: 4, lod: 1800, shadowDist: 1600 },
+  high: { name: 'high', msaa: 4, shadow: 3072, scaleMax: 1.0, dprMax: 2, maxPx: 3.2e6, mapRes: 1.0, ctxRes: 4, lod: 1800, shadowDist: 1600, softSun: true },
   medium: { name: 'medium', msaa: 4, shadow: 2048, scaleMax: 0.9, dprMax: 1.5, maxPx: 2.0e6, mapRes: 1.25, ctxRes: 4, lod: 1300, shadowDist: 1100 },
-  ultra: { name: 'ultra', msaa: 4, shadow: 4096, scaleMax: 1.0, dprMax: 3, maxPx: 3.4e7, mapRes: 0.75, ctxRes: 3, lod: 4000, shadowDist: 2500 },
+  ultra: { name: 'ultra', msaa: 4, shadow: 4096, scaleMax: 1.0, dprMax: 3, maxPx: 3.4e7, mapRes: 0.75, ctxRes: 3, lod: 4000, shadowDist: 2500, softSun: true },
   low: { name: 'low', msaa: 2, shadow: 2048, scaleMax: 0.8, dprMax: 2, maxPx: 1.1e6, mapRes: 1.6, ctxRes: 6, lod: 1000, shadowDist: 700 },
 };
 const store = { get(k, d) { try { const v = localStorage.getItem('shalive.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('shalive.' + k, JSON.stringify(v)); } catch (e) { } } };
@@ -89,7 +91,7 @@ export async function startApp(cfg) {
     return { cw, ch, rw: Math.max(2, Math.round(cw * s)), rh: Math.max(2, Math.round(ch * s)) };
   };
   let S = size(); canvas.width = S.cw; canvas.height = S.ch;
-  const R = new Renderer(S.rw, S.rh, { msaa: Q.msaa, shadowRes: Q.shadow });
+  const R = new Renderer(S.rw, S.rh, { msaa: Q.msaa, shadowRes: Q.shadow, softSun: Q.softSun });
   R.onFatal = (html) => ui.fail(html);
   // ---------------------------------------------------------------- world
   ui.progress(0.12, 'Building the airfield…'); await nextFrame();
@@ -97,6 +99,10 @@ export async function startApp(cfg) {
   const world = await buildLiveWorld(R, data, { mapRes: Q.mapRes, ctxRes: Q.ctxRes, quality: Q, log: (m) => console.log('[world]', m) });
   const scene = new Scene(R, world);
   scene.staticLights.push(() => world.sprites);
+  // the aircraft whose fuselage, wings and engines take light from the ground under them (js/renderer.js occlude): the nearest four within 400 m that are below 40 m
+  R.grounded = (c) => scene.aircraft.filter(a => a.visible !== false && a.pos[1] - GROUND_Y < 40 && Math.hypot(a.pos[0] - c[0], a.pos[2] - c[2]) < 400).map(a => [Math.hypot(a.pos[0] - c[0], a.pos[2] - c[2]), a]).sort((p, q) => p[0] - q[0]).slice(0, 4).map(([, a]) => {
+    const T = a.T, h = Math.hypot(a.fwd[0], a.fwd[2]) || 1, f = [a.fwd[0] / h, a.fwd[2] / h], W = T.wing, E = T.eng && T.eng[0], sw = Math.tan(W.sweep * DEG), le = W.rootLE - sw * T.R * 0.8, up = Math.sin(a.pitch || 0) * (T.L / 2 - T.xMain);
+    return { nose: [a.pos[0] + f[0] * T.xMain, 0, a.pos[2] + f[1] * T.xMain], fwd: f, len: T.L, axisY: a.pos[1] + T.Hc - up, r: T.R, half: W.span / 2, le, rootC: W.rootC, tipC: W.tipC, sweep: sw, wingY: a.pos[1] + T.Hc - W.y * T.R, engZ: E ? E.z : 0, engX: E ? inlet77w(T) ?? le + sw * E.z - E.fwd : 0, engR: E ? E.r : 0 }; });
   ui.progress(0.6, 'Sun, sky and weather…'); await nextFrame();
   // ---------------------------------------------------------------- environment (EnvState glue as sfo3d's applyEnv)
   // snapshot mode (P2e): the recorded reports of data/sha_snapshot.js (js/env/presets.js setSnapshotWx) at its instant
@@ -110,18 +116,19 @@ export async function startApp(cfg) {
   // in between only the direction and colour of the sun, the exposure and the night factor follow, which costs nothing.
   const SKY_STEP = (el) => (el > 15 ? 1 : el > 5 ? 0.5 : el > -12 ? 0.25 : 2);   // [inf: in the twilight the ambient light changes by at most about 10 % per step]
   let sky = null;                      // {dir, wx} of the last refresh
-  // The exposure of the ground by the sun's elevation (deg) under a clear sky [inf]: day value down to 30 deg, then rising so that the apron
-  // gets steadily darker from noon to night (it used to be darkest at sunrise and sunset, darker than at 02:00). Bright parts of the picture
-  // keep `exposure`, the old value, so the sky at a low sun does not burn out (js/shaders/post.js)
-  const EXPO = [[-10, 2.4], [-4, 2.6], [0, 2.9], [2, 2.85], [4, 2.3], [6, 1.74], [8, 1.36], [11.4, 1.0], [16, 0.74], [20, 0.61], [25, 0.52], [30, 0.45]];
+  // The exposure of the ground by the sun's elevation (deg) under a clear sky [inf]: worked out from the light of js/atmosphere.js so that the T2 apron gets
+  // steadily darker from noon to night (docs/phase5/light.md, docs/phase2/core.md section 10). Bright parts of the picture get `exposure`: the same by day and
+  // at night, down to 1 / 2.5 of it with the sun near the horizon, so the sky round it does not burn out (js/shaders/post.js)
+  const EXPO = [[-12, 2.6], [-8, 2.8], [-5.8, 2.82], [-3.8, 3.5], [-1.8, 5.4], [-0.6, 7.0], [1.2, 7.3], [3.8, 4.0], [7.9, 2.0], [11.3, 1.4], [15, 1.02], [20, 0.78], [27, 0.61], [38, 0.51], [60, 0.4]];
   const expoAt = (el) => { let i = 1; while (i < EXPO.length - 1 && el > EXPO[i][0]) i++; const [a, b] = [EXPO[i - 1], EXPO[i]], u = clamp((el - a[0]) / (b[0] - a[0]), 0, 1); return Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * u); };
   /** the least light from the sky and the ground at night, by the sun's elevation [inf] */
   const nightFloor = (el) => { const nf = sstep(3, -9, el), hz = [0.012, 0.011, 0.012].map(v => v * nf); return { up: [0.010, 0.012, 0.018].map(v => v * nf), hz, ground: hz.map(v => v * 0.5) }; };
   function expose(E) {                 // exposures, night factor and lamps for the sun's elevation and the cloud cover of `env`
-    const elN = E.sun.elTrue, dark = sstep(2, -10, elN), dull = 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark); nightF = sstep(6, -4, elN);
-    exposure = (0.45 + dull) * (1 - dark) + 2.4 * dark + sstep(8, 2, elN) * (1 - dark) * 0.25; exposureLo = Math.max(exposure, expoAt(elN) * (1 + 0.5 * dull / 0.45));
+    const elN = E.sun.elTrue, dark = sstep(2, -10, elN), dull = (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark); nightF = sstep(1.5, -5.5, elN);   // (nightF: city, floodlights and windows; with the sun up they are nothing against the sky)
+    exposureLo = expoAt(elN) * (1 + 0.5 * dull); exposure = exposureLo / (1 + 1.5 * sstep(20, 3, elN) * sstep(-6, 0, elN));
     const haze = 1 - 1 / (1 + Math.max(0, E.atm.sigmaSurface - 5e-5) / 6e-4); exposureLo += (exposure - exposureLo) * haze * sstep(-5, 3, elN);   // (haze lit by a low sun is bright itself: less of the rise the lower the visibility)
-    R.extraCommon = { uNight: nightF, uGroundY: GROUND_Y, uFloodNight: nightF };   // uFloodNight: the objects' apron flood (fix 2, N3)
+    R.extraCommon = { uNight: nightF, uCityAir: HAZE.city.map(v => v * nightF), uGroundY: GROUND_Y, uFloodNight: nightF };   // uFloodNight: the objects' apron flood (fix 2, N3)
+    { const U = world.groundU; if (U && U.uFarHaze) U.uFarHaze[0] = 0; }   // (js/live/terminals.js: its own far haze is off: all haze over distance is in applyFog, by day and, lit by the city, by night; two of them left a black line at the night horizon)
     setLightEnv(E, DAY_GAIN / 258); envInfo = { sun: { az: E.sun.az, el: E.sun.el }, metar };
   }
   function applyEnv(now, force) {
@@ -132,7 +139,7 @@ export async function startApp(cfg) {
     if (!force && key === lastSunKey) return; lastSunKey = key;
     const d = E.sun.dir, moved = sky ? Math.acos(clamp(d[0] * sky.dir[0] + d[1] * sky.dir[1] + d[2] * sky.dir[2], -1, 1)) / DEG : 999;
     if (!force && sky && sky.wx === wx && moved < SKY_STEP(elN)) {
-      env.sunDir = d; const L = sunLight(env, sunTransmittance(d, env.mie, 30)); R.light.sunDir = d; R.light.sunColor = L.sunColor; R.light.sunTop = L.sunTop; R.followSky(elN, sky.el, nightFloor(elN)); expose(E); return;   // (as js/renderer.js setupSky)
+      env.sunDir = d; const L = sunLight(env, sunTransmittance(d, env.air, 30)); R.light.sunDir = d; R.light.sunColor = L.sunColor; R.light.sunTop = L.sunTop; R.followSky(elN, sky.el, nightFloor(elN)); expose(E); return;   // (as js/renderer.js setupSky)
     }
     sky = { dir: d, wx, el: elN }; const M = metar; const layers = M ? M.clouds.slice().sort((a, b) => a.ft - b.ft) : [];
     const COVER = { FEW: 0.14, SCT: 0.4, BKN: 0.68, OVC: 0.95 };
@@ -147,7 +154,9 @@ export async function startApp(cfg) {
     const baseOf = (c) => { const L = c && E.clouds.find(l => l.cover === c.cover && l.baseFt === c.ft); return L ? L.base : c ? GROUND_Y + c.ft * FT : 1500; };
     // rain falls from a closed deck, also when the report names none (ZSSS reports no cloud above 1,500 m): then one is drawn there [inf]
     const deck = E.precip && !lowSlab ? [0.92, GROUND_Y + 1500] : [ownOf(main), main ? baseOf(main) : 1500];
-    env = { sunDir: E.sun.dir, mie: 21e-6, sunI: 20, fog: [E.atm.sigmaSurface * Math.exp(GROUND_Y / fogTop), 1 / fogTop, 1.0, 1.0],
+    // the haze: by the humidity of the report, and by its visibility where that is below "10 km or more" (js/atmosphere.js airOf)
+    const es = (t) => Math.exp(17.62 * t / (243.12 + t)), rh = M && M.tempC != null && M.dewC != null ? Math.min(1, es(M.dewC) / es(M.tempC)) : null, air = airOf({ rh: rh == null ? null : Math.round(rh * 20) / 20, sigma: E.atm.sigmaSurface > 5e-5 ? E.atm.sigmaSurface : 0, top: fogTop });
+    env = { sunDir: E.sun.dir, air, sunI: 20 * twilight(elN), fog: [E.atm.sigmaSurface * Math.exp(GROUND_Y / fogTop), 1 / fogTop, 1.0, 1.0],
       cloud: [...deck, lowSlab ? 4200 : 14000, 0.5],
       cloudWind: [windTo[0] * wms, windTo[2] * wms], cloudTex: world.textures.clouds, noiseTex: world.textures.noise, refPos: [0, 60, 0],
       slab: !!lowSlab, wind: [windTo[0] * wms, windTo[2] * wms], cover: E.clouds.reduce((m, c) => (c.baseFt < 20000 ? Math.max(m, c.total ?? c.own) : m), 0), rain: !!E.precip };   // (cover: all layers but cirrus, js/renderer.js CLOUD_SUN)
@@ -387,7 +396,7 @@ export async function startApp(cfg) {
     info: () => ({ world: world.info, anchors: world.anchors, quality: Q.name, extensions: extensions().map(e => e.name), runways: GEO.RUNWAYS.map(r => ({ id: r.id, hdg: r.hdg, len: +r.len.toFixed(1), width: r.width })) }),
   };
   const app = { R, scene, rig, post, ui, world, view, lastView: () => lastView, applyEnv, flood: floodOn, qa, env: () => envCore.state, envCore, geo: GEO, data, extensions, frameNow: () => { last = performance.now() - 16; tick(); },
-    cfg, mode: cfg.mode, hooks, quality: Q, reload, light: { deck: DECK, clouds: CLOUD_SUN, exposure: EXPO } };   // light: the [inf] lighting values, to try others in the page
+    cfg, mode: cfg.mode, hooks, quality: Q, reload, light: { deck: DECK, clouds: CLOUD_SUN, exposure: EXPO, haze: HAZE } };   // light: the [inf] lighting values, to try others in the page
   window.SHA = app;
   // extensions: start hooks (live systems), per-frame items and lights
   for (const e of extensions()) {

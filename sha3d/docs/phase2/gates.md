@@ -1134,3 +1134,44 @@ CLAUDE.md conventions).
 - Fuel truck (`js/world/gates.js`): a dark frame under the tank and the cab; without it the tank hung in the air.
 - Neither changes a dock time: `build_gate_times.mjs` in a scratch copy gave the same table (only `inputs_sha256_16` differs), and
   `test_gate_sync.mjs` passed there (34 of 34). The stored mast placement stays valid (no console warning).
+
+## Close range: the apron in detail (2026-12-22, quality high and ultra)
+
+Seen from 10 to 150 m the equipment was boxes, a bridge was a dark box on two posts, the push-back tractor a yellow box with cubes for wheels, and nobody was there.
+On the quality levels high and ultra the page now loads `js/world/gse_apron.js`, which draws the same things in detail near the camera and adds what stands and walks
+round an aircraft. Low and medium never load it and are unchanged: same meshes, same number of draw calls. `?gse=0` switches it off.
+
+**What decides and what only draws.** The gate engine (`js/live/gate_system.js`) is untouched: where a bridge, a stair or a vehicle stands, every hull, dock height, time and
+clearance is its own. The close range replaces the drawing on the page's one engine object (`js/world/gse_bridge_fit.js` replaces `bridgeFixed` and `bridgePose`; the instance
+lists of the vehicle meshes are split by distance), so the simulator, the day files and the checks in node see nothing of it.
+
+| File | What |
+|---|---|
+| `js/world/gse_kit.js` | mesh kit: bevelled boxes (a bevel costs no vertex more than a plain box: 24), drawn-out and turned shapes, tubes, wheels, warning stripes; `bakeAO`: how much sky each vertex sees (depth pictures from 22-28 directions, some 30-80 ms a mesh) |
+| `js/world/gse_mats.js`, `gse_shader.js` | materials and the one program for all of it: worn paint with dust from below and rain streaks, rubber, cloth, ribbed cladding, tread plate, see-through panes, glazed bridge links with floor, ceiling and far side worked out per pixel from the ray |
+| `js/world/gse_tug.js` | towbarless tractor, 9.1 x 4.5 x 2.2 m, the nose wheels in the cradle between its arms; 0.84 of that size at narrow bodies |
+| `js/world/gse_vehicles.js` | baggage tractor, dollies, belt loader, high-lift catering truck, hydrant dispenser, ground power unit, cones, passenger stairs, apron bus (same local frames and hulls as `js/world/gates.js`); container loader, containers, chocks, tow bar, service car, cabinet in its guard frame |
+| `js/world/gse_bridge.js`, `gse_bridge_fit.js` | jet bridges: near form about 23,000 triangles (the 4 nearest stands within 150 m, ultra 6), far form about 2,200 (all others) |
+| `js/world/gse_crew.js` | people: 1.74 m, vest or overalls, cap or helmet, no face; standing, pointing, with a headset, sitting, ten phases of a step |
+| `js/world/gse_turn.js` | who and what is round a parked aircraft, by rule |
+| `js/world/gse_near.js`, `gse_apron.js` | draw lists, distances, the dark under a vehicle, the attachment to the page |
+| `js/shaders/objects.js` (`SHA_FACADE`), `js/world/buildings3d.js` `facadeDetail` | terminal glass with rooms behind it, panes that mirror a little differently each, floor edges, fins, a ledge, a coping |
+
+**Observed and inferred.** The kinds of things come from open-licence photographs of Hongqiao (`docs/phase1/photos_credits.md`): grey ribbed tunnels with a white board, lift posts up past the
+roof, white-framed glazed links and a kerbed pad under the rotunda (09), light grey cabs with a darker ribbed drum, a wide yellow air hose, the cabinet in a yellow frame (16), white tractors and
+cars with yellow roofs (09, 14, 18), container loaders and trains of dollies (14, 16, 18), porters in grey and orange overalls (16, 18), the glass front with a grey upper wall (09, 15). They were looked at
+only. Everything else is **inferred**: every size, which stand has what, when it comes and goes, the people. Boards carry no name, vehicles no number, nobody wears a badge.
+
+**The rule of a turnaround** (`gse_turn.js TURN`, all inf): chocks 0.6 min after the stop until 5 min before off-block; at a wide body a container loader at both lower-deck doors on the
+right (from 2.5 and 5 min on, until 12 and 9 min before off-block) with a train of dollies that comes along the head of the stand every 8.5 min, stays 5.6 min and leaves round the front of the wing;
+dispenser 24-55 min, catering 16-47 min where the engine placed none; hoses from the bridge while it is docked; people at the nose, at the loaders, one on a round. Block times are the
+simulator's (`SHA.traffic.host`), so a moment always looks the same. An aircraft that stays longer than 4.2 h is left alone in between. In the push the headset walks beside the nose gear and one
+person at each wing tip; their steps follow the way the aircraft has gone.
+
+**Not surveyed, not claimed:** no fleet, no maker, no operator. **Limits:** people are made for 10 m and more; the train's way is not tested against the neighbour stand's vehicles; at a wide body the
+engine's baggage tractor and carts are not drawn, because the loader stands there.
+
+**Cost.** In the film recorder (1920 x 1080, 4 sub-frames, software driver) a frame took 14.3 s of processor time instead of 13.0 in the time-lapse at the gate and 14.8 instead of 13.5 in the
+push-back: about 10 % more. In the app on high, stand 267 with its neighbours: 36 more draw calls, some 460,000 triangles of equipment and people, bridges 277,000 (56 of them); about 0.7 s of mesh building
+spread over the first 40 frames, one mesh a frame (a bridge changes over to its near form when all its parts are there), all at once in the recorder; the far bridges take some 0.4 s on the first build.
+The code is 142 KB (48 KB compressed), loaded on high and ultra only. `SHA.qa.apron()` gives the counts. The frame rate on a real graphics chip has not been measured.

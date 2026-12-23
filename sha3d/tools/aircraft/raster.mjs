@@ -24,3 +24,23 @@ export function render({ pos, idx, eye, at, up = [0, 1, 0], fov = 30, ortho = 0,
   }
   const o = new Uint8Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { const i = (y * 2 * W + x * 2) * 3 + c; o[(y * w + x) * 3 + c] = Math.max(0, Math.min(255, 255 * Math.sqrt(Math.max(0, (C[i] + C[i + 3] + C[i + W * 3] + C[i + W * 3 + 3]) / 4)))); } return o;
 }
+/** as render, with smooth normals and simple light: nrm per vertex, mat(t) -> { col, rough, metal } or null; sun: direction to it */
+export function shot({ pos, nrm, idx, eye, at, up = [0, 1, 0], fov = 30, w = 1200, h = 700, mat, sun = [0.45, 0.6, 0.66], ss = 2 }) {
+  const W = w * ss, H = h * ss, Z = new Float32Array(W * H).fill(1e9), B = new Int32Array(W * H).fill(-1), U = new Float32Array(W * H * 2), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const f = nm(sub(at, eye)), r = nm(cr(f, up)), u = cr(r, f), k = H / 2 / Math.tan(fov * Math.PI / 360), S = nm(sun), M = []; const P = (i) => { const d = [pos[i * 3] - eye[0], pos[i * 3 + 1] - eye[1], pos[i * 3 + 2] - eye[2]], z = dt(d, f); return [W / 2 + dt(d, r) * k / z, H / 2 - dt(d, u) * k / z, z]; };
+  for (let t = 0; t < idx.length / 3; t++) {
+    const m = (M[t] = mat(t)); if (!m) continue; const a = P(idx[t * 3]), b = P(idx[t * 3 + 1]), e = P(idx[t * 3 + 2]); if (!(a[2] > 0.05 && b[2] > 0.05 && e[2] > 0.05)) continue; const D = (b[0] - a[0]) * (e[1] - a[1]) - (e[0] - a[0]) * (b[1] - a[1]); if (Math.abs(D) < 1e-9) continue;
+    const x0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], e[0]) - 0.5)), x1 = Math.min(W - 1, Math.floor(Math.max(a[0], b[0], e[0]) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], e[1]) - 0.5)), y1 = Math.min(H - 1, Math.floor(Math.max(a[1], b[1], e[1]) - 0.5));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 0.5, py = y + 0.5, w1 = ((px - a[0]) * (e[1] - a[1]) - (e[0] - a[0]) * (py - a[1])) / D, w2 = ((b[0] - a[0]) * (py - a[1]) - (px - a[0]) * (b[1] - a[1])) / D, w0 = 1 - w1 - w2; if (w0 < 0 || w1 < 0 || w2 < 0) continue; const z = 1 / (w0 / a[2] + w1 / b[2] + w2 / e[2]), i = y * W + x; if (z >= Z[i]) continue; Z[i] = z; B[i] = t; U[i * 2] = w1 / b[2] * z; U[i * 2 + 1] = w2 / e[2] * z; }
+  }
+  const sky = (d) => { const y = d[1]; return y > 0 ? [0.42 - 0.22 * y, 0.56 - 0.2 * y, 0.78 - 0.1 * y] : [0.26, 0.24, 0.2]; }, o = new Uint8Array(w * h * 3), C = new Float32Array(w * h * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, t = B[i], v = nm([f[0] + r[0] * (x + 0.5 - W / 2) / k - u[0] * (y + 0.5 - H / 2) / k, f[1] + r[1] * (x + 0.5 - W / 2) / k - u[1] * (y + 0.5 - H / 2) / k, f[2] + r[2] * (x + 0.5 - W / 2) / k - u[2] * (y + 0.5 - H / 2) / k]); let c;
+    if (t < 0) c = sky([v[0], Math.max(0.02, v[1]), v[2]]); else {
+      const m = M[t], q = [0, 1, 2].map(j => idx[t * 3 + j] * 3), b = U[i * 2], e = U[i * 2 + 1], a = 1 - b - e; let N = nm([0, 1, 2].map(j => nrm[q[0] + j] * a + nrm[q[1] + j] * b + nrm[q[2] + j] * e)); if (dt(N, v) > 0) N = N.map(z => -z); const R = nm(sub(v, N.map(z => z * 2 * dt(N, v)))), F = 0.04 + 0.96 * Math.pow(1 - Math.abs(dt(N, v)), 5), d = Math.max(0, dt(N, S)), amb = sky(N), env = sky(R), sp = Math.pow(Math.max(0, dt(R, S)), 2 / Math.max(0.01, m.rough ** 3)) * 0.5 / m.rough ** 2;
+      c = [0, 1, 2].map(j => { const f0 = 0.04 + (m.col[j] - 0.04) * m.metal; return m.col[j] * (1 - m.metal) * (amb[j] * 0.55 + d * [1.15, 1.08, 0.95][j]) + (f0 + (1 - f0) * (F - 0.04)) * (env[j] * (1 - 0.6 * m.rough) + Math.min(6, sp) * (d > 0 ? 1 : 0)); });
+    }
+    const n = (Math.floor(y / ss) * w + Math.floor(x / ss)) * 3; for (let j = 0; j < 3; j++) C[n + j] += c[j] / (ss * ss);
+  }
+  for (let i = 0; i < C.length; i++) o[i] = Math.max(0, Math.min(255, 255 * Math.pow(Math.max(0, 1 - Math.exp(-1.6 * C[i])), 1 / 2.0))); return o;
+}

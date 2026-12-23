@@ -194,7 +194,7 @@ void main(){
     col = mix(col, cg, glassW);
   }
   // clearcoat on painted parts
-  if ((part == 1 && glassW < 0.999) || part == 3 || part == 4) {
+  if ((part == 1 && glassW < 0.999) || part == 3 || part == 4 || part == 15) {   // (15: wing-tip devices on an imported model, whose paint has a clear coat too)
     vec3 R2 = reflect(-V, N); float F = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
     vec3 env = skyEnv(R2.y < 0.0 ? vec3(R2.x, -R2.y * 0.3, R2.z) : R2, 1.5);
     env = R2.y < 0.0 ? mix(env, uGroundBounce, smoothstep(0.0, -0.2, R2.y)) : env;

@@ -25,15 +25,21 @@ uniform vec3 uGroundBounce;
 uniform sampler2D uSkyTex;   // equirect sky+clouds env (HDR)
 uniform float uSkyGain;      // the sky's light now against that of its picture (js/renderer.js followSky; 1 right after a refresh)
 uniform float uTime;
-uniform vec4 uFog;           // x: density at sea level (1/m), y: height falloff (1/m), z: mie strength, w: max opacity
+uniform vec4 uFog;           // the weather report's surface extinction (1/m) and its height falloff (1/m): only what js/live/terminals.js makes of it beyond the extent
+uniform vec3 uAirB;          // extinction of the haze at sea level for red, green, blue (1/m), js/atmosphere.js
+uniform float uAirH;         // its scale height (m)
+uniform vec3 uSH[9];         // the light of sky and ground on a surface by its normal (js/atmosphere.js ambientSH)
 uniform vec4 uCloud;         // x: coverage, y: base height, z: scale, w: shadow strength
 uniform vec2 uCloudWind;
 uniform sampler2D uCloudTex;
 uniform sampler2D uNoise;
 const float PI = 3.14159265;
+float gAmb = 0.0;            // which part of the light on this surface comes from sky and ground (set by getShadow; writeOut hands it to js/shaders/occlusion.js)
 
 vec2 dirToEquirect(vec3 d){ float u = atan(d.x, -d.z) / (2.0*PI) + 0.5; float v = acos(clamp(d.y,-1.,1.)) / PI; return vec2(u, v); }
 vec3 skyEnv(vec3 d, float lod){ return textureLod(uSkyTex, dirToEquirect(normalize(d)), lod).rgb * uSkyGain; }
+// what a white matt surface with the normal n gives back of the light of sky and ground, without the sun
+vec3 skyLight(vec3 n){ return max(uSH[0] + uSH[1] * n.x + uSH[2] * n.y + uSH[3] * n.z + uSH[4] * (n.y * n.y) + uSH[5] * (n.z * n.z) + uSH[6] * (n.x * n.y) + uSH[7] * (n.y * n.z) + uSH[8] * (n.z * n.x), vec3(0.0)); }
 
 float cloudDensityAt(vec2 xz){
   vec2 uv = (xz + uCloudWind * uTime) / uCloud.z;
@@ -55,23 +61,16 @@ vec2 hazeAzimuth(vec3 rd){
   vec2 q = vec2(-uSunDir.z, uSunDir.x) / max(length(uSunDir.xz), 1e-3), h = rd.xz / max(length(rd.xz), 1e-4); return mix(h, dot(q, h) < 0.0 ? -q : q, k) * length(rd.xz) + 1e-4;
 }
 
-// Aerial perspective: exponential height fog with sky-colored inscatter + mie sun glow
+// Aerial perspective: what haze and molecules take away on the way, and what they put there instead: the glow of the haze in that direction, which lies in the
+// last row of the sky picture (js/renderer.js setupSky)
+const vec3 AIR_R = vec3(7.9e-6, 1.26e-5, 2.55e-5);   // molecules at sea level (1/m)
+float airPath(float camY, float y, float dist){ float h = (y - camY) / uAirH; return dist * exp(-max(camY, 0.0) / uAirH) * (abs(h) > 1e-3 ? (1.0 - exp(-h)) / h : 1.0 - 0.5 * h); }   // metres of sea-level haze
+uniform vec3 uCityAir;       // haze lit by the city at night (js/live/app.js expose)
+vec3 hazeLight(vec3 rd){ vec2 a = hazeAzimuth(rd); return textureLod(uSkyTex, vec2(atan(a.x, -a.y) * 0.15915494 + 0.5, 1.0), 0.0).rgb * uSkyGain + uCityAir; }
 vec3 applyFog(vec3 col, vec3 wp){
-  vec3 d = wp - uCamPos; float dist = length(d); vec3 rd = d / max(dist, 1e-3);
-  float a = uFog.x, b = uFog.y;
-  float ch = uCamPos.y;
-  // integral of a*exp(-b*h) along ray
-  float fogAmt;
-  if (abs(rd.y) > 1e-4) fogAmt = a * exp(-b * ch) * (1.0 - exp(-b * rd.y * dist)) / (b * rd.y);
-  else fogAmt = a * exp(-b * ch) * dist;
-  float T = exp(-fogAmt);
-  vec2 ha = hazeAzimuth(rd); vec3 hd = normalize(vec3(ha.x, max(rd.y, 0.0) * 0.5 + 0.035, ha.y));
-  vec3 inscat = skyEnv(hd, 5.0);
-  float mu = dot(rd, uSunDir);
-  float g = 0.75; float hg = (1.0 - g*g) / pow(1.0 + g*g - 2.0*g*mu, 1.5) / (4.0*PI);
-  inscat += uSunColor * hg * uFog.z * 0.08;
-  T = max(T, 1.0 - uFog.w);
-  return col * T + inscat * (1.0 - T);
+  vec3 d = wp - uCamPos; float dist = length(d);
+  vec3 T = exp(-(uAirB * airPath(uCamPos.y, wp.y, dist) + AIR_R * dist));
+  return col * T + hazeLight(d / max(dist, 1e-3)) * (1.0 - T);
 }
 
 // GGX
@@ -88,13 +87,9 @@ vec3 shadePBR(vec3 albedo, vec3 N, vec3 V, float rough, float metal, float shado
   vec3 spec = D_GGX(NoH, max(rough, 0.04)) * V_Smith(NoV, NoL, max(rough,0.04)) * F;
   vec3 kd = (1.0 - F) * (1.0 - metal);
   vec3 direct = (kd * albedo / PI + spec) * uSunColor * NoL * shadow;
-  // ambient: hemispheric
-  float up = N.y * 0.5 + 0.5;
-  vec3 amb = mix(uGroundBounce, mix(uSkyHorizon, uSkyUp, smoothstep(0.3, 1.0, up)), smoothstep(0.0, 0.55, up));
-  vec3 diffAmb = amb * albedo * (1.0 - metal) * ao;
+  vec3 diffAmb = skyLight(N) * albedo * (1.0 - metal) * ao;
   vec3 R = reflect(-V, N);
-  vec3 env = skyEnv(R.y < 0.0 ? vec3(R.x, -R.y * 0.3, R.z) : R, rough * 7.0);
-  env = R.y < 0.0 ? mix(env, uGroundBounce * 0.8, smoothstep(0.0, -0.25, R.y)) : env;
+  vec3 env = skyEnv(R, rough * 7.0);                                           // (below the horizon the picture holds the ground)
   vec3 Fa = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - NoV, 5.0);
   vec3 specAmb = env * Fa * specOcc * ao;
   return direct + diffAmb + specAmb;
@@ -102,78 +97,112 @@ vec3 shadePBR(vec3 albedo, vec3 N, vec3 V, float rough, float metal, float shado
 `);
 
 defineChunk('shadow', `
-uniform sampler2DShadow uShadow0;
-uniform sampler2DShadow uShadow1;
-uniform sampler2DShadow uShadow2;
+uniform sampler2DArrayShadow uShadowMap;   // three maps, each round the one before: "nothing nearer to the sun than z?"
 uniform mat4 uShadowMat0;
 uniform mat4 uShadowMat1;
 uniform mat4 uShadowMat2;
 uniform vec3 uShadowSplits; // view distances where cascades end
 uniform vec3 uShadowTexel;  // world size of a texel per cascade
 uniform float uShadowRes;
-float sampleCascade(sampler2DShadow s, mat4 M, vec3 wp, float radius, float bias){
+uniform vec3 uShadowRange;  // metres in the depth of each map
+uniform vec4 uShadowSoft;   // x: tangent of half the sun's width, y: turns other patterns that must average out (film: one step per sub-frame), z, w: sub-frame z of w (app: 0 of 1)
+#ifdef SOFT_SUN              // (high and ultra tiers: js/renderer.js addProgram)
+uniform sampler2DArray uShadowZ;           // the same maps: the depth itself
+uniform vec4 uShadowSpin;   // x, y: cosine and sine from one sample to the next, z: angle of this sub-frame's first one
+// Soft shadows. The sun is half a degree wide: something D metres away throws an edge 0.0093 D wide. (1) Samples in ever wider rings read the depth itself: what stands between here and the
+// sun, near enough to the line to matter at its distance, and how far away it is; (2) if there is anything, samples over the width that belongs to this distance, for far things (buildings) and near
+// ones (parts of the same aircraft) apart. The samples of all sub-frames of a film frame together make one even spiral (golden angle), turned from pixel to pixel (with a little chance in it:
+// without that what is left of the noise lies in lines). Near samples are compared with the plane of the surface, not with one depth, so a wall that the sun grazes throws no shadow on itself.
+const float SH_FAR = 40.0;   // metres
+float softShadow(float map, mat4 M, vec3 wp, vec3 N, float NoL, float texel, float range){
+  float S = texel * uShadowRes, flat_ = step(0.99999, N.y);
+  vec3 c = (M * vec4(wp + N * texel * mix(1.5, 0.25, flat_), 1.0)).xyz * 0.5 + 0.5; if (c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0) return -1.0;
+  vec2 g = (mat3(M) * N).xy * (0.5 * S * S / (max(NoL, 0.06) * range));                         // depth of the surface's plane per step of the map
+  // (a round body is made of flat pieces: where it turns away from the sun they stand in each other's light by up to half a metre; the ground is flat)
+  float bias = 0.03 + texel + 0.57 * (1.0 - flat_) * (1.0 - smoothstep(0.08, 0.35, NoL)), n = uShadowSoft.w, tanS = uShadowSoft.x;
+  float a = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) + 0.12 * hash12(gl_FragCoord.xy)) * 6.2831853 + uShadowSpin.z; vec2 q0 = vec2(cos(a), sin(a)), q = q0; mat2 T = mat2(uShadowSpin.x, uShadowSpin.y, -uShadowSpin.y, uShadowSpin.x);
+  int J = n < 3.5 ? 10 : 6; float grow = n < 3.5 ? 1.65 : 2.3, w = max(0.01, 0.6 * texel) * pow(grow, (uShadowSoft.z + 0.5) / n), full = float(J) - 0.5; vec4 H = vec4(0.0);   // rings from 1 cm to 1.5 m (more of them where fewer sub-frames add up); H: distances added up and number, near and far
+  for (int i = 0; i < J; i++) {
+    float r = i == 0 ? 0.35 * texel : w; ivec2 t = ivec2((c.xy + q * r / S) * uShadowRes); vec2 o = (vec2(t) + 0.5) / uShadowRes - c.xy; float e = c.z - texelFetch(uShadowZ, ivec3(t, int(map)), 0).r, d = (e + dot(o, g)) * range;
+    if (e * range > SH_FAR) { if (r < 3.0 * tanS * e * range) H.zw += vec2(e * range, 1.0); } else if (d > bias && r < max(3.0 * tanS * d, 2.3 * texel)) H.xy += vec2(d, 1.0);
+    q = T * q; w *= grow;
+  }
+  float dark = 0.0, zf = c.z - SH_FAR / range, off = uShadowSoft.z + 0.5;                       // (both loops go from the edge of the sun inwards: all dark there and all around = in full shadow)
+  if (H.w > 0.5) {
+    float R = max(tanS * H.z / H.w, 1.5 * texel), sum = 0.0; int m = n < 1.5 ? 16 : n < 3.5 || R > 10.0 * texel ? 12 : 6; float k = 1.0 / (float(m) * n); R /= S; q = q0;
+    for (int i = m - 1; i >= 0; i--) { if (H.w > full && i < m - 4 && sum <= 0.0) return 0.0; sum += texture(uShadowMap, vec4(c.xy + q * R * sqrt((float(i) * n + off) * k), map, zf)); q = T * q; }
+    dark = 1.0 - sum / float(m); if (dark >= 1.0) return 0.0;
+  }
+  if (H.y > 0.5) {
+    float R = max(tanS * H.x / H.y, 1.5 * texel), z = c.z - bias / range, sum = 0.0; int m = n < 1.5 ? 16 : n < 3.5 || R > 10.0 * texel ? 12 : 6; float k = 1.0 / (float(m) * n); R /= S; q = q0;
+    for (int i = m - 1; i >= 0; i--) {
+      if (H.y > full && i < m - 4 && sum <= 0.0) return 0.0;
+      vec2 o = q * R * sqrt((float(i) * n + off) * k); sum += texture(uShadowMap, vec4(c.xy + o, map, z + dot(o, g))); if (H.w > 0.5) sum += 1.0 - texture(uShadowMap, vec4(c.xy + o, map, zf)); q = T * q;
+    }
+    dark += 1.0 - min(sum / float(m), 1.0);
+  }
+  return max(1.0 - dark, 0.0);
+}
+#else
+float sampleCascade(float map, mat4 M, vec3 wp, float radius, float bias){
   vec4 p = M * vec4(wp, 1.0); vec3 c = p.xyz / p.w * 0.5 + 0.5;
   if (c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0) return -1.0;
-  float ang = hash12(gl_FragCoord.xy) * 6.283; vec2 d1 = vec2(cos(ang), sin(ang)) * radius, d2 = vec2(-d1.y, d1.x);
-  float z = c.z - bias;
-  float sum = texture(s, vec3(c.xy, z)) * 2.0;
-  sum += texture(s, vec3(c.xy + d1, z)) + texture(s, vec3(c.xy - d1, z)) + texture(s, vec3(c.xy + d2, z)) + texture(s, vec3(c.xy - d2, z));
+  float z = c.z - bias, ang = hash12(gl_FragCoord.xy) * 6.283; vec2 d1 = vec2(cos(ang), sin(ang)) * radius, d2 = vec2(-d1.y, d1.x);
+  float sum = texture(uShadowMap, vec4(c.xy, map, z)) * 2.0;
+  sum += texture(uShadowMap, vec4(c.xy + d1, map, z)) + texture(uShadowMap, vec4(c.xy - d1, map, z)) + texture(uShadowMap, vec4(c.xy + d2, map, z)) + texture(uShadowMap, vec4(c.xy - d2, map, z));
   return sum / 6.0;
 }
-float getShadow(vec3 wp, vec3 N, float viewDist){
-  float r = 1.5 / uShadowRes;
-  if (viewDist < uShadowSplits.x) {
-    float s = sampleCascade(uShadow0, uShadowMat0, wp + N * uShadowTexel.x * 1.5, r, 0.00008);
-    if (s >= 0.0) return s;
-  }
-  if (viewDist < uShadowSplits.y) {
-    float s = sampleCascade(uShadow1, uShadowMat1, wp + N * uShadowTexel.y * 1.5, r, 0.00012);
-    if (s >= 0.0) return s;
-  }
-  if (viewDist < uShadowSplits.z) {
-    float s = sampleCascade(uShadow2, uShadowMat2, wp + N * uShadowTexel.z * 1.5, r, 0.00018);
-    if (s >= 0.0) return mix(s, 1.0, smoothstep(uShadowSplits.z * 0.8, uShadowSplits.z, viewDist));
-  }
+#endif
+float shadowAt(vec3 wp, vec3 N, float viewDist){
+  float s;
+#ifdef SOFT_SUN
+  float NoL = dot(N, uSunDir); if (NoL <= 0.0) return 0.0;                                      // (turned away from the sun: no map needed)
+#define SUN_MAP(i, M, k, bias) softShadow(i, M, wp, N, NoL, uShadowTexel.k, uShadowRange.k)
+#else
+#define SUN_MAP(i, M, k, bias) sampleCascade(i, M, wp + N * uShadowTexel.k * 1.5, 1.5 / uShadowRes, bias)
+#endif
+  if (viewDist < uShadowSplits.x) { s = SUN_MAP(0.0, uShadowMat0, x, 0.00008); if (s >= 0.0) return s; }
+  if (viewDist < uShadowSplits.y) { s = SUN_MAP(1.0, uShadowMat1, y, 0.00012); if (s >= 0.0) return s; }
+  if (viewDist < uShadowSplits.z) { s = SUN_MAP(2.0, uShadowMat2, z, 0.00018); if (s >= 0.0) return mix(s, 1.0, smoothstep(uShadowSplits.z * 0.8, uShadowSplits.z, viewDist)); }
   return 1.0;
+}
+float getShadow(vec3 wp, vec3 N, float viewDist){
+  float s = shadowAt(wp, N, viewDist), sun = s * max(dot(N, uSunDir), 0.0) * dot(uSunColor, vec3(0.0677, 0.2277, 0.0230)), sky = dot(uSkyUp, vec3(0.2126, 0.7152, 0.0722));
+  if (gAmb == 0.0) gAmb = sky / (sky + sun + 1e-6); return s;   // (the first question is about the surface itself; a later one, for what it mirrors, must not change its share)
 }
 `);
 
-// Precompute sky: single scattering Rayleigh + Mie, equirect
-export const SKY_PRECOMPUTE_FS = `
+// The clear sky: radiance over (azimuth from the sun, elevation), drawn once per step of the sun (js/renderer.js setupSky); the same sums as js/atmosphere.js
+// skyRad(). u = sqrt(azimuth / 180 deg), v = sqrt(elevation / 90 deg): fine near the sun and the horizon, where a long lens looks
+export const SKY_VIEW = [160, 192];
+export const SKY_VIEW_FS = `
 in vec2 vUV; out vec4 o;
-uniform vec3 uSunDir; uniform float uMie; uniform float uSunI; uniform float uCamH;
-const float PI=3.14159265; const float Re=6360e3; const float Ra=6420e3;
-const vec3 bR = vec3(5.8e-6, 13.5e-6, 33.1e-6); const float Hr=7994.0; const float Hm=1200.0; const vec3 bO = vec3(0.65e-6, 1.881e-6, 0.085e-6) * 1.8;
-vec2 raySphere(vec3 ro, vec3 rd, float r){ float b=dot(ro,rd); float c=dot(ro,ro)-r*r; float d=b*b-c; if(d<0.) return vec2(-1); d=sqrt(d); return vec2(-b-d,-b+d); }
+uniform sampler2D uCol; uniform sampler2D uPsi; uniform vec2 uColN; uniform vec2 uPsiN;   // columns above a point (km of sea-level air, haze, ozone), light scattered many times
+uniform vec4 uKR; uniform vec4 uKM; uniform vec4 uKO; uniform float uSsa; uniform vec2 uLobe[3];     // 1/km per wavelength
+uniform vec3 uToRGB[4]; uniform vec2 uSun; uniform float uHazeH; uniform float uSunI;                 // uSun: sine and cosine of its elevation
+const float PI = 3.14159265, RE = 6371.0, RT = 6471.0;
+float hor(float r){ float q = RE / r; return -sqrt(max(0.0, 1.0 - q * q)); }
+vec3 cols(float h, float mu){ float m = hor(RE + h), x = pow(clamp((mu - m) / (1.0 - m), 0.0, 1.0), 1.0 / 3.0), y = pow(clamp(h / 60.0, 0.0, 1.0), 0.4); return textureLod(uCol, (vec2(x, y) * (uColN - 1.0) + 0.5) / uColN, 0.0).rgb; }
+vec4 psi(float h, float mus){ float y = sqrt(clamp((h - 0.005) / 40.0, 0.0, 1.0)), x = pow(clamp((mus + 0.25) / 1.25, 0.0, 1.0), 0.625); return textureLod(uPsi, (vec2(x, y) * (uPsiN - 1.0) + 0.5) / uPsiN, 0.0); }
 void main(){
-  float phi = (vUV.x - 0.5) * 2.0 * PI; float th = vUV.y * PI;
-  vec3 rd = vec3(sin(th)*sin(phi), cos(th), -sin(th)*cos(phi));
-  vec3 ro = vec3(0, Re + uCamH, 0);
-  // below horizon: look at slightly above horizon (ground handled elsewhere)
-  vec3 rdd = rd; if (rdd.y < 0.02) { rdd.y = 0.02 + (0.02 - rdd.y) * 0.02; rdd = normalize(rdd); }
-  vec2 ta = raySphere(ro, rdd, Ra); float tmax = ta.y;
-  vec2 tg = raySphere(ro, rdd, Re); if (tg.x > 0.0) tmax = min(tmax, tg.x);
-  vec3 bM = vec3(uMie);
-  int N = 32; float seg = tmax / float(N); float t = 0.0;
-  vec3 sumR = vec3(0), sumM = vec3(0), msR = vec3(0), msM = vec3(0); float odR = 0., odM = 0.;
-  float mu = dot(rdd, uSunDir); float g = 0.76;
-  float pR = 3.0/(16.0*PI)*(1.0+mu*mu);
-  float pM = 3.0/(8.0*PI)*((1.0-g*g)*(1.0+mu*mu))/((2.0+g*g)*pow(1.0+g*g-2.0*g*mu,1.5));
-  for (int i=0;i<N;i++){
-    vec3 p = ro + rdd * (t + seg*0.5); float h = length(p) - Re;
-    float hr = exp(-h/Hr)*seg, hm = exp(-h/Hm)*seg; odR += hr; odM += hm;
-    vec2 tl = raySphere(p, uSunDir, Ra); float sl = tl.y / 8.0; float odlR=0., odlM=0.; bool ok=true;
-    for (int j=0;j<8;j++){ vec3 q = p + uSunDir*(sl*(float(j)+0.5)); float hq = length(q)-Re; if(hq<0.){ok=false;break;} odlR += exp(-hq/Hr)*sl; odlM += exp(-hq/Hm)*sl; }
-    if (ok) { vec3 tau = (bR + bO)*(odR+odlR) + bM*1.1*(odM+odlM); vec3 att = exp(-tau); sumR += att*hr; sumM += att*hm; }
-    vec3 tv = exp(-((bR + bO)*odR + bM*1.1*odM)); msR += tv*hr; msM += tv*hm;
-    t += seg;
+  vec2 q = clamp((gl_FragCoord.xy - 0.5) / (vec2(${SKY_VIEW.map(v => v.toFixed(1)).join(', ')}) - 1.0), 0.0, 1.0); float az = q.x * q.x * PI, el = q.y * q.y * PI * 0.5;
+  float mu = sin(el), sm = cos(el), cz = cos(az), cs = mu * uSun.x + sm * uSun.y * cz, r = RE + 0.03, b = r * mu, len = -b + sqrt(b * b - (r * r - RT * RT));
+  float pR = 3.0 / (16.0 * PI) * (1.0 + cs * cs), pM = 0.0; for (int i = 0; i < 3; i++) { float g = uLobe[i].y; pM += uLobe[i].x * (1.0 - g * g) / (4.0 * PI * pow(1.0 + g * g - 2.0 * g * cs, 1.5)); } pM *= uSsa;
+  vec4 T = vec4(1.0), L = vec4(0.0); const float N = 32.0;
+  for (float i = 0.0; i < N; i += 1.0) {
+    float a = i / N, c = (i + 1.0) / N, t0 = len * a * a * a, t1 = len * c * c * c, t = 0.5 * (t0 + t1), dt = t1 - t0;
+    float rr = sqrt(r * r + t * t + 2.0 * r * t * mu), h = max(rr - RE, 0.0), ms = (uSun.x * (r + t * mu) + uSun.y * sm * cz * t) / rr, v = clamp(0.5 + 0.5 * (ms - hor(rr)) / 0.0047, 0.0, 1.0);
+    vec4 sR = uKR * exp(-h / 8.0), sM = uKM * exp(-h / uHazeH), ext = sR + sM + uKO * max(0.0, 1.0 - abs(h - 25.0) / 15.0), Tk = exp(-ext * dt), I = (1.0 - Tk) / max(ext, vec4(1e-9));
+    vec4 S = (sR + sM * uSsa) * psi(h, ms); if (v > 0.0) { vec3 k = cols(h, ms); S += v * exp(-(uKR * k.x + uKM * k.y + uKO * k.z)) * (sR * pR + sM * pM); }
+    L += T * I * S; T *= Tk;
   }
-  vec3 col = (sumR*bR*pR + sumM*bM*pM) * uSunI;
-  // approximate multiple scattering: isotropic in-scatter of skylight
-  float sunUp = clamp(uSunDir.y * 1.2 + 0.08, 0.0, 1.0);
-  col += (msR*bR + msM*bM*0.9) * uSunI * 0.055 * sunUp;
-  o = vec4(col, 1.0);
+  o = vec4(max(uToRGB[0] * L.x + uToRGB[1] * L.y + uToRGB[2] * L.z + uToRGB[3] * L.w, 0.0) * uSunI, 1.0);
 }`;
+// the same as a picture of the whole sphere (sha3d's far haze and the reflections read it): below the horizon the horizon's colour goes on
+export const SKY_BASE_FS = `
+in vec2 vUV; out vec4 o; uniform sampler2D uSkyView; uniform vec3 uSunDir;
+void main(){ float phi = (vUV.x - 0.5) * 6.2831853, el = max((0.5 - vUV.y) * 3.14159265, 0.0002); vec2 s = normalize(uSunDir.xz + vec2(1e-6, 0.0)), d = vec2(sin(phi), -cos(phi));
+  float az = abs(atan(d.x * s.y - d.y * s.x, dot(d, s))); vec2 q = sqrt(vec2(az / 3.14159265, el / 1.5707963)), n = vec2(textureSize(uSkyView, 0)); o = vec4(textureLod(uSkyView, (q * (n - 1.0) + 0.5) / n, 0.0).rgb, 1.0); }`;
 
 export const FS_VERT = `
 layout(location=0) in vec3 aPos; out vec2 vUV;
@@ -197,5 +226,5 @@ layout(location=1) out vec4 oAux;
 void writeOut(vec3 col, vec3 wp, float alpha){
   oColor = vec4(max(col, vec3(0.0)), alpha);
   vec2 v = vClip.xy / vClip.w - vPrevClip.xy / vPrevClip.w;
-  oAux = vec4(length(wp - uCamPos), v * 0.5, alpha);
+  oAux = vec4(min(length(wp - uCamPos), 60000.0), v * 0.5, alpha > 0.999 ? gAmb : alpha);   // (the last value: for solid things the share of light from sky and ground, for see-through ones their opacity)
 }`);

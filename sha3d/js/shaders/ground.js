@@ -97,7 +97,7 @@ export const GROUND_FS = `
 in vec3 vWP; in vec3 vN;
 uniform sampler2D uAptMap; uniform vec4 uAptRect;     // airfield map, rect = (x0, z0, w, h) in world metres
 uniform sampler2D uCtxMap; uniform vec4 uCtxRect;     // context map
-uniform sampler2D uS2; uniform vec4 uS2Rect; uniform float uHasS2; uniform float uS2Mix;
+uniform sampler2D uS2; uniform vec4 uS2Rect; uniform float uHasS2; uniform float uS2Mix; uniform float uCityOn;
 uniform vec2 uGridDir;                                // runway axis (world x, z), for the concrete slab grid
 uniform vec3 uNeutral;                                // ground albedo beyond the detailed extent
 uniform float uNight;
@@ -208,7 +208,8 @@ void main(){
     vec3 Nw = normalize(vec3(rp.x, 1.0, rp.y)); vec3 R = reflect(-V, Nw);
     float F = mix(0.06, 1.0, pow(1.0 - max(dot(Nw, V), 0.0), 5.0));
     F *= max(smoothstep(0.55, 0.9, ctx.r) * step(farW, 0.0), farW);   // narrow drains: the body only (as before); far water: its fraction
-    vec3 body = vec3(0.050, 0.060, 0.045) * (uSkyUp + uSunColor * NoL * sh / PI);
+    if (farW <= 0.0) F *= mix(0.42, 1.0, smoothstep(0.10, 0.55, textureLod(uCtxMap, cuv, 4.5).r));   // a canal of 10-20 m mirrors its banks and trees as much as the sky [inf]
+    vec3 body = vec3(0.060, 0.070, 0.054) * (uSkyUp + uSunColor * NoL * sh / PI);
     vec3 wc = body * (1.0 - F) + skyEnv(R, 1.0) * F;
     col = mix(col, wc, water);
   }
@@ -222,7 +223,7 @@ void main(){
     float aeroF = clamp(ctxF.a * 2.0 - 1.0, 0.0, 1.0), dark = 1.0 - shaApronLit(wp, apt, paved);
     float urbanN = ext * (1.0 - water) * ((1.0 - aero) + max(aero - aeroF, 0.0) * dark);
     col += alb * vec3(${AERO_NIGHT.tint.map(v => v.toFixed(3)).join(', ')}) * aero * dark * (1.0 - water) * ${AERO_NIGHT.k.toFixed(3)} * uNight;
-    col += alb * vec3(1.0, 0.75, 0.5) * urbanN * (0.3 + 0.7 * nzB.g * nzC.b) * ${URBAN_NIGHT.k.toFixed(3)} * uNight;   // V5: was 0.10
+    col += alb * vec3(1.0, 0.75, 0.5) * urbanN * (0.3 + 0.7 * nzB.g * nzC.b) * ${URBAN_NIGHT.k.toFixed(3)} * mix(1.0, 0.3, uCityOn) * uNight;   // V5: was 0.10 (uCityOn 1: houses and lit streets stand there, js/world/surroundings.js, and the ground between them is dark)
     col += alb * vec3(1.0, 0.75, 0.5) * road * ext * (1.0 - aero) * ${URBAN_NIGHT.road.toFixed(3)} * uNight;   // V5: landside street lighting
     col += alb * shaApronFlood(wp, apt, paved, nzA.g, nzB.r) * uNight;
     col += alb * vec3(1.0, 0.75, 0.5) * farGlow * (1.0 - ext) * (1.0 - water) * 0.10 * uNight;   // far-ground hook glow (default 0)

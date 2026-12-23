@@ -8,8 +8,10 @@ export const SKY_FS = `
 #include <common>
 in vec2 vNdc;
 uniform mat4 uInvViewProj; uniform mat4 uPrevViewProj;
-uniform sampler2D uSkyBase;
-uniform float uSunDiskScale; uniform float uSkyClouds;
+uniform sampler2D uSkyView;
+uniform vec3 uDiscLo; uniform vec3 uDiscHi; uniform vec3 uDisc;   // radiance of the sun's lower and upper edge (js/renderer.js discOf); half width (rad), height / width (refraction), how wavy its edge is
+uniform vec3 uSunHigh;                                             // the sun's light at the height of the cirrus: far less of it is gone than on the ground
+uniform float uSkyClouds;
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 
 vec3 cloudLayer(vec3 ro, vec3 rd, vec3 bg, out float alpha){
@@ -34,25 +36,45 @@ vec3 cloudLayer(vec3 ro, vec3 rd, vec3 bg, out float alpha){
   lit = mix(bg, lit, fogT);
   return mix(bg, lit, alpha);
 }
-float cirrus(vec3 ro, vec3 rd){
-  if (rd.y <= 0.01) return 0.0;
-  float t = (9000.0 - ro.y) / rd.y; vec2 p = ro.xz + rd.xz * t;
+// thin ice cloud at 9 km [inf]: streaks drawn out by the wind up there, in patches; .x = how much of the sky behind it is hidden
+float cirrus(vec3 ro, vec3 rd, float pxA){
+  if (rd.y <= 0.012) return 0.0;
+  float t = (9000.0 - ro.y) / rd.y, m = log2(max(t * pxA / sqrt(rd.y) * 512.0, 1e-6)); vec2 p = ro.xz + rd.xz * t;      // (the mip levels worked out here: far cheaper than leaving the slanting footprint to the sampler)
+  float s = smoothstep(0.50, 0.74, textureLod(uNoise, p * 0.000021 + 0.3, m - 15.5).b) * (1.0 - smoothstep(50000.0, 160000.0, t)); if (s <= 0.0) return 0.0;
+  p += (textureLod(uNoise, p * 0.000016 + 0.17, m - 15.9).rg - 0.5) * vec2(1500.0, 260.0);
   vec2 q = vec2(p.x * 0.00008 + p.y * 0.00003, p.y * 0.0004 - p.x * 0.0001);
-  float n = texture(uNoise, q * 0.6 + vec2(uTime * 0.0004, 0.0)).b * 0.7 + texture(uNoise, q * 2.3).g * 0.3;
-  float s = texture(uNoise, p * 0.000021 + 0.3).b;
-  return smoothstep(0.55, 0.85, n) * smoothstep(0.55, 0.72, s) * (1.0 - smoothstep(30000.0, 90000.0, t));
+  float n = textureLod(uNoise, q * 0.6 + vec2(uTime * 0.0004, 0.0), m - 12.9).b * 0.62 + textureLod(uNoise, q * 2.3, m - 11.0).g * 0.25 + textureLod(uNoise, q * vec2(5.1, 3.7), m - 10.2).g * 0.13;
+  return smoothstep(0.48, 0.90, n) * s;
 }
 
 void main(){
   vec4 w = uInvViewProj * vec4(vNdc, 1.0, 1.0);
   vec3 rd = normalize(w.xyz / w.w);
-  vec3 col = textureLod(uSkyBase, dirToEquirect(rd), 0.0).rgb * uSkyGain;
-  // sun disk
-  float mu = dot(rd, uSunDir);
-  float sunR = 0.99998918;
-  if (mu > sunR) { float r = sqrt(max(0.0, 1.0 - (1.0 - mu) / (1.0 - sunR))); col += uSunColor * 900.0 * uSunDiskScale * (0.4 + 0.6 * r); }
-  float ci = cirrus(uCamPos, rd) * 0.22 * (1.0 - uCloud.x * 0.6);
-  col = mix(col, (uSunColor * 0.25 * (1.0 + 2.0 * pow(max(mu, 0.0), 8.0)) + uSkyUp * 0.9), ci);
+  float pxA = length(fwidth(rd)) * 0.6;      // width of a pixel (rad)
+  vec2 sh = normalize(uSunDir.xz + vec2(1e-6, 0.0)), dh = rd.xz / max(length(rd.xz), 1e-6);
+  float el = asin(clamp(rd.y, -1.0, 1.0)), az = abs(atan(dh.x * sh.y - dh.y * sh.x, dot(dh, sh)));
+  vec2 n = vec2(textureSize(uSkyView, 0)), q = sqrt(vec2(az / PI, max(el, 0.0) / (0.5 * PI)));
+  vec3 col = textureLod(uSkyView, (q * (n - 1.0) + 0.5) / n, 0.0).rgb * uSkyGain;
+  // haze lies in layers: thin bands low in the sky, a little darker and a little brighter, across the sun as well [inf]
+  float low = exp(-max(el, 0.0) / 0.035), lay = 0.0;
+  if (low > 0.03) {
+    float a0 = dh.x * 0.83 + dh.y * 0.56, y = el * 57.2957795 + (textureLod(uNoise, vec2(a0 * 0.9, 0.37), 0.0).g - 0.5) * 0.5;
+    lay = ((textureLod(uNoise, vec2(y * 0.115, a0 * 0.05 + 0.11), 0.0).r - 0.5) + 0.6 * (textureLod(uNoise, vec2(y * 0.41, a0 * 0.13 + 0.53), log2(pxA * 12000.0 + 1e-6)).b - 0.5)) * smoothstep(-0.002, 0.004, el);
+    col *= 1.0 + 0.26 * lay * (low - 0.03);
+  }
+  col += uCityAir * 0.7 * exp(-max(el, 0.0) * 5.0);                                                              // (the glow of the city over the night horizon)
+  if (el < 0.07) { vec3 T = exp(-5.0 * uAirB / max(uAirB.g, 1e-7) * exp(-max(el, 0.0) / 0.0085)); col = col * T + hazeLight(vec3(rd.x, 0.0, rd.z)) * (1.0 - T); }   // (the last degree: through the dark, reddening haze over the far ground, level also beside the sun)
+  // the sun's disc: darker and redder towards its edge and its foot, a little flat near the horizon, its edge moved by the warm and cold air on the way
+  float mu = dot(rd, uSunDir), px = pxA * 1.2 / max(uDisc.x, 1e-6);
+  if (mu > 0.9998 && uDisc.x > 0.0) {
+    vec3 d = rd - uSunDir, X = normalize(vec3(-uSunDir.z, 0.0, uSunDir.x)), Y = cross(X, uSunDir); if (Y.y < 0.0) Y = -Y;
+    vec2 p = vec2(dot(d, X), dot(d, Y)) / uDisc.x; p.y /= uDisc.y;
+    float wv = textureLod(uNoise, vec2(p.y * 0.21, uTime * 0.11), 0.0).r - 0.5, wf = textureLod(uNoise, vec2(p.y * 0.83 + 0.4, uTime * 0.37), 0.0).g - 0.5; p.x += uDisc.z * (0.7 * wv + 0.5 * wf); p.y += uDisc.z * 0.5 * (textureLod(uNoise, vec2(p.x * 0.4, uTime * 0.23 + 0.6), 0.0).b - 0.5);
+    float r2 = dot(p, p), r = sqrt(r2), aa = max(1.5 * px, 0.015 + 0.6 * uDisc.z), in_ = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+    if (in_ > 0.0) { float m = sqrt(max(1.0 - min(r2, 1.0), 0.0)); vec3 limb = 1.0 - vec3(0.48, 0.60, 0.76) * (1.0 - m), c = exp(mix(log(uDiscLo + 1e-5), log(uDiscHi + 1e-5), clamp(p.y * 0.5 + 0.5, 0.0, 1.0))); vec3 s = col + c * limb * exp(1.6 * lay * low * uDisc.z * 20.0); col = exp(mix(log(col + 1e-5), log(s + 1e-5), in_)); }   // (in stops: the disc is so much brighter than any film can show that half of it would still be white, and its edge a staircase)
+  }
+  float ci = cirrus(uCamPos, rd, pxA) * 0.30 * (1.0 - uCloud.x * 0.6);
+  if (ci > 0.0) { float g = 0.72, hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5) * 0.0796; col = col * (1.0 - ci) + ci * (uSunHigh * (hg * 0.55 + 0.030) + uSkyUp * 0.8); }
   float a; if (uSkyClouds > 0.5) col = cloudLayer(uCamPos, rd, col, a);
   oColor = vec4(col, 1.0);
   vec4 pc = uPrevViewProj * vec4(rd * 1e5, 1.0);
@@ -60,7 +82,8 @@ void main(){
   oAux = vec4(60000.0, v * 0.5, 1.0);
 }`;
 
-// Compose env map (equirect) with clouds from a reference position, used for reflections/ambient
+// Compose env map (equirect) with clouds from a reference position, used for reflections/ambient. Its last row (straight down, which nothing asks for) is written over with the
+// glow of the haze by azimuth (js/renderer.js setupSky, js/shaders/common.js hazeLight)
 export const ENV_FS = `
 #include <common>
 in vec2 vUV; out vec4 o;
@@ -79,9 +102,8 @@ void main(){
     col = mix(col, mix(col, lit, exp(-t * 0.00004)), a);
   }
   if (rd.y < 0.0) {
-    // distant ground/water seen from above: mix of bay water reflection & land
     vec3 hz = textureLod(uSkyBase, vec2(vUV.x, 0.49), 0.0).rgb;
-    col = mix(hz, uGroundCol, smoothstep(0.0, -0.35, rd.y));
+    col = mix(hz, uGroundCol, smoothstep(0.0, -0.09, rd.y));    // (the ground from 100 m away and nearer)
   }
   o = vec4(col, 1.0);
 }`;

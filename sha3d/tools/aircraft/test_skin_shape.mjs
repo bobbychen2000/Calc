@@ -1,0 +1,11 @@
+// node tools/aircraft/test_skin_shape.mjs - the shape of the 777 stands as numbers in the close-range skin (tools/liveries/skins/CES_b77w.py and js/shaders/aircraft_real.js): do they
+// lie on the drawn model? Cuts the mesh and compares leading and trailing edges of fin, tailplane and wing. No browser, no recorded day.
+import fs from 'node:fs'; import { rigged } from './pose.mjs'; const M = rigged('b77w', 'B77W'), P = M.pos, I = M.idx; let bad = 0;
+const rd = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), py = rd('../liveries/skins/CES_b77w.py'), gl = rd('../../js/shaders/aircraft_real.js');
+/** first and last station (positive aft) of the triangles that pass the filter, cut at the height v of axis ax */
+const cut = (ax, v, f) => { let a = 1e9, b = -1e9; for (let t = 0; t < I.length; t += 3) { const p = [0, 1, 2].map(j => I[t + j] * 3); if (!f(p.map(q => [P[q], P[q + 1], P[q + 2]]))) continue; for (let j = 0; j < 3; j++) { const p0 = p[j], q0 = p[(j + 1) % 3], u = P[p0 + ax] - v, w = P[q0 + ax] - v; if ((u < 0) === (w < 0)) continue; const x = -(P[p0] + (P[q0] - P[p0]) * u / (u - w)); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
+const num = (n) => { const m = py.match(new RegExp(`def ${n}\\(\\w\\): return ([\\d.]+) \\+ ([\\d.]+) \\* (?:\\(\\w - ([\\d.]+)\\)|\\w)`)); return (v) => +m[1] + +m[2] * (v - (+m[3] || 0)); };
+const say = (n, v, got, want, tol) => { const d = Math.abs(got - want), ok = d <= tol; if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', `${n} at ${v}: model ${got.toFixed(2)}, skin ${want.toFixed(2)}`); };
+for (const y of [4.3, 6, 9, 11.5]) { const [a, b] = cut(1, y, (q) => q.every(p => Math.abs(p[2]) < 0.7 && p[0] < -57)); say('fin, leading edge', y, a, num('fin_le')(y), 0.1); say('fin, trailing edge', y, b, num('fin_te')(y), 0.2); }
+for (const z of [4, 7, 10]) { const [a, b] = cut(2, z, (q) => q.every(p => p[0] < -60 && p[1] < 3.2)); say('tailplane, leading edge', z, a, num('stab_le')(z), 0.1); say('tailplane, trailing edge', z, b, num('stab_te')(z), 0.1); }
+const q = py.match(/def fin_le\(y\): return ([\d.]+) \+ ([\d.]+)/), same = gl.includes(`fin ? ${q[1]} + ${q[2]} * (b - 3.0)`); if (!same) bad++; console.log(same ? 'ok  ' : 'FAIL', 'the shader has the same leading edge of the fin'); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
