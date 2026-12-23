@@ -254,9 +254,9 @@ coloured light: unverified).
 
 | Code | Brand | Livery | Baked textures | Colours | Refs | Status / known simplifications |
 |---|---|---|---|---|---|---|
-| UAL | United Airlines | 2019 "blue" livery (Rhapsody Blue swoop, Runway Gray belly, globe tail) | a319, a320, a321@a21n, b738, b738@b38m, b738@b39m, b752, b752@b753, b763, b763@b764, b788, b788@b789, b788@b78x | official 4, approx 1 | mma.prnewswire.com; united.mediaroom.com | layout measured on the official United livery graphic (737-800); other types scaled by fuselage length |
+| UAL | United Airlines | 2019 "blue" livery (Rhapsody Blue swoop, Runway Gray belly, globe tail) | a319, a320, a321@a21n, b738, b738@b38m, b738@b39m, b752, b752@b753, b763, b763@b764, b772, b77w, b788, b788@b789, b788@b78x | official 4, approx 1 | mma.prnewswire.com; united.mediaroom.com | 787 and 737 measured on photographs of N22995 and N37440 (liveries.md §3.1), other types after the official United livery graphic (737-800), scaled by fuselage length; tail globe and halftone measured |
 | UAL-X | United Express | 2019 livery with UNITED EXPRESS titles | crj2, crj7, e170, e75l | official 4, approx 2 | Wikimedia Commons photos; mma.prnewswire.com; united.mediaroom.com | 2019 design on regional jets (United release: applied to regional aircraft); title lock-up measured on a photo of an E175; fleet mid-transition (some SkyWest E175s still wear the 2010 Globe livery: not modelled per tail) |
-| UAL-G | United Airlines (2010-2019 "Globe" livery) | post-merger livery: white top, grey belly, gold/blue cheatline, gold globe on a blue tail | a319, a320, b738, b738@b39m | approx 3 | FlightGear texture (GPL-2.0); norebbo.com | legacy variant (still on part of the fleet; no per-tail list, liveries.md §3.1): used only by per-registration override |
+| UAL-G | United Airlines (2010-2019 "Globe" livery) | 2010 post-merger livery: white above, light grey below a gold line, dark blue title and tail, gold globe | a319, a320, b738, b738@b39m, b77w | measured 6 | FlightGear texture (GPL-2.0); commons.wikimedia.org; norebbo.com | 777-300ER measured on N2639U; narrowbodies carry its proportions [inf]. Worn only by the registrations of brands_meta.REG_OVERRIDE, which name a dated photograph (liveries.md §3.1) |
 | DAL | Delta Air Lines | 2007 "Onward and Upward" livery (white DELTA on the belly since 2015) | a319, a320, a321, a321@a21n, a333, a333@a332, a333@a339, b738, b738@b39m, b752, b752@b753, b763, b763@b764, bcs1, bcs3 | official 2, third-party 2, approx 1 | deltamuseum.org; news.delta.com; norebbo.com; waatbp.oneclub.org | layout from official photos + profile reference; belly title not drawn |
 | DAL-C | Delta Connection | Delta livery with DELTA CONNECTION titles | e75l | official 2, approx 3 | Wikimedia Commons photos; deltamuseum.org; news.delta.com; norebbo.com; waatbp.oneclub.org | layout from the ERJ-175 profile reference |
 | AAL | American Airlines | 2013 livery, 2021 Silver Eagle paint | a319, a320, a321, a321@a21n, b738, b738@b38m, b788, b788@b789 | measured 2, approx 2, third-party 1 | news.aa.com; norebbo.com; simpleflying.com | layout from the official 2013 photo + profile reference; flight symbol simplified |
@@ -333,8 +333,8 @@ coloured light: unverified).
   fetched later with `tools/liveries/ref_photos.py`.
 - **Fleet mixes seen on the photos, not modelled per tail**: SkyWest United Express E175s still in the 2010 Globe
   livery (N206SY, Jan 2026), Lufthansa 747-8s in the pre-2018 scheme, Emirates A380s with the pre-2023 tail. The
-  per-registration override table (`brands_meta.REG_OVERRIDE`) can assign `UAL-G` to known Globe tails when a verified
-  list exists.
+  per-registration override table (`brands_meta.REG_OVERRIDE`) assigns `UAL-G` to the tails with a dated photograph (since
+  22 Dec 2026: N2639U; liveries.md §3.1).
 - **Per-aircraft art is not modelled**: Frontier animals (one generic stylised animal), JetBlue tail patterns (the
   official Mint photo's pattern on all), Condor colours (red rendered), special liveries (overrides rendered standard).
 - **Fleet transitions rendered as the new livery** (`inf`): United 2019 vs Globe (no per-tail list; `UAL-G` exists

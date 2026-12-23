@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>flaps, slats and spoilers of the imported models</title>
+<!-- One aircraft in the app's own aircraft material (js/three/aircraft.js), sun with shadows, a sky for the clear coat.
+     window.hl.set({ type, model (.sfom key if it is not the type), livery, reg, flaps, spoilers, gear, wheelS (m rolled), fan (turns), pos, target, fov, ground, sun, y, pitch, roll, legs, world }) draws one picture;
+     y = m above the runway, pitch / roll in deg, legs: they reach for the runway (js/aircraft/gearmotion.js), world: the camera does not move with the aircraft; pos / target in model units
+     (x forward from the nose, y up, z starboard) of the drawn model. tools/models/shot_flaps.mjs takes the pictures. -->
+<script type="importmap">
+{ "imports": { "../../gl.js": "../compat/gl.js" } }
+</script>
+<style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:100%;height:100%}</style></head>
+<body>
+<script type="module">
+import { THREE } from '../lib.js';
+import { AircraftRenderer } from '../aircraft.js';
+import { LiveAircraft } from '../../live/aircraft.js';
+import { MODEL_SOURCES } from '../../live/models.js';
+import { AIRLINE_LIVERY, LIVERIES } from '../../aircraft/fleet.js';
+import { TYPE_MODEL } from '../../aircraft/fit.js';
+import { LIVERY_BRANDS } from '../../aircraft/liveries.js';
+import { makeNoiseTexture } from '../../world/textures.js';
+import { textureOf } from '../convert.js';
+import { m4 } from '../../math.js';
+import { SPIN } from '../../anim/spin.js';
+import { findWheels, findFans } from '../../anim/wheelspin.js';
+const out = {}; window.SFO_LIVERY_BASE = '../../../data/liveries/'; window.SFO_LIVERY_RES = 'hi'; SPIN.wheels = findWheels; SPIN.fans = findFans;
+try {
+  const r = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement); await r.init();
+  const scene = new THREE.Scene(); r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 0.62; r.shadowMap.enabled = true;
+  // sky: a small equirectangular gradient (reflection and background)
+  const W = 256, H = 128, D = new Float32Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = 1 - 2 * (y + 0.5) / H, k = (y * W + x) * 4; const t = Math.max(0, e), g = e < 0; const c = g ? [0.20, 0.20, 0.19] : [0.75 - 0.5 * t ** 0.5, 0.95 - 0.5 * t ** 0.5, 1.25 - 0.35 * t ** 0.5]; D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 1; }
+  const env = new THREE.DataTexture(D, W, H, THREE.RGBAFormat, THREE.FloatType); env.mapping = THREE.EquirectangularReflectionMapping; env.magFilter = env.minFilter = THREE.LinearFilter; env.flipY = true; env.needsUpdate = true; scene.environment = env; scene.background = env; scene.environmentIntensity = 0.9;
+  const sun = new THREE.DirectionalLight(0xfff2e0, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 260 }); scene.add(sun); scene.add(sun.target);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardNodeMaterial({ color: 0x6d6d6b, roughness: 0.95 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
+  for (const k of ['a319', 'a320', 'a321', 'a333', 'a359', 'a388', 'b738', 'b744', 'b748', 'b752', 'b763', 'b772', 'b77w', 'b788', 'crj2', 'crj7', 'crj9', 'e170', 'e190', 'e75l', 'md11']) MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom';
+  const noise = textureOf(makeNoiseTexture()); noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
+  const AR = new AircraftRenderer(scene, { noiseTex: noise }); const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.3, 3000); const have = new Map();
+  window.hl = { AR, r, scene, cam, have, async set(o) {
+    const key = o.type + ':' + (o.livery || 'UAL'); let ac = have.get(key);
+    if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.model || TYPE_MODEL[o.type] || o.type, { ...(L || LIVERIES[0]), brand: LIVERY_BRANDS[o.livery || 'UAL'] ? o.livery || 'UAL' : null, reg: o.reg || null }, { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
+    ac.pos = [0, 0, 0]; ac.fwd = [1, 0, 0]; ac.pitch = 0; ac.roll = 0; const M0 = o.world && m4.mul(ac.matrix(), ac.placement());
+    ac.pos = [0, o.y || 0, 0]; ac.pitch = (o.pitch || 0) * Math.PI / 180; ac.roll = (o.roll || 0) * Math.PI / 180; ac.groundY = o.legs ? 0 : undefined; ac.flaps = o.flaps || 0; ac.spoilers = o.spoilers || 0; ac.gear = o.gear ?? 1; ac.wheelS = o.wheelS || 0; ac.fanP = ac.fanS = o.fan || 0; ac.shadowDist = 5000; g.visible = o.ground !== false;
+    const M = M0 || m4.mul(ac.matrix(), ac.placement()), P = (p) => { const q = new THREE.Vector3(...p).applyMatrix4(new THREE.Matrix4().fromArray(M)); return q; };
+    const c = P(o.pos), t = P(o.target), s = o.sun || [-0.35, 0.75, 0.55], m = P([-0.52 * ac.model.dims.L, 0, 0]); cam.position.copy(c); cam.up.set(0, 1, 0); cam.lookAt(t); cam.fov = o.fov || 35; cam.updateProjectionMatrix(); sun.target.position.copy(m); sun.position.set(m.x + s[0] * 120, m.y + s[1] * 120, m.z + s[2] * 120);
+    const t0 = performance.now(); let ok = 0;      // (three pictures more after the livery has come: until then the drawn stand-in is shown)
+    for (let i = 0; i < 400 && ok < 3; i++) { AR.sync([ac], [c.x, c.y, c.z]); r.render(scene, cam); if (!(ac._livTexKey && !ac.livTex && !ac._livFailed) && performance.now() - t0 > (o.wait ?? 300)) ok++; await new Promise(q => setTimeout(q, 30)); }
+    const e = AR.entries.get(ac); return { real: !!(e.real && e.real.visible), flap: !!(ac.model && ac.model.flapRig), dims: ac.model && ac.model.dims.L, scale: ac.T.L / ac.model.dims.L, U: { flaps: e.U.flaps, spoil: e.U.spoil }, tris: ac.model.tris };
+  } };
+  out.ok = true;
+} catch (err) { out.err = String(err && err.stack || err); }
+window.__probe = out;
+</script>
+</body></html>

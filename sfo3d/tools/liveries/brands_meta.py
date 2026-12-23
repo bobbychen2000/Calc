@@ -84,8 +84,11 @@ ADSB_TO_BTS = {'E75L': 'E175', 'E75S': 'E175', 'E170': 'E170', 'CRJ2': 'CRJ2', '
 SFO_MAJORITY = {'OO': {'E175': 'UAL-X', 'CRJ2': 'UAL-X', 'CRJ7': 'UAL-X', 'E170': 'UAL-X', '*': 'UAL-X'}, 'QX': {'*': 'ASA'}}
 
 # per-registration special liveries (observed in the named sources); rendered in the brand's standard livery until a
-# special livery is painted (the entry says so)
+# special livery is painted (the entry says so); conf='inf': the evidence is older than the day shown
 REG_OVERRIDE = {
+    # "Globe" is obs for 24 May 2026 and inf for the film's day, 8 Nov 2026 (UAL857): no later photograph and no report of a repaint found
+    # by 22 Dec 2026. Delete this line and run build_brands_js.py to put the aircraft back into the 2019 livery.
+    'N2639U': dict(brand='UAL-G', conf='inf', special='2010 "Globe" livery (photographed 24 May 2026)', src='https://commons.wikimedia.org/wiki/File:N2639U_NRT_2026-05-24.jpg (photograph of 24 May 2026: obs; 8 Nov 2026: inf)', rendered='2010 Globe livery', seen='2026-05-24'),
     'N645SY': dict(brand='UAL-X', special='"Mountain Ascent" special livery (E175)', src='https://worldairlinenews.com/2026/09/04/united-airlines-unveils-a-new-mountain-ascent-livery-on-n645sy/', rendered='standard United Express'),
     'N735AT': dict(brand='AAL', special='centennial retro "Flagship" livery (777-300)', src='https://news.aa.com/news/news-details/2025/American-Airlines-unveils-special-Flagship-livery-ahead-of-centennial-year-CENT-10/default.aspx', rendered='standard American'),
 }

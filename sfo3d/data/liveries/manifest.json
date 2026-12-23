@@ -131,7 +131,7 @@
   {
    "brand": "AAL",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -145,9 +145,9 @@
      "file": "AAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 70036,
-      "mid": 35732,
-      "lo": 18854
+      "hi": 101666,
+      "mid": 43272,
+      "lo": 19334
      }
     }
    ],
@@ -162,9 +162,9 @@
    "file": "AAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 68634,
-    "mid": 35302,
-    "lo": 18762
+    "hi": 97374,
+    "mid": 40544,
+    "lo": 17882
    }
   },
   {
@@ -275,7 +275,7 @@
   {
    "brand": "ACA",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [
     {
      "types": [
@@ -289,9 +289,9 @@
      "file": "ACA/b77w@b77l-mid.webp",
      "painted_as": "b77l",
      "bytes": {
-      "hi": 61480,
-      "mid": 33366,
-      "lo": 18498
+      "hi": 76894,
+      "mid": 40688,
+      "lo": 22358
      }
     }
    ],
@@ -306,15 +306,15 @@
    "file": "ACA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 63632,
-    "mid": 34064,
-    "lo": 18552
+    "hi": 80204,
+    "mid": 42640,
+    "lo": 23222
    }
   },
   {
    "brand": "ACA",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -327,9 +327,9 @@
    "file": "ACA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 64878,
-    "mid": 35218,
-    "lo": 20106
+    "hi": 69886,
+    "mid": 31446,
+    "lo": 15026
    }
   },
   {
@@ -419,7 +419,7 @@
   {
    "brand": "AFR",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -432,9 +432,9 @@
    "file": "AFR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 70840,
-    "mid": 35586,
-    "lo": 18152
+    "hi": 99978,
+    "mid": 48498,
+    "lo": 24216
    }
   },
   {
@@ -461,7 +461,7 @@
   {
    "brand": "AIC",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -474,9 +474,9 @@
    "file": "AIC/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 57096,
-    "mid": 30570,
-    "lo": 16526
+    "hi": 72780,
+    "mid": 38724,
+    "lo": 20710
    }
   },
   {
@@ -538,7 +538,7 @@
   {
    "brand": "AMX",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -551,15 +551,15 @@
    "file": "AMX/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 79836,
-    "mid": 39884,
-    "lo": 20412
+    "hi": 91046,
+    "mid": 37492,
+    "lo": 17008
    }
   },
   {
    "brand": "ANA",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -572,15 +572,15 @@
    "file": "ANA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 89906,
-    "mid": 44482,
-    "lo": 22586
+    "hi": 111432,
+    "mid": 54246,
+    "lo": 27280
    }
   },
   {
    "brand": "ANA",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -594,9 +594,9 @@
      "file": "ANA/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 91262,
-      "mid": 45054,
-      "lo": 23464
+      "hi": 95084,
+      "mid": 40034,
+      "lo": 18168
      }
     }
    ],
@@ -611,15 +611,15 @@
    "file": "ANA/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 87230,
-    "mid": 43648,
-    "lo": 22720
+    "hi": 86192,
+    "mid": 36376,
+    "lo": 16698
    }
   },
   {
    "brand": "ANZ",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -632,15 +632,15 @@
    "file": "ANZ/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 55844,
-    "mid": 30898,
-    "lo": 17626
+    "hi": 54144,
+    "mid": 24714,
+    "lo": 12216
    }
   },
   {
    "brand": "APZ",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -653,9 +653,9 @@
    "file": "APZ/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 52210,
-    "mid": 28364,
-    "lo": 15972
+    "hi": 44176,
+    "mid": 20076,
+    "lo": 9926
    }
   },
   {
@@ -837,7 +837,7 @@
   {
    "brand": "BAW",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -850,9 +850,9 @@
    "file": "BAW/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 77486,
-    "mid": 39376,
-    "lo": 20666
+    "hi": 100322,
+    "mid": 51030,
+    "lo": 26274
    }
   },
   {
@@ -879,7 +879,7 @@
   {
    "brand": "CCA",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -892,15 +892,15 @@
    "file": "CCA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 41688,
-    "mid": 23676,
-    "lo": 13222
+    "hi": 54148,
+    "mid": 30128,
+    "lo": 16772
    }
   },
   {
    "brand": "CES",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -913,9 +913,9 @@
    "file": "CES/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 41688,
-    "mid": 23676,
-    "lo": 13222
+    "hi": 54148,
+    "mid": 30128,
+    "lo": 16772
    }
   },
   {
@@ -984,7 +984,7 @@
   {
    "brand": "CPA",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -997,15 +997,15 @@
    "file": "CPA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 68968,
-    "mid": 35152,
-    "lo": 18002
+    "hi": 94700,
+    "mid": 46006,
+    "lo": 23400
    }
   },
   {
    "brand": "CSN",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -1018,9 +1018,9 @@
    "file": "CSN/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 82458,
-    "mid": 40950,
-    "lo": 21230
+    "hi": 77456,
+    "mid": 33608,
+    "lo": 15330
    }
   },
   {
@@ -1467,7 +1467,7 @@
   {
    "brand": "EVA",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -1480,15 +1480,15 @@
    "file": "EVA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 84078,
-    "mid": 41926,
-    "lo": 21340
+    "hi": 101966,
+    "mid": 50124,
+    "lo": 26394
    }
   },
   {
    "brand": "EVA",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -1501,9 +1501,9 @@
    "file": "EVA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 83222,
-    "mid": 41708,
-    "lo": 21994
+    "hi": 86760,
+    "mid": 37198,
+    "lo": 17774
    }
   },
   {
@@ -1878,7 +1878,7 @@
   {
    "brand": "JAL",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -1891,15 +1891,15 @@
    "file": "JAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 57980,
-    "mid": 30788,
-    "lo": 15894
+    "hi": 80014,
+    "mid": 41384,
+    "lo": 21430
    }
   },
   {
    "brand": "JAL",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -1913,9 +1913,9 @@
      "file": "JAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 58504,
-      "mid": 30618,
-      "lo": 16542
+      "hi": 73228,
+      "mid": 31362,
+      "lo": 14280
      }
     }
    ],
@@ -1930,9 +1930,9 @@
    "file": "JAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 57262,
-    "mid": 30158,
-    "lo": 16322
+    "hi": 64576,
+    "mid": 27626,
+    "lo": 12598
    }
   },
   {
@@ -2019,7 +2019,7 @@
   {
    "brand": "KAL",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2032,15 +2032,15 @@
    "file": "KAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 89658,
-    "mid": 43772,
-    "lo": 22074
+    "hi": 105346,
+    "mid": 52750,
+    "lo": 26882
    }
   },
   {
    "brand": "KAL",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2054,9 +2054,9 @@
      "file": "KAL/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 89550,
-      "mid": 45616,
-      "lo": 22470
+      "hi": 71172,
+      "mid": 32446,
+      "lo": 15762
      }
     }
    ],
@@ -2071,15 +2071,15 @@
    "file": "KAL/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 89434,
-    "mid": 44406,
-    "lo": 22770
+    "hi": 70850,
+    "mid": 31856,
+    "lo": 15350
    }
   },
   {
    "brand": "KLM",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2093,9 +2093,9 @@
      "file": "KLM/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 78140,
-      "mid": 39436,
-      "lo": 19944
+      "hi": 74674,
+      "mid": 34058,
+      "lo": 15624
      }
     }
    ],
@@ -2110,15 +2110,15 @@
    "file": "KLM/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 75992,
-    "mid": 38700,
-    "lo": 20202
+    "hi": 76738,
+    "mid": 34296,
+    "lo": 15910
    }
   },
   {
    "brand": "LOT",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2132,9 +2132,9 @@
      "file": "LOT/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 57940,
-      "mid": 31276,
-      "lo": 17336
+      "hi": 55994,
+      "mid": 24462,
+      "lo": 11782
      }
     }
    ],
@@ -2149,9 +2149,9 @@
    "file": "LOT/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 56722,
-    "mid": 30774,
-    "lo": 17156
+    "hi": 51200,
+    "mid": 22114,
+    "lo": 10624
    }
   },
   {
@@ -2199,7 +2199,7 @@
   {
    "brand": "PAL",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2212,15 +2212,15 @@
    "file": "PAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 57096,
-    "mid": 30634,
-    "lo": 16378
+    "hi": 78676,
+    "mid": 40742,
+    "lo": 21528
    }
   },
   {
    "brand": "QFA",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -2233,9 +2233,9 @@
    "file": "QFA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 67382,
-    "mid": 35876,
-    "lo": 19568
+    "hi": 56878,
+    "mid": 25570,
+    "lo": 13048
    }
   },
   {
@@ -2423,7 +2423,7 @@
   {
    "brand": "SWR",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2436,9 +2436,9 @@
    "file": "SWR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 61172,
-    "mid": 32660,
-    "lo": 17340
+    "hi": 77756,
+    "mid": 41126,
+    "lo": 21912
    }
   },
   {
@@ -2486,7 +2486,7 @@
   {
    "brand": "THY",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -2499,15 +2499,15 @@
    "file": "THY/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 71210,
-    "mid": 37374,
-    "lo": 20138
+    "hi": 70620,
+    "mid": 31404,
+    "lo": 15792
    }
   },
   {
    "brand": "TZP",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b788"
@@ -2520,9 +2520,9 @@
    "file": "TZP/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 63558,
-    "mid": 33418,
-    "lo": 17990
+    "hi": 62118,
+    "mid": 27288,
+    "lo": 12528
    }
   },
   {
@@ -2562,9 +2562,9 @@
    "file": "UAL/a319-mid.webp",
    "painted_as": "a319",
    "bytes": {
-    "hi": 102348,
-    "mid": 49368,
-    "lo": 24052
+    "hi": 99604,
+    "mid": 47836,
+    "lo": 23296
    }
   },
   {
@@ -2583,9 +2583,9 @@
    "file": "UAL/a320-mid.webp",
    "painted_as": "a320",
    "bytes": {
-    "hi": 103754,
-    "mid": 50002,
-    "lo": 24366
+    "hi": 102754,
+    "mid": 48910,
+    "lo": 23802
    }
   },
   {
@@ -2604,9 +2604,9 @@
    "file": "UAL/a321@a21n-mid.webp",
    "painted_as": "a21n",
    "bytes": {
-    "hi": 100456,
-    "mid": 47524,
-    "lo": 23014
+    "hi": 98710,
+    "mid": 46316,
+    "lo": 22126
    }
   },
   {
@@ -2626,9 +2626,9 @@
      "file": "UAL/b738@b38m-mid.webp",
      "painted_as": "b38m",
      "bytes": {
-      "hi": 109032,
-      "mid": 51504,
-      "lo": 24412
+      "hi": 95616,
+      "mid": 45460,
+      "lo": 21886
      }
     },
     {
@@ -2644,9 +2644,9 @@
      "file": "UAL/b738@b39m-mid.webp",
      "painted_as": "b39m",
      "bytes": {
-      "hi": 111718,
-      "mid": 53236,
-      "lo": 25194
+      "hi": 97636,
+      "mid": 47060,
+      "lo": 22480
      }
     }
    ],
@@ -2661,9 +2661,9 @@
    "file": "UAL/b738-mid.webp",
    "painted_as": "b738",
    "bytes": {
-    "hi": 109340,
-    "mid": 52110,
-    "lo": 24496
+    "hi": 96636,
+    "mid": 46756,
+    "lo": 22268
    }
   },
   {
@@ -2683,9 +2683,9 @@
      "file": "UAL/b752@b753-mid.webp",
      "painted_as": "b753",
      "bytes": {
-      "hi": 102532,
-      "mid": 48850,
-      "lo": 23752
+      "hi": 90148,
+      "mid": 43554,
+      "lo": 22012
      }
     }
    ],
@@ -2700,9 +2700,9 @@
    "file": "UAL/b752-mid.webp",
    "painted_as": "b752",
    "bytes": {
-    "hi": 100042,
-    "mid": 47392,
-    "lo": 23052
+    "hi": 86828,
+    "mid": 41738,
+    "lo": 21030
    }
   },
   {
@@ -2722,9 +2722,9 @@
      "file": "UAL/b763@b764-mid.webp",
      "painted_as": "b764",
      "bytes": {
-      "hi": 112842,
-      "mid": 52990,
-      "lo": 25238
+      "hi": 95986,
+      "mid": 45550,
+      "lo": 22422
      }
     }
    ],
@@ -2739,9 +2739,9 @@
    "file": "UAL/b763-mid.webp",
    "painted_as": "b763",
    "bytes": {
-    "hi": 111434,
-    "mid": 52362,
-    "lo": 24770
+    "hi": 93752,
+    "mid": 44884,
+    "lo": 22120
    }
   },
   {
@@ -2760,15 +2760,15 @@
    "file": "UAL/b772-mid.webp",
    "painted_as": "b772",
    "bytes": {
-    "hi": 92074,
-    "mid": 45228,
-    "lo": 22440
+    "hi": 84970,
+    "mid": 41640,
+    "lo": 20808
    }
   },
   {
    "brand": "UAL",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [],
    "types": [
     "b77w"
@@ -2781,15 +2781,15 @@
    "file": "UAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 98402,
-    "mid": 47930,
-    "lo": 23300
+    "hi": 378438,
+    "mid": 67480,
+    "lo": 31060
    }
   },
   {
    "brand": "UAL",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -2803,9 +2803,9 @@
      "file": "UAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 106340,
-      "mid": 51438,
-      "lo": 25806
+      "hi": 349762,
+      "mid": 52570,
+      "lo": 21732
      }
     },
     {
@@ -2820,9 +2820,9 @@
      "file": "UAL/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 105490,
-      "mid": 51630,
-      "lo": 25234
+      "hi": 351000,
+      "mid": 53232,
+      "lo": 21822
      }
     }
    ],
@@ -2837,9 +2837,9 @@
    "file": "UAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 104006,
-    "mid": 50790,
-    "lo": 25314
+    "hi": 337872,
+    "mid": 49244,
+    "lo": 20098
    }
   },
   {
@@ -2858,9 +2858,9 @@
    "file": "UAL-G/a319-mid.webp",
    "painted_as": "a319",
    "bytes": {
-    "hi": 104460,
-    "mid": 47618,
-    "lo": 22524
+    "hi": 74728,
+    "mid": 37468,
+    "lo": 19124
    }
   },
   {
@@ -2879,9 +2879,9 @@
    "file": "UAL-G/a320-mid.webp",
    "painted_as": "a320",
    "bytes": {
-    "hi": 98410,
-    "mid": 45170,
-    "lo": 21568
+    "hi": 75180,
+    "mid": 36990,
+    "lo": 18890
    }
   },
   {
@@ -2902,9 +2902,9 @@
      "file": "UAL-G/b738@b39m-mid.webp",
      "painted_as": "b39m",
      "bytes": {
-      "hi": 109900,
-      "mid": 49914,
-      "lo": 23020
+      "hi": 79030,
+      "mid": 38188,
+      "lo": 19180
      }
     }
    ],
@@ -2919,9 +2919,30 @@
    "file": "UAL-G/b738-mid.webp",
    "painted_as": "b738",
    "bytes": {
-    "hi": 108568,
-    "mid": 48956,
-    "lo": 22380
+    "hi": 78102,
+    "mid": 37826,
+    "lo": 18668
+   }
+  },
+  {
+   "brand": "UAL-G",
+   "model": "b77w",
+   "pxm": 40.1,
+   "variants": [],
+   "types": [
+    "b77w"
+   ],
+   "files": {
+    "hi": "UAL-G/b77w-hi.webp",
+    "mid": "UAL-G/b77w-mid.webp",
+    "lo": "UAL-G/b77w-lo.webp"
+   },
+   "file": "UAL-G/b77w-mid.webp",
+   "painted_as": "b77w",
+   "bytes": {
+    "hi": 230874,
+    "mid": 55524,
+    "lo": 27358
    }
   },
   {
@@ -2940,9 +2961,9 @@
    "file": "UAL-X/crj2-mid.webp",
    "painted_as": "crj2",
    "bytes": {
-    "hi": 99896,
-    "mid": 46464,
-    "lo": 22586
+    "hi": 91416,
+    "mid": 43394,
+    "lo": 21470
    }
   },
   {
@@ -2961,9 +2982,9 @@
    "file": "UAL-X/crj7-mid.webp",
    "painted_as": "crj7",
    "bytes": {
-    "hi": 108110,
-    "mid": 51994,
-    "lo": 24900
+    "hi": 98190,
+    "mid": 45952,
+    "lo": 21770
    }
   },
   {
@@ -2982,9 +3003,9 @@
    "file": "UAL-X/e170-mid.webp",
    "painted_as": "e170",
    "bytes": {
-    "hi": 113290,
-    "mid": 54296,
-    "lo": 25772
+    "hi": 102426,
+    "mid": 49674,
+    "lo": 23922
    }
   },
   {
@@ -3003,9 +3024,9 @@
    "file": "UAL-X/e75l-mid.webp",
    "painted_as": "e75l",
    "bytes": {
-    "hi": 110710,
-    "mid": 53282,
-    "lo": 26054
+    "hi": 106882,
+    "mid": 51634,
+    "lo": 25502
    }
   },
   {
@@ -3137,7 +3158,7 @@
   {
    "brand": "VIR",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -3150,9 +3171,9 @@
    "file": "VIR/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 83658,
-    "mid": 41768,
-    "lo": 21328
+    "hi": 72618,
+    "mid": 31754,
+    "lo": 14804
    }
   },
   {
@@ -3274,7 +3295,7 @@
   {
    "brand": "WJA",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [],
    "types": [
     "b789"
@@ -3287,9 +3308,9 @@
    "file": "WJA/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 71470,
-    "mid": 37504,
-    "lo": 19830
+    "hi": 76910,
+    "mid": 34082,
+    "lo": 16834
    }
   },
   {
@@ -3624,7 +3645,7 @@
   {
    "brand": "_N",
    "model": "b77w",
-   "pxm": 22.1,
+   "pxm": 40.1,
    "variants": [
     {
      "types": [
@@ -3638,9 +3659,9 @@
      "file": "_N/b77w@b779-mid.webp",
      "painted_as": "b779",
      "bytes": {
-      "hi": 37080,
-      "mid": 21374,
-      "lo": 12352
+      "hi": 47386,
+      "mid": 25930,
+      "lo": 15428
      }
     }
    ],
@@ -3655,15 +3676,15 @@
    "file": "_N/b77w@b77l-mid.webp",
    "painted_as": "b77l",
    "bytes": {
-    "hi": 38208,
-    "mid": 22220,
-    "lo": 12862
+    "hi": 49018,
+    "mid": 27294,
+    "lo": 15580
    }
   },
   {
    "brand": "_N",
    "model": "b788",
-   "pxm": 24.5,
+   "pxm": 49.5,
    "variants": [
     {
      "types": [
@@ -3677,9 +3698,9 @@
      "file": "_N/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 38094,
-      "mid": 22070,
-      "lo": 12574
+      "hi": 36370,
+      "mid": 16320,
+      "lo": 7822
      }
     }
    ],
@@ -3694,9 +3715,9 @@
    "file": "_N/b788@b789-mid.webp",
    "painted_as": "b789",
    "bytes": {
-    "hi": 36798,
-    "mid": 21214,
-    "lo": 12730
+    "hi": 35384,
+    "mid": 15212,
+    "lo": 7570
    }
   },
   {
@@ -3752,7 +3773,7 @@
      "approx"
     ]
    },
-   "status": "layout measured on the official United livery graphic (737-800); other types scaled by fuselage length",
+   "status": "787 and 737 measured on photographs of N22995 and N37440 (liveries.md §3.1), other types after the official United livery graphic (737-800), scaled by fuselage length; tail globe and halftone measured",
    "types": [
     "A319",
     "A320",
@@ -3773,12 +3794,198 @@
    ],
    "cargo": false,
    "reg": {
-    "sn": 0.73,
-    "dy": 0.2,
-    "h": 0.12,
+    "sn": 0.72,
+    "dy": 0.15,
+    "h": 0.06,
     "flag": "US",
     "flag_first": false,
-    "src": "photo UAL_2 (737-8 N37440, starboard): N-number then the US flag aft of it, above the windows"
+    "src": "photo UAL_2 (737-9 MAX N37440, starboard): N-number then the US flag aft of it, above the windows; other narrowbodies [inf]",
+    "by_type": {
+     "b772": {
+      "dy": 0.12,
+      "h": 0.046,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b77l": {
+      "dy": 0.12,
+      "h": 0.046,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b77w": {
+      "dy": 0.12,
+      "h": 0.046,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b762": {
+      "dy": 0.12,
+      "h": 0.055,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b763": {
+      "dy": 0.12,
+      "h": 0.055,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b764": {
+      "dy": 0.12,
+      "h": 0.055,
+      "src": "letters 0.3 m as on N22995 and N37440 [inf]"
+     },
+     "b736": {
+      "sn": 0.6238796414852752,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.7791293213828424,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b737": {
+      "sn": 0.6506095747844185,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.7948260481712754,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b738": {
+      "sn": 0.7023055485178615,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.825183683810489,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b739": {
+      "sn": 0.7209688909997624,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.8361434338636904,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b37m": {
+      "sn": 0.669572553430821,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.8059617547806522,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b38m": {
+      "sn": 0.7023055485178615,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.825183683810489,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b39m": {
+      "sn": 0.7209688909997624,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted)",
+      "fleet": {
+       "sn": 0.8361434338636904,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b3xm": {
+      "sn": 0.7316738981502626,
+      "dy": 0.152,
+      "h": 0.062,
+      "style": "italic bold",
+      "src": "photo N37440 (737-9 MAX, starboard; letters 0.25 m, slanted) [inf for this type]",
+      "fleet": {
+       "sn": 0.8424297784882392,
+       "dy": 0.173,
+       "h": 0.027,
+       "re": "^N\\d(\\d{4})$",
+       "src": "7440 on N37440 (obs); the rule for the others inf"
+      }
+     },
+     "b788": {
+      "sn": 0.6879407616361074,
+      "dy": 0.119,
+      "h": 0.048,
+      "src": "photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m) [inf for this type]",
+      "fleet": {
+       "sn": 0.7901974612129762,
+       "dy": 0.145,
+       "h": 0.019,
+       "re": "^N\\d\\d(9\\d\\d)$",
+       "lead": "0",
+       "src": "0995 on N22995 (obs); the rule for the others inf"
+      }
+     },
+     "b789": {
+      "sn": 0.7183569495303296,
+      "dy": 0.119,
+      "h": 0.048,
+      "src": "photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m)",
+      "fleet": {
+       "sn": 0.8106989332908773,
+       "dy": 0.145,
+       "h": 0.019,
+       "re": "^N\\d\\d(9\\d\\d)$",
+       "lead": "0",
+       "src": "0995 on N22995 (obs); the rule for the others inf"
+      }
+     },
+     "b78x": {
+      "sn": 0.7408491947291361,
+      "dy": 0.119,
+      "h": 0.048,
+      "src": "photo N22995 @ KSFO, 2026-10-24 (787-9, starboard; letters 0.28 m) [inf for this type]",
+      "fleet": {
+       "sn": 0.8257686676427527,
+       "dy": 0.145,
+       "h": 0.019,
+       "re": "^N\\d\\d(9\\d\\d)$",
+       "lead": "0",
+       "src": "0995 on N22995 (obs); the rule for the others inf"
+      }
+     }
+    }
    }
   },
   "UAL-X": {
@@ -3835,28 +4042,42 @@
   },
   "UAL-G": {
    "name": "United Airlines (2010-2019 \"Globe\" livery)",
-   "livery": "post-merger livery: white top, grey belly, gold/blue cheatline, gold globe on a blue tail",
+   "livery": "2010 post-merger livery: white above, light grey below a gold line, dark blue title and tail, gold globe",
    "since": 2010,
    "refs": [
+    "https://commons.wikimedia.org/wiki/File:N2639U_NRT_2026-05-24.jpg (777-300ER N2639U, 24 May 2026, starboard: measured, reference only)",
     "FlightGear 737-800 UAL.png (GPL-2.0, FGMEMBERS/737-800 @9126249) as layout reference",
     "https://www.norebbo.com/united-airlines-livery/ (profile 737-900ER, reference only)"
    ],
    "colors": {
     "blue": [
-     "#0E2D6E",
-     "approx"
+     "#0F2C66",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
     ],
     "gold": [
-     "#B8904F",
-     "approx"
+     "#CAA880",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
+    ],
+    "line": [
+     "#B1937B",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
     ],
     "gray": [
-     "#C5C8CC",
-     "approx"
+     "#BEBFC2",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
+    ],
+    "white": [
+     "#F7F8F8",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
+    ],
+    "cowl": [
+     "#DCDEE0",
+     "measured on N2639U, 24 May 2026, white fuselage as white point (one photograph)"
     ]
    },
-   "status": "legacy variant (still on part of the fleet; no per-tail list, liveries.md §3.1): used only by per-registration override",
+   "status": "777-300ER measured on N2639U; narrowbodies carry its proportions [inf]. Worn only by the registrations of brands_meta.REG_OVERRIDE, which name a dated photograph (liveries.md §3.1)",
    "types": [
+    "B77W",
     "B738",
     "B739",
     "A319",
@@ -3864,12 +4085,32 @@
    ],
    "cargo": false,
    "reg": {
-    "sn": 0.73,
-    "dy": 0.2,
-    "h": 0.12,
+    "sn": 0.72,
+    "dy": 0.15,
+    "h": 0.06,
     "flag": "US",
     "flag_first": false,
-    "src": "as UAL (inf)"
+    "src": "as UAL (inf)",
+    "by_type": {
+     "b77w": {
+      "sn": 0.7586,
+      "dy": -0.231,
+      "h": 0.0455,
+      "flag": null,
+      "ink": "#0F2C66",
+      "style": "italic",
+      "src": "photo N2639U NRT 2026-05-24 (777-300ER, starboard; letters 0.31 m along the skin)",
+      "fleet": {
+       "sn": 0.8225,
+       "dy": 0.146,
+       "h": 0.028,
+       "of": {
+        "N2639U": "2139"
+       },
+       "src": "same photo"
+      }
+     }
+    }
    }
   },
   "DAL": {
@@ -6175,32 +6416,32 @@
    "ycM": -0.0
   },
   "a333": {
-   "H": 5.667,
+   "H": 5.664,
    "L": 63.05,
    "winH": 0.446,
-   "winY": 1.101,
-   "ycM": 0.256
+   "winY": 1.104,
+   "ycM": 0.257
   },
   "a333@a332": {
-   "H": 5.638,
+   "H": 5.634,
    "L": 58.247,
    "winH": 0.46,
-   "winY": 1.069,
-   "ycM": 0.27
+   "winY": 1.071,
+   "ycM": 0.273
   },
   "a333@a338": {
-   "H": 5.69,
+   "H": 5.685,
    "L": 58.247,
    "winH": 0.454,
-   "winY": 1.124,
-   "ycM": 0.245
+   "winY": 1.127,
+   "ycM": 0.247
   },
   "a333@a339": {
-   "H": 5.766,
+   "H": 5.763,
    "L": 63.05,
    "winH": 0.448,
-   "winY": 1.119,
-   "ycM": 0.206
+   "winY": 1.121,
+   "ycM": 0.208
   },
   "a359": {
    "H": 6.506,
@@ -6336,25 +6577,25 @@
    "ycM": -0.117
   },
   "b77w": {
-   "H": 6.417,
+   "H": 6.423,
    "L": 74.369,
    "winH": 0.415,
    "winY": 0.434,
-   "ycM": -0.099
+   "ycM": -0.102
   },
   "b77w@b779": {
-   "H": 6.467,
+   "H": 6.471,
    "L": 77.258,
    "winH": 0.364,
    "winY": 0.465,
-   "ycM": -0.124
+   "ycM": -0.126
   },
   "b77w@b77l": {
-   "H": 6.501,
+   "H": 6.51,
    "L": 64.169,
    "winH": 0.403,
-   "winY": 0.434,
-   "ycM": -0.141
+   "winY": 0.435,
+   "ycM": -0.145
   },
   "b788": {
    "H": 6.013,
@@ -6364,11 +6605,11 @@
    "ycM": -0.122
   },
   "b788@b789": {
-   "H": 5.817,
+   "H": 5.814,
    "L": 62.771,
    "winH": 0.475,
-   "winY": 0.72,
-   "ycM": -0.024
+   "winY": 0.721,
+   "ycM": -0.022
   },
   "b788@b78x": {
    "H": 5.934,

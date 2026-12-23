@@ -28,6 +28,7 @@
 // others); taxi light 50,000 cd (parameter, NV: not regulated).
 import { clamp, flashGain, lampUnits, visibilityFactor, aureole } from './lighting/photometry.js';
 import { DAY_GAIN } from './lighting/airfield.js';
+import { beamPart, eyeAt } from './lighting/lamp_glare.js';
 import { renderSlabs, slabTau } from './atmo/sky_model.js';   // one σ field with the scene fog (review truth1-3)
 import { DEFAULT_AIR } from './atmo/clear_day.js';
 export { lampUnits };
@@ -42,6 +43,7 @@ export const MINIMA_FACTOR = 2;                                           // spe
 export const SPILL_RAMP_DEG = 2;                                          // anti-aliasing ramp past a sector boundary (I)
 export const LANDING_CD = 770000, LANDING_BEAM = [15, 16];                // Honeywell LED example (spec §6; V for 737NG/757/767/777)
 export const TAXI_CD = 50000;                                             // NV parameter (not regulated)
+export const LENS_M = { landing: 0.095, taxi: 0.065 };                    // radius of the lens (8 in / 5 in sealed beams, I): the size of the lamp in the picture (js/env/lighting/lamp_glare.js)
 export const ALT_LANDING_M = 3048;                                        // 10,000 ft (AIM 4-3-24)
 // Anti-collision flashing (25.1401(c): effective flash frequency 40–100 cycles/min): red beacons 60 cycles/min with a
 // 0.15 s pulse (LED beacon pulse length NV, I); white wing-tip strobes: one double flash per cycle at 66 cycles/min
@@ -129,6 +131,7 @@ let viewer = null, pxAngle = 0;
 /** The camera position for the direction-dependent intensities (set once per frame by js/live/app.js); px = the angle
  *  of one screen pixel at distance 1 (2 tan(fov / 2) / height px; 0 = unknown: no lens footprint, see NAV_LENS_S). */
 export function setLightViewer(p, px = 0) { viewer = p; pxAngle = px > 0 ? px : 0; }
+export const viewerPixel = () => pxAngle;   // radians per pixel of the picture being drawn, 0 = not told (js/three/deck.js: how far the clear cockpit glass reaches)
 export const lightViewer = () => viewer;
 let frameT = { prev: null, t: null };
 // Viewing conditions (spec §4.10, as for the airfield lights): the renderer's slabs (renderSlabs + slabTau), E_T and the day display
@@ -140,7 +143,7 @@ export function setLightEnv(env, dayGain) {
   const w = env.photocell ? env.photocell.asosNightW : 1;
   const slabs = env.atm ? renderSlabs(env) : null;
   const g = Math.pow(dayGain ?? 1, 1 - w), G = Math.pow(DAY_GAIN, 1 - w);
-  viewEnv = { slabs, ET: env.lightVis ? env.lightVis.ET : 6.99e-7, gain: g, w, G, rf: G > 0 ? g / G : 1, fogAur: !!(slabs && slabs[0] && slabs[0].sigma > 1e-4) };   // aureoles only in mist / fog (airfield.js)
+  viewEnv = { slabs, ET: env.lightVis ? env.lightVis.ET : 6.99e-7, eye: env.sun ? eyeAt(env.sun.elTrue ?? env.sun.el) : w, gain: g, w, G, rf: G > 0 ? g / G : 1, fogAur: !!(slabs && slabs[0] && slabs[0].sigma > 1e-4) };   // aureoles only in mist / fog (airfield.js)
 }
 // Position-light lens by day (close-out round 3, env-6; engine verify finding engine-v3 residual). The sprite size s of a
 // record is the footprint the light is drawn over: 0.22 m for the position lights is their night look (lens + glare). By
@@ -172,7 +175,7 @@ function angles(p, fwd, right, up) {
   return { az: Math.atan2(r, f) / DEG, el: Math.asin(clamp(u / d, -1, 1)) / DEG };
 }
 /** Sprite records for one aircraft. L = world light anchors {navL, navR, tail, beaconTop, beaconBot, strobeL, strobeR,
- *  landL, landR, taxi}, axes = {fwd, right, up} world unit vectors, on = light states, seed = per-aircraft phase offset (s),
+ *  landL, landR (, landL2, landR2), taxi}, axes = {fwd, right, up} world unit vectors, on = light states, seed = per-aircraft phase offset (s),
  *  t = time (s). All records carry phys: true (physical intensity day and night: js/three/renderer3.js draws them at
  *  the night calibration; js/three/lights.js `fixed`). */
 export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
@@ -180,17 +183,19 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
   const { fwd, right, up } = axes;
   const put = (p, c, cd, s, extra) => {
     if (!p || !(cd > 0)) return;
-    let k = 1, aur = 0, aurR = 0, sD = s, lens = false;
+    let k = 1, aur = 0, aurR = 0, sD = s, lens = false, lamp = null;
     if (viewEnv && viewer) {                     // Allard visibility through the EnvState slabs (spec §4.10)
       const d = Math.hypot(viewer[0] - p[0], viewer[1] - p[1], viewer[2] - p[2]) || 1;
       const T = viewEnv.slabs ? Math.exp(-slabTau(viewEnv.slabs, viewer, p)) : Math.exp(-DEFAULT_AIR.sigma * d); const v = visibilityFactor(cd * T / (d * d), viewEnv.ET);
       // fog aureole (photometry.js aureole; review look1-1), also when the core is below threshold
       const A = viewEnv.fogAur ? aureole(T) : null; if (A && cd * A.f / (d * d) >= viewEnv.ET) { aur = lampUnits(cd * A.f * viewEnv.gain, s); aurR = A.theta; }
       if (!(v > 0) && !aur) return; k = T * v * viewEnv.gain;
+      // landing and taxi lamps: core and glare from the light that reaches the camera (js/env/lighting/lamp_glare.js; by day the picture itself decides whether one sees them)
+      if (extra && extra.beam && pxAngle > 0) { const dl = Math.max(0.3, d); lamp = { E: cd * T * (1 + (v - 1) * viewEnv.eye) / (dl * dl), d: dl, T, lens: LENS_M[extra.beam], eye: viewEnv.eye }; }
       // position lights: the lens footprint and lens-luminance gain by day (NAV_LENS_S header; env-6)
       if (extra && extra.nav && pxAngle > 0) { const L = lensGain(s, d, viewEnv.w, viewEnv.G); sD = L.s; k = T * v * L.g * viewEnv.rf; lens = sD < s - 1e-3; }
     }
-    S.push({ p, c, i: lampUnits(cd * k, sD), s: sD, phys: true, aur, aurR, lens, ...extra });
+    S.push({ p, c, i: lampUnits(cd * k, sD), s: sD, phys: true, aur, aurR, lens, lamp, ...extra });
   };
   if (on.nav) {
     for (const [p, c, name] of [[L.navL, AV_RED, 'red'], [L.navR, AV_GREEN, 'green'], [L.tail, AV_WHITE, 'white']]) {
@@ -211,9 +216,10 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
     const v = [viewer[0] - p[0], viewer[1] - p[1], viewer[2] - p[2]]; const d = Math.hypot(v[0], v[1], v[2]) || 1;
     const c = (v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2]) / d; const off = Math.acos(clamp(c, -1, 1)) / DEG;
     const half = (hw + vw) / 4;                                           // mean half-angle of the beam (I: circular)
-    return off <= half ? cd : off <= 3 * half ? cd * Math.pow(10, -2 * (off - half) / (2 * half)) : 0;   // −20 dB at 3× (I)
+    return cd * beamPart(off, half);
   };
-  if (on.landing && axes.landDir) for (const p of [L.landL, L.landR]) put(p, [1, 0.95, 0.85], beamCd(p, axes.landDir, LANDING_CD, LANDING_BEAM[0], LANDING_BEAM[1]), 0.35, { beam: 'landing' });
+  // (landL2, landR2: the second lamp of a pair, js/live/models.js LAND_LAMPS; the two share the candelas)
+  if (on.landing && axes.landDir) for (const [p, q] of [[L.landL, L.landL2], [L.landR, L.landR2]]) for (const a of q ? [p, q] : [p]) if (a) put(a, [1, 0.95, 0.85], beamCd(a, axes.landDir, LANDING_CD, LANDING_BEAM[0], LANDING_BEAM[1]) / (q ? 2 : 1), 0.35, { beam: 'landing' });
   if (on.taxi && gearDown > 0.5 && axes.taxiDir && L.taxi) put(L.taxi, [1, 0.96, 0.9], beamCd(L.taxi, axes.taxiDir, TAXI_CD, 20, 20), 0.3, { beam: 'taxi' });
   return S;
 }

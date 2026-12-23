@@ -33,19 +33,14 @@
 // js/live/aircraft.js and the procedural airframe read.
 import { TYPES, SPEC, ICAO_TYPES } from './types.js';
 import { MODEL_DIMS, MODEL_FEATURES } from '../../data/models/manifest.js';
+import { plugShift, wingAft } from './stretch.js';
 // x shift of a vertex at model x (forward positive, aft negative) by the fuselage plug at station c (model x) of length
 // d: a plug (d > 0) moves everything aft of c aft by d; a negative plug (shorter type) removes the section [c + d, c):
 // with bl = 0 its vertices collapse onto c, with a blend bl > 0 the section plus bl is compressed linearly onto bl (no
 // step where the removed section reaches into a taper); everything aft of it moves forward by |d|. Used by
 // js/live/models.js applyStretch; Python port: tools/liveries/common.py apply_stretch.
-export function plugShift(x, c, d, bl = 0) {
-  if (d >= 0) return x < c ? -d : 0;
-  const D = -d;
-  if (x >= c) return 0;
-  if (x <= c - D - bl) return D;
-  const t = (c - x) / (D + bl);
-  return (c - t * bl) - x;
-}
+// (moved to js/aircraft/stretch.js on 22 Dec 2026, which has no imports; still exported here)
+export { plugShift } from './stretch.js';
 
 // TYPES key -> model key (null: procedural airframe). 777 family: FlightGear 777-200ER (b772) and 777-300ER (b77w) models
 // (FGMEMBERS/777, GPL-2.0; tools/convert_models.py): the plain-tip wing types on the -200ER, the raked-tip ones on the -300ER
@@ -410,6 +405,9 @@ export function fitType(t, m) {
   const pl = base !== t && !T.uniform ? plugsFor(t, base) : null;   // T.uniform: generic airframe, scaled uniformly
   const stretch = {};
   if (pl) Object.assign(stretch, { cut1: -pl.at1 / s0, cut2: -pl.at2 / s0, d1: pl.d1 / s0, d2: pl.d2 / s0, bl2: pl.bl2 / s0 });
+  // the aft plug is a piece of FUSELAGE behind the wing; a swept wing reaches past its station with its outer part (787-8
+  // tip 39.9 m, plug 38.0 m), which must stay with the wing: WING_AFT in js/aircraft/stretch.js
+  if (pl && pl.d2) stretch.wingAft = wingAft(m, d);
   const plugM = pl ? (pl.d1 + pl.d2) / s0 : 0;
   const s = T.L / (d.L + plugM);                          // = s0 when the plugs account for the whole length change
   // rendered station (m from the nose) of a model station xm (model units, positive aft)
@@ -422,6 +420,7 @@ export function fitType(t, m) {
   const fold = TIP_PLAIN.has(t) && TIP_FOLD[m];
   const cut = fold || (TIP_ADD[t] && TIP_CUT[m]);
   if (fold) stretch.tipFold = fold; else if (cut) stretch.tipCut = cut;
+  else if (TIP_ADD[t]) stretch.tipStub = true;                       // (the last 0.2 of the wing goes flat under the device's sleeve: js/live/models.js foldStub)
   if (ENG_SCALE[t] && TIP_CUT[m]) stretch.engScale = { k: ENG_SCALE[t], keep: 'top' };
   const WL = !cut && WINGLET[m] && S.spanPlain ? WINGLET[m] : null;  // (the span fit then ends at the winglet root)
   const semi = cut ? cut.zTo : WL ? WL.zr : F ? F.wing.semi : d.span / 2;
@@ -485,8 +484,9 @@ export function fitType(t, m) {
     }
   }
   // model point (station st, height y) -> [x, y] of the stretched, pitched model (model units)
-  const pose = (st, y) => {
-    const x = xOf(st); if (!pitch) return [x, y];
+  // (wing: a point of the wing outboard of the fuselage, which the aft plug does not move: stretch.wingAft)
+  const pose = (st, y, wing = false) => {
+    const x = wing && pl ? -(st + sh(st, pl.at1 / s0, pl.d1 / s0)) : xOf(st); if (!pitch) return [x, y];
     const ca = Math.cos(pitch.a), sa = Math.sin(pitch.a), dx = x - pitch.x0, dy = y - pitch.y0;
     return [pitch.x0 + dx * ca + dy * sa, pitch.y0 + dy * ca - dx * sa];
   };
@@ -510,7 +510,7 @@ export function fitType(t, m) {
     // TIP_H winglet height in the fitted stance (SPEC wlTop: row E with winglets, OEW value)
     const TW = TIP_H[m];
     if (TW && !cut && stance && pitch && F.wing && F.wing.tip && S.wlTop && !stretch.wing) {
-      const k = ((S.wlTop[1] - Hc) / s - pose(F.wing.tip.topSt, TW.y0)[1]) / (Math.cos(pitch.a) * (F.wing.tip.top - TW.y0));
+      const k = ((S.wlTop[1] - Hc) / s - pose(F.wing.tip.topSt, TW.y0, true)[1]) / (Math.cos(pitch.a) * (F.wing.tip.top - TW.y0));
       if (k > 0.8 && k < 1.6) stretch.tipScale = { z0: TW.z0, y0: TW.y0, k: +k.toFixed(4), xMin: +(-0.8 * d.L).toFixed(3) };
     }
     // ENG_SCALE nacelle height in the fitted stance: after the radial scale about its top line, the nacelle is raised by dy

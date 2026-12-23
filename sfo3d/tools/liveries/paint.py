@@ -36,6 +36,13 @@ JCT_DR = 0.05
 # on b738 / b788 the fitted angle sits at the 6 deg limit, i.e. a narrower pylon foot than this rule assumes); they keep
 # the atlas labels until reviewed (docs/requests/aircraft_closeout.md, round 7)
 JCT_MODELS = ('a359', 'b763', 'md11')
+# the engine behind the fan nozzle (core cowl, nozzle): station aft of the inlet's front and radius below it (model units, read off the profiles of the engine's texels);
+# third number: how far inside another surface a texel must lie to count as inside, where the cowl's own pieces overlap (else 3.5 cm).
+# Bare metal at every airline: seen with a blue fan cowl on United's 737-800 N37293 and 777-200 N776UA and on United's own drawing of 24 Apr 2019 (docs/research/liveries.md
+# 3.1). Not listed, painted as before: engines whose cowl covers the core (a333, crj2, b788), hides it in its own parts (b77w) or is not told apart by its profile (a388, b748, bcs1, bcs3, md11)
+CORE = {'b738': (3.70, 0.82), 'b772': (5.30, 1.20), 'b752': (3.82, 0.99), 'b763': (4.20, 9.0, 0.12), 'a319': (3.20, 0.76), 'a320': (3.20, 0.76), 'a321': (3.20, 0.76),
+        'e170': (2.28, 0.60), 'e75l': (2.15, 0.60), 'e190': (2.36, 0.60), 'crj7': (2.13, 0.60), 'crj9': (2.13, 0.60), 'b744': (3.85, 1.00), 'a359': (5.80, 1.20)}
+CORE_METAL, DUCT_GREY = '#96989B', '#6A6C70'      # [inf]: shades by eye beside the lip's #B9BDC2
 
 
 def lin(c):
@@ -48,6 +55,11 @@ def smooth(x):
 
 
 class Canvas:
+    # three functions of Hongqiao's painter (sha3d@2eb9e15d tools/liveries/paint.py), taken over 23 Dec 2026; all three False = the painter before, pixel for pixel
+    plain_wing = True       # no body stripe or belly colour on the inner wing, which the atlas counts as fuselage
+    area_decals = True      # titles and symbols are averaged over the texel
+    nose_first = True       # texels shared by nose and tail take the nose's colour (set before a Canvas is made)
+
     def __init__(self, model_path, type_key=None, S=2048):
         m = sfom.load(model_path); h = m['head']; A = h['atlas']
         self.m, self.h, self.A, self.S = m, h, A, S
@@ -66,8 +78,11 @@ class Canvas:
         self.P = P
         mats = h['mats']
         atl = np.array([mats[i].get('atlas', False) for i in m['tri_mat']])
-        T = m['idx'][atl]
+        self._all = np.flatnonzero(atl); T = m['idx'][atl]
         tid, bary = raster(m['uv'][T] * S, S, S)
+        if self.nose_first:                                # a few triangles of the nose (window posts of the A320) share texels with bits of the tail: they keep their own colour
+            k = np.flatnonzero((m['zone'][T] == 0).all(1) & (P[T][:, :, 0].min(1) > 0.08 * P[:, 0].min())); t2, b2 = raster(m['uv'][T[k]] * S, S, S); q = (t2 >= 0) & (tid >= 0)
+            q[q] = P[T[tid[q]]][:, :, 0].mean(1) < 0.5 * P[:, 0].min(); tid[q] = k[t2[q]]; bary[q] = b2[q]
         ok = tid >= 0
         self.ok = ok; self.flat = np.flatnonzero(ok.reshape(-1))
         V = T[tid[ok]]; b = bary[ok]
@@ -239,6 +254,12 @@ class Canvas:
         sl = np.polyval(pl, self.y); stt = np.polyval(pt, self.y)
         self.fu = (self.s - sl) / np.maximum(stt - sl, 0.3)
         self.fv = (self.y - yR) / (yT - yR)
+        # pieces of the fin that the atlas counts as fuselage, in the body's colour at every airline: 777-200 the port leading edge (a strip behind the painted edge), E175 three
+        # triangles at the foot
+        low = {'b772': yR + 0.5, 'e75l': self.top + 0.12}.get(self.key)
+        if low is not None: self.part[(self.part == 'fus') & (self.y > low) & (np.abs(self.z) < 0.6) & (self.fu > -0.06) & (self.fu < 1.06)] = 'fin'
+        if self.key in ('crj2', 'crj7', 'crj9'):           # T-tail: parts of the stabiliser (and of the tail cone) counted as fin came out in the fin's colour, as streaks
+            q = (self.part == 'fin') & (np.abs(self.z) > 0.3); self.part[q & (self.y > (yR + yT) / 2)] = 'hstab'; self.part[q & (self.y <= (yR + yT) / 2)] = 'fus'
 
     def finzone(self):
         """fin + rudder + the dorsal fillet on the tail cone"""
@@ -254,6 +275,22 @@ class Canvas:
 
     def fuselage(self):
         return self.part == 'fus'
+
+    def wing_root(self):
+        """the inner wing: the atlas counts it as fuselage, so body stripes and belly colours ran onto it (sha3d, review R1). It is what lies outside the body's
+        width and faces up, down or forward; the upright sides of the belly fairing stay body. The width is taken ahead of the wing: at the wing the envelope
+        includes the root. Some leading-edge triangles share their texels with the body skin that is hidden inside the wing: those texels count as wing too."""
+        hw0 = float(np.median(self.env.at(np.linspace(0.14, 0.18, 9) * self.L)[2]))
+        def wing(p, n):
+            sn = -p[:, 0] / self.L; out = np.abs(p[:, 2]) - hw0
+            return (sn > 0.20) & (sn < 0.64) & (((out > 0.10) & ((n[:, 1] > 0.45) | (n[:, 1] < -0.80) | (np.abs(n[:, 2]) < 0.7))) | (out > 0.35))
+        q = (self.part == 'fus') & wing(self.pos, self.nrm)
+        T = self.m['idx'][self._all]; n = self.m['nrm'][T].mean(1); lead = n[:, 0] > 0.25
+        T = T[lead & (self.m['zone'][T] == 0).all(1) & (np.abs(self.P[T][:, :, 2]).min(1) > hw0 + 0.10) & wing(self.P[T].mean(1), n)]
+        if len(T):
+            from scipy.ndimage import binary_dilation
+            q |= (self.part == 'fus') & binary_dilation(raster(self.m['uv'][T] * self.S, self.S, self.S)[0] >= 0, iterations=2).reshape(-1)[self.flat]
+        return q
 
     # ------------------------------------------------------------------ helpers
     def aa(self, d, q=None):
@@ -276,6 +313,19 @@ class Canvas:
         if key == 'cabin': return self.ycM + v * self.hhM
         if key == 'win': return self.winY + v * self.H
         return v
+
+    def along_skin(self, ycurve):
+        """distance (m, < 0 below) of the body's texels from a line y(s), measured along the skin: near the nose and under the belly the skin runs nearly level, where a height
+        of 5 cm is half a metre of skin (black blotch on the nose of United's 777-200). Behind the nose one slope per station: the belly fairing and the fuselage inside it
+        share texels, and their own slopes made a line step"""
+        from scipy.ndimage import gaussian_filter1d
+        fus = self.part == 'fus'; g = np.arange(0, self.L + 0.1, 0.05); b = np.clip(np.round(self.s / 0.05).astype(int), 0, len(g) - 1); yv = np.broadcast_to(np.asarray(ycurve, float), self.s.shape)
+        ct = np.bincount(b[fus], minlength=len(g)); v = np.bincount(b[fus], yv[fus], len(g)) / np.maximum(ct, 1); v = gaussian_filter1d(np.interp(g, g[ct > 0], v[ct > 0]), 3, mode='nearest'); gx = np.interp(self.s, g, np.gradient(v, g))
+        f = self.y - yv; gn = gx * self.nrm[:, 0] + self.nrm[:, 1]; gt = np.sqrt(np.maximum(gx ** 2 + 1 - gn ** 2, 0.02))
+        q = fus & (np.abs(f) < .12); n = np.bincount(b[q], minlength=len(g)); mean = np.bincount(b[q], gt[q], len(g)) / np.maximum(n, 1)
+        if not (n > 0).any(): return f / gt
+        gs = gaussian_filter1d(np.interp(g, g[n > 0], mean[n > 0]), 24, mode='nearest'); w = np.clip((self.s / self.L - 0.134) / 0.04, 0, 1)
+        return f / (gt * (1 - w) + np.interp(self.s, g, gs) * w)
 
     def paint(self, alpha, color, where=None):
         a = np.clip(np.asarray(alpha, float), 0, 1)
@@ -357,10 +407,15 @@ class Canvas:
 
 
     # ------------------------------------------------------------------ parts
-    def engines(self, color, lip='#B9BDC2', lip_len=0.07, where=None):
+    def engines(self, color, lip='#B9BDC2', lip_len=0.07, where=None, core=CORE_METAL):
+        """fan cowls in the airline's colour. Its lip is bare metal, and so is what the paint shop masks: the inlet behind the lip's edge, the core cowl and the
+        nozzle; the fan duct is grey (engine_metal). core=None: everything in the airline's colour"""
         e = self.part_paint == 'eng'                       # (cowl-top junction by angle: _junction)
         if where is not None: e = e & where
         self.paint(e.astype(float), color)
+        if core and self.key in CORE:
+            q, front, duct = self.engine_metal(); self.paint((e & q).astype(float), core); self.paint((e & duct).astype(float), DUCT_GREY)
+            if lip: self.paint((e & front).astype(float), lip)
         if lip and len(self.eng):
             for j, E in enumerate(self.eng):
                 q = e & (self.sub_paint == j)
@@ -368,6 +423,29 @@ class Canvas:
                 L = max(E['x1'] - E['x0'], 1.0)
                 a = np.zeros(len(self.col)); a[q] = self.aa(-(self.pos[q, 0] - (x1 - lip_len * L)), q)
                 self.paint(a, lip)
+
+    def engine_metal(self):
+        """texels of the engines that are not fan cowl -> (core cowl and nozzle, inside of the inlet, inside of the fan duct). The normals of the
+        source models do not tell inside from outside (half of an A320's cowl is inverted), so a texel is inside when another surface of
+        the engine lies further out by 3.5 cm at the same station and angle; what is so for most of a connected patch goes for all of it"""
+        if getattr(self, '_metal', None) is not None: return self._metal
+        s0, r0, gap = (*CORE[self.key], 0.035)[:3]; core = np.zeros(len(self.col), bool); front = core.copy(); duct = core.copy()
+        # points of the engines' surfaces from the triangles (texels are shared by mirrored halves)
+        T = self.m['idx'][self._all]; uv = self.m['uv'][T].mean(1) * self.A['size']; T = T[np.any([(c['p'] == 'eng') & (uv[:, 0] >= c['x']) & (uv[:, 0] < c['x'] + c['w']) & (uv[:, 1] >= c['y']) & (uv[:, 1] < c['y'] + c['h']) for c in self.A['charts']], 0)]
+        V = self.P[T]; n = np.clip(np.ceil(np.linalg.norm(V - np.roll(V, 1, 1), axis=2).max(1) / 0.04), 1, 60).astype(int); X = []
+        for k in np.unique(n): i, l = np.indices((k + 1, k + 1)).reshape(2, -1); w = np.stack([i, l, k - i - l], 1)[i + l <= k] / k; X.append(np.einsum('kj,tjc->tkc', w, V[n == k]).reshape(-1, 3))
+        X = np.concatenate(X)
+        for j in range(len(self.eng)):
+            q = np.flatnonzero((self.part_paint == 'eng') & (self.sub_paint == j))
+            if len(q) < 50: continue
+            P = self.pos[q]; s = P[:, 0].max() - P[:, 0]; m = P[(s > 0.3) & (s < 1.8)]; yc, zc = (m[:, 1].min() + m[:, 1].max()) / 2, (m[:, 2].min() + m[:, 2].max()) / 2      # (the axis: middle of the cowl, the records of the atlas are off by up to 0.6 m)
+            r = np.hypot(P[:, 1] - yc, P[:, 2] - zc); c = (s > s0) & (r < r0)
+            Y = X[np.hypot(X[:, 1] - yc, X[:, 2] - zc) < 1.6 * self.eng[j]['r']]; sy = P[:, 0].max() - Y[:, 0]; Y = Y[(sy > -0.2) & (sy < s.max() + 0.5)]; sy = P[:, 0].max() - Y[:, 0]; ry = np.hypot(Y[:, 1] - yc, Y[:, 2] - zc); Y = Y[~((sy > s0) & (ry < r0))]
+            cell = lambda s, y, z: np.floor((s + 0.25) / 0.05).astype(int) * 64 + np.floor((np.degrees(np.arctan2(z - zc, y - yc)) + 180) / 6).astype(int)
+            k = cell(s, P[:, 1], P[:, 2]); ky = cell(P[:, 0].max() - Y[:, 0], Y[:, 1], Y[:, 2]); far = np.zeros(max(k.max(), ky.max()) + 1); np.maximum.at(far, ky, np.hypot(Y[:, 1] - yc, Y[:, 2] - zc)); inner = ~c & (r < far[k] - gap)
+            ch = self.chart[q]; share = np.bincount(ch[~c], inner[~c], ch.max() + 1) / np.maximum(np.bincount(ch[~c], minlength=ch.max() + 1), 1); inner = ~c & (inner | (share[ch] > 0.6)) & (share[ch] > 0.1)
+            core[q[c]] = True; front[q[inner & (s < 0.45 * s0)]] = True; duct[q[inner & (s >= 0.45 * s0)]] = True
+        self._metal = (core, front, duct); return self._metal
 
     def eng_angle(self):
         """per engine texel: angle around the nacelle axis, 0 = top, +90 = outboard (away from the fuselage)"""
@@ -382,6 +460,10 @@ class Canvas:
     def tips(self, color):
         self.paint((self.part == 'tip').astype(float), color)
 
+    def bare_tips(self):
+        """unpainted wing tips: the colour of the untextured wing skin next to them (no edge where the tip part begins)"""
+        q = self.part == 'tip'; self.col[q] = WING_SKIN_LIN
+
     def hstab(self, color):
         self.paint((self.part == 'hstab').astype(float), color)
 
@@ -392,6 +474,16 @@ class Canvas:
         self.paint((self.part == 'gdoor').astype(float), color)
 
     # ------------------------------------------------------------------ decals
+    def _sample(self, prem, u, v, w, h, q):
+        """the image (premultiplied, w x h metres) at (u, v) of the texels q. An image finer than two pixels per texel is averaged over the texel's area (sha3d):
+        reading single points of it dropped or doubled thin strokes, so small letters came out ragged and their openings closed."""
+        t = float(np.median(self.tex[q])); H, W = prem.shape[:2]; kx, ky = W * t / w, H * t / h                    # pixels per texel
+        if not self.area_decals or max(kx, ky) <= 2: return sample_bilinear(prem, np.clip(u, 0, 1), np.clip(v, 0, 1), wrap=False)
+        n = np.maximum(np.round([H / max(ky / 2, 1), W / max(kx / 2, 1)]).astype(int), 1)                              # first down to two pixels per texel ...
+        P = np.stack([np.asarray(Image.fromarray(prem[..., k], 'F').resize((int(n[1]), int(n[0])), Image.BOX)) for k in range(4)], -1)
+        du, dv = 0.25 * t / w, 0.25 * t / h                                                                            # ... then the mean of four points in the texel
+        return sum(sample_bilinear(P, np.clip(u + a * du, 0, 1), np.clip(v + b * dv, 0, 1), wrap=False) for a in (-1, 1) for b in (-1, 1)) / 4
+
     def decal(self, img, s0, yc, height, mode='text', where=None, width=None, s_anchor='start', block=None):
         """place an RGBA image (PIL, sRGB) on the side of the body, `height` metres tall, centred at y = yc (array or
         scalar), starting at station s0 (mode 'text': reads left-to-right on both sides; 'mirror': same station mapping on
@@ -415,7 +507,7 @@ class Canvas:
         if where is not None: inb &= where
         if not inb.any(): return
         prem = im.copy(); prem[..., :3] = srgb_to_lin(prem[..., :3]) * prem[..., 3:4]
-        smp = sample_bilinear(prem, np.clip(u[inb], 0, 1), np.clip(v[inb], 0, 1), wrap=False)
+        smp = self._sample(prem, u[inb], v[inb], w, height, inb)
         a = smp[:, 3]
         col = smp[:, :3] / np.maximum(a[:, None], 1e-6)
         self.col[inb] = self.col[inb] * (1 - a[:, None]) + col * a[:, None]
@@ -444,7 +536,7 @@ class Canvas:
         inb = zone & (u > -0.01) & (u < 1.01) & (v > -0.01) & (v < 1.01)
         if not inb.any(): return
         prem = im.copy(); prem[..., :3] = srgb_to_lin(prem[..., :3]) * prem[..., 3:4]
-        smp = sample_bilinear(prem, np.clip(u[inb], 0, 1), np.clip(v[inb], 0, 1), wrap=False)
+        smp = self._sample(prem, u[inb], v[inb], wm, hm, inb)
         a = smp[:, 3]; col = smp[:, :3] / np.maximum(a[:, None], 1e-6)
         self.col[inb] = self.col[inb] * (1 - a[:, None]) + col * a[:, None]
 
@@ -471,7 +563,7 @@ class Canvas:
             v = 0.5 - (self.y - yc) / hm
             inb = q & (u > -0.01) & (u < 1.01) & (v > -0.01) & (v < 1.01)
             if not inb.any(): continue
-            smp = sample_bilinear(prem, np.clip(u[inb], 0, 1), np.clip(v[inb], 0, 1), wrap=False)
+            smp = self._sample(prem, u[inb], v[inb], wm, hm, inb)
             a = smp[:, 3]; col = smp[:, :3] / np.maximum(a[:, None], 1e-6)
             self.col[inb] = self.col[inb] * (1 - a[:, None]) + col * a[:, None]
 
@@ -517,6 +609,7 @@ class Canvas:
     # ------------------------------------------------------------------ output
     def finish(self, white_detail=True):
         """apply skin detail, kept dark areas and windows; returns RGBA uint8 image (S x S)"""
+        if self.plain_wing: self.col[self.wing_root()] = WING_SKIN_LIN   # plain wing skin over any stripe or belly colour
         col = self.col * self.detail[:, None]
         if self.plain_tip:
             # close-out round 4, fix round 2 (verifier finding 4): the brand's tips() colour (winglet art) on the outer wing of

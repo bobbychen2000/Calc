@@ -3,7 +3,13 @@
 // Texture 0 of an atlased model (head.atlas, tools/liveries/atlas.py) is the livery atlas: its draw carries uAtlas = 1 and
 // can wear a brand livery texture (getLiveryTexture, js/aircraft/liveries.js); its alpha marks cabin-window glass.
 import { gl, Mesh } from '../gl.js';
-import { applyStretch } from '../aircraft/stretch.js';
+import { applyStretch, fansOf } from '../aircraft/stretch.js';
+import { cutHighLift, hasHighLift, rigHighLift } from '../aircraft/highlift.js';
+import { buildGearRig } from '../aircraft/gearrig.js';
+import { addWells, hasWell } from '../aircraft/gearwell.js';
+import { cutFlightdeck, hasFlightdeck } from '../aircraft/flightdeck.js';
+import * as flightdeckRoom from '../aircraft/flightdeck_inside.js';
+import { closeWindows, hasOpenWindows } from '../aircraft/flightdeck_close.js';
 
 const cache = new Map();      // key -> Promise<Model>
 export const MODEL_SOURCES = {}; // key -> ArrayBuffer | url | () => ArrayBuffer (set by the app)
@@ -14,6 +20,7 @@ for (const k of ['b772', 'b77w']) MODEL_SOURCES[k] = () => {
   if (w.SFO_EMBED && w.SFO_EMBED[k]) { const bin = atob(w.SFO_EMBED[k]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
   return (w.SFO_MODEL_BASE || 'data/models/') + k + (w.SFO_MODEL_EXT || '.sfom');
 };
+let rigs = 0;                 // number of flap rigs made (a rig belongs to one stretch of one model: js/three/aircraft.js materialsFor)
 export const KIND = { paint: 0, glass: 1, metal: 2, dark: 3, light: 4 };
 
 async function gunzip(buf) {
@@ -61,9 +68,9 @@ export async function decodeModel(buf, stretch = null) {
   if (magic !== 'SFOM') throw new Error('bad model file');
   const hl = dv.getUint32(8, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 12, hl)));
-  const B = 12 + hl; const nv = head.nv, q = head.quant, o = head.offsets;
-  const pq = new Uint16Array(raw, B + o.pos, nv * 3), nq = new Int8Array(raw, B + o.nrm, nv * 4), uq = new Uint16Array(raw, B + o.uv, nv * 2), zq = new Uint8Array(raw, B + o.zone, nv);
-  const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4), col = new Float32Array(nv * 4);
+  const B = 12 + hl; const nv0 = head.nv, q = head.quant, o = head.offsets; let nv = nv0;
+  const pq = new Uint16Array(raw, B + o.pos, nv * 3), nq = new Int8Array(raw, B + o.nrm, nv * 4), uq = new Uint16Array(raw, B + o.uv, nv * 2), zq0 = new Uint8Array(raw, B + o.zone, nv); let zq = zq0;
+  let pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), extra = new Float32Array(nv * 4);
   for (let i = 0; i < nv; i++) {
     for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q.pmin[k] + pq[i * 3 + k] * q.pscale[k]; nrm[i * 3 + k] = nq[i * 4 + k] / 127; }
     uv[i * 2] = q.umin[0] + uq[i * 2] * q.uscale[0]; uv[i * 2 + 1] = q.umin[1] + uq[i * 2 + 1] * q.uscale[1];
@@ -73,35 +80,69 @@ export async function decodeModel(buf, stretch = null) {
   // retraction legs of the model's own gear (737 / 777): legs on the unstretched mesh (the same assignment for every
   // variant), pivots / fold angles on the stretched one (what is drawn)
   const legs = dims.hasGear ? gearLegs(pos, zq, extra, nv) : null;
-  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
   const idxIn = head.idxType === 'u16' ? new Uint16Array(raw, B + o.idx, head.ni) : new Uint32Array(raw, B + o.idx, head.ni);
-  const gear = legs ? gearPivots(pos, zq, extra, nv, legs, idxIn) : null;
+  // moving flaps, slats and spoilers (js/aircraft/highlift.js): the wing is cut on the unstretched mesh with the repaired
+  // normals of the mesh as it is drawn, the new corners (after the file's own, nv0 on) then follow the stretch
+  let lift = null, idxAll = idxIn, drawsIn = head.draws, mats = head.mats;
+  if (hasHighLift(head.key)) {
+    const P = pos.slice(); if (stretch) applyStretch(P, zq, nv, stretch, { ...dims }); const N = nrm.slice(); repairNormals(P, N, idxIn, nv);
+    lift = cutHighLift(head.key, { pos, nrm: N, uv, zone: zq, idx: idxIn, nv, draws: head.draws, mats: head.mats });
+    if (lift) { const e = extra; pos = lift.pos; nrm = lift.nrm; uv = lift.uv; zq = lift.zone; nv = lift.nv; idxAll = lift.idx; drawsIn = lift.draws; mats = lift.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = nv0; i < nv; i++) extra[i * 4] = zq[i] + lift.code[i]; }
+  }
+  // flight-deck windows (js/aircraft/flightdeck.js): smooth nose skin, openings with frames, dark glass as a draw of its own; the clear glass and what stands
+  // behind it come back as `deck` for js/three/deck.js (drawn only near). New corners after all others, so gear and flap numbers stay.
+  let deck = null; const dims0 = { ...dims };
+  if (hasFlightdeck(head.key)) {
+    const f = cutFlightdeck(head.key, { pos, nrm, uv, zone: zq, idx: idxAll, nv, draws: drawsIn, mats }, flightdeckRoom);
+    if (f) {
+      const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; deck = f.deck; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i];
+      if (stretch) { deck.place = (p) => applyStretch(p, new Uint8Array(p.length / 3), p.length / 3, stretch, { ...dims0 }); deck.place(deck.glass.pos); }
+    }
+  } else if (hasOpenWindows(head.key)) {                    // the 737: holes instead of windows (js/aircraft/flightdeck_close.js)
+    const f = closeWindows(head.key, { pos, nrm, uv, zone: zq, idx: idxAll, nv, draws: drawsIn, mats });
+    if (f) { const e = extra, n = nv; pos = f.pos; nrm = f.nrm; uv = f.uv; zq = f.zone; nv = f.nv; idxAll = f.idx; drawsIn = f.draws; mats = f.mats; extra = new Float32Array(nv * 4); extra.set(e); for (let i = n; i < nv; i++) extra[i * 4] = zq[i]; }
+  }
+  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
+  const gear = legs ? gearPivots(pos, zq0, extra, nv0, legs, idxIn) : null, gearBones = buildGearRig(head.key, gear, pos, zq0, extra, nv0, idxIn);   // (moving parts: js/aircraft/gearrig.js)
+  const flapRig = lift ? rigHighLift(lift, pos, head.key) : null; if (flapRig) flapRig.id = ++rigs;
+  if (hasWell(head.key)) { if (!lift) repairNormals(pos, nrm, idxAll, nv); ({ pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats } = addWells(head.key, { pos, nrm, uv, zone: zq, extra, idx: idxAll, nv, draws: drawsIn, mats }, gearBones)); }
   // bake material properties into vertices; regroup triangles by texture
-  const mats = head.mats;
-  const groups = new Map(); // tex index (-1 = none) -> [draws]
-  for (const d of head.draws) {
-    const m = mats[d.mat]; const kind = KIND[m.kind] ?? 0;
+  const col = new Float32Array(nv * 4);
+  // The airlines' textures hold the engines' cowls. White painted parts of an engine outside the texture are the inlet's lip, the duct, the core cowl
+  // and the nozzle: bare metal at every airline (tools/liveries/paint.py CORE). A textured one (duct, fan, spinner of the models without a fan of their
+  // own) keeps the source's own colours, darker: it lies in the shade of the inlet. As paint they took the airline's engine colour: a blue lip and
+  // nozzle on United's 737, 757 and A320s. (The close-up 777 and 787 have materials of their own; the 747-8's cowl is not in its texture.)
+  const cowls = (head.atlas?.charts || []).some(c => c.p === 'eng') && !['b77w', 'b788', 'b748'].includes(head.key);
+  const groups = new Map(); // tex index (-1 = none, -2 = the dark cockpit glass of js/aircraft/flightdeck.js) -> [draws]
+  for (const d of drawsIn) {
+    const m = mats[d.mat], bare = cowls && m.kind === 'paint' && m.zone === 2 && !m.atlas, inner = bare && m.tex >= 0, f = inner ? 0.45 : 1;
+    const kind = bare ? (inner ? KIND.dark : KIND.metal) : KIND[m.kind] ?? 0;
     for (let i = d.first; i < d.first + d.count; i++) {
-      const v = idxIn[i];
-      col[v * 4] = m.color[0]; col[v * 4 + 1] = m.color[1]; col[v * 4 + 2] = m.color[2]; col[v * 4 + 3] = m.white ?? 0.9;
+      const v = idxAll[i];
+      col[v * 4] = m.color[0] * f; col[v * 4 + 1] = m.color[1] * f; col[v * 4 + 2] = m.color[2] * f; col[v * 4 + 3] = m.white ?? 0.9;
       extra[v * 4 + 1] = kind + (m.alphaTest ? 8 : 0); extra[v * 4 + 2] = m.rough; extra[v * 4 + 3] = m.metal;
     }
-    const key = m.tex >= 0 ? m.tex : -1;
+    const key = m.tex >= 0 ? m.tex : m.tex === -2 ? -2 : -1;
     if (!groups.has(key)) groups.set(key, []); groups.get(key).push(d);
   }
-  const idx = new Uint32Array(head.ni); let w = 0; const draws = [];
+  const fans = fansOf(head, stretch), unworn = (head.fans || []).filter(f => !fans.includes(f)), out = (v) => unworn.some(f => v >= f.first && v < f.first + f.count);
+  const idx = new Uint32Array(idxAll.length); let w = 0; const draws = [];
   for (const [tex, list] of groups) {
     const first = w;
-    for (const d of list) for (let i = d.first; i < d.first + d.count; i++) idx[w++] = idxIn[i];
+    for (const d of list) for (let i = d.first; i < d.first + d.count; i += 3) { if (unworn.length && out(idxAll[i])) continue; idx[w++] = idxAll[i]; idx[w++] = idxAll[i + 1]; idx[w++] = idxAll[i + 2]; }
     draws.push({ tex, first, count: w - first });
   }
   const nIdx = w;
-  repairNormals(pos, nrm, idx.subarray(0, nIdx), nv);
+  if (!lift) repairNormals(pos, nrm, idx.subarray(0, nIdx), nv);
+  // (a triangle that joins two roles of the gear gets corners of its own: cut below, the arrays grow by its new corners)
+  const cut = gearBones ? splitGearRoles(extra, idx, nIdx, nv) : [];
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-  for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
-  const anchors = lightAnchors(pos, nv, mn, mx, dims.R || 2);
-  const tip = wingTip(pos, zq, nv, mn, mx);
-  const mesh = new Mesh({ pos, nrm, uv, col, extra, idx: idx.slice(0, nIdx) });
+  for (let i = 0; i < nv0; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+  const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2, { zone: zq, idx: idxAll, lamp: (v) => (extra[v * 4 + 1] & 7) === KIND.light });
+  for (const [n, q] of (LAND_LAMPS[head.key] || []).entries()) for (const sg of [-1, 1]) { const p = new Float32Array([q[0], q[1], q[2] * sg]); if (stretch) applyStretch(p, new Uint8Array(1), 1, stretch, { ...dims0 }); anchors['land' + (sg < 0 ? 'L' : 'R') + (n ? n + 1 : '')] = [...p]; }
+  const tip = wingTip(pos, zq, nv0, mn, mx, idx.subarray(0, nIdx)); if (stretch && (stretch.tipCut || stretch.tipStub)) foldStub(pos, zq, nv, tip, mx[0] - 0.75 * (mx[0] - mn[0]));
+  const more = (A, m, x) => { if (!cut.length) return A; const B = new Float32Array(A.length + cut.length * m); B.set(A); cut.forEach(([i, e], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; if (x) B[A.length + k * m] = e; }); return B; };
+  const mesh = new Mesh({ pos: more(pos, 3), nrm: more(nrm, 3), uv: more(uv, 2), col: more(col, 4), extra: more(extra, 4, true), idx: idx.slice(0, nIdx) });
   const textures = [];
   for (const t of head.textures) {
     const im = await decodeImage(new Uint8Array(raw, B + t.offset, t.length), MIME[t.fmt] || 'image/jpeg');
@@ -112,7 +153,19 @@ export async function decodeModel(buf, stretch = null) {
   const drawList = draws.map(d => ({ ...d, atlas: atlas && d.tex === 0, U: { uAlbedo: d.tex >= 0 ? textures[d.tex] : (textures[0] || white), uHasTex: d.tex >= 0 ? 1 : 0, uAtlas: atlas && d.tex === 0 ? 1 : 0, uLivTex: 0 },
     sub: { draw: () => mesh.drawRange(d.first, d.count) } }));
   const all = { draw: () => mesh.drawRange(0, nIdx) };
-  return { key: head.key, name: head.name, head, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv, tris: nIdx / 3, anchors, tip, gearRig: gear };
+  return { key: head.key, name: head.name, head, fans, dims, mesh, draws: drawList, all, bbox: [mn, mx], verts: nv + cut.length, tris: nIdx / 3, anchors, tip, gearRig: gear, gearBones, flapRig, deck };
+}
+
+// The shader moves the gear vertex by vertex, by the role in the fraction of extra.x (gearLegs). A few triangles join corners of two
+// roles (100 on the 777s, 63 on the 737-800): with one corner swung away or collapsed some were spikes from the wing root to the nose while
+// the gear moved. Such a triangle gets corners of its own, all of one role: the brace, else the belly door, else the leg.
+// Changes idx in place; returns the new corners [[copied vertex, extra.x], ...], numbered from nv on.
+export function splitGearRoles(extra, idx, nIdx, nv) {
+  const role = (i) => { const x = extra[i * 4], z = Math.floor(x + 0.5); return z === 3 || z === 4 ? Math.floor((x - z) * 20 + 0.5) : 0; };
+  const rank = (r) => (r === 5 || r === 6 ? 4 : r === 7 || r === 8 ? 3 : r && r !== 4 ? 2 : r ? 1 : 0), add = [];
+  for (let t = 0; t < nIdx; t += 3) { const c = [idx[t], idx[t + 1], idx[t + 2]], r = c.map(role); if (r[0] === r[1] && r[1] === r[2]) continue;
+    const b = r.reduce((p, q, j) => (rank(q) > rank(r[p]) ? j : p), 0); for (let j = 0; j < 3; j++) if (r[j] !== r[b]) { idx[t + j] = nv + add.length; add.push([c[j], extra[c[b] * 4]]); } }
+  return add;
 }
 
 // Retraction of a model that carries its own landing gear (dims.hasGear: the 737 / 777 families; zone 3 = gear, 4 = gear
@@ -125,10 +178,10 @@ export async function decodeModel(buf, stretch = null) {
 // part, floor(x + 0.5), everywhere else): 1 nose leg, 2 / 3 port / starboard main leg (rigid), 4 static (zone-3 parts that
 // are not legs: the 777 flap-track fairing tips at 11-20 m span, the 737 nose wheel-well box), 5 / 6 port / starboard
 // brace (side braces and actuators: a rigid swing about the trunnion lifts them through the wing, verifier 13 Nov: up to
-// 1.6 m above the 777 wing; they fold away during the swing), 7 / 8 port / starboard belly door (the 777's inboard main
-// gear doors, closed on the ground: open about their outboard hinge while the trucks pass, then close; drawn closed with
-// the gear up), 0 other doors (collapse once the gear is up, as before). Shaders: js/three/aircraft.js realMaterial,
-// js/shaders/aircraft_real.js ACR_VS.
+// 1.6 m above the 777 wing), 7 / 8 port / starboard belly door (the main gear doors, closed on the ground and with the gear
+// up), 0 other doors. These roles only sort the parts; what moves how is js/aircraft/gearrig.js, which since 22 Dec 2026 gives
+// every connected piece a moving part of its own (braces fold, trucks tilt, doors hang from their INBOARD edge beside the
+// keel: seen on dated photographs, sources there; until then they turned about the outboard edge and the trucks went through them).
 const GEAR_STEP = 0.05;
 // Stage 1 (unstretched mesh; 0.5-unit cells, 26-neighbourhood): the strut clusters are the zone-3 clusters reaching the
 // ground (lowest vertex within 0.5 of the lowest gear vertex; nose ahead of 0.3 L, mains by side). Split-off pieces whose
@@ -287,8 +340,10 @@ export function repairNormals(pos, nrm, idx, nv) {
 }
 
 // the wing tip (model units, starboard; the port tip mirrors it): leading / trailing edge x and the lower surface y of the
-// outermost 0.35 of the wing (not the tailplane), for the procedural tip devices (js/aircraft/fit.js TIP_ADD)
-function wingTip(pos, zone, nv, mn, mx) {
+// outermost 0.35 of the wing (not the tailplane), for the procedural tip devices (js/aircraft/fit.js TIP_ADD; forked from Hongqiao@f2bb14d0 sha3d/js/live/models.js wingTip, foldStub);
+// root: the section 1.0 inside the tip and how it runs from there: leading edge x, chord c, middle y, per unit of |z| outward: sweep (aft), dy (up), taper (chord lost); tc: thickness / chord;
+// sec: that section itself, upper and lower skin against y in parts of the chord, at 15 stations from the leading edge (spaced as a cosine)
+export function wingTip(pos, zone, nv, mn, mx, idx = null) {
   const L = mx[0] - mn[0]; let zmax = 0;
   for (let i = 0; i < nv; i++) if (zone[i] === 0 && pos[i * 3] > mx[0] - 0.75 * L) zmax = Math.max(zmax, Math.abs(pos[i * 3 + 2]));
   let x0 = -1e9, x1 = 1e9, ys = 0, n = 0;
@@ -296,13 +351,29 @@ function wingTip(pos, zone, nv, mn, mx) {
     if (zone[i] !== 0 || pos[i * 3] <= mx[0] - 0.75 * L || Math.abs(pos[i * 3 + 2]) < zmax - 0.35) continue;
     x0 = Math.max(x0, pos[i * 3]); x1 = Math.min(x1, pos[i * 3]); ys += pos[i * 3 + 1]; n++;
   }
-  return n ? { z: zmax, x: x0, c: x0 - x1, y: ys / n } : null;
+  if (!n) return null; const tip = { z: zmax, x: x0, c: x0 - x1, y: ys / n }; if (!idx) return tip;
+  const cut = (z) => { const o = [-1e9, 1e9, 1e9, -1e9], G = []; for (let t = 0; t < idx.length; t += 3) { if (zone[idx[t]] !== 0 || pos[idx[t] * 3] <= mx[0] - 0.75 * L) continue; const g = []; for (let j = 0; j < 3; j++) { const p = idx[t + j] * 3, q = idx[t + (j + 1) % 3] * 3, u = pos[p + 2] - z, v = pos[q + 2] - z; if (u < 0 === v < 0) continue; const k = u / (u - v), X = pos[p] + (pos[q] - pos[p]) * k, Y = pos[p + 1] + (pos[q + 1] - pos[p + 1]) * k; o[0] = Math.max(o[0], X); o[1] = Math.min(o[1], X); o[2] = Math.min(o[2], Y); o[3] = Math.max(o[3], Y); g.push(X, Y); } if (g.length === 4) G.push(g); } return { x: o[0], c: o[0] - o[1], y: (o[2] + o[3]) / 2, t: o[3] - o[2], G }; };
+  const A = cut(zmax - 1), B = cut(zmax - 2); if (!(A.c > 0 && B.c > 0)) return tip;
+  const sec = [[], []]; for (let i = 0; i < 15; i++) { const X = A.x - A.c * Math.min(0.995, Math.max(0.005, (1 - Math.cos(i / 14 * Math.PI)) / 2)); let hi = -1e9, lo = 1e9; for (const [a, b, c, d] of A.G) { if ((a - X) * (c - X) > 0) continue; const y = Math.abs(c - a) < 1e-9 ? b : b + (d - b) * (X - a) / (c - a); hi = Math.max(hi, y); lo = Math.min(lo, y); } sec[0].push(hi > -1e8 ? (hi - A.y) / A.c : 0); sec[1].push(lo < 1e8 ? (lo - A.y) / A.c : 0); }
+  tip.root = { z: zmax - 1, x: A.x, c: A.c, y: A.y, sweep: B.x - A.x, dy: A.y - B.y, taper: B.c - A.c, tc: A.t / A.c, sec }; return tip;
 }
+
+/** what the fit has left of a winglet it folded away (js/aircraft/fit.js TIP_CUT, 737 MAX: a ridge 0.1 high on the last 0.2 of the wing), and the last 0.2 of the
+ *  A320neo family's wing (stretch.tipStub), go flat into the wing, where the sleeve of the device covers them: they showed as a white sliver under its bend */
+export function foldStub(pos, zone, nv, tip, xMin) {
+  const r = tip && tip.root; if (!r) return; const zf = tip.z - 0.2, d = zf - r.z, x0 = r.x - r.sweep * d - 0.02, x1 = x0 + 0.09 - r.c + r.taper * d, ym = r.y + r.dy * d, h = 0.3 * r.tc * r.c;
+  for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) <= zf || zone[i] !== 0 || pos[i * 3] <= xMin) continue; const x = (pos[i * 3] = Math.min(x0, Math.max(x1, pos[i * 3]))), f = (x0 - x) / (x0 - x1), k = h * Math.min(1, 0.1 + 4 * f * (1 - f)); pos[i * 3 + 1] = Math.min(ym + k, Math.max(ym - k, pos[i * 3 + 1])); pos[i * 3 + 2] = Math.sign(z) * zf; }
+}
+
+// the lenses of the landing lamps in the leading edge of the wing root (model units of the file, starboard; two a side on the 787), for the models that have them
+const LAND_LAMPS = { b77w: [[-27.42, -1.16, 3.93]], b788: [[-18.93, -1.10, 3.0], [-19.16, -1.09, 3.375]] };
 
 // exterior light positions from the model's own geometry (model units: x forward (nose 0), y up, z to the right):
 // navigation lights at the wing-tip leading edges, tail light at the tail cone, anti-collision beacons on the crown
-// and belly above/below the wing box
-function lightAnchors(pos, nv, mn, mx, R0) {
+// and belly above/below the wing box: in the middle of the model's own lamp, else BEACON_H off the skin on the centre line
+// (not off the lowest corner there: that was the tip of an antenna on the 777, 0.41 m under the belly)
+const BEACON_H = 0.12;
+export function lightAnchors(pos, nv, mn, mx, R0, mesh = null) {
   const zR = mx[2], zL = mn[2];
   let r = null, l = null, tail = null, top = null, bot = null;
   const L = mx[0] - mn[0], xw0 = mx[0] - 0.55 * L, xw1 = mx[0] - 0.3 * L;
@@ -315,7 +386,24 @@ function lightAnchors(pos, nv, mn, mx, R0) {
       if (x > xw0 && x < xw1) { if (!top || y > top[1]) top = [x, y, 0]; if (!bot || y < bot[1]) bot = [x, y, 0]; }
     }
   }
-  return r && l ? { navR: r, navL: l, tail, beaconTop: top, beaconBot: bot } : null;
+  return r && l ? { navR: r, navL: l, tail, beaconTop: seat(top, 1), beaconBot: seat(bot, -1) } : null;
+  function seat(a, up) {
+    if (!mesh) return a && [a[0], a[1] + up * BEACON_H, 0];
+    const { zone, idx, lamp } = mesh; let lo = 1e9, hi = -1e9, lx = 0, ln = 0;
+    for (let i = 0; i < nv; i++) if (lamp(i) && Math.abs(pos[i * 3 + 2]) < 0.25 && pos[i * 3 + 1] * up > 0.6 * R0 && pos[i * 3] > xw0 && pos[i * 3] < xw1) { const y = pos[i * 3 + 1]; lo = Math.min(lo, y); hi = Math.max(hi, y); lx += pos[i * 3]; ln++; }
+    const lamps = ln ? (lo + hi) / 2 : 0, x = ln ? lx / ln : a && a[1] * up > 0 ? a[0] : mx[0] - 0.42 * L; let best = null;    // (no corner of the crown or belly in the range: its middle)
+    for (const z of [0.001, 0.06, -0.06]) {
+      for (let i = 0; i < idx.length; i += 3) {
+        const A = idx[i] * 3, B = idx[i + 1] * 3, C = idx[i + 2] * 3; const x0 = Math.min(pos[A], pos[B], pos[C]), x1 = Math.max(pos[A], pos[B], pos[C]); if (x0 > x || x1 < x) continue;
+        const q = zone[idx[i]]; if ((q > 2.5 && q < 4.5) || (x1 - x0 < 0.25 && Math.max(Math.abs(pos[A + 2]), Math.abs(pos[B + 2]), Math.abs(pos[C + 2])) < 0.15)) continue;   // gear and its doors; antennas
+        const D = (pos[B + 2] - pos[C + 2]) * (pos[A] - pos[C]) + (pos[C] - pos[B]) * (pos[A + 2] - pos[C + 2]); if (Math.abs(D) < 1e-9) continue;
+        const u = ((pos[B + 2] - pos[C + 2]) * (x - pos[C]) + (pos[C] - pos[B]) * (z - pos[C + 2])) / D, v = ((pos[C + 2] - pos[A + 2]) * (x - pos[C]) + (pos[A] - pos[C]) * (z - pos[C + 2])) / D; if (u < -1e-3 || v < -1e-3 || u + v > 1.001) continue;
+        const y = u * pos[A + 1] + v * pos[B + 1] + (1 - u - v) * pos[C + 1]; if (y * up > 0 && (best == null || (y - best) * up > 0)) best = y;
+      }
+      if (best != null) return [x, ln && (lamps - best) * up > 0 ? lamps : best + up * BEACON_H, 0];   // (a lamp inside the body is none)
+    }
+    return a && [a[0], a[1] + up * BEACON_H, 0];
+  }
 }
 async function sourceBytes(src) {
   if (typeof src === 'function') src = await src();
@@ -399,43 +487,51 @@ export function drawFlag(ctx, kind, x, y, h, mirror) {
 // §7 / engine_closeout.md §4): row height `row` px (default ROW), the font and the draw list of both rows (port on top: nose
 // on the left, the flag aft of the text unless flagFirst; starboard below: order reversed, flag mirrored). measure(font,
 // text) -> width px (a 2-D context's measureText); maxW: when the layout would be wider, everything is scaled down to fit
-// (RegAtlas slots). -> { font, px, w, h, aspect, ops: [{ op: 'flag', kind, x, y, h, mirror } | { op: 'text', text, x, y }] }
+// (RegAtlas slots). ink: colour of the letters (black = inked by the shader); fleet: the airline's own number, FLEET_CAP of the row
+// tall in a field FLEET_W rows wide at the right end, for a second place on the body (uReg2). -> { font, px, w, h, aspect, ops: [{ op: 'flag', kind, x, y, h, mirror } | { op: 'text', text, x, y }] }
 // (coordinates relative to the layout's top-left corner; text y is the alphabetic baseline). drawRegistration draws it.
-export function registrationLayout(reg, flag = null, flagFirst = false, { row = ROW, maxW = Infinity, measure } = {}) {
-  const fontOf = (px) => `bold ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+export const FLEET_W = 1.5, FLEET_CAP = 0.5;
+export function registrationLayout(reg, flag = null, flagFirst = false, { row = ROW, maxW = Infinity, measure, ink = '#000000', style = 'bold', fleet = null } = {}) {
+  const fontOf = (px, st = style) => `${st} ${px}px Helvetica, Arial, "Liberation Sans", sans-serif`;
   let px = Math.round(row * CAP / 0.72), font = fontOf(px);
   let tw = Math.ceil(measure(font, reg)), fh = row * CAP, fw = flag ? fh * 1.9 : 0, gap = flag ? row * 0.35 : 0;
-  let W = Math.ceil(tw + fw + gap + 8);
+  let W = Math.ceil(tw + fw + gap + 8); if (fleet) maxW -= FLEET_W * row;
   if (W > maxW) { const k = maxW / W; px = Math.floor(px * k); fh *= k; fw *= k; gap *= k; font = fontOf(px); tw = Math.ceil(measure(font, reg)); W = Math.ceil(tw + fw + gap + 8); }
   const flagW = flag ? fh * (flag === 'MX' ? 7 / 4 : 19 / 10) : 0; const ops = [];
   const line = (y0, flagLeft, mirror) => {
     let x = 4; const base = y0 + row * (0.5 + CAP / 2);
     if (flag && flagLeft) { ops.push({ op: 'flag', kind: flag, x, y: base - fh, h: fh, mirror }); x += flagW + gap; }
-    ops.push({ op: 'text', text: reg, x, y: base }); x += tw + gap;
+    ops.push({ op: 'text', text: reg, x, y: base, ink }); x += tw + gap;
     if (flag && !flagLeft) ops.push({ op: 'flag', kind: flag, x, y: base - fh, h: fh, mirror });
   };
   line(0, flagFirst, false); line(row, !flagFirst, true);
-  return { font, px, w: W, h: 2 * row, aspect: W / row, ops };
+  let w = W;
+  if (fleet) {      // (centred in its field, both rows)
+    const q = Math.round(row * FLEET_CAP / 0.72), k = Math.min(1, (FLEET_W * row - 6) / measure(fontOf(q, 'bold'), fleet)), f = fontOf(Math.floor(q * k), 'bold'), t = measure(f, fleet);
+    for (const y0 of [0, row]) ops.push({ op: 'text', text: fleet, x: W + (FLEET_W * row - t) / 2, y: y0 + row * (0.5 + FLEET_CAP / 2), ink, font: f });
+    w = Math.ceil(W + FLEET_W * row);
+  }
+  return { font, px, w, h: 2 * row, aspect: W / row, main: W / w, ops };
 }
 export function drawRegistration(ctx, L, x0 = 0, y0 = 0) {
   ctx.font = L.font; ctx.textBaseline = 'alphabetic';
   for (const o of L.ops) {
     if (o.op === 'flag') drawFlag(ctx, o.kind, x0 + o.x, y0 + o.y, o.h, o.mirror);
-    else { ctx.fillStyle = '#000000'; ctx.fillText(o.text, x0 + o.x, y0 + o.y); }
+    else { ctx.font = o.font || L.font; ctx.fillStyle = o.ink || '#000000'; ctx.fillText(o.text, x0 + o.x, y0 + o.y); }
   }
 }
-export function registrationTexture(reg, flag = null, flagFirst = false) {
-  const key = reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0);
+export function registrationTexture(reg, flag = null, flagFirst = false, ink = undefined, fleet = null, style = undefined) {
+  const key = reg + '|' + (flag || '') + '|' + (flagFirst ? 1 : 0) + '|' + (ink || '') + '|' + (fleet || '') + '|' + (style || '');
   if (regCache.has(key)) return regCache.get(key);
   let out = null;
   try {
     const mk = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
     const m = mk(8, 8).getContext('2d'); const measure = (font, text) => { m.font = font; return m.measureText(text).width; };
-    const L = registrationLayout(reg, flag, flagFirst, { measure });
+    const L = registrationLayout(reg, flag, flagFirst, { measure, ink, fleet, style });
     const cv = mk(L.w, L.h), ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, L.w, L.h);
     drawRegistration(ctx, L);           // port side: nose on the left, the image runs nose -> tail; starboard: nose on the right (the shader flips u)
-    out = { ...srgbTexture(cv), aspect: L.aspect };
+    out = { ...srgbTexture(cv), aspect: L.aspect, main: L.main };
   } catch (e) { out = null; }
   regCache.set(key, out);
   return out;

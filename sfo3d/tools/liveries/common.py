@@ -197,7 +197,7 @@ def apply_stretch(P, Z, st):
     forward body (no doubled skin, no doubled windows)."""
     P = np.array(P, float, copy=True)
     if not st: return P
-    W, F = st.get('wing'), st.get('fin')
+    W, F, L0 = st.get('wing'), st.get('fin'), -float(P[:, 0].min())
     if st.get('tipCut'):                                      # the model's own winglet folded away (js/live/models.js)
         c = st['tipCut']; m = (np.abs(P[:, 2]) > c['z0']) & (P[:, 1] > c['y0'])
         P[m, 1] = c['yTo']; P[m, 2] = np.sign(P[m, 2]) * np.minimum(np.abs(P[m, 2]), c['zTo'])
@@ -241,13 +241,19 @@ def apply_stretch(P, Z, st):
         q = st['noseExt']; m = (np.asarray(Z) == 3) & (P[:, 0] > q['xMin']) & (P[:, 1] < q['yTop'])
         P[m, 1] -= q['e'] * np.minimum(1.0, (q['yTop'] - P[m, 1]) / (q['yTop'] - q['yBot']))
     if st.get('gearUp'):                                      # oleo compression of the model's own gear (zone 3)
-        P[np.asarray(Z) == 3, 1] += st['gearUp']
+        P[(np.asarray(Z) == 3) & ~((abs(L0 - 64.4303) < 0.01) & (np.abs(P[:, 2]) > 3.9) & (P[:, 0] > -27)), 1] += st['gearUp']   # (js/aircraft/stretch.js notGear)
     if st.get('cut1') is not None:
         x = P[:, 0].copy(); dx = np.zeros(len(x))
         # engines / pylons (zones 2, 7) inside a removed section move rigidly with the wing
         # (js/aircraft/stretch.js rigidShift; close-out round 3 fix round 2: the 737-600's forward removal crushed the nacelles)
         rig = np.isin(np.asarray(Z), (2, 7)) if Z is not None else None
+        # the wing outboard of the fuselage does not take part in the aft plug (js/aircraft/stretch.js wingAft)
+        A = st.get('wingAft'); wing = (x >= A['xMin']) & (np.abs(P[:, 2]) > A['z0']) if A else np.zeros(len(x), bool)
+        if A and A.get('root'):                               # the wing's inner end inside z0 (js/aircraft/stretch.js WING_AFT.root)
+            r = A['root']; wing |= (x >= r['xMin']) & (np.abs(P[:, 2]) > r['z0']) & (P[:, 1] > r['y0']) & (P[:, 1] < r['y1'])
+        if rig is not None: wing &= ~rig
         for c, d, bl in ((st['cut1'], st['d1'], 0.0), (st['cut2'], st['d2'], st.get('bl2') or 0.0)):
+            before = dx.copy()
             if d >= 0: dx[x < c] -= d                         # plug: everything aft of the station moves aft
             else:                                             # negative plug: [c + d - bl, c) compressed onto [c - bl, c)
                 D = -d
@@ -256,6 +262,7 @@ def apply_stretch(P, Z, st):
                 if rig is not None: dx[q & rig] += D; q = q & ~rig
                 t = (c - x[q]) / (D + bl)
                 dx[q] += (c - t * bl) - x[q]
+            if c == st['cut2']: dx[wing] = before[wing]
         P[:, 0] = x + dx
     return P
 

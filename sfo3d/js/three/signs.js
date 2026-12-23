@@ -5,10 +5,11 @@
 // (stand ID, VDGS and bridge gate numbers). Those modules emit quads that point into a Canvas2D bitmap atlas; each
 // quad's UV rectangle identifies its face (kind + text) in the atlas map, and here the face is rebuilt as a background
 // panel (colour, border) plus MSDF glyph quads, so the text is sharp at any distance.
-// Face styles follow js/live/signs.js makeAtlas: mand/paint red #b3120f, gate #10151c, others #0b0b0b; loc text and
-// border #f4c21b, VDGS text #ffb020 (monospace), others #f2f2f2; 70 px text on 96 px faces, 150 px on 190 px paint faces.
+// Face styles follow js/live/signs.js makeAtlas: mand/paint red #b3120f, gate #10151c, others #0b0b0b; loc/ploc text and
+// border #f4c21b, VDGS text #ffb020 (monospace), others #f2f2f2; 70 px text on 96 px faces. Signs painted on the pavement
+// (paint, ploc): text stretched to the box less its margin.
 import { THREE, TSL } from './lib.js';
-import { makeAtlas, signFaces } from '../live/signs.js';
+import { makeAtlas, signFaces, PAINTED } from '../live/signs.js';
 import { facingNormalView } from './tsl/common.js';
 import { disposeRecord } from './convert.js';
 const { Fn, attribute, vec2, vec3, vec4, float, texture, max, min, mix, smoothstep, clamp, fwidth, abs, length, select, step, uniform } = TSL;
@@ -16,7 +17,8 @@ const { Fn, attribute, vec2, vec3, vec4, float, texture, max, min, mix, smoothst
 const hex = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }; // THREE.Color(hex) converts sRGB -> linear
 const STYLE = {
   mand: { bg: hex('#b3120f'), fg: hex('#f2f2f2'), font: 'sans', px: 70, h: 96 },
-  paint: { bg: hex('#b3120f'), fg: hex('#f2f2f2'), font: 'sans', px: 150, h: 190, border: [0, 10], bc: hex('#e8b51c') },
+  paint: { bg: hex('#b3120f'), fg: hex('#f2f2f2'), font: 'sans', h: PAINTED.h, margin: PAINTED.margin },
+  ploc: { bg: hex('#0b0b0b'), fg: hex('#f4c21b'), font: 'sans', h: PAINTED.h, margin: PAINTED.margin, border: [0, PAINTED.border], bc: hex('#f4c21b') },
   loc: { bg: hex('#0b0b0b'), fg: hex('#f4c21b'), font: 'sans', px: 70, h: 96, border: [4, 10], bc: hex('#f4c21b') },
   drs: { bg: hex('#0b0b0b'), fg: hex('#f2f2f2'), font: 'sans', px: 70, h: 96 },
   gate: { bg: hex('#10151c'), fg: hex('#f2f2f2'), font: 'sans', px: 70, h: 96 },
@@ -61,22 +63,32 @@ export class SignBuilder {
     { const B = this.bg; const b = B.pos.length / 3; const corners = [[0, H], [W, H], [W, 0], [0, 0]];
       for (const [x, y] of corners) { const p = at(x, y, 0); B.pos.push(...p); B.nrm.push(...n); B.col.push(...st.bg, lit); B.fuv.push(x, y); B.fdim.push(W, H, st.border ? st.border[0] : -1, st.border ? st.border[1] : -1); B.bcol.push(...(st.bc || [0, 0, 0])); }
       B.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-    // glyphs: centred at (W/2, H/2 + 3) like makeAtlas fillText with textBaseline 'middle'; condensed to fit W - 44
-    const F = this.font.meta.fonts[st.font]; const px = st.px; const text = face.text;
+    // glyphs: centred at (W/2, H/2 + 3) like makeAtlas fillText with textBaseline 'middle'; condensed to fit W - 44.
+    // Painted on the pavement: the ink of the text fills the face less the margin, both ways
+    const F = this.font.meta.fonts[st.font]; const text = face.text;
     const glyphOf = (ch) => F.glyphs[ch] || (ch === ' ' ? { advance: st.font === 'mono' ? 0.6 : 0.278 } : F.glyphs['?']); // space: advance only (Liberation metrics)
     let adv = 0; for (const ch of text) adv += glyphOf(ch).advance;
-    const natural = adv * px, avail = Math.max(1, W - (face.kind === 'paint' ? 60 : 44));
-    const sx = natural > avail ? avail / natural : 1;
-    let x = W / 2 - natural * sx / 2; const base = H / 2 + 3 + F.capHeight * px / 2;
+    let px = st.px, sx = 1, x = 0, base = 0, bold = [0];
+    if (st.margin) {
+      const cell = (this.font.meta.distanceRange + 0.5) / this.font.meta.size; // rim of a glyph's cell round its ink, em (msdf_atlas.py)
+      let lo = 1e9, hi = -1e9, bot = 1e9, top = -1e9, a = 0; for (const ch of text) { const g = glyphOf(ch); if (g.plane) { lo = Math.min(lo, a + g.plane[0] + cell); hi = Math.max(hi, a + g.plane[2] - cell); bot = Math.min(bot, g.plane[1] + cell); top = Math.max(top, g.plane[3] - cell); } a += g.advance; }
+      const b = 0.035 * PAINTED.perM; bold = [-b, b]; // upright strokes 7 cm wider: 1.3 of 20 grid cells in the FAA letters
+      px = (H - 2 * st.margin) / (top - bot); sx = (W - 2 * st.margin - 2 * b) / ((hi - lo) * px); x = st.margin + b - lo * px * sx; base = H - st.margin + bot * px;
+    } else {
+      const natural = adv * px, avail = Math.max(1, W - 44); if (natural > avail) sx = avail / natural;
+      x = W / 2 - natural * sx / 2; base = H / 2 + 3 + F.capHeight * px / 2;
+    }
     const A = this.font.meta.atlas; const G = this.gl; const lift = painted ? 0.004 : 0.006;
     for (const ch of text) {
       const g = glyphOf(ch);
       if (g.atlas) {
         const [l, bo, rr, t] = g.plane; const [ax, ay, aw, ah] = g.atlas;
-        const x0 = x + l * px * sx, x1 = x + rr * px * sx, y0 = base - t * px, y1 = base - bo * px;
-        const b = G.pos.length / 3;
-        for (const [xx, yy, uu, vv] of [[x0, y1, ax, ay + ah], [x1, y1, ax + aw, ay + ah], [x1, y0, ax + aw, ay], [x0, y0, ax, ay]]) { G.pos.push(...at(xx, yy, lift)); G.nrm.push(...n); G.uv.push(uu / A.width, vv / A.height); G.col.push(...st.fg, lit); }
-        G.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+        for (const o of bold) {
+          const x0 = x + l * px * sx + o, x1 = x + rr * px * sx + o, y0 = base - t * px, y1 = base - bo * px;
+          const b = G.pos.length / 3;
+          for (const [xx, yy, uu, vv] of [[x0, y1, ax, ay + ah], [x1, y1, ax + aw, ay + ah], [x1, y0, ax + aw, ay], [x0, y0, ax, ay]]) { G.pos.push(...at(xx, yy, lift)); G.nrm.push(...n); G.uv.push(uu / A.width, vv / A.height); G.col.push(...st.fg, lit); }
+          G.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+        }
       }
       x += g.advance * px * sx;
     }

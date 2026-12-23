@@ -1,11 +1,13 @@
 // Airfield guidance signs (lit panels) and surface-painted holding position signs.
 //   Runway holding position (mandatory) signs: white inscription on red, e.g. "10R-28L" (left runway end first as seen
 //   by the pilot), with an outboard taxiway location sign (yellow on black, yellow border). Painted holding position
-//   signs on the pavement before each hold line. Runway distance-remaining signs (white numerals on black) every 1,000 ft.
+//   signs on the pavement before the hold lines, with the taxiway box on their outer side: place, size and text of every
+//   box from data/sfo_holdsigns.js (measured on NAIP 2024). Runway distance-remaining signs (white numerals on black) every 1,000 ft.
 import { gl, Mesh } from '../gl.js';
 import { GROUND_Y } from '../geo.js';
 import { AIRPORT } from '../../data/sfo_airport.js';
 import { DETAILS } from '../../data/sfo_details.js';
+import { SFO_HOLDSIGNS } from '../../data/sfo_holdsigns.js';
 
 // Movement surfaces = the SFO Museum taxiway and runway polygons (data/sfo_airport.js). Review round 3 (2-D audit of the
 // app: 25 signs stood 0.1-17 m inside taxiway / runway polygons, where wings and engines pass): every sign is placed
@@ -75,15 +77,18 @@ void main(){
 }`;
 
 // ---------------------------------------------------------------- texture atlas of sign faces
-export function makeAtlas(faces) { // faces: [{key, kind: 'mand'|'loc'|'drs'|'paint'|'gate'|'vdgs', text}]
+// Signs painted on the pavement ('paint' white on red, 'ploc' yellow on black): letters as tall as the box less a margin of 15 in and
+// condensed to its width - so the horizontal strokes are the heavy ones, as in FAA AC 150/5340-1M, appendix B (js/three/signs.js does the same)
+export const PAINTED = { h: 190, perM: 190 / 3.93, margin: 0.38 * 190 / 3.93, border: 0.152 * 190 / 3.93 }; // face height in atlas px, px per metre
+const isPainted = (k) => k === 'paint' || k === 'ploc';
+export function makeAtlas(faces) { // faces: [{key, kind: 'mand'|'loc'|'drs'|'paint'|'ploc'|'gate'|'vdgs', text, m: width in metres (painted)}]
   const Hf = 96, pad = 4, Wmax = 2048;
   const cv = document.createElement('canvas'); const cx = cv.getContext('2d');
   const font = (px, kind) => kind === 'vdgs' ? `bold ${px}px "Courier New", ui-monospace, monospace` : `bold ${px}px "Arial Narrow", Arial, Helvetica, sans-serif`;
   const place = []; let x = pad, y = pad, rowH = 0;
   for (const f of faces) {
-    cx.font = font(f.kind === 'paint' ? 150 : 70, f.kind);
-    const tw = cx.measureText(f.text).width;
-    const w = Math.ceil(f.kind === 'paint' ? tw + 60 : tw + 44), h = f.kind === 'paint' ? 190 : Hf;
+    cx.font = font(70, f.kind);
+    const w = Math.ceil(isPainted(f.kind) ? f.m * PAINTED.perM : cx.measureText(f.text).width + 44), h = isPainted(f.kind) ? PAINTED.h : Hf;
     if (x + w + pad > Wmax) { x = pad; y += rowH + pad; rowH = 0; }
     place.push({ ...f, x, y, w, h }); x += w + pad; rowH = Math.max(rowH, h);
   }
@@ -91,11 +96,16 @@ export function makeAtlas(faces) { // faces: [{key, kind: 'mand'|'loc'|'drs'|'pa
   cv.width = Wmax; cv.height = Ht;
   cx.textAlign = 'center'; cx.textBaseline = 'middle';
   for (const f of place) {
-    const bg = f.kind === 'mand' || f.kind === 'paint' ? '#b3120f' : f.kind === 'gate' ? '#10151c' : '#0b0b0b', fg = f.kind === 'loc' ? '#f4c21b' : f.kind === 'vdgs' ? '#ffb020' : '#f2f2f2';
+    const bg = f.kind === 'mand' || f.kind === 'paint' ? '#b3120f' : f.kind === 'gate' ? '#10151c' : '#0b0b0b', fg = f.kind === 'loc' || f.kind === 'ploc' ? '#f4c21b' : f.kind === 'vdgs' ? '#ffb020' : '#f2f2f2';
     cx.fillStyle = bg; cx.fillRect(f.x, f.y, f.w, f.h);
     if (f.kind === 'loc') { cx.strokeStyle = '#f4c21b'; cx.lineWidth = 6; cx.strokeRect(f.x + 7, f.y + 7, f.w - 14, f.h - 14); }
-    if (f.kind === 'paint') { cx.strokeStyle = '#e8b51c'; cx.lineWidth = 10; cx.strokeRect(f.x + 5, f.y + 5, f.w - 10, f.h - 10); }
-    cx.fillStyle = fg; cx.font = font(f.kind === 'paint' ? 150 : 70, f.kind);
+    if (f.kind === 'ploc') { const b = PAINTED.border; cx.strokeStyle = fg; cx.lineWidth = b; cx.strokeRect(f.x + b / 2, f.y + b / 2, f.w - b, f.h - b); }
+    cx.fillStyle = fg; cx.font = font(isPainted(f.kind) ? 150 : 70, f.kind);
+    if (isPainted(f.kind)) {
+      cx.save(); cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; const t = cx.measureText(f.text), g = PAINTED.margin; // ink box -> box less the margin
+      cx.translate(f.x + g, f.y + f.h - g); cx.scale((f.w - 2 * g) / (t.actualBoundingBoxLeft + t.actualBoundingBoxRight), (f.h - 2 * g) / (t.actualBoundingBoxAscent + t.actualBoundingBoxDescent));
+      cx.fillText(f.text, t.actualBoundingBoxLeft, -t.actualBoundingBoxDescent); cx.restore(); continue;
+    }
     if (f.kind === 'vdgs') { cx.shadowColor = '#ff9a00'; cx.shadowBlur = 10; }
     cx.fillText(f.text, f.x + f.w / 2, f.y + f.h / 2 + 3); cx.shadowBlur = 0;
   }
@@ -148,9 +158,11 @@ function panel(g, c, f, faceH, r, backR, y0 = GROUND_Y + 0.45) {
 
 // the faces of the airfield sign atlas, in atlas order (close-out round 3, env-15: exported so js/three/signs.js builds
 // the same atlas layout from this one list instead of a replica)
+const PAINT_KIND = { rwy: 'paint', twy: 'ploc' };
 export function signFaces(details) {
-  const faces = new Map(); const add = (kind, text) => { const key = kind + ':' + text; if (!faces.has(key)) faces.set(key, { key, kind, text }); return key; };
-  for (const h of details.holds || []) { add('mand', h.text); add('paint', h.text); const loc = locName(h.twy); if (loc) add('loc', loc); }
+  const faces = new Map(); const add = (kind, text, m) => { const key = kind + ':' + text; if (!faces.has(key)) faces.set(key, { key, kind, text, m }); return key; };
+  for (const h of details.holds || []) { add('mand', h.text); const loc = locName(h.twy); if (loc) add('loc', loc); }
+  for (const b of SFO_HOLDSIGNS.boxes) add(PAINT_KIND[b.kind], b.text, b.w);
   for (let k = 1; k <= 12; k++) add('drs', String(k));
   return [...faces.values()];
 }
@@ -178,17 +190,12 @@ export function buildSigns(details, runways) {
       const w = panel(g, base, f, faceH, mand, null);
       if (loc) { const c2 = [base[0] + side[0] * (w / 2 + wl / 2 + 0.25), base[1] + side[1] * (w / 2 + wl / 2 + 0.25)]; panel(g, c2, f, faceH, loc, null); }
     }
-    // painted holding position signs on the pavement, on the holding side; text reads toward the runway
-    const r = A.map['paint:' + h.text]; const Lr = 3.6; // 12 ft deep (along travel)
-    if (h.kind === 'ils') continue; // ILS holds: mandatory "ILS" signs only, no painted surface sign
-    const halves = h.w > 10.7 ? [-1, 1] : [0];
-    for (const s of halves) {
-      const across = Math.min(h.w / (halves.length === 2 ? 2 : 1) - 1.2, Lr * r.aspect);
-      const c = [h.p[0] - u[0] * (4.5 + Lr / 2) + right[0] * s * (h.w / 4), h.p[1] - u[1] * (4.5 + Lr / 2) + right[1] * s * (h.w / 4)];
-      const y = GROUND_Y + 0.035; const hw = across / 2, hl = Lr / 2;
-      const P = (a, b) => [c[0] + right[0] * a + u[0] * b, y, c[1] + right[1] * a + u[1] * b];
-      gp.quad(P(-hw, -hl), P(hw, -hl), P(hw, hl), P(-hw, hl), [0, 1, 0], [r.u0, r.v1, r.u1, r.v1, r.u1, r.v0, r.u0, r.v0], 2);
-    }
+  }
+  // signs painted on the pavement before the hold lines, on the holding side; text reads toward the runway
+  for (const b of SFO_HOLDSIGNS.boxes) {
+    const r = A.map[PAINT_KIND[b.kind] + ':' + b.text]; const u = b.u, right = [-u[1], u[0]]; const y = GROUND_Y + 0.035, hw = b.w / 2, hl = b.d / 2;
+    const P = (a, l) => [b.c[0] + right[0] * a + u[0] * l, y, b.c[1] + right[1] * a + u[1] * l];
+    gp.quad(P(-hw, -hl), P(hw, -hl), P(hw, hl), P(-hw, hl), [0, 1, 0], [r.u0, r.v1, r.u1, r.v1, r.u1, r.v0, r.u0, r.v0], 2);
   }
   // distance remaining signs, both faces, 1,000 ft apart, 55 m from the centreline on one side
   for (const Rw of runways) {

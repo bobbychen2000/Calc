@@ -8,7 +8,7 @@
 //     at:         height of the highest road surface over (x, z), -Infinity without one (floor of js/world/terrain.js floorAt)
 // A surface lies at least CLEAR above the drawn terrain triangles. Of two surfaces at one level the senior class lies a few mm higher.
 const CLEAR = 0.07, EDGE_UP = 0.3, RANK_DY = 0.012, CELL = 40;
-const F_BRIDGE = 1, F_OBS = 2, F_LCOV = 4, F_RCOV = 8, F_LBAR = 16, F_RBAR = 32, F_STREET = 64;
+const F_BRIDGE = 1, F_OBS = 2, F_LCOV = 4, F_RCOV = 8, F_LBAR = 16, F_RBAR = 32, F_STREET = 64, F_TOE = 128;   // F_TOE: the slope behind the open end of a street, all of it under the ground
 const BAR_H = 0.91, BAR_W = 0.4;   // concrete barrier: 36 in (Caltrans type 60 median / 836 bridge rail class)
 const CONC = [0.44, 0.43, 0.40, 1], SOFF = [0.36, 0.355, 0.335, 1], ROUGH = [0.92, 0, 0, 0], LEG_R = [0.9, 0, 0, 0], ASPH = [0.13, 0.13, 0.132, 1], PCC = [0.27, 0.262, 0.245, 1];
 
@@ -33,6 +33,7 @@ export function buildRoads(file, terrain, opts = {}) {
   let lifted = 0, lift1 = 0, liftMax = 0;
   for (let w = 0; w < NW; w++) { const o = W[w * C], n = W[w * C + 1], rk = W[w * C + 3];
     for (let i = o; i < o + n; i++) { y[i] -= RANK_DY * rk; const wl = sb[i * 4] / 10, wr = sb[i * 4 + 1] / 10; let up = 0;
+      if (sb[i * 4 + 2] & F_TOE) { for (const u of [-wl, -wl * 0.5, 0, wr * 0.5, wr]) y[i] = Math.min(y[i], terrain.meshY(x[i] + nx[i] * u, z[i] + nz[i] * u) - 0.1 - tl(i) * u); continue; }   // never lifted, always under the ground
       // the middle half of the carriageway stays above the drawn ground; an edge that touches a cutting or an abutment slope lifts the whole
       // section by at most EDGE_UP (the toe of the slope then covers the shoulder)
       for (const u of [-wl - 0.2, -wl * 0.5, 0, wr * 0.5, wr + 0.2]) { let d = terrain.meshY(x[i] + nx[i] * u, z[i] + nz[i] * u) + CLEAR - RANK_DY * rk * 0.5 - (y[i] + tl(i) * u); if (u < -wl || u > wr) d = Math.min(d, EDGE_UP); if (d > up) up = d; }
@@ -108,6 +109,6 @@ export function buildRoads(file, terrain, opts = {}) {
 // js/three/roads.js (prog 'road'), the WebGL2 renderer with the object program (no lane lines)
 export function roadItems(terrain, Mesh, three) {
   if (!terrain.data || !terrain.data.roads) return [];
-  const B = buildRoads(terrain.data.roads, terrain, { legacy: !three }); terrain.decks = { at: B.at }; terrain.roadStats = B.stats; const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const B = buildRoads(terrain.data.roads, terrain, { legacy: !three }); terrain.decks = { at: B.at }; terrain.roadStats = B.stats; terrain.roadRaw = B.raw; const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   return [...B.ribbons.map(d => ({ mesh: new Mesh(d), prog: three ? 'road' : 'obj', model: I4, bbox: d.bbox, castShadow: false, polyOffset: [-1, -2], uniforms: { uEmissiveBoost: 1 }, road: 1 })), ...B.structures.map(d => ({ mesh: new Mesh(d), prog: 'obj', model: I4, bbox: d.bbox, castShadow: true, uniforms: { uEmissiveBoost: 1 }, road: 2 }))];
 }

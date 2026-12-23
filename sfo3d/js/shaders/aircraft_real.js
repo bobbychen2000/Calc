@@ -15,23 +15,15 @@ export const ACR_VS = `
 #include <vout>
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in vec4 aCol; layout(location=4) in vec4 aExtra;
 uniform mat4 uModel; uniform mat4 uPrevModel; uniform float uGearUp;
-uniform float uGearT; uniform vec4 uGearRig; uniform vec4 uGearB; // own-gear retraction (js/live/models.js gearLegs / gearPivots; js/three/aircraft.js has the same)
+uniform float uGearOn; uniform vec4 uGearM[120]; // the moving gear parts (js/aircraft/gearrig.js: number in the fraction of extra.x), three rows each; js/three/aircraft.js has the same
 out vec3 vWP; out vec3 vN; out vec2 vUV; out vec3 vLP; out vec3 vLN; flat out vec4 vMat; flat out vec4 vMat2;
-vec2 rot2(vec2 d, float a) { float c = cos(a), s = sin(a); return vec2(c * d.x - s * d.y, s * d.x + c * d.y); }
 void main(){
   int zone = int(aExtra.x + 0.5); int leg = int((aExtra.x - float(zone)) * 20.0 + 0.5);
   vec3 p = aPos; vec3 n = aNrm;
   bool gz = zone == 3 || zone == 4;
-  if (gz && uGearT > 0.0005) {
-    if (leg == 1) { float a = uGearT * uGearB.x; p.xy = rot2(p.xy - uGearRig.xy, a) + uGearRig.xy; n.xy = rot2(n.xy, a); }  // nose: forward about z
-    else if (leg == 2 || leg == 3) {  // mains: inboard about x through the strut top
-      float sg = leg == 3 ? 1.0 : -1.0; float a = uGearT * uGearB.y * sg; vec2 q = vec2(uGearRig.z, uGearRig.w * sg);
-      p.yz = rot2(p.yz - q, a) + q; n.yz = rot2(n.yz, a);
-    } else if (leg == 5 || leg == 6) p = vec3(0.0);  // braces fold away during the swing
-    else if (leg == 7 || leg == 8) {  // belly doors: open 80 deg about the outboard hinge during 0-0.2, close over 0.8-1
-      float sg = leg == 8 ? -1.0 : 1.0; float a = smoothstep(0.0, 0.2, uGearT) * (1.0 - smoothstep(0.8, 1.0, uGearT)) * 1.396 * sg;
-      vec2 q = vec2(uGearB.z, -uGearB.w * sg); p.yz = rot2(p.yz - q, a) + q; n.yz = rot2(n.yz, a);
-    }
+  if (gz && uGearOn > 0.5) {
+    int c = (int((aExtra.x - float(zone)) * 2000.0 + 0.5) % 100) * 3; vec4 A = uGearM[c], B = uGearM[c + 1], C = uGearM[c + 2], q = vec4(p, 1.0);
+    p = vec3(dot(A, q), dot(B, q), dot(C, q)); n = vec3(dot(A.xyz, n), dot(B.xyz, n), dot(C.xyz, n));
   }
   if (uGearUp > 0.5 && gz && leg != 4 && leg != 7 && leg != 8) p = vec3(0.0); // retracted gear & open doors collapse away
   vec4 wp = uModel * vec4(p, 1.0);
@@ -52,7 +44,7 @@ uniform float uBellyLine; uniform float uTailStyle; uniform float uDirt; uniform
 uniform vec4 uFus;   // R, Rz, tailX, length (model units)
 uniform float uLights; // 1 = landing/taxi lights on (lens glow)
 uniform float uSel;    // selection highlight
-uniform sampler2D uRegTex; uniform vec4 uReg; uniform float uRegOn; // registration decal (see header)
+uniform sampler2D uRegTex; uniform vec4 uReg; uniform vec4 uReg2; uniform float uRegMain; uniform float uRegOn; // registration decal (see header)
 vec3 glassRefl(vec3 Ng, vec3 V, float sh, float F0, out float F){
   float NoV = clamp(dot(Ng, V), 1e-3, 1.0);
   F = F0 + (1.0 - F0) * pow(1.0 - NoV, 5.0);
@@ -120,10 +112,12 @@ void main(){
   if (uNoCabin > 0.5 && winA0 > 0.01) albedo = mix(albedo, uLivTop, winA0);   // freighter: window texels in the body colour
   if (uRegOn > 0.5 && kind == 0 && zone == 0 && !plug && winA < 0.5 && abs(vLN.z) > 0.45) {
     float st = -vLP.x; bool stb = vLP.z > 0.0;
-    float u = (st - uReg.x) / uReg.y; if (stb) u = 1.0 - u;
-    float v = (uReg.z + 0.5 * uReg.w - vLP.y) / uReg.w;
+    vec4 rr = uReg; float ua = 0.0, ub = uRegMain;              // the registration; or the fleet number, at the right end of the texture
+    if (uReg2.y > 0.0 && st > uReg2.x && st < uReg2.x + uReg2.y && abs(vLP.y - uReg2.z) < 0.5 * uReg2.w) { rr = uReg2; ua = uRegMain; ub = 1.0; }
+    float u = (st - rr.x) / rr.y; if (stb) u = 1.0 - u;
+    float v = (rr.z + 0.5 * rr.w - vLP.y) / rr.w;
     if (u > 0.0 && u < 1.0 && v > 0.0 && v < 1.0) {
-      vec4 r = texture(uRegTex, vec2(u, (v + (stb ? 1.0 : 0.0)) * 0.5));
+      vec4 r = texture(uRegTex, vec2(mix(ua, ub, u), (v + (stb ? 1.0 : 0.0)) * 0.5));
       if (r.a > 0.004) {
         vec3 c = r.rgb;                                    // straight (not premultiplied) alpha
         bool ink = max(c.r, max(c.g, c.b)) < 0.03;

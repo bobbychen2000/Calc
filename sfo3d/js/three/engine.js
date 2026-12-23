@@ -158,15 +158,16 @@ export function agxLook(color, look) {
 // interleaved gradient noise of the pixel position only: a fixed per-pixel pattern that TRAA cannot average, seen as a
 // mottle wherever the shadow test is partial, e.g. fuselage sides at grazing sun and wing shadows; round-2 renders).
 // Same taps, the noise offset by 5.588238 px per frame (Jimenez 2014, the temporal IGN offset), frame index mod 64.
+// material.shadowTaps: more of them where all that is seen lies in the soft edge of a shadow (the pilots, js/three/deck.js).
 const shadowFrame = uniform(0);
-const pcfTemporal = Fn(({ depthTexture, shadowCoord, shadow, depthLayer }) => {
+const pcfTemporal = Fn(({ depthTexture, shadowCoord, shadow, depthLayer }, builder) => {
   const cmp = (uv) => { let d = TSL.texture(depthTexture, uv); if (depthTexture.isArrayTexture) d = d.depth(depthLayer); return d.compare(shadowCoord.z); };
   const mapSize = TSL.reference('mapSize', 'vec2', shadow).setGroup(TSL.renderGroup);
   const radius = TSL.reference('radius', 'float', shadow).setGroup(TSL.renderGroup);
   const rs = radius.div(mapSize.x);
   const phi = TSL.interleavedGradientNoise(screenCoordinate.xy.add(shadowFrame.mul(5.588238))).mul(6.28318530718);
-  let acc = null; for (let i = 0; i < 5; i++) { const c = cmp(shadowCoord.xy.add(TSL.vogelDiskSample(i, 5, phi).mul(rs))); acc = acc ? acc.add(c) : c; }
-  return acc.mul(1 / 5);
+  const n = builder.material?.shadowTaps || 5; let acc = null; for (let i = 0; i < n; i++) { const c = cmp(shadowCoord.xy.add(TSL.vogelDiskSample(i, n, phi).mul(rs))); acc = acc ? acc.add(c) : c; }
+  return acc.mul(1 / n);
 });
 class CSM3 extends THREE.CSMShadowNode {
   // never disposed (review round 3): Engine.setSun switches sun.castShadow at the horizon, and three r186
@@ -411,7 +412,7 @@ export class Engine {
     const r = c.shadowSplits || [300, 1500, 6000]; const Q = this.Q;
     const s = Q.splits ? Q.splits(r, Q) : Q.cascades >= r.length ? r.slice() : Q.cascades === 2 ? [r[0], Math.max(r[0] * 2, Math.min(r[r.length - 1], Math.max(Q.shadowDist, r[1] || 0)))] : r.slice(0, Q.cascades);
     const maxFar = Math.max(200, s[s.length - 1]);
-    const key = s.map(v => Math.round(v)).join(',') + ':' + Math.round(near * 100);
+    const key = s.map(v => Math.round(v)).join(',') + ':' + Math.round(near * 100) + ':' + cam.fov.toFixed(2) + ':' + cam.aspect.toFixed(3);   // (the lens too: in a zoom the cascades kept the size of the lens before it)
     if (key !== this._splitKey && this.csm.mainFrustum) { this._splitKey = key; this.splits = s; this.csm.maxFar = maxFar; this.csm.updateFrustums(); }
     else if (!this.csm.mainFrustum) { this.splits = s; this.csm.maxFar = maxFar; }
     // per-cascade normal offset = 1.25 texels (0.2 m was < 1 texel of a 1024² map over hundreds of metres) and the

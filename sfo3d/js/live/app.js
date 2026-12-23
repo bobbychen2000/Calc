@@ -28,6 +28,7 @@ import { buildLiveWorld, releaseAirportMap } from './world.js';
 import { LiveGateSystem } from './gates.js';
 import { buildLiveLights, buildPierGeometry, alsPlacement, buildMountGeometry } from './lights.js';
 import { Traffic, category, hdgVec, RWY, phaseLabel, antOf, DELAY_MS } from './traffic.js';
+import { installTyreSmoke } from '../anim/tyresmoke.js';
 import { GroundPhysics, buildingGrid, bridgeGrid, liveBridges, restBridgeField } from './ground.js';
 import { B3D_INTEGRATION } from '../../data/buildings3d/integration.js'; // 3-D building footprints for the ground physics (buildingGrid)
 import { Feed, StreamFeed, Routes, fetchMetar, fetchTaf, fetchGates, parsePayload, SOURCES } from './feed.js';
@@ -329,6 +330,7 @@ export async function startApp(cfg) {
   // (close-out round 7 verifier R7.4.2: rebuilt when a bridge's rest per occupant changes -- ground.js restBridgeField)
   const restBridges = (() => { try { return restBridgeField(world.gates, gateSys, GROUND_Y); } catch (e) { console.warn('bridge solids', e); return null; } })();
   const physics = new GroundPhysics({ paved: pavedMask, building: buildingAt, net: traffic.net, bridges: restBridges });
+  if (typeof R.frameScene === 'function' && new URLSearchParams(location.search).get('tyresmoke') !== '0') { scene.tyreSmoke = installTyreSmoke(traffic); scene.displayTime = () => traffic.displayTime(); }   // smoke of the main wheels at touchdown (js/three/tyresmoke.js; ?tyresmoke=0: none)
   if (new URLSearchParams(location.search).has('pushtug')) (await import('../anim/pushtug.js')).installPushTug(traffic, gateSys, new URLSearchParams(location.search).get('pushtugfrom'));   // off by default (film renderer)
   { const q = new URLSearchParams(location.search), wheels = q.has('wheelspin'), fans = q.has('fanspin'); if (wheels || fans) (await import('../anim/wheelspin.js')).installWheelSpin(traffic, { wheels, fans }); }   // off by default (film renderer)
   traffic.restBridgeAt = restBridges;   // (traffic.js fusInRestBridge: no rest pose accepted past a stop inside a bridge)
@@ -378,7 +380,7 @@ export async function startApp(cfg) {
       if (v === 'marker') continue;
       const D = tr.disp; v.visible = !(D.alpha < 0.5);   // re-placements fade out / in (traffic.js CUT_S)
       const h = hdgVec(D.hdg); const back = v.T.xMain - antOf(v.T); // model origin = main gear; reported point = antenna
-      v.pos = [D.x - h[0] * back, D.y, D.z - h[1] * back]; v.fwd = [h[0], 0, h[1]];
+      v.pos = [D.x - h[0] * back, D.y + (D.lift || 0), D.z - h[1] * back]; v.fwd = [h[0], 0, h[1]]; v.groundY = GROUND_Y;   // (lift: the body on its legs, js/aircraft/gearmotion.js)
       v.pitch = D.pitch; v.roll = D.roll; v.gear = D.gear; v.flaps = D.flaps; v.spoilers = D.spoilers; if (D.wheelS !== undefined) v.wheelS = D.wheelS; if (D.fanP !== undefined) { v.fanP = D.fanP; v.fanS = D.fanS; }
       if (v.liv !== tr.livery) { v.liv = tr.livery; v._pu = null; }
       const moving = !D.ground || D.gs > 0.5, air = !D.ground, ph = tr.phase;
@@ -516,7 +518,7 @@ export async function startApp(cfg) {
       traffic.update(now, dt); physics.resolve(traffic, dt); syncViews(now); rig.update(dt);
       if ((tEnv += wall) > 30) { tEnv = 0; applyEnv(now, false); }
       const cam = rig.camera(); camPos = cam.pos; setLightViewer(camPos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H || canvas.height || 720)); setLightFrame(simT);   // aircraft light sectors / flashes (+ the pixel angle: position-light lens by day, env-6)
-      const fr = scene.frame(simT, cam.pos);
+      R.viewCam = cam; const fr = scene.frame(simT, cam.pos);
       post.exposure = exposure;
       const C = R.render(fr, cam, simT, post); scene.commit(); R.present(canvas.width, canvas.height);
       labels(C, now);

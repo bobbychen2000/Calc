@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Flight-deck windows, old renderer</title><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style></head><body>
+<!-- One aircraft in the old WebGL 2 renderer (js/renderer.js), no airport: the cockpit panes must be closed, dark and glossy there (js/aircraft/flightdeck.js).
+     Pictures: PAGE=decktest_old.html with tools/models/shot_flaps.mjs, the same shots as decktest.html. -->
+<script type="module">
+import { initGL } from '../../gl.js';
+import '../../shaders/common.js';
+import '../../shaders/ground.js';
+import { Renderer } from '../../renderer.js';
+import { Scene } from '../../scene.js';
+import { LiveAircraft } from '../../live/aircraft.js';
+import { MODEL_SOURCES } from '../../live/models.js';
+import { AIRLINE_LIVERY, LIVERIES } from '../../aircraft/fleet.js';
+import { makeNoiseTexture, makeCloudTexture } from '../../world/textures.js';
+import { m4 } from '../../math.js';
+const out = {};
+try {
+  const canvas = document.createElement('canvas'); canvas.width = innerWidth; canvas.height = innerHeight; document.body.appendChild(canvas); initGL(canvas);
+  const R = new Renderer(innerWidth, innerHeight, { msaa: 4, shadowRes: 2048 }), scene = new Scene(R, { items: [] }), noise = makeNoiseTexture(), clouds = makeCloudTexture(), have = new Map();
+  for (const k of ['b772', 'b77w', 'b788', 'b738']) MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom';
+  window.hl = { R, scene, async set(o) {
+    const key = o.type + ':' + (o.livery || 'UAL'); let ac = have.get(key);
+    if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.model || o.type, L || LIVERIES[0], { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
+    ac.pos = [0, 0, 0]; ac.fwd = [1, 0, 0]; ac.gear = 1; ac.cabin = o.cabin || 0; scene.aircraft = [ac];
+    const M = m4.mul(ac.matrix(), ac.placement()), P = (p) => [0, 1, 2].map(k => M[k] * p[0] + M[k + 4] * p[1] + M[k + 8] * p[2] + M[k + 12]), s = o.sun || [-0.35, 0.75, 0.55], l = Math.hypot(...s);
+    R.setupSky({ sunDir: s.map(v => v / l), mie: 21e-6, sunI: 20 * (o.sunK ?? 1), fog: [8e-5, 1 / 700, 1, 0.97], cloud: [0.25, 1200, 14000, 0.5], cloudWind: [3, 0], cloudTex: clouds, noiseTex: noise, refPos: [0, 60, 0] });
+    const cam = { pos: P(o.pos), target: P(o.target), fov: (o.fov || 35) * Math.PI / 180, near: 0.2, split: 2500, far: 150000, shadowSplits: [80, 700, 3500] };
+    for (let i = 0; i < 30; i++) { R.prev = null; R.render(scene.frame(0, cam.pos), cam, 0, { exposure: 0.45, shutter: 0 }); scene.commit(); R.present(canvas.width, canvas.height); await new Promise(q => setTimeout(q, 20)); if (i > 1 && !(ac.liveryPending && ac.liveryPending())) break; }
+    return { model: !!ac.model, dark: ac.model.draws.filter(d => d.tex === -2).length, parts: ac.model.draws.length };
+  } };
+  out.ok = true;
+} catch (err) { out.err = String(err && err.stack || err); }
+window.__probe = out;
+</script></body></html>

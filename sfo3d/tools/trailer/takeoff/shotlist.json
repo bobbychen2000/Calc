@@ -1,0 +1,2486 @@
+{
+ "schema": "sfo-film/1",
+ "title": "UAL857",
+ "pack": "pack/replay_20261108_2038_2126.json.gz",
+ "parked": "pack/parked_20261108_2038.json",
+ "F0": "2026-11-08T20:45:58.662Z",
+ "hex": "a28dc8",
+ "track": [
+  "a55b50",
+  "abb94f",
+  "868056",
+  "8990ef",
+  "86d646",
+  "aa8a07"
+ ],
+ "params": {
+  "wheelspin": "1",
+  "fanspin": "1",
+  "pushtug": "1",
+  "pushtugfrom": "a28dc8:1794170280",
+  "pathfit": "a28dc8,a28dc8:1794172493-1794172556@1518.7/535.3/297.8"
+ },
+ "until": 1990,
+ "fps": 24,
+ "size": [
+  2560,
+  1440
+ ],
+ "blur": {
+  "px": 6,
+  "shutter": 0.5,
+  "max": 24
+ },
+ "music": {
+  "bpm": 120,
+  "seed": 7,
+  "lufs": -15,
+  "cues": {
+   "start": 0,
+   "pulse": 16,
+   "hold": 40,
+   "tension": 56,
+   "drop": 64,
+   "build": 96,
+   "still": 100,
+   "peak": 104,
+   "calm": 132,
+   "out": 144,
+   "end": 174
+  },
+  "hits": [
+   {
+    "at": 8,
+    "g": 0.5
+   },
+   {
+    "at": 46.5,
+    "g": 0.35
+   },
+   {
+    "at": 65.5,
+    "g": 0.3
+   },
+   {
+    "at": 85.5,
+    "g": 0.35
+   },
+   {
+    "at": 110,
+    "g": 0.35
+   }
+  ]
+ },
+ "finish": {
+  "notes": 30,
+  "chapters": [
+   [
+    "Gate and taxi",
+    0
+   ],
+   [
+    "Take-off",
+    56
+   ],
+   [
+    "Lift-off and climb",
+    100
+   ]
+  ]
+ },
+ "marks": {
+  "push": 16,
+  "roll": 64,
+  "liftoff": 104,
+  "gear": 108.939,
+  "gear_up": 115.869
+ },
+ "shots": [
+  {
+   "id": "g1_fan",
+   "dur": 4.5,
+   "time": {
+    "T0": 229.6,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "dolly",
+   "eye": {
+    "in": "acyaw",
+    "keys": [
+     [
+      0,
+      [
+       -18.4,
+       2.1,
+       16.6
+      ]
+     ],
+     [
+      4.5,
+      [
+       -15,
+       1.9,
+       21.3
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -26.6,
+       2.75,
+       9.9
+      ]
+     ],
+     [
+      1,
+      [
+       -26.4,
+       2.8,
+       9.7
+      ],
+      {
+       "ease": "smooth"
+      }
+     ],
+     [
+      4.5,
+      [
+       -20.5,
+       4.6,
+       5
+      ],
+      {
+       "ease": "smoother"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      20
+     ],
+     [
+      1,
+      21,
+      {
+       "ease": "smooth"
+      }
+     ],
+     [
+      4.5,
+      48,
+      {
+       "ease": "smoother"
+      }
+     ]
+    ]
+   },
+   "ev": 15.25
+  },
+  {
+   "id": "g2_reg",
+   "dur": 3.5,
+   "time": {
+    "T0": 234.1,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "tripod",
+   "eye": {
+    "in": "ground",
+    "at": [
+     -1688,
+     2,
+     -32
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -57.2,
+       5.1,
+       2.8
+      ]
+     ],
+     [
+      1.75,
+      [
+       -57.2,
+       5.1,
+       2.8
+      ]
+     ],
+     [
+      2.5,
+      [
+       -64,
+       12,
+       0
+      ],
+      {
+       "ease": "expo"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      8.4
+     ],
+     [
+      1.75,
+      7.6
+     ],
+     [
+      2.5,
+      22,
+      {
+       "ease": "expo"
+      }
+     ],
+     [
+      3.5,
+      23
+     ]
+    ]
+   },
+   "ev": 15.2
+  },
+  {
+   "id": "g3_title",
+   "dur": 6.5,
+   "time": {
+    "T0": 237.6,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "drone",
+   "eye": {
+    "in": "acyaw",
+    "keys": [
+     [
+      0,
+      [
+       16,
+       6,
+       40
+      ]
+     ],
+     [
+      6.5,
+      [
+       40,
+       22,
+       84
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "keys": [
+     [
+      0,
+      [
+       -20,
+       6,
+       0
+      ]
+     ],
+     [
+      6.5,
+      [
+       -22,
+       2,
+       -14
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": 42,
+   "ev": 15.1
+  },
+  {
+   "id": "p1_tug",
+   "dur": 4,
+   "time": {
+    "T0": 245.488,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5,
+    "fan_px": 150
+   },
+   "platform": "dolly",
+   "eye": {
+    "in": "acyaw",
+    "keys": [
+     [
+      0,
+      [
+       12,
+       0.9,
+       12
+      ]
+     ],
+     [
+      4,
+      [
+       10.5,
+       1.2,
+       14.5
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -3.5,
+       1.2,
+       0
+      ]
+     ],
+     [
+      2.2,
+      [
+       -3.5,
+       1.6,
+       0
+      ]
+     ],
+     [
+      4,
+      [
+       -6,
+       4.6,
+       0
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      16
+     ],
+     [
+      4,
+      32,
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "ev": 15.2,
+   "marks": [
+    {
+     "s": 1.5,
+     "event": "push",
+     "what": "beat or label"
+    }
+   ]
+  },
+  {
+   "id": "p2_push",
+   "dur": 5.5,
+   "time": {
+    "T0": 249.488,
+    "speed": 12
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "drone",
+   "eye": {
+    "in": "ground",
+    "keys": [
+     [
+      0,
+      [
+       -1815,
+       17,
+       -60
+      ]
+     ],
+     [
+      5.5,
+      [
+       -1826,
+       13,
+       -50
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "ground",
+    "keys": [
+     [
+      0,
+      [
+       -1634,
+       12,
+       -26
+      ]
+     ],
+     [
+      2.75,
+      [
+       -1668,
+       13,
+       -68
+      ],
+      {
+       "ease": "linear"
+      }
+     ],
+     [
+      5.5,
+      [
+       -1708,
+       14,
+       -92
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "fov": 26,
+   "ev": 15.05
+  },
+  {
+   "id": "e1_start",
+   "dur": 3.5,
+   "time": {
+    "T0": 420,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 4
+   },
+   "platform": "tripod",
+   "eye": {
+    "in": "ground",
+    "at": [
+     -1580,
+     1.8,
+     -70
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -26.6,
+     3.1,
+     10.2
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      4.3
+     ],
+     [
+      3.5,
+      2.8
+     ]
+    ]
+   },
+   "ev": 15.1
+  },
+  {
+   "id": "t1_tower",
+   "dur": 4,
+   "time": {
+    "T0": 1104,
+    "speed": 8
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "tower",
+   "eye": {
+    "in": "world",
+    "at": [
+     -740.68,
+     62.15,
+     319.43
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "at": [
+     -36,
+     6,
+     0
+    ],
+    "smooth": 4
+   },
+   "place": {
+    "keys": [
+     [
+      0,
+      [
+       0.24,
+       -0.02
+      ]
+     ],
+     [
+      1.2,
+      [
+       0.22,
+       -0.02
+      ]
+     ],
+     [
+      4,
+      [
+       0,
+       0
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "frame_m": {
+     "keys": [
+      [
+       0,
+       270
+      ],
+      [
+       1,
+       262,
+       {
+        "ease": "smooth"
+       }
+      ],
+      [
+       4,
+       90,
+       {
+        "ease": "smooth"
+       }
+      ]
+     ]
+    }
+   },
+   "ev": 14.95
+  },
+  {
+   "id": "j1_cross",
+   "dur": 4,
+   "time": {
+    "T0": 1396.7,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     2092,
+     1.4,
+     100
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "at": [
+     60,
+     15,
+     6
+    ]
+   },
+   "place": [
+    -0.3,
+    0
+   ],
+   "fov": 9.5,
+   "ev": 14.9
+  },
+  {
+   "id": "t2_taxi",
+   "dur": 4.5,
+   "time": {
+    "T0": 1487,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     560,
+     1.2,
+     91
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -10,
+       12.5,
+       0
+      ]
+     ],
+     [
+      1.25,
+      [
+       -10,
+       12.5,
+       0
+      ]
+     ],
+     [
+      4.5,
+      [
+       -4,
+       5.2,
+       0
+      ],
+      {
+       "ease": "smoother"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      7
+     ],
+     [
+      1.25,
+      6.8
+     ],
+     [
+      4.5,
+      2.4,
+      {
+       "ease": "smoother"
+      }
+     ]
+    ]
+   },
+   "ev": 14.95
+  },
+  {
+   "id": "h1_hold",
+   "dur": 3.5,
+   "time": {
+    "T0": 1702,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     90,
+     1.3,
+     -95
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -35,
+       9,
+       0
+      ]
+     ],
+     [
+      0.6,
+      [
+       -34,
+       9,
+       0
+      ]
+     ],
+     [
+      3,
+      [
+       -13.5,
+       5.6,
+       0
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      12.5
+     ],
+     [
+      0.6,
+      12.2
+     ],
+     [
+      3,
+      5.2,
+      {
+       "ease": "smoother"
+      }
+     ],
+     [
+      3.5,
+      5.1
+     ]
+    ]
+   },
+   "ev": 15.15
+  },
+  {
+   "id": "h2_landing",
+   "dur": 5,
+   "time": {
+    "T0": 1707.3,
+    "speed": 1
+   },
+   "blur": {
+    "px": 7.5,
+    "shutter": 0.38,
+    "max": 12,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     -120,
+     1.2,
+     -140
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "at": [
+     -20,
+     19,
+     0
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      14.5
+     ],
+     [
+      5,
+      12.6
+     ]
+    ]
+   },
+   "ev": 15
+  },
+  {
+   "id": "l1_lineup",
+   "dur": 7.5,
+   "time": {
+    "T0": 1735.5,
+    "speed": 8
+   },
+   "blur": {
+    "px": 13,
+    "shutter": 0.35,
+    "max": 8,
+    "fan": 5
+   },
+   "platform": "drone",
+   "eye": {
+    "in": "rwy:28R",
+    "keys": [
+     [
+      0,
+      [
+       -230,
+       80,
+       40
+      ]
+     ],
+     [
+      7.5,
+      [
+       -150,
+       63,
+       0
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "keys": [
+     [
+      0,
+      [
+       -36,
+       3,
+       0
+      ]
+     ],
+     [
+      4.5,
+      [
+       -36,
+       3,
+       0
+      ]
+     ],
+     [
+      7.5,
+      [
+       30,
+       3,
+       0
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      36
+     ],
+     [
+      7.5,
+      44
+     ]
+    ]
+   },
+   "ev": 14.85
+  },
+  {
+   "id": "r0_head",
+   "dur": 3,
+   "time": {
+    "T0": 1800.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     1100,
+     1.2,
+     -78
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -5,
+       12,
+       0
+      ]
+     ],
+     [
+      3,
+      [
+       -5,
+       7.5,
+       0
+      ]
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      2.9
+     ],
+     [
+      3,
+      1.6
+     ]
+    ]
+   },
+   "ev": 14.85
+  },
+  {
+   "id": "r1_fan",
+   "dur": 3,
+   "time": {
+    "T0": 1803.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 4
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     330,
+     1.4,
+     -78
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -26.6,
+     2.3,
+     -10.3
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      1.5
+     ],
+     [
+      3,
+      1.28
+     ]
+    ]
+   },
+   "ev": 15
+  },
+  {
+   "id": "r2_brakes",
+   "dur": 4.5,
+   "time": {
+    "T0": 1806.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     -31,
+     1.2,
+     -80
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -37,
+       1.9,
+       -5.6
+      ]
+     ],
+     [
+      2.6,
+      [
+       -37,
+       1.9,
+       -5.6
+      ]
+     ],
+     [
+      3.35,
+      [
+       -35,
+       8.5,
+       0
+      ],
+      {
+       "ease": "expo"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "frame_m": {
+     "keys": [
+      [
+       0,
+       9
+      ],
+      [
+       2.6,
+       7.6
+      ],
+      [
+       3.35,
+       44,
+       {
+        "ease": "expo"
+       }
+      ],
+      [
+       4.5,
+       47
+      ]
+     ]
+    }
+   },
+   "ev": 14.85,
+   "marks": [
+    {
+     "s": 2,
+     "event": "roll",
+     "what": "beat or label"
+    }
+   ]
+  },
+  {
+   "id": "r3_pace",
+   "dur": 4.5,
+   "time": {
+    "T0": 1811.121,
+    "speed": 1
+   },
+   "platform": "drone",
+   "eye": {
+    "in": "rwy:28R",
+    "keys": [
+     [
+      0,
+      [
+       -52,
+       70,
+       0.4
+      ]
+     ],
+     [
+      4.5,
+      [
+       8,
+       62,
+       0.4
+      ],
+      {
+       "ease": "in"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "rwy:28R",
+    "keys": [
+     [
+      0,
+      [
+       17,
+       0,
+       0.2
+      ]
+     ],
+     [
+      4.5,
+      [
+       78,
+       0,
+       0.2
+      ],
+      {
+       "ease": "in"
+      }
+     ]
+    ]
+   },
+   "fov": 46,
+   "ev": 14.85
+  },
+  {
+   "id": "r4_nosegear",
+   "dur": 3,
+   "time": {
+    "T0": 1815.621,
+    "speed": 1
+   },
+   "platform": "onboard",
+   "eye": {
+    "in": "ac",
+    "at": [
+     -14,
+     1.15,
+     0.9
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     30,
+     2.2,
+     -0.6
+    ]
+   },
+   "fov": 60,
+   "blur": {
+    "px": 13,
+    "shutter": 0.35,
+    "max": 6,
+    "fan": 5
+   },
+   "ev": 14.5
+  },
+  {
+   "id": "r5_heli",
+   "dur": 3.5,
+   "time": {
+    "T0": 1818.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "helicopter",
+   "eye": {
+    "in": "rwy:28R",
+    "keys": [
+     [
+      0,
+      [
+       130,
+       80,
+       -150
+      ]
+     ],
+     [
+      3.5,
+      [
+       330,
+       72,
+       -150
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "keys": [
+     [
+      0,
+      [
+       -14,
+       4,
+       0
+      ]
+     ],
+     [
+      3.5,
+      [
+       -52,
+       4,
+       0
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "fov": 30,
+   "ev": 14.85
+  },
+  {
+   "id": "r6_wheels",
+   "dur": 2.5,
+   "time": {
+    "T0": 1822.121,
+    "speed": 1
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     320,
+     1,
+     -84
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -29.3,
+       3.8,
+       -5.6
+      ]
+     ],
+     [
+      1.4,
+      [
+       -32.4,
+       3.5,
+       -5.6
+      ],
+      {
+       "ease": "smooth"
+      }
+     ],
+     [
+      2.5,
+      [
+       -33,
+       3.4,
+       -5.6
+      ]
+     ]
+    ]
+   },
+   "fov": {
+    "frame_m": {
+     "keys": [
+      [
+       0,
+       19.5
+      ],
+      [
+       1.4,
+       15.6,
+       {
+        "ease": "smooth"
+       }
+      ],
+      [
+       2.5,
+       15
+      ]
+     ]
+    }
+   },
+   "blur": {
+    "px": 13,
+    "shutter": 0.35,
+    "max": 8,
+    "fan": 5
+   },
+   "ev": 15.1
+  },
+  {
+   "id": "r7_north",
+   "dur": 4,
+   "time": {
+    "T0": 1824.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "tripod",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     430,
+     2,
+     215
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -34,
+     15,
+     0
+    ]
+   },
+   "fov": 14,
+   "ev": 15
+  },
+  {
+   "id": "r8_tower",
+   "dur": 4,
+   "time": {
+    "T0": 1828.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "tower",
+   "eye": {
+    "in": "world",
+    "at": [
+     -734.64,
+     62.15,
+     322.93
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -34,
+     8,
+     0
+    ]
+   },
+   "fov": {
+    "frame_m": {
+     "keys": [
+      [
+       0,
+       420
+      ],
+      [
+       0.75,
+       400
+      ],
+      [
+       1.5,
+       56,
+       {
+        "ease": "expo"
+       }
+      ],
+      [
+       4,
+       46
+      ]
+     ]
+    }
+   },
+   "ev": 14.8
+  },
+  {
+   "id": "r9_fin",
+   "dur": 3.5,
+   "time": {
+    "T0": 1832.621,
+    "speed": 1
+   },
+   "blur": {
+    "px": 13,
+    "shutter": 0.35,
+    "max": 8,
+    "fan": 5
+   },
+   "platform": "onboard",
+   "eye": {
+    "in": "ac",
+    "at": [
+     -73.5,
+     19.6,
+     0
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     0,
+     4,
+     0
+    ]
+   },
+   "fov": 50,
+   "ev": 14.85
+  },
+  {
+   "id": "r10_front",
+   "dur": 4.5,
+   "time": {
+    "T0": 1836.121,
+    "speed": 1
+   },
+   "blur": {
+    "px": 8,
+    "shutter": 0.45,
+    "max": 24,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     1820,
+     1.3,
+     -78
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -10,
+     12.5,
+     0
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      6.8
+     ],
+     [
+      4.5,
+      9
+     ]
+    ]
+   },
+   "ev": 14.8
+  },
+  {
+   "id": "u1_rotate",
+   "dur": 4,
+   "time": {
+    "T0": 1840.621,
+    "speed": [
+     [
+      0,
+      1
+     ],
+     [
+      2.5,
+      1
+     ],
+     [
+      3.5,
+      0.5
+     ],
+     [
+      4,
+      0.5
+     ]
+    ]
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5,
+    "fan_px": 110
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     1800,
+     1.2,
+     -130
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -36,
+     9,
+     0
+    ]
+   },
+   "fov": {
+    "frame_m": 46
+   },
+   "ev": 15.1
+  },
+  {
+   "id": "u2_liftoff",
+   "dur": 6.5,
+   "time": {
+    "T0": 1844.121,
+    "speed": [
+     [
+      0,
+      1
+     ],
+     [
+      0.684,
+      1
+     ],
+     [
+      2.084,
+      0.25
+     ],
+     [
+      5.3,
+      0.25
+     ],
+     [
+      6.1,
+      1
+     ]
+    ]
+   },
+   "blur": {
+    "px": 14,
+    "shutter": 0.35,
+    "max": 10,
+    "fan": 5
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     2070,
+     1,
+     -100
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -45,
+       3.6,
+       -5.6
+      ]
+     ],
+     [
+      2.4,
+      [
+       -39,
+       3.6,
+       -5.6
+      ],
+      {
+       "ease": "smooth"
+      }
+     ],
+     [
+      4,
+      [
+       -38.2,
+       3.6,
+       -5.6
+      ]
+     ],
+     [
+      5.2,
+      [
+       -38.2,
+       3.4,
+       -5.6
+      ]
+     ],
+     [
+      6,
+      [
+       -37,
+       8.5,
+       0
+      ],
+      {
+       "ease": "expo"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "frame_m": {
+     "keys": [
+      [
+       0,
+       12.5
+      ],
+      [
+       4,
+       14.3,
+       {
+        "ease": "smooth"
+       }
+      ],
+      [
+       5.2,
+       14
+      ],
+      [
+       6,
+       50,
+       {
+        "ease": "expo"
+       }
+      ],
+      [
+       6.5,
+       53
+      ]
+     ]
+    }
+   },
+   "ev": 15.2,
+   "marks": [
+    {
+     "s": 4,
+     "event": "liftoff",
+     "what": "beat or label"
+    }
+   ]
+  },
+  {
+   "id": "u3_heli",
+   "dur": 2,
+   "time": {
+    "T0": 1847.384,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "helicopter",
+   "eye": {
+    "in": "rwy:28R",
+    "keys": [
+     [
+      0,
+      [
+       2260,
+       62,
+       -150
+      ]
+     ],
+     [
+      2,
+      [
+       2410,
+       64,
+       -150
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "at": [
+     -34,
+     0,
+     4
+    ]
+   },
+   "fov": 32,
+   "ev": 14.95
+  },
+  {
+   "id": "k1_gear",
+   "dur": 5.5,
+   "time": {
+    "T0": 1849.384,
+    "speed": 1
+   },
+   "blur": {
+    "px": 17,
+    "shutter": 0.35,
+    "max": 10,
+    "fan": 5,
+    "fan_px": 150
+   },
+   "platform": "remote",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     2990,
+     1.2,
+     -120
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -29,
+       2.4,
+       0
+      ]
+     ],
+     [
+      0.6,
+      [
+       -29,
+       2.4,
+       0
+      ]
+     ],
+     [
+      1.3,
+      [
+       -36,
+       2.4,
+       0
+      ],
+      {
+       "ease": "expo"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "frame_m": {
+     "keys": [
+      [
+       0,
+       38
+      ],
+      [
+       0.6,
+       37
+      ],
+      [
+       1.3,
+       13,
+       {
+        "ease": "expo"
+       }
+      ],
+      [
+       5.5,
+       14
+      ]
+     ]
+    }
+   },
+   "ev": 15,
+   "marks": [
+    {
+     "s": 0.439,
+     "event": "gear_move",
+     "what": "beat or label"
+    }
+   ]
+  },
+  {
+   "id": "k2_belly",
+   "dur": 2.5,
+   "time": {
+    "T0": 1854.884,
+    "speed": 1
+   },
+   "blur": {
+    "px": 13,
+    "shutter": 0.35,
+    "max": 6,
+    "fan": 5
+   },
+   "platform": "onboard",
+   "eye": {
+    "in": "ac",
+    "at": [
+     -15,
+     1.3,
+     0.2
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -40,
+     1.4,
+     0
+    ]
+   },
+   "fov": 58,
+   "ev": 14.7,
+   "marks": [
+    {
+     "s": 1.869,
+     "event": "gear_up",
+     "what": "beat or label"
+    }
+   ]
+  },
+  {
+   "id": "c0_over",
+   "dur": 4.5,
+   "time": {
+    "T0": 1857.384,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "tripod",
+   "eye": {
+    "in": "rwy:28R",
+    "at": [
+     3819,
+     1.8,
+     -202
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "at": [
+     -34,
+     4,
+     0
+    ]
+   },
+   "fov": 12,
+   "ev": 14.85
+  },
+  {
+   "id": "c1_climb",
+   "dur": 4,
+   "time": {
+    "T0": 1861.884,
+    "speed": 1
+   },
+   "blur": {
+    "px": 10,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "camera_plane",
+   "eye": {
+    "in": "acpos",
+    "smooth": 3,
+    "keys": [
+     [
+      0,
+      [
+       -154.3,
+       62,
+       19.89
+      ]
+     ],
+     [
+      4,
+      [
+       -110.71,
+       70,
+       65.72
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "at": [
+     -36,
+     6,
+     0
+    ]
+   },
+   "fov": 34,
+   "ev": 14.95
+  },
+  {
+   "id": "c2_air",
+   "dur": 7,
+   "time": {
+    "T0": 1865.884,
+    "speed": 1
+   },
+   "blur": {
+    "px": 16,
+    "shutter": 0.35,
+    "max": 7,
+    "fan": 5
+   },
+   "platform": "camera_plane",
+   "eye": {
+    "in": "acpos",
+    "smooth": 3,
+    "keys": [
+     [
+      0,
+      [
+       -120.66,
+       12,
+       105.73
+      ]
+     ],
+     [
+      7,
+      [
+       -59.41,
+       26,
+       160.95
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "ac",
+    "keys": [
+     [
+      0,
+      [
+       -11,
+       5.6,
+       0
+      ]
+     ],
+     [
+      1.6,
+      [
+       -11,
+       5.6,
+       0
+      ]
+     ],
+     [
+      5.3,
+      [
+       -34,
+       6,
+       0
+      ],
+      {
+       "ease": "smoother"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      6.6
+     ],
+     [
+      1.6,
+      6.2
+     ],
+     [
+      5.3,
+      24,
+      {
+       "ease": "smoother"
+      }
+     ],
+     [
+      7,
+      26
+     ]
+    ]
+   },
+   "ev": 15.2
+  },
+  {
+   "id": "c3_back",
+   "dur": 9.5,
+   "time": {
+    "T0": 1872.884,
+    "speed": 1
+   },
+   "blur": {
+    "px": 14,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "camera_plane",
+   "eye": {
+    "in": "acpos",
+    "smooth": 6,
+    "keys": [
+     [
+      0,
+      [
+       -352.12,
+       34,
+       -119.27
+      ],
+      {
+       "ease": "linear"
+      }
+     ],
+     [
+      12,
+      [
+       -9.65,
+       -58,
+       67.35
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "smooth": 6,
+    "keys": [
+     [
+      0,
+      [
+       -30,
+       0,
+       10
+      ]
+     ],
+     [
+      8.4,
+      [
+       -30,
+       0,
+       10
+      ]
+     ],
+     [
+      12,
+      [
+       -520,
+       -110,
+       60
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      0,
+      20
+     ],
+     [
+      8,
+      32
+     ]
+    ]
+   },
+   "ev": 14.85
+  },
+  {
+   "id": "c4_bay",
+   "dur": 2.5,
+   "time": {
+    "T0": 1882.384,
+    "speed": 1
+   },
+   "blur": {
+    "px": 14,
+    "shutter": 0.38,
+    "max": 20,
+    "fan": 5
+   },
+   "platform": "camera_plane",
+   "eye": {
+    "in": "acpos",
+    "smooth": 6,
+    "keys": [
+     [
+      -9.5,
+      [
+       -352.12,
+       34,
+       -119.27
+      ],
+      {
+       "ease": "linear"
+      }
+     ],
+     [
+      2.5,
+      [
+       -9.65,
+       -58,
+       67.35
+      ],
+      {
+       "ease": "linear"
+      }
+     ]
+    ]
+   },
+   "aim": {
+    "in": "acyaw",
+    "smooth": 6,
+    "keys": [
+     [
+      -9.5,
+      [
+       -30,
+       0,
+       10
+      ]
+     ],
+     [
+      -1.0999999999999996,
+      [
+       -30,
+       0,
+       10
+      ]
+     ],
+     [
+      2.5,
+      [
+       -520,
+       -110,
+       60
+      ],
+      {
+       "ease": "smooth"
+      }
+     ]
+    ]
+   },
+   "fov": {
+    "keys": [
+     [
+      -9.5,
+      20
+     ],
+     [
+      -1.5,
+      32
+     ]
+    ]
+   },
+   "no_subject": true,
+   "ev": 14.85
+  }
+ ],
+ "labels": [
+  {
+   "kind": "caption",
+   "at": 4.8,
+   "to": 8,
+   "text": "Boeing 777-300ER",
+   "sub": "N2639U at gate G13",
+   "shot": "g2_reg",
+   "s": 0.3
+  },
+  {
+   "kind": "title",
+   "at": 8.5,
+   "to": 14.3,
+   "text": "United 857",
+   "lines": [
+    "San Francisco to Shanghai Pudong",
+    "8 November 2026, from recorded ADS-B positions"
+   ],
+   "shot": "g3_title",
+   "s": 0.5
+  },
+  {
+   "kind": "caption",
+   "at": 16,
+   "to": 18.5,
+   "text": "Push-back",
+   "sub": "12:50 PST",
+   "shot": "p1_tug",
+   "s": 1.5,
+   "event": "push"
+  },
+  {
+   "kind": "caption",
+   "at": 18.5,
+   "to": 24,
+   "text": "Push-back",
+   "sub": "12:50 PST, time-lapse 12x",
+   "shot": "p2_push",
+   "s": 0
+  },
+  {
+   "kind": "caption",
+   "at": 24.2,
+   "to": 27.5,
+   "text": "Engine start",
+   "sub": "modelled, the time is not recorded",
+   "shot": "e1_start",
+   "s": 0.2
+  },
+  {
+   "kind": "caption",
+   "at": 27.5,
+   "to": 31.5,
+   "text": "Taxi to runway 28R",
+   "sub": "from the control tower, time-lapse 8x",
+   "shot": "t1_tower",
+   "s": 0
+  },
+  {
+   "kind": "caption",
+   "at": 31.5,
+   "to": 35.5,
+   "text": "Japan Airlines 1 departs ahead",
+   "sub": "runway 1R, 13:09 PST",
+   "shot": "j1_cross",
+   "s": 0
+  },
+  {
+   "kind": "caption",
+   "at": 43.9,
+   "to": 48.5,
+   "text": "American 3035 lands",
+   "sub": "United 857 holds short of runway 28R",
+   "shot": "h2_landing",
+   "s": 0.4
+  },
+  {
+   "kind": "caption",
+   "at": 48.7,
+   "to": 56,
+   "text": "Line-up",
+   "sub": "runway 28R, time-lapse 8x",
+   "shot": "l1_lineup",
+   "s": 0.2
+  },
+  {
+   "kind": "caption",
+   "at": 56,
+   "to": 64,
+   "text": "Lined up, runway 28R",
+   "sub": "13:16 PST",
+   "shot": "r0_head",
+   "s": 0
+  },
+  {
+   "kind": "data",
+   "at": 64,
+   "to": 106.5,
+   "show": [
+    "kt"
+   ],
+   "text": "Ground speed",
+   "shot": "r2_brakes",
+   "s": 2
+  },
+  {
+   "kind": "data",
+   "at": 106.5,
+   "to": 140,
+   "show": [
+    "kt",
+    "ft"
+   ],
+   "text": "Ground speed, height",
+   "shot": "u3_heli",
+   "s": 0
+  },
+  {
+   "kind": "caption",
+   "at": 96.155,
+   "to": 99,
+   "text": "Rotation",
+   "sub": "13:16 PST",
+   "shot": "u1_rotate",
+   "s": 0.155,
+   "event": "rotate"
+  },
+  {
+   "kind": "caption",
+   "at": 99,
+   "to": 104,
+   "text": "Rotation",
+   "sub": "13:16 PST, slow motion down to 1/4 speed",
+   "shot": "u1_rotate",
+   "s": 3
+  },
+  {
+   "kind": "caption",
+   "at": 104,
+   "to": 106,
+   "text": "Lift-off",
+   "sub": "13:16 PST, slow motion down to 1/4 speed",
+   "shot": "u2_liftoff",
+   "s": 4,
+   "event": "liftoff"
+  },
+  {
+   "kind": "caption",
+   "at": 106,
+   "to": 108.3,
+   "text": "Lift-off",
+   "sub": "13:16 PST",
+   "shot": "u2_liftoff",
+   "s": 6
+  },
+  {
+   "kind": "caption",
+   "at": 108.939,
+   "to": 115.869,
+   "text": "Gear retracting",
+   "shot": "k1_gear",
+   "s": 0.439,
+   "event": "gear_move"
+  },
+  {
+   "kind": "caption",
+   "at": 115.869,
+   "to": 118.469,
+   "text": "Gear up",
+   "shot": "k2_belly",
+   "s": 1.869,
+   "event": "gear_up"
+  },
+  {
+   "kind": "note",
+   "at": 144.6,
+   "to": 152.6,
+   "head": "Recorded",
+   "body": [
+    "Position, speed and time of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.",
+    "Weather: the airport's own report, few clouds at 800 ft and broken cloud at 20,000 ft."
+   ],
+   "shot": "c4_bay",
+   "s": 2.5
+  },
+  {
+   "kind": "note",
+   "at": 152.6,
+   "to": 162.2,
+   "head": "Modelled",
+   "body": [
+    "Aircraft move smoothly between the reports: up to 51 m behind on the take-off roll and 28 m off in the push-back.",
+    "Engine start, tug, jet bridges, flaps, landing gear timing and road traffic are estimates. The cameras are virtual."
+   ],
+   "shot": "c4_bay",
+   "s": 2.5
+  },
+  {
+   "kind": "note",
+   "at": 162.2,
+   "to": 173.8,
+   "head": "Sources",
+   "body": [
+    "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA. Road traffic after Caltrans counts.",
+    "Imagery USDA NAIP, USGS Landsat. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.",
+    "Aircraft models FlightGear (GPL 2). Score made for this film. Not affiliated with United Airlines."
+   ],
+   "shot": "c4_bay",
+   "s": 2.5
+  }
+ ]
+}

@@ -40,6 +40,13 @@ async function loadLand(base, tier) {
     await Promise.all([work(), work()]); return { n, data, layers: L.length, windows: L.map(l => l.window) };
   } catch (e) { console.warn('terrain: no ground images, plain land-cover colours instead:', e.message || e); return null; }
 }
+// Kinds of airfield ground with their borders (surface.webp, lossless, one texel per metre; tools/markings/build_surface.py) -> { w, h, data } for js/three/ground.js surfaceTexture
+async function loadSurface(base) {
+  try {
+    const q = await fetch(base + 'surface.webp'); if (!q.ok) throw new Error('surface.webp: HTTP ' + q.status); const bmp = await createImageBitmap(await q.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), w = bmp.width, h = bmp.height;
+    const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }), cx = cv.getContext('2d', { willReadFrequently: true }); cx.globalCompositeOperation = 'copy'; cx.drawImage(bmp, 0, 0); bmp.close(); return { w, h, data: new Uint8Array(cx.getImageData(0, 0, w, h).data.buffer) };
+  } catch (e) { console.warn('terrain: no map of the airfield surfaces, softer borders instead:', e.message || e); return null; }
+}
 // opts: { tier, base, ext, land: true = with the ground images, buildings and trees around the airport (three.js renderer), read(name) -> ArrayBuffer (tests in Node) }; returns null when the files cannot be read (Terrain then
 // falls back to a flat coast, with a warning)
 export async function loadTerrain(opts = {}) {
@@ -48,7 +55,7 @@ export async function loadTerrain(opts = {}) {
   const read = opts.read || (async (name) => { const r = await fetch(base + name + ext); if (!r.ok) throw new Error(name + ': HTTP ' + r.status); return await r.arrayBuffer(); });
   const get = async (name, optional) => { try { return await parseTerrainFile(await read(name)); } catch (e) { if (!optional) throw e; console.warn('terrain:', e.message || e); return null; } };
   try {
-    const [height, lod, cover, roads, land, city] = await Promise.all([get('height_' + set), get('lod'), get('cover_' + set, true), get('roads', true), opts.land && typeof createImageBitmap !== 'undefined' ? loadLand(base, opts.tier || 'high') : null, opts.land && set === 'hi' ? get('city', true) : null]);
-    return { tier: opts.tier || 'high', height, lod, cover, roads, land, city };
+    const [height, lod, cover, roads, land, city, traffic, surface] = await Promise.all([get('height_' + set), get('lod'), get('cover_' + set, true), get('roads', true), opts.land && typeof createImageBitmap !== 'undefined' ? loadLand(base, opts.tier || 'high') : null, opts.land && set === 'hi' ? get('city', true) : null, opts.land && set === 'hi' ? get('traffic', true) : null, opts.land && set === 'hi' && typeof createImageBitmap !== 'undefined' ? loadSurface(base) : null]);
+    return { tier: opts.tier || 'high', height, lod, cover, roads, land, city, traffic, surface };   // (traffic: vehicles on the freeways, js/three/roadtraffic.js; surface: kinds of airfield ground, js/three/ground.js)
   } catch (e) { console.error('terrain data not loaded, flat coast instead:', e); return null; }
 }

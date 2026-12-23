@@ -62,6 +62,7 @@
 // against ~1e5 cd for real landing lights, inferred), and the day factor brings them into that range (~150,000 cd).
 import { THREE, TSL } from './lib.js';
 import { lampK } from './tsl/common.js';
+import { lampLook } from '../env/lighting/lamp_glare.js';
 const { Fn, attribute, vec2, vec3, vec4, float, max, min, pow, log2, length, normalize, dot, exp, abs, sqrt, clamp, uniform, cameraPosition, cameraViewMatrix, cameraProjectionMatrix, cameraNear, cameraFar, Discard, If, varying, select, mix, smoothstep, screenUV, perspectiveDepthToViewZ } = TSL;
 // occlusion tolerance (header): lamp offset from its mounting surface (I) and depth-precision term (I; reversed float depth)
 export const OCC_MOUNT_M = 0.5, OCC_PREC = 2e-4;
@@ -92,6 +93,43 @@ const aurCoreGainN = (kc) => float(1.0).div(float(1.0).sub(exp(kc.mul(kc).mul(-0
 const aurLobeGainN = (kq) => kq.mul(kq.mul(kq.mul(-0.00876).add(0.07857)).add(-0.15896)).add(1.3973);
 // erfc(x), x >= 0 (Abramowitz & Stegun 7.1.26): t (a1 + t (a2 + ...)) exp(-x^2); the polynomial part only (exp separate)
 const erfcPoly = (x) => { const t = float(1.0).div(x.mul(0.3275911).add(1.0)); return t.mul(t.mul(t.mul(t.mul(t.mul(1.061405429).sub(1.453152027)).add(1.421413741)).sub(0.284496736)).add(0.254829592)); };
+
+// Landing and taxi lamps of the aircraft (records with `lamp`: js/env/aircraft_lights.js): a small core and the glare round it, js/env/lighting/lamp_glare.js; one quad
+// each, sized in pixels. The glare arises in the lens of the camera: nothing in the scene cuts it, it is there as far as the lamp itself is seen (five points
+// of this picture's depth round the lamp). In display units, so divided by the exposure that follows.
+export class LampGlare {
+  constructor(maxN, { depthNode, expo }) {
+    this.max = maxN; this.n = 0; const g = new THREE.InstancedBufferGeometry(); g.instanceCount = 0;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.a = ['iP', 'iC', 'iL'].map((k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(maxN * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; });
+    this.camRight = uniform(new THREE.Vector3(1, 0, 0)); this.camUp = uniform(new THREE.Vector3(0, 1, 0)); this.fovScale = uniform(0.001); this.texel = uniform(new THREE.Vector2(1 / 1280, 1 / 720));
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); m.fog = false;
+    const iP = attribute('iP', 'vec4'), iC = attribute('iC', 'vec4'), iL = attribute('iL', 'vec4'), q = attribute('position', 'vec3'), vZ = varying(float(0), 'vLampZ'), vUV = varying(vec2(0.5, 0.5), 'vLampUV');
+    m.positionNode = Fn(() => {
+      const pv = cameraViewMatrix.mul(vec4(iP.xyz, 1.0)), pc = cameraProjectionMatrix.mul(pv), ndc = pc.xy.div(max(pc.w, 1e-6)); vZ.assign(pv.z); vUV.assign(vec2(ndc.x.mul(0.5).add(0.5), ndc.y.mul(-0.5).add(0.5)));
+      return iP.xyz.add(this.camRight.mul(q.x).add(this.camUp.mul(q.y)).mul(iP.w.mul(this.fovScale).mul(max(pv.z.negate(), 0.0))));
+    })();
+    const vQ = varying(q.xy, 'vLampQ'), vC = varying(iC, 'vLampC'), vL = varying(iL, 'vLampL'), vS = varying(iP.w, 'vLampS');
+    m.colorNode = Fn(() => {
+      const r2 = dot(vQ, vQ); If(r2.greaterThan(1.0), () => { Discard(); });
+      let see = float(1.0);
+      if (depthNode) {
+        const lim = vZ.mul(1.0 - OCC_PREC - 0.004).add(OCC_MOUNT_M), r = clamp(vL.x.mul(0.7), 1.0, 6.0);   // (nothing nearer there than the lamp, but for what it is built into)
+        const at = (x, y) => select(perspectiveDepthToViewZ(depthNode.sample(vUV.add(this.texel.mul(vec2(r.mul(x), r.mul(y))))).r, cameraNear, cameraFar).lessThan(lim), float(0.2), float(0.0));
+        see = at(0, 0).add(at(1, 0.6)).add(at(1, -0.6)).add(at(-1, 0.6)).add(at(-1, -0.6));
+      }
+      const q2 = r2.mul(vS).mul(vS), c2 = vL.x.mul(vL.x), core = vC.w.mul(exp(pow(max(q2.div(c2), 1e-6), vL.y).negate())), a = TSL.atan(vQ.y, vQ.x);
+      const streak = TSL.sin(a.mul(7.0).add(1.3)).mul(0.5).add(TSL.sin(a.mul(13.0).add(4.1)).mul(0.3)).add(TSL.sin(a.mul(23.0).add(2.2)).mul(0.2)).mul(0.3).mul(smoothstep(0.0, 0.25, r2)).add(1.0);   // (the glare of a real lens is a little streaky)
+      const rim = float(1.0).sub(r2); return vec4(vC.xyz.mul(core.add(vL.z.div(q2.add(c2)).mul(streak))).mul(rim.mul(rim)).mul(see).div(max(expo, 1e-6)), 1.0);
+    })();
+    this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 11; this.mesh.name = 'lamps';
+  }
+  put(s, look) {
+    const L = this.n < this.max && lampLook(s.lamp, look); if (!L) return; const i = this.n++ * 4, [P, C, D] = this.a.map(a => a.array);
+    P[i] = s.p[0]; P[i + 1] = s.p[1]; P[i + 2] = s.p[2]; P[i + 3] = L.s; C[i] = s.c[0]; C[i + 1] = s.c[1]; C[i + 2] = s.c[2]; C[i + 3] = L.w; D[i] = L.Rc; D[i + 1] = L.m; D[i + 2] = L.g;
+  }
+  end(S) { this.mesh.geometry.instanceCount = this.n; for (const a of this.a) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true; } this.camRight.value.copy(S.camRight.value); this.camUp.value.copy(S.camUp.value); this.fovScale.value = S.fovScale.value; this.texel.value.copy(S.texel.value); }
+}
 
 export class Sprites {
   // opts: { depthNode (scene depth texture node), expo (exposure uniform), night (uniform 0..1), slopeTaps (2 | 4) }
@@ -198,8 +236,10 @@ export class Sprites {
     })();
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; this.mesh.name = 'sprites';
     this.n = 0; this.fixedK = 1;
+    // look: { ex: exposure (display units per unit of radiance), H: lines, px: angle of one pixel, low: phone }, set before begin() by who draws lamps (renderer3); without it they are plain sprites
+    this.look = null; this.lamps = new LampGlare(256, { depthNode: opts.depthNode, expo }); this.mesh.add(this.lamps.mesh);
   }
-  begin() { this.n = 0; }
+  begin() { this.n = this.lamps.n = 0; }
   // aircraft position-light records (js/aircraft/fleet.js lightSprites: nav i 40 s 0.22, tail i 25 s 0.2; no direction).
   // Beacons (s 0.25), strobes (s 0.3) and the directional landing / taxi lights are not.
   static isPositionLight(s) { return !s.dir && s.s <= 0.22 && s.i <= 40; }
@@ -210,6 +250,7 @@ export class Sprites {
   // aur: aureole energy (lamp units, as s.i) and aurR its angular radius (rad), for records that do not carry them
   // (renderer3: non-photometric lamps in fog); records' own s.aur / s.aurR otherwise
   put(s, fixed = false, kI = 1, aur = null, aurR = 0) {
+    if (s.lamp && this.look) { this.lamps.put(s, this.look); if (!((aur != null ? aur : s.aur) > 0)) return; kI = 0; }   // (in fog its aureole stays a sprite)
     if (this.n >= this.max) return; const i = this.n++ * 4; const P = this.aP.array, C = this.aC.array, D = this.aD.array, A = this.aA.array;
     const au = aur != null ? aur : (s.aur || 0), ar = aur != null ? aurR : (s.aurR || 0);
     A[i] = au > 0 && ar > 0 ? au * (fixed ? this.fixedK : 1) : 0; A[i + 1] = ar; A[i + 2] = s.floor || 0; A[i + 3] = s.lens ? 1 : 0;   // lens: a position light drawn at its lens size by day (js/env/aircraft_lights.js NAV_LENS_S): no glare halo by day
@@ -223,6 +264,6 @@ export class Sprites {
     for (const a of [this.aP, this.aC, this.aD, this.aA]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true; }
     const e = camera.matrixWorld.elements; this.camRight.value.set(e[0], e[1], e[2]).normalize(); this.camUp.value.set(e[4], e[5], e[6]).normalize();
     this.fovScale.value = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, heightPx);
-    const h = Math.max(1, heightPx), w = Math.max(1, Math.round(h * (camera.aspect || 1))); this.texel.value.set(1 / w, 1 / h);
+    const h = Math.max(1, heightPx), w = Math.max(1, Math.round(h * (camera.aspect || 1))); this.texel.value.set(1 / w, 1 / h); this.lamps.end(this);
   }
 }

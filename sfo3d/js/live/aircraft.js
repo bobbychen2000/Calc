@@ -2,12 +2,13 @@
 // falling back to the procedural airframe while the model loads or when far away.
 import { m4 } from '../math.js';
 import { Mesh } from '../gl.js';
-import { tipDeviceData } from '../aircraft/model.js';
-import { Aircraft, linearLivery } from '../aircraft/fleet.js';
+import { tipDeviceData, TIP_WING } from '../aircraft/model.js';
+import { Aircraft, linearLivery, gearPartMatrix, gearPartShown } from '../aircraft/fleet.js';
+import { BONES, bonePalette } from '../aircraft/gearrig.js';
 import { TYPES } from '../aircraft/types.js';
-import { getModel, getLiveryTexture, registrationTexture } from './models.js';
+import { getModel, getLiveryTexture, registrationTexture, FLEET_W, FLEET_CAP } from './models.js';
 import { resolveLivery, isFreighter } from './lookup.js';
-import { liveryTextureFor, neutralTextureFor, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
+import { liveryTextureFor, neutralTextureFor, brandIsCargo, liveryFrame, regPlace, fleetNumber } from '../aircraft/liveries.js';
 import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN } from '../aircraft/fit.js';
 
 // The ICAO designator -> (airframe, model) mapping and the fit of each model to the published dimensions of its type
@@ -108,11 +109,19 @@ export class LiveAircraft extends Aircraft {
     const cockX = Math.max(2.5, (T.win && T.win[0] ? T.win[0].x0 - 0.45 : 0.12 * T.L)) / s;
     U.uFusB = [d.crown, d.belly, cockX, this.cabin];
     U.uLights = (this.lightsOn.landing || this.lightsOn.taxi) ? 1 : 0; U.uGearUp = this.gear <= 0.001 ? 1 : 0; U.uSel = this.selected;
-    // own-gear retraction (js/live/models.js gearRig): progress 0 (down) .. 1 (up), eased like a hydraulic actuator's
-    // start / stop; the pivots of the legs in model units
-    const gr = this.model.gearRig, gt = gr ? Math.min(1, Math.max(0, 1 - this.gear)) : 0;
-    U.uGearT = gt * gt * (3 - 2 * gt); U.uGearRig = gr ? gr.slice(0, 4) : [0, 0, 0, 0]; U.uGearB = gr ? gr.slice(4, 8) : [0, 0, 0, 0];
+    // landing gear and belly doors: the matrices of their moving parts (null = as built)
+    const pal = this.gearPalette(); U.gearPal = pal; U.uGearOn = pal ? 1 : 0; U.uGearM = pal || GEAR_IDLE;
+    // high-lift devices and ground spoilers of the model's own wing (js/aircraft/highlift.js): 0 = clean, 1 = full travel
+    U.uFlaps = this.model.flapRig ? Math.min(1, Math.max(0, this.flaps || 0)) : 0; U.uSpoil = this.model.flapRig ? Math.min(1, Math.max(0, this.spoilers || 0)) : 0;
     return U;
+  }
+  legFrame() { return this.model && this.model.gearBones && this.model.gearBones.rig.main.length ? this.placement() : null; }
+  // the moving parts of the model's own gear and of its belly doors (js/aircraft/gearrig.js) in model units, null = as built
+  gearPalette() {
+    const G = this.model && this.model.gearBones, st = this.gearState(); if (!G || !st.moving) return null;
+    if (st.k <= 0.001) return (G.up ||= bonePalette(G, st));                                    // all aircraft of a type fly with the same one
+    if (this._palSt !== st || this._palG !== G) { this._palSt = st; this._palG = G; this._pal = bonePalette(G, st, this._pal); }
+    return this._pal;
   }
   // freighter (lookup.js isFreighter): cargo brand, all-cargo operator, cargo-only type of the operator, or the database
   // description (the track's, read through the debug hook until js/live/traffic.js hands it over: docs/requests/liveries_brand.md)
@@ -134,16 +143,17 @@ export class LiveAircraft extends Aircraft {
   // measured placement (manifest brands.<code>.reg, tools/liveries/liveries.py REG), in the design frame of the airframe
   // the texture was baked for (manifest frames; model units of the stretched model)
   regUniforms(U, L) {
-    const reg = this.registration(); const B = (L && L.brand && LIVERY_BRANDS[L.brand]) || LIVERY_BRANDS._N || {};
+    const reg = this.registration();
     if (this._frame === undefined) this._frame = liveryFrame(null, this.modelKey);
-    const P = B.reg; const F = this._frame;
-    const key = reg + '|' + (L && L.brand) + '|' + (F ? F.name : '-');
+    const P = regPlace(L && L.brand, this.type); const F = this._frame;
+    const key = reg + '|' + (L && L.brand) + '|' + this.type + '|' + (F ? F.name : '-');
     if (key === U._regKey) return;
-    U._regKey = key; U.uRegOn = 0;
+    U._regKey = key; U.uRegOn = 0; U.uReg2 = [0, 0, 0, 0]; U.uRegMain = 1;
     if (!reg || !P || !F || this.uNoReg) return;
-    const tex = registrationTexture(reg, P.flag || null, !!P.flag_first); if (!tex) return;
+    const no = fleetNumber(P, reg); const tex = registrationTexture(reg, P.flag || null, !!P.flag_first, P.ink, no, P.style); if (!tex) return;
     const h = P.h * F.H / CAP_FRAC;                              // row height (letters are CAP_FRAC of the row)
-    U.uRegTex = tex; U.uReg = [P.sn * F.L, h * tex.aspect, F.winY + P.dy * F.H, h]; U.uRegOn = 1;
+    U.uRegTex = tex; U.uReg = [P.sn * F.L, h * tex.aspect, F.winY + P.dy * F.H, h]; U.uRegOn = 1; U.uRegMain = tex.main;
+    if (no) { const h2 = P.fleet.h * F.H / FLEET_CAP; U.uReg2 = [P.fleet.sn * F.L - FLEET_W * h2 / 2, FLEET_W * h2, F.winY + P.fleet.dy * F.H, h2]; }
   }
   // exterior lights at the real model's wing tips / tail / crown once it is loaded (procedural positions until then)
   lightSprites(t) {
@@ -153,7 +163,8 @@ export class LiveAircraft extends Aircraft {
       const P = this.placement(); const X = (p, dx = 0, dy = 0, dz = 0) => p ? m4.xform(P, [p[0] + dx, p[1] + dy, p[2] + dz]) : null;
       const base = this.M.A.lights; const s = this.T.L / this.model.dims.L;
       this._lt = { ...base, navL: X(A.navL, -0.15 / s, 0, -0.1 / s), navR: X(A.navR, -0.15 / s, 0, 0.1 / s), strobeL: X(A.navL, -0.6 / s, 0, 0), strobeR: X(A.navR, -0.6 / s, 0, 0),
-        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop, 0, 0.12 / s) || base.beaconTop, beaconBot: X(A.beaconBot, 0, -0.12 / s) || base.beaconBot };
+        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop) || base.beaconTop, beaconBot: X(A.beaconBot) || base.beaconBot,
+        landL: X(A.landL) || base.landL, landR: X(A.landR) || base.landR, landL2: X(A.landL2), landR2: X(A.landR2) };
       this._ltModel = this.model;
     }
     const saved = this.M.A.lights; this.M.A.lights = this._lt;
@@ -195,7 +206,7 @@ export class LiveAircraft extends Aircraft {
     // procedural wing-tip device (A320neo sharklets, 737 MAX split tips) at the model's own wing tip
     const tk = this.T.fit && this.T.fit.tipAdd;
     if (S.tip) {
-      if (!M._tipMesh || M._tipKind !== tk) { M._tipMesh = new Mesh(tipDeviceData(tk, M.tip, this.T.wing.tipH || 2.4, 1 / (this.T.L / M.dims.L))); M._tipKind = tk; }
+      if (!M._tipMesh || M._tipKind !== tk) { M._tipMesh = new Mesh(tipDeviceData(tk, M.tip, this.T.wing.tipH || 2.4, 1 / (this.T.L / M.dims.L), true, TIP_WING[M.key] || TIP_WING.a)); M._tipKind = tk; }
       const prevT = this.prev.tip || model; this.nextPrev.tip = model;
       out.push({ mesh: M._tipMesh, prog: 'aircraft', model, prevModel: prevT, uniforms: this.procUniforms(), bbox, castShadow: shadow, noCull: true });
     }
@@ -203,8 +214,9 @@ export class LiveAircraft extends Aircraft {
     if (S.gear) {
       const GU = this.procUniforms();
       this.M.gear.forEach((g, i) => {
+        if (!gearPartShown(g, this)) return;
         const key = 'g' + i;
-        const gm = m4.mul(W, rotAxisAboutLocal(g.axis, g.angle * (1 - this.gear), g.pivot));
+        const gm = m4.mul(W, gearPartMatrix(g, this));
         const pm = this.prev[key] || gm; this.nextPrev[key] = gm;
         out.push({ mesh: g.mesh, prog: 'aircraft', model: gm, prevModel: pm, uniforms: GU, bbox, castShadow: shadow, noCull: true });
       });
@@ -213,10 +225,5 @@ export class LiveAircraft extends Aircraft {
   }
 }
 
-function rotAxisAboutLocal(axis, angle, pivot) {
-  const l = Math.hypot(axis[0], axis[1], axis[2]); const x = axis[0] / l, y = axis[1] / l, z = axis[2] / l;
-  const c = Math.cos(angle), s = Math.sin(angle), t = 1 - c;
-  const R = new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]);
-  return m4.mul(m4.translate(pivot[0], pivot[1], pivot[2]), m4.mul(R, m4.translate(-pivot[0], -pivot[1], -pivot[2])));
-}
+const GEAR_IDLE = new Float32Array(BONES * 12);
 export { I4 };

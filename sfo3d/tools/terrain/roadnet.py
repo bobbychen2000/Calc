@@ -25,17 +25,17 @@ def width(t):
 def key(p): return (round(float(p[0]) * 20), round(float(p[1]) * 20))
 
 
-def network(win=NEAR, pad=0):
+def network(win=NEAR, pad=0, srcs=('motorways', 'streets')):
     """[{id, tags, xz (n, 2), bridge, w, lanes, ls, rs, rank}] of the ways that touch the window (whole ways; clip = the caller)"""
     B = box(win[0] - pad, win[1] - pad, win[2] + pad, win[3] + pad); W = []; seen = set()
-    for src in ('motorways', 'streets'):
+    for src in srcs:
         for e in osm(src):
             t = e.get('tags', {}); br = t.get('bridge', 'no') != 'no'
-            if e['id'] in seen or t.get('tunnel', 'no') not in ('no', 'building_passage') or t.get('area') == 'yes' or t.get('access') == 'private' and src == 'streets': continue
-            if src == 'streets' and (not br or t['highway'] == 'service'): continue
+            if e['id'] in seen or t.get('tunnel', 'no') not in ('no', 'building_passage') or t.get('area') == 'yes' or t.get('access') == 'private' and src != 'motorways': continue
+            if src != 'motorways' and (not br or t['highway'] == 'service'): continue
             a = way_xz(e)
             if len(a) < 2 or not B.intersects(LineString(a)): continue
-            seen.add(e['id']); w, n, l, r = width(t); W.append({'id': e['id'], 'tags': t, 'xz': a, 'bridge': br, 'w': w, 'lanes': n, 'ls': l, 'rs': r, 'rank': RANK.get(t['highway'], 9), 'street': src == 'streets', 'oneway': t.get('oneway') == 'yes' or t['highway'] == 'motorway'})
+            seen.add(e['id']); w, n, l, r = width(t); W.append({'id': e['id'], 'tags': t, 'xz': a, 'bridge': br, 'w': w, 'lanes': n, 'ls': l, 'rs': r, 'rank': RANK.get(t['highway'], 9), 'street': src != 'motorways', 'oneway': t.get('oneway') == 'yes' or t['highway'] == 'motorway'})
     return W
 
 

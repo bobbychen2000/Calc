@@ -3,6 +3,7 @@ import { Mesh } from '../gl.js';
 import { m4, v3 } from '../math.js';
 import { buildAircraft, TYPES } from './model.js';
 import { cockpitPanes } from './cockpit.js';
+import { gearSequence, travelPose, contact, LEGS, legPose, toMat4 } from './gearmotion.js';
 import { aircraftSprites, lightViewer, lampUnits, NAV_H, NAV_REAR_CD, MINIMA_FACTOR, AV_RED, AV_GREEN, AV_WHITE } from '../env/aircraft_lights.js';
 // position lights of pages without a light viewer (the offline renderer, js/main.js): one source with the live app,
 // js/env/aircraft_lights.js (close-out round 3, aircraft-9: these records were i 40 / s 0.22 and i 25 / s 0.2, 26 / 13 cd at
@@ -49,7 +50,7 @@ export function linearLivery(L) {
   return L._lin;
 }
 export function liveryFor(flight, fallback) { const code = flight ? flight.slice(0, 3) : null; let L = code && AIRLINE_LIVERY[code]; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; return L || fallback; }
-const cache = {};
+const cache = {}, I4 = m4.ident();
 export function meshes(type, lod) {
   const key = type + ':' + lod; if (cache[key]) return cache[key];
   const A = buildAircraft(type, lod);
@@ -68,6 +69,13 @@ export function rotAxisAbout(axis, angle, pivot) {
   const R = new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]);
   return m4.mul(m4.translate(pivot[0], pivot[1], pivot[2]), m4.mul(R, m4.translate(-pivot[0], -pivot[1], -pivot[2])));
 }
+
+/** matrix of one part of the procedural gear (js/aircraft/model.js) in the aircraft's frame, in the order doors - legs - doors */
+export const gearPartMatrix = (part, ac) => (part.bone ? ac.gearBone(part.bone) : rotAxisAbout(part.axis, part.angle * ac.gearState().leg, part.pivot));
+/** the 787's legs exist twice: in one piece (`rest`) and in moving parts; which of the two is drawn now (a wheel pair is always) */
+export const gearPartShown = (part, ac) => (part.wheel || !(part.rest || part.bone) ? true : ac.gearState().moving ? !part.rest : !!part.rest);
+
+const NO_LEGS = { main: [], nose: null };
 
 export class Aircraft {
   constructor(type, livery, opts = {}) {
@@ -110,7 +118,7 @@ export class Aircraft {
     };
     this.nextPrev = {};
     push('body', this.M.body, null);
-    this.M.gear.forEach((g, i) => { if (this.gear <= 0.001) return; push('g' + i, g.mesh, rotAxisAbout(g.axis, g.angle * (1 - this.gear), g.pivot)); });
+    this.M.gear.forEach((g, i) => { if (this.gear <= 0.001 || !gearPartShown(g, this)) return; push('g' + i, g.mesh, gearPartMatrix(g, this)); });
     this.M.flaps.forEach((f, i) => {
       const d = this.flaps; const ang = d * (f.kind === 'inboard' ? 0.52 : 0.45); // radians trailing edge down
       const back = m4.translate(-f.chord * 0.42 * d, -f.chord * 0.1 * d, 0);
@@ -122,6 +130,24 @@ export class Aircraft {
     });
     return out;
   }
+  // where the gear is in its travel and how its legs stand (js/aircraft/gearmotion.js); the same object as long as nothing moves.
+  // this.groundY = height of the runway below: set (js/live/app.js), the legs reach for it; not set: legs as built while down
+  gearState() {
+    const k = this.gear, y = this.pos[1], g = this._gs; if (g && g.k === k && g.y === y && g.ground === this.groundY && g.pitch === this.pitch && g.roll === this.roll) return g;
+    const rig = this.legRig(), H = this.groundY != null && rig.main.length ? LEGS[this.type] : null, still = Math.abs(y - this.groundY) < 5e-4 && Math.abs(this.pitch) < 5e-4 && Math.abs(this.roll) < 5e-4; let c = null;
+    if (H && !still && k > 0.001) { const F = this.legFrame(), W = F ? m4.mul(this.matrix(), F) : this.matrix(), row = (M, d) => [M[1], M[5], M[9], M[13] - d]; c = contact(rig, row(W, this.groundY), F ? row(F, 0) : [0, 1, 0, 0], H); }
+    const travel = k < 0.99995; return (this._gs = { k, y, ground: this.groundY, pitch: this.pitch, roll: this.roll, moving: travel || !!(c && !c.idle), ...(travel || !c ? travelPose(rig, gearSequence(k), c) : { ...gearSequence(1), tilt: c.tilt, oleo: c.oleo }) });
+  }
+  // frame of the legs in the frame of the aircraft (null = the same)
+  legFrame() { return null; }
+  // the legs that are drawn: those of the imported model (js/aircraft/gearrig.js), else the procedural ones
+  legRig() { const G = this.model && this.model.gearBones, R = G && G.rig.main.length ? G.rig : this.M.A.gearRig; return R || NO_LEGS; }
+  // matrix of one moving part of the procedural gear (js/aircraft/model.js gear787, joints in M.A.gearRig)
+  gearBone(name) {
+    const st = this.gearState(); if (!st.moving) return I4;
+    if (this._gb !== st) { this._gb = st; this._gm = legPose(this.M.A.gearRig, st).M; }
+    return toMat4(this._gm[name]);
+  }
   commit() { this.prev = this.nextPrev || {}; }
   // world positions of lights
   lightSprites(t) {
@@ -131,7 +157,7 @@ export class Aircraft {
     // live app (environment step 2): 14 CFR 25.1385-1401 sectors / intensities, Blondel-Rey flashes, Allard visibility
     // (js/env/aircraft_lights.js; the viewer is set by js/live/app.js each frame). Other pages keep the sprites below.
     if (lightViewer()) {
-      const P = (k) => Lt[k] ? W(Lt[k]) : null; const L = { navL: P('navL'), navR: P('navR'), tail: P('tail'), beaconTop: P('beaconTop'), beaconBot: P('beaconBot'), strobeL: P('strobeL'), strobeR: P('strobeR'), landL: P('landL'), landR: P('landR'), taxi: P('taxi') };
+      const P = (k) => Lt[k] ? W(Lt[k]) : null; const L = { navL: P('navL'), navR: P('navR'), tail: P('tail'), beaconTop: P('beaconTop'), beaconBot: P('beaconBot'), strobeL: P('strobeL'), strobeR: P('strobeR'), landL: P('landL'), landR: P('landR'), landL2: P('landL2'), landR2: P('landR2'), taxi: P('taxi') };
       const right = L.navL && L.navR ? v3.norm(v3.sub(L.navR, L.navL)) : D([0, 0, 1]);
       if (this._lseed == null) this._lseed = [...(this.id || 'x')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) / 997;
       return aircraftSprites(L, { fwd: D([1, 0, 0]), right, up: D([0, 1, 0]), landDir: D([1, -0.12, 0]), taxiDir: D([1, -0.15, 0]) }, on, this._lseed, t, this.gear);

@@ -59,6 +59,19 @@ export function neutralTextureFor(modelKey, typeKey, res = liveryRes()) {
   return { url: liveryBase() + file, brand: null, model: modelKey, types: f.types, key: file, neutral: true };
 }
 export const LIVERY_BRANDS = LIVERY_MANIFEST.brands || {};
+// where a brand paints the registration on this type (tools/liveries/liveries.py REG: the brand's row, with the measured row of the
+// type in `by_type` over it; `ink`: colour of the letters, else dark or white by the paint under them; `style`: CSS font style, else bold; `fleet`: the place of the
+// airline's own small number and how it follows from the registration: a table `of`, or `lead` + the group of the pattern `re`)
+const regRows = new Map();
+export function regPlace(brand, typeKey) {
+  const k = brand + ':' + typeKey; if (regRows.has(k)) return regRows.get(k);
+  const B = (brand && LIVERY_BRANDS[brand]) || LIVERY_BRANDS._N || {}; const { by_type, ...P } = B.reg || {}; const T = by_type && by_type[typeKey];
+  const v = B.reg ? { ...P, ...(T || {}) } : null; regRows.set(k, v); return v;
+}
+export function fleetNumber(P, reg) {
+  const f = P && P.fleet; if (!f || !reg) return null; if (f.of && f.of[reg]) return f.of[reg];
+  const m = f.re && new RegExp(f.re).exec(reg); return m ? (f.lead || '') + m[1] : null;
+}
 // freighter brands: no cabin windows (js/shaders/aircraft_real.js uNoCabin)
 export function brandIsCargo(brand) { return !!(brand && LIVERY_BRANDS[brand] && LIVERY_BRANDS[brand].cargo); }
 
