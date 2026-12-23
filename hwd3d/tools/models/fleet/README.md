@@ -199,10 +199,10 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | plain surfaces: the nose meets its own skins | the round nose of an aileron, elevator or rudder ends on the front edges of the skins behind it. The two were computed apart and missed each other by up to 1 mm along the chord, a dotted hairline beside the hinge at 2 m; on beaded surfaces the nose also gets sections where a break of the planform is rounded off (`smooth`). Nothing to call: it comes with the next build (C172: 290,815 triangles built, 289,969 before) |
 | `details.louvre(hood=)` | the hoods are lined with the slot's material (they were open from behind) |
 | `verify`: main rotor above the airframe | fittings that hang on `rotor_main` and turn with it no longer count as airframe |
-| packer | the walls inside the gaps of flaps, ailerons, elevators, rudder, tabs and spoilers are baked with everything at rest and come out dark (they were white lines from below). Only walls with another body within 8 cm in front of them are touched, never the open skin. `packed.frame.tail` {d, h}: what touches first when the nose comes up |
+| packer | the walls inside the gaps of flaps, ailerons, elevators, rudder, tabs and spoilers are baked with everything at rest and come out dark (they were white lines from below). Only walls with another body within 8 cm in front of them are touched, never the open skin. Their shading normals are turned toward the ground by 45 degrees at most: they come into the open when a flap goes down, and a varnished wall whose normal looks away from the eye is black (fault of the packs before; `test_fleet.mjs` section `gaps` finds it). `packed.frame.tail` {d, h}: what touches first when the nose comes up |
 | materials `tire*` | on tyres only: the packer mirrors every `tire*` mesh of a leg about the hub for the round tyre of the air. The tread of the step on `gear.spring_leg` was painted so and hung free under the leg in flight (found by T1B); it is `black` now, and `test_fleet.mjs` (ground) looks for it |
 | known limits (found by T3) | a plate whose two faces share one rim (`details.antenna_fin` and blades under 0.10 m, the lid of `canoe(lid=True)`) can be folded by the packer's weld ("opposed neighbouring triangles"): give small blades a section with thickness. The petals of `parts/fan.py Engine(mixer)` are one sheet: put them into a part with a two-sided material. A control's `slot=` has to be given when the control is made; changed after `Fin.plain()` the lips of the fixed part keep the old size |
-| known limits (found by T2) | in the last ring of a rounded tip, and where a gap runs out into it, two skins come closer than the packer's weld and fold: call `unpinched(parts)` of `types/sr22/build_type.py` last, on all posed parts (`type_module("sr22", "build_type")`). Beside a blade one can look past the rim of the cut-out into `prop.spinner`: `blade_wells(...)` there lines each cut-out. `Wing.root_fairing`: rows of `foot` at chord share 1 of about equal width above and below, else the fan behind the trailing edge folds |
+| known limits (found by T2) | in the last ring of a rounded tip, and where a gap runs out into it, two skins come closer than the packer's weld and fold: call `lib.body.unpinched(parts)` last, on all posed parts, as `types/c172` does: `out = unpinched(ctx.att.pose(parts) + legs)` (T2 wrote it; its first copy is in `types/sr22`). Beside a blade one can look past the rim of the cut-out into `prop.spinner`: `blade_wells(...)` in `types/sr22/build_type.py` lines each cut-out. `Wing.root_fairing`: rows of `foot` at chord share 1 of about equal width above and below, else the fan behind the trailing edge folds |
 | **bands of paint must overlap** (found by T4) | two layers that only touch (`lower` up to 0, `ribbon` from 0) show the base colour as a pale hairline: in the pixel on the edge each covers half of what is there, a quarter stays. Paint the ribbon first and let the next colour lap over it: `types/c172/layouts.py`. `test_fleet.mjs` section `paint` finds the others |
 | **`pack/repaint.mjs`** | new layouts, facts or notes without a new pack: `build.py <type>`, then `node tools/models/fleet/pack/repaint.mjs <type> --src= --out=` puts the builder's new meta file round the levels that are there (the packed `.glb` holds no paint). It refuses when the mesh, frame, limits or parts differ |
 | private helpers in use | `rotor._blade`, `rotor._frame`, `rotor._tilt`, `interior._strap`, `details._grid`, `details._transport`, `gear._collar` are called by types: their signatures stay |
@@ -274,12 +274,14 @@ wing_from_print(mac, taper, y_break, y_tip, tip=0.0)
 class SmoothLine(table, x0, x1, ends=('tip', 'tip'), creases=(), knots=None, tol=None)
 refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=0.00035, poles=())
 cut(surf, m, g)
+tidy(m, h=9e-4, passes=6)
+unpinched(parts, tol=3.2e-4, weld=1.2e-4, thin=6e-4)
 pin(surf, m, corners)
 full_grid(surf, us, vs)
 sound(m)
 welded(m, tol=1e-06)
 wall(m, depth, lead=0.0, hole=False)
-class Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=('tip', 'tip'), knots=None)
+class Body(crown, keel, half, zmw, n_top=2.0, n_bot=2.0, box=None, creases=(), ends=('tip', 'tip'), knots=None, p_top=None)
     .section(x, t)
     .side_y(x, z)
     .top_z(x, y)

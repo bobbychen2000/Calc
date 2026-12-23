@@ -15,10 +15,10 @@ LAYOUTS = {
         plan=Zone([TIP], [Layer("tip", 0, lo=0)])),
     "crest": Layout(
         note="colour below a line that is low at the radome and rises into the pylon",
-        side=Zone([side((-0.5, 0.46), (2.0, 0.50), (6.0, 0.62), (11.0, 0.86), (15.5, 1.40), (20.0, 2.45), (25.0, 4.10))], [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=0, hi=0.11), Layer("pin", 0, lo=0.16, hi=0.18)]),
+        side=Zone([side((-0.5, 0.46), (2.0, 0.50), (6.0, 0.62), (11.0, 0.86), (15.5, 1.40), (20.0, 2.45), (25.0, 4.10))], [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=-0.010, hi=0.11), Layer("pin", 0, lo=0.16, hi=0.18)]),
         plan=Zone([TIP, ROOT], [Layer("upper", 1, lo=0), Layer("pin", 1, lo=-0.080, hi=-0.050), Layer("tip", 0, lo=0)], base="lower")),
     "arc": Layout(
         note="light cabin, coloured tail cone and fin",
-        side=Zone([side((15.2, -0.8), (16.2, 0.5), (18.0, 1.9), (20.8, 3.4), (24.0, 5.9))], [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=0, hi=0.14)]),
+        side=Zone([side((15.2, -0.8), (16.2, 0.5), (18.0, 1.9), (20.8, 3.4), (24.0, 5.9))], [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=-0.010, hi=0.14)]),
         plan=Zone([TIP], [Layer("tip", 0, lo=0)])),
 }

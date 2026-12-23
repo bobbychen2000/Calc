@@ -1,7 +1,7 @@
 # Aircraft parts shared by the three airport simulators
 
 For whoever works on aircraft in `sfo3d` (San Francisco), `sha3d` (Shanghai Hongqiao) or `hwd3d` (Hayward). What exists, who has the best version, how to take it. Pictures: `docs/shared/aircraft_parts_1.jpg`
-(engines, propeller, rotor, flight deck, winglets) and `aircraft_parts_2.jpg` (wheels, gear cycle, flap travel), both drawn by the command below with invented numbers.
+(engines, propeller, rotor, flight deck, winglets) and `aircraft_parts_2.jpg` (wheels, gear cycle, flap travel; its main legs still show the older brace that folds above the leg, to be redrawn), both drawn by the command below with invented numbers.
 
 ## 1. One of ours in three commands
 
@@ -89,7 +89,7 @@ Paths are inside `sfo3d/`, `sha3d/`, `hwd3d/`. "Ours to share" = written in this
 | Split tip; raked tip of the 787 | **SFO** | main `js/aircraft/model.js` `tipDeviceData()`; `hero_787.py` `tip()` | JS; numpy | code ours to share; `tip()` grows out of a GPL wing | copy the function | hard corner at the root; the raked tip jumps on lengthened types |
 | Wheels, tyres, brakes | **Hayward** | `lib/gear.py` `tyre()`, `wheel()`, `brake()` | `.glb` | ours to share | `export.py wheel` | heavy: ask for `--fast n=32 holes=0 bolts=0` (4,900 triangles) far away |
 | Wheel rotation | **SFO** | main `js/anim/wheelspin.js` `stepWheels()`, `findWheels()` | JS | ours to share | `?wheelspin=1`; or `wheelStep()` of `parts_kin.js` | no strobe rule; off by default |
-| Landing gear | **Hayward** | `lib/gear.py` `main_leg()`, `oleo_nose()`, `brace()`, `gear_door()`, `well()` | `.glb` with pivots | ours to share | `export.py gear_main`, `gear_nose`; cut the opening of `fit` into your skin | bogie does not tilt; no second lock link; brace and door rods are simpler than on SFO's 787; the door on the leg follows a ramp in the skin and stands off at its foot; on SFO's A320 and A330 tried in still pictures only, not in their renderers |
+| Landing gear | **Hayward** | `lib/gear.py` `main_leg()`, `oleo_nose()`, `brace()`, `gear_door()`, `well()` | `.glb` with pivots | ours to share | `export.py gear_main`, `gear_nose`; cut the opening of `fit` into your skin | bogie does not tilt; no second lock link; brace and door rods are simpler than on SFO's 787; the door on the leg follows a ramp in the skin and stands off at its foot; on SFO's A320 and A330 tried in still pictures only, not in their renderers; folded by less than 90 degrees in a wing without dihedral it finds no room for its brace, leaves it out and says so; on a steep belly fairing straight lines between the points of `fit.opening` leave the skin by up to 2 cm |
 | Gear of a 787, to scale | **SFO** | `wf/hero-787` `js/aircraft/model.js` `GEAR_787`, `gear787()` | JS | code ours to share, sizes from the maker's planning document | as it is | braces do not fold, no wells |
 | Retraction of a single-mesh airliner | **SFO** | `wf/flaps` `js/live/models.js` `splitGearRoles()`, `gearLegs()`, `gearPivots()` | JS + vertex shader | code ours to share, works on GPL meshes | 737 and 777 families only | braces shrink to a point; the gear vanishes when up |
 | Retraction of a model in parts | **Hayward** | `js/aircraft/parts_kin.js`, `kinematics.js` | JS | ours to share | section 2 | cycle of 6 s inferred |

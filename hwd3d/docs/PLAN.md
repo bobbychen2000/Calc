@@ -3,7 +3,7 @@
 Status 2026-12-23. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
 date. **Section 6b holds the owner's decisions and binds. Section 7 says for each phase what is done and what is left.** Every
 single open item stands in `docs/OPEN_ITEMS.md` (the numbers such as F-004 below are its numbers); how to run and check things is
-in `CLAUDE.md`.
+in `CLAUDE.md`. **The work is paused since 2026-12-23 (OD10): start nothing until the owner says so.**
 
 This project is a sibling of `sfo3d/` (SFO Live 3D). It forks from sfo3d at commit **a967f9b**. It does not modify
 `sfo3d/`, `sha3d/` (Shanghai Hongqiao Live 3D, the second sibling) or `pc12/`. Anything that belongs in sfo3d goes to
@@ -249,7 +249,7 @@ prompt that says "everything must work on a phone" or asks for phone performance
     generic [inferred]. *One exception, open as Q-025: the blue paint of the PC-12 comes with the PC-12 project's model, which rebuilt it from photographs
     of a real PC-12 PRO, without name, logo and registration. The SF50's paint is invented.*
 
-OD6 to OD9 were put into words in another chat of the owner and sent here with the owner's approval; they are paraphrased.
+OD6 to OD10 were put into words in another chat of the owner and sent here with the owner's approval; they are paraphrased.
 
 - **OD6 (2026-12-22, sharing aircraft parts with SFO and Shanghai Hongqiao):** the three airport projects use each other's work on the key parts of an
   aircraft: engine blades, winglets, wheels, landing gear and its retraction, flaps, the cockpit, the livery. Take a part of the others where it helps, and
@@ -262,16 +262,19 @@ OD6 to OD9 were put into words in another chat of the owner and sent here with t
     and how to take them are in `docs/shared_aircraft_parts.md`. SFO builds the round cowls of the airliner engines, with our fan (Q-060).*
 - **OD7 (2026-12-22, the cockpit seen from outside counts):** how the cockpit looks from outside is part of every comparison and vote. Our PC-12 before and
   after is the example the other two projects are pointed to, so it must be easy to find on this branch:
-  `docs/shared_parts/cockpit_before_after.jpg`. The same bar holds for the types of the library.
+  `docs/shared_parts/cockpit_before_after.jpg`. *Our reading: the same bar holds for the types of the library.*
 - **OD8 (2026-12-23, nothing may be missed):** some double work is acceptable, a dropped item is not.
   - **One written list** of every open item: each review finding, promised fix, running check and unmerged piece, with an owner and a state (done, being
     worked on, or left out with the reason). It is `docs/OPEN_ITEMS.md`, checked by `tools/check_items.py`.
   - Go through it **at least once an hour while work runs, again before the web page is published, and again before phase 6 is called finished**.
   - A repair in a shared part that the other two projects also need is written down for them in `docs/shared_parts/`; their repairs are looked for there too.
   - A question that needs the owner's decision stands at the top of the next result.
-- **OD9 (2026-12-23, the web page stays the one full-quality version):** nothing has to be lighter for the iPhone. This confirms OD1 and OD2 for the page. *Two
-  things in the app touch it and wait for the owner's answer: the limit on graphics memory on phones (Q-013) and the render scale that falls when the
-  app runs slowly (Q-014).*
+- **OD9 (2026-12-23, the web page stays the one full-quality version):** nothing has to be lighter for the iPhone. This confirms OD1 and OD2 for the page. *Three
+  things in the app touch it and wait for the owner's answer: the limit on graphics memory on phones and tablets (Q-013, W-011), the render scale that falls when
+  the app runs slowly (Q-014), and the limit of 3.2 million drawn pixels on every device (Q-015).*
+- **OD10 (2026-12-23, pause):** only the SFO project works tonight, to save the shared weekly usage limit. Here, work that was running may finish. **No new task starts**, neither
+  aircraft models nor airport details nor points of the list that nobody has started. Everything is committed and pushed, unfinished work included; `docs/OPEN_ITEMS.md` says what is
+  finished, what is half done and where it stands, and what is left. Then the hourly look at the list (OD8) is switched off. **Work starts again only when the owner says so.**
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
@@ -320,7 +323,8 @@ approval. The lists below name the large pieces; the full lists are the sections
 
 - **Phase 1 – data foundation. Done.**
   - The pinned OSM extract, the NAIP 2024 quads, the Chart Supplement page, `data/hwd_airport.*` (runways from NASR, taxiways and taxilanes from
-    OSM snapped to NAIP paint, hangars, helipads, holds, 177 parking spots), the parked-stay analysis and the cross-check against AL-5015.
+    OSM snapped to NAIP paint, hangars, helipads, holds, 177 parking spots), the parked-stay analysis and the cross-check against AL-5015
+    (`docs/phase1_data_report.md`, `docs/phase1_crosscheck.md`).
   - Not obtained: the FAA aircraft registry (Q-047). Due: a new FAA cycle (D-005).
 - **Phase 2 – app, relay, traffic. Runs; never formally accepted (X-005).**
   - Done: the fork of renderer, frame, world and markings; `hwd_live_server.py`; replay and snapshot packs; phase classifier, taxi graph,
@@ -328,11 +332,12 @@ approval. The lists below name the large pieces; the full lists are the sections
   - Left (section T): the independent recheck of round 8 (T-001); the strict harness, which still fails in every window (T-002); live mode watched with real
     daytime traffic (T-003); three hidden take-offs (T-004, Q-016); an hour of east flow (T-007).
 - **Phase 3 – aircraft and films. Films done, library being built.**
-  - Done: the detailed PC-12 and SF50; the two films; the library, its packer, its renderer with four levels of detail and the paint shader; lofted stand-ins for
-    every type without a model.
+  - Done: the detailed PC-12 and SF50; the two films; the library, its packer, its renderer with four levels of detail and the paint shader (tested by its maker only,
+    R-002); lofted stand-ins for every type without a model.
   - Being built (section A): the nine types of the first wave, C172, C182, C152, SR22, PA-28, Phenom 300, G-IV, R44, Bell 206. Left: their independent reviews (A-010,
     A-017), putting all of them into the app and the page (A-018), the last look at the ramp in the running app (A-019), light levels and turning wheels for the PC-12 and
     SF50 (A-012, A-013). The types of a second wave are the owner's choice (Q-024).
+    The written-out work plan of the first wave is `docs/plans/fleet_wave1.workflow.txt`.
   - Dropped: conversion of foreign models (OD4, OD5) and N-number decals (OD5; Q-018).
 - **Phase 4 – airport fidelity. Not started as a phase (F-003).** The scene has runway and taxiway paint, hold bars, runway edge lights, VASI / PAPI, beacon, segmented circle,
   windsock, tie-down tees, and hangars, tower and other buildings as plain blocks. Left (section F):
@@ -342,9 +347,9 @@ approval. The lists below name the large pieces; the full lists are the sections
   - Paint: painted hold signs (F-006), lead-on and lead-off lines (F-019), boundary lines at the aprons (F-044).
   - Ramp life: ropes, chains and rings at the tie-downs (F-020), fuel trucks (F-021), tugs and golf carts (F-022).
   - Surroundings: ground heights away from the runways (F-023), the hills in the east (F-001), the Bay as water (F-002).
-  - The written-out work plan of this phase is `docs/plans/phase4_airport.workflow.txt`.
+  - The written-out work plan of this phase is `docs/plans/phase4_airport.workflow.txt`. The pause (OD10) came before it gave any result.
 - **Phase 5 – physics and behaviour. Large parts are in the engine; not closed as a phase (T-008).**
-  - Works: aircraft on the ground do not overlap (T-140); pavement-only taxi routes; pattern work, run-ups and hover-taxi are recognised and labelled (T-067, being confirmed).
+  - Works: aircraft on the ground do not overlap (T-140); taxi routes follow the pavement, but for the faults named below; pattern work, run-ups and hover-taxi are recognised and labelled (T-067, being confirmed).
   - Left: wheels beside the pavement and taxi routes over grass (T-016, T-017), a wing over a hangar outline (T-019), touch-and-goes without contact (T-010), hangar entry and
     exit, which needs the doors of phase 4 (T-041).
 - **Phase 6 – review and delivery. The page is built and in its check; the scored review has not begun.**
@@ -356,7 +361,8 @@ approval. The lists below name the large pieces; the full lists are the sections
       rendered pixels on a phone is limited by graphics memory (546 MB of 640 MB used in the test); shading, textures, models and shadow maps are the same everywhere.
     - With it came a change of the whole app: the exposure opens by up to 0.8 stops at a low sun (Q-028).
   - Left for the page (section W): the independent recheck, with a WebKit browser (W-001, W-002); a new build from the merged tree (W-003); the
-    owner's answers on who may see it (Q-001, Q-003, Q-004); a pass through the open items; publishing; a real iPhone (Q-011). It is published again when more types are ready (W-007).
+    terms of the ground photographs, to be read again (D-001); the owner's answers on who may see it (Q-001, Q-004) and the main session's decision on the types of flagged aircraft
+    (Q-003); a pass through the open items; publishing; a real iPhone (Q-011). It is published again when more types are ready (W-007).
   - Left for the phase: the scored visual review of the whole scene, only with the owner's word (X-003, Q-009); the sound of the tower, which waits for LiveATC's terms (U-001, Q-010); three
     wrong statements in the About sheet (U-003, U-007, U-008); the app started from a clean copy on another computer and seen on a real graphics card (U-011, Q-012); the last pass through
     the open items (X-008).

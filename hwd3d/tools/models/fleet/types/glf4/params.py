@@ -52,7 +52,7 @@ P = TypeParams(
         lip_p=Q((14.300, 2.200, 1.735)), exit_p=Q((19.900, 2.160, 1.690)), stations=L([(0.170, 0.665), (0.55, 0.740), (1.15, 0.788), (1.90, 0.798), (2.80, 0.768), (3.70, 0.700), (4.60, 0.612), (5.20, 0.555), (5.60, 0.530)], "nacelle"),
         squash=L([(0.170, 1.0, 1.0, 1.0, 2.0), (1.15, 1.0, 1.0, 1.05, 2.05), (2.80, 1.0, 1.0, 1.05, 2.05), (4.60, 1.0, 1.0, 1.0, 2.0), (5.60, 1.0, 1.0, 1.0, 2.0)], "nacelle"),
         lip=Q((0.606, 0.545, 0.170, 0.130), "nacelle"), fan_x=P_(0.82, "nacelle"), fan_dia=V(44.0 * IN, "obs", "fan_dia"), blades=V(22, "inf", "fan_blades"), hub=P_(0.300, "nacelle"), spinner=P_(0.50, "nacelle"),
-        nozzle=Q((5.38, 5.60, 0.36, 0.505, 0.20, 0.55), "nacelle"), joints=Q((0.70, 3.55, 4.75), "nacelle"), step=P_(0.060, "nacelle"), scoop=Q((3.30, 200.0, 0.30, 0.16, 0.055)), drain=Q((2.10, 180.0, 0.09, 0.016, 0.110)),
+        nozzle=Q((5.38, 5.60, 0.36, 0.505, 0.20, 0.55), "nacelle"), joints=Q((0.70, 3.55, 4.75), "nacelle"), step=P_(0.080, "nacelle"), around=P_(72, "nacelle"), scoop=Q((3.30, 200.0, 0.30, 0.16, 0.055)), drain=Q((2.10, 180.0, 0.09, 0.016, 0.110)),
         pylon=Q((15.050, 5.450, 4.700, 0.330, 1.560, 1.640, -5.0, 0.070))),
     glazing=dict(
         # two windshield panes and one side window on each side; level top lines, base lines that fall 1.5 to 2.5 deg aft, the posts between them lean 41 deg
@@ -87,7 +87,7 @@ P = TypeParams(
         nose=P_(2.356, "gear_place"), nose_twin=P_(0.340, "twin"), tyre_nose=P_(20.7 * IN, "tyre_nose"), width_nose=P_(7.05 * IN, "tyre_nose"), axle_nose=V(0.250, "inf", "axles"), rim_nose=V(10 * IN, "obs", "rim_nose"), nose_top=Q((2.420, 0.0, 0.340)), nose_angle=P_(101.0, "gear_angle"), pedal=P_(7.0, "steer"),
         nose_bay=Q((0.700, 2.760, 0.300, 0.060)), nose_split=P_(1.640), nose_deep=P_(0.42), nose_door_open=P_(86.0)),
     power=dict(kind="jet"),
-    interior=dict(floor=P_(0.470), nose_floor=P_(0.985), step=P_(2.780), crew=Q((2.720, 0.440)), seats=Q([(6.25, 0.60, 1.0), (7.45, 0.60, -1.0), (10.05, 0.60, -1.0)]), panel=Q((2.300, 0.980, 1.560)), shield=Q((1.900, 2.330, 1.590)), rear=P_(13.10), pedestal=Q((2.750, 0.860, 0.440, 0.600)), strip=Q((2.310, 0.380, 1.640)), overhead=Q((3.000, 0.480, 0.520)), overhead_drop=P_(0.125), divider=P_(3.45)),
+    interior=dict(floor=P_(0.470), nose_floor=P_(0.985), step=P_(2.820), crew=Q((2.720, 0.440)), seats=Q([(6.25, 0.60, 1.0), (7.45, 0.60, -1.0), (10.05, 0.60, -1.0)]), panel=Q((2.300, 0.980, 1.560)), shield=Q((1.900, 2.330, 1.590)), rear=P_(13.10), pedestal=Q((2.750, 0.860, 0.440, 0.600)), strip=Q((2.310, 0.380, 1.640)), overhead=Q((3.000, 0.480, 0.520)), overhead_drop=P_(0.125), divider=P_(3.45)),
     lamps=dict(beacon=Q((24.35,)), belly=Q((13.10, 0.0)), tail=Q((24.322, 1.490)), taxi=Q((0.085, 0.052, 0.62)), inspection=Q((8.900, 0.720))),
     details=dict(vhf=Q([(7.10, 0.420, 0.260)]), blades=Q([(5.10, 0.060, 0.09)]), pucks=Q([(4.75, 0.34, 0.20, 0.040), (5.75, 0.34, 0.20, 0.040), (9.60, 0.52, 0.30, 0.070)]), belly_blade=Q([(8.30, 0.400, 0.230), (15.45, 0.400, 0.230)]), belly_small=Q([(4.60, 0.09, 0.08), (5.80, 0.09, 0.08)]),
                  pitots=Q((1.250, 0.330)), standby=Q((1.780, 1.080)), vane=Q((1.780, 1.330)), statics=Q((1.780, 0.820)), ice=Q((1.480, 0.500)), outflow=Q((2.420, 0.560, 0.26, 0.24)), grille=Q((2.840, 0.560, 0.115)), exchanger=Q((18.10, 0.930, 0.230, 0.125)), apu=Q((21.35, 1.180, 0.125)), louvre=Q((17.30, 0.900)),

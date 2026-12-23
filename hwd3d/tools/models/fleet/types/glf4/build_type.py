@@ -19,7 +19,7 @@ A, shape, quad = np.array, J.shape, J.quad
 
 
 # ------------------------------------------------------------------------------------------------ fuselage, level axes
-def oval(x, z, w, h, n=60):
+def oval(x, z, w, h, n=48):
     """A cabin window: an ellipse w wide and h high."""
     return J.ellipse(float(x), float(z), 0.5 * float(w), 0.5 * float(h), n)
 
@@ -50,7 +50,7 @@ def make_body(P, ctx):
     lower = lambda R: R[:, 2] - b._fz(R[:, 0])                                          # below the fairing's middle: the hull above it lies over the same plan
     holes = [b.opening("nose_bay", nose, "plan", -1),
              Opening("main_bay", b.metric(lambda R: np.maximum(np.minimum(wheel.sdf(R[:, 0], np.abs(R[:, 1])), trough.sdf(R[:, 0], np.abs(R[:, 1]))), lower(R))), 0.02)]
-    pc = b.skin([*deck, *cabin, *holes], step=0.16, sag=0.0010)
+    pc = b.skin([*deck, *cabin, *holes], step=0.24, sag=0.0020)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the tailplane [obs]"})
     fus.add(tidy(pc["skin"], 0.005), "livery_side").add(b.reveal(pc["nose_bay"], 0.025), "gear_bay").add(J.rim_only(b.reveal(pc["main_bay"], 0.025), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y))), "gear_bay")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
@@ -89,7 +89,7 @@ def make_wing(P, ctx, b):
     lid, = W.spoiler(*q.spoiler, open=q.spoiler_open)
     nose, wheel, trough = bays(P)
     W.opening("trough", trough, upper=False, depth=0.02)
-    W._tip = J.winglet(W.pf, *(float(v) for v in q.winglet), q.winglet_rows)
+    W._tip = J.winglet(W.pf, *(float(v) for v in q.winglet), q.winglet_rows, around=41)
     y0, y1, up, low = q.edge
     W.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.006)
     y0, y1, up, low = q.light
@@ -112,10 +112,12 @@ def make_wing(P, ctx, b):
     W.generators.take(details.louvre(p, nn, n_slots=0, size=(0.22, 0.09)))
     ctx.root = [(9.7, 0.35), (14.6, 0.30)]
     ride = J.track_fairings(W, q.tracks, lambda y: np.interp(y, q.flap, q.flap_lo), ahead=0.025, behind=0.060, under=0.009)
-    parts = W.build()
+    parts = W.build(step=0.32, around=73)
     J.spoiler_panels(W, lid, q.spoiler, 3)
     J.bay_rims(W, next(p for p in parts if p.id == "wing_R"), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y)))
     W.flap.take(ride)
+    W.flap.meshes[:] = [(Mesh(m.V + [0.002, 0.0, -0.0012], m.F, m.N), mt) for m, mt in W.flap.meshes]          # 1 mm of air between its nose and the shroud's lip: a flap of 6 m lies closer than L0 is exact
+    J.ease(W.flap)
     parts = J.fixed_tab(parts, "aileron_tab_R", "aileron_R")
     return W, both([q for p in parts for q in (J.fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
 
@@ -134,7 +136,7 @@ def make_tail(P, ctx, b):
     H.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.006)
     H.take(H.seams(ribs=(1.2, 2.6), spars=(0.22,)))
     F.take(F.seams(ribs=(2.55, 3.75), spars=(0.20,)))
-    parts = F.build() + H.build()[:1] + el
+    parts = F.build(step=0.32, around=73) + H.build(step=0.32, around=73)[:1] + el
     parts += [J.split_bullet(B, q, F, H, parts), tail.dorsal(b, F, q.dorsal, half=[tuple(r) for r in q.dorsal_half], foot=0.12)]
     return parts, F, H, B
 
@@ -170,6 +172,8 @@ def make_gear(P, ctx, b, W):
     T = att.point(A([*q.trunnion], float))
     ang, axis = float(q.main_angle), (1.0, 0, 0)
     leg = gear.main_leg("oleo", T, ax, dm, wm, float(q.rim_main), twin=float(q.twin), r=float(q.leg_r), r_piston=0.050, stroke_shown=0.17, span=0.14, n=36, holes=8, bolts=6)
+    leg.meshes[:] = [(m, mt) for m, mt in leg.meshes if not mt.startswith("tire")]                 # four tyres of 0.85 m: two grooves each
+    leg.take(*(gear.tyre(ax + [0, 0.5 * s * float(q.twin), 0], ax[2], wm, 0.5 * float(q.rim_main), grooves=(-0.20, 0.20), squat=0.5 * dm - ax[2], n=32) for s in (-1, 1)))
     door = gear.leg_door(W.belly, shape(q.leg_door, q.leg_door_r), A(q.trunnion, float), axis, ang, t=0.020)
     x, y, z, down, l1, l2 = (float(v) for v in q.brace)
     d = (ax - T) / np.linalg.norm(ax - T)

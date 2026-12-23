@@ -260,8 +260,8 @@ def make_nose(P, ctx, b):
     sink = lambda V: 0.055 * np.clip((V[:, 0] - x_a) / (x_b - x_a), 0, 1)
     floor = Mesh(piece.V - sink(piece.V)[:, None] * piece.N, piece.F, piece.N)
     side = wall(piece, 0.060, hole=True)                                                             # painted cheeks; only the mouth at the rear edge is dark
-    back = side.V[side.F][:, :, 0].min(1) > x_b - 0.012
-    c.add(floor, "livery_side").add(Mesh(side.V, side.F[~back], side.N), "livery_side").add(Mesh(side.V, side.F[back], side.N), "inlet_dark")
+    mouth = side.V[side.F][:, :, 0].min(1) > x_b - 0.012
+    c.add(floor, "livery_side").add(Mesh(side.V, side.F[~mouth], side.N), "livery_side").add(Mesh(side.V, side.F[mouth], side.N), "inlet_dark")
     c.take(details.outline_seam(b, Outline.poly(d.oil, d.oil_r), "plan", 1))
     fit = new_part("details_engine", detail=True)
     split_small(c, fit, ("steel_dark", "vent_dark"))

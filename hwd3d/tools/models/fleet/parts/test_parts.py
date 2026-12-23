@@ -165,7 +165,10 @@ def gear_checks():
         hole = float(np.prod(e.max(0) - e.min(0))) - plan(skin)
         shut = plan(np.concatenate([m.V[m.F] for i, p in up.items() if i.startswith(("gear_door", "gear_main_R")) for m, mat in p.meshes if mat == "livery_side"]))
         say(0.95 < shut / hole < 1.001, f"{label}: the shut doors fill the opening", f"{100 * shut / hole:.1f} % of {hole:.2f} m2")
-        P = next(p.pivot for p in parts if p.id.startswith("brace") and p.id.endswith("_up"))
+        P = next((p.pivot for p in parts if p.id.startswith("brace") and p.id.endswith("_up")), None)
+        say(P is not None, f"{label}: it has its folding brace")
+        if P is None:
+            continue
         near = skin.reshape(-1, 3)[np.argmin(np.linalg.norm(skin.reshape(-1, 3)[:, :2] - P["B0"][:2], axis=1), keepdims=True)][0]
         say(P["B0"][2] < near[2] - 0.04, f"{label}: the brace holds the leg below the skin", f"{1000 * (near[2] - P['B0'][2]):.0f} mm")
         worst = 0.0

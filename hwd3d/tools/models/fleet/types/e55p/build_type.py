@@ -205,7 +205,7 @@ def frame_line(b, x, rake=0.0, t=None):
     return details.seam(b, np.stack([X, t], 1))
 
 
-def winglet(pf, height, cant, blend, rows, cap=0.03):
+def winglet(pf, height, cant, blend, rows, cap=0.03, around=57):
     """Winglet that grows out of the last station of a planform: its tip `height` metres above that station, leaning outward by `cant` degrees, bent with radius `blend`; rows = [(length along the bend and
     the plate, how far its leading edge lies aft of the wing tip's, chord)], fair curves through them that start with the wing's own slopes.  -> Bag with .surf (as lib.wing.winglet)"""
     s1, d = pf.s1, 0.05
@@ -242,7 +242,7 @@ def winglet(pf, height, cant, blend, rows, cap=0.03):
     if S.N(A([[0.01, 0.6]]))[0, 2] < 0:
         S.sign = -1.0
     ls = np.unique(np.r_[np.linspace(0, La, grid_count(15, 7)), np.linspace(La, L - cap, grid_count(12, 6)), L - cap * (1 - np.sin(np.linspace(0, np.pi / 2, grid_count(6, 4))))])
-    low, high = cut(S, S.grid(ls, np.linspace(-1, 1, grid_count(57, 37))), lambda P, uv: uv[:, 0] - 0.75 * La)
+    low, high = cut(S, S.grid(ls, np.linspace(-1, 1, grid_count(around, 37))), lambda P, uv: uv[:, 0] - 0.75 * La)
     out = Bag([(low, "livery_plan"), (high, "livery_plan")])                                   # all of it wears the colour of the wing tip
     out.surf = S
     return out
@@ -391,6 +391,13 @@ def track_fairings(W, rows, lo, ahead=0.030, behind=0.070, under=0.005):
     return ride
 
 
+def ease(flap, deg=1.0, low=0.006):
+    """A flap's path with one more row at its first degree, `low` metres under the straight line between its rows: the nose slides out from under the shroud lip before it rises behind it."""
+    p = flap.pivot["path"]
+    at = [float(np.interp(deg, [r[0] for r in p], [r[k] for r in p])) for k in (1, 2, 3)]
+    flap.pivot["path"] = sorted([*p, [float(deg), at[0], at[1], at[2] - low]], key=lambda r: r[0])
+
+
 def rim_only(m, sdf):
     """The inward wall along the edge of a cut-out, kept only where that edge runs on the outline the doors close (sdf(x, |y|) = 0): the skins of hull and wing also end inside a bay that lies across the
     wing's root, and a wall along those ends would hang in the open bay.  -> Mesh"""
@@ -450,6 +457,7 @@ def make_wing(P, ctx, b):
     bay_rims(W, next(p for p in parts if p.id == "wing_R"), bay.sdf)
     for flap, bag in ride:
         flap.take(bag)
+        ease(flap)
     parts = fixed_tab(parts, "aileron_tab_R", "aileron_R")
     return W, both([q for p in parts for q in (fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
 
@@ -547,7 +555,7 @@ def make_engines(P, ctx, b, blade_detail=2):
     x, cb, cn, t, zb, zn, sweep, f = (float(v) for v in q.pylon)
     out = []
     for s in "RL":
-        cowl, fan = n.build(s, seams=(*js, (js[0], js[-1], 100.0), (js[0], js[-1], 258.0)), step=float(q.get("step", 0.035)))
+        cowl, fan = n.build(s, seams=(*js, (js[0], js[-1], 100.0), (js[0], js[-1], 258.0)), step=float(q.get("step", 0.035)), around=int(q.get("around", 96)))
         if q.get("spinner_material"):
             fan.meshes = [(m, q.spinner_material if mt == "spinner_grey" else mt) for m, mt in fan.meshes]
         fan.detail = True                                                                     # far away the dark end of the inlet stands for it

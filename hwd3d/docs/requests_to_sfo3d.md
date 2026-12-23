@@ -3,7 +3,8 @@
 Items found while forking sfo3d @ a967f9b that belong in sfo3d. hwd3d never edits sfo3d itself.
 
 **State 2026-12-23** (sfo3d at 2b67bfe3): no request below has an answer yet. SFO's own list names R1 to R6 as never answered and plans them for the time after its films
-(`sfo3d/.wf/ALL_ITEMS.md` line 634). The places named in R1, R2 (NAIP), R4, R5 and R6 were looked up again and are unchanged. Answers are asked for in `docs/shared_parts/VOTES.md`.
+(`sfo3d/.wf/ALL_ITEMS.md` line 634). None of the files named in R1 to R6 has changed between our fork (a967f9b) and
+2b67bfe3, nor on SFO's work branches. Answers are asked for in `docs/shared_parts/VOTES.md`.
 
 ## R1 (2026-11-12, world frame fork): ARP rounding error is stated as "< 0.5 mm" but is 6.6 mm
 
@@ -106,7 +107,7 @@ Both checked at 2b67bfe3. A third point of that list is settled: the replay pack
 ## R8 (2026-12-23): the traffic source allows 500 requests a day without a key (from `docs/phase2_relay.md`)
 
 1. **The limit.** adsb.lol publishes it in `https://api.adsb.lol/api/openapi.json`, read again on 2026-12-23: "No key: 500 requests/day per IP". Over it the answer is 429 with
-   `Retry-After`. "The daily window is a fixed 24h bucket, not midnight UTC." There are shorter windows as well (30 seconds, 1 minute, 1 hour); their size is not given. The same page
+   `Retry-After`; "the daily window is a fixed 24h bucket, not midnight UTC". There are shorter windows as well (30 seconds, 1 minute, 1 hour); their size is not given. The same page
    names ways to more: a free key on request 1,000 a day, a key for those who feed the network 7,200 a day, sponsor plans up to 360,000. The licence of the data is unchanged (ODbL).
 2. **The effect on SFO.** `sfo_live_server.py` line 63 (`wf/scene` c10af191) asks every 1.0 to 1.5 s without a key. 500 requests are used up after 8 to 13 minutes of watching [computed].
    Then only adsb.fi is left, which the relay asks every 2 s. `tools/live/record.py` uses the same poller. When your recordings were made the limit was not enforced yet, or it is newer:

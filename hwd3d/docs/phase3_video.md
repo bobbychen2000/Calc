@@ -9,7 +9,7 @@ landing: 3,227 frames, 107.6 s. The pipeline as described in sections 1 to 4, 8 
 - the status paragraphs below, down to "D1";
 - lengths, camera places and the gate tables of sections 5 to 7;
 - the 6-s end card of section 9 (it stands 10 s now and says more), the test clips of section 10, "the full videos are not rendered" in section 11;
-- sections 12 to 24, the snapshots before the final renders.
+- sections 12 to 18 and 20 to 24, the snapshots before the final renders.
 
 **History: status 2026-12-22, fix round 7 iteration 2 (section 23):** video P taken again: its turn off 28L and its corner into the hangar row are each one even turn, the patches around
 taxiway E are gone. All gates pass with no override (section 22: the yaw gate); determinism and stills re-checked. Video S was not taken again: its aircraft are unchanged on camera, its ground is not.

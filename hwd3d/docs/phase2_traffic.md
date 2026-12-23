@@ -1068,7 +1068,8 @@ iteration-2 engine with the iteration-3 harness). Full table and the residuals: 
 ## 8. What I could not verify, and limits
 
 *2026-12-23: written in round 1, with additions up to round 4. Numbers and residuals of today: `docs/phase2_run.md` 18.3 and 18.5. Still true: live mode with real daytime traffic and east flow are
-untested, helicopter figures and pattern-leg limits are inferred. No longer true: the entries marked below.*
+untested, pattern-leg limits are inferred, and so are the sizes of most helicopters (the R44 and the Bell 206 have printed figures since 2026-12-22, `js/aircraft/ga_dims.js` `HELI_FACT`).
+No longer true: the entries marked below.*
 
 - **Helicopter dimensions.** No source was read; the values are recalled figures, marked inf. The same applies to the
   DO-260B category meanings, the AIM 4-3-3 leg definitions, and the GA wing / gear / tail family tables.
@@ -1077,7 +1078,7 @@ untested, helicopter figures and pattern-leg limits are inferred. No longer true
   against them; that is not a measurement of real aircraft.
 - **Pattern legs.** The leg thresholds are uncalibrated. Both windows are west flow, so east-flow legs and plans are
   untested.
-- **Event context.** Live events depend on contexts of up to 150 s. In replay the display is 60 s behind, so an
+- **Event context.** Live events depend on contexts of up to 150 s. In replay the display is 60 s behind *(120 s since decision (c), 2026-11-14)*, so an
   undecided touch-and-go or low pass shows as `provisional` for up to about 90 s (12,754 / 3,898 drawn frames).
 - **Live mode.** It was not run against the live relay. Only the replay packs were run. With 6.5–20 s polls the delay
   adapts up to 65 s; this is untested.
