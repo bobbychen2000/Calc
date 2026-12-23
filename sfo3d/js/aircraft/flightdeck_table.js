@@ -15,8 +15,8 @@
 //   seal    obs (same photographs): from the outline to the clear glass, per edge: [inner, top, post, bottom] of the windshield, [forward, top, aft, (aft lower,) bottom] of
 //           the others; `bevel` = the bright inner part of it on the 787. depth (glass under the skin) and reveal (thickness that shows inwards, dark): inf.
 //   film    reflection (linear r, g, b, seen straight on) of the conducting film in each pane that heats it. Colour obs, but under an overcast sky only: rose to violet on
-//           the side panes of the 787, warm white on its windshield (787-8, 20 Jun 2013), blue-green on the 777 (777-300ER, 11 Nov 2013). In the sun the 787's side panes show none of it (obs: Commons
-//           "N22995 @ KSFO, 2026-10-24": clear glass, red over green 1.03 in the pane, 1.01 in the paint beside it), so theirs is kept nearly neutral. Strength inf, set so that the panes come out 0.1 to 0.7 as bright as the paint.
+//           the side panes of the 787 (787-8, 20 Jun 2013), faintly so on its windshield seen from ahead (130/114/120, 787-8, 21 Sep 2014) and not at all seen at a flat angle, blue-green on the 777 (777-300ER, 11 Nov 2013). In the sun the 787's side panes show none of it (obs: Commons
+//           "N22995 @ KSFO, 2026-10-24": clear glass, red over green 1.03 in the pane, 1.01 in the paint beside it), and its windshield is plain blue (47/61/72): both films are kept nearly neutral. Strength inf, set so that the panes come out 0.1 to 0.7 as bright as the paint.
 //   metal   obs on American's 777-200ER and -300ER: a matt light-grey metal frame, 5.3 cm round pane 1 and 4-5.5 cm round panes 2 and 3. inf for United: no photograph near enough to tell bare metal from paint
 //           (on N2639U, 2 cm to a pixel, the posts look light grey to cream). The 787 has none, its paint runs up to a gasket (obs).
 //   skin    our own smooth surface: least squares through the model's skin (below the windows, behind and ahead of them), the crown line of the three-view and the
@@ -43,7 +43,7 @@ export const FLIGHTDECK = {
     scale: 1.00063, eye: [-2.77, .835, .53], floor: -.42, rear: -4.70, cut: { x0: .95, x1: 5.4, y: -1 },
     names: ['windshield', 'side'], depth: .006, reveal: .035, metal: null,
     seal: [[.024, .026, .032, .023], [.018, .018, .018, .018, .018]], bevel: .007,
-    film: [[.16, .145, .11], [.07, .06, .065]],
+    film: [[.14, .13, .13], [.07, .06, .065]],
     screws: { off: .028, step: .055, r: .0035, mat: 9, panes: [0, 1] },
     radome: [[-2.29, 1.35], [.07, 1.09]],                     // joint behind the radome: [height, metres aft] (obs: Boeing's side view)
     // [x aft, y, z, height over the skin]; the blade stands beside the centre post, the arm is cranked
