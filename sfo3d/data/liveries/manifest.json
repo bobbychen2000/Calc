@@ -289,9 +289,9 @@
      "file": "ACA/b77w@b77l-mid.webp",
      "painted_as": "b77l",
      "bytes": {
-      "hi": 77370,
-      "mid": 40984,
-      "lo": 22346
+      "hi": 76894,
+      "mid": 40688,
+      "lo": 22358
      }
     }
    ],
@@ -306,9 +306,9 @@
    "file": "ACA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 80780,
-    "mid": 42806,
-    "lo": 23246
+    "hi": 80204,
+    "mid": 42640,
+    "lo": 23222
    }
   },
   {
@@ -432,9 +432,9 @@
    "file": "AFR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 102154,
-    "mid": 49406,
-    "lo": 24676
+    "hi": 99978,
+    "mid": 48498,
+    "lo": 24216
    }
   },
   {
@@ -474,9 +474,9 @@
    "file": "AIC/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 72500,
-    "mid": 38742,
-    "lo": 20674
+    "hi": 72780,
+    "mid": 38724,
+    "lo": 20710
    }
   },
   {
@@ -572,9 +572,9 @@
    "file": "ANA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 111568,
-    "mid": 54330,
-    "lo": 27154
+    "hi": 111432,
+    "mid": 54246,
+    "lo": 27280
    }
   },
   {
@@ -850,9 +850,9 @@
    "file": "BAW/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 101020,
-    "mid": 51298,
-    "lo": 26462
+    "hi": 100322,
+    "mid": 51030,
+    "lo": 26274
    }
   },
   {
@@ -892,9 +892,9 @@
    "file": "CCA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 54196,
-    "mid": 29964,
-    "lo": 16628
+    "hi": 54148,
+    "mid": 30128,
+    "lo": 16772
    }
   },
   {
@@ -913,9 +913,9 @@
    "file": "CES/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 54196,
-    "mid": 29964,
-    "lo": 16628
+    "hi": 54148,
+    "mid": 30128,
+    "lo": 16772
    }
   },
   {
@@ -997,9 +997,9 @@
    "file": "CPA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 95012,
-    "mid": 46388,
-    "lo": 23496
+    "hi": 94700,
+    "mid": 46006,
+    "lo": 23400
    }
   },
   {
@@ -1480,9 +1480,9 @@
    "file": "EVA/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 102344,
-    "mid": 50916,
-    "lo": 26444
+    "hi": 101966,
+    "mid": 50124,
+    "lo": 26394
    }
   },
   {
@@ -1891,9 +1891,9 @@
    "file": "JAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 81228,
-    "mid": 41768,
-    "lo": 21566
+    "hi": 80014,
+    "mid": 41384,
+    "lo": 21430
    }
   },
   {
@@ -2032,9 +2032,9 @@
    "file": "KAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 105566,
-    "mid": 52928,
-    "lo": 26904
+    "hi": 105346,
+    "mid": 52750,
+    "lo": 26882
    }
   },
   {
@@ -2212,9 +2212,9 @@
    "file": "PAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 78746,
-    "mid": 40718,
-    "lo": 21536
+    "hi": 78676,
+    "mid": 40742,
+    "lo": 21528
    }
   },
   {
@@ -2436,9 +2436,9 @@
    "file": "SWR/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 78280,
-    "mid": 41358,
-    "lo": 22104
+    "hi": 77756,
+    "mid": 41126,
+    "lo": 21912
    }
   },
   {
@@ -2781,9 +2781,9 @@
    "file": "UAL/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 402876,
-    "mid": 70088,
-    "lo": 31792
+    "hi": 378438,
+    "mid": 67480,
+    "lo": 31060
    }
   },
   {
@@ -2803,9 +2803,9 @@
      "file": "UAL/b788@b789-mid.webp",
      "painted_as": "b789",
      "bytes": {
-      "hi": 130270,
-      "mid": 57336,
-      "lo": 27702
+      "hi": 349762,
+      "mid": 52570,
+      "lo": 21732
      }
     },
     {
@@ -2820,9 +2820,9 @@
      "file": "UAL/b788@b78x-mid.webp",
      "painted_as": "b78x",
      "bytes": {
-      "hi": 129918,
-      "mid": 58076,
-      "lo": 27380
+      "hi": 351000,
+      "mid": 53232,
+      "lo": 21822
      }
     }
    ],
@@ -2837,9 +2837,9 @@
    "file": "UAL/b788-mid.webp",
    "painted_as": "b788",
    "bytes": {
-    "hi": 121506,
-    "mid": 53800,
-    "lo": 25856
+    "hi": 337872,
+    "mid": 49244,
+    "lo": 20098
    }
   },
   {
@@ -2940,9 +2940,9 @@
    "file": "UAL-G/b77w-mid.webp",
    "painted_as": "b77w",
    "bytes": {
-    "hi": 246376,
-    "mid": 57908,
-    "lo": 28246
+    "hi": 230874,
+    "mid": 55524,
+    "lo": 27358
    }
   },
   {
@@ -3659,9 +3659,9 @@
      "file": "_N/b77w@b779-mid.webp",
      "painted_as": "b779",
      "bytes": {
-      "hi": 47382,
-      "mid": 25746,
-      "lo": 15264
+      "hi": 47386,
+      "mid": 25930,
+      "lo": 15428
      }
     }
    ],
@@ -3676,9 +3676,9 @@
    "file": "_N/b77w@b77l-mid.webp",
    "painted_as": "b77l",
    "bytes": {
-    "hi": 48906,
-    "mid": 27172,
-    "lo": 15458
+    "hi": 49018,
+    "mid": 27294,
+    "lo": 15580
    }
   },
   {

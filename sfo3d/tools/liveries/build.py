@@ -17,7 +17,7 @@ data/liveries/manifest.js (same data, ES module, js/aircraft/liveries.js). Model
 
 Usage: python3 tools/liveries/build.py [BRAND ...] [--models b738,a320] [--no-manifest-only] [--preview DIR]
 """
-import argparse, collections, json, os, sys, time
+import argparse, collections, json, os, subprocess, sys, time
 import numpy as np
 from PIL import Image
 
@@ -108,9 +108,30 @@ def save_frame(name, c):
         tmp = FRAMES + f'.{os.getpid()}'; json.dump(fr, open(tmp, 'w'), indent=0, sort_keys=True); os.replace(tmp, FRAMES)
 
 
+# The film's aircraft have painters of their own: 4096 px, door outlines drawn from the figures, lines without corners. What this file
+# would write for them is coarser, so their textures are left to those painters, which run at the end (23 Dec 2026: a bake of UAL had put
+# 787s without doors in their place).
+OWN = {'b788': (None, 'hero_787.py', lambda b: ['--liveries', *b]), 'b77w': (('UAL', 'UAL-G'), 'hero_777.py', lambda b: ['--livery', '--brands', ','.join(b)])}      # model: (brands, None = all; painter; its arguments)
+
+
+def own_painters(J):
+    """takes the jobs of OWN out of J; returns the commands that do them"""
+    cmds = []
+    for m, (brands, tool, arg) in OWN.items():
+        mine = lambda b: brands is None or b in brands
+        todo = sorted({b for lst in J.get(m, {}).values() for b, _ in lst if mine(b)})
+        if not todo: continue
+        cmds.append([sys.executable, os.path.join(common.ROOT, 'tools', 'models', tool), *arg(todo)])
+        for s in list(J[m]):
+            J[m][s] = [q for q in J[m][s] if not mine(q[0])]
+            if not J[m][s]: del J[m][s]
+    return cmds
+
+
 def bake_jobs(codes, only, preview_dir=None, frames_only=False):
     A = common.app()
     J = jobs(codes, only)
+    own = [] if frames_only else own_painters(J)
     for m, groups in J.items():
         path = os.path.join(common.MD, m + '.sfom')
         for sig, lst in groups.items():
@@ -138,6 +159,7 @@ def bake_jobs(codes, only, preview_dir=None, frames_only=False):
                     os.makedirs(preview_dir, exist_ok=True)
                     preview.sheet(mm, P, ['side', '34', 'stbd34', 'rear34'], img, 900, 420, title=f'{code} {name}').save(os.path.join(preview_dir, f'{code}_{name}.png'))
                 print(f'   {code:6s} -> {files["hi"]} ({os.path.getsize(os.path.join(common.LIV, files["hi"])) // 1024} KB hi) {time.time() - t1:.0f} s', flush=True)
+    for q in own: print('==', ' '.join(q[1:]), flush=True); subprocess.run(q, check=True)
 
 
 _pxm = {}

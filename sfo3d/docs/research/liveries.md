@@ -201,6 +201,9 @@ Cross-checks:
 - **The tail globe is one drawing in both liveries** (`tools/liveries/united_globe.py`): a globe seen from outside, its pole near the leading edge;
   parallels are arcs round the pole, tiles are intervals of longitude that keep their place from band to band within about 1 deg.
   - Globe (N2639U): five parallels 16.0 deg apart, 11 gold tiles, white rings 0.10 m wide, white rim; 294 points, 3.3 cm rms, 11 cm at most.
+    On the finished 777-300ER (23 Dec 2026, texture of 4096 px, 1.3 cm a texel; places by share of the chord and height, as they were measured to the fin's edges and the hinge):
+    rings 1.0 cm rms and at most 8.8 cm from the drawing (at the rim), 0.3 cm rms and at most 1.7 cm on the lowest 1.2 m of the fin. In metres from the nose the globe lies
+    30 cm (median, at most 52 cm) further aft than on that photograph, because the model's trailing edge is the mean of three sources (`engines_777_787.md`).
   - 2019 (N22995, 787-9, Commons, File:N22995 @ KSFO, 2026-10-24.jpg): parallels at 71.2 / 57.3 / 44.7 / 31.9 deg, every one a dark arc with a light
     one below it from which the next tiles hang; 97 points, 3.2 cm rms, 12 cm at most. The Globe arcs map onto it with scale 0.79, a turn of 5.5 deg and
     4 % stretch at 3.7 cm rms. The same on the 737-9 N37440.

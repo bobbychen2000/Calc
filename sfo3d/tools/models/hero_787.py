@@ -959,6 +959,11 @@ class HeroCanvas(Canvas):
             f = self.s < -Q[:, 0].max() - 0.3; d[f] = 10.0; t[f] = 1.0           # ahead of the crossing there is no line (it left a small arc on the radome)
         return d, t
 
+    def along_skin(self, ycurve):
+        """as in paint.py, for a part of the charts (some hold no body at all): y is a function of the station alone, so its slope comes from the texels at hand"""
+        g = np.arange(0, self.L + 0.1, 0.05); b = np.clip(np.round(self.s / 0.05).astype(int), 0, len(g) - 1); y = np.asarray(ycurve, float); n = np.bincount(b, minlength=len(g)); v = np.bincount(b, y, len(g)) / np.maximum(n, 1); e = np.bincount(b, self.s, len(g)) / np.maximum(n, 1); q = n > 0
+        c = np.array(y).view(Curve); c.slope = np.interp(self.s, e[q], np.gradient(v[q], e[q])) if q.sum() > 1 else np.zeros(len(self.s)); c.keel = None; return self._dist(c)[0]
+
     def below(self, ycurve, color, where=None, soft=0.0):
         if soft > 0: return Canvas.below(self, np.asarray(ycurve), color, where, soft)
         d, t = self._dist(ycurve); self.paint(np.clip(0.5 - d / t, 0, 1), color, where)
