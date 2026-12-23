@@ -38,16 +38,16 @@ export const MODEL_CREDITS = {
 const CSS = `
 #vov { position: fixed; inset: 0; z-index: 50; pointer-events: none; font-family: Inter, 'DejaVu Sans', sans-serif; color: #fff;
   -webkit-font-smoothing: antialiased; }
-#vov .vv-scrim-top { position: absolute; left: 0; right: 0; top: 0; height: 250px; background: linear-gradient(180deg, rgba(4,8,14,.58) 0%, rgba(4,8,14,.30) 50%, rgba(4,8,14,0) 100%); }
+#vov .vv-scrim-top { position: absolute; left: 0; right: 0; top: 0; height: 250px; background: linear-gradient(180deg, rgba(4,8,14,.58) 0%, rgba(4,8,14,.30) 50%, rgba(4,8,14,0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.86) 18%, rgba(0,0,0,.42) 36%, rgba(0,0,0,.1) 52%, transparent 66%); mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.86) 18%, rgba(0,0,0,.42) 36%, rgba(0,0,0,.1) 52%, transparent 66%); }   /* behind the title only: over the whole width it turned the sun into a grey dot */
 #vov .vv-scrim-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background: linear-gradient(0deg, rgba(4,8,14,.62) 0%, rgba(4,8,14,.25) 55%, rgba(4,8,14,0) 100%); }
 #vov .vv-cap { position: absolute; left: 64px; top: 52px; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
 #vov .vv-type { font-size: 50px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.08; }
 #vov .vv-where { font-size: 27px; font-weight: 450; opacity: .92; margin-top: 8px; }
-#vov .vv-what { font-size: 27px; font-weight: 500; margin-top: 14px; display: flex; gap: 18px; align-items: baseline; }
-#vov .vv-what { text-shadow: 0 1px 3px rgba(0,0,0,.8), 0 0 16px rgba(0,0,0,.55); }   /* over a bright morning sky */
+#vov .vv-what { font-size: 27px; font-weight: 500; margin: 8px 0 0 -18px; display: inline-flex; gap: 18px; align-items: baseline; padding: 6px 20px 7px 18px; border-radius: 24px; background: rgba(8,12,18,.55); }
 #vov .vv-what .vv-ph { color: #ffe9b0; }
 #vov .vv-what .vv-tm { opacity: .9; font-weight: 450; font-variant-numeric: tabular-nums; }   /* tnum only here: Inter's tnum also widens the hyphen ('ADS - B') */
-#vov .vv-spd { position: absolute; right: 64px; top: 48px; text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,.55); transition: none; }
+#vov .vv-spd { position: absolute; right: 44px; top: 38px; padding: 10px 20px 13px 24px; border-radius: 24px; background: rgba(8,12,18,.55); text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,.55); transition: none; }
 #vov .vv-spd .vv-k { font-size: 64px; font-weight: 700; line-height: 1; }
 #vov .vv-spd .vv-l { font-size: 21px; opacity: .85; margin-top: 4px; letter-spacing: .04em; text-transform: uppercase; }
 #vov .vv-src { position: absolute; left: 64px; bottom: 58px; display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 16px; border-radius: 28px;
@@ -89,7 +89,7 @@ export class Overlay {
 <div class="vv-wx"></div><div class="vv-credit">Recorded ADS-B: adsb.lol (ODbL) · Map data © OpenStreetMap contributors (ODbL) · USDA NAIP · FAA NASR</div>
 <div class="vv-end"><h1>${esc(name)} · ${ev}, runway ${esc(this.o.runway)}</h1>
 <div class="vv-sub">Hayward Executive Airport (KHWD), Hayward, California · <span class="vv-day"></span></div>
-<div class="vv-note">A real recorded flight: positions, altitudes and speeds are the aircraft's own ADS-B reports as recorded by adsb.lol, shown by aircraft type only: registration, callsign and operator are left out on purpose. Hayward Live 3D's own recorder listened for about 14 s of each minute; the motion between the reports is interpolated, and stretches marked <i>reconstructed</i> have no report at all.<span class="vv-nosnote"> <i>No ADS-B signal</i> marks a silence of the aircraft's transponder itself.</span> ${esc(MODEL_NOTES[this.o.type] || '')} Rendered with the Hayward Live 3D WebGL2 renderer.</div>
+<div class="vv-note">A real recorded flight: positions, altitudes and speeds are the aircraft's own ADS-B reports, received by adsb.lol, shown by aircraft type only: registration, callsign and operator are left out on purpose. Our recording holds about 14 s of each minute. The motion between the reports is interpolated, and stretches marked <i>reconstructed</i> have no report at all: ${this.o.event === 'landing' ? 'the last approach and the touchdown are such a stretch' : 'the take-off roll and the lift-off are such a stretch'}.<span class="vv-nosnote"> <i>No ADS-B signal</i> marks a silence of the aircraft's transponder itself.</span> ${esc(MODEL_NOTES[this.o.type] || '')} Rendered with the Hayward Live 3D WebGL2 renderer.</div>
 <h2>Credits</h2><ul>${[...NOTICES.map(plain).map(t => t.replace('are in this repository', 'are in the project\'s public repository').replace(/^Aircraft identity \([^)]*\)/, 'Aircraft type names')), ...EXTRA_CREDITS, MODEL_CREDITS[this.o.type]].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
 <div class="vv-fade"></div>`;
     document.body.appendChild(el);

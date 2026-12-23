@@ -1214,3 +1214,23 @@ How the film is put together: the parts these fixes touch are rendered again fro
 
 Open, all small: the aircraft's own shadow flickers for 2.5 s before the touchdown; the landing light of another aircraft stands in the sky of the touchdown shot as a white dot; the paint of a centre-line stripe covers the lowest 3 pixels of the nose wheel; strobes are off while taxiing on or across a runway (a rule for the app's light logic, to be checked against the AIM first).
 
+### 25.3 New captions without a new render, and the final files
+
+Case S went to two reviewers too (3,960 frames; both cleared it). Both named the same two weak points: the yellow phase word on the bright morning sky, and the dark band across the top, which lay over the sun and turned it into a grey dot. New look, both films: the shading only behind the title, the phase line and the time-lapse badge on dark plates; the
+end card says which stretch is reconstructed (take-off roll and lift-off; last approach and touchdown).
+
+The frames were not rendered again. `tools/video/layers.mjs` draws the caption layer alone, with its transparency, once per caption state, from the overlay code of any app tree; `tools/video/relayer.py` takes the old layer off a frame (picture = (frame - colour x a) / (1 - a); under the opaque strokes of a letter from its surroundings, where the new letter
+covers it) and puts the new one on. It also joins the parts of a film that come from several renders and writes straight into ffmpeg. Compared with a real render under the new overlay on five frames of case S: mean difference 0.17-0.18 of 255, at most 110 pixels over 4 levels, all at far edges that the longer near range (25.2) moves.
+
+| Film | Length | Parts |
+|---|---|---|
+| Case S, take-off | 3,960 frames, 132 s | render of 25.1 with the new caption layer; new end card |
+| Case P, landing | 3,227 frames, 107.6 s | approach and taxi shot of 25.2; touchdown, roll and ramp shot of 25.1; all with the new caption layer; new end card |
+
+```bash
+node tools/video/layers.mjs <job.json> --cams=<cams.json> --root=<app tree of the render> --out=<layers/old>     # and --root=. for the new layer
+python3 -I -B tools/video/relayer.py --plan=<parts.json> --new=<layers/new> --mp4=<file>
+```
+
+**A later render of case S**: the app's exposure opens by itself at a low sun once `docs/phase6_page.md` is merged. Set `ev` in the job to 0 then, or the film comes out 0.8 stops too bright.
+
