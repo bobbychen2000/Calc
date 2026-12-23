@@ -33,6 +33,7 @@ Photographs were looked at and measured. None is in the repository, none was tra
 |---|---|---|---|
 | panes against the drawing, rms / worst | 0.13 to 0.44 cm / 1.2 cm | same table | same |
 | crown line, 0.2 to 3 m | 0.6 cm | 0.6 cm | 1.0 cm |
+| crown line, 3 to 7.5 m | 0.3 cm (was 6.0) | 0.7 cm (was 2.4) | - |
 | keel line, 0.1 to 4 m | 0.1 cm (was 14.0) | 1.0 cm (was 9.6) | 5.7 cm too deep (the model file, not corrected) |
 | half breadth, 0.1 to 3 m | 2.4 cm (was 8.8) | 2.4 cm (was 8.7) | 3.9 cm at the tip, 2.7 cm from 0.2 m on (the model file, not corrected) |
 | sharpest turn of the keel line in 10 cm | 1.5 degrees (was 6.0) | 2.6 degrees (was 7.8) | - |
@@ -45,7 +46,8 @@ Photographs were looked at and measured. None is in the repository, none was tra
 - The chin photograph shows a 777-200ER of another airline. Further aft than 4.5 m its camera is not sure to better than 5 cm.
 - The window frames of United's 777s (bare metal or paint) are inf: no photograph is near enough.
 - Not modelled: the 787's window-panel joint (a hairline 7.5 to 9.5 cm outside the gasket), RVSM corner marks, small antennas and drains of the nose.
-- 787: how rose the side panes look under cloud depends on the clouds mirrored; the photographs under grey skies are stronger in colour than our glass. In the sun they are nearly neutral.
+- 787: how rose the side panes look under cloud depends on the clouds mirrored; the photographs under grey skies are stronger in colour than our glass. In the sun they are nearly neutral (N22995). The windshield's film is neutral for the same reason: from ahead under a grey sky it is faintly mauve (LOT), in the sun plain blue (N22995).
+- Dark, even windshields: how much a pane shows of the cockpit hangs on what it mirrors. Judge it under the film's own sky before changing `film` in the table.
 
 ## inf: numbers that are our choice
 Share of light the glass keeps (0.60), strength of the films, sunlight thrown about in the cockpit (`BOUNCE`), light from the shirts on the faces (17 times the share of the view they fill, `shirtLight` in `flightdeck.js`),
