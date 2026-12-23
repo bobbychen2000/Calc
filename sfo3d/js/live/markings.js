@@ -2,7 +2,7 @@
 //   taxiway centerline 6 in yellow; enhanced centerline: dashed 9 ft / 3 ft gaps each side for 150 ft before a hold line;
 //   runway holding position: 4 yellow lines 12 in wide, 12 in apart (2 solid on the holding side, 2 dashed 3 ft / 3 ft);
 //   taxiway edge: two continuous 6 in lines 6 in apart; yellow bars 3 ft wide across the paved shoulders outside it;
-//   ramp service road: white 6 in lines, dashed centre.
+//   vehicle service roads on the ramp: white 6 in lines, dashed centre, zipper edges, the boundary of the movement area.
 // Where the lines run: data/sfo_markings.js (tools/markings/build_markings.py), every line traced on USDA NAIP 2024 as a smooth curve that joins its
 // neighbours; tools/markings/measure_lines.py measures them against the picture. The centrelines and edges of data/sfo_details.js stay for routing,
 // hold lines and lights and are drawn only where that file is missing (M = null).
@@ -10,6 +10,7 @@
 import { Mesh } from '../gl.js';
 import { GROUND_Y } from '../geo.js';
 import { SFO_MARKINGS } from '../../data/sfo_markings.js';
+import { SFO_APROADS } from '../../data/sfo_aproads.js';
 
 const FT = 0.3048, IN = 0.0254;
 const YEL = [0.85, 0.6, 0.06], WHT = [0.86, 0.86, 0.84], RED = [0.55, 0.03, 0.03];
@@ -167,10 +168,15 @@ export function buildMarkings(details, M = SFO_MARKINGS) {
   for (const e of M ? M.edge.map(l => l.pts) : details.edges || []) { R.line(e, 3 * IN, YEL, 0.95, -4.5 * IN); R.line(e, 3 * IN, YEL, 0.95, 4.5 * IN); }
   // bars across the shoulders, from the edge line outwards (AC 150/5340-1M: 3 ft wide, up to 25 ft long; each one where NAIP 2024 shows it)
   if (M) for (const [x, z, ux, uz, len] of M.bars) R.line([[x + ux * 0.3, z + uz * 0.3], [x + ux * len, z + uz * len]], 18 * IN, YEL, 0.95);
-  // ramp service road: white edge lines and dashed centre (10 ft dashes, 20 ft gaps)
-  for (const r of details.roads || []) R.line(r.pts, 3 * IN, WHT, 0.9, 0, r.off > 10 ? null : null);
-  const roadPairs = (details.roads || []);
-  for (const r of roadPairs) if (r.off > 10) R.line(r.pts, 3 * IN, WHT, 0.85, -3.7, [30 * FT, 10 * FT]);
+  // vehicle service roads on the ramp (data/sfo_aproads.js, traced on NAIP 2024 by tools/markings/apron_roads.py; AC 150/5340-1M 5.2.5, 5.4.5, figure A-25): white 6 in edge lines, middle
+  // dashes 15 ft with 25 ft gaps, zipper edges across taxilanes (two rows of 12 in x 4 ft blocks, staggered), and where the road runs along the
+  // movement area its boundary: a solid yellow line on the side of the road and a dashed one (3 ft / 3 ft) outside, 6 in each, 6 in apart
+  for (const { kind, pts } of M ? SFO_APROADS.lines : []) {
+    if (kind === 'edge') R.line(pts, 3 * IN, WHT, 0.9);
+    else if (kind === 'centre') R.line(pts, 3 * IN, WHT, 0.9, 0, [40 * FT, 15 * FT]);
+    else if (kind === 'zipper') for (const k of [0, 1]) R.line(pts, 6 * IN, WHT, 0.9, (k ? 6 : -6) * IN, [8 * FT, 4 * FT], k * 4 * FT);
+    else if (kind === 'boundary') { R.line(pts, 3 * IN, YEL, 1, 6 * IN); R.line(pts, 3 * IN, YEL, 1, -6 * IN, [6 * FT, 3 * FT]); }
+  }
   return R.mesh();
 }
 // stand markings for the surveyed contact stands: lead-in line along the mapped (possibly curved) lead-in (6 in yellow; no stop bars -
