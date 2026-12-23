@@ -1,0 +1,18 @@
+#!/bin/bash
+# slot.sh <command...> : run one heavy command in one of N machine-wide slots, at the lowest priority (4 CPUs are shared by several jobs).
+# Waits until a slot is free, FIRST COME FIRST SERVED (tickets). N = 3. Exit code = the command's.
+# ONE STEP PER CALL: never wrap a batch of many steps in one call, it locks the others out for an hour. A command that runs longer than 25 minutes is noted in slots.log.
+D=/home/user/Calc/hwd3d/out/fleet/build/.slots; Q=$D/queue; mkdir -p "$Q"; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+T=$Q/$(date +%s%N).$$; : > "$T"; trap 'rm -f "$T"' EXIT
+while :; do
+  first=1   # am I the oldest ticket whose process is alive?
+  for t in "$Q"/*; do [ "$t" = "$T" ] && break; [ -e "$t" ] || continue; if kill -0 "${t##*.}" 2>/dev/null; then first=0; break; else rm -f "$t"; fi; done
+  if [ $first = 1 ]; then
+    for i in 1 2 3; do
+      exec 9>"$D/$i"
+      if flock -n 9; then rm -f "$T"; s=$SECONDS; nice -n 19 "$@" 9>&-; r=$?; exec 9>&-; d=$((SECONDS-s)); [ $d -gt 1500 ] && echo "$(date -u +%H:%M) ${d}s $*" >> "$D/slots.log"; exit $r; fi
+      exec 9>&-
+    done
+  fi
+  sleep 3
+done
