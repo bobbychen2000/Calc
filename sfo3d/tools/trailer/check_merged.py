@@ -36,6 +36,8 @@ def main():
     top, bad, good = git('rev-parse', ref), [], 0
     have = set(git('ls-tree', '-r', '--full-tree', '--name-only', top).split('\n'))
     names = [b[len('origin/'):] for b in git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/wf').split('\n') if b]
+    # branches of the render machines (farm.mjs, farm_queue.sh) hold probes, stills and film parts, no project folder: nothing to merge
+    names = [b for b in names if not (b.startswith('wf/film-') and not git('ls-tree', '--full-tree', 'origin/' + b, 'sfo3d'))]
     for b in names:
         tip = 'origin/' + b
         if b in PART:
