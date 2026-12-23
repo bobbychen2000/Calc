@@ -90,7 +90,7 @@ of the app says which model is drawn.
 ## 8. How far the drawn shape stays off the maker's figures
 
 **How the shape was made.** The control lines of the body were fitted: a search moved a few design nodes until the curves lay on the side view of C3 and the plan view of C4. The outlines of doors, windows, fin, rudder and
-tailplane were first fitted to the same figures as straight sides with slopes. On 2026-12-23 they were set out again: every side runs through a point whose station lies on a 50 mm step, with a slope in half degrees. That moves
+tailplane were first fitted to the same figures as straight sides with slopes. On 2026-12-23 they were set out again: every side of fin, rudder, tailplane, doors and cabin windows runs through a point whose station lies on a 50 mm step, with a slope in half degrees; the baggage door and the cover of the parachute are straight sides set by eye on 5 mm steps, the oil and power hatches boxes from a middle and two sizes. That moves
 most edges by less than 10 mm from the fitted ones (the table names the others), so they still show what the figures show, within their line width, but the numbers in `params.py` are ours. The wing was set out from printed figures: the leading edge of the mean
 chord, area and span; its sweeps and the cuff's step were chosen by eye.
 
@@ -99,11 +99,11 @@ Distances of the fitted shape from the figures (scales from the printed stations
 
 | line | fitted shape to the figures | present shape to the fitted one |
 |---|---|---|
-| crown, keel, half breadth behind the nose bowl | within 6 mm; the keel up to 65 mm lower than drawn just ahead of the firewall, where the figure shows the lip of the cooling-air outlet and the model a smooth belly between two exhaust bulges | same |
+| crown, keel, half breadth behind the nose bowl | within 6, 9 and 4 mm; the keel up to 65 mm lower than drawn just ahead of the firewall, where the figure shows the lip of the cooling-air outlet and the model a smooth belly between two exhaust bulges | same |
 | wing, leading and trailing edge | within 5 and 19 mm | within 10 mm |
 | fin edges | within 12 mm | within 3 mm |
 | dorsal fin | within 19 mm | within 15 mm; its front runs out of the roof in a curve, without a corner |
-| lower edge of the windshield | not stated | up to 35 mm further forward in the middle, into the valley between deck and dome |
+| lower edge of the windshield | not stated | up to 35 mm further forward in the middle, into the valley between deck and dome; 12 mm narrower a side |
 | lower edge of the rudder's foot | not stated | up to 20 mm higher, so that it turns freely in the open end of the tail cone |
 | track | the printed label (9.1 ft) is followed, not the drawn wheels | same |
 
@@ -113,7 +113,7 @@ The nose bowl, the cheeks over the inlets, the moulded wing tip and the wheel fa
 
 ## 9. Panes of the far levels [inf]
 
-`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, taken from the C172's (section 9 of its facts); not measured on this type.
+`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, measured on this type: base colour (0.060, 0.061, 0.063), the best match of L2 with L1 at 104 m from ahead, behind and the sunlit side. On the shaded side no colour fits; the far panes are too dark there.
 
 ## 10. Privacy
 

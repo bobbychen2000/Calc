@@ -131,7 +131,8 @@ def make_body(P, ctx):
     lip = float(P.tail.lip)
     end = ("end", lambda R: hinge_x(P, R[:, 2]) + lip - R[:, 0])                                        # the tail cone ends on a line beside the slanted hinge line of the rudder, as the skin of the fin above it does
     pocket = lambda R, grow=0.0: np.maximum.reduce([hinge_x(P, R[:, 2]) - 0.064 - R[:, 0], np.abs(R[:, 1]) - 0.060 - grow, 2.62 - R[:, 2]])        # the crown of the cone inside the fin: the round nose of the rudder's foot goes up through it
-    cut_ = b.skin([ws, *win, ("top", pocket), end], x0=P.power.cowl_end, around=AROUND)
+    rows = [lambda R, uv, d=d: np.maximum(ws.g(R, uv) + d, R[:, 0] - 3.02) for d in (-0.012, 0.010, 0.022, 0.034)]                # rows of points along the windshield's foot: the valley between deck and dome turns under its frame
+    cut_ = b.skin([ws, *win, ("top", pocket), end], x0=P.power.cowl_end, around=AROUND, imprints=rows)
     fus = new_part("fuselage", info={"length": f"{P.details.length_level:.2f} m level [obs]"})
     fus.add(cut_["skin"], "livery_side")
     n = 64 if fast() else 120
@@ -474,16 +475,17 @@ def dorsal_grown(b, F, line, thin, foot, into):
         half = lambda z: (cap(z) ** 4 + side(x, z)[0] ** 4) ** 0.25
         t, e = half(zw), 2e-3
         dt = np.clip((half(zw + e) - half(zw - e)) / (2 * e), -1.0, 0.0)
-        yf = np.minimum(t + r * 1.15, 0.92 * b.half_w(x))
+        wide, most = t + 1.6 * r, 0.92 * b.half_w(x)                                                   # the foot comes smoothly to the limit the narrow hull sets
+        yf = 0.5 * (wide + most - np.sqrt((wide - most) ** 2 + (0.6 * most * high) ** 2 * 0.25))
         yf = np.maximum(yf, t)
         zf = b.top_z(x, yf)
         u = np.clip((1 - a) / 0.45, 0, 1)
         sl = (b.top_z(x, yf + e) - b.top_z(x, np.maximum(yf - e, 0))) / (2 * e)
-        l0, l1 = 0.45 * (yf - t), (0.60 - 0.38 * high) * np.maximum(zw - zf, 0)
+        l0, l1 = 0.45 * (yf - t), (0.60 - 0.15 * high) * np.maximum(zw - zf, 0)
         w = 1 - u
         y1 = w ** 3 * yf + 3 * w * w * u * (yf - l0) + 3 * w * u * u * (t - l1 * dt) + u ** 3 * t
         z1 = w ** 3 * zf + 3 * w * w * u * (zf - l0 * sl) + 3 * w * u * u * (zw - l1) + u ** 3 * zw
-        hull, soft = b.top_z(x, np.clip(y1, 0, 0.985 * b.half_w(x))), 0.030 * smooth01(u / 0.5) * smooth01((1 - u) / 0.4)       # on the narrow end of the hull the flare would cut through its shoulder: it stays outside
+        hull, soft = b.top_z(x, np.clip(y1, 0, 0.985 * b.half_w(x))), np.minimum(0.030, 0.4 * H) * smooth01(u / 0.5) * smooth01((1 - u) / 0.4)       # on the narrow end of the hull the flare would cut through its shoulder: it stays outside
         z1 = np.where(u > 0, 0.5 * (z1 + hull + np.sqrt((z1 - hull) ** 2 + soft ** 2)), z1)
         g = np.clip(a / 0.55, 0, 1)
         z2 = zt - (zt - zw) * g ** 2
