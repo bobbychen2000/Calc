@@ -64,8 +64,9 @@ it when the work starts again. Everything needed to go on is in this branch.
    (T-006) and the final look at the ramp (A-017 to A-019). Prompts: `docs/plans/fleet_wave1.workflow.txt`; reports and notes of the builders: `docs/plans/fleet_wave1_reports.md`
    and `docs/plans/fleet_wave1_notes.md`.
 3. Traffic round 9, starting with the table in `docs/phase2_run.md` 18.6.
-4. Both films once more (`docs/PLAN.md` OD12, V-067): only when all nine aircraft are in the app, both business jets included, and the Major repairs that would show in them are in.
-5. Phase 4, then the rest of phases 5 and 6. The questions of area Q can be answered at any time.
+4. Phase 4, the airport details.
+5. Both films once more (`docs/PLAN.md` OD12, V-067): only when all nine aircraft are in the app, both business jets included, the Major repairs that would show in them are in, and phase 4 is finished.
+6. The rest of phases 5 and 6. The questions of area Q can be answered at any time.
 
 **Only on the machine that is paused** (under `out/`, not in git): the packed new models (they can be made again from the committed sources; the sums are in
 `docs/plans/fleet_wave1_reports.md`), masters of the films (V-011), evidence pictures of the checks and the local recordings. If the machine is lost, no model source, program or finding
@@ -1203,7 +1204,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-045 | The films have no sound. Neither job asks for any; synthetic radio is ruled out. | wf_5435dd26-eb5 watch:P not checked; wf_b65901c7-3dc watch:S not checked | main session | left out | The project rules allow only real radio sound. Made-up radio is ruled out. |
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | being worked on | queued: the next render of a film. |
-| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, and the critical repairs are in. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the nine aircraft (A-011, A-018), then the Major rows that would show in the films. To look at first: V-001, A-012, A-013, R-005, R-006, and in the two film windows T-004, T-173, T-174. Then the rows that wait for a render: T-101, T-102, T-105, T-106, T-107, T-123, R-012, S-123, V-002, V-003, V-012 to V-016, V-020, V-021, V-024, V-026, V-030, V-066, A-440; and your answers to Q-008, Q-034, Q-035 if there are any by then. |
+| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the nine aircraft (A-011, A-018), the airport details (phase 4, area F), and the Major rows that would show in the films. To look at first: V-001, A-012, A-013, R-005, R-006, and in the two film windows T-004, T-173, T-174. Then the rows that wait for a render: T-101, T-102, T-105, T-106, T-107, T-123, R-012, S-123, V-002, V-003, V-012 to V-016, V-020, V-021, V-024, V-026, V-030, V-066, A-440; and your answers to Q-008, Q-034, Q-035 if there are any by then. |
 
 ## Process and documents (X)
 

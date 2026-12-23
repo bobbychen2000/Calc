@@ -280,8 +280,8 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   and the result names the two that are finished, before the next pair starts. Finish what is on the list: no scope creep, new finds are written down for later. Read `docs/shared_parts` of the other
   two first, so that nothing is done twice. The shared weekly limit is watched from outside: at 90 % the work pauses when we are told (commit, push, stop, helpers included). The branch history
   stays as it is; the questions about names on the page (Q-002) and about the lines in the films stay open as they are.
-- **OD12 (2026-12-23, both films are rendered again):** the SF50 take-off and the PC-12 landing, **once all nine aircraft types are finished and in the app, both business jets included, and
-  the critical repairs are in**. Critical are the rows marked Major that would show in the films. When the render is prepared, the rows that wait for "only with a new render of the film" or "before any new
+- **OD12 (2026-12-23, both films are rendered again):** the SF50 take-off and the PC-12 landing, **once all nine aircraft types are finished and in the app, both business jets included,
+  the critical repairs are in, and the airport details (phase 4) are finished** (the last condition added by the owner the same day). Critical are the rows marked Major that would show in the films. When the render is prepared, the rows that wait for "only with a new render of the film" or "before any new
   film" are gone through as well (V-067 lists them all). Nothing is done for the films before that; the order of OD11 stands.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
