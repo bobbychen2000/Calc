@@ -1,6 +1,9 @@
 # SHA Live 3D (Shanghai Hongqiao, ZSSS): Phase 0 plan
 
-Status: Phase 0 (research and plan only), 2026-11-13. There is no app code, no models and no renders yet. Two findings
+**State on 2026-12-23:** the plan is carried out up to phase 6. The app runs (`live.html`, simulated and inferred traffic, OD1), so does the version for Claude; what is open stands in `docs/OPEN_ITEMS.md`.
+The owner's decisions are in §6a. What follows is the plan as it was written.
+
+Status then: Phase 0 (research and plan only), 2026-11-13. There is no app code, no models and no renders yet. Two findings
 stop the work here until the owner decides (§6):
 
 1. **No open ADS-B source sees Hongqiao at any hour** (§3). Live observed traffic is not possible from open data, so

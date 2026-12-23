@@ -59,7 +59,7 @@ links, a closed stand, the first rapid exits.</li>
 <li><b>Pictures:</b> C919 and C909 are drawn with an Airbus A320 and a Bombardier CRJ900 until their own models exist. The airlines
 of ${Math.floor(100 * LC.movements / LC.of)} % of the simulated movements of the five days wear their liveries, drawn again from photographs (colours measured there or approximate, lettering in the nearest free
 font or our own strokes; no registrations); the rest wear approximate airline colours without titles or plain white ${inf}. The push-back tractor and all ground equipment are ${inf}.
-Flaps and spoilers do not move on the detailed models.</li>
+Flaps, slats and spoilers move on the high and ultra quality levels only.</li>
 <li>Two devices that show the same plan code, commit code and number of decisions (last line of the note above the list) show the same traffic. This is tested in Chromium and in
 Node; agreement with Safari's JavaScript engine (JavaScriptCore) is untested.</li>
 <li>Sources of the plan: ${(I.attribution || []).map(esc).join('. ')}. Airlines and routes: Virtual Radar Server standing data (CC0 1.0); aircraft types: Mictronics

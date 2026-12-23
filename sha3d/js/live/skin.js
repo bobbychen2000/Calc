@@ -70,6 +70,6 @@ export function dataTexture(img) {
 /** the uniforms of the skin for one aircraft: tex (or null) comes from js/live/models.js skinTexture */
 export function skinUniforms(U, tex, sk) {
   if (!none) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); none = { tex: t }; }   // (0.016: no paint swallows a colour altogether)
-  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : sk && !(typeof window !== 'undefined' && window.SHA_LIVERY_BASE) ? -1 : 0;   // (-1: it has one but is far away; the single-page version never wears one)
+  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : sk && !(typeof window !== 'undefined' && window.SHA_LIVERY_BASE && !window.SHA_LIVERY_SKIN) ? -1 : 0;   // (-1: it has one but is far away; a copy in one folder says with SHA_LIVERY_SKIN that it has the picture)
   if (tex) U.uPaint = sk.lin || (sk.lin = sk.paints.flatMap(lin).map(v => Math.max(v, 0.016)));
 }

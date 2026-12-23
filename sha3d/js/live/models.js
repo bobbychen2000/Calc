@@ -203,7 +203,7 @@ const liftFile = new Map();
 export function liftOf(M) {
   if (M.lifted || !M.liftSrc || !LIFT.on || M.liftWait || (M.liftRetry && !M.liftRetry())) return M.lifted; const { data, stretch, textures } = M.liftSrc, k = fileOf.get(M.key) || M.key, dir = LIFT.dir ?? (typeof window !== 'undefined' ? window.SHA_HIGHLIFT : null) ?? 'data/highlift/'; if (!dir) { M.liftSrc = null; return null; } M.liftWait = true;
   (async () => {
-    if (!liftFile.has(k)) { const p = sourceBytes(dir + k + '.bin').then(gunzip); liftFile.set(k, p); p.catch(() => liftFile.delete(k)); }
+    if (!liftFile.has(k)) { const p = sourceBytes(dir + k + ((typeof window !== 'undefined' && window.SHA_HIGHLIFT_EXT) || '.bin')).then(gunzip); liftFile.set(k, p); p.catch(() => liftFile.delete(k)); }
     const [buf, F, { readLift, joinLift }] = await Promise.all([liftFile.get(k), modelPositions(M.key), import('../aircraft/highlift_pack.js')]), J = joinLift(readLift(buf), F, data, stretch, M.gearRig ? splitGearRoles : null), mesh = new Mesh({ pos: J.pos, nrm: J.nrm, uv: J.uv, col: J.col, extra: J.extra, idx: J.idx });
     const plain = { uAlbedo: textures[0] || { tex: null }, uHasTex: 0, uAtlas: 0, uLivTex: 0 }, draws = J.draws.map(d => { const o = M.draws.find(x => x.tex === d.tex); return { ...d, atlas: !!(o && o.atlas), U: o ? o.U : plain, sub: { draw: () => mesh.drawRange(d.first, d.count) }, near: null }; });
     M.rig.lift = J.hl; M.lifted = { mesh, draws, all: { draw: () => mesh.drawRange(0, J.idx.length) }, tris: J.idx.length / 3, verts: J.nv }; M.liftSrc = null;
@@ -560,7 +560,7 @@ export function sharpLivery(url, d) {
 /** the close-range skin of an aircraft d metres away (js/live/skin.js): asked for before every draw like the sharp livery, from the same budget -> ac._skin (its picture or null), ac._skinWait */
 export function skinOf(ac, d) {
   const L = ac.liv, sk = ac._skinDef = (SKIN.on && SHARP.budget >= SKIN.minBudget && ac._livNear && L && L.brand && SKINS[L.brand + ':' + ac.modelKey]) || null; let t = null;
-  if (sk && sk.types.includes(ac.type) && (typeof window === 'undefined' || !window.SHA_LIVERY_BASE) && (ac.selected || SHARP.pxm > d * SKIN.px * (ac._skin ? 0.8 : 1))) t = sharpLivery(ac._livNear.replace(/-(hi|mid|lo)\.webp$/, '-skin.webp'), ac.selected ? 0 : Math.max(1, d));
+  if (sk && sk.types.includes(ac.type) && (typeof window === 'undefined' || !window.SHA_LIVERY_BASE || window.SHA_LIVERY_SKIN) && (ac.selected || SHARP.pxm > d * SKIN.px * (ac._skin ? 0.8 : 1))) t = sharpLivery(ac._livNear.replace(/-(hi|mid|lo)\.webp$/, '-skin.webp'), ac.selected ? 0 : Math.max(1, d));
   ac._skinWait = t === undefined; if ((t || null) !== (ac._skin || null)) { ac._skin = t || null; ac._items = null; }
 }
 export function skinOn(ac, U) { skinUniforms(U, ac._skin || null, ac._skinDef); }

@@ -154,7 +154,7 @@ single frames, because the software renderer shows about one frame a second.
 
 - **Night.** No runway or taxiway lights (Phase 5), so a landing aircraft shows only its windows and lamps. The apron flood casts no shadows: parked
   and taxiing aircraft look slightly detached from the ground.
-- **Flaps and spoilers** move only on the procedural body; the detailed models have none that move.
+- **Flaps, slats and spoilers** move on the high and ultra tiers (docs/phase4/moving_parts.md, wings.md); on low and medium the detailed models keep a clean wing.
 - **No warm start.** Each day is planned alone, so at 04:00 the parked aircraft change at once. The hashes stay those of the day suite.
 - **The commit code grows** while the rest of the day is decided; it can be compared between two devices only with the same count beside it.
 - **A jump is not free.** The gate engine works in slices now (gates_time.md); what is left of the long tasks is the sky's light. A phone was

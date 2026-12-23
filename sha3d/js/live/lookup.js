@@ -19,7 +19,7 @@ const TYPE_FIX = {
   GLF4: 'Gulfstream|IV / G400 / G450', GLF5: 'Gulfstream|V / G550', GLF6: 'Gulfstream|G650', C172: 'Cessna|172 Skyhawk', C182: 'Cessna|182 Skylane',
   PC12: 'Pilatus|PC-12', AT76: 'ATR|72-600', AT75: 'ATR|72-500', EC35: 'Airbus Helicopters|H135', EC45: 'Airbus Helicopters|H145', B06: 'Bell|206',
   AS50: 'Airbus Helicopters|H125 / AS350', R44: 'Robinson|R44', SR22: 'Cirrus|SR22', C208: 'Cessna|208 Caravan', BE20: 'Beechcraft|King Air 200',
-  C130: 'Lockheed|C-130 Hercules', C17: 'Boeing|C-17 Globemaster III', K35R: 'Boeing|KC-135', MD11: 'McDonnell Douglas|MD-11',
+  C130: 'Lockheed|C-130 Hercules', C17: 'Boeing|C-17 Globemaster III', K35R: 'Boeing|KC-135', CL60: 'Bombardier|Challenger 604', MD11: 'McDonnell Douglas|MD-11',
 };
 const AIRLINE_FIX = { NKS: 'Spirit Airlines|NK', LXJ: 'Flexjet|' };
 

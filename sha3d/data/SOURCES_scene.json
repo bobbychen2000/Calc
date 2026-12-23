@@ -1,6 +1,6 @@
 {
  "what": "Sources and licences of the scene, name and weather data that have no SOURCES file of their own",
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "how": "Each licence is quoted from the header or licence field of the file itself, or from the tool or document named under 'licence_from'. 'not stated' means that no licence was found there; nothing is guessed.",
  "others": "airport geometry SOURCES_airport.json; stands, bridges, taxi graph SOURCES_stands.json; routes SOURCES_routes.json; day plan inputs SOURCES_sim.json; replay days SOURCES_simdays.json; liveries SOURCES_liveries.json. The code has no licence file; the aircraft models themselves lie in sfo3d/data/models (sfo3d/docs/ATTRIBUTION_models.md), the newer files of seven of them in data/models (data/models/SOURCES.json)",
  "files": {
@@ -97,6 +97,34 @@
    "licence": "not stated in the file; Virtual Radar Server standing data, whose LICENSE reads CC0 1.0 Universal",
    "attribution": "Virtual Radar Server standing data (github.com/vradarserver/standing-data)",
    "licence_from": "the file: header (source); docs/phase1/observed_elsewhere.md (licence of the source, read 2026-11-12)"
+  },
+  "highlift/*.bin": {
+   "what": "the wings of seven aircraft models with their flaps, slats and spoilers cut out, for the old and the newer (-r2) model files",
+   "generator": "tools/aircraft/build_highlift.mjs (js/aircraft/highlift*.js)",
+   "licence": "GPL-2.0-or-later: made from the triangles of the aircraft models, which are derivative works of FlightGear aircraft",
+   "attribution": "FlightGear community and FlightAirMap-3dmodels: data/models/SOURCES.json, sfo3d/docs/ATTRIBUTION_models.md",
+   "licence_from": "the licence of the models they are cut from; places and travels of the parts: docs/phase4/wings.md (inferred, sources named there)"
+  },
+  "liveries/CES/b77w-skin.webp, b77w-skin.js": {
+   "what": "close-range paint of the China Eastern 777-300ER: distances to joints, doors, windows and letters, no picture of the real aircraft",
+   "generator": "tools/liveries/skin.py CES b77w",
+   "licence": "our own drawing, no licence stated; names and marks belong to the airline (SOURCES_liveries.json: trademarks)",
+   "attribution": "measured on the photographs whose numbers stand in b77w-skin.js (refs, Wikimedia Commons page numbers) and in docs/phase4/skin.md; no part of a photograph is in the file",
+   "licence_from": "the tool and docs/phase4/skin.md"
+  },
+  "sha_airfield_roads.js, sha_airfield_roads.json": {
+   "what": "service roads and open drains inside the aerodrome",
+   "generator": "tools/airport/build_airfield_roads.py",
+   "licence": "ODbL 1.0 (derived from OpenStreetMap lines); widths and surfaces inferred",
+   "attribution": "(c) OpenStreetMap contributors (ODbL)",
+   "licence_from": "the file: licence, attribution"
+  },
+  "../js/aircraft/flightdeck_table.js": {
+   "what": "outlines of the cockpit windows and of the nose of the 777 (numbers in the program text)",
+   "generator": "measured by hand: docs/phase4/flightdeck.md",
+   "licence": "forked from sfo3d (the same owner); measurements of facts",
+   "attribution": "maker's drawing and photographs named in docs/phase4/flightdeck.md; none of them is in the repository",
+   "licence_from": "docs/phase4/flightdeck.md"
   }
  }
 }

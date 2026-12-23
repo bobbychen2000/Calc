@@ -138,7 +138,7 @@ ${ROW ? `:root { --safe-t: calc(env(safe-area-inset-top, 0px) + ${ROW}px); }   /
 // what this version of the app is: the recorded snapshot and its days, no relay, no network (js/live/entry.js, js/live/relay.js read these)
 window.SHA_ARTIFACT = true;   // (js/live/sim_host.js: this copy has no flight identities)
 window.SHA_MODE = 'snapshot'; window.SHA_RELAY = false;
-window.SHA_MODEL_BASE = 'models/'; window.SHA_MODEL_EXT = '.wasm'; window.SHA_LIVERY_BASE = 'liveries/'; window.SHA_LIVERY_NEAR = 'mid'; window.SHA_HIGHLIFT = ''; window.SHA_MODEL_NEW = '';   // (the wings with cut-out flaps, data/highlift/, and the newer aircraft files, data/models/*-2.sfom, are not in this copy: nothing asks for them, js/live/models.js liftOf, NEWER)
+window.SHA_MODEL_BASE = 'models/'; window.SHA_MODEL_EXT = '.wasm'; window.SHA_LIVERY_BASE = 'liveries/'; window.SHA_LIVERY_NEAR = 'mid'; window.SHA_LIVERY_SKIN = true; window.SHA_HIGHLIFT = 'highlift/'; window.SHA_HIGHLIFT_EXT = '.wasm'; window.SHA_MODEL_NEW = '';   // (flaps and the sharp paint of the 777: asked for on the high and ultra tiers only; the newer aircraft files, data/models/*-r2.sfom, are not in this copy: nothing asks for them, js/live/models.js NEWER)
 (function () {   // the cover: how many of the files are here, and which one failed
   var boot = document.getElementById('boot'), app = document.getElementById('app'), bar = boot.querySelector('i'), msg = boot.querySelector('.msg'), total = ${scripts.length + modules.length}, failed = false, lost = '';
   function gone() { if (failed) return; clearInterval(timer); if (boot.parentNode) boot.parentNode.removeChild(boot); }
@@ -231,6 +231,8 @@ async function build(outDir) {
   for (const d of days) { const f = path.join(APP, 'data/sha_sim_days', d + '.json'); put(`data/sha_sim_days/${d}.json`, read(f), f, d === day0 ? 'first day' : 'day'); }
   const T = await traffic(days, W);
   for (const k of T.models) { const f = path.join(SRC.models, k + '.sfom'); put(`models/${k}.wasm`, read(f), f, 'model'); }
+  for (const k of T.models) { const f = path.join(APP, 'data/highlift', k + '.bin'); if (fs.existsSync(f)) put(`highlift/${k}.wasm`, read(f), f, 'flaps'); }   // (js/live/models.js liftOf)
+  if (T.liveries.some(([k]) => k === 'CES/b77w-mid.webp')) { const f = path.join(APP, 'data/liveries/CES/b77w-skin.webp'); put('liveries/CES/b77w-skin.webp', read(f), f, 'livery'); }   // (js/live/skin.js SKINS)
   for (const [k, home] of T.liveries) { const f = path.join(SRC.liveries[home], k); put(`liveries/${k}`, read(f), f, 'livery'); }
   const index = page({ scripts, modules: G.modules });
   for (const m of index.replace(/<style>[\s\S]*?<\/style>/, '').matchAll(/(?:src|href)="([^"]+)"/g)) if (!site.has(m[1])) stop('index.html names a file that is not in the page: ' + m[1]);

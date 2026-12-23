@@ -584,7 +584,7 @@ function createTraffic(app, B) {
     V.attach = gs.attach(() => V.tGate ?? clock.now());   // (the instant the stands were last set to, not the clock: after a seek the clock is ahead of them until the jump is done)
     if (!V.attach.ok) { V.err = 'Traffic could not start: ' + V.attach.why; console.warn('[traffic]', V.attach.why); return; }
     V.lab = new Map(); ui.now = () => clock.now(); ui.rowNote = rowNote; ui.setTabs({ ground: 'At stand' });
-    bar = createTimeBar({ root: ui.root, clock, days: dayList(), day: d00, homeLabel: isSnap ? 'Snapshot' : 'Live', homeTitle: isSnap ? 'Back to the recorded instant (L)' : 'Back to the wall clock (L)', onSeek: seek, onDay: (d) => (d === V.day ? null : setDay(d, null)), onHome: home });
+    bar = createTimeBar({ root: ui.root, clock, days: dayList(), day: d00, homeLabel: isSnap ? 'Snapshot' : 'Live', homeTitle: isSnap ? 'Back to the start: 20 November 2026, 12:15 (L)' : 'Back to the wall clock (L)', onSeek: seek, onDay: (d) => (d === V.day ? null : setDay(d, null)), onHome: home });
     trafficAbout(ui.el.about, { inputs: data.inputs, mode: B.cfg.mode }); const F = B.first; if (F.note) ui.setNoteLine('start', F.note, { first: true });
     api.bar = bar; clock.onChange((e) => { V.tUi = 0; if (e.kind === 'end') ui.toast(`End of ${dayLong(V.day)} (04:00). Play starts the day again.`); });
     document.addEventListener('visibilitychange', () => { if (!V.preparing && !V.next && !away()) clock.hold(document.hidden); });
