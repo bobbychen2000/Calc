@@ -336,7 +336,9 @@ def make_boom(P, ctx, b, C, B, K, G):
     out, small = new_part("boom"), new_part("details_boom", detail=True)
     m = B.skin(step=0.20, around=64, x0=b.x1 - 0.012)["skin"]                                 # it starts just inside the end of the pod: farther in it would stand through the pod's skin
     out.add(m, "livery_side").add(B.cap(1), "livery_side")
-    out.add(b.cap(1), "livery_side")                                                          # the pod's end is closed round the boom: no slit to look into
+    t = np.arange(96) / 96                                                                   # the pod's end is closed round the boom: no slit to look into; the plate stands 1 mm out over the edge of the skin
+    uv = np.stack([np.full(96, b.x1 - 1e-4), t], 1)
+    out.add(planar_cap((b.surf.P(uv) + 0.001 * b.surf.N(uv)) * [0, 1, 1] + [b.x1 + 0.0003, 0, 0], (1.0, 0, 0)), "livery_side")
     k = K.metric(lambda R: np.minimum(np.minimum(B.implicit(R), C.implicit(R)), b.implicit(R)))
     m = K.skin(step=0.20, around=40)["skin"]
     m = cut(K.surf, refine(K.surf, m, [(k, 0.02)], levels=3), lambda R, uv: -(k(R, uv) + 0.004))[0]

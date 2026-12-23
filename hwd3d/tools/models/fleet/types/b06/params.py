@@ -137,7 +137,7 @@ P = TypeParams(
         stab=Tab((21.4 * FT, 3.2 * FT, 1.5 * FT), "obs", "stabiliser"), stab_z=P_(1.400), stab_t=P_(0.11), end_plate=Q((0.490, 0.105)),
         stinger=D(bends((9.100, 0.545, -12.0), (9.360, 1.6 * FT + 0.012, 0.0), (9.420, 1.6 * FT + 0.012, 25.0), start=9.000, end=9.500)), stinger_r=P_(0.0110)),
     lamps=dict(landing=Q((0.0, 0.660, 0.075, 0.050)), beacon=Q((9.215, FIN_TOP + 0.010)), tail=Q((9.250, 1.500))),
-    interior=dict(floor=P_(0.545), front=Q((1.090, 0.320)), bench=Q((2.080, 0.640, 1.180)), seat=Q((0.480, 0.560, 0.290)), panel=Q((0.960, 1.175, 0.560, 0.400)), pedestal=Q((0.620, 0.940, 0.130)), column=Q((1.830, 0.115, 0.130)), wall=P_(2.960), roof=P_(0.021)),
+    interior=dict(floor=P_(0.545), front=Q((1.090, 0.320)), bench=Q((2.080, 0.640, 1.180)), seat=Q((0.480, 0.520, 0.290)), panel=Q((0.960, 1.175, 0.560, 0.400)), pedestal=Q((0.620, 0.940, 0.130)), column=Q((1.830, 0.115, 0.130)), wall=P_(2.960), roof=P_(0.021)),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0028, "rivets"), rows=Q((3.065, 4.300)), pitot=Q((0.250, 0.775)), whip=Q((1.480, 0.300)), belly=Q((5.700, 0.300)), strut_fairing=P_(0.030)),
     livery=dict(exclude=["split:Poppy", "wave:Poppy"]),
     materials=dict(glass_far=((0.046, 0.050, 0.060), 0.0, 0.08), leather=((0.50, 0.475, 0.43), 0.0, 0.60, dict(specular=0.8)), leather_dark=((0.20, 0.193, 0.185), 0.0, 0.60, dict(specular=0.8)), harness=((0.40, 0.385, 0.345), 0.0, 0.80, dict(specular=0.5)), lining=((0.68, 0.665, 0.63), 0.0, 0.75),
