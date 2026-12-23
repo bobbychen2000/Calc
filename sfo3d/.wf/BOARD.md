@@ -1,4 +1,4 @@
-# Who does what (kept by the main session; newest state 23 Dec 2026 03:41Z)
+# Who does what (kept by the main session; newest state 23 Dec 2026 03:46Z)
 
 The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Please keep an eye on them on a regular basis and make sure they coordinate, talk to each other, and do not do wasted work." and "Do durable work and final rendering once all fixes are in".
 
@@ -27,6 +27,7 @@ The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure 
 | Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z, joined and checked for lost work, now paint and pictures; later small commits of the lanes are added at the end |
 | Small visible fixes | `wf/small-visual` | red boxes at the hold lines, slab joints, service road, push-back tug (`96_small_fixes.md`, lane A) | running in the cloud since 23 Dec 02:57Z |
 | Gear bays and belly doors | `wf/gear-bays` | - | **stopped by the owner 23 Dec 03:43Z ("good enough")**; nothing to merge, nobody takes it up again |
+| **Last modelling pieces** | `wf/last-models` | eight named faults on the 787, 777, 777-200, 737, A320 (`98_last_models.md`), sharp 787 paint; `js/aircraft/stretch.js`, `tools/models/hero_787.py`, landing lights | running since 03:46Z; after it no aircraft shape is touched |
 | Far roads | `wf/small-terrain` | the two failing terrain checks (`96_small_fixes.md`, lane B) | running since 23 Dec 02:57Z |
 | Review, renders | session branch | everything after the merge | waits |
 

@@ -42,7 +42,7 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 
 ## From the engine lane (finished, `engine_review/result.md`, 23:31Z)
 - Texture layout unchanged. Build with `python3 tools/models/hero_777.py` and `python3 tools/models/hero_787.py --model`; the second also rewrites `tools/models/hero_787_line.npz`: keep the committed file.
-- `r9_fin`: the fin's tip is 0.52 m higher, raise this camera by about 0.5 m.
+- `r9_fin`: the fin's tip is 0.52 m higher, raise this camera by about 0.5 m. **OUT OF DATE (23 Dec): do not raise it, the fin is 18.55 m again; only look at the framing.**
 - 777: 4 kB below 1.5 MB before cockpit and gear come in: the limit in `test_engines.mjs` has to follow (2.2 MB is fine for the hero aircraft), not the geometry.
 - Fans in the film: inside the blur band of a blade one still sees fine parallel lines (`r1_fan`, `e1_start` at 100 %). `cam.mjs` spreads 9 copies over a blade pitch; try an odd number that spreads the last copies evenly (11, 13) or a small random angle per copy, on one still each, and take the cheapest that is smooth.
 
