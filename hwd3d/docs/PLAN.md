@@ -283,6 +283,11 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
 - **OD12 (2026-12-23, both films are rendered again):** the SF50 take-off and the PC-12 landing, **once all nine aircraft types are finished and in the app, both business jets included,
   the critical repairs are in, and the airport details (phase 4) are finished** (the last condition added by the owner the same day). Critical are the rows marked Major that would show in the films. When the render is prepared, the rows that wait for "only with a new render of the film" or "before any new
   film" are gone through as well (V-067 lists them all). Nothing is done for the films before that; the order of OD11 stands.
+- **OD13 (2026-12-23, the end of the project; completes OD12):** first all critical repairs, all nine aircraft types and the airport details are in. **Then the page is built once more with everything in
+  it** and published to the same address; this replaces publishing it after each type. The first version of the page still goes out as planned. **Then both films are rendered from that same state.**
+  The bar for films and page, in the owner's words: "make sure lighting and details are sick as hell". So the open rows on light, shadows, lamps, materials and airport details are part of that work
+  wherever a viewer would notice them. **A full-size still of every shot is looked at first; no full render starts before light and details in those stills are really impressive.** The order of
+  OD11, two aircraft types at a time and the stop at 90 % of the weekly limit stay.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
