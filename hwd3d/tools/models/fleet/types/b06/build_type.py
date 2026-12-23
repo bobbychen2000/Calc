@@ -28,7 +28,7 @@ def bodies(P):
     b = Body(**P.body)
     k = float(n.shelf_keel)
     S = Body(n.shelf_crown, [(1.53, 1.60), (1.58, 1.52), (1.70, k), (3.35, k)], n.shelf_half, n.shelf_zmw, n_top=n.shelf_n, n_bot=2.5, ends=("tip", "open"))
-    C = Body(n.cowl_crown, [(3.0, k), (5.3, k)], n.cowl_half, n.cowl_zmw, n_top=n.cowl_n, n_bot=2.5, ends=("open", "open"))
+    C = Body(n.cowl_crown, [(3.0, k), (5.42, k)], n.cowl_half, n.cowl_zmw, n_top=n.cowl_n, n_bot=2.5, ends=("open", "open"))
     mid = lambda up, lo: [(x, 0.5 * (z + float(np.interp(x, *A(lo, float).T)))) for x, z in up]
     B = Body(t.crown, t.keel, t.half, mid(t.crown, t.keel), n_top=2.5, n_bot=2.5, ends=("open", "open"))
     x0, x1, h0, h1 = F(t.cover)
@@ -130,9 +130,9 @@ def make_body(P, ctx, b, S, C):
     small.add(b.reveal(piece, 0.050), "metal_dark").add(b.surf.finish(piece, -0.050), "metal_dark")
     fus.add(b.surf.finish(piece, -0.0006), "lens")
     p, n = b._at(*(float(v) for v in details.drop(b, A([[0.0, z]]), "front", -1)[0]))
-    out = u1(0.75 * n + 0.25 * A([-1.0, 0, 0]))
+    out, low = u1(0.6 * n + 0.4 * A([-1.0, 0, 0])), u1(A([0, 0, -1.0]) + n[2] * n)          # both look ahead and down; a little lower in the opening, so that its upper edge covers neither from ahead
     for k, kind in ((1, "landR"), (-1, "landL")):
-        q = p + A([0, k * 0.036, 0]) - 0.030 * n
+        q = p + A([0, k * 0.036, 0]) - 0.022 * n + 0.012 * low
         small.add(rev([(-0.012, 0), (-0.012, 0.020), (0.006, 0.031), (0.010, 0.033)], q, out, 28), "chrome")
         fus.add(rev([(0.004, 0.026), (0.010, 0.018), (0.012, 0)], q, out, 24), "light_white")
         fus.take(Bag().lamp(kind, q + 0.012 * out, "white", "[obs] two lamps; [inf] in the panel between the chin windows"))
@@ -312,11 +312,31 @@ def inward(G):
 
 
 # ------------------------------------------------------------------------------------------------ boom, fins, stabiliser
+def sheet_fin(outline, y, up, t, tip, spar=(0.30, 0.72), apart=0.004):
+    """types/r44 sheet_fin for outlines with round corners: rows of points at least `apart` metres from each other (closer ones fold when the packer welds them).  -> (Bag, Sheet)"""
+    Q = A(outline, float)
+    S = tail.Sheet(np.stack([Q[:, 0], up * Q[:, 1]], 1), (0.0, y, 0.0), (0, 0, float(up)), (0, 1.0, 0), t, tip=tip)
+    want = np.unique(np.clip(np.r_[np.linspace(S.s0, S.s1 - S.tip, grid_count(11, 6)), S.s1 - S.tip * (1 - np.sin(np.linspace(0, np.pi / 2, grid_count(7, 4)))), up * Q[:, 1]], S.s0, S.s1))
+    rows = [S.s1]
+    for v in want[::-1]:
+        if rows[-1] - v > (apart if S.s1 - v > 0.004 else 0.0015):
+            rows.append(v)
+    rows[-1] = S.s0
+    w = np.linspace(-1, 1, 41)
+    b = Bag([(R44.capped(S.surf, S.surf.grid(A(rows[::-1]), w), w, S.s0, (0, 0, -float(up))), "livery_side")])
+    for x in spar:
+        for sg in (1, -1):
+            s = np.linspace(S.s0 + 0.03, S.s1 - 0.03, 40)
+            b.take(details.rivets(S, np.stack([s, np.full(40, sg * np.sqrt(x))], 1), axis="z"))
+    return b, S
+
+
 def make_boom(P, ctx, b, C, B, K, G):
     q = P.tail
     out, small = new_part("boom"), new_part("details_boom", detail=True)
     m = B.skin(step=0.20, around=64, x0=b.x1 - 0.012)["skin"]                                 # it starts just inside the end of the pod: farther in it would stand through the pod's skin
     out.add(m, "livery_side").add(B.cap(1), "livery_side")
+    out.add(b.cap(1), "livery_side")                                                          # the pod's end is closed round the boom: no slit to look into
     k = K.metric(lambda R: np.minimum(np.minimum(B.implicit(R), C.implicit(R)), b.implicit(R)))
     m = K.skin(step=0.20, around=40)["skin"]
     m = cut(K.surf, refine(K.surf, m, [(k, 0.02)], levels=3), lambda R, uv: -(k(R, uv) + 0.004))[0]
@@ -336,8 +356,8 @@ def make_boom(P, ctx, b, C, B, K, G):
             out.take(details.rivets(B, run, axis="x"))
     # fins on the starboard side of the cone, one above, one below
     y, t = float(q.y_fin), float(q.t_fin)
-    up, U = R44.sheet_fin(poly(q.upper, F(q.upper_r)).pts, y, 1, t, float(q.fin_tip))
-    lo, L_ = R44.sheet_fin(poly(q.lower, F(q.lower_r)).pts, y, -1, t, float(q.fin_tip))
+    up, U = sheet_fin(poly(q.upper, F(q.upper_r)).pts, y, 1, t, float(q.fin_tip))
+    lo, L_ = sheet_fin(poly(q.lower, F(q.lower_r)).pts, y, -1, t, float(q.fin_tip))
     turn = rotation_about((0, 0, 1.0), -np.radians(float(q.fin_cant)), (8.80, y, 0))         # the printed 4 deg: the leading edge toward starboard, so that the lift in cruise pulls the tail as the tail rotor does
     fin, low = new_part("fin").take(up.moved(turn)), new_part("ventral_fin").take(lo.moved(turn))
     fin.add(rbox([8.69, 0.5 * y, 1.50], (0.32, y, 0.08), 0.03, None, 1), "livery_side")          # their fitting, hidden between cone and fin
@@ -431,6 +451,8 @@ def make_rotor(P, ctx):
     for s in (1, -1):                                                                        # doubler plates bonded on the root, a hole for the blade bolt
         o = [(0.0, -0.045), (0.26, -0.050), (0.42, -0.030), (0.52, -0.008), (0.42, 0.014), (0.26, 0.028), (0.0, 0.035)]
         plates.add(plate(Outline.poly(o, 0.02, 4).pts, (root + 0.01, 0.0, s * 0.0188), (1, 0, 0), (0, np.cos(a0), np.sin(a0)), 0.005), "blade_grey" if s > 0 else "blade_white")
+    inner = Bag([(m, mt) for m, mt in grip.meshes if mt == "blade_white" and m.V[:, 0].max() < g1 + 0.001])          # the cuffs and pitch horns belong to the hub, which stays drawn when the blades blur
+    grip.meshes[:] = [(m, mt) for m, mt in grip.meshes if not (mt == "blade_white" and m.V[:, 0].max() < g1 + 0.001)]
     grip, bolts = R44.loose(grip, ("steel", "steel_dark", "metal"))
     bolts.take(plates)
     out = [head]
@@ -438,7 +460,7 @@ def make_rotor(P, ctx):
     for k in range(int(q.blades)):
         r = [-X, X][k]
         M = _frame(H, r, Z)
-        head.take(link.moved(M))
+        head.take(link.moved(M), inner.moved(lin).moved(M))
         out.append(new_part(f"rblade_{k + 1}", pivot("blade_flap", H, np.cross(Z, r), droop=q.droop, cone=q.cone)).take(Bag().take(bl.moved(lin), grip.moved(lin)).moved(M)))
         out.append(new_part(f"details_grip_{k + 1}", parent=f"rblade_{k + 1}", detail=True).take(bolts.moved(lin).moved(M)))
     nuts = new_part("details_head", parent="rotor_main", detail=True)
@@ -462,7 +484,7 @@ def make_tail_rotor(P):
     g = new_part("rotor_tail", pivot("rotor", H, (0, 1.0, 0), role="tail", ratio=q.ratio, rpm=float(q.rpm * q.ratio), blades=q.blades))
     a = np.radians(float(q.tail_azimuth))
     q0, ax, root, c = A([np.sin(a), 0, np.cos(a)]), A([0, 1.0, 0]), float(q.tail_root), 0.129
-    b = _blade(R, root, lambda x: np.full(np.shape(x), c), lambda x: 5.0 + 0.0 * np.asarray(x), naca4c(0, 0, 0.12), "square", bands, bands, "blade_white", axis_at=0.30, n=18, rows=9, root_t=1.0, taper=(0.090, 0.55, 0.026), le_strip="metal_dark")
+    b = _blade(R, root, lambda x: np.full(np.shape(x), c), lambda x: 5.0 + 0.0 * np.asarray(x), naca4c(0, 0, 0.12), "square", bands, bands, "blade_white", axis_at=0.30, n=18, rows=9, root_t=1.0, taper=(0.090, 0.55, 0.026), le_strip="blade_black")
     b.add(rev([(0.045, 0.0), (0.045, 0.021), (0.080, 0.024), (0.120, 0.024), (root + 0.01, 0.020), (root + 0.01, 0)], (0, 0, 0), (1, 0, 0), 20), "metal")
     for z in (1, -1):
         b.add(plate(details.rrect_pts(0.050, 0.020, 0.012), (root + 0.030, 0, z * 0.015), (1, 0, 0), (0, 1, 0), 0.005), "steel").add(hex_nut([root + 0.052, 0.0, z * 0.0175], (0, 0, z), 0.009, 0.008), "steel_dark").add(hex_nut([root + 0.014, 0.0, z * 0.0175], (0, 0, z), 0.009, 0.008), "steel_dark")
@@ -520,7 +542,7 @@ def make_skids(P, ctx, b):
             u = u1(A([x, s * ya, z]) - foot)
             small.add(fan(foot - 0.03 * u + 1.45 * cr * circle(u, 28), -u), "livery_side").add(rev([(0.0752, 1.03 * cr), (0.0752, 0.96 * cr)], foot - 0.03 * u, u), "livery_side")
     # fairings where the cross tubes leave the belly
-    sw = ctx.swell = R44.Swelling(b, [(float(x), 0.16, 0.34, 0.420, 0.070, float(P.details.strut_fairing)) for x in q.cross])
+    sw = ctx.swell = R44.Swelling(b, [(float(x), 0.16, 0.34, 0.420, 0.046, float(P.details.strut_fairing)) for x in q.cross])
     for m in sw.skins():
         out.add(m, "livery_side")
     return [out, small]
@@ -537,10 +559,10 @@ def piping(p, w, back_h, base, recline, L):
     a = np.radians(recline)
     R = A([[np.cos(a), 0, np.sin(a)], [0, 1.0, 0], [-np.sin(a), 0, np.cos(a)]])
     q = A(p, float) + [L - 0.02, 0, base + 0.065]
-    front = lambda h: -0.064 - 0.018 * np.sin(np.pi * np.clip(h / back_h / 0.55, 0, 1)) + 0.020 * (h / back_h) ** 2
+    front = lambda h: -0.074 - 0.018 * np.sin(np.pi * np.clip(h / back_h / 0.55, 0, 1)) + 0.020 * (h / back_h) ** 2
     y, h1 = 0.33 * w, 0.84 * back_h
     pts = [(front(h), -y, h) for h in np.linspace(0.10, h1, 8)] + [(front(h1), v, h1) for v in (-0.5 * y, 0.0, 0.5 * y)] + [(front(h), y, h) for h in np.linspace(h1, 0.10, 8)]
-    return Bag([(tube(A([q + R @ A(v) for v in pts]), 0.0045, 6, None), "leather")])
+    return Bag([(tube(A([q + R @ A(v) for v in pts]), 0.0060, 6, None), "leather")])
 
 
 def hood(xs, half, top, low):

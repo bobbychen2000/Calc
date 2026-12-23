@@ -7,7 +7,7 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 - How the tables of `params.py` that are tagged inf came about:
   - *control lines of the body* (`lines`): fair curves through a few design nodes, each a station, a value and a slope in half degrees (`lib/params.py`, `fair`), chosen so that the curves lie on the views of P10 and P11, which
     are kept in local files.
-  - *outlines* (`drawn`: door, windows, cowl joint, fin, rudder foot, tailplane, dorsal strip, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs. The door is the printed
+  - *outlines* (`drawn`: door, windows, cowl joint, fin, rudder foot, tailplane (each edge a place at 0.70 m span and a sweep in half degrees, the hinge line at 61 % of the chord there), dorsal strip, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs. The door is the printed
     opening on the printed station of the door post. No corner of an outline is a point read from a picture.
   - *wing planform* (`wing_plan`): the root chord follows from the printed area.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and rounded.
@@ -80,7 +80,8 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 Position lamps "on the wing tips and top of the rudder", "a single or dual landing/taxi light mounted in the cowling nose cap, a flashing beacon located on top of the vertical fin, and a strobe light installed on each wing tip"
 (P10 p. 7-25) [obs]; two nose lamps side by side under the spinner with the black air filter below them, as the front view of the 150M shows; a photograph of a 152 has a lamp and a dark opening in the same places [inf for the 152]. "Two additional fixed windows may be installed in the cabin top"
 (P10 p. 7-15), and both plan views show them [obs]. Recessed door handles near the rear edge of each door. Heated pitot tube under the port wing, static port on the lower port side of the forward fuselage (P10 p. 7-27)
-[obs]. Two VHF whips on the roof (arm 55.9 in), a short whip of the locator transmitter behind the rear window (arm 101.3 in), V antenna at the fin top, tank vent behind the port strut, refuelling steps and handles (arm 9.9 in). Shapes and all places without a printed arm: inf.
+[obs]. Two VHF whips on the roof (arm 55.9 in), a short whip of the locator transmitter behind the rear window (arm 101.3 in), V antenna at the fin top, tank vent behind the port strut, refuelling steps and handles (arm 9.9 in). The wing tips are closed and painted; the position lamp and the strobe stand one behind the other on their outer edge, at about a quarter and a third of the chord (photographs) [inf]. The leading edge of the tip runs level into that edge, which then sinks
+to the lower skin [inf]. Shapes and all places without a printed arm: inf. Not drawn: the small ground-adjustable tab at the foot of the rudder.
 
 ## 6. What makes it a 152 and not a 172
 

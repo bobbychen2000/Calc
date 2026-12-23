@@ -22,12 +22,14 @@ ones. The numbers a builder reads are in `params.py`, their evidence row by row 
 | G1 | Aircraft Tire Data Book, 6-2018 | Goodyear | tyre sizes | facts cited |
 
 P5 does not name the maker of its test aeroplane. That its wing is this one is inferred: the same station of the leading edge (78.40 in), the same chords as the three-view of P3 and the same section.
+The report calls that aeroplane "a one-of-a-kind research airplane", its section "a modified NACA" one, and says that the leading edge of the tapered part "was drooped". Its ordinates are therefore observed on that aeroplane
+and only inferred for an Archer; the stations 157.00 and 211.575 in carry the droop. It also has a T-tail, so its tailplane says nothing certain about the Archer's stabilator.
 
 ## 2. Overall
 
 | fact | printed figure, source | mark |
 |---|---|---|
-| Length | "7.32 m (24.0 ft)", P2 p. 5 | obs |
+| Length | "7.32 m (24.0 ft)", P2 p. 5 | obs; checked with the sills level. As the aircraft stands, 4.5 deg nose-up, the model is 7.42 m long [inf] |
 | Span | "10.82 m (35.5 ft)", P2 p. 5; "35' 6"", P3 p. 1-2 | obs |
 | Height | "7' 3.6"", P3 p. 1-2 (2.225 m) | obs, as the aircraft stands |
 | Wing area | "15.79 m2 (170 ft2)", P2 p. 5 | obs; it is the area of the straight 63-inch chord carried to the centre line and the tapered outer panels, without the root glove [inf: that sum gives 169.9 ft2] |
@@ -44,11 +46,11 @@ P5 does not name the maker of its test aeroplane. That its wing is this one is i
 | Wing stations | 22.78, 49.25, 106.19, 211.575 in: fuselage side, end of the glove, start of the taper, tip station (P5 Table 3 and Fig. 3) | obs |
 | Chords | "Root chord, in. 74.0 / Chord of constant section 63.0 / Tip chord 42.2", P5 p. 10; the same 63.0 and 42.2 in P3 p. 1-2; Table 3 prints 73.96 | obs |
 | Incidence, dihedral | root 2.0, tip -1.0; "Dihedral, deg. 7.0", P5 p. 10 | obs |
-| Section | "NACA 652-415", P3 p. 7-1; ordinates of Table 3, P5 p. 13, at the stations 22.78, 106.19, 157.00 and 211.575 in | obs |
+| Section | "NACA 652-415", P3 p. 7-1; ordinates of Table 3, P5 p. 13, at the stations 22.78, 106.19, 157.00 and 211.575 in | name obs; ordinates inf: measured on the research aeroplane of P5, whose leading edge is drooped at the two outer stations |
 | Flaps | "Down 10°, 25°, 40° (±2°)", P1; "three extended positions, 10, 25 and 40 degrees", P3 p. 7-4 | obs |
 | Ailerons | "Ailerons (±2°) Up 25° Down 12.5°", P1 | obs |
 | Rudder | "Rudder (±1°) Left 28° Right 28°", P1 | obs |
-| Stabilator | "Stabilator (±1°) Up 14° Down 2°", P1; hinge at 26.97 % chord, chord 30.0 in, P5 | obs |
+| Stabilator | "Stabilator (±1°) Up 14° Down 2°", P1; hinge at 26.97 % chord, chord 30.0 in, P5 | travel obs; hinge and chord inf: they are those of the T-tail of P5 |
 | Stabilator tab | "Stabilator Tab (±1°) Up 3° Down 12°", P1; it moves the same way as the stabilator (anti-servo) and carries the trim; 6.0 in chord | travel obs; ratio 0.5 inf |
 | Skins | riveted sheet; pressed beads on flaps, ailerons, rudder, fin and stabilator (P7) | obs; number, spacing and height inf |
 
@@ -95,7 +97,10 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 | section of the cabin, front view | sides and belly inside the drawn line; the shoulders of the roof about 1 cm lower |
 | wing | the printed stations and chords; edges, flap and aileron joints inside the drawn line |
 | wing tip | the figure still shows the flat cap of the older models; the moulded tip with its lamp follows photographs of P7 by eye |
-| wheel fairings, nose bowl | by eye after photographs of P7; the fairings' boxes in the side view are met within 3 cm |
+| top of fin and rudder | follows photographs of P7, not the figure: straight, rising a little to the rear, with a sharp rear corner |
+| foot of the rudder | follows the line of the tail cone at a finger's width, after photographs |
+| front side window, front edge of the door, upper edge of the windshield | follow photographs, not the figure: the window's front side leans 70 deg and the upper front corner lies about 10 cm further forward |
+| wheel fairings, legs, nose bowl | by eye after photographs; the figure shows the shorter fairings of older aircraft. The main leg is hidden by a wide streamlined fairing |
 
 ## 9. Panes of the far levels [inf]
 

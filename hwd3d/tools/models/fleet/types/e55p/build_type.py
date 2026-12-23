@@ -626,7 +626,7 @@ def make_tail(P, ctx, b):
     q = P.tail
     pf = wing.Planform(q.fin, [(z, naca4c(0, 0, t)) for z, t in q.t_fin], axis="z")
     F = tail.fin(pf, body=b, tip=None, fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
-    rud = rudder(F, q, float(q.rudder_slot), back=0.016)
+    rud = rudder(F, q, float(q.rudder_slot), back=0.016, sharp=0.0006)
     z0, z1, xt = q.rudder_tab
     F.tab(rud, z0, z1, xt, gearing=0.0, range=q.rudder_tab_range)
     # the bullet: its nose is fixed on the fin, the rest rides with the tailplane; a gap between them
@@ -662,16 +662,22 @@ def tip_ledge(H, xn, up=0.004):
     return b
 
 
-def rudder(F, q, slot=0.008, back=0.0):
+def rudder(F, q, slot=0.008, back=0.0, sharp=0.0):
     """tail.rudder() with a foot, for a rudder with a wide open gap `slot` ahead of it; back = the lips of the fin end this much (m) farther ahead of the hinge than plain() sets them (a rudder with a
-    large swing: its flat side rises from under them).  -> Part rudder"""
+    large swing: its flat side rises from under them); sharp = the two sides of the foot meet in one line where they come nearer than this (m) to the middle plane (its rear edge was an open slit).
+    -> Part rudder"""
     z0, z1 = (float(v) for v in q.z_rudder)
     p = F.plain(z0, z1, tuple(q.xh_rudder), kind="rudder", range=q.rudder_range, gap=float(q.rudder_gap), slot=slot, root_open=True)
     m = F._record(p)
     if back:
         m["lo"], m["up"] = ((lambda s, f=f: f(s) - back / F.pf.chord(s)) for f in (m["lo"], m["up"]))
         F._refair()                                                         # the root fairing ends at the same place
-    F._late.append(lambda: p.take(tail._foot(F, z0, wing.law(tuple(q.xh_rudder), z0, z1), [tuple(r) for r in q.rudder_foot], float(q.rudder_gap))))
+    def foot():
+        bag = tail._foot(F, z0, wing.law(tuple(q.xh_rudder), z0, z1), [tuple(r) for r in q.rudder_foot], float(q.rudder_gap))
+        for m, _ in bag.meshes if sharp else []:
+            m.V[np.abs(m.V[:, 1]) < sharp, 1] = 0.0
+        return bag
+    F._late.append(lambda: p.take(foot()))
     return p
 
 
@@ -1016,7 +1022,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
     body.take(far_hull(b, 11, 16), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
-              coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_cowl(P, n, (0.0, 0.17, 0.85, 1.75, 2.72), 8), *far_pylons(P, b))
+              coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_root(W), far_cowl(P, n, (0.0, 0.17, 0.85, 1.75, 2.72), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     K = A([float(q.knee[0]), ax[1] - 0.5 * float(q.width_main) - 0.065, float(q.knee[1])])              # (the knee stands inboard of the wheel)
@@ -1029,6 +1035,16 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
         movers += [(d.id, far_door(d)), (d.id[:-1] + "L", far_door(d).mirrored())]
     movers += [(k.format("R"), g) for k, g in flaps] + [(k.format("L"), g.mirrored()) for k, g in flaps]
     return coarse.far_parts([body], movers)
+
+
+def far_root(W):
+    """The tail of the wing's root fairing behind the trailing edge, one flat piece per side from the hull out to the flap.  -> Bag"""
+    V = np.vstack([m.V for m, _ in W._fair_bag.meshes])
+    V = V[V[:, 0] > 8.6]
+    end, mid = V[np.argmax(V[:, 0])], V[np.argmin(np.abs(V[:, 0] - 8.95) - 0.1 * V[:, 1])]
+    out = V[np.argmax(V[:, 1])]
+    g = Bag([(planar_cap(A([end - [0, 0.10, 0], end, mid, out, out - [0, 0.25, 0]]), (0, 0, s)), "livery_side") for s in (1.0, -1.0)])
+    return g.take(g.mirrored())
 
 
 def spread(D, start, n):
