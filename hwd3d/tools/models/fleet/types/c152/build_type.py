@@ -1,5 +1,5 @@
 """
-Cessna 152: the calls that turn params.py into parts (package T1B).  Shared with types/c172 and types/c182: small tools, fuselage lines, pods.  Its own: the two-seat cabin with a rear window that wraps round
+Cessna 152: the calls that turn params.py into parts.  Shared with types/c172 and types/c182: small tools, fuselage lines, pods.  Its own: the two-seat cabin with a rear window that wraps round
 it and two windows in the roof, one side window a side, the smaller wing whose inner end stands over the narrowing cabin, the lamps and the air filter in the cowl's nose, bare wheels on tubular legs, the angular
 dorsal strip.
 
@@ -7,6 +7,7 @@ dorsal strip.
   gear in parked axes: make_gear (the tyres stand on z = 0)
 """
 from __future__ import annotations
+from contextlib import contextmanager
 import numpy as np
 
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
@@ -46,7 +47,7 @@ def make_body(P, ctx):
     ctx.body = b
     ws, win = openings(P, b)
     cut = b.skin([ws, *win], x0=P.power.cowl_end, around=AROUND)
-    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(C172.end_wall(b), "vent_dark")
+    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(cone_end(b), "vent_dark")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut["windshield"]))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut[o.name]).repainted(**({"lining": "strip_grey"} if i > 1 else {})) for i, o in enumerate(win)))
     rim = new_part("details_reveals", detail=True)                                           # all but the door windows: their reveals follow tight curves
@@ -163,7 +164,14 @@ def make_tail(P, ctx, b):
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.004,), spars=()), F.seams(ribs=q.fin_ribs, spars=(0.30, 0.58), rivets="only"))
     H.take(H.seams(ribs=q.stab_ribs, spars=(0.16, 0.50), rivets="only"), H.seams(ribs=(float(q.stab[-1][0]) - 0.004,), spars=(0.16,)))
     F.take(C182.horn_ledge(F, float(q.horn_rudder[1])))
-    fixed = F.build() + H.build()[:1]
+    with fine_foot():
+        fixed = F.build()
+    rud = next(p for p in fixed if p.id == "rudder")                                          # the foot runs out to a rim without thickness: triangles that lie wholly in the plane of symmetry go
+    for m, _ in rud.meshes:                                                                  # the lid of the foot as well keeps clear of the rudder's rim
+        if m.nf and np.ptp(m.V[:, 2]) < 1e-6 and m.N[:, 2].min() > 0.9 and abs(m.V[0, 2] - float(q.z_rudder[0])) < 0.02:
+            m.V[:, 1] *= 0.99
+    rud.meshes[:] = [(Mesh(m.V, m.F[np.abs(m.V[m.F][:, :, 1]).max(1) > 5e-5], m.N, m.UV), mat) for m, mat in rud.meshes]
+    fixed += H.build()[:1]
     rows = Bag()                                                                            # smooth skins with a rivet row along each rib, ahead of the tab
     for y in (float(v) for v in q.elevator_ribs):
         w = np.sqrt(np.linspace(float(q.xh_elevator[1]) + 0.045, float(x1) - 0.03, 30))
@@ -174,11 +182,112 @@ def make_tail(P, ctx, b):
             p.take(rows if p.id.endswith("R") else rows.mirrored())
     lean_tip_gap(fixed + el, H, float(q.horn_elevator[1]))
     rung_wall(next(p for p in fixed if p.id == "rudder"))
+    smooth_skin(next(p for p in fixed if p.id == "fin"), F.pf, 1.75, float(q.fin[-1][0]) - 0.002)
     fillet = tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))
     for m, _ in fillet.meshes:                                                              # its foot 2.5 mm under the crown, so that no slit opens in the coarser levels
         if m.UV is not None:
             m.V[np.abs(m.UV[:, 1]) > 0.999, 2] -= 0.0025
     return fixed + el + [fillet], F, H
+
+
+@contextmanager
+def fine_foot(front=0.055, step=0.0025, rows=0.008):
+    """The rudder's foot is sampled in rows 50 mm apart, so that its rounded front edge comes out ragged.  While this is open, the library samples it every `step` over the first `front` metres and in rows
+    `rows` apart.  (The library has no argument for it.)"""
+    class Fine(tail.Surf):
+        def grid(self, us, vs):
+            us = np.asarray(us, float)
+            z = np.unique(np.r_[us, np.linspace(us[0], us[-1], int(np.ptp(us) / rows) + 1)])
+            a, b = self.P(np.array([[us.mean(), 0.0], [us.mean(), 1.0]]))[:, 0]
+            v = np.sqrt(np.arange(step, front, step) / (b - a))
+            v = np.unique(np.r_[0.0, v, np.abs(vs)[np.abs(vs) > v[-1] + 0.01]])
+            z = np.r_[z[np.r_[True, np.diff(z) > 1e-3] & (z < us[-1] - 1e-3)], us[-1]]
+            m = super().grid(z, np.r_[-v[:0:-1], v])
+            m.V[m.V[:, 2] > us[-1] - 1e-6, 1] *= 0.99                                        # its upper rim lies on the lower rim of the rudder: 0.3 mm inside, so that the packer does not join the two
+            return m
+    old = tail.Surf
+    tail.Surf = Fine
+    try:
+        yield
+    finally:
+        tail.Surf = old
+
+
+def cone_end(b, bulge=0.0035):
+    """The rear end of the tail cone ahead of the rudder's foot, one plain dark grey: a flat wall whose middle stands out by `bulge`, so that the slot there is narrower than at its edges.  -> Mesh"""
+    m = b.cap(1)
+    V, N = m.V.copy(), np.tile(A([1.0, 0, 0]), (m.nv, 1))
+    keep = Mesh(V, m.F, N)
+    z0, z1 = V[:, 2].min() + 0.012, V[:, 2].max() - 0.012
+    y, z = np.array([-0.022, -0.012, 0.012, 0.022]), np.array([z0, z0 + 0.01, z1 - 0.01, z1])
+    x = V[:, 0].max() + bulge * np.outer([0, 1, 1, 0], [0, 1, 1, 0]) - 0.0005
+    P = np.stack([x, *np.broadcast_arrays(y[None, :], z[:, None])], -1).reshape(-1, 3)
+    F = [(4 * i + j, 4 * i + j + 1, 4 * i + j + 5) for i in range(3) for j in range(3)] + [(4 * i + j, 4 * i + j + 5, 4 * i + j + 4) for i in range(3) for j in range(3)]
+    pad = Mesh(P, A(F).astype(int), np.tile(A([1.0, 0, 0]), (16, 1)))
+    n = keep.nv
+    return Mesh(np.vstack([keep.V, pad.V]), np.vstack([keep.F, pad.F + n]), np.vstack([keep.N, pad.N]))
+
+
+def smooth_skin(part, pf, s0, s1, tol=0.0003, passes=6):
+    """Long triangles that start at a corner of a cut-out run across the round nose of the fin and show as a crease.  Their edges are halved, new points on the surface, until none leaves it by more than
+    tol; every point of the skin takes the normal of the surface.  Only between the spans s0 and s1 and where both ends lie on the skin.  Changes the part in place."""
+    def on(V):                                                                               # nearest point of the surface at the same chord share and span, and its normal
+        s, sg = V[:, 2], np.where(V[:, 1] >= 0, 1.0, -1.0)
+        xc = np.clip((V[:, 0] - pf.x_le(s)) / pf.chord(s), 0, 1)
+
+        def at(w, q):
+            t = np.empty(len(q))
+            for i, (a, v) in enumerate(zip(np.clip(w, 0, 1) ** 2, q)):
+                t[i] = float(pf.airfoil(float(v))._t(np.array(a)))
+            return pf.point(q, w * w, sg * t)
+        w, e = np.sqrt(xc), 1e-3
+        P = at(w, s)
+        du, ds = at(np.minimum(w + e, 1), s) - at(np.maximum(w - e, 0), s), at(w, s + e) - at(w, s - e)
+        N = np.cross(ds, du)
+        N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+        flip = (N[:, 1] * sg < 0) & (np.abs(N[:, 1]) > 1e-6)
+        return P, np.where(flip[:, None], -N, N)
+    for i, (m, mat) in enumerate(part.meshes):
+        if mat != "livery_side" or m.N is None:
+            continue
+        V, F, N = m.V.copy(), m.F.copy(), m.N.copy()
+        zone = lambda Q: (Q[:, 2] > s0) & (Q[:, 2] < s1) & (Q[:, 0] - pf.x_le(Q[:, 2]) > 0.012)
+        z = np.nonzero(zone(V))[0]
+        if not len(z):
+            continue
+        P, n = on(V[z])
+        hit = z[(np.linalg.norm(P - V[z], axis=1) < 2.5e-4) & (np.sum(n * N[z], 1) > 0.5)]
+        skin = np.zeros(len(V), bool)
+        skin[hit] = True
+        N[hit] = on(V[hit])[1]
+        for _ in range(passes):
+            E = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+            U, inv = np.unique(E, axis=0, return_inverse=True)
+            inv = inv.reshape(-1)
+            cand = np.nonzero(skin[U].all(1))[0]
+            M = 0.5 * (V[U[cand, 0]] + V[U[cand, 1]])
+            Pm, Nm = on(M)
+            bad = (np.linalg.norm(Pm - M, axis=1) > tol) & (np.linalg.norm(V[U[cand, 0]] - V[U[cand, 1]], axis=1) > 0.012)
+            if not bad.any():
+                break
+            new = -np.ones(len(U), int)
+            new[cand[bad]] = len(V) + np.arange(int(bad.sum()))
+            V, N, skin = np.vstack([V, Pm[bad]]), np.vstack([N, Nm[bad]]), np.r_[skin, np.ones(int(bad.sum()), bool)]
+            k, out = inv.reshape(3, -1).T, []
+            for f, e in zip(F, new[k]):
+                a, b, c = f
+                n_ = int((e >= 0).sum())
+                if n_ == 0:
+                    out.append((a, b, c))
+                elif n_ == 3:
+                    out += [(a, e[0], e[2]), (e[0], b, e[1]), (e[2], e[1], c), (e[0], e[1], e[2])]
+                else:
+                    j = int(np.argmax(e >= 0)) if n_ == 1 else int(np.argmin(e >= 0))
+                    a, b, c = np.roll(f, -j)
+                    p, q, r_ = np.roll(e, -j)
+                    out += [(a, p, c), (p, b, c)] if n_ == 1 else [(q, c, r_), (a, b, q), (a, q, r_)]
+            F = A(out).astype(int)
+        part.meshes[i] = (Mesh(V, F, N), mat)
 
 
 def lean_tip_gap(parts, H, xn, k=0.02):
@@ -233,6 +342,11 @@ def rung_wall(rudder):
         if np.median(w[:, 2]) > 0:
             F = F[:, ::-1]
         rudder.meshes[i] = (Mesh(P, F, np.vstack([N, N])), mat)
+        for g, q in ((1, side[0]), (-1, side[1])):                                           # a lip 4 mm up inside each skin, against a slit between the two in the coarser levels
+            U = np.vstack([q - [0, 0.0002 * g, 0.0005], q + [0, -0.0006 * g, 0.004]])
+            L = np.vstack([np.stack([k, k + 1, n + k], 1), np.stack([k + 1, n + k + 1, n + k], 1)])
+            w = np.cross(U[L[:, 1]] - U[L[:, 0]], U[L[:, 2]] - U[L[:, 0]])
+            rudder.add(Mesh(U, L if np.median(w[:, 1]) * g > 0 else L[:, ::-1], np.tile([0.0, g, 0.0], (2 * n, 1))), mat)
         done += 1
     if done != 1:
         raise ValueError(f"rung_wall: {done} walls found, 1 expected")
@@ -311,7 +425,7 @@ def make_interior(P, ctx, b, panes):
     for s in (-1, 1):
         ck.take(interior.seat((q.front[0], s * q.front[1], z), w=0.42, back_h=0.54, recline=13.0, base=0.20))
     x, z0, z1 = (float(v) for v in q.panel)
-    ck.take(interior.panel(b, x, z0, z1, gauges=[(y, z1 - 0.10, 0.040) for y in (-0.36, -0.27, -0.18, -0.09, 0.10, 0.19, 0.28)] + [(y, z1 - 0.20, 0.040) for y in (-0.36, -0.27, -0.18, -0.09)]), interior.glareshield(b, q.shield[0], q.shield[1], z1 + 0.012))
+    ck.take(interior.panel(b, x, z0, z1, gauges=[(y, z1 - 0.10, 0.040) for y in (-0.36, -0.27, -0.18, -0.09, 0.10, 0.19, 0.28)] + [(y, z1 - 0.20, 0.040) for y in (-0.36, -0.27, -0.18, -0.09)]).repainted(screen="panel_dark"), interior.glareshield(b, q.shield[0], q.shield[1], z1 + 0.012))
     for s in (-1, 1):
         ck.take(interior.yoke((x + 0.20, s * q.front[1], z1 - 0.200), w=0.28))
     x1, z1 = (float(v) for v in q.shelf)                                                     # the baggage floor behind the seats, seen through the rear window

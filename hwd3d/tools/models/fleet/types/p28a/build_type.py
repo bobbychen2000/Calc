@@ -100,7 +100,7 @@ def make_body(P, ctx):
     b = Hull(w.arch, w.arch_from, w.dome, w.cheek, w.deck, w.bubble, P.body.creases["crown"][0], **P.body)
     ctx.body = b
     ws, win = windshield(P, b), cabin_panes(P, b)
-    cut_ = b.skin([ws, *win], x0=w.cowl_end, around=AROUND)
+    cut_ = b.skin([ws, *win], step=0.06, x0=w.cowl_end, around=196)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands [inf]"})
     fus.add(cut_["skin"], "livery_side")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut_["windshield"]))
@@ -307,8 +307,8 @@ def make_tail(P, ctx, b):
     H = wing.Wing(pf, body=near, name="stabilizer")
     xl, c = float(pf.x_le(0.0)), float(pf.chord(0.0))
     d = np.diff(curve, axis=0)
-    t = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]                         # outward: 1 mm under the edge of the skins, whose chords bow into the notch
-    e = curve + 0.0010 * np.vstack([t, t[-1:]])
+    t = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]                         # outward: 0.3 mm under the edge of the skins, whose chords bow into the notch
+    e = curve + 0.0003 * np.vstack([t, t[-1:]])
     lx = np.linspace(0, 0.05, 14)[1:] ** 2 / 0.05 + xl
     e = np.vstack([[[xl, np.interp(xl, *e.T)]], np.stack([lx, np.interp(lx, *e[:20].T)], 1), e[e[:, 0] > lx[-1] + 0.004]])
     e[-1, 1] = 0.0
@@ -356,8 +356,8 @@ def make_tail(P, ctx, b):
             for sg in (1, -1):
                 p.add(planar_cap(A([[lip - 0.001, sg * a, z1 + c] for a, c in ((y_ - 0.003, -2e-4), (y_, -2e-4), (y_, lift + 0.002), (y_ - 0.003, lift + 0.002))][::sg]), (1.0, 0, 0)), "livery_side")
             xs = lip + A([-0.020, 0.0105])                                                            # the corner under the rear wall of the cap
-            w_ = A([float(sec.airfoil.upper((x - float(F.pf.x_le(z1))) / float(F.pf.chord(z1)))) * float(F.pf.chord(z1)) - 5e-4 for x in xs])
-            p.add(planar_cap(A([[xs[0], -w_[0], z1 + lift + 5e-4], [xs[1], -w_[1], z1 + lift + 5e-4], [xs[1], w_[1], z1 + lift + 5e-4], [xs[0], w_[0], z1 + lift + 5e-4]]), (0, 0, -1.0)), "livery_side")
+            w_ = A([float(sec.airfoil.upper((x - float(F.pf.x_le(z1))) / float(F.pf.chord(z1)))) * float(F.pf.chord(z1)) - 1e-4 for x in xs])
+            p.add(planar_cap(A([[xs[0], -w_[0], z1 + lift + 1e-4], [xs[1], -w_[1], z1 + lift + 1e-4], [xs[1], w_[1], z1 + lift + 1e-4], [xs[0], w_[0], z1 + lift + 1e-4]]), (0, 0, -1.0)), "livery_side")
             zf = lambda x: float(q.foot[0][1]) + (x - float(q.foot[0][0])) * np.tan(np.radians(float(q.foot[0][2])))
             rim = []                                                                                 # below the foot of the rudder the cove of the fin is closed by a wall between its lips
             zt = zf(float(F.pf.x_le(1.40) + m["up"](1.40) * F.pf.chord(1.40))) - 0.0070
@@ -365,6 +365,12 @@ def make_tail(P, ctx, b):
                 c_, u = float(F.pf.chord(z)), float(m["up"](z))
                 rim.append((float(F.pf.x_le(z)) + u * c_ - 0.0004, float(F._section(z).airfoil.upper(u - 0.0004 / c_)) * c_ - 1e-4, z))
             p.add(planar_cap(A([[x, sg * y, z] for (x, y, z), sg in ((rim[0], -1), (rim[0], 1), (rim[1], 1), (rim[1], -1))]), (1.0, 0, 0)), "livery_side")
+            V = np.vstack([v.V for v, mt in p.meshes if mt == "livery_side"])                        # the small fillet at the foot of the fin ends at the cove: a wall behind that end too
+            V = V[(V[:, 0] > rim[0][0] + 0.005) & (V[:, 0] < rim[0][0] + 0.013) & (V[:, 1] > rim[0][1] - 0.0004) & (V[:, 1] < rim[0][1] + 0.012) & (V[:, 2] < rim[0][2] - 0.002) & (V[:, 2] > rim[0][2] - 0.020)]
+            V = V[np.argsort(-V[:, 2])] - [0.0002, 0, 0]
+            for sg in (-1, 1):
+                a, c_ = V * [1, sg, 1], np.column_stack([V[:, 0], np.full(len(V), sg * (rim[0][1] - 0.004)), V[:, 2] - 0.004 * np.linspace(0, 1, len(V))])
+                p.add(planar_cap(np.vstack([a, c_[::-1]]), (1.0, 0, 0)), "livery_side")
     return fixed + [main, tab, dors], F, H
 
 
