@@ -1246,7 +1246,7 @@ index a2b7a868..7565194c 100644
  
  | Airline | Textures |
 diff --git a/sha3d/docs/phase4/moving_parts.md b/sha3d/docs/phase4/moving_parts.md
-index 8e0da425..706e7f0c 100644
+index 8e0da425..e2c3d513 100644
 --- a/sha3d/docs/phase4/moving_parts.md
 +++ b/sha3d/docs/phase4/moving_parts.md
 @@ -9,9 +9,12 @@ instants (film, replay, two separate runs). Everything here is **inferred** (`in
@@ -1458,6 +1458,15 @@ index 8e0da425..706e7f0c 100644
  ## Smoke
  
  `js/live/touchdown_fx.js` `puffs()`: 12 to 34 puffs per leg by tier, left behind during the first 0.32 s, dragged along a little, rolled outward, drifting with the reported wind, gone after 3 to 5 s. For the three
+@@ -207,7 +301,7 @@ nearest landings within 2.2 km of the camera. Lit by the scene's sun and sky, an
+ ## Also changed on the aircraft
+ 
+ - The normals of the airframe are taken inside each triangle (`centroid`), and what is seen at a grazing angle mirrors the ground, not the sky, just below the horizon. The row of bright
+-  dots along the lower edge of the fuselage in the evening is weaker since; a thin line of glints is left at small picture sizes.
++  dots along the lower edge of the fuselage in the evening is weaker since; the thin line of glints that was left came from the clear coat and the rough lobe of the paint (`docs/phase4/skin.md` "The last sliver") and is gone on the high and ultra tiers; a phone keeps it.
+ - The undersides of the 777's inboard spoiler panels have wing paint; they were black in the model.
+ 
+ ## Use
 @@ -217,7 +311,7 @@ nearest landings within 2.2 km of the camera. Lit by the scene's sun and sky, an
  `SHA.moving.override = { n1: [22, 22], flaps: 1 }`.
  
@@ -1552,7 +1561,7 @@ index 00000000..f8fa43c8
 +node tools/aircraft/build_highlift.mjs --check          # 14 flap files as the cut gives them
 +```
 diff --git a/sha3d/docs/phase4/skin.md b/sha3d/docs/phase4/skin.md
-index 8fd28e52..284a6e0c 100644
+index 8fd28e52..e032b6e2 100644
 --- a/sha3d/docs/phase4/skin.md
 +++ b/sha3d/docs/phase4/skin.md
 @@ -16,9 +16,10 @@ aircraft, the China Eastern 777-300ER, while it is near the camera. Everything i
@@ -1568,7 +1577,7 @@ index 8fd28e52..284a6e0c 100644
  ```
  
  ## How it works
-@@ -33,8 +34,17 @@ node tools/liveries/test_skin.mjs                            # charts, panes, ti
+@@ -33,8 +34,19 @@ node tools/liveries/test_skin.mjs                            # charts, panes, ti
  - **Windows.** Black seal, pane, a white tunnel of 7 cm, behind it the dark cabin or a blind (which windows have one is drawn by lot). The panes stand a little crooked, each in its own way, so that they do not all
    mirror the same piece of sky. Doors have their own small window. The cabin lamps show only when the sun is down.
  - **Cockpit.** Black seal round every pane, a mirror of the sky, and behind it a room worked out per pixel: glare shield, overhead panel, seats, rear wall, and the panes of the other side.
@@ -1580,6 +1589,8 @@ index 8fd28e52..284a6e0c 100644
 +- **The last sliver** (`lobeView()`, `sliver()`, also for all other airliners). With the sun behind the aircraft a row of bright dots ran along the belly and round the cowls. Two things did it, both on a strip narrower than a
 +  pixel: the rough lobe of `shadePBR`, which at a grazing view towards the sun is forty times brighter than the paint, and the horizon mirrored in the clear coat. The lobe is now worked out for a view that turns to the normal there (paint under a
 +  coat has no gloss of its own), and on the underside sun and mirror fade out over the last pixel. Along the crown the mirror stays: there it joins the sky behind it.
++- **Nothing flickers.** Film frames of 4 sub-frames at 1280 x 720 against the same frames of 20 (three in a row, camera and aircraft moving as in the shot; b08_fin, b05_push, c11_face, a08_brakes, c03_fan): joints, letters, door frames and window edges
++  are right within 3 levels of 255 for 99 pixels of 100 and within 8 for 999 of 1000; what is wrong by more lies nearly all on an outline of the model, not in the paint. The slit ahead of the rudder, which crossed the swallow as a row of light dots, is lit like the side of the fin now.
 +- **Rivets** (`skRow()`, `skRivets()`). Rows of flush heads of 6 mm, 26.5 mm apart: two on each side of a joint, one along every frame (21 inches) and every stringer (0.24 m), none in the belt of the windows and on the doors; on the fairing
 +  under the wing screws of 10 mm, 52 mm apart, beside the joints. The direction of a joint is read from the way its distance grows, so nothing of this is in the picture. From about 6 mm to a pixel on they become a very faint
 +  line, from 26 mm on nothing (`inf`, all of it).
@@ -1588,7 +1599,7 @@ index 8fd28e52..284a6e0c 100644
  - **Shade.** The picture also holds how much of the sky and of the ground the aircraft hides from its own body (wing root, under the tailplane), found from 96 directions on the model.
  - **Stains.** An aircraft some weeks after its last wash: streaks along the underside, more behind the wheels, runs below door sills and drains, soot behind the engines.
  
-@@ -59,10 +69,12 @@ The aircraft carries no registration, and no fleet number on the nose-gear doors
+@@ -59,10 +71,12 @@ The aircraft carries no registration, and no fleet number on the nose-gear doors
  
  ## Interface
  
@@ -1603,7 +1614,7 @@ index 8fd28e52..284a6e0c 100644
  - A page that puts all liveries into one folder (`window.SHA_LIVERY_BASE`, the single-page version) wears no skin.
  - Another airline or type: a file in `tools/liveries/skins/` and a line in `SKINS`. The shape of the 777 (wing, fin, axis of the body) stands both in that file and in the shader; a second type needs its own numbers there.
  
-@@ -77,9 +89,10 @@ The aircraft carries no registration, and no fleet number on the nose-gear doors
+@@ -77,9 +91,10 @@ The aircraft carries no registration, and no fleet number on the nose-gear doors
  
  ## Known limits
  
@@ -1640,7 +1651,7 @@ index 3f216c89..fab83d24 100644
 +node tools/aircraft/test_flaps.mjs                # 178 checks (the newer model files; the stored cut of both): San Francisco's on our seven models, the stored files, the joined mesh of 14 types, eight recorded movements (--all: their 21 models; --fast)
  ```
 diff --git a/sha3d/docs/phase5/ground_close.md b/sha3d/docs/phase5/ground_close.md
-index 94f9e7b8..738b4f9a 100644
+index 94f9e7b8..51db9554 100644
 --- a/sha3d/docs/phase5/ground_close.md
 +++ b/sha3d/docs/phase5/ground_close.md
 @@ -21,9 +21,8 @@ The textures are baked in slices of about 5 ms per frame (a tenth of a slow fram
@@ -1660,7 +1671,7 @@ index 94f9e7b8..738b4f9a 100644
  | 18L/36R, darkest | 350-850 m past the 18L threshold (0.052-0.058), 650-950 m past the 36R one (0.044-0.048) | where the rubber lies |
  | 18R/36L, concrete | 0.17-0.19, no dark zone at either end | few tyre marks there |
 -| aprons, median (14,342 pixels) | 0.204, 0.183, 0.146 | the concrete drawn here (0.258, 0.246, 0.222) is lighter than this and darker than the old one (0.30, 0.295, 0.275) |
-+| aprons, median (14,342 pixels) | 0.204, 0.183, 0.146 | the used concrete as a whole. The clean slab (`CONC` 0.238, 0.217, 0.181) is lighter; with joints, dirt and patches on it the mean is @@MEAN@@ (`jobs/ground_used.mjs` runs the shader's own `gdPave` over 18 stands and averages) |
++| aprons, median (14,342 pixels) | 0.204, 0.183, 0.146 | the used concrete as a whole. The clean slab (`CONC` 0.238, 0.217, 0.181) is lighter; with joints, dirt and patches on it the mean is 0.220, 0.200, 0.166, 1.09 x the satellite picture, before the tyre tracks and stains of the stands (`jobs/ground_used.mjs` runs the shader's own `gdPave` over 18 stands and averages) |
  
  The dark middle of 18L/36R runs along its whole length, so the asphalt has no lighter wheel tracks: the picture from space says the
  opposite.
@@ -1753,7 +1764,7 @@ index 709823fc..5e7fa12b 100644
  - A shadow map only knows the thing nearest to the sun; what hides behind it in this view has no edge of its own. Things less than 40 m away that shade the same place share one mean width.
  - A thing thinner than a texel (5 mm to 3 cm round the hero of a film, 6 cm or more in the app) throws a broken shadow or none.
 diff --git a/sha3d/docs/phase5/lights.md b/sha3d/docs/phase5/lights.md
-index 702a59c2..cabecded 100644
+index 702a59c2..3a08c3f0 100644
 --- a/sha3d/docs/phase5/lights.md
 +++ b/sha3d/docs/phase5/lights.md
 @@ -23,7 +23,7 @@ guard light, setting angle of a PAPI unit). 6,620 lamps (approach 630 + 82 flash
@@ -1784,12 +1795,12 @@ index 702a59c2..cabecded 100644
 +  that end now climb 1 in 66 (`over_road`, inf), and a lattice frame of 50 m with its feet 2.5 m beside the road carries the two, underside 6.0 m above it (`masts['36R'].frame`, `frameBody` in `airfield_lights.js`).
 +* **Visual screens.** The AIP (mirror) names screens 388 m beyond both ends of 18R/36L. Photograph 22 of `docs/phase1/photos_credits.md` (2026-05) shows both: slanting red and white stripes towards the runway, a
 +  grey back. Laid over the map through 14 points (ditches and roads of OpenStreetMap, residuals 0.3-7 pixels = 2-25 m) they stand 362 m and 376-404 m beyond the ends and are 213 and 247 m long: 388 m and
-+  220 m are drawn. The height, 6 m, is an estimate from the same picture (4 to 8 m). The approach rows of 36L and 18R climb 1 in 66 as well, so that the lamps look over their screen. Not on the low tier.
++  220 m are drawn. The height, 6 m, is an estimate from the same picture (4 to 8 m). `SHA.lights.screens = false` hides them. **In the film they fill the background of c02_brakes** (head on, looking south), as they do at the airport. The approach rows of 36L and 18R climb 1 in 66 as well, so that the lamps look over their screen. Not on the low tier.
 +* **Faint lamps by day.** `RESP.day` is [1.6, 0.8] instead of [1.0, 0.95]: a lamp that adds a tenth of the picture's white shows about twice as strong, a near one hardly changes. In the opening shot the rows
 +  before 36R were nearly invisible although the camera is in their beam.
 +* `node tools/airport/test_ground.mjs` checks the frame's feet, that no other row stands on a street, and that the rows look over the screens.
 diff --git a/sha3d/docs/phase5/surroundings.md b/sha3d/docs/phase5/surroundings.md
-index 1ec779c3..6b686ca5 100644
+index 1ec779c3..6619596c 100644
 --- a/sha3d/docs/phase5/surroundings.md
 +++ b/sha3d/docs/phase5/surroundings.md
 @@ -20,10 +20,11 @@ buildings is filled like any other." The legend has a line of the same meaning.
@@ -1841,7 +1852,7 @@ index 1ec779c3..6b686ca5 100644
  buildings the sun is taken away from the lower storeys by a rule (mean height 15 m, distance 62 m against the sun's height): at sunset only the upper floors glow.
  
 +**Red lamps** (`js/live/obstruction_lights.js`, 2026-12-23). From 4 deg of the sun downwards, or under 5 km of visibility: four steady ones on the roof of the control tower (that it is lit is in the AIP (mirror); places and strength `inf`), one on every apron mast, four on
-+each hangar and tall airport building, two that flash 30-40 times a minute on every generic building of 45 m and more, two on every crane. 83 at the airport, about 12,700 in the town, one draw call. No value of a standard was looked up and none of the FAA is used: 32 and 1,600 cd are `inf`.
++each hangar and tall airport building, two that flash 30-40 times a minute on every generic building of 45 m and more, two on every crane. 83 at the airport, about 12,700 in the town, one draw call. No value of a standard was looked up and none of the FAA is used: 32 and 2,000 cd are `inf`.
 +
  **Ground.** Two canvases take the places of two pictures that the ground program has anyway (no new sampler; 16 of 16 are taken): `uS2` (the hint, 10 m) becomes a map of 2.5 m with the hint as its basis - roofs and shadows taken
  back to the ground between the houses, lawns, yards, banks, ballast, streets, and on the aerodrome the colour of pure grass pixels carried on under the edges of the pavement, where the old picture had smears; `uFarCol` becomes the map of the far blocks, alpha = 1 - water. Under the far trees lies a pattern of dark crowns with the same share, so that a district does not turn pale where its trees are too far away to be drawn.
@@ -2474,7 +2485,7 @@ index bb99a670..6e45cdec 100644
    const a = V.unit(V.sub(out.fairOut2, out.fairOut)); return { fairIn: { p: out.fairIn, a: [0, 0, 1] }, fairOut: { p: out.fairOut, a } };
  }
 diff --git a/sha3d/js/aircraft/fan_ge90_glsl.js b/sha3d/js/aircraft/fan_ge90_glsl.js
-index 1fd14b6c..7c5c4922 100644
+index 1fd14b6c..fc00f03b 100644
 --- a/sha3d/js/aircraft/fan_ge90_glsl.js
 +++ b/sha3d/js/aircraft/fan_ge90_glsl.js
 @@ -98,7 +98,7 @@ vec3 fgBlade(vec3 p, vec3 d, vec4 fm, float u, float v, float sv, float strip, f
@@ -2482,7 +2493,7 @@ index 1fd14b6c..7c5c4922 100644
    vec3 c = fgShade(p, n, -d, alb, f0, rough, ol.x, ol.y * 0.9 / max(1.0 - abs(n.x), 0.15), 0.0, sun, L), E = 0.40 * L.front[0] + 0.15 * (L.front[1] + L.front[2] + L.front[3] + L.front[4]), F = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0), rr = reflect(d, n);
    c += F * fgGlint(p, normalize(rr + vec3(-0.09 * strip, 0.0, 0.0)), u, a0, rough, still, ext, sv, E, L);   // (the metal is brushed, its gloss wide and mostly from the front)
 -  return c + E * 0.010 * (1.0 - strip);   // (the last term: light that wanders between the glossy faces)
-+  return c + E * 0.030 * (1.0 - strip) * (1.15 - 0.85 * v) * mix(0.75, 1.25, u);   // (the last term: light that wanders between the glossy faces, more of it near the mouth of the gap; 0.010 left the gaps at 3 to 5 % of the strips in the film, photographs show up to 40 [ph, inf])
++  return c + E * 0.045 * (1.0 - strip) * (1.15 - 0.85 * v) * mix(0.75, 1.25, u);   // (the last term: light that wanders between the glossy faces, more of it near the mouth of the gap; 0.010 left the gaps at 3 to 5 % of the strips in the film, photographs show up to 40 [ph, inf])
  }
  // behind the blades: platforms, the dark inlet of the core with its vanes, the ring between core and bypass, the guide vanes far in the bypass duct, now and then the light at its end
  vec3 fgBehind(vec3 p, vec3 d, float pix, FgLight L) {
@@ -2507,11 +2518,14 @@ index 1fd14b6c..7c5c4922 100644
  }
  // the wall of the inlet. part: 0 lining, 1 ring with screws, 2 strip; st: station for the pattern (an inlet that leans is drawn out of true)
  vec3 fgCase(vec3 p, vec3 n, vec3 d, float part, float st, float px, FgLight L) {
-@@ -193,6 +194,6 @@ vec3 fgLip(vec3 p, vec3 n, vec3 d, float st, float px, FgLight L) {
+@@ -192,7 +193,8 @@ float fgSeams(vec3 p, float st, bool outer, float px) {
+ vec3 fgLip(vec3 p, vec3 n, vec3 d, float st, float px, FgLight L) {
    const vec3 f0 = vec3(0.72, 0.72, 0.725); const float rough = 0.34; vec3 r = reflect(d, n), F = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - max(-dot(d, n), 0.02), 5.0);
    float a = max(dot(r.yz, r.yz), 1e-5), b = dot(p.yz, r.yz), t = clamp((-b + sqrt(max(b * b - a * (dot(p.yz, p.yz) - 2.62), 0.0))) / a, 0.0, 9.0), o = fgLipOut(p, n, r, L.lean, 0.02 + 0.85 * rough * min(t, 2.5), fgTurn(r.x - L.lean * r.y, rough)); vec3 h = p + r * t, c = vec3(0.0);
-   if (o < 0.999) c = fgWallAt(vec3(max(h.x, 0.8), h.yz), 0.4, L) * mix(1.30, 0.62, fgStep(-0.2, 0.9, r.x)); if (o > 0.001) c = mix(c, fgSky(dot(n.yz, p.yz) < 0.0 ? normalize(vec3(min(r.x, -0.15), r.yz)) : r, rough * 7.0), o); c = c * F + 0.18 * fgMatt(p, n, L, 1.0, 1.0);   // (a wide gloss sees more than the dark fan where the mirrored ray meets it, and brushed metal scatters some light)
+-  if (o < 0.999) c = fgWallAt(vec3(max(h.x, 0.8), h.yz), 0.4, L) * mix(1.30, 0.62, fgStep(-0.2, 0.9, r.x)); if (o > 0.001) c = mix(c, fgSky(dot(n.yz, p.yz) < 0.0 ? normalize(vec3(min(r.x, -0.15), r.yz)) : r, rough * 7.0), o); c = c * F + 0.18 * fgMatt(p, n, L, 1.0, 1.0);   // (a wide gloss sees more than the dark fan where the mirrored ray meets it, and brushed metal scatters some light)
 -  float nl = dot(n, L.sun); if (nl > 0.0 && L.sunCol.x > 0.0) { vec3 q = normalize(L.sun - d); c += min(fgD(max(dot(n, q), 0.0), rough) * fgV(max(-dot(n, d), 0.02), nl, rough), 40.0) * f0 * L.sunCol * nl * fgLipOut(p, n, L.sun, L.lean, 0.03, fgStep(0.0, -0.04, L.sun.x - L.lean * L.sun.y)); } return c * fgSeams(p, st, dot(n.yz, p.yz) > 0.0, px);
++  if (o < 0.999) c = fgWallAt(vec3(max(h.x, 0.8), h.yz), 0.4, L) * mix(1.30, 0.62, fgStep(-0.2, 0.9, r.x)); if (o > 0.001) c = mix(c, fgSky(dot(n.yz, p.yz) < 0.0 ? normalize(vec3(min(r.x, -0.15), r.yz)) : r, rough * 7.0) * mix(1.0, 0.12 + 0.88 * min(2.0 * L.sunCol.x, 1.0), fgStep(0.75, 0.97, dot(r, L.sun))), o);
++  c = c * F + 0.18 * fgMatt(p, n, L, 1.0, 1.0);   // (a wide gloss sees more than the dark fan where the mirrored ray meets it, and brushed metal scatters some light; what hides the sun from the lip hides the glare round it too: against the sun behind the body the last pixel of the lip was a row of yellow blocks)
 +  float nl = dot(n, L.sun); if (nl > 0.0 && L.sunCol.x > 0.0) { vec3 q = normalize(L.sun - d); c += min(fgD(max(dot(n, q), 0.0), rough) * fgV(max(-dot(n, d), 0.02), nl, rough), 40.0) * f0 * L.sunCol * nl * fgLipOut(p, n, L.sun, L.lean, 0.03, fgStep(0.0, -0.04, L.sun.x - L.lean * L.sun.y)) * fgStep(0.0, clamp(px * 9.0, 0.02, 0.4), -dot(n, d)); } return c * fgSeams(p, st, dot(n.yz, p.yz) > 0.0, px);
  }
  `;
@@ -3107,10 +3121,10 @@ index 900b6417..ab288d36 100644
        if (near) out.push({ mesh: Q.fan, prog: 'fan', model, prevModel, uniforms: this._fanU ||= { uFanForm: Q.form, uGroup: P.group, uSpin: P.spin, ...RIG.flood }, bbox, castShadow: shadow, noCull: true });
      }
 diff --git a/sha3d/js/live/airfield_lights.js b/sha3d/js/live/airfield_lights.js
-index 6eb4b90e..936fea6a 100644
+index 6eb4b90e..73d94891 100644
 --- a/sha3d/js/live/airfield_lights.js
 +++ b/sha3d/js/live/airfield_lights.js
-@@ -6,7 +6,7 @@
+@@ -6,13 +6,13 @@
  // elevation), the colour of the side the camera is on, the PAPI colour from the camera's elevation angle, the flash sequence, the extinction of the air, the size on the screen.
  // JavaScript only fills one level per group (uGrp) and one stage per kind each frame. Small bodies (lamps, boxes) exist near the camera only.
  //   brightness: illuminance I T / d2 of the lamp, spread over the drawn spot (never smaller than MIN_PX; a spot that is enlarged keeps its energy), x exposure. By day and at
@@ -3119,6 +3133,13 @@ index 6eb4b90e..936fea6a 100644
  //   over (Stevens' power law, exponent RESP.night[1]), then a soft ceiling per colour; what the ceiling cuts makes the spot a little larger, at most RESP.grow x [inf].
  //   depth: the lower half of a spot lies under the ground plane as seen from a low camera, so a corner below the horizon line takes the depth of the ground it covers.
  // When (inf): on when the sun is below ON_EL deg or the visibility is under ON_VIS m; the approach lights and the PAPI of the landing runway also by day. The runway in use
+ // (app.traffic.runway(), else app.runwayMode()) decides which ends are lit. Stop bars open for an aircraft that is moving at them; the runway status lights follow the
+ // simulated traffic. Everything is a function of the scene time, the environment and the traffic of the frame: the same frame gives the same picture.
+-// In the page: SHA.lights = {info(), force('auto' | 'on' | 'off'), gain (display factor, 1), landing (null | ['36R']), levels()}; ?lights=0 switches the package off.
++// In the page: SHA.lights = {info(), force('auto' | 'on' | 'off'), gain (display factor, 1), screens (the visual screens beyond 18R/36L: true), landing (null | ['36R']), levels()}; ?lights=0 switches the package off.
+ import { registerExtension } from './ext.js';
+ import { Mesh } from '../gl.js';
+ import { Geo } from '../geom.js';
 @@ -20,7 +20,7 @@ import { m4 } from '../math.js';
  
  const ON_EL = 6, ON_VIS = 5000;                      // [inf] rule of the task: sun below 6 deg or visibility under 5 km
@@ -3145,7 +3166,7 @@ index 6eb4b90e..936fea6a 100644
 +}
 +/** a visual screen beyond a runway end: slanting red and white stripes towards the runway (local +z), a plain back with posts. L long, h high; local +x along it */
 +function screenBody(G, M, L, h, per) {
-+  const red = [0.50, 0.045, 0.035], white = [0.66, 0.66, 0.64], back = [0.20, 0.21, 0.22], POST = [0.26, 0.27, 0.28], P = (x, y, z) => m4.mul(M, at(x, y, z)), y0 = 0.5, H = h - y0, w = per / 2;
++  const red = [0.40, 0.050, 0.040], white = [0.52, 0.51, 0.48], back = [0.20, 0.21, 0.22], POST = [0.26, 0.27, 0.28], P = (x, y, z) => m4.mul(M, at(x, y, z)), y0 = 0.5, H = h - y0, w = per / 2;
 +  for (let x = -H, i = 0; x < L; x += w, i++) {                                // a stripe: from (x, y0) to (x + H, h), cut at both ends of the screen
 +    const c = i & 1 ? white : red, p = [[x, 0], [x + w, 0], [x + w + H, H], [x + H, H]], cut = (q, s, e) => { const o = []; q.forEach((a, k) => { const b = q[(k + 1) % q.length], u = (a[0] - e) * s, v = (b[0] - e) * s; if (u >= 0) o.push(a); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); o.push([e, a[1] + (b[1] - a[1]) * t]); } }); return o; };
 +    const q = cut(cut(p, 1, 0), -1, L), T = (a) => { const v = [a[0], a[1] + y0, 0.06]; return [M[0] * v[0] + M[4] * v[1] + M[8] * v[2] + M[12], M[1] * v[0] + M[5] * v[1] + M[9] * v[2] + M[13], M[2] * v[0] + M[6] * v[1] + M[10] * v[2] + M[14]]; };
@@ -3160,7 +3181,7 @@ index 6eb4b90e..936fea6a 100644
    for (const z of zs) {
      G.box([-0.22, 0, -0.22], [0.22, 0.05, 0.22], CONC, ROUGH, P(0, 0, z)); G.lathe([[0.045, 0.04], [0.036, bar]], 7, ORANGE, PAINT, P(0, 0, z));
      if (h > 1.6) { const a = Math.atan2(0.7, bar * 0.7); G.lathe([[0.022, 0], [0.022, Math.hypot(0.7, bar * 0.7)]], 5, ORANGE, PAINT, m4.mul(P(-0.7, 0.04, z), m4.rotZ(-a))); }
-@@ -165,9 +184,14 @@ function build(ctx) {
+@@ -165,10 +184,15 @@ function build(ctx) {
    // approach rows on masts: one mesh per end, built when the camera first comes within reach (about 30 ms)
    const masts = Object.values(D.masts).filter(m => m.rows.length).map(m => {
      const b = [1e9, gy, 1e9, -1e9, gy + 1, -1e9]; for (const [x, z, h, half] of m.rows) { b[0] = Math.min(b[0], x - half - 1); b[3] = Math.max(b[3], x + half + 1); b[2] = Math.min(b[2], z - half - 1); b[5] = Math.max(b[5], z + half + 1); b[4] = Math.max(b[4], gy + h + 1); }
@@ -3169,28 +3190,39 @@ index 6eb4b90e..936fea6a 100644
 +      if (m.frame) { const [a, c, lo, hi] = m.frame, L = Math.hypot(c[0] - a[0], c[1] - a[1]); frameBody(G, m4.mul(at(a[0], gy, a[1]), m4.rotY(Math.atan2(a[1] - c[1], c[0] - a[0]))), L, lo, hi); } return new Mesh(G.data()); };
      return { bbox: b, mesh, it: null };
    });
+-  Object.assign(S, { D, on: true, tier, lite, kinds, kid, gid, n, nDay, mesh, I, quad, KA, KB, KP, kd: kinds.map(k => D.kinds[k]), grp: new Float32Array(MAX), body, masts, gy, near: null, items: null, force: 'auto', gain: 1, landing: null, R: ctx.R });
 +  for (const c of lite || tier === TIERS.low ? [] : D.screens || []) {   // the visual screens are the same kind of thing: a mesh made when the camera first comes near; red and white towards the runway
 +    const [a, b] = [c.a, c.b], L = Math.hypot(b[0] - a[0], b[1] - a[1]), E = ctx.geo.RUNWAY_ENDS[c.end].end, face = (E[0] - a[0]) * (b[1] - a[1]) - (E[1] - a[1]) * (b[0] - a[0]) < 0 ? [a, b] : [b, a], [p, q] = face;
 +    masts.push({ far: true, bbox: [Math.min(a[0], b[0]) - 2, gy, Math.min(a[1], b[1]) - 2, Math.max(a[0], b[0]) + 2, gy + c.h, Math.max(a[1], b[1]) + 2], it: null, mesh: () => { const G = new Geo(); screenBody(G, m4.mul(at(p[0], gy, p[1]), m4.rotY(Math.atan2(p[1] - q[1], q[0] - p[0]))), L, c.h, c.stripe); return new Mesh(G.data()); } });
 +  }
-   Object.assign(S, { D, on: true, tier, lite, kinds, kid, gid, n, nDay, mesh, I, quad, KA, KB, KP, kd: kinds.map(k => D.kinds[k]), grp: new Float32Array(MAX), body, masts, gy, near: null, items: null, force: 'auto', gain: 1, landing: null, R: ctx.R });
++  Object.assign(S, { D, on: true, tier, lite, kinds, kid, gid, n, nDay, mesh, I, quad, KA, KB, KP, kd: kinds.map(k => D.kinds[k]), grp: new Float32Array(MAX), body, masts, gy, near: null, items: null, force: 'auto', gain: 1, screens: true, landing: null, R: ctx.R });
    S.stop = D.holds.map((h, i) => { const a = h.hdg * Math.PI / 180; return { ...h, u: [Math.sin(a), -Math.cos(a)], g: gid['stop:' + i], lead: gid['lead:' + i], rel: gid['rel:' + i] }; });
    return { lamps: n, byKind: D.counts.by_kind, groups: D.groups.length, holds: S.stop.length, tier: ctx.quality && ctx.quality.name, src: 'inf' };
+ }
 @@ -232,7 +256,7 @@ function bodies(app, cam) {
    }
    const out = []; for (const k in S.bit) if (S.bit[k].n) out.push(S.bit[k]);
    const reach = S.lite ? 600 : T.bodyR * 6;
 -  for (const m of S.masts) { const b = m.bbox, dx = Math.max(b[0] - c[0], 0, c[0] - b[3]), dz = Math.max(b[2] - c[2], 0, c[2] - b[5]); if (Math.hypot(dx, dz) > reach) continue; m.it = m.it || { mesh: m.mesh(), prog: 'obj', model: m4.ident(), bbox: b, castShadow: true, shadowMaxCascade: 2, uniforms: { uEmissiveBoost: 1 }, src: 'inf' }; out.push(m.it); }
-+  for (const m of S.masts) { const b = m.bbox, dx = Math.max(b[0] - c[0], 0, c[0] - b[3]), dz = Math.max(b[2] - c[2], 0, c[2] - b[5]); if (Math.hypot(dx, dz) > (m.far ? 6000 : reach)) continue; m.it = m.it || { mesh: m.mesh(), prog: 'obj', model: m4.ident(), bbox: b, castShadow: true, shadowMaxCascade: 2, uniforms: { uEmissiveBoost: 1 }, src: 'inf' }; out.push(m.it); }
++  for (const m of S.masts) { if (m.far && !S.screens) continue; const b = m.bbox, dx = Math.max(b[0] - c[0], 0, c[0] - b[3]), dz = Math.max(b[2] - c[2], 0, c[2] - b[5]); if (Math.hypot(dx, dz) > (m.far ? 6000 : reach)) continue; m.it = m.it || { mesh: m.mesh(), prog: 'obj', model: m4.ident(), bbox: b, castShadow: true, shadowMaxCascade: 2, uniforms: { uEmissiveBoost: 1 }, src: 'inf' }; out.push(m.it); }
    return out;
  }
  function drawItems(app) {
+@@ -253,7 +277,7 @@ registerExtension({
+   start: (app) => {
+     if (!S.on) return; drawItems(app); update(app);
+     (window.SHA || app).lights = app.lights = { info: () => ({ lamps: S.n, byDay: S.nDay, on: S.all, night: S.nt, use: S.use, near: S.bit && Object.fromEntries(Object.entries(S.bit).map(([k, v]) => [k, v.n])), stopOpen: S.T ? S.stop.filter((h, i) => !S.T.bar[i]).map(h => h.taxiway) : [], rel: S.T ? S.stop.filter((h, i) => h.rel != null && S.T.rel[i]).map(h => h.taxiway + '/' + h.runway) : [], thl: S.T ? Object.keys(S.T.thl).filter(k => S.T.thl[k]) : [] }),
+-      levels: () => Object.fromEntries(Object.entries(S.gid).filter(([, i]) => S.grp[i] > 0).map(([g, i]) => [g, S.grp[i]])), force: (m = 'auto') => { S.force = m; }, get gain() { return S.gain; }, set gain(v) { S.gain = +v; }, get landing() { return S.landing; }, set landing(v) { S.landing = v; } };
++      levels: () => Object.fromEntries(Object.entries(S.gid).filter(([, i]) => S.grp[i] > 0).map(([g, i]) => [g, S.grp[i]])), force: (m = 'auto') => { S.force = m; }, get gain() { return S.gain; }, set gain(v) { S.gain = +v; }, get screens() { return S.screens; }, set screens(v) { S.screens = !!v; }, get landing() { return S.landing; }, set landing(v) { S.landing = v; } };
+   },
+   frame: (t, app) => {
+     if (!S.on || !S.lightItem) return []; const all = update(app); if (S.force === 'off') return [];
 diff --git a/sha3d/js/live/caac_apron.js b/sha3d/js/live/caac_apron.js
 new file mode 100644
-index 00000000..70d79116
+index 00000000..1c081cdf
 --- /dev/null
 +++ b/sha3d/js/live/caac_apron.js
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,122 @@
 +// SHA Live 3D: what use and work leave on the aprons, and the lesser markings (new; medium, high and ultra tiers only, loaded by js/live/markings.js). It adds to the layers of
 +// js/live/caac_decals.js, so it costs no draw call of its own.
 +//   apronMore:   strips with type codes beside the stop line, slanting stalls in the equipment areas, chock boxes, pits with their red ring, taxiway shoulder bars, the service road along
@@ -3230,7 +3262,8 @@ index 00000000..70d79116
 +  for (const w of W) {
 +    const s = w.s, R = rngOf(hashOf(s.name)), F = FEET[s.cls] || FEET.C, P = (u, v) => add(s.nose, add(mul(w.h, u), mul(w.rn, v))), used = s.contact ? 1 : 0.7;
 +    if (s.leadin && s.leadin.length > 1) { track(s.leadin, 0.5, 0.36 * used, 0, R()); for (const sg of [-1, 1]) track(s.leadin, F[1] + 0.25, 0.30 * used, sg * F[0], R()); }
-+    stain(P(-0.1, 0), w.h, 1.3, 0.85, 0.55 * used, R(), RUBBER);                                                    // where the nose wheels stop and turn
++    stain(P(-0.1, 0), w.h, 1.3, 0.85, 0.55 * used, R(), RUBBER);                                                    // where the nose wheels stop and turn: a smear, and the two dark lanes they always roll in
++    { const a = s.cls === 'B' || s.cls === 'C' ? 0.24 : 0.36; for (const sg of [-1, 1]) track([P(-7 - 5 * R(), sg * a), P(-2, sg * a), P(0.35 + 0.3 * R(), sg * a)], a * 0.62, 0.62 * used, 0, R()); }
 +    for (const sg of [-1, 1]) {
 +      stain(P(-F[2] + 0.4 * (R() - 0.5), sg * F[0]), w.h, 2.6, F[1] + 0.9, 0.55 * used, R(), RUBBER);
 +      if (R() < 0.8) stain(P(-F[2] - 1 - 2 * R(), sg * (F[0] + R() - 0.5)), w.h, 0.8 + 1.2 * R(), 0.5 + 0.7 * R(), 0.70 * used, R());   // hydraulic fluid
@@ -3852,22 +3885,22 @@ index a618b2cc..a3c03ebf 100644
      cache.set(ck, p); p.catch(() => { if (cache.get(ck) === p) cache.delete(ck); });
 diff --git a/sha3d/js/live/obstruction_lights.js b/sha3d/js/live/obstruction_lights.js
 new file mode 100644
-index 00000000..2d7698c3
+index 00000000..0dde1ea8
 --- /dev/null
 +++ b/sha3d/js/live/obstruction_lights.js
 @@ -0,0 +1,68 @@
 +// SHA Live 3D obstruction lights (new): red lamps on the control tower, the hangars, the apron masts, the tall buildings of the airport, on every generic building from 45 m up and on the
 +// cranes (js/world/surroundings_plan.js). That the tower is lit is in the AIP (mirror; data/sha_buildings3d.json towers[].h_note); every other lamp, its place, strength and rhythm is
 +// inferred [inf]. Medium, high and ultra; the low tier (phones) and ?lights=0 have none.
-+//   steady   small lamps (32 cd) on what is lower than 45 m; stronger steady ones (1,600 cd) on the control tower
-+//   flashing 1,600 cd, 30-40 a minute, each building in its own time, on what is 45 m high or more
++//   steady   small lamps (32 cd) on what is lower than 45 m; stronger steady ones (2,000 cd) on the control tower and the cranes
++//   flashing 2,000 cd, 30-40 a minute, each building in its own time, on what is 45 m high or more
 +// These are the usual kinds of such lamps, from memory; no table of a standard was opened and no FAA value is used. On from ON_EL deg of the sun downwards or under ON_VIS m of visibility.
 +// Drawn as js/live/airfield_lights.js draws its lamps: illuminance I T / d2 spread over a spot that is never smaller than MIN_PX, times the exposure; at night the eye's response for point
 +// lights takes over. One draw call per depth range. Time is the scene's time: the same frame gives the same picture. In the page: SHA.obstruction = {info(), force('auto' | 'on' | 'off')}.
 +import { registerExtension } from './ext.js';
 +import { Mesh } from '../gl.js';
 +
-+export const RULE = { onEl: 4, onVis: 5000, flashFrom: 45, small: 32, strong: 1600, minPx: 2.0, refH: 860, src: 'inf' };
++export const RULE = { onEl: 4, onVis: 5000, flashFrom: 45, small: 32, strong: 2000, minPx: 2.0, refH: 860, src: 'inf' };
 +const VS = `
 +#include <common>
 +#include <vout>
@@ -3891,14 +3924,14 @@ index 00000000..2d7698c3
 +/** the lamps of the airport's own things: [x, height above the ground, z, cd, flashes a second, phase] */
 +export function airportLamps(D, masts = [], R = RULE) {
 +  const L = [], put = (x, y, z, tall) => L.push([x, y, z, tall ? R.strong : R.small, tall ? 0.5 + 0.16 * h01(x, z) : 0, h01(z, x)]);
-+  for (const t of (D && D.towers) || []) if (t.form === 'control') { const w = t.dims.roof_w / 2 - 0.4, a = (t.yaw_deg || 0) * Math.PI / 180; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) L.push([t.x + (u * Math.cos(a) - v * Math.sin(a)) * w, t.h - 0.35, t.z + (u * Math.sin(a) + v * Math.cos(a)) * w, R.strong * 0.5, 0, 0]); } else if (t.center) put(t.center[0], t.h + 8.4, t.center[1], false);
++  for (const t of (D && D.towers) || []) if (t.form === 'control') { const w = t.dims.roof_w / 2 - 0.4, a = (t.yaw_deg || 0) * Math.PI / 180; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) L.push([t.x + (u * Math.cos(a) - v * Math.sin(a)) * w, t.h - 0.35, t.z + (u * Math.sin(a) + v * Math.cos(a)) * w, R.strong, 0, 0]); } else if (t.center) put(t.center[0], t.h + 8.4, t.center[1], false);
 +  const corners = (b, h) => { const ax = b.axis, ay = [-ax[1], ax[0]]; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put(b.center[0] + ax[0] * u * (b.len / 2 - 1) + ay[0] * v * (b.wid / 2 - 1), h, b.center[1] + ax[1] * u * (b.len / 2 - 1) + ay[1] * v * (b.wid / 2 - 1), h >= R.flashFrom); };
 +  for (const b of (D && D.hangars) || []) if (b.h > 20) corners(b, b.h + 1.6); for (const p of (D && D.parts) || []) if (p.h >= 30 && /hotel|office|t1_dark/.test(p.style)) corners(p, p.h + 1.9);
 +  for (const m of masts) put(m.p[0], (m.h || 30) + 1.3, m.p[1], false); return L;
 +}
 +/** those of the generic town: every building of 45 m and more has two lamps at opposite corners, every crane one on its head and one at the end of the jib. b: BF numbers a building */
 +export function townLamps(b, n, BF, R = RULE) {
-+  const L = []; for (let i = 0; i < n; i++) { const o = i * BF, k = b[o + 8] % 8, h = b[o + 6], over = b[o + 7], x = b[o], z = b[o + 1]; if (k === 6 && over > 0) { const a = 6.2832 * ((b[o + 10] * 91.7) % 1), lx = b[o + 4] / 2, lz = b[o + 5] / 2, mx = x + lx * b[o + 2] - lz * b[o + 3], mz = z + lx * b[o + 3] + lz * b[o + 2], j = [Math.cos(a) * 46.5, Math.sin(a) * 46.5], y = h + over; L.push([mx, y + 7.8, mz, R.strong * 0.5, 0, 0], [mx + j[0] * b[o + 2] - j[1] * b[o + 3], y + 1.8, mz + j[0] * b[o + 3] + j[1] * b[o + 2], R.strong * 0.5, 0, 0]); }
++  const L = []; for (let i = 0; i < n; i++) { const o = i * BF, k = b[o + 8] % 8, h = b[o + 6], over = b[o + 7], x = b[o], z = b[o + 1]; if (k === 6 && over > 0) { const a = 6.2832 * ((b[o + 10] * 91.7) % 1), lx = b[o + 4] / 2, lz = b[o + 5] / 2, mx = x + lx * b[o + 2] - lz * b[o + 3], mz = z + lx * b[o + 3] + lz * b[o + 2], j = [Math.cos(a) * 46.5, Math.sin(a) * 46.5], y = h + over; L.push([mx, y + 7.8, mz, R.strong, 0, 0], [mx + j[0] * b[o + 2] - j[1] * b[o + 3], y + 1.8, mz + j[0] * b[o + 3] + j[1] * b[o + 2], R.strong, 0, 0]); }
 +    else if (h >= R.flashFrom) { const f = 0.5 + 0.16 * h01(x, z), p = h01(z, x), u = b[o + 4] / 2 - 1.5, v = b[o + 5] / 2 - 1.5, y = h + (k === 4 ? 7 : k === 7 || k === 3 ? 5.4 : 3.6), c = k === 4 ? 0.3 : 0.8; for (const s of [-1, 1]) L.push([x + s * c * (u * b[o + 2] - v * b[o + 3]), y, z + s * c * (u * b[o + 3] + v * b[o + 2]), R.strong, f, p]); } }
 +  return L;
 +}
@@ -3922,10 +3955,10 @@ index 00000000..2d7698c3
 +      return { uRange: R.curRange || [0, 1e9], uCamDir: d, uCamRight: r, uCamUp: [r[1] * d[2] - r[2] * d[1], r[2] * d[0] - r[0] * d[2], r[0] * d[1] - r[1] * d[0]], uPx: 2 * Math.tan(C.fov / 2) / R.H, uMinPx: RULE.minPx * Math.max(1, R.H / RULE.refH), uExpo: app.post ? app.post.exposure : 0.45, uResp: [Math.exp(Math.log(6) * e), 0.95 - 0.55 * e], uOn: S.level }; } }];
 +  },
 +});
-+/** how far the eye is at its night setting: 0 with the sun at 0.5 deg, 1 below -5.5 (as js/live/airfield_lights.js RESP) */
-+const E2 = (app) => { const E = app.env(), x = Math.min(1, Math.max(0, (0.5 - (E ? E.sun.elTrue : 45)) / 6)); return x * x * (3 - 2 * x); };
++/** how far the eye is at its night setting: 0 with the sun at 3.5 deg, 1 below -5.5: red points are seen earlier in the evening than the broad lamps of the field [inf] */
++const E2 = (app) => { const E = app.env(), x = Math.min(1, Math.max(0, (3.5 - (E ? E.sun.elTrue : 45)) / 9)); return x * x * (3 - 2 * x); };
 diff --git a/sha3d/js/live/skin.js b/sha3d/js/live/skin.js
-index 160281b5..d7b88184 100644
+index 160281b5..7de94e0c 100644
 --- a/sha3d/js/live/skin.js
 +++ b/sha3d/js/live/skin.js
 @@ -7,19 +7,21 @@ import { ENG_77W as ENG } from '../aircraft/stretch.js';
@@ -3959,7 +3992,7 @@ index 160281b5..d7b88184 100644
  export function skinUniforms(U, tex, sk) {
    if (!none) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); none = { tex: t }; }   // (0.016: no paint swallows a colour altogether)
 -  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : 0; if (tex) U.uPaint = sk.lin || (sk.lin = sk.paints.flatMap(lin).map(v => Math.max(v, 0.016)));
-+  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : sk ? -1 : 0;   // (-1: it has one but is far away)
++  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : sk && !(typeof window !== 'undefined' && window.SHA_LIVERY_BASE) ? -1 : 0;   // (-1: it has one but is far away; the single-page version never wears one)
 +  if (tex) U.uPaint = sk.lin || (sk.lin = sk.paints.flatMap(lin).map(v => Math.max(v, 0.016)));
  }
 diff --git a/sha3d/js/live/surroundings.js b/sha3d/js/live/surroundings.js
@@ -4105,7 +4138,7 @@ index 4aa8e4bb..4fe242a2 100644
    };
    function seek(t) { V.err = null; clock.setT(t); }
 diff --git a/sha3d/js/shaders/aircraft_real.js b/sha3d/js/shaders/aircraft_real.js
-index 351fc5d1..2b6b3b11 100644
+index 351fc5d1..374366b5 100644
 --- a/sha3d/js/shaders/aircraft_real.js
 +++ b/sha3d/js/shaders/aircraft_real.js
 @@ -16,6 +16,7 @@
@@ -4260,11 +4293,12 @@ index 351fc5d1..2b6b3b11 100644
    } else if (kind == 0) {
      // neutralised (white) base keeps its panel shading; airline colours are applied by region
      // texture white level is stored in sRGB; texture samples are linear
-@@ -280,15 +319,16 @@ void main(){
+@@ -280,15 +319,17 @@ void main(){
      }
    }
    else if (kind == 3) { rough = 0.7; }
 -${skin ? `  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y > 0.0) { kind = 0; albedo = vec3(0.861); rough = 0.4; }   // (black corners of the model beside the panes)
++  float lamp = kind != 4 ? 0.0 : zone == 3 && metal < 0.25 ? uLights.y : uLights.x; if (kind == 4) { albedo *= mix(0.30, 1.0, lamp); rough = mix(0.12, rough, lamp); }   // (glass of a lamp: dark over its mirror until it burns)
 +${skin ? `  if (zone == 3 && abs(vLP.x + (vLP.x > -20.0 ? 6.0 : 37.0)) < 2.4) gearDirt(vLP, vLN, vUV, kind, length(max(abs(dFdx(vLP)), abs(dFdy(vLP)))), albedo, rough, metal);   // (js/aircraft/gear_dirt.js)
 +` : ''}${skin ? `  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y > 0.0) { kind = 0; albedo = vec3(0.861); rough = 0.4; }   // (black corners of the model beside the panes)
    if (uSkinOn > 0.5 && !plug && !inner && (kind == 0 || (kind == 1 && vLP.x > -uFusB.z))) { shadeSkin(wp, N, V, dist, kind, albedo, rough, metal); return; }
@@ -4282,7 +4316,7 @@ index 351fc5d1..2b6b3b11 100644
      float Fg; vec3 refl = glassRefl(N, V, sh, 0.06, Fg) * vec3(0.92, 0.95, 0.97);
      col = col * (1.0 - Fg) + refl + emis * (1.0 - Fg);
    } else if (kind == 0 && winA > 0.01) {
-@@ -301,16 +341,16 @@ ${skin ? `  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y
+@@ -301,16 +342,16 @@ ${skin ? `  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y
    }
    if (inner) col += vec3(0.02, 0.03, 0.05) * uFusB.w;             // faint instrument glow, as behind the other models' cockpit glass
    else if (kind == 0 && winA < 0.99) {
@@ -4297,7 +4331,7 @@ index 351fc5d1..2b6b3b11 100644
      col += env * F * 0.45 + uSunColor * spec * sh * max(dot(N, uSunDir), 0.0);
    } else if (kind == 4) {
 -    col += albedo * (0.6 + 40.0 * uFusB.w) * uLights;
-+    col += albedo * (0.6 + 40.0 * uFusB.w) * (zone == 3 && metal < 0.25 ? uLights.y : uLights.x);
++    col += albedo * (0.6 + 40.0 * uFusB.w) * lamp;
    }
 -  col += vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.3 + dot(uSkyUp, vec3(0.3)));
 +  col += vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - NoV, 3.0) * (0.3 + dot(uSkyUp, vec3(0.3)));
@@ -6399,6 +6433,19 @@ index 1362a264..59cf799a 100644
      let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
      blocks.push({ ...u, S, kind, b0, b1: nb, bb: [x0, z0, x1, z1], ex, ez, w0, d0, near, side });
    }
+diff --git a/sha3d/js/world/surroundings_poly.js b/sha3d/js/world/surroundings_poly.js
+index 8a4e28aa..247de303 100644
+--- a/sha3d/js/world/surroundings_poly.js
++++ b/sha3d/js/world/surroundings_poly.js
+@@ -23,7 +23,7 @@ export function mapBuildings(list, skip, lim, redAt = () => 0) {
+   const kit = [], P = [], N = [], UV = [], C = [], E = [], I = []; let n = 0, raised = 0;
+   const quad = (a, b, y0, y1, nx, nz, u0, L, H, part, face, col) => { const v = P.length / 3; P.push(a[0], y0, a[1], b[0], y0, b[1], b[0], y1, b[1], a[0], y1, a[1]); const l = Math.hypot(b[0] - a[0], b[1] - a[1]); UV.push(u0, y0, u0 + l, y0, u0 + l, y1, u0, y1); for (let i = 0; i < 4; i++) { N.push(nx, 0, nz); C.push(...col); E.push(part, face, L, H); } const cr = (b[0] - a[0]) * nz - (b[1] - a[1]) * nx; cr > 0 ? I.push(v, v + 1, v + 2, v, v + 2, v + 3) : I.push(v, v + 2, v + 1, v, v + 3, v + 2); };
+   const flat = (x, z, c, s, w, d, y0, y1, part, col, H) => { const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [x + u * w / 2 * c - v * d / 2 * s, z + u * w / 2 * s + v * d / 2 * c]); for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l; if (nx * (a[0] - x) + nz * (a[1] - z) < 0) { nx = -nx; nz = -nz; } quad(a, b, y0, y1, nx, nz, 0, l, H, part, 2, col); } cap([q], y1, 1, col, H); };
+-  const cap = (rings, y, part, col, H) => { const v = P.length / 3, pts = rings.flat(), idx = rings.length === 1 && pts.length === 4 ? [0, 1, 2, 0, 2, 3] : earcut(rings); for (const p of pts) { P.push(p[0], y, p[1]); N.push(0, 1, 0); UV.push(p[0], p[1]); C.push(...col); E.push(part, 0, 10, H); } for (let i = 0; i < idx.length; i += 3) { const a = pts[idx[i]], b = pts[idx[i + 1]], c = pts[idx[i + 2]], up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0; I.push(v + idx[i], v + idx[i + (up ? 1 : 2)], v + idx[i + (up ? 2 : 1)]); } };
++  const cap = (rings, y, part, col, H) => { const v = P.length / 3, pts = rings.flat(), idx = rings.length === 1 && pts.length === 4 ? [0, 1, 2, 0, 2, 3] : earcut(rings.flatMap(r => r.flat()), rings.slice(1).map((_, i) => rings.slice(0, i + 1).reduce((s, r) => s + r.length, 0))); for (const p of pts) { P.push(p[0], y, p[1]); N.push(0, 1, 0); UV.push(p[0], p[1]); C.push(...col); E.push(part, 0, 10, H); } for (let i = 0; i < idx.length; i += 3) { const a = pts[idx[i]], b = pts[idx[i + 1]], c = pts[idx[i + 2]], up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0; I.push(v + idx[i], v + idx[i + (up ? 1 : 2)], v + idx[i + (up ? 2 : 1)]); } };
+   for (const b of list) {
+     if (skip.has(b.id) || !b.ring || b.ring.length < 3) continue; let ring = b.ring; if (Math.hypot(ring[0][0] - ring[ring.length - 1][0], ring[0][1] - ring[ring.length - 1][1]) < 0.05) ring = ring.slice(0, -1); const q = rectOf(ring); if (!q) continue; let sd = 0; for (const ch of String(b.id)) sd = (Math.imul(sd, 31) + ch.charCodeAt(0)) >>> 0; const R = rngOf(sd), D = dress(b, q, lim, redAt(q.x, q.z), R), ci = Math.floor(q.x / 260), cj = Math.floor(q.z / 230), hue = D.kind === KIND.slab || D.kind === KIND.tower ? rngOf((Math.imul(ci, 73856093) ^ Math.imul(cj, 19349663)) >>> 0)() : R(), tone = 0.8 + 0.35 * R(), seed = R();
+     if (q.fill > 0.86 && !b.more_rings && q.w < 140 && (D.kind !== KIND.tower || q.w < 45)) { const rh = D.kind === KIND.hall ? 0.09 * q.d : D.roof === ROOF.red || D.roof === ROOF.tile ? 0.24 * q.d + 0.4 : 0, k = Math.sqrt(q.fill); kit.push(q.x, q.z, Math.cos(q.yaw), Math.sin(q.yaw), q.w * k, q.d * k, D.h, rh, D.kind + 8 * D.roof, tone, seed, hue, 0, 0, 0, 0); n++; continue; }
 diff --git a/sha3d/live.html b/sha3d/live.html
 index 1450f1f2..a4d9233e 100644
 --- a/sha3d/live.html
@@ -6668,7 +6715,7 @@ index 00000000..5babdc00
 +  window.SHA_MODEL_NEW = ''; ok(await nv('b738', 288e6) === V('b738') && !asked.includes('data/models/b738-2.sfom'), 'the copy for Claude (SHA_MODEL_NEW = \'\'): the old 737'); console.warn = say; }
 +console.log(`${n - bad}/${n} checks passed`); process.exit(bad ? 1 : 0);
 diff --git a/sha3d/tools/aircraft/test_rig.mjs b/sha3d/tools/aircraft/test_rig.mjs
-index ecaa3c0c..d820229c 100644
+index ecaa3c0c..cd553946 100644
 --- a/sha3d/tools/aircraft/test_rig.mjs
 +++ b/sha3d/tools/aircraft/test_rig.mjs
 @@ -1,10 +1,10 @@
@@ -6724,10 +6771,12 @@ index ecaa3c0c..d820229c 100644
    let lay = 0; for (const t of [0, 1, 2]) for (const d of [K.draws[t]]) if (d && d.first + d.count > d.near[0] + d.near[1]) lay++; ok(!lay, 'detail: the near and the far triangles of each texture are one piece each');
    // braces: the knee stays closed and the lower link on the leg through the whole retraction
    let gap = 0; for (const g of [1, 0.8, 0.6, 0.4, 0.2, 0]) { const U = posed(K, { gear: g }).U, gt = gearCycle(g).leg; for (const B of Rk.braces) { const at = (p, x) => apply34(U.part.subarray(p * 12, p * 12 + 12), x), k1 = at(P[B.up], B.k), k2 = at(P[B.lo], B.k), b = at(P[B.lo], B.b), w = apply34(legSwing(B.group, gt, K.gearRig), B.b), a = at(P[B.up], B.a); gap = Math.max(gap, Math.hypot(...k1.map((x, i) => x - k2[i])), Math.hypot(...b.map((x, i) => x - w[i])), Math.hypot(...a.map((x, i) => x - B.a[i]))); } } ok(gap < 2e-3, `detail: braces hold together while the gear folds (${(gap * 1000).toFixed(2)} mm)`);
-@@ -89,6 +101,13 @@ for (const [key, icao] of [['b77w', 'B77W'], ['b77w', 'B77L'], ['b772', 'B772'],
+@@ -89,6 +101,15 @@ for (const [key, icao] of [['b77w', 'B77W'], ['b77w', 'B77L'], ['b772', 'B772'],
          const W = posedRotor(K, st, posed(K, st, { rotor: true }).U), seen = new Set(D.flat().map(q => q.map(x => x.toFixed(2)).join()));  if (gearCycle(g).door > 0.999) for (const s of seen) { const q = s.split(',').map(Number); for (let v = 0; v < W.pos.length; v += 9) { const e = Math.hypot(W.pos[v] - q[0], W.pos[v + 1] - q[1], W.pos[v + 2] - q[2]); if (e < free) free = e; } } }
        if (n > cut) { cut = n; worst = ` (worst at gear ${g.toFixed(2)})`; } }
      ok(cut === 0 && free > 0.3, `detail: no leg triangle crosses a triangle of a belly door at 19 gear positions: ${cut} of ${tris.toFixed(0)}${worst}; while the doors stand open a tyre comes no nearer than ${f2(free * M.scale)} m`); }
++  // the lamps by what lights them (js/shaders/aircraft_real.js uLights): in the wing and the two large ones on the nose leg with the landing lamps, the two small ones on the nose leg while taxiing too. And the labels carry their print
++  { const L = { wing: 0, large: 0, small: 0 }; let print = 0; for (const i of new Set(K.idx)) { const nose = Math.round(code(i)) === 3; if (K.extra[i * 4 + 1] % 8 === 4 && K.pos[i * 3] > -40) L[!nose ? 'wing' : K.extra[i * 4 + 3] > 0.25 ? 'large' : 'small']++; if (nose && K.uv[i * 2] > 1.5) print++; } ok(L.wing > 0 && L.large > 0 && L.small > 0 && print > 150, `detail: glass of the lamps: ${L.wing} corners in the wing, ${L.large} of the two large and ${L.small} of the two small lamps on the nose leg; ${print} corners of labels`); }
 +  // gear up no opening is left beside the doors on the legs: looking up from below, everything over the slot of the leg ends on a door or the skin, not on the walls of the bay 0.2 m and more above them
 +  { const st = { gear: 0, tilt: GEAR.tiltStow, load: 0, noseLoad: 0 }, { pos: p } = posed(K, st, { rotor: true }), T = []; for (let t = 0; t < K.idx.length; t += 3) { const q = [0, 1, 2].map(c => { const i = K.idx[t + c] * 3; return [p[i], p[i + 1], Math.abs(p[i + 2]), p[i + 2]]; }); if (q.every(v => v[0] > -39.6 && v[0] < -34.4 && v[2] > 2.4 && v[2] < 6.6)) T.push(q); }
 +    let open = 0, n = 0; const where = []; for (const m of [1, -1]) for (let x = -38.05; x < -36.1; x += 0.05) for (let z = 3.09; z < 5.25; z += 0.05) { let y = 9; for (const [a, b, c] of T) { if (a[3] * m < 0) continue; const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]); if (Math.abs(d) < 1e-9) continue; const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d; if (u < 0 || v < 0 || u + v > 1) continue; y = Math.min(y, u * a[1] + v * b[1] + (1 - u - v) * c[1]); } n++; if (y > -1.55) { open++; if (where.length < 3) where.push([x, z * m, y].map(v => v.toFixed(2)).join(' ')); } }
@@ -6738,7 +6787,7 @@ index ecaa3c0c..d820229c 100644
    // slots: the nose of the flap just behind and below the edge of the wing
    for (const [st, a, b] of [[{ flaps: 1 }, 0.4, 0.02]]) { const B = posed(K, st).pos, near = (p, z, f) => { let m = null; for (const i of K.idx) { if (part(i) !== p || Math.abs(B[i * 3 + 2] - z) > 0.35) continue; const q = [B[i * 3], B[i * 3 + 1]]; if (!m || f(q, m)) m = q; } return m; }, nose = near(P.mainR, 5.6, (q, m) => q[0] > m[0]); ok(nose && Math.abs(nose[0] + 38.7) < 0.35 && nose[1] < -1.0, `detail: landing flap, nose at ${nose.map(f2)} under the end of the wing (-38.9, -1.05)`); }
    const S0 = posed(K, {}).pos, S1 = posed(K, { flaps: 1 }).pos; let f = 0, y = 0, c = 0; for (const i of K.idx) if (part(i) === P.slatOutR) { f += S1[i * 3] - S0[i * 3]; y += S1[i * 3 + 1] - S0[i * 3 + 1]; c++; } ok(f / c > 0.2 && y / c < -0.1, `detail: slats out ${f2(f / c)} ahead, ${f2(-y / c)} down`);
-@@ -98,11 +117,16 @@ for (const [key, icao] of [['b77w', 'B77W'], ['b77w', 'B77L'], ['b772', 'B772'],
+@@ -98,11 +119,16 @@ for (const [key, icao] of [['b77w', 'B77W'], ['b77w', 'B77L'], ['b772', 'B772'],
    const far = see(M, (N, i) => N.zone[i] === 2), K = await detailed(M), close = see(K, (N, i) => N.extra[i * 4] === 2 && N.extra[i * 4 + 1] === 0), F = R.fans, tip = F[1].r * 0.975 / E.k; ok(odd === 0 && near(far[0], 5.15, 0.01) && near(-far[2], 1.98, 0.02) && near(-close[2], 1.98, 0.01) && close[3] < 0.004, `engine of the 777: ${odd} unknown vertices, ${f2(far[0])} m long, ${f2(-far[2])} m from the axis to its lowest line, length to height ${(5.15 / 2 / 1.98).toFixed(2)}; close by the cowl lies on the outline within ${(close[3] * 1000).toFixed(1)} mm`);
    ok(near(tip, E.fan, 0.001) && near((E.x - F[1].x) / E.k, 1.08, 0.002) && near(F[1].c[1], E.y, 0.002) && near(F[1].c[2], E.z, 0.002) && near(F[0].c[2], -E.z, 0.002), `engine of the 777: blade tips ${f2(tip)} m from the axis, ${f2(1.6316 - tip)} m from the case, their feet ${f2((E.x - F[1].x) / E.k)} m behind the inlet plane, on both sides`); }
  // ---- the two cowls share the points of their joint (no gap, no crack to see through); the dischargers of the fin stand on the trailing edge of the rudder
@@ -6756,7 +6805,7 @@ index ecaa3c0c..d820229c 100644
  // ---- the 777: the inboard slat, which the files count as gear, lies on the wing and does not go up with the oleos (nor do the spoiler panels of the 777-200; js/aircraft/stretch.js onWing777)
  for (const [key, icao, x0, x1] of [['b77w', 'B77W', -30.86, -27.4], ['b772', 'B772', -37.4, -22.2]]) { const N = key === 'b77w' ? M : rigged(key, icao), up = stretchFor(N.typeKey, key).gearUp; let n = 0, off = 0; for (const g of N.find.pieces.map((g, k) => [g, k])) if (g[0].zones.has(3) && (g[0].n === 10 && g[0].bb[3] > -28 && g[0].bb[0] < -22 && g[0].bb[4] > -1 || key === 'b772' && g[0].bb[4] > 0.1)) for (let t = 0; t < N.find.of.length; t++) if (N.find.of[t] === g[1]) for (let c = 0; c < 3; c++) { const i = N.idx[t * 3 + c]; if (N.pos[i * 3] > x1 || N.raw[i * 3] < x0) continue; n++; off = Math.max(off, Math.abs(N.pos[i * 3 + 1] - N.raw[i * 3 + 1]) > up - 0.01 ? up : 0); } ok(n > 50 && off === 0, `${icao}: slat and panels stay on the wing (${n} corners), the gear goes up by ${f2(up)}`); }
  // ---- the 737: no head of a leg or a brace stands above the skin of the wing (it did, pushed up with the oleos; js/aircraft/stretch.js LEGS_737)
-@@ -123,6 +147,6 @@ for (const icao of ['B738', 'B38M', 'B737']) { const N = rigged('b738', icao), r
+@@ -123,6 +149,6 @@ for (const icao of ['B738', 'B38M', 'B737']) { const N = rigged('b738', icao), r
      let tip = 1; for (let a = 0; a < T; a += 0.1) for (let q = 0.002; q < 0.2; q += 0.002) if (!white(q, a)) { tip = Math.min(tip, q); break; } const w = [0.1, 0.25, 0.4, 0.55, 0.7].map(t => { let c = 0; for (let q = 0.12; q < 0.7; q += 0.001) if (white(q, F.COMMA.from * T / 360 + t * T)) c++; return c / 1000; }); ok(tip > 0.04 && w.every(x => x > 0.115 && x < 0.155) && F.HUB.bolts === 3 * FAN.blades, `fan: the comma is ${w.map(f2).join(', ')} of the radius wide on its way round and holds the tip of the spinner (${f2(tip)}); three bolts to a blade`); }
    // the shutter in the film: the smeared pattern of the blades has lost its contrast before it could run backwards; the sub-frames of a picture join; outside the film nothing changes
    { const n = 4, P = 2 * Math.PI / 22, S = (step, i = 0) => fanShutter(step * P * 24, 22, { on: true, fps: 24, n, i, rate: 1, exposure: 0.5 / n / 24 }), con = (step) => { const E = S(step), w = E.even ? 1 : E.smear * n / P; return Math.abs(Math.sin(Math.PI * w) / (Math.PI * w)); }; let worst = 0, last = 0, grow = true; for (let x = 0.5; x < 40; x += 0.013) worst = Math.max(worst, con(x)); for (let x = 0.01; x < 3; x += 0.01) { const w = S(x).smear; grow &&= w > last * 0.9999; last = w; }
@@ -7610,7 +7659,7 @@ index a408cd53..104b5593 100644
      def window(self, a, b, w, h, r):
          n = self._near(a - w / 2, a + w / 2, b - h / 2, b + h / 2, D_G)
 diff --git a/sha3d/tools/liveries/skins/CES_b77w.py b/sha3d/tools/liveries/skins/CES_b77w.py
-index 83f36998..ba2e41f5 100644
+index 83f36998..4a6ecb84 100644
 --- a/sha3d/tools/liveries/skins/CES_b77w.py
 +++ b/sha3d/tools/liveries/skins/CES_b77w.py
 @@ -91,13 +91,15 @@ def fuselage(C, k, env):
@@ -7630,8 +7679,14 @@ index 83f36998..ba2e41f5 100644
          # --- stains
          s, th = c.s / k, c.th; w = th / math.pi; lat = np.sin(th) * R; under = smooth(1.9, 2.75, th); H_, W_ = s.shape
          fine = noise(W_, H_, 60, 6, 11 + side); long_ = 0.45 * noise(W_, H_, 620, 7, 21 + side) + 0.55 * noise(W_, H_, 420, 26, 24 + side); blot = noise(W_, H_, 230, 60, 31 + side)
-@@ -110,10 +112,36 @@ def fuselage(C, k, env):
-         for i in range(60): a = rnd.uniform(4, 68); q = rnd.uniform(1.65, 2.95) * R; streak(a, q, rnd.uniform(0.015, 0.06), rnd.uniform(0.6, 3.5), rnd.uniform(0.05, 0.22))
+@@ -106,14 +108,40 @@ def fuselage(C, k, env):
+         c.add(under * smooth(36.5, 39.5, s) * (1 - smooth(46, 62, s)) * np.clip(1.25 - lat / 2.6, 0, 1) * (0.08 + 0.62 * long_ * (0.5 + blot)))                    # what the wheels throw back
+         c.add(smooth(9.0, 10.2, s) * (1 - smooth(14, 24, s)) * under * np.clip(1 - lat / 1.1, 0, 1) * (0.05 + 0.40 * long_))
+         c.add(smooth(25, 27.5, s) * (1 - smooth(43, 47, s)) * smooth(1.75, 2.0, th) * (0.04 + 0.18 * long_))
+-        def streak(s0, y_, w_, l_, f): c.add(f * np.exp(-((c.B - y_ - 0.03 * (s - s0)) / w_) ** 2) * np.where(s < s0, 0, np.exp(-(s - s0) / l_)) * (0.55 + 0.9 * long_))
+-        for i in range(60): a = rnd.uniform(4, 68); q = rnd.uniform(1.65, 2.95) * R; streak(a, q, rnd.uniform(0.015, 0.06), rnd.uniform(0.6, 3.5), rnd.uniform(0.05, 0.22))
++        def streak(s0, y_, w_, l_, f, soft=0.05): c.add(f * np.exp(-((c.B - y_ - 0.03 * (s - s0)) / (w_ * (1 + 0.5 * np.clip(s - s0, 0, 2)))) ** 2) * np.where(s < s0, 0, np.exp(-np.clip(s - s0, 0, 99) / l_)) * smooth(0, soft, s - s0) * (0.55 + 0.9 * long_))      # (soft: how gently it begins)
++        for i in range(60): a = rnd.uniform(4, 68); q = rnd.uniform(1.65, 2.95) * R; streak(a, q, rnd.uniform(0.015, 0.06), rnd.uniform(0.6, 3.5), rnd.uniform(0.05, 0.22), 0.45)
          for a, z, f in ((11.6, 0.25, 0.4), (16.3, 0.2, 0.35), (24.6, 0.35, 0.35), (45.6, 0.15, 0.4), (49.9, 0.45, 0.45), (27.0, 2.1, 0.3), (30.9, 1.4, 0.35), (30.9, 1.75, 0.3)): streak(a, low(z), 0.05, 4.0, f)
          for a, b, r in V: streak(a, A(b, a), 0.05, 1.6, 0.22)
 +        for a, z, w_, l_, f in trails: streak(a, low(z), w_, l_, f)                                # dirt that leaves a joint and is drawn out by the air
@@ -7729,11 +7784,14 @@ index 741aedd9..543765d4 100644
  ok('picture', fs.statSync(path.join(R, 'data/liveries/CES/b77w-skin.webp')).size < 1.2e6 && !!SKINS['CES:b77w'] && SKIN.minBudget > 144e6);
  process.exit(bad ? 1 : 0);
 diff --git a/sha3d/tools/terrain/test_surroundings.mjs b/sha3d/tools/terrain/test_surroundings.mjs
-index 220f504b..22bda63b 100644
+index 220f504b..73dec0be 100644
 --- a/sha3d/tools/terrain/test_surroundings.mjs
 +++ b/sha3d/tools/terrain/test_surroundings.mjs
-@@ -19,4 +19,10 @@ const F = P.farCity(A, D.far), F2 = P.farCity(A, D.far); ok(F.n === F2.n && F.b.
+@@ -17,6 +17,13 @@ const F = P.farCity(A, D.far), F2 = P.farCity(A, D.far); ok(F.n === F2.n && F.b.
+ { const R = S.streets(A, F, lim), up = R.filter(r => r.hs), hm = Math.max(...up.flatMap(r => r.hs)); let steep = 0, over = 0; for (const r of up) for (let i = 1; i < r.pts.length; i++) { const d = Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]); if (Math.abs(r.hs[i] - r.hs[i - 1]) > 0.056 * d + 0.35) steep++; if (r.hs[i] > 0.4 && r.hs[i] + 4.5 > lim(...r.pts[i])) over++; } ok(up.length > 20 && !steep && !over, `raised roads: ${up.length}, up to ${hm.toFixed(1)} m, ${steep} steps, ${over} points above the obstacle surfaces (with a lorry on them)`);
+   const m = run(S.roadMesh(R, D.service_road)); ok(m.every(t => all(t.all.pos) && all(t.all.nrm) && all(t.bbox) && (!t.deck || all(t.deck.pos))), `streets: ${m.length} tiles, ${m.reduce((s, t) => s + t.all.idx.length / 3, 0)} triangles, decks ${m.reduce((s, t) => s + (t.deck ? t.deck.idx.length / 3 : 0), 0)}`); const c = S.traffic(R); ok(c.length > 100, `${c.reduce((s, r) => s + S.carsOn(r).length, 0)} cars on ${c.length} streets`); }
  { const m = M.mapBuildings(A.context.buildings, new Set(B3.claims), lim); let hi = 0; for (let i = 0; i < m.n; i++) if (m.kit[i * BF + 6] > lim(m.kit[i * BF], m.kit[i * BF + 1])) hi++; ok(all(m.kit) && all(m.data.pos) && !hi, `outlines of the map: ${m.n} as kits, ${m.raised} raised`); }
++{ let bad = 0, n = 0; for (const b of A.context.buildings) { const m = M.mapBuildings([b], new Set(B3.claims), lim).data; if (!m) continue; n++; const p = m.pos, I = m.idx; let up = 0, down = 0; for (let t = 0; t < I.length; t += 3) { const [a, q, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3]; if (m.nrm[a + 1] < 0.5 || m.extra[I[t] * 4] !== 1) continue; const k = (p[q + 2] - p[a + 2]) * (p[c] - p[a]) - (p[q] - p[a]) * (p[c + 2] - p[a + 2]); k > 0 ? up += k / 2 : down -= k / 2; } if (down > 0.5 || (b.area_m2 && up < 0.95 * b.area_m2)) bad++; } ok(n > 100 && !bad, `raised outlines: ${n}, ${bad} without a whole roof`); }
  { const k = S.kits(); for (const n in k) ok(k[n].p.length / 3 < 65536 && Math.max(...k[n].i) < k[n].p.length / 3, `kit ${n}: ${k[n].p.length / 3} corners, ${k[n].i.length / 3} triangles`); }
  { const t = run(T.bakeTrees(48)); let n = 0; for (let i = 3; i < t.data.length; i += 4) n += t.data[i] > 127; ok(n / (t.w * t.h) > 0.25 && n / (t.w * t.h) < 0.8, `tree pictures ${t.w} x ${t.h}, ${(100 * n / t.w / t.h).toFixed(0)} % covered`); }
 +{ const b = N.b.slice(), f = F.b.slice(), c = P.vary(b, N.n, lim), d = P.vary(f, F.n, lim, 1); let hi = 0, foot = 0; for (const [q, o0, n] of [[b, N.b, N.n], [f, F.b, F.n]]) for (let i = 0; i < n; i++) { const o = i * BF, crane = q[o + 8] % 8 === P.KIND.site && q[o + 7] > 0; if (q[o + 6] + q[o + 7] + (crane ? 9 : 0) > lim(q[o], q[o + 1]) + (q[o + 8] % 8 < 5 ? 1e9 : 0.7)) hi++; if (q[o + 4] > o0[o + 4] + 1e-3 || q[o + 5] > o0[o + 5] * 1.16 || q[o] !== o0[o]) foot++; }
