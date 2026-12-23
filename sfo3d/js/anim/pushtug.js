@@ -1,11 +1,8 @@
 // Push-back tug at the nose gear while the engine has the aircraft under tow (js/live/traffic.js towOn). Off by default:
 // js/live/app.js imports this module only with ?pushtug=1 (the film renderer sets it).
 //
-// Shape and size: Goldhofer AST-1X towbarless tractor, data sheet DSH_AST-1X_EN-imp, 09/2023 (side and front elevation):
-// 374 in long, 177 in wide, wheelbase 217 in, rear overhang 43 in, deck 65 / 56 in, cab lifted 87 in, tyres 17.5-25, for the
-// B777-300ER among others. The heights of the other parts were read off that drawing. Colours are generic [inferred]; the
-// tractor type at this gate on the day is not known [inferred: towbarless, as in public photos of the airline's
-// 777s being moved]. Narrow-bodies get the same shape at 0.78 of the size [inferred].
+// Shape and size: js/anim/pushtug_geo.js, a Goldhofer AST-1X towbarless tractor (for the B777-300ER among others). The tractor type at this gate on the day
+// is not known [inferred: towbarless, as in public photos of the airline's 777s being moved]. Narrow-bodies get the same shape at 0.78 of the size [inferred].
 //
 // Frame: x forward (cab end), y up, origin on the ground at the rear axle. The nose wheels stand in the open cradle, 1.8 m
 // ahead of the rear axle, and the tractor points along the nose wheels: away from the aircraft, turned by the steering
@@ -13,46 +10,15 @@
 // ?pushtugfrom=a28dc8:1794170400 keeps it at the nose from that display time (epoch s) on: coupled before the first move.
 // ?pathfit=a28dc8,a28dc8:1794172492-1794172540 (hex codes; hex:from-to, display time, epoch s) moves these aircraft along their
 // recorded push-back, and along their recorded taxi within the windows given, instead of the engine's pursuit: PathFit below.
-import { Geo } from '../geom.js';
 import { Mesh } from '../gl.js';
 import { m4 } from '../math.js';
 import { inst } from '../world/gates.js';
 import { TYPES } from '../aircraft/types.js';
 import { antOf } from '../live/traffic.js';
+import { tugGeo } from './pushtug_geo.js';
 
-const WB = 5.51, FRONT = 8.41, REAR = -1.09, HALF = 2.25, NOSE = 1.8, STEER = 62 * Math.PI / 180;
+const NOSE = 1.8, STEER = 62 * Math.PI / 180;
 const GONE_M = 170, V_OFF = 3.0, R_OFF = 10.5;               // drive-off: metres until it is taken away, m/s, turning circle (data sheet)
-
-export function tugGeo() {
-  const g = new Geo(); const white = [0.80, 0.81, 0.81, 1], dark = [0.035, 0.036, 0.04, 1], grey = [0.22, 0.225, 0.23, 1], glass = [0.03, 0.035, 0.04, 1], amber = [0.95, 0.42, 0.03, 1], lamp = [0.85, 0.86, 0.85, 1], red = [0.5, 0.03, 0.02, 1];
-  const P = [0.42, 0, 0, 0], D = [0.85, 0, 0, 0], M = [0.45, 0.75, 0, 0], GL = [0.07, 0, 0, 0], RUB = [0.92, 0, 0, 0];
-  // side profile polygon (x, y), counter-clockwise seen from the left, swept from z0 to z1
-  const slab = (poly, z0, z1, c, e) => { let a = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; a += p[0] * q[1] - q[0] * p[1]; } const S = a > 0 ? poly : poly.slice().reverse();
-    for (let i = 0; i < S.length; i++) { const p = S[i], q = S[(i + 1) % S.length]; g.quad([p[0], p[1], z1], [q[0], q[1], z1].map((v, k) => k === 2 ? z0 : v), [q[0], q[1], z0], [p[0], p[1], z0], c, e); g.idx.length -= 6; const b = g.nv - 4; g.pos.splice(b * 3, 12, p[0], p[1], z1, p[0], p[1], z0, q[0], q[1], z0, q[0], q[1], z1); const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [(q[1] - p[1]) / l, -(q[0] - p[0]) / l, 0]; for (let k = 0; k < 4; k++) g.nrm.splice((b + k) * 3, 3, ...n); g.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-    for (const [z, s] of [[z1, 1], [z0, -1]]) { const h = new Geo(); h.cap(S.map(p => [p[0], p[1]]), 0, c, e, true); const b = g.nv; for (let i = 0; i < h.nv; i++) { g.pos.push(h.pos[i * 3], h.pos[i * 3 + 2], z); g.nrm.push(0, 0, s); } g.col.push(...h.col); g.ext.push(...h.ext); g.uv.push(...h.uv); for (let i = 0; i < h.idx.length; i += 3) { const [i0, i1, i2] = [h.idx[i], h.idx[i + 1], h.idx[i + 2]]; const A = (u, v, w) => (h.pos[v * 3] - h.pos[u * 3]) * (h.pos[w * 3 + 2] - h.pos[u * 3 + 2]) - (h.pos[v * 3 + 2] - h.pos[u * 3 + 2]) * (h.pos[w * 3] - h.pos[u * 3]); if ((A(i0, i1, i2) > 0) === (s > 0)) g.idx.push(b + i0, b + i1, b + i2); else g.idx.push(b + i0, b + i2, b + i1); } } };
-  const arch = (cx, from, to, r = 0.79, n = 14) => { const y = 0.68, d = Math.asin((y - 0.27) / r), out = []; for (let i = 0; i <= n; i++) { const a = -d + (Math.PI + 2 * d) * i / n; out.push([cx + r * Math.cos(a), y + r * Math.sin(a)]); } return out; };
-  const beam = [[7.62, 0.27], [7.62, 1.09], [6.5, 1.09], [6.5, 1.66], [6.42, 1.70], [4.6, 1.70], [2.92, 1.46], [-0.70, 1.42], [-0.86, 0.27], ...arch(0).reverse(), ...arch(WB).reverse()];
-  for (const s of [-1, 1]) { slab(beam, s > 0 ? 0.98 : -HALF, s > 0 ? HALF : -0.98, white, P);
-    slab([[7.5, 0.24], [7.5, 0.36], [-0.8, 0.36], [-0.8, 0.24]], s > 0 ? 1.0 : -HALF - 0.012, s > 0 ? HALF + 0.012 : -1.0, dark, D);            // dark sill (it closes the arches' lower edge)
-    const z = s * (HALF + 0.004), zz = (a, b) => [Math.min(a, b), Math.max(a, b)]; const pan = (x0, y0, x1, y1, c, e) => { const [a, b] = zz(z, z + s * 0.012); g.box([x0, y0, a], [x1, y1, b], c, e); };
-    for (let k = 0; k < 3; k++) for (const x of [1.05, 1.78]) pan(x, 0.80 + k * 0.10, x + 0.62, 0.84 + k * 0.10, grey, D); pan(3.4, 0.95, 3.52, 1.2, grey, D); pan(4.45, 0.95, 4.57, 1.3, grey, D); pan(6.6, 0.4, 7.5, 1.02, grey, P);          // louvres, door
-    for (const x of [0, WB]) { const Mx = m4.mul(m4.translate(x, 0.68, s > 0 ? HALF - 0.46 : -HALF + 0.46), m4.rotX(s > 0 ? Math.PI / 2 : -Math.PI / 2)); g.lathe([[0.36, 0.02], [0.62, 0], [0.675, 0.06], [0.68, 0.22], [0.675, 0.38], [0.62, 0.45], [0.38, 0.43]], 28, dark, RUB, Mx); g.lathe([[0.38, 0.43], [0.35, 0.34], [0.20, 0.33], [0.19, 0.40], [0.001, 0.40]], 28, lamp, [0.5, 0.2, 0, 0], Mx); }
-    g.box([7.72, 1.0, s * 2.42 - 0.13], [7.80, 1.42, s * 2.42 + 0.13], dark, D); g.box([7.7, 1.38, Math.min(s * 1.2, s * 2.4)], [7.74, 1.42, Math.max(s * 1.2, s * 2.4)], dark, D);       // mirrors
-    g.box([-0.86, 1.05, s * 1.6 - 0.2], [-0.78, 1.2, s * 1.6 + 0.2], red, P); }
-  slab([[FRONT, 0.29], [FRONT, 0.45], [8.1, 0.5], [3.35, 0.5], [3.35, 0.27]], -0.98, 0.98, dark, D);                               // chassis between the beams, front half
-  slab([[6.5, 0.5], [6.5, 1.6], [6.42, 1.64], [4.6, 1.64], [3.5, 1.45], [3.35, 1.3], [3.35, 0.5]], -0.98, 0.98, white, P);                 // engine deck
-  slab([[8.41, 0.3], [8.41, 0.75], [8.2, 0.85], [7.62, 0.85], [7.62, 0.3]], -1.24, 1.24, white, P);                                    // bumper
-  for (const s of [-1, 1]) for (const y of [0.55, 0.68]) for (const d of [0.92, 1.08]) g.box([8.405, y - 0.045, s * d - 0.055], [8.425, y + 0.045, s * d + 0.055], lamp, [0.15, 0, 14, 0]);
-  g.box([8.41, 0.36, -0.2], [8.64, 0.55, 0.2], dark, M);                                                                                    // tow hitch
-  slab([[8.3, 0.5], [8.28, 1.12], [6.62, 1.12], [6.62, 0.5]], -0.96, 0.96, white, P);                                                     // cab, lower part
-  slab([[8.27, 1.12], [8.36, 2.12], [6.86, 2.12], [6.60, 1.62], [6.60, 1.12]], -0.93, 0.93, glass, GL);                                       // cab glazing
-  slab([[8.50, 2.13], [8.48, 2.21], [6.90, 2.21], [6.80, 2.13]], -0.97, 0.97, white, P);                                                      // roof
-  for (const s of [-1, 1]) for (const [x0, x1, t0, t1] of [[8.20, 8.28, 8.29, 8.37], [7.36, 7.44, 7.36, 7.44], [6.6, 6.68, 6.86, 6.94]]) slab([[x0, 1.1], [x1, 1.1], [t1, 2.14], [t0, 2.14]], s > 0 ? 0.90 : -0.955, s > 0 ? 0.955 : -0.90, white, P);
-  g.lathe([[0.085, 2.21], [0.085, 2.33], [0.06, 2.37], [0.001, 2.375]], 14, amber, [0.3, 0, 0, 0], m4.translate(7.1, 0, 0.6));                        // beacon (not flashing)
-  // cradle: side rails, the shovel ahead of the nose wheels and the gates behind them
-  for (const s of [-1, 1]) g.box([0.75, 0.10, Math.min(s * 0.66, s * 0.98)], [3.36, 0.42, Math.max(s * 0.66, s * 0.98)], grey, M); slab([[2.42, 0.06], [2.62, 0.62], [3.35, 0.62], [3.35, 0.06]], -0.7, 0.7, grey, M); slab([[1.16, 0.06], [1.02, 0.42], [0.86, 0.42], [0.86, 0.06]], -0.7, 0.7, grey, M);
-  return g;
-}
 
 // An aircraft on the ground drawn along its own reports. js/live/traffic.js ctlGround steers by pure pursuit of a point ahead: the
 // metre or two of scatter in the reported positions becomes swings of the nose, worst in reverse. UAL857, 8 Nov 2026 [obs]:
