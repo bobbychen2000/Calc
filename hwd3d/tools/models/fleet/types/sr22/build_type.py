@@ -586,7 +586,7 @@ def blister(P, b, side):
     out.add(inner if f > 0 else inner.flipped(), "inlet_dark")
     top = deep[2].copy()
     top[:, 2] = b.bot_z(top[:, 0], np.abs(top[:, 1])) + 0.004
-    back = details.surface(A([deep[2], top]) + [0.006, 0, 0])
+    back = details.surface(A([deep[2], top + [0, 0, 0.004]]) + [0.006, 0, 0.006])                           # 6 mm inside the skin, so that it stays there in the coarser levels
     return out.add(back if back.N[:, 0].mean() > 0 else back.flipped(), "inlet_dark")
 
 
@@ -693,6 +693,28 @@ def make_nose(P, ctx, b):
 
 
 # ------------------------------------------------------------------------------------------------ cabin
+def block(c, size):
+    """Plain box of twelve triangles for the smallest fittings: rounded edges of a millimetre fall together on the lattice of the packed file.  -> Mesh"""
+    V, F, N = [], [], []
+    for ax in range(3):
+        for sg in (-1.0, 1.0):
+            n, a, b = np.zeros(3), np.zeros(3), np.zeros(3)
+            n[ax], a[(ax + 1) % 3], b[(ax + 2) % 3] = sg, sg, 1.0
+            F += [[len(V) + i for i in f] for f in ((0, 1, 2), (0, 2, 3))]
+            V += [n - a - b, n + a - b, n + a + b, n - a + b]
+            N += [n] * 4
+    return Mesh(A(V) * A(size) / 2 + A(c), np.array(F), A(N))
+
+
+def welded(bag):
+    """The same meshes without the triangles whose corners fall together (the poles of a round headrest).  -> Bag"""
+    out = Bag()
+    for m, mt in bag.meshes:
+        k = np.unique(np.round(m.V, 5), axis=0, return_inverse=True)[1].ravel()[m.F]
+        out.add(Mesh(m.V, m.F[(k[:, 0] != k[:, 1]) & (k[:, 1] != k[:, 2]) & (k[:, 2] != k[:, 0])], m.N), mt)
+    return out
+
+
 def panel_fittings(x, displays, keys=12, knobs=3):
     """What makes a panel readable from outside: a thin pale frame round every display (y, z, width, height), a row of keys under it and knobs down its outer side; nothing is written on them.
     x = station of the panel's face, which stands upright.  -> Bag"""
@@ -700,10 +722,10 @@ def panel_fittings(x, displays, keys=12, knobs=3):
     for y, z, w, h in displays:
         W, H, t = w + 0.034, h + 0.034, 0.004
         for s in (-1, 1):
-            out.add(details.rbox((x + 0.007, y, z + s * H / 2), (0.016, W + t, t), 0.0015, None, 1), "metal_dark")
-            out.add(details.rbox((x + 0.007, y + s * W / 2, z), (0.016, t, H + t), 0.0015, None, 1), "metal_dark")
+            out.add(block((x + 0.007, y, z + s * H / 2), (0.016, W + t, t)), "metal_dark")
+            out.add(block((x + 0.007, y + s * W / 2, z), (0.016, t, H - t)), "metal_dark")
         for v in (np.arange(keys) - 0.5 * (keys - 1)) * w / keys:
-            out.add(details.rbox((x + 0.006, y + v, z - H / 2 - 0.018), (0.012, 0.6 * w / keys, 0.010), 0.002, None, 1), "strip_grey")
+            out.add(block((x + 0.006, y + v, z - H / 2 - 0.018), (0.012, 0.6 * w / keys, 0.010)), "strip_grey")
         for v in (np.arange(knobs) - 0.5 * (knobs - 1)) * h / knobs:
             out.add(details.rev([(0.0, 0.0095), (0.014, 0.0085), (0.016, 0.0070), (0.016, 0.0)], (x, y + (1 if y >= 0 else -1) * (W / 2 + 0.018), z + v), (1.0, 0, 0), 12), "metal_dark")
     return out
@@ -714,8 +736,8 @@ def make_interior(P, ctx, b, panes):
     z = float(q.floor)
     ck, st, lin = new_part("cockpit_interior"), new_part("cabin_seats", qty=3), new_part("cabin_lining")
     for s in (-1, 1):
-        ck.take(interior.seat((q.front[0], s * q.front[1], z), w=0.48, back_h=0.62, recline=14.0, base=0.23, headrest="round"))
-    st.take(interior.bench((q.rear[0], 0.0, z), w=float(q.rear[1]), back_h=0.54, places=2, recline=16.0, base=0.20, headrests="round"))
+        ck.take(welded(interior.seat((q.front[0], s * q.front[1], z), w=0.48, back_h=0.62, recline=14.0, base=0.23, headrest="round")))
+    st.take(welded(interior.bench((q.rear[0], 0.0, z), w=float(q.rear[1]), back_h=0.54, places=2, recline=16.0, base=0.20, headrests="round")))
     x, z0, z1 = (float(v) for v in q.panel)
     screens, small = [(-0.225, z1 - 0.135, 0.30, 0.19), (0.150, z1 - 0.135, 0.30, 0.19)], [(-0.03, z0 - 0.03, 0.16, 0.10)]
     ck.take(interior.panel(b, x, z0, z1, displays=screens, material="lining_flightdeck"), panel_fittings(x, screens), interior.glareshield(b, q.shield[0], q.shield[1], z1 + 0.012))
