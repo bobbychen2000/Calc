@@ -393,14 +393,23 @@ def fin(B, mat):
     back = lambda y: np.minimum(0, le(y) - (-69.81 - (y - 11.99) * 0.958)) * (y > 11.99)
     def real(i): a, b = fin_edges(y1[i]); a += back(ys[i]) / K; return (a + (b - a) * u) * K, t * th(ys[i]), y1[i] * K
     G, N = shape(real); B.grid(G, mat, FIN, N=N, ref=shape(lambda i: (le(ys[i]) + (te(ys[i]) - le(ys[i])) * u, t * th(ys[i]), ys[i])))
+    def follow(P, N):
+        """a small part of the source that sits on the fin (static wicks, fairings of the rudder tab's hinges) goes along with the outline, unbent:
+        on the same share of the chord, behind the trailing edge at the same distance from it"""
+        c = P.mean(0); a = P[P[:, 0].argmax()]; q = lambda y: y0 + (y / K - y0) * f; r = lambda x, y: (x - le(y)) / (te(y) - le(y))
+        if r(*c[:2]) < 1: (a0, b0), x, y = fin_edges(q(c[1])), c[0], c[1]; d = [(a0 + (b0 - a0) * r(x, y)) * K - x, q(y) * K - y, 0]
+        else: d = [fin_edges(q(a[1]))[1] * K - te(a[1]), q(a[1]) * K - a[1], 0]
+        B.swap.append((FIN, P, N, P + d, N)); return d
+    return follow
 
 
-RUDDER = ((2.56, -66.50), (11.99, -71.77))                                    # hinge line (height, x) of the source model
+RUDDER = ((2.56, -66.50), (11.99, -71.77))                                    # hinge line (height, x) of the source model: the neutral skin is painted on the old outline
+RUDDER_REAL = ((4.06, -67.89), (12.50, -72.71))                               # on the finished fin: 69 % of the chord, as on the photograph of N2639U (united_globe.py GLOBE); the liveries are painted there
 
 
-def rudder_line(x, y, z, tex):
-    a, b = RUDDER; d = np.abs(x - (a[1] + (y - a[0]) * (b[1] - a[1]) / (b[0] - a[0]))) * 0.87; hw = 0.013 * K
-    return np.clip((hw - d) / tex + 0.5, 0, 1) * np.minimum(1, 2 * hw / tex + .25) * (y > 2.4) * (y < 12.1)
+def rudder_line(x, y, z, tex, at=RUDDER, top=12.1):
+    a, b = at; d = np.abs(x - (a[1] + (y - a[0]) * (b[1] - a[1]) / (b[0] - a[0]))) * 0.87; hw = 0.013 * K
+    return np.clip((hw - d) / tex + 0.5, 0, 1) * np.minimum(1, 2 * hw / tex + .25) * (y > 2.4) * (y < top)
 
 
 # ---------------------------------------------------------------- main gear wells
@@ -716,7 +725,8 @@ def process(out=None, size=2048, keep=None):
     mats[M['wroot']]['white'] = 2.0
     B = Build()
     def add(what, G, nn, F): B.add(G, nn, F, M['skin'], BASE)
-    lids = close_scoops(P, N, T, lab, drop, add); fin(B, M['fin']); sk = np.isin(lab, (17, 49)) & (tm == 1) & (Z[T[:, 0]] == BASE) & ~drop; Va = np.abs(P[T]); slab = (lab == 49) & (tm == 1) & (Va[..., 2].min(1) > 3.05) & (Va[..., 2].max(1) < 4.1) & (Va[..., 0].min(1) > 36.1) & (Va[..., 0].max(1) < 36.9) & (Va[..., 1].min(1) > 1.95); sk &= ~slab
+    lids = close_scoops(P, N, T, lab, drop, add); follow = fin(B, M['fin']); on_fin = [np.unique(T[lab == l]) for l, (lo, hi) in box.items() if hi[0] < -68 and lo[1] > 3.4 and hi[1] < 12.3 and max(-lo[2], hi[2]) < .2 and hi[0] - lo[0] < .6]
+    print('  on the fin:', '; '.join('%.2f aft, %.2f up' % (-d[0], d[1]) for d in (follow(P[v], N[v]) for v in on_fin)), 'model units'); sk = np.isin(lab, (17, 49)) & (tm == 1) & (Z[T[:, 0]] == BASE) & ~drop; Va = np.abs(P[T]); slab = (lab == 49) & (tm == 1) & (Va[..., 2].min(1) > 3.05) & (Va[..., 2].max(1) < 4.1) & (Va[..., 0].min(1) > 36.1) & (Va[..., 0].max(1) < 36.9) & (Va[..., 1].min(1) > 1.95); sk &= ~slab
     # (not beside windows, doors and wells: their straight edges stay where they are)
     from scipy.spatial import cKDTree
     near = cKDTree(P[np.unique(T[~sk & ~drop & np.isin(tm, [i for i, q in enumerate(h['mats']) if q['kind'] == 'glass' or q['zone'] in (GDOOR, INT)] + [17, 18, 19, 21, 25, M['well']])])])
@@ -789,7 +799,7 @@ def united(c):
 LINE = [(0.0, -0.66), (2.64, -0.67), (5.5, -0.71), (8.5, -0.73), (62.0, -0.73), (74.0, -0.73)]; LINE_W = 0.12
 TITLE = (10.09, 11.95, 0.90, 2.18)               # front, length, foot and head of UNITED
 STAR = (4.62, 0.74, 0.60); FLAG = (57.25, 1.295, 0.31)      # centre station and height, size
-HINGE_LINE = (RUDDER[0][1] * -1 - RUDDER[0][0] * (RUDDER[1][1] - RUDDER[0][1]) / (RUDDER[0][0] - RUDDER[1][0]), (RUDDER[1][1] - RUDDER[0][1]) / (RUDDER[0][0] - RUDDER[1][0]))
+HINGE_LINE = (lambda a, b: (-a[1] + a[0] * (b[1] - a[1]) / (b[0] - a[0]), (a[1] - b[1]) / (b[0] - a[0])))(*RUDDER_REAL)      # station at height 0, stations per height
 
 
 def globe(c):
@@ -814,7 +824,7 @@ def livery(size=4096, brands=('UAL', 'UAL-G')):
     ld = sfom.load; sfom.load = lambda *a, **k: (lambda m: dict(m, nrm=m['nrm'].astype(np.float32), pos=m['pos'].astype(np.float32)))(ld(*a, **k))
     rs = paint.raster; paint.raster = lambda *a: (lambda t, b: (t, b.astype(np.float32)))(*rs(*a))
     c = Canvas(os.path.join(common.MD, KEY + '.sfom'), KEY, size); build.save_frame(KEY, c)
-    f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g]); c.keep[:] = 0
+    f = c.part == 'fus'; c.detail0[:] = 1.0; c.detail0[f] = 1 - DOOR_DARK * door_lines(c.s[f], c.y[f], c.z[f], c.tex[f]); g = c.part == 'fin'; c.detail0[g] = 1 - DOOR_DARK * rudder_line(-c.s[g], c.y[g], c.z[g], c.tex[g], RUDDER_REAL, 12.6); c.keep[:] = 0
     for x, a, b, w, r in MAIN:                                                # the doors' small windows
         q = np.flatnonzero(f & (np.abs(c.s - x * K) < .2) & (np.abs(c.y - c.winY) < .4) & (np.abs(c.z) > .5)); dx = np.abs(c.s[q] - x * K) - 0.02; dy = np.abs(c.y[q] - c.winY) - 0.08
         c.win[q] = np.maximum(c.win[q], np.clip(0.5 - (np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - 0.05) / c.tex[q], 0, 1))
