@@ -14,7 +14,7 @@ from scipy.interpolate import PchipInterpolator
 
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
 from lib.assemble import both, new_part, pivot
-from lib.body import Body, cut, refine
+from lib.body import Body, cut, refine, wall
 from lib.kernel import Airfoil, Bag, Mesh, Outline, fast, naca4c, planar_cap, revolve
 from lib.surf import Surf, unit
 from lib.wing import law
@@ -240,8 +240,10 @@ def brackets(W, parts, spans, hinge_x, hinge_z):
 
 
 def two_sided(bay, t=6e-4):
-    """The back wall of a lamp bay that runs round a swept tip is seen from behind in places: it gets a second face."""
-    return bay.take(Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), mt) for m, mt in bay.meshes if mt == "gloss_black"]))
+    """The back wall of a lamp bay that runs round a swept tip is seen from behind in places: it gets a second face, and a dark collar goes in from the edge of the lens, so that no slit is left beside it."""
+    bay.take(Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), mt) for m, mt in bay.meshes if mt == "gloss_black"]))
+    collars = [wall(m, 0.006, hole=True) for m, mt in bay.meshes if mt == "lens"]
+    return bay.take(Bag([(m, "gloss_black") for m in collars if m is not None]))
 
 
 def step_walls(W, parts, a, b, y):
@@ -254,7 +256,7 @@ def step_walls(W, parts, a, b, y):
     for c, m, sg in ((coves[0], ma, 1.0), (coves[1], mb, -1.0)):
         xu, xl = np.linspace(float(m["up"](y)), x0, 14), np.linspace(x0, float(m["lo"](y)), 14)
         P = np.vstack([c, np.stack([xu, s.airfoil.upper(xu)], 1)[1:], np.stack([xl, s.airfoil.lower(xl)], 1)[:-1]])
-        own.add(planar_cap(W._pt(y, P), sg * W.e_span), "livery_plan")
+        own.add(planar_cap(W._pt(y - 4e-4 * sg, P), sg * W.e_span), "livery_plan")                      # 0.4 mm inside: on the edge of the skin itself the packer would sew it on, folded
 
 
 def _merged(m, tol):
@@ -720,7 +722,7 @@ def make_details(P, ctx, b, W, F, H, parts):
 def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     """Level L3: the same surfaces sampled coarsely."""
     q, at, body = P.gear, ctx.att, Bag([])
-    body.take(coarse.far_body(b, 12, 14, x0=b.x0 + 0.06), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.45, 0.80, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
+    body.take(coarse.far_body(b, 13, 14, x0=b.x0 + 0.06), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.45, 0.80, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
               coarse.far_plate(P.tail.foot[:4], 0.06), coarse.far_wing(F, ns=1, nw=7), coarse.far_wing(H, ns=1, nw=7))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
     hub = A(P.power.hub, float)

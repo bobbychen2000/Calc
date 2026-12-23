@@ -52,7 +52,7 @@ P = TypeParams(
         lip_p=Q((14.300, 2.200, 1.735)), exit_p=Q((19.900, 2.160, 1.690)), stations=L([(0.170, 0.665), (0.55, 0.740), (1.15, 0.788), (1.90, 0.798), (2.80, 0.768), (3.70, 0.700), (4.60, 0.612), (5.20, 0.555), (5.60, 0.530)], "nacelle"),
         squash=L([(0.170, 1.0, 1.0, 1.0, 2.0), (1.15, 1.0, 1.0, 1.05, 2.05), (2.80, 1.0, 1.0, 1.05, 2.05), (4.60, 1.0, 1.0, 1.0, 2.0), (5.60, 1.0, 1.0, 1.0, 2.0)], "nacelle"),
         lip=Q((0.606, 0.545, 0.170, 0.130), "nacelle"), fan_x=P_(0.82, "nacelle"), fan_dia=V(44.0 * IN, "obs", "fan_dia"), blades=V(22, "inf", "fan_blades"), hub=P_(0.300, "nacelle"), spinner=P_(0.50, "nacelle"),
-        nozzle=Q((5.38, 5.60, 0.36, 0.505, 0.20, 0.55), "nacelle"), joints=Q((0.70, 3.55, 4.75), "nacelle"), step=P_(0.080, "nacelle"), around=P_(72, "nacelle"), scoop=Q((3.30, 200.0, 0.30, 0.16, 0.055)), drain=Q((2.10, 180.0, 0.09, 0.016, 0.110)),
+        nozzle=Q((5.38, 5.60, 0.36, 0.505, 0.20, 0.55), "nacelle"), joints=Q((0.70, 3.55, 4.75), "nacelle"), step=P_(0.100, "nacelle"), around=P_(72, "nacelle"), scoop=Q((3.30, 200.0, 0.30, 0.16, 0.055)), drain=Q((2.10, 180.0, 0.09, 0.016, 0.110)),
         pylon=Q((15.050, 5.450, 4.700, 0.330, 1.560, 1.640, -5.0, 0.070))),
     glazing=dict(
         # two windshield panes and one side window on each side; level top lines, base lines that fall 1.5 to 2.5 deg aft, the posts between them lean 41 deg

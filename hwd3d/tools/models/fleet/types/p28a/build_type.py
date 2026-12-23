@@ -15,7 +15,7 @@ from scipy.interpolate import CubicSpline
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
 from lib.assemble import both, new_part
 from lib.body import cut, refine
-from lib.kernel import Airfoil, Bag, Mesh, Outline, fast, naca4c, revolve
+from lib.kernel import Airfoil, Bag, Mesh, Outline, fast, naca4c, planar_cap, revolve
 from lib.params import type_module
 
 S22 = type_module("sr22", "build_type")
@@ -184,8 +184,10 @@ def make_tail(P, ctx, b):
                  tip_kw=dict(zip(("length", "rake", "te", "fall"), (float(v) for v in q.fin_tip))), fairing=dict(foot=0.025, height=0.028))
     F.plain(*q.z_rudder, tuple(q.xh_rudder), "rudder", q.rudder_range, corrugated=bead(q.bead), root_open=True)
     m, z1 = F._record(F.parts[-1]), float(q.z_rudder[1])                                           # in the rounded cap the fixed skin ends a little further forward: the nose of the turned rudder needs it there
-    for k in ("up", "lo"):
-        m[k] = lambda s, f=m[k]: f(s) - float(q.cap_room) / F.pf.chord(s) * np.clip((np.asarray(s, float) - z1 + 0.030) / 0.030, 0, 1)
+    for k in ("up", "lo"):                                                                       # a straight line in space from the tail cone to the cap: the cove behind it is one, too
+        z0, at_ = float(q.z_rudder[0]), lambda s, f=m[k]: float(F.pf.x_le(s) + f(s) * F.pf.chord(s))
+        x0, x1 = at_(z0), at_(z1) - float(q.cap_room)
+        m[k] = lambda s, a=x0, t=(x1 - x0) / (z1 - z0), z=z0: (a + t * (np.asarray(s, float) - z) - F.pf.x_le(s)) / F.pf.chord(s)
     m["tip_room"] = float(q.cap_room)
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.004,), spars=()), F.seams(ribs=(1.72, 2.12, 2.50), spars=(0.28,), rivets="only"))
     z0, z_end, step, xa, room = (float(v) for v in q.fin_beads)
@@ -203,7 +205,7 @@ def make_tail(P, ctx, b):
     pf = wing.Planform(q.stab, [(0, naca)])
     main, tab = tail.stabilator(pf, q.stab_hinge, q.stab_range, float(q.tab_gearing), tab_xt=float(q.tab_x), tab_y=tuple(float(v) for v in q.tab_y), tab_range=q.tab_range, body=near, tip="round", tip_kw=dict(length=L, rake=rake, te=te))
     H = wing.Wing(pf, body=near, name="stabilizer")
-    x = np.r_[0.0, 0.0004, 0.002, 0.006, np.linspace(0.015, 0.80, 24)]
+    x = np.r_[0.0, 0.0004, 0.002, 0.006, np.linspace(0.015, 0.80, 64)]
     f = lambda R: near.implicit(R) + 0.0055
     e = [wing.pierce(H.surf, sg * np.sqrt(x), f, 0.6, 0.0) for sg in (1, -1)]
     ok = e[0][1] & e[1][1]
@@ -217,8 +219,12 @@ def make_tail(P, ctx, b):
             extra.add(ridge(H.surf, np.stack([np.full(n, y), sg * np.sqrt(np.linspace(xa, xb, n))], 1), float(q.bead[2]), float(q.bead[1])), "livery_plan")
     extra.take(H.seams(ribs=(1.392, 1.796), spars=()), H.seams(ribs=(0.42, 0.90, 1.38), spars=(0.27,), rivets="only"))
     main.take(extra, extra.mirrored())
+    main.add(details.rbox((b.x1 + 0.048, 0.0, pf.point(0.0, 0.5, 0.0)[2]), (0.080, 0.060, 0.024), 0.004, None, 1), "livery_plan")        # the two halves are one behind the end of the tail cone
     dors = tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))
     fixed = F.build()
+    rud = next(p for p in fixed if p.id == "rudder")                                                 # the nose of the rudder reaches under the fixed cap: it is closed on top
+    sec, s1 = F._section(z1 - 4e-4), z1 - 4e-4
+    rud.add(planar_cap(F._pt(s1, wing._Hinge(sec.airfoil, float(m["xh"](s1))).nose(25)), F.e_span), "livery_side")
     lip, lift = float(F.pf.x_le(z1) + m["up"](z1) * F.pf.chord(z1)), float(q.cap_lift)            # the hinge line leans: the top of the turned rudder's nose rises, so the fixed cap ends a little higher behind the lip
     for p in fixed:
         if p.id == "fin":
@@ -251,6 +257,12 @@ def make_nose(P, ctx, b):
                         flaps=[(x0, x1, -w, w, deg)], exhaust=[dict(p=(x, y, z), d=(0.25, 0.0, -1.0), r=re, L=L)])
     c = cowl[0]
     c.meshes[:] = [(m, mt) for m, mt in c.meshes if mt != "seam"]
+    axis, gap_x = hub * [0, 1, 1], float(hub[0]) + back + 0.010                                    # the ring behind the gap round the spinner runs inward: upright, it would stand over the low middle of the cowl
+    for m, mt in c.meshes:
+        if mt == "black":
+            r = np.linalg.norm((m.V - axis)[:, 1:], axis=1)
+            k = (m.V[:, 0] > gap_x + 0.015) & (m.V[:, 0] < gap_x + 0.045) & (np.abs(r - Rs - 0.007) < 0.012)
+            m.V[k, 1:] = axis[1:] + 0.80 * (m.V[k, 1:] - axis[1:])
     c.take(S22.cowl_joints(P, b, inlet[1]))
     d = P.doors
     o = Outline.poly(d.louvre, d.louvre_r)                                                          # the wedge-shaped air inlet low on the port side: a ramp that sinks in aft
@@ -302,7 +314,8 @@ def make_gear(P, ctx, b, W):
     foot = ax - [0, inset, 0]
     d = (foot - top) / np.linalg.norm(foot - top)
     on = lambda z: top + (z - top[2]) / d[2] * d
-    path = np.stack([on(z) for z in np.linspace(zt, 0.30, 6)])
+    zs = np.linspace(zt, 0.30, 7)                                                                   # its lower end leans into the fairing, so that it ends inside
+    path = np.stack([on(z) + [0, float(q.neck_lean) * np.clip((0.46 - z) / 0.16, 0, 1) ** 1.5, 0] for z in zs])
     leg, S = S22.limb(path, (ch, 1.12 * ch), (th, th), tip=lambda R: bm.implicit(R - [0, ax[1], 0]), tip_fillet=(*q.neck_fillet, 0.0))
     leg.add(details.fan(S.P(np.stack([np.full(60, 0.0), wing.round_w(61)[:-1]], 1)), -d), "black")
     pm.take(leg)
@@ -389,7 +402,7 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     full = wing.Wing(H.pf, name="stabilizer")
     full._tip, full._tipsurf = None, None
     full.tip("round", length=float(P.tail.stab_tip[0]), rake=float(P.tail.stab_tip[1]), te=float(P.tail.stab_tip[2]))
-    body.take(coarse.far_body(b, 12, 14, x0=b.x0 + 0.05), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
+    body.take(coarse.far_body(b, 10, 18, x0=b.x0 + 0.05), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
               coarse.far_wing(F, ns=1, nw=7), coarse.far_wing(full, ns=1, nw=7))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
     hub = A(P.power.hub, float)

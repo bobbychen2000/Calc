@@ -19,7 +19,7 @@ A, shape, quad = np.array, J.shape, J.quad
 
 
 # ------------------------------------------------------------------------------------------------ fuselage, level axes
-def oval(x, z, w, h, n=48):
+def oval(x, z, w, h, n=42):
     """A cabin window: an ellipse w wide and h high."""
     return J.ellipse(float(x), float(z), 0.5 * float(w), 0.5 * float(h), n)
 
@@ -50,7 +50,7 @@ def make_body(P, ctx):
     lower = lambda R: R[:, 2] - b._fz(R[:, 0])                                          # below the fairing's middle: the hull above it lies over the same plan
     holes = [b.opening("nose_bay", nose, "plan", -1),
              Opening("main_bay", b.metric(lambda R: np.maximum(np.minimum(wheel.sdf(R[:, 0], np.abs(R[:, 1])), trough.sdf(R[:, 0], np.abs(R[:, 1]))), lower(R))), 0.02)]
-    pc = b.skin([*deck, *cabin, *holes], step=0.24, sag=0.0020)
+    pc = b.skin([*deck, *cabin, *holes], step=0.26, sag=0.0024)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the tailplane [obs]"})
     fus.add(tidy(pc["skin"], 0.005), "livery_side").add(b.reveal(pc["nose_bay"], 0.025), "gear_bay").add(J.rim_only(b.reveal(pc["main_bay"], 0.025), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y))), "gear_bay")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
@@ -97,7 +97,7 @@ def make_wing(P, ctx, b):
     y0, y1, up, low = q.lens
     s0, s1, s2 = q.lamps
     W.take(W.lamp_bay(y0, y1, up, low, lamps=[(s0, "strobeR", "white", 0.030, "fwd"), (s1, "navR", "green", 0.020, "fwd"), (s2, None, "green", 0.018, "fwd")], r=0.03))
-    W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
+    W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail), steps=9)
     out = lambda R: np.minimum(trough.sdf(R[:, 0], R[:, 1]), wheel.sdf(R[:, 0], R[:, 1]))
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.02, out(m.V), 1.0)
     W._fair_bag.meshes[:] = [(J.trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
@@ -164,6 +164,14 @@ def make_interior(P, ctx, b, panes):
 
 
 # ------------------------------------------------------------------------------------------------ gear, parked axes
+def twin_tyres(part, axle, twin, d, w, rim, n):
+    """The tyres of a twin axle drawn anew with two grooves each, n segments round: six of them, each also in a round copy for the air, are the largest share of the coarser levels."""
+    part.meshes[:] = [(m, mt) for m, mt in part.meshes if not mt.startswith("tire")]
+    for s in (-1, 1):
+        for m, mt in gear.tyre(axle + [0, 0.5 * s * float(twin), 0], axle[2], w, 0.5 * float(rim), grooves=(-0.20, 0.20), squat=0.5 * d - axle[2], n=n).meshes:
+            part.add(m, mt)
+
+
 def make_gear(P, ctx, b, W):
     q, att = P.gear, ctx.att
     nose_o, wheel, trough = bays(P)
@@ -172,8 +180,7 @@ def make_gear(P, ctx, b, W):
     T = att.point(A([*q.trunnion], float))
     ang, axis = float(q.main_angle), (1.0, 0, 0)
     leg = gear.main_leg("oleo", T, ax, dm, wm, float(q.rim_main), twin=float(q.twin), r=float(q.leg_r), r_piston=0.050, stroke_shown=0.17, span=0.14, n=36, holes=8, bolts=6)
-    leg.meshes[:] = [(m, mt) for m, mt in leg.meshes if not mt.startswith("tire")]                 # four tyres of 0.85 m: two grooves each
-    leg.take(*(gear.tyre(ax + [0, 0.5 * s * float(q.twin), 0], ax[2], wm, 0.5 * float(q.rim_main), grooves=(-0.20, 0.20), squat=0.5 * dm - ax[2], n=32) for s in (-1, 1)))
+    twin_tyres(leg, ax, q.twin, dm, wm, q.rim_main, 32)
     door = gear.leg_door(W.belly, shape(q.leg_door, q.leg_door_r), A(q.trunnion, float), axis, ang, t=0.020)
     x, y, z, down, l1, l2 = (float(v) for v in q.brace)
     d = (ax - T) / np.linalg.norm(ax - T)
@@ -188,6 +195,7 @@ def make_gear(P, ctx, b, W):
     legn = gear.oleo_nose(top, na, "twin", twin=float(q.nose_twin), tyre_d=dn, tyre_w=wn, rim_d=float(q.rim_nose), r_cyl=0.072, r_piston=0.045, stroke_shown=0.24, pedal_deg=float(q.pedal), n=32, holes=8, bolts=0,
                           lamp=[dict(p=k + [-0.115, s * y, 0.0], r=r, src="[obs] two round lamps on the nose leg; [inf] place") for s in (-1, 1)])
     nose = gear.retract_leg("gear_nose", top, (0, 1.0, 0), float(q.nose_angle), legn)
+    twin_tyres(next(p for p in nose if p.id == "nose_steer"), na, q.nose_twin, dn, wn, q.rim_nose, 28)
     for s in (-1.0, 1.0):                                                                          # the inner side of a nose wheel is closed: no brake hides it
         next(p for p in nose if p.id == "nose_steer").add(details.rev([(0.012, 0.475 * float(q.rim_nose) - 0.002), (0.020, 0.030)], na + [0, 0.5 * s * float(q.nose_twin), 0], (0, -s, 0), 32), "wheel_main")
     x0, x1, h, _ = (float(v) for v in q.nose_bay)
