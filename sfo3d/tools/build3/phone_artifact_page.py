@@ -1,7 +1,7 @@
 """Assemble the phone-test artifact page (see phone_artifact.sh): inline live.css and the app bundle, add a test card
 that reports backend (WebGPU / WebGL 2), tier, fps, frame-time p50/p95, load time, canvas and GPU; copy the supporting
 files. Snapshot mode (artifacts cannot fetch live data), low-resolution liveries."""
-import glob, json, os, shutil, sys
+import glob, gzip, json, os, shutil, sys
 S, O = sys.argv[1], sys.argv[2]
 os.makedirs(O, exist_ok=True)
 tmpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phone_artifact_template.html')).read()
@@ -82,7 +82,9 @@ if REPLAY:
     os.makedirs(f'{O}/data', exist_ok=True); shutil.copy(REPLAY, f'{O}/data/replay.wasm')
     shim = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'replay_shim.js')).read()
     assert '</script' not in shim
-    page = page.replace(k_js, "<script>window.SFO_REPLAY = {url: 'data/replay.wasm'};\n" + shim + '</script>\n' + k_js, 1)
+    # PARKED=<parked list of the pack>: the airplanes at the gates when the window begins (js/live/traffic.js loadParked's own records)
+    parked = json.dumps(json.load(open(os.environ['PARKED']))['parked'], separators=(',', ':')).replace('</', '<\\/') if os.environ.get('PARKED') else 'null'
+    page = page.replace(k_js, "<script>window.SFO_REPLAY = {url: 'data/replay.wasm', from: " + repr(json.load(gzip.open(REPLAY))['from']) + ', parked: ' + parked + '};\n' + shim + '</script>\n' + k_js, 1)
 # Owner request 8 Nov 2026 ("a lite version I can use on my iPhone"; published as its own artifact, the full one stays):
 # LITE=1 sets window.SFO_LITE before the app runs (js/live/app.js pickQuality, js/three/engine.js LITE3 via renderer3.js,
 # js/three/buildings3d.js lod2 mode) and makes the building default B3D=lod2 (the far-LOD files only, ~7 MB instead of ~56 MB).
@@ -91,6 +93,9 @@ if LITE:
     assert page.count('<title>SFO Live 3D</title>') == 1
     page = page.replace('<title>SFO Live 3D</title>', '<title>SFO Live 3D Lite</title>', 1)
     page = page.replace(k_js, '<script>window.SFO_LITE = true;</script>\n' + k_js, 1)
+# a complete document (the publishing service takes the file as it is): the head that the earlier publishing tool put around it, and the line for its search
+page = page.replace('</title>', '</title>\n<meta name="claude:search" content="Three-dimensional San Francisco International Airport with real recorded air traffic: airplanes taxi, take off, land and park at the gates on a map of the airport, the bay and the hills. Tap an airplane to follow it, choose a camera, search a flight. Flight tracker, airport viewer, plane spotting.">', 1)
+page = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n' + page + '\n</body></html>\n'
 open(f'{O}/sfo_phone_test.html', 'w').write(page)
 for f in glob.glob(f'{S}/out/build3/assets/*'):
     os.makedirs(f'{O}/assets', exist_ok=True); shutil.copy(f, f'{O}/assets/')
@@ -105,6 +110,11 @@ for f in glob.glob(f'{S}/data/liveries/*/*-lo.webp'):
 # file - a larger file is split into PART_MB pieces <name>.part<i>.wasm (window.SFO_B3D_PARTS = {name: n}, joined by the
 # loader) -, 64 MB per publish (publish in two calls if the total says so).
 PART_MB = 12
+# Terrain, ground images and the city around the airport (js/world/terrain_data.js): .bin -> .wasm like the models; the lite page reads only the *_lo files
+for f in sorted(glob.glob(f'{S}/data/terrain/*')):
+    n = os.path.basename(f); os.makedirs(f'{O}/data/terrain', exist_ok=True)
+    if LITE and n in ('height_hi.bin', 'cover_hi.bin', 'city.bin', 'traffic.bin', 'surface.webp'): continue
+    shutil.copy(f, f'{O}/data/terrain/' + (n[:-4] + '.wasm' if n.endswith('.bin') else n))
 b3d = os.environ.get('B3D', 'lod2' if LITE else 'all'); nb = 0; parts = {}
 # integration review round 2 (finding 4): the landside asset ships per building (lsu_<unit>.glb, tools/blender/b3d_split.py,
 # loaded per unit by buildings3d.js in every mode) with its shared images as plain files (lsu_img_*.png / .jpg, referenced

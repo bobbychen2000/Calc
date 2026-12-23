@@ -301,12 +301,13 @@ export function lowWind(t, reported) {
   const a = (W.fromTrue + 180) * DEG, d = [Math.sin(a) * W.speed, -Math.cos(a) * W.speed]; return Math.hypot(d[0] - reported[0], d[1] - reported[1]) < 1.5 ? d : reported;   // (another wind set by hand, ?metar=, stays)
 }
 const fields = new Map();
-export function cloudLayers(st, dist, { cirN = CIR_N, volumes = false } = {}) {
+export function cloudLayers(st, dist, { cirN = CIR_N, volumes = false, clearFew = false } = {}) {
   // a layer based below 100 ft (e.g. 'FG BKN000') is the fog's partial obscuration, not a cloud: the fog slab draws it
   // (JO 7900.5E 9.3 / spec §4.4 'FG without VV', I)
   const L = (st.clouds || []).filter(c => c.base != null && c.baseFt >= MIN_CLOUD_FT).sort((a, b) => a.base - b.base).slice(0, MAX_CLOUD_LAYERS);
   const high = L.filter(c => c.baseFt >= CIRRUS_FT); const mu0 = Math.max(Math.sin((st.sun && st.sun.el > 0 ? st.sun.el : st.moon && st.moon.el > 0 ? st.moon.el : 30) * DEG), 0.05);   // the Sun, at night the Moon
-  let nVol = 0; const out = L.filter(c => c.baseFt < CIRRUS_FT).map((c, i) => {
+  // clearFew (phones: no volumes): a low FEW layer drawn as a sheet with holes would lie over the field, where the placement rule of js/env/atmo/scraps.js keeps it clear: left out
+  let nVol = 0; const out = L.filter(c => c.baseFt < CIRRUS_FT && !(clearFew && c.cover === 'FEW' && c.baseFt < SLAB_MAX_FT && c.kind !== 'CB' && c.kind !== 'TCU')).map((c, i) => {
     if (volumes && nVol < SCRAP_MAX && c.baseFt < SLAB_MAX_FT && (c.cover === 'FEW' || c.cover === 'SCT') && c.kind !== 'CB' && c.kind !== 'TCU') {
       const key = [c.cover, c.base, c.own, c.thickness, nVol].join(','); if (!fields.has(key)) { if (fields.size > 6) fields.clear(); fields.set(key, scrapField({ cover: c.cover, baseY: c.base, own: c.own, thickness: c.thickness }, nVol)); } const field = fields.get(key); nVol++;
       return { i, tech: 'scraps', key, cover: c.cover, baseY: c.base, baseFt: c.baseFt, resFt: c.resFt, own: c.own, thr: 0, kind: c.kind, thickness: 0, slab: false, field, drift: lowWind(st.tEnv, c.drift || [0, 0]), beam: 1 - field.alphaMean };

@@ -17,6 +17,9 @@
   var R = window.SFO_REPLAY; if (!R || !R.url) return;
   window.SFO_MODE = 'live';
   var pack = null, off = 0, idx = 0, latest = null, sources = [], st = {};
+  // the airplanes at the gates when the window begins, before the app looks for them (js/live/traffic.js loadParked), their times moved like the reports'
+  if (R.parked && R.from) try { var o0 = Math.round(Date.now() - R.from * 1000), pk = {}; Object.keys(R.parked).forEach(function (h) { var q = R.parked[h]; pk[h] = Object.assign({}, q, { t: q.t + o0, landedAt: q.landedAt ? q.landedAt + o0 : 0 }); });
+    window.localStorage.setItem('sfolive.parked.v4', JSON.stringify(pk)); } catch (e) { }
   var ready = (async function () {
     var r = await window.fetch(R.url); if (!r.ok) throw new Error('replay data HTTP ' + r.status);
     var txt = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
@@ -82,11 +85,13 @@
     return json({ error: 'not in the replay' }, 404);
   };
   function hhmm(t) { return new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }); }
+  // the clock shows the time of the recording (the traffic itself is moved to the present)
+  var ck = setInterval(function () { var ui = pack && window.SFO && window.SFO.ui; if (!ui || !ui.setClock) return; clearInterval(ck);
+    var set = ui.setClock.bind(ui); ui.setClock = function (d, extra) { set(new Date(d.getTime() - off * 1000), extra); }; }, 200);
+  function day(t) { return new Date(t * 1000).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Los_Angeles' }); }
   function banner() {
     var b = document.createElement('div'); b.id = 'replay-banner';
-    var ago = Math.max(0, Math.round((pack.packed - pack.until) / 60));
-    b.textContent = (window.SFO_LITE ? 'Lite \u00b7 ' : '') + 'Replay of real SFO traffic recorded ' + hhmm(pack.from) + '\u2013' + hhmm(pack.until) + ' PT by the cloud relay' +
-      (ago ? ' (packed ' + ago + ' min after)' : '') + ' \u00b7 loops';
+    b.textContent = (window.SFO_LITE ? 'Lite \u00b7 ' : '') + 'Replay of real SFO traffic, ' + day(pack.from) + ', ' + hhmm(pack.from) + '\u2013' + hhmm(pack.until) + ' PT \u00b7 loops';
     b.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 106px);' +
       'z-index:50;max-width:92vw;padding:3px 10px;border-radius:999px;background:rgba(10,14,20,.78);color:#e8edf3;' +
       'font:500 11px/1.35 "IBM Plex Mono",ui-monospace,monospace;text-align:center;pointer-events:none');

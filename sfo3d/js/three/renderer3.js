@@ -258,7 +258,7 @@ export class Renderer3 {
       const envP = { ...env, mie: this.air.mie, sunDir: sunDirSky, sunI: (env.sunI || 20) * this.sunK, physical: true }; this.envEff = envP;
       // the direct beam through the fog / mist / VV obscuration (fogBeamT; review truth1-5), the loss moved to the diffuse
       // (thin cirrus lets most of the light through: cloudLight; EnvState counts every reported layer as opaque)
-      this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN, volumes: this.volumes }); this.cloudL = cloudLight(this.layers, st);
+      this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN, volumes: this.volumes, clearFew: !this.volumes }); this.cloudL = cloudLight(this.layers, st);
       const L = cloudAdjust(Sky.lightFor(envP), st, fogBeamT(renderSlabs(st), st.sun.el), this.cloudL);
       const ns = nightSkyLuminance(st).units;
       L.skyFloor = [ns, ns, ns]; L.skyUp = L.skyUp.map(v => Math.max(v, ns)); L.skyHorizon = L.skyHorizon.map(v => Math.max(v, ns));
@@ -287,7 +287,7 @@ export class Renderer3 {
     const P = this.cloudL ? this.cloudL.P : st.sunVisibleP ?? 1, cov = 1 - P;
     const fogCol = L.skyUp.map((v, k) => v * (0.8 - 0.3 * cov) + L.ground[k] * (0.2 + 0.3 * cov));
     S.setSlabs(slabs, fogCol, sstepE(2e-4, 2e-3, st.atm.sigmaSurface)); S.u.sunGlow.value = P;
-    this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN, volumes: this.volumes }); S.setLayers(this.layers); S.u.cloud.value.x = cov;
+    this.layers = cloudLayers(st, this.cloudDist || UNIFORM_DIST(), { cirN: this.cirN, volumes: this.volumes, clearFew: !this.volumes }); S.setLayers(this.layers); S.u.cloud.value.x = cov;
     S.setMoon(st.moon && st.moon.el > -1 ? moonDisc(st) : null);
     this._cloudPlanes();
   }
