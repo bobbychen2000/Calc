@@ -185,5 +185,4 @@ areas, taxiway areas, pavement, jet wake, tower cab, and parts that do not turn 
 loaded. `?pathfit=hex[,hex:from-to[@x/z/hdg]]` (needs `pushtug=1`; display time, epoch s) draws the push-back of `hex`, and its taxi within each window, along the recorded
 heading and position instead of the engine's pursuit steering, whose swings of the nose (+-8 deg every ~11 s in the UAL857 push-back, 18 deg in the line-up) show as a
 wagging tail in a time-lapse; `@x/z/hdg` is where the taxi ends (antenna, m; true heading, deg). Compare drawn and recorded headings for every time-lapse shot of a turn. Like
-every parameter it changes the simulation: probe again. Test: `test/tug.mjs`. (`b3d=0`, a lighter scene for previews, releases the jet bridge at another moment:
-a push-back then starts later than in the probe and the session stops with "pose differs from the probe"; the other shots of this film render with it.) `window.SFO_FILM` (set by `page.js` only) replaces the app's simulated time for light flashes and water.
+every parameter it changes the simulation: probe again. Test: `test/tug.mjs`. `window.SFO_FILM` (set by `page.js` only) replaces the app's simulated time for light flashes and water.

@@ -145,7 +145,8 @@
     const q = rafQ; rafQ = []; for (const cb of q) cb(vperf);
     const out = {}; for (const h of hexes || []) out[h] = F.poseOf(h);
     unpose(); vnow = B.epoch + k * TICK;
-    return out;
+    S.gateSys.step(vnow);   // (the bridges too: the engine's next step asks how far they are out -- a push-back starts when they are half way back -- and must
+    return out;             // not find them where a picture before the grid step had them. It started one step late, or not, depending on the frames drawn.)
   };
   F.cost = () => { const I = S.R.engine.renderer.info.render; return [I.triangles, I.drawCalls ?? I.calls]; };
   // temporal anti-aliasing starts anew: no trace of what was drawn before
