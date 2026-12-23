@@ -994,7 +994,7 @@ def make_cabin(P, ctx, b, panes):
     for xh, yh in ((1.330, 0.12), (2.100, -0.30)):
         ck.take(interior.headset_hook((xh, yh, float(b.top_z(xh, yh)) - 0.045)))
     wall_ = float(q.wall)
-    lin.take(interior.cabin_lining(b, 0.24, wall_, z, offset=float(q.roof), openings=panes, step=0.05, around=72, grow=-0.003))
+    lin.take(interior.cabin_lining(b, 0.24, wall_, z, offset=float(q.roof), openings=panes, step=0.05, around=72, grow=-0.007))
     lin.add(rear_wall(lin, wall_, z), "lining")
     # box under the seats, the pillar behind the front seats
     lin.add(rbox([0.98, 0, z + 0.12], (0.46, 1.02, 0.235), 0.02, None, 1), "lining").add(rbox([1.82, 0, z + 0.12], (0.54, 0.96, 0.235), 0.02, None, 1), "lining")

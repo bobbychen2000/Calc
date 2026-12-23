@@ -89,7 +89,7 @@ tailcone" [obs; heights and stations inf]. No wing, so no strobes at the sides.
 | open | drawn |
 |---|---|
 | Side of the tail pipe | port, from one parts drawing [inf]; about one pipe diameter of panel below the pipe [inf: maker's side view and photograph] |
-| Interior | four seats, a console with a dark pod of instruments, a T-bar cyclic between the front seats, one collective a seat, pedals; places and sizes by eye from S5 [inf] |
+| Interior | four seats, shoulder belts from fittings on the door posts and at the rear bulkhead, a console with a dark pod of instruments, a T-bar cyclic between the front seats, one collective a seat, pedals; places and sizes by eye from S5 [inf] |
 | Coning angle, chord of the fins, lengths of the antennas | chosen from the views [inf] |
 
 ## 7. Privacy
