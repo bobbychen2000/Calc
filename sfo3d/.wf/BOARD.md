@@ -41,6 +41,12 @@ The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure 
 
 **Shared with Hongqiao and Hayward:** list agreed (`docs/shared_parts/`). Their engine generator, tips and wheels are taken as they are, not built again here.
 
+## Where the films stand (23 Dec 2026, 05:16Z)
+- **The scene is joined:** all 24 work branches are in `wf/join` 5ac9041c and in the main working branch; `check_merged.py` says "ready to film". Tests passed: 11 aircraft tests, dimensions, skins, jet-bridge doors, terrain, colour and light, film tool, tug.
+- **Render machines:** ten cloud sessions "SFO films: render machine 1-10" run `tools/trailer/takeoff/farm_queue.sh`; their jobs are the lines of `jobs.txt` on the branch `wf/film-queue`. `pause` or `stop` as its last line ends everything within a minute.
+- **Order now:** 1. a full-size still of every shot, 2. previews 960x540 of both films with sound, 3. the one review (`briefs/100_review.md`), 4. one round of repairs, 5. probes again, final render of both films.
+- **Open:** `wf/small-visual` still compares thin lines on neighbouring frames ("on trial", 697fa127); if it takes them out again, that commit goes into `wf/join` before the final probes.
+
 ## The pause (owner, 23 Dec 2026 03:56Z)
 "Keep an eye on that. When it's 90%, pause the work since I'd still need the rest." Meant is the shared weekly Claude limit; it resets 25 Dec 11:00Z. Until then the work goes on, but sparingly: no polishing, no second look where a test already answers, no new helper unless a step of `99_done.md` needs one.
 **Every helper:** commit and push after each step, so that a stop at any moment loses nothing.
