@@ -1,3 +1,3 @@
 # jobs of the render machines, see sfo3d/tools/trailer/takeoff/farm_queue.sh
-stills wf/film-t1 cd557157b1bd6aa6c6aa8aafdc05c979ed7c12dd tools/trailer/takeoff/shotlist.json 10
-run wf/film-t1p cd557157b1bd6aa6c6aa8aafdc05c979ed7c12dd tools/trailer/takeoff/shotlist.json 10 --size 960x540 --fps 12
+stills wf/film-t1 5ac9041cfe05b32d0dfb01de58bc424f47602470 tools/trailer/takeoff/shotlist.json 10
+run wf/film-t1p 5ac9041cfe05b32d0dfb01de58bc424f47602470 tools/trailer/takeoff/shotlist.json 10 --size 960x540 --fps 12
