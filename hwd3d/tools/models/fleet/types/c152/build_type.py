@@ -27,8 +27,8 @@ def openings(P, b):
     q = P.glazing
     x0, y0, z0 = (float(v) for v in q.ws_corner)
     corner = lambda R: smin(np.minimum(np.abs(R[:, 1]) - y0, R[:, 2] - z0), R[:, 0] - x0, 0.05)      # the upper corners stop at the wing roots
-    ws = glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_side(q.ws_sill, "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan([(0.0, q.ws_top), (0.6, q.ws_top)], "fwd"), corner],
-                            radii=[*q.ws_r, 0.03], frame=q.frame, reveal=0.023)
+    ws = glazing.windshield(b, [glazing.limit_side(q.ws_sill, "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan([(0.0, q.ws_top), (0.6, q.ws_top)], "fwd"), corner],
+                            radii=q.ws_r, frame=q.frame, reveal=0.023)
     win = [*glazing.side_window(b, "door", q.door, 0, r=q.door_r, frame=q.frame, reveal=0.023)]
     y1, z1 = (float(v) for v in q.back_corner)
     under = lambda R: np.minimum(np.abs(R[:, 1]) - y1, R[:, 2] - z1)                           # at the sides the glass stops below the wing root
@@ -46,7 +46,7 @@ def make_body(P, ctx):
     ctx.body = b
     ws, win = openings(P, b)
     cut = b.skin([ws, *win], x0=P.power.cowl_end, around=AROUND)
-    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(b.cap(1), "livery_side")
+    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(C172.end_wall(b), "vent_dark")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut["windshield"]))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut[o.name]).repainted(**({"lining": "strip_grey"} if i > 1 else {})) for i, o in enumerate(win)))
     rim = new_part("details_reveals", detail=True)                                           # all but the door windows: their reveals follow tight curves
@@ -79,8 +79,14 @@ def skin_lines(P, b, panes):
             if i in (2, 4, 7):                                                               # joints of the tail cone's skins
                 out.take(details.seam(b, run))
             out.take(details.rivets(b, run + [0.012, 0], axis="z"))
-    x = np.linspace(P.power.cowl_end + 0.02, b.x1 - 0.02, 230)
-    for tt in (0.13, 0.215, 0.29, 0.37, 0.44):
+    x = np.linspace(P.power.cowl_end + 0.02, float(s.stringers_from), 160)                      # lengthwise rows: one at a constant distance from the middle under the belly, ...
+    t = np.linspace(0.30, 0.5, 300)
+    under = A([np.interp(-float(s.belly_row), -b.surf.P(np.stack([np.full_like(t, v), t], 1))[:, 1], t) for v in x])
+    for side in (1, -1):
+        for run in keep(np.stack([x, under if side > 0 else 1 - under], 1)):
+            out.take(details.rivets(b, run, axis="x"))
+    x = np.linspace(float(s.stringers_from), b.x1 - 0.02, 160)                                  # ... the stringers of the tail cone behind the rear window
+    for tt in (float(v) for v in s.stringers):
         for side in (1, -1):
             for run in keep(np.stack([x, np.full_like(x, tt if side > 0 else 1 - tt)], 1)):
                 out.take(details.rivets(b, run, axis="x"))
@@ -106,6 +112,26 @@ def clear_of(P, b, panes, margin=0.022):
 
 
 # ------------------------------------------------------------------------------------------------ wing, strut
+def fair_tip(W, x1):
+    """The edge of the drooped tip leaves the wing's leading edge level and falls gently to the lower skin over the chord share x1.  (As built by Wing.tip it drops there at once, as steeply as the wing's
+    nose is round: a notch in the outline, which a lamp cover hides on other types.)  The whole tip follows, by the share with which each skin runs into the edge.  Changes W's tip in place."""
+    T, _, _ = W._tipsurf
+    old, (m, mat) = T.fn, W._tip.meshes[0]
+    q = np.linspace(0, 1, 400)
+    e = old(np.stack([np.full(400, np.pi / 2), q], 1))[:, 2]
+    x = np.clip(q * q / x1, 0, 1)
+    drop = (e[0] - e) * (1 - x * x * (3 - 2 * x))                                            # what the edge rises by at the root q of the chord share
+
+    def fn(uv):
+        a, w = np.sin(np.clip(uv[:, 0], 0, np.pi / 2)), np.clip(uv[:, 1], -1, 1)
+        far = 1 - np.sqrt(np.maximum(1 - a ** 2.2, 0.0))                                      # the two laws of Wing.tip
+        P = np.array(old(uv), float)
+        P[:, 2] += np.interp(np.abs(w), q, drop) * np.where(w >= 0, far, 0.78 * a ** 2.4 + 0.22 * far)
+        return P
+    T.fn = fn
+    W._tip.meshes[0] = (Mesh(T.P(m.UV), m.F, T.N(m.UV), m.UV), mat)
+
+
 def make_wing(P, ctx, b):
     q = P.wing
     n4 = lambda v: naca4c(int(v) // 1000 / 100, int(v) // 100 % 10 / 10, int(v) % 100 / 100)
@@ -114,8 +140,8 @@ def make_wing(P, ctx, b):
     W.flap = W.slotted_flap(*q.y_flap, x_lo=q.flap_lo, x_lip=q.flap_lip, max=q.flap_max, settings=q.flap_settings, hinge=q.flap_hinge, travel=q.travel, gap=float(q.gap[0]), corrugated=bead(q.bead_flap), tracks=[dict(y=float(y)) for y in q.flap_tracks])
     W.plain(*q.y_aileron, q.xh_aileron, "aileron", q.aileron_range, gap=(float(q.gap[1]), float(q.gap[2])), corrugated=bead(q.bead_aileron))
     length, droop, rake = (float(v) for v in q.tip)
-    x0, x1, up, lo = (float(v) for v in q.tip_lens)
-    W.tip("drooped", length=length, droop=droop, rake=rake, lens=dict(x=(x0, x1), up=up, lo=lo, lamps=[(0.05, "navR", "green", 0.012, "out")]))
+    W.tip("drooped", length=length, droop=droop, rake=rake)
+    fair_tip(W, float(q.tip_fair))
     W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
     W.boots(*(float(v) for v in P.details.air_inlet), material="vent_dark", r=0.006)              # cabin air inlets
     W.take(W.seams(ribs=(float(q.stations[3][0]) + 0.12, float(q.ribs[1]), float(q.ribs[3])), spars=q.spars), W.seams(ribs=q.ribs, spars=q.spars, rivets="only"))
@@ -130,15 +156,35 @@ def make_tail(P, ctx, b):
     sec = lambda s1: [(0, naca4c(0, 0, float(q.t_stab[0]))), (float(s1), naca4c(0, 0, float(q.t_stab[1])))]
     length, rake, te, fall = (float(v) for v in q.fin_tip)
     F = tail.fin(wing.Planform(q.fin, sec(q.fin[-1][0]), axis="z"), body=b, tip_kw=dict(length=length, rake=rake, te=te, fall=fall), fairing=dict(foot=0.026, height=0.026))
-    tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder)), foot=Outline.poly(q.foot, q.foot_r).pts)
+    tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x", "slant"), q.horn_rudder)), foot=Outline.poly(q.foot, q.foot_r).pts, foot_half=foot_width(P, F, b))
     H = tail.stabiliser(wing.Planform(q.stab, sec(q.stab[-1][0])), body=b, tip_kw=dict(length=float(q.stab_tip)), fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
     y0, y1, x0, x1 = q.elevator_tab
-    el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), corrugated=bead(q.bead), tab=dict(y0=y0, y1=y1, xt=(x0, x1), gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
+    el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), tab=dict(y0=y0, y1=y1, xt=(x0, x1), gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.004,), spars=()), F.seams(ribs=q.fin_ribs, spars=(0.30, 0.58), rivets="only"))
     H.take(H.seams(ribs=q.stab_ribs, spars=(0.16, 0.50), rivets="only"), H.seams(ribs=(float(q.stab[-1][0]) - 0.004,), spars=(0.16,)))
     F.take(C182.horn_ledge(F, float(q.horn_rudder[1])))
-    parts = F.build() + H.build()[:1] + el + [tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))]
+    fixed = F.build() + H.build()[:1]
+    rows = Bag()                                                                            # smooth skins with a rivet row along each rib, ahead of the tab
+    for y in (float(v) for v in q.elevator_ribs):
+        w = np.sqrt(np.linspace(float(q.xh_elevator[1]) + 0.045, float(x1) - 0.03, 30))
+        for g in (1, -1):
+            rows.take(details.rivets(H.surf, np.stack([np.full(30, y), g * w], 1), axis="x"))
+    for p in el:
+        if p.id in ("elevator_R", "elevator_L"):
+            p.take(rows if p.id.endswith("R") else rows.mirrored())
+    parts = fixed + el + [tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))]
     return parts, F, H
+
+
+def foot_width(P, F, b):
+    """Half width of the rudder's foot at its front edge: that of the tail cone's end just ahead of it, less a hair, and above the cone the rudder's own.  -> [(z, half width)]"""
+    q = P.tail
+    x = b.x1 - 0.003
+    z0, z1, zr = float(b.z_bot(x)), float(b.z_top(x)), float(q.z_rudder[0])
+    own = 0.5 * float(F.pf.airfoil(zr).thickness(float(q.xh_rudder[0]))) * float(F.pf.chord(zr))
+    z = np.linspace(z0 + 0.02, z1 - 0.004, 24)
+    h = np.maximum(np.asarray(b.side_y(np.full(24, x), z), float) - float(q.foot_lap), own)
+    return [(z[0] - 0.2, float(h[0])), *zip(z.tolist(), h.tolist()), (max(z1 + 0.01, zr - 0.02), own), (zr + 0.05, own)]
 
 
 # ------------------------------------------------------------------------------------------------ cowl, propeller
@@ -201,24 +247,38 @@ def make_interior(P, ctx, b, panes):
     for s in (-1, 1):
         ck.take(interior.yoke((x + 0.20, s * q.front[1], z1 - 0.200), w=0.28))
     x1, z1 = (float(v) for v in q.shelf)                                                     # the baggage floor behind the seats, seen through the rear window
-    lin.take(interior.cabin_lining(b, float(P.glazing.ws_front[0][1]) + 0.12, float(q.end), [(0.0, z), (x1, z1)], offset=float(q.roof), openings=panes, bulkheads=(float(q.end) - 0.01,), step=0.05, around=72, grow=-0.003))
+    lin.take(interior.cabin_lining(b, float(P.glazing.ws_sill[1][0]) + 0.12, float(q.end), [(0.0, z), (x1, z1)], offset=float(q.roof), openings=panes, bulkheads=(float(q.end) - 0.01,), step=0.05, around=72, grow=-0.003))
     return [ck, lin]
 
 
 # ------------------------------------------------------------------------------------------------ gear, parked axes
+def hub_floor(ax, w):
+    """A dark plate that closes the hub behind the brake disc: from inboard one saw daylight through the wheel beside the axle.  -> Bag"""
+    c = A(ax) - [0, 0.425 * w + 0.002, 0]
+    th = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    return Bag([(details.fan(c + 0.071 * np.stack([np.cos(th), 0 * th, np.sin(th)], 1), (0, -1.0, 0)), "black")])
+
+
+def sleeve(path, rows):
+    """Sleeve round a leg at the hull, widening toward it: rows = [(distance along the leg's path, half width fore-aft, half thickness)] (m).  -> Bag"""
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    r = A([[float(v) for v in q] for q in rows])
+    s = np.linspace(0, r[-1, 0], 13)
+    return Bag([(details.arm(np.stack([np.interp(s, L, path[:, i]) for i in range(3)], 1), np.stack([np.interp(s, r[:, 0], r[:, 1]), np.interp(s, r[:, 0], r[:, 2]), np.full(13, 2.2)], 1), n=32), "livery_side")])
+
+
 def make_gear(P, ctx, b):
     """Tubular spring legs with a short sleeve at the fuselage, bare wheels with their brakes, the nose strut with its fork."""
     q, att = P.gear, ctx.att
     dm, wm, dn, wn = float(q.tyre_main), float(q.width_main), float(q.tyre_nose), float(q.width_nose)
     ax = A([q.main[0], q.main[1], q.axle_main], float)
     root = att.point(A([*q.main_root], float))
-    cl, cc, ct = (float(v) for v in q.leg_cuff)
     at, sx, sy = (float(v) for v in q.leg_step)
-    main = new_part("gear_main_R").take(gear.spring_leg(root, ax, [tuple(r) for r in q.leg], bow=float(q.leg_bow), fairing=dict(length=cl + 0.12, chord=cc, t=ct, material="livery_side"), step=dict(at=at, size=(sx, sy)), material="livery_side").repainted(tire_groove="black"),
-                                        gear.wheel_set(ax, dm, wm, float(q.rim_main), n=64, axle_in=0.11, brake_side=-1))
+    main = new_part("gear_main_R").take(gear.spring_leg(root, ax, [tuple(r) for r in q.leg], bow=float(q.leg_bow), step=dict(at=at, size=(sx, sy)), material="livery_side").repainted(tire_groove="black"), sleeve(np.vstack([att.point(A([q.main_root[0], *q.leg_cuff_top], float)), gear.leg_path(root, ax - [0, 0.10, 0], float(q.leg_bow))]), q.leg_cuff), hub_floor(ax, wm),
+                                        gear.wheel_set(ax, dm, wm, float(q.rim_main), n=64, axle_in=0.11, brake_side=-1, flange=float(q.flange[0])))
     top = att.point(A([*q.nose_top], float))
     na = A([q.nose, 0.0, q.axle_nose], float)
-    leg = gear.oleo_nose(top, na, "two", tyre_d=dn, tyre_w=wn, rim_d=float(q.rim_nose), pedal_deg=float(q.pedal), max_deg=float(q.max_steer), r_cyl=0.029, r_piston=0.022, stroke_shown=float(q.strut_shown), n=60, trail=float(q.nose_trail), material="livery_side")
+    leg = gear.oleo_nose(top, na, "two", tyre_d=dn, tyre_w=wn, rim_d=float(q.rim_nose), pedal_deg=float(q.pedal), max_deg=float(q.max_steer), r_cyl=0.029, r_piston=0.022, stroke_shown=float(q.strut_shown), n=60, trail=float(q.nose_trail), material="livery_side", flange=float(q.flange[1]))
     parts = gear.turning([main, *leg])
     for p in list(parts):                                                                    # bolts, brakes and links are too small for the far levels; the hub gets a floor toward the brake as well
         if p.id.startswith("wheel_main"):
@@ -231,6 +291,17 @@ def make_gear(P, ctx, b):
 
 
 # ------------------------------------------------------------------------------------------------ fittings, level axes
+def tip_pod(W, share, lamp, size=(0.042, 0.0190, 0.017)):
+    """A lamp on the outer edge of the wing tip at this chord share, on a small streamlined base in the colour of the tip.  size = (half length, half height, how far it stands out).  -> Bag"""
+    hx, hz, h = size
+    p = W._tipsurf[0].P(A([[np.pi / 2, np.sqrt(share)]]))[0] + [0, -0.004, hz]                  # its lower side flush with the lower skin of the tip
+    th = np.linspace(0, 2 * np.pi, 28, endpoint=False)
+    c, s = np.cos(th), np.sin(th)
+    r = (np.abs(c) ** 2.2 + np.abs(s) ** 2.2) ** (-1 / 2.2)
+    return Bag([(details.mound(p, A([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]), hx, hz, h, 2.2, n=28, skirt=0.030), "livery_plan"),
+                (details.fan(p + [0, -0.030, 0] + np.stack([hx * c * r, 0 * c, hz * s * r], 1), (0, -1.0, 0)), "livery_plan")]).take(lamp(p + [0, h - 0.0025, 0]))
+
+
 def make_details(P, ctx, b, W, F, H, parts):
     """Lamps, antennas, inlets, caps, rings, wicks: on the parts they ride on, the loose ones on details_small."""
     q, la = P.details, P.lamps
@@ -251,7 +322,11 @@ def make_details(P, ctx, b, W, F, H, parts):
     big.take(details.antenna_blade(*b.on_belly(q.transponder, 0.0), h=0.080, chord=0.080, taper=0.65, sweep=12.0))
     # ---- wing: caps above; vent, pitot, stall inlet and rings below and in front
     up = Bag().take(details.fuel_cap(*W.on_skin(*q.cap)), details.tie_ring(*W.on_skin(*q.tie, upper=False)))
-    C182.strobe_pod(P, W, by, src="[obs] on the wing tip; [inf] place")
+    for share, lamp in ((float(la.nav), lambda p: details.nav_lamp(p, (0, 1.0, 0), "navR", r=0.0135, h=0.024, src="[obs] on the wing tip; [inf] place")),
+                        (float(la.strobe), lambda p: details.strobe(p, (0, 1.0, 0), "strobeR", r=0.0125, h=0.034, src="[obs] on the wing tip; [inf] place"))):
+        pod = tip_pod(W, share, lamp)
+        by["wing_R"].take(pod)
+        by["wing_L"].take(pod.mirrored())
     big.take(both_sides(up))
     y0, y1, u, lo = (float(v) for v in q.stall)
     big.take(C172.patch_band(W, y0, y1, u, lo, "black", 0.003).mirrored())

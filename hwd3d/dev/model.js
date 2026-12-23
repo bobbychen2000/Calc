@@ -16,6 +16,7 @@
 //   at=ramp|run28L|rwy28L|x,z   hdg=deg true   alt=m (origin above the ground)   apitch / aroll = aircraft attitude (deg)
 //   t=<ISO UTC> (default 2026-11-13T20:30Z, 12:30 PST)   metar=<raw>   lights=nav,beacon,strobe,landing,taxi
 //   world=0 (neutral pad)   scale=<render scale>   shot=1 (no HUD; window.HWDM.shot(opts) returns a JPEG / PNG data URL)
+//   splits=60,400,2500       ends of the three shadow maps (m from the camera); the app's rig takes at least these three, the viewer finer ones for its close cameras
 //   alpha=0..1               the screen-door fade js/live/aircraft.js sets on a re-placement (default 1)
 //   look=studio              (OD4) the pc12 project's own three.js viewer lighting (pc12/web/dev.html: room environment,
 //                            sun 1.6, hemisphere 0.6, ACES exposure 1, background (223, 227, 230), no shadows, no world):
@@ -175,7 +176,7 @@ function camera() {
   // (js/live/controls.js: d x 0.004, at most 5 m) - OD4 iteration 5 (review F3): with 0.3 m at 900-1500 m a float32 depth
   // step is 0.16-0.45 m, coarser than the airframe that hides a light (the lens test of js/shaders/sprites.js)
   const near = Math.min(5, Math.max(0.05, Math.min(0.3, dl * 0.01), dl * 0.004));
-  return { pos, dir, up, fov: cam.fov * D2R, near, split: Math.max(300, dl * 12), far: 40000, shadowSplits: [Math.max(30, dl * 2.2), Math.max(250, dl * 10), 2500] };
+  return { pos, dir, up, fov: cam.fov * D2R, near, split: Math.max(300, dl * 12), far: 40000, shadowSplits: vec('splits') || [Math.max(30, dl * 2.2), Math.max(250, dl * 10), 2500] };
 }
 // ---------------------------------------------------------------- render
 let scene = null, frames = 0, last = performance.now(), paused = false;

@@ -102,7 +102,7 @@ whole piece in one slot). `seam` and `rivet_row_*` are ribbons (`details.seam`, 
 `cabin_windows`, `lens` anywhere, `glass_far` (opaque) on the far shape. Tyres must be `tire*`. The rest is the PC-12 / SF50 table with its values; the panes have the PC-12's clear opacities, a
 tinted type overrides them in `TypeParams.materials`. Interior parts: `cockpit_interior`, `cabin_seats`, `cabin_lining`. No door parts: a door is an outline seam, a handle and hinges.
 
-Lamps (`kernel.LAMP_KINDS`): `navL navR tail beaconTop beaconBot strobeL strobeR strobeTail landL landR taxi`, set by the lamp functions of `lib/details.py`.
+Lamps (`kernel.LAMP_KINDS`): `navL navR tail` (or `tailL tailR`) `beaconTop beaconBot strobeL strobeR strobeTail landL landR taxi`, set by the lamp functions of `lib/details.py`.
 
 ## Liveries (`lib/livery.py`)
 
@@ -197,7 +197,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | plain surfaces: the nose meets its own skins | the round nose of an aileron, elevator or rudder ends on the front edges of the skins behind it. The two were computed apart and missed each other by up to 1 mm along the chord, a dotted hairline beside the hinge at 2 m; on beaded surfaces the nose also gets sections where a break of the planform is rounded off (`smooth`). Nothing to call: it comes with the next build (C172: 290,815 triangles built, 289,969 before) |
 | `details.louvre(hood=)` | the hoods are lined with the slot's material (they were open from behind) |
 | `verify`: main rotor above the airframe | fittings that hang on `rotor_main` and turn with it no longer count as airframe |
-| packer | the walls inside the gaps of flaps, ailerons, elevators, rudder, tabs and spoilers are baked with everything at rest and come out dark (they were white lines from below). Only walls with another body within 8 cm in front of them are touched, never the open skin. Their shading normals are turned toward the ground by 45 degrees at most: they come into the open when a flap goes down, and a varnished wall whose normal looks away from the eye is black (fault of the packs before; `test_fleet.mjs` section `gaps` finds it). `packed.frame.tail` {d, h}: what touches first when the nose comes up |
+| packer | the walls inside the gaps of flaps, ailerons, elevators, rudder, tabs and spoilers are baked with everything at rest and come out dark (they were white lines from below). Only walls with another body within 8 cm in front of them are touched, never the open skin. (Their shading normals were turned toward the ground until 2026-12-23, night: see below.) `packed.frame.tail` {d, h}: what touches first when the nose comes up |
 | materials `tire*` | on tyres only: the packer mirrors every `tire*` mesh of a leg about the hub for the round tyre of the air. The tread of the step on `gear.spring_leg` was painted so and hung free under the leg in flight (found by T1B); it is `black` now, and `test_fleet.mjs` (ground) looks for it |
 | known limits (found by T3) | a plate whose two faces share one rim (`details.antenna_fin` and blades under 0.10 m, the lid of `canoe(lid=True)`) can be folded by the packer's weld ("opposed neighbouring triangles"): give small blades a section with thickness. The petals of `parts/fan.py Engine(mixer)` are one sheet: put them into a part with a two-sided material. A control's `slot=` has to be given when the control is made; changed after `Fin.plain()` the lips of the fixed part keep the old size |
 | known limits (found by T2) | in the last ring of a rounded tip, and where a gap runs out into it, two skins come closer than the packer's weld and fold: call `lib.body.unpinched(parts)` last, on all posed parts, as `types/c172` does: `out = unpinched(ctx.att.pose(parts) + legs)` (T2 wrote it; its first copy is in `types/sr22`). Beside a blade one can look past the rim of the cut-out into `prop.spinner`: `blade_wells(...)` in `types/sr22/build_type.py` lines each cut-out. `Wing.root_fairing`: rows of `foot` at chord share 1 of about equal width above and below, else the fan behind the trailing edge folds |
@@ -247,6 +247,22 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `wing.py` `slotted_flap`, `fowler_flap` | `nose=` (metres): how far the round of the flap's nose may reach ahead of its lower skin. Default as before, 1.2 % of the chord; on a jet's inner wing that is 6 cm and left a dark slit under the wing along a flap that is up (S-122). The G-IV asks for 16 mm |
 | `coarse.py` `mid_wheel`, `mid_rod`, `mid_plate`, `mid_parts`, `assemble.py` `count_tris`, `pack/levels.mjs` | a type may bring plain shapes of its retractable legs (parts `l3_mid_<leg>`): the packer draws them in L2 and S0 in place of the leg, its wheels and its tyres (ground and air). Twin wheels are hundreds of small pieces that no simplifier thins out: 9,000 of the 14,000 triangles of L2 on the G-IV. Keep them within 8 mm of the real leg: the outline test measures L2 against L0. They do not count as L3 |
 | `pack/levels.mjs` S0 | within 4 mm as before; where that passes the type's limit, within 6, 8 or at most 10 mm (`S0_error_mm` in the meta file). The shader asks for the shadow 1.5 texels in front of a surface, 4 cm in the finest map |
+
+**Library and packer, 2026-12-23, night** (repairs of what the independent reviews of c172, c182, c152 and sr22 found in shared code; "pack" = pack again, "build" = build and pack again, nothing to change in the type's own files unless it says so)
+
+| file | change | types | what a type has to do |
+|---|---|---|---|
+| `pack/levels.mjs` `gapWalls` | the walls inside gaps keep the normals of the geometry. They were turned 45 degrees toward the ground, and from behind and above the end wall of a lowered flap and the front of a hanging elevator's horn were pure black. The gap stays dark through the baked light (0.20-0.30; 0.35-0.45 for walls that a flap setting or the parked elevators show) and through the sun's shadow, which the renderer now finds close to what casts it | all fixed-wing types | pack |
+| `test_fleet.mjs` `gaps` | the second row now asks for every wall that a flap setting or the parked elevators show: shaded within 15 degrees of the way it faces | all fixed-wing types | fails on packs made before this change |
+| `pack/levels.mjs` `gapWalls` | the dark of a gap ends within 3 cm on open skin; long thin triangles drew it out as bars of 10 cm beside the elevators | sr22 (seen), all types with a tail on the hull | pack |
+| `pack/levels.mjs` `reseat` | rivet strips and panel lines take normal and light of the skin under them. With their own (up to 39 of 255 darker, on the tail cone up to 16 degrees off) they were paler ribbons in a highlight and grey dashes in the shade | all types with rivets | pack |
+| `interior.py` `glareshield` | the hood is a closed pad (`t=0.011`) with a closed roll along its rear edge (radius half of `lip`, 12 to 18 mm) and closed ends. It was one open sheet, and the simplifier tore its lip into teeth. Outline, place and arguments as before | all with a glareshield | build |
+| `prop.py` `cowling` | `engine=True` draws a flat engine now: barrels across, fins as upright plates; the old picture is `engine='inline'`. The joint between upper and lower cowl runs up to the joint of the nose bowl (it stopped 1 to 2 cm short with `front_line=`) | c172, c182, c152, sr22, p28a | build |
+| `tail.py` `rudder(foot_half=)` | half width of the foot at its front edge, a number or `[(z, half width)]`: it continues the tail cone flush and tapers straight to its rear edge. Let the rows come back to the rudder's own half width at `z_rudder[0]`; check the elevators at full rudder with `movers_clear` | c152, c172, sr22 if wanted | optional |
+| `tail.py`, `wing.py` `horn=dict(s=, x=, slant=)` | metres by which the inner edge of a horn lies further outboard at its front than at the hinge: the Z of a Cessna's rudder. The slot keeps its width; a ledge taken with `F.take` before `F.build()` follows | c152, c172, c182 if wanted | optional |
+| `gear.py` `flange=` | height of the rim's flange (m) in `tyre`, `wheel`, `wheel_set`, `oleo_nose`, `castor_nose`; the side wall of the tyre goes down inside it. None: `flange_h()` as before | c152 (bare wheels) | optional |
+| `interior.py` `seat(headrest='round')`, `bench(headrests='round')` | an oval cushion instead of the block | sr22 | optional |
+| `kernel.py` lamps | `tailR` / `tailL`: a white rear lamp at each wing tip in place of `tail` (`details.nav_lamp(p, n, 'tailR')`, `both()` makes the left one) | sr22, e55p | optional |
 
 What the pilot found, for the next types:
 
@@ -383,7 +399,7 @@ hinge_bracket(wing, y, x0, x1, depth, t=0.004, xm=None, bolt=True)
 
 ```
 fin(pf, body=None, tip='round', tip_kw=None, fairing=None)
-rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006)
+rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006, foot_half=None)
 stabiliser(pf, body=None, trim=None, tip='round', tip_kw=None, fairing=None)
 elevator(stab, y0, y1, xh, range, horn=None, corrugated=None, tab=None, tab_side='R', gap=0.006, inner=None)
 new_like(p)
@@ -410,8 +426,8 @@ exhaust_stub(p, d, r, L, t=0.0035, cut=0.0, material='exhaust')
 
 ```
 flange_h(r_rim)
-tyre(c, R, W, r_rim, axis=(0.0, 1.0, 0.0), grooves=(-0.29, 0.0, 0.29), squat=0.006, ground=0.0, n=88, square=2.9)
-wheel(c, r_rim, W, axis=(0.0, 1.0, 0.0), side=1, style='split', holes=8, hub_r=0.03, bolts=8, cap=None, material='wheel')
+tyre(c, R, W, r_rim, axis=(0.0, 1.0, 0.0), grooves=(-0.29, 0.0, 0.29), squat=0.006, ground=0.0, n=88, square=2.9, flange=None)
+wheel(c, r_rim, W, axis=(0.0, 1.0, 0.0), side=1, style='split', holes=8, hub_r=0.03, bolts=8, cap=None, material='wheel', flange=None)
 brake(c, r_disc, side=-1, at=90.0, axis=(0.0, 1.0, 0.0), kind='single', line=None, offset=0.065)
 turning(parts)
 wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style='split', squat=0.006, axle_r=0.017, n=72, axle_in=0.1, brake_at=60.0, disc_r=None, square=2.9, axis=(0.0, 1.0, 0.0), **wheel_kw)
@@ -468,7 +484,7 @@ ground_wheels(track, x, r=0.09, width=0.055, tube_r=0.035)
 seat(p, w=0.48, back_h=0.58, recline=14.0, headrest=True, base=0.25, harness=True, material='leather', shell='leather_crew_shell', L=0.5)
 bench(p, w, back_h=0.5, places=2, headrests=True, material='leather', recline=14.0, base=0.22, L=0.46, shell='leather_crew_shell', harness=True)
 panel(body, x, z0, z1, displays=(), lean=0.0, gauges=(), material='panel_dark', gap=0.03, width=None)
-glareshield(body, x0, x1, z, crown=0.03, material='leather_glareshield', gap=0.025, lip=0.035)
+glareshield(body, x0, x1, z, crown=0.03, material='leather_glareshield', gap=0.025, lip=0.035, t=0.011)
 yoke(p, w=0.3, shaft=0.25, material='black')
 stick(p, h=0.4, side=0.0, material='black')
 cyclic(p, h=0.55, kind='T', material='black', span=0.8)

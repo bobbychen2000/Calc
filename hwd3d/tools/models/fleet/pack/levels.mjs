@@ -26,10 +26,11 @@ import { compare, directions13 } from './sil.mjs';
 const { rotAbout, xform, xdir } = KIN;
 
 const SURFACE = new Set(['flap', 'aileron', 'elevator', 'rudder', 'tab', 'spoiler', 'trim']);   // what is hinged in the wing or the tail
-const STRIP = /^(seam|rivet_row)/, LAMP = /^light_|^lens$/, LINING = /^(lining|leather|carpet)/, TYRE = /^(tire|tyre)/;
+const STRIP = /^(seam|rivet_row)/, LAMP = /^light_|^lens$/, LINING = /^(lining|leather|carpet)/, TYRE = /^(tire|tyre|seam_tire)/;   // seam_tire: the grooves of a tyre as strips on its tread, for L0 alone
 // L2: a border between two materials costs triangles; at 80 mm a pixel these pairs read alike
 const FOLD = { tire_tread: 'tire', tire_groove: 'tire', seal: 'black', seal_cabin: 'glass_far', gloss_black: 'glass_far', trim_black: 'black', steel_dark: 'metal_dark', brake_disc: 'metal_dark', brake_housing: 'metal_dark', cadmium: 'metal_dark', chrome: 'metal', steel: 'metal', titanium: 'metal',
-  wheel_main: 'wheel', exhaust_soot: 'inlet_dark', vent_dark: 'inlet_dark', glass_windshield: 'glass_far', glass_cabin: 'glass_far', lens: 'glass_far', strip_grey: 'slot_upper', antenna_white: 'slot_upper' };
+  wheel_main: 'wheel', exhaust_soot: 'inlet_dark', vent_dark: 'inlet_dark', glass_windshield: 'glass_far', glass_cabin: 'glass_far', lens: 'glass_far', strip_grey: 'slot_upper', antenna_white: 'slot_upper',
+  exit_band: 'livery_side', window_ring: 'glass_far' };   // painted bands and window rings narrower than a pixel of L2 (a type that wants them gone there paints them so)
 const GLASS_FAR = { name: 'glass_far', doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [0.020, 0.023, 0.027, 1], metallicFactor: 0, roughnessFactor: 0.08 } };   // (lib/kernel.py MATERIALS)
 
 export function readSource(buf) {
@@ -61,8 +62,13 @@ function reseat(S, strips, m, s) {
   // where the skin's facets still stand above the strip between two of its vertices, its vertices are lifted by what is missing to 0.15 mm (at most 0.5 mm in all)
   const lift = (q) => { for (let r = 0; r < 4; r++) { const up = new Float64Array(q.pos.length / 3); let any = false; for (let t = 0; t < q.idx.length; t += 3) { const V = [q.idx[t], q.idx[t + 1], q.idx[t + 2]]; let need = 0; for (const w of [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1, 0, 0], [0, 1, 0], [0, 0, 1]]) { const p = [0, 1, 2].map(k => V.reduce((c, v, i) => c + q.pos[v * 3 + k] * w[i], 0)), n = [0, 1, 2].map(k => V.reduce((c, v, i) => c + q.nrm[v * 3 + k] * w[i], 0)), l = Math.hypot(...n) || 1;
         const d = bvhFirst(B, p[0] + n[0] / l * R, p[1] + n[1] / l * R, p[2] + n[2] / l * R, -n[0] / l, -n[1] / l, -n[2] / l, 0, 2 * R); if (d >= 0) need = Math.max(need, 1.5e-4 - (d - R)); } if (need > 0 && need < 5e-4) { any = true; for (const v of V) up[v] = Math.max(up[v], need); } } if (!any) break; for (let v = 0; v < up.length; v++) for (let k = 0; k < 3; k++) q.pos[v * 3 + k] += q.nrm[v * 3 + k] * up[v]; } return q; };
-  const src = G.merge(strips), thin = lift(lay(fit(S, src, { error: 5e-5, nw: 0.002, aw: 0.002 }))), a = low(thin); if (a <= 0.01) return { prims: G.split(thin), low: a };
-  const full = lift(lay(src)), b = low(full); return b < a ? { prims: G.split(full), low: b } : { prims: G.split(thin), low: a };
+  // normal and light of the skin under it: with its own (the builder's normals beside those of the simplified skin; light of its own bake, never smoothed) a strip stood out as a paler ribbon in a highlight and as grey dashes in the shade
+  const wear = (q) => { const nrm = q.nrm.slice(), ao = q.ao.slice(); for (let v = 0; v < q.pos.length / 3; v++) { const n = [0, 1, 2].map(k => q.nrm[v * 3 + k]), o = [0, 1, 2].map(k => q.pos[v * 3 + k] + n[k] * R), t = bvhFirst(B, ...o, -n[0], -n[1], -n[2], 0, 2 * R); if (t < 0) continue;
+      const T = [0, 1, 2].map(c => s.idx[GLB.BVH_HIT[0] * 3 + c]), P = T.map(i => [0, 1, 2].map(k => s.pos[i * 3 + k])), h = o.map((x, k) => x - n[k] * t), sub = (a, b) => a.map((x, k) => x - b[k]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], u = sub(P[1], P[0]), w = sub(P[2], P[0]), d = sub(h, P[0]), uu = dot(u, u), uw = dot(u, w), ww = dot(w, w), D = uu * ww - uw * uw; if (D < 1e-18) continue;
+      const g = Math.min(1, Math.max(0, (ww * dot(d, u) - uw * dot(d, w)) / D)), e = Math.min(1 - g, Math.max(0, (uu * dot(d, w) - uw * dot(d, u)) / D)), W = [1 - g - e, g, e], N = [0, 1, 2].map(k => W.reduce((c, x, i) => c + x * s.nrm[T[i] * 3 + k], 0)), l = Math.hypot(...N); if (dot(N, n) < 0.9 * l) continue;
+      for (let k = 0; k < 3; k++) nrm[v * 3 + k] = N[k] / l; ao[v * 2] = Math.round(W.reduce((c, x, i) => c + x * s.ao[T[i] * 2], 0)); } return { ...q, nrm, ao }; };
+  const src = G.merge(strips), thin = lift(lay(fit(S, src, { error: 5e-5, nw: 0.002, aw: 0.002 }))), a = low(thin); if (a <= 0.01) return { prims: G.split(wear(thin)), low: a };
+  const full = lift(lay(src)), b = low(full); return b < a ? { prims: G.split(wear(full)), low: b } : { prims: G.split(wear(thin)), low: a };
 }
 
 /** Evens out the sampling noise of the baked light without blurring its shapes: each place toward the mean of its neighbours, weighted by distance (`reach` metres: along a wing the
@@ -129,7 +135,7 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   // ---- tyres of the air
   const synth = (id, name, up, show, prims) => { const p = { id, extras: { part: id, name, group: up.extras.group, show }, node: 1e6 + kept.length, parent: up.node, at: up.at.slice(), prims }; byNode.set(p.node, p); kept.push(p); };
   for (const g of src.parts) { const L = g.prims.filter(x => TYRE.test(x.name)); if (!L.length) continue; let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
-    for (const x of L) for (let i = 0; i < x.pos.length; i += 3) { y0 = Math.min(y0, x.pos[i + 1]); y1 = Math.max(y1, x.pos[i + 1]); z0 = Math.min(z0, x.pos[i + 2]); z1 = Math.max(z1, x.pos[i + 2]); }
+    for (const x of L) if (!STRIP.test(x.name)) for (let i = 0; i < x.pos.length; i += 3) { y0 = Math.min(y0, x.pos[i + 1]); y1 = Math.max(y1, x.pos[i + 1]); z0 = Math.min(z0, x.pos[i + 2]); z1 = Math.max(z1, x.pos[i + 2]); }
     const r = (z1 - z0) / 2, h = y1 - r, squat = r - (h - y0), tag = g.id.replace(/^gear_|_steer$/g, ''); stat.tyres[g.id] = { radius_m: +r.toFixed(4), squat_mm: +(1000 * squat).toFixed(1) }; if (squat < 0.0015) continue;
     g.prims = g.prims.filter(x => !L.includes(x)); synth('tyre_' + tag, 'Tyre on the ground', g, 'ground', L); synth('tyre_' + tag + '_air', 'Tyre in the air', g, 'air', L.map(x => G.mirrored(x, h))); kept[kept.length - 1].axle = h; if (squat > 2 * LEVELS.L2.error) for (const p of kept.slice(-2)) p.both2 = true; }
 
@@ -213,8 +219,11 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   // plain shapes of a leg: they take the place of everything that hangs on that mover here
   const plain = new Map((src.mid || []).map(p => { const h = at.get(p.parent), two = kept.filter(q => q.both2 && host(q, LEVELS.L2.keep) === h);   // leg -> [part it is drawn with in L2, shape, 'air' for the round tyre]
     return [h, p.prims.flatMap(x => (two.length && TYRE.test(x.name) ? two.map(q => [at.get(q.node), q.axle ? { ...G.mirrored(x, q.axle), name: x.name } : x, q.extras.show]) : [[h, x, 'both']]))]; }));
-  if (plain.size && !fast) { const all = [...plain.values()].flat(), hull = kept.filter(p => still(p) && p.extras.show !== 'air').flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name))), of = (w) => all.filter(q => q[2] === w).map(q => q[1]);
-    await G.bakeAmbient([{ prims: [...of('both'), ...of('ground')], occ: 0 }, { prims: of('air'), occ: 1 }], [soupOf([...hull, ...of('both'), ...of('ground')]), soupOf([...hull, ...of('both'), ...of('air')])], { rays, threads }); G.smoothAmbient(all.map(q => q[1]), { fill: true, reach: 0.1, passes: 1 }); }
+  if (plain.size && !fast) { const hull = kept.filter(p => still(p) && p.extras.show !== 'air').flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name)));
+    const turned = (p, x) => { const pv = p.extras.pivot; if (kindOf(p) !== 'gear_door' || (pv.seq || 'transit') !== 'down' || pv.rest) return x; const R = rotAbout(pv.origin, pv.axis, (pv.open || 0) * Math.PI / 180), pos = x.pos.slice(), nrm = x.nrm.slice();   // (as above: baked in the pose it is seen in)
+      for (let i = 0; i < pos.length; i += 3) { pos.set(xform(R, [pos[i], pos[i + 1], pos[i + 2]]), i); nrm.set(xdir(R, [nrm[i], nrm[i + 1], nrm[i + 2]]), i); } return { ...x, pos, nrm, ao: null, src: x }; };
+    const all = [...plain].flatMap(([h, L]) => L.map(q => [turned(kept[h], q[1]), q[2]])), of = (w) => all.filter(q => q[1] === w).map(q => q[0]), prims = all.map(q => q[0]);
+    await G.bakeAmbient([{ prims: [...of('both'), ...of('ground')], occ: 0 }, { prims: of('air'), occ: 1 }], [soupOf([...hull, ...of('both'), ...of('ground')]), soupOf([...hull, ...of('both'), ...of('air')])], { rays, threads }); G.smoothAmbient(prims, { fill: true, reach: 0.1, passes: 1 }); for (const x of prims) if (x.src) x.src.ao = x.ao; }
   // a tyre that is pressed in by more than an outline of L2 may be off (the main wheels of a jet: 23 mm) keeps both its shapes there too, each on its own part (both2)
   const push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
   for (const p of kept) { if (p.extras.detail || (p.extras.show === 'air' && !p.both2)) continue; const prims = kindOf(p) === 'tab' ? widen(p) : p.prims;
