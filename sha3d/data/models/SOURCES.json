@@ -1,0 +1,94 @@
+{
+ "what": "Newer files of seven aircraft models, our own copies (js/live/models.js NEWER: loaded on the high and ultra tiers instead of ../sfo3d/data/models/<key>.sfom)",
+ "date": "2026-12-23",
+ "licence": "GPL-2.0-or-later: derivative works of the FlightGear aircraft models named below, most of them by way of https://github.com/Ysurac/FlightAirMap-3dmodels @0906d9b. Corresponding source: those repositories, tools/convert_models.py, tools/ac3d.py, tools/liveries/** and the two builders tools/models/{round_engines,hero_787}.py of sfo3d on the branch wf/scene of this repository",
+ "fans": "the blade generator of round_engines.py follows hwd3d@2fa8df7a tools/models/fleet/parts/fan.py (the owner's own project)",
+ "facts_787": "sizes and outlines of the 787: Boeing D6-58333 Rev Q; engine measured on photographs, none of which is in the repository: docs/research/engines_777_787.md of sfo3d",
+ "notice": "see also sfo3d/docs/ATTRIBUTION_models.md; the notice is shown in the About panel (js/live/about.js)",
+ "files": {
+  "a319-2.sfom": {
+   "of": "Airbus A319",
+   "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a319.sfom, unchanged",
+   "bytes": 414948,
+   "sha256": "112692f59e43a0a394287e914cca108306fcb33118a9329b1de42a7371924cf3",
+   "triangles": 25849,
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a320/glTF2/A319.glb",
+   "flightgear": "https://github.com/FGMEMBERS/A320-family @0b928542",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
+   "texture_layout": "as the old file: the liveries of <key> fit"
+  },
+  "a320-2.sfom": {
+   "of": "Airbus A320",
+   "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a320.sfom, unchanged",
+   "bytes": 461649,
+   "sha256": "f7208a74f07f63bed7640a595ca11f6251b9df77876130be2060e47f267cbf60",
+   "triangles": 25040,
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a320/glTF2/A320.glb",
+   "flightgear": "https://github.com/FGMEMBERS/A320-family @0b928542",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
+   "texture_layout": "as the old file: the liveries of <key> fit"
+  },
+  "a321-2.sfom": {
+   "of": "Airbus A321",
+   "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a321.sfom, unchanged",
+   "bytes": 447262,
+   "sha256": "d29d291e932242a3f1e0e458cc0cb4b0c7cad83d29f8d53e16e8f3a7fb4b9fe1",
+   "triangles": 29680,
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a320/glTF2/A321.glb",
+   "flightgear": "https://github.com/FGMEMBERS/A320-family @0b928542",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
+   "texture_layout": "as the old file: the liveries of <key> fit"
+  },
+  "a333-2.sfom": {
+   "of": "Airbus A330-300",
+   "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a333.sfom, unchanged",
+   "bytes": 728811,
+   "sha256": "79e5eaab9db110399a3047f29311339f9bb4340555a0a376277026fc34b095b7",
+   "triangles": 30578,
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a333/glTF2/A333.glb",
+   "flightgear": "https://github.com/FGMEMBERS/A330-300 @7d930769",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
+   "texture_layout": "as the old file: the liveries of <key> fit"
+  },
+  "a359-2.sfom": {
+   "of": "Airbus A350-900",
+   "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a359.sfom, unchanged",
+   "bytes": 1596081,
+   "sha256": "a83ea2ed3c73712db68bd7f30615561e917e3ea1cccdf3e963735b74e6791bf8",
+   "triangles": 59160,
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), a350/glTF2/A350.glb",
+   "flightgear": "https://github.com/FGMEMBERS/A350XWB @407f422a",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
+   "texture_layout": "as the old file: the liveries of <key> fit"
+  },
+  "b738-2.sfom": {
+   "of": "Boeing 737-800",
+   "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/b738.sfom, unchanged",
+   "bytes": 630685,
+   "sha256": "fa535dc8996a8aecc9309b56c6b84e856915b334c9e30f52f20e2b0063bebbb1",
+   "triangles": 41491,
+   "source": "FGMEMBERS/737-800 (FlightGear)",
+   "flightgear": "https://github.com/FGMEMBERS/737-800 @9126249",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
+   "texture_layout": "as the old file: the liveries of <key> fit"
+  },
+  "b788-2.sfom": {
+   "of": "Boeing 787-8",
+   "copy_of": "sfo3d@c52ed560 (branch wf/scene) data/models/b788.sfom, unchanged",
+   "bytes": 1197257,
+   "sha256": "19ab514faec47701b123b1b2be1fe7c3a88ce88fc0a4bc4a33685505209f3d40",
+   "triangles": 119607,
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), b788/glTF2/B788.glb",
+   "flightgear": "https://github.com/FGMEMBERS/787-8 @c0f1f92f",
+   "licence": "GPL-2.0-or-later",
+   "made_by": "tools/models/hero_787.py of sfo3d (new engines, pylons, wing tips, fairings, texture layout)",
+   "texture_layout": "new: its liveries are data/liveries/<CODE>/b788-2@<type>-*.webp"
+  }
+ }
+}
