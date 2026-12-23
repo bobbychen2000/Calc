@@ -35,15 +35,18 @@ function glassMaterial() {
   return m;
 }
 function insideMaterial() {
-  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide }), a = attribute('deckA', 'vec4'), b = attribute('deckB', 'vec2'), cabin = ou('fusB', new THREE.Vector4()).w, up = attribute('normal', 'vec3').y;
+  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide }), a = attribute('deckA', 'vec4'), b = attribute('deckB', 'vec3'), cabin = ou('fusB', new THREE.Vector4()).w, up = attribute('normal', 'vec3').y;
   m.colorNode = vec4(a.xyz, 1.0); m.roughnessNode = a.w; m.metalnessNode = b.x; m.aoNode = b.y; m.normalNode = facingNormalView();
-  m.emissiveNode = mix(attribute('deckDay', 'vec3'), attribute('deckNight', 'vec3').add(a.xyz.mul(vec3(1.0, 0.86, 0.66)).mul(up.mul(0.4).add(0.6)).mul(DOME)), cabin).mul(lampK).add(a.xyz.mul(ou('deckSun', new THREE.Vector3())).mul(1 / Math.PI));   // (the dome light comes from above)
+  // b.z: how much of the light that is thrown about in here reaches the corner: 1 = as everywhere, more on the faces above the white shirts, 0 on the screws outside. The dome light comes from above
+  m.emissiveNode = mix(attribute('deckDay', 'vec3'), attribute('deckNight', 'vec3').add(a.xyz.mul(vec3(1.0, 0.86, 0.66)).mul(up.mul(0.4).add(0.6)).mul(DOME).mul(TSL.min(b.z, 1.0))), cabin).mul(lampK).add(a.xyz.mul(ou('deckSun', new THREE.Vector3())).mul(b.z.mul(1 / Math.PI)));
+  m.receivedShadowPositionNode = TSL.positionWorld.add(TSL.normalWorldGeometry.mul(0.015));       // shadows are looked up 1.5 cm over the surface: the folds of a sleeve are smaller than the texels of the shadow map (a weave of dots otherwise)
+  m.shadowTaps = 16;      // the light that falls in through a window is all soft edge (js/three/engine.js pcfTemporal)
   return m;
 }
 const insideGeometry = (D) => {
-  const n = D.mat.length, A = new Float32Array(n * 4), B = new Float32Array(n * 2), E = new Float32Array(n * 3), N = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const q = DECK_MATS[D.mat[i]]; A.set(q.rgb, i * 4); A[i * 4 + 3] = q.rough; B[i * 2] = q.metal; B[i * 2 + 1] = D.amb[i]; E.set(q.day, i * 3); N.set(q.night, i * 3); }
-  return shape(D, { deckA: [A, 4], deckB: [B, 2], deckDay: [E, 3], deckNight: [N, 3] });
+  const n = D.mat.length, A = new Float32Array(n * 4), B = new Float32Array(n * 3), E = new Float32Array(n * 3), N = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const q = DECK_MATS[D.mat[i]]; A.set(q.rgb, i * 4); A[i * 4 + 3] = q.rough; B[i * 3] = q.metal; B[i * 3 + 1] = D.amb[i]; B[i * 3 + 2] = D.lit ? D.lit[i] : 1; E.set(q.day, i * 3); N.set(q.night, i * 3); }
+  return shape(D, { deckA: [A, 4], deckB: [B, 3], deckDay: [E, 3], deckNight: [N, 3] });
 };
 const shape = (D, more = {}) => { const g = new THREE.BufferGeometry(); for (const [k, [a, s]] of Object.entries({ position: [D.pos, 3], normal: [D.nrm, 3], ...more })) g.setAttribute(k, new THREE.BufferAttribute(a, s)); g.setIndex(new THREE.BufferAttribute(D.idx, 1)); g.computeBoundingSphere(); return g; };
 

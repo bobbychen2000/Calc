@@ -1,12 +1,12 @@
 // The model's own nose brought onto the maker's outline before js/aircraft/flightdeck.js cuts the windows into it: crown line, keel line and half breadth by
-// station (table: spec.line). The .sfom files are 4 to 14 cm off there (777: chin too deep, with a corner; nose too wide), and their lower nose is made of
+// station (table: spec.line). The 777s' .sfom files are up to 14 cm off there (chin too deep, with a corner; nose up to 9 cm too wide), and their lower nose is made of
 // triangles a metre long: an outline of straight pieces.
 //
-//   refineSkin   long edges of the hull ahead of `L.to` and outside the box of the new skin are halved until they are short enough for the bend at their place. A new
+//   refineSkin   long edges of the hull at the nose and below the new skin are halved until they are short enough for the bend at their place. A new
 //                corner lies on the curve through both ends that is square to their normals (the middle of the edge of a PN triangle), so the skin gets rounder; across a
 //                crease or a free edge it lies on the straight line. Both neighbours halve the same edge at the same place: no cracks. Paint (uv) follows linearly.
 //   shapeNose    does that, measures crown, keel and half breadth of that skin at the stations of the table and moves every corner by the difference: above the widest place up or
-//                down near the crown only, below it by scaling towards the keel; sideways from the sills of the windows down. `fade`: where each correction ends.
+//                down near the crown only, below it by scaling towards the keel; sideways from the sills of the windows down. `full` makes the sections fuller than ellipses between keel and side. `fade`: where each correction ends.
 //
 // Only corners of the fuselage ahead of the last station move (gear, wheels, doors of the gear bay: zone 3, stay). uv stays: the paint moves with the skin.
 // Pure arithmetic, no WebGL; the same model gives the same result.
@@ -65,13 +65,16 @@ export function mover(L, own) {
   const X = L.x.map(Math.sqrt), fade = ([a, b], x) => 1 - smooth((x - a) / (b - a)), line = [L.crown, L.keel, L.half];
   // (a station without skin at the crown, where the model's window glass is, takes the difference of its neighbours)
   const E = line.map((q, k) => { const d = own.map((o, i) => (Math.abs(o[k] - q[i]) < 0.25 ? o[k] - q[i] : null)); return d.map((v, i) => { if (v !== null) return v; let a = i, b = i; while (a >= 0 && d[a] === null) a--; while (b < d.length && d[b] === null) b++; return a < 0 ? d[b] || 0 : b >= d.length ? d[a] : d[a] + (d[b] - d[a]) * (X[i] - X[a]) / (X[b] - X[a]); }); });
-  const D = E.map((d, k) => d.map((v, i) => v * fade(L.fade[k], L.x[i]))), S = D.map(d => spline(X, d)), O = E.map((d, k) => d.map((v, i) => v + line[k][i])), SO = O.map(o => spline(X, o)), SM = spline(X, L.mid), end = L.x[L.x.length - 1];
+  const D = E.map((d, k) => d.map((v, i) => v * fade(L.fade[k], L.x[i]))), S = D.map(d => spline(X, d)), O = E.map((d, k) => d.map((v, i) => v + line[k][i])), SO = O.map(o => spline(X, o)), SM = spline(X, L.mid), end = L.x[L.x.length - 1], F = L.full, FX = F && F.x.map(Math.sqrt), FS = F && spline(FX, F.b);
   const val = (A, B, u) => at(X, A, B, u);
   return (p) => {
     const x = -p[0]; if (x <= -1e-3 || x >= end) return p; const u = Math.max(X[0], Math.sqrt(Math.max(0, x))), dc = val(D[0], S[0], u), dk = val(D[1], S[1], u), dh = val(D[2], S[2], u), m = val(L.mid, SM, u), y = p[1] - m, a = Math.atan2(Math.abs(p[2]), y) / RAD;
     const h = val(O[2], SO[2], u), k = val(O[1], SO[1], u), c = val(O[0], SO[0], u), tip = 1 - smooth((x - 0.25) / 0.45), a0 = 40 + 22 * smooth((x - 1.2) / 0.8), wide = smooth((a - a0) / (90 - a0)), crown = 1 - smooth((a - L.top[0]) / (L.top[1] + 22 * smooth((x - 1.6) / 2) - L.top[0]));
-    const v = y >= 0 ? p[1] - dc * crown : m + y * (m - (k - dk)) / Math.max(1e-3, m - k), w = p[2] * (1 - dh / h * (wide + (1 - wide) * tip));
-    return [p[0], tip ? v + (k - dk + (p[1] - k) * (c - dc - k + dk) / (c - k) - v) * tip : v, w];           // (the tip: every section stretched as a whole)
+    let v = y >= 0 ? p[1] - dc * crown : m + y * (m - (k - dk)) / Math.max(1e-3, m - k), w = p[2] * (1 - dh / h * (wide + (1 - wide) * tip));       // (the tip: every section stretched as a whole)
+    if (tip) v += (k - dk + (p[1] - k) * (c - dc - k + dk) / (c - k) - v) * tip;
+    // fuller between keel and side than an ellipse; not beside the bay of the nose gear, whose walls and doors stay
+    if (y < 0 && F) { const b = x < F.x[F.x.length - 1] ? Math.max(0, at(FX, F.b, FS, u)) : 0, H = h - dh, V = m - (k - dk), f = Math.atan2(Math.abs(w) / H, (m - v) / V), g = 1 + b * Math.sin(2 * f) ** 2 * (1 - smooth((x - 4.6) / 0.5) * (1 - smooth((Math.abs(p[2]) - 0.55) / 0.5))); v = m + (v - m) * g; w *= g; }
+    return [p[0], v, w];
   };
 }
 /** moves the corners of M (metres = units x s) by f, with their normals; keep(i) = corner i stays */

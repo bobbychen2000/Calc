@@ -53,6 +53,7 @@ export const DECK_MATS = [
   { name: 'panel, warm grey', rgb: [0.105, 0.092, 0.078], rough: 0.60, metal: 0 },
   { name: 'seat cover, dark', rgb: [0.070, 0.066, 0.064], rough: 0.90, metal: 0 },
   { name: 'keys, unlit', rgb: [0.16, 0.16, 0.15], rough: 0.60, metal: 0 },
+  { name: 'joint in the skin', rgb: [0.10, 0.10, 0.10], rough: 0.80, metal: 0 },
 ].map((m) => ({ day: [0, 0, 0], night: [0, 0, 0], ...m }));
 const [LINING, FLOOR, GLARE, PANEL, BEZEL, DISP, KEYS, SEAT, COVER, METAL, DARK, BELT, VISOR, SHIRT, CLOTH, TROUSERS, SKIN_A, SKIN_B, HAIR, HEADSET, WALL, SKY, GROUND, LINES, GREY, WARM, COVER_DARK, KEYS_OFF] = DECK_MATS.keys();
 
