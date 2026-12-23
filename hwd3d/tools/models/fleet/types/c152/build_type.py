@@ -1,5 +1,5 @@
 """
-Cessna 152: the calls that turn params.py into parts (package T1B).  Shared with types/c172 and types/c182: small tools, fuselage lines, pods.  Its own: the two-seat cabin with a rear window that wraps round
+Cessna 152: the calls that turn params.py into parts.  Shared with types/c172 and types/c182: small tools, fuselage lines, pods.  Its own: the two-seat cabin with a rear window that wraps round
 it and two windows in the roof, one side window a side, the smaller wing whose inner end stands over the narrowing cabin, the lamps and the air filter in the cowl's nose, bare wheels on tubular legs, the angular
 dorsal strip.
 
@@ -47,7 +47,7 @@ def make_body(P, ctx):
     ctx.body = b
     ws, win = openings(P, b)
     cut = b.skin([ws, *win], x0=P.power.cowl_end, around=AROUND)
-    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(cone_end(b), "livery_side")
+    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(cone_end(b), "vent_dark")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut["windshield"]))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut[o.name]).repainted(**({"lining": "strip_grey"} if i > 1 else {})) for i, o in enumerate(win)))
     rim = new_part("details_reveals", detail=True)                                           # all but the door windows: their reveals follow tight curves
@@ -214,7 +214,7 @@ def fine_foot(front=0.055, step=0.0025, rows=0.008):
 
 
 def cone_end(b, bulge=0.0035):
-    """The rear end of the tail cone ahead of the rudder's foot, in the colour of the cone: a flat wall whose middle stands out by `bulge`, so that the slot there is narrower than at its edges.  -> Mesh"""
+    """The rear end of the tail cone ahead of the rudder's foot, one plain dark grey: a flat wall whose middle stands out by `bulge`, so that the slot there is narrower than at its edges.  -> Mesh"""
     m = b.cap(1)
     V, N = m.V.copy(), np.tile(A([1.0, 0, 0]), (m.nv, 1))
     keep = Mesh(V, m.F, N)
