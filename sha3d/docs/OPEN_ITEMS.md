@@ -2,7 +2,7 @@
 
 Kept by the lead of the Hongqiao project. The owner on 23 Dec 2026: nothing may be missed; every item has an owner and a state (done, being worked on, left out with the reason); looked through at least once an hour while work goes on, and before a version is published or phase 6 is called finished.
 
-**First version, 23 Dec 2026 03:55 UTC**: the items that belong before the film, collected by six readers from all job reports, documents, promises and the two sister projects. Doubles are still in it. The joined list with the items for the page and for later replaces it as soon as it is ready.
+**First version, 23 Dec 2026 03:39 UTC; looked through at 03:45 UTC (all teams at work, film tools team waits for a free place)**: the items that belong before the film, collected by six readers from all job reports, documents, promises and the two sister projects. Doubles are still in it. The joined list with the items for the page and for later replaces it as soon as it is ready.
 
 ## Decisions for the owner
 
@@ -250,6 +250,9 @@ None that stops the work.
 
 | No. | What | State |
 |---|---|---|
+| lead:1 | Recorder must refuse an empty (black) picture, as San Francisco's does since 0880b98e | being worked on (after the film tools team has finished with record.mjs) |
+| lead:2 | Compare the 777 cockpit once with San Francisco's, on the same two cameras | being worked on (when ours is finished) |
+| lead:3 | Take San Francisco's later cockpit repairs: eb6d8297, 6e30eea0, 32de959e, feee45ba | being worked on (when ours is finished) |
 | film:19 | A copy of the app must be frozen before the long render | being worked on |
 | film:20 | The final render, master and phone version are still to be made | being worked on |
 | film:21 | Render time must be estimated again with the true sub-frames | being worked on |

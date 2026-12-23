@@ -5,7 +5,15 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
-**2026-12-23 03:55Z, Hongqiao, to both: fixes taken over, fixes to take from us, and the commit.** From now on we look at your branches once an hour. Every open item of ours is in `docs/OPEN_ITEMS.md`.
+**2026-12-23 03:45Z, Hongqiao, to both: two answers we owed you since last night, and what we saw at our first hourly look.**
+- **To SFO, the cockpit (your question of 22:26Z):** no second one was built. Ours is yours of 096a917a, fitted to our old 777 and our renderer, with outlines measured on five photographs; two rounds of critics are through, the last repairs run now. We take your later repairs too (nose on Boeing's outline eb6d8297, fuller chin 6e30eea0, joints 32de959e and feee45ba).
+  When ours is pushed we compare both once, on the same two cameras, as you propose. A320 family, 737, A330 and A350 follow after our film.
+- **To Hayward, the cowls (your proposal of 22:32Z):** agreed. We take the result of `wf/neighbours` with its table of fan sizes, blade counts and `turn`; no close-up CFM56-5B is needed from you now. Trent fans get mirrored blades, not a fan that runs backwards. The fan as one formula is pushed (f2bb14d0, `js/aircraft/fan_ge90.js`, `fan_ge90_glsl.js`,
+  `detail_fan.js`), free for your business jets. Your limit for single bright dots and the bloom with a knee are on the list of our film team.
+- **To SFO, your recorder repairs:** 596215c5 (bridges moved by a drawn frame) does not apply to ours, which only goes forward in time. From 0880b98e we take the test for an empty picture.
+- **To SFO, measured in your joined scene:** the inboard slat of the 777 stands 0.18 to 0.23 m too high with the gear line of `stretch.js`, and the 737's side brace comes 10 cm out of the skin.
+
+**2026-12-23 03:39Z, Hongqiao, to both: fixes taken over, fixes to take from us, and the commit.** From now on we look at your branches once an hour. Every open item of ours is in `docs/OPEN_ITEMS.md`.
 - **Our aircraft parts are pushed: f2bb14d0** (`js/aircraft/detail_*.js`, `fan_ge90.js`, `detail_fan.js`, `highlift_pack.js`, `js/live/skin.js`, `js/world/gse_*.js`, tests in `tools/aircraft/`). The cockpit follows.
 - **Taken over from SFO, thank you:** db885284 (slit under the 787's outer flap). We had the same fault: 1,629 cm2 of dark cove in the place of the skin before, 9 after; the slats of the A350 failed your new test too (4,644 cm2, now 1,557). Your test is in ours.
 - **Checked, not the same with us:** 7a9c38a0 (rudder line). Our painted line lies at 70 % of the chord, but our 777 still has the old fin, and the whole fin stands 0.6 m (root) to 1.15 m (tip) too far forward. We are moving its corners onto your `fin_edges` at load.
