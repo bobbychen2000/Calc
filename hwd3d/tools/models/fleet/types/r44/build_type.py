@@ -913,7 +913,17 @@ def bench_seat(p, w, back_h, base, L):
     return b.take(seat_back(p + [L - 0.02, 0, base + 0.065], 0.98 * w, back_h, 9.0))
 
 
-def belt(b, p, s, w, back_h, base, anchor):
+def belt(p, s, w, back_h, base):
+    """Three-point belt lying on an empty seat: from the outboard shoulder down to the inboard hip, and across the lap.  -> Bag"""
+    from lib.interior import _strap
+    x, y, z = p
+    top, hip, out = [x + 0.625, y + s * 0.42 * w, z + base + back_h + 0.10], [x + 0.36, y - s * 0.40 * w, z + base + 0.14], [x + 0.36, y + s * 0.44 * w, z + base + 0.14]
+    P1 = details.smooth_path([top, [x + 0.530, y + s * 0.26 * w, z + base + 0.80 * back_h], [x + 0.445, y - s * 0.04 * w, z + base + 0.42 * back_h], [x + 0.385, y - s * 0.30 * w, z + base + 0.21], hip], 5)
+    P2 = details.smooth_path([hip, [x + 0.24, y - s * 0.10 * w, z + base + 0.148], [x + 0.24, y + s * 0.20 * w, z + base + 0.148], out], 5)
+    return Bag([(_strap(P1, 0.045, (0.35, s * 0.8, 0.45)), "harness"), (_strap(P2, 0.045, (1.0, 0, 0), (0, 0, 1.0)), "harness"), (rbox(hip, (0.05, 0.035, 0.06), 0.008, None, 1), "steel_dark")])
+
+
+def wall_belt(b, p, s, w, back_h, base, anchor):
     """Three-point belt lying on an empty seat: from its fitting on the cabin wall, anchor = (x, z), over the outboard shoulder down to the inboard hip, and across the lap.  -> Bag"""
     from lib.interior import _strap
     x, y, z = p
@@ -969,7 +979,7 @@ def make_cabin(P, ctx, b, panes):
     for s in (-1, 1):
         for part, (x, y), back, at in ((ck, q.front, h, q.belts[0]), (st, q.rear, 0.96 * h, q.belts[1])):
             part.take(bench_seat((x, s * float(y), z), w, back, base, 0.47))
-            part.take(belt(b, (x, s * float(y), z), s, w, back, base, F(at)))
+            part.take(wall_belt(b, (x, s * float(y), z), s, w, back, base, F(at)))
     # the console between the front seats with the instrument pod on it: its dark shell is what the windshield shows
     x0, x1, hw = F(q.console)
     ck.add(rbox([0.5 * (x0 + x1), 0, z + 0.07], (x1 - x0, 2 * hw, 0.16), 0.04, None, 2), "panel_dark")
