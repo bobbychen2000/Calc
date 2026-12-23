@@ -212,6 +212,10 @@ def hatch(b, x0, x1, y, z, r, side, w=0.004):
     c = [(xs[i], top[i]) for i in k] + [(xs[i], low[i]) for i in k[::-1]]
     n = len(k)
     o = Outline.poly(c, [r if i in (0, n - 1, n, 2 * n - 1) else 0.0 for i in range(2 * n)]).pts
+    o = np.vstack([o, o[:1]])
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]
+    v = np.union1d(l, np.arange(0, l[-1], 0.02))[:-1]                                             # round the section the straight sides follow the curve of the hull
+    o = np.stack([np.interp(v, l, o[:, i]) for i in (0, 1)], 1)
     q_ = RectBivariateSpline(xs, t, q)
     lo, hi = np.zeros(len(o)), np.full(len(o), 0.5)
     for _ in range(40):                                                                          # back from the distance to the section's parameter

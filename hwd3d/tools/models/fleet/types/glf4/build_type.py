@@ -472,9 +472,9 @@ def twin_tyres(part, axle, twin, d, w, rim, n, grooves):
             if mt == "tire":                                                                      # (both walls, the inboard one first; every second row of the round is enough)
                 h = m.nv // 2 if hasattr(m, "nv") else len(m.V) // 2
                 for V, N in ((m.V[:h], m.N[:h]), (m.V[h:], m.N[h:])):
-                    c = 6 if fast() else 11
+                    c = 7 if fast() else 11
                     V, N = V.reshape(c, -1, 3), N.reshape(c, -1, 3)
-                    k = [0, 2, 3, 5] if fast() else [0, 2, 4, 5, 7, 10]
+                    k = [0, 2, 3, 6] if fast() else [0, 2, 4, 5, 7, 10]
                     k = k if np.ptp(V[0][:, 2]) < np.ptp(V[-1][:, 2]) else [c - 1 - i for i in k[::-1]]
                     part.add(details._grid(V[k], N[k]), mt)
             if mt == "tire_tread":
@@ -499,11 +499,13 @@ def make_gear(P, ctx, b, W):
     holes = dict(holes=int(q.wheel_holes), style="split", material="gear_leg")
     leg = gear.main_leg("oleo", T, ax, dm, wm, float(q.rim_main), twin=float(q.twin), r=float(q.leg_r), r_piston=0.045, stroke_shown=0.17, span=0.14, n=48, bolts=0, hub_r=0.085, cap=(0.060, 0.024), **holes)
     twin_tyres(leg, ax, q.twin, dm, wm, q.rim_main, 44, (-0.29, -0.10, 0.10, 0.29))
-    # side brace: in the plane in which the leg swings, from the hull's side to the leg
-    into, back, down, l1, l2 = (float(v) for v in q.brace)
+    # side brace: in a plane ahead of the leg, so that the leg swings past it, from the body to a pin on the leg
+    into, up, down, l1, l2, off = (float(v) for v in q.brace)
     d = details.u1(ax - T)
     h = np.cross(d, axis) * (1.0 if np.cross(d, axis)[1] < 0 else -1.0)
-    br = gear.brace("main_R", "gear_main_R", T + into * h - back * d, T + down * d, l1, l2, axis, (0, 1.0, 0.3), r=0.022)            # its knee swings out: folded it lies flat in the wing
+    fore = axis if axis[0] < 0 else -axis
+    leg.add(gear.rod(T + down * d, T + down * d + (off + 0.045) * fore, 0.017, n=18), "gear_leg").add(gear.rod(T + down * d + 0.05 * fore, T + down * d + (off - 0.042) * fore, 0.032, n=18), "gear_leg")
+    br = gear.brace("main_R", "gear_main_R", T + into * h - up * d + off * fore, T + down * d + off * fore, l1, l2, axis, (0, 0.93, -0.366), r=0.022)   # its knee swings out and down: folded it lies beside the leg
     main = gear.retract_leg("gear_main_R", T, axis, ang, leg, braces=[br])
     dn, wn = float(q.tyre_nose), float(q.width_nose)
     na = A([q.nose, 0.0, q.axle_nose], float)
@@ -522,19 +524,23 @@ def make_gear(P, ctx, b, W):
     for name, x0, x1, h0, h1, seq in (("nose_front_R", half[1, 0] + 0.006, xs - 0.004, half[1, 1], half[2, 1], "transit"), ("nose_R", xs + 0.014, half[4, 0] - 0.006, half[3, 1], half[4, 1], "down")):
         y = lambda x: h0 + (h1 - h0) * (x - x0) / (x1 - x0) - 0.006                                # the outer edge, on which the door hangs
         o = Outline.poly([(x0, 0.005), (x1, 0.005), (x1, y(x1)), (x0, y(x0))], (0.0, 0.0, 0.012, 0.012))
-        doors.append(gear.gear_door(name, b, o, [A([*b.on_belly(v, y(v) - 0.002)[0]]) for v in (x0 + 0.05, x1 - 0.05)], float(q.nose_door_open), seq=seq, t=0.012))
+        doors.append(gear.gear_door(name, b, o, [A([*b.on_belly(v, y(v) - 0.012)[0]]) for v in (x0 + 0.05, x1 - 0.05)], float(q.nose_door_open), seq=seq, t=0.012))
         doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.012))
     o = Outline(wheel.mid + (wheel.pts - wheel.mid) * [0.990, 0.990])                             # inner main door: hinged beside the centre line, shut while the leg is down
     doors.append(gear.gear_door("main_R", W.belly, o, [W.belly.P(A([[v, 0.060]]))[0] for v in (13.45, 14.10)], -float(q.door_open), seq="transit", t=0.018))
     doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.018))
     o = Outline(trough.mid + (trough.pts - trough.mid) * [0.988, 0.988])                           # the leg's door: hinged along its outer edge, hangs beside the leg while that is down
-    y = float(o.hi[1]) - 0.008
+    y = float(o.hi[1]) - 0.012
     doors.append(gear.gear_door("main_leg_R", W.belly, o, [W.belly.P(A([[v, y]]))[0] for v in (float(o.hi[0]) - 0.50, float(o.hi[0]) - 0.08)], float(q.leg_door_open), seq="down", t=0.018))
     doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.018))
     parts = J.fine_gear(gear.turning(main + nose), drum=0.104 * wm)
     for p in parts:                                                                               # white wheels
         if p.id.startswith("wheel_"):
             p.meshes[:] = [(m, "gear_leg" if mt == "wheel" else mt) for m, mt in p.meshes]
+        if p.id.startswith("wheel_main"):                                                         # the drum behind the web of a wheel ends behind it (in front it shone through the rim as a broken ring)
+            for m in (m for m, mt in p.meshes if mt == "wheel_main" and np.ptp(m.V[:, 1]) > 0.1 * wm):
+                y = ax[1] + 0.5 * float(q.twin) * np.sign(m.V[:, 1].mean() - ax[1])
+                m.V[:, 1] = y + np.clip(m.V[:, 1] - y, -0.150 * wm, 0.150 * wm)
     posed = both(att.pose(doors))
     return both(parts) + plain_legs(P, T, ax, top, na) + coarse.mid_parts([(d.id, coarse.mid_door(d)) for d in posed]), posed, dict(ax=ax, na=na, T=T, top=top, doors=doors)
 

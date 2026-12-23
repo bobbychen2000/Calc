@@ -1,3 +1,23 @@
+// The tone curve below (RRTAndODTFit and its two matrices) is the fit of the ACES transforms by Stephen Hill (@self_shadow), as published in
+// BakingLab by MJP and David Neubelt (BakingLab/ACES.hlsl), under the MIT License:
+// Copyright (c) 2016 MJP
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of
+// this software and associated documentation files (the "Software"), to deal in
+// the Software without restriction, including without limitation the rights to
+// use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+// the Software, and to permit persons to whom the Software is furnished to do so,
+// subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+// FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+// COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+// IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+// CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 // Forked from sfo3d/js/shaders/post.js @ a967f9b. Kept: motion blur, bloom down/up, final grade (ACES). Changed: the edge chromatic aberration is scaled by uCA (post.ca, js/renderer.js; default 0 = off since OD4 iteration 2, docs/phase3_models.md section 15.6); bloom knee (uKnee: DOWN_FS weights each first-pass tap by v^2 / (v^2 + K^2), FINAL_FS gives the left-out share of a uniform field back as the pixel's gain; OD4 iteration 3, section 15.7). Dropped: nothing.
 export const POST_VS = `
 layout(location=0) in vec3 aPos; out vec2 vUV;

@@ -1,8 +1,7 @@
-"""Livery layouts of the C152 (152): package L's draft for types/c152/layouts.py, pure data in the form of lib/livery.py.
-Own designs of this project [inf: design values, drawn and judged on stand-in outlines]; no factory scheme, operator livery, lettering or number.
+"""Livery layouts of the C152 (152): pure data in the form of lib/livery.py.
+Own designs of this project [inf: design values, judged on the finished model]; no factory scheme, operator livery, lettering or number.
 Points are inches in LEVEL axes, FS 0 = lower front face of the firewall, positive aft; WL 0 = main-tyre contact with the airframe level;
-X0, Z0 (m) shift them to the builder's own datum.  Meant for: fuselage, fin, nose fork and main legs in livery_side, wings, tailplane and struts in livery_plan, spinner in slot_accent.
-Check again on the real model: gap between the top line and the window sill and the fin's leading edge."""
+X0, Z0 (m) shift them to the builder's own datum.  Meant for: fuselage, fin, nose fork and main legs in livery_side, wings, tailplane and struts in livery_plan, spinner in slot_accent."""
 # each band is painted over the one before it: two bands that only touch would leave a hairline of the base colour between them
 from lib.livery import Curve, Layer, Layout, Zone
 
