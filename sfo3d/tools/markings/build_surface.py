@@ -81,11 +81,12 @@ def app_masks(g, G):
     for e in G['ends']: g.fill(pave, [e['rect']], st=True)
     green = z()
     for p in PT['polys']: g.fill(green, p)
+    late = z(); [g.fill(late, p) for p, src in zip(PT['polys'], PT['src']) if src.startswith('inferred')]
     conc = apron | pathc
     for p, c in zip(PV['polys'], PV['conc']):
         g.fill(pave, p)
         if c: g.fill(conc, p)
-    return dict(pave=pave | path | road | green, conc=conc, green=green, road=road, path=path, apron=apron, tw=tw, terminal=term > 0)
+    return dict(pave=pave | path | road | green, conc=conc, green=green, road=road, path=path, apron=apron, tw=tw, late=late > 0, terminal=term > 0)
 
 
 UNPAVED, DARK, CONC, GREEN, LIGHT = 0, 1, 2, 3, 4
@@ -112,7 +113,15 @@ def kinds(g, G, M, I, mk):
     # holes and islands of a few square metres
     for v in (1, 0):
         n, lb, st, _ = cv2.connectedComponentsWithStats((p == bool(v)).astype(np.uint8), connectivity=4); small = st[:, cv2.CC_STAT_AREA] * H * H < 60; small[0] = False; p[small[lb]] = not v; del lb
-    green = _open(_close(((M['green'] > 0) | gp) & field & ~M['terminal'] & (M['road'] == 0), 1.8), 1.4) & ~soil; n, lb, st, _ = cv2.connectedComponentsWithStats(green.astype(np.uint8), connectivity=4); small = st[:, cv2.CC_STAT_AREA] * H * H < 40; small[0] = False; green[small[lb]] = False; del lb; p |= green | bar
+    # green paint lies beside the taxiways and runways, never under a centre line: what NAIP alone shows elsewhere is the Bay, a roof or an aircraft (blue, or its shadow)
+    line, new = np.zeros((NH, NW), np.uint8), np.zeros((NH, NW), np.uint8); late = set(load('sfo_details.json')['osmBase']['updates']['added'])
+    for e in mk['centre']:
+        g.line(line, e['pts'], 0.5)
+        if e['obs'] < 0.05 and late & set(e.get('osm') or []): g.line(new, e['pts'], 23.0)      # built after the picture: 75 ft of pavement across what was painted before
+    dl = dist(line == 0); by = dl < 45
+    for r in G['RWY']: q = [[r['a0'] - 150, r['c'] - 90], [r['a1'] + 150, r['c'] - 90], [r['a1'] + 150, r['c'] + 90], [r['a0'] - 150, r['c'] + 90]]; k = np.zeros((NH, NW), np.uint8); g.fill(k, [q if r['axis'] == 0 else [p[::-1] for p in q]], st=True); by |= k > 0
+    green = _open(_close(((M['green'] > 0) | gp & by) & field & ~M['terminal'] & (M['road'] == 0), 1.8), 1.4) & ~soil & (new == 0); n, lb, st, _ = cv2.connectedComponentsWithStats(green.astype(np.uint8), connectivity=4)
+    num = lambda m: np.bincount(lb[m], minlength=n); out = (st[:, cv2.CC_STAT_AREA] * H * H < 40) | (num(green & (dl < 2.5)) > 8) & (num(green & (M['green'] > 0)) < 0.05 * st[:, cv2.CC_STAT_AREA]); out[0] = False; green[out[lb]] = False; del lb, dl; p |= green | bar
     lab = np.full((NH, NW), UNPAVED, np.uint8); conc = M['conc'] > 0; lab[p & ~conc] = DARK; lab[p & conc] = CONC; lab[p & (M['tw'] > 0)] = DARK
     # pavement outside the mapped taxiways and aprons: light or dark as NAIP shows it over some metres
     free = p & (M['tw'] == 0) & (M['apron'] == 0) & (M['road'] == 0); s = 4; v = cv2.resize(L.astype(np.uint8), None, fx=1 / s, fy=1 / s, interpolation=cv2.INTER_AREA); v = cv2.resize(cv2.medianBlur(v, 5), (NW, NH), interpolation=cv2.INTER_LINEAR)
@@ -123,7 +132,18 @@ def kinds(g, G, M, I, mk):
     for e in mk['edge']:
         if e.get('closed'): g.fill(island, [e['pts']])
     lab[(island > 0) & ((lab == CONC) | (lab == DARK) & (v >= 150))] = LIGHT
-    _, near = cv2.distanceTransformWithLabels((bar | (dist(~bar) < 0.6)).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); i, j = np.nonzero(~(bar | (dist(~bar) < 0.6))); src = np.zeros(near.max() + 1, np.uint8); src[near[i, j]] = lab[i, j]; lab[bar] = src[near[bar]]; return lanes(g, lab, M, mk, v, green)
+    _, near = cv2.distanceTransformWithLabels((bar | (dist(~bar) < 0.6)).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); i, j = np.nonzero(~(bar | (dist(~bar) < 0.6))); src = np.zeros(near.max() + 1, np.uint8); src[near[i, j]] = lab[i, j]; lab[bar] = src[near[bar]]; lab = lanes(g, lab, M, mk, v, green)
+    # islands as they are since the picture: the inferred green ground whole, and a green band along the edge of a taxiway that now cuts an island short
+    late = _close(M['late'] | green & (dist(~M['late']) < 15), 9.0) & (dist(~M['late']) < 6) | (dist(new == 0) < 8.3) & (new == 0)
+    lab[late & (cv2.erode(island, np.ones((3, 3), np.uint8)) > 0)] = GREEN
+    for e in mk['edge']:
+        if islet(e): m = np.zeros((NH, NW), np.uint8); g.fill(m, [e['pts']]); m = m > 0; lab[m] = GREEN if green[m].mean() > 0.25 else lab[m]
+    return lab
+
+
+def islet(e):
+    """a painted island of a few metres in the middle of open pavement: no lane ends at it"""
+    p = np.array(e['pts']); q = np.roll(p, 1, 0); return bool(e.get('closed')) and abs((p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]).sum()) / 2 < 400
 
 
 def lanes(g, lab, M, mk, v, green):
@@ -135,7 +155,7 @@ def lanes(g, lab, M, mk, v, green):
     wall = wall > 0; B = np.array(mk['bars'], float); BT = cKDTree(g.st(B[:, :2]))
     for e in mk['edge']:
         q = dense(g.st(np.array(e['pts'])), 0.25)
-        if len(q) < 8: continue
+        if len(q) < 8 or islet(e): continue
         t = np.gradient(q, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-9)[:, None]; n = np.stack([-t[:, 1], t[:, 0]], 1); a, b = T.query(q + n * 3)[0], T.query(q - n * 3)[0]; side = np.where(a < b, 1.0, -1.0); k = 61
         side = np.where(np.convolve(np.pad(side, k // 2, mode='edge'), np.ones(k), 'valid') >= 0, 1.0, -1.0) if len(q) > k else np.full(len(q), 1.0 if side.sum() >= 0 else -1.0); n = n * side[:, None]; far = np.minimum(np.where(a < b, a, b) + 3.5, 32.0)
         R = np.arange(0.3, 32.0, 0.4); X = q[:, None] + n[:, None] * R[None, :, None]; i, j = cell(X); hit = tw[i, j] & (ref[i, j] == DARK) | (R[None] > far[:, None]); stop = np.where(hit.any(1), hit.argmax(1), 0); m = np.arange(len(R))[None] <= stop[:, None]; m &= hit.any(1)[:, None] & ~road[i, j]; lab[i[m], j[m]] = DARK; n0 += int((ref[i[m], j[m]] != DARK).sum())
