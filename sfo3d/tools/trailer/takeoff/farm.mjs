@@ -60,6 +60,9 @@ function count(L, names) { const by = {}; for (const f of names) { const m = /^(
 
 async function main() {
   const B = opt('to'), N = +opt('workers', 1), K = +opt('worker', 0);
+  if (cmd === 'pack' && !process.env.FARM_ANY_MERGE) {              // no film is handed out while a finished fix is missing (../check_merged.py); FARM_ANY_MERGE=1 for trials only
+    try { execFileSync('python3', [path.join(HERE, '../check_merged.py')], { cwd: ROOT, stdio: 'inherit' }); } catch { throw new Error('a finished fix is missing in this version: merge it first'); }
+  }
   if (cmd === 'pack') { const L = setup(false); const F = INPUTS.filter(f => fs.existsSync(path.join(L.out, f))); if (!F.includes('ev.json')) log('no ev.json: every shot needs its own "ev"'); const c = push(`${B}-in`, fetchTip(`${B}-in`), F.map(f => [f, path.join(L.out, f)]), 'Film inputs: probe, exposures, site model'); log(`${B}-in`, c.slice(0, 9), F.join(' ')); return; }
   if (cmd === 'work' && !fs.existsSync(path.join(path.resolve(opt('out')), 'probe.bin'))) { fs.mkdirSync(path.resolve(opt('out')), { recursive: true }); const c = fetchTip(`${B}-in`); if (!c) throw new Error(`no branch ${B}-in: run farm.mjs pack first`); log('inputs:', save(c, path.resolve(opt('out'))), 'files'); }
   const L = setup();

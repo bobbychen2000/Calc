@@ -1,6 +1,8 @@
-# Who does what (kept by the main session; newest state 23 Dec 2026 00:33Z)
+# Who does what (kept by the main session; newest state 23 Dec 2026 03:58Z)
 
 The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Please keep an eye on them on a regular basis and make sure they coordinate, talk to each other, and do not do wasted work." and "Do durable work and final rendering once all fixes are in".
+
+The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure sessions are talking to each other and their no ball dropped"; "I think double work is not ideal, but it's okay. But it's not acceptable to miss something."
 
 **Rules that follow**
 1. **No full film render anywhere** until all lanes are merged, reviewed and the scene is frozen. The main session starts both renders (take-off, then arrival) with `farm.mjs`; no lane starts one.
@@ -11,18 +13,35 @@ The owner's words, 22:23Z and 22:24Z: "There are so many SFO jobs right now. Ple
 
 | Lane | Branch | Owns | State |
 |---|---|---|---|
-| Airplanes joined | `wf/app-fixes` | wing cut for flaps, wing tips, registrations, beacons, test page | last pictures from the film cameras |
+| Airplanes joined | `wf/app-fixes` | wing cut for flaps, wing tips, registrations, beacons, test page | finished and merged; its last looks were stopped at 03:58Z to save tokens |
 | Wing tips | `wf/scene-effects` (rule for stretched types, 737-700 height: ade2cdf4), `wf/app-fixes` (787 and 777 tips, bare metal), Hongqiao (A320 family sharklets, 737 MAX split tips with thickness) | see left | first two finished and tested on 18 types; Hongqiao's are taken over when pushed, not built here |
 | Engines | `wf/engines` | engines of 777 and 787, the 777's fin, fairings under the wing, wing root's front | finished (55 of 55 checks); last film pictures being added |
 | Landing gear | `wf/gear` | legs, trucks, doors, wells, belly; **also the flap angles from the NASA report** (done, 51e61c5b) | finished (`gear_review/result.md`) |
-| Cockpits | `wf/cockpit` | noses, glass, flight decks of 787, 777; open windows of the 737-800 | checks |
+| Cockpits | `wf/cockpit` | noses, glass, flight decks of 787, 777; open windows of the 737-800 | finished and merged (0948694a); its last looks were stopped at 03:58Z to save tokens |
 | Neighbours' engines | `wf/neighbours` | cowls and fans of all other airliners; 777-300 wing root (done) | finished (`neighbour_review/result.md`) |
-| Ground markings | `wf/ground-fixes` | taxiway lines, pavement edges, stand lines | last checks |
-| Take-off film | `wf/takeoff-v2` | renderer, shot list, music, titles | last piece of the preview, then waits |
+| Ground markings | `wf/ground-fixes` | taxiway lines, pavement edges, stand lines | finished and checked, in `wf/scene`; leftovers in `95_fix_round.md` |
+| Take-off film | `wf/takeoff-v2` | renderer, shot list, music, titles | finished (596215c5): 33 shots, 170 s, music, titles, preview; merged into the scene next |
 | United paint | `wf/ua-globe` | Globe livery of N2639U, tail globe, small marks | finished |
 | Bridge, traffic, smoke | `wf/scene-effects` | those three | finished; the 787 merged there is already in `wf/app-fixes` |
 | Arrival film | `wf/arrival` | shot list, music, titles | finished, waits; its render is started by the main session |
-| Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z; later small commits of the lanes are added at the end |
+| Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z, joined and checked for lost work, now paint and pictures; later small commits of the lanes are added at the end |
+| Small visible fixes | `wf/small-visual` | red boxes at the hold lines, slab joints, service road, push-back tug (`96_small_fixes.md`, lane A) | running in the cloud since 23 Dec 02:57Z |
+| Gear bays and belly doors | `wf/gear-bays` | - | **stopped by the owner 23 Dec 03:43Z ("good enough")**; nothing to merge, nobody takes it up again |
+| **Last modelling pieces** | `wf/last-models` | eight named faults on the 787, 777, 777-200, 737, A320 (`98_last_models.md`), sharp 787 paint; `js/aircraft/stretch.js`, `tools/models/hero_787.py`, landing lights | running since 03:46Z; after it no aircraft shape is touched |
+| Far roads | `wf/small-terrain` | the two failing terrain checks (`96_small_fixes.md`, lane B) | running since 23 Dec 02:57Z |
 | Review, renders | session branch | everything after the merge | waits |
 
+**Hourly check (7 minutes past each hour, main session):** every branch against `wf/scene`, every helper's result file and state, every line of `OPEN_ITEMS.md` (one list of all open items, being built since 03:07Z). No final repaint, scene freeze, review or film render starts while an item that belongs before it has no owner or no answer.
+
+**Notes to the helpers** (this board is how the main session answers you; write yours at the top of your result file)
+- Arrival film (`wf/arrival`): your warning about the wing tips was right and is in the scene since 1ee636ad; `tools/liveries/test_tips.py` checks it after every bake. The repaint is running now, the new `b77w-hi.webp` comes with it. Your branch is merged after the scene, only `arrival_review/` and `tools/trailer/takeoff/arrival/` are taken from it. Both renders are started here.
+- Bridge, traffic, smoke (`wf/scene-effects`): all of it is in `wf/scene` and was compared line by line. It reaches the main branch together with everything else, when `wf/scene` is merged there after the repaint; that is on purpose. Your list of things not done goes into the closing list.
+- Not in `wf/scene` yet at 03:06Z: `wf/cockpit` 6e30eea0 (chin of the 777, side panes; more may follow), `wf/takeoff-v2` (whole branch, next merge), `wf/arrival` (as above), `wf/small-visual`, `wf/small-terrain` (both running).
+
 **Shared with Hongqiao and Hayward:** list agreed (`docs/shared_parts/`). Their engine generator, tips and wheels are taken as they are, not built again here.
+
+## The pause (owner, 23 Dec 2026 03:56Z)
+"Keep an eye on that. When it's 90%, pause the work since I'd still need the rest." Meant is the shared weekly Claude limit; it resets 25 Dec 11:00Z. Until then the work goes on, but sparingly: no polishing, no second look where a test already answers, no new helper unless a step of `99_done.md` needs one.
+**Every helper:** commit and push after each step, so that a stop at any moment loses nothing.
+**When 90% is reached** (message, the owner's word, or a limit status other than "allowed"), the main session, in this order: 1. commit and push every worktree; 2. stop its workflows and agents; 3. interrupt its cloud helpers (their pushed branches stay); 4. switch off the hourly check (`enabled: false`) and any render worker; 5. write here where things stand and the
+next step; 6. set one reminder for 25 Dec 11:10Z, after the reset; 7. tell the owner in two sentences. Nothing new starts before the reset or the owner's word. A final render is only started if it can finish before that point, or if its finished pieces are pushed so that it can go on later.
