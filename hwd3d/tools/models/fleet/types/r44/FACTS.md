@@ -8,11 +8,12 @@ Retrieved 2026-12-22.
 - Everything is given in parked axes: x = metres behind the nose tip, y = butt line (+ starboard), z = metres above the ground.
 - How the tables of `params.py` that are tagged inf came about:
   - *control lines* (`lines`: crown, keel and half-breadth of cabin and cowl, tail cone): drawn, not read. Each is a nose arc, a power law with two exponents, that runs level into straight slopes joined by parabolic blends
-    (`profile()` in `params.py`), four to nine numbers a line. The numbers were found by least squares so that the lines lie on the side and plan view of Fig. 16-1 of S3; the greatest distances are 13 mm (crown), 5 mm (keel),
-    11 mm (half-breadth) and 10 mm (tail cone).
+    (`profile()` in `params.py`), four to nine numbers a line. The tail cone is a straight taper with a rounded nose, which lies inside the cabin, and one bump on its sides (`spindle()`). The numbers were found by least
+    squares so that the lines lie on the side and plan view of Fig. 16-1 of S3, then moved to a lattice of 5 mm and half degrees; the greatest distances are about 15 mm.
   - *sections* (`section`): exponents of super-ellipses, chosen for the front view of the same figure at the widest station and by eye on photographs elsewhere.
   - *outlines* (`drawn`: windshield, doors, windows, louvres, raked rear end, mast fairing, roof panel, fins, guard, tail skid): straight sides (a place on a 5 mm lattice and a slope in half degrees) with corner radii; no corner is a point read from the picture. They
-    lie within 15 mm of the side view.
+    lie within 15 mm of the side view. The stabiliser is drawn from the printed 90 in, one chord and two slopes. The nose plate of the landing lamps and the dark gap above the lamps are straight sides laid out by eye on photographs [inf].
+  - *swelling over the roots of the struts*: one long low ridge on the lower corner of the belly, as on S5; it is part of the skin and does not reach the keel line [inf: height and length by eye].
   - *fittings* (`place`): estimated from the maker's views and photographs and rounded to 5 mm.
   - The shape was then compared with a perspective photograph of the maker (S5) through a camera fitted to 19 points of the model: the points come out within about 1 cm for the cabin and 5 cm for the skids [inf].
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
@@ -40,7 +41,8 @@ Retrieved 2026-12-22.
 | Width over the skids | "86 in./2.18 m", S2 p. 1-3; the figure draws them 5 to 8 cm narrower: the printed value is used. Between the tube centres 2.114 m [inf: tube of 70 mm] | obs / inf |
 | Outside of the port skid to the tip of the stabiliser | "90 in./2.28 m", S3 Fig. 16-4: the tip lies 45 in from the centre line on a machine that is centred between them [inf] | obs |
 | Later symmetric stabiliser (not drawn) | "66 in./1.68 m", S3 Fig. 16-1 | obs |
-| Datum | "100 in forward of main rotor centreline", S1 p. 14; the nose is station 8.4 [inf: scaled], so the rotor centre is drawn 2.327 m behind it | obs / inf |
+| Datum | "100 in forward of main rotor centreline", S1 p. 14 | obs |
+| Rotor centre behind the nose | 92 in, 2.337 m [inf: from printed figures alone. 459 in with the rotors turning and 353 in from the nose both end at the tail-rotor guard, so the disc reaches 459 - 353 = 106 in ahead of the nose; 198 in radius less 106 in] | inf |
 
 ## 3. Rotors
 
@@ -52,11 +54,11 @@ Retrieved 2026-12-22.
 | Section | "63-015", U1: symmetric, 15 % thick; drawn with the four-digit thickness form [inf] | obs |
 | Sense | counter-clockwise seen from above: the trim tab of the aft blade is on its port edge, S3 Fig. 16-1 | obs (drawing) |
 | Speed, power on | "404 (101 %) to 408 (102 %) rpm", S1 p. 13; the warm-up setting is 60 to 70 % (S2 p. 4-7), 240 rpm is used for a machine that idles [inf] | obs |
-| Blade paint | upper side: "36 in. white, 36 in. yellow, 36 in. white, 12 in. yellow" out to the tip, yellow inboard of them; lower side black with a 12 in yellow tip, S3 Fig. 28-19 | obs |
+| Blade paint | upper side out to the tip: "36 in., 36 in., 36 in., 12 in.", with paint codes: white, yellow, white, yellow; yellow inboard of them; lower side black with a 12 in yellow tip, S3 Fig. 28-19 | obs |
 | Tail rotor | two blades, "Diameter 58 inches", "Blade Chord 5.1 inches (constant)", no twist, S2 p. 1-4; on the port side (S3 Fig. 16-1) | obs |
-| Tail blade paint | "bands of 3.8 in., tip 4.1 in.", white and black, S3 Fig. 30-6 | obs |
+| Tail blade paint | bands of "3.8 in.", the one at the tip "4.1 in.", white and black, S3 Fig. 30-6 | obs |
 | Tail rotor speed | 5.95 x the main rotor [inf: product of the printed gears "11:57" and "31:27"] | inf |
-| Sense of the tail rotor | clockwise seen from port, as on the other types [inf, low confidence: one parts drawing] | inf |
+| Sense of the tail rotor | clockwise seen from port, as on the other types [inf, medium confidence: one parts drawing, and the bare leading-edge strips on the maker's port photograph: on the aft edge of the upper blade, on the forward edge of the lower one] | inf |
 | Blade travel | "12.5 deg +/- 0.5 deg total travel" collective, S1 p. 14; the model does not move the pitch | obs |
 | At rest | two blades fore and aft (S2 p. 8-7 "Align rotor blades approximately fore and aft"), tips 0.22 m below the hub [inf: maker's broadside picture]; coning in flight 3 deg [inf: chosen] | obs / inf |
 | Mast | drawn upright. The maker's levelling procedure and the slope of the tail cone put it about 3 deg forward on level ground [inf]; the head teeters, and a parked rotor stands level | inf |
@@ -67,8 +69,8 @@ Retrieved 2026-12-22.
 |---|---|---|
 | Two windshield panes with a painted post that widens into a triangle over the landing lamps; screwed-on painted retainers | S4 Fig. 52-13, S5 | obs |
 | Four front-hinged doors, a round lock at the sill, a small vent door low in front in each | S4 Fig. 52-1, 52-7, S5 | obs; places inf |
-| Cooling louvres at the upper rear corners of the cowl, five slats a side; the rear face of the cowl is a closed panel with a hole for the tail pipe low on one side | S3 Fig. 16-1, S4 Fig. 53-5 | obs; port side of the pipe inf |
-| Screened engine air inlet on the starboard side | S2 p. 7-3, S4 Fig. 53-1 | obs; place inf |
+| Cooling louvres at the upper rear corners of the cowl, five slats a side; the rear face of the cowl is a closed panel with a hole for the tail pipe low on one side, a strip of panel below it | S3 Fig. 16-1, S4 Fig. 53-5, S5 | obs; port side and height of the pipe inf |
+| Screened engine air inlet on the starboard side | S2 p. 7-3, S4 Fig. 53-1 | obs; place and size inf |
 | Mast fairing with five short slots high on each side, pitot tube on its front edge | S3 Fig. 16-1, S5 | obs |
 | Fins 0.18 m to starboard of the centre line, on a plate at the gearbox | S3 Fig. 16-1, 16-4, S4 Fig. 53-41 | side obs, offset inf |
 | Which tail | two are flying: the one-sided stabiliser at the fin joint (drawn) and the later symmetric one under the tail cone. The serial number of the change was not found; the earlier one is on every R44 II delivered before it [inf: share of the fleet not sourced] | inf |
@@ -86,7 +88,7 @@ tailcone" [obs; heights and stations inf]. No wing, so no strobes at the sides.
 
 | open | drawn |
 |---|---|
-| Side of the tail pipe | port, low on the rear face, from one parts drawing [inf] |
+| Side of the tail pipe | port, from one parts drawing [inf]; about one pipe diameter of panel below the pipe [inf: maker's side view and photograph] |
 | Interior | four seats, a console with a dark pod of instruments, a T-bar cyclic between the front seats, one collective a seat, pedals; places and sizes by eye from S5 [inf] |
 | Coning angle, chord of the fins, lengths of the antennas | chosen from the views [inf] |
 

@@ -336,7 +336,9 @@ def make_boom(P, ctx, b, C, B, K, G):
     out, small = new_part("boom"), new_part("details_boom", detail=True)
     m = B.skin(step=0.20, around=64, x0=b.x1 - 0.012)["skin"]                                 # it starts just inside the end of the pod: farther in it would stand through the pod's skin
     out.add(m, "livery_side").add(B.cap(1), "livery_side")
-    out.add(b.cap(1), "livery_side")                                                          # the pod's end is closed round the boom: no slit to look into
+    t = np.arange(96) / 96                                                                   # the pod's end is closed round the boom: no slit to look into; the plate stands 1 mm out over the edge of the skin
+    uv = np.stack([np.full(96, b.x1 - 1e-4), t], 1)
+    out.add(planar_cap((b.surf.P(uv) + 0.001 * b.surf.N(uv)) * [0, 1, 1] + [b.x1 + 0.0003, 0, 0], (1.0, 0, 0)), "livery_side")
     k = K.metric(lambda R: np.minimum(np.minimum(B.implicit(R), C.implicit(R)), b.implicit(R)))
     m = K.skin(step=0.20, around=40)["skin"]
     m = cut(K.surf, refine(K.surf, m, [(k, 0.02)], levels=3), lambda R, uv: -(k(R, uv) + 0.004))[0]
@@ -528,7 +530,10 @@ def make_skids(P, ctx, b):
                          material="livery_side", cross_material="livery_side", lugs=(2.55,))
     out.meshes[:] = [(m, mt) for m, mt in out.meshes if np.ptp(m.V[:, 1]) < 1.2]               # (its own cross tubes are arcs of 50 degrees; these end steep)
     for l_ in legs:
-        out.add(tube(np.vstack([l_[::-1] * [1, -1, 1], l_]), cr, None, None), "livery_side")
+        dy = np.linspace(0.16, 0.0, 6)[:-1]                                                  # inside its fairing each leg turns up into the hull: a level tube right across would graze the skin of the belly
+        into = l_[0] + np.stack([0 * dy, -dy, 2.4 * dy * dy], 1)
+        for s in (1, -1):
+            out.add(tube(np.vstack([into, l_]) * [1, s, 1], cr, None, None), "livery_side")
     small = new_part("details_skids", detail=True)
     R44.split_small(out, small, ("metal_dark",))
     tiny = lambda m, mt: mt == "livery_side" and np.ptp(m.V, axis=0).max() < 0.25             # saddles and collars

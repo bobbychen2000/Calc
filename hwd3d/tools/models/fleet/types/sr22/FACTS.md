@@ -5,9 +5,9 @@ height of both are the same in the FAA's aircraft characteristics table; the tur
 row by row in `facts.json`. Retrieved 2026-12-22.
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
-- Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes; *outlines* (`drawn`) are straight sides, slopes, radii, ellipses and one arc, written out in `params.py`; *fittings* (`place`) are single
-  estimated positions. They were chosen, partly by a search, so that the construction lies on the maker's figures; no point of an outline is a point read from a picture. The readings used for that comparison, the drawings and
-  the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
+- Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes, chosen by a search so that they lie on the maker's figures; *outlines* (`drawn`) are straight sides through points of our own choice with
+  slopes in half degrees, radii, ellipses and one arc, written out in `params.py`; the *wing* (`wing_plan`) follows from printed figures; *fittings* (`place`) are single estimated positions. How each was made: section 8.
+  The readings used for comparison, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - Units: metres and degrees in `params.py`; the printed units here. Axes: x = fuselage station and z = water line as the maker counts them.
 
 ## 1. Sources
@@ -30,7 +30,7 @@ row by row in `facts.json`. Retrieved 2026-12-22.
 | Span | "Span 11.67 m (38.3 ft)", C2 p. 13, lights included | obs |
 | Height | "Height 2.71 m (8.90 ft)", C2 p. 13 | obs; the level figure of C3 measures 2.92 m at the same place, so this is the aircraft on its loaded gear [inf] |
 | Wing area | "13.46 m2 (144.90 ft2)", C2 p. 13 | obs |
-| Mean chord | "MAC 47.7"" at butt line 87.7, leading edge at station 133.1, C4 p. 6-4 | obs, not used: the plan view draws 49.3 in there |
+| Mean chord | "MAC 47.7"" at butt line 87.7, leading edge at station 133.1, C4 p. 6-4 | obs. The place of its leading edge is used: the drawn leading edge runs through it. The length is not: the printed area over the printed span asks for a wider wing (section 8) |
 | Tailplane | "RBL 77.3" on both sides, C4 p. 6-4: 154.6 in | obs |
 | Track | "9.1 ft", C3 Fig. 1-1; the same figure still draws the wheels of the older gear at 10.5 ft | obs; the label is followed, a head-on photograph scales to 9.0 ft |
 | Main axle | "FS 157.5", C4 p. 6-4 | obs |
@@ -43,7 +43,7 @@ row by row in `facts.json`. Retrieved 2026-12-22.
 
 | fact | printed figure, source | mark |
 |---|---|---|
-| Leading edge | "unusual leading-edge cuff on the outboard sections of the wing", C6 (2001): the outer panel's leading edge stands about 1.2 in further forward from butt line 130 on | cuff obs, sizes inf |
+| Leading edge | "unusual leading-edge cuff on the outboard sections of the wing", C6 (2001): the outer panel's leading edge stands 30 mm further forward from 3.30 m on | cuff obs, sizes inf |
 | Dihedral | larger from the third generation on, C6 (2008) | obs that it changed; 5.5 deg inf |
 | Section | not published | inf: a cambered 16 % to 12 % section stands in |
 | Flaps | "Up 0+/-0.5 Down 50% 16 +/- 0.5 Down 100% 35.5 +/-0.5", C1 p. 6 (serial 3915 on); single-slotted, three hinge points | obs |
@@ -68,9 +68,10 @@ row by row in `facts.json`. Retrieved 2026-12-22.
 
 ## 5. Lights and fittings
 
-One landing light behind a clear cover in the lower cowl (C4 p. 7-74) [obs; size and place inf]. Position and strobe lights in each wing tip and recognition lights in the tip's leading edge (C4 p. 7-74, C6) [obs]; drawn as one long clear
-lens with the coloured lamp outboard [inf]. The handbook names "standard wing tip navigation lights" and no light at the tail (C4 p. 7-74) [obs], so the white rear light is drawn as a
-small lens at the rear end of each wing tip [inf: shape and place]. The app draws a single white rear lamp; it shines from the rudder's trailing edge between the two, where no lens is drawn [inf]. One round ice-inspection lamp a side behind
+One landing light behind a clear cover in the lower cowl (C4 p. 7-74) [obs; size and place inf], drawn as two upright panels of eight small lamps; the app's two landing lights shine from there. Position and strobe lights in
+each wing tip and recognition lights in the tip's leading edge (C4 p. 7-74, C6) [obs]; drawn as one long clear cover over a bright tray, a row of white lamps inboard, a wall, then the coloured lamp and the strobe [inf]. The
+handbook names "standard wing tip navigation lights" and no light at the tail (C4 p. 7-74) [obs], so the white rear light is drawn as a small lamp at the rear end of each wing tip and the app lights both [inf: shape and place].
+One round ice-inspection lamp a side behind
 the firewall (C3 p. 4-7) [obs]. Porous metal panels on the leading edges of wing, tailplane and fin (C3 p. 4-36, optional equipment) [obs that they exist; drawn with them]. A half-moon strake ahead of each wing root, a stall strip on each inner
 leading edge, an L-shaped pitot under the port wing, V antenna at the fin top, whip and two flat antennas on the roof, blades on the belly, a boarding step behind each wing, a parachute cover on the crown and one baggage door on the port side
 [obs that they exist: C3, C4, C5; sizes and places inf]. Static wicks on ailerons, elevators, rudder and wing tips (C3 section 4, preflight inspection) [obs]; number not stated: two on each aileron and elevator, one on the rudder and one
@@ -78,7 +79,8 @@ on each wing tip drawn [inf]. A pair of small upright antennas on the roof and a
 
 ## 6. Doors and windows
 
-Two large doors hinged in front that reach far over the roof; openings 32.0 in wide and 33.3 in high, the baggage door 20.5 x 20.0 in (C3 Fig. 1-2) [obs]. One-piece windshield, a window in each door and a pointed one behind it. Outlines constructed (`drawn`).
+Two large doors hinged in front that reach far over the roof; openings 32.0 in wide and 33.3 in high, the baggage door 20.5 x 20.0 in (C3 Fig. 1-2) [obs]. The door leaf is drawn as high as the opening from its sill to the roof; it is wider than 32.0 in, because its edges lean and
+the leaf covers the frame [inf]. One-piece windshield, a window in each door and a pointed one behind it. Outlines constructed (`drawn`).
 
 ## 7. What differs on other years of the designator (not drawn)
 
@@ -87,15 +89,25 @@ of the app says which model is drawn.
 
 ## 8. How far the drawn shape stays off the maker's figures
 
-Compared line by line with the side view of C3 and the plan view of C4 (scales from the printed stations; the lines of the figures are 5 to 15 mm wide at full size) [inf]:
+**How the shape was made.** The control lines of the body were fitted: a search moved a few design nodes until the curves lay on the side view of C3 and the plan view of C4. The outlines of doors, windows, fin, rudder and
+tailplane were first fitted to the same figures as straight sides with slopes. On 2026-12-23 they were set out again: every side runs through a point whose station lies on a 50 mm step, with a slope in half degrees. That moves
+most edges by less than 10 mm from the fitted ones (the table names the others), so they still show what the figures show, within their line width, but the numbers in `params.py` are ours. The wing was set out from printed figures: the leading edge of the mean
+chord, area and span; its sweeps and the cuff's step were chosen by eye.
 
-| line | distance |
-|---|---|
-| crown, keel, half breadth behind the nose bowl | within 6 mm; the keel up to 65 mm lower than drawn just ahead of the firewall, where the figure shows the lip of the cooling-air outlet and the model a smooth belly between two exhaust bulges |
-| wing, leading and trailing edge | within 5 and 19 mm |
-| fin edges, dorsal fin | within 12 and 19 mm |
-| printed area, mean chord | the area is met within 0.02 m2; the printed mean chord (47.7 in) would need a wing about 3 % narrower than the figure and the printed area, so it is not used |
-| track | the printed label (9.1 ft) is followed, not the drawn wheels |
+Distances of the fitted shape from the figures (scales from the printed stations; their lines are 5 to 15 mm wide at full size), and the change of the present shape against the fitted one, computed from both sets of numbers
+[inf]:
+
+| line | fitted shape to the figures | present shape to the fitted one |
+|---|---|---|
+| crown, keel, half breadth behind the nose bowl | within 6 mm; the keel up to 65 mm lower than drawn just ahead of the firewall, where the figure shows the lip of the cooling-air outlet and the model a smooth belly between two exhaust bulges | same |
+| wing, leading and trailing edge | within 5 and 19 mm | within 10 mm |
+| fin edges | within 12 mm | within 3 mm |
+| dorsal fin | within 19 mm | within 15 mm; its front runs out of the roof in a curve, without a corner |
+| lower edge of the windshield | not stated | up to 35 mm further forward in the middle, into the valley between deck and dome |
+| lower edge of the rudder's foot | not stated | up to 20 mm higher, so that it turns freely in the open end of the tail cone |
+| track | the printed label (9.1 ft) is followed, not the drawn wheels | same |
+
+The printed area is met within 0.05 m2. The printed length of the mean chord (47.7 in) would need a wing about 3 % narrower than the figure and the printed area, so it is not used.
 
 The nose bowl, the cheeks over the inlets, the moulded wing tip and the wheel fairings follow photographs of C5 by eye.
 
