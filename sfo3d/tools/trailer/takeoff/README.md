@@ -14,6 +14,7 @@ pack, events, labels and cameras come from the shot-list file (the take-off film
 | `events.mjs` | definitions of roll start, rotation, lift-off, gear up, touchdown ... |
 | `check_cameras.mjs`, `hull.mjs` | the camera gate |
 | `verify.mjs` | the check after the render, from the rendered frames' logs |
+| `farm_queue.sh K` | one render machine of several: works off a list of jobs (`run`, `stills`) on the branch `wf/film-queue` and waits for more; `pause` or `stop` as the last line ends the running job. Format in the head of the file |
 | `estimate.mjs` | hours and disk from measured costs, shot by shot: from the shot's own chunks at that size, scaled from its animatic, or from the other shots (it says which) |
 | `make_ual857.mjs` -> `shotlist.json` | the take-off film: 33 shots in 144 s, 26 s of closing notes, every cut on the beat of the score; the generator holds the reasons for the cameras. Change the generator, not the JSON |
 | `previs/previs.py` (`cams.mjs`, `raster.c`) | a shot list in seconds instead of hours: the film's own cameras and poses, the aircraft meshes with their liveries, aerial photograph, grey buildings. For framing and rhythm only: no light, no bridges, no tug |
