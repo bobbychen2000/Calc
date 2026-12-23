@@ -63,3 +63,9 @@ Goal: one commit on `claude/sfo-live-3d-handoff-er667m` that holds every finishe
 ## Checks (run in parallel where they do not need the render lock; all must pass or be listed with a reason)
 gates (`tools/env/run_gates.sh`), `test_gear_rig`, `test_flaps`, `test_flightdeck`, `test_flightdeck_inside`, `test_engines`, `test_wing_stretch`, traffic, smoke, `check_dims`, `skin_check --baseline`, `qa_stance`, `dock_check`, `build.mjs --app`, the full app loads without errors, `check_cameras.mjs` for both shot lists, and the list of item 1 in `99_done.md` on pictures from the films' cameras.
 Known and allowed: `qa_stance` fails for a615d0 (737-700) and aa7ec2 (737-9), nose tyre up, as before this work.
+
+## From the ground lane (finished 23 Dec, `wf/ground-fixes` 0f41439b, already in `wf/scene`)
+
+- When any line or ground kind is built again, keep the order `tools/markings/build_markings.py`, `mend.py`, `build_surface.py`, `tools/live/build_taxigraph.py`. Another order loses the 41 hand-checked corrections.
+- The taxi graph changed: aircraft stand up to 17.5 m (UAL857) and 5.7 m (UAL900) elsewhere at a few moments. Both films must be probed again before any still or render (the film tool wants poses within 1 mm).
+- What is left for the fix round is in `95_fix_round.md`.
