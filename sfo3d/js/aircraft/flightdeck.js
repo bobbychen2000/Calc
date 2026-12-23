@@ -170,7 +170,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   // --- new faces: corners { p, n } in metres, by material
   const mats = M.mats.slice(), matOf = (m) => { mats.push(m); return mats.length - 1; }, faces = new Map(), face = (m, a, b, c) => { let L = faces.get(m); if (!L) faces.set(m, L = []); L.push(a, b, c); };
   const plain = (kind, color, rough, metal = 0) => matOf({ kind, color, tex: -1, rough, metal, white: 1, deck: 1 });
-  const SEAL = plain('dark', [0.016, 0.018, 0.020], 0.6), PLATE = plain('dark', [0.50, 0.50, 0.485], 0.5), JOINT = plain('dark', [0.05, 0.05, 0.05], 0.7), BEVEL = plain('dark', [0.34, 0.35, 0.35], 0.2, 1), REVEAL = plain('dark', [0.030, 0.030, 0.032], 0.6), ARM = plain('dark', [0.02, 0.02, 0.02], 0.5), METAL = plain('metal', [0.62, 0.62, 0.61], 0.3), FAR = matOf({ kind: 'glass', color: [0.27, 0.31, 0.42], tex: -2, rough: 0.05, metal: 0, white: 1, deck: 1 });
+  const SEAL = plain('dark', [0.016, 0.018, 0.020], 0.6), PLATE = plain('dark', [0.50, 0.50, 0.485], 0.5), JOINT = plain('dark', [0.05, 0.05, 0.05], 0.7), BEVEL = plain('dark', [0.16, 0.16, 0.17], 0.15, 1), REVEAL = plain('dark', [0.030, 0.030, 0.032], 0.6), ARM = plain('dark', [0.02, 0.02, 0.02], 0.5), METAL = plain('metal', [0.62, 0.62, 0.61], 0.3), FAR = matOf({ kind: 'glass', color: [0.27, 0.31, 0.42], tex: -2, rough: 0.05, metal: 0, white: 1, deck: 1 });
   const both = (fn) => { for (const g of [1, -1]) { const m = g > 0 ? (q) => q : (q) => ({ ...q, p: mirror(q.p), n: mirror(q.n) }); fn((M_, a, b, c) => (g > 0 ? face(M_, a, b, c) : face(M_, m(a), m(c), m(b)))); } };
   const strip = (put, mat, A, B) => { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; put(mat, A[i], B[i], B[j]); put(mat, A[i], B[j], A[j]); } };   // A inside, B outside, both counter-clockwise: faces out
   const line = (P, R, off, n = null) => R.map(e => { const q = P.at(e[0], e[1], off); return { p: q, n: n || P.normal(e[0], e[1]) }; });
@@ -291,8 +291,10 @@ function plateLines(S, ring0) {
       const p = mix(L[k], L[k + 1], t); L.splice(k + 1, 0, p); return [p, ...A.slice(i + 2)]; }
     return null; });
   // the joint round both: the border and a line beside it, together again at both ends on the windshield's joint
-  let i0 = 1, i1 = L.length - 2; while (to(L[i0]) < 0.015) i0++; while (to(L[i1]) < 0.015) i1--;
-  const rim = [L[i0 - 1]]; for (let i = i0; i <= i1; i++) { const p = L[i], e = unit(sub(L[i + 1], L[i - 1])), c = S.nose.chart(p); rim.push(on(along(p, cross(e, S.normal(c.x, c.th)), -m.joint))); } rim.push(L[i1 + 1]);
+  // (`on` slides points along the skin by some millimetres near the panes: the width is the difference of two such places, else the two lines run into each other)
+  const wide = L.map((p, i) => { if (!i || i === L.length - 1) return p; const e = unit(sub(L[i + 1], L[i - 1])), c = S.nose.chart(p); return along(p, sub(on(along(p, cross(e, S.normal(c.x, c.th)), -m.joint)), on(p)), 1); });
+  let i0 = 1, i1 = L.length - 2; while (to(wide[i0]) < 0.002 || to(L[i0]) < 0.002) i0++; while (to(wide[i1]) < 0.002 || to(L[i1]) < 0.002) i1--;
+  const rim = [L[i0 - 1], ...wide.slice(i0, i1 + 1), L[i1 + 1]];
   const out = [{ edge: L }, { edge: rim }, { area: [...L.slice(i0 - 1, i1 + 2), ...rim.slice(1, -1).reverse()], mat: 'joint' }]; if (sides[0] && sides[1]) out.push({ edge: sides[0] }, { edge: sides[1] }, { area: [...sides[0], ...sides[1].slice(0, -1).reverse()], mat: 'joint' }); out.push({ area: [...L, ...inner], mat: 'plate' }); return out;
 }
 const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]];
