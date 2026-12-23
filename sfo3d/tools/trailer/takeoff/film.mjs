@@ -44,7 +44,7 @@ let sink = async () => { };
 async function probe(L) {
   const S = await boot(L, [320, 180], { quality: 'low', b3d: 'lod2' }); const st = await S.start(); log('started', JSON.stringify(st)); const P = S.page; const hexes = tracked(L); const end = Math.min(+opt('until', L.until ?? 1e9), S.P.until - L.F0s - L.delay - 1);
   log('simulating', st.T0.toFixed(1), '->', end.toFixed(1), 's, tracking', hexes.join(' '));
-  await P.evaluate((h) => { const F = SFOFilm, T = SFO.traffic; F.rows = Object.fromEntries(h.map(x => [x, { k0: null, d: [] }])); F.others = []; F.dig = []; F.info1 = {}; F.ev0 = 0; const C = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers']; let n = 0;
+  await P.evaluate((h) => { const F = SFOFilm, T = SFO.traffic; F.rows = Object.fromEntries(h.map(x => [x, { k0: null, d: [] }])); F.others = []; F.dig = []; F.info1 = {}; F.ev0 = 0; const C = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers', 'lift']; let n = 0;
     F.gs = []; F.veh = []; const gst = {}; let chg = false; const r2 = v => +v.toFixed(2);
     // every bridge's solid parts at the ends of its travel and half way (the camera gate keeps clear of all of them)
     const solidsOf = (g, v) => { const G = SFO.gateSys, out = []; try { for (const b of G.bridgesOf(g)) for (const q of v === 'rest' ? [0] : v === 'docked' ? (G.docks(g, b) ? [1] : [0]) : [0, 0.5, 1]) for (const s of G.solids(g, b, q)) out.push([r2(s.c[0]), r2(s.c[1]), r2(s.u[0]), r2(s.u[1]), r2(s.round || s.hl), r2(s.round || s.hw), r2(s.lo), r2(s.hi)]); } catch (e) { } return out; };
@@ -175,7 +175,7 @@ async function session(L, chunks, still) {
         // the last picture of a frame arrives while the next frame is drawn (page.js F.read): a frame is written one turn later
         let last = Date.now(), hold = null; const turn = () => { const t = Date.now() - last; last += t; return t; }; const write = async ({ i, r, wall }) => {
           const rgb = acc.take(i); { let lo = 255, hi = 0; for (let q = 0; q < rgb.length; q += 997) { const v = rgb[q]; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo < 3) throw new Error(`an empty picture (${lo}-${hi}) at ${s.id} frame ${i}`); } const Tc = r.reduce((a, q) => a + q.T, 0) / r.length, mid = CAM.camAt(P, s, F[i].S.reduce((a, q) => a + q, 0) / F[i].n, W / H); let drift = 0;
-          for (const q of r) for (const h of hexes) { const g = q.pose[h], w = P.at(h, q.T); if (g && w) drift = Math.max(drift, Math.hypot(g.x - w.x, g.y - w.y, g.z - w.z)); }
+          for (const q of r) for (const h of hexes) { const g = q.pose[h], w = P.at(h, q.T); if (g && w) drift = Math.max(drift, Math.hypot(g.x - w.x, g.y + (g.lift || 0) - w.y - (w.lift || 0), g.z - w.z)); }
           const sum = (k) => r.map(q => q.ms[k]);
           const po = r[r.length >> 1].pose; rows.push({ shot: s.id, i, f: s.f0 + i, T: +Tc.toFixed(4), n: F[i].n, px: F[i].px, pose: Object.fromEntries(Object.entries(po).filter(([, v]) => v).map(([h, v]) => [h, { ...v, agl: v.y - CAM.GROUND_Y, kt: v.gs / 0.514444 }])), sub: r.map(q => ({ T: q.T, gear: q.pose[s.hex] && q.pose[s.hex].gear })), cam: { pos: mid.pos, dir: mid.dir, fov: mid.fov, dist: mid.dist }, ev, drift, sha: sha(rgb).slice(0, 16), ms: { wall, prepare: sum(0), draw: sum(1), read: sum(2), wait: r.reduce((a, q) => a + q.wait, 0), tris: r[0].cost[0], calls: r[0].cost[1] } });
           if (drift > 1e-3) throw new Error(`pose differs from the probe by ${drift.toFixed(3)} m at ${s.id} frame ${i}`);

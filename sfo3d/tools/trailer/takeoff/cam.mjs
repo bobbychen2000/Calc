@@ -10,10 +10,11 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 export const V = { add, sub, mul, dot, len, cross, norm, wrap, clamp, lerp, sstep };
 
 // ---------------------------------------------------------------- pose table (film.mjs probe): the simulation grid, exact
-// {tick, T0, n, craft: {hex: {k0, n, xMain, back, L, ...}}} + float64 rows [x y z hdg pitch roll gs gear alpha ground vs flaps spoilers]
-export const COLS = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers']; const ANG = new Set(['hdg', 'roll', 'pitch']);
+// {tick, T0, n, craft: {hex: {k0, n, xMain, back, L, ...}}} + float64 rows [x y z hdg pitch roll gs gear alpha ground vs flaps spoilers lift]
+// y is the track's height (events read it); the body is drawn `lift` m higher on its legs (js/aircraft/gearmotion.js rideStep)
+export const COLS = ['x', 'y', 'z', 'hdg', 'pitch', 'roll', 'gs', 'gear', 'alpha', 'ground', 'vs', 'flaps', 'spoilers', 'lift']; const ANG = new Set(['hdg', 'roll', 'pitch']);
 export class Poses {
-  constructor(dir) { this.dir = dir; this.meta = JSON.parse(fs.readFileSync(path.join(dir, 'probe.json'), 'utf8')); const b = fs.readFileSync(path.join(dir, 'probe.bin')); this.d = new Float64Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }
+  constructor(dir) { this.dir = dir; this.meta = JSON.parse(fs.readFileSync(path.join(dir, 'probe.json'), 'utf8')); if (this.meta.cols && this.meta.cols.join() !== COLS.join()) throw new Error('probe.bin was made by an older film tool: run probe again'); const b = fs.readFileSync(path.join(dir, 'probe.bin')); this.d = new Float64Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }
   craft(hex) { return this.meta.craft[hex] || null; }
   // same interpolation as page.js pose(): linear between the two grid states, angles the short way
   at(hex, T) {
@@ -25,15 +26,15 @@ export class Poses {
   }
   // zero-lag smoothing (a Gaussian over film time, +-2.5 sigma): a stabilised anchor for chase and orbit cameras
   smooth(hex, T, sig) {
-    if (!(sig > 0)) return this.at(hex, T); let w = 0, x = 0, y = 0, z = 0, cs = 0, sn = 0; const p0 = this.at(hex, T); if (!p0) return null;
-    for (let i = -10; i <= 10; i++) { const q = this.at(hex, T + i * sig / 4); if (!q) continue; const g = Math.exp(-0.5 * (i / 4) ** 2); w += g; x += g * q.x; y += g * q.y; z += g * q.z; cs += g * Math.cos(q.hdg); sn += g * Math.sin(q.hdg); }
-    return { ...p0, x: x / w, y: y / w, z: z / w, hdg: Math.atan2(sn, cs), pitch: 0, roll: 0 };
+    if (!(sig > 0)) return this.at(hex, T); let w = 0, x = 0, y = 0, z = 0, up = 0, cs = 0, sn = 0; const p0 = this.at(hex, T); if (!p0) return null;
+    for (let i = -10; i <= 10; i++) { const q = this.at(hex, T + i * sig / 4); if (!q) continue; const g = Math.exp(-0.5 * (i / 4) ** 2); w += g; x += g * q.x; y += g * q.y; up += g * (q.lift || 0); z += g * q.z; cs += g * Math.cos(q.hdg); sn += g * Math.sin(q.hdg); }
+    return { ...p0, x: x / w, y: y / w, z: z / w, lift: up / w, hdg: Math.atan2(sn, cs), pitch: 0, roll: 0 };
   }
 }
 export const hdgVec = (h) => [Math.sin(h), 0, -Math.cos(h)];
 // aircraft axes at a pose: js/live/app.js syncViews (origin = main gear on the ground) and js/aircraft/fleet.js matrix()
 export function axes(c, p) {
-  const h = hdgVec(p.hdg), pos = [p.x - h[0] * c.back, p.y, p.z - h[2] * c.back]; const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch); const f = [h[0] * cp, sp, h[2] * cp];
+  const h = hdgVec(p.hdg), pos = [p.x - h[0] * c.back, p.y + (p.lift || 0), p.z - h[2] * c.back]; const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch); const f = [h[0] * cp, sp, h[2] * cp];
   const r0 = norm(cross(f, [0, 1, 0])), u0 = cross(r0, f), cr = Math.cos(p.roll), sr = Math.sin(p.roll); const u = add(mul(u0, cr), mul(r0, sr)); return { pos, f, u, r: cross(f, u) };
 }
 // a point in aircraft coordinates: x from the nose tip (aft is negative), y above the main-gear ground plane, z to the right

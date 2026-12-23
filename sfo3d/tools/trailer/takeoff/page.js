@@ -118,7 +118,7 @@
   }
   const unpose = () => { for (const [h, tr] of S.traffic.tracks) { const b = Bs.get(h); if (b) Object.assign(tr.disp, b); } };
   F.poseOf = (hex) => { const tr = S.traffic.tracks.get(hex); if (!tr || !tr.disp.valid) return null; const d = tr.disp;
-    return { x: d.x, y: d.y, z: d.z, hdg: d.hdg, pitch: d.pitch || 0, roll: d.roll || 0, gs: d.gs || 0, vs: d.vs || 0, gear: d.gear, flaps: d.flaps, spoilers: d.spoilers, ground: !!d.ground, alpha: d.alpha, phase: tr.phase, m: tr.m.phase, ex: d.extrap || 0 }; };
+    return { x: d.x, y: d.y, z: d.z, hdg: d.hdg, pitch: d.pitch || 0, roll: d.roll || 0, gs: d.gs || 0, vs: d.vs || 0, gear: d.gear, flaps: d.flaps, spoilers: d.spoilers, lift: d.lift || 0, ground: !!d.ground, alpha: d.alpha, phase: tr.phase, m: tr.m.phase, ex: d.extrap || 0 }; };
   // A lost context stays lost for three.js (Renderer._isDeviceLost: every later render() returns at once), also when the browser has given the canvas a
   // new one and gl.isContextLost() is false again: from then on every picture is black and nothing says so (22 Dec: memory ran out during the simulation
   // before the first frame, four chunks of black pictures were written as done).
