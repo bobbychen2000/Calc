@@ -111,10 +111,15 @@ uniform float uShadowRes;
 // and four on the rim) missed what lay between them: thin dark lines ran through every small patch of light, and thin shadows broke up
 const vec2 SH_R = vec2(3.6, 2.4);
 float shTap(sampler2DShadow s, vec3 c, vec2 g, vec2 o){ return texture(s, vec3(c.xy + o, c.z + dot(g, o))); }
+// The depth of a map covers 7,500 m. The bias was a share of that, 0.6 to 1.35 m along the light: the shadow of a tyre began a third of a metre from its foot, and a sunlit band ran over the
+// cabin right under the wing. It is a length now, shMetre: depth of a map for a metre along the light. A surface that casts stays out of its own shadow by its lift along the normal: a lookup reads
+// one texel to each side, where a plane is up to 1.41 texels x tan(sun's angle to the normal) nearer to the light; 1.5 texels along the normal are 1.5 / cos. The bias is left for rounding and for
+// a caster that is coarser than what is seen. The ground casts nothing (js/live/world.js), so it needs next to no lift (getShadowGround): what stands on it has its shadow at its foot
+float shMetre(mat4 M){ return 0.5 * length(vec3(M[0][2], M[1][2], M[2][2])); }
 float sampleCascade(sampler2DShadow s, mat4 M, vec3 wp, vec3 N, float bias){
   vec4 p = M * vec4(wp, 1.0); vec3 c = p.xyz / p.w * 0.5 + 0.5; float k = mix(SH_R.x, SH_R.y, smoothstep(0.15, 0.5, uSunDir.y)), r = k / uShadowRes;
   if (c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0) return -1.0;
-  c.z -= bias;
+  c.z -= bias * shMetre(M);
   vec3 rx = vec3(M[0][0], M[1][0], M[2][0]), ry = vec3(M[0][1], M[1][1], M[2][1]), rz = vec3(M[0][2], M[1][2], M[2][2]);   // depth per unit of the map along the receiver's plane, at most 20 m a metre
   float nz = dot(N, rz) / dot(rz, rz); vec2 g = -vec2(dot(N, rx) / dot(rx, rx), dot(N, ry) / dot(ry, ry)) / (abs(nz) < 1e-6 ? 1e-6 : nz);
   g *= min(1.0, 20.0 * length(rz) / length(rx) / max(length(g), 1e-9));
@@ -124,21 +129,25 @@ float sampleCascade(sampler2DShadow s, mat4 M, vec3 wp, vec3 N, float bias){
   float sum = 0.0; for (int j = 0; j < 16; j++) { float a = float(j) * 2.39996, q = (float(j) + 0.5) / 16.0; sum += shTap(s, c, g, vec2(cos(a), sin(a)) * (sqrt(q) * r)) * (1.0 - 0.75 * q); }
   return sum / 10.0;   // (16 x (1 - 0.75 / 2))
 }
-float getShadow(vec3 wp, vec3 N, float viewDist){
+// lift: along the normal, in texels; bias: along the light, x metres + y texels
+float shadowAt(vec3 wp, vec3 N, float viewDist, float lift, vec2 bias){
+  vec3 b = bias.x + bias.y * uShadowTexel;
   if (viewDist < uShadowSplits.x) {
-    float s = sampleCascade(uShadow0, uShadowMat0, wp + N * uShadowTexel.x * 1.5, N, 0.00008);
+    float s = sampleCascade(uShadow0, uShadowMat0, wp + N * uShadowTexel.x * lift, N, b.x);
     if (s >= 0.0) return s;
   }
   if (viewDist < uShadowSplits.y) {
-    float s = sampleCascade(uShadow1, uShadowMat1, wp + N * uShadowTexel.y * 1.5, N, 0.00012);
+    float s = sampleCascade(uShadow1, uShadowMat1, wp + N * uShadowTexel.y * lift, N, b.y);
     if (s >= 0.0) return s;
   }
   if (viewDist < uShadowSplits.z) {
-    float s = sampleCascade(uShadow2, uShadowMat2, wp + N * uShadowTexel.z * 1.5, N, 0.00018);
+    float s = sampleCascade(uShadow2, uShadowMat2, wp + N * uShadowTexel.z * lift, N, b.z);
     if (s >= 0.0) return mix(s, 1.0, smoothstep(uShadowSplits.z * 0.8, uShadowSplits.z, viewDist));
   }
   return 1.0;
 }
+float getShadow(vec3 wp, vec3 N, float viewDist){ return shadowAt(wp, N, viewDist, 1.5, vec2(0.02, 0.5)); }        // a surface that casts: N = its own normal, not one that a pattern has turned
+float getShadowGround(vec3 wp, vec3 N, float viewDist){ return shadowAt(wp, N, viewDist, 0.25, vec2(0.01, 0.0)); }   // terrain, pavement, paint, water
 `);
 
 // Precompute sky: single scattering Rayleigh + Mie, equirect.

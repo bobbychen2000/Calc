@@ -181,7 +181,7 @@ export function beamIntensity(off, cd, half) {
   if (off <= half) return cd; if (off >= 90) return 0;
   return cd * Math.pow(10, -(off - half) / half) + Math.min(LENS_CD, 0.01 * cd) * Math.cos(off * DEG) * clamp((off - half) / half, 0, 1);
 }
-/** Sprite records for one aircraft. L = world light anchors {navL, navR, tail, beaconTop, beaconBot, strobeL, strobeR,
+/** Sprite records for one aircraft. L = world light anchors {navL, navR, tail (or tailL and tailR: a white rear light at each wing tip), beaconTop, beaconBot, strobeL, strobeR,
  *  landL, landR, taxi}, axes = {fwd, right, up} world unit vectors, on = light states, seed = per-aircraft phase offset (s),
  *  t = time (s). All records carry phys: true (physical intensity day and night: js/three/renderer3.js draws them at
  *  the night calibration; js/three/lights.js `fixed`). */
@@ -203,7 +203,7 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
     S.push({ p, c, i: lampUnits(cd * k, sD), s: sD, phys: true, aur, aurR, lens, ...extra });
   };
   if (on.nav) {
-    for (const [p, c, name] of [[L.navL, AV_RED, 'red'], [L.navR, AV_GREEN, 'green'], [L.tail, AV_WHITE, 'white']]) {
+    for (const [p, c, name] of [[L.navL, AV_RED, 'red'], [L.navR, AV_GREEN, 'green'], [L.tail, AV_WHITE, 'white'], [L.tailL, AV_WHITE, 'white'], [L.tailR, AV_WHITE, 'white']]) {
       if (!p) continue; const a = angles(p, fwd, right, up); put(p, c, navIntensity(name, a.az, a.el), 0.22, { nav: name });
     }
   }

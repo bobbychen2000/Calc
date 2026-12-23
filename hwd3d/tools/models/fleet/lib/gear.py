@@ -30,9 +30,9 @@ def flange_h(r_rim):
     return 0.006 + 0.075 * r_rim
 
 
-def tyre(c, R, W, r_rim, axis=Y, grooves=(-0.29, 0.0, 0.29), squat=SQUAT, ground=0.0, n=88, square=2.9):
+def tyre(c, R, W, r_rim, axis=Y, grooves=(-0.29, 0.0, 0.29), squat=SQUAT, ground=0.0, n=88, square=2.9, flange=None):
     """Tyre standing on `ground`: c = axle centre, R = height of the axle above the ground (the free radius is R + squat), W = width, r_rim = rim radius (m); grooves at these
-    shares of W; square = exponent of the crown (2 = round, 4 = flat).  Where it stands the tread lies flat on the ground and the side walls bulge, also at the 40-50 mm of a loaded tyre; above
+    shares of W; square = exponent of the crown (2 = round, 4 = flat); flange = height of the rim's flange (m), None: flange_h().  Where it stands the tread lies flat on the ground and the side walls bulge, also at the 40-50 mm of a loaded tyre; above
     the axle it is round (the packer mirrors that half for the tyre in the air).  -> Bag (sidewalls, tread ribs, grooves)"""
     c, a = A(c), u1(axis)
     Rf, hw = R + squat, 0.5 * W
@@ -46,6 +46,8 @@ def tyre(c, R, W, r_rim, axis=Y, grooves=(-0.29, 0.0, 0.29), squat=SQUAT, ground
     u = np.sin(np.linspace(0, 1, k + 1) * np.pi / 2)
     up = [(x, float(crown(x))) for x in s_sh + (hw - s_sh) * u]                          # shoulder -> widest
     lo = [(hw * (1 - 0.23 * t ** 1.9), rm - (rm - r_rim - 0.2 * flange_h(r_rim)) * t) for t in np.linspace(0, 1, k + 1)[1:]]
+    if flange is not None:                                                               # the side wall comes down inside a flange of this height
+        lo = [(hw * (1 - 0.19 * t ** 1.9), rm - (rm - r_rim - flange) * t) for t in np.linspace(0, 1, k + 1)[1:]] + [(0.385 * W, r_rim + 0.2 * flange)]
     side = A(up + lo)
     ed = [-s_sh] + [v for g in sorted(grooves) for v in (g * W - gw / 2, g * W + gw / 2)] + [s_sh]
     rib = [np.linspace(ed[i], ed[i + 1], 3 if fast() else 4) for i in range(0, len(ed), 2)]
@@ -149,11 +151,11 @@ def _web(c, a, r0, r1, dish, hole, m=24):
     return Mesh.merge(webs), Mesh.merge(walls)
 
 
-def wheel(c, r_rim, W, axis=Y, side=1, style="split", holes=8, hub_r=0.03, bolts=8, cap=None, material="wheel"):
+def wheel(c, r_rim, W, axis=Y, side=1, style="split", holes=8, hub_r=0.03, bolts=8, cap=None, material="wheel", flange=None):
     """Wheel inside a tyre of width W: rim flanges, barrel, dished face on `side` (+1 outboard toward +axis, -1, 0 both).  style 'split' (two bolted halves, light GA) | 'slotted' (openings near
-    the rim, jets) | 'disc' (plain) | 'spoked'; holes and bolts = counts; cap = (radius, height) of a hub cap or None.  -> Bag"""
+    the rim, jets) | 'disc' (plain) | 'spoked'; holes and bolts = counts; cap = (radius, height) of a hub cap or None; flange as tyre().  -> Bag"""
     c, ax = A(c), u1(axis)
-    fh, b = flange_h(r_rim), Bag()
+    fh, b = flange_h(r_rim) if flange is None else float(flange), Bag()
     rb = r_rim - 0.05 * r_rim - 0.002                                                    # inside of the barrel
     depth = {"split": 0.17, "slotted": 0.24, "disc": 0.30, "spoked": 0.22}[style] * W    # the web lies this far out from the middle
     hub_r = min(hub_r, 0.55 * rb)
@@ -283,7 +285,7 @@ def turning(parts) -> list:
 def wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style="split", squat=SQUAT, axle_r=0.017, n=72, axle_in=0.10, brake_at=60.0, disc_r=None, square=2.9, axis=Y, **wheel_kw):
     """Tyre(s), wheel(s), brake(s) and axle at p_axle (its height is set to tyre_d / 2 - squat above the ground when z is None; a given height sets the squat).  twin = distance between two
     tyre centres (0 = one wheel); brake_side 0 = no brake.  axle_in = length of the axle inboard of the wheel's middle (m); brake_at = place of the caliper (deg, 0 aft, 90 up); n = tyre
-    segments; wheel_kw = holes, bolts, hub_r, cap, material of wheel().  -> Bag"""
+    segments; wheel_kw = holes, bolts, hub_r, cap, material, flange (its height, m) of wheel().  -> Bag"""
     p = [0.0 if v is None else float(v) for v in p_axle]
     if p_axle[2] is None:
         p[2] = tyre_d / 2 - squat
@@ -299,7 +301,7 @@ def wheel_set(p_axle, tyre_d, tyre_w, rim_d, twin=0.0, brake_side=-1, style="spl
         q = p + off * a
         side = 1 if off >= 0 else -1
         holes = wheel_kw.get("holes", 8)
-        b.take(tyre(q, R, tyre_w, rr, a, squat=sq, n=n, square=square), _turns(wheel(q, rr, tyre_w, a, 0 if not brake_side and not twin else side, style, **wheel_kw), p, tyre_d, holes))
+        b.take(tyre(q, R, tyre_w, rr, a, squat=sq, n=n, square=square, flange=wheel_kw.get("flange")), _turns(wheel(q, rr, tyre_w, a, 0 if not brake_side and not twin else side, style, **wheel_kw), p, tyre_d, holes))
         if brake_side:
             bs = brake_side if not twin else -side
             if jet:
@@ -508,10 +510,10 @@ def oleo_nose(p_top, p_axle, fork="two", r_cyl=0.030, r_piston=0.021, stroke_sho
     if twin:
         for sg in (-1, 1):
             q = X + [0, sg * twin / 2, 0]
-            st.take(tyre(q, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), _turns(wheel(q, rim_d / 2, tyre_w, side=sg, style=sty, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
+            st.take(tyre(q, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n, flange=wheel_kw.get("flange")), _turns(wheel(q, rim_d / 2, tyre_w, side=sg, style=sty, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
         st.add(rod(X - [0, twin / 2, 0], X + [0, twin / 2, 0], 0.75 * r_piston), "steel")
     else:
-        st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), _turns(wheel(X, rim_d / 2, tyre_w, side=0, style=sty, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
+        st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n, flange=wheel_kw.get("flange")), _turns(wheel(X, rim_d / 2, tyre_w, side=0, style=sty, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
     ex = {} if max_deg is None else {"max_deg": max_deg}
     return [new_part("gear_nose").take(fix), new_part("nose_steer", pivot("steer", T, d, pedal_deg=pedal_deg, **ex)).take(st)]
 
@@ -544,7 +546,7 @@ def castor_nose(p_top, p_pivot, p_axle, sections, tyre_d, tyre_w, rim_d, trail_d
     wheel_kw.setdefault("bolts", 6)
     wheel_kw.setdefault("holes", 6)
     wheel_kw.setdefault("hub_r", 0.024)
-    st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n), _turns(wheel(X, rim_d / 2, tyre_w, side=0, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
+    st.take(tyre(X, X[2], tyre_w, rim_d / 2, squat=tyre_d / 2 - X[2], n=n, flange=wheel_kw.get("flange")), _turns(wheel(X, rim_d / 2, tyre_w, side=0, **wheel_kw), X, tyre_d, wheel_kw["holes"]))
     ex = {} if max_deg is None else {"max_deg": max_deg}
     return [new_part("gear_nose").take(fix), new_part("nose_steer", pivot("steer", Q, (0, 0, -1), pedal_deg=trail_deg, note="castering", **ex)).take(st)]
 

@@ -481,10 +481,10 @@ def rim_only(m, sdf, wide=99.0):
     return trimmed(m, lambda q: np.minimum(sdf(q.V[:, 0], np.abs(q.V[:, 1])) + 0.006, wide - np.abs(q.V[:, 1])))
 
 
-def meet_skin(well_, fair, reach=0.040):
+def meet_skin(well_, fair, reach=0.080):
     """gear.well() ends on the smooth sum of hull and wing; where the root fairing `fair` hangs up to `reach` metres lower, the wall is carried down to it: a crack stayed open between the two.  -> Bag"""
     T = fair.V[fair.F]
-    T = T[T[:, :, 2].mean(1) < np.median(T[:, :, 2])]                                               # its lower half
+    T = T[np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])[:, 2] * np.sign(np.sum(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]) * fair.N[fair.F[:, 0]], 1)) < 0]          # what faces down
     a, e1, e2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
     det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
     ok = np.abs(det) > 1e-10
@@ -567,7 +567,7 @@ def make_wing(P, ctx, b):
     spoiler_panels(W, lid, q.spoiler, 2)
     wing_ = next(p for p in parts if p.id == "wing_R")
     bay_rims(W, wing_, bay.sdf)
-    wing_.add(shroud_end(W, W.outer, float(q.xh_aileron) - 0.05), "livery_plan")
+    wing_.add(shroud_end(W, W.outer, float(q.lo_out) - 0.10), "livery_plan")
     for flap, bag in ride:
         flap.meshes[:] = [(Mesh(m.V + [0.002, 0.0, -0.0012], m.F, m.N), mt) for m, mt in flap.meshes]              # 1 mm of air between its skin and the shroud's lip: L0 is exact to a quarter of a millimetre only
         flap.take(bag)
@@ -593,7 +593,7 @@ def make_tail(P, ctx, b):
     F.tab(rud, z0, z1, xt, gearing=0.0, range=q.rudder_tab_range)
     # the bullet: its nose is fixed on the fin, the rest rides with the tailplane; a gap between them
     B = bullet_body(q)
-    H = tail.stabiliser(wing.Planform(q.stab, [(y, naca4c(0, 0, float(t))) for y, t in zip((0.0, 2.6), q.t_stab)]), body=B, tip_kw=dict(zip(("length", "rake", "te"), (float(v) for v in q.stab_tip))), fairing=dict(foot=0.030, height=0.030, steps=9))
+    H = tail.stabiliser(wing.Planform(q.stab, [(y, naca4c(0, 0, float(t))) for y, t in zip((0.0, 2.6), q.t_stab)]), body=B, tip_kw=dict(zip(("length", "rake", "te"), (float(v) for v in q.stab_tip))), fairing=dict(foot=0.023, height=0.026, steps=9))
     y0, y1, xt = q.elevator_tab
     el = tail.elevator(H, *q.y_elevator, tuple(q.xh_elevator), q.elevator_range, horn=dict(zip(("s", "x"), q.horn)), tab=dict(y0=y0, y1=y1, xt=xt, gearing=0.0, range=q.elevator_tab_range), tab_side="both", gap=float(q.gap))
     y0, y1, up, low = q.edge
@@ -815,7 +815,7 @@ def header(P, b):
         out.take(interior.headset_hook([float(v) for v in q.headset] * A([1, s, 1])))
     x, dz = (float(v) for v in q.compass)
     c = A([x, 0.0, float(b.z_top(x)) - dz])
-    out.add(details.rbox(c, (0.055, 0.062, 0.050), 0.010, None, 1), "black").add(details.rbox(c + [0.029, 0, 0], (0.004, 0.044, 0.026), 0.002, None, 1), "gloss_black").add(details.rod(c + [0, 0, 0.02], c + [0, 0, 0.055], 0.008), "black")
+    out.add(details.rbox(c, (0.055, 0.062, 0.050), 0.010, None, 1), "black").add(details.plate(details.rrect_pts(0.022, 0.013, 0.003), c + [0.0285, 0, 0], (0, 1.0, 0), (0, 0, 1.0), 0.003), "gloss_black").add(details.rod(c + [0, 0, 0.02], c + [0, 0, 0.055], 0.008), "black")
     return out
 
 

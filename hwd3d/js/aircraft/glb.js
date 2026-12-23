@@ -46,7 +46,7 @@
 //        GeoData = { pos (Float32 x 3), nrm (Float32 x 3), mat (Uint16: row of `materials`), ao (Uint8 x 2: ambient visibility, window sky;
 //             255 = open), idx (Uint32), bbox, + col / extra (Float32 x 4 as js/geom.js Geo.data(), built on first use: the fallback
 //             drawing without the aircraft programs, and tools) }
-//   lights { navL, navR, tail, beaconTop, beaconBot, strobeL, strobeR, strobeTail, landL, landR, taxi: { p: [x, y, z], part,
+//   lights { navL, navR, tail | tailL + tailR, beaconTop, beaconBot, strobeL, strobeR, strobeTail, landL, landR, taxi: { p: [x, y, z], part,
 //            src } | null; plus any other kind a node names in extras.light (e.g. the SF50's iceLight), kept, not drawn },
 //   regPanels [{ part, mover, centre, normal, up, textDir, length, height, note }] (blank registration areas, local frame;
 //            D1: never filled by this module),
@@ -450,7 +450,8 @@ export function convertGLB(buf, opts = {}) {
 // strobes + the tail light) and `lens` on a gear part (the nose-strut landing / taxi lamp, pc12/model/gear.py).
 // strobeTail: the third anti-collision light of a type with a tail strobe (SF50 AFM: anti-collision lights 3); drawn by
 // js/aircraft/detailed.js in phase with the wing-tip strobes. Other kinds (iceLight ...) are kept, not drawn.
-export const KINDS = ['navL', 'navR', 'tail', 'beaconTop', 'beaconBot', 'strobeL', 'strobeR', 'strobeTail', 'landL', 'landR', 'taxi'];
+// tailL, tailR: two white rear position lights, one at each wing tip, in place of `tail` (14 CFR 25.1385(c) and 23.1385(c) allow either; the SR22 and the E55P have them so)
+export const KINDS = ['navL', 'navR', 'tail', 'tailL', 'tailR', 'beaconTop', 'beaconBot', 'strobeL', 'strobeR', 'strobeTail', 'landL', 'landR', 'taxi'];
 function lightAnchors(prims, parts, toLocalPt, partIndex, nodes, world, extra) {
   const L = Object.fromEntries(KINDS.map(k => [k, null]));
   // (0) registry anchors (model axes unless axes: 'gl')

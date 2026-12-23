@@ -75,17 +75,18 @@ const vec3 AC_PAVE = vec3(0.295, 0.285, 0.258);
 // cascade i at a point: shadow-map coordinates, w = 0 outside it
 vec4 acCasc(int i, vec3 p){ vec3 c = ((i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2) * vec4(p, 1.0)).xyz * 0.5 + 0.5;
   return vec4(c, all(greaterThan(c.xy, vec2(0.004))) && all(lessThan(c.xy, vec2(0.996))) && c.z < 1.0 ? 1.0 : 0.0); }
+float acMetre(int i){ return shMetre(i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2); }   // depth for a metre along the light (js/shaders/common.js)
 float acTap(int i, vec3 c){ return i == 0 ? texture(uShadow0, c) : i == 1 ? texture(uShadow1, c) : texture(uShadow2, c); }
 // the sun at a point on the ground: n filtered lookups on a disc of r metres (a blurred mirror image, or 1)
 float acSunAt(vec3 p, float r, int n){ float d = length(p - uCamPos);
-  for (int i = 0; i < 3; i++) { if (d >= uShadowSplits[i]) continue; vec4 c = acCasc(i, p); if (c.w < 0.5) continue; float s = 0.0, k = r / (uShadowTexel[i] * uShadowRes); c.z -= 0.0001 * float(i + 1);
+  for (int i = 0; i < 3; i++) { if (d >= uShadowSplits[i]) continue; vec4 c = acCasc(i, p); if (c.w < 0.5) continue; float s = 0.0, k = r / (uShadowTexel[i] * uShadowRes); c.z -= 0.01 * acMetre(i);
     for (int j = 0; j < n; j++) { float a = float(j) * 2.39996, q = n > 1 ? sqrt((float(j) + 0.5) / float(n)) * k : 0.0; s += acTap(i, vec3(c.xy + vec2(cos(a), sin(a)) * q, c.z)); }
     return s / float(n); }
   return 1.0; }
 // the same for the spot of pavement a glossy skin mirrors: 20 lookups weighted toward the middle of a disc at least as wide as the shadow lookup's of the ground itself
 // (js/shaders/common.js SH_R). With six of equal weight a light underside showed the shadow's edge as six copies of the map's stair-steps, one beside the other
 float acSunMirrored(vec3 p, float r){ float d = length(p - uCamPos);
-  for (int i = 0; i < 3; i++) { if (d >= uShadowSplits[i]) continue; vec4 c = acCasc(i, p); if (c.w < 0.5) continue; float s = 0.0, k = max(r / uShadowTexel[i], 2.4) / uShadowRes; c.z -= 0.0001 * float(i + 1);
+  for (int i = 0; i < 3; i++) { if (d >= uShadowSplits[i]) continue; vec4 c = acCasc(i, p); if (c.w < 0.5) continue; float s = 0.0, k = max(r / uShadowTexel[i], 2.4) / uShadowRes; c.z -= 0.01 * acMetre(i);
     for (int j = 0; j < 20; j++) { float a = float(j) * 2.39996, q = (float(j) + 0.5) / 20.0; s += acTap(i, vec3(c.xy + vec2(cos(a), sin(a)) * (sqrt(q) * k), c.z)) * (1.0 - 0.75 * q); }
     return s / 12.5; }
   return 1.0; }
@@ -93,7 +94,7 @@ float acSunMirrored(vec3 p, float r){ float d = length(p - uCamPos);
 // pixel, left teeth and grain on close, grazing skins; the point is lifted off the skin by 1.5 texels + the shadow level's tolerance, and each lookup
 // compares with the depth of the skin's own plane at that lookup (g: depth per map unit along it), or a grazing sun scallops the shadow's edge
 float acShadow(vec3 wp, vec3 N, float dist, float NoL){ if (NoL <= 0.0) return 0.0;
-  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= 0.00004 * float(i + 2);
+  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= (0.012 + 0.5 * uShadowTexel[i]) * acMetre(i);
     mat4 M = i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2; vec3 rx = vec3(M[0][0], M[1][0], M[2][0]), ry = vec3(M[0][1], M[1][1], M[2][1]), rz = vec3(M[0][2], M[1][2], M[2][2]);
     float nz = dot(N, rz) / dot(rz, rz); vec2 g = -vec2(dot(N, rx) / dot(rx, rx), dot(N, ry) / dot(ry, ry)) / (abs(nz) < 1e-6 ? 1e-6 : nz);
     float lim = 20.0 * length(rz) / length(rx); g *= min(1.0, lim / max(length(g), 1e-9));   // (at most 20 metres of depth per metre across: 3 deg off the light)
@@ -419,11 +420,14 @@ void livery(int zone, vec2 p, vec2 dx, vec2 dy, inout vec3 base, inout float rou
 #endif
 #ifdef AC_INST
 uniform vec2 uRivet;   // pitch of the rows and radius of the heads (m)
-// The heads of a rivet strip: a round dome (0.7 mm high at 3.2 mm radius) every pitch along the row (s: the rest position on the row's axis), in the middle of its 8 mm (t: 0 .. 1 across). Between the heads, and where
-// a pitch is under three pixels, the strip is the skin itself. dS, dT: the screen derivatives of s and t (m); the normal from them as Mikkelsen 2010 ("Bump mapping unparametrized surfaces on the GPU")
-vec3 rivet(vec3 N, float s, float t, vec2 dS, vec2 dT, vec3 px, vec3 py, float pixel){
-  float k = smoothstep(3.0, 5.0, uRivet.x / pixel); vec2 q = vec2((fract(s / uRivet.x) - 0.5) * uRivet.x, (t - 0.5) * 0.008) / uRivet.y; float r2 = dot(q, q); if (k <= 0.0 || r2 >= 1.0) return N;
-  vec2 g = -0.9 * k * (1.0 - r2) * q, dh = g.x * dS + g.y * dT; vec3 R1 = cross(py, N), R2 = cross(N, px); float det = dot(px, R1); return normalize(abs(det) * N - sign(det) * (dh.x * R1 + dh.y * R2)); }
+// The heads of a rivet strip: a round dome (0.7 mm high at 3.2 mm radius) every pitch along the row (s: the rest position on the row's axis), in the middle of its 8 mm (t: 0 .. 1 across). dS, dT: the screen
+// derivatives of s and t (m); the normal from them as Mikkelsen 2010 ("Bump mapping unparametrized surfaces on the GPU"). Only the heads are drawn (false: no head at this pixel), what lies between them is the
+// skin under the strip: the strip has a baked light and normals of its own and showed as a paler ribbon on dark paint. A head of few pixels is asked at one point a pixel, so one pixel took the whole slope of a
+// dome and mirrored the dark ground: black grains on the fin from 8 to 15 m. The slope therefore goes with the size of the head, all of it from RV_HEAD pixels across, and the row is gone below 5 pixels a pitch
+const float RV_HEAD = 5.0;
+bool rivet(inout vec3 N, float s, float t, vec2 dS, vec2 dT, vec3 px, vec3 py, float pixel){
+  float k = smoothstep(5.0, 8.0, uRivet.x / pixel) * min(1.0, 2.0 * uRivet.y / (RV_HEAD * pixel)); vec2 q = vec2((fract(s / uRivet.x) - 0.5) * uRivet.x, (t - 0.5) * 0.008) / uRivet.y; float r2 = dot(q, q); if (k <= 0.0 || r2 >= 1.0) return false;
+  vec2 g = -0.9 * k * (1.0 - r2) * q, dh = g.x * dS + g.y * dT; vec3 R1 = cross(py, N), R2 = cross(N, px); float det = dot(px, R1); N = normalize(abs(det) * N - sign(det) * (dh.x * R1 + dh.y * R2)); return true; }
 #endif
 // OD5: what the panes let in, on top of the opacity they are drawn with: from outside by day a cabin reads dark behind its windows - tinted double
 // panes, dust, the frames' shade - and the model's own viewer lights a closed cabin at 5 % of the studio (materials.js CABIN.outside) [inf: appearance]
@@ -478,7 +482,7 @@ void main(){
 #endif
 #ifdef AC_INST
   if ((mat == 32 || mat == 36) && !back) { int ax = int(m0.a + 0.5);   // m0.a: the axis the row runs along, 0 station, 1 butt line, 2 height
-    N = rivet(N, ax == 0 ? vLP.x : ax == 1 ? vLP.z : vLP.y, vLP.w, ax == 0 ? vec2(lpx.x, lpy.x) : ax == 1 ? vec2(lpx.z, lpy.z) : vec2(lpx.y, lpy.y), vec2(lpx.w, lpy.w) * 0.008, wpx, wpy, uPxSize * dist); }
+    if (!rivet(N, ax == 0 ? vLP.x : ax == 1 ? vLP.z : vLP.y, vLP.w, ax == 0 ? vec2(lpx.x, lpy.x) : ax == 1 ? vec2(lpx.z, lpy.z) : vec2(lpx.y, lpy.y), vec2(lpx.w, lpy.w) * 0.008, wpx, wpy, uPxSize * dist)) discard; }
 #endif
   acMirror = metal > 0.9 && rough0 < 0.25;
   // the inside of a painted skin is bare lining, not paint (OD5: pc12 viewer LINING: 0.2 grey, roughness 0.72). Outside the cabin too: the inner faces of flap and aileron skins, seen

@@ -154,8 +154,9 @@ export const FLEET_PLAN_PART = /^(wing|flap|aileron|spoiler|winglet|strut|stabil
 const FLEET_PART_MAT = (id, part, mat) => (id === 34 ? (part && AC_PART_CABIN.test(part) ? 35 : 34) : id === 32 || id === 33 ? (part && FLEET_PLAN_PART.test(part) ? id + 4 : id) : id === 30 || id === 31 ? id : AC_PART_MAT(id, part, mat));
 /** What loadModel makes of a fleet file: convertGLB options from its entry. Tyres are built flattened on the ground, so the ground is the file's own plane; skids have no tyres to find the origin from. */
 export const fleetLoadOpts = (e) => ({ name: e.name, exclude: [], groundGl: 0, matId: FLEET_MAT, partMatId: FLEET_PART_MAT, look: paletteLook({ look: { ...LOOK, ...(e.look || {}) } }), seamLines: 'seam', ...(e.originGl ? { originGl: e.originGl } : {}) });
-// share of the down travel by which free elevators hang on a parked light aircraft; js/aircraft/fleet.js gives every aircraft its own part of it [inf: the PC-12's value; jets have theirs held]
-const FLEET_DROOP = { single: 0.54 };
+// share of the down travel by which free elevators hang on a parked light aircraft, by class, or by type where it differs; js/aircraft/fleet.js gives every aircraft its own part of it [inf: the PC-12's value; jets have theirs held].
+// SR22: the springs of its trim hold them in line (handbook 13772-001 p. 7-12: the trim cartridge serves as a gust lock damper) [obs for the springs, inf for the angle at rest]
+const FLEET_DROOP = { single: 0.54, SR22: 0 };
 
 export const hasModel = (type) => !!MODELS[type] || !!fleetKey(type);
 // A registry entry's `look` (OD5): material name -> the fields of js/aircraft/glb.js AircraftModel.materials it replaces when the model is loaded (the glb
@@ -196,7 +197,7 @@ const LOADED = new Map();
 export const loadedModel = (type) => LOADED.get(fleetKey(type)) || null;
 function loadFleet(k, { fetchFn = defaultFetch, keepCpu = false } = {}) {
   if (!CACHE.has('fleet ' + k)) CACHE.set('fleet ' + k, (async () => {
-    const e = FLEET[k], buf = await fetchFn(fleetDir() + e.file), m = convertGLB(await unpackGLB(buf), fleetLoadOpts(e)); m.type = k; m.meta = null; m.fleet = e; m.keepCpu = !!keepCpu; m.deck = e.deck || null; m.elevatorDroop = FLEET_DROOP[e.livery] || 0;
+    const e = FLEET[k], buf = await fetchFn(fleetDir() + e.file), m = convertGLB(await unpackGLB(buf), fleetLoadOpts(e)); m.type = k; m.meta = null; m.fleet = e; m.keepCpu = !!keepCpu; m.deck = e.deck || null; m.elevatorDroop = FLEET_DROOP[k] ?? FLEET_DROOP[e.livery] ?? 0;
     m.lampVis = m.lamps ? applyLamps(m, m.lamps) : await lampTables(m, { yieldMs: 25, flaps: false, transit: false }); m.lamps = null;
     const L = liveryData(e, { tiles: false }), turn = () => new Promise(r => setTimeout(r, 0)); L.tiles = new Uint16Array(L.layers * L.W * L.H * 4); for (const job of tileJobs(e, L.tiles)) { job(); await turn(); } m.livery = L;   // (some 20 ms each, 0.3 s a type)
     LOADED.set(k, m); return m;

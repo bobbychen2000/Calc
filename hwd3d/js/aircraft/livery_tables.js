@@ -77,6 +77,10 @@ export const EXCLUDE = {
   P28A: ['sweep:Harbor', 'sweep:Copperline', 'sweep:Sandbar', 'sweep:Poppy'],
   // white over navy: nearest to the maker's brochure scheme
   E55P: ['*:Harbor'],
+  // one colour above and below the line leaves only the ribbon with its thin line under it, from the foot of the windshield to the rear of the cowl: the maker's own stripe (Nightfall: two greys, nearly one)
+  R44: ['split:Skyway', 'split:Foothill', 'split:Goldfield', 'split:Linen', 'split:Dusk', 'split:Nightfall'],
+  // orange over white: near the colours of the type's military trainer
+  B06: ['split:Poppy', 'wave:Poppy'],
   // white with red or orange reads as an air-rescue fleet
   EC45: ['*:Foothill', '*:Poppy'],
 };

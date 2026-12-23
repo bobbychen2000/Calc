@@ -64,7 +64,7 @@ void main(){
   a *= 1.0 - smoothstep(4000.0, 8000.0, dist);
   if (a < 0.003) discard;
   vec3 N = vec3(0, 1, 0);
-  float sh = getShadow(wp, N, dist) * cloudShadow(wp);
+  float sh = getShadowGround(wp, N, dist) * cloudShadow(wp);
   // worn paint: low-frequency fading and fine grain (no source for the paint condition; NASR marking condition GOOD)
   vec3 alb = vCol.rgb * (0.80 + 0.2 * texture(uNoise, wp.xz * 0.23).r) * (0.9 + 0.1 * texture(uNoise, wp.xz * 0.011).b);
   vec3 col = shadePBR(alb, N, V, 0.6, 0.0, sh, 1.0, 0.6);

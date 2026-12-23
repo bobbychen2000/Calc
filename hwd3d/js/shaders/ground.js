@@ -162,7 +162,7 @@ void main(){
   }
   // close-up detail
   if (dist < 400.0) { float dd = texture(uNoise, wp.xz * 0.9).a * 0.6 + texture(uNoise, wp.xz * 3.7).r * 0.4; albedo *= mix(1.0, 0.85 + 0.3 * dd, 1.0 - smoothstep(100.0, 400.0, dist)); }
-  float sh = getShadow(wp, N, dist) * cloudShadow(wp);
+  float sh = getShadowGround(wp, N, dist) * cloudShadow(wp);
   float NoL = max(dot(N, uSunDir), 0.0);
   float up = N.y * 0.5 + 0.5;
   vec3 amb = mix(uSkyHorizon, uSkyUp, up);

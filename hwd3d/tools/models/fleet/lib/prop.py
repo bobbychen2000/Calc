@@ -243,6 +243,7 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
     onto the front face, with a round gap of spinner_r at the spinner back plate spinner_x (None: the body's front end), centred at height spinner_z (None: the widest line there).
       inlets    [Outline in front view (y, z)] cooling inlets cut through the bowl, lips rounded by `lip` (m), dark ducts with a cylinder hint behind them (engine); a wall of 7 mm stays
                 to the gap round the spinner
+      engine    True: a flat engine, the barrels lie across and their fins stand upright; 'inline': upright barrels with level fins; False: empty ducts
       chin      dict(outline=Outline (y, z), x=(x0, x1), screen=True) induction scoop below, its mouth at x0, running out into the keel at x1; without x: a screened opening flush in the bowl; or None
       exhaust   [dict(p=(x, y, z), d=(dx, dy, dz), r=, L=[, cut=])] stubs, through an oval cut-out
       louvres   [dict(x=, z=, side=, n=, size=(L, H), pitch=)] stamped louvres; flaps = [(x0, x1, y0, y1[, deg])] cooling exits at the belly: the panel stands open by deg (12), hinged in front
@@ -341,13 +342,16 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
         l_, du, ring = _hole_lip(h, r, (1.0, 0, 0), 0.13, 0.04)
         out.add(l_, material).add(du, "inlet_dark").add(fan(ring, (-1, 0, 0)), "inlet_dark")
         if engine:                                                                       # a finned cylinder head across the duct
-            x0, w = float(ring[:, 0].mean()) - 0.075, o.pts
-            for z in np.arange(o.lo[1] + 0.010, o.hi[1] - 0.004, 0.016 * (2 if fast() else 1)):
-                on = [w[i, 0] + (w[i - 1, 0] - w[i, 0]) * (z - w[i, 1]) / (w[i - 1, 1] - w[i, 1]) for i in range(len(w)) if (w[i, 1] - z) * (w[i - 1, 1] - z) < 0]
+            k = 0 if engine == "inline" else 1                                           # the barrel's axis: 0 upright, 1 across (its fins are plates square to it)
+            x0, w, lo, hi, c = float(ring[:, 0].mean()) - 0.075, o.pts[:, ::-1] if k else o.pts, *((o.lo[::-1], o.hi[::-1]) if k else (o.lo, o.hi)), 0.5 * (o.lo + o.hi)
+            at = lambda v, u: A(x0 + 0.045, *((u, v) if k else (v, u)))                   # u along the barrel, v across it
+            for u in np.arange(lo[1] + 0.010, hi[1] - 0.004, 0.016 * (2 if fast() else 1)):
+                on = [w[i, 0] + (w[i - 1, 0] - w[i, 0]) * (u - w[i, 1]) / (w[i - 1, 1] - w[i, 1]) for i in range(len(w)) if (w[i, 1] - u) * (w[i - 1, 1] - u) < 0]
                 if len(on) > 1:
-                    out.add(box([x0 + 0.045, 0.5 * (min(on) + max(on)), z], (0.055, max(on) - min(on) - 0.004, 0.0035)), "vent_dark")
-            c = 0.5 * (o.lo + o.hi)
-            out.add(rod([x0 + 0.045, c[0], o.lo[1] + 0.004], [x0 + 0.045, c[0], o.hi[1] - 0.004], min(0.045, 0.30 * (o.hi - o.lo)[0]), cap=False, n=20), "steel_dark")
+                    s = max(on) - min(on) - 0.004
+                    out.add(box(at(0.5 * (min(on) + max(on)), u), (0.055, 0.0035, s) if k else (0.055, s, 0.0035)), "vent_dark")
+            m_ = float(c[1] if k else c[0])
+            out.add(rod(at(m_, lo[1] + 0.004), at(m_, hi[1] - 0.004), min(0.045, 0.30 * (hi - lo)[0]), cap=False, n=20), "steel_dark")
     for (la, P0, N0), h in zip(pts, pieces[len(holes):]):
         g = landing_lamp(P0 - 0.002 * N0, N0, la.get("kind", "landR"), la["r"], "flush", src=la.get("src", "[inf] behind the cowl"))
         out.take(g)

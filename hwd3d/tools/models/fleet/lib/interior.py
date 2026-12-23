@@ -83,8 +83,20 @@ def _strap(P, w, t=(0.0, 1.0, 0.0), out=(-1.0, 0, 0)):
     return _grid(A([P - 0.5 * w * t, P + 0.5 * w * t]), A([N, N]), False)
 
 
+def _pillow(c, size, R):
+    """Rounded headrest: an oval cushion, flatter below than on top, thinning out toward its rim.  c = middle, size = (depth, width, height), R = its axes as columns.  -> Mesh"""
+    k, n = (7, 12) if fast() else (11, 24)
+    f, a = np.linspace(-np.pi / 2, np.pi / 2, k), np.linspace(0, 2 * np.pi, n, endpoint=False)
+    pw = lambda v, e: np.sign(v) * np.abs(v) ** e
+    r = np.cos(f)[:, None] ** 0.62                                                         # full across its face, round at the rim
+    y, z = r * pw(np.cos(a), 0.80), r * pw(np.sin(a), 0.72)
+    P = np.stack([np.broadcast_to(np.sin(f)[:, None], y.shape), y * (1 - 0.10 * np.clip(z, 0, 1)), z], 2) * (A(size) / 2)
+    return surface(P @ A(R).T + A(c), True, ("from", A(c)))
+
+
 def seat(p, w=0.48, back_h=0.58, recline=14.0, headrest=True, base=0.25, harness=True, material="leather", shell="leather_crew_shell", L=0.50):
-    """One seat facing forward: p = (x of the cushion's front edge, y, floor z), width w, height of the back, recline (deg), base height (m), L = depth of the cushion.
+    """One seat facing forward: p = (x of the cushion's front edge, y, floor z), width w, height of the back, recline (deg), base height (m), L = depth of the cushion; headrest: True a block with
+    rounded edges | 'round' an oval cushion | False.
     -> Bag (900 triangles, at most 1,500)"""
     p = A(p)
     yn = A([-1, -0.97, -0.86, -0.70, -0.52, -0.25, 0.25, 0.52, 0.70, 0.86, 0.97, 1.0])
@@ -97,7 +109,8 @@ def seat(p, w=0.48, back_h=0.58, recline=14.0, headrest=True, base=0.25, harness
     b.take(bk)
     at = lambda a, y, h: q + R @ A(a, y, h)
     if headrest:
-        b.add(rbox(at(-0.018, 0, back_h + 0.115), (0.085, 0.52 * w, 0.150), 0.036, R, 1 if fast() else 2), material)
+        c, size = at(-0.018, 0, back_h + 0.115), (0.085, 0.52 * w, 0.150)
+        b.add(_pillow(c, A(size) * [1.10, 1.06, 1.12], R) if headrest == "round" else rbox(c, size, 0.036, R, 1 if fast() else 2), material)
         for s in (-1, 1):
             b.add(rod(at(-0.005, s * 0.12 * w, back_h - 0.02), at(-0.005, s * 0.12 * w, back_h + 0.06), 0.006, cap=False, n=6), "metal")
     if base > 0.08:                                                                       # frame on two floor rails
@@ -121,7 +134,7 @@ def seat(p, w=0.48, back_h=0.58, recline=14.0, headrest=True, base=0.25, harness
 
 
 def bench(p, w, back_h=0.50, places=2, headrests=True, material="leather", recline=14.0, base=0.22, L=0.46, shell="leather_crew_shell", harness=True):
-    """Bench seat, p as seat() at its middle, w = total width (m).  -> Bag"""
+    """Bench seat, p as seat() at its middle, w = total width (m); headrests as seat().  -> Bag"""
     p = A(p)
     u = A([-0.96, -0.80, -0.55, 0.0, 0.55, 0.80, 0.96]) if not fast() else A([-0.9, 0.0, 0.9])
     yn = np.unique(np.r_[-1, [((2 * i + 1 - places) + u) / places for i in range(places)] and np.concatenate([((2 * i + 1 - places) + u) / places for i in range(places)]), 1])
@@ -133,7 +146,8 @@ def bench(p, w, back_h=0.50, places=2, headrests=True, material="leather", recli
     for i in range(places):
         y = (2 * i + 1 - places) / places * 0.5 * w
         if headrests:
-            b.add(rbox(q + R @ A(-0.015, y, back_h + 0.085), (0.075, min(0.26, 0.55 * w / places), 0.125), 0.032, R, 1 if fast() else 2), material)
+            c, size = q + R @ A(-0.015, y, back_h + 0.085), (0.075, min(0.26, 0.55 * w / places), 0.125)
+            b.add(_pillow(c, A(size) * [1.10, 1.06, 1.12], R) if headrests == "round" else rbox(c, size, 0.032, R, 1 if fast() else 2), material)
             b.add(rod(q + R @ A(-0.005, y, back_h - 0.02), q + R @ A(-0.005, y, back_h + 0.04), 0.010, cap=False, n=6), "metal")
         if harness:
             Q = A([p + [L - 0.13, y - 0.18 * w / places * 2, base + 0.128], p + [L - 0.16, y, base + 0.130], p + [L - 0.13, y + 0.18 * w / places * 2, base + 0.128]])

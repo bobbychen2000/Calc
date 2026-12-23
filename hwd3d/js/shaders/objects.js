@@ -43,7 +43,7 @@ float gridLine(float x, float period, float w){ float f = abs(fract(x / period +
 void main(){
   if (uAlpha < 0.999 && uAlpha >= 0.0 && bayer4(gl_FragCoord.xy) > uAlpha) discard;
   vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
-  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
+  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 Ns = N;   // Ns: the surface's own, for the shadow map (ribs and leaves turn N below)
   vec3 albedo = vCol.rgb; float rough = vExt.x, metal = vExt.y; int mat = int(vExt.z + 0.5); float emis = vExt.w;
   vec3 LN = normalize(vLN);
   // wall param: u along wall, v = height
@@ -148,7 +148,7 @@ void main(){
     float panel = gridLine(u, 6.0, 0.08); float rib = sin(v * 6.2831 / 0.4);
     albedo *= (0.95 + 0.05 * rib) * (1.0 - 0.3 * panel);
   }
-  float sh = getShadow(wp, N, dist) * cloudShadow(wp);
+  float sh = getShadow(wp, Ns, dist) * cloudShadow(wp);
   // cheap ground-contact AO for buildings
   // ground-contact AO: height above the ground under the object (uGroundRef = item.groundRef, set by the renderer for
   // every draw; -1e4 = off). sfo3d used wp.y - 3.0 (its flat GROUND_Y = 3); HWD ground is 8.4-15.9 m NAVD 88.

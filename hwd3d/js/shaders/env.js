@@ -126,7 +126,7 @@ void main(){
   vec3 R = reflect(-V, N); R.y = abs(R.y);
   float rough = 0.04 + 0.25 * smoothstep(50.0, 6000.0, dist);
   vec3 refl = skyEnv(R, rough * 6.0);
-  float sh = (dist < uShadowSplits.y ? getShadow(wp, vec3(0,1,0), dist) : 1.0) * cloudShadow(wp);
+  float sh = (dist < uShadowSplits.y ? getShadowGround(wp, vec3(0,1,0), dist) : 1.0) * cloudShadow(wp);
   // sun glint
   vec3 L = uSunDir; vec3 H = normalize(L + V);
   float NoL = max(dot(N, L), 0.0), NoH = max(dot(N, H), 0.0);
@@ -159,7 +159,7 @@ in vec3 vWP; in vec4 vCol;
 void main(){
   vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
   vec3 N = vec3(0,1,0);
-  float sh = getShadow(wp, N, dist) * cloudShadow(wp);
+  float sh = getShadowGround(wp, N, dist) * cloudShadow(wp);
   vec3 alb = vCol.rgb * (0.85 + 0.15 * texture(uNoise, wp.xz * 0.37).r);
   vec3 col = shadePBR(alb, N, V, 0.7, 0.0, sh, 1.0, 0.5);
   col = applyFog(col, wp);
