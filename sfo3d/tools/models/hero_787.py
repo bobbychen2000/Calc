@@ -893,11 +893,6 @@ class Curve(np.ndarray):
     def __array_finalize__(self, o): self.slope = getattr(o, 'slope', None); self.keel = getattr(o, 'keel', None)
 
 
-class Dist(np.ndarray):
-    """distance from a line (m) that remembers the texel size across it (for the antialiasing)"""
-    def __array_finalize__(self, o): self.across = getattr(o, 'across', None)
-
-
 class HeroCanvas(Canvas):
     """the livery painter's canvas for the close-up 787: part of the charts at a time (memory), its own fuselage centre line, and
     coverage from the real gradient of the painted function per texel (sharp and smooth on every chart)"""
@@ -948,19 +943,7 @@ class HeroCanvas(Canvas):
         elif key == 'cabin': y = self.ycM + v * self.hhM
         elif key == 'win': y = self.winY + v * self.H
         else: y = v
-        return self._curve(S, y, v if key == 'sn' else None)
-
-    def _curve(self, S, y, v):
-        """y(S) at the texels with its slope; v: the same as a share of the local section, for the crossing of the keel"""
-        out = np.interp(self.s, S, y).view(Curve); out.slope = np.interp(self.s, S, np.gradient(y, S)); out.keel = self.base.keel(S, y, v) if v is not None and v[0] < -0.93 else None; return out
-
-    def line(self, f):
-        B = self.base; S = np.linspace(0, self.L, 6001); y = f(S); return self._curve(S, y, (y - (B.lt + B.lb) / 2) / np.maximum((B.lt - B.lb) / 2, 0.02))
-
-    def along_skin(self, ycurve): d, t = self._dist(ycurve); d = np.asarray(d, float).view(Dist); d.across = t; return d
-
-    def aa(self, d, q=None):
-        t = getattr(d, 'across', None); return Canvas.aa(self, d, q) if t is None else np.clip(0.5 - np.asarray(d) / (t if q is None else t[q]), 0, 1)
+        out = np.interp(self.s, S, y).view(Curve); out.slope = np.interp(self.s, S, np.gradient(y, S)); out.keel = B.keel(S, y, v) if key == 'sn' and v[0] < -0.93 else None; return out
 
     def _dist(self, ycurve):
         """distance on the skin from the curve (m, + above) and the texel size across it (m): F = y - f(s), its gradient within the
@@ -975,6 +958,11 @@ class HeroCanvas(Canvas):
             d[q] = d[q] * w[q] + dz * (1 - w[q]); t[q] = t[q] * w[q] + tz * (1 - w[q])
             f = self.s < -Q[:, 0].max() - 0.3; d[f] = 10.0; t[f] = 1.0           # ahead of the crossing there is no line (it left a small arc on the radome)
         return d, t
+
+    def along_skin(self, ycurve):
+        """as in paint.py, for a part of the charts (some hold no body at all): y is a function of the station alone, so its slope comes from the texels at hand"""
+        g = np.arange(0, self.L + 0.1, 0.05); b = np.clip(np.round(self.s / 0.05).astype(int), 0, len(g) - 1); y = np.asarray(ycurve, float); n = np.bincount(b, minlength=len(g)); v = np.bincount(b, y, len(g)) / np.maximum(n, 1); e = np.bincount(b, self.s, len(g)) / np.maximum(n, 1); q = n > 0
+        c = np.array(y).view(Curve); c.slope = np.interp(self.s, e[q], np.gradient(v[q], e[q])) if q.sum() > 1 else np.zeros(len(self.s)); c.keel = None; return self._dist(c)[0]
 
     def below(self, ycurve, color, where=None, soft=0.0):
         if soft > 0: return Canvas.below(self, np.asarray(ycurve), color, where, soft)
