@@ -688,7 +688,8 @@ class Wing:
           kind    'aileron' | 'elevator' | 'rudder' (pivot kind and sense, assemble.PIVOTS)
           range   (-up, +down) deg; rudder (-port, +starboard)
           gap     end clearance (m) or a pair (inner, outer end); slot = clearance of nose and cove (m)
-          horn    dict(s=..., x=...) balance horn: outboard of span s the surface starts at chord share x
+          horn    dict(s=..., x=...[, slant=metres]) balance horn: outboard of span s the surface starts at chord share x; slant: its inner edge lies so much further outboard at the front than at
+                  the hinge (the Z of a Cessna's rudder)
           inner   (span at the trailing edge, metres) chamfered inner end: at the hinge the surface begins at y0, keeps that for so many metres behind the hinge line and runs from there straight out to
                   the given span at the trailing edge (elevators beside a rudder); the fixed surface ends at the hinge all the way to the root (root_open)
           root_open   the cut-out goes on from y0 to the first station, though the surface begins at y0 (a rudder over its foot): nothing fixed is left behind the hinge line there
@@ -1437,6 +1438,39 @@ class Wing:
                 moving = hinge_bracket(self, float(t) + 0.011, lo + 0.025, builtins.min(lo + 0.15, 0.97), -dh, xm=xh)
             self._extra.take(fixed)
             p.take(moving)
+        self._slant(m, p)
+
+    def _slant(self, m, part):
+        """horn slant: everything near the inner edge of a horn slides along the skin, by `slant` at the horn's front, by nothing at the hinge; surface and fixed part alike, so the slot keeps its width."""
+        L = float((m["horn"] or {}).get("slant") or 0.0)
+        if not L:
+            return
+        pf, s0, xn = self.pf, float(m["horn"]["s"]), float(m["horn"]["x"])
+        xh, w = min(float(m["lo"](s0)), float(m["up"](s0))), max(3.2 * abs(L), 0.06)
+        k, t = (1, 2) if pf.axis == "y" else (2, 1)
+
+        def shift(x, s):
+            xc = (x - pf.x_le(s)) / pf.chord(s)
+            fade = np.clip((xn - 0.02 - xc) / 0.10, 0, 1)
+            return L * np.clip((xh - xc) / (xh - xn), 0, 1) * (1 - fade * fade * (3 - 2 * fade)) * (0.5 + 0.5 * np.cos(np.pi * np.clip((s - s0) / w, -1, 1)))
+        out = []
+        for me, mat in part.meshes:
+            x, s = me.V[:, 0], np.clip(me.V[:, k], pf.s0, pf.s1)
+            d = shift(x, s)
+            if not np.any(np.abs(d) > 1e-7):
+                out.append((me, mat))
+                continue
+            s1, V, N, e = np.clip(s + d, pf.s0, pf.s1), me.V.copy(), me.N.copy(), 1e-5
+            r = np.asarray(pf.chord(s1)) / np.asarray(pf.chord(s))
+            xc = (x - pf.x_le(s)) / pf.chord(s)
+            a, b = pf.point(s, xc, 0 * xc), pf.point(s1, xc, 0 * xc)
+            V += b - a
+            V[:, t] += (me.V[:, t] - a[:, t]) * (r - 1)
+            ds, dx = (shift(x, s + e) - shift(x, s - e)) / (2 * e), (shift(x + e, s) - shift(x - e, s)) / (2 * e)
+            N[:, k] = N[:, k] / (1 + ds)
+            N[:, 0] -= dx * N[:, k]
+            out.append((Mesh(V, me.F, N / np.linalg.norm(N, axis=1, keepdims=True), me.UV), mat))
+        part.meshes[:] = out
 
     def _track(self, m, y, reach=0.028, t=0.004):
         """Track plate of a slotted flap: upright in the cove at span y, from its front wall along under the shroud to `reach` metres behind the lip, a dark slot and two rollers on each face.  -> Bag"""
@@ -1544,6 +1578,9 @@ class Wing:
         if self._tracks.meshes:
             flap = next(m["part"].id for m in self._moving if m["type"] == "slot")
             parts.append(new_part(self._id("details_tracks"), detail=True, info={"carries": flap}).take(self._tracks))
+        for m in self._moving:
+            if m["horn"]:
+                self._slant(m, w)
         if self._whole:
             b = Bag(w.meshes)
             b.anchors = dict(w.info.get("light_anchors", {}))

@@ -40,7 +40,7 @@ export const STANDARD = {
 // every job starts from BASE (set() merges parameters: anything a job does not name is reset here)
 // (doors: dev/model.js closes every door pivot the job does not name - review F7; lseed: the light-flash phase, null = the
 // viewer's fixed default, so the strobes / beacon of a docs still do not depend on a random phase - review F9)
-export const BASE = { eye: null, tgt: null, fov: null, gear: 1, flaps: 0, rpm: 0, rotor: null, bpitch: null, alt: 0, apitch: 0, aroll: 0, ctl: null, trim: null, doors: null, lights: null, at: 'ramp', hdg: 135, alpha: null, lseed: null, livery: null, level: null, spoiler: null, vel: null };
+export const BASE = { eye: null, tgt: null, fov: null, gear: 1, flaps: 0, rpm: 0, rotor: null, bpitch: null, alt: 0, apitch: 0, aroll: 0, ctl: null, trim: null, doors: null, lights: null, at: 'ramp', hdg: 135, alpha: null, lseed: null, livery: null, level: null, spoiler: null, vel: null, splits: null };
 const sets = opt('set', opt('jobs') ? '' : 'standard');
 const JOBS = sets === 'standard' ? { ...STANDARD } : Object.fromEntries(sets.split(',').filter(Boolean).map(n => [n, STANDARD[n] || { cam: n }]));
 if (opt('jobs')) Object.assign(JOBS, JSON.parse(fs.readFileSync(opt('jobs'), 'utf8')));

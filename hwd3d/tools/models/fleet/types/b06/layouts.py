@@ -16,10 +16,10 @@ LAYOUTS = {
         note="cowl, boom and fins in the second colour from the roof edge up, cabin and belly light, one ribbon on the line",
         side=Zone([side((-0.6, 1.86), (0.6, 1.81), (1.5, 1.75), (2.3, 1.69), (3.2, 1.625), (3.9, 1.565), (4.3, 1.49), (4.7, 1.36), (5.4, 1.20), (6.4, 1.08), (7.6, 1.00), (9.8, 0.92))],
                   [Layer("ribbon", 0, lo=-0.040), Layer("lower", 0, lo=0), Layer("pin", 0, lo=-0.080, hi=-0.065)]),
-        plan=Zone([Curve.line([(6.0, 0.0), (9.5, 0.0)], False)], [Layer("lower", 0, lo=0)])),
+        plan=Zone([Curve.line([(6.0, -1.0), (9.5, -1.0)], False)], [Layer("lower", 0, lo=0)])),
     "band": Layout(
         note="light cabin; behind the rear door a slanting band leaning with the door posts, then one solid colour to the tail",
         side=Zone([side((4.60, 0.0), (3.70, 0.33), (4.22, 2.5), smooth=False)],
                   [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=0.08, hi=0.34), Layer("pin", 0, lo=0.40, hi=0.44)]),
-        plan=Zone([Curve.line([(6.0, 0.0), (9.5, 0.0)], False)], [Layer("tip", 0, lo=0)])),
+        plan=Zone([Curve.line([(6.0, -1.0), (9.5, -1.0)], False)], [Layer("tip", 0, lo=0)])),
 }

@@ -2,7 +2,8 @@
 stands 0.25 m ahead of it), + aft, y + starboard, z = height above the ground.  Evidence: facts.json / FACTS.md.
 
 How the tables tagged inf came about (facts.json): as on the R44 (types/r44/params.py), the control lines are power laws and straight slopes with parabolic blends (profile()), the outlines straight sides with
-corner radii (lib/params.py: sides), all of them drawn with a few numbers and laid on the dimensioned three-view of the maker's product specification; printed dimensions come first where there are any."""
+corner radii (lib/params.py: sides).  Printed dimensions come first: door height and width, baggage opening, fin tip, both fins together, tail skid.  Between them doors, windows and fins follow a few design rules (one head line,
+one sill, one belt line, one lean of the posts, one margin between door and window, one chord law for both fins: DOORS and FINS below)."""
 import math
 
 from lib.params import Tab, TypeParams, V, bends, sides, type_module
@@ -25,36 +26,90 @@ def power(x0, v0, x1, v1, p, q, n):
     return tuple((x0 + (x1 - x0) * u, v0 + (v1 - v0) * (1 - (1 - u) ** p) ** (1 / q)) for u in ((i / (n - 1)) ** 1.6 for i in range(n)))
 
 
-NOSE = 0.813                                                           # height of the nose tip
-WS = 0.504                                                             # foot of the windshield on the centre line: the crown bends there
-JOINT = 5.244                                                          # cabin pod to tail boom
+NOSE = 0.815                                                           # height of the nose tip
+WS = 0.505                                                             # foot of the windshield on the centre line: the crown bends there
+JOINT = 5.245                                                          # cabin pod to tail boom
 MAST = 2.870                                                           # x of the mast (FACTS.md section 6: the printed 8.8 ft is measured in the airframe's own level frame)
-deck = lambda x: 1.539 - 0.0062 * (x - JOINT)                          # top of the boom's tube, cover above it
-BOOM_LOW, BOOM_TOP = (5.244, 1.179, 3.3), (5.244, 1.656, -0.6)
+deck = lambda x: 1.540 - 0.0062 * (x - JOINT)                          # top of the boom's tube, cover above it
+BOOM_LOW, BOOM_TOP = (5.245, 1.180, 3.3), (5.245, 1.655, -0.6)
 line = lambda l_, x: l_[1] + (x - l_[0]) * math.tan(math.radians(l_[2]))
-DOOR, MID = 62.0, 76.5                                                 # lean of the front door's front edge and of the posts behind it
+
+
+# ---- DOORS: a side is (x, z, deg); all outlines are listed clockwise as seen from port, so that shift() with d > 0 moves a side into its opening
+def shift(l_, d):
+    """The line moved d metres to the right of its direction."""
+    x, z, a = l_
+    return (x + d * math.sin(math.radians(a)), z - d * math.cos(math.radians(a)), a)
+
+
+back = lambda l_: (l_[0], l_[1], l_[2] + 180.0)                        # the same line, listed the other way
+OPEN_H, OPEN_W, BAG_H, BAG_W = 3.4 * FT, 3.0 * FT, 1.8 * FT, 3.1 * FT  # printed openings
+SHIELD = (1.325, 1.270, 62.0)                                          # rear edge of the windshield; the front door begins parallel to it
+LEAN = 76.0                                                            # of the two posts behind the front door
+HEAD = (2.460, 1.540, -3.5)                                            # one line over both doors; the sill lies the printed opening height below it
+BELT = (2.000, 0.915, -5.5)                                            # one line under the windows of both doors
+POST = (2.000, 1.040, LEAN)                                            # middle of the post between the doors
+FRONT, SHOULDER = shift(SHIELD, 0.025), (1.570, 1.520, 32.0)
+POST_F, POST_R, REAR = shift(POST, -0.015), shift(POST, 0.015), None
+REAR = (POST_R[0] + OPEN_W, POST_R[1], LEAN)                           # the printed width aft of it
+SILL_F, SILL_R = (2.000, HEAD[1] - OPEN_H, -4.5), (HEAD[0], HEAD[1] - OPEN_H, 4.0)       # forward and aft of the lowest point, along the keel
+M = 0.080                                                              # margin between a door's edge and its window
+FRONT_DOOR = sides(FRONT, SHOULDER, HEAD, back(POST_F), back(SILL_F))
+FRONT_PANE = sides(shift(FRONT, M), shift(SHOULDER, M), shift(HEAD, M), shift(back(POST_F), M), back(BELT))
+REAR_DOOR = sides(POST_R, HEAD, back(REAR), back(SILL_R), back(SILL_F))
+REAR_PANE = sides(shift(POST_R, M), shift(HEAD, M), shift(back(REAR), M), back(BELT))
+BAG = (3.765, 0.830)                                                   # middle of the baggage door
+BAGGAGE = sides((BAG[0] - 0.5 * BAG_W, BAG[1], 85.0), (BAG[0], BAG[1] + 0.5 * BAG_H, 3.5), (BAG[0] + 0.5 * BAG_W, BAG[1], 265.0), (BAG[0], BAG[1] - 0.5 * BAG_H, 183.5))
+
+# ---- FINS: tip 8.3 ft above the ground, 6.5 ft from tip to tip, the skid 1.6 ft above the ground, all printed.  Chord 0.53 m at the joint, falling evenly to 0.34 m at both tips; two sweeps
+FIN_TOP, FIN_FOOT = 8.3 * FT, 8.3 * FT - 6.5 * FT
+FIN_JOINT, C_JOINT, C_TIP, SWEEP_UP, SWEEP_LOW = (8.420, 1.500), 0.530, 0.340, 60.0, 62.0
+
+
+def fin(z1, deg):
+    """Half a fin from the joint to its tip at height z1, leading edge `deg` from the horizontal -> front of the tip, rear of the tip, rear and front at the joint"""
+    x0, z0 = FIN_JOINT
+    x = x0 + abs(z1 - z0) / math.tan(math.radians(deg))
+    return ((x, z1), (x + C_TIP, z1), (x0 + C_JOINT, z0), (x0, z0))
+
+
+CONE = (8.340, 8.640, 8.800, 9.250)                                    # fairing round the gearbox: leaves the boom, level with the shaft cover, begins to close, its point
+CONE_TOP, CONE_HALF, CONE_END = 1.630, 0.102, 1.500
+
+
+def swell(x, a, b):
+    """0 .. 1 between the first two stations of CONE, level at both ends."""
+    f = min(1.0, max(0.0, (x - CONE[0]) / (CONE[1] - CONE[0])))
+    return a + (b - a) * f * f * (3 - 2 * f)
+
+
+def cone(lead, v1, p, q):
+    """lead(x) up to CONE[2], then a power law into the point at height v1."""
+    a, c, d = CONE[0], CONE[2], CONE[3]
+    return (*((a + (c - 0.06 - a) * i / 10, lead(a + (c - 0.06 - a) * i / 10)) for i in range(11)), *power(d, v1, c, lead(c), p, q, 9)[::-1])
 
 P = TypeParams(
     icao="B06", cls="heli", facts="facts.json", name="Bell 206B-3 JetRanger III",
     dims=dict(length=V(31.2 * FT, "obs", "length"), height=V(9.5 * FT, "obs", "height"), rotor=V(10.16, "obs", "rotor_dia"), track=V(1.880, "inf", "skid_track"), rotor_boom_clearance=P_(0.30, "rotor_rest")),
     body=dict(
-        crown=L((*((x, NOSE + 0.390 * math.sqrt(x)) for x in (0.0, 0.004, 0.015, 0.035, 0.07, 0.12, 0.19, 0.28, 0.39)), *power(WS, 1.090, 1.500, 1.697, 1.60, 1.0, 9), *runs(1.500, 1.697, [(2.500, 1.642, -3.9, 0.60), (4.600, 1.539, 0.0, 0.10)], JOINT))),
-        keel=L(profile((0.0, NOSE, 0.975, 0.454, 1.87, 1.60), [(2.000, 0.3755, -4.4, 1.60), (4.000, 0.4400, 13.5, 1.70), (5.000, 0.894, 49.0, 0.16)], JOINT)),
-        half=L(profile((0.0, 0.0, 1.430, 0.660, 2.60, 1.95), [(3.900, 0.5300, -17.7, 1.05), (5.000, 0.2230, -5.0, 0.30)], JOINT)),
+        crown=L((*((x, NOSE + 0.390 * math.sqrt(x)) for x in (0.0, 0.004, 0.015, 0.035, 0.07, 0.12, 0.19, 0.28, 0.39)), *power(WS, NOSE + 0.390 * math.sqrt(WS), 1.500, 1.695, 1.60, 1.0, 9), *runs(1.500, 1.695, [(2.500, 1.640, -3.9, 0.60), (4.600, 1.540, 0.0, 0.10)], JOINT))),
+        keel=L(profile((0.0, NOSE, 0.975, 0.455, 1.87, 1.60), [(2.000, 0.3750, -4.4, 1.60), (4.000, 0.4400, 13.5, 1.70), (5.000, 0.895, 49.0, 0.16)], JOINT)),
+        half=L(profile((0.0, 0.0, 1.430, 0.660, 2.60, 1.95), [(3.900, 0.5300, -17.7, 1.05), (5.000, 0.2250, -5.0, 0.30)], JOINT)),
         zmw=L([(0.0, NOSE), (0.30, 0.800), (0.70, 0.850), (1.20, 0.960), (2.00, 1.000), (3.20, 1.000), (4.00, 1.040), (4.60, 1.130), (JOINT, 1.350)], "section"),
         n_top=L([(0.0, 2.0), (0.30, 2.10), (0.70, 2.30), (1.20, 2.80), (1.60, 3.40), (3.00, 3.50), (4.00, 3.10), (JOINT, 2.60)], "section"),
         n_bot=L([(0.0, 2.0), (0.30, 2.30), (0.70, 3.00), (1.20, 3.90), (3.30, 4.20), (4.20, 3.40), (JOINT, 2.50)], "section"),
         creases={"crown": L((WS,))}, ends=("tip", "open")),
     glazing=dict(
-        sill=D(bends((WS, 1.093, -17.5), start=0.2, end=1.4)), post=D(bends((1.325, 1.270, 61.5), start=("z", 0.7), end=("z", 1.9))), top=P_(1.435), mid_post=P_(0.018), corner=D((0.030, 0.060, 0.050)), frame=P_(0.010), strip=P_(0.018),
-        chin_top=D(bends((0.360, 0.782, -3.0), start=-0.2, end=1.2)), chin_rear=D(bends((0.790, 0.612, 114.0), start=("z", 0.3), end=("z", 0.9))), chin_mid=P_(0.150), chin_r=D((0.050, 0.035)),
-        roof=D(sides((1.820, 0.320, 10.0), (2.090, 0.420, 81.0), (1.840, 0.455, 1.5), (1.565, 0.350, 75.5))), roof_r=P_(0.045),
-        front=D(sides((1.840, 1.522, -4.0), (1.945, 1.220, 76.0), (1.600, 0.958, -8.5), (1.490, 1.270, 58.0))), front_r=D((0.050, 0.060, 0.060, 0.060)), front_bar=P_(1.245), rear=D(sides((2.570, 1.474, -4.0), (2.855, 1.150, 77.5), (2.430, 0.875, -4.5), (2.145, 1.200, MID))), rear_r=P_(0.060), rear_bar=P_(1.195), bar=P_(0.012)),
+        sill=D(bends((WS, 1.095, -17.5), start=0.2, end=1.4)), post=D(bends(SHIELD, start=("z", 0.7), end=("z", 1.9))), top=P_(1.435), mid_post=P_(0.018), corner=D((0.030, 0.060, 0.050)), frame=P_(0.010), strip=P_(0.018),
+        chin_top=D(bends((0.360, 0.780, -3.0), start=-0.2, end=1.2)), chin_rear=D(bends((0.790, 0.610, 114.0), start=("z", 0.3), end=("z", 0.9))), chin_mid=P_(0.150), chin_r=D((0.050, 0.035)),
+        roof=D(sides((1.820, 0.320, 10.0), (2.090, 0.420, 80.0), (1.840, 0.455, 0.0), (1.565, 0.350, 75.0))), roof_r=P_(0.045),
+        front=D(FRONT_PANE), front_r=D((0.050, 0.100, 0.060, 0.060, 0.060)), front_bar=P_(1.245), rear=D(REAR_PANE), rear_r=P_(0.060), rear_bar=P_(1.195), bar=P_(0.012)),
     doors=dict(
-        front=D(sides((1.330, 1.227, DOOR), (1.570, 1.520, 32.5), (1.900, 1.580, -3.0), (1.985, 1.050, MID), (1.420, 0.541, -4.5))), front_r=D((0.080, 0.080, 0.050, 0.060, 0.035)),
-        rear=D(sides((2.560, 1.536, -4.0), (2.914, 1.015, MID), (2.530, 0.478, 5.5), (2.130, 0.483, -5.0), (2.016, 1.040, MID))), rear_r=D((0.080, 0.170, 0.300, 0.060, 0.050)),
+        open_h=V(OPEN_H, "obs", "door_height"), open_w=V(OPEN_W, "obs", "door_width"), baggage_print=Tab((BAG_H, BAG_W), "obs", "baggage"),
+        front=D(FRONT_DOOR), front_r=D((0.080, 0.080, 0.050, 0.060, 0.035)),
+        rear=D(REAR_DOOR), rear_r=D((0.080, 0.170, 0.300, 0.060, 0.050)),
         hinges=Q([(1.180, 0.900), (1.392, 1.300), (1.985, 0.780), (2.125, 1.370)]), handles=Q([(1.760, 0.820), (2.745, 0.755)]), gutter=Q((1.660, 3.030)),
-        baggage=D(sides((3.800, 1.117, 3.0), (4.237, 0.860, 84.5), (3.750, 0.543, 4.0), (3.300, 0.800, 86.0))), baggage_r=P_(0.035), fuel=Q((3.200, 1.115, 0.050)), vent=Q((3.170, 1.130, 0.075, 0.085))),
+        baggage=D(BAGGAGE), baggage_r=P_(0.035), fuel=Q((3.200, 1.115, 0.050)), vent=Q((3.170, 1.130, 0.075, 0.085))),
     nacelle=dict(                                                      # on the roof: the forward fairing with its shelf, the transmission pylon standing on the shelf, the engine cowl behind it
         shelf_crown=L(profile((1.530, 1.630, 2.200, 1.957, 2.00, 1.12), [(2.560, 1.943, -5.4, 0.24)], 3.350, 11)), shelf_half=L(profile((1.530, 0.0, 2.550, 0.377, 3.00, 2.10), [(3.000, 0.366, -3.0, 0.40)], 3.350, 11)), shelf_keel=P_(1.420), shelf_zmw=L([(1.530, 1.600), (2.0, 1.625), (3.350, 1.580)]),
         shelf_n=L([(1.530, 2.2), (1.8, 3.0), (2.2, 4.8), (2.6, 7.0), (3.350, 7.0)], "section"),
@@ -69,20 +124,22 @@ P = TypeParams(
         tail_dia=V(1.65, "obs", "tail_dia"), tail_chord=V(0.4 * FT, "obs", "tail_chord"), tail_hub=Q((8.730, -0.300, 1.565)), tail_azimuth=P_(-56.0, "tail_rest"), tail_root=P_(0.145), tail_bands=Q((0.600, 0.670, 0.740, 0.810, 0.880, 0.950), "tail_paint")),
     skids=dict(
         track=V(1.880, "inf", "skid_track"), outside=V(6.4 * FT, "obs", "skid_width"), length_print=V(8.3 * FT, "obs", "skid_length"), start_print=V(3.7 * FT, "obs", "skid_start"), cross=Tab((6.0 * FT, 10.5 * FT), "obs", "cross_tubes"), tube=P_(0.035), cross_r=P_(0.033), flat=Q((1.300, 3.480)), toe=Q((0.215, 0.100)),
-        y_body=P_(0.440), bow=P_(0.020)),
+        y_body=P_(0.440), steep=P_(72.0)),
     tail=dict(
         crown=L(tuple((x, deck(x)) for x in (5.150, 5.6, 6.1, 6.6, 7.1, 7.6, 8.1, 8.470))), keel=L(tuple((x, line(BOOM_LOW, x)) for x in (5.150, 5.6, 6.1, 6.6, 7.1, 7.6, 8.1, 8.470))),
-        half=L((*((x, 0.1960 - 0.0467 * (x - JOINT)) for x in (5.150, 5.6)), *((x, 0.170 - 0.0258 * (x - 5.65)) for x in (6.1, 6.6, 7.1, 7.6, 8.1, 8.470)))),
+        half=L((*((x, 0.1950 - 0.0467 * (x - JOINT)) for x in (5.150, 5.6)), *((x, 0.170 - 0.0258 * (x - 5.65)) for x in (6.1, 6.6, 7.1, 7.6, 8.1, 8.470)))),
         cover=Q((5.020, 8.440, 0.066, 0.052)), cover_top=L(BOOM_TOP),
-        cone_crown=L((*profile((8.300, 1.500, 8.700, 1.662, 2.0, 2.0), [], 8.760, 9), *power(9.250, 1.504, 8.800, 1.660, 1.9, 1.7, 9)[::-1])), cone_low=L((*profile((8.300, 1.500, 8.620, 1.365, 2.0, 2.0), [], 8.760, 9), *power(9.250, 1.504, 8.800, 1.366, 1.8, 1.8, 9)[::-1])),
-        cone_half=L((*profile((8.300, 0.0, 8.650, 0.105, 2.0, 2.0), [], 8.760, 9), *power(9.250, 0.0, 8.800, 0.104, 1.6, 1.7, 9)[::-1])),
+        cone_crown=L(cone(lambda x: swell(x, deck(x) - 0.005, CONE_TOP), CONE_END, 1.9, 1.7)), cone_low=L(cone(lambda x: line(BOOM_LOW, x) + swell(x, 0.005, -0.004), CONE_END, 1.8, 1.8)),
+        cone_half=L(cone(lambda x: swell(x, 0.0955, CONE_HALF), 0.0, 1.6, 1.7)),
         frames=Q((5.300, 6.300, 7.100, 7.900)),
-        upper=D(sides((8.815, 2.160, 59.5), (9.220, 2.574, 0.0), (9.190, 2.101, 67.5), (8.800, 1.500, 0.0))), lower=D(sides((8.663, 1.017, -61.5), (8.800, 1.495, 0.0), (9.103, 1.017, -70.5), (9.030, 0.694, 7.0))), y_fin=P_(0.105), t_fin=P_(0.050), fin_tip=P_(0.022), fin_cant=V(4.0, "obs", "fin_offset"),
-        stab=Tab((21.4 * FT, 3.2 * FT, 1.5 * FT), "obs", "stabiliser"), stab_z=P_(1.400), stab_t=P_(0.11),
-        stinger=D(bends((9.090, 0.680, -12.5), (9.300, 0.640, -10.0), (9.460, 0.635, 25.5), start=9.000, end=9.500)), stinger_r=P_(0.0110)),
-    lamps=dict(landing=Q((0.0, 0.660, 0.075, 0.050)), beacon=Q((9.215, 2.584)), tail=Q((9.250, 1.504))),
+        fin_top=V(FIN_TOP, "obs", "fin_height"), fin_both=V(6.5 * FT, "obs", "fin_total"), clearance=V(1.6 * FT, "obs", "fin_clearance"),
+        upper=D(fin(FIN_TOP, SWEEP_UP)), upper_r=D((0.110, 0.030, 0.0, 0.0)), lower=D(fin(FIN_FOOT, SWEEP_LOW)), lower_r=D((0.060, 0.030, 0.0, 0.0)), y_fin=P_(0.105), t_fin=P_(0.060), fin_tip=P_(0.022), fin_cant=V(4.0, "obs", "fin_offset"),
+        stab=Tab((21.4 * FT, 3.2 * FT, 1.5 * FT), "obs", "stabiliser"), stab_z=P_(1.400), stab_t=P_(0.11), end_plate=Q((0.490, 0.105)),
+        stinger=D(bends((9.100, 0.545, -12.0), (9.360, 1.6 * FT + 0.012, 0.0), (9.420, 1.6 * FT + 0.012, 25.0), start=9.000, end=9.500)), stinger_r=P_(0.0110)),
+    lamps=dict(landing=Q((0.0, 0.660, 0.075, 0.050)), beacon=Q((9.215, FIN_TOP + 0.010)), tail=Q((9.250, 1.500))),
     interior=dict(floor=P_(0.545), front=Q((1.090, 0.320)), bench=Q((2.080, 0.640, 1.180)), seat=Q((0.480, 0.560, 0.290)), panel=Q((0.960, 1.175, 0.560, 0.400)), pedestal=Q((0.620, 0.940, 0.130)), column=Q((1.830, 0.115, 0.130)), wall=P_(2.960), roof=P_(0.021)),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0028, "rivets"), rows=Q((3.065, 4.300)), pitot=Q((0.250, 0.775)), whip=Q((1.480, 0.300)), belly=Q((5.700, 0.300)), strut_fairing=P_(0.030)),
-    livery=dict(exclude=[]),
-    materials=dict(glass_far=((0.050, 0.051, 0.055), 0.0, 0.08), leather=((0.235, 0.235, 0.240), 0.0, 0.60, dict(specular=0.8)), lining=((0.45, 0.45, 0.445), 0.0, 0.75), carpet=((0.050, 0.052, 0.058), 0.0, 0.95), glass_windshield=((0.018, 0.020, 0.022, 0.30), 0.0, 0.02), glass_cabin=((0.016, 0.026, 0.040, 0.46), 0.0, 0.02)),
+    livery=dict(exclude=["split:Poppy", "wave:Poppy"]),
+    materials=dict(glass_far=((0.050, 0.051, 0.055), 0.0, 0.08), leather=((0.50, 0.475, 0.43), 0.0, 0.60, dict(specular=0.8)), leather_dark=((0.20, 0.193, 0.185), 0.0, 0.60, dict(specular=0.8)), harness=((0.40, 0.385, 0.345), 0.0, 0.80, dict(specular=0.5)), lining=((0.68, 0.665, 0.63), 0.0, 0.75),
+        composite=((0.080, 0.077, 0.072), 0.0, 0.80, dict(specular=0.4)), exhaust=((0.055, 0.046, 0.040), 0.50, 0.70), carpet=((0.050, 0.052, 0.058), 0.0, 0.95), glass_windshield=((0.018, 0.020, 0.022, 0.30), 0.0, 0.02), glass_cabin=((0.016, 0.026, 0.040, 0.46), 0.0, 0.02)),
 )

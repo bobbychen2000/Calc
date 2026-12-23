@@ -35,16 +35,17 @@ def fin(pf, body=None, tip="round", tip_kw=None, fairing=None):
 
 
 def rudder(fin_, z0, z1, xh, range, horn=None, corrugated=None, foot=None, gap=0.006, foot_half=None):
-    """Rudder of a fin between heights z0 and z1, hinge at chord share xh (one number or (at z0, at z1)); range = (-port, +starboard) deg; horn = dict(s, x) mass-balance
+    """Rudder of a fin between heights z0 and z1, hinge at chord share xh (one number or (at z0, at z1)); range = (-port, +starboard) deg; horn = dict(s, x[, slant]) mass-balance
     horn above s; foot = [(x, z)] outline of a foot that runs down behind the tail cone (listed any way round), or None: what of it lies above z0 matters only
     for the rear edge, which may start on the trailing edge of the rudder higher up; carry it to where the two meet.  Registered in the fin.
     With a foot the fixed fin ends at the hinge line down to its first station: nothing of it is left inside the foot.
     foot_half: half width of the foot at its front edge (m), a number or [(z, half width)]: it continues the tail cone flush and tapers straight to its rear edge.  None: the rudder's own half
-    width at the hinge.  Give rows that come back to that width at z0, or the foot ends in a shelf there; it has to clear the elevators at full rudder (verify.movers_clear).
+    width at the hinge.  Its front corners are rounded so far that they stay behind the front edge with the rudder at its stop.  Give rows that come back to that width at z0, or the foot ends in a
+    shelf there; it has to clear the elevators at full rudder (verify.movers_clear).
     -> Part 'rudder' (tab: fin.tab(rudder, ...))"""
     p = fin_.plain(z0, z1, xh, kind="rudder", range=range, horn=horn, corrugated=corrugated, gap=gap, root_open=foot is not None)
     if foot is not None:
-        fin_._late.append(lambda: p.take(_foot(fin_, z0, law(xh, z0, z1), foot, gap, foot_half)))
+        fin_._late.append(lambda: p.take(_foot(fin_, z0, law(xh, z0, z1), foot, gap, foot_half, p.pivot)))
     return p
 
 
@@ -72,7 +73,7 @@ def _edges(outline, lo, hi, n=160):
 WEDGE = 0.060                     # what of the rudder's own trailing edge a foot that reaches further aft takes over (m)
 
 
-def _foot(fin_, z0, xh, outline, gap, wide=None):
+def _foot(fin_, z0, xh, outline, gap, wide=None, hinge=None):
     """Foot of a rudder below z0: the section of its lower end carried down inside the outline, rounded at the bottom.  Where the outline's rear edge goes on above z0 (it starts on the trailing edge
     of the rudder and leaves it gradually) a thin wedge behind the trailing edge follows it up to the point where the two meet."""
     P = np.asarray(outline, float)
@@ -99,7 +100,8 @@ def _foot(fin_, z0, xh, outline, gap, wide=None):
     prof = prof * nose
     R = min(0.9 * H, 0.4 * (z0 - zl))
     sx = float(fin_.pf.h(z0))
-    if wide is not None:                                                                    # its own width in front: a straight taper on top of the rudder's section, the corners rounded by 10 mm
+    if wide is not None:                                                                    # its own width in front: a straight taper on top of the rudder's section
+        turn, o, ax = np.radians(max(abs(float(v)) for v in hinge["range"])), hinge["origin"], hinge["axis"]
         rows = A([(z0, float(wide))]) if np.ndim(wide) == 0 else A(sorted((float(a), float(b)) for a, b in wide))
         flat = prof / np.maximum(nose, 1e-9)
         flat[0] = flat[1]
@@ -113,7 +115,10 @@ def _foot(fin_, z0, xh, outline, gap, wide=None):
             t = H * np.interp(u, q, prof) * np.sqrt(np.maximum(1 - e * e, 0.0))
         else:
             t = np.maximum(H * np.interp(u, q, flat) + (np.interp(zz, rows[:, 0], rows[:, 1]) - H * flat[0]) * (1 - u), 0.0)
-            t = t * np.sqrt(1 - (1 - np.clip(u * (b - a) / 0.010, 0, 1)) ** 2) * np.sqrt(np.maximum(1 - e * e, 0.0))
+            d, ahead = u * (b - a), a - (o[0] + (zz - o[2]) * ax[0] / ax[2])                    # metres behind the front edge; the edge behind the hinge line
+            room = np.maximum((d * np.cos(turn) - ahead * (1 - np.cos(turn)) + 0.002) / np.sin(turn), 0.0)       # no wider than what stays behind the front edge with the rudder at its stop
+            k = np.clip(0.5 + (room - t) / 0.016, 0, 1)
+            t = np.maximum(room * (1 - k) + t * k - 0.008 * k * (1 - k), 0.0) * np.sqrt(1 - (1 - np.clip(d / 0.004, 0, 1)) ** 2) * np.sqrt(np.maximum(1 - e * e, 0.0))
         return np.stack([a + u * (b - a), sx + np.where(w >= 0, t, -t), zz], 1)
     S = Surf(fn, du=6e-4, dv=6e-4, ulim=(zl, z0 + gap), vlim=(-1, 1))
     if S.N(A([[0.5 * (zl + z0), 0.6]]))[0, 1] < 0:
