@@ -324,6 +324,7 @@ uniform sampler2D uMat;   // the model's material table (AC_VS note)
 uniform float uAoOpen;    // a gear door's (a leg's) way from its open (down) pose, in which its ambient visibility was baked, to shut and flush with the skin (1: nothing hides it)
 uniform float uBakedAO;   // 1: the model carries baked ambient visibility and window light (_AO: the newest PC-12), 0: none (vAO = 1)
 uniform float uNight;
+uniform mat4 uModel;   // the same as in AC_VS; column 1 = the aircraft's up
 uniform float uPxSize;   // size of a pixel at distance 1
 uniform float uCabinAmb; // share of the sky that reaches this group's interior surfaces: 0.35 closed cabin [inf], 1 = rule off (door open)
 uniform float uCabinSun; // share of the direct sun that reaches them: the glazing transmission tau of the type (closed cabin), 1 = rule off
@@ -366,7 +367,9 @@ void main(){
   // screen gets a depth anywhere along its length - the bulkhead ahead of the panel stood as a tick on the nose of a passing aircraft, seats made single dark dots. Where that error
   // could reach through the skin (some 20 mm) it is not drawn; nothing of it shows. (22, the displays, are such walls too: abeam of the SF50's panel they were a pale tick on the nose)
   if ((mat == 22 || mat == 23 || mat == 26 || mat == 29) && abs(dot(Ng, V)) < min(uPxSize * dist / 0.16, 0.12) * length(Ng)) discard;
-  if (mat == 29 && back) discard;   // a well's walls are only ever seen from inside the well: where one lies 2-6 mm under the skin (the PC-12's wing roots) its outside came through as crawling light dots
+  // a well's walls are only ever seen from inside the well, through its opening in the underside: not their outer face, and nothing of them from above (0.06: a wall seen level across the rim stays). Where one lies 2-6 mm under the
+  // skin (the PC-12's wing roots) it came through the wing as crawling light dots and, along its rim, as a broken line
+  if (mat == 29 && (back || dot(V, uModel[1].xyz) > 0.06)) discard;
 #endif
   float rough0 = m1.x, metal = m1.y, specF = m1.w, coat = m2.x;
   acMirror = metal > 0.9 && rough0 < 0.25;

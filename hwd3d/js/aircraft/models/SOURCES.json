@@ -6,12 +6,12 @@
   "licence": "own work (this repository); no third-party geometry or texture",
   "made_by": "pc12/model/build.py of that branch (loftkit, plain Python + numpy); hwd3d/tools/models/pc12/import_pc12.mjs",
   "overrides": null,
-  "note": "Pilatus PC-12 PRO (NGX) parametric model, 84 of 98 parts, pivots in node extras. Sourced dimensions in pc12/CLAUDE.md; reconstructed contours marked there. Own blue livery, no registration, logo or lettering."
+  "note": "Pilatus PC-12 PRO (NGX) parametric model, 84 of 98 parts, pivots in node extras. Sourced dimensions in pc12/CLAUDE.md; reconstructed contours marked there. Its blue paint is the pc12 project's reconstruction of a real PC-12 PRO's scheme from photographs; no registration, logo or lettering."
  },
  "pc12_meta.json": {
   "url": null,
   "source": "subset of pc12/out/pc12_meta.json @ ce305b336ca4f4e002122f636dd278e7ac987641 + the frame measured by js/aircraft/glb.js",
-  "sha256": "13622a3b5cad984135ec5301a2148cd9b04d47e1cb75ba70c7fa5cd645afb0b0",
+  "sha256": "23b771717d92f007db4797b5fc3bd49825a2584a11fe57280150b202dfae6365",
   "licence": "own work (this repository)",
   "made_by": "hwd3d/tools/models/pc12/import_pc12.mjs"
  },

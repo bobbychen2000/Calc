@@ -1199,3 +1199,18 @@ Two independent reviewers went through all 3,107 frames of the first render of c
 Left as it is: the propeller is close to invisible from the front at taxi speed (it is drawn as the even, thin disc that turning blades leave in a frame); thin shadow edges flicker a little on the roll.
 Captions have a darker shadow in case S, where they stand over a bright morning sky.
 
+### 25.2 The second render, reviewed, and the last corrections
+
+Case P again went to two independent reviewers (every one of the 3,227 frames measured; watched as a viewer and as a pilot). Both cleared the flight; six of the seven faults of 25.1 were gone, the wing root was better but not clean, and one line of the end card was untrue.
+
+| Fault | Fix |
+|---|---|
+| The end card called the PC-12's paint "neutral". It is the pc12 project's reconstruction of a real PC-12 PRO's scheme from photographs | the card says so, and that it is not the recorded aircraft's paint (checked against the recordings: the painted aircraft is not among those of that day); the same correction in `js/aircraft/models/SOURCES.json`, `pc12_meta.json`, `docs/phase3/SOURCES.json` and `docs/phase3_models.md`. The SF50's paint is invented, and its card says that |
+| "The ADS-B data gives only the type designator" | "only the type designator is used": the identity is left out on purpose |
+| A broken pale line on the right wing root in the taxi shot: the rim of the wheel well, 2-6 mm under the skin | nothing of a well is drawn when seen from above its opening (`js/aircraft/detailed.js`, the aircraft's own up axis); from below the wells look as before, on both types |
+| The four approach-slope lights of the parallel runway switched on at once, a second into the film | light sprites are drawn in the near range of the camera only, and that ended at 2.5 km: now 4 km, in the video and in the app (`js/live/controls.js` splitMin). Besides, the lights now fade to nothing at the edge of their beam instead of stopping at a third (`js/live/lights.js`) |
+
+How the film is put together: the parts these fixes touch are rendered again from their own snapshot with the same trace, the same cameras and the same captions (compared, equal) and replace the frames of the same numbers: the approach (0-976), the taxi shot (1928-2529) and the end card. Where two renders overlap without a change between them, the frames are the same byte for byte.
+
+Open, all small: the aircraft's own shadow flickers for 2.5 s before the touchdown; the landing light of another aircraft stands in the sky of the touchdown shot as a white dot; the paint of a centre-line stripe covers the lowest 3 pixels of the nose wheel; strobes are off while taxiing on or across a runway (a rule for the app's light logic, to be checked against the AIM first).
+

@@ -16,8 +16,8 @@ const D1_BAD = [/\bx[0-9a-f]{8}\b/, /\b(?=[0-9a-f]*[a-f])[0-9a-f]{6}\b/, /\bN[1-
 export const TYPE_NAMES = { SF50: 'Cirrus SF50 Vision Jet', PC12: 'Pilatus PC-12' };
 // what the drawn model is, and what the data does not say (owner rule: no unverified key assumption)
 export const MODEL_NOTES = {
-  PC12: 'The aircraft is drawn as a PC-12 PRO (NGX airframe), this project\'s own model; the ADS-B data gives only the ICAO type designator PC12, which covers every PC-12 variant (PC-12/45, /47, /47E, NGX, PRO), so this aircraft\'s variant is not known.',
-  SF50: 'The aircraft is drawn with this project\'s own SF50 model; the ADS-B data gives only the ICAO type designator SF50, so this aircraft\'s production generation is not known.',
+  PC12: 'It is drawn as a PC-12 PRO (NGX airframe), this project\'s own model. Its paint follows photographs of another PC-12 PRO and is not the recorded aircraft\'s. Only the type designator PC12, which covers every PC-12 variant, is used from the data.',
+  SF50: 'It is drawn with this project\'s own SF50 model, in a paint scheme of our own invention. Only the type designator SF50 is used from the data, so the production generation is left open.',
 };
 const plain = (h) => String(h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,8 +31,8 @@ export const EXTRA_CREDITS = [
 ];
 // the credit of the model that is drawn (the video shows one hero type; other aircraft in view are drawn as simple shapes or with the same two models)
 export const MODEL_CREDITS = {
-  SF50: 'Aircraft model: Cirrus SF50 Vision Jet, built for Hayward Live 3D from published dimensions; own work, neutral livery, no logos and no registration.',
-  PC12: 'Aircraft model: Pilatus PC-12 PRO (NGX airframe), built for Hayward Live 3D; own work, neutral livery, no logos and no registration.',
+  SF50: 'Aircraft model: Cirrus SF50 Vision Jet, built for Hayward Live 3D from published dimensions; own work, invented paint, no logos and no registration.',
+  PC12: 'Aircraft model: Pilatus PC-12 PRO (NGX airframe), parametric model of our own PC-12 project; paint after photographs of a real PC-12 PRO, no logos and no registration.',
 };
 
 const CSS = `
@@ -89,8 +89,8 @@ export class Overlay {
 <div class="vv-wx"></div><div class="vv-credit">Recorded ADS-B: adsb.lol (ODbL) · Map data © OpenStreetMap contributors (ODbL) · USDA NAIP · FAA NASR</div>
 <div class="vv-end"><h1>${esc(name)} · ${ev}, runway ${esc(this.o.runway)}</h1>
 <div class="vv-sub">Hayward Executive Airport (KHWD), Hayward, California · <span class="vv-day"></span></div>
-<div class="vv-note">A real recorded flight: positions, altitudes and speeds are the aircraft's own ADS-B reports as recorded by adsb.lol, shown by aircraft type only (no registration, callsign or operator). Hayward Live 3D's own recorder listened for about 14 s of each minute; the motion between the reports is interpolated, and stretches marked <i>reconstructed</i> have no report at all.<span class="vv-nosnote"> <i>No ADS-B signal</i> marks a silence of the aircraft's transponder itself.</span> ${esc(MODEL_NOTES[this.o.type] || '')} Rendered with the Hayward Live 3D WebGL2 renderer.</div>
-<h2>Credits</h2><ul>${[...NOTICES.map(plain).map(t => t.replace('are in this repository', 'are in the project\'s public repository')), ...EXTRA_CREDITS, MODEL_CREDITS[this.o.type]].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+<div class="vv-note">A real recorded flight: positions, altitudes and speeds are the aircraft's own ADS-B reports as recorded by adsb.lol, shown by aircraft type only: registration, callsign and operator are left out on purpose. Hayward Live 3D's own recorder listened for about 14 s of each minute; the motion between the reports is interpolated, and stretches marked <i>reconstructed</i> have no report at all.<span class="vv-nosnote"> <i>No ADS-B signal</i> marks a silence of the aircraft's transponder itself.</span> ${esc(MODEL_NOTES[this.o.type] || '')} Rendered with the Hayward Live 3D WebGL2 renderer.</div>
+<h2>Credits</h2><ul>${[...NOTICES.map(plain).map(t => t.replace('are in this repository', 'are in the project\'s public repository').replace(/^Aircraft identity \([^)]*\)/, 'Aircraft type names')), ...EXTRA_CREDITS, MODEL_CREDITS[this.o.type]].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
 <div class="vv-fade"></div>`;
     document.body.appendChild(el);
     this.q = (s) => el.querySelector(s);

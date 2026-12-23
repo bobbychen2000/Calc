@@ -4,7 +4,7 @@
 // yaw convention (yaw = bearing FROM the target TO the camera, radians; pitch > 0 = camera above the target).
 // Changed for HWD (fork map 2.5 / 2.10): ground picking and the camera floor use heightAt (site.groundY: the NAVD 88 field
 // surface 8.4-15.9 m, not sfo3d's constant GROUND_Y = 3); near / split / far for a 2-km field and 8-15 m aircraft:
-// near 0.2-5 m (also <= 0.3 x the camera's height above the ground), split 2.5-8 km (the renderer draws blended items -
+// near 0.2-5 m (also <= 0.3 x the camera's height above the ground), split 4-8 km (the renderer draws blended items -
 // paint, light sprites such as the VASI / PAPI - in the near range only: P2 docs/phase2_world.md asks for >= ~2.5 km),
 // far 40 km (P2's terrain extent), shadow cascades scaled with the distance (P2's dev page values); zoom 12 m - 30 km and
 // panning within 15 km of the ARP; follow distance 3.5 x the aircraft length, at least 35 m (sfo3d: 2.6 L, 60-400 m, for
@@ -16,7 +16,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const DEG = Math.PI / 180;
 const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const wrapPi = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
-export const RIG_LIMITS = { minDist: 12, maxDist: 30000, panR: 15000, far: 40000, splitMin: 2500, splitMax: 8000 };
+export const RIG_LIMITS = { minDist: 12, maxDist: 30000, panR: 15000, far: 40000, splitMin: 4000, splitMax: 8000 };
 
 export class CameraRig {
   constructor(el, { heightAt = () => 11.4, onTap = null, onUserMove = null } = {}) {

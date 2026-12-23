@@ -2180,7 +2180,7 @@ all of this since the same day: 16.8.
 
 - The app draws its placeholder until the model is ready: download, unpacking and the lamp tables (9–15 s of work in slices between frames).
 - No device GPU was measured; every image is SwiftShader's. Triangle sums above are counts, not frame times.
-- The livery is the pc12 project's own scheme, without registration or lettering.
+- The livery is the pc12 project's blue scheme, reconstructed there from photographs of a real PC-12 PRO; without registration, logo or lettering.
 - Where the edge of a shadow crosses a mirrored sun, the glint still shows the shadow map's steps (the nose-gear door in `pc12_gear_half`).
 - `docs/phase3_video.md` still describes the videos with the models of OD4 (marked there); the app stills show them too.
 - The far level's cabin and the shadow level were judged by eye and by their error bounds, not by a check of every camera.

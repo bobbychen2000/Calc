@@ -214,7 +214,7 @@ export function buildMarkers(site, airport, { R = null } = {}) {
         // tools/env/lighting_spec.json PAPI_LHA, as read there) - no beam beyond it; VASI: the same about the
         // aiming angle, +6 deg upward [inf, the L-880 vertical spread not read]
         const dv = el - L.aim; if (dv > (L.papi ? 4 : 6) || dv < -4) continue;
-        const vf = Math.max(0, 1 - Math.max(0, Math.abs(dv) - 2) / 3);                            // fade over the outer 2 deg [inf]
+        const vf = Math.max(0, 1 - Math.max(0, Math.abs(dv) - 2) / (dv > 4 || (dv > 0 && !L.papi) ? 4 : 2)); // fades to nothing at the cut-off, or the light switches on at once in an approach video [inf]
         const wf = papiWhite(L.aim, el, dh);
         const c = [AV_RED[0] + (AV_WHITE[0] - AV_RED[0]) * wf, AV_RED[1] + (AV_WHITE[1] - AV_RED[1]) * wf, AV_RED[2] + (AV_WHITE[2] - AV_RED[2]) * wf];
         const I = cd * (0.15 + 0.85 * wf) * Math.exp(-sig * d) * Math.max(0, 1 - dh / 15) * vf;     // red filter ~15 % [inf]

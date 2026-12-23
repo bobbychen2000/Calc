@@ -60,7 +60,7 @@
    "line_tris": 8496
   },
   "facts": "dimensions and configuration facts with their sources: pc12/CLAUDE.md \"Sourced facts\" (Pilatus, POH NGX, EASA TCDS, Jane's); contours, airfoils, interior and livery are estimated / reconstructed (\"Estimated / reconstructed\" there)",
-  "livery": "the pc12 project's own blue scheme (pc12/model/livery.py); no registration, logo or lettering"
+  "livery": "the pc12 project's blue scheme (pc12/model/livery.py), reconstructed from photographs of a real PC-12 PRO; no registration, logo or lettering"
  },
  "frame": {
   "note": "hwd3d aircraft local frame (+x forward, +y up, +z starboard, origin = main-gear ground contact on pc12's own ground plane), measured by js/aircraft/glb.js convertGLB with js/aircraft/models.js MODEL_LOAD_OPTS",

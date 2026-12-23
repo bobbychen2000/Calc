@@ -17,7 +17,7 @@
 //   quality 'high' | 'low' (phone): pavement map 0.5 / 1.0 m, NAIP 1.2 / 2.4 m, region 8 / 16 m, terrain cells 10 / 12.5 m.
 //   staticSprites(t) uses R.curCam (this frame's camera, set by js/live/app.js before scene.frame) for the direction-dependent VASI / PAPI colours, and
 //   world.lightEnv, which js/env/render_env.js applyEnvToRenderer sets. Light sprites are blended items: the renderer
-//   draws them in the near range only (cam.split), so keep split >= ~2.5 km where approach lights matter.
+//   draws them in the near range only (cam.split), so keep split >= ~4 km where approach lights matter (at 2.5 km they popped on in an approach).
 import { gl, Mesh, texture } from '../gl.js';
 import { makeCloudTexture, makeNoiseTexture } from '../world/textures.js';
 import { GROUND_VS, GROUND_FS } from '../shaders/ground.js';

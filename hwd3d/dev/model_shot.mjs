@@ -48,7 +48,7 @@ if (opt('jobs')) Object.assign(JOBS, JSON.parse(fs.readFileSync(opt('jobs'), 'ut
 const MODEL_FILE = path.join(ROOT, 'js/aircraft/models', MODEL.toLowerCase() + '.glb');
 const MODEL_SHA = fs.existsSync(MODEL_FILE) ? crypto.createHash('sha256').update(fs.readFileSync(MODEL_FILE)).digest('hex') : null;
 const NOTICE_WORLD = 'HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain.';
-const LICENCE = (world) => 'Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). ' +
+const LICENCE = (world) => 'Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (' + (MODEL === 'PC12' ? 'blue paint reconstructed by the pc12 project from photographs of a real PC-12 PRO' : 'original paint') + '; no manufacturer logo, no registration: D1). ' +
   (world ? 'Base: ' + NOTICE_WORLD + ' A Produced Work under ODbL 4.3: the notice is in this caption.' : 'Neutral concrete pad (no third-party content).');
 function writeCaptions(entries) {
   if (path.relative(path.join(ROOT, 'docs/phase3'), OUT) !== '') return;   // captions only for the committed docs folder

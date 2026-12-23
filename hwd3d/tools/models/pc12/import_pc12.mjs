@@ -232,7 +232,7 @@ const out = {
     commit, commit_date: date, source_sha256: SRC.sha256, source_meta_sha256: sha(srcMeta), glb_sha256: glbSha, licence: 'own work (this repository)',
     made_by: 'hwd3d/tools/models/pc12/import_pc12.mjs', made_with: `meshoptimizer ${MESHOPT} (MIT; offline tool, nothing of it is in the file), node ${process.versions.node}`, triangles: stat,
     facts: 'dimensions and configuration facts with their sources: pc12/CLAUDE.md "Sourced facts" (Pilatus, POH NGX, EASA TCDS, Jane\'s); contours, airfoils, interior and livery are estimated / reconstructed ("Estimated / reconstructed" there)',
-    livery: 'the pc12 project\'s own blue scheme (pc12/model/livery.py); no registration, logo or lettering' },
+    livery: 'the pc12 project\'s blue scheme (pc12/model/livery.py), reconstructed from photographs of a real PC-12 PRO; no registration, logo or lettering' },
   frame: { note: 'hwd3d aircraft local frame (+x forward, +y up, +z starboard, origin = main-gear ground contact on pc12\'s own ground plane), measured by js/aircraft/glb.js convertGLB with js/aircraft/models.js MODEL_LOAD_OPTS',
     origin_gl: m.originGl.map(r3), contacts: Object.fromEntries(Object.entries(m.contacts).filter(([k]) => k !== 'parts').map(([k, v]) => [k, v && v.map(r3)])),
     wheelbase_m: r3(m.wheelbase), track_m: r3(m.track), bbox_local: m.bbox.map(r3), length_m: r3(m.bbox[3] - m.bbox[0]), span_m: r3(m.bbox[5] - m.bbox[2]), height_m: r3(m.bbox[4]), nose_to_main_m: r3(m.bbox[3]), nose_to_nosewheel_m: r3(m.bbox[3] - m.contacts.nose[0]),
@@ -247,7 +247,7 @@ fs.writeFileSync(path.join(OUT, 'pc12_meta.json'), JSON.stringify(out, null, 1) 
 const SF = path.join(OUT, 'SOURCES.json'); const J = fs.existsSync(SF) ? JSON.parse(fs.readFileSync(SF, 'utf8')) : {};
 J['pc12.glb'] = { url: null, source: `${SRC.glb} @ ${commit} (${date}, branch ${SRC.branch}), this repository, sha256 ${SRC.sha256}; exterior at full tessellation, cabin simplified, ambient visibility baked, packed (${PACK}: js/aircraft/glb.js) - owner decision OD5 (2026-12-22)`,
   sha256: glbSha, licence: 'own work (this repository); no third-party geometry or texture', made_by: 'pc12/model/build.py of that branch (loftkit, plain Python + numpy); hwd3d/tools/models/pc12/import_pc12.mjs', overrides: null,
-  note: `Pilatus PC-12 PRO (NGX) parametric model, ${kept.length} of ${all.length} parts, pivots in node extras. Sourced dimensions in pc12/CLAUDE.md; reconstructed contours marked there. Own blue livery, no registration, logo or lettering.` };
+  note: `Pilatus PC-12 PRO (NGX) parametric model, ${kept.length} of ${all.length} parts, pivots in node extras. Sourced dimensions in pc12/CLAUDE.md; reconstructed contours marked there. Its blue paint is the pc12 project\'s reconstruction of a real PC-12 PRO\'s scheme from photographs; no registration, logo or lettering.` };
 J['pc12_meta.json'] = { url: null, source: `subset of ${SRC.meta} @ ${commit} + the frame measured by js/aircraft/glb.js`, sha256: sha(path.join(OUT, 'pc12_meta.json')), licence: 'own work (this repository)', made_by: 'hwd3d/tools/models/pc12/import_pc12.mjs' };
 otherSources(J); fs.writeFileSync(SF, JSON.stringify(J, null, 1) + '\n');
 say(`origin_gl ${out.frame.origin_gl}, wheelbase ${out.frame.wheelbase_m}, track ${out.frame.track_m}, L ${out.frame.length_m} span ${out.frame.span_m} H ${out.frame.height_m}, nose -> main ${out.frame.nose_to_main_m}, nose -> nose wheel ${out.frame.nose_to_nosewheel_m}`);
