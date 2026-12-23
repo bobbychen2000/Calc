@@ -4,7 +4,8 @@
 //   buildLevels(src, opts)   -> { parts: [{ ...part, levels }], stat }     levels[lod] = primitives, lod as in the file (common.mjs LEVELS; 3 stays empty)
 //
 // The rules, in the order they are applied:
-//   tyres    built flattened on the ground; a round copy for the air (part extras `show`), in L0 and L1 only: 6 mm of squat is a tenth of a pixel in L2
+//   tyres    built flattened on the ground; a round copy for the air (part extras `show`), in L0 and L1 only: 6 mm of squat is a tenth of a pixel in L2.  More than 16 mm of squat (twice the error of L2,
+//            what its outline may be off): both in L2 too
 //   edges    every mover group: shared borders welded (0.12 mm), T-junctions closed, long triangles split so that the baked light resolves
 //   light    channel 0 of the ambient bytes: ambient visibility of the outside; channel 1: window light of the cabin. In a rivet strip channel 1 is the position across the
 //            strip and stays as built (README "Where this sharpens the design" 1).  What moves is baked against itself alone, so the walls of its gaps are baked once more with
@@ -125,7 +126,7 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   for (const g of src.parts) { const L = g.prims.filter(x => TYRE.test(x.name)); if (!L.length) continue; let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const x of L) for (let i = 0; i < x.pos.length; i += 3) { y0 = Math.min(y0, x.pos[i + 1]); y1 = Math.max(y1, x.pos[i + 1]); z0 = Math.min(z0, x.pos[i + 2]); z1 = Math.max(z1, x.pos[i + 2]); }
     const r = (z1 - z0) / 2, h = y1 - r, squat = r - (h - y0), tag = g.id.replace(/^gear_|_steer$/g, ''); stat.tyres[g.id] = { radius_m: +r.toFixed(4), squat_mm: +(1000 * squat).toFixed(1) }; if (squat < 0.0015) continue;
-    g.prims = g.prims.filter(x => !L.includes(x)); synth('tyre_' + tag, 'Tyre on the ground', g, 'ground', L); synth('tyre_' + tag + '_air', 'Tyre in the air', g, 'air', L.map(x => G.mirrored(x, h))); }
+    g.prims = g.prims.filter(x => !L.includes(x)); synth('tyre_' + tag, 'Tyre on the ground', g, 'ground', L); synth('tyre_' + tag + '_air', 'Tyre in the air', g, 'air', L.map(x => G.mirrored(x, h))); if (squat > 2 * LEVELS.L2.error) for (const p of kept.slice(-2)) p.both2 = true; }
 
   // ---- shared edges; long triangles split for the baked light
   const groupKey = (p) => { const c = chain(p); return (c.length ? c[0].id : 'static') + (p.extras.show ? '#' + p.extras.show : ''); }, welds = new Map();
@@ -204,9 +205,10 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   // a surface that is no mover here stands in its slot at rest: a tab overlaps the slot by 8 mm (the sun drew the slot of a tab as a row of dots in the shadow)
   const widen = (p) => { const L = p.prims, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const x of L) for (let k = 0; k < x.pos.length; k++) { lo[k % 3] = Math.min(lo[k % 3], x.pos[k]); hi[k % 3] = Math.max(hi[k % 3], x.pos[k]); }
     return L.map(x => { const pos = Float64Array.from(x.pos); for (let k = 0; k < pos.length; k++) { const c = k % 3; if (hi[c] - lo[c] < 0.05) continue; const m = (lo[c] + hi[c]) / 2; pos[k] = m + (pos[k] - m) * (1 + 0.016 / (hi[c] - lo[c])); } return { ...x, pos }; }); };
-  for (const p of kept) { if (p.extras.detail || p.extras.show === 'air') continue; const prims = kindOf(p) === 'tab' ? widen(p) : p.prims;
-    for (const x of prims) { if (STRIP.test(x.name) || (/^fan_[LR]/.test(p.id) && /^(fan|titanium)/.test(x.name))) continue; const h2 = host(p, LEVELS.L2.keep), push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
-      if (opaque(x)) push('S0', h2, x); if (x.inside) continue; let mat = x.mat; const f = FOLD[M[mat].name]; if (f) { const i = matId(f); if (i >= 0 && M[i].alphaMode !== 'BLEND') mat = i; } if (M[mat].alphaMode === 'BLEND') mat = matId('glass_far'); push('L2', h2, { ...x, mat }); } }
+  // a tyre that is pressed in by more than an outline of L2 may be off (the main wheels of a jet: 23 mm) keeps both its shapes there too, each on its own part (both2)
+  for (const p of kept) { if (p.extras.detail || (p.extras.show === 'air' && !p.both2)) continue; const prims = kindOf(p) === 'tab' ? widen(p) : p.prims;
+    for (const x of prims) { if (STRIP.test(x.name) || (/^fan_[LR]/.test(p.id) && /^(fan|titanium)/.test(x.name))) continue; const h2 = p.both2 ? at.get(p.node) : host(p, LEVELS.L2.keep), hs = host(p, LEVELS.L2.keep), push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
+      if (opaque(x) && p.extras.show !== 'air') push('S0', hs, x); if (x.inside) continue; let mat = x.mat; const f = FOLD[M[mat].name]; if (f) { const i = matId(f); if (i >= 0 && M[i].alphaMode !== 'BLEND') mat = i; } if (M[mat].alphaMode === 'BLEND') mat = matId('glass_far'); push('L2', h2, { ...x, mat }); } }
   // within its budget and never coarser than the level's error.  The simplifier's results scatter: of the settings that fit, finest first, up to four are held against the
   // surfaces they came from (sil.mjs compare: area over all, gap for every mover on its own, so that a cove counts whose flap covers it at rest) and the best is kept
   { const { crumbs, flat, wires, judge = !fast, ...how } = T.L2, M2 = [...sets.L2].map(([h, L]) => [h, sift(join(G.merge(L), 180), { crumbs, flat, wires })]).filter(([, m]) => m.idx.length), cap = limits.L2 || Infinity, whole = (L) => { const S = L.map(m => soupOfMesh(m)), o = new Float32Array(S.reduce((s, x) => s + x.length, 0)); let k = 0; for (const x of S) { o.set(x, k); k += x.length; } return o; }, D = directions13(), A = whole(M2.map(([, m]) => m)); let S2 = null, best = Infinity, tried = 0;

@@ -456,7 +456,7 @@ A far triangle costs more than twice a near one, because the re-lit corner norma
 | GPU memory (20 B a vertex, `wtP:js/aircraft/detailed.js:418-424`, 32-bit indices) | 7 MB | 10 MB | 7 MB | |
 
 **Jets, raised on 2026-12-23 (`docs/PLAN.md` OD15; before: L0 280,000 with 15,000 of cabin, L1 80,000, L2 10,000, S0 18,000, file 2.8 MB, GLF4 3.0).** Reason: the two business jets of the first wave matter most to the owner; a followed jet is
-drawn at L1 in the app and at L0 in the 4K films, and few jets are ever close at once. Their gear alone (oleos, links, doors, braces, one or two wheels a leg) takes some 80,000 triangles of L0. The numbers stand in `BUDGETS` of `lib/params.py`.
+drawn at L1 in the app and at L0 in the films, and few jets are ever close at once. Their gear alone (oleos, links, doors, braces, one or two wheels a leg) takes some 80,000 triangles of L0. The numbers stand in `BUDGETS` of `lib/params.py`.
 
 These are limits, not aims; a builder that is done at 120,000 triangles is done. The SF50's exterior samples keep a third of their triangles at 0.3 mm, about 250,000 for its whole outside, so L0 has the density of the bar.
 Typical split of a single's L0: fuselage and cowl 45,000, wings and struts 35,000, tail 15,000, gear with three tyres and pants 40,000, propeller 12,000, glazing 8,000, details and seams 25,000, interior 20,000.

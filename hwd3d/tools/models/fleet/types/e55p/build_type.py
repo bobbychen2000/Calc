@@ -12,7 +12,7 @@ from scipy.interpolate import CubicSpline, RectBivariateSpline
 from lib import coarse, details, gear, glazing, interior, nacelle, tail, verify, wing
 from lib.assemble import both, new_part
 from lib.body import Body, cut, refine, tidy, unpinched, wall
-from lib.kernel import Bag, Mesh, Opening, Outline, boundary_loops, grid_count, naca4c, planar_cap, res, smin
+from lib.kernel import Bag, Mesh, Opening, Outline, boundary_loops, grid_count, grid_surface, naca4c, planar_cap, res, smin
 from lib.surf import Surf, rounded_and, unit
 
 A = np.array
@@ -31,7 +31,8 @@ class FairedBody(Body):
         self._fk, self._fh, self._fz, self._ft, self._fm = line(k), line(h), line(A(fairing["mid"], float)), float(fairing["top"]), float(fairing.get("belly", 2.0))
         mid, low, up = SmoothLine(kw["zmw"], self.x0, self.x1, self.ends), self.z_bot, self.z_top
         self.z_mw = lambda x: np.clip(mid(x), low(x) + 0.08 * (up(x) - low(x)), up(x) - 0.08 * (up(x) - low(x)))          # of the hull, whatever hangs below it
-        self.hull_bot, self._fb = low, float(fairing["blend"])
+        self.hull_bot, self._fb, self._clean = low, float(fairing["blend"]), bool(fairing.get("clean"))              # clean: the blend acts on the stations of the fairing only.  Without it the keel comes out up to a
+        #                                                                                                                sixth of the blend too low wherever the hull is less deep than the blend: the tip of the nose does not close
         self.z_bot = lambda x: self.z_mw(x) - self._deep(np.asarray(x, float))
         self._box = self._box or (lambda x: None)                                       # sections are solved by bisection, not in closed form
 
@@ -61,7 +62,7 @@ class FairedBody(Body):
     def _soft(self, x, a, b, dz):
         """Smooth envelope of the two radii: it differs from the larger one only where they are closer than the blend; that fades out where the direction is level, so that the upper half joins without a step."""
         u = np.clip(-dz / 0.35, 0, 1)
-        k = self._fb * u * u * (3 - 2 * u) + 1e-9
+        k = self._fb * u * u * (3 - 2 * u) * (np.where(b > 0, 1.0, 0.0) if self._clean else 1.0) + 1e-9
         return np.maximum(a, b) + k / 6 * np.maximum(1 - np.abs(a - b) / k, 0.0) ** 3
 
     def _deep(self, x):
@@ -88,7 +89,7 @@ class FairedBody(Body):
 
 def hull(P):
     q = P.wing
-    return FairedBody(dict(keel=q.fairing_keel, half=q.fairing_half, mid=q.fairing_mid, top=q.fairing_top, blend=q.fairing_blend, belly=q.get("fairing_belly", 2.0)), **P.body)
+    return FairedBody(dict(keel=q.fairing_keel, half=q.fairing_half, mid=q.fairing_mid, top=q.fairing_top, blend=q.fairing_blend, belly=q.get("fairing_belly", 2.0), clean=q.get("fairing_clean", 0)), **P.body)
 
 
 # ------------------------------------------------------------------------------------------------ helpers both jets use
@@ -810,9 +811,9 @@ def nose_fittings(T, X, tyre_d):
         out.add(details.rod(e - 0.017 * d, e + 0.017 * d, 0.0125), "steel_dark").add(details.arm([e, 0.5 * (e + g) + 0.012 * f, g], [[0.012, 0.008], [0.013, 0.008], [0.015, 0.009]], fore=(0, 0, 1.0), n=12), "gear_leg")
         a, b = c + [0, 0.040 * s, 0.020] + 0.010 * f, at(z + 0.27) + [0, 0.062 * s, 0] + 0.200 * f                      # drag brace, two tubes that meet the leg
         out.add(details.rod(a, b, 0.0125), "gear_leg").add(details.rod(a - [0, 0.012 * s, 0], a + [0, 0.016 * s, 0], 0.0175), "steel_dark")
-    for y, r, m in ((0.034, 0.0052, "black"), (-0.030, 0.0052, "black"), (0.004, 0.0042, "steel_dark")):
-        p = [at(z + 0.10) + [0, y, 0] + 0.046 * f, at(z + 0.02) + [0, 1.9 * y, 0] + 0.118 * f, at(z - 0.060) + [0, 1.7 * y, 0] + 0.112 * f, at(z - 0.100) + [0, y, 0] + 0.046 * f]
-        out.add(details.tube(details.smooth_path(p, 5), r, 8), m)
+    for y, top, low, wide in ((0.034, 0.120, -0.105, 0.070), (0.020, 0.150, -0.085, 0.092), (-0.036, 0.075, -0.115, 0.058)):               # hoses, all of another length
+        p = [at(z + top) + [0, y, 0] + 0.040 * f, at(z + 0.45 * top) + [0, 2.0 * y, 0] + wide * f, at(z + 0.55 * low) + [0, 2.2 * y, 0] + 0.80 * wide * f, at(z + low) + [0, 1.2 * y, 0] + 0.036 * f]
+        out.add(details.tube(details.smooth_path(p, 5), 0.0045, 8), "black")
     return out
 
 
@@ -913,14 +914,14 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
     body.take(far_hull(b, 11, 16), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
-              coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_engines(P, n, 4, 8), *far_pylons(P, b))
+              coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_cowl(P, n, (0.0, 0.17, 0.85, 1.75, 2.72), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     K = A([float(q.knee[0]), ax[1] - 0.5 * float(q.width_main) - 0.065, float(q.knee[1])])              # (the knee stands inboard of the wheel)
     main = lev(Bag().take(far_wheel(ax, q.width_main, 8), coarse.far_tube(T, K, 0.06, 4, "gear_leg"), coarse.far_tube(K, ax - [0, 0.14, 0], 0.045, 4, "gear_leg")))
     links = na + A([[0.02, 0, 0.48], [0.19, 0, 0.32], [0.04, 0, 0.17]])                                   # the torque links behind the nose leg: one flat piece
     nose = lev(Bag([(planar_cap(links, (0, sg, 0)), "gear_leg") for sg in (1.0, -1.0)]).take(far_wheel(na, q.width_nose, 6), coarse.far_tube(top, na + [0, 0, 0.12], 0.045, 4, "gear_leg")))
-    flaps = [(f"flap_{{}}_{t}", coarse.far_flap(W, f, ns=1, nw=5)) for t, f in (("in", W.inner), ("out", W.outer))]
+    flaps = [(f"flap_{{}}_{t}", far_fowler(W, f, float(lo))) for t, f, lo in (("in", W.inner, P.wing.lo_in), ("out", W.outer, P.wing.lo_out))]
     movers = [("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose)]
     for d in info["doors"]:
         movers += [(d.id, far_door(d)), (d.id[:-1] + "L", far_door(d).mirrored())]
@@ -1018,6 +1019,54 @@ def far_engines(P, n, ns, nt):
         n_ = np.cross(V[F_[:, 1]] - V[F_[:, 0]], V[F_[:, 2]] - V[F_[:, 0]])
         F_ = np.where((np.sum(n_ * (V[F_].mean(1) - ring.mean(0) * [1, sg, 1]), 1) > 0)[:, None], F_, F_[:, ::-1])
         out.add(Mesh(V, F_, (V - (ring.mean(0) * [1, sg, 1] - 0.05 * e)) / np.linalg.norm(V - (ring.mean(0) * [1, sg, 1] - 0.05 * e), axis=1, keepdims=True)), "exhaust")
+    return out
+
+
+def far_cowl(P, n, stations, nt):
+    """Both engines for level L3: the cowl through the given stations (metres behind the lip, the first one 0 = the lip itself), nt points round, its polygon widened to the area of the round cowl; dark ends, the plug
+    behind the nozzle.  far_engines() begins where the cowl's own surface does, behind the lip.  -> Bag"""
+    q, s0 = P.nacelle, float(n.s0)
+    p, e = A(q.lip_p, float), unit(A(q.exit_p, float) - A(q.lip_p, float))
+    k, th = np.sqrt(2 * np.pi / nt / np.sin(2 * np.pi / nt)), 360.0 * (np.arange(nt) + 0.5) / nt
+    rows = []
+    for s in (float(v) for v in stations):
+        c, R = p + s * e, n.on_skin(max(s, s0), th)[0]
+        f = 1.0 if s >= s0 else float(q.lip[0]) / float(n.radius(s0))
+        rows.append(c + k * f * (R - (p + max(s, s0) * e)))
+    m = grid_surface(A(rows), close_v=True)
+    if np.sum((A(rows) - A(rows).mean(1)[:, None]).reshape(-1, 3) * m.N) < 0:
+        m = m.flipped()
+    rp, lp = (float(v) for v in q.nozzle[4:6])
+    base, tip = p + float(stations[-1]) * e, p + (float(q.nozzle[0]) + 0.9 * lp) * e
+    t = 2 * np.pi * np.arange(3) / 3
+    ring = base + 0.85 * rp * (np.cos(t)[:, None] * A([0, 1.0, 0]) + np.sin(t)[:, None] * A([0, 0, 1.0]))
+    V = np.vstack([ring, tip[None]])
+    F = A([[i, (i + 1) % 3, 3] for i in range(3)])
+    F = F if np.cross(V[F[0, 1]] - V[F[0, 0]], V[F[0, 2]] - V[F[0, 0]]) @ (V[F[0]].mean(0) - base) > 0 else F[:, ::-1]
+    out = Bag([(m, "livery_side"), (planar_cap(rows[0], -e), "inlet_dark"), (planar_cap(rows[-1], e), "exhaust"), (Mesh(V, F, unit(V - (base - 0.05 * e))), "exhaust")])
+    return Bag().take(out, out.mirrored())
+
+
+def far_fowler(W, f, nose):
+    """coarse.far_flap with the flap's nose in front of it, which lies inside the wing's far shape until the flap runs out: chord share `nose` (a number, or a pair at its two ends).  -> Bag"""
+    m = W._record(f)
+    y0, y1 = float(m["y0"]), float(m["y1"])
+    at = wing.law(nose, y0, y1)
+    s = [y0, y1]                                                                                    # straight from end to end: the wing's upward curve is 5 mm over the longer flap
+    w = coarse._w_samples(5)
+    V, P = coarse._rows(W, A(s), w).V.reshape(len(s), len(w), 3), []
+    for i, y in enumerate(s):
+        x = coarse._slot_share(m, y)
+        up, lo = coarse._at_share(V[i], w, x)
+        n0 = coarse._at_share(V[i], w, float(at(y)))
+        P.append([0.35 * n0[0] + 0.65 * n0[1], up, V[i][-1], V[i][0], lo])
+    R, out = A(P), Bag()
+    cen = R.mean(1)[:, None]
+    for i, j in ((0, 1), (1, 2), (3, 4), (4, 0)):
+        g = grid_surface(R[:, [i, j]])
+        out.add(g if np.sum((R[:, [i, j]] - cen).reshape(-1, 3) * g.N) > 0 else g.flipped(), W.material)
+    for k, sg in ((0, -1.0), (-1, 1.0)):
+        out.add(planar_cap(R[k][[0, 1, 2, 4]], sg * W.e_span), W.material)
     return out
 
 

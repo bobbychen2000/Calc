@@ -605,7 +605,7 @@ class Wing:
             out.append(q.point(A(x), A(z)) + (0.0 if dz is None else dz * self.e_up))
         return out
 
-    def slotted_flap(self, y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name="flap", tracks=(), vane=None, aft_first=None, slot=None):
+    def slotted_flap(self, y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name="flap", tracks=(), vane=None, aft_first=None, slot=None, nose=None):
         """Single-slotted flap between spans y0 and y1.
           x_lo       chord share where the lower skin ends (cove start); x_lip = where the upper skin ends (shroud lip), x_lip > x_lo
           max        largest deflection (deg); settings = selectable angles (deg), first 0
@@ -619,6 +619,8 @@ class Wing:
                      the fairing does not gape
           aft_first  None: the flap moves in proportion to its angle (`travel`).  A number: aft first, then down, on a pivot `path` (lib/flap_path.py): 1 = aft travel in proportion, 2 = the usual lead of a
                      Fowler flap; travel[0] = the whole aft travel, the height follows from the open slot: slot = its height under the lip (m; None: 3 % of the flap's chord)
+          nose       how far the round of the flap's nose reaches ahead of the edge of its lower skin (m; None: 1.2 % of the chord).  With the flap up this is the width of the groove in the lower side
+                     behind the 1 cm of the gap: on a wing with a chord of 5 m the default leaves 6 cm; 0.015 closes it to a line
         -> Part flap_R, pivot kind 'flap'"""
         from .assemble import new_part, pivot
         lo, lip = law(x_lo, y0, y1), law(x_lip, y0, y1)
@@ -633,7 +635,7 @@ class Wing:
         extra = {} if travel is None and abs(side) < 5e-4 else {"travel": tuple(float(v) for v in A([(travel or (0, 0))[0], 0.0, (travel or (0, 0))[1]]) + side * self.e_span)}
         slip = (half, half)
         p = new_part(self._id(name), pivot("flap", a, b - a, max=float(max), settings=[float(q) for q in settings], **extra))
-        self._moving.append(dict(type="slot", part=p, y0=float(y0), y1=float(y1), lo=lo, up=lip, gap=float(gap), hinge=(float(law(hinge[0], y0, y1)(0.5 * (y0 + y1))), float(hinge[1])), slip=slip, corr=corrugated, tracks=tuple(tracks), vane=vane, tabs=[], horn=None))
+        self._moving.append(dict(type="slot", part=p, y0=float(y0), y1=float(y1), lo=lo, up=lip, gap=float(gap), hinge=(float(law(hinge[0], y0, y1)(0.5 * (y0 + y1))), float(hinge[1])), slip=slip, corr=corrugated, tracks=tuple(tracks), vane=vane, tabs=[], horn=None, nose=nose))
         self.parts.append(p)
         if aft_first is not None:
             if travel is None:
@@ -671,7 +673,7 @@ class Wing:
         p = new_part(self._id("fairing") + f"_{k}", pivot("flap", o - 0.25 * (h.max() - h.min()) * self.e_up, self.e_span, max=float(droop), settings=[0.0, float(droop)], lever=float(m["part"].pivot["max"])), info={"carries": m["part"].id})
         return p.take(moving.moved(M))
 
-    def fowler_flap(self, y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name="flap", tracks=(), aft_first=None, slot=None):
+    def fowler_flap(self, y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name="flap", tracks=(), aft_first=None, slot=None, nose=None):
         """Fowler flap: as slotted_flap, with travel = (dx, dz) metres at max (required) and the rotation about its own nose (hinge None) or a given point;
         vane = (x0, x1) chord shares of a fixed fore vane (double slotted) or None: x0 = x_lo, the flap's own lower skin begins at x1; aft_first=2.0 lets it run aft before it turns.  -> Part flap_R"""
         if hinge is None:
@@ -679,7 +681,7 @@ class Wing:
             q = self._section(0.5 * (y0 + y1))
             x = float(lo(0.5 * (y0 + y1))) + 0.02
             hinge = (lambda s: lo(s) + 0.02, 0.5 * float(q.airfoil.thickness(x)) * q.chord)
-        return self.slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel, gap, None, name, tracks, vane, aft_first, slot)
+        return self.slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel, gap, None, name, tracks, vane, aft_first, slot, nose)
 
     def plain(self, y0, y1, xh, kind="aileron", range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None, inner=None, root_open=False):
         """Plain surface hinged at chord share xh on the camber line, round nose in a round cove.
@@ -1230,12 +1232,12 @@ class Wing:
     def _slot_edges(m, s, c):
         """Chord shares where a slotted flap's own skins begin: (upper, lower)."""
         lo = float(m["vane"][1]) if m["vane"] else float(m["lo"](s))
-        return float(m["up"](s)) + 0.0060 / c, lo + 0.010 / c + 0.012
+        return float(m["up"](s)) + 0.0060 / c, lo + 0.010 / c + (0.012 if m.get("nose") is None else m["nose"] / c)
 
     def _slot_nose(self, m, sec):
         """Nose curve of a slotted flap at a section, upper end first."""
         xu, xl = self._slot_edges(m, self._s_of(sec), sec.chord)
-        return _slot_nose(sec.airfoil, xl, xu, 0.012, grid_count(26, 14))
+        return _slot_nose(sec.airfoil, xl, xu, 0.012 if m.get("nose") is None else m["nose"] / sec.chord, grid_count(26, 14))
 
     def _s_of(self, sec):
         return float(sec.le[1 if self.pf.axis == "y" else 2])
