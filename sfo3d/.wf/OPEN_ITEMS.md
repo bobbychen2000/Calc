@@ -68,3 +68,11 @@ and promises is being put together and replaces the short state notes here. The 
 | 10,452 copies, 5 % above the guide | left out | kept on purpose: crash zooms, details and the gear shot stay |
 | The live page still steers push-back and line-up with a swinging tail (the cure works in the film only) | fix round | decide there whether it goes into `js/live/traffic.js` |
 | Closing notes of the film name the aircraft's largest distances from the recording (51 m, 28 m) | next | measure again after the new probe, correct the text |
+
+## Taken over from the two jobs stopped on 23 Dec 03:59Z (flap pictures, cockpit pictures)
+| Item | State | Who, where, why |
+|---|---|---|
+| 787-9: dark four-cornered patch on the upper wing skin near the root with the flaps down | next | probably cured by the normals now in `wf/scene` (`facingNormalView`); look at arrival `wing` in the stills of every shot |
+| Ragged pale edge of the 777's inboard flap | done | 6dad84e5 in `wf/scene`, with a new check in `test_flaps` |
+| Noses and cockpits in the full airport under the film's sky | next | stills of every shot (`h1_hold`, `g3_title`, `t2_taxi`, arrival `flyby`, `terminals`) |
+| Flaps down on the types that have no close shot | left out | parked with flaps up in both films |
