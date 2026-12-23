@@ -53,8 +53,8 @@ def lake_list(near, mid):
     return out
 
 
-def compose(A, win, s, flat, blend_to, naip, lagoons, lakes, sea):
-    """3DEP grid -> game height field on the same grid"""
+def compose(A, win, s, flat, blend_to, naip, lagoons, lakes, sea, lo=(LAND_MIN, 0.6)):
+    """3DEP grid -> game height field on the same grid; lo: least height of the land above y = 0 at the shore, and what is added to it 40 m inland"""
     h = np.array(A, np.float32); water = raster(win, s, sea) > 0; lag = raster(win, s, lagoons) > 0
     # a lagoon / slough polygon is water where 3DEP is at the Bay level there (a salt pond or a drained basin above it stays land)
     water |= lag & (h < 1.6)
@@ -64,7 +64,7 @@ def compose(A, win, s, flat, blend_to, naip, lagoons, lakes, sea):
     # airfield plane
     if flat is not None:
         d = ndi.distance_transform_edt(~flat) * s; k = np.clip(d / blend_to, 0, 1); k = k * k * (3 - 2 * k); base = np.where(water, 0, h); h = GROUND_Y + (base - GROUND_Y) * k
-    land_h = np.maximum(h, LAND_MIN + np.clip(d_l / 40, 0, 1) * 0.6 * (1 - (0 if flat is None else np.clip(1 - d / 200, 0, 1))))
+    land_h = np.maximum(h, lo[0] + np.clip(d_l / 40, 0, 1) * lo[1] * (1 - (0 if flat is None else np.clip(1 - d / 200, 0, 1))))
     bed = -(0.9 + np.minimum(d_w * 0.05, 5.0)); 
     if flat is not None: bed = np.where(d < 60, np.minimum(bed, -2.6), bed)     # vertical seawall of the airfield
     h = np.where(water, bed, land_h).astype(np.float32)
@@ -87,19 +87,20 @@ def summits(coarse, win, S, fine, s, R):
     return n
 
 
-def carve(H, W, flat, s=2.5, log=print):
+def carve(H, W, flat, s=2.5, log=print, win=NEAR, D=None):
     """seat the near grid under the road ribbons (build_roads.py, roads.npz): CUT m below the paved surface out to its edge + 3 m, blended to
-    the measured ground over the next 8 m; under decks the ground stays below the soffit. Returns the mask of the seated nodes"""
+    the measured ground over the next 8 m; under decks the ground stays below the soffit. Returns the mask of the seated nodes.
+    win, D (st, sb, ways): another window with its roads (build_approaches.seat)"""
     from scipy.spatial import cKDTree
-    D = np.load(os.path.join(WORK, 'roads.npz')); st, sb, ways = D['st'].astype(float), D['sb'].astype(float), D['ways']; CUT, FL, BL = 0.24, 3.0, 8.0; P = []
+    D = np.load(os.path.join(WORK, 'roads.npz')) if D is None else D; st, sb, ways = D['st'].astype(float), D['sb'].astype(float), D['ways']; CUT, FL, BL = 0.24, 3.0, 8.0; P = []
     for o, n, *_ in ways:
         a = st[o:o + n]; b = sb[o:o + n]
         for i in range(n - 1):
             L = np.hypot(*(a[i + 1, :2] - a[i, :2])); k = max(1, int(np.ceil(L / 2.0))); t = np.arange(k + (i == n - 2)) / k; t = t[:, None]; q = a[i] * (1 - t) + a[i + 1] * t; w = b[i, :2] * (1 - t) + b[i + 1, :2] * t; d = (a[i + 1, :2] - a[i, :2]) / max(L, 1e-6)
             P.append(np.column_stack([q, w / 10, np.full(len(q), int(b[i, 2]) & 1), np.tile(d, (len(q), 1))]))
     P = np.vstack(P); T = cKDTree(P[:, :2]); m = np.zeros(H.shape, np.uint8)
-    q = np.round((P[:, :2] - [NEAR[0], NEAR[1]]) / s).astype(int); ok = (q[:, 0] >= 0) & (q[:, 1] >= 0) & (q[:, 0] < H.shape[1]) & (q[:, 1] < H.shape[0]); m[q[ok, 1], q[ok, 0]] = 1; m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))) > 0
-    j, i = np.nonzero(m); X = np.column_stack([NEAR[0] + i * s, NEAR[1] + j * s]); seat = np.zeros(H.shape, bool); h0 = H[j, i].astype(float); tgt = np.full(len(j), np.inf); wt = np.zeros(len(j)); tb = np.zeros(len(j)); cap = np.full(len(j), np.inf)
+    q = np.round((P[:, :2] - [win[0], win[1]]) / s).astype(int); ok = (q[:, 0] >= 0) & (q[:, 1] >= 0) & (q[:, 0] < H.shape[1]) & (q[:, 1] < H.shape[0]); m[q[ok, 1], q[ok, 0]] = 1; m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))) > 0
+    j, i = np.nonzero(m); X = np.column_stack([win[0] + i * s, win[1] + j * s]); seat = np.zeros(H.shape, bool); h0 = H[j, i].astype(float); tgt = np.full(len(j), np.inf); wt = np.zeros(len(j)); tb = np.zeros(len(j)); cap = np.full(len(j), np.inf)
     for c in range(0, len(j), 200000):
         dd, ii = T.query(X[c:c + 200000], k=32, distance_upper_bound=26.0); ii = np.minimum(ii, len(P) - 1); Q = P[ii]; r = X[c:c + 200000][:, None, :] - Q[..., :2]; lon = np.abs((r * Q[..., 7:9]).sum(-1)); lat = -r[..., 0] * Q[..., 8] + r[..., 1] * Q[..., 7]
         e = np.maximum(0, np.maximum(-lat - Q[..., 4], lat - Q[..., 5])) + np.where(np.isfinite(dd) & (lon < 2.6), 0, 99); y = Q[..., 2] + Q[..., 3] * np.clip(lat, -Q[..., 4], Q[..., 5]); g = Q[..., 6] == 0
