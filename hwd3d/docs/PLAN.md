@@ -302,6 +302,9 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   (builds, packs, renders) queue, as far as memory and processors allow. The same quality bar and reviews as before, no new features, no extra repair rounds, new finds are written down for later. Finished
   pieces are committed and pushed often, because the stop at 90 % stands. Each aircraft is named in a result as soon as it is finished and in the app. The rest of the order stays: traffic round, airport
   details, picture round, one rebuild of the page, both films at 2560 x 1440.
+- **OD17 (2026-12-23, one session for each aircraft):** measured on the one machine, the nine agents spent four fifths of their time in machine steps and in the queue for them. On the owner's proposal the seven smaller types
+  have a session on a machine of their own since 22:05 UTC; both business jets and everything shared stay with the main session. How it works: `docs/plans/aircraft_session.md`; their results:
+  `docs/plans/aircraft_results/`. The main session builds the finished types once more, puts them into the app and names them.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.

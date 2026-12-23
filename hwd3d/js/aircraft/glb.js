@@ -450,7 +450,7 @@ export function convertGLB(buf, opts = {}) {
 // strobes + the tail light) and `lens` on a gear part (the nose-strut landing / taxi lamp, pc12/model/gear.py).
 // strobeTail: the third anti-collision light of a type with a tail strobe (SF50 AFM: anti-collision lights 3); drawn by
 // js/aircraft/detailed.js in phase with the wing-tip strobes. Other kinds (iceLight ...) are kept, not drawn.
-// tailL, tailR: two white rear position lights, one at each wing tip, in place of `tail` (14 CFR 25.1385(c) and 23.1385(c) allow either; the SR22 and the E55P have them so)
+// tailL, tailR: two white rear position lights, one at each wing tip, in place of `tail` (14 CFR 25.1385(c): "on the tail or on each wing tip"; the SR22 and the E55P have them so)
 export const KINDS = ['navL', 'navR', 'tail', 'tailL', 'tailR', 'beaconTop', 'beaconBot', 'strobeL', 'strobeR', 'strobeTail', 'landL', 'landR', 'taxi'];
 function lightAnchors(prims, parts, toLocalPt, partIndex, nodes, world, extra) {
   const L = Object.fromEntries(KINDS.map(k => [k, null]));

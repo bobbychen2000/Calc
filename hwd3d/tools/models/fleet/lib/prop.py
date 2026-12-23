@@ -464,7 +464,9 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
                 t_ = np.array([np.interp(split_z if level else 0.0, *(lambda o: (Z[i][o], tt[o]))(np.argsort(Z[i]))) for i in range(40)])
                 k = q0 <= np.interp(t_, fr[:, 1], fr[:, 0])
                 if k.sum() > 2:
-                    out.take(seam(S, np.stack([q0[k], t_[k]], 1)))
+                    q, t_ = q0[k], t_[k]
+                    e = float(np.interp(t_[-1], fr[:, 1], fr[:, 0]))                                         # and to the bowl's joint itself (it stopped up to a row of points short of it)
+                    out.take(seam(S, np.stack([q, t_], 1) if e < q[-1] + 1e-4 else np.vstack([np.stack([q, t_], 1), [e, t_[-1]]])))
         for sg in (-1, 1):
             out.take(seam(body, np.stack([xs, body.t_of(xs, zs(xs), sg)], 1)))
             k = max(2, int((x1 - xj) / fastener_pitch))

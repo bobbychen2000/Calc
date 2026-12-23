@@ -47,7 +47,7 @@ def make_body(P, ctx):
     ws, win = openings(P, b)
     cut = b.skin([ws, *win], x0=P.power.cowl_end, around=AROUND)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands [inf]"})
-    fus.add(cut["skin"], "livery_side").add(b.cap(1), "livery_side")
+    fus.add(cut["skin"], "livery_side").add(end_wall(b), "vent_dark")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut["windshield"]))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut[o.name]) for o in win))
     small = new_part("details_doors", detail=True).take(skin_lines(P, b))
@@ -55,6 +55,12 @@ def make_body(P, ctx):
     w, x0, x1 = float(P.glazing.back_post), float(P.glazing.back_front[0][0]), float(P.glazing.back_aft[0][1])      # the painted strip over the middle post of the rear window
     fus.add(details.strip_on(b, np.stack([np.linspace(x0 + 0.004, x1 - 0.002, 30), np.zeros(30)], 1), 2.3 * w, 0.0016), "livery_side")
     return b, [ws, *win], [fus, shield, panes, small]
+
+
+def end_wall(b):
+    """The rear end of the tail cone behind the rudder's foot: one flat wall with one normal, a fan from its middle.  -> Mesh"""
+    m = b.cap(1)
+    return Mesh(m.V, m.F, np.tile(A([1.0, 0, 0]), (m.nv, 1)))
 
 
 def skin_lines(P, b):
@@ -77,8 +83,9 @@ def skin_lines(P, b):
             if i in (5, 7):                                                                  # the two joints of the tail cone's skins
                 out.take(details.seam(b, run))
             out.take(details.rivets(b, run + [0.012, 0], axis="z"))
-    x = np.linspace(P.power.cowl_end + 0.02, b.x1 - 0.02, 260)
+    post = max(q[0] for q in d.outline) + 0.03                                               # the long rows on the sides begin behind the rear door post, those of the belly at the firewall
     for tt in (0.13, 0.215, 0.29, 0.37, 0.44):
+        x = np.linspace(P.power.cowl_end + 0.02 if tt > 0.40 else post, b.x1 - 0.02, 260)
         for side in (1, -1):
             for run in keep(np.stack([x, np.full_like(x, tt if side > 0 else 1 - tt)], 1)):
                 out.take(details.rivets(b, run, axis="x"))
@@ -97,7 +104,7 @@ def clear_of(P, b, margin=0.022):
         ok = np.ones(len(uv), bool)
         for o in (ws, *win):
             ok &= o.g(R, uv) > margin
-        ok &= np.abs(door.sdf(R[:, 0], R[:, 2])) > margin
+        ok &= door.sdf(R[:, 0], R[:, 2]) > margin                                            # a door is one smooth skin: no row on it
         ok &= (np.abs(bag_.sdf(R[:, 0], R[:, 2])) > margin) | (R[:, 1] > 0)
         ok &= ~((R[:, 2] > z0 - 0.03) & (R[:, 0] > x0 - 0.05) & (R[:, 0] < float(P.wing.stations[0][1]) + float(P.wing.stations[0][2]) + 0.08))
         out, i = [], 0
@@ -182,7 +189,8 @@ def make_interior(P, ctx, b, panes):
     for s in (-1, 1):
         ck.take(interior.yoke((x + 0.20, s * q.front[1], z1 - 0.215), w=0.29))
     x1, z1 = (float(v) for v in q.shelf)                                                  # behind the rear seat the floor steps up over the rising belly
-    lin.take(interior.cabin_lining(b, float(P.glazing.ws_front[0][1]) + 0.12, 4.05, [(0.0, z), (x1, z1)], offset=float(q.roof), openings=panes, bulkheads=(4.04,), step=0.05, around=72, grow=-0.003))      # laps 3 mm over the reveals: nothing of the hull skin shows between
+    x2 = float(P.glazing.back_aft[0][1]) + 0.032                                            # the rear wall stands behind the lower edge of the rear window, out of sight
+    lin.take(interior.cabin_lining(b, float(P.glazing.ws_front[0][1]) + 0.12, x2, [(0.0, z), (x1, z1)], offset=float(q.roof), openings=panes, bulkheads=(x2 - 0.012,), step=0.05, around=72, grow=-0.003))      # laps 3 mm over the reveals: nothing of the hull skin shows between
     return [ck, st, lin]
 
 

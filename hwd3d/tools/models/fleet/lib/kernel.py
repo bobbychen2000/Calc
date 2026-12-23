@@ -357,8 +357,8 @@ GLASS_MATERIALS = ("glass_windshield", "glass_cabin", "lens")
 
 
 # ------------------------------------------------------------------------------------------------ records
-LAMP_KINDS = ("navL", "navR", "tail", "beaconTop", "beaconBot", "strobeL", "strobeR", "strobeTail", "landL", "landR", "taxi")   # drawn by the app
-_SWAP = {"navR": "navL", "strobeR": "strobeL", "landR": "landL", "navL": "navR", "strobeL": "strobeR", "landL": "landR"}
+LAMP_KINDS = ("navL", "navR", "tail", "tailL", "tailR", "beaconTop", "beaconBot", "strobeL", "strobeR", "strobeTail", "landL", "landR", "taxi")   # drawn by the app
+_SWAP = {"navR": "navL", "tailR": "tailL", "strobeR": "strobeL", "landR": "landL", "navL": "navR", "tailL": "tailR", "strobeL": "strobeR", "landL": "landR"}
 
 
 def moved_mesh(m: Mesh, M) -> Mesh:
