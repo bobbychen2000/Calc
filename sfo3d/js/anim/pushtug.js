@@ -38,9 +38,19 @@ export class PathFit {
   // value and rate (per s) at t of a local linear fit through [t, v] pairs
   lin(t, T, V) { let w0 = 0, w1 = 0, w2 = 0, a = 0, b = 0; for (let i = 0; i < T.length; i++) { const u = (T[i] - t) / 1000, w = Math.exp(-0.5 * (u * 1000 / this.m.sig) ** 2) + 1e-9; w0 += w; w1 += w * u; w2 += w * u * u; a += w * V[i]; b += w * u * V[i]; }
     const D = w0 * w2 - w1 * w1; if (D < 1e-6 * w0 * w0) return [a / w0, 0]; return [(w2 * a - w1 * b) / D, (w0 * b - w1 * a) / D]; }
+  // reports with a heading, and those of a gap in the headings of more than 3 s while taxiing (UAL900 turns off the runway without one for 12 s [obs]; held straight on
+  // it was drawn 31 m beside its taxiway): the main gear follows the antenna like a trailer, heading rate = speed x sin(direction of travel - heading) / back,
+  // and what is left at the next reported heading is spread over the gap
+  fill(A) {
+    const L = []; for (let i = 0; i < A.length; i++) { const p = L[L.length - 1]; if (A[i].th != null) { L.push(A[i]); continue; } if (!p) continue;
+      let j = i; while (j < A.length && A[j].th == null) j++; const e = A[j], end = (e || A[j - 1]).t; if (this.m.dir > 0 && end - p.t > 3000) {
+        let h = p.th, q = p; const G = []; for (let k = i; k < Math.min(j + 1, A.length); k++) { const dx = A[k].x - q.x, dz = A[k].z - q.z, D = Math.hypot(dx, dz), c = Math.atan2(dx, -dz); if (D * 1000 > A[k].t - q.t) for (let n = 0; n < 8; n++) h += D / 8 * Math.sin(c - h) / Math.max(3, this.back); q = A[k]; G.push(h); }
+        const d = e ? wrapPi(e.th - h) : 0; for (let k = i; k < j; k++) L.push({ ...A[k], th: wrapPi(G[k - i] + d * (A[k].t - p.t) / (end - p.t)) }); } i = j - 1; }
+    return L;
+  }
   /** reps: [{ t (ms), x, z, th (rad) }]; the recorded main-gear centre, its velocity, heading and heading rate at t */
   at(reps, t) {
-    if (this.R !== reps || this.n !== reps.length || this.tl !== reps[reps.length - 1].t) { const L = this.L = reps.filter(r => r.th != null && t - r.t < 90000); this.R = reps; this.n = reps.length; this.tl = reps[reps.length - 1].t; if (L.length < 3) return null;
+    if (this.R !== reps || this.n !== reps.length || this.tl !== reps[reps.length - 1].t) { const L = this.L = this.fill(reps.filter(r => t - r.t < 90000)); this.R = reps; this.n = reps.length; this.tl = reps[reps.length - 1].t; if (L.length < 3) return null;
       this.T = L.map(r => r.t); let h = L[0].th; this.H = L.map(r => (h += wrapPi(r.th - h))); const S = this.T.map(q => this.lin(q, this.T, this.H)[0]); this.X = L.map((r, i) => r.x - Math.sin(S[i]) * this.back); this.Z = L.map((r, i) => r.z + Math.cos(S[i]) * this.back); }
     if (this.L.length < 3) return null; const [h, w] = this.lin(t, this.T, this.H), [x, vx] = this.lin(t, this.T, this.X), [z, vz] = this.lin(t, this.T, this.Z); return { x, z, vx, vz, h, w };
   }
