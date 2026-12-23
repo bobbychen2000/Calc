@@ -26,7 +26,7 @@ The owner again, 23 Dec 03:04Z and 03:05Z: keep refreshing hourly, "making sure 
 | Arrival film | `wf/arrival` | shot list, music, titles | finished, waits; its render is started by the main session |
 | Merge | `wf/scene` | joins every lane, builds the models and the United textures once | running since 23:33Z, joined and checked for lost work, now paint and pictures; later small commits of the lanes are added at the end |
 | Small visible fixes | `wf/small-visual` | red boxes at the hold lines, slab joints, service road, push-back tug (`96_small_fixes.md`, lane A) | running in the cloud since 23 Dec 02:57Z |
-| **Gear bays and belly doors** | `wf/gear-bays` | inside of the bays, doors with thickness and frame, 777 first, then 787 (`97_gear_bays.md`); `js/aircraft/gearwell.js`, the bay and door parts of the 777 and 787 models | asked for by the owner 23 Dec 03:40Z; running in the cloud since 03:41Z |
+| Gear bays and belly doors | `wf/gear-bays` | - | **stopped by the owner 23 Dec 03:45Z ("good enough")**; nothing to merge, nobody takes it up again |
 | Far roads | `wf/small-terrain` | the two failing terrain checks (`96_small_fixes.md`, lane B) | running since 23 Dec 02:57Z |
 | Review, renders | session branch | everything after the merge | waits |
 
