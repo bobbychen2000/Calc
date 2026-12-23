@@ -21,6 +21,7 @@ import { hash12, hash13, hash22, vnoise, fbm2 } from './tsl/common.js';
 import { geometryOf, textureOf } from './convert.js';
 import { APT_RECT } from '../world/airfield.js';
 import { LANDSIDE } from '../../data/sfo_landside.js';   // OSM airside paths with their NAIP tone (env-11)
+import { SFO_APROADS } from '../../data/sfo_aproads.js';   // service roads on the ramp
 import { worldToST } from '../geo.js';
 
 // OSM surface=asphalt airside paths (close-out round 3, env-11; static_closeout R3.3.1): js/live/airport.js paves them
@@ -31,8 +32,9 @@ import { worldToST } from '../geo.js';
 // as the reference), clamped to [0.6, 1.1] x PCC, on the asphalt texture (no slab joints). A path-tone layer at 2 m (r =
 // albedo / 0.5, a = coverage) drawn here from data/sfo_landside.js the way airport.js draws the paths (polyline, width w).
 const PATH_GREY_CONC = 203, PATH_CONC_ALB = 0.355, PATH_RES = 2.0;
-function pathToneTexture() {
-  const P = (LANDSIDE.airside_paths || []).filter(r => r.drawn && r.w && r.material === 'asphalt' && r.naip_grey != null);
+// roads: the map of ground kinds draws the service roads on the ramp (KIND.road): their OSM stretches add no tone here
+function pathToneTexture(roads = false) {
+  const P = (LANDSIDE.airside_paths || []).filter((r, i) => !(roads && SFO_APROADS.paths.includes(i)) && r.drawn && r.w && r.material === 'asphalt' && r.naip_grey != null);
   if (!P.length || typeof document === 'undefined') return null;
   const W = Math.round(APT_RECT.w / PATH_RES), H = Math.round(APT_RECT.h / PATH_RES);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
@@ -103,7 +105,7 @@ export function landTone(tex, xz, m) {
 // the way to the nearest border between two kinds in s and t (3 m range, 0 = further away), b = kind. The way is linear across a border, so a border
 // comes out as an exact line at any distance from the camera, and the colour of either side is taken from the airfield bake a good metre off it, where
 // the bake is not blended yet. Without the file the ground looks as before (borders 1 to 2 m soft).
-const SURF_RANGE = 3, KIND = { imaged: 0, dark: 1, concrete: 2, green: 3, light: 4 };
+const SURF_RANGE = 3, KIND = { imaged: 0, dark: 1, concrete: 2, green: 3, light: 4, road: 5 };
 const surfCache = new WeakMap();
 export function surfaceTexture(world) {
   const T = world.terrain; if (surfCache.has(T)) return surfCache.get(T); const S = T.data && T.data.surface; let t = null;
@@ -156,7 +158,7 @@ export class GroundBakes {
     // the airfield source maps are released by js/live/world.js releaseAirportMap right after the (synchronous) bake
     // call, while this bake runs at the next frame: take the three.js textures (which keep the pixel arrays) now
     const T = world.textures;
-    this.src = { apt: textureOf(T.aptTex, { anisotropy: 1 }), paint: T.paintTex ? textureOf(T.paintTex) : null, path: pathToneTexture() };
+    this.src = { apt: textureOf(T.aptTex, { anisotropy: 1 }), paint: T.paintTex ? textureOf(T.paintTex) : null, path: pathToneTexture(!!(world.terrain && world.terrain.data && world.terrain.data.surface)) };
   }
   aptPoly() { const a = this.W.aptPoly; const P = []; for (let i = 0; i < a.length; i += 2) P.push([a[i], a[i + 1]]); return P; }
   aptMaterial() {
@@ -193,7 +195,9 @@ export class GroundBakes {
         const aged = vec3(0.305, 0.298, 0.280).mul(n1.mul(0.22).add(0.87)).mul(n2.mul(0.10).add(0.95)).mul(fbm2(st.mul(0.021).add(3.0), 4).mul(0.26).add(0.87)).toVar();
         if (pathTex) { const pt = texture(pathTex, vu); aged.assign(mix(aged, vec3(1.02, 1.0, 0.94).mul(pt.r.div(max(pt.a, 0.01)).mul(0.5 * 0.298 / PATH_CONC_ALB)).mul(n1.mul(0.3).add(0.85)).mul(n2.mul(0.14).add(0.93)), step(0.5, pt.a))); }
         const green = vec3(0.075, 0.2, 0.105).mul(n1.mul(0.2).add(0.9)).mul(n2.mul(0.1).add(0.95));
-        const pv = select(isK(KIND.concrete), conc, select(isK(KIND.light), aged, asph)).toVar(); pv.mulAssign(float(1.0).sub(apt.b.mul(vnoise(st.mul(0.3)).mul(0.3).add(0.5))));
+        // vehicle service roads on the ramp: 178 in the grey of NAIP 2024 against 204 of the asphalt around them, in linear light 0.443 : 0.602, so 0.219 beside 0.298
+        const road = vec3(0.222, 0.219, 0.211).mul(n1.mul(0.14).add(0.92)).mul(n2.mul(0.08).add(0.96)).toVar();
+        const pv = select(isK(KIND.concrete), conc, select(isK(KIND.light), aged, select(isK(KIND.road), road, asph))).toVar(); pv.mulAssign(float(1.0).sub(apt.b.mul(vnoise(st.mul(0.3)).mul(0.3).add(0.5))));
         pv.assign(select(isK(KIND.green), mix(aged, green, 0.95), pv));
         return vec4(select(isK(KIND.imaged), g, pv), max(step(0.5, kind), smoothstep(-1.0, 1.0, sdf)));
       }
@@ -225,7 +229,7 @@ export class GroundBakes {
     m.colorNode = Fn(() => {
       const vu = uv(); const st = vec2(float(A[0]).add(vu.x.mul(A[2])), float(A[1]).add(float(1.0).sub(vu.y).mul(A[3])));
       const sdf = polySDF(st, poly); const apt = texture(aptTex, vu);
-      return vec4(clamp(sdf.negate().div(40.0), 0.0, 1.0), clamp(sdf.div(40.0).mul(0.5).add(0.5), 0.0, 1.0), surf ? select(abs(kindAt(surf, st).sub(KIND.concrete)).lessThan(0.5), float(1.0), select(abs(kindAt(surf, st).sub(KIND.light)).lessThan(0.5), float(0.45), float(0.0))) : apt.r.mul(apt.g).mul(float(1.0).sub(step(0.3, apt.a))), 1.0);
+      return vec4(clamp(sdf.negate().div(40.0), 0.0, 1.0), clamp(sdf.div(40.0).mul(0.5).add(0.5), 0.0, 1.0), surf ? select(abs(kindAt(surf, st).sub(KIND.concrete)).lessThan(0.5), float(1.0), select(kindAt(surf, st).greaterThan(KIND.light - 0.5), float(0.45), float(0.0))) : apt.r.mul(apt.g).mul(float(1.0).sub(step(0.3, apt.a))), 1.0);
     })();
     return m;
   }
@@ -529,12 +533,13 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
       const paint = mix(vec3(0.74, 0.74, 0.72).mul(n2.mul(0.12).add(0.88)), asph, R.rub.mul(0.7));
       albedo.assign(mix(asph, paint, R.m)); rough.assign(mix(0.8, 0.6, R.m)); paintM.assign(R.m);
     });
-    // concrete joints close up (area-correct fade)
+    // joints of the concrete slabs: a seal 2.5 cm wide, 30 % darker (area-correct: filtered over the pixel's own footprint across it, each direction for
+    // itself, so that joints running away from the camera do not fade with the long side of the footprint)
     const concMask = aux.b.mul(inApt).toVar();
-    const jf = abs(fract(st.div(7.62).add(0.5)).sub(0.5)).mul(7.62); const jw = max(fw, 0.005);
-    const joint = float(1.0).sub(smoothstep(0.012, jw.add(0.012), min(jf.x, jf.y))).mul(min(1.0, float(0.025).div(jw)));
-    const jOn = step(dist, 350.0).mul(step(0.5, concMask)).mul(step(R.flag, 0.5));
-    albedo.mulAssign(float(1.0).sub(joint.mul(0.3).mul(float(1.0).sub(smoothstep(60.0, 220.0, dist))).mul(jOn)));
+    const jf = abs(fract(st.div(7.62).add(0.5)).sub(0.5)).mul(7.62).toVar(), jw = max(fwidth(st), vec2(0.005)).toVar();
+    const jointAt = (d, w) => float(1.0).sub(smoothstep(0.012, w.add(0.012), d)).mul(min(1.0, float(0.025).div(w))).mul(0.3);
+    const jOn = step(0.5, concMask).mul(step(R.flag, 0.5)).mul(float(1.0).sub(smoothstep(500.0, 900.0, dist)));
+    albedo.mulAssign(float(1.0).sub(jointAt(jf.x, jw.x).add(jointAt(jf.y, jw.y)).mul(jOn)));
     // structure below the resolution of the images and bakes. Dry grass and soil (told by the hue: blue well under red / green): bent straw, thatch and
     // bare patches from 9 m clumps down to 5 cm, a few green shoots after the first rain; pavement: aggregate and dirt
     const dd = texture(noiseTex, wp.xz.mul(0.9)).a.mul(0.6).add(texture(noiseTex, wp.xz.mul(3.7)).r.mul(0.4));

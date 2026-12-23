@@ -4,13 +4,14 @@
 One texel per metre of APT_RECT (runway-aligned s, t; row 0 = largest t), RGBA8 lossless:
   R, G   way to the nearest border between two kinds of ground, in s and in t: (value - 128) / 127 * 3 m (0 further away). Linear between texels, so borders are drawn
          sharp at any distance from numbers one metre apart
-  B      kind of ground: 0 unpaved, roads and car parks (drawn as imaged), 1 dark asphalt (lanes), 2 concrete aprons, 3 green no-taxi paint, 4 light aged
-         asphalt (shoulders)
+  B      kind of ground: 0 unpaved, roads and car parks (drawn as imaged), 1 dark asphalt (lanes), 2 concrete slabs (aprons), 3 green no-taxi paint, 4 light aged
+         asphalt (shoulders, the asphalt parts of the aprons), 5 asphalt of the vehicle service roads on the ramp
   A      255
 Where the kinds lie: the pavement of the app (data/sfo_airport, sfo_details, sfo_pavement, sfo_paint, sfo_landside: what js/live/airport.js
 paints), corrected within a few metres of its borders by the colours of USDA NAIP 2024 (public domain), without the yellow bars and lines that had
-been read as holes in it; along the taxiway edge lines (data/sfo_markings.json) the border is the line itself. Drawing only: physics, parking
-and lights keep the pavement mask of js/live/airport.js.
+been read as holes in it; along the taxiway edge lines (data/sfo_markings.json) the border is the line itself. On the aprons the concrete slabs
+(apron_slabs.json, from apron_slabs.py) and the service roads (data/sfo_aproads.json, from apron_roads.py) have the straight outlines measured on the same
+pictures. Drawing only: physics, parking and lights keep the pavement mask of js/live/airport.js.
 
   python3 tools/markings/build_surface.py [--look DIR]
 """
@@ -61,8 +62,9 @@ def app_masks(g, G):
     term = z(); [g.fill(term, [r[0]]) for r in A['terminalComplex']]
     for r in G['stands']: g.fill(apron, [r], st=True)
     for r in G['remote']: g.fill(apron, [r])
-    road = z()
-    for r in LS['roads']: g.line(road, r['pts'], r['w'])
+    road, AR = z(), load('sfo_aproads.json')
+    for i, r in enumerate(LS['roads']):
+        if i not in AR['roads']: g.line(road, r['pts'], r['w'])
     for r in LS['parking']: g.fill(road, [r['pts']])
     pave, path, pathc = apron.copy(), z(), z(); gone = {'%s#%d' % (r['name'], r['poly']) for r in D['pavementRetired'] if r.get('layer') == 'taxiways'}; tw = z()
     for r in G['RWY']:
@@ -74,8 +76,8 @@ def app_masks(g, G):
     pave |= tw
     for r in A['runways']:
         for p in r['polys']: g.fill(pave, p)
-    for r in LS.get('airside_paths', []):
-        if r.get('drawn') and r.get('w'):
+    for i, r in enumerate(LS.get('airside_paths', [])):
+        if r.get('drawn') and r.get('w') and i not in AR['paths']:
             g.line(path, r['pts'], r['w'])
             if (r.get('material') or 'concrete') == 'concrete': g.line(pathc, r['pts'], r['w'])
     for e in G['ends']: g.fill(pave, [e['rect']], st=True)
@@ -86,10 +88,11 @@ def app_masks(g, G):
     for p, c in zip(PV['polys'], PV['conc']):
         g.fill(pave, p)
         if c: g.fill(conc, p)
-    return dict(pave=pave | path | road | green, conc=conc, green=green, road=road, path=path, apron=apron, tw=tw, late=late > 0, terminal=term > 0)
+    strip = z(); [g.fill(strip, r) for r in AR['strips']]
+    return dict(pave=pave | path | road | green | strip, strip=strip, conc=conc, green=green, road=road, path=path, apron=apron, tw=tw, late=late > 0, terminal=term > 0)
 
 
-UNPAVED, DARK, CONC, GREEN, LIGHT = 0, 1, 2, 3, 4
+UNPAVED, DARK, CONC, GREEN, LIGHT, ROAD = 0, 1, 2, 3, 4, 5; KINDS = ('as imaged', 'dark', 'concrete', 'green', 'light', 'service roads')
 dist = lambda m: cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5) * H
 def _open(m, r): e = dist(m) > r; return dist(~e) <= r       # what a disc of radius r fits into
 def _close(m, r): return ~_open(~m, r)
@@ -139,6 +142,31 @@ def kinds(g, G, M, I, mk):
     for e in mk['edge']:
         if islet(e): m = np.zeros((NH, NW), np.uint8); g.fill(m, [e['pts']]); m = m > 0; lab[m] = GREEN if green[m].mean() > 0.25 else lab[m]
     return lab
+
+
+class Aprons:
+    """what the aprons are made of: concrete slabs inside the outlines of apron_slabs.json, service roads inside those of data/sfo_aproads.json, aged asphalt elsewhere"""
+    def __init__(self, g, M):
+        from shapely.geometry import Polygon; from shapely.ops import unary_union; many = lambda x: list(getattr(x, 'geoms', [x]))
+        S = json.load(open(os.path.join(ROOT, 'tools', 'markings', 'apron_slabs.json'))); road = unary_union([Polygon(g.st(np.array(r[0])), [g.st(np.array(h)) for h in r[1:]]).buffer(0) for r in load('sfo_aproads.json')['strips']])
+        slab = unary_union([Polygon(r).buffer(0) for r in S['slabs'].values()]).difference(unary_union([Polygon(r) for r in S['holes'].values()])); by = road.buffer(4.0)
+        # a wedge of asphalt or of concrete narrower than 4 m between a road and its neighbour is too narrow for borders on a grid of one metre: it goes to the neighbour
+        wedge = unary_union([slab, road]).buffer(2.0, quad_segs=2).buffer(-2.0, quad_segs=2).difference(road).difference(slab).intersection(by); slab = unary_union([slab, wedge]).difference(road); thin = slab.difference(slab.buffer(-2.0, join_style=2).buffer(2.05, quad_segs=2)).intersection(by); slab = slab.difference(thin).buffer(-0.05, join_style=2).buffer(0.05, join_style=2)
+        rings = lambda x: [np.array(r.coords) for p in many(x) if p.area > 20 for r in [p.exterior, *p.interiors] if len(r.coords) > 3 and Polygon(r).area > 3]; self.rings = rings(slab) + rings(road); self.slab = np.zeros((NH, NW), np.uint8); self.strip = np.zeros((NH, NW), np.uint8); self.carts = np.zeros((NH, NW), np.uint8); ramp = np.zeros((NH, NW), np.uint8)
+        g.fill(self.slab, rings(slab), st=True); g.fill(self.strip, rings(road), st=True); g.fill(self.carts, list(S['asphalt'].values()), st=True)
+        for r in json.loads(open(os.path.join(DATA, 'sfo_taxigraph.js')).read().split('TAXIGRAPH = ', 1)[1].rstrip().rstrip(';'))['aprons']: g.fill(ramp, [r])
+        g.fill(ramp, [S['landside']], 0, st=True); apron = M['apron'].copy(); g.fill(apron, [S['landside']], 0, st=True)          # (inside the ring of terminals: as it was)
+        self.zone = ((apron > 0) | (ramp > 0) | (self.slab > 0)) & (M['road'] == 0); self.strip = (self.strip > 0) & ~((M['tw'] > 0) & (M['apron'] == 0))
+    def paint(self, lab):
+        m = self.zone & ((lab == CONC) | (lab == LIGHT) | (lab == ROAD)); lab[m] = np.where(self.slab[m] > 0, CONC, LIGHT); lab[(self.carts > 0) & (lab == UNPAVED)] = LIGHT; lab[self.strip] = ROAD; return lab
+    def outlines(self):
+        """points every 0.25 m along the outlines, with the normal"""
+        c, n = [], []
+        for r in self.rings:
+            for a, b in zip(r[:-1], r[1:]):
+                l = np.hypot(*(b - a)); u = np.arange(0.125, l, 0.25) if l > 0.25 else np.array([l / 2])
+                if l > 1e-6: c.append(a + (b - a) * (u / l)[:, None]); n.append(np.tile(np.array([a[1] - b[1], b[0] - a[0]]) / l, (len(u), 1)))
+        return np.vstack(c), np.vstack(n)
 
 
 def islet(e):
@@ -215,24 +243,24 @@ def snap(lab, ln):
     a, b = (out[cell(ln.c + ln.n * (s * 1.0))] for s in (1, -1)); return out, band, a, b
 
 
-def borders(lab, band, ln, a, b):
+def borders(lab, band, ln, a, b, ap):
     """points on all borders with their normals"""
-    diff = a != b; rank = np.array([2, 0, 1, 3, 2]); up = np.where(rank[a] >= rank[b], 1.0, -1.0); n = max(1, int(8 / 0.25)); vote = np.convolve(np.where(diff, up, 0), np.ones(2 * n + 1), 'same'); up = np.where(vote >= 0, 1.0, -1.0); E = ln.c[diff] + ln.n[diff] * (up * ln.off)[diff][:, None]; EN = ln.n[diff]
+    diff = a != b; rank = np.array([2, 0, 1, 3, 2, 0]); up = np.where(rank[a] >= rank[b], 1.0, -1.0); n = max(1, int(8 / 0.25)); vote = np.convolve(np.where(diff, up, 0), np.ones(2 * n + 1), 'same'); up = np.where(vote >= 0, 1.0, -1.0); E = ln.c[diff] + ln.n[diff] * (up * ln.off)[diff][:, None]; EN = ln.n[diff]
+    c, n = ap.outlines(); far = cKDTree(ln.c).query(c, distance_upper_bound=0.9)[0] > 0.9; k = far & (lab[cell(c + n * 0.6)] != lab[cell(c - n * 0.6)]); E, EN = np.vstack([E, c[k]]), np.vstack([EN, n[k]]); m = np.ones((NH, NW), np.uint8); m[cell(c[k])] = 0; band = band | (dist(m) < 2.0)          # outlines of slabs and service roads: exact as well
     G = {}; same = ~band
-    for v in range(5): G[v] = cv2.GaussianBlur((lab == v).astype(np.float32), (0, 0), 1.1 / H)
+    for v in range(6): G[v] = cv2.GaussianBlur((lab == v).astype(np.float32), (0, 0), 1.1 / H)
     best = np.zeros((NH, NW), np.float32); smooth = np.zeros((NH, NW), np.uint8)
-    for v in range(5): w = G[v] > best; best[w] = G[v][w]; smooth[w] = v
+    for v in range(6): w = G[v] > best; best[w] = G[v][w]; smooth[w] = v
     lab = np.where(band, lab, smooth); P = []
     for di, dj in ((0, 1), (1, 0)):
         x, y = lab[:NH - di, :NW - dj], lab[di:, dj:]; i, j = np.nonzero(x != y); va, vb = x[i, j], y[i, j]; t = np.full(len(i), 0.5, np.float32); both = same[i, j] & same[i + di, j + dj]
-        for u in range(5):
-            for v in range(5):
+        for u in range(6):
+            for v in range(6):
                 k = np.flatnonzero((va == u) & (vb == v) & both)
                 if u == v or not len(k): continue
                 d1 = G[u][i[k], j[k]] - G[v][i[k], j[k]]; d2 = G[u][i[k] + di, j[k] + dj] - G[v][i[k] + di, j[k] + dj]; t[k] = np.clip(d1 / np.maximum(d1 - d2, 1e-6), 0, 1)
         p = centre(i, j); p[:, 0] += dj * H * t; p[:, 1] -= di * H * t; P.append(p)
-    del G; P = np.vstack(P); d, _ = cKDTree(ln.c).query(P, distance_upper_bound=BAND + 1); near = np.isfinite(d)
-    if len(E): e, _ = cKDTree(E).query(P[near], distance_upper_bound=0.9); keep = np.ones(len(P), bool); keep[np.flatnonzero(near)[np.isfinite(e)]] = False; P = P[keep]
+    del G; P = np.vstack(P); P = P[~np.isfinite(cKDTree(E).query(P, distance_upper_bound=0.9)[0])]
     T = cKDTree(P); q = np.zeros_like(P); N = np.zeros_like(P)          # local straight line through the neighbours
     for s in range(0, len(P), 200000):
         dd, k = T.query(P[s:s + 200000], k=8, distance_upper_bound=2.0); w = np.isfinite(dd).astype(float); X = P[np.minimum(k, len(P) - 1)]; m = (X * w[..., None]).sum(1) / w.sum(1)[:, None]; Y = (X - m[:, None]) * w[..., None]; C = np.einsum('nki,nkj->nij', Y, Y); th = 0.5 * np.arctan2(2 * C[:, 0, 1], C[:, 0, 0] - C[:, 1, 1]); nn = np.stack([-np.sin(th), np.cos(th)], 1); z = P[s:s + 200000]; q[s:s + 200000] = z - nn * ((z - m) * nn).sum(1)[:, None]; N[s:s + 200000] = nn
@@ -241,7 +269,7 @@ def borders(lab, band, ln, a, b):
 
 def main():
     t0 = time.time(); log = lambda *a: print('%5.1f' % (time.time() - t0), *a, flush=True); G = app(); g = Grid(G); M = app_masks(g, G); I = picture_st(g); log('masks of the app and NAIP 2024 on the runway grid')
-    mk = load('sfo_markings.json'); lab = kinds(g, G, M, I, mk); log('kinds of ground: ' + ', '.join('%s %.3f km2' % (n, (lab == v).sum() * H * H / 1e6) for v, n in enumerate(('as imaged', 'dark', 'concrete', 'green', 'light'))))
+    mk = load('sfo_markings.json'); lab = kinds(g, G, M, I, mk); ap = Aprons(g, M); lab = ap.paint(tidy(ap.paint(lab))); log('kinds of ground: ' + ', '.join('%s %.3f km2' % (n, (lab == v).sum() * H * H / 1e6) for v, n in enumerate(KINDS)))
     ln = Lines(); E = mk['edge']
     for e in E: q = g.st(np.array(e['pts'])); q = q[np.r_[True, np.hypot(*np.diff(q, axis=0).T) > 1e-3]]; ln.add(q, 0.32)
     for r in G['RWY']:
@@ -249,7 +277,7 @@ def main():
         for s in (-w, w):
             q = np.array([[r['a0'], r['c'] + s], [r['a1'], r['c'] + s]] if r['axis'] == 0 else [[r['c'] + s, r['a0']], [r['c'] + s, r['a1']]], float); ln.add(q, 0.0)
         box = [[r['a0'], r['c'] - w], [r['a1'], r['c'] - w], [r['a1'], r['c'] + w], [r['a0'], r['c'] + w]] if r['axis'] == 0 else [[r['c'] - w, r['a0']], [r['c'] + w, r['a0']], [r['c'] + w, r['a1']], [r['c'] - w, r['a1']]]; g.fill(lab, [box], DARK, st=True)
-    ln.done(); lab, band, a, b = snap(lab, ln); lab, Q, N = borders(lab, band, ln, a, b); log('%d border points' % len(Q))
+    ln.done(); lab, band, a, b = snap(lab, ln); lab = ap.paint(lab); a, b = (lab[cell(ln.c + ln.n * s)] for s in (1, -1)); lab, Q, N = borders(lab, band, ln, a, b, ap); log('%d border points' % len(Q))
     w, h = int(SW), int(TH); out = np.zeros((h, w, 4), np.uint8); out[..., :2] = 128; out[..., 3] = 255; T = cKDTree(Q); R = 3.0
     for i0 in range(0, h, 200):
         i, j = np.mgrid[i0:min(h, i0 + 200), 0:w]; p = np.stack([S0 + j + 0.5, T0 + TH - i - 0.5], -1).reshape(-1, 2); d, k = T.query(p, distance_upper_bound=R + 0.6, workers=2); f = np.flatnonzero(np.isfinite(d)); v = Q[k[f]] - p[f]; n = N[k[f]]; dn = (v * n).sum(1); dt = np.abs((v - n * dn[:, None])); dt = np.hypot(*dt.T); v = np.where((dt < 0.7)[:, None], n * dn[:, None], v); l = np.hypot(*v.T); v = np.where((l > R)[:, None], 0, v)
