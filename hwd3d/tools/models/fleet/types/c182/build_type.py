@@ -182,7 +182,9 @@ def make_nose(P, ctx, b):
     fit = new_part("details_engine", detail=True)
     split_small(cowl[0], fit, ("steel_dark", "vent_dark"))
     cowl.append(fit)
-    s = prop.spinner(Rs, Ls, n, back=back, nose=0.03, blade_r=0.056).take(S22.blade_wells(n, Rs, Ls, back, 0.03, 0.056))      # dark wells: nobody looks past a blade into the hollow spinner
+    s = prop.spinner(Rs, Ls, n, back=back, nose=0.03, blade_r=0.056)
+    for m, mt in S22.blade_wells(n, Rs, Ls, back, 0.03, 0.056).meshes:                           # dark wells: nobody looks past a blade into the hollow spinner; these cut-outs reach back to the plate, the wells end there
+        s.add(Mesh(np.maximum(m.V, [0.0012 - back, -9.0, -9.0]), m.F, m.N), mt)
     bl = prop.blade(R, q.chord, q.twist, section="clark", tip="q", bands=[(0.958, 1.0, "blade_white"), (0.932, 0.958, "blade_red"), (0.918, 0.932, "blade_white"), (0.892, 0.918, "blade_red"), (0.862, 0.892, "blade_white")], r0=0.12)
     return cowl + prop.propeller(n, hub, spinner=s, blade=bl, pitch="constant", feather=float(q.feather), rpm=float(q.rpm_run), azimuth=180.0)
 

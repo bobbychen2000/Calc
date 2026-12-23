@@ -739,7 +739,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     """Level L3: the same surfaces sampled coarsely; what folds or slides rides on its mover."""
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
-    body.take(far_hull(b, 12, 16), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
+    body.take(far_hull(b, 11, 16), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
               coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_engines(P, n, 4, 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]

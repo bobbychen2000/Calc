@@ -76,7 +76,7 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 ## 5. Lights and fittings
 
 Position lamps "on the wing tips and top of the rudder", "a single or dual landing/taxi light mounted in the cowling nose cap, a flashing beacon located on top of the vertical fin, and a strobe light installed on each wing tip"
-(P10 p. 7-25) [obs]; two nose lamps side by side under the spinner with the black air filter below them, as the front view of the 150M shows [inf for the 152]. "Two additional fixed windows may be installed in the cabin top"
+(P10 p. 7-25) [obs]; two nose lamps side by side under the spinner with the black air filter below them, as the front view of the 150M shows; a photograph of a 152 has a lamp and a dark opening in the same places [inf for the 152]. "Two additional fixed windows may be installed in the cabin top"
 (P10 p. 7-15), and both plan views show them [obs]. Recessed door handles near the rear edge of each door. Heated pitot tube under the port wing, static port on the lower port side of the forward fuselage (P10 p. 7-27)
 [obs]. Two VHF whips on the roof (arm 55.9 in), a short whip of the locator transmitter behind the rear window (arm 101.3 in), V antenna at the fin top, tank vent behind the port strut, refuelling steps and handles (arm 9.9 in). Shapes and all places without a printed arm: inf.
 

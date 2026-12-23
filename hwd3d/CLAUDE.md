@@ -5,6 +5,8 @@ sibling of `sfo3d/` (SFO Live 3D) and was **forked from sfo3d @ commit a967f9b**
 WebGL2 renderer (no framework, no bundler), offline Python and Node tools, and a Python-stdlib relay. The repository is public.
 Work happens on the branch `claude/hwd-live-3d`. All paths and commands below are relative to `hwd3d/`.
 
+**PAUSED since 2026-12-23 on the owner's word (`docs/PLAN.md` OD10): start nothing new here until the owner says so.** Where everything stands: `docs/OPEN_ITEMS.md`.
+
 **Read next** (this file is the top-level guide):
 
 | Page | What it holds |
@@ -17,7 +19,9 @@ Work happens on the branch `claude/hwd-live-3d`. All paths and commands below ar
 | `docs/phase3_fleet_design.md`, `tools/models/fleet/README.md` | the aircraft library: design, and the frozen API |
 | `docs/phase3_video.md` | the films; section 25 is the present state |
 | `docs/phase6_page.md` | the shareable web page |
-| `docs/shared_aircraft_parts.md`, `docs/shared_parts/` | parts shared with SFO and Shanghai Hongqiao |
+| `docs/phase1_data_report.md`, `docs/phase1_crosscheck.md` | the airport data: how it was made and checked |
+| `docs/plans/` | written-out work plans: the airport phase (not begun), the first wave of the aircraft library |
+| `docs/shared_aircraft_parts.md`, `docs/shared_parts/` | parts shared with SFO and Shanghai Hongqiao; `FIXES.md`: repairs of ours that they need, `TAKE.md`: what we should take from them |
 | `docs/ATTRIBUTION.md` | every data source, its licence and the notice it needs |
 
 ## Objective (owner's definition of done, inherited from sfo3d and adapted for a GA field)
@@ -84,6 +88,7 @@ The app and the relay need nothing but a browser and Python 3. The rest, by hand
 
 ```bash
 pip install numpy scipy shapely pillow      # check_airport.py, the airport build, all model builders
+pip install rasterio                        # only: tools/imagery (naip_fetch.py, common.py, naip_grid_check.py)
 pip install pyproj pypdf openpyxl matplotlib   # only: tools/common/test_hwd_frame.py | tools/faa/cs_hwd.py, tools/registry/build_lookup.py | tools/faa/taf_hwd.py | plots
 apt-get install poppler-utils ffmpeg        # pdftotext and pdftoppm (check_airport.py, airport build) | films
 npm install && npx playwright install chromium   # Node 22; every browser test. WebKit is optional (page test), so is TypeScript (it strips the comments of the page)
@@ -214,7 +219,7 @@ renders a job from a frozen copy of the app (snapshot → scout → plan → ren
 layer alone, `tools/video/relayer.py` exchanges it on the finished frames and joins parts of several renders. Both films show the engine of round 7.
 
 **Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. 86 files, 30.6 MB; it opens after 0.9 MB. On
-phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app lowers its render scale when it runs slowly (both are questions for the owner); nothing else is reduced. Before publishing: the recheck, a build from the merged tree, a pass through the list. No real iPhone has opened it.
+phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (all three are questions for the owner); nothing else is reduced. Before publishing: the recheck, a build from the merged tree, a pass through the list. No real iPhone has opened it.
 
 **Shared parts.** SFO (`sfo3d/`, `claude/sfo-live-3d-handoff-er667m`), Shanghai Hongqiao (`sha3d/`, `claude/sha-live-3d`) and Hayward share aircraft parts. No project's list wins by default: the three vote,
 and `docs/shared_parts/LIST.md` is the agreed list, the same file on all three branches. Each project works on its own branch and answers in its own `VOTES.md`. When you repair something the others also
