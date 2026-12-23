@@ -12,7 +12,7 @@ The owner let the work go on at 14:13 UTC, with one rule: **finish what is on th
 
 **Next:** titles, music and the phone version, two versions of the sound, a check of the finished file; the next version of the page. Everything else on this list waits.
 
-State of the list: 12 for the owner; before the film 131 done, 81 left for later (the film can do without them), 9 going on until the film is sent; 112 with the next page; 198 later (14 of them new, from the review of the shots). "Being worked on" in the later table means: not finished and not forgotten.
+State of the list: 10 for the owner; before the film 131 done, 81 left for later (the film can do without them), 9 going on until the film is sent; 112 with the next page; 198 later (14 of them new, from the review of the shots). "Being worked on" in the later table means: not finished and not forgotten.
 
 San Francisco, 15:25 UTC: its take-off film is delivered (28.8 MB). Two small tools of it can serve our last steps: `small.sh` (two-pass version below a given size) and `seams.py` (jumps at the borders between pieces rendered on their own), `sfo3d/tools/trailer/takeoff/`.
 
@@ -24,8 +24,8 @@ None of these stops the work. Until there is an answer, everything stays as it i
 
 | No. | What | What we need from you | Source |
 |---|---|---|---|
-| O01 | San Francisco sends the address of your repository to outside services | Say whether that is all right for you. If not, that project must use a neutral name. Still so in its code tonight; not ours to change | requests_to_sfo3d.md (docs 87, talk 157) |
-| O02 | San Francisco asks its flight data source far more often than allowed | 500 requests a day are allowed without a key; the code still asks every 1 to 1.5 seconds. Choose: a key, another source, or fewer requests. Not ours to change | requests_to_sfo3d.md (docs 86, talk 156) |
+| O01 | San Francisco sent the address of your repository to outside services | Closed: since 23 Dec 18:02 UTC its live program uses a neutral name (0d96ccbc) | requests_to_sfo3d.md (docs 87, talk 157) |
+| O02 | San Francisco asked its flight data source far more often than allowed | Closed: since 23 Dec 18:02 UTC it asks another source first and stays under 480 requests a day at the limited one (0d96ccbc) | requests_to_sfo3d.md (docs 86, talk 156) |
 | O03 | May the reviews of phase 6 be scored? | The plan says: ask the owner first. Until then reviews stay without scores | PLAN.md; talk with the owner (talk 135) |
 | O04 | A public address for airlines or makers who want something taken down | Name an address, or say that there shall be none. Until then the page has no contact | law.md; PLAN.md (talk 138) |
 | O05 | Which licence shall our own code have? | There is no licence file. Only the owner can choose one | source lists (docs 270) |
