@@ -154,7 +154,7 @@ def skin_lines(P, b, panes):
     t = np.linspace(0, 1, 181)
     for i, x in enumerate(float(v) for v in s.frames):
         for run in keep(np.stack([np.full_like(t, x), t], 1)):
-            if i in (2, 4, 6):
+            if i in (2, 3, 5):
                 out.take(details.seam(b, run))
             out.take(details.rivets(b, run + [0.013, 0], axis="z"))
     x = np.linspace(P.power.cowl_end + 0.03, b.x1 - 0.12, 300)
@@ -341,13 +341,20 @@ def make_tail(P, ctx, b):
     rud.add(planar_cap(ring, -n), "livery_side")
     rud = next(p for p in fixed if p.id == "rudder")                                                 # the nose of the rudder reaches under the fixed cap: it is closed on top
     sec, s1 = F._section(z1 - 4e-4), z1 - 4e-4
-    rud.add(planar_cap(F._pt(s1, wing._Hinge(sec.airfoil, float(m["xh"](s1))).nose(25)), F.e_span), "livery_side")
+    e = wing._Hinge(sec.airfoil, float(m["xh"](s1))).nose(25)
+    xe = float(e[:, 0].max()) + 0.014 / float(F.pf.chord(s1))                                     # and 14 mm on under the front wall of the part that turns in the cap
+    e = np.vstack([e, [[xe, float(sec.airfoil.lower(xe)) + 5e-4], [xe, float(sec.airfoil.upper(xe)) - 5e-4]]])
+    rud.add(planar_cap(F._pt(s1, e), F.e_span), "livery_side")
     lip, lift = float(F.pf.x_le(z1) + m["up"](z1) * F.pf.chord(z1)), float(q.cap_lift)            # the hinge line leans: the top of the turned rudder's nose rises, so the fixed cap ends a little higher behind the lip
     for p in fixed:
         if p.id == "fin":
             for me, _ in p.meshes:
                 k = (me.V[:, 0] > lip + 1e-4) & (me.V[:, 2] > z1 - 1e-4) & (me.V[:, 2] < z1 + lift)
                 me.V[k, 2] = z1 + lift
+            share_ = (lip - 0.001 - float(F.pf.x_le(z1))) / float(F.pf.chord(z1))
+            y_ = float(sec.airfoil.upper(share_)) * float(F.pf.chord(z1)) - 4e-4                  # the step at the lip is closed
+            for sg in (1, -1):
+                p.add(planar_cap(A([[lip - 0.001, sg * a, z1 + c] for a, c in ((y_ - 0.003, -2e-4), (y_, -2e-4), (y_, lift + 0.002), (y_ - 0.003, lift + 0.002))][::sg]), (1.0, 0, 0)), "livery_side")
     return fixed + [main, tab, dors], F, H
 
 
@@ -381,6 +388,9 @@ def make_nose(P, ctx, b):
             k = (m.V[:, 0] > gap_x + 0.015) & (m.V[:, 0] < gap_x + 0.045) & (np.abs(r - Rs - 0.007) < 0.012)
             m.V[k, 1:] = axis[1:] + 0.80 * (m.V[k, 1:] - axis[1:])
     c.take(S22.cowl_joints(P, b, inlet[1]))
+    x, z = (float(v) for v in q.cowl_back[1])                                                       # the firewall joint runs on under the flat belly
+    t = float(b.t_of(x, z, 1))
+    c.take(details.seam(b, np.stack([np.full(40, x), np.linspace(t, 1 - t, 40)], 1)))
     d = P.doors
     o = Outline.poly(d.louvre, d.louvre_r)                                                          # the wedge-shaped air inlet low on the port side: a ramp that sinks in aft
     piece = cowl_piece(b, c, b.surf.metric(lambda R_: np.where(R_[:, 1] < 0, o.sdf(R_[:, 0], R_[:, 2]), 1.0)))
@@ -438,7 +448,7 @@ def make_gear(P, ctx, b, W):
     lines, _ = S22.pant_lines(q, "nose")
     tp = att.point(A([*q.nose_top], float))
     nose = gear.oleo_nose(tp, na, "two", tyre_d=dn, tyre_w=wn, rim_d=float(q.rim_nose), pedal_deg=float(q.steer), r_cyl=float(q.nose_strut[0]), r_piston=float(q.nose_strut[1]), stroke_shown=float(q.nose_shown), n=52, holes=0, bolts=0, crown=0.004,
-                          link_lift=0.052, tuck=0.026)
+                          link_lift=0.030, tuck=0.026)
     nose[1].meshes[:] = Bag(nose[1].meshes).repainted(wheel="steel_dark").meshes
     pn, bn = gear.pant(na, 1.0, 0.0, 0.36, float(np.interp(0.0, *A(q.nose_keel).T)), split_z=float(na[2]) + 0.07, tyre_size=(dn, wn), n_top=2.8, leg=tuple(float(v) for v in q.nose_hole), lines=lines(na[2]))
     pants = both([new_part("pant_main_R").take(pm)]) + [new_part("pant_nose").take(pn)]
@@ -497,6 +507,12 @@ def make_details(P, ctx, b, W, F, H, parts):
     e = [b.on_side(x + dx, z, 1) for dx in (-0.060, 0.060)]
     P_ = [e[0][0] - 0.004 * e[0][1], e[0][0] + 0.030 * e[0][1], e[1][0] + 0.030 * e[1][1], e[1][0] - 0.004 * e[1][1]]
     fit.add(details.tube(details.bent_path(P_, 0.015, 4), 0.0060, 12), "metal")
+    x, z, n, pitch, h, wd = (float(v) for v in q.slots)                                              # air slots of the cabin in the skin behind the last window, both sides
+    for i in range(int(n)):
+        for sg in (1, -1):
+            p, nn = b.on_side(x + (i - 0.5 * (n - 1)) * pitch, z, sg)
+            lo, hi = b.on_side(x + (i - 0.5 * (n - 1)) * pitch, z - 0.5 * h, sg)[0], b.on_side(x + (i - 0.5 * (n - 1)) * pitch, z + 0.5 * h, sg)[0]
+            fit.add(details.strip_on(b, np.stack([np.full(5, p[0]), b.t_of(np.full(5, p[0]), np.linspace(lo[2], hi[2], 5), sg)], 1), wd, 0.0008), "vent_dark")
     y0, y1, y2, y3 = (float(v) for v in q.wicks)
     for S, pid, ys_ in ((W, "aileron", (y0, y1)),):
         for y in ys_:
@@ -517,7 +533,7 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     full._tip, full._tipsurf = None, None
     full.tip("round", length=float(P.tail.stab_tip[0]), rake=float(P.tail.stab_tip[1]), te=float(P.tail.stab_tip[2]))
     fat = lambda far, k, c: Bag([(Mesh((m.V - c) * k + c, m.F, m.N), mt) for m, mt in far.meshes])         # few corners lie inside the round shape: grown by what they lose in area
-    body.take(fat(coarse.far_body(b, 11, 18, x0=b.x0 + 0.05), A([1.0, 1.008, 1.008]), A([0.0, 0.0, 1.15])), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
+    body.take(fat(coarse.far_body(b, 10, 18, x0=b.x0 + 0.05, x1=b.x1 - 0.022), A([1.0, 1.008, 1.008]), A([0.0, 0.0, 1.15])), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
               coarse.far_wing(F, ns=1, nw=7), fat(coarse.far_wing(full, ns=1, nw=7), A([1.0, 1.0, 1.06]), H.pf.point(0.0, 0.3, 0.0)))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
     hub = A(P.power.hub, float)
