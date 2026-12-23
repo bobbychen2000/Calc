@@ -16,11 +16,11 @@ const R = [['coupled before the push', at(30) === 1], ['coupled during the push'
     for (t = 2; t < 78; t += 0.1) { o = F.step(reps.filter(r => r.t <= (t + 12) * 1000), t * 1000, 0.1); const w = p == null ? 0 : (o.psi - p) / 0.1 / DEG * m; p = o.psi; lo = Math.min(lo, w); hi = Math.max(hi, w); const T = P[Math.round(t * 10)]; err = Math.max(err, Math.hypot(o.x - T[1] - Math.sin(T[3]) * back, o.z - T[2] + Math.cos(T[3]) * back)); }
     return { lo, hi, err }; };
   for (const [n, M] of [['push-back', PathFit.TOW], ['taxi', PathFit.TAXI]]) { const q = run(M); R.push([`${n} along its reports: turns ${q.lo.toFixed(2)} to ${q.hi.toFixed(2)} deg/s (recorded 0 to 1.2), at most ${q.err.toFixed(1)} m off`, q.lo > -0.6 && q.hi < 2.4 && q.err < 2.5]); } }
-// a turn of 45 deg at 7.5 m/s (a report a second, +-1 m) of which the headings are missing for 12 s: the positions carry the drawing through
+// a turn of 45 deg at 7.5 m/s (a report a second, +-1 m) during which the feed repeats the last heading for 12 s: the positions carry the drawing through
 { const back = 20, DEG = Math.PI / 180, sc = [0.9, -0.7, 0.4, -1, 0.8, -0.3, 1, -0.8, 0.2, -0.6], psi = (t) => -45 * DEG * Math.min(1, Math.max(0, (t - 32) / 7)), P = [], reps = []; let x = 0, z = 0, err = 0, o;
   for (let t = 0; t <= 80; t += 0.1) { P.push([x, z, psi(t)]); x += 0.75 * Math.sin(psi(t)); z -= 0.75 * Math.cos(psi(t)); }
-  for (let i = 0; i < 80; i++) { const [a, b, h] = P[i * 10]; reps.push({ t: i * 1000, x: a + Math.sin(h) * back + sc[i % 10], z: b - Math.cos(h) * back + sc[(i * 3 + 1) % 10], th: i > 30 && i < 43 ? null : h }); }
+  for (let i = 0; i < 80; i++) { const [a, b, h] = P[i * 10]; reps.push({ t: i * 1000, x: a + Math.sin(h) * back + sc[i % 10], z: b - Math.cos(h) * back + sc[(i * 3 + 1) % 10], th: i > 30 && i < 43 ? 0 : h }); }
   const F = new PathFit(back, 26, PathFit.TAXI), S = P[100]; F.begin(reps.filter(r => r.t <= 22000), 10000, S[0], S[1] - back, 0, 7.5);
   for (let t = 10; t < 66; t += 0.1) { o = F.step(reps.filter(r => r.t <= (t + 12) * 1000), t * 1000, 0.1); const T = P[Math.round((t + 0.1) * 10)]; err = Math.max(err, Math.hypot(o.x - T[0] - Math.sin(T[2]) * back, o.z - T[1] + Math.cos(T[2]) * back)); }
-  R.push([`a turn without reported headings for 12 s: at most ${err.toFixed(1)} m off`, err < 5]); }
+  R.push([`a turn with the heading stuck for 12 s: at most ${err.toFixed(1)} m off`, err < 5]); }
 for (const [n, ok] of R) console.log(ok ? 'PASS' : 'FAIL', n); process.exit(R.every(r => r[1]) ? 0 : 1);
