@@ -12,7 +12,7 @@ import numpy as np
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
 from lib.assemble import both, new_part
 from lib.body import Body, sound
-from lib.kernel import Bag, Mesh, Outline, naca4c, revolve, smin
+from lib.kernel import Bag, Mesh, Outline, naca4c, planar_cap, revolve, smin
 from lib.params import type_module
 
 C172, C182, S22 = type_module("c172", "build_type"), type_module("c182", "build_type"), type_module("sr22", "build_type")
@@ -172,8 +172,76 @@ def make_tail(P, ctx, b):
     for p in el:
         if p.id in ("elevator_R", "elevator_L"):
             p.take(rows if p.id.endswith("R") else rows.mirrored())
-    parts = fixed + el + [tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))]
-    return parts, F, H
+    lean_tip_gap(fixed + el, H, float(q.horn_elevator[1]))
+    rung_wall(next(p for p in fixed if p.id == "rudder"))
+    fillet = tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half), foot=float(q.dorsal_foot))
+    for m, _ in fillet.meshes:                                                              # its foot 2.5 mm under the crown, so that no slit opens in the coarser levels
+        if m.UV is not None:
+            m.V[np.abs(m.UV[:, 1]) > 0.999, 2] -= 0.0025
+    return fixed + el + [fillet], F, H
+
+
+def lean_tip_gap(parts, H, xn, k=0.02):
+    """The two walls of the gap in the tailplane's tip ahead of the elevator's horn stand square to the span: seen along the span, the packer's rounding shows a hair of the back of one or the other.
+    They lean apart toward the tip by k, so that each shows its face there.  Changes the parts in place."""
+    s1 = H.pf.s1
+    x0 = float(H.pf.point(s1, xn, 0.0)[0])
+    n = 0
+    for p in parts:
+        if p.id not in ("stabilizer", "elevator_R", "elevator_L"):
+            continue
+        for m, _ in p.meshes:
+            y = np.abs(m.V[:, 1]) - s1
+            x = x0 if p.id == "stabilizer" else x0 + float(H._moving[0]["gap"])
+            hit = (y > 1e-5) & (np.abs(m.V[:, 0] - x) < 2.5e-4)
+            m.V[hit, 0] += (-k if p.id == "stabilizer" else k) * y[hit]
+            n += int(hit.sum())
+    if n < 40:
+        raise ValueError("lean_tip_gap: walls of the gap not found")
+    for p in parts:                                                                          # the longer walls inboard end 4 mm beyond the joint of the tip: a small lid between each and the wall of the tip
+        if p.id in ("stabilizer", "elevator_R", "elevator_L"):
+            sg = 1.0 if p.id == "stabilizer" else -1.0
+            for side in (1, -1):
+                V = np.vstack([m.V for m, mt in p.meshes if mt == "livery_plan"] or [np.zeros((0, 3))])
+                V = V[(np.abs(side * V[:, 1] - s1 - 0.004) < 2e-4) & (np.abs(V[:, 0] - x0 - 0.003) < 0.007)]
+                if len(V) < 2:
+                    continue
+                a, c = V[np.argmin(V[:, 2])], V[np.argmax(V[:, 2])]
+                back = A([0.004 * sg, 0.0, 0.0])
+                p.add(planar_cap(A([a, c, c - back, a - back]), (0, side, 0)), "livery_plan")
+
+
+def rung_wall(rudder):
+    """The lower wall of the rudder's horn is bent, and as built it is a fan of triangles from one corner, which cuts through the hollow side of the bend: rungs from skin to skin follow it."""
+    done = 0
+    for i, (m, mat) in enumerate(rudder.meshes):
+        V = m.V
+        if m.nf < 12 or m.nf > len(V) or np.ptp(V[:, 2]) < 0.03 or np.ptp(V[:, 2]) > 0.12 or np.median(m.N[:, 2]) > -0.7:
+            continue
+        side = [V[V[:, 1] * g > 1e-4] for g in (1, -1)]
+        side = [q[np.argsort(q[:, 0])] for q in side]
+        n = min(len(q) for q in side)
+        if n < 6 or len(side[0]) != len(side[1]) or np.abs(side[0][:, 0] - side[1][:, 0]).max() > 1e-3:
+            continue
+        P = np.vstack(side)
+        k = np.arange(n - 1)
+        F = np.vstack([np.stack([k, n + k, k + 1], 1), np.stack([k + 1, n + k, n + k + 1], 1)])
+        t = np.gradient(side[0], axis=0)
+        N = np.stack([t[:, 2], 0 * t[:, 0], -t[:, 0]], 1)
+        N /= np.linalg.norm(N, axis=1, keepdims=True)
+        w = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+        if np.median(w[:, 2]) > 0:
+            F = F[:, ::-1]
+        rudder.meshes[i] = (Mesh(P, F, np.vstack([N, N])), mat)
+        done += 1
+    if done != 1:
+        raise ValueError(f"rung_wall: {done} walls found, 1 expected")
+
+
+def stall_inlet(W, y0, y1, u, lo):
+    """The black inlet of the stall horn on the leading edge, 0.25 mm above the skin.  -> Bag"""
+    b = C172.patch_band(W, y0, y1, u, lo, "black", 0.003)
+    return Bag([(Mesh(m.V - 0.00025 * m.N, m.F, m.N, m.UV), mat) for m, mat in b.meshes])
 
 
 def foot_width(P, F, b):
@@ -329,7 +397,7 @@ def make_details(P, ctx, b, W, F, H, parts):
         by["wing_L"].take(pod.mirrored())
     big.take(both_sides(up))
     y0, y1, u, lo = (float(v) for v in q.stall)
-    big.take(C172.patch_band(W, y0, y1, u, lo, "black", 0.003).mirrored())
+    big.take(stall_inlet(W, y0, y1, u, lo).mirrored())
     p, n = W.on_skin(*q.pitot, upper=False)
     fit.take(details.pitot(p, n, size=(0.110, 0.14), material="slot_upper").mirrored())
     p, n = W.on_skin(*q.vent, upper=False)
@@ -372,6 +440,8 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     for s in (1, -1):
         m = A([1, s, 1])
         body.take(coarse.far_tube(A(s0) * m, A(s1) * m, 0.034, 4, "livery_plan"), lev(coarse.far_tube(info["root"] * m, (info["ax"] - [0, 0.10, 0]) * m, 0.024, 5, "livery_side")))
+        hip, axle = info["root"] * m, (info["ax"] - [0, 0.10, 0]) * m
+        body.take(lev(coarse.far_tube(hip, hip + 0.33 * (axle - hip), 0.042, 4, "livery_side")))   # the sleeve
         w = Bag().take(coarse.far_wheel(info["ax"], info["ax"][2], float(q.width_main), n=10))
         body.take(lev(w if s > 0 else w.mirrored()))
     body.take(lev(Bag().take(coarse.far_wheel(info["na"], info["na"][2], float(q.width_nose), n=10), coarse.far_tube(info["top"], info["na"] + [0, 0, 0.18], 0.028, 4, "livery_side"))))

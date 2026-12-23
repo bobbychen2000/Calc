@@ -32,8 +32,8 @@ class Ridged(Body):
         if self.ridge is not None:
             h, w, a, b = self.ridge
             k = 1 - np.clip((P[..., 0] - a) / (b - a), 0, 1)
-            s = np.clip(np.abs(P[..., 1]) / (w * k + 1e-3), 0, 1)
-            P[..., 2] += np.where(P[..., 2] > self.z_mw(P[..., 0]), h * np.sqrt(k) * (1 - s * s) ** 2, 0.0)
+            s = np.clip(np.abs(P[..., 1]) / (w * (0.6 + 0.4 * k)), 0, 1)                      # it sinks into the skin rather than ending in a point: a point is finer than any mesh
+            P[..., 2] += np.where(P[..., 2] > self.z_mw(P[..., 0]), h * k * k * (3 - 2 * k) * (1 - s * s) ** 2, 0.0)
         return P
 
 
@@ -42,8 +42,8 @@ def openings(P, b):
     q = P.glazing
     x0, y0, z0 = (float(v) for v in q.ws_corner)
     corner = lambda R: smin(np.minimum(np.abs(R[:, 1]) - y0, R[:, 2] - z0), R[:, 0] - x0, 0.05)      # the upper corners stop at the wing roots
-    ws = glazing.windshield(b, [glazing.limit_plan(q.ws_front, "aft"), glazing.limit_side(q.ws_sill, "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan([(0.0, q.ws_top), (0.6, q.ws_top)], "fwd"), corner],
-                            radii=[*q.ws_r, 0.03], frame=q.frame, reveal=0.023)
+    ws = glazing.windshield(b, [glazing.limit_side(q.ws_sill, "above"), glazing.limit_lean(*q.ws_post, "fwd"), glazing.limit_plan([(0.0, q.ws_top), (0.6, q.ws_top)], "fwd"), corner],
+                            radii=[*q.ws_r], frame=q.frame, reveal=0.023)
     n = len(q.rear)
     top = int(np.argmax([p[0] for p in q.rear]))                                              # the corners of the rear side window: front edge and tail, the rest are points of its two arcs
     r = np.zeros(n)
@@ -231,7 +231,7 @@ def make_interior(P, ctx, b, panes):
     for s in (-1, 1):
         ck.take(interior.yoke((x + 0.20, s * q.front[1], z1 - 0.215), w=0.29))
     x1, z1 = (float(v) for v in q.shelf)                                                     # behind the rear seat the floor steps up over the rising belly
-    lin.take(interior.cabin_lining(b, float(P.glazing.ws_front[0][1]) + 0.12, float(q.end), [(0.0, z), (x1, z1), (x1 + 0.62, z1 + 0.10)], offset=float(q.roof), openings=panes, bulkheads=(float(q.end) - 0.01,), step=0.05, around=72, grow=-0.003))
+    lin.take(interior.cabin_lining(b, float(P.glazing.ws_base) + 0.12, float(q.end), [(0.0, z), (x1, z1), (x1 + 0.62, z1 + 0.10)], offset=float(q.roof), openings=panes, bulkheads=(float(q.end) - 0.01,), step=0.05, around=72, grow=-0.003))
     return [ck, st, lin]
 
 
@@ -315,8 +315,8 @@ def make_details(P, ctx, b, W, F, H, parts):
     by["fin"].take(details.beacon((x, 0.0, z - 0.004), (0, 0, 1), "beaconTop", r=0.025, h=0.036, src="[obs] on top of the vertical tail, station 253.1; [inf] height"))
     x, z, h, c = (float(v) for v in q.nav_blade)
     p, n = F.on_skin(x, z)
-    bl = details.antenna_blade(p - 0.004 * n, n, h=h, chord=c, taper=0.42, sweep=14.0, t=0.075, material="antenna_white")
-    big.take(both_sides(bl))
+    bl = details.antenna_blade(p - 0.007 * n, n, h=h, chord=c, taper=0.42, sweep=14.0, t=0.075, material="antenna_white")
+    big.take(both_sides(Bag(bl.meshes[:1])))                                                 # the blade without its flat foot plate: at this chord the rounded fin would cut the plate into a ragged patch
     x, z = la.tail
     by["fuselage"].take(details.nav_lamp((x, 0.0, z), (1, 0, 0), "tail", r=0.013, h=0.022, src="[obs] on the stinger of the tail cone; [inf] height"))
     # ---- roof, tail cone and belly antennas

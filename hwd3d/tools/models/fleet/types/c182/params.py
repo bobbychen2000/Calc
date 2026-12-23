@@ -2,7 +2,7 @@
 lies at x = 1.684), y + starboard, z = height above the main-tyre contact with the airframe level and the gear unloaded.  Evidence: facts.json / FACTS.md.
 
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
-  lines   the body's control lines are fair curves through a few design nodes (station on a round figure, height or half breadth on a 5 mm step, slope in half degrees; lib/params.py: fair); the nodes
+  lines   the body's control lines are fair curves through a few design nodes (station on a 5 mm step but for the front end at 0.487, height or half breadth on a 5 mm step, slope in half degrees; lib/params.py: fair); the nodes
           were chosen so that the curves lie on the views of the type
   drawn   every outline is a construction: straight sides (x, z, slope), corner radii, arcs, fair curves, printed door sizes on the printed door post
   place   fittings: printed equipment arms where there are any, otherwise estimated from the views and rounded to 5 mm
@@ -29,7 +29,9 @@ MAC, MAC_LE, TAPER, DIHEDRAL = V(58.8 * IN, "obs", "mac"), V(25.98 * IN, "obs", 
 C_ROOT, C_TIP, _ = wing_from_print(MAC, TAPER, Y_BREAK, Y_RIB, 0.95 * TIP)
 X_QUARTER = FIREWALL + MAC_LE + 0.25 * MAC
 Z_ROOT = 1.781                                                         # quarter-chord height at the root rib: the wing's upper side is then 1.91 m high there
-rise = lambda y: Z_ROOT + (y - Y_ROOT) * 0.02968                       # 1.7 deg
+chord = lambda y: C_ROOT + (C_TIP - C_ROOT) * max(0.0, (y - Y_BREAK) / (Y_RIB - Y_BREAK))
+# the printed dihedral runs along the wing's upper side: the quarter-chord line lies under a straight line that rises 1.7 deg by the section's own height there, 7.66 % of the chord (NACA 2412 at 0.25)
+rise = lambda y: Z_ROOT + (y - Y_ROOT) * 0.02968 + 0.0766 * (C_ROOT - chord(y))
 station = lambda y, c, z, twist: (y, X_QUARTER - 0.25 * c, c, z, twist)
 
 # ---- tail: straight edges of fin and rudder, one straight hinge line of the tailplane
@@ -57,18 +59,18 @@ HALF = ((0.0, 0.0), (0.02, 0.30), (0.05, 0.50), (0.11, 0.74), (0.20, 0.92), (0.3
 
 P = TypeParams(
     icao="C182", cls="single_hw", facts="facts.json", name="Cessna 182T",
-    dims=dict(length=V(8.95, "inf", "len_static"), span=V(10.973, "obs", "span"), height=V(2.544, "inf", "height_parked"), track=V(2.642, "inf", "track"), wheelbase=V(1.689, "obs", "wheelbase"),
+    dims=dict(length=V(8.98, "inf", "len_static"), span=V(10.973, "obs", "span"), height=V(2.544, "inf", "height_parked"), track=V(2.642, "inf", "track"), wheelbase=V(1.689, "obs", "wheelbase"),
               wing_area=V(16.165, "obs", "wing_area"), prop_clearance=V(0.276, "obs", "prop_clearance"), tail_span=V(3.556, "obs", "tail_span")),
     attitude=dict(pitch=V(5.7, "inf", "pitch"), x0=P_(3.180, "main_x"), z0=P_(0.0, "axes"), sink=V(0.080, "inf", "sink")),
     body=dict(
-        crown=L([*fair((0.487, 1.262, 13.0), (0.90, 1.350, 11.0), (1.705, 1.497, 8.5))[:-1], *fair((1.705, 1.497, 40.0), (1.95, 1.692, 34.5), (2.25, 1.848, 18.0), (2.55, 1.898, 4.5), (2.80, 1.910, 0.0), (3.20, 1.886, -6.5),
-                 (3.60, 1.826, -10.0), (3.93, 1.772, -12.0), (4.10, 1.734, -15.5), (4.625, 1.588, -15.5))[:-1], *fair((4.625, 1.588, -1.0), (5.20, 1.578, 0.0), (7.50, 1.574, 0.0), (7.95, 1.565, -2.5), (8.085, 1.553, -11.0)), (8.125, 1.543)]),
-        keel=L([*fair((0.487, 0.955, -57.0), (0.60, 0.810, -46.0), (0.80, 0.640, -33.0), (1.10, 0.510, -16.0), (1.50, 0.446, -4.0), (2.00, 0.438, 1.0), (2.50, 0.456, 4.0), (2.95, 0.493, 6.0), (3.50, 0.555, 7.5),
-                      (4.50, 0.713, 9.5), (7.50, 1.202, 9.5), (7.75, 1.255, 14.0), (7.90, 1.302, 23.0), (8.02, 1.380, 45.0), (8.09, 1.468, 57.0)), (8.125, 1.520)]),
-        half=L([*fair((0.487, 0.388, 15.0), (0.70, 0.442, 12.0), (1.00, 0.495, 7.0), (1.65, 0.553, 5.0), (2.20, 0.589, 1.5), (2.60, 0.595, 0.0), (3.40, 0.593, -1.5), (3.80, 0.574, -4.5), (4.30, 0.519, -7.0),
-                      (7.45, 0.131, -7.0), (7.95, 0.070, -6.5), (8.085, 0.051, -11.0)), (8.125, 0.015)]),
+        crown=L([*fair((0.487, 1.260, 13.0), (0.90, 1.350, 11.0), (1.705, 1.495, 8.5))[:-1], *fair((1.705, 1.495, 40.0), (1.95, 1.690, 34.5), (2.25, 1.850, 18.0), (2.55, 1.900, 4.5), (2.80, 1.910, 0.0), (3.20, 1.885, -6.5),
+                 (3.60, 1.825, -10.0), (3.93, 1.770, -12.0), (4.10, 1.735, -15.5), (4.625, 1.590, -15.5))[:-1], *fair((4.625, 1.590, -1.0), (5.20, 1.580, 0.0), (7.50, 1.575, 0.0), (7.95, 1.565, -2.5), (8.085, 1.555, -11.0)), (8.125, 1.545)]),
+        keel=L([*fair((0.487, 0.955, -57.0), (0.60, 0.810, -46.0), (0.80, 0.640, -33.0), (1.10, 0.510, -16.0), (1.50, 0.445, -4.0), (2.00, 0.440, 1.0), (2.50, 0.455, 4.0), (2.95, 0.495, 6.0), (3.50, 0.555, 7.5),
+                      (4.50, 0.715, 9.5), (7.50, 1.200, 9.5), (7.75, 1.255, 14.0), (7.90, 1.300, 23.0), (8.02, 1.380, 45.0), (8.09, 1.470, 57.0)), (8.125, 1.520)]),
+        half=L([*fair((0.487, 0.390, 15.0), (0.70, 0.440, 12.0), (1.00, 0.495, 7.0), (1.65, 0.555, 5.0), (2.20, 0.590, 1.5), (2.60, 0.595, 0.0), (3.40, 0.595, -1.5), (3.80, 0.575, -4.5), (4.30, 0.520, -7.0),
+                      (7.45, 0.130, -7.0), (7.95, 0.070, -6.5), (8.085, 0.050, -11.0)), (8.125, 0.015)]),
         zmw=L([(0.487, 1.085), (0.75, 1.050), (1.20, 1.020), (1.65, 1.030), (1.80, 1.070), (2.13, 1.180), (2.50, 1.285), (2.90, 1.300), (3.50, 1.290), (4.00, 1.250), (4.60, 1.220), (5.50, 1.260), (6.50, 1.340),
-               (7.50, 1.430), (7.95, 1.475), (8.125, 1.532)]),
+               (7.50, 1.430), (7.95, 1.475), (8.125, 1.532)], "section"),
         box=L([(0.487, 1.00, 0.210, 0.320, 1.0), (0.800, 1.00, 0.250, 0.330, 1.0), (1.150, 1.00, 0.310, 0.340, 1.0), (1.360, 1.00, 0.350, 0.345, 1.0), (1.560, 0.00, 0.370, 0.350, 1.0),
                (1.735, 0.00, 0.363, 0.342, 1.0), (1.824, 0.00, 0.418, 0.342, 1.0), (1.921, 0.01, 0.387, 0.342, 1.0), (2.018, 0.02, 0.372, 0.342, 1.0), (2.107, 0.08, 0.311, 0.342, 1.0),
                (2.189, 0.28, 0.305, 0.342, 1.0), (2.271, 0.59, 0.238, 0.342, 1.0), (2.353, 0.81, 0.170, 0.342, 1.0), (2.450, 1.00, 0.193, 0.342, 1.0), (2.620, 1.00, 0.085, 0.335, 1.0),
@@ -78,8 +80,8 @@ P = TypeParams(
         n_bot=V(4.2, "inf", "section"), creases={"n_top": L((1.705, 2.450)), "crown": L((1.705, 4.625))}, ends=("open", "open")),
     glazing=dict(
         ridge=Q((0.026, 0.105, 0.500, 1.640)),                          # the low rib along the middle of the cowl's top: height, half width in front, where it starts and runs out
-        ws_front=D([*((y, 1.720 + 0.2 * y ** 2 + 8.0 * y ** 5) for y in (0.0, 0.07, 0.14, 0.21, 0.27, 0.32, 0.36, 0.40, 0.44)), *((0.44 + d, 1.891 + 1.5 * d) for d in (0.05, 0.10, 0.18))]),
-        ws_sill=D(bends((1.700, 1.504, -17.0), start=1.70, end=2.45)), ws_post=D(bends((2.300, 1.500, 73.0), start=("z", 1.27), end=("z", 1.80))), ws_top=P_(2.430), ws_corner=D((2.280, 0.500, 1.690)), ws_r=D((0.020, 0.055, 0.03)),
+# the glass's lower edge is one plane cut through the hull, tilted 18 deg: a plane curve that turns one way only, so it does so from wherever it is seen
+        ws_sill=D(bends((1.700, 1.510, -18.0), start=1.60, end=2.45)), ws_base=P_(1.714), ws_post=D(bends((2.300, 1.500, 73.0), start=("z", 1.27), end=("z", 1.80))), ws_top=P_(2.430), ws_corner=D((2.280, 0.500, 1.690)), ws_r=D((0.055, 0.03, 0.03)),
         door=D(sides((2.516, 1.500, 81.5), (2.900, 1.662, 0.0), (3.287, 1.500, 90.0), (2.900, 1.338, 0.0))), door_r=D((0.055, 0.045, 0.045, 0.050)),
         rear=D((*fair((3.384, 1.663, 1.0), (3.800, 1.647, -9.0), (4.186, 1.512, -26.0), step=0.08), *reversed(fair((3.384, 1.332, 3.0), (3.740, 1.357, 5.5), (4.120, 1.435, 16.0), step=0.08)))), rear_front_r=D((0.050, 0.045)), rear_tip_r=D((0.012, 0.030)),
         # the rear window lies in the deck: front edge, side edges and rear edge in plan

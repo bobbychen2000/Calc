@@ -10,12 +10,12 @@ from copy import copy
 from types import SimpleNamespace
 
 import numpy as np
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
 
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
 from lib.assemble import both, new_part, pivot
 from lib.body import Body, cut, refine, wall
-from lib.kernel import Airfoil, Bag, Mesh, Outline, fast, naca4c, planar_cap, revolve
+from lib.kernel import Airfoil, Bag, Mesh, Opening, Outline, fast, naca4c, planar_cap, revolve, soap_film
 from lib.surf import Surf, unit
 from lib.wing import law
 
@@ -128,20 +128,23 @@ def make_body(P, ctx):
     b = CowlBody(P.power.cheek, P.power.deck, P.power.bubble, P.body.creases["crown"][0], **P.body)
     ctx.body = b
     ws, win = windshield(P, b), cabin_panes(P, b)
-    end = ("end", lambda R: hinge_x(P, R[:, 2]) - 0.004 - R[:, 0])                                      # the tail cone ends on the slanted hinge line of the rudder
-    cut_ = b.skin([ws, *win, end], x0=P.power.cowl_end, around=AROUND)
-    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m level [obs]"})
+    lip = float(P.tail.lip)
+    end = ("end", lambda R: hinge_x(P, R[:, 2]) + lip - R[:, 0])                                        # the tail cone ends on a line beside the slanted hinge line of the rudder, as the skin of the fin above it does
+    pocket = lambda R, grow=0.0: np.maximum.reduce([hinge_x(P, R[:, 2]) - 0.064 - R[:, 0], np.abs(R[:, 1]) - 0.060 - grow, 2.62 - R[:, 2]])        # the crown of the cone inside the fin: the round nose of the rudder's foot goes up through it
+    cut_ = b.skin([ws, *win, ("top", pocket), end], x0=P.power.cowl_end, around=AROUND)
+    fus = new_part("fuselage", info={"length": f"{P.details.length_level:.2f} m level [obs]"})
     fus.add(cut_["skin"], "livery_side")
     n = 64 if fast() else 120
     t, x = np.arange(n) / n, np.full(n, b.x1 - 0.01)
     for _ in range(20):
-        x = np.minimum(hinge_x(P, b.section(x, t)[:, 2]) - 0.004, b.x1)
+        x = np.minimum(hinge_x(P, b.section(x, t)[:, 2]) + lip, b.x1)
     d = np.radians(float(P.tail.hinge[2]))
-    rim_, deep = b.section(x, t), b.section(x - 0.048, t)                                               # the shell is open behind for 5 cm: the nose of the rudder's foot turns inside it
+    rim_, deep = b.section(x, t), b.section(x - 0.078, t)                                               # the shell is open behind for 8 cm: the round nose of the rudder's foot turns inside it
     m = 0.5 * (deep.max(0) + deep.min(0))
     deep = m + (deep - m) * [1.0, 0.95, 0.985]
     wall_ = details.surface(np.stack([np.vstack([rim_, rim_[:1]]), np.vstack([deep, deep[:1]])]))
     wall_ = wall_ if np.sum(wall_.N * (m - wall_.V)) > 0 else wall_.flipped()
+    wall_ = Mesh(wall_.V, wall_.F[pocket(wall_.V[wall_.F].mean(1), 0.004) > 0], wall_.N)
     fus.add(wall_, "black").add(planar_cap(deep, (np.sin(d), 0.0, -np.cos(d))), "black")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut_["windshield"]))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut_[o.name]) for o in win))
@@ -172,13 +175,32 @@ def door_loop(P, b):
     return uv
 
 
+def door_outline(P, b, step=0.02):
+    """The door's outline as (x, t) of the starboard skin, drawn in the skin unrolled from the sill upward (station, girth above the sill): there the level sill is a straight line and the corners beside it
+    are true arcs, a point every 5 degrees.  door_loop() measures the girth from the crown."""
+    d = P.doors
+    tt, sill = np.linspace(0, 0.5, 600), min(float(v[1]) for v in (*d.side_front, *d.side_rear))
+
+    def girth(x):
+        """Girth above the sill at the parameters tt."""
+        S = b.section(np.full(600, x), tt)
+        g = np.r_[0, np.cumsum(np.linalg.norm(np.diff(S, axis=0), axis=1))]
+        return np.interp(float(b.t_of(x, sill, 1)), tt, g) - g
+    at = lambda x, t: (x, float(np.interp(t, tt, girth(x))))
+    C = [at(x, float(b.t_of(x, z, 1))) for x, z in d.side_front] + [at(x, float(b._z_at(x, y, True)[1])) for x, y in d.top] + [at(x, float(b.t_of(x, z, 1))) for x, z in d.side_rear]
+    p = Outline.poly(C, d.r, 18).pts
+    q = np.vstack([p, p[:1]])
+    p = np.vstack([a + (c - a) * (np.arange(n) / n)[:, None] for a, c in zip(q[:-1], q[1:]) for n in [max(1, int(np.ceil(np.linalg.norm(c - a) / step)))]])
+    return A([(x, np.interp(-g, -girth(x), tt)) for x, g in p])
+
+
 def skin_lines(P, b):
     """Doors, hatches and covers: outline seams, hinges, handles.  No rivets: the shell is composite."""
     d, out = P.doors, Bag()
-    loop = door_loop(P, b)
+    loop = door_outline(P, b)
     for side in (1, -1):
         uv = loop if side > 0 else np.stack([loop[:, 0], 1 - loop[:, 1]], 1)
-        out.take(details.seam(b, uv, w=0.0042, closed=True))
+        out.take(details.seam(b, np.vstack([uv, uv[:1]]), w=0.0042, closed=True, own=True))
         for x, z in d.hinges:
             p, n = b.on_side(x, z, side)
             out.take(details.hinge_cover(p, n, size=(0.105, 0.034, 0.013)))
@@ -244,6 +266,53 @@ def two_sided(bay, t=6e-4):
     bay.take(Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), mt) for m, mt in bay.meshes if mt == "gloss_black"]))
     collars = [wall(m, 0.014, hole=True) for m, mt in bay.meshes if mt == "lens"]
     return bay.take(Bag([(m, "gloss_black") for m in collars if m is not None]))
+
+
+def lamp_tray(W, lens, lamps, wall_at):
+    """Lamps behind the clear cover `lens` (the piece of the wing's own skin that was cut out) round the leading edge of a swept tip: a closed tray of bright metal that hangs on the rim of the
+    cover itself, 2 to 3 cm behind it, so that cover, tray and skin share one edge; a wall across it at the span wall_at parts the position lamp from the row of white lamps.
+      lamps   [(span, radius, colour, kind or None)]; each is a shallow bowl in a raised ring, a small bulb in it
+    -> Bag"""
+    from scipy.interpolate import LinearNDInterpolator
+    film = soap_film(lens)
+    q = 0.64 * (film.V - lens.V)
+    tray = Mesh(lens.V + q, lens.F, lens.N)
+    tray = Mesh(tray.V, tray.F, tray.compute_normals().N, lens.UV)
+    n0 = np.sum(tray.N * lens.N)
+    out = Bag([(tray if n0 > 0 else tray.flipped(), "metal")])
+    back = LinearNDInterpolator(lens.UV, q)
+    at = lambda s, w: W.surf.P(np.stack([s, w], 1)) + np.nan_to_num(back(np.stack([s, w], 1)))
+    # ---- the wall between the two rooms: from the tray up to just under the cover
+    w = np.linspace(-0.6, 0.6, 241)
+    ok = np.isfinite(back(np.stack([np.full(241, wall_at), w], 1))[:, 0])
+    w = np.linspace(w[ok].min() + 0.004, w[ok].max() - 0.004, 25)
+    for sg in (1.0, -1.0):
+        s = np.full(25, wall_at + 0.0006 * sg)
+        foot, top = at(s, w), W.surf.P(np.stack([s, w], 1)) - 0.0008 * W.surf.N(np.stack([s, w], 1))
+        out.add(details.surface(A([foot, top]), out=(0.0, sg, 0.0)), "metal")
+    s = np.linspace(lens.UV[:, 0].min() + 0.03, lens.UV[:, 0].max() - 0.03, 200)                     # the front edge of the tray, evened out: the film slides a little along the span
+    edge = at(s, np.zeros(200))
+    k = np.polynomial.Polynomial.fit(edge[:, 1], edge[:, 0], 7), np.polynomial.Polynomial.fit(edge[:, 1], edge[:, 2], 7)
+    front = lambda y: np.stack([k[0](y), y, k[1](y)], 1)
+    for y, r, colour, kind in lamps:
+        c = front(A([y]))[0]
+        e = front(A([y - 0.01, y + 0.01]))
+        along = unit((e[1] - e[0])[None])[0]
+        n = A([-1.0, 0, 0]) + along[0] * along
+        n = unit((unit(n[None])[0] + [-1.0, 0, 0])[None])[0]                                        # between straight ahead and square to the edge
+        ring = [(-0.012, 1.34 * r), (0.0062, 1.34 * r), (0.0075, 1.24 * r), (0.0075, 1.14 * r)]
+        out.add(details.rev(ring, c, n, 26), "metal_dark" if kind and kind.startswith("nav") else "chrome")
+        out.add(details.rev([(0.0075, 1.14 * r), (0.0045, 0.95 * r), (0.0025, 0.62 * r), (0.0016, 0.0)], c, n, 26), "chrome")
+        if kind and kind.startswith("nav"):                                                       # the coloured one: a dome that fills its ring
+            a = np.linspace(0, np.pi / 2, 7)
+            bulb = [(0.0030 + 0.95 * r * np.sin(v), r * np.cos(v)) for v in a]
+        else:
+            a = np.linspace(0, np.pi / 2, 5)
+            bulb = [(0.0016 + 0.40 * r * np.sin(v), 0.60 * r * np.cos(v)) for v in a]
+        out.add(details.rev(bulb, c, n, 18), {"white": "light_white", "green": "light_green"}[colour])
+        if kind:
+            out.lamp(kind, c + 0.016 * n, colour, "[obs] position and strobe lights in each wing tip; [inf] shape and place")
+    return out
 
 
 def step_walls(W, parts, a, b, y):
@@ -344,25 +413,132 @@ def make_wing(P, ctx, b):
     W.tip("round", length=0.009)
     y0, y1, u0, l0, u1, l1 = (float(v) for v in q.tip_lens)                                    # one long clear lens round the leading edge of the tip: a row of white lamps inboard, the position lamp and the strobe outboard
     la, (rw, rn, rs) = [float(v) for v in q.tip_lamps], (float(v) for v in q.tip_r)
-    W.take(two_sided(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(y, "landR" if i == 2 else None, "white", rw, "fwd") for i, y in enumerate(la[:-2])] + [(la[-2], "navR", "green", rn, "fwd"), (la[-1], "strobeR", "white", rs, "fwd")], r=0.018)))
+    W._holes.append((Opening("tip_lens", W._band(y0, y1, (u0, u1), (l0, l1), 0.018), 0.012), "lens", 0.0))          # the cover is the very piece of skin that is cut out
     W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
     for y0, y1, u, l_ in (q.ice_in, q.ice_out):
         W.boots(y0, y1, u, l_, material="titanium", r=0.012)
     W.take(W.seams(ribs=(float(q.joint),), spars=()))
     ctx.root = [(float(st[1][1]), float(st[1][3]) + 0.12), (float(st[1][1] + st[1][2]), float(st[1][3]) + 0.06)]
     own = W.build()
+    lens = next(m for m, mt in own[0].meshes if mt == "lens")
+    own[0].take(lamp_tray(W, lens, [(y, rw, "white", None) for y in la[:-2]] + [(la[-2], rn, "green", "navR"), (la[-1], rs, "white", "strobeR")], float(q.tip_wall)))
     step_walls(W, own, W.flap, W.aileron, float(q.y_aileron[0]))
     return W, both(own + brackets(W, own, q.flap_tracks, *q.flap_hinge))
 
 
 # ------------------------------------------------------------------------------------------------ tail
+def dorsal_grown(b, F, line, thin, foot, into):
+    """Dorsal fin moulded in one with the fin.  Its top edge `line` leaves the crown tangentially and runs into the fin's leading edge; at every height its side is the nose of the fin's own section, drawn out
+    forward to that edge: half thickness t(share of the chord reached by u ** k), u from the edge (0) to the share `into` of the chord (1), k = drawn-out length over the true one, so that both skins meet there
+    with one slope.  In front, where the fin is far, a blade of the half thickness `thin` (m) remains; foot = radius of the flare onto the crown (m), in front and at the fin.  -> Part dorsal"""
+    from lib.body import SmoothLine
+    L = A(line, float)
+    xa, xb = float(L[0, 0]), float(L[-1, 0])
+    ridge = SmoothLine(L, xa, xb, ("open", "open"), tol=0.002)
+    le = lambda z: np.asarray(F.pf.point(np.clip(z, F.pf.s0, F.pf.s1), 0.0, 0.0), float)[..., 0]
+    chord = lambda z: np.asarray(F.pf.chord(np.clip(z, F.pf.s0, F.pf.s1)), float)
+    xs = np.linspace(xa, xb, 1500)
+    zr = ridge(xs)
+    i0 = int(np.nonzero(np.gradient(zr, xs) < np.tan(np.radians(20.0)))[0].max()) + 1                 # from the point where the edge rises by 20 degrees on, the drawn-out sections begin on it, below that on its tangent
+    zs = np.linspace(2.55, float(zr[-1]), 500)
+    front = np.where(zs >= zr[i0], np.interp(zs, zr[i0:], xs[i0:]), xs[i0] - (zr[i0] - zs) / np.tan(np.radians(20.0)))
+    x_end = float(le(np.max(zs)) + into * chord(np.max(zs)))
+    smooth_le = lambda x: np.interp(x, le(zs), zs)
+
+    zt_, xt_ = np.linspace(F.pf.s0, F.pf.s1, 25), np.linspace(0, 1, 400)
+    share = RegularGridInterpolator((zt_, xt_), A([F.pf.airfoil(a)._t(xt_ ** 2) for a in zt_]))          # half thickness over the chord at (height, root of the chord share)
+
+    def side(x, z):
+        """Half thickness at (x, z) and the share u."""
+        z = np.asarray(z, float)
+        x0, xl, c = np.interp(z, zs, front), le(z), chord(z)
+        x0 = np.minimum(x0, xl)
+        long_ = xl + into * c - x0
+        u, k = np.clip((x - x0) / long_, 0, None), long_ / (into * c)
+        v = np.where(u < 1, np.clip(u, 1e-9, 1) ** k, 1 + (u - 1) * k)
+        t = share(np.stack([np.clip(z, zt_[0], zt_[-1]), np.sqrt(np.clip(into * v, 0, 1))], -1)) * c
+        tuck = 0.0004 * smooth01((k - 1.0) / 0.04) - 0.0020 * (1 - smooth01((k - 1.0) / 0.04)) - 0.0024 * smooth01((u - 0.95) / 0.05)
+        return np.maximum(t + tuck * smooth01(u / 0.05), 0.0), u
+
+    def fn(uv):
+        x, v = np.clip(uv[:, 0], xa, x_end), np.clip(uv[:, 1], -1, 1)
+        zc = b.z_top(x)
+        zt = np.maximum(np.where(x < xb, ridge(np.minimum(x, xb)), smooth_le(np.minimum(x, le(zs[-1])))), zc + 2e-4)
+        H, a = zt - zc, np.abs(v)
+        q = smooth01((x - xa) / (xb - xa))
+        r = np.minimum((1 - q) * float(foot[0]) + q * float(foot[1]), 0.55 * H + 0.002)
+        t0 = np.minimum(thin * (1 - smooth01((x - xb + 0.30) / 0.22)), 0.5 * H) + 1e-6                # the blade is gone before the edge meets the fin's own nose
+        zw = np.minimum(zc + r, zt - 0.40 * H)
+        cap = lambda z: t0 * np.sqrt(np.clip(1 - np.clip(1 - (zt - z) / np.minimum(0.030, 0.4 * H), 0, 1) ** 2, 0, 1))
+        half = lambda z: (cap(z) ** 4 + side(x, z)[0] ** 4) ** 0.25
+        t, e = half(zw), 2e-3
+        dt = np.clip((half(zw + e) - half(zw - e)) / (2 * e), -1.0, 0.0)
+        yf = np.minimum(t + r * 1.15, 0.92 * b.half_w(x))
+        yf = np.maximum(yf, t)
+        zf = b.top_z(x, yf)
+        u = np.clip((1 - a) / 0.45, 0, 1)
+        sl = (b.top_z(x, yf + e) - b.top_z(x, np.maximum(yf - e, 0))) / (2 * e)
+        l0, l1 = 0.60 * (yf - t), 0.60 * np.maximum(zw - zf, 0)
+        w = 1 - u
+        y1 = w ** 3 * yf + 3 * w * w * u * (yf - l0) + 3 * w * u * u * (t - l1 * dt) + u ** 3 * t
+        z1 = w ** 3 * zf + 3 * w * w * u * (zf - l0 * sl) + 3 * w * u * u * (zw - l1) + u ** 3 * zw
+        g = np.clip(a / 0.55, 0, 1)
+        z2 = zt - (zt - zw) * g ** 2
+        y2 = half(z2)
+        y = np.where(a > 0.55, y1, y2)
+        return np.stack([x, np.where(v >= 0, y, -y), np.where(a > 0.55, z1, z2)], 1)
+    S = Surf(fn, du=1e-3, dv=1e-3, ulim=(xa, x_end), vlim=(-1, 1))
+    if S.N(A([[0.5 * (xa + xb), 0.2]]))[0, 1] < 0:
+        S.sign = -1.0
+    n = 24 if fast() else 64
+    xs_ = xa + (x_end - xa) * np.linspace(0, 1, n) ** 0.85
+    m = S.grid(xs_, np.linspace(-1, 1, 37 if fast() else 73))
+    g = lambda P_, uv: (0.985 - side(P_[:, 0], P_[:, 2])[1]) * into
+    m = refine(S, m, [(g, 0.012)], levels=4)
+    _, m = cut(S, m, g)
+    p = new_part("dorsal").add(m, "livery_side")
+    p.surf = S
+    return p
+
+
+def cone_half(P, b, z):
+    """Half breadth of the tail cone at the line on which it ends, at the heights z (0 below its keel)."""
+    z = np.asarray(z, float)
+    x = np.minimum(hinge_x(P, z) + float(P.tail.lip), b.x1)
+    zq = np.clip(z, b.z_bot(x) + 1e-4, b.z_mw(x))
+    return np.where(z > b.z_bot(x), b.side_y(x, zq), 0.0)
+
+
+def slimmed(bag, half, hinge):
+    """The foot of a rudder made to turn in the open end of the tail cone: at every height no thicker than the cone ahead of it, half(z), so the two run on flush, and in front of the hinge line hinge(z)
+    a half circle about that line, which keeps its place however far the rudder turns."""
+    out = Bag()
+    for m, mt in bag.meshes:
+        V = m.V.copy()
+        zs, k = np.unique(np.round(V[:, 2], 6), return_inverse=True)
+        k = k.ravel()
+        wide, front = np.zeros(len(zs)), np.zeros(len(zs))
+        np.maximum.at(wide, k, np.abs(V[:, 1]))
+        dx = V[:, 0] - hinge(V[:, 2])
+        np.maximum.at(front, k, -dx)
+        r = np.minimum(np.maximum(half(zs), 0.0), wide)
+        V[:, 1] *= (r / np.maximum(wide, 1e-6))[k]
+        ahead = dx < 0
+        dx = np.where(ahead, dx * np.minimum(1.0, r / np.maximum(front, 1e-6))[k], dx)
+        V[:, 0] = hinge(V[:, 2]) + dx
+        V[:, 1] = np.where(ahead, np.sign(V[:, 1]) * np.minimum(np.abs(V[:, 1]), np.sqrt(np.maximum(r[k] ** 2 - dx ** 2, 0.0))), V[:, 1])
+        n = Mesh(V, m.F, m.N).compute_normals()
+        out.add(Mesh(V, m.F, np.where(np.abs(m.N[:, 2:]) > 0.999, m.N, n.N)), mt)
+    return out
+
+
 def make_tail(P, ctx, b):
     q = P.tail
     F = tail.fin(wing.Planform(q.fin, [(float(q.fin[0][0]), naca4c(0, 0, float(q.t_fin[0]))), (float(q.fin[-1][0]), naca4c(0, 0, float(q.t_fin[1])))], axis="z"), body=b,
                  tip_kw=dict(length=float(q.fin_tip[0]), rake=float(q.fin_tip[1]), te=float(q.fin_tip[2])), fairing=dict(foot=0.06, height=0.06))
     F.plain(*q.z_rudder, q.xh_rudder, "rudder", q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder)), with_tip=False, root_open=True)
     rud = F.parts[-1]
-    F._late.append(lambda: rud.take(tail._foot(F, float(q.z_rudder[0]), F._straight(tuple(q.xh_rudder), *q.z_rudder), Outline.poly(q.foot, q.foot_r).pts, 0.006)))
+    F._late.append(lambda: rud.take(slimmed(tail._foot(F, float(q.z_rudder[0]), F._straight(tuple(q.xh_rudder), *q.z_rudder), Outline.poly(q.foot, q.foot_r).pts, 0.006), lambda z: cone_half(P, b, z - 0.008) - 0.002, lambda z: hinge_x(P, z))))
     naca = naca4c(0, 0, float(q.t_stab))
     H = tail.stabiliser(wing.Planform(q.stab, [(0, naca)]), body=b, tip_kw=dict(length=float(q.stab_tip[0]), rake=float(q.stab_tip[1])), fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
     el = tail.elevator(H, *q.y_elevator, tuple(q.xh_elevator), q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), inner=q.elevator_inner)
@@ -370,7 +546,7 @@ def make_tail(P, ctx, b):
     F.boots(*(float(v) for v in q.ice_fin), material="titanium", r=0.010)
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.003,), spars=()))
     H.take(H.seams(ribs=(float(q.stab[-1][0]) - 0.003,), spars=()))
-    dors = tail.dorsal(b, F, q.dorsal, half=q.dorsal_half, foot=float(q.dorsal_foot))
+    dors = dorsal_grown(b, F, q.dorsal, float(q.dorsal_half), q.dorsal_foot, float(q.dorsal_into))
     return F.build() + H.build()[:1] + el + [dors], F, H
 
 
@@ -434,6 +610,8 @@ def cowl_joints(P, b, inlet):
         for a, n in (b.on_side(xf, np.full(len(xf), zs + 0.017), sg),):
             P_.append(a)
             N_.append(n)
+    t2 = float(b.t_of(x1, z1, 1))                                                                  # and across the belly, behind the outlet, from side to side
+    out.take(details.seam(b, np.stack([np.full(40, x1), np.linspace(t2, 1 - t2, 40)], 1)))
     t1 = float(b.t_of(x0, z0, 1))
     t = np.linspace(-t1, t1, 160)
     out.take(details.seam(b, np.stack([np.full(160, x0), np.mod(t, 1.0)], 1)[80:]), details.seam(b, np.stack([np.full(80, x0), 1 - np.linspace(0, t1, 80)], 1)))
@@ -479,15 +657,15 @@ def make_nose(P, ctx, b):
     P0, N0 = b.on_belly(float(np.mean(piece.V[:, 0])), 0.0)
     dy, dz, r_led, half = (float(v) for v in q.leds)                                              # two upright panels of eight small lamps each behind the cover, shining ahead
     c0 = P0 + [0.035, 0.0, 0.024]
-    own = c0 + [0.0, half + 0.5 * dy, 0.5 * dz]
-    c.take(wing.Wing._lamp_unit(None, b.surf, piece, 0.070, [(P0, A([0, 1.0, 0]), "landR", "white", r_led, "fwd", own)]).repainted(gloss_black="black"))
+    own = [c0 + [0.0, s * (half + 0.5 * dy), 0.5 * dz] for s in (1, -1)]                          # one lamp of each panel carries the app's landing light
+    c.take(wing.Wing._lamp_unit(None, b.surf, piece, 0.070, [(P0, A([0, 1.0, 0]), k, "white", r_led, "fwd", o_) for k, o_ in zip(("landR", "landL"), own)]).repainted(gloss_black="black"))
     for s in (-1, 1):
         m0 = c0 + [0.006, s * half, 0.0]
         c.add(details.rbox(m0, (0.010, 2.0 * dy, 4.1 * dz), 0.003, None, 1), "metal_dark")
         for i in (-0.5, 0.5):
             for k in (-1.5, -0.5, 0.5, 1.5):
                 p = m0 + [-0.0054, i * dy, k * dz]
-                if np.linalg.norm(p - own) > 0.008:
+                if min(np.linalg.norm(p - o_) for o_ in own) > 0.008:
                     c.add(details.rev([(0.0, r_led), (0.003, 0.8 * r_led), (0.004, 0.0)], p, (-1.0, 0, 0), 14), "light_white")
     rim_o = Outline(o.mid + (o.pts - o.mid) * (1 + 0.030 / (o.hi - o.mid)))
     c.take(details.outline_seam(b, rim_o, "front", 1))
@@ -709,12 +887,15 @@ def make_details(P, ctx, b, W, F, H, parts):
     by["wing_R"].take(wk)
     by["wing_L"].take(wk.mirrored())
     by["rudder"].take(details.wick(te(F, 3.30) - [0.012, 0, 0], L=0.13, material="strip_grey"))
-    # the white lens at the rear end of each wing tip; the app draws one white lamp aft: it stands between the two, on the trailing edge of the rudder, without a lens there
+    # a small white lamp at the rear end of each wing tip, in a slim housing on the trailing edge (the app draws both: tailR, tailL)
     p = W.pf.point(float(q.aft_lens), 1.0, 0.0)
-    lens = Bag([(details.rev([(-0.060, 0.0), (-0.045, 0.0045), (-0.020, 0.0085), (0.0, 0.0100)], p, (1.0, 0, 0), 24), "livery_plan")]).take(Bag(details.nav_lamp(p, (1.0, 0, 0), "tail", r=0.0085, h=0.014).meshes))
+    lens = Bag([(details.rev([(-0.080, 0.0), (-0.055, 0.0034), (-0.025, 0.0058), (0.0, 0.0064)], p, (1.0, 0, 0), 24), "livery_plan"),
+                (details.rev([(0.0, 0.0064), (0.004, 0.0060), (0.0075, 0.0042), (0.0090, 0.0)], p, (1.0, 0, 0), 24), "light_white")])
+    lens.lamp("tailR", p + [0.012, 0, 0], "white", "[obs] the handbook names wing tip navigation lights and none at the tail; [inf] place and shape")
     by["wing_R"].take(lens)
-    by["wing_L"].take(lens.mirrored())
-    by["rudder"].take(Bag([]).lamp("tail", te(F, 2.90) + [0.030, 0, 0], "white", "[obs] the handbook names wing tip navigation lights only; [inf] one white lamp stands for the two rear ones"))
+    port = lens.mirrored()
+    port.anchors = {"tailL": next(iter(port.anchors.values()))}
+    by["wing_L"].take(port)
     return [fit, big]
 
 
@@ -759,5 +940,5 @@ def build(P, ctx):
     parts += make_far(P, ctx, b, W, F, H, panes, next(p for p in tails if p.id == "dorsal"), info)
     long = level_length(parts, P.details.length_level, 0.04, "TCDS UK.TC.A.00125, p. 13")
     out = unpinched(ctx.att.pose(parts) + legs)
-    ctx.checks += [long] + verify.movers_clear(out, P) + verify.surface_travel(out, P, SimpleNamespace(implicit=lambda R: np.maximum(b.implicit(R), R[..., 0] - hinge_x(P, R[..., 2]) + 0.004)), ctx.att) + verify.interior_inside(out, b, ctx.att) + verify.lining_closed(out, ctx.att) + verify.pane_bulges(b, panes[0]) + [verify.row("wing area", P.dims.wing_area, wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "TCDS UK.TC.A.00125, p. 13")]
+    ctx.checks += [long] + verify.movers_clear(out, P) + verify.surface_travel(out, P, SimpleNamespace(implicit=lambda R: np.maximum(b.implicit(R), R[..., 0] - hinge_x(P, R[..., 2]) + 0.064)), ctx.att) + verify.interior_inside(out, b, ctx.att) + verify.lining_closed(out, ctx.att) + verify.pane_bulges(b, panes[0]) + [verify.row("wing area", P.dims.wing_area, wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "TCDS UK.TC.A.00125, p. 13")]
     return out

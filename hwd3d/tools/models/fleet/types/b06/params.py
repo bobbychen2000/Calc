@@ -102,7 +102,7 @@ P = TypeParams(
     glazing=dict(
         sill=D(bends((WS, 1.095, -17.5), start=0.2, end=1.4)), post=D(bends(SHIELD, start=("z", 0.7), end=("z", 1.9))), top=P_(1.435), mid_post=P_(0.018), corner=D((0.030, 0.060, 0.050)), frame=P_(0.010), strip=P_(0.018),
         chin_top=D(bends((0.360, 0.780, -3.0), start=-0.2, end=1.2)), chin_rear=D(bends((0.790, 0.610, 114.0), start=("z", 0.3), end=("z", 0.9))), chin_mid=P_(0.150), chin_r=D((0.050, 0.035)),
-        roof=D(sides((1.820, 0.320, 10.0), (2.090, 0.420, 80.0), (1.840, 0.455, 0.0), (1.565, 0.350, 75.0))), roof_r=P_(0.045),
+        roof=D(sides((1.820, 0.320, 10.0), (2.090, 0.420, 80.0), (1.840, 0.455, 1.0), (1.565, 0.350, 75.0))), roof_r=P_(0.050),
         front=D(FRONT_PANE), front_r=D((0.050, 0.100, 0.060, 0.060, 0.060)), front_bar=P_(1.245), rear=D(REAR_PANE), rear_r=P_(0.060), rear_bar=P_(1.195), bar=P_(0.012)),
     doors=dict(
         open_h=V(OPEN_H, "obs", "door_height"), open_w=V(OPEN_W, "obs", "door_width"), baggage_print=Tab((BAG_H, BAG_W), "obs", "baggage"),
@@ -113,8 +113,8 @@ P = TypeParams(
     nacelle=dict(                                                      # on the roof: the forward fairing with its shelf, the transmission pylon standing on the shelf, the engine cowl behind it
         shelf_crown=L(profile((1.530, 1.630, 2.200, 1.957, 2.00, 1.12), [(2.560, 1.943, -5.4, 0.24)], 3.350, 11)), shelf_half=L(profile((1.530, 0.0, 2.550, 0.377, 3.00, 2.10), [(3.000, 0.366, -3.0, 0.40)], 3.350, 11)), shelf_keel=P_(1.420), shelf_zmw=L([(1.530, 1.600), (2.0, 1.625), (3.350, 1.580)]),
         shelf_n=L([(1.530, 2.2), (1.8, 3.0), (2.2, 4.8), (2.6, 7.0), (3.350, 7.0)], "section"),
-        cowl_crown=L((*((x, line((3.265, 2.118, -5.2), x)) for x in (2.700, 3.000, 3.250, 3.500, 3.800, 4.100, 4.260)), *((x, line((4.858, 1.826, -23.5), x)) for x in (4.600, 4.850, 5.150, 5.300)))),
-        cowl_half=L(profile((1.7, 0.378, 2.700, 0.378, 2.0, 2.0), [(3.800, 0.302, -7.6, 0.70), (4.750, 0.2150, -14.0, 0.50)], 5.300, 3)[2:]), cowl_zmw=L([(2.700, 1.600), (4.0, 1.550), (5.300, 1.500)]), cowl_n=L([(2.700, 7.0), (3.000, 6.0), (3.500, 4.2), (4.2, 3.4), (5.300, 2.5)], "section"), cowl_front=D((2.800, 2.120, 111.0)), lap=P_(2.775), ledge=P_(1.852),
+        cowl_crown=L((*((x, line((3.265, 2.118, -5.2), x)) for x in (2.700, 3.000, 3.250, 3.500, 3.800, 4.100, 4.260)), *((x, line((4.858, 1.826, -23.5), x)) for x in (4.600, 4.850, 5.050)), (5.150, 1.705), (5.240, 1.675), (5.330, 1.660), (5.420, 1.658))),
+        cowl_half=L(profile((1.7, 0.378, 2.700, 0.378, 2.0, 2.0), [(3.800, 0.302, -7.6, 0.70), (4.750, 0.2150, -14.0, 0.50), (5.330, 0.0690, -1.0, 0.20)], 5.420, 3)[2:]), cowl_zmw=L([(2.700, 1.600), (4.0, 1.550), (5.100, 1.510), (5.420, 1.540)]), cowl_n=L([(2.700, 7.0), (3.000, 6.0), (3.500, 4.2), (4.2, 3.4), (5.200, 2.6), (5.420, 3.0)], "section"), cowl_front=D((2.800, 2.120, 111.0)), lap=P_(2.775), ledge=P_(1.852),
         island=Q((2.440, 2.780, 2.820, 3.120, 0.300, 0.215)), rim=Q([(0.034, 1.780), (0.034, 1.860), (0.027, 1.905), (0.012, 1.955), (0.003, 2.005), (0.0, 2.050), (0.008, 2.085), (0.030, 2.113), (0.056, 2.130), (0.066, 2.143), (0.062, 2.155), (0.044, 2.162), (0.0, 2.165)]), rake=P_(0.42),
         windows=Q([(3.270, 3.505), (3.560, 3.680), (3.725, 3.845), (3.890, 4.020), (4.075, 4.195)]), window_z=Q((1.680, 1.920)), slot=D(sides((2.937, 2.000, 114.0), (3.000, 1.888, -5.0), (2.998, 2.000, 105.0), (2.950, 2.078, -5.0))), slot_r=P_(0.012), port=Q((3.158, 1.992, 0.017, 0.042)), louvre=Q((4.480, 1.705)), stack=Q([(3.530, 0.190, 1.925), (3.605, 0.226, 2.045), (3.755, 0.312, 2.094)]), stack_r=Q((0.074, 0.084))),
     power=dict(kind="rotor"),
@@ -131,15 +131,15 @@ P = TypeParams(
         cover=Q((5.020, 8.440, 0.066, 0.052)), cover_top=L(BOOM_TOP),
         cone_crown=L(cone(lambda x: swell(x, deck(x) - 0.005, CONE_TOP), CONE_END, 1.9, 1.7)), cone_low=L(cone(lambda x: line(BOOM_LOW, x) + swell(x, 0.005, -0.004), CONE_END, 1.8, 1.8)),
         cone_half=L(cone(lambda x: swell(x, 0.0955, CONE_HALF), 0.0, 1.6, 1.7)),
-        frames=Q((5.300, 6.300, 7.100, 7.900)),
+        frames=Q((5.500, 6.300, 7.100, 7.900)),
         fin_top=V(FIN_TOP, "obs", "fin_height"), fin_both=V(6.5 * FT, "obs", "fin_total"), clearance=V(1.6 * FT, "obs", "fin_clearance"),
         upper=D(fin(FIN_TOP, SWEEP_UP)), upper_r=D((0.110, 0.030, 0.0, 0.0)), lower=D(fin(FIN_FOOT, SWEEP_LOW)), lower_r=D((0.060, 0.030, 0.0, 0.0)), y_fin=P_(0.105), t_fin=P_(0.060), fin_tip=P_(0.022), fin_cant=V(4.0, "obs", "fin_offset"),
         stab=Tab((21.4 * FT, 3.2 * FT, 1.5 * FT), "obs", "stabiliser"), stab_z=P_(1.400), stab_t=P_(0.11), end_plate=Q((0.490, 0.105)),
         stinger=D(bends((9.100, 0.545, -12.0), (9.360, 1.6 * FT + 0.012, 0.0), (9.420, 1.6 * FT + 0.012, 25.0), start=9.000, end=9.500)), stinger_r=P_(0.0110)),
     lamps=dict(landing=Q((0.0, 0.660, 0.075, 0.050)), beacon=Q((9.215, FIN_TOP + 0.010)), tail=Q((9.250, 1.500))),
-    interior=dict(floor=P_(0.545), front=Q((1.090, 0.320)), bench=Q((2.080, 0.640, 1.180)), seat=Q((0.480, 0.560, 0.290)), panel=Q((0.960, 1.175, 0.560, 0.400)), pedestal=Q((0.620, 0.940, 0.130)), column=Q((1.830, 0.115, 0.130)), wall=P_(2.960), roof=P_(0.021)),
+    interior=dict(floor=P_(0.545), front=Q((1.090, 0.320)), bench=Q((2.080, 0.640, 1.180)), seat=Q((0.480, 0.520, 0.290)), panel=Q((0.960, 1.175, 0.560, 0.400)), pedestal=Q((0.620, 0.940, 0.130)), column=Q((1.830, 0.115, 0.130)), wall=P_(2.960), roof=P_(0.021)),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0028, "rivets"), rows=Q((3.065, 4.300)), pitot=Q((0.250, 0.775)), whip=Q((1.480, 0.300)), belly=Q((5.700, 0.300)), strut_fairing=P_(0.030)),
     livery=dict(exclude=["split:Poppy", "wave:Poppy"]),
-    materials=dict(glass_far=((0.050, 0.051, 0.055), 0.0, 0.08), leather=((0.50, 0.475, 0.43), 0.0, 0.60, dict(specular=0.8)), leather_dark=((0.20, 0.193, 0.185), 0.0, 0.60, dict(specular=0.8)), harness=((0.40, 0.385, 0.345), 0.0, 0.80, dict(specular=0.5)), lining=((0.68, 0.665, 0.63), 0.0, 0.75),
+    materials=dict(glass_far=((0.046, 0.050, 0.060), 0.0, 0.08), leather=((0.50, 0.475, 0.43), 0.0, 0.60, dict(specular=0.8)), leather_dark=((0.20, 0.193, 0.185), 0.0, 0.60, dict(specular=0.8)), harness=((0.40, 0.385, 0.345), 0.0, 0.80, dict(specular=0.5)), lining=((0.68, 0.665, 0.63), 0.0, 0.75),
         composite=((0.080, 0.077, 0.072), 0.0, 0.80, dict(specular=0.4)), exhaust=((0.055, 0.046, 0.040), 0.50, 0.70), carpet=((0.050, 0.052, 0.058), 0.0, 0.95), glass_windshield=((0.018, 0.020, 0.022, 0.30), 0.0, 0.02), glass_cabin=((0.016, 0.026, 0.040, 0.46), 0.0, 0.02)),
 )
