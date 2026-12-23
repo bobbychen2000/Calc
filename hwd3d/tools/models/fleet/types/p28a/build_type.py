@@ -208,7 +208,9 @@ def make_wing(P, ctx, b):
     s0, _ = wing.pierce(W.surf, x, b.implicit, 1.0, 0.30)
     k = np.linspace(0, 1, 9)
     s = (s0 + foot)[None] * (1 - k[:, None]) + y1 * k[:, None]
-    walk = W._quads(np.stack([s.ravel(), np.tile(x, 9)], 1), 9, len(x), W.surf, 0.0007)
+    end = np.sqrt(at(q.x_lip)(s[:, -1]) - 0.006)                                                      # its rear edge runs along the lip
+    X_ = x[0] + (x - x[0])[None] * ((end - x[0]) / (x[-1] - x[0]))[:, None]
+    walk = W._quads(np.stack([s.ravel(), X_.ravel()], 1), 9, len(x), W.surf, 0.0007)
     y0 = float((s0 + foot).min())
     flap = next(p for p in parts if p.id == "flap_R")
     for i, (m, mt) in enumerate(list(flap.meshes)):
@@ -522,7 +524,7 @@ def make_details(P, ctx, b, W, F, H, parts):
     fit.take(details.tie_ring(*b.on_belly(q.tail_ring, 0.0), r=0.026, wire=0.0045))
     # ---- fuselage: boarding step, grab handle, starboard only
     s0, s1, s2 = (A(v, float) for v in q.step)
-    fit.add(details.tube(details.bent_path([s0, s1, s2], 0.040, 5), 0.0125, 14), "black").add(details.rbox(0.5 * (s1 + s2) + [0, 0.03, 0.010], (0.085, 0.13, 0.010), 0.004, None, 1), "black")
+    fit.add(details.tube(details.bent_path([s0, s1, s2], 0.040, 5), 0.0150, 14), "livery_plan").add(details.rbox(0.5 * (s1 + s2) + [0, 0.03, 0.010], (0.095, 0.14, 0.012), 0.004, None, 1), "black")
     x, z = (float(v) for v in q.grab)
     e = [b.on_side(x + dx, z, 1) for dx in (-0.060, 0.060)]
     P_ = [e[0][0] - 0.004 * e[0][1], e[0][0] + 0.030 * e[0][1], e[1][0] + 0.030 * e[1][1], e[1][0] - 0.004 * e[1][1]]
