@@ -43,7 +43,8 @@ stab_row = lambda y: (y, S_LE[0] + y * math.tan(math.radians(S_LE[1])), S_TE[0] 
 
 # ---- printed: door 36 x 62 in, twelve oval windows 19 x 26 in
 DOOR, WIN = Tab((36.0 * IN, 62.0 * IN), "obs", "door_size"), Tab((26.0 * IN, 19.0 * IN), "obs", "window_size")
-DOOR_X, DOOR_Z = 3.570, 0.400
+BAND = 2.0 * IN                                                                       # the coloured band lies inside the outline of the door's frame, which stands that much above and below the opening
+DOOR_X, DOOR_Z, DOOR_H = 3.585, 0.345, DOOR[1] + 2 * BAND
 
 P = TypeParams(
     icao="GLF4", cls="jet", facts="facts.json", name="Gulfstream G-IV-SP",
@@ -52,48 +53,49 @@ P = TypeParams(
     body=dict(crown=L(CROWN), keel=L(KEEL), half=L(BREADTH), zmw=L(((0.0, TIP), (0.25, 0.655), (0.50, 0.670), (1.0, 0.760), (1.80, 0.900), (2.60, 1.060), (3.40, R), (16.4, R), (18.6, 1.200), (20.2, 1.240), (21.6, 1.330), (23.0, 1.440), (END, LENS))),
               n_top=V(2.0, "inf", "section"), n_bot=V(2.0, "inf", "section"), ends=("tip", "tip")),
     nacelle=dict(
-        lip_p=Q((14.434, 2.214, 1.848), "nacelle"), exit_p=Q((19.332, 2.030, 1.715), "nacelle"), stations=L([(0.170, 0.722), (0.55, 0.812), (1.12, 0.850), (1.83, 0.840), (2.65, 0.795), (3.46, 0.718), (3.86, 0.665), (4.40, 0.585), (4.90, 0.530)], "nacelle"),
-        lip=Q((0.630, 0.548, 0.170, 0.130), "nacelle"), fan_x=P_(0.80, "nacelle"), fan_dia=V(44.0 * IN, "obs", "fan_dia"), blades=V(22, "inf", "fan_blades"), hub=P_(0.300, "nacelle"), spinner=P_(0.46, "nacelle"),
-        joints=Q((0.62, 3.15), "nacelle"), bare=P_(3.860, "nacelle"), notch=Q((4.900, 0.300, 0.018), "nacelle"), mixer=Q((3.350, 0.400, 0.170, 0.55), "nacelle"), step=P_(0.100, "nacelle"), around=P_(72, "nacelle"),
-        beam=Q((3.050, 4.960, 0.160, 0.085), "nacelle"), shield=Q((4.250, 5.320, 0.640, 34.0), "nacelle"), scoop=Q((3.60, 200.0, 0.22, 0.14, 0.050)), drain=Q((2.10, 180.0, 0.09, 0.016, 0.110)),
+        lip_p=Q((14.314, 2.162, 1.896), "nacelle"), exit_p=Q((19.332, 2.030, 1.715), "nacelle"), stations=L([(0.170, 0.705), (0.670, 0.812), (1.24, 0.850), (1.95, 0.840), (2.77, 0.795), (3.58, 0.718), (3.98, 0.665), (4.52, 0.585), (5.02, 0.530)], "nacelle"),
+        lip=Q((0.600, 0.538, 0.170, 0.130), "nacelle"), fan_x=P_(0.90, "nacelle"), fan_kw=dict(blade="fan_blade", metal="titanium", edge=P_(0.008, "nacelle")), fan_dia=V(44.0 * IN, "obs", "fan_dia"), blades=V(22, "inf", "fan_blades"), hub=P_(0.300, "nacelle"), spinner=P_(0.46, "nacelle"),
+        joints=Q((0.38, 3.27), "nacelle"), bare=P_(3.980, "nacelle"), notch=Q((5.020, 0.300, 0.018), "nacelle"), mixer=Q((3.470, 0.400, 0.170, 0.55), "nacelle"), step=P_(0.100, "nacelle"), around=P_(72, "nacelle"),
+        beam=Q((2.870, 5.080, 0.160, 0.085), "nacelle"), shield=Q((4.370, 5.440, 0.640, 34.0), "nacelle"), scoop=Q((3.72, 200.0, 0.22, 0.14, 0.050)), drain=Q((2.22, 180.0, 0.09, 0.016, 0.110)),
         pylon=Q((15.050, 5.450, 3.750, 0.330, 1.560, 1.690, -5.0, 0.070))),
     glazing=dict(
-        # two windshield panes in a riveted metal frame and one side window on each side; level top lines, base lines that fall 1.5 to 4.5 deg aft, the posts between them lean 43 deg
-        shield=D(sides((2.16, 1.585, -4.5), (2.560, 1.785, 43.0), (2.50, 2.005, 0.0), (1.30, 1.80, 90.0))), shield_r=D((0.045, 0.060, 0.0, 0.0)), post=P_(0.080), post_r=P_(0.035), frame=P_(0.050),
-        crew=D(sides((2.90, 1.570, -1.5), (3.262, 1.80, 90.0), (3.10, 1.985, -1.0), (2.775, 1.785, 43.0))), crew_r=D((0.045, 0.055, 0.080, 0.045)), seal=P_(0.018),
-        cabin_x=Q((6.180, 7.435, 8.690, 9.945, 11.200, 12.460)), cabin_z=P_(1.325), window=WIN, ring=P_(0.022)),
-    doors=dict(size=DOOR, outline=D(((DOOR_X, DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z + DOOR[1]), (DOOR_X, DOOR_Z + DOOR[1]))), r=D((0.12, 0.12, 0.15, 0.15)), band=V(2.0 * IN, "obs", "exit_band"), handle=Q([(4.02, 0.700, 0.20)]),
-               baggage=D(sides((15.70, 0.600, 0.0), (16.05, 1.00, 90.0), (15.70, 1.420, 0.0), (15.33, 1.00, 90.0))), baggage_r=P_(0.14), exits=Q((9.945, 11.200)), exit_size=Q((0.42, 0.35, 0.16)), radome=Q((0.780, 6.0))),
+        # two windshield panes in a riveted metal frame and one side window on each side; level lines above and below, the posts between them lean 38 and 42 deg
+        shield=D(sides((2.16, 1.590, 0.0), (2.527, 1.775, 38.5), (2.50, 1.967, 0.0), (1.30, 1.80, 90.0))), shield_r=D((0.030, 0.035, 0.0, 0.0)), post=P_(0.087), post_r=P_(0.020), frame=P_(0.052),
+        crew=D(sides((2.90, 1.590, 0.0), (3.250, 1.80, 90.0), (3.10, 1.994, -0.5), (2.746, 1.804, 42.5))), crew_r=D((0.035, 0.045, 0.060, 0.030)), seal=P_(0.018),
+        cabin_x=Q((6.130, 7.383, 8.636, 9.889, 11.142, 12.395)), cabin_z=P_(1.322), window=WIN, ring=P_(0.022)),
+    doors=dict(size=DOOR, outline=D(((DOOR_X, DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z), (DOOR_X + DOOR[0], DOOR_Z + DOOR_H), (DOOR_X, DOOR_Z + DOOR_H))), r=D((0.14, 0.14, 0.16, 0.16)), band=V(BAND, "obs", "exit_band"), handle=Q([(4.02, 0.700, 0.20)]),
+               baggage=D(sides((16.35, 0.410, 0.0), (16.71, 0.85, 90.0), (16.35, 1.320, 0.0), (15.99, 0.85, 90.0))), baggage_r=P_(0.14), exits=Q((9.889, 11.142)), exit_size=Q((0.42, 0.35, 0.16)), radome=Q((1.150, 14.0))),
     wing=dict(
         stations=Tab([CENTRE, *(station(y) for y in (1.15, 3.0, 6.0, 9.0, Y_TIP))], "inf", "wing_plan"), sections=L([(0.0, 0.012, 0.118), (4.0, 0.016, 0.105), (Y_TIP, 0.018, 0.095)], "section"),
         fairing_keel=L(fair((8.20, 0.420, -42.0), (8.90, -0.010, -31.0), (9.55, -0.310, -17.0), (10.30, -0.450, -5.5), (11.10, -0.487, 0.0), (12.90, -0.478, 0.6), (14.90, -0.365, 5.6), (17.20, -0.110, 6.5), (19.00, 0.230, 13.0), (20.40, 0.620, 17.0), step=0.15)),
         fairing_half=L(fair((8.20, 0.100, 50.0), (8.95, 0.720, 30.0), (9.80, 1.120, 18.0), (11.00, 1.350, 4.0), (12.50, 1.430, 3.0), (14.00, 1.490, 0.0), (15.50, 1.260, -14.0), (17.00, 0.900, -13.0), (19.00, 0.450, -12.0), (20.40, 0.150, -12.0), step=0.15)), fairing_mid=L(((8.20, 0.640), (8.95, 0.340), (9.80, 0.120), (11.2, 0.050), (14.4, 0.080), (16.4, 0.300), (19.0, 0.800), (20.4, 1.150))), fairing_top=P_(0.570, "lines"), fairing_belly=P_(2.80, "lines"), fairing_blend=P_(0.200, "lines"), fairing_clean=P_(1.0, "lines"),
-        flap=Q((2.300, 7.900)), flap_lo=Q((0.765, 0.765)), flap_lip=Q((0.885, 0.885)), flap_nose=P_(0.016), travel=P_(0.330), flap_max=V(39.0, "obs", "flap_range"), flap_set=Tab((0, 10, 20, 39), "obs", "flap_stops"), tracks=Q((2.95, 4.35, 5.75, 7.15)),
+        flap=Q((2.300, 7.900)), flap_lo=Q((0.748, 0.750)), flap_lip=Q((0.885, 0.885)), flap_nose=P_(0.016), travel=P_(0.330), flap_max=V(39.0, "obs", "flap_range"), flap_set=Tab((0, 10, 20, 39), "obs", "flap_stops"), tracks=Q((2.95, 4.35, 5.75, 7.15)),
         gap=P_(0.012), y_aileron=Q((7.900, 10.330)), xh_aileron=P_(0.780), aileron_range=Tab((-10.0, 10.0), "obs", "aileron_range"), aileron_tab=Q((7.980, 8.980, 0.930)), aileron_tab_range=Tab((-15.0, 15.0), "obs", "aileron_tab"),
-        spoiler=Q((2.60, 7.60, 0.776, 0.870)), spoiler_open=V(55.0, "obs", "spoiler"), edge=Q((1.95, 10.850, 0.115, 0.095)), light=Q((1.500, 1.830, 0.150, 0.130)), light_r=Q((1.665, 0.085)), lens=Q((10.900, 11.210, 0.100, 0.080)), lamps=Q((10.985, 11.090, 11.160)),
+        spoiler=Q((2.60, 7.60, 0.776, 0.870)), spoiler_open=V(55.0, "obs", "spoiler"), edge=Q((1.95, 10.860, 0.280, 0.270)), light=Q((1.500, 1.830, 0.150, 0.130)), light_r=Q((1.665, 0.085)), lens=Q((10.915, 11.225, 0.130, 0.100)), lamps=Q((11.000, 11.105, 11.175)),
         # winglet: [length along the tip, its leading edge aft of the wing tip's, chord], length of the flat part, bend radius, lean outward, height of the plate's end above the wing tip
-        winglet=Q((0.170, 0.080, 13.0, 1.630), "winglet"), winglet_rows=D(((0.0, 0.0, 2.014), (0.10, 0.110, 1.925), (0.17, 0.290, 1.762), (0.225, 0.560, 1.500), (0.275, 0.800, 1.265), (0.35, 0.985, 1.095), (1.00, 1.570, 0.808), (1.92, 2.400, 0.400)), "winglet"), winglet_edge=P_(0.075),
+        winglet=Q((0.170, 0.080, 13.0, 1.630), "winglet"), winglet_rows=D(((0.0, 0.0, 2.014), (0.10, 0.110, 1.925), (0.17, 0.290, 1.762), (0.225, 0.560, 1.500), (0.275, 0.800, 1.265), (0.35, 0.985, 1.095), (0.42, 1.048, 1.064), (1.00, 1.570, 0.808), (1.92, 2.400, 0.400)), "winglet"), winglet_edge=P_(0.110),
         root=Q([(0.0, 0.080, 0.080), (0.10, 0.120, 0.100), (0.45, 0.120, 0.060), (0.80, 0.110, 0.050), (1.0, 0.090, 0.040)]), root_height=Q([(0.0, 0.080, 0.080), (0.10, 0.100, 0.070), (0.45, 0.100, 0.050), (0.80, 0.090, 0.045), (1.0, 0.080, 0.040)]), root_tail=P_(0.60),
-        ribs=Q((3.2, 5.4, 7.90, 10.33)), spars=Q((0.14, 0.655)), generators=Q((7.95, 11.05, 0.415, 27.0)), panels=Q((2.05, 10.95, 16.0, 0.408, 0.446, 0.200, 0.125)), vent=Q((15.27, 9.58)), vortilons=Q((4.83, 5.87, 7.00, 7.87))),
+        ribs=Q((3.2, 5.4, 7.90, 10.33)), spars=Q((0.14, 0.655)), generators=Q((7.10, 11.05, 0.412, 31.0)), panels=Q((1.98, 10.98, 16.0, 0.400, 0.425, 0.200, 0.125)), vent=Q((15.42, 9.73)), vortilons=Q((4.83, 5.87, 7.00, 7.87))),
     tail=dict(
         fin=D([fin_row(1.60), fin_row(2.90), fin_row(5.250)]), t_fin=Q(((1.60, 0.105), (5.25, 0.095)), "section"), gap=P_(0.014), rudder_gap=P_(0.030), z_rudder=Q((1.960, 5.025)), rudder_foot=D(((22.740, 2.010), (22.800, 1.960), (23.880, 1.752), (23.970, 1.980))), xh_rudder=Q((0.738, 0.722)), rudder_range=Tab((-22.0, 22.0), "obs", "rudder_range"), root=Q((0.090, 0.100)),
-        fin_edge=Q((3.560, 5.020, 0.030)), dorsal=D(fair((9.15, 2.396, 1.0), (10.40, 2.436, 0.5), (14.20, 2.440, 1.0), (16.60, 2.565, 3.5), (19.40, 2.765, 5.5), (20.10, 2.862, 16.0), (20.62, 3.264, 48.5), step=0.25)), dorsal_half=Q([(9.15, 0.012), (14.20, 0.022), (18.00, 0.050), (20.62, 0.150)]), intakes=Q((18.470, 20.350, 2.420, 0.085, 0.110)),
-        stab=D([stab_row(0.0), stab_row(4.450)]), t_stab=Q((0.100, 0.090), "section"), stab_tip=Q((0.427, 0.80, 0.0)), y_elevator=Q((0.192, 4.450)), xh_elevator=Q((0.735, 0.690)), horn=Q((4.130, 0.575)),
-        elevator_range=Tab((-24.0, 13.0), "obs", "elevator_range"), elevator_tab=Q((0.950, 3.100, 0.900)), elevator_tab_range=Tab((-8.0, 22.0), "obs", "elevator_tab"), edge=Q((0.250, 4.350, 0.095, 0.080)),
+        fin_edge=Q((3.080, 5.020, 0.030)), dorsal_edge=Q((19.70, 0.050)), dorsal=D(fair((9.15, 2.396, 1.0), (10.40, 2.436, 0.5), (14.20, 2.440, 1.0), (16.60, 2.565, 3.5), (19.40, 2.765, 5.5), (20.10, 2.862, 16.0), (20.62, 3.264, 48.5), step=0.25)), dorsal_half=Q([(9.15, 0.012), (14.20, 0.022), (18.00, 0.050), (20.62, 0.150)]), intakes=Q((18.470, 20.350, 2.710, 0.260, 0.150, 0.160)),
+        stab=D([stab_row(0.0), stab_row(4.450)]), t_stab=Q((0.100, 0.090), "section"), stab_tip=Q((0.427, 0.80, 0.0)), y_elevator=Q((0.192, 4.150)), xh_elevator=Q((0.735, 0.693)),
+        elevator_range=Tab((-24.0, 13.0), "obs", "elevator_range"), elevator_tab=Q((1.170, 3.260, 0.900)), elevator_tab_range=Tab((-8.0, 22.0), "obs", "elevator_tab"), edge=Q((0.250, 4.350, 0.095, 0.080)),
         bullet_crown=D(((22.180, 5.020),) + fair((22.200, 5.050, 50.0), (22.55, 5.480, 48.0), (22.95, 5.700, 13.0), (23.50, 5.750, 0.0), (24.30, 5.690, -8.5), (25.00, 5.510, -16.0), (25.60, 5.350, -12.0), step=0.10)[1:] + tuple(reversed(conic((26.000, 5.235), (25.60, 5.350, -12.0), 1.0, 8)))[1:]),
         bullet_keel=D(conic((22.180, 5.020), (22.45, 4.970, 0.0), 1.0, 8)[:-1] + fair((22.45, 4.970, 0.0), (22.95, 5.030, 6.0), (23.60, 5.070, 0.5), (25.20, 5.080, 0.5), (25.70, 5.120, 7.0), step=0.15) + tuple(reversed(conic((26.000, 5.235), (25.70, 5.120, 7.0), 1.6, 8)))[1:]),
         bullet_half=D(conic((22.180, 0.0), (22.42, 0.095, 12.0), 1.0, 8)[:-1] + fair((22.42, 0.095, 12.0), (23.10, 0.158, 1.5), (23.60, 0.160, -0.5), (24.60, 0.135, -3.0), (25.60, 0.062, -5.0), step=0.15) + tuple(reversed(conic((26.000, 0.0), (25.60, 0.062, -5.0), 1.6, 8)))[1:]), bullet_gap=Q((22.900, 0.014)), bullet_collar=P_(0.004)),
     gear=dict(
         main=Q((13.970, 2.083), "gear_place"), twin=P_(0.500, "twin"), tyre_main=P_(33.5 * IN, "tyre_main"), width_main=P_(9.0 * IN, "tyre_main"), axle_main=V(0.397, "inf", "axles"), rim_main=V(18 * IN, "obs", "rim_main"), wheel_holes=V(12, "inf", "place"), trunnion=Q((13.970, 2.050, -0.045)), leg_r=P_(0.066), main_axis=Q((-1.0, 0.225, 0.0), "gear_angle"), main_angle=P_(97.0, "gear_angle"),
         # doors (x, |y|): the one of the leg hangs on its outer edge, the inner one on the centre line
-        trough=D(((13.260, 1.215), (14.260, 1.215), (14.260, 2.120), (13.640, 2.120))), trough_r=D((0.03, 0.03, 0.05, 0.05)), leg_door_open=P_(62.0), bay=D(sides((13.90, 0.050, 0.0), (14.330, 0.60, 90.0), (13.90, 1.195, 0.0), (13.200, 0.60, 90.0))), bay_r=P_(0.08), bay_deep=Q((0.47, 0.14)), door_open=P_(80.0), brace=Q((0.380, -0.240, 0.470, 0.240, 0.220)),
-        nose=P_(2.356, "gear_place"), nose_twin=P_(0.340, "twin"), tyre_nose=P_(20.7 * IN, "tyre_nose"), width_nose=P_(7.05 * IN, "tyre_nose"), axle_nose=V(0.250, "inf", "axles"), rim_nose=V(10 * IN, "obs", "rim_nose"), nose_top=Q((2.420, 0.0, 0.340)), nose_angle=P_(101.0, "gear_angle"), pedal=P_(7.0, "steer"),
-        nose_bay=Q((0.780, 3.100, 0.260, 0.060)), nose_split=P_(2.200), nose_deep=P_(0.42), nose_door_open=P_(86.0)),
-    power=dict(kind="jet"), materials=dict(frame_metal=((0.50, 0.51, 0.53), 0.75, 0.36), bucket_metal=((0.46, 0.44, 0.42), 1.0, 0.20)),
+        trough=D(((13.310, 1.215), (14.200, 1.215), (14.200, 2.105), (13.640, 2.105))), trough_r=D((0.03, 0.03, 0.05, 0.05)), leg_door_open=P_(122.0), bay=D(sides((13.90, 0.140, 0.0), (14.340, 0.60, 90.0), (13.90, 1.195, 0.0), (13.250, 0.60, 90.0))), bay_r=P_(0.08), bay_deep=Q((0.47, 0.14)), door_open=P_(80.0), brace=Q((0.380, -0.240, 0.470, 0.240, 0.220)),
+        nose=P_(2.356, "gear_place"), nose_twin=P_(0.340, "twin"), tyre_nose=P_(20.7 * IN, "tyre_nose"), width_nose=P_(7.05 * IN, "tyre_nose"), axle_nose=V(0.250, "inf", "axles"), rim_nose=V(10 * IN, "obs", "rim_nose"), nose_top=Q((2.760, 0.0, 0.200)), nose_angle=P_(83.0, "gear_angle"), pedal=P_(7.0, "steer"),
+        nose_bay=D(((1.060, 0.0), (1.060, 0.335), (2.200, 0.335), (2.210, 0.235), (3.130, 0.095), (3.130, 0.0))), nose_split=P_(2.200), nose_deep=P_(0.46), nose_brace=Q((0.585, 0.135, -0.160, 0.075)), nose_door_open=P_(86.0)),
+    power=dict(kind="jet"), materials=dict(frame_metal=((0.50, 0.51, 0.53), 0.75, 0.36), bucket_metal=((0.46, 0.44, 0.42), 1.0, 0.20), fan_blade=((0.200, 0.205, 0.215), 0.80, 0.42)),
     interior=dict(floor=P_(0.470), nose_floor=P_(0.985), step=P_(2.820), crew=Q((2.780, 0.440)), seats=Q([(6.25, 0.60, 1.0), (7.45, 0.60, -1.0), (10.05, 0.60, -1.0)]), panel=Q((2.360, 0.980, 1.480)), shield=Q((1.980, 2.390, 1.500)), rear=P_(13.10), pedestal=Q((2.800, 0.860, 0.440, 0.560)), strip=Q((2.370, 0.380, 1.545)), overhead=Q((3.050, 0.480, 0.520)), overhead_drop=P_(0.125), divider=P_(3.45)),
-    lamps=dict(beacon=Q((8.780,)), belly=Q((13.700, 0.0)), taxi=Q((0.085, 0.060, 0.62)), inspection=Q((8.900, 0.720)), tail_lens=P_(23.930)),
-    details=dict(vhf=Q([(6.420, 0.420, 0.300)]), blades=Q([(7.120, 0.200, 0.100), (5.550, 0.080, 0.080)]), pucks=Q([(4.30, 0.20, 0.13, 0.030), (7.800, 0.55, 0.26, 0.045)]), side_blade=Q([(16.40, 0.180, 0.220)]), belly_blade=Q([(8.120, 0.400, 0.230), (21.180, 0.380, 0.260)]), belly_small=Q([(4.60, 0.09, 0.08), (5.80, 0.09, 0.08)]),
-                 pitots=Q((1.250, 0.330)), standby=Q((1.780, 0.980)), vane=Q((1.780, 1.200)), statics=Q((1.780, 0.720)), ice=Q((1.600, 0.300)), outflow=Q((2.420, 0.560, 0.26, 0.24)), grille=Q((2.840, 0.560, 0.115)), exchanger=Q((18.70, 0.820, 0.140, 0.140)), apu=Q((21.35, 1.180, 0.125)), louvre=Q((17.80, 0.640)),
-                 wipers=Q((0.130, 0.420, 0.300)), wicks=Q([(8.90, 9.60, 10.25), (3.35, 3.75, 4.10)]), joints=Q((0.780, 4.900, 13.10, 16.90, 19.90))),
+    lamps=dict(beacon=Q((8.780,)), belly=Q((13.900, 0.0)), taxi=Q((0.085, 0.060, 0.73)), inspection=Q((8.090, 0.540)), tail_lens=P_(23.930)),
+    details=dict(vhf=Q([(6.420, 0.420, 0.290)]), blades=Q([(7.120, 0.200, 0.100), (5.876, 0.080, 0.070)]), pucks=Q([(4.04, 0.10, 0.07, 0.020), (4.62, 0.10, 0.07, 0.020), (4.92, 0.21, 0.12, 0.030), (7.810, 0.55, 0.26, 0.045)]), side_blade=Q([(16.55, 0.180, 0.220)]),
+                 belly_blade=Q([(8.090, 0.400, 0.230), (21.180, 0.380, 0.260)]), belly_discs=Q((5.200, 5.820, 6.490, 7.070)), pitots=Q((1.640, 0.165)), vane=Q((3.380, 1.120)), statics=Q((3.350, 0.800)), outflow=Q((2.420, 0.560, 0.26, 0.24)), grille=Q((2.840, 0.560, 0.115)),
+                 exchanger=Q((19.74, 0.915, 0.140, 0.140)), apu=Q((21.35, 1.180, 0.125)), louvre=Q([(18.900, 0.585, 9.0), (18.280, 1.360, 6.0)]), wing_louvre=Q([(14.480, 2.000, 7.0), (14.450, 1.560, 5.0)]), wipers=Q((0.290, 0.680, 0.120)), wicks=Q([(10.45, 10.80, 11.15), (4.21, 4.33, 4.44)]),
+                 joints=Q((4.900, 13.10, 16.90, 19.90))),
     livery=dict(exclude=[]), budget=dict(bytes=3_500_000),
 )

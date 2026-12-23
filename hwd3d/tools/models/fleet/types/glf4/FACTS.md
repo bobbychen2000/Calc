@@ -100,7 +100,25 @@ Checks that did not go into the fit: mean chord 4.21 m against the printed 4.22 
 
 ## 7. How far the drawn shape stays off
 
-@@DEV@@
+The finished model was projected through the two solved cameras of P1 and its edges laid over the pictures (gitignored overlays, one pixel is 20 to 25 mm on the aircraft) [inf].
+
+| item | deviation |
+|---|---|
+| Outline of the body from the nose to the tail lens, fin, dorsal ridge, rudder, bullet | on both pictures within one pixel, single places two |
+| Entrance door, cabin windows, side windows of the flight deck, frame of the windshield | within one pixel |
+| Engine cowls with lip, joint, bare rear end, linkage housing and heat shield | within one pixel, the lower edge of the nozzle two |
+| Wing, flap, aileron, wheel doors | within two pixels as far as half span; farther out the model lies 0.1 to 0.4 m lower: the wing in the pictures is bent up by the load of flight, the model has the shape for the ground |
+| Tailplane | its tips 0.1 m lower, for the same reason |
+| Quarter chord sweep | 26.6 deg against the printed 27 |
+| Length, span, height of the built model | -38 mm (tolerance 46), -1 mm, +29 mm (without antennas, beacon and static wicks) |
+| Exits over the wing | two windows a side as printed for the type (A1: "Two emergency windows are located on each side over wings"), windows 4 and 5 counted from the front [inf] |
+| Main gear | the leg folds about an axis tilted 13 deg in plan; its door hangs 32 deg off the vertical as on P1 and P2 |
+| Nose gear | leg leans forward by 17 deg, two struts behind it ride on the leg and end where they enter the bay: how the real ones fold was not found |
+| Spoilers | the three panels of a side move as one part |
+| Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
+| Tyres | four grooves on the main wheels, two on the nose wheels: inf; photographs show about that many |
+| Mixer in the nozzle | twelve lobes: inf, not seen on any picture |
+| Triangles | @@TRI@@ |
 
 ## 8. Privacy
 

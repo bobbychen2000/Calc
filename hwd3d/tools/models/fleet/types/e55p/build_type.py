@@ -548,6 +548,7 @@ def make_wing(P, ctx, b):
     W._tip = winglet(W.pf, *(float(v) for v in q.winglet), q.winglet_rows)
     y0, y1, up, low = q.edge
     W.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.004)
+    W.boots(float(y0) - float(q.seal), float(y0), 9.0, 9.0, material="seal", r=0.001)                 # the dark strip where the wing leaves its fairing: a piece of the skin itself, all round, up to the cut-outs
     y0, y1, up, low = q.lens
     s0, s1 = q.lamps
     W.take(W.lamp_bay(y0, y1, up, low, lamps=[(s1, "navR", "green", 0.014, "fwd"), (s0, "strobeR", "white", 0.016, "fwd")], r=0.012))
@@ -559,7 +560,7 @@ def make_wing(P, ctx, b):
     W.take(meet_skin(gear.well(W.belly, grow(bay, 0.004), float(P.gear.bay_deep)), fair))
     W.take(W.seams(ribs=q.ribs, spars=q.spars))
     x, y = q.cap
-    W.take(details.fuel_cap(*W.on_skin(x, y), r=0.050), root_seal(W, *(float(v) for v in q.seal)))
+    W.take(details.fuel_cap(*W.on_skin(x, y), r=0.050))
     ctx.root = [(float(b.f0) + 2.3, 0.95), (8.6, 0.85)]
     ride = [(W.inner, track_fairings(W, q.tracks[:1], lambda y: q.lo_in)), (W.outer, track_fairings(W, q.tracks[1:], lambda y: q.lo_out))]
     parts = W.build()
@@ -573,22 +574,6 @@ def make_wing(P, ctx, b):
         ease(flap)
     parts = fixed_tab(parts, "aileron_tab_R", "aileron_R")
     return W, both([q for p in parts for q in (fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
-
-
-def root_seal(W, y, wide):
-    """The dark strip where the wing leaves its fairing, round the leading edge and back on both sides as far as the skin is fixed: `wide` metres broad, its middle at span y.  -> Bag"""
-    w = np.r_[-np.sqrt(np.linspace(0.985, 0.0, 260)), np.sqrt(np.linspace(0.0, 0.985, 260))[1:]]
-    out, bands = Bag(), W._bands
-    W._bands = []                                                                                  # (it may touch the metal of the leading edge)
-    for uv in W.free_runs(np.full(len(w), y), w, margin=0.004):
-        k = np.abs(uv[:, 1]) < 0.34
-        for sel, st in ((k, 0.006), (~k & (uv[:, 1] > 0), 0.05), (~k & (uv[:, 1] < 0), 0.05)):
-            i = np.nonzero(sel)[0]
-            if len(i) > 2:
-                i = np.arange(max(i[0] - 1, 0), min(i[-1] + 2, len(uv)))
-                out.take(details.seam(W.surf, uv[i], w=wide, lift=0.0010, step=st, material="seal"))
-    W._bands = bands
-    return out
 
 
 def fixed_tab(parts, tab, host):
@@ -878,7 +863,7 @@ def nose_fittings(T, X, tyre_d):
     bay, three hoses in open loops [obs: photographs of P4; sizes inf].  T = top of the leg, X = axle, parked axes.  -> Bag"""
     d = details.u1(X - T)
     at = lambda z: T + (z - T[2]) / d[2] * d
-    z = X[2] + 0.5 * tyre_d + 0.330                                                              # the middle of the group, above the collar
+    z = X[2] + 0.5 * tyre_d + 0.362                                                              # the middle of the group; nothing reaches down to the collar, which turns with the wheel
     f, out = details.u1(A([-1.0, 0, 0]) + d[0] * d), Bag()
     c = at(z)
     M = np.stack([-f, A([0, 1.0, 0]), -d], 1)
@@ -886,11 +871,11 @@ def nose_fittings(T, X, tyre_d):
     q = c + 0.082 * f
     out.add(details.rod(q - [0, 0.068, 0], q + [0, 0.068, 0], 0.0185), "steel").add(details.rod(q - [0, 0.128, 0], q + [0, 0.128, 0], 0.0085), "chrome")
     for s in (-1, 1):
-        e, g = q + [0, 0.122 * s, 0], at(z - 0.075) + [0, 0.052 * s, 0]
+        e, g = q + [0, 0.122 * s, 0], at(z - 0.050) + [0, 0.050 * s, 0]
         out.add(details.rod(e - 0.017 * d, e + 0.017 * d, 0.0125), "steel_dark").add(details.arm([e, 0.5 * (e + g) + 0.012 * f, g], [[0.012, 0.008], [0.013, 0.008], [0.015, 0.009]], fore=(0, 0, 1.0), n=12), "gear_leg")
         a, b = c + [0, 0.040 * s, 0.020] + 0.010 * f, at(z + 0.27) + [0, 0.062 * s, 0] + 0.200 * f                      # drag brace, two tubes that meet the leg
         out.add(details.rod(a, b, 0.0125), "gear_leg").add(details.rod(a - [0, 0.012 * s, 0], a + [0, 0.016 * s, 0], 0.0175), "steel_dark")
-    for y, top, low, wide in ((0.034, 0.120, -0.105, 0.070), (0.020, 0.150, -0.085, 0.092), (-0.036, 0.075, -0.115, 0.058)):               # hoses, all of another length
+    for y, top, low, wide in ((0.034, 0.120, -0.052, 0.070), (0.020, 0.150, -0.044, 0.092), (-0.036, 0.075, -0.056, 0.058)):               # hoses, all of another length
         p = [at(z + top) + [0, y, 0] + 0.040 * f, at(z + 0.45 * top) + [0, 2.0 * y, 0] + wide * f, at(z + 0.55 * low) + [0, 2.2 * y, 0] + 0.80 * wide * f, at(z + low) + [0, 1.2 * y, 0] + 0.036 * f]
         out.add(details.tube(details.smooth_path(p, 5), 0.0045, 8), "black")
     return out

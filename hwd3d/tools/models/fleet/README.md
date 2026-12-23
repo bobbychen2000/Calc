@@ -240,6 +240,14 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `nacelle.py` | a scoop has inside walls between its mouth and its dark end (one saw the back of its cover). Types with an engine only: E55P, GLF4 |
 | `pack/levels.mjs` | a tyre pressed in by more than 16 mm keeps its round shape for the air in L2 too (parts `tyre_*`, `tyre_*_air`); before, L2 drew it flat in flight, 23 mm off on the E55P. All singles are pressed in by 10 to 15 mm: their packs do not change |
 
+**GLF4, 2026-12-23, evening** (every line is optional or starts only beyond a type's limit: nothing here changes what another type builds or packs)
+
+| file | change |
+|---|---|
+| `wing.py` `slotted_flap`, `fowler_flap` | `nose=` (metres): how far the round of the flap's nose may reach ahead of its lower skin. Default as before, 1.2 % of the chord; on a jet's inner wing that is 6 cm and left a dark slit under the wing along a flap that is up (S-122). The G-IV asks for 16 mm |
+| `coarse.py` `mid_wheel`, `mid_rod`, `mid_plate`, `mid_parts`, `assemble.py` `count_tris`, `pack/levels.mjs` | a type may bring plain shapes of its retractable legs (parts `l3_mid_<leg>`): the packer draws them in L2 and S0 in place of the leg, its wheels and its tyres (ground and air). Twin wheels are hundreds of small pieces that no simplifier thins out: 9,000 of the 14,000 triangles of L2 on the G-IV. Keep them within 8 mm of the real leg: the outline test measures L2 against L0. They do not count as L3 |
+| `pack/levels.mjs` S0 | within 4 mm as before; where that passes the type's limit, within 6, 8 or at most 10 mm (`S0_error_mm` in the meta file). The shader asks for the shadow 1.5 texels in front of a surface, 4 cm in the finest map |
+
 What the pilot found, for the next types:
 
 - **Give `pant()` the free tyre** (`tyre_size=(free diameter, width)`), not twice the parked axle height: otherwise the crown of the tyre stands out of the top.
@@ -350,8 +358,8 @@ class Wing(planform, body=None, name='wing', material='livery_plan')
     .on_chord(s, xc, upper=True)
     .implicit(P)
     .patch(s, xa, xb, upper=True, n=9, lift=0.0, surf=None, xs=None)
-    .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=(), vane=None, aft_first=None, slot=None)
-    .fowler_flap(y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name='flap', tracks=(), aft_first=None, slot=None)
+    .slotted_flap(y0, y1, x_lo, x_lip, max, settings, hinge, travel=None, gap=0.006, corrugated=None, name='flap', tracks=(), vane=None, aft_first=None, slot=None, nose=None)
+    .fowler_flap(y0, y1, x_lo, x_lip, max, settings, travel, hinge=None, vane=None, gap=0.006, name='flap', tracks=(), aft_first=None, slot=None, nose=None)
     .plain(y0, y1, xh, kind='aileron', range=(-20.0, 15.0), gap=0.006, slot=0.008, corrugated=None, horn=None, name=None, with_tip=None, inner=None, root_open=False)
     .tab(parent, y0, y1, xt, gearing, range=None, gap=0.004, name=None)
     .spoiler(y0, y1, x0, x1, open, n=1, name='spoiler')
@@ -536,6 +544,10 @@ far_wheel(p_axle, R, W, n=12, pant=None)
 far_tube(p0, p1, r, n=6, material='slot_upper')
 far_blade(R, chord, t=0.02, root=0.1, material='blade_black')
 far_parts(static, movers=())
+mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material='gear_leg', hub='wheel')
+mid_rod(p0, p1, r, r1=None, n=8, material='gear_leg', cap=True)
+mid_plate(p0, p1, w0, w1, t, across, material='gear_leg')
+mid_parts(movers)
 ```
 
 **`lib/livery.py`**

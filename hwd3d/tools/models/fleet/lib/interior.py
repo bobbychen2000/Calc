@@ -184,19 +184,32 @@ def panel(body, x, z0, z1, displays=(), lean=0.0, gauges=(), material="panel_dar
     return b
 
 
-def glareshield(body, x0, x1, z, crown=0.03, material="leather_glareshield", gap=0.025, lip=0.035):
-    """Hood from the panel (x1) forward to the windshield base (x0), crowned by `crown` metres, its rear edge rolled down by `lip`; it stays `gap` metres under the skin.  -> Bag"""
+def glareshield(body, x0, x1, z, crown=0.03, material="leather_glareshield", gap=0.025, lip=0.035, t=0.011):
+    """Hood from the panel (x1) forward to the windshield base (x0), crowned by `crown` metres; it stays `gap` metres under the skin.  A closed body: a pad t thick, its rear edge a padded roll
+    `lip` high (radius 12 to 18 mm), both ends closed.  (It was one open sheet with a thin lip, which the packer's simplifier tore into teeth.)  -> Bag"""
     n = 13 if fast() else 21
     v = np.linspace(-1, 1, n)
-    rows = []
-    for x, dz in [(q, 0.0) for q in np.linspace(x0, x1 - 0.004, 6 if fast() else 9)] + [(x1 + 0.012, -0.004), (x1 + 0.018, -0.014), (x1 + 0.014, -lip)]:
+    r = float(np.clip(lip / 2, 0.012, 0.018))
+    xr = x1 + 0.018 - r                                                                    # middle of the roll
+
+    def top(x):
+        """A row across on the upper side."""
         zt = float(body.z_top(np.clip(x, body.x0, body.x1)))
         y = v * _edge(body, x, min(z, zt - gap - 0.05), gap)
-        q = z + crown * (1 - v ** 2) + dz
-        q = np.minimum(q, body.top_z(np.clip(x, body.x0, body.x1), y) - gap)
-        rows.append(np.stack([np.full(n, x), y, q], 1))
-    m = surface(A(rows), False, (0, 0, 1))
-    return Bag([(m, material)])
+        return np.stack([np.full(n, x), y, np.minimum(z + crown * (1 - v ** 2), body.top_z(np.clip(x, body.x0, body.x1), y) - gap)], 1)
+    up = [top(x) for x in np.r_[np.linspace(x0, xr - 1.3 * r, 6 if fast() else 9), xr]]
+    a = np.radians(np.linspace(90.0, -180.0 - np.degrees(np.arcsin(1 - t / r)), 8 if fast() else 13))[1:]          # round the edge and up to the underside of the pad
+    roll = [up[-1] + [r * np.cos(q), 0, r * (np.sin(q) - 1)] for q in a]
+    low = [q - [0, 0, t] for q in up[-2::-1]]
+    P = np.stack(up + roll + low, 1)                                                       # (across, round the section, 3)
+    b = Bag([(surface(P, False, ("from", P.reshape(-1, 3).mean(0))), material), (_grid(np.stack([up[0], low[-1]]), np.tile(A(-1.0, 0, 0), (2, n, 1)), False), material)])
+    for k, sg in ((0, -1.0), (-1, 1.0)):                                                   # the ends: the pad, then the roll from a point that sees all of its rim
+        b.add(_grid(np.stack([np.stack([q[k] for q in up[:-1]]), np.stack([q[k] for q in low[::-1]])]), np.tile(A(0, sg, 0), (2, len(low), 1)), False), material)
+        ring = np.stack([up[-1][k] - [0.2 * r, 0, 0.5 * t]] + [q[k] for q in up[-2:] + roll + low[:1]])
+        i = np.arange(1, len(ring))
+        F = np.stack([np.zeros(len(i), int), i, np.r_[i[1:], 1]], 1)
+        b.add(Mesh(ring, F if sg > 0 else F[:, ::-1], np.tile(A(0, sg, 0), (len(ring), 1))), material)
+    return b
 
 
 def yoke(p, w=0.30, shaft=0.25, material="black"):
