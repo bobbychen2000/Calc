@@ -93,18 +93,22 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 
 | line | distance |
 |---|---|
-| crown, keel, half breadth, fin, rudder hinge, dorsal fin, side windows, cowl joint, lower edge of the windshield | inside the width of the drawn line |
+| crown, keel aft of the firewall, half breadth, fin, rudder hinge, dorsal fin, cowl joint | inside the width of the drawn line |
 | section of the cabin, front view | sides and belly inside the drawn line; the shoulders of the roof about 1 cm lower |
 | wing | the printed stations and chords; edges, flap and aileron joints inside the drawn line |
 | wing tip | the figure still shows the flat cap of the older models; the moulded tip with its lamp follows photographs of P7 by eye |
 | top of fin and rudder | follows photographs of P7, not the figure: straight, rising a little to the rear, with a sharp rear corner |
 | foot of the rudder | follows the line of the tail cone at a finger's width, after photographs |
-| front side window, front edge of the door, upper edge of the windshield | follow photographs, not the figure: the window's front side leans 70 deg and the upper front corner lies about 10 cm further forward |
+| side windows, cabin door, windshield | follow photographs, not the figure: three side views from the starboard side agree within 2 to 4 cm that the sills lie about 7 cm higher and the rear windows 10 to 15 cm further aft than the small figure shows. The outlines stay constructions of straight sides, slopes and radii in round numbers |
+| spinner, chin | follow the same photographs: the spinner is about 0.38 m long, the lower cowl leaves it blunt and runs fuller than in the figure. On photographs its axis looks level on the parked aircraft; ours follows the attitude of the airframe (4.5 deg) |
+| step, whip antenna, grab handle, air slots behind the last window | places by eye after photographs |
+| length, level | 7.29 m: between the 7.32 m of P2 and the 7.25 m of the FAA's table of aircraft characteristics |
 | wheel fairings, legs, nose bowl | by eye after photographs; the figure shows the shorter fairings of older aircraft. The main leg is hidden by a wide streamlined fairing |
 
 ## 9. Panes of the far levels [inf]
 
-`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, taken from the C172's (section 9 of its facts); not measured on this type.
+`glass_far` in `params.py`: measured as in section 9 of the C172's facts, L1 against L2 with two test colours at the distance of the change, from ahead, behind and the side. Medians 0.046 / 0.048 / 0.050 from ahead,
+0.040 / 0.046 / 0.054 from behind, 0.097 / 0.100 / 0.108 from the side; the mean of the three directions is used. Measured before the windows were moved.
 
 ## 10. Privacy
 

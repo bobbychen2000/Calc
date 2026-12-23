@@ -1,5 +1,6 @@
 """Livery layouts of the Phenom 300: own designs of this project [inf: design values], pure data in the form of lib/livery.py; no factory scheme, operator livery, lettering or number.
 Level axes of params.py: side curves (x, z) from nose to tail, plan curves (x, |y|) from front to rear."""
+# Where two bands meet, the upper one lies on the lower one by half its width or more: with an overlap of a centimetre the ground colour shone through as a dotted line from 40 m away.
 from lib.livery import Curve, Layer, Layout, Zone
 
 side = lambda *p, smooth=True: Curve.line(p, smooth)
@@ -14,11 +15,11 @@ LAYOUTS = {
                    side((-0.5, 1.065), (0.55, 1.246), (2.0, 1.396), (3.6, 1.480), (5.5, 1.500), (7.4, 1.505), (9.0, 1.580), (10.4, 1.770), (11.7, 2.110), (12.9, 2.600), (13.9, 3.170), (14.9, 3.860)),
                    side((-0.5, 1.100), (0.55, 1.240), (2.0, 1.348), (3.6, 1.415), (5.5, 1.420), (7.4, 1.400), (9.0, 1.420), (10.4, 1.520), (11.7, 1.720), (12.9, 2.030), (13.9, 2.420), (14.9, 2.920)),
                    side((1.30, 2.600), (1.05, 1.515), (0.66, 1.300), (1.05, 1.085), (1.30, 0.200), smooth=False)],
-                  [Layer("tip", 0, hi=0, j=1, lo2=-0.010), Layer("ribbon", 1, hi=0, j=2, lo2=0), Layer("pin", 0, lo=0.034, hi=0.050, j=3, lo2=0), Layer("pin", 2, lo=-0.056, hi=-0.040, j=3, lo2=0)]),
+                  [Layer("tip", 0, hi=0, j=2, lo2=0), Layer("ribbon", 1, hi=0, j=2, lo2=0), Layer("pin", 0, lo=0.034, hi=0.050, j=3, lo2=0), Layer("pin", 2, lo=-0.056, hi=-0.040, j=3, lo2=0)]),
         plan=Zone([TIP], [Layer("tip", 0, lo=0)])),
     "crest": Layout(
         note="colour below a line that is low at the nose and rises over the engine into the fin, a broad ribbon and a pin line on it",
-        side=Zone([side((-0.5, 0.95), (1.5, 1.02), (4.0, 1.20), (7.0, 1.50), (9.5, 1.95), (12.0, 2.65), (14.5, 3.60))], [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=-0.010, hi=0.07), Layer("pin", 0, lo=0.10, hi=0.115)]),
+        side=Zone([side((-0.5, 0.95), (1.5, 1.02), (4.0, 1.20), (7.0, 1.50), (9.5, 1.95), (12.0, 2.65), (14.5, 3.60))], [Layer("lower", 0, hi=0.035), Layer("ribbon", 0, lo=0, hi=0.07), Layer("pin", 0, lo=0.10, hi=0.115)]),
         plan=Zone([TIP, ROOT], [Layer("upper", 1, lo=0), Layer("tip", 0, lo=0)], base="lower")),
     "arc": Layout(
         note="light cabin, coloured tail cone and fin behind three raked bands that grow thinner toward the cabin",

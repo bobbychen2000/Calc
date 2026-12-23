@@ -32,8 +32,8 @@ class Ridged(Body):
         if self.ridge is not None:
             h, w, a, b = self.ridge
             k = 1 - np.clip((P[..., 0] - a) / (b - a), 0, 1)
-            s = np.clip(np.abs(P[..., 1]) / (w * k + 1e-3), 0, 1)
-            P[..., 2] += np.where(P[..., 2] > self.z_mw(P[..., 0]), h * np.sqrt(k) * (1 - s * s) ** 2, 0.0)
+            s = np.clip(np.abs(P[..., 1]) / (w * (0.6 + 0.4 * k)), 0, 1)                      # it sinks into the skin rather than ending in a point: a point is finer than any mesh
+            P[..., 2] += np.where(P[..., 2] > self.z_mw(P[..., 0]), h * k * k * (3 - 2 * k) * (1 - s * s) ** 2, 0.0)
         return P
 
 
@@ -315,8 +315,8 @@ def make_details(P, ctx, b, W, F, H, parts):
     by["fin"].take(details.beacon((x, 0.0, z - 0.004), (0, 0, 1), "beaconTop", r=0.025, h=0.036, src="[obs] on top of the vertical tail, station 253.1; [inf] height"))
     x, z, h, c = (float(v) for v in q.nav_blade)
     p, n = F.on_skin(x, z)
-    bl = details.antenna_blade(p - 0.004 * n, n, h=h, chord=c, taper=0.42, sweep=14.0, t=0.075, material="antenna_white")
-    big.take(both_sides(bl))
+    bl = details.antenna_blade(p - 0.007 * n, n, h=h, chord=c, taper=0.42, sweep=14.0, t=0.075, material="antenna_white")
+    big.take(both_sides(Bag(bl.meshes[:1])))                                                 # the blade without its flat foot plate: at this chord the rounded fin would cut the plate into a ragged patch
     x, z = la.tail
     by["fuselage"].take(details.nav_lamp((x, 0.0, z), (1, 0, 0), "tail", r=0.013, h=0.022, src="[obs] on the stinger of the tail cone; [inf] height"))
     # ---- roof, tail cone and belly antennas

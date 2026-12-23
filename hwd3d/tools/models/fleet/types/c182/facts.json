@@ -1,6 +1,6 @@
 {
  "rows": [
-  {"id": "len_static", "value": 8.95, "unit": "m", "tag": "inf", "tol": 0.04, "source": "182T Pilot's Operating Handbook, Fig. 1-1", "quoted": "29'-0\"", "basis": "the handbook's figure is drawn level; the same shape turned 5.7 deg nose-up is 8.95 m long from the spinner's tip to the aft end of the fin cap"},
+  {"id": "len_static", "value": 8.98, "unit": "m", "tag": "inf", "tol": 0.04, "source": "182T Pilot's Operating Handbook, Fig. 1-1", "quoted": "29'-0\"", "basis": "the handbook's figure is drawn level; the same shape turned 5.7 deg nose-up is 8.98 m long from the spinner's tip to the aft end of the fin cap"},
   {"id": "len_print", "value": 8.84225, "unit": "m", "tag": "obs", "source": "TCDS UK.TC.A.00062, p. 4", "quoted": "8.84225 m (29.01 ft.)", "doc": true},
   {"id": "span", "value": 10.973, "unit": "m", "tag": "obs", "source": "TCDS UK.TC.A.00062, p. 4; 182T Pilot's Operating Handbook, Fig. 1-1", "quoted": "10.9728 m (36.00 ft.)", "note": "over the strobe lights"},
   {"id": "height_parked", "value": 2.544, "unit": "m", "tag": "inf", "tol": 0.03, "source": "TCDS UK.TC.A.00062, p. 13 (T182T)", "quoted": "2.54356 m (8.35 ft.)", "basis": "printed for the T182T, the same airframe with another engine; the sheet prints only 'Height'; that it is the parked height follows from the printed propeller clearance and the ground attitude"},
