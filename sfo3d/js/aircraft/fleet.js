@@ -157,7 +157,7 @@ export class Aircraft {
     // live app (environment step 2): 14 CFR 25.1385-1401 sectors / intensities, Blondel-Rey flashes, Allard visibility
     // (js/env/aircraft_lights.js; the viewer is set by js/live/app.js each frame). Other pages keep the sprites below.
     if (lightViewer()) {
-      const P = (k) => Lt[k] ? W(Lt[k]) : null; const L = { navL: P('navL'), navR: P('navR'), tail: P('tail'), beaconTop: P('beaconTop'), beaconBot: P('beaconBot'), strobeL: P('strobeL'), strobeR: P('strobeR'), landL: P('landL'), landR: P('landR'), taxi: P('taxi') };
+      const P = (k) => Lt[k] ? W(Lt[k]) : null; const L = { navL: P('navL'), navR: P('navR'), tail: P('tail'), beaconTop: P('beaconTop'), beaconBot: P('beaconBot'), strobeL: P('strobeL'), strobeR: P('strobeR'), landL: P('landL'), landR: P('landR'), landL2: P('landL2'), landR2: P('landR2'), taxi: P('taxi') };
       const right = L.navL && L.navR ? v3.norm(v3.sub(L.navR, L.navL)) : D([0, 0, 1]);
       if (this._lseed == null) this._lseed = [...(this.id || 'x')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) / 997;
       return aircraftSprites(L, { fwd: D([1, 0, 0]), right, up: D([0, 1, 0]), landDir: D([1, -0.12, 0]), taxiDir: D([1, -0.15, 0]) }, on, this._lseed, t, this.gear);

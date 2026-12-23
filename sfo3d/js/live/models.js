@@ -139,6 +139,7 @@ export async function decodeModel(buf, stretch = null) {
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < nv0; i++) for (let k = 0; k < 3; k++) { const v = pos[i * 3 + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
   const anchors = lightAnchors(pos, nv0, mn, mx, dims.R || 2, { zone: zq, idx: idxAll, lamp: (v) => (extra[v * 4 + 1] & 7) === KIND.light });
+  for (const [n, q] of (LAND_LAMPS[head.key] || []).entries()) for (const sg of [-1, 1]) { const p = new Float32Array([q[0], q[1], q[2] * sg]); if (stretch) applyStretch(p, new Uint8Array(1), 1, stretch, { ...dims0 }); anchors['land' + (sg < 0 ? 'L' : 'R') + (n ? n + 1 : '')] = [...p]; }
   const tip = wingTip(pos, zq, nv0, mn, mx, idx.subarray(0, nIdx)); if (stretch && (stretch.tipCut || stretch.tipStub)) foldStub(pos, zq, nv, tip, mx[0] - 0.75 * (mx[0] - mn[0]));
   const more = (A, m, x) => { if (!cut.length) return A; const B = new Float32Array(A.length + cut.length * m); B.set(A); cut.forEach(([i, e], k) => { for (let j = 0; j < m; j++) B[A.length + k * m + j] = A[i * m + j]; if (x) B[A.length + k * m] = e; }); return B; };
   const mesh = new Mesh({ pos: more(pos, 3), nrm: more(nrm, 3), uv: more(uv, 2), col: more(col, 4), extra: more(extra, 4, true), idx: idx.slice(0, nIdx) });
@@ -364,6 +365,8 @@ export function foldStub(pos, zone, nv, tip, xMin) {
   for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) <= zf || zone[i] !== 0 || pos[i * 3] <= xMin) continue; const x = (pos[i * 3] = Math.min(x0, Math.max(x1, pos[i * 3]))), f = (x0 - x) / (x0 - x1), k = h * Math.min(1, 0.1 + 4 * f * (1 - f)); pos[i * 3 + 1] = Math.min(ym + k, Math.max(ym - k, pos[i * 3 + 1])); pos[i * 3 + 2] = Math.sign(z) * zf; }
 }
 
+// the lenses of the landing lamps in the leading edge of the wing root (model units of the file, starboard; two a side on the 787), for the models that have them
+const LAND_LAMPS = { b77w: [[-27.42, -1.16, 3.93]], b788: [[-18.93, -1.10, 3.0], [-19.16, -1.09, 3.375]] };
 
 // exterior light positions from the model's own geometry (model units: x forward (nose 0), y up, z to the right):
 // navigation lights at the wing-tip leading edges, tail light at the tail cone, anti-collision beacons on the crown
