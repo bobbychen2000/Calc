@@ -10,7 +10,7 @@
 // GPU side (js/shaders/aircraft_real.js): each vertex of a part carries PART * number in aExtra.x (above the zone and leg code), the vertex shader
 // applies the part's 3 x 4 matrix (uPart, three rows each) before the retraction of the legs. Wheels and fans are drawn anew, smooth and with a
 // pattern that is averaged over the angle turned while the shutter is open (rotorMesh; program 'rotor'); the model's own ones are hidden then.
-import { FAN, HUB as HUB_GE90, bladeAt, fanMap as pictureOf } from './fan_ge90.js';
+import { FAN, HUB as HUB_GE90, bladeAt, fanMap as pictureOf } from './fan_ge90.js'; import { HINGES_77W, finRight, plugged77w } from './stretch.js';
 const DEG = Math.PI / 180, TAU = 2 * Math.PI;
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
 
@@ -63,12 +63,14 @@ export const GEAR = { oleo: 0.42, noseOleo: 0.28, tilt: 13 * DEG, tiltS: 0.55, s
 export function gearCycle(gear) { const u = clamp(1 - (gear ?? 1)); return { leg: ease((u - 0.12) / 0.76), door: ease(u / 0.2) * (1 - ease((u - 0.8) / 0.2)), front: ease(u / 0.07) * ease((1 - u) / 0.13), aft: 1 - ease((u - 0.84) / 0.14) }; }
 /** flap angle (deg, against the wing) and travel by the simulator's flaps 0 .. 1 (0.35 = take-off, 1 = landing) [HL at 1; the take-off column inf] */
 const F_AT = [0, 0.35, 1], tab = (T, f) => { f = clamp(f); return f <= F_AT[1] ? mix(T[0], T[1], f / F_AT[1]) : mix(T[1], T[2], (f - F_AT[1]) / (1 - F_AT[1])); };
-export const FLAPS = { src: 'NASA CR-4746 s.2.1.7 (landing angles); inf (take-off, flaperon, travel)',   // deg against the wing; x, y: travel of the nose (model units: aft -, down -); y of main and flaperon so that the slot under the edge of the wing is 0.11 - 0.14 m, a narrow line as on photographs of landings
-  main: { deg: [0, 17, 43], x: [0, -0.34, -0.92], y: [0, 0.10, 0.06] }, aft: { deg: [0, 25, 67], x: [0, -0.26, -0.44], y: [0, -0.01, -0.03] },   // (aft: travel against the main segment)
-  outboard: { deg: [0, 16, 38], x: [0, -0.04, -0.24], y: [0, -0.02, -0.03] }, flaperon: { deg: [0, 11, 28], x: [0, -0.22, -0.58], y: [0, 0.03, 0.05] } };
+// Take-off (flaps 15): 15 deg, and little of the way aft, as the report says of this linkage: "very little Fowler motion at typical takeoff flap angles of 5 to 15 degrees", while the aft flap gives "some" [printed p. 59]. The
+// shares of the way (0.3; aft flap 0.7) and the angles of aft flap and flaperon there: inf. Forked from sfo3d@91848725, 51e61c5b js/aircraft/highlift_table.js (FOW777, lever at flaps 15)
+export const FLAPS = { src: 'NASA CR-4746 s.2.1.7, p. 59 (landing angles, little travel at take-off); inf (flaperon, travel, shares)',   // deg against the wing; x, y: travel of the nose (model units: aft -, down -); y of main and flaperon so that the slot under the edge of the wing is 0.11 - 0.14 m, a narrow line as on photographs of landings
+  main: { deg: [0, 15, 43], x: [0, -0.28, -0.92], y: [0, 0.09, 0.06] }, aft: { deg: [0, 21.5, 67], x: [0, -0.31, -0.44], y: [0, -0.02, -0.03] },   // (aft: travel against the main segment)
+  outboard: { deg: [0, 15, 38], x: [0, -0.07, -0.24], y: [0, -0.02, -0.03] }, flaperon: { deg: [0, 11, 28], x: [0, -0.17, -0.58], y: [0, 0.02, 0.05] } };
 export const SPOILER_DEG = 58;                     // ground spoilers fully up [inf]
-/** slats: degrees nose down, slide forward (square to the leading edge) and down, model units, by flaps 0 .. 1; fairings: degrees tail down [inf; HL: sealed at take-off, slotted for landing] */
-export const SLATS = { deg: [0, 17, 27], f: [0, 0.27, 0.40], y: [0, -0.10, -0.19] }, FAIRS = { in: [0, 9, 21], out: [0, 10, 25] };
+/** slats: degrees nose down (outboard; degIn: inboard), slide forward (square to the leading edge) and down, model units, by flaps 0 .. 1; fairings: degrees tail down [HL: 31.6 and 35 deg for landing, p. 59, slotted; sealed at take-off; the rest inf] */
+export const SLATS = { deg: [0, 17, 31.6], degIn: [0, 17, 35], f: [0, 0.27, 0.40], y: [0, -0.10, -0.19] }, FAIRS = { in: [0, 9, 21], out: [0, 10, 25] };
 
 // ---------------------------------------------------------------- parts
 export const PART = 16;                            // aExtra.x = zone + leg code * 0.05 + PART * part
@@ -90,8 +92,9 @@ const SURF_77W = {
   ail: { nose: [[-43.17, 0.574, 21.049], [-46.628, 1.475, 29.539]], has: (p) => p[2] > 21.2 || (p[2] > 21 && (p[0] < -44.03 || Math.abs(p[0] + 43.25) < 0.11)) },   // (it shares its trailing-edge corner with the flap)
   spIn: { nose: [[-37.27, -0.7, 3.4], [-37.27, -0.3, 8.2]], hinge: 'front', has: (p, g) => g.panel && g.z1 < 9 },
   spOut: { nose: [[-37.851, -0.085, 11.979], [-41.14, 0.56, 18.72]], hinge: 'front', has: (p, g) => g.panel && g.z0 > 11 },
-  elev: { nose: [[-68.50, 1.315, 1.03], [-72.825, 2.495, 10.07]], has: (p) => p[2] > 0.5 && p[2] < 10.2 && p[1] > 0.9 && p[1] < 3 && p[0] < -68.45 + (p[2] - 1.03) * -0.4784 + 0.012 },
-  rud: { nose: [[-66.55, 2.56, 0], [-71.81, 11.99, 0]], has: (p) => p[1] > 2.2 && p[1] < 12.05 && p[2] < 0.2 && p[0] < -66.55 - (p[1] - 2.56) * 0.5578 + 0.012 && p[0] > -72.95 },
+  // (elevator and rudder turn about the hinges of the drawn aircraft, js/aircraft/stretch.js; has: their triangles in the file, and in one whose fin stands in its place already: right)
+  elev: { nose: HINGES_77W.elev, drawn: true, has: (p) => p[2] > 0.5 && p[2] < 10.2 && p[1] > 0.9 && p[1] < 3 && p[0] < -68.45 + (p[2] - 1.03) * -0.4784 + 0.012 },
+  rud: { nose: HINGES_77W.rud, drawn: true, has: (p, right) => (right ? p[1] > 2.4 && p[1] < 12.51 && p[2] < 0.2 && p[0] < HINGES_77W.rud[0][0] - (p[1] - HINGES_77W.rud[0][1]) * 0.5711 + 0.012 && p[0] > -73.6 : p[1] > 2.2 && p[1] < 12.05 && p[2] < 0.2 && p[0] < -66.55 - (p[1] - 2.56) * 0.5578 + 0.012 && p[0] > -72.95) },
 };
 // fan: found by its shape (fanPieces), or where spinner and blades are loose triangles by a box round those of the starboard engine [x0, x1, y, z, R]
 //   (raw coordinates; the port side is mirrored); nose: how far the spinner reaches ahead of the blades; scale: narrower than the model's own (its intake has few sides); blades: of the usual engine
@@ -167,7 +170,7 @@ export function findParts(key, { pos, zone, extra, nv, idx, low }) {
     if (leg[k] === 1 && b[1] < axN + 0.95 && b[4] < axN + 1.65) return b[4] < axN + 0.15 ? P.noseLow : P.noseFlex; return 0; });
   G.forEach((g, k) => { if (!g.gear || g.wheel || g.hub || g.panel || size(g) > 0.4 || !(leg[k] === 2 || leg[k] === 3)) return; const c = [0, 1, 2].map(a => (g.bb[a] + g.bb[a + 3]) / 2); let best = null, bs = 1e9; G.forEach((q, j) => { const z = size(q); if (j !== k && q.gear && !q.wheel && leg[j] === leg[k] && z > 0.4 && z < bs && z < 1.3 && c.every((x, a) => x > q.bb[a] - 0.12 && x < q.bb[a + 3] + 0.12)) { bs = z; best = j; } }); if (best != null) cls[k] = cls[best]; });
   for (let t = 0; t < of.length; t++) part[t] = cls[of[t]];
-  if (spec.surf) {
+  const right = !!spec.surf && finRight(pos, zone, nv, 74.3687); if (spec.surf) {
     const S = spec.surf, p = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], at = (t, mir) => { for (let c = 0; c < 3; c++) { const i = idx[t * 3 + c] * 3; p[c][0] = pos[i]; p[c][1] = pos[i + 1]; p[c][2] = pos[i + 2] * mir; } };
     for (let t = 0; t < of.length; t++) {
       if (part[t]) continue; const g = G[of[t]], z0 = pos[idx[t * 3] * 3 + 2]; if (g.gear && !g.panel) continue; if (!g.panel && (g.bb[0] > -38.5 && !g.zones.has(1))) continue;
@@ -175,14 +178,14 @@ export function findParts(key, { pos, zone, extra, nv, idx, low }) {
         if (g.panel) { if (all(S.spIn.has)) set('spIn'); else if (all(S.spOut.has)) set('spOut'); }
         else if (g.zones.has(0) && all(S.main.has)) set('main'); else if (g.zones.has(0) && all(S.aft.has)) set('aft'); else if (g.zones.has(0) && all(S.flaperon.has)) set('flaperon');
         else if (g.zones.has(0) && S.free.includes(g.n) && g.z0 > 11 && g.bb[3] - g.bb[0] > 3 && g.bb[0] < -44) { if (all(S.ail.has)) set('ail'); else if (all(S.out.has)) set('out'); }
-        else if (g.zones.has(0) && all(S.elev.has)) set('elev'); else if (p[0][0] < -60 && p.every(q => q[1] > 2.2) && p.every(q => Math.abs(q[2]) < 0.2) && all((q) => S.rud.has([q[0], q[1], Math.abs(q[2])]))) part[t] = P.rudder;
+        else if (g.zones.has(0) && all(S.elev.has)) set('elev'); else if (p[0][0] < -60 && p.every(q => q[1] > 2.2) && p.every(q => Math.abs(q[2]) < 0.2) && all((q) => S.rud.has([q[0], q[1], Math.abs(q[2])], right))) part[t] = P.rudder;
         if (part[t]) break; }
     }
     // small pieces (static dischargers, hinge fairings) go with the surface as a whole or not at all
     const all = new Map(); for (let t = 0; t < of.length; t++) if (G[of[t]].n <= 60 && !G[of[t]].gear && size(G[of[t]]) < 1.2) { const k = of[t]; if (!all.has(k)) all.set(k, new Map()); all.get(k).set(part[t], (all.get(k).get(part[t]) || 0) + 1); }
     for (let t = 0; t < of.length; t++) { const m = all.get(of[t]); if (m && m.size > 1) part[t] = [...m].sort((a, b) => b[1] - a[1])[0][0]; }
   }
-  return { key, spec, part, of, pieces: G };
+  return { key, spec, part, of, pieces: G, right };
 }
 
 const v = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
@@ -211,14 +214,14 @@ export function buildRig(F, { pos, extra, nv, idx, uv = null, stretch = null, ge
   rig.soft = spec.soft ?? 1; rig.wells = !!spec.wells;
   // hinges: the drawn position of the raw hinge points (span fit: outboard of z0 the wing is stretched), the axis towards starboard, the port one mirrored
   if (spec.surf) {
-    const W = stretch && stretch.wing, Fn = stretch && stretch.fin, map = (q) => { let [x, y, z] = q; if (W && x >= W.xMin && Math.abs(z) > W.z0) z += Math.sign(z) * (Math.abs(z) >= W.z1 ? W.dz : (Math.abs(z) - W.z0) * W.dz / (W.z1 - W.z0)); if (Fn && x < Fn.xF && y > Fn.yF && Math.abs(z) <= (Fn.zMax ?? 1e9)) y = Fn.yF + (y - Fn.yF) * Fn.k; return [x, y, z]; };
+    const W = stretch && stretch.wing, plug = (q) => plugged77w(q, stretch), map = (q) => { let [x, y, z] = q; if (W && x >= W.xMin && Math.abs(z) > W.z0) z += Math.sign(z) * (Math.abs(z) >= W.z1 ? W.dz : (Math.abs(z) - W.z0) * W.dz / (W.z1 - W.z0)); return plug([x, y, z]); };
     const S = spec.surf;
     for (const n of ['main', 'aft', 'flaperon', 'out', 'ail', 'spIn', 'spOut', 'elev']) for (const side of [0, 1]) {
-      const m = side ? 1 : -1, pt = P[n + (side ? 'R' : 'L')]; if (!rig.count[pt]) continue; let [a, b] = S[n].nose.map(map);
+      const m = side ? 1 : -1, pt = P[n + (side ? 'R' : 'L')]; if (!rig.count[pt]) continue; let [a, b] = S[n].nose.map(S[n].drawn ? plug : map);
       if (S[n].hinge === 'front') [a, b] = frontEdge(pos, idx, part, pt, m);
       const A = [a[0], a[1], a[2] * m], B = [b[0], b[1], b[2] * m]; rig.surf[pt] = { p: A, a: v.unit(m > 0 ? v.sub(B, A) : v.sub(A, B)) };
     }
-    if (rig.count[P.rudder]) { const [a, b] = S.rud.nose.map(map); rig.surf[P.rudder] = { p: a, a: v.unit(v.sub(b, a)) }; }
+    if (rig.count[P.rudder]) { const [a, b] = S.rud.nose.map(plug); rig.surf[P.rudder] = { p: a, a: v.unit(v.sub(b, a)) }; }
   }
   return rig;
 }
@@ -366,7 +369,7 @@ export function rigPose(rig, st, { gt = 0, gearRig = null, up = false, rotor = f
   const M = FLAPS.main, md = tab(M.deg, f), roll = (side) => (side ? -1 : 1) * st.ail / DEG; set('main', md, M); set('out', tab(FLAPS.outboard.deg, f), FLAPS.outboard);
   set('flaperon', (side) => tab(FLAPS.flaperon.deg, f) + 0.8 * roll(side), FLAPS.flaperon); set('ail', roll);   // (ail > 0: the right wing's aileron up)
   for (const side of [0, 1]) { const a = S[P.aftL + side], m = S[P.mainL + side], A = FLAPS.aft; if (a && m) put(P.aftL + side, mul34(turn(m.p, m.a, md * DEG, [tab(M.x, f), tab(M.y, f), 0]), turn(a.p, a.a, (tab(A.deg, f) - md) * DEG, [tab(A.x, f), tab(A.y, f), 0]))); }   // (the aft segment rides on tracks at the end of the main one [HL])
-  for (const side of [0, 1]) for (const n of ['slatIn', 'slatOut']) { const h = S[P[n + (side ? 'R' : 'L')]]; if (h) { const d = tab(SLATS.f, f) * (h.k ?? 1); put(P[n + (side ? 'R' : 'L')], turn(h.p, h.a, -tab(SLATS.deg, f) * DEG, [h.f[0] * d, tab(SLATS.y, f) * (h.k ?? 1), h.f[2] * d])); } }
+  for (const side of [0, 1]) for (const n of ['slatIn', 'slatOut']) { const h = S[P[n + (side ? 'R' : 'L')]]; if (h) { const d = tab(SLATS.f, f) * (h.k ?? 1); put(P[n + (side ? 'R' : 'L')], turn(h.p, h.a, -tab(n === 'slatIn' ? SLATS.degIn : SLATS.deg, f) * DEG, [h.f[0] * d, tab(SLATS.y, f) * (h.k ?? 1), h.f[2] * d])); } }
   set('fairIn', tab(FAIRS.in, f)); set('fairOut', tab(FAIRS.out, f));
   set('spIn', -SPOILER_DEG * st.spoilers); set('spOut', -SPOILER_DEG * st.spoilers); set('elev', st.elev / DEG); if (S[P.rudder]) put(P.rudder, turn(S[P.rudder].p, S[P.rudder].a, st.rud));
   if (rig.lift) liftPose(rig.lift, st, put);

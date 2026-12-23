@@ -19,11 +19,14 @@ WIN = (0.275, 0.385, 0.12)                                                      
 # ---- shape of the model (model units, x aft as a positive station)
 def le(z): z = np.asarray(z); return np.where(z < 8.2, 24.437 + 0.7233 * z, np.where(z < 30.4, 24.82 + 0.6767 * z, 45.39 + (z - 30.4) * (0.30 + 0.58 * (z - 30.4))))
 def te(z): z = np.asarray(z); return np.where(z < 11.0, 40.43, np.where(z < 30.4, 40.43 + 0.363 * (z - 11.0), 47.47 + 0.74 * (z - 30.4)))
-FIN_Y = (2.9, 12.40); STAB_Z = (0.8, 10.75)
-def fin_le(y): return 61.20 + 0.907 * (y - 3.0)
-def fin_te(y): return 69.376 + 0.3676 * (y - 3.0)
-def stab_le(z): return 62.80 + 0.769 * z
-def stab_te(z): return 69.83 + 0.382 * z
+KM = 1.00689                                                                                  # units per metre. Fin and tailplane: js/aircraft/stretch.js TAIL_77W, the same lines
+FIN_Y = (2.5, 12.95); STAB_Z = (0.8, 10.9); RUD_TOP = 12.41; TAB = (5.67, 0.843)              # (m: upper end of the rudder; of its tab, and where the tab turns, as a share of the chord)
+def fin_le(y): return 61.727 + 0.975 * (y - 3.0)
+def fin_te(y): return 69.775 + 0.394 * (y - 3.0)
+def fin_hinge(y): return 65.572 + 0.5711 * y
+def stab_le(z): return 63.172 + 0.81 * z
+def stab_te(z): return 70.344 + 0.3717 * z
+def stab_hinge(z): return 68.173 + 0.5133 * z
 def surface(name, u, v):
     if name == 'fin': y = FIN_Y[0] + v * (FIN_Y[1] - FIN_Y[0]); return fin_le(y) + u * (fin_te(y) - fin_le(y)), y
     z = STAB_Z[0] + v * (STAB_Z[1] - STAB_Z[0]); return stab_le(z) + u * (stab_te(z) - stab_le(z)), z
@@ -176,14 +179,17 @@ def cowl(c, k):
 
 def tail(C, k):
     c = C['fin']; Y = lambda u, y: (float(fin_le(y) + u * (fin_te(y) - fin_le(y))), y)
-    c.field(np.maximum(c.A - fin_le(c.B) - 0.15, 3.5 - c.B)); c.line([(float(fin_le(y)) + 0.15, y) for y in (3.5, 12.3)]); c.line([Y(0.165, 3.3), Y(0.165, 12.2)]); c.line([Y(0.70, 2.8), Y(0.70, 12.02)]);   # (the slit of the rudder is hardly seen on 80062622: a seam, not a gap)
-    c.line([Y(0.86, 2.8), Y(0.86, 9.4)])
-    for y in (4.9, 6.7, 8.6, 10.4): c.line([Y(0.165, y), Y(0.70, y)])
-    c.line([Y(0.70, 7.6), Y(1.0, 7.6)]); c.line([Y(0.0, 12.02), Y(1.0, 12.02)]); c.ring(*Y(0.40, 3.9), 0.8, 0.5, 0.05, gap=False)
+    top, tab = RUD_TOP * KM, TAB[0] * KM; R = lambda y: (float(fin_hinge(y)), y)               # the seam of the rudder lies where the rudder of the model turns; a seam, not a gap: it is hardly seen on 80062622
+    c.field(np.maximum(c.A - fin_le(c.B) - 0.15, 3.5 - c.B)); c.line([(float(fin_le(y)) + 0.15, y) for y in (3.5, 12.6)]); c.line([Y(0.165, 3.3), Y(0.165, 12.6)]); c.line([R(2.55), R(top)])
+    c.line([Y(TAB[1], 2.4), Y(TAB[1], tab)]); c.line([Y(TAB[1], tab), Y(1.0, tab)], gap=True)                                                                  # the tab with the slit at its upper end [measured on 83957670 and 193608724]
+    j = 71.75 * KM; c.line([(j, top), (j, 12.88)], gap=True); c.line([(j, top), (j + 0.45, top)], gap=True); c.line([(j + 0.45, top), Y(1.0, top)])            # the joints over the rudder [the same]
+    for y in (4.9, 6.7, 8.6, 10.4): c.line([Y(0.165, y), R(y)])
+    for y in (7.80 * KM, 9.57 * KM): c.line([R(y), Y(1.0, y)])                                 # [the same]
+    c.ring(*Y(0.40, 3.9), 0.8, 0.5, 0.05, gap=False)
     n = noise(FIN['w'], FIN['h'], 90, 7, 71); c.add(0.04 + 0.12 * np.clip(n - 0.48, 0, 1) + 0.08 * smooth(0.65, 1, c.u) * n)
     c = C['stab']; X = lambda u, z: (float(stab_le(z) + u * (stab_te(z) - stab_le(z))), z)
-    c.field(np.maximum(c.u - 0.075, 1.6 - c.B)); c.line([X(0.075, 1.6), X(0.075, 10.6)], gap=True); c.line([X(0.69, 0.7), X(0.69, 10.4)], gap=True, w=0.004); c.line([X(0.24, 1.6), X(0.24, 10.6)]); c.line([X(0.0, 10.42), X(1.0, 10.42)])
-    for z in (3.4, 5.2, 7.0, 8.8): c.line([X(0.24, z), X(0.69, z)])
+    c.field(np.maximum(c.u - 0.075, 1.6 - c.B)); c.line([X(0.075, 1.6), X(0.075, 10.7)], gap=True); c.line([(stab_hinge(0.85), 0.85), (stab_hinge(10.08), 10.08)], gap=True, w=0.004); c.line([X(0.24, 1.6), X(0.24, 10.7)]); c.line([X(0.0, 10.55), X(1.0, 10.55)])
+    for z in (3.4, 5.2, 7.0, 8.8): c.line([X(0.24, z), (stab_hinge(z), z)])
     n = noise(STAB['w'], STAB['h'], 90, 6, 72); c.add(0.06 + 0.20 * np.clip(n - 0.46, 0, 1) + 0.10 * smooth(0.6, 1, c.u) * n)
 
 
@@ -217,8 +223,9 @@ def sign(d, G):
     im = CES.swallow(1200); w, h = SIGN['w'], SIGN['h']; sw, sh = SW['w'] * SIGN['k'], SW['h'] * SIGN['k']; d.put(im, (w - sw) / 2, (h - sh) / 2, sw, sh, {0: RED, 1: BLUE})
 
 
-# the swallow: its beak 0.4 m behind the leading edge, the blue tip on the trailing edge, 4.6 m high (measured on 83957670; the texture of the livery has it within 0.15 m of that)
-SW = dict(h=4.60, w=5.65, s=67.98, y=6.45)
+# the swallow: its beak on the leading edge, the blue tip on the trailing edge, 4.73 m high. Laid over three photographs square from the side (83957670, 83940975, 193608724), each brought on the outline of the fin: they
+# agree within 0.1 m, and our drawing covers the mark they show to 94 % (red) and 86 % (blue, whose wings are thin). The picture of the livery, which goes along with the fin of the model, has it within 0.15 m of that
+SW = dict(h=4.76, w=5.69, s=68.52, y=6.62)
 
 
 def data(G):

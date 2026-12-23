@@ -65,10 +65,10 @@ share what has not changed: 24,000 triangles far away, 165,000 near. Only on the
 | Spoilers | seven panels per side with stiffeners and jack, a dark bay under them | panels of the model; the inboard one is two |
 | Main gear | stepped cylinder, chromed piston, truck beam, axles, brakes with pistons and rods, torque links, truck actuator, two folding braces, hoses in bows, pipes, door with ribs; bay with frames and pipes; belly doors with a plain inner sheet, primer along the ends and two stays | joints, axles and pivots of the model; shapes from photographs, inf; the inner side of the belly doors after a photograph of a 777-200 on jacks |
 | Nose gear | leg with steering cylinders, valve box, torque links, fork with four lamps, tow fitting; bay; four doors, cut out of the skin: the front pair opens only while the gear moves | as above; the size of the opening inf |
-| Small things | aerials and drain masts, red beacons, landing lamps in the wing root, lenses at the wing tips, static dischargers 0.2 m long, outlet of the auxiliary power unit; a round leading edge of the fin with the small fillet at its foot, 1.4 m long and 0.6 m high (`finNose`) | places read off a photograph from the side, to about 0.3 m; sizes inf |
+| Small things | aerials and drain masts, red beacons, landing lamps in the wing root, lenses at the wing tips, static dischargers 0.2 m long, outlet of the auxiliary power unit; a round leading edge of the fin with the small fillet at its foot, 1 m long and 0.4 m high (`finNose`; "The tail of the 777" below) | places read off a photograph from the side, to about 0.3 m; sizes inf |
 | Round outlines | the body in four times as many triangles that follow the normals (Phong tessellation) | |
 
-Taken away near the camera: the little fences on the wing tips of the model (the type has none), bulbs on the rudder, half-metre dischargers, a ladder on the main leg.
+Taken away near the camera: the little fences on the wing tips of the model (the type has none), half-metre dischargers, a ladder on the main leg.
 
 - **Tyres** are pressed flat by up to 42 mm (`GEAR.flat`, inf) where they stand on the ground, and bulge beside it: `load`, `noseLoad` of the state (0 in the air, grows after the touchdown, goes
   in the take-off roll). The axle sinks by the same amount.
@@ -148,10 +148,10 @@ Look at it without a browser: the chunk is plain enough to be compiled as C++ wi
 | Engine start | starboard first; the starters engage 25 s and 52 s after the push begins; each fan creeps after 8 s, is a blur after 25 s and idles after 63 s | inf |
 | Shut-down | 5 and 9 s after on-block, the fan stands after 105 s | inf |
 | Landing flaps, 777 | inboard main 43 deg, aft 67 deg, outboard 38 deg; flaperon drooped | NASA CR-4746 (Rudolph 1996) s.2.1.7; flaperon 28 deg inf |
-| Take-off flaps | 17 / 25 / 16 / 11 deg, little travel aft (the report: the four-bar linkage "develops very little Fowler motion" there) | inf |
+| Take-off flaps | main 15 deg, aft 21.5, outboard 15, flaperon 11; 0.3 of the way aft (aft flap 0.7) | little travel at 5 to 15 deg: NASA CR-4746 p. 59 ("very little Fowler motion at typical takeoff flap angles"; "some" of the aft flap); the shares, 21.5 and 11 deg inf |
 | Spoilers on the ground | 58 deg | inf |
 | Truck in the air | 13 deg, rear wheels low; flat 0.55 s after the touchdown | a forum post quoting the manual, not verified; inf |
-| Slats at take-off / landing | 17 / 27 deg nose down, 0.27 / 0.40 m forward, 0.10 / 0.19 m down | inf (the report: sealed at take-off, slotted for landing) |
+| Slats at take-off / landing | 17 / 31.6 deg nose down, inboard 35 for landing, 0.27 / 0.40 m forward, 0.10 / 0.19 m down | landing angles NASA CR-4746 p. 59; the rest inf (the report: sealed at take-off, slotted for landing) |
 | Fairings behind the flaps | 9 - 10 / 21 - 25 deg | inf, after photographs |
 | Oleos in the air | 0.42 m (nose 0.28 m) longer; the body sinks at 1 m/s from the touchdown and is slowed down evenly | inf |
 | Spin-up at the touchdown | 0.22 s | inf |
@@ -161,7 +161,8 @@ Look at it without a browser: the chunk is plain enough to be compiled as C++ wi
 | Direction of the fan | clockwise seen from behind | photographs of the GE90 (the data sheet does not say); other engines inf |
 
 Wheel angle = distance rolled / radius, with the distance from the simulator's trajectory (`rolled()`), 0 at the stand. The rear wheels touch first: the pose's height is the height of
-the lowest main wheel, so the body stands up to 1 m higher in the air than on compressed legs (`rigState.lift`, added in `matrix()`). At the rotation the trucks tilt about their rear axle.
+the lowest main wheel, so the body stands up to 1 m higher in the air than on compressed legs (`rigState.lift`, added in `matrix()`).
+It keeps that height while the gear goes up (0.96 m on the hero's take-off, constant to the millimetre from 1.5 s after lift-off on; San Francisco's sank by 0.62 m there), so no camera that follows the track sees it sink. At the rotation the trucks tilt about their rear axle.
 
 ## The engine of the 777
 
@@ -187,6 +188,32 @@ The two cowls meet without a gap and share the points of the joint; the dark lin
 
 The close-range skin was drawn for the longer nacelle; `skCowl` in `js/shaders/aircraft_real.js` maps its lip, joints and nozzle on those of the cowl. Whoever puts another fan into the intake: origin (x, y, z) =
 (-25.9375, -2.8092, +-9.6762) in model units, scale 1.00689, lean 0.06 x `1 - smoothstep(0.10, 0.88, s)`, and `inlet(K, { wall: false })` leaves out our own wall behind the throat.
+
+## The tail of the 777
+
+Fin, rudder and tailplane of the imported model stand 0.4 to 1.1 m too far forward. `tail77w` in `js/aircraft/stretch.js` moves their corners to the true outline when the model is loaded, at every distance and on every tier, as
+`nacelle77w` does for the engine; for both files (`b77w`: 777-300ER, -200LR, F, -9; `b772`: 777-200, -300), whose tails are the same mesh. Texture coordinates stay with the corners, so every livery goes along. All numbers are in
+`TAIL_77W`, in metres of the 777-300ER: s aft of the nose, Y above the middle of the body, Z from the plane of symmetry.
+
+| | Before (4 / 8 / 12 m up) | True, and now | Basis |
+|---|---|---|---|
+| Fin, leading edge | 61.71 / 65.33 / 68.96 | 62.30 + 0.975 (Y - 4): 62.30 / 66.20 / 70.10 | San Francisco's `hero_777.py`: Boeing D6-58329-2 Rev G section 2.2.2 (read again here: 62.13 / 66.06 / 69.99) and fitted photographs. Three photographs of the airline's own aircraft, camera fitted to doors, wheels, nose and tail end: 62.07 / 66.08 / 70.07 |
+| Fin, trailing edge | 69.28 / 70.75 / 72.22 | 69.70 + 0.394 (Y - 4): 69.70 / 71.28 / 72.85 | the same; here 69.77 / 71.32 / 72.86 and 69.80 / 71.36 / 72.92 |
+| Top of the fin | 12.80 | 12.80 | the same; `js/aircraft/fit.js` still asks for a stretch by 1.057, which is left out (`taller`) |
+| Hinge of the rudder | 66.88 / 68.99 / 71.10 | 67.426 + 0.5711 (Y - 4.032): 67.41 / 69.69 / 71.98 | the same; Boeing's drawing 67.36 / 69.67 / 71.97, the photographs 0.1 to 0.2 m farther ahead |
+| Fillet | a ramp 2.8 m long, 0.24 m high | 1.0 m long, 0.4 m high (`fillet`) | mean of five photographs, San Francisco |
+| Rudder's tab | three bulbs at 3.6 to 5.1 m | up to 5.67 m, hinge at 0.843 of the chord, fairings at 4.25, 4.83, 5.43 m | measured on Commons 83957670 and 193608724 |
+| Tailplane, leading edge (4 / 8 / 10 m out) | 65.45 / 68.53 / 70.06 | 62.74 + 0.81 Z: 65.98 / 69.22 / 70.84 | plan view of section 2.2.2, whose tips give the length of the aircraft, 73.86 m; on the three photographs they lie 0, 0.2 and 0.2 m ahead of that, and the old model's another 0.3 to 0.6 m |
+| Tailplane, trailing edge | 70.88 / 72.40 / 73.17 | 69.863 + 0.3717 Z: 71.35 / 72.84 / 73.58 | the same |
+| Tailplane, half span, height of the tip | 10.63, 2.58 | 10.77, 2.35 | 70 ft 7.5 in; 2.38 by the clearances of section 2.3.2, about 2.2 on the photographs, inf |
+
+- The hinges of rudder and elevators (`HINGES_77W`) come from the same lines, and so do the seams of the close-range skin: axis, edge of the triangles and painted seam lie within a centimetre of each other.
+- **Nothing is moved twice.** A corner is moved only from the place it has in the old file, and a fin that is 12.89 units high already is not stretched again. San Francisco's newer file (its own fin) goes through the same code unharmed:
+  its fin stays, its tailplane is moved.
+- The airline's mark goes along with the corners. Laid over the three photographs it is 0.1 m off (before: 0.6 m) and hardly sheared; the close-range skin draws it at its measured place.
+- **The tail cone** stays: its crown lies within 0.05 m of the drawing, its keel is 0.09 to 0.26 m too high, its end 0.26 m too far forward (72.82 instead of 73.08 m).
+- The flaps, elevators and rudder of the 777-200LR, F and -9 turned about hinges that had stayed where the 777-300ER has them, and swung up to 3.5 m too far; `plugged77w` moves them with the fuselage plugs.
+- `tools/liveries/common.py apply_stretch`, used for painting and previews, knows neither this nor the engine: it works in the frame of the old file, whose texture coordinates are the same.
 
 ## The order of the gear
 
@@ -233,7 +260,8 @@ Every aircraft object has `rigState` (what is drawn now): `n1` [% per engine, po
 - One picture close to the main gear took 3.2 s instead of 2.8 s in software (the turning parts and their shadows).
 - The detail in node: every number finite, all moving parts there, braces closed through the whole retraction, legs above the belly when up, flap noses under the edge of the wing.
 - The gear in node, for 777-300ER, -200LR, -200 and 737-600 to MAX 9: no triangle of a leg crosses a belly door at 19 positions (the nearest tyre stays 0.47 m away), no edge grows while the gear folds, the wheels of the 737 lie 0.04 to 0.09 m above the belly beside them.
-- Not checked: the detail on a real graphics chip, frame time on a real phone, and the flap travel at take-off, the truck angle and the engine settings against a manual.
+- The tail in node, far away and close by, for all five types: outline within 0.1 m, painted seam and hinge within 3 cm, a second pass changes nothing (`test_rig.mjs`).
+- Not checked: the detail on a real graphics chip, frame time on a real phone, and the shares of the flap travel at take-off, the truck angle and the engine settings against a manual.
 
 ## A model with other parts
 

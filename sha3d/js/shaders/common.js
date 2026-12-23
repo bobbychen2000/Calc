@@ -108,40 +108,42 @@ uniform vec3 uShadowRange;  // metres in the depth of each map
 uniform vec4 uShadowSoft;   // x: tangent of half the sun's width, y: turns other patterns that must average out (film: one step per sub-frame), z, w: sub-frame z of w (app: 0 of 1)
 #ifdef SOFT_SUN              // (high and ultra tiers: js/renderer.js addProgram)
 uniform sampler2DArray uShadowZ;           // the same maps: the depth itself
-uniform vec4 uShadowSpin;   // x, y: cosine and sine from one sample to the next, z: angle of this sub-frame's first one
-// Soft shadows. The sun is half a degree wide: something D metres away throws an edge 0.0093 D wide. (1) Samples in ever wider rings read the depth itself: what stands between here and the
-// sun, near enough to the line to matter at its distance, and how far away it is; (2) if there is anything, samples over the width that belongs to this distance, for far things (buildings) and near
-// ones (parts of the same aircraft) apart. The samples of all sub-frames of a film frame together make one even spiral (golden angle), turned from pixel to pixel (with a little chance in it:
-// without that what is left of the noise lies in lines). Near samples are compared with the plane of the surface, not with one depth, so a wall that the sun grazes throws no shadow on itself.
-const float SH_FAR = 40.0;   // metres
+uniform vec4 uShadowSpin;   // x, y: cosine and sine from one sample to the next, z: angle of this sub-frame's first one, w: how far out to look for buildings (m), from the height of the sun
+uniform float uShadowCut;   // film: map 0 holds only what stands near the subject and ends towards the sun at a plane; this is the plane's depth in map 1, which has the rest (0: map 0 holds everything)
+// Soft shadows. The sun is half a degree wide: something D metres away throws an edge 0.0093 D wide. (1) A few samples read the depth itself: is there anything between here and the sun, near enough
+// to the line to matter at its distance, and how far away is it? Near things (parts of the same aircraft) and far ones (buildings) are asked apart. (2) If there is anything: samples over the disc of the
+// sun. Each is one point of the sun, and is asked in both groups, each at the width that belongs to its distance: it counts if neither hides it. The samples of all sub-frames of a film frame
+// together make one even spiral (golden angle), turned from pixel to pixel (with a little chance in it: without that what is left of the noise lies in lines). Near samples are compared with the plane
+// of the surface, not with one depth, so a wall that the sun grazes throws no shadow on itself.
+const float SH_FAR = 40.0;   // metres from here on a thing is "far" where one map holds everything
 float softShadow(float map, mat4 M, vec3 wp, vec3 N, float NoL, float texel, float range){
-  float S = texel * uShadowRes, flat_ = step(0.99999, N.y);
-  vec3 c = (M * vec4(wp + N * texel * mix(1.5, 0.25, flat_), 1.0)).xyz * 0.5 + 0.5; if (c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0) return -1.0;
-  vec2 g = (mat3(M) * N).xy * (0.5 * S * S / (max(NoL, 0.06) * range));                         // depth of the surface's plane per step of the map
+  float S = texel * uShadowRes, flat_ = step(0.99999, N.y); bool cut = map < 0.5 && uShadowCut > 0.0;
+  vec3 c = (M * vec4(wp + N * texel * mix(1.5, 0.25, flat_), 1.0)).xyz * 0.5 + 0.5; if (c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0 || c.z < 0.0) return -1.0;   // (above 1, below 0: behind the map, or sunwards of the plane where map 0 ends)
+  vec3 f = c; float fMap = map, fTexel = texel, fRange = range, zf = c.z - SH_FAR / range; if (cut) { f = (uShadowMat1 * vec4(wp, 1.0)).xyz * 0.5 + 0.5; fMap = 1.0; fTexel = uShadowTexel.y; fRange = uShadowRange.y; zf = uShadowCut; }   // (where far things are looked up)
+  float fS = fTexel * uShadowRes; vec2 g = (mat3(M) * N).xy * (0.5 * S * S / (max(NoL, mix(0.06, 0.004, flat_)) * range));   // g: depth of the surface's plane per step of the map
   // (a round body is made of flat pieces: where it turns away from the sun they stand in each other's light by up to half a metre; the ground is flat)
   float bias = 0.03 + texel + 0.57 * (1.0 - flat_) * (1.0 - smoothstep(0.08, 0.35, NoL)), n = uShadowSoft.w, tanS = uShadowSoft.x;
   float a = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) + 0.12 * hash12(gl_FragCoord.xy)) * 6.2831853 + uShadowSpin.z; vec2 q0 = vec2(cos(a), sin(a)), q = q0; mat2 T = mat2(uShadowSpin.x, uShadowSpin.y, -uShadowSpin.y, uShadowSpin.x);
-  int J = n < 3.5 ? 10 : 6; float grow = n < 3.5 ? 1.65 : 2.3, w = max(0.01, 0.6 * texel) * pow(grow, (uShadowSoft.z + 0.5) / n), full = float(J) - 0.5; vec4 H = vec4(0.0);   // rings from 1 cm to 1.5 m (more of them where fewer sub-frames add up); H: distances added up and number, near and far
-  for (int i = 0; i < J; i++) {
+  int J = n < 3.5 ? 8 : 5; float grow = n < 3.5 ? 1.65 : 2.3, w = max(0.01, 0.6 * texel) * pow(grow, (uShadowSoft.z + 0.5) / n); vec4 H = vec4(0.0);   // H: distances added up and number, near and far
+  for (int i = 0; i < J; i++) {                                                                  // near: one sample each on rings from 1 cm to half a metre (more of them where fewer sub-frames add up)
     float r = i == 0 ? 0.35 * texel : w; ivec2 t = ivec2((c.xy + q * r / S) * uShadowRes); vec2 o = (vec2(t) + 0.5) / uShadowRes - c.xy; float e = c.z - texelFetch(uShadowZ, ivec3(t, int(map)), 0).r, d = (e + dot(o, g)) * range;
-    if (e * range > SH_FAR) { if (r < 3.0 * tanS * e * range) H.zw += vec2(e * range, 1.0); } else if (d > bias && r < max(3.0 * tanS * d, 2.3 * texel)) H.xy += vec2(d, 1.0);
+    if (!cut && e * range > SH_FAR) { if (r < 3.0 * tanS * e * range) H.zw += vec2(e * range, 1.0); } else if (d > bias && r < max(3.0 * tanS * d, 2.3 * texel)) H.xy += vec2(d, 1.0);
     q = T * q; w *= grow;
   }
-  float dark = 0.0, zf = c.z - SH_FAR / range, off = uShadowSoft.z + 0.5;                       // (both loops go from the edge of the sun inwards: all dark there and all around = in full shadow)
-  if (H.w > 0.5) {
-    float R = max(tanS * H.z / H.w, 1.5 * texel), sum = 0.0; int m = n < 1.5 ? 16 : n < 3.5 || R > 10.0 * texel ? 12 : 6; float k = 1.0 / (float(m) * n); R /= S; q = q0;
-    for (int i = m - 1; i >= 0; i--) { if (H.w > full && i < m - 4 && sum <= 0.0) return 0.0; sum += texture(uShadowMap, vec4(c.xy + q * R * sqrt((float(i) * n + off) * k), map, zf)); q = T * q; }
-    dark = 1.0 - sum / float(m); if (dark >= 1.0) return 0.0;
+  q = q0; for (int i = 0; i < 6; i++) {                                                          // far: two triangles, the wide one beyond the edge that a building throws at this height of the sun, so none is missed
+    float r = uShadowSpin.w * ((i & 1) == 0 ? 1.0 : 0.4), t = texelFetch(uShadowZ, ivec3(clamp(ivec2((f.xy + q * r / fS) * uShadowRes), ivec2(0), ivec2(uShadowRes) - 1), int(fMap)), 0).r, e = (f.z - t) * fRange;
+    if (t < zf && r < 3.0 * tanS * e) H.zw += vec2(e, 1.0); q = mat2(0.5, 0.8660254, -0.8660254, 0.5) * q;
   }
-  if (H.y > 0.5) {
-    float R = max(tanS * H.x / H.y, 1.5 * texel), z = c.z - bias / range, sum = 0.0; int m = n < 1.5 ? 16 : n < 3.5 || R > 10.0 * texel ? 12 : 6; float k = 1.0 / (float(m) * n); R /= S; q = q0;
-    for (int i = m - 1; i >= 0; i--) {
-      if (H.y > full && i < m - 4 && sum <= 0.0) return 0.0;
-      vec2 o = q * R * sqrt((float(i) * n + off) * k); sum += texture(uShadowMap, vec4(c.xy + o, map, z + dot(o, g))); if (H.w > 0.5) sum += 1.0 - texture(uShadowMap, vec4(c.xy + o, map, zf)); q = T * q;
-    }
-    dark += 1.0 - min(sum / float(m), 1.0);
+  if (H.y + H.w < 0.5) return 1.0;
+  float D = H.w > 0.5 ? H.z / H.w : 0.0, Rn = H.y > 0.5 ? max(tanS * H.x / H.y, 1.5 * texel) : 0.0, Rf = D > 0.0 ? max(tanS * D, 1.5 * fTexel) : 0.0, z = c.z - bias / range, sum = 0.0;
+  int m = n < 1.5 ? 16 : n > 3.5 && Rf > 30.0 * texel ? max(int(96.0 / n), 6) : n < 3.5 || max(Rn, Rf) > 10.0 * texel ? 12 : 6; float k = 1.0 / (float(m) * n); q = q0;   // (the edge of a building is wide and lies on smooth paint: there every grain shows)
+  for (int i = m - 1; i >= 0; i--) {
+    float l = sqrt((float(i) * n + uShadowSoft.z + 0.5) * k), t = 1.0; vec2 u = q * l; q = T * q;
+    if (Rf > 0.0) t = texture(uShadowMap, vec4(f.xy + u * Rf / fS, fMap, min(zf, f.z - 0.67 * l * D / fRange)));   // (the further from the middle, the further away a thing must be to stand there in front of the sun: not the ground below the line to a low sun)
+    if (Rn > 0.0 && t > 0.0) { vec2 o = u * Rn / S; float b = texture(uShadowMap, vec4(c.xy + o, map, z + dot(o, g))); if (!cut && Rf > 0.0) b = min(b + 1.0 - texture(uShadowMap, vec4(c.xy + o, map, zf)), 1.0); t *= b; }
+    sum += t;
   }
-  return max(1.0 - dark, 0.0);
+  return sum / float(m);
 }
 #else
 float sampleCascade(float map, mat4 M, vec3 wp, float radius, float bias){

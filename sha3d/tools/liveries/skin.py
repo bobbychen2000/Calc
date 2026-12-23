@@ -33,7 +33,7 @@ W, H = 4096, 2048
 S_M, Z0, Z1 = 75.0, 3.0, 33.0
 D_R, D_G, D_GW, D_A, D_T = 0.10, 0.10, 0.20, 0.05, 0.04
 DECK = dict(x=0, y=1536, w=2816, h=192, s0=4.2, k=110.0)             # k texels per metre; the lowest edge y0 comes from the layout
-SIGN = dict(x=2816, y=1536, w=512, h=416, k=88.0)
+SIGN = dict(x=2816, y=1536, w=512, h=416, k=84.0)
 ENG = dict(x=3328, y=1536, w=768, h=256, len=9.0)
 FIN = dict(x=3328, y=1792, w=384, h=256); STAB = dict(x=3712, y=1792, w=384, h=256)
 OCC = dict(x=0, y=1920, w=512, h=128)

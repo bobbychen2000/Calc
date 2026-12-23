@@ -111,7 +111,7 @@ export async function decodeModel(buf, stretch = null) {
   if (legs) legDoors(head.key, { pos, extra, idx: idxIn });
   // moving parts (js/aircraft/rig.js): found on the unstretched mesh like the legs, hinges and axles on the drawn one; the part number goes into extra.x
   const found = hasRig(head.key) ? findParts(head.key, { pos, zone: zq, extra, nv, idx: idxIn, low: head.dims.low }) : null;
-  if (stretch) applyStretch(pos, zq, nv, stretch, dims);
+  if (stretch) applyStretch(pos, zq, nv, stretch, dims, nrm);
   const gear = legs ? gearPivots(pos, zq, extra, nv, legs, idxIn) : null, rig = buildRig(found, { pos, extra, nv, idx: idxIn, uv, stretch });
   if (gear) ({ pos, nrm, uv, extra, zone: zq, nv } = ownCorners({ pos, nrm, uv, extra, zone: zq, idx: idxIn, nv }));
   const col = new Float32Array(nv * 4);

@@ -91,6 +91,48 @@ export function nacelle77w(pos, zone, nv) {
   return odd;
 }
 
+// ---- the tail of the 777 (models b77w and b772, the same mesh): fin, rudder and tailplane of the imported model stand 0.4 to 1.1 m too far forward. Moved to the outline of the real aircraft like the engine: metres,
+// s aft of the nose of a 777-300ER, Y above the middle of the body, Z from the plane of symmetry. Fin, rudder hinge and fillet forked from sfo3d@7a9c38a0 tools/models/hero_777.py (fin_edges, FILLET, RUDDER_REAL, FIN_TIP): the
+// maker's airport-planning drawing (D6-58329-2 section 2.2.2) and fitted photographs; three photographs of the airline's own aircraft (Commons 83957670, 83940975, 193608724) agree within 0.25 m. Tailplane and the hinge of the
+// elevator: plan view of the same section; the tips on the same photographs within 0.2 m. Paint and skin go along: the texture coordinates stay with the vertices.
+export const TAIL_77W = { le: (Y) => 62.30 + 0.975 * (Y - 4), te: (Y) => 69.70 + 0.394 * (Y - 4), hinge: (Y) => 67.426 + 0.5711 * (Y - 4.032), top: 12.80, rudTop: 12.41, tab: { Y: 5.67, share: 0.843 }, stabLe: (Z) => 62.74 + 0.81 * Z, stabTe: (Z) => 69.863 + 0.3717 * Z, stabHinge: (Z) => 67.707 + 0.5133 * Z, semi: 10.77,
+  fillet: [[0, 0.54], [0.03, 0.46], [0.06, 0.40], [0.10, 0.33], [0.15, 0.27], [0.20, 0.20], [0.30, 0.12], [0.40, 0.08], [0.50, 0.055], [0.70, 0.035], [1.0, 0.015], [1.3, 0]] };   // tab: upper end of the rudder's tab, its hinge as a share of the chord; fillet: height above the crown, how far the edge runs ahead of the straight one
+const T77 = [{ L: 74.3687, k: 1.00689, dx: 0, dy: 0, ds: 0 }, { L: 64.4303, k: 1.01099, dx: 9.9384, dy: 0.0391, ds: 10.13 }];   // the two files: length by which they are known, units per metre, their tail against that of the first (units), stations against the 777-300ER (m)
+const FOOT = [[-61.396, 3.211, 0.214, 61.60, 3.36, 0.214], [-62.226, 3.203, 0.481, 62.48, 3.36, 0.481], [-59.524, 3.017, 0.506, 61.19, 2.93, 0.22], [-58.594, 3.054, 0.208, 61.05, 2.955, 0.10]];   // where the fin meets the crown [x, y, z of the file -> s, Y, z]: foot of the leading edge, its side, the ramp ahead of them (2.8 m long there, now the length of the fillet)
+const PODS = [[3.655, -68.757], [4.364, -69.036], [5.067, -69.317]], POD_Y = [4.25, 4.83, 5.43];       // fairings over the hinge of the tab [middle in the file], their height on the photographs, where they are 0.45 m long and 0.17 m high and stand out by some 8 cm
+const ROOTS = [[-66.555, 2.563, 0.172], [-64.276, 1.188, 1.919], [-64.978, 1.277, 1.770], [-64.995, 1.066, 1.766], [-66.374, 1.379, 1.476], [-66.397, 1.080, 1.471], [-68.490, 1.423, 1.028], [-68.506, 1.212, 1.025], [-70.088, 1.384, 0.691]];   // corners of rudder and tailplane beside corners of the body (the first one: of the fin)
+const share = (s, a, h, b, A, H, B) => (s < h ? A + (s - a) / (h - a) * (H - A) : s <= b + 0.02 ? H + (s - h) / (b - h) * (B - H) : B + (s - b) * 0.35);   // edge, hinge, edge there -> here; what trails behind (static dischargers, half a metre long in the file) gets a third of its length
+/** the leading edge of the file's fin is a flat strip: half its width at height Y (m), and its station, a little behind the true edge; the round nose of the close-up detail (detail_small.js finNose) reaches as far ahead of it */
+export const stripW = (Y) => Math.max(0.08, 0.214 - 0.0139 * (Y - 3.36)), stripLe = (Y) => TAIL_77W.le(Y) + 0.3 * stripW(Y);
+/** a point (x, y) of the file's fin -> where it belongs, in units of the drawn 777-300ER */
+export function finAt(x, y) {
+  const K = ENG_77W.k, T = TAIL_77W, Y0 = (y > 3.11 ? 3.11 + (y - 3.11) * 1.0567 : y) / K, at = (Y) => share(-x, 61.396 + 0.95854 * (y - 3.211), 66.555 + 0.55724 * (y - 2.563), 69.134 + 0.38679 * (y - 2.342), stripLe(Y), T.hinge(Y), T.te(Y));
+  const u = Math.min(1, Math.max(0, Y0 - 3.2)), Y = Y0 - (1 - u * u * (3 - 2 * u)) * (0.09 * (at(Y0) + x / K) + 0.03); return [-at(Y) * K, Y * K];   // (the crown falls towards the rear: the foot goes down with it)
+}
+/** a point of the file's tailplane (z: starboard) -> where it belongs; its root stays inside the body, which is narrower there; its tip comes down by 0.23 m to 2.35 m above the axis (section 2.3.2: 2.38; the photographs: 2.2) */
+export function stabAt(x, y, z) {
+  const K = ENG_77W.k, T = TAIL_77W, a = Math.abs(z), Z = a < 1.919 ? a / K - 0.14 : 1.766 + (a - 1.919) * 1.02566, s = share(-x, 64.276 + 0.76942 * (a - 1.919), 68.498 + 0.47839 * (a - 1.0265), 70.088 + 0.3823 * (a - 0.691), T.stabLe(Z), T.stabHinge(Z), T.stabTe(Z)); return [-s * K, y - 0.026 * Math.max(0, a - 1.919), Math.sign(z) * Z * K];
+}
+/** first and last point of a hinge of the drawn 777-300ER, in units: [rudder, elevator (starboard)] */
+export const HINGES_77W = { rud: [2.5, TAIL_77W.rudTop].map(Y => [-TAIL_77W.hinge(Y) * ENG_77W.k, Y * ENG_77W.k, 0]), elev: [[-68.498, 1.3175, 1.0265], [-72.769, 2.479, 9.955]].map(p => stabAt(...p)) };
+/** is the fin of this file (or of these points) in its place already? The file of the first model is 12.36 units high, a fin that is right 12.89 */
+export function finRight(pos, zone, nv, L) { const Q = T77.find(q => Math.abs(q.L - L) < 0.01); if (!Q) return false; let top = 0; for (let i = 0; i < nv; i++) if (zone[i] === 1 && pos[i * 3 + 1] > top) top = pos[i * 3 + 1]; return top - Q.dy > 12.7 * (Q.k / ENG_77W.k); }
+/** moves fin, rudder and tailplane of a 777. A second call, or a file in which they are right, changes nothing: a corner is moved only from the place it has in the old file. -> { fin, stab }: corners moved; right: the fin has its height, nothing may stretch it any more; null: another type */
+export function tail77w(pos, zone, nv, L, nrm = null) {
+  const Q = T77.find(q => Math.abs(q.L - L) < 0.01); if (!Q) return null; const f = Q.k / ENG_77W.k, near = (p, x, y, a) => Math.abs(p[0] - x) < 0.012 && Math.abs(p[1] - y) < 0.012 && Math.abs(p[2] - a) < 0.012; let has = [0, 0], fin = 0, stab = 0;
+  for (let i = 0; i < nv; i++) { const x = pos[i * 3] - Q.dx; if (x > -69 || zone[i] > 1) continue; const y = pos[i * 3 + 1] - Q.dy, a = Math.abs(pos[i * 3 + 2]); if (zone[i] === 1 && near([-69.809, 11.988, 0.087], x, y, a)) has[0]++; if (zone[i] === 0 && near([-73.880, 2.598, 10.610], x, y, a)) has[1]++; }
+  const put = (i, x, y, z) => { pos[i * 3] = (x + Q.ds * ENG_77W.k) * f; pos[i * 3 + 1] = (y + (Q.dy ? 0.027 : 0)) * f; pos[i * 3 + 2] = z; };
+  if (has[0] || has[1]) for (let i = 0; i < nv; i++) {
+    const g = zone[i], x = pos[i * 3] - Q.dx, y = pos[i * 3 + 1] - Q.dy, z = pos[i * 3 + 2], a = Math.abs(z); if (x > -58 || g > 1) continue;
+    if (has[0] && (g === 1 || (a < 0.52 && near(ROOTS[0], x, y, a)))) {
+      const n = g === 1 && a < 0.16 ? PODS.findIndex(p => Math.abs(y - p[0]) < 0.15 && Math.abs(x - p[1]) < 0.26 && a > 0.015) : -1, K = ENG_77W.k; fin++;
+      if (n >= 0) { const Y = POD_Y[n], T = TAIL_77W; put(i, x - PODS[n][1] - K * (T.le(Y) + T.tab.share * (T.te(Y) - T.le(Y))), (y - PODS[n][0]) * 0.65 + K * Y, Math.sign(z) * (0.05 + 1.1 * (a - 0.02))); } else put(i, ...finAt(x, y), z);
+    } else if (has[0] && a < 0.52 && y > 3) { const j = FOOT.findIndex(p => near(p, x, y, a)), q = FOOT[j]; if (q) { fin++; put(i, -q[3] * ENG_77W.k, q[4] * ENG_77W.k, Math.sign(z) * q[5]); if (nrm && nrm[i * 3 + 1] > 0.9) nrm.set([[0.30, 0.25, 0.92], [0.02, 0, 1], [0.30, 0.25, 0.92], [0.45, 0.55, 0.70]][j].map((v, k) => (k === 2 ? v * Math.sign(z) : v)), i * 3); } }   // (the ramp looked up; what is left of it looks to the side like the fin above)
+    else if (has[1] && g === 0 && (a > 3 || ROOTS.some((p, j) => j && near(p, x, y, a)))) { stab++; put(i, ...stabAt(x, y, z)); }
+  }
+  return { fin, stab, right: fin > 0 || finRight(pos, zone, nv, L), top: TAIL_77W.top * Q.k + (Q.dy ? 0.027 : 0) * f };
+}
+
 // the 777-200 model (known here by its length): the trailing edge of its wing root ends 0.3 m behind the aft plug, where the skin of the fuselage reaches to R - 0.10
 const ROOT_AFT = { L: 64.4303 };
 // The main legs of the 737-800 model (known by its length L) go up with the oleos (gearUp), which pushed the end of the side brace through the skin of the wing root and the head of the leg into the
@@ -99,9 +141,17 @@ const LEGS_737 = { L: 39.420654, leg: -1.264, brace: -1.15 };
 // The files of the 777-300ER and the 777-200 count pieces of the wing as gear: the inboard slat, and the spoiler panels. Lifted with the oleos they stood 0.18 to 0.27 m above the wing. (The panels of the -300ER are put
 // back by rig.js buildRig, which needs them where gearUp puts them.) Raw coordinates, z from the centreline
 const onWing777 = (L, x, y, z) => (Math.abs(L - 74.3687) < 0.01 ? z > 3.9 && x > -32 : Math.abs(L - 64.4303) < 0.01 && (z > 3.9 && x > -27 || z > 6.5 || z > 3.2 && y > -1.3 && x < -32));
-export function applyStretch(pos, zone, nv, st, dims) {
+/** what is left to do of the fit's fin height (st.fin) for a fin that has its true height: nothing (null); but the 777-9's stands 1 m higher than that of the others and gets the difference */
+const taller = (Fn) => { const k = Fn ? Fn.k / 1.0567 : 1; return k > 1.05 ? { ...Fn, k } : null; };
+/** a point of the drawn 777-300ER [x, y, z] on the shorter and longer types made of the same model (st: their stretch with its two plugs): the wing goes with the one ahead of it, the tail with both, as in applyStretch */
+export function plugged77w([x, y, z], st) {
+  const F = st && taller(st.fin); if (F && x < F.xF && y > F.yF) y = F.yF + (y - F.yF) * F.k;
+  return st && st.cut1 != null ? [x + plugShift(x, st.cut1, st.d1) + (Math.abs(z) > 3.97 && x > -59.5 ? 0 : plugShift(x, st.cut2, st.d2, st.bl2 || 0)), y, z] : [x, y, z];
+}
+/** nrm (if given): the normals, for the few corners that look another way afterwards */
+export function applyStretch(pos, zone, nv, st, dims, nrm = null) {
   if (zone && Math.abs(dims.L - ENG_77W.L) < 0.01) nacelle77w(pos, zone, nv);
-  const W = st.wing, Fn = st.fin, legs737 = Math.abs(dims.L - LEGS_737.L) < 0.01, L0 = dims.L;
+  const tail = zone && tail77w(pos, zone, nv, dims.L, nrm), W = st.wing, Fn = tail && tail.right ? taller(st.fin) : st.fin, legs737 = Math.abs(dims.L - LEGS_737.L) < 0.01, L0 = dims.L; if (tail && tail.right) dims.H = tail.top;
   if (st.tipCut) {                    // fold the model's own tip device onto the wing tip (a procedural one replaces it)
     const { z0, y0, zTo, yTo } = st.tipCut;
     for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) > z0 && pos[i * 3 + 1] > y0) { pos[i * 3 + 1] = yTo; pos[i * 3 + 2] = Math.sign(z) * Math.min(Math.abs(z), zTo); } }

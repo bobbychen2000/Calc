@@ -48,9 +48,10 @@ Measured on photographs of the airline's own 777-300ER (Wikimedia Commons page i
 |---|---|
 | five doors a side, their dark frames, handle, small window on the aft side | measured |
 | rows of windows: 3 + 3 + 3, 12 + 4 + 3, 18, 17, on a pitch of 21 inches, with closed places between | counted and measured on the starboard side; port seen to be the same as far as the wing |
-| titles, swallow, alliance mark | places as in the livery (`docs/phase4/liveries_EAST.md`): titles within 0.1 m of it, the swallow within 0.25 m, its blue tip on the trailing edge as measured; drawn by us |
+| titles, swallow, alliance mark | places as in the livery (`docs/phase4/liveries_EAST.md`): titles within 0.1 m of it; the swallow measured anew on three photographs brought on the true outline of the fin (4.73 m high, beak on the leading edge, blue tip on the trailing edge), the livery's within 0.15 m of it; drawn by us |
 | two cargo doors, static ports with the corners of their field, probes, vents of the nose, radome joint, the joint behind the cockpit, three of the laps along the body, inlet in the wing-body fairing | measured, within about 0.1 m |
 | joints of the cowl 0.55, 1.66 and 3.60 m behind the lip | measured |
+| rudder: its tab with the slit at the upper end, two seams, the joints at the top | measured on 83957670 and 193608724; the seam of the rudder lies on its hinge (`moving_parts.md`, "The tail of the 777") |
 | every other joint, hatch, drain, the plates of the underside, tank hatches, spars, all stains | `inf`: placed where such an aircraft has them |
 | small print beside doors and hatches | rows of strokes the size of letters; it says nothing |
 | greys of wing and cowl, bare metal | `inf`, set by eye against the photographs |

@@ -171,7 +171,12 @@ export class Renderer {
   // --- cascaded shadows ---
   computeCascades(C, splits) {
     const L = this.light.sunDir; const res = this.shadowRes; const out = [];
-    if (C.shadowFocus) return C.shadowFocus.map((s, i) => this.cascadeAt(s.c, s.r, res, L, 1e6));
+    if (C.shadowFocus) {
+      const F = C.shadowFocus, o = F.map(s => this.cascadeAt(s.c, s.r, res, L, 1e6)), [a, b] = F, far = this.farThings(), top = Math.max(far, a.r + 10);
+      // soft shadows: map 0 ends `top` metres towards the sun, so that a terminal cannot hide what stands between it and the subject; the shader asks map 1 for what lies beyond (js/shaders/common.js)
+      if (this.softSun && v3.dist(a.c, b.c) + a.r < b.r && 1.5 * o[1].texel < 2 * SR * far) { o[0] = this.cascadeAt(a.c, a.r, res, L, 1e6, top); o[0].cut = (o[1].top - v3.dot(a.c, L) - top + v3.dot(b.c, L)) / o[1].range; }
+      return o;
+    }
     let prev = C.near;
     const tanY = Math.tan(C.fov / 2), tanX = tanY * C.aspect;
     const right = v3.norm(v3.cross(C.dir, C.up)), upv = v3.cross(right, C.dir);
@@ -188,8 +193,10 @@ export class Renderer {
     }
     return out;
   }
-  /** the shadow map of a sphere (centre c, radius r), snapped to its own texels */
-  cascadeAt(c, r, res, L, far) {
+  /** from how many metres on a thing is "far" for the soft shadows: beyond the next stand when the sun is low, 40 m by day */
+  farThings() { return clamp(0.3 * 12 / Math.max(this.light.sunDir[1], 0.01), 40, 100); }
+  /** the shadow map of a sphere (centre c, radius r), snapped to its own texels; top: how far it reaches towards the sun */
+  cascadeAt(c, r, res, L, far, top = Math.max(r, 3000) + 1500) {
       // light basis
       const lz = L; const lx = v3.norm(v3.cross([0, 1, 0.001], lz)); const ly = v3.cross(lz, lx);
       const texel = 2 * r / res;
@@ -198,8 +205,8 @@ export class Renderer {
       cx = Math.floor(cx / texel) * texel; cy = Math.floor(cy / texel) * texel;
       const depthR = Math.max(r, 3000);
       const view = new Float32Array([lx[0], ly[0], lz[0], 0, lx[1], ly[1], lz[1], 0, lx[2], ly[2], lz[2], 0, -cx, -cy, -cz, 1]);
-      const proj = m4.ortho(-r, r, -r, r, -depthR - 1500, depthR);
-      return { vp: m4.mul(proj, view), texel, far, range: 2 * depthR + 1500 };
+      const proj = m4.ortho(-r, r, -r, r, -top, depthR);
+      return { vp: m4.mul(proj, view), texel, far, top, range: top + depthR };
   }
 
   drawItems(items, passName, vp, camPos, planes, filter) {
@@ -244,7 +251,7 @@ export class Renderer {
     const q = this.film && this.film.frame, sub = q ? [q.i, q.n] : [0, 1];   // (film: which sub-frame of how many; all of them together make one pattern of samples)
     this.frameUniforms.shadow = {
       uShadowMap: this.shadowMaps, uShadowZ: this.shadowMaps,
-      uShadowMat0: cas[0].vp, uShadowMat1: cas[1].vp, uShadowMat2: cas[2].vp, uShadowSplits: splits, uShadowTexel: cas.map(c => c.texel), uShadowRes: this.shadowRes, uShadowRange: cas.map(c => c.range), uShadowSoft: [this.softSun ? SR : 0, camIn.seed || 0, sub[0], sub[1]], uShadowSpin: [Math.cos(sub[1] * GOLDEN), Math.sin(sub[1] * GOLDEN), -sub[0] * GOLDEN, 0],
+      uShadowMat0: cas[0].vp, uShadowMat1: cas[1].vp, uShadowMat2: cas[2].vp, uShadowSplits: splits, uShadowTexel: cas.map(c => c.texel), uShadowRes: this.shadowRes, uShadowRange: cas.map(c => c.range), uShadowSoft: [this.softSun ? SR : 0, camIn.seed || 0, sub[0], sub[1]], uShadowSpin: [Math.cos(sub[1] * GOLDEN), Math.sin(sub[1] * GOLDEN), -sub[0] * GOLDEN, 2 * SR * clamp(12 / Math.max(this.light.sunDir[1], 0.01), 40, 500)], uShadowCut: cas[0].cut || 0,
     };
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); this.cull = true;

@@ -104,9 +104,9 @@ void skWing(inout Skin S, vec3 p, vec3 n, vec3 gx, vec3 gy){
   float k = 1.0 - smoothstep(0.03, 0.10, hi), kl = 1.0 - smoothstep(0.12, 0.40, hi); S.bump = vec3((vnoise(vec2(x * 2.4, z * 1.5)) - 0.5) * 0.010 * kl + cos(fract(x / 0.21) * 6.2832) * 0.0016 * k, (vnoise(vec2(x * 1.1 + 9.0, z * 1.9)) - 0.5) * 0.010 * kl, 0.0);
 }
 void skTail(inout Skin S, vec3 p, vec3 gx, vec3 gy, bool fin){
-  float x = -p.x, b = fin ? p.y : abs(p.z), le = fin ? 61.20 + 0.907 * (b - 3.0) : 62.80 + 0.769 * b, te = fin ? 69.376 + 0.3676 * (b - 3.0) : 69.83 + 0.382 * b, u = (x - le) / (te - le), sg = fin ? 1.0 : (p.z < 0.0 ? -1.0 : 1.0);
-  vec2 db = fin ? vec2(gx.y, gy.y) : sg * vec2(gx.z, gy.z), dx = -vec2(gx.x, gy.x), dv = db / (fin ? 9.5 : 9.95), du = (dx - (fin ? 0.907 + u * (0.3676 - 0.907) : 0.769 + u * (0.382 - 0.769)) * db) / (te - le); float fb = length(db), fx = length(dx), lo = 0.4 * min(fb, fx) + 1e-4, hi = max(fb, fx);
-  vec4 t = skTex(vec2((fin ? 3328.0 : 3712.0) + clamp(u * 384.0, 0.75, 383.25), 1792.0 + clamp((b - (fin ? 2.9 : 0.8)) / (fin ? 9.5 : 9.95) * 256.0, 0.75, 255.25)), vec2(du.x * 384.0, dv.x * 256.0), vec2(du.y * 384.0, dv.y * 256.0));
+  float x = -p.x, b = fin ? p.y : abs(p.z), le = fin ? 61.727 + 0.975 * (b - 3.0) : 63.172 + 0.81 * b, te = fin ? 69.775 + 0.394 * (b - 3.0) : 70.344 + 0.3717 * b, u = (x - le) / (te - le), sg = fin ? 1.0 : (p.z < 0.0 ? -1.0 : 1.0);
+  vec2 db = fin ? vec2(gx.y, gy.y) : sg * vec2(gx.z, gy.z), dx = -vec2(gx.x, gy.x), dv = db / (fin ? 10.45 : 10.1), du = (dx - (fin ? 0.975 - u * 0.581 : 0.81 - u * 0.4383) * db) / (te - le); float fb = length(db), fx = length(dx), lo = 0.4 * min(fb, fx) + 1e-4, hi = max(fb, fx);
+  vec4 t = skTex(vec2((fin ? 3328.0 : 3712.0) + clamp(u * 384.0, 0.75, 383.25), 1792.0 + clamp((b - (fin ? 2.5 : 0.8)) / (fin ? 10.45 : 10.1) * 256.0, 0.75, 255.25)), vec2(du.x * 384.0, dv.x * 256.0), vec2(du.y * 384.0, dv.y * 256.0));
   S.px = hi; skJoint(S, t.r, lo, hi); S.mark = skIn(t.a, 0.1, lo); S.dirt = t.b;
   if (fin) {
     float al = skIn(t.g, 0.4, lo); S.metal = 0.86 * al; S.rough = mix(S.rough, 0.30, al); S.coatK = 1.0 - al;

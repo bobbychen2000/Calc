@@ -10,7 +10,7 @@ export function readModel(key, icao = null) {
   for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q.pmin[k] + pq[i * 3 + k] * q.pscale[k]; nrm[i * 3 + k] = nq[i * 4 + k] / 127; } for (let k = 0; k < 2; k++) uv[i * 2 + k] = q.umin[k] + uq[i * 2 + k] * q.uscale[k]; }
   const idx = new Uint32Array(head.idxType === 'u16' ? new Uint16Array(buf, B + o.idx, head.ni) : new Uint32Array(buf, B + o.idx, head.ni)); const triMat = new Int16Array(idx.length / 3);
   for (const d of head.draws) for (let t = d.first / 3; t < (d.first + d.count) / 3; t++) triMat[t] = d.mat;
-  const dims = { ...head.dims }; const raw0 = pos.slice(); let T = null; if (icao) { const M = typeForIcao(icao); seatType(M.t, M.m); T = TYPES[M.t]; const st = stretchFor(M.t, M.m); if (st) applyStretch(pos, zone, nv, st, dims); }
+  const dims = { ...head.dims }; const raw0 = pos.slice(); let T = null; if (icao) { const M = typeForIcao(icao); seatType(M.t, M.m); T = TYPES[M.t]; const st = stretchFor(M.t, M.m); if (st) applyStretch(pos, zone, nv, st, dims, nrm); }
   return { key, head, dims, nv, pos, raw: raw0, nrm, uv, zone, idx, triMat, T };
 }
 /** connected pieces of the triangles after welding the vertices at `tol` (model units): [{ tris: [..], mats, zones, n, bb }] biggest first */
