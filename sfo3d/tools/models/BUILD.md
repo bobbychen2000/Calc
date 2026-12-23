@@ -25,7 +25,7 @@ Not in this list, because nothing is written for them: flight decks (`js/aircraf
 slats and spoilers (`js/aircraft/highlift.js`) are cut and built when the model is loaded.
 
 **Liveries** are painted on the finished models, after step 7: `python3 tools/liveries/build.py UAL UAL-X UAL-G`, then `python3 tools/models/hero_777.py --livery` (the
-777-300ER at 4096 px). Never `atlas.py b77w`, `atlas.py b788` or `build.py --models b788` alone: they write the coarse versions back.
+777-300ER at 4096 px), then `python3 tools/liveries/test_tips.py` (blue wing tips only on winglets; must say "all right"). Never `atlas.py b77w`, `atlas.py b788` or `build.py --models b788` alone: they write the coarse versions back.
 
 **The other models** (`python3 tools/liveries/atlas.py KEY`, 10 to 40 s each) need no new build. Tried on 22 Dec 2026: shape and texture layout come out as
 committed; up to 0.7 % of the texels of the neutral skin differ, because detail pictures of some sources are not in `refs/cache/src`, and `b772` stops for the same reason

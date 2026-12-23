@@ -137,10 +137,10 @@ def _united(c, express=False):
     # tail: halftone from United Blue to Sky Blue, the globe, bare leading edge (united_globe.py: measured on N22995, 24 Oct 2026)
     if c.fin is not None: united_globe_art.blue_tail(c, UA, le=(own or B787)['le'])
     c.engines(UA['united'])
-    # "engines and wingtips ... United Blue" (release of 24 Apr 2019) are the winglets: the 787's raked tips are left in the wing's
-    # own colour (photographs of three 787-9s seen by the arrival session: two in this livery, N29978 and one unread, and N24988 in a
-    # special scheme; N22995 at SFO, 24 Oct 2026, Commons)
-    if b787: c.bare_tips()
+    # "engines and wingtips ... United Blue" (release of 24 Apr 2019) are the winglets: a wing without one is left in its own
+    # colour to the tip. Photographs in this livery: 787-9 (N22995 at SFO, 24 Oct 2026, Commons; N29978 and one unread; N24988 in a
+    # special scheme), 777-300ER (N2749U and one unread). Inferred, no photograph: 777-200, 767-400ER. Test: test_tips.py
+    if b787 or c.key in ('b772', 'b77w') or c.type == 'b764': c.bare_tips()
     else: c.tips(UA['united'])
     c.hstab('#DADCDE')
     c.pylons('#E4E6E8')
