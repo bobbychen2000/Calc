@@ -46,6 +46,9 @@ LANDSIDE = [229, 252, 253, 254, 1112, 1150, 1151, 1152]          # roads of data
 PLAIN = [255, 256, 257, 1027, 1279]          # others there that cross the open asphalt of the yard: asphalt like the rest, no strips of the picture in it
 PADS = [(-1560, -920)]                      # stands inside a ring of road, laid with the same asphalt as the road (NAIP grey 181, roads 178, asphalt around 204 to 209): part of the strip
 FENCE_CORNERS = [(-1470.5, -970, 5)]          # s, t, radius: corners at junctions along a fence, nothing painted
+CORNERS = [          # s, t: corners at the junction east of the remote stands that are painted wider than a fillet; the outer points lie on the painted line, the others inside the road
+    [(-1493, -934.0), (-1490, -934.7), (-1485.5, -935), (-1481, -933.8), (-1477, -931.5), (-1474.5, -929.5), (-1473, -927), (-1472, -924.5), (-1467, -935), (-1478, -944), (-1491, -938)],
+    [(-1485.2, -947.2), (-1483.5, -949.0), (-1482, -953), (-1481.2, -957), (-1481.1, -960), (-1481.6, -962.8), (-1483.5, -965.5), (-1486, -968), (-1484, -973), (-1474, -963), (-1474, -957), (-1482, -946)]]
 ZIPPER_CORNERS = [(-1478, -930, 13), (-1446, -861, 8), (-1460.5, -858, 6)]          # s, t, radius: corners at junctions with zipper lines, elsewhere they are white
 FILLET, STEP = 9.0, 2.0
 
@@ -97,11 +100,11 @@ def main():
     for name, R in ROADS.items():
         q, e, seen, mv = edges(R, w); E[name] = dict(R=R, q=q, e=e, poly=Polygon(np.vstack([e['left'], e['right'][::-1]])).buffer(0)); L, T = LineString(e['left']), LineString(e['right']); wd = np.array([L.distance(Point(p)) for p in e['right']])
         print('%-34s %4.0f m, width %.1f m (%.1f to %.1f), line seen left %3.0f %% right %3.0f %%, median move %.2f m' % (name, STEP * (len(q) - 1), np.median(wd), *np.percentile(wd, (2, 98)), 100 * seen['left'], 100 * seen['right'], mv))
-    U0 = unary_union([r['poly'].buffer(.02, join_style=2) for r in E.values()]); net = U0.buffer(FILLET, quad_segs=24).buffer(-FILLET, quad_segs=24); lines = []; whole = unary_union([net] + [Polygon(h) for g in getattr(net, 'geoms', [net]) for h in g.interiors if any(Polygon(h).contains(Point(p)) for p in PADS)]); strips = list(getattr(whole, 'geoms', [whole]))
+    U0 = unary_union([r['poly'].buffer(.02, join_style=2) for r in E.values()] + [Polygon(c).buffer(0) for c in CORNERS]); net = U0.buffer(FILLET, quad_segs=24).buffer(-FILLET, quad_segs=24); lines = []; whole = unary_union([net] + [Polygon(h) for g in getattr(net, 'geoms', [net]) for h in g.interiors if any(Polygon(h).contains(Point(p)) for p in PADS)]); strips = list(getattr(whole, 'geoms', [whole]))
     # painted edges: the outline of the whole, with the kind of line of the nearest edge measured (corners at junctions: white); nothing across an open end
     ends = unary_union([LineString([r['e']['left'][k], r['e']['right'][k]]).buffer(.6) for n, r in E.items() for k in (0, -1) if not any(o['poly'].buffer(-1).contains(Point(r['q'][k])) for m, o in E.items() if m != n)]); inside = lambda n: unary_union([r['poly'].buffer(.5) for m, r in E.items() if m != n]); left = net.boundary.difference(ends)
     runs = lambda e, k, v: [LineString(e[i]) for i in np.split(np.arange(len(e)), np.flatnonzero(np.diff((k == v).astype(int))) + 1) if len(i) > 1 and k[i[0]] == v]
-    kinds = {v: unary_union([l for r in E.values() for s in ('left', 'right') for l in runs(r['e'][s], painted(r['R'], s, r['e'][s]), v)]).buffer(.35) for v in 'yz-'}; kinds['z'] = unary_union([kinds['z']] + [Point(a, b).buffer(c) for a, b, c in ZIPPER_CORNERS]); left = left.difference(unary_union([kinds['-']] + [Point(a, b).buffer(c) for a, b, c in FENCE_CORNERS]).difference(kinds['z']))
+    kinds = {v: unary_union([l for r in E.values() for s in ('left', 'right') for l in runs(r['e'][s], painted(r['R'], s, r['e'][s]), v)]).buffer(.35) for v in 'yz-'}; kinds['z'] = unary_union([kinds['z']] + [Point(a, b).buffer(c) for a, b, c in ZIPPER_CORNERS]); left = left.difference(unary_union([kinds['-'].difference(unary_union([Polygon(c).buffer(.5) for c in CORNERS]))] + [Point(a, b).buffer(c) for a, b, c in FENCE_CORNERS]).difference(kinds['z']))
     for k in 'yz':
         g = left.intersection(kinds[k]); left = left.difference(kinds[k]); lines += [('edge' if k == 'w' else {'y': 'boundary', 'z': 'zipper'}[k], l) for l in parts(g) if l.length > 4]
     lines += [('edge', l) for l in parts(left) if l.length > 1.5]
