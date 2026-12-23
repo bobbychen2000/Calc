@@ -13,7 +13,8 @@
 // Axes: x forward from the nose, y up, z starboard. Real metres in here, model units (real / scale) in what comes out.
 // Pure arithmetic, no WebGL, the same result every time: tools/models/test_flightdeck.mjs runs the same code.
 import { FLIGHTDECK } from './flightdeck_table.js';
-import { makeNose, spline, at } from './flightdeck_nose.js';
+import { makeNose } from './flightdeck_nose.js';
+import { hullPieces, shapeNose } from './flightdeck_shape.js';
 
 const RAD = Math.PI / 180, RHO = 1.7;                                       // chart of the nose: (metres aft, angle * RHO metres)
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -132,35 +133,19 @@ function scatter(box, H, levels, size, far, inside) {
   return out;
 }
 
-// ---------------------------------------------------------------- the nose cone ahead of the cut
-// The old corners of the upper nose moved up onto the drawing's crown line (table: lift); normals follow the slope of the lift.
-function raiseNose(M, L, s) {
-  const pos = Float32Array.from(M.pos), nrm = Float32Array.from(M.nrm), X = L.x, n = X.length, M2 = spline(X, L.up);
-  const up = (x, y, z) => x <= 0 || x >= X[n - 1] ? 0 : Math.max(0, at(X, L.up, M2, x)) * smooth((L.th[1] - Math.atan2(Math.abs(z), y - L.y) / RAD) / (L.th[1] - L.th[0]));
-  for (let i = 0; i < M.nv; i++) {
-    const x = -pos[i * 3] * s, y = pos[i * 3 + 1] * s, z = pos[i * 3 + 2] * s; if (x > X[n - 1] || y < L.y) continue; const d = up(x, y, z); if (!d) continue; const e = 2e-3, k = (n, m) => (n - m) / (2 * e);
-    const gx = -k(up(x + e, y, z), up(x - e, y, z)), gy = k(up(x, y + e, z), up(x, y - e, z)), gz = k(up(x, y, z + e), up(x, y, z - e)), q = nrm[i * 3 + 1] / (1 + gy), m = unit([nrm[i * 3] - gx * q, q, nrm[i * 3 + 2] - gz * q]);
-    pos[i * 3 + 1] = (y + d) / s; nrm.set(m, i * 3);
-  }
-  return { pos, nrm };
-}
-
 // ---------------------------------------------------------------- the cut
 // mesh: { pos, nrm, uv, zone, idx, nv, draws: [{ mat, first, count }], mats } (as js/aircraft/highlift.js cutHighLift takes it). Returns null (no table row / no
 // skin found) or the arrays with the new corners appended (old corners keep their numbers), the new draw list (part: what the draw is) and deck = { glass, inside, box, notes }.
 // `room`: { flightdeckInside, DECK_MATS } of js/aircraft/flightdeck_inside.js; without it a plain dark box stands behind the glass.
 export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
-  const S = specOf(key, table); if (!S) return null; const s = S.scale, { uv, zone, idx, nv } = M, { pos, nrm } = S.lift ? raiseNose(M, S.lift, s) : M, nt = idx.length / 3, K = S.cut, notes = [], { nose } = S;
+  const S = specOf(key, table); if (!S) return null; const s = S.scale; if (S.line) M = shapeNose(M, S); const { pos, nrm, uv, zone, idx, nv } = M, nt = idx.length / 3, K = S.cut, notes = [], { nose } = S;
   const triMat = new Int32Array(nt); for (const d of M.draws) for (let t = d.first / 3; t < (d.first + d.count) / 3; t++) triMat[t] = d.mat;
   // --- the nose: triangles of the painted hull that reach into the box, in welded pieces; the largest piece is the skin
-  const own = []; for (let t = 0; t < nt; t++) { const a = idx[t * 3], z = zone[a]; if (z !== 0 && z !== 5) continue; const x = Math.max(pos[a * 3], pos[idx[t * 3 + 1] * 3], pos[idx[t * 3 + 2] * 3]) * s; if (x > -K.x1) own.push(t); }
-  const id = new Map(), up = [], root = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, weld = (i) => { const q = Math.round(pos[i * 3] * 2000) + ',' + Math.round(pos[i * 3 + 1] * 2000) + ',' + Math.round(pos[i * 3 + 2] * 2000); let j = id.get(q); if (j === undefined) { id.set(q, j = up.length); up.push(j); } return j; };
-  const w0 = own.map(t => { const a = root(weld(idx[t * 3])); for (let k = 1; k < 3; k++) up[root(weld(idx[t * 3 + k]))] = root(a); return a; }), piece = new Map();
-  own.forEach((t, i) => { const r = root(w0[i]); let p = piece.get(r); if (!p) piece.set(r, p = { t: [], b: [1e9, 1e9, -1e9, -1e9] }); p.t.push(t); for (let k = 0; k < 3; k++) { const j = idx[t * 3 + k] * 3; p.b[0] = Math.min(p.b[0], pos[j] * s); p.b[1] = Math.min(p.b[1], pos[j + 1] * s); p.b[2] = Math.max(p.b[2], pos[j] * s); p.b[3] = Math.max(p.b[3], pos[j + 1] * s); } });
-  const hull = [...piece.values()].sort((a, b) => b.t.length - a.t.length)[0]; if (!hull || hull.t.length < 200) return null;
+  const piece = hullPieces(M, s, K.x1);
+  const hull = piece[0]; if (!hull || hull.t.length < 200) return null;
   const gone = new Uint8Array(nt), atlas = M.mats.findIndex((m, i) => m.kind === 'paint' && m.tex === 0 && hull.t.some(t => triMat[t] === i));
   // loose parts of the old nose: posts, wipers, the dark lining, painted probes
-  for (const p of piece.values()) if (p !== hull && p.b[0] > -5.2 && p.b[2] < -0.9 && p.b[1] > -1.8 && p.b[3] < 2.2) for (const t of p.t) gone[t] = 1;
+  for (const p of piece) if (p !== hull && p.b[0] > -5.2 && p.b[2] < -0.9 && p.b[1] > -1.8 && p.b[3] < 2.2) for (const t of p.t) gone[t] = 1;
   // --- take the skin out along the planes x = -x0, x = -x1, y = y0
   const plane = [(p) => -p[0] - K.x0, (p) => p[0] + K.x1, (p) => p[1] - K.y], keep = [], old = [], rim = [[], [], []];
   const V = (i) => [pos[i * 3] * s, pos[i * 3 + 1] * s, pos[i * 3 + 2] * s, nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2], uv[i * 2], uv[i * 2 + 1]];
@@ -189,11 +174,13 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   const both = (fn) => { for (const g of [1, -1]) { const m = g > 0 ? (q) => q : (q) => ({ ...q, p: mirror(q.p), n: mirror(q.n) }); fn((M_, a, b, c) => (g > 0 ? face(M_, a, b, c) : face(M_, m(a), m(c), m(b)))); } };
   const strip = (put, mat, A, B) => { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; put(mat, A[i], B[i], B[j]); put(mat, A[i], B[j], A[j]); } };   // A inside, B outside, both counter-clockwise: faces out
   const line = (P, R, off, n = null) => R.map(e => { const q = P.at(e[0], e[1], off); return { p: q, n: n || P.normal(e[0], e[1]) }; });
+  // the rounded lip of the seal next to the glass: its normals lean towards the pane, so the lower and inner edge show the sky and the upper one the ground
+  const lip = (put, mat, P, A, a, B, b) => { const n = A.length, w = A.map((e, i) => { const p = A[(i + n - 1) % n], q = A[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; }), side = (R, off, t) => R.map((e, i) => ({ p: P.at(e[0], e[1], off), n: unit(along(P.normal(e[0], e[1]), [0, 1, 2].map(k => P.U[k] * w[i][0] + P.V[k] * w[i][1]), t)) })); strip(put, mat, side(A, a, 0.55), side(B, b, 1.3)); };
   const D = S.depth, clearRing = [], holes = [], plates = [], lineIn = [];
   S.sheets.forEach((P, i) => {
     const seal = S.seal[i], r0 = P.outline, rS = P.ring(seal.map(v => -v)); let edge = r0;
     both((put) => {
-      if (S.bevel) { const rB = P.ring(seal.map(v => S.bevel - v)); strip(put, SEAL, line(P, rB, -D * 0.5), line(P, r0, 0)); strip(put, BEVEL, line(P, rS, -D), line(P, rB, -D * 0.5)); }
+      if (S.bevel) { const rB = P.ring(seal.map(v => S.bevel - v)); strip(put, SEAL, line(P, rB, -D * 0.5), line(P, r0, 0)); lip(put, BEVEL, P, rS, -D, rB, -D * 0.5); }
       else strip(put, SEAL, line(P, rS, -D), line(P, r0, 0));
     });
     if (S.metal && !i) { const m = S.metal, a = P.ring(m.w, m.r), b = P.ring(m.w + m.joint, m.r.map(r => r + m.joint)); both((put) => { strip(put, PLATE, line(P, r0, 0), line(P, a, 0)); strip(put, JOINT, line(P, a, 0, P.n), line(P, b, 0, P.n)); }); edge = b; }
@@ -275,23 +262,33 @@ function segGrid(L) {
 }
 
 // The plates of panes 2 and 3 of the 777 as lines on the skin: [{ edge: points }, { area: polygon, mat }]. `ring0` = joint round the windshield's plate (metres, 3-D).
-// Their common edge starts at the windshield's plate above, runs over both panes, round the aft end and back below; a dark hairline divides the two plates.
+// Their common border starts at the windshield's plate above, runs over both panes, round the aft end and back below, with a dark joint along it. The joint between the two plates
+// follows pane 3's own plate: up its forward edge, `split` ahead of the pane, and round its upper forward corner into the border.
 function plateLines(S, ring0) {
-  const m = S.metal, [P1, P2, P3] = S.sheets, on = (p) => { const e = S.nose.chart(p); return S.Q(e.x, e.th); }, seg = (P, i, off, s0, s1, n) => Array.from({ length: n + 1 }, (_, k) => { const q = P.beside(i, s0 + (s1 - s0) * k / n, off); return P.at(q[0], q[1]); });
-  const [w2, w3] = m.side, q0 = P1.at(...P1.beside(1, 0.86, m.w + m.joint)), a0 = ring0.reduce((a, b) => (Math.hypot(...sub(b, q0)) < Math.hypot(...sub(a, q0)) ? b : a)), up = seg(P2, 1, w2[1], 0.12, 0.97, 9),
-    top = [...Array.from({ length: 7 }, (_, k) => mix(a0, up[0], k / 7)), ...up, ...seg(P3, 1, w3[1], 0.02, 0.80, 5)], aftE = seg(P3, 2, w3[2], 0.12, 0.88, 7), low = [...seg(P3, 3, w3[3], 0.14, 0.98, 8), ...seg(P2, 3, w2[3], 0.02, 1.3, 15)];
-  const round = (A, B) => { const a = A[A.length - 1], b = B[0], da = unit(sub(a, A[A.length - 2])), db = unit(sub(b, B[1])), g = Math.hypot(...sub(b, a)) * 0.36, out = []; for (let k = 1; k < 5; k++) { const t = k / 5, u = 1 - t, c1 = along(a, da, g), c2 = along(b, db, g); out.push([0, 1, 2].map(q => u * u * u * a[q] + 3 * u * u * t * c1[q] + 3 * u * t * t * c2[q] + t * t * t * b[q])); } return out; };
+  const m = S.metal, [P1, P2, P3] = S.sheets, on = (p) => { const e = S.nose.chart(p); return S.Q(e.x, e.th); }, put = (P, q) => P.at(q[0], q[1]), seg = (P, i, off, s0, s1, n) => Array.from({ length: n + 1 }, (_, k) => put(P, P.beside(i, s0 + (s1 - s0) * k / n, off)));
+  const [w2, w3] = m.side, q0 = P1.at(...P1.beside(1, 0.86, m.w + m.joint)), a0 = ring0.reduce((a, b) => (Math.hypot(...sub(b, q0)) < Math.hypot(...sub(a, q0)) ? b : a)), up = seg(P2, 1, w2[1], 0.12, 0.97, 18);
+  // pane 3's own plate in the plane of the pane: its forward edge from below the border upwards, then the round corner (a quarter of a superellipse would do as well: a Bezier), ending on its upper edge
+  const r = m.corner, L0 = P3.edges[0].L, L1 = P3.edges[1].L, A1 = P3.beside(0, 1, m.split), A2 = P3.beside(1, 0, w3[1]), d0 = unit([...sub2(P3.beside(0, 1, m.split), P3.beside(0, 0.9, m.split)), 0]), d1 = unit([...sub2(P3.beside(1, 0.1, w3[1]), P3.beside(1, 0, w3[1])), 0]);
+  const D = d0[0] * d1[1] - d0[1] * d1[0], t = ((A2[0] - A1[0]) * d1[1] - (A2[1] - A1[1]) * d1[0]) / D, X = [A1[0] + d0[0] * t, A1[1] + d0[1] * t], sA = 1 + (t - r) / L0, B = [X[0] - d0[0] * r, X[1] - d0[1] * r], sB = ((X[0] + d1[0] * r - A2[0]) * d1[0] + (X[1] + d1[1] * r - A2[1]) * d1[1]) / L1, E = P3.beside(1, sB, w3[1]);
+  const path = Array.from({ length: 27 }, (_, k) => P3.beside(0, -0.3 + (sA + 0.3) * k / 26, m.split)); for (let k = 1; k <= 8; k++) { const f = k / 8, u = 1 - f, c = 0.55; path.push([0, 1].map(q => u * u * u * B[q] + 3 * u * u * f * (B[q] + (X[q] - B[q]) * c) + 3 * u * f * f * (E[q] + (X[q] - E[q]) * c) + f * f * f * E[q])); }
+  const top = [...Array.from({ length: 10 }, (_, k) => mix(a0, up[0], k / 10)), ...up, ...seg(P3, 1, w3[1], sB, 0.80, 9)], aftE = seg(P3, 2, w3[2], 0.12, 0.88, 12), low = [...seg(P3, 3, w3[3], 0.14, 0.98, 14), ...seg(P2, 3, w2[3], 0.02, 1.3, 26)], T = on(put(P3, E));
+  const round = (A, B) => { const a = A[A.length - 1], b = B[0], da = unit(sub(a, A[A.length - 2])), db = unit(sub(b, B[1])), g = Math.hypot(...sub(b, a)) * 0.36, out = []; for (let k = 1; k < 8; k++) { const t = k / 8, u = 1 - t, c1 = along(a, da, g), c2 = along(b, db, g); out.push([0, 1, 2].map(q => u * u * u * a[q] + 3 * u * u * t * c1[q] + 3 * u * t * t * c2[q] + t * t * t * b[q])); } return out; };
   let L = [...top, ...round(top, aftE), ...aftE, ...round(aftE, low), ...low].map(on);
   L[0] = a0;                                 // above: a straight line to the windshield's joint, where the rounding of its corner begins; below: forward until the line meets that ring
   const R2 = ring0.map(p => P1.uv(p)), to = (p) => { const e = P1.uv(p); return polyDist(R2, e[0], e[1]); };
   L.reverse(); { let k = L.length >> 2; while (k > 1 && to(L[k - 1]) > 0) k--; let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const t = (lo + hi) / 2; if (to(mix(L[k], L[k - 1], t)) > 0) lo = t; else hi = t; } const c = mix(L[k], L[k - 1], lo), z = ring0.reduce((a, b) => (Math.hypot(...sub(b, c)) < Math.hypot(...sub(a, c)) ? b : a)); L = [z, ...L.slice(Math.hypot(...sub(L[k], z)) < 0.025 ? k + 1 : k)]; } L.reverse();
   const flat = (p) => { const e = S.nose.chart(p); return [e.x, e.th * RAD * RHO]; }, inner = [P1.at(...P1.beside(2, 0.05, 0)), P1.at(...P1.beside(2, 0.95, 0))];              // (the area closes under the windshield's own plate)
-  // the hairline: two lines side by side, their ends on the common edge
-  const sides = [-1, 1].map(g => { const A = seg(P3, 0, m.split + g * m.joint / 2, -0.3, 1.3, 32).map(on), F = A.map(flat); let G = L.map(flat); const ends = [];
-    for (let i = 0; i + 1 < A.length; i++) for (let k = 0; k + 1 < G.length; k++) { const a = F[i], b = F[i + 1], c = G[k], d = G[k + 1], D = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(D) < 1e-12) continue; const s = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / D, t = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / D; if (s < 0 || s >= 1 || t < 0 || t >= 1) continue; const p = mix(L[k], L[k + 1], t); ends.push([i, p]); L.splice(k + 1, 0, p); G = L.map(flat); break; }
-    if (ends.length < 2) return null; const [e, f] = [ends[0], ends[ends.length - 1]]; return [e[1], ...A.slice(e[0] + 2, f[0]), f[1]]; });
-  const out = [{ edge: L }]; if (sides[0] && sides[1]) out.push({ edge: sides[0] }, { edge: sides[1] }, { area: [...sides[0], ...sides[1].slice().reverse()], mat: 'joint' }); out.push({ area: [...L, ...inner], mat: 'plate' }); return out;
+  // the joint between the plates: two lines side by side from the border below to one corner of the border above
+  const sides = [1, -1].map(g => { const A = path.map((q, i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = i === path.length - 1 ? 0 : g * m.joint / 2; return on(put(P3, [q[0] + (b[1] - a[1]) / l * w, q[1] - (b[0] - a[0]) / l * w])); }), F = A.map(flat); A[A.length - 1] = T; let G = L.map(flat);
+    for (let i = 0; i + 1 < 20; i++) for (let k = L.length >> 1; k + 1 < G.length; k++) { const a = F[i], b = F[i + 1], c = G[k], d = G[k + 1], D = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(D) < 1e-12) continue; const s = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / D, t = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / D; if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
+      const p = mix(L[k], L[k + 1], t); L.splice(k + 1, 0, p); return [p, ...A.slice(i + 2)]; }
+    return null; });
+  // the joint round both: the border and a line beside it, together again at both ends on the windshield's joint
+  let i0 = 1, i1 = L.length - 2; while (to(L[i0]) < 0.015) i0++; while (to(L[i1]) < 0.015) i1--;
+  const rim = [L[i0 - 1]]; for (let i = i0; i <= i1; i++) { const p = L[i], e = unit(sub(L[i + 1], L[i - 1])), c = S.nose.chart(p); rim.push(on(along(p, cross(e, S.normal(c.x, c.th)), -m.joint))); } rim.push(L[i1 + 1]);
+  const out = [{ edge: L }, { edge: rim }, { area: [...L.slice(i0 - 1, i1 + 2), ...rim.slice(1, -1).reverse()], mat: 'joint' }]; if (sides[0] && sides[1]) out.push({ edge: sides[0] }, { edge: sides[1] }, { area: [...sides[0], ...sides[1].slice(0, -1).reverse()], mat: 'joint' }); out.push({ area: [...L, ...inner], mat: 'plate' }); return out;
 }
+const sub2 = (a, b) => [a[0] - b[0], a[1] - b[1]];
 
 // ---------------------------------------------------------------- wipers and probes
 function outfit(S, face, { ARM, METAL, SEAL }) {
@@ -303,8 +300,10 @@ function outfit(S, face, { ARM, METAL, SEAL }) {
   const disc = (m, c, r, h, r2 = r) => { const n = c.n, a = unit(cross(n, [0, 1, 0])), b = cross(n, a), q = (k, R, o) => { const t = k / 14 * 2 * Math.PI; return along(along(along(c.p, a, R * Math.cos(t)), b, R * Math.sin(t)), n, o); }; for (let k = 0; k < 14; k++) { quad(m, q(k, r, -0.01), q(k + 1, r, -0.01), q(k + 1, r2, h), q(k, r2, h)); const v = [along(c.p, n, h), q(k + 1, r2, h), q(k, r2, h)]; for (const g of [1, -1]) { const e = v.map(p => (g > 0 ? { p, n } : { p: mirror(p), n: mirror(n) })); if (g > 0) face(m, e[0], e[2], e[1]); else face(m, e[0], e[1], e[2]); } } };
   if (S.wiper) {
     const w = S.wiper, [a, b] = w.blade, B = Array.from({ length: 9 }, (_, i) => { const t = i / 8, q = mix(a, b, t); return on(...q, 0.014); }); bar(ARM, B, 0.010, 0.024); bar(ARM, B.map(q => ({ p: along(q.p, q.n, 0.016), n: q.n })), 0.016, 0.007);
-    const A = []; w.arm.forEach((q, i) => { if (i) { const e = w.arm[i - 1]; for (let k = 1; k < 4; k++) { const m = mix(e, q, k / 4); A.push(on(m[0], m[1], m[2], m[3])); } } A.push(on(...q)); }); bar(ARM, A, A.map((_, i) => 0.030 - 0.016 * i / A.length), A.map((_, i) => 0.020 - 0.008 * i / A.length));
-    const s0 = w.arm[0], sp = on(s0[0], s0[1], s0[2]); disc(ARM, sp, 0.026, 0.04, 0.020); const c = on(...w.clip, 0.035); bar(METAL, [{ p: along(c.p, unit(sub(B[8].p, B[0].p)), -0.03), n: c.n }, { p: along(c.p, unit(sub(B[8].p, B[0].p)), 0.03), n: c.n }], 0.020, 0.012);
+    const A = []; w.arm.forEach((q, i) => { if (i) { const e = w.arm[i - 1]; for (let k = 1; k < 4; k++) { const m = mix(e, q, k / 4); A.push(on(m[0], m[1], m[2], m[3])); } } A.push(on(...q)); });     // a flat tapered crank with a small oval end over the spindle, then a slim arm; `web`: the thin strut that leaves the three-cornered opening in the elbow of the 777's
+    bar(ARM, A, A.map((_, i) => (i < 4 ? 0.026 - 0.003 * i : 0.015 - 0.0006 * i)), A.map((_, i) => (i < 4 ? 0.013 : 0.010 - 0.0003 * i)));
+    if (w.web) { const e = w.arm[1], a = mix(e, w.arm[0], w.web[0]), b = mix(e, w.arm[2], w.web[1]); bar(ARM, [on(...a), on(...b)], [0.012, 0.008], [0.012, 0.009]); }
+    const s0 = w.arm[0], sp = on(s0[0], s0[1], s0[2], s0[3] - 0.004), dir = unit(sub(A[1].p, A[0].p)); for (const [k, r] of [[0.004, 0.015], [-0.006, 0.014]]) disc(ARM, { p: along(sp.p, dir, k), n: sp.n }, r, 0.012, r * 0.8); disc(ARM, on(s0[0], s0[1], s0[2]), 0.009, s0[3], 0.009); disc(METAL, { p: along(sp.p, sp.n, 0.012), n: sp.n }, 0.005, 0.003); const c = on(...w.clip, 0.035); bar(METAL, [{ p: along(c.p, unit(sub(B[8].p, B[0].p)), -0.03), n: c.n }, { p: along(c.p, unit(sub(B[8].p, B[0].p)), 0.03), n: c.n }], 0.020, 0.012);
   }
   for (const q of S.probes || []) {
     const h = S.nose.halfWidth(q.x, q.y), c = on(q.x, q.y, h), f = unit(sub([1, 0, 0], along([0, 0, 0], c.n, c.n[0])));      // f: forward along the skin
@@ -339,15 +338,25 @@ function insideOf(S, room, rings, notes) {
     const xa = X0 + 0.02, xb = -S.eye[0] - 0.66, ya = S.eye[1] - 0.5, yb = S.eye[1] - 0.33, g = []; for (let i = 0; i <= 5; i++) { const x = xa + (xb - xa) * i / 5, y = Math.min(ya + (yb - ya) * i / 5, nose.crown(x) - 0.12), h = nose.halfWidth(x, y, 0.05); g.push(add([-x, y, -h], n, 2), add([-x, y, h], n, 2)); if (i) { const k = g.length; idx.push(g[k - 4], g[k - 3], g[k - 2], g[k - 3], g[k - 1], g[k - 2]); } }
     const h = nose.halfWidth(xb, yb, 0.05), q = [[-xb, yb, -h], [-xb, yb, h], [-xb, S.floor, h], [-xb, S.floor, -h]].map(p => add(p, [-1, 0, 0], 3)); idx.push(q[0], q[1], q[2], q[0], q[2], q[3]);
   }
-  const inner = mat.length; screws(S, add, idx); const amb = skyShare(S, pos, nrm, inner);
-  return { pos, nrm: Float32Array.from(nrm), mat: Uint8Array.from(mat), amb, idx: Uint32Array.from(idx) };
+  const inner = mat.length, lit = shirtLight(pos, nrm, mat, idx); screws(S, add, idx); const amb = skyShare(S, pos, nrm, inner);
+  return { pos, nrm: Float32Array.from(nrm), mat: Uint8Array.from(mat), amb, lit: Float32Array.from(mat, (_, i) => (i < inner ? lit[i] : 0)), idx: Uint32Array.from(idx) };
+}
+
+// light on the faces from the white shirts under them [inf]: how many times the sunlight that is thrown about in the cockpit everywhere (js/three/deck.js BOUNCE: 0.0107 of the sun's for
+// each square metre of sunlit pane, 0.8 of them) reaches a corner of skin or hair. A shirt sends out 0.75 (glass) x 0.73 (cloth) x 0.6 (slant) of the sun's light from the 45 % of it that
+// the sun reaches: 0.148 x the share of the corner's view that the shirt fills, so 17 x that share more than the rest
+function shirtLight(pos, nrm, mat, idx) {
+  const SKIN = new Set([16, 17, 18, 24]), out = new Float32Array(mat.length).fill(1), T = [], P = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+  for (let i = 0; i < idx.length; i += 3) if (mat[idx[i]] === 13) { const a = P(idx[i]), b = P(idx[i + 1]), c = P(idx[i + 2]), n = cross(sub(b, a), sub(c, a)).map(v => v / 2); T.push([(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3, n, Math.hypot(...n)]); }
+  for (let i = 0; i < mat.length; i++) if (SKIN.has(mat[i])) { const p = P(i), N = [nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]]; let f = 0; for (const t of T) { const d = sub(t, p), q = dot(d, d); if (q > 1) continue; const a = dot(N, d), b = -dot(t[3], d); if (a > 0 && b > 0) f += a * b / (Math.PI * q * q + t[4] * q); } out[i] = 1 + 17 * Math.min(0.5, f); }
+  return out;
 }
 
 // screw heads round the panes: small six-sided discs a millimetre over the skin. They are outside, but only worth drawing near, so they ride on this mesh
 function screws(S, add, idx) {
-  if (!S.screws) return; const { off, step, r, mat, panes } = S.screws;
-  S.sheets.forEach((P, k) => { if (!panes.includes(k)) return; const R = P.ring(off); let L = 0; const D = R.map((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); L += l; return l; }), n = Math.round(L / step); let i = 0, s = 0;
-    for (let q = 0; q < n; q++) { const t = q * L / n; while (s + D[i] < t) s += D[i++]; const a = R[i], b = R[(i + 1) % R.length], f = (t - s) / D[i], e = S.nose.chart(P.at(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)), N = S.metal ? P.n : S.normal(e.x, e.th), p = along(S.metal ? P.at(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f) : S.Q(e.x, e.th), N, 0.001), u = unit(cross(N, [0, 1, 0])), v = cross(N, u);
+  if (!S.screws) return; const { step, mat, panes } = S.screws, per = (v, k) => (Array.isArray(v) ? v[k] : v);
+  S.sheets.forEach((P, k) => { if (!panes.includes(k)) return; const r = per(S.screws.r, k), flat = S.metal && !k, R = P.ring(per(S.screws.off, k)); let L = 0; const D = R.map((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); L += l; return l; }), n = Math.round(L / step); let i = 0, s = 0;
+    for (let q = 0; q < n; q++) { const t = q * L / n; while (s + D[i] < t) s += D[i++]; const a = R[i], b = R[(i + 1) % R.length], f = (t - s) / D[i], e = S.nose.chart(P.at(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)), N = flat ? P.n : S.normal(e.x, e.th), p = along(flat ? P.at(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f) : S.Q(e.x, e.th), N, 0.001), u = unit(cross(N, [0, 1, 0])), v = cross(N, u);
       for (const g of [1, -1]) { const m = g > 0 ? (z) => z : mirror, c = Array.from({ length: 6 }, (_, j) => add(m(along(along(p, u, r * Math.cos(j * Math.PI / 3)), v, r * Math.sin(j * Math.PI / 3))), m(N), mat)); for (let j = 1; j < 5; j++) idx.push(c[0], g > 0 ? c[j] : c[j + 1], g > 0 ? c[j + 1] : c[j]); } } });
 }
 
