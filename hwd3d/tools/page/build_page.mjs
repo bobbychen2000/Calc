@@ -16,10 +16,13 @@
 //  5. checks: the form of index.html, sizes and counts against the host's limits, syntax of every module, no file type and nothing embedded that the host refuses, no
 //     working word of this project (branch names, the name of the notes file) in any file, every licence notice still there, and tools/page/check_ident.py:
 //     no registration, callsign or address of the recorded window in any file, no type that only flagged aircraft flew. Any failure: exit code 1 and no publish plan.
-//  6. out/page_work/publish.json: the publishes (index.html first; each within the host's limits) and the size table.
+//  6. out/page_work/publish.json: the publishes (index.html first; each within the host's limits), every file as { as: its served path, path: its absolute path }, the size
+//     table and one sum over all files. Two builds of the same tree differ (random keys in the pack), so the build that is published is recognised by that sum:
+//     node tools/page/build_page.mjs --sum   prints the sum of the files in out/page as they are now and builds nothing.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -35,6 +38,8 @@ const MIB = 1024 * 1024, LIMIT = { file: 32 * MIB, publishFiles: 256, publishByt
 const WHEN = { weekend: 'a Sunday from noon to 1 pm in November 2026', weekday: 'a Monday from 1 to 2 pm in November 2026' };
 const say = (...a) => console.log('[page]', ...a), mb = (b) => (b / 1e6).toFixed(2) + ' MB', files = new Map();   // published path -> { bytes, group }
 const put = (rel, data, group) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); files.set(rel, { bytes: fs.statSync(f).size, group }); };
+// one sum over a build: sha256 of the lines "sha256  path", sorted by path (the same as sha256sum over the sorted list of files, summed once more)
+const sha = (b) => createHash('sha256').update(b).digest('hex'), sumOf = (dir) => sha(fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter(e => e.isFile()).map(e => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join('/')).sort().map(f => `${sha(fs.readFileSync(path.join(dir, f)))}  ${f}\n`).join(''));
 const js = (s) => JSON.stringify(s).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 // ---------------------------------------------------------------- 1 pack
@@ -153,9 +158,9 @@ async function main() {
   for (const [g, v] of Object.entries(G)) say(`${g.padEnd(48)} ${String(v.files).padStart(4)} files ${mb(v.bytes).padStart(10)}`); say(`${'total'.padEnd(48)} ${String(files.size).padStart(4)} files ${mb(total).padStart(10)}`);
   const present = Object.entries(P.types).filter(([t]) => names.includes(t)); say(`detailed models: ${names.join(', ')}; in the recorded hour: ${present.map(([t, n]) => `${t} x${n}`).join(', ') || 'none'} of ${P.aircraft} aircraft`);
   if (bad.length) { for (const b of bad) say('FAILED', b); process.exit(1); }
-  const order = [...files.keys()].filter(f => f !== 'index.html').sort((a, b) => (files.get(a).group === 'aircraft models') - (files.get(b).group === 'aircraft models')), pub = []; let cur = null;
+  const sum = sumOf(OUT), order = [...files.keys()].filter(f => f !== 'index.html').sort((a, b) => (files.get(a).group === 'aircraft models') - (files.get(b).group === 'aircraft models')), pub = []; let cur = null;
   for (const f of order) { const n = files.get(f).bytes; if (!cur || cur.files.length + 1 >= LIMIT.publishFiles || cur.bytes + n > LIMIT.publishBytes) pub.push(cur = { files: [], bytes: files.get('index.html').bytes }); cur.files.push(f); cur.bytes += n; }
-  fs.writeFileSync(PLAN, JSON.stringify({ title: TITLE, root: OUT, page: 'index.html', total, publishes: pub, sizes: G }, null, 1)); say(`publish plan: ${pub.map((p, i) => `${i + 1}) index.html + ${p.files.length} files, ${mb(p.bytes)}`).join('  ')} -> ${REL(PLAN)}`);
+  fs.writeFileSync(PLAN, JSON.stringify({ title: TITLE, root: OUT, count: files.size, total, sum, publishes: pub.map(p => ({ bytes: p.bytes, files: ['index.html', ...p.files].map(f => ({ as: f, path: path.join(OUT, f) })) })), sizes: G }, null, 1)); say(`sum over all files: ${sum}`); say(`publish plan: ${pub.map((p, i) => `${i + 1}) index.html + ${p.files.length} files, ${mb(p.bytes)}`).join('  ')} -> ${REL(PLAN)}`);
   if (pub.length > 1) say(`NOTE: ${pub.length} publishes, one after the other to the same address (never tried so far, docs/phase6_page.md section 7)`);
 }
-await main();
+if (flag('sum')) console.log(sumOf(OUT)); else await main();

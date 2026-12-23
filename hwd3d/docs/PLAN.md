@@ -292,6 +292,11 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   details have to hold at that size, so the full-size stills are judged in 4K too. **Before the full render one short piece is tested in 4K, and the result says how much time and memory the
   whole render would take.** The page is made for perfect rendering, not as a light version. Two of its limits are confirmed and stay: at most 3.2 million drawn pixels (Q-015) and the smaller
   picture when it runs slowly (Q-014). The memory limit on phones and tablets (Q-013) was not named and keeps its default.
+- **OD15 (2026-12-23, head start for the two business jets):** the largest and the light business jet of the first wave matter most and get real care. They go in the first round together with the Cessna 172
+  and 182, so this round has **four types in work at once**. The jets may start while the page is being finished, as long as that holds up neither the page nor the memory of the machine; the first version
+  of the page goes out as planned. After this round it is two types at a time again. Each finished aircraft is named in the result. The stop at 90 % and the rule on no extra features stay.
+  *Limits for jets, set by the main session the same day (quality first, few jets are ever close at once):* L0 330,000 triangles (cabin 20,000), L1 110,000, shadow level 24,000, L2 14,000, file 3.5 MB; the
+  ramp test counts 20 of a jet type instead of 60 (A-570).
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.

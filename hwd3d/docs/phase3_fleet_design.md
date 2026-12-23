@@ -445,15 +445,18 @@ A far triangle costs more than twice a near one, because the re-lit corner norma
 
 | | Singles | Jets | Helicopters | bytes per triangle, measured on the smoke test, 2026-12-22 (the first estimate) |
 |---|---|---|---|---|
-| L0 (of it interior) | 200,000 (20,000) | 280,000 (15,000) | 190,000 (25,000) | 4.7 (5.8); the SF50 packed as a fleet type 5.0 |
-| L1 | 60,000 | 80,000 | 60,000 | 8.7 (10.5); SF50 11.7 |
-| L2 | 8,000 | 10,000 | 9,000 | 19.6 (10.5): 2.4 vertices a triangle, since the re-lit corners share few |
+| L0 (of it interior) | 200,000 (20,000) | **330,000 (20,000)** | 190,000 (25,000) | 4.7 (5.8); the SF50 packed as a fleet type 5.0 |
+| L1 | 60,000 | **110,000** | 60,000 | 8.7 (10.5); SF50 11.7 |
+| L2 | 8,000 | **14,000** | 9,000 | 19.6 (10.5): 2.4 vertices a triangle, since the re-lit corners share few |
 | L3 | 1,200 | 1,400 | 1,600 | 8.3 (9) |
-| S0 | 14,000 | 18,000 | 16,000 | 4.5 (7) |
-| **All** | **283,000** | **389,000** | **277,000** | |
+| S0 | 14,000 | **24,000** | 16,000 | 4.5 (7) |
+| **All** | **283,000** | **479,000** | **277,000** | |
 | Lamp tables | 49 kB | 49 kB | 49 kB | 5.4 kB a lamp, nine lamps on the smoke test (40 kB) |
-| **File** | **2.0 MB** | **2.8 MB** (GLF4 3.0) | **2.0 MB** | |
+| **File** | **2.0 MB** | **3.5 MB** | **2.0 MB** | |
 | GPU memory (20 B a vertex, `wtP:js/aircraft/detailed.js:418-424`, 32-bit indices) | 7 MB | 10 MB | 7 MB | |
+
+**Jets, raised on 2026-12-23 (`docs/PLAN.md` OD15; before: L0 280,000 with 15,000 of cabin, L1 80,000, L2 10,000, S0 18,000, file 2.8 MB, GLF4 3.0).** Reason: the two business jets of the first wave matter most to the owner; a followed jet is
+drawn at L1 in the app and at L0 in the 4K films, and few jets are ever close at once. Their gear alone (oleos, links, doors, braces, one or two wheels a leg) takes some 80,000 triangles of L0. The numbers stand in `BUDGETS` of `lib/params.py`.
 
 These are limits, not aims; a builder that is done at 120,000 triangles is done. The SF50's exterior samples keep a third of their triangles at 0.3 mm, about 250,000 for its whole outside, so L0 has the density of the bar.
 Typical split of a single's L0: fuselage and cowl 45,000, wings and struts 35,000, tail 15,000, gear with three tyres and pants 40,000, propeller 12,000, glazing 8,000, details and seams 25,000, interior 20,000.
@@ -486,6 +489,9 @@ New file `js/aircraft/fleet.js`:
 | other two cascades, L3 | 60 | 0.14 M |
 | **Sum** | | **1.5 M** (the PC-12 alone, near: 2.12 M, `wtP:docs/phase3_models.md:2087`) |
 | Draw calls: about 45 per type instead of per aircraft | | 200-450 for 10 types; one by one about 2,700 |
+
+**A type of the class jet is counted 20 times, not 60 (2026-12-23, OD15):** 1 / 3 / 7 / 9 aircraft at L0 / L1 / L2 / L3, 2 in the first shadow cascade, 20 in the other two. A jet needs about three times the ground of a single (E55P 15.6 x 15.9 m,
+C172 8.3 x 11.0 m), so a third as many fit into the picture and a third as many stand close. A jet at all its limits comes to 0.87 M triangles on that ramp, a single at its limits to 1.50 M. The row of `test_fleet.mjs` keeps its limit of 1.6 M for both.
 
 "40 of one type" is the stand-ins' design case (`js/aircraft/placeholder.js:202`). Nothing limits the count: if someone parks a hundred, all are drawn at full quality (OD1).
 
@@ -563,7 +569,7 @@ Silhouette of L1, L2, L3 against L0 in 12 directions: area within 0.3 / 0.8 / 2 
 
 ### 5.5 Budget, provenance, privacy
 
-File, triangles per level, movers and materials within section 4.3; synthetic ramp of 60 aircraft within 1.6 M triangles and 450 draw calls (counted in Node with the stub context the present tests use). SHA-256 of every
+File, triangles per level, movers and materials within section 4.3; synthetic ramp of 60 aircraft (jets: 20) within 1.6 M triangles and 450 draw calls (counted in Node with the stub context the present tests use). SHA-256 of every
 file in `SOURCES.json`, builder source hashes as `build_sf50.py:48-74`, second build gives the same bytes. `pickLivery`: distribution within 2 % of the weights over 100,000 keys; different salt, different result; a key change never keeps the
 livery object; a masked key never uses the stored salt; an excluded pair never appears; no text field, title or part name matches a registration pattern; `python3 -I -B tools/check_airport.py` passes.
 

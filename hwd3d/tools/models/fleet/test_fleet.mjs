@@ -217,13 +217,15 @@ function levels(t) {
 }
 
 // ---------------------------------------------------------------- 5.5 budget, lamps, provenance, privacy, the app's side
-const SPREAD = { L0: 3, L1: 8, L2: 20, L3: 29 };   // the worst case of design 4.4
+// the worst case of design 4.4, how many of one type stand on the ramp and at which level.  A jet needs about three times the ground of a single (E55P 15.6 x 15.9 m, C172 8.3 x 11.0 m), so a third as many
+// are in the picture and a third as many are close: 20 (docs/PLAN.md OD15)
+const RAMP = { L0: 3, L1: 8, L2: 20, L3: 29, S0: 6, all: 60 }, RAMP_JET = { L0: 1, L1: 3, L2: 7, L3: 9, S0: 2, all: 20 };
 function budget(t) {
   const s = t.meta.packed, lim = t.meta.limits, tri = Object.fromEntries(Object.entries(t.m).map(([k, m]) => [k, m.stats.tris])), mv = t.m.L0.parts.filter(p => p.pivot && !p.extras.show).length; for (const [k, v] of Object.entries(tri)) t.check(`${k} within its triangle limit`, v <= lim[k], { triangles: v, limit: lim[k] }, v);
   t.check('cabin, movers and file size within the limits', s.triangles.interior <= lim.interior && mv <= lim.movers && t.buf.length <= lim.bytes, { interior: s.triangles.interior, movers: mv, bytes: t.buf.length, limits: { interior: lim.interior, movers: lim.movers, bytes: lim.bytes } });
   t.info('bytes per triangle', Object.fromEntries(Object.entries(s.bytes).filter(([k]) => tri[k]).map(([k, v]) => [k, +(v / tri[k]).toFixed(2)])));
-  const ranges = (k) => (t.m[k] ? new Set(t.m[k].groups.map(g => g.mover + '|' + g.show)).size : 0), tris = Object.entries(SPREAD).reduce((a, [k, n]) => a + n * (tri[k] || 0), 0) + 6 * tri.S0 + 120 * (tri.L3 || 0);
-  t.check('60 of them on the ramp (design 4.4: 3 / 8 / 20 / 29 per level, shadows) within 1.6 M triangles', tris <= 1.6e6, { triangles: tris }, tris);
+  const ranges = (k) => (t.m[k] ? new Set(t.m[k].groups.map(g => g.mover + '|' + g.show)).size : 0), N = t.meta.livery_class === 'jet' ? RAMP_JET : RAMP, tris = ['L0', 'L1', 'L2', 'L3', 'S0'].reduce((a, k) => a + N[k] * (tri[k] || 0), 0) + 2 * N.all * (tri.L3 || 0);
+  t.check(`${N.all} of them on the ramp (design 4.4: ${N.L0} / ${N.L1} / ${N.L2} / ${N.L3} per level, shadows) within 1.6 M triangles`, tris <= 1.6e6, { triangles: tris }, tris);
   // (a range = one mover of one level: one instanced draw call however many aircraft share it.  The real count needs js/aircraft/fleet.js; this is what the files allow)
   const R = Object.fromEntries(Object.keys(LEVELS).map(k => [k, ranges(k)])); t.info('draw ranges', { per_level: R, all_60_of_this_type: R.L0 + R.L1 + R.L2 + R.L3 + R.S0 + 2 * R.L3, spread_over_ten_types_like_this: 3 * R.L0 + 8 * R.L1 + 10 * R.L2 + 10 * R.L3 + 6 * R.S0 + 20 * R.L3 });
 }

@@ -33,10 +33,11 @@ REL, ABS = 5e-4, 5e-4                                  # a V may differ from its
 
 # class of a type -> livery class (weights of the palettes) and what it needs
 CLASSES = {"single_hw": "single", "single_lw": "single", "jet": "jet", "heli": "heli"}
-# limits of docs/phase3_fleet_design.md 4.3: triangles per level, movers, bytes of the packed file
+# limits of docs/phase3_fleet_design.md 4.3: triangles per level, movers, bytes of the packed file.  Jets, raised on 2026-12-23: the two of the first wave matter most, a followed jet is drawn at L1 and filmed at
+# L0, and few of them are ever close at once (the ramp row of test_fleet.mjs counts 20 of a jet type, 60 of the others)
 BUDGETS = {
     "single": dict(L0=200_000, interior=20_000, L1=60_000, L2=8_000, L3=1_200, S0=14_000, movers=16, bytes=2_000_000),
-    "jet":    dict(L0=280_000, interior=15_000, L1=80_000, L2=10_000, L3=1_400, S0=18_000, movers=32, bytes=2_800_000),
+    "jet":    dict(L0=330_000, interior=20_000, L1=110_000, L2=14_000, L3=1_400, S0=24_000, movers=32, bytes=3_500_000),
     "heli":   dict(L0=190_000, interior=25_000, L1=60_000, L2=9_000, L3=1_600, S0=16_000, movers=7, bytes=2_000_000),
 }
 

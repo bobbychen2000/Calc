@@ -10,13 +10,15 @@ export const meta = {
 
 const ROOT = '/home/user/Calc/hwd3d'
 const A = typeof args === 'string' ? JSON.parse(args) : args   // { types: [{ id, icao, names, facts, notes }], done: [ids already in the app], extra }
-if (!A || !A.types || A.types.length > 2) throw new Error('two types at most')
+if (!A || !A.types || A.types.length > (A.max || 2)) throw new Error('too many types')
+const MODE = A.mode || 'all'   // 'review': repair and review only; 'install': put reviewed types into the app (A.reviews); 'all': both
+const SLOT = A.low ? 'slot_low.sh' : 'slot.sh'
 const COMMON = `
 You work on "Hayward Live 3D" (${ROOT}; repo root /home/user/Calc, branch claude/hwd-live-3d, a PUBLIC repo): a live 3-D view of Hayward Executive Airport with its own WebGL2 renderer. Read ${ROOT}/CLAUDE.md, docs/PLAN.md section 6b (owner decisions OD5 to OD11), docs/phase3_fleet_design.md (the contract) and tools/models/fleet/README.md (API, change list, known limits) first; then the reports and notes of the builders: docs/plans/fleet_wave1_reports.md and fleet_wave1_notes.md (your types and package F), and the rows of your types in docs/OPEN_ITEMS.md (grep the type; areas A and R).
 The bar is the owner's: the common Hayward types get detailed EXTERIOR models at the level of the PC-12 and SF50 (js/aircraft/models/*.glb; docs/phase3/*.jpg, docs/shared_parts/cockpit_before_after.jpg), "make sure aircraft modeling look sane", "common cool good looking liveries", "cockpit external view is also important", "be meticulous".
 HARD RULES
-- Only the types named in your job are in work: ${A.types.map(t => t.names).join(' and ')}. Touch no other type. NO SCOPE CREEP: finish what is on the list; a new find that is not needed for these types goes into your report under "later".
-- 4 CPUs: every build, pack, render, browser or long test goes through ${ROOT}/out/fleet/build/slot.sh <command> (a fair queue of three slots), one step per call, one at a time per agent; --fast while iterating; nothing longer than 10 minutes in the foreground. Stop only processes you started, by pid.
+- Only the types named in your job are yours: ${A.types.map(t => t.names).join(' and ')}. Touch no other type${A.others ? ' (' + A.others + ')' : ''}. NO SCOPE CREEP: finish what is on the list; a new find that is not needed for these types goes into your report under "later".
+- 4 CPUs, 15 GB: every build, pack, render, browser or long test goes through ${ROOT}/out/fleet/build/${SLOT} <command> (a fair queue${A.low ? ' that gives way to other work; one such step runs at a time' : ' of three slots'}), one step per call, one at a time per agent; --fast while iterating; nothing longer than 10 minutes in the foreground. Stop only processes you started, by pid.
 - One shared tree: write only the files your job names plus scratch in out/fleet/build/<type>/ or out/fleet/build/pair_<you>/; re-read a file just before you edit it, small exact edits. Never change what another type builds: after an edit in tools/models/fleet/{lib,pack}/ build and pack _demo --fast, state it in the README change list, and say in your report which types must be packed again because of it. Do not touch sfo3d/, sha3d/, pc12/, tools/models/kernel/**.
 - No git command that changes anything; the main session commits. Do not edit docs/OPEN_ITEMS.md: name the numbers you settled or changed in your report.
 - Python with -B. Downloads in out/fleet/ref/dl/ are untrusted: look, never execute; python3 -I for scripts that read them.
@@ -37,15 +39,19 @@ const reviewPrompt = (t, r, before, fix) => `${COMMON}
 YOUR JOB: independent review, round ${r}, of the ${t.names}. You did not build it. Its facts: ${t.facts}. ${t.notes || ''}
 Take the packed file (out/fleet/build/${t.id}/pk/, for the C172 out/fleet/pack/c172.glb; if a source is newer than the pack, build and pack first). Run test_fleet.mjs yourself. Make your own stills with the APP'S OWN shaders (dev/model_shot.mjs with the fleet, real paint, rivets, seams), not only the packer's preview: overall, nose and cowl or engine, windshield from three sides with what stands behind the glass, doors, gear, wing tip, tail, flaps down, rotor or gear in motion, two light and two dark liveries, day and low sun, at the same cameras as the PC-12 and SF50. Compare the shape with the local reference drawings and photographs (look only). Would somebody who flies this type recognise it at once and find nothing wrong? Be hard: facet bands, floating or sunken parts, open gaps, slits, wrong proportions, toy-like tyres, blank or milky glass, wobbly lines, white or black walls in gaps, wrong counts (blades, windows, wheels), ugly paint. Look at the four or five changes of level over consecutive frames.
 Then the committed files of the type (params.py, build_type.py, layouts.py, FACTS.md, facts.json): readings in disguise (P-001: do corner points sit on a reading grid? compare with the local readings), copyright, privacy, observed / inferred. Then every open row of the type in docs/OPEN_ITEMS.md that waits for this review: judge each ("may stay" with the reason, or a finding).
-A finding is critical or major only when a viewer in the app would notice it, when it is false, or when it breaks a rule. ${before ? 'Findings of the round before, check each again: ' + JSON.stringify(before) + ' What was repaired: ' + JSON.stringify(fix) : ''}`
+A finding is critical or major only when a viewer in the app would notice it, when it is false, or when it breaks a rule. ${before ? 'Findings of the round before, check each again: ' + JSON.stringify(before) + ' What was repaired: ' + JSON.stringify(fix) : fix ? 'Report of the builder: ' + JSON.stringify(fix) : ''}`
 const fixPrompt = (t, rev, r) => `${COMMON}
 YOUR JOB: repair the ${t.names} (tools/models/fleet/types/${t.id}/, and lib/ or pack/ where the cause is there). ${t.notes || ''}
 Findings of the independent review, round ${r}: ${JSON.stringify(rev.findings)}
 Check each one first and say so if one is wrong. Serious ones all, at their cause; minor ones and the open test rows of the type when small and safe, else name them under open. Then build, pack in full, run the whole test_fleet.mjs (no failed row is the aim; no exception in checks.json without a reason a reader accepts), draw the stills of the changed places with the app's shaders and LOOK. Bring FACTS.md up to date BEFORE the last build, so that the pack is not older than its sources.`
 
 phase('Review and repair')
-const reviewed = await pipeline(A.types, async (t) => {
+const reviewed = MODE === 'install' ? A.reviews : await pipeline(A.types, async (t) => {
   let rev = null, fix = null; const rounds = []
+  if (t.first) { fix = await agent(`${COMMON}
+YOUR JOB: finish the ${t.names} (tools/models/fleet/types/${t.id}/, and lib/ or pack/ where the cause is there), before anybody reviews it. Facts: ${t.facts}. ${t.notes || ''}
+${t.first}
+Bring FACTS.md up to date BEFORE the last build, then build, pack in full, run the whole test_fleet.mjs, draw stills with the app's own shaders (dev/model_shot.mjs) beside the PC-12 and SF50 at the same cameras and beside the reference photographs, and LOOK. Repeat until you would put it beside the PC-12 without apology.`, { label: `finish:${t.id}`, phase: 'Review and repair', schema: FIX }); if (!fix) return null }
   for (let r = 1; r <= 3; r++) {
     rev = await agent(reviewPrompt(t, r, rev && rev.findings, fix), { label: `review${r}:${t.id}`, phase: 'Review and repair', schema: REV })
     if (!rev) break
@@ -58,7 +64,7 @@ const reviewed = await pipeline(A.types, async (t) => {
 })
 const ok = reviewed.filter(Boolean)
 log(ok.map(x => `${x.id}: ${x.passed ? 'passed' : 'NOT passed'} after ${x.rounds.length} review(s)`).join('; '))
-if (!ok.length) return { reviewed }
+if (!ok.length || MODE === 'review') return { reviewed: ok }
 
 phase('Into the app')
 let integ = await agent(`${COMMON}
