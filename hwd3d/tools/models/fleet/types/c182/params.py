@@ -2,7 +2,7 @@
 lies at x = 1.684), y + starboard, z = height above the main-tyre contact with the airframe level and the gear unloaded.  Evidence: facts.json / FACTS.md.
 
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
-  lines   the body's control lines are fair curves through a few design nodes (station on a round figure, height or half breadth on a 5 mm step, slope in half degrees; lib/params.py: fair); the nodes
+  lines   the body's control lines are fair curves through a few design nodes (station on a 5 mm step but for the front end at 0.487, height or half breadth on a 5 mm step, slope in half degrees; lib/params.py: fair); the nodes
           were chosen so that the curves lie on the views of the type
   drawn   every outline is a construction: straight sides (x, z, slope), corner radii, arcs, fair curves, printed door sizes on the printed door post
   place   fittings: printed equipment arms where there are any, otherwise estimated from the views and rounded to 5 mm
@@ -59,7 +59,7 @@ HALF = ((0.0, 0.0), (0.02, 0.30), (0.05, 0.50), (0.11, 0.74), (0.20, 0.92), (0.3
 
 P = TypeParams(
     icao="C182", cls="single_hw", facts="facts.json", name="Cessna 182T",
-    dims=dict(length=V(8.95, "inf", "len_static"), span=V(10.973, "obs", "span"), height=V(2.544, "inf", "height_parked"), track=V(2.642, "inf", "track"), wheelbase=V(1.689, "obs", "wheelbase"),
+    dims=dict(length=V(8.98, "inf", "len_static"), span=V(10.973, "obs", "span"), height=V(2.544, "inf", "height_parked"), track=V(2.642, "inf", "track"), wheelbase=V(1.689, "obs", "wheelbase"),
               wing_area=V(16.165, "obs", "wing_area"), prop_clearance=V(0.276, "obs", "prop_clearance"), tail_span=V(3.556, "obs", "tail_span")),
     attitude=dict(pitch=V(5.7, "inf", "pitch"), x0=P_(3.180, "main_x"), z0=P_(0.0, "axes"), sink=V(0.080, "inf", "sink")),
     body=dict(

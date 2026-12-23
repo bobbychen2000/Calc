@@ -311,15 +311,15 @@ GEAR_FINE = dict(gear_main_R=(0.190, ("brake_housing", "black", "steel")), wheel
 
 def fine_gear(parts, drum=0.0015, middle=False):
     """fine() for the legs and wheels of both jets.  drum = how far (m) the closed back stands behind the dark disc that shows through the slots of a wheel; where it reaches the barrel of the other half
-    (0.104 of the tyre's width) nothing is open behind the brake, and what is left is thick enough for the far levels.  middle: that dark disc is closed inside the hub too.  -> parts"""
+    (0.104 of the tyre's width) nothing is open behind the brake, and what is left is thick enough for the far levels.  middle: that dark disc is a full one, not a ring round the hub.  -> parts"""
     for p in parts:
         if p.id.startswith("wheel_"):                                                          # the dark disc behind the slots of a wheel is seen from behind too, past the brake: a full one back to back
-            for m, mt in [q for q in p.meshes if q[1] == "black"]:
+            for i, (m, mt) in [(i, q) for i, q in enumerate(p.meshes) if q[1] == "black"]:
                 n, c = details.u1(m.N.mean(0)), m.V.mean(0)
                 r, main = float(np.linalg.norm(m.V - c, axis=1).max()), "main" in p.id
                 p.add(details.rev([(0.0, r), (0.0, 0.0)], c - (drum if main else 0.0015) * n, -n, 32), mt)
-                if middle:                                                                     # far away, without the hub cap, one saw the closed back from behind through it
-                    p.add(details.rev([(0.0, 1.03 * float(np.linalg.norm(m.V - c, axis=1).min())), (0.0, 0.0)], c + 0.0003 * n, n, 24), mt)
+                if middle:                                                                     # far away, without the hub cap, one saw the closed back from behind through the ring
+                    p.meshes[i] = (details.rev([(0.0, r), (0.0, 0.0)], c, n, 40), mt)
                 if main and drum > 0.003:                                                      # the barrel between the web and the closed back: through the slots one saw the inside of the tyre
                     p.add(details.rev([(1.5 * drum + 0.010, r), (-drum, r)], c, n, 40), "wheel_main")                 # (gear.wheel: the web of a slotted wheel stands 0.24 of the tyre's width out, the disc 0.084)
     return [q for p in parts for q in (fine(p, *GEAR_FINE[p.id]) if p.id in GEAR_FINE else [p])]
@@ -1021,12 +1021,13 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     """Level L3: the same surfaces sampled coarsely; what folds or slides rides on its mover."""
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
-    body.take(far_hull(b, 11, 16), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
+    body.take(far_hull(b, 11, 16), far_shield(b, P.glazing, far_hull(b, 11, 16)), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
               coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_root(W), far_cowl(P, n, (0.0, 0.17, 0.85, 1.75, 2.72), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     K = A([float(q.knee[0]), ax[1] - 0.5 * float(q.width_main) - 0.065, float(q.knee[1])])              # (the knee stands inboard of the wheel)
-    main = lev(Bag().take(far_wheel(ax, q.width_main, 8), coarse.far_tube(T, K, 0.06, 4, "gear_leg"), coarse.far_tube(K, ax - [0, 0.14, 0], 0.045, 4, "gear_leg")))
+    main = lev(Bag().take(far_wheel(ax, q.width_main, 8), coarse.far_tube(T, K, 0.06, 4, "gear_leg"), coarse.far_tube(K, ax - [0, 0.14, 0], 0.045, 4, "gear_leg"),
+                          coarse.far_tube(T + [0.085, -0.05, -0.10], ax + [-0.045, -0.13, 0.13], 0.052, 3, "gear_leg")))          # leg, trailing arm, shock absorber
     links = na + A([[0.02, 0, 0.48], [0.19, 0, 0.32], [0.04, 0, 0.17]])                                   # the torque links behind the nose leg: one flat piece
     nose = lev(Bag([(planar_cap(links, (0, sg, 0)), "gear_leg") for sg in (1.0, -1.0)]).take(far_wheel(na, q.width_nose, 6), coarse.far_tube(top, na + [0, 0, 0.12], 0.045, 4, "gear_leg")))
     flaps = [(f"flap_{{}}_{t}", far_fowler(W, f, float(lo))) for t, f, lo in (("in", W.inner, P.wing.lo_in), ("out", W.outer, P.wing.lo_out))]
@@ -1100,6 +1101,37 @@ def far_windows(b, rows, lift=0.035):
         p, nn = b.on_side(x + k * hx * A([-1, 1, 1, -1]), z + k * hz * A([-1, -1, 1, 1]), s)
         out.add(planar_cap(p + lift * nn, nn.mean(0)), "glass_far")
     return out
+
+
+def far_shield(b, g, hull_, lift=0.04):
+    """The two windshield panes as one dark plate each, laid on the coarse hull `hull_`: it runs straight over the hollow at the windshield's base and would hide panes that lie on the true skin.  -> Bag"""
+    zl, zh = float(np.min(A(g.shield, float)[:, 1])), float(np.max(A(g.shield, float)[:, 1]))
+    x = np.linspace(b.x0 + 0.5, 0.5 * (b.x0 + b.x1), 600)
+    crown = np.maximum.accumulate(b.section(x, np.zeros(len(x)))[:, 2])
+    o, w = shape(g.shield, g.shield_r), 0.5 * float(g.post) + 0.02
+    side = [b.on_side(*(A([v]) for v in (o.pts[np.abs(o.pts[:, 1] - z) < 0.03, 0].max(), z)), 1)[0][0] for z in (zl + 0.02, zh - 0.02)]
+    T = np.concatenate([m.V[m.F] for m, _ in hull_.meshes])
+    a, e1, e2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0] + 1e-15
+
+    def on(q):                                                                                          # the highest point of the coarse hull at (x, y)
+        d = q[:2] - a[:, :2]
+        u, v = (d[:, 0] * e2[:, 1] - d[:, 1] * e2[:, 0]) / det, (e1[:, 0] * d[:, 1] - e1[:, 1] * d[:, 0]) / det
+        k = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
+        return A([q[0], q[1], (a[k, 2] + u[k] * e1[k, 2] + v[k] * e2[k, 2]).max()])
+
+    rows = []
+    for z, q in ((zl, side[0]), (zh, side[1])):                                                         # base and top edge: from the post to the side, over the ridge of the hull between them
+        p0, p1 = on(A([np.interp(z, crown, x), w, 0])), on(q)
+        mid = [on(p0 + t * (p1 - p0)) for t in np.linspace(0.1, 0.9, 33)]
+        rows.append([p0, max(mid, key=lambda m: m[2] - np.interp(m[1], [p0[1], p1[1]], [p0[2], p1[2]])), p1])
+    (p0, p1, p2), (q0, q1, q2) = rows
+    out = Bag()
+    for c in (A([p0, p1, q1, q0]), A([p1, p2, q2, q1])):
+        n = np.cross(c[2] - c[0], c[3] - c[1])
+        n *= np.sign(n[2]) / np.linalg.norm(n)
+        out.add(planar_cap(c + [-0.4 * lift, 0, lift], n), "glass_far")
+    return out.take(out.mirrored())
 
 
 def far_wheel(p, width, n):
