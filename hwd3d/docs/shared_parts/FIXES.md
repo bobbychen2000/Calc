@@ -31,6 +31,7 @@ The first ones are seen in a film or on the page at once.
 | 15 | The relay hands out cached data on a Mac or Windows disk | open | not needed, has a list of what is allowed | 5 lines |
 | 16 | The relay asks again after 5 minutes although it was told to wait hours | open | not needed, has a daily cap | 1 number |
 | 17 | The licence text of the polygon code is missing | on your list (our R6) | open | a comment |
+| 18 | Aircraft seem to float: the shadow of a tyre begins a third of a metre from its foot (added in the night of 23 December) | open, `live.html` | open where the shadow map is used | 1 function |
 
 ## The entries
 
@@ -151,6 +152,14 @@ The first ones are seen in a film or on the page at once.
 ### 17. Licence text of the polygon code
 - **Fault:** `js/live/earcut.js` follows mapbox/earcut function by function and names only "ISC". That licence wants its text in all copies. Hongqiao `js/live/earcut.js:3`; SFO has it on its list from our R6.
 - **Our cure:** the text stands at the top of `js/world/earcut.js`.
+
+### 18. The shadow begins away from the foot
+- **Seen:** no shadow within a third of a metre of a tyre, a sunlit band on the cabin right under a high wing, the shadow of a strut's foot as a loose blob beside it. A parked aircraft seems to hover.
+- **Your code:** SFO `js/shaders/common.js:117`, `:121`, `:125` (copy ade2cdf4), Hongqiao `js/shaders/common.js:126`, `:130`, `:134` (copy e1184e47): the bias 0.00008 / 0.00012 / 0.00018 is a share of the map's depth. That depth is 7,500 m or more, so the bias is 0.6 m, 0.9 m and 1.35 m along the light.
+  Read in your code, not looked at in your pictures. Hongqiao's soft shadows of the steps high and ultra may have a bias of their own; we did not read them for this.
+- **Our cure:** `js/shaders/common.js` `shMetre`, `shadowAt`, `getShadow`, `getShadowGround`; `docs/phase3_models.md` 16.11. The bias is a length: 2 cm + half a texel for what casts, 1 cm for the ground, which casts nothing here and is lifted by a quarter of a texel instead of 1.5. If your ground casts, it needs the 1.5.
+- **Watch out:** a surface is kept out of its own shadow by the 1.5 texels along its **own** normal: give the lookup that one, not a normal turned by a pattern of ribs. Cabins get darker, because the sun no longer passes through the roof; we kept the old reach in there.
+- **Test:** a parked aircraft on concrete at suns of 75, 34 and 6 degrees, and the foot of a hangar.
 
 ## Parts you copied from us
 

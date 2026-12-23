@@ -247,6 +247,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `wing.py` `slotted_flap`, `fowler_flap` | `nose=` (metres): how far the round of the flap's nose may reach ahead of its lower skin. Default as before, 1.2 % of the chord; on a jet's inner wing that is 6 cm and left a dark slit under the wing along a flap that is up (S-122). The G-IV asks for 16 mm |
 | `coarse.py` `mid_wheel`, `mid_rod`, `mid_plate`, `mid_door`, `mid_parts`, `assemble.py` `count_tris`, `pack/levels.mjs` | a type may bring plain shapes of its retractable legs (parts `l3_mid_<leg>`): the packer draws them in L2 and S0 in place of the leg, its wheels and its tyres (ground and air). Twin wheels are hundreds of small pieces that no simplifier thins out: 9,000 of the 14,000 triangles of L2 on the G-IV. Keep them within 8 mm of the real leg: the outline test measures L2 against L0. They do not count as L3 |
 | `pack/levels.mjs` `TYRE`, `FOLD` | three new material names, each only where a type defines it in its `materials`: `seam_tire`, the grooves of a tyre as strips on a smooth tread, drawn in L0 alone, on the flat tyre and on the round one; `exit_band`, a painted band that takes the hull's paint in L2; `window_ring`, a frame that is part of the dark pane in L2 |
+| `pack/levels.mjs` L2 | two more settings at the end of the search, 10 and 12 mm of error with the same 16 mm of reach as before, tried only by a type for which nothing else came under its limit |
 | `pack/levels.mjs` S0 | within 4 mm as before; where that passes the type's limit, within 6, 8 or at most 10 mm (`S0_error_mm` in the meta file). The shader asks for the shadow 1.5 texels in front of a surface, 4 cm in the finest map |
 
 **Library and packer, 2026-12-23, night** (repairs of what the independent reviews of c172, c182, c152 and sr22 found in shared code; "pack" = pack again, "build" = build and pack again, nothing to change in the type's own files unless it says so)
@@ -265,6 +266,18 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `interior.py` `seat(headrest='round')`, `bench(headrests='round')` | an oval cushion instead of the block | sr22 | optional |
 | `interior.py` `bulkhead` | the points of its edge stand close together under the roof: the built edge lies within 2 mm of the roof line, 3.5 mm before. The packer's cabin level may still take 2.5 mm off, so a trace of the polygon can stay | all with `bulkheads=` | build |
 | `kernel.py` lamps | `tailR` / `tailL`: a white rear lamp at each wing tip in place of `tail` (`details.nav_lamp(p, n, 'tailR')`, `both()` makes the left one) | sr22, e55p | optional |
+
+**Renderer, 2026-12-23, night** (repairs of what the reviews found in the app's own shaders; no type has to be packed again because of them, and packs made before look the same but for the faults named)
+
+| file | change | what a type has to do |
+|---|---|---|
+| `js/shaders/common.js`, `js/aircraft/detailed.js` | shadows begin at the foot of what casts them. The bias of the lookups was a share of the depth of a map of 7,500 m, 0.6 to 1.35 m along the light; it is a length now (1 to 2 cm plus half a texel; `getShadowGround` for the ground, which casts nothing). A tyre stands on its shadow, a wing shades the cabin right under it, the shadow of a strut reaches its foot. Inside cabins the old reach is kept (`SH_IN`), spread over the lookups: the comb on the R44's rear wall is gone, the light behind the panes is as it was | nothing. Shadows show shapes that stayed hidden before: look once more at places where parts stand less than a metre apart |
+| `js/aircraft/detailed.js` `rivet` | heads are drawn where a pitch covers 5 to 8 pixels or more (3 to 5 before), and the slope of a head goes with its size, full from 5 pixels across. Only the heads of a strip are drawn; between them one sees the skin itself, no ribbon | nothing |
+| `js/aircraft/detailed.js` (many-aircraft path) | the sun on an outer surface is multiplied by the second channel of its baked light (row `gapWalls` above) | nothing; packs made before have 1 there |
+| `js/aircraft/glb.js` `KINDS`, `js/env/aircraft_lights.js` | lamps `tailL`, `tailR`: a white rear light at each wing tip, each as strong as `tail` and seen over the same 140 degrees behind | a type that wants them gives both and no `tail`, each at its own lens (`details.nav_lamp(p, n, 'tailR')`), and is packed again: their tables come from the packer |
+| `js/aircraft/models.js` `FLEET_DROOP` | the hang of parked elevators by type where it differs from the class. SR22: 0 | another type: name the share of the down travel and its reason, the main session enters it |
+| `js/aircraft/livery_tables.js` `EXCLUDE` | R44: `split` in Skyway, Foothill, Goldfield, Linen, Dusk, Nightfall. B06: `split:Poppy`, `wave:Poppy` | **r44, b06: the same pairs in `livery=dict(exclude=[...])` of `params.py`**, or `registry.mjs` and the row "exclusions as in livery_tables.js" refuse the type |
+| `dev/model.js` | `splits=60,400,2500`: the ends of the three shadow maps. The viewer takes finer maps for its close cameras than the app does | for a still that shows shadows as the app draws them |
 
 What the pilot found, for the next types:
 
