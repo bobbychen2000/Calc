@@ -96,7 +96,7 @@ Measured in gitignored overlays against the three views of P4 (studio pictures w
 | Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows. The wheel's opening is an oval, 9 cm wider than the tyre in front and behind |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Windshield base | the crown runs smoothly there, up to 11 mm off the readings: the sharper line gave a visible crease on the nose |
-| Triangles | OPEN: above the limits in S0 (23,229 of 18,000) and L2 (12,189 of 10,000); L0, L1, L3, cabin and file size are inside. No exception is written into `checks.json` |
+| Triangles and file size | inside every limit for jets (`BUDGETS` in `lib/params.py`, design 4.3); no exception is written into `checks.json` |
 
 ## 8. Privacy
 

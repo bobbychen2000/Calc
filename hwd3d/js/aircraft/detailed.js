@@ -93,8 +93,10 @@ float acSunMirrored(vec3 p, float r){ float d = length(p - uCamPos);
 // the aircraft's own shadow (OD5): 16 filtered lookups on a disc of 2.2 texels, a smooth edge where getShadow's five, turned at random per
 // pixel, left teeth and grain on close, grazing skins; the point is lifted off the skin by 1.5 texels + the shadow level's tolerance, and each lookup
 // compares with the depth of the skin's own plane at that lookup (g: depth per map unit along it), or a grazing sun scallops the shadow's edge
-float acShadow(vec3 wp, vec3 N, float dist, float NoL){ if (NoL <= 0.0) return 0.0;
-  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= (0.012 + 0.5 * uShadowTexel[i]) * acMetre(i);
+// slack (m along the light): how much coarser the shadow level is at that place. 12 mm for the outside (its 4 to 10 mm), SH_IN more for the cabin, whose seats and walls it keeps within 30 mm: they shaded themselves in blotches
+const float SH_IN = 0.035;
+float acShadow(vec3 wp, vec3 N, float dist, float NoL, float slack){ if (NoL <= 0.0) return 0.0;
+  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= (0.012 + slack + 0.5 * uShadowTexel[i]) * acMetre(i);
     mat4 M = i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2; vec3 rx = vec3(M[0][0], M[1][0], M[2][0]), ry = vec3(M[0][1], M[1][1], M[2][1]), rz = vec3(M[0][2], M[1][2], M[2][2]);
     float nz = dot(N, rz) / dot(rz, rz); vec2 g = -vec2(dot(N, rx) / dot(rx, rx), dot(N, ry) / dot(ry, ry)) / (abs(nz) < 1e-6 ? 1e-6 : nz);
     float lim = 20.0 * length(rz) / length(rx); g *= min(1.0, lim / max(length(g), 1e-9));   // (at most 20 metres of depth per metre across: 3 deg off the light)
@@ -528,7 +530,7 @@ void main(){
   float NoV = clamp(dot(N, V), 1e-4, 1.0);
   // sun (direct): GGX x Smith-correlated x Schlick + Lambert
   vec3 L = uSunDir, H = normalize(L + V); float NoL = clamp(dot(N, L), 0.0, 1.0), NoH = clamp(dot(N, H), 0.0, 1.0), VoH = clamp(dot(V, H), 0.0, 1.0);
-  float sh = acShadow(vWP, N, dist, NoL) * cloudShadow(vWP);
+  float sh = acShadow(vWP, N, dist, NoL, inside ? SH_IN : 0.0) * cloudShadow(vWP);
   float f5 = pow(1.0 - VoH, 5.0); vec3 Fs = f0 + (vec3(f90) - f0) * f5; vec3 sun = uSunColor * NoL * sh * sunT;
   vec3 direct = (cdiff / PI + Fs * acVis(NoL, NoV, a) * acD(NoH, a)) * sun;
   // sky + ground (indirect): irradiance from the two view factors of a plane; specular from the env map with three's single + multiple

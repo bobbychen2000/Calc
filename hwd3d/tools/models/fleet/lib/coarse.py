@@ -259,12 +259,12 @@ def far_parts(static, movers=()):
 # A leg with twin wheels is hundreds of small pieces, which no simplifier thins out (G-IV: 9,000 of the 14,000 triangles of its L2).  The packer (pack/levels.mjs) draws these shapes instead of the leg, its
 # wheels and its tyres in L2 and S0; doors and braces stay the real ones.  Polygons are widened to the area of the round shape.
 def mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material="gear_leg", hub="wheel"):
-    """Tyre (seven strips round, n segments over the upper half, flat where it stands on z = 0) with a dished disc on both sides.  R = free radius (m).  -> Bag"""
+    """Tyre (six strips round, n segments over the upper half, flat where it stands on z = 0) with a dished disc on both sides.  R = free radius (m).  -> Bag"""
     c, hw, h0 = A(p_axle, float), 0.5 * W, R - r_rim
     rm, fl = r_rim + 0.46 * h0, 0.006 + 0.075 * r_rim
     crown = lambda s: rm + (R - rm) * (1 - abs(s) ** 2.9) ** (1 / 2.35)               # (the section of gear.tyre)
-    prof = [(0.77, r_rim + 0.2 * fl), (1.0, rm), (0.80, crown(0.80)), (0.48, crown(0.48))]
-    prof = A(prof + [(-s, r) for s, r in prof[::-1]])
+    prof = [(0.77, r_rim + 0.2 * fl), (1.0, rm), (0.78, crown(0.78))]
+    prof = A(prof + [(0.0, R)] + [(-s, r) for s, r in prof[::-1]])
     end = np.arccos(1 - squat / R) if squat > 0.002 else 0.0
     low = np.linspace(end, 0.5 * np.pi, 1 + max(2, int(round(0.5 * n * (1 - 2 * end / np.pi)))))
     if not end:
@@ -315,6 +315,11 @@ def mid_plate(p0, p1, w0, w1, t, across, material="gear_leg"):
         nn = nn if nn @ (X.mean(0) - 0.5 * (p0 + p1)) > 0 else -nn
         out.append(planar_cap(X, nn))
     return Bag([(Mesh.merge(out), material)])
+
+
+def mid_door(door):
+    """A door of gear.gear_door() without the stiffening pan on its inner face, which costs as much as the rest and is 10 mm high.  -> Bag"""
+    return Bag(door.meshes[:3])
 
 
 def mid_parts(movers):

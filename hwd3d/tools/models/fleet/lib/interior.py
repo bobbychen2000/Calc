@@ -334,7 +334,7 @@ def bulkhead(body, x, z0=None, z1=None, door=None, material="lining", gap=0.02, 
     z1 = float(body.z_top(x)) - gap if z1 is None else z1
     lo, hi = max(z0, float(body.z_bot(x)) + gap), min(z1, float(body.z_top(x)) - gap)
     if door is None:
-        z = hi - (hi - lo) * (1 - np.cos(np.linspace(np.pi / 2, 0, 13 if fast() else 23)))         # close together under the roof, where the width grows fastest (the upper edge was a visible polygon)
+        z = hi - (hi - lo) * (1 - np.cos(np.linspace(np.pi / 2, 0, 13 if fast() else 23)))         # close together under the roof, where the width grows fastest
         y = np.maximum(body.side_y(np.full(len(z), x), z) - gap, 0.004)
         q = np.vstack([np.stack([y, z], 1), np.stack([-y, z], 1)[::-1]])
         return Bag([(plate(q, [x, 0, 0], (0, 1, 0), (0, 0, 1), t), material)])
