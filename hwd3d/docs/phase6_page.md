@@ -93,10 +93,12 @@ change in the builder**. Program files are found by following the imports from `
 - **Lost graphics context.** iOS takes it from a page in the background or when memory runs out. The page says so and starts again by itself, at the same view and the same
   place in the recording; when the page was in view at the time (so memory may be the reason) with one third fewer pixels. By itself at most twice in five minutes, then on a tap.
 
-## 5. Exposure at a low sun
+## 5. Light at a low sun and after sunset
+
+**Exposure from noon to sunset** (2026-12-22)
 
 `js/env/render_env.js` had one exposure from noon down to a sun 8° high (+0.25 between 8° and 2°, then the night ramp). `lowSunBoost` now opens it evenly by 0.8 stops between
-25° and 6° and carries that through sunset into the night ramp. It never gets darker as the sun goes down; above 25° and below −6° nothing changes. How far is a choice of
+25° and 6° and carries that through sunset into the night ramp. It never gets darker as the sun goes down; above 25° nothing changes. How far is a choice of
 appearance [inf]. The same scene drawn both ways (`jobs/lowsun.mjs`; mean brightness of the ground part of the picture, 0-255, view along the runways) [obs]:
 
 | Sun | exposure before → after | stops | ground before → after |
@@ -106,81 +108,128 @@ appearance [inf]. The same scene drawn both ways (`jobs/lowsun.mjs`; mean bright
 | 12° | 0.450 → 0.702 | +0.64 | 64 → 90 |
 | 8° | 0.450 → 0.770 | +0.77 | 42 → 66 |
 | 4° | 0.635 → 0.957 | +0.59 | 27 → 40 |
-| 2° | 0.700 → 1.141 | +0.70 | 16 → 27 |
-| 0° | 0.826 → 1.280 | +0.63 | 9 → 16 |
-| −3° | 1.339 → 1.521 | +0.18 | 2 → 3 |
 
-All pairs were looked at: paint, tie-down marks and grass can be made out again at 12° to 2°, the sky keeps its colours and the bright strip above the horizon does not burn out. The first version
-(between 25° and 6° only) left 4° and 0° as dark as before, so the opening was carried on. **Still too dark: after sunset.** At −3° the ground is nearly black whatever the exposure, because the
-renderer's skylight is weak there; that is a matter of the sky, not of this curve, and was not touched.
+All pairs were looked at: paint, tie-down marks and grass can be made out again, the sky keeps its colours and the bright strip above the horizon does not burn out. Below 4° the next part has taken over.
+
+**The light after sunset** (2026-12-23; `docs/OPEN_ITEMS.md` W-030, R-013). At Dawn, Dusk and Night the airport was black. The cause was the sky, not the exposure: light scattered more than once stood in the shader
+as one number for the whole sky that ran out at −3.8°, and the night had a floor of light that shows as 3 of 255. The ground was darkest at −4° and got brighter again towards the night. Now, below a sun 4° high:
+
+- **The sky** (`js/shaders/common.js` `SKY_PRECOMPUTE_FS`). Light scattered more than once is worked out along each line of sight from the height of the sun as seen from that place in the air, and the sunlight
+  passes the ozone layer. Both come from the sky of the Shanghai Hongqiao project (its table fitted by one curve; the ozone colours set by comparing the two skies). Before any gain our light of the whole sky at 0°, −3° and −6° is
+  1.2, 1.2 and 1.5 times theirs, while it falls to a 140th. New to see: a blue sky overhead with orange below it, and opposite the sunset the dark band of the Earth's shadow under a pink one.
+- **Units of the night** (`js/env/render_env.js` `TWI`, `twilight()`). The real light falls more than ten thousand times between 4° and −9°. The night here is drawn at an exposure of 2.4, which suits lamps and windows. The light of the sky
+  is brought into these units step by step, the picture of the sky by less than its light on the ground, so the sky does fade. The exposure itself opens by up to 0.43 more between 4° and −9° and never above the night's 2.4,
+  so runway lamps and lit windows are nowhere brighter than they are at night.
+- **Night.** The town's lamps are not drawn one by one; their light falls on everything (3.5 times the old floor, neutral instead of blue) and glows faintly at the horizon.
+- **Clouds** (`js/renderer.js` `setupSky`). Under a cloud deck the light after sunset is greyer and up to a fifth weaker, otherwise an overcast evening got brighter after 4°. The lamps light a deck from below, not on its top (`js/shaders/env.js`).
+
+How bright each step looks is a choice of appearance [inf], solved so that the ground gets darker evenly. Mean brightness, 0-255, 960 x 540, evening, clear sky, before → after [obs]; "sky" is the top eighth of the view along the runways:
+
+| Sun | exposure | ground, along the runways | ground, overview | sky |
+|---|---|---|---|---|
+| 8° | 0.770 → the same | 68 → 68 | 75 → 75 | 148 → 148 |
+| 4° | 0.957 → the same | 42 → 42 | 49 → 49 | 143 → 143 |
+| 2° | 1.141 → 1.292 | 29 → 41 | 35 → 48 | 134 → 144 |
+| 0° | 1.280 → 1.665 | 16 → 40 | 21 → 46 | 108 → 140 |
+| −1° | 1.356 → 1.786 | 12 → 39 | 15 → 45 | 91 → 135 |
+| −2° | 1.439 → 1.869 | 7 → 38 | 9 → 44 | 70 → 124 |
+| −3° | 1.521 → 1.951 | 3 → 38 | 4 → 42 | 48 → 115 |
+| −4° | 1.629 → 2.051 | 1 → 36 | 1 → 40 | 25 → 109 |
+| −6° | 1.959 → 2.228 | 1 → 30 | 2 → 34 | 3 → 81 |
+| −9° | 2.367 → 2.375 | 3 → 21 | 3 → 23 | 0 → 30 |
+| −12° | 2.400 → the same | 3 → 17 | 3 → 20 | 0 → 13 |
+| −18° | 2.400 → the same | 3 → 16 | 3 → 19 | 0 → 13 |
+
+- **Even.** 43 steps between 4.1° and −14°: no jump, no step back (up to 0.4 of wobble from aircraft and runway lamps in the picture). The same in 14 steps under few, broken
+  and overcast clouds; under scattered ones, whose shadows drift through the picture, one value stands out by 1.5.
+- **Nothing changed by day.** The same frozen instant without aircraft, drawn by the old and the new program at noon, 20°, 8°, 6°, 5° and 4.05° in two views: not one byte differs.
+- **The choices of the settings sheet**, 390 x 844, overview, middle of the picture: Day 152 → 152, Dawn (−3.4°) 2 → 41, Dusk (−4.1°) 2 → 43, Night 3 → 19.
+- **Looked at**: overview, tower, along the runways, towards the sunset and away from it, Green Ramp, West Hangars, 28L approach with its lamps, an overcast evening, a parked aircraft with a detailed model and one with a stand-in from
+  9 to 30 m. Pavement, grass, roofs, paint and aircraft are told apart in all of them; windows, runway, approach-slope and aircraft lamps stay the brightest things; no steps in the sky. Burnt-out
+  share of the picture with the approach-slope lamps at −3°: 0.06 → 0.07 % (they shine at their day level until it is dark, as before).
+- **Browsers.** WebKit 26.6 gives the same values, and so does a browser that refuses 32-bit float targets.
+- **Cost.** The shader work per frame is the same (median frame here in software 1.16 → 1.17 s). The sky is drawn anew when the sun has moved by 0.1°, as before, in the same time (0.65 s here in software, before 0.6 to 0.7 s).
+
+Left: at night the apron has no lamps, because no source gives their places, and the town below the overview has no street lights. Without a sun nothing lies in shade: aircraft and hangars stand on the ground without a darker patch under them.
+Measure with `SUN=8,4,2,0,-3,-6` in front of `jobs/lowsun.mjs`; its "before" pictures show the exposure of the first table only and are not the former picture below 4°.
 
 **The videos.** Their tree has its own copy of this file, so nothing changes for the two that are being rendered. `tools/video/jobs/S.template.json` carries `"ev": 0.8`, which
 made up for the old exposure: a new render from this tree must set it to 0, or the picture gets 0.8 stops too bright.
 
 ## 6. Tests
 
-Chromium only: Playwright's WebKit is not installed here, so "phone" means Chromium with an iPhone's screen, touch and user agent, on software rendering. **A real iPhone has not
-been tried.** The server sends a content policy like the host's and serves web types only.
+On software rendering, in two browsers: Chromium with an iPhone's screen, touch and user agent, and WebKit 26.6, the engine of Safari, with the same profile. **A real iPhone has
+not been tried.** The server sends a content policy like the host's, serves web types only and refuses an `index.html` that is not a complete document.
 
 **Sizes** (the build of 2026-12-23; the hour of the default pack, models C172 and PC-12) [obs]
 
 | Part | Files | MB |
 |---|---|---|
-| program (modules, style sheet, boot script, page) | 69 | 1.6 |
-| airport data, taxiway graph; indexes of the models and the photographs | 5 | 1.3 |
+| program (modules, style sheet, boot script, page) | 70 | 1.6 |
+| airport data, taxiway graph; indexes of the models and the photographs | 5 | 1.2 |
 | recorded traffic | 1 | 1.7 |
 | ground photographs | 2 | 6.0 |
 | aircraft models (base64) | 6 | 17.2 |
-| data offered under the ODbL, not loaded by the page | 3 | 2.7 |
-| all | 86 | 30.6 |
+| data offered under the ODbL, not loaded by the page | 3 | 2.6 |
+| all | 87 | 30.4 |
 
 **Graphics memory** at pixel ratio 3, 390 x 844, one detailed model on the screen [obs]: canvas and render targets 880 x 1905 (2.26 of the 3 pixels of the ratio), 546 MB asked for (shadow
 maps 201, ground 120, multisampled targets 134, other targets 73, meshes 18) and about 20 MB for the canvas. Without the cap the 1170 x 2532 pixels would have needed about 730 MB.
 
-**Checks** (`tools/page/test_page.mjs`; every picture was looked at)
+**Checks** (`tools/page/test_page.mjs`, a trial build of 2026-12-23; the pictures were looked at). The page that is published must pass them again (W-033).
 
 | Run | Where | Result |
 |---|---|---|
-| views: first picture, five views, small card, full card, chase, About, ATC, statistics, settings, list | 390 x 844, 430 x 932, 844 x 390, 1280 x 720 | every control at least 44 px (touch screens), on the screen and not covered; no sideways scroll; console clean; no request to another server; no missing file |
+| views: first picture, five views, small card, full card, chase, About, ATC, statistics, settings, list | 390 x 844, 430 x 932, 844 x 390, 1280 x 720 | every control at least 44 px (touch screens), on the screen and not covered; no sideways scroll; every "inf" marker of the list whole, also beside a phase text far too long for its row; the last line of the full card above its buttons; console clean; no request to another server; no missing file |
+| the same in WebKit | 390 x 844 | the same |
+| an aircraft shown by class, one of each class of the hour | 390 x 844, both browsers | label, list row and card say the class, the stand-in of the class is drawn |
+| the phone turned six times, WebKit filming its own output (`--run=turn`) | 390 x 844, 430 x 932 | about 1,000 frames each, none black. With the size given after the frame's drawing, three of six turns showed black for 1 to 1.6 s at the speed here |
 | the followed aircraft against bars and sheets | 390 x 844, 430 x 932 | in the free part with the small card, the full card, Chase, and the ATC sheet open |
 | touch | 390 x 844 | one finger turns, two move and zoom, no page zoom, tap on a label selects, a finger on a label turns, a canvas that changes its height is followed |
 | first visit over 20 Mbit/s, 60 ms | 390 x 844 | 0.9 MB until the airport is drawn, 7 MB with the photograph, then the models |
 | half-float targets only, 4096-px textures, both stores throw | 390 x 844 | runs, same picture |
 | sandboxed frame, `fetch()` refused by the policy | 390 x 844 | runs, models and ground photograph included |
 | `#snapshot`, back to the hour by the settings, a jump to the middle of it | 390 x 844 | frozen instant with 17 aircraft; then running |
-| model, photograph, traffic or taxi graph files answered with 500 | 390 x 844 | the page runs and names what is missing; without the graph the aircraft move freely |
+| model, photograph, traffic or taxi graph files answered with 500 | 390 x 844 | the page runs and names what is missing; without the graph the aircraft move freely; without the traffic the clock starts at the recorded hour |
 | context taken away | 390 x 844 | message, then back at the same view and place in the recording |
 | each detailed model from close (a second build, `--window=weekday`) | 390 x 844 | loaded with its megabytes counted, drawn, named on the card |
 | the normal app: `jobs/phone_ui.mjs`, `jobs/views.mjs`, `jobs/relaycheck.mjs` | 390 x 844, 1280 x 720 | 40 controls without a fault, all views and sheets, console clean; relay found, aircraft drawn. Two console errors with the relay: it answers the weather request with HTTP 502, as `hwd_live_server.py` documents for hours it has no report for |
+
+**Planted faults** [obs]: a type that only flagged aircraft flew, put into the pack, a parking spot, the About text or the program, is found each time (also by the name the FAA
+table gives it); as the key of a table it passes, as intended. A build with the comments left in fails for three files.
+
+**What the classes change in the motion** (`tools/traffic/replay_engine.mjs`, the page's hour with types and with classes, everything else equal) [obs]: only the aircraft shown by
+class move differently, all others are the same to the sample. They are off by about 1 m on average, by up to some 70 m for a few seconds of a landing or a taxi run that was
+rebuilt in a gap of the recording. 21 instead of 24 of the 112 strict gates fail. Start the engine with `node --import ./js/live/replay_classes.js`, else it does not know the classes.
 
 The first version failed the tap check: on slow frames the time between finger down and up was measured when the frame got round to it, not when it happened. It now uses the
 events' own times.
 
 ## 7. Publishing
 
-`out/page_work/publish.json` lists the publishes. With the present models one is enough: `index.html` as the page, `root: out/page`, every other file under its own path. With more
-than 60 MB: the program, the textures and the first models go first, the rest in further publishes to the same address; until they are there those types are shown as stand-ins.
+`out/page_work/publish.json` lists the publishes. With the present models one is enough: `index.html` as the page, `root: out/page`, every other file under its own path. The host
+takes 64 MiB in all, so the build fails above that; with more than 256 files the rest goes into further publishes to the same address, the models last (never tried, W-010).
 
 ## 8. Not done, left open
 
-- **A real iPhone** (or Safari at all): the frame rate, the 640-MB budget, the return after a lost context and the safe areas are checked only in Chromium with an iPhone profile.
+- **A real iPhone**: the frame rate, the 640-MB budget, the return after a lost context and the safe areas are checked only in browsers on this machine.
 - **Load time on a phone** is not known: software rendering on a busy machine says nothing about it (5 to 60 s here until the airport shows).
-- After sunset the ground is nearly black (section 5).
+- The light after sunset: section 5.
 - The base64 text of a model stays in the browser's memory after it is unpacked (modules cannot be let go): about 1.35 times the file size for each type.
-- `js/live/about.js` still describes the former touch controls; `js/live/entry.js` puts the right ones in their place (`controls.js CONTROLS_HTML`).
 - A camera that follows an aircraft parked beside a hangar can stand behind that hangar at first; one finger turns it away.
 - In the default hour only light singles come near the airport with a detailed model so far; more types appear as they are added to `js/aircraft/fleet_index.js`.
+- From the tower the runways stay narrow strips, whatever the lens: the cab is 13 m above the field.
 
-## 9. Independent check (finished: not ready to publish; its repairs have not started)
+## 9. Independent check, and its repairs
 
-A second reader built the page twice from the tree and walked through it with real taps in WebKit 26.6, the engine of Safari, at 390 x 844, and in Chromium at
-four sizes. This corrects section 6, which says that no WebKit was available. **Still nobody has opened the page on a real iPhone.**
+A second reader built the page twice from the tree and walked through it with real taps in WebKit 26.6 at 390 x 844 and in Chromium at four sizes. Verdict on 2026-12-23: not
+ready to publish. **Still nobody has opened the page on a real iPhone.**
 
-- **Passed:** first load, all views, label tap, card small and full, follow and chase, list, search, About, settings, turning the phone, 15 s behind another
+- **Passed then:** first load, all views, label tap, card small and full, follow and chase, list, search, About, settings, turning the phone, 15 s behind another
   tab, lost graphics context, sandboxed frame with `fetch()` refused, four kinds of missing file, a slow line. Its own search of every file against all
   addresses, registrations and callsigns of the recording found nothing.
-- **To repair before publishing** (numbers of `docs/OPEN_ITEMS.md`): project words in three files (W-017), two data files without their ODbL notice (W-031),
-  almost black airport at Dawn, Dusk and Night (W-030), the cut 'inf' marker in the flight list (W-032), types of flagged aircraft in a dated hour (Q-003).
-- **Small:** W-021 and W-034 to W-037.
-- **Then:** build `out/page` once from the final tree, run `tools/page/test_page.mjs` on exactly that build, publish it (W-033). The builds that lie in `out/`
-  are out of date.
+- **Repaired since by the page's maker** (numbers of `docs/OPEN_ITEMS.md`), not yet confirmed by anybody else: working words in three files (W-017), licence notices of two data files
+  (W-031), the cut "inf" marker (W-032), types of flagged aircraft in a dated hour (Q-003), the sentence on matching aircraft (Q-004), the host's tags in the committed files (W-019),
+  the unused script (W-021), the black moment after a turn (W-034), the Tower view (W-035), the clock without traffic (W-036), small texts (W-037), the privacy scan of the app (P-011).
+- **The dark airport at Dawn, Dusk and Night** (W-030): section 5.
+- **Then:** build `out/page` once from the final tree, run `tools/page/test_page.mjs` on exactly that build, check it independently, publish it (W-033).

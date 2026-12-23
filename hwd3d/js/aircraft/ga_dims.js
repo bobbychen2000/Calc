@@ -191,5 +191,6 @@ export function dimsNote(d) {
   if (!d) return 'no dimensions';
   if (d.cls === 'heli') return `Placeholder helicopter, rotor ${d.rotor.toFixed(1)} m (${d.src === 'obs' ? 'printed figures of the type; shape generic' : d.basis.includes('recalled') ? 'type figures not verified' : 'default size'}) [inferred]`;
   if (d.src === 'obs') return `Placeholder sized to ${d.type} (FAA ACD: ${d.L.toFixed(1)} m long, ${d.span.toFixed(1)} m span); shape generic`;
-  return `Placeholder of a ${d.cls.replace('_', ' ')} sized to a stand-in (${d.provenance[1] || d.basis}) [inferred]`;
+  const word = { single_hw: 'high-wing single', single_lw: 'low-wing single' }[d.cls] || d.cls;
+  return `Placeholder of a ${word}: ${(d.provenance[1] || d.basis).replace(/ \((FAA ACD row \d+)\) \[inf\]$/, ', $1')} [inferred]`;
 }

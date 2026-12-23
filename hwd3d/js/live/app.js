@@ -221,8 +221,8 @@ export async function startApp(cfg) {
   function cardExtra(tr) {
     const now = engineNow();
     const spot = tr.park && tr.park.spotId ? parking.byId.get(tr.park.spotId) : null;
-    const type = tr.ident && tr.ident.icaoType;
-    return { modelNote: isClass(type) ? classNote(type, views.dimsOf(tr)) : views.modelNote(tr), follow: tr.key === selected ? followMode : null, tScene: sceneTime(), parkLabel: spot ? spot.zone : null,
+    const type = tr.ident && tr.ident.icaoType;   // (the note says what is drawn: an aircraft that has left the picture has none)
+    return { modelNote: isClass(type) ? classNote(type, views.dimsOf(tr)) : views.get(tr.key) ? views.modelNote(tr) : null, follow: tr.key === selected ? followMode : null, tScene: sceneTime(), parkLabel: spot ? spot.zone : null,
       ageS: tr.lastFixT ? Math.max(0, (now - tr.lastFixT) / 1000) : null, staleMs: tr.stale ? now - tr.lastRecv : null, srcText: SRC_TXT(tr.info && tr.info.src) };
   }
   function followCmd(m) {

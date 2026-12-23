@@ -160,7 +160,7 @@ def type_class(t, cats):
     acd = json.loads(re.search(r'^export const ACD = (\{.*\});$', js('ga_acd.js'), re.M)[1])
     heli = set(re.findall(r"'(\w+)'", re.search(r'HELI_TYPES = new Set\(\[(.*?)\]\)', js('ga_dims.js'), re.S)[1]))
     if t in heli or 'A7' in cats: return 'Helicopter'
-    # turbocharged and pressurised versions stand in the table under the plain type (T206 -> C206)
+    # a turbocharged or pressurised version (T, P and three digits) stands in the table under the plain Cessna number
     r = acd.get(t) or (acd.get('C' + t[1:]) if re.fullmatch(r'[TP]\d\d\d', t) else None)
     if r and r[5]:
         many = (r[6] or 1) >= 2

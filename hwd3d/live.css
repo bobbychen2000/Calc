@@ -100,7 +100,8 @@ a { color: var(--arr); }
 #card .cb::before { content: ''; float: right; width: 34px; height: 30px; }   /* room for the closing cross */
 #card .cb.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }   /* more text below */
 #card .al { font-size: 14px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
-#card .x { position: absolute; top: 8px; right: 10px; z-index: 1; background: var(--panel-2); border: 0; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--dim); cursor: pointer; padding: 0 2px; }
+#card .x { position: absolute; top: 8px; right: 10px; z-index: 1; background: none; border: 0; border-radius: 50%; font-size: 26px; line-height: 1; color: var(--dim); cursor: pointer; padding: 0 2px; }
+#card:has(.cb.up) .x { background: #141b25; }   /* scrolled text passes under the cross */
 #card .fl { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; }
 #card .fl b { font-size: 30px; font-weight: 800; letter-spacing: 0.01em; }
 #card .fl span { font-size: 13px; }

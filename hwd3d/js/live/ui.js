@@ -296,7 +296,7 @@ ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}`;
   }
 
   /** the text of the card fades at its lower edge while more of it can be scrolled up */
-  cardMore() { const t = this._cb; t.classList.toggle('more', t.scrollTop + t.clientHeight < t.scrollHeight - 2); }
+  cardMore() { const t = this._cb; t.classList.toggle('more', t.scrollTop + t.clientHeight < t.scrollHeight - 2); t.classList.toggle('up', t.scrollTop > 2); }
 
   // ------------------------------------------------------------ 3D labels
   updateLabels(items, W, H) { // items: [{id, x, y, depth, cat, text, sub, sel, stale}]

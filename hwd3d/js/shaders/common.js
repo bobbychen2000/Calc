@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/shaders/common.js @ a967f9b. Kept: noise, common (camera-relative clip, sky env, cloud shadow, height fog, GGX PBR), shadow (3 cascades), sky precompute, fullscreen VS. Changed: the shadow lookup (OD5 review round 1: sixteen lookups against the receiving plane in place of five turned at random, see the shadow chunk). Dropped: nothing.
+// Forked from sfo3d/js/shaders/common.js @ a967f9b. Kept: noise, common (camera-relative clip, sky env, cloud shadow, height fog, GGX PBR), shadow (3 cascades), sky precompute, fullscreen VS. Changed: the sky after sunset (see SKY_PRECOMPUTE_FS); the shadow lookup (OD5 review round 1: sixteen lookups against the receiving plane in place of five turned at random, see the shadow chunk). Dropped: nothing.
 import { defineChunk } from '../gl.js';
 
 defineChunk('noise', `
@@ -142,10 +142,12 @@ float getShadow(vec3 wp, vec3 N, float viewDist){
 `);
 
 // Precompute sky: single scattering Rayleigh + Mie, equirect.
-// Below a sun 4 deg high (uTwi.x > 0; js/env/render_env.js twilight(), docs/phase6_page.md section 5) the light scattered more than once takes over: after sunset the air overhead gets it
-// only from the bright air towards the sun, and the term for the day (one number for the whole sky, gone at -3.8 deg) left ground and sky black. twilightMS = that light at a place in the
-// air by the height of the sun as seen FROM THERE (it falls by a degree every 111 km away from the sunset), fitted to the table of the Hongqiao project's sky (Hillaire 2020; sha3d/js/atmosphere.js
-// many(), at 3 km) between +4 and -9 deg. uTwi.y brings the falling light into the units of the night (gain); uTwi.zw and uGlow add the glow of the town over the horizon.
+// Below a sun 4 deg high (uTwi.x > 0; js/env/render_env.js twilight(), docs/phase6_page.md section 5) two things change, because the sky of the day went black at -4 deg and brown-red before that:
+//  - light scattered more than once: overhead that is nearly all there is after sunset, and it comes from the bright air towards the sun. The day has one number for the whole sky, gone at -3.8 deg.
+//    twilightMS = that light at a place in the air by the height of the sun as seen FROM THERE (one degree more for every 111 km towards the sunset), fitted between +4 and -9 deg to the table of
+//    the Hongqiao project's sky (Hillaire 2020; sha3d/js/atmosphere.js many(), 3 km up); 2.5 = the haze counts for more, as in their air [inf, set by comparing the two skies];
+//  - ozone in its own layer round 25 km (O3 = optical depth straight down, red / green / blue): the sunlight of the twilight crosses it at a slant, that makes the sky overhead blue.
+// uTwi.y brings the falling light into the units of the night (gain); uTwi.zw and uGlow add the glow of the town, overhead and at the horizon.
 export const SKY_PRECOMPUTE_FS = `
 in vec2 vUV; out vec4 o;
 uniform vec3 uSunDir; uniform float uMie; uniform float uSunI; uniform float uCamH; uniform vec4 uTwi; uniform vec3 uGlow;
