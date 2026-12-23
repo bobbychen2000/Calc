@@ -6,7 +6,7 @@ which has not (longer cabin, larger rotor, end plates on the stabiliser): it is 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - Everything is given in parked axes: x = metres behind the nose tip (the pitot tube stands ahead of it), y = butt line (+ starboard), z = metres above the ground.
 - The tables of `params.py` that are tagged inf are drawn, not read, in the way described in `types/r44/FACTS.md`: control lines from power laws and straight slopes with parabolic blends, outlines from straight sides with
-  corner radii, fittings by eye rounded to 5 mm. Printed dimensions come first where there are any: the scan of S1 is not to one scale (2 % in length, 2 cm in height).
+  corner radii, places of fittings by eye rounded to 5 mm (thicknesses, small radii, clearances and the profile of the pylon rim are chosen finer). Printed dimensions come first where there are any: the scan of S1 is not to one scale (2 % in length, 2 cm in height).
 - Doors, windows and fins are a construction from printed figures and design rules (`params.py`, DOORS and FINS). Doors: the printed opening height between one head line and one sill, the printed width of the aft opening, one lean
   of 76 deg for the posts behind the front door, whose front edge is parallel to the windshield's rear edge; the baggage opening as printed. Windows: the sides of their door moved in by one margin of 80 mm, below them one belt
   line for both doors. Fins: tip and foot at the printed heights, one chord law (0.53 m at the joint, 0.34 m at both tips), one sweep above and one below. Chosen, not printed: slopes, margins, chords, corner radii and the
@@ -93,4 +93,5 @@ Nothing here comes from a single aircraft: no registration, operator, serial num
 
 L2 and L3 have opaque panes (`glass_far`). Their colour is set so that they are as light as the clear panes of L1, through which the lit cabin and the ground behind it show. Method (section 9 of `types/c172/FACTS.md`), drawn
 with the app's own shaders: L1, and L2 with two base colours, from the front, the rear and the side quarter; the median and the mean of the pane pixels in linear light give the colour at which the levels agree (front 0.05, rear 0.05, side 0.06).
-The mean of the three is used: 0.050, 0.051, 0.055.
+The mean of the three was 0.050, 0.051, 0.055. The cabin has been given lighter materials since and the panes of L1 look bluer than that, so 0.046, 0.050, 0.060 is used, chosen by eye on the
+same two views of L1 and L2 at 105 m; in the shade L2 stays darker and in the sun lighter than L1, which one opaque colour cannot avoid.
