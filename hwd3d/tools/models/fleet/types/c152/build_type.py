@@ -46,7 +46,7 @@ def make_body(P, ctx):
     ctx.body = b
     ws, win = openings(P, b)
     cut = b.skin([ws, *win], x0=P.power.cowl_end, around=AROUND)
-    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(b.cap(1), "livery_side")
+    fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m as it stands"}).add(cut["skin"], "livery_side").add(C172.end_wall(b), "vent_dark")
     shield = new_part("windshield").take(glazing.glaze(b, ws, cut["windshield"]))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut[o.name]).repainted(**({"lining": "strip_grey"} if i > 1 else {})) for i, o in enumerate(win)))
     rim = new_part("details_reveals", detail=True)                                           # all but the door windows: their reveals follow tight curves
@@ -112,6 +112,26 @@ def clear_of(P, b, panes, margin=0.022):
 
 
 # ------------------------------------------------------------------------------------------------ wing, strut
+def fair_tip(W, x1):
+    """The edge of the drooped tip leaves the wing's leading edge level and falls gently to the lower skin over the chord share x1.  (As built by Wing.tip it drops there at once, as steeply as the wing's
+    nose is round: a notch in the outline, which a lamp cover hides on other types.)  The whole tip follows, by the share with which each skin runs into the edge.  Changes W's tip in place."""
+    T, _, _ = W._tipsurf
+    old, (m, mat) = T.fn, W._tip.meshes[0]
+    q = np.linspace(0, 1, 400)
+    e = old(np.stack([np.full(400, np.pi / 2), q], 1))[:, 2]
+    x = np.clip(q * q / x1, 0, 1)
+    drop = (e[0] - e) * (1 - x * x * (3 - 2 * x))                                            # what the edge rises by at the root q of the chord share
+
+    def fn(uv):
+        a, w = np.sin(np.clip(uv[:, 0], 0, np.pi / 2)), np.clip(uv[:, 1], -1, 1)
+        far = 1 - np.sqrt(np.maximum(1 - a ** 2.2, 0.0))                                      # the two laws of Wing.tip
+        P = np.array(old(uv), float)
+        P[:, 2] += np.interp(np.abs(w), q, drop) * np.where(w >= 0, far, 0.78 * a ** 2.4 + 0.22 * far)
+        return P
+    T.fn = fn
+    W._tip.meshes[0] = (Mesh(T.P(m.UV), m.F, T.N(m.UV), m.UV), mat)
+
+
 def make_wing(P, ctx, b):
     q = P.wing
     n4 = lambda v: naca4c(int(v) // 1000 / 100, int(v) // 100 % 10 / 10, int(v) % 100 / 100)
@@ -121,6 +141,7 @@ def make_wing(P, ctx, b):
     W.plain(*q.y_aileron, q.xh_aileron, "aileron", q.aileron_range, gap=(float(q.gap[1]), float(q.gap[2])), corrugated=bead(q.bead_aileron))
     length, droop, rake = (float(v) for v in q.tip)
     W.tip("drooped", length=length, droop=droop, rake=rake)
+    fair_tip(W, float(q.tip_fair))
     W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
     W.boots(*(float(v) for v in P.details.air_inlet), material="vent_dark", r=0.006)              # cabin air inlets
     W.take(W.seams(ribs=(float(q.stations[3][0]) + 0.12, float(q.ribs[1]), float(q.ribs[3])), spars=q.spars), W.seams(ribs=q.ribs, spars=q.spars, rivets="only"))
@@ -135,7 +156,7 @@ def make_tail(P, ctx, b):
     sec = lambda s1: [(0, naca4c(0, 0, float(q.t_stab[0]))), (float(s1), naca4c(0, 0, float(q.t_stab[1])))]
     length, rake, te, fall = (float(v) for v in q.fin_tip)
     F = tail.fin(wing.Planform(q.fin, sec(q.fin[-1][0]), axis="z"), body=b, tip_kw=dict(length=length, rake=rake, te=te, fall=fall), fairing=dict(foot=0.026, height=0.026))
-    tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder)), foot=Outline.poly(q.foot, q.foot_r).pts, foot_half=foot_width(P, F, b))
+    tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x", "slant"), q.horn_rudder)), foot=Outline.poly(q.foot, q.foot_r).pts, foot_half=foot_width(P, F, b))
     H = tail.stabiliser(wing.Planform(q.stab, sec(q.stab[-1][0])), body=b, tip_kw=dict(length=float(q.stab_tip)), fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
     y0, y1, x0, x1 = q.elevator_tab
     el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), tab=dict(y0=y0, y1=y1, xt=(x0, x1), gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
@@ -231,6 +252,13 @@ def make_interior(P, ctx, b, panes):
 
 
 # ------------------------------------------------------------------------------------------------ gear, parked axes
+def hub_floor(ax, w):
+    """A dark plate that closes the hub behind the brake disc: from inboard one saw daylight through the wheel beside the axle.  -> Bag"""
+    c = A(ax) - [0, 0.425 * w + 0.002, 0]
+    th = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    return Bag([(details.fan(c + 0.071 * np.stack([np.cos(th), 0 * th, np.sin(th)], 1), (0, -1.0, 0)), "black")])
+
+
 def sleeve(path, rows):
     """Sleeve round a leg at the hull, widening toward it: rows = [(distance along the leg's path, half width fore-aft, half thickness)] (m).  -> Bag"""
     L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
@@ -246,7 +274,7 @@ def make_gear(P, ctx, b):
     ax = A([q.main[0], q.main[1], q.axle_main], float)
     root = att.point(A([*q.main_root], float))
     at, sx, sy = (float(v) for v in q.leg_step)
-    main = new_part("gear_main_R").take(gear.spring_leg(root, ax, [tuple(r) for r in q.leg], bow=float(q.leg_bow), step=dict(at=at, size=(sx, sy)), material="livery_side").repainted(tire_groove="black"), sleeve(gear.leg_path(root, ax - [0, 0.10, 0], float(q.leg_bow)), q.leg_cuff),
+    main = new_part("gear_main_R").take(gear.spring_leg(root, ax, [tuple(r) for r in q.leg], bow=float(q.leg_bow), step=dict(at=at, size=(sx, sy)), material="livery_side").repainted(tire_groove="black"), sleeve(np.vstack([att.point(A([q.main_root[0], *q.leg_cuff_top], float)), gear.leg_path(root, ax - [0, 0.10, 0], float(q.leg_bow))]), q.leg_cuff), hub_floor(ax, wm),
                                         gear.wheel_set(ax, dm, wm, float(q.rim_main), n=64, axle_in=0.11, brake_side=-1, flange=float(q.flange[0])))
     top = att.point(A([*q.nose_top], float))
     na = A([q.nose, 0.0, q.axle_nose], float)
