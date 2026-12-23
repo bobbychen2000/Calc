@@ -530,7 +530,10 @@ def make_skids(P, ctx, b):
                          material="livery_side", cross_material="livery_side", lugs=(2.55,))
     out.meshes[:] = [(m, mt) for m, mt in out.meshes if np.ptp(m.V[:, 1]) < 1.2]               # (its own cross tubes are arcs of 50 degrees; these end steep)
     for l_ in legs:
-        out.add(tube(np.vstack([l_[::-1] * [1, -1, 1], l_]), cr, None, None), "livery_side")
+        dy = np.linspace(0.16, 0.0, 6)[:-1]                                                  # inside its fairing each leg turns up into the hull: a level tube right across would graze the skin of the belly
+        into = l_[0] + np.stack([0 * dy, -dy, 2.4 * dy * dy], 1)
+        for s in (1, -1):
+            out.add(tube(np.vstack([into, l_]) * [1, s, 1], cr, None, None), "livery_side")
     small = new_part("details_skids", detail=True)
     R44.split_small(out, small, ("metal_dark",))
     tiny = lambda m, mt: mt == "livery_side" and np.ptp(m.V, axis=0).max() < 0.25             # saddles and collars
