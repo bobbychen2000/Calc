@@ -1,5 +1,13 @@
 # Lane "effects": bridge landings, road traffic, tyre smoke (22 Dec 2026)
 
+## Note to the main session (23 Dec 2026, 03:30Z): for `OPEN_ITEMS.md`, which has no section for this lane yet
+| Item | Seen in | Owner, as far as known here |
+|---|---|---|
+| Small white notch in the dark fuselage line of the 787, at the fairing of the tailplane | arrival film, `touch` and `open` (`after_touch_0114.jpg`, `after_open_0150.jpg`); seen before the merge on `wf/scene`, not looked at again since | 787 livery; look at it after the repaint |
+| `roads.bin` and `traffic.bin` belong together: the app draws no vehicle at all when they do not match, and says so in one line only, no page breaks. If `wf/small-terrain` changes `roads.bin`, both files must come from the same build (`build_traffic.py`, then `test_traffic.mjs`), also after the merge | all pictures with roads | `wf/small-terrain`, then the merge |
+| Look of the tyre smoke never compared side by side with photographs or films of real landings | arrival film, `touch` | open; for the review |
+| The other points under "Not done" and "Doubts" below | see there | closing list |
+
 Branch `wf/scene-effects`. The arrival view `last` contains no road of the road data (checked by projection): there both pictures are equal. Pictures: `before_*.jpg` = the state this branch started from (4a84109), `after_*.jpg` = this branch; the arrival film's own cameras, 2560 x 1440, real film tool. `after_us101_close.jpg` (14 m above US-101) and `after_airport_roads_close.jpg`
 (13 m above the airport's roads) are two extra cameras, 1920 x 1080, to show the vehicles near by.
 
