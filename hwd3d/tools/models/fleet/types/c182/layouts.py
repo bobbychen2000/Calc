@@ -3,6 +3,7 @@ Own designs of this project [inf: design values, drawn and judged on stand-in ou
 Points are inches in LEVEL axes, FS 0 = lower front face of the firewall, positive aft; WL 0 = main-tyre contact with the airframe level;
 X0, Z0 (m) shift them to the builder's own datum.  Meant for: fuselage, fin, wheel fairings and the fairings of the main legs in livery_side, wings, tailplane and struts in livery_plan, spinner in slot_accent.
 Check again on the real model: gap between the top line and the window sill, the fin's leading edge, and the pants line of "cheatline" (it follows the parked ground, seen in level axes)."""
+# each band is painted over the one before it: two bands that only touch would leave a hairline of the base colour between them
 from lib.livery import Curve, Layer, Layout, Zone
 
 IN, X0, Z0 = 0.0254, 1.684, 0.0
@@ -34,11 +35,11 @@ LAYOUTS = {
         note="colour below a line that dips under the cowl, rises along the sill and climbs into the fin; the ribbon on it widens aft",
         side=Zone([side((-66, 36), (-46, 34.6), (-20, 32.6), (15, 32.2), (55, 34.2), (100, 38.8), (150, 45.2), (187, 51.4), (209, 58.0), (225.5, 68.8), (240, 84), (255, 102), (272, 124)),
                    side((-66, 36.8), (-46, 35.8), (-20, 34.8), (15, 35.2), (55, 37.8), (100, 43.2), (150, 50.4), (182, 56.8), (201, 63.4), (216.5, 74.4), (231, 90), (246, 108), (261, 127))],
-                  [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=0, j=1, hi2=0), Layer("pin", 0, lo=-.042, hi=-.028)]),
-        plan=Zone([RAKE], [Layer("tip", 0, lo=0), Layer("ribbon", 0, lo=-.07, hi=0), Layer("pin", 0, lo=-.105, hi=-.093)])),
+                  [Layer("ribbon", 1, hi=0), Layer("lower", 0, hi=0), Layer("pin", 0, lo=-.042, hi=-.028)]),
+        plan=Zone([RAKE], [Layer("ribbon", 0, lo=-.07), Layer("tip", 0, lo=0), Layer("pin", 0, lo=-.105, hi=-.093)])),
     "split": Layout(
         note="straight two-tone from the spinner to the tail with one ribbon and one pin; slanted fin cap",
         side=Zone([side((-66, 39.4), (280, 61.4), smooth=False), side((140, 160), (222, 88.5), (282, 113.5), smooth=False)],
-                  [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=0, hi=.065), Layer("pin", 0, lo=-.040, hi=-.027), Layer("tip", 1, lo=0), Layer("ribbon", 1, lo=-.085, hi=-.028)]),
+                  [Layer("ribbon", 0, hi=.065), Layer("lower", 0, hi=0), Layer("pin", 0, lo=-.040, hi=-.027), Layer("tip", 1, lo=0), Layer("ribbon", 1, lo=-.085, hi=-.028)]),
         plan=Zone([CAPS], [Layer("tip", 0, lo=0)])),
 }

@@ -1,5 +1,7 @@
 # Fleet models: the library and its frozen API
 
+> **WIND DOWN (main session, 2026-12-23 04:15 UTC, on the owner's word):** finish the piece you are on, leave the files in a state that runs, start nothing new, and hand in your report soon: finished, half done and where it stands, left. See `out/fleet/build/SLOT_NOTICE.md`.
+
 > **Before you integrate, fix or review (2026-12-23):** what is handed to you in a prompt may be cut. The full reports of all packages are written by `python3 -I out/fleet/reports/make.py` to `out/fleet/reports/*.json` (local): run it and read those of your subject to the end.
 > The one written list of open items is `docs/OPEN_ITEMS.md` (areas A, R, S and the checks W, T that your change touches): go through it, take what is yours, and name in your report the number of every item you closed (with its confirmation), left, or found new. Nothing may be dropped.
 

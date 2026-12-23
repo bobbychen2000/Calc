@@ -16,7 +16,7 @@ from lib.kernel import Bag, Mesh, Outline, grid_normals, grid_surface, naca4c, p
 from lib.params import type_module
 from lib.surf import Surf
 
-C172 = type_module("c172", "build_type")
+C172, S22 = type_module("c172", "build_type"), type_module("sr22", "build_type")
 A = np.array
 AROUND = C172.AROUND
 split_small, bead, both_sides = C172.split_small, C172.bead, lambda bag: Bag().take(bag, bag.mirrored())
@@ -182,7 +182,7 @@ def make_nose(P, ctx, b):
     fit = new_part("details_engine", detail=True)
     split_small(cowl[0], fit, ("steel_dark", "vent_dark"))
     cowl.append(fit)
-    s = prop.spinner(Rs, Ls, n, back=back, nose=0.03, blade_r=0.056)
+    s = prop.spinner(Rs, Ls, n, back=back, nose=0.03, blade_r=0.056).take(S22.blade_wells(n, Rs, Ls, back, 0.03, 0.056))      # dark wells: nobody looks past a blade into the hollow spinner
     bl = prop.blade(R, q.chord, q.twist, section="clark", tip="q", bands=[(0.958, 1.0, "blade_white"), (0.932, 0.958, "blade_red"), (0.918, 0.932, "blade_white"), (0.892, 0.918, "blade_red"), (0.862, 0.892, "blade_white")], r0=0.12)
     return cowl + prop.propeller(n, hub, spinner=s, blade=bl, pitch="constant", feather=float(q.feather), rpm=float(q.rpm_run), azimuth=180.0)
 
@@ -400,7 +400,7 @@ def build(P, ctx):
     parts += make_details(P, ctx, b, W, F, H, parts)
     parts += make_far(P, ctx, b, W, F, H, panes, next(p for p in tails if p.id == "dorsal"), info)
     closed = verify.lining_closed(whole_windows(parts))                                                     # in level axes, where the first station of the lining is upright
-    out = ctx.att.pose(parts) + legs
+    out = S22.unpinched(ctx.att.pose(parts) + legs)                                          # where two skins come together in a tip the packer would fold them
     ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att) + closed + verify.pane_bulges(b, panes[0]) + C172.glass_and_root(b, W, panes[0])
     ctx.checks += [verify.row("wing area", P.dims.wing_area, C172.wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "182T handbook, p. 1-4")]
     return out

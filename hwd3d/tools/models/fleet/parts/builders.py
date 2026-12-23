@@ -328,6 +328,7 @@ def gear_main(kind="oleo", height=2.30, d=1.10, w=0.40, rim=0.51, twin=0.72, axl
     y_f = y_a = y_b
     if y_w > y_b + 0.02:                                                                                       # the slot ends before the first wheel: beside it the opening goes only as far outboard as the wheels need there
         y_f, y_a = (-float(in_wing[k, 1].max(initial=-y_w - 0.3)) - 0.028 for k in (in_wing[:, 0] < x0, in_wing[:, 0] > x1))
+        y_f, y_a = (max(y_b, min(y, -float(P[k, 1].max(initial=-9.0)) - 0.004)) for y, k in ((y_f, P[:, 0] < x0 + 0.002), (y_a, P[:, 0] > x1 - 0.002)))      # and a leaning leg passes there: the slot widens by 2 cm at most
         x0, x1 = min(x0, P[P[:, 1] > -y_f - 0.004, 0].min() - 0.022), max(x1, P[P[:, 1] > -y_a - 0.004, 0].max() + 0.022)
     b0, b1 = min(in_wing[:, 0].min() - 0.06, in_bay.min() - 0.03, x0 - 0.05), max(in_wing[:, 0].max() + 0.06, in_bay.max() + 0.03, x1 + 0.05)
     y_in = float(wheels[..., 1].min()) - 0.05

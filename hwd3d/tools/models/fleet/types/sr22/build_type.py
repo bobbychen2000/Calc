@@ -475,13 +475,18 @@ def make_nose(P, ctx, b):
     piece, m = cut(b.surf, m, g)
     c.meshes[0] = (Mesh(m.V, m.F, m.N), mt)
     P0, N0 = b.on_belly(float(np.mean(piece.V[:, 0])), 0.0)
-    dy, dz, r_led = (float(v) for v in q.leds)                                                    # a block of ten small lamps behind the cover, shining ahead
-    c0 = P0 + [0.045, 0.0, 0.040]
-    c.take(wing.Wing._lamp_unit(None, b.surf, piece, 0.070, [(P0, A([0, 1.0, 0]), "landR", "white", r_led, "fwd", c0 + [0.0, 0.5 * dy, 0.0])]))
-    c.add(details.rbox(c0 + [0.006, 0, 0], (0.010, 4.9 * dy, 3.1 * dz), 0.004, None, 1), "strip_grey")
-    for i in range(5):
-        for k in (-0.5, 0.5):
-            c.add(details.rev([(0.0, r_led), (0.003, 0.8 * r_led), (0.004, 0.0)], c0 + [0.0006, (i - 2) * 0.92 * dy, 1.35 * k * dz], (-1.0, 0, 0), 14), "light_white")
+    dy, dz, r_led, half = (float(v) for v in q.leds)                                              # two upright panels of eight small lamps each behind the cover, shining ahead
+    c0 = P0 + [0.035, 0.0, 0.024]
+    own = c0 + [0.0, half + 0.5 * dy, 0.5 * dz]
+    c.take(wing.Wing._lamp_unit(None, b.surf, piece, 0.070, [(P0, A([0, 1.0, 0]), "landR", "white", r_led, "fwd", own)]).repainted(gloss_black="black"))
+    for s in (-1, 1):
+        m0 = c0 + [0.006, s * half, 0.0]
+        c.add(details.rbox(m0, (0.010, 2.0 * dy, 4.1 * dz), 0.003, None, 1), "metal_dark")
+        for i in (-0.5, 0.5):
+            for k in (-1.5, -0.5, 0.5, 1.5):
+                p = m0 + [-0.0054, i * dy, k * dz]
+                if np.linalg.norm(p - own) > 0.008:
+                    c.add(details.rev([(0.0, r_led), (0.003, 0.8 * r_led), (0.004, 0.0)], p, (-1.0, 0, 0), 14), "light_white")
     rim_o = Outline(o.mid + (o.pts - o.mid) * (1 + 0.030 / (o.hi - o.mid)))
     c.take(details.outline_seam(b, rim_o, "front", 1))
     t_ = np.linspace(0, len(o.pts) - 1, 13)[:-1].astype(int)

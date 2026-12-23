@@ -15,7 +15,7 @@ from lib.body import Body, sound
 from lib.kernel import Bag, Mesh, Outline, naca4c, revolve, smin
 from lib.params import type_module
 
-C172, C182 = type_module("c172", "build_type"), type_module("c182", "build_type")
+C172, C182, S22 = type_module("c172", "build_type"), type_module("c182", "build_type"), type_module("sr22", "build_type")
 A = np.array
 AROUND = C172.AROUND
 split_small, bead, both_sides = C172.split_small, C172.bead, C182.both_sides
@@ -176,7 +176,7 @@ def make_nose(P, ctx, b):
     cowl[0].take(C182.outlet_floor(b, x0, x1, y0, y1))
     cowl[0].take(dark_oval(b, 0.992, 1.196, 0.135))                                             # behind the outlet lip the lower cowl is open round the strut
     cowl.append(fit)
-    s = prop.spinner(Rs, Ls, n, back=back, nose=0.05, blade_r=0.048)
+    s = prop.spinner(Rs, Ls, n, back=back, nose=0.05, blade_r=0.048).take(S22.blade_wells(n, Rs, Ls, back, 0.05, 0.048))
     bl = prop.blade(R, q.chord, q.twist, section="clark", tip="round", bands=[(0.955, 1.0, "blade_white"), (0.915, 0.955, "blade_red")], r0=0.10)
     return cowl + prop.propeller(n, hub, spinner=s, blade=bl, pitch="fixed", rpm=float(q.rpm_run))
 
@@ -333,7 +333,7 @@ def build(P, ctx):
     parts += make_details(P, ctx, b, W, F, H, parts)
     parts += make_far(P, ctx, b, W, F, H, panes, next(p for p in tails if p.id == "dorsal"), info)
     closed = verify.lining_closed(C182.whole_windows(parts))                                                     # in level axes, where the first station of the lining is upright
-    out = ctx.att.pose(parts) + legs
+    out = S22.unpinched(ctx.att.pose(parts) + legs)
     ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att) + closed + verify.pane_bulges(b, panes[0]) + C172.glass_and_root(b, W, panes[0])
     ctx.checks += [verify.row("wing area", P.dims.wing_area, wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "152 handbook, p. 1-2")]
     return out

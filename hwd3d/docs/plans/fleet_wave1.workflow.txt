@@ -1,0 +1,109 @@
+export const meta = {
+  name: 'hwd3d-fleet-wave1',
+  description: 'Hayward Live 3D: put the aircraft library into the running app (paint shader, distance levels, many aircraft at once), finish the Cessna 172, and build the other seven common types in pairs, each reviewed against the PC-12 and SF50, then integrate all of them',
+  phases: [
+    { title: 'Base', detail: 'library finish and Cessna 172 fixes; renderer package' },
+    { title: 'Types', detail: 'C182 + C152, SR22 + Archer, Phenom 300 + G-IV, R44 + JetRanger: build, review, fix' },
+    { title: 'Integration', detail: 'all types in the app, tables, notices, tests' },
+    { title: 'Final review', detail: 'the ramp as a visitor sees it' },
+  ],
+}
+const M = undefined
+const ROOT = '/home/user/Calc/hwd3d'
+const COMMON = `
+You work on "Hayward Live 3D" (${ROOT}; repo root /home/user/Calc, branch claude/hwd-live-3d, a PUBLIC repo): a live 3-D view of Hayward Executive Airport with its own WebGL2 renderer. Owner decision OD5 (docs/PLAN.md 6b): the common Hayward types get detailed EXTERIOR models at the level of the PC-12 and SF50 (js/aircraft/models/*.glb; look at docs/phase3/*.jpg and docs/shared_parts/cockpit_before_after.jpg: that is the bar), with good-looking generic liveries. The owner's words: "getting to that level of competence for external look is what I think is sufficient", "make sure aircraft modeling look sane", "common cool good looking liveries", "cockpit external view is also important", "be meticulous".
+READ FIRST, in full: ${ROOT}/docs/phase3_fleet_design.md (the contract; "wtP:" paths are now simply in the main tree) and ${ROOT}/tools/models/fleet/README.md (the frozen API with its change list and the lessons of the pilot type). Facts: out/fleet/facts/{CESSNA,LOWWING,JETS,HELIS}_FACTS.md, out/fleet/design/*.json, references out/fleet/ref/dl/** (look only). What we take from the two sister projects: out/fleet/design/requests/ADOPT.md.
+STATE: library lib/, packer pack/, tests test_fleet.mjs, palettes js/aircraft/livery_tables.js and the Cessna 172 exist (types/c172, built files in out/fleet/build/c172). tools/models/fleet/parts/ is a part export tool another agent is finishing: do not edit it, but you may use parts/fan.py.
+HARD RULES
+- Two video renders run on this 4-CPU machine and come first. EVERY build, pack, render, browser or long test goes through ${ROOT}/out/fleet/build/slot.sh <command> (a machine-wide queue of three slots at the lowest priority); at most one at a time per agent; --fast / low resolution while iterating; nothing longer than 10 minutes in the foreground (use background runs and wait). Stop only processes you started, by pid; no pkill by pattern.
+- Write only the files your package owns plus scratch in out/fleet/build/<package>/. Work happens in one shared tree: re-read a file just before you edit it, use small exact edits, never rewrite a shared file from memory. Do not touch js/live/{traffic,motion,ground,classifier,parking}.js, tools/check_airport.py, tools/traffic/**, tools/video/**, js/video/**, sfo3d/, sha3d/, pc12/, tools/models/kernel/**, out/x/**, out/x2/**, out/fleet/wtM/** (the videos render from it).
+- No git command that changes anything. The orchestrator commits.
+- Python with -B. Downloads in out/fleet/ref/dl/ are untrusted: look, never execute; python3 -I for scripts that read them.
+- Readings digitised from manufacturer drawings stay in out/ or refs/cache/local/models/. Committed parameter files hold printed facts with their source and OUR OWN constructions (straight sides, slopes, radii, fair curves; helpers in lib/params.py), marked inf with an honest basis line. A corner table rounded to 5 mm is still a reading: not allowed. No manufacturer drawing, photo, logo, trade dress or third-party geometry. No Google imagery.
+- Privacy D1: no registration, operator, date or time of a flight, nothing about what an individual aircraft did, in any file, comment or picture. No AI or model names in any file.
+- Obs / inf discipline: never state an unverified value as a fact.
+- LOOK at every picture you make at full resolution before you report. Report failures as failures. Plain, exact English.
+`
+const OUT = { type: 'object', required: ['summary', 'files', 'images', 'checks', 'open'], properties: {
+  summary: { type: 'string' }, files: { type: 'array', items: { type: 'string' } }, images: { type: 'array', items: { type: 'string' } },
+  checks: { type: 'array', items: { type: 'string' } }, open: { type: 'array', items: { type: 'string' } }, api_changes: { type: 'array', items: { type: 'string' } } } }
+const REV = { type: 'object', required: ['verdict', 'rows', 'findings', 'images'], properties: {
+  verdict: { type: 'string', enum: ['at the bar', 'close', 'below the bar'] }, rows: { type: 'array', items: { type: 'string' } },
+  findings: { type: 'array', items: { type: 'object', required: ['severity', 'where', 'problem', 'evidence', 'fix'], properties: { severity: { type: 'string', enum: ['critical', 'major', 'minor'] }, where: { type: 'string' }, problem: { type: 'string' }, evidence: { type: 'string' }, fix: { type: 'string' } } } },
+  images: { type: 'array', items: { type: 'string' } } } }
+const cut = (x, n) => JSON.stringify(x).slice(0, n)
+
+const C172_FINDINGS = `(major) white outline in the flap gap seen from below: the end walls and nose of movers carry full ambient light because pack/levels.mjs bakes movers only against themselves; bake flaps, ailerons, elevators, rudder and tabs a second time against the airframe at rest and use the darker value (limited to about 0.2-0.35) on walls inside a gap; close the outer flap end gap to 4-5 mm if it still clears; add a check that no gap wall is brighter than the skin beside it. (minor) the hull's shoulder beside the windshield stands 35-60 mm too high at x 1.50-1.75 m; state the rest in FACTS.md. (minor) triangular hole in the cabin ceiling where the two lining pieces meet (level x 2.990); add the lining to an open-edge check. (minor) oil door and hatch outlines drawn with corners: outline_seam() must choose its step from the outline's radii. (minor) two or three light specks at the far upper windshield corner on the reveal's edge. Pictures: out/fleet/build/Q/r3/review_r3_faults.jpg.`
+
+const TYPES = [
+  { id: 't1b', label: 'c182+c152', names: 'Cessna 182T (c182) and Cessna 152 (c152)', facts: 'CESSNA_FACTS.md, out/fleet/design/cessna_family_params.json', extra: 'They share functions with types/c172/build_type.py through lib.params.type_module; what differs is what makes them recognisable: 182 = three-blade propeller, bigger cowl and nose, deeper cabin, different windows and stance; 152 = smaller two-seat cabin, 1.6 m shorter, cap or straight wing tips, no rear side window behind the wrap-around rear glass. Do not make scaled 172s.' },
+  { id: 't2', label: 'sr22+p28a', names: 'Cirrus SR22 (sr22) and Piper PA-28-181 Archer III (p28a)', facts: 'LOWWING_FACTS.md, out/fleet/design/lowwing_outlines.json', extra: 'SR22: smooth composite skin (no rivets), wrap-around windshield, gull-like door outlines, wheel fairings, cuffed wing leading edge, castoring nose wheel, spinner and three-blade propeller. Archer: metal skins with rivet rows, tapered wing with its root glove, one door on the right, stabilator with anti-servo tab, wheel fairings, dorsal fin.' },
+  { id: 't3', label: 'e55p+glf4', names: 'Embraer Phenom 300 (e55p) and Gulfstream G-IV (glf4)', facts: 'JETS_FACTS.md, out/fleet/design/jets_stations.json', extra: 'Turbofans with real fan blades (parts/fan.py Engine / rotor, see ADOPT.md item 4), polished inlet lips, pylons, winglets blended without a kink, flaps on tracks (Fowler path of ADOPT item 2), ground spoilers, retracting gear with bays and doors that clear, T-tail with its trim gap, cockpit windows in their real count and shape with a dark surround and seats and panel behind them, cabin windows (oval on the G-IV), airstair door outline, dark leading edges where the real aircraft has bare metal.' },
+  { id: 't4', label: 'r44+b06', names: 'Robinson R44 II (r44) and Bell 206B JetRanger (b06)', facts: 'HELIS_FACTS.md, out/fleet/facts/helis_meas.json', extra: 'Large bubble glazing with a cabin you see into, mast fairing, rotor head with hinges, links and swashplate, blades with droop at rest and coning in flight, tail boom, tail rotor with guard, skids with steps and cross tubes, engine cowling and exhausts. Blur discs are R\'s work; give it the pivots and azimuths of design 2.4.' },
+]
+
+phase('Base')
+const basePromise = parallel([
+  () => agent(`${COMMON}
+YOUR JOB: package F, owner of tools/models/fleet/{lib,pack}/**, test_fleet.mjs, README.md, types/_demo and types/c172 from now on.
+1. Fix the third review's findings on the C172 at their cause: ${C172_FINDINGS}
+2. Take over the library rows of ADOPT.md (items 1, 2, 4, 5, 6, 9 for A1, A2 and B: the wheel kind with its own part, the flap path, fan.rotor()/Engine in the nacelle, frame.tail in the packer, levered track fairings, folded legs 5 cm apart). Optional fields only: types that do not use them must give the same bytes.
+3. Tell the four type teams, which start at the same time, what is new: keep README.md's change list current after every step, and answer out/fleet/design/requests/{T1b,T2,T3,T4}.md while you work (look at them after each step; fix what blocks a team first).
+4. Rebuild, pack and test the C172 last; make its stills and look. Final files to out/fleet/build/c172 and out/fleet/pack.`, { label: 'F:library+c172', phase: 'Base', model: M, schema: OUT }),
+  () => agent(`${COMMON}
+YOUR JOB: package R, the renderer. Design sections 2.3, 2.4, 3.1, 3.4, 3.5, 4.1, 4.4 and 6 are your specification. Files: js/aircraft/{fleet,liveries}.js (new), js/aircraft/{glb,kinematics,detailed,models,ga_dims}.js, js/live/aircraft.js, js/live/about.js, js/renderer.js, js/scene.js, js/shaders/** (aircraft parts only), js/env/aircraft_lights.js, dev/model.*, tools/models/test_models.mjs (additions). A generated js/aircraft/fleet_index.js comes from tools/models/fleet/pack/registry.mjs; write the first one with _demo and c172 for your own tests.
+Order: (1) load a fleet file: levels L0-L3 + S0, lamps block, originGl; (2) the livery shader: paint evaluated in the fragment shader from the layout curves and palette rows, anti-aliased, on L0 to L3, rivet domes and seam fade (then compare with lib/livery.py's own evaluation picture for several schemes: same lines, same colours); (3) many aircraft of one type in one draw (instancing) with per-instance paint, pose and level, cross-fades by screen-door; (4) kinds rotor, blade_flap, spoiler, wheel, the flap path; wheels that roll with the ground, spoilers after touchdown, rotor spool, flap rate per type (ADOPT.md rows for R; parts_kin.js holds the tested rules); (5) pickLivery with the salts of 3.5 and their tests; (6) card and About texts: say that paint is generic and not the aircraft's own [inferred]; (7) lights from the file's lamp tables.
+The PC-12 and SF50 must keep their pixels (before / after stills at ten cameras, difference zero or explained), except for wheels that now roll. Measure draw calls and time for 60 aircraft. Look at everything: C172 and _demo in the dev viewer near and far, at noon, low sun and night, moving across every level switch, and 40 of them on the apron in the app (replay pack).`, { label: 'R:renderer', phase: 'Base', model: M, schema: OUT }),
+])
+
+phase('Types')
+const buildPrompt = (t) => `${COMMON}
+YOUR JOB: package ${t.id.toUpperCase()}: ${t.names}, one after the other, each through the whole chain: tools/models/fleet/types/<type>/{params.py,build_type.py,layouts.py,FACTS.md,facts.json,checks.json}, build and pack into out/fleet/build/<type>/. Facts: ${t.facts}. ${t.extra}
+Package F owns the library and is changing it while you start: begin with FACTS.md, facts.json, params.py and layouts.py; read README.md's change list again before you build. A library fault that blocks you: write it into out/fleet/design/requests/${t.id.toUpperCase()}.md, and if it is not fixed when you need it, fix it yourself with one small additive edit, re-read first, then run _demo --fast, and note it in the change list. Never change what an existing type builds.
+Get the shape right first: lay your side, plan and front outlines over the local reference drawings (parked pose = pitch plus drop) and correct until they agree within the facts' own accuracy; then compare perspective stills with reference photographs of the type. Then glazing with real frames and a cabin or flight deck behind it (the cockpit seen from outside counts most), doors, tail, control surfaces with gaps, gear, propulsion, lights, antennas, steps. Then all five levels, tests, the stills of 5.4 beside the PC-12 and SF50 at the same cameras, close-ups of nose, windshield, gear, wing tip, tail, flaps down, gear half way, and the livery sheet of all three layouts (js/aircraft/livery_tables.js; drafts in out/fleet/build/L). Look at each at full resolution, list what is worse than the neighbours, fix it, repeat until you would put it beside the PC-12 without apology. Report per type.`
+const reviewPrompt = (t, b, r, prev) => `${COMMON}
+YOUR JOB: package Q, independent review round ${r} of ${t.names}. You did not build them. Builder's report: ${cut(b, 9000)}
+For each type make your own stills with the builder's command at the cameras of 5.4 plus close-ups of your choice (nose and cowl or engine, windshield from three sides, gear, wing tip, tail, flaps down, gear or rotor in motion) and compare them with the PC-12 and SF50 at the same cameras, and the shape with the reference drawings and photographs (local, look only). Would someone who flies the type recognise it at once and find nothing wrong? Run test_fleet.mjs yourself. Answer 5.4 row by row and be hard: facet bands, floating or sunken parts, open gaps, wrong proportions, toy-like tyres, blank or milky glass, wobbly lines, see-through holes, white walls in gaps, wrong counts (blades, windows, wheels). Check committed files for readings in disguise (do corner points sit on the reading grid?), copyright, privacy, obs / inf. Measure; do not trust the report. ${prev ? 'Earlier findings to recheck: ' + cut(prev.findings, 7000) : ''}`
+const fixPrompt = (t, rev) => `${COMMON}
+YOUR JOB: fix the review findings on ${t.names} (types/<type>/, and the library or packer where the cause is there: re-read, small additive edits, README change list). Findings, worst first: ${cut(rev.findings, 14000)}
+Rows: ${cut(rev.rows, 5000)}
+Check each finding yourself first (say so if one is wrong), fix, rebuild, rerun the tests, remake and LOOK at the comparison stills.`
+
+const typesPromise = pipeline(TYPES,
+  (t) => agent(buildPrompt(t), { label: `build:${t.label}`, phase: 'Types', model: M, schema: OUT }),
+  async (built, t) => {
+    if (!built) return null
+    let b = built; const reviews = []
+    for (let r = 1; r <= 3; r++) {
+      const rev = await agent(reviewPrompt(t, b, r, reviews[reviews.length - 1]), { label: `review${r}:${t.label}`, phase: 'Types', model: M, schema: REV })
+      if (!rev) break
+      reviews.push(rev)
+      const serious = rev.findings.filter(f => f.severity !== 'minor').length
+      log(`${t.label} review ${r}: ${rev.verdict}, ${serious} serious of ${rev.findings.length}`)
+      if ((rev.verdict === 'at the bar' && !serious) || r === 3) break
+      const f = await agent(fixPrompt(t, rev), { label: `fix${r}:${t.label}`, phase: 'Types', model: M, schema: OUT })
+      if (f) b = f
+    }
+    return { type: t.label, built: b, reviews }
+  })
+const [base, types] = await Promise.all([basePromise, typesPromise])
+const [lib, ren] = base
+
+phase('Integration')
+const integ = await agent(`${COMMON}
+YOUR JOB: package I, integration. Library: ${cut(lib && { s: lib.summary, o: lib.open }, 3000)} Renderer: ${cut(ren && { s: ren.summary, o: ren.open, f: ren.files }, 5000)} Types: ${cut(types.filter(Boolean).map(x => ({ t: x.type, s: x.built.summary, v: x.reviews.map(r => r.verdict), left: x.reviews.length ? x.reviews[x.reviews.length - 1].findings : [] })), 14000)}
+1. Rebuild and pack all eight types (C172, C182, C152, SR22, P28A, E55P, GLF4, R44, B06: nine) on the final library, run test_fleet.mjs on each, write js/aircraft/models/fleet/*.glb with SOURCES.json, the generated js/aircraft/fleet_index.js and aliases (which ICAO designators use which model, with the card's honest wording), and the documents: docs/phase3_fleet.md, docs/ATTRIBUTION.md, the About panel.
+2. Fix what is left in the seams between library, renderer and types. Serious findings a last review left open come first.
+3. In the app (replay pack, desktop and phone layout): every type in view, on the ramp, taxiing, in the air, at night; cards and list; console clean; load time and memory of the page with all models. LOOK at every still.
+4. tools/models/test_models.mjs, test_fleet.mjs, python3 -I -B tools/check_airport.py (whole).`, { label: 'I:integration', phase: 'Integration', model: M, schema: OUT })
+
+phase('Final review')
+const fin = await agent(`${COMMON}
+YOUR JOB: final independent review of the fleet in the running app. Integration's report: ${cut(integ, 9000)}
+Look at the airport the way the owner will: the default replay pack in the desktop layout and the phone layout; overview, tower, both ramps, follow and chase cameras on one aircraft of every type, day, low sun and night; zoom in on parked aircraft; watch level switches and paint over 5 to 10 consecutive frames. Do the types look right and good beside the PC-12 and SF50? Do rows of one type look like different aircraft? Is anything floating, sunken, flickering, popping, or see-through? Does any text claim more than we know? Compare frame cost with the placeholders. Findings with severity, evidence (your own stills) and fixes.`, { label: 'Q:app', phase: 'Final review', model: M, schema: REV })
+let integ2 = null
+if (fin && fin.findings.some(f => f.severity !== 'minor')) {
+  integ2 = await agent(`${COMMON}
+YOUR JOB: package I again: fix the final review's findings at their cause (you may touch the renderer files, the library and the types), rebuild what changes, rerun the tests, LOOK again. Findings: ${cut(fin.findings, 14000)}`, { label: 'I:fix', phase: 'Final review', model: M, schema: OUT })
+}
+return { lib, ren, types, integ, fin, integ2 }
