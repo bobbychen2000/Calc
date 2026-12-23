@@ -12,7 +12,13 @@
 //   ?mode=live      (default) relay detected via api/ping: live, or the relay's own --replay; no relay -> the pack (replay)
 //   ?mode=replay    the pack through the in-page shim (P1), real speed, looping; ?pack=<url> another pack
 //   ?mode=snapshot  one instant of the pack, frozen (for the phone artifact); ?at=<ISO UTC | minutes into the window>
+//
+// The published page (Phase 6, tools/page/build_page.mjs, docs/phase6_page.md): its boot script sets window.HWD_PAGE = { mode, imageWaitS, about (html) } before
+// this module runs. Then: only replay and snapshot, chosen by the page's address (#snapshot / #replay: a query does not survive the host) or, where that is
+// lost, the session store; no relay is looked for; the About sheet opens with the page's own section; a page that had to start again (js/live/app.js
+// restart) goes on at the same place of the recording.
 import { startApp } from './app.js';
+import { CONTROLS_HTML } from './controls.js';
 import { HWD_AIRPORT } from '../../data/hwd_airport.js';
 import { aboutHtml, attribHtml } from './about.js';
 
@@ -31,7 +37,11 @@ async function detectRelay() {
 }
 // OSM taxi graph (ODbL, P1 tools/live/build_taxigraph.py); optional: the engine falls back to free motion without it
 async function loadTaxigraph() { try { return (await import('../../data/hwd_taxigraph.js')).TAXIGRAPH; } catch (e) { console.warn('taxi graph not loaded', e); return null; } }
-async function useShim(url) { const m = await import(SHIM); return m.installReplay({ url, loop: true }); }
+async function useShim(url, startS = 0) { const m = await import(SHIM); return m.installReplay({ url, loop: true, startS }); }
+const kept = (k) => { try { return JSON.parse(sessionStorage.getItem('hwdlive.' + k) || 'null'); } catch (e) { return null; } };
+const keep = (k, v) => { try { v == null ? sessionStorage.removeItem('hwdlive.' + k) : sessionStorage.setItem('hwdlive.' + k, JSON.stringify(v)); } catch (e) { } };
+const NO_PACK = 'The recorded traffic did not load: the airport is shown without aircraft.';
+const MODES = [['replay', 'The recorded hour'], ['snapshot', 'One instant, frozen']];
 // the pack itself (snapshot mode): gzip by magic bytes (a server may already have decoded it), as P1's shim does
 async function loadPack(url) {
   const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('replay pack HTTP ' + r.status + ' (' + url + ')');
@@ -61,15 +71,18 @@ function snapshotAt(pack, at) {
 
 (async () => {
   const q = new URLSearchParams(location.search);
+  const page = window.HWD_PAGE || null, asked = location.hash.slice(1);
   let mode = q.get('mode') || window.HWD_MODE || 'live';
+  if (page) mode = [asked, q.get('mode'), kept('mode'), page.mode, 'replay'].find(m => MODES.some(x => x[0] === m));
+  const R0 = kept('resume'), resume = R0 && Date.now() - R0.at < 60e3 ? R0 : null; keep('resume', null);
   const packUrl = safePack(q.get('pack')) || window.HWD_PACK || PACK_DEFAULT;
   let relayInfo = null, replayInfo = null, snapshot = null, note = null;
   if (mode === 'snapshot') {
-    const pack = await loadPack(packUrl);
-    snapshot = { pack, at: snapshotAt(pack, q.get('at')), preS: PRE_S, url: packUrl };
+    try { const pack = await loadPack(packUrl); snapshot = { pack, at: snapshotAt(pack, q.get('at')), preS: PRE_S, url: packUrl }; }
+    catch (e) { if (!page) throw e; note = NO_PACK; mode = 'replay'; console.warn(note, e); }
   } else if (mode === 'replay') {
-    try { replayInfo = await useShim(packUrl); } catch (e) { note = 'Replay pack not available (' + (e.message || e) + ').'; console.warn(note); }
-    relayInfo = await detectRelay();
+    try { replayInfo = await useShim(packUrl, resume ? resume.startS : 0); } catch (e) { note = page ? NO_PACK : 'Replay pack not available (' + (e.message || e) + ').'; console.warn(note, e); }
+    if (replayInfo || !page) relayInfo = await detectRelay();
   } else {
     mode = 'live';
     relayInfo = await detectRelay();
@@ -81,8 +94,16 @@ function snapshotAt(pack, at) {
     }
   }
   const taxigraph = await loadTaxigraph();
-  const app = await startApp({ mode, relayInfo, replayInfo, snapshot, note, airport: HWD_AIRPORT, taxigraph,
-    about: aboutHtml({ mode, relayInfo, replayInfo, snapshot }), attrib: attribHtml({ mode, relayInfo }) });
+  const d1 = [relayInfo && relayInfo.features && relayInfo.features.d1_mode, replayInfo && replayInfo.d1 && replayInfo.d1.ident, snapshot && snapshot.pack.d1 && snapshot.pack.d1.ident];
+  // the controls are the ones of controls.js, whatever the About text says of them; the page's own section comes first
+  let about = aboutHtml({ mode, relayInfo, replayInfo, snapshot }).replace(/(<h4>Controls<\/h4>\s*)<p>[\s\S]*?<\/p>/, (m, h) => h + CONTROLS_HTML);
+  if (page) about = page.about(about, mode);
+  // the recorded hour from another quarter of an hour on (the page starts again there)
+  const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+  const jump = page && replayInfo && mode === 'replay' ? { list: [0, 15, 30, 45].filter(m => replayInfo.from + m * 60e3 < replayInfo.until - 5 * 60e3).map(m => [m * 60, clock(replayInfo.from + m * 60e3)]), go: (s) => { keep('resume', { at: Date.now(), startS: +s }); location.reload(); } } : null;
+  const app = await startApp({ mode, relayInfo, replayInfo, snapshot, note, airport: HWD_AIRPORT, taxigraph, resume, jump, page: !!page, imageWaitS: page ? page.imageWaitS : undefined, typeOnly: d1.includes('type-only'),
+    modes: page ? { now: mode, list: MODES, go: (m) => { keep('mode', m); try { location.hash = m; } catch (e) { } location.reload(); } } : null,
+    about, attrib: attribHtml({ mode, relayInfo }) });
   window.__hwdReady = true;
   return app;
 })().catch(e => { console.error(e); window.__hwdError = String(e && e.stack || e); const el = document.querySelector('#loading .msg'); if (el) el.textContent = 'Could not start: ' + (e && e.message || e); });

@@ -448,8 +448,8 @@ def _unwrap(surface_, uv):
     return uv
 
 
-def _resample(f, uv, step, closed, tol=1.2e-4, longest=0.12):
-    """Points of a surface line: `step` metres apart, those that add nothing (chord error under tol) left out -> (P, N)."""
+def _resample(f, uv, step, closed, tol=1.2e-4, longest=0.12, own=False):
+    """Points of a surface line: `step` metres apart (own: the points given, so that corners and fillets keep theirs), those that add nothing (chord error under tol) left out -> (P, N)."""
     if closed and np.linalg.norm(f.P(uv[:1]) - f.P(uv[-1:])) > 1e-6:
         uv = np.vstack([uv, uv[:1]])
     P = f.P(uv)
@@ -459,6 +459,8 @@ def _resample(f, uv, step, closed, tol=1.2e-4, longest=0.12):
     step = step * (2.0 if fast() else 1.0)
     k = max(2, int(np.ceil(s[-1] / step)) + 1)
     t = np.linspace(0, s[-1], k)
+    if own:
+        t, k = s, len(s)
     uv = np.stack([np.interp(t, s, uv[:, 0]), np.interp(t, s, uv[:, 1])], 1)
     P, N = f.P(uv), f.N(uv)
     keep, i = [0], 0
@@ -476,34 +478,43 @@ def _resample(f, uv, step, closed, tol=1.2e-4, longest=0.12):
     return P[keep], N[keep]
 
 
-def strip_on(surface_, polyline, w, lift, closed=False, step=0.02):
-    """Flat strip along a line of a surface -> Mesh (left edge first, then the right edge: the order rivets() counts on)."""
+def strip_on(surface_, polyline, w, lift, closed=False, step=0.02, own=False):
+    """Flat strip along a line of a surface -> Mesh (left edge first, then the right edge: the order rivets() counts on).  own=True: through the points as given instead of one every `step`,
+    corners mitred (outlines)."""
     f = _surf(surface_)
     L = A(polyline)
     uv = L if L.shape[1] == 2 else drop(surface_, L)
-    P, N = _resample(f, _unwrap(surface_, uv), step, closed)
+    P, N = _resample(f, _unwrap(surface_, uv), step, closed, own=own)
     n = len(P)
     d = np.gradient(P, axis=0) if n > 2 else np.repeat((P[-1] - P[0])[None], n, 0)
     if closed and n > 3:
         d[0] = d[-1] = (P[1] - P[0]) + (P[-1] - P[-2])
-    S = unit(np.cross(N, unit(d)))
+    miter = 1.0
+    if own and n > 2:                                                                 # the points lie as far apart as the line turns: the bisector of the two sides, and the full width across a corner
+        e = unit(np.diff(P, axis=0))
+        e = np.vstack([e[-1:] if closed else e[:1], e, e[:1] if closed else e[-1:]])
+        d = e[:-1] + e[1:]
+        miter = np.minimum(2.0 / np.maximum(np.linalg.norm(d, axis=1), 1e-9), 1.6)[:, None]
+    S = unit(np.cross(N, unit(d))) * miter
     V = np.vstack([P + S * w / 2, P - S * w / 2]) + lift * np.vstack([N, N])
     i = np.arange(n - 1)
     return Mesh(V, np.vstack([np.stack([i, i + n, i + n + 1], 1), np.stack([i, i + n + 1, i + 1], 1)]), np.vstack([N, N]))
 
 
 # ------------------------------------------------------------------------------------------------ lines on a skin (design 1.4 (1), (2)): ribbons, never cuts
-def seam(surface, polyline, w=0.0034, lift=0.0006, closed=False, step=0.02, material="seam"):
+def seam(surface, polyline, w=0.0034, lift=0.0006, closed=False, step=0.02, material="seam", own=False):
     """Panel line: a strip w wide, `lift` above the skin (m).  surface = Surf, or a Body / Wing (its .surf); polyline = (n, 2) surface parameters (u, v), or (n, 3) points near the skin
-    that are dropped onto it.  Resampled to `step` metres, points that add nothing left out.  -> Bag"""
-    return Bag([(strip_on(surface, polyline, w, lift, closed, step), material)])
+    that are dropped onto it.  Resampled to `step` metres (own=True: the points as given, corners mitred), points that add nothing left out.  -> Bag"""
+    return Bag([(strip_on(surface, polyline, w, lift, closed, step, own), material)])
 
 
 def outline_seam(surface, outline, view, side=1, **kw):
     """seam() along an Outline seen in a view: 'side' (x, z), 'plan' (x, y) or 'front' (y, z), dropped onto the skin on `side` (+1 starboard / upper, -1 port / lower; 'front' always the forward face):
-    doors, hatches, cowls.  outline = Outline or (n, 2) points; closed unless closed=False.  -> Bag"""
+    doors, hatches, cowls.  outline = Outline or (n, 2) points; closed unless closed=False.  The line goes through the outline's own points (corners stay corners, fillets keep every chord of
+    `Outline.poly`), with others between them every 2 cm.  -> Bag"""
     q = outline.pts if isinstance(outline, Outline) else A(outline)
     kw.setdefault("closed", True)
+    kw.setdefault("own", True)
     if kw["closed"]:
         q = np.vstack([q, q[:1]])
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]              # long straight sides need points between: the skin is curved
@@ -602,7 +613,8 @@ def louvre(p, n, along=(1.0, 0.0, 0.0), n_slots=6, size=(0.05, 0.006), pitch=0.0
             w = np.sqrt(np.maximum(1 - np.abs(u) ** 4, 0))
             P = c + ((-0.5 * H - 1.1 * H * (1 - v))[:, None, None] * a + (0.52 * L * u)[None, :, None] * l + (1.15 * H * np.sin(v * np.pi / 2)[:, None] * w)[..., None] * k)
             P = P + (0.75 * H * v ** 2)[:, None, None] * a
-            b.add(surface(P, False, k), hood)
+            q = surface(P, False, k)
+            b.add(q, hood).add(Mesh(q.V - 0.0004 * q.N, q.F, q.N).flipped(), material)                     # dark inside: a hood is looked into from behind
     return b
 
 

@@ -25,7 +25,8 @@
 import { wgs84ToWorld, FT, RWY_ENDS, thrDispM } from '../geo.js';
 import { PhaseClassifier, PHASES, RULES as CR, towerStatus } from './classifier.js';
 import { identity, isVehicle } from './lookup.js';
-import { gaDims } from '../aircraft/ga_dims.js';
+// (round 8, item 3: the dims record with the detailed model's own gear, length and span where a type has a model, so that what the engine and js/live/ground.js keep clear is the body that is drawn)
+import { MODELS, modelDims, fleetEntry } from '../aircraft/models.js';
 import { pavedWith, bodyOf, overlaps, samples } from './ground.js';
 import { drawnGrass } from './paving.js';
 import { polyOf, polyAt, polyAtSmooth, filletPath, drivePath, dubinsCSC, straightenJogs, shortcutS, smoothPath, evenStart, profilePath, profAt, geoHermite, hermiteMaxCurv, turnFlight, straightHermite, smoothHeights } from './motion.js';
@@ -103,6 +104,13 @@ function speedsOf(T) {
     roll, accTO: roll > 0 ? vr * vr / (2 * roll) : 2, climb: ty ? ty.climb : pc.climb, perf: (ty || pc).basis };
   if (T) SPD.set(T, S);
   return S;
+}
+// (round 8, item 3) the largest pitch (rad) at which a model's tail stays clear of the ground, its main wheels hM metres up: the point { d, h } (m behind the main wheels, m above their contact)
+// that touches first, measured from the model (frame.tail of its registry entry), less TAIL_MARGIN; null for a type without that point [inf: 0.5 deg]
+const TAIL_MARGIN = 0.5;
+export function tailLimit(T, hM = 0) {
+  const m = T && T.type && (MODELS[T.type] || fleetEntry(T.type)), q = T && (T.tail || (m && m.frame && m.frame.tail)); if (!q || !(q.d > 0) || !(q.h > 0)) return null;
+  return Math.atan2(q.h + Math.max(0, hM), q.d) - TAIL_MARGIN * D2R;
 }
 // (round 5 iteration 2, G4) the largest mean take-off-roll acceleration a FORCED take-off plan of decision (e) may draw for a type: the class
 // limit LIM.rollAcc, capped by the weight (FAA ACD MTOW) for jets and heavier turboprops - jets <= 10,000 kg 2.5, <= 20,000 kg 2.1, heavier
@@ -264,6 +272,9 @@ const G_DEC = 3.0;
 // (round 5 iteration 3, G2) ground ANTICIPATION: s ahead at which a moving ground body samples its target (up to GA_H_MAX, and no further than
 // its braking time + 1.5 s); m/s2: the braking it plans with on a roll (G_DEC) and taxiing (LIM.taxiDec); m: the margin it keeps [inf]
 const GA_TAUS = [0.3, 0.6, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8], GA_H_MAX = 8, GA_M = 0.3;
+// (round 8, item 2) CORNERS of a ground target's path (cornerScan): ms: the grid it is sampled on; s: how far ahead, and the longest half-window; m/s2: the lateral acceleration its corners
+// are rounded for, and the most where the pavement or CS_DEV m (how far the way may pass inside the corner) asks for a tighter turn; deg/s; deg: no more than this is a turn, not a reversal [inf]
+const CS_G = 250, CS_H = 8.5, CS_WMAX = 2.75, CS_LAT = 1.8, CS_LATX = 3.0, CS_DEV = 3, CS_W = 20, CS_WX = 25, CS_WB = 29, CS_TURN = 125, RW_SOON_MS = 1200;
 // (round 5 iteration 3, G7) m/s (3.9 kt): the slowest cruise a route with spare time is spread to before a stop is put in [inf]
 const TAXI_SLOW = 2.0;
 // (round 7, N2) deg: a runway exit's lead-off curve starts within this of the way the aircraft rolls [inf]
@@ -937,7 +948,7 @@ export class Traffic {
     if (!I.icao && I.mx && I.mx.t) I.icao = I.mx.t;
     tr.ident = identity(I, tr.key, tr.ident);
     const dk = (I.icao || '-') + '|' + (I.category || '-');
-    if (dk !== tr._dimsKey) { tr._dimsKey = dk; tr.dims = gaDims(I.icao, I.category); }
+    if (dk !== tr._dimsKey) { tr._dimsKey = dk; tr.dims = modelDims(I.icao, I.category); }
     if (!tr.vehicle && (I.vehFlag || isVehicle({ category: I.category, icao: I.icao }) || a.srcType === 'adsb_icao_nt')) { tr.vehicle = true; this.counters.vehicles++; }
     if (!tr.vehicle && String(tr.key)[0] === '~' && a.ground && !a.flight && !a.reg && !a.icao) { tr.vehicle = true; tr.anon = true; this.counters.vehicles++; }
   }
@@ -2112,6 +2123,12 @@ export class Traffic {
           for (let k = i + sg; k >= 0 && k < F.length && Math.abs(F[k].t - f.t) <= 10000; k += sg) { const q = F[k]; if (!q.ground || (q.gsm || 0) >= TSM_V) break; if (q.stillRun) { const P = tr.rests.get(q.stillRun[0]); if (P && Math.hypot(P.x - f.px, P.z - f.pz) <= REST_LOCK_M) f._ep = [P.x, P.z]; break; } } } }
       if (f._ep) return f._ep; }
     return [f.px, f.pz]; }
+  // (round 8, item 4) where a path across a hole ENDS that arrives at a standing aircraft: where its FIRST report of that stand puts it, not the stand's rest pose, the median of its reports,
+  // which moves by a few tenths of a metre as they come in. A path is planned when it is first asked for, and that moment follows the frame rate: a single at a run-up stand was planned to a rest
+  // pose of one report at 30 fps and of two at 10; the pose then moved 0.73 m from the one and 0.4 m from the other, on either side of staleEnd's 0.7 m, so one path was planned again and the
+  // other was not, and the aircraft stood there for two minutes at 239 or at 261 deg. The body stops within the rest lock of the pose either way. Not for a parking spot, whose pose is fixed [inf: 1.5 m]
+  arrPt(tr, b) { const B = this.endPt(tr, b); if (!b.ground || !b.stillRun || !tr.dims || tr.dims.cls === 'heli' || tr.vehicle) return B; const P = tr.rests.get(b.stillRun[0]); if (!P || P.spot || P.inHangar || !P.ant || P.rule !== 'median of the still fixes') return B;
+    const dx = b.px - P.ant[0], dz = b.pz - P.ant[1]; return Math.hypot(dx, dz) <= 1.5 ? [B[0] + dx, B[1] + dz] : B; }
   // (round 7 iteration 2, Q1) where the next path starts: at the body, when it stands farther from its rest pose than the lock's offset reaches (STAY_M)
   // (iteration 3, Q2: a short hop from 0.5 m off - its 9 m left no room to take out the 2 m the physics had moved it, and the nose swung 50 deg at the end)
   startPt(tr, f, off = null) { const A = this.endPt(tr, f), c = tr.ctl; if (!(f.ground && f.stillRun && c && c.ground && c.lock && tr.dims)) return A; const d = Math.hypot(c.x - A[0], c.z - A[1]); return d > (off ?? Math.max(REST_LOCK_M, (tr.dims.track || 0) + 1)) && d <= STAY_M ? [c.x, c.z] : A; }
@@ -2310,7 +2327,7 @@ export class Traffic {
     const k = 'g' + a.t; if (tr.routeCache.has(k)) { const G0 = tr.routeCache.get(k); if (!this.staleEnd(tr, G0, a, b)) return G0; tr.routeCache.delete(k); this.counters.routeReplan = (this.counters.routeReplan || 0) + 1; }
     const span = tr.dims ? tr.dims.span : null;
     const onRwy = !!(a.strip || b.strip);
-    const A0 = this.startPt(tr, a), B0 = this.endPt(tr, b), chord = Math.hypot(B0[0] - A0[0], B0[1] - A0[1]);
+    const A0 = this.startPt(tr, a), B0 = this.arrPt(tr, b), chord = Math.hypot(B0[0] - A0[0], B0[1] - A0[1]);
     // (round 7: from the fixes on its own side of the hole (runDir); a creeping or first fix's own direction is a chord of noise, or the chord across the hole)
     const fwG = tr.dims && tr.dims.cls !== 'heli' && !tr.vehicle, h0 = fwG ? (a.gsm > TSM_V || (!tr.park && a.ph !== 'parked') ? this.runDir(tr, a, -1) : a.hdReal ? a.hd : null) : a.gsm > 0.5 ? a.dir : (a.hdReal ? a.hd : null);
     const h1 = fwG ? (b.gsm > 0.5 ? this.runDir(tr, b, 1) : b.hdReal ? b.hd : null) : b.gsm > 0.5 ? b.dir : (b.hdReal ? b.hd : null);
@@ -2374,7 +2391,7 @@ export class Traffic {
   // once per new report). A single lining up on 28R arrived across the runway, stopped on the centreline and pivoted 65 deg [inf]
   staleEnd(tr, G, a, b) {
     if (!G || !G.R || !tr.dims || tr.dims.cls === 'heli' || tr.vehicle || this._stepT == null || this._stepT >= a.t) return false; const tL = tr.fx[tr.fx.length - 1].t; if (G._tL === tL || tL <= b.t || tL - b.t > 60000) return false; G._tL = tL;
-    const E = G.R.pts[G.R.pts.length - 1], B = this.endPt(tr, b); if (Math.hypot(E[0] - B[0], E[1] - B[1]) > 0.7 && !(b.gsm > TAXI_V)) return true; if (!(b.gsm > 0.5) || b.gsm > TAXI_V || b.hdReal || !(G.R.len > 5)) return false;   // (its true heading was known at once)
+    const E = G.R.pts[G.R.pts.length - 1], B = this.arrPt(tr, b); if (Math.hypot(E[0] - B[0], E[1] - B[1]) > 0.7 && !(b.gsm > TAXI_V)) return true; if (!(b.gsm > 0.5) || b.gsm > TAXI_V || b.hdReal || !(G.R.len > 5)) return false;   // (its true heading was known at once)
     const h = this.runDir(tr, b, 1), p = polyAt(G.R, G.R.len - 3), k = h != null ? Math.round(h / (5 * D2R)) : null; if (k == null || G._hE === k) return false; G._hE = k; return Math.abs(wrapPi(bearR(E[0] - p.x, E[1] - p.z) - h)) > 25 * D2R;
   }
   // (Q1) does route R leave an aircraft moving along h0 at v no room: a direction (over 6 m) of more than FWD_DEG deg off its motion before it can have braked (1.5 m/s2) to a turning speed
@@ -2530,7 +2547,8 @@ export class Traffic {
       const v0J = o2.v0 ?? (a ? a.gsm : 0), c0 = tr.ctl, still = c0 && c0.ground && Math.abs(c0.v) < 0.5 && Math.hypot(c0.x - R.pts[0][0], c0.z - R.pts[0][1]) < 6;
       let h0 = o2.h0 !== undefined ? o2.h0 : a && a.gsm > TSM_V ? (a.gsm > TAXI_V ? null : this.runDir(tr, a, -1)) : a ? (still ? c0.psi : this.runDir(tr, a, -1)) : null;
       // (round 7 iteration 2: a report between two recorder holes says nothing about its direction: the body's own, where it is taxiing up to the path's start)
-      if (h0 == null && a && o2.h0 === undefined && !(a.gsm > TAXI_V) && c0 && c0.ground && Math.abs(c0.v) > 0.5 && Math.hypot(c0.x - R.pts[0][0], c0.z - R.pts[0][1]) < 15) h0 = (this._stepT != null && a.t - this._stepT > 700 ? this.arrDir(tr, a) : null) ?? c0.psi;   // (iteration 3: not the heading it still has seconds before it gets there, where its way there is known)
+      // (round 8, item 4: that way whenever it is known, however far off the body still is - a path asked for a few seconds sooner was planned without it and began with a turn on the spot)
+      if (h0 == null && a && o2.h0 === undefined && !(a.gsm > TAXI_V)) { if (this._stepT != null && a.t - this._stepT > 700) h0 = this.arrDir(tr, a); if (h0 == null && c0 && c0.ground && Math.abs(c0.v) > 0.5 && Math.hypot(c0.x - R.pts[0][0], c0.z - R.pts[0][1]) < 15) h0 = c0.psi; }   // (iteration 3: not the heading it still has seconds before it gets there, where its way there is known)
       let pk = !!(tr.park || (a && a.ph === 'parked')); if (!pk && a && !(a.gsm > 0.5)) for (const q of tr.rests.values()) if ((q.spot || q.isPark) && Math.hypot(q.x - a.px, q.z - a.pz) < REST_LOCK_M + 1) pk = true;   // (at a parking place)
       if (h0 != null && a && !(a.gsm > 0.5) && pk) { const q = polyAt(R, Math.min(4, R.len)); if (Math.abs(wrapPi(bearR(q.x - R.pts[0][0], q.z - R.pts[0][1]) - h0)) > 45 * D2R) h0 = null; }
       const h1 = o2.h1 !== undefined ? o2.h1 : b && b.gsm > 0.5 ? (b.gsm > TAXI_V ? null : this.runDir(tr, b, 1)) : b && b.hdReal ? b.hd : b && b.ground ? this.leaveDir(tr, b) : null;
@@ -3761,10 +3779,11 @@ export class Traffic {
   // ---------------------------------------------------------------- kinematic body
   step(tr, tDisp, dt) {
     this._stepT = tDisp; const o = this.target(tr, tDisp, this._tgt); const D = tr.disp; const T = tr.dims; if (this.debugCtl) this._dbgT = tDisp;
+    o.cornerW = 0; this.cornerScan(tr, o, tDisp); if (tr._cs) this.cornerCut(tr, tDisp, o);
     if (tr.ctl && (tr.ctl.lock || (tr.ctl.preT && Math.abs(tr.ctl.v) < 0.05)) && o.ground && !o.planWait && !o.hideSeg && !tr.stale && T && T.cls !== 'heli' && !tr.vehicle && tr.fx.length > 1 && tDisp < tr.fx[tr.fx.length - 1].t && !(o.rest && o.rest.inHangar) && !tr.xplan && (o.stop || (o.gs || 0) < 0.3)) {
       const M = this.nextMove(tr, tDisp); if (M) { const dH = Math.abs(wrapPi(M[1] - tr.ctl.psi)) / D2R; if (dH > (tr.ctl.preT ? 1 : 30) && tDisp >= M[0] - 1000 * (dH / TUG_W + TUG_W / TUG_ACC + 3)) { o.stop = true; o.planWait = true; o.softHd = false; o.hd = M[1]; o.pivW = TUG_W; o.preTurn = true; o.x = tr.ctl.x - tr.ctl.po[0]; o.z = tr.ctl.z - tr.ctl.po[1]; this.counters.preTurn = (this.counters.preTurn || 0) + 1; } } }
     if (tr.ctl) tr.ctl.preT = !!o.preTurn;
-    const rawX = o.x, rawZ = o.z, rawPrev = tr._raw; tr._raw = o.ground ? [rawX, rawZ] : null;
+    const rawX = o.x, rawZ = o.z, rawPrev = tr._raw; o.vPos = rawPrev && o.ground && dt > 0 ? Math.hypot(rawX - rawPrev[0], rawZ - rawPrev[1]) / dt : null; tr._raw = o.ground ? [rawX, rawZ] : null;
     if (tr.physOff && o.ground) { o.x += tr.physOff[0]; o.z += tr.physOff[1]; }
     if (tr.sepOff && !o.ground) { o.x += tr.sepOff[0]; o.z += tr.sepOff[2]; o.y = Math.max(this.groundY(o.x, o.z) + 0.3, o.y + tr.sepOff[1]); }
     let c = tr.ctl;
@@ -3913,6 +3932,7 @@ export class Traffic {
         if (!inX) { i = n - 1; while (i > 0 && F[i - 1].t > tq) i--; if (i < 1) break; if (!heliG && (!F[i - 1].ground || !F[i].ground)) { air = true; break; } }
         q.peek = true; const r = this.target0(tr, tq, q);
         if (r.before) break; if (!r.ground) { air = true; break; }
+        if (tr._cs) this.cornerCut(tr, tq, r);
         const rx = r.x + fo[0], rz = r.z + fo[1]; P.push([rx, rz, r.stop ? 1 : 0]); const dx = rx - px, dz = rz - pz, dL = Math.hypot(dx, dz);
         // (a target that turns back - a route that turns round, a spur - stops there first: the point where it turns back is a stop, and the
         // samples beyond it are not on the body's way)
@@ -3932,6 +3952,80 @@ export class Traffic {
     // they climb away - is not braked for: the body slowed to the hand-over speed in advance and lifted off 15 kt slower, below the
     // type's lift-off speed, then over-sped after its target - pat window, a light single; the trail-follower's own limits handle the dip)
     return air ? Infinity : vMin;
+  }
+  // ---- (round 8, item 2) SIDE SLIPS. A body on wheels moves along its nose. The target's way has corners where one kind of target hands over to the next - a landing plan rolls straight on to
+  // the first report of the turn-off and the way to the next report leaves it 47-74 deg aside; two reports a metre off a taxi line - and a body that reached such a corner at 9-18 kt could
+  // turn its nose at 10-20 deg/s only: it slid up to 64 deg sideways for 1-2 s, or stopped nearly dead. So the target itself takes the corner as an aircraft does: its position is the mean of
+  // its way over +-W s (cornerCut), which begins the turn before the corner and ends it as far behind it, at the reported speed. W is what the turn needs, tan(turn / 2) / turn rate, for a
+  // turn rate of <= CS_LAT m/s2 lateral and CS_W deg/s; where that would pass more than CS_DEV m inside the corner, or bring a wheel off the pavement that the corner itself keeps on it, a
+  // tighter turn (up to CS_LATX, CS_WX). No corner, no change. The way is sampled on a fixed time grid (the same at every frame rate), without side effects, as groundAhead does [inf]
+  // tr._cs = { g: Map(grid index -> [x, z, v] | null: no moving ground target there), C: [[t of the corner, W ms, turn rate rad/s]], t }
+  cornerScan(tr, o, t) {
+    const T = tr.dims, c = tr.ctl, X = tr._cs;
+    if (!c || !c.ground || !o.ground || o.hideSeg || o.before || o.stop || !T || T.cls === 'heli' || tr.vehicle || tr.cutting || tr.stale || Math.hypot(o.x, o.z) > GROUND_VIEW_M) { if (X && !(o.stop && o.ground)) tr._cs = null; return; }
+    // (a body at rest or just starting looks no further than it did: a path asked for before the aircraft's heading was known - in the frame it was first drawn - was planned from the wrong one)
+    if (Math.abs(c.v) < 0.5) { tr._cs = null; return; }
+    const i0 = Math.floor(t / CS_G); let S = X;
+    if (!S || t < S.t || t - S.t > 1500) S = tr._cs = { g: new Map(), C: [], t, i: null };
+    S.t = t; if (S.i === i0) return; const first = S.i == null; S.i = i0;
+    const F = tr.fx, n = F.length, tLast = n ? F[n - 1].t : 0, i1 = i0 + Math.ceil(CS_H * 1000 / CS_G), q = this._tgtCs || (this._tgtCs = {});
+    const rp = tr.restPose, rh = tr._raw, xp = tr.xplan, lu = this._luRung, pk = this._peekKeys; this._peekKeys = [];
+    const at = (i) => { const tq = i * CS_G; if (tq >= tLast) return undefined; const P = tr.xplan, inX = P && tq >= P.t0 && tq <= P.t1;
+      if (!inX) { let k = n - 1; while (k > 0 && F[k - 1].t > tq) k--; if (k < 1 || !F[k - 1].ground || !F[k].ground) return null; }
+      q.peek = true; const r = this.target0(tr, tq, q); return r.before || !r.ground || r.hideSeg || r.stop || !((r.gs || 0) > 0.3) ? null : [r.x, r.z, r.gs]; };
+    let fresh = first;
+    try {
+      // (the way known so far stands while three points of it, sampled again, have not moved: a new report may have changed it)
+      if (!fresh) for (const k of [i0 + 2, i0 + 12, i0 + 32]) { const e = S.g.get(k); if (e === undefined) continue; const w = at(k); if (w !== undefined && (w == null) !== (e == null) || (w && Math.hypot(w[0] - e[0], w[1] - e[1]) > 0.05)) { fresh = true; break; } }
+      for (const k of [...S.g.keys()]) if (k < i0 - 14 || (fresh && k > i0)) S.g.delete(k);
+      for (let i = first ? i0 - 1 : i0; i <= i1; i++) { const e = S.g.get(i); if (e !== undefined) continue; const w = at(i); if (w === undefined || tr.xplan !== xp) break; S.g.set(i, w); }
+    } finally { if (tr.xplan !== xp) { for (const k of this._peekKeys) tr.routeCache.delete(k); tr.xplan = xp; } this._peekKeys = pk; tr.restPose = rp; tr._raw = rh; this._luRung = lu; }
+    // the corners: at each grid point the shortest half-window whose turn the nose can follow
+    S.C.length = 0; const G = S.g, get = (i) => G.get(i) || null, D2 = D2R, R0 = Math.max(4, 0.8 * turnR(T));
+    const dir = (i) => { const a = get(i - 1), b = get(i + 1); if (!a || !b) return null; const dx = b[0] - a[0], dz = b[1] - a[1]; return Math.hypot(dx, dz) > 0.15 ? bearR(dx, dz) : null; };
+    const kMax = Math.floor(CS_WMAX * 1000 / CS_G), cand = [];
+    for (let i = i0 - kMax; i <= i1 - 1; i++) { const p = get(i); if (!p || p[2] < 1) continue; const v = p[2];
+      const wl = (lat, w) => Math.min(w * D2, lat / v, v / R0), need = (w) => { for (let k = 1; k <= kMax; k++) { const a = dir(i - k), b = dir(i + k); if (a == null || b == null) return k === 1 ? null : [k - 1, turnOf(k - 1)]; const d = Math.abs(wrapPi(b - a)); if (d > CS_TURN * D2) return null; if (Math.tan(d / 2) <= w * k * CS_G / 1000) return k === 1 ? null : [k, d]; } return [kMax, turnOf(kMax)]; };
+      const turnOf = (k) => { const a = dir(i - k), b = dir(i + k); return a == null || b == null ? 0 : Math.abs(wrapPi(b - a)); };
+      const N = need(wl(CS_LAT, CS_W)); if (!N || !(N[1] > 8 * D2)) continue;
+      { const a = dir(i - N[0]), m = dir(i), b = dir(i + N[0]), h1 = m == null || a == null ? 0 : Math.abs(wrapPi(m - a)), h2 = m == null || b == null ? 0 : Math.abs(wrapPi(b - m)); cand.push([i, N, wl, need, v, Math.min(h1, h2) / Math.max(h1, h2, 1e-6)]); } }
+    // (the middle of each turn only: the grid points on either side of a corner see it too)
+    for (let j = 0; j < cand.length;) { let k = j; while (k + 1 < cand.length && cand[k + 1][0] === cand[k][0] + 1) k++; const any = cand.slice(j, k + 1).some(q => q[5] >= 0.2), md = (j + k) >> 1;
+      for (let m = j; m <= k; m++) if (any ? cand[m][5] < 0.2 : m !== md) cand[m] = null; j = k + 1; }
+    for (const Q of cand) { if (!Q) continue; const [i, N, wl, need, v] = Q;
+      let W = Math.min(CS_WMAX, Math.max(N[0] - 1, Math.tan(Math.min(N[1], 2.2) / 2) / wl(CS_LAT, CS_W) * 1000 / CS_G) * CS_G / 1000);
+      const N2 = need(wl(CS_LATX, CS_WX)), W0 = N2 ? Math.min(W, Math.max(0.25, Math.tan(Math.min(N2[1], 2.2) / 2) / wl(CS_LATX, CS_WX))) : 0.25, dev = (w) => w * v * Math.sin(N[1] / 2) / 2;
+      if (dev(W) > CS_DEV) W = Math.max(W0, 2 * CS_DEV / (v * Math.sin(N[1] / 2)));
+      if (T.track && !this.csWheels(tr, S, T, i, W) && this.csWheels(tr, S, T, i, 0)) { let w = W; while (w > W0 + 0.05 && !this.csWheels(tr, S, T, i, w)) w = Math.max(W0, w - 0.25); if (!this.csWheels(tr, S, T, i, w)) this.counters.cornerGrass = (this.counters.cornerGrass || 0) + 1; W = w; }
+      S.C.push([i * CS_G, W * 1000, N[1] / Math.max(0.25, 2 * W)]); this.counters.cornerCut = (this.counters.cornerCut || 0) + 1; }
+  }
+  // are the wheels on drawn pavement at a corner (grid point i) taken with half-window W, half a window before and after it too
+  csWheels(tr, S, T, i, W) {
+    for (const k of [-0.5, 0, 0.5]) { const t = i * CS_G + k * W * 1000, p = this.csMean(S, t, W * 1000), a = this.csMean(S, t - 150, W * 1000), b = this.csMean(S, t + 150, W * 1000); if (!p || !a || !b || Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05) continue;
+      if (samples(T, p[0], p[1], toDeg(bearR(b[0] - a[0], b[1] - a[1]))).gear.some(g => !this.paved(g[0], g[1]))) return false; }
+    return true;
+  }
+  csAt(S, t) { const u = t / CS_G, i = Math.floor(u), a = S.g.get(i), b = S.g.get(i + 1), f = u - i; if (!a) return b && f > 0.999 ? b : null; if (!b) return f < 0.001 ? a : null; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+  csMean(S, t, W) { if (W < 20) return this.csAt(S, t); let x = 0, z = 0; for (let k = -8; k <= 8; k++) { const q = this.csAt(S, t + W * k / 8); if (!q) return null; const w = k === -8 || k === 8 ? 0.5 : 1; x += q[0] * w; z += q[1] * w; } return [x / 16, z / 16]; }
+  // does the way ahead (cornerScan's samples) lie off the runway RW_SOON_MS from now
+  offRwySoon(tr, t) { const q = tr._cs && this.csAt(tr._cs, t + RW_SOON_MS); return !!q && !this.runwayStrict(q[0], q[1], 0); }
+  // the half-window (ms) at time t: full from W before a corner to W after it, growing and shrinking by 1 s/s around it, and never over the end of the moving way
+  csWin(S, t) {
+    let W = 0; for (const c of S.C) { const d = Math.abs(t - c[0]), w = d <= c[1] ? c[1] : 2 * c[1] - d; if (w > W) W = w; }
+    if (W < 20) return 0; const ok = (q) => !!this.csAt(S, q);
+    if (!ok(t - W)) { let a = 0, b = W; for (let k = 0; k < 7; k++) { const m = (a + b) / 2; if (ok(t - m)) a = m; else b = m; } W = a; }
+    if (!ok(t + W)) { let a = 0, b = W; for (let k = 0; k < 7; k++) { const m = (a + b) / 2; if (ok(t + m)) a = m; else b = m; } W = a; }
+    return W;
+  }
+  cornerCut(tr, t, o) {
+    const S = tr._cs; if (!S || !S.C.length || !o.ground || o.stop) return; const W = this.csWin(S, t); if (W < 20) return;
+    const p0 = this.csAt(S, t), p = this.csMean(S, t, W); if (!p0 || !p) return;
+    // (while the window is short, as an offset on the target's own position; then the mean itself - where a plan hands over to the reports the target steps up to 3 m aside within one frame)
+    const k = Math.max(0, 1 - W / CS_G), vx = o.vx || 0, vz = o.vz || 0; o.x = p[0] + (o.x - p0[0]) * k; o.z = p[1] + (o.z - p0[1]) * k;
+    const Wa = this.csWin(S, t - 100), Wb = this.csWin(S, t + 100), a = this.csMean(S, t - 100, Wa), b = this.csMean(S, t + 100, Wb), a0 = this.csAt(S, t - 100), b0 = this.csAt(S, t + 100);
+    if (a && b && a0 && b0) { o.vx = (b[0] - a[0]) / 0.2 + (vx - (b0[0] - a0[0]) / 0.2) * k; o.vz = (b[1] - a[1]) / 0.2 + (vz - (b0[1] - a0[1]) / 0.2) * k; o.gs = Math.hypot(o.vx, o.vz); }
+    o.cornerW = 0; for (const c of S.C) if (Math.abs(t - c[0]) <= 2 * c[1]) o.cornerW = Math.max(o.cornerW, c[2]);
+    o.y = this.groundY(o.x, o.z);
   }
   ctlGround(tr, T, c, o, dt) {
     // (the 'behind' mode is for a TOUCHDOWN - a body that comes from the air; a body created on the ground follows its trail at once)
@@ -4225,11 +4319,17 @@ export class Traffic {
     if (roll && c.v > ROLLSM_V && !c.pivotObs) { const U = this.runwayAt(c.x, c.z, 3);
       if (U) { const hR = bearR(U.r.dir[0], U.r.dir[1]), hA = Math.cos(dirT - hR) >= 0 ? hR : wrapPi(hR + Math.PI), d = wrapPi(dirT - hA), ad = Math.abs(d) / D2R;
         if (ad < 15) { want = wrapPi(hA + d * clamp((ad - 8) / 7, 0, 1)); if (ad > 0.05) this.counters.rollAxisHold = (this.counters.rollAxisHold || 0) + 1; } } }
+    // (round 8, item 2: below 5 kt a body whose very next metre of trail leads more than 40 deg off its nose turns toward THAT first, held back by the misalignment rule below until it is within 20 deg:
+    // the mean direction over +-h1 still holds the old leg just after a sharp corner, and a body starting round one crept 60 deg sideways at 2-3 kt; slower than 2 kt, with less than 1.5 m to go, it turns as before)
+    let misN = 0; if (c.v < 2.5 && T && T.cls !== 'heli' && !tr.vehicle && !c.pivotObs && (!o.stop || (gap > 1.5 && !o.planWait)) && !(dLU < LINEUP_M) && (c.cf || Math.max(c.v, o.gs || 0) > 0.95 || gap > 1.5)) {
+      if (sEnd - c.s > 0.25) { const q0 = this.trailAt(Tr, c.s), q1 = this.trailAt(Tr, Math.min(sEnd, c.s + 1)); if (Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) > 0.2) c.cfH = bearR(q1[0] - q0[0], q1[1] - q0[1]); } else if (!c.cf) c.cfH = null;
+      const e = c.cfH != null ? Math.abs(wrapPi(c.cfH - c.psi)) / D2R : 0; c.cf = e > (c.cf ? 20 : 40); if (c.cf) { misN = e; want = c.cfH; this.counters.cornerFirst = (this.counters.cornerFirst || 0) + 1; } } else { c.cf = false; c.cfH = null; }
     // turn rate: <= wGround and <= latGround / v (>= 5 deg/s on a runway roll); pivot on a braked wheel at rest [inf]
     const hT = Math.max(0.6, ((T && T.track) || 2.4) / 2), wP0 = Math.min(LIM.wPivot * D2R, PIVOT_V / hT);
     // (round 7 iteration 2, Q1: at rest, toward a reported heading or a planned start: slowly - tug or tow bar)
     const wTug = c.pivotObs && T && T.cls !== 'heli' && !tr.vehicle ? (o.pivW || (o.planWait ? null : TUG_W)) : null, tug = wTug != null && wTug < 1.5 * TUG_W, wPiv = wTug != null ? Math.min(wP0, wTug * D2R) : wP0;
-    const wMax = c.v > 0.3 ? Math.min(LIM.wGround * D2R, Math.max(LIM.latGround / c.v, roll ? 5 * D2R : 0, wPiv)) : wPiv;
+    // (round 8, item 2: in a rounded corner as fast as its way turns)
+    const wMax = c.v > 0.3 ? Math.min((o.cornerW ? CS_WB : LIM.wGround) * D2R, Math.max((o.cornerW ? Math.max(LIM.latGround, CS_LATX * 1.15) : LIM.latGround) / c.v, roll ? 5 * D2R : 0, wPiv)) : wPiv;
     let w = clamp(wrapPi(want - c.psi), -wMax * dt, wMax * dt);
     // (round 4 iteration 3) a pivot at walking speed starts and stops smoothly: the turn rate changes by <= PIV_ACC deg/s2 and is
     // <= sqrt(2 x PIV_ACC x the angle left) - the pivot about the inner wheel started at its full rate and the reference point jumped
@@ -4250,7 +4350,7 @@ export class Traffic {
     // a path that turns sharply or doubles back makes it stop and pivot instead of sliding sideways or backwards [inf]
     // (review round 3: not on a fast roll - a body that had just touched down 3 m beside its target braked from 58 to 48 kt
     // for the 'misalignment' and then raced to catch up; at roll speed it steers instead)
-    const mis = Math.abs(wrapPi(dirT - c.psi)) / D2R, fac = gap < 0.3 || (roll && c.v > 8 && mis < 45) || (T && T.cls === 'heli') ? 1 : clamp((60 - mis) / 45, 0, 1);
+    const mis = Math.max(Math.abs(wrapPi(dirT - c.psi)) / D2R, misN), fac = (gap < 0.3 && !c.cf) || (roll && c.v > 8 && mis < 45) || (T && T.cls === 'heli') ? 1 : clamp((60 - mis) / 45, 0, 1);
     if (this.debugCtl === tr.key && (this._dbgN = (this._dbgN || 0) + 1) % 5 === 0) console.log('ctl', this._dbgT, (c.s).toFixed(1), sEnd.toFixed(1), 'dirT', (dirT / D2R).toFixed(0), 'psi', (c.psi / D2R).toFixed(0), 'mis', mis.toFixed(0), 'v', c.v.toFixed(2), 'vDes', vDes.toFixed(2), 'trailN', Tr.x.length, 's0', Tr.s[0].toFixed(1));
     if (fac < 1) vDes = Math.min(vDes, fac * Math.max(c.v, 1.5));
     // (review round 3: on a roll never harder than LIM.rollDec - 1.5 x gave a 5.1 m/s2 jolt right after a touchdown)
@@ -4258,7 +4358,7 @@ export class Traffic {
     // and it never slides: at walking speed the advance along the path fades out between 20 and 60 deg of misalignment (it
     // waits, braked, while the nose comes round); faster, it brakes at the limit above (never an instant stop: fix round 1)
     // (round 6, H1: a helicopter's skids follow its track, not its nose - it slides to a stop sideways)
-    const adv = mis < 20 || gap < 0.3 || (T && T.cls === 'heli') ? 1 : clamp((60 - mis) / 40, 0, 1);
+    const adv = mis < 20 || (gap < 0.3 && !c.cf) || (T && T.cls === 'heli') ? 1 : clamp((60 - mis) / 40, 0, 1);
     // (review round 3: braked at the taxi limit, not to zero in one step - a -8 m/s2 spike at walking speed)
     // (the limit counts from the speed before this step's braking above: both used to apply, -6 m/s2 at a taxi start)
     if (adv < 1 && c.v < 1.5) c.v = Math.min(c.v, Math.max(adv * c.v, vPrev - aDec * 1.5 * dt, 0));
@@ -4276,7 +4376,9 @@ export class Traffic {
     // in this iteration and dropped: it doubled taxi_speed_mismatch_frames and added wing-in-building frames for ~5 fewer ground_decel frames
     // in the weekend window) [inf: G_DEC 3 m/s2]
     let over = false, stopT_ = false;
-    { const vCl = Math.max(0, (sEnd - c.s) / dt), stopT = o.stop || (o.gs || 0) < 0.5;
+    { const vCl = Math.max(0, (sEnd - c.s) / dt), stopT = o.stop || (o.gs || 0) < 0.5 || (c.v < 0.7 && o.vPos != null && o.vPos < 0.3);
+      // (round 8, item 4: a target whose place stands still stands, whatever its speed field reads. A single that crept to its stop behind a Hermite of 0.9 m/s that went nowhere lost less than
+      // G_DEC in the last frame at 10 frames/s and stopped; at 30 frames/s it ran on 2.9 m past the end of its trail, turned back for its target and stood 46 deg off)
       // (round 5 iteration 3, G2: from 0.3 m/s while the target moves (> 0.5 m/s) - a body 0.1 m ahead of a fix-following target at 2 kt stopped
       // dead from 2.1 kt and started again; a target that stands keeps the 1-m/s threshold)
       // (round 6, H1: helicopters too)
@@ -4540,6 +4642,8 @@ export class Traffic {
     else {
       const kp = 1 - Math.exp(-dt / 0.3), kr = 1 - Math.exp(-dt / (fw && !c.ground ? BANK_LAG_S : 0.5));
       D.pitch += clamp((pitchT - D.pitch) * kp, -PITCH_RATE * D2R * dt, PITCH_RATE * D2R * dt);
+      // (round 8, item 3) the nose no higher than the tail allows with the wheels at this height (only for a model whose tail point is known)
+      if (fw) { const lim = tailLimit(T, c.y - this.groundY(c.x, c.z)); if (lim != null && D.pitch > lim) { D.pitch = lim; this.counters.tailLimit = (this.counters.tailLimit || 0) + 1; } }
       // (round 5, V2) below 200 ft AGL the roll rate is at most ROLL_RATE_LO (rising to ROLL_RATE at 400 ft): the SF50 of video S rolled
       // -6 -> +5.5 deg at 15 deg/s at 52-69 ft over the hand-over to its first fix; within LOWJ_R of the ARP. (A matching limit on the follower's
     // lateral jerk was tried and dropped: it made the low follower oscillate - touchdowns and low flight off the runways in every window) [inf]
@@ -4664,7 +4768,8 @@ export class Traffic {
       const calm = c0.ground && Math.abs(c0.v) < 2.3 && CALM_LABELS.includes(ph) && CALM_LABELS.includes(tr.phase);
       // (round 7 iteration 2: a body driving along a runway's edge flipped between 'Taxiing' and 'Taxiing on the runway' up to 5 times in 2 s)
       // (back onto the runway within 3 s of leaving it reads 'Taxiing' until those 3 s are over; a body that has left it never reads 'on the runway')
-      const rwT = c0.ground && ph === 'runway_taxi' && tr.phase === 'taxi' && tr._rwFl != null && t >= tr._rwFl && t - tr._rwFl < 3000;
+      // (round 8: nor when its way leaves the runway again within RW_SOON_MS: a taxi path that clips the runway's edge read 'Taxiing on the runway' for 0.4-0.8 s)
+      const rwT = c0.ground && ph === 'runway_taxi' && tr.phase === 'taxi' && ((tr._rwFl != null && t >= tr._rwFl && t - tr._rwFl < 3000) || this.offRwySoon(tr, t));
       if (rwT) { ph = tr.phase; pi = tr._piLast || pi; }
       else if (back || luHold || calm) { const Q = tr._lblPend; if (!Q || Q.ph !== ph) tr._lblPend = { ph, t };
         // (round 5, V5: and a hold / run-up label stays while the body has not started to move - 'Engine run-up' -> 'Stopped' 0.4 s -> 'Taxiing'
@@ -4675,7 +4780,7 @@ export class Traffic {
     tr._piLast = pi;
     if (ph !== tr.phase) { if ((ph === 'taxi' || ph === 'runway_taxi') && (tr.phase === 'taxi' || tr.phase === 'runway_taxi')) tr._rwFl = t; tr.phase = ph; tr._since = f ? f.t : t; tr._phShownT = t; }
     // (and the runway a taxi label names: '10L/28R' <-> '28R' as the body turns across the axis)
-    let rwS = pi.rwy || null; if ((ph === 'taxi' || ph === 'runway_taxi') && tr._rwPh === ph && rwS !== tr._rwS) { if (!tr._rwP || tr._rwP.r !== rwS || t < tr._rwP.t) tr._rwP = { r: rwS, t }; if (t - tr._rwP.t < CALM_HOLD_S * 1000 && c0 && Math.abs(c0.v) < 5) rwS = tr._rwS; } else tr._rwP = null; tr._rwPh = ph; tr._rwS = rwS;
+    let rwS = pi.rwy || null; if ((ph === 'taxi' || ph === 'runway_taxi') && tr._rwPh === ph && rwS !== tr._rwS) { if (!tr._rwP || tr._rwP.r !== rwS || t < tr._rwP.t) tr._rwP = { r: rwS, t }; if ((t - tr._rwP.t < CALM_HOLD_S * 1000 && c0 && Math.abs(c0.v) < 5) || (ph === 'runway_taxi' && tr._rwS && this.offRwySoon(tr, t))) rwS = tr._rwS; } else tr._rwP = null; tr._rwPh = ph; tr._rwS = rwS;
     tr.phaseInfo = { label: (PHASES[ph] || PHASES.unknown).label, rwy: rwS, leg: pi.leg || null, src: pi.src || null, rule: pi.rule || null, since: tr._since || t,
       provisional: !!pi.provisional, tower: towerStatus(t) };
     // (iteration 3, F4) 'Taxiing' on a body that has stood still for more than 10 s is 'Stopped' (on the runway: 'Stopped on the
@@ -4735,53 +4840,7 @@ export class Traffic {
     tr._lpV = c.ground ? v : null;
     if (c.ground && v < 0.75 * this.spd(tr).vr) tr._toT = null;
     tr._lpG = !!c.ground;
-    if (!c.ground) {
-      let r = [ph, pi];
-      if (tr._toT != null && t - tr._toT < TO_KEEP_S * 1000 && hAgl < 1500 && vsf > -300 && ['low_pass', 'final', 'go_around', 'arriving', 'base'].includes(ph) && !(this.onFinal(c) && vsf < -150 && t - tr._toT > 30000)) {
-        r = mk('initial_climb', 'climbing out after its take-off roll'); ph = r[0]; pi = r[1]; }
-      // (round 5, V4: within 30 s of the lift-off a final descending at 150-300 ft/min is a climb-out over a dip of the fixes' heights - 'Final
-      // 28L' at 80-125 ft 9-11 s after a take-off roll [inf: 30 s])
-      if (RWY_LABELS.includes(ph) || ((PHASES[ph] || {}).group === 'ground' && hAgl > 3)) { const pp = tr._planPh && (PHASES[tr._planPh] || {}).airborne ? tr._planPh : null;
-        // (round 4, E2: above 200 ft a runway label on an airborne body is its pattern leg, else departing / arriving - 'Low pass' at 463 ft
-        // on the crosswind leg of a silent touch-and-go joined to its next fix)
-        // (round 4 iteration 3, F6: inside the lift-off latch, not descending, it is the climb-out)
-        const toAct = tr._toT != null && t - tr._toT < TO_KEEP_S * 1000 && hAgl < 1500 && vsf > -300;
-        // (round 5, V4) inside the lift-off latch the climb-out wins over the plan phase too: a fix-to-fix low-pass curve (aa:low, planPh
-        // 'low_pass') between the climbing fixes after a touch-and-go labelled the body 'Low pass' for 2.4-4.5 s at 4-50 ft while it climbed
-        // at 430-910 ft/min
-        let p0 = toAct && (!pp || ['low_pass', 'final', 'go_around', 'arriving', 'base'].includes(pp)) ? 'initial_climb' : pp || (vsf > 150 ? 'initial_climb' : vsf < -150 ? 'final' : 'low_pass');
-        if (!pp && hAgl > 200 && v > 10) { const Lg = this.classifier.legOf(c.x, c.z, hAgl, toDeg(bearR(c.vx, c.vz)));
-          p0 = Lg && !((Lg.ph === 'base' || Lg.ph === 'final') && vsf > 300) && !(Lg.ph === 'initial_climb' && vsf < -300) ? Lg.ph : (c.x * c.vx + c.z * c.vz > 0 ? 'departing' : 'arriving');
-          if (Lg && p0 === Lg.ph) return [p0, { ...pi, src: 'inf', rule: 'drawn state: pattern leg of the drawn position and track', provisional: true, rwy: Lg.end, leg: Lg.ph }]; }
-        r = mk(p0, 'airborne'); }
-      else if (hAgl > 50 && vsf > 300 && ph === 'final') return mk('go_around', 'climbing on final');
-      else if (hAgl > 50 && vsf > 300 && ph === 'base') r = mk('crosswind', 'climbing');
-      else if (hAgl > 50 && vsf < -300 && ph === 'initial_climb') return mk(this.onFinal(c) ? 'final' : 'arriving', 'descending');
-      else if (ph === 'base' && this.onFinal(c)) return mk('final', 'lined up with the runway');
-      // (round 4 iteration 2, F6) an arrival lined up with a final, descending, below 2,000 ft, is on final at any height (case P was
-      // 'Arriving' within 16 m of the 28L centreline from 3.1 km out, 1,078 -> 507 ft)
-      else if (ph === 'arriving' && vsf < -150 && hAgl < 2000) { const e = this.onFinalEnd(c, 5000); if (e) return mk('final', 'lined up with the runway, descending', { rwy: e }); }
-      // (round 4, E2 / E5 c) a climb-out / pattern label is the LEG the drawn body flies (its position and track against the runway in
-      // use: classifier.legOf, the fixes' own rule) - 'Climbing out 28L' was kept through crosswind and downwind, up to 165 deg off the
-      // runway heading and > 1 km beside its axis, and on a silent continuation re-joined over the downwind leg; off every leg a
-      // climb-out is departing
-      if (['initial_climb', 'upwind', 'crosswind', 'downwind'].includes(r[0]) && v > 10) {
-        const trk = toDeg(bearR(c.vx, c.vz)), Lg = this.classifier.legOf(c.x, c.z, hAgl, trk);
-        // (never a leg the vertical motion contradicts: 'base' climbing, a climb-out descending - label_vertical_sense)
-        const vOk = Lg && !((Lg.ph === 'base' && vsf > 300) || (Lg.ph === 'initial_climb' && vsf < -300));
-        if (Lg && vOk && Lg.ph !== r[0] && Lg.ph !== 'final') return [Lg.ph, { ...r[1], src: 'inf', rule: 'drawn state: pattern leg of the drawn position and track', provisional: true, rwy: Lg.end, leg: Lg.ph }];
-        if (!Lg && (r[0] === 'initial_climb' || r[0] === 'upwind')) {
-          const E = this.endAxis(r[1].rwy), off = E ? this.offAxis(E, c.x, c.z, trk) : null;
-          if (!E || off.dpsi > 60 || off.ac > 800) return [this.classifier.flow && Math.hypot(c.x, c.z) > 2500 ? 'departing' : 'departing', { ...r[1], src: 'inf', rule: 'drawn state: off the climb-out and the pattern legs', provisional: true }];
-        }
-      }
-      // (round 5, V5) a plan's climb-out reads its runway END: 'Climbing out 10L/28R' (the plan's runway id) until the hand-over, then
-      // 'Climbing out 28R'
-      if (r[1] && r[1].rwy && r[1].rwy.includes('/') && tr._planEnd && r[1].rwy.split('/').includes(tr._planEnd)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
-      // (and a planned climb-out with no runway in its label reads the plan's: 'Climbing out' -> 'Climbing out 28L' at case S's hand-over)
-      else if (r[1] && !r[1].rwy && tr._planEnd && r[0] === 'initial_climb' && tr._tgtMode && /^x?plan:takeoff/.test(tr._tgtMode)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
-      return r;
-    }
+    if (!c.ground) return this.lineLabel(tr, c, this.airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v), hAgl, vsf);
     // ---- on the ground (round 4, E5 / E6)
     const U = this.runwayAt(c.x, c.z, 3);
     // the runway end of a runway label is the one the body moves along (at rest: the one its nose points to) - a 28R landing was
@@ -4833,6 +4892,90 @@ export class Traffic {
     // (and off the runway inside a plan: its runway end, as in the air above)
     else if (r[1] && r[1].rwy && r[1].rwy.includes('/') && tr._planEnd && r[1].rwy.split('/').includes(tr._planEnd)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
     return r;
+  }
+  // the label of an airborne fixed-wing body (labelPost's first half, to round 7)
+  airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v) {
+    let r = [ph, pi];
+    if (tr._toT != null && t - tr._toT < TO_KEEP_S * 1000 && hAgl < 1500 && vsf > -300 && ['low_pass', 'final', 'go_around', 'arriving', 'base'].includes(ph) && !(this.onFinal(c) && vsf < -150 && t - tr._toT > 30000)) {
+      r = mk('initial_climb', 'climbing out after its take-off roll'); ph = r[0]; pi = r[1]; }
+    // (round 5, V4: within 30 s of the lift-off a final descending at 150-300 ft/min is a climb-out over a dip of the fixes' heights - 'Final
+    // 28L' at 80-125 ft 9-11 s after a take-off roll [inf: 30 s])
+    if (RWY_LABELS.includes(ph) || ((PHASES[ph] || {}).group === 'ground' && hAgl > 3)) { const pp = tr._planPh && (PHASES[tr._planPh] || {}).airborne ? tr._planPh : null;
+      // (round 4, E2: above 200 ft a runway label on an airborne body is its pattern leg, else departing / arriving - 'Low pass' at 463 ft
+      // on the crosswind leg of a silent touch-and-go joined to its next fix)
+      // (round 4 iteration 3, F6: inside the lift-off latch, not descending, it is the climb-out)
+      const toAct = tr._toT != null && t - tr._toT < TO_KEEP_S * 1000 && hAgl < 1500 && vsf > -300;
+      // (round 5, V4) inside the lift-off latch the climb-out wins over the plan phase too: a fix-to-fix low-pass curve (aa:low, planPh
+      // 'low_pass') between the climbing fixes after a touch-and-go labelled the body 'Low pass' for 2.4-4.5 s at 4-50 ft while it climbed
+      // at 430-910 ft/min
+      let p0 = toAct && (!pp || ['low_pass', 'final', 'go_around', 'arriving', 'base'].includes(pp)) ? 'initial_climb' : pp || (vsf > 150 ? 'initial_climb' : vsf < -150 ? 'final' : 'low_pass');
+      if (!pp && hAgl > 200 && v > 10) { const Lg = this.classifier.legOf(c.x, c.z, hAgl, toDeg(bearR(c.vx, c.vz)));
+        p0 = Lg && !((Lg.ph === 'base' || Lg.ph === 'final') && vsf > 300) && !(Lg.ph === 'initial_climb' && vsf < -300) ? Lg.ph : (c.x * c.vx + c.z * c.vz > 0 ? 'departing' : 'arriving');
+        if (Lg && p0 === Lg.ph) return [p0, { ...pi, src: 'inf', rule: 'drawn state: pattern leg of the drawn position and track', provisional: true, rwy: Lg.end, leg: Lg.ph }]; }
+      r = mk(p0, 'airborne'); }
+    else if (hAgl > 50 && vsf > 300 && ph === 'final') return mk('go_around', 'climbing on final');
+    else if (hAgl > 50 && vsf > 300 && ph === 'base') r = mk('crosswind', 'climbing');
+    else if (hAgl > 50 && vsf < -300 && ph === 'initial_climb') return mk(this.onFinal(c) ? 'final' : 'arriving', 'descending');
+    else if (ph === 'base' && this.onFinal(c)) return mk('final', 'lined up with the runway');
+    // (round 4 iteration 2, F6) an arrival lined up with a final, descending, below 2,000 ft, is on final at any height (case P was
+    // 'Arriving' within 16 m of the 28L centreline from 3.1 km out, 1,078 -> 507 ft)
+    else if (ph === 'arriving' && vsf < -150 && hAgl < 2000) { const e = this.onFinalEnd(c, 5000); if (e) return mk('final', 'lined up with the runway, descending', { rwy: e }); }
+    // (round 4, E2 / E5 c) a climb-out / pattern label is the LEG the drawn body flies (its position and track against the runway in
+    // use: classifier.legOf, the fixes' own rule) - 'Climbing out 28L' was kept through crosswind and downwind, up to 165 deg off the
+    // runway heading and > 1 km beside its axis, and on a silent continuation re-joined over the downwind leg; off every leg a
+    // climb-out is departing
+    if (['initial_climb', 'upwind', 'crosswind', 'downwind'].includes(r[0]) && v > 10) {
+      const trk = toDeg(bearR(c.vx, c.vz)), Lg = this.classifier.legOf(c.x, c.z, hAgl, trk);
+      // (never a leg the vertical motion contradicts: 'base' climbing, a climb-out descending - label_vertical_sense)
+      const vOk = Lg && !((Lg.ph === 'base' && vsf > 300) || (Lg.ph === 'initial_climb' && vsf < -300));
+      if (Lg && vOk && Lg.ph !== r[0] && Lg.ph !== 'final') return [Lg.ph, { ...r[1], src: 'inf', rule: 'drawn state: pattern leg of the drawn position and track', provisional: true, rwy: Lg.end, leg: Lg.ph }];
+      if (!Lg && (r[0] === 'initial_climb' || r[0] === 'upwind')) {
+        const E = this.endAxis(r[1].rwy), off = E ? this.offAxis(E, c.x, c.z, trk) : null;
+        if (!E || off.dpsi > 60 || off.ac > 800) return [this.classifier.flow && Math.hypot(c.x, c.z) > 2500 ? 'departing' : 'departing', { ...r[1], src: 'inf', rule: 'drawn state: off the climb-out and the pattern legs', provisional: true }];
+      }
+    }
+    // (round 5, V5) a plan's climb-out reads its runway END: 'Climbing out 10L/28R' (the plan's runway id) until the hand-over, then
+    // 'Climbing out 28R'
+    if (r[1] && r[1].rwy && r[1].rwy.includes('/') && tr._planEnd && r[1].rwy.split('/').includes(tr._planEnd)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
+    // (and a planned climb-out with no runway in its label reads the plan's: 'Climbing out' -> 'Climbing out 28L' at case S's hand-over)
+    else if (r[1] && !r[1].rwy && tr._planEnd && r[0] === 'initial_climb' && tr._tgtMode && /^x?plan:takeoff/.test(tr._tgtMode)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
+    return r;
+  }
+  // (round 8, item 1) the runway line a body flies along, by where it IS and where it MOVES: within 15 deg and 100 m of a runway's axis, from 4 km before the threshold to 1.5 km
+  // past the far end; the nearest of the two parallel runways -> { end, ac m, before m (to the threshold), past (over or beyond the middle of the runway) } [inf: the limits]
+  lineEnd(c) {
+    const h = bearR(c.vx, c.vz); let B = null;
+    for (const r of (this.site && this.site.runways) || []) for (const sg of [1, -1]) {
+      const px = c.x - r.origin[0], pz = c.z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = Math.abs(px * r.right[0] + pz * r.right[1]), before = ((sg > 0 ? 0 : r.length) - al) * sg;
+      if (before > 4000 || before < -r.length - 1500 || ac > 100 || Math.abs(wrapPi(h - bearR(r.dir[0] * sg, r.dir[1] * sg))) > 15 * D2R) continue;
+      if (!B || ac < B.ac) B = { end: r.id.split('/')[sg > 0 ? 0 : 1], ac, before, past: before < -r.length / 2 };
+    }
+    return B;
+  }
+  // (round 8, item 1) the label of a body that a report hole leaves with an old leg, or with the wrong end of its runway. The fixes' labels stand until the next fix, 46 s on: a single read
+  // 'Downwind 28R' down to 35 ft on the final, then 'Final 10L' while it flew the direction of 28R (the classifier had taken the runway end from the downwind fix before the hole); a touch-and-go
+  // read 'Low pass 28L' through its crosswind leg. On a runway line the end is the one the body flies toward, and the label is one of that line (final, climbing out); off it, a label whose direction
+  // the body has left (downwind flown within 60 deg of the landing direction; a final, low pass or go-around more than 45 deg off it) is the leg flown (classifier.legOf)
+  lineLabel(tr, c, r, hAgl, vsf) {
+    const ph = r[0]; if (!LINE_LABELS.includes(ph) && !LEG_LABELS.includes(ph) || Math.hypot(c.vx, c.vz) < 10) return r;
+    const as = (p, end, why) => [p, { ...r[1], src: 'inf', rule: 'drawn state: ' + why, provisional: true, rwy: end, leg: LEG_LABELS.includes(p) || p === 'final' ? p : null }];
+    const E = r[1] ? this.endAxis(r[1].rwy) : null, trk = toDeg(bearR(c.vx, c.vz)), off = E ? this.offAxis(E, c.x, c.z, trk).dpsi : null, L = this.lineEnd(c);
+    if (L) {
+      if (LEG_LABELS.includes(ph)) return L.past ? as(vsf < -150 ? 'final' : 'initial_climb', L.end, 'along the runway line') : as(vsf > 300 ? 'go_around' : 'final', L.end, 'lined up with the runway');
+      // (or that of the parallel runway: within 40 m of one centreline and more than 100 m from the one it names - a single-engine turboprop on the line of 28L read 'Final 28R' from 500 ft down to 75 ft)
+      return off != null && (off > 90 || (L.ac <= 40 && r[1].rwy !== L.end && this.offAxis(E, c.x, c.z, trk).ac > 100)) ? as(ph, L.end, off > 90 ? 'flying toward the other end of the runway' : 'on the line of the parallel runway') : r;
+    }
+    const short = E ? ((E.sgn > 0 ? 0 : E.r.length) - (c.x - E.r.origin[0]) * E.r.dir[0] - (c.z - E.r.origin[1]) * E.r.dir[1]) * E.sgn > 0 : false;   // before the threshold of the end it names
+    if (off == null || (ph === 'downwind' ? off >= 60 : ph === 'upwind' ? !short : ph === 'base' ? off <= 150 : ['final', 'go_around', 'low_pass', 'touch_and_go', 'stop_and_go'].includes(ph) ? off <= 45 : true)) return r;
+    const G = this.classifier.legOf(c.x, c.z, hAgl, trk), down = vsf < -150;
+    if (G && G.ph === 'final') return vsf > 300 ? as('go_around', G.end, 'climbing toward the runway') : as('final', G.end, 'turning onto the final');
+    // (an 'upwind' leg before the threshold is the end of a base leg: still converging, not lined up)
+    const X = E && E.r, conv = !!X && ((c.x - X.origin[0]) * X.right[0] + (c.z - X.origin[1]) * X.right[1]) * (c.vx * X.right[0] + c.vz * X.right[1]) < 0;   // moving toward the runway's line
+    if (short && ((G && G.ph === 'upwind') || (!G && conv && ph === 'downwind'))) return vsf > 300 ? as('arriving', null, 'toward the field') : as('base', G ? G.end : r[1].rwy, 'turning toward the final');
+    if (G && !(G.ph === 'base' && vsf > 300) && !(G.ph === 'initial_climb' && vsf < -300)) return as(G.ph, G.end, 'pattern leg of the drawn position and track');
+    // (between two legs the one shown last stays: 'Crosswind' - 'Departing' for 0.9 s - 'Base')
+    if (ph !== 'downwind' && LEG_LABELS.includes(tr.phase) && tr._piLast && tr._piLast.rwy) return [tr.phase, tr._piLast];
+    return as(c.x * c.vx + c.z * c.vz > 0 && !down ? 'departing' : 'arriving', null, 'off the pattern legs');
   }
   endAxis(end) { if (!end) return null; for (const r of (this.site && this.site.runways) || []) { const [e1, e2] = r.id.split('/'); if (end === e1) return { r, sgn: 1 }; if (end === e2) return { r, sgn: -1 }; } return null; }
   offAxis(E, x, z, trkDeg) { const r = E.r, px = x - r.origin[0], pz = z - r.origin[1], ac = Math.abs(px * r.right[0] + pz * r.right[1]), hR = toDeg(bearR(r.dir[0] * E.sgn, r.dir[1] * E.sgn)); return { ac, dpsi: Math.abs(((trkDeg - hR) % 360 + 540) % 360 - 180) }; }
@@ -4976,7 +5119,7 @@ export class Traffic {
         const P = q && q.p, pose = P && P.pose;
         if (!q || typeof q.k !== 'string' || !PERSIST_KEY.test(q.k) || !(now - q.r <= PARK_KEEP_MS) || this.tracks.has(q.k) || !pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) { dropped++; continue; }
         const icao = typeof q.t === 'string' && /^[A-Z0-9]{2,4}$/.test(q.t) ? q.t : null, cat = typeof q.c === 'string' && /^[A-D][0-7]$/.test(q.c) ? q.c : null;
-        const tr = new Track(q.k); tr.info = { icao, category: cat, masked: false }; tr.ident = withheldIdent(tr.info, 'restored'); tr.dims = gaDims(icao, cat);
+        const tr = new Track(q.k); tr.info = { icao, category: cat, masked: false }; tr.ident = withheldIdent(tr.info, 'restored'); tr.dims = modelDims(icao, cat);
         tr.stale = true; tr.park = P; tr.hidden = !!P.inside; tr.lastFixT = q.f; tr.lastRecv = q.r; tr.firstSeen = q.r; tr.restPose = pose; tr.stalePose = pose; tr.restored = true; this.restoredN = (this.restoredN || 0) + 1;
         tr.fx.push({ t: q.f, x: pose.x, z: pose.z, px: pose.x, pz: pose.z, y: this.groundY(pose.x, pose.z), ground: true, g: true, gs: 0, gsm: 0, vx: 0, vz: 0, dir: 0, hd: (pose.hdg || 0) * D2R, hdReal: false, ph: 'parked', pi: { src: 'obs', rule: 'remembered (this browser)' } });
         tr.scope = 'hwd'; this.tracks.set(q.k, tr); kept++;
@@ -5008,6 +5151,8 @@ export class Traffic {
 // (fix round 3, m6) persisted keys: a plain ICAO address or a '~' (non-ICAO) address - never a D1-masked 'x' key or a split
 // '~…@fi' key
 const PERSIST_KEY = /^~?[0-9a-f]{6}$/;
+// (round 8, item 1) labels of the runway line, and of the other pattern legs, of an airborne body
+const LINE_LABELS = ['final', 'initial_climb', 'upwind', 'touch_and_go', 'stop_and_go', 'go_around', 'low_pass'], LEG_LABELS = ['downwind', 'crosswind', 'base'];
 const RWY_LABELS = ['line_up', 'runway_taxi', 'takeoff_roll', 'landing_roll', 'touch_and_go', 'stop_and_go'], ROLL_LABELS = ['takeoff_roll', 'landing_roll', 'touch_and_go'];
 // (round 4 iteration 2, F7) label holds [inf]: s 'Lined up' is kept at a roll start; s a step back in the pattern-leg order must hold
 const LABEL_HOLD_S = 1.5, LEG_BACK_S = 5, TURN_HOLD_S = 2;

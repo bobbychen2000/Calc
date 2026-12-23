@@ -3,11 +3,11 @@ firewall, lies at x = 1.313), y + starboard, z = height above the main-tyre cont
 
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
   lines   the body's control lines are fair curves laid through readings of the three-view and sampled again at round stations
-  drawn   every outline is a construction: straight sides (x, z, slope in half degrees), corner radii, an arc, a power law, printed door sizes on printed frame stations.  Its few numbers were chosen so
-          that it lies on the side view (lib/params.py: sides, bends, ramp); no corner is a point read from the picture
+  drawn   every outline is a construction: straight sides (x, z, slope in half degrees), corner radii, an arc, a power law, cubics between a few nodes, printed door sizes on printed frame stations.  Its few numbers were chosen so
+          that it lies on the side view (lib/params.py: sides, bends, ramp, fair); no corner is a point read from the picture
   place   fittings: printed equipment arms where there are any, otherwise estimated from the views and rounded to 5 mm
 The aircraft stands 5.5 deg nose-up (attitude), the gear is built where it stands: gear.* points marked 'parked' are in parked axes, all others level."""
-from lib.params import Tab, TypeParams, V, bends, meet, ramp, sides, wing_from_print
+from lib.params import Tab, TypeParams, V, bends, fair, meet, ramp, sides, wing_from_print
 
 IN = 0.0254
 FIREWALL = 1.313                                                       # x of fuselage station 0
@@ -59,17 +59,19 @@ P = TypeParams(
         half=L([(0.384, 0.398), (0.45, 0.411), (0.50, 0.420), (0.55, 0.429), (0.60, 0.437), (0.70, 0.453), (0.80, 0.468), (0.90, 0.481), (1.00, 0.493), (1.10, 0.503), (1.20, 0.513),
                 (1.40, 0.528), (1.60, 0.540), (1.80, 0.548), (2.00, 0.554), (2.20, 0.557), (2.50, 0.557), (2.80, 0.551), (3.10, 0.539), (3.40, 0.519), (3.60, 0.502), (3.80, 0.482),
                 (4.00, 0.460), (4.20, 0.436), (4.50, 0.399), (4.80, 0.361), (5.40, 0.289), (6.00, 0.217), (6.60, 0.141), (7.080, 0.074)]),
-        zmw=L([(0.384, 1.050), (0.60, 1.018), (0.90, 0.982), (1.20, 0.991), (1.50, 1.044), (1.80, 1.164), (2.10, 1.264), (2.80, 1.271), (3.30, 1.259), (3.70, 1.221), (4.10, 1.207),
+        zmw=L([(0.384, 1.050), (0.60, 1.018), (0.90, 0.982), (1.20, 0.991), (1.50, 1.030), (1.80, 1.150), (2.10, 1.264), (2.80, 1.271), (3.30, 1.259), (3.70, 1.221), (4.10, 1.207),
                 (4.90, 1.194), (5.90, 1.233), (7.080, 1.308)]),
-        box=L([(0.384, 1.0, 0.175, 0.300, 1.0), (0.70, 1.0, 0.180, 0.290, 1.0), (1.00, 1.0, 0.185, 0.280, 1.0), (1.160, 1.0, 0.190, 0.265, 1.0), (1.350, 0.0, 0.195, 0.260, 1.0), (1.515, 0.0, 0.195, 0.250, 1.0), (1.695, 0.26, 0.150, 0.250, 1.0),
-               (1.795, 0.28, 0.285, 0.250, 1.0), (1.885, 0.64, 0.240, 0.250, 1.0), (1.975, 0.90, 0.220, 0.250, 1.0), (2.100, 1.0, 0.130, 0.250, 1.0), (2.250, 1.0, 0.085, 0.250, 1.0), (2.455, 1.0, 0.050, 0.240, 1.0), (3.220, 1.0, 0.060, 0.215, 1.0), (3.540, 1.0, 0.110, 0.190, 1.0),
+        box=L([(0.384, 1.0, 0.175, 0.300, 1.0), (0.70, 1.0, 0.180, 0.290, 1.0), (1.00, 1.0, 0.185, 0.280, 1.0), (1.160, 1.0, 0.190, 0.265, 1.0), (1.350, 0.0, 0.195, 0.260, 1.0), (1.515, 0.0, 0.195, 0.250, 1.0), (1.695, 0.165, 0.175, 0.250, 1.0),
+               (1.795, 0.45, 0.280, 0.250, 1.0), (1.885, 0.675, 0.235, 0.250, 1.0), (1.975, 0.815, 0.225, 0.250, 1.0), (2.100, 1.0, 0.130, 0.250, 1.0), (2.250, 1.0, 0.085, 0.250, 1.0), (2.455, 1.0, 0.050, 0.240, 1.0), (3.220, 1.0, 0.060, 0.215, 1.0), (3.540, 1.0, 0.110, 0.190, 1.0),
                (3.725, 1.0, 0.260, 0.170, 1.0), (3.980, 1.0, 0.300, 0.140, 1.0), (4.145, 1.0, 0.290, 0.120, 1.0), (4.920, 1.0, 0.250, 0.080, 1.0), (5.885, 1.0, 0.190, 0.055, 1.0), (7.080, 1.0, 0.070, 0.030, 1.0)], "section"),
-        n_top=L([(0.384, 5.9), (1.365, 5.9), (1.465, 5.1), (1.515, 3.50), (1.565, 3.05), (1.620, 2.90), (1.670, 2.80), (1.720, 2.80), (1.770, 2.90), (1.820, 3.10), (1.870, 3.45), (1.950, 3.90), (7.080, 3.90)], "section"), n_bot=V(4.6, "inf", "section"),
-        creases={"n_top": L((1.465, 1.950)), "crown": L((1.465, 4.145))}, ends=("open", "open")),
+        # two exponents beside the windshield: the shoulder of the hull falls away under the glass, and every water line of the pane still bulges (FACTS.md section 7)
+        n_top=L([(0.384, 5.9), (1.365, 5.9), (1.465, 4.8), (1.515, 3.40), (1.565, 2.85), (1.620, 2.65), (1.670, 2.75), (1.720, 2.90), (1.770, 2.95), (1.820, 3.10), (1.870, 3.45), (1.950, 3.90), (7.080, 3.90)], "section"),
+        p_top=L([(0.384, 5.9), (1.365, 5.9), (1.465, 4.7), (1.515, 2.80), (1.565, 2.65), (1.620, 2.65), (1.670, 2.80), (1.720, 2.85), (1.770, 2.90), (1.820, 3.10), (1.870, 3.45), (1.950, 3.90), (7.080, 3.90)], "section"), n_bot=V(4.6, "inf", "section"),
+        creases={"n_top": L((1.465, 1.950)), "p_top": L((1.465, 1.950)), "crown": L((1.465, 4.145))}, ends=("open", "open")),
     glazing=dict(
         # lower edge of the windshield: on the deck in plan (y, x) = a parabola with a fifth-power turn at the sides, then a straight run; from there down to the door post in side view (x, z)
         ws_front=D([*((y, 1.476 + 0.2 * y ** 2 + 5.0 * y ** 5) for y in (0.0, 0.07, 0.14, 0.21, 0.27, 0.32, 0.36)), *((0.36 + d, 1.532 + 0.5 * d) for d in (0.05, 0.12, 0.25))]),
-        ws_sill=L([(1.45, 1.380), (1.48, 1.402), (1.505, 1.4320), (1.53, 1.4390), (1.55, 1.4365), (1.575, 1.4260), (1.60, 1.4110), (1.625, 1.3950), (1.65, 1.3795), (1.70, 1.3515), (1.75, 1.328), (1.80, 1.310), (1.85, 1.298), (1.90, 1.292), (1.95, 1.290)]),
+        ws_sill=D(fair((1.450, 1.375, 40.0), (1.525, 1.427, 0.0), (1.600, 1.376, -40.0), (1.700, 1.319, -19.5), (1.950, 1.287, -2.0), step=0.025)),
         ws_post=D(bends((2.045, 1.500, 80.0), start=("z", 1.27), end=("z", 1.725))), ws_top=P_(2.090), ws_corner=D((1.910, 0.470, 1.670)), ws_r=D((0.004, 0.07, 0.03)),
         door=D(sides((2.150, 1.450, 78.0), (2.500, 1.630, 0.0), (2.935, 1.450, 90.0), (2.500, 1.265, 0.0))), door_r=D((0.050, 0.060, 0.050, 0.040)),
         rear=D(sides((3.020, 1.450, 90.0), (3.200, 1.610, 0.0), (3.670, 1.500, 130.5), (3.720, 1.385, 64.0), (3.550, 1.330, 10.0), (3.200, 1.290, 2.0))), rear_r=D((0.055, 0.290, 0.045, 0.050, 0.300, 0.055)),
@@ -85,7 +87,7 @@ P = TypeParams(
                       station(Y_BREAK, C_ROOT, rise(Y_BREAK), 1.5), station(Y_RIB, C_TIP, rise(Y_RIB), -1.5)], "inf", "wing_plan"), smooth=P_(0.03),
         section=V(2412, "obs", "airfoil"),
         y_flap=Q((0.595, 2.545)), flap_lo=P_(0.715), flap_lip=P_(0.790), flap_hinge=Q((0.770, -0.075)), flap_tracks=Q((0.950, 2.150)), travel=Q((0.045, -0.012)), flap_max=V(30.0, "obs", "flap_range"), flap_settings=Tab((0, 10, 20, 30), "obs", "flap_stops"),
-        gap=P_(0.0035), y_aileron=Q((2.545, 5.272)), xh_aileron=Q((0.835, 0.760)), aileron_range=Tab((-20.0, 15.0), "obs", "aileron_range"), bead_flap=Q((0.0747, 0.0048, 0.026)), bead_aileron=Q((0.0770, 0.0045, 0.024)),
+        gap=Q((0.0005, 0.0030, 0.0035)), y_aileron=Q((2.545, 5.272)), xh_aileron=Q((0.835, 0.760)), aileron_range=Tab((-20.0, 15.0), "obs", "aileron_range"), bead_flap=Q((0.0747, 0.0048, 0.026)), bead_aileron=Q((0.0770, 0.0045, 0.024)),
         tip=Q((TIP, 0.012, 0.25)), tip_lens=Q((0.0, 0.17, 0.12, 0.05)), root=Q([(0.0, 0.012, 0.040), (0.25, 0.012, 0.045), (0.7, 0.012, 0.040), (1.0, 0.012, 0.014)]), root_height=Q([(0.0, 0.010, 0.022), (0.25, 0.010, 0.026), (0.7, 0.010, 0.026), (1.0, 0.012, 0.014)]), root_tail=P_(0.03),
         lamp_bay=Q((2.615, 2.960, 0.085, 0.045)), lamps=Q((2.710, 2.855, 0.030)), strut=Q([(1.965, 0.530, 0.585), (2.150, 2.465, 1.755)]), strut_chord=Q((0.125, 0.120)), strut_t=P_(0.44),
         cuff_body=Q((0.036, 0.040)), cuff_wing=Q((0.045, 0.028)), ribs=Tab((0.9906, 1.4508, 1.8128, 2.1811, 2.5527, 2.9972, 3.4544, 3.9116, 4.3688, 4.8260), "obs", "ribs"), spars=Q((0.14, 0.635))),
@@ -109,7 +111,7 @@ P = TypeParams(
                inlet=D(sides((0.150, 1.060, 90.0), (0.260, 1.150, -4.0), (0.365, 1.070, 90.0), (0.330, 0.990, 30.0), (0.220, 0.965, 2.0))), inlet_r=D((0.020, 0.055, 0.060, 0.070, 0.020)), bowl=P_(0.235), bowl_edge=D(bends((0.525, 1.000, 99.0), start=("z", 1.525), end=("z", 0.255))), split_z=P_(1.030), cowl_end=P_(1.380),
                cowl_edge=D(bends((1.380, 1.200, 90.0), (1.340, 0.950, 60.0), (1.295, 0.600, 90.0), start=("z", 1.525), end=("z", 0.255))), chin=Q((0.0, 0.695, 0.100, 0.055, 0.008)),
                cowl_exit=Q((1.095, 1.285, 0.050, 0.215, 7.0)), exhaust=Q((0.765, 0.245, 0.520, 0.030, 0.08))),
-    interior=dict(floor=P_(0.545), shelf=Q((2.990, 0.750)), front=Q((2.395, 0.240)), rear=Q((3.080, 0.640, 0.90)), panel=Q((1.735, 0.990, 1.380)), shield=Q((1.505, 1.810)), roof=P_(0.02)),
+    interior=dict(floor=P_(0.545), shelf=Q((2.990, 0.750)), front=Q((2.395, 0.240)), rear=Q((3.080, 0.640, 0.90)), panel=Q((1.735, 0.990, 1.380)), shield=Q((1.490, 1.810)), roof=P_(0.02)),
     lamps=dict(beacon=Q((7.425, 2.830)), tail=Q((8.020, 2.820)), strobe=P_(0.31), courtesy=Q((2.865, 0.785))),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0032, "rivets"), frames=Tab((2.431, 2.753, 2.973, 3.345, 3.599, 4.056, 4.463, 4.920, 5.834, 6.541), "inf", "frames"),
                  com=Q((2.870, 0.500, 0.38, 38.0)), elt=Q((4.350, 0.140, 0.255, 30.0)), vee=Q((7.445, 2.765, 0.53, 45.0)), transponder=P_(3.505), marker=P_(4.590), pitot=Q((2.090, 1.665)),

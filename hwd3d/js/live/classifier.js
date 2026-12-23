@@ -458,7 +458,9 @@ export class PhaseClassifier {
       // departure was counted as a 10L take-off); else the displacement of the episode
       let end = null; {
         const dec = typ === 'takeoff' ? [inx, ip] : typ === 'full_stop_landing' || typ === 'landing_unresolved' ? [ip, inx] : [ip, inx];
-        for (const k of dec) { if (k == null || F[k].mtrk == null || F[k].st === 'G') continue; if (aligned(F[k].mtrk, r)) { end = endOf(r, F[k].mtrk); break; } }
+        // (round 8, item 1: only a neighbour on the runway's own line - within CL_M of it, before or past it in its direction. The last fix before a landing is often on the downwind leg, 46 s
+        // earlier and aligned the other way round: landings on 28R were counted, and labelled, as 10L)
+        for (const k of dec) { if (k == null || F[k].mtrk == null || F[k].st === 'G') continue; if (aligned(F[k].mtrk, r) && Math.abs(F[k].Rf[r][1]) <= R.CL_M) { end = endOf(r, F[k].mtrk); break; } }
         if (!end) { let sx = 0, sz = 0; for (const i of e) { const f = F[i]; if (f.mtrk == null || (f.gs != null && f.gs < R.END_GS)) continue; const w = Math.max(f.gs ?? 10, 1); sx += Math.sin(f.mtrk * Math.PI / 180) * w; sz += Math.cos(f.mtrk * Math.PI / 180) * w; }
           if (sx || sz) end = endOf(r, brg(sx, -sz)); }
         if (!end && e.length >= 2) { const a = F[e[0]], b = F[e[e.length - 1]]; if (Math.hypot(b.x - a.x, b.z - a.z) > 20) end = endOf(r, brg(b.x - a.x, b.z - a.z)); }

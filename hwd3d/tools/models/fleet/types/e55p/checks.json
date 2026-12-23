@@ -1,0 +1,6 @@
+{
+ "wells": [
+  {"name": "main bay", "box": [7.40, -1.80, 0.55, 8.55, 1.80, 1.50], "reason": "wheel opening in the belly fairing and the leg's trough in the wing, open below while the gear moves; the folded tyre also passes the flat roof of the drawn bay, inside the hull where nothing shows"},
+  {"name": "nose bay", "box": [0.65, -0.25, 0.85, 2.40, 0.25, 1.62], "reason": "nose bay between its two doors, open below while the gear moves"}
+ ]
+}

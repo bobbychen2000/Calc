@@ -4,7 +4,10 @@
 // DetailedAircraft exactly as Phase 3b will use it.
 //
 // URL parameters
-//   model=PC12|SF50          ICAO type (js/aircraft/models.js registry; default PC12)
+//   model=PC12|SF50          ICAO type (js/aircraft/models.js registry; default PC12), or a type of js/aircraft/fleet_index.js: C172 ... (js/aircraft/fleet.js). For those also
+//   livery=sweep:Harbor      layout and palette (default: drawn from the key `key=<text>` as in the app)   level=L0|L1|L2|L3|S0  one level at every distance
+//   fleet=<dir>/             a directory with packed files and the fleet_index.js of tools/models/fleet/pack/registry.mjs (types that are not in js/ yet)
+//   n=<count>&grid=14x11     that many of them, in rows (m apart along and across), each with its own paint   spoiler=0..1   roll=m rolled (wheels)   vel=m/s along the heading (drawn position moves with the time)
 //   cam=<preset>             front34 | rear34 | side | chase | front | top | gear | nose | tail | under   (default front34)
 //   eye=x,y,z&tgt=x,y,z      a custom camera in the AIRCRAFT frame (+x forward, +y up, +z starboard, origin = main-gear
 //                            contact), fov=deg; drag / wheel / pinch orbit the target when not in shot mode
@@ -37,7 +40,8 @@ import { applyEnvToRenderer } from '../js/env/render_env.js';
 import { setLightViewer, setLightFrame, setLightEnv, DAY_GAIN } from '../js/env/aircraft_lights.js';
 import { gaDims } from '../js/aircraft/ga_dims.js';
 import { DetailedAircraft } from '../js/aircraft/detailed.js';
-import { loadModel, MODELS, withModelFrame } from '../js/aircraft/models.js';
+import { loadModel, MODELS, withModelFrame, fleetEntry, createAircraft, useFleet } from '../js/aircraft/models.js';
+import { FleetBatch } from '../js/aircraft/fleet.js';
 import { m4 } from '../js/math.js';
 import { applyStudio } from './studio.js';
 
@@ -131,14 +135,19 @@ const cam = {};
 // presets are framed for the PC-12 (14.4 m): other models scale them by their length; a custom eye / tgt is not scaled
 function setCam() { Object.assign(cam, PRESETS[P.cam] || PRESETS.front34); cam.preset = !vec('eye') && !vec('tgt'); if (vec('eye')) cam.eye = vec('eye'); if (vec('tgt')) cam.tgt = vec('tgt'); if (has('fov')) cam.fov = num('fov', cam.fov); }
 setCam();
-let ac = null, place = null;
+let ac = null, place = null; const more = [];   // more: the other aircraft of n=
 function poseAircraft() {
-  const p = place, alt = num('alt', 0);
+  const p = place, alt = num('alt', 0), f = ac.fwd = [Math.sin(p.hdg * D2R), 0, -Math.cos(p.hdg * D2R)], G = String(P.grid || '14x11').split('x').map(Number), across = Math.ceil(Math.sqrt(more.length + 1));
+  poseOne(p); if (ac.livery) { if (has('livery')) { const [layout, palette] = P.livery.split(':'); ac.livery = { layout, palette }; } ac.level = has('level') ? P.level : null; ac.spoiler = num('spoiler', 0); }
+  more.forEach((a, i) => { const k = i + 1, u = Math.floor(k / across), v = k % across, x = p.x + f[0] * -u * G[0] - f[2] * v * G[1], z = p.z + f[2] * -u * G[0] + f[0] * v * G[1]; for (const q of ['gear', 'alpha', 'rotor', 'rotorOff', 'pitch', 'roll', 'lightsOn', 'fwd', 'level', 'spoiler', 'shadowDist']) a[q] = ac[q]; a.pos = [x, gy(x, z) + alt, z]; a.groundRef = gy(x, z); a.setFlaps(ac.flapsTarget, true); a.setControls(ac.ctlTarget, true); });
+}
+function poseOne(p) {
+  const alt = num('alt', 0);
   ac.pos = [p.x, gy(p.x, p.z) + alt, p.z]; ac.groundRef = STUDIO ? null : gy(p.x, p.z); ac.fwd = [Math.sin(p.hdg * D2R), 0, -Math.cos(p.hdg * D2R)];
   if (STUDIO) ac.shadowDist = 0;   // dev.html casts no shadows
   ac.pitch = num('apitch', 0) * D2R; ac.roll = num('aroll', 0) * D2R;
   ac.gear = num('gear', 1); ac.alpha = Math.max(0, Math.min(1, num('alpha', 1)));
-  ac.rotor = has('rotor') ? num('rotor', 0) : num('rpm', 0) / 60 * 2 * Math.PI;
+  ac.rotorOff = !has('rotor') && !num('rpm', 0); ac.rotor = has('rotor') ? num('rotor', 0) : num('rpm', 0) / 60 * 2 * Math.PI;
   ac.setFlaps(num('flaps', 0), true);
   const c = vec('ctl') || [0, 0, 0];
   // every door pivot starts closed (review F7: setControls merges doors, so a door opened by one model_shot job stayed open
@@ -171,8 +180,9 @@ function camera() {
 // ---------------------------------------------------------------- render
 let scene = null, frames = 0, last = performance.now(), paused = false;
 function render(t = performance.now()) {
-  const C = camera(); const dt = Math.min(0.1, (t - last) / 1000); last = t;
-  ac.step(dt);
+  const vel = num('vel', 0), dt = Math.max(vel ? 0 : -1e9, Math.min(0.1, (t - last) / 1000)); last = t;   // (shot() starts its clock again every time: no step back while the aircraft moves)
+  if (vel) for (const a of [ac, ...more]) for (const k of [0, 2]) a.pos[k] += a.fwd[k] * vel * dt;
+  const C = camera(); for (const a of [ac, ...more]) a.step(dt);
   setLightViewer(C.pos, 2 * Math.tan(C.fov / 2) / Math.max(1, R.H)); setLightFrame(t / 1000);
   const fr = scene.frame(t / 1000, C.pos);
   R.render(fr, C, t / 1000, post); scene.commit(); R.present(canvas.width, canvas.height); frames++;
@@ -262,10 +272,12 @@ window.HWDM = { R, cam, PRESETS, P, post, set, render, shot, reencode, lensProbe
     scene = new Scene(R, world); if (world.staticSprites) scene.staticLights.push(world.staticSprites);
     applyEnv(true);
     place = placement();
+    if (has('fleet')) { globalThis.HWD_FLEET_DIR = new URL(P.fleet, location.href).href; useFleet(await import(globalThis.HWD_FLEET_DIR + 'fleet_index.js')); }
     // the dims record with the model's measured gear / length layout (withModelFrame), as Phase 3b will hand it to traffic
     const dims = withModelFrame(gaDims(TYPE)) || { type: TYPE, L: 10, span: 10, H: 3, cls: 'jet', wing: { span: 10, rootLE: 3, rootC: 2, tipC: 1, pos: 'low' }, hstab: { x: 8, span: 4, rootC: 1 }, xMain: 5, xNose: 1, R: 0.7, Hc: 1.2, track: 3, gearKind: 'tricycle' };
-    ac = new DetailedAircraft(dims, { R, model: MODELS[TYPE] ? loadModel(TYPE, { keepCpu: true, palette: q.get('palette') !== 'glb' }) : null, lodDist: 1e9, shadowDist: 1e9 });
-    poseAircraft(); scene.add(ac);
+    const FE = fleetEntry(TYPE); if (FE) { const o = { R, keepCpu: true, lodDist: 1e9, shadowDist: 1e9 }; ac = createAircraft(dims, { ...o, key: P.key || 'dev 0' }); for (let i = 1; i < num('n', 1); i++) { const a = createAircraft(dims, { ...o, key: (P.key || 'dev') + ' ' + i }); more.push(a); } }
+    else ac = new DetailedAircraft(dims, { R, model: MODELS[TYPE] ? loadModel(TYPE, { keepCpu: true, palette: q.get('palette') !== 'glb' }) : null, lodDist: 1e9, shadowDist: 1e9 });
+    poseAircraft(); scene.add(ac); for (const a of more) scene.add(a);
     await Promise.all([ac.ready, world.ready.catch((e) => { worldErr = 'textures: ' + e; })]);
     // paint=...: dev-only colour experiment (header) - patches the model's material rows before the first upload
     if (ac.loaded && q.get('paint')) for (const e of q.get('paint').split(';').filter(Boolean)) { const [name, v] = e.split(':'); const c = v.split(',').map(Number); if (c.length < 3) continue;
@@ -273,6 +285,7 @@ window.HWDM = { R, cam, PRESETS, P, post, set, render, shot, reencode, lensProbe
     // lod=near: the near level at every distance (comparisons of the levels)
     if (q.get('lod') === 'near') ac.forceNear = true; if (q.get('lod') === 'far') Object.defineProperty(ac, '_far', { get: () => true, set: () => {} });
     poseAircraft(); applyEnv(true);
+    window.HWDM.gl = gl; window.HWDM.more = more; window.HWDM.batch = () => (FE && ac.loaded ? FleetBatch.of(ac.m, R) : null);
     window.HWDM.info = ac.info; window.HWDM.error = ac.error;
     window.HWDM.itemProgs = () => { const c = {}; for (const it of ac.items(camera().pos)) c[it.prog] = (c[it.prog] || 0) + 1; return c; };
     window.__modelReady = true; hudText();

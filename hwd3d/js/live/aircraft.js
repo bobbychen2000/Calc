@@ -10,6 +10,7 @@
 //        the traffic body (main-gear contact; on the ground y = site.groundY, set by traffic.js), heading (deg true) ->
 //        fwd, pitch / roll (tr.disp.pitch / roll, rad; 0 when the engine gives none), gear, rotor / propeller / fan speed,
 //        flaps, control surfaces and light states, all driven from the drawn motion (below)
+//        (fleet types, js/aircraft/fleet.js: + the paint, drawn from the track's key and this browser's salt, js/aircraft/liveries.js)
 //   .get(key) -> drawable | null ;  .dimsOf(tr) -> the drawable's dims record ;  .modelNote(tr) -> text ;  .dispose()
 //   .drive(key) -> the drive state of a drawable { gear, gearUp, flaps, rotor, running, ctl, lights } (QA / video trace)
 // A track is drawn when disp.valid, inside the D6 window (tr.inView), not hidden (hangared) and its fade alpha > 0.02; the
@@ -34,6 +35,11 @@
 //    speed on the ground below 30 kt and to the run speed on a take-off / landing roll and in the air (PC-12: the pc12
 //    pivot's 1,700 rpm = 178 rad/s run, 110 rad/s idle; SF50 fan 100 / 120 rad/s - both idle values and the SF50 fan speed
 //    are not sourced); PC-12 blades feathered at rest, flat while running, in reverse (-15 deg) on a landing roll above 40 kt;
+//    Fleet types: the speeds of their entry in js/aircraft/fleet_index.js (handbook figures with their tags there); a jet's fan winds up with 1.8 s and down with 3 s, starts with 5 s and runs down with 4 s, and the
+//    starboard engine starts 20 s after the port one [inf: a picture rule, no maker's figure];
+//  - helicopters: the rotor runs at its type's speed (else 40 rad/s) whenever the aircraft is not parked, winding up with 6 s and down with 12 s; the drawable lets it run out to rest (js/aircraft/fleet.js);
+//  - ground spoilers (types with such a part): up from 0.4 s after the touchdown of a landing roll, in 1.2 s; in again over 3 s once the aircraft is below 40 kt or off the roll (js/aircraft/parts_kin.js spoilerAt);
+//    down in the air, on a take-off and on a touch-and-go; an aircraft first drawn on its landing roll starts with them up;
 //  - control surfaces (-1..1 commands, js/aircraft/kinematics.js signs): ailerons from the roll rate, elevator from the
 //    pitch rate, rudder from the turn rate (on the ground the nose-wheel steering angle, linked to the pedals; in the air a
 //    little with the aileron); rates smoothed over 0.4 s and capped at 0.35 / 0.35 / 0.6, then the drawable's own lag;
@@ -43,7 +49,8 @@
 import { GaAircraft } from '../aircraft/placeholder.js';
 import { dimsNote } from '../aircraft/ga_dims.js';
 import { aircraftLightStates } from '../env/aircraft_lights.js';
-import { MODELS, hasModel, createAircraft, withModelFrame } from '../aircraft/models.js';
+import { MODELS, hasModel, createAircraft, withModelFrame, fleetKey, fleetEntry } from '../aircraft/models.js';
+import { spoilerAt } from '../aircraft/parts_kin.js';
 
 const D2R = Math.PI / 180, KT = 1852 / 3600, FT = 0.3048;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -64,6 +71,17 @@ const POWER = {
     basis: 'run = the pc12 pivot rpm 1,700 (pc12/out/pc12_meta.json); idle 110 rad/s (~1,050 rpm), the blade angles and the reverse on the roll are inferred' },
   SF50: { idle: 100, run: 120, basis: 'fan speeds inferred (not sourced); above 60 rad/s the fan is drawn at a slow apparent angle (js/aircraft/detailed.js)' },
 };
+const RPM = Math.PI / 30;
+export const ROTOR_UP_S = 6, ROTOR_DOWN_S = 12, FAN = { up: 1.8, down: 3, start: 5, stop: 4, second: 20 };   // s: first-order time constants; the wait of the second engine
+/** Speeds of a type (rad/s): the table above, a fleet type's index entry, or the default. */
+export function powerOf(type) {
+  if (POWER[type]) return POWER[type]; const e = fleetEntry(type), p = e && e.power; if (!p) return { idle: 100, run: 150 };
+  return p.kind === 'prop' ? { idle: (p.rpm_idle || 900) * RPM, run: (p.rpm_run || 2400) * RPM, basis: 'js/aircraft/fleet_index.js power' } : { idle: 100, run: 120, fan: true, basis: 'fan speeds inferred: above 60 rad/s the fan is drawn as a disc or at a slow apparent angle' };
+}
+/** How fast the flaps move (deg/s) [inf: no maker's figure; the PC-12's viewer moves them at 11, js/aircraft/detailed.js FLAP_RATE]. */
+export const FLAP_RATE_OF = { GLF4: 2, E55P: 2 }, FLAP_RATE_SINGLE = 4;
+const flapRateOf = (type) => { const e = fleetEntry(type); return !e ? null : e.flapRate || (e.look && e.look.flapRate) || FLAP_RATE_OF[fleetKey(type)] || (e.livery === 'single' ? FLAP_RATE_SINGLE : null); };
+export const rotorSpeedOf = (type) => { const e = fleetEntry(type); return e && e.rotor && e.rotor.rpm ? e.rotor.rpm * RPM : 40; };   // (40 rad/s = 382 rpm; R44 II 400, 206B 394, EC145 383: tools/models/fleet/types/<type>/FACTS.md)
 const FLAP_FALLBACK = { PC12: [0, 15, 30, 40], SF50: [0, 15, 39] };   // the models' pivot settings (until the model has loaded)
 const LIGHTS_OFF = { nav: false, beacon: false, strobe: false, landing: false, taxi: false };
 
@@ -83,7 +101,7 @@ export class AircraftViews {
       const fresh = !v;
       if (!v) {
         const o = { id: tr.key, lodDist: this.quality === 'low' ? 4000 : 8000, shadowDist: this.quality === 'low' ? 1200 : 2500 };
-        v = hasModel(T.type) ? createAircraft(T, { ...o, R: this.scene.R }) : new GaAircraft(T, o);
+        v = hasModel(T.type) ? createAircraft(T, { ...o, R: this.scene.R, key: tr.key, masked: !!(tr.ident && tr.ident.masked) }) : new GaAircraft(T, o); if (flapRateOf(T.type)) v.flapRate = flapRateOf(T.type);
         this.map.set(tr.key, v); this.scene.add(v);
       }
       v.pos = [D.x, D.y, D.z]; v.alpha = Math.min(1, D.alpha);
@@ -108,14 +126,21 @@ export class AircraftViews {
       // power: running unless parked / hangared / silent at rest
       const running = moving || !(OFF_PHASE.has(tr.phase) || (tr.stale && !moving));
       S.running = running;
-      if (heli) v.rotor = (!D.ground || D.gs > 0.5 || ['heli_hover', 'heli_hover_taxi'].includes(tr.phase)) ? 40 : 0;   // ~380 rpm [inf]
-      else if (v.setFlaps) {
-        const P = POWER[T.type] || { idle: 100, run: 150 };
+      if (fresh && !running && v.park) v.park();
+      if (heli) {   // the rotor: ground speed = flight speed; first-order lag, the last turns are the drawable's
+        const tgt = running ? rotorSpeedOf(T.type) : 0; S.rotor = fresh ? tgt : S.rotor + (tgt - S.rotor) * (1 - Math.exp(-dt / (tgt > S.rotor ? ROTOR_UP_S : ROTOR_DOWN_S))); if (!running && S.rotor < 2) S.rotor = 0;
+        v.rotor = S.rotor; v.rotorOff = !running; if (v.setControls) { this.controls(S, D, T, dt, fresh); v.setControls({ roll: S.ctl.roll, pitch: S.ctl.pitch, yaw: S.ctl.yaw }, fresh); v.groundRef = gy; }
+      } else if (v.setFlaps) {
+        const P = powerOf(T.type);
         const fast = !D.ground || D.gs > 30 * KT || tr.phase === 'takeoff_roll';
         const tgt = running ? (fast ? P.run : P.idle) : 0;
-        S.rotor = fresh ? tgt : S.rotor + (tgt - S.rotor) * (1 - Math.exp(-dt / SPOOL_S));
+        const lag = (w) => (fresh ? tgt : w + (tgt - w) * (1 - Math.exp(-dt / (!P.fan ? SPOOL_S : tgt > w ? (w < 0.6 * P.idle ? FAN.start : FAN.up) : tgt > 0 ? FAN.down : FAN.stop))));
+        S.rotor = lag(S.rotor);
         if (!running && S.rotor < 0.5) S.rotor = 0;
         v.rotor = S.rotor;
+        if (P.fan) {   // two engines: port first, starboard 20 s later
+          S.tRun = running ? (fresh ? 1e3 : S.tRun + dt) : 0; S.rotor2 = running && S.tRun < FAN.second && !(D.gs > 0.5) ? S.rotor2 || 0 : lag(S.rotor2 || 0); if (!running && S.rotor2 < 0.5) S.rotor2 = 0; v.engines = [S.rotor, S.rotor2]; }
+        v.spoiler = this.spoilers(S, D, tr.phase, dt, fresh);
         // flaps
         const set = this.flapSet(T.type, v);
         S.flaps = this.flapRule(set, fresh ? null : S.flaps, D, agl, tr.phase, S, tr);
@@ -138,6 +163,13 @@ export class AircraftViews {
     let S = this.drv.get(key);
     if (!S && make) { S = { gear: 1, gearUp: false, tAir: 0, vsF: 0, tGear: 0, flaps: 0, rotor: 0, running: false, ctl: { roll: 0, pitch: 0, yaw: 0 }, rr: 0, pr: 0, yr: 0, last: null, lights: LIGHTS_OFF }; this.drv.set(key, S); }
     return S || null;
+  }
+  // ground spoilers 0..1 (see the header): a pure function of the moments of touchdown and stowing
+  spoilers(S, D, phase, dt, fresh) {
+    S.clk = (S.clk || 0) + dt; if (!D.ground || TO_GROUND.has(phase)) { S.tTd = S.tIn = null; return 0; }
+    if (phase === 'landing_roll' && D.gs > 40 * KT && S.tTd == null) S.tTd = fresh ? S.clk - 10 : S.clk;
+    if (S.tTd != null && S.tIn == null && (phase !== 'landing_roll' || D.gs < 40 * KT)) S.tIn = S.clk;
+    return spoilerAt(S.clk, S.tTd ?? null, S.tIn ?? null);
   }
   // true = gear up; hysteresis on the current state (see the header)
   gearRule(S, D, agl, phase, fresh) {
@@ -179,6 +211,7 @@ export class AircraftViews {
     const T = this.dimsOf(tr);
     if (T && hasModel(T.type)) { const v = this.map.get(tr.key);
       if (v && v.error) return 'Placeholder shown, the detailed model failed to load'; if (v && v.loaded === false) return 'Placeholder shown, detailed model still loading';   // (K7)
+      if (v && v.liveryText) { const k = fleetKey(T.type); return `Drawn with this project's ${k} model${k !== T.type ? ` (${k} model used for a ${T.type})` : ''}. Paint: generic design "${v.liveryText()}", chosen at random for this browser; it is not this aircraft's real paint [inferred]. ${T.cls === 'heli' ? 'Rotor and lights follow' : 'Gear, flaps, propeller and lights follow'} the drawn motion by rule [inferred].`; }
       return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, propeller and lights follow the drawn motion by rule [inferred]`; }
     return dimsNote(T);
   }

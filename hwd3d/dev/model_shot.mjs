@@ -6,13 +6,14 @@
 //                           [--look=studio]  (dev/model.html look=studio: the pc12 reference viewer's lighting, OD4)
 //                           [--palette=glb]  (dev/model.html palette=glb: the glb's colour factors as written, OD4 it. 2)
 //                           [--lod=near|far]  (dev/model.html lod=: one level of detail, OD5)
+//                           [--fleet=<dir>]  (a fleet type that is not in js/ yet: a directory under hwd3d/ with the packed pair and the fleet_index.js of pack/registry.mjs)   [--n=<count>]
 //                           [--paint=<material>:r,g,b]  (dev/model.html paint=: a linear colour experiment, OD4 it. 2)
 // A static server on 127.0.0.1 (first free port in 8800-8899) serves hwd3d/; Chromium (SwiftShader: no GPU here) loads
 // the viewer ONCE per model and every shot is posed with window.HWDM.set() (no reload), rendered by the page and read
 // back from the renderer's final framebuffer, then saved as JPEG at the highest quality that fits --max-kb.
 // Provenance (fix round 1 of Phase 3a): every image written into docs/phase3 gets its caption in docs/phase3/SOURCES.json
 // (pose, time, the model file's sha256, the OSM / NAIP notices of the HWD world), so a still of a superseded model build is
-// detectable (tools/models/test_models.mjs compares the recorded hash with the model file). A job may carry `desc`.
+// detectable (tools/models/test_models.mjs compares the recorded hash with the model file). A job may carry `desc`, and `frames` (pictures drawn before the one that is kept, 33 ms apart: 3; more for wheels and rotors).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,13 +40,13 @@ export const STANDARD = {
 // every job starts from BASE (set() merges parameters: anything a job does not name is reset here)
 // (doors: dev/model.js closes every door pivot the job does not name - review F7; lseed: the light-flash phase, null = the
 // viewer's fixed default, so the strobes / beacon of a docs still do not depend on a random phase - review F9)
-export const BASE = { eye: null, tgt: null, fov: null, gear: 1, flaps: 0, rpm: 0, rotor: null, bpitch: null, alt: 0, apitch: 0, aroll: 0, ctl: null, trim: null, doors: null, lights: null, at: 'ramp', hdg: 135, alpha: null, lseed: null };
+export const BASE = { eye: null, tgt: null, fov: null, gear: 1, flaps: 0, rpm: 0, rotor: null, bpitch: null, alt: 0, apitch: 0, aroll: 0, ctl: null, trim: null, doors: null, lights: null, at: 'ramp', hdg: 135, alpha: null, lseed: null, livery: null, level: null, spoiler: null, vel: null };
 const sets = opt('set', opt('jobs') ? '' : 'standard');
 const JOBS = sets === 'standard' ? { ...STANDARD } : Object.fromEntries(sets.split(',').filter(Boolean).map(n => [n, STANDARD[n] || { cam: n }]));
 if (opt('jobs')) Object.assign(JOBS, JSON.parse(fs.readFileSync(opt('jobs'), 'utf8')));
 
 // the model file this run renders (its hash goes into every caption)
-const MODEL_FILE = path.join(ROOT, 'js/aircraft/models', MODEL.toLowerCase() + '.glb');
+const FLEET = opt('fleet') ? path.resolve(ROOT, opt('fleet')) : path.join(ROOT, 'js/aircraft/models/fleet'), HERO = path.join(ROOT, 'js/aircraft/models', MODEL.toLowerCase() + '.glb'), MODEL_FILE = fs.existsSync(HERO) ? HERO : path.join(FLEET, MODEL.toLowerCase() + '.glb');
 const MODEL_SHA = fs.existsSync(MODEL_FILE) ? crypto.createHash('sha256').update(fs.readFileSync(MODEL_FILE)).digest('hex') : null;
 const NOTICE_WORLD = 'HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain.';
 const LICENCE = (world) => 'Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (' + (MODEL === 'PC12' ? 'blue paint reconstructed by the pc12 project from photographs of a real PC-12 PRO' : 'original paint') + '; no manufacturer logo, no registration: D1). ' +
@@ -100,7 +101,7 @@ try {
       model: MODEL, model_sha256: MODEL_SHA, rendered_utc: new Date().toISOString(), made_by: 'dev/model_shot.mjs --viewer=' + VIEWER, licence: LICENCE(worldV) } });
     await vctx.close(); await browser.close(); server.close(); process.exit(0);
   }
-  const qs = new URLSearchParams({ shot: '1', model: MODEL, scale: '1' }); if (opt('world')) qs.set('world', opt('world')); if (opt('t')) qs.set('t', opt('t')); if (opt('look')) qs.set('look', opt('look')); if (opt('palette')) qs.set('palette', opt('palette')); if (opt('paint')) qs.set('paint', opt('paint')); if (opt('lod')) qs.set('lod', opt('lod'));
+  const qs = new URLSearchParams({ shot: '1', model: MODEL, scale: '1' }); if (opt('world')) qs.set('world', opt('world')); if (opt('t')) qs.set('t', opt('t')); if (opt('look')) qs.set('look', opt('look')); if (opt('palette')) qs.set('palette', opt('palette')); if (opt('paint')) qs.set('paint', opt('paint')); if (opt('lod')) qs.set('lod', opt('lod')); if (opt('n')) qs.set('n', opt('n')); if (opt('fleet')) qs.set('fleet', '/' + path.relative(ROOT, FLEET) + '/');
   const PNG = opt('format') === 'png';
   const t0 = Date.now();
   await page.goto(`http://127.0.0.1:${port}/dev/model.html?${qs}`);
@@ -111,7 +112,7 @@ try {
   for (const [name, params] of Object.entries(JOBS)) {
     const t1 = Date.now();
     const st = await page.evaluate((p) => window.HWDM.set(p), { ...BASE, ...params });
-    let url = await page.evaluate((png) => window.HWDM.shot(png ? { n: 3, type: 'image/png' } : { n: 3, jq: 0.92 }), PNG);
+    let url = await page.evaluate(([png, n]) => window.HWDM.shot(png ? { n, type: 'image/png' } : { n, jq: 0.92 }), [PNG, +params.frames || 3]);
     let jq = 0.92; while (!PNG && Buffer.byteLength(url.split(',')[1], 'base64') > MAXKB * 1024 && jq > 0.4) { jq -= 0.06; url = await page.evaluate((j) => window.HWDM.reencode(j), jq); }
     const buf = Buffer.from(url.split(',')[1], 'base64'); const file = path.join(OUT, `${PREFIX}_${name}.${PNG ? 'png' : 'jpg'}`); fs.writeFileSync(file, buf);
     report.push({ name, file: path.relative(ROOT, file), kb: Math.round(buf.length / 1024), jpeg_q: Math.round(jq * 100) / 100, ms: Date.now() - t1, params, state: st, model_sha256: MODEL_SHA });

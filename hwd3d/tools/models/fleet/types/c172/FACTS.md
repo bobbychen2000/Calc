@@ -5,11 +5,11 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - How the tables of `params.py` that are tagged inf came about:
-  - *control lines of the body* and the side run of the windshield's lower edge (`lines`): readings of the levelled side view and the plan view of P1 in local files; fair curves through them; the curves sampled again at round stations.
-  - *outlines* (`drawn`: doors, side and rear windows, cowl joints, dorsal fin, rudder foot, fin, wheel fairings, inlets): constructions with few numbers, written out in `params.py`: straight sides (a place on a 5 mm lattice, a
-    slope in half degrees), corner radii, an arc, power laws. Both doors are the printed openings hung on the printed frames. The numbers were chosen, partly by a search, so that the construction lies on the side view of P1.
+  - *control lines of the body* (`lines`): readings of the levelled side view and the plan view of P1 in local files; fair curves through them; the curves sampled again at round stations.
+  - *outlines* (`drawn`: doors, side and rear windows, the windshield's lower edge, cowl joints, dorsal fin, rudder foot, fin, wheel fairings, inlets): constructions with few numbers, written out in `params.py`: straight sides (a place on a 5 mm lattice, a
+    slope in half degrees), corner radii, an arc, power laws, cubics between a few nodes with slopes. Both doors are the printed openings hung on the printed frames. The numbers were chosen, partly by a search, so that the construction lies on the side view of P1.
     Measured there (over the 4 mm width of the drawn line): doors, side and rear windows and cowl joints within 5 mm, fin and dorsal fin within 2 mm, rudder foot and wheel fairings within 10 mm, the windshield's edge at the door
-    post within 13 mm. No corner of an outline is a point read from the picture.
+    post within 13 mm; its lower edge is farther off, section 7. No corner of an outline is a point read from the picture.
   - *wing planform* (`wing_plan`): chords, breaks and place computed from printed figures (section 3); the moulded tip fills the rest of the printed span.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and pictures of P1 and rounded to 5 mm.
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)). Fitted to a picture, the tables carry its errors: section 7.
@@ -112,6 +112,7 @@ The card of the app says that the 172S is drawn.
 | Height 2.72 / 2.357 m | parked height; section 2 |
 | Tailplane, fore and aft: in the side view of P1 the model's leading and trailing edges lie on the drawn ones within 1 in; in its plan view both lie about 43 mm further aft than drawn, while the hinge line fits | the side view is followed. Foreshortening of the plan view explains about half of it [inf]: the two views contradict each other by the rest |
 | Cowl joint behind the nose bowl | a straight line leaning back downward (9 deg from the vertical), as in the side view |
+| Hull beside the windshield: a section of the model has one arch, the aeroplane a flat deck beside an arched pane, so the hull's shoulder and with it the lower edge of the glass stand too high there | a compromise [inf]: 16-29 mm above the drawn edge between x 1.51 and 1.60 m (27-54 mm before), 10 mm at 1.65, 3 mm from 1.70 aft. A search found shapes within 10 mm, but only with a dip of 7 cm in the deck ahead of the glass, which is worse to look at |
 | Height of the wing root over the cabin: two views of the type differ by 40 mm | the middle: the wing's upper side 1.89 m above the main-tyre contact at the root (level), dihedral as printed [inf] |
 
 ## 8. Privacy

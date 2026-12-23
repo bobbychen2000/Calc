@@ -205,126 +205,244 @@ def _lug(at, q, r):
     return Bag([(G.arm([at, q["P1"]], [[1.5 * r, 1.0 * r], [1.15 * r, 0.9 * r]], n=16), "gear_leg")])
 
 
+def _side_lug(at, q, r, a):
+    """The same for a brace beside the leg: an arm along the retraction axis that ends in a boss, `a` = unit vector from the brace to the leg."""
+    e = q["P1"] + 0.95 * r * a
+    return Bag([(G.arm([at, e], [[1.6 * r, 1.2 * r], [1.2 * r, 1.0 * r]], fore=(0, 0, 1.0), n=16), "gear_leg"), (G.rod(e - 0.25 * r * a, e + 0.55 * r * a, 1.45 * r), "gear_leg")])
+
+
 def _links_to_door(S, at, ys, xs, T, axis, back, r, t=0.012):
     """Rods with pads from the leg to its door.  `at` = points on the leg's line (gear down), ys = where each rod's pad lies on the folded door (m to port of the bearing), xs = its places fore and aft; the pads
     stand square on the inner face of the door, t = its thickness."""
     M, b = G.rotation_about(axis, np.radians(back), T), Bag()
     for p, y in zip(at, ys):
-        n = A([0.0, -float(S.z(y + 1e-3) - S.z(y - 1e-3)) / 2e-3, 1.0])
-        n = n / np.linalg.norm(n)                                                                              # out of the door, toward the leg
         for x in xs:
-            q, m = (M @ [x, y, float(S.z(y)), 1.0])[:3], M[:3, :3] @ n
+            n = -S.N([[x, y]])[0]                                                                              # out of the door, toward the leg
+            q, m = (M @ [x, y, float(S.z(x, y)), 1.0])[:3], M[:3, :3] @ n
             b.add(G.rod(p, q + (t + 0.010) * m, r), "steel").add(G.rod(q + (t - 0.002) * m, q + (t + 0.018) * m, 2.6 * r, n=20), "gear_leg")
     return b
 
 
-def _hangers(T, axis, span, walls, q, r_t, r_b):
-    """Fixed bearings in the well: stubs from the walls (`walls` = where they stand along the axis) to the ends of the leg's trunnion and of the brace's upper pin."""
+def _hangers(T, axis, span, walls, q, r_t, r_b, pins=None):
+    """Fixed bearings in the well: stubs from the walls (`walls` = where they stand along the axis) to the ends of the leg's trunnion, and from the walls `pins` (None: the same) to those of the brace's upper pin."""
     b, a = Bag(), A(axis, float)
     e = 1.05 * 1.7 * r_b + 0.002
     for w in walls:
-        s = np.sign(w)
-        b.add(G.rod(T + s * (span + 0.002) * a, T + w * a, 1.0 * r_t), "gear_bay")
-        if q:
-            k = q["P0"] @ a - T @ a
-            b.add(G.rod(q["P0"] + s * e * a, q["P0"] + (w - k) * a, 1.0 * r_b), "gear_bay")
+        b.add(G.rod(T + np.sign(w) * (span + 0.002) * a, T + w * a, 1.0 * r_t), "gear_bay")
+    for w in (walls if pins is None else pins) if q else ():
+        b.add(G.rod(q["P0"] + np.sign(w) * e * a, q["P0"] + (w - (q["P0"] - T) @ a) * a, 1.0 * r_b), "gear_bay")
     return b
 
 
 @part("on the ground under the retraction bearing; the gear is down, the belly door shut, starboard leg", "own sizes on lib/gear.py; skin, opening, doors, brace and well placed by the rules of parts/gear_fit.py")
 def gear_main(kind="oleo", height=2.30, d=1.10, w=0.40, rim=0.51, twin=0.72, axles=1, gap=1.45, squat=0.030, r=0.105, trail=0.0, retract=90.0, brace=True, brace_at=0.0, doors=True, well=True, skin=False, wing_gap=0.0,
-              belly_gap=0.0, style="slotted", holes=9, stroke=0.28, n=72):
-    """Main leg that folds inboard, with wheels, folding side brace, three doors and the well.
+              belly_gap=0.0, wing_top=(0.0, 0.0), dihedral=0.0, ramp=(0.0, 0.0), skin_file="", style="slotted", holes=9, stroke=0.28, n=72):
+    """Main leg that folds inboard, with wheels, a folding side brace beside it, three doors and the well.
       kind      oleo (straight strut, torque links) | trailing (trailing arm);  height = of the retraction bearing over the ground (m);  r = radius of the leg (m)
-      d, w, rim, twin, squat, style, holes   as `wheel`;  axles 1 | 2 | 3 with `gap` between them (a bogie);  trail = axle behind the bearing (m)
-      retract   degrees;  brace, doors, well 0 | 1;  brace_at = how far below the bearing the brace holds the leg (m; 0 = well below the skin);  stroke = visible chrome of the strut (m)
-      wing_gap, belly_gap   your aeroplane: how far the lower skin lies below the bearing, at the leg and under the folded wheels (m; 0 = as near as the leg and the wheels allow);  skin 1 = also that piece of skin
+      d, w, rim, twin, squat, style, holes   as `wheel`;  axles 1 | 2 | 3 with `gap` between them (a bogie)
+      trail     axle behind the bearing (m): an oleo leg then leans and its axis is square to it, so that it folds straight inboard and needs a narrow slot
+      retract   degrees; in a wing with dihedral 90 less the dihedral, so that the leg lies along the wing;  stroke = visible chrome of the strut (m)
+      brace, doors, well 0 | 1;  brace_at = how far below the bearing the brace holds the leg (m; 0 = well below the skin)
+      wing_gap, belly_gap   your lower skin: how far below the bearing at the leg and under the folded wheels (m; 0 = as near as the leg and the wheels allow);  skin 1 = also that piece of skin
+      wing_top  your upper skin: how far above the bearing at the leg; a second value: over the wheels (m; 0 = not known: nothing is checked against it, `fit` says what is needed)
+      dihedral  both skins of the wing rise outboard (deg);  ramp = where the lower skin leaves the wing and where it has reached belly_gap, two distances inboard of the leg (m; 0 = by itself)
+      skin_file instead of these five: JSON {"axes": "xfwd", "triangles": [x, y, z, ...]} of your own aeroplane round the leg (starboard, origin as this part's); opening and doors then lie on your skin exactly
       doors     one on the leg, held by four rods; one hinged at the outer edge of the opening, open while the gear is down; one under the wheels that opens only while the gear moves"""
-    T, c, s, deg = A([0.0, 0.0, height]), np.cos(np.radians(retract)), np.sin(np.radians(retract)), float(retract)
+    T, deg, slope = A([0.0, 0.0, height]), float(retract), np.tan(np.radians(dihedral))
     X = A([trail, 0.0, 0.5 * d - squat])
-    L, half = height - X[2], 0.5 * twin + 0.5 * w                                                              # half = the wheels' half width: their height when folded
-    t0, t1 = L - 0.5 * d, L + 0.5 * d                                                                          # nearest and farthest tread from the bearing
+    L = height - X[2]
+    lean = np.arctan2(trail, L) if kind == "oleo" else 0.0
+    ax, L = A([np.cos(lean), 0.0, np.sin(lean)]), L / np.cos(lean)                                             # the retraction axis, square to the leg
+    t0 = L - 0.5 * d                                                                                           # the tread nearest to the bearing
     axle_x = [trail + (i - 0.5 * (axles - 1)) * gap for i in range(int(axles))]
+    turned = lambda V, k=25, full=True: gear_fit.swing(V, T, ax, -deg, k if full else 2)                        # points in k positions from down to up
 
     # ---- the leg without its wheels
     kw = dict(axle_r=0.5 * r, brake_side=0, holes=0, bolts=0)
     k_wheels = lambda ins: len(G.wheel_set(X, d, w, rim, twin=twin, style="disc", n=16, axle_r=0.5 * r, brake_side=0, holes=0, bolts=0, axle_in=ins + 0.3 * r).meshes)
     inset, span = 0.0 if twin else 0.5 * w + 0.6 * r + 0.012, 1.7 * r
     knee = (trail - 0.52 * d, 0.0, X[2] + 0.36 * d) if kind == "trailing" else None
-    leg = _bare(G.main_leg(kind, T, X, d, w, rim, twin=twin, knee=knee, r=r, stroke_shown=stroke, style="disc", n=16, span=span, **kw), k_wheels(inset))
+    leg = _bare(G.main_leg(kind, T, X if knee else T - [0, 0, L], d, w, rim, twin=twin, knee=knee, r=r, stroke_shown=stroke, style="disc", n=16, span=span, **kw), k_wheels(inset))
+    leg = leg.moved(G.rotation_about((0, 1.0, 0), -lean, T)) if lean else leg
     if axles > 1:
         leg.take(truck(X, gap, int(axles), twin, 0.80 * r))
     foot = A([knee[0], -inset, knee[2]]) if knee else X - [0, inset, 0]
-    firm = 0.86 * (T[2] - foot[2]) if knee else L - stroke - 1.2 * r - 0.06                                    # things may be fastened to the leg down to here
-    line = lambda z_: T + (foot - T) * z_ / (T[2] - foot[2])                                                   # the leg's line, z_ metres below the bearing
+    down = np.linalg.norm(foot - T) if not knee else T[2] - foot[2]
+    firm = 0.86 * down if knee else L - stroke - 1.2 * r - 0.06                                                # things may be fastened to the leg down to here
+    line = lambda s: T + (foot - T) * s / down                                                                 # the leg's line, s metres from the bearing
 
     # ---- the skin: as low as the wheels need it inboard, as near to the bearing as the leg allows outboard of them
-    zy = lambda y, z_: (y * c + z_ * s, -y * s + z_ * c)                                                       # a point (y, z) of the leg, from the bearing, when it is up
-    D = float(belly_gap) or 0.075 - min(zy(y, -t)[1] for y in (-half, half) for t in (t0, t1))
-    t_in = np.hypot(t0, max(0.0, 0.5 * (twin - w)))                                                            # the tread nearest to the bearing cuts the skin's level here:
-    y_b = min(np.sqrt(max(t_in ** 2 - D * D, 0.01)), min(-zy(y, -t0)[0] for y in (-half, half))) - 0.045
-    up = np.vstack([G.rotation_about((1, 0, 0), np.radians(-deg), T)[:3, :3] @ (v - T) for v in [np.zeros(3) + T]] + [gear_fit.swing(gear_fit.verts(leg), T, (1, 0, 0), -deg, 2)[1] - T])
-    up = up[(up[:, 1] > -y_b)]
-    gap_ = float(wing_gap) or 1.4 * r + 0.055
-    level = lambda q: gear_fit.under(height - q, height - D, min(1.35 * q + 0.02, 0.6 * y_b), y_b, (min(axle_x) - 1.2 * d, max(axle_x) + 1.2 * d), (-t1 - half - 0.6, 3.0))
-    while not wing_gap and gap_ < D and (up[:, 2] + height - level(gap_).z(up[:, 1])).min() < 0.045:
-        gap_ += 0.01
-    S = level(gap_)
+    wheels = turned(np.vstack([_tyre_rings((x, y, X[2]), d, w, rim) for x in axle_x for y in ((-0.5 * twin, 0.5 * twin) if twin else (0.0,))]), 181)
+    D = float(belly_gap) or 0.075 + height - float(wheels[-1, :, 2].min())
+    xlim, ylim = (min(axle_x[0], 0.0) - 1.2 * d, max(axle_x[-1], 0.0) + 1.2 * d), (float(wheels[..., 1].min()) - 0.6, 3.0)
+    inside = lambda S: -float(wheels[wheels[..., 2] > S.z(wheels[..., 0], wheels[..., 1]), 1].max()) - 0.045       # the wheels stay inboard of this line while they are in the wing
+    y_b, upper = inside(gear_fit.under(height - D, height - D, 0.1, 0.2, xlim, ylim)), None
+    y1, y2 = (tuple(ramp) + (0.0, 0.0))[:2]
+    level = lambda q: gear_fit.under(height - q, height - D, y1 or min(1.35 * q + 0.02, 0.6 * y_b), y2 or max(y_b, y1 + 0.1), xlim, ylim, slope)
+    up = turned(gear_fit.points(leg), full=False)[1]
+    if skin_file:
+        S, upper = gear_fit.own_skin(skin_file, xlim, ylim)
+        y_b = inside(S)
+    else:
+        gap_, near = float(wing_gap) or 1.4 * r + 0.055, up[up[:, 1] > -y_b]
+        while not wing_gap and gap_ < D and (near[:, 2] - level(gap_).z(near[:, 0], near[:, 1])).min() < 0.045:
+            gap_ += 0.01
+        S = level(gap_)
+        y_b = inside(S) if y1 else y_b
+    i_ = np.arange(0.3 * y_b, y_b, 0.01)
+    y_w = y_b                                                                                                  # where the first wheel comes in
+    steep = i_[1:][(np.diff(S.z(*np.meshgrid(np.linspace(-3 * r, 3 * r, 13), -i_)), axis=0) < -0.012).any(1)]      # where the side of the belly fairing begins: that belongs to the wide opening, the slot ends before it
+    y_b = min(y_b, float(steep[0]) - 0.06) if len(steep) else y_b
+    near = up[up[:, 1] > -y_b]
+    low = float((near[:, 2] - S.z(near[:, 0], near[:, 1])).min())                                              # room between the folded leg and its door
+    gap_ = height - float(S.z(np.linspace(-1.5 * r, 1.5 * r, 7), 0.0).min())
+    tops = (tuple(wing_top) + (0.0, 0.0))[:2]
+    if any(tops):
+        z_ = [height + t if t else 99.0 for t in tops]
+        plane = lambda x, y, y_u=y1 or y_b: np.where(np.asarray(y) > -y_u, z_[0] + slope * np.asarray(y), z_[1])
+        mesh = upper
+        upper = plane if mesh is None else lambda x, y: np.minimum(plane(x, y), mesh(x, y))
 
-    # ---- brace, opening
+    # ---- the brace, beside the leg on its forward side
     r_b, q = 0.30 * r, None
     if brace:
         hold = float(brace_at) or min(max(0.42 * L, gap_ + 0.18 * L), firm)
-        q = gear_fit.folding_brace(T, foot, (0, -1.0, 0), (1, 0, 0), -deg, hold / ((T[2] - foot[2]) / np.linalg.norm(T - foot)), r + 1.3 * r_b + 0.008, 1.22 * r + 1.4 * r_b + 0.02)
-        leg.take(_lug(line(hold), q, r_b))
-    P = gear_fit.swing(gear_fit.verts(leg), T, (1, 0, 0), -deg).reshape(-1, 3)
-    P = P[P[:, 2] > S.z(P[:, 1]) - 0.02]                                                                       # what of the leg is ever inside the wing: the opening must be that wide
-    in_leg, in_bay = P[P[:, 1] > -y_b - 0.03, 0], P[P[:, 1] <= -y_b, 0]
-    xs = [q["P0"][0] - 2.4 * r_b, q["P0"][0] + 2.4 * r_b] if q else []
+        at, n_up = line(hold), A([-ax[2], 0.0, ax[0]])
+        side = (at - T) @ ax - (1.28 * r + 1.8 * r_b + 0.016)
+        place = lambda p: T + side * ax - [0, p[0], 0] + p[1] * n_up
+        flat = lambda f, dz: lambda i: (f(np.full(np.shape(i), side * ax[0]), -np.asarray(i, float)) + dz - height - side * ax[2]) / ax[0]      # a height of the wing in the plane of the brace
+        fits = lambda top: gear_fit.side_brace((T - at) @ n_up, -at[1], deg, r, r_b, y_b - 0.02, -side * ax[2] / ax[0], top, flat(S.z, 0.030))
+        q = fits(None) or fits(flat(upper, -0.012) if upper else lambda i: 9.0 + 0 * i)
+    if q:
+        q = dict(q, P0=place(q["P0"]), P1=place(q["P1"]), bend=(A([0, -q["bend"][0], 0]) + q["bend"][1] * n_up).tolist(), knee=A([place(k) for k in q["knee"]]))
+        leg.take(_side_lug(at, q, r_b, ax))
+
+    # ---- the opening
+    P = turned(gear_fit.points(leg), 91).reshape(-1, 3)
+    P = P[P[:, 2] > S.z(P[:, 0], P[:, 1]) - 0.02]                                                              # what of the leg is ever inside the wing: the opening must be that wide
+    in_leg, in_bay = P[P[:, 1] > -y_b - 0.004, 0], P[P[:, 1] <= -y_b, 0]
+    B = A([q["P0"], *q["knee"]]) if q else np.zeros((0, 3))
+    xs = [v for x in B[B[:, 2] > S.z(B[:, 0], B[:, 1]) - 2 * r_b, 0] for v in (x - 1.8 * r_b - 0.006, x + 1.8 * r_b + 0.006)]
     x0, x1 = min([in_leg.min(), *xs]) - 0.022, max([in_leg.max(), *xs]) + 0.022
-    b0, b1 = min(axle_x[0] - 0.5 * d - 0.06, in_bay.min() - 0.03, x0 - 0.05), max(axle_x[-1] + 0.5 * d + 0.06, in_bay.max() + 0.03, x1 + 0.05)
-    y_in = -max(-zy(y * np.cos(a) - t1 * np.sin(a), -y * np.sin(a) - t1 * np.cos(a))[0] for y in (-half, half) for a in np.radians(np.linspace(-deg, 0, 91))) - 0.05
-    r_o = 0.030
-    y_o = max(gap_, gap_ * np.tan(np.radians(0.5 * deg))) + 0.012 + r_o                                        # outside the corner of the door on the leg at every angle
+    in_wing = wheels[wheels[..., 2] > S.z(wheels[..., 0], wheels[..., 1]) - 0.02]
+    y_f = y_a = y_b
+    if y_w > y_b + 0.02:                                                                                       # the slot ends before the first wheel: beside it the opening goes only as far outboard as the wheels need there
+        y_f, y_a = (-float(in_wing[k, 1].max(initial=-y_w - 0.3)) - 0.045 for k in (in_wing[:, 0] < x0, in_wing[:, 0] > x1))
+        x0, x1 = min(x0, P[P[:, 1] > -y_f - 0.004, 0].min() - 0.022), max(x1, P[P[:, 1] > -y_a - 0.004, 0].max() + 0.022)
+    b0, b1 = min(in_wing[:, 0].min() - 0.06, in_bay.min() - 0.03, x0 - 0.05), max(in_wing[:, 0].max() + 0.06, in_bay.max() + 0.03, x1 + 0.05)
+    y_in = float(wheels[..., 1].min()) - 0.05
+    r_o, y_t = 0.030, -0.02 * d
+    m, (l0, l1) = 0.003, (x0, x1)
+    edge = np.zeros((0, 3))
+    if doors:                                                                                                  # the door on the leg on its way back down: outboard of the bearing it passes above the skin
+        u, v = np.meshgrid([x0 + m, x1 - m], np.linspace(max(-y_b, -3 * gap_), y_t - m, 40))
+        edge = np.vstack([[*q, float(S.z(*q)) + t] for q in zip(u.ravel(), v.ravel()) for t in (0.0, 0.022)])
+        edge = gear_fit.swing(edge, T, ax, deg, 91).reshape(-1, 3)
+        edge = edge[(edge[:, 1] > y_t - 0.5 * m) & (edge[:, 2] > S.z(edge[:, 0], edge[:, 1]) - 0.01)]
+        l0, l1 = min(x0, edge[:, 0].min() - 2 * m), max(x1, edge[:, 0].max() + 2 * m)                         # a leaning leg takes its door forward there: the hinged door is wider than the slot
+        l0, l1 = (min(l0, x0 - 0.015) if l0 < x0 - 0.004 else x0), (max(l1, x1 + 0.015) if l1 > x1 + 0.004 else x1)
+    y_o = max(gap_, gap_ * np.tan(np.radians(0.5 * deg)), edge[:, 1].max(initial=0.0)) + 0.012 + r_o           # outside the corner of the door on the leg at every angle
     r_c = float(np.clip(0.9 * min(x0 - b0, b1 - x1), 0.02, 0.14 * d))
-    T_shape = lambda m, yi, yb, yo: Outline.poly([(b0 + m, yi), (b1 - m, yi), (b1 - m, yb), (x1 - m, yb), (x1 - m, yo), (x0 + m, yo), (x0 + m, yb), (b0 + m, yb)], (r_c, r_c, r_c, 0.0, r_o, r_o, 0.0, r_c))
-    opening = T_shape(0.0, y_in, -y_b, y_o)
+    way = np.vstack([in_wing[:, :2], P[P[:, 1] <= -y_b, :2]])                                                  # where wheels and foot of the leg come through the skin
+    r_f, r_a = (_corner(way, x, -y, s, r_c, room - 0.02) for x, y, s, room in ((b0, y_f, -1, x0 - b0), (b1, y_a, 1, b1 - x1)))
+    P = [(b0, y_in, r_c), (b1, y_in, r_c), (b1, -y_a, r_a), *([(x1, -y_a, 0.03)] if y_a > y_b else []), (x1, -y_b, 0.0), *([(x1, y_t, 0.0), (l1, y_t, 0.0)] if l1 > x1 else []), (l1, y_o, r_o), (l0, y_o, r_o),
+         *([(l0, y_t, 0.0), (x0, y_t, 0.0)] if l0 < x0 else []), (x0, -y_b, 0.0), *([(x0, -y_f, 0.03)] if y_f > y_b else []), (b0, -y_f, r_f)]
+    opening = Outline.poly([p[:2] for p in P], [p[2] for p in P])
+    if skin_file:                                                                                              # a cove or the end of the wing inside the slot
+        u, v = np.meshgrid(np.arange(l0, l1 + 0.02, 0.02), np.linspace(-y_b, y_o, 40))
+        dz = np.abs(np.diff(S.z(u, v), axis=1))
+        j, i = np.unravel_index(dz.argmax(), dz.shape)
+        if dz[j, i] > 0.05:
+            raise ValueError(f"your lower skin has a step at {-u[j, i]:.2f} m ahead of the bearing, {-v[j, i]:.2f} m inboard of it; the leg needs a smooth skin from {-l1:.2f} to {-l0:.2f} m ahead: move the bearing "
+                             "(with trail= the axle may stay where it is), or a thinner leg")
 
     # ---- doors, 3 mm smaller than the opening all round
-    dl, m = [], 0.003
+    dl, on = [], lambda x, y: (x, y, float(S.z(x, y)))
     if doors:
-        y_t = -0.02 * d
-        rib = Outline.poly([(x0 + m, -y_b + m), (x1 - m, -y_b + m), (x1 - m, y_t - m), (x0 + m, y_t - m)], (0.004, 0.004, 0.012, 0.012))
-        leg.take(G.leg_door(S, rib, T, (1, 0, 0), -deg))
+        x_ = x1 - m - 0.018 * ax[2]                                                                            # a leaning leg moves its door aft while the thickness of the door leaves the opening
+        rib = Outline.poly([(x0 + m, -y_b + m), (x_, -y_b + m), (x_, y_t - m), (x0 + m, y_t - m)], (0.004, 0.004, 0.012, 0.012))
+        leg.take(G.leg_door(S, rib, T, ax, -deg))
         zs = [min(max(f * y_b, gap_ + 0.10 * f * L), firm) for f in (0.42, 0.80)]
-        xm, xh = 0.5 * (x0 + x1), 0.27 * (x1 - x0)
-        leg.take(_links_to_door(S, [line(z_) for z_ in zs], [max(-z_, -y_b + 0.05) for z_ in zs], (xm - xh, xm + xh), T, (1, 0, 0), deg, max(0.14 * r, 0.006)))
-        belly = Outline.poly([(b0 + m, y_in + m), (b1 - m, y_in + m), (b1 - m, -y_b - m), (b0 + m, -y_b - m)], r_c)
-        dl = [G.gear_door("main_R", S, belly, ((b0 + 0.1, y_in, height - D), (b1 - 0.1, y_in, height - D)), open=-86.0, seq="transit")]
-        lid, reach = Outline.poly([(x0 + m, y_t + m), (x1 - m, y_t + m), (x1 - m, y_o - m), (x0 + m, y_o - m)], (0.0, 0.0, r_o, r_o)), y_o - y_t
-        way = gear_fit.swing(gear_fit.verts(leg), T, (1, 0, 0), -deg, 13).reshape(-1, 3)
-        lean = gear_fit.lean(way, (y_o, height - gap_), reach)
-        dl.append(G.gear_door("trunnion_R", S, lid, ((x0 + 0.04, y_o, height - gap_), (x1 - 0.04, y_o, height - gap_)), open=90.0 + lean, seq="down", rest=1.0))
-    out = G.retract_leg("gear_main_R", T, (1, 0, 0), -deg, leg, doors=dl, braces=[_brace_parts("main_R", "gear_main_R", q, (1, 0, 0), r_b)] if q else [])
+        pads = [turned(line(z_)[None], full=False)[1, 0] for z_ in zs]                                         # where these points of the leg lie when it is up
+        leg.take(_links_to_door(S, [line(z_) for z_ in zs], [max(p[1], -y_b + 0.05) for p in pads], (pads[0][0] - 0.8 * r, pads[0][0] + 0.8 * r), T, ax, deg, max(0.14 * r, 0.006)))
+        tongue = [(x1 - m, -y_a - m), (x1 - m, -y_b - m)][y_a <= y_b:] + [(x0 + m, -y_b - m), (x0 + m, -y_f - m)][:2 - (y_f <= y_b)] if y_a > y_b or y_f > y_b else []
+        belly = [(b0 + m, y_in + m), (b1 - m, y_in + m), (b1 - m, -y_a - m), *tongue, (b0 + m, -y_f - m)]
+        belly = Outline.poly(belly, (r_c, r_c, r_a, *[0.0] * len(tongue), r_f))
+        dl = [G.gear_door("main_R", S, belly, (on(b0 + 0.1, y_in), on(b1 - 0.1, y_in)), open=-86.0, seq="transit")]
+        k = m if (l0, l1) == (x0, x1) else 2 * m                                                               # where it is wider than the slot it has a piece of skin beside it there
+        lid, reach = Outline.poly([(l0 + m, y_t + k), (l1 - m, y_t + k), (l1 - m, y_o - m), (l0 + m, y_o - m)], (0.0, 0.0, r_o, r_o)), y_o - y_t
+        way = turned(gear_fit.verts(leg), 13).reshape(-1, 3)
+        past = gear_fit.lean(way, (y_o, on(0.5 * (l0 + l1), y_o)[2]), reach)
+        dl.append(G.gear_door("trunnion_R", S, lid, (on(l0 + 0.04, y_o), on(l1 - 0.04, y_o)), open=90.0 + past, seq="down", rest=1.0))
+    out = G.retract_leg("gear_main_R", T, ax, -deg, leg, doors=dl, braces=[_brace_parts("main_R", "gear_main_R", q, ax, r_b)] if q else [])
     for i, x in enumerate(axle_x):
         out += wheel_nodes((x, 0, X[2]), d, w, rim, squat, twin, True, style, holes, 10, ground=0.0, n=n, axle_r=0.5 * r, parent="gear_main_R", tag=f"_{i + 1}" if axles > 1 else "")
-    hangers = _hangers(T, (1, 0, 0), max(span, 0.86 * span + 0.014), (x0 + 0.001, x1 - 0.001), q, 0.80 * r, r_b)
-    return out + _housing(out, S, opening, well, skin, "Wheel well", hangers, lug=1.6 * r)
+    out[0].info.update(leg_room=low, no_brace=bool(brace and not q), upper=upper)
+    way_up = turned(foot[None], full=False)[1, 0] - T                                                          # along the folded leg
+    hangers = _hangers(T, ax, max(span, 0.86 * span + 0.014), ((l0 + 0.001) / ax[0], (l1 - 0.001) / ax[0]), q, 0.55 * r, r_b, pins=((x0 + 0.001) / ax[0],))
+    return out + _housing(out, S, opening, well, skin, "Wheel well", hangers, lug=1.6 * r, slot=(x0, x1, y_b, float(way_up[2] / way_up[1])))
 
 
-def _housing(out, S, opening, well, skin, name, hangers, lug):
-    """The well and the skin of a folding leg whose parts are `out`; its roof lies 35 mm (and a 30 mm frame) over the highest point of the travel.  Leaves with the leg: the skin for
-    gear_fit.faults(), the outline of the opening and the heights for the note.  -> [Part] or []"""
-    top = max(float(p.V[:, 2].max()) for g in np.linspace(1.0, 0.0, 17) for q in gltf.posed(out, {"gear": g}) if not q.id.startswith("gear_door") for p, _ in q.meshes)
+def _corner(way, x, y, s, least, most, clear=0.028):
+    """Largest radius for the outboard corner (x, y) of an opening, s = 1 aft, -1 forward, that leaves the points `way` (n, 2) `clear` metres: a round tyre does not need the corner, and there the wing may end already."""
+    for q in np.arange(most, least, -0.01):
+        d = way - [x - s * q, y - q]
+        if (np.linalg.norm(d[(s * d[:, 0] > 0) & (d[:, 1] > 0)], axis=1) <= q - clear).all():
+            return float(q)
+    return least
+
+
+def _tyre_rings(c, d, w, rim, n=72):
+    """Points of a tyre's outside about the axle c (the crown of lib.gear.tyre): what must fit into a well."""
+    s = A([-1.0, -0.93, -0.8, -0.5, 0.0, 0.5, 0.8, 0.93, 1.0])
+    rm = 0.5 * rim + 0.46 * 0.5 * (d - rim)
+    R, t = rm + (0.5 * d - rm) * (1 - np.abs(s) ** 2.9) ** (1 / 2.35), np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return A(c) + np.stack([np.outer(np.cos(t), R), np.tile(0.5 * w * s, (n, 1)), np.outer(np.sin(t), R)], -1).reshape(-1, 3)
+
+
+def _housing(out, S, opening, well, skin, name, hangers, lug, slot=None):
+    """The well and the skin of a folding leg whose parts are `out`.  Its roof lies 35 mm (and a 30 mm frame) over the highest point of the travel.  slot = (x0, x1, y_b, rise): a leg that folds across a wing: a low roof,
+    18 mm over what lies between x0 and x1 and rising outboard with the folded leg (`rise` metres a metre), a high one over the wheels; both stay 6 mm under the caller's upper skin if the pieces do.  Leaves with the
+    leg: the skins for gear_fit.faults(), the outline of the opening and the heights for the note.  -> [Part] or []"""
+    base = {p.id: (gear_fit.points if p.id == out[0].id else gear_fit.verts)(p) for p in out if p.meshes and not p.id.startswith("gear_door")}
+    P = np.vstack([base[i] @ M[:3, :3].T + M[:3, 3] for g in np.linspace(1.0, 0.0, 61 if slot else 17) for i, M in gltf.pose(out, {"gear": g}).items() if i in base])
+    H, upper, frame = out[0].pivot["origin"][2], out[0].info.get("upper"), 0.030
+    ring = gear_fit._ring(opening.pts)
+    if slot:
+        x0, x1, y_b, rise = slot
+        h, i = P[:, 2] - rise * P[:, 1], -P[:, 1]
+        need = float(h[i <= y_b].max())                                                                        # height of the low roof over the bearing's line
+        far = i[(h > need + 0.006) & (i > y_b)]
+        y_r = max(y_b, float(far.min()) - 0.030) if len(far) else y_b
+        y_r = y_b if y_r < y_b + 0.03 else y_r
+        bay, z0, z1 = float(P[i >= y_r, 2].max()), need + 0.018, 0.0
+        z1 = bay + 0.035 + frame
+        if upper is not None:                                                                                  # as high as the skin lets it, but over the pieces in any case
+            u = ring[ring[:, 1] > -y_b + 1e-3, 0]
+            u, v = np.meshgrid(np.linspace(u.min(), u.max(), 9), np.linspace(-y_r, opening.hi[1], 40))
+            top, q = upper(u, v), P[i <= y_r]
+            line = lambda k: float((q[:, 2] - k * q[:, 1]).max())                                              # height at y = 0 of the lowest roof of slope k over the pieces
+            rise = min((rise + e for e in np.linspace(0.0, 0.08, 17)), key=lambda k: round(max(float((line(k) + k * v - top).max()), -0.024), 4))      # steeper than the leg where the wing is thin inboard
+            need = line(rise)
+            z0 = max(min(need + 0.018, float((top - rise * v).min()) - 0.006), need + 0.004)
+            u, v = np.meshgrid(np.linspace(opening.lo[0], opening.hi[0], 25), np.linspace(opening.lo[1], -y_r - 1e-6, 40))
+            z1 = max(min(z1, float(upper(u, v).min()) - 0.006), bay + 0.004)
+            frame = min(frame, z1 - bay - 0.010)
+        roof = gear_fit.Roof(S, ring, x0, x1, y_b, y_r, (z0, rise), max(z1, z0 - rise * y_r))
+        roof = roof.over(P, upper) if y_r > y_b else roof
+        fit = dict(slot_needs=need + 0.018 - H, bay_needs=bay + 0.035 - H, bay_from=y_r, slot_roof_up=[roof.slot(opening.hi[1]), roof.slot(-y_r)], well_top_up=roof.high,
+                   upper_skin="warnings hold everything against it" if upper is not None else "not given, not checked: give wing_top or skin_file")
+    else:
+        roof = float(P[:, 2].max()) + 0.035 + frame
+        fit = dict(well_top_up=roof)
     m = gear_fit.sheet(S, opening)
-    H = out[0].pivot["origin"][2]
-    P = opening.pts[np.linalg.norm(opening.pts - np.roll(opening.pts, 1, 0), axis=1) > 1e-6]
-    out[0].info.update(skin=m.V[m.F], lug=lug, opening=S.P(P), fit=dict(bearing_up=H, wing_gap=H - float(S.P(P)[:, 2].max()), belly_gap=H - float(S.P(P)[:, 2].min()), well_top_up=top + 0.065))
+    Q = gear_fit.along(ring, S)
+    out[0].info.update(skin=m.V[m.F], lug=lug, plan=(S, ring, roof), opening=Q, fit=dict(bearing_up=H, wing_gap=H - float(S.z(0.0, 0.0)), belly_gap=H - float(Q[:, 2].min()), **fit))
     if not (well or skin):
         return []
     b = own("well", name)
     if well:
-        b.take(gear_fit.well(S, opening, top + 0.065), hangers)
+        b.take(gear_fit.well(S, opening, roof, frame=frame), hangers)
     if skin:
         b.add(m, "livery_side")
     return [b]
@@ -515,6 +633,11 @@ def warnings(name, parts, steps=9):
                 break
     if name in ("gear_main", "gear_nose"):
         out += [text for text, _ in gear_fit.faults(parts, steps)] if steps else []
+        leg = next(p for p in parts if "skin" in p.info).info
+        if leg.get("no_brace"):
+            out.append("no folding brace was found that stays clear of the leg, its door and your upper skin: it is left out (brace_at = another place on the leg, r = a thinner leg, wing_top)")
+        if leg.get("leg_room", 1.0) < 0.024:
+            out.append(f"the folded leg has {1000 * leg['leg_room']:.0f} mm over your lower skin, its door needs 24: a larger wing_gap, a thinner leg or another folding angle")
         q = gltf.posed(parts, {"gear": 0.0})
         z = min(float(m.V[:, 2].min()) for p in q if p.id.startswith("wheel") for m, _ in p.meshes)
         skin = float(next(p for p in parts if "skin" in p.info).info["skin"][..., 2].min())

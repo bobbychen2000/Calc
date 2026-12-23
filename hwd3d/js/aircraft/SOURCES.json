@@ -1,4 +1,10 @@
 {
+ "fleet_index.js": {
+  "url": null,
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "made_by": "hwd3d/tools/models/fleet/pack/registry.mjs --install, from the metas of js/aircraft/models/fleet/ (their own SOURCES.json there)",
+  "note": "The fleet's aircraft models: file, hash, printed dimensions, turning parts and paint zones per type; facts with their sources in tools/models/fleet/types/<type>/FACTS.md; no per-aircraft data."
+ },
  "ga_acd.js": {
   "url": "https://www.faa.gov/airports/engineering/aircraft_char_database",
   "licence": "FAA Aircraft Characteristics Data, October 2024 (modified 2025-01-03): U.S. Government work, public domain",

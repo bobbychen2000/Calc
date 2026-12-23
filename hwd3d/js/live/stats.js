@@ -70,7 +70,7 @@ export function hwdStats(events, now, windowMs = 3600e3, towerOf = (e) => e.towe
   // FAA operations count: a touch-and-go / stop-and-go / low approach is two operations (a landing and a take-off) [inf: the
   // FAA's counting convention is not re-read here; the sheet labels it "movements"]
   const tot = Object.values(ends).reduce((m, r) => (m.dep += r.takeoff, m.arr += r.landing, m.tg += r.touch_and_go + r.stop_and_go, m.lp += r.go_around + r.low_pass, m), { dep: 0, arr: 0, tg: 0, lp: 0 });
-  return { ends, tot, heli, after, tg, runups, circuitMedianS: median(circuits), nCircuits: circuits.length, since, windowMs, now, recent: recent.slice(-14).reverse() };
+  return { ends, tot, heli, after, tg, runups, circuitMedianS: median(circuits), nCircuits: circuits.length, since, windowMs, now, recent: recent.sort((a, b) => a.t - b.t).slice(-14).reverse() };   // (events are found out of order: newest first by their own time)
 }
 /** one line for the panel: "28L ↑4 ↓3 T&G 6 · heli 2 (last 34 min)" */
 export function statsLine(S) {
@@ -97,7 +97,7 @@ export function statsHtml(S, o = {}) {
   const recent = S.recent.length ? `<ul class="evl">${S.recent.map(e => { const id = o.idOf ? o.idOf(e.key) : null; const nm = o.nameOf ? o.nameOf(e.key) : null;
     return `<li${id != null ? ` data-id="${id}"` : ''}><span class="mono">${esc(clock(e.t))}</span> <span class="k-${/landing|touch_down/.test(e.kind) ? 'arr' : /takeoff|lift_off/.test(e.kind) ? 'dep' : 'ga'}">${esc(KIND_TXT[e.kind] || e.kind)}</span> <b>${esc(nm || (e.cls ? e.cls.replace('_', ' ') : 'aircraft'))}</b> <span class="dim">${esc(e.rwy || '')}</span>${e.src === 'inf' ? ' <span class="inf" title="inferred across a gap in the data">inf</span>' : ''}${towerOf(e) === 'closed' ? ' <span class="dim">tower closed</span>' : ''}</li>`; }).join('')}</ul>` : '';
   return `<h3>Airfield</h3>
-<p class="dim small">Detected from each aircraft's own motion (rules calibrated on the Phase 1 recording), last ${mins || 0} min${S.since ? ` · watching since ${esc(clock(S.since))}` : ''}. This page only knows what it has seen since it opened.${o.delayS != null ? ` The scene runs <b class="mono">${o.delayS.toFixed(0)} s</b> behind ${o.mode === 'live' ? 'real time' : 'the recording head'}.` : ''}</p>
+<p class="dim small">Detected from each aircraft's own motion (rules calibrated on a week of recordings), last ${mins || 0} min${S.since ? ` · watching since ${esc(clock(S.since))}` : ''}. This page only knows what it has seen since it opened.${o.delayS != null ? ` The scene runs <b class="mono">${o.delayS.toFixed(0)} s</b> behind ${o.mode === 'live' ? 'real time' : 'the newest report, so that a gap lies between two reports'}.` : ''}</p>
 <h4>In view now</h4>${pc || '<p class="dim">—</p>'}
 <h4>Runway movements</h4>${tbl}
 <p class="small">Touch-and-goes: <b class="mono">${S.tg}</b>${S.circuitMedianS != null ? ` · circuit (median) <b class="mono">${Math.round(S.circuitMedianS)} s</b> <span class="dim">(${S.nCircuits})</span>` : ''} · run-ups <b class="mono">${S.runups}</b></p>

@@ -325,6 +325,19 @@ def ramp(line, into, r, start, n=9):
             *((m[0] + s * float(r) * math.sin(w), m[1] - s * float(r) * math.cos(w)) for w in arc))
 
 
+def fair(*nodes, step=0.1):
+    """Open fair curve through a few design nodes (x, value, slope in degrees), a cubic between two of them, x rising: a crown or keel line from some six numbers instead of a table of readings.
+    Two pieces that meet at a corner (a windshield base) are two calls.  -> ((x, value), ...) about `step` apart, the nodes included"""
+    out = []
+    for (x0, a, p), (x1, b, q) in zip(nodes[:-1], nodes[1:]):
+        h, m0, m1 = float(x1) - float(x0), math.tan(math.radians(float(p))), math.tan(math.radians(float(q)))
+        n = max(1, int(round(h / step)))
+        for i in range(n):
+            t = i / n
+            out.append((x0 + t * h, (2 * t ** 3 - 3 * t * t + 1) * a + (t ** 3 - 2 * t * t + t) * h * m0 + (3 * t * t - 2 * t ** 3) * b + (t ** 3 - t * t) * h * m1))
+    return (*((float(x), float(v)) for x, v in out), (float(nodes[-1][0]), float(nodes[-1][1])))
+
+
 def wing_from_print(mac, taper, y_break, y_tip, tip=0.0):
     """Root chord of a wing with a constant centre part out to y_break and a straight taper to y_tip (both sides alike) whose mean aerodynamic chord is `mac`: taper = tip chord / root chord; tip = extra
     span of the moulded tip at the tip chord.  -> (root chord, tip chord, area of both sides)"""

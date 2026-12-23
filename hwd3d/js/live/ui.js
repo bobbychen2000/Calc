@@ -18,6 +18,13 @@
 //  - the compact status line in the panel = the traffic counts by phase group (stats.js phaseCounts), always visible;
 //  - views: Overview, Tower, Green Ramp, West Hangars, 28L Final (+ settings, about);
 //  - the ATC sheet is the D2 link-out (atc.js); there is no audio-delay slider and no per-feed highlight.
+// Phase 6 (docs/phase6_page.md section 4), the published page on a phone:
+//  - the card opens small (name, phase, one line of numbers, the camera buttons) with a Details button; while it is open the view buttons make room, and
+//    covered() tells the app how much of the canvas the bars and sheets cover, so the followed aircraft is aimed at the part that is left;
+//  - labels do not take touches on a touch screen (a finger that lands on one turns the view as anywhere else); the app asks labelAt(x, y) on a tap;
+//  - nothing under a finger is redrawn while it is down (the lists are rewritten every second: a tap on a row could end on another element);
+//  - setNote: the small line for what is still loading or did not load; opts.typeOnly / opts.modes: the search text of a type-only recording and the
+//    choice between the recorded hour and one instant of it.
 // Dropped: SFO's gate / stand rows vs SFO's flight plan, routes, airline headlines and lessor rules, flysfo / FlightAware
 // deep links (they would turn a track into a lookup of a private aircraft), the hex in the card.
 import { phaseLabel, category, listed } from './traffic.js';
@@ -37,21 +44,23 @@ export const VIEW_NAMES = [['overview', 'Overview'], ['tower', 'Tower'], ['green
 // provenance names (fix round 1): registration / type / operator of a record are the aggregator's DATABASE values, not broadcast
 const SRC_NAME = { adsb: 'broadcast', adsb_db: 'aggregator database (adsb.lol / adsb.fi)', mictronics: 'Mictronics database', icao_address: 'derived from the ICAO address (US block) - inferred', faa_acd: 'FAA ACD', inf: 'inferred' };
 // why a masked aircraft shows type only: only 'd1' means it is flagged LADD / PIA
-const maskHead = (I) => I.maskWhy === 'd1' ? 'Identity withheld · LADD / PIA' : 'Identity not shown · type-only feed';
-const maskReg = (I) => I.maskWhy === 'd1' ? 'withheld (LADD / PIA: type only)' : 'not shown (this feed / recording shows every aircraft by type only)';
+const maskHead = (I) => I.maskWhy === 'd1' ? 'Identity withheld · LADD / PIA' : 'Shown by type only';
+const maskReg = (I) => I.maskWhy === 'd1' ? 'withheld (LADD / PIA: type only)' : 'not shown';
 const PARK_KIND = { tiedown: 'tie-down', tie_down: 'tie-down', ramp: 'ramp spot', hangar_apron: 'hangar apron', helipad: 'helipad', hangar: 'hangar', door: 'hangar door', unspotted: 'no mapped spot' };
 const inf = (t) => `<span class="inf" title="${esc(t || 'inferred')}">inf</span>`;
 
 export class UI {
   constructor(root, opts) {
     this.root = root; this.o = opts; // {onSelect(id, fly), onView(name), onFollow(mode), onSetting(k, v), showOthers(), idOf(key), trackOf(id), onAtcOpen(), onStatsOpen(), altCtx()}
+    this.cardFull = false; this.hold = 0; this.boxes = [];
     this.tab = 'all'; this.q = ''; this.sel = null; this.labels = new Map(); this.showLabels = true; this.sheet = 'peek'; this.towerOpen = null;
     this.build();
   }
   build() {
-    const R = this.root;
+    const R = this.root; const first = document.getElementById('boot'); if (first) first.remove();   // the published page's first screen
     R.insertAdjacentHTML('beforeend', `
 <div id="labels" aria-hidden="true"></div>
+<div id="note" role="status" hidden></div>
 <header id="top">
   <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span><b>HWD</b> Live 3D</span></div>
   <button id="status" class="pill" title="Data feed status"><i class="dot"></i><span class="txt">Starting…</span></button>
@@ -67,16 +76,18 @@ export class UI {
   <button id="grab" aria-label="Expand list"><i></i></button>
   <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, n]) => `<button data-tab="${k}" class="t-${k}">${n} <b></b></button>`).join('')}</div>
   <button id="statsbtn" class="statsbtn" title="Traffic in view by phase and runway movements detected from the aircraft's own motion · tap for the airfield statistics"><span id="phaseline" class="rwystats mono"></span><span id="rwystats" class="rwystats mono"></span></button>
-  <div class="search"><input id="search" type="search" placeholder="Registration, callsign, type, operator, spot" autocomplete="off" spellcheck="false"></div>
+  <div class="search"><input id="search" type="search" placeholder="${this.o.typeOnly ? 'Type, phase or parking spot' : 'Registration, callsign, type, operator, spot'}" autocomplete="off" spellcheck="false"></div>
   <div id="list" role="list"></div>
 </aside>
 <section id="card" hidden></section>
 <div id="settings" class="pop" hidden>
-  <h3>Settings</h3>
+  <button class="x" aria-label="Close">×</button><h3>Settings</h3>
+  ${this.o.modes ? `<label>Recording <select data-set="mode">${this.o.modes.list.map(([k, n]) => `<option value="${k}"${k === this.o.modes.now ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
+  ${this.o.jump ? `<label>Go to <select data-set="jump"><option value="">time of the recording</option>${this.o.jump.list.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>` : ''}
   <label>Lighting <select data-set="light"><option value="real">Scene time</option><option value="dawn">Dawn</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
   <label class="chk"><input type="checkbox" data-set="labels" checked> Show labels</label>
   <label class="chk"><input type="checkbox" data-set="others" checked> Show overflights (not HWD traffic)</label>
-  <button data-set="clearParked" class="ghost">Forget remembered parked aircraft</button>
+  ${this.o.remembers === false ? '' : '<button data-set="clearParked" class="ghost">Forget remembered parked aircraft</button>'}
 </div>
 <div id="about" class="pop wide sheet" hidden></div>
 <div id="rstats" class="pop wide sheet" hidden></div>
@@ -84,7 +95,7 @@ export class UI {
 <footer id="attrib"></footer>
 <div id="loading"><div class="lbox"><div class="brand big"><b>HWD</b> Live 3D</div><div class="bar"><i></i></div><div class="msg">Loading…</div></div></div>
 `);
-    this.el = { status: $('#status'), clock: $('#clock'), list: $('#list'), card: $('#card'), panel: $('#panel'), labels: $('#labels'), search: $('#search'), settings: $('#settings'), about: $('#about'), attrib: $('#attrib'), loading: $('#loading'), rstats: $('#rstats'), atc: $('#atc'), phase: $('#phaseline'), rws: $('#rwystats') };
+    this.el = { status: $('#status'), clock: $('#clock'), list: $('#list'), card: $('#card'), panel: $('#panel'), labels: $('#labels'), search: $('#search'), settings: $('#settings'), about: $('#about'), attrib: $('#attrib'), note: $('#note'), loading: $('#loading'), rstats: $('#rstats'), atc: $('#atc'), phase: $('#phaseline'), rws: $('#rwystats') };
     this.pops = [this.el.settings, this.el.about, this.el.rstats, this.el.atc];
     R.querySelectorAll('#panel .tabs button').forEach(b => b.addEventListener('click', () => { this.tab = b.dataset.tab; this.renderList(true); if (this.sheet === 'peek') this.setSheet('open'); }));
     this.el.search.addEventListener('input', () => { this.q = this.el.search.value.trim().toLowerCase(); if (this.q && this.tab !== 'all') this.tab = 'all'; this.renderList(true); });
@@ -99,6 +110,11 @@ export class UI {
     $('#btn-atc').addEventListener('click', () => { this.toggle(this.el.atc); if (!this.el.atc.hidden && this.o.onAtcOpen) this.o.onAtcOpen(); });
     // (fix round 2: the two status lines are ONE button - one 44-px touch target on phones instead of two of 19-21 px)
     for (const b of [$('#statsbtn')]) b.addEventListener('click', () => { this.toggle(this.el.rstats); if (!this.el.rstats.hidden && this.o.onStatsOpen) this.o.onStatsOpen(); });
+    this.el.settings.querySelector('button.x').addEventListener('click', () => { this.el.settings.hidden = true; });
+    // what is under a finger is not rewritten until shortly after it is lifted
+    R.addEventListener('pointerdown', e => { if (e.target.closest('#panel,#card,.pop')) this.hold = performance.now() + 4000; }, true);
+    for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => { if (this.hold) this.hold = performance.now() + 80; }, true);
+    for (const e of [this.el.list, this.el.rstats, this.el.atc]) e.addEventListener('scroll', () => { this.hold = Math.max(this.hold, performance.now() + 350); }, { passive: true });   // (nor while it glides)
     for (const P of [this.el.rstats, this.el.atc, this.el.about]) P.addEventListener('click', e => {
       const h = e.target.closest('[data-id]'); if (h) { this.o.onSelect(+h.dataset.id, true); if (window.innerWidth < 760) P.hidden = true; return; }
       if (e.target.closest('button.x')) P.hidden = true;
@@ -108,7 +124,9 @@ export class UI {
     document.addEventListener('pointerdown', e => { for (const p of this.pops) if (!p.hidden && !p.contains(e.target) && !e.target.closest('#btn-settings,#btn-about,#status,#btn-atc,#statsbtn')) p.hidden = true; });
     this.el.card.addEventListener('click', e => {
       const b = e.target.closest('button[data-act]'); if (!b) return;
-      const a = b.dataset.act; if (a === 'close') this.o.onSelect(null); else this.o.onFollow(a);
+      const a = b.dataset.act; if (a === 'close') this.o.onSelect(null);
+      else if (a === 'more') { this.cardFull = !this.cardFull; this.el.card.classList.toggle('mini', !this.cardFull); b.textContent = this.cardFull ? 'Less' : 'Details'; b.setAttribute('aria-expanded', this.cardFull); this.el.card.scrollTop = 0; }
+      else this.o.onFollow(a);
     });
   }
   // phaseLabel with the tower suffix corrected to the DATA clock (fork map I3: P3 keys tower status off the engine
@@ -125,7 +143,21 @@ export class UI {
   ph(tr, now) { let s = phaseLabel(tr, now); if (this.towerOpen === true) s = s.replace(' · tower closed (CTAF)', ''); return s; }
   toggle(p) { const show = p.hidden; for (const q of this.pops) q.hidden = true; p.hidden = !show; }
   statsOpen() { return !this.el.rstats.hidden; }
-  setSheetHtml(P, html) { const h = '<button class="x" aria-label="Close">×</button>' + html; if (P._h !== h) { const st = P.scrollTop; P.innerHTML = h; P.scrollTop = st; P._h = h; } }
+  held() { return this.hold > performance.now(); }
+  /** px of the canvas covered by the bars at its top and by the card or a sheet at its bottom (phones; 0 elsewhere) */
+  covered() {
+    if (!this.phone()) return (this.cov = { top: 0, bottom: 0 });
+    const H = this.root.clientHeight, vis = (e) => e && !e.hidden && e.offsetParent !== null && e.getBoundingClientRect(); let top = 0, bottom = 0, r;
+    for (const e of [$('#top'), $('#views'), this.el.attrib, this.el.note]) if ((r = vis(e)) && r.height && r.top < H / 2) top = Math.max(top, r.bottom);
+    for (const e of [this.el.card, this.el.panel, this.el.about, this.el.rstats, this.el.atc]) if ((r = vis(e)) && r.height && r.top < H) bottom = Math.max(bottom, H - r.top);
+    return (this.cov = { top, bottom });
+  }
+  phone() { return window.innerWidth <= 760; }
+  /** the label under a point of the canvas (CSS px), or null: labels take no touches themselves */
+  labelAt(x, y) { const b = this.showLabels && this.boxes.find(q => x >= q.b[0] - 6 && x <= q.b[2] + 6 && y >= q.b[1] - 6 && y <= q.b[3] + 10); return b ? b.id : null; }
+  /** one line about what is still loading (kind 'load') or did not load ('warn'); null = nothing to say */
+  setNote(text, kind = 'load') { const n = this.el.note, k = text ? kind + text : ''; if (n._k === k) return; n._k = k; n.hidden = !text; n.className = kind; n.textContent = text || ''; clearTimeout(this._noteT); if (text && kind === 'warn') this._noteT = setTimeout(() => { n.hidden = true; }, 20000); }
+  setSheetHtml(P, html) { if (P._h != null && this.held()) return; const h = '<button class="x" aria-label="Close">×</button>' + html; if (P._h !== h) { const st = P.scrollTop; P.innerHTML = h; P.scrollTop = st; P._h = h; } }
   setStatsSheet(html) { this.setSheetHtml(this.el.rstats, html); }
   atcOpen() { return !this.el.atc.hidden; }
   /** ATC pill + sheet: tower state at the scene time t (ms, data clock) */
@@ -134,7 +166,7 @@ export class UI {
     const tn = b.querySelector('.tn'); if (tn.textContent !== T.chip) tn.textContent = T.chip; b.title = T.label ? T.label + ' · LiveATC.net link' : 'ATC';
     if (this.atcOpen()) this.setSheetHtml(this.el.atc, atcHtml({ t, mode }));
   }
-  setSheet(s) { this.sheet = s; this.el.panel.className = s; }
+  setSheet(s) { this.sheet = s; this.el.panel.className = s; document.body.classList.toggle('list-open', s === 'open'); $('#grab').setAttribute('aria-label', s === 'open' ? 'Close the list' : 'Open the list'); }
   progress(frac, msg) { const L = this.el.loading; if (!L) return; L.querySelector('.bar i').style.width = Math.round(frac * 100) + '%'; if (msg) L.querySelector('.msg').textContent = msg; }
   ready() { const L = this.el.loading; if (!L) return; L.classList.add('done'); setTimeout(() => L.remove(), 700); this.el.loading = null; }
   fail(msg) { const L = this.el.loading; if (L) { L.querySelector('.msg').innerHTML = msg; L.classList.add('err'); return; }
@@ -184,7 +216,7 @@ export class UI {
     return out;
   }
   renderList(force, tracks = this._tracks) {
-    if (!tracks) return; this._tracks = tracks;
+    if (!tracks) return; this._tracks = tracks; if (!force && this.held()) return;
     const counts = { air: 0, ground: 0, heli: 0, over: 0, all: 0 };
     for (const tr of tracks) { if (!this.shown(tr) || !tr.ident) continue; const t = TAB_OF[category(tr)]; if (!t) continue; counts[t]++; if (t !== 'over' || this.o.showOthers()) counts.all++; }
     this.root.querySelectorAll('#panel .tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === this.tab); const bb = b.querySelector('b'); const v = String(counts[b.dataset.tab]); if (bb.textContent !== v) bb.textContent = v; });
@@ -194,10 +226,10 @@ export class UI {
       const I = tr.ident, D = tr.disp, id = this.o.idOf(tr.key);
       const alt = altShort(this.altFor(tr));                   // ft MSL at the display time (legend above the rows)
       const spd = tr.stale ? '' : D.gs > 1 ? `${fmtInt(D.gs / KT)} kt` : '';
-      const sub = I.masked ? (I.typeName || 'type only') : [I.reg && I.reg !== I.label ? I.reg : null, I.operator, I.typeName].filter(Boolean).join(' · ');
+      const sub = I.masked ? (I.typeName || (I.icaoType ? '' : 'type not reported')) : [I.reg && I.reg !== I.label ? I.reg : null, I.operator, I.typeName].filter(Boolean).join(' · ');
       const ph = this.ph(tr, now);
       return `<div class="row c-${cat}${this.sel === tr.key ? ' sel' : ''}${tr.stale ? ' stale' : ''}${tr.info && tr.info.emergency ? ' emg' : ''}" data-id="${id}" role="listitem">
-  <div class="l1"><b>${esc(I.label)}</b><span class="ty mono">${esc(I.icaoType || '····')}</span>${I.masked ? `<span class="d1" title="${I.maskWhy === 'd1' ? 'LADD / PIA: type only' : 'type-only feed'}">type only</span>` : ''}<span class="ph">${esc(ph)}${isInf(tr) ? ' ' + inf('phase or spot inferred') : ''}</span></div>
+  <div class="l1"><b>${esc(I.label)}</b>${I.icaoType && I.icaoType === I.label ? '' : `<span class="ty mono">${esc(I.icaoType || '····')}</span>`}${I.masked && !(this.o.typeOnly && I.maskWhy !== 'd1') ? `<span class="d1" title="${I.maskWhy === 'd1' ? 'LADD / PIA: type only' : 'type-only feed'}">type only</span>` : ''}<span class="ph">${esc(ph)}${isInf(tr) ? ' ' + inf('phase or spot inferred') : ''}</span></div>
   <div class="l2"><span class="rt">${esc(sub)}</span><span class="nums mono">${esc([alt, spd].filter(Boolean).join('  '))}</span></div></div>`;
     }).join('') : `<div class="empty">${this.q ? 'No matches.' : { air: 'No HWD traffic in the air right now.', ground: 'No aircraft on the ground yet.', heli: 'No helicopters right now.', over: 'No overflights right now.', all: 'No traffic yet.' }[this.tab]}</div>`;
     // the altitude legend (m7): the rows print '1,450 ft'; what that number is and how it was made, marked inferred
@@ -210,9 +242,11 @@ export class UI {
 
   // ------------------------------------------------------------ detail card (D1: the identity rows come from tr.ident only)
   // extra: {modelNote, follow, tScene (data clock ms, for the tower state), parkLabel, ageS, srcText}
-  renderCard(tr, extra = {}) {
+  renderCard(tr, extra = {}, force = false) {
     const C = this.el.card;
     if (!tr) { C.hidden = true; this.sel = null; document.body.classList.remove('has-card'); return; }
+    if (this.sel === tr.key && !C.hidden && this.held() && !force) return;
+    if (this.sel !== tr.key) this.cardFull = false;
     this.sel = tr.key; C.hidden = false; document.body.classList.add('has-card');
     const I = tr.ident || {}, D = tr.disp, P = tr.phaseInfo || {}, cat = category(tr), now = Date.now();
     const head = I.masked ? maskHead(I) : I.operator ? esc(I.operator) + (I.opSrc && I.opSrc !== 'adsb' ? ` <span class="dim">· ${esc(SRC_NAME[I.opSrc] || I.opSrc)}</span>` : '') : ({ hwd_air: 'HWD traffic', hwd_ground: 'HWD traffic', heli: 'Helicopter', overflight: 'Overflight', unknown: 'Not yet classified', vehicle: 'Ground vehicle' }[cat] || '');
@@ -222,14 +256,16 @@ export class UI {
     // altitude MSL + height above the field from the same rounded value; the method on the data line, marked inf (m7)
     const AC = this.o.altCtx ? this.o.altCtx() : null, AR = this.altFor(tr), AT = AR ? altCard(AR) : null, AM = AR ? altMethod(AR, AC) : null;
     const vs = D.vs && !D.ground && !tr.stale ? D.vs / FT * 60 : null;
-    C.className = 'c-' + cat;
-    C.innerHTML = `
-<div class="ch"><div class="al">${head}</div><button data-act="close" class="x" aria-label="Close">×</button></div>
+    C.className = 'c-' + cat + (this.cardFull ? '' : ' mini');
+    // the line of numbers of the small card (phones)
+    const sum = [AT ? AT.msl : D.ground || tr.stale ? 'on the ground' : null, tr.stale ? null : fmtInt(D.gs / KT) + ' kt', P.rwy ? 'runway ' + P.rwy : null].filter(Boolean).join(' · ');
+    const html = `
+<div class="al">${head}</div>
 <div class="fl"><b>${esc(I.label || 'Aircraft')}</b>${!I.masked && I.callsign && I.callsign !== I.label ? `<span class="mono dim">${esc(I.callsign)}</span>` : ''}</div>
 <div class="ty">${esc(I.typeName || (I.icaoType ? '' : 'Type not reported'))}${I.icaoType ? ` <span class="mono dim">${esc(I.icaoType)}</span>` : ''}</div>
-<div class="ph c-${cat}">${esc(this.ph(tr, now))}${P.src === 'inf' ? ' ' + inf(P.rule || 'inferred phase') : ''}</div>
+<div class="ph c-${cat}">${esc(this.ph(tr, now))}${P.src === 'inf' ? ' ' + inf(P.rule || 'inferred phase') : ''}</div><div class="sum mono">${esc(sum)}</div>
 <dl>
-  <dt>Registration</dt><dd class="mono">${I.masked ? `<span class="dim">${maskReg(I)}</span>` : I.reg ? esc(I.reg) + (I.regSrc ? ` <span class="dim small">${esc(SRC_NAME[I.regSrc] || I.regSrc)}</span>` : '') + (I.regSrc === 'icao_address' ? ' ' + inf('N-number derived from the ICAO address; not checked against the registry') : '') : '—'}</dd>
+  <dt>Registration</dt><dd${I.masked ? '' : ' class="mono"'}>${I.masked ? `<span class="dim">${maskReg(I)}</span>` : I.reg ? esc(I.reg) + (I.regSrc ? ` <span class="dim small">${esc(SRC_NAME[I.regSrc] || I.regSrc)}</span>` : '') + (I.regSrc === 'icao_address' ? ' ' + inf('N-number derived from the ICAO address; not checked against the registry') : '') : '—'}</dd>
   ${!I.masked && I.callsign && I.callsign === I.label && I.reg && I.reg !== I.callsign ? `<dt>Callsign</dt><dd class="mono">${esc(I.callsign)}</dd>` : ''}
   <dt>Operator</dt><dd>${I.masked ? `<span class="dim">${I.maskWhy === 'd1' ? 'withheld' : 'not shown'}</span>` : I.operator ? esc(I.operator) : '<span class="dim">not known</span>'}</dd>
   ${park ? `<dt>Parking</dt><dd>${park}</dd>` : ''}
@@ -240,13 +276,17 @@ export class UI {
   <dt>Tower</dt><dd>${T.open == null ? '—' : T.open ? 'Open <span class="dim">(07:00–21:00)</span>' : 'Closed · <span class="mono">CTAF 120.2</span>'}</dd>
   <dt>Data</dt><dd>${tr.stale ? 'last signal ' + ago(extra.staleMs) : extra.ageS == null ? '—' : `position <b class="mono">${extra.ageS < 10 ? extra.ageS.toFixed(1) : Math.round(extra.ageS)} s</b> old`}${extra.srcText ? ` <span class="dim">· ${esc(extra.srcText)}</span>` : ''}${AM ? `<br><span class="dim small altm" title="${esc(AM.title)}">altitude: ${esc(AM.text)}</span> ${inf(AM.title)}` : ''}</dd>
 </dl>
-${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}
-<div class="acts"><button data-act="follow" class="${extra.follow === 'follow' ? 'on' : ''}">Follow</button><button data-act="chase" class="${extra.follow === 'chase' ? 'on' : ''}">Chase</button><button data-act="free">Free camera</button></div>`;
+${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}`;
+    // the buttons are made once (a finger or a pointer may be on its way to one); only the text above them is rewritten
+    if (!this._cb) { C.innerHTML = '<button data-act="close" class="x" aria-label="Close">×</button><div class="cb"></div><div class="acts"><button data-act="follow">Follow</button><button data-act="chase">Chase</button><button data-act="free">Free<span class="wide"> camera</span></button><button data-act="more"></button></div>'; this._cb = C.querySelector('.cb'); }
+    if (C._h !== html) { const st = C.scrollTop; this._cb.innerHTML = html; C.scrollTop = st; C._h = html; }
+    for (const b of C.querySelectorAll('.acts button')) { const a = b.dataset.act; if (a === 'more') { b.textContent = this.cardFull ? 'Less' : 'Details'; b.setAttribute('aria-expanded', this.cardFull); } else { b.classList.toggle('on', extra.follow === a); b.setAttribute('aria-pressed', extra.follow === a); } }
   }
 
   // ------------------------------------------------------------ 3D labels
   updateLabels(items, W, H) { // items: [{id, x, y, depth, cat, text, sub, sel, stale}]
     const L = this.labels, seen = new Set();
+    this.boxes = [];
     if (!this.showLabels) { for (const [, e] of L) e.style.display = 'none'; return; }
     items.sort((a, b) => (b.sel - a.sel) || (a.depth - b.depth));
     const boxes = []; let shown = 0; const cap = W < 500 ? 24 : 60;
@@ -254,13 +294,14 @@ ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}
       let e = L.get(it.id);
       if (!e) { e = document.createElement('div'); e.dataset.id = it.id; e.innerHTML = '<b></b><span></span>'; this.el.labels.appendChild(e); L.set(it.id, e); }
       seen.add(it.id);
-      const w = it.sub ? 92 : 56, h = it.sub ? 30 : 18;
+      const w = Math.max(44, 16 + String(it.text || '').length * 8.2, it.sub ? 16 + it.sub.length * 6.4 : 0), h = it.sub ? 30 : 18;   // (by the text: a long phase ran off the phone's screen)
       // clamped into the viewport (fix round 1: labels at the screen edge were cut off on the phone)
       if (it.x > -60 && it.x < W + 60) it.x = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, it.x));
       const box = [it.x - w / 2, it.y - h - 14, it.x + w / 2, it.y - 14];
       const clash = !it.sel && (shown > cap || boxes.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3]));
-      if (clash || it.x < -60 || it.y < -60 || it.x > W + 60 || it.y > H + 60) { e.style.display = 'none'; continue; }
-      boxes.push(box); shown++;
+      const under = !it.sel && this.cov && it.y - 14 < this.cov.top;   // half of a label showed between the buttons at the top of a phone
+      if (clash || under || it.x < -60 || it.y < -60 || it.x > W + 60 || it.y > H + 60) { e.style.display = 'none'; continue; }
+      boxes.push(box); this.boxes.push({ id: it.id, b: box }); shown++;
       const cls = 'lbl c-' + it.cat + (it.sel ? ' sel' : '') + (it.stale ? ' stale' : '') + (it.sub ? '' : ' mini');
       if (e.className !== cls) e.className = cls;
       if (e._t !== it.text) { e.firstChild.textContent = it.text; e._t = it.text; }

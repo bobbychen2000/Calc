@@ -237,7 +237,7 @@ def _bowl(body, bowl, spinner_r, spinner_x, zh, front_line=None):
 
 
 def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinner_r=0.0, spinner_x=None, split_z=None, x_back=None, flaps=(), fasteners=True, spinner_z=None, lamps=(),
-            lip=0.014, step=0.035, around=152, fastener_pitch=0.11, material="livery_side", engine=True, back_line=None, front_line=None):
+            lip=0.014, step=0.035, around=152, fastener_pitch=0.11, material="livery_side", engine=True, back_line=None, front_line=None, screens=()):
     """Cowl of a piston single: `body` is a Body with an 'open' front end (the front face of the cowl); this function makes the skin of its first part, from the front to x_back (None = the whole body).
     Give the caller's fuselage skin the rest: body.skin(x0=x_back, around=the same).  The front is closed by a lofted nose bowl: the first `bowl` metres of the body are replaced by a round-over
     onto the front face, with a round gap of spinner_r at the spinner back plate spinner_x (None: the body's front end), centred at height spinner_z (None: the widest line there).
@@ -247,9 +247,10 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
       exhaust   [dict(p=(x, y, z), d=(dx, dy, dz), r=, L=[, cut=])] stubs, through an oval cut-out
       louvres   [dict(x=, z=, side=, n=, size=(L, H), pitch=)] stamped louvres; flaps = [(x0, x1, y0, y1[, deg])] cooling exits at the belly: the panel stands open by deg (12), hinged in front
       lamps     [dict(y=, z=, r=[, kind=, src=])] landing or taxi lamps behind round windows in the bowl
-      split_z   height of the upper / lower cowl joint (seam and fastener row), x_back = station of the rear edge (seam)
+      split_z   height of the upper / lower cowl joint (seam and fastener row), a number or [(x, z), ...] where it slopes; x_back = station of the rear edge (seam)
       back_line [(x, z)] the rear edge of the cowl in side view where it is not a straight cut at x_back (a stepped firewall joint), z rising or falling all the way: the seam and its fasteners follow it
       front_line   the same for the joint of the nose bowl, every point of it ahead of the end of the bowl (body.x0 + bowl): the seam then runs on the bowl, a smooth shape with no edge at its end
+      screens      [Outline in front view (y, z)] screened air openings in the skin behind the bowl, on the part of it that looks forward (an induction inlet low in a raked chin): recess, dark floor, bars
     -> [Part cowling (livery_side), Part exhaust] (the second only with exhaust stubs)"""
     x1 = body.x1 if x_back is None else float(x_back)
     zh = float(body.z_mw(body.x0 + bowl)) if spinner_z is None else float(spinner_z)
@@ -269,6 +270,8 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
         o = Outline.rrect(0.5 * (q[0] + q[1]), 0.5 * (q[2] + q[3]), 0.5 * (q[1] - q[0]), 0.5 * (q[3] - q[2]), 0.012)
         zm = float(body.z_mw(q[0]))
         ops.append(Opening(f"flap{i}", body.metric(lambda P, o=o, zm=zm: np.where(P[:, 2] < zm, o.sdf(P[:, 0], P[:, 1]), 1.0)), 0.015))
+    for i, o in enumerate(screens):
+        ops.append(Opening(f"screen{i}", body.metric(lambda P, o=o: np.where((P[:, 0] < xj + 0.45 * (x1 - xj)) & (P[:, 2] < zh), o.sdf(P[:, 1], P[:, 2]), 1.0)), 0.010))
     pcs = body.skin(ops, step=step, around=around, x0=xj, x1=x1)
     out.add(Mesh(pcs["skin"].V, pcs["skin"].F, pcs["skin"].N), material)
     for i, _ in enumerate(exhaust):
@@ -288,6 +291,24 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
         M = rotation_about((0, 1, 0), np.radians(q[4] if len(q) > 4 else 12.0), h.V[j])
         for g, mt in ((Mesh(h.V, h.F, h.N), material), (rim(h, 0.004), material), (body.finish(Mesh(h.V, h.F, h.N, h.UV), -0.004).flipped(), "gear_bay")):
             out.add(Mesh(g.V, g.F, g.N).transformed(M), mt)
+    def screen(h, o, r):
+        """Lip, recess and bars of a screened opening whose cut-out piece is h."""
+        l_, du, ring = _hole_lip(h, r, (1.0, 0, 0), 0.020)
+        out.add(l_, material).add(du, "black").add(fan(ring, (-1, 0, 0)), "black")
+        fit = np.linalg.lstsq(np.c_[np.ones(len(ring)), ring[:, 1:]], ring[:, 0], rcond=None)[0]             # the bars lie in the plane of the recess
+        at = lambda y, z: A(fit @ [1.0, y, z] - 0.0035, y, z)
+        (y0, z0), (y1, z1) = o.lo, o.hi
+        ny, nz = max(4, int(round((y1 - y0) / 0.014))), max(3, int(round((z1 - z0) / 0.014)))
+        for k in range(1, ny):
+            y = y0 + (y1 - y0) * k / ny
+            out.add(rod(at(y, z0 + 0.003), at(y, z1 - 0.003), 0.0010, edge=0, n=6), "steel_dark")
+        for k in range(1, nz):
+            z = z0 + (z1 - z0) * k / nz
+            out.add(rod(at(y0 + 0.003, z) - [0.002, 0, 0], at(y1 - 0.003, z) - [0.002, 0, 0], 0.0010, edge=0, n=6), "steel_dark")
+    for i, o in enumerate(screens):
+        if pcs.get(f"screen{i}") is None:
+            raise ValueError(f"cowling: the screen round y {o.mid[0]:.3f}, z {o.mid[1]:.3f} lies off the skin behind the nose bowl")
+        screen(pcs[f"screen{i}"], o, 0.004)
     # ---- bowl with its inlets and lamps
     holes = [("inlet", o, lip, o.sdf) for o in inlets]
     if chin and not chin.get("x"):
@@ -315,18 +336,7 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
         if h is None or h.UV[:, 0].min() < 0.005:
             raise ValueError(f"cowling: the {kind} round y {o.mid[0]:.3f}, z {o.mid[1]:.3f} " + ("lies off the nose bowl" if h is None else "reaches the rear edge of the nose bowl: make `bowl` deeper"))
         if kind == "screen":
-            l_, du, ring = _hole_lip(h, r, (1.0, 0, 0), 0.020)
-            out.add(l_, material).add(du, "black").add(fan(ring, (-1, 0, 0)), "black")
-            fit = np.linalg.lstsq(np.c_[np.ones(len(ring)), ring[:, 1:]], ring[:, 0], rcond=None)[0]         # the bars lie in the plane of the recess
-            at = lambda y, z: A(fit @ [1.0, y, z] - 0.0035, y, z)
-            (y0, z0), (y1, z1) = o.lo, o.hi
-            ny, nz = max(4, int(round((y1 - y0) / 0.014))), max(3, int(round((z1 - z0) / 0.014)))
-            for k in range(1, ny):
-                y = y0 + (y1 - y0) * k / ny
-                out.add(rod(at(y, z0 + 0.003), at(y, z1 - 0.003), 0.0010, edge=0, n=6), "steel_dark")
-            for k in range(1, nz):
-                z = z0 + (z1 - z0) * k / nz
-                out.add(rod(at(y0 + 0.003, z) - [0.002, 0, 0], at(y1 - 0.003, z) - [0.002, 0, 0], 0.0010, edge=0, n=6), "steel_dark")
+            screen(h, o, r)
             continue
         l_, du, ring = _hole_lip(h, r, (1.0, 0, 0), 0.13, 0.04)
         out.add(l_, material).add(du, "inlet_dark").add(fan(ring, (-1, 0, 0)), "inlet_dark")
@@ -436,6 +446,8 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
         return np.stack([np.clip(Q[k - 1] + w * (Q[k] - Q[k - 1]), 0.0, 1.0), tt], 1)
     out.take(seam(body, ring(xj + 0.002)) if front_line is None else seam(S, front(0.0)), seam(body, rear(0.002)) if x1 < body.x1 - 1e-6 else None)
     fp, fn = [], []
+    level = split_z is None or np.ndim(split_z) == 0
+    zs = (lambda x: np.full(np.shape(x), split_z)) if level else (lambda x: np.interp(x, *A(split_z).T))
     if split_z is not None:
         xs = np.linspace(xj + (0.004 if front_line is None else -0.0005), x1 - 0.002, 60)               # (a stepped joint: the line on the bowl ends exactly here)
         if front_line is not None:                                                                  # ahead of the end of the bowl the joint runs on the bowl
@@ -443,16 +455,17 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
                 fr = front(0.0)
                 q0, tt = np.linspace(0, 1, 40), np.linspace(0.02, 0.48, 200)
                 tt = tt if sg > 0 else 1 - tt
-                Z = np.stack([S.P(np.stack([np.full(200, v), tt], 1))[:, 2] for v in q0])
-                t_ = np.array([np.interp(split_z, *(lambda o: (Z[i][o], tt[o]))(np.argsort(Z[i]))) for i in range(40)])
+                Q = np.stack([S.P(np.stack([np.full(200, v), tt], 1)) for v in q0])
+                Z = Q[..., 2] if level else Q[..., 2] - zs(Q[..., 0])
+                t_ = np.array([np.interp(split_z if level else 0.0, *(lambda o: (Z[i][o], tt[o]))(np.argsort(Z[i]))) for i in range(40)])
                 k = q0 <= np.interp(t_, fr[:, 1], fr[:, 0])
                 if k.sum() > 2:
                     out.take(seam(S, np.stack([q0[k], t_[k]], 1)))
         for sg in (-1, 1):
-            out.take(seam(body, np.stack([xs, body.t_of(xs, np.full(60, split_z), sg)], 1)))
+            out.take(seam(body, np.stack([xs, body.t_of(xs, zs(xs), sg)], 1)))
             k = max(2, int((x1 - xj) / fastener_pitch))
             xf_ = xj + (np.arange(k) + 0.5) * (x1 - xj) / k
-            P, N = body.on_side(xf_, np.full(k, split_z + 0.016), sg)
+            P, N = body.on_side(xf_, zs(xf_) + 0.016, sg)
             fp.append(P)
             fn.append(N)
     if fasteners:
@@ -460,14 +473,14 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
             tt = np.linspace(0, 1, max(8, int(2 * np.pi * float(body.half_w(x1)) / (1.4 * fastener_pitch))) + 1)[:-1]
             uv = np.stack([np.full(len(tt), x1 - 0.018), tt], 1) if back_line is None else rear(0.018)[np.round(tt * 720).astype(int)]
             P, N = body.surf.P(uv), body.surf.N(uv)
-            up = np.ones(len(P), bool) if back_line is None or split_z is None else P[:, 2] > split_z + 0.03          # a stepped joint: the fasteners hold the upper half only
+            up = np.ones(len(P), bool) if back_line is None or split_z is None else P[:, 2] > zs(P[:, 0]) + 0.03          # a stepped joint: the fasteners hold the upper half only
             fp.append(P[up])
             fn.append(N[up])
         if front_line is None:
             uv, F_ = np.stack([np.full(12, xj + 0.018), (np.arange(12) + 0.5) / 12], 1), body.surf
         else:
             uv, F_ = front(0.018)[np.round((np.arange(12) + 0.5) / 12 * 720).astype(int)], S
-            uv = uv[S.P(uv)[:, 2] > split_z + 0.03] if split_z is not None else uv
+            uv = uv[S.P(uv)[:, 2] > zs(S.P(uv)[:, 0]) + 0.03] if split_z is not None else uv
         fp.append(F_.P(uv))
         fn.append(F_.N(uv))
     if fp and fasteners:

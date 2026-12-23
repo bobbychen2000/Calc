@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
-import { G, GLB, HWD, BASE, BUILD, PACKED, SHIPPED, FLEET, LEVELS, MESHOPT, MODELS, args, opt, flag, words, sha, rel, json as readJson, say, stem, meshopt, splitLevels, modelOf } from './common.mjs';
+import { G, GLB, HWD, BASE, BUILD, PACKED, SHIPPED, FLEET, LEVELS, MESHOPT, MODELS, args, opt, flag, words, sha, rel, json as readJson, say, stem, meshopt, splitLevels, modelOf, tailPoint } from './common.mjs';
 import { readSource, buildLevels } from './levels.mjs';
 import { bakeLamps, lampsBlock, appendLamps } from './lamps.mjs';
 
@@ -55,13 +55,13 @@ async function main() {
   const name = stem(type), dir = path.resolve(HWD, opt('src', rel(BUILD))), out = path.resolve(HWD, opt('out', rel(PACKED))), glb = path.join(dir, name + '.glb'), meta = readJson(path.join(dir, name + '_meta.json')), fast = flag('fast');
   const srcBuf = fs.readFileSync(glb); if (sha(srcBuf) !== meta._provenance.glb_sha256) throw new Error(`${rel(glb)} and its meta file do not belong together: build again`);
   const { S, E } = await meshopt(), { buf, stat } = await pack(srcBuf, meta, { S, E, fast, exact: flag('exact'), tune: JSON.parse(opt('tune', '{}')), rays: +opt('rays', 96), threads: +opt('threads', 1) });
-  const g = await GLB.unpackGLB(buf), m = splitLevels(g, await fleetLoadOpts(meta)), L0 = m.L0, movers = L0.parts.filter(p => p.pivot && !p.extras.show).length, over = overLimits(stat, meta.limits, movers), c = L0.contacts, pv = meta._provenance;
+  const g = await GLB.unpackGLB(buf), m = splitLevels(g, await fleetLoadOpts(meta)), L0 = m.L0, movers = L0.parts.filter(p => p.pivot && !p.extras.show).length, over = overLimits(stat, meta.limits, movers), c = L0.contacts, tail = meta.livery_class === 'heli' ? null : tailPoint(splitLevels(g, { ...await fleetLoadOpts(meta), groupBy: 'part' }).L0), pv = meta._provenance;
   const kB = (n) => (n / 1000).toFixed(0) + ' kB', per = Object.entries(LEVELS).filter(([k]) => stat.bytes[k]).map(([k]) => `${k} ${stat.triangles[k]} tri ${kB(stat.bytes[k])} (${(stat.bytes[k] / stat.triangles[k]).toFixed(2)} B)`);
   say(`${name}.glb ${buf.length} bytes: ${per.join(', ')}, lamps ${kB(stat.lamps ? stat.lamps.bytes : 0)}; ${movers} movers`);
   if (flag('report')) for (const p of g.json.nodes) if (p.extras && p.extras.part) console.log('  ' + p.extras.part.padEnd(20), Object.values(LEVELS).map(L => String((p.mesh == null ? [] : g.json.meshes[p.mesh].primitives).filter(q => (q.extensions[GLB.PACK].lod || 0) === L.lod).reduce((s, q) => s + q.extensions[GLB.PACK].ni / 3, 0)).padStart(7)).join(' '));
   const o = { ...meta, _provenance: { ...pv, made_by: pv.made_by + ', then tools/models/fleet/pack/fleet_pack.mjs', glb_sha256: sha(buf), builder_glb_sha256: sha(srcBuf), rebuild: `cd hwd3d && ${pv.rebuild} && node tools/models/fleet/pack/fleet_pack.mjs ${type}`, packer_sha256: sources(), made_with: `meshoptimizer ${MESHOPT} (MIT; offline tool, nothing of it is in the file), node ${process.versions.node}` },
     packed: { form: GLB.PACK + ' (js/aircraft/glb.js; lod 0 L0, 1 L1, 2 S0, 4 L2, 5 L3)', quality: fast ? 'fast' : flag('exact') ? 'exact' : 'full', step: STEP, nbits: NBITS, ...stat, lamps: stat.lamps ? { n: stat.lamps.n, bytes: stat.lamps.bytes } : null, movers_L0: movers, over_limits: over,
-      frame: { originGl: L0.originGl.map(r3), L: r3(L0.bbox[3] - L0.bbox[0]), span: r3(L0.bbox[5] - L0.bbox[2]), H: r3(L0.bbox[4]), ...(c ? { track: r3(L0.track), ...(L0.wheelbase ? { wheelbase: r3(L0.wheelbase) } : {}) } : {}) } } };
+      frame: { originGl: L0.originGl.map(r3), L: r3(L0.bbox[3] - L0.bbox[0]), span: r3(L0.bbox[5] - L0.bbox[2]), H: r3(L0.bbox[4]), ...(c ? { track: r3(L0.track), ...(L0.wheelbase ? { wheelbase: r3(L0.wheelbase) } : {}) } : {}), ...(tail ? { tail } : {}) } } };
   const write = (d) => { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, name + '.glb'), buf); fs.writeFileSync(path.join(d, name + '_meta.json'), JSON.stringify(o, null, 1) + '\n'); say('wrote', rel(path.join(d, name + '.glb'))); };
   write(out); for (const x of over) console.log('  OVER ', x);
   if (flag('install')) { const why = [(fast || flag('exact')) && 'packed with --fast or --exact', meta.quality !== 'full' && 'built with --fast', meta.problems.length && 'the builder reports problems', meta.stubs.length && 'library functions are still stubs', type.startsWith('_') && 'the smoke test never ships', over.length && 'over its limits'].filter(Boolean); if (why.length) { console.log('NOT installed: ' + why.join('; ')); return 1; } write(SHIPPED); }

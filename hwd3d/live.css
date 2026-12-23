@@ -11,12 +11,14 @@
   --text: #e9eef4; --dim: #8e9aab; --accent: #ffb547; --accent-ink: #1a1204;
   --arr: #5ccaf3; --dep: #ffb547; --gnd: #7fd89c; --oth: #a7b1bf; --emg: #ff5f5f; --heli: #c49bff; --veh: #ffc94d;
   --r: 12px; --ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --vh: 100vh;
   color-scheme: dark;
 }
 /* The HUD stays dark in both colour schemes: it floats over a 3D scene that can be bright or dark. */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a0e13; --panel: rgba(11, 16, 23, 0.8); --text: #e9eef4; --dim: #8e9aab; } }
 :root[data-theme="dark"] { --bg: #0a0e13; --panel: rgba(11, 16, 23, 0.8); --text: #e9eef4; --dim: #8e9aab; }
+@supports (height: 100dvh) { :root { --vh: 100dvh; } }   /* the height that is visible now (a phone's address bar comes and goes) */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--ui); overflow: hidden; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
@@ -91,9 +93,8 @@ a { color: var(--arr); }
 #card { position: absolute; right: 12px; bottom: 36px; width: 350px; z-index: 6; padding: 14px 16px 12px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); border-top: 3px solid var(--c, var(--accent)); }
 #card[hidden] { display: none; }
-#card .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #card .al { font-size: 14px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
-#card .x { background: none; border: 0; font-size: 26px; line-height: 1; color: var(--dim); cursor: pointer; padding: 0 2px; }
+#card .x { position: sticky; top: 0; float: right; z-index: 1; background: none; border: 0; font-size: 26px; line-height: 1; color: var(--dim); cursor: pointer; padding: 0 2px; margin: -4px -4px 0 8px; }
 #card .fl { display: flex; align-items: baseline; gap: 10px; margin-top: 2px; }
 #card .fl b { font-size: 30px; font-weight: 800; letter-spacing: 0.01em; }
 #card .fl span { font-size: 13px; }
@@ -126,7 +127,7 @@ a { color: var(--arr); }
 
 /* ---------- popovers */
 .pop { position: absolute; right: 12px; top: calc(56px + var(--safe-t)); width: 310px; z-index: 8; padding: 14px 16px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); max-height: calc(100vh - 90px); overflow-y: auto; }
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); max-height: calc(var(--vh) - 112px - var(--safe-t)); overflow-y: auto; }
 .pop[hidden] { display: none; }
 .pop.wide { width: 470px; font-size: 14px; line-height: 1.45; }
 .pop h3 { margin: 0 0 8px; font-size: 18px; }
@@ -177,12 +178,12 @@ a { color: var(--arr); }
   #grab i { display: block; width: 38px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.28); margin: 7px auto 0; }
   .tabs { padding: 2px 8px 6px; }
   .search { padding: 6px 10px; }
-  #card { left: 8px; right: 8px; width: auto; bottom: calc(140px + var(--safe-b)); max-height: calc(100vh - 258px); overflow-y: auto; padding: 12px 14px 10px; }
+  #card { left: 8px; right: 8px; width: auto; bottom: calc(140px + var(--safe-b)); max-height: calc(var(--vh) - 258px); overflow-y: auto; padding: 12px 14px 10px; }
   #card .fl b { font-size: 26px; }
   #card dl { font-size: 13.5px; margin: 10px 0 6px; }
   body.has-card #panel.peek { transform: translateY(calc(100% - 56px - var(--safe-b))); }
   body.has-card #card { bottom: calc(64px + var(--safe-b)); }
-  .pop, .pop.wide { left: 8px; right: 8px; width: auto; top: calc(90px + var(--safe-t)); max-height: calc(100vh - 110px); }
+  .pop, .pop.wide { left: 8px; right: 8px; width: auto; top: calc(90px + var(--safe-t)); max-height: calc(var(--vh) - 110px); }
   #attrib { left: 10px; right: 10px; bottom: auto; top: calc(86px + var(--safe-t)); text-align: right; font-size: 10.5px; }
   .lbl b { font-size: 12px; }
 }
@@ -288,10 +289,78 @@ button.statsbtn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03
   #search { min-height: 44px; }
   #card .acts button { min-height: 44px; }
   #attrib { top: calc(164px + var(--safe-t)); }
-  #card { max-height: calc(100vh - 318px); }
-  body.has-card #card { max-height: calc(100vh - 242px); }
-  .pop, .pop.wide { top: calc(164px + var(--safe-t)); max-height: calc(100vh - 184px); }
+  #card { max-height: calc(var(--vh) - 318px); }
+  body.has-card #card { max-height: calc(var(--vh) - 242px); }
+  .pop, .pop.wide { top: calc(164px + var(--safe-t)); max-height: calc(var(--vh) - 184px); }
   /* (round-2 recheck: with the 44-px grab the 56-px card-open peek left 9 px of the tab row showing below it - five
      half-visible 44-px targets; now only the grab shows while a card is open, the tabs sit just below the screen edge) */
   body.has-card #panel.peek { transform: translateY(calc(100% - 47px - var(--safe-b))); }
+}
+
+/* ---------- Phase 6: the published page, phones (docs/phase6_page.md section 4) */
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }   /* no pinch or double-tap zoom of the page: the 3-D view takes the pinch */
+html { padding: 0; }                       /* (a host page may pad :root for the safe areas; the HUD does that itself) */
+#gl { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#top, #views, #panel, #card, #labels, #note { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button, select, .row, .lbl, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a finger that lands on a label turns the view like anywhere else; a tap on it is found by the app (ui.js labelAt) */
+@media (pointer: coarse) { .lbl { pointer-events: none; } }
+#card { max-height: calc(var(--vh) - 110px - var(--safe-t)); overflow-y: auto; overscroll-behavior: contain; }
+#card .sum, #card [data-act="more"] { display: none; }
+.pop { overscroll-behavior: contain; }
+/* what is still loading, or did not load */
+#note { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 5; width: max-content; max-width: min(560px, calc(100vw - 24px)); padding: 6px 13px; border-radius: 16px; font-size: 13px; font-weight: 600;
+  background: var(--panel-2); border: 1px solid var(--line-2); text-align: center; pointer-events: none; }
+#note[hidden] { display: none; }
+#note.load::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; vertical-align: -1px; animation: turn 0.9s linear infinite; }
+#note.warn { color: var(--accent); }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #note.load::before, #status .dot { animation: none !important; } #panel { transition: none !important; } }
+.msg button { display: inline-block; margin-top: 14px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }
+/* the credit line (ODbL) is readable over any ground */
+@media (min-width: 761px) { #attrib { background: rgba(9, 13, 19, 0.72); color: #d5dde6; padding: 3px 8px; border-radius: 6px; bottom: 7px; text-shadow: none; } #attrib a { color: #fff; } }
+@media (max-width: 760px) {
+  #search, .pop select { font-size: 16px; }  /* below 16 px Safari zooms the page into the field */
+  .pop select { min-height: 44px; }
+  .pop label.chk { min-height: 44px; margin: 0; } .pop label.chk input { width: 22px; height: 22px; } .pop .ghost { min-height: 44px; }
+  #note { bottom: calc(156px + var(--safe-b)); font-size: 12.5px; }
+  body.has-card #note { bottom: auto; top: calc(101px + var(--safe-t)); } body.list-open #note { display: none; }
+  /* with an aircraft selected the view buttons make room; the credit line stays (ODbL) */
+  body.has-card #views { display: none; }
+  body.has-card #attrib { top: calc(58px + var(--safe-t)); }
+  body.has-card .pop:not(.sheet) { top: calc(100px + var(--safe-t)); }
+  /* the card opens small: name, phase, one line of numbers, the camera buttons */
+  body.has-card #card { max-height: min(54vh, calc(var(--vh) * 0.54)); padding: 10px 12px 10px; }
+  body.list-open #card { display: none; }                          /* the list, once opened, lies over the card */
+  body.has-card .pop.wide.sheet { max-height: calc(var(--vh) * 0.58); }  /* a sheet leaves room for the selected aircraft */
+  #panel { height: min(62vh, calc(var(--vh) * 0.62), 560px); }
+  .pop.wide.sheet { top: auto; bottom: 0; max-height: calc(var(--vh) - 204px - var(--safe-t)); }   /* the credit line above it stays readable */
+  #settings label { clear: both; }
+}
+@media (max-width: 760px), (max-height: 520px) {   /* the small card: phones, also on their side */
+  #card.mini { overflow: visible; }
+  #card.mini .al, #card.mini dl, #card.mini .model, #card.mini .fl span { display: none; }
+  #card.mini .fl { margin: 0; display: inline; } #card.mini .fl b { font-size: 21px; }
+  #card.mini .ty { display: inline; margin: 0 0 0 8px; font-size: 14px; color: var(--dim); } #card.mini .ty .mono { display: none; }
+  #card.mini .ph { display: table; margin-top: 6px; font-size: 13px; }
+  #card.mini .sum { display: block; margin-top: 6px; font-size: 13px; }
+  #card .acts { gap: 6px; margin: 8px -12px -10px; padding: 0 12px 10px; position: sticky; bottom: -10px; background: var(--panel-2); border-radius: 0 0 var(--r) var(--r); } #card .acts button { font-size: 13.5px; } #card .acts .wide { display: none; }
+  #card [data-act="more"] { display: block; }
+  #card.mini .acts { position: static; background: none; }
+}
+/* touch screens with the wide layout (a tablet, a phone on its side): the same 44-px targets */
+@media (pointer: coarse) and (min-width: 761px) {
+  #top > *, #views button { height: 44px; } #views button.icon { width: 44px; } .tabs button, button.statsbtn, #search, #card .acts button, .pop select, .pop .ghost { min-height: 44px; } #search, .pop select { font-size: 16px; }
+  #card .x, .pop .x { min-width: 44px; min-height: 44px; } .pop label.chk { min-height: 44px; margin: 0; } .pop label.chk input { width: 22px; height: 22px; } #settings label { clear: both; }
+}
+@media (pointer: coarse) and (max-width: 1440px) and (min-width: 761px) { #views { top: calc(62px + var(--safe-t)); } #panel { top: calc(114px + var(--safe-t)); } .pop { top: calc(114px + var(--safe-t)); } }
+/* a phone on its side: the bars at the top, the list and the card beside each other */
+@media (max-height: 520px) and (min-width: 761px) {
+  #top { left: calc(8px + var(--safe-l)); top: calc(6px + var(--safe-t)); } #views { right: calc(8px + var(--safe-r)); top: calc(54px + var(--safe-t)); flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 286px - var(--safe-l) - var(--safe-r)); }
+  #panel { left: calc(8px + var(--safe-l)); top: calc(54px + var(--safe-t)); width: 262px; bottom: calc(8px + var(--safe-b)); }
+  #panel .search { display: none; } .tabs button { font-size: 12.5px; padding: 5px 0; }
+  #card { right: calc(8px + var(--safe-r)); bottom: calc(44px + var(--safe-b)); width: 300px; max-height: calc(var(--vh) - 152px); padding: 10px 12px; } #card .fl b { font-size: 21px; } #card dl { font-size: 12.5px; margin: 8px 0 6px; } #views button { padding: 0 10px; font-size: 13px; }
+  .pop, .pop.wide { top: calc(8px + var(--safe-t)); right: calc(8px + var(--safe-r)); max-height: calc(var(--vh) - 16px); z-index: 9; }
+  #attrib { right: calc(12px + var(--safe-r)); left: 300px; text-align: right; font-size: 10px; bottom: 6px; }
 }

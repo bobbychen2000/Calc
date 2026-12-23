@@ -10,12 +10,17 @@
 // panning within 15 km of the ARP; follow distance 3.5 x the aircraft length, at least 35 m (sfo3d: 2.6 L, 60-400 m, for
 // airliners); a portrait screen (phone) moves orbit cameras back and widens the tower eye (P2 dev/world.js portrait rule);
 // mouse: left drag pans, right / middle drag or a modifier rotates (as sfo3d).
+// Phase 6 (docs/phase6_page.md section 4): on a touch screen ONE finger orbits (turn and tilt), TWO fingers pan, zoom and twist - a twist counts only
+// after TWIST_ON, so a pinch does not turn the view; a finger that took part in a two-finger gesture never ends as a tap; setInset(top, bottom): the
+// pixels a sheet covers, the followed aircraft is then aimed at the middle of what is left (follow and chase only).
 // Dropped: nothing.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const DEG = Math.PI / 180;
 const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const wrapPi = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+const TWIST_ON = 7 * DEG;   // [inf]
+export const CONTROLS_HTML = '<p><b>Touch:</b> one finger turns and tilts the view · two fingers move it, pinch to zoom, twist to rotate · tap an aircraft, its label or a list row for its card. <b>Mouse:</b> drag moves the map, right-drag turns, wheel zooms. <i>Follow</i> keeps an aircraft in view, <i>Chase</i> flies behind it, <i>Free camera</i> lets go.</p>';
 export const RIG_LIMITS = { minDist: 12, maxDist: 30000, panR: 15000, far: 40000, splitMin: 4000, splitMax: 8000 };
 
 export class CameraRig {
@@ -24,6 +29,7 @@ export class CameraRig {
     this.target = [40, 12, 30]; this.yaw = 202 * DEG; this.pitch = 30 * DEG; this.dist = 2700; this.fov = 45 * DEG;
     this.mode = 'orbit'; this.followFn = null; this.chase = false; this.chaseOff = 0; this.fp = null;
     this.anim = null; this.pointers = new Map(); this.vel = null; this.W = 1; this.H = 1;
+    this.inset = { top: 0, bottom: 0 }; this.lift = 0;   // px the aimed point sits above the middle of the canvas (eased)
     this.bind();
   }
   // portrait screens (phones): the views are framed for 16:9; keep most of the horizontal coverage (P2 dev/world.js)
@@ -42,11 +48,22 @@ export class CameraRig {
     const g = this.heightAt(pos[0], pos[2]); const gmin = g + 2.0;
     if (pos[1] < gmin) pos[1] = gmin;
     const hAbove = Math.max(1, pos[1] - g);
-    return { pos, target: this.target.slice(), fov: this.fov, near: clamp(Math.min(d * 0.004, hAbove * 0.3), 0.2, 5), split: clamp(d * 3.5, RIG_LIMITS.splitMin, RIG_LIMITS.splitMax), far: RIG_LIMITS.far,
+    // a sheet over the lower part of the screen: the camera looks lower by the angle that puts the aimed point in the middle of the free part (not past
+    // straight down)
+    let dir; if (Math.abs(this.lift) > 0.5) {
+      const f = norm(sub(this.target, pos)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), down = Math.asin(clamp(-f[1], -1, 1));
+      const a = Math.min(Math.atan(2 * this.lift / this.H * Math.tan(this.fov / 2)), Math.max(0, 89 * DEG - down)), c = Math.cos(a), s = Math.sin(a);
+      dir = [f[0] * c - u[0] * s, f[1] * c - u[1] * s, f[2] * c - u[2] * s];
+    }
+    return { pos, target: this.target.slice(), ...(dir ? { dir } : {}), fov: this.fov, near: clamp(Math.min(d * 0.004, hAbove * 0.3), 0.2, 5), split: clamp(d * 3.5, RIG_LIMITS.splitMin, RIG_LIMITS.splitMax), far: RIG_LIMITS.far,
       shadowSplits: [Math.max(60, d * 0.6), Math.max(400, d * 2.2), Math.max(2500, d * 4.5)] };
   }
+  /** px of the canvas covered at the top and at the bottom (sheets on a phone) */
+  setInset(top, bottom) { this.inset.top = top; this.inset.bottom = bottom; }
   // ---------------------------------------------------------------- per-frame update
   update(dt) {
+    { const want = this.mode === 'follow' ? clamp((this.inset.bottom - this.inset.top) / 2, -0.4 * this.H, 0.4 * this.H) : 0;
+      this.lift += (want - this.lift) * (dt > 0 ? 1 - Math.exp(-dt / 0.18) : 1); }
     if (this.anim) {
       const A = this.anim; A.t += dt; const u = ease(Math.min(1, A.t / A.dur));
       const fo = A.to.follow && this.followFn ? this.followFn() : null;
@@ -55,11 +72,13 @@ export class CameraRig {
       this.dist = Math.exp(Math.log(A.from.dist) + (Math.log(A.to.dist) - Math.log(A.from.dist)) * u);
       this.yaw = A.from.yaw + wrapPi(A.to.yaw - A.from.yaw) * u; this.pitch = A.from.pitch + (A.to.pitch - A.from.pitch) * u;
       if (A.to.fov) this.fov = A.from.fov + (A.to.fov - A.from.fov) * u;
-      if (A.t >= A.dur) this.anim = null;
+      if (A.t >= A.dur) this.anim = null; this.foP = fo ? fo.p.slice() : null;
     } else if (this.mode === 'follow' && this.followFn) {
       const f = this.followFn(); if (!f) { this.mode = 'orbit'; this.followFn = null; } else {
-        const k = 1 - Math.exp(-dt / 0.25);
-        for (let i = 0; i < 3; i++) this.target[i] += (f.p[i] - this.target[i]) * k;
+        // the aimed point goes with the aircraft, what it is off by dies away (Phase 6: a plain lag of 0.25 s kept it 12 m behind an aircraft at 90 kt)
+        const k = Math.exp(-dt / 0.25), P = this.foP || f.p;
+        for (let i = 0; i < 3; i++) this.target[i] = f.p[i] + (this.target[i] - P[i]) * k;
+        this.foP = f.p.slice();
         if (this.chase) { const want = f.hdg + Math.PI + this.chaseOff; this.yaw += wrapPi(want - this.yaw) * (1 - Math.exp(-dt / 1.2)); }
       }
     }
@@ -76,7 +95,7 @@ export class CameraRig {
       to: { target: to.target || this.target.slice(), dist: to.dist ?? this.dist, yaw: to.yaw ?? this.yaw, pitch: to.pitch ?? this.pitch, fov: to.fov, follow: !!to.follow } };
   }
   setFollow(fn, opts = {}) {
-    this.followFn = fn; this.mode = 'follow'; this.chase = !!opts.chase; this.chaseOff = 0;
+    this.foP = null; this.followFn = fn; this.mode = 'follow'; this.chase = !!opts.chase; this.chaseOff = 0;
     const f = fn(); if (!f) return;
     const dist = opts.dist ?? clamp(f.L * 3.5, 35, 300);
     this.flyTo({ target: f.p, dist, yaw: this.chase ? f.hdg + Math.PI : this.yaw, pitch: opts.pitch ?? clamp(this.pitch, 10 * DEG, 32 * DEG), fov: 45 * DEG, follow: true }, opts.dur ?? 1.4);
@@ -115,7 +134,7 @@ export class CameraRig {
    *  one refinement at the hit's own height), or null */
   groundHit(sx, sy) {
     const c = this.camera(); const pos = c.pos;
-    const f = norm(sub(c.target, pos)); const r = norm(cross(f, [0, 1, 0])); const u = cross(r, f);
+    const f = c.dir || norm(sub(c.target, pos)); const r = norm(cross(f, [0, 1, 0])); const u = cross(r, f);
     const th = Math.tan(this.fov / 2), asp = this.W / this.H;
     const nx = (sx / this.W) * 2 - 1, ny = 1 - (sy / this.H) * 2;
     const d = norm([f[0] + r[0] * nx * th * asp + u[0] * ny * th, f[1] + r[1] * nx * th * asp + u[1] * ny * th, f[2] + r[2] * nx * th * asp + u[2] * ny * th]);
@@ -131,15 +150,16 @@ export class CameraRig {
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('pointerdown', e => {
       try { el.setPointerCapture(e.pointerId); } catch (err) { }
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), btn: e.button, mod: e.ctrlKey || e.shiftKey || e.altKey || e.metaKey });
-      this.anim = null; this.vel = null; this.gesture = null;
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, btn: e.button, touch: e.pointerType === 'touch', mod: e.ctrlKey || e.shiftKey || e.altKey || e.metaKey });
+      this.anim = null; this.vel = null; this.gesture = null; this.twist = 0; this.twisting = false;
+      if (this.pointers.size > 1) for (const q of this.pointers.values()) q.multi = true;
       if (this.onUserMove) this.onUserMove();
     });
     const end = (e) => {
       const p = this.pointers.get(e.pointerId); if (!p) return;
       this.pointers.delete(e.pointerId);
-      const moved = Math.hypot(e.clientX - p.x0, e.clientY - p.y0), dt = performance.now() - p.t0;
-      if (moved < 10 && dt < 500 && !this.gesture && this.onTap) { const r = el.getBoundingClientRect(); this.onTap(e.clientX - r.left, e.clientY - r.top); }
+      const moved = Math.hypot(e.clientX - p.x0, e.clientY - p.y0), dt = e.timeStamp - p.t0;   // the events' own times: on a slow frame both are handled late
+      if (e.type === 'pointerup' && moved < 10 && dt < 500 && !this.gesture && !p.multi && this.onTap) { const r = el.getBoundingClientRect(); this.onTap(e.clientX - r.left, e.clientY - r.top); }
       if (this.pointers.size < 2) this.gesture = null;
     };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -148,7 +168,8 @@ export class CameraRig {
       const dx = e.clientX - p.x, dy = e.clientY - p.y; const now = performance.now();
       if (this.pointers.size === 1) {
         if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6) this.gesture = this.gesture || 'drag';
-        const orbit = p.btn === 2 || p.btn === 1 || p.mod || this.mode === 'follow' || this.mode === 'fp';
+        if (!this.gesture && p.touch) { p.x = e.clientX; p.y = e.clientY; return; }   // a tap that trembles does not turn the view
+        const orbit = p.touch || p.btn === 2 || p.btn === 1 || p.mod || this.mode === 'follow' || this.mode === 'fp';
         if (orbit) this.orbitBy(dx, dy); else this.panBy(dx, dy);
         const dtp = Math.max(8, now - (p.t || now - 16)); this.vel = { kind: orbit ? 'orbit' : 'pan', x: dx / dtp * 1000, y: dy / dtp * 1000 };
       } else if (this.pointers.size === 2) {
@@ -160,9 +181,13 @@ export class CameraRig {
         if (before.d > 10 && after.d > 10) {
           const r = el.getBoundingClientRect();
           this.zoomBy(before.d / after.d, after.cx - r.left, after.cy - r.top);
-          if (this.mode !== 'fp') { const da = wrapPi(after.ang - before.ang); if (this.mode === 'follow' && this.chase) this.chaseOff -= da; else this.yaw -= da; }
-          const vy = after.cy - before.cy; if (this.mode !== 'fp') this.pitch = clamp(this.pitch + vy * 0.004, 2 * DEG, 88 * DEG); else this.orbitBy(0, vy);
-          if (this.mode === 'orbit') this.panBy(after.cx - before.cx, 0);
+          const da = wrapPi(after.ang - before.ang), dx = after.cx - before.cx, dy = after.cy - before.cy; this.twist += da;
+          if (!this.twisting && Math.abs(this.twist) > TWIST_ON) this.twisting = true;
+          if (this.mode === 'fp') this.orbitBy(dx, dy);
+          else {
+            if (this.twisting) { if (this.mode === 'follow' && this.chase) this.chaseOff -= da; else this.yaw -= da; }
+            if (this.mode === 'orbit') this.panBy(dx, dy);
+          }
         }
         return;
       }

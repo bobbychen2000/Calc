@@ -7,7 +7,8 @@
 //   meshopt()         meshoptimizer 0.22.0 (offline tool, nothing of it is in a file): out/npm, the PC-12 importer's place (npm pack), or --meshopt=<package dir>
 //   LEVELS            the level table of design 4.1 (names, lod number in the file, error, kept pivot kinds)
 //   splitLevels(g)    an unpacked .glb -> { lod: AircraftModel }: one model per level, all in the frame of level 0
-//   Pose              js/aircraft/kinematics.js Kinematics + the three kinds it does not know yet (rotor, blade_flap, spoiler; design 2.3)
+//   Pose              js/aircraft/kinematics.js Kinematics + the kinds and fields it does not know yet (rotor, blade_flap, spoiler: design 2.3; wheel, a flap's `path` and `lever`: ADOPT 1, 2, 6)
+//   tailPoint(m)      the point that touches the ground first when the nose comes up: frame.tail of the packed meta
 //   drawnPoses(m)     the poses the app draws, as far as the model's pivots allow them (design 5.3)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,14 +54,14 @@ export const LEVELS = {
 };
 LEVELS.L2.keep = LEVELS.S0.keep = new Set(['gear', 'gear_door', 'brace', 'flap', 'elevator', 'rudder', 'spoiler', 'spin', 'pitch', 'rotor', 'blade_flap']);
 LEVELS.L3.keep = new Set(['gear', 'gear_door', 'flap', 'spin', 'pitch', 'rotor', 'blade_flap']);
-export const NEW_KINDS = new Set(['rotor', 'blade_flap', 'spoiler']);   // design 2.3: not in every kinematics.js yet
+export const NEW_KINDS = new Set(['rotor', 'blade_flap', 'spoiler', 'wheel']);   // design 2.3, ADOPT 1: not in every kinematics.js yet
 export const moves = (pv) => !!pv && (KIN.ANIMATED.has(pv.kind) || NEW_KINDS.has(pv.kind));
 // the deflections js/live/aircraft.js controls() reaches (roll +-0.35, yaw +-0.6 taxiing), + the parked elevator (js/aircraft/models.js elevatorDroop 0.54)
 export const DRAWN = { roll: 0.35, pitchUp: 0.35, droop: 0.54, yaw: 0.6 };
 
 // ---------------------------------------------------------------- one model per level
 // The kinds kinematics.js does not know are handed to it as doors, whose angle Pose sets; `was` keeps the real one. Harmless once it knows them.
-const asDoor = (nodes) => { for (const n of nodes) { const pv = n.extras && n.extras.pivot; if (pv && NEW_KINDS.has(pv.kind)) n.extras.pivot = { ...pv, kind: 'door', was: pv.kind, open: 1, deg: pv.open }; } };
+const asDoor = (nodes) => { for (const n of nodes) { const pv = n.extras && n.extras.pivot; if (pv && (NEW_KINDS.has(pv.kind) || pv.lever)) n.extras.pivot = { ...pv, kind: 'door', was: pv.kind, open: 1, deg: pv.open }; } };
 export const loadOpts = (o = {}) => ({ groundGl: 0, exclude: [], ...o });
 /** g: { json, bin | packed } of an unpacked file (await GLB.unpackGLB(buf)); lods: { 0: lod to read as near, 1: as far, 2: as shadow }. */
 export function modelOf(g, lods = { 0: 0 }, opts = {}) {
@@ -80,17 +81,28 @@ export function splitLevels(g, opts = {}) {
 }
 
 // ---------------------------------------------------------------- posing
-/** pose(state): state of kinematics.js + { tailAng, rotorK (0..1 share of running speed), spoiler (0..1), steer (false: the nose wheel stays straight) } -> matrices per part. */
+/** Shift of a flap path [[deg, tx, ty, tz], ...] (model axes: aft, starboard, up) at an angle -> local frame (forward, up, starboard). */
+function pathAt(P, deg) { let i = 1; while (i < P.length - 1 && P[i][0] < deg) i++; const a = P[i - 1], b = P[i], f = Math.min(1, Math.max(0, (deg - a[0]) / ((b[0] - a[0]) || 1))), [x, y, z] = [1, 2, 3].map(k => a[k] + (b[k] - a[k]) * f); return [-x, z, y]; }
+/** pose(state): state of kinematics.js + { tailAng, rotorK (0..1 share of running speed), spoiler (0..1), rolled (metres rolled forward: the wheels), steer (false: the nose wheel stays straight) } -> matrices per part. */
 export class Pose {
-  constructor(model) { this.model = model; this.kin = new KIN.Kinematics(model); this.doors = model.parts.filter(p => p.pivot && p.pivot.was); }
+  constructor(model) { this.model = model; this.kin = new KIN.Kinematics(model); this.doors = model.parts.filter(p => p.pivot && p.pivot.was); this.paths = model.parts.filter(p => p.pivot && p.pivot.kind === 'flap' && p.pivot.path); }
   pose(s = {}) {
     const doors = { ...(s.doors || {}) }, k = s.rotorK || 0, st = this.steers || (this.steers = this.model.parts.filter(p => p.pivot && p.pivot.kind === 'steer').map(p => [p.pivot, p.pivot.pedal_deg]));
-    for (const p of this.doors) { const v = p.pivot; doors[p.id] = 1; v.open = v.was === 'rotor' ? (v.role === 'tail' ? s.tailAng || 0 : s.rotorAng || 0) : v.was === 'spoiler' ? (v.deg || 0) * Math.PI / 180 * (s.spoiler || 0) : (v.droop + (-v.cone - v.droop) * k * k) * Math.PI / 180; }
+    for (const p of this.doors) { const v = p.pivot; doors[p.id] = 1; v.open = v.was === 'rotor' ? (v.role === 'tail' ? s.tailAng || 0 : s.rotorAng || 0) : v.was === 'spoiler' ? (v.deg || 0) * Math.PI / 180 * (s.spoiler || 0) : v.was === 'wheel' ? (s.rolled || 0) / v.r : v.was === 'flap' ? Math.min(1, Math.max(0, s.flaps || 0) / v.lever) * v.max * Math.PI / 180 : -(v.cone + v.droop) * k * k * Math.PI / 180; }   // (a blade is built hanging by its droop: lib/rotor.py)
     for (const [v, d] of st) v.pedal_deg = s.steer === false ? 0 : d;
+    for (const { pivot: v } of this.paths) { const f = Math.min(v.max, Math.max(0, s.flaps || 0)); v.travel = f > 0 ? pathAt(v.raw.path, f).map(q => q * v.max / f) : [0, 0, 0]; }   // (kinematics.js adds travel x f / max)
     return this.kin.pose({ ...s, doors });
   }
 }
 const kindOf = (p) => p.pivot && (p.pivot.was || p.pivot.kind);
+/** { d, h } metres: behind and above the main wheels' contact, the point with the smallest atan2(h, d), i.e. what touches the ground first when the nose comes up (rest height); without gear, propeller,
+ *  rotors and fittings that give way (of the `detail` parts only what is steel counts: a tie-down ring).  deg = that angle.  null for a type without tyres. */
+export function tailPoint(m) {
+  if (!m.contacts) return null; let best = null; const out = (p) => !p || /^(Interior|Landing gear|Propeller|Rotor)$/.test(p.group) || /^(tyre_|wheel_)/.test(p.id);
+  for (const g of m.groups) { const p = g.part >= 0 ? m.parts[g.part] : null; if (!g.opaque || g.show === 'air' || out(p)) continue; const d = g.opaque;
+    for (let t = 0; t < d.idx.length; t += 3) { const mt = m.materials[d.mat[d.idx[t]]].name; if (/^(seam|rivet_row|strip_grey|light_|lens)/.test(mt) || (p.extras.detail && mt !== 'steel')) continue; for (let c = 0; c < 3; c++) { const v = d.idx[t + c] * 3, x = -d.pos[v], y = d.pos[v + 1]; if (x < 0.5) continue; const a = Math.atan2(y, x); if (!best || a < best.a) best = { a, d: x, h: y, part: p.id }; } } }
+  return best && { d: Math.round(best.d * 1000) / 1000, h: Math.round(best.h * 1000) / 1000, deg: Math.round(best.a * 18000 / Math.PI) / 100, part: best.part };
+}
 /** { name: state } for the poses of design 5.3 that this model can take; needs: the pivot kinds a level must keep for the comparison with L0 to be fair. */
 export function drawnPoses(m) {
   const kinds = new Set(m.parts.map(kindOf).filter(Boolean)), flap = Math.max(0, ...m.parts.filter(p => kindOf(p) === 'flap').map(p => p.pivot.max || 0)), out = { rest: { needs: [], air: false } };

@@ -13,7 +13,7 @@
 //   rotAbout(origin, axis, rad) -> m4      right-handed rotation about the line (origin, axis)
 //
 // Pivot kinds (pc12/CLAUDE.md "Coordinates & conventions"; the SF50 builder uses the same set):
-//   spin       rotation about `axis` by state.rotorAng (rad)             (propeller hub / turbofan rotor)
+//   spin       rotation about `axis` by state.rotorAng (rad), or state.spins[part id] where two engines turn on their own             (propeller hub / turbofan rotor)
 //   pitch      rotation about `axis` by state.bladePitch (deg; `feather` / `reverse` limits)
 //   flap       rotation by state.flaps (deg, clamped to `max`) and translation `travel` x flaps / max (Fowler)
 //   aileron    + = trailing edge down; cmd = -sign x state.roll (-1..1, + = roll right); d = cmd >= 0 ? cmd x range[1] :
@@ -32,13 +32,21 @@
 //              the opening the geometry is BUILT at: the newest PC-12's nose clamshells are built open (rest 1) and hang open whenever
 //              the gear is down or travelling (pc12/web/viewer/kinematics.js), so a pivot with rest 1 and no `seq` is 'down'
 //   steer      (OD5) the nose-wheel fork about the strut axis: state.yaw x `pedal_deg` (+ = nose wheel right), only while the leg is at the
-//              down lock (it centres as the leg leaves it: pc12 viewer, within 5 % of the travel)
+//              down lock (it centres as the leg leaves it: pc12 viewer, within 5 % of the travel); + state.noseRest (deg: how a parked aircraft's wheel was left)
+//   Fleet models (docs/phase3_fleet_design.md 2.3; lib/assemble.py PIVOTS):
+//   flap       also with `path` [[deg, tx, ty, tz], ...]: the shift at each angle in place of `travel` (aft first, then down; js/aircraft/parts_kin.js pathAt); `lever`: the flap
+//              angle at which a part that turns less (the tail of a track fairing) reaches its own `max`
+//   rotor      main: state.rotorAng, tail (`role` 'tail'): state.tailAng (rad, a second counter: the ratio of the two speeds is no whole number)
+//   blade_flap built hanging as at rest, `droop` deg below the disc; at running speed the tip stands `cone` deg above it: angle -(cone + droop) x k^2, k = state.rotorK = speed / running speed
+//   spoiler    `open` (deg) x state.spoiler (0..1)
+//   wheel      rolls forward with +: state.wheels[part id] (rad: js/aircraft/detailed.js step) or, without it, state.rolled (m) / `r`
 //   brace      two-link over-centre strut: upper link about A, lower link about the knee; B = the leg attach point B0
 //              carried by the `gear` part's pose; knee solved by solveKnee on the side of `bend`
 // Kinds of the newest PC-12 that move nothing seen from outside with the doors shut - INTERIOR_KINDS: yoke, pedal (crew controls), table,
 // table_leaf (club tables), fold, stretch (airstair handrail and cables, which follow their door) - are not movers: their parts stay with
 // the part that carries them. Any other unknown kind stays at rest too and is listed in kin.unsupported.
 
+import { pathAt } from './parts_kin.js';
 const DEG = Math.PI / 180;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -100,8 +108,8 @@ export function gearAtLeg(leg) {
   return 1 - (DOOR_T + (1 - 2 * DOOR_T) * (a + b) / 2);
 }
 
-export const DEFAULT_STATE = { gear: 1, flaps: 0, rotorAng: 0, bladePitch: 0, roll: 0, pitch: 0, yaw: 0, stabTrim: 0, ailTrim: 0, rudTrim: 0, doors: {} };
-export const ANIMATED = new Set(['spin', 'pitch', 'flap', 'aileron', 'tab', 'elevator', 'rudder', 'ruddervator', 'trim', 'door', 'gear', 'gear_door', 'brace', 'steer']);
+export const DEFAULT_STATE = { gear: 1, flaps: 0, rotorAng: 0, bladePitch: 0, roll: 0, pitch: 0, yaw: 0, stabTrim: 0, ailTrim: 0, rudTrim: 0, doors: {}, tailAng: 0, rotorK: 0, spoiler: 0, rolled: 0, wheels: null, spins: null, noseRest: 0 };
+export const ANIMATED = new Set(['spin', 'pitch', 'flap', 'aileron', 'tab', 'elevator', 'rudder', 'ruddervator', 'trim', 'door', 'gear', 'gear_door', 'brace', 'steer', 'rotor', 'blade_flap', 'spoiler', 'wheel']);
 export const INTERIOR_KINDS = new Set(['yoke', 'pedal', 'table', 'table_leaf', 'fold', 'stretch']);
 const STEER_LOCK = 0.05;   // share of the leg's travel over which the steered nose wheel centres (pc12 viewer) [inf]
 
@@ -130,9 +138,9 @@ export class Kinematics {
     for (const i of this.movers) {
       const p = P[i], pv = p.pivot; let ang = 0, tr = null;
       switch (pv.kind) {
-        case 'spin': ang = S.rotorAng; break;
+        case 'spin': ang = S.spins && S.spins[p.id] != null ? S.spins[p.id] : S.rotorAng; break;
         case 'pitch': ang = clamp(S.bladePitch, pv.reverse ?? -90, pv.feather ?? 90) * DEG; break;
-        case 'flap': { const mx = pv.max || 40, f = clamp(S.flaps, 0, mx); ang = f * DEG; if (pv.travel) tr = pv.travel.map(v => v * f / mx); break; }
+        case 'flap': { const mx = pv.max || 40, f = clamp(pv.lever ? S.flaps * mx / pv.lever : S.flaps, 0, mx); ang = f * DEG; if (pv.path) tr = pathAt(pv.path, f); else if (pv.travel) tr = pv.travel.map(v => v * f / mx); break; }
         case 'aileron': { const [lo, hi] = pv.range || [-20, 15]; const cmd = -(pv.sign ?? 1) * clamp(S.roll, -1, 1); ang = (cmd >= 0 ? cmd * hi : -cmd * lo) * DEG; break; }
         case 'elevator': { const [lo, hi] = pv.range || [-20, 15]; const c = clamp(S.pitch, -1, 1); ang = (c >= 0 ? c * lo : -c * hi) * DEG; break; }
         case 'rudder': { const [lo, hi] = pv.range || [-25, 25]; const c = clamp(S.yaw, -1, 1); ang = (c >= 0 ? c * hi : -c * lo) * DEG; break; }
@@ -143,7 +151,11 @@ export class Kinematics {
         case 'door': ang = (pv.open || 0) * smooth((S.doors && S.doors[p.id]) || 0); break;
         case 'gear': ang = (pv.retract || 0) * DEG * seq.leg; break;
         case 'gear_door': { const rest = pv.rest || 0; ang = (pv.open || 0) * DEG * (((pv.seq || (rest ? 'down' : 'transit')) === 'down' ? seq.doorDown : seq.door) - rest); break; }
-        case 'steer': ang = clamp(S.yaw, -1, 1) * (pv.pedal_deg || 0) * DEG * (1 - clamp(seq.leg / STEER_LOCK, 0, 1)); break;
+        case 'steer': ang = (clamp(S.yaw, -1, 1) * (pv.pedal_deg || 0) + S.noseRest) * DEG * (1 - clamp(seq.leg / STEER_LOCK, 0, 1)); break;
+        case 'rotor': ang = pv.role === 'tail' ? S.tailAng : S.rotorAng; break;
+        case 'blade_flap': ang = -((pv.cone || 0) + (pv.droop || 0)) * DEG * S.rotorK * S.rotorK; break;
+        case 'spoiler': ang = (pv.open || 0) * DEG * clamp(S.spoiler, 0, 1); break;
+        case 'wheel': ang = S.wheels && S.wheels[p.id] != null ? S.wheels[p.id] : S.rolled / (pv.r || 0.2); break;
         case 'tab': ang = NaN; break;     // after its parent (below)
         case 'brace': ang = NaN; break;
         default: ang = 0;

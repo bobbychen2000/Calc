@@ -17,7 +17,8 @@
 //  3. Helicopters: the ACD edition has NO helicopter rows (data/ga_types.json _meta). The rotor diameters, lengths and
 //     heights in HELI below are figures recalled from memory, NOT checked against a manufacturer document (2026-11-13:
 //     robinsonheli.com publishes the R44 specification table only as an image, which was not read) -> src 'inf' with that
-//     basis. A placeholder sized from them is plainly a placeholder (fork map 2.9).
+//     basis. A placeholder sized from them is plainly a placeholder (fork map 2.9). Since 2026-12-22 the R44 and the B06 have printed figures
+//     (HELI_FACT below, with their sources): src 'obs' for rotor, length and height; the layout along the fuselage stays a class rule.
 //  4. Everything else - wing position, gear layout, tail type, planform proportions (where the wing, gear, antenna sit
 //     along the fuselage), fuselage width - is a CLASS RULE [inf] below, stated with its basis. No look-alike details.
 // Units: metres, kg; headings are not used here. Local frame of the placeholders (fork map 2.9): +x forward, +y up, +z
@@ -59,9 +60,13 @@ const T_TAIL = new Set(['PA46', 'P46T', 'PA44', 'P180', 'BE20', 'B350', 'BE9L', 
 // PC12: Pilatus facts kept in pc12/CLAUDE.md "Sourced facts" (POH NGX three-view wheelbase 3.48 m, track 4.53 m)
 const PC12_GEAR = { track: 4.53, wheelbase: 3.48, basis: 'pc12/CLAUDE.md sourced facts (Pilatus / POH NGX three-view): track 4.53 m, wheelbase 3.48 m' };
 
-// helicopters: [rotor diameter, fuselage length incl. tail boom (rotors not turning), height] m - RECALLED, NOT VERIFIED
+// helicopters: [rotor diameter, fuselage length incl. tail boom (rotors not turning), height] m - RECALLED, NOT VERIFIED, but for the types of HELI_FACT
+const HELI_FACT = {
+  R44: 'R44 II: rotor 10.06 m and height 3.28 m to the hub (EASA TCDS IM.R.121), length 8.97 m = 353 in (Robinson R44 II handbook, three-view p. 1-3)',
+  B06: 'Bell 206B: rotor 10.16 m (EASA TCDS IM.R.512), length 9.51 m = 31.2 ft and height 2.90 m = 9.5 ft to the hub, standard skids (Bell 206B-3 Product Specifications, April 2004, p. 1)',
+};
 const HELI = {
-  R22: [7.67, 6.3, 2.7], R44: [10.06, 8.9, 3.3], R66: [10.06, 9.0, 3.5], B06: [10.16, 9.5, 2.9], B06T: [10.16, 9.5, 2.9], B407: [10.67, 10.6, 3.6],
+  R22: [7.67, 6.3, 2.7], R44: [10.06, 8.97, 3.28], R66: [10.06, 9.0, 3.5], B06: [10.16, 9.51, 2.9], B06T: [10.16, 9.5, 2.9], B407: [10.67, 10.6, 3.6],
   B505: [11.0, 9.6, 3.0], B429: [11.0, 11.3, 3.4], EC30: [10.69, 10.9, 3.3], AS50: [10.69, 10.9, 3.3], EC35: [10.2, 10.2, 3.5], EC45: [11.0, 11.6, 4.0],
   A109: [11.0, 11.4, 3.5], A119: [10.8, 11.1, 3.6], A139: [13.8, 13.8, 5.0], H60: [16.36, 15.3, 5.1], S76: [13.4, 13.2, 4.4], H500: [8.05, 7.0, 2.6],
 };
@@ -142,14 +147,14 @@ export function gaDims(icaoType, category = null) {
     const [rotor, L, H] = h;
     d = { type: t, name: t ? `${t} (helicopter)` : 'Helicopter', cls: 'heli', sub: null, engines: 1, engType: null, L, span: rotor, H, rotor, mtow_kg: null,
       gearKind: 'skid', retract: false, tail: 'conv',
-      src: 'inf', basis: HELI[t] ? HELI_BASIS : `type ${t || 'unknown'} not in the table: ${HELI_DEFAULT} figures used [inf]` };
+      src: HELI_FACT[t] ? 'obs' : 'inf', basis: HELI_FACT[t] ? HELI_FACT[t] + ' [obs]; layout by class rule [inf]' : HELI[t] ? HELI_BASIS : `type ${t || 'unknown'} not in the table: ${HELI_DEFAULT} figures used [inf]` };
     d.R = r3(0.06 * L + 0.15); d.Hc = r3(d.R + 0.45);
     d.track = r3(Math.max(1.9, 0.22 * rotor));            // skid track [inf]
     d.xMain = r3(0.32 * L); d.xNose = r3(0.32 * L);         // skid centre under the mast (local origin) [inf]
     d.skidLen = r3(0.30 * L);
     d.wing = null; d.hstab = { x: r3(L * 0.86), span: r3(0.2 * rotor), rootC: r3(0.05 * L) };
     d.ant = r3(0.30 * L);
-    d.dimSrc = { L: 'inf', span: 'inf', H: 'inf', rotor: 'inf', track: 'inf', proportions: 'inf' };
+    const sr = HELI_FACT[t] ? 'obs' : 'inf'; d.dimSrc = { L: sr, span: sr, H: sr, rotor: sr, track: 'inf', proportions: 'inf' };
     prov.push(d.basis);
   } else {
     let a = acdRow(t), stand = null;
@@ -184,7 +189,7 @@ export function gaDims(icaoType, category = null) {
 // short text for a card / modelNote: what the placeholder is sized from
 export function dimsNote(d) {
   if (!d) return 'no dimensions';
-  if (d.cls === 'heli') return `Placeholder helicopter, rotor ${d.rotor.toFixed(1)} m (${d.basis.includes('recalled') ? 'type figures not verified' : 'default size'}) [inferred]`;
+  if (d.cls === 'heli') return `Placeholder helicopter, rotor ${d.rotor.toFixed(1)} m (${d.src === 'obs' ? 'printed figures of the type; shape generic' : d.basis.includes('recalled') ? 'type figures not verified' : 'default size'}) [inferred]`;
   if (d.src === 'obs') return `Placeholder sized to ${d.type} (FAA ACD: ${d.L.toFixed(1)} m long, ${d.span.toFixed(1)} m span); shape generic`;
   return `Placeholder of a ${d.cls.replace('_', ' ')} sized to a stand-in (${d.provenance[1] || d.basis}) [inferred]`;
 }

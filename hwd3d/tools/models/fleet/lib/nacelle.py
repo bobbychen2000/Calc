@@ -33,7 +33,7 @@ class Nacelle:
 
     def __init__(self, axis_p, axis_d, stations, lip, duct, fan, nozzle, squash=None, scoop=()):
         self.p, self.d = A(axis_p), u1(axis_d)
-        t = A(stations)
+        t = self.stations = A(stations)
         self.s0, self.s1 = float(t[0, 0]), float(t[-1, 0])
         self.radius = SmoothLine(t, self.s0, self.s1, ("open", "open"))
         self.lip, self.duct, self.fan, self.nozzle, self.scoop = dict(lip), dict(duct), dict(fan), dict(nozzle), tuple(scoop or ())
@@ -264,6 +264,17 @@ class Nacelle:
             C = c + s[:, None] * e + r[:, None] * er + 0.0012 * nn
             g.add(_grid(A([C - w[:, None] * mer, C + w[:, None] * mer]), A([nn, nn]), False), "blade_white")
         return g
+
+
+def engine(axis_p, axis_d, stations, lip, duct, fan, nozzle, squash=None, scoop=(), **kw):
+    """Nacelle() with the lofted wide-chord fan of parts/fan.py in place of the flat paddles: blades from flow angles with a metal leading edge, a spinner whose platform hides the roots, an inlet barrel that is a
+    cylinder over the depth of the blades and a dark end behind them.  Arguments as Nacelle, but
+      fan    dict(dia=diameter inside the casing (m), n=blades, hub=hub / tip radius[, turn='cw' | 'ccw', solidity=1.22, stagger=61, camber=44, sweep=0.20, belly=0.08, lean=4, edge=0.030,
+             nose='cone' | 'coniptical' | 'ellipse', nose_len=0.62, spiral=True, shroud=0, detail=2 (435 triangles a blade; 1: 141), blade='fan_dark' | 'fan', metal='titanium']): rotor(), blades() there
+      duct   dict(x=fan face (middle of the blades) behind the highlight, r=0.5 dia): leave 0.12 to 0.2 fan diameters of duct on both sides for the depth of the blades
+    -> parts.fan.Engine (a Nacelle: .build, .on_skin, .implicit, pylon() work as before)"""
+    from parts.fan import Engine
+    return Engine(axis_p, axis_d, stations, lip, duct, dict(fan), nozzle, squash, scoop, **kw)
 
 
 def pylon(nacelle, body, chord, t, x0, z=None, sweep=0.0, side="R", fairing=0.04, z_nacelle=None, n=52, material="livery_side"):

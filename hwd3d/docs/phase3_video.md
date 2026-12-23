@@ -1232,5 +1232,4 @@ node tools/video/layers.mjs <job.json> --cams=<cams.json> --root=<app tree of th
 python3 -I -B tools/video/relayer.py --plan=<parts.json> --new=<layers/new> --mp4=<file>
 ```
 
-**A later render of case S**: the app's exposure opens by itself at a low sun once `docs/phase6_page.md` is merged. Set `ev` in the job to 0 then, or the film comes out 0.8 stops too bright.
-
+**A later render of case S**: since `docs/phase6_page.md` section 5 the app's exposure opens by itself at a low sun, so the job's `ev` is 0 now (it was 0.8 for the film above; with both the picture would be 0.8 stops too bright).
