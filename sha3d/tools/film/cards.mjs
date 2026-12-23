@@ -21,7 +21,7 @@ export const TEXTS = {
   },
 };
 
-const lerpRate = (v) => (v >= 100 ? +v.toPrecision(1 + (v < 1000 ? 1 : 0)) : v >= 10 ? (Math.abs(v / (Math.round(v / 5) * 5) - 1) < 0.07 ? Math.round(v / 5) * 5 : Math.round(v)) : Math.abs(v - Math.round(v)) < 0.17 ? Math.round(v) : +v.toFixed(1));
+const lerpRate = (v) => (v >= 100 ? +v.toPrecision(2) : v >= 10 ? (Math.abs(v / (Math.round(v / 5) * 5) - 1) < 0.07 ? Math.round(v / 5) * 5 : Math.round(v)) : Math.abs(v - Math.round(v)) < 0.17 ? Math.round(v) : +v.toFixed(1));
 /** simulated seconds per film second -> words; '' when the clock runs in real time (within 15 %) */
 export const rateClass = (m) => (m < 0.87 ? 'slow motion' : m <= 1.15 ? '' : m < 6 ? 'fast motion' : 'time-lapse');
 export function rateWords(lo, hi, mean) {

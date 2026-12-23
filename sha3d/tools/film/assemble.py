@@ -128,7 +128,7 @@ def draw_cards(out):
     P = json.load(open(f'{out}/words.json')); W, H = P['size']; assert abs(W / H - 16 / 9) < .002, '16:9 only'; warn = P['warn']; t0 = time.time(); SB, MD = 'InterDisplay-SemiBold', 'InterDisplay-Medium'
     for n in {l['pos'] for l in P['labels']} | ({'title'} if P['title'] else set()): shade(f'{out}/shade_{n}.png', W, H, n)
     for l in P['labels']:
-        solo = not l['text']; c = Card(W, H); ts = 46 if solo else 41; tw = c.text(0, 0, '00:00', ts, SB, tab=True, draw=False); gap = 18; size = 66; ind = 66 if solo else 33
+        solo = not l['text']; c = Card(W, H); ts = 54 if solo else 49; tw = c.text(0, 0, '00:00', ts, SB, tab=True, draw=False); gap = 18; size = 66; ind = 66 if solo else 33
         while l['text'] and c.text(0, 0, l['text'], size, SB, -.8, draw=False) > 1560 and size > 54: size -= 1
         w = ind + max(c.text(0, 0, l['text'], size, SB, -.8, draw=False), (tw if l['time'] else 0) + (gap + c.text(0, 0, l['sub'], ts, MD, .1, draw=False) if l['sub'] else 0)); hgt = 54 if solo else 128 if l['time'] or l['sub'] else 78
         if w > 1700: warn.append(f"{l['shot']}: the label is {w:.0f} px wide")
@@ -287,7 +287,7 @@ def build(o):
         T = ov.layer(ov.end['file']) if ov.end and ov.dir else None; ground = ground or defocus(slate(L['shots'][-1], 0, W, H), H)
         for j in range(end_n):
             if not A <= shots_n + j < B: continue
-            pic = [p.copy() for p in ground]; T and T.over(pic, ease(j, 12), -(1 - min(1, (j + 1) / 18)) ** 3 * 22 * W / 1920); fd = ease(end_n - 1 - j, 12); put(ov.round([(p - c) * fd + c for p, c in zip(pic, (16., 128., 128.))], shots_n + j))
+            g0 = 1 - ease(j, 18); pic = [(p.astype(f32) - c) * g0 + c for p, c in zip(ground, (16., 128., 128.))]; T and T.over(pic, ease(j, 12), -(1 - min(1, (j + 1) / 18)) ** 3 * 22 * W / 1920); fd = ease(end_n - 1 - j, 12); put(ov.round([(p - c) * fd + c for p, c in zip(pic, (16., 128., 128.))], shots_n + j))
     enc.stdin.close()
     if enc.wait(): raise SystemExit('ffmpeg failed')
     os.replace(part, o.out); rep['drafts'] = sorted(drafts); rep['end_frames'] = end_n if B == total else 0; C = {}

@@ -68,20 +68,30 @@ void main(){
   vec3 wp = p + (uCamRight * q.x + uCamUp * q.y) * s;
   vQ = aPos.xy; vQ0 = q; vA = iM1.x; vSeed = iM1.y; vWP = wp; vS = s;
   emitClip(wp, wp);
+#ifdef SOFT_SUN
+  gl_Position.z = 0.0;     // (drawn over the finished picture, without a depth buffer: js/renderer.js, items marked late)
+#endif
 }`;
 export const SMOKE_FS = `
 #include <common>
 in vec4 vClip; in vec4 vPrevClip;
 in vec2 vQ; in vec2 vQ0; in float vA; in float vSeed; in vec3 vWP; in float vS;
 uniform vec3 uCamRight; uniform vec3 uCamUp; uniform float uGroundY;
+#ifdef SOFT_SUN
+uniform sampler2D uAux;    // how far away the things in the picture are
+#endif
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 void main(){
   float r = length(vQ); if (r > 1.0) discard;
   vec2 o = vec2(vSeed * 7.3, vSeed * 3.1);
   float n = texture(uNoise, vQ * 0.11 + o).b * 0.5 + texture(uNoise, vQ * 0.27 + o.yx).g * 0.32 + texture(uNoise, vQ * 0.6 - o).b * 0.18;
   float q = r + (n - 0.5) * 1.25, dens = 1.0 - smoothstep(0.0, 0.95, q); dens = pow(dens, 1.4) * (1.0 - smoothstep(0.6, 1.0, r));
-  float a = dens * vA * smoothstep(-0.05, 0.55, (vWP.y - uGroundY) / max(vS * 0.5, 0.2)); if (a < 0.002) discard;
-  vec3 V = normalize(uCamPos - vWP); float mu = dot(-V, uSunDir), z = sqrt(max(1.0 - r * r, 0.0));
+  float a = dens * vA * smoothstep(-0.05, 0.55, (vWP.y - uGroundY) / max(vS * 0.5, 0.2)), z = sqrt(max(1.0 - r * r, 0.0));
+#ifdef SOFT_SUN
+  { float h = 0.6 * vS * z + 0.02; a *= smoothstep(-h, h, texelFetch(uAux, ivec2(gl_FragCoord.xy), 0).r - length(vWP - uCamPos)); }   // (a puff is a ball: a wheel that stands in it hides the part behind it, and there is no edge)
+#endif
+  if (a < 0.002) discard;
+  vec3 V = normalize(uCamPos - vWP); float mu = dot(-V, uSunDir);
   vec3 N = normalize(uCamRight * (vQ0.x + (n - 0.5) * 0.7) + uCamUp * (vQ0.y + (n - 0.5) * 0.5) + V * z * 0.8);
   float wrap = clamp(dot(N, uSunDir) * 0.6 + 0.4, 0.0, 1.0), thin = 1.0 - 0.55 * dens;
   float fwd = pow(max(mu, 0.0), 6.0) * 1.6 * thin;

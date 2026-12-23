@@ -61,7 +61,12 @@ time is what counts: it does not depend on what else is running, and several bro
 | 1920 x 1080 | `--n 4` | 13 / 10 s | 13 / 11 s |
 | 2560 x 1440 | `--n 5 --scale 0.75` | 16 / 14 s | 17 / 16 s |
 
-A start of the browser takes 11-20 s, entering a shot 1-6 s, a browser 1.5-2.4 GB. A film of 100 s at 1080p is about 8 hours of processor time (four free cores: not measured, at best a quarter of that). Most of it is the close-range ground shader.
+Measured again on 2026-12-23 at 2560 x 1440, `--n 5 --scale 0.75`, with the finished aircraft, city and ground and three browsers at once (seconds per picture; processor time was within 4 % of it): d05_sun 10,
+a08_brakes 18, b06_engine with its 8 sub-frames 45; the first picture of a browser takes 20 to 40 s longer. The whole film is an estimate: the 35 shots at 960 x 540, scaled by a line through five shots measured at both
+sizes (it misses them by 1.2 s at most), give 24 s a picture and about 16 hours for 2,400 pictures, some 6 hours with three browsers. `--scale 0.667` gained about 3 % (two pictures only), Mesa about a tenth over the
+browser's own software renderer. b05_push and c04_chase looked the same with 5 and with 8 sub-frames.
+
+A start of the browser takes 11-20 s, entering a shot 1-6 s, a browser 1.5-2.4 GB. Most of the time goes into the close-range ground shader.
 
 ## Shot list
 

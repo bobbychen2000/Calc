@@ -183,7 +183,7 @@ void shadeSkin(vec3 wp, vec3 N, vec3 V, float dist, int kind, vec3 albedo, float
   vec3 col0 = S.paint; S.paint = mix(S.paint, vec3(0.012, 0.016, 0.060), S.mark * 0.94); S.paint *= mix(vec3(1.0), vec3(0.40, 0.36, 0.31), min(S.dirt, 1.0) * 0.62); S.paint *= 1.0 - 0.42 * S.seam; S.paint = mix(S.paint, min(S.paint * 1.25 + 0.03, vec3(0.8)), 0.6 * S.edge); S.paint *= (1.0 - 0.88 * S.gap) * (1.0 - 0.20 * S.rivet); S.metal *= 1.0 - max(S.gap, S.mark); S.coatK *= (1.0 - 0.9 * S.gap) * (1.0 - 0.6 * min(S.dirt, 1.0)); S.rough = mix(S.rough, 0.6, min(S.dirt, 1.0) * 0.7);
   // the slopes of the skin: along the body, and across it
   vec3 T = normalize(M[0] - N * dot(N, M[0])), B = cross(N, T), Nc = normalize(N + T * S.bump.x + B * S.bump.y);
-  float sh = getShadow(wp, N, dist) * cloudShadow(wp) * acRim(N, V), up = N.y * 0.5 + 0.5, occ = mix(S.ground, S.sky, smoothstep(0.15, 0.85, up)), ao = (ch == 1 ? 1.0 : mix(0.72, 1.0, smoothstep(-0.7, 0.3, N.y))) * occ * (1.0 - 0.5 * S.gap), NoV = max(dot(Nc, V), 0.0);
+  float sh = getShadow(wp, N, dist) * cloudShadow(wp) * acRim(N, V), up = N.y * 0.5 + 0.5, occ = mix(S.ground, S.sky, smoothstep(0.15, 0.85, up)), ao = (ch >= 1 && ch <= 4 ? 1.0 : mix(0.72, 1.0, smoothstep(-0.7, 0.3, N.y))) * occ * (1.0 - 0.5 * S.gap), NoV = max(dot(Nc, V), 0.0);
   if (ch == 1) deckWiper(vLP, uSunDir * M / sc, sh, ao);
   float edge = sliver(NoV, N.y); vec3 col = shadePBR(S.paint, Nc, S.metal > 0.5 ? V : lobeView(Nc, V, NoV), mix(max(S.rough, 0.5), S.rough, S.metal), S.metal, sh, ao, mix(0.0, 1.0, S.metal)) + shaObjFlood(wp, N, S.paint, wp.y - uGroundY) * ao + logoLight(S.paint, N), H = normalize(uSunDir + V), R = reflect(-V, Nc);
   if (S.win > 0.001) {   // cabin window: black seal, pane, white tunnel, blind or cabin behind

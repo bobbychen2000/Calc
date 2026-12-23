@@ -303,7 +303,7 @@ export class Renderer {
     this.drawItems(scene.items, 'main', C.vpNear, C.pos, planesNear, it => !it.blend && distMin(it.bbox) < C.split * 1.08);
     this.curRange = [0, C.split * 1.08];
     const blended = scene.items.filter(it => !!it.blend).map(it => ({ it, key: it.sortKey ? it.sortKey(C.pos) : -1e9 })).sort((a, b) => b.key - a.key).map(o => o.it);
-    this.drawItems(blended, 'main', C.vpNear, C.pos, planesNear, it => !it.farOnly && distMin(it.bbox) < C.split * 1.08);
+    this.drawItems(blended, 'main', C.vpNear, C.pos, planesNear, it => !it.farOnly && !(this.softSun && it.late) && distMin(it.bbox) < C.split * 1.08);
     this._sync('near');
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.DEPTH_TEST);
@@ -315,7 +315,11 @@ export class Renderer {
     gl.blitFramebuffer(0, 0, this.W, this.H, 0, 0, this.W, this.H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     this._sync('resolve');
-    if (this.softSun) this.occlude(C, sub);
+    if (this.softSun) {
+      this.occlude(C, sub);
+      // smoke comes last: the shade of folds and of the ground under the wheels does not lie on it (it turned smoke orange), and it reads how far away the things are, for a soft edge where it meets them
+      if (blended.some(it => it.late)) { this.resColor.bind(); this.drawItems(blended, 'main', C.vpNear, C.pos, planesNear, it => !!it.late); gl.disable(gl.CULL_FACE); }
+    }
     if (this.film) { this.film.finish(this, C, t, post); this.prev = C; return C; }
     // motion blur
     let src = this.resColor.tex[0];
