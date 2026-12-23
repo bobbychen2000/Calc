@@ -85,7 +85,7 @@ States: **open** · **not checked** (somebody reported it, nobody has verified i
 
 | Nr | Point | State | What is known |
 |---|---|---|---|
-| E1 | Flight data sample `data/snapshot.js` held adsb.fi data (personal use only) | done 23 Dec 2026 | rebuilt from adsb.lol's public archive (ODbL) for the same moment; the old file stays in the repository's history |
+| E1 | Flight data sample `data/snapshot.js` held adsb.fi data (personal use only) | done 23 Dec 2026 on this branch | rebuilt from adsb.lol's public archive (ODbL) for the same moment; the old file stays in the repository's history, and as the current copy on 26 other branches: 24 finished work branches (`wf/*`) and the Shanghai and Hayward branches. Those two take the new file with their next merge from here; the default branch never had it |
 | E2 | Stand names and stand plan from flysfo.com have no published licence | owner | `data/sfo_stands.*`; `docs/ATTRIBUTION.md`, "Open owner decisions" |
 | E3 | The A380 textures may be under a licence that forbids commercial use | open | `docs/ATTRIBUTION_models.md:48`; matters if a published film shows an A380 |
 | E4 | The notice of the polygon code (earcut, ISC licence) is missing | open | `js/live/earcut.js`, `docs/licences/`; a five-minute repair |
