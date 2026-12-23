@@ -473,7 +473,7 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const aptA = texture(aptAlb, auv).mul(inApt).toVar();
     if (surf) {
       // borders between the kinds of ground: either side from the bake M metres off the border, the border itself filtered over the pixel's footprint
-      // across it. Ground without pavement has a ragged edge (grass and soil reach up to 0.3 m over the shoulder, crumbs lie further in)
+      // across it. Ground without pavement has a ragged edge (grass and soil reach up to 0.2 m over the shoulder, crumbs lie further in)
       const M = 1.2; const b = borderAt(surf, st), gx = dFdx(auv).toVar(), gy = dFdy(auv).toVar(), jx = dFdx(st).toVar(), jy = dFdy(st).toVar();
       const e1 = texture(noiseTex, wp.xz.mul(0.31)).r.toVar(), e2 = texture(noiseTex, wp.xz.mul(1.27)).g.toVar(), e3 = texture(noiseTex, wp.xz.mul(4.1)).b.toVar();
       If(inApt.greaterThan(0.5).and(b.l.greaterThan(0.0)).and(b.l.lessThan(M)).and(fw.lessThan(1.6)), () => {
@@ -484,7 +484,7 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
           const o0 = own.lessThan(0.5), t0 = oth.lessThan(0.5); const sg = select(o0, float(1.0), select(t0, float(-1.0), float(0.0))).toVar();
           // (only soil and grass, told by their hue; the image also shows service roads and slabs, whose edge is as straight as the other pavement's)
           const im = select(o0, A.rgb, B.rgb).toVar(), soil = smoothstep(0.1, 0.26, im.r.sub(im.b).div(max(im.r, 0.01))).toVar();
-          const rag = e1.sub(0.5).mul(0.34).add(e2.sub(0.5).mul(0.22)).add(e3.sub(0.5).mul(0.10)).mul(soil);
+          const rag = e1.sub(0.5).mul(0.20).add(e2.sub(0.5).mul(0.13)).add(e3.sub(0.5).mul(0.08)).mul(soil);
           const s = b.l.sub(sg.mul(rag)).toVar(); const c = clamp(s.div(f).add(0.5), 0.0, 1.0).toVar();
           aptA.assign(mix(B, A, c));
           // crumbs of soil on the pavement next to it, a dark joint between two pavements
