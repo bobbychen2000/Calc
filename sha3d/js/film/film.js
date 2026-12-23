@@ -78,10 +78,11 @@ export async function start(list, opts = {}) {
   scene.commit = () => { commit0(); for (const ac of scene.aircraft) last.set(ac, { W: ac.matrix(), L: ac._list }); loose = looseNew; };
 
   // ---------------------------------------------------------------- playing
-  const jitter = (i) => (O.n === 1 ? null : [((0.5 + (i + 1) * 0.7548776662466927) % 1) - 0.5, ((0.5 + (i + 1) * 0.5698402909980532) % 1) - 0.5]), sub = (i) => O.shutter * (i + 0.5) / O.n, n0 = O.n;
-  const camOf = (C, j, keep = false) => ({ keepShadows: keep, pos: C.pos, dir: C.dir, up: C.up, fov: C.fov, near: C.near, split: C.split, far: C.far, shadowFocus: C.shadowFocus, jitter: j, seed: j ? (j[0] + 0.5) : 0, few: O.n >= 4 });   // (few: half the samples of shadows and occlusion, the sub-frames add up)
+  const COLS = { 2: [0, 1], 3: [1, 0, 2], 4: [1, 3, 0, 2], 5: [1, 3, 0, 2, 4], 6: [0, 2, 4, 1, 5, 3], 8: [0, 3, 6, 1, 4, 7, 2, 5] };   // every sub-frame has its own row and its own column of the pixel
+  const jitter = (i) => (O.n === 1 ? null : COLS[O.n] ? [(COLS[O.n][i] + 0.5) / O.n - 0.5, (i + 0.5) / O.n - 0.5] : [((0.5 + (i + 1) * 0.7548776662466927) % 1) - 0.5, ((0.5 + (i + 1) * 0.5698402909980532) % 1) - 0.5]), sub = (i) => O.shutter * (i + 0.5) / O.n, n0 = O.n;
+  const camOf = (C, j, keep = false) => ({ keepShadows: keep, pos: C.pos, dir: C.dir, up: C.up, fov: C.fov, near: C.near, split: C.split, far: C.far, shadowFocus: C.shadowFocus, jitter: j, seed: j ? (j[0] + 0.5) : 0 });
   async function enter(sid) {
-    now = film.find(f => f.shot.id === sid); if (!now) throw new Error('no shot ' + sid); O.n = (now.shot.render && now.shot.render.n && n0 > 1) || n0; F.opts = { ...(F.opts0 ||= F.opts), ...((now.shot.render || {}).post || {}), ...(O.post || {}) }; const t = Math.max(day0, now.S.sim(-1 / fps) - PRE_MS), cam = camOf(now.S.camera(0), null); skyAt = null;
+    now = film.find(f => f.shot.id === sid); if (!now) throw new Error('no shot ' + sid); O.n = (n0 > 1 && now.shot.render && now.shot.render.n) || n0; F.opts = { ...(F.opts0 ||= F.opts), ...((now.shot.render || {}).post || {}), ...(O.post || {}) }; const t = Math.max(day0, now.S.sim(-1 / fps) - PRE_MS), cam = camOf(now.S.camera(0), null); skyAt = null;
     if (clock.tA <= t && t - clock.tA <= 130000) { setT(Math.min(day1 - 5000, t + 600000)); await settle(cam); }   // (always a jump, never "played on from the last shot")
     setT(t); const p0 = real.now(), n = await settle(cam); F.frame = null; R.prev = null; return { id: sid, t, steps: n, ms: Math.round(real.now() - p0), aircraft: TR.aircraft().size };
   }

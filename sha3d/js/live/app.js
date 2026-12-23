@@ -26,7 +26,6 @@ import { AppEnv } from '../env/app_env.js';
 import { setRunwayHeadings } from '../env/state.js';
 import { m4 } from '../math.js';
 import { aircraftLightStates, setLightViewer, setLightFrame, setLightEnv } from '../env/aircraft_lights.js';
-import { DAY_GAIN } from '../env/lighting/display.js';
 import { LiveAircraft, TYPE_MODELS } from './aircraft.js';
 import { MODEL_SOURCES, SHARP } from './models.js';
 import { setLiveryNear } from '../aircraft/liveries.js';
@@ -129,7 +128,7 @@ export async function startApp(cfg) {
     const haze = 1 - 1 / (1 + Math.max(0, E.atm.sigmaSurface - 5e-5) / 6e-4); exposureLo += (exposure - exposureLo) * haze * sstep(-5, 3, elN);   // (haze lit by a low sun is bright itself: less of the rise the lower the visibility)
     R.extraCommon = { uNight: nightF, uCityAir: HAZE.city.map(v => v * nightF), uGroundY: GROUND_Y, uFloodNight: nightF };   // uFloodNight: the objects' apron flood (fix 2, N3)
     { const U = world.groundU; if (U && U.uFarHaze) U.uFarHaze[0] = 0; }   // (js/live/terminals.js: its own far haze is off: all haze over distance is in applyFog, by day and, lit by the city, by night; two of them left a black line at the night horizon)
-    setLightEnv(E, DAY_GAIN / 258); envInfo = { sun: { az: E.sun.az, el: E.sun.el }, metar };
+    setLightEnv(E); envInfo = { sun: { az: E.sun.az, el: E.sun.el }, metar };
   }
   function applyEnv(now, force) {
     const E = envCore.update(now, null);

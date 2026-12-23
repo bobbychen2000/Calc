@@ -114,11 +114,15 @@ sky into them step by step below -1 deg, so that dusk is blue and not black. Thi
 Glare 1 / angle^2 around the sun by how much of its disc is seen; heat shimmer (`HEAT_FS`: a few seconds of arc over warm ground, more behind running engines, never on what stands
 in front of the jet); then exposure, white balance, a tone curve per layer of the film with a little of each layer's neighbours mixed in, so very bright parts go to white by way of paler
 tints, light split toning, a gentle limit for colours purer than a screen can show (cut off at zero, the red sky had a hard edge where its blue began), fine grain, dither. `GRADES`: `day`, `sunset`, `dusk`. `--post '{"raw":1}'` gives the light before the film stage as 2^(20 v - 12), to try grades with outside the browser.
+A single bright sample is limited to 3 times its neighbours and the rest spread over 3 pixels (`GLINT_FS`), so that glints do not break into white dots.
 
 ## 8. Lamps (`js/live/airfield_lights.js`)
 
 Until the sun is at 0.5 deg a lamp is as bright as a camera sees it: its intensity in this direction over the area it is drawn on, times the exposure. Approach, threshold and runway lamps stand out along their
 beams, taxiway lamps are next to nothing. From there to -5.5 deg the old night law (Stevens, exponent 0.4) takes over; nights look as before.
+Aircraft lamps (`js/env/lighting/lamp_glare.js`, drawn by `js/shaders/sprites.js`): core = illuminance over the lens or at least about one pixel radius, times the exposure; round it a glare K E / angle^2 (K 1.5e-3 by day, 6e-4 at night,
+in a film times 0.6 + 1.6 x `lens.flare`). At night the law of the airfield lamps. The glare is there as long as the lamp itself is seen, looked up in the distances of the last picture. `js/scene.js` `put()` hands over `s.dir` and a negative
+`s.k`: that is how the shader tells aircraft lamps from mast and bridge lamps. All [inf].
 
 ## 9. Photographs used for comparison
 

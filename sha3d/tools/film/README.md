@@ -103,6 +103,8 @@ A start of the browser takes 11-20 s, entering a shot 1-6 s, a browser 1.5-2.4 G
 - **Shadows** are fitted to what the camera looks at (`cam.shadowFocus`), so a long lens from 1,700 m still has 3 cm shadows on the aircraft.
 - **Sun and sky** are a function of the simulated time: direction and colour of the sun in every sub-frame, the sky itself every 4 simulated seconds near the horizon (30 by day).
 - Nothing of the interface is drawn, no flight identity is asked for (`/api` answers 404), `refs/` is never served.
+- **Sub-frames**: `render.n` of a shot counts as soon as the recorder runs with more than one; every sub-frame has its own row and column of the pixel (`COLS` in `js/film/film.js`).
+- **Fast clocks**: from 12 simulated seconds per film second on nobody walks, from 150 on trains are seen only where they stop (`LAPSE` in `js/world/gse_turn.js`).
 
 ## Per-frame rows (`.jsonl`)
 

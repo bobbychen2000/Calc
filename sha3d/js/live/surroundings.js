@@ -30,7 +30,7 @@ registerExtension({
   frame(t, app) {
     if (!S) return [];
     if (job) { const t0 = performance.now(), ms = film() ? 1e9 : Math.max(10, Math.min(250, 0.35 * (t0 - (S.tj || t0)))); S.tj = t0; const I = S.info; try { while (performance.now() - t0 < ms) { const a = performance.now(), d = job.next().done; I.work = Math.round((I.work || 0) + performance.now() - a); { const q = Math.round(performance.now() - a); if (q > (I.slice || 0)) { I.slice = q; I.at = Object.keys(I.ms || {}).pop() || 'start'; } } if (d) { job = null; break; } } } catch (e) { console.warn('[surroundings] stopped', e); I.state = 'failed: ' + e.message; job = null; S.on = S.ready; } }
-    if (S.ready && S.on) { const F = window.SHA_FILM, d = t - S.t0, dt = F && F.on ? (d > 0 && d < 1.5 * F.rate / F.fps ? d : F.exposure) : S.t0 === undefined ? 0 : Math.min(0.2, Math.max(0, t - S.t0)); S.t0 = t; S.now = [t, dt, (app.R.extraCommon && app.R.extraCommon.uNight) || 0]; return S.roadItems || []; }
+    if (S.ready && S.on) { const F = window.SHA_FILM, d = t - S.t0, dt = F && F.on && F === S.film && S.now ? S.now[1] : F && F.on ? (d > 0 && d < 1.5 * F.rate / F.fps ? d : F.exposure) : S.t0 === undefined ? 0 : Math.min(0.2, Math.max(0, t - S.t0)); S.t0 = t; S.film = F; S.now = [t, dt, (app.R.extraCommon && app.R.extraCommon.uNight) || 0]; return S.roadItems || []; }
     return [];
   },
 });

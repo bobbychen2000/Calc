@@ -22,6 +22,12 @@ movements of the five days; `tools/liveries/`, `data/liveries/`, `jobs/liveries.
   page: `SOFTGL=1 TRAFFIC=1 SCENES=checks|days,gone,tail|ui|perf|jumps W=640 H=400 node livetest.mjs jobs/traffic.mjs`. The harness has the traffic off without `TRAFFIC=1`.
 - Moving parts (turning fans and wheels, flaps, spoilers, gear trucks, tyre smoke): `js/aircraft/rig.js`, `js/live/touchdown_fx.js`, `docs/phase4/moving_parts.md`, `node tools/aircraft/test_rig.mjs`;
   settings `SHA.moving`, `SHA.smoke`. Ground seen from close by: `js/world/ground_close.js`, `js/shaders/ground_close.js` (`?close=0`).
+- Aircraft from close by (high and ultra tiers): `js/aircraft/detail_*.js` (engine, gear, wing, small parts of the 777; `SHA.moving.detail`), the GE90 fan `js/aircraft/{fan_ge90,detail_fan}.js`, the paint skin `js/live/skin.js` +
+  `tools/liveries/skin.py` (`docs/phase4/skin.md`, `node tools/liveries/test_skin.mjs`), cut flaps, slats and spoilers `js/aircraft/highlift*.js` with `data/highlift/*.bin` (`docs/phase4/wings.md`). After a change of `highlift*.js`, of
+  `repairNormals` in `js/live/models.js` or of a model file: `node tools/aircraft/build_highlift.mjs`. Tests: `node tools/aircraft/{test_rig,test_flaps,test_tips,test_wing_stretch,test_skin_shape,check_glsl}.mjs`.
+- The apron from close by: `js/world/gse_*.js` (vehicles, tug, bridges, crew; `?gse=0`); houses, trees and cars round the airport: `js/live/surroundings.js` (order 45, `?sur=0`), `data/sha_surroundings.json`, `docs/phase5/surroundings.md`,
+  `node tools/terrain/test_surroundings.mjs`. Light: `js/atmosphere.js`, `docs/phase5/light.md`, `node tools/light/fit_sky.mjs --check`, `SHA.light.haze`.
+- **Every open item is in `docs/OPEN_ITEMS.md`** (owner's order of 2026-12-23: looked through every hour of work, and before a version is published).
 - Films: `tools/film/README.md` (shot list, recorder, music, titles, assembly). `js/film/**` is loaded only by the recorder.
 - URL options: `traffic=0`, `day=YYYY-MM-DD`, `sim=<ISO>`, `speed=0|1|10|60`, `identity=0`. In the page: `SHA.traffic`, `SHA.sim`.
 - For Claude: `node tools/live/build_artifact.mjs` (`--check`), `SOFTGL=1 [DEVICE='iPhone 15'] node jobs/artifact.mjs`. A new `fetch` / `Worker` / image address in `js/` must be added to
@@ -239,7 +245,7 @@ liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
   black, at night (fix round 4, F5; `ground.js AERO_NIGHT`, inf): a sky glow k 0.10 × albedo (URBAN_NIGHT tint) and the urban
   glow feathered ~200-400 m into it (mip `featherLod` 5.5 of the context map's aerodrome alpha), both kept off the flood-lit
   apron (`shaApronLit`). Airfield lighting: `js/live/airfield_lights.js` (`docs/phase5/lights.md`, every position and
-  level inf). The ground program has no free texture unit (16 of 16): a new picture goes into a layer of `uGdTex` (`docs/phase5/ground_close.md`).
+  level inf). The ground program has one free texture unit (15 of 16 since the shadow maps share one texture, `docs/phase5/light.md` section 5): keep it free, a new picture goes into a layer of `uGdTex` (`docs/phase5/ground_close.md`).
 - **Object and aircraft flood** (fix round 2): chunk `sha_obj_flood` (`js/shaders/objects.js` `shaObjFlood`, inf) gives
   object surfaces over the lit apron the ground's flood (faded out 14-24 m above the ground). The object programs and
   both aircraft programs (`aircraft.js` AC_FS, `aircraft_real.js` ACR_FS) include it; `app.js floodUniforms` binds the

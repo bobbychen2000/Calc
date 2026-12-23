@@ -65,6 +65,7 @@ export function attachApron({ app, sys, G }) {
   let turn = null; const near2 = sys.gates.map(g => ({ g, d: 0 }));
   function stands(cam) { if (!turn) turn = makeTurn({ L, sys, G, times, apronRings: (app.markings && app.markings.apron && (app.markings.apron() || {}).equipment) || [] }); const now = sys.now(); for (const o of near2) { o.d = hyp(o.g.nose[0] - cam[0], o.g.nose[1] - cam[2], cam[1] - G); if (o.d < RANGE.gear + 30) turn.stand(o.g, now, o.d, near.has(o.g.id)); } }
   const f0 = scene.frame.bind(scene);
-  scene.frame = (t, cam) => { L.eager = !!film(); L.begin(cam); if (!sys._jump && pick(cam)) { sys.dirty = true; if (sys._chunked && sys._shown) sys.buildChunked(); } const fr = f0(t, cam); try { stands(cam); vehicles(cam); pushes(fr.items, cam); for (const it of L.end({ ground: G, shadowMaps: film() ? 3 : 2 })) fr.items.push(it); } catch (e) { if (!L.bad) { L.bad = true; console.error('[gates] close range', e); } } return fr; };
+  scene.frame = (t, cam) => { L.eager = !!film(); L.begin(cam); if (!sys._jump && pick(cam)) { sys.dirty = true; if (sys._chunked && sys._shown) sys.buildChunked(); } const fr = f0(t, cam); try { stands(cam); vehicles(cam); pushes(fr.items, cam); for (const it of L.end({ ground: G, shadowMaps: film() ? 3 : 2 })) if (it.blend) fr.items.push(it); else fr.items.unshift(it);   // (the solid ones first: they hide ground that is dear to draw)
+     } catch (e) { if (!L.bad) { L.bad = true; console.error('[gates] close range', e); } } return fr; };
   return { layer: L, stats: () => ({ ...L.stats, meshes: L.M.size, near: [...near], waiting: L.waiting }) };
 }

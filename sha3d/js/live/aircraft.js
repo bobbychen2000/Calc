@@ -243,7 +243,7 @@ export class LiveAircraft extends Aircraft {
     this.realUniforms(this._U); skinOn(this, this._U);
     const out = [];
     for (const it of this._items) { it.model = model; it.prevModel = prevModel; it.bbox = bbox; it.castShadow = shadow; out.push(it); }
-    // the turning wheels and fans (one draw; js/shaders/aircraft_real.js ROTOR_VS)
+    // the turning wheels and fans (one draw; js/aircraft/detail_rotor.js ROTOR_VS)
     if (this.rotorOn) {
       const Q = rotorOf(M), P = this._rigU; if (!this._rotU) this._rotU = { uFanMap: Q.map, uGroup: P.group, uSpin: P.spin, uDirt: this.dirt, ...RIG.flood };
       const near = this.detailOn && Q.fan; out.push({ mesh: near ? Q.wheels : Q.mesh, prog: 'rotor', model, prevModel, uniforms: this._rotU, bbox, castShadow: shadow, noCull: true });
