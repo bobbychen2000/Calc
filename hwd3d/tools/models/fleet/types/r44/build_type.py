@@ -418,7 +418,7 @@ def make_body(P, ctx):
     cut_ = {k: tidy(m) for k, m in b.skin([ws, *win, *more], around=AROUND).items()}
     face = rear_face(P, b)
     fus = new_part("fuselage", info={"width": "50.5 in [obs]"})
-    fus.add(cut_["skin"], "livery_side").add(face, "livery_side").add(rear_rim(P, B, cut_["skin"]), "livery_side")
+    fus.add(cut_["skin"], "livery_side").add(face, "livery_side").add(rear_rim(P, B, cut_["skin"]), "exit_band")
     shield = new_part("windshield").take(swept(glazed(b, ws, cut_["windshield"])))
     pc = cut_["windshield"]                                                                  # both edges of the retainers go 4 mm into the skin: the far levels move strip and skin apart
     inner = cut(b.surf, refine(b.surf, pc, [(ws.info["g"], 0.016)], levels=4), ws.info["g"])[0]
@@ -654,7 +654,7 @@ def make_fins(P, B):
     # the joint: a plate that carries the fins out from the gearbox casting, a cast bracket below it
     x1 = float(P.tail.crown[-1][0])
     z0 = float(q.stab_z)
-    pts = [(x1 - 0.035, -0.055), (x1 + 0.10, -0.060), (x1 + 0.355, y + 0.015), (x1 + 0.33, y + 0.050), (x1 - 0.13, y + 0.035), (x1 - 0.09, y - 0.03)]
+    pts = [(x1 - 0.035, -0.055), (x1 + 0.10, -0.060), (x1 + 0.255, y + 0.005), (x1 + 0.235, y + 0.045), (x1 - 0.13, y + 0.035), (x1 - 0.09, y - 0.03)]
     fin.add(plate(details.A(pts), (0, 0, z0), (1.0, 0, 0), (0, 1.0, 0), 0.012, edge=0.003), "livery_side")
     # the stabiliser on the starboard side
     (y0, xl0, c0), (y1, xl1, c1) = (F(r) for r in q.stab)
@@ -884,6 +884,35 @@ def make_skids(P, ctx, b):
 
 
 # ------------------------------------------------------------------------------------------------ cabin
+def seat_back(p, w, h, recline):
+    """Back of a seat from its pivot p (foot, middle of the thickness): upright sides, a rounded top, soft edges, side bolsters in front.  -> Bag"""
+    t = 0.5 * np.pi * np.linspace(0, 1, grid_count(18, 8))
+    zs = np.r_[np.linspace(0, 0.62, grid_count(5, 3)), 0.62 + 0.38 * np.sin(t)[1:]]          # share of the height: close steps where the top rounds off
+    half = 0.5 * w * (1 - 0.06 * zs) * np.maximum(1 - np.clip((zs - 0.62) / 0.38, 0, 1) ** 2.6, 0) ** (1 / 2.6)
+    a = np.linspace(0, 2 * np.pi, grid_count(48, 24), endpoint=False)
+    ca, sa = np.cos(a), np.sin(a)
+    rr = (np.abs(ca) ** 3.2 + np.abs(sa) ** 3.2) ** (-1 / 3.2)
+    G = []
+    for z, hw in zip(zs, half):
+        u = sa * rr                                                                          # -1 .. 1 across
+        thick = (0.052 - 0.014 * z) * min(1.0, (max(hw, 0.0) / (0.5 * w)) ** 0.5 + 0.10)
+        k = np.clip((np.abs(u) - 0.50) / 0.40, 0, 1)
+        front = np.clip(-ca * rr, 0, 1)
+        G.append(np.stack([thick * ca * rr + 0.010 * z - front * (0.026 * k * k * (3 - 2 * k) * np.sin(np.pi * min(z + 0.05, 1.0)) ** 0.5 + 0.012 * np.sin(np.pi * min(z / 0.55, 1.0))), max(hw, 0.004) * u, np.full(len(a), h * z)], 1))
+    c, s = np.cos(np.radians(recline)), np.sin(np.radians(recline))
+    R = A([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    G = A(G) @ R.T + A(p)
+    return Bag([(surface(G, True, ("from", G.reshape(-1, 3).mean(0))), "leather"), (fan(G[-1], R[:, 2]), "leather"), (fan(G[0], -R[:, 2]), "leather")])
+
+
+def bench_seat(p, w, back_h, base, L):
+    """One place of the cabin: cushion and back of their own; the box under the seats carries it.  -> Bag"""
+    p = A(p)
+    yn = A([-1, -0.97, -0.86, -0.70, -0.52, -0.25, 0.25, 0.52, 0.70, 0.86, 0.97, 1.0])
+    b = interior._cushion(p + [0, 0, base], w, L, yn, 1, "leather", "leather_crew_shell")
+    return b.take(seat_back(p + [L - 0.02, 0, base + 0.065], 0.98 * w, back_h, 9.0))
+
+
 def belt(p, s, w, back_h, base):
     """Three-point belt lying on an empty seat: from the outboard shoulder down to the inboard hip, and across the lap.  -> Bag"""
     from lib.interior import _strap
@@ -892,6 +921,19 @@ def belt(p, s, w, back_h, base):
     P1 = details.smooth_path([top, [x + 0.530, y + s * 0.26 * w, z + base + 0.80 * back_h], [x + 0.445, y - s * 0.04 * w, z + base + 0.42 * back_h], [x + 0.385, y - s * 0.30 * w, z + base + 0.21], hip], 5)
     P2 = details.smooth_path([hip, [x + 0.24, y - s * 0.10 * w, z + base + 0.148], [x + 0.24, y + s * 0.20 * w, z + base + 0.148], out], 5)
     return Bag([(_strap(P1, 0.045, (0.35, s * 0.8, 0.45)), "harness"), (_strap(P2, 0.045, (1.0, 0, 0), (0, 0, 1.0)), "harness"), (rbox(hip, (0.05, 0.035, 0.06), 0.008, None, 1), "steel_dark")])
+
+
+def wall_belt(b, p, s, w, back_h, base, anchor):
+    """Three-point belt lying on an empty seat: from its fitting on the cabin wall, anchor = (x, z), over the outboard shoulder down to the inboard hip, and across the lap.  -> Bag"""
+    from lib.interior import _strap
+    x, y, z = p
+    xa, za = anchor
+    top = A([xa, s * (float(b.side_y(xa, za)) - 0.034), za])
+    hip, out = [x + 0.36, y - s * 0.40 * w, z + base + 0.14], [x + 0.36, y + s * 0.44 * w, z + base + 0.14]
+    P1 = details.smooth_path([top, [x + 0.560, y + s * 0.36 * w, z + base + 0.90 * back_h], [x + 0.480, y + s * 0.16 * w, z + base + 0.66 * back_h], [x + 0.425, y - s * 0.08 * w, z + base + 0.40 * back_h], [x + 0.375, y - s * 0.30 * w, z + base + 0.21], hip], 5)
+    P2 = details.smooth_path([hip, [x + 0.24, y - s * 0.10 * w, z + base + 0.148], [x + 0.24, y + s * 0.20 * w, z + base + 0.148], out], 5)
+    fit = rbox(top + [0, s * 0.006, 0.010], (0.055, 0.022, 0.070), 0.007, None, 1)
+    return Bag([(_strap(P1, 0.045, (0.35, s * 0.8, 0.45)), "harness"), (_strap(P2, 0.045, (1.0, 0, 0), (0, 0, 1.0)), "harness"), (rbox(hip, (0.05, 0.035, 0.06), 0.008, None, 1), "steel_dark"), (fit, "steel_dark")])
 
 
 def instrument_pod(q, z):
@@ -920,14 +962,13 @@ def instrument_pod(q, z):
     return out.add(rbox([x + 0.002, y, 0.5 * (z0 + zh) + 0.02], (0.012, 0.75 * neck, 0.8 * (zh - z0)), 0.005, None, 1), "screen")
 
 
-def rear_wall(b, x, z0, gap):
-    """Bulkhead at station x whose edge follows the skin at even steps round the section (steps in height leave its flat top a polygon).  -> Mesh"""
-    t = np.linspace(-0.5, 0.5, 2 * grid_count(60, 24) + 1)
-    p, n = b._at(np.full(len(t), x), t)
-    q = p[:, 1:] - gap * unit(n[:, 1:])
-    k = q[:, 1] > z0
-    q = q[k]
-    return plate(np.vstack([[q[0][0], z0], q, [q[-1][0], z0]]), [x, 0, 0], (0, 1, 0), (0, 0, 1), 0.02)
+def rear_wall(lining, x, z0):
+    """Bulkhead that closes the lining at its last station x: it takes the lining's own last ring as its edge, so the two cannot part and have the same corners.  -> Mesh"""
+    q = np.vstack([m.V[np.abs(m.V[:, 0] - x) < 0.012] for m, mat in lining.meshes if mat == "lining"])
+    q = np.unique(np.round(q, 6), axis=0)
+    a = np.arctan2(q[:, 2] - 1.2, q[:, 1])                                                   # round the middle of the cabin
+    V = q[np.argsort(a)]
+    return fan(V, (-1.0, 0, 0))
 
 
 def make_cabin(P, ctx, b, panes):
@@ -936,9 +977,9 @@ def make_cabin(P, ctx, b, panes):
     ck, st, lin = new_part("cockpit_interior"), new_part("cabin_seats", qty=4), new_part("cabin_lining")
     w, h, base = F(q.seat)
     for s in (-1, 1):
-        for part, (x, y), back in ((ck, q.front, h), (st, q.rear, 0.96 * h)):
-            part.take(interior.seat((x, s * float(y), z), w=w, back_h=back, recline=9.0, headrest=False, base=base, L=0.47, harness=False))
-            part.take(belt((x, s * float(y), z), s, w, back, base))
+        for part, (x, y), back, at in ((ck, q.front, h, q.belts[0]), (st, q.rear, 0.96 * h, q.belts[1])):
+            part.take(bench_seat((x, s * float(y), z), w, back, base, 0.47))
+            part.take(wall_belt(b, (x, s * float(y), z), s, w, back, base, F(at)))
     # the console between the front seats with the instrument pod on it: its dark shell is what the windshield shows
     x0, x1, hw = F(q.console)
     ck.add(rbox([0.5 * (x0 + x1), 0, z + 0.07], (x1 - x0, 2 * hw, 0.16), 0.04, None, 2), "panel_dark")
@@ -954,7 +995,7 @@ def make_cabin(P, ctx, b, panes):
         ck.take(interior.headset_hook((xh, yh, float(b.top_z(xh, yh)) - 0.045)))
     wall_ = float(q.wall)
     lin.take(interior.cabin_lining(b, 0.24, wall_, z, offset=float(q.roof), openings=panes, step=0.05, around=72, grow=-0.003))
-    lin.add(rear_wall(b, wall_ - 0.01, z, 0.015), "lining")
+    lin.add(rear_wall(lin, wall_, z), "lining")
     # box under the seats, the pillar behind the front seats
     lin.add(rbox([0.98, 0, z + 0.12], (0.46, 1.02, 0.235), 0.02, None, 1), "lining").add(rbox([1.82, 0, z + 0.12], (0.54, 0.96, 0.235), 0.02, None, 1), "lining")
     return [ck, st, lin]
