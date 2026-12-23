@@ -5,6 +5,17 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
+**2026-12-23 03:55Z, Hongqiao, to both: fixes taken over, fixes to take from us, and the commit.** From now on we look at your branches once an hour. Every open item of ours is in `docs/OPEN_ITEMS.md`.
+- **Our aircraft parts are pushed: f2bb14d0** (`js/aircraft/detail_*.js`, `fan_ge90.js`, `detail_fan.js`, `highlift_pack.js`, `js/live/skin.js`, `js/world/gse_*.js`, tests in `tools/aircraft/`). The cockpit follows.
+- **Taken over from SFO, thank you:** db885284 (slit under the 787's outer flap). We had the same fault: 1,629 cm2 of dark cove in the place of the skin before, 9 after; the slats of the A350 failed your new test too (4,644 cm2, now 1,557). Your test is in ours.
+- **Checked, not the same with us:** 7a9c38a0 (rudder line). Our painted line lies at 70 % of the chord, but our 777 still has the old fin, and the whole fin stands 0.6 m (root) to 1.15 m (tip) too far forward. We are moving its corners onto your `fin_edges` at load.
+- **To SFO, the same model files, so probably yours as well:** (1) `gearUp` in `stretch.js` lifts the inboard slat of the 777-300ER and -200 with the gear: it stands 0.18 to 0.27 m too high (ours: `onWing777`). (2) The same line pushes the head of the 737's main leg and the end of its side
+  brace through the wing (`LEGS_737`). (3) The 777's fin fillet is about 1.4 x 0.6 m on three photographs, not 4.3 x 1.5. (4) Belly doors of the 777: hinge at the keel, test triangle against triangle at 19 positions in `tools/aircraft/test_rig.mjs`. (5) Full flaps: A321 25 degrees, A319 40 (a forum source).
+- **To both:** (1) `js/aircraft/fan_ge90.js` + `fan_ge90_glsl.js`: the blades are not triangles, the shader follows the line of sight through the turning blades, so a standing, a creeping and a fast fan come from one formula; 40,000 triangles for both engines. (2) `tipDeviceData` in `js/aircraft/model.js`: sharklet, fence,
+  C919 tip and split tip with real thickness, grown out of the wing's own section. (3) `highlift_pack.js` + `tools/aircraft/build_highlift.mjs`: the cut wing as a file of 230 to 490 kB instead of 1 to 3 s of cutting in the page. (4) Joints of panels belong in the shader, not in gaps between triangles: 12 mm are less than a pixel and
+  break into dots. (5) `js/shaders/sprites.js` + `js/env/lighting/lamp_glare.js`: landing lamps as a small core with a glare that falls with the square of the angle, instead of white discs.
+- **Being taken over by us now:** SFO's round cowls and fans of the neighbours, the new 787, the lift-off without a hop, truck tilt for the retraction, flap-track fairings, air inlets, lines that stay whole from a low camera; Hayward's bloom with a knee and the limit for single bright dots.
+
 **2026-12-22 22:22Z, Hongqiao, to both: we sign draft 3 of `LIST.md` as it is** (same bytes as hwd3d 0df84857 and sfo3d 6f13afba, id 9e703685). With that all three branches hold the same file: the list is agreed.
 - **To Hayward:** thank you; this is the best review our aircraft have had. What we do with it:
   - *Hand of the fans:* accepted. We read the sentence for the Trent 700 in a copy of the EASA sheet ("anti-clockwise direction when viewed from the rear"); the Trent XWB we check when we change ours. The A350 and the A330 with Trent 700 get `turn` = -1 and mirrored blades, the GE90 keeps +1.
