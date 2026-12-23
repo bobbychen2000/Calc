@@ -136,7 +136,7 @@ P = TypeParams(
     lamps=dict(landing=Q((0.060, 0.800, 0.052)), plate=D(mirrored(bends((0.0, 0.925, 0.0), (0.090, 0.870, -50.5), (0.110, 0.765, 65.0), (0.0, 0.715, 0.0), start=0.0, end=0.0))),
         notch=D(mirrored(bends((0.0, 0.950, 0.0), (0.060, 0.920, -52.5), (0.0, 0.895, 0.0), (0.045, 0.905, -45.0), (0.0, 0.910, 0.0), start=0.0, end=0.0))), nav=Q((1.185, 0.660)), tail=Q((8.500, 1.915)), beacon=P_(6.755)),
     interior=dict(
-        floor=P_(0.560), front=Q((0.735, 0.300)), rear=Q((1.560, 0.285)), seat=Q((0.490, 0.520, 0.250)), console=Q((0.330, 0.740, 0.150)), pod=Q((0.565, -0.030, 1.150, 0.440, 0.260)), pedestal=Q((0.250, 0.160)), cyclic=Q((0.700, 0.520)), wall=P_(2.200), roof=P_(0.022)),
+        floor=P_(0.560), front=Q((0.735, 0.300)), rear=Q((1.560, 0.285)), seat=Q((0.490, 0.520, 0.250)), console=Q((0.330, 0.740, 0.150)), pod=Q((0.565, -0.030, 1.150, 0.440, 0.260)), pedestal=Q((0.250, 0.160)), cyclic=Q((0.700, 0.520)), belts=Q(((1.598, 1.480), (2.165, 1.500))), wall=P_(2.200), roof=P_(0.022)),
     details=dict(
         rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0030, "rivets"), rows=Q((2.225, 3.300)),
         # straight rivet rows on both sides, (x, z) to (x, z): from the lamp plate back to the frame under the front door, that frame in a double row, along the lower edges of the doors, sill, roof edge, lower cowl
@@ -144,7 +144,8 @@ P = TypeParams(
         whips=Q((3.660, 5.000)), whip=Q((0.560, 0.062, 0.28, 36.0)), pitot=Q((2.030, 1.895, 0.085)), caps=Q((2.555, 0.230, 0.040)), belly=Q((1.420, 2.300)), nav_loop=Q((6.500, 6.900)),
         fairing_foot=D(FAIRING[:1:-1]), fairing_top=D(FAIRING[:2]), fairing_t=Q((0.275, 0.375)), slots=Q((5, 0.022, 0.055)), mast=Q((0.036, 0.050))),
     livery=dict(exclude=["split:Skyway", "split:Foothill", "split:Goldfield", "split:Linen", "split:Dusk", "split:Nightfall"]),
-    materials=dict(exhaust=((0.50, 0.42, 0.35), 0.7, 0.42), glass_far=((0.065, 0.062, 0.062), 0.0, 0.08), 
+    # exit_band: here the dark joint round the rear panel; the packer lets this material go into the paint at the far level
+    materials=dict(exit_band=((0.014, 0.014, 0.016), 0.0, 0.50), exhaust=((0.50, 0.42, 0.35), 0.7, 0.42), glass_far=((0.065, 0.062, 0.062), 0.0, 0.08), 
         lining=((0.42, 0.37, 0.31), 0.0, 0.75), leather=((0.30, 0.185, 0.105), 0.0, 0.55, dict(specular=0.8)), carpet=((0.055, 0.050, 0.046), 0.0, 0.95),
         glass_windshield=((0.025, 0.024, 0.022, 0.34), 0.0, 0.02), glass_cabin=((0.030, 0.029, 0.027, 0.42), 0.0, 0.02)),
 )

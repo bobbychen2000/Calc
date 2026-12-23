@@ -93,15 +93,17 @@ float acSunMirrored(vec3 p, float r){ float d = length(p - uCamPos);
 // the aircraft's own shadow (OD5): 16 filtered lookups on a disc of 2.2 texels, a smooth edge where getShadow's five, turned at random per
 // pixel, left teeth and grain on close, grazing skins; the point is lifted off the skin by 1.5 texels + the shadow level's tolerance, and each lookup
 // compares with the depth of the skin's own plane at that lookup (g: depth per map unit along it), or a grazing sun scallops the shadow's edge
-// slack (m along the light): how much coarser the shadow level is at that place. 12 mm for the outside (its 4 to 10 mm), SH_IN more for the cabin, whose seats and walls it keeps within 30 mm: they shaded themselves in blotches
-const float SH_IN = 0.035;
-float acShadow(vec3 wp, vec3 N, float dist, float NoL, float slack){ if (NoL <= 0.0) return 0.0;
-  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= (0.012 + slack + 0.5 * uShadowTexel[i]) * acMetre(i);
+// In the cabin (SH_IN) a lookup still starts some 0.6 m from the surface, as it did everywhere until 2026-12-23: the light behind the panes was balanced with the sun that comes in that way (docs/phase3_models.md
+// 15.8 to 15.10, 16.11); with true shadows the seats behind the glass went black. The start is spread from half to one and a half times that over the 16 lookups: at one length for all of them the shadow of the
+// roof on the wall behind the seats ended in a comb of the map's steps (R44)
+const float SH_IN = 0.6;
+float acShadow(vec3 wp, vec3 N, float dist, float NoL, float deep){ if (NoL <= 0.0) return 0.0;
+  for (int i = 0; i < 3; i++) { if (dist >= uShadowSplits[i]) continue; vec4 c = acCasc(i, wp + N * (uShadowTexel[i] * 1.5 + 0.006)); if (c.w < 0.5) continue; float s = 0.0; c.z -= (0.012 + 0.5 * uShadowTexel[i]) * acMetre(i); deep *= (1.0 + 0.5 * float(i)) * acMetre(i);
     mat4 M = i == 0 ? uShadowMat0 : i == 1 ? uShadowMat1 : uShadowMat2; vec3 rx = vec3(M[0][0], M[1][0], M[2][0]), ry = vec3(M[0][1], M[1][1], M[2][1]), rz = vec3(M[0][2], M[1][2], M[2][2]);
     float nz = dot(N, rz) / dot(rz, rz); vec2 g = -vec2(dot(N, rx) / dot(rx, rx), dot(N, ry) / dot(ry, ry)) / (abs(nz) < 1e-6 ? 1e-6 : nz);
     float lim = 20.0 * length(rz) / length(rx); g *= min(1.0, lim / max(length(g), 1e-9));   // (at most 20 metres of depth per metre across: 3 deg off the light)
     float wide = 2.2 * clamp(0.25 / NoL, 1.0, 3.0);   // a grazing sun stretches a texel over the skin: a wider disc, or its glint shows the map's steps
-    for (int j = 0; j < 16; j++) { float a = float(j) * 2.39996, q = sqrt((float(j) + 0.5) / 16.0) * wide / uShadowRes; vec2 o = vec2(cos(a), sin(a)) * q; s += acTap(i, vec3(c.xy + o, c.z + dot(g, o))); }
+    for (int j = 0; j < 16; j++) { float a = float(j) * 2.39996, q = sqrt((float(j) + 0.5) / 16.0) * wide / uShadowRes; vec2 o = vec2(cos(a), sin(a)) * q; s += acTap(i, vec3(c.xy + o, c.z - deep * (0.5 + fract(float(j) * 0.618034)) + dot(g, o))); }
     s /= 16.0; return (i == 2 ? mix(s, 1.0, smoothstep(uShadowSplits.z * 0.8, uShadowSplits.z, dist)) : s) * smoothstep(0.02, 0.16, NoL); }   // (the last 9 deg fade out: a map cannot say what a sun along the skin reaches)
   return 1.0; }
 // Polished metal (an inlet lip, a spinner, an exhaust stack) does not ask the shadow map whether the spot of pavement it mirrors lies in the aircraft's shadow: on so tight a curve
@@ -525,6 +527,11 @@ void main(){
   bool inside = cabin || deck, baked = inside && uBakedAO > 0.5 && mat != 25 && mat != 35; float win = 1.0;
   if (baked) { win = uCabinAmb > 0.99 ? mix(vAO.y, 1.0, 0.4) : vAO.y * AC_PANE; ambT = 1.0; if (uCabinAmb < 0.99) sunT *= AC_PANE; }
   float ao = inside ? 1.0 : mix(vAO.x, 1.0, uAoOpen);     // the exterior's ambient visibility (OD5: baked; wells, coves, under the wing, behind the wheels)
+#ifdef AC_INST
+  // the second channel of an outer surface is the share of the sun that gets there: 0 on the walls inside the gaps of flaps, ailerons, elevators and rudder, narrower than what the shadow map can tell, 1 everywhere else
+  // (tools/models/fleet/pack/levels.mjs gapWalls; files packed before 2026-12-23 have 1 everywhere). In a rivet strip it is the place across the strip
+  if (!inside && mat != 32 && mat != 36) sunT *= vAO.y;
+#endif
   // glTF metallic-roughness + KHR_materials_specular: dielectric F0 0.04 and F90 scaled by the specular factor; diffuse = base x (1 - metallic)
   vec3 f0 = mix(vec3(0.04) * specF, albedo, metal); float f90 = mix(specF, 1.0, metal); vec3 cdiff = albedo * (1.0 - metal); float a = rough * rough;
   float NoV = clamp(dot(N, V), 1e-4, 1.0);

@@ -22,7 +22,7 @@ A, shape = np.array, J.shape
 
 
 # ------------------------------------------------------------------------------------------------ fuselage, level axes
-def oval(x, z, w, h, n=48):
+def oval(x, z, w, h, n=40):
     """A cabin window: an ellipse w wide and h high."""
     return J.ellipse(float(x), float(z), 0.5 * float(w), 0.5 * float(h), n)
 
@@ -343,10 +343,10 @@ class Reverser(Engine):
         rim = wall(shell, wallt)
         out.add(rim, "bucket_metal").add(Mesh(V - wallt * N, shell.F, N).flipped(), "exhaust_soot")
         p, e, u, o = self._axes(side)
-        n = 48 if fast() else 72
+        n = 40 if fast() else 56
         r1 = float(self.radius(bare)) - wallt
         xm, rm, rp, lp = (float(v) for v in self.rear["mixer"])
-        out.add(details.rev([(bare + 0.03, r1), (bare - 0.25, r1 + 0.02), (xm - 0.60, rm * 1.42), (xm - 0.85, rm * 1.40), (xm - 0.85, 0.0)], p, e, n), "exhaust_soot")
+        out.add(details.rev([(bare + 0.03, r1), (xm - 0.52, rm * 1.42), (xm - 0.52, 0.0)], p, e, n), "exhaust_soot")
         for q in seams:
             uv = np.stack([np.full(len(ts), float(q)), ts], 1) if np.ndim(q) == 0 else np.stack([np.linspace(q[0], q[1], 40), np.full(40, q[2] / 360.0)], 1)
             out.add(details.strip_on(S, uv, 0.0040, 0.0006), "seam")
@@ -366,8 +366,8 @@ class Reverser(Engine):
         G = p + (xm - 0.45 * (1 - x))[:, None, None] * e + r[..., None] * er
         a, bk = details.surface(G, True, u), details.surface(G - 0.006 * er, True, u).flipped()
         ring = details._grid(A([G[-1], G[-1] - 0.006 * er]), np.broadcast_to(e, (2, len(th), 3)))
-        v = np.linspace(0, 1, 9)
-        plug = details.rev([(xm - 0.50, 0.92 * rp)] + [(xm - 0.10 + lp * k, rp * (1 - k ** 1.8)) for k in v], p, e, 36)
+        v = np.linspace(0, 1, 7)
+        plug = details.rev([(xm - 0.50, 0.92 * rp)] + [(xm - 0.10 + lp * k, rp * (1 - k ** 1.8)) for k in v], p, e, 24)
         return Bag([(a, "exhaust"), (bk, "exhaust"), (ring, "exhaust"), (plug, "exhaust")])
 
 
@@ -376,7 +376,7 @@ def actuator_beam(n, side, spec, bare):
     s0, s1, h, d = (float(v) for v in spec)
     p, e, u, o = n._axes(side)
     s = np.unique(np.r_[np.linspace(s0, bare, grid_count(9, 5)), np.linspace(bare, s1 - 0.10, grid_count(9, 5)), s1 - 0.10 * (1 - np.sin(np.linspace(0, np.pi / 2, grid_count(7, 4))))])
-    t = 2 * np.pi * np.arange(grid_count(40, 24)) / grid_count(40, 24)
+    t = 2 * np.pi * np.arange(grid_count(32, 24)) / grid_count(32, 24)
     r = (np.abs(np.cos(t)) ** 5 + np.abs(np.sin(t)) ** 5) ** (-1 / 5)
     v = np.clip((s - s0) / (bare - s0), 0, 1)
     rise_ = v * v * (3 - 2 * v)
@@ -469,12 +469,18 @@ def twin_tyres(part, axle, twin, d, w, rim, n, grooves):
     part.meshes[:] = [(m, mt) for m, mt in part.meshes if not mt.startswith("tire")]
     for s in (-1, 1):
         for m, mt in gear.tyre(axle + [0, 0.5 * s * float(twin), 0], axle[2], w, 0.5 * float(rim), grooves=grooves, squat=0.5 * d - axle[2], n=n).meshes:
-            if mt == "tire":
-                part.add(m, mt)
+            if mt == "tire":                                                                      # (both walls, the inboard one first; every second row of the round is enough)
+                h = m.nv // 2 if hasattr(m, "nv") else len(m.V) // 2
+                for V, N in ((m.V[:h], m.N[:h]), (m.V[h:], m.N[h:])):
+                    c = 6 if fast() else 11
+                    V, N = V.reshape(c, -1, 3), N.reshape(c, -1, 3)
+                    k = [0, 2, 3, 5] if fast() else [0, 2, 4, 5, 7, 10]
+                    k = k if np.ptp(V[0][:, 2]) < np.ptp(V[-1][:, 2]) else [c - 1 - i for i in k[::-1]]
+                    part.add(details._grid(V[k], N[k]), mt)
             if mt == "tire_tread":
                 r, k = (3 if fast() else 4), len(grooves) + 1
                 V, N = m.V.reshape(k * r, -1, 3), m.N.reshape(k * r, -1, 3)
-                rows = [r * i + j for i in range(k) for j in (range(r) if i in (0, k - 1) else (0, r - 1))]
+                rows = [r * i + j for i in range(k) for j in ((0, r - 1) if 0 < i < k - 1 else (0, 1, r - 1) if i else (0, r - 2, r - 1))]
                 part.add(details._grid(V[rows], N[rows]), mt)
                 for i in range(k - 1):                                                            # from the last row of one rib to the first of the next
                     e = [r * i + r - 1, r * (i + 1)]
@@ -492,12 +498,12 @@ def make_gear(P, ctx, b, W):
     ang, axis = float(q.main_angle), details.u1(q.main_axis)
     holes = dict(holes=int(q.wheel_holes), style="split", material="gear_leg")
     leg = gear.main_leg("oleo", T, ax, dm, wm, float(q.rim_main), twin=float(q.twin), r=float(q.leg_r), r_piston=0.045, stroke_shown=0.17, span=0.14, n=48, bolts=0, hub_r=0.085, cap=(0.060, 0.024), **holes)
-    twin_tyres(leg, ax, q.twin, dm, wm, q.rim_main, 48, (-0.29, -0.10, 0.10, 0.29))
+    twin_tyres(leg, ax, q.twin, dm, wm, q.rim_main, 44, (-0.29, -0.10, 0.10, 0.29))
     # side brace: in the plane in which the leg swings, from the hull's side to the leg
     into, back, down, l1, l2 = (float(v) for v in q.brace)
     d = details.u1(ax - T)
     h = np.cross(d, axis) * (1.0 if np.cross(d, axis)[1] < 0 else -1.0)
-    br = gear.brace("main_R", "gear_main_R", T + into * h - back * d, T + down * d, l1, l2, axis, (0, 0, 1.0), r=0.026)
+    br = gear.brace("main_R", "gear_main_R", T + into * h - back * d, T + down * d, l1, l2, axis, (0, 1.0, 0.3), r=0.022)            # its knee swings out: folded it lies flat in the wing
     main = gear.retract_leg("gear_main_R", T, axis, ang, leg, braces=[br])
     dn, wn = float(q.tyre_nose), float(q.width_nose)
     na = A([q.nose, 0.0, q.axle_nose], float)
@@ -552,7 +558,7 @@ def plain_legs(P, T, ax, top, na):
     L = float(np.linalg.norm(ax - T)) - 1.1 * rp
     s1, at = L - stroke, lambda s: T + s * d
     aft = A([1.0, 0, 0])
-    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 7), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r), rod(at(0.13 * L), at(s1), 1.03 * r), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
+    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 6), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r), rod(at(0.13 * L), at(s1), 1.03 * r), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
                       rod(ax - half * Y, ax + half * Y, 1.12 * rp, n=6), *links(at(s1 - 0.022) + 1.05 * r * aft, at(L - 0.005) + 1.15 * rp * aft, 0.55 * (stroke + 0.017) + 0.015, aft, 0.80 * r))
     r, rp, stroke = 0.072, 0.045, 0.24
     d = details.u1(na - top)
