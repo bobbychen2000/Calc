@@ -3,6 +3,8 @@
 States: **done** (with proof) · **running** (a job has it) · **next** (a later step has it in writing) · **fix round** · **left out** (with the reason) . Nothing stays without an owner. Started 23 Dec 2026 03:20Z with the leftovers of the three helpers whose sessions were closed then; the full list from all reports, briefs, job logs
 and promises is being put together and replaces the short state notes here. The helpers' reports stay on their branches (`wf/neighbours`, `wf/gear`, `wf/ua-globe`: do not delete these branches).
 
+**Gate:** no final film before `python3 tools/trailer/check_merged.py` says "ready to film" on the frozen scene (built into `farm.mjs pack`). At 23 Dec 03:44Z still outside the scene: `wf/takeoff-v2`, `wf/small-visual`, `wf/small-terrain`, `wf/arrival` (shot list, titles), one late commit of `wf/cockpit`, two lines of notes of `wf/scene-effects`.
+
 ## From the neighbours' engines (`wf/neighbours` f34322ed, `neighbour_review/result.md`)
 | Item | State | Who, where, why |
 |---|---|---|
