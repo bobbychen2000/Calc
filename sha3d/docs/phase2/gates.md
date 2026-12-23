@@ -1147,20 +1147,23 @@ lists of the vehicle meshes are split by distance), so the simulator, the day fi
 
 | File | What |
 |---|---|
-| `js/world/gse_kit.js` | mesh kit: bevelled boxes (a bevel costs no vertex more than a plain box: 24), drawn-out and turned shapes, tubes, wheels, warning stripes; `bakeAO`: how much sky each vertex sees (depth pictures from 22-28 directions, some 30-80 ms a mesh) |
+| `js/world/gse_kit.js`, `gse_glyphs.js` | mesh kit: bevelled boxes (a bevel costs no vertex more than a plain box: 24), drawn-out and turned shapes, tubes, wheels, warning stripes; `bakeAO`: how much sky each vertex sees (depth pictures from 22-28 directions, some 30-80 ms a mesh); lettering from triangulated outlines (Noto Sans SC Bold, OFL 1.1; `tools/gates/build_glyphs.py`), no texture |
 | `js/world/gse_mats.js`, `gse_shader.js` | materials and the one program for all of it: worn paint with dust from below and rain streaks, rubber, cloth, ribbed cladding, tread plate, see-through panes, glazed bridge links with floor, ceiling and far side worked out per pixel from the ray |
 | `js/world/gse_tug.js` | towbarless tractor, 9.1 x 4.5 x 2.2 m, the nose wheels in the cradle between its arms; 0.84 of that size at narrow bodies |
 | `js/world/gse_vehicles.js` | baggage tractor, dollies, belt loader, high-lift catering truck, hydrant dispenser, ground power unit, cones, passenger stairs, apron bus (same local frames and hulls as `js/world/gates.js`); container loader, containers, chocks, tow bar, service car, cabinet in its guard frame |
 | `js/world/gse_bridge.js`, `gse_bridge_fit.js` | jet bridges: near form about 23,000 triangles (the 4 nearest stands within 150 m, ultra 6), far form about 2,200 (all others) |
-| `js/world/gse_crew.js` | people: 1.74 m, vest or overalls, cap or helmet, no face; standing, pointing, with a headset, sitting, ten phases of a step |
+| `js/world/gse_crew.js` | people, see "People and marks of use" below |
+| `js/world/gse_uld.js` | containers, a pallet under film and a net, dollies |
+| `js/world/gse_train.js` | the way of a container train, clear of the neighbour stand |
+| `js/world/gse_flash.js` | the amber warning lights on simulated time |
 | `js/world/gse_turn.js` | who and what is round a parked aircraft, by rule |
-| `js/world/gse_near.js`, `gse_apron.js` | draw lists, distances, the dark under a vehicle, the attachment to the page |
+| `js/world/gse_near.js`, `gse_apron.js` | draw lists, distances, the dark under a vehicle and under every tyre, the attachment to the page |
 | `js/shaders/objects.js` (`SHA_FACADE`), `js/world/buildings3d.js` `facadeDetail` | terminal glass with rooms behind it, panes that mirror a little differently each, floor edges, fins, a ledge, a coping |
 
 **Observed and inferred.** The kinds of things come from open-licence photographs of Hongqiao (`docs/phase1/photos_credits.md`): grey ribbed tunnels with a white board, lift posts up past the
 roof, white-framed glazed links and a kerbed pad under the rotunda (09), light grey cabs with a darker ribbed drum, a wide yellow air hose, the cabinet in a yellow frame (16), white tractors and
 cars with yellow roofs (09, 14, 18), container loaders and trains of dollies (14, 16, 18), porters in grey and orange overalls (16, 18), the glass front with a grey upper wall (09, 15). They were looked at
-only. Everything else is **inferred**: every size, which stand has what, when it comes and goes, the people. Boards carry no name, vehicles no number, nobody wears a badge.
+only. Everything else is **inferred**: every size, which stand has what, when it comes and goes, the people. No firm, no brand and no person has a name anywhere; numbers on vehicles and containers are invented.
 
 **The rule of a turnaround** (`gse_turn.js TURN`, all inf): chocks 0.6 min after the stop until 5 min before off-block; at a wide body a container loader at both lower-deck doors on the
 right (from 2.5 and 5 min on, until 12 and 9 min before off-block) with a train of dollies that comes along the head of the stand every 8.5 min, stays 5.6 min and leaves round the front of the wing;
@@ -1168,10 +1171,46 @@ dispenser 24-55 min, catering 16-47 min where the engine placed none; hoses from
 simulator's (`SHA.traffic.host`), so a moment always looks the same. An aircraft that stays longer than 4.2 h is left alone in between. In the push the headset walks beside the nose gear and one
 person at each wing tip; their steps follow the way the aircraft has gone.
 
-**Not surveyed, not claimed:** no fleet, no maker, no operator. **Limits:** people are made for 10 m and more; the train's way is not tested against the neighbour stand's vehicles; at a wide body the
-engine's baggage tractor and carts are not drawn, because the loader stands there.
+**Not surveyed, not claimed:** no fleet, no maker, no operator. **Limits:** at a wide body that is being loaded the
+engine's baggage tractor and carts are not drawn, because the loader stands there (until 2026-12-23 those of its neighbours vanished too).
 
 **Cost.** In the film recorder (1920 x 1080, 4 sub-frames, software driver) a frame took 14.3 s of processor time instead of 13.0 in the time-lapse at the gate and 14.8 instead of 13.5 in the
 push-back: about 10 % more. In the app on high, stand 267 with its neighbours: 36 more draw calls, some 460,000 triangles of equipment and people, bridges 277,000 (56 of them); about 0.7 s of mesh building
 spread over the first 40 frames, one mesh a frame (a bridge changes over to its near form when all its parts are there), all at once in the recorder; the far bridges take some 0.4 s on the first build.
 The code is 142 KB (48 KB compressed), loaded on high and ultra only. `SHA.qa.apron()` gives the counts. The frame rate on a real graphics chip has not been measured.
+
+### People and marks of use (2026-12-23, quality high and ultra, all inf)
+
+**People** (`gse_crew.js`). Two forms of the same person: near, some 14,000 triangles, for whoever is taller than 90 pixels on the screen (60 in a film), good from about 5 m; far, about 2,000.
+A body is a field (how far is a point from the clothed body: elliptic trunk and limbs, blended where they meet) and every garment a grid of points that rays from the limb find on it, so a sleeve grows
+out of the jacket. Folds are pushed into the grid where cloth is pushed together: elbow, knee, over the shoe, at the waist. The face has brow, sockets, eyes, nose, lips, cheekbones and ears and lies in the
+shadow of the cap's peak; hands have fingers and a thumb, bare or in cotton gloves; the vest has a zip, two bands round the body and two over the shoulders, a blank card, some a radio. Feet stand on the
+ground by two-bone legs, hands reach the steering wheel, the ear cup, the tablet. Twenty phases of a step in a film, ten in the app. Drivers are no part of their vehicle any more (`riders`): they get the
+near form when the camera is close, and parked equipment has nobody on it.
+
+**Vehicles.** Ten loads in two sets, one for each train of an aircraft, so that no number is there twice (each three containers with a curtain, one with a door, a pallet under film and a net), two dollies, three carts with different bags, three tractors: dents and bowed sheets are in the
+mesh, with scrapes at fork height, number, weights (tare 82 kg, at most 1,588 kg: common published values of an LD3) and papers. Every vehicle has a seed 0-3 in its instance (`packTint`) that shifts its dust and
+streaks. The push-back tractor has a front: grille, number, reflectors, handle; its lower half leant back into the dark before.
+
+**The long board of a bridge.** Stands share four kinds: the city's skyline with a welcome, bands of water with the city's name, a white panel with a stripe, none. Sheets of 1.2 m that are not quite in one
+plane, joints, an aluminium frame on brackets, streaks of dirt from the upper edge.
+
+**The dark foot of tyres.** `NearLayer.foot()`: a soft patch on the ground round every tyre of the aircraft within 260 m (wheel places from the rig, so it follows the bogie, and it fades within 0.7 of a
+tyre's radius when the wheel leaves the ground), of the vehicles and the bridge bogies near the camera, one more under all wheels of one leg. It takes the sky's light only: its strength is the sky's share of the
+light at that point (`gAmb` of `js/shaders/common.js`), so a sunlit runway keeps its light; only the last few centimetres at the rubber are dark in the sun too. One draw call for all of them.
+
+**The end of a turnaround.** From 13 minutes before off-block the push-back crew gathers: headset at the nose, one with a tablet, one at the main gear, two who wait; the loaders, let down and drawn back, and
+their men stay until 3 minutes before, and what waits in the painted equipment area makes room for them until then. In a time-lapse nobody walks; everyone stands where there is work and is somewhere else after at most 290 simulated seconds (`crowd`); all sub-frames of a film frame show the instant of the first,
+or whoever changes place in between would be seen twice, half through.
+
+**Container trains** (`gse_train.js`) keep clear of what may stand at the neighbour stands: the wings and the equipment strip of the largest aircraft of each, its bridge, its equipment areas, the terminal, the
+drums. From a list of ways the first with 0.7 m to spare on both sides is taken; the same at every moment, because it follows from the stands and not from who is parked. Stand 121 and the forward door of 126
+have none: there the train stands beside the loader and is not seen coming.
+
+**The warning light** follows the engine's clock (simulated time while traffic runs): 69 flashes a simulated minute; a picture shows the mean over its exposure, so in a time-lapse it glimmers as on a real
+one and in slow motion a flash is long; with the clock stopped it stands still. On a screen more than 3 flashes a second become an even glow. The glow sits on the lamp; it was half a metre beside it.
+
+Tests: `node tools/gates/test_apron.mjs` (`--quick` without the whole day): sizes, numbers and triangles of every figure and vehicle, the light, the programs, the people in the film's time-lapse, and through
+the 82 turnarounds of wide bodies on 2026-11-10 every train and loader against the vehicles and aircraft of its own and the neighbour stands, every 45 seconds (a neighbour's bridge is kept clear by the choice of the way, not tested in each pose): no contact in 5,572 instants. It found the train in the
+stand's own catering truck at six stands; it stops 1.3 m farther out now. Prices: a near person takes 60-90 ms to build and about as long for its light, in two frames of the app; nothing of this is loaded
+on low and medium, but for `gse_flash.js` (2 KB).

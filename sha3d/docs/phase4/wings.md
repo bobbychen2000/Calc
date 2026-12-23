@@ -25,7 +25,7 @@ The models are one piece. `js/aircraft/highlift.js` (San Francisco's, unchanged)
 `highlift_table.js` says where and how far. The cut takes 1 to 3 s of processor time per model, so it is made once:
 
 ```bash
-node tools/aircraft/build_highlift.mjs            # data/highlift/<model>.bin, 2.1 MB for a319 a320 a321 b738 a333 a359 b788 (--check: compares only)
+node tools/aircraft/build_highlift.mjs            # data/highlift/<file>.bin, 2.1 MB for a319 a320 a321 b738 a333 a359 b788 and 2.2 MB for their newer files, a319-r2 .. (docs/phase4/neighbours.md; --check: compares only)
 ```
 
 Run it after a change of `highlift.js`, `highlift_table.js`, `highlift_pack.js`, `repairNormals` or a model. In the app (`liftOf` in `js/live/models.js`, `liftShow` in `js/live/aircraft.js`):
@@ -61,6 +61,6 @@ The inboard flap and the flaperon used to hang 0.3 - 0.4 m below the wing. They 
 
 ```bash
 node tools/aircraft/test_tips.mjs                 # span, height, nothing of the old tip stands out
-node tools/aircraft/test_wing_stretch.mjs         # 18 stretched types; --old must fail
-node tools/aircraft/test_flaps.mjs                # 115 checks: San Francisco's on our seven models, the stored files, the joined mesh of 14 types, eight recorded movements (--all: their 21 models; --fast)
+node tools/aircraft/test_wing_stretch.mjs         # 18 stretched types; --old must fail; --newer: on the newer files
+node tools/aircraft/test_flaps.mjs                # 178 checks (the newer model files; the stored cut of both): San Francisco's on our seven models, the stored files, the joined mesh of 14 types, eight recorded movements (--all: their 21 models; --fast)
 ```

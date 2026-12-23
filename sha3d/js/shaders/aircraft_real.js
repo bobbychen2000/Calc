@@ -16,8 +16,10 @@
 // uSkinOn = 1: the aircraft is near and its livery has a close-range skin (tools/liveries/skin.py, js/live/skin.js, docs/phase4/skin.md): joints, doors, windows,
 //   lettering and stains are drawn from distances, the wing gets its materials, the cockpit glass its frames and a room behind it, and the paint a clear coat.
 import './objects.js';   // sha3d fix round 2 (review_visual_fix1.md N3): defines the <sha_obj_flood> chunk (apron flood on objects, inf)
+import { GEAR_DIRT } from '../aircraft/gear_dirt.js';
 import { N_PART, N_GROUP, PART, PARTS, HUB, GEAR } from '../aircraft/rig.js';
 import { defineChunk } from '../gl.js';
+import './flightdeck.js';   // the chunk <deck_glass>: cockpit panes
 import { SKIN as SKIN_CONST } from '../../data/liveries/CES/b77w-skin.js';
 import { ENG_77W as ENG } from '../aircraft/stretch.js';
 export const ACR_VS = `
@@ -63,12 +65,21 @@ void main(){
 // tailplane: tools/liveries/skins/CES_b77w.py le() te() ..., the same numbers.
 defineChunk('acr_skin', `
 uniform sampler2D uSkin; uniform float uSkinOn; uniform vec3 uPaint[4]; in vec4 vSk;
-struct Skin { float seam, gap, edge, win, mark, dirt, coatK, sky, ground; vec3 paint; float metal, rough, px; vec3 bump; float a, b; };   // bump: slope of the skin along x (forward), across, and 0; a, b: place in the window
+struct Skin { float seam, gap, edge, win, mark, dirt, coatK, sky, ground, rivet; vec3 paint; float metal, rough, px; vec3 bump; float a, b; };   // bump: slope of the skin along x (forward), across, and 0; a, b: place in the window
 vec4 skTex(vec2 p, vec2 gx, vec2 gy){ const vec2 k = vec2(1.0 / 4096.0, 1.0 / 2048.0); return textureGrad(uSkin, p * k, gx * k, gy * k); }
 // how much of the pixel lies inside an edge: v the stored distance (0.5 on the edge), range: metres from 0 to 1, lo: the least width of the pixel
 float skIn(float v, float range, float lo){ float g = length(vec2(dFdx(v), dFdy(v))); return clamp((0.5 - v) / min(max(g, lo / range), 1.0) + 0.5, 0.0, 1.0); }
 // a line of half width w at the distance d
 float skLine(float d, float w, float px){ float h = 0.5 * px; return min(2.0 * w / px, 1.0) * (1.0 - smoothstep(max(w - h, 0.0), max(w, h) + h, d)); }
+// a row of rivets: d from the row, t along it (m), p spacing, r radius of a head; from the pixel on where single heads can no longer be told apart it is their average, a very faint line, and then nothing
+float skRow(float d, float t, float p, float r, float px){ vec2 q = vec2(d, (fract(t / p) - 0.5) * p); float k = smoothstep(0.22 * p, 0.45 * p, px); return mix(clamp((r - length(q)) / px + 0.5, 0.0, 1.0) * min(1.0, 2.0 * r / px), skLine(d, r, px) * 1.57 * r / p, k) * (1.0 - smoothstep(0.5 * p, p, px)); }
+// the rows beside a joint. at: place on the skin (m), du, dw: what it changes by to the next pixel; riv: spacing, radius, distance of the first row, of the second (0: none). Which way the joint runs is seen from where the distance to it grows
+void skRivets(inout Skin S, float v, float px, vec2 at, vec2 du, vec2 dw, vec4 riv){
+  if (px > riv.x || abs(v - 0.5) < 0.02) return; float a = 1.0 - abs(2.0 * v - 1.0), d = 0.1 * a; vec2 g = vec2(dFdx(a), dFdy(a)); float t = abs(g.x * dw.y - g.y * dw.x) > abs(du.x * g.y - du.y * g.x) ? at.y : at.x;
+  S.rivet = max(S.rivet, skRow(d - riv.z, t, riv.x, riv.y, px)); if (riv.w > 0.0) S.rivet = max(S.rivet, skRow(d - riv.w, t + 0.5 * riv.x, riv.x, riv.y, px));
+}
+// how a sheet bulges between two supports: its slope from one (f = 0) to the next (f = 1), -1 .. 1, with a crease at the support, L apart, w: how wide the crease is drawn
+float skPillow(float f, float L, float w){ return (2.0 * f - 1.0) * min(1.0, min(f, 1.0 - f) * L / w); }
 void skJoint(inout Skin S, float v, float lo, float hi){
   float a = 1.0 - abs(2.0 * v - 1.0), d = 0.1 * a, px = clamp(length(vec2(dFdx(a), dFdy(a))) * 0.1, 2.2 * lo, hi), f = 1.0 - smoothstep(0.03, 0.08, px); if (v > 0.5) { S.gap = skLine(d, 0.0045, px) * f; S.edge = skLine(abs(d - 0.0095), 0.0022, px) * f; } else S.seam = skLine(d, 0.0022, px) * f;
 }
@@ -78,7 +89,14 @@ void skBody(inout Skin S, vec3 p, vec3 gx, vec3 gy){
   float s = -p.x, yc = s < 10.0 ? -0.64 * (1.0 - s * 0.1) * (1.0 - s * 0.1) : max(0.0, 0.085 * (s - 55.5)), az = abs(p.z), dy = p.y - yc, r2 = max(az * az + dy * dy, 0.01), sg = p.z < 0.0 ? -1.0 : 1.0, th = atan(az, dy); bool stb = p.z > 0.0;
   vec2 ds = -vec2(gx.x, gy.x), dt = (dy * sg * vec2(gx.z, gy.z) - az * vec2(gx.y, gy.y)) / r2, da = dt * 3.1; float fs = length(ds), fa = length(da), lo = 0.4 * min(fs, fa), hi = max(fs, fa);
   vec4 t = skTex(vec2(s * 54.61333, clamp(th * 162.9747, 0.75, 511.25) + (stb ? 512.0 : 0.0)), vec2(ds.x * 54.61333, dt.x * 162.9747), vec2(ds.y * 54.61333, dt.y * 162.9747));
-  S.px = hi; skJoint(S, t.r, lo, hi); if (s < 1.2) { float w = max(fs, 0.0015); S.gap = max(S.gap, skLine(abs(s - 0.98 + 0.085 * th), 0.0035, w) * (1.0 - smoothstep(0.03, 0.08, w))); } S.win = skIn(t.g, 0.2, lo); S.mark = skIn(t.a, 0.1, lo); S.dirt = t.b;
+  S.px = hi; skJoint(S, t.r, lo, hi); float way = th * 3.1; bool box = s > 25.7 && s < 45.4 && th > 1.95;   // (box: the fairing between wing and body, plates held by screws)
+  if (hi < 0.03 && s > 1.2) {
+    skRivets(S, t.r, 0.5 * (fs + fa), vec2(s, way), ds, da, box ? vec4(0.052, 0.0048, 0.020, 0.0) : vec4(0.0265, 0.0031, 0.013, 0.039));
+    if (!box) {   // along every frame, and along the stringers but for the thicker belt of the windows; not on the doors
+      float px = 0.5 * (fs + fa), on = abs(p.y - WIN.z) < 1.1 ? min(min(abs(s - 6.786), abs(s - 17.188)), min(min(abs(s - 33.147), abs(s - 46.780)), abs(s - 60.081))) : 9.0; if (on > 0.62) { S.rivet = max(S.rivet, 0.8 * skRow((fract(s / 0.5371 + 0.515) - 0.5) * 0.5371, way, 0.0265, 0.0029, px)); if (abs(p.y - WIN.z) > 0.55) S.rivet = max(S.rivet, 0.8 * skRow((fract(way / 0.24) - 0.5) * 0.24, s, 0.0265, 0.0029, px)); }
+    }
+  }
+  if (s < 1.2) { float w = max(fs, 0.0015); S.gap = max(S.gap, skLine(abs(s - deckJoint(th)), 0.0035, w) * (1.0 - smoothstep(0.03, 0.08, w))); w = max(0.7 * max(length(gx), length(gy)), 0.0015); S.seam = max(S.seam, skLine(deckStrip(p), 0.0045, w) * (1.0 - smoothstep(0.03, 0.08, w))); } S.win = skIn(t.g, 0.2, lo); S.mark = skIn(t.a, 0.1, lo); S.dirt = t.b;
   S.a = fract((s - WIN.x) / WIN.y + 0.5) * WIN.y - 0.5 * WIN.y; S.b = p.y - WIN.z;
   vec2 q = vec2((s - 4.2) * 110.0, (2.045455 - p.y) * 110.0); if (q.x > 0.0 && q.x < 2816.0 && q.y > 0.0 && q.y < 192.0) {   // titles, in the side view
     vec3 c = skTex(vec2(q.x, 1536.0 + clamp(q.y, 0.75, 191.25) + (stb ? 192.0 : 0.0)), 110.0 * vec2(ds.x, -gx.y), 110.0 * vec2(ds.y, -gy.y)).rgb;
@@ -87,8 +105,9 @@ void skBody(inout Skin S, vec3 p, vec3 gx, vec3 gy){
   // what the aircraft itself hides from this place of the sky and of the ground
   vec2 o = vec2(clamp(s * 6.826667, 0.75, 511.25), 1920.0 + clamp(th * 40.7437, 0.75, 127.25)); S.sky = 1.0 - textureLod(uSkin, o / vec2(4096.0, 2048.0), 0.0).r; S.ground = 1.0 - textureLod(uSkin, (o + vec2(512.0, 0.0)) / vec2(4096.0, 2048.0), 0.0).r;
   // the skin sags a little between frames (0.533 m) and stringers (0.24 m), every field in its own way: what breaks a long reflection into pieces
-  float u = s / 0.5371, w = th * 3.1 / 0.24, row = floor(w), h1 = hash12(vec2(floor(u), row)), h2 = hash12(vec2(row, floor(u) + 71.0)); float k = 1.0 - smoothstep(0.08, 0.25, hi), k2 = 1.0 - smoothstep(0.035, 0.11, hi);
-  S.bump = vec3(-cos(fract(u) * 6.2832) * (0.0016 + 0.0030 * h1) * k + (h2 - 0.5) * 0.0024 * k2, cos(fract(w) * 6.2832) * (0.0010 + 0.0022 * h2) * k2, 0.0) + vec3((vnoise(vec2(s * 0.55, th * 2.3)) - 0.5) * 0.007, (vnoise(vec2(s * 0.31 + 40.0, th * 1.7)) - 0.5) * 0.009, 0.0) * (1.0 - smoothstep(0.35, 1.1, hi));
+  // the skin is pulled in along the rivets of a frame and a stringer and bulges between them
+  float u = s / 0.5371 + 0.015, w = way / 0.24 + 0.5, row = floor(w), h1 = hash12(vec2(floor(u), row)), h2 = hash12(vec2(row, floor(u) + 71.0)); float k = 1.0 - smoothstep(0.08, 0.25, hi), k2 = 1.0 - smoothstep(0.035, 0.11, hi), sheet = box ? 0.35 : 1.0;
+  S.bump = vec3(-skPillow(fract(u), 0.5371, max(0.05, hi)) * (0.0020 + 0.0036 * h1) * k + (h2 - 0.5) * 0.0024 * k2, skPillow(fract(w), 0.24, max(0.03, hi)) * (0.0012 + 0.0026 * h2) * k2, 0.0) * sheet + vec3((vnoise(vec2(s * 0.55, th * 2.3)) - 0.5) * 0.007, (vnoise(vec2(s * 0.31 + 40.0, th * 1.7)) - 0.5) * 0.009, 0.0) * (1.0 - smoothstep(0.35, 1.1, hi)); r2 = smoothstep(0.25, 1.60, r2); S.bump *= r2; S.dirt *= r2;   // (none at the tip of the nose, where all angles meet: a star of streaks)
 }
 void skWing(inout Skin S, vec3 p, vec3 n, vec3 gx, vec3 gy){
   float z = abs(p.z), x = -p.x, le = z < 8.2 ? 24.437 + 0.7233 * z : z < 30.4 ? 24.82 + 0.6767 * z : 45.39 + (z - 30.4) * (0.30 + 0.58 * (z - 30.4)), te = z < 11.0 ? 40.43 : z < 30.4 ? 40.43 + 0.363 * (z - 11.0) : 47.47 + 0.74 * (z - 30.4), c = te - le, u = (x - le) / c;
@@ -137,7 +156,14 @@ vec3 skPit(vec3 p, vec3 d, vec3 sky, float night){
 }
 `.replace(/WIN\.([xyz])/g, (m, k) => SKIN_CONST.win['xyz'.indexOf(k)].toFixed(5)).replace(/ENG\.([A-Z]+)/g, (m, k) => ENG[k.toLowerCase()].toFixed(4)).replace(/SIGN\.([xyk])/g, (m, k) => (k === 'k' ? SKIN_CONST.sign_k : SKIN_CONST.sign['xy'.indexOf(k)]).toFixed(3)));
 
-const SHADE_SKIN = `vec3 skMirror(vec3 R, float lod){ return skyEnv(R, lod); }        // (the picture of the sky holds the ground below the horizon)
+const SHADE_SKIN = `// the lamps on the tailplane that light the fin (js/env/aircraft_lights.js LOGO): two spots, each with a soft edge, by the cosine and the square of the distance; what lies lower than the lamps gets nothing
+uniform vec4 uLogo; uniform vec2 uLogoA; uniform vec3 uLogoC; uniform vec2 uLogoK;   // place of the starboard lamp and 1 = on; what they point at; colour; strength (against the light of the sky, by itself)
+vec3 logoLight(vec3 albedo, vec3 N){
+  if (uLogo.w < 0.5 || uLogoK.x + uLogoK.y <= 0.0 || vLP.y < uLogo.y || vLP.x > uFus.z * 0.6) return vec3(0.0); vec3 n = normalize(N * mat3(uModel)); float e = 0.0;
+  for (int i = 0; i < 2; i++) { vec3 p = vec3(uLogo.xy, i == 0 ? uLogo.z : -uLogo.z), d = p - vLP; float r2 = max(dot(d, d), 0.5); d *= inversesqrt(r2); float a = max(dot(d, normalize(p - vec3(uLogoA, 0.0))), 0.0), a2 = a * a; e += max(dot(n, d), 0.0) * a2 * a2 * a / r2; }
+  return albedo * uLogoC * e * smoothstep(0.0, 0.6, vLP.y - uLogo.y) * (uLogoK.x * dot(uSkyUp, vec3(0.2126, 0.7152, 0.0722)) + uLogoK.y);
+}
+vec3 skMirror(vec3 R, float lod){ return skyEnv(R, lod); }        // (the picture of the sky holds the ground below the horizon)
 // everything of an aircraft that is near and has a skin, apart from metal parts, lamps and black parts
 void shadeSkin(vec3 wp, vec3 N, vec3 V, float dist, int kind, vec3 albedo, float rough, float metal){
   mat3 M = mat3(uModel); float sc = length(M[0]); vec3 gx = dFdx(vLP), gy = dFdy(vLP), vm = V * M / sc; float night = uFusB.w * mix(0.10, 1.0, smoothstep(0.03, -0.09, uSunDir.y));   // (while the sun is up the lamps of the cabin do not show beside sunlit paint)
@@ -148,14 +174,18 @@ void shadeSkin(vec3 wp, vec3 N, vec3 V, float dist, int kind, vec3 albedo, float
     vec3 seal = shadePBR(vec3(0.022), N, V, 0.55, 0.0, sh, 1.0, 1.0), post = shadePBR(SK_WHITE * 0.5, N, V, 0.4, 0.0, sh, 1.0, 1.0); c = mix(mix(post, seal, rim), c, glass);
     writeOut(applyFog(c + vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - NoV, 3.0), wp), wp, 1.0); return;
   }
-  int ch = int(vSk.x + 0.5); Skin S; S.seam = S.gap = S.edge = S.win = S.mark = 0.0; S.dirt = 0.05; S.coatK = 1.0; S.sky = S.ground = 1.0; S.paint = SK_WHITE; S.metal = metal; S.rough = rough; S.px = 0.05; S.bump = vec3(0.0); S.a = S.b = 0.0;
+  { vec3 n0 = normalize(vN), g = cross(dFdx(wp), dFdy(wp)); float nv = dot(n0, V); if (nv < 0.0 && dot(g, n0) * dot(g, V) > 0.0) N = normalize(n0 + V * (0.01 - nv)); }   // (a flat piece of the outline that faces the eye while its smooth normal looks past it: bent back to the outline, not turned round, which showed as dark dots on the crown)
+  int ch = int(vSk.x + 0.5); float aft = -vLP.x - (vLP.y - 3.0) * 0.92;
+  if (ch == 3 && abs(vLN.x) > 0.6 && aft > 63.1 && -vLP.x < 69.0 + 0.37 * (vLP.y - 3.0)) N = normalize(M[2]) * (dot(M[2], V) < 0.0 ? -1.0 : 1.0);   // (the walls of the slit ahead of the rudder, a few millimetres that shone as a dotted line across the swallow: lit like the side of the fin; the joint is painted)
+  Skin S; S.seam = S.gap = S.edge = S.win = S.mark = S.rivet = 0.0; S.dirt = 0.05; S.coatK = 1.0; S.sky = S.ground = 1.0; S.paint = SK_WHITE; S.metal = metal; S.rough = rough; S.px = 0.05; S.bump = vec3(0.0); S.a = S.b = 0.0;
   if (ch == 1) skBody(S, vLP, gx, gy); else if (ch == 2) skWing(S, vLP, vLN, gx, gy); else if (ch == 3) skTail(S, vLP, gx, gy, true); else if (ch == 4) skTail(S, vLP, gx, gy, false); else if (ch == 5) skCowl(S, vLP, gx, gy); else if (ch == 6) { S.paint = vec3(0.035); S.rough = 0.8; S.coatK = 0.0; S.sky = S.ground = 0.35; } else { S.paint = albedo * 0.865; S.coatK = (1.0 - metal) * (1.0 - smoothstep(0.40, 0.62, rough)); }
   // far away the picture of the livery takes over (its windows and titles are the average of what is here)
-  vec3 col0 = S.paint; S.paint = mix(S.paint, vec3(0.012, 0.016, 0.060), S.mark * 0.94); S.paint *= mix(vec3(1.0), vec3(0.40, 0.36, 0.31), min(S.dirt, 1.0) * 0.62); S.paint *= 1.0 - 0.42 * S.seam; S.paint = mix(S.paint, min(S.paint * 1.25 + 0.03, vec3(0.8)), 0.6 * S.edge); S.paint *= 1.0 - 0.88 * S.gap; S.metal *= 1.0 - max(S.gap, S.mark); S.coatK *= (1.0 - 0.9 * S.gap) * (1.0 - 0.6 * min(S.dirt, 1.0)); S.rough = mix(S.rough, 0.6, min(S.dirt, 1.0) * 0.7);
+  vec3 col0 = S.paint; S.paint = mix(S.paint, vec3(0.012, 0.016, 0.060), S.mark * 0.94); S.paint *= mix(vec3(1.0), vec3(0.40, 0.36, 0.31), min(S.dirt, 1.0) * 0.62); S.paint *= 1.0 - 0.42 * S.seam; S.paint = mix(S.paint, min(S.paint * 1.25 + 0.03, vec3(0.8)), 0.6 * S.edge); S.paint *= (1.0 - 0.88 * S.gap) * (1.0 - 0.20 * S.rivet); S.metal *= 1.0 - max(S.gap, S.mark); S.coatK *= (1.0 - 0.9 * S.gap) * (1.0 - 0.6 * min(S.dirt, 1.0)); S.rough = mix(S.rough, 0.6, min(S.dirt, 1.0) * 0.7);
   // the slopes of the skin: along the body, and across it
   vec3 T = normalize(M[0] - N * dot(N, M[0])), B = cross(N, T), Nc = normalize(N + T * S.bump.x + B * S.bump.y);
-  float sh = getShadow(wp, N, dist) * cloudShadow(wp), up = N.y * 0.5 + 0.5, occ = mix(S.ground, S.sky, smoothstep(0.15, 0.85, up)), ao = (ch == 1 ? 1.0 : mix(0.72, 1.0, smoothstep(-0.7, 0.3, N.y))) * occ * (1.0 - 0.5 * S.gap), NoV = max(dot(Nc, V), 0.0);
-  vec3 col = shadePBR(S.paint, mix(N, Nc, S.metal), V, mix(max(S.rough, 0.5), S.rough, S.metal), S.metal, sh, ao, mix(0.0, 1.0, S.metal)) + shaObjFlood(wp, N, S.paint, wp.y - uGroundY) * ao, H = normalize(uSunDir + V), R = reflect(-V, Nc);
+  float sh = getShadow(wp, N, dist) * cloudShadow(wp) * acRim(N, V), up = N.y * 0.5 + 0.5, occ = mix(S.ground, S.sky, smoothstep(0.15, 0.85, up)), ao = (ch == 1 ? 1.0 : mix(0.72, 1.0, smoothstep(-0.7, 0.3, N.y))) * occ * (1.0 - 0.5 * S.gap), NoV = max(dot(Nc, V), 0.0);
+  if (ch == 1) deckWiper(vLP, uSunDir * M / sc, sh, ao);
+  float edge = sliver(NoV, N.y); vec3 col = shadePBR(S.paint, Nc, S.metal > 0.5 ? V : lobeView(Nc, V, NoV), mix(max(S.rough, 0.5), S.rough, S.metal), S.metal, sh, ao, mix(0.0, 1.0, S.metal)) + shaObjFlood(wp, N, S.paint, wp.y - uGroundY) * ao + logoLight(S.paint, N), H = normalize(uSunDir + V), R = reflect(-V, Nc);
   if (S.win > 0.001) {   // cabin window: black seal, pane, white tunnel, blind or cabin behind
     float side = vLP.z < 0.0 ? 1.0 : 7.0, id = floor((-vLP.x - ${SKIN_CONST.win[0].toFixed(5)}) / ${SKIN_CONST.win[1].toFixed(5)} + 0.5), h = hash12(vec2(id, side)), h2 = hash12(vec2(id + 31.0, side)); float cn = max(dot(V, N), 0.35), k = 0.070 / cn; vec2 half_ = vec2(0.115, 0.165);
     vec4 dd = vec4(7.088, 17.490, 33.449, 47.082) + vLP.x; float d5 = 60.383 + vLP.x; for (int i = 0; i < 4; i++) if (abs(dd[i]) < 0.14) d5 = dd[i]; if (abs(d5) < 0.14) { S.a = -d5; half_ = vec2(0.062, 0.145); h = 0.9; }   // (the small window of a door)
@@ -165,31 +195,42 @@ void shadeSkin(vec3 wp, vec3 N, vec3 V, float dist, int kind, vec3 albedo, float
     vec3 g = mix(tun, room, in2) * (1.0 - F) + skMirror(Rw, 0.0) * F + uSunColor * min(D_GGX(max(dot(Nw, Hw), 0.0), 0.06), 250.0) * 0.25 * F * max(dot(Nw, uSunDir), 0.0) * sh; col = mix(col, g, S.win); S.coatK *= 1.0 - S.win;
   }
   if (S.coatK > 0.0) {   // clear coat: sky, ground and sun in a thin glossy layer
-    float F = (0.042 + 0.958 * pow(1.0 - NoV, 5.0)) * S.coatK, so = R.y > 0.0 ? mix(1.0, S.sky, 0.8) : mix(1.0, S.ground, 0.8); vec3 env = skMirror(R, 0.6 + 2.4 * smoothstep(0.08, 0.6, S.px));   // (the waviness fades out before a pixel is as wide as a wave, else it would flicker; the mirror is blurred instead)
+    // (a coat that has flown is no perfect mirror: seen from the side most of that light is spread into a haze over the paint, else a whole fin takes the colour of the bright sky behind it and its mark is gone [inf; the idea: sfo3d@45fdb97c js/three/aircraft.js PAINT_F_MAX]. And the sun's own image goes out
+    // where the skin turns away from the eye: there it is narrower than a pixel and made rows of bright dots along the belly and round the cowl when the sun stands behind the aircraft)
+    float F = 0.042 + 0.958 * pow(1.0 - NoV, 5.0), so = R.y > 0.0 ? mix(1.0, S.sky, 0.8) : mix(1.0, S.ground, 0.8); vec3 env = skMirror(R, 0.6 + 2.4 * smoothstep(0.08, 0.6, S.px));   // (the waviness fades out before a pixel is as wide as a wave, else it would flicker; the mirror is blurred instead)
     if (R.y < -0.02 && wp.y - uGroundY < 14.0) { float t = (wp.y - uGroundY) / -R.y; if (t < 45.0) env *= mix(0.42, 1.0, mix(getShadow(wp + R * t + vec3(0.0, 0.05, 0.0), vec3(0.0, 1.0, 0.0), dist), 1.0, smoothstep(20.0, 45.0, t))); }   // (the shadow of the aircraft itself on the ground)
-    float gl = 0.075, nh = max(dot(Nc, H), 0.0); col = col * (1.0 - F) + env * F * so + uSunColor * min(D_GGX(nh, gl), 500.0) * 0.25 * F * smoothstep(0.0, 0.05, dot(N, uSunDir)) * max(dot(Nc, uSunDir), 0.0) * sh;
+    F = min(F, 0.15 + 0.25 * F) * S.coatK * edge; float gl = 0.075, nh = max(dot(Nc, H), 0.0); col = col * (1.0 - F) + env * F * so + uSunColor * min(D_GGX(nh, gl), 500.0) * 0.25 * F * smoothstep(0.02, 0.12, NoV) * smoothstep(0.0, 0.05, dot(N, uSunDir)) * max(dot(Nc, uSunDir), 0.0) * sh;
   }
   col += vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.3 + dot(uSkyUp, vec3(0.3)));
   writeOut(applyFog(col, wp), wp, 1.0);
 }
 `;
 
+const EDGES = `// Paint in the sun, seen at a grazing angle with the sun behind the aircraft: the rough lobe of shadePBR grows there forty times brighter than the paint, on a strip narrower than a pixel, which made rows of bright dots along the
+// belly and round the cowls. The view that this lobe is worked out for turns to the normal there (paint lies under a clear coat and has no gloss of its own), and on the underside the mirrored horizon fades out on the last sliver, as the sun does in acRim()
+vec3 lobeView(vec3 N, vec3 V, float NoV){ return normalize(mix(N, V, smoothstep(0.03, 0.30, NoV))) * 0.9999; }   // (a hair short: shadePBR raises 1 - N.V to a power)
+float sliver(float NoV, float up){ return mix(1.0, smoothstep(0.0, clamp(length(vec2(dFdx(NoV), dFdy(NoV))), 0.05, 0.4), NoV), smoothstep(0.12, -0.12, up)); }   // (only where the skin looks down: along the crown the mirrored sky joins the sky behind it)
+// against a low sun a round part has a rim of glaring light that is narrower than a pixel: sampled at its middle it broke up into dots along lip, nozzle, pylon and belly. It goes out where a pixel reaches round the edge
+// (the normal turns by as much as is left to it); 1 with the sun beside or behind the camera
+float acRim(vec3 N, vec3 V){ float a = smoothstep(0.1, -0.5, dot(V, uSunDir)), e = length(vec2(length(dFdx(N)), length(dFdy(N)))); return mix(1.0, smoothstep(0.0, clamp(2.0 * e, 0.02, 0.35), dot(N, V)), a); }`;       // (high and ultra tiers: a phone keeps the shader it had)
 const acrFs = (skin) => `
 #include <common>
 #include <shadow>
 #include <fout>
 #include <sha_obj_flood>
-${skin ? '#include <acr_skin>' : ''}
+${skin ? '#include <deck_nose>\n#include <acr_skin>\n#include <deck_glass>' : ''}
+${skin ? GEAR_DIRT : ''}
 uniform float uGroundY; // nominal ground height (app.js R.extraCommon), for the apron flood fade
 centroid in vec3 vWP; centroid in vec3 vN; in vec2 vUV; in vec3 vLP; in vec3 vLN; flat in vec4 vMat; flat in vec4 vMat2;
 uniform sampler2D uAlbedo; uniform float uHasTex; uniform vec4 uFusB; // crown, belly, cockpit-glass x threshold, cabin light
 uniform vec3 uLivTop; uniform vec3 uLivBelly; uniform vec3 uLivTail; uniform vec3 uLivTail2; uniform vec3 uLivEngine; uniform vec4 uLivStripe;
 uniform float uBellyLine; uniform float uTailStyle; uniform float uDirt; uniform float uAtlas; uniform float uLivTex; uniform float uNoCabin;
 uniform vec4 uFus;   // R, Rz, tailX, length (model units)
-uniform float uLights; // 1 = landing/taxi lights on (lens glow)
+uniform vec2 uLights; // lamps that burn (glow of their glass): x the landing lamps, in the wing and the two large ones on the nose leg, y the lamps on the nose leg that burn while taxiing too
 uniform mat4 uModel; uniform float uOpenPit; // 1 = the cockpit windows of this model are openings (js/live/aircraft.js OPEN_PIT)
 uniform float uSel;    // selection highlight
 uniform sampler2D uRegTex; uniform vec4 uReg; uniform float uRegOn; // registration decal (see header)
+${skin ? EDGES : ''}
 vec3 glassRefl(vec3 Ng, vec3 V, float sh, float F0, out float F){
   float NoV = clamp(dot(Ng, V), 1e-3, 1.0);
   F = F0 + (1.0 - F0) * pow(1.0 - NoV, 5.0);
@@ -234,7 +275,7 @@ void main(){
     albedo = uLivTop;
   } else if (kind == 0 && uLivTex > 0.5) {
     albedo = tx.rgb;                                            // baked brand livery
-    albedo *= 1.0 - uDirt * 0.18 * smoothstep(-0.3, -0.9, vLP.y / max(uFus.x, 0.5));
+${skin ? '    if (uSkinOn < -0.5) albedo *= 0.81;                         // (the white of its own skin, so that nothing jumps when that one is taken off far away)\n' : ''}    albedo *= 1.0 - uDirt * 0.18 * smoothstep(-0.3, -0.9, vLP.y / max(uFus.x, 0.5));
   } else if (kind == 0) {
     // neutralised (white) base keeps its panel shading; airline colours are applied by region
     // texture white level is stored in sRGB; texture samples are linear
@@ -280,15 +321,18 @@ void main(){
     }
   }
   else if (kind == 3) { rough = 0.7; }
-${skin ? `  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y > 0.0) { kind = 0; albedo = vec3(0.861); rough = 0.4; }   // (black corners of the model beside the panes)
+  float lamp = kind != 4 ? 0.0 : zone == 3 && metal < 0.25 ? uLights.y : uLights.x; if (kind == 4) { albedo *= mix(0.30, 1.0, lamp); rough = mix(0.12, rough, lamp); }   // (glass of a lamp: dark over its mirror until it burns)
+${skin ? `  if (zone == 3 && abs(vLP.x + (vLP.x > -20.0 ? 6.0 : 37.0)) < 2.4) gearDirt(vLP, vLN, vUV, kind, length(max(abs(dFdx(vLP)), abs(dFdy(vLP)))), albedo, rough, metal);   // (js/aircraft/gear_dirt.js)
+` : ''}${skin ? `  if (kind == 1 && vMat2.z < 0.1) { writeOut(applyFog(deckFar(wp, N, V, vMat.rgb, getShadow(wp, N, dist) * cloudShadow(wp), uFusB.w, vLP, mat3(uModel), wp.y - uGroundY) + vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - max(dot(N, V), 0.0), 3.0), wp), wp, 1.0); return; }   // (the dark panes of the built nose, js/aircraft/flightdeck_join.js)
+  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y > 0.0) { kind = 0; albedo = vec3(0.861); rough = 0.4; }   // (black corners of the model beside the panes)
   if (uSkinOn > 0.5 && !plug && !inner && (kind == 0 || (kind == 1 && vLP.x > -uFusB.z))) { shadeSkin(wp, N, V, dist, kind, albedo, rough, metal); return; }
-` : ''}  float sh = getShadow(wp, N, dist) * cloudShadow(wp);
-  float ao = mix(0.72, 1.0, smoothstep(-0.7, 0.3, N.y));
+` : ''}  float sh = getShadow(wp, N, dist) * cloudShadow(wp)${skin ? ' * acRim(N, V)' : ''};
+  float ao = mix(0.72, 1.0, smoothstep(-0.7, 0.3, N.y));${skin ? '\n  if ((zone == 0 && kind == 0) || (zone == 5 && kind == 3)) deckFrame(vLP, uSunDir * mat3(uModel) / length(uModel[0].xyz), kind, vMat.r, sh, ao, albedo);   // (cockpit frames and wipers: js/shaders/flightdeck.js)' : ''}
   // (seen at a grazing angle a surface mirrors what is right behind it: below the horizon that is the ground, not the bright band of sky above it)
-  float Ry = reflect(-V, N).y, rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * (1.0 - smoothstep(-0.02, 0.0, Ry)) * smoothstep(-0.3, -0.12, Ry);
-  vec3 col = shadePBR(albedo, N, V, rough, metal, sh, ao, 1.0 - 0.8 * rim);
+  float NoV = max(dot(N, V), 0.0), Ry = reflect(-V, N).y, rim = pow(1.0 - NoV, 3.0) * (1.0 - smoothstep(-0.02, 0.0, Ry)) * smoothstep(-0.3, -0.12, Ry);
+${skin ? '  float edge = sliver(NoV, N.y);\n' : ''}  vec3 col = shadePBR(albedo, N, ${skin ? 'metal > 0.5 ? V : lobeView(N, V, NoV)' : 'V'}, rough, metal, sh, ao, 1.0 - 0.8 * rim);
   col += shaObjFlood(wp, N, albedo, wp.y - uGroundY) * ao;   // sha3d fix round 2 (N3): the apron night flood on the aircraft [inf]
-  if (kind == 1) {
+${skin ? '  if (kind == 0) col += logoLight(albedo, N);\n' : ''}  if (kind == 1) {
     float Fg; vec3 refl = glassRefl(N, V, sh, 0.06, Fg) * vec3(0.92, 0.95, 0.97);
     col = col * (1.0 - Fg) + refl + emis * (1.0 - Fg);
   } else if (kind == 0 && winA > 0.01) {
@@ -301,16 +345,16 @@ ${skin ? `  if (uSkinOn > 0.5 && kind == 3 && zone == 0 && vLP.x > -3.6 && vLP.y
   }
   if (inner) col += vec3(0.02, 0.03, 0.05) * uFusB.w;             // faint instrument glow, as behind the other models' cockpit glass
   else if (kind == 0 && winA < 0.99) {
-    // clear-coat on paint
-    vec3 R2 = reflect(-V, N); float F = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+    // clear-coat on paint (bare metal has none)
+    vec3 R2 = reflect(-V, N); float F = (0.04 + 0.96 * pow(1.0 - NoV, 5.0)) * (1.0 - metal)${skin ? ' * edge' : ''};
     vec3 env = skyEnv(R2.y < 0.0 ? vec3(R2.x, -R2.y * 0.3, R2.z) : R2, 1.5);
     env = mix(env, uGroundBounce, 1.0 - smoothstep(-0.02, 0.0, R2.y));   // (was -0.2 .. 0: the evening sky shone along the lower edge of the fuselage where the ground is seen)
-    vec3 H = normalize(uSunDir + V); float spec = D_GGX(max(dot(N, H), 0.0), 0.09) * 0.22 * F;
+    vec3 H = normalize(uSunDir + V); float spec = D_GGX(max(dot(N, H), 0.0), 0.09) * 0.22 * F${skin ? ' * smoothstep(0.02, 0.12, NoV)' : ''};
     col += env * F * 0.45 + uSunColor * spec * sh * max(dot(N, uSunDir), 0.0);
   } else if (kind == 4) {
-    col += albedo * (0.6 + 40.0 * uFusB.w) * uLights;
+    col += albedo * (0.6 + 40.0 * uFusB.w) * lamp;
   }
-  col += vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.3 + dot(uSkyUp, vec3(0.3)));
+  col += vec3(1.0, 0.72, 0.2) * uSel * 0.35 * pow(1.0 - NoV, 3.0) * (0.3 + dot(uSkyUp, vec3(0.3)));
   col = applyFog(col, wp);
   writeOut(col, wp, 1.0);
 }`;

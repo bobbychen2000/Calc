@@ -148,8 +148,9 @@ chevrons.
   types).
 - **Equipment areas** (265): white 0.15 m rectangles beside the fuselage ahead of the wing, outside every stand envelope
   and not on the bridge side, with "设备区" in white 黑体 (6.2.20-1). Size and position are inf.
-- **Not drawn (no data):** wingtip clearance lines and apron service roads (no airside road geometry in the data),
-  hydrant pits, chock boxes, push-back lines and holding points, taxiway shoulder bars (6.2.15).
+- **Since 2026-12-23** (`js/live/caac_apron.js`, not on the low tier; section "Lesser markings, wear" at the end): the service road along the terminals, service roads across aprons, pits, chock boxes, stalls, type-coded
+  strips beside the stop line, taxiway shoulder bars (6.2.15).
+- **Not drawn:** wing-tip clearance lines (photograph 17 shows the apron behind gates 21-25 without them), push-back lines and holding points (6.2.16-9: only where operations need them; no source).
 
 ![stand 248](markings_stand_248_photo16.png)
 
@@ -249,8 +250,7 @@ and one loop per ground fragment near a runway, and returns at once elsewhere.
 4. **Signs:** 85 candidates had no clear spot within 12 m and 65 arms were shorter than 35 m. Exit signs, runway-vacated,
    "NO ENTRY", intersection take-off, destination and "HP n" signs are not drawn. Junction choice is simple: every
    named-taxiway node, one assembly per arm.
-5. **Apron:** wingtip clearance lines and service roads need airside road geometry (not in `sha_airport.json`). Pits,
-   chock boxes, push-back lines, type-coded stop bars and taxiway shoulder bars are not drawn. The stand envelopes are
+5. **Apron:** done on 2026-12-23 (last section), except wing-tip clearance lines (contradicted by photograph 17) and push-back lines (no source). The stand envelopes are
    class reference planforms, not the AIP span limits per stand.
 6. **Edge-stripe gaps** follow the 23 m taxiway buffers (with round joins) rather than real fillets.
 7. **Runway borders on concrete:** 18R/36L has no black borders (6.2.1-7 "宜", inf). The Sentinel-2 hint cannot tell.
@@ -489,3 +489,33 @@ package changed in this round. The gates part (Tower view, gap fill, 57 masts) i
   standLevel 1.098, stand mean 1.266, other floor 0.633, gain 1.098; **0 of 164 stand nodes below the stand level** (51 at it;
   min / p10 / median / max 1.098 / 1.098 / 1.235 / 1.98), every node on a stand texel; `check926` stands avg:min 1.15, other
   avg:min 1.40, other min / stand mean **0.500**.
+
+## Lesser markings, wear (2026-12-23)
+
+`js/live/caac_apron.js` adds to the layers of `caac_decals.js` (one draw call as before); `markings.js` loads it on medium, high and ultra. Parameters with clauses: `CAAC.apron`, `CAAC.road` in
+`caac_markings.js`. Places are inferred at every stand unless stated.
+
+| What | Kind and size | How many |
+|---|---|---|
+| Strips with type codes | black, 5.6 x 0.56 m, a yellow bar and 0.3 m codes, 2.3 m apart on the side away from the bridge (6.2.16-7, photograph 16) | 192 |
+| Stalls | white slanting lines 3 m apart in the equipment areas of the contact stands, instead of the words (photographs 14, 16) | 349 lines |
+| Chock box | 1.2 m box with "轮挡" ahead of the stop line (6.2.20-2) | 164 |
+| Pits | red ring 0.2 m wide, outer edge pit + 0.4 m, dark lid (6.2.22): under the wing, and at the corner of a contact stand (photograph 16) | 222 |
+| Shoulder bars | yellow, 0.9 x 7.5 m, 15 m apart where the edge of a taxiway turns by more than 12 deg in 30 m (6.2.15) | 1,041 |
+| Service road along the terminals | photograph 09: white edge lines, two pairs of yellow dashes with the overtaking lane between them, "双向超车", arrows, a 40 in a red ring, a zebra crossing at the fixed links (6.2.23); two lanes where the asphalt band is narrower (Terminal 1) | 3.2 km |
+| Service roads of the map | lines from OpenStreetMap (`data/sha_airfield_roads.js`): light old concrete in the grass, white edge lines on aprons, staggered edges across taxiways (6.2.23) | 71 ways, 24 km |
+| Drains in the lawns | the map's ditches as light concrete channels with a dark slot (photograph 22) | 42, 7.5 km |
+
+The red bridge areas no longer run under the stop line (cut 3.3 m beside the stand's axis; photograph 16). `SHA.markings.apron()` still returns the uncut rings, so the mast placement is unchanged.
+
+**A line that is thinner than a pixel stays whole and gets fainter** (`DECAL_VS`, `DECAL_FS`, all tiers). The least width used to be worked out on the ground, so from 1 to 2 m up a line across the view was down to
+0.02 pixels and broke into pieces that jumped from frame to frame. The first cure was San Francisco's (wf/ground-fixes@0f41439b: the width across the line's own picture, at each corner of the ribbon). On our
+data it made lines vanish: they run up to 570 m between two corners, and the width at the far corner was spread over the near end. Now the picture of the ribbon is drawn 0.75 pixel wider on each side, and each pixel gets the
+share of it that the line covers, from its distance to the line's two edges. Those distances are straight in homogeneous coordinates, so two corners are enough whatever lies between them, also when one is
+behind the camera. The test works the rule out for 480 cameras and directions over a piece of 570 m: the light of the line is right to 0.5 %. Black edges count only as far as the yellow leaves them free.
+A corner now halves its angle whatever the lengths of its two sides (`Layer.line`); before, a line was up to twice as wide beside a sharp corner.
+
+**Wear** (close-range program only): paint shares grain, joints and light with the pavement below (`gdWear`, `gdPave`, `gdLight` of `js/shaders/ground_close.js`): it is gone from the tops of the grain, in flakes, and
+over the joints. Tyre tracks run along lead-ins and centrelines, oil and rubber lie where gears and engines of the stand's type stand, scuffs of tugs beside them (`apronWear`; all inf).
+
+Test: `node tools/airport/test_ground.mjs` (`--dump <file>`: the triangles, to plot them).

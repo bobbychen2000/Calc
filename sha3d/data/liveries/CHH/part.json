@@ -175,6 +175,47 @@
    }
   },
   {
+   "bake": "b788-r2@b789",
+   "model": "b788-r2",
+   "painted_as": "b789",
+   "types": [
+    "b789"
+   ],
+   "icao": [
+    "B789"
+   ],
+   "seen": {
+    "B789": "seen on this type"
+   },
+   "fonts": [
+    "Archivo 700",
+    "Archivo 800 italic",
+    "Noto Sans SC 800"
+   ],
+   "pxm": 49.5,
+   "files": {
+    "hi": "CHH/b788-r2@b789-hi.webp",
+    "mid": "CHH/b788-r2@b789-mid.webp",
+    "lo": "CHH/b788-r2@b789-lo.webp"
+   },
+   "bytes": {
+    "hi": 145944,
+    "mid": 66644,
+    "lo": 31916
+   },
+   "frame": {
+    "L": 62.771,
+    "H": 5.817,
+    "winY": 0.72,
+    "winH": 0.475,
+    "ycM": -0.024
+   },
+   "art": {
+    "brand": "53569816f364ac33",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
    "bake": "b788@b789",
    "model": "b788",
    "painted_as": "b789",

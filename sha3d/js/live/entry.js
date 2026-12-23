@@ -20,14 +20,16 @@ import './gates.js';
 import './terminals.js';
 import './surroundings.js';     // Phase 5: generic city, trees, streets and cars round the airport (medium, high, ultra; off: ?sur=0)
 import './airfield_lights.js';  // Phase 5: runway, approach and taxiway lights (off: ?lights=0)
+import './obstruction_lights.js'; // Phase 5: red lamps on the tower, hangars, masts, cranes and high buildings (medium and up; off: ?lights=0)
 import { prepareTraffic } from './traffic.js';   // Phase 3 (P3-D): simulated traffic (off: ?traffic=0, window.SHA_TRAFFIC_DEFAULT = false, ?park=)
 import './touchdown_fx.js';     // turning wheels and fans (program 'rotor'), tyre smoke at touchdown
+import './flightdeck.js';       // the flight deck behind clear glass, near the camera (high, ultra)
 import './shell.js';            // UI shell (P2e): legend, stand labels / cards, runway mode, status, observed ADS-B
 import { detectRelay, relayState } from './relay.js';
 import { aboutHtml, attribHtml } from './about.js';
 import { setSnapshotWx } from '../env/presets.js';
 
-// the 23 converted sfo3d models (sfo3d@e3218d6 js/live/entry.js MODEL_KEYS); C919 / C909 come in Phase 4
+// the 23 converted sfo3d models (sfo3d@e3218d6 js/live/entry.js MODEL_KEYS); C919 / C909 come in Phase 4. Seven of them have a newer file of our own, data/models/<key>-r2.sfom, which js/live/models.js (NEWER) takes on the high and ultra tiers
 const MODEL_KEYS = ['a319', 'a320', 'a321', 'a333', 'a359', 'a388', 'b738', 'b744', 'b748', 'b752', 'b763', 'b772', 'b77w', 'b788', 'bcs1', 'bcs3', 'crj2', 'crj7', 'crj9', 'e170', 'e190', 'e75l', 'md11'];
 function b64ToBuf(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
 (async () => {

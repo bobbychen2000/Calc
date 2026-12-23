@@ -4,7 +4,7 @@
 //                                and seed; the only thing that steers it is the share of trees, open land, buildings and water of each 100 m cell (ESA WorldCover)
 // Everything is generic [inf]: no street, building or tree out there exists. The same seed always gives the same city.
 // Frame: x east, z south, metres. Angles: yaw turns the long side of a building from +x towards +z.
-export const KIND = { slab: 0, hall: 1, low: 2, office: 3, tower: 4 };
+export const KIND = { slab: 0, hall: 1, low: 2, office: 3, tower: 4, round: 5, site: 6, block: 7 };   // (round, site, block: given out by vary() below)
 export const ROOF = { metal: 0, blue: 1, red: 2, tile: 3, flat: 4 };
 export const BF = 16;   // numbers per building: x, z, cos, sin | w, d, h, roof height | kind + 8 roof, tone, seed, hue | open side to the west, spare, spare, spare
 export const FAR_PLAN = { step: [352, 318], turn: -0.14, seed: 20261110, reach: 9900, src: 'inf' };
@@ -52,14 +52,32 @@ export function decodeNear(D) {
 const roofHeight = (kind, roof, d) => (kind === KIND.hall ? 0.09 * d : roof === ROOF.red || roof === ROOF.tile ? 0.24 * d + 0.4 : 0);
 function putB(b, i, x, z, yaw, w, d, h, rh, kind, roof, tone, seed, hue, open = 0) { b.set([x, z, Math.cos(yaw), Math.sin(yaw), w, d, h, rh, kind + 8 * roof, tone, seed, hue, open, 0, 0, 0], i * BF); }
 
-/** Lines to a low sun that generic houses stay below: from a camera (x, z, height y) towards azimuth az, `half` degrees to either side, tops under `up` degrees. The film's
- *  shot b07 (the sun in the gap under the belly, 1.5 degrees up) looks along the one here; nothing the map outlines is touched [inf] */
-export const SUN_LINES = [{ x: -460.7, z: 710.8, y: 3.1, az: 249.04, half: 1.4, up: 0.8 }];
-export function clearSun(b, n, lines = SUN_LINES) {
-  const G = Math.PI / 180; let k = 0; for (const L of lines) { const ux = Math.sin(L.az * G), uz = -Math.cos(L.az * G), t = Math.tan(L.up * G);
-    for (let i = 0; i < n; i++) { const o = i * BF, dx = b[o] - L.x, dz = b[o + 1] - L.z, r = dx * ux + dz * uz, R = Math.hypot(b[o + 4], b[o + 5]) / 2; if (r < 100 || Math.abs(dx * uz - dz * ux) - R > r * Math.tan(L.half * G)) continue; const top = Math.max(5.5, L.y + (r - R) * t); if (b[o + 6] + b[o + 7] > top + 0.01) { b[o + 6] = Math.max(3.2, top - b[o + 7]); k++; } } }
+/** Lines to a low sun that generic houses and trees stay below: from a camera (x, z, y above the ground) towards azimuth az, `half` degrees to either side, tops under `up` degrees; `to`: [x, z] where a camera
+ *  that moves in a straight line ends (everything between the two lines). The film's shot b07 (the sun in the gap under the belly, 1.5 degrees up) looks along the first one (its y is generous, and enough), the end of c12 and the
+ *  slow lift-off of c13 (the sun, 0.96 degrees up, between the wheels) along the second: node tools/film/sight.mjs --sun. Nothing the map outlines is touched [inf] */
+export const SUN_LINES = [{ x: -460.7, z: 710.8, y: 3.1, az: 249.04, half: 1.4, up: 0.8 }, { x: -238.7, z: -496.5, y: 0.4, az: 249.43, half: 0.5, up: 0.62, to: [-389.7, -914.5], trees: true }];
+export function clearSun(b, n, lines = SUN_LINES, trees = null) {
+  const G = Math.PI / 180; let k = 0; for (const L of lines) { const ux = Math.sin(L.az * G), uz = -Math.cos(L.az * G), t = Math.tan(L.up * G), T = L.to ? [L.to[0] - L.x, L.to[1] - L.z] : [0, 0], ve = T[0] * uz - T[1] * ux, re = T[0] * ux + T[1] * uz;
+    // how high something at x, z may be (R: half its width), null: it is not on the line
+    const under = (x, z, R) => { const dx = x - L.x, dz = z - L.z, v = dx * uz - dz * ux, s = ve ? Math.min(1, Math.max(0, v / ve)) : 0, r = dx * ux + dz * uz - s * re; return r < 100 || Math.abs(v - s * ve) - R > r * Math.tan(L.half * G) ? null : L.y + (r - R) * t; };
+    for (let i = 0; i < n; i++) { const o = i * BF, m = under(b[o], b[o + 1], Math.hypot(b[o + 4], b[o + 5]) / 2); if (m === null) continue; const top = Math.max(5.5, m); const h = Math.max(3.2, top - b[o + 7]); if (b[o + 6] > h + 0.01) { b[o + 6] = h; k++; } }
+    if (trees && L.trees) for (let i = 0; i < trees.n; i++) { const m = under(trees.x[i], trees.z[i], 2); if (m !== null && trees.h[i] > Math.max(3, m) + 0.01) { trees.h[i] = Math.max(3, m); k++; } } }
   return k;
 }
+
+/** What makes a town less even: a few offices become round or a tower on a wide block, a few houses are still being built (the bare frame in its nets, with a crane where the obstacle
+ *  surfaces leave room above it), a few small halls are round ones with a dome [inf: about one building in 25 of those that can]. Footprints and heights stay. Changes b in place -> counts */
+export const VARY = { round: 0.17, block: 0.26, site: [0.022, 0.007], dome: 0.03, crane: [13, 21], jib: 48 };
+export function vary(b, n, lim, seed = 0) {
+  const c = { round: 0, block: 0, site: 0, crane: 0, dome: 0 }; for (let i = 0; i < n; i++) { const o = i * BF, k = b[o + 8] % 8, x = b[o], z = b[o + 1], w = b[o + 4], d = b[o + 5], h = b[o + 6], q = h01(Math.round(x * 10), Math.round(z * 10), 401 + seed), r = b[o + 8] - k; if (k > 4) { if (k === KIND.site) { c.site++; c.crane += b[o + 7] > 0 ? 1 : 0; } continue; }
+    if (k === KIND.office && q < VARY.round && w < 1.9 * d && h > 14) { const m = Math.min(w, 1.15 * d); b[o + 4] = b[o + 5] = m; b[o + 7] = 0; b[o + 8] = KIND.round + 8 * ROOF.flat; c.round++; }
+    else if (k === KIND.office && q > 1 - VARY.block && w > 28 && h > 22) { b[o + 7] = 0; b[o + 8] = KIND.block + 8 * ROOF.flat; c.block++; }
+    else if ((k === KIND.slab || k === KIND.tower || k === KIND.office) && h > 16 && q > 0.5 && q < 0.5 + VARY.site[seed ? 1 : 0]) { b[o + 7] = craneOver(b, o, lim, q * 997); b[o + 8] = KIND.site + 8 * ROOF.flat; c.site++; c.crane += b[o + 7] > 0 ? 1 : 0; }
+    else if (k === KIND.hall && w < 46 && w < 1.8 * d && q < VARY.dome * 4) { b[o + 4] = b[o + 5] = Math.min(w, 1.1 * d); b[o + 7] = Math.max(0, Math.min(0.16 * b[o + 4], lim(x, z) - h - 2)); b[o + 8] = KIND.round + r; c.dome++; } }
+  return c;
+}
+/** how far the jib of a crane may stand over the roof of building o (0: no room for one) */
+function craneOver(b, o, lim, u) { const x = b[o], z = b[o + 1], J = VARY.jib; let m = lim(x, z); for (let k = 0; k < 8; k++) m = Math.min(m, lim(x + J * Math.cos(k * 0.785), z + J * Math.sin(k * 0.785))); const over = Math.min(VARY.crane[0] + (VARY.crane[1] - VARY.crane[0]) * (u % 1), m - b[o + 6] - 9); return over < 8 ? 0 : over; }
 
 // ---------------------------------------------------------------------------------------------- beyond the extent
 /** shares of the 100 m cells: at(x, z) -> [trees, open land, built-up, water] 0..1 */
@@ -120,7 +138,7 @@ export function* farCitySlices(airport, F, opts = {}) {
     else if (kind === 'village') { const g = 7 + 3 * R(); for (let b = -d0 / 2; b < d0 / 2; b += 12 + g + (R() < 0.3 ? 6 : 0)) for (let a = -w0; a < w0; a += 13 + 5 * R()) if (noise2(a / 80 + i * 3, b / 80 + j * 9, 33) < fill * 0.62) put(a, b, 9.5 + 3 * R(), 9 + 2.5 * R(), 6.2 + 3.1 * (R() < 0.45), KIND.low, R() < 0.5 ? ROOF.tile : R() < 0.5 ? ROOF.red : ROOF.flat, 0.75 + 0.5 * R(), (R() - 0.5) * 0.10); }
     else if (kind === 'school') { u.track = [T(-w0 * 0.30, 0), yaw0 + Math.PI / 2]; for (let k = 0; k < 5; k++) put(w0 * 0.34, -d0 * 0.32 + k * 34, 58, 13, 15.5, KIND.slab, ROOF.flat, 1.15); put(-w0 * 0.30, d0 * 0.36, 40, 26, 11, KIND.hall, ROOF.metal, 0.9); }
     else if (kind === 'field') { if (f[2] > 0.06) for (let k = 0; k < 14; k++) put((k - 7) * 14 + 3 * R(), d0 * 0.36 + 14 * (k & 1), 10.5, 9.5, 6.2 + 3 * (R() < 0.4), KIND.low, R() < 0.6 ? ROOF.tile : ROOF.red, 0.9); }
-    else if (kind === 'site') { u.bare = 1; for (let k = 0; k < 3; k++) put((k - 1) * 40, -d0 * 0.3, 30, 6, 6, KIND.low, ROOF.blue, 0.9); }
+    else if (kind === 'site') { u.bare = 1; for (let k = 0; k < 3; k++) put((k - 1) * 40, -d0 * 0.3, 30, 6, 6, KIND.low, ROOF.blue, 0.9); const n = Math.max(3, Math.min(Math.floor(H / 3.1) - 3, 6 + Math.floor(14 * R()))); for (let k = 0; k < 4; k++) { const i = nb; if (put((k - 1.5) * 58, d0 * (0.02 + 0.2 * (k & 1)), 32 + 8 * R(), 17, 3.1 * (n - Math.floor(4 * R())), KIND.site, ROOF.flat, 1)) { const q = B[i >> 12], o = (i & 4095) * BF; q[o + 7] = k & 1 ? 0 : craneOver(q, o, lim, R() * 9); } } }
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
     blocks.push({ ...u, S, kind, b0, b1: nb, bb: [x0, z0, x1, z1], ex, ez, w0, d0, near, side });
   }

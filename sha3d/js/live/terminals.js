@@ -15,7 +15,7 @@ import { registerExtension } from './ext.js';
 import { gl, Mesh, texture } from '../gl.js';
 import { m4 } from '../math.js';
 import { Geo } from '../geom.js';
-import { buildPart, facadeDetail, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement } from '../world/buildings3d.js';
+import { buildPart, facadeDetail, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement, buildExtras, skyLoss } from '../world/buildings3d.js';
 import { OBJ_NIGHT, OBJ_VS, OBJ_FS } from '../shaders/objects.js';
 import { surroundingsOn } from './surroundings.js';   // medium, high, ultra: generic city, trees and streets, and the painted ground (docs/phase5/surroundings.md)
 import * as GROUND_SHADER from '../shaders/ground.js';   // URBAN_NIGHT (core, when the fix round 3 hand-off lands: see FAR_NIGHT)
@@ -76,7 +76,10 @@ vec3 shaGroundFar(vec3 wp, float dist, vec3 neutral, inout float water, inout fl
   vec4 at = texture(uFarAttr, cuv);
   if (uFarHi > 0.5) {   // the painted map: nothing to make up, only grain near the camera
     float nm = texture(uNoise, wp.xz / 37.0).r, nr = 1.0 - smoothstep(500.0, 2500.0, dist); vec3 t = rho * (0.88 + 0.24 * nm); if (nr > 0.0) { vec4 nD = texture(uNoise, wp.xz / 9.0); t *= mix(1.0, 0.62 + 0.5 * nD.g + 0.26 * nD.a, nr * 0.8); }
-    water = smoothstep(0.35, 0.65, 1.0 - ft.a) * inMap; float gs = mix(uFarDist.x, uFarDist.y, at.b); glow = uFarNight.x * mix(uFarNight.w, 1.0, smoothstep(uFarNight.y, uFarNight.z, gs)) * (at.g * inMap + 0.5 * (1.0 - inMap)) * (0.3 + 0.7 * nm) * mix(1.0, 0.25, inMap); return mix(uFarMean, t, inMap);   // (the lamps stand along the streets: js/shaders/surroundings.js; the ground between the houses stays dark)
+    water = smoothstep(0.35, 0.65, 1.0 - ft.a) * inMap; float gs = mix(uFarDist.x, uFarDist.y, at.b); glow = uFarNight.x * mix(uFarNight.w, 1.0, smoothstep(uFarNight.y, uFarNight.z, gs)) * (at.g * inMap + 0.5 * (1.0 - inMap)) * (0.3 + 0.7 * nm) * mix(1.0, 0.25, inMap);
+    // where no houses are drawn any more (from about 8 km on) a slanting view meets walls and roofs, not the streets between them: without this the plain beyond them was a dark blue strip like a sea [inf]
+    float sl = (1.0 - smoothstep(0.04, 0.30, (uCamPos.y - wp.y) / max(dist, 1.0))) * smoothstep(6500.0, 11000.0, dist); vec3 town = vec3(0.185, 0.172, 0.158) * (0.72 + 0.56 * texture(uNoise, wp.xz / 5200.0).b);
+    return mix(mix(uFarMean, t, inMap), town, sl * (1.0 - water));   // (the lamps stand along the streets: js/shaders/surroundings.js; the ground between the houses stays dark)
   }
   vec4 nA = texture(uNoise, wp.xz / 2300.0), nB = texture(uNoise, wp.xz / 260.0), nC = texture(uNoise, wp.xz / 37.0);
   vec2 q = (wp.xz + (nA.gb - 0.5) * 140.0) / 60.0; vec2 cell = floor(q); float h1 = hash12(cell), h2 = hash12(cell + 17.3);
@@ -124,6 +127,26 @@ vec3 shaGroundFarHaze(vec3 col, vec3 wp, float dist, vec3 V, float ext, float ni
 }
 `;
 
+// The terminals, piers and hangars hide a part of the sky from the ground beside them (high and ultra): a net on the ground with the share of the sky that is gone at each corner
+// (js/world/buildings3d.js skyLoss), drawn with blend 'light' (dst x (1 + src)). It takes that share of the light of the sky away, not of the sun: in the sun next to nothing changes, in the shade
+// of a pier the ground gets darker towards the wall. A part comes back from the walls themselves (SKY_BACK) [inf]
+const SKY_BACK = 0.30;
+const SKYLOSS_VS = `
+#include <common>
+#include <vout>
+layout(location=0) in vec3 aPos; layout(location=3) in vec4 aCol; uniform float uGroundY; out vec3 vWP; out float vK;
+void main(){ vWP = vec3(aPos.x, uGroundY, aPos.z); vK = aCol.x; emitClip(vWP, vWP); }`;
+const SKYLOSS_FS = `
+#include <common>
+#include <shadow>
+#include <fout>
+in vec3 vWP; in float vK;
+float tap(float map, mat4 M){ vec4 p = M * vec4(vWP, 1.0); vec3 c = p.xyz / p.w * 0.5 + 0.5; return c.x < 0.002 || c.x > 0.998 || c.y < 0.002 || c.y > 0.998 || c.z > 1.0 ? -1.0 : texture(uShadowMap, vec4(c.xy, map, c.z - 0.0003)); }
+void main(){ vec3 lum = vec3(0.2126, 0.7152, 0.0722), up = vec3(0.0, 1.0, 0.0); float d = length(uCamPos - vWP), s = d < uShadowSplits.y ? tap(1.0, uShadowMat1) : -1.0; if (s < 0.0) s = d < uShadowSplits.z ? tap(2.0, uShadowMat2) : 1.0; if (s < 0.0) s = 1.0;
+  float a = dot(skyLight(up), lum), sun = dot(uSunColor, lum) * max(uSunDir.y, 0.0) / PI * s * cloudShadow(vWP), g = 0.16 * (a + sun); vec3 f0 = applyFog(vec3(0.0), vWP), T = applyFog(vec3(1.0), vWP) - f0; g *= dot(T, lum);
+  oColor = vec4(vec3(-vK * ${(1 - SKY_BACK).toFixed(2)} * a / (a + sun + 1e-6) * g / (g + dot(f0, lum) + 1e-6)), 0.0); oAux = vec4(0.0); }`;
+
+export const SKYLOSS = { vs: SKYLOSS_VS, fs: SKYLOSS_FS, back: SKY_BACK };
 async function pngTexture(b64) {
   const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const bmp = await createImageBitmap(new Blob([u], { type: u[0] === 0xff ? 'image/jpeg' : 'image/png' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
@@ -264,8 +287,9 @@ registerExtension({
       for (const p of D.parts) {
         if (p.style === 'generic' && p.polys && p.polys.length && surroundingsOn(ctx.quality)) continue;   // (small outlines without a form of their own: js/world/surroundings_poly.js gives them one)
         const k = /^t2_/.test(p.id) ? 'T2' : /^t1_/.test(p.id) ? 'T1' : p.context ? 'hub' : 'airport';
-        buildPart(grp(k), p); info.parts++; if (rich) facadeDetail(grp(k), p);
+        buildPart(grp(k), p, rich); info.parts++; if (rich) facadeDetail(grp(k), p);
       }
+      if (rich) buildExtras(grp('T1'), D);
       for (const h of D.hangars) buildHangar(grp('hangars'), h);
       for (const t of D.towers) {
         if (t.form === 'control') {
@@ -291,6 +315,8 @@ registerExtension({
     info.context = 0; if (!sur) for (const [k, list] of byQ) info.context += buildContextBlocks(grp(k), list, skip);
     // canal / river bank kerbs (the water surface itself is the core ground shader's)
     if (ctx.airport.context && !sur) { const gw = new Geo(); info.bankKerbM = buildWaterEdges(gw, ctx.airport.context, airsidePavement(ctx.airport)); const it = item(gw, G, { what: 'banks', castShadow: false, nightAmb: null }); if (it) items.push(it); }
+    if (rich && D) { const q = skyLoss(D); if (q) { ctx.R.addProgram('skyloss', SKYLOSS_VS, SKYLOSS_FS); info.skyLoss = q.n; let b = [1e9, G - 0.2, 1e9, -1e9, G + 0.2, -1e9]; for (let i = 0; i < q.pos.length; i += 3) { b[0] = Math.min(b[0], q.pos[i]); b[3] = Math.max(b[3], q.pos[i]); b[2] = Math.min(b[2], q.pos[i + 2]); b[5] = Math.max(b[5], q.pos[i + 2]); }
+      items.push({ mesh: new Mesh(q), prog: 'skyloss', blend: 'light', bothPasses: true, polyOffset: [-2, -10], sortKey: () => 2.1e11, bbox: b, castShadow: false, uniforms: {}, src: 'inf', what: 'sky hidden by the terminals' }); } }
     for (const [k, g] of groups) { const it = item(g, G, { what: k, placeholder: null, nightAmb: /^ctx/.test(k) ? OBJ_NIGHT.context : OBJ_NIGHT.building }); if (it) items.push(it); }
     info.items = items.length; info.tris = items.reduce((s, it) => s + (it.tris || it.mesh.count / 3 || 0), 0);
     info.ms = Math.round(performance.now() - t0);

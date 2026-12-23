@@ -24,13 +24,13 @@
 // 91.209(a)(2) "clearly illuminated" suffices at a floodlit stand); the beacon runs from pushback to parking (engines
 // in operation); strobes from line-up until the runway is vacated (rollout) and in flight; landing lights on the take-off
 // roll, in flight below 10,000 ft (3,048 m) and on the landing roll above 30 kt; taxi light only when moving under own
-// power on the ground (≥ 1 kt, not during pushback); logo lights are not drawn (no anchors on the models, photometry NV);
+// power on the ground (≥ 1 kt, not during pushback); logo lights (sha3d, film): LOGO below;
 // landing light 770,000 cd in 15° × 16° (Honeywell LED example for 737NG/757/767/777, spec §6, V for those types; NV for
 // others); taxi light 50,000 cd (parameter, NV: not regulated). sha3d, film: with the landing lights the lamps on the nose leg burn too (NOSE_CD).
 // sha3d, film: how a lamp LOOKS is js/env/lighting/lamp_glare.js (core and falling glare in scene light, dimmed by daylight as the
 // airfield lamps are); this file still decides which lamps burn, when, where to and how many candelas they send to the camera.
 import { clamp, flashGain, lampUnits, visibilityFactor } from './lighting/photometry.js';
-import { lampLook, beamPart, eyeAt, pictureNow } from './lighting/lamp_glare.js';
+import { LAMP_GLARE, lampLook, beamPart, eyeAt, pictureNow } from './lighting/lamp_glare.js';
 import { renderSlabs, slabTau } from './atmo/sky_model.js';   // one σ field with the scene fog (review truth1-3)
 export { lampUnits };
 
@@ -68,6 +68,21 @@ export const BEACON = { fpm: 60, on: 0.15 }, STROBE = { fpm: 66, gap: 0.12, on: 
 //     (strobes and the tail light: xenon / LED sources near 6,500 K, I; the warm EB 67D airfield-white centroid
 //      1 / 0.614 / 0.411 used before is a 2,800 K-like incandescent white)
 export const AV_RED = [1, 0, 0], AV_GREEN = [0, 1, 0.0354], AV_WHITE = [1, 0.9959, 0.9959];
+
+/**
+ * Logo lights: two lamps on the tailplane that light the fin from both sides (on the 777 they sit in the tailplane: https://50skyshades.com/news/maintenance-trainings/smart-damage-prevention-lufthansa-technik-develops-logo-light-protector).
+ * The rules say nothing about them; AIM 4-3-24 has them on before taxi. Here: with the engines on (as the position lights), from shortly before sunset till after sunrise. cd: the axis of the lamp, on: sun's elevation (deg)
+ * between which they come on, 480 lx at the brightest place of a 777's fin, 200 to 400 on the airline's mark; night: part of it in the app's bright night, where an eye would have got used to it [all inf]. Which place on a fin gets how much: js/shaders/
+ * aircraft_real.js logoLight; where the lamps are: js/live/models.js logoLamps. High and ultra tiers only (the shader of the others does not have it).
+ */
+export const LOGO = { cd: 30000, on: [3.2, 2.4], night: 0.4, src: 'inf' };
+// light of the clear sky without the sun on level ground, lx, by elevation of the sun (deg) [rounded, after the table of the Explanatory Supplement to the Astronomical Almanac, 1992, for sun and sky together; the part of the sky inf]
+const SKY_LX = [[-7, 1.2], [-6, 3.4], [-5, 8.5], [-4, 24], [-3, 65], [-2, 160], [-1, 330], [0, 580], [1, 830], [2, 1100], [3, 1450], [5, 2400]];
+/** strength of the logo lights: colour (luminance 1), k: [what a candela at one metre adds against the light of the sky as the app draws it, the same in its own units at night]; el: sun (deg) */
+export function logoLight(el) {
+  const up = clamp((LOGO.on[0] - el) / (LOGO.on[0] - LOGO.on[1]), 0, 1), eye = eyeAt(el), c = HALOGEN[0].map((v, i) => v + (HALOGEN[1][i] - v) * eye), Y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; let i = 0; while (i < SKY_LX.length - 2 && el > SKY_LX[i + 1][0]) i++;
+  const [a, b] = [SKY_LX[i], SKY_LX[i + 1]], u = clamp((el - a[0]) / (b[0] - a[0]), 0, 1), lx = Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * u); return { c: c.map(v => v / Y), k: [up * (1 - eye) * LOGO.cd / lx, up * eye * LOGO.night * LOGO.cd / (Math.PI * LAMP_GLARE.UNIT_NIGHT)] };
+}
 
 const tbl = (T, x) => { for (const [lim, v] of T) if (x <= lim) return v; return 0; };
 /** 25.1393 vertical factor at |el| deg (0° -> 1.00; (0, 5] -> 0.90; ...; > 90 -> 0). */
@@ -128,6 +143,7 @@ export function aircraftLightStates({ phase, ground, gs = 0, altAgl = 0, stale =
   return {
     nav: operating,                                      // AIM: before taxi; 91.209(a)(1) at night; parked: off (Q11, I)
     beacon: operating,                                   // AIM 4-3-24 / 91.209(b)
+    logo: operating && !stale,                           // (AIM: before taxi; the sun decides whether it is seen: logoLight)
     strobe: !stale && operating && (air || onRunwayPhase),   // line-up until the runway is vacated (rollout ends off the CL)
     landing: !stale && operating && ((air && altAgl < ALT_LANDING_M) || ph === 'takeoff' || (ph === 'rollout' && gs > 30)),
     taxi: !stale && operating && ground && gs >= 1 && ph !== 'pushback' && ph !== 'takeoff' && !(ph === 'rollout' && gs > 30),
@@ -139,7 +155,11 @@ export function aircraftLightStates({ phase, ground, gs = 0, altAgl = 0, stale =
 let viewer = null, pxAngle = 0, pic = null;
 /** The camera position for the direction-dependent intensities (set once per frame by js/live/app.js); px = the angle
  *  of one screen pixel at distance 1 (2 tan(fov / 2) / height px; 0 = unknown: plain records, see aircraftSprites). */
-export function setLightViewer(p, px = 0) { viewer = p; pxAngle = px > 0 ? px : 0; pic = pxAngle ? pictureNow() : null; }
+export function setLightViewer(p, px = 0) {
+  viewer = p; pxAngle = px > 0 ? px : 0; pic = pxAngle ? pictureNow() : null;
+  const C = logoNow && globalThis.SHA && globalThis.SHA.R && globalThis.SHA.R.extraCommon; if (C && C.uLogoC !== logoNow.c) { C.uLogoC = logoNow.c; C.uLogoK = logoNow.k; }   // (every frame: the first environment is there before the page's SHA, and each new one makes the object anew)
+}
+let logoNow = null;
 export const lightViewer = () => viewer;
 let frameT = { prev: null, t: null };
 // Viewing conditions (spec §4.10, as for the airfield lights): the slabs of the haze (renderSlabs + slabTau), the eye's threshold E_T, how far the
@@ -147,6 +167,7 @@ let frameT = { prev: null, t: null };
 let viewEnv = null;
 /** Set from the EnvState once per environment update (js/live/app.js applyEnv): {slabs, ET, eye}. */
 export function setLightEnv(env) {
+  logoNow = env && env.sun ? logoLight(env.sun.elTrue ?? env.sun.el) : null;
   viewEnv = env ? { slabs: env.atm ? renderSlabs(env) : null, ET: env.lightVis ? env.lightVis.ET : 6.99e-7, eye: env.sun ? eyeAt(env.sun.elTrue ?? env.sun.el) : 1 } : null;
 }
 /** Frame clock for the flash scheduler (seconds; set once per frame by js/live/app.js). */

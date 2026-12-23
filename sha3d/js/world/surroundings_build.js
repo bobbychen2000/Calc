@@ -2,7 +2,7 @@
 // that yields every few milliseconds; the extension runs it a slice a frame, the film recorder at once.
 import { gl, Mesh, texture } from '../gl.js';
 import { Surroundings, SUR_TIER, streets, roadMesh, traffic } from './surroundings.js';
-import { decodeNear, farCitySlices, clearSun, heightLimit, BF } from './surroundings_plan.js';
+import { decodeNear, farCitySlices, clearSun, heightLimit, vary, BF } from './surroundings_plan.js';
 import { farSheet, nearSheet, mkCanvas } from './surroundings_map.js';
 import { bakeTrees } from './surroundings_tree.js';
 import { mapBuildings } from './surroundings_poly.js';
@@ -16,13 +16,13 @@ async function pixels(b64) {
 function sharp(S) { const A = window.ANISO; window.ANISO = Math.min(A || 1, 4); try { return texture(S.W, S.H, { source: S.cv, mips: true, aniso: 4 }); } finally { window.ANISO = A; } }
 /** all the work, yielding every few milliseconds */
 function* work(S, ctx, D, s2, far, attr) {
-  const T = S.T, U = ctx.ground.uniforms, A = ctx.airport, t0 = performance.now(), near = decodeNear(D), lim = heightLimit(A); let t = t0; const lap = (k) => { const n = performance.now(); (S.info.ms ||= {})[k] = Math.round(n - t); t = n; }; clearSun(near.b, near.n); yield;
+  const T = S.T, U = ctx.ground.uniforms, A = ctx.airport, t0 = performance.now(), near = decodeNear(D), lim = heightLimit(A); let t = t0; const lap = (k) => { const n = performance.now(); (S.info.ms ||= {})[k] = Math.round(n - t); t = n; }; S.info.varied = [vary(near.b, near.n, lim)]; clearSun(near.b, near.n, undefined, near.trees); yield;
   // the outlines of the map: nearly rectangular ones join the kits
   const B3 = (typeof window !== 'undefined' && window.SHA_BUILDINGS3D) || { claims: [] }, red = (x, z) => { const i = Math.floor((x - s2.rect[0]) / s2.res), j = Math.floor((z - s2.rect[1]) / s2.res); if (i < 0 || j < 0 || i >= s2.w || j >= s2.h) return 0; const o = (j * s2.w + i) * 4; return s2.data[o] > 1.06 * s2.data[o + 1] ? 1 : 0; };
   // (and the airport's own small buildings that no one has given a form: pump houses, sheds, gate houses)
   const own = (B3.parts || []).filter(p => p.style === 'generic' && p.polys && p.polys.length).map(p => ({ id: p.of || p.id, ring: p.polys[0][0], area_m2: p.area, kind: p.area < 700 ? 'shed' : 'building', height_m: p.area < 450 ? 5.4 : p.h })), skip = new Set(B3.claims); for (const p of own) skip.delete(p.id);
   const M = mapBuildings([...(A.context.buildings || []), ...own], skip, lim, red); { const b = new Float32Array(near.b.length + M.kit.length); b.set(near.b); b.set(M.kit, near.b.length); near.b = b; near.n += M.n; } if (M.data) S.poly.mesh = new Mesh(M.data); lap('map'); yield;
-  const F = D.far ? yield* farCitySlices(A, D.far, { reach: Math.min(T.far, 9900) }) : { blocks: [], b: new Float32Array(0), n: 0, roads: [], canals: [] }; clearSun(F.b, F.n); lap('far city'); yield; S.build(near, F); lap('kits'); yield;
+  const F = D.far ? yield* farCitySlices(A, D.far, { reach: Math.min(T.far, 9900) }) : { blocks: [], b: new Float32Array(0), n: 0, roads: [], canals: [] }; S.info.varied.push(vary(F.b, F.n, lim, 1)); clearSun(F.b, F.n); lap('far city'); yield; S.build(near, F); lap('kits'); yield;
   const L = streets(A, F, lim); yield; const rm = yield* roadMesh(L, D.service_road, fenceRuns(A, ctx.ground.pavedAt, B3)); S.setRoads(rm); S.roads(traffic(L, T.dense)); lap('streets'); yield;
   const trees = yield* bakeTrees(T.tex); S.setTrees(trees.data, trees.w, trees.h); lap('trees'); S.ready = true; yield;
   const n = yield* nearSheet(s2, A, ctx.ground.pavedAt, near, F, D, T.nearRes); U.uS2 = sharp(n); U.uS2Mix = 1; U.uHasS2 = 1; U.uCityOn = 1; lap('ground near'); yield;

@@ -1,18 +1,18 @@
 // The GE90-115B on the 777-300ER from close by: cowl, lip and inlet, fan duct with depth, core cowl, primary nozzle, plug, pylon with its heat shield; the strake. Size, place and
 // outline: ENG_77W, cowlR, PYLON in stretch.js; the back measured on photographs seen from the side and from behind (docs/phase4/moving_parts.md "Detail") [inf]. Lengths here are
 // metres of the real engine, s aft of the inlet plane, or a aft of the edge of the fan nozzle (s = 5.15); r from the axis.
-import { V, spline } from './detail_kit.js'; import { MAT } from './detail_mats.js'; import { ENG_77W as ENG, cowlR, engPoint, leanAt as lean1, PYLON } from './stretch.js';
+import { V, spline, seam } from './detail_kit.js'; import { MAT } from './detail_mats.js'; import { ENG_77W as ENG, cowlR, engPoint, leanAt as lean1, PYLON } from './stretch.js'; import { reverser, SLEEVE } from './detail_reverser.js'; import { PART, PARTS } from './rig.js';
 const lin = (T, x) => { let i = 0; while (i < T.length - 2 && x < T[i + 1][0]) i++; const a = T[i], b = T[i + 1], k = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))); return a.map((v, c) => v + (b[c] - v) * k); };   // (tables run aft: x falls)
 const CORE = [[0, 1.165], [0.26, 1.110], [0.55, 1.045], [0.83, 0.960], [1.06, 0.872]], hood = (a) => lin(CORE.map(([x, r]) => [-x, r]), -a)[1];
 /** the back of the engine */
 export function engine(K) {
   const A = [-1, 0, 0], k = ENG.k, c = [ENG.x - ENG.len * k, ENG.y, ENG.z], seg = 72, L = (prof, o) => K.lathe(c, A, prof.map(([a, r]) => [a * k, r * k]), seg, o); const deep = (x0, x1, lo) => (p) => { const u = Math.min(1, Math.max(0, ((p[0] - c[0]) / k - x0) / (x1 - x0))); return 1 + (lo - 1) * u; };   // (darker towards the inside: forward = +x)
-  // fan nozzle: a thin lip, the inner wall, the duct behind it
-  K.use(MAT.cowl, 2); K.lathe(c, A, [[0, 1.64], [0.004, 1.634], [0.005, 1.628], [0.002, 1.620], [-0.02, 1.616]].map(([a, r]) => [a * k, r * k]), 96);
-  K.use(MAT.duct, 2); L([[-0.02, 1.616], [-0.35, 1.645], [-0.75, 1.672], [-1.25, 1.695], [-2.05, 1.70]], { shade: deep(-0.1, 1.5, 0.12) });
-  K.use(MAT.black, 2); L([[-2.05, 1.70], [-2.05, 1.15]]);
+  // fan nozzle: a thin lip, the inner wall, the duct behind it; lip and wall as far as the joint belong to the sleeve of the thrust reverser
+  reverser(K); K.use(MAT.cowl, SLEEVE); K.lathe(c, A, [[0, 1.64], [0.004, 1.634], [0.005, 1.628], [0.002, 1.620], [-0.02, 1.616]].map(([a, r]) => [a * k, r * k]), 96);
+  K.use(MAT.duct, SLEEVE); L([[-0.02, 1.616], [-0.35, 1.620], [-0.75, 1.618], [-1.25, 1.612], [ENG.joint - ENG.len + 0.06, 1.608]], { shade: deep(-0.1, 1.5, 0.12) }); K.use(MAT.duct, 2); L([[ENG.joint - ENG.len + 0.06, 1.608], [-2.05, 1.608]], { shade: deep(-0.1, 1.5, 0.12) });
+  K.use(MAT.black, 2); L([[-2.05, 1.608], [-2.05, 1.15]]);
   // outlet guide vanes far inside, just light enough to be seen
-  K.use(MAT.dark, 2); for (let i = 0; i < 34; i++) { const t = (i + 0.5) / 34 * 2 * Math.PI, u = [0, Math.cos(t), Math.sin(t)], w = [0, -Math.sin(t), Math.cos(t)], at = (x, r, s) => V.add(V.add(V.add(c, A, x * k), u, r * k), w, s); K.emit([at(-1.45, 1.27, -0.03), at(-1.45, 1.7, -0.03), at(-1.85, 1.27, 0.05), at(-1.85, 1.7, 0.05)], [[0, 1, 2], [2, 1, 3]]); }
+  K.use(MAT.dark, 2); for (let i = 0; i < 34; i++) { const t = (i + 0.5) / 34 * 2 * Math.PI, u = [0, Math.cos(t), Math.sin(t)], w = [0, -Math.sin(t), Math.cos(t)], at = (x, r, s) => V.add(V.add(V.add(c, A, x * k), u, r * k), w, s); K.emit([at(-1.45, 1.27, -0.03), at(-1.45, 1.606, -0.03), at(-1.85, 1.27, 0.05), at(-1.85, 1.606, 0.05)], [[0, 1, 2], [2, 1, 3]]); }
   // core cowl: painted, in two sections with a seam; it ends in a step
   K.use(MAT.cowl, 2); L([[-2.0, 1.28], [-1.1, 1.285], [-0.5, 1.24], CORE[0], CORE[1]], { shade: deep(-0.05, 1.3, 0.2) });
   K.use(MAT.dark, 2); L([CORE[1], [0.263, 1.094], [0.270, 1.094], [0.274, 1.107]]);
@@ -29,7 +29,7 @@ export function engine(K) {
   // lower bifurcation of the fan duct: the line in the shadow at six o'clock
   K.use(MAT.duct, 2); K.box([c[0] + 0.6, c[1] - 1.40 * k, c[2]], [0.62, 0.25 * k, 0.05], undefined, 0.03, { shade: deep(-0.1, 0.9, 0.2) });
   // drain mast under the cowl
-  K.use(MAT.cowl, 2); K.grid([[-0.02, 0.10], [-0.10, 0.09], [-0.15, 0.06]].map(([y, l]) => [[0, 0.02], [l, 0.012], [l * 1.3, 0], [l, -0.012], [0, -0.02], [-0.03, 0]].map(([x, z]) => [c[0] + 1.35 - x * 1.2 + y * 0.3, c[1] - cowlR(ENG.len - 1.34) * k + y, c[2] + z])), { closeV: true, cap1: true });
+  K.use(MAT.cowl, SLEEVE); K.grid([[0.03, 0.10], [-0.10, 0.09], [-0.15, 0.06]].map(([y, l]) => [[0, 0.02], [l, 0.012], [l * 1.3, 0], [l, -0.012], [0, -0.02], [-0.03, 0]].map(([x, z]) => [c[0] + 1.35 - x * 1.2 + y * 0.3, c[1] - cowlR(ENG.len - 1.34) * k + y, c[2] + z])), { closeV: true, cap1: true });
 }
 /** a door in the cowl: its outline as a fine dark seam, just above the skin */
 function hatch(K, c, k, a, x, w, h, rad) {
@@ -52,6 +52,15 @@ function pylon(K) {
   const T = [[-6.58, 0.93], [-7.4, 0.84], [-8.3, 0.76], [-9.1, 0.93], [-9.9, 1.20], [-10.6, 1.42]], H = P.filter(r => r[0] >= 6.58 && r[0] < 10.5);
   K.use(MAT.hot, 7); K.grid(H.map(([s, , bot, w]) => { const hi = Math.max(lin(T, -s)[1], bot + 0.07), W = w + 0.007, n = 14; return Array.from({ length: n + 1 }, (_, j) => { const u = j / n * 2 - 1, a = Math.abs(u), side = Math.sign(u); if (a > 0.5) return at(s, bot + 0.07 + (hi - bot - 0.07) * (a - 0.5) * 2, side * W); const t = a * Math.PI; return at(s, bot - 0.006 + 0.076 * (1 - Math.cos(t)), side * W * Math.pow(Math.sin(t), 0.75)); }); }), { crease: 50 });
   K.use(MAT.burnt, 7); K.grid(H.filter(r => r[0] < 8.6).map(([s, , bot, w]) => [-1, -0.5, 0, 0.5, 1].map(u => at(s, bot - 0.012 + 0.006 * u * u, u * w * 0.62))));
+  // joints [places after a photograph of a 777-300ER's engine square from the side and one from the cabin: rings, the line of screws along the top,
+  // the door with four latches, two small covers; the last two rings inf]
+  const TP = PYLON.map(r => [-r[0], r[1], r[2], r[3]]), row = (s) => { const [q, ...r] = lin(TP, -s); return [-q, ...r]; }, round = (s, a) => { const r = ring(row(s)), t = Math.min(0.99999, Math.max(0, a)) * (r.length - 1), i = Math.floor(t); return V.mix(r[i], r[i + 1], t - i); }, mid = [ENG.x, ENG.y + ENG.k * 1.4, ENG.z];
+  K.use(MAT.seam, 7); for (const s of [3.62, 4.55, 5.24, 6.60, 8.25, 9.45]) seam(K, round, [s, 0.005], [s, 0.995], { n: 46, w: 0.010, out: (p) => [0, p[1] - mid[1], p[2] - mid[2]] });
+  for (const m of [1, -1]) {
+    const wall = (s, y) => at(s, y, m * row(s)[3]), o = { out: () => [0, 0, m] }, line = (a, b, n = 2, w = 0.008) => seam(K, wall, a, b, { n, w, ...o }), box = (s0, s1, y0, y1) => { line([s0, y0], [s1, y0], 3); line([s1, y0], [s1, y1]); line([s1, y1], [s0, y1], 3); line([s0, y1], [s0, y0]); };
+    line([3.62, 1.80], [6.60, 1.78], 10); line([6.60, 1.62], [6.60 + 1.65, 1.62], 6); box(6.93, 7.60, 1.06, 1.56); box(5.36, 5.51, 1.50, 1.70); box(5.94, 6.16, 1.20, 1.34);
+    K.use(MAT.dark, 7); for (const s of [7.02, 7.36]) for (const y of [1.17, 1.45]) line([s, y], [s + 0.10, y], 1, 0.024); K.use(MAT.seam, 7);
+  }
 }
 /** the inlet: a lip of satin aluminium (on photographs it is dull, no mirror) with 96 sides (the model's has 32) from the cowl round its front to the throat, and the wall down to and past the blades of the fan (its case: 1.6316 m, 6 mm outside
  *  their tips). wall: false when something else draws what lies behind the throat */
@@ -74,7 +83,7 @@ export function cowls(M, K, T, n = 3) {
   for (const t of T) {
     const I = [0, 1, 2].map(c => idx[t * 3 + c]), side = pos[I[0] * 3 + 2] < 0 ? -1 : 1, P = I.map(i => place(i, side)), UV = I.map((i, c) => { const o = [uv[i * 2], uv[i * 2 + 1]], L = P[c][0] < 0.70 ? third.get(bin(side, P[c][1])) || [] : []; let b = o, d = 0.12; for (const q of L) { const e = Math.hypot(q[0] - o[0], q[1] - o[1]); if (e < d) { d = e; b = q; } } return b; });   // (several where two pieces of the atlas meet: the nearest)
     if (P.some(p => Math.abs(p[2] - cowlR(p[0])) > onIt) || P.every(p => p[0] < ENG.lip + 0.02)) continue; const fore = P[0][0] + P[1][0] + P[2][0] < 3 * ENG.joint; for (const c of [1, 2]) { while (P[c][1] - P[0][1] > Math.PI) P[c][1] -= 2 * Math.PI; while (P[c][1] - P[0][1] < -Math.PI) P[c][1] += 2 * Math.PI; }
-    const v = (a, b, c) => { const g = (j) => P[0][j] * a + P[1][j] * b + P[2][j] * c; let s = g(0), th = g(1); s = fore ? Math.min(ENG.joint, Math.max(ENG.lip, s)) : Math.max(ENG.joint, s); if (Math.abs(s - ENG.joint) < 0.002) th = Math.round(th * 48 / Math.PI) * Math.PI / 48; const f = slope(s), l = Math.hypot(1, f); return { p: engPoint(s, cowlR(s), th, side), n: [f / l, Math.cos(th) / l, side * Math.sin(th) / l], u: [0, 1].map(j => UV[0][j] * a + UV[1][j] * b + UV[2][j] * c), c: [...col.subarray(I[2] * 4, I[2] * 4 + 4)], e: [...extra.subarray(I[2] * 4, I[2] * 4 + 4)] }; };
+    const v = (a, b, c) => { const g = (j) => P[0][j] * a + P[1][j] * b + P[2][j] * c; let s = g(0), th = g(1); s = fore ? Math.min(ENG.joint, Math.max(ENG.lip, s)) : Math.max(ENG.joint, s); if (Math.abs(s - ENG.joint) < 0.002) th = Math.round(th * 48 / Math.PI) * Math.PI / 48; const f = slope(s), l = Math.hypot(1, f); return { p: engPoint(s, cowlR(s), th, side), n: [f / l, Math.cos(th) / l, side * Math.sin(th) / l], u: [0, 1].map(j => UV[0][j] * a + UV[1][j] * b + UV[2][j] * c), c: [...col.subarray(I[2] * 4, I[2] * 4 + 4)], e: [extra[I[2] * 4] + (fore ? 0 : PART * PARTS.sleeve), ...extra.subarray(I[2] * 4 + 1, I[2] * 4 + 4)] }; };
     const row = (r) => Array.from({ length: n - r + 1 }, (_, q) => v((n - r - q) / n, q / n, r / n)); let A = row(0); for (let r = 0; r < n; r++) { const B = row(r + 1); for (let q = 0; q < n - r; q++) { K.raw(M.tex[t], [A[q], A[q + 1], B[q]]); if (q < n - r - 1) K.raw(M.tex[t], [A[q + 1], B[q + 1], B[q]]); } A = B; } made++;
   }
   return made;

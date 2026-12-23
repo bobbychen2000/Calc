@@ -49,6 +49,8 @@ Before, the sky gave 16 % at 27.7 deg (red 10 %, blue 31 %: hence the navy shado
 
 ## 3. Sky and sun
 
+- **Where the sun and the moon stand** (`js/env/ephemeris.js`) was compared with a second source on 2026-12-23: JPL Horizons (DE441) for the origin of the scene, 17 instants of the film's afternoon and 18 over a day of November and of
+  June each: the sun is off by at most 0.0032 deg, over the film by 0.0003 deg; the moon by 0.0011 deg and its lit part by 0.01 %. The disc is 0.53 deg wide. `node tools/film/test_sun.mjs` (the values are stored, no network).
 - The sky is drawn into a small picture (160 x 192, azimuth from the sun x elevation, both on a square root, so it is finest at the sun and the horizon) whenever the sun has moved by
   `SKY_STEP`; before, a 1024 x 512 picture with eight times the work per point. Its light on surfaces is summed in JavaScript, nothing is read back from the graphics chip any more.
 - The disc is 0.53 deg wide, flattened by refraction (Bennett: 0.88 at 1 deg), darker towards its edge (more so in blue), its foot redder than its top (the sunlight is worked out
@@ -125,6 +127,15 @@ Glare 1 / angle^2 around the sun by how much of its disc is seen; heat shimmer (
 in front of the jet); then exposure, white balance, a tone curve per layer of the film with a little of each layer's neighbours mixed in, so very bright parts go to white by way of paler
 tints, light split toning, a gentle limit for colours purer than a screen can show (cut off at zero, the red sky had a hard edge where its blue began), fine grain, dither. `GRADES`: `day`, `sunset`, `dusk`. `--post '{"raw":1}'` gives the light before the film stage as 2^(20 v - 12), to try grades with outside the browser.
 A single bright sample is limited to 3 times its neighbours and the rest spread over 3 pixels (`GLINT_FS`), so that glints do not break into white dots.
+**Glare with a knee** (`KNEE_FS`, option `knee`, 2). Every pixel used to give 1.4 % of its light to each step of the glare pyramid, so a sunlit fuselage or apron lay as milk over the panes, tyres and shadows beside it. Now it gives
+v^2 / (v^2 + 2^2) of that, v = its light x exposure (white paint in the sun 1): paint a fifth, the sky beside a low sun and lamps nearly all. What an even surface loses it gets back as its own light, so no picture becomes darker or
+brighter as a whole (87 stills of the film measured: mean within 0.05 stop); only the darks do: at the end of a07 the share of the picture below 0.4 % of white went from 0.2 to 2.9 %. `knee: 0` = as before. The app keeps its plain glare (`js/renderer.js`).
+**Blue stays blue** (`HUE`, 0.6). A curve for every layer presses the strongest one most: a sky of 4 times white drifted 19 degrees towards cyan (OKLab), 25 at sunset. For colours with blue over green over red the green goes 60 % of the
+way back to its place between the other two (idea and form: San Francisco's display curve, which takes 40 %). Left: 5 degrees. The blue of the tail in the sun had drifted by less than 5 degrees in the first place. Greys, reds and golds
+are not touched. The whole colour part in numbers, for trying values: `tools/film/grade.mjs`.
+Motion blur (`MB_FS`): every sub-frame is smeared over its own share of the way and, from 2 pixels of the whole way on (fully from 4), over one pixel more (`VEL_FS`): the offset of the sub-frame is taken back along the motion, and with it the width of the
+pixel was lost. Cars and roof edges in a02 that move about 4 pixels had teeth, with 8 sub-frames nearly as with 4. Against the exact picture of moving bars and boxes the error falls by 7 % with 4 sub-frames and by 19 % with 8; a02 now has 8 (38 s a frame instead of 24). In the still the saw
+from pixel to pixel, as a share of all gradients, went from 0.45 (4) over 0.43 (8) to 0.40 (8 and this). Smaller, not gone: a car there is 12 pixels long, and its dark panes between white bonnet and roof are 1-2 pixels wide.
 
 ## 8. Lamps (`js/live/airfield_lights.js`)
 
@@ -183,7 +194,9 @@ Download: `js/atmosphere.js`, 16 kB (6 kB packed); no picture, no request.
 ## 11. Limits
 
 - The haze of a given day is an estimate from humidity, wind and "10 km or more". Haze layers, high cloud and shimmer are made up.
-- Every surface sees the whole sky, except for the occlusion of section 5; terminals do not shade the apron from the sky.
+- Every surface sees the whole sky, except for the occlusion of section 5 and (2026-12-23, high and ultra) the ground beside terminals, piers and hangars: a net of 5.5 m squares carries the share of the sky
+  they hide (`skyLoss()` in `js/world/buildings3d.js`, program `skyloss` in `js/live/terminals.js`; the horizon in 18 directions, 14,000 points, 0.2 s at the start; beside a long wall equal to 0.5 (1 - d / sqrt(d² + h²))).
+  It takes sky light only, 30 % of it comes back from the walls (`inf`). Vehicles and aircraft that stand there, and the walls themselves, still see the whole sky.
 - The occlusion under aircraft takes the wing as flat and level.
 - A shadow map only knows the thing nearest to the sun; what hides behind it in this view has no edge of its own. Films keep near things and buildings in two maps (section 5), the app does not, so there a thing
   that hides behind a terminal in the sun's view is still missing. Near things that shade the same place share one mean width.

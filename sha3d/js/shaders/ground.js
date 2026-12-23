@@ -141,7 +141,11 @@ void main(){
       alb = mix(alb, rho * mix(1.0, 0.82 + 0.36 * nzC.r, nearG), uS2Mix * s.a); }
   }
   alb *= mix(1.0, 0.9 + 0.2 * nzC.g, nearG * 0.6);
-  alb *= 1.0 - 0.3 * smoothstep(0.08, 0.4, ctx.r) * (1.0 - smoothstep(0.45, 0.55, ctx.r)) * extF;   // ditches / drains: damp ground (js/world/ground.js)
+  float damp = 0.3 * smoothstep(0.08, 0.4, ctx.r) * (1.0 - smoothstep(0.45, 0.55, ctx.r)) * extF;   // ditches / drains: damp ground (js/world/ground.js)
+#ifdef SHA_GD
+  damp *= 1.0 - 0.75 * aero;   // on the airfield they are lined with concrete (js/live/caac_apron.js draws them)
+#endif
+  alb *= 1.0 - damp;
 #ifdef SHA_GD
   gdTurf(wp, dist, V, gdg, gdj, apt.r, aero, nzB, nzC, alb, gd);
 #endif
@@ -152,7 +156,8 @@ void main(){
   alb = mix(neutral, alb, ext);
   // ---- landside roads (fine map inside its rect, the context map elsewhere) and rail ballast
   float road = max(inApt ? sharp(apt.a, 0.0, 1.0) : 0.0, sharp(ctx.g, 0.0, 1.0) * extF);
-  alb = mix(alb, vec3(0.085, 0.086, 0.09) * (0.9 + 0.2 * nzB.b), road);
+  float svc = inApt ? sharp(apt.b, 0.0, 1.0) * (1.0 - smoothstep(0.02, 0.4, apt.r)) : 0.0;   // service roads of the airfield: old light concrete, darker in the wheel tracks (photograph 22)
+  alb = mix(alb, mix(vec3(0.085, 0.086, 0.09) * (0.9 + 0.2 * nzB.b), vec3(0.215, 0.196, 0.160) * (0.80 + 0.26 * nzC.g + 0.14 * nzB.b), svc), road);
   float rail = sharp(ctx.b, 0.0, 1.0) * extF * (1.0 - road);
   alb = mix(alb, vec3(0.11, 0.10, 0.09) * (0.85 + 0.3 * nzC.b), rail);
   // ---- airside pavement
@@ -193,7 +198,7 @@ void main(){
   vec3 H = normalize(uSunDir + V); float spec = D_GGX(max(H.y, 0.0), rough) * 0.03 * NoL * sh;
   col += uSunColor * spec * (1.0 - rough) * 2.0 * max(paved, road);
 #ifdef SHA_GD
-  col = gdLight(alb, V, dist, sh, rough, max(paved, road * 0.6), smoothstep(0.35, 0.65, apt.g), gd);
+  col = gdLight(alb, V, dist, sh, rough, max(paved, road * mix(0.6, 1.0, svc)), smoothstep(0.35, 0.65, apt.g), gd);
 #endif
   // ---- water (canals, rivers, ponds: OSM context): turbid body + sky reflection with Fresnel [inf]
   // fix round 1 (review M6): the body was ink-black (0.016, 0.022, 0.016) from above while the far rivers read blue; the
@@ -204,13 +209,16 @@ void main(){
   float water = sharp(ctx.r, 0.0, 1.0) * extF * (1.0 - paved);
   float farW = farWater * (1.0 - ext); water = max(water, farW);
   if (water > 0.001) {
-    vec2 rp = (texture(uNoise, wp.xz * 0.05 + uTime * 0.01).rg - 0.5) * 0.06 * near;
-    vec3 Nw = normalize(vec3(rp.x, 1.0, rp.y)); vec3 R = reflect(-V, Nw);
-    float F = mix(0.06, 1.0, pow(1.0 - max(dot(Nw, V), 0.0), 5.0));
+    // Water is told from asphalt by three things: it is green-brown and not grey, wind draws patches on it - smooth ones that mirror the sky low over the horizon and ruffled, darker ones that
+    // mirror it higher up (cat's paws, 5 to 40 m) - and along its banks it mirrors them, not the sky [inf: all levels]
+    float paw = smoothstep(0.34, 0.70, nzB.r * 0.55 + nzB.b * 0.45), slope = mix(0.03, 0.11, paw);
+    vec2 rp = (texture(uNoise, wp.xz * 0.05 + uTime * 0.01).rg - 0.5) * (0.05 + 0.05 * paw) * near + (nzC.rg - 0.5) * 0.05 * paw;
+    vec3 Nw = normalize(vec3(rp.x, 1.0, rp.y)); vec3 R = reflect(-V, Nw); R.y = abs(R.y) + slope;
+    float F = mix(0.05, 1.0, pow(1.0 - min(max(dot(Nw, V), 0.0) + 0.7 * slope, 1.0), 5.0));
     F *= max(smoothstep(0.55, 0.9, ctx.r) * step(farW, 0.0), farW);   // narrow drains: the body only (as before); far water: its fraction
-    if (farW <= 0.0) F *= mix(0.42, 1.0, smoothstep(0.10, 0.55, textureLod(uCtxMap, cuv, 4.5).r));   // a canal of 10-20 m mirrors its banks and trees as much as the sky [inf]
-    vec3 body = vec3(0.060, 0.070, 0.054) * (uSkyUp + uSunColor * NoL * sh / PI);
-    vec3 wc = body * (1.0 - F) + skyEnv(R, 1.0) * F;
+    float bank = 0.0; if (farW <= 0.0) { F *= mix(0.42, 1.0, smoothstep(0.10, 0.55, textureLod(uCtxMap, cuv, 4.5).r)); bank = 1.0 - smoothstep(0.62, 0.96, textureLod(uCtxMap, cuv, 2.0).r); }   // a canal of 10-20 m mirrors its banks and trees as much as the sky [inf]
+    vec3 lit = uSkyUp + uSunColor * NoL * sh / PI, body = vec3(0.060, 0.080, 0.058) * (0.86 + 0.28 * nzA.b) * lit;
+    vec3 wc = body * (1.0 - F) + mix(skyEnv(R, 1.0), vec3(0.050, 0.060, 0.034) * lit, bank * 0.75) * F; wc *= 1.0 - 0.22 * bank;
     col = mix(col, wc, water);
   }
   // ---- night [inf]: a faint urban glow outside the aerodrome and the apron flood (shaApronFlood: apron + airside fill + spill,

@@ -20,10 +20,11 @@ buildings is filled like any other." The legend has a line of the same meaning.
 | `js/world/surroundings_map.js` | the ground's colour, painted on two canvases |
 | `js/world/surroundings_tree.js` | the pictures of the trees, computed |
 | `js/world/surroundings.js` | kits, cells, levels of detail, streets with viaducts, fence, cars, renderer items |
-| `js/shaders/surroundings.js` | programs `city`, `cityP`, `citySh`, `cityPSh`, `tree`, `treeSh`, `road`, `roadSh`, `car`, `carL` |
+| `js/shaders/surroundings.js` | programs `city`, `cityP`, `citySh`, `cityPSh`, `tree`, `treeN`, `treeSh`, `road`, `roadSh`, `car`, `carL` |
+| `js/live/obstruction_lights.js` | red lamps on the tower, hangars, masts, cranes and high buildings (program `obstr`; medium and up, `?lights=0`) |
 | `data/sha_surroundings.json` | 4,000 generic buildings, 108,000 trees, the service road, the shares of the far cells (0.6 MB); sources in `data/SOURCES_surroundings.json` |
 | `tools/terrain/build_surroundings.py` | makes it (3 minutes); `--check`, `--picture out/...png` |
-| `tools/terrain/test_surroundings.mjs` | 20 checks without a browser |
+| `tools/terrain/test_surroundings.mjs` | 32 checks without a browser, the shaders compiled with glslangValidator (`tools/common/glsl.mjs`) |
 
 Small changes elsewhere: `js/live/terminals.js` leaves out its plain context blocks, the bank kerbs and the small airport buildings without a form of their own when the surroundings are on, and its
 far ground reads the painted map (`uFarHi`); `js/shaders/ground.js` narrow canals mirror less sky, the landside is darker at night when houses stand on it (`uCityOn`); `js/shaders/ground_close.js` mowing and turf colour; one import in `js/live/entry.js`.
@@ -43,7 +44,8 @@ far ground reads the painted map (`uFarHi`); `js/shaders/ground.js` narrow canal
 | high | 700 | 9,000 | 1,600 | 3,600 | 3,200 | 1,900 | 2.5 / 8 |
 | ultra | 850 | 10,000 | 2,300 | 4,800 | 4,500 | 2,600 | 2.5 / 5 |
 
-The distances of a long lens grow with the square root of its zoom, at most three times; the plain houses reach further by 0.8 of the camera's height.
+The distances of a long lens grow with the square root of its zoom, at most three times (the houses with detail: five times, a long lens sees few of them); the plain houses reach further by 0.8 of the camera's height.
+Trees nearer than 60 m (high) or 75 m (ultra) have a trunk, five limbs and a crown of 74 leaf cards that stand in the room of the crown (`nearTree()`, program `treeN`); further out they are pictures as before.
 
 ## What is drawn, and from what
 
@@ -57,18 +59,32 @@ rail, water, mapped buildings, pavement and the aerodrome, and **below the obsta
 lot with the shares of its cells as weights: rows of 5-6 storeys, towers, halls, offices, villages, schools with a running track, parks, building sites, woods, fields. An estate has one colour, one height and one
 roof, as real ones have. Towers get more and taller to the east (to 120 m) where the obstacle surfaces allow it; they make the skyline in the haze. The same seed always gives the same city.
 
-**One line to the sun is kept free.** In shot b07 of the film the sun, 1.5 degrees up, hangs in the gap under the belly. `SUN_LINES` in `js/world/surroundings_plan.js` keeps the generic houses on that line below 0.8 degrees as seen
-from the camera; it lowers six of them. Buildings that the map outlines are never changed.
+**Two lines to the sun are kept free.** In shot b07 of the film the sun, 1.5 degrees up, hangs in the gap under the belly; at the end of c12 and in the slow lift-off of c13 it stands 0.96 degrees up behind the wheels.
+`SUN_LINES` in `js/world/surroundings_plan.js` keeps the generic houses on the first line below 0.8 degrees as seen from the camera (six of them are lowered), and the generic houses and trees on the second, a strip about
+400 m wide because the camera runs along with the aircraft, below 0.62 degrees (88 houses, 410 of 108,191 trees). Without it a row of trees 550 to 850 m away hid the sun in c13 from the lift-off on.
+Buildings that the map outlines are never changed: in c12 Terminal 2 still hides the sun until 1.7 s. Check: `node tools/film/sight.mjs tools/film/shots.json --sun`, `node tools/film/test_film.mjs`.
+
+**Variety** (`vary()` in `js/world/surroundings_plan.js`, `VARY`; 2026-12-23). A share of the generic buildings becomes something else on its own footprint and at its own height, always the same ones: offices turn into round towers or into a
+tower on a wide block, small halls into round ones with a dome, and about one house in 50 near the airport (one in 140 further out) is still being built: a bare frame behind green or blue nets, a blue hoarding, and a tower crane
+where the obstacle surfaces leave 8 m above the roof for it (tested with the jib). Near the airport that is 6 round ones, 48 blocks, 29 sites with 11 cranes and 3 domes. These three kinds keep their own geometry out to 3.6 times the distance of the detail, beyond it they are
+boxes like all others. All `inf`.
 
 **Streets.** Those of the map inside the extent, joined end to end, with lanes, dashes, medians and pavements, in meshes of 2 km that are culled one by one; viaducts stand on piers with parapets and, on the wide ones, green sound barriers. The map knows only the
 order of the decks: 6.5, 11, 17 and 23 m for layers 1 to 4 are assumed, never steeper than 5.5 %, never into the obstacle surfaces. Cars follow from the time alone (no state): 9 to 26 a lane and km, 8 to 22 m/s; lamps from dusk. At night the streets are the light in the picture (lamps every 34 m) and the ground between the houses is dark (`uCityOn` in `js/shaders/ground.js`, the painted branch of the far ground in `js/live/terminals.js`).
 
-**Buildings.** Five kits (slab with balconies, tower, hall, office, house) made of boxes in "lengths of the building + metres", so that one mesh fits any size and a balcony stays a balcony. The facade is computed: storeys of 2.9 m with balconies and rooms
+**Buildings.** Eight kits (slab with balconies, tower, hall, office, house, round, site, block) made of boxes in "lengths of the building + metres", so that one mesh fits any size and a balcony stays a balcony. The facade is computed: storeys of 2.9 m with balconies and rooms
 in turn on the sunny side, small windows and glazed stairs on the other, panes that hang a little differently and mirror sky, sun or the house opposite, lit rooms by chance after dusk. Every pattern
 goes over into its mean when it gets smaller than a pixel, so facades do not glitter.
 
+What keeps two houses from looking the same (2026-12-23): three styles of housing, one to an estate (balconies that stand out; enclosed balconies between coloured piers; framed windows with coloured fields), three kinds of offices, bays and windows of different width, stairs as closed strips, boxes of air
+conditioning with the stains below them, washing, blinds let down as far as they are, open balconies as dark holes, rain and soot under every edge, patches of newer paint; darker glass than before. On the roofs: solar heaters, tanks, sheds of blue or grey sheet, a garden, one more floor, felt with joints,
+patches and stains; each of them on a share of the buildings only (`some` and `salt` of a kit's piece). Big letters stand on some offices, halls and hotels and small ones over the shops; the characters are strokes in the usual frames that mean nothing (`glyph()`), and they glow after sunset.
+
 **Shadows.** No shadow map reaches a city. Each building, viaduct and tree is laid flat on the ground along the sun once more and darkens it (blend `light`; the first shadow leaves its depth, so no point is darkened twice). Between
 buildings the sun is taken away from the lower storeys by a rule (mean height 15 m, distance 62 m against the sun's height): at sunset only the upper floors glow.
+
+**Red lamps** (`js/live/obstruction_lights.js`, 2026-12-23). From 4 deg of the sun downwards, or under 5 km of visibility: four steady ones on the roof of the control tower (that it is lit is in the AIP (mirror); places and strength `inf`), one on every apron mast, four on
+each hangar and tall airport building, two that flash 30-40 times a minute on every generic building of 45 m and more, two on every crane. 83 at the airport, about 12,700 in the town, one draw call. No value of a standard was looked up and none of the FAA is used: 32 and 2,000 cd are `inf`.
 
 **Ground.** Two canvases take the places of two pictures that the ground program has anyway (no new sampler; 16 of 16 are taken): `uS2` (the hint, 10 m) becomes a map of 2.5 m with the hint as its basis - roofs and shadows taken
 back to the ground between the houses, lawns, yards, banks, ballast, streets, and on the aerodrome the colour of pure grass pixels carried on under the edges of the pavement, where the old picture had smears; `uFarCol` becomes the map of the far blocks, alpha = 1 - water. Under the far trees lies a pattern of dark crowns with the same share, so that a district does not turn pale where its trees are too far away to be drawn.
@@ -111,8 +127,9 @@ Building it takes 4 to 13 s of processor time after the start, in slices, longes
 
 ## Known weak points
 
-- Trees are pictures (one from the side, one from above) on a sheet that turns to the camera: right from about 60 m on, flat when the camera stands under one.
 - Houses do not darken each other exactly, only by the rule above; the shadows of the terminals (shadow map) do not climb the walls of the houses behind them.
+- Beyond 60-75 m a tree is a picture that turns to the camera; on medium also nearer. In the change from one to the other a tree alters its outline a little.
+- In fast time (a time-lapse) cars that go further than 1.6 of their own length between two exposures are left out (`steady()`), so streets are empty in the film's shot of two hours: a real camera would keep a faint band.
 - Cars pass through each other at crossings, do not stop at lights and disappear where a mapped street ends. No lamp posts, only their light.
 - Beyond 10 km the ground is plain; from more than about 3 km up one sees where the city ends.
 - The heights of the decks, of the fence and of most outlines without a storey count are assumed.

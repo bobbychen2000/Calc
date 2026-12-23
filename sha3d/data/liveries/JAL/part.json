@@ -64,6 +64,45 @@
  },
  "bakes": [
   {
+   "bake": "b788-r2@b789",
+   "model": "b788-r2",
+   "painted_as": "b789",
+   "types": [
+    "b789"
+   ],
+   "icao": [
+    "B789"
+   ],
+   "seen": {
+    "B789": "seen on this type"
+   },
+   "fonts": [
+    "Montserrat 800 italic"
+   ],
+   "pxm": 49.5,
+   "files": {
+    "hi": "JAL/b788-r2@b789-hi.webp",
+    "mid": "JAL/b788-r2@b789-mid.webp",
+    "lo": "JAL/b788-r2@b789-lo.webp"
+   },
+   "bytes": {
+    "hi": 76356,
+    "mid": 37870,
+    "lo": 19872
+   },
+   "frame": {
+    "L": 62.771,
+    "H": 5.817,
+    "winY": 0.72,
+    "winH": 0.475,
+    "ycM": -0.024
+   },
+   "art": {
+    "brand": "9a476cf8b286f765",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
    "bake": "b788@b789",
    "model": "b788",
    "painted_as": "b789",

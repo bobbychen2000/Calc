@@ -14,14 +14,15 @@
 //   joined   on every type of Hongqiao drawn with the model: the model's own corners stay where they are and as they are; the new ones move as hlMove says through the matrices of rigPose, by part numbers that nothing else
 //            on that model has; with flaps and spoilers in, the mesh fills the same space as the model; no triangle between two parts; the lowest corner of a landing flap is clear of the ground
 //   day      recorded movements: flaps and spoilers follow the simulator, smoothly, and the same instant gives the same wing
+// Of a model with a newer file of our own (data/models/a320-r2.sfom, 'a320-r2' here) the newer one is tested, and the stored cut of both.
 // usage: [MODELS=<folder with the .sfom files>] node tools/aircraft/test_flaps.mjs [models,comma,separated] [--all] [--fast]      (exit 1 on failure; --fast: without 'up' and 'out')
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), imp = (p) => import(path.join(ROOT, p));
-const { cutHighLift, rigHighLift, hlMove, hlSurf, HL_STEPS, HL_ROW } = await imp('js/aircraft/highlift.js'), { HIGHLIFT } = await imp('js/aircraft/highlift_table.js'), { LIFT, PART, PARTS, rigPose, apply34, STILL, motionOf } = await imp('js/aircraft/rig.js'), { packLift, readLift, partOf } = await imp('js/aircraft/highlift_pack.js'), { lifted } = await imp('tools/aircraft/lifted.mjs'), { posed } = await imp('tools/aircraft/pose.mjs'), { rawMesh } = await imp('tools/aircraft/build_highlift.mjs');
+const { cutHighLift, rigHighLift, hlMove, hlSurf, HL_STEPS, HL_ROW } = await imp('js/aircraft/highlift.js'), { HIGHLIFT } = await imp('js/aircraft/highlift_table.js'), { LIFT, PART, PARTS, rigPose, apply34, STILL, motionOf } = await imp('js/aircraft/rig.js'), { packLift, readLift, partOf } = await imp('js/aircraft/highlift_pack.js'), { lifted } = await imp('tools/aircraft/lifted.mjs'), { posed } = await imp('tools/aircraft/pose.mjs'), { rawMesh } = await imp('tools/aircraft/build_highlift.mjs'), { newest, keyOf } = await imp('tools/aircraft/sfom.mjs');
 const LEVER = { 1: 0.12, 5: 0.35, 20: 0.66 };   // (their lever positions, as shares of the travel)
 let bad = 0, n = 0; const ok = (c, s) => { n++; if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + s); };
 export function load(key) {
-  let b = fs.readFileSync(path.join(process.env.MODELS || path.join(ROOT, "../sfo3d/data/models"), key + ".sfom")); if (b[0] === 0x1f) b = zlib.gunzipSync(b); const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), dv = new DataView(ab), hl = dv.getUint32(8, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 12, hl))), B = 12 + hl, o = h.offsets, q = h.quant, nv = h.nv;
+  let b = fs.readFileSync(path.join(process.env.MODELS || path.join(ROOT, key === keyOf(key) ? "../sfo3d/data/models" : "data/models"), key + ".sfom")); if (b[0] === 0x1f) b = zlib.gunzipSync(b); const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), dv = new DataView(ab), hl = dv.getUint32(8, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 12, hl))), B = 12 + hl, o = h.offsets, q = h.quant, nv = h.nv;
   const pq = new Uint16Array(ab, B + o.pos, nv * 3), nq = new Int8Array(ab, B + o.nrm, nv * 4), uq = new Uint16Array(ab, B + o.uv, nv * 2), zone = new Uint8Array(ab, B + o.zone, nv).slice(), pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
   for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { pos[i * 3 + k] = q.pmin[k] + pq[i * 3 + k] * q.pscale[k]; nrm[i * 3 + k] = nq[i * 4 + k] / 127; } uv[i * 2] = q.umin[0] + uq[i * 2] * q.uscale[0]; uv[i * 2 + 1] = q.umin[1] + uq[i * 2 + 1] * q.uscale[1]; }
   return { pos, nrm, uv, zone, idx: h.idxType === 'u16' ? new Uint16Array(ab, B + o.idx, h.ni).slice() : new Uint32Array(ab, B + o.idx, h.ni).slice(), nv, draws: h.draws, mats: h.mats };
@@ -38,9 +39,9 @@ function picture(pos, idx, V, B) {
   return { D, T, W, H };
 }
 const VIEWS = { above: { u: [1, 0, 0], v: [0, 0, 1], d: [0, 1, 0] }, below: { u: [1, 0, 0], v: [0, 0, 1], d: [0, -1, 0] }, behind: { u: [0, 0, 1], v: [0, 1, 0], d: [-1, 0, 0] }, ahead: { u: [0, 0, 1], v: [0, 1, 0], d: [1, 0, 0] } };
-const only = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2].split(',') : process.argv.includes('--all') ? Object.keys(HIGHLIFT) : LIFT.keys;
+const only = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2].split(',') : process.argv.includes('--all') ? Object.keys(HIGHLIFT) : LIFT.keys.map(newest);
 if (!process.argv.includes('--fast')) for (const key of only) {
-  const M = load(key), C = cutHighLift(key, M); if (!C) { ok(false, `${key}: nothing cut`); continue; } const G = rigHighLift(C, C.pos, key);
+  const M = load(key), C = cutHighLift(keyOf(key), M); if (!C) { ok(false, `${key}: nothing cut`); continue; } const G = rigHighLift(C, C.pos, keyOf(key));
   const count = {}; for (const s of C.surfaces) if (s.side > 0) count[s.cls] = (count[s.cls] || 0) + 1; ok(C.surfaces.length && C.surfaces.length % 2 === 0 && !C.notes.length, `${key}: per side ${Object.entries(count).map(([k, v]) => v + ' ' + k).join(', ')}${C.notes.length ? ' NOTES ' + C.notes.join('; ') : ''}`);
   const s = new Uint8Array(C.nv); for (let i = 0; i < C.nv; i++) s[i] = hlSurf(C.zone[i] + C.code[i]);
   const at = (f, sp) => { const P = new Float32Array(C.nv * 3); for (let i = 0; i < C.nv; i++) P.set(hlMove(G, s[i], [C.pos[i * 3], C.pos[i * 3 + 1], C.pos[i * 3 + 2]], f, sp), i * 3); return P; };
@@ -79,10 +80,10 @@ if (!process.argv.includes('--fast')) for (const key of only) {
 }
 // ---------------------------------------------------------------- the stored cut
 const FILES = path.join(ROOT, 'data/highlift'), TYPES = { a319: ['A319'], a320: ['A320', 'A20N'], a321: ['A321', 'A21N'], b738: ['B738', 'B737', 'B38M'], a333: ['A333', 'A332'], a359: ['A359'], b788: ['B788', 'B789', 'B78X'] }, same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-for (const key of only.filter(k => LIFT.keys.includes(k))) {
-  const f = path.join(FILES, key + '.bin'), M = rawMesh(key), C = cutHighLift(key, M), B = packLift(key, M, C), st = fs.existsSync(f) ? zlib.gunzipSync(fs.readFileSync(f)) : new Uint8Array(0); ok(same(st, B), `${key} file: as the cut gives it today (${st.length} bytes; else node tools/aircraft/build_highlift.mjs)`); if (!same(st, B)) continue;
+for (const key of new Set(only.filter(k => LIFT.keys.includes(keyOf(k))).flatMap(k => [k, keyOf(k)]))) {
+  const f = path.join(FILES, key + '.bin'), M = rawMesh(key), C = cutHighLift(keyOf(key), M), B = packLift(keyOf(key), M, C), st = fs.existsSync(f) ? zlib.gunzipSync(fs.readFileSync(f)) : new Uint8Array(0); ok(same(st, B), `${key} file: as the cut gives it today (${st.length} bytes; else node tools/aircraft/build_highlift.mjs)`); if (!same(st, B)) continue;
   const H = readLift(B.buffer), q = M.head.quant; let d = 0; for (let i = 0; i < H.n * 3; i++) d = Math.max(d, Math.abs(q.pmin[i % 3] + H.pos[i] * q.pscale[i % 3] - C.pos[M.nv * 3 + i])); let kept = 0; for (let t = 0; t < H.ni0 / 3; t++) kept += H.keep[t >> 3] >> (t & 7) & 1; ok(d < 1e-3 && kept * 3 + H.ni === C.idx.length, `${key} file: corners within ${(d * 1000).toFixed(2)} mm, ${kept} old and ${H.ni / 3} new triangles of ${C.idx.length / 3}`);
-  for (const ic of TYPES[key] || []) {
+  for (const ic of TYPES[keyOf(key)] || []) {
     const { M: A, L, nv0 } = lifted(key, ic), part = (i) => Math.floor(L.extra[i * 4] / PART + 0.0005), hl = L.rig.lift, lo = partOf(1), hi = partOf(hl.n); let clash = 0, moved = 0, e = 0, cmp = 0, own = 0, mixed = 0, low = 1e9;
     for (let i = 0; i < A.nv; i++) { const p = Math.floor(A.extra[i * 4] / PART + 0.0005); if (p >= PARTS.mainL && p <= PARTS.sideLoR) clash++; } for (let i = 0; i < nv0 * 3; i++) own = Math.max(own, Math.abs(L.pos[i] - A.pos[i])); const used = new Uint8Array(L.nv); for (const i of L.idx) used[i] = 1;
     for (const [fl, sp] of [[0, 0], [0.2, 0], [0.35, 0], [0.7, 0.4], [1, 1]]) { const P = posed(L, { flaps: fl, spoilers: sp }).pos; for (let i = 0; i < L.nv; i++) { if (!used[i]) continue; const p = part(i), s = p >= lo && p <= hi && i >= nv0 ? p - lo + 1 : 0, b = [0, 1, 2].map(k => L.pos[i * 3 + k]); if (!s) { if (i >= nv0) { const o = Math.hypot(...b.map((x, k) => x - P[i * 3 + k])); if (L.extra[i * 4] < 2.5) moved = Math.max(moved, o); } continue; } const w = hlMove(hl, s, b, fl, sp); e = Math.max(e, Math.hypot(...w.map((x, k) => x - P[i * 3 + k]))); cmp++; if (fl === 1) low = Math.min(low, P[i * 3 + 1]); } }

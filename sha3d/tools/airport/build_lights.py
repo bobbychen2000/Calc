@@ -40,7 +40,12 @@ RULES = {
         'barrette_len_m': P(4, 'MH 7.2.2 (at least 4 m)'), 'barrette_lamps': P(5, 'inf'), 'crossbar_lamp_pitch_m': P(2.5, 'inf'),
         'flash_per_s': P(2, 'MH 7.2.2 (two a second, starting at the outer end)'), 'flash_from_m': P(300, 'inf: one flasher at every barrette from the crossbar outwards'),
         'height_m': P([0.6, 300, 150], 'inf: 0.6 m above the ground up to 300 m from the threshold, then 1 m higher every 150 m; inset on pavement'),
+        'over_road': P({'rise': 66, 'clear_m': 5.6, 'leg_off_m': 2.5, 'depth_m': 1.5}, 'inf: where rows fall on a street of the map (780 and 810 m before 36R: Huqingping Highway) the rows from 300 m on climb 1 in 66 and those two stand on a steel frame across it, legs beside the street, its underside 5.6 m or more above the road'),
     },
+    # not a lamp, but it stands among them and decides how high they are
+    'screen': {'ends': P(['36L', '18R'], 'AIP (mirror) AD 2.20 2.3.3: visual screens beyond both ends of 18R/36L, so that a pilot on the runway sees at once that an aircraft on the taxiway round its end is behind it'), 'from_end_m': P(388, 'AIP (mirror) AD 2.20 2.3.3'),
+               'len_m': P(220, 'measured on photograph 22 of docs/phase1/photos_credits.md (2026-05) through 14 points of the map: 213 m south, 247 m north, +-20; it puts the screens 362 and 376-404 m beyond the ends'),
+               'h_m': P(6.0, 'inf: photograph 22 (4 to 8 m); the lamps of the approach climb 1 in 66 over it'), 'stripe_m': P(6.0, 'photograph 22: slanting red and white stripes, about 40 pairs on 247 m; the back is plain with posts')},
     'thr': {'pitch_m': P(3, 'MH 7.4.2 (at most 3 m, CAT I)'), 'inset': P(True, 'MH 7.4.2 (displaced threshold)'), 'colour': P('green, one direction', 'MH 7.4.2; AIP (mirror) AD 2.14')},
     'wbar': {'lamps': P(5, 'MH 7.4.3 (at least 5)'), 'len_m': P(10, 'MH 7.4.3 (at least 10 m)'), 'present': P(True, 'AIP (mirror) AD 2.14')},
     'redl': {'pitch_m': P(60, 'MH 7.4.1 (at most 60 m); AIP (mirror) AD 2.14: 60 m'), 'yellow_last_m': P(600, 'MH 7.4.1'), 'red_before_dthr': P(True, 'MH 7.4.1'),
@@ -106,9 +111,13 @@ class End:
 
 
 def main():
-    air, tg = load('sha_airport'), load('sha_taxigraph'); sets = []; groups = []; masts = {}
+    air, tg = load('sha_airport'), load('sha_taxigraph'); sets = []; groups = []; masts = {}; screens = []
     twy = unary_union([Polygon(q['ring'], q.get('holes') or []).buffer(0) for q in air['surfaces']['taxiway']]); twyP = prep(twy.buffer(2.0))
     rwys = [Polygon(q['ring']) for q in air['surfaces']['runway']]; rwyU = unary_union(rwys); aprons = unary_union([Polygon(a['ring'], a.get('holes') or []).buffer(0) for a in air['aprons']])
+    # the streets of the map as wide as js/world/ground.js draws them (roadWidth: lanes x 3.5 m, else by class), without tunnels
+    RW = {'motorway': 24, 'trunk': 21, 'primary': 17, 'secondary': 13, 'tertiary': 9, 'motorway_link': 8, 'trunk_link': 8}
+    rwidth = lambda r: max(6, int(r['lanes']) * 3.5 + (3 if r['class'] in ('motorway', 'trunk') else 1)) if str(r.get('lanes') or '').isdigit() else RW.get(r['class'], 7)  # noqa: E731
+    streets = unary_union([LineString(l).buffer(rwidth(r) / 2, cap_style=2) for r in air['context']['roads'] if (r.get('tunnel') or 'no') == 'no' and int(r.get('layer') or 0) >= 0 for l in r['lines'] if len(l) > 1])
 
     def group(gid):
         if gid not in groups: groups.append(gid)
@@ -159,17 +168,27 @@ def main():
             # approach lights
             rin, rout, fl, M = [], [], [], []; pav = prep(unary_union([rwyU.buffer(8), twy.buffer(8)])); n = int(e.als // v('als', 'pitch_m')); h0, h1, h2 = v('als', 'height_m'); nb = v('als', 'barrette_lamps'); bl = v('als', 'barrette_len_m')
             nf = sum(1 for k in range(1, n + 1) if 30 * k >= v('als', 'flash_from_m'))
+            # rows that would stand on a street: a frame across it carries them, and the whole outer part climbs to that height
+            OR = v('als', 'over_road'); on = [k for k in range(1, n + 1) if e.dthr - 30.0 * k < -e.pad - 1 and streets.intersects(LineString([e.p(e.dthr - 30.0 * k, -bl / 2), e.p(e.dthr - 30.0 * k, bl / 2)]).buffer(0.8))]; frame = None
+            if on:
+                d0, d1 = e.dthr - 30.0 * on[0], e.dthr - 30.0 * on[-1]
+                while streets.distance(Point(e.p(d0))) < OR['leg_off_m']: d0 += 0.5
+                while streets.distance(Point(e.p(d1))) < OR['leg_off_m']: d1 -= 0.5
+                h1r = h0 + (30.0 * on[0] - h1) / OR['rise']; frame = [[round(c, 2) for c in e.p(d0)], [round(c, 2) for c in e.p(d1)], round(max(OR['clear_m'], h1r - 0.35 - OR['depth_m']), 2), round(h1r - 0.35, 2)]; assert frame[2] >= OR['clear_m'], frame
             for k in range(1, n + 1):
-                q = 30.0 * k; d = e.dthr - q; x, z = e.p(d); inset = d > -e.pad - 1 or pav.contains(Point(x, z)); h = 0 if inset else h0 + max(0.0, q - h1) / h2
+                q = 30.0 * k; d = e.dthr - q; x, z = e.p(d); inset = d > -e.pad - 1 or pav.contains(Point(x, z)); h = 0 if inset else h0 + max(0.0, q - h1) / (OR['rise'] if on or e.id in v('screen', 'ends') else h2)
                 offs = [(j - (nb - 1) / 2) * bl / (nb - 1) for j in range(nb)]
                 if abs(q - v('als', 'crossbar_at_m')) < 1:
                     r = v('als', 'crossbar_len_m') / 2; pt = v('als', 'crossbar_lamp_pitch_m')
                     while r > bl / 2 + 1: offs += [-r, r]; r -= pt
                 (rin if d > 0 else rout).extend((*e.p(d, r), h, e.back, W, 0) for r in sorted(offs))
                 if q >= v('als', 'flash_from_m'): fl.append((*e.p(d - 0.6), h, e.back, W, 0, n - k))
-                if not inset: M.append([round(x, 2), round(z, 2), round(h, 2), max(offs)])
+                if not inset: M.append([round(x, 2), round(z, 2), round(h, 2), max(offs)] + ([1] if k in on else []))
+            if e.id in v('screen', 'ends'):
+                d = -v('screen', 'from_end_m'); r = v('screen', 'len_m') / 2; screens.append({'end': e.id, 'a': [round(c, 2) for c in e.p(d, -r)], 'b': [round(c, 2) for c in e.p(d, r)], 'h': v('screen', 'h_m'), 'stripe': v('screen', 'stripe_m'), 'src': 'inf'})
+                assert all(q[2] > v('screen', 'h_m') + 0.2 for q in M if abs(math.hypot(q[0] - e.p(d)[0], q[1] - e.p(d)[1])) < 8), 'a row of lamps behind the screen'
             add('als:' + e.id, 'als', 'als:' + e.id, rout, ['MH 7.2.2', 'AIP (mirror) AD 2.14']); add('alsin:' + e.id, 'als', 'alsin:' + e.id, rin, ['MH 7.2.2', 'MH 7.4.5', 'AIP (mirror) AD 2.14'], note='in the displaced portion of the runway: they also guide a take-off that starts there')
-            add('sfl:' + e.id, 'sfl', 'sfl:' + e.id, fl, ['MH 7.2.2', 'AIP (mirror) AD 2.14'], note='extra = place in the sequence, 0 = outermost of %d' % nf); masts[e.id] = {'hdg': e.back, 'rows': M}
+            add('sfl:' + e.id, 'sfl', 'sfl:' + e.id, fl, ['MH 7.2.2', 'AIP (mirror) AD 2.14'], note='extra = place in the sequence, 0 = outermost of %d' % nf); masts[e.id] = {'hdg': e.back, 'rows': M, **({'frame': frame} if frame else {})}
             # PAPI: nearest unit 15 m from the runway edge
             sd = -1 if e.papi['side'] == 'left' else 1; S = v('papi', 'set_deg')
             add('papi:' + e.id, 'papi', 'papi:' + e.id, [(*e.p(e.dthr + e.papi['inward_of_dthr_m'], sd * (e.width / 2 + 15 + 9 * k)), v('papi', 'height_m'), e.back, W, 0, S[k]) for k in range(4)], ['MH 7.3', 'AIP (mirror) AD 2.14'], note='extra = setting angle (deg): white above, red below')
@@ -279,7 +298,7 @@ def main():
         'what': 'Airfield lights of Shanghai Hongqiao (ZSSS) for SHA Live 3D: approach, threshold, runway, PAPI, taxiway, stop bar, guard and runway status lamps. Which systems exist: AIP (mirror) as noted in docs/phase0/aip.md; dimensions: CAAC MH 5001-2021 ch. 7 as noted in docs/phase1/standards_refs.md s.1.6; every place, intensity and state is inferred (inf)',
         'licence': air['licence'], 'attribution': air['attribution'], 'generator': 'tools/airport/build_lights.py (deterministic; python3 -I tools/airport/build_lights.py)', 'frame': 'ltp-wgs84-zsss',
         'src_legend': {'inf': 'inferred: placed by a stated rule on the airport geometry', 'MH n': 'CAAC MH 5001-2021 clause n', 'AIP (mirror)': 'short fact from an unofficial copy of AIP China AD 2 ZSSS, EFF 2026-07-08'},
-        'row': ['x', 'z', 'h', 'hdg', 'front', 'back', 'extra'], 'colours': COLOURS, 'colour_cd': COLOUR_CD, 'rules': RULES, 'kinds': KINDS, 'groups': groups, 'holds': hold_rows, 'masts': masts,
+        'row': ['x', 'z', 'h', 'hdg', 'front', 'back', 'extra'], 'colours': COLOURS, 'colour_cd': COLOUR_CD, 'rules': RULES, 'kinds': KINDS, 'groups': groups, 'holds': hold_rows, 'masts': masts, 'screens': screens,
         'counts': {'lamps': total, 'by_kind': by, 'holds': len(H), 'groups': len(groups)}, 'sets': sets,
     }
     head = json.dumps({k: q for k, q in out.items() if k != 'sets'}, ensure_ascii=False, indent=1); body = ',\n  '.join(json.dumps(s, ensure_ascii=False, separators=(',', ':')) for s in sets)

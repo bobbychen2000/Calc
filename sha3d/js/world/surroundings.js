@@ -5,24 +5,27 @@
 // the ground. The renderer draws in two depth ranges, so every buffer exists twice (far, near).
 import { gl, Mesh, texture } from '../gl.js';
 import { GROUND_Y } from '../geo.js';
-import { CITY_VS, CITY_FS, CITY_SH_VS, CITY_SH_FS, TREE_VS, TREE_FS, TREE_SH_VS, TREE_SH_FS, ROAD_VS, ROAD_FS, ROAD_SH_VS, CAR_VS, CAR_FS, CARL_VS, CARL_FS } from '../shaders/surroundings.js';
+import { CITY_VS, CITY_FS, CITY_SH_VS, CITY_SH_FS, TREE_VS, TREE_FS, TREE_SH_VS, TREE_SH_FS, TREEN_VS, TREEN_FS, ROAD_VS, ROAD_FS, ROAD_SH_VS, CAR_VS, CAR_FS, CARL_VS, CARL_FS } from '../shaders/surroundings.js';
 import { BF, KIND, blockTrees, rngOf } from './surroundings_plan.js';
 import { ROAD_W } from './ground.js';
 
-// distances (m) and amounts by tier. kit: buildings in detail; far: end of the plain ones; tree: end of the single trees; group: end of the groups; shade: end of the laid shadows
+// distances (m) and amounts by tier. kit: buildings in detail; far: end of the plain ones; tree: end of the single trees; group: end of the groups; shade: end of the laid shadows; vol: trees nearer than this have a trunk, limbs and a crown of cards instead of one picture
 export const SUR_TIER = {
   medium: { kit: 500, far: 6000, tree: 900, group: 2200, shade: 1800, car: 1200, dense: 0.75, tex: 64, nearRes: 4, farRes: 12.5, park: 0 },
-  high: { kit: 700, far: 9000, tree: 1600, group: 3600, shade: 3200, car: 1900, dense: 0.9, tex: 96, nearRes: 2.5, farRes: 8, park: 500 },
-  ultra: { kit: 850, far: 10000, tree: 2300, group: 4800, shade: 4500, car: 2600, dense: 1, tex: 128, nearRes: 2.5, farRes: 5, park: 800 },
+  high: { kit: 700, far: 9000, tree: 1600, group: 3600, shade: 3200, car: 1900, dense: 0.9, tex: 96, nearRes: 2.5, farRes: 8, park: 500, vol: 60 },
+  ultra: { kit: 850, far: 10000, tree: 2300, group: 4800, shade: 4500, car: 2600, dense: 1, tex: 128, nearRes: 2.5, farRes: 5, park: 800, vol: 75 },
 };
+
+const OWN = 3.6;
 
 // ---------------------------------------------------------------------------------------------- kits: geometry in lengths of the building + metres
 class Kit {
   constructor() { this.p = []; this.n = []; this.uv = []; this.c = []; this.e = []; this.i = []; }
-  // corner = [share of length, height, depth] + [metres]; part as in the shader; need = least length, flat = only under a flat roof
+  // corner = [share of length, height, depth] + [metres]; part as in the shader; need = least length, flat = only under a flat roof (2: only with a ridge or a crane height);
+  // some = share of the buildings that have this piece, salt = which ones (0: all; -1: not for the kinds round, site and block, which are always drawn with their own kit), u = metres along a round wall
   quad(P, O, N, part, o = {}) {
     const b = this.p.length / 3, R = o.ridge || [0, 0, 0, 0], q = (k) => [P[k][0] * 40 + O[k][0], P[k][1] * 20 + O[k][1] + R[k] * 3, P[k][2] * 12 + O[k][2]], a = q(0), c = q(1), d = q(P.length - 1), u = c.map((v, i) => v - a[i]), w = d.map((v, i) => v - a[i]), x = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], good = x[0] * N[0] + x[1] * N[1] + x[2] * N[2] > 0;
-    for (let k = 0; k < P.length; k++) { this.p.push(...P[k]); this.n.push(...N); this.uv.push(R[k], 0); this.c.push(o.need || 0, o.flat ? 1 : 0, 0, 0); this.e.push(...O[k], part); }
+    for (let k = 0; k < P.length; k++) { this.p.push(...P[k]); this.n.push(...N); this.uv.push(R[k], o.u ? o.u[k] : 0); this.c.push(o.need || 0, +o.flat || 0, o.some || 0, o.salt || 0); this.e.push(...O[k], part); }
     for (let k = 1; k + 1 < P.length; k++) good ? this.i.push(b, b + k, b + k + 1) : this.i.push(b, b + k + 1, b + k);
   }
   /** a box between the corners a and b, each [share x, y, z, metres x, y, z]; top: part of its lid (null: none), faces: which walls */
@@ -32,26 +35,60 @@ class Kit {
     if (top !== null && top !== undefined) f([[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]], [0, 1, 0], top);
   }
   /** walls and a roof with a ridge along the length (the ridge is 0 m high under a flat roof) */
-  body(over = 0, roofPart = 2) {
-    this.box([-.5, 0, -.5, 0, -0.5, 0], [.5, 1, .5, 0, 0, 0], 0, null);
-    for (const s of [1, -1]) this.quad([[-.5, 1, .5 * s], [.5, 1, .5 * s], [.5, 1, 0], [-.5, 1, 0]], [[-over, -0.05, over * s], [over, -0.05, over * s], [over, 0, 0], [-over, 0, 0]], [0, 1, s], roofPart, { ridge: [0, 0, 1, 1] });
-    for (const s of [1, -1]) this.quad([[.5 * s, 1, .5], [.5 * s, 1, -.5], [.5 * s, 1, 0]], [[0, 0, 0], [0, 0, 0], [0, 0, 0]], [s, 0, 0], 5, { ridge: [0, 0, 1] });
+  body(over = 0, roofPart = 2, o = {}) {
+    this.box([-.5, 0, -.5, 0, -0.5, 0], [.5, 1, .5, 0, 0, 0], 0, null, o);
+    for (const s of [1, -1]) this.quad([[-.5, 1, .5 * s], [.5, 1, .5 * s], [.5, 1, 0], [-.5, 1, 0]], [[-over, -0.05, over * s], [over, -0.05, over * s], [over, 0, 0], [-over, 0, 0]], [0, 1, s], roofPart, { ...o, ridge: [0, 0, 1, 1] });
+    for (const s of [1, -1]) this.quad([[.5 * s, 1, .5], [.5 * s, 1, -.5], [.5 * s, 1, 0]], [[0, 0, 0], [0, 0, 0], [0, 0, 0]], [s, 0, 0], 5, { ...o, ridge: [0, 0, 1] });
   }
   /** a rim round a flat roof, h metres high */
   rim(h = 0.9) { const t = 0.3, o = { flat: 1 }; for (const [a, b] of [[[-.5, 1, .5, 0, 0, -t], [.5, 1, .5, 0, h, 0]], [[-.5, 1, -.5, 0, 0, 0], [.5, 1, -.5, 0, h, t]], [[-.5, 1, -.5, 0, 0, 0], [-.5, 1, .5, t, h, 0]], [[.5, 1, -.5, -t, 0, 0], [.5, 1, .5, 0, h, 0]]]) this.box(a, b, 5, 5, o); }
+  /** big letters standing on the edge of the roof (part 7 in the shader) */
+  sign(x, z, w, h, o = {}) { const e = z < 0 ? -1 : 1; this.quad([[x, 1, z], [x, 1, z], [x, 1, z], [x, 1, z]], [[-w / 2 * e, 1.3, -0.5 * e], [w / 2 * e, 1.3, -0.5 * e], [w / 2 * e, 1.3 + h, -0.5 * e], [-w / 2 * e, 1.3 + h, -0.5 * e]], [0, 0, e], 7, { ...o, u: [0, w / h, 100 + w / h, 100] }); }
+  /** something of w x d metres and h metres high on the roof at the share (x, z) */
+  put(x, z, w, h, d, part, top, o = {}) { this.box([x, 1, z, -w / 2, o.y || 0, -d / 2], [x, 1, z, w / 2, (o.y || 0) + h, d / 2], part, top, o); }
+  /** a round body: rings of [share of the radius, share of the height, metres, share of the ridge height], n sides */
+  round(rings, n, part, o = {}) {
+    for (let i = 0; i < n; i++) { const a = [i, i + 1].map(k => k / n * 2 * Math.PI), c = a.map(Math.cos), s = a.map(Math.sin), m = (a[0] + a[1]) / 2; for (let r = 0; r + 1 < rings.length; r++) { const [r0, h0, y0, q0] = rings[r], [r1, h1, y1, q1] = rings[r + 1], up = r1 < r0 ? 1 : 0; this.quad([[c[0] * r0 / 2, h0, s[0] * r0 / 2], [c[1] * r0 / 2, h0, s[1] * r0 / 2], [c[1] * r1 / 2, h1, s[1] * r1 / 2], [c[0] * r1 / 2, h1, s[0] * r1 / 2]], [[0, y0, 0], [0, y0, 0], [0, y1, 0], [0, y1, 0]], [Math.cos(m) * (up ? 0.35 : 1), up, Math.sin(m) * (up ? 0.35 : 1)], up ? (o.roof ?? 1) : part, { ...o, ridge: [q0, q0, q1, q1], u: [i / n, (i + 1) / n, (i + 1) / n, i / n] }); } }
+  }
+  /** a tower crane whose foot stands at the share (x, z): everything else in metres round its mast, turned by the seed of the building (part 8 in the shader) */
+  crane(x, z) {
+    const o = { flat: 2 }, q = (a, b, r) => this.box([x, a[1], z, a[0], a[3], a[2]], [x, b[1], z, b[0], b[3], b[2]], 8, 8, { ...o, ridge: r }), m = 0.62;
+    this.box([x, 0, z, -m, 0, -m], [x, 1, z, m, 0, m], 8, null, { ...o, ridge: [0, 0, 1, 1] });                             // the mast, up to the height of the jib
+    q([-1.1, 1, -1.1, -0.8], [1.1, 1, 1.1, 1.0], [1, 1, 1, 1]); q([0.6, 1, -1.9, -1.4], [2.4, 1, -0.7, 0.8], [1, 1, 1, 1]);                 // slewing ring, cab
+    q([1, 1, -0.45, 0.7], [47, 1, 0.45, 1.5], [1, 1, 1, 1]); q([-14, 1, -0.55, 0.7], [-1, 1, 0.55, 1.4], [1, 1, 1, 1]); q([-14, 1, -0.9, -1.4], [-10.5, 1, 0.9, 0.9], [1, 1, 1, 1]);   // jib, counter jib, ballast
+    q([-0.35, 1, -0.35, 1], [0.35, 1, 0.35, 7.5], [1, 1, 1, 1]); q([31, 1, -0.07, -16], [31.14, 1, 0.07, 0.7], [1, 1, 1, 1]);                 // the head and the rope
+    for (const [a, h] of [[30, 1.6], [-12, 1.5]]) for (const s of [0.14]) this.quad([[x, 1, z], [x, 1, z], [x, 1, z], [x, 1, z]], [[0, 7.4, 0], [a, h, 0], [a, h + s * 1.6, 0], [0, 7.4 + s * 1.6, 0]], [0, 0, 1], 8, { ...o, ridge: [1, 1, 1, 1] });   // the ties
+  }
 }
 export function kits() {
-  const K = {}; let k = K.far = new Kit(); k.body(0.4);
+  const K = {}; let k = K.far = new Kit(); k.body(0.4, 2, { some: -1 }); k = K.all = new Kit(); k.body(0.4);      // far: without the round, site and block ones (they keep their own kit up to OWN x the distance of the detail); all: everything as boxes
   k = K[KIND.slab] = new Kit(); k.body(0.6); k.rim(); const F = { flat: 1 };
-  for (const x of [-.33, 0.02, .34]) { const o = { ...F, need: x ? 34 : 0 }; k.box([x, 1, -.5, -2.6, 0, 1.2], [x, 1, -.5, 2.6, 2.9, 5.6], 3, 1, o); k.box([x, 1, -.5, 3.4, 0, 2.2], [x, 1, -.5, 5.6, 1.7, 4.2], 4, 4, o); }
+  for (const [i, x] of [-.33, 0.02, .34].entries()) { const o = { ...F, need: x ? 34 : 0 }; k.box([x, 1, -.5, -2.6, 0, 1.2], [x, 1, -.5, 2.6, 2.9, 5.6], 3, 1, { ...o, some: i === 1 ? 0 : 0.72, salt: 1 }); k.box([x, 1, -.5, 3.4, 0, 2.2], [x, 1, -.5, 5.6, 1.7, 4.2], 4, 4, { ...o, some: 0.6, salt: 2 + i });
+    k.box([x, 1, .12, -6.4, 0, -1.5], [x, 1, .12, -3.2, 1.3, 1.1], 11, 11, { ...o, some: 0.5, salt: 5 + i }); k.box([x, 1, -.5, -1.4, 2.9, 1.8], [x, 1, -.5, 1.0, 4.7, 4.0], 12, 12, { ...o, some: 0.45, salt: 8 + i }); }           // solar heaters, a water tank on the stair house
+  k.put(.17, -.05, 7, 2.5, 4.2, 14, 14, { ...F, some: 0.22, salt: 11, need: 30 }); k.put(-.16, .1, 9, 0.5, 5, 15, 15, { ...F, some: 0.2, salt: 12, need: 40 }); k.box([-.5, 1, -.5, 0, 0, 0], [-.5, 1, .5, 9.5, 3, 0], 0, 1, { ...F, some: 0.16, salt: 13, need: 38 });   // a shed of sheet metal, a roof garden, one more floor at one end
   for (let i = 0; i < 9; i++) k.box([-.5, 0, .5, 3.5 + 7 * i + 0.14, 2.75, 0], [-.5, 1, .5, 3.5 + 7 * i + 3.36, -0.5, 1.25], 6, 5, { need: 3.5 + 7 * i + 3.8, faces: 'sew' });                                 // balconies stand out 1.25 m, in line with the shader's
-  k = K[KIND.tower] = new Kit(); k.box([-.5, 0, -.30, 0, -0.5, 0], [.5, 1, .34, 0, 0, 0], 0, 1); k.box([-.30, 0, -.5, 0, -0.5, 0], [.30, 1, -.30, 0, 0, 0], 0, 1, { faces: 'new' }); k.box([-.34, 0, .34, 0, -0.5, 0], [-.06, 1, .5, 0, 0, 0], 0, 1, { faces: 'sew' }); k.box([.06, 0, .34, 0, -0.5, 0], [.34, 1, .5, 0, 0, 0], 0, 1, { faces: 'sew' }); k.box([-.24, 1, -.24, 0, 0, 0], [.24, 1, .16, 0, 4.4, 0], 3, 1); k.box([-.10, 1, -.12, 0, 4.4, 0], [.10, 1, .06, 0, 6.6, 0], 4, 4); k.box([-.5, 1, -.30, 0, 0, 0], [.5, 1, .34, 0, 0.9, 0], 5, null);
-  k = K[KIND.hall] = new Kit(); k.body(0.5); k.box([-.44, 1, 0, 0, 0, -1.3], [.44, 1, 0, 0, 0, 1.3], 4, 4, { ridge: [1, 1, 1, 1] }); for (const x of [-.3, 0, .3]) k.box([x, 1, .22, -1.1, 0, -1.1], [x, 1, .22, 1.1, 2.6, 1.1], 4, 4);
-  k = K[KIND.office] = new Kit(); k.box([-.5, 0, -.5, 0, -0.5, 0], [.5, 1, .5, 0, 0, 0], 0, 1); k.rim(1.3); k.box([-.26, 1, -.24, 0, 0, 0], [.22, 1, .24, 0, 4.2, 0], 4, 1); k.box([.28, 1, -.2, 0, 0, 0], [.40, 1, .2, 0, 2.0, 0], 4, 4); k.box([-.5, 0, -.5, -6, 0, -2], [.5, 0, .5, 4, 8.6, 7], 0, 1, { need: 30 });
+  k = K[KIND.tower] = new Kit(); k.box([-.5, 0, -.30, 0, -0.5, 0], [.5, 1, .34, 0, 0, 0], 0, 1); k.box([-.30, 0, -.5, 0, -0.5, 0], [.30, 1, -.30, 0, 0, 0], 0, 1, { faces: 'new' }); k.box([-.34, 0, .34, 0, -0.5, 0], [-.06, 1, .5, 0, 0, 0], 0, 1, { faces: 'sew' }); k.box([.06, 0, .34, 0, -0.5, 0], [.34, 1, .5, 0, 0, 0], 0, 1, { faces: 'sew' }); k.box([-.24, 1, -.24, 0, 0, 0], [.24, 1, .16, 0, 4.4, 0], 3, 1); k.box([-.10, 1, -.12, 0, 4.4, 0], [.10, 1, .06, 0, 6.6, 0], 4, 4, { some: 0.7, salt: 1 }); k.box([-.5, 1, -.30, 0, 0, 0], [.5, 1, .34, 0, 0.9, 0], 5, null);
+  k.box([-.16, 1, -.26, 0, 4.4, 0], [.16, 1, .18, 0, 10.5, 0], 5, 5, { some: 0.28, salt: 2 }); for (const s of [-1, 1]) k.box([.30 * s, 1, -.2, -2, 0, -2], [.30 * s, 1, -.2, 2, 2.4, 2], 12, 12, { some: 0.5, salt: 3 + s }); k.box([-.5, 0, .34, -4, 0, 0], [.5, 0, .5, 4, 5.4, 6], 0, 1, { some: 0.35, salt: 5 }); k.box([-.03, 1, -.03, 0, 6.6, 0], [-.03, 1, -.03, 0.35, 15, 0.35], 4, 4, { some: 0.25, salt: 6 });
+  k = K[KIND.hall] = new Kit(); k.body(0.5); k.box([-.44, 1, 0, 0, 0, -1.3], [.44, 1, 0, 0, 0, 1.3], 4, 4, { ridge: [1, 1, 1, 1] }); for (const x of [-.3, 0, .3]) k.box([x, 1, .22, -1.1, 0, -1.1], [x, 1, .22, 1.1, 2.6, 1.1], 4, 4, { some: 0.6, salt: 1 });
+  k.box([.5, 0, -.3, 0, 0, 0], [.5, 0, .3, 7, 4.2, 0], 14, 14, { some: 0.4, salt: 2 }); k.box([-.44, .52, .5, 0, 0, 0], [.30, .52, .5, 0, 0.3, 4], 5, 5, { some: 0.5, salt: 3 }); k.sign(0, .5, 15, 2.2, { some: 0.3, salt: 4 });
+  k = K[KIND.office] = new Kit(); k.box([-.5, 0, -.5, 0, -0.5, 0], [.5, 1, .5, 0, 0, 0], 0, 1); k.rim(1.3); k.box([-.26, 1, -.24, 0, 0, 0], [.22, 1, .24, 0, 4.2, 0], 4, 1); k.box([.28, 1, -.2, 0, 0, 0], [.40, 1, .2, 0, 2.0, 0], 4, 4); k.box([-.5, 0, -.5, -6, 0, -2], [.5, 0, .5, 4, 8.6, 7], 0, 1, { need: 30, some: 0.55, salt: 1 });
+  for (const [i, x] of [-.38, -.30, .34, .43].entries()) k.put(x, .3 - .5 * (i & 1), 2.6, 1.7, 2.6, 12, 4, { some: 0.6, salt: 2 + i }); k.box([-.40, 1, -.36, 0, 0, 0], [.40, 1, .36, 0, 7.6, 0], 0, 1, { some: 0.25, salt: 7 }); k.sign(0, .5, 17, 2.7, { some: 0.42, salt: 8 }); k.sign(0, -.5, 17, 2.7, { some: 0.2, salt: 9 });
   k = K[KIND.low] = new Kit(); k.body(0.4); k.rim(0.7); k.box([.12, 1, -.25, -1.5, 0, -1.5], [.12, 1, -.25, 1.5, 2.4, 1.5], 3, 1, F); k.box([-.28, 1, .1, -0.9, 0, -0.9], [-.28, 1, .1, 0.9, 1.3, 0.9], 4, 4, F); k.box([-.5, 0, .5, 0.3, 3.35, 0], [.5, 0, .5, -0.3, 3.55, 1.3], 5, 5);
+  k.put(.3, .16, 4.6, 2.3, 3.4, 14, 14, { ...F, some: 0.4, salt: 1 }); k.put(-.36, -.2, 1.7, 1.9, 1.7, 12, 12, { ...F, some: 0.5, salt: 2 }); k.put(-.08, .22, 3.4, 1.2, 1.9, 11, 11, { ...F, some: 0.4, salt: 3 }); k.box([.5, 0, -.5, 0, 0, 1], [.5, 0, .5, 4.2, 3.2, -1], 0, 14, { some: 0.35, salt: 4 }); k.sign(0, .5, 8.5, 1.5, { ...F, some: 0.3, salt: 5 });
+  // round towers and round halls (a dome where the building has a ridge height), a low block at the foot of some
+  k = K[KIND.round] = new Kit(); k.round([[1, 0, -0.5, 0], [1, 1, 0, 0]], 22, 0); k.round([[1, 1, 0, 0], [0.93, 1, 0.7, 0.36], [0.72, 1, 0.7, 0.72], [0.38, 1, 0.7, 0.95], [0.001, 1, 0.7, 1]], 22, 1, { roof: 16 }); k.round([[1.02, 1, -0.4, 0], [1.02, 1, 1.0, 0], [0.99, 1, 1.0, 0]], 22, 5, { flat: 1, roof: 5 }); k.round([[0.52, 1, 0, 0], [0.52, 1, 4.2, 0], [0.001, 1, 4.2, 0]], 14, 4, { flat: 1 }); k.box([-.62, 0, -.2, -8, 0, 0], [.62, 0, .66, 8, 7.8, 0], 0, 1, { flat: 1 }); k.put(.02, 0, 0.5, 9, 0.5, 4, 4, { ...F, y: 4.2, some: 0.5, salt: 3 });
+  // a building site: the bare frame behind its nets, steps of the top floors, rods, a hoarding of blue sheets round it, the crane
+  k = K[KIND.site] = new Kit(); k.box([-.5, 0, -.5, 0, -0.5, 0], [.5, 1, .5, 0, 0, 0], 9, 10); k.box([-.5, 1, -.5, 1, 0, 1], [.1, 1, .5, 0, 3.0, -1], 9, 10); k.box([-.36, 1, -.3, 0, 3, 0], [-.05, 1, .3, 0, 5.6, 0], 10, 10); for (const [x, z] of [[.3, .3], [.42, -.2], [.18, -.38], [.25, .02]]) k.put(x, z, 1.3, 2.6, 1.3, 10, 10); for (const [a, b] of [[[-.5, 0, -.5, -9, 0, -9.2], [.5, 0, -.5, 9, 2.5, -9]], [[-.5, 0, .5, -9, 0, 9], [.5, 0, .5, 9, 2.5, 9.2]], [[-.5, 0, -.5, -9.2, 0, -9], [-.5, 0, .5, -9, 2.5, 9]], [[.5, 0, -.5, 9, 0, -9], [.5, 0, .5, 9.2, 2.5, 9]]]) k.box(a, b, 14, null); k.crane(.5, .5);
+  // a wide block with a tower on it (hotel, shops, offices)
+  k = K[KIND.block] = new Kit(); k.box([-.5, 0, -.5, 0, -0.5, 0], [.5, 0, .5, 0, 13.5, 0], 0, 1); k.box([-.5, 0, -.5, 0, 13.5, 0], [.5, 0, .5, 0, 14.5, 0], 5, null); k.box([-.40, 0, -.44, 0, 13.4, 0], [.14, 1, .14, 0, 0, 0], 0, 1); k.box([-.40, 1, -.44, 0, 0, 0], [.14, 1, .14, 0, 1.2, 0], 5, null); k.box([-.30, 1, -.34, 0, 0, 0], [.04, 1, .04, 0, 4.6, 0], 4, 1); for (const [i, [x, z]] of [[.25, .3], [.36, .1], [.30, -.3], [.42, -.36], [-.2, .36]].entries()) k.box([x, 0, z, -2.2, 13.5, -1.6], [x, 0, z, 2.2, 15.6, 1.6], 12, 4, { some: 0.75, salt: i }); k.box([-.34, 0, .24, 0, 13.5, 0], [.02, 0, .46, 0, 14.0, 0], 15, 15, { some: 0.6, salt: 6 }); k.sign(-.13, .14, 15, 3, { some: 0.7, salt: 7 });
   return K;
 }
 
+/** a tree near the camera: 74 leaf cards in the room of the crown and a stem with five limbs, as shares of the tree (js/shaders/surroundings.js TREEN_VS) */
+export function nearTree() {
+  const R = rngOf(77), p = [], n = [], uv = [], i = []; for (let k = 0; k < 74; k++) { const b = p.length / 3, u = (k + 0.5) / 74, a = (k * 0.381966) % 1, q = k % 4 === 3 ? 0.30 + 0.3 * R() : 0.72 + 0.24 * R(), s = 0.115 + 0.055 * R(), id = R(); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(x, y, 0); n.push(Math.min(0.98, u * 0.94 + 0.03), a, q); uv.push(s, id); } i.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  const stem = (from, to, way) => { const b = p.length / 3; for (let k = 0; k <= 7; k++) for (const y of [0, 1]) { p.push(k / 7, y, 0); n.push(from, to, way); uv.push(-1, 0); } for (let k = 0; k < 7; k++) { const q = b + 2 * k; i.push(q, q + 1, q + 3, q, q + 3, q + 2); } }; stem(-0.02, 0.62, 0); for (let k = 0; k < 5; k++) stem(0.20 + 0.055 * k, 0.46 + 0.08 * k, 0.05 + 0.19 * k); return { p, n, uv, i };
+}
 const F32 = (a) => (a instanceof Float32Array ? a : new Float32Array(a));
 const attr = (loc, data, size, div = 0) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, F32(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(loc, div); return b; };
 /** geometry with two instance buffers (0: far range, 1: near range), `per` numbers an instance in vec4s from location 5 on */
@@ -73,25 +110,28 @@ class Heap { constructor(per) { this.per = per; this.a = new Float32Array(per * 
 export function makeCells(near, far, tier) {
   const S = 256, cells = [], map = new Map(), at = (x, z) => { const k = Math.floor(x / S) * 4096 + Math.floor(z / S); let c = map.get(k); if (!c) { const i = Math.floor(x / S), j = Math.floor(z / S); c = { x0: i * S, z0: j * S, x1: i * S + S, z1: j * S + S, list: [], tr: [], h: 12 }; map.set(k, c); cells.push(c); } return c; };
   for (let i = 0; i < near.n; i++) at(near.b[i * BF], near.b[i * BF + 1]).list.push(i); const T = near.trees; for (let i = 0; i < T.n; i++) if (tier.dense >= 1 || rngOf(i * 7919)() < tier.dense) at(T.x[i], T.z[i]).tr.push(i);
-  const B = new Float32Array((near.n + (far ? far.n : 0)) * BF); let n = 0; for (const c of cells) { c.b0 = n; for (const i of c.list) { B.set(near.b.subarray(i * BF, i * BF + BF), n * BF); c.h = Math.max(c.h, near.b[i * BF + 6] + 5); n++; } c.b1 = n; const t = new Float32Array(c.tr.length * 4); c.tr.forEach((i, k) => { t[k * 4] = T.x[i]; t[k * 4 + 1] = T.z[i]; t[k * 4 + 2] = T.h[i]; t[k * 4 + 3] = rngOf(i * 104729 + 3)() * 0.999 + 2 * T.wood[i]; }); c.trees = t; c.list = c.tr = null; c.grow = 30; }
-  if (far) { B.set(far.b, n * BF); for (const u of far.blocks) { let h = 12; for (let i = u.b0; i < u.b1; i++) h = Math.max(h, far.b[i * BF + 6] + 5); cells.push({ x0: u.bb[0], z0: u.bb[1], x1: u.bb[2], z1: u.bb[3], b0: n + u.b0, b1: n + u.b1, h, u, grow: 12 }); } }
+  const B = new Float32Array((near.n + (far ? far.n : 0)) * BF); let n = 0; for (const c of cells) { c.b0 = n; for (const i of c.list) { B.set(near.b.subarray(i * BF, i * BF + BF), n * BF); c.h = Math.max(c.h, near.b[i * BF + 6] + Math.max(5, near.b[i * BF + 7] + 8)); if (near.b[i * BF + 8] % 8 > 4) (c.own ||= []).push(n); n++; } c.b1 = n; const t = new Float32Array(c.tr.length * 4); c.tr.forEach((i, k) => { t[k * 4] = T.x[i]; t[k * 4 + 1] = T.z[i]; t[k * 4 + 2] = T.h[i]; t[k * 4 + 3] = rngOf(i * 104729 + 3)() * 0.999 + 2 * T.wood[i]; }); c.trees = t; c.list = c.tr = null; c.grow = 30; }
+  if (far) { B.set(far.b, n * BF); for (const u of far.blocks) { let h = 12, own = null; for (let i = u.b0; i < u.b1; i++) { h = Math.max(h, far.b[i * BF + 6] + Math.max(5, far.b[i * BF + 7] + 8)); if (far.b[i * BF + 8] % 8 > 4) (own ||= []).push(n + i); } cells.push({ own, x0: u.bb[0], z0: u.bb[1], x1: u.bb[2], z1: u.bb[3], b0: n + u.b0, b1: n + u.b1, h, u, grow: 12 }); } }
   for (const c of cells) { c.cx = (c.x0 + c.x1) / 2; c.cz = (c.z0 + c.z1) / 2; c.r = Math.hypot(c.x1 - c.x0, c.z1 - c.z0) / 2; } return { cells, B };
 }
 /** groups of trees for a distance: the trees of each 21 m square as one picture (x, z, height, seed) */
 function groupsOf(t) { const S = 21, m = new Map(); for (let i = 0; i < t.length; i += 4) { const k = Math.floor(t[i] / S) * 65536 + Math.floor(t[i + 1] / S); let g = m.get(k); if (!g) m.set(k, g = [0, 0, 0, 0, t[i + 3]]); g[0] += t[i]; g[1] += t[i + 1]; g[2] = Math.max(g[2], t[i + 2]); g[3]++; } const o = []; for (const g of m.values()) if (g[3] > 1) o.push(g[0] / g[3], g[1] / g[3], g[2] * (g[3] > 3 ? 0.98 : 0.80), g[4]); return new Float32Array(o); }
+/** In fast time a car goes further between two exposures than it is long: one saw it several times over, faint, as the walkers before (js/world/gse_turn.js LAPSE). Such a car is left out, as a long
+ *  exposure loses it; what stands stays. q = its step since the last picture in lengths of the car -> 1 .. 0 */
+export const steady = (q) => { const t = Math.min(1, Math.max(0, (q - 0.9) / 0.7)); return 1 - t * t * (3 - 2 * t); };
 /** cars parked along the cool side of the houses: x, z, direction, paint */
 const PAINT = [[0.62, 0.62, 0.61], [0.62, 0.62, 0.61], [0.60, 0.60, 0.60], [0.022, 0.022, 0.024], [0.03, 0.03, 0.032], [0.16, 0.165, 0.17], [0.34, 0.345, 0.35], [0.10, 0.105, 0.115], [0.22, 0.03, 0.025], [0.035, 0.06, 0.16], [0.21, 0.17, 0.12]];
-function parked(B, c) { const o = []; for (let i = c.b0; i < c.b1; i++) { const q = i * BF, k = B[q + 8] % 8; if (k === KIND.hall && B[q + 4] < 40) continue; const R = rngOf(i * 31 + 5), w = B[q + 4], d = B[q + 5], cs = B[q + 2], sn = B[q + 3]; for (let a = -w / 2 + 3; a < w / 2 - 3; a += 5.9) { if (R() < 0.45) continue; const z = -d / 2 - 3.2, p = PAINT[Math.floor(R() * PAINT.length)], s = R() < 0.5 ? 1 : -1; o.push(B[q] + a * cs - z * sn, GROUND_Y, B[q + 1] + a * sn + z * cs, 4.3 + 0.6 * R(), cs * s, sn * s, 1.42 + 0.3 * R() * R(), 1.8, p[0], p[1], p[2], 0, 0, 0, 0, 0); } } return new Float32Array(o); }
+function parked(B, c) { const o = []; for (let i = c.b0; i < c.b1; i++) { const q = i * BF, k = B[q + 8] % 8; if (k === KIND.hall && B[q + 4] < 40 || k === KIND.site) continue; const R = rngOf(i * 31 + 5), w = B[q + 4], d = B[q + 5], cs = B[q + 2], sn = B[q + 3]; for (let a = -w / 2 + 3; a < w / 2 - 3; a += 5.9) { if (R() < 0.45) continue; const z = -d / 2 - 3.2, p = PAINT[Math.floor(R() * PAINT.length)], s = R() < 0.5 ? 1 : -1; o.push(B[q] + a * cs - z * sn, GROUND_Y, B[q + 1] + a * sn + z * cs, 4.3 + 0.6 * R(), cs * s, sn * s, 1.42 + 0.3 * R() * R(), 1.8, p[0], p[1], p[2], 0, 0, 0, 0, 0); } } return new Float32Array(o); }
 
 export class Surroundings {
   constructor(R, tier) { this.R = R; this.T = tier; this.G = GROUND_Y; this.on = true; this.stats = {}; this.last = [null, null]; this.ready = false; this.lamps = { on: 0 };
     R.addProgram('city', CITY_VS, CITY_FS); R.addProgram('cityP', CITY_VS, CITY_FS, { CITY_POLY: 1 }); R.addProgram('citySh', CITY_SH_VS, CITY_SH_FS); R.addProgram('cityPSh', CITY_SH_VS, CITY_SH_FS, { CITY_POLY: 1 });
-    R.addProgram('tree', TREE_VS, TREE_FS); R.addProgram('treeSh', TREE_SH_VS, TREE_SH_FS); R.addProgram('road', ROAD_VS, ROAD_FS); R.addProgram('roadSh', ROAD_SH_VS, CITY_SH_FS); R.addProgram('car', CAR_VS, CAR_FS); R.addProgram('carL', CARL_VS, CARL_FS); }
+    R.addProgram('tree', TREE_VS, TREE_FS); if (tier.vol) R.addProgram('treeN', TREEN_VS, TREEN_FS); R.addProgram('treeSh', TREE_SH_VS, TREE_SH_FS); R.addProgram('road', ROAD_VS, ROAD_FS); R.addProgram('roadSh', ROAD_SH_VS, CITY_SH_FS); R.addProgram('car', CAR_VS, CAR_FS); R.addProgram('carL', CARL_VS, CARL_FS); }
   /** which depth range the renderer is drawing (js/renderer.js render(): curRange is set for the blended items, the range before the solid ones) */
   range(blend) { const far = !!(this.R.curRange && this.R.curRange[0] > 0); return (blend ? far : !far) ? 0 : 1; }
   build(near, far) {
-    const { cells, B } = makeCells(near, far, this.T); this.cells = cells; this.B = B; this.far = far; const K = kits(); this.kit = {}; for (const k in K) this.kit[k] = new Many(K[k], BF); this.shadow = new Many(K.far, BF);
-    const q = { p: [-1, -1, 1, -1, 1, 1, -1, 1], dim: 2, i: [0, 1, 2, 0, 2, 3] }; this.tree = new Many(q, 4); this.group = new Many(q, 4); this.treeSh = new Many(q, 4); this.heap = { tree: new Heap(4), group: new Heap(4), treeSh: new Heap(4), shadow: new Heap(BF), car: new Heap(BF) }; for (const k in K) this.heap[k] = new Heap(BF);
+    const { cells, B } = makeCells(near, far, this.T); this.cells = cells; this.B = B; this.far = far; const K = kits(); this.kit = {}; for (const k in K) this.kit[k] = new Many(K[k], BF); this.shadow = new Many(K.all, BF);
+    const q = { p: [-1, -1, 1, -1, 1, 1, -1, 1], dim: 2, i: [0, 1, 2, 0, 2, 3] }; this.tree = new Many(q, 4); this.group = new Many(q, 4); this.treeSh = new Many(q, 4); this.near = this.T.vol ? new Many(nearTree(), 4) : null; this.heap = { tree: new Heap(4), vol: new Heap(4), group: new Heap(4), treeSh: new Heap(4), shadow: new Heap(BF), car: new Heap(BF) }; for (const k in K) this.heap[k] = new Heap(BF);
     const c = new Kit(); c.box([-.5, 0, -.5, 0, 0.18, 0], [.5, 1, .5, 0, 0, 0], 0, 0); c.box([-.32, 0.6, -.44, 0, 0, 0], [.24, 1, .44, 0, 0, 0], 1, 0); c.e = c.e.map((v, i) => (i % 4 === 0 ? c.e[i + 3] : v)); this.car = new Many(c, BF); this.carL = new Many({ count: 24 }, BF); this.carL.buf.forEach((b, k) => gl.deleteBuffer(b));
     for (const k of [0, 1]) { gl.bindVertexArray(this.carL.vao[k]); gl.bindBuffer(gl.ARRAY_BUFFER, this.car.buf[k]); for (let i = 0; i < 4; i++) gl.vertexAttribPointer(5 + i, 4, gl.FLOAT, false, 64, i * 16); } gl.bindVertexArray(null);
   }
@@ -99,26 +139,26 @@ export class Surroundings {
   gather(k) {
     const R = this.R, C = R.curCam, L = R.light.sunDir, T = this.T, z = 1.6 / Math.max(0.05, 2 * Math.tan(C.fov / 2)); if (!C) return;
     // (a long lens looks further: the distances of the levels grow with it, up to 3 times)
-    const zoom = Math.min(3, Math.max(1, Math.sqrt(z))), z1 = T.tree * zoom, z2 = T.group * zoom; this.fades = { tree: [-1, 0, z1 * 0.82, z1], group: [z1 * 0.80, z1 * 0.98, z2 * 0.85, z2], shade: [-1, 0, z1 * 0.7, z1 * 0.9] };
+    const zoom = Math.min(3, Math.max(1, Math.sqrt(z))), zk = Math.min(5, Math.max(1, Math.sqrt(z))), z1 = T.tree * zoom, z2 = T.group * zoom; const nv = T.vol || 0; this.fades = { vol: [-1, 0, nv - 2, nv], tree: nv ? [nv - 2, nv, z1 * 0.82, z1] : [-1, 0, z1 * 0.82, z1], group: [z1 * 0.80, z1 * 0.98, z2 * 0.85, z2], shade: [-1, 0, z1 * 0.7, z1 * 0.9] };
     // (the lists stay as they are while the camera moves or turns only a little: every cell is taken a bit larger than it is)
     const Q = this.last && this.last[k], near = Q && this.rev === Q.rev && Math.hypot(C.pos[0] - Q.p[0], C.pos[1] - Q.p[1], C.pos[2] - Q.p[2]) < 6 && Math.hypot(C.dir[0] - Q.d[0], C.dir[1] - Q.d[1], C.dir[2] - Q.d[2]) < 0.012 && Math.abs(Math.log(C.fov / Q.f)) < 0.02 && C.split === Q.s && Math.hypot(L[0] - Q.l[0], L[1] - Q.l[1], L[2] - Q.l[2]) < 0.004; if (near) return; (this.last ||= [])[k] = { p: C.pos.slice(), d: C.dir.slice(), f: C.fov, s: C.split, l: L.slice(), rev: this.rev };
     const H = this.heap; for (const h in H) if (h !== 'car') H[h].clear(); const planes = R.frustumPlanes(k ? C.vpNear : C.vpFar), P = C.pos, up = Math.max(P[1] - this.G, 0), cot = Math.min(Math.hypot(L[0], L[2]) / Math.max(L[1], 0.02), 11), sx = -L[0] / Math.max(Math.hypot(L[0], L[2]), 1e-3) * cot, sz = -L[2] / Math.max(Math.hypot(L[0], L[2]), 1e-3) * cot, sun = L[1] > 0.004, V = [], bb = [0, this.G - 1, 0, 0, 0, 0];
     for (const c of this.cells) { const d = Math.max(0, Math.hypot(c.cx - P[0], c.cz - P[2], up) - c.r); if (d > T.far + 0.8 * up) continue; const g = c.grow + 7 + 0.022 * d; bb[0] = c.x0 - g; bb[2] = c.z0 - g; bb[3] = c.x1 + g; bb[5] = c.z1 + g; bb[1] = this.G - 1 - 0.022 * d; bb[4] = this.G + c.h + 0.022 * d; const see = R.boxVisible(planes, bb, P); let shade = see; if (!see && sun && d < T.shade * zoom) { const ax = sx * c.h, az = sz * c.h; bb[0] += Math.min(0, ax); bb[3] += Math.max(0, ax); bb[2] += Math.min(0, az); bb[5] += Math.max(0, az); bb[4] = this.G + 1; shade = R.boxVisible(planes, bb, P); } if (see || shade) V.push([d, c, see]); }
     V.sort((a, b) => a[0] - b[0]); const B = this.B;
     for (const [d, c, see] of V) {
-      if (see && c.b1 > c.b0) { if (d < T.kit * zoom) for (let i = c.b0; i < c.b1; i++) H[B[i * BF + 8] % 8].add(B, i, i + 1); else H.far.add(B, c.b0, c.b1); }
+      if (see && c.b1 > c.b0) { if (d < T.kit * zk) for (let i = c.b0; i < c.b1; i++) H[B[i * BF + 8] % 8].add(B, i, i + 1); else if (d > T.kit * zk * OWN) H.all.add(B, c.b0, c.b1); else { H.far.add(B, c.b0, c.b1); if (c.own) for (const i of c.own) H[B[i * BF + 8] % 8].add(B, i, i + 1); } }
       if (sun && d < T.shade * zoom) H.shadow.add(B, c.b0, c.b1);
-      if (d < z2) { if (!c.trees) c.trees = blockTrees(this.far, c.u, T.dense); if (d < z1) { if (see) H.tree.add(c.trees, 0, c.trees.length / 4); if (sun && d < z1 * 0.9) H.treeSh.add(c.trees, 0, c.trees.length / 4); } if (see && d + 2 * c.r > z1 * 0.8) { if (!c.groups) c.groups = groupsOf(c.trees); H.group.add(c.groups, 0, c.groups.length / 4); } }
+      if (d < z2) { if (!c.trees) c.trees = blockTrees(this.far, c.u, T.dense); if (d < z1) { if (see) { H.tree.add(c.trees, 0, c.trees.length / 4); if (d < nv + 6) H.vol.add(c.trees, 0, c.trees.length / 4); } if (sun && d < z1 * 0.9) H.treeSh.add(c.trees, 0, c.trees.length / 4); } if (see && d + 2 * c.r > z1 * 0.8) { if (!c.groups) c.groups = groupsOf(c.trees); H.group.add(c.groups, 0, c.groups.length / 4); } }
     }
-    for (const h in this.kit) this.kit[h].put(k, H[h].a, H[h].n); this.shadow.put(k, H.shadow.a, H.shadow.n); for (const h of ['tree', 'group', 'treeSh']) this[h].put(k, H[h].a, H[h].n); this.stats[k ? 'near' : 'far'] = { cells: V.length, buildings: Object.keys(this.kit).reduce((s, h) => s + H[h].n, 0), trees: H.tree.n, groups: H.group.n, shadows: H.shadow.n };
+    for (const h in this.kit) this.kit[h].put(k, H[h].a, H[h].n); this.shadow.put(k, H.shadow.a, H.shadow.n); for (const h of ['tree', 'group', 'treeSh']) this[h].put(k, H[h].a, H[h].n); if (this.near) this.near.put(k, H.vol.a, H.vol.n); this.stats[k ? 'near' : 'far'] = { cells: V.length, buildings: Object.keys(this.kit).reduce((s, h) => s + H[h].n, 0), trees: H.tree.n, groups: H.group.n, shadows: H.shadow.n };
   }
   // ---- cars on the streets: where each one is follows from the time alone
   roads(list) { this.lanes = list; }
-  drive(t, dt, night) {
+  drive(t, dt, night, seen = dt) {   // seen: simulated seconds one exposure sees (film: the same for every sub-frame)
     const R = this.R, C = R.curCam; if (!C || !this.lanes) return; const T = this.T, zoom = Math.min(2.5, Math.max(1, Math.sqrt(1.6 / Math.max(0.05, 2 * Math.tan(C.fov / 2))))), D = T.car * zoom, P = C.pos, up = Math.max(P[1] - this.G, 0), H = this.heap.car; H.clear(); const o = new Float32Array(BF), pl = [R.frustumPlanes(C.vpFar), R.frustumPlanes(C.vpNear)], bb = [0, this.G - 1, 0, 0, this.G + 25, 0]; this.lamps.on = night; const on = Math.min(1, Math.max(0, (night - 0.12) * 4));
     for (const r of this.lanes) {
       const d = Math.hypot(Math.max(r.bb[0] - P[0], P[0] - r.bb[2], 0), Math.max(r.bb[1] - P[2], P[2] - r.bb[3], 0), up); if (d > D) continue; bb[0] = r.bb[0] - 20; bb[2] = r.bb[1] - 20; bb[3] = r.bb[2] + 20; bb[5] = r.bb[3] + 20; if (!R.boxVisible(pl[0], bb, P) && !R.boxVisible(pl[1], bb, P)) continue;
-      for (const c of r.cars || carsOn(r)) { const v = c.v, s = (((c.s + v * t) % r.L) + r.L) % r.L, q = c.dir > 0 ? s : r.L - s; let i = Math.min(r.at.length - 2, Math.floor(q / r.L * (r.at.length - 1))); while (i > 0 && r.at[i] > q) i--; while (i < r.at.length - 2 && r.at[i + 1] < q) i++; const a = r.pts[i], b = r.pts[i + 1], l = r.at[i + 1] - r.at[i] || 1, u = (q - r.at[i]) / l, dx = (b[0] - a[0]) / l * c.dir, dz = (b[1] - a[1]) / l * c.dir, y = r.h ? r.h[i] + (r.h[i + 1] - r.h[i]) * u : 0, end = Math.min(1, Math.min(s, r.L - s) / 12);
+      for (const c of r.cars || carsOn(r)) { const v = c.v, s = (((c.s + v * t) % r.L) + r.L) % r.L, q = c.dir > 0 ? s : r.L - s; let i = Math.min(r.at.length - 2, Math.floor(q / r.L * (r.at.length - 1))); while (i > 0 && r.at[i] > q) i--; while (i < r.at.length - 2 && r.at[i + 1] < q) i++; const a = r.pts[i], b = r.pts[i + 1], l = r.at[i + 1] - r.at[i] || 1, u = (q - r.at[i]) / l, dx = (b[0] - a[0]) / l * c.dir, dz = (b[1] - a[1]) / l * c.dir, y = r.h ? r.h[i] + (r.h[i + 1] - r.h[i]) * u : 0, end = Math.min(1, Math.min(s, r.L - s) / 12) * steady(v * seen / c.len); if (end < 0.05) continue;
         o[0] = a[0] + (b[0] - a[0]) * u - dz * c.off; o[1] = this.G + y + 0.02; o[2] = a[1] + (b[1] - a[1]) * u + dx * c.off; o[3] = c.len * end; o[4] = dx; o[5] = dz; o[6] = c.hgt * end; o[7] = c.wid; o[8] = c.p[0]; o[9] = c.p[1]; o[10] = c.p[2]; o[11] = c.big; o[12] = dx * v * dt; o[13] = dz * v * dt; o[14] = on * end; H.add(o, 0, 1); }
     }
     if (T.park && up < 1200) for (const c of this.cells) { const d = Math.hypot(c.cx - P[0], c.cz - P[2], up) - c.r; if (d > T.park * zoom || c.b1 === c.b0) continue; if (!c.cars) c.cars = parked(this.B, c); bb[0] = c.x0 - 20; bb[2] = c.z0 - 20; bb[3] = c.x1 + 20; bb[5] = c.z1 + 20; if (R.boxVisible(pl[0], bb, P) || R.boxVisible(pl[1], bb, P)) H.add(c.cars, 0, c.cars.length / BF); }
@@ -131,7 +171,7 @@ export class Surroundings {
     const fade = (n) => () => ({ uTr: S.fades ? S.fades[n] : [0, 0, 1, 2], uTree: S.tex, uTreeN: S.T.tex * 3, uTrGroup: n === 'group' ? 1 : 0, uA2C: S.R.samples > 0 ? 1 : 0 });
     const a2c = (f) => (k) => { const on = S.R.samples > 0; if (on) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); f(k); if (on) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); };
     return [it('city', (k) => { if (S.now && S.now !== S.did) { S.did = S.now; S.drive(...S.now); } S.gather(k); for (const h in S.kit) S.kit[h].draw(k); }), ...poly.map(m => ({ mesh: { count: m.count, draw() { if (S.on) m.draw(); } }, prog: 'cityP', bbox: m.bbox, castShadow: false, uniforms: {}, src: 'inf', sur: true })),
-      it('tree', a2c((k) => { S.gather(k); S.tree.draw(k); }), { noCull: true, uniforms: fade('tree') }), it('tree', a2c((k) => { S.gather(k); S.group.draw(k); }), { noCull: true, uniforms: fade('group') }), it('car', (k) => S.car.draw(k)),
+      it('tree', a2c((k) => { S.gather(k); S.tree.draw(k); }), { noCull: true, uniforms: fade('tree') }), it('tree', a2c((k) => { S.gather(k); S.group.draw(k); }), { noCull: true, uniforms: fade('group') }), ...(S.T.vol ? [it('treeN', a2c((k) => { S.gather(k); S.near.draw(k); }), { noCull: true, uniforms: fade('vol') })] : []), it('car', (k) => S.car.draw(k)),
       it('citySh', flat((k) => { S.gather(k); S.shadow.draw(k); }), { ...shade, sortKey: () => 2e11 }), ...poly.map(m => ({ mesh: { count: m.count, draw() { if (S.on && S.R.light.sunDir[1] > 0.004) flat(() => m.draw())(0); } }, prog: 'cityPSh', bbox: null, castShadow: false, uniforms: {}, ...shade, sortKey: () => 2e11, src: 'inf', sur: true })),
       it('treeSh', flat((k) => { S.gather(k); S.treeSh.draw(k); }), { ...shade, sortKey: () => 1.9e11, uniforms: fade('shade') }), it('carL', (k) => S.carL.draw(k), { blend: 'add', bothPasses: true, noCull: true, sortKey: () => -1e8, uniforms: () => ({ uPx: 2 * Math.tan(S.R.curCam.fov / 2) / S.R.H }) })];
   }

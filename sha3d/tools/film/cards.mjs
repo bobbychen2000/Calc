@@ -12,10 +12,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), SHA3D = path.resolve(
 
 export const TEXTS = {
   title: { over: '上海虹桥', big: 'Flagship', small: 'China Eastern 777-300ER · Shanghai Hongqiao', at: 0.5, for: 4 },
+  // the credits are those the data ask for (data/SOURCES_*.json, js/live/about.js): OpenStreetMap (ODbL), ESA WorldCover (CC BY 4.0), Copernicus Sentinel, Umbra radar (heights, CC BY 4.0), the model (GPL).
+  // Three bars: 26 words above the line are read in about 6 s, the credits are there for a still picture. The length must stay a whole number of bars (2.5 s): the music ends with it
   end: {
-    big: 'SHA Live 3D', small: 'Rendered by the app itself, in a browser, without a graphics chip',
-    rows: [['Simulated', 'the flight'], ['Real', 'weather reports of 10 November 2026, position of the sun'], ['Synthesised', 'music and sounds']],
-    credit: ['Map data © OpenStreetMap contributors · Aircraft model: FlightGear community (GPL-2.0)', 'Not affiliated with the airline'], for: 5,
+    big: 'SHA Live 3D', small: 'Rendered in a browser, without a graphics chip',
+    rows: [['Simulated', 'the flight'], ['Real', 'weather and sun of 10 November 2026'], ['Synthesised', 'music and sounds']],
+    credit: ['Map © OpenStreetMap contributors · Land cover © ESA WorldCover 2021 (CC BY 4.0)', 'Contains modified Copernicus Sentinel data 2026 · Radar: Umbra (CC BY 4.0)', 'Aircraft model: FlightGear community (GPL-2.0) · Not affiliated with the airline'], for: 7.5,
   },
 };
 

@@ -23,7 +23,7 @@ guard light, setting angle of a PAPI unit). 6,620 lamps (approach 630 + 82 flash
 wing bars 110, end and stopway 52, PAPI 16, taxiway centreline 3,080, taxiway edge 1,436, stop bars 342, guard lights 152, runway status lights 282), 111 groups, 214 KB as a script.
 
 * The approach rows follow the runway axis outwards from the displaced threshold. Inside the pavement (runway, blast pad, taxiway) a lamp is inset; outside it
-  stands on a breakable mast, 0.6 m high near the pad and up to 4.6 m at 900 m. The row of 18R ends at the aerodrome boundary, which fits the 840 m of the AIP.
+  stands on a breakable mast, 0.6 m high near the pad and up to 4.6 m at 900 m (36R, 36L and 18R: 9.7 m, s.8). The row of 18R ends at the aerodrome boundary, which fits the 840 m of the AIP.
 * The rows inside a displaced portion are their own group (`alsin:<end>`): they also guide a take-off that starts there (36L: nine rows ahead of the aircraft).
 * A runway edge or centreline lamp has two beams with their own colours, so both directions are right at the same time.
 * 38 runway-holding positions, the same rule as the paint (within 120 m of a centreline): 16 of them are on arrival-only links.
@@ -73,7 +73,21 @@ the package out. The extension adds the legend line only when it runs.
 ## 7. Limits
 
 * Nothing here is surveyed: see s.1. The real approach light pattern may be single lamps with several crossbars instead of barrettes.
-* Two approach rows of 36R (about 780 and 810 m) stand on a trunk road, which the map draws flat; the real road is raised there.
+* The two approach rows of 36R that fall on Huqingping Highway (780 and 810 m) are carried by a steel frame across it (s.8). How the real ones stand there is not known.
 * Not drawn, because the notes do not say whether they exist: rapid exit indicator lights, intermediate holding position lights, stand lead-in lights, turn pad lights.
-* No light falls from the lamps on aircraft or objects, only the pools on the ground.
+* Obstruction lights are a package of their own since 2026-12-23: `js/live/obstruction_lights.js`, `docs/phase5/surroundings.md` ("Red lamps").
+* No light falls from the lamps on aircraft or objects, only the pools on the ground. Worked out, that is almost nothing: a nose wheel 12 m in front of a runway centreline lamp gets 33 lx, a belly
+  4 m up 15 m before the lamp 0.07 lx, an engine 21 m beside an edge lamp 0.5 lx (the beams are 3.5 deg high and point along the runway). The sky alone gives 1,440 lx with the sun at 1 deg and
+  1,660 at 1.4 deg (the film's take-off), so the best case is 2 %. Only on a dark night away from the apron would a nose wheel show it.
 * The lamps do not take part in the shadows or reflections of the renderer; on a wet runway there is no mirror image.
+
+## 8. Rows across a road, and the visual screens (2026-12-23)
+
+* **Frame across the highway.** `build_lights.py` cuts every row against the streets of the map as wide as the ground draws them. Two rows of 36R fall on Huqingping Highway. From 300 m outwards the rows of
+  that end now climb 1 in 66 (`over_road`, inf), and a lattice frame of 50 m with its feet 2.5 m beside the road carries the two, underside 6.0 m above it (`masts['36R'].frame`, `frameBody` in `airfield_lights.js`).
+* **Visual screens.** The AIP (mirror) names screens 388 m beyond both ends of 18R/36L. Photograph 22 of `docs/phase1/photos_credits.md` (2026-05) shows both: slanting red and white stripes towards the runway, a
+  grey back. Laid over the map through 14 points (ditches and roads of OpenStreetMap, residuals 0.3-7 pixels = 2-25 m) they stand 362 m and 376-404 m beyond the ends and are 213 and 247 m long: 388 m and
+  220 m are drawn. The height, 6 m, is an estimate from the same picture (4 to 8 m). `SHA.lights.screens = false` hides them. **In the film they fill the background of c02_brakes** (head on, looking south), as they do at the airport. The approach rows of 36L and 18R climb 1 in 66 as well, so that the lamps look over their screen. Not on the low tier.
+* **Faint lamps by day.** `RESP.day` is [1.6, 0.8] instead of [1.0, 0.95]: a lamp that adds a tenth of the picture's white shows about twice as strong, a near one hardly changes. In the opening shot the rows
+  before 36R were nearly invisible although the camera is in their beam.
+* `node tools/airport/test_ground.mjs` checks the frame's feet, that no other row stands on a street, and that the rows look over the screens.

@@ -22,43 +22,93 @@ export const DECAL_VS = `
 #include <vout>
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in vec4 aCol; layout(location=4) in vec4 aExtra;
 uniform float uPxScale; // world size of one pixel at unit distance
-out vec3 vWP; out vec4 vCol; out vec3 vDash; out float vA; out vec2 vUV; out float vPoly;
+out vec3 vWP; out vec4 vCol; out vec4 vDash; out vec2 vUV; out float vPoly; out vec3 vE;
+#ifdef SHA_GD
+out vec3 vRay;
+#endif
 void main(){
-  // ribbons: aNrm.xz = unit perpendicular, aNrm.y = dash duty, aExtra = (half width, side -1/+1, distance along, dash
-  // period (0 = solid)); polygons and character quads: aExtra.x = 0 (no widening), aUV >= 0 for characters
-  float dist = length(aPos - uCamPos);
-  float px = dist * uPxScale * 0.75;
-  vec3 wp = aPos; vA = 1.0; vPoly = 1.0;
-  if (aExtra.x > 0.0) { float hw = max(aExtra.x, px); vA = aExtra.x / hw; wp += vec3(aNrm.x, 0.0, aNrm.z) * aExtra.y * hw; vPoly = 0.0; }
-  vWP = wp; vCol = aCol; vDash = vec3(aExtra.z, aExtra.w, aNrm.y); vUV = aUV;
-  emitClip(wp, wp);
+  // ribbons: aNrm.xz = perpendicular (longer at a mitre), aNrm.y = dash duty, aExtra = (half width, side -1/+1, distance along, dash period (0 = solid)), aUV = (-1, -1 - half width of the
+  // paint that lies over it); polygons and character quads: aExtra.x = 0, aUV >= 0 for characters; tyre tracks aUV.x = -2, stains -3 (aExtra.zw = place in the stain, -1..1), aUV.y = seed
+  vec3 wp = aPos; vec2 shift = vec2(0.0); vPoly = 1.0; vE = vec3(1.0, 1.0, 1.0);
+  if (aExtra.x > 0.0) {
+    // A line is drawn 0.75 pixel wider on both sides of its PICTURE, and vE carries how many pixels a place lies inside its two edges; DECAL_FS makes from that how much of the pixel the line covers. So a line
+    // that is thinner than a pixel stays whole and gets fainter, from any camera and in any direction. (Until 2026-12-23 the least width was measured on the ground: from 1 to 2 m up, lines across the view were a
+    // few hundredths of a pixel wide and fell into pieces that jumped. sfo3d wf/ground-fixes@0f41439b takes the width across the picture at each corner of the ribbon; that fails on our lines, which run up to
+    // 570 m between two corners.) The two edges and the distances from them are straight in homogeneous coordinates: L = corner x direction is the same at both ends of a piece, also when one lies behind the camera
+    vPoly = 0.0; float hs = aExtra.y; vec3 off = vec3(aNrm.x, 0.0, aNrm.z) * aExtra.x; vec2 n = normalize(aNrm.xz); wp += off * hs;
+    vec3 cP = (uViewProj * vec4(aPos - uCamPos, 1.0)).xyw, cN = (uViewProj * vec4(off, 0.0)).xyw, cT = (uViewProj * vec4(n.y, 0.0, -n.x, 0.0)).xyw;
+    vec2 half_ = 1.0 / (uPxScale * vec2(length(vec3(uViewProj[0][0], uViewProj[1][0], uViewProj[2][0])), length(vec3(uViewProj[0][1], uViewProj[1][1], uViewProj[2][1]))));   // half the picture in pixels
+    vec2 gp = cross(cP + cN, cT).xy / half_, gm = cross(cP - cN, cT).xy / half_; float lp = max(length(gp), 1e-9), lm = max(length(gm), 1e-9), T = dot(cross(cN, cT), cP), sg = T < 0.0 ? -1.0 : 1.0, w = cP.z + cN.z * hs;
+    gp /= lp; gm /= lm; shift = (hs > 0.0 ? -sg * gp : sg * gm) * 0.75 / half_;
+    float in_ = 2.0 * abs(T) / (hs > 0.0 ? lm : lp) + 0.75 * w * dot(gp, gm); vE = vec3(hs > 0.0 ? vec2(-0.75 * w, in_) : vec2(in_, -0.75 * w), w);
+  }
+  vWP = wp; vCol = aCol; vDash = vec4(aExtra.z, aExtra.w, aNrm.y, aExtra.x); vUV = aUV;
+  emitClip(wp, wp); gl_Position.xy += shift * gl_Position.w; vClip = gl_Position; vPrevClip.xy += shift * vPrevClip.w;
+#ifdef SHA_GD
+  vRay = wp - uCamPos + (aExtra.x > 0.0 ? inverse(mat3(uViewProj[0].xyw, uViewProj[1].xyw, uViewProj[2].xyw)) * vec3(shift * gl_Position.w, 0.0) : vec3(0.0));   // through this place of the picture: where it meets the ground
+#endif
 }`;
 export const DECAL_FS = `
 #include <common>
 #include <shadow>
 #include <fout>
 #include <sha_apron_flood>
-in vec3 vWP; in vec4 vCol; in vec3 vDash; in float vA; in vec2 vUV; in float vPoly;
+in vec3 vWP; in vec4 vCol; in vec4 vDash; in vec2 vUV; in float vPoly; in vec3 vE;   // vE: pixels inside the right and the left edge of a ribbon, times w; w
 uniform sampler2D uChars; uniform float uNight;
 uniform sampler2D uAptMap; uniform vec4 uAptRect;   // the ground's airfield map (apron = G 255), for the night flood
+#ifdef SHA_GD
+uniform vec2 uGridDir; in vec3 vRay;
+#include <sha_ground_close>
+#endif
+float covers(vec2 e){ return clamp(min(e.x, 0.5) + min(e.y, 0.5), 0.0, 1.0); }   // how much of a pixel lies between two edges
 void main(){
-  vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
-  float a = vCol.a * vA;
+  vec3 wp = vWP; float line = 1.0, lat = 0.0;
+#ifdef SHA_GD
+  if (vPoly < 0.5) { if (vRay.y > -1e-5) discard; wp = uCamPos + vRay * ((vWP.y - uCamPos.y) / vRay.y); }
+#endif
+  if (vPoly < 0.5) {
+    vec2 e = vE.xy / vE.z; float px = max(e.x + e.y, 1e-5); line = covers(e); lat = clamp((e.y - e.x) / px, -1.0, 1.0);
+    if (vUV.x > -1.5 && vUV.y < -1.001) { float over = covers(e - 0.5 * px * (1.0 + (1.0 + vUV.y) / vDash.w)); line = clamp((line - over) / max(1.0 - over, 0.03), 0.0, 1.0); }   // (a black edge: only what the yellow leaves of it)
+    if (line <= 0.0) discard;
+  }
+  vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
+  float a = vCol.a * line; vec3 alb = vCol.rgb;
+#ifdef SHA_GD
+  // the pavement below, as the ground program draws it (js/shaders/ground_close.js): the same grain, joints and light, so that paint lies in the ground and not on it
+  vec4 dxy = vec4(dFdx(wp.xz), dFdy(wp.xz)); vec2 across = vec2(-uGridDir.y, uGridDir.x), fDash = vec2(fwidth(vDash.x), fwidth(lat) * vDash.w) + 1e-4; float fUV = fwidth(vDash.x) + fwidth(vDash.y), gdL = gdLod(dxy);
+  vec4 nzA = gdN(wp.xz, 1.0 / 1900.0, gdL), nzB = gdN(wp.xz, 1.0 / 150.0, gdL), nzC = gdN(wp.xz, 1.0 / 11.0, gdL), nzF = gdN(wp.xz, 1.0 / 2.9, gdL), aptG = textureLod(uAptMap, (wp.xz - uAptRect.xy) / uAptRect.zw, 0.0);
+  GdS gd = GdS(vec2(0.0), 0.0, 0.5, 1.0, 1e3, -1e3, 0.0, 0.0, vec4(0.5), vec4(0.5), gdL, 0.0, 0.0); gdRunway(wp.xz, gd);
+  vec2 gdg = vec2(dot(wp.xz, across), dot(wp.xz, uGridDir)); vec4 gdj = vec4(dot(dxy.xy, across), dot(dxy.xy, uGridDir), dot(dxy.zw, across), dot(dxy.zw, uGridDir));
+  float rough = 0.62, conc = smoothstep(0.35, 0.65, aptG.g); aptG.r = max(aptG.r, 0.6); gdFetch(gdg, gdj, dist, aptG, gd); if (vUV.x < -1.5) gdGrain(dist, conc, gd); else gdPave(wp, dist, gdg, gdj, conc, 0.0, aptG.g, nzA, nzB, nzC, rough, gd);
+  if (vUV.x < -1.5) {   // tyre tracks and stains: they lie on the paint too
+    bool blot = vUV.x < -2.5; if (blot) a *= gdDirt(1, vDash.xy, 0.0, vUV.y, gd, nzC, vec2(fUV)); else a *= gdDirt(0, vec2(vDash.x, lat * vDash.w), abs(lat), vUV.y, gd, nzC, fDash);
+    a = min(a, 0.80) * (1.0 - smoothstep(700.0, 1800.0, dist)); rough = blot ? 0.50 : 0.66;
+  } else
+#endif
+  {
   if (vDash.y > 0.0) {
     float period = vDash.y; float duty = vDash.z * period;
     float f = mod(vDash.x, period); float fw = fwidth(vDash.x) + 1e-4;
     a *= smoothstep(-fw, fw, f) * (1.0 - smoothstep(duty - fw, duty + fw, f));
-    a = mix(a, vCol.a * vA * vDash.z, smoothstep(0.35 * period, 1.0 * period, fw)); // far away the pattern averages out
+    a = mix(a, vCol.a * line * vDash.z, smoothstep(0.35 * period, 1.0 * period, fw)); // far away the pattern averages out
   }
   if (vUV.x >= 0.0) { float g = texture(uChars, vUV).a; float w = max(fwidth(g), 1e-3); a *= smoothstep(0.5 - w, 0.5 + w, g) * 0.6 + g * 0.4; }
+#ifdef SHA_GD
+  gdWear(alb, a, gd, nzC, nzF, dist);
+#endif
+  }
   // polygons and characters have no minimum width: fade them out before they alias
   a *= 1.0 - vPoly * smoothstep(350.0, 1100.0, dist);
   a *= 1.0 - smoothstep(2500.0, 6000.0, dist);
   if (a < 0.003) discard;
   vec3 N = vec3(0, 1, 0);
   float sh = getShadow(wp, N, dist) * cloudShadow(wp);
-  vec3 alb = vCol.rgb * (0.84 + 0.16 * texture(uNoise, wp.xz * 0.23).r);
+#ifdef SHA_GD
+  gd.n *= 0.7; vec3 col = gdLight(alb, V, dist, sh, rough, 1.0, conc, gd);
+#else
+  alb *= 0.84 + 0.16 * texture(uNoise, wp.xz * 0.23).r;
   vec3 col = shadePBR(alb, N, V, 0.62, 0.0, sh, 1.0, 0.6);
+#endif
   if (uNight > 0.001) {   // apron paint is lit by the same flood as the apron (js/shaders/ground.js shaApronFlood) [inf]
     // fix round 2: sampled in uniform control flow (the rect test multiplies), light map uniforms from the ground (N2)
     vec2 auv = (wp.xz - uAptRect.xy) / uAptRect.zw;
@@ -120,15 +170,18 @@ function nearestOnPolys(polys, p, maxD = 6) {
 
 // ------------------------------------------------------------------------------------------------ mesh builder
 // forked from sfo3d@e3218d6 js/live/markings.js class Ribbons (line / rect / mesh); polygons and character quads added
+const NOTAG = [-1, -1], COVER = (hw) => [-1, -1 - hw];
 class Layer {
   constructor(y) { this.y = y; this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.ext = []; this.idx = []; }
-  // polyline pts [[x,z],...]; offset: lateral offset (m, + = right of travel); hw: half width; dash: [period, duty] (m)
-  line(pts, hw, color, alpha = 1, offset = 0, dash = null, s0 = 0) {
+  // polyline pts [[x,z],...]; offset: lateral offset (m, + = right of travel); hw: half width; dash: [period, duty] (m); tag: what goes into aUV (DECAL_VS): COVER(half width of the paint over a black edge), [-2, seed] = tyre track
+  line(pts, hw, color, alpha = 1, offset = 0, dash = null, s0 = 0, tag = NOTAG) {
     if (!pts || pts.length < 2) return;
     const n = pts.length; const P = [], N = []; let s = s0; const S = [];
     for (let i = 0; i < n; i++) {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-      let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], q = pts[i];
+      let dx = b[0] - a[0], dz = b[1] - a[1]; const la = Math.hypot(q[0] - a[0], q[1] - a[1]), lb = Math.hypot(b[0] - q[0], b[1] - q[1]);
+      if (la > 1e-6 && lb > 1e-6) { const ex = (q[0] - a[0]) / la + (b[0] - q[0]) / lb, ez = (q[1] - a[1]) / la + (b[1] - q[1]) / lb; if (Math.hypot(ex, ez) > 0.1) { dx = ex; dz = ez; } }   // (a corner halves its angle whatever the lengths of its sides: else the line got up to twice as wide beside a sharp one)
+      const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       let nx = -dz, nz = dx;
       if (i > 0 && i < n - 1) {
         const d1 = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]];
@@ -140,7 +193,7 @@ class Layer {
     }
     const base = this.pos.length / 3; const period = dash ? dash[0] : 0, ratio = dash ? dash[1] / dash[0] : 0;
     for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
-      this.pos.push(P[i][0], this.y, P[i][1]); this.nrm.push(N[i][0], ratio, N[i][1]); this.uv.push(-1, -1);
+      this.pos.push(P[i][0], this.y, P[i][1]); this.nrm.push(N[i][0], ratio, N[i][1]); this.uv.push(tag[0], tag[1]);
       this.col.push(color[0], color[1], color[2], alpha); this.ext.push(hw, side, S[i], period);
     }
     for (let i = 0; i < n - 1; i++) { const a = base + i * 2; this.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
@@ -150,6 +203,10 @@ class Layer {
     const tri = earcut(flat, holes); const base = this.pos.length / 3;
     for (let i = 0; i < flat.length / 2; i++) { this.pos.push(flat[2 * i], this.y, flat[2 * i + 1]); this.nrm.push(0, 0, 0); this.uv.push(-1, -1); this.col.push(color[0], color[1], color[2], alpha); this.ext.push(0, 0, 0, 0); }
     for (const k of tri) this.idx.push(base + k);
+  }
+  blot(c, u, a, b, color, alpha, seed) {   // a stain with a ragged edge (DECAL_FS gdDirt): centre, unit direction, half length, half width
+    const base = this.pos.length / 3, r = rightOf(u); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { this.pos.push(c[0] + u[0] * a * x + r[0] * b * y, this.y, c[1] + u[1] * a * x + r[1] * b * y); this.nrm.push(0, 0, 0); this.uv.push(-3, seed); this.col.push(color[0], color[1], color[2], alpha); this.ext.push(0, 0, x, y); }
+    this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   quad(c, right, up, w, h, r, color, alpha = 1) {   // character quad: centre c, unit right / up (x, z), size, atlas rect r
     const base = this.pos.length / 3;
@@ -170,7 +227,7 @@ function merge(layers) {
     v += L.pos.length / 3;
   }
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]); x1 = Math.max(x1, pos[i]); z0 = Math.min(z0, pos[i + 2]); z1 = Math.max(z1, pos[i + 2]); }
-  return { mesh: new Mesh({ pos, nrm, uv, col, extra: ext, idx }), bbox: [x0, 0, z0, x1, 12, z1], verts: nv, tris: ni / 3 };
+  return { data: { pos, nrm, uv, col, extra: ext, idx }, mesh: new Mesh({ pos, nrm, uv, col, extra: ext, idx }), bbox: [x0, 0, z0, x1, 12, z1], verts: nv, tris: ni / 3 };
 }
 
 // ------------------------------------------------------------------------------------------------ character atlas
@@ -230,8 +287,9 @@ export function buildDecals(ctx, plan) {
   const A = ctx.airport, G = ctx.geo, TG = ctx.taxigraph || {}, ST = (ctx.stands && ctx.stands.stands) || [];
   const pavedAt = (ctx.ground && ctx.ground.pavedAt) || (() => 1);
   const y0 = ctx.groundY + 0.03;
-  const B = new Layer(y0), P = new Layer(y0 + 0.002), T = new Layer(y0 + 0.004);   // black, paint, characters
-  const chars = makeCharAtlas(String(val(S_.equipText)));
+  const B = new Layer(y0), P = new Layer(y0 + 0.002), T = new Layer(y0 + 0.004), D = new Layer(y0 + 0.006);   // black, paint, characters, dirt
+  const more = ctx.apronMod || null, detail = !!(ctx.ground && ctx.ground.close);   // js/live/caac_apron.js (not on the low tier); detail: the decals share the close-range pavement (js/shaders/ground_close.js)
+  const chars = makeCharAtlas(String(val(S_.equipText)) + (more ? String(val(CAAC.apron.chockText)) + String(val(CAAC.road.text)) : ''));
   const info = { src: 'inf: placement and presence of every decal inferred from OSM geometry + MH 5001-2021 rules; dimensions per js/live/caac_markings.js' };
   const lines = [...(A.taxiways || []), ...(A.taxilanes || [])].filter(t => t.pts && t.pts.length >= 2 && t.status !== 'construction');
   const byId = new Map(lines.map(t => [t.id, t]));
@@ -357,7 +415,7 @@ export function buildDecals(ctx, plan) {
   }
   for (const c of centrelines) {
     // black edges on light pavement (concrete aprons / taxiways), interrupted on the runways (6.2.8-2 and fig. 6.2.8-2 note)
-    for (const q of cutPoly(c.pts, (p) => !!onRunway(p, 0.5), 1.0)) B.line(q, clHalf + clBorder, BLK, 1);
+    for (const q of cutPoly(c.pts, (p) => !!onRunway(p, 0.5), 1.0)) B.line(q, clHalf + clBorder, BLK, 1, 0, null, 0, COVER(clHalf));
     P.line(c.pts, clHalf, YEL, 1);
   }
   info.centrelines = { lines: lines.length, pieces: centrelines.length, runwayLeadOns: leadOns, leadOnsDroppedInDisplacedPortion: leadOnsDropped,
@@ -407,7 +465,7 @@ export function buildDecals(ctx, plan) {
   // ---------------------------------------------------------------------------------------- taxiway edge lines
   const aprons = polyIndex((A.aprons || []).map(a => [a.ring, ...(a.holes || [])]));
   const twyPolys = ((A.surfaces || {}).taxiway) || []; const twyIdx = polyIndex(twyPolys.map(p => [p.ring, ...(p.holes || [])]));
-  const eW = val(T_.edgeLineW), eG = val(T_.edgeLineGap); let edgeM = 0;
+  const eW = val(T_.edgeLineW), eG = val(T_.edgeLineGap), edges = []; let edgeM = 0;
   for (const poly of twyPolys) for (const ring of [poly.ring, ...(poly.holes || [])]) {
     if (!ring || ring.length < 3) continue;
     const closed = [...ring, ring[0]];
@@ -430,6 +488,7 @@ export function buildDecals(ctx, plan) {
     for (const [s0, s1] of keep) {
       const q = subPoly(closed, c, s0, s1); if (!q || s1 - s0 < 2) continue;
       const sgn = interiorRight ? 1 : -1;   // + offset = right of travel = interior
+      edges.push({ pts: q, out: -sgn });
       P.line(q, eW / 2, YEL, 0.95, sgn * (eW / 2));
       P.line(q, eW / 2, YEL, 0.95, sgn * (eW * 1.5 + eG));
       edgeM += s1 - s0;
@@ -439,19 +498,26 @@ export function buildDecals(ctx, plan) {
   info.taxiwayEdgeLines_m = Math.round(edgeM);
 
   // ---------------------------------------------------------------------------------------- stands
-  const SI = buildStands(ctx, ST, B, P, T, chars);
+  const SI = buildStands(ctx, ST, B, P, T, chars, !!more);
   info.stands = SI;
+  // ---------------------------------------------------------------------------------------- what else lies on the pavement
+  if (more) {
+    const W = SI.placed, bb = W.map(w => w.bb), runwayAt = (p, m = 0) => !!onRunway(p, m), eq = SI.apron.equipment.map(e => e.ring), stands = (p) => eq.some(r => inRings([r], p[0], p[1])) || W.some((w, i) => p[0] > bb[i].x0 && p[0] < bb[i].x1 && p[1] > bb[i].z0 && p[1] < bb[i].z1 && inRings([w.poly], p[0], p[1]));
+    try { info.more = more.apronMore({ ctx, B, P, T, chars, W, edges, aprons: (A.aprons || []).map(a => a.ring), taxiway: (p) => inAny(twyIdx, p[0], p[1]) && !inAny(aprons, p[0], p[1]), runwayAt, stands, hatch, textQuads, bridges: ST.flatMap(s => s.bridges || []), equipment: SI.apron.equipment }); } catch (e) { console.error('[markings] apron details', e); }
+    if (detail) try { info.wear = more.apronWear(D, W, centrelines); } catch (e) { console.error('[markings] apron wear', e); }
+  }
 
-  const merged = merge([B, P, T]);
+  const merged = merge([B, P, T, D]);
   const items = []; const gu = (ctx.ground && ctx.ground.uniforms) || {};
   if (merged) items.push({ mesh: merged.mesh, prog: 'caacDecal', blend: 'alpha', bothPasses: true, noCull: true, sortKey: () => 1e12, bbox: merged.bbox, castShadow: false, polyOffset: [-2, -6], src: 'inf', layer: 'markings',
     uniforms: () => ({ uPxScale: 2 * Math.tan((ctx.R.curCam ? ctx.R.curCam.fov : 0.9) / 2) / (ctx.R.H || 720), uChars: chars.tex, uAptMap: gu.uAptMap, uAptRect: gu.uAptRect,
-      uApLight: gu.uApLight || gu.uAptMap, uApLightRect: gu.uApLightRect || [0, 0, 1, 1], uApLightOn: gu.uApLightOn || 0 }) });
-  ctx.R.addProgram('caacDecal', DECAL_VS, DECAL_FS);
+      uApLight: gu.uApLight || gu.uAptMap, uApLightRect: gu.uApLightRect || [0, 0, 1, 1], uApLightOn: gu.uApLightOn || 0,
+      ...(detail ? { uGdTex: gu.uGdTex, uGdRwA: gu.uGdRwA, uGdRwB: gu.uGdRwB, uGdNRw: gu.uGdNRw, uGdK: gu.uGdK, uGridDir: gu.uGridDir } : null) }) });
+  ctx.R.addProgram('caacDecal', DECAL_VS, DECAL_FS, detail ? { SHA_GD: 1 } : {});
   info.mesh = merged ? { verts: merged.verts, tris: merged.tris } : null; info.ms = Math.round(performance.now() - t0);
   // holds and named junctions for the signs
   const junctions = namedJunctions(TG);
-  return { items, info, holds: H, junctions, chars };
+  return { items, info, holds: H, junctions, chars, raw: ctx.keepRaw && merged ? merged.data : null };   // (raw: tools/airport/test_ground.mjs)
 }
 
 // ------------------------------------------------------------------------------------------------ stands and apron
@@ -464,7 +530,10 @@ function standEnvelope(s, refs) {
   const local = [[uBack, -(Sp / 2 + Bc)], [uTip, -(Sp / 2 + Bc)], [uRoot, -(f + Bc)], [E, -(f + Bc)], [E, f + Bc], [uRoot, f + Bc], [uTip, Sp / 2 + Bc], [uBack, Sp / 2 + Bc]];
   return { L, Sp, f, B: Bc, E, uRoot, uTip, uBack, local };
 }
-function buildStands(ctx, ST, B, P, T, chars) {
+/** what of a ring lies at least d to the side `sg` of the stand's axis (the red bridge area does not run under the stop line; photograph 16) */
+function besideAxis(ring, o, n, sg, d) { const f = (p) => dot(sub(p, o), n) * sg - d, out = []; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], a = f(p), b = f(q); if (a >= 0) out.push(p); if ((a >= 0) !== (b >= 0)) out.push(add(p, mul(sub(q, p), a / (a - b)))); }); return out; }
+const ringArea = (r) => Math.abs(r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+function buildStands(ctx, ST, B, P, T, chars, more = false) {
   const G = ctx.geo; const refs = (ctx.stands && ctx.stands.class_ref) || {};
   const info = { leadins: 0, stopLines: 0, numberPlates: 0, safetyLines: 0, hatchedOverlaps: 0, bridgeAreas: 0, equipmentAreas: 0, src: 'inf: envelopes from the class reference aircraft + table 4.13.5 clearances; lead-ins and stop nodes from OSM (obs)' };
   const apron = { equipment: [], bridge: [], envelopes: [] };   // exported (SHA.markings.apron()): world [x, z] rings, src inf
@@ -480,6 +549,7 @@ function buildStands(ctx, ST, B, P, T, chars) {
     const poly = env.local.map(toW);
     return { s, h, rn, env, toW, poly, bb: bboxOf(poly) };
   });
+  Object.defineProperty(info, 'placed', { value: W, enumerable: false });
   const placed = [];   // stand number plates placed so far ({c, r})
   const inEnv = (w, p) => p[0] >= w.bb.x0 && p[0] <= w.bb.x1 && p[1] >= w.bb.z0 && p[1] <= w.bb.z1 && inRings([w.poly], p[0], p[1]);
   const neighbours = (w) => W.filter(o => o !== w && len(sub(o.s.nose, w.s.nose)) < 160 && !(o.bb.x1 < w.bb.x0 || o.bb.x0 > w.bb.x1 || o.bb.z1 < w.bb.z0 || o.bb.z0 > w.bb.z1));
@@ -488,7 +558,7 @@ function buildStands(ctx, ST, B, P, T, chars) {
     // lead-in (OSM lead-in way, ending at the stop node) + alignment continued past the stop line (6.2.16-5 / -6)
     if (s.leadin && s.leadin.length >= 2) {
       const pts = [...s.leadin.map(p => p.slice()), add(s.nose, mul(w.h, val(S_.alignBeyondStop)))];
-      B.line(pts, lw + lb, BLK, 1); P.line(pts, lw, YEL, 1); info.leadins++;
+      B.line(pts, lw + lb, BLK, 1, 0, null, 0, COVER(lw)); P.line(pts, lw, YEL, 1); info.leadins++;
       // stand number plate (fig. 6.2.16-2 / -3): yellow pentagon, black 4 m characters, 1 m clear of the lead-in
       const c = cum(pts); const Lt = c[c.length - 1]; const sp = Math.min(val(S_.numAlong), Lt * 0.35);
       if (Lt > 25) {
@@ -507,7 +577,7 @@ function buildStands(ctx, ST, B, P, T, chars) {
       }
       // stop line at the stop node (the OSM stop node = the nose-wheel stop, MH 5001-2021 6.2.16-7; gates fix round 1)
       const sl = val(S_.stopLen) / 2; const a = add(s.nose, mul(w.rn, -sl)), b = add(s.nose, mul(w.rn, sl));
-      B.line([a, b], val(S_.stopW) / 2 + lb, BLK, 1); P.line([a, b], val(S_.stopW) / 2, YEL, 1); info.stopLines++;
+      B.line([a, b], val(S_.stopW) / 2 + lb, BLK, 1, 0, null, 0, COVER(val(S_.stopW) / 2)); P.line([a, b], val(S_.stopW) / 2, YEL, 1); info.stopLines++;
     }
     apron.envelopes.push({ stand: s.name, cls: s.cls, ring: w.poly });
     // stand safety line (6.2.18): red; dashed where it runs inside a neighbour's envelope (the overlap is hatched below)
@@ -523,10 +593,11 @@ function buildStands(ctx, ST, B, P, T, chars) {
       const ax = norm(sub(br.cab, br.rotunda)); const n = rightOf(ax); const hwb = val(S_.bridgeAreaHalfW); const Lb = len(sub(br.cab, br.rotunda)) + 2;
       const Q = (x, y) => add(br.rotunda, add(mul(ax, x), mul(n, y)));
       const ring = [Q(3, -hwb), Q(Lb, -hwb), Q(Lb, hwb), Q(3, hwb), Q(3, -hwb)];
-      P.line(ring, val(S_.bridgeOutlineW) / 2, RED, 1); apron.bridge.push({ stand: s.name, ring: ring.slice(0, 4) });
-      hatch(P, [ring.slice(0, 4)], [], ax, val(S_.bridgeHatchGap), val(S_.hatchW) / 2, RED);
+      const clear = besideAxis(ring.slice(0, 4), s.nose, w.rn, Math.sign(dot(sub(br.cab, s.nose), w.rn)) || 1, val(S_.stopLen) / 2 + 0.3); apron.bridge.push({ stand: s.name, ring: ring.slice(0, 4) }); if (clear.length < 3 || ringArea(clear) < 25) continue;
+      P.line([...clear, clear[0]], val(S_.bridgeOutlineW) / 2, RED, 1);
+      hatch(P, [clear], [], ax, val(S_.bridgeHatchGap), val(S_.hatchW) / 2, RED);
       const wc = Q(Lb * 0.62, 0); const circ = []; for (let k = 0; k <= 24; k++) { const a = k / 24 * 2 * Math.PI; circ.push(add(wc, [Math.cos(a) * 1.5, Math.sin(a) * 1.5])); }
-      P.line(circ, 0.06, RED, 1); info.bridgeAreas++;
+      if (dot(sub(wc, s.nose), w.rn) * dot(sub(br.cab, s.nose), w.rn) > 0) P.line(circ, 0.06, RED, 1); info.bridgeAreas++;
     }
     // equipment areas (6.2.20): white outline + "设备区" (white 黑体), beside the fuselage ahead of the wing, outside every
     // safety envelope, not on the bridge side [inf]
@@ -545,7 +616,7 @@ function buildStands(ctx, ST, B, P, T, chars) {
       P.line(ring, val(S_.equipW) / 2, WHT, 1); apron.equipment.push({ stand: s.name, side: sg, ring: ring.slice(0, 4) });
       const c = w.toW([(u0 + u1) / 2, sg * (v0 + wq / 2)]);
       const up = mul(w.h, -1);   // text against the parking direction (as 6.2.20-2 asks for the chock boxes) [inf]
-      textQuads(T, chars, String(val(S_.equipText)), c, rightOf(up), up, Math.min(1.6, wq * 0.3), WHT);
+      if (!(more && s.contact)) textQuads(T, chars, String(val(S_.equipText)), c, rightOf(up), up, Math.min(1.6, wq * 0.3), WHT);
       info.equipmentAreas++;
     }
   }

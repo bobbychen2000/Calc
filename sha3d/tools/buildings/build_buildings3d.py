@@ -24,13 +24,18 @@ Decisions (all [inf] unless a source is named):
     arm_n     x <= -1098, z < -150              north linear arm (221-225)        15 m
     arm_s     x <= -1098, z > 492               south linear arm (272-276)        15 m
   T1 (osm:way/93184730, `source=estimation`; photos 01-05, 02 = airside from RWY 18L/36R):
-    the airside concourse is a band along the west and north facades: front tier 0-12 m deep at 9 m (B3 photo ratio,
-    8.9 m), rear tier 12-32 m deep at 13 m (photo 02, same scale: upper set-back tier, 40 px -> 13 m);
+    the airside concourse is a band along the west and north facades: front tier 0-12 m deep at 10.5 m (photo 02 read again
+    with the camera's roll of 0.4 deg taken out, tools/buildings/photo02.py: 9.8-10.8 m along the whole front; B3 had 8.9,
+    7.3-10.8), rear tier 12-32 m deep at 13 m (photo 02, same scale: upper set-back tier, 40 px -> 13 m);
     the rest of the outline: x > 553 and z < 140 = landside block with louvre bands (photos 01/03) 24 m; x <= 553 = airside core
     15 m; a 30 m square yard around the east tower node (the tower rises from the ground behind the concourse, photo 02);
     (slivers narrower than 8 m are dropped from these two);
-    T1 central hall = osm:way/590426959 (its west face is where B3 placed the hall front, x ~ 560, z ~ 240): 26 m
-    (B3 photo ratio 26.4, 23.0-30.1), glazed clerestory + louvre bands (photos 01-03).
+    T1 central hall: what photo 02 shows of it stands on the core, not on osm:way/590426959 as taken until 2026-12-23: a
+    flat-topped hall with a light, translucent glass front (z 200-284) under a white fascia with the red letters, 25-26 m
+    (B3 photo ratio 26.4), between two wedges whose roofs rise away from the runway (18-19 m at the west end, 27 m at the
+    east end). Places and heights: tools/buildings/photo02.py (T1_HALL, T1_TOP below), +-3 m [inf];
+    osm:way/590426959 inside the road loop = the dark glass building behind it (bearing 91.0-97.4 deg from the camera of
+    photo 02, about 36 m; its southern part is hidden by the hall, so it is lower than that: 22 m) [inf].
   East control tower (osm:node/3342630333): height 44.5 m (AIP (mirror) obstacle elevation 47 m - ground 2.5 m); form
     from photo 02 (1920 px, 0.356 m/px at the tower, B3 scale): square shaft 7.7 m with a dark vertical slot, inverted
     frustum head from 29.5 m to 39.8 m (7.7 -> 15.8 m) with two rows of small windows, cab glazing 39.8-43.0 m leaning
@@ -67,7 +72,23 @@ OUT_JSON = os.path.join(ROOT, 'data/sha_buildings3d.json')
 OUT_JS = os.path.join(ROOT, 'data/sha_buildings3d.js')
 R2 = lambda v: round(float(v), 2)  # noqa: E731
 
-T1_ID, T2_ID, T1_HALL_ID = 'osm:way/93184730', 'osm:relation/21913345', 'osm:way/590426959'
+T1_ID, T2_ID, T1_LOOP_ID = 'osm:way/93184730', 'osm:relation/21913345', 'osm:way/590426959'
+# what stands on the roof of T1, read off photo 02 (tools/buildings/photo02.py): [x, z] corners (north-west one first, then
+# south along the front), base and top in m above the ground, facade style. Positions along the front +-3 m; the depth behind
+# the front (x) is judged from what hides what [all inf]
+T1_HALL = {'glass': [[530.0, 200.5], [533.9, 283.5], [556.0, 282.5], [552.1, 199.5]], 'y': [13.0, 23.0, 26.0],
+           'sheds': [{'ring': [[505.0, 170.0], [505.6, 181.4], [552.0, 210.7], [552.0, 200.9]], 'top': [18.4, 18.4, 26.8, 26.8]},
+                     {'ring': [[507.5, 294.0], [508.2, 308.0], [554.0, 304.0], [553.3, 288.0]], 'top': [19.2, 19.2, 27.0, 27.0]}],
+           'letters': {'z': [233.0, 244.8, 254.6, 273.0], 'x': 528.9, 'y': [24.3, 29.5, 27.0]}}
+T1_TOP = [
+    ('t1_top_a', 't1_box', [[471.5, 14.0], [472.7, 39.0], [486.7, 38.3], [485.5, 13.3]], 10.0, 15.4, 'a white upper storey with a band of windows, px 280-334'),
+    ('t1_top_b', 't1_block', [[523.0, 101.0], [524.1, 124.5], [546.1, 123.5], [545.0, 100.0]], 0.0, 21.5, 'a white block with four rows of windows beside the tower, px 461-505'),
+    ('t1_top_c', 't1_block', [[526.0, 104.0], [526.5, 116.0], [542.5, 115.3], [542.0, 103.3]], 21.5, 24.6, 'its upper floor'),
+    ('t1_top_d', 't1_banded', [[538.0, 151.5], [539.1, 174.0], [552.0, 173.4], [550.9, 150.9]], 13.0, 25.0, 'a block with white and grey bands, px 549-582'),
+    ('t1_top_e', 't1_long', [[482.0, 312.0], [486.2, 402.0], [498.2, 401.4], [494.0, 311.4]], 10.0, 16.0, 'a long storey with a band of windows, px 842-993'),
+    ('t1_top_f', 't1_box2', [[478.5, 403.0], [479.4, 422.0], [492.4, 421.4], [491.5, 402.4]], 10.0, 17.9, 'a white box with a slot, px 1006-1040'),
+]
+T1_SLOPE = ('t1_top_g', [[536.0, 133.0], [536.9, 151.0], [551.9, 150.3], [551.0, 132.3]], [18.4, 25.8, 25.8, 18.4], 'a block with a sloping light roof, px 520-549')
 TOWER_SW = ['osm:way/1576039982', 'osm:way/1576039987']
 HANGARS = {   # id: (name, B3 key / rule, roof form, bays)
     'osm:way/327613444': ('China Eastern hangar', 'barrel', 1),
@@ -81,11 +102,19 @@ STYLE_BY_ID = {
     'osm:way/1443258835': ('t1_annex', None, 'east-area VVIP terminal at the south end of the T1 concourse: white, dark apron level, window '
                            'row (photo 02, right edge) [inf]'),
     'osm:relation/21913196': ('office', None, 'China Eastern office block [inf]'),
-    'osm:way/71898265': ('parking', None, 'T2 multi-storey car park (OSM ref 6)'),
-    'osm:way/101936681': ('parking', None, 'T2 multi-storey car park (OSM ref 7)'),
+    'osm:way/71898265': ('parking', 10.0, 'T2 multi-storey car park (OSM ref 6): the departure road of the map (bridge, layer 2, drawn 11 m high) runs over it, so it is lower than the 18 m rule [inf]'),
+    'osm:way/101936681': ('parking', 10.0, 'T2 multi-storey car park (OSM ref 7): as ref 6 [inf]'),
     'osm:way/449054625': ('station', None, 'T2 suburban-rail / metro station building (Hongqiao hub, east part)'),
     'osm:way/1576050065': ('hotel', None, 'hotel (Traders) by T2'),
 }
+# canopies before the doors on the land side: centre line (wings) or wall line (struts: they reach out to the left of from -> to), roof height, height of the road or
+# ground they stand on (the departure roads are drawn 11 m high), reach to one side. That they exist and their kind: photos 01, 03, 05 (T1), 07, 11 (T2); places and sizes [inf]
+CANOPIES = [
+    {'at': 'T2 departures, north side', 'kind': 'wings', 'from': [-1470.0, 91.0], 'to': [-1342.0, 84.5], 'y': 17.0, 'y0': 11.0, 'w': 8.5, 'src': 'inf'},
+    {'at': 'T2 departures, south side', 'kind': 'wings', 'from': [-1455.0, 268.5], 'to': [-1332.0, 262.5], 'y': 17.0, 'y0': 11.0, 'w': 8.5, 'src': 'inf'},
+    {'at': 'T1 departures', 'kind': 'struts', 'from': [560.0, 284.0], 'to': [554.0, 158.0], 'y': 17.0, 'y0': 11.0, 'w': 14.0, 'src': 'inf'},
+    {'at': 'T1 arrivals', 'kind': 'struts', 'from': [566.0, 132.5], 'to': [671.0, 127.6], 'y': 8.0, 'y0': 0.0, 'w': 9.0, 'src': 'inf'},
+]
 HUB_CONTEXT = {   # context buildings of the Hongqiao transport hub, drawn here (low detail)
     'osm:way/70364443': ('station', 'Shanghai Hongqiao railway station main building'),
     'osm:way/558909171': ('canopy', 'Hongqiao railway station platform canopies (south)'),
@@ -475,23 +504,33 @@ def main():
     opening = lambda g: g.buffer(-4, join_style=2).buffer(4, join_style=2).intersection(g)   # noqa: E731  drops slivers < 8 m
     land = opening(rest.intersection(north))
     core = opening(rest.difference(north))
-    parts.append(part('t1_conc_front', T1_ID, 'T1 airside concourse (front tier)', front, 9.0, 't1_concourse', 'inf',
-                      'B3 photo ratio (photo 02): airside concourse roof 8.9 m (7.3-10.8)'))
+    parts.append(part('t1_conc_front', T1_ID, 'T1 airside concourse (front tier)', front, 10.5, 't1_concourse', 'inf',
+                      'photo 02 with the roll taken out: 9.8-10.8 m (B3 photo ratio 8.9, 7.3-10.8)'))
     parts.append(part('t1_conc_rear', T1_ID, 'T1 airside concourse (rear tier)', rear, 13.0, 't1_concourse_rear', 'inf',
                       'photo 02 at the B3 scale: set-back upper tier 40 px -> 13 m [inf]'))
     parts.append(part('t1_core', T1_ID, 'T1 airside core', core, 15.0, 't1_core', 'inf', 'rule [inf] (not measured)'))
     parts.append(part('t1_land', T1_ID, 'T1 landside block', land, 24.0, 't1_louvre', 'inf',
                       'rule [inf]; louvre-band facade and glazed clerestory from photos 01 / 03 / 05'))
-    claims.append(T1_HALL_ID)
-    parts.append(part('t1_hall', T1_HALL_ID, 'T1 central hall', poly_of(B[T1_HALL_ID]), 26.0, 't1_hall', 'inf',
-                      'B3 photo ratio (photo 02): central hall roof 26.4 m (23.0-30.1); identification of this OSM way as the hall: '
-                      'its west face is where B3 placed the hall front (x ~ 560, z ~ 240) [inf]',
-                      # fix round 1 (review L2): photo 02 shows a raised white roof volume over the hall (it carries the red
-                      # "上海 SHANGHAI" letters): flat crest, ends sloping down to north and south. Drawn as an arch across the
-                      # N-S length (dir = world z): y(s) = rise * (1 - |s|^exp), s = -1..1; the crest stays at the B3 height
-                      # (h + roof slab), the eaves are rise lower [inf: rise, exponent and orientation read from photo 02]
-                      {'roof_form': {'kind': 'arch', 'rise': 7.0, 'exp': 4.0, 'dir': [0.0, 1.0], 'src': 'inf',
-                                     'note': 'photo 02: raised white roof volume, flat crest, sloping N / S ends; crest = B3 height'}}))
+    claims.append(T1_LOOP_ID)
+    own = lambda ring: Polygon(ring)   # noqa: E731
+    H1 = T1_HALL
+    parts.append(part('t1_hall', T1_ID, 'T1 central hall', unary_union([own(H1['glass'])] + [own(q['ring']) for q in H1['sheds']]), H1['y'][2], 't1_hall', 'inf',
+                      'photo 02 (B3 photo ratio 26.4 m, 23.0-30.1; tools/buildings/photo02.py 25-27 m)',
+                      {'geom_src': 'photo 02: bearings from the runway, depth assumed (inf)',
+                       'roof_form': {'kind': 'hall', **H1, 'src': 'inf',
+                                     'note': 'photo 02: flat top, light glass front under a white fascia with red letters, a wedge with a sloping roof at each end'}}))
+    for pid, st, ring, y0, y1, note in T1_TOP:
+        parts.append(part(pid, T1_ID, 'T1 roof: ' + pid[-1], own(ring), y1, st, 'inf', 'photo 02: ' + note + ' [inf]', {'y0': y0, 'geom_src': 'photo 02: bearings, depth assumed (inf)'}))
+    pid, ring, tops, note = T1_SLOPE
+    parts.append(part(pid, T1_ID, 'T1 roof: g', own(ring), max(tops), 't1_slope', 'inf', 'photo 02: ' + note + ' [inf]', {'y0': 0.0, 'geom_src': 'photo 02: bearings, depth assumed (inf)',
+                 'roof_form': {'kind': 'slope', 'ring': ring, 'top': tops, 'src': 'inf'}}))
+    loop = poly_of(B[T1_LOOP_ID])
+    parts.append(part('t1_loop_n', T1_LOOP_ID, 'building in the road loop of T1, north part', loop.intersection(box(0, 0, 2000, 212)), 36.0, 't1_dark', 'inf',
+                      'photo 02: bearing 91.0-97.4 deg, 35-38 m; which building of the map it is follows from the bearing [inf]', {'geom_src': 'OSM outline (obs) split by a modelling zone (inf)'}))
+    parts.append(part('t1_loop_s', T1_LOOP_ID, 'building in the road loop of T1, south part', loop.intersection(box(0, 212, 2000, 2000)), 22.0, 't1_dark', 'inf',
+                      'hidden behind the hall in photo 02, so below 28 m; 22 m assumed [inf]', {'geom_src': 'OSM outline (obs) split by a modelling zone (inf)'}))
+    # where the jet bridges meet T1: white boxes with a dark window stand out of the front there (photo 02)
+    heads = [[R2(b['attach'][0]), R2(b['attach'][1])] for st in S['stands'] for b in st.get('bridges') or [] if b['attach'][0] > 0]
     checks['t1_area_split_vs_outline'] = [R2(front.area + rear.area + core.area + land.area + yard.intersection(t1).area), R2(t1.area)]
     checks['t1_tower_in_yard'] = bool(yard.contains(Point(tw['x'], tw['z'])))
 
@@ -572,7 +611,7 @@ def main():
     # ------------------------------------------------------------------------------------------------ roof overhangs [inf]
     # roof slab beyond the walls: T2 main hall (deep flat roof edge, photos 07 / 08 / 11), T1 halls (photos 01 / 03 / 05),
     # the railway station; mitred buffer of the part outline
-    OVER = {'t2_hall': 6.0, 't1_hall': 3.0, 't1_louvre': 3.0, 'station': 6.0}
+    OVER = {'t2_hall': 6.0, 't1_louvre': 3.0, 't1_dark': 1.2, 'station': 6.0}
     for p in parts:
         d = OVER.get(p['style'])
         if not d:
@@ -617,7 +656,7 @@ def main():
         'note': 'all heights inf (B3: measurements or rules); every split zone, depth, roof form and facade style is a modelling '
                 'parameter [inf]; the OSM outline (the airside facade) is not moved',
         'parts': parts, 'towers': towers, 'hangars': hangars, 'claims': claims, 'checks': checks,
-        'airside_fill': fill, 'stand_head_fill': head,
+        't1_heads': heads, 'canopies': CANOPIES, 'airside_fill': fill, 'stand_head_fill': head,
         'counts': {'parts': len(parts), 'towers': len(towers), 'hangars': len(hangars), 'claims': len(claims), 'airside_fill_rings': len(fill['polys']),
                    'stand_head_fill_rings': len(head['polys'])},
     }

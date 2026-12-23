@@ -7,7 +7,7 @@ import { tipDeviceData, TIP_MARKS } from '../aircraft/model.js';
 import { Aircraft, linearLivery } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
 import { getModel, getLiveryTexture, sharpLivery, retryLater, SHARP, registrationTexture, rotorOf, liftOf, skinOf, skinOn } from './models.js';
-import { RIG, STILL, rigGeom, rigPose, gearCycle, DETAIL } from '../aircraft/rig.js';
+import { RIG, STILL, rigGeom, rigPose, gearCycle, DETAIL, engineOf } from '../aircraft/rig.js';
 import { resolveLivery, isFreighter } from './lookup.js';
 import { liveryTextureFor, neutralTextureFor, liverySteps, brandIsCargo, LIVERY_BRANDS, liveryFrame } from '../aircraft/liveries.js';
 import { TYPE_MODELS, MODEL_BASE, TYPE_MODEL, stretchFor, seatType, typeForIcao, BIZ_LEN } from '../aircraft/fit.js';
@@ -59,9 +59,9 @@ export class LiveAircraft extends Aircraft {
   // brand livery texture for the loaded model (fetched once per brand x model x type group, shared)
   updateLiveryTexture() {
     const M = this.model; if (!M || !M.draws.some(d => d.atlas)) return;
-    const L = this.liv, R = liverySteps();
+    const L = this.liv, R = liverySteps(), K = M.layout || this.modelKey;   // (K: the layout of the texture)
     // the brand's bake for this type, else the neutral skin of this type (its own cabin windows; brand colours by zone)
-    const find = (res) => (L && L.brand ? liveryTextureFor(L.brand, this.modelKey, this.type, res) : null) || neutralTextureFor(this.modelKey, this.type, res);
+    const find = (res) => (L && L.brand ? liveryTextureFor(L.brand, K, this.type, res) : null) || neutralTextureFor(K, this.type, res);
     const f = find(R.far);
     const key = f ? f.url : null;
     const again = key === this._livTexKey; if (again && !this.liveryDue()) return;     // (again: the load failed; the aircraft keeps its look until the texture is there)
@@ -70,8 +70,8 @@ export class LiveAircraft extends Aircraft {
     // the model's own atlas carries the cabin windows of the model's own type: on a type with other fuselage plugs or
     // another window row (737-700 / -900 / MAX on the 737-800 model, 787-9 / -10, A321neo, ...) it would show that row
     // squeezed or stretched by the plugs, so such an aircraft is drawn as the procedural airframe until its texture is in
-    this._ownAtlasWrong = !!neutralTextureFor(this.modelKey, this.type);
-    this._frame = liveryFrame(f ? f.key : null, this.modelKey);
+    this._ownAtlasWrong = !!neutralTextureFor(K, this.type);
+    this._frame = liveryFrame(f ? f.key : null, K);
     if (!f) return;
     getLiveryTexture(f.url).then(t => { if (this._livTexKey === key) { this.livTex = t; this._livFailed = false; this._items = null; } })
       .catch(() => { if (this._livTexKey === key) { this._livFailed = true; this._livRetry = retryLater(); this._items = null; } });
@@ -104,7 +104,7 @@ export class LiveAircraft extends Aircraft {
   // device with the real model; gear: the procedural gear struts under a gear-less real model. Updates the livery texture
   // request within lodDist, as items() always did.
   lodState(camPos) {
-    this._skinWait = this._liftWait = false;           // (sharpenLivery and liftShow ask again)
+    this._skinWait = this._liftWait = false; this._cp = camPos;         // (_cp: for js/live/flightdeck.js; sharpenLivery and liftShow ask again)
     const d = camPos ? Math.hypot(camPos[0] - this.pos[0], camPos[1] - this.pos[1], camPos[2] - this.pos[2]) : 0;
     const shadow = d < this.shadowDist, M = this.model;
     if (!this.visible || d > this.farDist) return { d, draw: 'none', shadow, tip: false, gear: false };
@@ -130,15 +130,18 @@ export class LiveAircraft extends Aircraft {
     this._plc = P; this._plcModel = this.model; this._plcFit = T.fit;
     return P;
   }
+  /** its engine (js/aircraft/rig.js engineOf): by type and airline; on phones (the low tier) null: every aircraft of a model shares one fan, as before */
+  engine() { if (SHARP.budget < 100e6) return null; const L = this.liv, k = (L && L.airline) || ''; if (this._engK !== k) { this._engK = k; this._eng = engineOf(this.icao, k); } return this._eng; }
   /** the state of the moving parts for an aircraft d metres from the camera; small on the screen: they stay as modelled */
   rigStep(d) {
     const R = this.model && this.model.rig, k = SHARP.pxm / Math.max(1, d); this.rigOn = !!R && RIG.on && 1.5 * k >= RIG.partPx; this.rotorOn = this.rigOn && !!RIG.rotor && 1.3 * k >= RIG.rotorPx && R.wheels.length + R.fans.length > 0;
     // close-up detail (js/aircraft/detail_77w.js): the second range of triangles of every draw, and the same for the shadows; a little hysteresis, so that nothing flickers at the limit
     const near = !!(this.rotorOn && this.model.detail && DETAIL.on && (this.selected || k >= DETAIL.px * (this.detailOn ? 0.85 : 1))); if (near !== !!this.detailOn) { this.detailOn = near; this._items = null; } if (this.model && this.model.detail) this.model.all = near ? this.model.allNear : this.model.allFar;
+    if (RIG.deck) RIG.deck.step(this);   // (the flight deck behind clear glass: js/live/flightdeck.js)
     if (!this.rigOn) { this.liftShow(false); this.rigState = STILL; this.lift = 0; return 0; }
     if (this._rigFor !== this.model) { this._rigFor = this.model; this._rigG = rigGeom(R, this.placement(), this.type); }
     let s = this.motion ? this.motion(this._rigG) : { ...STILL, flaps: this.flaps, spoilers: this.spoilers, gear: this.gear, ...this.rigIn }; const o = typeof RIG.override === 'function' ? RIG.override(s, this) : RIG.override; if (o) s = { ...s, ...o };
-    this.liftShow(s.flaps > 0.0005 || s.spoilers > 0.0005); this.rigState = s; this.lift = s.lift || 0; return s.n1.reduce((a, x, i) => a + x * (3.1 + i) + (s.fanA[i] || 0) * (5.3 + i), 0) + s.wheelA * 7.7 + s.wheelW * 0.013 + s.noseA * 1.9 + s.noseW * 0.017 + s.flaps * 11 + s.spoilers * 13 + s.steer * 17 + s.tilt * 19 + s.oleo * 23 + s.noseOleo * 29 + s.elev * 31 + s.rud * 37 + s.ail * 41 + (s.load ?? 0) * 43 + (s.noseLoad ?? 0) * 47 + RIG.exposure();   // (changes when anything does)
+    this.liftShow(s.flaps > 0.0005 || s.spoilers > 0.0005); this.rigState = s; this.lift = s.lift || 0; return s.n1.reduce((a, x, i) => a + x * (3.1 + i) + (s.fanA[i] || 0) * (5.3 + i), 0) + s.wheelA * 7.7 + s.wheelW * 0.013 + s.noseA * 1.9 + s.noseW * 0.017 + s.flaps * 11 + s.spoilers * 13 + s.steer * 17 + s.tilt * 19 + s.oleo * 23 + s.noseOleo * 29 + s.elev * 31 + s.rud * 37 + s.ail * 41 + (s.load ?? 0) * 43 + (s.noseLoad ?? 0) * 47 + (s.rev ?? 0) * 53 + RIG.exposure();   // (changes when anything does)
   }
   /** the mesh with the cut wing (js/live/models.js liftOf) while flaps or spoilers are out: with all of them in, it looks as the model itself, which has half the triangles */
   liftShow(out) {
@@ -155,13 +158,14 @@ export class LiveAircraft extends Aircraft {
     U.uFus = [d.R, d.Rz, d.tailX, d.L];
     const cockX = Math.max(2.5, (T.win && T.win[0] ? T.win[0].x0 - 0.45 : 0.12 * T.L)) / s;
     U.uFusB = [d.crown, d.belly, cockX, this.cabin]; U.uOpenPit = OPEN_PIT.has(this.model.key) ? 1 : 0;
-    U.uLights = (this.lightsOn.landing || this.lightsOn.taxi) ? 1 : 0; U.uGearUp = this.gear <= 0.001 ? (this.model.rig && this.model.rig.wells ? 2 : 1) : 0; U.uSel = this.selected;
+    { const g = this.model.logo, on = g && this.lightsOn.logo ? 1 : 0; U.uLogo = g ? [...g.p, on] : [0, 0, 0, 0]; U.uLogoA = g ? g.aim : [0, 0]; }   // (lamps on the tailplane: js/env/aircraft_lights.js LOGO)
+    U.uLights = [this.lightsOn.landing ? 1 : 0, this.lightsOn.landing || this.lightsOn.taxi ? 1 : 0]; U.uGearUp = this.gear <= 0.001 ? (this.model.rig && this.model.rig.wells ? 2 : 1) : 0; U.uSel = this.selected;
     // own-gear retraction (js/live/models.js gearRig): swing of the legs and opening of the belly doors by js/aircraft/rig.js
     // gearCycle, eased like a hydraulic actuator's start / stop; the pivots of the legs in model units
     const gr = this.model.gearRig, gc = gearCycle(gr ? this.gear : 1);
     U.uGearT = gc.leg; U.uGearDoor = gc.door; U.uGearRig = gr ? gr.slice(0, 4) : [0, 0, 0, 0]; U.uGearB = gr ? gr.slice(4, 8) : [0, 0, 0, 0];
     U.uRigOn = this.rigOn ? 1 : 0; if (this.detailOn) U.uGearUp = 0;   // (the detail has bays with doors: the folded legs lie in them, and the door on the leg closes the wing)
-    if (this.rigOn) { const R = this.model.rig; rigPose(R, this.rigState, { gt: U.uGearT, gearRig: gr, up: this.gear <= 0.001, rotor: this.rotorOn, scale: this._rigG.s, rpm: this._rigG.rpm }, this._rigU); U.uPart = this._rigU.part; U.uFlex = R.flex; }
+    if (this.rigOn) { const R = this.model.rig; rigPose(R, this.rigState, { gt: U.uGearT, gearRig: gr, up: this.gear <= 0.001, rotor: this.rotorOn, scale: this._rigG.s, rpm: this._rigG.rpm, blades: this.engine() ? this.engine().blades : 0 }, this._rigU); U.uPart = this._rigU.part; U.uFlex = R.flex; }
     return U;
   }
   // freighter (lookup.js isFreighter): cargo brand, all-cargo operator, cargo-only type of the operator, or the database
@@ -203,7 +207,7 @@ export class LiveAircraft extends Aircraft {
       const P = this.placement(); const X = (p, dx = 0, dy = 0, dz = 0) => p ? m4.xform(P, [p[0] + dx, p[1] + dy, p[2] + dz]) : null;
       const base = this.M.A.lights; const s = this.T.L / this.model.dims.L;
       this._lt = { ...base, navL: X(A.navL, -0.15 / s, 0, -0.1 / s), navR: X(A.navR, -0.15 / s, 0, 0.1 / s), strobeL: X(A.navL, -0.6 / s, 0, 0), strobeR: X(A.navR, -0.6 / s, 0, 0),
-        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop, 0, 0.12 / s) || base.beaconTop, beaconBot: X(A.beaconBot, 0, -0.12 / s) || base.beaconBot }; const D = this.model.detail && this.model.rig.lamps; if (D) Object.assign(this._lt, { beaconTop: X(D.beaconTop), beaconBot: X(D.beaconBot), landR: X(D.land), landL: X([D.land[0], D.land[1], -D.land[2]]), taxi: X(D.taxi) });   // (where the lamps of the detail are)
+        tail: X(A.tail, -0.15 / s) || base.tail, beaconTop: X(A.beaconTop) || base.beaconTop, beaconBot: X(A.beaconBot) || base.beaconBot }; const D = this.model.detail && this.model.rig.lamps; if (D) Object.assign(this._lt, { beaconTop: X(D.beaconTop), beaconBot: X(D.beaconBot), landR: X(D.land), landL: X([D.land[0], D.land[1], -D.land[2]]), taxi: X(D.taxi) });   // (where the lamps of the detail are)
       this._ltModel = this.model;
     }
     const saved = this.M.A.lights; this.M.A.lights = this._lt;
@@ -237,7 +241,7 @@ export class LiveAircraft extends Aircraft {
     const prevModel = this.prev.real || model; this.nextPrev.real = model;
     if (!this._items) {
       this._U = {};
-      this._items = (this.liftOn ? M.lifted : M).draws.map(dr => ({ mesh: this.detailOn ? dr.near : dr.sub, prog: 'acr', noCull: true,
+      this._items = (this.liftOn ? M.lifted : M).draws.map(dr => ({ mesh: this.deckOn ? dr.pit : this.detailOn ? dr.near : dr.sub, prog: 'acr', noCull: true,
         uniforms: Object.assign(Object.create(this._U), dr.U, dr.atlas && (this._livSharp || this.livTex) ? { uAlbedo: this._livSharp || this.livTex, uLivTex: this._livNeutral ? 0 : 1 } : null) }));
     }
     this.realUniforms(this._U); skinOn(this, this._U);
@@ -245,10 +249,11 @@ export class LiveAircraft extends Aircraft {
     for (const it of this._items) { it.model = model; it.prevModel = prevModel; it.bbox = bbox; it.castShadow = shadow; out.push(it); }
     // the turning wheels and fans (one draw; js/aircraft/detail_rotor.js ROTOR_VS)
     if (this.rotorOn) {
-      const Q = rotorOf(M), P = this._rigU; if (!this._rotU) this._rotU = { uFanMap: Q.map, uGroup: P.group, uSpin: P.spin, uDirt: this.dirt, ...RIG.flood };
+      const Q = rotorOf(M, this.engine()), P = this._rigU; if (!this._rotU || this._rotU.uFanMap !== Q.map) this._rotU = { uFanMap: Q.map, uGroup: P.group, uSpin: P.spin, uDirt: this.dirt, ...RIG.flood };
       const near = this.detailOn && Q.fan; out.push({ mesh: near ? Q.wheels : Q.mesh, prog: 'rotor', model, prevModel, uniforms: this._rotU, bbox, castShadow: shadow, noCull: true });
       if (near) out.push({ mesh: Q.fan, prog: 'fan', model, prevModel, uniforms: this._fanU ||= { uFanForm: Q.form, uGroup: P.group, uSpin: P.spin, ...RIG.flood }, bbox, castShadow: shadow, noCull: true });
     }
+    if (this.deckOn) RIG.deck.items(this, out, model, prevModel, shadow);
     // procedural wing-tip device (sharklets, fences, the C919's raised tip, 737 MAX split tips) at the model's own wing tip
     if (S.tip) {
       const tk = this.tipKind(), fine = SHARP.budget >= 200e6, tc = linearLivery(this.liv).tip, mark = TIP_MARKS[this.liv && this.liv.brand] || null, k = tk + (fine ? '+' : '') + (tc ? tc.join() : '') + (mark ? this.liv.brand : ''), tips = M._tips || (M._tips = new Map());   // (one mesh per device and colour; without a colour of its own it takes the fin's)

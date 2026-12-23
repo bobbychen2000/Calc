@@ -24,9 +24,11 @@ movements of the five days; `tools/liveries/`, `data/liveries/`, `jobs/liveries.
   settings `SHA.moving`, `SHA.smoke`. Ground seen from close by: `js/world/ground_close.js`, `js/shaders/ground_close.js` (`?close=0`).
 - Aircraft from close by (high and ultra tiers): `js/aircraft/detail_*.js` (engine, gear, wing, small parts of the 777; `SHA.moving.detail`), the GE90 fan `js/aircraft/{fan_ge90,detail_fan}.js`, the paint skin `js/live/skin.js` +
   `tools/liveries/skin.py` (`docs/phase4/skin.md`, `node tools/liveries/test_skin.mjs`), cut flaps, slats and spoilers `js/aircraft/highlift*.js` with `data/highlift/*.bin` (`docs/phase4/wings.md`). After a change of `highlift*.js`, of
-  `repairNormals` in `js/live/models.js` or of a model file: `node tools/aircraft/build_highlift.mjs`. Tests: `node tools/aircraft/{test_rig,test_flaps,test_tips,test_wing_stretch,test_skin_shape,check_glsl}.mjs`.
-- The apron from close by: `js/world/gse_*.js` (vehicles, tug, bridges, crew; `?gse=0`); houses, trees and cars round the airport: `js/live/surroundings.js` (order 45, `?sur=0`), `data/sha_surroundings.json`, `docs/phase5/surroundings.md`,
-  `node tools/terrain/test_surroundings.mjs`. Light: `js/atmosphere.js`, `docs/phase5/light.md`, `node tools/light/fit_sky.mjs --check`, `SHA.light.haze`.
+  `repairNormals` in `js/live/models.js` or of a model file: `node tools/aircraft/build_highlift.mjs`. Tests: `node tools/aircraft/{test_rig,test_body,test_flaps,test_tips,test_wing_stretch,test_skin_shape,check_glsl}.mjs`.
+- The other airliners (`docs/phase4/neighbours.md`): newer model files of our own `data/models/*-r2.sfom` for the high and ultra tiers (`NEWER` in `js/live/models.js`; phones and the copy for Claude keep those of sfo3d), the 787's liveries in
+  both texture layouts (`b788@..`, `b788-r2@..`), fan blades by engine and airline (`ENGINE_OF` in `js/aircraft/rig.js`), beacons on the skin. Test: `node tools/aircraft/test_neighbours.mjs`.
+- The apron from close by: `js/world/gse_*.js` (vehicles, tug, bridges, crew; `?gse=0`; `docs/phase2/gates.md`, `node tools/gates/test_apron.mjs`); houses, trees and cars round the airport: `js/live/surroundings.js` (order 45, `?sur=0`), `data/sha_surroundings.json`, `docs/phase5/surroundings.md`,
+  `node tools/terrain/test_surroundings.mjs`; red obstruction lights `js/live/obstruction_lights.js`; the terminals (T1 after photo 02: `tools/buildings/photo02.py`) `docs/phase2/buildings.md`, last section, `node tools/buildings/test_buildings3d.mjs`. Light: `js/atmosphere.js`, `docs/phase5/light.md`, `node tools/light/fit_sky.mjs --check`, `SHA.light.haze`.
 - **Every open item is in `docs/OPEN_ITEMS.md`** (owner's order of 2026-12-23: looked through every hour of work, and before a version is published).
 - Films: `tools/film/README.md` (shot list, recorder, music, titles, assembly). `js/film/**` is loaded only by the recorder.
 - URL options: `traffic=0`, `day=YYYY-MM-DD`, `sim=<ISO>`, `speed=0|1|10|60`, `identity=0`. In the page: `SHA.traffic`, `SHA.sim`.
@@ -88,7 +90,7 @@ candidates by the head size they show in the "Fly to stand" cameras; a stale `da
   filtered and never drawn or labelled. No Google / Baidu / Amap imagery. AIP values come from an unofficial mirror
   (OD3): short cited facts labelled "AIP (mirror)" only, never whole lists. No ATC audio (Q4). English UI (Q8).
 - **Aircraft models** are sfo3d's `.sfom` files loaded **by URL** from `../sfo3d/data/models/` (`window.SHA_MODEL_BASE`
-  overrides); do not copy them yet. C919 / C909 come in Phase 4.
+  overrides); seven have a newer copy of our own in `data/models/` (`docs/phase4/neighbours.md`). C919 / C909 come in Phase 4.
 - **The UI must work on a phone (portrait, touch) and a laptop.** Check both with the harness.
 - **Look at your renders yourself** (deviceScaleFactor 1 for checks).
 
@@ -163,6 +165,7 @@ python3 -I tools/live/test_relay.py         # relay against a local mock: limits
 node tools/wx/test_metar_zsss_js.mjs        # ZSSS METAR decoder vs the Python reference (archive part needs refs/cache)
 node tools/buildings/test_buildings3d.mjs   # building geometry checks
 python3 -I tools/common/test_frame.py       # the frame (Python)
+node tools/airport/test_ground.mjs          # ground, grass and line shaders compile; line width on the screen; decals per tier; lamps against streets and screens
 ```
 
 In the page, `window.SHA` = `{R, scene, rig, ui, world, view, applyEnv, qa, env(), envCore, geo, data, extensions,
@@ -313,12 +316,14 @@ liveries; never `refs/`, `tools/`, `docs/`, `out/`, `jobs/`).
 | `sha_masts.js/.json` | `SHA_MASTS` (the page fetches the `.json`) | the stored apron floodlight mast placement (inf): `inputs` hash, `hash`, `masts`, `uncovered`, `stats` | `jobs/gates.mjs SET=masts` (the page's own live pass) |
 | `sha_snapshot.js/.json` | `SHA_SNAPSHOT` | snapshot instant 2026-11-20 04:15Z, METARs + TAF, `days[]` = the five replay days with their recorded METARs (no observed aircraft) | `tools/live/build_snapshot.py` |
 | `sha_airfield_lights.js/.json` | `SHA_AIRFIELD_LIGHTS` | the airfield lamps (inf); rebuild after a change of `sha_airport.json` or `sha_taxigraph.json` | `tools/airport/build_lights.py` (`--check`) |
+| `sha_airfield_roads.js/.json` | `SHA_AIRFIELD_ROADS` | service roads and open drains inside the aerodrome (lines OpenStreetMap, ODbL; widths inf); needs the pinned map extract in `refs/cache/` | `tools/airport/build_airfield_roads.py` (`--check`) |
 | `sha_sim_inputs.js/.json` | `SHA_SIM_INPUTS` | what the day plan is made from: hourly profile, airline and type shares (aggregates), published Hong Kong / Taipei rows, NOTAM effects, parameters | `tools/sim/build_sim_inputs.py` |
 | `sha_routes.js/.json` | `SHA_ROUTES` | taxi routes of every stand and runway end, with the NOTAM variant | `tools/sim/build_routes.mjs` |
 | `sha_gate_times.js/.json` | `SHA_GATE_TIMES` | dock and retract times per stand and type, `dockN` = bridges that reach the type (0: the bridge stays at rest, and the stand card says so), `alt` = 238A / 259A | `tools/sim/build_gate_times.mjs` |
 | `sha_sim_days/<day>.json` | - (read by URL) | the five replay days, already decided; accepted only by the program text they were made with | `tools/sim/build_days.mjs` |
 | `liveries/<airline>/*.webp`, `liveries/manifest.js`, `liveries/brands.js` | - | the 25 airlines painted here, 62 textures in three sizes, and the lists made from them (`docs/phase4/liveries.md`) | `tools/liveries/bake.py`, `merge.py` |
 | `meas/*.json` | - | measurements (runway ends, taxiway refit, SAR / S2 stand evidence, building heights) | `tools/airport/*`, B3 |
+| `models/*-r2.sfom`, `models/SOURCES.json` | - | newer files of seven aircraft models, copies from sfo3d's branch `wf/scene` | sfo3d `tools/models/{round_engines,hero_787}.py` |
 | `models/manifest.js`, `models/dock_foot.js`, `lookup.js`, `brands.js` | - | copied sfo3d metadata (the `.sfom` models and the liveries of other airports stay in sfo3d) | sfo3d |
 
 Sources and licences: `data/SOURCES_*.json` (`_airport`, `_stands`, `_routes`, `_sim`, `_simdays`; `_liveries` = photographs, fonts and models behind the textures; `_scene` = ground, far ground,

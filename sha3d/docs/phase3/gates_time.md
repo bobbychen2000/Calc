@@ -182,7 +182,6 @@ later (one run each, in a busier container).
 - When a neighbour arrives, equipment that has to give way to it stays for the few frames until its new place is found.
 - At the 93 stand x type entries without a fitting bridge the aircraft gets neither bridge nor stairs.
 - Equipment keeps clear of the aircraft at the stands, not of taxiing ones. Stairs and bus stay until the push starts.
-- The amber beacon of a moving bridge flashes on frame time, not sim time.
 - `resetTo` settles bridges that must park clear of a neighbour in one pass. With aircraft on their stop marks no bridge
   parked aside in 22 fillings of the apron (155 stands; largest, smallest and random types), so three test aircraft shifted
   off their marks are the only case checked.

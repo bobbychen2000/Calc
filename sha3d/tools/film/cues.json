@@ -6,7 +6,7 @@
     { "name": "sunset", "at": "b01_turns+17.5", "bars": 3, "energy": 0.3, "role": "sunset" },
     { "name": "take-off roll", "at": "c02_brakes", "bars": 9, "energy": 0.78, "role": "roll" },
     { "name": "lift-off", "at": "liftoff", "bars": 8, "energy": 1.0, "role": "climb" },
-    { "name": "end", "at": "d05_sun@3.125", "bars": 4, "energy": 0.5, "role": "end" } ],
+    { "name": "end", "at": "d05_sun@3.125", "bars": 5, "energy": 0.5, "role": "end" } ],
   "hits": [
     { "at": "a03_under", "kind": "swell", "strength": 0.6 },
     { "at": "touchdown", "kind": "impact", "strength": 0.9 },

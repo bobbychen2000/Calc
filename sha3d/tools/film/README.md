@@ -6,13 +6,17 @@ machine speed. The app itself never loads any of this: `js/film/**` comes into t
 | File | What |
 |---|---|
 | `cam.mjs` | shot list -> simulated time and camera at any film instant (pure; the page and the checker run the same code) |
-| `hero.mjs` | the day, the hero aircraft, its events and pose in node, from the stored day of the simulator |
+| `hero.mjs` | the day, the hero aircraft, its events and pose in node, from the stored day of the simulator, with rotation and push-back as they are drawn (`js/aircraft/ride.js`) |
+| `gen.mjs` | writes the film's list `shots.json` from a short form, with everything that hangs on the simulator's pose worked out anew: change a shot there (`--check`: is the stored list what comes out?) |
 | `check.mjs` | checks a list without drawing it (seconds): run it first |
+| `sight.mjs` | what a shot sees, in node, a second a picture: the hero as posed, buildings, generic houses and trees, other aircraft, the sun's disc; `--sun`: where the sun stands through a shot and what hides it |
+| `grade.mjs` | the colours of the film stage in numbers (the arithmetic of `FILM_FS`), to try values and for the tests |
+| `test_sun.mjs`, `sun_ref.json` | sun and moon at Hongqiao against JPL Horizons (stored, no network) |
 | `record.mjs` | one browser: stills, or video pieces + one JSON line per frame |
 | `render.mjs` | a whole list: one browser after the other, goes on where it stopped, joins the pieces of every shot |
 | `freeze.sh` | a copy of the app for a long render |
 | `sample.json` | four very different shots to try things with |
-| `test_film.mjs` | tests without a browser (curves, points, clock, hero, checker): `node tools/film/test_film.mjs` |
+| `test_film.mjs` | tests without a browser (curves, points, clock, hero, checker, shaders of the film stage, colours, the stored list against the generator, the sun in b07, c07, c12, c13, d04, d05): `node tools/film/test_film.mjs` |
 | `../../js/film/shim.js`, `film.js`, `post.js` | in the page: the clocks, the player, motion blur / lens blur / glare / grade |
 
 `music.py`, `cards.mjs`, `assemble.py` (music, titles, the finished film) are described in their own headers.
@@ -74,7 +78,8 @@ A start of the browser takes 11-20 s, entering a shot 1-6 s, a browser 1.5-2.4 G
 - A point `P` is one of
   - `{"hero": [f, u, r]}` metres forward / up / right of the main-gear contact, level axes, moving with the aircraft; `"ground": true`: u counts from the ground
     instead of the wheels, so a camera can fly along below a climbing aircraft;
-  - `{"body": [f, u, r]}` the same, tilted with pitch and roll (camera bolted to the airframe);
+  - `{"body": [f, u, r]}` the same, tilted with pitch and roll and moving with the body on its legs (camera bolted to the airframe): after a touchdown the body sinks by 0.8 m within 1.5 s, in the air it stands
+    0.96 m above the wheels' track. `hero` points stay on the track;
   - `{"from": "touchdown", "at": -2, "hero": [f, u, r]}` those axes frozen at that simulated moment: a camera that stands still; with
     `"ground": true` u counts from the ground (after the lift-off the axes are in the air);
   - `{"rwy": "36L", "s": 1200, "lat": 40, "h": 2}` along the runway in the direction of travel from the start of the pavement, right of the centreline, above the ground;
@@ -104,7 +109,7 @@ A start of the browser takes 11-20 s, entering a shot 1-6 s, a browser 1.5-2.4 G
 - **Sun and sky** are a function of the simulated time: direction and colour of the sun in every sub-frame, the sky itself every 4 simulated seconds near the horizon (30 by day).
 - Nothing of the interface is drawn, no flight identity is asked for (`/api` answers 404), `refs/` is never served.
 - **Sub-frames**: `render.n` of a shot counts as soon as the recorder runs with more than one; every sub-frame has its own row and column of the pixel (`COLS` in `js/film/film.js`).
-- **Fast clocks**: from 12 simulated seconds per film second on nobody walks, from 150 on trains are seen only where they stop (`LAPSE` in `js/world/gse_turn.js`).
+- **Fast clocks**: from 12 simulated seconds per film second on nobody walks (everyone stands at a place of work, 290 simulated seconds at most, then at another), from 150 on trains are seen only where they stop (`LAPSE` in `js/world/gse_turn.js`).
 
 ## Per-frame rows (`.jsonl`)
 

@@ -51,7 +51,7 @@ export const N1_100 = { b77w: 2355, b77l: 2355, b788: 2560, b789: 2560, b78x: 25
 /** fan speeds, % N1 [inf]: ground idle, approach, flight idle in the flare, take-off, climb */
 export const N1 = { idle: 22.5, approach: 52, flare: 30, stand: 46, takeoff: 100, climb: 92, src: 'inf' };
 /** gear in the air: oleo extension (m), truck tilt (rear wheels low), and how it settles (s) [inf; tilt: 13 deg by a secondary source, no manual read] */
-export const GEAR = { oleo: 0.42, noseOleo: 0.28, tilt: 13 * DEG, tiltS: 0.55, sink: 1.0, liftS: 1.7, tiltUpS: 0.9, spinUpS: 0.22, flat: 0.042, runDownS: 28, brakeS: 0.8, gearMs: 7000, door: 70 * DEG, src: 'inf' };
+export const GEAR = { oleo: 0.42, noseOleo: 0.28, tilt: 13 * DEG, tiltStow: -5 * DEG, tiltS: 0.55, sink: 1.0, riseS: 3.0, riseN: 2.5, swing: 2.5 * DEG, swingS: 0.1, spinUpS: 0.22, flat: 0.042, runDownS: 28, brakeS: 0.8, gearMs: 7000, door: 70 * DEG, src: 'inf' };
 /**
  * The order of a gear cycle, by the simulator's progress gear 1 (down) .. 0 (up): the doors open, the legs travel, the doors close. The one place for page, shadow, film and node tools.
  *   leg    0 down .. 1 up, eased (the swing of legs and braces: legSwing, uGearT)        door   0 closed .. 1 open by GEAR.door (belly doors of the 777, uGearDoor)
@@ -69,13 +69,19 @@ export const FLAPS = { src: 'NASA CR-4746 s.2.1.7, p. 59 (landing angles, little
   main: { deg: [0, 15, 43], x: [0, -0.28, -0.92], y: [0, 0.09, 0.06] }, aft: { deg: [0, 21.5, 67], x: [0, -0.31, -0.44], y: [0, -0.02, -0.03] },   // (aft: travel against the main segment)
   outboard: { deg: [0, 15, 38], x: [0, -0.07, -0.24], y: [0, -0.02, -0.03] }, flaperon: { deg: [0, 11, 28], x: [0, -0.17, -0.58], y: [0, 0.02, 0.05] } };
 export const SPOILER_DEG = 58;                     // ground spoilers fully up [inf]
-/** slats: degrees nose down (outboard; degIn: inboard), slide forward (square to the leading edge) and down, model units, by flaps 0 .. 1; fairings: degrees tail down [HL: 31.6 and 35 deg for landing, p. 59, slotted; sealed at take-off; the rest inf] */
-export const SLATS = { deg: [0, 17, 31.6], degIn: [0, 17, 35], f: [0, 0.27, 0.40], y: [0, -0.10, -0.19] }, FAIRS = { in: [0, 9, 21], out: [0, 10, 25] };
+/** thrust reversers of the 777 (close-up detail: js/aircraft/detail_reverser.js): travel of the sleeves, m [0.74 to 0.81 on four photographs]; they start `at` s after the touchdown and are open `open` s later; they
+ *  close again while the aircraft slows down from v1 to v0 m/s (60 to 53 kt), before it turns off [inf: idle reverse; the handbook's way is idle at 60 kt and shut before taxi speed, not read in the manual] */
+export const REV = { travel: 0.78, at: 1.0, open: 1.8, v1: 31, v0: 27.5, src: 'inf' };
+export const reverse = (dtd, gs) => (dtd > REV.at && dtd < 1e5 ? ease((dtd - REV.at) / REV.open) * ease((gs - REV.v0) / (REV.v1 - REV.v0)) : 0);
+/** slats, inboard and outboard: degrees nose down, slide forward (square to the leading edge) and down, model units, by flaps 0 .. 1. Landing angles: NASA CR-4746 p. 59 (35 and 31.6 deg); 20 deg for the
+ *  take-off: San Francisco's table (highlift_table.js), inf; travel: their upper edge lies on the wing at take-off, 0.01 to 0.06 m above it (the report: sealed), and leaves a slot of 0.05 to 0.2 m for the landing (slotted), inf.
+ *  fairings: degrees tail down [inf] */
+export const SLATS = { in: { deg: [0, 20, 35], f: [0, 0.18, 0.26], y: [0, -0.31, -0.50] }, out: { deg: [0, 20, 31.6], f: [0, 0.18, 0.26], y: [0, -0.27, -0.38] } }, FAIRS = { in: [0, 10, 26], out: [0, 15.5, 35] };
 
 // ---------------------------------------------------------------- parts
 export const PART = 16;                            // aExtra.x = zone + leg code * 0.05 + PART * part
 const NAMES = ['', 'truckL', 'truckR', 'flexL', 'flexR', 'wheelL', 'wheelR', 'noseLow', 'noseFlex', 'noseWheel', 'fan', 'mainL', 'mainR', 'aftL', 'aftR', 'flaperonL', 'flaperonR', 'outL', 'outR', 'ailL', 'ailR', 'spInL', 'spInR', 'spOutL', 'spOutR', 'elevL', 'elevR', 'rudder',
-  'slatInL', 'slatInR', 'slatOutL', 'slatOutR', 'fairInL', 'fairInR', 'fairOutL', 'fairOutR', 'noseDoorL', 'noseDoorR', 'noseFrontL', 'noseFrontR', 'pistL', 'pistR', 'dragUpL', 'dragUpR', 'dragLoL', 'dragLoR', 'sideUpL', 'sideUpR', 'sideLoL', 'sideLoR'];   // (second line: only on the close-up detail, js/aircraft/detail_77w.js)
+  'slatInL', 'slatInR', 'slatOutL', 'slatOutR', 'fairInL', 'fairInR', 'fairOutL', 'fairOutR', 'noseDoorL', 'noseDoorR', 'noseFrontL', 'noseFrontR', 'pistL', 'pistR', 'dragUpL', 'dragUpR', 'dragLoL', 'dragLoR', 'sideUpL', 'sideUpR', 'sideLoL', 'sideLoR', 'braceDoorL', 'braceDoorR', 'sleeve', 'cascade'];   // (second line: only on the close-up detail, js/aircraft/detail_77w.js)
 export const PARTS = Object.fromEntries(NAMES.map((n, i) => [n, i])), N_PART = NAMES.length, N_GROUP = 8;   // (N_PART, N_GROUP: array sizes in js/shaders/aircraft_real.js)
 /**
  * The surfaces of one model, in the raw (unstretched) coordinates of its file, starboard side; the port side is its mirror image.
@@ -108,9 +114,25 @@ const SPECS = {
   b738: { surf: null, wells: true, legDoor: [-20.31, -19.71, -2.26, -1.46, 2.97, 3.04], soft: 0.65, fan: { nose: 0.03, blades: 24 } },   // (CFM56-7B; the model has a flat picture of a fan)
   a319: A32(-10.20, -1.98, 6.28), a320: A32(-11.46, -2.01, 6.28), a321: A32(-17.35, -2.17, 6.24),
   a333: { surf: null, fan: { box: [-23.4, -22.8, -2.73, 9.4, 1.3], nose: 0.24, scale: 0.94, blades: 26 } }, a359: { surf: null, fan: { box: [-23.8, -22.4, -3.01, 10.37, 1.49], nose: 0.70, blades: 22 } },   // (Trent 700, Trent XWB)
-  // (b788: { surf: null, fan: { ring: true, blades: 18 } } makes the fans of the 787 turn, in our file and in the newer one of sfo3d; not switched on: tried in node only)
+  b788: { surf: null, hero: true, fan: { ring: true, blades: 18 } },   // (GEnx-1B; only the new file, data/models/b788-r2.sfom: the old one stays as modelled)
 };
-export const hasRig = (key) => !!SPECS[key];
+/** head: the header of the model file, if it is at hand */
+export const hasRig = (key, head = null) => !!SPECS[key] && !(SPECS[key].hero && !(head && head.hero));
+
+/**
+ * The engines of the aircraft that are drawn (docs/phase4/neighbours.md: sources, and what is only assumed). blades; turn: 1 clockwise, -1 anti-clockwise seen from behind (Rolls-Royce's three-shaft
+ * engines and the GEnx); ti: blades of bare titanium, else dark composite or coated ones with a metal edge. The model shows one nacelle for all engines of a type; the fan is made for the engine
+ */
+export const ENGINES = {
+  'CFM56-5B': { blades: 36, turn: 1, ti: 1 }, V2500: { blades: 22, turn: 1, ti: 1 }, 'CFM56-7B': { blades: 24, turn: 1, ti: 1 }, 'LEAP-1A': { blades: 18, turn: 1, ti: 0 }, 'LEAP-1B': { blades: 18, turn: 1, ti: 0 }, 'LEAP-1C': { blades: 18, turn: 1, ti: 0 }, PW1100G: { blades: 20, turn: 1, ti: 0 },
+  'Trent 700': { blades: 26, turn: -1, ti: 1 }, 'CF6-80E1': { blades: 34, turn: 1, ti: 1 }, 'Trent 7000': { blades: 20, turn: -1, ti: 1 }, 'Trent XWB-84': { blades: 22, turn: -1, ti: 1 }, 'GEnx-1B': { blades: 18, turn: -1, ti: 0 }, 'Trent 1000': { blades: 20, turn: -1, ti: 1 }, 'GE90-115B': { blades: 22, turn: 1, ti: 0 },
+};
+/** which engine by ICAO designator, and the airlines that have another one than most ('': all others) */
+const V25 = 'V2500', GTF = 'PW1100G', NEO = { '': 'LEAP-1A', CSZ: GTF, KAL: GTF, DKH: GTF, CCA: GTF }, CEO = { '': 'CFM56-5B', CSN: V25, DKH: V25, CSZ: V25, GCR: V25, AMU: V25 }, R7 = { '': 'Trent 700', CAL: 'CF6-80E1', EVA: 'CF6-80E1' };
+export const ENGINE_OF = { A319: CEO, A320: CEO, A321: CEO, A19N: NEO, A20N: NEO, A21N: NEO, C919: 'LEAP-1C', B736: 'CFM56-7B', B737: 'CFM56-7B', B738: 'CFM56-7B', B739: 'CFM56-7B', B37M: 'LEAP-1B', B38M: 'LEAP-1B', B39M: 'LEAP-1B', A332: R7, A333: R7, A338: 'Trent 7000', A339: 'Trent 7000',
+  A359: 'Trent XWB-84', A35K: 'Trent XWB-84', B788: 'GEnx-1B', B789: 'GEnx-1B', B78X: { '': 'GEnx-1B', ANA: 'Trent 1000' }, B77W: 'GE90-115B', B77L: 'GE90-115B' };
+/** -> { name, blades, turn, ti } or null: the fan of the model file as it is */
+export function engineOf(icao, airline = null) { const e = ENGINE_OF[icao], n = e && (typeof e === 'string' ? e : e[airline] || e['']); return n ? { name: n, ...ENGINES[n] } : null; }
 
 /** connected pieces of the triangles (vertices welded at `tol`, the undercarriage zones apart from the rest): piece number per triangle and [{ n, bb, zones }] */
 function weld(pos, idx, nv, zone, tol = 0.001) {
@@ -152,12 +174,12 @@ export function legDoors(key, { pos, extra, idx }) {
  * Stage 1, on the raw mesh (before the fit's stretch): the part of every triangle. extra carries the leg codes of js/live/models.js gearLegs.
  * -> { part: the part of each triangle, of: the piece it belongs to, pieces, spec } or null
  */
-export function findParts(key, { pos, zone, extra, nv, idx, low }) {
-  const spec = SPECS[key]; if (!spec) return null; const { of, G } = weld(pos, idx, nv, zone), part = new Uint8Array(of.length), P = PARTS;
+export function findParts(key, { pos, zone, extra, nv, idx, low, head = null }) {
+  const spec = SPECS[key], fans = (head && head.fans) || null; if (!hasRig(key, head)) return null; const { of, G } = weld(pos, idx, nv, zone), part = new Uint8Array(of.length), P = PARTS;
   for (const g of G) { const b = g.bb; g.x0 = b[0]; const s = (b[2] + b[5]) / 2; g.side = s < 0 ? 0 : 1; g.z0 = Math.min(Math.abs(b[2]), Math.abs(b[5])); g.z1 = Math.max(Math.abs(b[2]), Math.abs(b[5])); const d = [b[3] - b[0], b[4] - b[1], b[5] - b[2]]; g.gear = g.zones.has(3);
     g.wheel = g.gear && g.n > 150 && d[0] > 0.35 && d[0] < 1.8 && Math.abs(d[0] - d[1]) < 0.04 * d[0] && d[2] > 0.1 * d[0] && d[2] < 0.7 * d[0] && b[1] < low + 0.4;   // (round about its axle, as big as a tyre, on the ground: forked from sfo3d@ba5fef28 js/anim/wheelspin.js findWheels)
     g.panel = g.gear && g.z0 > 3 && b[1] > -1.3 && (g.n === 12 || g.n === 40) && d[1] < 0.9; }
-  fanPieces(G, of, pos, idx, spec.fan); if (!spec.surf && !G.some(g => g.wheel || g.fan)) return null;
+  if (!fans) fanPieces(G, of, pos, idx, spec.fan); if (!spec.surf && !fans && !G.some(g => g.wheel || g.fan)) return null;   // (fans: the newer files say which corners are the fan)
   const R2 = (g) => g.bb[3] - g.bb[0]; for (const g of G) if (g.wheel && G.some(q => q.wheel && R2(q) > R2(g) && Math.hypot(q.bb[0] + q.bb[3] - g.bb[0] - g.bb[3], q.bb[1] + q.bb[4] - g.bb[1] - g.bb[4]) < 0.1 && q.bb[2] < g.bb[5] && q.bb[5] > g.bb[2])) g.wheel = false;   // (a hub in its tyre)
   for (const g of G) if (g.gear && !g.wheel) { const w = G.find(q => q.wheel && [0, 1, 2].every(a => g.bb[a] > q.bb[a] - 0.03 && g.bb[a + 3] < q.bb[a + 3] + 0.03)); if (w && g.bb[3] - g.bb[0] > 0.4 * (w.bb[3] - w.bb[0])) g.hub = true; }
   const mains = G.filter(g => g.wheel && g.z0 > 1), axM = mains.length ? (mains[0].bb[1] + mains[0].bb[4]) / 2 : 0;
@@ -169,7 +191,7 @@ export function findParts(key, { pos, zone, extra, nv, idx, low }) {
     if (leg[k] === 2 || leg[k] === 3) return b[1] >= axM + 1.05 || (b[4] > axM + 2.8 && b[1] > axM + 1.0) ? 0 : (b[4] < axM + 0.3 || (b[4] < axM + 1.02 && b[1] < axM + 0.5) ? P.truckL : P.flexL) + g.side;
     if (leg[k] === 1 && b[1] < axN + 0.95 && b[4] < axN + 1.65) return b[4] < axN + 0.15 ? P.noseLow : P.noseFlex; return 0; });
   G.forEach((g, k) => { if (!g.gear || g.wheel || g.hub || g.panel || size(g) > 0.4 || !(leg[k] === 2 || leg[k] === 3)) return; const c = [0, 1, 2].map(a => (g.bb[a] + g.bb[a + 3]) / 2); let best = null, bs = 1e9; G.forEach((q, j) => { const z = size(q); if (j !== k && q.gear && !q.wheel && leg[j] === leg[k] && z > 0.4 && z < bs && z < 1.3 && c.every((x, a) => x > q.bb[a] - 0.12 && x < q.bb[a + 3] + 0.12)) { bs = z; best = j; } }); if (best != null) cls[k] = cls[best]; });
-  for (let t = 0; t < of.length; t++) part[t] = cls[of[t]];
+  for (let t = 0; t < of.length; t++) part[t] = cls[of[t]]; if (fans) for (let t = 0; t < of.length; t++) { const v = idx[t * 3]; if (fans.some(f => v >= f.first && v < f.first + f.count)) part[t] = P.fan; }
   const right = !!spec.surf && finRight(pos, zone, nv, 74.3687); if (spec.surf) {
     const S = spec.surf, p = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], at = (t, mir) => { for (let c = 0; c < 3; c++) { const i = idx[t * 3 + c] * 3; p[c][0] = pos[i]; p[c][1] = pos[i + 1]; p[c][2] = pos[i + 2] * mir; } };
     for (let t = 0; t < of.length; t++) {
@@ -185,7 +207,7 @@ export function findParts(key, { pos, zone, extra, nv, idx, low }) {
     const all = new Map(); for (let t = 0; t < of.length; t++) if (G[of[t]].n <= 60 && !G[of[t]].gear && size(G[of[t]]) < 1.2) { const k = of[t]; if (!all.has(k)) all.set(k, new Map()); all.get(k).set(part[t], (all.get(k).get(part[t]) || 0) + 1); }
     for (let t = 0; t < of.length; t++) { const m = all.get(of[t]); if (m && m.size > 1) part[t] = [...m].sort((a, b) => b[1] - a[1])[0][0]; }
   }
-  return { key, spec, part, of, pieces: G, right };
+  return { key, spec, part, of, pieces: G, fans, right };
 }
 
 const v = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
@@ -209,8 +231,12 @@ export function buildRig(F, { pos, extra, nv, idx, uv = null, stretch = null, ge
     const yM = rig.trucks.length ? rig.trucks[0].y : 0, yN = rig.nose ? rig.nose.y : 0; rig.flex = [yM + 1.5, yM + 0.3, yN + 1.32, yN + 0.25];   // (from the first height the lower leg goes along with the wheels, from the second on all of it)
   }
   for (const side of [0, 1]) { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; let n = 0, xb = -1e9, nb = 0; G.forEach((g, k) => { if (g.fan && g.side === side) { n++; if (g.blade) { nb++; xb = Math.max(xb, box[k][3]); } for (let a = 0; a < 3; a++) { b[a] = Math.min(b[a], box[k][a]); b[a + 3] = Math.max(b[a + 3], box[k][a + 3]); } } }); if (n) rig.fans.push({ x: nb ? xb : b[3] - spec.fan.nose, c: mid(b), r: (b[5] - b[2]) / 2, ry: (b[4] - b[1]) / 2, blades: nb || spec.fan.blades }); const f = rig.fans[rig.fans.length - 1]; if (f && Math.abs(f.ry / f.r - 1) < 0.045) f.r = f.ry = Math.max(f.r, f.ry); }
+  if (spec.hero) G.forEach((g, k) => { if (!g.blade) return; const f = rig.fans.find(q => (q.c[2] > 0) === !!g.side); f.zr = Math.max(f.zr || 0, box[k][5] - f.c[2], f.c[2] - box[k][2]); f.yr = Math.max(f.yr || 0, box[k][4] - f.c[1], f.c[1] - box[k][1]); }), rig.fans.forEach(f => { f.r = f.zr / 0.975; f.ry = f.yr / 0.975; });   // (the 787: up to its own blade tips, and squashed as the fit has squashed the body)
+  if (F.fans) for (const side of [0, 1]) {   // (a fan of the newer files: its own blades say where the new ones stand; the aft end of the new blades is that of the old, ahead of the wall behind them)
+    const f = F.fans.find(q => (q.z > 0) === !!side); if (!f) continue; const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = f.first; i < f.first + f.row; i++) grow(b, i); const r = (b[5] - b[2]) / 2 / 0.975; rig.fans.push({ x: b[0] + 0.975 * r * bladeDepth(spec.fan.blades), c: mid(b), r, ry: (b[4] - b[1]) / 2 / 0.975, blades: spec.fan.blades });
+  }
   if (spec.fan.r) for (const f of rig.fans) f.r = f.ry = spec.fan.r;
-  if (spec.fan.scale) for (const f of rig.fans) { f.r *= spec.fan.scale; f.ry *= spec.fan.scale; }   // (ry: the fit has squashed some nacelles)
+  if (spec.fan.scale && !F.fans) for (const f of rig.fans) { f.r *= spec.fan.scale; f.ry *= spec.fan.scale; }   // (ry: the fit has squashed some nacelles)
   rig.soft = spec.soft ?? 1; rig.wells = !!spec.wells;
   // hinges: the drawn position of the raw hinge points (span fit: outboard of z0 the wing is stretched), the axis towards starboard, the port one mirrored
   if (spec.surf) {
@@ -222,8 +248,26 @@ export function buildRig(F, { pos, extra, nv, idx, uv = null, stretch = null, ge
       const A = [a[0], a[1], a[2] * m], B = [b[0], b[1], b[2] * m]; rig.surf[pt] = { p: A, a: v.unit(m > 0 ? v.sub(B, A) : v.sub(A, B)) };
     }
     if (rig.count[P.rudder]) { const [a, b] = S.rud.nose.map(plug); rig.surf[P.rudder] = { p: a, a: v.unit(v.sub(b, a)) }; }
+    if (F.key === 'b77w') canoes(F, rig, box, pos, extra, idx);
   }
   return rig;
+}
+/**
+ * The flap support fairings of the 777-300ER / -200LR in the model's own triangles, as they are seen from afar and on phones (close by js/aircraft/detail_wing.js draws them anew): the model's end 1.8 to 2.8 m ahead of the
+ * trailing edge. They are drawn out to their true place and length (CANOES: butt line, front, tip, depth, half width, and the hinge as part of the length; metres of the real aircraft, sources in detail_wing.js FAIR), and
+ * their rear corners go down with the flap. under: the lower side of the wing at the three places [x, y] in model units
+ */
+export const CANOES = [{ part: 'fairIn', z: 8.32, x0: -36.30, x1: -40.75, d: 0.66, w: 0.27, jt: 0.32, under: [[-35.2, -1.48], [-36.4, -1.36], [-37.6, -1.19], [-38.8, -1.10], [-40.4, -0.98]] }, { part: 'fairOut', z: 13.73, x0: -37.30, x1: -42.00, d: 0.62, w: 0.26, jt: 0.37, under: [[-36.2, -0.57], [-38.6, -0.54], [-39.8, -0.44], [-41.4, -0.20]] }, { part: 'fairOut', z: 19.14, x0: -39.90, x1: -43.80, d: 0.55, w: 0.24, jt: 0.34, under: [[-39.3, 0.11], [-41.7, 0.17], [-43.4, 0.42]] }];
+const KM_77W = 1.00689;
+function canoes(F, rig, box, pos, extra, idx) {
+  const { of, pieces: G } = F, P = PARTS, k = KM_77W, hinge = [{}, {}], line = (T, x) => { let i = 0; while (i < T.length - 2 && x < T[i + 1][0]) i++; const a = T[i], b = T[i + 1], u = clamp((x - a[0]) / (b[0] - a[0])); return a[1] + (b[1] - a[1]) * u; };
+  G.forEach((g, n) => {
+    const m = Math.abs(g.bb[2] + g.bb[5]) / 2, C = g.n === 42 && g.bb[0] < -37 ? CANOES[0] : g.n === 28 && g.bb[0] < -38 && m > 13 && m < 20 ? CANOES[m < 17 ? 1 : 2] : null; if (!C || g.gear) return; const b = box[n], dx = b[3] - g.bb[3], s = b[2] > 0 ? 1 : -1, zc = (b[2] + b[5]) / 2, W = (b[5] - b[2]) / 2, V = new Set(); for (let t = 0; t < of.length; t++) if (of[t] === n) for (let c = 0; c < 3; c++) V.add(idx[t * 3 + c]);
+    let deep = 0; for (const i of V) deep = Math.max(deep, line(C.under, pos[i * 3] - dx) - pos[i * 3 + 1]); const pt = P[C.part + (s > 0 ? 'R' : 'L')];
+    for (const i of V) { const x = pos[i * 3], u = (b[3] - x) / (b[3] - b[0]), xn = (C.x0 + (C.x1 - C.x0) * u) * k; pos[i * 3 + 1] = line(C.under, xn) + (pos[i * 3 + 1] - line(C.under, x - dx)) * C.d * k / deep - (u > 0.98 ? 0.3 * C.d : 0); pos[i * 3] = xn + dx; pos[i * 3 + 2] = s * C.z * k + (pos[i * 3 + 2] - zc) * C.w * k / W; if (u > 0.5) { extra[i * 4] += PART * pt; rig.count[pt]++; } }
+    const x = (C.x0 + (C.x1 - C.x0) * C.jt) * k, h = [x + dx, line(C.under, x) - 0.6 * C.d, s * C.z * k], H = hinge[s > 0 ? 1 : 0]; (H[C.part] ||= []).push(h);
+  });
+  for (const side of [0, 1]) for (const part in hinge[side]) { const L = hinge[side][part].sort((a, b) => a[2] - b[2]); rig.surf[P[part + (side ? 'R' : 'L')]] = { p: L[0], a: L.length > 1 ? v.unit(v.sub(L[1], L[0])) : [0, 0, 1] }; }
 }
 /** the forward upper edge of a row of panels: a least-squares line through the foremost vertices, [inboard, outboard] point (z > 0) */
 function frontEdge(pos, idx, part, pt, m) {
@@ -251,7 +295,7 @@ function linkTo(p0, q0, p1, q1) { const a = v.unit(v.sub(q0, p0)), b = v.unit(v.
 export function legSwing(group, gt, R) { if (!R || gt < 0.0005) return I34; if (group === 2) return turn([R[0], R[1], 0], [0, 0, 1], gt * R[4]); const sg = group ? 1 : -1; return turn([0, R[2], R[3] * sg], [1, 0, 0], gt * R[5] * sg); }
 
 // ---------------------------------------------------------------- the state of one aircraft
-export const STILL = { n1: [0, 0], fanA: [0, 0], wheelW: 0, wheelA: 0, noseW: 0, noseA: 0, flaps: 0, spoilers: 0, gear: 1, tilt: 0, oleo: 0, noseOleo: 0, steer: 0, elev: 0, rud: 0, ail: 0, lift: 0, load: 1, noseLoad: 1 };
+export const STILL = { n1: [0, 0], fanA: [0, 0], wheelW: 0, wheelA: 0, noseW: 0, noseA: 0, flaps: 0, spoilers: 0, gear: 1, tilt: 0, oleo: 0, noseOleo: 0, steer: 0, elev: 0, rud: 0, ail: 0, lift: 0, load: 1, noseLoad: 1, rev: 0 };
 /** monotone cubic through keys [[t, value], ..] (Fritsch-Carlson): value and integral from the first key, both closed forms */
 export function curve(K) {
   const n = K.length, d = [], m = new Array(n).fill(0), I = [0]; for (let i = 0; i < n - 1; i++) d.push((K[i + 1][1] - K[i][1]) / (K[i + 1][0] - K[i][0])); for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 3 * (K[i + 1][0] - K[i - 1][0]) / ((2 * K[i + 1][0] - K[i][0] - K[i - 1][0]) / d[i - 1] + (K[i + 1][0] + K[i][0] - 2 * K[i - 1][0]) / d[i]);
@@ -301,28 +345,30 @@ export function motionOf(rec, trajs, a, t, g, seed = 0) {
     let c = recCache.get(rec); const stamp = `${rec.td}|${rec.on}|${rec.off}|${rec.taxi0}|${rec.roll}|${rec.lof}|${nE}`; if (!c || c.stamp !== stamp) recCache.set(rec, c = { stamp, e: Array.from({ length: nE }, (_, k) => n1Curve(rec, k, nE)) });
     o.n1 = []; o.fanA = []; c.e.forEach((e, k) => { const x = (t - e.t0) / 1000, q = e.c.at(x), z = rec.role === 'dep' ? 0 : e.c.at(200).I; o.n1.push(q.y); o.fanA.push(((q.I - z) * g.rpm / 6000 * TAU + 0.7 * k) % TAU); });   // (rpm / 60 s, % / 100)
   }
-  const v0 = a.phase === 'pushback' ? -(a.gs || 0) : a.gs || 0, r = g.r || 0.65, rn = g.rn || 0.5, D = rec ? rolled(rec, trajs, t) : 0;
+  const back = a.phase === 'pushback', v0 = back ? -(a.gs || 0) : a.gs || 0, r = g.r || 0.65, rn = g.rn || 0.5, D = rec ? rolled(rec, trajs, t) : 0;
   const dtd = rec && rec.role === 'arr' ? (t - rec.td) / 1000 : 1e6, dlo = rec && rec.role === 'dep' && rec.lof ? (t - rec.lof) / 1000 : -1e6, air = dtd < 0 || dlo > 0;
   // on the ground the truck lies flat whatever the pitch of the body; in the air it hangs with the rear wheels low
-  const flat = -pitch, hang = GEAR.tilt * (g.arm > 0.5 ? 1 : 0), stow = clamp((1 - o.gear) / 0.2);
-  let w = v0 / r, wn = v0 / rn, down = 1, tilt = flat, oleo = 0;
+  const flat = -pitch, hang = GEAR.tilt * (g.arm > 0.5 ? 1 : 0), stow = clamp((1 - o.gear) / 0.12), fold = ease((1 - o.gear - 0.35) / 0.55);
+  let w = (back && a.mainGs !== undefined ? -a.mainGs : v0) / r, wn = v0 / rn, down = 1, tilt = flat, oleo = 0;
   if (dtd < 0) { tilt = hang; oleo = (g.oleo ?? 0); down = w = wn = 0; }
   else if (dtd < 1e5) {   // the body goes on sinking at the rate of the touchdown and is slowed down evenly; the truck levels first, the leg takes the rest
     tilt = mix(hang, flat, ease(dtd / GEAR.tiltS)); w *= 1 - (1 - clamp(dtd / GEAR.spinUpS)) ** 2;
     if (g.lowest) { const H = -g.lowest(pitch, hang, (g.oleo ?? 0)), x = clamp(dtd * GEAR.sink / (2 * H)); oleo = Math.max(0, H * (1 - x) ** 2 + g.lowest(pitch, tilt, 0)); }
   }
-  if (dlo > -1e5) { tilt = mix(flat, hang, ease(1 + dlo / GEAR.tiltUpS)); oleo = (g.oleo ?? 0) * ease(1 + dlo / GEAR.liftS); if (dlo > 0) down = 0; }
-  const fold = ease((1 - o.gear - 0.35) / 0.55); if (stow > 0) { tilt = mix(tilt, 0, ease(stow)); oleo *= 1 - fold; }   // (the wells of the model are made for the truck lying flat on a compressed leg)
-  o.wheelA = -D / r; o.noseA = -D / rn;
+  let rise = null; if (dlo > -1e5) {   // the wing takes the weight over: the body rises on its legs, and the legs follow it down to the runway until the last wheels leave it at the lift-off
+    const last = g.arm > 0.5 ? hang - GEAR.swing : hang; rise = riseOf(g, trajs, dlo, pitch, (a.pitchLof ?? 8) * DEG, hang, last); if (dlo > 0) { tilt = hang + (last - hang) * Math.exp(-dlo / GEAR.swingS); oleo = g.oleo ?? 0; down = 0; } else if (g.lowest) [tilt, oleo] = standOn(g, pitch, flat, last, rise); }   // (last: the truck's angle when its rear wheels leave the runway; it swings on to where it hangs)
+  if (stow > 0) { tilt = mix(tilt, GEAR.tiltStow * (g.arm > 0.5 ? 1 : 0), ease(stow)); oleo *= 1 - fold; }   // (the truck is turned to the angle at which it lies in the well, before the leg moves; the wells are made for a compressed leg)
+  o.wheelA = -(D + (a.mainOff || 0)) / r; o.noseA = -D / rn;   // (mainOff: on the push the main gear goes a shorter way than the nose gear, js/aircraft/ride.js)
   if (dlo > 0) {   // off the ground: the wheels run down slowly and are braked when the gear starts to move
     const w0 = v0 ? (rec.vlof ?? lofSpeed(trajs, rec)) : 0, T = GEAR.runDownS, tb = o.gear < 1 ? dlo - (1 - o.gear) * GEAR.gearMs / 1000 : Infinity, u = Math.min(dlo, tb), b = clamp((dlo - tb) / GEAR.brakeS), k = Math.exp(-u / T), turnS = T * (1 - k) + GEAR.brakeS * k * (b - b * b / 2); w = w0 / r * k * (1 - b); wn = w0 / rn * k * (1 - b); o.wheelA -= w0 / r * turnS; o.noseA -= w0 / rn * turnS;
   }
   // weight on the tyres: comes with the first contact, grows as the wing gives up its lift; goes with the square of the speed in the take-off roll [inf]
   o.load = dtd < 0 || dlo > 0 ? 0 : dtd < 1e5 ? ease(dtd / 0.12) * mix(0.45, 1, ease(dtd / 7)) : dlo > -1e5 ? 1 - 0.75 * clamp((a.gs || 0) / 82) ** 2 - 0.25 * ease(1 + dlo / 2.2) : 1;
+  o.rev = reverse(dtd, a.gs || 0);   // (the sleeves of the thrust reversers)
   o.tilt = tilt; o.oleo = oleo; o.down = down; o.wheelW = -w;
   // height of the body above its place on compressed legs: the lowest main wheel is where the simulator says
-  o.lift = g.lowest ? (air ? -g.lowest(pitch, hang, g.oleo) : -g.lowest(pitch, tilt, oleo)) : 0;   // (in the air the legs may fold as they like)
-  if (Math.abs(o.lift) < 0.004) o.lift = 0;
+  o.lift = !g.lowest ? 0 : rise !== null ? rise : air ? -g.lowest(pitch, hang, g.oleo) : -g.lowest(pitch, tilt, oleo);   // (in the air the legs may fold as they like)
+  if (rise === null && Math.abs(o.lift) < 0.004) o.lift = 0;
   const hn = air ? 1 : Math.max(0, g.noseBottom ? g.noseBottom(pitch) + o.lift : 0); o.noseOleo = Math.min((g.noseOleo ?? 0), hn) * (1 - fold); const touch = dtd < 1e5 && !air ? clamp(((g.noseOleo ?? 0) - hn) / (0.35 * (g.noseOleo ?? 0))) : air && dtd < 0 ? 0 : 1; o.noseW = -(wn * (dtd < 1e5 ? touch : 1)); o.noseLoad = air ? 0 : touch * (dlo > -1e5 ? o.load : 1);
   // the pilot's hands: rotation, flare, and small corrections in the air (sums of sines of the time, no noise that depends on frames) [inf]
   const S = t / 1000, sw = (f, p) => Math.sin(S * f * TAU + p + seed * 6.28);
@@ -330,6 +376,22 @@ export function motionOf(rec, trajs, a, t, g, seed = 0) {
   if (dtd < 1e5) { const f = ease((dtd + 5) / 4) * (1 - ease((dtd - 0.8) / 2.6)); o.elev -= 9 * DEG * f; const n = clamp(dtd / 3) * (1 - ease((dtd - 14) / 8)); o.ail += n * 1.5 * DEG * sw(0.3, 1); }   // up through the flare, let down after the touchdown
   if (dlo > -1e5) { const f = ease((dlo + 4) / 1.6) * (1 - ease((dlo - 0.3) / 2.5)); o.elev -= 13 * DEG * f; }
   return o;
+}
+/**
+ * The body on its legs at a take-off, metres above its place on compressed legs, dlo seconds after the lift-off (hang, last: the truck's angle in the air and at the lift-off; p0: the attitude then, rad).
+ * Before it: E x^riseN over riseS seconds, E = what stretched legs under a tipped truck reach at p0, so that the last wheels leave the runway at the simulator's lift-off. At that moment the
+ * body is climbing on its legs already, the simulator's track is not: the body runs on with the speed and the acceleration it has, the acceleration grows evenly to that of the track, and the
+ * 0.1 to 0.2 m won this way are given back over the next seconds. So the body never stops or sinks and its speed has no step (largest change in 0.1 s: that of the track itself, 0.24 m/s).
+ */
+export function riseOf(g, trajs, dlo, pitch, p0, hang, last = hang) {
+  if (!g.lowest) return 0; const T = GEAR.riseS, n = GEAR.riseN, E = -g.lowest(p0, last, g.oleo); if (dlo <= 0) return E * Math.max(0, 1 + dlo / T) ** n;
+  const C = trajs && trajs[2], A = C && C.perf && C.climbCdeg ? Math.tan(C.climbCdeg / 100 * DEG) * C.perf.vlofCms / 500 : 2.3, v0 = n * E / T, D = Math.max(0.3, A - n * (n - 1) * E / (T * T)), tb = 2 * v0 / D, x = Math.min(dlo, tb);   // (A: the climb builds up over 5 s, js/sim/traj.js climbInMs)
+  return mix(E + v0 * x - D * x * x / 2 + D * D * x ** 3 / (12 * v0), -g.lowest(pitch, hang, g.oleo), ease((dlo - 0.8) / 5));
+}
+/** truck angle and strut with which the lowest wheel stands on the runway under a body `rise` metres up: the strut gets longer first, then the truck tips on to its rear wheels */
+export function standOn(g, pitch, flat, hang, rise) {
+  const at = (q) => [mix(flat, hang, ease((q - 0.3) / 0.7)), (g.oleo ?? 0) * ease(q / 0.75)]; let a = 0, b = 1; if (rise <= -g.lowest(pitch, flat, 0)) return [flat, Math.max(0, rise + g.lowest(pitch, flat, 0))];
+  for (let i = 0; i < 22; i++) { const q = (a + b) / 2, [t, e] = at(q); if (-g.lowest(pitch, t, e) < rise) a = q; else b = q; } return at((a + b) / 2);
 }
 const lofSpeed = (trajs, rec) => { const C = trajs && trajs[2]; if (!C) return 85; for (const g of C.segs) if (g.t1 >= rec.lof) return (g.v0Cms + (g.v1Cms - g.v0Cms) * (rec.lof - g.t0) / Math.max(1, g.t1 - g.t0)) / 100; return 85; };
 /** what motionOf needs to know of the drawn model: its place in the aircraft frame (P: js/live/aircraft.js placement), wheel radii (m), fan speed at 100 % */
@@ -344,17 +406,17 @@ export function rigGeom(rig, P, typeKey) {
 /**
  * The shutter for a fan in the film (M: window.SHA_FILM; w: rad per simulated second). At 24 pictures a second the pattern of the blades stands still when it turns by one spacing from picture to
  * picture and runs backwards from half a spacing on, and the fast clock of a shot brings that about at a speed where an eye still sees blades turn forwards. So the smear grows from what the shutter
- * gives to one whole spacing while the step goes from 0.30 to 0.62 of a spacing: the blades melt into the disc before their pattern can turn back, and stay melted (even) when the fan is faster.
+ * gives to one whole spacing while the step goes from 0.16 to 0.62 of a spacing (from 0.30 on it took four pictures of b06_engine and looked like a switch): the blades melt into the disc before their pattern can turn back, and stay melted (even) when the fan is faster.
  * The sub-frames of a picture still join: each is moved by its share. -> { turn, smear (rad, this sub-frame), even } or null (not the film)
  */
 export function fanShutter(w, blades, M) {
-  if (!M || !M.on || !(w > 0)) return null; const P = TAU / blades, t = w * M.exposure * M.n / P, step = w * M.rate / M.fps / P, all = mix(t, Math.max(1, t), ease((step - 0.30) / 0.32)); return { turn: (all - t) * P * ((M.i + 0.5) / M.n - 0.5), smear: all * P / M.n, even: step > 0.62 ? 1 : 0 };
+  if (!M || !M.on || !(w > 0)) return null; const P = TAU / blades, t = w * M.exposure * M.n / P, step = w * M.rate / M.fps / P, all = mix(t, Math.max(1, t), ease((step - 0.16) / 0.46)); return { turn: (all - t) * P * ((M.i + 0.5) / M.n - 0.5), smear: all * P / M.n, even: step > 0.62 ? 1 : 0 };
 }
 /**
  * State -> what the shaders need. out.part: N_PART x 3 rows; out.group: N_GROUP x 3 rows (0 / 1 port / starboard truck, 2 nose wheels, 3.. fans),
  * out.spin: per group [angle, angle turned while the shutter is open, shown, 0; a fan: 1 where no single blade can be seen any more]. rotor: wheels and fans are drawn anew, the model's own hidden. gt: gearCycle(gear).leg; up: the gear is up (its wheels vanish, but not from open wells)
  */
-export function rigPose(rig, st, { gt = 0, gearRig = null, up = false, rotor = false, scale = 1, rpm = 2355, exposure = RIG.exposure() }, out) {
+export function rigPose(rig, st, { gt = 0, gearRig = null, up = false, rotor = false, scale = 1, rpm = 2355, exposure = RIG.exposure(), blades = 0 }, out) {
   if (!out.part) { out.part = new Float32Array(N_PART * 12); out.group = new Float32Array(N_GROUP * 12); out.spin = new Float32Array(N_GROUP * 4); } const { part, group, spin } = out, P = PARTS, put = (k, m) => part.set(m, k * 12); for (let k = 0; k < N_PART; k++) put(k, I34); spin.fill(0);
   const hide = new Array(12).fill(0);
   for (const side of [0, 1]) { const T = rig.trucks[side]; if (!T) continue; const sq = rotor && rig.fine && !up ? GEAR.flat * (st.load ?? 0) : 0, m = turn([T.x, T.y, T.z], [0, 0, 1], st.tilt, [0, -st.oleo / scale - sq, 0]); put(P.truckL + side, m); put(P.flexL + side, m); put(P.wheelL + side, rotor ? hide : m); put(P.pistL + side, turn([0, 0, 0], [0, 0, 1], 0, [0, -st.oleo / scale - sq, 0])); group.set(mul34(legSwing(side, gt, gearRig), m), side * 12); spin.set([st.wheelA % TAU, Math.abs(st.wheelW) * exposure, up && !rig.wells ? 0 : 1, sq], side * 4); }
@@ -362,16 +424,18 @@ export function rigPose(rig, st, { gt = 0, gearRig = null, up = false, rotor = f
   // the close-up detail (js/aircraft/detail_77w.js): folding braces, doors of the nose bay
   if (rig.braces) for (const B of rig.braces) { const w = B.group, b = apply34(legSwing(w, gt, gearRig), B.b), L = [B.a[0] - b[0], B.a[1] - b[1], B.a[2] - b[2]], d = Math.hypot(...L), h = Math.sqrt(Math.max(0, B.len * B.len - d * d / 4)), u = [L[0] / d, L[1] / d, L[2] / d], q = B.pole * u[0], n = v.unit([B.pole - u[0] * q, -u[1] * q, -u[2] * q]), k = [0, 1, 2].map(i => (B.a[i] + b[i]) / 2 + n[i] * h); put(P[B.up], linkTo(B.a, B.k, B.a, k)); put(P[B.lo], linkTo(B.b, B.k, b, k)); }
   if (rig.noseDoors) { const { front: fr, aft } = gearCycle(st.gear); for (const side of [0, 1]) { const D = rig.noseDoors, m = side ? 1 : -1; for (const [n, o] of [['noseDoor', aft], ['noseFront', fr]]) { const h = D[n]; put(P[n + (side ? 'R' : 'L')], turn([h.p[0], h.p[1], h.p[2] * m], [h.a[0], h.a[1], h.a[2] * m], -m * h.open * o)); } } }
+  if (rig.braceDoor) { const { aft } = gearCycle(st.gear), h = rig.braceDoor; for (const side of [0, 1]) { const m = side ? 1 : -1; put(P['braceDoor' + (side ? 'R' : 'L')], turn([h.p[0], h.p[1], h.p[2] * m], h.a, m * h.open * aft)); } }   // (the small doors of the drag braces)
   if (rotor && rig.fans.length) put(P.fan, hide);
-  rig.fans.forEach((F, k) => { if (3 + k >= N_GROUP) return; const j = rig.fans.length === st.n1.length ? k : Math.min(k, st.n1.length - 1), n = st.n1[j] || 0; const q = F.ry / F.r; group.set([1, 0, 0, 0, 0, q, 0, F.c[1] * (1 - q), 0, 0, 1, 0], (3 + k) * 12); const w = n / 100 * rpm / 60 * TAU, E = fanShutter(w, F.blades, globalThis.SHA_FILM); spin.set(E ? [(st.fanA[j] || 0) + E.turn, E.smear, 1, E.even] : [st.fanA[j] || 0, w * exposure, 1, 0], (3 + k) * 4); });
+  rig.fans.forEach((F, k) => { if (3 + k >= N_GROUP) return; const j = rig.fans.length === st.n1.length ? k : Math.min(k, st.n1.length - 1), n = st.n1[j] || 0; const q = F.ry / F.r; group.set([1, 0, 0, 0, 0, q, 0, F.c[1] * (1 - q), 0, 0, 1, 0], (3 + k) * 12); const w = n / 100 * rpm / 60 * TAU, E = fanShutter(w, blades || F.blades, globalThis.SHA_FILM); spin.set(E ? [(st.fanA[j] || 0) + E.turn, E.smear, 1, E.even] : [st.fanA[j] || 0, w * exposure, 1, 0], (3 + k) * 4); });
   // control surfaces
   const S = rig.surf, f = st.flaps, set = (n, deg, F = null) => { for (const side of [0, 1]) { const pt = P[n + (side ? 'R' : 'L')], h = S[pt]; if (h) put(pt, turn(h.p, h.a, (typeof deg === 'function' ? deg(side) : deg) * DEG, F ? [tab(F.x, f), tab(F.y, f), 0] : undefined)); } };
   const M = FLAPS.main, md = tab(M.deg, f), roll = (side) => (side ? -1 : 1) * st.ail / DEG; set('main', md, M); set('out', tab(FLAPS.outboard.deg, f), FLAPS.outboard);
   set('flaperon', (side) => tab(FLAPS.flaperon.deg, f) + 0.8 * roll(side), FLAPS.flaperon); set('ail', roll);   // (ail > 0: the right wing's aileron up)
   for (const side of [0, 1]) { const a = S[P.aftL + side], m = S[P.mainL + side], A = FLAPS.aft; if (a && m) put(P.aftL + side, mul34(turn(m.p, m.a, md * DEG, [tab(M.x, f), tab(M.y, f), 0]), turn(a.p, a.a, (tab(A.deg, f) - md) * DEG, [tab(A.x, f), tab(A.y, f), 0]))); }   // (the aft segment rides on tracks at the end of the main one [HL])
-  for (const side of [0, 1]) for (const n of ['slatIn', 'slatOut']) { const h = S[P[n + (side ? 'R' : 'L')]]; if (h) { const d = tab(SLATS.f, f) * (h.k ?? 1); put(P[n + (side ? 'R' : 'L')], turn(h.p, h.a, -tab(n === 'slatIn' ? SLATS.degIn : SLATS.deg, f) * DEG, [h.f[0] * d, tab(SLATS.y, f) * (h.k ?? 1), h.f[2] * d])); } }
+  for (const side of [0, 1]) for (const n of ['slatIn', 'slatOut']) { const h = S[P[n + (side ? 'R' : 'L')]]; if (h) { const Q = n === 'slatIn' ? SLATS.in : SLATS.out, d = tab(Q.f, f); put(P[n + (side ? 'R' : 'L')], turn(h.p, h.a, -tab(Q.deg, f) * DEG, [h.f[0] * d, tab(Q.y, f), h.f[2] * d])); } }
   set('fairIn', tab(FAIRS.in, f)); set('fairOut', tab(FAIRS.out, f));
   set('spIn', -SPOILER_DEG * st.spoilers); set('spOut', -SPOILER_DEG * st.spoilers); set('elev', st.elev / DEG); if (S[P.rudder]) put(P.rudder, turn(S[P.rudder].p, S[P.rudder].a, st.rud));
+  if (rig.fine) { const r = st.rev || 0; put(P.sleeve, turn([0, 0, 0], [1, 0, 0], 0, [-REV.travel / scale * r, 0, 0])); if (!(r > 0.001)) put(P.cascade, hide); }   // (shut: the vanes are folded into a point)
   if (rig.lift) liftPose(rig.lift, st, put);
   return out;
 }
@@ -381,9 +445,10 @@ export function rigPose(rig, st, { gt = 0, gearRig = null, up = false, rotor = f
  * Triangles of the rotating parts in model coordinates (gear down, angle 0). Vertex: pos, nrm, uv = [axial position against the half width / the
  * fan radius, radius / R], col = [plane coordinates / R (wheels x, y; fans y, z), kind, R], extra = [group, number of blades, 0, 0].
  * kind: 0 wheel, its outer face (the axle nut), 1 wheel, inner face, 2 tread, 3 spinner, 4 blade, 5 the blades' envelope (drawn while they are too
- * fast to be seen singly), 6 dark back wall.
+ * fast to be seen singly), 6 dark back wall; 4 and 5 plus 0.3: blades of bare titanium. eng (engineOf): the engine of the aircraft, whose blades are drawn instead of the model's; a fan that turns
+ * the other way is the mirror image (extra z = 1; col has the place in the mirror, the shader turns it back)
  */
-export function rotorMesh(rig) {
+export function rotorMesh(rig, eng = null) {
   const V = { pos: [], nrm: [], uv: [], col: [], extra: [], idx: [] }; let n = 0; const add = (p, nr, uv, col, g) => { V.pos.push(...p); V.nrm.push(...nr); V.uv.push(...uv); V.col.push(...col); V.extra.push(g, blades, 0, 0); return n++; }; let blades = 0;
   /** a surface of revolution about the axis through c: prof = [[axial, radius, kind, new edge?], ..] in model units, axis 2 (wheels) or 0 (fans) */
   const lathe = (c, axis, prof, seg, R, half, g) => {
@@ -399,17 +464,20 @@ export function rotorMesh(rig) {
     for (const p of [outer, tread, inner]) lathe(w.c, 2, p, rig.fine ? 56 : 32, R, h, w.group);
   }
   const fansFrom = V.idx.length; rig.fans.forEach((F, k) => {
-    const g = 3 + k; if (g >= N_GROUP) return; blades = F.blades; const R = F.r * 0.975, B = fanBlade(F), c = [F.x, F.c[1], F.c[2]];   // F.x: the plane of the blades' leading edges at the hub
+    const g = 3 + k; if (g >= N_GROUP) return; blades = eng ? eng.blades : F.blades; const first = n, ti = eng && eng.ti ? 0.3 : 0, R = F.r * 0.975, B = fanBlade({ blades }), c = [F.x, F.c[1], F.c[2]];   // F.x: the plane of the blades' leading edges at the hub
     // spinner: a rounded cone up to the hub, then the back wall behind the blades
     const S = [0, 2, 4, 5, 7, 8, 10].map(q => HUB_GE90.spinner[q]).map(([s, r]) => [(HUB_S - s) / FAN.tipR * R, r / FAN.tipR * R, 3]); lathe(c, 0, S, 48, R, R, g); lathe(c, 0, [[...S[6]], [0, HUB * R, 3], [-0.36 * R, HUB * R * 1.22, 3]], 48, R, R, g); lathe(c, 0, [[-0.37 * R, 0.2 * R, 6], [-0.37 * R, 1.008 * R, 6], [0.04 * R, 1.008 * R, 6, 0, 1], [0.035 * R, 1.075 * R, 6]], 48, R, R, g);   // (and the case around the blade tips, with a flange that closes the gap to the many-sided intake)
     // blades: suction and pressure side
-    const nr = 9, nc = 5, m = F.blades; for (let b = 0; b < m; b++) for (const side of [1, -1]) { const base = n, th0 = b / m * TAU; for (let i = 0; i <= nr; i++) for (let j = 0; j <= nc; j++) { const q = bladePoint(B, i / nr, j / nc, side), th = th0 + q.th, cs = Math.cos(th), sn = Math.sin(th), p = [c[0] + q.x * R, c[1] + q.r * R * cs, c[2] + q.r * R * sn]; add(p, [q.n[0], q.n[1] * cs - q.n[2] * sn, q.n[1] * sn + q.n[2] * cs], [j / nc, q.r], [q.r * cs, q.r * sn, 4, R], g); } for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const a = base + i * (nc + 1) + j; V.idx.push(a, a + nc + 1, a + 1, a + 1, a + nc + 1, a + nc + 2); } }
-    const E = []; for (let q = 0; q <= 8; q++) { const u = q / 8; E.push([bladePoint(B, u, 0, 0).x * R + 0.004 * R, mix(HUB, 1, u) * R, 5]); } lathe(c, 0, E, 48, R, R, g);
+    const nr = 9, nc = 5, m = blades; for (let b = 0; b < m; b++) for (const side of [1, -1]) { const base = n, th0 = b / m * TAU; for (let i = 0; i <= nr; i++) for (let j = 0; j <= nc; j++) { const q = bladePoint(B, i / nr, j / nc, side), th = th0 + q.th, cs = Math.cos(th), sn = Math.sin(th), p = [c[0] + q.x * R, c[1] + q.r * R * cs, c[2] + q.r * R * sn]; add(p, [q.n[0], q.n[1] * cs - q.n[2] * sn, q.n[1] * sn + q.n[2] * cs], [j / nc, q.r], [q.r * cs, q.r * sn, 4 + ti, R], g); } for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const a = base + i * (nc + 1) + j; V.idx.push(a, a + nc + 1, a + 1, a + 1, a + nc + 1, a + nc + 2); } }
+    const E = []; for (let q = 0; q <= 8; q++) { const u = q / 8; E.push([bladePoint(B, u, 0, 0).x * R + 0.004 * R, mix(HUB, 1, u) * R, 5 + ti]); } lathe(c, 0, E, 48, R, R, g);
+    if (eng && eng.turn < 0) for (let i = first; i < n; i++) { V.pos[i * 3 + 2] = 2 * c[2] - V.pos[i * 3 + 2]; V.nrm[i * 3 + 2] *= -1; V.extra[i * 4 + 2] = 1; }
   });
   return { pos: new Float32Array(V.pos), nrm: new Float32Array(V.nrm), uv: new Float32Array(V.uv), col: new Float32Array(V.col), extra: new Float32Array(V.extra), idx: new Uint32Array(V.idx), fansFrom };
 }
 /** the blade of fan_ge90.js against the radius of the fan, for every engine (k: more blades are narrower): u 0 hub .. 1 tip, c 0 leading .. 1 trailing edge, side 1: the face seen from the front, -1: the other -> { r, x: forward of the leading edge at the hub, th, n } */
 export const HUB = 0.31; const HUB_S = 1.08;
+/** how far the blades reach behind the leading edge at the hub, in parts of the tip radius */
+function bladeDepth(blades) { const B = fanBlade({ blades }); let d = 0; for (let i = 0; i <= 9; i++) for (let j = 0; j <= 5; j++) d = Math.max(d, -bladePoint(B, i / 9, j / 5, 0).x); return d; }
 export function fanBlade(F) { return { pitch: TAU / F.blades, k: Math.pow(22 / Math.max(18, F.blades), 0.85), seen: new Map() }; }
 export function bladePoint(B, u, c, side) { const key = u * 1e3 + c * 10 + (side || 0) * 1e5; let p = B.seen.get(key); if (p) return p; const r = mix(HUB - 0.015, 1, u), q = bladeAt(r * FAN.tipR, c, side || 0, B.k), n = bladeAt(r * FAN.tipR, Math.max(c, 0.06), side || 0, B.k).n; B.seen.set(key, p = { r, x: (HUB_S - q.s) / FAN.tipR, th: q.a, n: [-n[0], n[1], n[2]] }); return p; }   // (every blade is the same: worked out once; the round nose is too small for so few triangles)
 /** one blade spacing seen from the front, for the fan that turns too fast for single blades (fan_ge90.js fanMap) */

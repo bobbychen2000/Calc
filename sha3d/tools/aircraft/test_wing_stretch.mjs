@@ -5,13 +5,13 @@
 // largest change is printed. The forward plug may still press the wing root's leading edge where a section is taken out right
 // at the wing (777-200LR); that is reported, not judged.  Run: node tools/aircraft/test_wing_stretch.mjs [--old]  (--old: without
 // the rule, as it was drawn until 22 Dec 2026; must fail). sha3d: the rule stands in js/aircraft/stretch.js alone (wingOut; fit.js is part of the key of the stored days)
-//; the types that were right before keep every number (last line)
+//; the types that were right before keep every number (last line). --newer: the same on the newer files of data/models/ (their own corners, so without that line)
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
 import { TYPES, SPEC } from '../../js/aircraft/types.js'; import { TYPE_MODEL, fitType } from '../../js/aircraft/fit.js'; import { applyStretch } from '../../js/aircraft/stretch.js';
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), OLD = process.argv.includes('--old'), cache = new Map();
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), OLD = process.argv.includes('--old'), NEWER = process.argv.includes('--newer'), cache = new Map();
 function load(k) {
   if (cache.has(k)) return cache.get(k);
-  let raw = fs.readFileSync(path.join(ROOT, '../sfo3d/data/models', k + '.sfom')); if (raw[0] === 0x1f) raw = zlib.gunzipSync(raw);
+  const own = path.join(ROOT, 'data/models', k + '-r2.sfom'); let raw = fs.readFileSync(NEWER && fs.existsSync(own) ? own : path.join(ROOT, '../sfo3d/data/models', k + '.sfom')); if (raw[0] === 0x1f) raw = zlib.gunzipSync(raw);
   const ab = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length), hl = new DataView(ab).getUint32(8, true), h = JSON.parse(Buffer.from(ab, 12, hl).toString()), B = 12 + hl, q = h.quant, nv = h.nv;
   const pq = new Uint16Array(ab, B + h.offsets.pos, nv * 3), zone = new Uint8Array(ab, B + h.offsets.zone, nv), pos = new Float32Array(nv * 3);
   for (let i = 0; i < nv * 3; i++) pos[i] = q.pmin[i % 3] + pq[i] * q.pscale[i % 3];
@@ -36,5 +36,5 @@ for (const t of Object.keys(TYPE_MODEL)) {
 const KEEP = { a319: 'b3f91ff5', a320: 'a939894a', a321: '473dc8c3', a20n: '8d09784', a21n: '590adcb3', a332: '5c9470f5', a333: '7355bbd6', a359: '29b0407d', b737: 'efde8734', b738: 'f2f2c647', b38m: '6dc41f26', b788: '7be6acbc', b789: '44eaca03', b78x: 'bf8f2c94' };
 { const sum = (t) => { const k = TYPE_MODEL[t]; fitType(t, k); const f = TYPES[t].fit, M = load(k), p = M.pos.slice(); if (f.stretch) applyStretch(p, M.zone, M.nv, f.stretch, { ...M.dims }); const b = new Uint32Array(p.buffer); let h = 2166136261; for (const x of b) h = Math.imul(h ^ x, 16777619) >>> 0; return h.toString(16); };
   if (process.argv.includes('--sums')) { console.log(JSON.stringify(Object.fromEntries(Object.keys(KEEP).map(t => [t, sum(t)])))); process.exit(); }
-  const off = Object.keys(KEEP).filter(t => sum(t) !== KEEP[t]); if (off.length && !OLD) bad++; console.log(`${off.length ? 'FAIL' : 'ok  '} ${Object.keys(KEEP).length - off.length} of ${Object.keys(KEEP).length} types of Hongqiao as before ${off.join(' ')}`); }
+  const off = Object.keys(KEEP).filter(t => !NEWER && sum(t) !== KEEP[t]); if (off.length && !OLD) bad++; console.log(`${off.length ? 'FAIL' : 'ok  '} ${Object.keys(KEEP).length - off.length} of ${Object.keys(KEEP).length} types of Hongqiao as before ${off.join(' ')}`); }
 console.log(bad || seen < 15 ? `FAIL: ${bad} of ${seen} types` : `PASS: the wing keeps its shape on all ${seen} stretched and shortened types`); process.exitCode = bad || seen < 15 ? 1 : 0;

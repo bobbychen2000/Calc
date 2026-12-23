@@ -7,7 +7,7 @@
 // side faces pavement. Prints counts; exits 1 on a failure.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import vm from 'vm';
 import { Geo } from '../../js/geom.js';
-import { buildPart, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement, insidePolys } from '../../js/world/buildings3d.js';
+import { buildPart, facadeDetail, buildExtras, skyLoss, buildHangar, buildControlTower, buildBlockTower, buildContextBlocks, buildWaterEdges, airsidePavement, insidePolys } from '../../js/world/buildings3d.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const load = (f, name) => { const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx); return ctx.window[name]; };
@@ -62,14 +62,21 @@ for (const t of D.towers) {
   if (bn) for (const [a, b] of kerbs) { if ((a[1] - mid[1]) * (b[1] - mid[1]) > 0) continue; const x = a[0] + (b[0] - a[0]) * (mid[1] - a[1]) / (b[1] - a[1] || 1); if (Math.abs(x - mid[0]) < 30) side[x < mid[0] ? 0 : 1]++; }
   if (bn && (side[0] !== 1 || side[1] !== 1)) bad(`banks: taxiway BN over the basin has ${side.join(' / ')} kerbs west / east of it, expected 1 / 1`);
   console.log(`bank kerb m ${L}, ${kerbs.length} pieces; samples on airside pavement ${on} / ${n}; taxiway BN over the basin: kerbs west / east ${side.join(' / ')}`); }
-// fix round 1 (review L2): the T1 hall arch keeps its crest at the B3 height + the 1.3 m slab, eaves rise lower
-for (const p of D.parts.filter(p => p.roof_form && p.roof_form.kind === 'arch')) {
-  const g = new Geo(); buildPart(g, p); let top = -1e9, lo = 1e9; for (let i = 1; i < g.pos.length; i += 3) top = Math.max(top, g.pos[i]);
-  for (let i = 1; i < g.pos.length; i += 3) if (g.nrm[i] > 0.5) lo = Math.min(lo, g.pos[i]);
-  if (Math.abs(top - (p.h + 1.3)) > 0.05) bad(`${p.id}: arch crest ${top.toFixed(2)} vs h + 1.3 = ${(p.h + 1.3).toFixed(2)}`);
-  if (Math.abs(lo - (p.h - p.roof_form.rise + 1.3)) > 0.3) bad(`${p.id}: lowest up-facing roof ${lo.toFixed(2)} vs eaves + slab ${(p.h - p.roof_form.rise + 1.3).toFixed(2)}`);
-  console.log(`${p.id}: arch crest ${top.toFixed(2)} m, eaves roof ${lo.toFixed(2)} m (rise ${p.roof_form.rise}, src ${p.roof_form.src})`);
-}
+// the central hall of T1 as photo 02 shows it (tools/buildings/photo02.py): flat top at the measured height, a glass front that faces the runway, a wedge at each end whose roof rises away from it,
+// red letters above the fascia that read from the runway; no arch any more. The simple version of the low tier is smaller than the arch was, and what is added near the camera stays off it
+{ const p = D.parts.find(q => q.id === 't1_hall'), f = p.roof_form; if (!f || f.kind !== 'hall') bad('t1_hall: no hall form'); const mats = (g) => { const m = new Map(); for (let i = 0; i < g.ext.length; i += 4) m.set(g.ext[i + 2], (m.get(g.ext[i + 2]) || 0) + 1); return m; };
+  const lo = new Geo(), hi = new Geo(); buildPart(lo, p); buildPart(hi, p, true); const top = (g, sel) => { let t = -1e9; for (let i = 0; i < g.nv; i++) if (sel(i)) t = Math.max(t, g.pos[i * 3 + 1]); return t; }, let_ = (i) => hi.ext[i * 4 + 2] === 20; const roof = top(hi, (i) => !let_(i) && hi.nrm[i * 3 + 1] > 0.99);
+  if (Math.abs(roof - (p.h + 1.3)) > 0.8) bad(`t1_hall: flat roof at ${roof.toFixed(2)} m, expected about ${p.h + 1.3}`); if (lo.idx.length / 3 > 400) bad(`t1_hall: ${lo.idx.length / 3} triangles on the low tier (the arch had about 1,000)`); if (mats(lo).has(20) || !mats(hi).has(20) || !mats(lo).has(18)) bad('t1_hall: letters or glass front in the wrong place');
+  let west = 0, n = 0; for (let i = 0; i < hi.nv; i++) if (hi.ext[i * 4 + 2] === 18) { n++; if (hi.nrm[i * 3] < -0.3) west++; } if (west < n * 0.5) bad('t1_hall: the glass front does not face the runway');
+  for (const q of f.sheds) if (!(q.top[2] > q.top[0] + 5 && q.top[3] > q.top[1] + 5 && q.ring[2][0] > q.ring[1][0] + 30)) bad('t1_hall: a wedge does not rise away from the runway'); const lz = []; for (let i = 0; i < hi.nv; i++) if (let_(i)) lz.push([hi.pos[i * 3], hi.pos[i * 3 + 1], hi.pos[i * 3 + 2]]); const c = (k) => [Math.min(...lz.map(v => v[k])), Math.max(...lz.map(v => v[k]))]; if (c(1)[0] < 23.5 || c(1)[1] > 30.5 || c(2)[0] < 231 || c(2)[1] > 275) bad(`t1_hall: letters at y ${c(1)}, z ${c(2)}`);
+  tris += check(hi, 't1_hall (rich)', null); console.log(`t1_hall: flat roof ${roof.toFixed(2)} m, letters ${c(1).map(v => v.toFixed(1)).join('-')} m high at z ${c(2).map(v => v.toFixed(0)).join('-')}; triangles low ${lo.idx.length / 3}, high ${hi.idx.length / 3}`); }
+// what is added on high and ultra: every part, its facade and the extras are whole; the front of T1 is an open recess there
+{ const g = new Geo(); let low = 0; for (const p of D.parts) { const a = new Geo(); buildPart(a, p); low += a.idx.length / 3; buildPart(g, p, true); facadeDetail(g, p); } const part = g.idx.length / 3; buildExtras(g, D); check(g, 'all parts (rich)', null); console.log(`triangles: low ${low}, high and ultra ${g.idx.length / 3} (extras ${g.idx.length / 3 - part})`); if (low > 32757) bad(`the low tier has ${low} triangles of terminals and hub (32,757 before)`);
+  if ((D.t1_heads || []).length !== 13 || (D.canopies || []).length !== 4) bad('t1_heads or canopies missing'); }
+// the sky that terminals hide from the ground: beside a long wall it is 0.5 (1 - d / sqrt(d2 + h2)); nothing under open sky; at most half beside one wall
+{ const w = skyLoss({ parts: [{ style: 't2_pier', h: 15, polys: [[[[-600, -40], [600, -40], [600, 0], [-600, 0]]]] }], hangars: [] }), near = (d) => { let b = [1e9]; for (let i = 0; i < w.n; i++) { const r = Math.hypot(w.pos[i * 3], w.pos[i * 3 + 2] - d); if (r < b[0]) b = [r, w.col[i * 4], w.pos[i * 3 + 2]]; } return b; }; for (const d of [5.5, 11, 22]) { const [, v, z] = near(d), f = 0.5 * (1 - z / Math.hypot(z, 15)); if (Math.abs(v - f) > 0.012) bad(`sky shade: ${v.toFixed(3)} at ${z} m, formula ${f.toFixed(3)}`); }
+  const q = skyLoss(D); if (!q || q.n < 5000 || q.n > 40000 || q.col.some(v => !(v >= 0 && v <= 0.95))) bad('sky shade: ' + (q && q.n) + ' points'); console.log(`sky shade: ${q.n} points, beside a wall as the formula`); }
+{ const G = await import('../common/glsl.mjs'), O = await import('../../js/shaders/objects.js'), r = await G.glsl([['obj', O.OBJ_VS, O.OBJ_FS], ['objF', O.OBJ_VS, O.OBJ_FS, { SHA_FACADE: 1 }], ['objFS', O.OBJ_VS, O.OBJ_FS, { SHA_FACADE: 1, SOFT_SUN: 1 }], ['objI', O.OBJ_VS, O.OBJ_FS, { INSTANCED: 1 }]]); if (r.bad) bad('shaders: ' + r.lines.join('; ')); console.log('object shaders ' + (r.tool ? 'compile' : 'not compiled: glslangValidator is missing')); }
 // fix round 1 (review L5): context palette - wall luminance 0.18-0.58 (no white blocks), roofs darker than walls
 { const { contextColours } = await import('../../js/world/buildings3d.js'); const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; let n = 0, hi = 0, inv = 0;
   for (const b of A.context.buildings) { const C = contextColours(b.id, b.kind || 'building'); n++; if (lum(C.wall) > 0.58 || lum(C.wall) < 0.18) hi++; if (lum(C.roof) >= lum(C.wall)) inv++; }

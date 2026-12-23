@@ -117,7 +117,11 @@ uniform float uGroundY; // sha3d: nominal ground height (frame ground_y_nominal)
 float gridLine(float x, float period, float w){ float f = abs(fract(x / period + 0.5) - 0.5) * period; float fw = fwidth(x) * 0.8; return 1.0 - smoothstep(w, w + fw, f); }
 // fix 1: grid-line coverage that tends to the mean line coverage (2 w / period) once a pixel spans a period (gridLine alone
 // tends to 1 there, which darkened whole distant facades at night)
+#ifdef SHA_FACADE   // (the share of the pixel under the line, however large the pixel is: thin frames far away must not turn a dark window grey)
+float gridAA(float x, float period, float w){ float f = max(fwidth(x), 1e-4), d = abs(fract(x / period + 0.5) - 0.5) * period; return mix(clamp((w + 0.5 * f - d) / f, 0.0, 1.0) * min(1.0, 2.0 * w / f), min(1.0, 2.0 * w / period), smoothstep(0.35 * period, 0.9 * period, f)); }
+#else
 float gridAA(float x, float period, float w){ return mix(gridLine(x, period, w), min(1.0, 2.0 * w / period), smoothstep(0.25 * period, 0.8 * period, fwidth(x))); }
+#endif
 void main(){
   vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
   vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
@@ -182,8 +186,18 @@ void main(){
     N = normalize(N + (vec3(wt.x, 0, wt.y)) * rib * 0.12 * (1.0 - abs(LN.y)) * (1.0 - smoothstep(20.0, 120.0, dist)));
     albedo *= 0.95 + 0.1 * texture(uNoise, vec2(u * 0.02, v * 0.1)).b;
     albedo *= 1.0 - 0.3 * smoothstep(1.5, 0.0, v);
+#ifdef SHA_FACADE            // high and ultra: sheets of 6 x 8 m, a little different from each other, joints, rain marks, and on walls higher than 21 m a strip of panes that let daylight in [inf]
+    if (abs(LN.y) < 0.3) { float k = hash12(vec2(floor(u / 6.0), floor(v / 8.0)) + 3.0), jn = max(gridAA(u, 6.0, 0.10), gridAA(v, 8.0, 0.10)), pw = fwidth(v) + 1e-4, st = clamp((v - 18.6) / pw + 0.5, 0.0, 1.0) * clamp((20.4 - v) / pw + 0.5, 0.0, 1.0), pn = hash12(vec2(floor(u / 2.0), 5.0));
+      albedo *= (0.90 + 0.13 * k) * (0.88 + 0.2 * texture(uNoise, vec2(u * 0.023, v * 0.019)).b) * (1.0 - 0.17 * smoothstep(0.48, 0.8, texture(uNoise, vec2(u * 0.14, 0.7 + v * 0.005)).g)) * (1.0 - 0.28 * jn);
+      albedo = mix(albedo, vec3(0.16, 0.19, 0.21) * (0.75 + 0.5 * pn) * (1.0 - 0.5 * gridAA(u, 2.0, 0.09)), st); extraEmis += vec3(1.0, 0.94, 0.82) * uNight * 0.12 * st; }
+#endif
   } else if (mat == 5) { // flat roof
     vec2 rp = wp.xz;
+#ifdef SHA_FACADE            // high and ultra: sheets with joints, falls every 24 m with their gutters, patches, stains where water stands and runs [inf] (js/world/buildings3d.js roofWorks lies on it)
+    if (LN.y > 0.5) { vec2 q = vec2(rp.x * 0.99891 - rp.y * 0.04663, rp.x * 0.04663 + rp.y * 0.99891); float fq = max(fwidth(q.x), fwidth(q.y)), far = smoothstep(0.5, 2.5, fq); vec4 n1 = texture(uNoise, q * vec2(0.021, 0.027)), n2 = texture(uNoise, q * vec2(0.11, 0.021)), n3 = texture(uNoise, q * 0.19);
+      float seam = max(gridAA(q.x, metal > 0.2 ? 0.62 : 1.9, 0.022), gridAA(q.y, 11.4, 0.035)), gut = gridAA(q.y, 24.0, 0.32), cl = hash12(floor(vec2(q.x / 7.6, q.y / 11.4)) + 7.0), pond = smoothstep(0.54, 0.86, n1.r * 0.7 + n1.b * 0.42) * (1.0 - far * 0.5);
+      albedo *= mix(cl < 0.10 ? 0.74 : cl > 0.93 ? 1.24 : 0.96 + 0.08 * cl, 1.0, 0.5 * far) * (0.80 + 0.30 * n2.g + 0.16 * (n3.a - 0.5)) * (1.0 - 0.26 * pond); albedo *= 1.0 - (0.30 * seam + 0.42 * gut) * (1.0 - 0.6 * far); rough = mix(rough, 0.45, pond * 0.4); }
+#endif
     albedo *= 0.8 + 0.35 * texture(uNoise, rp * 0.01).b;
     float hv = step(0.82, texture(uNoise, floor(rp / 6.0) * 0.173).r);
     albedo = mix(albedo, min(albedo * 1.5 + 0.03, vec3(0.6)), hv * 0.6);   // fix 1 (L5): relative patches (a fixed 0.62 read as white spots on the darker roofs)
@@ -248,9 +262,23 @@ void main(){
     // aliased into dotted beige outlines on the water at distance; dithered fade-out from 650 to 850 m [inf]
     if (hash12(gl_FragCoord.xy + 0.37) < smoothstep(650.0, 850.0, dist)) discard;
     albedo *= 0.9 + 0.2 * texture(uNoise, vec2(u, v) * 0.05).b;
+  } else if (mat == 18) { // the light glass front of the hall of T1 (photo 02): printed panes that let daylight through, frames every 3 m, a brighter upper and a bluer lower half
+    float fr = max(gridAA(u, 2.9, 0.05), gridAA(v, 2.5, 0.05)), k = hash12(vec2(floor(u / 2.9), floor(v / 2.5))), up_ = step(18.4, v);
+    albedo = mix(mix(vec3(0.34, 0.40, 0.45), vec3(0.50, 0.505, 0.47), up_) * (0.90 + 0.16 * k), vec3(0.20, 0.21, 0.22), fr); rough = mix(0.16, 0.5, fr); extraEmis += vec3(1.0, 0.86, 0.64) * (0.012 + 0.30 * uNight) * (0.7 + 0.5 * k) * (1.0 - fr) * (0.75 + 0.35 * up_);
+  } else if (mat == 19) { // painted metal panels: joints, dust, rain marks below every edge
+    float jn = max(gridAA(u, 3.0, 0.018), gridAA(v, 1.1, 0.014)), run = texture(uNoise, vec2(u * 0.16, 0.2 + v * 0.004)).g, run2 = texture(uNoise, vec2(u * 0.031, v * 0.012)).b; albedo *= (0.84 + 0.26 * run2) * (1.0 - 0.20 * smoothstep(0.45, 0.8, run) * (1.0 - abs(LN.y))) * (1.0 - 0.30 * jn * (1.0 - abs(LN.y)));
+  } else if (mat == 20) { // red letters on a roof, lit from inside after sunset
+    extraEmis += vec3(1.0, 0.075, 0.035) * uNight * 0.95;
   } else if (mat == 13) { // hangar door
     float panel = gridLine(u, 6.0, 0.08); float rib = sin(v * 6.2831 / 0.4);
     albedo *= (0.95 + 0.05 * rib) * (1.0 - 0.3 * panel);
+#ifdef SHA_FACADE            // high and ultra: leaves of slightly different age, their frames, a row of windows at eye level and one high up, a wicket door in some, wheels and dirt at the foot [inf]
+    { float id = floor(u / 6.0), k = hash12(vec2(id, 3.7)), x = fract(u / 6.0) * 6.0, pw = fwidth(v) + 1e-4, pu = fwidth(u) + 1e-4, y1 = clamp((v - 1.7) / pw + 0.5, 0.0, 1.0) * clamp((2.9 - v) / pw + 0.5, 0.0, 1.0), y2 = clamp((v - 10.6) / pw + 0.5, 0.0, 1.0) * clamp((12.4 - v) / pw + 0.5, 0.0, 1.0);
+      float in_ = clamp((x - 0.7) / pu + 0.5, 0.0, 1.0) * clamp((5.3 - x) / pu + 0.5, 0.0, 1.0) * (1.0 - gridAA(x - 0.7, 1.15, 0.09)), wd = in_ * max(y1, y2), wk = step(0.7, k) * clamp((x - 2.4) / pu + 0.5, 0.0, 1.0) * clamp((3.4 - x) / pu + 0.5, 0.0, 1.0) * clamp((2.1 - v) / pw + 0.5, 0.0, 1.0);
+      float fr = max(gridAA(v, 4.4, 0.10), gridAA(u, 6.0, 0.34)), run = texture(uNoise, vec2(u * 0.13, 0.3 + v * 0.005)).g, dust = texture(uNoise, vec2(u * 0.021, v * 0.017)).b;
+      albedo *= (0.86 + 0.16 * k) * (0.86 + 0.22 * dust) * (1.0 - 0.18 * smoothstep(0.5, 0.8, run)) * (1.0 - 0.22 * fr) * mix(0.62, 1.0, smoothstep(0.1, 1.5, v)); albedo = mix(albedo, vec3(0.035, 0.042, 0.05), wd); albedo = mix(albedo, vec3(0.10, 0.12, 0.15), wk); rough = mix(rough, 0.12, wd); metal *= 1.0 - wd;
+      extraEmis += vec3(1.0, 0.92, 0.78) * uNight * 0.35 * wd * step(0.35, hash12(vec2(floor(u / 24.0), 9.1))); }
+#endif
   }
   float sh = getShadow(wp, N, dist) * cloudShadow(wp);
   // cheap ground-contact AO for buildings

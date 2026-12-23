@@ -7,19 +7,21 @@ import { ENG_77W as ENG } from '../aircraft/stretch.js';
 
 export const SKINS = { 'CES:b77w': CES_B77W };
 /** on: js/live/app.js sets the budget of the sharp liveries by tier; a skin needs the 288 MB of the high tier. px: pixels per metre from which on it is worn */
-export const SKIN = { on: true, minBudget: 256e6, px: 5, bytes: 4096 * 2048 * 4 * 4 / 3 };
+export const SKIN = { on: true, minBudget: 256e6, px: 2.5, bytes: 4096 * 2048 * 4 * 4 / 3 };
 const keys = new Set(Object.keys(SKINS).map(k => k.split(':')[1]));
 export const hasSkin = (modelKey) => keys.has(modelKey);
 
-const bodyW = (s) => (s < 57 ? 3.1 : Math.max(0.35, 3.1 - 0.155 * (s - 57))), axisY = (s) => (s < 10 ? -0.64 * (1 - s / 10) ** 2 : s > 55.5 ? 0.085 * (s - 55.5) : 0);
+const HALF = [[57, 3.10], [60, 2.75], [62, 2.46], [64, 2.07], [66, 1.63], [68, 1.14], [70, 0.75], [72.8, 0.24]];   // half the width of the body behind the last window [cut from the model]
+const bodyW = (s) => { let i = 1; while (i < HALF.length - 1 && HALF[i][0] < s) i++; const [a, u] = HALF[i - 1], [b, v] = HALF[i]; return s < 57 ? 3.1 : Math.max(0.2, u + (v - u) * (s - a) / (b - a)); }, axisY = (s) => (s < 10 ? -0.64 * (1 - s / 10) ** 2 : s > 55.5 ? 0.085 * (s - 55.5) : 0);
 /** which chart a triangle of the 777 belongs to (0 none, 1 body, 2 wing, 3 fin, 4 tailplane, 5 cowl, 6 the walls inside the slit of the elevator), from its middle and its normal, in model units */
-function chartOf(zone, kind, x, y, z, nx, ny, nz) {
+export function chartOf(zone, kind, x, y, z, nx, ny, nz) {
   if (kind !== 0) return 0; const s = -x, a = Math.abs(z);
   if (zone === 1) return 3;
   if (zone === 2) { const dy = y - ENG.y, dz = a - ENG.z, r = Math.hypot(dy, dz), q = s + ENG.x; return r > 1.35 && r < 2.05 && q > 0.2 && q < 5.4 && (ny * dy + nz * Math.sign(z) * dz) / r > 0.3 ? 5 : 0; }
   if (zone !== 0 && zone !== 4) return 0;
   if (s > 57 && a < 0.62 && y > 3.12) return 3;
-  if (s > 60 && a > bodyW(s) + 0.05 && y > 0.8 && y < 2.9) return Math.abs(ny) > 0.35 ? 4 : Math.abs(nx) > 0.6 && Math.abs(nz) > 0.3 ? 6 : 0;
+  if (s > 62.3 + 0.769 * a && a > bodyW(s) + 0.05 && y > 0.8 && y < 2.9) return Math.abs(ny) > 0.35 ? 4 : Math.abs(nx) > 0.6 && Math.abs(nz) > 0.3 ? 6 : 0;   // (behind the leading edge of the tailplane: ahead of it the body itself is that wide, and its rear door lost a corner)
+  if (s > 57) return a < bodyW(s) + 0.25 && Math.hypot(y - axisY(s), z) < 3.75 ? 1 : 0;       // (the tail cone is flat at the sides and pointed: every part of it is body)
   const fair = s > 22 && s < 47;                                                             // (the fairing under the wing root is a box: its corners lie further out than the round body, its walls beyond the wing's first rib)
   if (zone === 0 && a > 3.2 && s > 24 && s < 52) return Math.abs(ny) > 0.3 || nx > 0.5 ? 2 : fair && a < 3.6 && y < -1.2 ? 1 : 0;
   const r = Math.hypot(y - axisY(s), z); if (zone === 4 && s > 30 && ny * y + nz * z < 0.2 * r) return 0;        // (the inside of the doors of the main gear)
@@ -31,7 +33,7 @@ export function skinAttribute({ pos, nrm, extra, idx, nv }) {
   for (let t = 0; t + 2 < idx.length; t += 3) {
     const I = [idx[t], idx[t + 1], idx[t + 2]], e = extra[I[2] * 4], zone = Math.floor(e % 16 + 0.5), kind = Math.floor(extra[I[2] * 4 + 1] % 8 + 0.5), m = [0, 0, 0], n = [0, 0, 0];
     for (const i of I) for (let k = 0; k < 3; k++) { m[k] += pos[i * 3 + k] / 3; n[k] += nrm[i * 3 + k] / 3; }
-    if (kind === 1) { if (m[0] > -4) panes.push(I); continue; }
+    if (kind === 1) { if (m[0] > -4 && extra[I[2] * 4 + 2] > 0.1) panes.push(I); continue; }   // (rougher than 0.1: not the panes of js/aircraft/flightdeck_join.js, which have frames of their own)
     const c = extra[I[2] * 4 + 3] > 0.05 ? 0 : chartOf(zone, kind, m[0], m[1], m[2], n[0], n[1], n[2]); if (c) for (const i of I) if (!out[i * 4]) out[i * 4] = c;
   }
   // panes: triangles that share a place belong together; an edge of only one triangle is an outer edge; outer edges that go on nearly straight are one side
@@ -68,5 +70,6 @@ export function dataTexture(img) {
 /** the uniforms of the skin for one aircraft: tex (or null) comes from js/live/models.js skinTexture */
 export function skinUniforms(U, tex, sk) {
   if (!none) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); none = { tex: t }; }   // (0.016: no paint swallows a colour altogether)
-  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : 0; if (tex) U.uPaint = sk.lin || (sk.lin = sk.paints.flatMap(lin).map(v => Math.max(v, 0.016)));
+  U.uSkin = tex || none; U.uSkinOn = tex ? 1 : sk && !(typeof window !== 'undefined' && window.SHA_LIVERY_BASE) ? -1 : 0;   // (-1: it has one but is far away; the single-page version never wears one)
+  if (tex) U.uPaint = sk.lin || (sk.lin = sk.paints.flatMap(lin).map(v => Math.max(v, 0.016)));
 }

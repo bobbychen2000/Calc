@@ -6,7 +6,7 @@
  "facts_787": "sizes and outlines of the 787: Boeing D6-58333 Rev Q; engine measured on photographs, none of which is in the repository: docs/research/engines_777_787.md of sfo3d",
  "notice": "see also sfo3d/docs/ATTRIBUTION_models.md; the notice is shown in the About panel (js/live/about.js)",
  "files": {
-  "a319-2.sfom": {
+  "a319-r2.sfom": {
    "of": "Airbus A319",
    "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a319.sfom, unchanged",
    "bytes": 414948,
@@ -18,7 +18,7 @@
    "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
    "texture_layout": "as the old file: the liveries of <key> fit"
   },
-  "a320-2.sfom": {
+  "a320-r2.sfom": {
    "of": "Airbus A320",
    "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a320.sfom, unchanged",
    "bytes": 461649,
@@ -30,7 +30,7 @@
    "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
    "texture_layout": "as the old file: the liveries of <key> fit"
   },
-  "a321-2.sfom": {
+  "a321-r2.sfom": {
    "of": "Airbus A321",
    "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a321.sfom, unchanged",
    "bytes": 447262,
@@ -42,7 +42,7 @@
    "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
    "texture_layout": "as the old file: the liveries of <key> fit"
   },
-  "a333-2.sfom": {
+  "a333-r2.sfom": {
    "of": "Airbus A330-300",
    "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a333.sfom, unchanged",
    "bytes": 728811,
@@ -54,7 +54,7 @@
    "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
    "texture_layout": "as the old file: the liveries of <key> fit"
   },
-  "a359-2.sfom": {
+  "a359-r2.sfom": {
    "of": "Airbus A350-900",
    "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/a359.sfom, unchanged",
    "bytes": 1596081,
@@ -66,7 +66,7 @@
    "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
    "texture_layout": "as the old file: the liveries of <key> fit"
   },
-  "b738-2.sfom": {
+  "b738-r2.sfom": {
    "of": "Boeing 737-800",
    "copy_of": "sfo3d@86be2a36 (branch wf/scene) data/models/b738.sfom, unchanged",
    "bytes": 630685,
@@ -78,7 +78,7 @@
    "made_by": "tools/models/round_engines.py of sfo3d (cowls split round their axis, fans and inlets new; the texture layout and the old corners as they were)",
    "texture_layout": "as the old file: the liveries of <key> fit"
   },
-  "b788-2.sfom": {
+  "b788-r2.sfom": {
    "of": "Boeing 787-8",
    "copy_of": "sfo3d@c52ed560 (branch wf/scene) data/models/b788.sfom, unchanged",
    "bytes": 1197257,
@@ -88,7 +88,7 @@
    "flightgear": "https://github.com/FGMEMBERS/787-8 @c0f1f92f",
    "licence": "GPL-2.0-or-later",
    "made_by": "tools/models/hero_787.py of sfo3d (new engines, pylons, wing tips, fairings, texture layout)",
-   "texture_layout": "new: its liveries are data/liveries/<CODE>/b788-2@<type>-*.webp"
+   "texture_layout": "new: its liveries are data/liveries/<CODE>/b788-r2@<type>-*.webp"
   }
  }
 }

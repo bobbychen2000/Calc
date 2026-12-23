@@ -2,6 +2,7 @@
 """Music and aircraft sounds for the film, synthesised from nothing (numpy / scipy: no samples, no downloads, no tune of anybody else).
 
     music.py cues.json music.wav [--shots shots.json] [--sfx sfx.wav] [--sfx-under 12] [--stems DIR] [--report report.json] [--plot check.png] [--chords] [--balance]
+    music.py --octaves music.wav report.json      (levels per octave of every section, and how much louder the whole band is than what the speaker of a phone gives)
 
 The piece is written for a cue file (cues.schema.md): sections with a length and an energy, and hits. 96 beats a minute, 4/4, one bar = 2.5 s, D major.
 Each section takes a role (open, approach, land, taxi, gate, sunset, roll, climb, end) from its "role" or its name; the role picks harmony and players, the
@@ -545,6 +546,22 @@ def master(x, target=LUFS, ceil_db=CEIL, glue=True):
     return y, dict(glue_db=round(float(gr.min()), 1), limiter_db=round(float(lim), 1))
 
 
+# presence by the part of the piece: dB of the band round 4 kHz that is added to itself, share of new overtones of the players, share of the overtones of bass and drums (phones play nothing below 300 Hz:
+# the ear puts the low note back when it hears its overtones). Loud parts have enough of their own
+PRES = dict(open=(3.0, .55, .5), approach=(4.0, 1.0, .9), land=(2.0, .9, .7), taxi=(4.0, 1.0, .9), gate=(3.0, 1.2, .9), sunset=(1.5, .35, .7), roll=(4.5, 1.2, 2.6), climb=(0, .5, .6), end=(.5, .25, .6))
+
+
+def overtones(x, lo, hi, out_lo, out_hi, slow=.12):
+    """second and third harmonics of the band lo..hi, as loud as the band is: a bent curve at the level of the moment, so quiet notes get as much as loud ones"""
+    s = filt(x, 'bandpass', (lo, hi), 2); h = SR // 1000; m = s.shape[1] // h; e = np.sqrt((s[:, :m * h].reshape(2, m, h) ** 2).mean((0, 2)) + 1e-10); e = np.maximum(ndimage_max(e, int(1000 * .02)), 1e-4); e = signal.lfilter([1 - math.exp(-1 / (1000 * slow))], [1, -math.exp(-1 / (1000 * slow))], e); e = np.maximum(e, 1e-4)
+    E = np.interp(np.arange(s.shape[1]), np.arange(m) * h, e).astype(f32); u = np.clip(s / (2.2 * E), -1.6, 1.6); return filt(E * (.9 * u * u + 1.1 * u * np.abs(u)), 'bandpass', (out_lo, out_hi), 2)
+
+
+def ndimage_max(e, w):
+    from scipy.ndimage import maximum_filter1d
+    return maximum_filter1d(e, w)
+
+
 def mixdown(M, kicks, fcs, hits, secs, dur, log=print, stems=None):
     N = M.n + M.pad; T = np.arange(N) / SR; duck = np.zeros(N, f32); nd = int(SR * .6); shp = np.exp(-np.arange(nd) / SR / .13).astype(f32) * (1 - np.exp(-np.arange(nd) / SR / .003)).astype(f32)
     for t, g in kicks: i = int(t * SR); m = min(nd, N - i); m > 0 and np.maximum(duck[i:i + m], shp[:m] * g, out=duck[i:i + m])
@@ -561,6 +578,8 @@ def mixdown(M, kicks, fcs, hits, secs, dur, log=print, stems=None):
     dl = echo(b['arp'] * 1.3 + b['pluck'] * 1.0 + b['stab'] * .6 + b['piano'] * .30, 3 * STEP) * (1 - .3 * duck)
     hall = conv(b['pad'] * .30 + b['air'] * .9 + b['piano'] * .55 + b['string'] * .42 + b['brass'] * .36 + b['short'] * .30 + b['arp'] * .28 + b['pluck'] * .22 + dl * .5 + b['drum2'] * .34 + b['hit'] * .30 + b['crash'] * .25, room(3.4, .028, seed=3))
     small = conv(b['drum'] * .20 + b['stab'] * .3 + b['pluck'] * .22 + b['hat'] * .12 + b['short'] * .18 + b['drum2'] * .12, room(.9, .008, .5, seed=5, low=260))
+    pv = [np.interp(T, [t for z in secs for t in (z['at'] + .05, max(z['at'] + .1, z['end'] - .4))], [PRES[z['role']][i] for z in secs for _ in (0, 1)]).astype(f32) for i in (0, 1, 2)]
+    tops = overtones(b['piano'] * 1.1 + b['pad'] * .55 + b['arp'] * .8 + b['pluck'] * .7 + b['string'] * .5, 900, 3200, 2600, 7800) * pv[1]; lows = (overtones(b['bass'], 45, 190, 210, 1500) * .85 + overtones(b['drum'] + 1.2 * b['drum2'] + .5 * b['hit'], 50, 260, 260, 2600, .05) * .55) * pv[2]; b['tops'] = tops * f32(1.7); b['lows'] = lows * f32(2.6)
     b['echo'] = dl; b['hall'] = shelf(filt(hall, 'highpass', 160, 1), 6000, -2) * f32(.55) * (1 - .28 * duck); b['room'] = small * f32(.55)
     x = sum(b.values()); gate = np.ones(N, f32)
     ride, pts = section_gain(secs, dur, N, x, hits); x = x * db(ride).astype(f32); hush = np.ones(N, f32)
@@ -568,6 +587,7 @@ def mixdown(M, kicks, fcs, hits, secs, dur, log=print, stems=None):
         if h['kind'] == 'breath':
             i, j = int(h['at'] * SR), int(round(h['to'] * SR)); d = 10 ** (-(18 + 24 * h['strength']) / 20); f = int(.10 * SR); hush[i:j] = np.minimum(hush[i:j], d); u = np.linspace(0, np.pi, f); hush[i:i + f] = d + (1 - d) * (.5 + .5 * np.cos(u)); hush[j - 48:j] = np.linspace(d, 1, 48)
     x = (x * hush)[:, :M.n]; fo = int(min(2.2, dur * .05) * SR); u = np.linspace(0, np.pi, fo); x[:, -fo:] *= (.5 + .5 * np.cos(u)).astype(f32) ** 1.3; x[:, :480] *= np.linspace(0, 1, 480, dtype=f32)
+    pr = pv[0][:M.n]; x = x + filt(x, 'bandpass', (2700, 6200), 1) * (db(pr) - 1).astype(f32)      # (presence, by the part of the piece)
     if stems:
         for k, v in b.items(): write(f'{stems}/{k}.wav', (v[:, :M.n] * db(ride[:M.n]) * .5))
     x = shelf(bell(bell(shelf(x, 85, -1.5, False), 310, -1.5, .8), 3200, 1.5, .7), 11000, -2.5); y, info = master(x); info['ride_db'] = {s['name']: round(p[2], 1) for s, p in zip(secs, pts)}; log('  master', info)
@@ -703,7 +723,17 @@ def plot(path, y, secs, hits, sfx=None):
     fig.tight_layout(); fig.savefig(path)
 
 
+def octaves(path, rep):
+    """levels per octave under the strongest one, by section; loudness, and what is left of it on a phone (nothing under 320 Hz)"""
+    y = read(path); R = json.load(open(rep)); F0 = [63, 125, 250, 500, 1000, 2000, 4000, 8000]; out = []; print(f"  {'dB under the strongest':<24}" + ''.join(f'{f:7d}' for f in F0) + '    LUFS  phone')
+    for s in [*R['sections'], dict(name='whole', at=0, end=R['duration'])]:
+        x = y[:, int(s['at'] * SR):int(s['end'] * SR)]; F, P = signal.welch(x.mean(0), SR, nperseg=16384); v = [10 * np.log10(P[(F >= f / 2 ** .5) & (F < f * 2 ** .5)].sum() + 1e-15) for f in F0]; v = [a - max(v) for a in v]; q = filt(filt(x, 'highpass', 320, 4), 'lowpass', 14000, 2); l, m = loudness(x)[0], loudness(q)[0]
+        out.append(dict(name=s['name'], db=v, lufs=l, phone=m)); print(f"  {s['name']:<24}" + ''.join(f'{a:7.1f}' for a in v) + f'  {l:6.1f} {m - l:6.1f}')
+    return out
+
+
 def main():
+    if sys.argv[1:2] == ['--octaves']: octaves(*sys.argv[2:4]); return
     ap = argparse.ArgumentParser(); ap.add_argument('cues'); ap.add_argument('out'); ap.add_argument('--shots', help='shot list, when the cue file names shots or events'); ap.add_argument('--sfx'); ap.add_argument('--sfx-under', type=float, default=12.0); ap.add_argument('--stems'); ap.add_argument('--report'); ap.add_argument('--plot'); ap.add_argument('--chords', action='store_true'); ap.add_argument('--only-sfx', action='store_true'); ap.add_argument('--balance', action='store_true'); a = ap.parse_args()
     t0 = time.time(); cues = resolve(json.load(open(a.cues)), json.load(open(a.shots)) if a.shots else None); dur, secs, hits, warn = plan(cues); rows, bad = harmony(secs)
     for w in warn: print('WARNING', w)

@@ -5,7 +5,7 @@
 //   S.sim(t)      simulated epoch ms at film second t of the shot (t may lie outside 0..dur: straight on)
 //   S.rate(t)     simulated seconds per film second
 //   S.camera(t)   {pos, dir, up, fov (rad, vertical), roll (rad, already in `up`), focus (m), blur, near, split, far, shadowFocus, aim, aimDist, heroDist}
-//   ctx = {events: {touchdown: ms, ...}, pose(ms) -> {o: [x, y, z], hdg (deg), pitch, roll (rad)}, rwy(name) -> {a: [x, z], dir}, stand(name) -> {nose: [x, z], hdg},
+//   ctx = {events: {touchdown: ms, ...}, pose(ms) -> {o: [x, y, z], hdg (deg), pitch, roll (rad), lift (m, may be missing)}, rwy(name) -> {a: [x, z], dir}, stand(name) -> {nose: [x, z], hdg},
 //          groundY, dims: {L, xMain, span, H, Hc, R}, aspect}
 //
 // Curves. Every number of the camera (each coordinate of a point in the frame it is given in, the field of view as log tan(fov / 2), roll, blur)
@@ -59,7 +59,7 @@ export function axes(F, t, ctx) {
   if (F.kind === 'from') { const e = ctx.events[F.ev]; if (!Number.isFinite(e)) throw new Error('no event ' + F.ev); t = e + F.at * 1000; }
   const P = ctx.pose(t); if (!P) throw new Error('the aircraft is not there at ' + new Date(t).toISOString()); const hx = Math.sin(P.hdg * DEG), hz = -Math.cos(P.hdg * DEG);
   if (F.kind !== 'body') return flat(F.kind === 'heroG' || F.ground ? [P.o[0], G, P.o[2]] : P.o, hx, hz);
-  const cp = Math.cos(P.pitch), sp = Math.sin(P.pitch), cr = Math.cos(P.roll), sr = Math.sin(P.roll), f = [hx * cp, sp, hz * cp], r0 = [-hz, 0, hx], u0 = cross(r0, f), u = add(mul(u0, cr), mul(r0, sr)); return { o: P.o, f, u, r: cross(f, u) };
+  const cp = Math.cos(P.pitch), sp = Math.sin(P.pitch), cr = Math.cos(P.roll), sr = Math.sin(P.roll), f = [hx * cp, sp, hz * cp], r0 = [-hz, 0, hx], u0 = cross(r0, f), u = add(mul(u0, cr), mul(r0, sr)); return { o: P.lift ? [P.o[0], P.o[1] + P.lift, P.o[2]] : P.o, f, u, r: cross(f, u) };
 }
 export const inFrame = (A, c) => [A.o[0] + A.f[0] * c[0] + A.u[0] * c[1] + A.r[0] * c[2], A.o[1] + A.f[1] * c[0] + A.u[1] * c[1] + A.r[1] * c[2], A.o[2] + A.f[2] * c[0] + A.u[2] * c[1] + A.r[2] * c[2]];
 /** a point of a shot list at simulated time t -> world */
@@ -100,13 +100,13 @@ export function heroOf(MV, H, time, hour) {
 }
 /**
  * The drawn pose of the simulator's aircraft, as js/live/traffic.js place() makes it: main gear = nose gear - wheel base of the drawn model along the axis,
- * pitch capped so that the tail stays clear of the ground. js/film/film.js compares it with the aircraft on the screen in every frame.
+ * pitch capped so that the tail stays clear of the ground. js/film/film.js compares it with the aircraft on the screen in every frame. lift(a, t): metres the body stands higher on its legs; body points move with it, hero points do not.
  */
-export function poser({ GEO, TYPES, FIT, noseGearX }) {
+export function poser({ GEO, TYPES, FIT, noseGearX, lift = null }) {
   const drawn = new Map(), typeOf = (a) => { const k = a.icao + '|' + (a.model || ''); let r = drawn.get(k); if (r) return r; const M = FIT.typeForIcao(a.model) || FIT.typeForIcao(a.icao) || FIT.typeForIcao('A320'); if (M.m) FIT.seatType(M.t, M.m); const T = TYPES[M.t]; drawn.set(k, r = { T, back: T.xMain - noseGearX(T, M.m || null) }); return r; };
   return { typeOf,
-    poseOf(a) { const { T, back } = typeOf(a), h = GEO.hdgVec(a.hdg), d = T.L - T.Lt - T.xMain, cap = d > 1 ? Math.max(0, Math.atan2(T.Hc - T.R + Math.max(0, a.y - GEO.GROUND_Y), d) - DEG) : Math.PI / 2;
-      return { o: [a.x - h[0] * back, a.y, a.z - h[1] * back], hdg: a.hdg, pitch: Math.min((a.pitch || 0) * DEG, cap), roll: (a.roll || 0) * DEG, gs: a.gs, gear: a.gear, flaps: a.flaps, spoilers: a.spoilers, phase: a.phase, ground: a.ground }; },
+    poseOf(a, t) { const { T, back } = typeOf(a), h = GEO.hdgVec(a.hdg), d = T.L - T.Lt - T.xMain, cap = d > 1 ? Math.max(0, Math.atan2(T.Hc - T.R + Math.max(0, a.y - GEO.GROUND_Y), d) - DEG) : Math.PI / 2;
+      return { o: [a.x - h[0] * back, a.y, a.z - h[1] * back], hdg: a.hdg, pitch: a.pitchLof !== undefined ? a.pitch * DEG : Math.min((a.pitch || 0) * DEG, cap), roll: (a.roll || 0) * DEG, gs: a.gs, gear: a.gear, flaps: a.flaps, spoilers: a.spoilers, phase: a.phase, ground: a.ground, get lift() { const v = lift && t !== undefined ? lift(a, t) || 0 : 0; Object.defineProperty(this, 'lift', { value: v }); return v; } }; },   // (lift: how far the body stands above the track on its legs, js/aircraft/rig.js; worked out when a point on the body asks)
     dimsOf(a) { const { T } = typeOf(a); return { L: T.L, xMain: T.xMain, span: T.wing.span, H: T.H || 0.25 * T.L, Hc: T.Hc, R: T.R }; } };
 }
 

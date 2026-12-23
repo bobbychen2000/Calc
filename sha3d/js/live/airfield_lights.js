@@ -6,13 +6,13 @@
 // elevation), the colour of the side the camera is on, the PAPI colour from the camera's elevation angle, the flash sequence, the extinction of the air, the size on the screen.
 // JavaScript only fills one level per group (uGrp) and one stage per kind each frame. Small bodies (lamps, boxes) exist near the camera only.
 //   brightness: illuminance I T / d2 of the lamp, spread over the drawn spot (never smaller than MIN_PX; a spot that is enlarged keeps its energy), x exposure. By day and at
-//   sunset a camera sees no more than that: approach and runway lamps along their beam, of the taxiway lamps next to nothing. At night the eye's response for point lights takes
+//   sunset a camera sees little more than that (RESP.day lifts faint far lamps about twice, near ones hardly, as glare does in a lens [inf]): approach and runway lamps along their beam, of the taxiway lamps next to nothing. At night the eye's response for point lights takes
 //   over (Stevens' power law, exponent RESP.night[1]), then a soft ceiling per colour; what the ceiling cuts makes the spot a little larger, at most RESP.grow x [inf].
 //   depth: the lower half of a spot lies under the ground plane as seen from a low camera, so a corner below the horizon line takes the depth of the ground it covers.
 // When (inf): on when the sun is below ON_EL deg or the visibility is under ON_VIS m; the approach lights and the PAPI of the landing runway also by day. The runway in use
 // (app.traffic.runway(), else app.runwayMode()) decides which ends are lit. Stop bars open for an aircraft that is moving at them; the runway status lights follow the
 // simulated traffic. Everything is a function of the scene time, the environment and the traffic of the frame: the same frame gives the same picture.
-// In the page: SHA.lights = {info(), force('auto' | 'on' | 'off'), gain (display factor, 1), landing (null | ['36R']), levels()}; ?lights=0 switches the package off.
+// In the page: SHA.lights = {info(), force('auto' | 'on' | 'off'), gain (display factor, 1), screens (the visual screens beyond 18R/36L: true), landing (null | ['36R']), levels()}; ?lights=0 switches the package off.
 import { registerExtension } from './ext.js';
 import { Mesh } from '../gl.js';
 import { Geo } from '../geom.js';
@@ -20,7 +20,7 @@ import { m4 } from '../math.js';
 
 const ON_EL = 6, ON_VIS = 5000;                      // [inf] rule of the task: sun below 6 deg or visibility under 5 km
 const MIN_PX = 2.2, REF_H = 860;                     // smallest half width of a spot (px) up to REF_H lines; above it grows with the picture, so a larger picture shows the same lights
-const RESP = { day: [1.0, 0.95], night: [6.0, 0.4], from: [0.5, -5.5], grow: 2.3 };   // [inf] v = gain (physical display value)^exponent: `day` until the sun is at from[0] deg, `night` below from[1]; at night a lamp at 3 km stays a point, one at 100 m does not become a disc
+const RESP = { day: [1.6, 0.8], night: [6.0, 0.4], from: [0.5, -5.5], grow: 2.3 };   // [inf] v = gain (physical display value)^exponent: `day` until the sun is at from[0] deg, `night` below from[1]; at night a lamp at 3 km stays a point, one at 100 m does not become a disc
 const MAX = 128;                                     // groups
 const CAP = [0, 11, 5.5, 2.5, 3.2, 2.8];             // soft ceiling per colour (display units before the tone curve): coloured lamps stay coloured
 const RGB = [[0, 0, 0], [1, 0.90, 0.74], [1, 0.60, 0.07], [1, 0.030, 0.014], [0.035, 1, 0.24], [0.07, 0.20, 1]];   // [inf] linear colours inside the usual chromaticity areas
@@ -126,9 +126,28 @@ function papiBody() {
   G.box([-0.75, 0.70, -0.62], [0.55, 1.03, 0.62], ORANGE, PAINT); G.box([-0.75, 1.03, -0.64], [0.68, 1.055, 0.64], ORANGE, PAINT); G.box([0.55, 0.735, -0.55], [0.562, 0.99, 0.55], DARK, [0.3, 0, 0, 0]);
   for (const z of [-0.36, 0, 0.36]) G.lathe([[0.10, 0], [0.085, 0.02], [0, 0.028]], 14, GLASS, [0.05, 0, 0, 0], m4.mul(at(0.56, 0.86, z), m4.rotZ(-Math.PI / 2))); return G;
 }
-/** one row of approach lamps with its flasher box on breakable masts: h = lamp height, half = half width of the row; local +x towards the approach */
-function rowBody(G, M, h, half, offs) {
-  const n = half > 5 ? 7 : 2, bar = h - 0.12, P = (x, y, z) => m4.mul(M, at(x, y, z)); const zs = Array.from({ length: n }, (_, i) => (n === 2 ? (i ? 1 : -1) * half * 0.72 : (i / (n - 1) * 2 - 1) * (half - 0.4)));
+/** a steel frame across a street for the rows that would stand on it: F = [foot, foot, height of its underside, of its top] (tools/airport/build_lights.py over_road), yaw matrix M at the first foot, local
+ *  +x towards the second. Two lattice girders 1.6 m apart with a walkway between them, on two four-legged towers */
+function frameBody(G, M, L, lo, hi) {
+  const P = (x, y, z) => m4.mul(M, at(x, y, z)), STEEL = [0.55, 0.56, 0.57], bar = (a, b, r) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), h = Math.hypot(d[0], d[2]); G.lathe([[r, 0], [r, l]], 6, STEEL, METAL, m4.mul(P(...a), m4.mul(m4.rotY(Math.atan2(-d[2], d[0])), m4.rotZ(-Math.atan2(h, d[1]))))); };
+  const n = Math.max(4, Math.round(L / 1.9)), q = L / n; for (const z of [-0.8, 0.8]) { bar([0, lo, z], [L, lo, z], 0.07); bar([0, hi, z], [L, hi, z], 0.07); for (let i = 0; i < n; i++) { bar([i * q, i & 1 ? hi : lo, z], [(i + 1) * q, i & 1 ? lo : hi, z], 0.035); bar([i * q, lo, z], [i * q, hi, z], 0.03); } bar([0, hi + 1.0, z], [L, hi + 1.0, z], 0.022); }
+  for (let i = 0; i <= n; i += 2) { bar([i * q, lo, -0.8], [i * q, lo, 0.8], 0.04); bar([i * q, hi, -0.8], [i * q, hi, 0.8], 0.04); for (const z of [-0.8, 0.8]) bar([i * q, hi, z], [i * q, hi + 1.0, z], 0.02); } G.box([0, hi - 0.02, -0.45], [L, hi + 0.02, 0.45], STEEL, METAL, M);
+  for (const x of [0.9, L - 0.9]) { G.box([x - 1.3, 0, -1.3], [x + 1.3, 0.35, 1.3], CONC, ROUGH, M); const f = [[-0.9, -0.95], [0.9, -0.95], [0.9, 0.95], [-0.9, 0.95]]; f.forEach(([a, b], i) => { bar([x + a, 0.3, b], [x + a, lo, b], 0.08); const [c, d] = f[(i + 1) % 4], m = Math.max(2, Math.round(lo / 1.9)); for (let k = 0; k < m; k++) { const y0 = 0.3 + (lo - 0.3) * k / m, y1 = 0.3 + (lo - 0.3) * (k + 1) / m; bar([x + (k & 1 ? c : a), y0, k & 1 ? d : b], [x + (k & 1 ? a : c), y1, k & 1 ? b : d], 0.028); bar([x + a, y1, b], [x + c, y1, d], 0.028); } }); }
+}
+/** a visual screen beyond a runway end: slanting red and white stripes towards the runway (local +z), a plain back with posts. L long, h high; local +x along it */
+function screenBody(G, M, L, h, per) {
+  const red = [0.40, 0.050, 0.040], white = [0.52, 0.51, 0.48], back = [0.20, 0.21, 0.22], POST = [0.26, 0.27, 0.28], P = (x, y, z) => m4.mul(M, at(x, y, z)), y0 = 0.5, H = h - y0, w = per / 2;
+  for (let x = -H, i = 0; x < L; x += w, i++) {                                // a stripe: from (x, y0) to (x + H, h), cut at both ends of the screen
+    const c = i & 1 ? white : red, p = [[x, 0], [x + w, 0], [x + w + H, H], [x + H, H]], cut = (q, s, e) => { const o = []; q.forEach((a, k) => { const b = q[(k + 1) % q.length], u = (a[0] - e) * s, v = (b[0] - e) * s; if (u >= 0) o.push(a); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); o.push([e, a[1] + (b[1] - a[1]) * t]); } }); return o; };
+    const q = cut(cut(p, 1, 0), -1, L), T = (a) => { const v = [a[0], a[1] + y0, 0.06]; return [M[0] * v[0] + M[4] * v[1] + M[8] * v[2] + M[12], M[1] * v[0] + M[5] * v[1] + M[9] * v[2] + M[13], M[2] * v[0] + M[6] * v[1] + M[10] * v[2] + M[14]]; };
+    for (let k = 2; k < q.length; k++) G.quad(T(q[0]), T(q[k - 1]), T(q[k]), T(q[k]), c, PAINT);
+  }
+  G.box([0, y0, -0.05], [L, h, 0.05], back, ROUGH, M);
+  for (let x = 2; x < L; x += 5) { G.box([x - 0.12, 0, -0.35], [x + 0.12, h - 0.2, -0.05], POST, PAINT, M); G.box([x - 0.5, 0, -1.9], [x + 0.5, 0.35, 0.3], CONC, ROUGH, M); const a = Math.atan2(1.4, h * 0.62); G.lathe([[0.06, 0], [0.06, Math.hypot(1.4, h * 0.62)]], 6, POST, PAINT, m4.mul(P(x, 0.3, -1.7), m4.rotX(a))); }
+}
+/** one row of approach lamps with its flasher box on breakable masts: h = lamp height, half = half width of the row, from = the height its masts start at (the top of a frame); local +x towards the approach */
+function rowBody(G, M0, h0, half, offs, from = 0) {
+  const M = from ? m4.mul(M0, at(0, from, 0)) : M0, h = h0 - from, n = half > 5 ? 7 : 2, bar = Math.max(h - 0.12, 0.06), P = (x, y, z) => m4.mul(M, at(x, y, z)); const zs = Array.from({ length: n }, (_, i) => (n === 2 ? (i ? 1 : -1) * half * 0.72 : (i / (n - 1) * 2 - 1) * (half - 0.4)));
   for (const z of zs) {
     G.box([-0.22, 0, -0.22], [0.22, 0.05, 0.22], CONC, ROUGH, P(0, 0, z)); G.lathe([[0.045, 0.04], [0.036, bar]], 7, ORANGE, PAINT, P(0, 0, z));
     if (h > 1.6) { const a = Math.atan2(0.7, bar * 0.7); G.lathe([[0.022, 0], [0.022, Math.hypot(0.7, bar * 0.7)]], 5, ORANGE, PAINT, m4.mul(P(-0.7, 0.04, z), m4.rotZ(-a))); }
@@ -165,10 +184,15 @@ function build(ctx) {
   // approach rows on masts: one mesh per end, built when the camera first comes within reach (about 30 ms)
   const masts = Object.values(D.masts).filter(m => m.rows.length).map(m => {
     const b = [1e9, gy, 1e9, -1e9, gy + 1, -1e9]; for (const [x, z, h, half] of m.rows) { b[0] = Math.min(b[0], x - half - 1); b[3] = Math.max(b[3], x + half + 1); b[2] = Math.min(b[2], z - half - 1); b[5] = Math.max(b[5], z + half + 1); b[4] = Math.max(b[4], gy + h + 1); }
-    const mesh = () => { const G = new Geo(); for (const [x, z, h, half] of m.rows) { const offs = [-2, -1, 0, 1, 2]; if (half > 5) for (let r = half; r > 3; r -= 2.5) offs.push(-r, r); rowBody(G, m4.mul(at(x, gy, z), yawM(m.hdg)), h, half, offs); } return new Mesh(G.data()); };
+    const mesh = () => { const G = new Geo(); for (const [x, z, h, half, onF] of m.rows) { const offs = [-2, -1, 0, 1, 2]; if (half > 5) for (let r = half; r > 3; r -= 2.5) offs.push(-r, r); rowBody(G, m4.mul(at(x, gy, z), yawM(m.hdg)), h, half, offs, onF ? m.frame[3] : 0); }
+      if (m.frame) { const [a, c, lo, hi] = m.frame, L = Math.hypot(c[0] - a[0], c[1] - a[1]); frameBody(G, m4.mul(at(a[0], gy, a[1]), m4.rotY(Math.atan2(a[1] - c[1], c[0] - a[0]))), L, lo, hi); } return new Mesh(G.data()); };
     return { bbox: b, mesh, it: null };
   });
-  Object.assign(S, { D, on: true, tier, lite, kinds, kid, gid, n, nDay, mesh, I, quad, KA, KB, KP, kd: kinds.map(k => D.kinds[k]), grp: new Float32Array(MAX), body, masts, gy, near: null, items: null, force: 'auto', gain: 1, landing: null, R: ctx.R });
+  for (const c of lite || tier === TIERS.low ? [] : D.screens || []) {   // the visual screens are the same kind of thing: a mesh made when the camera first comes near; red and white towards the runway
+    const [a, b] = [c.a, c.b], L = Math.hypot(b[0] - a[0], b[1] - a[1]), E = ctx.geo.RUNWAY_ENDS[c.end].end, face = (E[0] - a[0]) * (b[1] - a[1]) - (E[1] - a[1]) * (b[0] - a[0]) < 0 ? [a, b] : [b, a], [p, q] = face;
+    masts.push({ far: true, bbox: [Math.min(a[0], b[0]) - 2, gy, Math.min(a[1], b[1]) - 2, Math.max(a[0], b[0]) + 2, gy + c.h, Math.max(a[1], b[1]) + 2], it: null, mesh: () => { const G = new Geo(); screenBody(G, m4.mul(at(p[0], gy, p[1]), m4.rotY(Math.atan2(p[1] - q[1], q[0] - p[0]))), L, c.h, c.stripe); return new Mesh(G.data()); } });
+  }
+  Object.assign(S, { D, on: true, tier, lite, kinds, kid, gid, n, nDay, mesh, I, quad, KA, KB, KP, kd: kinds.map(k => D.kinds[k]), grp: new Float32Array(MAX), body, masts, gy, near: null, items: null, force: 'auto', gain: 1, screens: true, landing: null, R: ctx.R });
   S.stop = D.holds.map((h, i) => { const a = h.hdg * Math.PI / 180; return { ...h, u: [Math.sin(a), -Math.cos(a)], g: gid['stop:' + i], lead: gid['lead:' + i], rel: gid['rel:' + i] }; });
   return { lamps: n, byKind: D.counts.by_kind, groups: D.groups.length, holds: S.stop.length, tier: ctx.quality && ctx.quality.name, src: 'inf' };
 }
@@ -232,7 +256,7 @@ function bodies(app, cam) {
   }
   const out = []; for (const k in S.bit) if (S.bit[k].n) out.push(S.bit[k]);
   const reach = S.lite ? 600 : T.bodyR * 6;
-  for (const m of S.masts) { const b = m.bbox, dx = Math.max(b[0] - c[0], 0, c[0] - b[3]), dz = Math.max(b[2] - c[2], 0, c[2] - b[5]); if (Math.hypot(dx, dz) > reach) continue; m.it = m.it || { mesh: m.mesh(), prog: 'obj', model: m4.ident(), bbox: b, castShadow: true, shadowMaxCascade: 2, uniforms: { uEmissiveBoost: 1 }, src: 'inf' }; out.push(m.it); }
+  for (const m of S.masts) { if (m.far && !S.screens) continue; const b = m.bbox, dx = Math.max(b[0] - c[0], 0, c[0] - b[3]), dz = Math.max(b[2] - c[2], 0, c[2] - b[5]); if (Math.hypot(dx, dz) > (m.far ? 6000 : reach)) continue; m.it = m.it || { mesh: m.mesh(), prog: 'obj', model: m4.ident(), bbox: b, castShadow: true, shadowMaxCascade: 2, uniforms: { uEmissiveBoost: 1 }, src: 'inf' }; out.push(m.it); }
   return out;
 }
 function drawItems(app) {
@@ -253,7 +277,7 @@ registerExtension({
   start: (app) => {
     if (!S.on) return; drawItems(app); update(app);
     (window.SHA || app).lights = app.lights = { info: () => ({ lamps: S.n, byDay: S.nDay, on: S.all, night: S.nt, use: S.use, near: S.bit && Object.fromEntries(Object.entries(S.bit).map(([k, v]) => [k, v.n])), stopOpen: S.T ? S.stop.filter((h, i) => !S.T.bar[i]).map(h => h.taxiway) : [], rel: S.T ? S.stop.filter((h, i) => h.rel != null && S.T.rel[i]).map(h => h.taxiway + '/' + h.runway) : [], thl: S.T ? Object.keys(S.T.thl).filter(k => S.T.thl[k]) : [] }),
-      levels: () => Object.fromEntries(Object.entries(S.gid).filter(([, i]) => S.grp[i] > 0).map(([g, i]) => [g, S.grp[i]])), force: (m = 'auto') => { S.force = m; }, get gain() { return S.gain; }, set gain(v) { S.gain = +v; }, get landing() { return S.landing; }, set landing(v) { S.landing = v; } };
+      levels: () => Object.fromEntries(Object.entries(S.gid).filter(([, i]) => S.grp[i] > 0).map(([g, i]) => [g, S.grp[i]])), force: (m = 'auto') => { S.force = m; }, get gain() { return S.gain; }, set gain(v) { S.gain = +v; }, get screens() { return S.screens; }, set screens(v) { S.screens = !!v; }, get landing() { return S.landing; }, set landing(v) { S.landing = v; } };
   },
   frame: (t, app) => {
     if (!S.on || !S.lightItem) return []; const all = update(app); if (S.force === 'off') return [];

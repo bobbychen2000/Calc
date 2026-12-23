@@ -5,11 +5,16 @@ load(path) -> dict(head, pos (nv,3) float64 model metres, nrm (nv,3), uv (nv,2),
                    tri_mat (nt,) material index per triangle, textures [PIL.Image RGBA])
 Model frame (tools/convert_models.py): x forward (nose tip 0, aft negative), y up (fuselage centre line 0), z starboard.
 """
-import gzip, io, json, struct
+import gzip, io, json, os, struct
 import numpy as np
 from PIL import Image
 
 ZONE = dict(base=0, fin=1, engine=2, gear=3, gdoor=4, glass=5, light=6, pylon=7, interior=8)
+
+
+def path(model):
+    """the file of a model: 'b788' lies in sfo3d, 'b788-r2' (a newer file of our own, data/models/SOURCES.json) here"""
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); return os.path.join(root, *(('data',) if model.endswith('-r2') else ('..', 'sfo3d', 'data')), 'models', model + '.sfom')
 
 
 def load(path, textures=True):

@@ -74,6 +74,45 @@
  },
  "bakes": [
   {
+   "bake": "b788-r2@b78x",
+   "model": "b788-r2",
+   "painted_as": "b78x",
+   "types": [
+    "b78x"
+   ],
+   "icao": [
+    "B78X"
+   ],
+   "seen": {
+    "B78X": "seen on this type"
+   },
+   "fonts": [
+    "PT Sans 400 italic"
+   ],
+   "pxm": 49.5,
+   "files": {
+    "hi": "ANA/b788-r2@b78x-hi.webp",
+    "mid": "ANA/b788-r2@b78x-mid.webp",
+    "lo": "ANA/b788-r2@b78x-lo.webp"
+   },
+   "bytes": {
+    "hi": 132074,
+    "mid": 61322,
+    "lo": 29328
+   },
+   "frame": {
+    "L": 68.257,
+    "H": 5.934,
+    "winY": 0.675,
+    "winH": 0.487,
+    "ycM": -0.082
+   },
+   "art": {
+    "brand": "ae38580b8f91d7db",
+    "shared": "8d33866dcac26098"
+   }
+  },
+  {
    "bake": "b788@b78x",
    "model": "b788",
    "painted_as": "b78x",

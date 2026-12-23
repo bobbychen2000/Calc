@@ -30,9 +30,25 @@ export function rootLamps(K, W) {
 export function tipLamp(K, side, W) {
   const zs = [30.9, 31.15, 31.4], S = zs.map(z => { const x = W.le(z); return [[x - 0.10, W.up(x - 0.10, z)], [x - 0.04, W.up(x - 0.04, z)], [x + 0.003, (W.up(x - 0.01, z) + W.lo(x - 0.01, z)) / 2], [x - 0.04, W.lo(x - 0.04, z)], [x - 0.10, W.lo(x - 0.10, z)]].map(([a, b], i) => [a, b === null ? NaN : b + (i < 2 ? 0.005 : i > 2 ? -0.005 : 0), z]); }); if (S.flat().some(p => !isFinite(p[1]))) return; K.use(side ? MAT.green : MAT.redGlass, 7); K.grid(S, { crease: 60 });
 }
-/** outlet of the auxiliary power unit on the port side of the tail end: a hole in the skin (APU: middle, radius) with a short pipe behind it */
-export const APU = { x: -72.24, y: 1.32, r: 0.235 };
-export function apu(K, z) { K.mir = 1; const c = [APU.x, APU.y, z], d = V.unit([-0.12, 0.0, -1]), r = APU.r; K.use(MAT.hot, 7); K.lathe(c, d, [[-0.03, r * 1.05], [0.02, r * 1.05], [0.03, r * 1.0], [0.02, r * 0.95]], 28); K.use(MAT.burnt, 7); K.lathe(c, d, [[0.02, r * 0.95], [-0.10, r * 0.93], [-0.22, r * 0.9]], 28, { shade: (p) => (p[2] > z + 0.06 ? 0.3 : 0.75) }); K.use(MAT.black, 7); K.lathe(c, d, [[-0.22, r * 0.9], [-0.22, 0]], 28); }
+/**
+ * The outlet of the auxiliary power unit: the port half of the tail's last metre is cut away behind the end of the pipe, a scoop with a round front that opens towards the edge of the tail; its floor is the
+ * inner side of the starboard half, sooty near the pipe. Outline from the side [x, y], counter-clockwise, after two photographs of the port side, one of the airline's own aircraft (Commons 80062622:
+ * 1.2 m long, the pipe 0.65 m high, its middle 0.47 m above the lower corner), +- 0.1 m
+ */
+export const APU = [[-72.90, 0.72], [-72.30, 0.785], [-71.93, 0.845], [-71.80, 0.93], [-71.735, 1.04], [-71.72, 1.15], [-71.75, 1.27], [-71.82, 1.365], [-71.90, 1.42], [-72.90, 1.95]];
+const TAIL_END = [[0.63, 0.02], [0.67, 0.05], [0.73, 0.07], [0.87, 0.08], [1.65, 0.10], [1.80, 0.08], [1.89, 0.07], [1.95, 0.05], [1.99, 0.02]];   // the model's end of the tail: height, half width
+/** skin(x, y): z of the port skin */
+export function apu(K, skin) {
+  K.mir = 1; const x1 = -72.825, sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, end = (y) => x1 - 0.022 * (y - 0.9), O = []; for (let i = 0; i + 1 < APU.length; i++) for (let k = 0; k < (i === 0 || i === APU.length - 2 ? 10 : 3); k++) O.push(V.mix([...APU[i], 0], [...APU[i + 1], 0], k / (i === 0 || i === APU.length - 2 ? 10 : 3))); O.push([...APU[APU.length - 1], 0]);
+  const E = O.map(([x, y]) => [Math.max(x, end(y)), y]), floor = (x) => 0.21 * sm(x1, -71.95, x) - 0.005, lit = (p) => 0.03 + 0.62 * sm(-72.02, -72.62, p[0]), n = E.length, mid = (x) => 1.12 + (x < -71.9 ? (-71.9 - x) * 0.20 : 0);
+  K.use(MAT.white, 7); K.grid([0, 0.5, 0.8, 1].map(u => E.map(([x, y]) => [x, y, skin(x, y) + 0.002 + (floor(x) - skin(x, y)) * u])), { crease: 50, shade: (p) => Math.min(lit(p), 0.10 + 0.55 * sm(-72.2, -72.7, p[0])) });   // its walls
+  K.grid([0, 0.35, 0.7, 1].map(u => E.map(([x, y]) => { const X = x + (Math.min(x, -72.05) - x) * u * 0.4, m = mid(X); return [X, y + (m - y) * u, floor(X)]; })), { crease: 70, shade: lit });   // the floor
+  K.use(MAT.black, 7); K.lathe([-71.83, 1.13, 0.0], [-1, 0, -0.35], [[0, 0.24], [0.004, 0]], 24);   // the pipe's mouth
+  K.use(MAT.hot, 7); const I0 = E.findIndex(q => q[0] > -72.7), I1 = n - 1 - [...E].reverse().findIndex(q => q[0] > -72.7); K.grid([[-0.004, 0.012], [0.004, 0.034]].map(([h, w]) => E.slice(I0, I1 + 1).map(([x, y], k) => { const i = k + I0, a = E[Math.max(0, i - 1)], b = E[Math.min(n - 1, i + 1)], d = V.unit([b[1] - a[1], a[0] - b[0], 0]), X = Math.max(end(y), x + d[0] * (w - 0.012)), Y = y + d[1] * (w - 0.012); return [X, Y, skin(X, Y) - 0.004 + h * 0.5]; })), { crease: 80 });   // the edge of the cut
+  // the end of the tail, whole above and below the cut, the starboard half beside it
+  K.use(MAT.white, 7); const hw = (y) => { let i = 0; while (i < TAIL_END.length - 2 && y > TAIL_END[i + 1][0]) i++; const a = TAIL_END[i], b = TAIL_END[i + 1]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); }, top = 1.905, low = 0.735;
+  for (const [a, b, cut] of [[0.63, low, 0], [low, top, 1], [top, 1.99, 0]]) K.grid(Array.from({ length: 9 }, (_, i) => { const y = a + (b - a) * i / 8, x = end(y) - 0.002; return [[x, y, cut ? -0.005 : -hw(y)], [x, y, hw(y)]]; }));
+}
 /**
  * The leading edge of the fin: the model's is a flat strip 0.4 m wide that meets the crown in a sharp corner. A round nose is laid on it, and at its foot it runs out on the crown in the small
  * fillet of the type, 1 m long and 0.4 m high (TAIL_77W.fillet: the mean of five photographs). Its paint is that of the fin right behind it: texture place, colour and code of the triangle found there,

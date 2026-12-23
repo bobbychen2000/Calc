@@ -4,6 +4,7 @@
 
 - **25 airlines are painted, 62 textures. They cover 3,983 of the 4,005 simulated movements of the five recorded days (99.5 %).** Every airline and type with seven movements or more
   has a texture of its own; none still wears an inherited one. The other 22 movements: EVA Air 787-10 (2, approximate colours) and business jets (20, plain white).
+- **Since 23 December 67 textures:** the five of the 787 are painted a second time for the newer 787 file, whose texture is laid out anew (`b788-r2@b789`, `b788-r2@b78x`; `docs/phase4/neighbours.md`). `bake.py` always makes both. With them 9.3 MB.
 - What each airline looks like, after which photos, and what is not known: [East](liveries_EAST.md) (China Eastern, Shanghai, China United), [North](liveries_NORTH.md) (Air China,
   Shandong, Shenzhen, Hainan, Tibet, All Nippon), [South](liveries_SOUTH.md) (Spring, Juneyao, China Southern, Xiamen, Hong Kong, Air Macau, Cathay Pacific),
   [Others](liveries_OTHERS.md) (Korean, Chengdu, China Airlines, Tianjin, EVA, Asiana, Japan Airlines, Suparna, Hebei).
@@ -92,7 +93,7 @@ Commons page id, photographer, licence and year, never by its file name or a reg
 
 ## Which texture covers what
 
-A type has its own texture when its fuselage length or its row of windows differs from the type the model was built as (`a321@a21n`: the A321neo on the A321 model).
+A type has its own texture when its fuselage length or its row of windows differs from the type the model was built as (`a321@a21n`: the A321neo on the A321 model). An aircraft with a close-range skin (`docs/phase4/skin.md`) has the windows of the airline's own cabin in both: `bake.py` `own_windows()` reads the rows from `tools/liveries/skins/<CODE>_<model>.py`.
 Movements of the five recorded days are in brackets. Pairs of one airline and type with fewer than seven movements are left out (EVA Air 787-10, two movements).
 
 | Airline | Textures |

@@ -80,7 +80,7 @@ The airside concourse is a band along the west facade (x_f(z) = 457 + 0.047 (z �
 | airside core | rest of the outline, x ≤ 553 | 15 | white with window rows | rule |
 | landside block | rest, x > 553, z < 140 | 24 | stacked silver louvre bands, glazed clerestory, 3 m roof overhang | rule; facade from photos 01 / 03 / 05 |
 | tower yard | a 30 m square around the tower node | – | open: the tower rises from the ground behind the concourse (photo 02). A round cut showed as a curved wall, so it is square | resolves core open issue 5 |
-| central hall | osm:way/590426959 (claimed) | 26 | west face: fritted glass from 13 m up (photo 02); other faces: louvres + clerestory | B3 photo ratio 26.4 (23.0–30.1). This OSM way is taken as the hall because its west face is where B3 placed the hall front (x ≈ 560, z ≈ 240) [inf] |
+| central hall (until 2026-12-23; see the last section) | osm:way/590426959 (claimed) | 26 | west face: fritted glass from 13 m up (photo 02); other faces: louvres + clerestory | B3 photo ratio 26.4 (23.0–30.1). This OSM way is taken as the hall because its west face is where B3 placed the hall front (x ≈ 560, z ≈ 240) [inf] |
 | VVIP annex | osm:way/1443258835 | 10 | white, dark apron level, window row | photo 02, right edge |
 
 ### 3.3 Towers
@@ -275,9 +275,9 @@ node tools/buildings/test_buildings3d.mjs        # geometry checks (no WebGL): a
 4. **Tower form** comes from one 2023 photo at 0.36 m/px. The plan orientation, the cab plan (octagon assumed) and the
    base are unknown. The orange-and-white tower of photos 17 / 25 is not placed (location unknown), and the role of the
    two south-west towers is unknown.
-5. **Roof forms.** The T2 roof is drawn flat with skylight spines. The aerials suggest a long roof with angled ends on
+5. **Roof forms** (see the last section for what changed on 2026-12-23). The T2 roof is drawn flat with skylight spines. The aerials suggest a long roof with angled ends on
    the main hall; not modelled. The T1 hall's sloping south end is not modelled.
-6. **Landside canopies** (the T2 "tree" canopies, photo 11; the T1 deep kerb canopy with struts, photos 01 / 03) are not
+6. **Landside canopies** (drawn since 2026-12-23, last section) (the T2 "tree" canopies, photo 11; the T1 deep kerb canopy with struts, photos 01 / 03) are not
    drawn. Only the roof overhangs are.
 7. **Far ground.** It ends at the 20 km crop (±10 km), with the crop's mean colour beyond and haze. The haze is a
    fixed rendering law, not driven by the METAR visibility. The core's clear-sky extinction (σ = 3.3e-5 /m, ~90 km
@@ -594,3 +594,30 @@ water, and the bank kerbs ran across the taxiway.
 - `tools/buildings/test_buildings3d.mjs`: new check, every metre of every kerb is off airside pavement (0 of 66,483 samples on it; 88 before),
   and the strip of BN over the basin has one kerb on each side.
 - Not changed: landside roads that cross water are still covered by it (bridges and viaducts are drawn at ground level, `core.md` open issue 3).
+
+## Terminals for the film (2026-12-23)
+
+**Terminal 1 as photo 02 shows it.** The strip of that photograph in `buildings_compare_t1.png` was read again with a camera model (`tools/buildings/photo02.py`: axis of RWY 18L/36R, bearing 97.8°, 922 px; new: the picture leans
+0.38° to the right, read off the straight roof of the concourse). Tower top as a check: 44.7 m (AIP 44.5). Findings, all `inf`:
+
+| What | Photo 02 | Drawn |
+|---|---|---|
+| front tier of the concourse | 9.8-10.8 m along the whole front | 10.5 m (was 9); open apron level 0-3.7 m with columns, white band, windows, fascia of 3.3 m in light and dark strips |
+| central hall | glass front z 200-284, 14.7-23 m, white fascia to 25.5 m, flat top; red letters 上海 SHANGHAI over the fascia at z 233-273 | the same; the arch of fix round 1 is gone |
+| its two ends | wedges whose roofs rise away from the runway, 18-19 m at the west end, 27-28 m at the far end | the same, the northern one stands askew |
+| osm:way/590426959 | not the hall: the dark glass building inside the road loop, bearing 91.0-97.4°, 36-37 m | bands of dark glass, 36 m, its southern half (hidden behind the hall) 22 m |
+| on the roofs | an upper storey with windows, a white block of four floors, a block with a sloping roof, one with white and grey bands, a long storey, a white box | `t1_top_a` ... `t1_top_g` at their bearings, the depth assumed |
+| towards the runway | grey back of the landside block with one band of windows; grey panels at the south end; the annex with fifteen upright slots; white boxes where the bridges dock | the same |
+
+This settles open issues 2 (which building the hall is) and L2 of the reviews. Open issue 3 stays: the real concourse and annex reach about 65 m further south than the outline of the map, which nothing here overrides.
+
+**Terminal 2** (photographs 08, 09, 11, 14, 15): long low boxes with louvres in a row on the piers and the concourse, rows of roof lights on the main hall, and at both departure roads canopies of two rising leaves on pairs of columns
+(`canopies` in the data; T1: deep flat roofs held by slanting struts). The two car parks are 10 m high now, not 18: the map leads the departure road over them as a bridge. The main hall keeps its flat roof with the deep edge: photographs 08 and 11 show a
+straight edge on the land side, and no open photograph shows the ends well enough to slope them.
+
+**On high and ultra only** (`rich` in `buildPart`, `facadeDetail`, `buildExtras`, `roofWorks`): the open apron level, vehicles and carts under the front of T1, cable trays, pipes, path slabs, hatches and cooling units on the roofs, letters, canopies.
+140,000 triangles in all; low and medium draw 32,300 (32,757 before). Object shader: materials 18 (light glass front), 19 (painted panels), 20 (letters, lit after sunset); flat roofs with sheets, joints, gutters, patches and stains; `gridAA`
+there gives the share of the pixel under a line, so distant window bands stay dark instead of turning grey. The hangars (materials 4 and 13) have sheets
+with joints and rain marks, door leaves of different age with two rows of windows and a wicket door in some, and a strip of daylight panes in walls above 21 m; all `inf`.
+
+Checks: `node tools/buildings/test_buildings3d.mjs` (hall form, letters, low-tier size, the rich version whole, sky shade against its formula, shaders).

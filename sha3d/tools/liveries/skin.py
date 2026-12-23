@@ -73,16 +73,18 @@ class Chart:
             A, B = self.A[n] - a0, self.B[n] - b0; dx, dy = a1 - a0, b1 - b0; L = dx * dx + dy * dy
             t = np.clip((A * dx + B * dy) / L, 0, 1) if L > 0 else 0.0; F[n] = np.minimum(F[n], np.maximum(np.hypot(A - t * dx, B - t * dy) - w, 0)); w = w_
 
-    def _rr(self, n, a, b, w, h, r, rot=0.0):
+    def _rr(self, n, a, b, w, h, r, rot=0.0, corner=False):
         A, B = self.A[n] - a, self.B[n] - b
         if rot: c, s = math.cos(rot), math.sin(rot); A, B = c * A + s * B, -s * A + c * B
-        qx, qy = np.abs(A) - w / 2 + r, np.abs(B) - h / 2 + r; return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+        qx, qy = np.abs(A) - w / 2 + r, np.abs(B) - h / 2 + r
+        if corner: return (qx > 0) & (qy > 0)
+        return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 
     def ring(self, a, b, w, h, r, gap=True, rot=0.0):
         """the outline of a door or a panel (a rounded rectangle)"""
         if not rot: (a0, b0), (a1, b1) = self.snap(a - w / 2, b - h / 2), self.snap(a + w / 2, b + h / 2); a, b, w, h = (a0 + a1) / 2, (b0 + b1) / 2, max(a1 - a0, 2 * r), max(b1 - b0, 2 * r)
         m = max(w, h) if rot else 0; n = self._near(a - w / 2 - m, a + w / 2 + m, b - h / 2 - m, b + h / 2 + m, D_R)
-        if n is not None: F = self.gap if gap else self.seam; F[n] = np.minimum(F[n], np.maximum(np.abs(self._rr(n, a, b, w, h, r, rot)) - (0.45 * self.tx if self.col is None or self.row is None else 0), 0))
+        if n is not None: F = self.gap if gap else self.seam; F[n] = np.minimum(F[n], np.maximum(np.abs(self._rr(n, a, b, w, h, r, rot)) - 0.45 * self.tx * (1 if self.col is None or self.row is None else self._rr(n, a, b, w, h, r, rot, corner=True)), 0))      # (round corners run across the texels, see line())
 
     def window(self, a, b, w, h, r):
         n = self._near(a - w / 2, a + w / 2, b - h / 2, b + h / 2, D_G)

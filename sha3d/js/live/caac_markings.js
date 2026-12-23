@@ -194,6 +194,26 @@ export const CAAC = {
     pushDash: P([1, 1], '6.2.16-9 (white dashed 0.15 m, 1 m / 1 m; only where operations need it: not drawn)'),
     classLetter: P({ B: 'C', C: 'C', CL: 'D', D: 'D', E: 'E', EL: 'E', F: 'F' }, 'inf: sfo3d stand class -> ICAO code letter'),
   },
+  // what else lies on an apron (js/live/caac_apron.js; not on the low tier). Kinds and sizes: MH 5001-2021 and photographs 09, 14 and 16 of docs/phase1/photos_credits.md (T2, 2013 and 2023);
+  // where each one lies at ZSSS is inferred at every stand
+  apron: {
+    typeBars: P(['B77W', 'A333', 'B789', 'A359'], 'inf: which types; 6.2.16-7 (stop line with the type code, >= 2 x 0.15 m), photograph 16 (black strips with yellow codes on the starboard side of the lead-in)'),
+    typeBarsC: P(['A321', 'B738', 'A320'], 'inf: as typeBars, narrow-body stands'), typeStep: P(2.3, 'inf: distance between two strips (m), photograph 16'), typeLen: P(5.6, 'inf: photograph 16'), typeW: P(0.56, 'inf: photograph 16'), typeCharH: P(0.3, '6.2.16-7 (0.15-0.3 m)'),
+    stallPitch: P(3.0, 'inf: rows of slanting white stalls beside the stands, photographs 14 and 16'), stallW: P(0.12, 'inf: 6.2.20 (white lines)'),
+    chock: P(1.2, '6.2.20-2 (box >= 1 m)'), chockText: P('\u8f6e\u6321', '6.2.20-2 (characters 0.5 m)'), chockCharH: P(0.5, '6.2.20-2'),
+    pitRing: P(0.2, '6.2.22 (pits other than fire hydrants: red ring 0.2 m wide)'), pitClear: P(0.4, '6.2.22 (outer edge = pit + 0.4 m)'), pitR: P(0.45, 'inf: radius of a pit lid; photograph 16'),
+    // taxiway shoulder marking: 6.2.15
+    shoulderW: P(0.9, '6.2.15'), shoulderLen: P(7.5, '6.2.15 (7.5 m, or to 1.5 m from the outer edge)'), shoulderPitch: P(15, '6.2.15 (<= 15 m, at curves)'), shoulderTurn: P(12, 'inf: a curve = the edge turns by more than this (deg) over 30 m'),
+    // drawn nowhere: wing-tip clearance lines (6.2.19: double white 0.15 m, 0.1 m apart) - photograph 17 (T2 gates 21-25, 2018) shows the apron behind the stands without them; push-back lines (6.2.16-9: only where the operation needs them) - no source
+  },
+  // service road along the terminal faces: 6.2.23 (white lines, the rules of the road), photograph 09 (T2, 2013): dark asphalt, white edge lines, two pairs of yellow dashes with the overtaking lane
+  // between them ("both ways: overtaking"), arrows, a 40 in a red ring, zebra crossings at the fixed links
+  road: {
+    lineW: P(0.15, '6.2.23'), edgeIn: P(0.7, 'inf: edge line inside the edge of the asphalt'), lane: P(3.4, 'inf: photograph 09, scaled to the 12 m band'), dash: P([2, 4], 'inf: photograph 09 (dash, gap)'), pair: P(0.32, 'inf: photograph 09 (the two dashes of a pair, centre to centre)'),
+    text: P('\u53cc\u5411\u8d85\u8f66', 'photograph 09'), textEvery: P(110, 'inf'), charW: P(1.5, 'inf: photograph 09'), charL: P(2.3, 'inf: photograph 09 (drawn out along the road)'),
+    speed: P('40', 'photograph 09'), speedR: P(0.95, '6.2.23 (circle >= 1.5 m, red ring 0.15 m, black digits 1 m)'), speedRing: P(0.15, '6.2.23'), speedCharH: P(1.0, '6.2.23'),
+    zebra: P([0.45, 3.0, 0.9], 'photograph 09 at a fixed link; bar width, length, pitch inf'),
+  },
   // ---------------------------------------------------------------------------------------------------- separations (4.9)
   // object clearances from taxiway / taxilane centrelines by code letter (read off the local copy, fix round 1; used by the
   // gates package for the apron floodlight masts: 9.2.7 says mast supports keep the table 4.9.5 taxilane distance)

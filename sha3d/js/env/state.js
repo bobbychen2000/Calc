@@ -32,7 +32,7 @@ export const FLOODS_ON_LUX = 3 * FC_LUX;   // sha3d: inf placeholder (sfo3d valu
 export const PAPI_DAY_FC = 55, PAPI_NIGHT_FC = 30, PAPI_DELAY_MS = 60e3;   // sha3d: inf placeholder (FAA value, not CAAC; nothing draws a PAPI yet)
 // Obstruction lights on when the north sky falls below 60 fc, before it reaches 35 fc (AC 70/7460-1N §5.3, V):
 // switch at the 47.5 fc midpoint of that window (I)
-export const OBSTRUCTION_ON_FC = 47.5;   // sha3d: inf placeholder (FAA value, not CAAC; no obstruction lights drawn yet)
+export const OBSTRUCTION_ON_FC = 47.5;   // sha3d: inf placeholder (FAA value, not CAAC); nothing reads it: js/live/obstruction_lights.js has its own rule
 // USNO sunset/sunrise: centre of the Sun 50' below the horizon, airless (https://aa.usno.navy.mil/faq/RST_defs, V);
 // tower-operated lights "between sunset and sunrise" (JO 7110.65BB 3-4-5, 3-4-10, 3-4-17, 3-4-18, V)
 export const TOWER_NIGHT_EL = -50 / 60;   // sha3d: USNO sunset definition kept; the 'tower night' rule is an inf placeholder (US ATC order)

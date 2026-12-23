@@ -3,7 +3,6 @@
 // x = 0: the nose-wheel axle in the cradle, x forward = away from the aircraft, z right.
 import { Kit, roundPoly } from './gse_kit.js';
 import { P } from './gse_mats.js';
-import { person } from './gse_crew.js';
 
 export const TUG_SIZE = { len: 9.1, w: 4.5, h: 2.2, front: 6.05, rear: -3.05, src: 'inf' };
 const arch = (x, r, y0, n = 9) => { const a0 = Math.asin(Math.min(0.99, y0 / r)); const o = []; for (let i = 0; i <= n; i++) { const a = Math.PI - a0 - (Math.PI - 2 * a0) * i / n; o.push([x + r * Math.cos(a), Math.max(0.02, r * Math.sin(a))]); } return o; };
@@ -70,7 +69,11 @@ export function tug(far = false) {
   }
   // ---- cab: sill, doors, pillars, roof; seat, console and driver inside
   const cx0 = 3.72, cx1 = 5.62, cz = 0.98, sy = 1.02, ry = 2.05;
-  k.prism(roundPoly([[cx0, 0.36], [cx1 - 0.02, 0.36], [cx1 + 0.04, 0.72], [cx1 - 0.06, sy], [cx0, sy]], 0.05, 2), -cz, cz, W, 0.035, { caps: 'both' });
+  k.prism(roundPoly([[cx0, 0.36], [cx1 + 0.045, 0.36], [cx1 + 0.045, 0.76], [cx1 - 0.06, sy], [cx0, sy]], 0.05, 2), -cz, cz, W, 0.035, { caps: 'both' });
+  if (!far) { // its front: a grille in a dark frame, the number, a handle, a seam under the screen, a plate without a name; number and stickers on the hoods, marks of use on the arms
+    const X = cx1 + 0.047, u = [0, 0, -1], v = [0, 1, 0]; k.box([X - 0.01, 0.40, -0.47], [X + 0.012, 0.60, 0.47], P.black, 0.008); for (let i = 0; i < 5; i++) k.box([X + 0.008, 0.420 + i * 0.034, -0.44], [X + 0.022, 0.436 + i * 0.034, 0.44], P.greyL, 0.003); k.text('P 12', [X + 0.001, 0.645, -0.30], u, v, 0.10, P.black); k.quad([X + 0.001, 0.655, 0.40], [X + 0.001, 0.655, 0.16], [X + 0.001, 0.725, 0.16], [X + 0.001, 0.725, 0.40], P.lens); k.quad([X + 0.0005, 0.618, 0.95], [X + 0.0005, 0.618, -0.95], [X + 0.0005, 0.626, -0.95], [X + 0.0005, 0.626, 0.95], P.hole); for (const z of [-0.78, 0.78]) k.stripes([X + 0.001, 0.655, z + 0.13], [0, 0, -0.26], [0, 0.07, 0], 2, P.chevR, P.chevW); k.tube([[5.60, 0.985, -0.62], [5.67, 1.0, -0.60], [5.67, 1.0, -0.30], [5.60, 0.985, -0.28]], 0.011, P.black, 6);
+    let r = 4711; const R = () => (r = (r * 16807) % 2147483647) / 2147483647, dk = [P.dsteel, P.galv, P.wood]; for (const s of [-1, 1]) { const U = [s, 0, 0], q = s * (zo + 0.0045); k.text('P 12', [s > 0 ? 3.05 : 3.62, 0.74, q], U, v, 0.20, P.black); k.text('NO STEP', [s > 0 ? -1.95 : -1.45, 1.06, q], U, v, 0.065, P.red); k.shape([[-0.09, -0.05], [0.09, -0.05], [0, 0.105]], [2.70, 1.28, q], U, v, P.black); k.shape([[-0.062, -0.034], [0.062, -0.034], [0, 0.073]], [2.70, 1.28, q + s * 0.0015], U, v, P.chevY); k.quad(...(s > 0 ? [[1.10, 1.30, q], [1.36, 1.30, q], [1.36, 1.42, q], [1.10, 1.42, q]] : [[1.36, 1.30, q], [1.10, 1.30, q], [1.10, 1.42, q], [1.36, 1.42, q]]), P.greyL);
+      for (let i = 0; i < 26; i++) { const a = -1.3 + 5.2 * R(), b = 0.30 + 0.32 * R() + (a > 2.9 ? 0.15 : a < 0.9 ? 0.25 * R() : 0), l = 0.05 + 0.30 * R() * R(), h = 0.003 + 0.008 * R(), e = (R() - 0.5) * 0.08, Z = q + s * (a > -1.4 && a + l < 1.06 && b < 0.57 ? 0.0215 : 0); if (a + l > 4.15 || (a < 2.85 && a + l > 1.1)) continue; const p = [[a, b, Z], [a + l, b + e * l, Z], [a + l * 0.97, b + e * l + h, Z], [a + l * 0.04, b + h, Z]]; k.quad(...(s > 0 ? p : [p[1], p[0], p[3], p[2]]), dk[Math.floor(R() * 3)]); } } }
   k.prism(roundPoly([[cx0 - 0.10, ry], [cx1 - 0.02, ry], [cx1 + 0.03, ry + 0.045], [cx1 - 0.12, ry + 0.12], [cx0 - 0.02, ry + 0.13], [cx0 - 0.12, ry + 0.07]], 0.03, 2), -cz - 0.05, cz + 0.05, P.yellow, 0.04);
   const ws = [[cx1 - 0.09, sy - 0.01], [cx1 - 0.24, ry + 0.01]], pil = (a, b, z0, z1, w, m = D) => k.prism([[a[0], a[1]], [a[0] + w, a[1]], [b[0] + w, b[1]], [b[0], b[1]]], z0, z1, m, 0.012);
   for (const s of [-1, 1]) { const z = (a, b) => s > 0 ? [a, b] : [-b, -a]; pil([ws[0][0] - 0.05, ws[0][1]], [ws[1][0] - 0.05, ws[1][1]], ...z(cz - 0.075, cz - 0.005), 0.075); pil([4.52, sy], [4.52, ry], ...z(cz - 0.06, cz - 0.005), 0.07); pil([cx0, sy], [cx0, ry], ...z(cz - 0.08, cz - 0.005), 0.085);
@@ -78,8 +81,8 @@ export function tug(far = false) {
   k.box([cx0 + 0.02, 0.60, -cz + 0.05], [cx1 - 0.14, 0.66, cz - 0.05], P.inside, 0);
   if (!far) {
     k.box([cx1 - 0.42, 0.66, -0.75], [cx1 - 0.13, 1.08, 0.75], P.inside, 0.05); k.box([4.10, 0.66, -0.18], [4.60, 0.98, 0.34], P.seat, 0.05); k.at(new Float32Array([0.97, 0.24, 0, 0, -0.24, 0.97, 0, 0, 0, 0, 1, 0, 4.13, 0.95, 0.08, 1]), () => k.box([-0.07, 0, -0.25], [0.07, 0.72, 0.25], P.seat, 0.05));
-    k.at(new Float32Array([0.72, 0.69, 0, 0, -0.69, 0.72, 0, 0, 0, 0, 1, 0, 5.10, 1.14, 0.08, 1]), () => { k.tube(Array.from({ length: 13 }, (_, i) => [0.19 * Math.cos(i / 6 * Math.PI), 0, 0.19 * Math.sin(i / 6 * Math.PI)]), 0.014, P.black, 6); k.rod([0, -0.35, 0], [0, 0, 0], 0.022, P.black, 6); });
-    k.move(4.36, 0.98, 0.08, () => person(k, { pose: 'drive', hat: 'cap', vest: P.vest })); for (const z of [-0.45, 0.35]) k.tube([[cx1 - 0.05, sy + 0.03, z], [cx1 - 0.10, sy + 0.26, z + 0.14], [cx1 - 0.145, sy + 0.52, z + 0.30]], 0.009, P.black, 5);
+    k.at(new Float32Array([0.72, 0.69, 0, 0, -0.69, 0.72, 0, 0, 0, 0, 1, 0, 4.82, 1.30, 0.08, 1]), () => { k.tube(Array.from({ length: 13 }, (_, i) => [0.19 * Math.cos(i / 6 * Math.PI), 0, 0.19 * Math.sin(i / 6 * Math.PI)]), 0.014, P.black, 6); k.rod([0, -0.42, 0], [0, 0, 0], 0.022, P.black, 6); for (const a of [0, 2.2, 4.1]) k.rod([0, -0.02, 0], [0.18 * Math.cos(a), 0, 0.18 * Math.sin(a)], 0.011, P.black, 5); k.lathe([[0.045, -0.02], [0.05, 0], [0.03, 0.012], [0, 0.014]], 10, P.black); });
+    for (const z of [-0.45, 0.35]) k.tube([[cx1 - 0.05, sy + 0.03, z], [cx1 - 0.10, sy + 0.26, z + 0.14], [cx1 - 0.145, sy + 0.52, z + 0.30]], 0.009, P.black, 5);
     // roof: amber beacon each side, work lamps, aerial
     for (const z of [-0.78, 0.78]) { k.move(3.95, ry + 0.12, z, () => k.lathe([[0.075, 0, P.black], [0.075, 0.035, P.black], [0.066, 0.04], [0.064, 0.13], [0.045, 0.165], [0, 0.172]], 14, P.beacon)); k.box([5.44, ry + 0.10, z - 0.10], [5.56, ry + 0.21, z + 0.10], P.black, 0.02); k.quad([5.562, ry + 0.115, z + 0.085], [5.562, ry + 0.115, z - 0.085], [5.562, ry + 0.195, z - 0.085], [5.562, ry + 0.195, z + 0.085], P.lens); }
     k.rod([3.9, ry + 0.12, 0.2], [3.72, ry + 0.95, 0.2], 0.006, P.black, 5); k.box([4.3, ry + 0.125, -0.3], [4.9, ry + 0.16, 0.3], P.black, 0.02);
@@ -88,5 +91,5 @@ export function tug(far = false) {
   const G = P.glass, wx = (y) => ws[0][0] + (ws[1][0] - ws[0][0]) * (y - ws[0][1]) / (ws[1][1] - ws[0][1]) + 0.012, a = sy, b = ry - 0.01;
   g.quad([wx(a), a, cz - 0.03], [wx(a), a, -cz + 0.03], [wx(b), b, -cz + 0.03], [wx(b), b, cz - 0.03], G); g.quad([cx0 + 0.03, a, -cz + 0.05], [cx0 + 0.03, a, cz - 0.05], [cx0 + 0.03, b, cz - 0.05], [cx0 + 0.03, b, -cz + 0.05], G);
   for (const s of [-1, 1]) { const z = s * (cz - 0.02); for (const [x0, x1, t] of [[cx0 + 0.08, 4.52, 0], [4.59, 0, 1]]) { const A = [x0, a, z], B = [t ? wx(a) - 0.04 : x1, a, z], C = [t ? wx(b) - 0.04 : x1, b, z], E = [x0, b, z]; if (s > 0) g.quad(A, B, C, E, G); else g.quad(B, A, E, C, G); } }
-  return { body: k, glass: g };
+  return { body: k, glass: g, ao: { floor: 0.45 }, riders: [['drv_push', 4.36, 0.98, 0.08]] };
 }

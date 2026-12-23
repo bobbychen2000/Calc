@@ -21,7 +21,7 @@ def _zones(model, rep):
     """{'fin' | 'aft' | 'top': (texture coordinates (n, 21, 2), area (n))} of the triangles of the atlas"""
     k = (model, rep)
     if k in _models: return _models[k]
-    m = sfom.load(os.path.join(common.MD, model + '.sfom'), textures=False); heads[model] = {q: m['head'][q] for q in ('name', 'source', 'license')}; A = common.app(); f = A['types'][rep]['fit']; P = m['pos']
+    m = sfom.load(sfom.path(model), textures=False); heads[model] = {q: m['head'][q] for q in ('name', 'source', 'license')}; A = common.app(); f = A['types'][rep]['fit']; P = m['pos']
     if f and f['stretch']: P = common.apply_stretch(P, m['zone'], f['stretch'])
     tex0 = np.array([q['tex'] == 0 for q in m['head']['mats']])[m['tri_mat']]; z = m['zone'][m['idx']]; T = P[m['idx']]; c = T.mean(1); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); area = np.linalg.norm(n, axis=1) / 2
     d = m['head']['dims']; R, L, s = d['R'], -P[:, 0].min(), -c[:, 0]; body = tex0 & (z == 0).all(1) & (np.abs(c[:, 2]) < 1.05 * R) & (np.abs(n[:, 2]) > 0.5 * np.linalg.norm(n, axis=1))      # the sides of the body

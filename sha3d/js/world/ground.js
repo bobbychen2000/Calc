@@ -73,7 +73,7 @@ const drawnRoad = (r) => !(r.tunnel && r.tunnel !== 'no') && !(r.layer != null &
 
 // ---------------------------------------------------------------------------------------------- airfield map (fine)
 // channels: R airside pavement, G concrete (255 apron, 204 other concrete: the shader reads >= 0.9 as apron), B shoulder /
-// blast pad, A landside road (inside the rect). Returns {rect, res, w, h, data (RGBA Uint8Array), stats}.
+// blast pad, A road: landside, and inside the aerodrome the service roads (inside the rect). Returns {rect, res, w, h, data (RGBA Uint8Array), stats}.
 export function paintAirfieldMap(airport, res = 1.0, exts = []) {
   const S = airport.surfaces || {};
   const rings = [...(S.runway || []), ...(S.runway_shoulders_blast_pads || []), ...(S.taxiway || []), ...(S.taxiway_shoulders || [])].map(p => p.ring)
@@ -102,11 +102,11 @@ export function paintAirfieldMap(airport, res = 1.0, exts = []) {
   }
   // extension pavement (e.g. remote-stand pads from js/live/gates.js): api.fill(rings, kind) / api.line(pts, w, kind)
   const STYLE = { paved: PAVED, concrete: CONC, apron: APRON, shoulder: SHOULDER };
-  const extApi = { fill: (rs, kind = 'paved') => A.fill(rs, STYLE[kind] || PAVED), line: (pts, w, kind = 'paved') => A.line(pts, w, STYLE[kind] || PAVED), rect, res };
+  const B = makeCanvas(rect, res); B.cx.globalCompositeOperation = 'lighter';   // roads (channel A): the landside streets below, and service roads of the airfield that an extension gives with api.road(pts, w)
+  const extApi = { fill: (rs, kind = 'paved') => A.fill(rs, STYLE[kind] || PAVED), line: (pts, w, kind = 'paved') => A.line(pts, w, STYLE[kind] || PAVED), road: (pts, w) => { B.line(pts, w, '#fff'); A.line(pts, w, SHOULDER); }, rect, res };   // (B without R tells the shader: a road of the airfield, light and old)
   for (const e of exts) if (e.pavement) { try { e.pavement(extApi, airport); } catch (err) { console.warn('[ground] extension pavement ' + e.name, err); } }
   const rgb = A.read();
-  // landside roads (A) on a second canvas
-  const B = makeCanvas(rect, res); B.cx.globalCompositeOperation = 'lighter';
+  // landside roads (A) on the second canvas
   for (const r of ((airport.context || {}).roads || [])) if (drawnRoad(r)) for (const ln of r.lines || []) B.line(ln, roadWidth(r), '#fff');
   const rd = B.read();
   const W = A.W, H = A.H, out = new Uint8Array(W * H * 4);

@@ -12,10 +12,11 @@ import argparse, contextlib, hashlib, importlib.util, json, os, sys, time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common, fonts, pairs
+import common, fonts, pairs, sfom
 from PIL import Image
 
 SIZES = dict(hi=2048, mid=1024, lo=512)
+SECOND = {'b788': 'b788-r2'}      # models whose newer file (js/live/models.js NEWER) has another layout: every bake is made for both, b788@b789 and b788-r2@b789
 QUALITY = dict(hi=88, mid=84, lo=80)
 BRANDS = os.path.join(common.HERE, 'brands')
 SHARED = ('paint.py', 'kit.py', 'art.py', 'windows.py', 'common.py', 'raster.py')      # what every bake depends on besides the brand file
@@ -61,11 +62,12 @@ def jobs(B, types=None):
     A = common.app(); out = {}
     for icao in types or wanted_types(B):
         t = type_of(A, icao); name = pairs.bake_name(A, t); m = A['typeModel'][t]
-        j = out.setdefault(name, dict(model=m, rep=t, types=[], icao=[]))
-        if t not in j['types']: j['types'].append(t)
-        if icao not in j['icao']: j['icao'].append(icao)
+        for k in [m, *([SECOND[m]] if m in SECOND else [])]:
+            j = out.setdefault(name.replace(m, k), dict(model=k, rep=t, types=[], icao=[]))
+            if t not in j['types']: j['types'].append(t)
+            if icao not in j['icao']: j['icao'].append(icao)
     for j in out.values():                      # painted as the type the model was built as when that is among them
-        b = A['base'][j['model']]; j['rep'] = b if b in j['types'] else sorted(j['types'])[0]; j['types'].sort(); j['icao'].sort()
+        b = A['base'][j['model'].removesuffix('-r2')]; j['rep'] = b if b in j['types'] else sorted(j['types'])[0]; j['types'].sort(); j['icao'].sort()
     return out
 
 
@@ -98,7 +100,16 @@ def save_all(img, base):
 def paint_one(B, model, rep):
     """-> (image 2048 x 2048, canvas)"""
     from paint import Canvas
-    c = Canvas(os.path.join(common.MD, model + '.sfom'), rep, SIZES['hi']); c.cargo = bool(B.get('cargo')); B['paint'](c); return c.finish(), c
+    c = Canvas(sfom.path(model), rep, SIZES['hi']); c.cargo = bool(B.get('cargo')); B['paint'](c); own_windows(c, B['code'], model, rep); return c.finish(), c
+
+
+def own_windows(c, code, model, rep):
+    """an aircraft with a close-range skin (tools/liveries/skins/<CODE>_<model>.py) has the windows of the airline's own cabin: the same groups here, so that nothing changes when the skin gives way to this picture far away"""
+    if c.cargo or not os.path.exists(os.path.join(common.HERE, 'skins', f'{code}_{model}.py')): return
+    import numpy as np, skin, windows; L = __import__(f'{code}_{model}')
+    if L.TYPE != rep: return
+    k = 1 / common.app()['types'][rep]['fit']['s']; row = lambda s, w, h: dict(s=s * k, y=L.WIN_Y * k, w=w * k, h=h * k, deck=0); W = [row(L.WIN_S0 + L.WIN_P * n, L.WIN[0], L.WIN[1]) for a, b in L.ROWS for n in range(a, b + 1)] + [row(s + 0.30, 0.17, 0.34) for s in L.DOORS]
+    q = np.flatnonzero((c.part == 'fus') & np.isin(np.array([x['d'] for x in c.A['charts']] + [-1])[c.chart], (4, 5))); c.win[:] = 0; c.win[q] = windows.window_mask(c.s[q], c.y[q], W, c.tex[q] if np.ndim(c.tex) else c.tex)
 
 
 def frame_of(c): return {k: round(float(v), 3) for k, v in dict(L=c.L, H=c.H, winY=c.winY, winH=c.winH, ycM=c.ycM).items()}
@@ -106,8 +117,7 @@ def frame_of(c): return {k: round(float(v), 3) for k, v in dict(L=c.L, H=c.H, wi
 
 def pxm(model):
     """texel density of the model's atlas: px per metre at 2048"""
-    import sfom
-    a = sfom.load(os.path.join(common.MD, model + '.sfom'), textures=False)['head']['atlas']; return round(a['kpm'] * SIZES['hi'] / a['size'], 1)
+    a = sfom.load(sfom.path(model), textures=False)['head']['atlas']; return round(a['kpm'] * SIZES['hi'] / a['size'], 1)
 
 
 VIEWS = ['side', 'stbd', 'nose', 'nose_s', 'fin', 'fin_s', '34', 'rear34']
@@ -115,7 +125,7 @@ def draft_sheet(img, c, model, rep, title, views=VIEWS, W=1500):
     """software views of a painted model: whole sides, both sides of the forward fuselage and of the fin, two three-quarter views"""
     import preview
     from PIL import ImageDraw
-    m, P = preview.load_for(os.path.join(common.MD, model + '.sfom'), rep); half = W // 2; rows = []; pair = []
+    m, P = preview.load_for(sfom.path(model), rep); half = W // 2; rows = []; pair = []
     F = c.fin; fx = -(sum(float(__import__('numpy').polyval(F[k], (F['yR'] + F['yT']) / 2)) for k in ('le', 'te')) / 2) if F else -0.9 * c.L; fy = (c.ycM + (F['yT'] if F else c.ycM + 2 * c.H)) / 2
     zoom = dict(nose=((90, 3), ((-0.24 * c.L, c.ycM, 0), 0.5 * c.L / half)), nose_s=((-90, 3), ((-0.24 * c.L, c.ycM, 0), 0.5 * c.L / half)),
                 fin=((90, 3), ((fx, fy, 0), 0.34 * c.L / half)), fin_s=((-90, 3), ((fx, fy, 0), 0.34 * c.L / half)))

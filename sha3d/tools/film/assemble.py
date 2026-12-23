@@ -80,7 +80,7 @@ def planes(rgb):
 # ---------------------------------------------------------------- the words, drawn (cards.mjs decides them: words.json)
 RED, BLUE = (242, 41, 63), (90, 155, 255)      # the two colours of the airline's paint, lightened for dark pictures; nothing of its sign
 INTER = '/usr/share/fonts/opentype/inter/%s.otf'; CJK = os.path.join(HERE, '../../refs/cache/fonts/NotoSansSC-500.ttf')      # both SIL Open Font License
-SHADES = dict(bl=(0, 1080, 1420, 520, .84), br=(1920, 1080, 1420, 520, .84), tl=(0, 0, 1420, 480, .84), tr=(1920, 0, 1420, 480, .84), title=(0, 1080, 1900, 860, .78))      # centre, radii, darkness
+SHADES = dict(bl=(0, 1080, 1420, 520, .84), br=(1920, 1080, 1420, 520, .84), tl=(0, 0, 1420, 480, .84), tr=(1920, 0, 1420, 480, .84), title=(0, 1080, 2300, 1000, .80))      # centre, radii, darkness
 is_cjk = lambda c: 0x3000 <= ord(c) <= 0x9fff or 0xff00 <= ord(c) <= 0xffef
 
 
@@ -148,11 +148,11 @@ def draw_cards(out):
         if t.get('over'): zh = any(map(is_cjk, t['over'])); zh and not os.path.exists(CJK) or c.text(112, y - 8, t['over'], 54, MD, .5)
         c.save(f'{out}/title.png', (30, .42), (3, .45)); P['title'] = dict(file='title.png', shade='shade_title.png', at=t['at'], **{'for': t['for']})
     if P['end']:
-        e = P['end']; c = Card(W, H); rows, cr = e.get('rows', []), e.get('credit', []); hgt = 136 + 70 + 92 + 70 * len(rows) + (30 + 46 * len(cr) if cr else 0); y = (1080 - hgt) / 2 + 4; X = 150; c.text(X - 6, y + 112, e['big'], 128, SB, -4); y += 136; c.text(X, y + 48, e['small'], 48, MD, -.3); y += 70; c.bar(X, y + 42, 120, 7); y += 92
+        e = P['end']; c = Card(W, H); rows, cr = e.get('rows', []), e.get('credit', []); hgt = 136 + 70 + 92 + 70 * len(rows) + (30 + 50 * len(cr) if cr else 0); y = (1080 - hgt) / 2 + 4; X = 150; c.text(X - 6, y + 112, e['big'], 128, SB, -4); y += 136; c.text(X, y + 48, e['small'], 48, MD, -.3); y += 70; c.bar(X, y + 42, 120, 7); y += 92
         col = max([c.text(0, 0, a, 46, SB, -.2, draw=False) for a, _ in rows] or [0]) + 46; wide = [c.text(0, 0, e['small'], 48, MD, -.3, draw=False)]
         for a, b in rows: c.text(X, y + 48, a, 46, SB, -.2, (255, 217, 176)); wide.append(col + c.text(X + col, y + 48, b, 46, MD, -.2)); y += 70
         y += 30
-        for a in cr: wide.append(c.text(X, y + 34, a, 33, MD, .1, (213, 220, 232))); y += 46
+        for a in cr: wide.append(c.text(X, y + 36, a, 38, MD, .1, (213, 220, 232))); y += 50
         if max(wide) > 1920 - 2 * X or hgt > 960: warn.append(f'the end card is too full: {max(wide):.0f} x {hgt} px')
         c.save(f'{out}/end.png', None); P['end'] = dict(file='end.png', over=e.get('over'), **{'for': e['for']}); P['end_words'] = len(' '.join([e['big'], e['small'], *[f'{a} {b}' for a, b in rows], *cr]).split())
     json.dump(P, open(f'{out}/cards.json', 'w'), indent=1); print(f"[cards] {len(P['labels'])} labels, {W}x{H}, {time.time() - t0:.0f} s: {out}")
@@ -168,6 +168,10 @@ class Layer:
         if not s.ok: return
         pad = 32; x0, x1, y0, y1 = max(0, xs.min() - pad) & ~1, min(im.shape[1], (xs.max() + pad + 2) & ~1), max(0, ys.min()) & ~1, min(im.shape[0], (ys.max() + 2) & ~1); c = im[y0:y1, x0:x1]; a = al[y0:y1, x0:x1]; hs, ws = a.shape; q = lambda v: v.reshape(hs // 2, 2, ws // 2, 2).mean((1, 3)); y, r, b = .2126 * c[..., 0] + .7152 * c[..., 1] + .0722 * c[..., 2], c[..., 0], c[..., 2]
         s.x, s.y = x0 + int(round(at[0])) & ~1, y0 + int(round(at[1])) & ~1; ah = q(a); s.a = [a, ah, ah]; s.p = [(16 + 219 * y / 255) * a, 128 * ah + 224 * q((b - y) / 255 / 1.8556 * a), 128 * ah + 224 * q((r - y) / 255 / 1.5748 * a)]
+    def tint(s, c):
+        """the same shape in another colour (Y, U, V)"""
+        if s.ok: s.p = [a * v for a, v in zip(s.a, c)]
+        return s
     def over(s, pic, o, dx=0.0, dith=None):
         if not s.ok or o <= .002: return
         for i in range(3):
@@ -204,6 +208,7 @@ class Overlays:
         for i in on:
             T, Sd = s.layer(i['file']), s.layer(i['shade']); big = i['kind'] == 'title'; nin, nout = (16, 12) if big else (9, 7); o = ease(k - i['a'], nin) * (1 if i['cut'] else ease(i['b'] - 1 - k, nout)); u = min(1, (k - i['a'] + 1) / (nin + 5)); dx = -(1 - (1 - (1 - u) ** 3)) * (34 if big else 22) * s.W / 1920
             r = pic[0][T.y:T.y + T.a[0].shape[0], T.x:T.x + T.a[0].shape[1]]; want = float(np.clip((np.percentile(r[::3, ::3], 92) - 40) / 130, .40, 1.12)); i['dark'] = i['dark'] + float(np.clip(want - i['dark'], 0, .05)) if 'dark' in i else want     # a dark picture needs less shade under the words; when it gets brighter the shade follows
+            if big and 'sky' not in i: q = lambda v, k: float(np.median(v[int(.05 * s.H) // k:int(.45 * s.H) // k, :int(.45 * s.W) // k])); i['sky'] = [16 + .24 * (q(pic[0], 1) - 16), 128 + .62 * (q(pic[1], 2) - 128), 128 + .62 * (q(pic[2], 2) - 128)]; Sd.tint(i['sky'])     # the title stands in a deeper piece of the same sky, not in a grey cloud
             Sd.over(pic, o * i['dark'])
             if o > .99: w = T.a[0] > .5; r = pic[0][T.y:T.y + w.shape[0], T.x:T.x + w.shape[1]]; w = ndimage.binary_dilation(w[:r.shape[0], :r.shape[1]], iterations=6); lin = lambda y: ((np.clip(y, 16, 235) - 16) / 219) ** 2.4; s.contrast.append((i['id'], k, 1.05 / (float(lin(np.percentile(r[w], 90))) + .05)))
             T.over(pic, o, dx)

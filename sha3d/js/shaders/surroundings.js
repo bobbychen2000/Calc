@@ -1,5 +1,7 @@
 // SHA Live 3D surroundings (new): the programs that draw the land round the airport (js/world/surroundings.js). All of it is generic [inf].
-//   city / cityP    buildings: instanced kits (a box of any size with details in metres) / outlines from the map; one facade shader
+//   city / cityP    buildings: instanced kits (a box of any size with details in metres) / outlines from the map; one facade shader. Parts of a kit (aExtra.w): 0 wall, 1 flat roof,
+//                   2 pitched roof, 3 stair house, 4 plant, 5 rim, 6 front of a balcony, 7 letters on the roof, 8 crane, 9 building site in its nets, 10 bare concrete, 11 solar heater,
+//                   12 steel tank, 14 blue sheet, 15 green roof, 16 dome
 //   citySh / cityPSh, treeSh   their shadows, laid flat on the ground along the sun (no shadow map reaches a city): blend 'light', dst x (1 + src), src < 0
 //   tree            crowns: pictures baked at the start (js/world/surroundings_tree.js: normal, depth inside the crown, cover), turned to the camera, lit here
 //   road            streets as strips: asphalt, lanes, kerbs, medians, also raised
@@ -15,22 +17,28 @@ float hs(float a, float b){ return hash12(vec2(a, b) + 0.37); }
 // what the neighbours leave of the sun at height v above the ground: their mean height and distance against the sun's height (1: all of it)
 float overRoofs(float v, float u, float open, float H, float D){ float te = max(uSunDir.y, 0.0) / max(length(uSunDir.xz), 1e-3), n = hs(floor(u / 17.0), 4.0), h = H * (0.45 + 0.85 * n) - D * te; return mix(smoothstep(h - 1.2, h + 1.8, v), 1.0, open); }`;
 
+const STYLE = `float houseStyle(float estate){ float q = fract(estate * 29.3); return q < 0.42 ? 0.0 : q < 0.72 ? 1.0 : 2.0; }     // 0 balconies that stand out, 1 enclosed balconies and piers, 2 framed windows with coloured fields`;
 const CITY_IN = `
+${STYLE}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in vec4 aCol; layout(location=4) in vec4 aExtra;
 #ifndef CITY_POLY
 layout(location=5) in vec4 iM0; layout(location=6) in vec4 iM1; layout(location=7) in vec4 iM2; layout(location=8) in vec4 iData;
 #endif
-// kit: corner = aPos x (length, height, depth) + aExtra.xyz (metres) + the ridge (aUV.x); aExtra.w = part; aCol.x = least length this piece needs, aCol.y: 1 only under a flat roof
+// kit: corner = aPos x (length, height, depth) + aExtra.xyz (metres) + the ridge (aUV.x); aUV.y: share of the way round a round wall; aExtra.w = part; aCol.x = least length this piece needs,
+// aCol.y: 1 only under a flat roof, 2 only with a ridge height; aCol.z: share of the buildings that have it (-1: not for round, site and block), aCol.w: which ones
 void place(out vec3 wp, out vec3 N, out vec4 F, out vec4 I, out vec4 J){
 #ifdef CITY_POLY
-  wp = vec3(aPos.x, aPos.y + ${G}, aPos.z); N = aNrm; F = vec4(aUV, aExtra.z, aExtra.w); float k = floor(aCol.x + 0.5); I = vec4(mod(k, 8.0), floor(k / 8.0), aCol.y, aCol.z); J = vec4(aCol.w, aExtra.x, aExtra.y, 0.0);
+  wp = vec3(aPos.x, aPos.y + ${G}, aPos.z); N = aNrm; F = vec4(aUV, aNrm.y > 0.5 ? aUV.y : aExtra.z, aExtra.w); float k = floor(aCol.x + 0.5); I = vec4(mod(k, 8.0), floor(k / 8.0), aCol.y, aCol.z); J = vec4(aCol.w, aExtra.x, aExtra.y, 0.0);
 #else
-  vec3 dim = vec3(iM1.x, iM1.z, iM1.y), l = aPos * dim + aExtra.xyz; l.y += aUV.x * iM1.w; float part = aExtra.w;
-  if (iM1.x < aCol.x || (aCol.y > 0.5 && iM1.w > 0.0)) l = vec3(0.0);
-  vec3 n = aNrm; if (part > 1.5 && part < 2.5 && iM1.w <= 0.0) { part = 1.0; l = aPos * dim; n = vec3(0.0, 1.0, 0.0); }      // no ridge: a flat roof, without eaves
+  vec3 dim = vec3(iM1.x, iM1.z, iM1.y), off = aExtra.xyz, n = aNrm; float part = aExtra.w, knd = mod(iM2.x, 8.0);
+  if (part > 7.5 && part < 8.5) { float a = 6.2832 * fract(iM2.z * 91.7), ca = cos(a), sa = sin(a); off.xz = vec2(off.x * ca - off.z * sa, off.x * sa + off.z * ca); n.xz = vec2(n.x * ca - n.z * sa, n.x * sa + n.z * ca); }   // (cranes turn into the wind)
+  vec3 l = aPos * dim + off; l.y += aUV.x * iM1.w;
+  if (iM1.x < aCol.x || (aCol.y > 0.5 && aCol.y < 1.5 && iM1.w > 0.0) || (aCol.y > 1.5 && iM1.w <= 0.0) || (aCol.z > 0.0 && fract(iM2.z * 57.31 + aCol.w * 0.618034) > aCol.z) || (aCol.z < -0.5 && knd > 4.5)) l = vec3(0.0);
+  if (part > 5.5 && part < 6.5 && houseStyle(iM2.w) > 0.5) l = vec3(0.0);            // (only estates of the first style have balconies that stand out)
+  if (part > 1.5 && part < 2.5 && iM1.w <= 0.0) { part = 1.0; l = aPos * dim; n = vec3(0.0, 1.0, 0.0); }      // no ridge: a flat roof, without eaves
   if (part > 1.5 && part < 2.5) n = normalize(vec3(0.0, 0.5 * iM1.y, aNrm.z * max(iM1.w, 0.01)));
   float c = iM0.z, s = iM0.w; wp = vec3(iM0.x + l.x * c - l.z * s, ${G} + l.y, iM0.y + l.x * s + l.z * c); N = vec3(n.x * c - n.z * s, n.y, n.x * s + n.z * c);
-  bool xf = abs(aNrm.x) > 0.5; F = vec4(xf ? l.z + 0.5 * iM1.y : l.x + 0.5 * iM1.x, l.y, xf ? iM1.y : iM1.x, iM1.z); I = vec4(mod(iM2.x, 8.0), floor(iM2.x / 8.0), iM2.y, iM2.z);
+  bool xf = abs(aNrm.x) > 0.5, rd = knd > 4.5 && knd < 5.5 && abs(aNrm.y) < 0.5; F = vec4(xf ? l.z + 0.5 * iM1.y : l.x + 0.5 * iM1.x, l.y, aNrm.y > 0.5 ? l.z + 0.5 * iM1.y : xf ? iM1.y : iM1.x, iM1.z); if (rd && part < 0.5) F.x = aUV.y * 3.1416 * iM1.x; if (part > 6.5 && part < 7.5) F = vec4(mod(aUV.y, 100.0), step(50.0, aUV.y), iM1.x, iM1.z); I = vec4(mod(iM2.x, 8.0), floor(iM2.x / 8.0), iM2.y, iM2.z);
   J = vec4(iM2.w, part, xf ? 2.0 : (aNrm.z > 0.0 ? 0.0 : 1.0), iData.x);
 #endif
 }`;
@@ -46,6 +54,14 @@ export const CITY_FS = `
 #include <fout>
 in vec3 vWP; in vec3 vN; in vec4 vF; flat in vec4 vI; flat in vec4 vJ; uniform float uNight;
 ${PULSE}
+${STYLE}
+float bar(vec2 p, vec2 a, vec2 b, float w, float f){ vec2 d = b - a, q = p - a; float t = clamp(dot(q, d) / dot(d, d), 0.0, 1.0); return clamp((w - length(q - d * t)) / f + 0.5, 0.0, 1.0); }
+// a made-up character on a field 0..1: a few strokes across and down in one of the usual frames; it means nothing [inf]
+float glyph(vec2 p, float k, float f){
+  float a = hs(k, 1.0), b = hs(k, 2.0), c = hs(k, 3.0), w = 0.055, g = 0.0, L = a < 0.45 ? 0.40 : 0.10;
+  g = max(g, bar(p, vec2(L, 0.86), vec2(0.92, 0.86), w, f)); g = max(g, bar(p, vec2(L + 0.06, 0.50 + 0.1 * c), vec2(0.86, 0.50 + 0.1 * c), w, f)); g = max(g, bar(p, vec2(b < 0.5 ? L : 0.30, 0.12), vec2(0.94, 0.12), w, f));
+  g = max(g, bar(p, vec2(0.5 * (L + 0.92), 0.94), vec2(0.5 * (L + 0.92), b < 0.6 ? 0.12 : 0.40), w, f)); if (b > 0.35) g = max(g, bar(p, vec2(L + 0.08, 0.80), vec2(L + 0.02, 0.10), w, f)); if (c > 0.4) g = max(g, bar(p, vec2(0.90, 0.80), vec2(0.90, 0.16), w, f));
+  if (a < 0.45) { g = max(g, bar(p, vec2(0.18, 0.92), vec2(0.18, 0.10), w, f)); g = max(g, bar(p, vec2(0.04, 0.66), vec2(0.32, 0.70), w, f)); g = max(g, bar(p, vec2(0.05, 0.30), vec2(0.32, 0.40), w, f)); } return g; }
 vec3 wallTint(float h, float kind){                       // paint of housing: creams, pinks, greys, ochre, brick [inf: read off photographs of Shanghai estates]
   h = fract(h * 7.13);
   if (kind > 2.5 && kind < 3.5) return h < 0.3 ? vec3(0.36, 0.36, 0.35) : h < 0.55 ? vec3(0.41, 0.395, 0.36) : h < 0.75 ? vec3(0.26, 0.27, 0.285) : h < 0.9 ? vec3(0.29, 0.235, 0.20) : vec3(0.46, 0.46, 0.45);
@@ -53,51 +69,73 @@ vec3 wallTint(float h, float kind){                       // paint of housing: c
 }
 void main(){
   vec3 wp = vWP, V = uCamPos - wp; float dist = length(V); V /= dist; vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
-  float kind = vI.x, roof = vI.y, tone = vI.z, seed = vI.w, part = vJ.y, u = vF.x, v = vF.y, len = vF.z, H = vF.w; int face = int(vJ.z + 0.5);
+  float kind0 = vI.x, kind = kind0 > 6.5 ? 3.0 : kind0 > 5.5 ? 4.0 : kind0 > 4.5 ? (vF.w < vF.z * 0.34 && vI.y < 3.5 ? 1.0 : fract(vI.w * 19.0) < 0.7 ? 3.0 : 4.0) : kind0, roof = vI.y, tone = vI.z, seed = vI.w, part = vJ.y, u = vF.x, v = vF.y, len = vF.z, H = vF.w; int face = int(vJ.z + 0.5);
   float fu = fwidth(u), fv = fwidth(v); vec3 L = uSunDir, alb, glassN = N; float glass = 0.0, lit = 0.0, ao = 1.0, dark = 0.0, rough = 0.9; vec3 litC = vec3(1.0, 0.78, 0.50); vec2 cell = vec2(0.0);
   vec3 tint = wallTint(vJ.x, kind) * mix(1.0, tone, 0.35); float open = vJ.w;
-  if (part < 0.5 || part > 5.5) {                          // ---------------- walls (6: the front of a stack of balconies)
+  bool wall = part < 0.5 || (part > 5.5 && part < 6.5); float glow = 0.0;
+  if (wall) {                                              // ---------------- walls (6: the front of a stack of balconies)
     float te = clamp(L.y / max(dot(L.xz, N.xz), 0.12), 0.0, 2.0);                 // how far the sun reaches down behind an edge
     float streak = texture(uNoise, vec2(u * 0.021 + seed, v * 0.006 + seed)).b; alb = tint * (0.86 + 0.28 * streak);
+    // rain and soot: dark runs under the edge of the roof and under the sills, a dirty foot, patches of newer paint
+    float run = texture(uNoise, vec2(u * 0.13 + seed * 3.0, 0.35 + v * 0.0035)).g, soot = fract(seed * 7.7); alb *= 1.0 - (0.20 + 0.30 * soot) * smoothstep(0.42, 0.80, run) * (0.35 + 0.65 * smoothstep(H - 11.0, H - 0.5, v)); { float pt = hs(floor(u / 9.7) + seed * 9.0, floor(v / 8.7)); alb *= pt > 0.90 ? 1.10 : pt < 0.10 ? 0.90 : 1.0; }
     if (kind < 0.5 || kind > 3.5) {                        // housing: 2.9 m storeys
-      float fh = 2.9, y = v / fh, fy = fv / fh, fi = floor(y), top = floor((H - 0.4) / fh), in_ = step(fi, top - 0.5);
+      float fh = 2.9, y = v / fh, fy = fv / fh, fi = floor(y), top = floor((H - 0.4) / fh), in_ = step(fi, top - 0.5), sty = houseStyle(vJ.x), kv = fract(vJ.x * 11.9); vec3 accent = fract(vJ.x * 5.1) < 0.5 ? tint * vec3(0.62, 0.55, 0.50) : fract(vJ.x * 5.1) < 0.75 ? vec3(0.30, 0.135, 0.095) : vec3(0.23, 0.26, 0.29);
       if (fract(vJ.x * 3.7) < 0.4) alb = mix(vec3(0.34, 0.27, 0.22) * (0.9 + 0.2 * streak), alb, smoothstep(-0.05, 0.05, v - 2.0 * fh));     // a darker base
-      if (face == 0 || part > 5.5) {                       // sunny side: balconies (closed with glass) and rooms take turns
+      if (fract(vJ.x * 17.0) < 0.35) alb = mix(alb, accent, 0.8 * step(top - 1.5, fi) * in_); alb *= 0.965 + 0.07 * hs(fi, seed * 13.0);
+      if (face == 0 || part > 5.5 || face == 3) {          // sunny side: balconies (closed with glass) and rooms take turns
         float bw = 3.5, x = u / bw, fx = fu / bw, bi = floor(x), odd = mod(bi, 2.0), h = hs(bi + seed * 91.0, fi), hb = hs(bi, floor(seed * 77.0));
-        float bal = pulse(x * 0.5, 0.52, 0.98, fx * 0.5); if (part > 5.5) bal = 1.0;
-        float win = pulse(x * 0.5, 0.10, 0.39, fx * 0.5) * pulse(y, 0.30, 0.82, fy) * (1.0 - bal), rail = bal * pulse(y, 0.02, 0.36, fy), pane = bal * pulse(y, 0.36, 0.93, fy);
+        float bal = pulse(x * 0.5, 0.52, 0.98, fx * 0.5); if (part > 5.5) bal = 1.0; if (sty > 1.5) bal = 0.0;
+        float w0 = 0.10 + 0.05 * kv, w1 = 0.39 - 0.05 * fract(vJ.x * 23.0), s0 = 0.30 - 0.12 * step(0.6, kv), win = pulse(x * 0.5, w0, w1, fx * 0.5) * pulse(y, s0, 0.82, fy) * (1.0 - bal), rail = bal * pulse(y, 0.02, sty > 0.5 ? 0.22 : 0.36, fy), pane = bal * pulse(y, sty > 0.5 ? 0.22 : 0.36, 0.93, fy);
+        if (sty > 1.5) { win = pulse(x, 0.14, 0.80 - 0.12 * odd, fx) * pulse(y, 0.27, 0.84, fy); float field = pulse(x, 0.14, 0.80 - 0.12 * odd, fx) * pulse(y, 0.86, 1.0, fy) + pulse(x, 0.14, 0.80 - 0.12 * odd, fx) * pulse(y, 0.0, 0.25, fy); alb = mix(alb, accent, field * 0.75); alb = mix(alb, vec3(0.50, 0.49, 0.47), clamp(pulse(x, 0.11, 0.83 - 0.12 * odd, fx) * pulse(y, 0.24, 0.87, fy) - win, 0.0, 1.0) * 0.5); }
+        if (sty > 0.5 && sty < 1.5) alb = mix(alb, accent, pulse(x * 0.5, 0.485, 0.52, fx * 0.5) * 0.8 + pulse(x * 0.5, 0.98, 1.0, fx * 0.5) * 0.8);                          // the piers beside the enclosed balconies
         alb = mix(alb, mix(vec3(0.52), tint * 1.12, step(0.4, fract(seed * 13.0))) * (0.9 + 0.2 * h), rail * 0.8);
-        float frame = pulse(u / 0.875, 0.0, 0.10, fu / 0.875) * pane; glass = max(win, pane) * (1.0 - 0.8 * frame); alb = mix(alb, vec3(0.50), frame * 0.6);
-        float ac = pulse(x * 0.5, 0.415, 0.49, fx * 0.5) * pulse(y, 0.10, 0.34, fy) * step(0.35, h); alb = mix(alb, vec3(0.46, 0.46, 0.44), ac * 0.8);
+        float frame = pulse(u / 0.875, 0.0, 0.10, fu / 0.875) * pane; glass = max(win, pane * step(0.10, h)) * (1.0 - 0.8 * frame); alb = mix(alb, vec3(0.50), frame * 0.6); alb = mix(alb, vec3(0.10, 0.095, 0.085), pane * (1.0 - step(0.10, h)));     // (an open balcony: a dark hole)
+        float ac = pulse(x * 0.5, 0.415, 0.49, fx * 0.5) * pulse(y, 0.10, 0.34, fy) * step(0.35, h) * step(sty, 1.5); alb = mix(alb, vec3(0.46, 0.46, 0.44) * (0.75 + 0.35 * hb), ac * 0.8); alb *= 1.0 - 0.30 * pulse(x * 0.5, 0.42, 0.485, fx * 0.5) * step(sty, 1.5) * step(0.5, hs(bi, 9.0 + seed)) * (1.0 - ac);   // boxes of the air conditioning, their pipes and what runs down below them
         dark = win * pulse(y, max(0.82 - 0.09 * te, 0.3), 0.82, fy) + pane * pulse(y, max(0.93 - 0.14 * te, 0.36), 0.93, fy);    // shade of the lintel and of the balcony above
-        alb *= 1.0 - 0.35 * pulse(y, 0.94, 1.0, fy); cell = vec2(floor(x), fi);
+        alb *= 1.0 - 0.35 * pulse(y, 0.94, 1.0, fy) * step(sty, 1.5); { float wash = step(0.80, hs(bi + 7.0, fi + seed * 5.0)) * bal * pulse(y, 0.40, 0.66, fy) * (1.0 - smoothstep(0.5, 1.1, fy)); alb = mix(alb, hs(bi, fi + 3.0) < 0.5 ? vec3(0.42, 0.40, 0.38) : vec3(0.16, 0.19, 0.27), wash * 0.7); glass *= 1.0 - 0.7 * wash; } cell = vec2(floor(x), fi);
       } else if (face == 1) {                              // cool side: small windows and the glazed stairs
-        float bw = 2.6, x = u / bw, fx = fu / bw, st = pulse(u / 15.0, 0.46, 0.62, fu / 15.0), h = hs(floor(x), fi + seed * 51.0);
-        float win = pulse(x, 0.28, 0.72, fx) * pulse(y, 0.36, 0.80, fy) * (1.0 - st), sw = st * pulse(y + 0.5, 0.25, 0.85, fy) * pulse(u / 15.0, 0.49, 0.59, fu / 15.0); glass = max(win, sw);
-        alb *= mix(1.0, 0.92, st); cell = vec2(floor(x), fi + 40.0);
-      } else {                                             // gable: a column or two of small windows
-        float x = u / max(len, 1.0), fx = fu / max(len, 1.0); float win = (pulse(x, 0.40, 0.50, fx) + step(12.5, len) * pulse(x, 0.72, 0.82, fx)) * pulse(y, 0.36, 0.78, fy); glass = win; cell = vec2(floor(x * 4.0) + 9.0, fi + 80.0);
+        float bw = 2.6 + 0.8 * fract(vJ.x * 31.0), x = u / bw, fx = fu / bw, st = pulse(u / 15.0, 0.46, 0.62, fu / 15.0), h = hs(floor(x), fi + seed * 51.0), a = 0.28 - 0.10 * step(0.5, h) * step(0.5, kv);
+        float win = pulse(x, a, 0.72, fx) * pulse(y, 0.36, 0.80, fy) * (1.0 - st) * step(0.06, h), sw = st * pulse(y + 0.5, 0.25, 0.85, fy) * pulse(u / 15.0, 0.49, 0.59, fu / 15.0); glass = max(win, sw);
+        alb *= mix(1.0, 0.92, st); float ac = pulse(x, 0.76, 0.98, fx) * pulse(y, 0.16, 0.36, fy) * step(0.62, h); alb = mix(alb, vec3(0.44, 0.44, 0.42), ac * 0.8); alb *= 1.0 - 0.28 * pulse(x, 0.80, 0.84, fx) * step(0.55, hs(floor(x), seed * 5.0)); cell = vec2(floor(x), fi + 40.0);
+      } else {                                             // gable: a column or two of small windows, on some a painted field
+        float x = u / max(len, 1.0), fx = fu / max(len, 1.0); float win = (pulse(x, 0.40, 0.50, fx) * step(0.25, kv) + step(12.5, len) * pulse(x, 0.72, 0.82, fx)) * pulse(y, 0.36, 0.78, fy); glass = win; if (fract(vJ.x * 41.0) < 0.3) alb = mix(alb, accent, 0.8 * pulse(x, 0.36, 0.86, fx)); cell = vec2(floor(x * 4.0) + 9.0, fi + 80.0);
       }
       glass *= in_; dark *= in_; float hc = hs(cell.x + seed * 37.0, cell.y); lit = step(hc, 0.30) * glass; if (hc > 0.19) litC = vec3(1.0, 0.92, 0.80);
-      float cur = step(0.62, hs(cell.x + 5.0, cell.y + seed * 19.0)); alb = mix(alb, mix(vec3(0.055, 0.060, 0.066), vec3(0.30, 0.285, 0.255), cur * 0.75 * (1.0 - smoothstep(0.5, 1.4, fv)) + 0.28 * smoothstep(0.5, 1.4, fv)), glass);
-    } else if (kind > 2.5) {                               // offices: 3.8 m storeys, bands of glass or a glass skin
-      float fh = 3.8, y = v / fh, fy = fv / fh, fi = floor(y), skin = step(0.55, fract(seed * 5.3)), a = mix(0.32, 0.10, skin), b = mix(0.86, 0.96, skin), mw = mix(3.2, 1.5, skin);
-      float band = pulse(y, a, b, fy), mul = pulse(u / mw, 0.0, mix(0.22, 0.06, skin), fu / mw), in_ = step(v, H - 0.9); glass = band * (1.0 - mul) * in_; alb = mix(alb, vec3(0.17, 0.18, 0.19), skin * 0.7);
-      vec3 g = fract(seed * 11.0) < 0.5 ? vec3(0.030, 0.045, 0.055) : vec3(0.035, 0.050, 0.045); alb = mix(alb, g, glass); cell = vec2(floor(u / mw / 2.0), fi); dark = glass * (1.0 - skin) * pulse(y, max(b - 0.07 * te, a), b, fy); lit = step(hs(cell.x, cell.y + seed * 9.0), 0.42) * glass; litC = vec3(0.95, 0.95, 0.90);
+      float cur = step(0.70, hs(cell.x + 5.0, cell.y + seed * 19.0)), sharp = 1.0 - smoothstep(0.5, 1.4, fv); vec3 pn = mix(vec3(0.030, 0.034, 0.040), vec3(0.055, 0.060, 0.064), hs(cell.x + 2.0, cell.y + 7.0)); alb = mix(alb, mix(pn, vec3(0.28, 0.265, 0.235) * (0.7 + 0.5 * hc), cur * 0.75 * sharp + 0.16 * (1.0 - sharp)), glass);
+    } else if (kind > 2.5) {                               // offices: 3.8 m storeys, bands of glass, a glass skin or single windows between piers
+      float fh = 3.8, y = v / fh, fy = fv / fh, fi = floor(y), q3 = fract(seed * 5.3), skin = step(0.62, q3), pier = step(q3, 0.30), a = mix(mix(0.32, 0.26, pier), 0.10, skin), b = mix(mix(0.86, 0.82, pier), 0.96, skin), mw = mix(mix(3.2, 4.2, pier), 1.5, skin), gap = mix(mix(0.22, 0.42, pier), 0.06, skin);
+      float band = pulse(y, a, b, fy), mul = pulse(u / mw, 0.0, gap, fu / mw), in_ = step(v, H - 0.9); glass = band * (1.0 - mul) * in_; vec3 sk = fract(seed * 3.3) < 0.5 ? vec3(0.17, 0.18, 0.19) : vec3(0.27, 0.27, 0.265); alb = mix(alb, sk, skin * 0.7); alb *= 0.95 + 0.10 * hs(floor(u / (2.0 * mw)), fi + seed * 3.0);
+      { float cr = (1.0 - skin) * step(24.0, len) * pulse(u / 29.0 + fract(seed * 3.9), 0.0, 0.17, fu / 29.0), cw = pulse(u / 29.0 + fract(seed * 3.9), 0.065, 0.105, fu / 29.0) * pulse(y, 0.34, 0.76, fy); glass = mix(glass, cw * in_, cr); alb *= 1.0 - 0.16 * cr * step(0.5, fract(seed * 61.0)); }       // stairs and lifts: a closed strip with small windows
+      { float ac = pier * pulse(u / mw, 0.05, 0.30, fu / mw) * pulse(y, 0.06, 0.24, fy) * step(0.45, hs(floor(u / mw), fi + seed * 13.0)); alb = mix(alb, vec3(0.43, 0.43, 0.41), ac * 0.85); alb *= 1.0 - 0.24 * pulse(u / mw, 0.12, 0.20, fu / mw) * (1.0 - ac) * step(0.4, hs(floor(u / mw), seed * 7.0)); }
+      alb *= 1.0 - 0.22 * pulse(y, max(a - 0.05, 0.0), a, fy) * (1.0 - skin); if (fract(seed * 47.0) < 0.5) alb *= 1.0 - 0.26 * pulse(y, 0.0, 0.055, fy) * (1.0 - skin); alb = mix(alb, alb * 0.72, pulse(u / (mw * 6.0), 0.0, 0.035, fu / (mw * 6.0)) * (1.0 - pier));                                      // sills, joints of the bays
+      vec3 g = fract(seed * 11.0) < 0.5 ? vec3(0.024, 0.037, 0.046) : fract(seed * 11.0) < 0.8 ? vec3(0.030, 0.042, 0.038) : vec3(0.040, 0.036, 0.032); cell = vec2(floor(u / mw), fi); float hb2 = hs(cell.x + seed * 21.0, fi + 2.0), drop = b - (b - a) * (hb2 > 0.55 ? (hb2 - 0.55) * 1.9 : 0.0), blind = glass * step(drop, y) * step(y, b) * (1.0 - smoothstep(0.35, 0.9, fy)) + glass * 0.18 * smoothstep(0.35, 0.9, fy); g *= hb2 < 0.16 ? mix(0.45, 0.9, smoothstep(0.4, 1.0, fy)) : 1.0;     // blinds, each let down as far as it is
+      alb = mix(alb, mix(g, vec3(0.26, 0.255, 0.24), blind * (1.0 - 0.45 * skin)), glass); dark = glass * (1.0 - skin) * pulse(y, max(b - 0.07 * te, a), b, fy); { float zone = floor(u / (mw * (5.0 + floor(5.0 * fract(seed * 71.0))))), few = 0.08 + 0.66 * hs(fi + 31.0, seed * 17.0); lit = step(hs(zone + seed * 9.0, fi), few) * glass * (0.45 + 0.55 * hs(cell.x, fi + 5.0)) * step(0.08, hs(cell.x + 9.0, fi)); } litC = fract(seed * 83.0) < 0.6 ? vec3(0.95, 0.95, 0.90) : vec3(1.0, 0.88, 0.70);                       // lit in runs of rooms, some floors nearly all, some hardly
+      if (v < 4.6 && H > 14.0) { float d = pulse(u / 6.4, 0.10, 0.90, fu / 6.4) * step(v, 3.9); glass = d; dark = d * 0.6; alb = mix(sk * 0.9, vec3(0.030, 0.032, 0.034), d); lit = d * 0.9; litC = vec3(1.0, 0.86, 0.66); }                                                       // the ground floor: high panes under a shadow
     } else if (kind > 1.5) {                               // small houses: a shop front below, windows above
-      float fh = 3.3, y = v / fh, fy = fv / fh, fi = floor(y), x = u / 3.3, fx = fu / 3.3; bool shop = fract(seed * 3.1) > 0.35 && v < 3.5 && face != 2; vec3 sg = hs(floor(u / 6.6), seed * 40.0) < 0.5 ? vec3(0.34, 0.06, 0.05) : hs(floor(u / 6.6), 3.0) < 0.5 ? vec3(0.05, 0.12, 0.30) : vec3(0.42, 0.40, 0.36);
-      if (shop) { float bay = pulse(u / 3.3, 0.06, 0.94, fx); glass = bay * pulse(v / 3.5, 0.06, 0.70, fv / 3.5) * step(hs(floor(u / 3.3), seed), 0.72); alb = mix(alb, vec3(0.36), bay * (1.0 - glass)); alb = mix(alb, sg, pulse(v / 3.5, 0.76, 0.97, fv / 3.5) * 0.85); lit = glass * 0.8; }
-      else { glass = pulse(x, 0.24, 0.76, fx) * pulse(y, 0.30, 0.80, fy) * step(v, H - 0.7); lit = step(hs(floor(x) + seed * 31.0, fi), 0.26) * glass; }
-      alb = mix(alb, mix(vec3(0.055, 0.060, 0.066), vec3(0.28, 0.27, 0.245), step(0.66, hs(floor(x) + 3.0, fi + seed * 23.0)) * 0.7), glass); cell = vec2(floor(x), fi);
+      float fh = 3.3, y = v / fh, fy = fv / fh, fi = floor(y), wd = 3.0 + 1.2 * fract(seed * 6.7), x = u / wd, fx = fu / wd; bool shop = fract(seed * 3.1) > 0.35 && v < 3.5 && face != 2; float sq = hs(floor(u / 6.6), seed * 40.0); vec3 sg = sq < 0.32 ? vec3(0.36, 0.055, 0.045) : sq < 0.50 ? vec3(0.045, 0.11, 0.30) : sq < 0.62 ? vec3(0.40, 0.25, 0.04) : sq < 0.74 ? vec3(0.05, 0.22, 0.12) : vec3(0.42, 0.40, 0.36);
+      if (shop) { float bay = pulse(u / 3.3, 0.06, 0.94, fx); glass = bay * pulse(v / 3.5, 0.06, 0.70, fv / 3.5) * step(hs(floor(u / 3.3), seed), 0.72); alb = mix(alb, vec3(0.36), bay * (1.0 - glass)); float bd = pulse(v / 3.5, 0.76, 0.97, fv / 3.5); alb = mix(alb, sg, bd * 0.85); { vec2 gp = vec2(u / 0.62, (v - 2.72) / 0.56); float gl = glyph(vec2(fract(gp.x), gp.y), floor(gp.x) + seed * 50.0, max(fu / 0.62, 0.02)) * step(0.0, gp.y) * step(gp.y, 1.0) * step(0.25, fract(u / 6.6)) * step(fract(u / 6.6), 0.75) * (1.0 - smoothstep(0.10, 0.3, fu)); alb = mix(alb, sq > 0.74 ? vec3(0.30, 0.03, 0.02) : vec3(0.55, 0.52, 0.45), gl); } lit = glass * 0.8; glow = bd * step(0.35, hs(floor(u / 6.6), 5.0)); }
+      else { float wt_ = 0.76 - 0.14 * fract(seed * 8.3); glass = pulse(x, 0.24, wt_, fx) * pulse(y, 0.30, 0.80, fy) * step(v, H - 0.7) * step(0.08, hs(floor(x) + 1.0, fi + seed * 3.0)); float ac = pulse(x, wt_ + 0.04, wt_ + 0.20, fx) * pulse(y, 0.12, 0.34, fy) * step(0.55, hs(floor(x), fi + seed * 7.0)); alb = mix(alb, vec3(0.45, 0.45, 0.43), ac * 0.8); alb *= 1.0 - 0.25 * pulse(y, 0.24, 0.30, fy) * pulse(x, 0.20, wt_ + 0.04, fx); lit = step(hs(floor(x) + seed * 31.0, fi), 0.26) * glass; }
+      alb = mix(alb, mix(vec3(0.036, 0.040, 0.046), vec3(0.27, 0.26, 0.235), step(0.72, hs(floor(x) + 3.0, fi + seed * 23.0)) * 0.7), glass); cell = vec2(floor(x), fi);
     } else {                                               // halls: sheet metal, doors, a strip of light under the eaves
-      vec3 m = fract(seed * 4.7) < 0.35 ? vec3(0.50, 0.50, 0.48) : fract(seed * 4.7) < 0.6 ? vec3(0.40, 0.44, 0.48) : vec3(0.47, 0.45, 0.39); alb = m * (0.82 + 0.3 * streak) * (0.97 + 0.03 * sin(u * 12.6) * (1.0 - smoothstep(0.1, 0.4, fu)));
-      float dr = pulse(u / 13.0, 0.34, 0.68, fu / 13.0) * step(v, 4.6) * step(hs(floor(u / 13.0), seed * 9.0), 0.6); alb = mix(alb, hs(floor(u / 13.0), 7.0) < 0.5 ? vec3(0.20, 0.24, 0.30) : vec3(0.42), dr); glass = pulse(v / H, 0.74, 0.86, fv / H) * pulse(u / 6.5, 0.08, 0.92, fu / 6.5) * step(0.3, fract(seed * 9.0)); alb = mix(alb, vec3(0.16, 0.18, 0.19), glass); rough = 0.6; lit = glass * 0.4; cell = vec2(floor(u / 6.5), 1.0);
+      vec3 m = fract(seed * 4.7) < 0.35 ? vec3(0.50, 0.50, 0.48) : fract(seed * 4.7) < 0.6 ? vec3(0.40, 0.44, 0.48) : vec3(0.47, 0.45, 0.39); alb = m * (0.82 + 0.3 * streak) * (0.97 + 0.03 * sin(u * 12.6) * (1.0 - smoothstep(0.1, 0.4, fu))); alb *= 1.0 - 0.22 * smoothstep(0.45, 0.8, run); if (fract(seed * 27.0) < 0.4) alb = mix(alb, vec3(0.05, 0.11, 0.26), pulse(v / H, 0.88, 1.0, fv / H) * 0.85);
+      float dr = pulse(u / 13.0, 0.34, 0.68, fu / 13.0) * step(v, 4.6) * step(hs(floor(u / 13.0), seed * 9.0), 0.6); alb = mix(alb, hs(floor(u / 13.0), 7.0) < 0.5 ? vec3(0.20, 0.24, 0.30) : hs(floor(u / 13.0), 7.0) < 0.75 ? vec3(0.42) : vec3(0.05), dr); glass = pulse(v / H, 0.74, 0.86, fv / H) * pulse(u / 6.5, 0.08, 0.92, fu / 6.5) * step(0.3, fract(seed * 9.0)); alb = mix(alb, vec3(0.13, 0.15, 0.16), glass); rough = 0.6; lit = glass * 0.4; cell = vec2(floor(u / 6.5), 1.0);
     }
     ao = mix(0.62, 1.0, smoothstep(0.0, 7.0, v)) * (part > 5.5 ? 1.0 : 0.95); alb *= mix(0.80, 1.0, smoothstep(0.0, 2.2, v));
+  } else if (part > 6.5) {                                 // ---------------- letters, cranes, building sites, tanks
+    if (part < 7.5) { float k = floor(u), f = max(fu, 0.03), g = glyph(vec2(fract(u), v) * 1.12 - 0.06, k + seed * 71.0, f); float cov = mix(g, 0.36, smoothstep(0.25, 0.8, fu)); if (cov < 0.3 || (fu < 0.5 && g < 0.5)) discard; float q = fract(seed * 43.0); alb = q < 0.55 ? vec3(0.42, 0.030, 0.022) : q < 0.75 ? vec3(0.50, 0.49, 0.46) : q < 0.9 ? vec3(0.040, 0.13, 0.36) : vec3(0.42, 0.27, 0.05); litC = q < 0.55 ? vec3(1.0, 0.10, 0.045) : q < 0.75 ? vec3(0.9, 0.95, 1.0) : q < 0.9 ? vec3(0.12, 0.38, 1.0) : vec3(1.0, 0.66, 0.20); glow = 2.6 * step(0.2, fract(seed * 17.7)); v = H + 2.0; }
+    else if (part < 8.5) { float la = abs(fract((wp.x + wp.z + wp.y) / 1.6) - 0.5) * 2.0, m = 1.0 - smoothstep(0.2, 0.7, max(length(fwidth(wp.xz)), fwidth(wp.y))); alb = (fract(seed * 13.7) < 0.55 ? vec3(0.46, 0.27, 0.035) : fract(seed * 13.7) < 0.8 ? vec3(0.40, 0.055, 0.035) : vec3(0.44, 0.44, 0.42)) * mix(0.62, 0.25 + 0.95 * smoothstep(0.35, 0.55, la), m); ao = 0.9; }                 // (the lattice only as light and dark)
+    else if (part < 9.5) {                                 // storeys of 3.1 m: edges of the floors, columns, dark behind; up to some floor hung with nets
+      float y = v / 3.1, fy = fv / 3.1, x = u / 6.2, fx = fu / 6.2, sl = pulse(y, 0.0, 0.10, fy), co = pulse(x, 0.0, 0.09, fx), n1 = hs(floor(x) + seed * 11.0, 1.0), hang = step(v, H * (0.30 + 0.62 * fract(seed * 5.9)) + 6.0 * n1) * step(0.10, hs(floor(x), floor(y / 2.0) + seed * 3.0)); vec3 cc = vec3(0.30, 0.295, 0.28) * (0.8 + 0.35 * texture(uNoise, vec2(u, v) * 0.05).b);
+      alb = mix(vec3(0.045, 0.043, 0.040), cc, max(sl, co)); alb = mix(alb, vec3(0.30, 0.20, 0.10), pulse(y, 0.10, 0.20, fy) * step(0.6, hs(floor(x), floor(y) + 5.0)) * (1.0 - co)); vec3 net = fract(seed * 8.9) < 0.6 ? vec3(0.055, 0.125, 0.070) : fract(seed * 8.9) < 0.8 ? vec3(0.07, 0.13, 0.20) : vec3(0.30, 0.31, 0.30); alb = mix(alb, net * (0.75 + 0.5 * texture(uNoise, vec2(u * 0.10, v * 0.04) + seed).g) * (1.0 - 0.25 * pulse(y, 0.0, 0.07, fy) - 0.2 * pulse(u / 1.8, 0.0, 0.08, fu / 1.8)), hang * 0.93); ao = mix(0.62, 1.0, smoothstep(0.0, 7.0, v)); }
+    else if (part < 10.5) alb = vec3(0.30, 0.29, 0.27) * (0.65 + 0.5 * texture(uNoise, wp.xz * 0.11).g);
+    else if (part < 11.5) { alb = mix(vec3(0.022, 0.028, 0.045), vec3(0.42), N.y > 0.5 ? 0.0 : 0.6); rough = 0.4; } else if (part < 12.5) alb = vec3(0.46, 0.47, 0.47) * (0.75 + 0.4 * fract(seed * 31.0 + floor(wp.x)));
+    else if (part < 14.5) { alb = (fract(seed * 6.1) < 0.6 ? (fract(seed * 14.3) < 0.5 ? vec3(0.075, 0.140, 0.255) : vec3(0.125, 0.165, 0.215)) : vec3(0.36, 0.36, 0.35)) * (0.8 + 0.3 * texture(uNoise, wp.xz * 0.05).b); if (kind0 > 5.5 && kind0 < 6.5) alb = vec3(0.10, 0.20, 0.36); rough = 0.5; } else if (part < 15.5) alb = vec3(0.052, 0.072, 0.030) * (0.6 + 0.9 * texture(uNoise, wp.xz * 0.13).a);
+    else { vec3 m = roof > 0.5 && roof < 1.5 ? vec3(0.075, 0.14, 0.30) : vec3(0.44, 0.45, 0.45); alb = m * (0.80 + 0.35 * texture(uNoise, wp.xz * 0.02 + seed).b); rough = 0.5; }
   } else if (part < 1.5) {                                 // ---------------- flat roofs
     float n1 = texture(uNoise, wp.xz * 0.012 + seed).b, n2 = texture(uNoise, wp.xz * 0.07).g; float q = fract(seed * 23.0);
     if (kind < 1.5 && kind > 0.5) { vec3 m = roof > 0.5 ? vec3(0.075, 0.14, 0.30) : vec3(0.42, 0.43, 0.44); alb = m * tone * (0.8 + 0.4 * n1); rough = 0.55; }
-    else { alb = (q < 0.45 ? vec3(0.20, 0.20, 0.19) : q < 0.70 ? vec3(0.29, 0.28, 0.26) : q < 0.85 ? vec3(0.15, 0.17, 0.16) : vec3(0.23, 0.15, 0.12)) * (0.72 + 0.36 * n1 + 0.20 * n2); float e = pulse(u / 7.4, 0.0, 0.03, fu / 7.4); alb *= 1.0 - 0.25 * e; }
+    else { alb = (q < 0.45 ? vec3(0.20, 0.20, 0.19) : q < 0.70 ? vec3(0.29, 0.28, 0.26) : q < 0.85 ? vec3(0.15, 0.17, 0.16) : vec3(0.23, 0.15, 0.12)) * (0.72 + 0.36 * n1 + 0.20 * n2); float e = pulse(u / 7.4, 0.0, 0.03, fu / 7.4); alb *= 1.0 - 0.25 * e;
+      if (kind0 < 7.5 && len > 0.0) { float fl = fwidth(len), pt = hs(floor(u / 5.3) + seed * 17.0, floor(len / 4.1)), wet = smoothstep(0.60, 0.72, texture(uNoise, vec2(u, len) * 0.028 + seed * 5.0).r); alb *= mix(pt < 0.13 ? 0.62 : pt > 0.90 ? 1.45 : 1.0, 1.0, smoothstep(1.2, 3.6, max(fl, fu))); alb *= 1.0 - 0.38 * wet; alb *= 1.0 - 0.3 * pulse(len / 4.1, 0.0, 0.05, fl / 4.1); } }   // patches of new felt, stains where water stands, joints
   } else if (part < 2.5) {                                 // ---------------- pitched roofs
     float n1 = texture(uNoise, wp.xz * 0.02 + seed).b, n2 = texture(uNoise, vec2(u * 0.09, v * 0.31 + seed)).g;
     if (kind > 0.5 && kind < 1.5) { vec3 m = roof > 0.5 ? vec3(0.070, 0.135, 0.30) : vec3(0.44, 0.45, 0.46); alb = m * mix(1.0, tone, 0.8) * (0.80 + 0.40 * n1); alb = mix(alb, vec3(0.50, 0.54, 0.54), pulse(u / 9.0, 0.44, 0.54, fu / 9.0) * step(0.35, fract(seed * 17.0)) * 0.55); alb *= 0.97 + 0.05 * pulse(u / 1.0, 0.0, 0.12, fu); rough = 0.5; }
@@ -108,9 +146,9 @@ void main(){
       if (kind < 0.5 && N.z > 0.05) { float hx = u / 6.9, on = step(hs(floor(hx), seed * 33.0), 0.55), y = (v - H) ; float tube = pulse(hx, 0.30, 0.55, fu / 6.9) * step(0.9, y) * step(y, 1.9) * on, tank = pulse(hx, 0.29, 0.56, fu / 6.9) * step(1.9, y) * step(y, 2.25) * on; alb = mix(alb, vec3(0.03, 0.035, 0.055), tube); alb = mix(alb, vec3(0.5), tank); } }
   } else { alb = part < 3.5 ? tint * 0.92 : part < 4.5 ? vec3(0.42, 0.43, 0.43) * (0.7 + 0.5 * fract(seed * 31.0 + wp.x * 0.01)) : tint * 0.85; }
   // ---------------- light
-  float NoL = max(dot(N, L), 0.0), sh = overRoofs(v, part < 0.5 || part > 5.5 ? u + 40.0 * seed : wp.x, open, 15.0, 62.0) * cloudShadow(wp); vec3 amb = skyLight(N) * mix(0.72, 1.0, clamp(v / max(H, 8.0), 0.0, 1.0)) * ao, E = uSunColor / PI * NoL * sh;
+  float NoL = max(dot(N, L), 0.0), hg = wall || (part > 8.5 && part < 9.5) ? v : wp.y - ${G}, sh = overRoofs(hg, wall ? u + 40.0 * seed : wp.x, open, 15.0, 62.0) * cloudShadow(wp); vec3 amb = skyLight(N) * mix(0.72, 1.0, clamp(hg / max(H, 8.0), 0.0, 1.0)) * ao, E = uSunColor / PI * NoL * sh;
   vec3 col = alb * (E * (1.0 - 0.75 * dark) + amb * (1.0 - 0.45 * dark));
-  if (part > 0.5 && part < 2.5 && rough < 0.6) { vec3 R = reflect(-V, N); float F = 0.04 + 0.4 * pow(1.0 - max(dot(N, V), 0.0), 5.0); col += skyEnv(vec3(R.x, abs(R.y), R.z), 4.0) * F; vec3 Hh = normalize(L + V); col += uSunColor * NoL * min(D_GGX(max(dot(N, Hh), 0.0), 0.34) * 0.012, 0.5); }
+  if (!wall && rough < 0.6) { vec3 R = reflect(-V, N); float F = 0.04 + 0.4 * pow(1.0 - max(dot(N, V), 0.0), 5.0); col += skyEnv(vec3(R.x, abs(R.y), R.z), 4.0) * F; vec3 Hh = normalize(L + V); col += uSunColor * NoL * min(D_GGX(max(dot(N, Hh), 0.0), 0.34) * 0.012, 0.5); }
   if (glass > 0.003 && fv > 1.5) {                         // storeys smaller than two pixels: the mean of all that
     float nv = max(dot(N, V), 0.0), F = 0.075 + 0.5 * pow(1.0 - nv, 5.0); col = mix(col, col * (1.0 - F) + uSkyHorizon * F * 0.8, glass); vec3 Hh = normalize(L + V); col += glass * sh * uSunColor * min(D_GGX(max(dot(N, Hh), 0.0), 0.16) * 0.02, 0.4); col += litC * lit * uNight * uNight * 0.42;
   } else if (glass > 0.003) {                                     // panes: each hangs a little differently, so the sky in them breaks up
@@ -119,7 +157,8 @@ void main(){
     col = mix(col, col * (1.0 - F) + env * F, glass); vec3 Hh = normalize(L + V); col += glass * sh * uSunColor * min(D_GGX(max(dot(Ng, Hh), 0.0), 0.10) * 0.022, 0.65);
     col += litC * lit * uNight * uNight * 0.42 * (0.55 + 0.9 * hs(cell.x, cell.y + 0.5));
   }
-  col += alb * vec3(1.0, 0.75, 0.5) * uNight * uNight * 0.055 * (1.0 - 0.6 * smoothstep(0.0, 25.0, v));   // street light from below
+  col += (glow > 2.0 ? litC : alb * 1.6) * glow * uNight * uNight * 0.45;                    // letters and shop signs
+  col += alb * vec3(1.0, 0.75, 0.5) * uNight * uNight * 0.055 * (1.0 - 0.6 * smoothstep(0.0, 25.0, hg));   // street light from below
   writeOut(applyFog(col, wp), wp, 1.0);
 }`;
 
@@ -189,6 +228,40 @@ void main(){
   col += alb * vec3(1.35, 1.15, 0.40) / PI * uSunColor * sh * pow(max(dot(-V, L), 0.0), 3.0) * 0.55 * deep * under;                 // light through the leaves
   col += alb * vec3(1.0, 0.75, 0.5) * uNight * uNight * 0.05;
   writeOut(applyFog(col, wp), wp, uA2C > 0.5 ? cov : 1.0);
+}`;
+// Trees within a stone's throw (high and ultra; js/world/surroundings.js nearTree): a trunk with limbs and a crown of leaf cards that stand in the room of the crown, each turned to the camera.
+// aNrm = (height in the crown 0..1, way round, share of the way out) of a card, aUV = (size, its own number); a stem piece: aUV.x < 0, aNrm = (from, to, way round)
+export const TREEN_VS = `
+#include <common>
+#include <vout>
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV;
+${TREE_IN}
+out vec3 vWP; out vec3 vQ; out vec3 vAlb; out vec3 vN; out vec3 vK;
+float crownW(float col, float u, float a, float s){ if (col > 6.5) return 0.46 * pow(1.0 - u, 0.8) + 0.03; if (col > 5.5) return 0.42 * pow(sin(3.1416 * (0.10 + 0.86 * u)), 0.75); float w = 0.40 * pow(max(sin(3.1416 * (0.06 + 0.88 * pow(u, 0.86))), 0.0), 0.55); return w * (0.86 + 0.20 * cos(2.0 * a + 40.0 * s) + 0.12 * cos(3.0 * a + 90.0 * s + 3.0 * u)); }
+void main(){
+  float wood = floor(iT.w * 0.5), s = iT.w - 2.0 * wood; vec3 c = vec3(iT.x, ${G}, iT.y); float d = length(uCamPos - c), f = trFade(d), col, wide; vec3 alb; trKind(s, col, wide, alb); vWP = c; vQ = vec3(0.0); vAlb = alb * (0.80 + 0.4 * fract(s * 131.0)); vN = vec3(0.0, 1.0, 0.0); vK = vec3(0.0); vClip = vPrevClip = vec4(0.0);
+  if (f <= 0.02) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  float h = iT.z, w = h * wide * 0.92, y0 = col > 5.5 ? 0.10 : col > 3.5 ? 0.26 : 0.20, a = aNrm.y * 6.2832 + s * 37.0; vec3 p;
+  if (aUV.x < 0.0) { float t = mix(aNrm.x, aNrm.y, aPos.y), limb = aNrm.z, r0 = 0.018 * h * (limb > 0.0 ? 0.42 : 1.0) * (1.0 - 0.72 * aPos.y), b = limb * 6.2832 + s * 37.0; vec3 axis = limb > 0.0 ? vec3(cos(b), 0.0, sin(b)) : vec3(0.0);                // the trunk, and limbs that leave it and rise
+    p = c + vec3(0.0, t * h, 0.0) + axis * (limb > 0.0 ? 0.30 * w * aPos.y : 0.0) + vec3(cos(aPos.x * 6.2832), 0.0, sin(aPos.x * 6.2832)) * r0; vN = vec3(cos(aPos.x * 6.2832), 0.1, sin(aPos.x * 6.2832)); vQ = vec3(aPos.x * 4.0, t * h, -1.0); vAlb = vec3(0.105, 0.088, 0.070); vK = vec3(t, min(wood, 3.0) / 3.0, h); }
+  else { float u = aNrm.x, q = aNrm.z, ww = crownW(col, u, a, s) * w; vec3 o = vec3(cos(a) * ww * q, 0.0, sin(a) * ww * q); vec3 m = c + o + vec3(0.0, h * (y0 + (0.97 - y0) * u), 0.0), to = normalize(uCamPos - m), r = normalize(vec3(to.z, 0.0, -to.x) + 1e-5), up = cross(to, r); float R = aUV.x * mix(w, h, 0.35) * (col > 5.5 ? 0.62 : 1.0) * smoothstep(1.2, 5.5, length(uCamPos - m)), tw = aUV.y * 50.0;                                     // (none right before the lens)
+   
+    vec2 e = vec2(aPos.x * cos(tw) - aPos.y * sin(tw), aPos.x * sin(tw) + aPos.y * cos(tw)); p = m + (r * e.x + up * e.y) * R; vN = normalize(vec3(o.x / max(ww, 0.1), (u - 0.42) * 1.5, o.z / max(ww, 0.1)) + (r * e.x + up * e.y) * 0.55 + to * 0.25); vQ = vec3(aPos.xy, aUV.y * 61.0 + s * 7.0); vK = vec3((p.y - ${G}) / h, min(wood, 3.0) / 3.0, h); vAlb *= 0.86 + 0.28 * fract(aUV.y * 17.0); vN *= 0.35 + 0.65 * q; }   // (length of vN: how far out the card stands)
+  p.y = max(p.y, ${G}); vWP = p; emitClip(p, p);
+}`;
+export const TREEN_FS = `
+#include <common>
+#include <fout>
+in vec3 vWP; in vec3 vQ; in vec3 vAlb; in vec3 vN; in vec3 vK; uniform float uA2C; uniform float uNight;
+${PULSE}
+void main(){
+  vec3 wp = vWP, V = uCamPos - wp; float dist = length(V); V /= dist; vec3 L = uSunDir, N = normalize(vN), alb = vAlb; float out_ = clamp(length(vN), 0.0, 1.0), y = vK.x, cov = 1.0, leaf = 0.5;
+  if (vQ.z >= 0.0) { vec4 n = texture(uNoise, vQ.xy * 0.085 + vQ.z * 0.137), n2 = texture(uNoise, vQ.xy * 0.026 + vQ.z * 0.31); float r = length(vQ.xy), fine = 1.0 - smoothstep(9.0, 26.0, dist); vec4 n3 = texture(uNoise, vQ.xy * 0.31 + vQ.z * 0.41); float a = 1.10 - r - 0.75 * n.a * smoothstep(0.10, 0.9, r) - 0.55 * n2.a * r + 0.12 * n.g; a -= fine * (0.55 * (1.0 - smoothstep(0.38, 0.62, n3.a)) + 0.25 * (n3.g - 0.5)); leaf = 0.0; cov = clamp(a / max(fwidth(a), 0.02) * 0.7 + 0.5, 0.0, 1.0); if (uA2C > 0.5 ? cov < 0.05 : a < 0.0) discard; leaf = mix(n.a, 0.5 * n.a + 0.5 * n3.g, fine); N = normalize(N + (vec3(n.a, n.g, n2.a) - 0.5) * 1.1); alb *= 0.66 + 0.72 * leaf; }
+  else alb *= 0.6 + 0.8 * texture(uNoise, vec2(vQ.x * 0.12, vQ.y * 0.05)).a;
+  float NoL = dot(N, L), wrap = clamp(NoL * 0.72 + 0.28, 0.0, 1.0), sh = overRoofs(vK.x * vK.z, wp.x * 0.7 + wp.z, 0.25, mix(7.0, 9.5, vK.y), 26.0) * cloudShadow(wp), deep = clamp(out_ * (0.60 + 0.55 * y) * (0.75 + 0.45 * leaf), 0.05, 1.0), under = mix(1.0, smoothstep(-0.1, 0.75, y), 0.35 + 0.45 * vK.y);
+  vec3 col = alb / PI * uSunColor * wrap * sh * mix(0.30, 1.12, deep * deep) * under + alb * skyLight(normalize(N + vec3(0.0, 0.35, 0.0))) * mix(0.28, 1.0, deep) * under;
+  if (vQ.z >= 0.0) col += alb * vec3(1.35, 1.15, 0.40) / PI * uSunColor * sh * (0.10 + 0.55 * pow(max(dot(-V, L), 0.0), 3.0)) * deep * under;
+  col += alb * vec3(1.0, 0.75, 0.5) * uNight * uNight * 0.05; writeOut(applyFog(col, wp), wp, uA2C > 0.5 ? cov : 1.0);
 }`;
 export const TREE_SH_VS = `
 #include <common>

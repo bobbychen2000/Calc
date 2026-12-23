@@ -12,6 +12,10 @@ import { CLOSE } from '../world/ground_close.js';
 import { GROUND_Y } from '../geo.js';
 
 const f = (v, n = 4) => { const s = (+v).toFixed(n); return s; };
+// how much more light the sward gives back when the sun is nearly down (gdLight) [inf]
+const TURF_EVE = '0.60';
+/** the clean concrete slab (linear albedo); what one sees is this with joints, dirt and patches on it */
+export const CONC = [0.238, 0.217, 0.181];
 // -1..1: which way the grass lies. Lanes of about 5.2 m that wander by a metre or two; where they are fresh is a matter of patches some 200 m wide
 const MOWN = `
 #define TURF_UP 1.16   // what a slanting view sees against the straight look down of the satellite: more lit blade tips, less ground between them [inf]
@@ -79,6 +83,8 @@ void gdTurf(vec3 wp, float dist, vec3 V, vec2 g, vec4 gj, float aptR, float aero
   s.grass = aero * (1.0 - 0.75 * soil);
   alb = mix(alb, c, aero);
 }
+// slope, grain and gloss of the pavement alone (all that a stain needs of it; gdPave works them out itself)
+void gdGrain(float dist, float conc, inout GdS s){ vec4 T = mix(vec4(0.5), s.T, (1.0 - smoothstep(70.0, 160.0, dist)) * uGdK.x); vec2 sl = (T.rg * 2.0 - 1.0) * ${f(CLOSE.slopeMax, 2)}; s.n = vec2(-uGridDir.y, uGridDir.x) * sl.x + uGridDir * sl.y; s.grain = T.a; s.gloss = mix(1.0, 0.72, conc); }
 vec3 gdPave(vec3 wp, float dist, vec2 g, vec4 gj, float conc, float shoulder, float aptG, vec4 nzA, vec4 nzB, vec4 nzC, inout float rough, inout GdS s){
   float fA = abs(gj.x) + abs(gj.z), fL = abs(gj.y) + abs(gj.w);      // pixel footprint across / along the runway axis
   bool rw = s.hw > 0.0; vec2 l = vec2(rw ? s.t : g.x, g.y);             // lanes and slabs count from the centre line on a runway
@@ -102,26 +108,49 @@ vec3 gdPave(vec3 wp, float dist, vec2 g, vec4 gj, float conc, float shoulder, fl
     seam = gdLine(l.x - nearJ * 3.75 + wob, 0.055, fA) * on;
     float cj = floor(g.y / 61.0 + 0.5), pos = cj * 61.0 + (gdH(cj, 1.0) - 0.5) * 22.0, wc = 0.22 * sin(g.x * 0.31 + cj * 1.7) + 0.09 * sin(g.x * 1.13 + cj * 4.1) + 0.02 * sin(g.x * 5.3);
     seam = max(seam, gdLine(g.y - pos + wc, 0.06, fL) * step(0.35, gdH(cj, floor(l.x / 7.5) * 0.31 + 5.0)));
+    { vec2 pc = floor(vec2(l.x / 3.75, g.y / 17.0)); float ph = gdH(pc.x, pc.y + 41.0); if (ph > 0.94) { vec2 pu = vec2(l.x - pc.x * 3.75, g.y - pc.y * 17.0), pq = abs(pu - vec2(1.875, 8.5)) - vec2(1.70, 1.5 + 5.5 * fract(ph * 71.0)); float dq = max(pq.x, pq.y), pp = clamp(0.5 - dq / max(max(fA, fL), 0.01), 0.0, 1.0);   // a lane dug up and filled in again
+      asph *= mix(1.0, fract(ph * 313.0) < 0.6 ? 0.74 : 1.16, pp); seam = max(seam, 0.8 * gdLine(dq, 0.05, max(fA, fL))); } }
     asph *= 1.0 + 0.95 * (T.b * 2.0 - 1.0);
     asph = mix(asph, vec3(0.026, 0.025, 0.025), seam * 0.85);
     s.n *= 1.0 - 0.8 * seam; s.joint = 0.3 * seam;
   }
-  // ---- concrete: S2 apron 0.204 0.183 0.146 (median), runway 18R/36L 0.17-0.19; drawn a little lighter, as the app's apron was [inf]
-  vec3 cc = vec3(0.258, 0.246, 0.222) * (0.9 + 0.2 * nzB.a);
+  // ---- concrete. S2: aprons 0.204 0.183 0.146 (median of 10 m pixels, joints, dirt, paint and shade included), runway 18R/36L 0.17-0.19. The clean slab is a little
+  // lighter, with everything that lies on it the mean comes out at the measured one x 1.05 (jobs/ground_used.mjs measures it)
+  vec3 cc = vec3(${CONC.map(v => f(v, 3)).join(', ')}) * (0.9 + 0.2 * nzB.a);
   if (isC) {
-    vec2 sg = l / 5.0, id = floor(sg), e = (sg - floor(sg + 0.5)) * 5.0; float h1 = ihashf(ivec2(id), 5), h2 = ihashf(ivec2(id), 11);
-    float far = smoothstep(2.0, 5.0, max(fA, fL));                    // slabs smaller than a pixel: their mean
-    cc *= mix(0.94 + 0.12 * h1, 1.0, far) * mix(h2 < 0.02 ? 0.86 : h2 > 0.985 ? 1.10 : 1.0, 1.0, far);
-    cc *= 1.0 - 0.14 * smoothstep(0.6, 0.9, nzB.r) * nzC.r;           // stains (as the plain program)
-    float jx = gdLine(e.x, 0.014, fA), jy = gdLine(e.y, 0.014, fL), dirt = max(gdLine(e.x, 0.16, fA), gdLine(e.y, 0.16, fL));
-    float jn = max(jx, jy); s.joint = jn; cc *= 1.0 - 0.05 * dirt - 0.62 * jn;
+    vec2 sg = l / 5.0, id = floor(sg), e = (sg - floor(sg + 0.5)) * 5.0; float h1 = ihashf(ivec2(id), 5), h2 = ihashf(ivec2(id), 11), h3 = ihashf(ivec2(id), 23), fM = max(fA, fL);
+    float far = smoothstep(2.0, 5.0, fM);                             // slabs smaller than a pixel: their mean
+    // no two slabs alike (photographs 14 and 16): each its own tone, whole strips poured on one day, some replaced
+    cc *= mix((0.915 + 0.17 * h1) * (0.95 + 0.10 * ihashf(ivec2(id.x, floor(id.y / 9.0)), 31)), 1.0, far) * mix(h2 < 0.025 ? 0.80 : h2 > 0.98 ? 1.14 : 1.0, 1.0, far);
+    cc *= mix(vec3(1.0), mix(vec3(1.030, 1.0, 0.955), vec3(0.975, 1.0, 1.035), h3), 1.0 - far);
+    cc *= 1.0 - 0.17 * smoothstep(0.55, 0.9, nzB.r) * nzC.r;           // stains (as the plain program)
+    // joints: every length of sealer has its own width and shade; one in seven is a broad smear of bitumen, a few have lost it and hold sand
+    vec2 jh = vec2(ihashf(ivec2(floor(sg.x + 0.5), id.y), 41), ihashf(ivec2(id.x, floor(sg.y + 0.5)), 43)), jw = 0.010 + 0.016 * jh, big = step(vec2(0.86), jh);
+    float wob = kd > 0.0 ? (nzM.a - 0.5) * 0.03 + (nzC.a - 0.5) * 0.02 : 0.0; jw += big * (0.045 + wob);
+    float jx = gdLine(e.x + wob * big.x * 0.4, jw.x, fA), jy = gdLine(e.y + wob * big.y * 0.4, jw.y, fL), dirt = max(gdLine(e.x, 0.20, fA), gdLine(e.y, 0.20, fL));
+    vec2 sand = step(jh, vec2(0.06)); float jn = max(jx * (1.0 - sand.x), jy * (1.0 - sand.y)); s.joint = jn; cc *= 1.0 - 0.09 * dirt * (0.4 + nzC.g) - 0.66 * jn; cc = mix(cc, vec3(0.20, 0.165, 0.115), 0.7 * max(jx * sand.x, jy * sand.y));
     // relief of the joint: its two lips tilt into the gap, so a low sun draws it
     float lipX = gdLine(abs(e.x) - 0.011, 0.012, fA) * sign(e.x), lipY = gdLine(abs(e.y) - 0.011, 0.012, fL) * sign(e.y);
     s.n += (vec2(-uGridDir.y, uGridDir.x) * lipX + uGridDir * lipY) * 0.55 * kd;
-    // a few slabs carry a crack
-    if (h2 > 0.90 && kd > 0.0) { vec2 u = sg - id; float w = 0.30 * sin((h1 < 0.5 ? u.y : u.x) * 7.0 + h1 * 40.0) + 0.12 * sin((h1 < 0.5 ? u.y : u.x) * 23.0 + h2 * 90.0); float c = h1 < 0.5 ? u.x - 0.3 - 0.4 * h1 + w * 0.35 : u.y - 0.1 - 0.5 * h1 + w * 0.35 + 0.3 * (u.x - 0.5); cc *= 1.0 - 0.5 * kd * gdLine(c * 5.0, 0.006, max(fA, fL) * 0.7); }
-    if (apron > 0.0) { float o = smoothstep(0.50, 0.66, nzB.b) * smoothstep(0.52, 0.70, nzC.b * 0.7 + nzM.g * 0.3); cc *= 1.0 - 0.25 * o * apron; }   // faint oil and tyre dirt on the stands
-    if (rw) cc *= 1.0 - 0.05 * (nzM.g * 2.0 - 0.6);
+    if (kd > 0.0) {
+      vec2 u = sg - id;
+      // a few slabs carry a crack
+      if (h2 > 0.90) { float w = 0.30 * sin((h1 < 0.5 ? u.y : u.x) * 7.0 + h1 * 40.0) + 0.12 * sin((h1 < 0.5 ? u.y : u.x) * 23.0 + h2 * 90.0); float c = h1 < 0.5 ? u.x - 0.3 - 0.4 * h1 + w * 0.35 : u.y - 0.1 - 0.5 * h1 + w * 0.35 + 0.3 * (u.x - 0.5); cc *= 1.0 - 0.5 * kd * gdLine(c * 5.0, 0.006, fM * 0.7); }
+      // broken edges filled in again: a rectangle of mortar at a joint or a corner, mostly darker, with a dark seam
+      if (h3 > 0.93) {
+        float k1 = fract(h3 * 91.7), k2 = fract(h1 * 57.3); vec2 c = vec2(h2 < 0.5 ? 0.0 : 1.0, k1 < 0.45 ? 0.0 : k2), hs = vec2(0.05 + 0.13 * k1, 0.06 + 0.22 * k2); if (h1 > 0.5) { c = c.yx; hs = hs.yx; }
+        vec2 q = (abs(u - c) - hs) * 5.0; float dq = max(q.x, q.y), p = clamp(0.5 - dq / max(fM, 0.004), 0.0, 1.0);
+        cc = mix(cc, cc * (k2 < 0.7 ? vec3(0.66, 0.67, 0.69) : vec3(1.13, 1.12, 1.09)), 0.85 * p * kd); cc *= 1.0 - 0.45 * kd * gdLine(dq, 0.012, fM); s.n *= 1.0 - 0.5 * p;
+      }
+      // spots of oil and hydraulic fluid, 1 to 12 cm, in clusters
+      vec2 cg = g / 0.9, ci = floor(cg); float o1 = gdH(ci.x, ci.y), o2 = gdH(ci.y + 7.0, ci.x), od = smoothstep(0.42, 0.72, nzB.b * 0.6 + nzC.g * 0.4);
+      if (o1 < 0.10 + 0.30 * od) { float r = 0.012 + 0.11 * o2 * o2 * o2, d = length((cg - ci - 0.18 - 0.64 * vec2(o2, fract(o1 * 131.0))) * 0.9 * vec2(1.0, 0.8 + 0.4 * o2)) + (T.a - 0.5) * 0.010; cc *= 1.0 - (0.22 + 0.36 * fract(o2 * 17.0)) * kd * (1.0 - smoothstep(r * 0.55, r + fM, d)) * min(1.0, r / max(fM, 0.001)); }
+    }
+    // the traffic's dirt: long faint streaks along the stands and taxiways, stronger on the aprons, and larger clouds of old oil
+    vec4 nzW = textureLod(uNoise, l * vec2(0.055, 0.0035), max(log2(max(fA * 0.055, fL * 0.0035) * 512.0 + 1e-6), 0.0));   // streaks a hand to a metre wide, 5 to 20 m long
+    float st = smoothstep(0.42, 0.80, nzM.g * 0.65 + nzM.r * 0.35) * 0.5 + smoothstep(0.45, 0.85, nzW.r * 0.6 + nzW.g * 0.4); cc *= 1.0 - (0.08 + 0.09 * apron) * st * (0.35 + 0.9 * nzC.r);
+    if (apron > 0.0) { float o = smoothstep(0.48, 0.66, nzB.b) * smoothstep(0.50, 0.70, nzC.b * 0.7 + nzM.g * 0.3); cc *= 1.0 - 0.24 * o * apron; }
+    if (rw) cc *= 1.0 - 0.10 * exp(-s.t * s.t / 60.0) * (0.5 + nzM.b);        // (the middle of a runway is a shade darker)
     cc *= 1.0 + 0.85 * (T.b * 2.0 - 1.0);
   }
   vec3 sh = vec3(0.124, 0.118, 0.106) * (0.88 + 0.24 * nzB.g) * (0.90 + 0.2 * nzC.g) * (1.0 + 0.8 * (T.b * 2.0 - 1.0));
@@ -135,6 +164,22 @@ void gdPaint(inout vec4 paint, GdS s, vec4 nzC, float dist){
   float k = 1.0 - smoothstep(60.0, 150.0, dist), chip = smoothstep(0.90, 1.0, s.grain) * smoothstep(0.40, 0.70, nzC.b * 0.6 + nzC.a * 0.4);
   paint.a = mix(paint.a, min(paint.a / 0.86, 1.0) * (1.0 - 0.75 * chip) * (1.0 - 0.10 * s.dirt * nzC.r) * (1.0 - 0.75 * s.joint), k);
   paint.rgb *= 1.0 + k * (0.34 * (s.T.b * 2.0 - 1.0) - 0.16 * s.dirt - 0.08 * nzC.b);
+}
+// the same for paint that is geometry (js/live/caac_decals.js): what is gone shows the pavement below, which has been drawn already. On rough ground paint goes from the tops of the
+// grain first, then in flakes, and it cracks where the slabs meet; dirt takes the brightness of what is left
+void gdWear(inout vec3 alb, inout float a, GdS s, vec4 nzC, vec4 nzF, float dist){
+  float k = 1.0 - smoothstep(60.0, 150.0, dist), old = nzC.b * 0.55 + nzC.a * 0.45;
+  float chip = smoothstep(0.70, 0.98, s.grain) * smoothstep(0.38, 0.66, old * 0.7 + nzF.g * 0.3), flake = smoothstep(0.57, 0.62, nzF.b * 0.6 + nzF.a * 0.4) * smoothstep(0.40, 0.62, old);
+  a *= mix(1.0, (1.0 - 0.80 * chip) * (1.0 - 0.78 * flake) * (1.0 - 0.75 * s.joint) * (0.97 - 0.10 * old), k);
+  alb *= 1.0 + k * (0.42 * (s.T.b * 2.0 - 1.0) - 0.20 * s.dirt * nzC.r - 0.16 * nzF.r); alb = mix(alb, vec3(dot(alb, GDLUM)) * vec3(1.04, 1.0, 0.92), 0.10 * k);
+}
+// what tyres and engines leave on the aprons (js/live/caac_decals.js): share of the ground covered with it. kind 0: a track of tyres (y = metres across, x = metres along), 1: a stain (x, y in -1..1)
+float gdDirt(int kind, vec2 q, float edge, float seed, GdS s, vec4 nzC, vec2 fq){
+  if (kind == 0) {
+    float lod = max(log2(fq.y * 0.55 * 512.0 + 1e-6), 0.0); vec4 n = textureLod(uNoise, vec2(q.y * 0.55 + seed, q.x * 0.006 + seed * 3.7), lod), m = textureLod(uNoise, vec2(q.y * 0.05 + seed * 5.0, q.x * 0.019), max(log2(fq.x * 0.019 * 512.0 + 1e-6), 0.0));
+    float st = 0.30 + 1.25 * smoothstep(0.38, 0.74, n.g * 0.6 + n.a * 0.4), pt = 0.25 + 1.05 * smoothstep(0.30, 0.70, m.b); return st * pt * (1.0 - edge * edge * edge) * (0.75 + 0.5 * s.grain);
+  }
+  float r = length(q), n = nzC.r * 0.30 + nzC.g * 0.30 + nzC.a * 0.25 + 0.15 * s.grain, d = r + (n - 0.5) * 0.85; return (1.0 - smoothstep(0.25, 0.85, d)) * (0.55 + 0.7 * smoothstep(0.35, 0.65, nzC.a)) * (1.0 - smoothstep(0.85, 1.0, r));
 }
 // tyre rubber over pavement and paint (layer 3: simulated landings of js/world/ground_close.js bakeRubber)
 float gdRubber(GdS s, vec4 gj, float dist){
@@ -153,13 +198,15 @@ float gdRubber(GdS s, vec4 gj, float dist){
 vec3 gdLight(vec3 alb, vec3 V, float dist, float sh, float rough, float pave, float conc, GdS s){
   float mu0 = max(uSunDir.y, 0.0), muV = max(V.y, 0.002); vec2 lh = normalize(uSunDir.xz + 1e-5), vh = normalize(V.xz + 1e-5);
   float cosP = dot(lh, vh) * (1.0 - muV), g = s.grass * (1.0 - pave);        // +1: the sun behind the camera
-  alb *= 1.0 + 0.40 * g * (1.0 - muV) * (1.0 - muV);                          // grass from the side: lit blades instead of the dark ground between them, as in every reflectance model of meadows; the satellite looked straight down [inf]
+  // grass from the side: lit blades instead of the dark ground between them, as in every reflectance model of meadows; the satellite looked straight down, at noon. Without
+  // a high sun the blades throw no shade on each other: the whole sward is lit evenly, and more light comes back at any slant (else the lawns went nearly black at dusk) [inf]
+  float eve = 1.0 - smoothstep(0.03, 0.22, mu0); alb *= 1.0 + g * (0.40 * (1.0 - muV) * (1.0 - muV) + ${TURF_EVE} * eve);
   float ls = 1.74 * mu0 / (mu0 + muV + 1e-4), kg = mix(mix(0.055, 0.03, conc) * pave, mix(0.20, 0.10, smoothstep(0.05, 0.40, mu0)), g) * uGdK.z;
   float E = mix(mu0, ls, kg) * (1.0 + cosP * mix(0.06 * pave, 0.26, g));
   float rel = clamp(1.0 - dot(s.n, uSunDir.xz) / max(uSunDir.y, 0.17), 0.05, 3.2);
   vec3 col = alb / PI * uSunColor * sh * E * mix(1.0, rel, pave);
   col += g * alb * vec3(1.15, 1.0, 0.40) / PI * uSunColor * sh * ls * 0.20 * pow(max(-cosP * length(uSunDir.xz), 0.0), 5.0) * uGdK.z;   // light through the blades, against the sun
-  col += alb * mix(uSkyUp, uSkyHorizon, 0.4 * g);                              // (standing blades see the sky near the horizon, warm and bright at sunset)
+  col += alb * mix(uSkyUp, uSkyHorizon, (0.4 + 0.2 * eve) * g);                              // (standing blades see the sky near the horizon, warm and bright at sunset)
   if (pave > 0.003) {
     vec3 N = normalize(vec3(-s.n.x, 1.3, -s.n.y)), H = normalize(uSunDir + V); float nv = max(dot(N, V), 0.5 * muV + 0.002), nl = max(dot(N, uSunDir), 0.0);
     float a = rough * rough, a2 = a * a, nh = max(dot(N, H), 0.0), d = nh * nh * (a2 - 1.0) + 1.0, D = a2 / (PI * d * d);
@@ -203,7 +250,7 @@ void main(){
   if (nzD.b * 0.7 + nzC.g * 0.3 < 0.36 && q.w > 0.45) return;       // thin patches
   float fade = (1.0 - smoothstep(0.7, 1.0, uGbB.w)) * smoothstep(uGbB.x, uGbB.x * 1.35 + 0.01, d) * (1.0 - smoothstep(uGbB.y * 0.72, uGbB.y, d));
   float H = uGbA.z * (0.45 + 0.75 * r.z + (q.y > 0.985 ? 0.9 : 0.0)) * (0.75 + 0.5 * nzC.r) * fade * (edge > 0.14 ? 0.6 : 1.0);
-  float W = max(uGbA.y * (0.7 + 0.6 * q.x), d * uGbB.z * 0.9) * smoothstep(0.0, 0.25, fade);
+  float W0 = uGbA.y * (0.7 + 0.6 * q.x), Wp = d * uGbB.z * 0.95, W = max(W0, Wp) * smoothstep(0.0, 0.25, fade);
   vec2 az = vec2(cos(r.w * 6.2832), sin(r.w * 6.2832)), cs = normalize(vec2(uCamPos.z - p.y, p.x - uCamPos.x)); vec2 side = normalize(mix(az * (dot(az, cs) < 0.0 ? -1.0 : 1.0), cs, 0.55));
   float lean = 0.25 + 0.75 * q.z; vec2 ld = vec2(cos(q.w * 6.2832 * 3.0), sin(q.w * 6.2832 * 3.0)) + uCloudWind * (0.03 + 0.05 * sin(uTime * 2.1 + dot(p, vec2(0.9, 1.3)) + r.x * 2.0));
   float t = 0.0, sd = 0.0;
@@ -215,7 +262,9 @@ void main(){
   float gr = smoothstep(0.36, 0.80, 0.55 * nzB.b + 0.30 * nzC.r + 0.15 * nzC.b), l = dot(alb, vec3(0.2126, 0.7152, 0.0722));
   alb = mix(l * mix(vec3(1.16, 0.985, 0.67), vec3(0.90, 1.055, 0.60), gr), alb, 0.5) * TURF_UP * (0.90 + 0.20 * nzC.b);
   vec2 V2 = normalize(uCamPos.xz - p); float across = dot(p, vec2(-uGridDir.y, uGridDir.x)); alb *= 1.0 + 0.10 * shaMown(p, across) * dot(V2, uGridDir);
-  vWP = wp; vAlb = alb; vK = vec4(t, 0.62 + 0.76 * q.x, step(0.62, r.z * 0.6 + q.y * 0.4), fade * mix(1.0, 0.34, smoothstep(9.0, 36.0, d)));   // (the contrast between blades goes down with distance: pixel-sized blades would crawl) vN = vec2(-side.y, side.x);
+  vWP = wp; vAlb = alb; vK = vec4(t, 0.62 + 0.76 * q.x, step(0.62, r.z * 0.6 + q.y * 0.4), fade * mix(1.0, 0.5, smoothstep(9.0, 36.0, d)) * pow(clamp(W0 / Wp, 0.1, 1.0), 1.5)); vN = vec2(-side.y, side.x);
+  // (a blade thinner than a pixel is drawn a pixel wide and as much nearer to the turf's own colour: the picture keeps its mean, and pixel-sized blades do not crawl when the camera moves. The lens counts: a long one shows
+  // the blades of 40 m, a wide one those of 5 m)
   emitClip(wp, wp);
 }`;
 export const BLADE_FS = `
@@ -236,7 +285,8 @@ void main(){
   col += alb * vec3(1.15, 1.0, 0.40) / PI * uSunColor * sh * ls * mix(0.20, 0.55 * k.x, k.w) * pow(max(-cosP * length(uSunDir.xz), 0.0), 5.0) * uGdK.z;
   // the tips stand clear of their neighbours' shade: with the sun near the horizon they are what still catches it
   col += alb / PI * uSunColor * sh * 0.38 * abs(dot(vN, uSunDir.xz)) * k.w * k.x * k.x * k.x * (1.0 - smoothstep(0.08, 0.40, mu0)) * uGdK.z;
-  col += alb * mix(uSkyUp, uSkyHorizon, 0.4) * mix(1.0, 0.75 + 0.35 * k.x, k.w);
+  float eve = 1.0 - smoothstep(0.03, 0.22, mu0); alb *= 1.0 + ${TURF_EVE} * eve;   // (as gdLight)
+  col += alb * mix(uSkyUp, uSkyHorizon, 0.4 + 0.2 * eve) * mix(1.0, 0.75 + 0.35 * k.x, k.w);
   if (uNight > 0.001) col += alb * (vec3(1.0, 0.75, 0.5) * 0.10 + shaApronFlood(wp, vec4(0.0), 0.0, 0.5, 0.5)) * uNight;
   col = applyFog(col, wp);
   writeOut(col, wp, 1.0);

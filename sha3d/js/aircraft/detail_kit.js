@@ -92,6 +92,12 @@ export class Kit {
   /** everything built so far: Map texture -> arrays */
   done() { const o = new Map(); for (const [t, g] of this.G) { const a = { idx: g.idx.subarray(0, g.ni) }; for (const k in WIDTH) a[k] = g[k].subarray(0, g.n * WIDTH[k]); o.set(t, a); } return o; }
 }
+/** a joint between two sheets: a fine dark ribbon, w wide, lift above the surface at(u, v) -> [x, y, z], from A = [u, v] to B in n pieces; out: a direction away from the body */
+export function seam(K, at, A, B, { w = 0.009, n = 8, lift = 0.0025, out = null } = {}) {
+  const e = 1e-3, R = []; for (let i = 0; i <= n; i++) { const t = i / n, u = A[0] + (B[0] - A[0]) * t, v = A[1] + (B[1] - A[1]) * t, p = at(u, v); let N = V.cross(V.sub(at(u + e, v), at(u - e, v)), V.sub(at(u, v + e), at(u, v - e))); N = V.unit(N); if (out && V.dot(N, out(p)) < 0) N = V.mul(N, -1);
+    const a = at(A[0] + (B[0] - A[0]) * Math.max(0, t - 0.02), A[1] + (B[1] - A[1]) * Math.max(0, t - 0.02)), b = at(A[0] + (B[0] - A[0]) * Math.min(1, t + 0.02), A[1] + (B[1] - A[1]) * Math.min(1, t + 0.02)), s = V.mul(V.unit(V.cross(N, V.sub(b, a))), w / 2), q = V.add(p, N, lift); R.push([V.sub(q, s), V.add(q, s)]); }
+  K.grid(R, { crease: 80 });
+}
 /** a smooth curve through the points (centripetal enough: Catmull-Rom), n pieces per span */
 export function spline(P, n = 6) {
   const o = [], N = P.length; for (let i = 0; i < N - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; o.push([0, 1, 2].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3))); } } o.push(P[N - 1]); return o;

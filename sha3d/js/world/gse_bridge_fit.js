@@ -18,8 +18,8 @@ class Sieve extends GeoBuf {   // out: where what may pass goes; recol: [colour,
 }
 const q = (x, s) => Math.round(x / s) * s, hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
-/** near: Set of stand ids drawn in full detail */
-export function fitBridges(sys, G, near) {
+/** near: Set of stand ids drawn in full detail; feet: Map(bridge -> {id, L}) filled with the dark feet of its wheels, NearLayer.foot() arguments */
+export function fitBridges(sys, G, near, feet = new Map()) {
   const fixed0 = sys.bridgeFixed, pose0 = sys.bridgePose, sig0 = sys.poseSig, gse0 = sys.gseSig, S = new Sieve(), part = B.part, emit = B.emit;
   sys.poseSig = function (g) { const s = sig0.call(this, g); return s === '' || s === 'A' || !near.has(g.id) ? s : s + '|N'; };
   sys.gseSig = function (g, pose) { return gse0.call(this, g, pose && pose.endsWith('|N') ? pose.slice(0, -2) : pose); };   // (the places of the vehicles do not depend on the detail)
@@ -32,17 +32,18 @@ export function fitBridges(sys, G, near) {
     const R = q(b.rotR, 0.05), H = q(b.Hr, 0.02); emit(geo, part(`rot${f}${R.toFixed(2)},${H.toFixed(2)}`, () => B.rotunda(R, H, far), { ground: 0 }, far), m4.basis([b.u ? b.u[0] : 1, 0, b.u ? b.u[2] ?? b.u[1] ?? 0 : 0], [0, 1, 0], [rot[0], G, rot[2]]));
   }
   sys.bridgePose = function (g, b, k, geo) {
-    const Q = pose0.call(this, g, b, k, S.to(geo, false)), p = Q.q, m = b.m, rot = b.rot, u = Q.dir, side = v3.norm(v3.cross(u, [0, 1, 0])), far = !near.has(g.id), f = far ? 'f' : 'n', at = (s, y) => [rot[0] + u[0] * s, y, rot[2] + u[2] * s], fl = (s) => G + this.floorAt(b, p, s), hd = [u[0], 0, u[2]], UP = [0, 1, 0];
+    const n0 = (this.sprites || []).length, Q = pose0.call(this, g, b, k, S.to(geo, false)), p = Q.q, m = b.m, rot = b.rot, u = Q.dir, side = v3.norm(v3.cross(u, [0, 1, 0])), far = !near.has(g.id), f = far ? 'f' : 'n', at = (s, y) => [rot[0] + u[0] * s, y, rot[2] + u[2] * s], fl = (s) => G + this.floorAt(b, p, s), hd = [u[0], 0, u[2]], UP = [0, 1, 0];
     still(g, b, geo, far); const secs = this.sections(b, p.e), n = secs.length, dc = this.driveAt(b, p.e), board = hash(g.name) % B.BOARDS;
     secs.forEach(([s0, s1, w, h], i) => { const dy = (h - secs[0][3]) / 2, A = at(s0, fl(s0) - dy), Z = at(s1, fl(s1) - dy), L = +(s1 - s0).toFixed(3), bd = i === n - 1 ? board : null, col = i === n - 1 ? q(dc - s0, 0.1) : 0; const D = part(`sec${f}${L},${w},${h},${i},${n},${bd},${col.toFixed(1)}`, () => B.section(L, w, h, i, n, bd, col, far), {}, far); emit(geo, D, m4.basis(v3.sub(Z, A), UP, A)); });
     const last = secs[n - 1], dy = (last[3] - secs[0][3]) / 2, slope = v3.sub(at(last[1], fl(last[1])), at(last[0], fl(last[0]))), w = last[2], h = last[3];
     emit(geo, part(`dup${f}${w},${h}`, () => B.driveUp(w, h, far), {}, far), m4.basis(hd, UP, at(dc, fl(dc) - dy))); emit(geo, part(`dlo${f}${w}`, () => B.driveLow(w, far), { ground: 0 }, far), m4.basis(hd, UP, at(dc, G)));
     { // the wheels stand across the tunnel while the bridge swings, along it while it drives out or in; a bridge at rest keeps the angle it came with
       let a = 1.1 - 2.2 * ((hash(g.name + b.door) % 100) / 100); const X = this.anims.get(g.id), PL = X && X.plans && X.plans.get(b); if (PL && PL.ok && PL.total) { const q0 = this.qAt(b, PL, Math.max(0, k - 0.004)), q1 = this.qAt(b, PL, Math.min(1, k + 0.004)), P2 = (c) => { const s = this.driveAt(b, c.e); return [Math.cos(c.a) * s, Math.sin(c.a) * s]; }, A = P2(q0), Z = P2(q1), d = [Z[0] - A[0], Z[1] - A[1]]; if (Math.hypot(...d) > 1e-4) a = Math.atan2(d[0] * -u[2] + d[1] * u[0], d[0] * u[0] + d[1] * u[2]); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; }
-      const D = part('bog' + f, () => B.bogie(far), { ground: 0 }, far), wd = [u[0] * Math.cos(a) - u[2] * Math.sin(a), 0, u[2] * Math.cos(a) + u[0] * Math.sin(a)]; for (const s of [-1, 1]) { const c = v3.add(at(dc, G), v3.mul(side, s * (w / 2 + 0.33))); emit(geo, D, m4.basis(wd, UP, c)); } }
+      const D = part('bog' + f, () => B.bogie(far), { ground: 0 }, far), wd = [u[0] * Math.cos(a) - u[2] * Math.sin(a), 0, u[2] * Math.cos(a) + u[0] * Math.sin(a)]; for (const s of [-1, 1]) { const c = v3.add(at(dc, G), v3.mul(side, s * (w / 2 + 0.33))); emit(geo, D, m4.basis(wd, UP, c)); }
+      if (!far) { const F = []; for (const s of [-1, 1]) { const c = v3.add(at(dc, G), v3.mul(side, s * (w / 2 + 0.33))); for (const x of [-0.56, 0.56]) for (const z of [-0.26, 0.26]) F.push([c[0] + wd[0] * x - wd[2] * z, c[2] + wd[2] * x + wd[0] * z, wd[0], wd[2], 0.40, 0.40, 0.82]); F.push([c[0], c[2], wd[0], wd[2], 1.35, 0.85, 0.40]); } feet.set(g.id + '|' + (this.bridgesOf(g) || []).indexOf(b), { id: g.id, L: F }); } }
     const ps = Math.max(last[0] + 0.7, dc - 1.8), py = fl(ps) - 0.15, clear = py - G; if (clear > 1.8) emit(geo, part(`pca${clear > 2.3}${f}`, () => B.pca(clear > 2.3, far), {}, far), m4.basis(hd, UP, at(ps, py - (far ? 0 : 0.22))));
-    const piv = Q.cab, fc = Q.facing, cabM = m4.basis(fc, UP, piv), fr = m.spacer - 0.45, bell = 0.45 + 0.15 * Q.kk, shp = Q.kk > 0 && Q.plan && Q.plan.ok ? bellowsOf(Q.T, b.upper ? 3 : (b.door || 1), Q.kk) : null, open = !shp;
-    emit(geo, part(`cab${f}${fr.toFixed(3)}${open}`, () => B.cab(fr, open, far), {}, far), cabM); if (shp) { const c = B.CANOPY_MAT; bellows(geo, cabM, fr, bell, shp, Q.kk, c.c4 || (c.c4 = [...c.c, 1]), c.e); }
+    const piv = Q.cab, fc = Q.facing, cabM = m4.basis(fc, UP, piv), fr = m.spacer - 0.45, bell = 0.45 + 0.15 * Q.kk, shp = Q.kk > 0 && Q.plan && Q.plan.ok ? bellowsOf(Q.T, b.upper ? 3 : (b.door || 1), Q.kk) : null, open = !shp, on = k > 0.001 && k < 0.999; for (let i = n0; i < (this.sprites || []).length; i++) if (this.sprites[i].beacon) this.sprites[i].p = m4.xform(cabM, B.BEACON);   // (the glow sits on the lamp that is drawn)
+    emit(geo, part(`cab${f}${fr.toFixed(3)}${open}${on}`, () => B.cab(fr, open, far, on), {}, far), cabM); if (shp) { const c = B.CANOPY_MAT; bellows(geo, cabM, fr, bell, shp, Q.kk, c.c4 || (c.c4 = [...c.c, 1]), c.e); }
     const sd = b.stairSide || 1, sL = p.e - 3.3, hL = fl(sL), lp = v3.add(at(sL, hL), v3.mul(side, sd * 2.15)), H = Math.max(0.7, q(hL - G, 0.05)); emit(geo, part(`st${f}${H.toFixed(2)}`, () => B.stair(H, far), far ? null : { dirs: 12, res: 48 }), m4.basis([-hd[0], 0, -hd[2]], UP, lp));
     return Q;
   };

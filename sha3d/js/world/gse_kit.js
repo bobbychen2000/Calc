@@ -5,6 +5,7 @@
 // No measured vehicle is copied: sizes are those of common equipment, forms are generic [inf]. x = forward, y = up, z = right, metres.
 import { m4, v3 } from '../math.js';
 import { earcut } from '../geom.js';
+import { GLYPHS } from './gse_glyphs.js';
 
 export const mat = (c, rough = 0.5, metal = 0, id = 0, emis = 0) => ({ c, e: [rough, metal, id, emis] });
 /** a counter-clockwise polygon [[x, y], ...] with its corners rounded: r one radius or one per corner, n pieces per arc */
@@ -18,9 +19,11 @@ export function roundPoly(P, r, n = 3) {
   return out;
 }
 const F6 = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+/** width of a line of text at cap height h */
+export const textWidth = (s, h, gap = 0.04) => [...s].reduce((w, c) => w + (c === ' ' ? 34 : GLYPHS[c] ? GLYPHS[c][0] : 0) + gap * 100, -gap * 100) * h / 100;
 
 export class Kit {
-  constructor() { this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.ext = []; this.idx = []; this.M = null; this.S = []; this.k = 1; }
+  constructor() { this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.ext = []; this.idx = []; this.M = null; this.S = []; this.k = 1; this.feet = []; }   // (feet: [x, z, radius, width] of the wheels that stand on the ground: gse_near.js draws the dark under them)
   get nv() { return this.pos.length / 3; }
   at(M, f) { const o = this.M; this.M = o ? m4.mul(o, M) : M; f(this); this.M = o; return this; }
   move(x, y, z, f) { return this.at(m4.translate(x, y, z), f); }
@@ -90,6 +93,7 @@ export class Kit {
   }
   /** a wheel on the axis z at (x, r, z), outer side towards `out` (+1 / -1): tyre with shoulders, grooves and bead, dished rim, hub and bolts */
   wheel(x, z, r, w, out, { seg = 20, rim = 0.56, tyre, metal, hub, lugs = 8, y = r, dish = 0.35, twin = false } = {}) {
+    if (Math.abs(y - r) < 0.02) { const p = this.M ? m4.xform(this.M, [x, y, z]) : [x, y, z]; this.feet.push([p[0], p[2], r, w]); }
     const h = w / 2, R = r * rim, s = r - R, B = (o) => m4.mul(m4.translate(x, y, z), new Float32Array(o > 0 ? [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1] : [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1]));
     const T = [[R, -h * 0.82], [R + 0.45 * s, -h], [r - 0.16 * s, -h * 0.94], [r - 0.03 * s, -h * 0.74], [r, -h * 0.5], [r, h * 0.5], [r - 0.03 * s, h * 0.74], [r - 0.16 * s, h * 0.94], [R + 0.45 * s, h], [R + 0.06 * s, h * 0.9], [R, h * 0.8, metal], [R * 0.93, h * 0.74, metal], [R * 0.86, h * (0.74 - dish), metal], [R * 0.46, h * (0.7 - dish), metal], [R * 0.42, h * 0.62, hub || metal], [R * 0.3, h * 0.72, hub || metal], [0, h * 0.74]];
     this.at(B(out), () => { this.lathe(T, seg, tyre, { soft: 50 }); this.lathe([[0, -h * 0.5], [R, -h * 0.5], [R, -h * 0.82]], Math.max(8, seg >> 1), tyre);
@@ -106,11 +110,16 @@ export class Kit {
       if (P.length < 3) continue; const w = ((i % 2) + 2) % 2 ? A : B, nn = v3.norm(v3.cross(u, v)), b = this.nv; for (const p of P) this.v(at(p[0], p[1]), nn, w, p[0], p[1]); for (let k = 1; k + 1 < P.length; k++) this.triN(b, b + k, b + k + 1, nn); }
     return this;
   }
+  /** a flat shape without holes (corners [x, y]) on the plane o + x u + y v, its front along u x v; m: a material, or (x, y) -> material */
+  shape(R, o, u, v, m) { const T = earcut(R), n = v3.norm(v3.cross(u, v)), b = this.nv; for (const p of R) this.v(v3.add(o, v3.add(v3.mul(u, p[0]), v3.mul(v, p[1]))), n, typeof m === 'function' ? m(p[0], p[1]) : m, p[0], p[1]); for (let i = 0; i < T.length; i += 3) this.triN(b + T[i], b + T[i + 1], b + T[i + 2], n); return this; }
+  /** a line of text (js/world/gse_glyphs.js: capitals, figures, a few Chinese characters), cap height h, from o along the unit vector u, upright along v */
+  text(s, o, u, v, h, m, { gap = 0.04, align = 0 } = {}) { let x = -align * textWidth(s, h, gap); const k = h / 100, n = v3.norm(v3.cross(u, v)); for (const c of s) { if (c === ' ' || !GLYPHS[c]) { x += 34 * k + gap * h; continue; } const [w, Q, T] = GLYPHS[c], b = this.nv; for (let i = 0; i < Q.length; i += 2) this.v(v3.add(o, v3.add(v3.mul(u, x + Q[i] * k), v3.mul(v, Q[i + 1] * k))), n, m); for (let i = 0; i < T.length; i += 3) this.triN(b + T[i], b + T[i + 1], b + T[i + 2], n); x += w * k + gap * h; } return this; }
   /** a handrail: posts on the points P, two rails, r the tube's radius, h its height */
   rail(P, h, r, m, { mid = true, seg = 6 } = {}) { const T = P.map(p => [p[0], p[1] + h, p[2]]); this.tube(T, r, m, seg); if (mid) this.tube(P.map(p => [p[0], p[1] + h * 0.52, p[2]]), r * 0.8, m, seg); for (const p of P) this.rod(p, [p[0], p[1] + h, p[2]], r, m, seg); return this; }
   add(K, M = null, flip = false) {
     const b = this.nv, o = this.M ? (M ? m4.mul(this.M, M) : this.M) : M;
     for (let i = 0; i < K.nv; i++) { let p = [K.pos[3 * i], K.pos[3 * i + 1], K.pos[3 * i + 2]], n = [K.nrm[3 * i], K.nrm[3 * i + 1], K.nrm[3 * i + 2]]; if (o) { p = m4.xform(o, p); n = v3.norm(m4.xdir(o, n)); } this.pos.push(...p); this.nrm.push(...n); }
+    for (const f of K.feet) { const p = o ? m4.xform(o, [f[0], f[2], f[1]]) : [f[0], f[2], f[1]]; this.feet.push([p[0], p[2], f[2], f[3]]); }
     for (const x of K.uv) this.uv.push(x); for (const x of K.col) this.col.push(x); for (const x of K.ext) this.ext.push(x); for (let i = 0; i < K.idx.length; i += 3) if (flip) this.idx.push(K.idx[i] + b, K.idx[i + 2] + b, K.idx[i + 1] + b); else this.idx.push(K.idx[i] + b, K.idx[i + 1] + b, K.idx[i + 2] + b);
     return this;
   }

@@ -2,7 +2,7 @@
  "what": "Sources and licences of the scene, name and weather data that have no SOURCES file of their own",
  "date": "2026-12-22",
  "how": "Each licence is quoted from the header or licence field of the file itself, or from the tool or document named under 'licence_from'. 'not stated' means that no licence was found there; nothing is guessed.",
- "others": "airport geometry SOURCES_airport.json; stands, bridges, taxi graph SOURCES_stands.json; routes SOURCES_routes.json; day plan inputs SOURCES_sim.json; replay days SOURCES_simdays.json; liveries SOURCES_liveries.json. The code has no licence file; the aircraft models themselves lie in sfo3d/data/models (sfo3d/docs/ATTRIBUTION_models.md)",
+ "others": "airport geometry SOURCES_airport.json; stands, bridges, taxi graph SOURCES_stands.json; routes SOURCES_routes.json; day plan inputs SOURCES_sim.json; replay days SOURCES_simdays.json; liveries SOURCES_liveries.json. The code has no licence file; the aircraft models themselves lie in sfo3d/data/models (sfo3d/docs/ATTRIBUTION_models.md), the newer files of seven of them in data/models (data/models/SOURCES.json)",
  "files": {
   "sha_ground_s2.js": {
    "what": "colour of the ground, 10 m",

@@ -522,8 +522,11 @@ registerExtension({
     } catch (err) { console.warn('[markings] apron light map', err); state.light = null; }
     return U;
   },
+  // service roads of the airfield (data/sha_airfield_roads.js: OpenStreetMap lines, widths inf) into channel A of the airfield map; the gates package calls this hook too, without `road`
+  pavement(api) { const D = typeof window !== 'undefined' && window.SHA_AIRFIELD_ROADS; if (D && api.road) for (const r of D.roads) api.road(r.pts, r.w); },
   async buildWorld(ctx) {
-    const t0 = performance.now(); const items = [];
+    const t0 = performance.now(); const items = []; const Q = ctx.quality || {};
+    if (Q.name !== 'low' && !Q.lite) { try { ctx.apronMod = await import('./caac_apron.js'); } catch (e) { console.warn('[markings] apron details not loaded', e); } }
     const D = buildDecals(ctx, state.plan); items.push(...D.items); state.decals = D.info;
     state.apron = (D.info.stands && D.info.stands.apron) || null;
     state.stands = (ctx.stands && ctx.stands.stands) || [];   // contact-stand nodes for the light map's stand floor (fix round 3)

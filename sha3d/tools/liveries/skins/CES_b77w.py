@@ -94,13 +94,15 @@ def fuselage(C, k, env):
         # --- underside [inf]: nose gear doors, wing-body fairing with its plates, inlets and grilles of the air conditioning, main gear doors, drains
         c.line(L((4.7, low(0.0)), (9.6, low(0.0))), gap=True); c.line(L((4.7, low(0.52)), (9.6, low(0.52))), gap=True); [c.line(L((s, low(0.0)), (s, low(0.52))), gap=True) for s in (4.7, 7.6, 9.6)]
         for s in (26.4, 28.3, 30.2, 32.3, 34.4, 39.6, 41.4, 43.2): c.line(L((s, low(2.75)), (s, full)))
-        for z in (0.02, 1.15, 2.2): c.line(L((26.0, low(z)), (34.4, low(z)))); c.line(L((39.6, low(z)), (44.6, low(z))))
+        c.line(L((26.0, low(0.02)), (34.4, low(0.02)))); c.line(L((39.6, low(0.02)), (44.6, low(0.02))))
         c.line(L((34.45, low(2.9)), (34.45, full)), gap=True); c.line(L((39.3, low(2.9)), (39.3, full)), gap=True); c.line(L((34.45, low(0.05)), (39.3, low(0.05))), gap=True); c.line(L((36.9, low(0.05)), (36.9, low(2.9))))
-        c.mark(S(26.35), low(2.12), 1.15, 0.30, 0.05); c.ring(S(26.6), low(2.12), 1.75, 0.46, 0.06)             # (the inlet: seen on the photographs)
+        # (the inlet below the wing root, which was a dark patch and a ring here, is a recess in the mesh: js/aircraft/detail_belly.js)
         for q in range(7): c.line(L((30.35 + 0.075 * q, low(1.20)), (30.35 + 0.075 * q, low(1.90))), gap=True, w=0.006)
         c.ring(S(30.6), low(1.55), 0.70, 0.86, 0.05); c.ring(S(32.9), low(0.62), 0.9, 0.75, 0.05, gap=False); c.ring(S(41.0), low(1.25), 0.8, 0.8, 0.05, gap=False)
         for a, z in ((19.0, 0.6), (23.4, 0.9), (48.6, 0.6), (52.0, 1.1), (56.0, 0.4)): c.ring(S(a), low(z), 0.55, 0.40, 0.06, gap=False)
         for a, z in ((11.6, 0.25), (16.3, 0.2), (24.6, 0.35), (45.6, 0.15), (49.9, 0.45)): c.mark(S(a), low(z), 0.09, 0.07, 0.03)
+        # --- plates of the underside, each a little brighter or darker than the next, some of them doors with an open joint [inf: sizes, joints, grilles and the way the dirt runs after four photographs of 777s taken from below]
+        trails = belly(c, random.Random(31 + side), S, low)
         # --- stains
         s, th = c.s / k, c.th; w = th / math.pi; lat = np.sin(th) * R; under = smooth(1.9, 2.75, th); H_, W_ = s.shape
         fine = noise(W_, H_, 60, 6, 11 + side); long_ = 0.45 * noise(W_, H_, 620, 7, 21 + side) + 0.55 * noise(W_, H_, 420, 26, 24 + side); blot = noise(W_, H_, 230, 60, 31 + side)
@@ -109,12 +111,38 @@ def fuselage(C, k, env):
         c.add(under * smooth(36.5, 39.5, s) * (1 - smooth(46, 62, s)) * np.clip(1.25 - lat / 2.6, 0, 1) * (0.08 + 0.62 * long_ * (0.5 + blot)))                    # what the wheels throw back
         c.add(smooth(9.0, 10.2, s) * (1 - smooth(14, 24, s)) * under * np.clip(1 - lat / 1.1, 0, 1) * (0.05 + 0.40 * long_))
         c.add(smooth(25, 27.5, s) * (1 - smooth(43, 47, s)) * smooth(1.75, 2.0, th) * (0.04 + 0.18 * long_))
-        def streak(s0, y_, w_, l_, f): c.add(f * np.exp(-((c.B - y_ - 0.03 * (s - s0)) / w_) ** 2) * np.where(s < s0, 0, np.exp(-(s - s0) / l_)) * (0.55 + 0.9 * long_))
-        for i in range(60): a = rnd.uniform(4, 68); q = rnd.uniform(1.65, 2.95) * R; streak(a, q, rnd.uniform(0.015, 0.06), rnd.uniform(0.6, 3.5), rnd.uniform(0.05, 0.22))
+        def streak(s0, y_, w_, l_, f, soft=0.05): c.add(f * np.exp(-((c.B - y_ - 0.03 * (s - s0)) / (w_ * (1 + 0.5 * np.clip(s - s0, 0, 2)))) ** 2) * np.where(s < s0, 0, np.exp(-np.clip(s - s0, 0, 99) / l_)) * smooth(0, soft, s - s0) * (0.55 + 0.9 * long_))      # (soft: how gently it begins)
+        for i in range(60): a = rnd.uniform(4, 68); q = rnd.uniform(1.65, 2.95) * R; streak(a, q, rnd.uniform(0.015, 0.06), rnd.uniform(0.6, 3.5), rnd.uniform(0.05, 0.22), 0.45)
         for a, z, f in ((11.6, 0.25, 0.4), (16.3, 0.2, 0.35), (24.6, 0.35, 0.35), (45.6, 0.15, 0.4), (49.9, 0.45, 0.45), (27.0, 2.1, 0.3), (30.9, 1.4, 0.35), (30.9, 1.75, 0.3)): streak(a, low(z), 0.05, 4.0, f)
         for a, b, r in V: streak(a, A(b, a), 0.05, 1.6, 0.22)
+        for a, z, w_, l_, f in trails: streak(a, low(z), w_, l_, f)                                # dirt that leaves a joint and is drawn out by the air
         for b in DOORS: c.add(0.16 * np.exp(-(((s - b) / 0.62) ** 8)) * np.exp(-np.clip(c.B - A(WIN_Y - 1.03), 0, 9) / 0.30) * (c.B > A(WIN_Y - 1.03)) * (0.3 + 1.2 * fine))       # below the sills
         for i in range(46): a = rnd.uniform(3, 68); b0 = rnd.choice((0.905, 1.571)) * R; ln = rnd.uniform(0.15, 0.9); c.add(rnd.uniform(0.03, 0.10) * np.exp(-((s - a - 0.10 * (c.B - b0)) / 0.018) ** 2) * (c.B > b0) * np.exp(-np.clip(c.B - b0, 0, 9) / ln))  # rain marks
+
+
+def belly(c, rnd, S, low):
+    """plates, small doors, grilles and print of the underside; -> where dirt leaves a joint: (station, distance from the keel, half width, length, strength)"""
+    runs = []; tone = lambda s0, s1, z0, z1, f: c.add(f * ((c.A > S(s0)) & (c.A < S(s1)) & (c.B > low(z1)) & (c.B < low(z0))))
+    def split(s0, s1, z0, z1, n):
+        a, b = s1 - s0, z1 - z0
+        if n == 0 or (a < 0.9 and b < 0.7) or (n < 2 and rnd.random() < 0.18): return [(s0, s1, z0, z1)]
+        if a > 1.25 * b: m = s0 + a * rnd.uniform(0.34, 0.66); return split(s0, m, z0, z1, n - 1) + split(m, s1, z0, z1, n - 1)
+        m = z0 + b * rnd.uniform(0.36, 0.64); return split(s0, s1, z0, m, n - 1) + split(s0, s1, m, z1, n - 1)
+    # (bays between the joints that are drawn above, so that no two joints lie closer than the picture can show; the outlet of the air conditioning keeps its place)
+    bays = [(a, b, 0.16, 2.72, 2) for a, b in ((26.4, 28.3), (28.3, 30.2), (32.3, 34.4), (39.6, 41.4), (41.4, 43.2), (43.2, 44.4))] + [(30.2, 32.3, 0.16, 1.02, 1), (30.2, 32.3, 2.12, 2.72, 1)] + [(a, b, 0.14, 1.30, 2) for a, b in ((48.1, 50.6), (51.0, 53.4), (53.9, 55.6), (56.0, 57.8))] + [(a, b, 0.32, 1.30, 1) for a, b in ((18.2, 19.9), (20.4, 22.5), (22.9, 25.2))]
+    for s0, s1, z0, z1, n in bays:
+        for a, b, u, v in split(s0, s1, z0, z1, n):
+            door = rnd.random() < 0.40; tone(a, b, u, v, rnd.choice((-0.05, -0.03, 0.0, 0.03, 0.06, 0.12)) + 0.03); q = 0.03
+            for L in ([(a, u), (b, u)], [(a, u), (a, v)], [(b, u), (b, v)], [(a, v), (b, v)]): c.line([(S(x), low(z)) for x, z in L])
+            if door and b - a > 0.5 and v - u > 0.3:                                             # (a door in the plate, with its own print)
+                w, h = rnd.uniform(0.35, 0.62) * (b - a), rnd.uniform(0.4, 0.7) * (v - u); x, z = (a + b) / 2 + rnd.uniform(-0.1, 0.1) * (b - a), (u + v) / 2; c.ring(S(x), low(z), w, h, 0.05, gap=rnd.random() < 0.35); runs.append((x + w / 2, z + rnd.uniform(-0.4, 0.4) * h, rnd.uniform(0.02, 0.06), rnd.uniform(0.3, 1.3), rnd.uniform(0.35, 0.8)))
+            for i in range(rnd.randint(1, 4)): runs.append((b, rnd.uniform(u + q, v - q), rnd.uniform(0.012, 0.055), rnd.uniform(0.15, 1.2), rnd.uniform(0.3, 0.95)))   # behind the rear joint
+            if rnd.random() < 0.6: runs.append((a + 0.05, u + 0.01, 0.022, b - a, rnd.uniform(0.2, 0.5)))                                                                  # along the lower joint
+    for a, z in ((30.6, 1.55),): tone(a - 0.26, a + 0.26, z - 0.36, z + 0.36, 0.85); runs += [(a + 0.3, z - 0.10, 0.13, 1.3, 0.62), (a + 0.3, z + 0.16, 0.09, 0.9, 0.45), (a + 0.3, z - 0.3, 0.03, 0.8, 0.5)]   # the outlet of the air conditioning and its brown trail [seen]
+    for a, z, m, n in ((28.7, 1.95, 4, 3), (33.3, 1.35, 3, 4), (41.7, 0.75, 4, 3), (43.3, 1.9, 2, 4)):
+        for i in range(m): [c.mark(S(a + 0.075 * i), low(z + 0.075 * j), 0.034, 0.034, 0.017) for j in range(n)]                                                         # groups of small holes [seen]
+    for i in range(14): a = rnd.choice((rnd.uniform(18.5, 34.0), rnd.uniform(46.5, 57.0))); c.letters(rnd, S(a), low(rnd.uniform(0.3, 1.6)), rnd.uniform(0.10, 0.22), rnd.uniform(0.04, 0.08), rnd.randint(1, 2))
+    return runs
 
 
 def wing(C, k):
@@ -149,12 +177,18 @@ def wing(C, k):
         else:
             c.field(np.maximum(np.maximum(front(z) - x, x - rear(z)), np.maximum(3.0 - z, z - 30.3)))
             mid = lambda q: front(q) + 0.46 * (rear(q) - front(q))
-            for q in np.arange(4.4, 29.6, 0.86):                                                                                                          # tank hatches between the ribs
-                c.ring(q, float(mid(q)), 0.30, 0.46, 0.15, rot=0.0); c.ring(q, float(mid(q)), 0.40, 0.56, 0.20, gap=False)
-                if q < 12: c.ring(q, float(mid(q)) - 1.55, 0.30, 0.46, 0.15); c.ring(q, float(mid(q)) + 1.35, 0.30, 0.46, 0.15, gap=False)
+            hr = random.Random(11); smudge = np.zeros_like(c.dirt); q = 4.4                                                                               # tank hatches between the ribs: flush ovals that one sees by the dirt round them more than by their joint, no two alike [seen on photographs from below]
+            while q < 29.6:
+                for d in ((0.0,) if q > 12 else (0.0, -1.55, 1.35)):
+                    if hr.random() < 0.10 and d == 0.0 or hr.random() < 0.35 and d: continue
+                    a, b = q + hr.uniform(-0.05, 0.05), float(mid(q)) + d + hr.choice((-0.14, 0.0, 0.14)) * (d == 0.0) + hr.uniform(-0.05, 0.05); c.ring(a, b, 0.27, 0.43, 0.135, gap=False)
+                    r = np.hypot((z - a) / 0.17, (x - b) / 0.255); f = hr.uniform(0.05, 0.30); smudge = np.maximum(smudge, f * np.exp(-((r - 1.0) / 0.20) ** 2) * (0.35 + 1.1 * n2) + hr.uniform(0.0, 0.10) * (r < 1.0))
+                    if hr.random() < 0.4: smudge = np.maximum(smudge, hr.uniform(0.08, 0.28) * np.exp(-((z - a) / 0.06) ** 2) * np.where(x < b + 0.2, 0, np.exp(-(x - b - 0.2) / hr.uniform(0.3, 0.9))))
+                q += hr.uniform(0.72, 0.98)
+            c.add(smudge)
             for f in (0.22, 0.72): c.line(P(lambda q: front(q) + f * (rear(q) - front(q)), 3.0, 29.0))
             for i in range(30): q = rnd.uniform(4, 29); c.mark(q, float(rear(q)) - rnd.uniform(0.2, 2.0) * 0.4, 0.05, 0.05, 0.02)
-            c.ring(20.5, float(front(20.5)) + 0.25, 0.5, 0.32, 0.05); c.letters(rnd, 20.5, float(front(20.5)) + 0.55, 0.3, 0.08, 1); c.ring(6.6, float(front(6.6)) + 0.6, 0.9, 0.5, 0.05)
+            c.ring(20.5, float(front(20.5)) + 0.25, 0.5, 0.32, 0.05); c.letters(rnd, 20.5, float(front(20.5)) + 0.55, 0.3, 0.08, 1); c.ring(6.6, float(front(6.6)) + 0.6, 0.9, 0.5, 0.05, gap=False)
             c.add(0.10 + 0.22 * np.clip(n1 - 0.46, 0, 1) * 1.6 + 0.10 * (n2 - 0.4)); c.add(0.30 * np.clip(n1 - 0.44, 0, 1) * smooth(0.45, 0.95, c.u))
             for i in range(70): q = rnd.uniform(3.6, 29.5); x0 = float(mid(q)) + rnd.uniform(-0.3, 2.2) * (1 - q / 40); c.add(rnd.uniform(0.05, 0.26) * np.exp(-((z - q) / rnd.uniform(0.015, 0.05)) ** 2) * np.where(x < x0, 0, np.exp(-(x - x0) / rnd.uniform(0.5, 2.5))))
             c.add(0.30 * np.exp(-((z - 9.9) / 0.85) ** 2) * smooth(3.0, 7.5, x - le(z)) * (0.35 + n1))                                                       # behind the engine

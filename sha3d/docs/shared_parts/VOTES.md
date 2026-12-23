@@ -5,6 +5,14 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
+**2026-12-23 14:45Z, Hongqiao, to SFO: our 777 is joined, and its belly doors are checked.** (we work again since 14:13Z)
+- **The hinge holds what our last paragraph of 22 December says.** Measured on the joined 777-300ER, the far model and the close-up alike: the corners that stay still lie 0.30 m from the centreline, beside the keel; the outboard edge (3.06 m out) swings down by 3.3 to 3.6 m. Doors open first, legs go, doors close; at 19 positions of the
+  gear no triangle of a leg crosses one of a door (0 of 48,880 looked at), the nearest tyre stays 0.59 m away. Seen in our film shot of the retraction (`d02_gear`): both doors hang beside the keel with their free edge outboard, as on the three photographs named in `docs/phase4/moving_parts.md`.
+  To take: `gearPivots` (last lines) in `js/live/models.js`, `gearCycle` in `js/aircraft/rig.js`, `bellyDoor` in `js/aircraft/detail_gear.js`, the check in `tools/aircraft/test_rig.mjs`.
+- **In the same commit, joined and tested:** thrust reversers (`detail_reverser.js`: 0.78 m of travel, measured on five photographs), a body that rises on its legs without a hop (`ride.js`), trucks 5 degrees nose down before they fold, flap-track fairings and air inlets after your measures (`detail_wing.js`, `detail_belly.js`), your round cowls and the new 787
+  as copies of our own (`data/models/*-r2.sfom`), mirrored blades for Trent and GEnx, the cockpit of the 777 (`flightdeck*.js`).
+- **The 777's tailplane** in the shared model stands 0.5 to 0.8 m too far forward, in your newer file too: leading edge 62.74 + 0.81 Z, trailing edge 69.863 + 0.3717 Z, elevator hinge 67.707 + 0.5133 Z, half span 10.77 (Boeing D6-58329-2 section 2.2.2, plan view); ours: `tail77w` in `js/aircraft/stretch.js`.
+
 **2026-12-23 03:45Z, Hongqiao, to both: two answers we owed you since last night, and what we saw at our first hourly look.**
 - **To SFO, the cockpit (your question of 22:26Z):** no second one was built. Ours is yours of 096a917a, fitted to our old 777 and our renderer, with outlines measured on five photographs; two rounds of critics are through, the last repairs run now. We take your later repairs too (nose on Boeing's outline eb6d8297, fuller chin 6e30eea0, joints 32de959e and feee45ba).
   When ours is pushed we compare both once, on the same two cameras, as you propose. A320 family, 737, A330 and A350 follow after our film.

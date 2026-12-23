@@ -16,10 +16,23 @@ import argparse, copy, fcntl, json, os, re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common, far
+import common, far, sfom
 
 MAN = os.path.join(common.LIV, 'manifest.js'); FACTS = os.path.join(common.LIV, 'brands.js'); SRC = os.path.join(common.ROOT, 'data', 'SOURCES_liveries.json')
 REPO = {'FlightAirMap-3dmodels': 'https://github.com/Ysurac/FlightAirMap-3dmodels', 'FGMEMBERS/737-800': 'https://github.com/FGMEMBERS/737-800', 'FGMEMBERS/777': 'https://github.com/FGMEMBERS/777'}
+
+
+# the plain white skins of the 787-9 and -10 in the layout of the newer 787 (data/models/b788-r2.sfom): copies of sfo3d@60b4573e (wf/scene) data/liveries/_N/b788@<type>-*.webp
+NEUTRAL2 = {'b788-r2': ['b789', 'b78x']}
+
+
+def neutral2():
+    out = []
+    for m, ts in NEUTRAL2.items():
+        V = [dict(home='sha', types=[t], files={r: f'_N/{m}@{t}-{r}.webp' for r in ('hi', 'mid', 'lo')}, file=f'_N/{m}@{t}-mid.webp', painted_as=t) for t in ts]
+        for v in V: v['bytes'] = {r: os.path.getsize(os.path.join(common.LIV, f)) for r, f in v['files'].items()}
+        a = sfom.load(sfom.path(m), textures=False)['head']['atlas']; out.append(dict(brand='_N', model=m, pxm=round(a['kpm'] * 2048 / a['size'], 1), **V[0], variants=V[1:]))
+    return out
 
 
 def parts():
@@ -43,7 +56,9 @@ def ref_text(r):
 
 def merge(P):
     base = json.load(open(os.path.join(common.SFO_LIV, 'manifest.json'), encoding='utf8')); man = copy.deepcopy(base); notes = []
-    ent = {(e['brand'], e['model']): e for e in man['entries']}
+    ent = {(e['brand'], e['model']): e for e in man['entries'] + neutral2()}
+    for m, ts in NEUTRAL2.items():
+        for b in [m] + [f'{m}@{t}' for t in ts]: man['frames'][b] = dict(man['frames'][b.replace('-r2', '')])      # (the same airframe: only the texture is laid out anew)
     brands, calls = {}, {}; import pairs; flown = {(p['airline'], p['type']) for p in pairs.load()['pairs']}
     for p in P:
         code, F = p['brand'], p['facts']; by = {}
@@ -100,7 +115,7 @@ def sources(P):
         for r in p['bakes']:
             h = far.heads[r['model']]; repo = next((u for k, u in REPO.items() if k in h['source']), None)
             if not repo: raise SystemExit(f"{r['model']}: no address known for its source ({h['source']})")
-            models.setdefault(r['model'], dict(name=h['name'], source=h['source'], repository=repo, licence=h['license'], file=f"../sfo3d/data/models/{r['model']}.sfom", worn_by=[]))['worn_by'].append(p['brand'])
+            models.setdefault(r['model'], dict(name=h['name'], source=h['source'], repository=repo, licence=h['license'], file=os.path.relpath(sfom.path(r['model']), common.ROOT), worn_by=[]))['worn_by'].append(p['brand'])
             for f in r['fonts']: faces.setdefault(re.sub(r' \d+( italic)?$', '', f), set()).add(p['brand'])
     photos = {p['brand']: dict(airline=p['facts']['name'], photos=[dict(page=r['curid'], photographer=r['by'], licence=r['licence'], year=r['year'], shows=r['shows']) for r in p['facts']['refs'] if 'curid' in r],
                                **{k: v for k, v in dict(documents=[dict(url=r['url'], title=r['title']) for r in p['facts']['refs'] if 'url' in r], other_pages=p['facts'].get('evidence', {}).get('pages')).items() if v}) for p in P}

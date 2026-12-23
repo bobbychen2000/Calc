@@ -13,9 +13,10 @@ const HF = () => ({ internal: gl.RGBA16F, format: gl.RGBA, type: gl.HALF_FLOAT }
 const HASH = `float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }`;
 
 // motion of the sub-frame in pixels (never more than uMax), distance; anything that is not a number stands still. A thin bright line is only known to a pixel in every
-// sub-frame, so the smears of a long way (uN sub-frames together: from 3 pixels on, fully from 8) reach up to one pixel into each other
+// sub-frame, and an edge lies up to half a pixel off its place in each of them, so the smears of a way of some pixels (uN sub-frames together: from 2 pixels on, fully from 4)
+// reach up to one pixel into each other: the width of the pixel, which taking uJit back below has cost. (With 3 and 8, cars and roof edges that move 4 pixels had teeth, with 8 sub-frames too)
 const VEL_FS = `in vec2 vUV; out vec4 o; uniform sampler2D uAux; uniform vec2 uRes; uniform float uShutter; uniform float uMax; uniform float uN;
-void main(){ vec4 a = texelFetch(uAux, ivec2(gl_FragCoord.xy), 0); vec2 v = a.gb * uRes * uShutter; float l = length(v); if (!(l >= 0.0 && l < 1e6)) { v = vec2(0.0); l = 0.0; } float k = l + clamp(0.2 * (uN * l - 3.0), 0.0, 1.0); if (k > l) { v *= k / l; l = k; } if (l > uMax) { v *= uMax / l; l = uMax; } o = vec4(v, clamp(a.r, 0.05, 60000.0), l); }`;
+void main(){ vec4 a = texelFetch(uAux, ivec2(gl_FragCoord.xy), 0); vec2 v = a.gb * uRes * uShutter; float l = length(v); if (!(l >= 0.0 && l < 1e6)) { v = vec2(0.0); l = 0.0; } float k = l + clamp(0.5 * (uN * l - 2.0), 0.0, 1.0); if (k > l) { v *= k / l; l = k; } if (l > uMax) { v *= uMax / l; l = uMax; } o = vec4(v, clamp(a.r, 0.05, 60000.0), l); }`;
 const TILE_FS = `out vec4 o; uniform sampler2D uSrc; uniform ivec2 uDir; uniform int uK;
 void main(){ ivec2 p = ivec2(gl_FragCoord.xy), s = textureSize(uSrc, 0) - 1; ivec2 b = uDir.x == 1 ? ivec2(p.x * uK, p.y) : ivec2(p.x, p.y * uK); vec4 m = vec4(0.0);
   for (int i = 0; i < uK; i++) { vec4 c = texelFetch(uSrc, min(b + uDir * i, s), 0); if (c.w > m.w) m = c; } o = m; }`;
@@ -62,14 +63,14 @@ void main(){
 }`;
 // What is thinner than a pixel is hit by one sample here and missed by the next: a sun glint along a wing, a bright seam, a far lit edge became a row of white dots, because one
 // sample of many times white stays white when it is averaged with three dark ones. A sample more than three times as bright as all but one of its neighbours keeps that much; the
-// rest goes into a spot as wide as a lens draws it (no light is lost up to four times white). Lines, lamps and lettering have neighbours of their own kind and stay as they are.
+// rest goes into a spot as wide as a lens draws it (no light is lost up to four times white). uTimes: that three (option `glint`). Lines, lamps and lettering have neighbours of their own kind and stay as they are.
 // uExp: exposure (light x uExp = 1: white paint in the sun); out: the picture, the light taken out of it
-const GLINT_FS = `layout(location=0) out vec4 o; layout(location=1) out vec4 oX; uniform sampler2D uColor; uniform float uExp;
+const GLINT_FS = `layout(location=0) out vec4 o; layout(location=1) out vec4 oX; uniform sampler2D uColor; uniform float uExp, uTimes;
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy), hi = textureSize(uColor, 0) - 1; const vec3 Y = vec3(0.2126, 0.7152, 0.0722);
   vec3 c = texelFetch(uColor, p, 0).rgb; if (!(dot(c, vec3(1.0)) < 1e6)) c = vec3(0.0); c = min(c, vec3(3000.0)); o = vec4(c, 1.0); oX = vec4(0.0);
   float l = dot(c, Y), t = 0.15 / uExp, m = 0.0; if (l <= t) return;
-  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (i != 0 || j != 0) { float v = dot(texelFetch(uColor, clamp(p + ivec2(i, j), ivec2(0), hi), 0).rgb, Y); t = max(t, 3.0 * min(v, m)); m = max(m, v); }
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (i != 0 || j != 0) { float v = dot(texelFetch(uColor, clamp(p + ivec2(i, j), ivec2(0), hi), 0).rgb, Y); t = max(t, uTimes * min(v, m)); m = max(m, v); }
   if (l > t) { o.rgb = c * (t / l); oX.rgb = c * min(1.0 - t / l, 4.0 / (l * uExp)); }
 }`;
 // a sub-frame is added to the picture. Drawn smaller than the picture (uScale < 1), every one of its pixels counts at the place it was looking at: the sub-pixel
@@ -104,8 +105,18 @@ void main(){
 const SUNVIS_FS = `out vec4 o; uniform sampler2D uAux; uniform vec2 uSun; uniform vec2 uSunR; uniform float uW;
 void main(){ float s = 0.0; for (int i = 0; i < 48; i++) { float r = sqrt((float(i) + 0.5) / 48.0), a = float(i) * 2.399963; vec2 q = uSun + uSunR * r * vec2(cos(a), sin(a)); if (all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)))) s += step(50000.0, textureLod(uAux, q, 0.0).r); else s += 1.0; } o = vec4(s / 48.0 * uW); }`;
 
+// the first step of the glare pyramid (the renderer's DOWN_FS, js/shaders/post.js) with a knee: a pixel gives light to the glare by v^2 / (v^2 + K^2), v = its light x exposure (white paint in the sun: 1). So the
+// glare comes from the sun, lamps, glints and the sky beside the sun, and white paint or a bright apron no longer lies as milk over dark panes, tyres and shaded bellies beside it. What an even
+// surface loses that way it gets back as its own light (FILM_FS, uLevels), so its brightness does not depend on the knee. Idea: Hayward's bloom knee, claude/hwd-live-3d@hwd3d/js/shaders/post.js
+const KNEE_FS = `in vec2 vUV; out vec4 o; uniform sampler2D uSrc; uniform vec2 uTexel; uniform float uExp, uKnee;
+vec3 s(float x, float y){ vec4 c = texture(uSrc, vUV + uTexel * vec2(x, y)); vec3 v = c.rgb / max(c.a, 1e-4); float l = dot(v, vec3(0.2126, 0.7152, 0.0722)) * uExp; return v * (l * l / (l * l + uKnee * uKnee)); }
+void main(){
+  vec3 r = s(0., 0.) * 0.125 + (s(-2., 2.) + s(2., 2.) + s(-2., -2.) + s(2., -2.)) * 0.03125 + (s(0., 2.) + s(-2., 0.) + s(2., 0.) + s(0., -2.)) * 0.0625 + (s(-1., 1.) + s(1., 1.) + s(-1., -1.) + s(1., -1.)) * 0.125;
+  r *= 1.0 / (1.0 + dot(r, vec3(0.2126, 0.7152, 0.0722)) * 0.006); o = vec4(min(r, vec3(3000.0)), 1.0);
+}`;
+
 const FILM_FS = `in vec2 vUV; out vec4 o; uniform sampler2D uColor; uniform sampler2D uBloom; uniform sampler2D uVis; uniform vec2 uRes;
-uniform float uExposure, uBloomMix, uVignette, uGrain, uSeed, uContrast, uSat, uShoulder, uFlare; uniform vec3 uBalance, uShadowTint, uHighTint, uSunCol; uniform vec2 uSun; uniform vec2 uVeil; uniform float uToe, uSharp, uRaw, uWarm;
+uniform float uExposure, uBloomMix, uVignette, uGrain, uSeed, uContrast, uSat, uShoulder, uFlare; uniform vec3 uBalance, uShadowTint, uHighTint, uSunCol; uniform vec2 uSun; uniform vec2 uVeil; uniform float uToe, uSharp, uRaw, uWarm, uKnee, uLevels, uHue;
 vec3 pic(vec2 uv){ vec4 c = texture(uColor, uv); return c.rgb / max(c.a, 1e-4); }
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -118,7 +129,7 @@ void main(){
   vec2 uv = vUV, dc = uv - 0.5; float asp = uRes.x / uRes.y, r2 = dot(dc * vec2(asp, 1.0), dc * vec2(asp, 1.0)) / (0.25 * (asp * asp + 1.0));
   vec3 col = pic(uv); vec2 px = 1.0 / uRes;
   if (uSharp > 0.0) { vec3 a = pic(uv + vec2(px.x, 0.0)), b = pic(uv - vec2(px.x, 0.0)), c = pic(uv + vec2(0.0, px.y)), d = pic(uv - vec2(0.0, px.y)); vec3 lo = min(col, min(min(a, b), min(c, d))), hi = max(col, max(max(a, b), max(c, d))); col = clamp(col + (col - 0.25 * (a + b + c + d)) * uSharp, lo, hi); }   // (never beyond its neighbours: no halos)
-  vec3 bl = texture(uBloom, uv).rgb; col += bl * uBloomMix;
+  vec3 bl = texture(uBloom, uv).rgb; if (uKnee > 0.0) { float y0 = lum(col), l = y0 * uExposure; col *= 1.0 + uBloomMix * uLevels * uKnee * uKnee / (l * l + uKnee * uKnee) / (1.0 + y0 * 0.006); } col += bl * uBloomMix;
   if (uVeil.x > 0.0) {   // light of the sun scattered in the lens, by how much of its disc is seen: 1 / (angle squared), a few parts in a hundred of all its light; and two faint reflections
     float vis = texelFetch(uVis, ivec2(0), 0).r; vec2 d = (uv - uSun) * vec2(asp, 1.0); float q = dot(d, d);
     vec3 v = uSunCol * uVeil.x / (q * uVeil.y * uVeil.y + 4.0e-5); vec2 m = vec2(0.5) - (uSun - 0.5);
@@ -129,7 +140,11 @@ void main(){
   if (uRaw > 0.5) { o = vec4(clamp(log2(max(col, vec3(1e-7))) / 20.0 + 0.6, 0.0, 1.0) + (hash12(gl_FragCoord.xy) - 0.5) / 255.0, 1.0); return; }   // (option raw: the light before the film, to try grades with outside the browser: 2^(20 v - 12))
   { float q = clamp(col.g / max(col.r, 1e-5), 0.0, 1.0); col.g += uWarm * max(col.r - col.g, 0.0) * q * q * 2.0; }          // (the green layer of film and the green pixels of a camera see some red light too: white paint in a red sun turns cream, not pink. Red paint and the red sky stay)
   col += uToe * 0.18 * exp(-lum(col) * 40.0) * uShadowTint;                                                       // open shadows: a little of the sky's colour
-  col = uUnmix * tone(uMix * max(col, 0.0));
+  vec3 src = col; col = uUnmix * tone(uMix * max(col, 0.0));
+  // a curve for every layer presses the strongest one most, so a blue drifts towards cyan as it gets brighter (sky and glass at 4 times white: 20 to 25 degrees). For colours with blue over green over red
+  // the green goes uHue of the way back to its place between the other two, and half of the brightness that costs is made up; the step fades out towards cyan, violet and grey, so a sky keeps its gradient
+  // (after the display curve of San Francisco, wf/scene@d9b60f3b sfo3d/js/three/engine.js). In numbers: tools/film/grade.mjs
+  { float B = max(src.b, 1e-6), bg = (src.b - src.g) / B, gr = (src.g - src.r) / B, k = smoothstep(0.0, 0.15, bg) * smoothstep(0.0, 0.15, gr) * uHue, y0 = lum(col); vec3 e = vec3(col.r, mix(col.g, mix(col.r, col.b, gr / max(bg + gr, 1e-6)), k), col.b); col = e * mix(1.0, y0 / max(lum(e), 1e-6), 0.5); }
   float y = lum(col); col = mix(vec3(y), col, uSat * mix(1.0, 0.86, smoothstep(0.75, 1.0, y)) * mix(0.55, 1.0, smoothstep(0.0, 0.16, y))); col *= mix(uShadowTint, uHighTint, smoothstep(0.0, 0.55, y));   // (little colour in deep shadows, as film and cameras give)
   { float l = lum(col), r = min(col.r, min(col.g, col.b)) / max(l, 1e-5); col = l + (col - l) * min((1.0 - 0.5 * (r + sqrt(r * r + 0.0225))) / max(1.0 - r, 1e-3), 1.0); }   // (a colour purer than a screen can show gives way gently: cut off at zero, the red sky had a hard edge where its blue began)
   col = max(col, 0.0); col = min(col, 0.88) + 0.12 * (1.0 - exp(-max(col - 0.88, 0.0) / 0.12));                            // (no channel runs into its end: a yellow sky keeps its gradient)
@@ -138,8 +153,10 @@ void main(){
 }`;
 
 // what the three layers of the film see of each other (rows: red, green, blue layer; the idea and the shares are those of the AgX curve) and its inverse
-const LAYERS = [[0.8424, 0.0784, 0.0792], [0.0423, 0.8785, 0.0792], [0.0423, 0.0784, 0.8793]];
+export const LAYERS = [[0.8424, 0.0784, 0.0792], [0.0423, 0.8785, 0.0792], [0.0423, 0.0784, 0.8793]];
 const inv3 = (m) => { const [[a, b, c], [d, e, f], [g, h, i]] = m, D = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g); return [[e * i - f * h, c * h - b * i, b * f - c * e], [f * g - d * i, a * i - c * g, c * d - a * f], [d * h - e * g, b * g - a * h, a * e - b * d]].map(r => r.map(v => v / D)); }, col3 = (m) => [0, 1, 2].flatMap(c => [0, 1, 2].map(r => m[r][c]));
+/** how much of its hue a bright blue gets back after the curve (0: none; see FILM_FS uHue) */
+export const HUE = 0.6;
 const MIX = col3(LAYERS), UNMIX = col3(inv3(LAYERS));
 // balance: white balance; contrast: slope of the curve at mid grey; shoulder: the scene light (18 % grey = 0.18) that becomes white; toe: light added to the deepest shadows
 export const GRADES = {
@@ -150,8 +167,8 @@ export const GRADES = {
 
 export class FilmPost {
   constructor(R, opts = {}) {
-    this.R = R; this.opts = { taps: 9, dofTaps: 56, vignette: 0.2, grain: 0.014, bloom: 0.014, sharp: 0.35, ...opts }; const P = (fs) => new Program(POST_VS, fs);
-    this.p = { vel: P(VEL_FS), tile: P(TILE_FS), neigh: P(NEIGH_FS), mb: P(MB_FS), half: P(HALF_FS), dof: P(DOF_FS), glint: P(GLINT_FS), add: P(ADD_FS), vis: P(SUNVIS_FS), heat: P(HEAT_FS), film: P(FILM_FS) };
+    this.R = R; this.opts = { taps: 9, dofTaps: 56, vignette: 0.2, grain: 0.014, bloom: 0.014, knee: 2, glint: 3, hue: HUE, sharp: 0.35, ...opts }; const P = (fs) => new Program(POST_VS, fs);
+    this.p = { vel: P(VEL_FS), tile: P(TILE_FS), neigh: P(NEIGH_FS), mb: P(MB_FS), half: P(HALF_FS), dof: P(DOF_FS), glint: P(GLINT_FS), add: P(ADD_FS), knee: P(KNEE_FS), vis: P(SUNVIS_FS), heat: P(HEAT_FS), film: P(FILM_FS) };
     this.vis = new FBO(1, 1, [HN()], null); this.frame = null; this.W = 0; this.OW = opts.OW || 0; this.OH = opts.OH || 0; this.scale = opts.scale || 1;
   }
   size() {
@@ -174,7 +191,7 @@ export class FilmPost {
       this.mb.bind(); p.mb.use().setAll({ uColor: src, uVel: this.vel.tex[0], uNeigh: this.tn.tex[0], uRes: res, uK: this.K, uTaps: this.opts.taps, uSeed: F.i, uJit: this.scale > 0.999 && F.jitter ? F.jitter : [0, 0] }); fullscreen(); src = this.mb.tex[0]; R._sync('mblur');
     }
     if (F.i === 0) { this.acc.bind(); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); this.vis.bind(); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); }
-    this.lim.bind(); p.glint.use().setAll({ uColor: src, uExp: F.exposure * 2 ** (GRADES[F.grade] || GRADES.day).ev }); fullscreen();
+    this.lim.bind(); p.glint.use().setAll({ uColor: src, uExp: F.exposure * 2 ** (GRADES[F.grade] || GRADES.day).ev, uTimes: this.opts.glint }); fullscreen();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.acc.bind(); p.add.use().setAll({ uColor: this.lim.tex[0], uSpot: this.lim.tex[1], uW: 1 / n, uScale: this.scale, uJit: F.jitter || [0, 0] }); fullscreen();
     if (F.sun) { this.vis.bind(); p.vis.use().setAll({ uAux: aux, uSun: F.sun.uv, uSunR: F.sun.r, uW: F.sun.on / n }); fullscreen(); }
     gl.disable(gl.BLEND); R._sync('add'); if (F.i < n - 1) return;
@@ -183,10 +200,10 @@ export class FilmPost {
       const H = F.heat, r = [C.dir[1] * C.up[2] - C.dir[2] * C.up[1], C.dir[2] * C.up[0] - C.dir[0] * C.up[2], C.dir[0] * C.up[1] - C.dir[1] * C.up[0]], l = Math.hypot(...r), R1 = r.map(v => v / l), U1 = [R1[1] * C.dir[2] - R1[2] * C.dir[1], R1[2] * C.dir[0] - R1[0] * C.dir[2], R1[0] * C.dir[1] - R1[1] * C.dir[0]], ty = Math.tan(C.fov / 2);
       this.air.bind(); p.heat.use().setAll({ uColor: full, uAux: aux, uNoise: R.env.noiseTex, uTan: [ty * this.acc.w / this.acc.h, ty], uCamPos: C.pos, uDir: C.dir, uRight: R1, uUp: U1, uGround: H.ground, uGroundY: H.groundY, uTime: H.t, uJet: H.jets, uN: H.n }); fullscreen(); full = this.air.tex[0]; R._sync('heat');
     }
-    let s = full; const D = R.down, U = R.up, ow = this.acc.w, oh = this.acc.h; D.forEach((f, i) => { f.bind(); R.post.down.use().setAll({ uSrc: s, uTexel: [1 / (i ? D[i - 1].w : ow), 1 / (i ? D[i - 1].h : oh)], uFirst: i ? 0 : 0.3 }); fullscreen(); s = f.tex[0]; });   // (lamps and the sun keep more of their light for the glare than in the app)
+    let s = full; const D = R.down, U = R.up, ow = this.acc.w, oh = this.acc.h; const G = GRADES[F.grade] || GRADES.day, ex = F.exposure * 2 ** G.ev, K = this.opts.knee; D.forEach((f, i) => { f.bind(); if (!i && K > 0) { p.knee.use().setAll({ uSrc: s, uTexel: [1 / ow, 1 / oh], uExp: ex, uKnee: K }); fullscreen(); s = f.tex[0]; return; } R.post.down.use().setAll({ uSrc: s, uTexel: [1 / (i ? D[i - 1].w : ow), 1 / (i ? D[i - 1].h : oh)], uFirst: i ? 0 : 0.3 }); fullscreen(); s = f.tex[0]; });   // (lamps and the sun keep more of their light for the glare than in the app)
     let u = s; for (let i = D.length - 2; i >= 0; i--) { U[i].bind(); R.post.up.use().setAll({ uSrc: u, uBase: D[i].tex[0], uTexel: [1 / D[i + 1].w, 1 / D[i + 1].h], uMix: 1 }); fullscreen(); u = U[i].tex[0]; }
-    const G = GRADES[F.grade] || GRADES.day, L = R.light.sunColor; this.out.bind();
-    p.film.use().setAll({ uColor: full, uBloom: u, uVis: this.vis.tex[0], uRes: [ow, oh], uSharp: this.opts.sharp, uRaw: this.opts.raw ? 1 : 0, uExposure: F.exposure * 2 ** G.ev, uBloomMix: this.opts.bloom * (1 + 1.2 * F.flare), uVignette: this.opts.vignette, uGrain: this.opts.grain, uSeed: F.seed || 0, uContrast: G.contrast, uMix: MIX, uUnmix: UNMIX, uSat: G.sat, uShoulder: G.shoulder,
+    const L = R.light.sunColor; this.out.bind();
+    p.film.use().setAll({ uColor: full, uBloom: u, uVis: this.vis.tex[0], uRes: [ow, oh], uSharp: this.opts.sharp, uRaw: this.opts.raw ? 1 : 0, uExposure: ex, uKnee: K, uLevels: D.length, uHue: this.opts.hue, uBloomMix: this.opts.bloom * (1 + 1.2 * F.flare), uVignette: this.opts.vignette, uGrain: this.opts.grain, uSeed: F.seed || 0, uContrast: G.contrast, uMix: MIX, uUnmix: UNMIX, uSat: G.sat, uShoulder: G.shoulder,
       uToe: G.toe, uWarm: G.warm || 0, uFlare: F.flare, uVeil: F.sun && F.sun.on ? [6e-4 * (0.6 + 1.6 * F.flare), F.sun.tall] : [0, 1], uBalance: G.balance, uShadowTint: G.shadow, uHighTint: G.high, uSunCol: L, uSun: F.sun ? F.sun.uv : [0, 0] }); fullscreen(); R._sync('final');
   }
 }

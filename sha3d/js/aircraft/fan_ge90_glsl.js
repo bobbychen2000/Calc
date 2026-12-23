@@ -98,7 +98,7 @@ vec3 fgBlade(vec3 p, vec3 d, vec4 fm, float u, float v, float sv, float strip, f
   float a0 = fm.x, sun = 0.0, nv = max(-dot(n, d), 0.02); if (lit && dot(n, L.sun) > 0.0) { float t = (p.x - FG_TS) / max(-L.sun.x, 0.05); sun = fgOut(p, L.sun, L.lean, 0.004 + 0.0047 * t + ext * length(L.sun.yz) / max(-L.sun.x, 0.1)); if (sun > 0.0) sun *= fgPast(p, L.sun, 0.004 + ext) * fgWay(p, L.sun, u, a0, 0.02 + ext / (r * FG_P), 3).x; }
   vec3 c = fgShade(p, n, -d, alb, f0, rough, ol.x, ol.y * 0.9 / max(1.0 - abs(n.x), 0.15), 0.0, sun, L), E = 0.40 * L.front[0] + 0.15 * (L.front[1] + L.front[2] + L.front[3] + L.front[4]), F = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - nv, 5.0), rr = reflect(d, n);
   c += F * fgGlint(p, normalize(rr + vec3(-0.09 * strip, 0.0, 0.0)), u, a0, rough, still, ext, sv, E, L);   // (the metal is brushed, its gloss wide and mostly from the front)
-  return c + E * 0.010 * (1.0 - strip);   // (the last term: light that wanders between the glossy faces)
+  return c + E * 0.045 * (1.0 - strip) * (1.15 - 0.85 * v) * mix(0.75, 1.25, u);   // (the last term: light that wanders between the glossy faces, more of it near the mouth of the gap; 0.010 left the gaps at 3 to 5 % of the strips in the film, photographs show up to 40 [ph, inf])
 }
 // behind the blades: platforms, the dark inlet of the core with its vanes, the ring between core and bypass, the guide vanes far in the bypass duct, now and then the light at its end
 vec3 fgBehind(vec3 p, vec3 d, float pix, FgLight L) {
@@ -155,16 +155,17 @@ float fgComma(float q, float th, float smear, float aa) {
     vec2 x = vec2(th - 0.5 * (T.x + T.y)) + vec2(0.5, -0.5) * s, k = floor(x / FG_TAU + 0.5), I = k * 2.0 * h + clamp(x - k * FG_TAU, -h, h); c += clamp((I.x - I.y) / s, 0.0, 1.0) / 3.0; } return c;
 }
 vec3 fgSpinner(vec3 p, vec3 n, vec3 d, float ang, float smear, float px, float sun, FgLight L) {
-  float r = length(p.yz), th = atan(p.z, p.y) - ang, q = r / ${glf(HUB.edge[1])}, still = 1.0 - fgStep(0.15, 0.8, smear / FG_P), k = 1.0; vec3 alb = vec3(0.036, 0.036, 0.037), f0 = vec3(0.045); float rough = 0.38;
+  float r = length(p.yz), th = atan(p.z, p.y) - ang, q = r / ${glf(HUB.edge[1])}, still = 1.0 - fgStep(0.15, 0.8, smear / FG_P), k = 1.0; vec3 alb = vec3(0.034, 0.034, 0.035), f0 = vec3(0.085); float rough = 0.42;   // (satin paint)
   if (p.x < ${glf(HUB.edge[0])}) { alb *= 1.0 + 0.5 * still * (fgNoise(vec2(cos(th), sin(th)) * q * 6.0 + 60.0) - 0.5); float c = fgComma(q, th, smear, px * 1.2 / ${glf(HUB.edge[1])}); alb = mix(alb, vec3(0.80, 0.80, 0.78), c); rough = mix(rough, 0.45, c);
     // the bolts at its edge, three between every two blades, the middle one a longer stud with a bright end; smeared they are a faint band
     float e = (${glf(HUB.edge[0])} - p.x) * 1.164, hs = fgStep(1.2, 0.3, smear * r / ${glf(HUB.head)}), s = max(smear, px / r); if (e < 0.046) { vec3 out_ = vec3(0.0, p.yz / r), side = vec3(0.0, -out_.z, out_.y), ahead = normalize(vec3(-1.0, -0.595 * out_.yz));
       for (int i = -1; i <= 1; i++) { float l = i == 0 ? ${glf(HUB.head * 0.80)} : ${glf(HUB.head * 0.48)}, w = ${glf(HUB.head / 2)}, y = (e - l - 0.001) / l, a = th - 0.5 * FG_P - float(i) * ${glf(HUB.group * Math.PI / 180)}, u = (a - floor(a / FG_P + 0.5) * FG_P) * r / w, b[3]; vec2 x = vec2(a) + vec2(0.5, -0.5) * s, m = floor(x / FG_P + 0.5);
         for (int j = 0; j < 3; j++) { float y1 = j == 0 ? y / 1.28 : j == 1 ? y : (e - 0.0105) / 0.0055, h = (j == 0 ? 1.28 * w : j == 1 ? w : 0.0055) * sqrt(max(1.0 - y1 * y1, 0.0)) / r; vec2 I = m * 2.0 * h + clamp(x - m * FG_P, -h, h); b[j] = clamp((I.x - I.y) / s, 0.0, 1.0); }   // (shadow round the head, head, end of the stud)
         alb *= 1.0 - 0.6 * b[0]; alb = mix(alb, vec3(0.030), b[1]); f0 = mix(f0, vec3(0.28, 0.275, 0.265) * mix(0.35, 1.0, hs), b[1]); rough = mix(rough, 0.30, b[1]); n = normalize(n + b[1] * hs * 0.95 * (u * side + y * ahead)); if (i == 0) { alb = mix(alb, vec3(0.30), b[2]); f0 = mix(f0, vec3(0.55), b[2] * hs); } } } }
-  else { alb = vec3(0.13, 0.128, 0.125); f0 = vec3(0.20, 0.195, 0.19); rough = 0.36; if (n.x < -0.9) k = mix(0.12, 1.0, fgStep(0.0050, 0.0012, px));   // (the ring in front of the blades: grey, satin; its front edge, which looks straight ahead and is bright, is narrower than a pixel from afar)
+  else { alb = vec3(0.13, 0.128, 0.125); f0 = vec3(0.20, 0.195, 0.19); rough = 0.36; if (n.x < -0.9) k = mix(0.12, 0.45, fgStep(0.0050, 0.0012, px));   // (the ring in front of the blades: grey, satin; its front edge, which looks straight ahead and is bright, is narrower than a pixel from afar)
     else { float x = th / FG_P - 1.6 * (p.x - ${glf(HUB.ring[0][0])}); k = 1.0 + still * (0.34 * cos(FG_TAU * (x - 0.5)) + 0.5 * (fgNoise(vec2(x * 7.0 + 90.0, p.x * 25.0)) - 0.5)); } }   // (dull beside each blade's root, lighter between them)
-  float open = p.x < ${glf(HUB.edge[0])} ? 1.0 : 0.8; return k * fgShade(p, n, -d, alb, f0, rough, open, 0.9, 1.0, sun * fgOut(p + n * 0.003, L.sun, L.lean, 0.006), L);
+  // a broad soft sheen: on three photographs the black is 1.6 to 2 times as light at 0.6 of the radius as at 0.9 (there the hub and the blades take the light), and on the side of the sky than on the other
+  float g = p.x < ${glf(HUB.edge[0])} ? mix(1.45, 0.62, fgStep(0.35, 1.0, q)) : 1.0, open = p.x < ${glf(HUB.edge[0])} ? 1.0 : 0.8; return k * fgShade(p, n, -d, alb, f0, rough, open * mix(g, 1.0, clamp(alb.x * 1.25, 0.0, 1.0)), 0.9 * mix(g, 1.0, clamp(alb.x * 1.25, 0.0, 1.0)), g, sun * fgOut(p + n * 0.003, L.sun, L.lean, 0.006), L);
 }
 // the wall of the inlet. part: 0 lining, 1 ring with screws, 2 strip; st: station for the pattern (an inlet that leans is drawn out of true)
 vec3 fgCase(vec3 p, vec3 n, vec3 d, float part, float st, float px, FgLight L) {
@@ -192,7 +193,8 @@ float fgSeams(vec3 p, float st, bool outer, float px) {
 vec3 fgLip(vec3 p, vec3 n, vec3 d, float st, float px, FgLight L) {
   const vec3 f0 = vec3(0.72, 0.72, 0.725); const float rough = 0.34; vec3 r = reflect(d, n), F = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - max(-dot(d, n), 0.02), 5.0);
   float a = max(dot(r.yz, r.yz), 1e-5), b = dot(p.yz, r.yz), t = clamp((-b + sqrt(max(b * b - a * (dot(p.yz, p.yz) - 2.62), 0.0))) / a, 0.0, 9.0), o = fgLipOut(p, n, r, L.lean, 0.02 + 0.85 * rough * min(t, 2.5), fgTurn(r.x - L.lean * r.y, rough)); vec3 h = p + r * t, c = vec3(0.0);
-  if (o < 0.999) c = fgWallAt(vec3(max(h.x, 0.8), h.yz), 0.4, L) * mix(1.30, 0.62, fgStep(-0.2, 0.9, r.x)); if (o > 0.001) c = mix(c, fgSky(dot(n.yz, p.yz) < 0.0 ? normalize(vec3(min(r.x, -0.15), r.yz)) : r, rough * 7.0), o); c = c * F + 0.18 * fgMatt(p, n, L, 1.0, 1.0);   // (a wide gloss sees more than the dark fan where the mirrored ray meets it, and brushed metal scatters some light)
-  float nl = dot(n, L.sun); if (nl > 0.0 && L.sunCol.x > 0.0) { vec3 q = normalize(L.sun - d); c += min(fgD(max(dot(n, q), 0.0), rough) * fgV(max(-dot(n, d), 0.02), nl, rough), 40.0) * f0 * L.sunCol * nl * fgLipOut(p, n, L.sun, L.lean, 0.03, fgStep(0.0, -0.04, L.sun.x - L.lean * L.sun.y)); } return c * fgSeams(p, st, dot(n.yz, p.yz) > 0.0, px);
+  if (o < 0.999) c = fgWallAt(vec3(max(h.x, 0.8), h.yz), 0.4, L) * mix(1.30, 0.62, fgStep(-0.2, 0.9, r.x)); if (o > 0.001) c = mix(c, fgSky(dot(n.yz, p.yz) < 0.0 ? normalize(vec3(min(r.x, -0.15), r.yz)) : r, rough * 7.0) * mix(1.0, 0.12 + 0.88 * min(2.0 * L.sunCol.x, 1.0), fgStep(0.75, 0.97, dot(r, L.sun))), o);
+  c = c * F + 0.18 * fgMatt(p, n, L, 1.0, 1.0);   // (a wide gloss sees more than the dark fan where the mirrored ray meets it, and brushed metal scatters some light; what hides the sun from the lip hides the glare round it too: against the sun behind the body the last pixel of the lip was a row of yellow blocks)
+  float nl = dot(n, L.sun); if (nl > 0.0 && L.sunCol.x > 0.0) { vec3 q = normalize(L.sun - d); c += min(fgD(max(dot(n, q), 0.0), rough) * fgV(max(-dot(n, d), 0.02), nl, rough), 40.0) * f0 * L.sunCol * nl * fgLipOut(p, n, L.sun, L.lean, 0.03, fgStep(0.0, -0.04, L.sun.x - L.lean * L.sun.y)) * fgStep(0.0, clamp(px * 9.0, 0.02, 0.4), -dot(n, d)); } return c * fgSeams(p, st, dot(n.yz, p.yz) > 0.0, px);
 }
 `;

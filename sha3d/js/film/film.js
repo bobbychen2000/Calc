@@ -19,6 +19,8 @@ import { TYPES } from '../aircraft/types.js';
 import { inlet77w } from '../aircraft/stretch.js';
 import * as FIT from '../aircraft/fit.js';
 import { noseGearX } from '../live/gate_system.js';
+import { ride } from '../aircraft/ride.js';
+import { motionOf } from '../aircraft/rig.js';
 import { FilmPost } from './post.js';
 import { openFilm, heroOf, runwayPoint, poser, seedOf } from '../../tools/film/cam.mjs';
 
@@ -50,8 +52,9 @@ export async function start(list, opts = {}) {
   const E = {}; for (const e of host.events(day0 - 1, day1 - 1)) { const q = E[e.mv] ||= {}; q[e.kind] = e.t; if (e.kind === 'takeoff') q.liftoff = e.data.liftoff; }
   const P = heroOf(host.plan.movements, { airline: 'CES', icao: 'B77W', arrival: '14', departure: '16', ...((list.film && list.film.hero) || {}) }, (id, k) => (E[id] ? E[id][k] : null), (t) => new Date(t + 8 * 3600e3).toISOString().slice(11, 13)); if (!P) throw new Error('no such aircraft on this day');
   const A = E[P.arr.id], D = E[P.dep.id], events = { touchdown: A.touchdown, onblock: A.onblock, dock: A.dock, docked: A.docked, undock: D.undock, pushstart: D.pushstart, pushend: D.pushend, takeoff: D.takeoff, liftoff: D.liftoff }, id = P.arr.af;
-  const PO = poser({ GEO, TYPES, FIT, noseGearX }), memo = new Map(), stateRow = (t) => { let a = memo.get(t); if (a === undefined) { const s = host.stateAt(t); a = (s && s.aircraft.find(x => x.id === id || x.af === id)) || null; if (memo.size > 400) memo.clear(); memo.set(t, a); } return a; };
-  const ctx = { events, pose: (t) => { const a = stateRow(t); return a && PO.poseOf(a); }, rwy: (n) => runwayPoint(GEO, n), stand: (n) => S.data.stands.stands.find(s => String(s.name) === String(n)) || null, groundY: GEO.GROUND_Y, dims: PO.dimsOf(stateRow(events.touchdown)), aspect: O.W / O.H };
+  const heroAc = () => { const r = TR.aircraft().get(id); return r && r.ac; }, liftAt = (a, t) => { const g = (heroAc() || {})._rigG; if (!g || !a.mv || !host.sim) return 0; const moves = a.phase !== 'gate' && a.phase !== 'parked'; return motionOf(host.sim.record(a.mv), moves ? host.sim.trajs(a.mv) : null, a, t, g).lift; };   // (how far the body stands above the track on its legs, for points bolted to it)
+  const PO = poser({ GEO, TYPES, FIT, noseGearX, lift: liftAt }), memo = new Map(), stateRow = (t) => { let a = memo.get(t); if (a === undefined) { const s = host.stateAt(t); a = (s && s.aircraft.find(x => x.id === id || x.af === id)) || null; if (a && a.mv && host.sim && a.phase !== 'gate' && a.phase !== 'parked') ride(a, host.sim.trajs(a.mv), t, PO.typeOf(a).T); if (memo.size > 400) memo.clear(); memo.set(t, a); } return a; };
+  const ctx = { events, pose: (t) => { const a = stateRow(t); return a && PO.poseOf(a, t); }, rwy: (n) => runwayPoint(GEO, n), stand: (n) => S.data.stands.stands.find(s => String(s.name) === String(n)) || null, groundY: GEO.GROUND_Y, dims: PO.dimsOf(stateRow(events.touchdown)), aspect: O.W / O.H };
   const film = openFilm(list, ctx, fps);
 
   // ---------------------------------------------------------------- sun and sky: a function of the simulated time (the app refreshes them when it has time)
@@ -82,7 +85,7 @@ export async function start(list, opts = {}) {
   const jitter = (i) => (O.n === 1 ? null : COLS[O.n] ? [(COLS[O.n][i] + 0.5) / O.n - 0.5, (i + 0.5) / O.n - 0.5] : [((0.5 + (i + 1) * 0.7548776662466927) % 1) - 0.5, ((0.5 + (i + 1) * 0.5698402909980532) % 1) - 0.5]), sub = (i) => O.shutter * (i + 0.5) / O.n, n0 = O.n;
   const camOf = (C, j, keep = false) => ({ keepShadows: keep, pos: C.pos, dir: C.dir, up: C.up, fov: C.fov, near: C.near, split: C.split, far: C.far, shadowFocus: C.shadowFocus, jitter: j, seed: j ? (j[0] + 0.5) : 0 });
   async function enter(sid) {
-    now = film.find(f => f.shot.id === sid); if (!now) throw new Error('no shot ' + sid); O.n = (n0 > 1 && now.shot.render && now.shot.render.n) || n0; F.opts = { ...(F.opts0 ||= F.opts), ...((now.shot.render || {}).post || {}), ...(O.post || {}) }; const t = Math.max(day0, now.S.sim(-1 / fps) - PRE_MS), cam = camOf(now.S.camera(0), null); skyAt = null;
+    now = film.find(f => f.shot.id === sid); if (!now) throw new Error('no shot ' + sid); now.bolted = now.shot.cam.keys.some(k => k.pos.body || k.aim.body); O.n = (n0 > 1 && now.shot.render && now.shot.render.n) || n0; F.opts = { ...(F.opts0 ||= F.opts), ...((now.shot.render || {}).post || {}), ...(O.post || {}) }; const t = Math.max(day0, now.S.sim(-1 / fps) - PRE_MS), cam = camOf(now.S.camera(0), null); skyAt = null;
     if (clock.tA <= t && t - clock.tA <= 130000) { setT(Math.min(day1 - 5000, t + 600000)); await settle(cam); }   // (always a jump, never "played on from the last shot")
     setT(t); const p0 = real.now(), n = await settle(cam); F.frame = null; R.prev = null; return { id: sid, t, steps: n, ms: Math.round(real.now() - p0), aircraft: TR.aircraft().size };
   }
@@ -101,7 +104,7 @@ export async function start(list, opts = {}) {
   const jets = new Float32Array(32), JET = { gate: 0, parked: 0, pushback: 0.12, taxi: 0.35, holding: 0.3, lineup: 0.35, takeoff: 1, departure: 0.9, final: 0.45, approach: 0.45, landing: 0.6 };
   function heat(t, C, L, film) {
     const q = ctx.pose(t), a = stateRow(t), T = a && PO.typeOf(a).T; let n = 0; if (q) { const h = GEO.hdgVec(q.hdg), c = Math.cos(q.pitch), s = Math.sin(q.pitch); q.f = [h[0] * c, s, h[1] * c]; q.u = [-h[0] * s, c, -h[1] * s]; q.r = [-h[1], 0, h[0]]; } const P = q, k = a ? (JET[a.phase] ?? 0.35) : 0;
-    if (P && k > 0 && T.eng) for (const E of T.eng) for (const sg of [-1, 1]) { const W = T.wing, at = inlet77w(T), x = T.xMain - (at !== null ? at + 6.7 : W.rootLE + Math.tan(W.sweep * DEG) * (E.z - T.R * 0.8) - E.fwd + E.len + 0.8), y = at !== null ? 2.70 : T.Hc - (W.y + 0) * T.R - 0.55 * E.r, z = E.z * sg; if (n >= 4) break; for (let i = 0; i < 3; i++) { jets[8 * n + i] = P.o[i] + P.f[i] * x + P.u[i] * y + P.r[i] * z; jets[8 * n + 4 + i] = -P.f[i]; } jets[8 * n + 3] = 0.62 * E.r; jets[8 * n + 7] = k; n++; }
+    if (P && k > 0 && T.eng) for (const E of T.eng) for (const sg of [-1, 1]) { const W = T.wing, at = inlet77w(T), x = T.xMain - (at !== null ? at + 6.7 : W.rootLE + Math.tan(W.sweep * DEG) * (E.z - T.R * 0.8) - E.fwd + E.len + 0.8), y = at !== null ? 2.70 : T.Hc - (W.y + 0) * T.R - 0.55 * E.r, z = E.z * sg; if (n >= 4) break; for (let i = 0; i < 3; i++) { jets[8 * n + i] = P.o[i] + (i === 1 ? P.lift : 0) + P.f[i] * x + P.u[i] * y + P.r[i] * z; jets[8 * n + 4 + i] = -P.f[i]; } jets[8 * n + 3] = 0.62 * E.r; jets[8 * n + 7] = k; n++; }
     const g = 14e-6 + 26e-6 * sstep(0, 35, L.el); if (n && k < 0.2) n = 0; return n || g * 1.5 / Math.tan(C.fov / 2) * O.H / 2 > 0.25 ? { ground: [g, 0.7 / clamp(C.focus || 500, 60, 1500), 0, 0], groundY: GEO.GROUND_Y, t: film, jets, n } : null;   // (nothing to see through a short lens)
   }
   let at = null, shadowAt = null;   // (shadowAt: where the hero was when the shadow maps were drawn; while it stands or creeps the sub-frames of a frame share them)
@@ -109,7 +112,7 @@ export async function start(list, opts = {}) {
   async function frame(k) {
     if (gl.isContextLost()) throw new Error('the graphics context is lost'); if (at === null || at.shot !== now || at.k !== k - 1) await sample(k - 1, O.n - 1, true); for (let i = 0; i < O.n; i++) await sample(k, i); at = { shot: now, k };
     const r = TR.aircraft().get(id), a = r && r.a, ac = r && r.ac, q = ctx.pose(row.t), C = row.C, x = (v, n = 3) => +(+v).toFixed(n), w = (v) => v.map(c => x(c));
-    if (ac && q) { const e = Math.hypot(ac.pos[0] - q.o[0], ac.pos[1] - q.o[1], ac.pos[2] - q.o[2]) + 40 * Math.abs(ac.pitch - q.pitch); if (e > 0.05) console.warn(`[film] the aircraft on the screen is ${e.toFixed(2)} m off the pose the camera uses`); }
+    if (ac && q) { const e = Math.hypot(ac.pos[0] - q.o[0], ac.pos[1] - q.o[1], ac.pos[2] - q.o[2]) + 40 * Math.abs(ac.pitch - q.pitch); if (e > 0.05) console.warn(`[film] the aircraft on the screen is ${e.toFixed(2)} m off the pose the camera uses`); const l = ac._rigG && ac.rigOn && now.bolted ? Math.abs((ac.lift || 0) - q.lift) : 0; if (l > 0.02) console.warn(`[film] the body on the screen stands ${l.toFixed(2)} m off the height the camera uses`); }
     return { film: now.frame0 + k, shot: now.shot.id, frame: k, t: x(k / fps, 4), sim: x(row.t, 1), local: new Date(row.t + 288e5).toISOString().slice(11, 23), rate: x(row.rate), hero: a && q ? { main: w(q.o), hdg: x(a.hdg, 2), pitch: x(q.pitch / DEG, 2), gs: x(a.gs, 2), gear: x(a.gear), flaps: x(a.flaps), spoilers: x(a.spoilers), phase: a.phase } : null,
       cam: { pos: w(C.pos), aim: w(C.aim), dist: x(C.aimDist, 1), fov: x(C.fov / DEG, 2), roll: x(C.roll / DEG, 2), focus: x(C.focus, 1), blur: x(C.blur, 2) }, sun: x(row.L.el, 2), fog: +R.env.fog[0].toPrecision(3), cloud: x(R.env.cloud[0], 2), exposure: x(F.frame.exposure, 4) };
   }

@@ -26,6 +26,7 @@ import { liveryTextureFor } from '../aircraft/liveries.js';
 import { rotAxisAbout } from '../aircraft/fleet.js';
 import { TYPES } from '../aircraft/types.js';
 import { RIG, motionOf } from '../aircraft/rig.js';
+import { ride } from '../aircraft/ride.js';
 import { aircraftLightStates } from '../env/aircraft_lights.js';
 import { hdgVec, GROUND_Y, llToWorld } from '../geo.js';
 import { m4 } from '../math.js';
@@ -110,7 +111,7 @@ class TrafficAircraft extends LiveAircraft {
     let rig = 0; if (S.draw === 'real') rig = this.rigStep(S.d); else this.rigOn = this.rotorOn = false;   // (moving parts: js/live/aircraft.js rigStep)
     const W = this.matrix(), down = this.gear > 0.999, near = S.d <= VIEW.gearM, up = !(this.gear > 0.001), key = `${S.draw}|${down ? 1 : up ? 0 : 2}|${near}|${S.shadow ? nMaps : 0}|${S.tip}|${S.gear}|${this.rigOn ? 1 : 0}${this.rotorOn ? 1 : 0}`;
     if (this._k === key && this._kM === W && this._kL === this.liv && this._kI === this._items && S.draw !== 'proc') {   // (nothing has moved; the cabin, the lamps and the selection are uniforms of the detailed model)
-      if (S.draw === 'real') { const O = this.lightsOn, q = this.cabin + 10 * this.selected + (O.landing || O.taxi ? 100 : 0) + 1000 * rig; if (q !== this._kU) { this._kU = q; this.realUniforms(this._U); } }
+      if (S.draw === 'real') { const O = this.lightsOn, q = this.cabin + 10 * this.selected + (O.landing || O.taxi ? 100 : 0) + (O.logo ? 0.37 : 0) + 1000 * rig; if (q !== this._kU) { this._kU = q; this.realUniforms(this._U); } }
       return this._list;
     }
     let L; const cast = S.shadow;
@@ -308,7 +309,7 @@ function createTraffic(app, B) {
     tr.pushEndT = tr.phase === 'holding' && tr.cat === 'dep' ? (timesOf(a.mv) || {}).pushEnd ?? null : null;
     return tr;
   }
-  const pitchOf = (ac, a) => Math.min(a.pitch * DEG, tailCap(ac.T, a.y - GROUND_Y));
+  const pitchOf = (ac, a) => (a.pitchLof !== undefined ? a.pitch * DEG : Math.min(a.pitch * DEG, tailCap(ac.T, a.y - GROUND_Y)));   // (a take-off: js/aircraft/ride.js, its attitude spares the tail)
   function place(r, a) {
     const ac = r.ac, h = hdgVec(a.hdg), k = ac.T.xMain - r.ng;
     ac.pos = [a.x - h[0] * k, a.y, a.z - h[1] * k]; ac.fwd = [h[0], 0, h[1]]; ac.pitch = pitchOf(ac, a); ac.roll = a.roll * DEG;
@@ -324,7 +325,7 @@ function createTraffic(app, B) {
   function sync(st, jump) {
     const seen = new Set();
     for (const a of st.aircraft) {
-      seen.add(a.id); let r = V.ac.get(a.id);
+      seen.add(a.id); let r = V.ac.get(a.id); if (!PARKED.has(a.phase) && host.sim && a.mv) ride(a, host.sim.trajs(a.mv), st.t, r && r.ac ? r.ac.T : TYPES[drawnType(a, host.movement(a.mv)).t]);   // (the drawn rotation and push-back)
       if (!r) { r = { id: a.id, ac: null, a }; V.ac.set(a.id, r); V.queue.push(r); }
       const still = r.ac && PARKED.has(a.phase) && r.a.phase === a.phase && r.a.x === a.x && r.a.z === a.z && r.mv === a.mv;
       r.a = a; r.mv = a.mv; if (still && !jump) continue; trackFor(a);   // (a parked aircraft: nothing about it changes)
@@ -407,7 +408,7 @@ function createTraffic(app, B) {
       const d = 0.2 + 9 * Math.min(1, e * 3), l = 34 * Math.max(0, e - 0.2) / 0.8; const x = a.x + h[0] * d + side[0] * l, z = a.z + h[1] * d + side[1] * l;
       const w = u > 0 ? Math.min(1, u * 2.5) : 0, f = [h[0] * (1 - w) + side[0] * w, h[1] * (1 - w) + side[1] * w], n = Math.hypot(f[0], f[1]) || 1;
       if (!tug) tug = tugMesh(); const M = m4.basis([f[0] / n, 0, f[1] / n], [0, 1, 0], [x, GROUND_Y, z]);
-      out.push({ mesh: tug, prog: 'obj', model: M, bbox: [x - 9, GROUND_Y, z - 9, x + 9, GROUND_Y + 2, z + 9], castShadow: r.d < app.quality.shadowDist, uniforms: { uEmissiveBoost: 1 } });
+      out.push({ mesh: tug, tug: true, prog: 'obj', model: M, bbox: [x - 9, GROUND_Y, z - 9, x + 9, GROUND_Y + 2, z + 9], castShadow: r.d < app.quality.shadowDist, uniforms: { uEmissiveBoost: 1 } });
     }
     return out;
   }
@@ -569,7 +570,7 @@ function createTraffic(app, B) {
     },
     /** drawn and settled: nothing to prepare, to create or to load for the view */
     settled: () => !V.force && !away() && !V.preparing && !V.stage && !V.envDue && !V.queue.length && ![...V.ac.values()].some(r => r.ac && (r.ac.pending() || (r.ac.wantReal && r.ac.model && r.ac.liveryPending && (r.ac.liveryPending() || r.ac.liverySharpPending())))),
-    pitchOf, state: () => V.state, aircraft: () => V.ac, attach: () => V.attach, frameMs: () => { const m = V.ms; const o = { mean: m.n ? m.sync / m.n : null, max: m.max, n: m.n }; V.ms = { sync: 0, n: 0, max: 0 }; return o; },
+    pitchOf, drawn: (a, t) => ride(a, host.sim.trajs(a.mv), t, TYPES[drawnType(a, host.movement(a.mv)).t]), state: () => V.state, aircraft: () => V.ac, attach: () => V.attach, frameMs: () => { const m = V.ms; const o = { mean: m.n ? m.sync / m.n : null, max: m.max, n: m.n }; V.ms = { sync: 0, n: 0, max: 0 }; return o; },
     info: () => ({ on: true, day: V.day, t: clock.now(), mode: clock.mode, speed: clock.speed, aircraft: V.ac.size, queue: V.queue.length, real: V.nReal || 0, cap, jumps: V.jumps, preparing: !!V.preparing, error: V.err, firstDrawMs: V.firstDraw, firstAllMs: V.firstAll, host: host.info(), gate: { attached: gs.info().attached, counts: gs.info().counts, check: V.attach && V.attach.check }, identity: api.identity }),
   };
   function seek(t) { V.err = null; clock.setT(t); }

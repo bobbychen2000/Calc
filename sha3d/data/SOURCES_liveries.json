@@ -4,7 +4,7 @@
  "textures": {
   "licence": "GPL-2.0",
   "why": "derivative works of the FlightGear aircraft models below: the shape of each texture and its surface detail (panel lines, doors, shading) come from the model it is painted for; the colours, letters and emblems on top are drawn by us (tools/liveries/brands/<CODE>.py)",
-  "files": 186,
+  "files": 201,
   "airlines": 25
  },
  "trademarks": "Airline names, logos and liveries are trademarks of their owners. They are drawn again here for a non-commercial depiction; no airline and no owner of a mark takes part in this project or endorses it.",
@@ -124,6 +124,20 @@
    "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
    "licence": "GPL-2.0-or-later",
    "file": "../sfo3d/data/models/b788.sfom",
+   "worn_by": [
+    "ANA",
+    "CHH",
+    "CSH",
+    "DKH",
+    "JAL"
+   ]
+  },
+  "b788-r2": {
+   "name": "Boeing 787-8",
+   "source": "FlightAirMap-3dmodels (FlightGear-derived), b788/glTF2/B788.glb",
+   "repository": "https://github.com/Ysurac/FlightAirMap-3dmodels",
+   "licence": "GPL-2.0-or-later",
+   "file": "data/models/b788-r2.sfom",
    "worn_by": [
     "ANA",
     "CHH",

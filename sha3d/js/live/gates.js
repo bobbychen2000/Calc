@@ -27,6 +27,8 @@ import { LiveAircraft } from './aircraft.js';
 import { MODEL_SOURCES } from './models.js';
 import { liveryForAirline } from './lookup.js';
 import { aircraftLightStates } from '../env/aircraft_lights.js';
+import { FlashClock, flash } from '../world/gse_flash.js';
+const FLASHES = new FlashClock();   // (the amber light of a moving bridge, on the engine's clock: simulated time while traffic runs)
 
 const I4 = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 // wall top of the terminal outlines above the apron (the VDGS facade-mount test only, gate_system.js wallTop): T1 the
@@ -278,15 +280,15 @@ registerExtension({
     // legend line (P2f: always, as a keyed line of the UI shell's Observed / Inferred legend; was only with ?legend=1)
     if (app.ui.addLegendLine) app.ui.addLegendLine('gates', legendHtml(state.info));
   },
-  // light sprites: cab floodlights at night (photocell: the scene's night factor; inf), beacons flash while a bridge moves;
+  // light sprites: cab floodlights at night (photocell: the scene's night factor; inf), beacons flash while a bridge moves, in simulated time (js/world/gse_flash.js);
   // (fix round 2, N1) the floodlight-mast lamps capped in projected size and faded near the camera (mastSprite)
   lights: (t, app) => {
     const sys = state.sys; if (!sys || !sys.sprites) return [];
-    const night = ((app.R.extraCommon && app.R.extraCommon.uNight) || 0) > 0.5; const S = [];
+    const night = ((app.R.extraCommon && app.R.extraCommon.uNight) || 0) > 0.5; const S = []; FLASHES.tick(sys.now(), performance.now(), window.SHA_FILM); const lamp = 40 + 400 * flash(FLASHES.x, FLASHES.e);
     const C = app.R.curCam; const fs = C && C.pos && app.R.H ? 2 * Math.tan(C.fov / 2) / app.R.H : 0;
     for (const s of sys.sprites) {
       if (s.night) { if (night) { if (s.mast && fs) { const m = mastSprite(s, C.pos, fs); if (m) S.push(m); } else S.push(s); } }
-      else if (s.beacon) { if (s.moving) { const k = Math.pow(Math.max(0, Math.sin(t * 6.3)), 6); S.push({ ...s, i: 40 + 400 * k }); } } else S.push(s);
+      else if (s.beacon) { if (s.moving) S.push({ ...s, i: lamp }); } else S.push(s);
     }
     return S;
   },
