@@ -174,6 +174,8 @@ The repair of the ripples (section 5), the same way, two to five pieces of six f
 terminal's shadow). Surfaces turned away from the sun ask no map any more, which pays for most of it. Occlusion with its larger filter takes 3 % of the time. In the app (1280 x 720, a stand with parked aircraft, processor time per frame):
 low 0.71 -> 0.66 s, medium 1.22 -> 1.34 s, high 2.23 -> 2.41 s (three runs before, one after; one tier differs by up to 20 % from run to run, so only the high tier says something: about +8 %).
 
+The second map and the third group of samples on top of that, two pieces of six frames each, in turn: b05_push 15.5 -> 16.1 s (+4 %), c03_fan 15.3 -> 15.6 s (+2 %). App, high tier, the same view: 1.83 -> 1.83 s.
+
 **App.** Least time per frame at 1280 x 720 in the same software driver, other jobs running, so differences under about 30 % mean little (before -> after): low tier 0.84 -> 0.56 s (tower), 0.92 -> 0.84 s (T2),
 1.14 -> 1.33 s (overview); high tier 1.86 -> 1.76 s (tower), 2.26 -> 3.07 s (T2: soft shadows and occlusion). Drawing the sky anew, which happens each time the sun has moved by `SKY_STEP`: 1.0-1.6 s -> 0.005-0.035 s.
 Download: `js/atmosphere.js`, 16 kB (6 kB packed); no picture, no request.

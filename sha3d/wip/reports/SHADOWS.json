@@ -1,0 +1,102 @@
+{
+ "summary": "The medium fault is repaired: the tow tractor in b05_push no longer has speckles or grain, and nothing crawls on it in frames 45 to 48. The low-weight smudge on the nose is gone too. Both were proved at 1920x1080 with 4 sub-frames, and the repair is in the shared work copy (js/shaders/common.js, js/renderer.js, docs/phase5/light.md).\n\nThe critic's one-line change alone was not enough: a clear grain stayed on the tractor's cab panel. The deeper cause was that the terminal hid the tractor's own ladder and mirror from the shadow map. These now throw proper soft shadows on the tractor, and the shadows on the lower fuselage in b06_engine are cleaner as well.\n\nI also checked the shadows against a slow reference that follows 64 rays per pixel to the sun's disc. Distance to the reference in grey levels, before and after:\n- **Tractor:** 9.0 -> 1.6\n- **Nose:** 4.6 -> 2.8\n- **Wing root in b06_engine:** 3.2 -> 1.5\n- **Fuselage in b05_push:** 1.6 -> 1.8\n- **Apron in b04_hours:** 1.0 -> 1.0\n- **Pylon in d02_gear:** 0.8 -> 1.2, slightly worse\n\nThe reference and the wider set of pictures made me drop several of my own versions: one lost real light, another drew threads of light into full shadow.\n\nIn the other compared shots (a03, b03, b04, b07, b08, c03, c05, c08, d02) at most 0.05 % of the pixels changed visibly, 0.08 % in one b04 still.\n\n**What is left, all of low weight:**\n- A very faint stipple below the windshield in b05_push at 0.5 s, visible only enlarged. I tested one likely cause and it was not the reason.\n- The faint strip of light on the pylon in d02_gear is weaker than it should be.\n- Shadows of very thin rails are still slightly stepped.\n- The wheels still have hardly any dark foot on the runway. That needs gear positions from js/live/app.js.\n- The broken line on the engine lip, the blocks at the engine lip in b07_sunwheels and the pale rectangle over the rear door in b08_fin are real. They belong to other teams, and I did not touch them.\n\nOne merge needs care: the flight-deck shader must be changed as listed under needed_elsewhere. That list replaces the three replacements of the first report.",
+ "cause": "There were two causes, found by leaving out one part after the other in b05_push and by comparing with traced rays.\n\n1. **The short cut the critic named.** The loop for far things gave up after four dark samples at the edge of the sun and returned \"full shadow\". Whether it hit the lit part changed from pixel to pixel. Taking it out made the dots fewer but left a grain.\n\n2. **The terminal hid the near things from the shadow map.** A shadow map knows only the thing nearest to the sun. With the sun 2 degrees up that is the terminal roof, so the ladder, mirror and engine behind it were missing from the map. Along the edge of the terminal's shadow every pixel then guessed whether something near stood in the way. The smudge on the nose had the same cause.\n\n**Repair:**\n- In a film, the fine map round the subject now ends 40 to 100 m towards the sun; what lies beyond is asked in the second map.\n- Near things, far things and buildings are each sampled at their own edge width. A point of the sun counts only if none of them hides it.\n- Near and far groups overlap by a quarter, so that no light slips through between them.\n- Far things count only if they are far enough away for their place on the sun's disc. Otherwise flat ground below a low sun would have thrown shadows.\n- All samples are always taken.",
+ "pictures": [
+  {
+   "path": "/home/user/calc-next/sha3d/out/film/ripples/round2/tractor_and_nose.png",
+   "shows": "Before and after: the tractor at normal size (b05_push 2.0 s) and the nose enlarged (b05_push 0.5 s)"
+  },
+  {
+   "path": "/home/user/calc-next/sha3d/out/film/ripples/round2/tractor_four_frames.png",
+   "shows": "b05_push frames 45 to 48, before (left) and after (right), enlarged: speckles that change from frame to frame, now clean and steady"
+  },
+  {
+   "path": "/home/user/calc-next/sha3d/out/film/ripples/round2/against_traced_rays.png",
+   "shows": "Before, after and traced rays side by side: tractor, nose, apron in b04_hours, pylon in d02_gear"
+  },
+  {
+   "path": "/home/user/calc-next/sha3d/out/film/ripples/round2/after",
+   "shows": "37 full stills at 1920x1080 with 4 sub-frames, after, from 17 shots"
+  },
+  {
+   "path": "/home/user/calc-next/sha3d/out/film/ripples/round2/before",
+   "shows": "The same stills before (state of round one), where one existed (29)"
+  },
+  {
+   "path": "/home/user/calc-next/sha3d/out/film/ripples/round2/app_high_evening_day_night.png",
+   "shows": "App, high tier, stand 233: last sun before and after, and day and night after. The bridge now gets its share of the last sun"
+  }
+ ],
+ "files": [
+  "/home/user/calc-next/sha3d/js/shaders/common.js (softShadow: three groups of things, all samples taken, second map for buildings, new uniform uShadowCut)",
+  "/home/user/calc-next/sha3d/js/renderer.js (computeCascades, farThings and cascadeAt: map 0 ends at a plane towards the sun in films; uShadowCut and the search width for buildings)",
+  "/home/user/calc-next/sha3d/docs/phase5/light.md (sections 5, 10 and 11)",
+  "/home/user/calc-next/sha3d/out/film/ripples/round2/flightdeck_pair.txt (ignored by git: the old and new texts for the flight-deck shader)"
+ ],
+ "checks": [
+  {
+   "name": "node tools/aircraft/check_glsl.mjs",
+   "result": "All ok. The aircraft, rotor and smoke shaders also compile with SOFT_SUN"
+  },
+  {
+   "name": "node tools/film/test_film.mjs",
+   "result": "All passed"
+  },
+  {
+   "name": "node tools/light/fit_sky.mjs --check",
+   "result": "Exit 0"
+  },
+  {
+   "name": "Ground, object, sky, water, sign and occlusion shaders with glslangValidator",
+   "result": "All compile, with and without SOFT_SUN"
+  },
+  {
+   "name": "Fine noise on plain paint, b05_push frame 48, before and after",
+   "result": "Cab panel, shaded part 5.4 -> 1.2; white body 4.3 -> 1.7; nose (frame 12) 2.9 -> 2.2 grey levels"
+  },
+  {
+   "name": "Film stills compared with round one",
+   "result": "29 pairs. Only b05_push and b06_engine changed visibly, as intended (0.8 to 2.8 % of pixels). In all others at most 0.08 % of pixels differ by more than 4 grey levels"
+  },
+  {
+   "name": "Frames in a row",
+   "result": "b05_push 45-48 looked at enlarged: steady. b08_fin 26-28 equal to round one, which the critic had judged steady. b05_push 28-30: only frame 29 looked at by eye"
+  },
+  {
+   "name": "Eight stills without an earlier picture (a08, b04 at 0.5 and 3 s, c04, c12, c13, d01, d03)",
+   "result": "Seven looked at in the final version at half size: no fault seen. c13 was looked at only in the version before"
+  },
+  {
+   "name": "App, low and medium tiers",
+   "result": "Low identical to the last bit in both views. Medium: 6 pixels differ in the stand view; in the T2 view the differences are cars on the roads, checked on a map of the differences"
+  },
+  {
+   "name": "App, high tier, by day, last sun and night",
+   "result": "Day and night practically equal to round one. In the last sun the bridge is lit more, no grain seen"
+  },
+  {
+   "name": "Shared tree against the drawn copy",
+   "result": "js/ is identical to the frozen copy that all final pictures come from"
+  }
+ ],
+ "cost": "Processor time per film frame, 1920x1080, 4 sub-frames, two pieces of six frames each, drawn in turn with round one:\n- b05_push: 15.5 -> 16.1 s (+4 %)\n- c03_fan: 15.3 -> 15.6 s (+2 %)\n\nApp, high tier, stand view at 1280x720: 1.83 -> 1.83 s a frame. Low and medium do not compile this code. No download is added.",
+ "needed_elsewhere": [
+  "MERGE: js/shaders/common.js and js/renderer.js must be taken over together, because the new uniform uShadowCut is set in one and read in the other. /home/user/Calc had the round-one versions of both when I compared them at the start. docs/phase5/light.md already differed there, so merge it by hand.",
+  "FLIGHT DECK (js/shaders/flightdeck.js, so far only in /home/user/calc-ck), 1 of 2, in DECK_VS. This replaces the three replacements of the first report. The exact old and new texts are also in /home/user/calc-next/sha3d/out/film/ripples/round2/flightdeck_pair.txt. Both changes compile together with the final common.js and gl.js, with and without SOFT_SUN; they have not been drawn.\nOLD:\nuniform sampler2DShadow uShadow0; uniform sampler2DShadow uShadow1; uniform mat4 uShadowMat0; uniform mat4 uShadowMat1;\nfloat sunAtPoint(vec3 p){ vec3 a = (uShadowMat0 * vec4(p, 1.0)).xyz * 0.5 + 0.5, b = (uShadowMat1 * vec4(p, 1.0)).xyz * 0.5 + 0.5; a.z -= 1e-4; b.z -= 2e-4;\n  return all(greaterThan(a.xy, vec2(0.002))) && all(lessThan(a.xy, vec2(0.998))) ? textureLod(uShadow0, a, 0.0) : all(greaterThan(b.xy, vec2(0.002))) && all(lessThan(b.xy, vec2(0.998))) ? textureLod(uShadow1, b, 0.0) : 1.0; }\nNEW:\nuniform sampler2DArrayShadow uShadowMap; uniform mat4 uShadowMat0; uniform mat4 uShadowMat1; uniform float uShadowCut;\nfloat sunAtPoint(vec3 p){ vec3 a = (uShadowMat0 * vec4(p, 1.0)).xyz * 0.5 + 0.5, b = (uShadowMat1 * vec4(p, 1.0)).xyz * 0.5 + 0.5; a.z -= 1e-4; b.z -= 2e-4;\n  // (in a film with soft shadows map 0 ends towards the sun at a plane; what stands beyond it, a terminal, is in map 1: js/shaders/common.js uShadowCut)\n  if (all(greaterThan(a, vec3(0.002, 0.002, 0.0))) && all(lessThan(a.xy, vec2(0.998)))) return texture(uShadowMap, vec4(a.xy, 0.0, a.z)) * (uShadowCut > 0.0 ? texture(uShadowMap, vec4(b.xy, 1.0, uShadowCut)) : 1.0);\n  return all(greaterThan(b.xy, vec2(0.002))) && all(lessThan(b.xy, vec2(0.998))) ? texture(uShadowMap, vec4(b.xy, 1.0, b.z)) : 1.0; }",
+  "FLIGHT DECK, 2 of 2, in DECK_FS, function deckShadow.\nOLD:\n  float r = 1.5 / uShadowRes, s; if (d < uShadowSplits.x) { s = sampleCascade(uShadow0, uShadowMat0, p + N * uShadowTexel.x * 1.5, r, (0.04 + uShadowTexel.x) / uShadowRange.x, uShadowTexel.x, uShadowRange.x); if (s >= 0.0) return s; }\n  if (d < uShadowSplits.y) { s = sampleCascade(uShadow1, uShadowMat1, p + N * uShadowTexel.y * 1.5, r, (0.04 + uShadowTexel.y) / uShadowRange.y, uShadowTexel.y, uShadowRange.y); if (s >= 0.0) return s; }\nNEW:\n#ifndef SOFT_SUN              // (the soft shadows of the high tiers ask with 3 cm and one texel anyway)\n  float r = 1.5 / uShadowRes, s; if (d < uShadowSplits.x) { s = sampleCascade(0.0, uShadowMat0, p + N * uShadowTexel.x * 1.5, r, (0.04 + uShadowTexel.x) / uShadowRange.x); if (s >= 0.0) return s; }\n  if (d < uShadowSplits.y) { s = sampleCascade(1.0, uShadowMat1, p + N * uShadowTexel.y * 1.5, r, (0.04 + uShadowTexel.y) / uShadowRange.y); if (s >= 0.0) return s; }\n#endif",
+  "ANY OTHER SHADER that reads the shadow maps itself: in films map 0 no longer holds the terminals. Use getShadow, or multiply by the question to map 1 as in the pair above.",
+  "AIRCRAFT MODEL team: the broken bright line along the lower engine lip (c03_fan, b05_push, b06_engine) is the same before and after both rounds. It looks like lip ring and cowl touching or crossing.",
+  "PAINT team: in b08_fin at 0.4 s a pale rectangle lies over the rear door outline and breaks it (x 1390-1500, y 995-1020). Confirmed enlarged.",
+  "FILM team, optional and not tested: more sub-frames (render.n 8) for b07_sunwheels, for the small yellow blocks at the engine lip.",
+  "WHEELS, optional: a dark foot under the tyres needs the gear positions in the list that R.grounded in js/live/app.js hands to the renderer. js/shaders/occlusion.js could then work them out like fuselage, wings and engines."
+ ],
+ "not_checked": [
+  "The whole film in motion: only single stills and up to four frames in a row were drawn.",
+  "18 of the 35 shots were not drawn with the final version: a01, a02, a04, a05, a06, a07, a09, b01, b02, c01, c02, c06, c07, c09, c10, c11, d04, d05.",
+  "Shots by day in which the split of the map switches on or off in the middle (a04_over, a05_flare, a08_brakes): I did not draw the frames round the switch. In b03_bridge the split and the single map look the same.",
+  "Whether the changed flight-deck shader looks right: it was only compiled.",
+  "The pale patches on the tail cone (b08_fin), and whether render.n 8 helps b07_sunwheels.",
+  "The app in the last sun was seen in two views only (T2 and stand 233), on the high tier. In the app one map still holds everything, so there a thing hidden behind a terminal in the sun's view is still missing from the shadow.",
+  "How it looks together with the other teams' work that is not in this tree yet."
+ ]
+}

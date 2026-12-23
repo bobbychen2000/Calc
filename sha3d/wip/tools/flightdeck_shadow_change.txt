@@ -1,0 +1,21 @@
+OLD 1
+uniform sampler2DShadow uShadow0; uniform sampler2DShadow uShadow1; uniform mat4 uShadowMat0; uniform mat4 uShadowMat1;
+float sunAtPoint(vec3 p){ vec3 a = (uShadowMat0 * vec4(p, 1.0)).xyz * 0.5 + 0.5, b = (uShadowMat1 * vec4(p, 1.0)).xyz * 0.5 + 0.5; a.z -= 1e-4; b.z -= 2e-4;
+  return all(greaterThan(a.xy, vec2(0.002))) && all(lessThan(a.xy, vec2(0.998))) ? textureLod(uShadow0, a, 0.0) : all(greaterThan(b.xy, vec2(0.002))) && all(lessThan(b.xy, vec2(0.998))) ? textureLod(uShadow1, b, 0.0) : 1.0; }
+
+NEW 1
+uniform sampler2DArrayShadow uShadowMap; uniform mat4 uShadowMat0; uniform mat4 uShadowMat1; uniform float uShadowCut;
+float sunAtPoint(vec3 p){ vec3 a = (uShadowMat0 * vec4(p, 1.0)).xyz * 0.5 + 0.5, b = (uShadowMat1 * vec4(p, 1.0)).xyz * 0.5 + 0.5; a.z -= 1e-4; b.z -= 2e-4;
+  // (in a film with soft shadows map 0 ends towards the sun at a plane; what stands beyond it, a terminal, is in map 1: js/shaders/common.js uShadowCut)
+  if (all(greaterThan(a, vec3(0.002, 0.002, 0.0))) && all(lessThan(a.xy, vec2(0.998)))) return texture(uShadowMap, vec4(a.xy, 0.0, a.z)) * (uShadowCut > 0.0 ? texture(uShadowMap, vec4(b.xy, 1.0, uShadowCut)) : 1.0);
+  return all(greaterThan(b.xy, vec2(0.002))) && all(lessThan(b.xy, vec2(0.998))) ? texture(uShadowMap, vec4(b.xy, 1.0, b.z)) : 1.0; }
+
+OLD 2
+  float r = 1.5 / uShadowRes, s; if (d < uShadowSplits.x) { s = sampleCascade(uShadow0, uShadowMat0, p + N * uShadowTexel.x * 1.5, r, (0.04 + uShadowTexel.x) / uShadowRange.x, uShadowTexel.x, uShadowRange.x); if (s >= 0.0) return s; }
+  if (d < uShadowSplits.y) { s = sampleCascade(uShadow1, uShadowMat1, p + N * uShadowTexel.y * 1.5, r, (0.04 + uShadowTexel.y) / uShadowRange.y, uShadowTexel.y, uShadowRange.y); if (s >= 0.0) return s; }
+
+NEW 2
+#ifndef SOFT_SUN              // (the soft shadows of the high tiers ask with 3 cm and one texel anyway)
+  float r = 1.5 / uShadowRes, s; if (d < uShadowSplits.x) { s = sampleCascade(0.0, uShadowMat0, p + N * uShadowTexel.x * 1.5, r, (0.04 + uShadowTexel.x) / uShadowRange.x); if (s >= 0.0) return s; }
+  if (d < uShadowSplits.y) { s = sampleCascade(1.0, uShadowMat1, p + N * uShadowTexel.y * 1.5, r, (0.04 + uShadowTexel.y) / uShadowRange.y); if (s >= 0.0) return s; }
+#endif
