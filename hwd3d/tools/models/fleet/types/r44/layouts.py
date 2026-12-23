@@ -13,13 +13,13 @@ LAYOUTS = {
                   [Layer("ribbon", 1, hi=0), Layer("lower", 0, hi=0), Layer("pin", 0, lo=-0.050, hi=-0.030)]),
         plan=Zone([Curve.line([(6.0, 0.86), (9.5, 0.86)], False)], [Layer("tip", 0, lo=0)])),
     "split": Layout(
-        note="dark above a line at the foot of the windshield and under the door windows, light below, one ribbon on the line",
-        side=Zone([side((-0.6, 0.60), (0.0, 0.72), (0.65, 0.84), (1.4, 0.965), (2.2, 1.06), (3.0, 1.15), (3.8, 1.31), (4.6, 1.51), (5.6, 1.66), (7.0, 1.82), (8.2, 1.95), (9.2, 2.05))],
+        note="dark above a line at the foot of the windshield and under the door windows, light below, one ribbon on the line; behind the cabin it climbs over the louvres",
+        side=Zone([side((-0.6, 0.60), (0.0, 0.72), (0.65, 0.84), (1.4, 0.965), (2.1, 1.06), (2.75, 1.19), (3.30, 1.43), (3.85, 1.60), (4.6, 1.705), (5.6, 1.785), (7.0, 1.885), (8.2, 1.965), (9.2, 2.05))],
                   [Layer("ribbon", 0, lo=-0.035), Layer("lower", 0, lo=0), Layer("pin", 0, lo=-0.075, hi=-0.060)]),
         plan=Zone([Curve.line([(6.0, 0.95), (9.5, 0.95)], False)], [Layer("tip", 0, lo=0)])),
     "band": Layout(
         note="light cabin; behind a rake that leans forward everything is one colour, with two bands of the same rake ahead of it",
         side=Zone([side((3.77, 0.0), (2.38, 2.2), (1.75, 3.2), smooth=False)],
                   [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=0.10, hi=0.24), Layer("pin", 0, lo=0.30, hi=0.345)]),
-        plan=Zone([Curve.line([(6.0, 0.0), (9.5, 0.0)], False)], [Layer("tip", 0, lo=0)])),
+        plan=Zone([Curve.line([(6.0, -1.0), (9.5, -1.0)], False)], [Layer("tip", 0, lo=0)])),
 }
