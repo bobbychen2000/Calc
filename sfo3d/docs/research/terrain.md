@@ -9,7 +9,7 @@ cover, floors), `js/world/terrain_roads.js` (roads and bridges), `js/three/city.
 | downloads (resumable, hashes in `refs/cache/*/SOURCES.json`) | `fetch_sources.py`, `fetch_lidar.py` | `refs/cache/{dem,landcover,osm_terrain,lidar}` |
 | DEM tiles -> world grids 2.5 / 10 / 30 m | `build_grids.py` | `refs/cache/terrain_work/{near,mid,far}.npy` |
 | height field: airfield plane, shores, lakes, seats under the roads; calls `build_roads.py` | `build_height.py` | `height.npz`, `roads.bin` |
-| the freeways behind both landings of the San Mateo-Hayward Bridge, the bridge itself (replaces and appends strips, NEAR stays as it is) | `fetch_sources.py motorways approach_bridges dem1m_approaches`, `build_approaches.py --lidar`, `build_approaches.py` | `roads.bin` |
+| the freeways behind both landings of the San Mateo-Hayward Bridge, the bridge itself (replaces and appends strips; heights in NEAR stay as they are), and the ground under and beside them | `fetch_sources.py motorways approach_bridges dem1m_approaches`, `build_approaches.py --lidar`, `build_approaches.py` (`--seat`: only the ground) | `roads.bin`, `approaches_ground.npz` |
 | vehicles on the freeways, the bridge and the airport roads (after every change of `roads.bin`) | `python3 tools/terrain/build_traffic.py` (about 35 s, files of the repository only), then `node --no-warnings tools/terrain/test_traffic.mjs` | `data/terrain/traffic.bin` |
 | shipped height files, mesh quadtrees per tier | `build_lod.py [tier]` | `height_*.bin`, `lod.bin` |
 | land-cover classes | `build_cover.py` | `cover_*.bin` |
@@ -31,7 +31,8 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
 - Roads: stations every <= 8 m; one sparse least-squares height profile for the whole network (ground at grade, lidar class 17 on bridges, small vertical
   curvature, surfaces that overlap at one level tied together). The ground is seated 0.24 m under the pavement. A bridge without deck returns is `inf`.
 - The page lifts a cross section that lies below the drawn triangles: the middle half always, an edge touching a slope by at most 0.3 m. The mesh is split
-  wherever it would cover a road (`road_poke` in `build_lod.py`), so this stays small.
+  wherever it would cover a road (`road_poke` in `build_lod.py`), so this stays small: 3 of 47,579 stations by more than 1 m on the high tier. Behind the San Mateo-Hayward Bridge
+  the limit is 0.75 m (`FAR_LIM`; high and ultra tier), because of the triangles.
 - Overlaps: an edge inside another carriageway of the same level has no barrier, no edge line. Carriageways less than 9 m apart share a paved median and one barrier.
 - `data/buildings3d/roadways.glb` (the SFO interchange and terminal viaducts) is not built twice: its OSM ways are cut out and the ribbons meet its deck height.
 - San Mateo-Hayward Bridge: 41.1 m vertical clearance above MHW at the charted racon (NOAA ENC); span lengths from the MTC
@@ -40,7 +41,12 @@ are NAD83 and are NOT shifted (the first build shifted them by 1.6 m).
   profile between (the measured western grade ends in a parabola of about 1 km that meets the published clearance; the trestle keeps the level of its eastern end), girder depth.
 - Behind the landings the roads go on (`build_approaches.py`): CA-92 through Foster City, US-101 to z = 11.5 km, the 92 / 101 interchange and the street bridges
   over them; in the east CA-92 past the toll plaza to x = 22.0 km (the toll plaza's canopy and booths are not built).
-  The streets of these bridges are only painted and the drawn terrain is coarser than their embankments: each open end of a street bridge gets a 10 m slope into the ground [inferred].
+  The ground beside them (x 5.6 to 11.4 km, z 4.7 to 11.6 km) is a 5 m field of its own, section `a0` of `height_hi.bin`, looked up between the 5 m ring of NEAR and the 30 m ring: the 3DEP
+  1 m DEM seated under the pavements as in NEAR within 60 m of an axis, going over into the 30 m ring at 200 m. Its land keeps the measured height down to 0.3 m above the water plane
+  (the rings: 0.6 m at the shore, 1.2 m from 40 m inland), as US-101 lies lower than that here.
+  The streets of these bridges are only painted: each open end of a street bridge gets a 10 m slope into the ground [inferred]. Its stations carry flag 128 of `sb`; the page never lifts
+  them and keeps them 0.1 m under the drawn ground, so only the end of the deck is seen, on its embankment.
+  Medians, tapers and barriers at the edge of NEAR are worked out from the strips on both sides of it (`close_seam`): 14 stations of NEAR strips at x > 5556 got the wider half width or a cover flag.
 
 ## Look of the land (from 2026-12-21; three.js renderer only, the WebGL2 page keeps its painted city)
 - Ground albedo: USDA NAIP 2024 (public domain, flown 2024-05-20) in six nested 4096 x 4096 windows, 0.8 m per texel at San Bruno, 1.2 m at the airport, 1.6 m
@@ -100,6 +106,7 @@ the second about 10 s; the cause was not profiled.
   (lidar minus model); example: OSM way 186398850 at (-1959, 524), lidar 18.05 m, model 13.46 m. The extremes (-8.3 / +11.5 m) are not checked one by one and may pair
   different structures of the interchange.
 - The 120 m ring rounds far summits: Mount Tamalpais is 18 m low at its summit coordinate, 2 m low for the highest point within 150 m.
+- The low and lite tiers (`height_lo.bin`) have no 5 m field behind the San Mateo-Hayward Bridge and the medium tier no finer mesh there: the page lifts the roads over the coarse ground.
 - Roads outside the near window (17.6 x 21.1 km) and the approaches of the San Mateo-Hayward Bridge are only painted (class `paved`); no rail bridges; columns are
   inferred (spans 26 m under low decks, up to 75 m under high ones: the I-280 bridge over San Mateo Creek is not to its plans).
 - Outside the images (27 x 27 km) the ground keeps the painted land-cover classes.

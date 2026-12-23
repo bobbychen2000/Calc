@@ -23,7 +23,7 @@ import pack
 STEP = 8.0
 TAPER = 40.0
 SIG_C = {'motorway': 0.0005, 'trunk': 0.0009, 'motorway_link': 0.0016, 'trunk_link': 0.0016}      # 1/m; streets 0.004
-F_BRIDGE, F_OBS, F_LCOV, F_RCOV, F_LBAR, F_RBAR, F_STREET, F_B3D = 1, 2, 4, 8, 16, 32, 64, 128
+F_BRIDGE, F_OBS, F_LCOV, F_RCOV, F_LBAR, F_RBAR, F_STREET, F_TOE = 1, 2, 4, 8, 16, 32, 64, 128      # F_TOE: slope that closes an open end into the ground (build_approaches.close_ends): not lifted by the page, no seat, no check
 
 
 def smooth_line(a, before, after):
