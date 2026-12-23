@@ -102,14 +102,15 @@ export class Renderer {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     }
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    this.skyBase.bind(); this.skyPre.use().setAll({ uSunDir: sunDir, uMie: mie, uSunI: sunI, uCamH: 30 }); fullscreen();
+    const Tw = env.twilight, tw = { uTwi: Tw ? Tw.sky : [0, 1, 0, 0], uGlow: Tw ? Tw.glow : [0, 0, 0] };   // the sky once the sun is low (js/env/render_env.js twilight()); without it the sky of the day
+    this.skyBase.bind(); this.skyPre.use().setAll({ uSunDir: sunDir, uMie: mie, uSunI: sunI, uCamH: 30, ...tw }); fullscreen();
     // integrate ambient from a small readback
     if (!this._skySmall) {
       try { this._skySmall = new FBO(64, 32, [{ internal: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT }], null); }
       catch (e) { this._skySmall = new FBO(64, 32, [{ internal: gl.RGBA16F, format: gl.RGBA, type: gl.HALF_FLOAT }], null); }
     }
     const small = this._skySmall;
-    small.bind(); this.skyPre.use().setAll({ uSunDir: sunDir, uMie: mie, uSunI: sunI, uCamH: 30 }); fullscreen();
+    small.bind(); this.skyPre.use().setAll({ uSunDir: sunDir, uMie: mie, uSunI: sunI, uCamH: 30, ...tw, ...(Tw ? { uTwi: Tw.light } : {}) }); fullscreen();
     const px = new Float32Array(64 * 32 * 4); gl.readPixels(0, 0, 64, 32, gl.RGBA, gl.FLOAT, px);
     let up = [0, 0, 0], wu = 0, hz = [0, 0, 0], wh = 0;
     for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
@@ -129,6 +130,14 @@ export class Renderer {
     // overcast: reduce direct, increase diffuse
     const direct = sunColor.map(s => s * (1 - 0.55 * cloudCover));
     this.light = { sunDir, sunColor: direct, skyUp: up.map(v => v * (1 + 0.3 * cloudCover)), skyHorizon: hz.map((v, k) => v * 0.6 + ground[k] * 0.4), ground };
+    // a low sun (js/env/render_env.js twilight()): the eye gets used to a part of the blue; under clouds the light is greyer and a little weaker, so that it never grows while the sun goes down; and
+    // the lamps of the town all round, which are not drawn one by one, give light without a direction. All of it before the clouds are lit
+    if (Tw) {
+      const L = this.light, F = Tw.lamps, w = Tw.light[0], ad = (0.35 + 0.35 * cloudCover) * w, dull = 1 - Tw.dull * cloudCover;
+      const Y = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], q = Math.min(1, 1.7 * Y(L.skyUp) / Y(L.skyHorizon));   // (light from the horizon has no direction here: the narrow glow after sunset would shine on every wall)
+      const mk = (c, m, f) => { const y = Y(c); return c.map((v, k) => (v + (y - v) * ad) * m + f[k]); };
+      L.skyUp = mk(L.skyUp, dull, F.up); L.skyHorizon = mk(L.skyHorizon, q * dull, F.hz); L.ground = mk(L.ground, dull, F.ground);
+    }
     // env compose
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.envFB); gl.viewport(0, 0, 512, 256);
     this.envProg.use();
@@ -142,7 +151,7 @@ export class Renderer {
     const L = this.light;
     p.setAll({
       uSunDir: L.sunDir, uSunColor: L.sunColor, uSkyUp: L.skyUp, uSkyHorizon: L.skyHorizon, uGroundBounce: L.ground,
-      uSkyTex: this.envTex, uNoise: env.noiseTex, uFog: env.fog, uCloud: env.cloud, uCloudWind: env.cloudWind, uCloudTex: env.cloudTex, uTime: env.time || 0,
+      uSkyTex: this.envTex, uNoise: env.noiseTex, uFog: env.fog, uCloud: env.cloud, uCloudWind: env.cloudWind, uCloudTex: env.cloudTex, uTime: env.time || 0, uLamps: env.twilight ? env.twilight.lamps.up : [0, 0, 0],
     });
   }
 

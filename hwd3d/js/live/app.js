@@ -52,6 +52,7 @@ import { AircraftViews } from './aircraft.js';
 import { StreamFeed, fetchMetar, parsePayload } from './feed.js';
 import { CameraRig } from './controls.js';
 import { UI, VIEW_NAMES, altitudeOf, altShort, altCard, altMethod } from './ui.js';
+import { isClass, classNote } from './replay_classes.js';
 import { indexReports, selectReport, STALE_MIN } from '../env/state.js';
 import { INHG_HPA } from '../env/wx/metar.js';
 import { hwdStats, statsLine, statsHtml, phaseCounts } from './stats.js';
@@ -62,7 +63,7 @@ const DEG = Math.PI / 180, KT = 1852 / 3600;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // quality tiers: P2's world tiers 'high' | 'low' (pavement map 0.5 / 1 m, NAIP 1.2 / 2.4 m); msaa / shadow map as P2's dev
 // page; canvas caps and dynamic resolution as sfo3d's high / low tiers
-// One quality level (owner decision OD1, 2026-11-13, CLAUDE.md / docs/PLAN.md 6b): the full-feature, highest-resolution
+// One quality level (owner decision OD1, 2026-11-13, docs/PLAN.md 6b): the full-feature, highest-resolution
 // tier everywhere - no phone 'lite' tier and no ?quality=low (fix round 1 removed the low tier that was still selectable)
 const QUALITY = {
   high: { name: 'high', world: 'high', msaa: 4, shadow: 4096, scaleMax: 1.0, dprMax: 3, maxPx: 3.2e6, aniso: 8 },
@@ -86,13 +87,16 @@ const Q_ = new URLSearchParams(location.search);
 const FIXED_RES = Q_.has('fixedres');
 const SRC_TXT = (s) => !s ? null : /^adsb/.test(s) ? 'ADS-B 1090' : /^adsr/.test(s) ? 'ADS-R (UAT rebroadcast)' : /^tisb/.test(s) ? 'TIS-B' : /mlat/.test(s) ? 'MLAT' : /mode_s/.test(s) ? 'Mode S' : s;
 
-// cfg: { mode: 'live'|'replay'|'snapshot', relayInfo, replayInfo, snapshot: {pack, at (s), preS}, note, airport, taxigraph, about, attrib }
+// cfg: { mode: 'live'|'replay'|'snapshot', relayInfo, replayInfo, snapshot: {pack, at (s), preS}, note, airport, taxigraph, about, attrib,
+//        startAt (ms: the recording did not load, its hour still sets the clock, the sun and the tower) }
 export async function startApp(cfg) {
   const root = document.getElementById('app');
   const canvas = document.createElement('canvas'); canvas.id = 'gl'; root.prepend(canvas);
   const Q = pickQuality();
   const mode = cfg.mode; const snap = mode === 'snapshot' ? cfg.snapshot : null;
   let lightMode = store.get('light', 'real'), showOthers = store.get('others', true);
+  // a recording that did not load: the picture shows its hour (the published page knows it), else the light of midday - never the present time, which may be night
+  const noData = mode === 'replay' && !cfg.relayInfo; if (noData && !cfg.startAt) lightMode = 'day';
   let selected = null, followMode = null; let relayPoll = cfg.relayInfo && cfg.relayInfo.poll || null;
   // opaque per-page ids for the DOM (fork map 2.0: a track key never reaches the UI)
   const idByKey = new Map(), keyById = new Map(); let nextId = 1;
@@ -147,7 +151,7 @@ export async function startApp(cfg) {
   const gy = (x, z) => site.groundY(x, z);
   // ---------------------------------------------------------------- environment (P2: AppEnv + applyEnvToRenderer)
   ui.progress(0.4, 'Sun and weather…'); await nextFrame();
-  const envCore = new AppEnv({ mode, relayInfo: cfg.relayInfo, snapshotNow: snap ? snap.at * 1000 : null, search: location.search, station: 'KHWD' });
+  const envCore = new AppEnv({ mode, relayInfo: cfg.relayInfo || (noData && cfg.startAt ? { features: { replay: { speed: 1 } } } : null), snapshotNow: snap ? snap.at * 1000 : null, search: location.search, station: 'KHWD' });
   envCore.setLightMode(lightMode); envCore.attachHud(root);
   if (snap) envCore.setReports((snap.pack.metar || []).filter(m => m.obsTime <= snap.at && m.obsTime >= snap.at - 3 * 3600).sort((a, b) => b.obsTime - a.obsTime));
   let exposure = 0.45, nightF = 0, metar = null;
@@ -164,7 +168,7 @@ export async function startApp(cfg) {
   ui.progress(0.55, 'Traffic engine…'); await nextFrame();
   const parking = new ParkingModel({ airport: cfg.airport, taxigraph: cfg.taxigraph || null, site });
   const traffic = new Traffic({ airport: cfg.airport, taxigraph: cfg.taxigraph || null, site, parking, persist: mode === 'live' });
-  envCore.setTraffic(traffic);
+  envCore.setTraffic(traffic); if (noData && cfg.startAt) envCore.setDataNow(cfg.startAt + traffic.delay, Date.now());   // (the display runs `delay` behind the newest report)
   const physics = new GroundPhysics({ site, net: traffic.net, parking });
   const views = new AircraftViews(scene, { quality: Q.world });
   applyEnv(Date.now(), true);
@@ -181,26 +185,29 @@ export async function startApp(cfg) {
     // pdist: the distance on portrait screens before portraitK (fix round 1: 2,700 m x 2.39 put the phone camera 6.45 km out,
     // an 11-m aircraft was 1.5 px); 1,250 m x 2.39 = 3 km frames the two runways across a 390-px screen
     overview: { target: P(40, 30), yaw: 22, pitch: 30, dist: 2700, pdist: 1250, fov: 45, pyaw: 300 },
-    tower: { eye: tw ? [tw.x, tw.eyeY, tw.z] : [38.5, 23.6, -409.6], yaw: 165, pitch: -7, fov: 62 },
+    // the cab is only 13 m above the field: both runways lie less than 3 degrees below the horizon. So a long lens, aimed where they are nearest and no hangar stands
+    // before them, with the horizon near the middle of the free picture; the ground at the tower's foot (the photograph is coarse from so near) stays out of it
+    tower: { eye: tw ? [tw.x, tw.eyeY, tw.z] : [38.5, 23.6, -409.6], yaw: 190, pitch: 2, fov: 36, pyaw: 197, ppitch: 1, pfov: 28 },
     green: { target: P(-50, -335), yaw: 30, pitch: 38, dist: 230, fov: 50 },
     west: { target: P(-235, -615), yaw: 335, pitch: 32, dist: 430, fov: 50 },
     final28l: { target: [T28[0] - A28.dir[0] * fin, finY, T28[2] - A28.dir[1] * fin], yaw: A28.hdg - 12, pitch: 7, dist: 1300, pdist: 600, pyaw: A28.hdg - 5, fov: 40 },
   };
-  const markView = (name) => ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  const upright = () => canvas.clientWidth < canvas.clientHeight;
+  const markView = (name) => { heldView = name; ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name)); };
   function view(name, instant = false) {
     const v = VIEWS[name]; if (!v) return false;
     rig.stopFollow(); followMode = null;
-    if (v.eye) rig.setTower(v.eye, { yaw: v.yaw * DEG, pitch: v.pitch * DEG, fov: v.fov * DEG });
+    const portrait = upright();
+    if (v.eye) rig.setTower(v.eye, { yaw: (portrait && v.pyaw != null ? v.pyaw : v.yaw) * DEG, pitch: (portrait && v.ppitch != null ? v.ppitch : v.pitch) * DEG, fov: (portrait && v.pfov ? v.pfov : v.fov) * DEG });
     else {
       rig.leaveTower();
-      const portrait = canvas.clientWidth < canvas.clientHeight;
       const to = { target: v.target.slice(), yaw: ((portrait && v.pyaw != null ? v.pyaw : v.yaw) + 180) * DEG, pitch: v.pitch * DEG, dist: portrait && v.pdist ? v.pdist : v.dist, fov: v.fov * DEG };
       if (instant) rig.set(to); else rig.flyTo(to);
     }
     markView(name); currentView = name;
     return true;
   }
-  let currentView = null;
+  let currentView = null, heldView = null;   // heldView: the named view while nobody has moved it
   // follow / chase target: the drawn body (Phase 3b: the drawable's dims record, i.e. the detailed model's frame for PC12 / SF50)
   const followFn = (key) => () => { const tr = traffic.tracks.get(key); if (!tr || !tr.disp.valid || tr.removed) return null; const D = tr.disp, T = views.dimsOf(tr) || {}; return { p: [D.x, D.y + (T.Hc || 1.5), D.z], hdg: D.hdg * DEG, L: T.L || 9 }; };
   function select(key, fly) {
@@ -214,7 +221,8 @@ export async function startApp(cfg) {
   function cardExtra(tr) {
     const now = engineNow();
     const spot = tr.park && tr.park.spotId ? parking.byId.get(tr.park.spotId) : null;
-    return { modelNote: views.modelNote(tr), follow: tr.key === selected ? followMode : null, tScene: sceneTime(), parkLabel: spot ? spot.zone : null,
+    const type = tr.ident && tr.ident.icaoType;
+    return { modelNote: isClass(type) ? classNote(type, views.dimsOf(tr)) : views.modelNote(tr), follow: tr.key === selected ? followMode : null, tScene: sceneTime(), parkLabel: spot ? spot.zone : null,
       ageS: tr.lastFixT ? Math.max(0, (now - tr.lastFixT) / 1000) : null, staleMs: tr.stale ? now - tr.lastRecv : null, srcText: SRC_TXT(tr.info && tr.info.src) };
   }
   function followCmd(m) {
@@ -343,15 +351,16 @@ export async function startApp(cfg) {
   let last = performance.now(), simT = 0, tList = 1, tCard = 0, tEnv = 0, tInset = 1, ftEMA = 16, tScale = 0, nFrames = 0;
   const post = { exposure: 0.45, ev: 0, shutter: 0, bloom: 0.012, vignette: 0.18, grain: 0.0, sat: 1.05 };
   function onResize() {
-    if (gone() || !canvas.clientWidth || !canvas.clientHeight) return;
-    S = size(); const fresh = canvas.width !== S.cw || canvas.height !== S.ch; if (fresh) { canvas.width = S.cw; canvas.height = S.ch; }
+    sizeDue = false; if (gone() || !canvas.clientWidth || !canvas.clientHeight) return;
+    S = size(); if (canvas.width !== S.cw || canvas.height !== S.ch) { canvas.width = S.cw; canvas.height = S.ch; }
     if ((R.W !== S.rw || R.H !== S.rh) && R.overlayTex) gl.deleteTexture(R.overlayTex.tex);   // (R.resize makes a new one and leaves the old to the garbage collector)
-    R.resize(S.rw, S.rh); rig.resize(canvas.clientWidth, canvas.clientHeight);
-    if (fresh && nFrames && !qaPaused) try { frame(1 / 240); } catch (e) { console.error(e); }   // a canvas that gets a new size is empty: draw before it is shown
+    R.resize(S.rw, S.rh); const was = rig.W < rig.H; rig.resize(canvas.clientWidth, canvas.clientHeight); if (heldView === 'tower' && upright() !== was) view('tower', true);   // (its lens is made for one way of holding the phone)
   }
   // the canvas is followed, not the window (an address bar that slides away, a rotated phone, a host page that resizes its frame). The render targets are a few
-  // hundred MB: they are made again once, when the size has been still for a moment; until then the picture is stretched over the new size
-  let sizeT = null; const sizeSoon = () => { clearTimeout(sizeT); sizeT = setTimeout(onResize, 180); };
+  // hundred MB: they are made again once, when the size has been still for a moment; until then the picture is stretched over the new size. A canvas that gets a new
+  // size is empty, so timers and the render scale only note that it is due: tick() gives it the size and draws it inside ONE animation frame, size first. (A size
+  // given after the frame's drawing left it black until the next one: the turned phone in WebKit.)
+  let sizeT = null, sizeDue = false; const sizeSoon = () => { clearTimeout(sizeT); sizeT = setTimeout(() => { sizeDue = true; }, 180); };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sizeSoon).observe(canvas); window.addEventListener('resize', sizeSoon); onResize();
   // one line of the UI: what is still on its way, and what did not come (the page goes on without it). Which detailed models are wanted, ready or failed is
   // read from the drawables; the published page's file loader (window.HWD_ASSETS, tools/page/boot.js) adds how much of them has arrived
@@ -407,6 +416,7 @@ export async function startApp(cfg) {
   function tick() {
     if (!running) return;
     if (gone()) { last = performance.now(); requestAnimationFrame(tick); return; }   // (the browser says so a moment before its event)
+    if (sizeDue) onResize();   // and the frame below draws it at once
     if (qaPaused) { requestAnimationFrame(tick); return; }   // QA stills: the harness drives frames via HWD.qa.shot/frameNow
     const tp = performance.now(); const wall = (tp - last) / 1000; last = tp;
     let ft = 16;
@@ -414,7 +424,7 @@ export async function startApp(cfg) {
     // (docs/phase2_run.md 16.9, K8) the traffic engine builds the next take-off plans ahead, up to 6 ms per frame; not in the video pipeline (a virtual clock)
     if (mode !== 'snapshot' && !window.__vclock) { try { traffic.prebuild(6); } catch (e) { console.error(e); } }
     ftEMA += (ft - ftEMA) * 0.05; nFrames++;
-    if (!FIXED_RES && (tScale += wall) > 2.5) { tScale = 0; const ns = ftEMA > 36 ? scale * 0.88 : ftEMA < 20 ? Math.min(Q.scaleMax, scale * 1.08) : scale; if (Math.abs(ns - scale) > 0.02) { scale = clamp(ns, 0.4, Q.scaleMax); onResize(); } }
+    if (!FIXED_RES && (tScale += wall) > 2.5) { tScale = 0; const ns = ftEMA > 36 ? scale * 0.88 : ftEMA < 20 ? Math.min(Q.scaleMax, scale * 1.08) : scale; if (Math.abs(ns - scale) > 0.02) { scale = clamp(ns, 0.4, Q.scaleMax); sizeDue = true; } }   // (after the drawing: not now, with the next frame)
     requestAnimationFrame(tick);
   }
   function status() {

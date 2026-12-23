@@ -23,8 +23,8 @@ Added by the Phase 1 review (2026-11-12); details in `docs/phase1_data_report.md
 > Contains information from ADSB.lol (https://adsb.lol), made available under the ODbL 1.0
 > (https://opendatacommons.org/licenses/odbl/1-0/)
 >
-> The Hayward airport data set (`data/hwd_airport.json` / `.js`) is a derived database made available under the
-> Open Database License 1.0. The file, and the tools and pinned inputs that build it, are in this repository.
+> The Hayward airport data set (`data/hwd_airport.json` / `.js`) is a derived database of this project, made
+> available under the Open Database License 1.0.
 >
 > Imagery measurements: USDA NAIP 2024 / 2022 (USDA Farm Production and Conservation Business Center, Geospatial
 > Enterprise Operations), public domain

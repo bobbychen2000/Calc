@@ -13,14 +13,14 @@
 //   ?mode=replay    the pack through the in-page shim (P1), real speed, looping; ?pack=<url> another pack
 //   ?mode=snapshot  one instant of the pack, frozen (for the phone artifact); ?at=<ISO UTC | minutes into the window>
 //
-// The published page (Phase 6, tools/page/build_page.mjs, docs/phase6_page.md): its boot script sets window.HWD_PAGE = { mode, imageWaitS, about (html) } before
-// this module runs. Then: only replay and snapshot, chosen by the page's address (#snapshot / #replay: a query does not survive the host) or, where that is
+// The published page (Phase 6, tools/page/build_page.mjs, docs/phase6_page.md): its boot script sets window.HWD_PAGE = { mode, imageWaitS, from (ms: the start of the
+// recorded hour), about (html) } before this module runs. Then: only replay and snapshot, chosen by the page's address (#snapshot / #replay: a query does not survive the host) or, where that is
 // lost, the session store; no relay is looked for; the About sheet opens with the page's own section; a page that had to start again (js/live/app.js
 // restart) goes on at the same place of the recording.
 import { startApp } from './app.js';
-import { CONTROLS_HTML } from './controls.js';
 import { HWD_AIRPORT } from '../../data/hwd_airport.js';
 import { aboutHtml, attribHtml } from './about.js';
+import './replay_classes.js';   // (before the first aircraft: the sizes of the classes a recording may give instead of a type)
 
 const PACK_DEFAULT = 'out/replay/pack.json.gz';   // P1 (tools/live/build_replay.py): the weekend window, type-only (D1)
 // ?pack= takes only a same-origin relative path to a .json / .json.gz file (fix round 1: any URL was accepted, and the
@@ -95,13 +95,12 @@ function snapshotAt(pack, at) {
   }
   const taxigraph = await loadTaxigraph();
   const d1 = [relayInfo && relayInfo.features && relayInfo.features.d1_mode, replayInfo && replayInfo.d1 && replayInfo.d1.ident, snapshot && snapshot.pack.d1 && snapshot.pack.d1.ident];
-  // the controls are the ones of controls.js, whatever the About text says of them; the page's own section comes first
-  let about = aboutHtml({ mode, relayInfo, replayInfo, snapshot }).replace(/(<h4>Controls<\/h4>\s*)<p>[\s\S]*?<\/p>/, (m, h) => h + CONTROLS_HTML);
-  if (page) about = page.about(about, mode);
+  let about = aboutHtml({ mode, relayInfo, replayInfo, snapshot }); if (page) about = page.about(about, mode);   // (the page's own section comes first)
   // the recorded hour from another quarter of an hour on (the page starts again there)
   const clock = (ms) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
   const jump = page && replayInfo && mode === 'replay' ? { list: [0, 15, 30, 45].filter(m => replayInfo.from + m * 60e3 < replayInfo.until - 5 * 60e3).map(m => [m * 60, clock(replayInfo.from + m * 60e3)]), go: (s) => { keep('resume', { at: Date.now(), startS: +s }); location.reload(); } } : null;
   const app = await startApp({ mode, relayInfo, replayInfo, snapshot, note, airport: HWD_AIRPORT, taxigraph, resume, jump, page: !!page, imageWaitS: page ? page.imageWaitS : undefined, typeOnly: d1.includes('type-only'),
+    startAt: page && !relayInfo && !snapshot ? page.from || null : null,   // the recording did not load: its hour still sets the clock and the sun
     modes: page ? { now: mode, list: MODES, go: (m) => { keep('mode', m); try { location.hash = m; } catch (e) { } location.reload(); } } : null,
     about, attrib: attribHtml({ mode, relayInfo }) });
   window.__hwdReady = true;

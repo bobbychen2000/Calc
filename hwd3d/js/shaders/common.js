@@ -141,10 +141,16 @@ float getShadow(vec3 wp, vec3 N, float viewDist){
 }
 `);
 
-// Precompute sky: single scattering Rayleigh + Mie, equirect
+// Precompute sky: single scattering Rayleigh + Mie, equirect.
+// Below a sun 4 deg high (uTwi.x > 0; js/env/render_env.js twilight(), docs/phase6_page.md section 5) the light scattered more than once takes over: after sunset the air overhead gets it
+// only from the bright air towards the sun, and the term for the day (one number for the whole sky, gone at -3.8 deg) left ground and sky black. twilightMS = that light at a place in the
+// air by the height of the sun as seen FROM THERE (it falls by a degree every 111 km away from the sunset), fitted to the table of the Hongqiao project's sky (Hillaire 2020; sha3d/js/atmosphere.js
+// many(), at 3 km) between +4 and -9 deg. uTwi.y brings the falling light into the units of the night (gain); uTwi.zw and uGlow add the glow of the town over the horizon.
 export const SKY_PRECOMPUTE_FS = `
 in vec2 vUV; out vec4 o;
-uniform vec3 uSunDir; uniform float uMie; uniform float uSunI; uniform float uCamH;
+uniform vec3 uSunDir; uniform float uMie; uniform float uSunI; uniform float uCamH; uniform vec4 uTwi; uniform vec3 uGlow;
+const vec3 O3 = vec3(0.054, 0.032, 0.003);
+vec3 twilightMS(float e){ e = clamp(e, -14.0, 4.5); return exp(-6.08 + e * (0.519 - 0.0527 * e)) * vec3(max(0.78 + 0.02 * e, 0.4), 1.0, 1.33 - 0.07 * e); }
 const float PI=3.14159265; const float Re=6360e3; const float Ra=6420e3;
 const vec3 bR = vec3(5.8e-6, 13.5e-6, 33.1e-6); const float Hr=7994.0; const float Hm=1200.0; const vec3 bO = vec3(0.65e-6, 1.881e-6, 0.085e-6) * 1.8;
 vec2 raySphere(vec3 ro, vec3 rd, float r){ float b=dot(ro,rd); float c=dot(ro,ro)-r*r; float d=b*b-c; if(d<0.) return vec2(-1); d=sqrt(d); return vec2(-b-d,-b+d); }
@@ -158,7 +164,7 @@ void main(){
   vec2 tg = raySphere(ro, rdd, Re); if (tg.x > 0.0) tmax = min(tmax, tg.x);
   vec3 bM = vec3(uMie);
   int N = 32; float seg = tmax / float(N); float t = 0.0;
-  vec3 sumR = vec3(0), sumM = vec3(0), msR = vec3(0), msM = vec3(0); float odR = 0., odM = 0.;
+  vec3 sumR = vec3(0), sumM = vec3(0), msR = vec3(0), msM = vec3(0), tw = vec3(0); float odR = 0., odM = 0.;
   float mu = dot(rdd, uSunDir); float g = 0.76;
   float pR = 3.0/(16.0*PI)*(1.0+mu*mu);
   float pM = 3.0/(8.0*PI)*((1.0-g*g)*(1.0+mu*mu))/((2.0+g*g)*pow(1.0+g*g-2.0*g*mu,1.5));
@@ -167,14 +173,21 @@ void main(){
     float hr = exp(-h/Hr)*seg, hm = exp(-h/Hm)*seg; odR += hr; odM += hm;
     vec2 tl = raySphere(p, uSunDir, Ra); float sl = tl.y / 8.0; float odlR=0., odlM=0.; bool ok=true;
     for (int j=0;j<8;j++){ vec3 q = p + uSunDir*(sl*(float(j)+0.5)); float hq = length(q)-Re; if(hq<0.){ok=false;break;} odlR += exp(-hq/Hr)*sl; odlM += exp(-hq/Hm)*sl; }
-    if (ok) { vec3 tau = (bR + bO)*(odR+odlR) + bM*1.1*(odM+odlM); vec3 att = exp(-tau); sumR += att*hr; sumM += att*hm; }
+    float r = length(p), sE = clamp(dot(p, uSunDir) / r, -1.0, 1.0);
+    if (ok) { vec3 tau = (bR + bO)*(odR+odlR) + bM*1.1*(odM+odlM); vec3 att = exp(-tau);
+      if (uTwi.x > 0.0) { float c = r * sqrt(1.0 - sE*sE) / (Re + 25e3), am = (1.0 + clamp(-sE * 60.0, -1.0, 1.0) * smoothstep(15e3, 35e3, h)) / sqrt(max(1.0 - c*c, 6e-4));
+        att = mix(att, exp(-(bR*(odR+odlR) + bM*1.1*(odM+odlM) + O3*am)), uTwi.x); }
+      sumR += att*hr; sumM += att*hm; }
     vec3 tv = exp(-((bR + bO)*odR + bM*1.1*odM)); msR += tv*hr; msM += tv*hm;
+    if (uTwi.x > 0.0) tw += tv * (hr*bR + hm*bM*2.5) * twilightMS(degrees(asin(sE)));
     t += seg;
   }
   vec3 col = (sumR*bR*pR + sumM*bM*pM) * uSunI;
   // approximate multiple scattering: isotropic in-scatter of skylight
   float sunUp = clamp(uSunDir.y * 1.2 + 0.08, 0.0, 1.0);
-  col += (msR*bR + msM*bM*0.9) * uSunI * 0.055 * sunUp;
+  vec3 many = (msR*bR + msM*bM*0.9) * uSunI * 0.055 * sunUp;
+  if (uTwi.x > 0.0) { col = (col + mix(many, tw * uSunI, uTwi.x)) * uTwi.y + vec3(0.70, 0.90, 1.30) * uTwi.z + uGlow * uTwi.w * exp(-max(rd.y, 0.0) * 9.0); }
+  else col += many;
   o = vec4(col, 1.0);
 }`;
 

@@ -1,20 +1,24 @@
-// Looks at the built page as a viewer gets it (docs/phase6_page.md section 6): serve_page.mjs (wrapped page, content policy, web types only), headless Chromium, every
+// Looks at the built page as a viewer gets it (docs/phase6_page.md section 6): serve_page.mjs (content policy, web types only), headless Chromium or WebKit, every
 // request to another server refused and counted. Software rendering here is slow (seconds a frame): the times of frames say nothing about a real phone.
 //
-//   node tools/page/test_page.mjs --dev=desktop|phone|phone430|landscape [--run=load,views,model,touch,mem,fail,lean,frame,snapshot,lost] [--out=out/page_test] [--dpr=2] [--dir=out/page] [--only=tower+final28l]
+//   node tools/page/test_page.mjs --dev=desktop|phone|phone430|landscape [--run=load,views,class,model,touch,mem,fail,lean,frame,snapshot,lost,turn] [--browser=chromium|webkit] [--out=out/page_test] [--dpr=2] [--dir=out/page] [--only=tower+final28l]
 //     load      a first visit over a 20 Mbit/s line: what the page says while it loads
 //     views     load time, every view, card small and full, follow, sheets, settings, list -> screenshots and checks (targets >= 44 px, nothing off screen, the
-//               followed aircraft in the free part of the screen, no sideways scroll)
+//               followed aircraft in the free part of the screen, no sideways scroll, every "inf" marker of the list whole)
+//     class     an aircraft that the recording shows by class: label, list, card and stand-in (the page started where one is near the airport)
 //     touch     one finger turns, two fingers move and zoom, a tap selects, a pinch does not zoom the page, a finger on a label turns
 //     model     every detailed aircraft of the recording from close (the page started where one is near)
 //     mem       graphics memory at pixel ratio 3 (gpu_meter.js), at a moment with a detailed aircraft near            fail   model, photograph, pack and taxi graph files answered with 500, one after the other
 //     lean      half-float render targets only, 4096-px textures, localStorage and sessionStorage throw
 //     frame     inside a sandboxed frame, fetch() refused altogether       snapshot   #snapshot            lost   the graphics context is taken away and the page comes back
+//     turn      the phone is turned six times while the browser films its own output: no black frame (needs ffmpeg; WebKit showed them)
+// WebKit (Safari's engine): PLAYWRIGHT_BROWSERS_PATH where Playwright has it. It has no touch protocol and no line speed to set: load and touch are Chromium's.
 // Exit code 1 on a failed check, a console error, or a request that left the page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { serve } from './serve_page.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), HWD = path.resolve(HERE, '..', '..'), require = createRequire(import.meta.url);
 const o = (k, d = null) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
@@ -22,13 +26,13 @@ const DEV = o('dev', 'desktop'), RUN = o('run', 'views').split(','), OUT = path.
 const D = { desktop: [1280, 720, 1, false], phone: [390, 844, 3, true], phone430: [430, 932, 3, true], landscape: [844, 390, 3, true] }[DEV]; if (!D) throw new Error('--dev');
 const [W, H, , mobile] = D, UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const pw = require('playwright'), hasWebKit = (() => { try { return fs.existsSync(pw.webkit.executablePath()); } catch (e) { return false; } })();
-const say = (...a) => console.log(`[${DEV}]`, ...a), bad = []; const check = (ok, what) => { say(ok ? 'ok    ' : 'FAILED', what); if (!ok) bad.push(what); };
-const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--js-flags=--max-old-space-size=3000'] });
-say('Chromium', browser.version(), mobile ? `with an iPhone profile (WebKit installed: ${hasWebKit})` : '');
+const WK = o('browser') === 'webkit', say = (...a) => console.log(`[${DEV}${WK ? ' webkit' : ''}]`, ...a), bad = []; const check = (ok, what) => { say(ok ? 'ok    ' : 'FAILED', what); if (!ok) bad.push(what); };
+const browser = WK ? await pw.webkit.launch() : await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--js-flags=--max-old-space-size=3000'] });
+say(WK ? 'WebKit' : 'Chromium', browser.version(), mobile ? `with an iPhone profile${WK ? '' : ` (WebKit installed: ${hasWebKit})`}` : '');
 
-async function open({ url = '', connect, fail = null, dpr = +(o('dpr') || (mobile ? 2 : 1)), frame = false, meter = false, wait = true, resume = null, mbit = 0, lean = false } = {}) {
+async function open({ url = '', connect, fail = null, dpr = +(o('dpr') || (mobile ? 2 : 1)), frame = false, meter = false, wait = true, resume = null, mbit = 0, lean = false, film = null } = {}) {
   const S = await serve({ dir: DIR, connect: connect || "'self'", fail }), errors = [], foreign = [];
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, userAgent: mobile ? UA : undefined }), page = await ctx.newPage(); page.setDefaultTimeout(0);
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, userAgent: mobile ? UA : undefined, ...(film ? { recordVideo: { dir: film, size: { width: Math.max(W, H), height: Math.max(W, H) } } } : {}) }), page = await ctx.newPage(); page.setDefaultTimeout(0);
   await ctx.route((u) => !u.href.startsWith(S.url), (r) => { if (/^(data|blob):/.test(r.request().url())) return r.continue(); foreign.push(r.request().url()); r.abort(); });
   if (resume != null) await page.addInitScript((s) => { if (!sessionStorage.getItem('t0')) { sessionStorage.setItem('t0', '1'); sessionStorage.setItem('hwdlive.resume', JSON.stringify({ at: Date.now(), view: 'overview', startS: s })); } }, resume);
   if (lean) await page.addInitScript(() => {   // what a phone's browser may not offer: full-float render targets, linear filtering of float textures, big textures; and a store that throws
@@ -53,7 +57,7 @@ const scan = (p, state) => p.E(({ state, mobile }) => {
   for (const el of document.querySelectorAll('button, a[href], input, select, #list .row')) {
     if (!el.checkVisibility || !el.checkVisibility()) continue; const r = el.getBoundingClientRect(); if (!r.width || r.top >= vh - 0.5) continue;
     if (el.closest('#attrib') || (el.tagName === 'A' && el.closest('.pop') && !el.classList.contains('listen'))) continue;   // links inside a sentence
-    let clip = false; for (let q = el.parentElement; q && q !== document.body; q = q.parentElement) { if (/(auto|scroll|hidden)/.test(getComputedStyle(q).overflowY)) { const a = q.getBoundingClientRect(); if (r.bottom <= a.top + 1 || r.top >= a.bottom - 1 || r.bottom > a.bottom + 1 || r.top < a.top - 1) clip = true; } } if (clip) continue;
+    let clip = false; for (let q = el.parentElement; q && q !== document.body; q = q.parentElement) { if (/(auto|scroll|hidden)/.test(getComputedStyle(q).overflowY)) { const a = q.getBoundingClientRect(); if (r.bottom <= a.top + 1 || r.top >= a.bottom - 1 || r.bottom > a.bottom + .4 || r.top < a.top - .4) clip = true; } } if (clip) continue;
     n++; const name = el.id || el.getAttribute('aria-label') || el.textContent.trim().slice(0, 18), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), lab = el.type === 'checkbox' ? el.closest('label').getBoundingClientRect() : r;
     if (mobile && (lab.width < MIN - .5 || lab.height < MIN - .5)) out.push(`${state}: ${name} ${Math.round(r.width)}x${Math.round(r.height)}`); if (r.left < -.5 || r.right > vw + .5 || r.top < -.5 || r.bottom > vh + .5) out.push(`${state}: ${name} off screen`);
     if (t && !(el === t || el.contains(t) || t.contains(el)) && !(t.closest('#card') && el.closest('#panel')) && !t.closest('.pop')) out.push(`${state}: ${name} covered by ${t.id || t.className}`);
@@ -66,6 +70,14 @@ const audit = async (p, state) => { const r = await scan(p, state); check(!r.out
 const free = async (p, state) => { const r = await p.E(() => { const c = HWD.ui.covered(), id = HWD.qa.idOf ? null : 0, k = HWD.qa.selected && HWD.qa.selected(), s = k ? HWD.qa.screen(k) : null; return { c, s, H: innerHeight }; }); if (!r.s) { check(false, `${state}: the selected aircraft is not on the screen`); return; }
   const top = r.c.top, bot = r.H - r.c.bottom; check(r.s.y > top + 8 && r.s.y < bot - 8, `${state}: the aircraft at y ${Math.round(r.s.y)} px, free from ${Math.round(top)} to ${Math.round(bot)}`); };
 const pick = (p, how) => p.E((how) => { const t = HWD.qa.tracks().filter(x => x.drawn && x.inView && Math.hypot(x.x, x.z) < 2500), q = how === 'air' ? t.filter(x => !x.ground) : how === 'PC12' ? t.filter(x => x.type === 'PC12') : t.filter(x => x.ground); return (q[0] || t[0] || {}).id ?? null; }, how);
+
+// the list's "inf" markers: whole, inside their row, nothing over them - as the rows are now, and with a phase text far too long for any row
+const markers = async (p) => { for (const long of [false, true]) { const r = await p.E((long) => {
+  let n = 0; const out = [], L = document.querySelector('#list').getBoundingClientRect();
+  for (const row of document.querySelectorAll('#list .row')) { const m = row.querySelector('.ph .inf'); if (!m) continue; if (long) row.querySelector('.pt').textContent = 'Taxiing on the runway 28L after a landing roll (provisional), a text that no row can hold';
+    n++; const a = row.getBoundingClientRect(), b = m.getBoundingClientRect(), t = row.querySelector('.pt').getBoundingClientRect(), y = b.y + b.height / 2, seen = y > L.top + 2 && y < Math.min(L.bottom, innerHeight) - 2, top = seen ? document.elementFromPoint(b.x + b.width / 2, y) : m;
+    if (b.width < 14 || m.scrollWidth > m.clientWidth + 1 || b.left < a.left || b.right > a.right + .5 || t.right > b.left + .5 || !(top === m || (top && top.closest('#card, .pop, #note')))) out.push(row.innerText.replace(/\n/g, ' ').slice(0, 60)); }
+  return { n, out }; }, long); check(r.n > 0 && !r.out.length, `list: ${r.n} inferred phases${long ? ', made far too long' : ''}, every marker whole${r.out.length ? ' -> ' + r.out.join(' | ') : ''}`); } };
 
 // a first visit over a 20 Mbit/s line with 60 ms latency: the first screen, the moment the airport shows, what is said until the detailed aircraft are in
 if (RUN.includes('load')) {
@@ -84,6 +96,9 @@ if (RUN.includes('views')) {
   const gnd = await pick(p, 'ground'); await p.E((id) => HWD.qa.select(id, true), gnd); await settle(p); await p.shot('03_card_ground'); await audit(p, 'card'); if (mobile) await free(p, 'card small');
   if (mobile && DEV !== 'landscape') { await p.page.tap('#card [data-act="more"]'); await settle(p); await p.shot('04_card_full'); await audit(p, 'card full'); await free(p, 'card full'); await p.page.tap('#card [data-act="more"]'); await p.nap(500); }
   const air = await pick(p, 'air'); await p.E((id) => HWD.qa.select(id, true), air); await p.nap(6000); await p.E(() => document.querySelector('#card [data-act="chase"]').click()); await settle(p); await p.shot('05_chase_air'); if (mobile) await free(p, 'chase');
+  { if (mobile) await p.E(() => document.querySelector('#card [data-act="more"]').click()); await p.nap(1500); await p.shot('05_card_full_air');   // the longest card: its last line can be read above the buttons
+    const c = await p.E(() => { const t = document.querySelector('#card .cb'), y = document.querySelector('#card .acts').getBoundingClientRect().top; t.scrollTop = 1e4; const m = t.querySelector('.model') || t.lastElementChild; return { text: t.getBoundingClientRect().bottom, last: m.getBoundingClientRect().bottom, buttons: y, over: t.scrollHeight - t.clientHeight }; });
+    check(c.text <= c.buttons + .5 && c.last <= c.text + 1.5, `full card: the text ends above the buttons (${c.over} px of it to scroll), its last line can be read`); await p.shot('05_card_full_end'); if (mobile) await p.E(() => document.querySelector('#card [data-act="more"]').click()); }
   for (const [b, n] of [['#btn-about', 'about'], ['#btn-atc', 'atc'], ['#statsbtn', 'stats'], ['#btn-settings', 'settings']]) {
     if (n === 'about' || n === 'stats' || n === 'settings') { await p.E(() => document.querySelector('#card [data-act="close"]') && document.querySelector('#card [data-act="close"]').click()); await p.nap(800); }
     await p.E((b) => document.querySelector(b).click(), b); await p.nap(2500); await p.shot('06_' + n); await audit(p, n);
@@ -93,14 +108,24 @@ if (RUN.includes('views')) {
   }
   if (mobile) { const g = await pick(p, 'ground'); await p.E((id) => HWD.qa.select(id, true), g); await settle(p); await p.E(() => document.querySelector('#btn-atc').click()); await settle(p); await p.shot('07_atc_with_aircraft'); await free(p, 'ATC sheet over a selected aircraft'); await p.E(() => { document.querySelector('#atc').hidden = true; document.querySelector('#card [data-act="close"]').click(); }); await p.nap(500); }
   if (mobile) { await p.E(() => document.querySelector('#grab').click()); await p.nap(3500); await p.shot('08_list'); await audit(p, 'list'); }
+  await markers(p);
   await finish(p, 'views');
 }
 // when a type with a detailed model is within 2.2 km of the airport: { type: [recording times] }, from the page's own file
 const nearby = () => {
   const pack = JSON.parse(fs.readFileSync(path.join(DIR, 'data/recorded_hour.json'), 'utf8')), M = JSON.parse(fs.readFileSync(path.join(DIR, 'assets/manifest.js'), 'utf8').match(/export const ASSETS = (.*);/)[1]), have = new Set(Object.keys(M).filter(k => M[k].model).map(k => path.basename(k, '.glb').toUpperCase()));
-  const seen = {}, st = {}, C = pack.center; for (const e of pack.events) for (const [k, ch] of e.p.d) { const a = st[k] ||= {}; Object.assign(a, ch); if (have.has(a.t) && a.lat && Math.hypot((a.lat - C.lat) * 111, (a.lon - C.lon) * 88) < 2.2) (seen[a.t] ||= []).push(e.T); }
-  return { pack, seen };
+  const seen = {}, classes = new Map(), st = {}, C = pack.center; for (const e of pack.events) for (const [k, ch] of e.p.d) { const a = st[k] ||= {}; Object.assign(a, ch); if (!a.t || !a.lat || Math.hypot((a.lat - C.lat) * 111, (a.lon - C.lon) * 88) >= 2.2) continue; if (have.has(a.t)) (seen[a.t] ||= []).push(e.T); if (/[a-z]/.test(a.t) && !classes.has(a.t)) classes.set(a.t, e.T); }
+  return { pack, seen, classes };
 };
+// aircraft shown by class (none may be in the hour: then there is nothing to see)
+if (RUN.includes('class')) {
+  const { pack, classes } = nearby(); say('classes in the recording:', classes.size || 'none');
+  for (const [t, at] of classes) { const p = await open({ resume: Math.max(0, at - pack.from - 25) }); let id = null; for (let i = 0; i < 60 && id == null; i++) { id = await p.E((t) => (HWD.qa.tracks().find(x => x.type === t && x.drawn && Math.hypot(x.x, x.z) < 4000) || {}).id ?? null, t); await p.nap(1500); }
+    if (id == null) { check(false, `${t}: not on the screen near the airport`); await finish(p, 'class'); continue; }
+    await p.E((id) => HWD.qa.select(id, true), id); if (mobile && DEV !== 'landscape') await p.E(() => document.querySelector('#card [data-act="more"]').click()); await settle(p); await p.shot('17_class_' + t.replace(/\W+/g, '_').toLowerCase());
+    const s = await p.E((id) => ({ card: document.querySelector('#card').innerText, row: (document.querySelector(`#list [data-id="${id}"]`) || {}).innerText || '', label: (document.querySelector(`#labels [data-id="${id}"]`) || {}).innerText || '', name: HWD.qa.tracks().find(x => x.id === id).cls }), id);
+    check(s.card.includes(t) && /by class only/i.test(s.card) && /stand-in of a typical/i.test(s.card) && s.row.includes(t) && s.label.includes(t), `${t}: card, list row and label say the class, drawn as ${s.name}`); await finish(p, 'class ' + t); }
+}
 // a detailed aircraft from close: the page is started at a place of the recording where one is near the airport (found in the page's own file, not printed)
 if (RUN.includes('model')) {
   const { pack, seen } = nearby();
@@ -136,6 +161,15 @@ if (RUN.includes('snapshot')) { const p = await open({ url: '#snapshot' }); awai
 if (RUN.includes('frame')) { const p = await open({ frame: true, connect: "'none'" }); await p.nap(6000); say('aircraft files in:', await modelsIn(p)); const s = await p.E(() => ({ n: HWD.qa.counts().drawn, g: HWD.world.groundMode, m: [...HWD.views.map.values()].filter(v => v.loaded).length })); check(s.n > 3 && s.g === 'naip' && s.m > 0, `in a sandboxed frame without fetch(): ${s.n} aircraft, ground ${s.g}, ${s.m} detailed`); await p.shot('12_frame'); await finish(p, 'frame', /allow-scripts and allow-same-origin/); }
 if (RUN.includes('fail')) for (const [n, re, want] of [['model', new RegExp((Object.entries(nearby().seen).sort((a, b) => b[1].length - a[1].length)[0] || ['none'])[0] + '\\.glb\\.\\d+\\.js', 'i'), /did not load/], ['photograph', /naip.*\.jpg/, /photograph did not load/], ['traffic', /assets\/pack\.js/, /traffic did not load/], ['graph', /hwd_taxigraph\.js/, null]]) {
   const p = await open({ fail: re }); let note = ''; for (let i = 0; i < 40 && !(want && want.test(note)); i++) { await p.nap(1500); note = await p.E(() => document.querySelector('#note').textContent); if (!want && i > 3) break; } const s = await p.E(() => HWD.qa.counts().drawn);
-  check(!want || want.test(note), `${n} file missing: the page runs, ${s} aircraft drawn, says "${note}"`); await p.shot('13_fail_' + n); await finish(p, 'fail ' + n, /500|did not load|not loaded|Failed to load|NAIP|taxi graph/); }
+  check(!want || want.test(note), `${n} file missing: the page runs, ${s} aircraft drawn, says "${note}"`);
+  if (n === 'traffic') { const c = await p.E(() => ({ m: (HWD.qa.sceneTime() - HWD_PAGE.from) / 60e3, t: document.querySelector('#clock').innerText, sun: HWD.env.state && HWD.env.state.lightMode })); check(c.m > -0.5 && c.m < 10, `without the traffic the clock runs from the start of the recorded hour (${c.t}, minute ${c.m.toFixed(1)}), not at the present time`); }
+  await p.shot('13_fail_' + n); await finish(p, 'fail ' + n, /500|did not load|not loaded|Failed to load|NAIP|taxi graph/); }
 if (RUN.includes('lost')) { const p = await open(); await p.nap(9000); await p.E(() => HWD.view('green', true)); const t = await p.E(() => HWD.qa.sceneTime()); await p.E(() => { window.__old = 1; const e = document.querySelector('#gl').getContext('webgl2').getExtension('WEBGL_lose_context'); e.loseContext(); }); await p.nap(700); await p.shot('14_lost'); await p.F.waitForFunction(() => !window.__old && window.__hwdReady, null, { timeout: 0, polling: 300 }); await p.nap(4000); const b = await p.E(() => ({ t: HWD.qa.sceneTime(), v: (document.querySelector('#views .on') || {}).dataset, r: HWD.qa.counts().render })); check(b.v && b.v.view === 'green' && b.t >= t - 3000 && b.t < t + 120000, `after a lost context the page is back: view ${b.v && b.v.view}, ${((b.t - t) / 1000).toFixed(0)} s on in the recording, render ${b.r.join(' x ')}`); await p.shot('15_back'); await finish(p, 'lost', /CONTEXT_LOST|context/i); }
+// the browser films what it shows; the part of the picture that is free of bars in both positions must never be black (it shows a sunlit airport)
+if (RUN.includes('turn')) {
+  const dir = path.join(OUT, `turn_${DEV}${WK ? '_webkit' : ''}`); fs.rmSync(dir, { recursive: true, force: true }); const p = await open({ film: dir, dpr: 1 }); await p.nap(9000); await modelsIn(p); const t0 = Date.now();
+  for (let i = 0; i < 6; i++) { await p.page.setViewportSize(i % 2 ? { width: W, height: H } : { width: H, height: W }); await p.nap(6000); const z = await p.E(() => { const c = document.querySelector('#gl'); return [c.clientWidth, c.clientHeight, Math.abs(c.width / c.height - c.clientWidth / c.clientHeight) < 0.02]; }); if (!z[2]) check(false, `turn ${i + 1}: the canvas has the shape of the screen (${z})`); }
+  const dur = (Date.now() - t0) / 1000, v = p.page.video(); await finish(p, 'turn'); const f = await v.path(), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', 'crop=80:100:295:215,scale=1:1:flags=area,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 }), n = Math.min(raw.length, Math.round((dur + 2) * 25)), last = [...raw.subarray(raw.length - n)], dark = last.filter(x => x < 20).length;
+  check(n > 400 && !dark, `six turns, ${n} frames of the browser's own film (${path.relative(HWD, f)}): ${dark} black, darkest ${Math.min(...last)} of 255`);
+}
 await browser.close(); say(bad.length ? `${bad.length} FAILED` : 'all checks passed'); for (const b of bad) say('  ', b); process.exit(bad.length ? 1 : 0);

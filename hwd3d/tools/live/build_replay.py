@@ -38,12 +38,16 @@ aircraft not flagged LADD/PIA (dbFlags & 12) and adds the local Mictronics `_mx`
 generated into hwd3d/out/replay/ (gitignored) and never committed. A leak check walks every string of the written pack
 and compares it with the original hex addresses, registrations and callsigns of the window (counts only are reported).
 
+Types that point to flagged aircraft (--flagged-types class; the published page is built with it, docs/phase6_page.md section 3): a type that
+only LADD / PIA aircraft fly in the window is replaced by its class ('Business jet', 'Piston single' ..., the names of js/live/replay_classes.js)
+in every record. Which types these are is found here, in memory, from the recording's flags; only their number is printed or written.
+
 usage: python3 tools/live/build_replay.py                      # both presets, type-only
        python3 tools/live/build_replay.py --pack harness       # + the harness windows heli, pat, night
        python3 tools/live/build_replay.py --pack weekday --ident full
        python3 tools/live/build_replay.py --from 2026-11-07T19:00Z --minutes 45 --name sat
 """
-import argparse, glob, gzip, json, math, os, re, shutil, sys, time, urllib.parse
+import argparse, glob, gzip, json, math, os, re, secrets, shutil, sys, time, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
@@ -148,14 +152,48 @@ def strings(o, acc):
     return acc
 
 
+def type_class(t, cats):
+    """The class a type is shown by (a name of js/live/replay_classes.js CLASSES), or None: no type is given then. From the FAA table the app
+    uses (js/aircraft/ga_acd.js: engine class, number of engines, MTOW) and its list of helicopters; a designator that is in neither goes by the
+    emitter categories the aircraft reported (cats), a light one as a piston single, as js/aircraft/ga_dims.js classOf assumes [inf]."""
+    js = lambda f: open(os.path.join(ROOT, 'js', 'aircraft', f), encoding='utf-8').read()
+    acd = json.loads(re.search(r'^export const ACD = (\{.*\});$', js('ga_acd.js'), re.M)[1])
+    heli = set(re.findall(r"'(\w+)'", re.search(r'HELI_TYPES = new Set\(\[(.*?)\]\)', js('ga_dims.js'), re.S)[1]))
+    if t in heli or 'A7' in cats: return 'Helicopter'
+    # turbocharged and pressurised versions stand in the table under the plain type (T206 -> C206)
+    r = acd.get(t) or (acd.get('C' + t[1:]) if re.fullmatch(r'[TP]\d\d\d', t) else None)
+    if r and r[5]:
+        many = (r[6] or 1) >= 2
+        return {'Piston': ('Piston single', 'Piston twin'), 'Turboprop': ('Turboprop single', 'Turboprop twin')}[r[5]][many] if r[5] != 'Jet' else 'Jet airliner' if (r[4] or 0) > 50000 else 'Business jet'
+    if 'B1' in cats: return 'Glider'
+    return 'Piston single' if not cats or cats <= {'A0', 'A1'} else None
+
+
+def flagged_types(t0, t1, a):
+    """{type: its class} of the types that only LADD / PIA aircraft fly in the window (inside the pack's area). In memory only."""
+    salt = secrets.token_bytes(16); d1 = S.D1(salt=salt); types = {}; cats = {}; flagged = set()
+    for _T, p in B.stream(t0, t1, a.rec, a.radius_nm, a.max_alt_ft, 'full', False, salt=salt):
+        for x in p.get('ac', []):
+            m = x.get('_masked'); k = x['hex'] if m else d1.key(x['hex'])   # (the same key before and after a flag arrived)
+            if m: flagged.add(k)
+            if x.get('t'): types.setdefault(x['t'], set()).add(k)
+            if x.get('category'): cats.setdefault(k, set()).add(x['category'])
+    return {t: type_class(t, set().union(*(cats.get(k, set()) for k in ks))) for t, ks in types.items() if ks <= flagged}
+
+
 def build(name, t0, minutes, desc, a, mx):
     t1 = t0 + minutes * 60.0
+    by_class = flagged_types(t0, t1, a) if a.flagged_types == 'class' else {}; n_class = set()
     st = {}; ev = []; state = {}; keys = set(); n_masked = set()
     for T, p in B.stream(t0, t1, a.rec, a.radius_nm, a.max_alt_ft, a.ident, a.ident == 'full', stats=st):
         rows = []
         for x in p.get('ac', []):
             r = {k: x[k] for k in KEEP if k in x}; h = r.get('hex')
             if h is None: continue
+            if r.get('t') in by_class:
+                n_class.add(h); c = by_class[r['t']]; r.pop('desc', None); r.pop('_mx', None)
+                if c: r['t'] = c
+                else: r.pop('t')
             keys.add(h)
             if r.get('_masked'): n_masked.add(h)
             o = state.get(h, {}); miss = object()
@@ -184,7 +222,8 @@ def build(name, t0, minutes, desc, a, mx):
             'center': {'lat': S.ARP[0], 'lon': S.ARP[1], 'radius_nm': a.radius_nm},
             'filter': {'radius_nm': a.radius_nm, 'max_alt_ft': a.max_alt_ft, 'ground': True},
             'd1': {'rule': 'dbFlags & 4 (PIA) | dbFlags & 8 (LADD)', 'masked_aircraft': len(n_masked),
-                   'flagged_aircraft': st.get('masked_flagged', 0), 'ident': a.ident},
+                   'flagged_aircraft': st.get('masked_flagged', 0), 'ident': a.ident,
+                   'flagged_types': a.flagged_types, 'types_by_class': len(by_class), 'aircraft_by_class': len(n_class)},
             'ident': (mx.label() if (a.ident == 'full' and mx is not None and mx.ready) else None),
             'sampling': sampling, 'holes_note': 'adsb.lol recorder: ~14 s observed per minute, then a ~46 s hole; '
                                                 'display lookahead_s behind and interpolate between real fixes',
@@ -204,13 +243,15 @@ def build(name, t0, minutes, desc, a, mx):
     else:                     # type-only: no original identity at all
         leak = {'mode': 'type-only', 'original_identities': len(orig), 'found': len(found)}
         ok = not found
+    if {t.lower() for t in by_class} & strings(pack, set()): ok = False; leak['flagged_only_types_left'] = True
     meta = {k: v for k, v in pack.items() if k not in ('events', 'metar')}
     meta.update(file=os.path.basename(fn), bytes_gz=os.path.getsize(fn), bytes_json=len(txt), aircraft_keys=len(keys),
                 metar_reports=len(metar), leak_check=dict(leak, ok=ok))
     json.dump(meta, open(os.path.join(a.out, f'pack_{name}_meta.json'), 'w'), indent=1)
     print(f'{fn}: {len(ev)} events {iso(pack["from"])} - {iso(pack["until"])}, {len(keys)} aircraft keys, '
           f'{len(n_masked)} masked, {len(metar)} METARs, {os.path.getsize(fn) / 1e6:.2f} MB gz ({len(txt) / 1e6:.1f} MB json); '
-          f'sampling {sampling}; leak check {"OK" if ok else "FAILED"} {leak}')
+          f'sampling {sampling}; leak check {"OK" if ok else "FAILED"} {leak}'
+          + (f'; shown by class: {len(by_class)} type(s), {len(n_class)} aircraft' if a.flagged_types == 'class' else ''))
     if not ok:
         os.remove(fn); sys.exit(f'{name}: leak check failed - pack deleted')
     return meta
@@ -223,6 +264,8 @@ def main():
     ap.add_argument('--name', help='name of a custom window (with --from)')
     ap.add_argument('--radius-nm', type=float, default=RADIUS_NM); ap.add_argument('--max-alt-ft', type=float, default=MAX_ALT_FT)
     ap.add_argument('--ident', choices=['type-only', 'full'], default='type-only')
+    ap.add_argument('--flagged-types', choices=['type', 'class'], default='type',
+                    help='class: a type that only LADD / PIA aircraft fly in the window is given as its class (for the published page)')
     ap.add_argument('--lookahead', type=float, default=LOOKAHEAD_S)
     ap.add_argument('--rec', default=S.REC_PACK); ap.add_argument('--out', default=OUT)
     a = ap.parse_args()

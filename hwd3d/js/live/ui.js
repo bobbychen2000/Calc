@@ -24,7 +24,9 @@
 //  - labels do not take touches on a touch screen (a finger that lands on one turns the view as anywhere else); the app asks labelAt(x, y) on a tap;
 //  - nothing under a finger is redrawn while it is down (the lists are rewritten every second: a tap on a row could end on another element);
 //  - setNote: the small line for what is still loading or did not load; opts.typeOnly / opts.modes: the search text of a type-only recording and the
-//    choice between the recorded hour and one instant of it.
+//    choice between the recorded hour and one instant of it;
+//  - an aircraft that the recording shows by class (replay_classes.js) reads as its class everywhere; a phase that is too long for its row loses letters, never
+//    its "inf" marker; the FAA table's model names lose the maker written twice (modelName).
 // Dropped: SFO's gate / stand rows vs SFO's flight plan, routes, airline headlines and lessor rules, flysfo / FlightAware
 // deep links (they would turn a track into a lookup of a private aircraft), the hex in the card.
 import { phaseLabel, category, listed } from './traffic.js';
@@ -33,6 +35,7 @@ import { statusLine } from './stats.js';
 import { RULES } from './classifier.js';
 import { INHG_HPA } from '../env/wx/metar.js';
 import { FIELD_ELEV_FT } from '../geo.js';
+import { isClass } from './replay_classes.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,10 +47,19 @@ export const VIEW_NAMES = [['overview', 'Overview'], ['tower', 'Tower'], ['green
 // provenance names (fix round 1): registration / type / operator of a record are the aggregator's DATABASE values, not broadcast
 const SRC_NAME = { adsb: 'broadcast', adsb_db: 'aggregator database (adsb.lol / adsb.fi)', mictronics: 'Mictronics database', icao_address: 'derived from the ICAO address (US block) - inferred', faa_acd: 'FAA ACD', inf: 'inferred' };
 // why a masked aircraft shows type only: only 'd1' means it is flagged LADD / PIA
-const maskHead = (I) => I.maskWhy === 'd1' ? 'Identity withheld · LADD / PIA' : 'Shown by type only';
+const maskHead = (I) => I.maskWhy === 'd1' ? 'Identity withheld · LADD / PIA' : isClass(I.icaoType) ? 'Shown by class only' : I.icaoType ? 'Shown by type only' : 'Type not reported';
 const maskReg = (I) => I.maskWhy === 'd1' ? 'withheld (LADD / PIA: type only)' : 'not shown';
 const PARK_KIND = { tiedown: 'tie-down', tie_down: 'tie-down', ramp: 'ramp spot', hangar_apron: 'hangar apron', helipad: 'helipad', hangar: 'hangar', door: 'hangar door', unspotted: 'no mapped spot' };
 const inf = (t) => `<span class="inf" title="${esc(t || 'inferred')}">inf</span>`;
+/** The FAA table writes "MANUFACTURER Maker Model" ('CESSNA Cessna Skyhawk 172/Cutlass'): the maker once ('Cessna Skyhawk 172/Cutlass'; 'PIPER Cherokee Arrow' -> 'Piper Cherokee Arrow') */
+export function modelName(s) {
+  const w = String(s).trim().split(/\s+/); let k = 0; while (k < w.length && /^[A-Z][A-Z'&./-]*$|^-$/.test(w[k])) k++;   // the capitals at the start
+  for (let h = k >> 1; h > 0; h--) if (w.slice(0, h).join(' ') === w.slice(h, 2 * h).join(' ')) { k = h; break; }
+  if (!k || k === w.length) return s; const maker = w.slice(0, k), rest = w.slice(k), has = (m) => m.length > 2 && rest.some(r => r.toUpperCase().replace(/^\W+/, '').startsWith(m));
+  return (maker.flatMap(m => m.split(/[-/]/)).some(has) ? rest : maker.map(m => m.replace(/[A-Z]{4,}/g, c => c[0] + c.slice(1).toLowerCase())).concat(rest)).join(' ');
+}
+const nameOfType = (I) => I.typeName ? I.src && I.src.name === 'faa_acd' ? modelName(I.typeName) : I.typeName : null;
+const NO_TYPE = 'type not reported', BY_CLASS = 'shown by class';   // what stands in place of the model's name
 
 export class UI {
   constructor(root, opts) {
@@ -125,7 +137,7 @@ export class UI {
     this.el.card.addEventListener('click', e => {
       const b = e.target.closest('button[data-act]'); if (!b) return;
       const a = b.dataset.act; if (a === 'close') this.o.onSelect(null);
-      else if (a === 'more') { this.cardFull = !this.cardFull; this.el.card.classList.toggle('mini', !this.cardFull); b.textContent = this.cardFull ? 'Less' : 'Details'; b.setAttribute('aria-expanded', this.cardFull); this.el.card.scrollTop = 0; }
+      else if (a === 'more') { this.cardFull = !this.cardFull; this.el.card.classList.toggle('mini', !this.cardFull); b.textContent = this.cardFull ? 'Less' : 'Details'; b.setAttribute('aria-expanded', this.cardFull); this._cb.scrollTop = 0; this.cardMore(); }
       else this.o.onFollow(a);
     });
   }
@@ -204,7 +216,7 @@ export class UI {
       if (this.tab === 'all' && tab === 'over' && !this.o.showOthers()) continue;
       if (q) {
         const I = tr.ident;   // masked tracks carry no reg / callsign / operator (D1), so they cannot be searched by them
-        const hay = [I.label, I.reg, I.callsign, I.operator, I.icaoType, I.typeName, tr.park && tr.park.zone, phaseLabel(tr)].filter(Boolean).join(' ').toLowerCase();
+        const hay = [I.label, I.reg, I.callsign, I.operator, I.icaoType, nameOfType(I), tr.park && tr.park.zone, phaseLabel(tr)].filter(Boolean).join(' ').toLowerCase();
         if (!hay.includes(q)) continue;
       }
       out.push({ tr, cat, tab });
@@ -226,10 +238,10 @@ export class UI {
       const I = tr.ident, D = tr.disp, id = this.o.idOf(tr.key);
       const alt = altShort(this.altFor(tr));                   // ft MSL at the display time (legend above the rows)
       const spd = tr.stale ? '' : D.gs > 1 ? `${fmtInt(D.gs / KT)} kt` : '';
-      const sub = I.masked ? (I.typeName || (I.icaoType ? '' : 'type not reported')) : [I.reg && I.reg !== I.label ? I.reg : null, I.operator, I.typeName].filter(Boolean).join(' · ');
+      const sub = I.masked ? (nameOfType(I) || (isClass(I.icaoType) ? BY_CLASS : I.icaoType ? '' : NO_TYPE)) : [I.reg && I.reg !== I.label ? I.reg : null, I.operator, nameOfType(I)].filter(Boolean).join(' · ');
       const ph = this.ph(tr, now);
       return `<div class="row c-${cat}${this.sel === tr.key ? ' sel' : ''}${tr.stale ? ' stale' : ''}${tr.info && tr.info.emergency ? ' emg' : ''}" data-id="${id}" role="listitem">
-  <div class="l1"><b>${esc(I.label)}</b>${I.icaoType && I.icaoType === I.label ? '' : `<span class="ty mono">${esc(I.icaoType || '····')}</span>`}${I.masked && !(this.o.typeOnly && I.maskWhy !== 'd1') ? `<span class="d1" title="${I.maskWhy === 'd1' ? 'LADD / PIA: type only' : 'type-only feed'}">type only</span>` : ''}<span class="ph">${esc(ph)}${isInf(tr) ? ' ' + inf('phase or spot inferred') : ''}</span></div>
+  <div class="l1"><b>${esc(I.label)}</b>${I.icaoType && I.icaoType === I.label ? '' : `<span class="ty mono">${esc(I.icaoType || '····')}</span>`}${I.masked && !(this.o.typeOnly && I.maskWhy !== 'd1') ? `<span class="d1" title="${I.maskWhy === 'd1' ? 'LADD / PIA: type only' : 'type-only feed'}">type only</span>` : ''}<span class="ph"><span class="pt">${esc(ph)}</span>${isInf(tr) ? inf('phase or spot inferred') : ''}</span></div>
   <div class="l2"><span class="rt">${esc(sub)}</span><span class="nums mono">${esc([alt, spd].filter(Boolean).join('  '))}</span></div></div>`;
     }).join('') : `<div class="empty">${this.q ? 'No matches.' : { air: 'No HWD traffic in the air right now.', ground: 'No aircraft on the ground yet.', heli: 'No helicopters right now.', over: 'No overflights right now.', all: 'No traffic yet.' }[this.tab]}</div>`;
     // the altitude legend (m7): the rows print '1,450 ft'; what that number is and how it was made, marked inferred
@@ -258,12 +270,12 @@ export class UI {
     const vs = D.vs && !D.ground && !tr.stale ? D.vs / FT * 60 : null;
     C.className = 'c-' + cat + (this.cardFull ? '' : ' mini');
     // the line of numbers of the small card (phones)
-    const sum = [AT ? AT.msl : D.ground || tr.stale ? 'on the ground' : null, tr.stale ? null : fmtInt(D.gs / KT) + ' kt', P.rwy ? 'runway ' + P.rwy : null].filter(Boolean).join(' · ');
+    const sum = [AT ? esc(AT.msl) + ' ' + inf(AM.title) : D.ground || tr.stale ? 'on the ground' : null, tr.stale ? null : fmtInt(D.gs / KT) + ' kt', P.rwy ? 'runway ' + esc(P.rwy) : null].filter(Boolean).join(' · ');
     const html = `
 <div class="al">${head}</div>
 <div class="fl"><b>${esc(I.label || 'Aircraft')}</b>${!I.masked && I.callsign && I.callsign !== I.label ? `<span class="mono dim">${esc(I.callsign)}</span>` : ''}</div>
-<div class="ty">${esc(I.typeName || (I.icaoType ? '' : 'Type not reported'))}${I.icaoType ? ` <span class="mono dim">${esc(I.icaoType)}</span>` : ''}</div>
-<div class="ph c-${cat}">${esc(this.ph(tr, now))}${P.src === 'inf' ? ' ' + inf(P.rule || 'inferred phase') : ''}</div><div class="sum mono">${esc(sum)}</div>
+<div class="ty">${esc(nameOfType(I) || (I.icaoType || I.masked ? '' : 'Type not reported'))}${I.icaoType && I.icaoType !== I.label ? ` <span class="mono dim">${esc(I.icaoType)}</span>` : ''}</div>
+<div class="ph c-${cat}">${esc(this.ph(tr, now))}${P.src === 'inf' ? ' ' + inf(P.rule || 'inferred phase') : ''}</div><div class="sum mono">${sum}</div>
 <dl>
   <dt>Registration</dt><dd${I.masked ? '' : ' class="mono"'}>${I.masked ? `<span class="dim">${maskReg(I)}</span>` : I.reg ? esc(I.reg) + (I.regSrc ? ` <span class="dim small">${esc(SRC_NAME[I.regSrc] || I.regSrc)}</span>` : '') + (I.regSrc === 'icao_address' ? ' ' + inf('N-number derived from the ICAO address; not checked against the registry') : '') : '—'}</dd>
   ${!I.masked && I.callsign && I.callsign === I.label && I.reg && I.reg !== I.callsign ? `<dt>Callsign</dt><dd class="mono">${esc(I.callsign)}</dd>` : ''}
@@ -278,10 +290,13 @@ export class UI {
 </dl>
 ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}`;
     // the buttons are made once (a finger or a pointer may be on its way to one); only the text above them is rewritten
-    if (!this._cb) { C.innerHTML = '<button data-act="close" class="x" aria-label="Close">×</button><div class="cb"></div><div class="acts"><button data-act="follow">Follow</button><button data-act="chase">Chase</button><button data-act="free">Free<span class="wide"> camera</span></button><button data-act="more"></button></div>'; this._cb = C.querySelector('.cb'); }
-    if (C._h !== html) { const st = C.scrollTop; this._cb.innerHTML = html; C.scrollTop = st; C._h = html; }
+    if (!this._cb) { C.innerHTML = '<button data-act="close" class="x" aria-label="Close">×</button><div class="cb"></div><div class="acts"><button data-act="follow">Follow</button><button data-act="chase">Chase</button><button data-act="free">Free<span class="wide"> camera</span></button><button data-act="more"></button></div>'; this._cb = C.querySelector('.cb'); this._cb.addEventListener('scroll', () => { this.hold = Math.max(this.hold, performance.now() + 350); this.cardMore(); }, { passive: true }); }
+    if (C._h !== html) { const st = this._cb.scrollTop; this._cb.innerHTML = html; this._cb.scrollTop = st; C._h = html; this.cardMore(); }
     for (const b of C.querySelectorAll('.acts button')) { const a = b.dataset.act; if (a === 'more') { b.textContent = this.cardFull ? 'Less' : 'Details'; b.setAttribute('aria-expanded', this.cardFull); } else { b.classList.toggle('on', extra.follow === a); b.setAttribute('aria-pressed', extra.follow === a); } }
   }
+
+  /** the text of the card fades at its lower edge while more of it can be scrolled up */
+  cardMore() { const t = this._cb; t.classList.toggle('more', t.scrollTop + t.clientHeight < t.scrollHeight - 2); }
 
   // ------------------------------------------------------------ 3D labels
   updateLabels(items, W, H) { // items: [{id, x, y, depth, cat, text, sub, sel, stale}]

@@ -27,6 +27,15 @@ const COVER = { FEW: 0.14, SCT: 0.4, BKN: 0.68, OVC: 0.95 };
 // well; how far is a choice of appearance [inf].
 export const lowSunBoost = (el) => sstep(25, 6, el) * (0.33 - 0.08 * sstep(2, -2, el)) + 0.45 * sstep(7, 0, el) * sstep(-6, -1, el);
 
+export const TWI = { gain: [[-12, 399, 26800], [-10, 260, 3810], [-9, 200, 1640], [-8, 125, 715], [-7, 69.3, 295], [-6, 37.2, 126], [-5, 18.9, 54.7], [-4, 9.61, 23.9], [-3, 5.15, 11.5], [-2, 3.07, 6.25], [-1, 1.99, 3.68], [0, 1.48, 2.57], [1, 1.23, 1.93], [2, 1.11, 1.55], [3, 1.04, 1.24], [4, 1, 1]],
+  glow: [0.017, 0.0135, 0.0105], zenith: 0.007, lamps: 0.042, from: 1, to: -9 };
+export function twilight(el) {
+  if (el >= 4) return null;
+  const T = TWI.gain; let i = 1; while (i < T.length - 1 && el > T[i][0]) i++; const [a, b] = [T[i - 1], T[i]], u = Math.min(1, Math.max(0, (el - a[0]) / (b[0] - a[0])));
+  const g = (k) => Math.exp(Math.log(a[k]) + (Math.log(b[k]) - Math.log(a[k])) * u), w = sstep(4, 1.5, el), n = sstep(TWI.from, TWI.to, el), L = TWI.lamps * n;
+  return { sky: [w, g(1), TWI.zenith * n, n], light: [w, g(2), 0, 0], glow: TWI.glow, dull: 0.18 * sstep(4, 2.6, el), lamps: { up: [0.90 * L, L, 1.25 * L], hz: [1.05 * L, 0.98 * L, 0.90 * L], ground: [0.16 * L, 0.16 * L, 0.18 * L] } };
+}
+
 export function applyEnvToRenderer(R, world, E, { quality = 'high', force = false } = {}) {
   const st = world._env || (world._env = { key: '', cloudItems: [], exposure: 0.45, nightF: 0 });
   const M = E.wx && E.wx.decoded ? metarSummary(E.wx.decoded) : null;
@@ -51,17 +60,12 @@ export function applyEnvToRenderer(R, world, E, { quality = 'high', force = fals
     fog: [E.atm.sigmaSurface * Math.exp(GY / fogTop), 1 / fogTop, 1.0, 1.0],
     cloud: [ownOf(main), main ? baseOf(main) : 1500, lowSlab ? 4200 : 14000, 0.5],
     cloudWind: [windTo[0] * wms, windTo[2] * wms], cloudTex: world.textures.clouds, noiseTex: world.textures.noise, refPos: [0, GY + 45, 0],
-    slab: lowSlab, wind: [windTo[0] * wms, windTo[2] * wms],
+    slab: lowSlab, wind: [windTo[0] * wms, windTo[2] * wms], twilight: twilight(elN),
   };
   R.setupSky(env);
-  // night: a faint moon / city-glow ambient floor so silhouettes stay readable (sfo3d values)
-  const nf = sstep(3, -9, elN);
-  const floorUp = [0.010, 0.012, 0.018].map(v => v * nf), floorHz = [0.012, 0.011, 0.012].map(v => v * nf);
-  R.light.skyUp = R.light.skyUp.map((v, i) => Math.max(v, floorUp[i])); R.light.skyHorizon = R.light.skyHorizon.map((v, i) => Math.max(v, floorHz[i]));
-  R.light.ground = R.light.ground.map((v, i) => Math.max(v, floorHz[i] * 0.5));
   const nightF = sstep(6, -4, elN);
   const dark = sstep(2, -10, elN);
-  const exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + lowSunBoost(elN) * (1 - dark);
+  const exposure = (0.45 + 0.25 * (env.cloud[0] > 0.6 ? 1 : 0) * (1 - dark)) * (1 - dark) + 2.4 * dark + lowSunBoost(elN) * (1 - dark) + 0.43 * sstep(4, -1, elN) * sstep(-9.5, -3.5, elN);
   R.extraCommon = Object.assign(R.extraCommon || {}, { uNight: nightF });
   setClouds(R, world, st, lowSlab ? { H: env.cloud[1], cov: env.cloud[0] } : null);
   if (world.setWind) world.setWind(E.wind && E.wind.fromTrue != null ? E.wind.fromTrue : null, E.wind ? E.wind.speed : 0, E.wind ? E.wind.sockExt : null);

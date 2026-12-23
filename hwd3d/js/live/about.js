@@ -1,22 +1,17 @@
-// About panel and the always-visible credit line (hwd3d Phase 2, P4). Replaces sfo3d/js/live/about.js @ a967f9b (SFO
-// sources, airliner models, flysfo gates, VRS routes, the FAA registry): fork map 1.1 "replace (notices of
-// docs/ATTRIBUTION.md)". Kept from it: the two exports (aboutHtml for the About sheet, attribHtml for the footer line,
-// sfo3d realtime_feeds.md s.1: the ADS-B notice must be visible wherever live data is shown) and the "what is real / what
-// is approximate" structure.
+// About panel and the always-visible credit line (hwd3d Phase 2, P4). Replaces sfo3d/js/live/about.js @ a967f9b (fork map 1.1); kept from it: the two exports
+// (aboutHtml for the About sheet, attribHtml for the footer line: the ADS-B notice must be visible wherever the data is shown) and the structure
+// "what is real / what is inferred / what is approximate".
 //
-// NOTICES = the block "Notices to show in the app (About / credits panel) and in any distribution" of
-// docs/ATTRIBUTION.md, word for word (the two ODbL lines are required: ODbL 4.3 for the app as a Produced Work; the
-// Mictronics line is required by ODC-By 4.2-4.3; the FAA and USDA lines are courtesy credits, USDA asks for its credit).
+// NOTICES = the block "Notices to show in the app (About / credits panel) and in any distribution" of docs/ATTRIBUTION.md, word for word. The two ODbL lines are
+// required (ODbL 4.3: the app is a Produced Work), so is the Mictronics line (ODC-By 4.2-4.3); the FAA and USDA lines are courtesy credits, USDA asks for its credit.
 // Added here, each with its source:
-//  - adsb.fi, only while the relay uses it (live only): its README @ 9fe1c9a "You must cite adsb.fi and include a link to
-//    our home page", "personal, non-commercial use only" (quoted by P1, docs/phase2_relay.md section 3);
-//  - weather: NOAA / NWS Aviation Weather Center METAR KHWD (US Government work; aviationweather.gov, P1 section 3);
-//  - the ground texture is USDA NAIP 2024 imagery (P2 docs/phase2_world.md section 3; same USDA credit as the measurement
-//    line; P2 asks the orchestrator to confirm the NAIP licence texts before Phase 2 publishes credits);
-//  - LiveATC.net: linked, never embedded (D2; its terms could not be read: HTTP 403 to automated requests, PLAN 2).
-// Not used and therefore not credited: Google imagery (never), the FAA aircraft registry (not obtained), the City of
-// Hayward layout map (reference only).
+//  - adsb.fi, only while the relay uses it (live only): its README @ 9fe1c9a "You must cite adsb.fi and include a link to our home page", "personal,
+//    non-commercial use only" (docs/phase2_relay.md section 3);
+//  - weather: NOAA / NWS Aviation Weather Center METAR KHWD (US Government work); - the ground texture: USDA NAIP 2024 (docs/phase2_world.md section 3);
+//  - LiveATC.net: linked, never embedded (D2).
+// Not used and therefore not credited: Google imagery (never), the FAA aircraft registry (not obtained), the City of Hayward layout map (reference only).
 import { LIVEATC_URL, TOWER, FREQS } from './atc.js';
+import { CONTROLS_HTML } from './controls.js';
 
 const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const ODBL = 'https://opendatacommons.org/licenses/odbl/1-0/';
@@ -25,7 +20,7 @@ const ODCBY = 'https://opendatacommons.org/licenses/by/1-0/';
 export const NOTICES = [
   `Airfield data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0) - ${A('https://www.openstreetmap.org/copyright', 'https://www.openstreetmap.org/copyright')}`,
   `Contains information from ADSB.lol (${A('https://adsb.lol', 'https://adsb.lol')}), made available under the ODbL 1.0 (${A(ODBL, ODBL)})`,
-  `The Hayward airport data set (<code>data/hwd_airport.json</code> / <code>.js</code>) is a derived database made available under the Open Database License 1.0. The file, and the tools and pinned inputs that build it, are in this repository.`,
+  `The Hayward airport data set (<code>data/hwd_airport.json</code> / <code>.js</code>) is a derived database of this project, made available under the Open Database License 1.0.`,
   `Imagery measurements: USDA NAIP 2024 / 2022 (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations), public domain`,
   `Runway, lighting, airport and chart data: FAA NASR (cycle 2026-10-29), FAA Chart Supplement Southwest U.S. (29 Oct 2026), FAA airport diagram AL-5015 (d-TPP cycle 2611), FAA Aircraft Characteristics Database; design and marking values from FAA AC 150/5300-13B Chg 1 and AC 150/5340-1M Chg 1; based aircraft and operations from the FAA Terminal Area Forecast (2025 edition). These are U.S. Government works.`,
   `Aircraft identity (registration, type, model, operator): Mictronics aircraft database (${A('https://github.com/Mictronics/aircraft-database', 'https://github.com/Mictronics/aircraft-database')}), Open Data Commons Attribution License 1.0 (${A(ODCBY, ODCBY)})`,
@@ -73,7 +68,7 @@ ${live ? '<li>To keep parked aircraft in place between visits, <b>this browser r
 <li>So that an aircraft wears the same generic paint on your next visit, this browser also keeps <b>one random number</b> (the paint salt) in its local storage. It says nothing about any aircraft and is never sent. LADD / PIA aircraft do not use it: their paint is drawn anew every time the page is opened.</li>
 </ul>
 <h4>Controls</h4>
-<p>One finger drags the map · two fingers pinch to zoom, twist to rotate, move up / down to tilt · tap an aircraft or a list row for its card · <i>Follow</i> keeps it in view. Mouse: drag pans, right-drag rotates, wheel zooms.</p>
+${CONTROLS_HTML}
 <h4>ATC</h4>
 <p>The <b>ATC</b> button opens ${A(LIVEATC_URL, 'LiveATC.net')}'s KHWD page in a new tab; this app never plays, relays or records audio. Tower ${TOWER.hours} local; ${FREQS.filter(f => f.ctaf).map(f => 'CTAF ' + f.mhz.toFixed(1)).join('')} when closed.</p>
 <h4>Sources &amp; licences</h4>

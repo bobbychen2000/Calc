@@ -4,7 +4,7 @@
 //    part; the detailed aircraft wait until the airport is on the screen; at most two of them at a time;
 //  - window.HWD_ASSETS = { state() -> { bytes, got, failed }, onchange }: how much of the aircraft files asked for has arrived (js/live/app.js notes);
 //  - any other address: the page's own files as they are, everything else refused here (nothing in the app asks for it in the two modes of the page);
-//  - window.HWD_PAGE for js/live/entry.js; the viewport; the first screen's progress line and its error with a button to try again.
+//  - window.HWD_PAGE for js/live/entry.js; the replay script early, where it is needed; the first screen's progress line and its error with a button to try again.
 import { ASSETS, PAGE } from './assets/manifest.js';
 
 const ROOT = new URL('.', import.meta.url), sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -48,11 +48,11 @@ window.fetch = async (input, init) => {
 };
 
 // ---------------------------------------------------------------- the page around the app
-{ let v = document.querySelector('meta[name="viewport"]'); if (!v) { v = document.createElement('meta'); v.name = 'viewport'; document.head.appendChild(v); }
-  v.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no'; }
-document.documentElement.lang = 'en'; document.documentElement.style.colorScheme = 'dark';
+// the script that plays the hour is fetched along with the others - but not for the frozen instant, which never uses it (the mode as js/live/entry.js finds it)
+{ let m = location.hash.slice(1); if (m !== 'replay' && m !== 'snapshot') try { m = JSON.parse(sessionStorage.getItem('hwdlive.mode') || 'null'); } catch (e) { }
+  if (m !== 'snapshot') { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = 'out/replay/replay_shim.js'; document.head.appendChild(l); } }
 window.HWD_PACK = PAGE.pack;
-window.HWD_PAGE = { mode: 'replay', imageWaitS: 6, about: (html, mode) => {
+window.HWD_PAGE = { mode: 'replay', imageWaitS: 6, from: PAGE.from, about: (html, mode) => {
   // the page's own section first, in place of the app's first paragraph (it says the same of the recording)
   const own = PAGE.about.replace(/<([a-z]+) data-mode="([a-z]+)">([\s\S]*?)<\/\1>/g, (m, t, k, x) => k === mode ? `<${t}>${x}</${t}>` : '');
   return html.replace(/<\/h3>\s*<p>Hayward Executive Airport[\s\S]*?<\/p>/, '</h3>').replace(/<\/h3>/, (h) => h + own);

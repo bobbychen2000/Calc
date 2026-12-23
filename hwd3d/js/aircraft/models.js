@@ -90,8 +90,8 @@ const LOOK = {
   light_red: { base: [0.35, 0.01, 0.01], rough: 0.1 }, light_green: { base: [0.01, 0.3, 0.05], rough: 0.1 }, light_white: { base: [0.55, 0.55, 0.57], rough: 0.1 },
 };
 export const MODELS = {
-  // own work: pc12/ parametric model - since OD5 (2026-12-22) the NEWEST one of this repository (branch claude/pc12-modeling-migration-jcghrf
-  // @ ce305b33), its exterior at full tessellation, imported and packed by tools/models/pc12/import_pc12.mjs (docs/phase3_models.md section 16)
+  // own work: pc12/ parametric model - since OD5 (2026-12-22) the NEWEST one of this repository (commit ce305b33 of its own
+  // branch), its exterior at full tessellation, imported and packed by tools/models/pc12/import_pc12.mjs (docs/phase3_models.md section 16)
   PC12: { url: here('./models/pc12.glb'), meta: here('./models/pc12_meta.json'), exclude: [], note: 'pc12/ parametric model (own work)',
     groundGl: 0,   // pc12's own ground (glTF Y 0, "ground = 0, static on gear"): its tyres are built flattened on it
     // landing lights: the round LED lamps on the forward faces of the two main legs (pc12/model/gear.py MAIN_LAMP: photos of two aircraft [obs there]);
@@ -122,7 +122,7 @@ export const MODELS = {
     // measured frame (convertGLB with the options above; tools/models/test_models.mjs fails if the GLB disagrees by > 5 mm):
     // xMain = nose tip -> main-gear contact, xNose = nose tip -> nose-wheel contact (js/live/ground.js meaning), metres
     frame: { L: 14.400, span: 16.281, H: 4.260, xMain: 6.021, xNose: 2.541, track: 4.530, wheelbase: 3.480,
-      basis: 'measured from js/aircraft/models/pc12.glb (from pc12/out/pc12.glb @ ce305b33) by js/aircraft/glb.js; L / span / H / track / wheelbase agree with pc12/CLAUDE.md sourced facts (14.40, 16.28, 4.26, 4.53, 3.48)' },
+      basis: 'measured from js/aircraft/models/pc12.glb (from pc12/out/pc12.glb @ ce305b33) by js/aircraft/glb.js; L / span / H / track / wheelbase agree with the sourced facts of the pc12 project notes (14.40, 16.28, 4.26, 4.53, 3.48)' },
   },
   // own work: tools/models/sf50 (procedural, from published dimensions; M1, Phase 3; exterior rebuilt under OD5), packed with levels of detail and baked
   // ambient light like the PC-12 (tools/models/sf50/pack_sf50.mjs, docs/phase3_sf50.md sections 10 and 11)

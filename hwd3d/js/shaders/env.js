@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/shaders/env.js @ a967f9b. Kept: sky (sun disk, cirrus, cloud layer), env-map compose, water, decal, low cloud slab shaders. Changed: nothing (the water shader is unused at HWD in Phase 2: no Bay water is modelled). Dropped: nothing.
+// Forked from sfo3d/js/shaders/env.js @ a967f9b. Kept: sky (sun disk, cirrus, cloud layer), env-map compose, water, decal, low cloud slab shaders. Changed: the top of the cloud deck at night (uLamps) (the water shader is unused at HWD in Phase 2: no Bay water is modelled). Dropped: nothing.
 // Sky, water, simple colored geometry, env compose
 export const SKY_VS = `
 layout(location=0) in vec3 aPos; out vec2 vNdc;
@@ -178,7 +178,7 @@ export const CLOUD_FS = `
 #include <common>
 in vec4 vClip; in vec4 vPrevClip; in vec3 vWP;
 uniform vec4 uLayer; // cover, k (0 bottom .. 1 top), uv offset, opacity
-uniform float uH; uniform vec3 uCamDir; uniform vec2 uRange;
+uniform float uH; uniform vec3 uCamDir; uniform vec2 uRange; uniform vec3 uLamps;
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 float dens(vec2 xz, float thr){
   vec2 uv = (xz + uCloudWind * uTime) / uCloud.z + uLayer.z;
@@ -202,7 +202,7 @@ void main(){
     col *= mix(0.72, 1.0, k) * mix(1.0, 0.82, d);
   } else {
     float shade = exp(-d2 * 1.4 * (1.0 - k * 0.6));
-    col = uSunColor * (0.08 + 0.3 * shade) * (0.8 + hg * 3.0) + uSkyUp * (0.8 + 0.25 * k);
+    col = uSunColor * (0.08 + 0.3 * shade) * (0.8 + hg * 3.0) + (uSkyUp - 0.65 * uLamps) * (0.8 + 0.25 * k);   // (the lamps of the town light the deck from below: about a third comes through)
   }
   float a = d * uLayer.w * (1.0 - smoothstep(20000.0, 38000.0, length(wp.xz - uCamPos.xz)));
   col = applyFog(col, wp);

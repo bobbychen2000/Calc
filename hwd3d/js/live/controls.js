@@ -8,7 +8,7 @@
 // paint, light sprites such as the VASI / PAPI - in the near range only: P2 docs/phase2_world.md asks for >= ~2.5 km),
 // far 40 km (P2's terrain extent), shadow cascades scaled with the distance (P2's dev page values); zoom 12 m - 30 km and
 // panning within 15 km of the ARP; follow distance 3.5 x the aircraft length, at least 35 m (sfo3d: 2.6 L, 60-400 m, for
-// airliners); a portrait screen (phone) moves orbit cameras back and widens the tower eye (P2 dev/world.js portrait rule);
+// airliners); a portrait screen (phone) moves orbit cameras back (P2 dev/world.js portrait rule), the tower eye has a lens of its own there (app.js VIEWS);
 // mouse: left drag pans, right / middle drag or a modifier rotates (as sfo3d).
 // Phase 6 (docs/phase6_page.md section 4): on a touch screen ONE finger orbits (turn and tilt), TWO fingers pan, zoom and twist - a twist counts only
 // after TWIST_ON, so a pinch does not turn the view; a finger that took part in a two-finger gesture never ends as a tap; setInset(top, bottom): the
@@ -37,9 +37,9 @@ export class CameraRig {
   // ---------------------------------------------------------------- camera output (renderer camera, fork map 2.5)
   camera() {
     if (this.mode === 'fp') {
-      const f = this.fp; const k = this.portraitK();
+      const f = this.fp;
       const dir = [Math.cos(f.pitch) * Math.sin(f.yaw), Math.sin(f.pitch), -Math.cos(f.pitch) * Math.cos(f.yaw)];
-      return { pos: f.pos.slice(), dir, fov: Math.min(75 * DEG, f.fov * Math.min(1.5, k)), near: 0.8, split: 3000, far: RIG_LIMITS.far, shadowSplits: [150, 600, 2500] };
+      return { pos: f.pos.slice(), dir, fov: Math.min(75 * DEG, f.fov), near: 0.8, split: 3000, far: RIG_LIMITS.far, shadowSplits: [150, 600, 2500] };
     }
     const cp = Math.cos(this.pitch);
     const off = [cp * Math.sin(this.yaw), Math.sin(this.pitch), -cp * Math.cos(this.yaw)];
