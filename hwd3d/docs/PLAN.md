@@ -3,7 +3,7 @@
 Status 2026-12-23. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
 date. **Section 6b holds the owner's decisions and binds. Section 7 says for each phase what is done and what is left.** Every
 single open item stands in `docs/OPEN_ITEMS.md` (the numbers such as F-004 below are its numbers); how to run and check things is
-in `CLAUDE.md`. **The work is paused since 2026-12-23 (OD10): start nothing until the owner says so.**
+in `CLAUDE.md`. **The work goes on since 2026-12-23 in the order of OD11, never more than two aircraft types at once.**
 
 This project is a sibling of `sfo3d/` (SFO Live 3D). It forks from sfo3d at commit **a967f9b**. It does not modify
 `sfo3d/`, `sha3d/` (Shanghai Hongqiao Live 3D, the second sibling) or `pc12/`. Anything that belongs in sfo3d goes to
@@ -275,6 +275,11 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
 - **OD10 (2026-12-23, pause):** only the SFO project works tonight, to save the shared weekly usage limit. Here, work that was running may finish. **No new task starts**, neither
   aircraft models nor airport details nor points of the list that nobody has started. Everything is committed and pushed, unfinished work included; `docs/OPEN_ITEMS.md` says what is
   finished, what is half done and where it stands, and what is left. Then the hourly look at the list (OD8) is switched off. **Work starts again only when the owner says so.**
+- **OD11 (2026-12-23, the pause is over):** work goes on in the order that stands at the top of `docs/OPEN_ITEMS.md`: the page first (repair, publish), then the nine aircraft, then the next
+  traffic round, then the airport details. **Aircraft: never more than two types in work at once, helpers included;** each pair is repaired, reviewed, put into the app, committed and pushed,
+  and the result names the two that are finished, before the next pair starts. Finish what is on the list: no scope creep, new finds are written down for later. Read `docs/shared_parts` of the other
+  two first, so that nothing is done twice. The shared weekly limit is watched from outside: at 90 % the work pauses when we are told (commit, push, stop, helpers included). The branch history
+  stays as it is; the questions about names on the page (Q-002) and about the lines in the films stay open as they are.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
