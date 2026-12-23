@@ -45,7 +45,7 @@ export const FLIGHTDECK = {
     seal: [[.024, .026, .032, .023], [.018, .018, .018, .018, .018]], bevel: .007,
     film: [[.16, .145, .11], [.07, .06, .065]],
     screws: { off: .028, step: .055, r: .0035, mat: 9, panes: [0, 1] },
-    radome: [[.07, 1.09], [-2.29, 1.35]],                     // joint behind the radome: [height, metres aft] (obs: Boeing's side view)
+    radome: [[-2.29, 1.35], [.07, 1.09]],                     // joint behind the radome: [height, metres aft] (obs: Boeing's side view)
     // [x aft, y, z, height over the skin]; the blade stands beside the centre post, the arm is cranked
     wiper: { blade: [[1.53, .44, .072], [2.11, .93, .072]], arm: [[1.23, .16, .20, .03], [1.28, .23, .03, .035], [1.39, .335, .055, .045], [1.84, .715, .066, .04]], clip: [1.84, .715, .068] },
     probes: [{ k: 'vane', x: 3.90, y: -.59 }, { k: 'pitot', x: 3.97, y: -1.35, len: .22, mast: .07, pale: 1 }],
@@ -97,7 +97,7 @@ export const FLIGHTDECK = {
     seal: [[.019, .025, .028, .019], [.025, .025, .025, .025], [.02, .02, .02, .02]], bevel: 0,
     film: [[.14, .16, .15], [.11, .125, .13], [.11, .125, .13]],
     screws: { off: [.024, 0, .024], step: .04, r: [.0028, 0, .0019], mat: 10, panes: [0, 2] },
-    radome: [[.42, .89], [.19, .92], [0, .98], [-.25, 1.02], [-.5, 1.04], [-1.6, 1.04]],       // obs, +-3 cm: American's 777-200ER N792AN from 13 m (flickr 2719420855, 23 Feb 2008), through the solved camera onto this skin; United's N2639U (flickr 52284827666) agrees at the side within 3 cm
+    radome: [[-1.6, 1.04], [-1, 1.045], [-.5, 1.035], [0, .965], [.42, .89]],       // obs, +-3 cm: American's 777-200ER N792AN from 13 m (flickr 2719420855, 23 Feb 2008), through the solved camera onto this skin; United's N2639U (flickr 52284827666) agrees at the side within 3 cm
     // plate of the windshield: width, corner radii; then the common plate of panes 2 and 3: width per edge; split = where the joint between those two runs, ahead of pane 3 (obs, first photograph: 4.5 cm; the post is 10 to 11 cm wide),
     // corner = where the rounding of pane 3's own plate begins, above and ahead; joint = width of the dark lines round the plates
     metal: { w: .053, r: [.03, .09, .11, .12], side: [[.05, .055, .055, .05], [.047, .047, .05, .042]], split: .045, corner: .045, joint: .004 },

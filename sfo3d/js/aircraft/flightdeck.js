@@ -13,7 +13,7 @@
 // Axes: x forward from the nose, y up, z starboard. Real metres in here, model units (real / scale) in what comes out.
 // Pure arithmetic, no WebGL, the same result every time: tools/models/test_flightdeck.mjs runs the same code.
 import { FLIGHTDECK } from './flightdeck_table.js';
-import { makeNose } from './flightdeck_nose.js';
+import { makeNose, spline, at } from './flightdeck_nose.js';
 import { hullPieces, shapeNose } from './flightdeck_shape.js';
 
 const RAD = Math.PI / 180, RHO = 1.7;                                       // chart of the nose: (metres aft, angle * RHO metres)
@@ -242,7 +242,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
 
   // --- the joint between radome and fuselage: a thin line on the skin as it is now (new skin, old skin, and the mixture at the border, as in the net above)
   const joints = []; if (S.radome) {
-    const X = (y) => { const R = S.radome; let i = 0; while (i < R.length - 2 && y < R[i + 1][0]) i++; const [a, b] = [R[i], R[i + 1]]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))); }, L = [];
+    const YR = S.radome.map(q => q[0]), XR = S.radome.map(q => q[1]), SR = spline(YR, XR), X = (y) => at(YR, XR, SR, Math.min(YR[YR.length - 1], Math.max(YR[0], y))), L = [];
     const skinAt = (x, th) => { const p = S.Q(x, th), n = S.normal(x, th), w = p[1] < K.y ? 1 : Math.max(1 - smooth((x - K.x0 - 0.02) / (K.blend || 0.22)), 1 - smooth((p[1] - K.y - 0.02) / 0.4)), o = w > 0 && seek(x, th); if (!o) return { p, n }; const c = O[o.i].T, v = (k) => o.w[0] * c[0][k] + o.w[1] * c[1][k] + o.w[2] * c[2][k]; return { p: mix(p, [v(0), v(1), v(2)], w), n: unit(mix(n, unit([v(3), v(4), v(5)]), w)) }; };
     for (let i = 0; i < 240; i++) { const th = -180 + 1.5 * i + 0.01; let x = 1; for (let k = 0; k < 4; k++) x = X(skinAt(x, th).p[1]); L.push(skinAt(x, th)); } joints.push(L);
   }
