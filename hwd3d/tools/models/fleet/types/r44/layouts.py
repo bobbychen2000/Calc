@@ -21,5 +21,5 @@ LAYOUTS = {
         note="light cabin; behind a rake that leans forward everything is one colour, with two bands of the same rake ahead of it",
         side=Zone([side((3.77, 0.0), (2.38, 2.2), (1.75, 3.2), smooth=False)],
                   [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=0.10, hi=0.24), Layer("pin", 0, lo=0.30, hi=0.345)]),
-        plan=Zone([Curve.line([(6.0, 0.0), (9.5, 0.0)], False)], [Layer("tip", 0, lo=0)])),
+        plan=Zone([Curve.line([(6.0, -1.0), (9.5, -1.0)], False)], [Layer("tip", 0, lo=0)])),
 }
