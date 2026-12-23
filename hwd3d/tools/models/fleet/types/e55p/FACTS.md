@@ -90,6 +90,8 @@ Measured in gitignored overlays against the three views of P4 (studio pictures w
 | Length, span, height of the built model | -6 mm, +3 mm, +3 mm (without antennas, beacon and static wicks) |
 | Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
+| Windshield base | the crown runs smoothly there, up to 11 mm off the readings: the sharper line gave a visible crease on the nose |
+| Triangles | OPEN: above the limits in S0 (23,229 of 18,000) and L2 (12,189 of 10,000); L0, L1, L3, cabin and file size are inside. No exception is written into `checks.json` |
 
 ## 8. Privacy
 

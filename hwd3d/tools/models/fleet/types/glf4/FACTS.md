@@ -93,7 +93,8 @@ Measured in gitignored overlays against N1 and N2, shifted by the lengthenings o
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Length, span, height of the built model | -44 mm (tolerance 46), +27 mm, -27 mm (without antennas, beacon and static wicks) |
 | Tyres | two grooves each: inf; the count on the real tyre was not looked up |
-| Triangles | the four coarser levels are above the limits a 15 m jet keeps (`checks.json`): ten wheels, two engines of 5.6 m and a hull of 27 m at the same error in millimetres |
+| Windshield base | the crown runs smoothly there, up to 15 mm off the readings: the sharper line gave a visible crease on the nose |
+| Triangles | OPEN: above the limits in L0 (312,987 of 280,000), L1 (111,419 of 80,000), S0 (37,408 of 18,000), L2 (21,804 of 10,000) and cabin (18,606 of 15,000), the file has 3.24 of 3.00 MB. No exception is written into `checks.json`: the test fails until it is made lighter or the owner of the limits raises them |
 
 ## 8. Privacy
 

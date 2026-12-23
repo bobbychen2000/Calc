@@ -226,11 +226,11 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 |---|---|
 | `wing.py` `_add_tip` | `W._record(part)["tip_room"] = metres`: the fixed half of a tip ends so much further forward than the nose of the surface that takes the other half with it: a rudder that turns 28 deg cut the fixed fin cap by 7 mm (P28A) |
 
-**T3, 2026-12-23** (types with spoilers only: E55P, GLF4; every other type packs as before)
+**T3, 2026-12-23** (types with spoilers only: E55P, GLF4 and the sample `_demo`. For the others no line of it runs: read in the code, not packed again to prove it. `--fast` leaves this function out, so a fast pack does not test it)
 
 | file | change |
 |---|---|
-| `pack/levels.mjs` `gapWalls` | the underside of a raised spoiler and the floor of its recess were baked at rest, face to face, and came out black. They now get at most 112 / 255 and 140 / 255 of the light and keep their normals; the edges round the lid stay dark as in any gap |
+| `pack/levels.mjs` `gapWalls` | the underside of a raised spoiler and the floor of its recess were baked at rest, face to face, and came out black. They now get at most 112 / 255 and 140 / 255 of the light and keep their normals; the edges round the lid stay dark as in any gap. 112 / 255 is 0.439 and the test row "walls inside the gaps are dark" allows 0.45: both jets pass it at 0.439, so this number leaves no room; the recess floor (0.549) lies in the tenth of the area that the row lets off |
 
 What the pilot found, for the next types:
 
