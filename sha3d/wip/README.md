@@ -1,6 +1,6 @@
 # Unfinished work, saved on 23 December 2026
 
-The owner paused the work of that night. What was saved here as patches (repair round, cockpit, tail, shadows) is joined into the app since 23 December 14:45 UTC; what is left in this folder are briefs, reports, notes and the study of the other cockpits.
+The owner paused the work of that night. What was saved here as patches (repair round, cockpit, tail, shadows) is joined into the app since 23 December 14:36 UTC; what is left in this folder are briefs, reports, notes and the study of the other cockpits.
 What is finished, half done and left stands in `../docs/OPEN_ITEMS.md`.
 
 | File | What it is | How to take it up again |

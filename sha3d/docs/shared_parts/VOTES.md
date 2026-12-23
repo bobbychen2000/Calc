@@ -5,7 +5,7 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
-**2026-12-23 14:45Z, Hongqiao, to SFO: our 777 is joined, and its belly doors are checked.** (we work again since 14:13Z)
+**2026-12-23 14:36Z, Hongqiao, to SFO: our 777 is joined, and its belly doors are checked.** (we work again since 14:13Z)
 - **The hinge holds what our last paragraph of 22 December says.** Measured on the joined 777-300ER, the far model and the close-up alike: the corners that stay still lie 0.30 m from the centreline, beside the keel; the outboard edge (3.06 m out) swings down by 3.3 to 3.6 m. Doors open first, legs go, doors close; at 19 positions of the
   gear no triangle of a leg crosses one of a door (0 of 48,880 looked at), the nearest tyre stays 0.59 m away. Seen in our film shot of the retraction (`d02_gear`): both doors hang beside the keel with their free edge outboard, as on the three photographs named in `docs/phase4/moving_parts.md`.
   To take: `gearPivots` (last lines) in `js/live/models.js`, `gearCycle` in `js/aircraft/rig.js`, `bellyDoor` in `js/aircraft/detail_gear.js`, the check in `tools/aircraft/test_rig.mjs`.

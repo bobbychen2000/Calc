@@ -8,7 +8,7 @@ The owner let the work go on at 14:13 UTC, with one rule: **finish what is on th
 
 **Finished and in the published state:** everything of the night: close-up aircraft and airport, tail, cockpit of the 777, thrust reversers, lift-off without a hop, paint, used ground, Terminal 1, neighbours with round engines, evening shadows, half of the film tools.
 
-**Next:** (1) review of every shot by a director and two critics, with the repairs that the film cannot do without; (2) the final render with music; (3) the next version of the page. Everything else on this list waits.
+**Next:** (1) review of every shot by a director and two critics (running since 14:37 UTC), with the repairs that the film cannot do without; (2) the final render with music; (3) the next version of the page. Everything else on this list waits.
 
 State of the list at the end of the night: 12 for the owner, 219 open before the film (75 of them are repaired and wait only for the join), 113 with the next page, 184 later. Joined from 1127 notes of six readers, gone through once more by a second look ("hunt" in the last column), then the outcomes and 54 new findings of the eight teams were added.
 
