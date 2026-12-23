@@ -42,7 +42,7 @@ try {
     const M = M0 || m4.mul(ac.matrix(), ac.placement()), P = (p) => { const q = new THREE.Vector3(...p).applyMatrix4(new THREE.Matrix4().fromArray(M)); return q; };
     const c = P(o.pos), t = P(o.target), s = o.sun || [-0.35, 0.75, 0.55], m = P([-0.52 * ac.model.dims.L, 0, 0]); cam.position.copy(c); cam.up.set(0, 1, 0); cam.lookAt(t); cam.fov = o.fov || 35; cam.updateProjectionMatrix(); sun.target.position.copy(m); sun.position.set(m.x + s[0] * 120, m.y + s[1] * 120, m.z + s[2] * 120);
     const t0 = performance.now(); let ok = 0;      // (three pictures more after the livery has come: until then the drawn stand-in is shown)
-    for (let i = 0; i < 400 && ok < 3; i++) { AR.sync([ac], [c.x, c.y, c.z]); r.render(scene, cam); if (!ac.liveryPending() && performance.now() - t0 > (o.wait ?? 300)) ok++; await new Promise(q => setTimeout(q, 30)); }
+    for (let i = 0; i < 400 && ok < 3; i++) { AR.sync([ac], [c.x, c.y, c.z]); r.render(scene, cam); if (!(ac._livTexKey && !ac.livTex && !ac._livFailed) && performance.now() - t0 > (o.wait ?? 300)) ok++; await new Promise(q => setTimeout(q, 30)); }
     const e = AR.entries.get(ac); return { real: !!(e.real && e.real.visible), flap: !!(ac.model && ac.model.flapRig), dims: ac.model && ac.model.dims.L, scale: ac.T.L / ac.model.dims.L, U: { flaps: e.U.flaps, spoil: e.U.spoil }, tris: ac.model.tris };
   } };
   out.ok = true;
