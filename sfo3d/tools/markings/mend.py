@@ -51,13 +51,19 @@ NEW = [
 # bars that begin in the corner of an island (stripes() looks beside straight edges only): from, to
 BARS = [((-1541.4, -140.2), (-1534.2, -139.9)), ((-1529.7, -134.4), (-1531.4, -141.3))]
 # a line that goes on without paint: cut there, keeping the side of the second point
-CUT = [('edge', (107.4, -316.7), (110.2, -335)), ('edge', (402.3, -253.0), (402, -245)), ('centre', (-730.8, -83.3), (-712, -73)), ('leadin', (-1076.4, -314.4), (-1072, -275))]
-# no line there: a red safety line, and a second line beside a stand's own that wanders off along its stop marks
-GONE = [('centre', (-1583.7, -14.7)), ('centre', (-824.0, -79.6))]
+CUT = [('edge', (107.4, -316.7), (110.2, -335)), ('edge', (402.3, -253.0), (402, -245)), ('centre', (-730.8, -83.3), (-712, -73)), ('leadin', (-1076.4, -314.4), (-1072, -275)),
+    ('centre', (-283.9, 129.9), (-250, 98))]            # taxiway J begins at B: what came before belongs to the old J (below)
+# no line there: a red safety line, a second line beside a stand's own that wanders off along its stop marks, and the old taxiway J between A and B: painted
+# in the picture of May 2024, taken away since (data/sfo_details.json centerlineRetired: OSM changeset 189525528; an island on FAA AL-375 cycle 2611)
+GONE = [('centre', (-1583.7, -14.7)), ('centre', (-824.0, -79.6)), ('centre', (-328.8, 178.2))]
 # straight between two places: the paint is hidden (an airliner stands on it), the line had bent round it
 STRAIGHT = [('centre', (-1085.5, -685.2), (-1009.0, -688.4))]
 # the tip of an island where the line had followed a bar: its corners, in the order of the line
 TIP = [((-631.2, -170.5), (-636.7, -165.0), (-638.4, -157.1))]
+# two islands that are one today, with the inferred ground between them (data/sfo_paint.js, `src` inferred: the old J on FAA AL-375 cycle 2611)
+JOINED = [((-344.1, 113.1), (-302.3, 176.7))]
+# an island that reached across a taxiway built after the picture: it ends at that taxiway's edge (inferred). A point of its outline, the taxiway's ref, half its width
+SHORT = [((-366.2, 279.1), 'W', 11.6)]
 # a stand's second line that had been bent onto the first: along its own paint instead. Where it ends now, its way from the line it leaves
 MOVED = [('centre', (-915.1, 0.2), [(-911.9, -66.9), (-913.7, -63.0), (-913.5, -58.8), (-911.9, -52.5), (-912.9, -42.5), (-914, -35), (-915.5, -26), (-916.8, -17.8), (-918, -11.8), (-920, 0.7)])]
 # a stand's line drawn beside the painted one that the network has: it begins where that one ends
@@ -210,6 +216,21 @@ def main():
     for a, b in BARS:
         a, b = np.array(a), np.array(b); l = float(np.hypot(*(b - a))); u = (b - a) / l
         if min(np.hypot(q[0] + q[2] * q[4] / 2 - (a + b)[0] / 2, q[1] + q[3] * q[4] / 2 - (a + b)[1] / 2) for q in J['bars']) > 2.0: J['bars'].append([round(float(x), 3) for x in (*a, *u, l)]); n += 1; log('bar at %.1f, %.1f' % tuple(a))
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+    def reshape(k, R, old):         # an island's new outline R (the painted parts of the old ones stay where they are), without the bars that stood on what is gone
+        c = resample(np.array(R.exterior.coords), 1.0, True); d = np.min([np.abs([o.exterior.distance(Point(*q)) for q in c]) for o in old], 0); c = fit(c, c, np.where(d < 0.4, 4.0, 0.02), 9.0, closed=True); L.put(P, 'edge', k, c); R = Polygon(c)
+        out = [b for b in J['bars'] if (lambda a, m: any(o.buffer(1).contains(m) for o in old) and not (R.contains(m) and R.exterior.distance(a) < 1.5))(Point(b[0], b[1]), Point(b[0] + b[2] * b[4] / 2, b[1] + b[3] * b[4] / 2))]; J['bars'] = [b for b in J['bars'] if b not in out]; return len(out)
+    for a, b in JOINED:
+        i, j = (L.near('edge', q, 1.5)[0] for q in (a, b))
+        if i == j: log('done before: joined', a); continue
+        t = open(os.path.join(DATA, 'sfo_paint.js')).read(); t = json.loads(t[t.index('PAINT = ') + 8:].rstrip().rstrip(';')); E = [Polygon(J['edge'][k]['pts']) for k in (i, j)]
+        G = [Polygon(p[0] if isinstance(p[0][0], list) else p).buffer(0) for p, s in zip(t['polys'], t['src']) if s.startswith('inferred')]; G = [g.buffer(2.5).simplify(1.0).buffer(-1.5) for g in G if all(g.distance(e) < 3 for e in E)]; assert G
+        R = unary_union(E + G).buffer(20, quad_segs=16).buffer(-25, quad_segs=16).buffer(5, quad_segs=16); m = reshape(i, R, E); del J['edge'][j]; n += 1; log('two islands in one at %.1f, %.1f: %.0f m2, %d bars less' % (*a, R.area, m))
+    for a, ref, w in SHORT:
+        k = L.near('edge', a, 3.0)[0]; E = Polygon(J['edge'][k]['pts']); W = min((LineString(l['pts']) for l in J['centre'] if l.get('ref') == ref), key=lambda l: l.distance(E))
+        if W.distance(E) > w - 0.5: log('done before: short', a); continue
+        R = max(getattr(E.difference(W.buffer(w)), 'geoms', [E.difference(W.buffer(w))]), key=lambda g: g.area).buffer(-6, quad_segs=16).buffer(6, quad_segs=16); m = reshape(k, R, [E]); n += 1; log('island ends at taxiway %s, %.1f, %.1f: %.0f m2 less, %d bars less' % (ref, *a, E.area - R.area, m))
     if not n: return log('nothing to do')
     km = lambda L_: round(sum(arc(np.array(c, float))[-1] for c in L_) / 1000, 1); J['km'] = {'centre': km(l['pts'] for l in J['centre']), 'edge': km(l['pts'] for l in J['edge']), 'leadin': km(J['leadin'].values())}
     J['built_by'] = 'tools/markings/build_markings.py, tools/markings/mend.py'; t = json.dumps(J, separators=(',', ':')); head = open(F + '.js').read().split('export const', 1)[0]
