@@ -57,6 +57,9 @@ cone = lambda line, x: line[1] + (x - line[0]) * math.tan(math.radians(line[2]))
 # ---- glazing and doors: the windshield ends on a line of 63.5 deg, the front doors begin on one of 62 deg; 70 deg between the doors
 WS, FRONT, MID = 63.5, 62.0, 70.0
 
+# ---- mast fairing: front and rear edge lean 9.5 deg each toward the mast; corners: top front, top rear, foot rear, foot front
+FAIRING = sides((2.115, 2.355, 80.5), (2.400, 2.900, 2.0), (2.690, 2.320, 99.5), (2.400, 1.775, -6.0))
+
 P = TypeParams(
     icao="R44", cls="heli", facts="facts.json", name="Robinson R44 II",
     dims=dict(length=V(8.97, "obs", "length"), height=V(129 * IN, "obs", "height"), rotor=V(10.0584, "obs", "rotor_dia"), track=V(2.114, "inf", "skid_track"), rotor_boom_clearance=P_(0.30, "rotor_rest")),
@@ -72,7 +75,7 @@ P = TypeParams(
         sill=D(bends((0.340, 0.860, 6.0), start=-0.2, end=1.2)), post=D(bends((0.645, 0.894, WS), start=("z", 0.7), end=("z", 1.9))), top=P_(1.085), foot=Q((0.020, 0.985, 0.835, 0.160)),
         corner=D((0.030, 0.050, 0.110, 0.030)), frame=P_(0.009), strip=P_(0.026),
         front=D(sides((1.350, 1.652, 1.5), (1.500, 1.358, MID), (1.100, 1.074, 6.0), (0.945, 1.342, FRONT))), front_r=D((0.050, 0.045, 0.060, 0.040)),
-        rear=D(sides((1.900, 1.649, -3.5), (2.120, 1.440, 80.5), (1.800, 1.153, 6.0), (1.620, 1.392, MID))), rear_r=D((0.045, 0.060, 0.060, 0.040)), panel=D(((1.170, -0.215), (1.545, -0.190), (1.500, -0.405), (1.160, -0.385)))),
+        rear=D(sides((1.900, 1.649, -3.5), (2.120, 1.440, 80.5), (1.800, 1.153, 6.0), (1.620, 1.392, MID))), rear_r=D((0.045, 0.060, 0.060, 0.040)), panel=D(sides((1.350, -0.200, 4.0), (1.520, -0.300, 78.0), (1.330, -0.395, -3.5), (1.165, -0.300, 93.0)))),
     doors=dict(
         front=D(sides((1.350, 1.688, 1.5), (1.520, 1.262, MID), (1.100, 0.757, 17.0), (0.810, 1.160, FRONT))), front_r=D((0.050, 0.110, 0.110, 0.040)),
         rear=D(sides((1.900, 1.684, -3.5), (2.165, 1.350, 86.5), (2.100, 0.915, 62.5), (1.700, 0.713, 17.0), (1.520, 1.220, MID))), rear_r=D((0.050, 0.020, 0.030, 0.115, 0.040)),
@@ -101,7 +104,7 @@ P = TypeParams(
         upper=D(sides((8.240, 2.583, 70.0), (8.500, 3.016, 0.0), (8.570, 2.495, 83.0), (8.300, 1.936, 0.0))), lower=D(sides((8.176, 1.609, -62.5), (8.300, 1.934, 0.0), (8.572, 1.515, -81.0), (8.460, 1.307, -8.5))), fin_tip=P_(0.020),
         # stabiliser on the starboard side of the fin joint: (y, x_le, chord); its tip follows from the printed 90 in between it and the outside of the port skid
         stab=Q([(0.180, 7.985, 0.515), (45 * IN, 8.070, 0.270)]), stab_print=V(90 * IN, "obs", "tail_width"), stab_z=P_(1.935), stab_t=P_(0.09), stab_new=Q((7.000, 0.315, 0.838, 1.750)), stab_new_print=V(66 * IN, "obs", "stab_span"),
-        guard=D(bends((6.930, 1.735, -52.0), (7.250, 1.390, -30.0), (7.700, 1.290, 1.2), (8.500, 1.315, 8.0), start=6.930, end=8.955)), guard_r=P_(0.0152), guard_bend=P_(0.45), guard_y=Q((0.0, 0.020, 0.045, 0.140, 0.0)), guard_band=P_(0.135), skid=D(((8.455, 1.295), (8.560, 1.190), (8.700, 1.125), (8.775, 1.125)))),
+        guard=D(bends((6.930, 1.735, -52.0), (7.250, 1.390, -30.0), (7.700, 1.290, 1.2), (8.500, 1.315, 8.0), start=6.930, end=8.955)), guard_r=P_(0.0152), guard_bend=P_(0.45), guard_y=Q((0.0, 0.020, 0.045, 0.140, 0.0)), guard_band=P_(0.135), skid=D(bends((8.500, 1.250, -45.0), (8.630, 1.155, -25.0), (8.750, 1.125, 0.0), start=8.455, end=8.775))),
     lamps=dict(landing=Q((0.060, 0.800, 0.052)), nav=Q((1.185, 0.660)), tail=Q((8.500, 1.915)), beacon=P_(6.755)),
     interior=dict(
         floor=P_(0.560), front=Q((0.735, 0.300)), rear=Q((1.560, 0.285)), seat=Q((0.490, 0.520, 0.250)), console=Q((0.330, 0.740, 0.150)), pod=Q((0.545, -0.030, 1.165, 0.400, 0.330)), cyclic=Q((0.700, 0.520)), wall=P_(2.200), roof=P_(0.022)),
@@ -110,7 +113,7 @@ P = TypeParams(
         # straight rivet rows on both sides, (x, z) to (x, z): from the lamp plate back to the frame under the front door, that frame in a double row, along the lower edges of the doors, sill, roof edge, lower cowl
         side_rows=Q(((0.120, 0.745, 0.625, 0.660), (0.640, 0.650, 0.655, 0.510), (0.695, 0.640, 0.710, 0.505), (0.835, 0.650, 1.420, 0.825), (1.600, 0.655, 2.020, 0.785), (1.880, 0.690, 2.205, 0.690), (1.080, 1.722, 2.190, 1.708), (3.320, 0.960, 3.650, 0.925))),
         whips=Q((3.660, 5.000)), whip=Q((0.560, 0.062, 0.28, 36.0)), pitot=Q((2.030, 1.895, 0.085)), caps=Q((2.555, 0.230, 0.040)), belly=Q((1.420, 2.300)), nav_loop=Q((6.500, 6.900)),
-        fairing_foot=D(((2.024, 1.816), (2.784, 1.735))), fairing_top=D(((2.205, 2.893), (2.593, 2.905))), fairing_t=Q((0.275, 0.375)), slots=Q((5, 0.022, 0.055)), mast=Q((0.036, 0.050))),
+        fairing_foot=D(FAIRING[:1:-1]), fairing_top=D(FAIRING[:2]), fairing_t=Q((0.275, 0.375)), slots=Q((5, 0.022, 0.055)), mast=Q((0.036, 0.050))),
     livery=dict(exclude=[]),
     materials=dict(glass_far=((0.065, 0.062, 0.062), 0.0, 0.08), 
         lining=((0.42, 0.37, 0.31), 0.0, 0.75), leather=((0.30, 0.185, 0.105), 0.0, 0.55, dict(specular=0.8)), carpet=((0.055, 0.050, 0.046), 0.0, 0.95),

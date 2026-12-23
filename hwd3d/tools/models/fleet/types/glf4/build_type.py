@@ -9,7 +9,7 @@ import numpy as np
 
 from lib import coarse, details, gear, glazing, interior, tail, verify, wing
 from lib.assemble import both, new_part
-from lib.body import Body, tidy
+from lib.body import Body, tidy, unpinched
 from lib.kernel import Bag, Mesh, Opening, Outline, grid_count, naca4c, planar_cap
 from lib.params import type_module
 from lib.surf import rounded_and
@@ -102,7 +102,7 @@ def make_wing(P, ctx, b):
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.02, out(m.V), 1.0)
     W._fair_bag.meshes[:] = [(J.trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
     W.belly = J.lower_skin(b, W, (wheel.lo[0] - 0.1, wheel.hi[0] + 0.1, max(wheel.lo[1] - 0.1, 0.02), trough.hi[1] + 0.1))
-    W.take(gear.well(W.belly, trough, float(P.gear.bay_deep[1])), gear.well(W.belly, wheel, float(P.gear.bay_deep[0])))
+    W.take(gear.well(W.belly, J.grow(trough, 0.004), float(P.gear.bay_deep[1])), gear.well(W.belly, J.grow(wheel, 0.004), float(P.gear.bay_deep[0])))
     W.take(W.seams(ribs=q.ribs, spars=q.spars))
     # vortex generators on the outer wing, NACA vent under it
     y0, y1, xc, n = (float(v) for v in q.generators)
@@ -114,6 +114,7 @@ def make_wing(P, ctx, b):
     ride = J.track_fairings(W, q.tracks, lambda y: np.interp(y, q.flap, q.flap_lo), ahead=0.025, behind=0.060, under=0.009)
     parts = W.build(step=0.32, around=73)
     J.spoiler_panels(W, lid, q.spoiler, 3)
+    next(p for p in parts if p.id == "wing_R").add(J.shroud_end(W, W.flap, float(q.xh_aileron) - 0.05), "livery_plan")
     J.bay_rims(W, next(p for p in parts if p.id == "wing_R"), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y)))
     W.flap.take(ride)
     W.flap.meshes[:] = [(Mesh(m.V + [0.002, 0.0, -0.0012], m.F, m.N), mt) for m, mt in W.flap.meshes]          # 1 mm of air between its nose and the shroud's lip: a flap of 6 m lies closer than L0 is exact
@@ -182,6 +183,7 @@ def make_gear(P, ctx, b, W):
     leg = gear.main_leg("oleo", T, ax, dm, wm, float(q.rim_main), twin=float(q.twin), r=float(q.leg_r), r_piston=0.050, stroke_shown=0.17, span=0.14, n=36, holes=8, bolts=6)
     twin_tyres(leg, ax, q.twin, dm, wm, q.rim_main, 32)
     door = gear.leg_door(W.belly, shape(q.leg_door, q.leg_door_r), A(q.trunnion, float), axis, ang, t=0.020)
+    door.add(*J.shut_edges(door.meshes, 0.020))
     x, y, z, down, l1, l2 = (float(v) for v in q.brace)
     d = (ax - T) / np.linalg.norm(ax - T)
     br = gear.brace("main_R", "gear_main_R", att.point(A([x, y, z])), T + down * d, l1, l2, axis, (0, 0, 1.0), r=0.026)
@@ -204,8 +206,10 @@ def make_gear(P, ctx, b, W):
     for name, a, c, seq in (("nose_R", xs + 0.004, x1 - 0.006, "down"), ("nose_front_R", x0 + 0.006, xs - 0.004, "transit")):
         o = Outline.poly([(a, 0.005), (c, 0.005), (c, h - 0.006), (a, h - 0.006)], (0.0, 0.0, 0.05 if c > xs else 0.0, 0.0 if c > xs else 0.05))
         doors.append(gear.gear_door(name, b, o, [A([*b.on_belly(v, h - 0.004)[0]]) for v in (a + 0.05, c - 0.05)], float(q.nose_door_open), seq=seq, t=0.012))
+        doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.012))
     o = Outline(wheel.mid + (wheel.pts - wheel.mid) * [0.990, 0.990])                             # inner main door: hinged beside the centre line, shut while the leg is down
     doors.append(gear.gear_door("main_R", W.belly, o, [W.belly.P(A([[v, 0.060]]))[0] for v in (13.62, 14.30)], -float(q.door_open), seq="transit", t=0.018))
+    doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.018))
     parts = J.fine_gear(gear.turning(main + nose))
     return both(parts), both(att.pose(doors)), dict(ax=ax, na=na, T=T, top=top, doors=doors, leg_door=door)
 
@@ -284,7 +288,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
-    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
+    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), J.far_dorsal(dorsal, 5),
               coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), J.far_engines(P, n, 5, 10), *J.far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
@@ -307,7 +311,7 @@ def build(P, ctx):
     legs, doors, info = make_gear(P, ctx, b, W)
     parts += make_details(P, ctx, b, W, F, H, B, n, parts)
     parts += make_far(P, ctx, b, W, F, H, B, n, panes, next(p for p in tails if p.id == "dorsal"), info)
-    out = ctx.att.pose(parts) + legs + doors
+    out = unpinched(ctx.att.pose(parts) + legs + doors)
     nose, wheel, trough = bays(P)
     if not ctx.fast or "check" in ctx.options:
         ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att)

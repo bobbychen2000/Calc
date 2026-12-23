@@ -722,6 +722,8 @@ def make_details(P, ctx, b, W, F, H, parts):
 def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     """Level L3: the same surfaces sampled coarsely."""
     q, at, body = P.gear, ctx.att, Bag([])
+    rec = W._record(W.flap)                                                                       # wing and flap part at the lip of the shroud here: cut half way to the cove, a slit would open above the lowered flap
+    keep, rec["lo"] = rec["lo"], rec["up"]
     body.take(coarse.far_body(b, 13, 14, x0=b.x0 + 0.06), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.45, 0.80, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
               coarse.far_plate(P.tail.foot[:4], 0.06), coarse.far_wing(F, ns=1, nw=7), coarse.far_wing(H, ns=1, nw=7))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
@@ -735,6 +737,7 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     r0, r1 = info["noseleg"]
     body.take(lev(Bag().take(coarse.far_wheel(info["na"], info["na"][2], float(q.width_nose), n=6), coarse.far_body(info["nose"], 5, 6), coarse.far_tube(r0, r1, 0.042, 4, "livery_side"))))
     flap = coarse.far_flap(sparse(W), W.flap, ns=1, nw=7)
+    rec["lo"] = keep
     return coarse.far_parts([body], [("flap_R", flap), ("flap_L", flap.mirrored())])
 
 

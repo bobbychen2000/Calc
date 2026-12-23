@@ -402,17 +402,18 @@ def make_far(P, ctx, b, W, F, H, panes, dorsal, info):
     full = wing.Wing(H.pf, name="stabilizer")
     full._tip, full._tipsurf = None, None
     full.tip("round", length=float(P.tail.stab_tip[0]), rake=float(P.tail.stab_tip[1]), te=float(P.tail.stab_tip[2]))
+    fat = lambda far, k, c: Bag([(Mesh((m.V - c) * k + c, m.F, m.N), mt) for m, mt in far.meshes])         # few corners lie inside the round shape: grown by what they lose in area
     body.take(coarse.far_body(b, 10, 18, x0=b.x0 + 0.05), glazing.far_panes(b, panes, step=0.50), coarse.far_wing(S22.sparse(W), ns=1, nw=7, without=[W.flap]), coarse.far_surf(dorsal.surf, dorsal.surf.ulim[0] + np.ptp(dorsal.surf.ulim) * A([0, 0.5, 0.85, 1.0]), (-1.0, -0.42, 0.0, 0.42, 1.0)),
-              coarse.far_wing(F, ns=1, nw=7), coarse.far_wing(full, ns=1, nw=7))
+              coarse.far_wing(F, ns=1, nw=7), fat(coarse.far_wing(full, ns=1, nw=7), A([1.0, 1.0, 1.06]), H.pf.point(0.0, 0.3, 0.0)))
     Rs, Ls, back = (float(v) for v in P.power.spinner)
     hub = A(P.power.hub, float)
     body.add(revolve([(back - Ls, 0.0), (back - 0.45 * Ls, 0.66 * Rs), (back, Rs)], n=6, axis_origin=hub, axis_dir=(1, 0, 0)), "chrome")
     lev = lambda bag: bag.moved(at.Mi)
     foot = info["ax"] - [0, float(q.strut_inset), 0]
     for s in (1, -1):
-        w = Bag().take(coarse.far_wheel(info["ax"], info["ax"][2], float(q.width_main), n=6), coarse.far_body(info["main"], 6, 6).moved(np.array([[1, 0, 0, 0], [0, 1, 0, info["ax"][1]], [0, 0, 1, 0], [0, 0, 0, 1.0]])), coarse.far_tube(info["top"], foot + [0, 0, 0.2], 0.056, 4, "livery_side"))
+        w = Bag().take(coarse.far_wheel(info["ax"], info["ax"][2], float(q.width_main), n=6), fat(coarse.far_body(info["main"], 6, 6), A([1.0, 1.08, 1.05]), A([info["ax"][0], 0.0, 0.29])).moved(np.array([[1, 0, 0, 0], [0, 1, 0, info["ax"][1]], [0, 0, 1, 0], [0, 0, 0, 1.0]])), coarse.far_tube(info["top"], foot + [0, 0, 0.2], 0.056, 4, "livery_side"))
         body.take(lev(w if s > 0 else w.mirrored()))
-    body.take(lev(Bag().take(coarse.far_wheel(info["na"], info["na"][2], float(q.width_nose), n=6), coarse.far_body(info["nose"], 6, 6), coarse.far_tube(info["tp"], info["na"] + [0, 0, 0.2], 0.03, 4, "gear_leg"))))
+    body.take(lev(Bag().take(coarse.far_wheel(info["na"], info["na"][2], float(q.width_nose), n=6), fat(coarse.far_body(info["nose"], 6, 6), A([1.0, 1.08, 1.05]), A([info["na"][0], 0.0, 0.29])), coarse.far_tube(info["tp"], info["na"] + [0, 0, 0.2], 0.03, 4, "gear_leg"))))
     flap = coarse.far_flap(S22.sparse(W), W.flap, ns=1, nw=7)
     return coarse.far_parts([body], [("flap_R", flap), ("flap_L", flap.mirrored())])
 

@@ -143,3 +143,17 @@ than 60 MB: the program, the textures and the first models go first, the rest in
 - `js/live/about.js` still describes the former touch controls; `js/live/entry.js` puts the right ones in their place (`controls.js CONTROLS_HTML`).
 - A camera that follows an aircraft parked beside a hangar can stand behind that hangar at first; one finger turns it away.
 - In the default hour only light singles come near the airport with a detailed model so far; more types appear as they are added to `js/aircraft/fleet_index.js`.
+
+## 9. Independent check (finished: not ready to publish; its repairs have not started)
+
+A second reader built the page twice from the tree and walked through it with real taps in WebKit 26.6, the engine of Safari, at 390 x 844, and in Chromium at
+four sizes. This corrects section 6, which says that no WebKit was available. **Still nobody has opened the page on a real iPhone.**
+
+- **Passed:** first load, all views, label tap, card small and full, follow and chase, list, search, About, settings, turning the phone, 15 s behind another
+  tab, lost graphics context, sandboxed frame with `fetch()` refused, four kinds of missing file, a slow line. Its own search of every file against all
+  addresses, registrations and callsigns of the recording found nothing.
+- **To repair before publishing** (numbers of `docs/OPEN_ITEMS.md`): project words in three files (W-017), two data files without their ODbL notice (W-031),
+  almost black airport at Dawn, Dusk and Night (W-030), the cut 'inf' marker in the flight list (W-032), types of flagged aircraft in a dated hour (Q-003).
+- **Small:** W-021 and W-034 to W-037.
+- **Then:** build `out/page` once from the final tree, run `tools/page/test_page.mjs` on exactly that build, publish it (W-033). The builds that lie in `out/`
+  are out of date.

@@ -3299,3 +3299,20 @@ above (before, the nose still points along the runway while the aircraft moves o
 - A line-up reads 'Taxiing' for some seconds while the aircraft is on the runway 90° off its axis (the rule for crossings).
 - **Not run**: live mode, a real phone, the full videos (the video snapshot does not hold this engine).
 - **What the privacy scan does not see**: it runs here without the local Mictronics lookup (not in this container), so an aircraft whose record names no type is not matched to one: 8 flagged ones in the hours scanned.
+
+### 18.6 Independent recheck (finished; its repairs have not started)
+
+A second reader measured round 8 with rules and scripts of its own on a frozen copy of the engine. The five items hold, every gate of the strict run equals
+the figures of 18.3 (seven windows at 120 s, the default window also at 60 s), and nothing got worse in the default window. The engine is still not accepted:
+a viewer can see three larger faults there. All of them were in the engine before round 8 too.
+
+| Fault | Where | List |
+|---|---|---|
+| A parked silent aircraft fades when another one's inferred taxi way leads through its place | `traffic.js` staleAhead | T-173 |
+| Between two reports on one runway's line the drawn aircraft swings to the parallel runway and back, low and with 24° of bank | `motion.js` turnFlight, path `aa:geo` | T-174 |
+| One of the three hidden take-offs: the reports on both sides need a stronger roll than the cap for its weight allows | `traffic.js` rollLimOf | T-004, Q-016 |
+| Labels away from the runway line contradict the flight ('Arriving' in a climb, 'Base' while flying away) | `classifier.js`, `traffic.js` lineLabel | T-175 |
+| A helicopter's stop depends on the frame rate; the 0 samples of 18.3 count **fixed wing only** | `traffic.js` helicopter stop | T-176 |
+| The privacy scan misses many plain ways to write an instant (19 of 63 invented sentences found; no such text is in the tree) | `tools/check_airport.py` | P-025 |
+
+Not run by the second reader: live mode, a real phone, the films. The work paused here on the owner's word; the next round starts with this table.

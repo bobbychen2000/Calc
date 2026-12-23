@@ -11,7 +11,7 @@ Retrieved 2026-12-22.
     (`profile()` in `params.py`), four to nine numbers a line. The numbers were found by least squares so that the lines lie on the side and plan view of Fig. 16-1 of S3; the greatest distances are 13 mm (crown), 5 mm (keel),
     11 mm (half-breadth) and 10 mm (tail cone).
   - *sections* (`section`): exponents of super-ellipses, chosen for the front view of the same figure at the widest station and by eye on photographs elsewhere.
-  - *outlines* (`drawn`: windshield, doors, windows, louvres, raked rear end, fins, guard): straight sides (a place on a 5 mm lattice and a slope in half degrees) with corner radii; no corner is a point read from the picture. They
+  - *outlines* (`drawn`: windshield, doors, windows, louvres, raked rear end, mast fairing, roof panel, fins, guard, tail skid): straight sides (a place on a 5 mm lattice and a slope in half degrees) with corner radii; no corner is a point read from the picture. They
     lie within 15 mm of the side view.
   - *fittings* (`place`): estimated from the maker's views and photographs and rounded to 5 mm.
   - The shape was then compared with a perspective photograph of the maker (S5) through a camera fitted to 19 points of the model: the points come out within about 1 cm for the cabin and 5 cm for the skids [inf].
@@ -73,6 +73,7 @@ Retrieved 2026-12-22.
 | Fins 0.18 m to starboard of the centre line, on a plate at the gearbox | S3 Fig. 16-1, 16-4, S4 Fig. 53-41 | side obs, offset inf |
 | Which tail | two are flying: the one-sided stabiliser at the fin joint (drawn) and the later symmetric one under the tail cone. The serial number of the change was not found; the earlier one is on every R44 II delivered before it [inf: share of the fleet not sourced] | inf |
 | Tail-rotor guard red and white, tail skid below the lower fin | S3 Fig. 23-3, S5 | obs; length of the bands inf |
+| Rows of rivets on the riveted sheet: frames behind and below the doors, along the lower edges of the doors, above the doors, on cowl, tail cone, fins and mast fairing; drawn as straight rows with one pitch | S5 | obs; places and pitch inf |
 | Skid tubes mat black, struts inside streamlined fairings in the body's paint, swellings on the belly over their roots | S3 Fig. 23-3, S4 Fig. 32-9, S5 | obs; sizes inf |
 | Two fuel caps on the roof, one each side of the mast fairing; a dark flush panel on the roof, port side only (its purpose is not identified) | S3 Fig. 16-1, S5 | obs; places inf |
 

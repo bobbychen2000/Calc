@@ -253,11 +253,11 @@ def make_cowl(P, ctx, b, S, C):
     uv = np.stack([np.full(n, 3.062), np.linspace(-0.25, 0.25, n)], 1)
     ring = C.surf.P(uv) - 0.011 * C.surf.N(uv)
     out.add(planar_cap(ring, (-1.0, 0, 0)), "inlet_dark")
-    t = np.linspace(-0.25, 0.25, 41)                                                         # and the dark inside of the lip
-    xr = np.full(41, xf)
+    t = np.linspace(-0.25, 0.25, 121)                                                        # and the dark inside of the lip, as finely divided as the lip's edge: a coarser arch leaves slits beside it
+    xr = np.full(121, xf)
     for _ in range(4):
         xr = xf + 0.012 + (zf - C.section(xr, t)[:, 2]) / np.tan(np.radians(180 - deg))
-    G = A([C.section(x, t) - 0.011 * C.surf.N(np.stack([x, t], 1)) for x in (xr, 0.5 * (xr + 3.066), np.full(41, 3.066))])
+    G = A([C.section(x, t) - 0.011 * C.surf.N(np.stack([x, t], 1)) for x in (xr, 0.5 * (xr + 3.066), np.full(121, 3.066))])
     out.add(inward(G), "inlet_dark")
     # seams of the cowl doors
     keepS, keepC = R44.clear(S, [f], 0.004), R44.clear(C, [g, *((lambda R, uv, h=o.g: h(R, uv)) for o in [*ops, *dark])], 0.012)
