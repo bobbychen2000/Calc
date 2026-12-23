@@ -7,6 +7,8 @@ Everything is lofted in parked axes (params.py: no attitude): z = 0 is the groun
   make_skids   skid tubes and faired struts        make_cabin   seats, console, controls, lining            make_far    level L3
 """
 from __future__ import annotations
+import copy
+
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -185,10 +187,12 @@ def split_small(part, small, materials):
 
 class Swelling:
     """Smooth bumps on the skin of a Body (fairings over the roots of the skid struts): rows (x of the peak, length ahead, length behind, t of the peak, half width in t, height); both sides.
+    Two optional numbers more: the length of a level ridge behind the peak (`behind` then counts from its end), the half width in t toward the keel.
     .field(R): the body's implicit with the bumps on it;   .skins(): one patch a bump and side, a little under the skin at its rim (cut_out: a field, nothing where it is < 0).  -> meshes"""
 
     def __init__(self, body, rows):
         self.b, self.rows = body, [tuple(float(v) for v in q) for q in rows]
+        self.rows = [(*q, 0.0)[:7] + (q[7] if len(q) > 7 else q[4],) for q in self.rows]              # x, ahead, behind, t, width up, height, level length, width toward the keel
 
     @staticmethod
     def _bump(u):
@@ -199,14 +203,31 @@ class Swelling:
         t = np.mod(t, 1.0)
         t = np.where(t > 0.5, 1 - t, t)
         out = np.zeros(np.broadcast(x, t).shape)
-        for xp, a, b_, tp, dt, h in self.rows:
-            out = np.maximum(out, h * self._bump(np.where(x < xp, (x - xp) / a, (x - xp) / b_)) * self._bump((t - tp) / dt))
+        for q in self.rows:
+            out = np.maximum(out, self._one(x, t, q))
+        return out
+
+    def _one(self, x, t, q):
+        xp, a, b_, tp, dt, h, flat, dk = q
+        return h * self._bump(np.where(x < xp, (x - xp) / a, np.maximum(x - xp - flat, 0.0) / b_)) * self._bump((t - tp) / np.where(t > tp, dk, dt))
+
+    def body(self):
+        """The Body with the bumps in its skin: openings, seams, rivets and fittings asked from it stand on them.  -> Body"""
+        s, out = self.b, copy.copy(self.b)
+
+        def on(f):
+            q = copy.copy(f)
+            q.fn = lambda uv: f.fn(uv) + self.h(uv[:, 0], uv[:, 1])[:, None] * s.surf.N(uv)
+            return q
+        out.surf = on(s.surf)
+        out._segments = [(a, b, on(f)) for a, b, f in s._segments]
+        out.implicit = self.field
         return out
 
     def field(self, R):
         b, R = self.b, np.asarray(R, float)
         out = np.asarray(b.implicit(R), float)
-        near = (out > -0.05) & (out < 0.16) & np.logical_or.reduce([(R[..., 0] > xp - a) & (R[..., 0] < xp + b_) for xp, a, b_, *_ in self.rows])
+        near = (out > -0.05) & (out < 0.16) & np.logical_or.reduce([(R[..., 0] > xp - a) & (R[..., 0] < xp + flat + b_) for xp, a, b_, *_, flat, _ in self.rows])
         if near.any():
             Q = P = R[near]
             for _ in range(5):                                                               # foot of the normal through each point: the bumps stand on the skin's normals
@@ -227,7 +248,7 @@ class Swelling:
         for m, mt in part.meshes:
             if mt == "seam" or mt.startswith("rivet_row"):
                 x, y, z = m.V.T
-                near = np.nonzero(np.logical_or.reduce([(x > xp - a) & (x < xp + b_) for xp, a, b_, *_ in self.rows]))[0]
+                near = np.nonzero(np.logical_or.reduce([(x > xp - a) & (x < xp + flat + b_) for xp, a, b_, *_, flat, _ in self.rows]))[0]
                 if len(near):
                     t = b.t_of(x[near], z[near], 1)
                     uv = np.stack([x[near], np.where(y[near] < 0, 1 - t, t)], 1)
@@ -239,22 +260,23 @@ class Swelling:
     def skins(self, nu=None, nv=None, cut_out=None):
         b, out = self.b, []
         for sd in (1, -1):
-            for xp, a, b_, tp, dt, h in self.rows:
-                def fn(uv, xp=xp, a=a, b_=b_, tp=tp, dt=dt, h=h):
+            for q in self.rows:
+                xp, a, b_, tp, dt, h, flat, dk = q
+
+                def fn(uv, q=q):
                     x, t = uv[:, 0], uv[:, 1]
-                    tt = t if sd > 0 else 1 - t
-                    k = h * self._bump(np.where(x < xp, (x - xp) / a, (x - xp) / b_)) * self._bump((tt - tp) / dt)
+                    k = self._one(x, t if sd > 0 else 1 - t, q)
                     return b.surf.P(uv) + (k - 0.0012)[:, None] * b.surf.N(uv)
                 S = Surf(fn, sign=b.surf.sign, du=2e-3, dv=1e-3)
-                tv = np.linspace(tp - dt, tp + dt, nv or grid_count(23, 13))
-                m = S.grid(np.linspace(xp - a, xp + b_, nu or grid_count(37, 19)), tv if sd > 0 else (1 - tv)[::-1])
+                tv = np.linspace(tp - dt, tp + dk, nv or grid_count(23, 13))
+                m = S.grid(np.linspace(xp - a, xp + flat + b_, nu or grid_count(37, 19)), tv if sd > 0 else (1 - tv)[::-1])
                 if cut_out is not None:
                     g = S.metric(cut_out)
                     m = cut(S, refine(S, m, [(g, 0.01)], levels=3), lambda R, uv, g=g: -g(R, uv))[0]
                 if nu is None:                                                               # it ends just under the skin, with a row of points where it comes out: points farther down would carry their dark light out of the skin
-                    def up(R, uv, k0, xp=xp, a=a, b_=b_, tp=tp, dt=dt, h=h):
+                    def up(R, uv, k0, q=q, a=a, h=h):
                         x, tt = uv[:, 0], (uv[:, 1] if sd > 0 else 1 - uv[:, 1])
-                        return (h * self._bump(np.where(x < xp, (x - xp) / a, (x - xp) / b_)) * self._bump((tt - tp) / dt) - k0) * a / (0.52 * h)
+                        return (self._one(x, tt, q) - k0) * a / (0.52 * h)
                     m = cut(S, refine(S, m, [(lambda R, uv: up(R, uv, 0.0012), 0.02)], levels=3), lambda R, uv: up(R, uv, 0.0003))[1]
                     m = Mesh.merge([q for q in cut(S, m, lambda R, uv: up(R, uv, 0.0013)) if q is not None])
                 out.append(m)
@@ -280,7 +302,8 @@ def openings(P, b, B):
     q, w = P.glazing, P.power
     h0, z1, z0, h1 = F(q.foot)                                                               # the post splays into a triangle over the landing lamps
     post = lambda R: np.interp(R[:, 2], [z0 - 0.3, z0, z1, 9.0], [h1 + 0.3 * (h1 - h0) / (z1 - z0), h1, h0, h0]) - np.abs(R[:, 1])
-    ws = glazing.windshield(b, [post, glazing.limit_side(q.sill, "above"), glazing.limit_lean(*q.post, "fwd"), glazing.limit_plan([(0.0, q.top), (0.7, q.top)], "fwd")], radii=F(q.corner)[:3],
+    post.plain = True
+    ws = glazing.windshield(_plain_metric(b), [post, glazing.limit_side(q.sill, "above"), glazing.limit_lean(*q.post, "fwd"), glazing.limit_plan([(0.0, q.top), (0.7, q.top)], "fwd")], radii=F(q.corner)[:3],
                             frame=q.frame, frame_out=q.strip, reveal=float(P.interior.roof) + 0.003)
     win = [*glazing.side_window(b, "front", q.front, 0, r=F(q.front_r), frame=q.frame, reveal=float(P.interior.roof) + 0.003), *glazing.side_window(b, "rear", q.rear, 0, r=F(q.rear_r), frame=q.frame, reveal=float(P.interior.roof) + 0.003)]
     f, rx = b.metric(lambda R: B.implicit(R) + 0.004), rake(P)
@@ -293,7 +316,15 @@ def openings(P, b, B):
     x, z, r = F(w.intake)
     inlet = b.opening("intake", Outline(np.stack([x + r * np.cos(th), z + r * np.sin(th)], 1)), "side", 1, h=0.012)
     from lib.kernel import Opening
-    return ws, win, [Opening(*under, 0.02), Opening(*aft, 0.02), *louvres, *lamp, inlet]
+    panel = b.opening("roof_panel", Outline.poly(q.panel, 0.03), "plan", 1)
+    return ws, win, [Opening(*under, 0.02), Opening(*aft, 0.02), *louvres, *lamp, inlet, panel]
+
+
+def _plain_metric(b):
+    """b, but a field marked .plain is a distance already.  (The post's field has a ridge on the centre line; divided by its slope there it tore the retainer that covers the post.)"""
+    out = copy.copy(b)
+    out.metric = lambda f, near=0.35: (lambda R, uv: f(R)) if getattr(f, "plain", False) else b.metric(f, near)
+    return out
 
 
 def rear_face(P, b, n=120, rows=12):
@@ -378,23 +409,27 @@ def screw_line(b, uv, pitch, r=0.0035, skip=0.02, lift=0.0012):
 
 
 def make_body(P, ctx):
-    b, B = Body(**P.body), tail_body(P)
-    ctx.body = b
+    plain, B = Body(**P.body), tail_body(P)
+    ctx.body = plain
+    ctx.swell = Swelling(plain, P.gear.blisters)                                             # the ridge over the roots of the struts, part of the skin
+    b = ctx.skin = ctx.swell.body()
     q, d, w = P.glazing, P.doors, P.power
     ws, win, more = openings(P, b, B)
     cut_ = {k: tidy(m) for k, m in b.skin([ws, *win, *more], around=AROUND).items()}
+    face = rear_face(P, b)
     fus = new_part("fuselage", info={"width": "50.5 in [obs]"})
-    fus.add(cut_["skin"], "livery_side").add(rear_face(P, b), "livery_side").add(rear_rim(P, B, cut_["skin"]), "livery_side")
-    ctx.swell = Swelling(b, P.gear.blisters)                                                 # fairings over the roots of the struts
-    for m in ctx.swell.skins():
-        fus.add(m, "livery_side")
+    fus.add(cut_["skin"], "livery_side").add(face, "livery_side").add(rear_rim(P, B, cut_["skin"]), "livery_side")
     shield = new_part("windshield").take(swept(glazed(b, ws, cut_["windshield"])))
+    pc = cut_["windshield"]                                                                  # both edges of the retainers go 4 mm into the skin: the far levels move strip and skin apart
+    inner = cut(b.surf, refine(b.surf, pc, [(ws.info["g"], 0.016)], levels=4), ws.info["g"])[0]
+    shield.add(wall(b.surf.finish(pc, -0.0003), 0.0035), "livery_side").add(wall(b.surf.finish(inner, -0.0003), 0.0035, hole=True), "livery_side")
     panes = new_part("cabin_windows").take(*(glazed(b, o, cut_[o.name]) for o in win))
     small = new_part("details_doors", detail=True)
     for o in more[2:4]:
         r, slats = louvre_bank(P, b, o, cut_[o.name], 1 if o.name[-1] == "R" else -1)
         fus.take(r)
         small.take(slats)
+    fus.add(cut_["roof_panel"], "gloss_black")                                               # cut out of the skin itself: the two share their rim
     # landing lamps behind the holes of the nose plate
     y, z, r = F(P.lamps.landing)
     for o, k, kind in zip(more[4:6], (1, -1), ("landR", "landL")):
@@ -411,14 +446,16 @@ def make_body(P, ctx):
     small.take(screen(b, x, z, r - 0.003, 1, -0.012))
     x, y, z, r, L_ = F(w.tailpipe)
     k = u1([1.0, 0, 0.10])
+    i = int(np.argmin(np.hypot(face.V[:, 1] - y, face.V[:, 2] - z - 0.1 * (face.V[:, 0] - x))))   # where it leaves the rear panel: the flange lies on the sheet
+    seat, up = face.V[i], face.N[i]
+    seat = A([x, y, z]) + k * (((seat - A([x, y, z])) @ up) / (k @ up))
     pipe = new_part("exhaust").take(prop.exhaust_stub(A([x, y, z]) - 0.07 * k, k, r, L_ + 0.07, cut=20.0))        # it begins inside the cowl
     pipe.add(rev([(0.0, 0.0), (0.0, r)], A([x, y, z]) - 0.07 * k, k), "exhaust")
-    pipe.add(rev([(0.030, r - 0.001), (0.030, r + 0.011), (0.036, r + 0.011), (0.039, r + 0.008), (0.039, r - 0.001)], (x, y, z), k, crease=40), "metal_dark")
+    pipe.add(rev([(-0.008, r - 0.001), (-0.008, r + 0.013), (0.003, r + 0.013), (0.006, r + 0.010), (0.006, r - 0.001)], seat, up, crease=40), "metal_dark")
     small.take(skin_lines(P, b, B, ws, win, more))
     split_small(small, fus, ("rivet_row_x", "rivet_row_z", "seam"))
-    ctx.swell.raise_lines(fus)
     seals = new_part("details_seals", name="Edges of the skin round the windows", detail=True).add(window_rims(wall(cut_["skin"], 0.008), [cut_[o.name] for o in (ws, *win)])[0], "livery_side")
-    return b, B, [ws, *win], [fus, shield, panes, pipe, small, seals]
+    return plain, B, [ws, *win], [fus, shield, panes, pipe, small, seals]
 
 
 def screen(b, x, z, r, side, lift, pitch=0.018, wire=0.0013):
@@ -480,20 +517,20 @@ def skin_lines(P, b, B, ws, win, more):
     # screws of the windshield retainers: along the sill, the door side and both sides of the post
     w = float(q.strip)
     for sd in (1, -1):
-        g = lambda uv: uv
         for path in retainer_paths(P, b, ws, sd):
-            out.take(screw_line(b, path, 0.060, lift=0.0022))
+            R = b.surf.P(path)
+            off = np.nonzero((np.abs(R[:, 1]) < 0.030) & (R[:, 2] > float(q.foot[1])))[0]    # the post has one row of its own
+            if len(off):
+                path = np.vstack([path[off[-1] + 1:], path[:off[0]]])
+            out.take(screw_line(b, path, 0.060, lift=0.0022).repainted(steel_dark="livery_side"))
+    x = np.linspace(0.02, float(q.top), 400)
+    x = x[b.z_top(x) > float(q.foot[1]) + 0.02]
+    out.take(screw_line(b, np.stack([x, 0 * x], 1), 0.060, lift=0.0022).repainted(steel_dark="livery_side"))
     for c in (1, -1):
         x, y, r = F(s.caps)
         out.take(cap_on_roof(*b.on_top(x, c * y), r))
     out.take(details.outline_seam(b, Outline.poly(q.panel, 0.03), "plan", 1))
-    o = Outline.poly(q.panel, 0.03)
-    m = b.surf.grid(np.linspace(o.lo[0] - 0.01, o.hi[0] + 0.01, 9), 1 - np.linspace(0.03, 0.14, 9)[::-1])
-    g = b.metric(lambda R: o.sdf(R[:, 0], R[:, 1]) + 0.004)
-    m, _ = cut(b.surf, refine(b.surf, m, [(g, 0.02)], levels=3), g)
-    m = b.finish(m, 0.0008)
-    out.add(m, "gloss_black").add(wall(m, 0.0035), "gloss_black")                            # (a thin sheet needs an edge: its back shows at a grazing angle)
-    plate_ = Outline.poly([(0.045, 0.925), (0.135, 0.815), (0.088, 0.715), (-0.088, 0.715), (-0.135, 0.815), (-0.045, 0.925)], 0.012)
+    plate_ = Outline.poly(P.lamps.plate, 0.012)
     out.take(details.outline_seam(b, plate_, "front", lift=0.0019))                          # (its upper corners lie on the retainers)
     uv = details.drop(b, A([(y, z) for y, z in 0.90 * (plate_.pts - plate_.mid) + plate_.mid][::6]), "front", -1)
     uv = uv[uv[:, 0] > b.x0 + 0.006]                                                         # none on the very tip, where the skin has no direction round it
@@ -608,7 +645,7 @@ def sheet_fin(outline, y, up, t, tip, rib=(), spar=(0.30, 0.72), sect=None):
 
 def make_fins(P, B):
     """Upper and lower fin on their plate at the starboard side of the gearbox, stabiliser, guard and tail skid, tail lamp."""
-    q, new = P.tail, False
+    q = P.tail
     y, t = float(q.y_fin), float(q.t_fin)
     up, U = sheet_fin(q.upper, y, 1, t, float(q.fin_tip))
     lo, Lw = sheet_fin(q.lower, y, -1, 0.92 * t, float(q.fin_tip))
@@ -634,7 +671,10 @@ def make_fins(P, B):
     n = int(round(L_ / float(q.guard_band)))
     guard = new_part("details_guard").take(rotor.tail_guard(G, float(q.guard_r), bend=float(q.guard_bend), bands=[(k / n, (k + 1) / n, "blade_red" if k % 2 == 0 else "blade_white") for k in range(n)]))
     p0 = A(G[0])
-    guard.add(rbox(p0 + [0.0, 0, 0.004], (0.075, 0.050, 0.030), 0.010, None, 1), "livery_side")
+    x = np.array([p0[0] - 0.03, p0[0] + 0.03])                                               # its front bracket lies along the cone's lower side
+    zc = B.z_bot(x)
+    e = u1([x[1] - x[0], 0, zc[1] - zc[0]])
+    guard.add(rbox([p0[0], 0, float(zc.mean()) - 0.010], (0.075, 0.050, 0.034), 0.010, np.stack([e, [0, 1.0, 0], [-e[2], 0, e[0]]], 1), 1), "livery_side")
     S = [(x, y - 0.5 * t - 0.012, z) for x, z in q.skid]
     guard.add(tube(details.bent_path(S, 0.10, 5), 0.0127, None, "round"), "livery_side")
     guard.add(rbox((S[0][0], S[0][1] - 0.002, S[0][2] + 0.008), (0.055, 0.050, 0.060), 0.012, None, 1), "metal_dark")
@@ -688,9 +728,9 @@ def make_mast(P, ctx, b, B):
     zs = zt + 0.050
     mast.add(rod((H[0], 0, zt - 0.03), (H[0], 0, zs + 0.02), float(q.mast[1])), "steel")
     mast.add(rev([(-0.016, 0.052), (-0.016, 0.088), (-0.008, 0.098), (0.008, 0.098), (0.012, 0.090), (0.012, 0.052), (-0.016, 0.052)], (H[0], 0, zs), (0, 0, 1)), "metal")
-    for a in (90.0, 215.0, 325.0):
+    for a in (0.0, 120.0, 240.0):
         o = A([np.cos(np.radians(a)), np.sin(np.radians(a)), 0])
-        p = A([H[0], 0, 0]) + 0.082 * o
+        p = A([H[0], 0, 0]) + 0.068 * o
         small.add(rod(p + [0, 0, zt - 0.02], p + [0, 0, zs - 0.012], 0.0075), "steel").add(rbox(p + [0, 0, zs - 0.012], (0.026, 0.026, 0.024), 0.006, None, 1), "metal_dark")
     return [fair, mast, small]
 
@@ -837,7 +877,7 @@ def make_skids(P, ctx, b):
             out.take(faired_strut(ctx.swell.field, top + 0.13 * u, p1, F(q.chord), float(q.t), F(q.cuff)))
             c = A([xb, sg * yt, zt])
             out.add(rev([(-0.095, r - 0.001), (-0.095, r + 0.0017), (0.095, r + 0.0017), (0.095, r - 0.001)], c, (1, 0, 0)), "skid_black")
-            out.add(tube([foot - 0.01 * u, p1 + 0.03 * u], 0.024, 18, None), "skid_black")
+            out.add(tube([foot - 0.01 * u, p1 + 0.03 * u], 0.020, 18, None), "skid_black")
             for dx in (-0.075, 0.075):
                 small.add(hex_nut(c + [dx, 0, r + 0.004], (0, 0, 1), 0.008, 0.006), "steel_dark")
     return [out, small]
@@ -854,6 +894,42 @@ def belt(p, s, w, back_h, base):
     return Bag([(_strap(P1, 0.045, (0.35, s * 0.8, 0.45)), "harness"), (_strap(P2, 0.045, (1.0, 0, 0), (0, 0, 1.0)), "harness"), (rbox(hip, (0.05, 0.035, 0.06), 0.008, None, 1), "steel_dark")])
 
 
+def instrument_pod(q, z):
+    """The dark shell on the console: a pedestal that tapers upward, a wide face for the instruments and a domed brow that overhangs it toward the crew.  -> Bag"""
+    x, y, top, wp, hp = F(q.pod)                                                             # x of the face, middle, top, width and height of the head
+    foot, neck = F(q.pedestal)                                                               # widths of the pedestal at the floor console and below the head
+    z0, zh = z + 0.11, top - hp
+    ease = lambda u: np.clip(u, 0, 1) ** 2 * (3 - 2 * np.clip(u, 0, 1))
+    zs = np.unique(np.r_[np.linspace(z0, zh - 0.02, grid_count(6, 4)), np.linspace(zh - 0.02, top - 0.09, grid_count(12, 7)), top - 0.09 * np.cos(np.linspace(0, 0.5 * np.pi, grid_count(11, 6)))])
+    dome = np.sqrt(np.maximum(1 - (np.maximum(zs - (top - 0.09), 0) / 0.09) ** 2, 0.0))
+    half = 0.5 * (foot + (neck - foot) * ease((zs - z0) / (zh - z0)) + (wp - neck) * ease((zs - zh + 0.06) / 0.14)) * np.maximum(dome, 0.02) ** 0.8
+    front = x - 0.17 - 0.03 * ease((zs - zh) / 0.10) + 0.13 * (1 - dome)                     # the shell's nose, rounded over on top
+    rear = x + 0.050 * ease((zs - (top - 0.075)) / 0.030)                                    # the brow
+    rear = np.where(zs > top - 0.045, rear - 0.05 * (1 - dome) ** 2, rear)
+    a = np.linspace(0, 2 * np.pi, grid_count(64, 36), endpoint=False)
+    c, si = np.cos(a), np.sin(a)
+    n = np.where(c > 0, 7.0, 2.6)                                                            # flat toward the crew, round toward the nose
+    rr = (np.abs(c) ** n + np.abs(si) ** n) ** (-1 / n)
+    G = A([np.stack([0.45 * f + 0.55 * g + np.where(c > 0, 0.45, 0.55) * (g - f) * c * rr, y + h * si * rr, np.full(len(a), zz)], 1) for zz, h, f, g in zip(zs, half, front, rear)])
+    out = Bag([(surface(G, True, ("from", G.reshape(-1, 3).mean(0))), "leather_glareshield"), (fan(G[-1], (0, 0, 1.0)), "leather_glareshield")])
+    zc = 0.5 * (zh + 0.02 + top - 0.075)
+    out.add(rbox([x, y, zc], (0.012, 0.84 * wp, top - 0.095 - zh), 0.004, None, 1), "panel_dark")
+    for yy, zz in ((yy, zz) for yy in (-0.115, 0.0, 0.115) for zz in (-0.043, 0.043)):
+        p, r = A([x + 0.006, y + yy, zc + zz]), 0.037
+        out.add(rev([(0.0, 1.10 * r), (0.004, 1.08 * r), (0.006, 1.02 * r), (0.003, r)], p, (1.0, 0, 0), 10), "black").add(rev([(0.0025, r), (0.0025, 0)], p, (1.0, 0, 0), 10), "screen")                    # ten corners: the packer works within 2.5 mm and makes a pentagon of a finer circle
+    return out.add(rbox([x + 0.002, y, 0.5 * (z0 + zh) + 0.02], (0.012, 0.75 * neck, 0.8 * (zh - z0)), 0.005, None, 1), "screen")
+
+
+def rear_wall(b, x, z0, gap):
+    """Bulkhead at station x whose edge follows the skin at even steps round the section (steps in height leave its flat top a polygon).  -> Mesh"""
+    t = np.linspace(-0.5, 0.5, 2 * grid_count(60, 24) + 1)
+    p, n = b._at(np.full(len(t), x), t)
+    q = p[:, 1:] - gap * unit(n[:, 1:])
+    k = q[:, 1] > z0
+    q = q[k]
+    return plate(np.vstack([[q[0][0], z0], q, [q[-1][0], z0]]), [x, 0, 0], (0, 1, 0), (0, 0, 1), 0.02)
+
+
 def make_cabin(P, ctx, b, panes):
     q = P.interior
     z = float(q.floor)
@@ -865,24 +941,8 @@ def make_cabin(P, ctx, b, panes):
             part.take(belt((x, s * float(y), z), s, w, back, base))
     # the console between the front seats with the instrument pod on it: its dark shell is what the windshield shows
     x0, x1, hw = F(q.console)
-    ck.add(rbox([0.5 * (x0 + x1), 0, z + 0.16], (x1 - x0, 2 * hw, 0.34), 0.05, None, 2), "panel_dark")
-    x, y, zp, wp, hp = F(q.pod)
-    n, m = grid_count(19, 13), grid_count(72, 40)
-    f = np.linspace(0, 1, n)
-    a = np.linspace(0, 2 * np.pi, m, endpoint=False)
-    c, si = np.cos(a), np.sin(a)
-    rr = (np.abs(c) ** 3.4 + np.abs(si) ** 3.4) ** (-1 / 3.4)
-    k = np.sqrt(np.maximum(1 - (1 - f) ** 2.6, 0.0))                                         # a rounded shell, closed in front, open toward the crew
-    G = A([np.stack([np.full(m, x - 0.22 + 0.24 * u), y + 0.5 * wp * v * c * rr, zp - 0.5 * hp + 0.5 * hp * v * si * rr + 0.02 * u], 1) for u, v in zip(f, np.maximum(k, 0.02))])
-    ck.add(surface(G, True, ("from", G.reshape(-1, 3).mean(0))), "leather_glareshield").add(fan(G[0], (-1.0, 0, 0)), "leather_glareshield")
-    face = Bag([(fan(G[-1] - [0.012, 0, 0], (1.0, 0, 0)), "panel_dark")])
-    xf = x + 0.02 - 0.012
-    for yy, zz, r in ((-0.10, 0.055, 0.040), (0.0, 0.055, 0.040), (0.10, 0.055, 0.040), (-0.10, -0.045, 0.040), (0.0, -0.045, 0.040), (0.10, -0.045, 0.040)):
-        p = A([xf, y + yy, zp - 0.5 * hp + 0.02 + zz])
-        face.add(rev([(0.0, 1.16 * r), (0.004, 1.14 * r), (0.006, 1.04 * r), (0.003, r)], p, (1.0, 0, 0), 20), "black").add(rev([(0.0025, r), (0.0025, 0)], p, (1.0, 0, 0), 20), "screen")
-    face.add(rbox([x - 0.02, y, z + 0.40], (0.09, 0.22, 0.24), 0.03, None, 1), "panel_dark")
-    face.add(rbox([x + 0.03, y, z + 0.40], (0.012, 0.17, 0.17), 0.005, None, 1), "screen")
-    ck.take(face)
+    ck.add(rbox([0.5 * (x0 + x1), 0, z + 0.07], (x1 - x0, 2 * hw, 0.16), 0.04, None, 2), "panel_dark")
+    ck.take(instrument_pod(q, z))
     x, h = F(q.cyclic)
     ck.take(interior.cyclic((x, 0.0, z + 0.05), h=h, kind="T", span=0.72))
     for s in (-1, 1):
@@ -893,7 +953,8 @@ def make_cabin(P, ctx, b, panes):
     for xh, yh in ((1.330, 0.12), (2.100, -0.30)):
         ck.take(interior.headset_hook((xh, yh, float(b.top_z(xh, yh)) - 0.045)))
     wall_ = float(q.wall)
-    lin.take(interior.cabin_lining(b, 0.24, wall_, z, offset=float(q.roof), openings=panes, step=0.05, around=72, bulkheads=(wall_ - 0.01,), grow=-0.003))
+    lin.take(interior.cabin_lining(b, 0.24, wall_, z, offset=float(q.roof), openings=panes, step=0.05, around=72, grow=-0.003))
+    lin.add(rear_wall(b, wall_ - 0.01, z, 0.015), "lining")
     # box under the seats, the pillar behind the front seats
     lin.add(rbox([0.98, 0, z + 0.12], (0.46, 1.02, 0.235), 0.02, None, 1), "lining").add(rbox([1.82, 0, z + 0.12], (0.54, 0.96, 0.235), 0.02, None, 1), "lining")
     return [ck, st, lin]
@@ -912,11 +973,11 @@ def make_details(P, ctx, b, parts):
     fit.take(details.antenna_whip(*b.on_top(1.93, 0.10), L=0.17, rake=25.0, r=0.0022, material="black"))
     uv = details.drop(b, A([[0.0, 1.08]]), "front", -1)
     p, n = b.surf.P(uv)[0], b.surf.N(uv)[0]                                                  # the yaw string on the post
-    notch = Outline.poly([(0.040, 0.948), (0.082, 0.893), (0.055, 0.893), (0.036, 0.912), (-0.036, 0.912), (-0.055, 0.893), (-0.082, 0.893), (-0.040, 0.948)], 0.004)      # dark gap above the lamps
+    notch = Outline.poly(P.lamps.notch, 0.004)      # dark gap above the lamps
     m = b.surf.grid(np.linspace(0.0015, 0.10, 30), np.linspace(0, 1, 121))
     g = b.metric(lambda R: np.maximum(notch.sdf(R[:, 1], R[:, 2]), R[:, 0] - 0.2))
     m = refine(b.surf, m, [(g, 0.008)], levels=4)
-    m = b.finish(cut(b.surf, m, g)[0], 0.0016)
+    m = b.finish(tidy(cut(b.surf, m, g)[0]), 0.0016)
     fit.add(m, "vent_dark").add(wall(m, 0.0040), "vent_dark")
     fit.add(tube([p + 0.004 * n, p + 0.006 * n + [0.010, 0.004, 0.045], p + 0.007 * n + [0.030, 0.010, 0.095]], 0.0013, 6, None), "blade_red")
     for s in (1, -1):
@@ -1012,7 +1073,7 @@ def shear(dy, z0, z1, s):
 def build(P, ctx):
     b, B, panes, parts = make_body(P, ctx)
     parts += make_boom(P, ctx, b, B) + make_mast(P, ctx, b, B) + make_rotor(P, ctx) + make_skids(P, ctx, b) + make_cabin(P, ctx, b, panes)
-    parts += make_details(P, ctx, b, parts)
+    parts += make_details(P, ctx, ctx.skin, parts)
     parts += make_far(P, ctx, b, B, panes)
     ctx.checks += verify.movers_clear(parts, P) + verify.interior_inside(parts, b, ctx.att) + verify.lining_closed(parts) + verify.pane_bulges(b, panes[0])
     return parts
