@@ -55,6 +55,8 @@ function pick(R, test, depth = 0) {
   return A.length < 2 && B.length < 2 && (a.length < 2 || a[0][1] === a[1][1]) && a.length ? [[R, a[0][1]]] : a;
 }
 const area = (P) => { let x = 0, y = 0, z = 0; for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1]; const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; x += u[1] * v[2] - u[2] * v[1]; y += u[2] * v[0] - u[0] * v[2]; z += u[0] * v[1] - u[1] * v[0]; } return Math.hypot(x, y, z) / 2; };
+// how far the plane of a polygon looks along z: 1 = across the wing
+const planeZ = (P) => { let x = 0, y = 0, z = 0; for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; x += u[1] * v[2] - u[2] * v[1]; y += u[2] * v[0] - u[0] * v[2]; z += u[0] * v[1] - u[1] * v[0]; } return z / (Math.hypot(x, y, z) || 1); };
 const mid = (P) => { const m = [0, 0, 0, 0, 0, 0]; for (const p of P) for (let k = 0; k < 6; k++) m[k] += p[k] / P.length; return m; };
 
 // ---------------------------------------------------------------- parts of the mesh
@@ -211,7 +213,9 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const b = split(mid0, p => zb - p[2]); if (!b.in) { next.push(w); continue; }
         const Q = b.in, up = upper(Q), R = split(Q, p => (up ? xU : xL)(p[2]) - p[0]); keep(a.out); keep(b.out);
         // what lies behind the cut moves, the outer skin and what is inside (it shows through the slits of the model); what lies ahead stays; faces inside go, as far as the new cove reaches
-        let n = 0; sift(R.in, up, true, (q, under) => { if (!under) n++; keep(q, S); }, (q) => { const c = mid(q), t = skin.top(c[0], c[2]); keep(q, t !== null && t - c[1] > 1.3 ? 0 : S); });
+        // the model's own end caps beside a gap: a new end face takes their place, both at once would be a patchwork
+        const cap = e.g && [[za, ga], [gb, zb]].some(([a, b]) => Q.every(p => p[2] > a - 1e-3 && p[2] < b + 1e-3)) && Math.abs(planeZ(Q)) > 0.7;
+        let n = 0; if (!cap) sift(R.in, up, true, (q, under) => { if (!under) n++; keep(q, S); }, (q) => { const c = mid(q), t = skin.top(c[0], c[2]); keep(q, t !== null && t - c[1] > 1.3 ? 0 : S); });
         // of a face only what lies under the floor of the bay stays (halved first: the floor is not one plane)
         const f = (p) => floorY(p) - 0.03 - p[1], floor = (q) => { let id = 1; for (const [R, v] of pick(q, (R, big) => (R.every(p => f(p) > 0.15) ? 0 : big < 0.25 ? id++ : null))) keep(v ? split(R, f).in : R); };
         // (the roof of a wheel well counts as lower skin where the wing is open below it: the floor of the bay takes its place)
@@ -246,6 +250,7 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         else { P.push([xU(z), yU]); for (const f of [0.12, 0.4, 0.75]) { const x = lerp(xU(z), xw, f); P.push([x, T(x) - 0.012 - rt * h * f]); } P.push([xw - 0.01, T(xw) - 0.24 * h]); P.push([xw, T(xw) - 0.4 * h]); }
         P.push([xw - 0.01, Bt(xw) + 0.3 * h]); P.push([lerp(xL(z), xw, 0.72), Bt(lerp(xL(z), xw, 0.72)) + 0.1 * h]); P.push([lerp(xL(z), xw, 0.3), Bt(lerp(xL(z), xw, 0.3)) + 0.03 * h + 0.006]); P.push([xL(z), yL]); return P; };
       const st = Z.map(z => { const u = edgeAt(edU, z, z, xU(z), true), l = edgeAt(edL, z, z, xL(z), false); const p = prof(z, u.v[1], l.v[1]); return { z, yU: u.v[1], yL: l.v[1], p, c: cove(z, u.v[1], l.v[1]) }; });
+      if (e.k === 'vane') e.par.hole = [ga, gb].map(z => st.find(q => q.z === z).c);        // (what the aft element leaves open in the ends of its flap)
       for (let i = 0; i + 1 < Z.length; i++) {
         const a = st[i], b = st[i + 1], zmd = (a.z + b.z) / 2; const ua = edgeAt(edU, a.z, zmd, xU(a.z), true), ub = edgeAt(edU, b.z, zmd, xU(b.z), true), la = edgeAt(edL, a.z, zmd, xL(a.z), false), lb = edgeAt(edL, b.z, zmd, xL(b.z), false);
         const rowOf = (q, R, N, src, sgn, end, first) => R.map((p, j) => [p[0], p[1], q.z, sgn * N[j][0], sgn * N[j][1], 0, src.v[6], src.v[7]]);
@@ -265,8 +270,13 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
         const q = st.find(q => q.z === z), xt = TE(zin), xn = nx(z); const inv = (R, x) => { for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if ((x - a[0]) * (x - b[0]) <= 1e-12 && a[0] !== b[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; };
         const X = []; const n = 22; for (let i = 0; i <= n; i++) X.push(lerp(xt, xn, 1 - Math.pow(1 - i / n, 1.5)));
         const yu = (x) => x <= xU(z) ? skin.top(x, zin) ?? q.yU : inv(q.p.up, x) ?? q.p.N[1], yl = (x) => x <= xL(z) ? skin.bot(x, zin) ?? q.yL : inv(q.p.lo, x) ?? q.p.N[1];
-        const face = (X, yu, yl, m, s, nz, zf = z) => { const A = [], B = []; for (const x of X) { A.push([x, yu(x), zf, 0, 0, nz, 0, 0]); B.push([x, Math.min(yl(x), yu(x)), zf, 0, 0, nz, 0, 0]); } strip(A, B, m, s); };
-        face(X, yu, yl, light, S, dir);
+        const face = (X, yu, yl, m, s, nz, zf = e.g ? lerp(z, dir < 0 ? za : zb, 0.3) : z) => { const A = [], B = []; for (const x of X) { A.push([x, yu(x), zf, 0, 0, nz, 0, 0]); B.push([x, Math.min(yl(x), yu(x)), zf, 0, 0, nz, 0, 0]); } strip(A, B, m, s); };
+        // (e.g: where the skin of the model ends in the gap; the caps it has there are gone, see `cap`)
+        if (!e.hole) face(X, yu, yl, light, S, dir);
+        else {                                                              // a flap with an aft element ends round the cove: its lip above it, its lower lip below it, the full depth ahead of it
+          const H = e.hole[dir < 0 ? 0 : 1], k = H.reduce((b, p, i) => (p[0] > H[b][0] ? i : b), 0), top = H.slice(0, k + 1), low = H.slice(k), xw = H[k][0], row = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n)), mid = (x) => (yu(x) + yl(x)) / 2;
+          face(row(top[0][0], xw, 12), yu, x => inv(top, x) ?? mid(x), light, S, dir); face(row(low[low.length - 1][0], xw, 8), x => inv(low, x) ?? mid(x), yl, light, S, dir); face(row(xw, xn, 12), yu, yl, light, S, dir);
+        }
         const beside = el.some(o => o !== e && ['flap', 'drop', 'vane'].includes(o.k) && o.k !== 'vane' === (e.k !== 'vane') && Math.min(Math.abs(o.z[0] - z), Math.abs(o.z[1] - z)) < 0.12);
         if (!beside && e.k !== 'vane') { const xw = wall(z), Y = []; for (let i = 0; i <= n; i++) Y.push(lerp(xt, Math.max(xw, hinge ? hinge(z) : xw), i / n)); const zw = dir < 0 ? za : zb, zo = zw + dir * (e.g ? 0.008 : 0.004); const src = edgeAt(edU, z, zin, xU(z), true), n0 = made.length; face(Y, x => skin.top(x, zo) ?? q.yU, x => skin.bot(x, zo) ?? q.yL, src.m, 0, -dir, zw); for (let i = n0; i < made.length; i++) for (const v of made[i].P) { v[6] = src.v[6]; v[7] = src.v[7]; } }   // (in the paint of the skin beside it: the wing root is in body colours)
       }
