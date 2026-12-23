@@ -58,7 +58,7 @@ it when the work starts again. Everything needed to go on is in this branch.
 **Left, in the order proposed for the restart**
 
 1. The page: repair, build once, test that build, decide Q-003, publish, send the link.
-2. The independent reviews of the nine aircraft (none has a verdict; the jets need another build first), then their integration into the app, the strict traffic test
+2. The independent reviews of the nine aircraft (none has passed one; the jets need another build first), then their integration into the app, the strict traffic test
    (T-006) and the final look at the ramp (A-017 to A-019). Prompts: `docs/plans/fleet_wave1.workflow.txt`; reports and notes of the builders: `docs/plans/fleet_wave1_reports.md`
    and `docs/plans/fleet_wave1_notes.md`.
 3. Traffic round 9, starting with the table in `docs/phase2_run.md` 18.6.
