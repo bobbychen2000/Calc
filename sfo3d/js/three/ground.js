@@ -477,7 +477,9 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
     const aptA = texture(aptAlb, auv).mul(inApt).toVar();
     if (surf) {
       // borders between the kinds of ground: either side from the bake M metres off the border, the border itself filtered over the pixel's footprint
-      // across it. Ground without pavement has a ragged edge (grass and soil reach up to 0.2 m over the shoulder, crumbs lie further in)
+      // across it. Ground without pavement has a ragged edge (grass and soil reach up to 0.2 m over the shoulder, crumbs lie further in).
+      // What is smaller than the footprint of a pixel (seen from a low camera 0.1 m deep 30 m away) is averaged: the crumbs of 1 to 6 cm go over to
+      // their mean cover, the ragged edge to a soft one of the same width. (Single crumbs came and went as teeth one pixel high along the border.)
       const M = 1.2; const b = borderAt(surf, st), gx = dFdx(auv).toVar(), gy = dFdy(auv).toVar(), jx = dFdx(st).toVar(), jy = dFdy(st).toVar();
       const e1 = texture(noiseTex, wp.xz.mul(0.31)).r.toVar(), e2 = texture(noiseTex, wp.xz.mul(1.27)).g.toVar(), e3 = texture(noiseTex, wp.xz.mul(4.1)).b.toVar();
       If(inApt.greaterThan(0.5).and(b.l.greaterThan(0.0)).and(b.l.lessThan(M)).and(fw.lessThan(1.6)), () => {
@@ -488,11 +490,13 @@ export function groundMaterial(world, bakes, sky, Q, opts = {}) {   // opts.ssr:
           const o0 = own.lessThan(0.5), t0 = oth.lessThan(0.5); const sg = select(o0, float(1.0), select(t0, float(-1.0), float(0.0))).toVar();
           // (only soil and grass, told by their hue; the image also shows service roads and slabs, whose edge is as straight as the other pavement's)
           const im = select(o0, A.rgb, B.rgb).toVar(), soil = smoothstep(0.1, 0.26, im.r.sub(im.b).div(max(im.r, 0.01))).toVar();
-          const rag = e1.sub(0.5).mul(0.20).add(e2.sub(0.5).mul(0.13)).add(e3.sub(0.5).mul(0.08)).mul(soil);
-          const s = b.l.sub(sg.mul(rag)).toVar(); const c = clamp(s.div(f).add(0.5), 0.0, 1.0).toVar();
+          const foot = max(length(dFdx(wp.xz)), length(dFdy(wp.xz))).toVar(), far1 = smoothstep(0.07, 0.25, foot).toVar(), far2 = smoothstep(0.012, 0.045, foot).toVar();   // cells of 20 cm; of 1 to 6 cm
+          const rag = e1.sub(0.5).mul(0.20).mul(float(1.0).sub(far1)).add(e2.sub(0.5).mul(0.13).add(e3.sub(0.5).mul(0.08)).mul(float(1.0).sub(far2))).mul(soil);
+          const s = b.l.sub(sg.mul(rag)).toVar(); const c = clamp(s.div(length(vec2(f, soil.mul(abs(sg)).mul(far1.mul(0.11).add(far2.mul(0.05)))))).add(0.5), 0.0, 1.0).toVar();
           aptA.assign(mix(B, A, c));
           // crumbs of soil on the pavement next to it, a dark joint between two pavements
-          const crumbs = smoothstep(0.62, 0.72, e3.mul(0.55).add(e2.mul(0.45)).add(float(0.16).mul(float(1.0).sub(smoothstep(0.0, 0.9, b.l))))).mul(float(1.0).sub(smoothstep(0.35, 0.95, b.l))).mul(0.55);
+          const nearB = float(1.0).sub(smoothstep(0.0, 0.9, b.l)).toVar();   // the mean of the step over the noise: 0.093 + 0.24 n + 0.153 n^2 (computed from the noise of js/world/textures.js)
+          const crumbs = mix(smoothstep(0.62, 0.72, e3.mul(0.55).add(e2.mul(0.45)).add(nearB.mul(0.16))), nearB.mul(0.153).add(0.24).mul(nearB).add(0.093), far2).mul(float(1.0).sub(smoothstep(0.35, 0.95, b.l))).mul(0.55);
           const pavedHere = select(o0, float(1.0).sub(c), c);
           aptA.assign(mix(aptA, vec4(im.mul(0.85), aptA.a), crumbs.mul(soil).mul(abs(sg)).mul(pavedHere)));
           aptA.rgb.mulAssign(float(1.0).sub(clamp(float(0.03).add(f.mul(0.5)).sub(b.l).div(f), 0.0, 1.0).mul(min(1.0, float(0.05).div(f))).mul(0.4).mul(float(1.0).sub(abs(sg)))));
