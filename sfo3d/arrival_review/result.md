@@ -3,6 +3,16 @@
 United 900, Boeing 787-9 N71112 (hex a9825a), London Heathrow to San Francisco, 8 November 2026. Branch `wf/arrival`, folder
 `sfo3d/tools/trailer/takeoff/arrival/`. The film is not rendered: it **waits for the rebuilt 787** (next section).
 
+## For the merge, before the United textures are baked (23 December 2026, 00:40 UTC)
+
+**The next bake on `wf/scene` turns the 777-300ER's wing tips blue again.** Tried at 6b03eea5 in a copy: `build.py UAL --models b77w` gives blue tips (0, 50, 161);
+the texture shipped there now has plain ones (243, 243, 243). Cause: `_united` in `tools/liveries/liveries.py` says `if b787: c.bare_tips()`, `else: c.tips(UA['united'])`.
+N2749U, parked beside UAL900 in `turnin` and `tail`, has plain tips on photographs in this livery. The line should be
+
+    if b787 or c.key in ('b772', 'b77w') or c.type == 'b764': c.bare_tips()
+
+The 777-200 and 767-400ER have no winglets either; plain tips are inferred for them, no photograph in this livery was found.
+
 ## Waiting for the rebuilt aircraft
 
 The owner decided on 22 December 2026 to wait. A render on this branch was started and stopped within minutes; no clip of it is kept.
