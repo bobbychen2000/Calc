@@ -10,7 +10,7 @@ and promises is being put together and replaces the short state notes here. The 
 ## From the neighbours' engines (`wf/neighbours` f34322ed, `neighbour_review/result.md`)
 | Item | State | Who, where, why |
 |---|---|---|
-| Black blotch on the nose of the 777-200 N799UA, seen in `p1_tug` after 3.5 s | next | repainted on the merged models; `p1_tug` after 3.5 s in the preview `film-t1p` must show it gone |
+| Black blotch on the nose of the 777-200 N799UA, seen in `p1_tug` after 3.5 s | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: neighbour behind the tug at 15-18 s, nose clean |
 | Core cowl and nozzle of the 737 and 777-200 blue instead of bare metal | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
 | Inside edge of the inlet lip blue on the 757, 737, A320 family | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
 | Blue and white wedges inside the lips (737, 757, A320 family), toothed colour edge in the nozzles (777, 737, A350), speckles in the lip of the E190 and on the pylon of the A350 | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
@@ -26,7 +26,7 @@ and promises is being put together and replaces the short state notes here. The 
 |---|---|---|
 | A camera fixed to the aircraft below 130 m has to add `D.lift` (`k2_belly`), and bank with the aircraft | done | eac0e176: film cameras follow the body on its legs; the bank there is 1-2 deg, left out |
 | Framing of the shots near lift-off and touchdown, the body sits up to 0.98 m higher (`u1_rotate`, `u2_liftoff`, `u3_heli`, `k1_gear`, `flyby`, `fence`, `touch`) | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
-| Ragged pale edge at the outboard end of the 777's inboard flap in `u2_liftoff` | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
+| Ragged pale edge at the outboard end of the 777's inboard flap in `u2_liftoff` | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: clean edge in `u2_liftoff` |
 | 787 rear nose doors are flat plates below the belly | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
 | A321 flaps 33 deg, sources say 36 and 25 | left out | waits for a second source; in no close shot |
 | No aft flap on 747, 757, 767 | left out | parked aircraft with flaps up |
@@ -47,7 +47,7 @@ and promises is being put together and replaces the short state notes here. The 
 | Dark blue in full shade goes nearly black (fin in `r7_north`: rgb 4 13 32) | fix round | cause is in the app's shading of dark paint, not in the paint: decide there |
 | Fin of the 777-300ER 0.5-0.9 m too long in chord at the front | done | new fin of `wf/engines` 533a782a, 18.55 m high, checked by `test_engines` |
 | `qa_stance` fails for a 737-700 and a 737-9 | done | both were in the air or in the flare; the test on the merged scene has 16 aircraft on the ground within 11 mm |
-| White wedges at the foot of the E175's fin | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
+| White wedges at the foot of the E175's fin | left out | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: no E175 close enough to see it |
 | Slogan below the star, white outlines round the windows in the title, a small mark aft of door 1 | left out | smaller than a texel or not readable |
 | Gold line and grey of the Globe paint +-6 of 255 | left out | one photograph in one light |
 | Light streaks on the 737-9 winglet in the second renderer | left out | not used for the films |
@@ -59,12 +59,12 @@ and promises is being put together and replaces the short state notes here. The 
 | Both renderer repairs must reach the arrival film too: 0880b98e (no black pictures when memory runs out), 596215c5 (a drawn frame no longer moves the jet bridges the simulation reads) | done | one tool for both films in `wf/join` |
 | Arrival time-lapses (`taxi_lapse`, `round_g`, `turnin`, `lineup`, `tail`): compare the drawn with the recorded heading; if the nose swings, `pathfit=a9825a` (needs `pushtug=1`) | done | `pathfit` for a9825a and a7f50e; nose changes side 2 times at the runway exit, 4 times in the taxi (17 before), at most 8.8 deg off the reported heading in the taxi and 10.5 deg at the gate |
 | Repeat the probe, camera gate, plan and exposure on the merged scene | next | both probed on the joined scene (33 and 26 shots, 0 broken); arrival exposures being measured; everything once more after the round of repairs |
-| 1440p stills again: `k1_gear` 60 and 110, `p1_tug` 88, and all shots whose framing hangs on new geometry: `t1_tower`, `r8_tower` (glass joints of the tower cab), low infield cameras `j1 t2 h1 h2 r0 r2 r6 r7 r10 u1 u2`, aircraft cameras `r4_nosegear k2_belly r9_fin`, `k1_gear` with the new door order and its labels at 108.939 s and 115.869 s, `g1_fan e1_start r1_fan g2_reg h1_hold c2_air`, `g3_title p2_push` | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
-| Kinks in the 777's cheat line near the aft doors and under the wing | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
-| Brown smudge of the aerial picture on the G apron at world (-1682, 5), about 20 x 12 m (`g3_title`, `p2_push`) | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
+| 1440p stills again: `k1_gear` 60 and 110, `p1_tug` 88, and all shots whose framing hangs on new geometry: `t1_tower`, `r8_tower` (glass joints of the tower cab), low infield cameras `j1 t2 h1 h2 r0 r2 r6 r7 r10 u1 u2`, aircraft cameras `r4_nosegear k2_belly r9_fin`, `k1_gear` with the new door order and its labels at 108.939 s and 115.869 s, `g1_fan e1_start r1_fan g2_reg h1_hold c2_air`, `g3_title p2_push` | done | 33 stills of all shots, looked at one by one; `k1_gear` and `p1_tug` later moments in the preview |
+| Kinks in the 777's cheat line near the aft doors and under the wing | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: line runs smooth in `r2_brakes`, `r6_wheels`, `u2_liftoff` |
+| Brown smudge of the aerial picture on the G apron at world (-1682, 5), about 20 x 12 m (`g3_title`, `p2_push`) | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: gone from the G apron |
 | Landing lights drawn as flat white discs | fix round | decide there: `h2_landing`, `r10_front`, `u1_rotate`, `k2_belly`, arrival `gear`, `flyby` |
 | Far-side wheels slightly sunk into the runway at lift-off | done | landing gear lane: wheels within 5 mm at every moment (`test_gear_motion`); to be seen again in the new stills |
-| Shadow repair in a zoom never shown in a picture (before / after) | next | all paint and models joined (`wf/join`); to be seen in the stills and previews of 23 Dec, looked at shot by shot before the review |
+| Shadow repair in a zoom never shown in a picture (before / after) | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: shadows whole in `u3_heli` and `r3_pace` |
 | 10,452 copies, 5 % above the guide | left out | kept on purpose: crash zooms, details and the gear shot stay |
 | The live page still steers push-back and line-up with a swinging tail (the cure works in the film only) | fix round | decide there whether it goes into `js/live/traffic.js` |
 | Closing notes of the film name the aircraft's largest distances from the recording (51 m, 28 m) | done | measured again: 39 m on the roll, 41 m at the start of the push-back; text corrected |
