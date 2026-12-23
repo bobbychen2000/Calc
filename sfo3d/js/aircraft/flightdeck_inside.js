@@ -52,8 +52,9 @@ export const DECK_MATS = [
   { name: 'hair, grey', rgb: [0.19, 0.18, 0.17], rough: 0.60, metal: 0 },
   { name: 'panel, warm grey', rgb: [0.105, 0.092, 0.078], rough: 0.60, metal: 0 },
   { name: 'seat cover, dark', rgb: [0.070, 0.066, 0.064], rough: 0.90, metal: 0 },
+  { name: 'keys, unlit', rgb: [0.16, 0.16, 0.15], rough: 0.60, metal: 0 },
 ].map((m) => ({ day: [0, 0, 0], night: [0, 0, 0], ...m }));
-const [LINING, FLOOR, GLARE, PANEL, BEZEL, DISP, KEYS, SEAT, COVER, METAL, DARK, BELT, VISOR, SHIRT, CLOTH, TROUSERS, SKIN_A, SKIN_B, HAIR, HEADSET, WALL, SKY, GROUND, LINES, GREY, WARM, COVER_DARK] = DECK_MATS.keys();
+const [LINING, FLOOR, GLARE, PANEL, BEZEL, DISP, KEYS, SEAT, COVER, METAL, DARK, BELT, VISOR, SHIRT, CLOTH, TROUSERS, SKIN_A, SKIN_B, HAIR, HEADSET, WALL, SKY, GROUND, LINES, GREY, WARM, COVER_DARK, KEYS_OFF] = DECK_MATS.keys();
 
 // ---------------------------------------------------------------- arithmetic
 const DEG = Math.PI / 180, { min, max, abs, sin, cos, hypot, sign } = Math;
@@ -252,7 +253,7 @@ export function flightdeckInside(spec) {
   { const yc = N.crown(-back) - GAP, Y = [floor]; for (let i = 1; i < 20; i++) Y.push(mix(floor, yc - 0.004, sin(i / 20 * Math.PI / 2))); Y.push(yc - 0.004); const W = Y.map((y) => [y, wall(back, y)]); B.grid([W.map(([y, w]) => [back, y, -w]), W.map(([y]) => [back, y, 0]), W.map(([y, w]) => [back, y, w])], WALL, { to: [1, 0, 0] }); }
   const q = (x, a, b, c, d, m) => B.face([[x, c, a], [x, c, b], [x, d, b], [x, d, a]], m, [1, 0, 0]), dt = floor + 1.86, xw = back + 0.006;
   q(xw, -0.345, 0.345, floor + 0.02, dt + 0.025, DARK); q(xw + 0.006, -0.325, 0.325, floor + 0.03, dt, WALL); q(xw + 0.012, 0.23, 0.29, floor + 0.95, floor + 1.00, METAL); q(xw + 0.012, -0.015, 0.015, floor + 1.50, floor + 1.53, HEADSET);
-  for (const s of [-1, 1]) { const a = 0.50 * s, b = 1.35 * s, lo = min(a, b), hi = max(a, b); q(xw, lo, hi, floor + 0.55, floor + 1.70, T.panel); if (s > 0) keys(B, [xw + 0.002, floor + 1.30, (lo + hi) / 2], [[0, 0, 1], [0, 1, 0], [1, 0, 0]], 0.74, 0.60, 10, 6, KEYS, 0.28, 0.004); else q(xw + 0.004, lo + 0.05, hi - 0.05, floor + 0.98, floor + 1.62, WALL); q(xw + 0.004, lo + 0.05, hi - 0.05, floor + 0.62, floor + 0.90, WALL); }
+  for (const s of [-1, 1]) { const a = 0.50 * s, b = 1.35 * s, lo = min(a, b), hi = max(a, b); q(xw, lo, hi, floor + 0.55, floor + 1.70, T.panel); if (s > 0) keys(B, [xw + 0.002, floor + 1.30, (lo + hi) / 2], [[0, 0, 1], [0, 1, 0], [1, 0, 0]], 0.74, 0.60, 10, 6, KEYS_OFF, 0.28, 0.004); else q(xw + 0.004, lo + 0.05, hi - 0.05, floor + 0.98, floor + 1.62, WALL); q(xw + 0.004, lo + 0.05, hi - 0.05, floor + 0.62, floor + 0.90, WALL); }
 
   // --- pedestal with the lower display, levers and radio keys
   const pt = floor + 0.68, px = ex - 0.38, pf = onPanel(0, pt)[0], W2 = 0.24; B.box([(pf + px) / 2, (floor + pt) / 2, 0], I3, [(pf - px) / 2, (pt - floor) / 2, W2], 0.012, T.panel, 'y-x+');
