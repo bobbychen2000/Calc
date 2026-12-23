@@ -76,3 +76,18 @@ and promises is being put together and replaces the short state notes here. The 
 | Ragged pale edge of the 777's inboard flap | done | 6dad84e5 in `wf/scene`, with a new check in `test_flaps` |
 | Noses and cockpits in the full airport under the film's sky | next | stills of every shot (`h1_hold`, `g3_title`, `t2_taxi`, arrival `flyby`, `terminals`) |
 | Flaps down on the types that have no close shot | left out | parked with flaps up in both films |
+
+## Joining and film lists, 23 Dec 04:10Z (main session, `wf/join`)
+| Item | State | Proof or next step |
+|---|---|---|
+| Far roads, effects notes, tug, take-off film with 596215c5, arrival folder joined | done | `check_merged.py origin/wf/join`: 23 of 24, only `wf/last-models` missing |
+| Film cameras follow the body on its legs (`lift` in the position table) | done | eac0e176; `selftest.mjs` passes; an old table is refused |
+| Camera roll for `k2_belly` | left out | bank there is +1.0 to -1.8 deg for 2.5 s; not worth new camera code |
+| Take-off list: event times | done | new table: roll 1808.621, lift-off 1846.159, gear 1849.823 and 1856.753, the same as in the list (1808.1 was the table without `pathfit`) |
+| Take-off list: registration shot, closing notes (pace, estimated traffic, Landsat, Caltrans), music at 174 s | done | fbb0d187; -15.7 LUFS, peak -1.0 dBFS |
+| Arrival list: closing notes, GPL model named, no "~0 ft" in the landing shot, music at 192 s | done | fbb0d187; -15.3 LUFS, peak -1.0 dBFS |
+| Camera check of both lists on the joined scene | done | 33 and 26 shots, 0 broken, 1 waived (wheels stand still in the air) |
+| UAL900's nose swings in the taxi (17 changes of side in 63 s, up to 19.5 deg/s; shown 9 times faster) | running | `pathfit` for the whole taxi and for United 901 in `sister`; new table, then camera check again |
+| 787 paint done twice (`wf/last-models` 85b4e358 and the end of the `wf/scene` job) | next | keep the files of `wf/last-models` when joining |
+| Note in the film that a camera rule is waived | left out | the rule is about wheels that stand still in the air, which is right in reality too |
+
