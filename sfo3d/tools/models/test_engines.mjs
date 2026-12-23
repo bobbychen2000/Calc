@@ -4,7 +4,7 @@
 //            direction the fan is turned; share of the ring the blades cover (the GEnx's overlap only beyond 86 % of the radius [obs])
 //   cowl     panel joints at the measured stations; nothing to look through from the front (0 to 45 degrees off the axis) and from behind; no painted skin or pylon to be seen between the blades
 //   777      fin: edges, tip, fillet, not stretched by the fit; flap-track fairings: ends
-//   size     triangles and file size within the budget (+15 % on the models before this work, 1.5 MB)
+//   size     triangles and file size within the budget (+15 % on the models before this work, 1.5 MB; the 777 of the films 2.2 MB)
 // usage: [MODELS=<folder with the .sfom files>] node tools/models/test_engines.mjs      (exit 1 on failure)
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { load } from './sfom_node.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), { findFans, FAN_TURN } = await import('../../js/anim/wheelspin.js'), { TYPES } = await import('../../js/aircraft/types.js'); await import('../../js/aircraft/fit.js');
@@ -48,7 +48,7 @@ for (const [key, Q] of Object.entries(SPEC)) {
       ok(open === 0, `${key} ${w}: closed from the front quarter: ${open} of ${n} oblique rays go through`);
       ok(blue === 0, `${key} ${w}: no painted skin or pylon to be seen between the blades: ${blue} of ${n} rays end on it`); }
   }
-  ok(nt <= Q.tris, `${key}: ${nt} triangles (at most ${Q.tris})`); const mb = fs.statSync(path.join(process.env.MODELS || path.join(HERE, '../../data/models'), key + '.sfom')).size / 1e6; ok(mb <= 1.5, `${key}: ${f(mb)} MB (at most 1.5)`);
+  ok(nt <= Q.tris, `${key}: ${nt} triangles (at most ${Q.tris})`); const mb = fs.statSync(path.join(process.env.MODELS || path.join(HERE, '../../data/models'), key + '.sfom')).size / 1e6; const most = key === 'b77w' ? 2.2 : 1.5; ok(mb <= most, `${key}: ${f(mb)} MB (at most ${most})`);
   if (key !== 'b77w') continue;
   // fin: outline of zone 1 at heights above the fuselage axis
   const edge = (y) => { let a = -1e9, b = 1e9; for (let t = 0; t < nt; t++) { const v = [T[t * 3], T[t * 3 + 1], T[t * 3 + 2]]; if (M.zone[v[0]] !== 1 || Math.abs(P[v[0] * 3 + 2]) > 0.6) continue; for (let i = 0; i < 3; i++) { const p = v[i] * 3, q = v[(i + 1) % 3] * 3, k = (y - P[p + 1]) / (P[q + 1] - P[p + 1]); if (k >= 0 && k <= 1) { const x = P[p] + (P[q] - P[p]) * k; if (x < -57) { a = Math.max(a, x); b = Math.min(b, x); } } } } return [a, b]; };

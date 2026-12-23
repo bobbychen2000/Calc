@@ -774,7 +774,7 @@ def process(out=None, size=2048, keep=None):
             P, N = reshape(B.swap, P, N, Z); h = dict(h, dims=dict(h['dims'], H=round(float(P[:, 1].max()), 5)))     # (the measured fin is taller than the old one: js/aircraft/fit.js must not stretch it to the published height a second time)
             meta['source'] = os.path.relpath(SRC, common.ROOT); return write(key, h, P, N, UV, Z, tri, mats, draws, tex, meta, outdir)      # (the source's own name, not the scratch file's: the same input gives the same file)
         atlas.write_sfom = real
-        head = atlas.process(KEY, size, None, out)
+        head = atlas.process(KEY, size, None, out); import fairing_front; fairing_front.patch(os.path.join(out or common.MD, KEY + '.sfom'))      # the fairing's front runs out into the body
     print('parts:', len(bt), 'new triangles,', int(keep_t.sum()), 'kept,', int(drop.sum()), 'replaced'); return head
 
 

@@ -18,6 +18,9 @@ The same input gives the same bytes, so a second run changes nothing: no change 
 | 6 | `python3 tools/liveries/build.py --frames` | all `.sfom`, 4 | `frames` in `data/liveries/manifest.json` and `.js` (places of the registrations on every airframe) | 131 s |
 | 7 | `python3 tools/liveries/build_brands_js.py --info-only` | `tools/liveries/liveries.py`, `brands_meta.py` | `data/brands.js` | 1 s |
 
+Steps 1 and 2 end with `fairing_front.py`: the front of the wing-to-body fairing runs out into the body, and the 787's join with the wing root is a curve. It works on
+the finished file, so the texture layout stays and no livery has to be painted again; a file that has it already is left alone.
+
 Step 4 must follow every change of a model's shape: `fit.js` stretches a fin that misses the published height, and with an old table it stretched the new,
 right fin of the 777 a second time (0.55 m too high, found by `check_dims.py`).
 
