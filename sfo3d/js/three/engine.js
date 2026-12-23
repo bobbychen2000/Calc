@@ -158,15 +158,16 @@ export function agxLook(color, look) {
 // interleaved gradient noise of the pixel position only: a fixed per-pixel pattern that TRAA cannot average, seen as a
 // mottle wherever the shadow test is partial, e.g. fuselage sides at grazing sun and wing shadows; round-2 renders).
 // Same taps, the noise offset by 5.588238 px per frame (Jimenez 2014, the temporal IGN offset), frame index mod 64.
+// material.shadowTaps: more of them where all that is seen lies in the soft edge of a shadow (the pilots, js/three/deck.js).
 const shadowFrame = uniform(0);
-const pcfTemporal = Fn(({ depthTexture, shadowCoord, shadow, depthLayer }) => {
+const pcfTemporal = Fn(({ depthTexture, shadowCoord, shadow, depthLayer }, builder) => {
   const cmp = (uv) => { let d = TSL.texture(depthTexture, uv); if (depthTexture.isArrayTexture) d = d.depth(depthLayer); return d.compare(shadowCoord.z); };
   const mapSize = TSL.reference('mapSize', 'vec2', shadow).setGroup(TSL.renderGroup);
   const radius = TSL.reference('radius', 'float', shadow).setGroup(TSL.renderGroup);
   const rs = radius.div(mapSize.x);
   const phi = TSL.interleavedGradientNoise(screenCoordinate.xy.add(shadowFrame.mul(5.588238))).mul(6.28318530718);
-  let acc = null; for (let i = 0; i < 5; i++) { const c = cmp(shadowCoord.xy.add(TSL.vogelDiskSample(i, 5, phi).mul(rs))); acc = acc ? acc.add(c) : c; }
-  return acc.mul(1 / 5);
+  const n = builder.material?.shadowTaps || 5; let acc = null; for (let i = 0; i < n; i++) { const c = cmp(shadowCoord.xy.add(TSL.vogelDiskSample(i, n, phi).mul(rs))); acc = acc ? acc.add(c) : c; }
+  return acc.mul(1 / n);
 });
 class CSM3 extends THREE.CSMShadowNode {
   // never disposed (review round 3): Engine.setSun switches sun.castShadow at the horizon, and three r186

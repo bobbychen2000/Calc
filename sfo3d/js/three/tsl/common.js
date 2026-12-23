@@ -60,12 +60,15 @@ export const PI = Math.PI;
 
 // Normal facing the viewer (view space), as the old shaders' `if (dot(N, V) < 0.0) N = -N` (aircraft_real.js,
 // aircraft.js, signs.js): the imported and procedural meshes do not have a consistent winding, so three.js's
-// front-facing flip (negateOnBackSide) would darken outward-facing back faces. extraWorld: optional world-space
-// perturbation added before normalising.
+// front-facing flip (negateOnBackSide) would darken outward-facing back faces. Which side of the surface the camera
+// sees comes from the surface as drawn (its place's change from pixel to pixel), not from the smoothed normal: that one
+// leans away from the camera in the last pixels before the outline of a round body, and turned over there it points
+// into the body (thin black slivers along the 777's nose). There it is only tilted back to the edge of what is seen.
+// extraWorld: optional world-space perturbation added before normalising.
 export const facingNormalView = (extraWorld = null) => {
-  const { normalViewGeometry, positionView, cameraViewMatrix, normalize, dot, select, vec4 } = TSL;
-  let n = normalViewGeometry;
-  n = select(dot(n, positionView).greaterThan(0.0), n.negate(), n);
+  const { normalViewGeometry, positionView, cameraViewMatrix, normalize, dot, cross, select, vec4, min, dFdx, dFdy } = TSL;
+  const v = normalize(positionView.negate()), g = cross(dFdx(positionView), dFdy(positionView)), front = select(dot(g, v).lessThan(0.0), g.negate(), g);
+  let n = normalize(normalViewGeometry); n = select(dot(n, front).lessThan(0.0), n.negate(), n); n = n.sub(v.mul(min(dot(n, v).sub(0.02), 0.0)));
   if (extraWorld) n = n.add(cameraViewMatrix.mul(vec4(extraWorld, 0.0)).xyz);
   return normalize(n);
 };

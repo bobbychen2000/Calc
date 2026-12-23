@@ -170,7 +170,7 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   // --- new faces: corners { p, n } in metres, by material
   const mats = M.mats.slice(), matOf = (m) => { mats.push(m); return mats.length - 1; }, faces = new Map(), face = (m, a, b, c) => { let L = faces.get(m); if (!L) faces.set(m, L = []); L.push(a, b, c); };
   const plain = (kind, color, rough, metal = 0) => matOf({ kind, color, tex: -1, rough, metal, white: 1, deck: 1 });
-  const SEAL = plain('dark', [0.016, 0.018, 0.020], 0.6), PLATE = plain('dark', [0.50, 0.50, 0.485], 0.5), JOINT = plain('dark', [0.05, 0.05, 0.05], 0.7), BEVEL = plain('dark', [0.26, 0.27, 0.27], 0.35), REVEAL = plain('dark', [0.030, 0.030, 0.032], 0.6), ARM = plain('dark', [0.02, 0.02, 0.02], 0.5), METAL = plain('metal', [0.62, 0.62, 0.61], 0.3), FAR = matOf({ kind: 'glass', color: [0.27, 0.31, 0.42], tex: -2, rough: 0.05, metal: 0, white: 1, deck: 1 });
+  const SEAL = plain('dark', [0.016, 0.018, 0.020], 0.6), PLATE = plain('dark', [0.50, 0.50, 0.485], 0.5), JOINT = plain('dark', [0.05, 0.05, 0.05], 0.7), BEVEL = plain('dark', [0.34, 0.35, 0.35], 0.2, 1), REVEAL = plain('dark', [0.030, 0.030, 0.032], 0.6), ARM = plain('dark', [0.02, 0.02, 0.02], 0.5), METAL = plain('metal', [0.62, 0.62, 0.61], 0.3), FAR = matOf({ kind: 'glass', color: [0.27, 0.31, 0.42], tex: -2, rough: 0.05, metal: 0, white: 1, deck: 1 });
   const both = (fn) => { for (const g of [1, -1]) { const m = g > 0 ? (q) => q : (q) => ({ ...q, p: mirror(q.p), n: mirror(q.n) }); fn((M_, a, b, c) => (g > 0 ? face(M_, a, b, c) : face(M_, m(a), m(c), m(b)))); } };
   const strip = (put, mat, A, B) => { const n = A.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n; put(mat, A[i], B[i], B[j]); put(mat, A[i], B[j], A[j]); } };   // A inside, B outside, both counter-clockwise: faces out
   const line = (P, R, off, n = null) => R.map(e => { const q = P.at(e[0], e[1], off); return { p: q, n: n || P.normal(e[0], e[1]) }; });
@@ -240,9 +240,16 @@ export function cutFlightdeck(key, M, room = null, table = FLIGHTDECK) {
   });
   outfit(S, face, { ARM, METAL, SEAL });
 
+  // --- the joint between radome and fuselage: a thin line on the skin as it is now (new skin, old skin, and the mixture at the border, as in the net above)
+  const joints = []; if (S.radome) {
+    const X = (y) => { const R = S.radome; let i = 0; while (i < R.length - 2 && y < R[i + 1][0]) i++; const [a, b] = [R[i], R[i + 1]]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))); }, L = [];
+    const skinAt = (x, th) => { const p = S.Q(x, th), n = S.normal(x, th), w = p[1] < K.y ? 1 : Math.max(1 - smooth((x - K.x0 - 0.02) / (K.blend || 0.22)), 1 - smooth((p[1] - K.y - 0.02) / 0.4)), o = w > 0 && seek(x, th); if (!o) return { p, n }; const c = O[o.i].T, v = (k) => o.w[0] * c[0][k] + o.w[1] * c[1][k] + o.w[2] * c[2][k]; return { p: mix(p, [v(0), v(1), v(2)], w), n: unit(mix(n, unit([v(3), v(4), v(5)]), w)) }; };
+    for (let i = 0; i < 240; i++) { const th = -180 + 1.5 * i + 0.01; let x = 1; for (let k = 0; k < 4; k++) x = X(skinAt(x, th).p[1]); L.push(skinAt(x, th)); } joints.push(L);
+  }
+
   // --- the inside
   // (made when first asked for: the low tier and the old renderer never do. `place`: what the caller does to positions afterwards, js/aircraft/stretch.js)
-  let made = null; const U = (a) => Float32Array.from(a, v => v / s), deck = { notes, scale: s, place: null, get inside() { if (!made) { made = insideOf(S, room, lineIn, notes); made.pos = U(made.pos); if (deck.place) deck.place(made.pos); deck.count.inside = made.idx.length / 3; } return made; } };
+  let made = null; const U = (a) => Float32Array.from(a, v => v / s), deck = { notes, scale: s, place: null, get inside() { if (!made) { made = insideOf(S, room, lineIn, notes, joints); made.pos = U(made.pos); if (deck.place) deck.place(made.pos); deck.count.inside = made.idx.length / 3; } return made; } };
 
   // --- put everything together: old corners first, untouched
   const idxN = [], draws = []; const NP = [], NN = [], NU = [], NZ = []; let nn = nv; const number = new Map(), extra = (q, z, k) => { let m = number.get(k); if (!m) number.set(k, m = new Map()); let i = m.get(q); if (i === undefined) { i = nn++; m.set(q, i); NP.push(q.p[0] / s, q.p[1] / s, q.p[2] / s); NN.push(q.n[0], q.n[1], q.n[2]); const e = q.uv || [0, 0]; NU.push(e[0], e[1]); NZ.push(z); } return i; };
@@ -317,7 +324,7 @@ function outfit(S, face, { ARM, METAL, SEAL }) {
 
 // ---------------------------------------------------------------- behind the glass
 // lining: the inner side of the hull from the openings to the rear wall, cut with the same rings; then what flightdeck_inside.js puts there
-function insideOf(S, room, rings, notes) {
+function insideOf(S, room, rings, notes, joints = []) {
   const pos = [], nrm = [], mat = [], idx = [], add = (p, n, m) => { pos.push(...p); nrm.push(...n); mat.push(m); return mat.length - 1; };
   const { nose } = S, deep = S.depth + S.reveal, X0 = S.wall ?? -S.panes[0].xyz.reduce((a, p) => Math.max(a, p[0]), -9) - 0.16, X1 = -S.rear + 0.02, low = S.floor - 0.16, P = [], C = [], want = [], holes = [];
   const lift = (x, th) => { const p = S.Q(x, th), n = S.normal(x, th); return { p: along(p, n, -deep), n: [-n[0], -n[1], -n[2]] }; }, put = (x, b) => { const q = lift(x, b / RHO / RAD); P.push(q); C.push([x, b]); return P.length - 1; };
@@ -338,7 +345,7 @@ function insideOf(S, room, rings, notes) {
     const xa = X0 + 0.02, xb = -S.eye[0] - 0.66, ya = S.eye[1] - 0.5, yb = S.eye[1] - 0.33, g = []; for (let i = 0; i <= 5; i++) { const x = xa + (xb - xa) * i / 5, y = Math.min(ya + (yb - ya) * i / 5, nose.crown(x) - 0.12), h = nose.halfWidth(x, y, 0.05); g.push(add([-x, y, -h], n, 2), add([-x, y, h], n, 2)); if (i) { const k = g.length; idx.push(g[k - 4], g[k - 3], g[k - 2], g[k - 3], g[k - 1], g[k - 2]); } }
     const h = nose.halfWidth(xb, yb, 0.05), q = [[-xb, yb, -h], [-xb, yb, h], [-xb, S.floor, h], [-xb, S.floor, -h]].map(p => add(p, [-1, 0, 0], 3)); idx.push(q[0], q[1], q[2], q[0], q[2], q[3]);
   }
-  const inner = mat.length, lit = shirtLight(pos, nrm, mat, idx); screws(S, add, idx); const amb = skyShare(S, pos, nrm, inner);
+  const inner = mat.length, lit = shirtLight(pos, nrm, mat, idx); screws(S, add, idx); if (room) for (const L of joints) hairline(L, add, idx); const amb = skyShare(S, pos, nrm, inner);
   return { pos, nrm: Float32Array.from(nrm), mat: Uint8Array.from(mat), amb, lit: Float32Array.from(mat, (_, i) => (i < inner ? lit[i] : 0)), idx: Uint32Array.from(idx) };
 }
 
@@ -350,6 +357,12 @@ function shirtLight(pos, nrm, mat, idx) {
   for (let i = 0; i < idx.length; i += 3) if (mat[idx[i]] === 13) { const a = P(idx[i]), b = P(idx[i + 1]), c = P(idx[i + 2]), n = cross(sub(b, a), sub(c, a)).map(v => v / 2); T.push([(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3, n, Math.hypot(...n)]); }
   for (let i = 0; i < mat.length; i++) if (SKIN.has(mat[i])) { const p = P(i), N = [nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]]; let f = 0; for (const t of T) { const d = sub(t, p), q = dot(d, d); if (q > 1) continue; const a = dot(N, d), b = -dot(t[3], d); if (a > 0 && b > 0) f += a * b / (Math.PI * q * q + t[4] * q); } out[i] = 1 + 17 * Math.min(0.5, f); }
   return out;
+}
+
+// a joint on the skin: a closed strip 5 mm wide, 3 mm over it (the skin is made of flat triangles); outside like the screws, and like them drawn only near the camera
+function hairline(L, add, idx) {
+  const n = L.length, R = L.map((q, i) => { const c = unit(cross(q.n, unit(sub(L[(i + 1) % n].p, L[(i + n - 1) % n].p)))), p = along(q.p, q.n, 0.003); return [add(along(p, c, -0.0025), q.n, 28), add(along(p, c, 0.0025), q.n, 28)]; });
+  for (let i = 0; i < n; i++) { const [a, b] = R[i], [c, d] = R[(i + 1) % n]; idx.push(a, d, b, a, c, d); }
 }
 
 // screw heads round the panes: small six-sided discs a millimetre over the skin. They are outside, but only worth drawing near, so they ride on this mesh
