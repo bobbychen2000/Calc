@@ -5,6 +5,8 @@ triangles (single), 1,400 (jet), 1,600 (helicopter).  Parts 'l3_*' with lod 'L3'
     l3_body  (static)     l3_gear_main_R under gear_main_R (retractable types)     l3_flap_R under flap_R (jets)     l3_rotor_main under rotor_main     l3_rblade_1 under rblade_1
 Geometry is given at rest, in the axes of the other parts; the caller poses it with them.  Glass = opaque 'glass_far' patches 20 mm outside the skin (glazing.far_panes).
 
+Parts 'l3_mid_<part>' are something else: plain shapes of a retractable leg for L2 and the shadow level (mid_wheel, mid_rod, mid_plate, mid_parts), within 8 mm of the real one; no part of the far shape.
+
 A body of nx x nt points costs 2 (nx - 1) nt triangles, a wing half 4 (nw - 1) per span: 12 x 16 and 7 points are plenty for a single.
 """
 from __future__ import annotations
@@ -251,3 +253,71 @@ def far_parts(static, movers=()):
     for pid, b in movers:
         out.append(new_part(f"l3_{pid}", parent=pid).take(b))
     return out
+
+
+# ------------------------------------------------------------------------------------------------ a leg for L2 and the shadow level
+# A leg with twin wheels is hundreds of small pieces, which no simplifier thins out (G-IV: 9,000 of the 14,000 triangles of its L2).  The packer (pack/levels.mjs) draws these shapes instead of the leg, its
+# wheels and its tyres in L2 and S0; doors and braces stay the real ones.  Polygons are widened to the area of the round shape.
+def mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material="gear_leg", hub="wheel"):
+    """Tyre (seven strips round, n segments over the upper half, flat where it stands on z = 0) with a dished disc on both sides.  R = free radius (m).  -> Bag"""
+    c, hw, h0 = A(p_axle, float), 0.5 * W, R - r_rim
+    rm, fl = r_rim + 0.46 * h0, 0.006 + 0.075 * r_rim
+    crown = lambda s: rm + (R - rm) * (1 - abs(s) ** 2.9) ** (1 / 2.35)               # (the section of gear.tyre)
+    prof = [(0.77, r_rim + 0.2 * fl), (1.0, rm), (0.80, crown(0.80)), (0.48, crown(0.48))]
+    prof = A(prof + [(-s, r) for s, r in prof[::-1]])
+    end = np.arccos(1 - squat / R) if squat > 0.002 else 0.0
+    low = np.linspace(end, 0.5 * np.pi, 1 + max(2, int(round(0.5 * n * (1 - 2 * end / np.pi)))))
+    if not end:
+        low = low[1:]
+    th = np.r_[low, np.linspace(0.5 * np.pi, 1.5 * np.pi, n + 1)[1:-1], 2 * np.pi - low[::-1]] if end else np.linspace(0, 2 * np.pi, 2 * n, endpoint=False)
+    k = np.where(np.cos(th) > np.cos(end + 0.02), 1.0, 1 + 0.07 * (np.pi / n) ** 2) if end else np.full(len(th), 1 + 0.07 * (np.pi / n) ** 2)
+    er = np.stack([np.sin(th), 0 * th, -np.cos(th)], 1)
+    Y = A([0, 1.0, 0])
+    ring = lambda s, r: c + s * hw * Y + (r * k)[:, None] * er
+    P = A([ring(s, r) for s, r in prof])
+    P[..., 2] = np.maximum(P[..., 2], c[2] - (R - squat))
+    from .details import _grid, fan
+    from .kernel import grid_normals
+    N = grid_normals(P, False, True)
+    if np.sum(N[3] * er) < 0:
+        N = -N
+    out = Bag([(_grid(P, N), "tire")])
+    for sg, edge in ((1.0, P[0]), (-1.0, P[-1])):
+        inner = ring(sg * 0.55, 0.90 * r_rim)
+        out.add(_grid(A([edge, inner]), np.broadcast_to(0.8 * sg * Y - 0.6 * er, (2,) + er.shape)), material).add(fan(inner, sg * Y), hub)
+    return out
+
+
+def mid_rod(p0, p1, r, r1=None, n=8, material="gear_leg", cap=True):
+    """A straight bar as a closed n-sided prism, widened to the area of the round one.  -> Bag"""
+    from .details import rev
+    p0, p1 = A(p0, float), A(p1, float)
+    L, k = float(np.linalg.norm(p1 - p0)), np.sqrt(2 * np.pi / n / np.sin(2 * np.pi / n))
+    r1 = r if r1 is None else r1
+    prof = [(0.0, k * r), (L, k * r1)]
+    return Bag([(rev(([(0.0, 0.0)] + prof + [(L, 0.0)]) if cap else prof, p0, p1 - p0, n), material)])
+
+
+def mid_plate(p0, p1, w0, w1, t, across, material="gear_leg"):
+    """A tapering plate from p0 to p1, w0 and w1 wide along `across`, t thick.  -> Bag"""
+    p0, p1 = A(p0, float), A(p1, float)
+    d = (p1 - p0) / np.linalg.norm(p1 - p0)
+    a = A(across, float) - (A(across, float) @ d) * d
+    a /= np.linalg.norm(a)
+    u = np.cross(d, a)
+    q = lambda p, w: [p + 0.5 * sa * w * a + 0.5 * su * t * u for sa, su in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    V, W = A(q(p0, w0)), A(q(p1, w1))
+    out = [planar_cap(V, -d), planar_cap(W, d)]
+    for i in range(4):
+        j = (i + 1) % 4
+        X = A([V[i], V[j], W[j], W[i]])
+        nn = np.cross(X[1] - X[0], X[3] - X[0])
+        nn = nn if nn @ (X.mean(0) - 0.5 * (p0 + p1)) > 0 else -nn
+        out.append(planar_cap(X, nn))
+    return Bag([(Mesh.merge(out), material)])
+
+
+def mid_parts(movers):
+    """movers = [(part id of a leg, Bag)] -> parts l3_mid_<id>, in the axes of the legs."""
+    from .assemble import new_part
+    return [new_part(f"l3_mid_{pid}", parent=pid).take(b) for pid, b in movers]

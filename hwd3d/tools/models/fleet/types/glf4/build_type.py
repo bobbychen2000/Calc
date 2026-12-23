@@ -474,8 +474,49 @@ def make_gear(P, ctx, b, W):
     y = float(o.hi[1]) - 0.008
     doors.append(gear.gear_door("main_leg_R", W.belly, o, [W.belly.P(A([[v, y]]))[0] for v in (float(o.hi[0]) - 0.50, float(o.hi[0]) - 0.08)], float(q.leg_door_open), seq="down", t=0.018))
     doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.018))
-    parts = J.fine_gear(gear.turning(main + nose))
-    return both(parts), both(att.pose(doors)), dict(ax=ax, na=na, T=T, top=top, doors=doors)
+    parts = J.fine_gear(gear.turning(main + nose), drum=0.104 * wm)
+    for p in parts:                                                                               # white wheels
+        if p.id.startswith("wheel_"):
+            p.meshes[:] = [(m, "gear_leg" if mt == "wheel" else mt) for m, mt in p.meshes]
+    return both(parts) + plain_legs(P, T, ax, top, na), both(att.pose(doors)), dict(ax=ax, na=na, T=T, top=top, doors=doors)
+
+
+def plain_legs(P, T, ax, top, na):
+    """The legs with their wheels as plain shapes for level L2 and the shadow (coarse.mid_parts), parked axes: within 8 mm of make_gear()'s.  -> [Part]"""
+    q, rod, plate = P.gear, coarse.mid_rod, coarse.mid_plate
+    Y = A([0, 1.0, 0])
+
+    def pair(p, twin, d, w, rim, n):
+        return [coarse.mid_wheel(p + sg * 0.5 * float(twin) * Y, 0.5 * float(d), float(w), 0.5 * float(rim), 0.5 * float(d) - p[2], n) for sg in (-1, 1)]
+
+    def links(p0, p1, reach, d, half):
+        """The two scissor links as plates (gear.torque_links)."""
+        ax_ = details.u1(p1 - p0)
+        d = details.u1(d - (d @ ax_) * ax_)
+        k = 0.5 * (p0 + p1) + reach * d
+        return [plate(p, k, 2.4 * half, 1.3 * half, 0.36 * half, np.cross(ax_, d)) for p in (p0, p1)]
+    r, rp, stroke, half = float(q.leg_r), 0.050, 0.17, 0.5 * float(q.twin)
+    d = details.u1(ax - T)
+    L = float(np.linalg.norm(ax - T)) - 1.1 * rp
+    s1, at = L - stroke, lambda s: T + s * d
+    aft = A([1.0, 0, 0])
+    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 8), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r), rod(at(0.13 * L), at(s1), 1.03 * r), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
+                      rod(ax - half * Y, ax + half * Y, 1.12 * rp, n=6), *links(at(s1 - 0.022) + 1.05 * r * aft, at(L - 0.005) + 1.15 * rp * aft, 0.55 * (stroke + 0.017) + 0.015, aft, 0.80 * r))
+    r, rp, stroke = 0.072, 0.045, 0.24
+    d = details.u1(na - top)
+    X = top + (na[2] + 2.2 * rp - top[2]) / d[2] * d
+    L = float(np.linalg.norm(X - top))
+    s1, at = L - stroke, lambda s: top + s * d
+    f = details.u1(aft - d[0] * d)
+    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 7), rod(top, at(s1), 1.02 * r), rod(at(s1), na, 1.25 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
+                      *links(at(s1 - 0.046) + 1.10 * r * f, X + 1.35 * rp * f, 0.60 * (stroke + 0.046) + 0.010, f, 0.80 * r))
+    c = top + 0.66 * (na - top)
+    y, rl, up = (float(v) for v in P.lamps.taxi)
+    k = top + (na[2] + up - top[2]) / (na[2] - top[2]) * (na - top)
+    for s in (-1.0, 1.0):
+        nose.take(rod(top + [0, 0.125 * s, 0] + 0.02 * d, c + [0, 0.060 * s, 0], 0.019, n=4), rod(k + [-0.115, s * y, 0], k + [-0.115 + 1.1 * rl, s * y, 0], rl, 0.55 * rl, 6, "metal"))
+    nose.take(rod(c - 0.10 * d - 0.085 * f - 0.085 * Y, c - 0.10 * d - 0.085 * f + 0.085 * Y, 0.028, n=6, material="metal_dark"))
+    return coarse.mid_parts([("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose)])
 
 
 def leg_stays(top, axle):
@@ -606,8 +647,9 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))
     main = lev(Bag().take(pair(ax, q.twin, q.width_main, 8), coarse.far_tube(T, ax, float(q.leg_r), 4, "gear_leg")))
-    nose = lev(Bag().take(pair(na, q.nose_twin, q.width_nose, 6), coarse.far_tube(top, na, 0.095, 4, "gear_leg")))
-    flap = coarse.far_flap(W, W.flap, ns=1, nw=7)
+    links = na + A([[0.02, 0, 0.42], [0.21, 0, 0.27], [0.04, 0, 0.12]])                                   # the scissor links behind the nose leg: one flat piece
+    nose = lev(Bag([(planar_cap(links, (0, sg, 0)), "gear_leg") for sg in (1.0, -1.0)]).take(pair(na, q.nose_twin, q.width_nose, 6), coarse.far_tube(top, na, 0.095, 4, "gear_leg")))
+    flap = J.far_fowler(W, W.flap, float(P.wing.flap_lo[0]))
     movers = [("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose), ("flap_R", flap), ("flap_L", flap.mirrored())]
     for d in info["doors"]:
         movers += [(d.id, J.far_door(d)), (d.id[:-1] + "L", J.far_door(d).mirrored())]

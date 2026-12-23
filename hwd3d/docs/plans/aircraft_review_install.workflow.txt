@@ -56,7 +56,7 @@ Bring FACTS.md up to date BEFORE the last build, then build, pack in full, run t
     rev = await agent(reviewPrompt(t, r, rev && rev.findings, fix), { label: `review${r}:${t.id}`, phase: 'Review and repair', schema: REV })
     if (!rev) break
     const s = serious(rev.findings); rounds.push(rev); log(`${t.id} review ${r}: ${rev.verdict}, ${s.length} serious of ${rev.findings.length}`)
-    if (!s.length) { if (r === 1 && rev.findings.length) { const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', schema: FIX }); if (f) fix = f } break }
+    if (!s.length) { if (r === 1 && t.must && rev.findings.length) { const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', schema: FIX }); if (f) fix = f } break }
     if (r === 3) break
     const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', schema: FIX }); if (f) fix = f; else break
   }

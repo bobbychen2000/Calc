@@ -6,6 +6,7 @@ server for anything and shows every aircraft by type or by class only. **[obs]**
 
 ```bash
 node tools/page/build_page.mjs                                   # -> out/page/ + out/page_work/publish.json (exit code 1 on any failed check)
+node tools/page/build_page.mjs --sum                             # builds nothing: one sum over the files in out/page as they are now (section 7)
 node tools/page/serve_page.mjs --port=8790                       # a server that behaves like the host; --lan to open it from a phone on the same Wi-Fi
 node tools/page/test_page.mjs --dev=phone --run=views,class,model,touch,mem,fail,frame,snapshot,lost   # desktop | phone | phone430 | landscape; pictures in out/page_test/
 node tools/page/test_page.mjs --dev=phone --run=turn --browser=webkit   # Safari's engine, where Playwright has it (PLAYWRIGHT_BROWSERS_PATH)
@@ -20,7 +21,7 @@ RELAY=none OUT=out/page_test/lowsun W=960 H=540 node livetest.mjs jobs/lowsun.mj
 | a `width=device-width` viewport, `viewport-fit=cover` only with `env(safe-area-inset-*)` padding | so; `live.css` keeps every bar inside the four safe areas |
 | js, css, json, csv, images, woff2 are served; `.glb`, `.bin`, `.gz` are not | every binary file is base64 in js modules (`export default '…'`), in parts of 2.4 MB (3.1 MB of text) |
 | no other server except script libraries | no library is used, no request leaves the page (counted in every test) |
-| 32 MiB a file; 256 files and 64 MiB in one publish | checked; `out/page_work/publish.json` splits what is more into several publishes |
+| 32 MiB a file; 256 files and 64 MiB in one publish | checked; `out/page_work/publish.json` names every file with its place on the disk and its place in the page, and splits what is more into several publishes |
 | every file is reviewed before outsiders can open the page: no file with several hundred `data:` addresses, no embedded archive or PDF | checked in every build |
 | each viewer has an own origin; `localStorage` may throw | every access is in try / catch; without a store the page only forgets its settings |
 | only a `#name` survives in the address | `#snapshot` and `#replay` choose the mode; the Settings sheet sets them, and goes to another quarter of the hour |
@@ -161,7 +162,10 @@ made up for the old exposure: a new render from this tree must set it to 0, or t
 On software rendering, in two browsers: Chromium with an iPhone's screen, touch and user agent, and WebKit 26.6, the engine of Safari, with the same profile. **A real iPhone has
 not been tried.** The server sends a content policy like the host's, serves web types only and refuses an `index.html` that is not a complete document.
 
-**Sizes** (the build of 2026-12-23; the hour of the default pack, models C172 and PC-12) [obs]
+**The tested build**, made once from the final tree on 2026-12-23 [obs]: 87 files, 30.42 MB, sum `ef53252b0ae722de1be37c2b572b4c5fb266a91351253f412fdcf08e38e95800` (section 7). Everything in this section
+was run on exactly these files, one step after the other, except where a row says otherwise; the sum was the same before and after. The hour of the default pack, models C172 and PC-12.
+
+**Sizes** [obs]
 
 | Part | Files | MB |
 |---|---|---|
@@ -176,24 +180,45 @@ not been tried.** The server sends a content policy like the host's, serves web 
 **Graphics memory** at pixel ratio 3, 390 x 844, one detailed model on the screen [obs]: canvas and render targets 880 x 1905 (2.26 of the 3 pixels of the ratio), 546 MB asked for (shadow
 maps 201, ground 120, multisampled targets 134, other targets 73, meshes 18) and about 20 MB for the canvas. Without the cap the 1170 x 2532 pixels would have needed about 730 MB.
 
-**Checks** (`tools/page/test_page.mjs`, a trial build of 2026-12-23; the pictures were looked at). The page that is published must pass them again (W-033).
+**Checks** (`tools/page/test_page.mjs`, and in WebKit a walk through the page with real taps; every picture was looked at) [obs]
 
 | Run | Where | Result |
 |---|---|---|
-| views: first picture, five views, small card, full card, chase, About, ATC, statistics, settings, list | 390 x 844, 430 x 932, 844 x 390, 1280 x 720 | every control at least 44 px (touch screens), on the screen and not covered; no sideways scroll; every "inf" marker of the list whole, also beside a phase text far too long for its row; the last line of the full card above its buttons; console clean; no request to another server; no missing file |
-| the same in WebKit | 390 x 844 | the same |
-| an aircraft shown by class, one of each class of the hour | 390 x 844, both browsers | label, list row and card say the class, the stand-in of the class is drawn |
-| the phone turned six times, WebKit filming its own output (`--run=turn`) | 390 x 844, 430 x 932 | about 1,000 frames each, none black. With the size given after the frame's drawing, three of six turns showed black for 1 to 1.6 s at the speed here |
-| the followed aircraft against bars and sheets | 390 x 844, 430 x 932 | in the free part with the small card, the full card, Chase, and the ATC sheet open |
-| touch | 390 x 844 | one finger turns, two move and zoom, no page zoom, tap on a label selects, a finger on a label turns, a canvas that changes its height is followed |
-| first visit over 20 Mbit/s, 60 ms | 390 x 844 | 0.9 MB until the airport is drawn, 7 MB with the photograph, then the models |
-| half-float targets only, 4096-px textures, both stores throw | 390 x 844 | runs, same picture |
-| sandboxed frame, `fetch()` refused by the policy | 390 x 844 | runs, models and ground photograph included |
-| `#snapshot`, back to the hour by the settings, a jump to the middle of it | 390 x 844 | frozen instant with 17 aircraft; then running |
-| model, photograph, traffic or taxi graph files answered with 500 | 390 x 844 | the page runs and names what is missing; without the graph the aircraft move freely; without the traffic the clock starts at the recorded hour |
-| context taken away | 390 x 844 | message, then back at the same view and place in the recording |
-| each detailed model from close (a second build, `--window=weekday`) | 390 x 844 | loaded with its megabytes counted, drawn, named on the card |
-| the normal app: `jobs/phone_ui.mjs`, `jobs/views.mjs`, `jobs/relaycheck.mjs` | 390 x 844, 1280 x 720 | 40 controls without a fault, all views and sheets, console clean; relay found, aircraft drawn. Two console errors with the relay: it answers the weather request with HTTP 502, as `hwd_live_server.py` documents for hours it has no report for |
+| views: first picture, five views, small card, full card, chase, About, ATC, statistics, settings, list | Chromium, 390 x 844, 430 x 932, 844 x 390, 1280 x 720 | every control at least 44 px (touch screens), on the screen and not covered; no sideways scroll; every "inf" marker of the list whole, also beside a phase text far too long for its row; the last line of the full card above its buttons; console clean; no request to another server; no missing file |
+| walk with real taps: first picture, five views, tap on a label, small and full card, Chase, Free, Follow, list with its five tabs, search with and without a hit, tap on a row, About, ATC, statistics, settings | WebKit, 390 x 844 | all steps passed, console clean |
+| the four lights of the settings, chosen by tap, in three views | WebKit, 390 x 844 | table below |
+| the phone turned six times, WebKit filming its own output (`--run=turn`) | WebKit, 390 x 844 | 1,043 frames, none black, darkest 134 of 255. With the size given after the frame's drawing (before the repair), three of six turns showed black for 1 to 1.6 s at the speed here |
+| 15 s behind another tab; context lost once while hidden and twice in view; jump to the middle of the hour; one instant and back | WebKit, 390 x 844 | the scene goes on; a hidden page waits and starts again on return; the third loss waits for a tap, the tap starts it; the clock stands in the instant and runs again in the hour |
+| an aircraft shown by class, one of each class of the hour | Chromium, 390 x 844 | label, list row and card say the class, the stand-in of the class is drawn |
+| the followed aircraft against bars and sheets | Chromium, 390 x 844, 430 x 932 | in the free part with the small card, the full card, Chase, and the ATC sheet open |
+| touch | Chromium, 390 x 844 | one finger turns, two move and zoom, no page zoom, tap on a label selects, a finger on a label turns, a canvas that changes its height is followed |
+| the detailed C172 from close | Chromium and WebKit, 390 x 844 | loaded, drawn, named on the card |
+| the detailed PC-12, which this hour never shows (below) | Chromium and WebKit, 390 x 844 | the recording was handed out with PC12 written in place of C172, in the test only: the model arrived, was drawn and named on the card; the five files give the source file back byte by byte |
+| first visit over 20 Mbit/s, 60 ms | Chromium, 390 x 844 | airport on the screen after 11.5 s with software rendering; 0.9 MB until the airport is built, 7.0 MB with the photograph, 8.6 MB with the first detailed model |
+| half-float targets only, 4096-px textures, both stores throw | Chromium, 390 x 844 | runs, same picture |
+| sandboxed frame, `fetch()` refused by the policy | both browsers, 390 x 844 | runs, models and ground photograph included |
+| `#snapshot`, back to the hour by the settings, a jump to the middle of it | Chromium, 390 x 844 | frozen instant with 17 aircraft; then running; no warning of the browser about an unused file |
+| model, photograph, traffic or taxi graph files answered with 500 | both browsers, 390 x 844 | the page runs and names what is missing; without the graph the aircraft move freely; without the traffic the clock starts at the recorded hour |
+| context taken away | Chromium, 390 x 844 | message, then back at the same view and place in the recording |
+| the normal app: `jobs/views.mjs`, `jobs/smoke.mjs` | Chromium, 390 x 844, 1280 x 720 | all views, sheets and cards, console clean; the privacy scan read the list, the labels, the sheets and all 29 and 31 cards against 780 identities and found nothing. With the relay 9 aircraft drawn after 80 s, and two console errors: it answers the weather request with HTTP 502, as `hwd_live_server.py` documents for hours it has no report for |
+
+Run on earlier builds only: the turned phone at 430 x 932, `--run=class` in WebKit, the models of the hour `--window=weekday`, `jobs/phone_ui.mjs`, `jobs/relaycheck.mjs`.
+
+**The PC-12 is in the page but never in its picture** [obs]. The builder packs every type that occurs in the recorded area of 8 NM; the app draws what is within 5 NM, and there is no PC-12 among
+those 52 of the 142 aircraft. Its model (15 MB of the 30.4) is therefore never fetched, although the About sheet names it among the detailed models. The C172 is there nine times.
+
+**The lights in the page**, WebKit, 390 x 844; mean brightness of the ground part of the picture, 0-255 [obs]. Day and the recorded hour have the same sun here. No part of a picture is black or burnt out (at most 1.8 % below 4
+of 255, at night in the overview).
+
+| Setting | Sun | Overview | Tower | Green Ramp |
+|---|---|---|---|---|
+| Dawn | −2.8° | 39 | 51 | 39 |
+| Day | 35.6° | 147 | 167 | 152 |
+| Dusk | −3.5° | 41 | 58 | 38 |
+| Night | −23.1° | 17 | 22 | 17 |
+
+*For whoever tests in WebKit:* a screenshot taken directly after `HWD.R.readPixels()` is often black (7 of 10). That is a fault of the screenshot: the browser's own film of 2,090 frames with twenty such readings has no black one.
+Take the picture first, then read.
 
 **Planted faults** [obs]: a type that only flagged aircraft flew, put into the pack, a parking spot, the About text or the program, is found each time (also by the name the FAA
 table gives it); as the key of a table it passes, as intended. A build with the comments left in fails for three files.
@@ -207,15 +232,24 @@ events' own times.
 
 ## 7. Publishing
 
-`out/page_work/publish.json` lists the publishes. With the present models one is enough: `index.html` as the page, `root: out/page`, every other file under its own path. The host
-takes 256 files and 64 MiB in one publish. What is more goes into further publishes to the same address, the models last; until they are there those types are shown as
+`out/page_work/publish.json` is written by the builder: the title, the sum of the build, and `publishes`, each with its `files` as `{ as, path }` (`as`: the path in the page, `path`: the
+absolute path on this machine), `index.html` first. With the present models one publish is enough.
+
+**Publish the build that was tested.** Every build gives the aircraft new random keys, so two builds of the same tree are never the same files. `node tools/page/build_page.mjs --sum` must still
+print the `sum` of `publish.json` and of section 6. If it does not, somebody has built again, and the checks of section 6 do not hold for that build.
+
+The host takes 256 files and 64 MiB in one publish. What is more goes into further publishes to the same address, the models last; until they are there those types are shown as
 stand-ins. The builder writes such a plan and says so, but publishing in parts has never been tried (W-010).
+
+A successful publish does not mean that outsiders can open the page: the host reviews every file afterwards, and one file that fails keeps the whole version closed to them. A new page
+is private until its owner shares it; after that, open the link once without being signed in.
 
 ## 8. Not done, left open
 
 - **A real iPhone**: the frame rate, the 640-MB budget, the return after a lost context and the safe areas are checked only in browsers on this machine.
-- **Load time on a phone** is not known: software rendering on a busy machine says nothing about it (5 to 60 s here until the airport shows).
-- The light after sunset: section 5.
+- **Load time on a phone** is not known: software rendering on a busy machine says nothing about it (here 8 to 12 s until the airport shows, up to 60 s when the machine is busy).
+- The light after sunset: section 5. Night is dim on purpose (17 to 22 of 255); whether that is enough on a phone in daylight nobody has tried.
+- Labels can lie under other things: the selected aircraft's label under the credit line of a phone, labels under the list and the view buttons on wide and turned screens (U-036).
 - The base64 text of a model stays in the browser's memory after it is unpacked (modules cannot be let go): about 1.35 times the file size for each type.
 - A camera that follows an aircraft parked beside a hangar can stand behind that hangar at first; one finger turns it away.
 - In the default hour only light singles come near the airport with a detailed model so far; more types appear as they are added to `js/aircraft/fleet_index.js`.
@@ -229,8 +263,9 @@ ready to publish. **Still nobody has opened the page on a real iPhone.**
 - **Passed then:** first load, all views, label tap, card small and full, follow and chase, list, search, About, settings, turning the phone, 15 s behind another
   tab, lost graphics context, sandboxed frame with `fetch()` refused, four kinds of missing file, a slow line. Its own search of every file against all
   addresses, registrations and callsigns of the recording found nothing.
-- **Repaired since by the page's maker** (numbers of `docs/OPEN_ITEMS.md`), not yet confirmed by anybody else: working words in three files (W-017), licence notices of two data files
-  (W-031), the cut "inf" marker (W-032), types of flagged aircraft in a dated hour (Q-003), the sentence on matching aircraft (Q-004), the host's tags in the committed files (W-019),
-  the unused script (W-021), the black moment after a turn (W-034), the Tower view (W-035), the clock without traffic (W-036), small texts (W-037), the privacy scan of the app (P-011).
-- **The dark airport at Dawn, Dusk and Night** (W-030): section 5.
-- **Then:** build `out/page` once from the final tree, run `tools/page/test_page.mjs` on exactly that build, check it independently, publish it (W-033).
+- **Repaired after it** (numbers of `docs/OPEN_ITEMS.md`): working words in three files (W-017), licence notices of two data files (W-031), the cut "inf" marker (W-032), types of
+  flagged aircraft in a dated hour (Q-003), the sentence on matching aircraft (Q-004), the host's tags in the committed files (W-019), the unused script (W-021), the black moment after
+  a turn (W-034), the Tower view (W-035), the clock without traffic (W-036), small texts (W-037), the privacy scan of the app (P-011), the dark airport at Dawn, Dusk and Night (W-030, section 5).
+- **Checked again on the one build of section 6** by a reader who had made none of these repairs (W-033): all of them hold, and nothing in the page had to be changed. Only the publish plan of
+  the builder was extended (served and absolute path of every file, the sum) before that build was made.
+- **Then:** compare the sum (section 7), publish that build, open the link on a real iPhone.

@@ -17,7 +17,8 @@
 //   L2       within 8 mm, or closer where the triangle limit leaves room (what moves within 4 mm: a blade or a flap is hardly thicker than that error); no cabin, no blended glass (panes in opaque glass_far), no `detail` parts, no pieces thinner than 10 mm (simplify.mjs `wires`),
 //            the outline kept even (`even`: chords alone make every round body thinner); stat.L2_outline: 1 = the limits of design 5.3, small materials folded into their neighbours (FOLD); parts whose mover is
 //            not kept hang on their nearest kept ancestor, the static ones on the part lod_body
-//   S0       L2's movers within 4 mm, opaque only, positions only: one material, no normals, no light - the shadow program reads nothing else
+//   S0       L2's movers within 4 mm (up to 10 mm where the type's limit asks for it), opaque only, positions only: one material, no normals, no light - the shadow program reads nothing else
+//            a leg for which the builder brings a plain shape (far parts l3_mid_<part>, lib/coarse.py mid_parts) is drawn as that shape in L2 and S0, its wheels and tyres included
 //   L3       the builder's far shapes on their movers; without them L2 within 40 mm, reported in stat.l3 (a type that ships must bring them)
 import { G, GLB, KIN, LEVELS, DRAWN, moves, say } from './common.mjs';
 import { fit, join, sift, soup as soupOfMesh } from './simplify.mjs';
@@ -38,7 +39,8 @@ export function readSource(buf) {
   const at = (i) => { const t = [0, 0, 0]; for (let q = i; q >= 0; q = up[q]) if (N[q].translation) N[q].translation.forEach((v, k) => { t[k] += v; }); return t; }, by = new Map(all.map(p => [p.node, p]));
   N.forEach((n, i) => { const e = n.extras; if (!e || !e.light) return; let q = up[i]; while (!(N[q].extras && N[q].extras.part)) q = up[q]; const p = by.get(q);
     (p.anchors || (p.anchors = {}))[e.light] = { p: at(i).map(v => Math.round(v * 1e5) / 1e5), axes: 'gl', colour: e.colour || undefined, src: (e.src || 'inf') + (e.basis ? ': ' + e.basis : '') }; });
-  return { json, parts: all.filter(p => p.extras.lod !== 'L3'), far: all.filter(p => p.extras.lod === 'L3') };
+  const far = all.filter(p => p.extras.lod === 'L3'), MID = /^l3_mid_/;
+  return { json, parts: all.filter(p => p.extras.lod !== 'L3'), far: far.filter(p => !MID.test(p.id)), mid: far.filter(p => MID.test(p.id)) };
 }
 
 const soupOf = (L, at = (x) => x.pos) => { const o = new Float32Array(G.triCount(L) * 9); let k = 0; for (const x of L) { const P = at(x); for (const v of x.idx) { o[k++] = P[v * 3]; o[k++] = P[v * 3 + 1]; o[k++] = P[v * 3 + 2]; } } return o; };
@@ -126,7 +128,7 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   for (const g of src.parts) { const L = g.prims.filter(x => TYRE.test(x.name)); if (!L.length) continue; let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const x of L) for (let i = 0; i < x.pos.length; i += 3) { y0 = Math.min(y0, x.pos[i + 1]); y1 = Math.max(y1, x.pos[i + 1]); z0 = Math.min(z0, x.pos[i + 2]); z1 = Math.max(z1, x.pos[i + 2]); }
     const r = (z1 - z0) / 2, h = y1 - r, squat = r - (h - y0), tag = g.id.replace(/^gear_|_steer$/g, ''); stat.tyres[g.id] = { radius_m: +r.toFixed(4), squat_mm: +(1000 * squat).toFixed(1) }; if (squat < 0.0015) continue;
-    g.prims = g.prims.filter(x => !L.includes(x)); synth('tyre_' + tag, 'Tyre on the ground', g, 'ground', L); synth('tyre_' + tag + '_air', 'Tyre in the air', g, 'air', L.map(x => G.mirrored(x, h))); if (squat > 2 * LEVELS.L2.error) for (const p of kept.slice(-2)) p.both2 = true; }
+    g.prims = g.prims.filter(x => !L.includes(x)); synth('tyre_' + tag, 'Tyre on the ground', g, 'ground', L); synth('tyre_' + tag + '_air', 'Tyre in the air', g, 'air', L.map(x => G.mirrored(x, h))); kept[kept.length - 1].axle = h; if (squat > 2 * LEVELS.L2.error) for (const p of kept.slice(-2)) p.both2 = true; }
 
   // ---- shared edges; long triangles split for the baked light
   const groupKey = (p) => { const c = chain(p); return (c.length ? c[0].id : 'static') + (p.extras.show ? '#' + p.extras.show : ''); }, welds = new Map();
@@ -205,10 +207,17 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   // a surface that is no mover here stands in its slot at rest: a tab overlaps the slot by 8 mm (the sun drew the slot of a tab as a row of dots in the shadow)
   const widen = (p) => { const L = p.prims, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const x of L) for (let k = 0; k < x.pos.length; k++) { lo[k % 3] = Math.min(lo[k % 3], x.pos[k]); hi[k % 3] = Math.max(hi[k % 3], x.pos[k]); }
     return L.map(x => { const pos = Float64Array.from(x.pos); for (let k = 0; k < pos.length; k++) { const c = k % 3; if (hi[c] - lo[c] < 0.05) continue; const m = (lo[c] + hi[c]) / 2; pos[k] = m + (pos[k] - m) * (1 + 0.016 / (hi[c] - lo[c])); } return { ...x, pos }; }); };
+  // plain shapes of a leg: they take the place of everything that hangs on that mover here
+  const plain = new Map((src.mid || []).map(p => { const h = at.get(p.parent), two = kept.filter(q => q.both2 && host(q, LEVELS.L2.keep) === h);   // leg -> [part it is drawn with in L2, shape, 'air' for the round tyre]
+    return [h, p.prims.flatMap(x => (two.length && TYRE.test(x.name) ? two.map(q => [at.get(q.node), q.axle ? { ...G.mirrored(x, q.axle), name: x.name } : x, q.extras.show]) : [[h, x, 'both']]))]; }));
+  if (plain.size && !fast) { const all = [...plain.values()].flat(), hull = kept.filter(p => still(p) && p.extras.show !== 'air').flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name))), of = (w) => all.filter(q => q[2] === w).map(q => q[1]);
+    await G.bakeAmbient([{ prims: [...of('both'), ...of('ground')], occ: 0 }, { prims: of('air'), occ: 1 }], [soupOf([...hull, ...of('both'), ...of('ground')]), soupOf([...hull, ...of('both'), ...of('air')])], { rays, threads }); G.smoothAmbient(all.map(q => q[1]), { fill: true, reach: 0.1, passes: 1 }); }
   // a tyre that is pressed in by more than an outline of L2 may be off (the main wheels of a jet: 23 mm) keeps both its shapes there too, each on its own part (both2)
+  const push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
   for (const p of kept) { if (p.extras.detail || (p.extras.show === 'air' && !p.both2)) continue; const prims = kindOf(p) === 'tab' ? widen(p) : p.prims;
-    for (const x of prims) { if (STRIP.test(x.name) || (/^fan_[LR]/.test(p.id) && /^(fan|titanium)/.test(x.name))) continue; const h2 = p.both2 ? at.get(p.node) : host(p, LEVELS.L2.keep), hs = host(p, LEVELS.L2.keep), push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
+    for (const x of prims) { if (STRIP.test(x.name) || (/^fan_[LR]/.test(p.id) && /^(fan|titanium)/.test(x.name))) continue; const h2 = p.both2 ? at.get(p.node) : host(p, LEVELS.L2.keep), hs = host(p, LEVELS.L2.keep); if (plain.has(hs)) continue;
       if (opaque(x) && p.extras.show !== 'air') push('S0', hs, x); if (x.inside) continue; let mat = x.mat; const f = FOLD[M[mat].name]; if (f) { const i = matId(f); if (i >= 0 && M[i].alphaMode !== 'BLEND') mat = i; } if (M[mat].alphaMode === 'BLEND') mat = matId('glass_far'); push('L2', h2, { ...x, mat }); } }
+  for (const [h, L] of plain) for (const [i, x, when] of L) { push('L2', i, x); if (when !== 'air') push('S0', h, x); }
   // within its budget and never coarser than the level's error.  The simplifier's results scatter: of the settings that fit, finest first, up to four are held against the
   // surfaces they came from (sil.mjs compare: area over all, gap for every mover on its own, so that a cove counts whose flap covers it at rest) and the best is kept
   { const { crumbs, flat, wires, judge = !fast, ...how } = T.L2, M2 = [...sets.L2].map(([h, L]) => [h, sift(join(G.merge(L), 180), { crumbs, flat, wires })]).filter(([, m]) => m.idx.length), cap = limits.L2 || Infinity, whole = (L) => { const S = L.map(m => soupOfMesh(m)), o = new Float32Array(S.reduce((s, x) => s + x.length, 0)); let k = 0; for (const x of S) { o.set(x, k); k += x.length; } return o; }, D = directions13(), A = whole(M2.map(([, m]) => m)); let S2 = null, best = Infinity, tried = 0;
@@ -216,7 +225,10 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
     for (const [k, rim, reach, gain] of [[0.5, 0.6, 1.5], [0.7, 0.6, 1.5], [1, 0.6, 1.5], [1, 1, 1.5], [1, 1, 1.7], [1, 2, 1.5], [1, 2, 1.7], [1, 2, 1.7, 0.8], [1, 2, 2], [1, 2, 2, 0.8]]) { if (S2 && best < 1 && (rim > 1 || tried > 3)) break; if (!judge && rim < 1) continue; const e = k * T.L2.error, X = M2.map(([h, m]) => fit(S, m, { ...how, gain: gain || 0.4, error: h < 0 ? e : Math.min(e, T.L2.error / 2), reach: reach * e, rim: rim * e })), n = X.reduce((q, m) => q + m.idx.length / 3, 0); stat.L2_tried.push([k, rim, reach, gain || 0.4, n]);
       const q = n > cap ? 1e6 + n : !judge ? 0.99 : score(X); if (q < best) { best = q; S2 = X; stat.L2_error_mm = +(1000 * e).toFixed(1); stat.L2_rim_mm = +(1000 * Math.min(rim, reach) * e).toFixed(1); stat.L2_reach_mm = +(1000 * reach * e).toFixed(1); stat.L2_even = gain || 0.4; stat.L2_outline = +q.toFixed(2); } if (q < 1e6) tried++; if (tried && (best < 0.7 || !judge)) break; }
     stat.L2_beyond_reach = S2.reduce((q, m) => q + m.far, 0); M2.forEach(([h, m], i) => slotOf(h)[l2].push(...G.split(G.relight(S2[i], m, { reach: 0.012 })))); }
-  for (const [h, L] of sets.S0) { const mat = L[0].mat, out = L.filter(x => !x.inside), inn = L.filter(x => x.inside); if (out.length) slotOf(h)[s0].push(...G.split(fit(S, bare(G.merge(out), mat), T.S0))); if (inn.length) slotOf(h)[s0].push(...G.split(fit(S, bare(G.merge(inn), mat), { error: 0.03, nw: 0, prune: true, crumbs: 0.05 }))); }
+  // S0 within its 4 mm; where that passes the type's limit (a jet) within 6, 8 or 10 mm: getShadow (js/shaders/common.js) asks 1.5 texels in front of a surface, 4 cm in the finest map
+  { const J = [...sets.S0].flatMap(([h, L]) => [false, true].map(inn => [h, L.filter(x => !!x.inside === inn), inn, L[0].mat])).filter(([, L]) => L.length).map(([h, L, inn, mat]) => [h, bare(G.merge(L), mat), inn]); let X = null;
+    for (const k of [1, 1.5, 2, 2.5]) { X = J.map(([, m, inn], i) => (inn ? (X ? X[i] : fit(S, m, { error: 0.03, nw: 0, prune: true, crumbs: 0.05 })) : fit(S, m, k === 1 ? T.S0 : { ...T.S0, error: k * T.S0.error, reach: k * T.S0.reach, rim: k * T.S0.rim }))); stat.S0_error_mm = +(1000 * k * T.S0.error).toFixed(1); if (X.reduce((q, m) => q + m.idx.length / 3, 0) <= (limits.S0 || Infinity)) break; }
+    J.forEach(([h], i) => slotOf(h)[s0].push(...G.split(X[i]))); }
 
   // ---- L3: the builder's far shapes
   if (src.far.length) { stat.l3 = 'far shapes of the builder'; const by3 = new Map(); for (const p of src.far) { const q = byNode.get(p.parent), h = q ? host(q, LEVELS.L3.keep) : -1; if (!by3.has(h)) by3.set(h, []); by3.get(h).push(...p.prims); }

@@ -1,6 +1,6 @@
 {
  "wells": [
-  {"name": "main bay", "box": [13.35, -2.15, 1.10, 14.55, 2.15, 2.40], "reason": "wheel bays in the belly fairing and the legs' troughs in the wing, open below while the gear moves; the folded tyres also pass the flat roof of the drawn bay, inside the hull where nothing shows"},
-  {"name": "nose bay", "box": [0.60, -0.36, 1.25, 2.90, 0.36, 2.55], "reason": "nose bay between its doors, open below while the gear moves"}
+  {"name": "main bay", "box": [13.05, -2.25, 0.90, 14.55, 2.25, 2.35], "reason": "wheel bays in the belly fairing and the legs' troughs in the wing, open below while the gear moves; the folded tyres also pass the flat roof of the drawn bay, inside the hull where nothing shows"},
+  {"name": "nose bay", "box": [0.65, -0.36, 1.15, 3.25, 0.36, 2.55], "reason": "nose bay between its doors, open below while the gear moves"}
  ]
 }

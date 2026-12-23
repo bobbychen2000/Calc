@@ -232,6 +232,14 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 |---|---|
 | `pack/levels.mjs` `gapWalls` | the underside of a raised spoiler and the floor of its recess were baked at rest, face to face, and came out black. They now get at most 112 / 255 and 140 / 255 of the light and keep their normals; the edges round the lid stay dark as in any gap. 112 / 255 is 0.439 and the test row "walls inside the gaps are dark" allows 0.45: both jets pass it at 0.439, so this number leaves no room; the recess floor (0.549) lies in the tenth of the area that the row lets off |
 
+**E55P, 2026-12-23, evening** (nothing here changes what a single or a helicopter builds or packs)
+
+| file | change |
+|---|---|
+| `params.py` `BUDGETS`, `test_fleet.mjs`, design 4.3 / 4.4 | higher limits for jets (`docs/PLAN.md` OD15): L0 330,000 with 20,000 of cabin, L1 110,000, L2 14,000, S0 24,000, file 3.5 MB; the ramp row counts 20 of a jet type (1 / 3 / 7 / 9 per level), 60 of the others |
+| `nacelle.py` | a scoop has inside walls between its mouth and its dark end (one saw the back of its cover). Types with an engine only: E55P, GLF4 |
+| `pack/levels.mjs` | a tyre pressed in by more than 16 mm keeps its round shape for the air in L2 too (parts `tyre_*`, `tyre_*_air`); before, L2 drew it flat in flight, 23 mm off on the E55P. All singles are pressed in by 10 to 15 mm: their packs do not change |
+
 What the pilot found, for the next types:
 
 - **Give `pant()` the free tyre** (`tyre_size=(free diameter, width)`), not twice the parked axle height: otherwise the crown of the tyre stands out of the top.

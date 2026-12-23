@@ -417,7 +417,7 @@ def check_parts(parts, P: TypeParams) -> list:
 def count_tris(parts) -> dict:
     """Triangles as built: {L0 (everything but the far shape), interior (of it), L3 (the far shape)}."""
     return {"L0": sum(p.tri_count() for p in parts if p.lod != "L3"), "interior": sum(p.tri_count() for p in parts if p.lod != "L3" and p.group == "Interior"),
-            "L3": sum(p.tri_count() for p in parts if p.lod == "L3")}
+            "L3": sum(p.tri_count() for p in parts if p.lod == "L3" and not p.id.startswith("l3_mid_"))}
 
 
 # ------------------------------------------------------------------------------------------------ frame

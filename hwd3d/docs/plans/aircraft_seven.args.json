@@ -1,0 +1,59 @@
+{
+ "mode": "review",
+ "low": true,
+ "max": 7,
+ "others": "all nine types of the first wave are in work at the same time, one agent each, the jets e55p and glf4 in another run. The owner of a file is the agent of that type. Some types take functions from another one (c182 and c152 from c172, c152 from c182, p28a from sr22, b06 from r44, glf4 from e55p): never edit another type's files; the giving type keeps every shared function working as before (additive changes only) and writes a line into out/fleet/design/requests/T1B.md, T2.md or T4.md when one changes. In lib/ and pack/ re-read before each edit, small additive edits only, nothing that changes what another type builds",
+ "types": [
+  {
+   "id": "c172",
+   "icao": "C172",
+   "names": "Cessna 172S (c172)",
+   "facts": "out/fleet/facts/CESSNA_FACTS.md, tools/models/fleet/types/c172/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. This is its FOURTH review; the packed file is out/fleet/pack/c172.glb (66 of 67 test rows pass; the last one waits for the installation). Rows A-010, A-014, A-016, A-046 to A-053, A-084, A-176, A-177, A-198 to A-216, A-331 to A-335, A-420 to A-422, A-562, Q-062 (judge the body lines: may they stay?). The five faults of the third review were repaired; the real paint shader has not been seen by any reviewer."
+  },
+  {
+   "id": "c182",
+   "icao": "C182",
+   "names": "Cessna 182T (c182)",
+   "facts": "out/fleet/facts/CESSNA_FACTS.md, tools/models/fleet/types/c182/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. First review. 66 of 66 test rows pass. Rows A-001, A-085, A-086, A-336, A-337, A-563, A-564 and all others of the C182. types/c182/build_type.py takes functions from types/c172 and gives functions to c152."
+  },
+  {
+   "id": "c152",
+   "icao": "C152",
+   "names": "Cessna 152 (c152; stands for the C150 too)",
+   "facts": "out/fleet/facts/CESSNA_FACTS.md, tools/models/fleet/types/c152/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. First review. 66 of 66 test rows pass. Rows A-002, A-087, A-338 to A-343, A-564 and all others of the C152. It takes functions from types/c182 and types/c172."
+  },
+  {
+   "id": "sr22",
+   "icao": "SR22",
+   "names": "Cirrus SR22 (sr22; stands for the SR22T too)",
+   "facts": "out/fleet/facts/LOWWING_FACTS.md, tools/models/fleet/types/sr22/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. First review. 63 test rows pass, 2 fail (A-558: slits at the edge of the right tip lens). Rows A-003, A-089 to A-093, A-257 to A-272, A-344 to A-348, A-380, A-412, A-545, A-546, A-552, A-558. It gives functions to types/p28a.",
+   "must": true
+  },
+  {
+   "id": "p28a",
+   "icao": "P28A",
+   "names": "Piper PA-28-181 Archer III (p28a)",
+   "facts": "out/fleet/facts/LOWWING_FACTS.md, tools/models/fleet/types/p28a/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. First review. 60 test rows pass, 5 fail (A-559: slits in the tail; A-560: rivet ticks over the walkway). Rows A-004, A-094, A-273 to A-286, A-349 to A-354, A-381, A-398, A-399, A-402, A-559, A-560. It takes functions from types/sr22.",
+   "must": true
+  },
+  {
+   "id": "r44",
+   "icao": "R44",
+   "names": "Robinson R44 II (r44)",
+   "facts": "out/fleet/facts/HELIS_FACTS.md, tools/models/fleet/types/r44/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. First review. 46 of 46 test rows pass. Rows A-007, A-077 to A-083, A-393, A-397, A-414, A-556 and all others of the R44. It gives functions to types/b06. Judge the rotor at rest (droop) and running, and the wide bubble with the cabin behind it."
+  },
+  {
+   "id": "b06",
+   "icao": "B06",
+   "names": "Bell 206B JetRanger III (b06)",
+   "facts": "out/fleet/facts/HELIS_FACTS.md, tools/models/fleet/types/b06/FACTS.md, references out/fleet/ref/dl/ (look only)",
+   "notes": "An independent review comes first; the builder's last report is in docs/plans/fleet_wave1_reports.md. If only files in lib/ or pack/ are newer than the pack, read the README change list: build and pack again only if the change concerns this type. First review. 46 of 46 test rows pass. Rows A-008, A-077 to A-083, A-378, A-397, A-414, A-549, A-554, A-556 and all others of the B06. It takes functions from types/r44. Judge the rotor at rest (droop) and running, and the glazing with the cabin behind it."
+  }
+ ]
+}

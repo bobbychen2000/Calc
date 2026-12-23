@@ -3,7 +3,7 @@
 Status 2026-12-23. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
 date. **Section 6b holds the owner's decisions and binds. Section 7 says for each phase what is done and what is left.** Every
 single open item stands in `docs/OPEN_ITEMS.md` (the numbers such as F-004 below are its numbers); how to run and check things is
-in `CLAUDE.md`. **The work goes on since 2026-12-23 in the order of OD11, never more than two aircraft types at once.**
+in `CLAUDE.md`. **The work goes on since 2026-12-23 in the order of OD11 to OD16; all nine aircraft types are in work in parallel.**
 
 This project is a sibling of `sfo3d/` (SFO Live 3D). It forks from sfo3d at commit **a967f9b**. It does not modify
 `sfo3d/`, `sha3d/` (Shanghai Hongqiao Live 3D, the second sibling) or `pc12/`. Anything that belongs in sfo3d goes to
@@ -297,6 +297,11 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   of the page goes out as planned. After this round it is two types at a time again. Each finished aircraft is named in the result. The stop at 90 % and the rule on no extra features stay.
   *Limits for jets, set by the main session the same day (quality first, few jets are ever close at once):* L0 330,000 triangles (cabin 20,000), L1 110,000, shadow level 24,000, L2 14,000, file 3.5 MB; the
   ramp test counts 20 of a jet type instead of 60 (A-570).
+- **OD16 (2026-12-23, all nine aircraft in parallel):** the work was too slow, so the limit of two aircraft types at a time is lifted; this replaces "two at a time" (OD11) and the round of four (OD15). Both jets go
+  on as they are, the other seven started at 21:15 UTC. The page still comes first and is published once its independent check is clean. Reviews and repairs run in parallel; only the heavy steps
+  (builds, packs, renders) queue, as far as memory and processors allow. The same quality bar and reviews as before, no new features, no extra repair rounds, new finds are written down for later. Finished
+  pieces are committed and pushed often, because the stop at 90 % stands. Each aircraft is named in a result as soon as it is finished and in the app. The rest of the order stays: traffic round, airport
+  details, picture round, one rebuild of the page, both films at 2560 x 1440.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
