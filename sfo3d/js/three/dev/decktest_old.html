@@ -17,7 +17,7 @@ const out = {};
 try {
   const canvas = document.createElement('canvas'); canvas.width = innerWidth; canvas.height = innerHeight; document.body.appendChild(canvas); initGL(canvas);
   const R = new Renderer(innerWidth, innerHeight, { msaa: 4, shadowRes: 2048 }), scene = new Scene(R, { items: [] }), noise = makeNoiseTexture(), clouds = makeCloudTexture(), have = new Map();
-  for (const k of ['b772', 'b77w', 'b788']) MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom';
+  for (const k of ['b772', 'b77w', 'b788', 'b738']) MODEL_SOURCES[k] = '../../../data/models/' + k + '.sfom';
   window.hl = { R, scene, async set(o) {
     const key = o.type + ':' + (o.livery || 'UAL'); let ac = have.get(key);
     if (!ac) { let L = AIRLINE_LIVERY[o.livery || 'UAL']; if (typeof L === 'string') L = AIRLINE_LIVERY[L]; ac = new LiveAircraft(o.type, o.model || o.type, L || LIVERIES[0], { id: 'T' + have.size, lodDist: 5000 }); have.set(key, ac); await ac.ready; }
