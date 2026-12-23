@@ -197,7 +197,9 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       // lower skin over the bay; where a wheel well opens it, its roof is not taken for the skin: the level of the skin beside it counts
       const low = (x, z0) => { const z = on(z0); let b = skin.bot(x, z); if (b !== null) for (const d of [0.4, -0.4, 0.8]) { const c = skin.bot(x, z + d); if (c !== null && z + d > za && z + d < zb && b - c > 0.08 + 0.25 * Math.abs(d)) b = c - 0.15 * d; } return b; };
       const ends = memo((z0) => { const z = on(z0), xh = hinge(z), xw = Math.min(wall(z), xh - 0.05), t = (skin.top(xh, z) ?? 0), b = low(xw, z) ?? 0; return [xh, xw, t - 0.1, b + 0.3 * ((skin.top(xw, z) ?? b) - b)]; });
-      const floorY = (p) => { const [xh, xw, y0, y1] = ends(p[2]); return lerp(y0, y1, clamp((xh - p[0]) / (xh - xw), 0, 1)); };
+      // (in a thin wing, outboard, that floor would come below the lower skin: a skin that runs on to both sides at its level is no roof of a well, and stays)
+      const bed = (p) => { const z = on(p[2]), b = skin.bot(p[0], z); if (b === null) return -1e9; for (const d of [0.4, -0.4, 0.8, -0.8, 1.6, -1.6]) { const c = skin.bot(p[0], z + d); if (c !== null && z + d > za && z + d < zb && b - c > 0.08 + 0.25 * Math.abs(d)) return -1e9; } return b + 0.045; };
+      const floorY = (p) => { const [xh, xw, y0, y1] = ends(p[2]); return Math.max(lerp(y0, y1, clamp((xh - p[0]) / (xh - xw), 0, 1)), bed(p)); };
       const edU = [], edL = [];
       const next = [];
       for (const w of work) {
@@ -328,7 +330,9 @@ export function cutHighLift(key, M, table = HIGHLIFT) {
       const NU = 9, NL = 6; const slope = (x, z, up) => { const f = up ? 'top' : 'bot', d = 0.12, p = skin[f](x + d * (up ? 1 : -0.2), z), q = skin[f](x - d, z); return p === null || q === null ? 0 : (p - q) / (d * (up ? 2 : 0.8)); };
       // the back of the slat (k 0.42: hollow, closer to the nose) and the fixed leading edge behind it (k 0.6)
       const prof = (z, yU, yL, k) => { const zi = clamp(z, za + 0.003, zb - 0.003), s = sec(zi), d = s.le - xL(z), u = [xU(z), yU], l = [xL(z), yL], xn = s.le - k * d; const su = slope(u[0], zi, true) - (k < 0.5 ? 0.03 : 0.05), yt = yU + su * (xn - u[0]), yn = lerp(yL, Math.min(yt, yU), 0.45), N = [xn, yn], du = xn - u[0], dl = xn - l[0], b1 = skin.bot(xL(z) + 0.45 * dl, zi), sl = b1 === null ? 0 : clamp((b1 - yL) / (0.45 * dl), 0, 0.8);
-        const A = [u[0] + du * 0.6, u[1] + su * du * 0.6], B = [xn, yn + (Math.min(yt, yU) - yn) * 0.6], C = [xn, yn - (yn - yL) * 0.6], D = [l[0] + dl * 0.5, l[1] + sl * dl * 0.5 + 0.004]; const up = [], lo = []; for (let i = 0; i <= NU; i++) up.push(bez(u, A, B, N, i / NU)); for (let i = 0; i <= NL; i++) lo.push(bez(N, C, D, l, i / NL)); return [...up, ...lo.slice(1)]; };
+        const A = [u[0] + du * 0.6, u[1] + su * du * 0.6], B = [xn, yn + (Math.min(yt, yU) - yn) * 0.6], C = [xn, yn - (yn - yL) * 0.6], D = [l[0] + dl * 0.5, l[1] + sl * dl * 0.5 + 0.004]; const up = [], lo = []; for (let i = 0; i <= NU; i++) up.push(bez(u, A, B, N, i / NU)); for (let i = 0; i <= NL; i++) lo.push(bez(N, C, D, l, i / NL));
+        // (never in the plane of the skin over it, nor through it: 8 mm under)
+        for (let i = 1; i < NU; i++) { const t = skin.top(up[i][0], zi); if (t !== null) up[i][1] = Math.min(up[i][1], t - 0.008); } for (let i = 1; i < NL; i++) { const t = skin.bot(lo[i][0], zi); if (t !== null) lo[i][1] = Math.max(lo[i][1], t + 0.008); } return [...up, ...lo.slice(1)]; };
       const nr = (R, s) => R.map((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [s * -dy / l, s * dx / l]; });
       const rowAt = (z, R, src, s) => { const N = nr(R, s); return R.map((p, j) => [p[0], p[1], z, N[j][0], N[j][1], 0, src.v[6], src.v[7]]); };
       for (let i = 0; i + 1 < Z.length; i++) {

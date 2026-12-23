@@ -5,6 +5,7 @@
 //            closes), and that differ by more than 1 cm (relief); the same four times obliquely, 25 degrees from the horizontal: what
 //            one looks at must not lie more than 3 cm (40 cm: seen through) deeper than in the model (openings under a lip are hidden
 //            from straight above); no piece of the tail, a gear door, an engine or a pylon rides on a device
+//            the outer skin shows the model's paint, not the dark cove or the back of a slat in its place
 //   out      no triangle joins two surfaces (so none is stretched: no spikes); turn and shift per 1/16 of the travel bounded; the
 //            fixed wing ahead of the flaps has no hole seen from above or below; no part of a flap stands above the skin ahead of its lip
 //   config   the lever / spoiler state does not depend on the frame step; the two film flights over the recorded traffic (needs
@@ -23,13 +24,13 @@ export function load(key) {
 // nearest surface along d over a grid in (u, v); zones: which corners count
 const R = 0.03;
 function picture(pos, idx, V, B) {
-  const W = Math.ceil((B[1] - B[0]) / R), H = Math.ceil((B[3] - B[2]) / R), D = new Float32Array(W * H).fill(-1e9), dot = (i, a) => pos[i * 3] * a[0] + pos[i * 3 + 1] * a[1] + pos[i * 3 + 2] * a[2];
+  const W = Math.ceil((B[1] - B[0]) / R), H = Math.ceil((B[3] - B[2]) / R), D = new Float32Array(W * H).fill(-1e9), T = new Int32Array(W * H).fill(-1), dot = (i, a) => pos[i * 3] * a[0] + pos[i * 3 + 1] * a[1] + pos[i * 3 + 2] * a[2];
   for (let t = 0; t < idx.length; t += 3) {
     const p = [0, 1, 2].map(k => { const i = idx[t + k]; return [(dot(i, V.u) - B[0]) / R, (dot(i, V.v) - B[2]) / R, dot(i, V.d)]; }), [a, b, c] = p, x0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]) - 0.5)), x1 = Math.min(W - 1, Math.floor(Math.max(a[0], b[0], c[0]) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]) - 0.5)), y1 = Math.min(H - 1, Math.floor(Math.max(a[1], b[1], c[1]) - 0.5)); if (x0 > x1 || y0 > y1) continue;
     const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-12) continue;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + 0.5, Y = y + 0.5, u = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / d, v = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / d, w = 1 - u - v; if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue; const q = u * a[2] + v * b[2] + w * c[2]; if (q > D[y * W + x]) D[y * W + x] = q; }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + 0.5, Y = y + 0.5, u = ((b[1] - c[1]) * (X - c[0]) + (c[0] - b[0]) * (Y - c[1])) / d, v = ((c[1] - a[1]) * (X - c[0]) + (a[0] - c[0]) * (Y - c[1])) / d, w = 1 - u - v; if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue; const q = u * a[2] + v * b[2] + w * c[2]; if (q > D[y * W + x]) { D[y * W + x] = q; T[y * W + x] = t / 3; } }
   }
-  return { D, W, H };
+  return { D, T, W, H };
 }
 const VIEWS = { above: { u: [1, 0, 0], v: [0, 0, 1], d: [0, 1, 0] }, below: { u: [1, 0, 0], v: [0, 0, 1], d: [0, -1, 0] }, behind: { u: [0, 0, 1], v: [0, 1, 0], d: [-1, 0, 0] }, ahead: { u: [0, 0, 1], v: [0, 1, 0], d: [1, 0, 0] } };
 const only = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2].split(',') : Object.keys(HIGHLIFT);
@@ -44,6 +45,12 @@ for (const key of only) {
   let out = 0, rel = 0, on = 0, gone = 0, sunk = 0; const worst = []; for (const [name, V] of Object.entries(VIEWS)) { const B = V.u[0] ? [X0, X1, zi, zm + 0.1] : [zi, zm + 0.1, -7, 7], a = picture(M.pos, M.idx, V, B), b = picture(C.pos, C.idx, V, B); let o = 0, r = 0, k = 0, lost = 0; const at = new Map(); for (let i = 0; i < a.D.length; i++) { const p = a.D[i] > -1e8, q = b.D[i] > -1e8; if (p) k++; if (p !== q) { o++; if (p) lost++; if (process.env.WHERE) { const c = (B[0] + (i % a.W) * R).toFixed(0) + ',' + (B[2] + Math.floor(i / a.W) * R).toFixed(1); at.set(c, (at.get(c) || 0) + (p ? 1 : -1)); } } else if (p && Math.abs(a.D[i] - b.D[i]) > 0.01) { r++; if (name === 'above' && a.D[i] - b.D[i] > 0.03) sunk++; } } out += o; rel += r; on += k; worst.push(`${name} ${o}/${r}`); gone += lost; if (process.env.WHERE) console.log('  ', key, name, 'lost', lost, 'of', o, [...at].sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 8).map(e => e.join(':')).join('  ')); }
   ok(d0 < 1e-5 && gone / on < 0.0001 && (out - gone) / on < 0.003 && rel / on < 0.02, `${key} up: corners move ${d0.toExponential(1)} m; outline differs in ${(100 * out / on).toFixed(3)} %, relief > 1 cm in ${(100 * rel / on).toFixed(2)} % of ${on} pixels; ${gone} pixels of the outline lost, ${out - gone} gained (${worst.join(', ')})`);
   ok(sunk * R * R < 0.06, `${key} up: ${(sunk * R * R * 1e4).toFixed(0)} cm2 of the upper skin (one side) missing, that is more than 3 cm deeper than in the model`);
+  // the skin of the model shows, not the dark cove or the light back of a slat in its place (at its height, within 2.5 cm; not beside a step: some models have slits of their own along the flaps, 10 to 40 cm deep, that the cove closes)
+  { const mat = new Int32Array(C.idx.length / 3); for (const d of C.draws) mat.fill(d.mat, d.first / 3, (d.first + d.count) / 3); const sum = { cove: 0, inner: 0 };
+    for (const name of ['above', 'below']) { const V = VIEWS[name], B = [X0, X1, zi, zm + 0.1], a = picture(M.pos, M.idx, V, B), b = picture(C.pos, C.idx, V, B), at = new Map(); const step = (i) => { for (let d = -4; d <= 4; d++) if (!(Math.abs((a.D[i + d] ?? 1e9) - a.D[i]) < 0.02 + 0.01 * Math.abs(d))) return true; return false; };
+      for (let i = 0; i < a.D.length; i++) { const h = b.T[i] >= 0 && C.mats[mat[b.T[i]]].hl; if (!h || Math.abs(a.D[i] - b.D[i]) >= 0.025 || step(i)) continue; sum[h] += R * R * 1e4; const z = `${h} ${(B[2] + Math.floor(i / a.W) * R).toFixed(0)}`; at.set(z, (at.get(z) || 0) + 1); }
+      if (process.env.WHERE && at.size) console.log('  ', key, name, 'new faces in the place of the skin at z', [...at].sort((x, y) => y[1] - x[1]).slice(0, 8).map(e => e.join(':')).join('  ')); }
+    ok(sum.cove < 500 && sum.inner < 3000, `${key} up: in the place of the outer skin show ${sum.cove.toFixed(0)} cm2 of dark cove, ${sum.inner.toFixed(0)} cm2 of light inner faces`); }
   { const ca = Math.cos(25 * Math.PI / 180), sa = Math.sin(25 * Math.PI / 180); let sum = 0, through = 0; const each = [];
     for (const [name, dx, dy] of [['aft above', -1, 1], ['aft below', -1, -1], ['fore above', 1, 1], ['fore below', 1, -1]]) {
       const V = { u: [0, 0, 1], v: [-dx * dy * sa, ca, 0], d: [dx * ca, dy * sa, 0] }, e = [X0, X1].map(x => x * V.v[0]), B = [zi, zm + 0.1, Math.min(...e) - 6, Math.max(...e) + 6], a = picture(M.pos, M.idx, V, B), b = picture(C.pos, C.idx, V, B); let k = 0; const at = new Map();
